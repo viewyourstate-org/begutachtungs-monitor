@@ -391,9 +391,9 @@ const LAND_STATE: Record<LandCode, Record<CoverageRow, StateAndText>> = {
     kundmachung: ['derived', 'gelesen am Beschlussdatum im Titel des Gesetzblatts'],
     // 13.12.2026, measured over the 121 cached Textgegenüberstellungen of 2011–2026
     // (`landTguKaerntenWording.ts`): of the §§ an instruction below a whole Absatz touches,
-    // the engine composes 846; 411 stay out with „Die Novelle ändert dort einzelne Wörter …",
+    // the engine composes 841; 416 stay out with „Die Novelle ändert dort einzelne Wörter …",
     // where an instruction is not read, not found exactly once, or names more than one §.
-    // Of the 846, 461 equal a later version in RIS word for word. So still „teilweise".
+    // Of the 841, 467 equal a later version in RIS word for word. So still „teilweise".
     tgu: ['publishedPart', 'rechts stehen die Anweisungen des Entwurfs; der Monitor führt sie am geltenden Text aus, auch die zu einzelnen Wörtern, Sätzen und Ziffern; einen Paragraphen, an dem er eine Anweisung nicht eindeutig ausführen kann, zeigt er nicht und nennt ihn'],
     // 15.11.2026: that the Land publishes no committee text was never checked — the reader
     // reads the Verfassungsdienst's pages only (`LAND_COMMITTEE_TEXT`: `reportNotRead`).

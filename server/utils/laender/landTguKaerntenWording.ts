@@ -19,10 +19,15 @@
  *  1. The § in force is read into its Absätze, Ziffern and Literae from the
  *     printed lines (`standingTree`), and that tree read back gives the
  *     printed words, every one, in order. A tree that lost or moved a word
- *     is no § to act on.
+ *     is no § to act on, and neither is one with an Absatz run on into the
+ *     line before („sind.(4) Die").
  *  2. Every instruction on the § is read by the engine's grammar
  *     (`instructionsFromUnits`), and every operation it reads points into
- *     this § — none at another §, an Anlage or the whole law.
+ *     this § — none at another §, an Anlage or the whole law. Read whole:
+ *     every verb outside the quotes has its operation, every „Abs.", „Z"
+ *     and „lit." its address, a range („bis") an operation that spans one,
+ *     a punctuation mark named in words an operation that holds one, and a
+ *     whole Absatz the reader's own head read is read alike (13.12.2026).
  *  3. The engine carries out every operation (`applyNovelle`): no refusal.
  *  4. The result passes the engine's plausibility guard (`guardParagraph`):
  *     the text changed by what the operands weigh, no seam, no marker in a
@@ -49,10 +54,16 @@ export interface WordingLine {
   x0: number
 }
 
-/** One instruction on the §: its head as printed and the lines it carries after its colon. */
+/**
+ * One instruction on the §: its head as printed and the lines it carries
+ * after its colon. `absatz`: the whole Absätze the reader's own head read
+ * (`readInstruction` in `landTguKaernten.ts`), which the engine's reading
+ * must name alike.
+ */
 export interface WordingInstruction {
   head: string
   payload: readonly WordingLine[]
+  absatz?: { kind: 'replace' | 'insert' | 'delete'; labels: readonly string[] }
 }
 
 /** The § composed — `neu` its lines for `TguParagraph.neu`, heading first, `body` the same without the heading — or why not. */
@@ -84,6 +95,8 @@ function printedQuotes(t: string): string {
 }
 
 const ABS_RE = /^\((\d+[a-z]*)\)\s*/
+/** An Absatz's marker after a sentence's end inside a line, not at its start. */
+const GLUED_ABSATZ_RE = /\S[.:;]\s*\(\d+[a-z]*\)\s*\p{Lu}/u
 const Z_RE = /^(\d+[a-z]*)\.(?:\s+(?=\S)|$)/
 const LIT_RE = /^([a-z]{1,2})\)\s+(?=\S)/
 
@@ -126,17 +139,6 @@ export function absatzOffIndent(text: string, open: string | null, previous: str
 const DATE_RE = /^\d+\.\s+(?:(?:Jänner|Januar|Februar|März|April|Mai|Juni|Juli|August|September|Oktober|November|Dezember)\b|\d{4}\b)/
 
 /**
- * The units of a list without a hanging indent that took a line set back
- * left of their marker (`standingTree`): where such a unit is its list's
- * last, the line may be the Absatz's Schlussteil read into it. Replacing or
- * repealing the unit would take the Schlussteil with it, and a unit added
- * behind it would stand behind the Schlussteil — „§ 25 Abs. 6 lit. c wird
- * durch folgende lit. c und d ersetzt" lost the sentence after the list
- * (18119/2023, K-LVBG, 13.12.2026). Such operations are refused.
- */
-const UNSURE_END = new WeakSet<LawNode>()
-
-/**
  * The § in force as a tree of the engine's nodes, from the lines the left
  * column prints under its heading. Null where the lines do not read as one.
  *
@@ -155,14 +157,30 @@ const UNSURE_END = new WeakSet<LawNode>()
  * — only where the list sets its lines in from their markers. A line that
  * opens with a marker after a clause's end and is no unit refuses the tree:
  * the § is then built otherwise than this reads it.
+ *
+ * `unsure` collects the units of a list without a hanging indent that took
+ * a line set back left of their marker: where such a unit is its list's
+ * last, the line may be the Absatz's Schlussteil read into it. Replacing or
+ * repealing the unit would take the Schlussteil with it, and a unit added
+ * behind it would stand behind the Schlussteil — „§ 25 Abs. 6 lit. c wird
+ * durch folgende lit. c und d ersetzt" lost the sentence after the list
+ * (18119/2023, K-LVBG, 13.12.2026). `endsUnsure` refuses such operations.
  */
-export function standingTree(number: string, heading: string | null, body: readonly WordingLine[], absatzAt: (l: WordingLine) => boolean, margin: number): LawNode | null {
+export function standingTree(number: string, heading: string | null, body: readonly WordingLine[], absatzAt: (l: WordingLine) => boolean, margin: number, unsure: Set<LawNode> = new Set()): LawNode | null {
+  // „… verwendet worden sind.(4) Die Niederschrift …": an Absatz the column runs on into the line before.
+  // Read as that line's text it went with the unit above — „lit. c und i entfällt" took Abs. 4 along
+  // (1003/2021, § 77 K-GBWO, 13.12.2026).
+  if (body.some((l) => GLUED_ABSATZ_RE.test(engineText(l.text)))) return null
   const para = makeNode('para', number, `§ ${number}.`, '', heading ? engineText(heading) : null)
   let abs: LawNode | null = null
-  /** The open list units, outermost first, with where each one's marker stands. */
-  let open: { node: LawNode; level: 'z' | 'lit'; x0: number }[] = []
-  /** Whether the open list sets its units' lines in from their marker (a hanging indent): only then is a line further left its Schlussteil. */
-  let hanging = false
+  /**
+   * The open list units, outermost first, with where each one's marker
+   * stands and whether its list sets the units' lines in from their marker
+   * (a hanging indent): only then is a line further left its Schlussteil.
+   * Each list its own: a Litera's hanging lines say nothing of the Ziffern
+   * around it.
+   */
+  let open: { node: LawNode; level: 'z' | 'lit'; x0: number; hanging: boolean }[] = []
   /** The node the next line of running text belongs to. */
   let last: LawNode | null = null
   let previous = ''
@@ -211,9 +229,8 @@ export function standingTree(number: string, heading: string | null, body: reado
       const opens = !isSibling && (id === '1' || id === 'a') && (/:$/.test(previous) || afterBare || setIn)
       if (isSibling || opens) {
         if (isSibling) open = open.slice(0, open.indexOf(sibling!))
-        else if (!open.length) hanging = false
         ;(open.at(-1)?.node ?? abs).children.push(node)
-        open.push({ node, level, x0: l.x0 })
+        open.push({ node, level, x0: l.x0, hanging: isSibling && sibling!.hanging })
         last = node
         // „1. a) …": a Ziffer that opens straight into its first Litera, as RIS prints it.
         const inner = level === 'z' ? LIT_RE.exec(node.text) : null
@@ -221,7 +238,7 @@ export function standingTree(number: string, heading: string | null, body: reado
           const first = makeNode('lit', 'a', 'a)', node.text.slice(inner[0].length))
           node.text = ''
           node.children.push(first)
-          open.push({ node: first, level: 'lit', x0: l.x0 })
+          open.push({ node: first, level: 'lit', x0: l.x0, hanging: false })
           last = first
         }
         previous = text
@@ -235,19 +252,21 @@ export function standingTree(number: string, heading: string | null, body: reado
     // indent with their lines back at the margin (1248/2020, § 18 K-BPG). Only
     // in the first is a line left of the markers a Schlussteil; in the second
     // it is the unit's own next line.
-    if (open.length && hanging && l.x0 < open[0]!.x0 - 2) {
+    if (open.length && open[0]!.hanging && l.x0 < open[0]!.x0 - 2) {
       const schluss = makeNode('schluss', 'schluss', '', text)
       abs.children.push(schluss)
       open = []
-      hanging = false
       last = schluss
       previous = text
       continue
     }
-    if (top && last === top.node && l.x0 >= top.x0 + 5) hanging = true
+    // Left of a hanging inner list's markers, inside an outer list that is not: the inner list's
+    // Schlussteil or its last unit's next line (K-LFG § 2 Abs. 2 lit. a, 20234/2024) — unsure as below.
+    if (top && open.length > 1 && top.hanging && l.x0 < top.x0 - 2) for (const o of open) unsure.add(o.node)
+    if (top && last === top.node && l.x0 >= top.x0 + 5) top.hanging = true
     // A line back left of its unit's marker, in a list without a hanging indent: the unit's own, or the
-    // Absatz's Schlussteil — the column does not say which (`UNSURE_END`).
-    if (top && last === top.node && !hanging && l.x0 < top.x0 - 2) UNSURE_END.add(top.node)
+    // Absatz's Schlussteil — the column does not say which (`unsure`); so for every list it closes.
+    if (top && last === top.node && !top.hanging && l.x0 < top.x0 - 2) for (const o of open) unsure.add(o.node)
     append(last!, text)
     previous = text
   }
@@ -319,10 +338,35 @@ function placesOf(op: NovaoOp): string[] {
   return out
 }
 
-/** Whether an operation replaces, repeals or adds behind the last unit of a list whose end the column leaves open (`UNSURE_END`). */
-function endsUnsure(standing: StandingLaw, op: NovaoOp): boolean {
+/** A punctuation mark named in words, as an instruction names the one it acts on. */
+const MARK_NAMED_RE = /(?<![\p{L}])(?:Beistrich|Strichpunkt|Semikolon|Doppelpunkt|Punkt|Satzzeichen|Gedankenstrich|Bindestrich)(?![\p{L}])/u
+
+/** Whether an operation's operands hold a punctuation mark, or it acts on the mark that ends a unit. */
+function actsOnMark(op: NovaoOp): boolean {
+  const operands = [('from' in op ? op.from : null), ('to' in op ? op.to : null), ('text' in op ? op.text : null), ('anchor' in op && typeof op.anchor === 'string' ? op.anchor : null)]
+  return operands.some((t) => typeof t === 'string' && /[.,;:–—-]/.test(t)) || ('endMark' in op && !!op.endMark)
+}
+
+/** Whether an operation spans more than one unit or sentence: siblings, a sentence count, several new units, a run replaced or renumbered. */
+function spansRange(op: NovaoOp): boolean {
+  const address = opAddress(op)
+  return (!!address && (address.siblings.length > 0 || address.satzCount > 1)) || ('childIds' in op && op.childIds.length > 1) || (op.kind === 'replace' && op.run) || (op.kind === 'renumber' && op.toLast !== null)
+}
+
+/** Whether an operation acts on exactly the whole Absätze the reader read, the same way. */
+function sameAbsaetze(op: NovaoOp, absatz: NonNullable<WordingInstruction['absatz']>): boolean {
+  const ids = op.kind === 'replace' || op.kind === 'delete'
+    ? (op.target.level === 'abs' && op.target.abs !== null ? [op.target.abs, ...op.target.siblings] : null)
+    : (op.kind === 'append' || op.kind === 'insertAfter') && op.child === 'abs' ? op.childIds : null
+  if (!ids) return false
+  const kind = op.kind === 'replace' ? 'replace' : op.kind === 'delete' ? 'delete' : 'insert'
+  return kind === absatz.kind && absatz.labels.every((label) => ids.includes(label))
+}
+
+/** Whether an operation replaces, repeals or adds behind the last unit of a list whose end the column leaves open (`unsure`, from `standingTree`). */
+function endsUnsure(standing: StandingLaw, unsure: ReadonlySet<LawNode>, op: NovaoOp): boolean {
   const lastOfList = (node: LawNode | null, parent: LawNode | null) => {
-    if (!node || !parent || !UNSURE_END.has(node)) return false
+    if (!node || !parent || !unsure.has(node)) return false
     const same = parent.children.filter((c) => c.level === node.level)
     return same.at(-1) === node
   }
@@ -356,7 +400,8 @@ function endsUnsure(standing: StandingLaw, op: NovaoOp): boolean {
 export function composeWording(number: string, heading: readonly string[], body: readonly WordingLine[], instructions: readonly WordingInstruction[], absatzAt: (l: WordingLine) => boolean, margin: number): WordingResult {
   if (!/^\d+[a-z]*$/.test(number)) return { refused: 'kein Paragraph' }
   const printedHeading = heading.length ? joinLines(heading) : null
-  const tree = standingTree(number, printedHeading, body, absatzAt, margin)
+  const unsure = new Set<LawNode>()
+  const tree = standingTree(number, printedHeading, body, absatzAt, margin, unsure)
   if (!tree) return { refused: 'geltender Text nicht gegliedert lesbar' }
   // Condition 1: the tree holds the printed words, in order — nothing lost, nothing moved.
   const printed = comparableWords(joinLines(body.map((l) => l.text)))
@@ -400,9 +445,22 @@ export function composeWording(number: string, heading: readonly string[], body:
     const places = new Set(mine.flatMap((i) => placesOf(i.op)))
     const lost = placesNamed(line).find((p) => !places.has(p))
     if (lost) return { refused: `Stelle der Anweisung nicht gelesen (${lost}): ${line}` }
+    // A punctuation mark the line names outside its quotes: some operation acts on one. „entfallen nach
+    // dem Wort „Raumordnung“ der Beistrich und die Wortfolge „…“" was read as the words alone, the comma
+    // left standing (11834/2023, § 37 K-BO 1996, 13.12.2026).
+    if (MARK_NAMED_RE.test(unquotedPart(line)) && !mine.some((i) => actsOnMark(i.op))) return { refused: `Satzzeichen der Anweisung nicht gelesen: ${line}` }
+    // „dritter bis fünfter Satz entfallen" was read as the fifth alone (1739/2019, § 28 Klagenfurter
+    // Stadtrecht, 13.12.2026): a range outside the quotes needs an operation that spans one.
+    if (/(?<![\p{L}])bis(?![\p{L}])/u.test(unquotedPart(line)) && mine.length === 1 && !spansRange(mine[0]!.op)) return { refused: `Bereich der Anweisung nicht gelesen: ${line}` }
+  }
+  // The whole Absätze the reader's own head read: the engine's reading names the same, or neither is trusted.
+  for (const [k, ins] of instructions.entries()) {
+    if (!ins.absatz) continue
+    const line = units[k]!.blocks[0]!.text
+    if (!ops.filter((i) => i.line === line).every((i) => sameAbsaetze(i.op, ins.absatz!))) return { refused: `Absatz der Anweisung anders gelesen: ${line}` }
   }
   const standing: StandingLaw = { paragraphs: [tree] }
-  for (const i of ops) if (endsUnsure(standing, i.op)) return { refused: 'Ende der Aufzählung nicht abgrenzbar' }
+  for (const i of ops) if (endsUnsure(standing, unsure, i.op)) return { refused: 'Ende der Aufzählung nicht abgrenzbar' }
   const { law: after, results, unresolved } = applyNovelle(standing, ops)
   // Condition 3: every operation carried out.
   const failed = results.find((r) => !r.applied)

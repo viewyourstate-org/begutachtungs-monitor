@@ -61,6 +61,24 @@ describe('standingTree', () => {
     expect(t.children.map((c) => c.id)).toEqual(['5', '6'])
   })
 
+  it('reads no tree where an Absatz runs on into the line before („sind.(4) Die", 1003/2021, § 77 K-GBWO)', () => {
+    expect(tree([line(20, '(3) Anzuschließen sind die Wahlkarten.(4) Die'), line(0, 'Niederschrift ist zu unterfertigen.')])).toBeNull()
+  })
+
+  it('marks the last Ziffer of a list without a hanging indent unsure, whatever a Litera inside it sets', () => {
+    // The Literae of Z 1 hang; the Ziffern come back to the margin, so „Bezeichnung tragen." may be Z 2's or the Schlussteil.
+    const body = [
+      line(20, '(1) Ausgenommen sind:'),
+      line(24, '1. Betriebe, und zwar'),
+      line(34, 'a) des Bundes, die vor dem'),
+      line(40, 'Jahr bestanden;'),
+      line(34, 'b) der Länder;'),
+      line(24, '2. Betriebe der Kirchen, die eine sehr lange'),
+      line(0, 'Bezeichnung tragen.'),
+    ]
+    expect(compose(body, [['§ 5 Abs. 1 Z 2 lautet:', ['„2. Betriebe der Orden.“']]])).toEqual({ refused: 'Ende der Aufzählung nicht abgrenzbar' })
+  })
+
   it('reads no tree where a marker after a clause\'s end is no unit of the list', () => {
     expect(tree([line(20, '(1) Ausgenommen sind:'), line(24, '1. Betriebe des Bundes;'), line(24, '3. Betriebe der Kirchen.')])).toBeNull()
   })
@@ -105,6 +123,24 @@ describe('composeWording', () => {
     expect(clause).toEqual({ refused: expect.stringMatching(/^Anweisung nur zum Teil gelesen/) })
     const place = compose(HANGING, [['§ 5 Abs. 2 lit. 7 lautet:', ['„7. Betriebe der Länder;“']]])
     expect(place).toEqual({ refused: expect.stringMatching(/^Stelle der Anweisung nicht gelesen \(lit 7\)/) })
+  })
+
+  it('refuses a range the grammar reads as one place (1739/2019, § 28 Klagenfurter Stadtrecht)', () => {
+    const body = [line(20, '(1) Erster Satz. Zweiter Satz. Dritter Satz. Vierter Satz. Fünfter Satz.')]
+    expect(compose(body, ['§ 5 Abs. 1 dritter bis fünfter Satz entfallen.'])).toEqual({ refused: expect.stringMatching(/^Bereich der Anweisung nicht gelesen/) })
+  })
+
+  it('refuses a punctuation mark the line names and no operation acts on (11834/2023, § 37 K-BO 1996)', () => {
+    const body = [line(20, '(1) Soweit dies der Raumordnung, der Erhaltung des Landschaftsbildes oder des Ortsbildes dient.')]
+    expect(compose(body, ['In § 5 Abs. 1 entfallen nach dem Wort „Raumordnung“ der Beistrich und die Wortfolge „der Erhaltung des Landschaftsbildes“.'])).toEqual({ refused: expect.stringMatching(/^Satzzeichen der Anweisung nicht gelesen/) })
+    // A mark the operation does hold passes.
+    expect(compose([line(20, '(1) Es gilt dies; und das.')], ['In § 5 Abs. 1 wird der Strichpunkt durch einen Punkt ersetzt.'])).toHaveProperty('neu')
+  })
+
+  it('refuses where the engine reads a whole Absatz otherwise than the reader\'s own head did', () => {
+    const ins = (labels: string[]) => [{ head: '§ 5 Abs. 2 lautet:', payload: [line(20, '„(2) Ausgenommen sind keine.“')], absatz: { kind: 'replace' as const, labels } }]
+    expect(composeWording('5', ['Begriffe'], HANGING, ins(['2']), absatzAt, M)).toHaveProperty('neu')
+    expect(composeWording('5', ['Begriffe'], HANGING, ins(['3']), absatzAt, M)).toEqual({ refused: expect.stringMatching(/^Absatz der Anweisung anders gelesen/) })
   })
 
   it('refuses new text that carries an instruction of its own (241/2022, § 24b)', () => {

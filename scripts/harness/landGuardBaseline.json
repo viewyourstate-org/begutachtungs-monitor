@@ -1,14 +1,15 @@
 {
- "at": "2026-12-03T15:50:29.448Z",
+ "at": "2026-12-13T17:42:09.535Z",
  "documents": {
   "ktn-104907-2025-32": {
    "land": "ktn",
    "state": "beantwortet",
    "available": true,
-   "shown": 24,
+   "shown": 31,
    "withheld": [
     "annex · Kärntner Dienstrechtsgesetz 1994 · Anlage 2",
     "inserted · Kärntner Landesvertragsbedienstetengesetz 1994 · §66",
+    "leftCheck · Kärntner Landesvertragsbedienstetengesetz 1994 · §50e",
     "leftCheck · Kärntner Verwaltungsakademiegesetz · §18",
     "unread · Kärntner Dienstrechtsgesetz 1994 · §25",
     "unread · Kärntner Dienstrechtsgesetz 1994 · §26",
@@ -23,15 +24,7 @@
     "unread · Kärntner Dienstrechtsgesetz 1994 · §35",
     "unread · Kärntner Gemeindebedienstetengesetz · §29",
     "wording · Kärntner Dienstrechtsgesetz 1994 · §145",
-    "wording · Kärntner Gemeindemitarbeiterinnengesetz · §89",
-    "wording · Kärntner Gemeindemitarbeiterinnengesetz · §91",
-    "wording · Kärntner Landesvertragsbedienstetengesetz 1994 · §4",
-    "wording · Kärntner Landesvertragsbedienstetengesetz 1994 · §41",
-    "wording · Kärntner Landesvertragsbedienstetengesetz 1994 · §5",
-    "wording · Kärntner Landesvertragsbedienstetengesetz 1994 · §50e",
-    "wording · Kärntner Landesvertragsbedienstetengesetz 1994 · §7",
-    "wording · Kärntner Landesvertragsbedienstetengesetz 1994 · §77",
-    "wording · Kärntner Landesvertragsbedienstetengesetz 1994 · §79"
+    "wording · Kärntner Landesvertragsbedienstetengesetz 1994 · §41"
    ]
   },
   "ktn-113253-2025-38": {
@@ -47,7 +40,7 @@
    "land": "ktn",
    "state": "beantwortet",
    "available": true,
-   "shown": 10,
+   "shown": 35,
    "withheld": [
     "gap · Kärntner Allgemeine Gemeindeordnung · §24",
     "gap · Kärntner Allgemeine Gemeindeordnung · §27",
@@ -66,37 +59,12 @@
     "gap · Kärntner Allgemeine Gemeindeordnung · §99",
     "leftCheck · Villacher Stadtrecht 1998 · §98",
     "unread · Kärntner Stadtbeamtengesetz 1993 · §124",
-    "wording · Klagenfurter Stadtrecht 1998 · §25",
-    "wording · Klagenfurter Stadtrecht 1998 · §27",
     "wording · Klagenfurter Stadtrecht 1998 · §28",
-    "wording · Klagenfurter Stadtrecht 1998 · §34",
-    "wording · Klagenfurter Stadtrecht 1998 · §49",
-    "wording · Klagenfurter Stadtrecht 1998 · §59",
-    "wording · Klagenfurter Stadtrecht 1998 · §64",
     "wording · Klagenfurter Stadtrecht 1998 · §77",
-    "wording · Klagenfurter Stadtrecht 1998 · §78",
-    "wording · Klagenfurter Stadtrecht 1998 · §81",
-    "wording · Klagenfurter Stadtrecht 1998 · §90",
     "wording · Klagenfurter Stadtrecht 1998 · §9a",
     "wording · Kärntner Abgabenorganisationsgesetz · §2",
-    "wording · Kärntner Aufzugsgesetz · §4",
-    "wording · Kärntner Bauordnung 1996 · §3",
-    "wording · Kärntner Feuerwehrgesetz 2021 · §10",
-    "wording · Kärntner Gemeinde-Personalvertretungsgesetz · §12",
-    "wording · Kärntner Gemeindebedienstetengesetz · §18a",
-    "wording · Kärntner Gemeindehaushaltsgesetz · §58",
-    "wording · Kärntner Heizungsanlagengesetz · §27",
-    "wording · Kärntner Stadtbeamtengesetz 1993 · §84a",
-    "wording · Villacher Stadtrecht 1998 · §25",
-    "wording · Villacher Stadtrecht 1998 · §27",
     "wording · Villacher Stadtrecht 1998 · §28",
-    "wording · Villacher Stadtrecht 1998 · §35",
-    "wording · Villacher Stadtrecht 1998 · §42",
-    "wording · Villacher Stadtrecht 1998 · §60",
-    "wording · Villacher Stadtrecht 1998 · §65",
     "wording · Villacher Stadtrecht 1998 · §79",
-    "wording · Villacher Stadtrecht 1998 · §83",
-    "wording · Villacher Stadtrecht 1998 · §93",
     "wording · Villacher Stadtrecht 1998 · §9a"
    ]
   },
@@ -110,54 +78,40 @@
   "ktn-1408-2021-15": {
    "land": "ktn",
    "state": "beantwortet",
-   "available": false,
-   "shown": 0,
+   "available": true,
+   "shown": 2,
    "withheld": [
-    "wording · Kärntner Güter- und Seilwege-Landesgesetz · §11",
-    "wording · Kärntner Güter- und Seilwege-Landesgesetz · §14",
-    "wording · Kärntner Güter- und Seilwege-Landesgesetz · §16",
-    "wording · Kärntner Güter- und Seilwege-Landesgesetz · §17"
+    "wording · Güter- und Seilwege - Landesgesetz - K-GSLG · §14",
+    "wording · Güter- und Seilwege - Landesgesetz - K-GSLG · §16"
    ]
   },
   "ktn-15193-2025-68": {
    "land": "ktn",
    "state": "beantwortet",
    "available": true,
-   "shown": 8,
+   "shown": 16,
    "withheld": [
     "inserted · Kärntner Kinderbildungs- und -betreuungsgesetz · §51b",
     "unread · Kärntner Kinderbildungs- und -betreuungsgesetz · §14a",
     "wording · Kärntner Kinderbildungs- und -betreuungsgesetz · §1",
-    "wording · Kärntner Kinderbildungs- und -betreuungsgesetz · §11",
     "wording · Kärntner Kinderbildungs- und -betreuungsgesetz · §28",
-    "wording · Kärntner Kinderbildungs- und -betreuungsgesetz · §30",
     "wording · Kärntner Kinderbildungs- und -betreuungsgesetz · §30a",
-    "wording · Kärntner Kinderbildungs- und -betreuungsgesetz · §34",
-    "wording · Kärntner Kinderbildungs- und -betreuungsgesetz · §36",
-    "wording · Kärntner Kinderbildungs- und -betreuungsgesetz · §46",
-    "wording · Kärntner Kinderbildungs- und -betreuungsgesetz · §49",
     "wording · Kärntner Kinderbildungs- und -betreuungsgesetz · §53",
-    "wording · Kärntner Kinderbildungs- und -betreuungsgesetz · §54",
-    "wording · Kärntner Kinderbildungs- und -betreuungsgesetz · §57",
-    "wording · Kärntner Kinderbildungs- und -betreuungsgesetz · §6"
+    "wording · Kärntner Kinderbildungs- und -betreuungsgesetz · §54"
    ]
   },
   "ktn-15860-2024-12": {
    "land": "ktn",
    "state": "beantwortet",
    "available": true,
-   "shown": 4,
-   "withheld": [
-    "wording · Kärntner Landessymbolegesetz · §5",
-    "wording · Kärntner Landessymbolegesetz · §6",
-    "wording · Kärntner Landessymbolegesetz · §8"
-   ]
+   "shown": 7,
+   "withheld": []
   },
   "ktn-18119-2023-83": {
    "land": "ktn",
    "state": "beantwortet",
    "available": true,
-   "shown": 17,
+   "shown": 39,
    "withheld": [
     "annex · Kärntner Dienstrechtsgesetz 1994 · Anlage 1",
     "annex · Kärntner Dienstrechtsgesetz 1994 · Anlage 2",
@@ -168,34 +122,12 @@
     "unread · Kärntner Landesvertragsbedienstetengesetz 1994 · §34",
     "unread · Kärntner Landesvertragsbedienstetengesetz 1994 · §98",
     "unread · Kärntner Stadtbeamtengesetz 1993 · §49b",
-    "wording · Kärntner Bezügegesetz 1997 · §9",
-    "wording · Kärntner Dienstrechtsgesetz 1994 · §147a",
-    "wording · Kärntner Dienstrechtsgesetz 1994 · §151",
-    "wording · Kärntner Dienstrechtsgesetz 1994 · §167",
     "wording · Kärntner Dienstrechtsgesetz 1994 · §168",
-    "wording · Kärntner Dienstrechtsgesetz 1994 · §236a",
-    "wording · Kärntner Dienstrechtsgesetz 1994 · §239",
     "wording · Kärntner Dienstrechtsgesetz 1994 · §305",
-    "wording · Kärntner Dienstrechtsgesetz 1994 · §48f",
-    "wording · Kärntner Dienstrechtsgesetz 1994 · §49",
-    "wording · Kärntner Dienstrechtsgesetz 1994 · §70",
-    "wording · Kärntner Dienstrechtsgesetz 1994 · §79c",
-    "wording · Kärntner Dienstrechtsgesetz 1994 · §80",
-    "wording · Kärntner Landes-Personalvertretungsgesetz · §18",
-    "wording · Kärntner Landesvertragsbedienstetengesetz 1994 · §25",
-    "wording · Kärntner Landesvertragsbedienstetengesetz 1994 · §3",
     "wording · Kärntner Landesvertragsbedienstetengesetz 1994 · §41",
-    "wording · Kärntner Landesvertragsbedienstetengesetz 1994 · §56",
     "wording · Kärntner Landesvertragsbedienstetengesetz 1994 · §57",
-    "wording · Kärntner Landesvertragsbedienstetengesetz 1994 · §58",
-    "wording · Kärntner Landesvertragsbedienstetengesetz 1994 · §63",
-    "wording · Kärntner Landesvertragsbedienstetengesetz 1994 · §67",
-    "wording · Kärntner Landesvertragsbedienstetengesetz 1994 · §74b",
-    "wording · Kärntner Landesvertragsbedienstetengesetz 1994 · §75",
     "wording · Kärntner Landesvertragsbedienstetengesetz 1994 · §76",
-    "wording · Kärntner Mutterschutz- und Eltern-Karenzgesetz · §18",
-    "wording · Kärntner Objektivierungsgesetz · §15",
-    "wording · Kärntner Pensionsgesetz · §40"
+    "wording · Kärntner Mutterschutz- und Eltern-Karenzgesetz · §18"
    ]
   },
   "ktn-20258-2025-37": {
@@ -259,67 +191,51 @@
    "land": "ktn",
    "state": "beantwortet",
    "available": true,
-   "shown": 2,
+   "shown": 8,
    "withheld": [
     "unread · Kärntner Krankenanstaltenordnung 1999 · §5c",
     "unread · Kärntner Krankenanstaltenordnung 1999 · §84",
     "unread · Kärntner Krankenanstaltenordnung 1999 · §86",
     "wording · Kärntner Krankenanstaltenordnung 1999 · §13",
     "wording · Kärntner Krankenanstaltenordnung 1999 · §15",
-    "wording · Kärntner Krankenanstaltenordnung 1999 · §23",
-    "wording · Kärntner Krankenanstaltenordnung 1999 · §27",
-    "wording · Kärntner Krankenanstaltenordnung 1999 · §30a",
-    "wording · Kärntner Krankenanstaltenordnung 1999 · §31",
-    "wording · Kärntner Krankenanstaltenordnung 1999 · §34",
-    "wording · Kärntner Krankenanstaltenordnung 1999 · §34a",
-    "wording · Kärntner Krankenanstaltenordnung 1999 · §78"
+    "wording · Kärntner Krankenanstaltenordnung 1999 · §31"
    ]
   },
   "ktn-29457-2025-9": {
    "land": "ktn",
    "state": "beantwortet",
    "available": true,
-   "shown": 1,
+   "shown": 4,
    "withheld": [
-    "wording · Kärntner Landes-Pflanzenschutzmittelgesetz · §12d",
-    "wording · Kärntner Landes-Pflanzenschutzmittelgesetz · §13a",
-    "wording · Kärntner Landes-Pflanzenschutzmittelgesetz · §3",
-    "wording · Kärntner Landes-Pflanzenschutzmittelgesetz · §5"
+    "wording · Kärntner Landes-Pflanzenschutzmittelgesetz · §13a"
    ]
   },
   "ktn-31326-2025-24": {
    "land": "ktn",
    "state": "beantwortet",
    "available": true,
-   "shown": 3,
+   "shown": 6,
    "withheld": [
     "leftCheck · Kärntner Wohnbeihilfegesetz · §6",
-    "unread · Kärntner Wohnbeihilfegesetz · §12",
-    "wording · Kärntner Wohnbeihilfegesetz · §10",
-    "wording · Kärntner Wohnbeihilfegesetz · §11",
-    "wording · Kärntner Wohnbeihilfegesetz · §3"
+    "wording · Kärntner Wohnbeihilfegesetz · §10"
    ]
   },
   "ktn-33450-2026-11": {
    "land": "ktn",
    "state": "beantwortet",
    "available": true,
-   "shown": 11,
+   "shown": 15,
    "withheld": [
     "leftCheck · Kärntner Landarbeiterkammergesetz 1979 · §39",
-    "wording · Kärntner Bedienstetenschutzgesetz 2005 · §59",
     "wording · Kärntner Berufsqualifikationen-Anerkennungsgesetz · §22",
     "wording · Kärntner Elektrizitätswirtschafts- und -organisationsgesetz 2011 · §73",
     "wording · Kärntner Heizungsanlagengesetz · §32",
     "wording · Kärntner Kinderbildungs- und -betreuungsgesetz · §59",
     "wording · Kärntner Landes- Pflanzenschutzmittelgesetz, K-LPG · §13a",
-    "wording · Kärntner Landesmuseumsgesetz · §38c",
     "wording · Kärntner Mutterschutz- und Elternkarenzgesetz 2002 · §51",
     "wording · Kärntner Naturschutzgesetz 2002 · §67a",
-    "wording · Kärntner Pflege- und Betreuungsgesetz · §52",
     "wording · Kärntner Sozialbetreuungsberufegesetz · §18",
     "wording · Kärntner Spiel- und Glücksspielautomatengesetz · §37",
-    "wording · Kärntner Sportgesetz 1997 · §16",
     "wording · Kärntner Tierzuchtgesetz 2020 · §22",
     "wording · Kärntner Totalisateur- und Buchmacherwettengesetz · §13a"
    ]
@@ -328,7 +244,7 @@
    "land": "ktn",
    "state": "beantwortet",
    "available": true,
-   "shown": 6,
+   "shown": 13,
    "withheld": [
     "gap · Kärntner Elektrizitätswirtschafts- und -organisationsgesetz 2011 · §3",
     "gap · Kärntner Elektrizitätswirtschafts- und -organisationsgesetz 2011 · §5a",
@@ -338,15 +254,8 @@
     "gap · Kärntner Elektrizitätswirtschafts- und -organisationsgesetz 2011 · §9a",
     "gap · Kärntner Elektrizitätswirtschafts- und -organisationsgesetz 2011 · §9b",
     "gap · Kärntner Elektrizitätswirtschafts- und -organisationsgesetz 2011 · §9c",
-    "wording · Kärntner Bauordnung 1996 · §7",
+    "leftCheck · Kärntner Bauordnung 1996 · §7",
     "wording · Kärntner Elektrizitätsleitungsgesetz · §24a",
-    "wording · Kärntner Raumordnungsgesetz 2021 · §14",
-    "wording · Kärntner Raumordnungsgesetz 2021 · §1a",
-    "wording · Kärntner Raumordnungsgesetz 2021 · §2",
-    "wording · Kärntner Raumordnungsgesetz 2021 · §28",
-    "wording · Kärntner Raumordnungsgesetz 2021 · §45",
-    "wording · Kärntner Raumordnungsgesetz 2021 · §8",
-    "wording · Kärntner Raumordnungsgesetz 2021 · §9",
     "wording · Kärntner Umweltplanungsgesetz · §16",
     "wording · Kärntner Umweltplanungsgesetz · §2",
     "wording · Kärntner Umweltplanungsgesetz · §3"
@@ -365,43 +274,20 @@
    "land": "ktn",
    "state": "beantwortet",
    "available": true,
-   "shown": 21,
+   "shown": 44,
    "withheld": [
     "unread · Kärntner Landarbeitsorganisationsgesetz · §7",
     "unread · Kärntner Landarbeitsorganisationsgesetz · §9",
     "unread · Kärntner Landes-Gleichbehandlungsgesetz 2022 · §30",
     "unread · Kärntner Landes-Gleichbehandlungsgesetz 2022 · §32",
-    "unread · Kärntner Landes-Gleichbehandlungsgesetz 2022 · §39",
     "unread · Kärntner Landes-Gleichbehandlungsgesetz 2022 · §50",
-    "unread · Kärntner Landes-Gleichbehandlungsgesetz 2022 · §67",
-    "unread · Kärntner Landes-Gleichbehandlungsgesetz 2022 · §73",
-    "wording · Kärntner Landes-Gleichbehandlungsgesetz 2022 · §11",
-    "wording · Kärntner Landes-Gleichbehandlungsgesetz 2022 · §12",
-    "wording · Kärntner Landes-Gleichbehandlungsgesetz 2022 · §14",
-    "wording · Kärntner Landes-Gleichbehandlungsgesetz 2022 · §19",
-    "wording · Kärntner Landes-Gleichbehandlungsgesetz 2022 · §2",
-    "wording · Kärntner Landes-Gleichbehandlungsgesetz 2022 · §24",
-    "wording · Kärntner Landes-Gleichbehandlungsgesetz 2022 · §25",
-    "wording · Kärntner Landes-Gleichbehandlungsgesetz 2022 · §27",
-    "wording · Kärntner Landes-Gleichbehandlungsgesetz 2022 · §29",
-    "wording · Kärntner Landes-Gleichbehandlungsgesetz 2022 · §31",
-    "wording · Kärntner Landes-Gleichbehandlungsgesetz 2022 · §34",
-    "wording · Kärntner Landes-Gleichbehandlungsgesetz 2022 · §37",
     "wording · Kärntner Landes-Gleichbehandlungsgesetz 2022 · §38",
-    "wording · Kärntner Landes-Gleichbehandlungsgesetz 2022 · §4",
     "wording · Kärntner Landes-Gleichbehandlungsgesetz 2022 · §41",
-    "wording · Kärntner Landes-Gleichbehandlungsgesetz 2022 · §49",
     "wording · Kärntner Landes-Gleichbehandlungsgesetz 2022 · §5",
-    "wording · Kärntner Landes-Gleichbehandlungsgesetz 2022 · §52",
-    "wording · Kärntner Landes-Gleichbehandlungsgesetz 2022 · §55",
     "wording · Kärntner Landes-Gleichbehandlungsgesetz 2022 · §56",
     "wording · Kärntner Landes-Gleichbehandlungsgesetz 2022 · §62",
-    "wording · Kärntner Landes-Gleichbehandlungsgesetz 2022 · §64",
-    "wording · Kärntner Landes-Gleichbehandlungsgesetz 2022 · §66",
-    "wording · Kärntner Landes-Gleichbehandlungsgesetz 2022 · §68",
     "wording · Kärntner Landes-Gleichbehandlungsgesetz 2022 · §76",
     "wording · Kärntner Landes-Gleichbehandlungsgesetz 2022 · §77",
-    "wording · Kärntner Landes-Gleichbehandlungsgesetz 2022 · §8",
     "wording · Landarbeiterkammergesetz 1979 · §2"
    ]
   },
@@ -416,73 +302,48 @@
    "land": "ktn",
    "state": "beantwortet",
    "available": true,
-   "shown": 8,
+   "shown": 28,
    "withheld": [
     "title · Kärntner Wildschadensfondsgesetz · Titel",
-    "wording · Kärntner Jagdgesetz 2000 · §14",
     "wording · Kärntner Jagdgesetz 2000 · §15",
     "wording · Kärntner Jagdgesetz 2000 · §18",
     "wording · Kärntner Jagdgesetz 2000 · §23",
-    "wording · Kärntner Jagdgesetz 2000 · §33",
-    "wording · Kärntner Jagdgesetz 2000 · §35",
     "wording · Kärntner Jagdgesetz 2000 · §37",
     "wording · Kärntner Jagdgesetz 2000 · §38",
     "wording · Kärntner Jagdgesetz 2000 · §4",
-    "wording · Kärntner Jagdgesetz 2000 · §40",
     "wording · Kärntner Jagdgesetz 2000 · §45",
-    "wording · Kärntner Jagdgesetz 2000 · §50a",
-    "wording · Kärntner Jagdgesetz 2000 · §51",
-    "wording · Kärntner Jagdgesetz 2000 · §55a",
-    "wording · Kärntner Jagdgesetz 2000 · §56",
     "wording · Kärntner Jagdgesetz 2000 · §57",
     "wording · Kärntner Jagdgesetz 2000 · §58",
-    "wording · Kärntner Jagdgesetz 2000 · §59",
-    "wording · Kärntner Jagdgesetz 2000 · §64",
     "wording · Kärntner Jagdgesetz 2000 · §68",
-    "wording · Kärntner Jagdgesetz 2000 · §69",
-    "wording · Kärntner Jagdgesetz 2000 · §70",
-    "wording · Kärntner Jagdgesetz 2000 · §72",
-    "wording · Kärntner Jagdgesetz 2000 · §74",
-    "wording · Kärntner Jagdgesetz 2000 · §75",
     "wording · Kärntner Jagdgesetz 2000 · §81",
     "wording · Kärntner Jagdgesetz 2000 · §89",
     "wording · Kärntner Jagdgesetz 2000 · §90",
-    "wording · Kärntner Jagdgesetz 2000 · §96",
-    "wording · Kärntner Jagdgesetz 2000 · §96a",
-    "wording · Kärntner Jagdgesetz 2000 · §98",
-    "wording · Kärntner Wildschadensfondsgesetz · §1",
-    "wording · Kärntner Wildschadensfondsgesetz · §3",
-    "wording · Kärntner Wildschadensfondsgesetz · §4"
+    "wording · Kärntner Jagdgesetz 2000 · §96a"
    ]
   },
   "ktn-4095-2024-17": {
    "land": "ktn",
    "state": "beantwortet",
-   "available": false,
-   "shown": 0,
+   "available": true,
+   "shown": 5,
    "withheld": [
+    "leftCheck · Kärntner Gesundheitsfondsgesetz · §10",
+    "leftCheck · Kärntner Gesundheitsfondsgesetz · §15",
+    "leftCheck · Kärntner Gesundheitsfondsgesetz · §17",
     "leftCheck · Kärntner Gesundheitsfondsgesetz · §18",
     "leftCheck · Kärntner Gesundheitsfondsgesetz · §19",
     "leftCheck · Kärntner Gesundheitsfondsgesetz · §30",
     "leftCheck · Kärntner Gesundheitsfondsgesetz · §5",
+    "leftCheck · Kärntner Gesundheitsfondsgesetz · §7",
+    "leftCheck · Kärntner Gesundheitsfondsgesetz · §8",
     "unread · Kärntner Gesundheitsfondsgesetz · §11",
-    "wording · Kärntner Gesundheitsfondsgesetz · §1",
-    "wording · Kärntner Gesundheitsfondsgesetz · §10",
-    "wording · Kärntner Gesundheitsfondsgesetz · §12",
-    "wording · Kärntner Gesundheitsfondsgesetz · §13",
-    "wording · Kärntner Gesundheitsfondsgesetz · §15",
     "wording · Kärntner Gesundheitsfondsgesetz · §153",
     "wording · Kärntner Gesundheitsfondsgesetz · §15a",
-    "wording · Kärntner Gesundheitsfondsgesetz · §16",
-    "wording · Kärntner Gesundheitsfondsgesetz · §17",
     "wording · Kärntner Gesundheitsfondsgesetz · §20",
     "wording · Kärntner Gesundheitsfondsgesetz · §21",
-    "wording · Kärntner Gesundheitsfondsgesetz · §26",
     "wording · Kärntner Gesundheitsfondsgesetz · §4",
     "wording · Kärntner Gesundheitsfondsgesetz · §6",
     "wording · Kärntner Gesundheitsfondsgesetz · §69a",
-    "wording · Kärntner Gesundheitsfondsgesetz · §7",
-    "wording · Kärntner Gesundheitsfondsgesetz · §8",
     "wording · Kärntner Gesundheitsfondsgesetz · §94a",
     "wording · Kärntner Gesundheitsfondsgesetz · §95a"
    ]
@@ -490,11 +351,9 @@
   "ktn-47448-2024-17": {
    "land": "ktn",
    "state": "beantwortet",
-   "available": false,
-   "shown": 0,
+   "available": true,
+   "shown": 2,
    "withheld": [
-    "unread · Kärntner Spekulationsverbotsgesetz · §12",
-    "wording · Kärntner Spekulationsverbotsgesetz · §3",
     "wording · Kärntner Spekulationsverbotsgesetz · §6"
    ]
   },
@@ -502,7 +361,7 @@
    "land": "ktn",
    "state": "beantwortet",
    "available": true,
-   "shown": 4,
+   "shown": 5,
    "withheld": [
     "division · Kärntner Objektivierungsgesetz · §25",
     "division · Kärntner Objektivierungsgesetz · §26",
@@ -517,8 +376,7 @@
     "division · Kärntner Objektivierungsgesetz · §34",
     "division · Kärntner Objektivierungsgesetz · §35",
     "division · Kärntner Objektivierungsgesetz · §36",
-    "division · Kärntner Objektivierungsgesetz · §37",
-    "unread · Kärntner Objektivierungsgesetz · §38a"
+    "division · Kärntner Objektivierungsgesetz · §37"
    ]
   },
   "ktn-52101-2024-17": {
@@ -532,13 +390,9 @@
    "land": "ktn",
    "state": "beantwortet",
    "available": true,
-   "shown": 4,
+   "shown": 8,
    "withheld": [
     "unread · Kärntner Fischereigesetz · §26",
-    "wording · Kärntner Fischereigesetz · §25",
-    "wording · Kärntner Fischereigesetz · §27",
-    "wording · Kärntner Fischereigesetz · §30",
-    "wording · Kärntner Fischereigesetz · §35",
     "wording · Kärntner Fischereigesetz · §40",
     "wording · Kärntner Fischereigesetz · §63"
    ]
@@ -554,34 +408,29 @@
    "land": "ktn",
    "state": "beantwortet",
    "available": true,
-   "shown": 1,
+   "shown": 3,
    "withheld": [
-    "wording · Kärntner Veranstaltungsgesetz 2010 · §15",
-    "wording · Kärntner Veranstaltungsgesetz 2010 · §30",
     "wording · Kärntner Veranstaltungsgesetz 2010 · §6"
    ]
   },
   "ktn-57979-2024-10": {
    "land": "ktn",
    "state": "beantwortet",
-   "available": false,
-   "shown": 0,
+   "available": true,
+   "shown": 2,
    "withheld": [
     "unread · Kärntner Grundversorgungsgesetz · §6",
-    "wording · Kärntner Grundversorgungsgesetz · §11",
-    "wording · Kärntner Grundversorgungsgesetz · §1a",
-    "wording · Kärntner Grundversorgungsgesetz · §4"
+    "wording · Kärntner Grundversorgungsgesetz · §11"
    ]
   },
   "ktn-59477-2024-12": {
    "land": "ktn",
    "state": "beantwortet",
    "available": true,
-   "shown": 1,
+   "shown": 2,
    "withheld": [
     "wording · Kärntner Sozialbetreuungsberufegesetz · §17",
     "wording · Kärntner Sozialbetreuungsberufegesetz · §5",
-    "wording · Kärntner Sozialbetreuungsberufegesetz · §6",
     "wording · Kärntner Sozialbetreuungsberufegesetz · §8"
    ]
   },
@@ -589,69 +438,24 @@
    "land": "ktn",
    "state": "beantwortet",
    "available": true,
-   "shown": 45,
+   "shown": 88,
    "withheld": [
-    "unread · Klagenfurter Stadtrecht 1998 · §27",
-    "unread · Kärntner Allgemeine Gemeindeordnung · §27",
-    "unread · Kärntner Informations- und Statistikgesetz · §5",
-    "unread · Kärntner Landesarchivgesetz · §12",
     "unread · Kärntner Landesarchivgesetz · §23",
-    "unread · Kärntner Landesarchivgesetz · §30a",
     "unread · Kärntner Landwirtschaftskammerwahlordnung 1991 · §26",
-    "unread · Kärntner Raumordnungsgesetz 2021 · §4",
-    "unread · Villacher Stadtrecht 1998 · §27",
-    "wording · Gesetz über die Kärntner Beteiligungsverwaltung · §21",
-    "wording · Klagenfurter Stadtrecht 1998 · §21",
     "wording · Klagenfurter Stadtrecht 1998 · §9a",
-    "wording · Kärntner Allgemeine Gemeindeordnung · §21",
     "wording · Kärntner Allgemeine Gemeindeordnung · §6b",
-    "wording · Kärntner Bedienstetenschutzgesetz 2005 -K-BSG · §43",
-    "wording · Kärntner Bedienstetenschutzgesetz 2005 -K-BSG · §47",
     "wording · Kärntner Bienenwirtschaftsgesetz, K-BiWG · §14",
-    "wording · Kärntner Chancengleichheitsgesetz · §40",
-    "wording · Kärntner Dienstrechtsgesetz 1994 · §130",
-    "wording · Kärntner Dienstrechtsgesetz 1994 · §36a",
-    "wording · Kärntner Fischereigesetz-K-FG · §35b",
-    "wording · Kärntner Gemeinde- Personalvertretungsgesetz · §17",
-    "wording · Kärntner Gemeindemitarbeiterinnengesetz · §60",
-    "wording · Kärntner Gemeinderats- und Bürgermeisterwahlordnung 2002 · §57",
-    "wording · Kärntner IPPC-Anlagengesetz · §4",
-    "wording · Kärntner Informations- und Statistikgesetz · §15",
-    "wording · Kärntner Informations- und Statistikgesetz · §19b",
-    "wording · Kärntner Informations- und Statistikgesetz · §26d",
-    "wording · Kärntner Informations- und Statistikgesetz · §6",
-    "wording · Kärntner Kinder- und Jugendhilfegesetz · §66",
     "wording · Kärntner Kinder- und Jugendhilfegesetz · §8",
-    "wording · Kärntner Land- und Forstwirtschaftliche Berufsausbildungsordnung 1991, K-LFBAO · §14",
-    "wording · Kärntner Landes- Personalvertretungsgesetz · §25",
-    "wording · Kärntner Landes-Gleichbehandlungsgesetz 2022 · §52",
-    "wording · Kärntner Landes-Gleichbehandlungsgesetz 2022 · §53",
-    "wording · Kärntner Landesarchivgesetz · §28",
     "wording · Kärntner Landeskrankenanstalten-Betriebsgesetz · §5",
-    "wording · Kärntner Landesvertragsbedienstetengesetz 1994 · §13a",
-    "wording · Kärntner Landesverwaltungsgerichtsgesetz · §6",
-    "wording · Kärntner Landtagswahlordnung · §57",
-    "wording · Kärntner Mutterschutz- und Eltern-Karenzgesetz · §17",
-    "wording · Kärntner Nationalpark- und Biosphärenparkgesetz 2019 · §21",
-    "wording · Kärntner Naturschutzgesetz 2002 · §63",
-    "wording · Kärntner Objektivierungsgesetz · §7",
-    "wording · Kärntner Pflege- und Betreuungsgesetz · §26",
-    "wording · Kärntner Raumordnungsgesetz 2021 · §53",
-    "wording · Kärntner Sozialhilfegesetz 2021 · §30",
-    "wording · Kärntner Spiel- und Glücksspielautomatengesetz · §16",
-    "wording · Kärntner Stadtbeamtengesetz 1993 · §139",
-    "wording · Villacher Stadtrecht 1998 · §21",
     "wording · Villacher Stadtrecht 1998 · §9a"
    ]
   },
   "ktn-61910-2024-14": {
    "land": "ktn",
    "state": "beantwortet",
-   "available": false,
-   "shown": 0,
+   "available": true,
+   "shown": 2,
    "withheld": [
-    "wording · Kärntner Regionalfondsgesetz · §1",
-    "wording · Kärntner Regionalfondsgesetz · §3",
     "wording · Kärntner Regionalfondsgesetz · §5"
    ]
   },
@@ -659,29 +463,26 @@
    "land": "ktn",
    "state": "beantwortet",
    "available": true,
-   "shown": 1,
+   "shown": 2,
    "withheld": [
-    "wording · Kärntner Berg- und Schiführergesetz · §11",
-    "wording · Kärntner Berg- und Schiführergesetz · §27"
+    "wording · Kärntner Berg- und Schiführergesetz · §11"
    ]
   },
   "ktn-72832-2025-5": {
    "land": "ktn",
    "state": "beantwortet",
-   "available": false,
-   "shown": 0,
+   "available": true,
+   "shown": 1,
    "withheld": [
-    "wording · Kärntner Wohnbauförderungsbeitrags- und Zuschlagsabgabegesetz · §1",
     "wording · Kärntner Wohnbauförderungsbeitrags- und Zuschlagsabgabegesetz · §3"
    ]
   },
   "ktn-7700-2026-12": {
    "land": "ktn",
    "state": "beantwortet",
-   "available": false,
-   "shown": 0,
+   "available": true,
+   "shown": 1,
    "withheld": [
-    "wording · Kärntner Landesmusikschul-Förderbeitragsgesetz 2024 · §3",
     "wording · Kärntner Landesmusikschul-Förderbeitragsgesetz 2024 · §7"
    ]
   },
@@ -689,31 +490,21 @@
    "land": "ktn",
    "state": "beantwortet",
    "available": true,
-   "shown": 7,
+   "shown": 12,
    "withheld": [
     "annex · Kärntner IPPC-Anlagengesetz · Anhang II",
+    "leftCheck · Kärntner IPPC-Anlagengesetz · §13",
     "unread · Kärntner Elektrizitätswirtschafts- und -organisationsgesetz 2011 · §52",
     "unread · Kärntner IPPC-Anlagengesetz · §9c",
-    "wording · Kärntner Elektrizitätswirtschafts- und -organisationsgesetz 2011 · §50",
-    "wording · Kärntner Elektrizitätswirtschafts- und -organisationsgesetz 2011 · §7",
-    "wording · Kärntner Elektrizitätswirtschafts- und -organisationsgesetz 2011 · §73",
-    "wording · Kärntner IPPC-Anlagengesetz · §10",
-    "wording · Kärntner IPPC-Anlagengesetz · §12",
-    "wording · Kärntner IPPC-Anlagengesetz · §13",
-    "wording · Kärntner IPPC-Anlagengesetz · §9b"
+    "wording · Kärntner Elektrizitätswirtschafts- und -organisationsgesetz 2011 · §73"
    ]
   },
   "ktn-79014-2025-14": {
    "land": "ktn",
    "state": "beantwortet",
-   "available": false,
-   "shown": 0,
-   "withheld": [
-    "wording · Kärntner Motorbootabgabegesetz 1992 · §3",
-    "wording · Kärntner Motorbootabgabegesetz 1992 · §6",
-    "wording · Kärntner Motorbootabgabegesetz 1992 · §9",
-    "wording · Kärntner Motorbootabgabegesetz 1992 · §9a"
-   ]
+   "available": true,
+   "shown": 4,
+   "withheld": []
   },
   "ktn-81337-2024-8": {
    "land": "ktn",
@@ -721,21 +512,19 @@
    "available": false,
    "shown": 0,
    "withheld": [
+    "leftCheck · Kärntner Pflege- und Betreuungsgesetz · §51",
     "leftCheck · Kärntner Pflege- und Betreuungsgesetz · §53",
-    "wording · Kärntner Pflege- und Betreuungsgesetz · §35",
-    "wording · Kärntner Pflege- und Betreuungsgesetz · §51"
+    "wording · Kärntner Pflege- und Betreuungsgesetz · §35"
    ]
   },
   "ktn-83484-2024-27": {
    "land": "ktn",
    "state": "beantwortet",
    "available": true,
-   "shown": 2,
+   "shown": 4,
    "withheld": [
     "wording · Kärntner Schulgesetz · §4",
-    "wording · Kärntner Schulgesetz · §47",
-    "wording · Kärntner Schulgesetz · §57",
-    "wording · Kärntner Schulgesetz · §62"
+    "wording · Kärntner Schulgesetz · §57"
    ]
   },
   "ktn-90758-2025-18": {

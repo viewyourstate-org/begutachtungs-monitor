@@ -80,19 +80,30 @@ What an entry holds, and the other areas: `docs/decisions.md`.
   and `kons/lawApply.ts`, on the left column's § read into its Absätze,
   Ziffern and Literae. It is shown only where the tree gives back the
   printed words in order, every line is read, every verb outside the quotes
-  has its operation and every „Abs.", „Z" and „lit." an address, the engine
-  refuses nothing and its plausibility guard passes. Refused besides: new
-  text that carries an instruction of its own, and replacing, repealing or
-  adding behind the last unit of a list whose lines come back to the margin,
-  where the column does not tell the unit from the Schlussteil. Anything
+  has its operation and every „Abs.", „Z" and „lit." an address, a range
+  („bis") an operation that spans one, a punctuation mark named in words an
+  operation that holds one, the engine refuses nothing and its plausibility
+  guard passes. Refused besides: new text that carries an instruction of
+  its own or runs past the column's edge (the page cut it off), a § in
+  force with an Absatz run on into the line before („sind.(4) Die"), and
+  replacing, repealing or adding behind the last unit of a list whose lines
+  come back to the margin, where the column does not tell the unit from the
+  Schlussteil. Anything
   else stays out as `wording`, never guessed. No second text holds the
   result at draft time, unlike the Bund's Lesefassung
   (`docs/decisions/lesefassung.md`); every such § carries „nicht geprüft",
   as every changed Kärnten § does. Held once against RIS's later versions
   of each § (Measured figures); each of the eight kinds of error that check
-  found is closed, by the tree's reading or a refusal above. The reader's
-  own heads still decide the
+  found is closed, by the tree's reading or a refusal above. The branch's
+  review read 39 of the §§ that differ from RIS by hand and found five more
+  shown wrong, of four kinds (a range of sentences read as its last
+  sentence, the run-on Absatz, the cut-off text, a comma named and left
+  standing); each is closed by a refusal above, so further kinds in the
+  §§ not read are likely. The reader's own heads still decide the
   whole-§ and whole-Absatz kinds: the rejected alternative below stands.
+  Where the engine carries out a whole-Absatz instruction on a § it
+  composes, its reading must name the Absätze the reader's head reads, the
+  same way, or the § stays out.
   Both read an Absatz printed off its indent alike (`absatzOffIndent`):
   „(6)" at the margin or set in further opens the next Absatz where its
   number follows the open one's and the line before ends a sentence. Until
@@ -550,7 +561,7 @@ What an entry holds, and the other areas: `docs/decisions.md`.
 | Salzburg Vorlagen joined by title that carry the heading | 264 of 264 | laws since 2016 · 10.11.2026 |
 | Land laws with ≥ 1 law at its geltende Fassung in RIS | 98.0 % of amending laws (2,720 of 2,776), 97.5 % of all | all nine Länder since 2016 · 10.11.2026 |
 | First text → Kundmachung comparison shown | Salzburg Initiativantrag 87 of 103, Oberösterreich Beilage 181 of 201 | since 2016 · 10.11.2026 |
-| Kärnten Textgegenüberstellung, §§ an instruction below a whole Absatz touches, composed by the engine | 846 shown (before: none, 1,197 withheld as `wording`), 411 still withheld as `wording`; of the 846 held against every RIS version of the § after the one the left column prints: 461 equal to one word for word, 56 with every change of ours in one, 153 differing where the Landtag or a later law changed the wording (all 135 that overlap a change of ours read, none ours), 89 with no later version, 87 not measurable (§ or law not found) | 121 cached Textgegenüberstellungen, 2011–2026 · 13.12.2026 |
+| Kärnten Textgegenüberstellung, §§ an instruction below a whole Absatz touches, composed by the engine | 841 shown (before: none, 1,197 withheld as `wording`), 416 still withheld as `wording`; of the 841 held against every RIS version of the § after the one the left column prints: 467 equal to one word for word, 57 with every change of ours in one, 151 differing, 90 with no later version, 76 not measurable (§ or law not found). Of the differing, 39 read by hand: five were ours and are now refused (above), the others differ where the Landtag or a later law changed the wording, or where RIS keeps a repealed unit as „(entfällt)" | 121 cached Textgegenüberstellungen, 2011–2026; RIS titles matched with a bracketed abbreviation („(K-LSG 2002)") too · 13.12.2026 |
 | Land law „Was das Gesetz geändert hat": laws with ≥ 1 § compared / named §§ compared | Burgenland 19 / 86 %, Wien 14 / 77 %, Tirol 17 / 69 %, Niederösterreich 16 / 60 %, Steiermark 18 / 58 %, Oberösterreich 15 / 49 %, Vorarlberg 17 / 43 %, Salzburg 13 / 34 %, Kärnten 10 / 23 % | 20 laws per Land since 2016, 5 per Land checked against the instructions · 12.11.2026 |
 | Niederösterreich: a draft's law text found (`ENACTING_RE`: „hat am …… beschlossen:", „…, verordnet:") | 10 of 10 (0 before); the tenth wraps „verordnet:" onto a line of its own after a comma and is read across the break by the same rule (`enactingLineOf`), while the 4 Burgenland and 4 Salzburg Verordnungen that wrap „… wird" / „verordnet:" stay as they were (of 615 cached Land PDFs only that draft moved); every other Land's 476 drafts read block for block the same, the station pairs byte for byte | the 10 cached drafts, GP XXVIII · 13.12.2026 |
 
@@ -577,9 +588,10 @@ What an entry holds, and the other areas: `docs/decisions.md`.
   10 (10.11.2026).
 - **Kärnten's instruction heads read through the Bund's `novao` grammar.**
   It would show one § wrong and withhold two correct ones, for about 40
-  lines saved (12.11.2026). Since 13.12.2026 the grammar reads only what
+  lines saved (12.11.2026). Since 13.12.2026 the grammar carries out what
   the reader's own heads do not perform, behind the gate of
-  `landTguKaerntenWording.ts`.
+  `landTguKaerntenWording.ts`; a whole-Absatz head on the same § it must
+  read as the reader does.
 - **A weekly drift alarm for the Länder.** It would fetch nine sites from a
   runner every week: an obligation to operate, and a Land's site does not
   reliably answer a runner. In its place the Land guard with its baseline,

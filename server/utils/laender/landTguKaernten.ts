@@ -70,6 +70,9 @@ export const APPLY_ABSATZ = true
  */
 export const APPLY_WORDING = true
 
+/** How far past the right column's edge a line of new text may end before it counts as cut off by the page (pt). */
+const PAST_EDGE = 20
+
 /** What became of each § the engine was asked to compose: for the harness, never read by the product. */
 export type WordingTrace = (law: string | null, number: string, result: WordingResult, heads: string[]) => void
 
@@ -144,6 +147,8 @@ export function ktnLines(pages: readonly AnnexPage[]): KtnLine[] {
   const out: KtnLine[] = []
   pages.forEach((p, page) => {
     const items = p.items.filter((it) => it.text.trim())
+    // A page without text — an image, a blank last page — has no stamp and no lines.
+    if (!items.length) return
     const top = Math.max(...items.map((it) => it.y))
     // The stamp's runs, where they are the page's first line (within the 2 pt of a baseline).
     const stamp = new Set(items.filter((it) => top - it.y < 2))
@@ -196,7 +201,7 @@ const centred = (l: KtnLine, f: Frame) => Math.abs((l.x0 + l.x1) / 2 - (f.margin
 const heading = (l: KtnLine, f: Frame) => Math.abs((l.x0 + l.x1) / 2 - (f.margin + f.edge) / 2) < 12 && l.x0 - f.margin > 5 && f.edge - l.x1 > 5
 /** „(2)", „(4a)" at the Absatz indent, 20 pt in from the margin. */
 const ABSATZ_RE = /^\((\d+[a-z]*)\)\s/
-const absatzStart = (l: KtnLine, f: Frame) => ABSATZ_RE.test(l.text) && l.x0 - f.margin >= 10 && l.x0 - f.margin <= 32
+const absatzStart = (l: Pick<KtnLine, 'text' | 'x0'>, f: Frame) => ABSATZ_RE.test(l.text) && l.x0 - f.margin >= 10 && l.x0 - f.margin <= 32
 
 /**
  * A unit's own line: „§ 5" — and in a Landesverfassung „Artikel 19"
@@ -743,6 +748,9 @@ type Op =
   | { kind: 'divisionWording'; division: DivisionSpec; quoted: string | null }
   | { kind: 'renumber'; from: string; to: string }
 
+/** The §§ an operation names by number: its §, or those it inserts, replaces or repeals. */
+const opNumbers = (op: Op | null): string[] => (!op ? [] : 'para' in op ? [op.para] : 'numbers' in op && op.numbers ? op.numbers : [])
+
 /**
  * What an instruction does and names (`readInstruction`). `quoted`: the
  * expression a „jeweils"/„im ganzen Gesetz" instruction looks for; `annex`:
@@ -1102,9 +1110,7 @@ function lawParagraphs(law: string | null, left: readonly PrintedPara[], amendme
   /** The §§ an instruction other than the k-th addresses by number. */
   const addressedBesides = (k: number) => new Set(read.flatMap((r, j) => {
     if (j === k) return []
-    const op = r.op
-    const own = !op ? [] : 'para' in op ? [op.para] : 'numbers' in op && op.numbers ? op.numbers : []
-    return [...r.touches, ...r.ranges.flatMap(rangeNumbers), ...own]
+    return [...r.touches, ...r.ranges.flatMap(rangeNumbers), ...opNumbers(r.op)]
   }))
   /**
    * The §§ in force of a division an instruction replaces or repeals whole:
@@ -1280,11 +1286,7 @@ function lawParagraphs(law: string | null, left: readonly PrintedPara[], amendme
    * before, with its cause.
    */
   const composed = new Map<string, TguParagraph>()
-  const touchesOf = (r: InstructionReading, n: string) => {
-    const op = r.op
-    const own = !op ? [] : 'para' in op ? [op.para] : 'numbers' in op && op.numbers ? op.numbers : []
-    return r.touches.includes(n) || inRange(n, r.ranges) || own.includes(n)
-  }
+  const touchesOf = (r: InstructionReading, n: string) => r.touches.includes(n) || inRange(n, r.ranges) || opNumbers(r.op).includes(n)
   if (APPLY_WORDING) {
     for (const n of new Set(read.flatMap((r) => r.touches))) {
       const old = inForce.get(n)
@@ -1297,20 +1299,32 @@ function lawParagraphs(law: string | null, left: readonly PrintedPara[], amendme
         return r.touches.length === 1 && !r.ranges.length && !r.all && !ins.swallowed.length && !r.annex?.length && !r.heading && !r.title && !r.renumber
       })
       if (!fits) continue
-      const result = composeWording(n, old.heading, old.body, on.map((k) => amendment.instructions[k]!), (l) => absatzStart(l as KtnLine, lf), lf.margin)
+      // New text that runs past the column's edge was cut off by the page: „j) mit Zuerkennung einer
+      // (befristeten) Invaliditätspension, Berufsunfähigkeitspension oder vorze" is all 2038/2020 prints
+      // of § 93 Abs. 1 lit. j K-GMG, ending 90 pt right of the column, and it stood in the law (13.12.2026).
+      if (on.some((k) => amendment.instructions[k]!.payload.some((l) => l.x1 > rf.edge + PAST_EDGE))) {
+        trace?.(law, n, { refused: 'neuer Text über den Spaltenrand hinaus' }, on.map((k) => heads[k]!))
+        continue
+      }
+      const instructions = on.map((k) => {
+        const op = read[k]!.op
+        const kind = op?.kind === 'absReplace' ? 'replace' as const : op?.kind === 'absInsert' ? 'insert' as const : op?.kind === 'absDelete' ? 'delete' as const : null
+        return { ...amendment.instructions[k]!, ...(kind && op && 'labels' in op ? { absatz: { kind, labels: op.labels } } : {}) }
+      })
+      const result = composeWording(n, old.heading, old.body, instructions, (l) => absatzStart(l, lf), lf.margin)
       trace?.(law, n, result, on.map((k) => heads[k]!))
       if ('neu' in result) composed.set(n, { law, number: n, old: textOf(old.heading, old.body), neu: result.neu, changed: true })
     }
   }
 
-  const shown = [...composed.values(), ...[...out].filter(([n]) => !composed.has(n))].flatMap((entry) => {
-    if (!Array.isArray(entry)) return [entry]
-    const [n, p] = entry
-    if (!p) return []
+  // A composed § has passed its own gate (`composeWording`); the reader's own only where nothing it does not perform touches it.
+  const own = [...out].flatMap(([n, p]) => {
+    if (!p || composed.has(n)) return []
     // A moved § only where nothing but its renumbering touches it, under either number.
     if (p.from) return !edited(p.from) && !edited(p.number) && !extra.has(p.from) && !extra.has(p.number) ? [p] : []
     return !tainted(n) && !extra.has(n) ? [p] : []
   })
+  const shown = [...composed.values(), ...own]
   const shownNumbers = new Set(shown.flatMap((p) => (p.from ? [] : [p.number])))
   const shownMoves = new Set(shown.flatMap((p) => (p.from ? [`${p.from}>${p.number}`] : [])))
   return {

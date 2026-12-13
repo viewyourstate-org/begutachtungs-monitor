@@ -65,6 +65,11 @@ describe('ktnLines', () => {
     }
   })
 
+  it('reads a page without text as no lines (13.12.2026)', () => {
+    const blank: AnnexPage = { width: 842, items: [], geometry: { runs: 0, offTurn: 0, skewed: 0 } }
+    expect(ktnLines([page([body(L, 'oben', 554)]), blank]).map((l) => l.text)).toEqual(['oben'])
+  })
+
   it('keeps „REG.SITZG." below a page\'s first line: only there is it the page\'s own', () => {
     const lines = ktnLines([page([body(L, 'oben', 554), { x: 394, y: 540, width: 53, text: 'REG.SITZG.' }])])
     expect(lines.map((l) => l.text)).toEqual(['oben', 'REG.SITZG.'])
@@ -201,6 +206,19 @@ describe('ktnTguParagraphs', () => {
       expect(shownOf(ps)).toEqual([])
       expect(ps.map((p) => [p.number, p.because ?? null])).toEqual([['6', 'wording']])
     }
+  })
+
+  it('leaves out a § whose new text runs past the column\'s edge: the page cut it off (2038/2020, § 93 K-GMG)', () => {
+    const right = (overflow: number) => [
+      body(R, '1. § 6 Abs. 2 lautet:', 450),
+      absatz(R, '(2) Die neue Fassung des zweiten Absatzes reicht über', 438),
+      body(R, 'mehrere Zeilen der rechten Spalte, so wie Kärnten sie', 426),
+      body(R, 'setzt, bis zum Rand und darüber hinaus, wo die Seite', 414),
+      { ...body(R, 'endet und mit ihr der Text der Anweisung mitten im Wo', 402), width: R.edge - R.margin + overflow },
+      body(R, '2. In § 6 Abs. 3 wird das Wort „bleibt“ durch das Wort „geht“ ersetzt.', 390),
+    ]
+    expect(ktnTguParagraphs([page([...leftLaw(), ...right(90)])], laws).map((p) => [p.number, p.because ?? null])).toEqual([['6', 'wording']])
+    expect(ktnTguParagraphs([page([...leftLaw(), ...right(0)])], laws).map((p) => [p.number, p.unread ?? false])).toEqual([['6', false]])
   })
 
   it('appends a range of whole Absätze, and leaves a § the contents name alone (25.10.2026)', () => {
