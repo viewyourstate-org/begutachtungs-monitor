@@ -1778,3 +1778,23 @@ describe('a clause behind the verb with a § of its own (13.12.2026)', () => {
     expect(parsed.ops).toEqual([])
   })
 })
+
+describe('a mark and a word as one replacement (13.12.2026)', () => {
+  // „, oder" was read as „," and the word dropped.
+  it('replaces with the mark and the word', () => {
+    expect(op('7. In § 64 Abs. 3 wird am Ende der Z 5 der Punkt durch einen Beistrich und das Wort "oder" ersetzt.')).toMatchObject({ kind: 'replacePhrase', from: '.', to: ', oder' })
+  })
+
+  // The comma was dropped and „Gemeindecode" went in without it.
+  it('keeps the mark in front of a quoted word', () => {
+    expect(op('23. In § 6 Abs. 4 Z 1 lit. d wird die Wortfolge "bzw. Gemeindekennziffer" durch einen Beistrich und das Wort "Gemeindecode" ersetzt.')).toMatchObject({ kind: 'replacePhrase', from: 'bzw. Gemeindekennziffer', to: ', Gemeindecode' })
+  })
+
+  // The general rule: a quoted operand no operation carries refuses the
+  // clause. Read as „;" → „." alone, the second replacement was dropped.
+  it('refuses a clause whose quoted operand no operation uses', () => {
+    const parsed = parseInstruction('28. In § 13 Abs. 2 wird der Strichpunkt durch einen Punkt und die Wortfolge "sie hat" durch die Wortfolge "Jene Behörde hat" ersetzt.')
+    expect(parsed.ops).toEqual([])
+    expect(parsed.reason).toMatch(/Operand/)
+  })
+})

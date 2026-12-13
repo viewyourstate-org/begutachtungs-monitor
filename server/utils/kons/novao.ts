@@ -57,7 +57,7 @@ function spellDesignators(t: string): string {
 
 /** A line as the grammar reads it: `normalizeText`, and one spelling of the designators. */
 function readText(raw: string): string {
-  return spellDesignators(normalizeText(raw))
+  return joinMarkAndWord(spellDesignators(normalizeText(raw)))
 }
 
 // ---------------------------------------------------------------------------
@@ -1441,6 +1441,20 @@ const PHRASE_OBJECT =
 const PHRASE_RE = new RegExp(`\\b${PHRASE_OBJECT}\\b`, 'i')
 
 /**
+ * **A mark and a word are one replacement** (13.12.2026). „der Punkt durch
+ * einen Beistrich und das Wort ‚oder' ersetzt" means „, oder"; read by the
+ * form that names both marks, it gave „," and dropped the word, and „die
+ * Wortfolge ‚A' durch einen Beistrich und das Wort ‚B' ersetzt" put B in
+ * without its comma (§ 64 Abs. 3 Z 5, § 6 Abs. 4 Z 1 lit. d and four more
+ * lines of the harness cache). Written as the one operand it is — „durch
+ * die Zeichenfolge ‚, oder'" — every reader takes it whole.
+ */
+const MARK_AND_WORD_RE = new RegExp(String.raw`\bdurch\s+(?:einen|ein|eine)\s+(Punkt|Strichpunkt|Beistrich|Doppelpunkt|Gedankenstrich)\s+(?:und|sowie)\s+(?:das|die|den|der)\s+${PHRASE_OBJECT}\s*"([^"]*)"`, 'gi')
+function joinMarkAndWord(t: string): string {
+  return t.replace(MARK_AND_WORD_RE, (_m, mark: string, word: string) => `durch die Zeichenfolge "${PUNCT_WORD[mark.toLowerCase()]!} ${word.trim()}"`)
+}
+
+/**
  * „nach der Wortfolg e ‚…' die Wortfol ge ‚…' eingefügt" — a noun of the
  * instruction broken by a space in the published document (Kontenregister-
  * und Konteneinschaugesetz § 1, BGBl. I Nr. 46/2026). Unread, the anchor had
@@ -2505,7 +2519,39 @@ function parseOne(raw: string, inherited: NovaoAddress | null | undefined, whole
   }
   const unread = unreadParagraphs(parsed)
   if (unread.length > 0) return { ops: [], reason: `Adresse nur zum Teil gelesen: ${unread.join(', ')} ohne Operation`, line: parsed.line }
+  const unused = unusedOperands(parsed)
+  if (unused.length > 0) return { ops: [], reason: `Operand ohne Operation: „${unused[0]}"`, line: parsed.line }
   return parsed
+}
+
+/**
+ * **Every quoted operand of a clause is used by an operation** (13.12.2026),
+ * or the clause is refused. A reading that passes a quotation by carries the
+ * line out without it — „der Punkt durch einen Beistrich und das Wort
+ * ‚oder'" became „," (`joinMarkAndWord`). The quotations of the head are
+ * held against everything the operations carry, spacing, quotation marks,
+ * brackets, full stops and § signs aside, so „(3)" counts as used by a
+ * renumbering to „(3)" and „§ 15." by one to „§ 15". Phrase operations
+ * only, and an anchor („nach dem Wort ‚…'") is no operand that must travel.
+ */
+const OPERAND_KEY_RE = /[\s"\\.()§„“”‚‘’']/g
+const PHRASE_KINDS: ReadonlySet<NovaoOp['kind']> = new Set(['replacePhrase', 'deletePhrase', 'insertPhrase'])
+function unusedOperands(parsed: ParsedInstruction): string[] {
+  // A unit operation takes its quoted text from the line (`lautet: „…"`,
+  // „der Satz ‚…' eingefügt"), not from the operation.
+  if (!parsed.ops.every((op) => PHRASE_KINDS.has(op.kind))) return []
+  const head = instructionHead(parsed.line)
+  const used = JSON.stringify(parsed.ops).replace(OPERAND_KEY_RE, '')
+  const unused: string[] = []
+  for (const m of head.matchAll(QUOTED)) {
+    // An anchor says where the text stands and need not travel with a
+    // deletion („entfällt nach dem Zitat ‚49 Abs. 1' das Zitat ‚, 2'"): the
+    // engine refuses where the text it deletes is not unique.
+    if (ANCHOR_BEFORE_QUOTE_RE.test(head.slice(0, m.index))) continue
+    const key = stripQuotes(m[1]!).replace(OPERAND_KEY_RE, '')
+    if (key !== '' && !used.includes(key)) unused.push(stripQuotes(m[1]!))
+  }
+  return unused
 }
 
 /**

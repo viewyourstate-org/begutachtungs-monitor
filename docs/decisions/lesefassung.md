@@ -157,6 +157,21 @@ What an entry holds, and the other areas: `docs/decisions.md`.
   (33 such lines before, none now), 3 are read that were refused, 4 are
   still refused for another reason in one piece, and 9 refused lines
   changed only their reason.
+- **Every quoted operand of a phrase operation is used, or the clause is
+  refused** (13.12.2026, `unusedOperands` in `kons/novao.ts`). A clause
+  that named two marks („der Punkt durch einen Strichpunkt") was read as
+  that swap alone, and every quoted replacement beside it dropped: „die
+  Wortfolge ‚der Ausweiskarte' durch die Wortfolge ‚dem Ausweis' und der
+  Punkt am Ende durch einen Strichpunkt ersetzt" kept the old Wortfolge.
+  Now a quotation of the head that no operation carries refuses the
+  clause; an anchor („nach dem Wort ‚…'") and the payload of a unit
+  operation are not counted. And a mark with a word is one operand
+  (`joinMarkAndWord`): „der Punkt durch einen Beistrich und das Wort
+  ‚oder'" is „, oder", „durch einen Beistrich und das Wort ‚Gemeindecode'"
+  keeps its comma. Over the 97,093 lines of the harness cache, 41 moved:
+  6 are read with mark and word, 33 are refused, whole or in a clause,
+  that had dropped a quoted operand, and 2 changed inside a line refused
+  already.
 - **A range of sentences is the run it names, or the clause is refused**
   (13.12.2026, `sentenceRange` in `kons/novao.ts`). „dritter bis fünfter
   Satz" was read as the fifth sentence alone: „§ 28 Abs. 1 dritter bis
