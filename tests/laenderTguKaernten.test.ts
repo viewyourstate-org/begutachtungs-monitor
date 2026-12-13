@@ -595,3 +595,28 @@ describe('ktnTguReading — a law enacted anew (26.10.2026)', () => {
     expect(r.paragraphs.map((p) => [p.law, p.number])).toEqual([['Kärntner Beispielgesetz', '7']])
   })
 })
+
+describe('ktnTguParagraphs — an Absatz printed off its indent (13.12.2026)', () => {
+  const laws = ['Kärntner Beispielgesetz']
+  /** The left column with § 6 Abs. 3 printed at `dx` from the margin, not at the Absatz indent of 20. */
+  const offIndent = (dx: number) => leftLaw().map((it) => (it.text.startsWith('(3) Der dritte') ? { ...it, x: L.margin + dx, width: L.edge - L.margin - dx } : it))
+
+  it('takes „(3)" at the margin or set in further for the next Absatz, after a sentence\'s end (2193/2019 § 27, 104907/2025 § 79)', () => {
+    for (const dx of [0, 3, 36]) {
+      // „Abs. 2 lautet" replaces Abs. 2 alone: read as one with it, Abs. 3 went with it.
+      const two = ktnTguParagraphs([page([...offIndent(dx), body(R, '1. § 6 Abs. 2 lautet:', 450), absatz(R, '(2) Die neue Fassung des zweiten Absatzes.', 438)])], laws)
+      expect(two.find((p) => p.number === '6')!.neu.slice(-2)).toEqual(['(2) Die neue Fassung des zweiten Absatzes.', '(3) Der dritte Absatz bleibt, wie er ist, unverändert.'])
+      // „Abs. 3 lautet" finds Abs. 3.
+      const three = ktnTguParagraphs([page([...offIndent(dx), body(R, '1. § 6 Abs. 3 lautet:', 450), absatz(R, '(3) Der neue dritte Absatz.', 438)])], laws)
+      expect(three.find((p) => p.number === '6')).toMatchObject({ neu: ['Pflichten', '(1) Jede Person hat die Pflichten nach diesem Gesetz zu', 'erfüllen, soweit sie ihr obliegen.', '(2) Die alte Fassung des zweiten Absatzes steht hier.', '(3) Der neue dritte Absatz.'] })
+    }
+  })
+
+  it('takes a „(3)" at the margin for running text where the line before ends no sentence, or the number does not follow', () => {
+    const left = leftLaw().flatMap((it) => (it.text.startsWith('(2) Die alte')
+      ? [{ ...it, text: '(2) Die alte Fassung des zweiten Absatzes nach' }, { ...body(L, '(4) bleibt hier.', it.y - 6) }]
+      : [it]))
+    const ps = ktnTguParagraphs([page([...left, body(R, '1. § 6 Abs. 2 lautet:', 450), absatz(R, '(2) Die neue Fassung des zweiten Absatzes.', 438)])], laws)
+    expect(ps.find((p) => p.number === '6')!.neu.slice(-2)).toEqual(['(2) Die neue Fassung des zweiten Absatzes.', '(3) Der dritte Absatz bleibt, wie er ist, unverändert.'])
+  })
+})

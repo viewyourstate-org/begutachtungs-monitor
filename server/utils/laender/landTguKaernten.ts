@@ -54,7 +54,7 @@
  */
 import type { AnnexItem, AnnexPage } from '../annex/annexPdf'
 import { joinLines, lawName, type TguParagraph, type TguReading } from './landTgu'
-import { composeWording, type WordingResult } from './landTguKaerntenWording'
+import { absatzOffIndent, composeWording, type WordingResult } from './landTguKaerntenWording'
 
 /**
  * Whether whole-Absatz instructions are performed on the left column's §
@@ -303,11 +303,16 @@ function printedParagraphs(lines: readonly KtnLine[], f: Frame): PrintedPara[] {
   return out
 }
 
-/** A § with its body cut into Absätze — null where it has none, or text before the first, or they are out of order. */
+/**
+ * A § with its body cut into Absätze — null where it has none, or text
+ * before the first, or they are out of order. An Absatz printed off its
+ * indent opens one too (`absatzOffIndent`).
+ */
 function absaetzeOf(body: readonly KtnLine[], f: Frame): { label: string; lines: KtnLine[] }[] | null {
   const out: { label: string; lines: KtnLine[] }[] = []
-  for (const l of body) {
-    if (absatzStart(l, f)) out.push({ label: ABSATZ_RE.exec(l.text)![1]!, lines: [l] })
+  for (const [i, l] of body.entries()) {
+    const label = ABSATZ_RE.exec(l.text)?.[1]
+    if (label && (absatzStart(l, f) || absatzOffIndent(l.text, out.at(-1)?.label ?? null, body[i - 1]?.text ?? ''))) out.push({ label, lines: [l] })
     else if (out.length) out.at(-1)!.lines.push(l)
     else return null
   }

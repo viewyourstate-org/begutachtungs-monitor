@@ -108,6 +108,20 @@ function follows(level: 'z' | 'lit', a: string, b: string): boolean {
   return pb[1] === pa[1] && pb[2]!.length === 1 && (pa[2] === '' ? pb[2] === 'a' : pb[2]!.charCodeAt(0) === pa[2]!.charCodeAt(0) + 1)
 }
 
+/**
+ * An Absatz printed off its indent: „(6) §§ 1 Abs. 4 …" at the column's
+ * margin (2193/2019, § 27 K-BSFG), „(4) Soweit …" set in 36 pt (§ 73 of the
+ * law of 16. Dezember 2011 in six drafts). It is the next Absatz all the
+ * same where its number follows the open one's and the line before ends a
+ * sentence. Read by both paths — the whole Absatz (`landTguKaernten.ts`,
+ * `absaetzeOf`) and below it (`standingTree`); until 13.12.2026 the first
+ * took it as the open Absatz's text, and „Abs. 5 lautet" replaced both.
+ */
+export function absatzOffIndent(text: string, open: string | null, previous: string): boolean {
+  const absatz = ABS_RE.exec(text)
+  return !!absatz && open !== null && /[.:;]$/.test(previous) && follows('z', open, absatz[1]!)
+}
+
 /** „1. Jänner 2020", „6. 2009" (of „11. 6. 2009") wrapped onto a line of their own: a date, not a Ziffer. */
 const DATE_RE = /^\d+\.\s+(?:(?:Jänner|Januar|Februar|März|April|Mai|Juni|Juli|August|September|Oktober|November|Dezember)\b|\d{4}\b)/
 
@@ -157,8 +171,7 @@ export function standingTree(number: string, heading: string | null, body: reado
     const text = engineText(l.text)
     if (!text) continue
     const absatz = ABS_RE.exec(text)
-    // „(6) §§ 1 Abs. 4 …" printed off the Absatz indent (2193/2019, § 27 K-BSFG): the next Absatz all the same, after a sentence's end.
-    const nextAbsatz = !!absatz && !!abs && /[.:;]$/.test(previous) && follows('z', abs.id, absatz[1]!)
+    const nextAbsatz = absatzOffIndent(text, abs?.id ?? null, previous)
     if (absatzAt(l) || nextAbsatz) {
       // Text before the first Absatz of a § that has Absätze: not a § this reads.
       if (para.children.length && !abs) return null

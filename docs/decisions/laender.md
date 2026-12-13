@@ -93,6 +93,14 @@ What an entry holds, and the other areas: `docs/decisions.md`.
   found is closed, by the tree's reading or a refusal above. The reader's
   own heads still decide the
   whole-§ and whole-Absatz kinds: the rejected alternative below stands.
+  Both read an Absatz printed off its indent alike (`absatzOffIndent`):
+  „(6)" at the margin or set in further opens the next Absatz where its
+  number follows the open one's and the line before ends a sentence. Until
+  13.12.2026 the whole-Absatz path took it as the open Absatz's text, so
+  „Abs. 5 lautet" would have replaced both; over the 121 cached
+  Textgegenüberstellungen it reached no § shown (of the 13 §§ whose left
+  column prints such an Absatz, six are composed below the Absatz, one is
+  repealed whole, six withheld for other causes).
 - **The right column is held word for word where the draft quotes the
   wording** (20.11.2026, `landTguStrict.ts`). The bag rule cannot see a
   wrong word, a changed number or a lost sentence. So a § is first aligned,
