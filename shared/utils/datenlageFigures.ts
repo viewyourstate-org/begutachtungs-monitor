@@ -327,12 +327,15 @@ export const DATENLAGE_FIGURES: readonly DatenlageFigure[] = [
     // `pnpm corpus:eu-laender -- --cached-only` (the drafts as cached on 04.11.2026),
     // section 5, „all … facts · … name an act": 61 and 50 since the prose's own sentence and
     // Niederösterreich's law text are read (13.12.2026; 48 with an act the run before).
-    // 57 and 37 on 04.11.2026, by the reader of that day.
+    // 57 and 37 on 04.11.2026, by the reader of that day. Dated by the cache it counts
+    // (maintainer, 13.12.2026). Of the 61, 8 accompany an EU regulation rather than
+    // implement EU law („flankierend-vo", their pages: „Begleitet EU-Verordnungen"), so the
+    // sentence names both.
     source: 'laender',
     step: 'eu',
-    text: '61 sagen, dass sie EU-Recht umsetzen (12 %), 50 davon mit Akt.',
+    text: '61 setzen EU-Recht um oder begleiten EU-Verordnungen (12 %), 50 davon mit Akt.',
     population: '489 Landesentwürfe der XXVIII. Gesetzgebungsperiode',
-    date: '13.12.2026',
+    date: '04.11.2026',
   },
   // The end of the Frist Kärnten drops, of its Gesetzesentwürfe, first at the cell; then the
   // Verordnungsentwürfe's.
