@@ -117,23 +117,30 @@ describe('composeWording', () => {
     expect(compose(HANGING, ['In § 5 wird das Wort „Anlagen“ durch das Wort „Werke“ ersetzt.'])).toHaveProperty('refused')
   })
 
-  it('refuses a line the grammar reads only in part: a clause lost (38532/2024, § 89), a place lost (1248/2020, § 18)', () => {
+  it('refuses a line the grammar reads only in part: a clause with no verb of its own lost', () => {
+    // „der Punkt gesetzt" is no clause the grammar reads: two operations for three verbs.
+    expect(compose(HANGING, ['In § 5 Abs. 1 entfällt das Wort „Land“; das Wort „Anlagen“ wird durch „Werke“ ersetzt und der Punkt gesetzt.'])).toEqual({ refused: expect.stringMatching(/^Anweisung nur zum Teil gelesen/) })
+  })
+
+  it('refuses the lines the guards were written for, now in the grammar itself: a comma set beside an insertion (38532/2024, § 89), a numbered Litera (1248/2020, § 18)', () => {
     const body = [line(20, '(1) Es ist am Hegeringschießen (Abs. 2) teilzunehmen.')]
     const clause = compose(body, ['In § 5 Abs. 1 wird nach dem Wort „teilzunehmen“ ein Beistrich gesetzt und vor dem Punkt die Wortfolge „oder sich zu entschuldigen“ eingefügt.'])
-    expect(clause).toEqual({ refused: expect.stringMatching(/^Anweisung nur zum Teil gelesen/) })
+    expect(clause).toEqual({ refused: expect.stringMatching(/^Anweisung nicht gelesen/) })
+    // Read as named, the Litera 7 the standing § lacks is refused by the engine, not replaced as the whole Absatz.
     const place = compose(HANGING, [['§ 5 Abs. 2 lit. 7 lautet:', ['„7. Betriebe der Länder;“']]])
-    expect(place).toEqual({ refused: expect.stringMatching(/^Stelle der Anweisung nicht gelesen \(lit 7\)/) })
+    expect(place).toEqual({ refused: expect.stringMatching(/^Anweisung nicht ausführbar: Nicht im geltenden Text/) })
   })
 
-  it('refuses a range the grammar reads as one place (1739/2019, § 28 Klagenfurter Stadtrecht)', () => {
+  it('reads a range of sentences as the run it names (1739/2019, § 28 Klagenfurter Stadtrecht)', () => {
     const body = [line(20, '(1) Erster Satz. Zweiter Satz. Dritter Satz. Vierter Satz. Fünfter Satz.')]
-    expect(compose(body, ['§ 5 Abs. 1 dritter bis fünfter Satz entfallen.'])).toEqual({ refused: expect.stringMatching(/^Bereich der Anweisung nicht gelesen/) })
+    expect(compose(body, ['§ 5 Abs. 1 dritter bis fünfter Satz entfallen.'])).toEqual({ neu: ['Begriffe', '(1) Erster Satz. Zweiter Satz.'], body: ['(1) Erster Satz. Zweiter Satz.'] })
   })
 
-  it('refuses a range of sentences replaced „durch folgende Sätze", which the grammar reads as the last one (1739/2019, §§ 28 and 45 K-AGO)', () => {
+  it('replaces a range of sentences „durch folgende Sätze" as a whole (1739/2019, §§ 28 and 45 K-AGO)', () => {
     const body = [line(20, '(1) Erster Satz. Zweiter Satz. Dritter Satz. Vierter Satz. Fünfter Satz.')]
     // Read as „vierter Satz", the second and third stood beside the new ones.
-    expect(compose(body, [['§ 5 Abs. 1 zweiter bis vierter Satz wird durch folgende Sätze ersetzt:', ['Neuer Satz. Noch ein neuer Satz.']]])).toEqual({ refused: expect.stringMatching(/^Bereich der Anweisung nicht gelesen/) })
+    const replaced = '(1) Erster Satz. Neuer Satz. Noch ein neuer Satz. Fünfter Satz.'
+    expect(compose(body, [['§ 5 Abs. 1 zweiter bis vierter Satz wird durch folgende Sätze ersetzt:', ['Neuer Satz. Noch ein neuer Satz.']]])).toEqual({ neu: ['Begriffe', replaced], body: [replaced] })
     // „durch folgende Abs. 2 bis 4" names the new units, not the place: a run of Absätze still passes.
     const three = [line(20, '(1) Eins.'), line(20, '(2) Zwei.')]
     expect(compose(three, [['§ 5 Abs. 2 wird durch folgende Abs. 2 bis 4 ersetzt:', ['(2) Zwei neu.', '(3) Drei neu.', '(4) Vier neu.']]])).toHaveProperty('neu')
