@@ -70,6 +70,16 @@ skill. What an entry holds, and the other areas: `docs/decisions.md`.
   froze every round, and the weekly drift alarm could not see a new draft,
   the only thing that shows a ministry's new layout. Every record says its
   window and the day the list was fetched.
+- **A law's two RIS answers come from one state of RIS** (13.12.2026,
+  `searchContradictedByHistory` in `scripts/lib/harnessCache.ts`, used by the
+  annex and fault-injection harnesses). The §§ in force on a day and the
+  law's history are separate requests. A cached search is asked again, once,
+  where the cached history holds a version RIS changed (`Geaendert`) on or
+  after the day the search was fetched and whose standing on the search's
+  day disagrees with it. Combined across RIS's correction of 20.11.2026, the
+  Kulturgüterrückgabegesetz draft measured 0 of 32 §§ checked, against 11
+  confirmed live. Not every change: an ordinary amendment stamps the version
+  it ends, and re-asking on any change asked 283 searches again on one run.
 
 ## The BGBl bench
 

@@ -31,6 +31,16 @@
 # question — did RIS touch something retroactively — the run has to happen
 # without the cache; that is handwork and not a weekly job.
 #
+# One retroactive change the cache does see (13.12.2026): where a law's
+# cached history holds a § version RIS changed after the cached standing-law
+# search was fetched, and that version's standing on the search's day
+# disagrees with the search, the search is asked again, once
+# (`searchContradictedByHistory` in `scripts/lib/harnessCache.ts`). Served
+# from September beside a history fetched after RIS's correction of
+# 20.11.2026, the Kulturgüterrückgabegesetz draft was measured at 0 of 32 §§
+# checked, a state RIS never served; live it is 11 confirmed. The log names
+# each search it asks again.
+#
 # The one request the cache never answers is the Begut list
 # (`isBegutSearch` in `scripts/lib/harnessCache.ts`, 20.11.2026). It is a
 # constant URL per page, and served from the carried cache it froze the

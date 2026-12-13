@@ -57,7 +57,7 @@ import { getText, type KonsLawAtDate } from '../../server/utils/ris/konsLaw'
 import { fetchParagraphTree } from '../../server/utils/harness/risKonsHistory'
 import { annexSection, parseTextComparison, type ComparisonParse, type ComparisonRow } from '../../server/utils/annex/comparisonRows'
 import { isScanned } from '../../server/utils/annex/tableCells'
-import { installFetchCache, isBegutSearch } from '../lib/harnessCache'
+import { installFetchCache, isBegutSearch, searchContradictedByHistory } from '../lib/harnessCache'
 import { windowLine, windowOf, type AnnexReport } from '../lib/annexReport'
 import type { ConsolidatedTextResponse, TextComparisonRow } from '../../shared/types'
 import { argAssigned, argFlag } from '../lib/args'
@@ -74,7 +74,11 @@ import { oracleConfirmedRows } from '../../shared/utils/annexOutcomes'
 import type { TextBlock } from '../../server/utils/lawtext/lawUnits'
 import { corpusReach, harnessStamp, inPeriod } from '../lib/harnessRecord'
 
-const cache = installFetchCache(process.env.HARNESS_CACHE ?? '.harness-cache', { fresh: isBegutSearch, replay: argFlag('liste-aus-cache') })
+// A standing-law search the law's cached history has since contradicted is
+// asked again, so both come from one state of RIS (`searchContradictedByHistory`).
+const cacheDir = process.env.HARNESS_CACHE ?? '.harness-cache'
+const coherent = searchContradictedByHistory(cacheDir)
+const cache = installFetchCache(cacheDir, { fresh: (url) => isBegutSearch(url) || coherent(url), replay: argFlag('liste-aus-cache') })
 
 const SCRIPT = 'harness/annexPdf'
 

@@ -72,10 +72,177 @@ export function isRisSearch(url: string): boolean {
  * run, pinned to the draft's Beginn by `Fassung.FassungVom`: fetched afresh
  * they would put every run online and move nothing about which drafts are
  * measured. Whether RIS corrected one of them after the fact is the other
- * question `annex-drift.yml` names, and it stays handwork.
+ * question `annex-drift.yml` names, and it stays handwork — except where the
+ * law's history on disk already contradicts the search
+ * (`searchContradictedByHistory`).
  */
 export function isBegutSearch(url: string): boolean {
   return isRisSearch(url) && new URL(url).searchParams.get('Applikation') === 'Begut'
+}
+
+/**
+ * A standing-law search: RIS's consolidated law as it stood on one day
+ * (`Applikation=BrKons` with `Fassung.FassungVom`, `ris/konsLaw.ts`). Its
+ * answer is what RIS held then about that day; the law's history, the same
+ * query without the day, is another request.
+ */
+export function isStandingLawSearch(url: string): boolean {
+  if (!isRisSearch(url)) return false
+  const params = new URL(url).searchParams
+  return params.get('Applikation') === 'BrKons' && params.has('Fassung.FassungVom')
+}
+
+/** One page of a law's version history, at the address `paragraphHistory` (`ris/konsLaw.ts`) asks — the cache key is the address. */
+export function historyPageUrl(gesetzesnummer: string, page: number): string {
+  const q = new URLSearchParams({ Applikation: 'BrKons', Gesetzesnummer: gesetzesnummer, DokumenteProSeite: 'OneHundred', Seitennummer: String(page) })
+  return `https://data.bka.gv.at/ris/api/v2.6/Bundesrecht?${q.toString()}`
+}
+
+/** One record of a BrKons answer, as far as the coherence rule reads it. */
+interface KonsRecordStamp {
+  gesetzesnummer: string
+  nor: string
+  /** `Geaendert`: the day RIS last changed the record */
+  changed: string
+  from: string
+  until: string | null
+  /** The BGBl numbers a search by `Kundmachungsorgannummer` finds the record by: its Stammnorm, its Novellen, its Kundmachung line */
+  numbers: string[]
+  kundmachung: string
+}
+
+/** A BrKons answer's records — empty for a body that is not one. */
+function konsRecordsOf(body: Buffer): KonsRecordStamp[] {
+  let parsed: unknown
+  try {
+    parsed = JSON.parse(body.toString('utf8'))
+  } catch {
+    return []
+  }
+  /* eslint-disable @typescript-eslint/no-explicit-any */
+  const refs = (parsed as any)?.OgdSearchResult?.OgdDocumentResults?.OgdDocumentReference
+  return (Array.isArray(refs) ? refs : refs ? [refs] : []).map((r: any) => {
+    const meta = r?.Data?.Metadaten
+    const b = meta?.Bundesrecht?.BrKons
+    return {
+      gesetzesnummer: String(b?.Gesetzesnummer ?? ''),
+      nor: String(meta?.Technisch?.ID ?? ''),
+      changed: String(meta?.Allgemein?.Geaendert ?? ''),
+      from: String(b?.Inkrafttretensdatum ?? ''),
+      until: typeof b?.Ausserkrafttretensdatum === 'string' ? b.Ausserkrafttretensdatum : null,
+      numbers: [b?.StammnormBgblnummer, ...(Array.isArray(b?.NovellenBgblnummer) ? b.NovellenBgblnummer : [b?.NovellenBgblnummer])].filter((n): n is string => typeof n === 'string'),
+      kundmachung: typeof b?.Kundmachungsorgan === 'string' ? b.Kundmachungsorgan : '',
+    }
+  })
+  /* eslint-enable @typescript-eslint/no-explicit-any */
+}
+
+/** Every record of the cached pages of one paged query, page 1 on while the disk holds them. */
+function cachedPages(dir: string, pageUrl: (page: number) => string): KonsRecordStamp[] | null {
+  const out: KonsRecordStamp[] = []
+  for (let page = 1; ; page++) {
+    const file = cacheFile(dir, pageUrl(page), null)
+    if (!existsSync(file)) return page === 1 ? null : out
+    out.push(...konsRecordsOf(readFileSync(file)))
+  }
+}
+
+/** The calendar day in Vienna, which is RIS's day, of an instant. */
+const viennaDay = (at: Date) => new Intl.DateTimeFormat('sv-SE', { timeZone: 'Europe/Vienna' }).format(at)
+
+/**
+ * A `fresh` rule that keeps a law's standing-law search and its history from
+ * one state of RIS: a cached search is asked again, once, where the law's
+ * cached history holds a record RIS changed on or after the day the search
+ * was fetched, and that record's standing on the search's day disagrees with
+ * the search — in force then but missing from it, or in it but not in force.
+ *
+ * WHY (13.12.2026). The annex check reads a law twice: the §§ in force on
+ * the draft's day (the search), and, for a § the search lacks, the law's
+ * history, which `bridgeVersionGap` reads for a version gap. On 20.11.2026
+ * RIS corrected eleven §§ of the Kulturgüterrückgabegesetz (an end date
+ * typed 24.03.2025 for 24.03.2026). The drift alarm's carried cache held the
+ * search for 22.07.2025 from September, which lacks the eleven, and a
+ * history fetched after the correction, which no longer shows the gap: the
+ * bridge had nothing to bridge, and the draft was measured at 0 of 32 §§
+ * checked — a state RIS never served. Live it is 11 confirmed.
+ *
+ * Compared is only what the search asks for: a search by
+ * `Gesetzesnummer` the whole law, a search by `Kundmachungsorgannummer`
+ * the versions that number names (Stammnorm, Novelle or Kundmachung line) —
+ * the rest of the law is missing from that answer by design. A search by
+ * title cannot be mirrored and is left as it is; the resolver reads the law
+ * it finds by its Gesetzesnummer, which is covered.
+ *
+ * WHY NOT EVERY CHANGE. RIS stamps a record `Geaendert` whenever it touches
+ * it, and an ordinary amendment touches the version it ends. Re-asking every
+ * search whose law changed since asked 283 searches again on one table-path
+ * run over the local cache, nearly all of laws amended after the draft's
+ * day, whose answer for that day had not moved. Only a record whose standing
+ * on the day disagrees with the search can make the two answers incoherent;
+ * a record unchanged since the search agreed with it then.
+ *
+ * The pages of one query go together: once a page was asked again in this
+ * run, a page of the same query fetched before the run is asked again too.
+ * Without that, the first measurement asked the Bankwesengesetz's page 1
+ * again and kept its pages 2 and 3 from September.
+ *
+ * `Geaendert` is a day, so a record changed on the day the search was
+ * fetched counts: the day does not say which came first. A search fetched in
+ * this run is never asked again (`runStart`): within a run both answers are
+ * the same RIS, and a disagreement left then is RIS's own, not the cache's.
+ *
+ * One direction only: a history older than its search. A history first
+ * fetched in this run, after an old search was read, is caught by the next
+ * run, not by this one.
+ */
+export function searchContradictedByHistory(dir: string, runStart: Date = new Date()): (url: string) => Date | false {
+  const histories = new Map<string, KonsRecordStamp[]>()
+  /** The law's cached history; kept once found, never kept missing — it may arrive later in the run. */
+  const historyOf = (gesetzesnummer: string): KonsRecordStamp[] => {
+    const known = histories.get(gesetzesnummer)
+    if (known) return known
+    const found = cachedPages(dir, (page) => historyPageUrl(gesetzesnummer, page))
+    if (found) histories.set(gesetzesnummer, found)
+    return found ?? []
+  }
+  return (url) => {
+    if (!isStandingLawSearch(url)) return false
+    const file = cacheFile(dir, url, null)
+    if (!existsSync(file)) return false
+    const fetched = statSync(file).mtime
+    if (fetched >= runStart) return false
+    const params = new URL(url).searchParams
+    const own = params.get('Gesetzesnummer')
+    const number = params.get('Kundmachungsorgannummer')
+    if (!own && !number) return false
+    const asked = (r: KonsRecordStamp) => !number || r.numbers.includes(number) || new RegExp(`Nr\\.\\s*${number.replace('/', '\\/')}(?!\\d)`).test(r.kundmachung)
+    const day = params.get('Fassung.FassungVom')!
+    const pageOf = (page: number) => {
+      const pageUrl = new URL(url)
+      pageUrl.searchParams.set('Seitennummer', String(page))
+      return pageUrl.toString()
+    }
+    // The pages of one query from one state of RIS: once one was asked again
+    // in this run, the others follow, or a § could move between pages unseen.
+    for (let page = 1; existsSync(cacheFile(dir, pageOf(page), null)); page++) {
+      if (statSync(cacheFile(dir, pageOf(page), null)).mtime >= runStart) {
+        console.warn(`harness-cache: neu gefragt, Seite ${page} derselben Abfrage ist in diesem Lauf neu gefragt — ${url}`)
+        return runStart
+      }
+    }
+    // Every cached page of the same query: a law's records may run over two.
+    const search = cachedPages(dir, pageOf) ?? konsRecordsOf(readFileSync(file))
+    const listed = new Set(search.map((r) => r.nor))
+    const laws = new Set(search.map((r) => r.gesetzesnummer).filter(Boolean))
+    if (own) laws.add(own)
+    const fetchedDay = viennaDay(fetched)
+    const inForce = (r: KonsRecordStamp) => r.from !== '' && r.from <= day && (r.until === null || r.until >= day)
+    const disagreeing = [...laws].flatMap((law) => historyOf(law).filter((r) => r.gesetzesnummer === law && asked(r) && r.changed >= fetchedDay && inForce(r) !== listed.has(r.nor)))
+    if (disagreeing.length === 0) return false
+    console.warn(`harness-cache: neu gefragt, die Fassungsliste des Gesetzes widerspricht der Abfrage (${disagreeing.map((r) => `${r.nor} geändert ${r.changed}`).slice(0, 3).join(', ')}${disagreeing.length > 3 ? ', …' : ''}) — ${url}`)
+    return runStart
+  }
 }
 
 /**
