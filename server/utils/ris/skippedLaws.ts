@@ -48,6 +48,7 @@
  * does not see.
  */
 import type { MotionPath, CommitteeConsultation, DraftSummary, LawWithoutBegutachtung, MotionRoute, OtherFederalLaw } from '../../../shared/types'
+import type { AntragWording } from '../../../shared/utils/antragWording'
 import { budgetExemptReason } from '../../../shared/utils/budgetExempt'
 import { GP_STARTS, gpEndedOn, periodAgainstSource } from '../../../shared/utils/gp'
 import { findPrecedingDraft } from '../parliament/precedingDraft'
@@ -169,7 +170,7 @@ export interface SkippedLawsInput {
   draftChains?: Readonly<Record<number, DraftChainLinks | undefined>>
   /**
    * What the wording check of Anträge read, by period
-   * (`shared/data/antrag-wording.json`, 13.12.2026). A draft that went
+   * (`ANTRAG_WORDING`, 13.12.2026). A draft that went
    * elsewhere is skipped for an Antrag only where this shows the check
    * covered the pair (`wordingClears`). Optional: absent, the title decides.
    */
@@ -254,18 +255,6 @@ export function wentElsewhere(chain: DraftChainLinks | undefined, gp: string, vo
   if (links.some((l) => l.gp === gp && vorlagen.includes(l.inr))) return false
   const own = bgblIKey(chain?.bgblNumber)
   return own !== null && own !== bgblIKey(lawNumber)
-}
-
-/**
- * What the wording check of Anträge read in one period
- * (`scripts/corpus/antragWording.ts`): the Anträge and drafts whose
- * Gesetzestext it read and could judge, and per Antrag the drafts it shares
- * a passage of `SHARED_PASSAGE` words with, word for word.
- */
-export interface AntragWording {
-  motions: readonly number[]
-  drafts: readonly number[]
-  sharedPassage: Readonly<Record<string, readonly number[]>>
 }
 
 /**
@@ -391,7 +380,7 @@ function ausschussantragOf(r: BgblRecord, maps: PeriodMaps): AusschussantragItem
  * check that did not run. Errs towards silence throughout. Null where every
  * parent was checked and none was consulted.
  */
-function relatedReason(bua: AusschussantragItem, r: BgblRecord, input: SkippedLawsInput, idx: ConsultedIndex, maps: PeriodMaps): UnknownReason | null {
+function relatedReason(bua: AusschussantragItem, input: SkippedLawsInput, idx: ConsultedIndex, maps: PeriodMaps): UnknownReason | null {
   if (!bua.related) return 'unchecked'
   const partial = new Set(input.antragPartial?.[input.gp] ?? [])
   for (const rel of bua.related) {
@@ -404,7 +393,8 @@ function relatedReason(bua: AusschussantragItem, r: BgblRecord, input: SkippedLa
     if (rel.consulted === undefined) return 'unchecked'
     const own = rel.gp === input.gp ? (rel.ityp === 'I' ? maps.vorlagen : maps.antraege)?.get(rel.inr) ?? null : null
     if (!own || !input.drafts) return 'unchecked'
-    if (precedingDraftOf(own, input, null, [bua.inr, ...(rel.ityp === 'I' ? [rel.inr] : [])], r.nummer) !== null) return 'preceding-draft'
+    // The title alone, as for every committee's motion (`precedingDraftOf`).
+    if (findPrecedingDraft(own, input.drafts) !== null) return 'preceding-draft'
   }
   return null
 }
@@ -420,12 +410,12 @@ function classifyAusschussantrag(r: BgblRecord, bua: AusschussantragItem, input:
   const carrying = { item: { kind: 'ausschussantrag' as const, inr: bua.inr, citation: bua.citation }, title: bua.title }
   const exempt = budgetExemptReason(input.gp, [{ ityp: 'I', inr: bua.inr }], [r.kurztitel, r.titel, bua.title])
   if (exempt) return { kind: 'exempt', reason: exempt, ...carrying }
-  const related = relatedReason(bua, r, input, idx, maps)
+  const related = relatedReason(bua, input, idx, maps)
   if (related) return { kind: 'unknown', reason: related, ...carrying }
   // A part of a consulted draft's text in the motion: neither (04.12.2026).
   if ((input.ausschussPartial?.[input.gp] ?? []).includes(bua.inr)) return { kind: 'unknown', reason: 'partial-text', ...carrying }
   if (!input.drafts) return { kind: 'unknown', reason: 'unchecked', ...carrying }
-  if (precedingDraftOf(bua, input, null, [bua.inr], r.nummer) !== null) return { kind: 'unknown', reason: 'preceding-draft', ...carrying }
+  if (findPrecedingDraft(bua, input.drafts) !== null) return { kind: 'unknown', reason: 'preceding-draft', ...carrying }
   return { kind: 'none', ...carrying }
 }
 

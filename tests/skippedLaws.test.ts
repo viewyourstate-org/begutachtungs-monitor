@@ -9,13 +9,11 @@
 import { describe, expect, it } from 'vitest'
 import type { MotionPath } from '../shared/types'
 import type { BgblRecord } from '../server/utils/ris/bgblJoin'
-import { BGBL_AUTH_FROM, bgblIKey, classifySkippedLaws, isLawOfPeriod, lawRowsOf, wentElsewhere, wordingClears, yearsOfPeriod, type AntragWording, type AusschussantragItem, type ParliamentItem, type SkippedLawsInput } from '../server/utils/ris/skippedLaws'
+import { BGBL_AUTH_FROM, bgblIKey, classifySkippedLaws, isLawOfPeriod, lawRowsOf, wentElsewhere, wordingClears, yearsOfPeriod, type AusschussantragItem, type ParliamentItem, type SkippedLawsInput } from '../server/utils/ris/skippedLaws'
 import { EXEMPT, budgetExemptReason, exemptReasonFor, isBudgetLawTitle } from '../shared/utils/budgetExempt'
 import { periodAgainstSource } from '../shared/utils/gp'
 import { draftSummary } from './helpers/builders'
-import antragWording from '../shared/data/antrag-wording.json'
-
-const ANTRAG_WORDING: Readonly<Record<string, AntragWording | undefined>> = antragWording
+import { ANTRAG_WORDING } from '../shared/utils/antragWording'
 
 function record(over: Partial<BgblRecord> = {}): BgblRecord {
   return {
