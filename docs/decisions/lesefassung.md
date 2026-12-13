@@ -113,6 +113,17 @@ What an entry holds, and the other areas: `docs/decisions.md`.
   consolidation would then report as repealed. Fail-closed: an unseen noun
   is refused, never read. Details: `partStruck` and `partBeforeVerb` in
   `kons/novao.ts`.
+- **A mark a clause sets is carried by an operation, or the clause is
+  refused** (13.12.2026, `parseOne` in `kons/novao.ts`). „ein Beistrich
+  gesetzt" names its object without quotation marks, and a reading built on
+  the quotations passed it by: the Wortfolge went in without its comma, and
+  „ein Punkt gesetzt. Das nachfolgende Wort ‚oder' entfällt." inserted
+  „oder". Over the 97,093 distinct instruction lines of the harness cache,
+  55 now carry the comma and 12 are refused that ran without it.
+- **An address keeps every level it names** (13.12.2026): „lit. 7" is the
+  Litera 7, not the Absatz above it („§ 18 Abs. 2 lit. 7 lautet:" had
+  replaced the whole Absatz, Kärntner Bauproduktegesetz). A Litera the law
+  does not have is refused.
 - **The Artikel a line creates are counted and withheld under their own
   number, and new text that opens an Artikel as a unit is refused**
   (20.11.2026, `ARTICLE_IN_PAYLOAD` in `kons/lawApply.ts`). Carrying such

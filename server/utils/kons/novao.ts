@@ -286,7 +286,11 @@ const PARA_RE = new RegExp(String.raw`(?:§+\s*(${PARAGRAPH_NUMBER})|\bArt(?:\.|
 // harvested corpus); „litera b" read as the Litera „era" (26.10.2026).
 const ABS_RE = /\bAbs(?:\.|atz(?:es)?\b|ätzen?\b)?\s*(\d+[a-z]*)/i
 const Z_RE = /\bZ(?:iffer)?\.?\s*(\d+[a-z]*)/i
-const LIT_RE = /\b(?:litera\b|lit\.?(?!era\b))\s*([a-z]+)\b/i
+// A Litera numbered with a figure („§ 25 lit. 1", „Abs. 2 lit. 7") is read as
+// named, never dropped: read past, „§ 18 Abs. 2 lit. 7 lautet:" replaced the
+// whole Absatz with the one new item (Kärntner Bauproduktegesetz, draft
+// 1248/2020, 13.12.2026). Where the law has no such Litera, the engine refuses.
+const LIT_RE = /\b(?:litera\b|lit\.?(?!era\b))\s*([a-z]+|\d+[a-z]?)\b/i
 const ABSCHNITT_RE = /\b(\d+[a-z]*)\.\s*(?:Haupt|Unter)?[Aa]bschnitt(?:e?s)?\b|\b(?:Haupt|Unter)?[Aa]bschnitt\s+([\dIVXL]+[a-z]*)/
 const TITEL_RE = /\bTitel des (?:Bundesgesetzes|Gesetzes)\b|\bder Titel dieses\b/i
 const DOCUMENT_RE = /\b(?:im|Im) gesamten (?:Gesetzes|Verordnungs|Bundesgesetzes)?text\b|\bin allen (?:Bestimmungen|Paragraf)/i
@@ -503,7 +507,9 @@ function siblingsAfter(rest: string, first: string, level: EnumLevel = 'abs'): {
   // takes Roman siblings. Read with the Arabic pattern the IX was no sibling,
   // and the line named Anhang VIII alone (58/ME XXVIII, 19.11.2026).
   const roman = level === 'para' && ROMAN_RE.test(first)
-  const id = roman ? '[IVXLCDM]+' : ENUM_ID[level]
+  // A Litera numbered with a figure takes figures, a lettered one letters:
+  // „lit e, 37 Abs 2" names § 37, not a Litera 37 (13.12.2026).
+  const id = roman ? '[IVXLCDM]+' : level === 'lit' && /^\d/.test(first) ? '\\d+[a-z]?' : ENUM_ID[level]
   const run = (from: string, to: string): string[] | null => (roman ? romanRange(from, to) : expandRange(from, to))
   const des = ENUM_DESIGNATOR[level]
   // One sibling at a time, behind any of the separators: „1, 2 und 5", but
@@ -533,7 +539,7 @@ function siblingsAfter(rest: string, first: string, level: EnumLevel = 'abs'): {
     // A Litera is one letter or a doubled one („aa"). Anything else the
     // two-letter pattern catches is a word — „und im Schlussteil" is no
     // Litera „im" — and ends the enumeration in front of it.
-    if (level === 'lit' && next.length === 2 && next[0] !== next[1]) break
+    if (level === 'lit' && /^[a-z]{2}$/.test(next) && next[0] !== next[1]) break
     if (m[1] === 'bis') {
       const range = run(previous, next)
       if (range === null) return null
@@ -1651,6 +1657,11 @@ const SENTENCE_SPLIT = /\s*\.\s+(?=(?:Als|Dem|Den|Der|Die|Das|In|Im|Nach|Vor)\s)
 const GAPPED_LEFT_RE = /(?<![\p{L}])(?:wird|werden)(?![\p{L}])[^"]*\bdurch\s+(?:(?:de[mnrs]|die|das|eine?[mnrs]?)\s+)?(?:[\p{L}-]+\s+)?""\s*$/u
 const GAPPED_RIGHT_RE = /^(?:der|die|das|den)\s+[\p{L}-]+\s+""\s+(?:wird|werden)\s+durch\s+(?:(?:de[mnrs]|die|das|eine?[mnrs]?)\s+)?(?:[\p{L}-]+\s+)?""\s+ersetzt\b/u
 
+/** A clause that ends in a mark it sets: „… ein Beistrich gesetzt". */
+const MARK_SET_END_RE = /\b(?:ein|einen)\s+(?:Beistrich|Strichpunkt|Punkt|Doppelpunkt)\s+gesetzt\s*$/i
+/** A clause that opens with an anchor of its own: „vor dem Strichpunkt …", „nach dem Wort …". */
+const ANCHOR_OPENS_RE = /^\s*(?:nach|vor)\s+(?:dem|der|den)\s/i
+
 export function splitCompound(line: string): string[] {
   const sentences = splitInstructionSentences(line)
   if (sentences.length > 1) return sentences.flatMap(splitCompound)
@@ -1685,7 +1696,12 @@ export function splitCompound(line: string): string[] {
     // Nor does a half that opens with „durch": „das Wort ‚oder' gestrichen
     // und durch einen Beistrich ersetzt" is one replacement with two verbs,
     // the object stands in front of both (217ED740, 27.10.2026).
-    const leftVerb = verbIn(last, m.index!)
+    // „nach dem Wort ‚können' ein Beistrich gesetzt und vor dem Strichpunkt
+    // die Wortfolge ‚…' eingefügt": „gesetzt" is no verb of `VERB_RE` (a
+    // clause of its own only here), and the right side opens with an anchor
+    // of its own. Read as one clause, the comma was dropped and the Wortfolge
+    // put in front of „können" (Kärntner Jagdgesetz § 68, 13.12.2026).
+    const leftVerb = verbIn(last, m.index!) || (MARK_SET_END_RE.test(masked.slice(last, m.index!)) && ANCHOR_OPENS_RE.test(masked.slice(at)))
     if (leftVerb && verbIn(at, masked.length) && !/^\s*durch\b/i.test(masked.slice(at, at + 40))) {
       bounds.push(m.index!, at)
       last = at
@@ -2387,7 +2403,36 @@ function paragraphNumbers(list: string): string[] | null {
  */
 const PARA_ABSATZ_DROPPED_RE = new RegExp(String.raw`^(?:In\s+)?(?:Art(?:\.|ikel)\s*(?:\d+[a-z]*|[IVXLCDM]+)\s+)?§\s*${PARAGRAPH_NUMBER}\s+entfällt\s+die\s+Absatzbezeichnung\s*""\s*\.?\s*$`, 'i')
 
+/** „ein Beistrich gesetzt": a mark the clause sets, unquoted, named in words. */
+const MARK_SET_RE = /\b(?:ein|einen)\s+(Beistrich|Strichpunkt|Punkt|Doppelpunkt)\s+gesetzt\b/gi
+
+/**
+ * One clause, read — and refused where it sets a mark that no operation
+ * carries (13.12.2026).
+ *
+ * „gesetzt" is the one insertion verb whose object is never quoted, so a
+ * reading built on the quotations passes it by: „ein Beistrich gesetzt und
+ * die Wortfolge ‚…' eingefügt" inserted the Wortfolge without its comma,
+ * „ein Beistrich gesetzt sowie … durch … ersetzt" replaced without it, and
+ * „ein Punkt gesetzt. Das nachfolgende Wort ‚oder' entfällt." inserted the
+ * word „oder" (Kärntner Jagdgesetz §§ 68, 81, 89; Luftfahrtgesetz § 103 and
+ * others in the cached drafts). Every form that sets a mark is read by a
+ * branch that writes the mark into an operation: an insertion whose text
+ * opens with it, or a replacement whose new text does. A clause in which
+ * that did not happen is refused, never carried out without the mark.
+ */
 function parseOne(raw: string, inherited: NovaoAddress | null | undefined, whole: string): ParsedInstruction {
+  const parsed = readClause(raw, inherited, whole)
+  if (parsed.ops.length === 0) return parsed
+  for (const m of maskQuotes(instructionHead(parsed.line)).matchAll(MARK_SET_RE)) {
+    const mark = PUNCT_WORD[m[1]!.toLowerCase()]!
+    const carried = parsed.ops.some((op) => (op.kind === 'insertPhrase' && op.text.trimStart().startsWith(mark)) || (op.kind === 'replacePhrase' && op.to.trimStart().startsWith(mark)))
+    if (!carried) return { ops: [], reason: `„${m[1]} gesetzt" von keiner Operation getragen`, line: parsed.line }
+  }
+  return parsed
+}
+
+function readClause(raw: string, inherited: NovaoAddress | null | undefined, whole: string): ParsedInstruction {
   const line = normalizeText(raw).replace(NUMBER_PREFIX, '')
   const head = instructionHead(line)
   const quotes = quotedParts(line)
@@ -2715,8 +2760,14 @@ function parseOne(raw: string, inherited: NovaoAddress | null | undefined, whole
       // eingefügt": two insertions in one clause, and the first one carries
       // no quotation marks. Reading only the quoted pair dropped the comma
       // (Luftfahrtgesetz §§ 9, 131, 2026-09-09).
-      const punctFirst = /\b(?:ein|der|das)\s+(Beistrich|Strichpunkt|Punkt|Doppelpunkt)\s+(?:gesetzt\s+und\s+danach|(?:und|sowie)\s+die)\b/i.exec(head)
-      const text = punctFirst ? `${PUNCT_WORD[punctFirst[1]!.toLowerCase()]} ${quotes[1]!}` : quotes[1]!
+      // The same without „danach" (13.12.2026): „ein Beistrich gesetzt und
+      // die Wortfolge ‚…' eingefügt", „… gesetzt sowie das Wort ‚…'
+      // eingefügt" — the Wortfolge has no anchor of its own, so it follows
+      // the mark (Kärntner Jagdgesetz § 81, Waffengesetz § 55). Behind „vor
+      // dem Wort" the words do not say on which side of the mark it goes.
+      const punctFirst = /\b(?:ein|der|das)\s+(Beistrich|Strichpunkt|Punkt|Doppelpunkt)\s+(?:gesetzt\s+(?:und|sowie)\s+(?:danach\s+)?(?=(?:die|das|der|den)\s)|(?:und|sowie)\s+die\b)/i.exec(maskQuotes(head))
+      if (punctFirst && before) return fail('Satzzeichen vor dem Anker gesetzt und Text eingefügt — Reihenfolge nicht eindeutig')
+      const text = punctFirst ? `${PUNCT_WORD[punctFirst[1]!.toLowerCase()]} ${quotes[1]!.trimStart()}` : quotes[1]!
       return { ops: places.map((t) => ({ kind: 'insertPhrase' as const, target: t, anchor: quotes[0]!, where: (before ? 'before' : 'after') as 'before' | 'after', text, eachUnit, wordBound: wordOperand(line, 0) })), reason: null, line }
     }
     if (/\bentfäll[te]\b|\bentfallen\b|\bgestrichen\b|\baufgehoben\b|\bentfernt\b/i.test(head)) {

@@ -1559,3 +1559,69 @@ describe('a colon inside a quotation (19.11.2026)', () => {
     expect(r.ops[0]).toMatchObject({ kind: 'insertAfter', anchor: { para: '§ 3', abs: '2' } })
   })
 })
+
+describe('a mark „gesetzt" in front of a second insertion (13.12.2026)', () => {
+  // Kärntner Jagdgesetz, draft 38532/2024, § 81 Abs. 1 lit. i; the same shape
+  // stands in Bund drafts („… nach der Wortfolge ‚benötigt werden' ein
+  // Beistrich gesetzt und die Wortfolge ‚…' eingefügt", Waffengesetz § 55).
+  // Only „gesetzt und danach" was read, and the comma was dropped.
+  it('carries the comma into the text that follows it without an anchor of its own', () => {
+    expect(op('In § 81 Abs. 1 lit. i wird nach der Wortfolge "Personen- und Sachschäden" ein Beistrich gesetzt und die Wortfolge "sowie eine Unfallversicherung," eingefügt.')).toMatchObject({
+      kind: 'insertPhrase',
+      target: { para: '§ 81', abs: '1', lit: 'i' },
+      anchor: 'Personen- und Sachschäden',
+      where: 'after',
+      text: ', sowie eine Unfallversicherung,',
+    })
+    expect(op('In § 39b Abs. 6 wird nach dem Wort "Fachhochschulen" ein Beistrich gesetzt sowie das Wort "Privathochschulen" eingefügt.')).toMatchObject({ anchor: 'Fachhochschulen', text: ', Privathochschulen' })
+  })
+
+  // Kärntner Jagdgesetz, draft 38532/2024, § 68 Abs. 1 Z 8a: two insertions,
+  // each with its own anchor. Read as one, the comma was dropped and the
+  // Wortfolge went in front of the comma's anchor word.
+  it('reads a second insertion with an anchor of its own as a clause of its own', () => {
+    const parsed = parseInstruction('In § 68 Abs. 1 Z 8a wird nach dem Wort "können" ein Beistrich gesetzt und vor dem Strichpunkt die Wortfolge "soweit nicht anderes vorgesehen ist" eingefügt.')
+    expect(parsed.reason).toBeNull()
+    expect(parsed.ops).toMatchObject([
+      { kind: 'insertPhrase', target: { para: '§ 68', abs: '1', z: '8a' }, anchor: 'können', where: 'after', text: ',' },
+      { kind: 'insertPhrase', target: { para: '§ 68', abs: '1', z: '8a' }, anchor: ';', where: 'before', text: 'soweit nicht anderes vorgesehen ist' },
+    ])
+  })
+
+  // Kärntner Jagdgesetz § 89 Abs. 6: „vor dem Punkt" without „am Ende" is
+  // no place the grammar reads (an abbreviation carries a Punkt too), so the
+  // whole line is refused, never carried out without its comma.
+  it('refuses the whole line where the second clause is not read', () => {
+    const parsed = parseInstruction('In § 89 Abs. 6 wird nach dem Wort "teilzunehmen" ein Beistrich gesetzt und vor dem Punkt die Wortfolge "im Fall der Verhinderung" eingefügt.')
+    expect(parsed.reason).not.toBeNull()
+  })
+
+  // A mark the line sets and no operation carries is a mark dropped: „ein
+  // Beistrich gesetzt sowie die Wortfolge ‚A' durch die Wortfolge ‚B'
+  // ersetzt" (Luftfahrtgesetz § 103), „ein Punkt gesetzt. Das nachfolgende
+  // Wort ‚oder' entfällt." (read as inserting „oder").
+  it('refuses a line whose set mark no operation carries', () => {
+    for (const line of [
+      'In § 103 Abs. 1 wird nach dem Wort "dürfen" ein Beistrich gesetzt sowie die Wortfolge "unbeschadet anderer Vorschriften" durch die Wortfolge "soweit nicht anderes gilt," ersetzt.',
+      'In § 8 Abs. 4 Z 3 wird nach dem Wort "gewährleistet" ein Punkt gesetzt. Das nachfolgende Wort "oder" entfällt.',
+      'In § 1 Z 3 lit. b wird nach dem Wort "unterlag" ein Beistrich gesetzt, das darauffolgende Wort "oder" gestrichen und nach der Wortfolge "befreit war" die Wortfolge "oder sonst" eingefügt.',
+    ]) expect(parseInstruction(line).reason, line).not.toBeNull()
+  })
+
+  it('still reads the comma alone and the „danach" form', () => {
+    expect(op('In § 24c Abs. 4 wird nach dem Wort "bedarf" ein Beistrich gesetzt.')).toMatchObject({ anchor: 'bedarf', where: 'after', text: ',' })
+    expect(op('In § 91a Abs. 1 wird nach dem Wort "Errichtung" ein Beistrich gesetzt und danach das Wort "Abänderung" eingefügt.')).toMatchObject({ anchor: 'Errichtung', text: ', Abänderung' })
+  })
+})
+
+describe('a Litera with a number keeps its level (13.12.2026)', () => {
+  // Kärntner Bauproduktegesetz, draft 1248/2020: „§ 18 Abs. 2 lit. 7 lautet:"
+  // was read as „§ 18 Abs. 2 lautet:", and the whole Absatz was replaced by
+  // the one new item. The Litera is kept as named; where the law has no such
+  // Litera, the engine refuses.
+  it('reads „lit. 7" as the Litera 7, not as the Absatz', () => {
+    expect(parseAddress('§ 18 Abs. 2 lit. 7')).toMatchObject({ para: '§ 18', abs: '2', lit: '7', level: 'lit' })
+    expect(op('§ 18 Abs. 2 lit. 7 lautet:')).toMatchObject({ kind: 'replace', target: { abs: '2', lit: '7', level: 'lit' } })
+    expect(parseAddress('§ 25 lit.1')).toMatchObject({ para: '§ 25', lit: '1', level: 'lit' })
+  })
+})

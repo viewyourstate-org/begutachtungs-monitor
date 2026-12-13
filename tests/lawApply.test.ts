@@ -3179,3 +3179,30 @@ describe('new text that opens an Artikel as a unit is refused, with the Artikel 
     expect(instructionsFromUnits([cites]).refused).toEqual([])
   })
 })
+
+describe('a mark „gesetzt" and a second insertion (13.12.2026)', () => {
+  it('sets the comma and inserts in front of the Strichpunkt', () => {
+    // Kärntner Jagdgesetz § 68 Abs. 1 Z 8a, draft 38532/2024.
+    const l: StandingLaw = { paragraphs: [para('68', 'S', [{ text: 'Verboten ist,', ziffern: ['Fallen zu stellen;', 'Vorrichtungen zu verwenden, die töten oder betäuben können;'] }])] }
+    const { law: out, results } = run(l, instr('In § 68 Abs. 1 Z 2 wird nach dem Wort "können" ein Beistrich gesetzt und vor dem Strichpunkt die Wortfolge "soweit nichts anderes bestimmt ist" eingefügt.'))
+    expect(results.every((r) => r.applied)).toBe(true)
+    expect(out.paragraphs[0]!.children[0]!.children[1]!.text).toBe('Vorrichtungen zu verwenden, die töten oder betäuben können, soweit nichts anderes bestimmt ist;')
+  })
+
+  it('carries the comma in front of the Wortfolge', () => {
+    const l: StandingLaw = { paragraphs: [para('81', 'S', ['Sie hat eine Versicherung gegen Personen- und Sachschäden abzuschließen.'])] }
+    const { law: out, results } = run(l, instr('In § 81 Abs. 1 wird nach der Wortfolge "Personen- und Sachschäden" ein Beistrich gesetzt und die Wortfolge "sowie gegen Unfälle," eingefügt.'))
+    expect(results.every((r) => r.applied)).toBe(true)
+    expect(out.paragraphs[0]!.children[0]!.text).toBe('Sie hat eine Versicherung gegen Personen- und Sachschäden, sowie gegen Unfälle, abzuschließen.')
+  })
+})
+
+describe('a Litera the law does not have (13.12.2026)', () => {
+  it('refuses „Abs. 2 lit. 7" where Abs. 2 has Ziffern, rather than replacing the Absatz', () => {
+    // Kärntner Bauproduktegesetz § 18 Abs. 2, draft 1248/2020: the item is Z 7.
+    const l: StandingLaw = { paragraphs: [para('18', 'S', ['Erster Absatz.', { text: 'Aufgaben sind:', ziffern: ['eins;', 'zwei;', 'drei;', 'vier;', 'fünf;', 'sechs;', 'sieben;', 'acht.'] }])] }
+    const { law: out, results } = run(l, instr('§ 18 Abs. 2 lit. 7 lautet:', ['7. sieben neu;']))
+    expect(results[0]!.applied).toBe(false)
+    expect(out.paragraphs[0]!.children[1]!.children).toHaveLength(8)
+  })
+})
