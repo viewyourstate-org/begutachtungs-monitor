@@ -394,7 +394,7 @@ const LAND_STATE: Record<LandCode, Record<CoverageRow, StateAndText>> = {
     // the engine composes 841; 416 stay out with „Die Novelle ändert dort einzelne Wörter …",
     // where an instruction is not read, not found exactly once, or names more than one §.
     // Of the 841, 467 equal a later version in RIS word for word. So still „teilweise".
-    tgu: ['publishedPart', 'rechts stehen die Anweisungen des Entwurfs; der Monitor führt sie am geltenden Text aus, auch die zu einzelnen Wörtern, Sätzen und Ziffern; einen Paragraphen, an dem er eine Anweisung nicht eindeutig ausführen kann, zeigt er nicht und nennt ihn'],
+    tgu: ['publishedPart', 'rechts steht nur, was der Entwurf ändern soll; den neuen Wortlaut setzt der Monitor daraus zusammen, auch bei einzelnen Wörtern, Sätzen und Ziffern; wo das nicht sicher gelingt, zeigt er den Paragraphen nicht und nennt ihn'],
     // 15.11.2026: that the Land publishes no committee text was never checked — the reader
     // reads the Verfassungsdienst's pages only (`LAND_COMMITTEE_TEXT`: `reportNotRead`).
     // What is published and read is Vorlage and Gesetz; the rest is said as unknown.

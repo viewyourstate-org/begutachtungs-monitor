@@ -783,7 +783,7 @@ export function genauigkeitArten(r: GenauigkeitRecord = GENAUIGKEIT): Genauigkei
         ]),
         // Why Kärnten has none (24.11.2026, `landTguKaernten.ts`): its right column prints the Novelle, so the new text is the draft's own
         // words, or since 13.12.2026 the monitor's own composition of them (`landTguKaerntenWording.ts`), with nothing second to hold it against.
-        after: 'In Kärnten gibt es diese Prüfung nicht. Dort steht neben dem alten Text nicht der neue, sondern die Anweisungen des Entwurfs. Der Monitor führt sie am alten Text aus und kann das Ergebnis an keinem zweiten Dokument prüfen. Deshalb trägt dort jeder geänderte oder neue Paragraph den Vermerk „nicht geprüft“.',
+        after: 'In Kärnten gibt es diese Prüfung nicht. Dort steht neben dem alten Text nicht der neue, sondern die Anweisungen des Entwurfs. Der Monitor führt sie am geltenden Text aus und kann das Ergebnis an keinem zweiten Dokument prüfen. Deshalb trägt dort jeder geänderte oder neue Paragraph den Vermerk „nicht geprüft“.',
       },
       gap: gapDe('outOfScope', `Die Textgegenüberstellungen von ${landList(landsNotRead(r))} liest der Monitor noch nicht.`),
       faultsHeading: 'Eingebaute Fehler in der Gegenüberstellung eines Landes',

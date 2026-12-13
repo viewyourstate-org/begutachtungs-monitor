@@ -39,9 +39,10 @@
         Paragraphen schreibt; sonst zeigt der Monitor ihn nicht. Wo sich
         das nicht prüfen lässt, auch bei Gestrichenem, steht beim Paragraphen
         „nicht geprüft“ und beim Gesetz der Grund. Kärnten druckt in der
-        rechten Spalte die Änderungsanweisungen der Novelle: Gezeigt wird dort
-        nur, was eine Anweisung ganz abdruckt. Gegen den Entwurf geprüft wird
-        es nicht, darum trägt es „nicht geprüft“.
+        rechten Spalte nur, was die Novelle ändern soll. Den neuen Wortlaut
+        setzt der Monitor daraus selbst zusammen; wo das nicht sicher gelingt,
+        zeigt er den Paragraphen nicht. Kein zweites Dokument bestätigt diesen
+        Wortlaut, darum trägt er „nicht geprüft“.
       </dd>
     </div>
     <div>

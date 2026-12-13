@@ -131,8 +131,8 @@ const NOTES: Record<WithheldCause, { lead: string; one: string; many: string }> 
   },
   wording: {
     lead: 'Ebenfalls geändert, hier nicht gezeigt:',
-    one: 'Die Novelle ändert dort einzelne Wörter, Sätze oder Ziffern; den neuen Wortlaut setzt der Monitor nicht selbst zusammen',
-    many: 'Die Novelle ändert dort einzelne Wörter, Sätze oder Ziffern; den neuen Wortlaut setzt der Monitor nicht selbst zusammen',
+    one: 'Die Novelle ändert dort einzelne Wörter, Sätze oder Ziffern; wie der Paragraph danach lautet, kann der Monitor nicht sicher ablesen',
+    many: 'Die Novelle ändert dort einzelne Wörter, Sätze oder Ziffern; wie die Paragraphen danach lauten, kann der Monitor nicht sicher ablesen',
   },
   unread: {
     lead: 'Ebenfalls geändert, hier nicht gezeigt:',

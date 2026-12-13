@@ -16,7 +16,7 @@ export const DRAFT_CHECK_REASON_DE: Record<LandDraftUncheckedReason, string> = {
   draftUnread: 'den Gesetzestext des Entwurfs fand der Monitor nicht oder konnte ihn nicht lesen',
   // The two a Land's § alone can carry (23.11.2026): `struck` is about what the column strikes and has a lead of its own (`DRAFT_CHECK_STRUCK_DE`).
   struck: 'was hier gestrichen ist, nennt der Gesetzestext des Entwurfs nicht so, dass es sich Wort für Wort bestätigen lässt',
-  noDraftCheck: 'Kärnten druckt in der rechten Spalte die Änderungsanweisungen der Novelle, und diese Spalte hält der Monitor nicht gegen den Entwurf',
+  noDraftCheck: 'Kärnten druckt nur, was die Novelle ändern soll; den neuen Wortlaut setzt der Monitor daraus zusammen, und kein zweites Dokument bestätigt ihn',
 }
 
 /** The line's opening: what was not checked. */
