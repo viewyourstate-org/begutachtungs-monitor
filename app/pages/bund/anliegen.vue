@@ -278,9 +278,9 @@ const volksbegehrenBefore = computed(() => (empty.value?.title === ANLIEGEN_VOLK
   ? null
   : anliegenVolksbegehrenBeforeDe({ art: art.value, gp: chosenGp.value, spanFrom: custom.value?.von ?? null })))
 /* The counts Parliament did not record in the rows' periods (`ANLIEGEN_COUNT_FIRST_GP`), said once while such a row is in view. */
-const countsUnrecorded = computed(() => anliegenCountsUnrecordedDe(matched.value))
+const countsUnrecorded = computed(() => anliegenCountsUnrecordedDe(matched.value, sortKey.value))
 /* A Volksbegehren on which no Stellungnahme was possible yet: the Vorlage's sentence, once. */
-const statementsImpossible = computed(() => anliegenStatementsImpossibleDe(matched.value))
+const statementsImpossible = computed(() => anliegenStatementsImpossibleDe(matched.value, sortKey.value))
 
 useSeoMeta({
   title: ANLIEGEN_LIST_DE.title,

@@ -84,8 +84,13 @@ describe('the list', () => {
       row('XXIII', 'petition', 2, { statements: 0, support: 5 }),
     ]
     expect(sortAnliegenRows(rows, 'unterstuetzungen', true).map((r) => r.root.inr)).toEqual([2, 1])
-    expect(anliegenSortNotesDe(rows.map(anliegenRowView), 'unterstuetzungen')).toEqual([
-      '1 Anliegen ohne verzeichnete Unterstützungen folgt nach dem Stand.',
+    // One line with the reason, not a second one about the same row (13.12.2026).
+    expect(anliegenSortNotesDe(rows.map(anliegenRowView), 'unterstuetzungen')).toEqual([])
+    expect(anliegenCountsUnrecordedDe(rows, 'unterstuetzungen')).toEqual([
+      'Nicht veröffentlicht: elektronische Unterstützungen verzeichnet das Parlament erst ab der XXIV. Gesetzgebungsperiode; 1 Anliegen ohne verzeichnete Unterstützungen steht am Ende.',
+    ])
+    expect(anliegenCountsUnrecordedDe(rows, 'stand')).toEqual([
+      'Nicht veröffentlicht: elektronische Unterstützungen verzeichnet das Parlament erst ab der XXIV. Gesetzgebungsperiode.',
     ])
   })
 
@@ -142,8 +147,12 @@ describe('a Volksbegehren before Stellungnahmen were possible (§ 23b GOG-NR, 01
     const rows = [klima, wohnen, impf]
     expect(sortAnliegenRows(rows, 'stellungnahmen').map((r) => r.root.inr)).toEqual([773, 1797, 348])
     expect(sortAnliegenRows(rows, 'stellungnahmen', true).map((r) => r.root.inr)).toEqual([1797, 773, 348])
-    expect(anliegenSortNotesDe(rows.map(anliegenRowView), 'stellungnahmen')).toEqual([
-      '1 Volksbegehren, zu dem keine Stellungnahme möglich war, folgt nach dem Stand.',
+    expect(anliegenSortNotesDe(rows.map(anliegenRowView), 'stellungnahmen')).toEqual([])
+    expect(anliegenStatementsImpossibleDe(rows, 'stellungnahmen')).toEqual([
+      'Stellungnahmen an den Nationalrat waren erst ab 01.08.2021 möglich; 1 Volksbegehren ohne Stellungnahme steht am Ende.',
+    ])
+    expect(anliegenStatementsImpossibleDe([frauen, klima], 'stellungnahmen')).toEqual([
+      'Stellungnahmen an den Nationalrat waren erst ab 01.08.2021 möglich; 2 Volksbegehren ohne Stellungnahmen stehen am Ende.',
     ])
   })
 

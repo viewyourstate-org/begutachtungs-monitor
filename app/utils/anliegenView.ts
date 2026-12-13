@@ -1692,28 +1692,20 @@ export const ANLIEGEN_SORT_DE = {
  * read is a gap. Only while such a row is in view, one sentence per cause.
  */
 export function anliegenSortNotesDe(views: readonly Pick<EntryView, 'secondCount' | 'participation'>[], sort: AnliegenSort): string[] {
-  const unread = (n: number, what: string) => gapDe('unavailable', `${what} bei ${formatNumberDe(n)} Anliegen; ${n === 1 ? 'es folgt' : 'sie folgen'} nach dem Stand.`)
-  // A count Parliament did not record: the head says why (`anliegenCountsUnrecordedDe`), this line where such rows stand.
-  const unrecorded = (n: number, what: string) => `${formatNumberDe(n)} Anliegen ohne verzeichnete ${what} ${n === 1 ? 'folgt' : 'folgen'} nach dem Stand.`
+  const unread = (n: number, what: string) => gapDe('unavailable', `${what} bei ${formatNumberDe(n)} Anliegen; ${n === 1 ? 'es steht' : 'sie stehen'} am Ende.`)
+  // A count not recorded, or not possible, says where its rows stand in the head's sentence that says why
+  // (`anliegenCountsUnrecordedDe`, `anliegenStatementsImpossibleDe`): one line, not two about the same rows.
   if (sort === 'unterstuetzungen') {
     const vb = views.filter((v) => v.secondCount?.value.kind === 'impossible').length
     const missing = views.filter((v) => v.secondCount?.value.kind === 'unavailable').length
-    const notRecorded = views.filter((v) => v.secondCount?.value.kind === 'unrecorded').length
     return [
-      vb ? `Volksbegehren nehmen im Nationalrat keine Unterstützungen; ${vb === 1 ? 'es folgt' : 'sie folgen'} nach dem Stand.` : '',
+      vb ? `Volksbegehren nehmen im Nationalrat keine Unterstützungen; ${vb === 1 ? 'es steht' : 'sie stehen'} am Ende.` : '',
       missing ? unread(missing, 'die Unterstützungen') : '',
-      notRecorded ? unrecorded(notRecorded, 'Unterstützungen') : '',
     ].filter(Boolean)
   }
   if (sort === 'stellungnahmen') {
     const missing = views.filter((v) => v.participation.kind === 'unavailable').length
-    const notRecorded = views.filter((v) => v.participation.kind === 'unrecorded').length
-    const impossible = views.filter((v) => v.participation.kind === 'impossible').length
-    return [
-      missing ? unread(missing, 'die Stellungnahmen') : '',
-      notRecorded ? unrecorded(notRecorded, 'Stellungnahmen') : '',
-      impossible ? `${formatNumberDe(impossible)} ${impossible === 1 ? 'Volksbegehren, zu dem keine Stellungnahme möglich war, folgt' : 'Volksbegehren, zu denen keine Stellungnahme möglich war, folgen'} nach dem Stand.` : '',
-    ].filter(Boolean)
+    return missing ? [unread(missing, 'die Stellungnahmen')] : []
   }
   return []
 }
@@ -1958,14 +1950,24 @@ export function anliegenVolksbegehrenBeforeDe(view: { art: AnliegenArt; gp: stri
  * view. Both counts are one gap of one source, so they are one sentence
  * (12.12.2026, maintainer: five lines stood above the rows).
  */
-export function anliegenCountsUnrecordedDe(rows: readonly AnliegenRow[]): string[] {
-  const unrecorded = (which: AnliegenCountKey) => rows.some((r) => r.root.kind !== 'volksbegehren' && rowCountState(r, which).kind === 'unrecorded')
+export function anliegenCountsUnrecordedDe(rows: readonly AnliegenRow[], sort: AnliegenSort = 'stand'): string[] {
+  const unrecorded = (which: AnliegenCountKey) => rows.filter((r) => r.root.kind !== 'volksbegehren' && rowCountState(r, which).kind === 'unrecorded').length
   const support = unrecorded('support')
   const statements = unrecorded('statements')
-  if (support && statements) return [gapDe('notPublished', COUNT_UNRECORDED_DE.both)]
-  if (support) return [gapDe('notPublished', COUNT_UNRECORDED_DE.support)]
-  if (statements) return [gapDe('notPublished', COUNT_UNRECORDED_DE.statements)]
-  return []
+  const text = support && statements ? COUNT_UNRECORDED_DE.both : support ? COUNT_UNRECORDED_DE.support : statements ? COUNT_UNRECORDED_DE.statements : null
+  if (!text) return []
+  // Under an order by that count, where its rows stand, in the same line (13.12.2026, maintainer).
+  const last = sort === 'unterstuetzungen' && support
+    ? atTheEndDe(support, 'Anliegen ohne verzeichnete Unterstützungen')
+    : sort === 'stellungnahmen' && statements
+      ? atTheEndDe(statements, 'Anliegen ohne verzeichnete Stellungnahmen')
+      : null
+  return [gapDe('notPublished', last ? `${text.replace(/\.$/, '')}; ${last}` : text)]
+}
+
+/** „3 Anliegen ohne … stehen am Ende." — where the rows a count order cannot rank stand. */
+function atTheEndDe(n: number, what: string): string {
+  return `${formatNumberDe(n)} ${what} ${n === 1 ? 'steht' : 'stehen'} am Ende.`
 }
 
 /**
@@ -1974,8 +1976,13 @@ export function anliegenCountsUnrecordedDe(rows: readonly AnliegenRow[]): string
  * the Vorlage's sentence, once. No lead word: nothing is missing, the
  * procedure did not allow it.
  */
-export function anliegenStatementsImpossibleDe(rows: readonly AnliegenRow[]): string[] {
-  return rows.some((r) => rowCountState(r, 'statements').kind === 'impossible') ? [PREDATES_FILING_DE] : []
+export function anliegenStatementsImpossibleDe(rows: readonly AnliegenRow[], sort: AnliegenSort = 'stand'): string[] {
+  const n = rows.filter((r) => rowCountState(r, 'statements').kind === 'impossible').length
+  if (!n) return []
+  // Under the order by Stellungnahmen, where these rows stand, in the same line (13.12.2026, maintainer).
+  return [sort === 'stellungnahmen'
+    ? `${PREDATES_FILING_DE.replace(/\.$/, '')}; ${atTheEndDe(n, n === 1 ? 'Volksbegehren ohne Stellungnahme' : 'Volksbegehren ohne Stellungnahmen')}`
+    : PREDATES_FILING_DE]
 }
 
 /** Which count columns the list draws (`anliegenCountColumns`). */

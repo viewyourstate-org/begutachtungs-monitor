@@ -98,7 +98,9 @@ memo `docs/research/wege-ausserhalb-der-stationen.md`.
   count not read, and a Volksbegehren's Unterstützungen, stand last in both
   directions, and while such a row is in view a line says why
   (`anliegenSortNotesDe`, 07.12.2026, maintainer's decision), as
-  `/bund/entwuerfe`'s „Gereiht sind nur …" does. Not by state, which is the outcome, and not A–Z
+  `/bund/entwuerfe`'s „Gereiht sind nur …" does. Such rows „stehen am
+  Ende" (13.12.2026, maintainer; „folgen nach dem Stand" until then, which
+  read oddly), on `/bund/entwuerfe` too. Not by state, which is the outcome, and not A–Z
   (`docs/decisions/lists.md`). A vote is „alle Klubs dafür", never „einstimmig": the record
   gives clubs, not members. The plenary's vote is on the committee's
   Sammelbericht, never on the item, and the page says so.
@@ -281,9 +283,11 @@ memo `docs/research/wege-ausserhalb-der-stationen.md`.
   Parlament verzeichnet Stellungnahmen erst ab der XXII., elektronische
   Unterstützungen erst ab der XXIV. Gesetzgebungsperiode.",
   `anliegenCountsUnrecordedDe`). Under an order by
-  that count such rows stand last, like a count not read, and one line
-  says so („3 Anliegen ohne verzeichnete Unterstützungen folgen nach dem
-  Stand.", `anliegenSortNotesDe`). On the item's page the count's row
+  that count such rows stand last, like a count not read, and the head's
+  sentence says so after its reason, in the same line („…
+  Gesetzgebungsperiode; 3 Anliegen ohne verzeichnete Unterstützungen
+  stehen am Ende.", 13.12.2026, maintainer: a line of its own about the
+  same rows made the head a stack of notes). On the item's page the count's row
   carries that sentence in place of the count: the Unterstützungen in
   „Eingebracht", the Stellungnahmen in the section that counts them
   (`anliegenStatementsAt`). A count above 0 always stands; inside the
@@ -306,7 +310,8 @@ memo `docs/research/wege-ausserhalb-der-stationen.md`.
   the box's head says the Vorlage's sentence once while such a row is in
   view („Stellungnahmen an den Nationalrat waren erst ab 01.08.2021
   möglich.", `anliegenStatementsImpossibleDe`), an order by Stellungnahmen
-  sets such rows last and says so, and a column of nothing but such rows
+  sets such rows last and adds that to the same line („…; 5 Volksbegehren
+  ohne Stellungnahmen stehen am Ende."), and a column of nothing but such rows
   is not drawn. On the item's page the row reads „Stellungnahmen: erst ab
   01.08.2021 möglich", and the Stellungnahmen's panel says the sentence in
   place of „Keine eingebracht" (`stellungnahmen.get.ts`). No lead word:

@@ -268,10 +268,10 @@ describe('sort, filter and the count line', () => {
       row('petition', 3, { counts: { support: 4, statements: 1 } }),
     ].map(anliegenRowView)
     expect(anliegenSortNotesDe(views, 'unterstuetzungen')).toEqual([
-      'Volksbegehren nehmen im Nationalrat keine Unterstützungen; es folgt nach dem Stand.',
-      'Gerade nicht abrufbar: die Unterstützungen bei 1 Anliegen; es folgt nach dem Stand.',
+      'Volksbegehren nehmen im Nationalrat keine Unterstützungen; es steht am Ende.',
+      'Gerade nicht abrufbar: die Unterstützungen bei 1 Anliegen; es steht am Ende.',
     ])
-    expect(anliegenSortNotesDe(views, 'stellungnahmen')).toEqual(['Gerade nicht abrufbar: die Stellungnahmen bei 1 Anliegen; es folgt nach dem Stand.'])
+    expect(anliegenSortNotesDe(views, 'stellungnahmen')).toEqual(['Gerade nicht abrufbar: die Stellungnahmen bei 1 Anliegen; es steht am Ende.'])
     expect(anliegenSortNotesDe(views, 'stand')).toEqual([])
     expect(anliegenSortNotesDe([views[2]!], 'unterstuetzungen')).toEqual([])
   })

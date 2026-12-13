@@ -671,7 +671,7 @@ const searchPlaceholder = computed(() => {
 const statementsSortNote = computed(() => {
   if (sort.value !== 'stellungnahmen' || rows.value.every((row) => row.kind === 'me')) return null
   return rows.value.some((row) => row.kind === 'me')
-    ? 'Gereiht sind nur die Ministerialentwürfe; die übrigen Zeilen folgen nach Frist.'
+    ? 'Gereiht sind nur die Ministerialentwürfe; die übrigen Zeilen stehen am Ende.'
     : 'Diese Zeilen sind nach Frist geordnet: Stellungnahmen zählt die Liste nur bei Ministerialentwürfen.'
 })
 
