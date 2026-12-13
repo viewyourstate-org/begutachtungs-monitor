@@ -21,10 +21,10 @@
  */
 import { createHash } from 'node:crypto'
 import { existsSync, readFileSync, writeFileSync } from 'node:fs'
-import type { LandDraftDetail, LawDiffUnit } from '../../shared/types'
+import type { LandCode, LandDraftDetail, LawDiffUnit } from '../../shared/types'
 import type { TextBlock } from '../../server/utils/lawtext/lawUnits'
 import { pagesOf } from '../../server/utils/annex/annexPdfPages'
-import { tguDocument } from '../../server/utils/laender/landTguService'
+import { tguDocumentOf } from '../../server/utils/laender/landTguService'
 import { amendedLawsOf } from '../../server/utils/laender/landTgu'
 import { ktnTguReading } from '../../server/utils/laender/landTguKaernten'
 import { argAssigned } from '../lib/args'
@@ -40,12 +40,12 @@ if (!draft || !out || (!draft.startsWith('ktn-') && !run)) {
 
 const sha1 = (s: string) => createHash('sha1').update(s).digest('hex')
 const EU = '.cache/eu-laender'
-const land = draft.slice(0, draft.indexOf('-'))
+const land = draft.slice(0, draft.indexOf('-')) as LandCode
 const number = draft.slice(draft.indexOf('-') + 1)
 const detailFile = `${EU}/server/${sha1(`/api/laender/${land}/${encodeURIComponent(number)}`)}.json`
 if (!existsSync(detailFile)) throw new Error(`kein Detail im Cache: ${draft}`)
 const detail = JSON.parse(readFileSync(detailFile, 'utf8')) as LandDraftDetail
-const doc = land === 'w' ? (tguDocument(detail) ?? detail.draft.documents.at(-1)) : tguDocument(detail)
+const doc = tguDocumentOf(land, detail)
 if (!doc) throw new Error(`keine Textgegenüberstellung: ${draft}`)
 // Provenance: the Land's documents of the draft, by title and address.
 const source = { title: detail.draft.title, documents: detail.draft.documents.map((d) => ({ title: d.title, url: d.url })) }

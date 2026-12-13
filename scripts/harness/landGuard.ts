@@ -133,7 +133,7 @@ import { argAssigned, argFlag, argPair } from '../lib/args'
 import { getJson } from '../lib/http'
 import { MIN_TRIES, accountFor, accountingFailed, baselineDocument, floorFailed, floorLine, floorRows, landBaselineFindings, landRecord, markTallies, reachByLand, toLandBaseline, unmarkedFloor, type Accounting, type Reach, type FaultTally, type LandBaseline, type LandBaselineDocument, type MarkOutcome } from '../lib/landGuardReport'
 import { landPdfBytes, pagesOfBytes } from '../../server/utils/laender/texts/read'
-import { compareTgu, sideBySide, tguDocument, tguDraftBlocks } from '../../server/utils/laender/landTguService'
+import { compareTgu, sideBySide, tguDocumentOf, tguDraftBlocks } from '../../server/utils/laender/landTguService'
 import { tguPages } from '../../server/utils/laender/landTguPdf'
 import { guardTguUnits, instructedAccount, notHeld, undrafted } from '../../server/utils/laender/landTguGuard'
 import { lawInForce, paragraphText } from '../../server/utils/laender/landKons'
@@ -424,7 +424,7 @@ for (const item of items) {
     continue
   }
   const detail = JSON.parse(readFileSync(file, 'utf8')) as LandDraftDetail
-  const doc = item.land === 'w' ? (tguDocument(detail) ?? detail.draft.documents.at(-1)) : tguDocument(detail)
+  const doc = tguDocumentOf(item.land, detail)
   if (!doc) {
     rec.state = 'keine Textgegenüberstellung'
     baselineDocs[item.id] = baselineDocument(item.land, rec.state, null)

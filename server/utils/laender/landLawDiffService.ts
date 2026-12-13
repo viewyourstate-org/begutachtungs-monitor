@@ -36,7 +36,7 @@ import { summarizeDiff } from '../diff/lawDiff'
 import type { LawUnit } from '../lawtext/lawUnits'
 import { announcedKey, announcedReading, announcedVerdict } from './announcedText'
 import { comparedText, diffLandDraft, packageChanges } from './landLawDiff'
-import { compareTgu, tguDocument } from './landTguService'
+import { compareTgu, tguDocumentOf } from './landTguService'
 import { draftsSharingKundmachung } from './sources'
 import { NOT_A_DRAFT, textlessPages, type ReadText, type TextSource } from './texts/read'
 import { cachedPdfPages } from './texts/pdfPagesService'
@@ -242,7 +242,7 @@ export function landComparisonKey(land: LandCode, number: string, from: LandText
   const annexes = sources[from]?.annexes?.length || sources[to]?.annexes?.length ? `|${annexesOf(sources[from])}|${annexesOf(sources[to])}` : ''
   // The text in force is read from the Land's Textgegenüberstellung, which no
   // station names: its address, so a replaced one is a new answer (13.12.2026).
-  const fromUrl = from === 'geltend' ? tguDocument(detail)?.url : sources[from]?.document.url
+  const fromUrl = from === 'geltend' ? tguDocumentOf(land, detail)?.url : sources[from]?.document.url
   return storageKeyOf(`${land}-${number}-${from}-${to}|${kundmachung}|${fromUrl ?? ''}|${sources[to]?.document.url ?? ''}${annexes}`)
 }
 

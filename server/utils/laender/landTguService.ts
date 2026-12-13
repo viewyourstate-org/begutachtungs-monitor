@@ -70,7 +70,7 @@ const PARALLEL = 8
  */
 export async function tguDraftBlocks(land: LandCode, detail: LandDraftRecord, draftPagesOf?: PagesReader, bytesOf: BytesReader = landPdfBytes): Promise<TextBlock[] | null> {
   if (land === 'w') {
-    const doc = tguDocument(detail) ?? detail.draft.documents.at(-1)
+    const doc = tguDocumentOf(land, detail)
     const url = doc ? safeExternalUrl(doc.url) : null
     // The page's cached read where it hands one in: the same pages, and no second download (12.11.2026).
     return url ? lawBlocksFromPdfPages(draftPagesOf ? await draftPagesOf(url) : await pagesOfBytes(await bytesOf(url))) : null
@@ -98,6 +98,19 @@ const TGU_TITLE_RE = /gegenüber|\bTGÜ(?!\p{L})/iu
 export const isDraftTgu = (title: string) => TGU_TITLE_RE.test(title) && !/^Regierungsvorlage\b/.test(title) && !isMailTitle(title)
 export function tguDocument(detail: LandDraftRecord) {
   return detail.draft.documents.find((d) => isDraftTgu(d.title)) ?? null
+}
+
+/**
+ * The document a Land's comparison with the text in force reads: its
+ * Textgegenüberstellung — for Wien, where it stands at the end of the
+ * draft's PDF, the newest document where none is titled so (`readWien`).
+ * One rule for the readers, the comparison's cache key
+ * (`landComparisonKey`) and the harnesses: until 13.12.2026 the key took
+ * `tguDocument` alone, and a Wien draft's newer PDF was answered for a day
+ * from the comparison of the old one.
+ */
+export function tguDocumentOf(land: LandCode, detail: LandDraftRecord): LandDocument | null {
+  return land === 'w' ? (tguDocument(detail) ?? detail.draft.documents.at(-1) ?? null) : tguDocument(detail)
 }
 
 /**
@@ -304,7 +317,7 @@ async function readWien(detail: LandDraftRecord, _draftPagesOf?: PagesReader, by
   // The newest version, as the draft's own link (`wien.ts`): the first one
   // was read until 26.10.2026, and 2026003's of 05.05.2026 prints § 11d's
   // text in force otherwise than its first of 18.03.2026.
-  const doc = tguDocument(detail) ?? detail.draft.documents.at(-1)
+  const doc = tguDocumentOf('w', detail)
   const url = doc ? safeExternalUrl(doc.url) : null
   if (!doc || !url) return NO_TGU
   const bytes = await bytesOf(url)

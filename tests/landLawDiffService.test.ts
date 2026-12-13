@@ -13,7 +13,7 @@ import { MUTATION_KINDS, isMiss, mutationOutcome, mutations, type MutationKind }
 vi.stubGlobal('defineCachedFunction', nitroCachedFunction)
 vi.stubGlobal('DERIVED_CACHE', 'derived')
 
-vi.mock('../server/utils/laender/landTguService', async (actual) => ({ compareTgu: vi.fn(), tguDocument: (await actual<typeof import('../server/utils/laender/landTguService')>()).tguDocument }))
+vi.mock('../server/utils/laender/landTguService', async (actual) => ({ compareTgu: vi.fn(), tguDocumentOf: (await actual<typeof import('../server/utils/laender/landTguService')>()).tguDocumentOf }))
 vi.mock('../server/utils/laender/sources', () => ({ draftsSharingKundmachung: vi.fn() }))
 vi.mock('../server/utils/laender/texts/stations', () => ({ textSources: vi.fn() }))
 vi.mock('../server/utils/laender/texts/read', async (actual) => ({ ...(await actual<typeof import('../server/utils/laender/texts/read')>()), landPdfBytes: vi.fn() }))
@@ -267,6 +267,15 @@ describe('the comparison with the text in force (landComparisonKey)', async () =
     const replaced = landComparisonKey('vbg', '34853902', 'geltend', 'entwurf', vbg('https://vorarlberg.at/documents/2/kunsttext.pdf'))
     expect(replaced).not.toBe(old)
     expect(landComparisonKey('vbg', '34853902', 'geltend', 'entwurf', vbg('https://vorarlberg.at/documents/1/kunsttext.pdf'))).toBe(old)
+  })
+
+  // Wien's stands at the end of the draft's PDF, read from the newest document (`tguDocumentOf`);
+  // keyed by a document titled Textgegenüberstellung alone, a newer PDF kept the old answer for a day.
+  it('is keyed by the PDF Wien\'s is read from, the newest document', () => {
+    textSources.mockReturnValue({ entwurf: { document: { label: 'Entwurf', url: 'https://www.wien.gv.at/v1.pdf', publisher: 'Stadt Wien' }, read: vi.fn() } } as never)
+    const wien = (...urls: string[]) => ({ draft: { id: 'w-2026003', stage: null, documents: urls.map((url) => ({ title: 'Entwurf', url })) } }) as unknown as LandDraftDetail
+    const first = landComparisonKey('w', '2026003', 'geltend', 'entwurf', wien('https://www.wien.gv.at/v1.pdf'))
+    expect(landComparisonKey('w', '2026003', 'geltend', 'entwurf', wien('https://www.wien.gv.at/v1.pdf', 'https://www.wien.gv.at/v2.pdf'))).not.toBe(first)
   })
 })
 
