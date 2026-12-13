@@ -59,6 +59,13 @@ function sideWords(chars: readonly MarkedChar[], text: string, keep: (c: MarkedC
   return k === kept.length ? out : null
 }
 
+/** A word, or words, onto a list of segments: onto the last one where it is of the same type. */
+function pushSegment(out: LawDiffSegment[], type: LawDiffSegment['type'], text: string): void {
+  const last = out.at(-1)
+  if (last?.type === type) last.text += ` ${text}`
+  else out.push({ type, text })
+}
+
 /**
  * One line's words in reading order, each equal, removed or inserted, as
  * the document marks them. A word is equal where both sides hold it made of
@@ -71,11 +78,7 @@ export function lineSegments(chars: readonly MarkedChar[], old: string, neu: str
   const b = sideWords(chars, neu, (c) => !c.del)
   if (!a || !b) return null
   const out: LawDiffSegment[] = []
-  const emit = (type: LawDiffSegment['type'], text: string) => {
-    const last = out.at(-1)
-    if (last?.type === type) last.text += ` ${text}`
-    else out.push({ type, text })
-  }
+  const emit = (type: LawDiffSegment['type'], text: string) => pushSegment(out, type, text)
   let i = 0
   let j = 0
   while (i < a.length || j < b.length) {
@@ -183,11 +186,7 @@ export function ownSegments(lines: readonly (readonly LawDiffSegment[])[], fromT
  */
 function refined(tokens: readonly Token[]): LawDiffSegment[] {
   const out: LawDiffSegment[] = []
-  const emit = (type: LawDiffSegment['type'], text: string) => {
-    const last = out.at(-1)
-    if (last?.type === type) last.text += ` ${text}`
-    else out.push({ type, text })
-  }
+  const emit = (type: LawDiffSegment['type'], text: string) => pushSegment(out, type, text)
   let run: Token[] = []
   const flush = () => {
     const old = run.filter((t) => t.type === 'removed').map((t) => t.text).join(' ')
