@@ -124,7 +124,11 @@ nichts findet, sagt die Station nur, wo eingetragen wurde.
 ## 7. Offene Fragen
 
 - Ob das Innenministerium die Tabelle zur Weiterverwendung freigibt. Eine
-  Anfrage wäre nötig, wenn der Zeitraum gezeigt werden soll.
+  Anfrage wäre nötig, wenn der Zeitraum gezeigt werden soll. Beantwortet
+  am 13.12.2026 in `volksbegehren-innenministerium.md`: Das Impressum
+  erlaubt die Übernahme unter Quellenangabe, außer für kommerzielle
+  Zwecke, und der Zeitraum ist eine amtliche Verlautbarung (§ 6 Abs. 4
+  VoBeG 2018).
 - Ob die Beilage der 54. (206 d.B. XXII, nur PDF) die Summe in lesbarem
   Text trägt.
 
