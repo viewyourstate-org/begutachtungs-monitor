@@ -24,6 +24,42 @@ import { articleNumberKey, bareParaId, romanOf } from '../text/designation'
 import { PARAGRAPH_NUMBER } from '../../../shared/utils/paragraphNumber'
 import { articleUnitId } from '../../../shared/utils/explanationKey'
 
+/**
+ * **One spelling of the designators** (13.12.2026). The Länder write „Abs 1"
+ * and „lit e" where the Bund writes „Abs. 1" and „lit. e". The component
+ * readers took either, but the readers of a list — the plural splitter, the
+ * sibling and one-place rules, the plural refusal, the mention reader — knew
+ * the dotted form only, so „In den §§ 35 Abs 1 lit e, 37 Abs 2 lit o, 44
+ * Abs 1 und 46 Abs 1 wird jeweils …" ran on § 35 Abs. 1 lit. e alone and
+ * reported success (Sbg. LGBl. Nr. 85/2024; 25 Salzburg lines of the shape
+ * in the harness cache, about half read in part). Spelled out once here,
+ * every reader of the grammar sees one form.
+ *
+ * The same for a join glued to the number in front of it: „… § 38und in
+ * § 40 wird …" (Energie-Control-Gesetz, BGBl. I Nr. 91/2025). A § number
+ * carries at most two letters, so „38und" can be nothing but „38 und"; read
+ * as written, § 40 dropped out of a list of forty. Any other glued word
+ * („§ 42wird") stays what it is (`PARAGRAPH_NUMBER`).
+ *
+ * Outside the quotations only: a quoted text is what goes into the law, and
+ * keeps its spelling. Behind a quotation mark that does not pair, everything
+ * counts as quoted.
+ */
+const DOTLESS_ABS_RE = /(?<![\p{L}])Abs(?=\s*\d)/gu
+const DOTLESS_LIT_RE = /(?<![\p{L}])lit(?=\s+(?:[a-z]{1,2}|\d+[a-z]?)(?![\p{L}\p{N}]))/gu
+const GLUED_JOIN_RE = /(?<=\d)(?=(?:und|sowie|oder)(?![\p{L}]))/gu
+function spellDesignators(t: string): string {
+  return t
+    .split('"')
+    .map((part, i) => (i % 2 ? part : part.replace(DOTLESS_ABS_RE, 'Abs.').replace(DOTLESS_LIT_RE, 'lit.').replace(GLUED_JOIN_RE, ' ')))
+    .join('"')
+}
+
+/** A line as the grammar reads it: `normalizeText`, and one spelling of the designators. */
+function readText(raw: string): string {
+  return spellDesignators(normalizeText(raw))
+}
+
 // ---------------------------------------------------------------------------
 // Addresses
 // ---------------------------------------------------------------------------
@@ -152,7 +188,7 @@ const SUBUNIT_WORD = /\b(sub-?lit(?:\.|era)?|Unterlit(?:\.|era)?|Teilstrich(?:e[
 
 /** The sub-unit word an address names, as written — null where it names none. */
 export function unplaceableSubUnit(text: string): string | null {
-  return SUBUNIT_WORD.exec(maskQuotes(normalizeText(text)))?.[1] ?? null
+  return SUBUNIT_WORD.exec(maskQuotes(readText(text)))?.[1] ?? null
 }
 
 /**
@@ -184,7 +220,7 @@ const ROMAN_ARTICLE = /\bArt(?:\.|ikel)\s+[IVXLCDM]+\b/
 
 /** The unit an unresolvable address names, in one word — null where it names none. */
 export function unrootedUnit(text: string): string | null {
-  const clean = maskQuotes(normalizeText(text))
+  const clean = maskQuotes(readText(text))
   if (ROMAN_ARTICLE.test(clean)) return 'Artikel in römischer Zahl'
   const word = UNROOTED_UNIT.exec(clean)?.[1]
   if (!word) return null
@@ -318,7 +354,7 @@ const ARTIKEL_QUALIFIER_RE = /\bArt(?:\.|ikel)\s*([\dIVXLCDM]+)\s*§/i
  * `text/designation.articleNumberKey`, deliberately a separate step.
  */
 export function articleQualifier(text: string): string | null {
-  return ARTIKEL_QUALIFIER_RE.exec(maskQuotes(normalizeText(text)))?.[1] ?? null
+  return ARTIKEL_QUALIFIER_RE.exec(maskQuotes(readText(text)))?.[1] ?? null
 }
 
 /**
@@ -641,7 +677,7 @@ function onePlace(tail: string, components: readonly (RegExpExecArray | null)[],
  * passing `inherited`.
  */
 export function parseAddress(text: string, inherited?: NovaoAddress | null): NovaoAddress | null {
-  const t = unitsBehindTheParagraph(maskQuotes(normalizeText(text)))
+  const t = unitsBehindTheParagraph(maskQuotes(readText(text)))
   if (t === null) return null
   // A sub-unit this model has no level for widens the target to the unit above
   // it if it is ignored — the same over-reach `parseSatz` refuses below, one
@@ -915,7 +951,7 @@ function withoutScheduleOwner(text: string): string {
 }
 
 export function parseAddressList(text: string, inherited?: NovaoAddress | null): NovaoAddress[] | null {
-  const source = withoutScheduleOwner(normalizeText(text))
+  const source = withoutScheduleOwner(readText(text))
   const t = maskQuotes(source)
   const parts = t.split(/\s*,\s*|\s+(?:und|sowie)\s+/i).filter((p) => p.trim())
   // **A part that carries no designation is no place of its own — it is the
@@ -1071,7 +1107,7 @@ function sentenceRun(text: string): { at: number; len: number; satz: string; cou
 }
 
 function sentenceRunPlaces(text: string, inherited?: NovaoAddress | null): NovaoAddress[] | null {
-  const norm = normalizeText(text)
+  const norm = readText(text)
   const masked = norm.replace(/"[^"]*"/g, (m) => '\u0000'.repeat(m.length))
   const run = sentenceRun(masked)
   if (!run) return null
@@ -1081,7 +1117,7 @@ function sentenceRunPlaces(text: string, inherited?: NovaoAddress | null): Novao
 }
 
 function sentencePairPlaces(text: string, inherited?: NovaoAddress | null): NovaoAddress[] | null {
-  const norm = normalizeText(text)
+  const norm = readText(text)
   // Masked to the same length, so the match indexes the unmasked text.
   const masked = norm.replace(/"[^"]*"/g, (m) => ''.repeat(m.length))
   const pairs = [...masked.matchAll(SENTENCE_PAIR_RE)]
@@ -1845,7 +1881,7 @@ function tocClauses(parts: readonly string[]): boolean[] {
  * leave that § unlocked.
  */
 export function isTocInstruction(raw: string): boolean {
-  const line = rejoinBrokenNouns(normalizeText(raw).replace(NUMBER_PREFIX, ''))
+  const line = rejoinBrokenNouns(readText(raw).replace(NUMBER_PREFIX, ''))
   if (TOC_RE.test(line)) return true
   return tocClauses(splitCompound(line)).every(Boolean)
 }
@@ -1884,7 +1920,7 @@ const UNIT_WORD_RE = /§|\bAbs\.|\bZ\s*\d|\blit\.|\bAnlage|\bAnhang|\bArt(?:ikel
  * Anlage, and a table there is law text.
  */
 export function continuesToc(raw: string): boolean {
-  const line = rejoinBrokenNouns(normalizeText(raw).replace(NUMBER_PREFIX, ''))
+  const line = rejoinBrokenNouns(readText(raw).replace(NUMBER_PREFIX, ''))
   return splitCompound(line).every((part) => {
     const masked = maskQuotes(instructionHead(part))
     if (!TOC_ENTRY_RE.test(masked) || OWN_TOC_RE.test(masked) || BELOW_PARAGRAPH_RE.test(masked)) return false
@@ -2429,11 +2465,49 @@ function parseOne(raw: string, inherited: NovaoAddress | null | undefined, whole
     const carried = parsed.ops.some((op) => (op.kind === 'insertPhrase' && op.text.trimStart().startsWith(mark)) || (op.kind === 'replacePhrase' && op.to.trimStart().startsWith(mark)))
     if (!carried) return { ops: [], reason: `„${m[1]} gesetzt" von keiner Operation getragen`, line: parsed.line }
   }
+  const unread = unreadParagraphs(parsed)
+  if (unread.length > 0) return { ops: [], reason: `Adresse nur zum Teil gelesen: ${unread.join(', ')} ohne Operation`, line: parsed.line }
   return parsed
 }
 
+/**
+ * **Every § the address names is carried by an operation** (13.12.2026), or
+ * the clause is refused. The address readers each refuse the shapes they
+ * know they cannot read; a shape none of them knows went through as the part
+ * that was read: „In den §§ 35 Abs 1 lit e, 37 Abs 2 lit o, 44 Abs 1 und
+ * 46 Abs 1 wird jeweils …" ran on § 35 alone (`spellDesignators`), „Die §§ 1
+ * bis 41 Abs 1, (§§) 42 bis 46a … entfallen" deleted § 1 Abs. 1 and nothing
+ * else. Both reported success.
+ *
+ * So the §§ are counted a second time, by the other reader that reads them
+ * off the words (`signedParagraphs`, the gate's), over the address alone:
+ * the clause's head up to its payload, from the first § sign to the first
+ * word no address is made of. A § the operations do not carry refuses the
+ * clause. The anchor of an insertion and the subject of a renumbering are
+ * the operations' places as well; a § only an operand cites stands behind
+ * the address and is not counted. Not counted either, read over the cache
+ * (13.12.2026): what follows a schedule („Z 6 der Anlage zu § 21", „In
+ * Anlage 1 wird in § 68-Ü …" — the owner or a § inside the schedule), a §
+ * in brackets („§ 11 (§ 22 neu)"), and a clause on the table of contents,
+ * whose §§ are entries. „§ 2 1. Satz" is the first sentence of § 2.
+ */
+const SCHEDULE_WORD_RE = /(?<![\p{L}])An(?:lage|h[aä]ng)/u
+const BRACKETED_SIGN_RE = /\([^()]*§[^()]*\)/g
+const NUMBERED_SENTENCE_RE = /(?<![\p{N}])\d{1,2}\.\s*(?=(?:Halb)?S(?:atz|ätze)\b)/gu
+function unreadParagraphs(parsed: ParsedInstruction): string[] {
+  if (parsed.ops.some((op) => op.kind === 'toc')) return []
+  const { scope } = splitPayloadScope(instructionHead(parsed.line))
+  const masked = maskQuotes(scope)
+  const schedule = SCHEDULE_WORD_RE.exec(masked)
+  const address = (schedule ? masked.slice(0, schedule.index) : masked).replace(BRACKETED_SIGN_RE, ' ').replace(NUMBERED_SENTENCE_RE, 'erster ')
+  const named = signedParagraphs(address, true)
+  if (named.length === 0) return []
+  const carried = new Set(parsed.ops.flatMap((op) => (op.kind === 'toc' ? [] : namedParagraphs(opAddress(op)))))
+  return [...new Set(named)].filter((p) => !carried.has(p))
+}
+
 function readClause(raw: string, inherited: NovaoAddress | null | undefined, whole: string): ParsedInstruction {
-  const line = normalizeText(raw).replace(NUMBER_PREFIX, '')
+  const line = readText(raw).replace(NUMBER_PREFIX, '')
   const head = instructionHead(line)
   const quotes = quotedParts(line)
   const ok = (op: NovaoOp): ParsedInstruction => ({ ops: [op], reason: null, line })
@@ -3134,7 +3208,7 @@ export function splitPlaces(line: string): string[] {
  * that "a) In Abs. 5 wird …" under "§ 12 wird wie folgt geändert:" resolves.
  */
 export function parseInstruction(raw: string, inherited?: NovaoAddress | null): ParsedInstruction {
-  const line = rejoinBrokenNouns(normalizeText(raw).replace(NUMBER_PREFIX, ''))
+  const line = rejoinBrokenNouns(readText(raw).replace(NUMBER_PREFIX, ''))
   // „Im Inhaltsverzeichnis entfällt der Eintrag zu § 17; die Einträge zu den
   // §§ 18 und 19 lauten:" — the second clause has lost its subject, and split
   // off it was read as a phrase replacement. The whole line is the table of
@@ -3412,7 +3486,7 @@ const OPENS_PAYLOAD_RE = /:\s*$/
 
 export function refusedAddresses(raw: string, inherited?: NovaoAddress | null): string[] | null {
   if (isTocInstruction(raw)) return null
-  const line = normalizeText(raw).replace(NUMBER_PREFIX, '')
+  const line = readText(raw).replace(NUMBER_PREFIX, '')
   const paras: string[] = []
   // The second half of "Dem Text des § 5 wird die Absatzbezeichnung „(1)"
   // vorangestellt; folgender Abs. 2 wird angefügt:" has no address of its own
@@ -3701,7 +3775,7 @@ function renumberedParagraphs(head: string): string[] {
 /** The clauses of a line that are not on the table of contents, each cut to its head. */
 function untocHeads(raw: string): string[] {
   if (isTocInstruction(raw)) return []
-  const parts = splitCompound(normalizeText(raw).replace(NUMBER_PREFIX, ''))
+  const parts = splitCompound(readText(raw).replace(NUMBER_PREFIX, ''))
   const toc = tocClauses(parts)
   return parts.flatMap((part, i) => (toc[i] ? [] : [instructionHead(part)]))
 }
@@ -3756,7 +3830,7 @@ export function mentionedUnits(raw: string): string[] {
  * payload is never read here.
  */
 function trailingAddressList(raw: string): string[] {
-  const line = normalizeText(raw)
+  const line = readText(raw)
   const masked = maskQuotes(line)
   const colon = masked.lastIndexOf(':')
   if (colon < 0) return []
@@ -3803,7 +3877,7 @@ const ANNOUNCES_SCHEDULE_RE = /(?<![\p{L}])(?:folgende[rnms]?|nachstehende[rnms]
 
 /** Whether an insertion's new unit is a schedule — „folgende Anlage 5", „als neue Anlage 5" (`ANNOUNCES_SCHEDULE_RE`). */
 export function announcesSchedule(line: string): boolean {
-  return ANNOUNCES_SCHEDULE_RE.test(normalizeText(line))
+  return ANNOUNCES_SCHEDULE_RE.test(readText(line))
 }
 
 const WITH_HEADING_RE = /\b(?:samt|mit|einschließlich)\s+(?:der\s+|den\s+|seiner\s+|ihrer\s+)?Überschrift(?:en)?\b/i
@@ -3818,7 +3892,7 @@ const DIVISION_BEFORE_RE = /\b(?:(?:Haupt|Unter)?Abschnitts?|Teil|Hauptstück|Ka
  * Überschrift"), which the standing text does not hold.
  */
 export function announcesHeading(line: string): boolean {
-  const head = maskQuotes(instructionHead(normalizeText(line)))
+  const head = maskQuotes(instructionHead(readText(line)))
   const m = WITH_HEADING_RE.exec(head)
   return m !== null && !DIVISION_BEFORE_RE.test(head.slice(Math.max(0, m.index - 60), m.index))
 }
@@ -3870,7 +3944,7 @@ export function createdParagraphs(op: NovaoOp, payload: readonly { level: string
  * reaches are only to be had from the annex (`kons/consolidate.ts`).
  */
 export function addressesWholeText(raw: string): boolean {
-  return DOCUMENT_RE.test(maskQuotes(instructionHead(normalizeText(raw))))
+  return DOCUMENT_RE.test(maskQuotes(instructionHead(readText(raw))))
 }
 
 /** The instruction was read and names no § because none is meant: the table of contents, the whole text. */

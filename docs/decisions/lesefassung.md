@@ -124,6 +124,26 @@ What an entry holds, and the other areas: `docs/decisions.md`.
   Litera 7, not the Absatz above it („§ 18 Abs. 2 lit. 7 lautet:" had
   replaced the whole Absatz, Kärntner Bauproduktegesetz). A Litera the law
   does not have is refused.
+- **Every § an address names is carried by an operation, or the clause is
+  refused** (13.12.2026, `unreadParagraphs` in `kons/novao.ts`). The §§ are
+  counted a second time off the words, by the reader the gate uses, and a §
+  no operation carries refuses the clause. „In den §§ 35 Abs 1 lit e, 37
+  Abs 2 lit o, 44 Abs 1 und 46 Abs 1 wird jeweils …" (Sbg. LGBl.
+  Nr. 85/2024) had run on § 35 alone, because the list readers knew „Abs."
+  and „lit." only with their dots; the grammar now reads the Länder's
+  dotless spelling as the dotted one, and a join glued to a number („§ 38und
+  in § 40", Energie-Control-Gesetz) as two words, outside quotations
+  (`spellDesignators`). Not counted: what follows a schedule („Anlage zu
+  § 21"), a § in brackets („(§ 22 neu)"), a clause on the table of
+  contents. Over the 97,093 distinct instruction lines of the harness
+  cache, 73 moved: 32 are read whole that ran on part of their places or
+  on a wrong one, 8 are read that were refused, 29 are refused, whole or
+  in part, that ran on part of their §§ or on a wrong place, and 4 changed
+  only their reason. One of the 8 meets an older defect: a clause behind
+  the verb with a § of its own („…, im § 41 Abs 2 Z 2 lit d die Worte ‚A'
+  durch ‚B'") is not cut off (`splitPlaces` cuts only places without a §),
+  and every replacement of the line goes to every place: at most 33 lines
+  of the cache (32 before), open.
 - **The Artikel a line creates are counted and withheld under their own
   number, and new text that opens an Artikel as a unit is refused**
   (20.11.2026, `ARTICLE_IN_PAYLOAD` in `kons/lawApply.ts`). Carrying such

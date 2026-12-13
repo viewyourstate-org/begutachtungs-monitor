@@ -1625,3 +1625,86 @@ describe('a Litera with a number keeps its level (13.12.2026)', () => {
     expect(parseAddress('§ 25 lit.1')).toMatchObject({ para: '§ 25', lit: '1', level: 'lit' })
   })
 })
+
+/** Every place the operations of a line carry, as `addressKey` writes it. */
+const readPlaces = (line: string): string[] => {
+  const parsed = parseInstruction(line)
+  expect(parsed.reason, `refused: ${parsed.reason}`).toBeNull()
+  return parsed.ops.map((o) => addressKey(opAddress(o)!))
+}
+
+describe('a list of §§ written without the designators\' dots (13.12.2026)', () => {
+  // Sbg. LGBl. Nr. 85/2024, Z 7a. Read as § 35 Abs. 1 lit. e alone: the
+  // splitter and every refusal knew „Abs." and „lit." only with their dots.
+  it('reads every § of the list, each with the levels named for it', () => {
+    expect(readPlaces('7a. In den §§ 35 Abs 1 lit e, 37 Abs 2 lit o, 44 Abs 1 und 46 Abs 1 wird jeweils der Ausdruck "3a Abs 4" durch den Ausdruck "50a Abs 3" ersetzt.')).toEqual([
+      '§ 35 Abs. 1 lit. e',
+      '§ 37 Abs. 2 lit. o',
+      '§ 44 Abs. 1',
+      '§ 46 Abs. 1',
+    ])
+  })
+
+  it('reads the dotless list exactly as the dotted one', () => {
+    const dotted = readPlaces('In den §§ 35 Abs. 1 lit. e, 37 Abs. 2 lit. o, 44 Abs. 1 und 46 Abs. 1 wird jeweils das Wort "A" durch das Wort "B" ersetzt.')
+    expect(readPlaces('In den §§ 35 Abs 1 lit e, 37 Abs 2 lit o, 44 Abs 1 und 46 Abs 1 wird jeweils das Wort "A" durch das Wort "B" ersetzt.')).toEqual(dotted)
+  })
+
+  // Sbg. LGBl. Nr. 44/2015 and 93/2026: „21d" and „17" were read as siblings
+  // of the Absatz in front of them.
+  it('reads a bare number behind an Absatz as the next § where a component of its own follows', () => {
+    expect(readPlaces('4. In den §§ 21b Abs 1 und 21d Abs 1 wird jeweils im ersten Satz das Datum "31. Juli" durch das Datum "31. Oktober" ersetzt.')).toEqual(['§ 21b Abs. 1 erster Satz', '§ 21d Abs. 1 erster Satz'])
+    expect(readPlaces('3. In den §§ 10 Abs 2, 17 Abs 1, 24 und 30 Abs 2 wird jeweils das Wort "Ausschuß" durch das Wort "Ausschuss" ersetzt.')).toEqual(['§ 10 Abs. 2', '§ 17 Abs. 1', '§ 24', '§ 30 Abs. 2'])
+  })
+
+  // Energie-Control-Gesetz, BGBl. I Nr. 91/2025: § 40 dropped behind „§ 38und".
+  it('reads a join glued to the § number in front of it', () => {
+    expect(readPlaces('In § 37, der Überschrift des § 38, § 38und in § 40 wird der Ausdruck "E-Control" jeweils durch den Ausdruck "Regulierungsbehörde" ersetzt.')).toEqual(['§ 37', '§ 38', '§ 38', '§ 40'])
+    expect(parseInstruction('In § 37, der Überschrift des § 38, § 38und in § 40 wird der Ausdruck "E-Control" jeweils durch den Ausdruck "Regulierungsbehörde" ersetzt.').ops.map((o) => opAddress(o)!.heading)).toEqual([false, true, false, false])
+  })
+
+  it('leaves the dotless spelling inside a quotation as written', () => {
+    expect(op('In § 35 Abs 1 lit e wird der Ausdruck "3a Abs 4 lit e" durch den Ausdruck "50a Abs 3 lit f" ersetzt.')).toMatchObject({ kind: 'replacePhrase', from: '3a Abs 4 lit e', to: '50a Abs 3 lit f' })
+  })
+})
+
+describe('an address list read only in part is refused (13.12.2026)', () => {
+  // The general rule behind the case above: a § the address names that no
+  // operation carries refuses the clause, whatever spelling hid it.
+  // Sbg. LGBl. Nr. 68/2026, Z 2: „(§§) 42 bis 46a" — read, the line deleted
+  // § 1 Abs. 1 and nothing else.
+  it('refuses a list whose §§ the operations do not all carry', () => {
+    const parsed = parseInstruction('2. Die §§ 1 bis 41 Abs 1, (§§) 42 bis 46a und 47 Abs 2 und 3 sowie die Anlagen 1 und 2 entfallen mitsamt den Überschriften des 1. bis 6. Abschnittes und der Anlagen.')
+    expect(parsed.ops).toEqual([])
+    expect(parsed.reason).toMatch(/Adresse nur zum Teil gelesen/)
+  })
+
+  // Bund lines of the harness cache that ran on part of what they name.
+  it('refuses the shapes the address readers passed over', () => {
+    const refused = (line: string) => expect(parseInstruction(line).reason).toMatch(/Adresse nur zum Teil gelesen/)
+    // § 177 has no Absatz in front of its sentence, and dropped out.
+    refused('7. In den §§ 11 zweiter Satz, 19 Abs. 1 erster Satz, 141 Abs. 2 erster Satz, 145 Abs. 1 erster Satz, 177 zweiter Satz, 178 Abs. 1 zweiter Satz, 187 Abs. 1 erster Satz und 280 Abs. 2 erster Satz wird das Wort "gemeinschaftsrechtlichen" durch das Wort "unionsrechtlichen" ersetzt.')
+    // Ran on § 9 alone.
+    refused('2. Am Ende des § 9 Abs. 6 letzter Satz, des § 10 Abs. 7 letzter Satz und des § 11 Abs. 6 letzter Satz werden jeweils der Punkt durch einen Beistrich ersetzt und jeweils folgender Halbsatz angefügt:')
+    // Ran on § 27 alone.
+    refused('3. Im § 27 und im § 27a wird nach Abs. 2 jeweils folgender Abs. 2a eingefügt:')
+    // A bracket in front of the address: read as § 12 Abs. 2a.
+    refused('3. (Grundsatzbestimmung betreffend § 12) In § 2 Abs. 2a und § 12 wird die Wendung "der Landesschulrat" jeweils durch die Wendung "die Bildungsdirektion" ersetzt.')
+  })
+
+  it('does not count what is no place of the line', () => {
+    // The owner of a schedule.
+    expect(op('16. In Z 6 der Anlage zu § 21 entfällt die Wortfolge "allgemeinen Grundsätze der" .')).toMatchObject({ kind: 'deletePhrase', target: { para: 'Anlage', z: '6' } })
+    // An entry of the table of contents.
+    expect(op('3. Der Eintrag zu § 9 im Inhaltsverzeichnis lautet:')).toMatchObject({ kind: 'toc' })
+    // The new number in brackets.
+    expect(op('10. Im bisherigen § 11 (§ 22 neu) wird der Ausdruck "§ 9" durch den Ausdruck "§ 10" ersetzt.')).toMatchObject({ kind: 'replacePhrase', target: { para: '§ 11' } })
+    // „1. Satz" is a sentence, not § 1.
+    expect(op('1. In § 2 1. Satz wird die Wortfolge "gemäß § 55 Abs. 2" durch die Wortfolge "gemäß § 55 Abs. 1" ersetzt.')).toMatchObject({ kind: 'replacePhrase', target: { para: '§ 2', satz: 'erster' } })
+  })
+
+  it('keeps reading an address whose §§ the operations carry', () => {
+    expect(readPlaces('In § 3 Abs. 1 und § 5 Abs. 2 wird jeweils das Wort "A" durch das Wort "B" ersetzt.')).toEqual(['§ 3 Abs. 1', '§ 5 Abs. 2'])
+    expect(op('Nach § 5 wird folgender § 5a samt Überschrift eingefügt:')).toMatchObject({ kind: 'insertAfter' })
+  })
+})
