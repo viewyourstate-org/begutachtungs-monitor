@@ -172,6 +172,25 @@ What an entry holds, and the other areas: `docs/decisions.md`.
   6 are read with mark and word, 33 are refused, whole or in a clause,
   that had dropped a quoted operand, and 2 changed inside a line refused
   already.
+- **A verb glued to a number is two words, „Art 5" is „Art. 5", and a
+  division or a Punkt the model has no level for refuses its address**
+  (13.12.2026, `spellDesignators`, `DIVISION_IN_UNIT_RE` and `SUBUNIT_WORD`
+  in `kons/novao.ts`). „In § 116b Abs. 1wird", „§ 2 Z 2lautet:", „der
+  Anlage 1wird" had an Absatz, a Ziffer or an Anlage „1wird" as their
+  place; no designation carries more than two letters after its number, so
+  the join and the finite verbs are read apart, outside quotations. The
+  Länder's „Art 44 Abs 4 lautet:" was no address and is read as „Art. 44".
+  What that opened was held against the readings it reached: „Der III.,
+  IV. und V. Abschnitt … in Art 1 werden … ersetzt" would have replaced the
+  whole Artikel, and „am Ende des Punktes 1 der Anlage 1" the end of the
+  Anlage. A division named in front of the unit it lies in („… Abschnitt
+  … in Art 1") and a numbered Punkt are refused. Over the 97,093 lines of
+  the harness cache, 53 moved: 17 read their place for the glued word, 17
+  are read that were refused (14 Artikel), 10 are refused that were read
+  on a wrong place or in part (four Salzburg correction notices that
+  replaced a whole §, four headings or titles of a division read as a §, an
+  Anlage or an Artikel, the Punkt line, one line read in part), and 9
+  changed only their reason.
 - **A range of sentences is the run it names, or the clause is refused**
   (13.12.2026, `sentenceRange` in `kons/novao.ts`). „dritter bis fünfter
   Satz" was read as the fifth sentence alone: „§ 28 Abs. 1 dritter bis

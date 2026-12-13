@@ -1798,3 +1798,34 @@ describe('a mark and a word as one replacement (13.12.2026)', () => {
     expect(parsed.reason).toMatch(/Operand/)
   })
 })
+
+describe('a word glued to a number, „Art" without its dot (13.12.2026)', () => {
+  // Read as an Absatz „1wird" or an Anlage „1wird", a unit no law has.
+  it('reads a verb glued to the number in front of it as two words', () => {
+    expect(op('25. In § 116b Abs. 1wird der Ausdruck "31. Dezember 2018" durch den Ausdruck "30. Juni 2019" ersetzt.')).toMatchObject({ kind: 'replacePhrase', target: { para: '§ 116b', abs: '1' } })
+    expect(op('2. § 2 Z 2lautet:')).toMatchObject({ kind: 'replace', target: { para: '§ 2', z: '2' } })
+    expect(op('1. In § 1 Z 3entfällt das Zitat "§ 23 Abs. 2 und" .')).toMatchObject({ kind: 'deletePhrase', target: { para: '§ 1', z: '3' } })
+  })
+
+  // Read apart, both places came out as the end of Anlage 1: „Punkt 1" is a
+  // unit this model has no level for, and is refused, never widened.
+  it('refuses a Punkt of a schedule, never widens it to the schedule', () => {
+    expect(parseInstruction('9. Am Ende des Punktes 1 der Anlage 1und am Ende des Punktes 2 der Anlage 1wird jeweils die Zeile "* Verschreibung nur auf Suchtgiftrezept (§ 10 Abs. 3)" angefügt.').ops).toEqual([])
+  })
+
+  // Read as Art. 1 once „Art 1" became an address: the whole Artikel replaced
+  // by three of its Abschnitte.
+  it('refuses an Abschnitt named in front of its Artikel or §', () => {
+    expect(parseInstruction('19. Der III., IV. und V. Abschnitt samt Überschriften in Art 1 werden durch folgenden III., IV., V. und VI. Abschnitt samt Überschriften ersetzt:').ops).toEqual([])
+  })
+
+  it('leaves a glued word inside a quotation as written', () => {
+    expect(op('In § 5 Abs. 1 wird das Wort "1wird" durch das Wort "1 wird" ersetzt.')).toMatchObject({ from: '1wird', to: '1 wird' })
+  })
+
+  // Länder write „Art 44" as they write „Abs 4": refused as no address.
+  it('reads „Art 44" as „Art. 44"', () => {
+    expect(op('1. Art 44 Abs 4 lautet:')).toMatchObject({ kind: 'replace', target: { para: 'Art. 44', abs: '4' } })
+    expect(op('3. Art 48 Abs 1 lautet:')).toMatchObject({ target: { para: 'Art. 48', abs: '1' } })
+  })
+})

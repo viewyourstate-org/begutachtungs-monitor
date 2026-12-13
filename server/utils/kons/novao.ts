@@ -35,11 +35,14 @@ import { articleUnitId } from '../../../shared/utils/explanationKey'
  * in the harness cache, about half read in part). Spelled out once here,
  * every reader of the grammar sees one form.
  *
- * The same for a join glued to the number in front of it: „… § 38und in
- * § 40 wird …" (Energie-Control-Gesetz, BGBl. I Nr. 91/2025). A § number
- * carries at most two letters, so „38und" can be nothing but „38 und"; read
- * as written, § 40 dropped out of a list of forty. Any other glued word
- * („§ 42wird") stays what it is (`PARAGRAPH_NUMBER`).
+ * The same for a join or a finite verb glued to the number in front of it:
+ * „… § 38und in § 40 wird …" (Energie-Control-Gesetz, BGBl. I Nr. 91/2025),
+ * „In § 116b Abs. 1wird …", „§ 2 Z 2lautet:", „der Anlage 1wird". No
+ * designation carries more than two letters after its number, so „38und"
+ * and „1wird" can be nothing but two words; read as written, § 40 dropped
+ * out of a list of forty, and an Absatz „1wird" or an Anlage „1wird" was the
+ * place, which no law has. „Art 44" is „Art. 44", as „Abs 1" is „Abs. 1";
+ * the Länder write it so, and every such line was refused as no address.
  *
  * Outside the quotations only: a quoted text is what goes into the law, and
  * keeps its spelling. Behind a quotation mark that does not pair, everything
@@ -47,11 +50,12 @@ import { articleUnitId } from '../../../shared/utils/explanationKey'
  */
 const DOTLESS_ABS_RE = /(?<![\p{L}])Abs(?=\s*\d)/gu
 const DOTLESS_LIT_RE = /(?<![\p{L}])lit(?=\s+(?:[a-z]{1,2}|\d+[a-z]?)(?![\p{L}\p{N}]))/gu
-const GLUED_JOIN_RE = /(?<=\d)(?=(?:und|sowie|oder)(?![\p{L}]))/gu
+const DOTLESS_ART_RE = /(?<![\p{L}])Art(?=\s*\d)/gu
+const GLUED_JOIN_RE = /(?<=\d)(?=(?:und|sowie|oder|wird|werden|lautet|lauten|entfällt|entfallen|erhält|erhalten)(?![\p{L}]))/gu
 function spellDesignators(t: string): string {
   return t
     .split('"')
-    .map((part, i) => (i % 2 ? part : part.replace(DOTLESS_ABS_RE, 'Abs.').replace(DOTLESS_LIT_RE, 'lit.').replace(GLUED_JOIN_RE, ' ')))
+    .map((part, i) => (i % 2 ? part : part.replace(DOTLESS_ABS_RE, 'Abs.').replace(DOTLESS_LIT_RE, 'lit.').replace(DOTLESS_ART_RE, 'Art.').replace(GLUED_JOIN_RE, ' ')))
     .join('"')
 }
 
@@ -184,7 +188,10 @@ const SATZ_WORD = /\bS[äa]tze?s?\b|\bHalbsatz|\bEinleitungssatz|\bEinleitungste
  * The reason names the word, because the refusal list is read to decide what
  * to build next.
  */
-const SUBUNIT_WORD = /\b(sub-?lit(?:\.|era)?|Unterlit(?:\.|era)?|Teilstrich(?:e[ns]?|s|es)?|Spiegelstrich(?:e[ns]?|s|es)?)\b/i
+// „des Punktes 1 der Anlage 1" (13.12.2026): a numbered Punkt of a schedule
+// has no level either; ignored, both Punkte of one line became the end of the
+// whole Anlage.
+const SUBUNIT_WORD = /\b(sub-?lit(?:\.|era)?|Unterlit(?:\.|era)?|Teilstrich(?:e[ns]?|s|es)?|Spiegelstrich(?:e[ns]?|s|es)?|Punkt(?:es|s)(?=\s+\d))\b/i
 
 /** The sub-unit word an address names, as written — null where it names none. */
 export function unplaceableSubUnit(text: string): string | null {
@@ -365,6 +372,8 @@ const Z_RE = /\bZ(?:iffer)?\.?\s*(\d+[a-z]*)/i
 // whole Absatz with the one new item (Kärntner Bauproduktegesetz, draft
 // 1248/2020, 13.12.2026). Where the law has no such Litera, the engine refuses.
 const LIT_RE = /\b(?:litera\b|lit\.?(?!era\b))\s*([a-z]+|\d+[a-z]?)\b/i
+/** „Der III. Abschnitt … in Art 1": a division named in front of the unit it lies in. */
+const DIVISION_IN_UNIT_RE = /(?<![\p{L}])(?:(?:Haupt|Unter)?[Aa]bschnitte?s?|Hauptstück(?:e?s)?|Teile?s?)(?![\p{L}])[^§]*?(?<![\p{L}])(?:in|im)\s*$/u
 const ABSCHNITT_RE = /\b(\d+[a-z]*)\.\s*(?:Haupt|Unter)?[Aa]bschnitt(?:e?s)?\b|\b(?:Haupt|Unter)?[Aa]bschnitt\s+([\dIVXL]+[a-z]*)/
 const TITEL_RE = /\bTitel des (?:Bundesgesetzes|Gesetzes)\b|\bder Titel dieses\b/i
 const DOCUMENT_RE = /\b(?:im|Im) gesamten (?:Gesetzes|Verordnungs|Bundesgesetzes)?text\b|\bin allen (?:Bestimmungen|Paragraf)/i
@@ -760,6 +769,13 @@ export function parseAddress(text: string, inherited?: NovaoAddress | null): Nov
   }
 
   const pm = PARA_RE.exec(scope)
+  // „Der III., IV. und V. Abschnitt … in Art 1 werden … ersetzt": a division
+  // named in front of the unit it lies in is the place, and this model reads
+  // it only alone (`ABSCHNITT_RE` below). Read past, the whole Artikel was
+  // replaced by three of its Abschnitte (13.12.2026).
+  // Only that shape — the unit behind „in": „Der 3. Abschnitt (§§ 10 bis
+  // 15) entfällt" names its §§ as its content (`partBeforeVerb`).
+  if (pm && DIVISION_IN_UNIT_RE.test(scope.slice(0, pm.index))) return null
   if (!pm) {
     const sm = ABSCHNITT_RE.exec(scope)
     if (sm) {
