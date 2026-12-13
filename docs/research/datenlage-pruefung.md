@@ -717,8 +717,9 @@ Landtagsdirektion).
 Die Frage: Kann der Monitor die Gesetzesentwürfe der Steiermark vor Juni
 2015 und ihre Verordnungsentwürfe von der „Plattform Landesrecht" des Landes
 lesen, damit die beiden Zellen Archiv und Verordnungsentwürfe nicht mehr
-„liest der Monitor nicht" sagen? **Nein, nicht ohne Zustimmung des Landes.**
-Nichts gebaut.
+sagen, dass der Monitor sie nicht liest (die Verordnungsentwürfe gar nicht,
+das Archiv erst ab Juni 2015, `shared/utils/datenlage.ts`)? **Nein, nicht
+ohne Zustimmung des Landes.** Nichts gebaut.
 
 **Der Host.** Die Plattform liegt im CMS des Landes,
 `www.verwaltung.steiermark.at/cms/…` (die Verordnungsentwürfe unter
