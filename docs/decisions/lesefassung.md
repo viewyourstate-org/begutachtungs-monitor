@@ -189,7 +189,8 @@ What an entry holds, and the other areas: `docs/decisions.md`.
   in `kons/novao.ts`). „In § 116b Abs. 1wird", „§ 2 Z 2lautet:", „der
   Anlage 1wird" had an Absatz, a Ziffer or an Anlage „1wird" as their
   place; no designation carries more than two letters after its number, so
-  the join and the finite verbs are read apart, outside quotations. The
+  the join and the finite verbs are read apart, behind „38" as behind
+  „38a", outside quotations. The
   Länder's „Art 44 Abs 4 lautet:" was no address and is read as „Art. 44".
   What that opened was held against the readings it reached: „Der III.,
   IV. und V. Abschnitt … in Art 1 werden … ersetzt" would have replaced the

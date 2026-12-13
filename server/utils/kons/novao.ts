@@ -38,8 +38,8 @@ import { articleUnitId } from '../../../shared/utils/explanationKey'
  * The same for a join or a finite verb glued to the number in front of it:
  * „… § 38und in § 40 wird …" (Energie-Control-Gesetz, BGBl. I Nr. 91/2025),
  * „In § 116b Abs. 1wird …", „§ 2 Z 2lautet:", „der Anlage 1wird". No
- * designation carries more than two letters after its number, so „38und"
- * and „1wird" can be nothing but two words; read as written, § 40 dropped
+ * designation carries more than two letters after its number, so „38und",
+ * „38aund" and „1wird" can be nothing but two words; read as written, § 40 dropped
  * out of a list of forty, and an Absatz „1wird" or an Anlage „1wird" was the
  * place, which no law has. „Art 44" is „Art. 44", as „Abs 1" is „Abs. 1";
  * the Länder write it so, and every such line was refused as no address.
@@ -51,7 +51,7 @@ import { articleUnitId } from '../../../shared/utils/explanationKey'
 const DOTLESS_ABS_RE = /(?<![\p{L}])Abs(?=\s*\d)/gu
 const DOTLESS_LIT_RE = /(?<![\p{L}])lit(?=\s+(?:[a-z]{1,2}|\d+[a-z]?)(?![\p{L}\p{N}]))/gu
 const DOTLESS_ART_RE = /(?<![\p{L}])Art(?=\s*\d)/gu
-const GLUED_JOIN_RE = /(?<=\d)(?=(?:und|sowie|oder|wird|werden|lautet|lauten|entfällt|entfallen|erhält|erhalten)(?![\p{L}]))/gu
+const GLUED_JOIN_RE = /(?<=\d[a-z]{0,2})(?=(?:und|sowie|oder|wird|werden|lautet|lauten|entfällt|entfallen|erhält|erhalten)(?![\p{L}]))/gu
 function spellDesignators(t: string): string {
   return t
     .split('"')

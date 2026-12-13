@@ -1663,6 +1663,10 @@ describe('a list of §§ written without the designators\' dots (13.12.2026)', (
     expect(parseInstruction('In § 37, der Überschrift des § 38, § 38und in § 40 wird der Ausdruck "E-Control" jeweils durch den Ausdruck "Regulierungsbehörde" ersetzt.').ops.map((o) => opAddress(o)!.heading)).toEqual([false, true, false, false])
   })
 
+  it('reads a join glued to a § number with a letter', () => {
+    expect(readPlaces('In § 37, § 38aund in § 40 wird der Ausdruck "E-Control" jeweils durch den Ausdruck "Regulierungsbehörde" ersetzt.')).toEqual(['§ 37', '§ 38a', '§ 40'])
+  })
+
   it('leaves the dotless spelling inside a quotation as written', () => {
     expect(op('In § 35 Abs 1 lit e wird der Ausdruck "3a Abs 4 lit e" durch den Ausdruck "50a Abs 3 lit f" ersetzt.')).toMatchObject({ kind: 'replacePhrase', from: '3a Abs 4 lit e', to: '50a Abs 3 lit f' })
   })
