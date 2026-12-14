@@ -223,10 +223,35 @@ function punktAboveUnit(t: string): string | null {
   return BELOW_PUNKT_RE.test(operand ? behind.slice(0, operand.index) : behind) ? m[1]! : null
 }
 
+/**
+ * „In der Anlage 1 Z 1.4.12 wird der Punkt durch einen Beistrich ersetzt",
+ * „Anlage 1 Z 1.10.6 lautet:", „In § 7 Abs. 2 Z 3.2. und Z 3.3 wird …"
+ * (14.12.2026): a Ziffer numbered by its place in a decimal outline.
+ * `Z_RE` read the number up to its first dot, so the place was Z 1 and the
+ * new text replaced or changed the whole first Ziffer. The standing text
+ * has no such unit to give: RIS prints „1.3.6." in a schedule as the bold
+ * opening of an Absatz's text (BDG 1979, Anlage 1), and the tree files only
+ * a plain number as a Ziffer (`Z_MARKER_RE` in `lawtext/konsTree.ts`). So a
+ * dotted Ziffer refuses its clause and is named, in a § as in a schedule —
+ * as the address, the anchor of a mark („am Ende der Z 3.5.9") or the place
+ * of a new unit („folgende Z 1.4.13"). Looked for up to the operand's noun,
+ * as for the Punkt: „der Ausdruck Z 11.1 lit. a" is an operand written
+ * without quotation marks. Not a Ziffer with a § in brackets behind it: in
+ * a correction notice („Im Art II Z 12.2 (§ 34 Abs 2) hat es anstelle … zu
+ * lauten", Salzburg) it is the amending law's own numbering, and the § is
+ * the place.
+ */
+const DOTTED_Z_RE = /(?<![\p{L}])Z(?:iffer)?\.?\s*(\d+[a-z]*(?:\.\d+[a-z]*)+)(?![.\d]*\s*\(\s*§)/u
+function dottedZiffer(t: string): string | null {
+  const operand = OPERAND_NOUN_RE.exec(t)
+  const m = DOTTED_Z_RE.exec(operand ? t.slice(0, operand.index) : t)
+  return m ? `Z ${m[1]}` : null
+}
+
 /** The sub-unit word an address names, as written — null where it names none. */
 export function unplaceableSubUnit(text: string): string | null {
   const clean = maskQuotes(readText(text))
-  return SUBUNIT_WORD.exec(clean)?.[1] ?? punktAboveUnit(clean)
+  return SUBUNIT_WORD.exec(clean)?.[1] ?? punktAboveUnit(clean) ?? dottedZiffer(clean)
 }
 
 /**
@@ -760,7 +785,7 @@ export function parseAddress(text: string, inherited?: NovaoAddress | null): Nov
   // A sub-unit this model has no level for widens the target to the unit above
   // it if it is ignored — the same over-reach `parseSatz` refuses below, one
   // level down (`SUBUNIT_WORD`).
-  if (SUBUNIT_WORD.test(t) || punktAboveUnit(t)) return null
+  if (SUBUNIT_WORD.test(t) || punktAboveUnit(t) || dottedZiffer(t)) return null
   const heading = HEADING_TARGET_RE.test(t)
   const alsoHeading = !heading && ALSO_HEADING_RE.test(t)
 
@@ -2676,6 +2701,8 @@ function readClause(raw: string, inherited: NovaoAddress | null | undefined, who
 
   if (isTocClause(head)) return ok({ kind: 'toc' })
   if (NAMED_BY_DESIGNATION_RE.test(maskQuotes(head))) return fail('Einheit über ihre Bezeichnung benannt („mit der Bezeichnung …")')
+  const dotted = dottedZiffer(maskQuotes(head))
+  if (dotted) return fail(`${SUB_UNIT_REFUSAL}: ${dotted}`)
 
   const { scope, payload } = splitPayloadScope(head)
   // „…; folgender Satz wird angefügt", „… und danach folgender Halbsatz

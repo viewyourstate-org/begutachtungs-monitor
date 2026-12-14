@@ -254,6 +254,23 @@ What an entry holds, and the other areas: `docs/decisions.md`.
   lines of the harness cache, 12 moved, all read before with every
   occurrence across the schedule; one of them also deleted in two §§ and is
   refused whole, as a clause is.
+- **A Ziffer with a dotted number refuses its clause** (14.12.2026,
+  `dottedZiffer` in `kons/novao.ts`). „Anlage 1 Z 1.10.6 lautet:" was read
+  as Anlage 1 Z 1, the number cut at its first dot, and the new text
+  replaced the whole first Ziffer. The standing text carries no such unit:
+  RIS prints „1.3.6." in a schedule as the bold opening of an Absatz's text
+  (BDG 1979, Anlage 1), and the tree files only a plain number as a
+  Ziffer. So a dotted Ziffer in a clause, up to the operand's noun, refuses
+  it and is named, in a § („§ 64a Abs. 3 Z 2.1 lautet:") as in a schedule,
+  as the address, as the anchor of a mark („am Ende der Z 3.5.9") and as the
+  place of a new unit („folgende Z 1.4.13"). A dotted Ziffer with a § in
+  brackets behind it is a correction notice's own numbering („Im Art II
+  Z 12.2 (§ 34 Abs 2) hat es … zu lauten", Salzburg) and stays read on the
+  §. Over the 97,093 lines of the harness cache, 744 moved: 573 are refused
+  that were read on a wrong place (555 in schedules, mostly the Dienstrecht's
+  Anlage 1; 18 in §§), 8 read in part are refused whole, and 163 refused
+  already now name the Ziffer. Not built: reading „Z 2.1" whole where a §'s
+  RIS list carries „2.1." as an item of its own.
 - **A range of sentences is the run it names, or the clause is refused**
   (13.12.2026, `sentenceRange` in `kons/novao.ts`). „dritter bis fünfter
   Satz" was read as the fifth sentence alone: „§ 28 Abs. 1 dritter bis

@@ -1908,6 +1908,36 @@ describe('„jeweils" over numbered Punkte of a schedule (14.12.2026)', () => {
   })
 })
 
+describe('a Ziffer with a dotted number (14.12.2026)', () => {
+  // Read up to its first dot, „Z 1.4.12" was Z 1, and „Anlage 1 Z 1.10.6
+  // lautet:" would have replaced the whole Ziffer 1. The standing text keeps
+  // such a number as the start of an Absatz's text, not as a unit.
+  it('refuses a dotted Ziffer in a schedule, and names it', () => {
+    expect(parseInstruction('21. In der Anlage 1 Z 1.4.12 wird der Punkt durch einen Beistrich ersetzt und folgende Z 1.4.13 angefügt:')).toMatchObject({ ops: [], reason: 'Untergliederung ohne eigene Ebene: Z 1.4.12' })
+    expect(parseInstruction('14. Anlage 1 Z 1.10.6 lautet:')).toMatchObject({ ops: [], reason: 'Untergliederung ohne eigene Ebene: Z 1.10.6' })
+    expect(parseInstruction('6. In Anlage 4 Ziffer 3.8. wird das Wort "beide" durch das Wort "jeweils" ersetzt.')).toMatchObject({ ops: [], reason: 'Untergliederung ohne eigene Ebene: Z 3.8' })
+    // The anchor of a mark and the new unit's place are dotted as well.
+    expect(parseInstruction('51. In Anlage 1 wird der Punkt am Ende der Z 3.5.9 durch einen Beistrich ersetzt und werden folgende Z 3.5.10 und 3.5.11 angefügt:')).toMatchObject({ ops: [], reason: 'Untergliederung ohne eigene Ebene: Z 3.5.9' })
+    expect(parseAddress('Anlage 1 Z 1.2.4 lit. b')).toBeNull()
+  })
+
+  it('refuses a dotted Ziffer of a § as well', () => {
+    expect(parseInstruction('7. In § 7 Abs. 2 Z 3.2. und Z 3.3 wird jeweils das Wort "Unterklasse" durch das Wort "Klasse" ersetzt.')).toMatchObject({ ops: [], reason: 'Untergliederung ohne eigene Ebene: Z 3.2' })
+    expect(parseInstruction('36. § 64a Abs. 3 wird nach Z 2.3 folgende Z 2.4 angefügt:')).toMatchObject({ ops: [], reason: 'Untergliederung ohne eigene Ebene: Z 2.3' })
+    expect(parseInstruction('1. § 7a Abs. 2 Z 5.1 lit. c lautet:')).toMatchObject({ ops: [], reason: 'Untergliederung ohne eigene Ebene: Z 5.1' })
+  })
+
+  it('reads a Ziffer whose number ends the sentence, and a dotted number inside a quotation', () => {
+    expect(op('In § 5 Abs. 1 Z 2. wird das Wort "A" durch das Wort "B" ersetzt.')).toMatchObject({ target: { para: '§ 5', abs: '1', z: '2' } })
+    expect(op('In § 5 Abs. 1 Z 2 wird das Zitat "Z 1.2" durch das Zitat "Z 1.3" ersetzt.')).toMatchObject({ target: { para: '§ 5', z: '2' }, from: 'Z 1.2' })
+  })
+
+  // A correction notice names the amending law's Ziffer and the § it changed.
+  it('reads the § in brackets behind a dotted Ziffer of the amending law', () => {
+    expect(parseInstruction('1.1. Im Art II Z 12.2 (§ 34 Abs 2) hat es anstelle "von dem Monatsbezug" richtig "von dem Monatsbezug auszugehen" zu lauten.').ops[0]).toMatchObject({ target: { para: '§ 34', abs: '2' } })
+  })
+})
+
 describe('one check of what the reading used (14.12.2026)', () => {
   // The three guards of 13.12.2026 are one check now: a mark set and a
   // quotation are held against what the branch that built the operations
