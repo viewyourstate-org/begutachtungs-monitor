@@ -494,9 +494,13 @@ What an entry holds, and the other areas: `docs/decisions.md`.
   Anlage 2. Now an Absatz (also spelled „Absatz") right behind the
   schedule's owner opens the owner's reference, which runs on through a
   Ziffer and a Litera („zu § 4 Abs. 4 Z 2 lit. b", as RIS heads an EStG
-  schedule). The owner is „zu", „zum", „zur" or „Zu" § M or Art. N, and
-  since the second round (entry „A Ziffer right behind the owner …") also
-  „gemäß", „nach", „laut" and „lt." § M: „Anlage 2 lt. § 13 Abs. 2
+  schedule). The owner is „zu", „zum", „zur" or „Zu" § M or Art. N, with
+  an article or without („zu den §§ 4 und 5", „zu dem § 4"), an Artikel
+  with its § among them („zu Artikel I § 43", „zu Artikel I, § 30": read
+  as § 43 of the law's Artikel I before, on main too, and now dropped, so
+  the line reads on the schedule), and since the second round (entry „A
+  Ziffer right behind the owner …") also „gemäß", „nach", „laut" and
+  „lt." § M: „Anlage 2 lt. § 13 Abs. 2
   lautet:" was read as Absatz 2, „Die Anlage gemäß § 12 lautet" lost its
   whole reading under the rule of the § named in a clause; only right
   behind the schedule's noun and designation, so „nach § 11 Abs. 3"
@@ -514,17 +518,25 @@ What an entry holds, and the other areas: `docs/decisions.md`.
   Abs. 1 zweiter Satz", „zu Art. 3 Abs. 2 und Art. 5", „zu § 5 Abs. 1 Z 3
   lit. a und b"); an owner of several §§ with units among them („zu §§ 3
   und 4 Abs. 2", which deleted the law's § 3 and § 4 Abs. 2, on main too);
-  an owner ending in a Ziffer with a Litera named later in the clause („In
-  der Anlage zu § 8 Abs. 2 Z 3 wird folgende lit. c angefügt", which would
-  have put a Litera at the end of the whole Anlage); a part named behind
-  the owner with a comma („In der Anlage zu § 88 Abs. 2,
-  Zwischenberichtsschema für Kreditinstitute Passiva werden Z 6 und 7 …
-  ersetzt", Börsegesetz 1989), which without the Absatz would have been
-  read on Z 6 and 7 of the whole Anlage; and an owner behind a schedule the
-  grammar reads no place for, a Beilage or a plural („In der Beilage zu § 4
-  Abs. 2 Z 1 wird …" was read as § 4 Abs. 2 Z 1 of the law, on main too),
-  not where it is the unit a line announces („folgende Anlagen II bis IV
-  zu Art. II"). The figures that follow are of the first round;
+  an owner that goes on with a further § and no unit between („zu § 4 und
+  § 5", „zu § 4 Z 3 und § 71 Abs. 1": „Die Anlage zu § 4 und § 5 entfällt"
+  deleted the law's § 5, on main too), while „sowie § 5" and „und in § 5"
+  stay a place beside the schedule; an owner ending in a Ziffer with a
+  Litera named later in the clause („In der Anlage zu § 8 Abs. 2 Z 3 wird
+  folgende lit. c angefügt", which would have put a Litera at the end of
+  the whole Anlage); a part named right behind the owner, with a comma or
+  without („In der Anlage zu § 88 Abs. 2, Zwischenberichtsschema für
+  Kreditinstitute Passiva werden Z 6 und 7 … ersetzt", Börsegesetz 1989;
+  „Z 7, 8 und 12 der Anlage 2 zu Artikel I § 43, Teil 1 Passiva lauten:",
+  Bankwesengesetz; „In der Anlage zu § 20e Pkt. I Z 1 …"), which without
+  the owner would have been read on the whole schedule, where a part's
+  Ziffern stand twice — a law's abbreviation behind the owner („zu § 38
+  VBG", „zu Art. 2 InvFG 2011") is the owner's and no part; and an owner
+  behind a schedule the grammar reads no place for, a Beilage or a plural
+  in any case („In der Beilage zu § 4 Abs. 2 Z 1 wird …" and „In den
+  Anhängen zu § 5 …" were read on the law's §, on main too), not where it
+  is the unit a line announces („folgende Anlagen II bis IV zu Art.
+  II"). The figures that follow are of the first round;
   over the 97,093 lines of the harness cache, 21 moved: 19 read
   lines lose the owner's units and are read on the schedule, the unit in
   front of „der Anlage" or the new Anlage 3, 2 refused already change their
@@ -577,7 +589,23 @@ What an entry holds, and the other areas: `docs/decisions.md`.
   Ziffer, the line addresses the whole schedule; where it has the Ziffer
   and the heading does not name it, the schedule's Ziffer, as read before;
   both or neither are refused as „Ziffer hinter „zu § M" nicht
-  zuzuordnen". Each of the cached lines whose schedule the cache holds
+  zuzuordnen". The owner is a § or an Artikel („zu Art. 3 Z 2"), the
+  Ziffer spelled „Z" or „Z.". The decided address is what the run counts
+  as touched and what the Prüfstand's guard charges (`ApplyResult.decided`
+  in `kons/lawApply.ts`, `guardParagraph` in `kons/applyGuard.ts`): charged
+  with the open Ziffer 3, „Die Anlage II zu § 4 Z 3 lautet:" read
+  correctly on the whole Anlage was flagged for words no operand
+  explained. The grammar refuses as „Bezug einer Anlage nicht gelesen" an
+  open Ziffer behind a list of schedules („Anlage 1 und 2 zu § 4 Z 3" read
+  Anlage 1 alone), and one behind which the clause, or a later clause of
+  the line, names a unit of its own — a Ziffer, a Litera, an Absatz, a
+  sentence, the Überschrift, a Bezeichnung: „In der Anlage II zu § 4 Z 3
+  entfällt die Z 2" lost its Z 2, and with the Ziffer decided as the
+  owner's deleted the whole Anlage; on main „In der Anlage zu § 4 Z 3
+  entfällt die Z 5" deleted Z 3. That refuses the Bankwesengesetz's two
+  „In Anlage 1 zu § 22 Z 1 lit. j (Z 3 lit. b) wird der Punkt am Ende …
+  ersetzt und folgende lit. k (lit. c) angefügt", whose schedule the cache
+  does not hold. Each of the other cached lines whose schedule the cache holds
   keeps its reading, word for word and reason for reason: the
   Sanierungs- und Abwicklungsgesetz's „Anlage zu § 9 Z 16", „zu § 21
   Z 14" and „zu § 27 Z 4" (headings „Anlage zu § 9" and so on), the five
@@ -603,7 +631,23 @@ What an entry holds, and the other areas: `docs/decisions.md`.
   of the Versorgungssicherungsgesetz as touching an unchanged Anlage.
   Kons bench, both annex paths, the drift check and Kärnten unchanged
   against the first round, and the page's Lesefassung of every draft of
-  both annex paths too.
+  both annex paths too. The third round (open Ziffer refused with a unit
+  behind it or behind a list, the decided address for the guard, owners
+  with an article, an Artikel's §, a further § or a part, the plurals),
+  against the second: of the 97,093 cached lines, 27 moved. 12 are
+  refused that were read on a wrong place — the two Bankwesengesetz
+  „Anlage 1 zu § 22" lines above, six „Anlage 2 zu Artikel I § 43, Teil 1
+  …" lines read as the law's § 43, two „Anlage zu § 20e Pkt. I Z 1" lines
+  read without the Punkt, two „Formblatt …" lines read on the whole
+  Anlage 2; one, „Die Anlage 1 und 2 zu Artikel I, § 30 entfällt", no
+  longer deletes the law's § 30; 14 refused already change their reason.
+  Against main, 81 moved: 12 carry the open Ziffer, 22 are read on the
+  place the line names, 15 are refused that were read on a wrong place,
+  32 change their reason. Kons bench: one line of a Bundesgesetzblatt,
+  „In der Anlage zu § 20e Pkt. I Z 1 …", is refused that failed as not in
+  the standing text; identical, own deviations and applied unchanged. Both
+  annex paths, the drift check, Kärnten and the page's Lesefassung of
+  every draft of both annex paths unchanged.
 - **A range of sentences is the run it names, or the clause is refused**
   (13.12.2026, `sentenceRange` in `kons/novao.ts`). „dritter bis fünfter
   Satz" was read as the fifth sentence alone: „§ 28 Abs. 1 dritter bis

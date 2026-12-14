@@ -55,6 +55,13 @@ export interface ApplyResult {
    * instruction with (`kons/applyGuard.ts`).
    */
   units?: (LawNode | null)[]
+  /**
+   * The operation as carried out, where the standing text decided an address
+   * the line left open (`ownerOrSchedule`): „Die Anlage II zu § 4 Z 3
+   * lautet:" carried out on the whole Anlage. What the guard charges, in
+   * place of the line's own reading (`kons/applyGuard.ts`).
+   */
+  decided?: NovaoOp
 }
 
 /** One unit that changed its designation: "§ 8" became "§ 15". */
@@ -1994,15 +2001,17 @@ function quietly<T>(law: StandingLaw, ask: () => T): T {
  */
 function ownerOrSchedule(law: StandingLaw, a: NovaoAddress): NovaoAddress | string {
   const { ownerZ, ...open } = a
-  const owner = ownerZ!.replace(/^§\s*/, '')
+  const owner = ownerZ!
   const node = quietly(law, () => findParagraph(law, open))
   if (!node || open.z === null) return open
   const esc = (x: string): string => x.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
-  const named = new RegExp(String.raw`§+\s*${esc(owner)}\s+Z\s*${esc(open.z)}(?![\p{L}\p{N}])`, 'u').test(normalizeText([...node.context, node.heading ?? ''].join(' ')))
+  // „§ 4" or „Art. 3", as the heading may spell it: „§§ 4", „Artikel 3", „Z. 3".
+  const ownerRe = owner.startsWith('§') ? String.raw`§+\s*${esc(owner.replace(/^§\s*/, ''))}` : String.raw`Art(?:\.|ikel)?\s*${esc(owner.replace(/^Art\.\s*/, ''))}`
+  const named = new RegExp(String.raw`${ownerRe}\s+Z\.?\s*${esc(open.z)}(?![\p{L}\p{N}])`, 'u').test(normalizeText([...node.context, node.heading ?? ''].join(' ')))
   const has = quietly(law, () => resolveTarget(law, open)) !== null
   if (named && !has) return { ...open, z: null, lit: null, siblings: [], level: open.satz || open.halbsatz ? 'satz' : 'para' }
   if (has && !named) return open
-  return `Ziffer hinter „zu § ${owner}" nicht zuzuordnen: ${named ? `die Überschrift der Anlage nennt „§ ${owner} Z ${open.z}", und die Anlage hat eine Z ${open.z}` : `weder nennt die Überschrift der Anlage „§ ${owner} Z ${open.z}", noch hat die Anlage eine Z ${open.z}`}`
+  return `Ziffer hinter „zu ${owner}" nicht zuzuordnen: ${named ? `die Überschrift der Anlage nennt „${owner} Z ${open.z}", und die Anlage hat eine Z ${open.z}` : `weder nennt die Überschrift der Anlage „${owner} Z ${open.z}", noch hat die Anlage eine Z ${open.z}`}`
 }
 
 /**
@@ -2032,16 +2041,20 @@ function scheduleRefusal(law: StandingLaw, op: NovaoOp, line: string): string | 
   return positional ? `Anlage aus Paragraphen: ${a.para} — nur als Ganzes oder über ihren Wortlaut zu ändern` : null
 }
 
+/** The instruction with its open address decided (`ownerOrSchedule`), itself where none is open, or why it cannot be decided. */
+function decidedInstruction(law: StandingLaw, instruction: Instruction): Instruction | string {
+  const { op } = instruction
+  const open = addressOfOp(op)
+  if (!open?.ownerZ) return instruction
+  const decided = ownerOrSchedule(law, open)
+  if (typeof decided === 'string') return decided
+  return { ...instruction, op: ('target' in op ? { ...op, target: decided } : { ...op, anchor: decided }) as NovaoOp }
+}
+
 function applyOne(law: StandingLaw, instruction: Instruction, renamed: Renaming[]): string | null {
   const { op, line } = instruction
   // Reassigned below, where a payload is read anew.
   let { payload } = instruction
-  const open = addressOfOp(op)
-  if (open?.ownerZ) {
-    const decided = ownerOrSchedule(law, open)
-    if (typeof decided === 'string') return decided
-    return applyOne(law, { ...instruction, op: ('target' in op ? { ...op, target: decided } : { ...op, anchor: decided }) as NovaoOp }, renamed)
-  }
   const refusal = scheduleRefusal(law, op, line)
   if (refusal) return refusal
   switch (op.kind) {
@@ -3449,6 +3462,7 @@ function runNovelle(input: StandingLaw, instructions: readonly Instruction[], va
     run.prefer = movesParagraphs(instruction) ? 'standing' : 'arrived'
     run.preferUnit = vacates.units[i]!.length > 0 ? 'standing' : 'arrived'
     let reason: string | null
+    let decidedOp: NovaoOp | undefined
     try {
       // "§ 107 Z 6 (neu) lautet:" addresses the numbering *after* an earlier
       // renumbering. If that renumbering was not applied — refused because
@@ -3487,8 +3501,15 @@ function runNovelle(input: StandingLaw, instructions: readonly Instruction[], va
           batched.push(b)
         }
       } else {
-        if (!refused.has(first)) run.units = unitsActedOn(law, instruction)
-        reason = refused.get(first) ?? applyOne(law, instruction, renamed)
+        // An address the line leaves open is decided before anything reads
+        // it: the units the guard charges, and what the run counts as touched.
+        const decided = refused.has(first) ? instruction : decidedInstruction(law, instruction)
+        if (typeof decided === 'string') reason = decided
+        else {
+          if (decided !== instruction) decidedOp = decided.op
+          if (!refused.has(first)) run.units = unitsActedOn(law, decided)
+          reason = refused.get(first) ?? applyOne(law, decided, renamed)
+        }
       }
     } catch (err) {
       reason = `Fehler beim Anwenden: ${String(err)}`
@@ -3513,7 +3534,7 @@ function runNovelle(input: StandingLaw, instructions: readonly Instruction[], va
       // A number taken while its standing § still carried it is new all the same.
       for (const p of run.arrivals) produced.add(p.id)
     }
-    results.push({ line, kind: op.kind, applied: reason === null, reason, para, ...(run.units ? { units: run.units } : {}) }, ...extra)
+    results.push({ line, kind: op.kind, applied: reason === null, reason, para, ...(run.units ? { units: run.units } : {}), ...(decidedOp ? { decided: decidedOp } : {}) }, ...extra)
     // Every § the address names: a failed „Die §§ 12a und 13 entfallen"
     // leaves § 13 as unresolved as § 12a, and a § 13 that is marked clean
     // would be shown as if the line had never been written. And every § it

@@ -257,7 +257,9 @@ export function guardParagraph(
   touching: readonly { instruction: Instruction; result: ApplyResult }[],
 ): GuardReport {
   const flags = new Set<GuardFlag>()
-  const applied = touching.filter((t) => t.result.applied)
+  // Charged as carried out: an address the standing text decided
+  // („Anlage II zu § 4 Z 3" read as the whole Anlage) is the decided one.
+  const applied = touching.filter((t) => t.result.applied).map((t) => (t.result.decided ? { ...t, instruction: { ...t.instruction, op: t.result.decided } } : t))
   if (touching.some((t) => !t.result.applied)) flags.add('verweigert')
 
   const beforeText = beforeTree ? plainText(beforeTree) : ''

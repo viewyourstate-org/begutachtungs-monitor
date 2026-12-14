@@ -1393,7 +1393,6 @@ describe('a deletion that names a part of the unit (19.11.2026)', () => {
     const cases: [string, string][] = [
       ['Anhang III Teil B Tabelle 2 entfällt.', 'Teil'], // Anhang III
       ['§ 144 Abs. 2 Posten F. III. entfällt und der unmittelbar nachfolgende Posten IV. erhält die Bezeichnung "III." .', 'Posten'], // Abs. 2
-      ['Z 14 der Anlage 2 zu Artikel I § 43, Teil 1 Passiva entfällt.', 'Teil'], // § 43
       ['Das und am Ende von § 62 Abs.2 Z 2 entfällt.', 'und'], // Z 2
       ['Der 3. Abschnitt der Anlage (Masterstudien für das Lehramt Sekundarstufe [Allgemeinbildung] in nur einem Unterrichtsfach) entfällt.', 'Abschnitt'], // the Anlage
       ['In der Inhaltsübersicht entfällt § 19: Sanierung und § 30: Geldbeträge .', 'Inhaltsübersicht'], // § 19
@@ -1404,6 +1403,8 @@ describe('a deletion that names a part of the unit (19.11.2026)', () => {
       ['In Abschnitt D des Teiles 2 der Anlage zu § 2 entfallen die Z 4 bis 30.', 'Abschnitt'], // Z 4 to 30 of the Anlage, whichever Abschnitt
     ]
     for (const [line, word] of cases) expect(refusal(line), line).toBe(`Teilstreichung („${word}") — keine ganze Einheit`)
+    // Read as § 43 before; since 14.12.2026 the part behind the schedule's owner refuses it first.
+    expect(refusal('Z 14 der Anlage 2 zu Artikel I § 43, Teil 1 Passiva entfällt.')).toBe('Bezug einer Anlage nicht gelesen: Anlage 2 zu Artikel I § 43, Teil')
   })
 
   // „jeweils" in front of the sentence: each address takes it (19.11.2026).
@@ -2249,5 +2250,72 @@ describe('schedules and their owners, second round (14.12.2026)', () => {
     expect(parseInstruction('Anlage 2 zu § 4 Z 3 lautet:').ops[0]).toMatchObject({ target: { para: 'Anlage 2', z: '3', ownerZ: '§ 4' } })
     expect(parseInstruction('In Z 3 der Anlage zu § 4 wird das Wort "x" durch das Wort "y" ersetzt.').ops[0]!).not.toHaveProperty('target.ownerZ')
     expect(parseInstruction('Die Anlage 2 (zu § 94 Z 2) wird wie folgt geändert:').ops[0]!).not.toHaveProperty('target.ownerZ')
+  })
+})
+
+describe('schedules and their owners, third round (14.12.2026)', () => {
+  const places = (line: string) => parseInstruction(line).ops.map((o) => ('target' in o ? o.target : 'anchor' in o ? o.anchor : null)!).map((a) => ({ para: a.para, artikel: a.artikel, abs: a.abs, z: a.z, lit: a.lit, siblings: a.siblings, level: a.level }))
+  const whole = (para: string) => ({ para, artikel: null, abs: null, z: null, lit: null, siblings: [], level: 'para' })
+  const refused = (line: string, reason: RegExp) => expect(parseInstruction(line), line).toMatchObject({ ops: [], reason: expect.stringMatching(reason) })
+
+  // The named unit fell away, and the open Ziffer, decided as the owner's,
+  // made the line one on the whole schedule.
+  it('refuses an open Ziffer behind which the clause names a unit of its own', () => {
+    for (const line of [
+      'In der Anlage II zu § 4 Z 3 entfällt die Z 2.',
+      'In der Anlage II zu § 4 Z 3 lautet die Z 2:',
+      'In der Anlage II zu § 4 Z 3 wird die Z 2 durch folgende Z 2 ersetzt:',
+      'In der Anlage II zu § 4 Z 3 wird folgende lit. c angefügt:',
+      'In der Anlage II zu § 4 Z 3 wird die Überschrift durch folgende Überschrift ersetzt:',
+      'In der Anlage II zu § 4 Z 3 entfallen die Z 1 und 2.',
+      'In der Anlage II zu § 4 Z 3 erhält die Z 2 die Bezeichnung "Z 5".',
+      'In der Anlage zu § 4 Z 3 entfällt die Z 5.',
+      'In der Anlage II zu § 4 Z 3 entfällt der Abs. 2.',
+      '167. In Anlage 1 zu § 22 Z 1 lit. j wird der Punkt am Ende durch einen Strichpunkt ersetzt und folgende lit. k und l angefügt:',
+    ]) refused(line, /^Bezug einer Anlage nicht gelesen: /)
+    expect(parseInstruction('166. Anlage zu § 39b Z 6 lautet:').ops[0]).toMatchObject({ target: { z: '6', ownerZ: '§ 39b' } })
+    expect(parseInstruction('165. In der Anlage zu § 39b Z 5 wird die Wortfolge "a" durch die Wortfolge "b" ersetzt.').ops[0]).toMatchObject({ target: { z: '5', ownerZ: '§ 39b' } })
+    expect(parseInstruction('In der Anlage zu § 39b Z 6 und 7 wird das Wort "x" durch das Wort "y" ersetzt.').ops[0]).toMatchObject({ target: { z: '6', siblings: ['7'], ownerZ: '§ 39b' } })
+  })
+
+  it('refuses an open Ziffer behind a list of schedules', () => {
+    refused('In der Anlage 1 und 2 zu § 4 Z 3 wird das Wort "x" durch das Wort "y" ersetzt.', /^Bezug einer Anlage nicht gelesen: /)
+  })
+
+  it('reads an open Ziffer in the other spellings', () => {
+    expect(parseInstruction('Anlage zu § 4 Z. 3 lautet:').ops[0]).toMatchObject({ target: { z: '3', ownerZ: '§ 4' } })
+    expect(parseInstruction('Anlage zu Art. 3 Z 2 lautet:').ops[0]).toMatchObject({ target: { z: '2', ownerZ: 'Art. 3' } })
+  })
+
+  it('reads every preposition and article of the owner alike', () => {
+    for (const line of ['Die Anlage gemäß §§ 3 und 4 Abs. 2 entfällt.', 'Die Anlage nach §§ 3 und 4 Abs. 2 entfällt.', 'Die Anlage zu den §§ 3 und 4 Abs. 2 entfällt.']) refused(line, /^Bezug einer Anlage nicht gelesen: /)
+    expect(places('Die Anlage zu den §§ 4 und 5 entfällt.')).toEqual([whole('Anlage')])
+    expect(places('In der Anlage zu den §§ 4 und 5 wird das Wort "x" durch das Wort "y" ersetzt.')).toEqual([whole('Anlage')])
+    expect(places('In der Anlage zu dem § 4 wird das Wort "x" durch das Wort "y" ersetzt.')).toEqual([whole('Anlage')])
+  })
+
+  it('reads no owner behind a plural as a place', () => {
+    for (const line of ['In den Anhängen zu § 5 wird jeweils das Wort "x" durch das Wort "y" ersetzt.', 'In den Anlagen zu § 5 wird jeweils das Wort "x" durch das Wort "y" ersetzt.', 'In den Beilagen zu § 5 wird jeweils das Wort "x" durch das Wort "y" ersetzt.', 'Die Anhänge zu § 5 entfallen.']) {
+      expect(places(line).some((p) => p.para === '§ 5'), line).toBe(false)
+    }
+    expect(places('In Z 3 des Anhanges zu § 5 wird das Wort "x" durch das Wort "y" ersetzt.')).toEqual([{ ...whole('Anhang'), z: '3', level: 'z' }])
+  })
+
+  it('refuses an owner that goes on with a further §, and keeps a § beside the schedule', () => {
+    refused('Die Anlage zu § 4 Z 3 und § 71 Abs. 1 entfällt.', /^Bezug einer Anlage nicht gelesen: /)
+    refused('Die Anlage zu § 4 und § 5 entfällt.', /^Bezug einer Anlage nicht gelesen: Anlage zu § 4 und § 5$/)
+    expect(places('In der Anlage zu § 4 und in § 5 wird jeweils das Wort "x" durch das Wort "y" ersetzt.')).toEqual([whole('Anlage'), whole('§ 5')])
+    expect(places('In der Anlage zu § 4 sowie § 5 wird jeweils das Wort "x" durch das Wort "y" ersetzt.')).toEqual([whole('Anlage'), whole('§ 5')])
+  })
+
+  // „Anlage 2 zu Artikel I § 43" was read as § 43 of Artikel I (Bankwesengesetz drafts).
+  it('reads an Artikel and its § behind a schedule as the owner', () => {
+    expect(places('In der Anlage 2 zu Artikel I § 43 wird das Wort "x" durch das Wort "y" ersetzt.')).toEqual([whole('Anlage 2')])
+    expect(places('Z 3 der Anlage 2 zu Artikel I § 43 lautet:')).toEqual([{ ...whole('Anlage 2'), z: '3', level: 'z' }])
+    expect(places('In der Anlage 2 zu Art. I § 43 Abs. 1 wird das Wort "x" durch das Wort "y" ersetzt.')).toEqual([whole('Anlage 2')])
+    expect(places('82. Die Anlage 1 und 2 zu Artikel I, § 30 entfällt.')).toEqual([{ ...whole('Anlage 1'), siblings: ['2'] }])
+    // A part named behind the owner: its Ziffern stand twice in the schedule.
+    refused('225. Z 7, 8 und 12 der Anlage 2 zu Artikel I § 43, Teil 1 Passiva lauten:', /^Bezug einer Anlage nicht gelesen: Anlage 2 zu Artikel I § 43, Teil$/)
+    refused('53. Die Anlage 2 zu Artikel I, § 30 Formblatt A Vermögensaufstellung einer Veranlagungs- und Risikogemeinschaft, Aktiva, lautet:', /^Bezug einer Anlage nicht gelesen: Anlage 2 zu Artikel I, § 30 Formblatt$/)
   })
 })

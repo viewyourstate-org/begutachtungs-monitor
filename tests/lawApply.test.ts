@@ -3379,3 +3379,29 @@ describe('a schedule made of §§, and a Ziffer behind its owner (14.12.2026)', 
     expect(opOf('Anlage zu § 39b Z 6 lautet:')).toBeTruthy()
   })
 })
+
+describe('an open Ziffer decided as the owner\'s, as the guard sees it (14.12.2026)', () => {
+  const anlage = (heads: string[], n: number) =>
+    parseKonsParagraph(`<risdok><nutzdaten><abschnitt><absatz typ="erltext" ct="artikel_anlage">Anl. 2</absatz>${heads.map((h) => `<ueberschrift typ="anlage" ct="text">${h}</ueberschrift>`).join('')}<liste><aufzaehlung ebene="1">${Array.from({ length: n }, (_, i) => `<listelem ct="text"><symbol>${i + 1}.</symbol>Ziffer ${i + 1} alter Wortlaut mit vielen Worten hier;</listelem>`).join('')}</aufzaehlung></liste></abschnitt></nutzdaten></risdok>`)!
+  // Charged as the same line without the owner: the guard's word on the
+  // whole schedule, whatever it is, and not on a Ziffer 3 the schedule lacks.
+  it('charges the whole schedule, as the line without its owner', async () => {
+    const { guardParagraph } = await import('../server/utils/kons/applyGuard')
+    const guard = (line: string, payload: string[]) => {
+      const before = anlage(['Anlage II', '(zu § 4 Z 3 und § 71 Abs. 1)'], 2)
+      const law: StandingLaw = { paragraphs: [para('4', 'Begriffe', ['Begriffe x.']), before] }
+      const instructions = instr(line, payload)
+      const r = applyNovelle(law, instructions)
+      expect(r.results[0]!.reason, line).toBeNull()
+      return guardParagraph(before.id, law, before, r.law.paragraphs[1]!, instructions.map((instruction, k) => ({ instruction, result: r.results[k]! })))
+    }
+    expect(guard('Die Anlage II zu § 4 Z 3 lautet:', ['Anlage II', '1. Ganz neuer Text;'])).toEqual(guard('Die Anlage II lautet:', ['Anlage II', '1. Ganz neuer Text;']))
+    expect(guard('In der Anlage II zu § 4 Z 3 wird das Wort "alter" jeweils durch das Wort "neuer" ersetzt.', []).flags).toEqual([])
+  })
+  it('leaves no unit touched by a line it refuses', () => {
+    const law: StandingLaw = { paragraphs: [para('4', 'Begriffe', ['Begriffe x.']), anlage(['Anlage II', '(zu § 4 Z 3 und § 71 Abs. 1)'], 4)] }
+    const r = applyNovelle(law, instr('Die Anlage II zu § 4 Z 3 lautet:', ['3. Neu;']))
+    expect(r.results[0]!.reason).toMatch(/^Ziffer hinter „zu § 4" nicht zuzuordnen/)
+    expect(r.touches(0, r.law.paragraphs[1]!)).toBe(false)
+  })
+})
