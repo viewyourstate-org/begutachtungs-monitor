@@ -3326,3 +3326,56 @@ describe('a Litera the law does not have (13.12.2026)', () => {
     expect(out.paragraphs[0]!.children[1]!.children).toHaveLength(8)
   })
 })
+
+describe('a schedule made of §§, and a Ziffer behind its owner (14.12.2026)', () => {
+  const anlage = (label: string, heads: string[], body: string) =>
+    parseKonsParagraph(`<risdok><nutzdaten><abschnitt><absatz typ="erltext" ct="artikel_anlage">${label}</absatz>${heads.map((h) => `<ueberschrift typ="anlage" ct="text">${h}</ueberschrift>`).join('')}${body}</abschnitt></nutzdaten></risdok>`)!
+  const ofParagraphs = () => anlage('Anl. 1', ['Anlage zu § 24'], `<absatz typ="abs" ct="text"><gldsym>§ 1.</gldsym> (1) Die Prüfungsstelle prüft.</absatz><absatz typ="abs" ct="text"><gldsym>§ 11.</gldsym> (1) Der Vorstand berichtet.</absatz>`)
+  const ziffern = (label: string, heads: string[], n: number) => anlage(label, heads, `<liste><aufzaehlung ebene="1">${Array.from({ length: n }, (_, i) => `<listelem ct="text"><symbol>${i + 1}.</symbol>Ziffer ${i + 1} alt;</listelem>`).join('')}</aufzaehlung></liste>`)
+  const law = (...schedules: LawNode[]): StandingLaw => ({ paragraphs: [para('4', 'Begriffe', ['Begriffe.']), para('24', 'Prüfung', ['Die Prüfung.']), ...schedules] })
+  const opOf = (line: string) => parseInstruction(line).ops[0]!
+
+  // Each would have written into the schedule's last inner § or behind it.
+  it('refuses to add to a schedule made of §§, or to place a sentence or a mark in it', () => {
+    for (const [line, payload] of [
+      ['Der Anlage 1 wird folgende Z 9 angefügt:', ['9. Neu.']],
+      ['Der Anlage 1 wird folgender Abs. 9 angefügt:', ['(9) Neu.']],
+      ['In der Anlage 1 wird folgender Satz angefügt:', ['"Neu."']],
+      ['In der Anlage 1 wird am Ende der Punkt durch einen Strichpunkt ersetzt.', []],
+    ] as const) {
+      const { law: out, results } = run(law(ofParagraphs()), instr(line, [...payload]))
+      expect(results[0]!.reason, line).toMatch(/^Anlage aus Paragraphen: /)
+      expect(bodyText(out.paragraphs[2]!), line).toBe(bodyText(ofParagraphs()))
+    }
+    const phrase = run(law(ofParagraphs()), instr('In der Anlage 1 wird das Wort "berichtet" durch das Wort "meldet" ersetzt.'))
+    expect(phrase.results[0]!.reason).toBeNull()
+  })
+
+  it('refuses a § of the law placed behind a schedule', () => {
+    const op = { kind: 'insertAfter' as const, anchor: targetOf('Die Anlage 1 entfällt.'), child: 'para' as const, childIds: ['12'], where: 'after' as const }
+    const { law: out, results } = run(law(ziffern('Anl. 1', ['Anlage 1'], 2)), [{ op, payload: parsePayload(['§ 12. Neu.']), line: 'Nach der Anlage 1 wird folgender § 12 eingefügt:' }])
+    expect(results[0]!.reason).toMatch(/^Paragraph hinter einer Anlage/)
+    expect(out.paragraphs).toHaveLength(3)
+  })
+
+  // ElWOG 2010, Anlage II „(zu § 4 Z 3 und § 71 Abs. 1)"; Bankwesengesetz,
+  // Anlage „zu § 39b" with Ziffern 1 to 13.
+  it('reads the Ziffer as the owner\'s where the heading names it and the schedule lacks it', () => {
+    const { law: out, results } = run(law(ziffern('Anl. 2', ['Anlage II', '(zu § 4 Z 3 und § 71 Abs. 1)'], 2)), instr('Die Anlage II zu § 4 Z 3 lautet:', ['Anlage II', '1. Ziffer neu.']))
+    expect(results[0]!.reason).toBeNull()
+    expect(plainText(out.paragraphs[2]!)).toContain('Ziffer neu')
+    expect(plainText(out.paragraphs[2]!)).not.toContain('Ziffer 2 alt')
+  })
+  it('reads it as the schedule\'s where the schedule has it and the heading does not name it', () => {
+    const { law: out, results } = run(law(ziffern('Anl. 7', ['Anlage', 'zu § 39b'], 13)), instr('Anlage zu § 39b Z 6 lautet:', ['6. Ziffer sechs neu;']))
+    expect(results[0]!.reason).toBeNull()
+    expect(plainText(out.paragraphs[2]!)).toContain('Ziffer 5 alt; Ziffer sechs neu; Ziffer 7 alt')
+  })
+  it('refuses where both or neither say so', () => {
+    const both = run(law(ziffern('Anl. 2', ['Anlage II', '(zu § 4 Z 3 und § 71 Abs. 1)'], 4)), instr('Die Anlage II zu § 4 Z 3 lautet:', ['3. Neu.']))
+    expect(both.results[0]!.reason).toMatch(/^Ziffer hinter „zu § 4" nicht zuzuordnen: /)
+    const neither = run(law(ziffern('Anl. 7', ['Anlage', 'zu § 39b'], 4)), instr('Anlage zu § 39b Z 6 lautet:', ['6. Neu.']))
+    expect(neither.results[0]!.reason).toMatch(/^Ziffer hinter „zu § 39b" nicht zuzuordnen: /)
+    expect(opOf('Anlage zu § 39b Z 6 lautet:')).toBeTruthy()
+  })
+})

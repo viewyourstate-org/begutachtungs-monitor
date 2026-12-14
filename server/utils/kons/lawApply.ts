@@ -1958,7 +1958,92 @@ const ONE_PLACE_SIBLINGS = 'Mehrere Einheiten für eine Stelle'
  * reason for refusal. A § it moves to another number goes on `renamed`, as a
  * renumbering's do (`renumberBatch`).
  */
-function applyOne(law: StandingLaw, { op, payload, line }: Instruction, renamed: Renaming[]): string | null {
+/** The address an operation acts on: its target, or the anchor of an insertion. */
+function addressOfOp(op: NovaoOp): NovaoAddress | null {
+  return 'target' in op ? op.target : 'anchor' in op ? op.anchor : null
+}
+
+/**
+ * A lookup that leaves no trace: asked before the operation itself asks, it
+ * records no fault and no unit as touched — an instruction refused after it
+ * touched nothing, and the Prüfstand's guard read the touch as a change that
+ * did not happen.
+ */
+function quietly<T>(law: StandingLaw, ask: () => T): T {
+  const run = RUNS.get(law)
+  const fault = run?.fault ?? null
+  const touched = run ? [...run.touched] : []
+  const out = ask()
+  if (run) {
+    run.fault = fault
+    run.touched.clear()
+    for (const unit of touched) run.touched.add(unit)
+  }
+  return out
+}
+
+/**
+ * **A Ziffer behind „zu § M": the owner's or the schedule's** (14.12.2026,
+ * `ownerZ` in `kons/novao.ts`). „Anlage zu § 4 Z 3" may name the schedule
+ * of § 4 Z 3 (ElWOG 2010, Anlage II „(zu § 4 Z 3 und § 71 Abs. 1)") or Z 3 of
+ * the schedule of § 4 („Anlage zu § 39b Z 6 lautet:", Bankwesengesetz). The
+ * standing text decides: where the schedule's RIS heading names „§ M Z N"
+ * and the schedule has no such Ziffer, the line addresses the whole
+ * schedule; where the schedule has it and the heading does not name it,
+ * the schedule's Ziffer (the reading before). Both or neither: refused.
+ */
+function ownerOrSchedule(law: StandingLaw, a: NovaoAddress): NovaoAddress | string {
+  const { ownerZ, ...open } = a
+  const owner = ownerZ!.replace(/^§\s*/, '')
+  const node = quietly(law, () => findParagraph(law, open))
+  if (!node || open.z === null) return open
+  const esc = (x: string): string => x.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+  const named = new RegExp(String.raw`§+\s*${esc(owner)}\s+Z\s*${esc(open.z)}(?![\p{L}\p{N}])`, 'u').test(normalizeText([...node.context, node.heading ?? ''].join(' ')))
+  const has = quietly(law, () => resolveTarget(law, open)) !== null
+  if (named && !has) return { ...open, z: null, lit: null, siblings: [], level: open.satz || open.halbsatz ? 'satz' : 'para' }
+  if (has && !named) return open
+  return `Ziffer hinter „zu § ${owner}" nicht zuzuordnen: ${named ? `die Überschrift der Anlage nennt „§ ${owner} Z ${open.z}", und die Anlage hat eine Z ${open.z}` : `weder nennt die Überschrift der Anlage „§ ${owner} Z ${open.z}", noch hat die Anlage eine Z ${open.z}`}`
+}
+
+/**
+ * **What a schedule made of §§ does not take** (14.12.2026). Its §§ are
+ * blocks no address reaches (`section` in `lawtext/konsTree.ts`), so an
+ * Absatz, a Ziffer, a § or a sentence added to it, a mark set at its end,
+ * and every place below the whole schedule would land in its last inner §
+ * or behind it. Taken: the whole schedule replaced or deleted, and a
+ * phrase found by its words. And no § of the law is placed behind any
+ * schedule: „In der Anlage 1 wird nach § 11 folgender § 12 eingefügt" lost
+ * its § 11 and put a § 12 of the law behind the Anlage.
+ */
+function scheduleRefusal(law: StandingLaw, op: NovaoOp, line: string): string | null {
+  const a = addressOfOp(op)
+  if (!a?.para || !isSchedule(a.para)) return null
+  const node = quietly(law, () => findParagraph(law, a))
+  if (!node) return null
+  if (op.kind === 'insertAfter' && op.child === 'para' && !announcesSchedule(line)) return `Paragraph hinter einer Anlage nicht gelesen: ${a.para}`
+  if (!node.children.some((c) => c.level === 'schluss' && c.id === 'paragraph')) return null
+  const positional =
+    op.kind === 'append' ||
+    op.kind === 'insertAfter' ||
+    op.kind === 'renumber' ||
+    a.level !== 'para' ||
+    ((op.kind === 'replacePhrase' || op.kind === 'insertPhrase' || op.kind === 'deletePhrase') &&
+      Boolean(('atEnd' in op && op.atEnd) || ('bareEnd' in op && op.bareEnd) || ('endWord' in op && op.endWord) || ('truncate' in op && op.truncate) || ('beside' in op && op.beside)))
+  return positional ? `Anlage aus Paragraphen: ${a.para} — nur als Ganzes oder über ihren Wortlaut zu ändern` : null
+}
+
+function applyOne(law: StandingLaw, instruction: Instruction, renamed: Renaming[]): string | null {
+  const { op, line } = instruction
+  // Reassigned below, where a payload is read anew.
+  let { payload } = instruction
+  const open = addressOfOp(op)
+  if (open?.ownerZ) {
+    const decided = ownerOrSchedule(law, open)
+    if (typeof decided === 'string') return decided
+    return applyOne(law, { ...instruction, op: ('target' in op ? { ...op, target: decided } : { ...op, anchor: decided }) as NovaoOp }, renamed)
+  }
+  const refusal = scheduleRefusal(law, op, line)
+  if (refusal) return refusal
   switch (op.kind) {
     case 'toc':
       // The table of contents follows from the headings; deriving it is

@@ -458,3 +458,9 @@ describe('refusedUnits — a § of a schedule locks the schedule (14.12.2026)', 
     expect([...refusedUnits([], ['8. In der Anlage zu § 24 wird in § 9 Abs. 1, 2 und 3 der Begriff "HGB" jeweils durch den Begriff "UGB" ersetzt.'], unitKey)]).toContain('Anl.')
   })
 })
+
+describe('refusedUnits — a Beilage locks as a schedule (14.12.2026)', () => {
+  it('locks no § under the Beilage\'s number', () => {
+    expect([...refusedUnits([], ['In § 3 Abs. 1 der Beilage 3 wird das Wort "a" durch das Wort "b" ersetzt.'], unitKey)].sort()).toEqual(['3', 'Anl. 3'])
+  })
+})

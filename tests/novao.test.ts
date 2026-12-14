@@ -2191,3 +2191,63 @@ describe('the § a schedule belongs to (14.12.2026)', () => {
     ])
   })
 })
+
+describe('schedules and their owners, second round (14.12.2026)', () => {
+  const places = (line: string) => parseInstruction(line).ops.map((o) => ('target' in o ? o.target : 'anchor' in o ? o.anchor : null)!).map((a) => ({ para: a.para, abs: a.abs, z: a.z, lit: a.lit, siblings: a.siblings, level: a.level }))
+  const whole = (para: string, siblings: string[] = []) => ({ para, abs: null, z: null, lit: null, siblings, level: 'para' })
+  const refusedFor = (line: string, reason: RegExp) => expect(parseInstruction(line)).toMatchObject({ ops: [], reason: expect.stringMatching(reason) })
+
+  // A schedule made of §§ is found under its own designation, so a § named
+  // in a clause on it — behind the verb, as the anchor, as the new unit —
+  // would land on the schedule as a whole, or behind it as a § of the law.
+  it('refuses a § named inside a clause on a schedule', () => {
+    refusedFor('In der Anlage zu § 24 wird nach § 4 folgender § 5 eingefügt:', /^Paragraph einer Anlage nicht gelesen: Anlage … § 4$/)
+    refusedFor('In der Anlage zu § 24 wird folgender § 12 angefügt:', /^Paragraph einer Anlage nicht gelesen: Anlage … § 12$/)
+    refusedFor('Der Anlage zu § 24 wird folgender § 12 angefügt:', /^Paragraph einer Anlage nicht gelesen: /)
+    refusedFor('In der Anlage 1 entfällt § 5.', /^Paragraph einer Anlage nicht gelesen: Anlage 1 … § 5$/)
+    refusedFor('13. In der Anlage 1 lautet § 5 Abs 1:', /^Paragraph einer Anlage nicht gelesen: Anlage 1 … § 5$/)
+    refusedFor('In der Anlage 1 wird nach § 11 folgender § 12 eingefügt:', /^Paragraph einer Anlage nicht gelesen: /)
+  })
+
+  it('leaves a § named beside the schedule, and a quoted §, as they were', () => {
+    expect(places('In der Anlage 2 und in § 5 Abs. 3 wird jeweils das Wort "x" durch das Wort "y" ersetzt.')).toEqual([whole('Anlage 2'), { para: '§ 5', abs: '3', z: null, lit: null, siblings: [], level: 'abs' }])
+    expect(places('In der Anlage 1 wird der Ausdruck "§ 5" durch den Ausdruck "§ 6" ersetzt.')).toEqual([whole('Anlage 1')])
+    expect(places('In der Anlage 1 wird nach dem Wort "gemäß § 5" das Wort "x" eingefügt.')).toEqual([whole('Anlage 1')])
+  })
+
+  // The bracket closes the owner, whatever stands in front of it.
+  it('drops a bracketed owner whole, behind one schedule or a list of them', () => {
+    expect(places('Die Anlage 1 und 2 (zu § 5 Abs. 1) entfällt.')).toEqual([whole('Anlage 1', ['2'])])
+    for (const line of ['Die Anlagen 1 und 2 (zu § 5 Abs. 1) entfallen.', 'Die Anlagen 1 und 2 (zu § 5) entfallen.', 'In den Anlagen 1 und 2 (zu § 5 Abs. 1) wird jeweils das Wort "x" durch das Wort "y" ersetzt.']) {
+      expect(places(line).some((p) => p.para === '§ 5'), line).toBe(false)
+    }
+    expect(places('In der Anlage 1 (Prüfungsordnung, zu § 5 Abs. 1) Z 3 wird das Wort "x" durch das Wort "y" ersetzt.')).toEqual([{ para: 'Anlage 1', abs: null, z: '3', lit: null, siblings: [], level: 'z' }])
+    expect(places('Die Anlage 2 (zu § 94 Z 2) wird wie folgt geändert:')).toEqual([whole('Anlage 2')])
+    expect(places('In Z 13 lit. e der Anlage 1 (zu § 10 Abs. 3 und § 24 UStG) wird das Wort "x" durch das Wort "y" ersetzt.')).toEqual([{ para: 'Anlage 1', abs: null, z: '13', lit: 'e', siblings: [], level: 'lit' }])
+  })
+
+  it('refuses an owner that goes on past its units', () => {
+    refusedFor('Die Anlage zu § 5 Abs. 1 Z 3 lit. a und b entfällt.', /^Bezug einer Anlage nicht gelesen: Anlage zu § 5 Abs. 1 Z 3 lit. a und b$/)
+    refusedFor('Die Anlage zu Art. 3 Abs. 2 und Art. 5 entfällt.', /^Bezug einer Anlage nicht gelesen: Anlage zu Art. 3 Abs. 2 und Art/)
+    refusedFor('Die Anlage zu §§ 3 und 4 Abs. 2 entfällt.', /^Bezug einer Anlage nicht gelesen: Anlage zu §§ 3/)
+    expect(places('Die Anlage zu § 5 Absatz 1 Z 3 entfällt.')).toEqual([whole('Anlage')])
+    // A Litera named behind an owner that ends in a Ziffer: whose Ziffer it was is unclear.
+    refusedFor('In der Anlage zu § 8 Abs. 2 Z 3 wird folgende lit. c angefügt:', /^Bezug einer Anlage nicht gelesen: Anlage zu § 8 Abs. 2 Z 3 … lit\. c$/)
+    refusedFor('In der Anlage zu § 8 Abs. 2 Z 3 wird nach lit. b folgende lit. c eingefügt:', /^Bezug einer Anlage nicht gelesen: Anlage zu § 8 Abs. 2 Z 3 … lit\. b$/)
+  })
+
+  // `parseAddress` reads no „Beilage", so the owner behind it was the place.
+  it('reads no owner as the place where the schedule is one the grammar does not read', () => {
+    refusedFor('In der Beilage zu § 4 Abs. 2 Z 1 wird das Wort "x" durch das Wort "y" ersetzt.', /^Bezug einer Anlage nicht gelesen: Beilage zu § 4/)
+  })
+
+  // ElWOG 2010 heads a schedule „(zu § 4 Z 3 und § 71 Abs. 1)": a Ziffer right
+  // behind an unbracketed „zu § M" may be the owner's. The line cannot tell;
+  // the address carries the owner, and the standing text decides (`lawApply`).
+  it('marks a Ziffer right behind an unbracketed owner as open', () => {
+    expect(parseInstruction('166. Anlage zu § 39b Z 6 lautet:').ops[0]).toMatchObject({ target: { para: 'Anlage', z: '6', level: 'z', ownerZ: '§ 39b' } })
+    expect(parseInstruction('Anlage 2 zu § 4 Z 3 lautet:').ops[0]).toMatchObject({ target: { para: 'Anlage 2', z: '3', ownerZ: '§ 4' } })
+    expect(parseInstruction('In Z 3 der Anlage zu § 4 wird das Wort "x" durch das Wort "y" ersetzt.').ops[0]!).not.toHaveProperty('target.ownerZ')
+    expect(parseInstruction('Die Anlage 2 (zu § 94 Z 2) wird wie folgt geändert:').ops[0]!).not.toHaveProperty('target.ownerZ')
+  })
+})
