@@ -467,7 +467,8 @@ function parseSentence(tail: string): { satz: string | null; satzCount: number }
 const SCHEDULE_NUMBER = String.raw`\d+(?:\.\d+)*[a-z]*|[IVXL]+(?:\.\d+)*`
 const SCHEDULE_LETTERED = String.raw`(?!Z(?![\p{L}\p{N}]))(?:[IVXL]+[a-f]|[A-ZÄÖÜ](?:[\d./][\p{L}\p{N}./]*)?)(?![\p{L}\p{N}])`
 const SCHEDULE_LETTERED_RE = new RegExp(String.raw`^\s+(${SCHEDULE_LETTERED})`, 'u')
-const LETTER_APART_RE = /^\s+\d+(?![\d.])/
+// „Anlage C 4", „an die Stelle der Anlage C 1." — not „Anlage C 1.2".
+const LETTER_APART_RE = /^\s+\d+(?!\d|\.\d)/
 
 /** The lettered designation right behind a schedule's noun („ E", „ A/m1"), without a closing dot, and how far it reaches. */
 function letteredSchedule(rest: string): { id: string; length: number } | null {
@@ -3922,12 +3923,13 @@ const ADDRESS_WORD_RE = new RegExp(`^(?:${ORDINAL_WORD}[rnsm]?|S[äa]tze?s?|Halb
  * (Bäderhygieneverordnung, two drafts, 26.10.2026).
  */
 const SCHEDULE_MENTION_RE = new RegExp(String.raw`(?<![\p{L}])(Anlage|Anhang|Anlagen|Anhänge)(?:e?s|n)?(?![\p{L}])(?:\s+((?:${SCHEDULE_NUMBER})(?:\s*(?:,|und|sowie|bis)\s*(?:${SCHEDULE_NUMBER}))*)(?![\p{L}\p{N}]))?`, 'giu')
-/** A further lettered designation in a list: „A/m1 und A/m2", „A, B und C". */
-const LETTERED_SIBLING_RE = new RegExp(String.raw`^\s*(?:,|und|sowie)\s*(${SCHEDULE_LETTERED})`, 'u')
+/** A further lettered designation in a list: „A/m1 und A/m2", „A, B und C", the end of a run „A bis D". */
+const LETTERED_SIBLING_RE = new RegExp(String.raw`^\s*(?:,|und|sowie|bis)\s*(${SCHEDULE_LETTERED})`, 'u')
 
 /** Every schedule a text names (`SCHEDULE_MENTION_RE`), one designation each; `anchored` reads only one at its start. */
 function scheduleList(text: string, anchored = false): string[] {
-  const out: string[] = []
+  const named: string[] = []
+  const name = (kind: string, id?: string): void => void named.push(id ? `${kind} ${id}` : kind)
   for (const m of text.matchAll(SCHEDULE_MENTION_RE)) {
     if (anchored && m.index !== 0) break
     const kind = /^Anh/.test(m[1]!) ? 'Anhang' : 'Anlage'
@@ -3936,17 +3938,24 @@ function scheduleList(text: string, anchored = false): string[] {
     // reads them (`letteredSchedule`); a run of letters names its ends only.
     let rest = text.slice(m.index + m[0].length)
     const lettered = numbers.length === 0 ? letteredSchedule(rest) : null
+    // „Anlage C 4": a letter with a number apart, which `parseAddress`
+    // refuses; the gate locks the bare word rather than „Anlage C".
+    if (lettered && /^[A-ZÄÖÜ]$/.test(lettered.id) && LETTER_APART_RE.test(rest.slice(lettered.length))) {
+      name(kind)
+      if (anchored) break
+      continue
+    }
     if (lettered) {
-      out.push(`${kind} ${lettered.id}`)
+      name(kind, lettered.id)
       rest = rest.slice(lettered.length)
       for (let s = LETTERED_SIBLING_RE.exec(rest); s; s = LETTERED_SIBLING_RE.exec(rest)) {
-        out.push(`${kind} ${s[1]!.replace(/\.+$/, '')}`)
+        name(kind, s[1]!.replace(/\.+$/, ''))
         rest = rest.slice(s[0].length)
       }
       if (anchored) break
       continue
     }
-    if (numbers.length === 0) out.push(kind)
+    if (numbers.length === 0) name(kind)
     let previous: string | null = null
     let ranged = false
     for (const n of numbers) {
@@ -3956,13 +3965,13 @@ function scheduleList(text: string, anchored = false): string[] {
       }
       // „Anlagen II bis IV": the Roman run too, or III went uncounted.
       const run = ranged && previous !== null ? (expandRange(previous, n[1]!) ?? romanRange(previous, n[1]!)) : null
-      for (const id of run ?? [n[1]!]) out.push(`${kind} ${id}`)
+      for (const id of run ?? [n[1]!]) name(kind, id)
       previous = n[1]!
       ranged = false
     }
     if (anchored) break
   }
-  return out
+  return [...new Set(named)]
 }
 /**
  * A § sign directly behind the noun of an operand — „wird das Zitat § 3

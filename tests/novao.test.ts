@@ -2005,6 +2005,12 @@ describe('a schedule\'s designation read whole (14.12.2026)', () => {
     expect(mentionedUnits('14. Anlage E lautet:')).toEqual(['Anlage E'])
     expect(createdUnits('Nach Anlage A wird folgende Anlage B angefügt:')).toEqual(['Anlage B'])
     expect(mentionedUnits('Anlage A/m1 und A/m2 entfallen.')).toEqual(['Anlage A/m1', 'Anlage A/m2'])
+    // A run of letters names its ends, and what follows it in the list.
+    expect(mentionedUnits('17. Die Anlagen A bis D und G entfallen samt Überschriften.')).toEqual(['Anlage A', 'Anlage D', 'Anlage G'])
+    // A letter with a number apart is no designation the reading can be sure
+    // of: the gate locks the bare schedule word, never „Anlage C".
+    expect(mentionedUnits('4. In Anlage C 4 wird das Wort "a" durch das Wort "b" ersetzt.')).toEqual(['Anlage'])
+    expect(mentionedUnits('2. Die einen Bestandteil dieser Verordnung bildende Anlage C 1 tritt an die Stelle der Anlage C 1.')).toEqual(['Anlage'])
   })
 })
 

@@ -296,7 +296,8 @@ What an entry holds, and the other areas: `docs/decisions.md`.
   Now „Anlage 1.7", „Anhang IV.2", „Anlage E", „Anlage A6", „Anlage A/m1",
   „Anlage B.2" and „Anhang VIIIc" are the designation, in the address, in a
   list of siblings („Anlage A und B") and in what the gate locks
-  (`scheduleList`). A designation that opens with a letter is read by case:
+  (`scheduleList`: a run „Anlagen A bis D und G" names its ends and „G"; a
+  letter with a number apart names the bare word). A designation that opens with a letter is read by case:
   a capital alone or followed by a figure, a dot or a slash, or a Roman
   numeral with one small letter; the words behind the noun („Anlage zu
   § 3", „Anlage Art. II", „Anhang GRUPPE A") and the Ziffer of „In der
