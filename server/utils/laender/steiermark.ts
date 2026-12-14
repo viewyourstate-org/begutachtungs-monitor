@@ -266,9 +266,18 @@ export function readStmkSearch(period: StmkPeriod = CURRENT): Promise<unknown> {
 export interface StmkDraft {
   draft: LandConsultation
   statements: LandStatement[]
+  /** „Stellungnahmen Teil 1" …: several Stellungnahmen in one file (`LandDraftDetail.statementBundles`). */
+  bundles: { label: string; url: string }[]
 }
 
 const STATEMENT_RE = /^Stellungnahmen?\b\s*(?:der\s+|des\s+|von\s+)?/i
+/**
+ * A Beilage that bundles Stellungnahmen: the plural and „Teil", „Stellungnahmen
+ * Teil 1" to „Teil 8" as zip files on the Zweites Deregulierungsgesetz
+ * (14.12.2026). Read as one submitter each until then, every one counted as
+ * a private person without a name.
+ */
+const BUNDLE_RE = /^Stellungnahmen\s+Teil\b/i
 
 interface StmkAttachment {
   uuid: string
@@ -298,8 +307,11 @@ export function parseStmkDraft(json: unknown, ref: string, period: StmkPeriod = 
   const url = stmkDraftUrl(ref, period)
   const documents: LandDocument[] = []
   const statements: LandStatement[] = []
+  const bundles: StmkDraft['bundles'] = []
   for (const { label } of attachmentsOf(json)) {
-    if (STATEMENT_RE.test(label)) {
+    if (BUNDLE_RE.test(label)) {
+      bundles.push({ label, url: `${url}#sammeldatei-${bundles.length + 1}` })
+    } else if (STATEMENT_RE.test(label)) {
       const c = classifySubmitter(label.replace(STATEMENT_RE, ''))
       statements.push({ name: c.kind === 'organisation' ? c.name : null, url: `${url}#stellungnahme-${statements.length + 1}` })
     } else {
@@ -321,6 +333,7 @@ export function parseStmkDraft(json: unknown, ref: string, period: StmkPeriod = 
       active: false,
     },
     statements,
+    bundles,
   }
 }
 

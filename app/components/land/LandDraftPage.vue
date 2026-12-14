@@ -167,7 +167,9 @@ const fristGaps = computed(() => (fristGapRows.value ?? []).flatMap((r) => (r.ga
 const fristGapSourced = computed(() => (fristGapRows.value ?? []).some((r) => !r.gap))
 
 const stationList = computed(() =>
-  draft.value ? landStations(draft.value, data.value?.statements?.length ?? null, data.value?.procedure, data.value?.comparisons) : [])
+  // Files that bundle Stellungnahmen hold an unknown number: the row then says nothing
+  // rather than a count that leaves them out (14.12.2026, `statementBundles`).
+  draft.value ? landStations(draft.value, data.value?.statementBundles?.length ? null : data.value?.statements?.length ?? null, data.value?.procedure, data.value?.comparisons) : [])
 /* Where the bar's comparison links land: the Landtag's is the committee's
    (Oberösterreich) or the way to the Kundmachung (Salzburg). */
 const comparisonAnchors = computed(() => ({
@@ -471,6 +473,7 @@ useSeoMeta({ ogTitle: () => draft.value?.title ?? 'Entwurf', ogType: 'article' }
           :statements-url="detail.statementsUrl"
           :statements-gap="detail.statementsGap"
           :statements-elsewhere="detail.statementsElsewhere ?? null"
+          :statement-bundles="detail.statementBundles ?? []"
           :active="detail.draft.active || !!detail.draft.fristUnknown"
           :publication-note="publicationNote"
           :land-name="landName"

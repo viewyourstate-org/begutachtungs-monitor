@@ -72,6 +72,8 @@ export const LAND_GAP_ROWS_DE = {
   lgblNumberNotFound: 'die Nummer des Landesgesetzblatts fand der Monitor im Verzeichnis des Landtags nicht.',
   tguNotFound: 'der Monitor fand sie unter den Dokumenten zu diesem Entwurf nicht.',
   statementsNotPublished: 'die Stellungnahmen zu diesem Entwurf.',
+  /** After „Nicht im Monitor:", before the files' links. */
+  statementBundles: (n: number) => `${n === 1 ? 'eine Datei' : `${n} Dateien`} des Landes mit weiteren Stellungnahmen, gesammelt; wie viele darin stehen und wer sie eingebracht hat, liest der Monitor nicht:`,
 } as const
 const DE = LAND_GAP_ROWS_DE
 

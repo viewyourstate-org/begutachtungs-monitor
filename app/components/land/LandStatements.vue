@@ -42,6 +42,8 @@ const props = defineProps<{
   statementsGap?: string | null
   /** Where the Land publishes them, as a row of a frame (`LandDraftDetail.statementsElsewhere`), in place of `statementsGap`. */
   statementsElsewhere?: { before: string; label: string; href: string; after: string } | null
+  /** Files of the Land that bundle Stellungnahmen (`LandDraftDetail.statementBundles`): named, never counted. */
+  statementBundles: { label: string; url: string }[]
   /** The Begutachtung still runs: „noch keine" rather than „keine". */
   active: boolean
   /** The Land's rule for publishing, where it states one. */
@@ -128,13 +130,14 @@ const shownAs = computed<StatementsShown>(() => {
     <!-- On the list's own sheet (16.11.2026), as the Bund's empty states
          (`RvStatements`): the card that would hold the rows holds the
          sentence, and the Land's publication rule under it. -->
-    <ListBox v-else-if="!shownAs.statements.length">
+    <!-- Bundles alone are no „keine veröffentlicht": their note below says what there is. -->
+    <ListBox v-else-if="!shownAs.statements.length && !statementBundles.length">
       <ListBoxNotice
         :title="active ? 'Bisher keine veröffentlicht' : 'Das Land hat zu diesem Entwurf keine Stellungnahmen veröffentlicht'"
         :description="publicationNote ?? undefined"
       />
     </ListBox>
-    <template v-else>
+    <template v-else-if="shownAs.statements.length">
       <!-- No text above the sheet: the tabs carry the counts, and the Land's
            publication rule only explains an empty list (23.10.2026). -->
       <ListBox class="@container/list mt-4">
@@ -174,5 +177,13 @@ const shownAs = computed<StatementsShown>(() => {
         <ExternalLink v-if="statementsUrl" :href="statementsUrl" class="link-muted">Alle beim Land ansehen</ExternalLink>
       </SectionCredits>
     </template>
+    <!-- Several Stellungnahmen in one file (Steiermark, 14.12.2026): named with their
+         links, never opened and so never counted (`statementBundles`). -->
+    <GapNote v-if="shownAs.kind === 'list' && statementBundles.length" kind="outOfScope" class="mt-3 text-sm text-ink-secondary">
+      {{ LAND_GAP_ROWS_DE.statementBundles(statementBundles.length) }}
+      <template v-for="(b, i) in statementBundles" :key="b.url">
+        <ExternalLink :href="b.url" class="link-inline">{{ b.label }}</ExternalLink>{{ i < statementBundles.length - 1 ? ', ' : '.' }}
+      </template>
+    </GapNote>
   </PageSubsection>
 </template>

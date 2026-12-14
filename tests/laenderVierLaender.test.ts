@@ -326,6 +326,17 @@ describe('Steiermark', () => {
     expect(JSON.stringify(draft)).not.toContain('Muster')
   })
 
+  it('sets files that bundle Stellungnahmen apart: one private person, not nine (14.12.2026)', () => {
+    const other = '94033248-0d80-41f9-a9e5-708aa66e43c7'
+    const draft = parseStmkDraft(json('steiermark-api-94033248-2026-12-14.json'), other)!
+    // Read off the answer: one „Stellungnahme DI …" and „Stellungnahmen Teil 1" to „Teil 8", zip files.
+    expect(draft.statements).toEqual([{ name: null, url: `https://pallast2.stmk.gv.at/pallast-p/pub/document?ref=${other}#stellungnahme-1` }])
+    expect(draft.bundles.map((b) => b.label)).toEqual([1, 2, 3, 4, 5, 6, 7, 8].map((n) => `Stellungnahmen Teil ${n}`))
+    expect(new Set(draft.bundles.map((b) => b.url)).size).toBe(8)
+    // A bundle is no document of the draft either: never fetched through the document route.
+    expect(draft.draft.documents.map((d) => d.title)).not.toContain('Stellungnahmen Teil 1')
+  })
+
   it('reads a Beilage\'s bytes from the list of signed numbers PALLAST sends, and never fetches a Stellungnahme', async () => {
     // The Seveso draft's Versendeschreiben as the interface answered it (07.12.2026), cut to its first bytes.
     const answer = json('steiermark-api-beilage-569af1a4-2026-12-07.json') as { data: number[] }
