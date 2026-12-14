@@ -838,8 +838,9 @@ den er betrifft; eine belegte Lücke macht „teilweise", ohne Schwelle. Für
 die Textgegenüberstellung zählen ändernde Entwürfe. Damit: Oberösterreich
 55 von 61 ändernden Gesetzesentwürfen (ohne: 16039, auch nicht im PDF;
 16121 ist ein neues Gesetz und kein Gegenbeispiel), Tirol ohne bei
-841/2026, der Bund 93 von 116 ändernden Entwürfen der XXVIII. GP (ohne:
-das Bäderhygienegesetz, Ausbildungsordnungen; gezählt an den Antworten der
+841/2026, der Bund 93 von 116 ändernden Entwürfen der XXVIII. GP, die ohne
+Ministerialentwurf im RIS stehen, meist Verordnungen (ohne: das
+Bäderhygienegesetz, Ausbildungsordnungen; gezählt an den Antworten der
 eigenen Website zu jedem Eintrag) — alle drei „teilweise". Steiermark
 bleibt „veröffentlicht", mit beiden Formen in den Worten. Die Zählung von
 1.687 aus 4.627 hatte neue Gesetze und Verordnungen mitgezählt, die keine
