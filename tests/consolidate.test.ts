@@ -468,7 +468,17 @@ describe('consolidate — a label RIS returns two documents under (14.12.2026)',
     const fetched: string[] = []
     const r = await consolidate(who, blocks, '2026-01-01', { ...sources(rows), resolveLaw: async () => law, paragraphXml: async (ref) => (fetched.push(ref.nor), PARA_5) })
     expect(r.paragraphs).toEqual([])
-    expect(r.withheld.map((w) => [w.id, w.cause])).toEqual([['5', 'nicht-lesbar']])
+    expect(r.withheld.map((w) => [w.id, w.cause])).toEqual([['5', 'nummer-zweifach']])
     expect(fetched).toEqual([])
+  })
+
+  it('keeps „des Anhangs" unnamed where one of the law\'s two schedules is shared', async () => {
+    const blocks = draft(artikel('1', I, '<absatz typ="novao1">1. In Z 1 des Anhangs wird das Wort &bdquo;Zwei&ldquo; durch das Wort &bdquo;Drei&ldquo; ersetzt.</absatz>'))
+    const anl = { ...LAW.paragraphs['§ 5']!, nor: 'NORA1', label: 'Anl. 1', id: '1' }
+    const law: KonsLawAtDate = { ...LAW, paragraphs: { 'Anl. 1': anl }, shared: ['Anl. 2'] }
+    const fetched: string[] = []
+    const r = await consolidate(who, blocks, '2026-01-01', { ...sources([pair(I, 'Z 1 Zwei', 'Z 1 Drei', 'Anl.')]), resolveLaw: async () => law, paragraphXml: async (ref) => (fetched.push(ref.nor), PARA_5) })
+    expect(fetched).toEqual([])
+    expect(r.paragraphs).toEqual([])
   })
 })

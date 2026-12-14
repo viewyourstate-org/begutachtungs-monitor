@@ -16,6 +16,7 @@ import {
   REASON_NO_SUCH_PARAGRAPH,
   REASON_NOTHING_TO_COMPARE,
   REASON_NOT_REPRESENTABLE,
+  REASON_SHARED_LABEL,
   REASON_RENUMBERED,
   REASON_TOO_LONG,
   REASON_TOO_SHORT,
@@ -403,7 +404,45 @@ describe('verifyAnnex', () => {
       return law && { ...law, shared: ['§ 9'] }
     } })
     expect(check.verdicts['#§ 9.']).toBe('unchecked')
-    expect(notRunReason(check)).toBe(REASON_NOT_REPRESENTABLE)
+    expect(notRunReason(check)).toBe(REASON_SHARED_LABEL)
+  })
+
+  it('asks no history for a § whose label RIS returns two documents under (14.12.2026)', async () => {
+    const rows = [row({ gld: '§ 9.', para: '§ 9.', current: PROSE, proposed: `${PROSE} Neu.` })]
+    const sources = fakeSources({ 'BGBl. I 1/2020': { '§ 1': PROSE } })
+    const resolve = sources.resolveLaw
+    let asked = 0
+    const check = await verifyAnnex(rows, draft(), { ...sources, paragraphAcrossGap: async () => (asked++, null), resolveLaw: async (...args) => {
+      const law = await resolve(...args)
+      return law && { ...law, shared: ['§ 9'] }
+    } })
+    expect(asked).toBe(0)
+    expect(notRunReason(check)).toBe(REASON_SHARED_LABEL)
+  })
+
+  it('files a bare § key whose only „Art. N § M" source is shared as shared, not as missing (14.12.2026)', async () => {
+    // A law RIS files as „Art. 1 § M" throughout: the annex cites „§ 9", and
+    // the bare key comes from „Art. 1 § 9", which RIS returned twice.
+    const rows = [row({ gld: '§ 9.', para: '§ 9.', current: PROSE })]
+    const sources = fakeSources({ 'BGBl. I 1/2020': { 'Art. 1 § 1': PROSE } })
+    const resolve = sources.resolveLaw
+    const check = await verifyAnnex(rows, draft(), { ...sources, resolveLaw: async (...args) => {
+      const law = await resolve(...args)
+      return law && { ...law, shared: ['Art. 1 § 9'] }
+    } })
+    expect(check.uncheckedReasons['#§ 9.']).toBe(REASON_SHARED_LABEL)
+  })
+
+  it('takes no bare § key from one Artikel where a shared label holds the number under another (14.12.2026)', async () => {
+    const rows = [row({ gld: '§ 9.', para: '§ 9.', current: PROSE })]
+    const sources = fakeSources({ 'BGBl. I 1/2020': { 'Art. 1 § 9': PROSE } })
+    const resolve = sources.resolveLaw
+    const check = await verifyAnnex(rows, draft(), { ...sources, resolveLaw: async (...args) => {
+      const law = await resolve(...args)
+      return law && { ...law, shared: ['Art. 2 § 9'] }
+    } })
+    expect(check.verdicts['#§ 9.']).toBe('unchecked')
+    expect(check.uncheckedReasons['#§ 9.']).toBe(REASON_NO_SUCH_PARAGRAPH)
   })
 
   it('says the draft inserts a § RIS does not hold, where the draft prints it under an inserting instruction', async () => {

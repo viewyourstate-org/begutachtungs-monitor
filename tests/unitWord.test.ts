@@ -25,7 +25,7 @@ import type { LesefassungCause } from '#shared/utils/annexOutcomes'
  */
 const CAUSES: LesefassungCause[] = [
   'verweigert', 'unplausibel', 'nicht-geladen', 'kein-anhang', 'anhang-schweigt', 'anhang-fremd', 'anhang-widerspricht', 'gesetz-unbekannt',
-  'nummer-doppelt', 'nicht-im-ris', 'nicht-lesbar', 'zu-lang', 'entfaellt', 'anhang-ungeteilt', 'neu-erlassen', 'nicht-gefunden',
+  'nummer-doppelt', 'nummer-zweifach', 'nicht-im-ris', 'nicht-lesbar', 'zu-lang', 'entfaellt', 'anhang-ungeteilt', 'neu-erlassen', 'nicht-gefunden',
 ]
 
 describe('the sentences of the Lesefassung, by unit', () => {
@@ -40,6 +40,7 @@ describe('the sentences of the Lesefassung, by unit', () => {
       'Unser Ergebnis und die Beilage stimmen hier nicht überein.',
       'Das geänderte Gesetz fanden wir im RIS nicht eindeutig.',
       'Die Nummer steht im geänderten Gesetz mehrmals, in verschiedenen Artikeln.',
+      'Das RIS führt unter dieser Nummer für diesen Tag zwei verschiedene Texte; welchen der Entwurf ändert, lässt sich nicht sagen.',
       'Diesen Paragraphen fanden wir im geltenden Text im RIS nicht.',
       'Das RIS führt diesen Paragraphen in einer Form, die wir nicht lesen können, etwa als Tabelle.',
       'Der Paragraph ist zu lang für unseren Vergleich.',
@@ -68,6 +69,7 @@ describe('the sentences of the Lesefassung, by unit', () => {
       'Unser Ergebnis und die Beilage stimmen hier nicht überein.',
       'Das geänderte Gesetz fanden wir im RIS nicht eindeutig.',
       'Die Nummer steht im geänderten Gesetz mehrmals, in verschiedenen Artikeln.',
+      'Das RIS führt unter dieser Nummer für diesen Tag zwei verschiedene Texte; welchen der Entwurf ändert, lässt sich nicht sagen.',
       'Diesen Artikel fanden wir im geltenden Text im RIS nicht.',
       'Das RIS führt diesen Artikel in einer Form, die wir nicht lesen können, etwa als Tabelle.',
       'Der Artikel ist zu lang für unseren Vergleich.',

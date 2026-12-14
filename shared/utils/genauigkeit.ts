@@ -1006,6 +1006,7 @@ export type FunnelGroup = 'geltend' | 'anweisung' | 'pruefung' | 'beilage' | 'ni
 export const FUNNEL_GROUP_OF: Record<ConsolidatedWithheldCause, FunnelGroup> = {
   'gesetz-unbekannt': 'geltend',
   'nummer-doppelt': 'geltend',
+  'nummer-zweifach': 'geltend',
   'nicht-im-ris': 'geltend',
   'nicht-lesbar': 'geltend',
   'nicht-geladen': 'geltend',

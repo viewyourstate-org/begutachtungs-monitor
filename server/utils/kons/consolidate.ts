@@ -460,7 +460,8 @@ export async function consolidate(
     // which only a law with exactly one can mean („Z 1 lit. n des
     // Anhangs"). Here the law's labels are known, so this is the place that
     // answers it — and it answers nothing where the law has several.
-    const schedules = Object.keys(law.paragraphs).filter((label) => isSchedule(label))
+    // A schedule RIS returned two documents for is one of the law's too.
+    const schedules = [...Object.keys(law.paragraphs), ...(law.shared ?? [])].filter((label) => isSchedule(label))
     if (labelOf.get('Anl.') === 'Anl.' && schedules.length === 1) labelOf.set('Anl.', anlageLabelKey(schedules[0]!))
     // A Verordnung numbered by Kapitel is filed without the point („§ 601a"
     // for § 6.01a, 707EA278): asked for under its own label, none of its §§
@@ -580,7 +581,7 @@ export async function consolidate(
       const held: ConsolidatedWithheld[] = []
       // A § whose standing text is not RIS's answer for the day
       // (`standingOnDay`): said at it, shown or withheld, wherever that text
-      // was read — not for a § never fetched (`nicht-geladen`, `nummer-doppelt`).
+      // was read — not for a § never fetched (`nicht-geladen`, `nummer-doppelt`, `nummer-zweifach`).
       const later = laterAmendments(law, asOf)
       const shared = new Set((law.shared ?? []).map(anlageLabelKey))
       const laterOf = (id: string): { laterAmendment?: ConsolidatedLaterAmendment } => {
@@ -588,7 +589,7 @@ export async function consolidate(
         return hit ? { laterAmendment: hit } : {}
       }
       const hold = (id: string, cause: ConsolidatedWithheldCause): void => {
-        held.push({ id, annexLaw: annexLawOf(w), cause, ...(cause === 'nicht-geladen' || cause === 'nummer-doppelt' ? {} : laterOf(id)) })
+        held.push({ id, annexLaw: annexLawOf(w), cause, ...(cause === 'nicht-geladen' || cause === 'nummer-doppelt' || cause === 'nummer-zweifach' ? {} : laterOf(id)) })
       }
       for (const id of addressed) {
         if (w.doubled.has(id)) {
@@ -600,7 +601,7 @@ export async function consolidate(
         // and the draft is applied to neither. Said before the engine's
         // word, which would blame the instruction for the missing text.
         if (shared.has(labelOf.get(id)!)) {
-          hold(id, 'nicht-lesbar')
+          hold(id, 'nummer-zweifach')
           continue
         }
         // Our own ceiling first: a document we never fetched is not a refusal

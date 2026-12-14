@@ -73,6 +73,8 @@ const CAUSE_TEXT: Record<LesefassungCause, (u: UnitWordDe, all: string) => strin
   'anhang-widerspricht': () => 'Unser Ergebnis und die Beilage stimmen hier nicht überein.',
   'gesetz-unbekannt': () => 'Das geänderte Gesetz fanden wir im RIS nicht eindeutig.',
   'nummer-doppelt': () => 'Die Nummer steht im geänderten Gesetz mehrmals, in verschiedenen Artikeln.',
+  // 14.12.2026, wording by the maintainer: RIS returned two documents for the day under the label.
+  'nummer-zweifach': () => 'Das RIS führt unter dieser Nummer für diesen Tag zwei verschiedene Texte; welchen der Entwurf ändert, lässt sich nicht sagen.',
   'nicht-im-ris': (u) => `Diesen ${u.oblique} fanden wir im geltenden Text im RIS nicht.`,
   'nicht-lesbar': (u) => `Das RIS führt diesen ${u.oblique} in einer Form, die wir nicht lesen können, etwa als Tabelle.`,
   'zu-lang': (u) => `Der ${u.nominative} ist zu lang für unseren Vergleich.`,

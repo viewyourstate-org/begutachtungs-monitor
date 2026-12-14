@@ -104,8 +104,10 @@ What an entry holds, and the other areas: `docs/decisions.md`.
   `fileByLabel` and `KonsLawAtDate.shared` in `ris/konsLaw.ts`). The read
   of a law on a day kept „the first RIS returns" per label, and the
   Lesefassung, the annex check and the § names took its text. Over the
-  6,679 point-in-time answers of the harness cache, 79 labels of 41 laws
-  carry two or more documents: transitional Artikel of several Novellen,
+  6,679 point-in-time answers of the harness cache, at least 79 labels of
+  41 laws carry two or more documents (counted within one answer page; a
+  label whose documents fall on two pages is not counted):
+  transitional Artikel of several Novellen,
   each filed as „Art. 1" of the law (the Bankwesengesetz 23 of them), two
   versions of a § in force on one day (ASVG § 615 on 10.08.2004, the
   CBCR-Veröffentlichungsgesetz § 18 on the day one ends and the next
@@ -113,15 +115,20 @@ What an entry holds, and the other areas: `docs/decisions.md`.
   the Sparkassengesetz's Anlage is one document (entry „A § of a schedule
   is refused and named"). Now such a label is no key of `paragraphs` and
   stands in `shared`; one document returned twice stays one. The
-  Lesefassung withholds the § as `nicht-lesbar` without fetching it,
-  before the engine's word, which would blame the instruction; the annex
-  check leaves it unchecked as not comparable, not as a § RIS lacks; the §
-  names have none for it. Keeping both apart was not chosen: nothing in
-  the label tells which one an instruction means. A new cause with its own
-  sentence was not chosen either: „in einer Form, die wir nicht lesen
-  können" is true of it, and a new sentence is copy for the maintainer.
-  Both annex paths unchanged: no draft of the measured window addresses
-  such a label.
+  Lesefassung withholds the § with a cause of its own, `nummer-zweifach`
+  („Das RIS führt unter dieser Nummer für diesen Tag zwei verschiedene
+  Texte; welchen der Entwurf ändert, lässt sich nicht sagen.", wording by
+  the maintainer, funnel group `geltend`), without fetching it and before
+  the engine's word, which would blame the instruction. A shared schedule
+  counts among the law's schedules, so a bare „des Anhangs" stays
+  unresolved where one of two is shared. The annex check leaves the §
+  unchecked with `REASON_SHARED_LABEL`, not as a § RIS lacks, and before
+  it would read the law's history for it; a bare „§ N" whose „Art. M § N"
+  is shared is filed as shared, and a shared label counts when it decides
+  whether a bare key names one Artikel's § at all. The § names have none
+  for it. Keeping both apart was not chosen: nothing in the label tells
+  which one an instruction means. Both annex paths unchanged: no draft of
+  the measured window addresses such a label.
 
 ## The engine
 
@@ -421,9 +428,14 @@ What an entry holds, and the other areas: `docs/decisions.md`.
   whole Anlage. Reading the § into the address was not chosen: the
   standing text has no key for it. RIS files the Anlage as one document
   („Anl. 1"), its §§ inside it, and the tree reads them as one run of
-  Absätze. So a § followed by „der Anlage …" or „des Anhangs …", and a
-  schedule followed by „in § N", refuse the clause up to the operand's
-  noun, with the § and the schedule named. Over the 97,093 lines of the
+  Absätze. So a § followed by „der Anlage …", „des Anhangs …" or „der
+  Beilage …", with only the units below it between (Absatz, Ziffer,
+  Litera, a sentence, an Einleitungsteil, „Abs. 1 und 2"), and a schedule
+  followed by „in § N", refuse the clause up to the operand's noun, with
+  the § and the schedule named. A § and a schedule coordinated („In § 4
+  sowie der Anlage", „In der Anlage 2 und in § 5 Abs. 3") are two places
+  and stay read as before; the first version of the rule refused them, and
+  none occurs in the cache. Over the 97,093 lines of the
   harness cache, 30 moved: 25 are refused that were read on a wrong place
   (21 of the Sparkassengesetz, 3 of Salzburg's „§ 4 Abs 2 der Anlage", one
   „In Anlage 1 wird in § 68-Ü" of a Prüfungsordnung), 5 refused already now

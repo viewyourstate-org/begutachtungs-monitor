@@ -184,7 +184,8 @@ export interface KonsLawAtDate {
  * transitional „Art. 1" of the law (the Bankwesengesetz 23 of them). The
  * read kept the first RIS returned, and the Lesefassung, the annex check and
  * the § names took its text, whichever it was: over the point-in-time
- * answers of the harness cache, 79 labels of 41 laws. One document RIS
+ * answers of the harness cache, at least 79 labels of 41 laws (counted
+ * within one answer page). One document RIS
  * returns twice is one document.
  */
 function fileByLabel(paragraphs: Record<string, KonsParagraphRef>, shared: Set<string>, p: KonsParagraphRef): void {

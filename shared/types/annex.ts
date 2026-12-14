@@ -27,9 +27,11 @@ export type ConsolidatedWithheldCause =
   | 'gesetz-unbekannt'
   /** Two §§ of one Artikel share a number under different Artikel of the standing law (`addressedLabels`). */
   | 'nummer-doppelt'
+  /** RIS returned two documents for the day under the §'s label, and neither is the one (`KonsLawAtDate.shared`, 14.12.2026). */
+  | 'nummer-zweifach'
   /** The standing law in RIS carries no such §, and the draft does not create it either. */
   | 'nicht-im-ris'
-  /** RIS carries the § in a form we cannot read — a table, a document without XML, or two documents under its label for the day (`KonsLawAtDate.shared`). */
+  /** RIS carries the § in a form we cannot read — a table, or a document without XML. */
   | 'nicht-lesbar'
   /** The word diff is too long to compute (`diffTokens` → null). */
   | 'zu-lang'

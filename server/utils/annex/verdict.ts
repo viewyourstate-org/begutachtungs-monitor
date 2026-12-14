@@ -292,6 +292,13 @@ export const REASON_AMENDING_ACT = 'das geänderte Gesetz ist selbst ein Änderu
  * a dozen Absätze „(2)", one per Tarifpost of the Gebührengesetz — stays
  * unloaded, because there is no telling which „Abs. 2" an instruction means.
  */
+/**
+ * RIS returned two documents for the day under the label of the §
+ * (`KonsLawAtDate.shared`, 14.12.2026): it holds the §, but neither text is
+ * the one, so the rows have no standing text to be held against, and they
+ * are not the draft's own either. Wording by the maintainer.
+ */
+export const REASON_SHARED_LABEL = 'das RIS führt unter dieser Nummer zwei verschiedene Texte, und welchen die Beilage meint, lässt sich nicht sagen'
 export const REASON_NOT_REPRESENTABLE = 'der geltende Paragraph ist im RIS nicht eindeutig gegliedert und so nicht vergleichbar'
 export const REASON_CEILING = 'die Beilage nennt mehr Paragraphen, als in einer Anfrage geprüft werden können'
 export const REASON_TOO_SHORT = 'die gezeigten Änderungen tragen zu wenig Text für einen Abgleich'
@@ -409,8 +416,8 @@ function indexOf(law: KonsLawAtDate): LawIndex {
     // not shown yet.
     if (key !== null && !paragraphs.has(key)) paragraphs.set(key, ref)
   }
-  addBareParagraphKeys(paragraphs)
   const shared = new Set((law.shared ?? []).flatMap((label) => designationKey(label) ?? []))
+  addBareParagraphKeys(paragraphs, shared)
   return { law, paragraphs, shared }
 }
 
@@ -433,17 +440,27 @@ const NO_STANDING: StandingText = { text: '', heading: '' }
  * The test is the whole law, not the one §: no plain „§ N" label besides
  * § 0, and no § number under two Artikel. Then a bare key names exactly one
  * provision. Added only where the exact key is absent, so it never shadows one.
+ *
+ * The labels RIS returned two documents under (`shared`) count as the law's
+ * for this test (14.12.2026): a shared „Art. 2 § 9" beside „Art. 1 § 9"
+ * makes „§ 9" a number under two Artikel, and a bare key whose source is
+ * shared is filed as shared, not read as a § RIS lacks.
  */
-function addBareParagraphKeys(paragraphs: Map<string, KonsParagraphRef>): void {
-  const bare = new Map<string, KonsParagraphRef>()
-  for (const [key, ref] of paragraphs) {
+function addBareParagraphKeys(paragraphs: Map<string, KonsParagraphRef>, shared: Set<string>): void {
+  const bare = new Map<string, KonsParagraphRef | null>()
+  const sources: [string, KonsParagraphRef | null][] = [...paragraphs, ...[...shared].map((key): [string, null] => [key, null])]
+  for (const [key, ref] of sources) {
     if (key.startsWith('§ ') && key !== '§ 0') return
     const m = ARTICLE_PARAGRAPH_KEY_RE.exec(key)
     if (!m) continue
     if (bare.has(m[1]!)) return
     bare.set(m[1]!, ref)
   }
-  for (const [key, ref] of bare) if (!paragraphs.has(key)) paragraphs.set(key, ref)
+  for (const [key, ref] of bare) {
+    if (paragraphs.has(key) || shared.has(key)) continue
+    if (ref) paragraphs.set(key, ref)
+    else shared.add(key)
+  }
 }
 
 /**
@@ -694,8 +711,13 @@ export async function verifyAnnex(
     if (typeof index === 'string') return index === REASON_NO_AMENDING ? draftOnly(groupKey, group, index) : skip(groupKey, index)
     const key = designationKey(group.para)
     if (key === null) return skip(groupKey, REASON_UNREADABLE_DESIGNATION)
+    const direct = index.paragraphs.get(key)
+    // RIS holds the §, under a label it returned two documents under: no
+    // standing text to hold the rows against, and not the draft's own.
+    // Asked before the history, which would read the law for nothing.
+    if (!direct && index.shared.has(key)) return skip(groupKey, REASON_SHARED_LABEL)
     const ref =
-      index.paragraphs.get(key) ??
+      direct ??
       (group.rows.some(isDisplayedChange) && sources.paragraphAcrossGap
         ? await sources.paragraphAcrossGap(index.law.gesetzesnummer, key, asOf)
         : undefined)
@@ -707,9 +729,6 @@ export async function verifyAnnex(
     // An unattributed row reads its law as `insertedByDraft` does.
     const lawKey = group.law ?? (amending.length === 1 ? amending[0]!.key : null)
     if (!ref && bags.aliases?.get(lawKey)?.has(key)) return skip(groupKey, REASON_RENUMBERED)
-    // RIS holds the §, under a label it returned two documents under: no
-    // standing text to hold the rows against, and not the draft's own.
-    if (!ref && index.shared.has(key)) return skip(groupKey, REASON_NOT_REPRESENTABLE)
     if (!ref) return draftOnly(groupKey, group, insertedByDraft(group.law).has(key) ? REASON_INSERTED_BY_DRAFT : REASON_NO_SUCH_PARAGRAPH)
     const standing = await sources.standingText(ref)
     if (standing === null) return skip(groupKey, REASON_NOT_REPRESENTABLE)
