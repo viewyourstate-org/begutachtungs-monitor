@@ -129,6 +129,17 @@ describe('what the rail and the sections share', () => {
   })
 })
 
+describe('files that bundle Stellungnahmen (Steiermark, 14.12.2026)', () => {
+  const d = { ...draft(undefined), active: false }
+  const begutachtung = (statements: number | null, bundles: number) => landStations(d, statements, null, [], bundles)[1]!.facts
+  it('are named beside the count, never added to it, and are no „keine"', () => {
+    expect(begutachtung(1, 8)).toContain('1 Stellungnahme und 8 Sammeldateien veröffentlicht')
+    expect(begutachtung(0, 1)).toContain('1 Sammeldatei veröffentlicht')
+    expect(begutachtung(3, 0)).toContain('3 Stellungnahmen veröffentlicht')
+    expect(begutachtung(0, 0)).toContain('keine veröffentlicht')
+  })
+})
+
 describe('a draft without a Frist', () => {
   const base = { ...draft(undefined), active: false, deadline: null }
   it('where the Land publishes none (Tirol): in Begutachtung, the step current', () => {

@@ -266,18 +266,20 @@ export function readStmkSearch(period: StmkPeriod = CURRENT): Promise<unknown> {
 export interface StmkDraft {
   draft: LandConsultation
   statements: LandStatement[]
-  /** „Stellungnahmen Teil 1" …: several Stellungnahmen in one file (`LandDraftDetail.statementBundles`). */
-  bundles: { label: string; url: string }[]
+  /** How many Beilagen hold several Stellungnahmen in one file (`LandDraftDetail.statementBundles`). */
+  bundles: number
 }
 
 const STATEMENT_RE = /^Stellungnahmen?\b\s*(?:der\s+|des\s+|von\s+)?/i
 /**
- * A Beilage that bundles Stellungnahmen: the plural and „Teil", „Stellungnahmen
+ * A Beilage that bundles Stellungnahmen, its label nothing but that: „Stellungnahmen
  * Teil 1" to „Teil 8" as zip files on the Zweites Deregulierungsgesetz
- * (14.12.2026). Read as one submitter each until then, every one counted as
- * a private person without a name.
+ * (14.12.2026), and the same with „Stellungnahme Teil", a bare number or a range
+ * („Stellungnahmen 1-20"). Read as one submitter each until then, every one
+ * counted as a private person without a name. Anything after the part — a
+ * name — leaves the label to `classifySubmitter`, as a single Stellungnahme.
  */
-const BUNDLE_RE = /^Stellungnahmen\s+Teil\b/i
+const BUNDLE_RE = /^Stellungnahmen?\s+Teil\s*\d+\s*$|^Stellungnahmen(?:\s+\d+(?:\s*[-–]\s*\d+)?)?\s*$/i
 
 interface StmkAttachment {
   uuid: string
@@ -307,10 +309,10 @@ export function parseStmkDraft(json: unknown, ref: string, period: StmkPeriod = 
   const url = stmkDraftUrl(ref, period)
   const documents: LandDocument[] = []
   const statements: LandStatement[] = []
-  const bundles: StmkDraft['bundles'] = []
+  let bundles = 0
   for (const { label } of attachmentsOf(json)) {
     if (BUNDLE_RE.test(label)) {
-      bundles.push({ label, url: `${url}#sammeldatei-${bundles.length + 1}` })
+      bundles++
     } else if (STATEMENT_RE.test(label)) {
       const c = classifySubmitter(label.replace(STATEMENT_RE, ''))
       statements.push({ name: c.kind === 'organisation' ? c.name : null, url: `${url}#stellungnahme-${statements.length + 1}` })

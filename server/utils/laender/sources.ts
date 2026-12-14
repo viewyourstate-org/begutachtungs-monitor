@@ -1082,7 +1082,7 @@ const steiermark: LandReader = {
       statements: parsed.statements,
       statementsUrl: parsed.draft.url,
       statementsGap: null,
-      ...(parsed.bundles.length ? { statementBundles: parsed.bundles } : {}),
+      ...(parsed.bundles ? { statementBundles: parsed.bundles } : {}),
       // The Landtag's page names no address: the Land's cover letter does.
       filing: { kind: 'document', in: hasLetter ? 'im Versendeschreiben unter den Dokumenten' : 'in den Dokumenten des Landes' },
       summary: null,

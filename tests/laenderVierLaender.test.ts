@@ -331,10 +331,22 @@ describe('Steiermark', () => {
     const draft = parseStmkDraft(json('steiermark-api-94033248-2026-12-14.json'), other)!
     // Read off the answer: one „Stellungnahme DI …" and „Stellungnahmen Teil 1" to „Teil 8", zip files.
     expect(draft.statements).toEqual([{ name: null, url: `https://pallast2.stmk.gv.at/pallast-p/pub/document?ref=${other}#stellungnahme-1` }])
-    expect(draft.bundles.map((b) => b.label)).toEqual([1, 2, 3, 4, 5, 6, 7, 8].map((n) => `Stellungnahmen Teil ${n}`))
-    expect(new Set(draft.bundles.map((b) => b.url)).size).toBe(8)
+    expect(draft.bundles).toBe(8)
     // A bundle is no document of the draft either: never fetched through the document route.
     expect(draft.draft.documents.map((d) => d.title)).not.toContain('Stellungnahmen Teil 1')
+  })
+
+  it('takes only a bare label for a bundle: anything after the part goes to the classifier, a name never to the page', () => {
+    const doc = json('steiermark-api-94033248-2026-12-14.json') as { attachments: { label: string }[] }
+    const relabel = (label: string) => ({ ...doc, attachments: [{ ...doc.attachments[0]!, label }] })
+    const other = '94033248-0d80-41f9-a9e5-708aa66e43c7'
+    for (const label of ['Stellungnahmen Teil 3', 'Stellungnahme Teil 2', 'Stellungnahmen 1-20', 'Stellungnahmen']) {
+      expect(parseStmkDraft(relabel(label), other)!.bundles, label).toBe(1)
+    }
+    const named = parseStmkDraft(relabel('Stellungnahmen Teil 2 Maria Muster'), other)!
+    expect(named.bundles).toBe(0)
+    expect(named.statements).toEqual([{ name: null, url: expect.any(String) }])
+    expect(JSON.stringify(named)).not.toContain('Muster')
   })
 
   it('reads a Beilage\'s bytes from the list of signed numbers PALLAST sends, and never fetches a Stellungnahme', async () => {

@@ -256,7 +256,12 @@ What an entry holds, and the other areas: `docs/decisions.md`.
   `ref`, so numbers and links stayed. The Frist is `datEvaluation`, left
   out by mistake on 07.12.2026 and delivered with the interface's next
   version (3 of 3 drafts read on 14.12.2026, one of the XVII. GP; a
-  recorded answer is the fixture). A draft of the XIX. GP that comes
+  recorded answer is the fixture). A Beilage labelled only „Stellungnahmen Teil N"
+  (a number, a range, the bare plural) bundles several Stellungnahmen
+  (zip files, 14.12.2026): it is counted as a file, never as a submitter,
+  never opened, and the page names it in the list's head or, alone, in
+  the rows' place (`statementBundles`); a label with anything after the
+  part goes to `classifySubmitter` as a single Stellungnahme. A draft of the XIX. GP that comes
   without it is `fristUnknown`, a closed period's keeps the
   Frist stored from the web pages (`stmkPastStore.ts`) or is closed with
   its period. The search names no count and will not (its shape is fixed

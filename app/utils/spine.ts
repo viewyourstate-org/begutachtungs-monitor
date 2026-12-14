@@ -1901,19 +1901,25 @@ function searchedRow(
  * Begutachtung, the Landtag the committee's (Oberösterreich) or the way to
  * the Kundmachung (Salzburg). `statementCount` is the Land's published
  * Stellungnahmen; null where the Land publishes none or its page could not
- * be read — then the row says nothing rather than „keine".
+ * be read — then the row says nothing rather than „keine". `bundleCount` the
+ * Land's files that bundle Stellungnahmen (`LandDraftDetail.statementBundles`,
+ * 14.12.2026): named beside the count, never added to it.
  */
 export function landStations(
   d: Pick<LandConsultation, 'land' | 'active' | 'startedAt' | 'deadline' | 'stage' | 'lgblSearch' | 'lgblRefuted' | 'fristUnknown'>,
   statementCount: number | null = null,
   steps: readonly LandProcedureStep[] | null = null,
   comparisons: readonly (readonly [LandTextStation, LandTextStation])[] = [],
+  bundleCount = 0,
 ): Station[] {
+  const bundles = bundleCount === 1 ? '1 Sammeldatei' : `${formatNumberDe(bundleCount)} Sammeldateien`
   const count = statementCount === null
     ? null
-    : statementCount === 0
-      ? d.active ? 'noch keine veröffentlicht' : 'keine veröffentlicht'
-      : `${formatNumberDe(statementCount)} ${statementCount === 1 ? 'Stellungnahme' : 'Stellungnahmen'} veröffentlicht`
+    : bundleCount && !statementCount
+      ? `${bundles} veröffentlicht`
+      : statementCount === 0
+        ? d.active ? 'noch keine veröffentlicht' : 'keine veröffentlicht'
+        : `${formatNumberDe(statementCount)} ${statementCount === 1 ? 'Stellungnahme' : 'Stellungnahmen'}${bundleCount ? ` und ${bundles}` : ''} veröffentlicht`
   const head: Station[] = [
     {
       id: 'entwurf',

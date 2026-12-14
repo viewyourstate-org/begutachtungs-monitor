@@ -338,13 +338,14 @@ export interface LandDraftDetail {
    */
   statementsElsewhere?: { before: string; label: string; href: string; after: string } | null
   /**
-   * Files the Land publishes that hold several Stellungnahmen together
-   * (Steiermark's „Stellungnahmen Teil 1" … as zip, 14.12.2026): not one
-   * submitter each, so never among `statements` and never counted there;
-   * never opened, as no statement text is. The page names them with their
-   * links. Absent where the Land publishes none.
+   * How many files the Land publishes that hold several Stellungnahmen
+   * together (Steiermark's „Stellungnahmen Teil 1" … as zip, 14.12.2026):
+   * not one submitter each, so never among `statements`; never opened, as
+   * no statement text is. A count only, so no label can carry a name. The
+   * page names them as a row with the Land's page; absent where there are
+   * none.
    */
-  statementBundles?: { label: string; url: string }[]
+  statementBundles?: number
   /** Where a Stellungnahme goes, as the Land states it. */
   filing: LandFiling
   /** The Land's own summary, point by point (OÖ); null where it has none. */
