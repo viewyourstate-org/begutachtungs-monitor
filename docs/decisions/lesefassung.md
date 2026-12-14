@@ -388,6 +388,33 @@ What an entry holds, and the other areas: `docs/decisions.md`.
   Keeping RIS's whole label („1/m1") as the tree's key was not chosen: the
   key is shared with the page and the consolidation's stock, and the
   grammar does not read such a designation yet.
+- **A § of a schedule is refused and named** (14.12.2026,
+  `paragraphOfSchedule` in `kons/novao.ts`). The Sparkassengesetz's „Anlage
+  zu § 24" (the Prüfungsordnung für Sparkassen) has §§ 1 to 11 of its own.
+  „In § 1 Abs. 2 der Anlage zu § 24 wird …", „Dem § 9 der Anlage zu § 24
+  wird folgender Abs. 5 angefügt" were read on the law's own § 1 or § 9: a
+  single „der Anlage" behind a § was part of no address
+  (`withoutScheduleOwner` reads only a list of Anlagen). „In der Anlage zu
+  § 24 wird in § 9 Abs. 1, 2 und 3 …" was read on Absätze 1 to 3 of the
+  whole Anlage. Reading the § into the address was not chosen: the
+  standing text has no key for it. RIS files the Anlage as one document
+  („Anl. 1"), its §§ inside it, and the tree reads them as one run of
+  Absätze. So a § followed by „der Anlage …" or „des Anhangs …", and a
+  schedule followed by „in § N", refuse the clause up to the operand's
+  noun, with the § and the schedule named. Over the 97,093 lines of the
+  harness cache, 30 moved: 25 are refused that were read on a wrong place
+  (21 of the Sparkassengesetz, 3 of Salzburg's „§ 4 Abs 2 der Anlage", one
+  „In Anlage 1 wird in § 68-Ü" of a Prüfungsordnung), 5 refused already now
+  name the §. Bench, before → after: identical 4,611
+  → 4,611, own deviation unchanged, applied 8,607 → 8,603, nothing
+  identical lost. The 4 applied lines that are lost had changed the law's
+  own §§ 2, 3 and 9 (BGBl. I Nr. 6/2026), and „Einheit nicht eindeutig"
+  (5) is gone from the census. Annex paths, drift check and Kärnten
+  unchanged. Left open: the tree files the Anlage's document under the
+  designation of its first § („§ 1.", `parseKonsParagraph` takes the
+  `gldsym` as the marker), so the bench holds two „§ 1" and refuses lines
+  on the law's own § 1. Of the 681 schedule documents in the harness
+  cache, only the Sparkassengesetz's (two versions) carries §§.
 - **A range of sentences is the run it names, or the clause is refused**
   (13.12.2026, `sentenceRange` in `kons/novao.ts`). „dritter bis fünfter
   Satz" was read as the fifth sentence alone: „§ 28 Abs. 1 dritter bis

@@ -281,6 +281,36 @@ function slashedSchedule(t: string): string | null {
   return m ? `${m[1]} ${m[2]!.replace(/\s+/g, '')}` : null
 }
 
+/**
+ * „In § 1 Abs. 2 der Anlage zu § 24 wird …", „Dem § 9 der Anlage zu § 24 wird
+ * folgender Abs. 5 angefügt", „Im § 4 Abs 2 der Anlage wird …", „In der
+ * Anlage zu § 24 wird in § 9 Abs. 1, 2 und 3 …" (14.12.2026): a § of a
+ * schedule that has §§ of its own — the Sparkassengesetz's „Anlage zu § 24",
+ * the Prüfungsordnung für Sparkassen, has §§ 1 to 11. The address lost the
+ * schedule (`withoutScheduleOwner` reads only a list of Anlagen, and a
+ * single one behind a § was no part of any address), and the line was read
+ * on the law's own § 1, § 2 or § 3, or on the Absätze of the whole Anlage.
+ * The standing text has no key for such a §: RIS files the Anlage as one
+ * document („Anl. 1"), its §§ inside it, and the tree reads them as one run
+ * of Absätze. So the clause is refused, and the § and the schedule named.
+ * Looked for up to the operand's noun, as for a dotted Ziffer: „das Zitat
+ * ‚§ 54 Abs. 1 der Anlage'" is an operand. Over the 97,093 lines of the
+ * harness cache, 31 lines name such a §, in four laws.
+ */
+const SCHEDULE_NOUN = String.raw`(?:Anlagen?|Anh[aä]ng(?:e?s)?)(?![\p{L}])`
+const SCHEDULE_TAIL = String.raw`(?:\s+(?:\d+[a-z]*|[IVXL]+|[A-Z])(?![\p{L}\p{N}]))?(?:\s+zu(?:m|r)?\s+(?:§+\s*\d+[a-z]*|Art(?:\.|ikel)\s*(?:\d+[a-z]*|[IVXLC]+)))?`
+const PARA_BELOW = String.raw`(?:Abs\.?|Absatz|Z|Ziffer|lit\.?|und|sowie|bis|\d+[a-z]{0,2}\.?|[a-z]\)|\p{Ll}+(?:er|en|e)\s+Satz(?:es)?)`
+const PARAGRAPH_OF_SCHEDULE_RE = new RegExp(String.raw`(?<![\p{L}])(§+\s*\d+[a-z]*(?:[\s,]+${PARA_BELOW})*[\s,]+(?:der|des)\s+${SCHEDULE_NOUN}${SCHEDULE_TAIL})`, 'u')
+const SCHEDULE_THEN_PARAGRAPH_RE = new RegExp(String.raw`(?<![\p{L}])(${SCHEDULE_NOUN}${SCHEDULE_TAIL})[^§]*(?<![\p{L}])(?:in|im)\s+(?:den\s+)?(§+\s*\d+[a-z]*)`, 'u')
+function paragraphOfSchedule(t: string): string | null {
+  const operand = OPERAND_NOUN_RE.exec(t)
+  const before = operand ? t.slice(0, operand.index) : t
+  const named = PARAGRAPH_OF_SCHEDULE_RE.exec(before)
+  if (named) return named[1]!.replace(/\s+/g, ' ').replace(/\s*,\s*/g, ', ').trim()
+  const behind = SCHEDULE_THEN_PARAGRAPH_RE.exec(before)
+  return behind ? `${behind[1]!.replace(/\s+/g, ' ').trim()} … ${behind[2]!.replace(/\s+/g, ' ')}` : null
+}
+
 /** The sub-unit word an address names, as written — null where it names none. */
 export function unplaceableSubUnit(text: string): string | null {
   const clean = maskQuotes(readText(text))
@@ -2806,6 +2836,8 @@ function readClause(raw: string, inherited: NovaoAddress | null | undefined, who
   if (dotted) return fail(`${SUB_UNIT_REFUSAL}: ${dotted}`)
   const slashed = slashedSchedule(maskQuotes(head))
   if (slashed) return fail(`Anlage mit Schrägstrich in der Nummer: ${slashed}`)
+  const ofSchedule = paragraphOfSchedule(maskQuotes(head))
+  if (ofSchedule) return fail(`Paragraph einer Anlage nicht gelesen: ${ofSchedule}`)
   const between = BETWEEN_QUOTED_RE.exec(maskQuotes(head))
   if (between) return fail(`Stelle „${between[1]} …" nicht gelesen`)
 

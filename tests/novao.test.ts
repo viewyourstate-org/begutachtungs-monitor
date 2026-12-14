@@ -2078,3 +2078,29 @@ describe('one check of what the reading used (14.12.2026)', () => {
     expect(op('In § 24c Abs. 4 wird nach dem Wort "bedarf" ein Beistrich gesetzt.')).toMatchObject({ anchor: 'bedarf', text: ',' })
   })
 })
+
+describe('a § inside a schedule (14.12.2026)', () => {
+  // The Sparkassengesetz's „Anlage zu § 24" has §§ 1 to 11 of its own. The
+  // address lost „der Anlage zu § 24", and the line was read on the law's
+  // own § 1, § 2 or § 3, which RIS files apart from the Anlage.
+  it('refuses a § named as part of a schedule, and names the schedule', () => {
+    expect(parseInstruction('12. In § 1 Abs. 2 der Anlage zu § 24 wird das Wort "Abschlussprüfungen" durch das Wort "Prüfungen" ersetzt.')).toMatchObject({ ops: [], reason: 'Paragraph einer Anlage nicht gelesen: § 1 Abs. 2 der Anlage zu § 24' })
+    expect(parseInstruction('17. § 3 Abs. 1 der Anlage zu § 24 lautet:')).toMatchObject({ ops: [], reason: 'Paragraph einer Anlage nicht gelesen: § 3 Abs. 1 der Anlage zu § 24' })
+    expect(parseInstruction('19. Dem § 9 der Anlage zu § 24 wird folgender Abs. 5 angefügt:')).toMatchObject({ ops: [], reason: 'Paragraph einer Anlage nicht gelesen: § 9 der Anlage zu § 24' })
+    expect(parseInstruction('9. § 4 Abs. 1 und 2 der Anlage zu § 24 lautet:')).toMatchObject({ ops: [] })
+    expect(parseInstruction('15. Nach § 2 Abs. 2 der Anlage zu § 24 (Prüfungsordnung für Sparkassen) wird folgender Abs. 2a eingefügt:')).toMatchObject({ ops: [], reason: 'Paragraph einer Anlage nicht gelesen: § 2 Abs. 2 der Anlage zu § 24' })
+    expect(parseInstruction('53. Im § 4 Abs 2 der Anlage wird die Wortfolge "Dienst der Pflegehilfe" durch die Wortfolge "Pflegeassistenz" ersetzt.')).toMatchObject({ ops: [], reason: 'Paragraph einer Anlage nicht gelesen: § 4 Abs. 2 der Anlage' })
+    expect(parseInstruction('3. Im § 7 Abs 3 der Anlage lautet die Z 3:')).toMatchObject({ ops: [] })
+  })
+  it('refuses a § named behind the schedule it stands in', () => {
+    expect(parseInstruction('8. In der Anlage zu § 24 wird in § 9 Abs. 1, 2 und 3 der Begriff "HGB" jeweils durch den Begriff "UGB" ersetzt.')).toMatchObject({ ops: [], reason: 'Paragraph einer Anlage nicht gelesen: Anlage zu § 24 … § 9' })
+    expect(parseInstruction('22. In Anlage 1 wird in § 68-Ü Abs. 1 Z 1 das Wort "Polititsche" durch das Wort "Politische" ersetzt.')).toMatchObject({ ops: [], reason: 'Paragraph einer Anlage nicht gelesen: Anlage 1 … § 68' })
+  })
+  it('keeps the schedule owner, a § beside a schedule and a § quoted as operand read', () => {
+    expect(parseInstruction('18. Z 14 der Anlage zu § 21 lautet:').ops[0]).toMatchObject({ target: { para: 'Anlage', z: '14' } })
+    expect(parseInstruction('2. In § 1, § 26 Abs. 6 Z 2 und in der Anlage zu § 8 Z 4 entfällt jeweils das Wort "Neuen" .').ops.length).toBeGreaterThan(0)
+    expect(parseInstruction('1. In § 1 Abs. 1 sowie der Überschrift zum 2. Teil der Anlage wird nach dem Begriff "Hauptschule" jeweils ein Beistrich gesetzt.').reason ?? '').not.toMatch(/Paragraph einer Anlage/)
+    expect(parseInstruction('In der Anlage 3 zu § 40a wird das Zitat "§ 54 Abs. 1 lit. b SchUG" durch das Zitat "§ 54a Abs. 1 lit. b SchUG" ersetzt.').ops.length).toBe(1)
+    expect(parseInstruction('7. In Anlage 1 Teil III: Sonstige besondere Untersuchungen (§ 5) wird nach der Ziffer 6 folgende Zeile angefügt:').reason ?? '').not.toMatch(/Paragraph einer Anlage/)
+  })
+})
