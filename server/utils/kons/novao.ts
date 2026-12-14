@@ -409,11 +409,44 @@ function parseSentence(tail: string): { satz: string | null; satzCount: number }
  * Artikel at all — with one, `parseAddress` cuts the scope at the § before
  * `PARA_RE` ever sees the Artikel.
  */
+/**
+ * **A schedule's designation is read whole** (14.12.2026), as
+ * `scheduleNumber` reads RIS's label on the other side: „Anlage 1.7",
+ * „Anhang IV.2", „Anlage E", „Anlage A6", „Anlage A/m1", „Anhang VIIIc".
+ * Only digits and a Roman numeral were read, up to the first dot: „Anlage
+ * 1.7 (Lehrplan der Höheren Lehranstalt für Flugtechnik)" was Anlage 1, and
+ * a letter fell away whole, so „Anlage E lautet:" was „Anlage", which the
+ * applier takes as the law's only schedule (`findParagraph`) — 14 lines
+ * with a letter alone, „Anlage E lautet:" among them, would have replaced
+ * whatever schedule a law has.
+ *
+ * The figures are read in the grammar (`SCHEDULE_NUMBER`, case-blind as
+ * `PARA_RE` is). A designation that opens with a letter is read apart, and
+ * by case (`SCHEDULE_LETTERED_RE`): a capital letter alone or followed by a
+ * figure, a dot or a slash, or a Roman numeral with one small letter. That
+ * keeps out the words that stand behind the noun — „Anlage zu § 3", „Anlage
+ * Art. II", „Anhang GRUPPE A" — and the Ziffer „In der Anlage Z 1". A
+ * letter with a number apart from it („Anlage C 4", „Anlage L 2") names one
+ * schedule in a spelling no reading here can join with certainty, and
+ * refuses the address; so does a figure with two dots („Anlage 2.3.1"),
+ * which `scheduleNumber` would key as „2.3".
+ */
+const SCHEDULE_NUMBER = String.raw`\d+(?:\.\d+)*[a-z]*|[IVXL]+(?:\.\d+)*`
+const SCHEDULE_LETTERED = String.raw`(?!Z(?![\p{L}\p{N}]))(?:[IVXL]+[a-f]|[A-ZÄÖÜ](?:[\d./][\p{L}\p{N}./]*)?)(?![\p{L}\p{N}])`
+const SCHEDULE_LETTERED_RE = new RegExp(String.raw`^\s+(${SCHEDULE_LETTERED})`, 'u')
+const LETTER_APART_RE = /^\s+\d+(?![\d.])/
+
+/** The lettered designation right behind a schedule's noun („ E", „ A/m1"), without a closing dot, and how far it reaches. */
+function letteredSchedule(rest: string): { id: string; length: number } | null {
+  const m = SCHEDULE_LETTERED_RE.exec(rest)
+  return m ? { id: m[1]!.replace(/\.+$/, ''), length: m[0].length } : null
+}
+
 // The § number as every reader reads it (`PARAGRAPH_NUMBER`): one or two
 // letters („§ 12a", „§ 12aa"), behind a Kapitel's decimal („§ 6.01a"), and no
 // word glued to the number — „13. § 42wird wie folgt geändert:" (61/ME
 // XXVIII) was read as „§ 42wird", a § no annex block and no RIS label carries.
-const PARA_RE = new RegExp(String.raw`(?:§+\s*(${PARAGRAPH_NUMBER})|\bArt(?:\.|ikel)\s*(\d+[a-z]*(?:\.\d+)?|[IVXLCDM]+(?![A-Za-zÄÖÜäöüß]))|\b(Anlage|Anhang)(?:e?s)?\b(?:\s+((?:\d+[a-z]*|[IVXL]+)(?![A-Za-zÄÖÜäöüß])))?)`, 'i')
+const PARA_RE = new RegExp(String.raw`(?:§+\s*(${PARAGRAPH_NUMBER})|\bArt(?:\.|ikel)\s*(\d+[a-z]*(?:\.\d+)?|[IVXLCDM]+(?![A-Za-zÄÖÜäöüß]))|\b(Anlage|Anhang)(?:e?s)?\b(?:\s+((?:${SCHEDULE_NUMBER})(?![A-Za-zÄÖÜäöüß])))?)`, 'i')
 // The designation written out as well as abbreviated, in the singular and the
 // plural. Read only as „Abs.", „der bisherige Absatz 2 erhält die Bezeichnung
 // ‚(3)'" behind „nach dem Abs. 1 … eingefügt" kept the Absatz of the clause
@@ -645,10 +678,14 @@ function siblingsAfter(rest: string, first: string, level: EnumLevel = 'abs'): {
   // „Anhang VIII und IX lauten", „Art. II und III": a Roman first number
   // takes Roman siblings. Read with the Arabic pattern the IX was no sibling,
   // and the line named Anhang VIII alone (58/ME XXVIII, 19.11.2026).
-  const roman = level === 'para' && ROMAN_RE.test(first)
+  // „Anlage A und B": a schedule with a letter takes lettered siblings
+  // (`SCHEDULE_LETTERED`), and a run of letters is no run `expandRange`
+  // can read (14.12.2026).
+  const lettered = level === 'para' && /^[A-ZÄÖÜ]/.test(first) && !/^[IVXL]+$/.test(first)
+  const roman = !lettered && level === 'para' && ROMAN_RE.test(first)
   // A Litera numbered with a figure takes figures, a lettered one letters:
   // „lit e, 37 Abs 2" names § 37, not a Litera 37 (13.12.2026).
-  const id = roman ? '[IVXLCDM]+' : level === 'lit' && /^\d/.test(first) ? '\\d+[a-z]?' : ENUM_ID[level]
+  const id = lettered ? SCHEDULE_LETTERED : roman ? '[IVXLCDM]+' : level === 'lit' && /^\d/.test(first) ? '\\d+[a-z]?' : ENUM_ID[level]
   const run = (from: string, to: string): string[] | null => (roman ? romanRange(from, to) : expandRange(from, to))
   const des = ENUM_DESIGNATOR[level]
   // One sibling at a time, behind any of the separators: „1, 2 und 5", but
@@ -674,7 +711,7 @@ function siblingsAfter(rest: string, first: string, level: EnumLevel = 'abs'): {
     // „§§ 34a bis e": a Paragraph's letter alone carries the number before it.
     const stem = level === 'para' && /^[a-z]$/.test(m[2]!) ? /^(\d+)[a-z]?$/.exec(previous)?.[1] : undefined
     if (level === 'para' && /^[a-z]$/.test(m[2]!) && stem === undefined) break
-    const next = stem !== undefined ? `${stem}${m[2]}` : m[2]!
+    const next = stem !== undefined ? `${stem}${m[2]}` : lettered ? m[2]!.replace(/\.+$/, '') : m[2]!
     // A Litera is one letter or a doubled one („aa"). Anything else the
     // two-letter pattern catches is a word — „und im Schlussteil" is no
     // Litera „im" — and ends the enumeration in front of it.
@@ -851,7 +888,15 @@ export function parseAddress(text: string, inherited?: NovaoAddress | null): Nov
   // (`findParagraph` takes the single schedule, and refuses where there are
   // several). 18 lines over 40 Sammelnovellen, all of them in two laws
   // (Verbraucherbehördenkooperationsgesetz, UWG; 26.09.2026).
-  const para = pm ? (pm[1] ? `§ ${pm[1]}` : pm[2] ? `Art. ${articleNumberKey(pm[2]) ?? pm[2]}` : `${pm[3]}${pm[4] ? ` ${pm[4]}` : ''}`) : inherited!.para
+  // A schedule's designation as written, lettered ones included (`SCHEDULE_LETTERED_RE`).
+  const lettered = pm && pm[3] !== undefined && pm[4] === undefined ? letteredSchedule(scope.slice(pm.index + pm[0].length)) : null
+  const designation = pm?.[4] ?? lettered?.id
+  const designationEnd = pm ? pm.index + pm[0].length + (lettered?.length ?? 0) : 0
+  if (pm?.[3] !== undefined && designation !== undefined && /^[A-ZÄÖÜ]$/.test(designation) && LETTER_APART_RE.test(scope.slice(designationEnd))) return null
+  // „Anlage 2.3.1": `scheduleNumber` keys a figure by one decimal, as a §'s,
+  // and would look this one up as Anlage 2.3.
+  if (pm?.[4] !== undefined && /^\d+(?:\.\d+){2}/.test(pm[4])) return null
+  const para = pm ? (pm[1] ? `§ ${pm[1]}` : pm[2] ? `Art. ${articleNumberKey(pm[2]) ?? pm[2]}` : `${pm[3]}${designation ? ` ${designation}` : ''}`) : inherited!.para
   // Components are read after the § so a § number is not mistaken for an
   // Absatz of an earlier reference in the same sentence.
   //
@@ -928,7 +973,7 @@ export function parseAddress(text: string, inherited?: NovaoAddress | null): Nov
     // und 2 lauten:" — and its tail is the whole address (above), where the
     // enumeration was looked for at the start and never found: Anlage 2 was
     // neither counted nor locked (E96EDA1A, 26.10.2026).
-    const found = siblingsAfter(schedule ? scope.slice(pm.index + pm[0].length) : tail, pm[1] ?? pm[2] ?? pm[4] ?? '', 'para')
+    const found = siblingsAfter(schedule ? scope.slice(designationEnd) : tail, pm[1] ?? pm[2] ?? designation ?? '', 'para')
     if (found === null) return null
     // An Artikel's siblings in the form its `para` takes: „Art. I und II"
     // named „Art. 1" and „Art. II", two spellings no reader joins back
@@ -3825,7 +3870,9 @@ const ADDRESS_WORD_RE = new RegExp(`^(?:${ORDINAL_WORD}[rnsm]?|S[äa]tze?s?|Halb
  * folgende Anlagen 11 und 12 angefügt:" locked and counted neither
  * (Bäderhygieneverordnung, two drafts, 26.10.2026).
  */
-const SCHEDULE_MENTION_RE = /(?<![\p{L}])(Anlage|Anhang|Anlagen|Anhänge)(?:e?s|n)?(?![\p{L}])(?:\s+((?:\d+[a-z]*|[IVXL]+)(?:\s*(?:,|und|sowie|bis)\s*(?:\d+[a-z]*|[IVXL]+))*)(?![\p{L}\p{N}]))?/giu
+const SCHEDULE_MENTION_RE = new RegExp(String.raw`(?<![\p{L}])(Anlage|Anhang|Anlagen|Anhänge)(?:e?s|n)?(?![\p{L}])(?:\s+((?:${SCHEDULE_NUMBER})(?:\s*(?:,|und|sowie|bis)\s*(?:${SCHEDULE_NUMBER}))*)(?![\p{L}\p{N}]))?`, 'giu')
+/** A further lettered designation in a list: „A/m1 und A/m2", „A, B und C". */
+const LETTERED_SIBLING_RE = new RegExp(String.raw`^\s*(?:,|und|sowie)\s*(${SCHEDULE_LETTERED})`, 'u')
 
 /** Every schedule a text names (`SCHEDULE_MENTION_RE`), one designation each; `anchored` reads only one at its start. */
 function scheduleList(text: string, anchored = false): string[] {
@@ -3833,7 +3880,21 @@ function scheduleList(text: string, anchored = false): string[] {
   for (const m of text.matchAll(SCHEDULE_MENTION_RE)) {
     if (anchored && m.index !== 0) break
     const kind = /^Anh/.test(m[1]!) ? 'Anhang' : 'Anlage'
-    const numbers = m[2] ? [...m[2].matchAll(/(\d+[a-z]*|[IVXL]+)|(?<![\p{L}])(bis)(?![\p{L}])/gu)] : []
+    const numbers = m[2] ? [...m[2].matchAll(new RegExp(String.raw`(${SCHEDULE_NUMBER})|(?<![\p{L}])(bis)(?![\p{L}])`, 'gu'))] : []
+    // A lettered designation and its lettered siblings, as `parseAddress`
+    // reads them (`letteredSchedule`); a run of letters names its ends only.
+    let rest = text.slice(m.index + m[0].length)
+    const lettered = numbers.length === 0 ? letteredSchedule(rest) : null
+    if (lettered) {
+      out.push(`${kind} ${lettered.id}`)
+      rest = rest.slice(lettered.length)
+      for (let s = LETTERED_SIBLING_RE.exec(rest); s; s = LETTERED_SIBLING_RE.exec(rest)) {
+        out.push(`${kind} ${s[1]!.replace(/\.+$/, '')}`)
+        rest = rest.slice(s[0].length)
+      }
+      if (anchored) break
+      continue
+    }
     if (numbers.length === 0) out.push(kind)
     let previous: string | null = null
     let ranged = false

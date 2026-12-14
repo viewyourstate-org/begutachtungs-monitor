@@ -271,6 +271,30 @@ What an entry holds, and the other areas: `docs/decisions.md`.
   Anlage 1; 18 in §§), 8 read in part are refused whole, and 163 refused
   already now name the Ziffer. Not built: reading „Z 2.1" whole where a §'s
   RIS list carries „2.1." as an item of its own.
+- **A schedule's designation is read whole, as `scheduleNumber` reads RIS's
+  label** (14.12.2026, `SCHEDULE_NUMBER` and `SCHEDULE_LETTERED_RE` in
+  `kons/novao.ts`). Only digits and a Roman numeral were read, up to the
+  first dot, and a letter fell away whole: „Anlage 1.7 (Lehrplan der
+  Höheren Lehranstalt für Flugtechnik)" was Anlage 1, and „Anlage E
+  lautet:" was „Anlage", which the applier takes as a law's only schedule.
+  Now „Anlage 1.7", „Anhang IV.2", „Anlage E", „Anlage A6", „Anlage A/m1",
+  „Anlage B.2" and „Anhang VIIIc" are the designation, in the address, in a
+  list of siblings („Anlage A und B") and in what the gate locks
+  (`scheduleList`). A designation that opens with a letter is read by case:
+  a capital alone or followed by a figure, a dot or a slash, or a Roman
+  numeral with one small letter; the words behind the noun („Anlage zu
+  § 3", „Anlage Art. II", „Anhang GRUPPE A") and the Ziffer of „In der
+  Anlage Z 1" stay out. Refused: a letter with a number apart from it
+  („Anlage C 4", „Anlage L 2"), whose joined form no reading here can be
+  sure of, and a figure with two dots („Anlage 2.3.1"), which
+  `scheduleNumber` would key as 2.3. Over the 97,093 lines of the harness
+  cache, 1,615 moved: 1,562 are read on the schedule they name instead of a
+  bare or cut one (1,197 lettered, 365 dotted), 34 are refused that were
+  read on a bare „Anlage" or a cut number, 6 read in part keep their state
+  with the designation, and 13 refused already changed their reason. A run
+  of letters („Anlage A bis C") is refused, and so is a deletion of
+  lettered siblings, which the deletion reader takes for a part of the
+  unit.
 - **A range of sentences is the run it names, or the clause is refused**
   (13.12.2026, `sentenceRange` in `kons/novao.ts`). „dritter bis fünfter
   Satz" was read as the fifth sentence alone: „§ 28 Abs. 1 dritter bis

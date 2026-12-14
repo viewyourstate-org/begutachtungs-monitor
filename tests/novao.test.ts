@@ -1938,6 +1938,50 @@ describe('a Ziffer with a dotted number (14.12.2026)', () => {
   })
 })
 
+describe('a schedule\'s designation read whole (14.12.2026)', () => {
+  // „Anlage E lautet:" was read as „Anlage", and a law with one schedule
+  // would have had it replaced; „Anlage 1.7" was Anlage 1.
+  it('reads a letter, a letter with a number and a dotted number as the schedule\'s designation', () => {
+    expect(op('14. Anlage E lautet:')).toMatchObject({ kind: 'replace', target: { para: 'Anlage E', level: 'para' } })
+    expect(op('In Anhang B wird das Wort "a" durch das Wort "b" ersetzt.')).toMatchObject({ target: { para: 'Anhang B' } })
+    expect(op('In der Anlage A6 (neu) wird das Wort "a" durch das Wort "b" ersetzt.')).toMatchObject({ target: { para: 'Anlage A6' } })
+    expect(op('In Anlage A/m1 Z 3 wird das Wort "a" durch das Wort "b" ersetzt.')).toMatchObject({ target: { para: 'Anlage A/m1', z: '3' } })
+    expect(op('In Anlage B.2 wird das Wort "a" durch das Wort "b" ersetzt.')).toMatchObject({ target: { para: 'Anlage B.2' } })
+    expect(op('15. Anlage 1.7 V. Teil wird das Wort "a" durch das Wort "b" ersetzt.')).toMatchObject({ target: { para: 'Anlage 1.7' } })
+    expect(op('In Anhang VIIIc wird das Wort "a" durch das Wort "b" ersetzt.')).toMatchObject({ target: { para: 'Anhang VIIIc' } })
+    expect(op('In Anhang IV.2. wird das Wort "a" durch das Wort "b" ersetzt.')).toMatchObject({ target: { para: 'Anhang IV.2' } })
+  })
+
+  it('reads lettered siblings, and refuses a run of letters', () => {
+    const both = parseInstruction('Anlage A und B lauten:').ops[0] as Extract<NovaoOp, { kind: 'replace' }>
+    expect([both.target.para, both.target.siblings]).toEqual(['Anlage A', ['B']])
+    expect(parseInstruction('Anlage A bis C lauten:').ops).toEqual([])
+  })
+
+  // „Anlage C 1": a letter and a number with a space between, which no
+  // reading here can join with certainty.
+  it('refuses a letter with a number apart from it', () => {
+    expect(parseInstruction('10. Anlage L 2 lautet:').ops).toEqual([])
+    expect(parseAddress('Anlage 2.3.1')).toBeNull()
+    expect(parseInstruction('4. In Anlage C 4 (Lehrplan) Erster Teil wird das Wort "Bezirksschulrat" durch das Wort "Landesschulrat" ersetzt.').ops).toEqual([])
+  })
+
+  // The guard against words: „zu", „Bezug", „Art.", a Ziffer.
+  it('reads no word and no Ziffer as a designation', () => {
+    expect(parseAddress('Anlage zu § 3')).toMatchObject({ para: 'Anlage' })
+    expect(parseAddress('Anlage Bezug')).toMatchObject({ para: 'Anlage' })
+    expect(op('In der Anlage Z 1 wird das Wort "a" durch das Wort "b" ersetzt.')).toMatchObject({ target: { para: 'Anlage', z: '1' } })
+    expect(op('In der Anlage Abschnitt VII wird das Wort "a" durch das Wort "b" ersetzt.')).toMatchObject({ target: { para: 'Anlage' } })
+    expect(parseInstruction('22. Im Anhang GRUPPE A lautet die Z 6:').ops[0]).not.toMatchObject({ target: { para: 'Anhang GRUPPE' } })
+  })
+
+  it('names a lettered schedule in the units a line mentions and creates', () => {
+    expect(mentionedUnits('14. Anlage E lautet:')).toEqual(['Anlage E'])
+    expect(createdUnits('Nach Anlage A wird folgende Anlage B angefügt:')).toEqual(['Anlage B'])
+    expect(mentionedUnits('Anlage A/m1 und A/m2 entfallen.')).toEqual(['Anlage A/m1', 'Anlage A/m2'])
+  })
+})
+
 describe('one check of what the reading used (14.12.2026)', () => {
   // The three guards of 13.12.2026 are one check now: a mark set and a
   // quotation are held against what the branch that built the operations
