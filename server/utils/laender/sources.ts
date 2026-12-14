@@ -1036,9 +1036,9 @@ async function stmkKnows(ref: string, period: StmkPeriod): Promise<boolean | nul
 }
 
 /* The newest ten by the day they were filed, and the whole period when the
- * oldest of them still runs. Without a Frist (`fristUnknown`, until the
- * interface delivers `datEvaluation`) none is known to run, and the ten
- * stand alone. */
+ * oldest of them still runs. Where the interface gives no Frist
+ * (`datEvaluation`; delivered since 14.12.2026 at the latest), none is known
+ * to run, and the ten stand alone. */
 async function stmkCurrent(): Promise<LandConsultation[]> {
   const rows = stmkRowsOf(await fetchStmkSearch())
   const first = await stmkDrafts(rows.slice(0, STMK_NEWEST).map((r) => r.ref))

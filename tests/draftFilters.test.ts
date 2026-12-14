@@ -1137,7 +1137,10 @@ describe('the list\'s Land notes (14.11.2026)', () => {
     expect(ohneUnreadNoteDe({ sbg: 3 })).toBe('ob 3 Landesgesetze des Landes Salzburg ohne Begutachtung entstanden. Sie stehen deshalb hier nicht.')
   })
   it('says the incomplete Länder in one line, linked to their blocks — and nothing with only complete ones', () => {
-    expect(landCoverageNote(['bgld', 'sbg', 'ooe'])).toBeNull()
+    expect(landCoverageNote(['bgld', 'sbg'])).toBeNull()
+    // Oberösterreich's closed Verordnungsentwürfe since 2017 stand in an archive the monitor
+    // does not read (14.12.2026): the list of /entwuerfe does not hold them all.
+    expect(landCoverageNote(['bgld', 'sbg', 'ooe'])!.map((p) => p.text).join('')).toBe('Nicht vollständig in der Liste: Oberösterreich.')
     expect(landCoverageNote([])).toBeNull()
     const parts = landCoverageNote(['sbg', 't', 'ktn', 'noe'], 27)!
     expect(parts.map((p) => p.text).join('')).toBe('Nicht vollständig in der Liste: Tirol, Kärnten (27 Entwürfe ohne Datum stehen in keinem Zeitraum) und Niederösterreich.')

@@ -122,7 +122,7 @@ describe('the credit lines of the two new sheets (a first reader\'s test, 04.12.
     // „Anliegen" carries the day Salzburg's row was held against the law: never older than its words.
     expect(DATENLAGE_ANLIEGEN_CHECKED_ON).toBe('2026-12-04')
     // The drafts' table carries the day of the last reading of its cells, the „Erhebung" of datenlage-pruefung.md.
-    expect(DATENLAGE_CHECKED_ON).toBe('2026-12-05')
+    expect(DATENLAGE_CHECKED_ON).toBe('2026-12-14')
     const lines = page.match(/<SectionCredits :sources="\[\]" :marked="false" own="Zusammenfassung" :as-of="formatDateDe\(DATENLAGE_(SHEETS|ANLIEGEN)_CHECKED_ON\)" \/>/g) ?? []
     expect(lines).toHaveLength(2)
     expect(lines[0]).toContain('DATENLAGE_SHEETS_CHECKED_ON')
@@ -200,7 +200,11 @@ describe('the legend and the fold of each sheet', () => {
     // The EU relation read whole in Kärnten, Tirol and Niederösterreich (13.12.2026): the act from
     // the prose's own sentence and Niederösterreich's law text, three „publishedPart" became „published".
     // Vorarlberg's Textgegenüberstellung read since 13.12.2026: one „publishedNone" became „published".
-    expect(counts(DATENLAGE_DRAFT_SHEET)).toEqual({ published: 42, partial: 21, none: 15, publishedNone: 13, derived: 6, publishedPart: 2, partialNone: 9, closed: 2 })
+    // The re-check of 14.12.2026: Steiermark's Frist read whole (its interface delivers it), one
+    // „publishedNone" became „published"; Kärnten's Frist and Oberösterreich's Verordnungen
+    // read in part (the archive of 2021), one „partial" became „partialPart"; Oberösterreich's
+    // archive (its Verordnungsentwürfe since 2017), one „published" became „publishedPart".
+    expect(counts(DATENLAGE_DRAFT_SHEET)).toEqual({ published: 42, partial: 20, none: 15, publishedNone: 12, derived: 6, publishedPart: 3, partialNone: 9, partialPart: 1, closed: 2 })
     // 11.12.2026: a limit by the monitor's own rule reads whole, a gap of the source moves to
     // the fill; „liest einen Teil“ and „liest es nicht“ name only work not done yet.
     expect(counts(DATENLAGE_EU_SHEET)).toEqual({ published: 3, partial: 3, publishedPart: 1, publishedNone: 1 })
@@ -531,7 +535,8 @@ describe('the two tables folded into the first (04.12.2026)', () => {
     const cellOf = (key: string, step: 'kundmachung' | 'frist') => DATENLAGE_SOURCES.find((s) => s.key === key)!.cells[step]
     expect(cellOf('t', 'kundmachung')).toEqual({ source: 'partial', monitor: 'all', text: 'für Gesetze vom Landtag genannt, für Verordnungen nicht; der Monitor sucht sie über den Titel' })
     expect(cellOf('ooe', 'kundmachung')).toEqual({ source: 'partial', monitor: 'all', text: 'für Gesetze vom Landtag genannt, für Verordnungen nicht' })
-    expect(cellOf('ktn', 'frist')).toEqual({ source: 'partial', monitor: 'all', text: 'bei Gesetzesentwürfen nur, solange die Begutachtung läuft; bei Verordnungen teils nur „vier Wochen ab Zustellung“; die Frist rechnet dann der Monitor' })
+    // 14.12.2026: the archive of 2021 names the end of the Frist, which the reader does not read.
+    expect(cellOf('ktn', 'frist')).toEqual({ source: 'partial', monitor: 'part', text: 'bei Gesetzesentwürfen nur, solange die Begutachtung läuft, und im Archiv von 2021; dieses liest der Monitor nicht; bei Verordnungen teils nur „vier Wochen ab Zustellung“, die Frist rechnet dann der Monitor' })
   })
 })
 

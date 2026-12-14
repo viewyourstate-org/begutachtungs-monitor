@@ -263,10 +263,11 @@ describe('the matrix of the overview (03.12.2026)', () => {
   it('says of Burgenland what its archive names, and leaves open only what nobody could read (04.12.2026)', () => {
     const of = (key: string) => DATENLAGE_SOURCES.find((s) => s.key === key)!.cells
     // The archive prints „Beschluss des Landtags, vom …, LGBl. Nr. …" under a closed
-    // Gesetzesentwurf (29 of 30 read); the reader drops the line. Three cells follow.
-    expect(of('bgld').way).toEqual({ source: 'partial', monitor: 'none', text: 'das Archiv nennt zu abgeschlossenen Gesetzesentwürfen den Beschluss des Landtags und das Gesetzblatt, die Vorlage nicht' })
+    // Gesetzesentwurf (29 of 30 read), and Beschluss and LGBl under a Verordnungsentwurf
+    // (30 of 30, 14.12.2026); the reader drops the line. Three cells follow.
+    expect(of('bgld').way).toEqual({ source: 'partial', monitor: 'none', text: 'das Archiv nennt zu abgeschlossenen Entwürfen den Beschluss und das Gesetzblatt, die Vorlage nicht' })
     expect(of('bgld').texts).toEqual({ source: 'partial', monitor: 'none', text: 'das Archiv verlinkt das Gesetzblatt; Vorlage und beschlossenen Text führt der Landtag, ohne Verweis auf den Entwurf' })
-    expect(of('bgld').kundmachung).toEqual({ source: 'partial', monitor: 'none', derived: true, text: 'das Archiv nennt zu abgeschlossenen Gesetzesentwürfen Beschluss und Gesetzblatt; der Monitor liest die Zeile nicht und sucht über den Titel' })
+    expect(of('bgld').kundmachung).toEqual({ source: 'partial', monitor: 'none', derived: true, text: 'das Archiv nennt zu abgeschlossenen Gesetzes- und Verordnungsentwürfen fast immer Beschluss und Gesetzblatt; der Monitor liest die Zeile nicht und sucht über den Titel' })
     // The mark and the label say what the monitor reads; that it works the answer out itself
     // stands in the words, and only ever beside „liest es nicht".
     expect(datenlageCellMark(of('bgld').kundmachung)).toBe('partialNone')
@@ -275,8 +276,9 @@ describe('the matrix of the overview (03.12.2026)', () => {
     }
     // The three cells „nicht erhoben“ were measured on 04.12.2026 (datenlage-pruefung.md, „Erhebung
     // 04.12.2026“): each source publishes a part, the monitor reads none of it, and what stays open
-    // is said in the words.
-    expect(of('stmk').way).toEqual({ source: 'partial', monitor: 'none', text: 'das RIS nennt zu jedem Gesetz Vorlage und Ausschussbericht, erst nach der Kundmachung; die Seite der Begutachtung nennt keine Vorlage' })
+    // is said in the words. „Fast jedem … Vorlage oder Antrag": 127 of 437 name an
+    // Initiativantrag (14.12.2026).
+    expect(of('stmk').way).toEqual({ source: 'partial', monitor: 'none', text: 'das RIS nennt zu fast jedem Gesetz Vorlage oder Antrag und Ausschussbericht, erst nach der Kundmachung; die Seite der Begutachtung nennt keine Vorlage' })
     expect(of('stmk').texts).toEqual({ source: 'partial', monitor: 'none', text: 'das Landesgesetzblatt im RIS; ob der Landtag Vorlage und Beschluss mit Gesetzestext führt, ist offen' })
     expect(of('vbg').verordnungen).toEqual({ source: 'partial', monitor: 'none', text: 'das Gesetz verlangt es für Landesraumpläne und einige Verordnungen des Naturschutzes, vier Wochen auf dem Veröffentlichungsportal; am 04.12.2026 stand keiner dort' })
     // No cell of the drafts' sheet is „nicht erhoben“ since, „Abstimmung" included: every Land

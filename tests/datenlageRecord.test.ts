@@ -269,7 +269,9 @@ describe('the counts at their cells', () => {
     for (const f of counts) {
       const cell = DATENLAGE_SOURCES.find((s) => s.key === f.source)!.cells[f.step]
       // Burgenland's Kundmachung is worked out beside a source that names it (04.12.2026).
-      expect(datenlageCellDerived(cell) || datenlageCellMark(cell) === 'partial', `${f.source} · ${f.step}`).toBe(true)
+      // The source's half decides: Kärnten's Frist is partial at the source and read in part
+      // by the monitor since 14.12.2026 (the archive of 2021).
+      expect(datenlageCellDerived(cell) || cell.source === 'partial', `${f.source} · ${f.step}`).toBe(true)
     }
   })
 

@@ -74,14 +74,15 @@ import { LEVELS, LEVEL_LABEL_DE, type Level } from './levels'
  * states against their own pages and the monitor's lists
  * (`docs/research/datenlage-pruefung.md`, first on 14.11.2026, its
  * „Erhebung" on 04.12.2026; the step „Abstimmung" in every source on
- * 05.12.2026, `docs/research/landtagsregister.md`, „Abstimmungen"), the
+ * 05.12.2026, `docs/research/landtagsregister.md`, „Abstimmungen"; every
+ * cell of every source again on 14.12.2026, „Nachprüfung 14.12.2026"), the
  * Bund's as the site explained them. The
  * comment beside a cell names the reading it rests on; the measured figures
  * carry their own days. The page prints it as „Stand" in the credit line
  * under the overview, where `/rechtslage` prints the day its provisions
  * were read.
  */
-export const DATENLAGE_CHECKED_ON = '2026-12-05'
+export const DATENLAGE_CHECKED_ON = '2026-12-14'
 
 export type DatenlageStep = CoverageRow | 'statementCount' | 'eu' | 'vote'
 
@@ -365,15 +366,16 @@ const LAND_STATE: Record<LandCode, Record<CoverageRow, StateAndText>> = {
     frist: ['partial', R.noStart],
     // The same line of the archive; the Regierungsvorlage the Land names nowhere
     // (datenlage-pruefung.md, 04.12.2026).
-    way: ['partialNone', 'das Archiv nennt zu abgeschlossenen Gesetzesentwürfen den Beschluss des Landtags und das Gesetzblatt, die Vorlage nicht'],
+    way: ['partialNone', 'das Archiv nennt zu abgeschlossenen Entwürfen den Beschluss und das Gesetzblatt, die Vorlage nicht'],
     // The Land names it: under 29 of 30 closed Gesetzesentwürfe read, the archive prints
     // „Beschluss des Landtags, vom …, LGBl. Nr. …" with a link (datenlage-pruefung.md,
-    // 04.12.2026). The reader drops that line and the monitor searches by title, as the count
-    // beside the cell says. Verordnungsentwürfe were not read, so the source's answer is
-    // „teilweise".
+    // 04.12.2026); under 30 of 30 Verordnungsentwürfe read (2007, 2020, 2024) „Beschluss der
+    // Landesregierung" or „Verordnung des Landeshauptmannes, vom …, LGBl. Nr. …" (14.12.2026).
+    // The reader drops that line and the monitor searches by title, as the count beside the
+    // cell says. „Teilweise" for the one Gesetzesentwurf of 30 without it.
     // `derived` beside it: the monitor still finds it itself, so a list that counts our
     // finding (`landsIncompleteFor`) holds Burgenland as before.
-    kundmachung: ['partialNone', 'das Archiv nennt zu abgeschlossenen Gesetzesentwürfen Beschluss und Gesetzblatt; der Monitor liest die Zeile nicht und sucht über den Titel', 'derived'],
+    kundmachung: ['partialNone', 'das Archiv nennt zu abgeschlossenen Gesetzes- und Verordnungsentwürfen fast immer Beschluss und Gesetzblatt; der Monitor liest die Zeile nicht und sucht über den Titel', 'derived'],
     // datenlage-pruefung.md, measured 14.11.2026: 6 of 130 Gesetzesentwürfe in the period of
     // GP XXVII (2019–2024) carry one, none of the 111 in the periods of GP XXVI and XXVIII.
     tgu: ['partialNone', 'selten beigelegt'],
@@ -383,10 +385,15 @@ const LAND_STATE: Record<LandCode, Record<CoverageRow, StateAndText>> = {
   },
   ktn: {
     verordnungen: ['published'],
-    archive: ['partial', 'seit 2021; das Archiv nennt weder Beginn noch Frist'],
+    // 14.12.2026: the page of 2021 names the end of the Frist („Begutachtungsfrist:
+    // 16.12.2021", 26 times, the fixture of 23.10.2026 too); those of 2022 to 2026 name no
+    // date. Beginn on none.
+    archive: ['partial', 'seit 2021; das Archiv nennt keinen Beginn, das Ende der Frist nur für 2021'],
     // The Frist the monitor reckons: `deadlineFrom`, Kärnten's figure at this cell. The count
     // of the dropped end stands beside the first clause (`deadlineDroppedFigure`).
-    frist: ['partial', 'bei Gesetzesentwürfen nur, solange die Begutachtung läuft; bei Verordnungen teils nur „vier Wochen ab Zustellung“; die Frist rechnet dann der Monitor'],
+    // The 2021 archive's dates („16.12.2021") the reader does not read: `fristOf` in
+    // `kaernten.ts` takes a month's name only (14.12.2026). So the monitor reads a part.
+    frist: ['partialPart', 'bei Gesetzesentwürfen nur, solange die Begutachtung läuft, und im Archiv von 2021; dieses liest der Monitor nicht; bei Verordnungen teils nur „vier Wochen ab Zustellung“, die Frist rechnet dann der Monitor'],
     way: ['derived', 'Vorlage und Beschluss, über die Geschäftszahl'],
     kundmachung: ['derived', 'gelesen am Beschlussdatum im Titel des Gesetzblatts'],
     // 13.12.2026, measured over the 121 cached Textgegenüberstellungen of 2011–2026
@@ -409,7 +416,10 @@ const LAND_STATE: Record<LandCode, Record<CoverageRow, StateAndText>> = {
     // The Landtag keeps the Vorlage a draft becomes; whether the Land links the two is
     // what is missing (as in Wien). Unchecked against the Landtag (datenlage-pruefung.md).
     way: ['none', 'das Land verknüpft den Entwurf nicht mit seiner Vorlage im Landtag'],
-    kundmachung: ['none', R.gone],
+    // 14.12.2026: the Landtag's item of a Regierungsvorlage names its Kundmachung („Kundmachung
+    // in LGBl. Nr. 52/2026", Ltg.-1056/XX-2026); the tie to the draft is what is missing, as
+    // for the way.
+    kundmachung: ['none', 'die Vorlage im Landtag nennt das Gesetzblatt; mit dem Entwurf verknüpft das Land sie nicht'],
     // One read in the survey of 24.11.2026 (two more were offline by then): two columns,
     // „Geltende Fassung" and „Vorgeschlagene Fassung", the right one keeping the old words
     // struck through (13 strike rules, 625 struck characters, no colour). The Land keeps no
@@ -430,8 +440,12 @@ const LAND_STATE: Record<LandCode, Record<CoverageRow, StateAndText>> = {
     statements: ['partialNone', 'sie stehen auf der Website des Landtags; welche Vorlage dort zu welchem Entwurf gehört, sagt das Land nicht, und jede Weiterverwendung braucht nach dem Impressum des Landtags seine schriftliche Genehmigung'],
   },
   ooe: {
-    verordnungen: ['partial', `${R.noStart}; nach der Frist nichts mehr`],
-    archive: ['published', 'seit 2020'],
+    // 14.12.2026: closed Verordnungsentwürfe stay in an archive of their own, „Alle
+    // abgelaufenen Begutachtungsentwürfe von Landesverordnungen seit September 2017" (190602.htm,
+    // a page per year; 2025: 107 PDFs, each with its Frist). The reader reads the current list
+    // (`OOE_VERORDNUNGEN`) only; that gap is the archive's cell, the running ones are read whole.
+    verordnungen: ['partial', `${R.noStart}; die abgeschlossenen stehen im Archiv`],
+    archive: ['publishedPart', 'Gesetzesentwürfe seit 2020, Verordnungsentwürfe seit September 2017; diese liest der Monitor nicht'],
     // datenlage-pruefung.md, measured 14.11.2026: all 7 Verordnungsentwürfe without a start.
     frist: ['partial', 'Verordnungsentwürfe ohne Beginn'],
     way: ['published'],
@@ -452,18 +466,23 @@ const LAND_STATE: Record<LandCode, Record<CoverageRow, StateAndText>> = {
   },
   stmk: {
     // datenlage-pruefung.md, read 14.11.2026: listed with Geschäftszahl, Frist and documents.
-    verordnungen: ['publishedNone', 'das Land führt sie auf seiner „Plattform Landesrecht“ seit 2008; der Monitor liest nur die Seite des Landtags'],
+    verordnungen: ['publishedNone', 'das Land führt sie auf seiner „Plattform Landesrecht“ seit 2008; der Monitor liest nur das System des Landtags'],
     // datenlage-pruefung.md, read 14.11.2026: the Land's „Plattform Landesrecht" keeps
     // Gesetzesentwürfe from November 2000; June 2015 is where the monitor's reading starts.
     archive: ['publishedPart', 'das Land führt Gesetzesentwürfe seit November 2000; der Monitor liest die seit Juni 2015'],
-    // The interface the monitor reads names no Frist yet (`steiermark.ts`, 07.12.2026).
-    frist: ['publishedNone', 'auf der Seite des Landtags; die Schnittstelle, über die der Monitor liest, liefert sie noch nicht'],
+    // The interface left the Frist out on 07.12.2026 and delivers it by 14.12.2026
+    // (`datEvaluation` in 3 of 3 drafts read, one of the closed XVII. GP among them; the live
+    // list then held every draft of the current period with its Frist, datenlage-pruefung.md,
+    // „Nachprüfung 14.12.2026"). Start and end both.
+    frist: ['published'],
     // datenlage-pruefung.md, „Erhebung 04.12.2026" 1: RIS's `Materialien` names Vorlage or
     // Antrag and the committee report for 437 of 438 laws (2014–2026), only once promulgated;
     // the Begutachtung's page names no Vorlage („EZ/OZ: n/v"), and the Landtag's page of a
     // Vorlage could not be opened (its system answers the monitor with 403). The monitor reads
     // `Materialien` only for laws without a draft (`routeOf`).
-    way: ['partialNone', 'das RIS nennt zu jedem Gesetz Vorlage und Ausschussbericht, erst nach der Kundmachung; die Seite der Begutachtung nennt keine Vorlage'],
+    // Of the 437: 300 a Regierungsvorlage, 127 an Initiativantrag, 7 an Ausschussantrag, 3 the
+    // committee report alone („Erhebung 04.12.2026" 1) — so not „jedem … Vorlage" (14.12.2026).
+    way: ['partialNone', 'das RIS nennt zu fast jedem Gesetz Vorlage oder Antrag und Ausschussbericht, erst nach der Kundmachung; die Seite der Begutachtung nennt keine Vorlage'],
     kundmachung: ['derived', R.byTitle],
     tgu: ['publishedNone', R.oneTextColoured],
     // datenlage-pruefung.md, „Erhebung 04.12.2026" 2: the Landesgesetzblatt's text is in RIS for
@@ -661,7 +680,10 @@ const BUND: DatenlageSource = {
   id: datenlageSourceId('bund'),
   name: 'Bund',
   level: 'bund',
-  summary: 'Der Bund veröffentlicht jeden Entwurf im Rechtsinformationssystem (RIS), Gesetzesentwürfe zusätzlich beim Parlament, das jeden weiteren Schritt bis zur Kundmachung führt. Beide Listen haben Lücken; der Monitor liest beide.',
+  // „fast jeden": 60/ME of GP XXVIII has no RIS record, 12 of 350 of GP XXVII had none
+  // (docs/decisions/parliament.md, the join's figures; 14.12.2026). „Die weiteren Schritte",
+  // not „jeden": the cell „Weg" names the two the Parlament leaves unlinked.
+  summary: 'Der Bund veröffentlicht fast jeden Entwurf im Rechtsinformationssystem (RIS), Gesetzesentwürfe zusätzlich beim Parlament, das die weiteren Schritte bis zur Kundmachung führt. Beide Listen haben Lücken; der Monitor liest beide.',
   cells: {
     // api-exploration §2: 3.012 of 4.574 records are Verordnungen.
     verordnungen: { source: 'published', monitor: 'all', text: 'im RIS' },
@@ -679,15 +701,19 @@ const BUND: DatenlageSource = {
     statementCount: { source: 'partial', monitor: 'all', text: 'zu Gesetzesentwürfen; Stellungnahmen zu Verordnungen zählt niemand' },
     // api-exploration §1 (stages, preconst) and §3. `partial` since datenlage-pruefung.md
     // (14.11.2026): two known gaps of the source, and „veröffentlicht“ has none in the legend.
-    // That the Parlament names every step is the summary's sentence above.
-    way: { source: 'partial', monitor: 'all', text: 'ein Entwurf, der als Antrag weitergeht, trägt keinen Verweis; von zusammengeführten Entwürfen verknüpft das Parlament nur einen mit der Vorlage' },
+    // A merged draft without the link: 44/ME and 93/ME (parliament.md); in the multi-draft
+    // Vorlagen of the cache every draft carries it (14.12.2026), so „manchmal".
+    way: { source: 'partial', monitor: 'all', text: 'ein Entwurf, der als Antrag weitergeht, trägt keinen Verweis; von zusammengeführten Entwürfen verknüpft das Parlament manchmal nur einen mit der Vorlage' },
     // api-exploration §1 (statements.documents); so-funktionierts #vergleich.
     // api-exploration §1 „How the clubs voted" and List 101 (the third reading, `content.vote`),
     // „The Bundesrat's decision and its vote" (`findBundesratDecisions`) and „The movers of an
     // Abänderungsantrag" (`amendmentMoverClubsOf`), 05.12.2026. Where upstream has no club
     // list it ships its own word („Einstimmig", „Namentliche Abstimmung"). The committee's
-    // vote: the 459 Ausschussberichte of GP XXVIII carry none (List 101).
-    vote: { source: 'published', monitor: 'all', text: 'die dritte Lesung im Nationalrat und der Beschluss des Bundesrats, nach Klubs oder als „einstimmig“, dazu die Klubs hinter einem angenommenen Abänderungsantrag; eine Abstimmung im Ausschuss nennen die Daten des Verfahrens nicht' },
+    // vote: the 459 Ausschussberichte of GP XXVIII carry none (List 101). The procedure's
+    // stage „Ausschussberatungen NR" does name the clubs for and against an adopted committee
+    // Abänderungsantrag („angenommen Dafür: …, dagegen: …", 46 Vorlagen in the cache,
+    // 14.12.2026), never the committee's vote on the Vorlage itself.
+    vote: { source: 'published', monitor: 'all', text: 'die dritte Lesung im Nationalrat und der Beschluss des Bundesrats, nach Klubs oder als „einstimmig“, dazu die Klubs hinter einem angenommenen Abänderungsantrag; aus dem Ausschuss nennen die Daten des Verfahrens nur die Abstimmung über einen Abänderungsantrag, nicht die über die Vorlage' },
     texts: { source: 'published', monitor: 'all', text: 'Vorlage, Ausschuss, Nationalrat, Gesetz' },
     // api-exploration §3 (bgbllinks); so-funktionierts, step „bundesgesetzblatt-ii".
     kundmachung: { source: 'partial', monitor: 'all', text: 'für Gesetze vom Parlament genannt, für Verordnungen von keiner Quelle; der Monitor sucht sie über Titel, Ministerium und Datum' },

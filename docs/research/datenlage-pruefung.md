@@ -780,3 +780,68 @@ Vier, je eine, über `scripts/lib/http.ts`, Kennung des Monitors, zehn
 Sekunden Abstand am Host des Landes: die `robots.txt` von
 `www.verwaltung.steiermark.at` (200) und sein Impressum (200); zwei
 Suchen im Katalog von `www.data.gv.at` (200).
+
+## Nachprüfung 14.12.2026: jede Zelle der Entwürfe
+
+Jede Zelle des Bundes und der neun Länder noch einmal, je Zelle drei
+Fragen: was die Quelle veröffentlicht, was der Monitor liest (aus dem Code),
+und jede Einzelheit ihres Textes. Jede Seite, auf der eine Zelle ruht,
+einmal über `scripts/lib/http.ts` abgerufen und an der gespeicherten Kopie
+gelesen; Steiermarks Webseiten nicht (403 seit 25.11.2026), nur seine
+Schnittstelle. Was eine Zelle ändert, wurde ein zweites Mal an der Kopie
+oder am Code geprüft. Stellungnahmen wurden nicht abgerufen.
+
+### Was nicht stimmte, und was jetzt steht
+
+| Quelle · Schritt | Bisher | Beleg | Jetzt |
+|---|---|---|---|
+| Steiermark · Frist | „die Schnittstelle … liefert sie noch nicht" | `datEvaluation` in 3 von 3 gelesenen Entwürfen, einer der XVII. GP; die laufende Liste trägt jede Frist der Periode | veröffentlicht, gelesen; der Satz der Zusammenfassung dazu entfällt |
+| Kärnten · Archiv, Frist, Zusammenfassung | „nennt weder Beginn noch Frist", „datiert abgeschlossene Begutachtungen nicht" | Die Seite „abgeschlossene Begutachtungen 2021" nennt 26-mal „Begutachtungsfrist: TT.MM.JJJJ" (auch die Kopie vom 23.10.2026); 2022 bis 2026 kein Datum. `fristOf` liest nur ausgeschriebene Monate | Ende der Frist für 2021 genannt, vom Monitor nicht gelesen (Frist: teilweise, liest einen Teil) |
+| Burgenland · Weg, Kundmachung | „zu abgeschlossenen Gesetzesentwürfen" | Ansicht Verordnungen 2007, 2020, 2024: 30 von 30 mit „Beschluss der Landesregierung" oder „Verordnung des Landeshauptmannes, vom …, LGBl. Nr. …" | zu Gesetzes- und Verordnungsentwürfen; teilweise bleibt für den einen von 30 Gesetzesentwürfen ohne die Zeile |
+| Steiermark · Weg | „zu jedem Gesetz Vorlage und Ausschussbericht" | Diese Erhebung, Abschnitt 1: 300 Regierungsvorlagen, 127 Initiativanträge, 7 Ausschussanträge, 3 nur Ausschussbericht von 437 | „zu fast jedem Gesetz Vorlage oder Antrag und Ausschussbericht" |
+| Oberösterreich · Verordnungen, Archiv | „nach der Frist nichts mehr"; Archiv „seit 2020", gelesen | „Alle abgelaufenen Begutachtungsentwürfe von Landesverordnungen seit September 2017" (`190602.htm`, eine Seite je Jahr; 2025: 107 PDF mit Frist). Der Leser liest nur die laufende Liste | Archiv der Verordnungsentwürfe seit September 2017, vom Monitor nicht gelesen; die Liste von `/entwuerfe` nennt Oberösterreich darum als nicht vollständig |
+| Niederösterreich · Kundmachung | „Entwurf verschwindet mit Fristende" | Der Gegenstand der Regierungsvorlage im Landtag nennt „Kundmachung in LGBl. Nr. 52/2026" (Ltg.-1056/XX-2026) | Die Vorlage nennt das Gesetzblatt; das Land verknüpft sie nicht mit dem Entwurf |
+| Bund · Zusammenfassung | „jeden Entwurf im RIS", „jeden weiteren Schritt" | 60/ME der XXVIII. GP ohne Eintrag im RIS, 12 von 350 der XXVII. (`docs/decisions/parliament.md`) | „fast jeden", „die weiteren Schritte" |
+| Bund · Abstimmung | „eine Abstimmung im Ausschuss nennen die Daten nicht" | Die Stufe „Ausschussberatungen NR" nennt die Klubs für und gegen einen angenommenen Abänderungsantrag (46 Vorlagen im Zwischenspeicher) | nur über einen Abänderungsantrag, nicht über die Vorlage |
+| Bund · Weg | „verknüpft … nur einen" | Belegt an 44/ME und 93/ME; in den übrigen Vorlagen mit mehreren Entwürfen trägt jeder den Verweis | „manchmal nur einen" |
+
+Ein Fehler des Lesers, kein Text: Wien setzte am 14.12.2026 den Titel eines
+Eintrags (2026008) als fetten Absatz statt als Überschrift; der Leser las
+ihn als Teil des Eintrags darüber. Eigene Änderung.
+
+### Bestätigt
+
+Salzburg und Vorarlberg ohne Fehler; Niederösterreich bis auf die
+Kundmachung; Tirol, Wien und die übrigen Zellen der anderen Länder wie
+geführt. Nur aus Memo und Code, nicht neu gelesen: Vorarlbergs „farbig"
+(die Dokumente liegen unter `/documents/`, das die `robots.txt` ausschließt),
+Vorarlbergs Abstimmung im Protokoll von 2023, Tirols `robots.txt` der
+Landtagsevidenz (der Host antwortete mit einer fehlerhaften HTTP-Antwort).
+
+### Offen: wann „veröffentlicht", wann „teilweise"
+
+Vier Zellen der Textgegenüberstellung messen nach verschiedenen Maßstäben:
+Salzburg (93 von 239) steht als „teilweise", Oberösterreich (73 von 90 laut
+der Zahl neben der Zelle; 16121 ohne) als „veröffentlicht", Tirol als
+„veröffentlicht", obwohl der ändernde Entwurf 841/2026 keine trägt, der
+Bund als „zu den meisten Entwürfen" (nach einer Zählung im Zwischenspeicher
+1.687 von 4.627, nicht nachgerechnet). Steiermarks Form: die zwei heute
+gelesenen sind zweispaltig nach dem Muster des Bundes, die Erhebung vom
+24.11.2026 fand bei acht Dokumenten einen Text in einer Spalte; beides
+kommt vor. Die Zellen ändern sich erst mit einer Regel, was als
+„veröffentlicht" zählt.
+
+Weiter zu zählen, bei der nächsten Zählung: Wiens abgeschlossene Entwürfe
+(3 statt 2, der Fehler des Lesers galt schon am 03.12.2026), Kärntens
+Beschlüsse (37 statt 35), Oberösterreichs Abstimmungen (68 von 85 statt
+64 von 81), Steiermarks Kundmachung (am 03.12.2026 nicht abrufbar).
+
+### Anfragen (14.12.2026)
+
+Über `scripts/lib/http.ts`, Kennung des Monitors mit `datenlage-check`, je
+Host mindestens 1,5 Sekunden Abstand, kein Abruf eines Stellungnahmetexts:
+Burgenland 15, Kärnten 17, Niederösterreich 8 (Land 4, Landtag 4),
+Oberösterreich 9, Salzburg 11 (davon RIS 2), Steiermark 6 an die
+Schnittstelle, 1 `robots.txt`, 4 an das RIS, Tirol 9 (Landtagsevidenz 2,
+`data.gv.at` 3), Vorarlberg 13, Wien 7, Bund 4 (Parlament 2, RIS 2). Keine
+403, keine Sperre.

@@ -26,10 +26,11 @@
  * its number and its link.
  *
  * THE FRIST is `datEvaluation` („14.03.2025 00:00:00"). The web page names
- * it („Frist: 14.03.2025"); the interface left it out by mistake, and the
- * operator will deliver it with its next version (auf Anfrage, 07.12.2026).
- * Until it comes, a draft of the current period is `fristUnknown`: neither
- * open nor closed; once it comes, the gap closes by itself. `status` says
+ * it („Frist: 14.03.2025"); the interface left it out by mistake on
+ * 07.12.2026, and the operator delivered it with its next version: on
+ * 14.12.2026 3 of 3 drafts read carried it, one of the closed XVII. GP among
+ * them. A draft of the current period that comes without it is still
+ * `fristUnknown`: neither open nor closed. `status` says
  * „Abgeschlossen" even for a draft filed that week, so it cannot stand in.
  * A closed period's draft keeps the Frist read from the web page before
  * 25.11.2026 (`stmkPastStore.ts`); one read for the first time without it

@@ -44,7 +44,7 @@ export const LAND_COVERAGE: Record<LandCode, LandCoverage> = {
     complete: false,
   },
   stmk: {
-    summary: 'zeigt die Gesetzesentwürfe, die die Landesregierung seit Juni 2015 dem Landtag zur Begutachtung übermittelt hat; ältere fehlen, Verordnungsentwürfe liest der Monitor nicht. Eine Frist liefert die Schnittstelle des Landtags noch nicht; ob ein Entwurf gerade in Begutachtung ist, zeigt der Monitor deshalb nicht.',
+    summary: 'zeigt die Gesetzesentwürfe, die die Landesregierung seit Juni 2015 dem Landtag zur Begutachtung übermittelt hat; ältere fehlen, Verordnungsentwürfe liest der Monitor nicht.',
     complete: false,
   },
   vbg: {
@@ -52,12 +52,15 @@ export const LAND_COVERAGE: Record<LandCode, LandCoverage> = {
     complete: false,
   },
   ktn: {
-    summary: 'datiert abgeschlossene Begutachtungen nicht; ein Entwurf ohne Regierungsvorlage steht deshalb in keinem Zeitraum. Bei manchen Verordnungen ist die Frist vom Monitor gerechnet.',
+    summary: 'datiert abgeschlossene Begutachtungen seit 2022 nicht, und die Daten von 2021 liest der Monitor nicht; ein Entwurf ohne Regierungsvorlage steht deshalb in keinem Zeitraum. Bei manchen Verordnungen ist die Frist vom Monitor gerechnet.',
     complete: false,
   },
   ooe: {
-    summary: 'zeigt alle Gesetzesentwürfe seit 2020 mit ihrem Weg bis zur Kundmachung. Verordnungsentwürfe nennen keinen Beginn; sie stehen beim Ende ihrer Frist.',
-    complete: true,
+    // 14.12.2026: closed Verordnungsentwürfe since September 2017 stand in an archive the
+    // monitor does not read (datenlage-pruefung.md, „Nachprüfung 14.12.2026"), so the list of
+    // /entwuerfe does not hold them all.
+    summary: 'zeigt alle Gesetzesentwürfe seit 2020 mit ihrem Weg bis zur Kundmachung. Verordnungsentwürfe nennen keinen Beginn; sie stehen beim Ende ihrer Frist. Die abgeschlossenen führt das Land in einem Archiv seit September 2017, das der Monitor nicht liest.',
+    complete: false,
   },
   sbg: {
     summary: 'zeigt alle Entwürfe seit 2004. Bei abgeschlossenen nennt das Land die Frist nicht mehr, nur den Beginn.',
