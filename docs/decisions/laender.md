@@ -248,15 +248,16 @@ What an entry holds, and the other areas: `docs/decisions.md`.
   title and was passed too early ends the search: the looser one without
   the title's brackets would find another law. Such a law is no candidate,
   so a find can become the single one (`unique`).
-- **Steiermark is read through PALLAST's REST interface, and a draft of
-  the current period has no Frist** (07.12.2026, `steiermark.ts`). The web
+- **Steiermark is read through PALLAST's REST interface, with its Frist
+  since 14.12.2026 at the latest** (07.12.2026, `steiermark.ts`). The web
   pages answer the monitor with 403 since 25.11.2026; the operator named
   the interface as the way (auf Anfrage, 01.12.2026). It gives the search,
   a draft with its Beilagen, and each Beilage; its `uuid` is the web page's
   `ref`, so numbers and links stayed. The Frist is `datEvaluation`, left
-  out by mistake and delivered with the interface's next version (auf
-  Anfrage, 07.12.2026); the reader takes it once it comes, and until then
-  a draft of the XIX. GP is `fristUnknown`, a closed period's keeps the
+  out by mistake on 07.12.2026 and delivered with the interface's next
+  version (3 of 3 drafts read on 14.12.2026, one of the XVII. GP; a
+  recorded answer is the fixture). A draft of the XIX. GP that comes
+  without it is `fristUnknown`, a closed period's keeps the
   Frist stored from the web pages (`stmkPastStore.ts`) or is closed with
   its period. The search names no count and will not (its shape is fixed
   for other users); it is asked without `pageSize` and `first`, as the

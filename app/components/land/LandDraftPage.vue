@@ -143,7 +143,7 @@ const tguDocument = computed(() => landTguDocument(draft.value?.documents ?? [])
 const TGU_ROW: Fact[] = [{ key: 'tgu', title: 'Textgegenüberstellung des Landes' }]
 
 /* The span of a reckoned Frist, as the Land's letter writes it. */
-/** Steiermark's Frist: on the Landtag's page, not in the interface the monitor reads (`fristUnknown`, `fristGap`) — a row saying where it stands. */
+/** Steiermark's Frist where the interface the monitor reads gives none (`fristUnknown`, `fristGap`): on the Landtag's page — a row saying where it stands. */
 const FRIST_ELSEWHERE_DE = { before: 'auf der ', link: 'Seite des Landtags' } as const
 const WEEKS_DE: Record<number, string> = { 2: 'zwei', 3: 'drei', 4: 'vier', 5: 'fünf', 6: 'sechs', 8: 'acht' }
 

@@ -1797,7 +1797,7 @@ export function landStatusDe(d: Pick<LandConsultation, 'active' | 'stage' | 'kin
   if (d.active) return 'In Begutachtung'
   const s = d.stage
   if (d.fristUnknown && (s === undefined || s === 'unknown' || (s?.via === 'suche' && s.station !== 'bgbl'))) {
-    // No Frist where the monitor reads (Steiermark's interface): not even „In
+    // No Frist where the monitor reads (Steiermark's interface, where it gives none): not even „In
     // Begutachtung", which a draft from a year ago would claim. No Frist
     // published (Tirol): whether it still runs, nobody can say here.
     return d.fristUnknown === 'outOfScope' ? 'Frist unbekannt' : 'In Begutachtung, Frist unbekannt'

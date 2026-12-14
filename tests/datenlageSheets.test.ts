@@ -201,10 +201,12 @@ describe('the legend and the fold of each sheet', () => {
     // the prose's own sentence and Niederösterreich's law text, three „publishedPart" became „published".
     // Vorarlberg's Textgegenüberstellung read since 13.12.2026: one „publishedNone" became „published".
     // The re-check of 14.12.2026: Steiermark's Frist read whole (its interface delivers it), one
-    // „publishedNone" became „published"; Kärnten's Frist and Oberösterreich's Verordnungen
-    // read in part (the archive of 2021), one „partial" became „partialPart"; Oberösterreich's
-    // archive (its Verordnungsentwürfe since 2017), one „published" became „publishedPart".
-    expect(counts(DATENLAGE_DRAFT_SHEET)).toEqual({ published: 42, partial: 20, none: 15, publishedNone: 12, derived: 6, publishedPart: 3, partialNone: 9, partialPart: 1, closed: 2 })
+    // „publishedNone" became „published"; Oberösterreich's archive (its Verordnungsentwürfe since
+    // 2017), one „published" became „publishedPart"; Niederösterreich's Weg and Kundmachung (the
+    // Landtag names Vorlage and Gesetzblatt, the Land no tie to the draft), two „none" became
+    // „partialNone"; the Bund's vote (the committee's vote on an Abänderungsantrag, unread),
+    // one „published" became „publishedPart".
+    expect(counts(DATENLAGE_DRAFT_SHEET)).toEqual({ published: 41, partial: 21, none: 13, publishedNone: 12, derived: 6, publishedPart: 4, partialNone: 11, closed: 2 })
     // 11.12.2026: a limit by the monitor's own rule reads whole, a gap of the source moves to
     // the fill; „liest einen Teil“ and „liest es nicht“ name only work not done yet.
     expect(counts(DATENLAGE_EU_SHEET)).toEqual({ published: 3, partial: 3, publishedPart: 1, publishedNone: 1 })
@@ -535,8 +537,8 @@ describe('the two tables folded into the first (04.12.2026)', () => {
     const cellOf = (key: string, step: 'kundmachung' | 'frist') => DATENLAGE_SOURCES.find((s) => s.key === key)!.cells[step]
     expect(cellOf('t', 'kundmachung')).toEqual({ source: 'partial', monitor: 'all', text: 'für Gesetze vom Landtag genannt, für Verordnungen nicht; der Monitor sucht sie über den Titel' })
     expect(cellOf('ooe', 'kundmachung')).toEqual({ source: 'partial', monitor: 'all', text: 'für Gesetze vom Landtag genannt, für Verordnungen nicht' })
-    // 14.12.2026: the archive of 2021 names the end of the Frist, which the reader does not read.
-    expect(cellOf('ktn', 'frist')).toEqual({ source: 'partial', monitor: 'part', text: 'bei Gesetzesentwürfen nur, solange die Begutachtung läuft, und im Archiv von 2021; dieses liest der Monitor nicht; bei Verordnungen teils nur „vier Wochen ab Zustellung“, die Frist rechnet dann der Monitor' })
+    // 14.12.2026: the archive of 2021 names the end of the Frist, and the reader reads it.
+    expect(cellOf('ktn', 'frist')).toEqual({ source: 'partial', monitor: 'all', text: 'bei Gesetzesentwürfen nur, solange die Begutachtung läuft, und im Archiv von 2021; bei Verordnungen teils nur „vier Wochen ab Zustellung“, die Frist rechnet dann der Monitor' })
   })
 })
 

@@ -295,7 +295,8 @@ describe('the matrix of the overview (03.12.2026)', () => {
    */
   it('says per source whether it publishes the vote by Klub, and never books a vote the monitor lacks to a Land (05.12.2026)', () => {
     const vote = Object.fromEntries(DATENLAGE_SOURCES.map((s) => [s.key, datenlageCellMark(s.cells.vote)]))
-    expect(vote).toEqual({ bund: 'published', bgld: 'publishedNone', ktn: 'closed', noe: 'publishedNone', ooe: 'published', sbg: 'published', stmk: 'publishedNone', t: 'closed', vbg: 'publishedNone', w: 'publishedNone' })
+    // The Bund: the committee's vote on an Abänderungsantrag is published and not read (14.12.2026).
+    expect(vote).toEqual({ bund: 'publishedPart', bgld: 'publishedNone', ktn: 'closed', noe: 'publishedNone', ooe: 'published', sbg: 'published', stmk: 'publishedNone', t: 'closed', vbg: 'publishedNone', w: 'publishedNone' })
     for (const source of DATENLAGE_SOURCES) expect(source.cells.vote.source, source.key).not.toBe('none')
     const of = (key: string) => DATENLAGE_SOURCES.find((s) => s.key === key)!.cells.vote.text!
     // The places not read are named: Kärnten's protocols behind its robots.txt, Tirol's not read (05.12.2026).

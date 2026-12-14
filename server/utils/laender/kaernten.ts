@@ -86,11 +86,17 @@ function isoOf(d: string, m: string, y: string): string | null {
   return !Number.isNaN(date.getTime()) && date.toISOString().startsWith(iso) ? iso : null
 }
 
-/** „Ende der Begutachtungsfrist: 09. November 2026" → `2026-11-09`. */
+/**
+ * „Ende der Begutachtungsfrist: 09. November 2026" → `2026-11-09`; the
+ * archive of 2021 writes it in digits, „Begutachtungsfrist: 16.12.2021"
+ * (read since 14.12.2026; the later archives name no date).
+ */
 function fristOf(line: string): string | null {
-  const m = /Begutachtungsfrist:?\s*(\d{1,2})\.\s*([A-Za-zÄÖÜäöü]+)\s+(\d{4})/.exec(line)
-  const month = m ? MONTHS[m[2]!.toLowerCase()] : undefined
-  return m && month ? isoOf(m[1]!, month, m[3]!) : null
+  const named = /Begutachtungsfrist:?\s*(\d{1,2})\.\s*([A-Za-zÄÖÜäöü]+)\s+(\d{4})/.exec(line)
+  const month = named ? MONTHS[named[2]!.toLowerCase()] : undefined
+  if (named && month) return isoOf(named[1]!, month, named[3]!)
+  const digits = /Begutachtungsfrist:?\s*(\d{1,2})\.(\d{1,2})\.(\d{4})/.exec(line)
+  return digits ? isoOf(digits[1]!, digits[2]!, digits[3]!) : null
 }
 
 /** „am 08.09.2026" → `2026-09-08`. */

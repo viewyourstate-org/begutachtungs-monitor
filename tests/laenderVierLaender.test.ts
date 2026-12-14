@@ -317,6 +317,15 @@ describe('Steiermark', () => {
     expect(withFrist.draft).not.toHaveProperty('fristUnknown')
   })
 
+  it('reads the Frist the interface delivers, in an answer as recorded on 14.12.2026', () => {
+    const other = '94033248-0d80-41f9-a9e5-708aa66e43c7'
+    const draft = parseStmkDraft(json('steiermark-api-94033248-2026-12-14.json'), other)!
+    // Read off the answer: `tsSubmit` „30.10.2026 11:17:48", `datEvaluation` „11.12.2026 23:59:59".
+    expect(draft.draft).toMatchObject({ startedAt: '2026-10-30', deadline: '2026-12-11' })
+    expect(draft.draft).not.toHaveProperty('fristUnknown')
+    expect(JSON.stringify(draft)).not.toContain('Muster')
+  })
+
   it('reads a Beilage\'s bytes from the list of signed numbers PALLAST sends, and never fetches a Stellungnahme', async () => {
     // The Seveso draft's Versendeschreiben as the interface answered it (07.12.2026), cut to its first bytes.
     const answer = json('steiermark-api-beilage-569af1a4-2026-12-07.json') as { data: number[] }

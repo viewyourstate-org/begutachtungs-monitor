@@ -19,8 +19,9 @@ export interface LandFactRow {
 }
 
 /**
- * Steiermark's Frist (07.12.2026): on the Landtag's page, which is the
- * draft's own here, and not in the interface the monitor reads — while the
+ * Steiermark's Frist where the interface the monitor reads gives none
+ * (07.12.2026; it delivers it since 14.12.2026 at the latest): on the
+ * Landtag's page, which is the draft's own here — while the
  * Begutachtung may run (`fristUnknown: 'outOfScope'`) and for a closed
  * period's draft with its start (`fristGap: 'outOfScope'`). A Frist the
  * page has, Tirol's register without one (`'notPublished'`) and a closed

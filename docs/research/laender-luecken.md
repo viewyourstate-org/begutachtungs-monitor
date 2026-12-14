@@ -10,7 +10,7 @@ steht in `shared/utils/laenderCoverage.ts`.
 
 ## Alle neun Länder auf einen Blick
 
-Stand 13.11.2026, wörtlich aus `shared/utils/laenderCoverage.ts`: dieselben
+Stand 14.12.2026, wörtlich aus `shared/utils/laenderCoverage.ts`: dieselben
 Angaben liest die Seite (`/datenlage` und die Falte „Wie vollständig
 die Länder-Entwürfe sind" an der Liste). Ändert sich dort eine Zelle, gilt die
 Datei, nicht diese Tabelle. „–" heißt: Das Land veröffentlicht es nicht, oder
@@ -32,9 +32,9 @@ beiden.
 Was die Liste je Land hält und was nicht:
 
 - **Burgenland** zeigt alle Entwürfe seit 2007. Den Beginn einer Begutachtung nennt das Land nicht; ein Entwurf steht beim Ende seiner Frist.
-- **Kärnten** datiert abgeschlossene Begutachtungen nicht; ein Entwurf ohne Regierungsvorlage steht deshalb in keinem Zeitraum. Bei manchen Verordnungen ist die Frist vom Monitor gerechnet.
+- **Kärnten** datiert abgeschlossene Begutachtungen seit 2022 nicht; ein Entwurf ohne Regierungsvorlage steht deshalb in keinem Zeitraum. Bei manchen Verordnungen ist die Frist vom Monitor gerechnet.
 - **Niederösterreich** zeigt einen Entwurf nur, solange seine Begutachtung läuft; abgeschlossene fehlen, und was aus ihnen wurde, lässt sich hier nicht verfolgen.
-- **Oberösterreich** zeigt alle Gesetzesentwürfe seit 2020 mit ihrem Weg bis zur Kundmachung. Verordnungsentwürfe nennen keinen Beginn; sie stehen beim Ende ihrer Frist.
+- **Oberösterreich** zeigt alle Gesetzesentwürfe seit 2020 mit ihrem Weg bis zur Kundmachung. Verordnungsentwürfe nennen keinen Beginn; sie stehen beim Ende ihrer Frist. Die abgeschlossenen führt das Land in einem Archiv seit September 2017, das der Monitor nicht liest.
 - **Salzburg** zeigt alle Entwürfe seit 2004. Bei abgeschlossenen nennt das Land die Frist nicht mehr, nur den Beginn.
 - **Steiermark** zeigt die Gesetzesentwürfe, die die Landesregierung seit Juni 2015 dem Landtag zur Begutachtung übermittelt hat; ältere fehlen, Verordnungsentwürfe liest der Monitor nicht.
 - **Tirol** führt Gesetzesentwürfe nur einige Wochen auf seiner Liste; ältere fehlen. Verordnungsentwürfe nennen keine Frist.

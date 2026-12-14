@@ -293,7 +293,7 @@ export function parseStmkDraft(json: unknown, ref: string, period: StmkPeriod = 
   if (!title) throw new LandSourceError('stmk', `Begutachtung ohne Betreff: ${ref}`)
   // „30.10.2026 11:17:48": the day it was filed, which the web page calls „eingebracht am".
   const startedAt = typeof json.tsSubmit === 'string' ? landDate(json.tsSubmit.split(' ')[0]!) : null
-  // „14.03.2025 00:00:00": the Frist, once the interface delivers it (see the module's head).
+  // „14.03.2025 00:00:00": the Frist; a draft without it is `fristUnknown` (see the module's head).
   const deadline = typeof json.datEvaluation === 'string' ? landDate(json.datEvaluation.split(' ')[0]!) : null
   const url = stmkDraftUrl(ref, period)
   const documents: LandDocument[] = []

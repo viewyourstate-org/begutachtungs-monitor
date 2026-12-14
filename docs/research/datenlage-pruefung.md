@@ -796,18 +796,19 @@ oder am Code geprüft. Stellungnahmen wurden nicht abgerufen.
 | Quelle · Schritt | Bisher | Beleg | Jetzt |
 |---|---|---|---|
 | Steiermark · Frist | „die Schnittstelle … liefert sie noch nicht" | `datEvaluation` in 3 von 3 gelesenen Entwürfen, einer der XVII. GP; die laufende Liste trägt jede Frist der Periode | veröffentlicht, gelesen; der Satz der Zusammenfassung dazu entfällt |
-| Kärnten · Archiv, Frist, Zusammenfassung | „nennt weder Beginn noch Frist", „datiert abgeschlossene Begutachtungen nicht" | Die Seite „abgeschlossene Begutachtungen 2021" nennt 26-mal „Begutachtungsfrist: TT.MM.JJJJ" (auch die Kopie vom 23.10.2026); 2022 bis 2026 kein Datum. `fristOf` liest nur ausgeschriebene Monate | Ende der Frist für 2021 genannt, vom Monitor nicht gelesen (Frist: teilweise, liest einen Teil) |
+| Kärnten · Archiv, Frist, Zusammenfassung | „nennt weder Beginn noch Frist", „datiert abgeschlossene Begutachtungen nicht" | Die Seite „abgeschlossene Begutachtungen 2021" nennt 26-mal „Begutachtungsfrist: TT.MM.JJJJ" (auch die Kopie vom 23.10.2026); 2022 bis 2026 kein Datum. `fristOf` liest nur ausgeschriebene Monate | Ende der Frist für 2021 genannt; der Leser liest es seit 14.12.2026 auch in Ziffern, die Entwürfe von 2021 stehen damit in ihrem Zeitraum |
 | Burgenland · Weg, Kundmachung | „zu abgeschlossenen Gesetzesentwürfen" | Ansicht Verordnungen 2007, 2020, 2024: 30 von 30 mit „Beschluss der Landesregierung" oder „Verordnung des Landeshauptmannes, vom …, LGBl. Nr. …" | zu Gesetzes- und Verordnungsentwürfen; teilweise bleibt für den einen von 30 Gesetzesentwürfen ohne die Zeile |
 | Steiermark · Weg | „zu jedem Gesetz Vorlage und Ausschussbericht" | Diese Erhebung, Abschnitt 1: 300 Regierungsvorlagen, 127 Initiativanträge, 7 Ausschussanträge, 3 nur Ausschussbericht von 437 | „zu fast jedem Gesetz Vorlage oder Antrag und Ausschussbericht" |
 | Oberösterreich · Verordnungen, Archiv | „nach der Frist nichts mehr"; Archiv „seit 2020", gelesen | „Alle abgelaufenen Begutachtungsentwürfe von Landesverordnungen seit September 2017" (`190602.htm`, eine Seite je Jahr; 2025: 107 PDF mit Frist). Der Leser liest nur die laufende Liste | Archiv der Verordnungsentwürfe seit September 2017, vom Monitor nicht gelesen; die Liste von `/entwuerfe` nennt Oberösterreich darum als nicht vollständig |
-| Niederösterreich · Kundmachung | „Entwurf verschwindet mit Fristende" | Der Gegenstand der Regierungsvorlage im Landtag nennt „Kundmachung in LGBl. Nr. 52/2026" (Ltg.-1056/XX-2026) | Die Vorlage nennt das Gesetzblatt; das Land verknüpft sie nicht mit dem Entwurf |
+| Niederösterreich · Kundmachung | „Entwurf verschwindet mit Fristende" | Der Gegenstand der Regierungsvorlage im Landtag nennt „Kundmachung in LGBl. Nr. 52/2026" (Ltg.-1056/XX-2026) | Die Vorlage nennt das Gesetzblatt; das Land verknüpft sie nicht mit dem Entwurf. Kundmachung und Weg „teilweise", wie die Stellungnahmen: die fehlende Verknüpfung ist die Lücke des Landes (`ui.md`, 11.12.2026) |
 | Bund · Zusammenfassung | „jeden Entwurf im RIS", „jeden weiteren Schritt" | 60/ME der XXVIII. GP ohne Eintrag im RIS, 12 von 350 der XXVII. (`docs/decisions/parliament.md`) | „fast jeden", „die weiteren Schritte" |
-| Bund · Abstimmung | „eine Abstimmung im Ausschuss nennen die Daten nicht" | Die Stufe „Ausschussberatungen NR" nennt die Klubs für und gegen einen angenommenen Abänderungsantrag (46 Vorlagen im Zwischenspeicher) | nur über einen Abänderungsantrag, nicht über die Vorlage |
+| Bund · Abstimmung | „eine Abstimmung im Ausschuss nennen die Daten nicht" | Die Stufe „Ausschussberatungen NR" nennt die Klubs für und gegen einen angenommenen Abänderungsantrag (46 Vorlagen im Zwischenspeicher) | nur über einen Abänderungsantrag, nicht über die Vorlage; diese Abstimmung liest der Monitor nicht (liest einen Teil) |
 | Bund · Weg | „verknüpft … nur einen" | Belegt an 44/ME und 93/ME; in den übrigen Vorlagen mit mehreren Entwürfen trägt jeder den Verweis | „manchmal nur einen" |
 
 Ein Fehler des Lesers, kein Text: Wien setzte am 14.12.2026 den Titel eines
 Eintrags (2026008) als fetten Absatz statt als Überschrift; der Leser las
-ihn als Teil des Eintrags darüber. Eigene Änderung.
+ihn als Teil des Eintrags darüber. Behoben auf dem Branch
+`wien-entry-headings`.
 
 ### Bestätigt
 
@@ -839,9 +840,11 @@ Beschlüsse (37 statt 35), Oberösterreichs Abstimmungen (68 von 85 statt
 ### Anfragen (14.12.2026)
 
 Über `scripts/lib/http.ts`, Kennung des Monitors mit `datenlage-check`, je
-Host mindestens 1,5 Sekunden Abstand, kein Abruf eines Stellungnahmetexts:
+Host mindestens 1,5 Sekunden Abstand, an Steiermarks Schnittstelle über die
+Funktionen des Lesers und damit 10 Sekunden (`STMK_PACER`), kein Abruf
+eines Stellungnahmetexts:
 Burgenland 15, Kärnten 17, Niederösterreich 8 (Land 4, Landtag 4),
 Oberösterreich 9, Salzburg 11 (davon RIS 2), Steiermark 6 an die
-Schnittstelle, 1 `robots.txt`, 4 an das RIS, Tirol 9 (Landtagsevidenz 2,
+Schnittstelle, 1 `robots.txt` (`www.verwaltung.steiermark.at`), 4 an das RIS, Tirol 9 (Landtagsevidenz 2,
 `data.gv.at` 3), Vorarlberg 13, Wien 7, Bund 4 (Parlament 2, RIS 2). Keine
 403, keine Sperre.

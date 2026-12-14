@@ -61,6 +61,14 @@ describe('Kärnten — the archive', () => {
     expect(entries.every((e) => e.statementsUrl)).toBe(true)
   })
 
+  it('reads the end of the Frist where the archive of 2021 gives it in digits (14.12.2026)', () => {
+    const entries = parseKtnList(ARCHIVE_2021, { requireFrist: false })
+    // Read off the page: „Ende der Begutachtungsfrist: 16.12.2021" under its first entry.
+    expect(entries[0]!.draft.deadline).toBe('2021-12-16')
+    expect(entries.filter((e) => e.draft.deadline).length).toBeGreaterThanOrEqual(20)
+    expect(entries.every((e) => e.draft.startedAt === null)).toBe(true)
+  })
+
   it('reads the Geschäftszahl before 2022, and supplies no year the Land did not write', () => {
     const ids = parseKtnList(ARCHIVE_2021, { requireFrist: false }).map((e) => e.draft.id)
     expect(ids).toHaveLength(25)

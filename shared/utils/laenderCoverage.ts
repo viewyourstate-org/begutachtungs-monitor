@@ -52,7 +52,7 @@ export const LAND_COVERAGE: Record<LandCode, LandCoverage> = {
     complete: false,
   },
   ktn: {
-    summary: 'datiert abgeschlossene Begutachtungen seit 2022 nicht, und die Daten von 2021 liest der Monitor nicht; ein Entwurf ohne Regierungsvorlage steht deshalb in keinem Zeitraum. Bei manchen Verordnungen ist die Frist vom Monitor gerechnet.',
+    summary: 'datiert abgeschlossene Begutachtungen seit 2022 nicht; ein Entwurf ohne Regierungsvorlage steht deshalb in keinem Zeitraum. Bei manchen Verordnungen ist die Frist vom Monitor gerechnet.',
     complete: false,
   },
   ooe: {

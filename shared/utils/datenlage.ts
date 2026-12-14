@@ -391,9 +391,9 @@ const LAND_STATE: Record<LandCode, Record<CoverageRow, StateAndText>> = {
     archive: ['partial', 'seit 2021; das Archiv nennt keinen Beginn, das Ende der Frist nur für 2021'],
     // The Frist the monitor reckons: `deadlineFrom`, Kärnten's figure at this cell. The count
     // of the dropped end stands beside the first clause (`deadlineDroppedFigure`).
-    // The 2021 archive's dates („16.12.2021") the reader does not read: `fristOf` in
-    // `kaernten.ts` takes a month's name only (14.12.2026). So the monitor reads a part.
-    frist: ['partialPart', 'bei Gesetzesentwürfen nur, solange die Begutachtung läuft, und im Archiv von 2021; dieses liest der Monitor nicht; bei Verordnungen teils nur „vier Wochen ab Zustellung“, die Frist rechnet dann der Monitor'],
+    // The archive of 2021 writes its dates in digits („16.12.2021"); `fristOf` reads them since
+    // 14.12.2026.
+    frist: ['partial', 'bei Gesetzesentwürfen nur, solange die Begutachtung läuft, und im Archiv von 2021; bei Verordnungen teils nur „vier Wochen ab Zustellung“, die Frist rechnet dann der Monitor'],
     way: ['derived', 'Vorlage und Beschluss, über die Geschäftszahl'],
     kundmachung: ['derived', 'gelesen am Beschlussdatum im Titel des Gesetzblatts'],
     // 13.12.2026, measured over the 121 cached Textgegenüberstellungen of 2011–2026
@@ -413,13 +413,15 @@ const LAND_STATE: Record<LandCode, Record<CoverageRow, StateAndText>> = {
     verordnungen: ['published'],
     archive: ['none', R.gone],
     frist: ['partial', R.noStart],
-    // The Landtag keeps the Vorlage a draft becomes; whether the Land links the two is
-    // what is missing (as in Wien). Unchecked against the Landtag (datenlage-pruefung.md).
-    way: ['none', 'das Land verknüpft den Entwurf nicht mit seiner Vorlage im Landtag'],
+    // The Landtag keeps the Vorlage a draft becomes, with its steps (Ltg.-1056/XX-2026, read
+    // 14.12.2026); it names no draft, and the Land's page names no Vorlage. A tie the source
+    // does not publish is its gap in the fill, „teilweise" (ui.md, 11.12.2026), as for the
+    // Stellungnahmen below; no reader for the Landtag's register, so the monitor reads none.
+    way: ['partialNone', 'das Land verknüpft den Entwurf nicht mit seiner Vorlage im Landtag'],
     // 14.12.2026: the Landtag's item of a Regierungsvorlage names its Kundmachung („Kundmachung
     // in LGBl. Nr. 52/2026", Ltg.-1056/XX-2026); the tie to the draft is what is missing, as
-    // for the way.
-    kundmachung: ['none', 'die Vorlage im Landtag nennt das Gesetzblatt; mit dem Entwurf verknüpft das Land sie nicht'],
+    // for the way, so „teilweise" as there.
+    kundmachung: ['partialNone', 'die Vorlage im Landtag nennt das Gesetzblatt; mit dem Entwurf verknüpft das Land sie nicht'],
     // One read in the survey of 24.11.2026 (two more were offline by then): two columns,
     // „Geltende Fassung" and „Vorgeschlagene Fassung", the right one keeping the old words
     // struck through (13 strike rules, 625 struck characters, no colour). The Land keeps no
@@ -712,8 +714,9 @@ const BUND: DatenlageSource = {
     // vote: the 459 Ausschussberichte of GP XXVIII carry none (List 101). The procedure's
     // stage „Ausschussberatungen NR" does name the clubs for and against an adopted committee
     // Abänderungsantrag („angenommen Dafür: …, dagegen: …", 46 Vorlagen in the cache,
-    // 14.12.2026), never the committee's vote on the Vorlage itself.
-    vote: { source: 'published', monitor: 'all', text: 'die dritte Lesung im Nationalrat und der Beschluss des Bundesrats, nach Klubs oder als „einstimmig“, dazu die Klubs hinter einem angenommenen Abänderungsantrag; aus dem Ausschuss nennen die Daten des Verfahrens nur die Abstimmung über einen Abänderungsantrag, nicht die über die Vorlage' },
+    // 14.12.2026), never the committee's vote on the Vorlage itself. No reader takes that line
+    // (`readClubVote` serves the Bundesrat and the Anliegen), so the monitor reads a part.
+    vote: { source: 'published', monitor: 'part', text: 'die dritte Lesung im Nationalrat und der Beschluss des Bundesrats, nach Klubs oder als „einstimmig“, dazu die Klubs hinter einem angenommenen Abänderungsantrag; aus dem Ausschuss nennen die Daten des Verfahrens nur die Abstimmung über einen Abänderungsantrag, nicht die über die Vorlage; diese liest der Monitor nicht' },
     texts: { source: 'published', monitor: 'all', text: 'Vorlage, Ausschuss, Nationalrat, Gesetz' },
     // api-exploration §3 (bgbllinks); so-funktionierts, step „bundesgesetzblatt-ii".
     kundmachung: { source: 'partial', monitor: 'all', text: 'für Gesetze vom Parlament genannt, für Verordnungen von keiner Quelle; der Monitor sucht sie über Titel, Ministerium und Datum' },
