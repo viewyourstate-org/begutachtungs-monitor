@@ -2543,7 +2543,8 @@ const PARA_ABSATZ_DROPPED_RE = new RegExp(String.raw`^(?:In\s+)?(?:Art(?:\.|ikel
  * quotations, by their place among all quotations of the line, and the marks
  * named in words („ein Beistrich gesetzt"), by where the mark's name stands
  * in the masked head. Each branch that builds a phrase operation records
- * what it built it from; a unit operation takes the whole line.
+ * what it built it from; a clause read as a unit operation is not held
+ * against the record (`unaccounted`).
  */
 interface Took {
   quotes: Set<number>

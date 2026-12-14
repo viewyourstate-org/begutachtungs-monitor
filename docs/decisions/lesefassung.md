@@ -204,9 +204,11 @@ What an entry holds, and the other areas: `docs/decisions.md`.
   of the harness cache, none moved: on every clause the old comparison of
   texts and the new record agree; with the record switched off, 24,751
   lines lose their quotations and 76 their mark, so the cache reaches both.
-  `splitPlaces` and `splitParagraphClauses` stay two: they share how they
-  find the verb, but cut at different places, put a different head in front
-  of each piece and handle a piece without its operands differently.
+- **`splitPlaces` and `splitParagraphClauses` stay two functions**
+  (14.12.2026, `kons/novao.ts`). They share how they find the verb, but
+  cut at different places, put a different head in front of each piece and
+  handle a piece without its operands differently; one function would need
+  a switch at each of these points.
 - **A verb glued to a number is two words, „Art 5" is „Art. 5", and a
   division or a Punkt the model has no level for refuses its address**
   (13.12.2026, `spellDesignators`, `DIVISION_IN_UNIT_RE` and `SUBUNIT_WORD`
