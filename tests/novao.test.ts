@@ -2104,3 +2104,30 @@ describe('a § inside a schedule (14.12.2026)', () => {
     expect(parseInstruction('7. In Anlage 1 Teil III: Sonstige besondere Untersuchungen (§ 5) wird nach der Ziffer 6 folgende Zeile angefügt:').reason ?? '').not.toMatch(/Paragraph einer Anlage/)
   })
 })
+
+describe('a § beside a schedule, and the shapes of a § inside one (14.12.2026, review)', () => {
+  const places = (line: string) => {
+    const r = parseInstruction(line)
+    return { reason: r.reason, at: r.ops.map((o) => { const t = (o as { target: NovaoAddress }).target; return [t.para, t.abs, t.z, t.lit].filter(Boolean).join(' ') }) }
+  }
+  // A § and a schedule coordinated by „und", „sowie", a comma or a second
+  // „in" are two places; the first reading of the rule refused them all.
+  it('reads a § and a schedule named side by side as two places, as before', () => {
+    expect(places('In § 3 Abs. 2 und der Anlage 1 wird das Wort "x" durch das Wort "y" ersetzt.')).toEqual({ reason: null, at: ['§ 3 2', 'Anlage 1'] })
+    expect(places('In § 4 sowie der Anlage wird das Wort "x" durch das Wort "y" ersetzt.')).toEqual({ reason: null, at: ['§ 4', 'Anlage'] })
+    expect(places('In § 1 Z 3 und der Anlage entfällt jeweils das Wort "x".')).toEqual({ reason: null, at: ['§ 1 3', 'Anlage'] })
+    expect(places('In § 3 Abs. 2, § 4 und der Anlage wird jeweils das Wort "x" durch das Wort "y" ersetzt.')).toEqual({ reason: null, at: ['§ 3 2', '§ 4', 'Anlage'] })
+    expect(places('In § 8 und der Anlage zu § 8 wird das Wort "x" durch das Wort "y" ersetzt.')).toEqual({ reason: null, at: ['§ 8', 'Anlage'] })
+    expect(places('In der Anlage 2 und in § 5 Abs. 3 wird jeweils das Wort "x" durch das Wort "y" ersetzt.')).toEqual({ reason: null, at: ['Anlage 2', '§ 5 3'] })
+    expect(places('In Anlage 1 Z 3 sowie in § 7 wird das Wort "x" durch das Wort "y" ersetzt.')).toEqual({ reason: null, at: ['Anlage 1 3', '§ 7'] })
+    expect(places('In der Anlage 1 und im § 3 Abs. 2 wird jeweils das Wort "x" durch das Wort "y" ersetzt.')).toEqual({ reason: null, at: ['Anlage 1', '§ 3 2'] })
+  })
+  it('refuses a § of a schedule below a Litera, a numbered sentence, an Einleitungsteil, in a Beilage, and a run of Absätze', () => {
+    expect(places('In § 4 Abs. 2 lit. a der Anlage 3 wird das Wort "x" durch das Wort "y" ersetzt.').reason).toBe('Paragraph einer Anlage nicht gelesen: § 4 Abs. 2 lit. a der Anlage 3')
+    expect(places('In § 5 Abs. 2 Satz 2 der Anlage wird das Wort "x" durch das Wort "y" ersetzt.').reason).toBe('Paragraph einer Anlage nicht gelesen: § 5 Abs. 2 Satz 2 der Anlage')
+    expect(places('In § 7 Abs. 1 Einleitungsteil der Anlage wird das Wort "x" durch das Wort "y" ersetzt.').reason).toBe('Paragraph einer Anlage nicht gelesen: § 7 Abs. 1 Einleitungsteil der Anlage')
+    expect(places('§ 5 Abs. 1 der Beilage lautet:').reason).toBe('Paragraph einer Anlage nicht gelesen: § 5 Abs. 1 der Beilage')
+    expect(places('In § 5 Abs. 1 bis 3 des Anhangs wird das Wort "x" durch das Wort "y" ersetzt.').reason).toBe('Paragraph einer Anlage nicht gelesen: § 5 Abs. 1 bis 3 des Anhangs')
+    expect(places('In § 2 Abs. 1 und 2 der Anlage A wird das Wort "x" durch das Wort "y" ersetzt.').reason).toBe('Paragraph einer Anlage nicht gelesen: § 2 Abs. 1 und 2 der Anlage A')
+  })
+})

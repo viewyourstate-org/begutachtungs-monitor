@@ -295,13 +295,22 @@ function slashedSchedule(t: string): string | null {
  * of Absätze. So the clause is refused, and the § and the schedule named.
  * Looked for up to the operand's noun, as for a dotted Ziffer: „das Zitat
  * ‚§ 54 Abs. 1 der Anlage'" is an operand. Over the 97,093 lines of the
- * harness cache, 31 lines name such a §, in four laws.
+ * harness cache, 31 lines name such a §. A § and a schedule coordinated
+ * („In § 4 sowie der Anlage", „In der Anlage 2 und in § 5") are two places
+ * and stay read.
  */
-const SCHEDULE_NOUN = String.raw`(?:Anlagen?|Anh[aä]ng(?:e?s)?)(?![\p{L}])`
+const SCHEDULE_NOUN = String.raw`(?:Anlagen?|Beilagen?|Anh[aä]ng(?:e|es|s)?)(?![\p{L}])`
 const SCHEDULE_TAIL = String.raw`(?:\s+(?:\d+[a-z]*|[IVXL]+|[A-Z])(?![\p{L}\p{N}]))?(?:\s+zu(?:m|r)?\s+(?:§+\s*\d+[a-z]*|Art(?:\.|ikel)\s*(?:\d+[a-z]*|[IVXLC]+)))?`
-const PARA_BELOW = String.raw`(?:Abs\.?|Absatz|Z|Ziffer|lit\.?|und|sowie|bis|\d+[a-z]{0,2}\.?|[a-z]\)|\p{Ll}+(?:er|en|e)\s+Satz(?:es)?)`
-const PARAGRAPH_OF_SCHEDULE_RE = new RegExp(String.raw`(?<![\p{L}])(§+\s*\d+[a-z]*(?:[\s,]+${PARA_BELOW})*[\s,]+(?:der|des)\s+${SCHEDULE_NOUN}${SCHEDULE_TAIL})`, 'u')
-const SCHEDULE_THEN_PARAGRAPH_RE = new RegExp(String.raw`(?<![\p{L}])(${SCHEDULE_NOUN}${SCHEDULE_TAIL})[^§]*(?<![\p{L}])(?:in|im)\s+(?:den\s+)?(§+\s*\d+[a-z]*)`, 'u')
+// What may stand between the § and „der Anlage": the units below the §, and
+// a coordinator only with a number behind it („Abs. 1 und 2 der Anlage").
+// „§ 4 und der Anlage", „§ 3 Abs. 2, § 4 sowie der Anlage" name the
+// schedule as a place of its own, beside the §.
+const PARA_NUMBER = String.raw`\d+[a-z]{0,2}\.?(?![\p{L}\p{N}])`
+const PARA_BELOW = String.raw`(?:\s+(?:Abs\.?|Absatz|Z|Ziffer|lit\.?\s*[a-z](?![\p{L}])|sublit\.?\s*[a-z]{2}(?![\p{L}])|Satz\s+\d+|${PARA_NUMBER}|[a-z]\)|\p{Ll}+(?:er|en|e)\s+Satz(?:es)?|Einleitungs?teil|Einleitung|Schlussteil|(?:und|sowie|bis)\s+${PARA_NUMBER})|\s*,\s*${PARA_NUMBER})`
+const PARAGRAPH_OF_SCHEDULE_RE = new RegExp(String.raw`(?<![\p{L}])(§+\s*\d+[a-z]*${PARA_BELOW}*\s+(?:der|des)\s+${SCHEDULE_NOUN}${SCHEDULE_TAIL})`, 'u')
+// The § behind the schedule, up to a coordinated place: „In der Anlage 2 und
+// in § 5 Abs. 3", „In Anlage 1 Z 3 sowie in § 7" name the § beside it.
+const SCHEDULE_THEN_PARAGRAPH_RE = new RegExp(String.raw`(?<![\p{L}])(${SCHEDULE_NOUN}${SCHEDULE_TAIL})(?:(?!(?:und|sowie|oder)\s+(?:in|im)(?![\p{L}])|,\s*(?:in|im)(?![\p{L}]))[^§])*?(?<![\p{L}])(?:in|im)\s+(?:den\s+)?(§+\s*\d+[a-z]*)`, 'u')
 function paragraphOfSchedule(t: string): string | null {
   const operand = OPERAND_NOUN_RE.exec(t)
   const before = operand ? t.slice(0, operand.index) : t
