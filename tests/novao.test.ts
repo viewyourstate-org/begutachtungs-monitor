@@ -1807,12 +1807,13 @@ describe('a mark and a word as one replacement (13.12.2026)', () => {
     expect(op('23. In § 6 Abs. 4 Z 1 lit. d wird die Wortfolge "bzw. Gemeindekennziffer" durch einen Beistrich und das Wort "Gemeindecode" ersetzt.')).toMatchObject({ kind: 'replacePhrase', from: 'bzw. Gemeindekennziffer', to: ', Gemeindecode' })
   })
 
-  // The general rule: a quoted operand no operation carries refuses the
-  // clause. Read as „;" → „." alone, the second replacement was dropped.
-  it('refuses a clause whose quoted operand no operation uses', () => {
+  // Read as „;" → „." alone, the second replacement was dropped. Two marks
+  // named in words and two quotations under two „durch" never reach the
+  // check of the quotations: the pairing refuses them first. The quotation
+  // check itself is held by the § 4e line below.
+  it('refuses a mark swap beside a quoted replacement under two „durch"', () => {
     const parsed = parseInstruction('28. In § 13 Abs. 2 wird der Strichpunkt durch einen Punkt und die Wortfolge "sie hat" durch die Wortfolge "Jene Behörde hat" ersetzt.')
-    expect(parsed.ops).toEqual([])
-    expect(parsed.reason).toMatch(/Operand/)
+    expect(parsed).toMatchObject({ ops: [], reason: '2 Operanden unter zwei „durch" — Paarbildung unklar' })
   })
 
   it('holds an operand against the texts the operations carry, not against their addresses and field names', () => {
