@@ -51,6 +51,36 @@ describe('Wien — the relaunched page, as served on 30.10.2026', () => {
   })
 })
 
+describe('Wien — the page as served on 14.12.2026, one title set as a paragraph', () => {
+  // Wien set the Dienstgeberabgabe draft's title as `<p><strong>` instead of `<h4>`;
+  // read as one entry with the Reinhaltegesetz above it, its PDF stood on that page.
+  const entries = parseWienList(fixture('wien-2026-12-14.html'))
+
+  it('reads every entry, the one under a paragraph title too', () => {
+    expect(entries.map((e) => e.draft.id)).toEqual(['w-2026011', 'w-2026010', 'w-2026009', 'w-2026008', 'w-2026007'])
+  })
+
+  it('gives that entry its own Frist, address and Stellungnahmen, and leaves the one above with its own PDF only', () => {
+    const dienstgeber = entries.find((e) => e.draft.id === 'w-2026008')!
+    expect(dienstgeber.draft).toMatchObject({
+      title: 'Gesetz, mit dem das Gesetz über die Einhebung einer Dienstgeberabgabe geändert wird',
+      startedAt: '2026-10-01',
+      deadline: '2026-10-12',
+      url: 'https://www.wien.gv.at/pdf/ma53/lgbl-entwurf/2026008.pdf',
+    })
+    expect(dienstgeber.address).toBe('finanzangelegenheiten@ma05.wien.gv.at')
+    expect(dienstgeber.statementsUrl).toBe('https://www.wien.gv.at/recht/landesgesetze-entwuerfe-stellungnahmen#dienstgeberabgabe')
+    const reinhalte = entries.find((e) => e.draft.id === 'w-2026009')!
+    expect(reinhalte.draft.documents.map((d) => d.url)).toEqual(['https://www.wien.gv.at/pdf/ma53/lgbl-entwurf/2026009.pdf'])
+    expect(reinhalte.statementsUrl).toBeNull()
+  })
+
+  it('refuses an entry that carries two Fristen: two drafts read as one', () => {
+    const folded = fixture('wien-2026-12-14.html').replace(/<p><strong>(Gesetz, mit dem das Gesetz über die Einhebung)/, '<p>$1')
+    expect(() => parseWienList(folded)).toThrow(LandSourceError)
+  })
+})
+
 describe('Wien — published Stellungnahmen', () => {
   it('reads those of one draft, names as Wien writes them', () => {
     const statements = parseWienStatements(STATEMENTS, '2026007')

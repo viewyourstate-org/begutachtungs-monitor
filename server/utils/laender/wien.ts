@@ -27,8 +27,13 @@
  * Withdrawn entries may stand in the source as HTML comments; they are
  * stripped before anything is read.
  *
+ * An entry's title is an `<h4>`; on 14.12.2026 one stood as a bold paragraph
+ * instead, and was read as part of the entry above it, its PDF on that
+ * draft's page. Such a paragraph counts as a title where the Frist follows
+ * it (`PARAGRAPH_TITLE_RE`).
+ *
  * THE GATE. No stated count; the page is held to its two section headings,
- * and every entry to a Frist, a numbered PDF and an address. One that fails
+ * and every entry to one Frist, a numbered PDF and an address. One that fails
  * makes Wien „nicht abrufbar", never „keine Begutachtung offen".
  */
 import type { LandConsultation, LandDocument, LandDraftKind, LandStatement } from '#shared/types'
@@ -51,6 +56,12 @@ const PDF_RE = /<a\s+href="([^"]*\/lgbl-entwurf\/(\d{7})[^"/]*\.pdf)"[^>]*>[^<]*
 const RECIPIENT_RE = /Stellungnahme an (?:die |den |das )?([^:<]+?):\s*<a\s+href="mailto:([^"?]+)"/
 const STATEMENTS_LINK_RE = /<a\s+href="([^"]*landesgesetze-entwuerfe-stellungnahmen[^"]*)"/
 const END_RE = /<h2>Eingebrachte Gesetzesentw/
+/**
+ * An entry's title set as a bold paragraph instead of an `<h4>` (seen
+ * 14.12.2026, the Dienstgeberabgabe draft), recognised only where its list
+ * opens with the Frist, so no other bold paragraph becomes an entry.
+ */
+const PARAGRAPH_TITLE_RE = /<p>\s*(<strong>[\s\S]*?<\/strong>)\s*<\/p>(?=\s*<ul>\s*<li>\s*Auflagefrist:)/g
 
 function text(html: string): string {
   return decodeEntities(html.replace(/<[^>]*>/g, ' ')).replace(/\s+/g, ' ').trim()
@@ -72,7 +83,7 @@ export interface WienEntry {
 
 /** The page → every entry still on it, running and ended. */
 export function parseWienList(html: string): WienEntry[] {
-  const page = html.replace(/<!--[\s\S]*?-->/g, '')
+  const page = html.replace(/<!--[\s\S]*?-->/g, '').replace(PARAGRAPH_TITLE_RE, '<h4>$1</h4>')
   const start = page.indexOf(SECTION_RUNNING)
   if (start < 0 || !page.includes(SECTION_ENDED)) {
     throw new LandSourceError('w', 'Seite ohne die Abschnitte „Laufend" und „Abgelaufen"')
@@ -89,6 +100,11 @@ export function parseWienList(html: string): WienEntry[] {
     const recipient = RECIPIENT_RE.exec(block)
     if (!title || !startedAt || !deadline || !pdfs.length || !recipient) {
       throw new LandEntryError('w', `Eintrag „${title.slice(0, 40)}" ohne ${!deadline ? 'Frist' : !pdfs.length ? 'Dokument' : 'Adresse'}`)
+    }
+    // Two Fristen under one title are two drafts read as one: the second's PDF
+    // would stand on the first's page. Refused, never shown (14.12.2026).
+    if (block.match(new RegExp(FRIST_RE.source, 'g'))!.length > 1) {
+      throw new LandEntryError('w', `Eintrag „${title.slice(0, 40)}" mit zwei Fristen`)
     }
     const documents: LandDocument[] = pdfs.map((p) => {
       const date = p[3] ? isoOf(p[3], p[4]!, p[5]!) : null
