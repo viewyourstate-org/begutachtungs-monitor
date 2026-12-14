@@ -2640,30 +2640,41 @@ function parseOne(raw: string, inherited: NovaoAddress | null | undefined, whole
   const took: Took = { quotes: new Set(), marks: new Set() }
   const parsed = readClause(raw, inherited, whole, took)
   if (parsed.ops.length === 0) return parsed
-  const punkt = punktEverywhere(parsed)
-  if (punkt) return { ops: [], reason: `${SUB_UNIT_REFUSAL}: ${punkt} mit „jeweils"`, line: parsed.line }
+  const place = placeEverywhere(parsed)
+  if (place) return { ops: [], reason: `${SUB_UNIT_REFUSAL}: ${place} mit „jeweils"`, line: parsed.line }
   const reason = unaccounted(parsed, took)
   return reason ? { ops: [], reason, line: parsed.line } : parsed
 }
 
 /**
  * „In Anlage 4 wird in den Punkten IV.2.1. und V.2.1 jeweils das Wort
- * ‚persönliche' durch … ersetzt", „Im Anhang 5 Kapitel 6 Punkt 6.5. und 6.6.
- * wird jeweils …" (14.12.2026): the model has no level for a numbered Punkt,
- * so the place is the whole schedule, and „jeweils" on one place means every
- * occurrence in it (`everyOccurrence`) — or, read as once in each unit,
- * every occurrence in the one unit there is (`everyInUnit` in
- * `kons/lawApply.ts`). Either way the change ran through the whole schedule,
- * outside the Punkte the line names as well. A phrase operation on a
- * schedule that the reading made a „jeweils" one is refused where the
- * clause names a numbered Punkt, and the Punkt is named (the word as
- * written). Without „jeweils" the phrase must be found once in the whole
- * schedule, and stays read.
+ * ‚persönliche' durch … ersetzt", „In Anlage 1 Abschnitt 2 wird jeweils …",
+ * „in der Tabelle in den Zeilen betreffend die Lehrberufe … jeweils …"
+ * (14.12.2026): the model has no level for a numbered Punkt, an Abschnitt,
+ * a Teil, a Kapitel, a Fußnote, a Tabelle, its Zeilen and Spalten, a
+ * Nummer, a Buchstabe or a Muster inside a schedule, so the place is the
+ * whole schedule, or the unit the place stands in, and „jeweils" on one
+ * place means every occurrence in it (`everyOccurrence`) — or, read as once
+ * in each unit, every occurrence in the one unit there is (`everyInUnit`
+ * in `kons/lawApply.ts`). Either way the change ran outside the place the
+ * line names. A phrase operation on a schedule that the reading made a
+ * „jeweils" one is refused where its clause names such a place, and the
+ * place is named (the word as written). Without „jeweils" the phrase must
+ * be found once in the unit, and stays read.
+ *
+ * The „jeweils" has to distribute: outside the quotations, and not „in der
+ * jeweils geltenden Fassung" (`JEWEILS_OUTSIDE_RE`). A „jeweils" quoted in
+ * the old text set the flag (`everyOccurrence` reads the head with its
+ * quotations) without saying anything about places.
  */
-function punktEverywhere(parsed: ParsedInstruction): string | null {
+const SCHEDULE_PLACE_RE = /(?<![\p{L}])((?:Unter)?[Aa]bschnitt|Teil|Kapitel|Fußnote|Tabelle|Zeile|Spalte|Nummer|Buchstabe|Muster)(?:e|en|n|s|es)?(?![\p{L}])/u
+function placeEverywhere(parsed: ParsedInstruction): string | null {
   const widened = parsed.ops.some((op) => (op.kind === 'replacePhrase' || op.kind === 'insertPhrase' || op.kind === 'deletePhrase') && (op.eachUnit || (op.kind === 'replacePhrase' && op.everywhere)) && SCHEDULE_WORD_RE.test(op.target.para ?? ''))
-  if (!widened) return null
-  return NUMBERED_PUNKT_RE.exec(maskQuotes(instructionHead(parsed.line)))?.[1] ?? null
+  const masked = maskQuotes(instructionHead(parsed.line))
+  if (!widened || !JEWEILS_OUTSIDE_RE.test(masked)) return null
+  const places = [NUMBERED_PUNKT_RE.exec(masked), SCHEDULE_PLACE_RE.exec(masked)].filter((m): m is RegExpExecArray => m !== null)
+  const first = places.sort((a, b) => a.index - b.index)[0]
+  return first ? first[0].match(/^\S+/)![0] : null
 }
 
 /** „ein Beistrich gesetzt": a mark the clause sets, unquoted, named in words. */

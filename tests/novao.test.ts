@@ -1896,10 +1896,26 @@ describe('„jeweils" over numbered Punkte of a schedule (14.12.2026)', () => {
   // replaced outside the two Punkte as well.
   it('refuses a „jeweils" phrase operation on numbered Punkte, and names them', () => {
     expect(parseInstruction('8. In Anlage 4 wird in den Punkten IV.2.1. und V.2.1 jeweils das Wort "persönliche" durch das Wort "Persönliche" ersetzt.')).toMatchObject({ ops: [], reason: 'Untergliederung ohne eigene Ebene: Punkten mit „jeweils"' })
-    expect(parseInstruction('12. Im Anhang 5 Kapitel 6 Punkt 6.5. und 6.6. wird jeweils die Wortfolge "des der Berechnung folgenden Kalenderjahres" durch die Wortfolge "des laufenden Kalenderjahres" ersetzt.')).toMatchObject({ ops: [], reason: 'Untergliederung ohne eigene Ebene: Punkt mit „jeweils"' })
+    expect(parseInstruction('12. Im Anhang 5 Kapitel 6 Punkt 6.5. und 6.6. wird jeweils die Wortfolge "des der Berechnung folgenden Kalenderjahres" durch die Wortfolge "des laufenden Kalenderjahres" ersetzt.')).toMatchObject({ ops: [], reason: 'Untergliederung ohne eigene Ebene: Kapitel mit „jeweils"' })
     expect(parseInstruction('3. In Anlage 3 wird in Punkt 5.2.4., Punkt 5.2.5., Punkt 5.2.6. und Punkt 5.2.7. die Bezeichnung "Tiefe/cm" jeweils durch die Bezeichnung "Tiefe/m" ersetzt.')).toMatchObject({ ops: [], reason: 'Untergliederung ohne eigene Ebene: Punkt mit „jeweils"' })
     // A deletion: once in each unit, and the one unit is the schedule.
     expect(parseInstruction('5. In den § 17 Abs. 3, § 20 Abs. 1,2,3 und 5 und im Anhang 5 Punkt 5 entfällt jeweils die Wortfolge "im Wege des Registers" .')).toMatchObject({ ops: [], reason: 'Untergliederung ohne eigene Ebene: Punkt mit „jeweils"' })
+  })
+
+  // The same for every other place inside a schedule the model has no level
+  // for: an Abschnitt, a Tabelle and its Zeilen, Fußnoten, a Kapitel.
+  it('refuses a „jeweils" phrase operation on any named place of a schedule without a level', () => {
+    expect(parseInstruction('In Anlage 1 Abschnitt 2 wird jeweils das Wort "a" durch das Wort "b" ersetzt.')).toMatchObject({ ops: [], reason: 'Untergliederung ohne eigene Ebene: Abschnitt mit „jeweils"' })
+    expect(parseInstruction('7. In der Anlage A4 (neu) wird im IV. Abschnitt (Stundentafel) im die Stundentafel der Deutschförderklasse betreffenden Unterabschnitt in den Fußnoten 1, 3 und 4 die Wendung "Aufbaulehrganges an Handelsakademien" jeweils durch die Wendung "Aufbaulehrganges der Handelsakademie" ersetzt.')).toMatchObject({ ops: [], reason: 'Untergliederung ohne eigene Ebene: Abschnitt mit „jeweils"' })
+    expect(parseInstruction('2. In der Anlage 1 wird in der Tabelle in den Zeilen betreffend die Lehrberufe Berufsfotografie und Reprografie jeweils die Bezeichnung "Medienfachmann" durch die Bezeichnung "Medienfachkraft" ersetzt.')).toMatchObject({ ops: [], reason: 'Untergliederung ohne eigene Ebene: Tabelle mit „jeweils"' })
+    expect(parseInstruction('29. In Anlage 2 Kapitel 3.1 und 3.2 wird jeweils die Wortfolge "6%" durch die Wortfolge "3%" ersetzt.')).toMatchObject({ ops: [], reason: 'Untergliederung ohne eigene Ebene: Kapitel mit „jeweils"' })
+  })
+
+  // „in der jeweils geltenden Fassung" inside the quotation distributes
+  // nothing: the Abschnitt alone does not refuse a line without „jeweils".
+  it('leaves a „jeweils" inside a quotation, and a place without „jeweils", as they were read', () => {
+    expect(op('27. In Anhang 6 Abschnitt II wird die Wortfolge "Akkreditierungsgesetz, in der jeweils geltenden Fassung" durch die Wortfolge "Akkreditierungsgesetz 2012" ersetzt.')).toMatchObject({ kind: 'replacePhrase', target: { para: 'Anhang 6' } })
+    expect(op('In Anlage 1 Abschnitt 2 wird das Wort "a" durch das Wort "b" ersetzt.')).toMatchObject({ kind: 'replacePhrase', target: { para: 'Anlage 1' }, everywhere: false, eachUnit: false })
   })
 
   it('leaves „jeweils" on a whole schedule, and a Punkt without it, as they were read', () => {

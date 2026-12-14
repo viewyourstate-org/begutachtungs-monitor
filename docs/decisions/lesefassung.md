@@ -242,18 +242,31 @@ What an entry holds, and the other areas: `docs/decisions.md`.
   carries no number and stays an operand. Over the 97,093 lines of the
   harness cache, 39 moved: 12 are refused that were read on a wrong place,
   27 refused already now name the Punkt.
-- **„jeweils" on numbered Punkte of a schedule is refused** (14.12.2026,
-  `punktEverywhere` in `kons/novao.ts`). „In Anlage 4 wird in den Punkten
-  IV.2.1. und V.2.1 jeweils das Wort ‚persönliche' durch … ersetzt" acts on
-  the whole Anlage, and „jeweils" on one place is every occurrence in it:
-  the word was replaced outside the two Punkte as well. A phrase operation
-  on a schedule that the reading made a „jeweils" one (every occurrence, or
-  once in each unit) is refused where the clause names a numbered Punkt,
-  and the reason names the Punkt. Without „jeweils" the phrase must be found
-  once in the whole schedule, and those 40 lines stay read. Over the 97,093
-  lines of the harness cache, 12 moved, all read before with every
-  occurrence across the schedule; one of them also deleted in two §§ and is
-  refused whole, as a clause is.
+- **„jeweils" on a place of a schedule the model has no level for is
+  refused** (14.12.2026, `placeEverywhere` in `kons/novao.ts`). „In Anlage 4
+  wird in den Punkten IV.2.1. und V.2.1 jeweils das Wort ‚persönliche' durch
+  … ersetzt", „In der Anlage 1 wird in der Tabelle in den Zeilen betreffend
+  die Lehrberufe … jeweils …", „In Anlage 2 Kapitel 3.1 und 3.2 wird
+  jeweils …" act on the whole schedule, or on the unit the place stands in,
+  and „jeweils" on one place is every occurrence in it: the change ran
+  outside the place the line names. A phrase operation on a schedule that
+  the reading made a „jeweils" one (every occurrence, or once in each unit)
+  is refused where its clause names a numbered Punkt, an Abschnitt or
+  Unterabschnitt, a Teil, a Kapitel, a Fußnote, a Tabelle, a Zeile, a
+  Spalte, a Nummer, a Buchstabe or a Muster, and the reason names the first
+  of them. The „jeweils" has to distribute: outside the quotations and not
+  „jeweils geltend" or „in der jeweils … Fassung"; a „jeweils" quoted in the
+  old text set the flag without naming any place. Without „jeweils" the
+  phrase must be found once in the unit, and such lines stay read. Over the
+  97,093 lines of the harness cache, against 13.12.2026, 93 carry the
+  refusal: 90 were read with every occurrence or once per unit across the
+  schedule or the unit, 2 keep a clause without „jeweils" read, 1 read in
+  part is refused whole. A clause
+  that also names §§ („In den § 17 Abs. 3, § 20 … und im Anhang 5 Punkt 5
+  entfällt jeweils …") is refused whole, as a clause is. Left open: „in der
+  jeweils richtigen grammatikalischen Form" counts as a distributing
+  „jeweils" (keeping a § replacement of that kind refused here would need
+  the grammatical-form refusal to read more spellings, a rule of its own).
 - **A Ziffer with a dotted number refuses its clause** (14.12.2026,
   `dottedZiffer` in `kons/novao.ts`). „Anlage 1 Z 1.10.6 lautet:" was read
   as Anlage 1 Z 1, the number cut at its first dot, and the new text
