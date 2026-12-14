@@ -295,6 +295,15 @@ What an entry holds, and the other areas: `docs/decisions.md`.
   of letters („Anlage A bis C") is refused, and so is a deletion of
   lettered siblings, which the deletion reader takes for a part of the
   unit.
+- **A place between two quoted lines is refused and named** (14.12.2026,
+  `BETWEEN_QUOTED_RE` in `kons/novao.ts`). „In der Anlage 1 unter Punkt 2.
+  ‚…' entfällt zwischen den Zeilen ‚Flurazepam' und ‚Halazepam' die Zeile
+  ‚GHB'" was read as four deletions, the Punkt's title and both lines
+  around the place among them; „Im Anhang IV.2. wird zwischen den Zeilen
+  ‚…' und ‚…' die Zeile ‚…' eingefügt" as a new Absatz behind the whole
+  Anhang. No reading takes the place between two quotations, so the clause
+  is refused. Over the 97,093 lines of the harness cache, 38 moved: 5 are
+  refused that were read so, 33 refused already now name the place.
 - **A range of sentences is the run it names, or the clause is refused**
   (13.12.2026, `sentenceRange` in `kons/novao.ts`). „dritter bis fünfter
   Satz" was read as the fifth sentence alone: „§ 28 Abs. 1 dritter bis

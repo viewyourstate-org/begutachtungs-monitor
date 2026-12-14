@@ -1982,6 +1982,15 @@ describe('a schedule\'s designation read whole (14.12.2026)', () => {
   })
 })
 
+describe('a place between two quoted lines (14.12.2026)', () => {
+  // Read as four deletions: the Punkt's title, both lines around the place,
+  // and the line meant. Or as a new Absatz behind the whole Anhang.
+  it('refuses „zwischen den Zeilen" with two quoted lines, which no reading takes as a place', () => {
+    expect(parseInstruction('In der Anlage 1 unter Punkt 2. "Stoffe und Zubereitungen des Anhanges IV" entfällt zwischen den Zeilen "Flurazepam" und "Halazepam" die Zeile "GHB" .')).toMatchObject({ ops: [], reason: 'Stelle „zwischen den Zeilen …" nicht gelesen' })
+    expect(parseInstruction('2. Im Anhang IV.2. wird zwischen den Zeilen "Stoffe und Zubereitungen" und "Buprenorphin" die Zeile "4-Brommethcathinon, 4-BMC" sowie zwischen den Zeilen "Buprenorphin" und "Pentazocin" die Zeile "2-Methylmethcathinon, 2-MMC" eingefügt.')).toMatchObject({ ops: [], reason: 'Stelle „zwischen den Zeilen …" nicht gelesen' })
+  })
+})
+
 describe('one check of what the reading used (14.12.2026)', () => {
   // The three guards of 13.12.2026 are one check now: a mark set and a
   // quotation are held against what the branch that built the operations

@@ -248,6 +248,17 @@ function dottedZiffer(t: string): string | null {
   return m ? `Z ${m[1]}` : null
 }
 
+/**
+ * „In der Anlage 1 unter Punkt 2. ‚…' entfällt zwischen den Zeilen
+ * ‚Flurazepam' und ‚Halazepam' die Zeile ‚GHB'", „Im Anhang IV.2. wird
+ * zwischen den Zeilen ‚…' und ‚Buprenorphin' die Zeile ‚…' eingefügt"
+ * (14.12.2026): a place between two quoted lines. No reading takes it as a
+ * place; the deletion was read as four, the Punkt's title and both lines
+ * around the place among them, and the insertion as a new Absatz behind the
+ * whole Anhang. Refused, and the place is named.
+ */
+const BETWEEN_QUOTED_RE = /(?<![\p{L}])(zwischen\s+(?:den|dem|der)\s+\p{L}+)\s+""\s*(?:und|sowie)\s+(?:(?:de[mnr]|die)\s+\p{L}+\s+)?""/u
+
 /** The sub-unit word an address names, as written — null where it names none. */
 export function unplaceableSubUnit(text: string): string | null {
   const clean = maskQuotes(readText(text))
@@ -2748,6 +2759,8 @@ function readClause(raw: string, inherited: NovaoAddress | null | undefined, who
   if (NAMED_BY_DESIGNATION_RE.test(maskQuotes(head))) return fail('Einheit über ihre Bezeichnung benannt („mit der Bezeichnung …")')
   const dotted = dottedZiffer(maskQuotes(head))
   if (dotted) return fail(`${SUB_UNIT_REFUSAL}: ${dotted}`)
+  const between = BETWEEN_QUOTED_RE.exec(maskQuotes(head))
+  if (between) return fail(`Stelle „${between[1]} …" nicht gelesen`)
 
   const { scope, payload } = splitPayloadScope(head)
   // „…; folgender Satz wird angefügt", „… und danach folgender Halbsatz
