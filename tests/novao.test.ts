@@ -1998,6 +1998,18 @@ describe('a schedule\'s designation read whole (14.12.2026)', () => {
   })
 })
 
+describe('a schedule numbered with a slash (14.12.2026)', () => {
+  // Cut at the slash, „Anlage 1/PTS" was Anlage 1, and RIS files every part
+  // of such a schedule as „Anl. 1/x" under the one number: the first of them
+  // took the change.
+  it('refuses a schedule number with a slash, and names it', () => {
+    expect(parseInstruction('4. In Anlage 1/PTS, Abschnitt IV, wird der Z 3 folgender Schlussteil angefügt:')).toMatchObject({ ops: [], reason: 'Anlage mit Schrägstrich in der Nummer: Anlage 1/PTS' })
+    expect(parseInstruction('11. In Anhang I/2018 wird die bisherige Zeile "Quarz" durch folgende Zeile ersetzt:')).toMatchObject({ ops: [], reason: 'Anlage mit Schrägstrich in der Nummer: Anhang I/2018' })
+    expect(parseInstruction('6. In Anhang III/2020 Abschnitt C lautet die Z 7:')).toMatchObject({ ops: [], reason: 'Anlage mit Schrägstrich in der Nummer: Anhang III/2020' })
+    expect(parseAddress('Anlage 1/PTS Z 3')).toBeNull()
+  })
+})
+
 describe('a place between two quoted lines (14.12.2026)', () => {
   // Read as four deletions: the Punkt's title, both lines around the place,
   // and the line meant. Or as a new Absatz behind the whole Anhang.

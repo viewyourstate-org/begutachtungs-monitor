@@ -259,6 +259,26 @@ function dottedZiffer(t: string): string | null {
  */
 const BETWEEN_QUOTED_RE = /(?<![\p{L}])(zwischen\s+(?:den|dem|der)\s+\p{L}+)\s+""\s*(?:und|sowie)\s+(?:(?:de[mnr]|die)\s+\p{L}+\s+)?""/u
 
+/**
+ * „In Anlage 1/PTS, Abschnitt IV, wird der Z 3 …", „In Anhang I/2018 wird
+ * die bisherige Zeile ‚Quarz' …", „In Anhang III/2020 Abschnitt C lautet die
+ * Z 7:" (14.12.2026): a schedule whose number carries a slash. `PARA_RE`
+ * cut it at the slash, so the place was Anlage 1 or Anhang I. RIS files
+ * such schedules as „Anl. 1/PTS", „Anl. 1/m1", every part under the one
+ * number (`UNIT_ID_RE` in `lawtext/konsTree.ts` gives „1"), and the cut
+ * number met the first of them (`sharedNumber` in `kons/lawApply.ts`);
+ * kept whole, it would meet none. So the clause is refused, and the
+ * designation named. Looked for up to the operand's noun, as for a dotted
+ * Ziffer. A lettered designation with a slash („Anlage A/m1") is read as
+ * written and meets nothing (`SCHEDULE_LETTERED_RE`).
+ */
+const SLASHED_SCHEDULE_RE = /(?<![\p{L}])(An(?:lage|hang))(?:e?s|n)?\s+((?:\d+[a-z]*|[IVXL]+)\s*\/\s*[\p{L}\p{N}]+)/u
+function slashedSchedule(t: string): string | null {
+  const operand = OPERAND_NOUN_RE.exec(t)
+  const m = SLASHED_SCHEDULE_RE.exec(operand ? t.slice(0, operand.index) : t)
+  return m ? `${m[1]} ${m[2]!.replace(/\s+/g, '')}` : null
+}
+
 /** The sub-unit word an address names, as written — null where it names none. */
 export function unplaceableSubUnit(text: string): string | null {
   const clean = maskQuotes(readText(text))
@@ -907,6 +927,9 @@ export function parseAddress(text: string, inherited?: NovaoAddress | null): Nov
   // „Anlage 2.3.1": `scheduleNumber` keys a figure by one decimal, as a §'s,
   // and would look this one up as Anlage 2.3.
   if (pm?.[4] !== undefined && /^\d+(?:\.\d+){2}/.test(pm[4])) return null
+  // „Anlage 1/PTS": cut at the slash, the number met the first part RIS
+  // files under it (`slashedSchedule`).
+  if (pm?.[4] !== undefined && /^\s*\//.test(scope.slice(designationEnd))) return null
   const para = pm ? (pm[1] ? `§ ${pm[1]}` : pm[2] ? `Art. ${articleNumberKey(pm[2]) ?? pm[2]}` : `${pm[3]}${designation ? ` ${designation}` : ''}`) : inherited!.para
   // Components are read after the § so a § number is not mistaken for an
   // Absatz of an earlier reference in the same sentence.
@@ -2770,6 +2793,8 @@ function readClause(raw: string, inherited: NovaoAddress | null | undefined, who
   if (NAMED_BY_DESIGNATION_RE.test(maskQuotes(head))) return fail('Einheit über ihre Bezeichnung benannt („mit der Bezeichnung …")')
   const dotted = dottedZiffer(maskQuotes(head))
   if (dotted) return fail(`${SUB_UNIT_REFUSAL}: ${dotted}`)
+  const slashed = slashedSchedule(maskQuotes(head))
+  if (slashed) return fail(`Anlage mit Schrägstrich in der Nummer: ${slashed}`)
   const between = BETWEEN_QUOTED_RE.exec(maskQuotes(head))
   if (between) return fail(`Stelle „${between[1]} …" nicht gelesen`)
 

@@ -308,6 +308,18 @@ What an entry holds, and the other areas: `docs/decisions.md`.
   of letters („Anlage A bis C") is refused, and so is a deletion of
   lettered siblings, which the deletion reader takes for a part of the
   unit.
+- **A schedule numbered with a slash is refused and named** (14.12.2026,
+  `slashedSchedule` in `kons/novao.ts`). „In Anlage 1/PTS, Abschnitt IV,
+  wird der Z 3 folgender Schlussteil angefügt", „In Anhang I/2018 wird die
+  bisherige Zeile ‚Quarz' … ersetzt": `PARA_RE` cut the number at the
+  slash, and RIS files such schedules as „Anl. 1/PTS", every part under the
+  one number, so the cut number met the first of them. Kept whole it would
+  meet none. The clause is refused, up to the operand's noun. Over the
+  97,093 lines of the harness cache, 38 moved: 16 are refused that were read
+  on the cut number (the Grenzwerteverordnung's „Anhang I/2018", „Anhang
+  III/2020 … Z 7", the Polytechnische Schule's „Anlage 1/PTS"), 22 refused
+  already now name the schedule. A lettered designation with a slash
+  („Anlage A/m1") is read as written and meets nothing.
 - **A place between two quoted lines is refused and named** (14.12.2026,
   `BETWEEN_QUOTED_RE` in `kons/novao.ts`). „In der Anlage 1 unter Punkt 2.
   ‚…' entfällt zwischen den Zeilen ‚Flurazepam' und ‚Halazepam' die Zeile
