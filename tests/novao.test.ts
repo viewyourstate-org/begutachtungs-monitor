@@ -1998,7 +1998,9 @@ describe('a schedule\'s designation read whole (14.12.2026)', () => {
     expect(parseAddress('Anlage Bezug')).toMatchObject({ para: 'Anlage' })
     expect(op('In der Anlage Z 1 wird das Wort "a" durch das Wort "b" ersetzt.')).toMatchObject({ target: { para: 'Anlage', z: '1' } })
     expect(op('In der Anlage Abschnitt VII wird das Wort "a" durch das Wort "b" ersetzt.')).toMatchObject({ target: { para: 'Anlage' } })
-    expect(parseInstruction('22. Im Anhang GRUPPE A lautet die Z 6:').ops[0]).not.toMatchObject({ target: { para: 'Anhang GRUPPE' } })
+    // „GRUPPE" is no designation; the word itself stays unplaced, as on main
+    // (Z 6 of the bare Anhang), which this rule does not change.
+    expect(op('22. Im Anhang GRUPPE A lautet die Z 6:')).toMatchObject({ kind: 'replace', target: { para: 'Anhang', z: '6', level: 'z' } })
   })
 
   it('names a lettered schedule in the units a line mentions and creates', () => {

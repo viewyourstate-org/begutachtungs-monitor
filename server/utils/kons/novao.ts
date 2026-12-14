@@ -425,6 +425,48 @@ function parseSentence(tail: string): { satz: string | null; satzCount: number }
 }
 
 /**
+ * **A schedule's designation is read whole** (14.12.2026), in the spelling
+ * `scheduleNumber` reads: „Anlage 1.7", „Anhang IV.2", „Anlage E", „Anlage
+ * A6", „Anlage A/m1", „Anhang VIIIc". Only digits and a Roman numeral were
+ * read, up to the first dot: „Anlage 1.7 (Lehrplan der Höheren Lehranstalt
+ * für Flugtechnik)" was Anlage 1, and a letter fell away whole, so „Anlage E
+ * lautet:" was „Anlage", which the applier takes as the law's only schedule
+ * (`findParagraph`).
+ *
+ * What it buys is a refusal, not an application. RIS files these schedules
+ * with digits only — „Anl. 1/07", „Anl. 1/m1" for „Anlage A/m1", „Anl. 2A" —
+ * and the tree takes the number in front of the slash as the id
+ * (`UNIT_ID_RE` in `lawtext/konsTree.ts`: „1"), so a lettered or dotted key
+ * meets no unit, and the instruction fails as not in the standing text. Cut,
+ * the number met the first of several „Anl. 1/x" (`sharedNumber` in
+ * `kons/lawApply.ts`), or the letter the law's only schedule, and the change
+ * landed there. The gate locks the cut form beside the whole one
+ * (`lockedForms` in `kons/konsGate.ts`).
+ *
+ * The figures are read in the grammar (`SCHEDULE_NUMBER`, case-blind as
+ * `PARA_RE` is). A designation that opens with a letter is read apart, and
+ * by case (`SCHEDULE_LETTERED_RE`): a capital letter alone or followed by a
+ * figure, a dot or a slash, or a Roman numeral with one small letter. That
+ * keeps out the words that stand behind the noun — „Anlage zu § 3", „Anlage
+ * Art. II", „Anhang GRUPPE A" — and the Ziffer „In der Anlage Z 1". Refused:
+ * a letter with a number apart from it („Anlage C 4", „Anlage L 2"), whose
+ * joined spelling no reading here can be sure of; a figure with two dots
+ * („Anlage 2.3.1"), which `scheduleNumber` would key as „2.3"; and a figure
+ * with a slash („Anlage 1/PTS", `slashedSchedule`).
+ */
+const SCHEDULE_NUMBER = String.raw`\d+(?:\.\d+)*[a-z]*|[IVXL]+(?:\.\d+)*`
+const SCHEDULE_LETTERED = String.raw`(?!Z(?![\p{L}\p{N}]))(?:[IVXL]+[a-f]|[A-ZÄÖÜ](?:[\d./][\p{L}\p{N}./]*)?)(?![\p{L}\p{N}])`
+const SCHEDULE_LETTERED_RE = new RegExp(String.raw`^\s+(${SCHEDULE_LETTERED})`, 'u')
+// „Anlage C 4", „an die Stelle der Anlage C 1." — not „Anlage C 1.2".
+const LETTER_APART_RE = /^\s+\d+(?!\d|\.\d)/
+
+/** The lettered designation right behind a schedule's noun („ E", „ A/m1"), without a closing dot, and how far it reaches. */
+function letteredSchedule(rest: string): { id: string; length: number } | null {
+  const m = SCHEDULE_LETTERED_RE.exec(rest)
+  return m ? { id: m[1]!.replace(/\.+$/, ''), length: m[0].length } : null
+}
+
+/**
  * The unit an address names: a §, an Artikel that IS the target, or an
  * Anlage/Anhang.
  *
@@ -442,40 +484,6 @@ function parseSentence(tail: string): { satz: string | null; satzCount: number }
  * Artikel at all — with one, `parseAddress` cuts the scope at the § before
  * `PARA_RE` ever sees the Artikel.
  */
-/**
- * **A schedule's designation is read whole** (14.12.2026), as
- * `scheduleNumber` reads RIS's label on the other side: „Anlage 1.7",
- * „Anhang IV.2", „Anlage E", „Anlage A6", „Anlage A/m1", „Anhang VIIIc".
- * Only digits and a Roman numeral were read, up to the first dot: „Anlage
- * 1.7 (Lehrplan der Höheren Lehranstalt für Flugtechnik)" was Anlage 1, and
- * a letter fell away whole, so „Anlage E lautet:" was „Anlage", which the
- * applier takes as the law's only schedule (`findParagraph`) — 14 lines
- * with a letter alone, „Anlage E lautet:" among them, would have replaced
- * whatever schedule a law has.
- *
- * The figures are read in the grammar (`SCHEDULE_NUMBER`, case-blind as
- * `PARA_RE` is). A designation that opens with a letter is read apart, and
- * by case (`SCHEDULE_LETTERED_RE`): a capital letter alone or followed by a
- * figure, a dot or a slash, or a Roman numeral with one small letter. That
- * keeps out the words that stand behind the noun — „Anlage zu § 3", „Anlage
- * Art. II", „Anhang GRUPPE A" — and the Ziffer „In der Anlage Z 1". A
- * letter with a number apart from it („Anlage C 4", „Anlage L 2") names one
- * schedule in a spelling no reading here can join with certainty, and
- * refuses the address; so does a figure with two dots („Anlage 2.3.1"),
- * which `scheduleNumber` would key as „2.3".
- */
-const SCHEDULE_NUMBER = String.raw`\d+(?:\.\d+)*[a-z]*|[IVXL]+(?:\.\d+)*`
-const SCHEDULE_LETTERED = String.raw`(?!Z(?![\p{L}\p{N}]))(?:[IVXL]+[a-f]|[A-ZÄÖÜ](?:[\d./][\p{L}\p{N}./]*)?)(?![\p{L}\p{N}])`
-const SCHEDULE_LETTERED_RE = new RegExp(String.raw`^\s+(${SCHEDULE_LETTERED})`, 'u')
-// „Anlage C 4", „an die Stelle der Anlage C 1." — not „Anlage C 1.2".
-const LETTER_APART_RE = /^\s+\d+(?!\d|\.\d)/
-
-/** The lettered designation right behind a schedule's noun („ E", „ A/m1"), without a closing dot, and how far it reaches. */
-function letteredSchedule(rest: string): { id: string; length: number } | null {
-  const m = SCHEDULE_LETTERED_RE.exec(rest)
-  return m ? { id: m[1]!.replace(/\.+$/, ''), length: m[0].length } : null
-}
-
 // The § number as every reader reads it (`PARAGRAPH_NUMBER`): one or two
 // letters („§ 12a", „§ 12aa"), behind a Kapitel's decimal („§ 6.01a"), and no
 // word glued to the number — „13. § 42wird wie folgt geändert:" (61/ME
