@@ -1888,3 +1888,45 @@ describe('a numbered Punkt of a schedule with a unit below it (14.12.2026)', () 
     expect(op('14. In Punkt 11.2.1. der Anlage 2 wird das Wort "Verabreiochung" durch das Wort "Verabreichung" ersetzt.')).toMatchObject({ kind: 'replacePhrase', target: { para: 'Anlage 2', level: 'para' } })
   })
 })
+
+describe('one check of what the reading used (14.12.2026)', () => {
+  // The three guards of 13.12.2026 are one check now: a mark set and a
+  // quotation are held against what the branch that built the operations
+  // recorded it took, a § of the address against the operations' places.
+  it('still refuses a set mark no operation carries', () => {
+    expect(parseInstruction('In § 103 Abs. 1 wird nach dem Wort "dürfen" ein Beistrich gesetzt sowie die Wortfolge "unbeschadet anderer Vorschriften" durch die Wortfolge "soweit nicht anderes gilt," ersetzt.')).toMatchObject({ ops: [], reason: '„Beistrich gesetzt" von keiner Operation getragen' })
+  })
+
+  it('still refuses a § of the address no operation carries', () => {
+    expect(parseInstruction('In den §§ 25 lit. 1, 26 und 27 wird jeweils das Wort "A" durch das Wort "B" ersetzt.')).toMatchObject({ ops: [], reason: 'Adresse nur zum Teil gelesen: § 26, § 27 ohne Operation' })
+  })
+
+  it('still refuses a quotation no operation uses', () => {
+    // Read as the Punkt at the end of Z 3 alone, the „und" had dropped.
+    expect(parseInstruction('9. In § 4e Abs. 1 werden das Wort "und" am Ende der Z 3 und der Punkt am Ende der Z 4 jeweils durch einen Strichpunkt ersetzt; folgende Z 5 bis 7 werden angefügt:')).toMatchObject({ ops: [], reason: 'Operand ohne Operation: „und"' })
+  })
+
+  // Held against the texts the operations carry, a mark was carried by any
+  // operation whose text opened with it: the second comma passed on the
+  // first one's insertion.
+  it('refuses a second set mark beside one that is carried', () => {
+    expect(parseInstruction('In § 6 wird nach dem Wort "Gemeinde" ein Beistrich gesetzt und ein Beistrich gesetzt.')).toMatchObject({ ops: [], reason: '„Beistrich gesetzt" von keiner Operation getragen' })
+  })
+
+  // Held against the texts the operations carry, a quotation passed where its
+  // text stood inside one of them: „;" inside the Strichpunkt replaced.
+  it('refuses a quotation whose text an operation carries but which no operation was built from', () => {
+    expect(parseInstruction('In § 3 wird der Strichpunkt durch einen Punkt ersetzt, ebenso die Zeichenfolge ";".')).toMatchObject({ ops: [], reason: 'Operand ohne Operation: „;"' })
+    expect(parseInstruction('In § 3 wird in der Zeichenfolge ";" der Strichpunkt durch einen Punkt ersetzt.')).toMatchObject({ ops: [], reason: 'Operand ohne Operation: „;"' })
+  })
+
+  it('counts an anchor as used, and every quotation of a unit operation', () => {
+    expect(parseInstruction('In § 5 entfällt nach dem Zitat "49 Abs. 1" das Zitat ", 2".')).toMatchObject({ reason: null, ops: [{ kind: 'deletePhrase', text: ', 2' }] })
+    expect(parseInstruction('In § 12 Abs. 3 wird nach dem zweiten Satz der Satz "Neu." eingefügt.')).toMatchObject({ reason: null, ops: [{ kind: 'insertAfter' }] })
+  })
+
+  it('takes the mark and the quotations of the forms that set one', () => {
+    expect(op('In § 91a Abs. 1 wird nach dem Wort "Errichtung" ein Beistrich gesetzt und danach das Wort "Abänderung" eingefügt.')).toMatchObject({ anchor: 'Errichtung', text: ', Abänderung' })
+    expect(op('In § 24c Abs. 4 wird nach dem Wort "bedarf" ein Beistrich gesetzt.')).toMatchObject({ anchor: 'bedarf', text: ',' })
+  })
+})

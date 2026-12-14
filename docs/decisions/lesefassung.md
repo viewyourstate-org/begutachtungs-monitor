@@ -114,7 +114,7 @@ What an entry holds, and the other areas: `docs/decisions.md`.
   is refused, never read. Details: `partStruck` and `partBeforeVerb` in
   `kons/novao.ts`.
 - **A mark a clause sets is carried by an operation, or the clause is
-  refused** (13.12.2026, `parseOne` in `kons/novao.ts`). „ein Beistrich
+  refused** (13.12.2026, `unaccounted` in `kons/novao.ts`). „ein Beistrich
   gesetzt" names its object without quotation marks, and a reading built on
   the quotations passed it by: the Wortfolge went in without its comma, and
   „ein Punkt gesetzt. Das nachfolgende Wort ‚oder' entfällt." inserted
@@ -128,7 +128,7 @@ What an entry holds, and the other areas: `docs/decisions.md`.
   or a §: „§§ 25 lit. 1, 26 und 27" is read as Literae, and the count of
   §§ (next entry) takes 26 and 27 as §§ and refuses the line.
 - **Every § an address names is carried by an operation, or the clause is
-  refused** (13.12.2026, `unreadParagraphs` in `kons/novao.ts`). The §§ are
+  refused** (13.12.2026, `unaccounted` in `kons/novao.ts`). The §§ are
   counted a second time off the words, by the reader the gate uses, and a §
   no operation carries refuses the clause. „In den §§ 35 Abs 1 lit e, 37
   Abs 2 lit o, 44 Abs 1 und 46 Abs 1 wird jeweils …" (Sbg. LGBl.
@@ -164,25 +164,49 @@ What an entry holds, and the other areas: `docs/decisions.md`.
   still refused for another reason in one piece, and 9 refused lines
   changed only their reason.
 - **Every quoted operand of a phrase operation is used, or the clause is
-  refused** (13.12.2026, `unusedOperands` in `kons/novao.ts`). A clause
+  refused** (13.12.2026, `unaccounted` in `kons/novao.ts`). A clause
   that named two marks („der Punkt durch einen Strichpunkt") was read as
   that swap alone, and every quoted replacement beside it dropped: „die
   Wortfolge ‚der Ausweiskarte' durch die Wortfolge ‚dem Ausweis' und der
   Punkt am Ende durch einen Strichpunkt ersetzt" kept the old Wortfolge.
   Now a quotation of the head that no operation carries refuses the
   clause; an anchor („nach dem Wort ‚…'") and the payload of a unit
-  operation are not counted. Each quotation is held against the texts the
-  operations carry (`operandTexts`), never against the operation whole:
-  its address and its field names hold „5", „Abs" and an „und", and „das
-  Wort ‚und' am Ende der Z 3 und der Punkt am Ende der Z 4 … durch einen
-  Strichpunkt ersetzt", read as the Punkt of Z 3 alone, had passed (13
-  lines of the harness cache, „§ 96 Z 1" ending in „." for „und"). And a
+  operation are not counted. Until 14.12.2026 each quotation was held
+  against the texts the operations carry, never against the operation
+  whole: its address and its field names hold „5", „Abs" and an „und", and
+  „das Wort ‚und' am Ende der Z 3 und der Punkt am Ende der Z 4 … durch
+  einen Strichpunkt ersetzt", read as the Punkt of Z 3 alone, had passed
+  (13 lines of the harness cache, „§ 96 Z 1" ending in „." for „und").
+  Since then it is held against what the reading built the operations
+  from (next entry). And a
   mark with a word is one operand (`joinMarkAndWord`): „der Punkt durch
   einen Beistrich und das Wort ‚oder'" is „, oder", „durch einen Beistrich
   und das Wort ‚Gemeindecode'" keeps its comma. Over the 97,093 lines of
   the harness cache, 41 moved: 6 are read with mark and word, 33 are
   refused, whole or in a clause, that had dropped a quoted operand, and 2
   changed inside a line refused already.
+- **What a clause names is held against what its reading used, in one
+  check** (14.12.2026, `unaccounted` and `Took` in `kons/novao.ts`). The
+  three entries above were three guards, each re-reading the line its own
+  way, and each new reading path needed a patch in one of them. Now each
+  branch that builds a phrase operation records what it built it from:
+  the quotations by their place in the line, a mark named in words („ein
+  Beistrich gesetzt") by where its name stands. A set mark no branch took,
+  and a quotation no branch took (anchors, marks and spacing alone, and
+  every quotation of a unit operation aside), refuse the clause with the
+  reasons of before. The §§ of the address stay held by value against the
+  operations' places: the address readers rewrite the text they read
+  (`parseAddressList`, `unitsBehindTheParagraph`) and cannot say which
+  words they used without being rewritten themselves. Stricter than
+  before: a second mark set beside one carried (it passed on the first
+  one's text), and a quotation whose text stood inside an operation's text
+  by accident („;" inside the Strichpunkt replaced). Over the 97,093 lines
+  of the harness cache, none moved: on every clause the old comparison of
+  texts and the new record agree; with the record switched off, 24,751
+  lines lose their quotations and 76 their mark, so the cache reaches both.
+  `splitPlaces` and `splitParagraphClauses` stay two: they share how they
+  find the verb, but cut at different places, put a different head in front
+  of each piece and handle a piece without its operands differently.
 - **A verb glued to a number is two words, „Art 5" is „Art. 5", and a
   division or a Punkt the model has no level for refuses its address**
   (13.12.2026, `spellDesignators`, `DIVISION_IN_UNIT_RE` and `SUBUNIT_WORD`

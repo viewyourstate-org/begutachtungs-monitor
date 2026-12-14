@@ -2538,122 +2538,118 @@ function paragraphNumbers(list: string): string[] | null {
  */
 const PARA_ABSATZ_DROPPED_RE = new RegExp(String.raw`^(?:In\s+)?(?:Art(?:\.|ikel)\s*(?:\d+[a-z]*|[IVXLCDM]+)\s+)?§\s*${PARAGRAPH_NUMBER}\s+entfällt\s+die\s+Absatzbezeichnung\s*""\s*\.?\s*$`, 'i')
 
-/** „ein Beistrich gesetzt": a mark the clause sets, unquoted, named in words. */
-const MARK_SET_RE = /\b(?:ein|einen)\s+(Beistrich|Strichpunkt|Punkt|Doppelpunkt)\s+gesetzt\b/gi
+/**
+ * What the reading of one clause took from its line (`readClause`): the
+ * quotations, by their place among all quotations of the line, and the marks
+ * named in words („ein Beistrich gesetzt"), by where the mark's name stands
+ * in the masked head. Each branch that builds a phrase operation records
+ * what it built it from; a unit operation takes the whole line.
+ */
+interface Took {
+  quotes: Set<number>
+  marks: Set<number>
+}
 
 /**
  * One clause, read (`readClause`), and refused where the reading passed part
- * of it by (13.12.2026): a mark it sets that no operation carries (below), a
- * § of its address no operation carries (`unreadParagraphs`), a quoted
- * operand no operation uses (`unusedOperands`).
- *
- * „gesetzt" is the one insertion verb whose object is never quoted, so a
- * reading built on the quotations passes it by: „ein Beistrich gesetzt und
- * die Wortfolge ‚…' eingefügt" inserted the Wortfolge without its comma,
- * „ein Beistrich gesetzt sowie … durch … ersetzt" replaced without it, and
- * „ein Punkt gesetzt. Das nachfolgende Wort ‚oder' entfällt." inserted the
- * word „oder" (Kärntner Jagdgesetz §§ 68, 81, 89; Luftfahrtgesetz § 103 and
- * others in the cached drafts). Every form that sets a mark is read by a
- * branch that writes the mark into an operation: an insertion whose text
- * opens with it, or a replacement whose new text does. A clause in which
- * that did not happen is refused, never carried out without the mark.
+ * of it by (13.12.2026; one check since 14.12.2026, `unaccounted`).
  */
 function parseOne(raw: string, inherited: NovaoAddress | null | undefined, whole: string): ParsedInstruction {
-  const parsed = readClause(raw, inherited, whole)
+  const took: Took = { quotes: new Set(), marks: new Set() }
+  const parsed = readClause(raw, inherited, whole, took)
   if (parsed.ops.length === 0) return parsed
-  for (const m of maskQuotes(instructionHead(parsed.line)).matchAll(MARK_SET_RE)) {
-    const mark = PUNCT_WORD[m[1]!.toLowerCase()]!
-    const carried = parsed.ops.some((op) => (op.kind === 'insertPhrase' && op.text.trimStart().startsWith(mark)) || (op.kind === 'replacePhrase' && op.to.trimStart().startsWith(mark)))
-    if (!carried) return { ops: [], reason: `„${m[1]} gesetzt" von keiner Operation getragen`, line: parsed.line }
-  }
-  const unread = unreadParagraphs(parsed)
-  if (unread.length > 0) return { ops: [], reason: `Adresse nur zum Teil gelesen: ${unread.join(', ')} ohne Operation`, line: parsed.line }
-  const unused = unusedOperands(parsed)
-  if (unused.length > 0) return { ops: [], reason: `Operand ohne Operation: „${unused[0]}"`, line: parsed.line }
-  return parsed
+  const reason = unaccounted(parsed, took)
+  return reason ? { ops: [], reason, line: parsed.line } : parsed
 }
 
-/**
- * **Every quoted operand of a clause is used by an operation** (13.12.2026),
- * or the clause is refused. A reading that passes a quotation by carries the
- * line out without it — „der Punkt durch einen Beistrich und das Wort
- * ‚oder'" became „," (`joinMarkAndWord`). Each quotation of the head is
- * held against the texts the operations carry (`operandTexts`), spacing,
- * quotation marks, brackets, full stops and § signs aside, so „§ 15." counts
- * as used by a text „§ 15". Each text on its own, never the operation as a
- * whole: its address and its field names hold „5", „Abs" and the „und" of
- * `wordBound`, and a dropped „und" passed as used. Phrase operations only,
- * and an anchor („nach dem Wort ‚…'") is no operand that must travel.
- */
-const OPERAND_KEY_RE = /[\s"\\.()§„“”‚‘’']/g
+/** „ein Beistrich gesetzt": a mark the clause sets, unquoted, named in words. */
+const MARK_SET_RE = /\b(?:ein|einen)\s+(Beistrich|Strichpunkt|Punkt|Doppelpunkt)\s+gesetzt\b/gi
 const PHRASE_KINDS: ReadonlySet<NovaoOp['kind']> = new Set(['replacePhrase', 'deletePhrase', 'insertPhrase'])
-/** The texts a phrase operation carries: what it replaces, deletes or inserts, and beside what. */
-function operandTexts(op: NovaoOp): string[] {
-  if (op.kind === 'replacePhrase') return [op.from, op.to, ...(op.beside ? [op.beside.text] : [])]
-  if (op.kind === 'deletePhrase') return [op.text]
-  if (op.kind === 'insertPhrase') return [op.anchor, op.text]
-  return []
-}
-function unusedOperands(parsed: ParsedInstruction): string[] {
-  // A unit operation takes its quoted text from the line (`lautet: „…"`,
-  // „der Satz ‚…' eingefügt"), not from the operation.
-  if (!parsed.ops.every((op) => PHRASE_KINDS.has(op.kind))) return []
-  const head = instructionHead(parsed.line)
-  const used = parsed.ops.flatMap(operandTexts).map((t) => t.replace(OPERAND_KEY_RE, ''))
-  const unused: string[] = []
-  for (const m of head.matchAll(QUOTED)) {
-    // An anchor says where the text stands and need not travel with a
-    // deletion („entfällt nach dem Zitat ‚49 Abs. 1' das Zitat ‚, 2'"): the
-    // engine refuses where the text it deletes is not unique.
-    if (ANCHOR_BEFORE_QUOTE_RE.test(head.slice(0, m.index))) continue
-    const key = stripQuotes(m[1]!).replace(OPERAND_KEY_RE, '')
-    if (key !== '' && !used.some((u) => u.includes(key))) unused.push(stripQuotes(m[1]!))
-  }
-  return unused
-}
-
-/**
- * **Every § the address names is carried by an operation** (13.12.2026), or
- * the clause is refused. The address readers each refuse the shapes they
- * know they cannot read; a shape none of them knows went through as the part
- * that was read: „In den §§ 35 Abs 1 lit e, 37 Abs 2 lit o, 44 Abs 1 und
- * 46 Abs 1 wird jeweils …" ran on § 35 alone (`spellDesignators`), „Die §§ 1
- * bis 41 Abs 1, (§§) 42 bis 46a … entfallen" deleted § 1 Abs. 1 and nothing
- * else. Both reported success.
- *
- * So the §§ are counted a second time, by the other reader that reads them
- * off the words (`signedParagraphs`, the gate's), over the address alone:
- * the clause's head up to its payload, from the first § sign to the first
- * word no address is made of. A § the operations do not carry refuses the
- * clause. The anchor of an insertion and the subject of a renumbering are
- * the operations' places as well; a § only an operand cites stands behind
- * the address and is not counted. Not counted either, read over the cache
- * (13.12.2026): what follows a schedule („Z 6 der Anlage zu § 21", „In
- * Anlage 1 wird in § 68-Ü …" — the owner or a § inside the schedule), a §
- * in brackets („§ 11 (§ 22 neu)"), and a clause on the table of contents,
- * whose §§ are entries. „§ 2 1. Satz" is the first sentence of § 2.
- */
+/** Spacing, quotation marks, brackets, full stops and § signs: a quotation of nothing else names no text. */
+const OPERAND_KEY_RE = /[\s"\\.()§„“”‚‘’']/g
 const SCHEDULE_WORD_RE = /(?<![\p{L}])An(?:lage|h[aä]ng)/u
 const BRACKETED_SIGN_RE = /\([^()]*§[^()]*\)/g
 const NUMBERED_SENTENCE_RE = /(?<![\p{N}])\d{1,2}\.\s*(?=(?:Halb)?S(?:atz|ätze)\b)/gu
-function unreadParagraphs(parsed: ParsedInstruction): string[] {
-  if (parsed.ops.some((op) => op.kind === 'toc')) return []
-  const { scope } = splitPayloadScope(instructionHead(parsed.line))
-  const masked = maskQuotes(scope)
-  const schedule = SCHEDULE_WORD_RE.exec(masked)
-  const address = (schedule ? masked.slice(0, schedule.index) : masked).replace(BRACKETED_SIGN_RE, ' ').replace(NUMBERED_SENTENCE_RE, 'erster ')
-  const named = signedParagraphs(address, true)
-  if (named.length === 0) return []
-  const carried = new Set(parsed.ops.flatMap((op) => (op.kind === 'toc' ? [] : namedParagraphs(opAddress(op)))))
-  return [...new Set(named)].filter((p) => !carried.has(p))
+
+/**
+ * **What a clause names is used by its reading, or the clause is refused**
+ * (13.12.2026; one check since 14.12.2026). A reading that passes part of a
+ * line by carries the line out without it and reports success. The clause
+ * names three kinds of thing an operation must account for, looked at in
+ * this order, and the first that is not refuses the clause with its reason:
+ *
+ * - **A mark it sets** („ein Beistrich gesetzt"). „gesetzt" is the one
+ *   insertion verb whose object is never quoted, so a reading built on the
+ *   quotations passes it by: „ein Beistrich gesetzt und die Wortfolge ‚…'
+ *   eingefügt" inserted the Wortfolge without its comma, „ein Beistrich
+ *   gesetzt sowie … durch … ersetzt" replaced without it, and „ein Punkt
+ *   gesetzt. Das nachfolgende Wort ‚oder' entfällt." inserted the word „oder"
+ *   (Kärntner Jagdgesetz §§ 68, 81, 89; Luftfahrtgesetz § 103). The branch
+ *   that writes the mark into an operation records it (`Took`).
+ *
+ * - **A § of its address.** „In den §§ 35 Abs 1 lit e, 37 Abs 2 lit o, 44
+ *   Abs 1 und 46 Abs 1 wird jeweils …" ran on § 35 alone
+ *   (`spellDesignators`), „Die §§ 1 bis 41 Abs 1, (§§) 42 bis 46a …
+ *   entfallen" deleted § 1 Abs. 1 and nothing else. The address readers
+ *   rewrite the text they read (`parseAddressList`, `unitsBehindTheParagraph`)
+ *   and cannot say which words they used, so the §§ are held by value: read
+ *   a second time off the words by the gate's reader (`signedParagraphs`),
+ *   over the address alone — the head up to its payload, from the first §
+ *   sign to the first word no address is made of — and each must be named by
+ *   an operation's place (an insertion's anchor and a renumbering's subject
+ *   are places too). Not counted, read over the cache (13.12.2026): what
+ *   follows a schedule („Z 6 der Anlage zu § 21", „In Anlage 1 wird in
+ *   § 68-Ü …"), a § in brackets („§ 11 (§ 22 neu)"), a clause on the table
+ *   of contents. „§ 2 1. Satz" is the first sentence of § 2.
+ *
+ * - **A quotation of its head.** „die Wortfolge ‚der Ausweiskarte' durch die
+ *   Wortfolge ‚dem Ausweis' und der Punkt am Ende durch einen Strichpunkt
+ *   ersetzt" was read as the swap of the marks alone. Each branch that builds
+ *   a phrase operation records the quotations it built it from (`Took`); a
+ *   quotation none took refuses the clause. Until 14.12.2026 a quotation
+ *   passed whose text stood inside a text an operation carried — by
+ *   accident, too („§ 96 Z 1" ending in „." for „und"). Not counted: an
+ *   anchor („nach dem Wort ‚…'"), which says where the text stands and need
+ *   not travel with a deletion; a quotation of marks and spacing alone; and
+ *   every quotation of a clause read as a unit operation, which takes its
+ *   text from the line (`lautet: „…"`, „der Satz ‚…' eingefügt").
+ */
+function unaccounted(parsed: ParsedInstruction, took: Took): string | null {
+  const head = instructionHead(parsed.line)
+  const masked = maskQuotes(head)
+  for (const m of masked.matchAll(MARK_SET_RE)) {
+    if (!took.marks.has(m.index + m[0].indexOf(m[1]!))) return `„${m[1]} gesetzt" von keiner Operation getragen`
+  }
+  if (!parsed.ops.some((op) => op.kind === 'toc')) {
+    const { scope } = splitPayloadScope(head)
+    const maskedScope = maskQuotes(scope)
+    const schedule = SCHEDULE_WORD_RE.exec(maskedScope)
+    const address = (schedule ? maskedScope.slice(0, schedule.index) : maskedScope).replace(BRACKETED_SIGN_RE, ' ').replace(NUMBERED_SENTENCE_RE, 'erster ')
+    const carried = new Set(parsed.ops.flatMap((op) => (op.kind === 'toc' ? [] : namedParagraphs(opAddress(op)))))
+    const unread = [...new Set(signedParagraphs(address, true))].filter((p) => !carried.has(p))
+    if (unread.length > 0) return `Adresse nur zum Teil gelesen: ${unread.join(', ')} ohne Operation`
+  }
+  if (parsed.ops.every((op) => PHRASE_KINDS.has(op.kind))) {
+    for (const [ord, m] of [...head.matchAll(QUOTED)].entries()) {
+      if (took.quotes.has(ord) || ANCHOR_BEFORE_QUOTE_RE.test(head.slice(0, m.index))) continue
+      const text = stripQuotes(m[1]!)
+      if (text.replace(OPERAND_KEY_RE, '') !== '') return `Operand ohne Operation: „${text}"`
+    }
+  }
+  return null
 }
 
-function readClause(raw: string, inherited: NovaoAddress | null | undefined, whole: string): ParsedInstruction {
+function readClause(raw: string, inherited: NovaoAddress | null | undefined, whole: string, took: Took): ParsedInstruction {
   const line = readText(raw).replace(NUMBER_PREFIX, '')
   const head = instructionHead(line)
   const quotes = quotedParts(line)
   const ok = (op: NovaoOp): ParsedInstruction => ({ ops: [op], reason: null, line })
   const fail = (reason: string): ParsedInstruction => ({ ops: [], reason, line })
+  // What a phrase operation is built from (`Took`): its quotations by their
+  // place in the line, a mark named in words by where its name stands in the
+  // masked head.
+  const take = (...ords: number[]): void => ords.forEach((o) => took.quotes.add(o))
+  const takeMark = (m: RegExpExecArray): void => void took.marks.add(m.index + m[0].indexOf(m[1]!))
 
   if (isTocClause(head)) return ok({ kind: 'toc' })
   if (NAMED_BY_DESIGNATION_RE.test(maskQuotes(head))) return fail('Einheit über ihre Bezeichnung benannt („mit der Bezeichnung …")')
@@ -2854,6 +2850,7 @@ function readClause(raw: string, inherited: NovaoAddress | null | undefined, who
       const beside = besideAnchor(line)
       const mixed = operands.length < 2 ? punctReplacement(head, operands, line) : null
       if (mixed) {
+        take(...operands.map((q) => q.ord))
         return {
           // „der Punkt am Ende der Z 4 durch das Wort ‚oder'": the mark named
           // in words is the one the unit ends on, as in the form with both
@@ -2873,6 +2870,7 @@ function readClause(raw: string, inherited: NovaoAddress | null | undefined, who
         if (operands.length % 2 !== 0 || pairs !== operands.length / 2) return fail(`${operands.length} Operanden, Paarbildung unklar`)
         const everywhere = everyOccurrence(head, targets)
         const many: NovaoOp[] = []
+        take(...operands.map((q) => q.ord))
         for (const t of places) for (let i = 0; i + 1 < operands.length; i += 2) many.push({ kind: 'replacePhrase', target: t, from: operands[i]!.text, to: operands[i + 1]!.text, everywhere, eachUnit, wordBound: wordOperand(line, operands[i]!.ord) })
         return { ops: many, reason: null, line }
       }
@@ -2892,6 +2890,7 @@ function readClause(raw: string, inherited: NovaoAddress | null | undefined, who
       const from = reversed ? operands[1]! : operands[0]!
       const to = reversed ? operands[0]! : operands[1]!
       const everywhere = everyOccurrence(head, targets)
+      take(from.ord, to.ord)
       const endWord = !reversed && END_WORD_RE.test(maskQuotes(head)) && (head.match(/"/g)?.length ?? 0) === 4 ? { endWord: true as const } : {}
       return { ops: places.map((t) => ({ kind: 'replacePhrase' as const, target: t, from: from.text, to: to.text, everywhere, eachUnit, wordBound: wordOperand(line, from.ord), ...(beside && !everywhere ? { beside } : {}), ...endWord })), reason: null, line }
     }
@@ -2903,6 +2902,7 @@ function readClause(raw: string, inherited: NovaoAddress | null | undefined, who
       // stops, so asking for a unique one would refuse (27.09.2026).
       const endMark = END_MARK_RE.exec(maskQuotes(head)) ?? END_MARK_REV_RE.exec(maskQuotes(head))
       if (endMark && quotes.length === 1) {
+        take(0)
         const where = endMark[1]!.toLowerCase() === 'vor' ? 'before' : 'after'
         return { ops: places.map((t) => ({ kind: 'insertPhrase' as const, target: t, anchor: PUNCT_WORD[endMark[2]!.toLowerCase()]!, where: where as 'before' | 'after', text: quotes[0]!, eachUnit, wordBound: false, atEnd: true })), reason: null, line }
       }
@@ -2916,6 +2916,7 @@ function readClause(raw: string, inherited: NovaoAddress | null | undefined, who
       // closing mark or behind it is not in the words.
       const masked = maskQuotes(head)
       if (quotes.length === 1 && !endMark && /\bam\s+Ende\b/i.test(masked) && /\b(?:der|den)\s+Halbsatz\s*""/i.test(masked) && /\bangefügt\b/i.test(head) && !/\b(?:vor|nach)\s+(?:dem|der|den)\b/i.test(masked)) {
+        take(0)
         return { ops: places.map((t) => ({ kind: 'insertPhrase' as const, target: t, anchor: '', where: 'after' as const, text: quotes[0]!, eachUnit, wordBound: false, atEnd: true })), reason: null, line }
       }
       // „In § 5 Abs. 1 wird der Z 3 das Wort ‚ oder' angefügt", „In § 2 Abs. 1
@@ -2931,6 +2932,7 @@ function readClause(raw: string, inherited: NovaoAddress | null | undefined, who
         const appended = /\bangefügt\b/i.test(head)
         const bareEnd = !appended || !/^\s*[\p{L}\d]/u.test(quotes[0]!)
         if (appended || (/\beingefügt\b/i.test(head) && /\bam\s+Ende\b/i.test(masked))) {
+          take(0)
           return { ops: places.map((t) => ({ kind: 'insertPhrase' as const, target: t, anchor: '', where: 'after' as const, text: quotes[0]!, eachUnit, wordBound: false, atEnd: true, ...(bareEnd ? { bareEnd: true } : {}) })), reason: null, line }
         }
       }
@@ -2946,12 +2948,15 @@ function readClause(raw: string, inherited: NovaoAddress | null | undefined, who
       // abbreviation carries one too.
       const markAnchor = /\b(nach|vor)\s+(?:dem|der)\s+(Strichpunkt|Beistrich|Doppelpunkt)\b/i.exec(masked)
       if (quotes.length === 1 && !endMark && markAnchor && /\beingefügt\b/i.test(head)) {
+        take(0)
         return { ops: places.map((t) => ({ kind: 'insertPhrase' as const, target: t, anchor: PUNCT_WORD[markAnchor[2]!.toLowerCase()]!, where: (markAnchor[1]!.toLowerCase() === 'vor' ? 'before' : 'after') as 'before' | 'after', text: quotes[0]!, eachUnit, wordBound: false })), reason: null, line }
       }
       // „In § 5 wird nach dem Wort ‚Absicht' ein Beistrich eingefügt": the
       // anchor is quoted, the text is a mark named in words (27.09.2026).
       const markInserted = /\b(?:ein|einen|der|das)\s+(Beistrich|Strichpunkt|Punkt|Doppelpunkt)\s+(?:eingefügt|gesetzt)\b/i.exec(masked)
       if (quotes.length === 1 && !endMark && markInserted && (before ? BEFORE_ANCHOR_RE : AFTER_ANCHOR_RE).test(masked)) {
+        take(0)
+        takeMark(markInserted)
         return { ops: places.map((t) => ({ kind: 'insertPhrase' as const, target: t, anchor: quotes[0]!, where: (before ? 'before' : 'after') as 'before' | 'after', text: PUNCT_WORD[markInserted[1]!.toLowerCase()]!, eachUnit, wordBound: wordOperand(line, 0) })), reason: null, line }
       }
       // „In § 38 Abs. 1 Z 2 wird folgender Satzteil angefügt:", „… wird der
@@ -2969,7 +2974,11 @@ function readClause(raw: string, inherited: NovaoAddress | null | undefined, who
       // reading the first two as anchor and text inserted a citation behind
       // the word that was to be deleted (BGBl. I Nr. 36/2025 § 20, 2026-09-09).
       const series = quotes.length > 2 ? insertionSeries(line) : null
-      if (series) return { ops: places.flatMap((t) => series.map((i) => ({ kind: 'insertPhrase' as const, target: t, anchor: i.anchor, where: i.where, text: i.text, eachUnit, wordBound: i.wordBound }))), reason: null, line }
+      if (series) {
+        // A series is read only where its parts cover every quotation.
+        take(...quotes.keys())
+        return { ops: places.flatMap((t) => series.map((i) => ({ kind: 'insertPhrase' as const, target: t, anchor: i.anchor, where: i.where, text: i.text, eachUnit, wordBound: i.wordBound }))), reason: null, line }
+      }
       if (quotes.length > 2) return fail(`${quotes.length} Operanden für eine Einfügung`)
       if (!before && !AFTER_ANCHOR_RE.test(head)) return fail('Einfügung ohne erkennbaren Anker')
       // "wird nach dem Wort X ein Beistrich gesetzt und danach die Wortfolge Y
@@ -2983,6 +2992,8 @@ function readClause(raw: string, inherited: NovaoAddress | null | undefined, who
       // dem Wort" the words do not say on which side of the mark it goes.
       const punctFirst = /\b(?:ein|der|das)\s+(Beistrich|Strichpunkt|Punkt|Doppelpunkt)\s+(?:gesetzt\s+(?:und|sowie)\s+(?:danach\s+)?(?=(?:die|das|der|den)\s)|(?:und|sowie)\s+die\b)/i.exec(maskQuotes(head))
       if (punctFirst && before) return fail('Satzzeichen vor dem Anker gesetzt und Text eingefügt — Reihenfolge nicht eindeutig')
+      take(0, 1)
+      if (punctFirst) takeMark(punctFirst)
       const text = punctFirst ? `${PUNCT_WORD[punctFirst[1]!.toLowerCase()]} ${quotes[1]!.trimStart()}` : quotes[1]!
       return { ops: places.map((t) => ({ kind: 'insertPhrase' as const, target: t, anchor: quotes[0]!, where: (before ? 'before' : 'after') as 'before' | 'after', text, eachUnit, wordBound: wordOperand(line, 0) })), reason: null, line }
     }
@@ -3003,6 +3014,7 @@ function readClause(raw: string, inherited: NovaoAddress | null | undefined, who
       // Brackets named any other way are refused, not guessed.
       const bracketsAround = (q: QuoteMark): boolean => BRACKETS_AROUND_RE.test(line.slice(0, q.at))
       if (/\bKlammern?\b/i.test(maskQuotes(head)) && !objects.some(bracketsAround)) return fail('Klammern genannt, aber nicht „um das Wort …" — Stelle nicht abgebildet')
+      take(...objects.map((q) => q.ord))
       return {
         ops: places.flatMap((t) => objects.map((q) => (bracketsAround(q)
           ? { kind: 'replacePhrase' as const, target: t, from: `(${q.text.trim()})`, to: q.text.trim(), everywhere: false, eachUnit, wordBound: false }
