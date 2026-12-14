@@ -21,7 +21,7 @@ import { childById, lawTextNodes, makeNode, plainText, type LawNode, type NodeLe
 import type { LawUnit } from '../lawtext/lawUnits'
 import { normalizeText } from '../lawtext/normalize'
 import { announcesHeading, announcesSchedule, continuesToc, createdParagraphs, createdUnits, expandRange, isTocInstruction, namedParagraphs, opAddress, parseInstruction, tocSequence, type NovaoAddress, type NovaoOp } from './novao'
-import { bareParaId, isDivision, isSchedule, unitKey } from '../text/designation'
+import { articleNumberKey, bareParaId, isDivision, isSchedule, unitKey } from '../text/designation'
 import { scheduleNumber } from '../../../shared/utils/scheduleNumber'
 import { byParagraphOrder } from './konsGate'
 import { PARAGRAPH_NUMBER } from '../../../shared/utils/paragraphNumber'
@@ -651,8 +651,8 @@ interface RunContext {
   arrivals: LawNode[]
   /** The units below the § the instruction now applied acts on, as they stood before it (`ApplyResult.units`). */
   units: (LawNode | null)[] | undefined
-  /** Why a lookup of the instruction now applied found no unit: its number stands more than once (`sharedNumber`). */
-  ambiguous: string | null
+  /** Why a lookup of the instruction now applied found no unit that stands there under its number (`ofAddress`, `sharedNumber`). */
+  fault: string | null
 }
 
 interface SharedNumber {
@@ -788,43 +788,63 @@ function renumbersUnit(move: NovaoAddress, a: NovaoAddress): boolean {
 }
 
 /**
- * Of several units under one number, the one the instruction means — or
- * none, and the run says why (`RunContext.ambiguous`).
+ * The units of `hits` the address can mean by what it names besides the
+ * number — or none, with the reason (`RunContext.fault`).
  *
- * Two rules say which, and nothing else does:
- *  - **The kind the address names.** RIS gives an Artikel and a § the same
- *    bare id: the Preisgesetz 1992 and the Lebensmittelbewirtschaftungsgesetz
- *    1997 carry an „Art. 1" (Artikel I, a Verfassungsbestimmung) beside the
- *    „§ 1." of their Artikel II, the Abschlussprüfer-Aufsichtsgesetz an
- *    „Art. 1" behind its § 1. „Artikel I lautet" means the Artikel, „Artikel
- *    II § 1 lautet" the §; where exactly one carries the kind, it is that one.
- *  - **The run** (`RunContext`): while a § and one that arrived in this run
- *    share a number, a line that moves means the standing one, every other
- *    line the one that arrived.
+ * RIS gives an Artikel and a § the same bare id: the Preisgesetz 1992 and
+ * the Lebensmittelbewirtschaftungsgesetz 1997 carry an „Art. 1" (Artikel I,
+ * a Verfassungsbestimmung) beside the „§ 1." of their Artikel II, the
+ * Abschlussprüfer-Aufsichtsgesetz an „Art. 1" behind its § 1; a law divided
+ * into Artikel files „Art. 2 § 1" under the id „1" as well.
  *
- * Where neither tells, the lookup is refused, and the run names the number
- * and how often it stands. Until 14.12.2026 it took the first in the
- * stock, and over the kons bench that was a guess every time: „Artikel 1
- * samt Überschrift entfällt" (Abschlussprüfer-Aufsichtsgesetz, BGBl. I
- * Nr. 6/2026) repealed § 1; „Art. II § 1 Abs. 1 lautet"
- * (Lebensmittelbewirtschaftungsgesetz 1997) replaced Absatz 1 of
- * Artikel I; „§ 1 Abs. 2 der Anlage zu § 24" (Sparkassengesetz) changed
- * the law's own § 1. A schedule RIS files in parts — the
- * Beamten-Dienstrechtsgesetz's Anlage 1 as „Anl. 1", „Anl. 1/01" and
- * „Anl. 1/12", the AHS Lehrpläne' as „Anl. 1/m1", „Anl. 1/sp" …, every
- * part with the id „1" — is refused as a whole: which part holds the
- * Ziffer is the standing text's answer, and choosing by it is not built.
+ *  - **The kind.** An address that names an Artikel („Artikel I lautet")
+ *    takes only an Artikel, one that names a § only a §, also where one unit
+ *    carries the number: „Artikel 1 entfällt" repealed a law's § 1. A unit
+ *    whose RIS label names no kind is no § and no Artikel, and is not taken.
+ *  - **The Artikel.** „Art. II § 1" takes no § its label files under
+ *    another Artikel („Art. 1 § 1"). Where the stock holds the named
+ *    Artikel whole („Art. 1", and „In Art. I § 1 …"), its § is not in the
+ *    stock, and the § of that number standing beside it belongs to another
+ *    Artikel: refused.
+ */
+function ofAddress(a: NovaoAddress, pool: readonly LawNode[], hits: readonly LawNode[]): { hits: readonly LawNode[]; fault: string | null } {
+  const kind = unitKind(a.para)
+  if (hits.length === 0 || kind === 'schedule' || kind === null) return { hits, fault: null }
+  const label = `${kind === 'artikel' ? 'Artikel' : '§'} ${hits[0]!.id}`
+  const ofKind = hits.filter((h) => unitKind(h.marker) === kind)
+  if (ofKind.length === 0) return { hits: [], fault: `Einheit anderer Art: ${label} — im geltenden Text steht unter der Nummer ${hits.map((h) => h.marker.trim() || 'eine Einheit ohne Bezeichnung').join(', ')}` }
+  if (kind !== 'para' || a.artikel === null || a.artikel === undefined) return { hits: ofKind, fault: null }
+  const whole = pool.find((p) => unitKind(p.marker) === 'artikel' && artikelOf(p.marker) === a.artikel)
+  if (whole) return { hits: [], fault: `Nicht im geltenden Text als eigene Einheit: ${label} — ${whole.marker.trim()} steht dort ganz` }
+  const inArtikel = ofKind.filter((h) => (artikelOf(h.marker) ?? a.artikel) === a.artikel)
+  if (inArtikel.length === 0) return { hits: [], fault: `Einheit eines anderen Artikels: ${label} — im geltenden Text steht unter der Nummer ${ofKind.map((h) => h.marker.trim()).join(', ')}` }
+  return { hits: inArtikel, fault: null }
+}
+
+/**
+ * Of several units under one number and of the kind the address names
+ * (`ofAddress`), the one the instruction means — or none, and the run says
+ * why (`RunContext.fault`).
+ *
+ * The run tells (`RunContext`): while a § and one that arrived in this run
+ * share a number, a line that moves means the standing one, every other
+ * line the one that arrived. Where it does not, the lookup is refused, and
+ * the run names the number and how often it stands. Until 14.12.2026 it
+ * took the first in the stock, and over the kons bench that was a guess
+ * every time: „§ 1 Abs. 2 der Anlage zu § 24" (Sparkassengesetz, BGBl. I
+ * Nr. 6/2026; the address loses the Anlage) changed the law's own § 1. A
+ * schedule RIS files in parts — the AHS Lehrpläne' Anlage 1 as „Anl. 1/m1",
+ * „Anl. 1/sp" …, every part with the id „1" — is refused as a whole: which
+ * part holds the unit addressed is the standing text's answer, and choosing
+ * by it is not built.
  */
 function sharedNumber(law: StandingLaw, a: NovaoAddress, hits: readonly LawNode[]): LawNode | null {
-  const kind = unitKind(a.para)
-  const ofKind = kind === null ? hits : hits.filter((h) => unitKind(h.marker) === kind)
-  if (ofKind.length === 1) return ofKind[0]!
-  const pool = ofKind.length > 0 ? ofKind : hits
   const run = RUNS.get(law)
-  const arrived = run ? pool.filter((h) => run.arrived.has(h)) : []
-  const wanted = !run || arrived.length === 0 ? [] : run.prefer === 'standing' ? pool.filter((h) => !run.arrived.has(h)) : arrived
+  const arrived = run ? hits.filter((h) => run.arrived.has(h)) : []
+  const wanted = !run || arrived.length === 0 ? [] : run.prefer === 'standing' ? hits.filter((h) => !run.arrived.has(h)) : arrived
   if (wanted.length === 1) return wanted[0]!
-  if (run) run.ambiguous = `Einheit nicht eindeutig: ${isSchedule(a.para) ? 'Anlage' : kind === 'artikel' ? 'Artikel' : '§'} ${pool[0]!.id} steht ${pool.length}-mal im geltenden Text (${pool.map((h) => h.marker.trim()).join(', ')})`
+  const kind = unitKind(a.para)
+  if (run) run.fault = `Einheit nicht eindeutig: ${kind === 'schedule' ? 'Anlage' : kind === 'artikel' ? 'Artikel' : '§'} ${hits[0]!.id} steht ${hits.length}-mal im geltenden Text (${hits.map((h) => h.marker.trim()).join(', ')})`
   return null
 }
 
@@ -837,8 +857,16 @@ function unitKind(label: string | null): 'para' | 'artikel' | 'schedule' | null 
   if (isSchedule(label)) return 'schedule'
   const t = (label ?? '').trim()
   if (t.includes('§')) return 'para'
-  return /^Art(?:\.|ikel)?\s*[\dIVXLCDM]/i.test(t) ? 'artikel' : null
+  return ARTIKEL_LABEL_RE.test(t) ? 'artikel' : null
 }
+
+/** „Art. 2 § 1", „Art. II": the Artikel a RIS label opens with, as `articleNumberKey` writes it; null for none. */
+function artikelOf(label: string): string | null {
+  const m = ARTIKEL_LABEL_RE.exec(label.trim())
+  return m ? articleNumberKey(m[1]!) : null
+}
+
+const ARTIKEL_LABEL_RE = /^Art(?:\.|ikel)?\s*([\dIVXLCDM]+)\b/i
 
 // ---------------------------------------------------------------------------
 // Lookup
@@ -870,9 +898,11 @@ function findParagraph(law: StandingLaw, a: NovaoAddress, overrideId?: string): 
   // „Z 1 lit. n des Anhangs" names no number, because the law has exactly
   // one schedule. Where it has several the instruction has to say which, and
   // an address that does not is refused rather than guessed at.
-  const hits = id === null ? (wantsSchedule && pool.length === 1 ? pool : []) : pool.filter((p) => p.id === id)
-  const found = hits.length > 1 ? sharedNumber(law, a, hits) : (hits[0] ?? null)
+  const numbered = id === null ? (wantsSchedule && pool.length === 1 ? pool : []) : pool.filter((p) => p.id === id)
+  const { hits, fault } = ofAddress(a, pool, numbered)
   const run = RUNS.get(law)
+  if (fault && run) run.fault = fault
+  const found = hits.length > 1 ? sharedNumber(law, a, hits) : (hits[0] ?? null)
   if (found && run) run.touched.add(unitOf(run, found))
   return found
 }
@@ -3294,7 +3324,7 @@ function runNovelle(input: StandingLaw, instructions: readonly Instruction[], va
     pending: [],
     arrivals: [],
     units: undefined,
-    ambiguous: null,
+    fault: null,
   }
   for (const p of law.paragraphs) run.origin.set(unitOf(run, p), isSchedule(p.marker) ? (unitKey(p.marker) ?? p.id) : p.id)
   RUNS.set(law, run)
@@ -3330,7 +3360,7 @@ function runNovelle(input: StandingLaw, instructions: readonly Instruction[], va
     run.pending = []
     run.arrivals = []
     run.units = undefined
-    run.ambiguous = null
+    run.fault = null
     run.prefer = movesParagraphs(instruction) ? 'standing' : 'arrived'
     run.preferUnit = vacates.units[i]!.length > 0 ? 'standing' : 'arrived'
     let reason: string | null
@@ -3378,9 +3408,9 @@ function runNovelle(input: StandingLaw, instructions: readonly Instruction[], va
     } catch (err) {
       reason = `Fehler beim Anwenden: ${String(err)}`
     }
-    // A unit „not in the standing text" whose number stands there more than
-    // once is there, and the census says so (`sharedNumber`).
-    if (reason !== null && run.ambiguous && /nicht im geltenden Text/i.test(reason)) reason = run.ambiguous
+    // A unit „not in the standing text" whose number stands there, as
+    // another kind or more than once, and the census says so (`ofAddress`).
+    if (reason !== null && run.fault && /nicht im geltenden Text/i.test(reason)) reason = run.fault
     if (reason === null) run.shared.push(...run.pending)
     for (let k = first; k <= i; k++) touched[k] = run.touched
     if (reason === null && op.kind === 'renumber') {

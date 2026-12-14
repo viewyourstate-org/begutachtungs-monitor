@@ -353,30 +353,41 @@ What an entry holds, and the other areas: `docs/decisions.md`.
   Anhang. No reading takes the place between two quotations, so the clause
   is refused. Over the 97,093 lines of the harness cache, 38 moved: 5 are
   refused that were read so, 33 refused already now name the place.
-- **A number several units carry names none of them, unless the address's
-  kind or the run says which** (14.12.2026, `sharedNumber` in
-  `kons/lawApply.ts`). The lookup took the first unit in the stock. RIS
-  gives an Artikel and a § the same bare id („Art. 1" beside „§ 1."), a
-  schedule it files in parts the id of the whole („Anl. 1", „Anl. 1/01",
-  „Anl. 1/12" of the Beamten-Dienstrechtsgesetz; the AHS Lehrpläne'
-  „Anl. 1/m1", „Anl. 1/sp"), and a law the § of its own schedule
-  (Sparkassengesetz, „§ 1 … der Anlage zu § 24"). Over the kons bench 100
-  lookups in 6 laws took the first: „Artikel 1 samt Überschrift entfällt"
-  repealed § 1 of the Abschlussprüfer-Aufsichtsgesetz, „Art. II § 1 Abs. 1
-  lautet" replaced Absatz 1 of Artikel I. The annex paths and Kärnten
-  never took it: their shared numbers are all settled by the run. Now an
-  address that names an Artikel or a § takes the one unit of that kind;
-  otherwise the lookup is refused as „Einheit nicht eindeutig", with the
-  number and how often it stands. Bench: identical 4,610 → 4,611, own
-  deviation 39 → 38 (Abschlussprüfer-Aufsichtsgesetz § 1), nothing
-  identical lost; 4 more Artikel-II lines carried out on their § (not
-  rated: the bench skips a number two labels share), one line of the
-  Sparkassengesetz refused that had changed the law's § 1, and 21 lines on
-  the Beamten-Dienstrechtsgesetz's Anlage 1 refused as before under the
-  new reason. Annex paths, drift check and Kärnten unchanged. Keeping RIS's
-  whole label („1/m1") as the key was not chosen: no draft writes it, so
-  every instruction on such a schedule would be refused as „nicht im
-  geltenden Text", and the key is shared with the page and the stock.
+- **A unit is looked up by its number, its kind and its Artikel; a number
+  several units carry names none of them unless the run says which**
+  (14.12.2026, `ofAddress` and `sharedNumber` in `kons/lawApply.ts`). The
+  lookup took the first unit in the stock under the number. RIS gives an
+  Artikel and a § the same bare id („Art. 1" beside „§ 1." in the
+  Preisgesetz 1992, the Lebensmittelbewirtschaftungsgesetz 1997, the
+  Versorgungssicherungsgesetz and the Abschlussprüfer-Aufsichtsgesetz),
+  every part of a schedule it files in parts the id of the whole (the AHS
+  Lehrpläne' „Anl. 1/m1", „Anl. 1/sp"), and the Sparkassengesetz holds the
+  §§ of its „Anlage zu § 24" beside its own, which the address loses. Over
+  the kons bench on 83691fdd, 32 lookups in 5 laws took the first:
+  „Artikel 1 samt Überschrift entfällt" repealed § 1 of the
+  Abschlussprüfer-Aufsichtsgesetz, „Art. II § 1 Abs. 1 lautet" replaced
+  Absatz 1 of Artikel I. The annex paths and Kärnten never took it: their
+  shared numbers are all settled by the run. Now an address that names an
+  Artikel takes only an Artikel, one that names a § only a §, also where a
+  single unit carries the number („Artikel 1 entfällt" with only a § 1 is
+  refused); a unit whose label names no kind is taken by neither, and the
+  bench holds none. „Art. II § 1" takes no § filed under another Artikel,
+  and is refused where Artikel II stands whole in the stock. Where several
+  remain and the run does not tell, the lookup is refused as „Einheit nicht
+  eindeutig", with the number and how often it stands. Bench, before →
+  after: identical 4,610 → 4,611, own deviation 39 → 38
+  (Abschlussprüfer-Aufsichtsgesetz § 1), applied 8,604 → 8,607, nothing
+  identical lost; 4 Artikel-II lines carried out on their § instead of
+  Artikel I (not rated: the bench skips a number two labels share) and one
+  line of the Sparkassengesetz refused that had changed the law's § 1. In
+  the census „Nicht im geltenden Text" 268 → 264 and „Textstelle nicht
+  gefunden" 115 → 111, „Einheit nicht eindeutig" 5 new. Annex paths, drift
+  check and Kärnten unchanged. A schedule the grammar names with a slash
+  („Anlage 1/PTS") is refused before the lookup, and so are the dotted
+  Ziffern („Z 1.2.4") of the Beamten-Dienstrechtsgesetz's split Anlage 1.
+  Keeping RIS's whole label („1/m1") as the tree's key was not chosen: the
+  key is shared with the page and the consolidation's stock, and the
+  grammar does not read such a designation yet.
 - **A range of sentences is the run it names, or the clause is refused**
   (13.12.2026, `sentenceRange` in `kons/novao.ts`). „dritter bis fünfter
   Satz" was read as the fifth sentence alone: „§ 28 Abs. 1 dritter bis

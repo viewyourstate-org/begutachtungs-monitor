@@ -1279,6 +1279,36 @@ describe('Eine Nummer, die mehrere Einheiten tragen, nennt keine (14.12.2026)', 
     expect(changed.law.paragraphs[1]!.text).toBe('Erster Artikel.')
   })
 
+  it('takes no unit of another kind where it is the only one under the number', () => {
+    const l: StandingLaw = { paragraphs: [para('1', 'Gegenstand', ['Erster Paragraph.']), para('2', 'X', ['Zweiter.'])] }
+    const { law: out, results } = run(l, instr('Artikel 1 entfällt.'))
+    expect(results[0]!.reason).toBe('Einheit anderer Art: Artikel 1 — im geltenden Text steht unter der Nummer § 1.')
+    expect(out.paragraphs.map((p) => p.marker)).toEqual(['§ 1.', '§ 2.'])
+  })
+
+  // The Lebensmittelbewirtschaftungsgesetz 1997's shape: Artikel I whole
+  // („Art. 1"), the §§ of Artikel II as „§ 1." …
+  it('takes the § of the Artikel the address names, and refuses where that Artikel stands whole', () => {
+    const l = (): StandingLaw => ({ paragraphs: [makeNode('para', '1', 'Art. 1', 'Verfassungsbestimmung.', null), para('1', 'Ziel', ['Ziel Text.'])] })
+    const two = run(l(), instr('In Art. II § 1 wird das Wort "Text" durch das Wort "Satz" ersetzt.'))
+    expect(two.results[0]!.reason).toBeNull()
+    expect(plainText(two.law.paragraphs[1]!)).toBe('Ziel Ziel Satz.')
+    const one = run(l(), instr('In Art. I § 1 wird das Wort "Text" durch das Wort "Satz" ersetzt.'))
+    expect(one.results[0]!.reason).toBe('Nicht im geltenden Text als eigene Einheit: § 1 — Art. 1 steht dort ganz')
+    expect(plainText(one.law.paragraphs[1]!)).toBe('Ziel Ziel Text.')
+  })
+
+  it('takes no § RIS files under another Artikel', () => {
+    const l = (): StandingLaw => ({ paragraphs: [makeNode('para', '1', 'Art. 1 § 1', 'Eins Text.', null), makeNode('para', '1', 'Art. 2 § 1', 'Zwei Text.', null)] })
+    const two = run(l(), instr('In Art. 2 § 1 wird das Wort "Text" durch das Wort "Satz" ersetzt.'))
+    expect(two.results[0]!.reason).toBeNull()
+    expect(two.law.paragraphs.map((p) => p.text)).toEqual(['Eins Text.', 'Zwei Satz.'])
+    const other: StandingLaw = { paragraphs: [makeNode('para', '1', 'Art. 1', 'Artikel Text.', null), makeNode('para', '1', 'Art. 1 § 1', 'Eins Text.', null)] }
+    const { law: out, results } = run(other, instr('In Art. 2 § 1 wird das Wort "Text" durch das Wort "Satz" ersetzt.'))
+    expect(results[0]!.reason).toBe('Einheit eines anderen Artikels: § 1 — im geltenden Text steht unter der Nummer Art. 1 § 1')
+    expect(out.paragraphs.map((p) => p.text)).toEqual(['Artikel Text.', 'Eins Text.'])
+  })
+
   // Sparkassengesetz, BGBl. I Nr. 6/2026: the § 1 of its „Anlage zu § 24"
   // stands beside the law's own, and the address loses the Anlage.
   it('refuses where two of the same kind carry the number', () => {
