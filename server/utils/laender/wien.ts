@@ -33,7 +33,7 @@
  * it (`PARAGRAPH_TITLE_RE`).
  *
  * THE GATE. No stated count; the page is held to its two section headings,
- * and every entry to one Frist, a numbered PDF and an address. One that fails
+ * and every entry to a Frist, the PDFs of one draft number and an address. One that fails
  * makes Wien „nicht abrufbar", never „keine Begutachtung offen".
  */
 import type { LandConsultation, LandDocument, LandDraftKind, LandStatement } from '#shared/types'
@@ -59,9 +59,11 @@ const END_RE = /<h2>Eingebrachte Gesetzesentw/
 /**
  * An entry's title set as a bold paragraph instead of an `<h4>` (seen
  * 14.12.2026, the Dienstgeberabgabe draft), recognised only where its list
- * opens with the Frist, so no other bold paragraph becomes an entry.
+ * opens with the Frist, so no other bold paragraph becomes an entry. The
+ * title never leaves its paragraph: a bold note higher up the page must not
+ * reach down to the next title.
  */
-const PARAGRAPH_TITLE_RE = /<p>\s*(<strong>[\s\S]*?<\/strong>)\s*<\/p>(?=\s*<ul>\s*<li>\s*Auflagefrist:)/g
+const PARAGRAPH_TITLE_RE = /<p>\s*(<strong>(?:(?!<\/?p[\s>]|<h\d)[\s\S])*?<\/strong>)\s*<\/p>(?=\s*<ul>\s*<li>\s*Auflagefrist:)/g
 
 function text(html: string): string {
   return decodeEntities(html.replace(/<[^>]*>/g, ' ')).replace(/\s+/g, ' ').trim()
@@ -101,10 +103,11 @@ export function parseWienList(html: string): WienEntry[] {
     if (!title || !startedAt || !deadline || !pdfs.length || !recipient) {
       throw new LandEntryError('w', `Eintrag „${title.slice(0, 40)}" ohne ${!deadline ? 'Frist' : !pdfs.length ? 'Dokument' : 'Adresse'}`)
     }
-    // Two Fristen under one title are two drafts read as one: the second's PDF
-    // would stand on the first's page. Refused, never shown (14.12.2026).
-    if (block.match(new RegExp(FRIST_RE.source, 'g'))!.length > 1) {
-      throw new LandEntryError('w', `Eintrag „${title.slice(0, 40)}" mit zwei Fristen`)
+    // Every version of a draft carries its number (`2026003-05052026.pdf`); PDFs of two
+    // numbers under one title are two drafts read as one, and the second's PDF would
+    // stand on the first's page. Refused, never shown (14.12.2026).
+    if (new Set(pdfs.map((p) => p[2])).size > 1) {
+      throw new LandEntryError('w', `Eintrag „${title.slice(0, 40)}" mit Dokumenten zweier Entwürfe`)
     }
     const documents: LandDocument[] = pdfs.map((p) => {
       const date = p[3] ? isoOf(p[3], p[4]!, p[5]!) : null

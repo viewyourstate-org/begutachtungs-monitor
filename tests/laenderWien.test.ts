@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 import { parseWienList, parseWienStatements } from '../server/utils/laender/wien'
-import { LandSourceError } from '../server/utils/laender/gate'
+import { LandEntryError, LandSourceError } from '../server/utils/laender/gate'
 
 const fixture = (name: string) => readFileSync(new URL(`./fixtures/laender/${name}`, import.meta.url), 'utf8')
 const LIST = fixture('wien-2026-10-30.html')
@@ -75,9 +75,17 @@ describe('Wien — the page as served on 14.12.2026, one title set as a paragrap
     expect(reinhalte.statementsUrl).toBeNull()
   })
 
-  it('refuses an entry that carries two Fristen: two drafts read as one', () => {
+  it('keeps a title in its paragraph: a bold note higher up does not reach down to it', () => {
+    const page = fixture('wien-2026-12-14.html')
+    const noted = page.replace('<h4><strong>Gesetz, mit dem das Wiener Reinhaltegesetz', '<p><strong>Hinweis:</strong> Fristen beachten</p>$&')
+    expect(noted).not.toBe(page)
+    expect(parseWienList(noted).map((e) => e.draft.id)).toEqual(['w-2026011', 'w-2026010', 'w-2026009', 'w-2026008', 'w-2026007'])
+  })
+
+  it('refuses an entry with the documents of two drafts: two drafts read as one', () => {
     const folded = fixture('wien-2026-12-14.html').replace(/<p><strong>(Gesetz, mit dem das Gesetz über die Einhebung)/, '<p>$1')
-    expect(() => parseWienList(folded)).toThrow(LandSourceError)
+    expect(() => parseWienList(folded)).toThrow(LandEntryError)
+    expect(() => parseWienList(folded)).toThrow(/Dokumenten zweier Entwürfe/)
   })
 })
 
