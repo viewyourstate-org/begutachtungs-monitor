@@ -183,6 +183,21 @@ describe('addressedLabels — unter welchem Etikett das RIS den § führt', () =
   })
 })
 
+describe('refusedUnits — a schedule read whole locks what the cut reading locked (14.12.2026)', () => {
+  // RIS files „Anlage 1.7" as „Anl. 1/07" and „Anlage A" as „Anl. 1/A" or as a
+  // law's only „Anl." — keys the whole designation never meets.
+  it('locks a dotted or lettered schedule together with its number or the bare word', () => {
+    expect([...refusedUnits(['Anlage 1.7', 'Anhang IV.2'], [], unitKey)].sort()).toEqual(['Anl. 1', 'Anl. 1.7', 'Anl. 4', 'Anl. IV.2'])
+    expect([...refusedUnits(['Anlage A/m1'], [], unitKey)].sort()).toEqual(['Anl.', 'Anl. A/m1'])
+    expect([...refusedUnits(['Anlage C'], [], unitKey)].sort()).toEqual(['Anl.', 'Anl. C'])
+    expect([...refusedUnits([], ['In Anlage E Abschnitt 2 wird jeweils das Wort "a" durch das Wort "b" ersetzt.'], unitKey)].sort()).toEqual(['Anl.', 'Anl. E'])
+  })
+
+  it('leaves a plain schedule and a § as they were', () => {
+    expect([...refusedUnits(['Anlage 2', 'Anhang VIII', '§ 5'], [], unitKey)].sort()).toEqual(['5', 'Anl. 2', 'Anl. 8'])
+  })
+})
+
 describe('refusedUnits — was nicht als sauber gelten darf (26.09.2026)', () => {
   it('marks every § a refused line names, not the first one only', () => {
     // KFG: the line was refused and §§ 24a, 40, 87 stood clean.

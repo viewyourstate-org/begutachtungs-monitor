@@ -258,10 +258,17 @@ export function refusedLineUnits(refused: RefusedLine): string[] {
  * Over-locking is the safe direction here, the opposite of the annex's trade:
  * a § locked too many is withheld, a § locked too few is shown without a
  * change the draft makes.
+ *
+ * **A schedule read whole is locked with what the cut reading locked**
+ * (14.12.2026, `lockedForms`). Since the grammar reads „Anlage 1.7",
+ * „Anhang IV.2" and „Anlage A" whole, their keys meet no unit of a stock:
+ * RIS files them „Anl. 1/07", „Anl. 1/A" — key „Anl. 1" — or a law's only
+ * schedule as „Anl.". Locked alone, a refused or failed instruction on such
+ * a schedule left the unit the old cut reading had locked shown clean.
  */
 export function refusedUnits(unresolved: Iterable<string>, refusedLines: readonly RefusedLine[], key: (designation: string) => string | null): Set<string> {
   const out = new Set<string>()
-  for (const p of unresolved) {
+  for (const p of [...unresolved].flatMap(lockedForms)) {
     const id = key(p)
     if (id) out.add(id)
   }
@@ -273,12 +280,26 @@ export function refusedUnits(unresolved: Iterable<string>, refusedLines: readonl
     // predicate the grammar, the annex and the § names ask too: a prefix test
     // here missed „Der Eintrag zu § 50 im Inhaltsverzeichnis lautet:" and
     // locked § 50 (01.10.2026).
-    for (const p of [...refusedLineUnits(refused), ...createdBy(refused)]) {
+    for (const p of [...refusedLineUnits(refused), ...createdBy(refused)].flatMap(lockedForms)) {
       const id = key(p)
       if (id) out.add(id)
     }
   }
   return out
+}
+
+/**
+ * A designation and, for a schedule read whole, what the reading before
+ * 14.12.2026 cut it to: the number in front of a dot or slash („Anlage 1.7"
+ * also „Anlage 1"), the bare word for a letter („Anlage A" also „Anlage").
+ */
+function lockedForms(designation: string): string[] {
+  const m = isSchedule(designation) ? /^(\S+)\s+(\S+)/.exec(designation.trim()) : null
+  if (!m) return [designation]
+  const cut = /^(\d+|[IVXL]+)[./]/.exec(m[2]!)?.[1]
+  if (cut) return [designation, `${m[1]} ${cut}`]
+  // A Roman numeral as `scheduleNumber` reads one: I, V or X alone, or two and more.
+  return /^[A-ZÄÖÜ]/.test(m[2]!) && !/^(?:[IVX]|[IVXLCDM]{2,})$/.test(m[2]!) ? [designation, m[1]!] : [designation]
 }
 
 /**

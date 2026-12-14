@@ -324,6 +324,18 @@ What an entry holds, and the other areas: `docs/decisions.md`.
   III/2020 … Z 7", the Polytechnische Schule's „Anlage 1/PTS"), 22 refused
   already now name the schedule. A lettered designation with a slash
   („Anlage A/m1") is read as written and meets nothing.
+- **The gate locks a schedule read whole together with what the cut
+  reading locked** (14.12.2026, `lockedForms` in `kons/konsGate.ts`). A
+  designation read whole („Anlage 1.7", „Anhang IV.2", „Anlage A") meets no
+  unit of the stock, because RIS files such schedules „Anl. 1/07", „Anl.
+  1/A" (key „Anl. 1") or as a law's only „Anl."; locked alone, a refused or
+  failed instruction on it left shown clean what the cut reading had
+  locked, on 2,049 lines of the harness cache. `refusedUnits` now locks
+  each schedule with the number in front of its dot or slash, or the bare
+  word for a letter. Over the 97,093 lines, the lock each line takes (its
+  refused lock, or its operations' if they fail) is at least main's on all
+  but 6, which locked § 2 for „Artikel II Z 2.2. der Anlage" and now lock
+  the schedule.
 - **A place between two quoted lines is refused and named** (14.12.2026,
   `BETWEEN_QUOTED_RE` in `kons/novao.ts`). „In der Anlage 1 unter Punkt 2.
   ‚…' entfällt zwischen den Zeilen ‚Flurazepam' und ‚Halazepam' die Zeile
