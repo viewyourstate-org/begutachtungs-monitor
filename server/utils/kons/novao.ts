@@ -241,7 +241,9 @@ function punktAboveUnit(t: string): string | null {
  * lauten", Salzburg) it is the amending law's own numbering, and the § is
  * the place.
  */
-const DOTTED_Z_RE = /(?<![\p{L}])Z(?:iffer)?\.?\s*(\d+[a-z]*(?:\.\d+[a-z]*)+)(?![.\d]*\s*\(\s*§)/u
+// Behind plain siblings too („Z 1 und 1.3", „Z 1, 2.1 und 3"), and in every
+// spelling of the designator („Ziff. 2.1", „Ziffern 3.16. und 3.17.").
+const DOTTED_Z_RE = /(?<![\p{L}])Z(?:iff\.|iffern?)?\.?\s*(?:\d+[a-z]*\.?\s*(?:,|und|sowie|oder|bis)\s*)*(\d+[a-z]*(?:\.\d+[a-z]*)+)(?![.\d]*\s*\(\s*§)/u
 function dottedZiffer(t: string): string | null {
   const operand = OPERAND_NOUN_RE.exec(t)
   const m = DOTTED_Z_RE.exec(operand ? t.slice(0, operand.index) : t)

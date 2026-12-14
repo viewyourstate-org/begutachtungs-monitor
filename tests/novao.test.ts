@@ -1943,6 +1943,16 @@ describe('a Ziffer with a dotted number (14.12.2026)', () => {
     expect(parseInstruction('1. § 7a Abs. 2 Z 5.1 lit. c lautet:')).toMatchObject({ ops: [], reason: 'Untergliederung ohne eigene Ebene: Z 5.1' })
   })
 
+  // A dotted number behind a plain one in a list was not looked at: read as
+  // Z 1 with a sibling 1, or Z 1, 2 and 3.
+  it('refuses a dotted Ziffer among siblings, and the spellings „Ziff." and „Ziffern"', () => {
+    expect(parseInstruction('In Anlage 1 Z 1 und 1.3 wird das Wort "a" durch das Wort "b" ersetzt.')).toMatchObject({ ops: [], reason: 'Untergliederung ohne eigene Ebene: Z 1.3' })
+    expect(parseInstruction('In § 5 Abs. 1 Z 1, 2.1 und 3 wird das Wort "a" durch das Wort "b" ersetzt.')).toMatchObject({ ops: [], reason: 'Untergliederung ohne eigene Ebene: Z 2.1' })
+    expect(parseInstruction('9. In Anlage 4 entfällt am Ende der Ziffern 3.16. und 3.17. jeweils der Punkt.')).toMatchObject({ ops: [], reason: 'Untergliederung ohne eigene Ebene: Z 3.16' })
+    expect(parseInstruction('In Anlage 1 Ziff. 2.1 wird das Wort "a" durch das Wort "b" ersetzt.')).toMatchObject({ ops: [], reason: 'Untergliederung ohne eigene Ebene: Z 2.1' })
+    expect(op('In § 5 Abs. 1 Z 1, 2 und 3 wird das Wort "a" durch das Wort "b" ersetzt.')).toMatchObject({ target: { z: '1', siblings: ['2', '3'] } })
+  })
+
   it('reads a Ziffer whose number ends the sentence, and a dotted number inside a quotation', () => {
     expect(op('In § 5 Abs. 1 Z 2. wird das Wort "A" durch das Wort "B" ersetzt.')).toMatchObject({ target: { para: '§ 5', abs: '1', z: '2' } })
     expect(op('In § 5 Abs. 1 Z 2 wird das Zitat "Z 1.2" durch das Zitat "Z 1.3" ersetzt.')).toMatchObject({ target: { para: '§ 5', z: '2' }, from: 'Z 1.2' })

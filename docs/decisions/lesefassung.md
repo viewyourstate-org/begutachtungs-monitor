@@ -282,8 +282,11 @@ What an entry holds, and the other areas: `docs/decisions.md`.
   §. Over the 97,093 lines of the harness cache, 744 moved: 573 are refused
   that were read on a wrong place (555 in schedules, mostly the Dienstrecht's
   Anlage 1; 18 in §§), 8 read in part are refused whole, and 163 refused
-  already now name the Ziffer. Not built: reading „Z 2.1" whole where a §'s
-  RIS list carries „2.1." as an item of its own.
+  already now name the Ziffer. A dotted number among plain siblings („Z 1
+  und 1.3", „Z 1, 2.1 und 3") and the spellings „Ziff." and „Ziffern" refuse
+  as well; over the cache that moved 2 refused lines' reason („am Ende der
+  Ziffern 3.16. und 3.17."), and no read one. Not built: reading „Z 2.1"
+  whole where a §'s RIS list carries „2.1." as an item of its own.
 - **A schedule's designation is read whole, as `scheduleNumber` reads RIS's
   label** (14.12.2026, `SCHEDULE_NUMBER` and `SCHEDULE_LETTERED_RE` in
   `kons/novao.ts`). Only digits and a Roman numeral were read, up to the
