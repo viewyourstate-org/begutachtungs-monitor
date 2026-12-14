@@ -21,7 +21,9 @@
  * out: no answer of the monitor where the source publishes nothing, and
  * „vom Monitor selbst zugeordnet" (`derived`) only there.
  *
- *  - `published`, `partial`: the source publishes all of it or a part, and
+ *  - `published`, `partial`: the source publishes all of it or a part (all:
+ *    no known gap among the drafts the step concerns; a part: one proven
+ *    gap, `docs/decisions/ui.md`, „What makes the fill", 14.12.2026), and
  *    the monitor reads what there is (`all`), a part of it, or nothing of it.
  *    A part or nothing is the monitor's own gap: work not done yet
  *    (maintainer, 11.12.2026). What the monitor leaves out by its own rule

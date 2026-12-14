@@ -377,7 +377,8 @@ describe('the matrix of the overview (03.12.2026)', () => {
     const of = (key: string) => DATENLAGE_SOURCES.find((s) => s.key === key)!.cells
     // Steiermark and Vorarlberg: Word's tracked changes in one column. „Die Form, in der
     // das Land sie veröffentlicht" named no form. Vorarlberg's is read since 13.12.2026.
-    expect(of('stmk').tgu).toEqual({ source: 'published', monitor: 'none', text: 'ein Text in einer Spalte, die Änderungen farbig markiert' })
+    // Steiermark prints both forms: two of 2025 and 2026 in two columns as the Bund's (14.12.2026).
+    expect(of('stmk').tgu).toEqual({ source: 'published', monitor: 'none', text: 'zweispaltig wie beim Bund oder ein Text in einer Spalte, die Änderungen farbig markiert' })
     expect(of('vbg').tgu).toEqual({ source: 'published', monitor: 'all', text: 'ein Text in einer Spalte, die Änderungen farbig markiert' })
     // Where they are, then the one obstacle; no „Gegenstand", the Landtag's word.
     expect(of('noe').statements).toEqual({ source: 'partial', monitor: 'none', text: 'sie stehen auf der Website des Landtags; welche Vorlage dort zu welchem Entwurf gehört, sagt das Land nicht, und jede Weiterverwendung braucht nach dem Impressum des Landtags seine schriftliche Genehmigung' })

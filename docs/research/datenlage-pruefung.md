@@ -832,6 +832,26 @@ gelesenen sind zweispaltig nach dem Muster des Bundes, die Erhebung vom
 kommt vor. Die Zellen ändern sich erst mit einer Regel, was als
 „veröffentlicht" zählt.
 
+**Entschieden am selben Tag** (`docs/decisions/ui.md`, „What makes the
+fill"): Die Zelle beantwortet die Frage ihres Schritts für jeden Entwurf,
+den er betrifft; eine belegte Lücke macht „teilweise", ohne Schwelle. Für
+die Textgegenüberstellung zählen ändernde Entwürfe. Damit: Oberösterreich
+55 von 61 ändernden Gesetzesentwürfen (ohne: 16039, auch nicht im PDF;
+16121 ist ein neues Gesetz und kein Gegenbeispiel), Tirol ohne bei
+841/2026, der Bund 93 von 116 ändernden Entwürfen der XXVIII. GP (ohne:
+das Bäderhygienegesetz, Ausbildungsordnungen; gezählt an den Antworten der
+eigenen Website zu jedem Eintrag) — alle drei „teilweise". Steiermark
+bleibt „veröffentlicht", mit beiden Formen in den Worten. Die Zählung von
+1.687 aus 4.627 hatte neue Gesetze und Verordnungen mitgezählt, die keine
+Textgegenüberstellung brauchen.
+
+Beim Belegen jeder Zelle nach der Regel kam eine weitere dazu: die Frist
+des Bundes, „teilweise", weil ein Eintrag im RIS (eine Novelle des
+Flughafen-Bodenabfertigungsgesetzes, `BEGUT_COO_2026_100_2_364137`) weder
+Beginn noch Ende trägt; die übrigen 4.626 tragen beide. Jede Zelle nennt
+seither in ihrem Kommentar ihren Beleg: eine Zählung, eine Stichprobe mit
+Größe, oder den Entwurf, dem es fehlt.
+
 Weiter zu zählen, bei der nächsten Zählung: Wiens abgeschlossene Entwürfe
 (3 statt 2, der Fehler des Lesers galt schon am 03.12.2026), Kärntens
 Beschlüsse (37 statt 35), Oberösterreichs Abstimmungen (68 von 85 statt

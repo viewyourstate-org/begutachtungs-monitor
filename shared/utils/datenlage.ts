@@ -361,8 +361,14 @@ const R = {
  */
 const LAND_STATE: Record<LandCode, Record<CoverageRow, StateAndText>> = {
   bgld: {
+    // Count of 03.12.2026: 344 Verordnungsentwürfe in the periods XXVI–XXVIII; the running list
+    // held two on 14.12.2026.
     verordnungen: ['published'],
+    // Archive views from 2007 (Gesetze 3 pages, Verordnungen 5); 2006 answers „keine
+    // abgeschlossenen Begutachtungen“ (14.12.2026).
     archive: ['published', 'seit 2007'],
+    // No page names a start: 585 of 585 rows without one (count of 03.12.2026, the live list of
+    // 14.12.2026).
     frist: ['partial', R.noStart],
     // The same line of the archive; the Regierungsvorlage the Land names nowhere
     // (datenlage-pruefung.md, 04.12.2026).
@@ -381,9 +387,13 @@ const LAND_STATE: Record<LandCode, Record<CoverageRow, StateAndText>> = {
     tgu: ['partialNone', 'selten beigelegt'],
     // The Landtag's documents rest on one item read (datenlage-pruefung.md, 04.12.2026).
     texts: ['partialNone', 'das Archiv verlinkt das Gesetzblatt; Vorlage und beschlossenen Text führt der Landtag, ohne Verweis auf den Entwurf'],
+    // Sample of 14.12.2026: the archive of 2024, its first page, links 37 Stellungnahmen under
+    // Gesetzesentwürfe and 20 under Verordnungsentwürfe; the two running drafts none yet.
     statements: ['published', R.afterFrist],
   },
   ktn: {
+    // 30 drafts on the page of Verordnungsentwürfe on 14.12.2026; 25 in the count of
+    // 03.12.2026.
     verordnungen: ['published'],
     // 14.12.2026: the page of 2021 names the end of the Frist („Begutachtungsfrist:
     // 16.12.2021", 26 times, the fixture of 23.10.2026 too); those of 2022 to 2026 name no
@@ -407,11 +417,16 @@ const LAND_STATE: Record<LandCode, Record<CoverageRow, StateAndText>> = {
     // reads the Verfassungsdienst's pages only (`LAND_COMMITTEE_TEXT`: `reportNotRead`).
     // What is published and read is Vorlage and Gesetz; the rest is said as unknown.
     texts: ['partial', 'Vorlage, Gesetz; ob es einen Text des Ausschusses gibt, ist nicht erhoben'],
+    // The running page says they are published under the archive; the list of 56052 names
+    // organisations (14.12.2026).
     statements: ['published', R.afterFrist],
   },
   noe: {
+    // Both running drafts on 14.12.2026 are Verordnungen; 5 in the count of 03.12.2026.
     verordnungen: ['published'],
     archive: ['none', R.gone],
+    // Both draft pages of 14.12.2026 name the end only („Bürgerbegutachtung bis 31.12.2026“); 5
+    // of 5 rows without a start (03.12.2026).
     frist: ['partial', R.noStart],
     // The Landtag keeps the Vorlage a draft becomes, with its steps (Ltg.-1056/XX-2026, read
     // 14.12.2026); it names no draft, and the Land's page names no Vorlage. A tie the source
@@ -447,23 +462,47 @@ const LAND_STATE: Record<LandCode, Record<CoverageRow, StateAndText>> = {
     // a page per year; 2025: 107 PDFs, each with its Frist). The reader reads the current list
     // (`OOE_VERORDNUNGEN`) only; that gap is the archive's cell, the running ones are read whole.
     verordnungen: ['partial', `${R.noStart}; die abgeschlossenen stehen im Archiv`],
+    // Gesetzesentwürfe: 89 in the archive, the oldest with its Frist on 27.04.2020;
+    // Verordnungsentwürfe: above (14.12.2026).
     archive: ['publishedPart', 'Gesetzesentwürfe seit 2020, Verordnungsentwürfe seit September 2017; diese liest der Monitor nicht'],
     // datenlage-pruefung.md, measured 14.11.2026: all 7 Verordnungsentwürfe without a start.
     frist: ['partial', 'Verordnungsentwürfe ohne Beginn'],
+    // The Landtag's page of each Gesetzesentwurf: 2025-16101 read on 14.12.2026 with Vorlage,
+    // „Antrag angenommen“ and LGBl; of the 88 the live list holds, 83 kundgemacht, 3 in the
+    // Landtag, 2 at the Vorlage.
     way: ['published'],
+    // Gesetze: 83 of 91 closed from the Landtag's record; Verordnungen: none named, 0 of 6
+    // closed found (count of 03.12.2026).
     kundmachung: ['partial', R.lawsByLandtag],
-    tgu: ['published'],
+    // The rule of 14.12.2026 (ui.md): of the 61 amending Gesetzesentwürfe the monitor holds, 55
+    // carry one; 6 do not, among them the Feuerwehrgesetz-Novelle 2023 (ooe-2023-16039, four
+    // pages, none inside either). The figure beside the cell counts every Gesetzesentwurf.
+    tgu: ['partial', 'nicht jedem ändernden Gesetzesentwurf beigelegt'],
+    // Vorlage, committee report with the law text, LGBl: 2025-16101 read on 14.12.2026; 79 of
+    // 88 drafts carry the Vorlage→Ausschuss comparison in the live list.
     texts: ['published', 'Vorlage, Ausschuss, Gesetz'],
+    // 2025-16101: 13 dated Stellungnahmen after the Vorlage; 2026-16124, its Frist over and no
+    // Vorlage yet, none (14.12.2026); 85 of 88 closed drafts carry them in the live list.
     statements: ['published', 'ab der Vorlage'],
   },
   sbg: {
+    // The register of Verordnungsentwürfe: 1.553 rows since 19.07.2004 (14.12.2026).
     verordnungen: ['published'],
+    // The register of Gesetzesentwürfe: 842 rows since 20.07.2004 (14.12.2026).
     archive: ['published', 'seit 2004'],
+    // The register's columns are Titel, Datum, Dokumente: 0 of 764 closed rows carry the end
+    // (count of 03.12.2026, the register of 14.12.2026).
     frist: ['partial', 'solange sie läuft; bei abgeschlossenen nur noch der Beginn'],
     way: ['derived', 'erst nach der Kundmachung, über das RIS'],
     kundmachung: ['derived', 'Suche im Landesgesetzblatt, aus dem Text entschieden'],
+    // 93 of 239 Gesetzesentwürfe carry one; 35442 enacts the Energieeffizienzgesetz and amends
+    // the S.EU-Rechtsvorschriften-Begleitgesetz without one, in its PDF either (14.12.2026).
     tgu: ['partial', 'nicht jedem Gesetzesentwurf beigelegt'],
+    // The committee's report on LGBl. Nr. 5/2026 (Beilage 138) holds the motion only, no §
+    // (14.12.2026).
     texts: ['partial', 'Vorlage, Gesetz; der Ausschussbericht trägt keinen Text'],
+    // Published with the submitter's consent, organisations' too, after the Frist (the list's
+    // own words); 35442: ten organisations' files (14.12.2026).
     statements: ['published', 'mit Zustimmung'],
   },
   stmk: {
@@ -486,24 +525,36 @@ const LAND_STATE: Record<LandCode, Record<CoverageRow, StateAndText>> = {
     // committee report alone („Erhebung 04.12.2026" 1) — so not „jedem … Vorlage" (14.12.2026).
     way: ['partialNone', 'das RIS nennt zu fast jedem Gesetz Vorlage oder Antrag und Ausschussbericht, erst nach der Kundmachung; die Seite der Begutachtung nennt keine Vorlage'],
     kundmachung: ['derived', R.byTitle],
-    tgu: ['publishedNone', R.oneTextColoured],
+    // Both forms seen: one text with the changes in colour (eight documents, 24.11.2026) and two
+    // columns as the Bund's, the changes marked in yellow (two of 2025 and 2026, 14.12.2026).
+    tgu: ['publishedNone', 'zweispaltig wie beim Bund oder ein Text in einer Spalte, die Änderungen farbig markiert'],
     // datenlage-pruefung.md, „Erhebung 04.12.2026" 2: the Landesgesetzblatt's text is in RIS for
     // 438 of 438 laws, no law carries a „Material" attachment there; whether the Landtag's
     // system holds Vorlage and Beschluss with their text stays open (403). The Steiermark is not
     // in `RESOLVED`, so nothing is compared.
     texts: ['partialNone', 'das Landesgesetzblatt im RIS; ob der Landtag Vorlage und Beschluss mit Gesetzestext führt, ist offen'],
+    // Every draft read lists them as Beilagen, 3 of 3 (14.12.2026); files that bundle several
+    // stand apart (`statementBundles`).
     statements: ['published'],
   },
   t: {
+    // 16 datasets of the Landesregierung in the register, none with a Frist field (14.12.2026).
     verordnungen: ['partial', 'nur im Informationsregister, ohne Fristfeld'],
+    // The list of 14.12.2026 holds one entry, and no archive page exists; a Gegenstand opens at
+    // its address once its number is known.
     archive: ['partial', 'die Liste hält einen Entwurf nur einige Wochen; der Landtag führt ihn nur hinter einem Suchformular'],
+    // 15 of 15 Verordnungsentwürfe without a Frist (count of 03.12.2026).
     frist: ['partial', 'Verordnungsentwürfe ohne Frist'],
+    // 135/2026 read on 14.12.2026: Vorlage, „Annahme Ausschuss“, „Annahme Landtag“ and LGBl.
+    // Nr. 39/2026 in its own fields.
     way: ['published'],
     // datenlage-pruefung.md, measured 14.11.2026: for its 17 Verordnungsentwürfe nobody
     // names it; the title search finds 3. The cell says how the monitor searches, beside the
     // count.
     kundmachung: ['partial', `${R.lawsByLandtag}; der Monitor sucht sie über den Titel`],
-    tgu: ['published'],
+    // The rule of 14.12.2026 (ui.md): the amending draft 841/2026 (Sportförderungsgesetz, a new
+    // Abschnitt and two §§ renumbered) carries none, in the Landtagsevidenz or inside its draft.
+    tgu: ['partial', 'nicht jedem ändernden Gesetzesentwurf beigelegt'],
     // 15.11.2026, the Landtag's 52 Gegenstände of the type Regierungsvorlage (cached
     // pages of `tirol.ts`): „Bericht und Antrag" with 38, „Gesetz nach Beschlussfassung
     // im Landtag" with 20. One report read: a page of reasoning, no law text
@@ -513,6 +564,7 @@ const LAND_STATE: Record<LandCode, Record<CoverageRow, StateAndText>> = {
     // two scans of 2025 said as „Nicht lesbar", one Vorlage without a unit the reader finds
     // (2026-9). The words as the Bund's row names its texts („Vorlage, Ausschuss, Nationalrat, Gesetz").
     texts: ['published', 'Vorlage, Landtag, Gesetz; der Ausschussbericht trägt keinen Text'],
+    // 135/2026 lists 16 Stellungnahmen, 841/2026 two (14.12.2026).
     statements: ['published'],
   },
   // datenlage-pruefung.md, read 14.11.2026 (and again the same day): the page the monitor
@@ -528,24 +580,38 @@ const LAND_STATE: Record<LandCode, Record<CoverageRow, StateAndText>> = {
     // for comment; on 04.12.2026 none stood there (16 entries, all in the page), and an entry
     // leaves at its end (five central pages, read the same morning).
     verordnungen: ['partialNone', 'das Gesetz verlangt es für Landesraumpläne und einige Verordnungen des Naturschutzes, vier Wochen auf dem Veröffentlichungsportal; am 04.12.2026 stand keiner dort'],
+    // The page „Laufende und kürzlich abgeschlossene Gesetzesvorhaben“ links about 21 closed
+    // ones (14.12.2026).
     archive: ['publishedNone', `das Land führt kürzlich abgeschlossene ${R.vbgProject} weiter; wie lange, sagt es nicht`],
+    // 3 of 3 running entries name the end only (14.12.2026).
     frist: ['partial', R.noStart],
+    // The Campingplatzgesetz's page: Regierungsvorlage 51/2026 and the Gesetzesbeschluss
+    // (14.12.2026).
     way: ['publishedNone', `Vorlage und Beschluss stehen ${R.vbgProject}`],
+    // The same page: LGBl. Nr. 34/2026 vom 10. Juli 2026 (14.12.2026).
     kundmachung: ['publishedNone', `das Gesetzblatt steht ${R.vbgProject}`],
     // Read since 13.12.2026, by its colours and rules (`landTguColour.ts`, `READ_TGU`); a § in
     // which a third colour marks another draft's changes is withheld and named on the page.
     tgu: ['published', R.oneTextColoured],
+    // The same page: Vorlage and Beschluss as documents (14.12.2026).
     texts: ['publishedNone', `Vorlage und Beschluss stehen ${R.vbgProject}`],
+    // „Externe Stellungnahmen“ on the project pages: the Campingplatzgesetz's and the
+    // Vergabenachprüfungsgesetz's, four organisations (14.12.2026).
     statements: ['publishedNone', `die von Organisationen stehen ${R.vbgProject}; die von Privatpersonen nur mit Einwilligung`],
   },
   w: {
+    // One Verordnungsentwurf (WWPG) on the page of 14.12.2026.
     verordnungen: ['published'],
+    // The page: „bis zum Beschluss des Landtages bzw. maximal 1 Jahr“ (14.12.2026).
     archive: ['partial', 'mit dem Beschluss des Landtags vom Netz, höchstens nach einem Jahr'],
+    // 5 of 5 entries with start and end (14.12.2026).
     frist: ['published'],
     way: ['none', 'das Land nennt die Vorlage nicht, und der Entwurf geht vom Netz'],
     kundmachung: ['derived', R.byTitle],
+    // Inside the draft's PDF, two columns: 2026009 and 2026007 (14.12.2026).
     tgu: ['published'],
     texts: ['none', 'der Entwurf geht mit dem Beschluss des Landtags vom Netz'],
+    // 2026007: 25 files, 2026008: 7 (14.12.2026).
     statements: ['published'],
   },
 }
@@ -554,6 +620,16 @@ const LAND_STATE: Record<LandCode, Record<CoverageRow, StateAndText>> = {
  * The two steps the old table of the Länder did not have. The count: „Wie
  * viele eingehen, zählt kein Land öffentlich" (/so-funktionierts #laender).
  * The EU relation: where each Land states it (/so-funktionierts #eu-recht).
+ *
+ * The evidence (14.12.2026, the rule in `docs/decisions/ui.md`, „What makes
+ * the fill"): the count is printed by no page any check read, in no Land —
+ * its „nicht veröffentlicht" rests on every list and draft page read that
+ * day, each Land's. The EU relation, a sample each: Burgenland's Vorblatt of
+ * the Heizungs- und Klimaanlagengesetz-Novelle 2024, Wien's of 2026009 and
+ * 2026007, Salzburg's heading „Übereinstimmung mit dem EU-Recht" in 35442;
+ * Oberösterreich's Abschnitt V and Steiermark's Folgenabschätzung (36 of 40
+ * drafts of GP XXVIII by the heading) as `landErlaeuterungen.ts` records
+ * them; Kärnten, Tirol and Niederösterreich below.
  */
 const LAND_EXTRA: Record<LandCode, Record<'statementCount' | 'eu', StateAndText>> = {
   bgld: { statementCount: ['none', R.notCounted], eu: ['published', R.vorblatt] },
@@ -687,16 +763,24 @@ const BUND: DatenlageSource = {
   // not „jeden": the cell „Weg" names the two the Parlament leaves unlinked.
   summary: 'Der Bund veröffentlicht fast jeden Entwurf im Rechtsinformationssystem (RIS), Gesetzesentwürfe zusätzlich beim Parlament, das die weiteren Schritte bis zur Kundmachung führt. Beide Listen haben Lücken; der Monitor liest beide.',
   cells: {
-    // api-exploration §2: 3.012 of 4.574 records are Verordnungen.
+    // api-exploration §2: 3.012 of 4.574 records are Verordnungen; 3.033 of 4.627 in the corpus
+    // of 28.11.2026, 222 of 227 in GP XXVIII (14.12.2026).
     verordnungen: { source: 'published', monitor: 'all', text: 'im RIS' },
-    // api-exploration §2: closed consultations are retained, practical coverage from ~2004.
+    // api-exploration §2: closed consultations are retained, practical coverage from ~2004: the
+    // oldest regular records end in December 2003 and January 2004 (14.12.2026).
     archive: { source: 'published', monitor: 'all', text: 'seit etwa 2004' },
     // api-exploration §2c; so-funktionierts #gegenueberstellung.
-    tgu: { source: 'published', monitor: 'all', text: 'zu den meisten Entwürfen; im RIS teils nur als Bild, der Monitor liest dann das PDF' },
-    // api-exploration §2d; so-funktionierts #eu-recht.
+    // The rule of 14.12.2026 (ui.md): of the 116 amending drafts of GP XXVIII in RIS, 93 carry one;
+    // 23 do not, among them the Bäderhygienegesetz (BEGUT_B171591E_…, draft, Erläuterungen and
+    // cover letter only) and Ausbildungsordnungen.
+    tgu: { source: 'partial', monitor: 'all', text: 'zu den meisten ändernden Entwürfen; im RIS teils nur als Bild, der Monitor liest dann das PDF' },
+    // api-exploration §2d; so-funktionierts #eu-recht. All 47 drafts of GP XXVIII marked
+    // „umsetzung" (14.12.2026): the act from the law text in 37, from the Vorblatt in none.
     eu: { source: 'published', monitor: 'all', text: 'im Vorblatt, in festen Sätzen; den Akt nennt meist erst der Gesetzestext' },
-    // api-exploration §2 (Beginn/Ende in RIS) and §1 (list 81).
-    frist: { source: 'published', monitor: 'all' },
+    // api-exploration §2 (Beginn/Ende in RIS) and §1 (list 81). 1 of 4.627 records in the corpus
+    // of 28.11.2026 carries neither date: BEGUT_COO_2026_100_2_364137, a Novelle of the
+    // Flughafen-Bodenabfertigungsgesetz (14.12.2026). One proven gap: „teilweise" (ui.md).
+    frist: { source: 'partial', monitor: 'all', text: 'bei einem von über 4.600 Einträgen im RIS fehlen Beginn und Ende' },
     // so-funktionierts #ohne-stellungnahmen.
     statements: { source: 'partial', monitor: 'all', text: 'zu Gesetzesentwürfen, beim Parlament; zu Verordnungen gibt es keine öffentliche Liste' },
     // api-exploration §1 (list 81, statement count); so-funktionierts #ohne-stellungnahmen.
@@ -717,6 +801,8 @@ const BUND: DatenlageSource = {
     // 14.12.2026), never the committee's vote on the Vorlage itself. No reader takes that line
     // (`readClubVote` serves the Bundesrat and the Anliegen), so the monitor reads a part.
     vote: { source: 'published', monitor: 'part', text: 'die dritte Lesung im Nationalrat und der Beschluss des Bundesrats, nach Klubs oder als „einstimmig“, dazu die Klubs hinter einem angenommenen Abänderungsantrag; aus dem Ausschuss nennen die Daten des Verfahrens nur die Abstimmung über einen Abänderungsantrag, nicht die über die Vorlage; diese liest der Monitor nicht' },
+    // Every station's text where it changed: 129 d.B. and 12/ME read on 14.12.2026 (Gesetzestext,
+    // „Geändert im Ausschuss", „Geändert im Plenum"), the BGBl from RIS.
     texts: { source: 'published', monitor: 'all', text: 'Vorlage, Ausschuss, Nationalrat, Gesetz' },
     // api-exploration §3 (bgbllinks); so-funktionierts, step „bundesgesetzblatt-ii".
     kundmachung: { source: 'partial', monitor: 'all', text: 'für Gesetze vom Parlament genannt, für Verordnungen von keiner Quelle; der Monitor sucht sie über Titel, Ministerium und Datum' },

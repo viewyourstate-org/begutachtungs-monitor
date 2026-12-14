@@ -1109,7 +1109,35 @@ the reasoning in full stands in that component's header comment.
   column with coloured changes): putting it in the fill would blame the
   Land for our parser. Until 11.12.2026 a cell left out by rule read
   „veröffentlicht, der Monitor liest es nicht", and the frame mixed
-  missing work with rules nobody will change. A source that shuts
+  missing work with rules nobody will change. **What makes the fill
+  „veröffentlicht" or „teilweise"** (maintainer, 14.12.2026): a cell
+  answers its step's question, never the „Was der Monitor dafür
+  bräuchte" under it, which is a wish; a form other than the wished one
+  (one text with the changes marked, the comparison inside the draft's
+  PDF, a scan) goes into the cell's words, not its fill. The question is
+  asked of every draft the step concerns, Gesetze and Verordnungen,
+  running and closed; only the step's own nature narrows that (a
+  Textgegenüberstellung concerns an amending draft, a vote a law the
+  Landtag passed) and the house rules (a private person is never named,
+  so a private person's Stellungnahme is no part of the step), never what
+  the monitor happens to read. „Veröffentlicht" is a source with no known
+  gap: one proven gap makes it „teilweise", and the figure beside the cell
+  says how far. The proof runs both ways: a „teilweise" names a draft that
+  lacks it in the comment beside the cell, a „veröffentlicht" rests on a
+  count over the drafts or, where none can be made, a sample without a
+  counterexample, its size in the comment; without either the cell is
+  „nicht erhoben". Published only for a while (until the Frist ends, for a
+  year) is „teilweise", and so is what is published where nobody can tie
+  it to the draft without guessing (the tie, above). Rejected: a threshold
+  (80 or 90 per cent would be a yardstick of the monitor's own, against
+  `framing.md`, and a cliff between two Länder a few drafts apart), and
+  the wish as yardstick (Wien's comparison inside its draft, Oberösterreich's
+  marked text would read as gaps of Länder that publish one). First applied
+  to the Textgegenüberstellung: Oberösterreich (55 of 61 amending drafts),
+  Tirol (841/2026 without) and the Bund (93 of 116 amending drafts of
+  GP XXVIII) became „teilweise", and so did the Bund's Frist (one RIS
+  record of 4.627 without either date). Every cell's comment names its
+  evidence since. A source that shuts
   programs out draws as „nicht veröffentlicht" (white, dotted frame) and is
   named „für Programme gesperrt", because it is published for people. What
   the monitor is not allowed to read is not „veröffentlicht" for it
