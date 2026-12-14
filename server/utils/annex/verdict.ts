@@ -394,6 +394,8 @@ export interface AnnexVerification {
 interface LawIndex {
   law: KonsLawAtDate
   paragraphs: Map<string, KonsParagraphRef>
+  /** The keys of the labels RIS returned two documents under for the day (`KonsLawAtDate.shared`): in RIS, and no document is the §. */
+  shared: Set<string>
 }
 
 function indexOf(law: KonsLawAtDate): LawIndex {
@@ -408,7 +410,8 @@ function indexOf(law: KonsLawAtDate): LawIndex {
     if (key !== null && !paragraphs.has(key)) paragraphs.set(key, ref)
   }
   addBareParagraphKeys(paragraphs)
-  return { law, paragraphs }
+  const shared = new Set((law.shared ?? []).flatMap((label) => designationKey(label) ?? []))
+  return { law, paragraphs, shared }
 }
 
 const ARTICLE_PARAGRAPH_KEY_RE = /^Art \S+ (§ \S+)$/
@@ -704,6 +707,9 @@ export async function verifyAnnex(
     // An unattributed row reads its law as `insertedByDraft` does.
     const lawKey = group.law ?? (amending.length === 1 ? amending[0]!.key : null)
     if (!ref && bags.aliases?.get(lawKey)?.has(key)) return skip(groupKey, REASON_RENUMBERED)
+    // RIS holds the §, under a label it returned two documents under: no
+    // standing text to hold the rows against, and not the draft's own.
+    if (!ref && index.shared.has(key)) return skip(groupKey, REASON_NOT_REPRESENTABLE)
     if (!ref) return draftOnly(groupKey, group, insertedByDraft(group.law).has(key) ? REASON_INSERTED_BY_DRAFT : REASON_NO_SUCH_PARAGRAPH)
     const standing = await sources.standingText(ref)
     if (standing === null) return skip(groupKey, REASON_NOT_REPRESENTABLE)

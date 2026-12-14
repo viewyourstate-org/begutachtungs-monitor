@@ -391,6 +391,21 @@ describe('verifyAnnex', () => {
     expect(notRunReason(check)).toBe(REASON_NO_SUCH_PARAGRAPH)
   })
 
+  it('leaves a § unchecked as not comparable, not as missing, where RIS returns two documents under its label (14.12.2026)', async () => {
+    // `KonsLawAtDate.shared`: the label is no key of the law's §§, and RIS
+    // does hold it — the check said „führt diese Paragraphen nicht" and read
+    // the rows as the draft's own text.
+    const rows = [row({ gld: '§ 9.', para: '§ 9.', current: PROSE })]
+    const sources = fakeSources({ 'BGBl. I 1/2020': { '§ 1': PROSE } })
+    const resolve = sources.resolveLaw
+    const check = await verifyAnnex(rows, draft(), { ...sources, resolveLaw: async (...args) => {
+      const law = await resolve(...args)
+      return law && { ...law, shared: ['§ 9'] }
+    } })
+    expect(check.verdicts['#§ 9.']).toBe('unchecked')
+    expect(notRunReason(check)).toBe(REASON_NOT_REPRESENTABLE)
+  })
+
   it('says the draft inserts a § RIS does not hold, where the draft prints it under an inserting instruction', async () => {
     // 45/ME, 48/ME, 131/ME XXVIII: a new § whose annex row shows text on the
     // left read „das RIS führt diese Paragraphen nicht" — true, and taken for

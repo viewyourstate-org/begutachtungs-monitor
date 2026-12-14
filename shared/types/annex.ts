@@ -29,7 +29,7 @@ export type ConsolidatedWithheldCause =
   | 'nummer-doppelt'
   /** The standing law in RIS carries no such §, and the draft does not create it either. */
   | 'nicht-im-ris'
-  /** RIS carries the § in a form we cannot read — a table, or a document without XML. */
+  /** RIS carries the § in a form we cannot read — a table, a document without XML, or two documents under its label for the day (`KonsLawAtDate.shared`). */
   | 'nicht-lesbar'
   /** The word diff is too long to compute (`diffTokens` → null). */
   | 'zu-lang'

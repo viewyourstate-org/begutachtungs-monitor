@@ -100,6 +100,28 @@ What an entry holds, and the other areas: `docs/decisions.md`.
   date, and what took effect when only the BGBl says. It is not a gap
   sentence (no lead word, no `GapNote`): nothing is missing. A failed
   issue-date lookup drops only the date from the sentence, never the law.
+- **A label RIS returns two documents under names neither** (14.12.2026,
+  `fileByLabel` and `KonsLawAtDate.shared` in `ris/konsLaw.ts`). The read
+  of a law on a day kept „the first RIS returns" per label, and the
+  Lesefassung, the annex check and the § names took its text. Over the
+  6,679 point-in-time answers of the harness cache, 79 labels of 41 laws
+  carry two or more documents: transitional Artikel of several Novellen,
+  each filed as „Art. 1" of the law (the Bankwesengesetz 23 of them), two
+  versions of a § in force on one day (ASVG § 615 on 10.08.2004, the
+  CBCR-Veröffentlichungsgesetz § 18 on the day one ends and the next
+  begins), a „Art. 10 § 2" of two Novellen. None is a § inside a schedule:
+  the Sparkassengesetz's Anlage is one document (entry „A § of a schedule
+  is refused and named"). Now such a label is no key of `paragraphs` and
+  stands in `shared`; one document returned twice stays one. The
+  Lesefassung withholds the § as `nicht-lesbar` without fetching it,
+  before the engine's word, which would blame the instruction; the annex
+  check leaves it unchecked as not comparable, not as a § RIS lacks; the §
+  names have none for it. Keeping both apart was not chosen: nothing in
+  the label tells which one an instruction means. A new cause with its own
+  sentence was not chosen either: „in einer Form, die wir nicht lesen
+  können" is true of it, and a new sentence is copy for the maintainer.
+  Both annex paths unchanged: no draft of the measured window addresses
+  such a label.
 
 ## The engine
 

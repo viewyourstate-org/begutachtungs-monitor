@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { konsRecordsOfNummer, resolveLawByName } from '../server/utils/ris/konsLaw'
+import { konsRecordsOfNummer, konsRefOf, resolveLawByBgbl, resolveLawByName } from '../server/utils/ris/konsLaw'
 
 /**
  * The law a Promulgationsklausel names without a Stammnorm we can read
@@ -96,5 +96,39 @@ describe('a law longer than the twenty pages read is a failure, not a shorter la
     expect(Object.keys((await resolveLawByName({ name: 'Großes Gesetz', abbreviation: null }, '2026-10-21'))!.paragraphs)).toHaveLength(2000)
     paged(2001, '10001702')
     await expect(resolveLawByName({ name: 'Großes Gesetz', abbreviation: null }, '2026-10-21')).rejects.toThrow(/2001 Treffer/)
+  })
+})
+
+// RIS can return two documents under one label for one day: two versions
+// of a § both in force (ASVG § 615 on 10.08.2004), or the transitional
+// Artikel of several Novellen, each filed as „Art. 1" of the law
+// (Bankwesengesetz, 23 of them). The read kept the first RIS returned, and
+// the Lesefassung, the annex check and the § names took its text.
+describe('a label two documents share names neither (14.12.2026)', () => {
+  const version = (nor: string, label: string) => {
+    const r = record('10008147', label, 'Allgemeines Sozialversicherungsgesetz', 'ASVG')
+    r.Data.Metadaten.Technisch.ID = nor
+    return r
+  }
+
+  it('by its Gesetzesnummer: the label is kept out of the §§ and named as shared', async () => {
+    ris([record('10008147', '§ 1', 'Allgemeines Sozialversicherungsgesetz', 'ASVG')], { 10008147: [version('NOR1', '§ 614'), version('NOR2', '§ 615'), version('NOR3', '§ 615'), version('NOR2', '§ 615')] })
+    const law = await resolveLawByName({ name: 'ASVG', abbreviation: null }, '2004-08-10')
+    expect(Object.keys(law!.paragraphs)).toEqual(['§ 614'])
+    expect(law!.shared).toEqual(['§ 615'])
+  })
+
+  it('by the BGBl number: the same', async () => {
+    const records = [version('NOR1', '§ 614'), version('NOR2', '§ 615'), version('NOR3', '§ 615')].map((r) => ({ ref: konsRefOf(r)!, kurztitel: 'Allgemeines Sozialversicherungsgesetz', abkuerzung: 'ASVG' }))
+    const law = await resolveLawByBgbl({ organ: 'BGBl. Nr.', nummer: '1/1981' }, '2004-08-10', 'ASVG', null, async () => records)
+    expect(Object.keys(law!.paragraphs)).toEqual(['§ 614'])
+    expect(law!.shared).toEqual(['§ 615'])
+  })
+
+  it('one document RIS returns twice is one document', async () => {
+    ris([record('10008147', '§ 1', 'Allgemeines Sozialversicherungsgesetz', 'ASVG')], { 10008147: [version('NOR1', '§ 614'), version('NOR1', '§ 614')] })
+    const law = await resolveLawByName({ name: 'ASVG', abbreviation: null }, '2004-08-10')
+    expect(Object.keys(law!.paragraphs)).toEqual(['§ 614'])
+    expect(law!.shared).toBeUndefined()
   })
 })

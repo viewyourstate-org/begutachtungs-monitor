@@ -453,3 +453,22 @@ describe('consolidate — the draft\'s own Gesetzestext as a second witness (20.
     expect(r.withheld.map((w) => w.cause)).toEqual(['anhang-widerspricht'])
   })
 })
+
+describe('consolidate — a label RIS returns two documents under (14.12.2026)', () => {
+  // ASVG § 615 on 10.08.2004: two versions in force on the day. The read kept
+  // the first RIS returned and the draft was applied to it. Now the label is
+  // no § of the law (`shared`, `fileByLabel`), and the page says it is in RIS
+  // in a form we cannot read — never that RIS lacks it.
+  const I = 'Änderung des Testgesetzes'
+  const blocks = draft(artikel('1', I, '<absatz typ="novao1">1. In &sect; 5 Abs. 2 wird das Wort &bdquo;Zwei&ldquo; durch das Wort &bdquo;Drei&ldquo; ersetzt.</absatz>'))
+  const rows = [pair(I, '§ 5. (1) … (2) Zwei gilt.', '§ 5. (1) … (2) Drei gilt.', '§ 5.')]
+
+  it('withholds the § as unreadable, and fetches nothing for it', async () => {
+    const law: KonsLawAtDate = { ...LAW, paragraphs: {}, shared: ['§ 5'] }
+    const fetched: string[] = []
+    const r = await consolidate(who, blocks, '2026-01-01', { ...sources(rows), resolveLaw: async () => law, paragraphXml: async (ref) => (fetched.push(ref.nor), PARA_5) })
+    expect(r.paragraphs).toEqual([])
+    expect(r.withheld.map((w) => [w.id, w.cause])).toEqual([['5', 'nicht-lesbar']])
+    expect(fetched).toEqual([])
+  })
+})

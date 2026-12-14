@@ -465,7 +465,9 @@ export async function consolidate(
     // A Verordnung numbered by Kapitel is filed without the point („§ 601a"
     // for § 6.01a, 707EA278): asked for under its own label, none of its §§
     // had a standing text, and every instruction on them was refused.
-    const inRis = new Set(Object.keys(law.paragraphs).map(anlageLabelKey))
+    // A label RIS returned two documents under for the day is in RIS too,
+    // though no document is the § (`KonsLawAtDate.shared`).
+    const inRis = new Set([...Object.keys(law.paragraphs), ...(law.shared ?? [])].map(anlageLabelKey))
     const joined = new Map<string, string>()
     for (const [id, label] of labelOf) {
       const dotless = inRis.has(label) ? null : kapitelLabelWithoutPoint(label)
@@ -580,6 +582,7 @@ export async function consolidate(
       // (`standingOnDay`): said at it, shown or withheld, wherever that text
       // was read — not for a § never fetched (`nicht-geladen`, `nummer-doppelt`).
       const later = laterAmendments(law, asOf)
+      const shared = new Set((law.shared ?? []).map(anlageLabelKey))
       const laterOf = (id: string): { laterAmendment?: ConsolidatedLaterAmendment } => {
         const hit = later.get(labelOf.get(id) ?? '')
         return hit ? { laterAmendment: hit } : {}
@@ -590,6 +593,14 @@ export async function consolidate(
       for (const id of addressed) {
         if (w.doubled.has(id)) {
           hold(id, 'nummer-doppelt')
+          continue
+        }
+        // RIS returned two documents for the day under its label, and neither
+        // is the § (`KonsLawAtDate.shared`, 14.12.2026): nothing was fetched,
+        // and the draft is applied to neither. Said before the engine's
+        // word, which would blame the instruction for the missing text.
+        if (shared.has(labelOf.get(id)!)) {
+          hold(id, 'nicht-lesbar')
           continue
         }
         // Our own ceiling first: a document we never fetched is not a refusal

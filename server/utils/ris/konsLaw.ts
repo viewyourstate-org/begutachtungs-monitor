@@ -168,7 +168,37 @@ export interface KonsLawAtDate {
    * Absent where nothing was replaced.
    */
   superseded?: Record<string, KonsSupersession>
+  /**
+   * The labels under which RIS returned two documents in force on the day
+   * (`fileByLabel`), sorted; absent where there are none. Such a label is no
+   * key of `paragraphs`: neither document is the § the label names.
+   */
+  shared?: string[]
 }
+
+/**
+ * Files one § version under its label — and where a second document arrives
+ * under a label already filed, files neither (14.12.2026). RIS returns two
+ * documents for one day under one label where two versions of a § overlap
+ * (ASVG § 615 on 10.08.2004) and where several Novellen each carry a
+ * transitional „Art. 1" of the law (the Bankwesengesetz 23 of them). The
+ * read kept the first RIS returned, and the Lesefassung, the annex check and
+ * the § names took its text, whichever it was: over the point-in-time
+ * answers of the harness cache, 79 labels of 41 laws. One document RIS
+ * returns twice is one document.
+ */
+function fileByLabel(paragraphs: Record<string, KonsParagraphRef>, shared: Set<string>, p: KonsParagraphRef): void {
+  if (shared.has(p.label)) return
+  const first = paragraphs[p.label]
+  if (!first) paragraphs[p.label] = p
+  else if (first.nor !== p.nor) {
+    Reflect.deleteProperty(paragraphs, p.label)
+    shared.add(p.label)
+  }
+}
+
+/** `shared` as `KonsLawAtDate` carries it: sorted, absent where empty. */
+const sharedField = (shared: ReadonlySet<string>): { shared?: string[] } => (shared.size > 0 ? { shared: [...shared].sort() } : {})
 
 /** The Bundesgesetzblatt that brought the version of a § `standingOnDay` set aside, and its issue date (null where RIS does not tell). */
 export interface KonsSupersession {
@@ -217,19 +247,19 @@ export async function resolveLawByBgbl(
   clause?: ClauseName | null,
   read: KonsRecordsRead = konsRecordsOfNummer,
 ): Promise<KonsLawAtDate | null> {
-  const byLaw = new Map<string, { kurztitel: string; abkuerzung: string; langtitel: string; paragraphs: Record<string, KonsParagraphRef> }>()
+  const byLaw = new Map<string, { kurztitel: string; abkuerzung: string; langtitel: string; paragraphs: Record<string, KonsParagraphRef>; shared: Set<string> }>()
   for (const { ref: p, kurztitel, abkuerzung, langtitel = '' } of await read(bgbl.nummer, date)) {
     if (!sameRisStammnorm(p.stammnorm!, bgbl)) continue
-    const entry = byLaw.get(p.gesetzesnummer!) ?? { kurztitel, abkuerzung, langtitel, paragraphs: {} as Record<string, KonsParagraphRef> }
-    // One version per label at a given date; keep the first RIS returns.
-    entry.paragraphs[p.label] ??= p
+    const entry = byLaw.get(p.gesetzesnummer!) ?? { kurztitel, abkuerzung, langtitel, paragraphs: {} as Record<string, KonsParagraphRef>, shared: new Set<string>() }
+    // One document per label at a given date, or none (`fileByLabel`).
+    fileByLabel(entry.paragraphs, entry.shared, p)
     byLaw.set(p.gesetzesnummer!, entry)
   }
   const choose = (by: string | null | undefined) => (byLaw.size === 0 ? null : byLaw.size === 1 ? soleUnlessContradicted([...byLaw][0]!, by) : by ? (pickByName(byLaw, by) ?? pickByEqualName(byLaw, by)) : null)
   const chosen = choose(name) ?? (clause ? (choose(clause.name) ?? (clause.abbreviation ? choose(clause.abbreviation) : null)) : null)
   if (chosen) {
     const [gesetzesnummer, entry] = chosen
-    return { gesetzesnummer, kurztitel: entry.kurztitel, paragraphs: entry.paragraphs }
+    return { gesetzesnummer, kurztitel: entry.kurztitel, paragraphs: entry.paragraphs, ...sharedField(entry.shared) }
   }
   return clause ? misquotedStammnorm(bgbl, date, clause, read) : null
 }
@@ -435,8 +465,8 @@ export async function resolveLawByName(clause: ClauseName, date: string): Promis
 
 /**
  * One law as it stood on `date`, by its Gesetzesnummer — every § version in
- * force then, the first RIS returns per label (`resolveLawByBgbl` keeps the
- * same). Null where RIS returns nothing of it on that day. A record of
+ * force then, one per label or none where RIS returns two (`fileByLabel`,
+ * as `resolveLawByBgbl`). Null where RIS returns nothing of it on that day. A record of
  * another law means the filter was ignored, and throws.
  */
 async function lawOfNummer(gesetzesnummer: string, date: string): Promise<KonsLawAtDate | null> {
@@ -446,6 +476,7 @@ async function lawOfNummer(gesetzesnummer: string, date: string): Promise<KonsLa
     NUMMER_PAGES,
   )
   const paragraphs: Record<string, KonsParagraphRef> = {}
+  const shared = new Set<string>()
   let kurztitel = ''
   let seen = 0
   for (let page = 1; page <= NUMMER_PAGES; page++) {
@@ -459,12 +490,12 @@ async function lawOfNummer(gesetzesnummer: string, date: string): Promise<KonsLa
       if (!p) continue
       if (p.gesetzesnummer !== gesetzesnummer) throw new Error(`RIS ignorierte den Filter: Gesetzesnummer ${p.gesetzesnummer} statt ${gesetzesnummer}`)
       kurztitel ||= String(r?.Data?.Metadaten?.Bundesrecht?.Kurztitel ?? '')
-      paragraphs[p.label] ??= p
+      fileByLabel(paragraphs, shared, p)
     }
     seen += refs.length
     if (seen >= hits || refs.length === 0) break
   }
-  return Object.keys(paragraphs).length === 0 ? null : { gesetzesnummer, kurztitel, paragraphs }
+  return Object.keys(paragraphs).length === 0 && shared.size === 0 ? null : { gesetzesnummer, kurztitel, paragraphs, ...sharedField(shared) }
 }
 
 /**
