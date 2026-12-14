@@ -2,7 +2,8 @@ import { mkdtempSync, readdirSync, rmSync, utimesSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { historyPageUrl, installFetchCache, isBegutSearch, isCached, isLiveQuery, isRisSearch, isStandingLawSearch, searchContradictedByHistory } from '../scripts/lib/harnessCache'
+import { installFetchCache, isBegutSearch, isCached, isLiveQuery, isRisSearch, isStandingLawSearch } from '../scripts/lib/harnessCache'
+import { historyPageUrl, searchContradictedByHistory } from '../scripts/lib/harnessCoherence'
 import { konsQuery } from '../server/utils/ris/konsLaw'
 
 /**
@@ -428,5 +429,18 @@ describe('searchContradictedByHistory', () => {
     await store(SEARCH, answer([STANDING]), new Date('2026-12-13T21:05:00Z'))
     await store(historyPageUrl(LAW, 1), answer([STANDING, { ...CORRECTED, changed: '2026-12-13' }]), new Date('2026-12-13T21:06:00Z'))
     expect(await askAfterwards()).toEqual([])
+  })
+})
+
+describe('the harness cache as the memory harness loads it', () => {
+  // `scripts/harness/memory/serve-plain.mjs` imports it with plain node, which
+  // resolves no extensionless import: one import of a server module stopped
+  // the heap measurement before a deploy (14.12.2026).
+  it('imports node built-ins only', async () => {
+    const { readFileSync } = await import('node:fs')
+    const source = readFileSync(new URL('../scripts/lib/harnessCache.ts', import.meta.url), 'utf8')
+    const specifiers = [...source.matchAll(/^\s*(?:import|export)\b[^'"]*?from\s+['"]([^'"]+)['"]/gm)].map((m) => m[1])
+    expect(specifiers.length).toBeGreaterThan(0)
+    expect(specifiers.filter((s) => !s!.startsWith('node:'))).toEqual([])
   })
 })

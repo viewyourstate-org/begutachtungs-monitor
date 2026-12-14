@@ -71,7 +71,7 @@ skill. What an entry holds, and the other areas: `docs/decisions.md`.
   the only thing that shows a ministry's new layout. Every record says its
   window and the day the list was fetched.
 - **A law's two RIS answers come from one state of RIS** (13.12.2026,
-  `searchContradictedByHistory` in `scripts/lib/harnessCache.ts`, used by the
+  `searchContradictedByHistory` in `scripts/lib/harnessCoherence.ts`, used by the
   annex and fault-injection harnesses). The §§ in force on a day and the
   law's history are separate requests. A cached search is asked again, once,
   where the cached history holds a version RIS changed (`Geaendert`) on or
@@ -80,6 +80,13 @@ skill. What an entry holds, and the other areas: `docs/decisions.md`.
   Kulturgüterrückgabegesetz draft measured 0 of 32 §§ checked, against 11
   confirmed live. Not every change: an ordinary amendment stamps the version
   it ends, and re-asking on any change asked 283 searches again on one run.
+- **`harnessCache.ts` imports node built-ins only** (14.12.2026,
+  `tests/harnessCache.test.ts`). The memory harness loads it with plain
+  node beside the built server (`scripts/harness/memory/serve-plain.mjs`),
+  and plain node resolves no extensionless import. The coherence rule's
+  import of `konsLaw` stopped the heap measurement before a deploy; the rule
+  now lives in `harnessCoherence.ts`, which the harnesses run by vite-node
+  load.
 
 ## The BGBl bench
 
