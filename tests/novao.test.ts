@@ -1853,3 +1853,38 @@ describe('a word glued to a number, „Art" without its dot (13.12.2026)', () =>
     expect(op('3. Art 48 Abs 1 lautet:')).toMatchObject({ target: { para: 'Art. 48', abs: '1' } })
   })
 })
+
+describe('a numbered Punkt of a schedule with a unit below it (14.12.2026)', () => {
+  // Read without the Punkt, „Anlage 1 Punkt 3.1. Abs. 2" was Anlage 1 Abs. 2:
+  // the change landed in an Absatz of the whole Anlage, not in the Punkt's.
+  it('refuses an Absatz, Ziffer or Litera behind a numbered Punkt, and names the Punkt', () => {
+    const refused = (line: string) => {
+      const parsed = parseInstruction(line)
+      expect(parsed.ops).toEqual([])
+      return parsed.reason
+    }
+    expect(refused('3. In Anlage 1 Punkt 3.1. Abs. 2 wird das Wort "ihrere" durch das Wort "ihrer" ersetzt.')).toBe('Untergliederung ohne eigene Ebene: Punkt')
+    expect(refused('1. In Anlage 1 Punkt 1.2. Abs. 3 Z 2 wird die Wortfolge "warm halten" durch das Wort "warmhalten" ersetzt.')).toBe('Untergliederung ohne eigene Ebene: Punkt')
+    expect(refused('15. In Punkt 1.1. Abs. 2 der Anlage 3 wird das Wort "wesendlich" durch das Wort "wesentlich" ersetzt.')).toBe('Untergliederung ohne eigene Ebene: Punkt')
+    expect(refused('22. In Anhang 3 Punkt 7 lit. a wird die Wortfolge "VIS" durch die Wortfolge "Veterinärregister" ersetzt.')).toBe('Untergliederung ohne eigene Ebene: Punkt')
+    expect(refused('21. In Anhang 1 Punkt 9 lit. d und in Anhang 2 Punkt 13 lit. d werden jeweils das Wort "TAKG" durch das Wort "TAMG" ersetzt.')).toBe('Untergliederung ohne eigene Ebene: Punkt')
+  })
+
+  // „Anhang fünfter Satz": the fifth sentence of the whole Anhang.
+  it('refuses a sentence behind a numbered Punkt', () => {
+    expect(parseInstruction('11. In Punkt 5.1.1. des Anhangs wird im fünften Satz das Zitat "§ 15 Z 9 MEG" durch das Zitat "§ 15 Z 10 MEG" ersetzt.').reason).toBe('Untergliederung ohne eigene Ebene: Punkt')
+  })
+
+  // The punctuation mark is an operand, not a unit, inside a schedule too.
+  it('still reads the punctuation mark „Punkt" in a schedule', () => {
+    expect(parseInstruction('77. In Anhang 1 Z 1 (Spalte 1) wird am Ende der lit. c der Punkt durch einen Strichpunkt ersetzt und folgende lit. d angefügt:').ops[0]).toMatchObject({ kind: 'replacePhrase', target: { para: 'Anhang 1', z: '1', lit: 'c' } })
+    expect(parseInstruction('104. In Anhang 1 Z 18 lit. c (Spalte 3) wird der Ausdruck "25 ha" durch den Ausdruck "10 ha" ersetzt und der Punkt durch einen Strichpunkt ersetzt.').ops).toMatchObject([{ kind: 'replacePhrase', target: { para: 'Anhang 1', z: '18', lit: 'c' } }, { kind: 'replacePhrase', target: { para: 'Anhang 1', z: '18', lit: 'c' } }])
+    expect(op('6. In § 7 Abs. 3 wird der Punkt nach Z 2 durch einen Beistrich ersetzt.')).toMatchObject({ kind: 'replacePhrase', target: { para: '§ 7', abs: '3', z: '2' } })
+  })
+
+  // No unit below it: the operation acts on the whole schedule, where a
+  // phrase must be found exactly once.
+  it('leaves a numbered Punkt without a unit below it as it was read', () => {
+    expect(op('14. In Punkt 11.2.1. der Anlage 2 wird das Wort "Verabreiochung" durch das Wort "Verabreichung" ersetzt.')).toMatchObject({ kind: 'replacePhrase', target: { para: 'Anlage 2', level: 'para' } })
+  })
+})

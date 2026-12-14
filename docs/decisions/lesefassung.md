@@ -203,6 +203,19 @@ What an entry holds, and the other areas: `docs/decisions.md`.
   replaced a whole §, four headings or titles of a division read as a §, an
   Anlage or an Artikel, the Punkt line, one line read in part), and 9
   changed only their reason.
+- **A numbered Punkt of a schedule with a unit below it refuses its
+  address** (14.12.2026, `punktAboveUnit` in `kons/novao.ts`). „In
+  Anlage 1 Punkt 3.1. Abs. 2 wird …" was read as Anlage 1 Abs. 2, „In
+  Anhang 3 Punkt 7 lit. a" as lit. a of the Anhang, „In Punkt 5.1.1. des
+  Anhangs wird im fünften Satz" as the fifth sentence of the whole Anhang:
+  the Punkt fell away and the change landed elsewhere in the schedule. An
+  Absatz, Ziffer, Litera or sentence behind a numbered Punkt, with a
+  schedule in the address, refuses it and names the Punkt. A numbered
+  Punkt with nothing below it stays read on the whole schedule, where a
+  phrase must be found exactly once; the punctuation mark „der Punkt"
+  carries no number and stays an operand. Over the 97,093 lines of the
+  harness cache, 39 moved: 12 are refused that were read on a wrong place,
+  27 refused already now name the Punkt.
 - **A range of sentences is the run it names, or the clause is refused**
   (13.12.2026, `sentenceRange` in `kons/novao.ts`). „dritter bis fünfter
   Satz" was read as the fifth sentence alone: „§ 28 Abs. 1 dritter bis

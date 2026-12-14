@@ -193,9 +193,40 @@ const SATZ_WORD = /\bS[äa]tze?s?\b|\bHalbsatz|\bEinleitungssatz|\bEinleitungste
 // whole Anlage.
 const SUBUNIT_WORD = /\b(sub-?lit(?:\.|era)?|Unterlit(?:\.|era)?|Teilstrich(?:e[ns]?|s|es)?|Spiegelstrich(?:e[ns]?|s|es)?|Punkt(?:es|s)(?=\s+\d))\b/i
 
+/**
+ * „In Anlage 1 Punkt 3.1. Abs. 2 wird …", „In Punkt 1.1. Abs. 2 der
+ * Anlage 3", „In Anhang 3 Punkt 7 lit. a", „In Punkt 5.1.1. des Anhangs wird
+ * im fünften Satz" (14.12.2026): a numbered Punkt with a unit below it. The
+ * Punkt fell away and the unit below it was read as the schedule's own —
+ * „Anlage 1 Abs. 2", „Anhang fünfter Satz" —, so the change landed in
+ * another place of the schedule; 12 lines of the cache, every one read so.
+ *
+ * Refused only with a unit behind the Punkt and a schedule in the address.
+ * A numbered Punkt with nothing below it acts on the whole schedule, where a
+ * phrase must be found exactly once (`lawApply.ts`), and a whole Punkt
+ * („Punkt 3 der Anlage 2 lautet:") is refused for its own reasons. The
+ * punctuation mark „der Punkt" carries no number and is an operand, inside
+ * a schedule as anywhere.
+ */
+const NUMBERED_PUNKT_RE = /(?<![\p{L}])(Punkt(?:e|en)?)\s+(?:[IVX]+|\d+[a-z]?)(?:\.(?:[IVX]+|\d+[a-z]?))*\.?(?![\p{L}\p{N}])/u
+const BELOW_PUNKT_RE = new RegExp(String.raw`(?<![\p{L}])(?:Abs\.|(?:Unter)?[Aa]bs(?:atz(?:es)?|ätze)(?![\p{L}])|Z(?:iffer)?\s*\d|lit(?:\.|era)|${SATZ_WORD.source})`, 'iu')
+const PUNKT_SCHEDULE_RE = /(?<![\p{L}])An(?:lage|h[aä]ng)/u
+// The unit is looked for up to the operand's noun: an operand written
+// without quotation marks („die Wortfolge gemäß § 3 Z 3 lit. b …") names
+// units of its own.
+const OPERAND_NOUN_RE = /(?<![\p{L}])(?:Wort\p{L}*|Zeichenfolge|(?:Klammer)?[Aa]usdr[uü]ck\p{L}*|Zitat\p{L}*|Wendung|Buchstabenfolge)(?![\p{L}])/u
+function punktAboveUnit(t: string): string | null {
+  const m = NUMBERED_PUNKT_RE.exec(t)
+  if (!m || !PUNKT_SCHEDULE_RE.test(t)) return null
+  const behind = t.slice(m.index + m[0].length)
+  const operand = OPERAND_NOUN_RE.exec(behind)
+  return BELOW_PUNKT_RE.test(operand ? behind.slice(0, operand.index) : behind) ? m[1]! : null
+}
+
 /** The sub-unit word an address names, as written — null where it names none. */
 export function unplaceableSubUnit(text: string): string | null {
-  return SUBUNIT_WORD.exec(maskQuotes(readText(text)))?.[1] ?? null
+  const clean = maskQuotes(readText(text))
+  return SUBUNIT_WORD.exec(clean)?.[1] ?? punktAboveUnit(clean)
 }
 
 /**
@@ -729,7 +760,7 @@ export function parseAddress(text: string, inherited?: NovaoAddress | null): Nov
   // A sub-unit this model has no level for widens the target to the unit above
   // it if it is ignored — the same over-reach `parseSatz` refuses below, one
   // level down (`SUBUNIT_WORD`).
-  if (SUBUNIT_WORD.test(t)) return null
+  if (SUBUNIT_WORD.test(t) || punktAboveUnit(t)) return null
   const heading = HEADING_TARGET_RE.test(t)
   const alsoHeading = !heading && ALSO_HEADING_RE.test(t)
 
