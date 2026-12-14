@@ -242,6 +242,18 @@ What an entry holds, and the other areas: `docs/decisions.md`.
   carries no number and stays an operand. Over the 97,093 lines of the
   harness cache, 39 moved: 12 are refused that were read on a wrong place,
   27 refused already now name the Punkt.
+- **„jeweils" on numbered Punkte of a schedule is refused** (14.12.2026,
+  `punktEverywhere` in `kons/novao.ts`). „In Anlage 4 wird in den Punkten
+  IV.2.1. und V.2.1 jeweils das Wort ‚persönliche' durch … ersetzt" acts on
+  the whole Anlage, and „jeweils" on one place is every occurrence in it:
+  the word was replaced outside the two Punkte as well. A phrase operation
+  on a schedule that the reading made a „jeweils" one (every occurrence, or
+  once in each unit) is refused where the clause names a numbered Punkt,
+  and the reason names the Punkt. Without „jeweils" the phrase must be found
+  once in the whole schedule, and those 40 lines stay read. Over the 97,093
+  lines of the harness cache, 12 moved, all read before with every
+  occurrence across the schedule; one of them also deleted in two §§ and is
+  refused whole, as a clause is.
 - **A range of sentences is the run it names, or the clause is refused**
   (13.12.2026, `sentenceRange` in `kons/novao.ts`). „dritter bis fünfter
   Satz" was read as the fifth sentence alone: „§ 28 Abs. 1 dritter bis

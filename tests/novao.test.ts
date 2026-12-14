@@ -1890,6 +1890,24 @@ describe('a numbered Punkt of a schedule with a unit below it (14.12.2026)', () 
   })
 })
 
+describe('„jeweils" over numbered Punkte of a schedule (14.12.2026)', () => {
+  // The model has no level for a Punkt, so the address is the whole
+  // schedule, and „jeweils" there means every occurrence in it: the word was
+  // replaced outside the two Punkte as well.
+  it('refuses a „jeweils" phrase operation on numbered Punkte, and names them', () => {
+    expect(parseInstruction('8. In Anlage 4 wird in den Punkten IV.2.1. und V.2.1 jeweils das Wort "persönliche" durch das Wort "Persönliche" ersetzt.')).toMatchObject({ ops: [], reason: 'Untergliederung ohne eigene Ebene: Punkten mit „jeweils"' })
+    expect(parseInstruction('12. Im Anhang 5 Kapitel 6 Punkt 6.5. und 6.6. wird jeweils die Wortfolge "des der Berechnung folgenden Kalenderjahres" durch die Wortfolge "des laufenden Kalenderjahres" ersetzt.')).toMatchObject({ ops: [], reason: 'Untergliederung ohne eigene Ebene: Punkt mit „jeweils"' })
+    expect(parseInstruction('3. In Anlage 3 wird in Punkt 5.2.4., Punkt 5.2.5., Punkt 5.2.6. und Punkt 5.2.7. die Bezeichnung "Tiefe/cm" jeweils durch die Bezeichnung "Tiefe/m" ersetzt.')).toMatchObject({ ops: [], reason: 'Untergliederung ohne eigene Ebene: Punkt mit „jeweils"' })
+    // A deletion: once in each unit, and the one unit is the schedule.
+    expect(parseInstruction('5. In den § 17 Abs. 3, § 20 Abs. 1,2,3 und 5 und im Anhang 5 Punkt 5 entfällt jeweils die Wortfolge "im Wege des Registers" .')).toMatchObject({ ops: [], reason: 'Untergliederung ohne eigene Ebene: Punkt mit „jeweils"' })
+  })
+
+  it('leaves „jeweils" on a whole schedule, and a Punkt without it, as they were read', () => {
+    expect(op('In Anlage 1 wird jeweils das Wort "A" durch das Wort "B" ersetzt.')).toMatchObject({ kind: 'replacePhrase', target: { para: 'Anlage 1', level: 'para' }, everywhere: true })
+    expect(op('14. In Punkt 11.2.1. der Anlage 2 wird das Wort "Verabreiochung" durch das Wort "Verabreichung" ersetzt.')).toMatchObject({ kind: 'replacePhrase', target: { para: 'Anlage 2' }, everywhere: false, eachUnit: false })
+  })
+})
+
 describe('one check of what the reading used (14.12.2026)', () => {
   // The three guards of 13.12.2026 are one check now: a mark set and a
   // quotation are held against what the branch that built the operations
