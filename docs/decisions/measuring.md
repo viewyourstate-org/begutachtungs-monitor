@@ -85,8 +85,8 @@ skill. What an entry holds, and the other areas: `docs/decisions.md`.
   node beside the built server (`scripts/harness/memory/serve-plain.mjs`),
   and plain node resolves no extensionless import. The coherence rule's
   import of `konsLaw` stopped the heap measurement before a deploy; the rule
-  now lives in `harnessCoherence.ts`, which the harnesses run by vite-node
-  load.
+  now lives in `harnessCoherence.ts`, which the harnesses load through
+  vite-node. The test loads the module with plain node, as the harness does.
 
 ## The BGBl bench
 

@@ -35,7 +35,7 @@
 # cached history holds a § version RIS changed after the cached standing-law
 # search was fetched, and that version's standing on the search's day
 # disagrees with the search, the search is asked again, once
-# (`searchContradictedByHistory` in `scripts/lib/harnessCache.ts`). Served
+# (`searchContradictedByHistory` in `scripts/lib/harnessCoherence.ts`). Served
 # from September beside a history fetched after RIS's correction of
 # 20.11.2026, the Kulturgüterrückgabegesetz draft was measured at 0 of 32 §§
 # checked, a state RIS never served; live it is 11 confirmed. The log names

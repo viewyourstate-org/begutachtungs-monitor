@@ -1,6 +1,8 @@
 import { mkdtempSync, readdirSync, rmSync, utimesSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
+import { spawnSync } from 'node:child_process'
+import { fileURLToPath, pathToFileURL } from 'node:url'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { installFetchCache, isBegutSearch, isCached, isLiveQuery, isRisSearch, isStandingLawSearch } from '../scripts/lib/harnessCache'
 import { historyPageUrl, searchContradictedByHistory } from '../scripts/lib/harnessCoherence'
@@ -434,13 +436,13 @@ describe('searchContradictedByHistory', () => {
 
 describe('the harness cache as the memory harness loads it', () => {
   // `scripts/harness/memory/serve-plain.mjs` imports it with plain node, which
-  // resolves no extensionless import: one import of a server module stopped
-  // the heap measurement before a deploy (14.12.2026).
-  it('imports node built-ins only', async () => {
-    const { readFileSync } = await import('node:fs')
-    const source = readFileSync(new URL('../scripts/lib/harnessCache.ts', import.meta.url), 'utf8')
-    const specifiers = [...source.matchAll(/^\s*(?:import|export)\b[^'"]*?from\s+['"]([^'"]+)['"]/gm)].map((m) => m[1])
-    expect(specifiers.length).toBeGreaterThan(0)
-    expect(specifiers.filter((s) => !s!.startsWith('node:'))).toEqual([])
+  // strips the types and resolves no extensionless import: one import of a
+  // server module stopped the heap measurement before a deploy (14.12.2026).
+  // The module is loaded as that harness loads it, not read for its imports.
+  it('loads in plain node', () => {
+    const href = pathToFileURL(fileURLToPath(new URL('../scripts/lib/harnessCache.ts', import.meta.url))).href
+    const run = spawnSync(process.execPath, ['--input-type=module', '-e', `const m = await import(${JSON.stringify(href)}); console.log(typeof m.installFetchCache)`], { encoding: 'utf8' })
+    // Node 22 may warn that type stripping is experimental: the exit and the export decide, the error text explains.
+    expect({ status: run.status, stdout: run.stdout.trim() }, run.stderr).toEqual({ status: 0, stdout: 'function' })
   })
 })
