@@ -444,11 +444,39 @@ What an entry holds, and the other areas: `docs/decisions.md`.
   identical lost. The 4 applied lines that are lost had changed the law's
   own §§ 2, 3 and 9 (BGBl. I Nr. 6/2026), and „Einheit nicht eindeutig"
   (5) is gone from the census. Annex paths, drift check and Kärnten
-  unchanged. Left open: the tree files the Anlage's document under the
-  designation of its first § („§ 1.", `parseKonsParagraph` takes the
-  `gldsym` as the marker), so the bench holds two „§ 1" and refuses lines
-  on the law's own § 1. Of the 681 schedule documents in the harness
-  cache, only the Sparkassengesetz's (two versions) carries §§.
+  unchanged. The tree filed the Anlage under its first § until the next
+  entry.
+- **A schedule made of §§ keeps its own designation, and its §§ are no
+  units an address reaches** (14.12.2026, `section` in
+  `lawtext/konsTree.ts`, `schedulesOfParagraphs` in `kons/novao.ts`). The
+  tree took the first `gldsym` of a document as its marker, so the
+  Sparkassengesetz's „Anlage zu § 24", RIS's „Anl. 1", stood in the stock
+  as a second „§ 1." beside the law's own: a line on the law's § 1 was
+  refused as „Einheit nicht eindeutig", a lookup of the Anlage missed it,
+  the page's `unitsByKey` held both under „1" and gave one the other's
+  text, and its §§ 1 to 11 were one run of Absätze with every number
+  repeated, where a number that stands once („Abs. 3 der Anlage") would
+  have been found. Of the 681 schedule documents in the harness cache it
+  is the only one with §§ (two versions). Now a schedule keeps the
+  designation RIS files it under, and each § inside is a `schluss` node
+  with the id „paragraph", its § designation as marker and its Absätze
+  below: no address names a `schluss`, so nothing lands in it by § or
+  Absatz number, while a phrase looked for in the whole Anlage finds its
+  words in the order RIS prints them. Reading those §§ as addressable
+  units was not chosen: a line names them only together with the
+  schedule, and such lines are refused (entry above). A refused line „§ 1
+  Abs. 2 der Anlage zu § 24 …" now locks the Anlage as well as § 1: under
+  „§ 1." the Anlage had been locked only where the line's § was § 1.
+  Over the 38,978 cached RIS documents, the trees of the two Anlage
+  versions differ and no other; their comparison text is word for word as
+  before, and the display text gains the designations „§ 2." to „§ 11.",
+  which the run of Absätze had dropped. Over the 97,093 cached lines, 25
+  locks gain the Anlage (the Sparkassengesetz's lines and Salzburg's „§ 4
+  Abs 2 der Anlage"), none loses one. Bench, before → after: checked
+  5,877 → 5,878 (the Anlage, counted under „Anlage"), identical 4,611 →
+  4,611, own deviation 66 → 66, applied 8,603 → 8,603. Both annex paths,
+  the drift check, Kärnten and the line dump unchanged: no draft of the
+  measured window shows the Anlage.
 - **A range of sentences is the run it names, or the clause is refused**
   (13.12.2026, `sentenceRange` in `kons/novao.ts`). „dritter bis fünfter
   Satz" was read as the fifth sentence alone: „§ 28 Abs. 1 dritter bis

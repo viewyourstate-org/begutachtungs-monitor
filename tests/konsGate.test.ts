@@ -446,3 +446,15 @@ describe('the units a refused line creates in a law whose units are Artikel (127
     expect(doubled.size).toBe(0)
   })
 })
+
+describe('refusedUnits — a § of a schedule locks the schedule (14.12.2026)', () => {
+  // Sparkassengesetz: its „Anlage zu § 24" is keyed „Anl. 1" since the tree
+  // keeps the schedule's own designation; filed under „§ 1." it was locked
+  // only where the line's § had the same number.
+  it('locks the schedule a refused line names beside the §', () => {
+    expect([...refusedUnits([], ['12. In § 1 Abs. 2 der Anlage zu § 24 wird das Wort "a" durch das Wort "b" ersetzt.'], unitKey)].sort()).toEqual(['1', 'Anl.'])
+    expect([...refusedUnits([], ['19. Dem § 9 der Anlage zu § 24 wird folgender Abs. 5 angefügt:'], unitKey)].sort()).toEqual(['9', 'Anl.'])
+    expect([...refusedUnits([], ['In § 4 Abs. 2 lit. a der Anlage 3 wird das Wort "a" durch das Wort "b" ersetzt.'], unitKey)].sort()).toEqual(['4', 'Anl. 3'])
+    expect([...refusedUnits([], ['8. In der Anlage zu § 24 wird in § 9 Abs. 1, 2 und 3 der Begriff "HGB" jeweils durch den Begriff "UGB" ersetzt.'], unitKey)]).toContain('Anl.')
+  })
+})

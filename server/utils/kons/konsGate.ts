@@ -34,7 +34,7 @@
 
 import type { Instruction, RefusedInstruction } from './lawApply'
 import type { LawNode } from '../lawtext/konsTree'
-import { articleQualifier, createdParagraphs, createdUnits, isTocInstruction, mentionedUnits, namedParagraphs, opAddress, refusedAddresses, type NovaoOp } from './novao'
+import { articleQualifier, createdParagraphs, createdUnits, isTocInstruction, mentionedUnits, namedParagraphs, opAddress, refusedAddresses, schedulesOfParagraphs, type NovaoOp } from './novao'
 import type { ConsolidatedWithheldCause } from '../../../shared/types'
 import { articleNumberKey, isDivision, isSchedule, unitKey } from '../text/designation'
 import { PARAGRAPH_NUMBER } from '../../../shared/utils/paragraphNumber'
@@ -232,7 +232,9 @@ export function refusedLineUnits(refused: RefusedLine): string[] {
   const own = refusedAddresses(line)
   const read = (inherited ? refusedAddresses(line, inherited) : own) ?? [...mentionedUnits(line), ...(inherited?.para ? [inherited.para] : [])]
   const first = FIRST_PARAGRAPH_RE.exec(line)?.[0]
-  return [...new Set([...read, ...(own ?? (first ? [first] : []))])]
+  // „In § 1 Abs. 2 der Anlage zu § 24 …" reads as § 1; the Anlage it stands
+  // in is locked as well (`schedulesOfParagraphs`, 14.12.2026).
+  return [...new Set([...read, ...(own ?? (first ? [first] : [])), ...schedulesOfParagraphs(line)])]
 }
 
 /**

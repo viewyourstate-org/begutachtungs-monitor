@@ -389,6 +389,34 @@ export function parseKonsParagraph(xml: string): LawNode | null {
   let heading: string | null = null
   const context: string[] = []
   let currentAbs: LawNode | null = null
+  /**
+   * **A § inside a schedule** (14.12.2026): the unit its Absätze hang off,
+   * where a schedule's text is made of §§. The Sparkassengesetz's „Anlage zu
+   * § 24" (the Prüfungsordnung für Sparkassen) is one RIS document, „Anl. 1",
+   * with §§ 1 to 11 inside; of the 681 schedule documents in the harness
+   * cache it is the only one (two versions). The tree took the first
+   * `gldsym` as the document's marker, so the Anlage stood in the stock as a
+   * second „§ 1." beside the law's own (a line on the law's § 1 was refused
+   * as „Einheit nicht eindeutig", a lookup of the Anlage missed it), and its
+   * §§ as one run of Absätze with every number repeated, of which a unique
+   * one („Abs. 3 der Anlage") would have been found.
+   *
+   * Now the schedule keeps its own designation, and each § in it is a
+   * `schluss` node with the id „paragraph" and the § designation as its
+   * marker, its Absätze below it. No address reaches into it: no level of an
+   * address is a `schluss`, and the Anlage has no Absatz of its own, so „Abs.
+   * 3 der Anlage" finds nothing; a phrase looked for in the whole Anlage
+   * still finds its words, in the order RIS prints them. The comparison text
+   * (`plainText`) is word for word as before; the display text (`bodyText`)
+   * gains the § designations RIS prints, which the run of Absätze had
+   * dropped. Reading such a § as an addressable unit was not chosen: the
+   * address names it only together with the schedule, and those lines are
+   * refused before they reach the tree (`paragraphOfSchedule` in
+   * `kons/novao.ts`).
+   */
+  let section: LawNode | null = null
+  /** What a new Absatz hangs off: the § inside a schedule, or the unit itself. */
+  const holder = (): LawNode => section ?? para()
 
   /**
    * The § node, created on first need.
@@ -417,7 +445,7 @@ export function parseKonsParagraph(xml: string): LawNode | null {
   const absatz = (): LawNode => {
     if (!currentAbs) {
       currentAbs = makeNode('abs', '', '', '')
-      para().children.push(currentAbs)
+      holder().children.push(currentAbs)
     }
     return currentAbs
   }
@@ -513,7 +541,7 @@ export function parseKonsParagraph(xml: string): LawNode | null {
         // (30 of 32.890 cached § documents): a heading inside a schedule's
         // list would land behind the list it heads, and stays out.
         const t = text(inner)
-        if (t) para().children.push(makeNode('schluss', 'ueberschrift', '', t))
+        if (t) holder().children.push(makeNode('schluss', 'ueberschrift', '', t))
       }
       continue
     }
@@ -564,9 +592,8 @@ export function parseKonsParagraph(xml: string): LawNode | null {
       }
       const opens = ABS_Z_MARKER_RE.exec(marker)
       if (opens) {
-        para()
         currentAbs = makeNode('abs', opens[1]!, `(${opens[1]})`, '')
-        root!.children.push(currentAbs)
+        holder().children.push(currentAbs)
       }
       const z = opens ? ([opens[2]!, opens[2]!] as const) : Z_MARKER_RE.exec(marker)
       const lit = LIT_MARKER_RE.exec(marker) ?? LIT_DOT_MARKER_RE.exec(marker)
@@ -660,17 +687,22 @@ export function parseKonsParagraph(xml: string): LawNode | null {
     if (typ !== 'abs' && typ !== 'satz' && typ !== '' && typ !== 'erltext') continue
     const gld = GLD_RE.exec(inner)
     const rest = text(gld ? inner.replace(gld[0], ' ') : inner)
-    if (gld && root === null) {
-      const marker = text(gld[1]!)
-      root = makeNode('para', idMatch?.[1] ?? marker.replace(/^[§\s]*/, '').replace(/\.$/, ''), marker, '', heading)
+    const gldText = gld ? text(gld[1]!) : ''
+    if (gld && root === null && !isSchedule) {
+      root = makeNode('para', idMatch?.[1] ?? gldText.replace(/^[§\s]*/, '').replace(/\.$/, ''), gldText, '', heading)
       root.context = context
     }
     para()
+    if (isSchedule && /^§/.test(gldText)) {
+      section = makeNode('schluss', 'paragraph', gldText, '')
+      root!.children.push(section)
+      currentAbs = null
+    }
 
     const am = ABS_MARKER_RE.exec(rest)
     if (am) {
       currentAbs = makeNode('abs', am[1]!, `(${am[1]})`, rest.slice(am[0].length))
-      root!.children.push(currentAbs)
+      holder().children.push(currentAbs)
       const inline = INLINE_Z_RE.exec(currentAbs.text)
       const next = inline ? (inline[2] ? `${String.fromCharCode(inline[2].charCodeAt(0) + 1)})` : `${Number(inline[1]) + 1}.`) : null
       if (inline && next && followedBy(at, next)) {

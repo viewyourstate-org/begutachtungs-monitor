@@ -291,8 +291,9 @@ function slashedSchedule(t: string): string | null {
  * single one behind a § was no part of any address), and the line was read
  * on the law's own § 1, § 2 or § 3, or on the Absätze of the whole Anlage.
  * The standing text has no key for such a §: RIS files the Anlage as one
- * document („Anl. 1"), its §§ inside it, and the tree reads them as one run
- * of Absätze. So the clause is refused, and the § and the schedule named.
+ * document („Anl. 1"), its §§ inside it, and the tree keeps them as units
+ * no address reaches (`section` in `lawtext/konsTree.ts`). So the clause is
+ * refused, and the § and the schedule named.
  * Looked for up to the operand's noun, as for a dotted Ziffer: „das Zitat
  * ‚§ 54 Abs. 1 der Anlage'" is an operand. Over the 97,093 lines of the
  * harness cache, 31 lines name such a §. A § and a schedule coordinated
@@ -319,6 +320,26 @@ function paragraphOfSchedule(t: string): string | null {
   const behind = SCHEDULE_THEN_PARAGRAPH_RE.exec(before)
   return behind ? `${behind[1]!.replace(/\s+/g, ' ').trim()} … ${behind[2]!.replace(/\s+/g, ' ')}` : null
 }
+
+/**
+ * The schedules a line names together with a § of theirs
+ * (`paragraphOfSchedule`), as the gate locks them: „Anlage", „Anlage 3",
+ * „Anhang 2" (14.12.2026). The address the line is refused for keeps only
+ * the § — „§ 1 Abs. 2 der Anlage zu § 24" reads as § 1 — and the Anlage,
+ * filed under its own designation since the tree keeps it
+ * (`lawtext/konsTree.ts`), was left without a lock. Each clause is asked
+ * apart, as `refusedAddresses` asks them.
+ */
+export function schedulesOfParagraphs(raw: string): string[] {
+  const out: string[] = []
+  for (const part of splitCompound(readText(raw).replace(NUMBER_PREFIX, ''))) {
+    const named = paragraphOfSchedule(maskQuotes(instructionHead(part)))
+    const m = named ? SCHEDULE_OF_PARAGRAPH_RE.exec(named) : null
+    if (m) out.push(`${/^Anh/i.test(m[1]!) ? 'Anhang' : /^Bei/i.test(m[1]!) ? 'Beilage' : 'Anlage'}${m[2] ? ` ${m[2]}` : ''}`)
+  }
+  return out
+}
+const SCHEDULE_OF_PARAGRAPH_RE = new RegExp(String.raw`(?<![\p{L}])(${SCHEDULE_NOUN})(?:\s+(\d+[a-z]*|[IVXL]+|[A-Z])(?![\p{L}\p{N}]))?`, 'u')
 
 /** The sub-unit word an address names, as written — null where it names none. */
 export function unplaceableSubUnit(text: string): string | null {

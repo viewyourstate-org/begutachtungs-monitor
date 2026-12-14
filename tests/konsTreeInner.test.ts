@@ -65,3 +65,37 @@ describe('a closing part that leads into dashes', () => {
     expect(z3.children.at(-1)).toMatchObject({ level: 'schluss', id: 'schluss', text: 'Dies gilt sinngemäß.' })
   })
 })
+
+describe('a schedule whose text is made of §§ (14.12.2026)', () => {
+  // Sparkassengesetz, „Anlage zu § 24" (Prüfungsordnung für Sparkassen), as
+  // RIS sends it: one document „Anl. 1", its §§ 1 to 11 inside it.
+  const xml = `<risdok><nutzdaten><abschnitt>
+    <absatz typ="erltext" ct="artikel_anlage">Anl. 1</absatz>
+    <ueberschrift typ="anlage" ct="text"><u>Anlage zu § 24</u></ueberschrift>
+    <ueberschrift typ="g1" ct="text">PRÜFUNGSORDNUNG FÜR SPARKASSEN</ueberschrift>
+    <absatz typ="abs" ct="text"><gldsym>§ 1.</gldsym> (1) Die Prüfungsstelle hat die Prüfungen durchzuführen.</absatz>
+    <absatz typ="abs" ct="text">(2) Die Prüfungsstelle hat Sorge zu tragen.</absatz>
+    <absatz typ="abs" ct="text"><gldsym>§ 2.</gldsym> (1) Der Vorstand ist verantwortlich.</absatz>
+    <absatz typ="abs" ct="text">(2a) Als Ausschließungsgründe gelten jene des § 62 BWG.</absatz>
+  </abschnitt></nutzdaten></risdok>`
+
+  it("keeps the schedule's own designation, not the one of its first §", () => {
+    expect(parseKonsParagraph(xml)).toMatchObject({ level: 'para', id: '1', marker: 'Anl. 1' })
+  })
+
+  it('reads no Absatz of its own: each § inside is one unit no address names', () => {
+    expect(shape(parseKonsParagraph(xml)!)).toEqual(['schluss:paragraph', '  abs:1', '  abs:2', 'schluss:paragraph', '  abs:1', '  abs:2a'])
+  })
+
+  it('keeps its words in order, and shows each § with its designation', () => {
+    const node = parseKonsParagraph(xml)!
+    expect(plainText(node)).toBe('Die Prüfungsstelle hat die Prüfungen durchzuführen. Die Prüfungsstelle hat Sorge zu tragen. Der Vorstand ist verantwortlich. Als Ausschließungsgründe gelten jene des § 62 BWG.')
+    expect(bodyText(node)).toBe('§ 1.\n(1) Die Prüfungsstelle hat die Prüfungen durchzuführen.\n(2) Die Prüfungsstelle hat Sorge zu tragen.\n§ 2.\n(1) Der Vorstand ist verantwortlich.\n(2a) Als Ausschließungsgründe gelten jene des § 62 BWG.')
+  })
+
+  it('leaves a § of the law as it was', () => {
+    const own = xml.replace('<absatz typ="erltext" ct="artikel_anlage">Anl. 1</absatz>', '<absatz typ="erltext" ct="artikel_anlage">§ 1</absatz>').replace(/<gldsym>§ 2\.<\/gldsym>/, '')
+    expect(parseKonsParagraph(own)).toMatchObject({ id: '1', marker: '§ 1.' })
+    expect(shape(parseKonsParagraph(own)!)).toEqual(['abs:1', 'abs:2', 'abs:1', 'abs:2a'])
+  })
+})

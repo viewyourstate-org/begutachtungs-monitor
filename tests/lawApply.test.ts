@@ -1316,6 +1316,33 @@ describe('Eine Nummer, die mehrere Einheiten tragen, nennt keine (14.12.2026)', 
     const { results } = run(l, instr('In § 1 wird das Wort "sind" durch das Wort "waren" ersetzt.'))
     expect(results[0]!.reason).toBe('Einheit nicht eindeutig: § 1 steht 2-mal im geltenden Text (§ 1., § 1.)')
   })
+
+  // The same Anlage as RIS files it: one document „Anl. 1", its §§ inside.
+  // Filed under its first § („§ 1."), it stood as a second § 1 beside the
+  // law's own, and its §§ as one run of Absätze (14.12.2026).
+  const sparkassen = (): StandingLaw => ({
+    paragraphs: [
+      para('1', 'Begriff', ['Sparkassen sind Kreditinstitute.']),
+      parseKonsParagraph(`<risdok><nutzdaten><abschnitt><absatz typ="erltext" ct="artikel_anlage">Anl. 1</absatz>
+        <absatz typ="abs" ct="text"><gldsym>§ 1.</gldsym> (1) Die Prüfungsstelle hat hiebei zu prüfen.</absatz>
+        <absatz typ="abs" ct="text">(2) Die Prüfungsstelle hat Sorge zu tragen.</absatz>
+        <absatz typ="abs" ct="text"><gldsym>§ 2.</gldsym> (1) Der Vorstand ist verantwortlich.</absatz>
+        <absatz typ="abs" ct="text">(3) Der Vorstand berichtet.</absatz></abschnitt></nutzdaten></risdok>`)!,
+    ],
+  })
+  it("takes the law's § 1 where the schedule's first § carries the number too", () => {
+    const { law: out, results } = run(sparkassen(), instr('In § 1 wird das Wort "sind" durch das Wort "waren" ersetzt.'))
+    expect(results[0]!.reason).toBeNull()
+    expect(plainText(out.paragraphs[0]!)).toBe('Begriff Sparkassen waren Kreditinstitute.')
+  })
+  it('finds the schedule as a whole, and no Absatz of it by number', () => {
+    const whole = run(sparkassen(), instr('In der Anlage 1 wird das Wort "hiebei" durch das Wort "hierbei" ersetzt.'))
+    expect(whole.results[0]!.reason).toBeNull()
+    expect(bodyText(whole.law.paragraphs[1]!)).toContain('§ 1.\n(1) Die Prüfungsstelle hat hierbei zu prüfen.')
+    const byNumber = run(sparkassen(), instr('In Abs. 3 der Anlage 1 wird das Wort "berichtet" durch das Wort "meldet" ersetzt.'))
+    expect(byNumber.results[0]!.reason).not.toBeNull()
+    expect(plainText(byNumber.law.paragraphs[1]!)).toContain('Der Vorstand berichtet.')
+  })
 })
 
 describe('Wegfall der Absatzbezeichnung eines Paragraphen (19.11.2026)', () => {
