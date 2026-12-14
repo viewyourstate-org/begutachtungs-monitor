@@ -2131,3 +2131,63 @@ describe('a § beside a schedule, and the shapes of a § inside one (14.12.2026,
     expect(places('In § 2 Abs. 1 und 2 der Anlage A wird das Wort "x" durch das Wort "y" ersetzt.').reason).toBe('Paragraph einer Anlage nicht gelesen: § 2 Abs. 1 und 2 der Anlage A')
   })
 })
+
+describe('the § a schedule belongs to (14.12.2026)', () => {
+  const target = (line: string) => parseInstruction(line).ops.map((o) => ('target' in o ? { kind: o.kind, para: o.target.para, abs: o.target.abs, z: o.target.z, lit: o.target.lit, siblings: o.target.siblings, level: o.target.level } : { kind: o.kind }))
+  const whole = (para: string) => ({ para, abs: null, z: null, lit: null, siblings: [], level: 'para' })
+
+  // Hochschul-Qualitätssicherungsgesetz: „Die Anlage zu § 30 Abs. 1 Z 4
+  // entfällt". Read as the Anlage's own Absatz and Ziffer, the line deleted
+  // Z 4 of it.
+  it('reads the units behind „zu § M Abs. N" as the owner\'s, and the address as the whole schedule', () => {
+    expect(target('4. Die Anlage zu § 30 Abs. 1 Z 4 entfällt.')).toEqual([{ kind: 'delete', ...whole('Anlage') }])
+    expect(target('5. Die Anlage zu § 30a Abs. 1 Z 4 lautet:')).toEqual([{ kind: 'replace', ...whole('Anlage') }])
+    expect(target('6. Anlage 1 zu § 7 Abs. 1 lautet:')).toEqual([{ kind: 'replace', ...whole('Anlage 1') }])
+    expect(target('9. In der Anlage zu § 74a Abs. 1 Z 4 wird jeweils die Wendung "Unterricht, Kunst und Kultur" jeweils durch das Wort "Bildung" ersetzt.')).toMatchObject([{ kind: 'replacePhrase', ...whole('Anlage') }])
+    expect(parseInstruction('10. In der Anlage zu § 5 Abs. 1 wird folgende Z 10 angefügt:').ops).toMatchObject([{ kind: 'append', child: 'z', target: whole('Anlage') }])
+  })
+
+  it('keeps the units in front of „der Anlage zu …" as the schedule\'s', () => {
+    expect(target('9. Die Z 8 und 9 der Anlage zu § 5 Abs. 1 lauten:')).toEqual([{ kind: 'replace', para: 'Anlage', abs: null, z: '8', lit: null, siblings: ['9'], level: 'z' }])
+  })
+
+  // WFA-Grundsatz-Verordnung: a new Anlage 3, owned by § 10d Abs. 2, behind
+  // Anlage 2. Both owners' Absätze were read: as the anchor's Absatz 2, and
+  // as the new unit, an Absatz 2.
+  it('reads neither owner\'s units where a schedule is placed behind another', () => {
+    expect(parseInstruction('19. Der Anlage 2 zu § 8 Abs. 2 wird folgende Anlage 3 zu § 10d Abs. 2 angefügt:').ops).toMatchObject([{ kind: 'insertAfter', anchor: whole('Anlage 2'), child: 'para', childIds: ['3'], where: 'after' }])
+  })
+
+  it('reads the owner\'s units behind a list of schedules too', () => {
+    expect(target('Die Anlage 1 und 2 zu § 7 Abs. 1 entfällt.')).toEqual([{ kind: 'delete', ...whole('Anlage 1'), siblings: ['2'] }])
+  })
+
+  // Bankwesengesetz, „Anlage zu § 39b Z 6 lautet:" with „6. …" behind it;
+  // Sanierungs- und Abwicklungsgesetz, „Anlage zu § 21 Z 14 lautet:".
+  it('leaves a Ziffer right behind „zu § M" the schedule\'s, as before', () => {
+    expect(target('166. Anlage zu § 39b Z 6 lautet:')).toEqual([{ kind: 'replace', para: 'Anlage', abs: null, z: '6', lit: null, siblings: [], level: 'z' }])
+    expect(target('168. In der Anlage zu § 39b Z 13 lit. a entfällt die Wortfolge "gemäß Art. 4" .')).toMatchObject([{ para: 'Anlage', z: '13', lit: 'a', level: 'lit' }])
+  })
+
+  // Einkommensteuergesetz 1988: the brackets close the owner, so every unit
+  // inside is its own — a Ziffer too, which unbracketed stays the schedule's.
+  it('reads every unit of a bracketed owner as the owner\'s', () => {
+    expect(target('12. Die Anlage 2 (zu § 94 Z 2) wird wie folgt geändert:')).toEqual([{ kind: 'container', ...whole('Anlage 2') }])
+    expect(target('19. Die Anlage 2 (zu § 94a Abs. 1 Z 3 EStG 1988) lautet samt Überschrift:')).toEqual([{ kind: 'replace', ...whole('Anlage 2') }])
+    expect(target('In Z 13 lit. e der Anlage 1 (zu § 10 Abs. 3 und § 24 UStG) wird das Wort "a" durch das Wort "b" ersetzt.')).toEqual([{ kind: 'replacePhrase', para: 'Anlage 1', abs: null, z: '13', lit: 'e', siblings: [], level: 'lit' }])
+  })
+
+  it('refuses where the owner goes on in a way that leaves unclear whose units follow', () => {
+    expect(parseInstruction('Die Anlage zu § 30 Abs. 1 und 2 entfällt.')).toMatchObject({ ops: [], reason: 'Bezug einer Anlage nicht gelesen: Anlage zu § 30 Abs. 1 und 2' })
+    expect(parseInstruction('In der Anlage zu § 5 Abs. 1 zweiter Satz wird das Wort "a" durch das Wort "b" ersetzt.')).toMatchObject({ ops: [], reason: 'Bezug einer Anlage nicht gelesen: Anlage zu § 5 Abs. 1 zweiter Satz' })
+    // Börsegesetz 1989: Ziffern of one part of the Anlage, named behind a comma.
+    expect(parseInstruction('22. In der Anlage zu § 88 Abs. 2, Zwischenberichtsschema für Kreditinstitute Passiva werden Z 6 und 7 durch folgende Z 6 bis 7 ersetzt:')).toMatchObject({ ops: [], reason: 'Bezug einer Anlage nicht gelesen: Anlage zu § 88 Abs. 2, Zwischenberichtsschema' })
+  })
+
+  it('leaves a § and a schedule named side by side two places', () => {
+    expect(target('In § 30 Abs. 1 Z 4 und der Anlage wird das Wort "x" durch das Wort "y" ersetzt.')).toEqual([
+      { kind: 'replacePhrase', para: '§ 30', abs: '1', z: '4', lit: null, siblings: [], level: 'z' },
+      { kind: 'replacePhrase', ...whole('Anlage') },
+    ])
+  })
+})

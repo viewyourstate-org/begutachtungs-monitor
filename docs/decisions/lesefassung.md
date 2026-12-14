@@ -477,6 +477,54 @@ What an entry holds, and the other areas: `docs/decisions.md`.
   4,611, own deviation 66 → 66, applied 8,603 → 8,603. Both annex paths,
   the drift check, Kärnten and the line dump unchanged: no draft of the
   measured window shows the Anlage.
+- **The units of the § a schedule belongs to are the owner's, not the
+  schedule's** (14.12.2026, `OWNER_UNITS`, `BRACKETED_OWNER_RE` and
+  `unclearScheduleOwner` in `kons/novao.ts`). A schedule's units are read
+  from its whole address („Z 1 lit. d des Anhangs"), so the owner's came
+  along: „Die Anlage zu § 30 Abs. 1 Z 4 entfällt"
+  (Hochschul-Qualitätssicherungsgesetz) was the deletion of Z 4 of the
+  Anlage, not of the Anlage; „Die Z 8 und 9 der Anlage zu § 5 Abs. 1
+  lauten:" gained an Absatz 1; „Die Anlage 2 (zu § 94 Z 2) wird wie folgt
+  geändert" (EStG 1988) was a container on Z 2; „Der Anlage 2 zu § 8 Abs. 2
+  wird folgende Anlage 3 zu § 10d Abs. 2 angefügt"
+  (WFA-Grundsatz-Verordnung) placed an Absatz 2 behind Absatz 2 of
+  Anlage 2. Now an Absatz behind „zu § M" opens the owner's reference,
+  which runs on through a Ziffer and a Litera („zu § 4 Abs. 4 Z 2 lit. b",
+  as RIS heads an EStG schedule); in brackets everything is the owner's.
+  Those units leave the address, the anchor and the new unit's
+  announcement; the units in front of „der Anlage" stay the schedule's.
+  A Ziffer right behind an unbracketed „zu § M" stays the schedule's, as
+  before: 16 lines of the cache carry one, in four laws, and every one that
+  says whose it is says the schedule's („Anlage zu § 39b Z 6 lautet:" with
+  „6. …" behind it, Bankwesengesetz; „In der Anlage zu § 21 wird nach Z 14
+  folgende Z 14a eingefügt", Sanierungs- und Abwicklungsgesetz); one, „in
+  der Anlage zu § 8 Z 4" of the Landesvertragslehrpersonengesetz 1966,
+  says nothing either way. Reading it as the owner's, as the first plan
+  had it, would have made „Anlage zu § 39b Z 6 lautet:" the replacement of
+  the whole Anlage by its Ziffer 6. RIS heads some schedules so („zu § 4
+  Z 3 und § 71 Abs. 1", ElWOG 2010), and a line on such a schedule would
+  be read on its Ziffer; no line of the cache is known to be one. Refused as „Bezug einer Anlage nicht gelesen": an owner that goes
+  on past its units („zu § 30 Abs. 1 und 2", „zu § 5 Abs. 1 zweiter Satz"),
+  where the owner's end is not clear, and a part named behind it with a
+  comma („In der Anlage zu § 88 Abs. 2, Zwischenberichtsschema für
+  Kreditinstitute Passiva werden Z 6 und 7 … ersetzt", Börsegesetz 1989),
+  which without the Absatz would have been read on Z 6 and 7 of the whole
+  Anlage. Over the 97,093 lines of the harness cache, 21 moved: 19 read
+  lines lose the owner's units and are read on the schedule, the unit in
+  front of „der Anlage" or the new Anlage 3, 2 refused already change their
+  reason; none is newly read or newly refused. Two locks move: the
+  Börsegesetz line no longer locks its owner § 88, which it does not
+  change, and one refused line of the Hochschulgesetz 2005 now locks its
+  owner § 74a beside the Anlage (its address no longer reads, and the
+  word reader names both). Kons bench, both annex paths, the drift check
+  and Kärnten unchanged. The bench reaches none of the moved lines: it
+  reads the Bundesgesetzblätter since 24.10.2024, and all 21 stand in
+  Ministerialentwürfe, all but one of them older. That one is the
+  Abgabenänderungsgesetz 2026: „In Z 13 lit. e der Anlage 1 (zu § 10
+  Abs. 2 UStG) tritt an die Stelle …" was refused for an Absatz 2 the
+  Anlage lacks and is now carried out. Over the page's Lesefassung of every
+  draft of both annex paths, this is the one change: the Anlage stays
+  withheld, its cause moves from `verweigert` to `anhang-fremd`.
 - **A range of sentences is the run it names, or the clause is refused**
   (13.12.2026, `sentenceRange` in `kons/novao.ts`). „dritter bis fünfter
   Satz" was read as the fifth sentence alone: „§ 28 Abs. 1 dritter bis

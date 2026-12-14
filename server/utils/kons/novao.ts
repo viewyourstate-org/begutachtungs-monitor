@@ -322,6 +322,80 @@ function paragraphOfSchedule(t: string): string | null {
 }
 
 /**
+ * **The § a schedule belongs to, and its units** (14.12.2026). „Die Anlage zu
+ * § 30 Abs. 1 Z 4 entfällt" (Hochschul-Qualitätssicherungsgesetz; the same
+ * draft lets „die Anlage zu § 30 Abs. 1 Z 4" außer Kraft treten) was read
+ * as Absatz 1, Ziffer 4 of the Anlage, because a schedule's units are read
+ * from its whole address („Z 1 lit. d des Anhangs"), and the deletion would
+ * have taken Z 4 of the Anlage instead of the Anlage. „Die Z 8 und 9 der
+ * Anlage zu § 5 Abs. 1 lauten:" gained the owner's Absatz, „Der Anlage 2 zu
+ * § 8 Abs. 2 wird folgende Anlage 3 zu § 10d Abs. 2 angefügt"
+ * (WFA-Grundsatz-Verordnung) placed an Absatz 2 behind Absatz 2 of
+ * Anlage 2. Behind „zu § M", an Absatz opens the owner's own reference, and
+ * it runs on through a Ziffer and a Litera
+ * (`OWNER_UNITS`): „zu § 4 Abs. 4 Z 2 lit. b" (EStG 1988), „zu § 5 Abs. 1
+ * Z 19" (Bildungsdokumentationsgesetz 2020). Those units say whose schedule
+ * it is and are no part of the address; the units in front of „der Anlage"
+ * are the schedule's.
+ *
+ * **A Ziffer right behind an unbracketed „zu § M" stays the schedule's.**
+ * 16 of the 97,093 lines of the harness cache carry one, and every one that
+ * says whose it is says the schedule's: „Anlage zu § 39b Z 6 lautet:" with
+ * „6. …" behind it (Bankwesengesetz), „Anlage zu § 21 Z 14 lautet:" beside
+ * „nach Z 14 folgende Z 14a" (Sanierungs- und Abwicklungsgesetz). Read as
+ * the owner's, „Anlage zu § 39b Z 6 lautet:" would replace the whole Anlage
+ * by its Ziffer 6. RIS does head schedules so („zu § 4 Z 3 und § 71 Abs. 1",
+ * ElWOG 2010); a line on such a schedule is read on its Ziffer, as before.
+ *
+ * **Brackets close the owner** („Die Anlage 2 (zu § 94 Z 2) wird wie folgt
+ * geändert", EStG 1988, was a container on Z 2 of Anlage 2): what stands
+ * inside them is the owner's, a Ziffer too, and „(zu § 10 Abs. 3 und § 24
+ * UStG)" is not refused (`BRACKETED_OWNER_RE`).
+ *
+ * Where the owner goes on past its units — „zu § 30 Abs. 1 und 2", „zu
+ * §§ 7 Abs. 1 und 2 sowie 13 Abs. 1", „zu § 5 Abs. 1 zweiter Satz" — it is
+ * not clear where the owner ends and the schedule's own units begin, and
+ * the clause is refused (`unclearScheduleOwner`), up to the operand's noun.
+ * So is a part of the schedule named behind a comma: „In der Anlage zu § 88
+ * Abs. 2, Zwischenberichtsschema für Kreditinstitute Passiva werden Z 6 und
+ * 7 … ersetzt" (Börsegesetz 1989) names Ziffern of one part, and without the
+ * owner's Absatz it would have been read on Z 6 and 7 of the whole Anlage.
+ */
+const SCHEDULE_OWNER = String.raw`zu(?:m|r)?\s+(?:§+\s*\d+[a-z]*|Art(?:\.|ikel)\s*(?:\d+[a-z]*|[IVXLC]+))(?![\p{L}\p{N}])`
+const OWNER_UNITS = String.raw`\s+Abs\.?\s*\d+[a-z]*(?:\s+(?:Z|Ziffer)\s*\d+[a-z]*)?(?:\s+lit\.?\s*[a-z]{1,2})?(?![\p{L}\p{N}])`
+const BRACKETED_OWNER_RE = new RegExp(String.raw`\(\s*(${SCHEDULE_OWNER})[^()]*\)`, 'gu')
+const OWNER_UNITS_RE = new RegExp(String.raw`(?<![\p{L}])(${SCHEDULE_OWNER})${OWNER_UNITS}`, 'u')
+const SCHEDULE_DESIGNATIONS = String.raw`(?:\s+(?:\d+[a-z]*|[IVXL]+|[A-Z])(?![\p{L}\p{N}])(?:\s*(?:,|und|sowie|bis)\s*(?:\d+[a-z]*|[IVXL]+)(?![\p{L}\p{N}]))*)?`
+// The schedule and its owner with every unit the owner takes, and what may
+// not follow them. Two patterns, so that the owner keeps its Ziffer and
+// Litera before the rest is looked at: one pattern would give the Ziffer
+// back and find „Abs. 1" followed by „Z".
+const OWNER_REFERENCE_RE = new RegExp(String.raw`(?<![\p{L}])${SCHEDULE_NOUN}${SCHEDULE_DESIGNATIONS}\s+${SCHEDULE_OWNER}${OWNER_UNITS}`, 'u')
+const OWNER_GOES_ON_RE = new RegExp(
+  String.raw`^(?:\s*,\s*(?!(?:in|im|und|sowie|oder)(?![\p{L}]))\p{Lu}\p{L}*|\s*(?:,|und|sowie|bis|oder)\s*(?:\d+[a-z]*(?![\p{L}\p{N}])|§+\s*\d+[a-z]*|Abs\.?|Absatz|Z(?![\p{L}])|Ziffer|lit\.?)|\s+(?:Z(?![\p{L}])|Ziffer|lit\.?|sub-?lit\.?|Satz|\p{Ll}+(?:er|en|e)\s+Satz|Einleitungs?teil|Schlussteil))`,
+  'u',
+)
+
+/** The owner reference that goes on past its units, as written — null where there is none (above). */
+function unclearScheduleOwner(t: string): string | null {
+  const operand = OPERAND_NOUN_RE.exec(t)
+  const before = (operand ? t.slice(0, operand.index) : t).replace(BRACKETED_OWNER_RE, '($1)')
+  const m = OWNER_REFERENCE_RE.exec(before)
+  const on = m ? OWNER_GOES_ON_RE.exec(before.slice(m.index + m[0].length)) : null
+  return m && on ? `${m[0]}${on[0]}`.replace(/\s+/g, ' ').trim() : null
+}
+
+/** A schedule's address without the units of the § it belongs to: „Anlage zu § 30 Abs. 1 Z 4" → „Anlage zu § 30", „(zu § 94 Z 2)" → „(zu § 94)". */
+function withoutOwnerUnits(t: string): string {
+  return t.replace(BRACKETED_OWNER_RE, '($1)').replace(OWNER_UNITS_RE, '$1')
+}
+
+/** The same, where the text still carries its quotations: a quoted heading („… zu § 55c Abs. 2 WRG") is an operand. */
+function withoutOwnerUnitsOutsideQuotes(t: string): string {
+  return t.split(/("[^"]*")/).map((part, i) => (i % 2 ? part : withoutOwnerUnits(part))).join('')
+}
+
+/**
  * The schedules a line names together with a § of theirs
  * (`paragraphOfSchedule`), as the gate locks them: „Anlage", „Anlage 3",
  * „Anhang 2" (14.12.2026). The address the line is refused for keeps only
@@ -1014,7 +1088,11 @@ export function parseAddress(text: string, inherited?: NovaoAddress | null): Nov
   // address; a schedule that carries them behind it („Anlage 2 Z 3") reads
   // the same either way.
   const schedule = pm !== null && pm[3] !== undefined
-  const tail = pm && !schedule ? scope.slice(pm.index + pm[0].length) : scope
+  // A schedule's units without its owner's („Anlage zu § 30 Abs. 1 Z 4",
+  // `OWNER_UNITS`); the designation stands in front of them, so
+  // `designationEnd` keeps its place.
+  const own = schedule ? withoutOwnerUnits(scope) : scope
+  const tail = pm && !schedule ? scope.slice(pm.index + pm[0].length) : own
   const am = ABS_RE.exec(tail)
   const zm = Z_RE.exec(tail)
   const lm = LIT_RE.exec(tail)
@@ -1078,7 +1156,7 @@ export function parseAddress(text: string, inherited?: NovaoAddress | null): Nov
     // und 2 lauten:" — and its tail is the whole address (above), where the
     // enumeration was looked for at the start and never found: Anlage 2 was
     // neither counted nor locked (E96EDA1A, 26.10.2026).
-    const found = siblingsAfter(schedule ? scope.slice(designationEnd) : tail, pm[1] ?? pm[2] ?? designation ?? '', 'para')
+    const found = siblingsAfter(schedule ? own.slice(designationEnd) : tail, pm[1] ?? pm[2] ?? designation ?? '', 'para')
     if (found === null) return null
     // An Artikel's siblings in the form its `para` takes: „Art. I und II"
     // named „Art. 1" and „Art. II", two spellings no reader joins back
@@ -1204,10 +1282,16 @@ function headingTwin(a: NovaoAddress): NovaoAddress {
  * instruction of the 300 drafts in `.cache/novao` reads differently
  * (24.11.2026).
  */
-const SCHEDULE_OWNER_RE = /(\b(?:Anlagen?|Anh[aä]nge?)\s+(?:\d+[a-z]*|[IVXL]+)\b(?:\s*(?:,|und|sowie|bis)\s*(?:\d+[a-z]*|[IVXL]+)\b)+)\s+zu(?:m|r)?\s+(?:§+\s*\d+[a-z]*|Art(?:\.|ikel)\s*(?:\d+[a-z]*|[IVXLC]+))\b/gi
+// With the owner's units behind it (`OWNER_UNITS`): „Die Anlage 1 und 2 zu
+// § 7 Abs. 1 entfällt" kept „Abs. 1", and was read as Absatz 1 of Anlage 1
+// alone (14.12.2026).
+const SCHEDULE_OWNER_RE = new RegExp(String.raw`(\b(?:Anlagen?|Anh[aä]nge?)\s+(?:\d+[a-z]*|[IVXL]+)\b(?:\s*(?:,|und|sowie|bis)\s*(?:\d+[a-z]*|[IVXL]+)\b)+)\s+${SCHEDULE_OWNER}(?:${OWNER_UNITS})?`, 'giu')
 
+// A bracketed owner is closed as well: „der Anlage 1 (zu § 10 Abs. 3 und
+// § 24 UStG)" split at „und" read § 24 as a place of its own (14.12.2026,
+// `BRACKETED_OWNER_RE`).
 function withoutScheduleOwner(text: string): string {
-  return text.split(/("[^"]*")/).map((part, i) => (i % 2 ? part : part.replace(SCHEDULE_OWNER_RE, '$1'))).join('')
+  return text.split(/("[^"]*")/).map((part, i) => (i % 2 ? part : part.replace(SCHEDULE_OWNER_RE, '$1').replace(BRACKETED_OWNER_RE, '($1)'))).join('')
 }
 
 export function parseAddressList(text: string, inherited?: NovaoAddress | null): NovaoAddress[] | null {
@@ -1870,12 +1954,15 @@ const CHILD_BY_WORD: readonly (readonly [RegExp, ChildLevel])[] = [
 ]
 
 function childLevel(payload: string): ChildLevel {
-  for (const [re, level] of CHILD_BY_WORD) if (re.test(payload)) return level
+  // „folgende Anlage 3 zu § 10d Abs. 2": the owner's Absatz is no new unit (`OWNER_UNITS`).
+  const own = withoutOwnerUnitsOutsideQuotes(payload)
+  for (const [re, level] of CHILD_BY_WORD) if (re.test(own)) return level
   return 'unknown'
 }
 
 /** The ids the payload announces: "folgende Abs. 4 und 5" → ["4","5"]. */
-function childIds(payload: string, level: ChildLevel): string[] {
+function childIds(announced: string, level: ChildLevel): string[] {
+  const payload = withoutOwnerUnitsOutsideQuotes(announced)
   const re = level === 'abs' ? ABS_RE : level === 'z' ? Z_RE : level === 'lit' ? LIT_RE : PARA_RE
   const m = re.exec(payload)
   if (!m) return []
@@ -2868,6 +2955,8 @@ function readClause(raw: string, inherited: NovaoAddress | null | undefined, who
   if (slashed) return fail(`Anlage mit Schrägstrich in der Nummer: ${slashed}`)
   const ofSchedule = paragraphOfSchedule(maskQuotes(head))
   if (ofSchedule) return fail(`Paragraph einer Anlage nicht gelesen: ${ofSchedule}`)
+  const owner = unclearScheduleOwner(maskQuotes(head))
+  if (owner) return fail(`Bezug einer Anlage nicht gelesen: ${owner}`)
   const between = BETWEEN_QUOTED_RE.exec(maskQuotes(head))
   if (between) return fail(`Stelle „${between[1]} …" nicht gelesen`)
 
