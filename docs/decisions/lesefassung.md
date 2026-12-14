@@ -353,6 +353,30 @@ What an entry holds, and the other areas: `docs/decisions.md`.
   Anhang. No reading takes the place between two quotations, so the clause
   is refused. Over the 97,093 lines of the harness cache, 38 moved: 5 are
   refused that were read so, 33 refused already now name the place.
+- **A number several units carry names none of them, unless the address's
+  kind or the run says which** (14.12.2026, `sharedNumber` in
+  `kons/lawApply.ts`). The lookup took the first unit in the stock. RIS
+  gives an Artikel and a § the same bare id („Art. 1" beside „§ 1."), a
+  schedule it files in parts the id of the whole („Anl. 1", „Anl. 1/01",
+  „Anl. 1/12" of the Beamten-Dienstrechtsgesetz; the AHS Lehrpläne'
+  „Anl. 1/m1", „Anl. 1/sp"), and a law the § of its own schedule
+  (Sparkassengesetz, „§ 1 … der Anlage zu § 24"). Over the kons bench 100
+  lookups in 6 laws took the first: „Artikel 1 samt Überschrift entfällt"
+  repealed § 1 of the Abschlussprüfer-Aufsichtsgesetz, „Art. II § 1 Abs. 1
+  lautet" replaced Absatz 1 of Artikel I. The annex paths and Kärnten
+  never took it: their shared numbers are all settled by the run. Now an
+  address that names an Artikel or a § takes the one unit of that kind;
+  otherwise the lookup is refused as „Einheit nicht eindeutig", with the
+  number and how often it stands. Bench: identical 4,610 → 4,611, own
+  deviation 39 → 38 (Abschlussprüfer-Aufsichtsgesetz § 1), nothing
+  identical lost; 4 more Artikel-II lines carried out on their § (not
+  rated: the bench skips a number two labels share), one line of the
+  Sparkassengesetz refused that had changed the law's § 1, and 21 lines on
+  the Beamten-Dienstrechtsgesetz's Anlage 1 refused as before under the
+  new reason. Annex paths, drift check and Kärnten unchanged. Keeping RIS's
+  whole label („1/m1") as the key was not chosen: no draft writes it, so
+  every instruction on such a schedule would be refused as „nicht im
+  geltenden Text", and the key is shared with the page and the stock.
 - **A range of sentences is the run it names, or the clause is refused**
   (13.12.2026, `sentenceRange` in `kons/novao.ts`). „dritter bis fünfter
   Satz" was read as the fifth sentence alone: „§ 28 Abs. 1 dritter bis

@@ -1235,6 +1235,59 @@ describe('Anlagen sind keine Paragraphen (26.09.2026)', () => {
   })
 })
 
+describe('Eine Nummer, die mehrere Einheiten tragen, nennt keine (14.12.2026)', () => {
+  // RIS files the AHS-Lehrpläne's schedules as „Anl. 1/m1", „Anl. 1/sp" …,
+  // and every one of them has the id „1". „Anlage 1" landed on the first.
+  function twoSchedulesOne(): StandingLaw {
+    return {
+      paragraphs: [
+        makeNode('para', '1', 'Anl. 1/m1', 'Die Liste eins.', null),
+        makeNode('para', '1', 'Anl. 1/sp', 'Die Liste zwei.', null),
+      ],
+    }
+  }
+
+  it('refuses an instruction on „Anlage 1" rather than take the first of two', () => {
+    const { law: out, results } = run(twoSchedulesOne(), instr('In Anlage 1 wird das Wort "Liste" durch das Wort "Aufzählung" ersetzt.'))
+    expect(results[0]!.applied).toBe(false)
+    expect(results[0]!.reason).toBe('Einheit nicht eindeutig: Anlage 1 steht 2-mal im geltenden Text (Anl. 1/m1, Anl. 1/sp)')
+    expect(out.paragraphs.map((p) => p.text)).toEqual(['Die Liste eins.', 'Die Liste zwei.'])
+  })
+
+  it('refuses a replacement and a repeal of „Anlage 1" the same way', () => {
+    for (const line of [instr('Die Anlage 1 lautet:', ['Die neue Liste.']), instr('Die Anlage 1 entfällt.')]) {
+      const { law: out, results } = run(twoSchedulesOne(), line)
+      expect(results[0]!.reason).toMatch(/^Einheit nicht eindeutig: Anlage 1 steht 2-mal/)
+      expect(out.paragraphs.map((p) => p.text)).toEqual(['Die Liste eins.', 'Die Liste zwei.'])
+    }
+  })
+
+  it('answers no lookup outside a run either', () => {
+    expect(resolveTarget(twoSchedulesOne(), targetOf('Die Anlage 1 lautet:'))).toBeNull()
+  })
+
+  // Abschlussprüfer-Aufsichtsgesetz, BGBl. I Nr. 6/2026: „Artikel 1 samt
+  // Überschrift entfällt" repealed § 1, the first of the two in the stock.
+  it('takes the one of the kind the address names, an Artikel or a §', () => {
+    const l = (): StandingLaw => ({ paragraphs: [para('1', 'Gegenstand', ['Erster Paragraph.']), makeNode('para', '1', 'Art. 1', 'Erster Artikel.', null)] })
+    const repealed = run(l(), instr('Artikel 1 entfällt.'))
+    expect(repealed.results[0]!.reason).toBeNull()
+    expect(repealed.law.paragraphs.map((p) => p.marker)).toEqual(['§ 1.'])
+    const changed = run(l(), instr('In § 1 wird das Wort "Erster" durch das Wort "Einziger" ersetzt.'))
+    expect(changed.results[0]!.reason).toBeNull()
+    expect(plainText(changed.law.paragraphs[0]!)).toBe('Gegenstand Einziger Paragraph.')
+    expect(changed.law.paragraphs[1]!.text).toBe('Erster Artikel.')
+  })
+
+  // Sparkassengesetz, BGBl. I Nr. 6/2026: the § 1 of its „Anlage zu § 24"
+  // stands beside the law's own, and the address loses the Anlage.
+  it('refuses where two of the same kind carry the number', () => {
+    const l: StandingLaw = { paragraphs: [para('1', 'Begriff', ['Sparkassen sind …']), para('1', 'Prüfung', ['Die Prüfungsstelle …'])] }
+    const { results } = run(l, instr('In § 1 wird das Wort "sind" durch das Wort "waren" ersetzt.'))
+    expect(results[0]!.reason).toBe('Einheit nicht eindeutig: § 1 steht 2-mal im geltenden Text (§ 1., § 1.)')
+  })
+})
+
 describe('Wegfall der Absatzbezeichnung eines Paragraphen (19.11.2026)', () => {
   // Lebensmittelbewirtschaftungsgesetz 1997, BGBl. I Nr. 11/2026, Art. II § 8.
   it('unnumbers the one Absatz, and the Satz appended next lands in it', () => {
