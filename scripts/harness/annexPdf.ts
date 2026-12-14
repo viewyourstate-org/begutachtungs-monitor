@@ -21,10 +21,13 @@
  * same package, so a misplaced boundary scores the parser against unrelated
  * text and would flatter or damn it at random.
  *
- * The Begut list is fetched afresh on every run, the rest comes from the
- * harness cache. `--liste-aus-cache` replays the cached list on purpose — an
- * offline run, or two worktrees over the same drafts — and the first line of
- * the run says when that list was fetched and how far it reaches.
+ * The Begut list is fetched afresh on every run, and so is a standing-law
+ * search the law's cached history contradicts (`searchContradictedByHistory`);
+ * the rest comes from the harness cache. `--liste-aus-cache` replays the
+ * cached list on purpose — an offline run, or two worktrees over the same
+ * drafts — and the first line of the run says when that list was fetched and
+ * how far it reaches. It does not keep a contradicted search offline: that
+ * one still goes to RIS.
  *
  * **And what the page marks on top of the gate** (21.11.2026): the draft
  * check and our Lesefassung, run once per draft through the page's own
@@ -77,8 +80,8 @@ import { corpusReach, harnessStamp, inPeriod } from '../lib/harnessRecord'
 // A standing-law search the law's cached history has since contradicted is
 // asked again, so both come from one state of RIS (`searchContradictedByHistory`).
 const cacheDir = process.env.HARNESS_CACHE ?? '.harness-cache'
-const coherent = searchContradictedByHistory(cacheDir)
-const cache = installFetchCache(cacheDir, { fresh: (url) => isBegutSearch(url) || coherent(url), replay: argFlag('liste-aus-cache') })
+const contradicted = searchContradictedByHistory(cacheDir)
+const cache = installFetchCache(cacheDir, { fresh: (url) => isBegutSearch(url) || contradicted(url), replay: argFlag('liste-aus-cache') })
 
 const SCRIPT = 'harness/annexPdf'
 

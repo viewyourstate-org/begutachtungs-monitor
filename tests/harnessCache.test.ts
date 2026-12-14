@@ -232,12 +232,12 @@ describe('searchContradictedByHistory', () => {
   const LAW = '20009507'
 
   interface Rec { nor: string; changed: string; from: string; until?: string; stammnorm?: string; kundmachung?: string }
-  /** A BrKons answer of one law. */
-  const answer = (records: Rec[]) =>
+  /** A BrKons answer of one law; `hits` is the whole query's count, as RIS states it on every page. */
+  const answer = (records: Rec[], hits = records.length) =>
     JSON.stringify({
       OgdSearchResult: {
         OgdDocumentResults: {
-          Hits: { '#text': String(records.length) },
+          Hits: { '#text': String(hits) },
           OgdDocumentReference: records.map((r) => ({
             Data: { Metadaten: { Technisch: { ID: r.nor }, Allgemein: { Geaendert: r.changed }, Bundesrecht: { BrKons: { Gesetzesnummer: LAW, StammnormBgblnummer: r.stammnorm ?? '19/2016', Kundmachungsorgan: r.kundmachung ?? `BGBl. I Nr. ${r.stammnorm ?? '19/2016'}`, Inkrafttretensdatum: r.from, ...(r.until ? { Ausserkrafttretensdatum: r.until } : {}) } } } },
           })),
@@ -326,16 +326,62 @@ describe('searchContradictedByHistory', () => {
 
   it('reads every cached page of the history, not the first alone', async () => {
     await store(SEARCH, answer([STANDING]), new Date('2026-09-09T14:52:37Z'))
-    await store(historyPageUrl(LAW, 1), answer([STANDING]), new Date('2026-12-13T21:10:31Z'))
-    await store(historyPageUrl(LAW, 2), answer([CORRECTED]), new Date('2026-12-13T21:10:32Z'))
+    await store(historyPageUrl(LAW, 1), answer([STANDING], 101), new Date('2026-12-13T21:10:31Z'))
+    await store(historyPageUrl(LAW, 2), answer([CORRECTED], 101), new Date('2026-12-13T21:10:32Z'))
     expect(await askAfterwards()).toEqual([SEARCH])
   })
 
   it('counts a § on another cached page of the search as in it', async () => {
-    await store(SEARCH, answer([STANDING]), new Date('2026-09-09T14:52:37Z'))
-    await store(SEARCH_2, answer([{ ...CORRECTED, changed: '2016-04-13' }]), new Date('2026-09-09T14:52:38Z'))
+    await store(SEARCH, answer([STANDING], 101), new Date('2026-09-09T14:52:37Z'))
+    await store(SEARCH_2, answer([{ ...CORRECTED, changed: '2016-04-13' }], 101), new Date('2026-09-09T14:52:38Z'))
     await store(historyPageUrl(LAW, 1), answer([STANDING, CORRECTED]), new Date('2026-12-13T21:10:31Z'))
     expect(await askAfterwards()).toEqual([])
+  })
+
+  it('dates a paged query by its earliest page: a page fetched later does not shield the earlier one', async () => {
+    // Page 2 from a week before page 1 (a half-filled cache filled later),
+    // and a § corrected between the two days: only page 2 predates the
+    // correction, but the answer they make together does.
+    await store(SEARCH, answer([STANDING], 101), new Date('2026-09-15T08:00:00Z'))
+    await store(SEARCH_2, answer([{ ...STANDING, nor: 'NOR6' }], 101), new Date('2026-09-09T14:52:38Z'))
+    await store(historyPageUrl(LAW, 1), answer([STANDING, { nor: 'NOR6', changed: '2016-04-13', from: '2016-04-14' }, { ...CORRECTED, changed: '2026-09-10' }]), new Date('2026-12-13T21:10:31Z'))
+    answers = [answer([STANDING, CORRECTED], 101), answer([{ ...STANDING, nor: 'NOR6' }], 101)]
+    fakeUpstream()
+    installFetchCache(dir, { fresh: searchContradictedByHistory(dir, RUN) })
+    await fetch(SEARCH)
+    await fetch(SEARCH_2)
+    expect(calls).toEqual([SEARCH, SEARCH_2])
+  })
+
+  it('reads the search only as far as its first page counts: a page left from a longer answer is not in it', async () => {
+    const SEARCH_3 = SEARCH.replace('Seitennummer=1', 'Seitennummer=3')
+    await store(SEARCH, answer([STANDING], 101), new Date('2026-09-09T14:52:37Z'))
+    await store(SEARCH_2, answer([{ ...STANDING, nor: 'NOR6' }], 101), new Date('2026-09-09T14:52:38Z'))
+    // From an older answer of three pages; the § on it is not in today's two.
+    await store(SEARCH_3, answer([{ ...CORRECTED, changed: '2016-04-13' }], 201), new Date('2026-08-01T10:00:00Z'))
+    await store(historyPageUrl(LAW, 1), answer([STANDING, { nor: 'NOR6', changed: '2016-04-13', from: '2016-04-14' }, CORRECTED]), new Date('2026-12-13T21:10:31Z'))
+    expect(await askAfterwards()).toEqual([SEARCH])
+  })
+
+  it('asks again a search by Gesetzesnummer the law\'s history contradicts', async () => {
+    const BY_LAW = konsQuery({ Gesetzesnummer: LAW, 'Fassung.FassungVom': '2025-07-22', DokumenteProSeite: 'OneHundred', Seitennummer: '1' })
+    await store(BY_LAW, answer([STANDING]), new Date('2026-09-09T14:52:37Z'))
+    await store(historyPageUrl(LAW, 1), answer([STANDING, CORRECTED]), new Date('2026-12-13T21:10:31Z'))
+    answers = [answer([STANDING, CORRECTED])]
+    fakeUpstream()
+    installFetchCache(dir, { fresh: searchContradictedByHistory(dir, RUN) })
+    await fetch(BY_LAW)
+    expect(calls).toEqual([BY_LAW])
+  })
+
+  it('reuses a search by Gesetzesnummer whose law has no history on disk', async () => {
+    const BY_LAW = konsQuery({ Gesetzesnummer: LAW, 'Fassung.FassungVom': '2025-07-22', DokumenteProSeite: 'OneHundred', Seitennummer: '1' })
+    await store(BY_LAW, answer([STANDING]), new Date('2026-09-09T14:52:37Z'))
+    await store(historyPageUrl('10008147', 1), answer([STANDING, CORRECTED]), new Date('2026-12-13T21:10:31Z'))
+    fakeUpstream()
+    installFetchCache(dir, { fresh: searchContradictedByHistory(dir, RUN) })
+    await fetch(BY_LAW)
+    expect(calls).toEqual([])
   })
 
   it('compares only the versions the search asks for: a § the BGBl number does not name is missing by design', async () => {

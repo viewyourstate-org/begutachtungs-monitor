@@ -491,8 +491,8 @@ import type { StrictCheck } from '../../server/utils/laender/landTguStrict'
 // A standing-law search the law's cached history has since contradicted is
 // asked again, so both come from one state of RIS (`searchContradictedByHistory`).
 const cacheDir = process.env.HARNESS_CACHE ?? '.harness-cache'
-const coherent = searchContradictedByHistory(cacheDir)
-const cache = installFetchCache(cacheDir, { fresh: (url) => isBegutSearch(url) || coherent(url), replay: argFlag('liste-aus-cache') })
+const contradicted = searchContradictedByHistory(cacheDir)
+const cache = installFetchCache(cacheDir, { fresh: (url) => isBegutSearch(url) || contradicted(url), replay: argFlag('liste-aus-cache') })
 
 const SCRIPT = 'harness/faultInjection'
 

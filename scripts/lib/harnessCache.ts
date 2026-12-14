@@ -12,6 +12,7 @@ import { createHash } from 'node:crypto'
 import { existsSync, mkdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs'
 import { Buffer } from 'node:buffer'
 import { join } from 'node:path'
+import { konsPageCount, konsQuery, konsRefOf } from '../../server/utils/ris/konsLaw'
 
 /**
  * Whether a cached body is a PDF that survived being stored.
@@ -94,8 +95,7 @@ export function isStandingLawSearch(url: string): boolean {
 
 /** One page of a law's version history, at the address `paragraphHistory` (`ris/konsLaw.ts`) asks — the cache key is the address. */
 export function historyPageUrl(gesetzesnummer: string, page: number): string {
-  const q = new URLSearchParams({ Applikation: 'BrKons', Gesetzesnummer: gesetzesnummer, DokumenteProSeite: 'OneHundred', Seitennummer: String(page) })
-  return `https://data.bka.gv.at/ris/api/v2.6/Bundesrecht?${q.toString()}`
+  return konsQuery({ Gesetzesnummer: gesetzesnummer, DokumenteProSeite: 'OneHundred', Seitennummer: String(page) })
 }
 
 /** One record of a BrKons answer, as far as the coherence rule reads it. */
@@ -111,40 +111,65 @@ interface KonsRecordStamp {
   kundmachung: string
 }
 
-/** A BrKons answer's records — empty for a body that is not one. */
-function konsRecordsOf(body: Buffer): KonsRecordStamp[] {
-  let parsed: unknown
+/** A cached BrKons answer, parsed — null for a body that is not JSON. */
+function konsBodyOf(body: Buffer): unknown {
   try {
-    parsed = JSON.parse(body.toString('utf8'))
+    return JSON.parse(body.toString('utf8'))
   } catch {
-    return []
+    return null
   }
+}
+
+/**
+ * A BrKons answer's records — empty for a body that is not one. The fields
+ * the production reader has are read by it (`konsRefOf`); `Geaendert` and the
+ * BGBl numbers it does not keep are read beside it. Untyped JSON, so `any`, as
+ * in `ris/konsLaw.ts`.
+ */
+function konsRecordsOf(parsed: unknown): KonsRecordStamp[] {
   /* eslint-disable @typescript-eslint/no-explicit-any */
   const refs = (parsed as any)?.OgdSearchResult?.OgdDocumentResults?.OgdDocumentReference
-  return (Array.isArray(refs) ? refs : refs ? [refs] : []).map((r: any) => {
-    const meta = r?.Data?.Metadaten
-    const b = meta?.Bundesrecht?.BrKons
-    return {
-      gesetzesnummer: String(b?.Gesetzesnummer ?? ''),
-      nor: String(meta?.Technisch?.ID ?? ''),
+  return (Array.isArray(refs) ? refs : refs ? [refs] : []).flatMap((r: any): KonsRecordStamp[] => {
+    const ref = konsRefOf(r)
+    if (!ref) return []
+    const meta = r.Data.Metadaten
+    const b = meta.Bundesrecht.BrKons
+    return [{
+      gesetzesnummer: ref.gesetzesnummer ?? '',
+      nor: ref.nor,
       changed: String(meta?.Allgemein?.Geaendert ?? ''),
-      from: String(b?.Inkrafttretensdatum ?? ''),
-      until: typeof b?.Ausserkrafttretensdatum === 'string' ? b.Ausserkrafttretensdatum : null,
-      numbers: [b?.StammnormBgblnummer, ...(Array.isArray(b?.NovellenBgblnummer) ? b.NovellenBgblnummer : [b?.NovellenBgblnummer])].filter((n): n is string => typeof n === 'string'),
-      kundmachung: typeof b?.Kundmachungsorgan === 'string' ? b.Kundmachungsorgan : '',
-    }
+      from: ref.inkrafttreten ?? '',
+      until: typeof ref.ausserkrafttreten === 'string' ? ref.ausserkrafttreten : null,
+      numbers: [b.StammnormBgblnummer, ...(Array.isArray(b.NovellenBgblnummer) ? b.NovellenBgblnummer : [b.NovellenBgblnummer])].filter((n): n is string => typeof n === 'string'),
+      kundmachung: ref.kundmachungsorgan ?? '',
+    }]
   })
   /* eslint-enable @typescript-eslint/no-explicit-any */
 }
 
-/** Every record of the cached pages of one paged query, page 1 on while the disk holds them. */
-function cachedPages(dir: string, pageUrl: (page: number) => string): KonsRecordStamp[] | null {
-  const out: KonsRecordStamp[] = []
-  for (let page = 1; ; page++) {
+/**
+ * The cached pages of one paged query that make one answer: page 1, and the
+ * pages after it as far as page 1's count reaches (`konsPageCount`, as
+ * `paragraphHistory` reads it) and the disk holds them. A page beyond the
+ * count is left from an older, longer answer and is not part of this one.
+ * Null where page 1 is not on disk.
+ */
+function cachedPageFiles(dir: string, pageUrl: (page: number) => string): string[] | null {
+  const first = cacheFile(dir, pageUrl(1), null)
+  if (!existsSync(first)) return null
+  const count = konsPageCount(konsBodyOf(readFileSync(first)))
+  const files = [first]
+  for (let page = 2; page <= count; page++) {
     const file = cacheFile(dir, pageUrl(page), null)
-    if (!existsSync(file)) return page === 1 ? null : out
-    out.push(...konsRecordsOf(readFileSync(file)))
+    if (!existsSync(file)) break
+    files.push(file)
   }
+  return files
+}
+
+/** Every record of the cached pages of one paged query (`cachedPageFiles`). */
+function cachedPages(dir: string, pageUrl: (page: number) => string): KonsRecordStamp[] | null {
+  return cachedPageFiles(dir, pageUrl)?.flatMap((file) => konsRecordsOf(konsBodyOf(readFileSync(file)))) ?? null
 }
 
 /** The calendar day in Vienna, which is RIS's day, of an instant. */
@@ -185,7 +210,9 @@ const viennaDay = (at: Date) => new Intl.DateTimeFormat('sv-SE', { timeZone: 'Eu
  * The pages of one query go together: once a page was asked again in this
  * run, a page of the same query fetched before the run is asked again too.
  * Without that, the first measurement asked the Bankwesengesetz's page 1
- * again and kept its pages 2 and 3 from September.
+ * again and kept its pages 2 and 3 from September. For the same reason a
+ * query is dated by its oldest cached page, and read only as far as its
+ * page 1 counts: a page left from an older, longer answer is not in it.
  *
  * `Geaendert` is a day, so a record changed on the day the search was
  * fetched counts: the day does not say which came first. A search fetched in
@@ -210,8 +237,7 @@ export function searchContradictedByHistory(dir: string, runStart: Date = new Da
     if (!isStandingLawSearch(url)) return false
     const file = cacheFile(dir, url, null)
     if (!existsSync(file)) return false
-    const fetched = statSync(file).mtime
-    if (fetched >= runStart) return false
+    if (statSync(file).mtime >= runStart) return false
     const params = new URL(url).searchParams
     const own = params.get('Gesetzesnummer')
     const number = params.get('Kundmachungsorgannummer')
@@ -231,8 +257,17 @@ export function searchContradictedByHistory(dir: string, runStart: Date = new Da
         return runStart
       }
     }
-    // Every cached page of the same query: a law's records may run over two.
-    const search = cachedPages(dir, pageOf) ?? konsRecordsOf(readFileSync(file))
+    // The law is known up front for a search by Gesetzesnummer: without its
+    // history on disk there is nothing to compare, and the search's pages
+    // are not parsed — most of the ~3.300 searches of a run end here.
+    if (own && !histories.has(own) && !existsSync(cacheFile(dir, historyPageUrl(own, 1), null))) return false
+    // The pages of the same query that make its answer: a law's records may
+    // run over two. They are as old as the oldest of them — judged page by
+    // page, a page fetched after a correction would keep, beside one asked
+    // again, an earlier page from before it.
+    const files = cachedPageFiles(dir, pageOf) ?? [file]
+    const fetched = new Date(Math.min(...[file, ...files].map((f) => statSync(f).mtime.getTime())))
+    const search = files.flatMap((f) => konsRecordsOf(konsBodyOf(readFileSync(f))))
     const listed = new Set(search.map((r) => r.nor))
     const laws = new Set(search.map((r) => r.gesetzesnummer).filter(Boolean))
     if (own) laws.add(own)
@@ -282,7 +317,11 @@ export interface FetchCacheOptions {
    * stale until RIS has consolidated the law, and fixed after it.
    */
   fresh?: (url: string) => boolean | Date
-  /** Answer the `fresh` requests from disk after all, where it holds them: an offline replay, chosen and said. */
+  /**
+   * Answer the `fresh` requests from disk after all, where it holds them: an
+   * offline replay, chosen and said. Only those `fresh` names with `true`: a
+   * request it dates (`searchContradictedByHistory`) still goes upstream.
+   */
   replay?: boolean
 }
 
