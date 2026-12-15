@@ -212,6 +212,10 @@ function openRowsDe(n: number): string {
 }
 
 export const BUND_TOPICS_DE = {
+  /** The button that opens the chips (15.12.2026): the action, not a filter's state — nothing is filtered here. */
+  button: 'Nach Thema',
+  /** The panel opened before every source answered. */
+  loading: 'Die Themen werden noch geladen …',
   /** The chips' name for a screen reader. */
   label: TOPIC_DE.topics,
   /** The line under the chips: what the numbers count, and what they cannot. */

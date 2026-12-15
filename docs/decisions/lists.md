@@ -617,7 +617,8 @@ filters and spans, the homepage and the site search. What an entry holds, and th
 - **`/bund` links the topics of everything open for a Stellungnahme**
   (maintainer, 15.12.2026; `TopicChoiceLinks`, `stellungTopicsOf`,
   `bundTopicLinks`). Directly under the sentence of „Stellung nehmen",
-  above its three stations: a chip per topic with how many rows carry it,
+  above its three stations, behind one button „Nach Thema", closed at every
+  width (maintainer, the same day): a chip per topic with how many rows carry it,
   „Noch ohne Thema" last while one is untagged, each a link to the list
   under „Stellungnahme möglich" and „Alle" with that topic
   (`/bund/entwuerfe?status=open&thema=…`, no period, as the block's
@@ -641,7 +642,19 @@ filters and spans, the homepage and the site search. What an entry holds, and th
   Links, not the list's tick boxes: the page filters nothing in place (the
   homepage did until 10.12.2026, which needed the choice in its address
   and a second set of box states), and a topic's list shows more than a
-  narrowed preview of three rows could.
+  narrowed preview of three rows could. Folded because open the 21 chips
+  of that day took five lines on a laptop and fourteen on a 390 px phone
+  above the first draft, the weight the homepage's always-open topics
+  were rejected for (below); the button in the list's grammar
+  (`TopicChips`), named by the action, not by a filter's state, and drawn
+  from the first paint, its panel saying the topics are still loading, so
+  it does not push the stations down when the late sources arrive. The
+  chips stand in German order of their labels, never by their numbers.
+  Rejected the same day: a row of chips per station (a topic up to three
+  times, and a newcomer would have to tell the stations apart before
+  choosing a topic), and the largest or smallest topics first or alone (an
+  order by size is an editorial choice, and it hides or ranks the small
+  topics a reader with a niche concern looks for).
 - **A row prints its topics, and the search reads them** (an open
   Vorlage's and an Initiativantrag's row too since 15.12.2026,
   `openVorlageHaystack`, `antragHaystack`): one token of
