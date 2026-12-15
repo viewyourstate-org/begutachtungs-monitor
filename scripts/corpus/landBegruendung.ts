@@ -17,7 +17,8 @@
  * OFFLINE ONLY. The population is the cached Länder list of GP XXVIII and
  * its drafts (`.cache/eu-laender/server`); PDFs come from the harnesses'
  * disk caches (`.cache/eu-laender/docs`, `.harness-cache/land-guard-docs`,
- * `.harness-cache/tirol-tgu/docs`, `.harness-cache/land-stations-docs`). A
+ * `.harness-cache/land-stations-docs`); not Tirol's since 15.12.2026, when
+ * the monitor stopped reading its Landtagsevidenz (`tirol.ts`). A
  * PDF in none of them is not fetched: the draft is counted as missing. Any
  * other request throws.
  *
@@ -90,7 +91,7 @@ const EU = '.cache/eu-laender'
 const missing = new Set<string>()
 async function bytesOf(url: string): Promise<Uint8Array> {
   const key = sha1(url)
-  for (const file of [`${EU}/docs/${key}.pdf`, `.harness-cache/land-guard-docs/${key}.pdf`, `.harness-cache/tirol-tgu/docs/${key}.pdf`, `.harness-cache/land-stations-docs/${key}.pdf`]) {
+  for (const file of [`${EU}/docs/${key}.pdf`, `.harness-cache/land-guard-docs/${key}.pdf`, `.harness-cache/land-stations-docs/${key}.pdf`]) {
     if (existsSync(file)) return new Uint8Array(readFileSync(file))
   }
   missing.add(url)
@@ -105,7 +106,7 @@ const pagesOf = (url: string) => {
 // --- The population ------------------------------------------------------
 const list = JSON.parse(readFileSync(`${EU}/server/${sha1('/api/laender?gp=XXVIII&status=all')}.json`, 'utf8')) as LaenderResponse
 const items = list.items
-  .filter((i) => (!onlyLand || i.land === onlyLand) && (!show || i.id === show))
+  .filter((i) => i.land !== 't' && (!onlyLand || i.land === onlyLand) && (!show || i.id === show))
   .sort((a, b) => a.id.localeCompare(b.id))
 
 interface EntryLine { heading: string; law: string | null; paras: string[] }

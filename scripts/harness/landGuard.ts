@@ -25,8 +25,8 @@
  * site's own API (`/api/laender`, the open list) for the drafts running now
  * and keeps each one's detail as the site served it, so the population
  * grows with every run and nothing kept drops out. Never a Land's site: the
- * site's API reads it, at its own pace. PDFs come from `.cache/eu-laender/docs`,
- * `.harness-cache/tirol-tgu/docs` and this harness's own
+ * site's API reads it, at its own pace. PDFs come from `.cache/eu-laender/docs`
+ * and this harness's own
  * `.harness-cache/land-guard-docs`; a PDF in none of them is fetched through
  * `landPdfBytes` at one request per second and kept — for vorarlberg.at
  * only where a detail fetched by `--laufende` in the same run links it,
@@ -146,7 +146,11 @@ import type { TextBlock } from '../../server/utils/lawtext/lawUnits'
 import { diffTokens } from '../../server/utils/diff/wordDiff'
 import { donorSentence, keptSentenceGone, lastSentenceGone, raisedNumber, secondSentenceGone, swappedWord } from '../lib/rightColumnFaults'
 
-const LANDS: LandCode[] = ['ooe', 'sbg', 't', 'vbg', 'w']
+/* Not Tirol since 15.12.2026: the Landtag does not let programs read its
+   Landtagsevidenz, where Tirol's drafts stand, and the monitor no longer
+   reads them; copies saved before stay unused. Its readers stay, with
+   their tests, for the day the Landtag allows it (`tirol.ts`). */
+const LANDS: LandCode[] = ['ooe', 'sbg', 'vbg', 'w']
 /* Kärnten's answers are dumped too (`tgu.jsonl`): the RIS check is the same
    for every Land, the guard is not asked of Kärnten (`withoutUndrafted`). */
 const TGU_LANDS: LandCode[] = [...LANDS, 'ktn']
@@ -226,7 +230,7 @@ const fetched: string[] = []
 const missing: string[] = []
 async function bytesOf(url: string): Promise<Uint8Array> {
   const key = sha1(url)
-  for (const file of [`${EU}/docs/${key}.pdf`, `.harness-cache/tirol-tgu/docs/${key}.pdf`, `${OWN_DOCS}/${key}.pdf`]) {
+  for (const file of [`${EU}/docs/${key}.pdf`, `${OWN_DOCS}/${key}.pdf`]) {
     if (existsSync(file)) return new Uint8Array(readFileSync(file))
   }
   if (cachedOnly) {
