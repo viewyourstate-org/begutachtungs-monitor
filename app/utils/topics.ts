@@ -12,11 +12,12 @@
  * Pure: no Nuxt auto-imports, so vitest reads it as it is.
  */
 import type { TopicOption } from '#shared/types'
-import { formatNumberDe } from '#shared/utils/format'
+import { countLabelDe, formatNumberDe } from '#shared/utils/format'
 import { gapDe } from '#shared/utils/gaps'
 import { BUND_DRAFTS_PATH } from '#shared/utils/levelPaths'
 import { MAX_LIST_QUERY_CHARS } from '#shared/utils/queryParams'
-import { MAX_TOPICS, TOPIC_NONE, normalizeTopics, queryValues } from '#shared/utils/topics'
+import { MAX_TOPICS, TOPIC_NONE, normalizeTopics, queryValues, topicCounts } from '#shared/utils/topics'
+import type { ChipLink } from './chipLinks'
 
 export const TOPIC_DE = {
   /** The control's word: the closed button's lead, the open line's lead, the panel's name. */
@@ -168,4 +169,79 @@ export function topicLinkFor(label: string, gp: string): { label: string; to: st
     to: `${BUND_DRAFTS_PATH}?${topicQuery(label)}&gp=${gp}`,
     title: `Alle Entwürfe zum Thema ${label} anzeigen`,
   }
+}
+
+/* ------------------------------------------------------------------ */
+/* The topics on `/bund`                                               */
+/* ------------------------------------------------------------------ */
+
+/**
+ * What `/bund` keeps of the open Ministerialentwürfe's topics
+ * (15.12.2026, `bundDashboardPreviewOf`): the counts over every open draft
+ * `/api/dashboard` holds, not only the rows shown, so the payload carries
+ * a few numbers instead of the rows.
+ */
+export interface OpenTopics {
+  /** The station map that carries the topics was at hand (`topicsAvailable`). */
+  available: boolean
+  /** Per topic, in the menu's order (`topicCounts`). */
+  options: TopicOption[]
+  /** Read and not tagged yet. */
+  untagged: number
+  /** Topics not read although the map was at hand; counted under no chip. */
+  unknown: number
+}
+
+export function openTopicsOf(open: readonly { topics?: readonly string[] }[], available: boolean): OpenTopics {
+  if (!available) return { available, options: [], untagged: 0, unknown: 0 }
+  const { options, untagged } = topicCounts(open)
+  return { available, options, untagged, unknown: open.filter((d) => d.topics === undefined).length }
+}
+
+/** What a chip's number counts, in words. */
+function openMeDe(n: number): string {
+  return countLabelDe(n, 'Ministerialentwurf in Begutachtung', 'Ministerialentwürfe in Begutachtung')
+}
+
+export const BUND_TOPICS_DE = {
+  /** The chips' name for a screen reader. */
+  label: TOPIC_DE.topics,
+  /** The line under the chips: what the numbers count, and what they cannot. */
+  counts: 'Die Zahlen nennen die Ministerialentwürfe in Begutachtung je Thema, das ihnen das Parlament gegeben hat; ein Entwurf kann mehrere tragen. Verordnungsentwürfe stehen unter keinem Thema.',
+  /** The map that carries the topics was not at hand: no chips. */
+  unavailable: gapDe('unavailable', 'die Themen der Ministerialentwürfe in Begutachtung.'),
+} as const
+
+/** The drafts whose topics were not read: they stand under no chip, so the numbers may be too low. Null for none. */
+export function openTopicsUnknownDe(n: number): string | null {
+  if (n < 1) return null
+  return gapDe(
+    'unavailable',
+    n === 1
+      ? 'das Thema eines Ministerialentwurfs in Begutachtung; er fehlt in den Zahlen.'
+      : `das Thema von ${formatNumberDe(n)} Ministerialentwürfen in Begutachtung; sie fehlen in den Zahlen.`,
+  )
+}
+
+/**
+ * The topics of the open Ministerialentwürfe on `/bund` as links
+ * (15.12.2026): each topic with its count, „Noch ohne Thema" last while a
+ * draft is untagged, each leading to the Bund's list of running
+ * Begutachtungen under that topic. The list's own filter
+ * (`status=open&station=begutachtung`, as the block's heading links it),
+ * so a chip's number is the number of rows its link opens: `status=open`
+ * alone would add the drafts open in the Nationalrat. No period: the list
+ * without one gathers the drafts carried over from the period before, as
+ * `/api/dashboard` does. None current: the page is none of them.
+ */
+export function bundTopicLinks(t: OpenTopics): ChipLink[] {
+  const chips = topicChipsFor(t.options, t.untagged, [], true)
+  return chips.map((c) => ({
+    key: c.value,
+    name: c.label,
+    to: { path: BUND_DRAFTS_PATH, query: { status: 'open', station: 'begutachtung', thema: c.value } },
+    current: false,
+    count: c.count ?? null,
+    spoken: c.count === undefined ? null : openMeDe(c.count),
+  }))
 }

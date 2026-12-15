@@ -6,18 +6,12 @@
  * `LandChoice`, the Länder's own page (`/laender`) the one its preview is
  * built from, so the chips and the rows under them cannot disagree.
  *
- * Ten real links in a labelled `nav`, not buttons: each leads to a page of
- * its own (a Land's list offers that Land's Landtag periods, and its
- * address can be handed on). Drawn as chips, the grammar of the list's
- * other choices (`ToggleChip`, `TopicChips`): an outline, and the current
- * Land the ticked chip's ink ring on its tinted ground, without the box, as
- * one Land is chosen and not several. Ink, not blue: selection is ink
- * (`docs/decisions/ui.md`, „Two hues, one meaning each"). Not the
+ * Ten real links, drawn by `ChipLinks` (the topics on `/bund` share it):
+ * each leads to a page of its own (a Land's list offers that Land's
+ * Landtag periods, and its address can be handed on). Not the
  * underlined row of the header and of the list's stations: ten names do
  * not fit one line, a wrapped tab row reads as broken, and it stood as a
- * third row of tabs between those two. Chips wrap by nature; every one
- * keeps the minimum target size. The number in a chip is the topics'
- * count, tabular.
+ * third row of tabs between those two. Chips wrap by nature.
  *
  * What counts and how a Land that was not read is said:
  * `app/utils/landChoice.ts`. A number is shown, never spoken: the link's
@@ -26,7 +20,6 @@
  */
 import type { LocationQueryRaw } from 'vue-router'
 import type { LandCode } from '#shared/types'
-import { formatNumberDe } from '#shared/utils/format'
 import { LAND_CODES } from '#shared/utils/laender'
 import type { HalfState } from '~/utils/draftFilters'
 import { LAND_CHOICE_DE, landChoiceLinks, landOpenRows, unreadLaender, type LandChoiceAnswer } from '~/utils/landChoice'
@@ -53,25 +46,7 @@ const unread = computed(() => unreadLaender(rows.value))
 
 <template>
   <div>
-    <nav :aria-label="LAND_CHOICE_DE.label">
-      <ul class="flex flex-wrap gap-2">
-        <li v-for="link in links" :key="link.key" class="max-w-full">
-          <!-- `exact`: the link to all Länder is a prefix of every Land's
-               address and must not count as the current page there. -->
-          <UButton
-            :to="link.to"
-            exact
-            color="neutral"
-            :variant="link.current ? 'subtle' : 'outline'"
-            :aria-current="link.current ? 'page' : undefined"
-            class="min-h-target max-w-full"
-            :class="link.current && 'ring-ink'"
-          >
-            <span class="min-w-0">{{ link.name }}<template v-if="link.count !== null">&nbsp;<span class="tabular-nums" aria-hidden="true">{{ formatNumberDe(link.count) }}</span></template><span v-if="link.spoken" class="sr-only">, {{ link.spoken }}</span></span>
-          </UButton>
-        </li>
-      </ul>
-    </nav>
+    <ChipLinks :label="LAND_CHOICE_DE.label" :links="links" />
     <!-- Under the choice, once: what the numbers count, or the request's own
          state, and each Land that could not be read with the way to its
          own list, so a missing number is never read as a zero. -->

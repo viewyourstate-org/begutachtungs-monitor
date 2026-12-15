@@ -252,6 +252,10 @@ const rankedStands = computed(() => meState.value !== 'ready' || rankedShown.val
         <p class="mt-1 text-sm text-ink-secondary">
           {{ DRAFTS.note }}
         </p>
+        <!-- The open Ministerialentwürfe's topics (15.12.2026), each a way
+             into the list under that topic: in this block, since they
+             concern its drafts alone, not the page's other blocks. -->
+        <TopicChoiceLinks :state="meState" :topics="ministerial.data.value?.topics" class="mt-3" />
         <BundOpenBox :entries="openShown" :ministerial="meState" :ris="risState" :heading-level="4" class="mt-3" @retry="retryOpen()" />
       </div>
       <!-- The Parliament's two stations, each linking its tab alone: the

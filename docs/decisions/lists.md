@@ -257,7 +257,8 @@ filters and spans, the homepage and the site search. What an entry holds, and th
   sentences' length; a note (a Land not read, the RIS half) stands under
   its count. Labels and addresses come from the header's registry
   (`SITE_NAV`), never typed twice. Topics are not on the homepage: they
-  live on the Bund list's filter.
+  live on the Bund list's filter and, as links, on `/bund` (below,
+  „`/bund` links the open drafts' topics").
 - **Subscriptions have a page; a list carries its own source's line**
   (maintainer, 11.12.2026; `/abonnieren`, `SubscribeLinks`,
   `app/utils/subscribe.ts`). `/abonnieren` holds every source's calendar
@@ -602,6 +603,31 @@ filters and spans, the homepage and the site search. What an entry holds, and th
   the list says so; a choice no open draft carries keeps its chip at 0 and
   the box says „Derzeit trägt kein offener Ministerialentwurf dieses
   Thema." — only while the topics are at hand.
+- **`/bund` links the open drafts' topics** (maintainer, 15.12.2026;
+  `TopicChoiceLinks`, `bundTopicLinks`, `openTopicsOf`). In the block
+  „Begutachtung", between its sentence and its box: a chip per topic of
+  the open Ministerialentwürfe with how many carry it, „Noch ohne Thema"
+  last while one is untagged, each a link to the list's running
+  Begutachtungen under that topic
+  (`/bund/entwuerfe?status=open&station=begutachtung&thema=…`, no
+  period, as the block's heading links). Drawn as the choice „Land" on
+  `/laender` (`ChipLinks`, which both use), with nothing marked. Not in
+  the page's head, where the Länder's choice stands: there it would read
+  as narrowing the Parliament's stations and the Anliegen too. The counts
+  are `topicCounts` over every open draft `/api/dashboard` holds, kept in
+  the page's transform, so a chip's number is the rows its link opens
+  (measured 15.12.2026: nine chips, each equal to `/api/drafts` under the
+  same filter). One line under the chips says what the numbers count, that
+  a draft can carry several topics and that Verordnungsentwürfe carry
+  none, so the chips are not read as adding up to the block's total.
+  Without the map that carries the topics, one „Gerade nicht abrufbar"
+  sentence in the chips' place; drafts whose topics were not read are
+  counted in one sentence of their own. Nothing while the dashboard is on
+  its way or failed, or where no Ministerialentwurf is open: the box under
+  it says each. Links, not the list's tick boxes: the page filters
+  nothing in place (the homepage did until 10.12.2026, which needed the
+  choice in its address and a second set of box states), and a topic's
+  list shows more than a narrowed preview of three rows could.
 - **A row prints its topics, and the search reads them**: one token of
   the identity line after the ministries, the labels in Parliament's order
   joined by „, " („BMASGPK · Gesundheit und Ernährung, Wirtschaft · Frist

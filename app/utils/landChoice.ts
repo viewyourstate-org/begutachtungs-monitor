@@ -35,6 +35,7 @@ import { countLabelDe } from '#shared/utils/format'
 import { gapLabelDe } from '#shared/utils/gaps'
 import { LAND_CODES, LAND_NAME } from '#shared/utils/laender'
 import { LAENDER_DRAFTS_PATH, landListPath } from '#shared/utils/levelPaths'
+import type { ChipLink } from './chipLinks'
 import type { HalfState } from './draftFilters'
 import { blockStateLine } from './lateBlocks'
 
@@ -128,22 +129,9 @@ function statusOf(land: LandCode, answer: LandChoiceAnswer): LandOpenStatus {
   return n > 0 ? { kind: 'open', n, text: openDraftsDe(n) } : { kind: 'none', text: LAND_CHOICE_DE.none }
 }
 
-/** One link of the choice. */
-export interface LandChoiceLink {
-  /** The Land, or `alle` for the link to every Land's drafts. */
+/** One link of the choice: „Alle Länder" (`alle`) or a Land. */
+export interface LandChoiceLink extends ChipLink {
   key: LandCode | 'alle'
-  /** The visible name. */
-  name: string
-  to: { path: string; query: LocationQueryRaw }
-  /** The page this link leads to is the one shown (`aria-current="page"`). */
-  current: boolean
-  /** The number beside the name; null where none stands (not answered yet, or not read). */
-  count: number | null
-  /**
-   * What a screen reader hears after the name, so the link's name is
-   * „Salzburg, 5 Entwürfe in Begutachtung"; null where nothing is known.
-   */
-  spoken: string | null
 }
 
 /**

@@ -102,6 +102,7 @@ import { LAND_CHOICE_BUDGET_MS, landChoiceAnswerOf, type LandChoiceAnswer } from
 import { blockStateLine, settledCount } from './lateBlocks'
 import type { ListBoxStatus } from './listState'
 import { SECOND_ROUND_WINDOW } from './spine'
+import { openTopicsOf, type OpenTopics } from './topics'
 import { wegeGroupHref } from './wege'
 
 /** The rows a preview shows: the three that end next. */
@@ -632,19 +633,22 @@ export interface OpenPreview<T> { first: T[]; count: number }
 
 /**
  * What `/bund` keeps of `/api/dashboard`: the running period, the open
- * Ministerialentwürfe's first rows and their number, and the ranking's
- * rows shown.
+ * Ministerialentwürfe's first rows and their number, their topics counted
+ * over all of them (`openTopicsOf`, 15.12.2026), and the ranking's rows
+ * shown.
  */
 export interface BundDashboardPreview {
   gp: string
   open: OpenPreview<DraftSummary>
+  topics: OpenTopics
   ranked: DashboardPayload['ranked']
 }
 
-export function bundDashboardPreviewOf(r: Pick<DashboardPayload, 'gp' | 'open' | 'ranked'>): BundDashboardPreview {
+export function bundDashboardPreviewOf(r: Pick<DashboardPayload, 'gp' | 'open' | 'topicsAvailable' | 'ranked'>): BundDashboardPreview {
   return {
     gp: r.gp,
     open: { first: firstRowsOf(r.open, meRow), count: r.open.length },
+    topics: openTopicsOf(r.open, r.topicsAvailable),
     ranked: { ...r.ranked, items: r.ranked.items.slice(0, LEVEL_PREVIEW_ROWS) },
   }
 }
