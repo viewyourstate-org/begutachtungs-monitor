@@ -545,8 +545,11 @@ filters and spans, the homepage and the site search. What an entry holds, and th
   „Alle Themen" and no select-all: every topic ticked is not the same as
   none, it drops the untagged drafts and every row without a topic. A
   chosen value the menu lacks stays drawn, ticked. Not in the „Filter"
-  count nor its chips: the button itself says it. Unavailable, dashed with
-  the Ministerium's reason, under „Ohne Entwurf". A list of the Länder has
+  count nor its chips: the button itself says it. Usable under „Ohne
+  Entwurf" too (maintainer, 15.12.2026, in the branch's review; until then
+  dashed with the Ministerium's reason): the open Vorlagen without a draft
+  carry topics, and the laws without one step back with the scope
+  sentence. A list of the Länder has
   no such button (10.12.2026; it stood there dashed, „without the Bund",
   while one list held both), and a link's `?thema=` is dropped there.
 - **The address carries the choice, and nothing stores it.** The parameter

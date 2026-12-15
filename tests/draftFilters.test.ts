@@ -1181,9 +1181,9 @@ describe('the Ressort under „Ohne Ministerialentwurf" (10.11.2026)', () => {
     const dropped = coherentFilters({ status: 'all' as const, art: '' as const, gp: '', ministry: 'BMF' }, 'ohne', true)
     expect(activeFilterChips(dropped)).toEqual([])
   })
-  it('drops the topic by the same rule (03.12.2026): no row without a draft stands under one', () => {
-    expect(coherentFilters({ art: '' as const, ministry: 'BMF', thema: ['Bildung', 'ohne'] }, 'ohne', true)).toEqual({ art: '', ministry: '', thema: [] })
-    expect(coherentFilters({ art: '' as const, ministry: '', thema: ['Bildung'] }, 'ohne', false).thema).toEqual(['Bildung'])
+  it('keeps the topic, which the Vorlagen without a draft carry (15.12.2026; dropped from 03.12.)', () => {
+    // The topic stays (15.12.2026): the open Vorlagen without a draft carry one.
+    expect(coherentFilters({ art: '' as const, ministry: 'BMF', thema: ['Bildung', 'ohne'] }, 'ohne', true)).toEqual({ art: '', ministry: '', thema: ['Bildung', 'ohne'] })
     expect(coherentFilters({ art: '' as const, ministry: '', thema: ['Bildung'] }, '', false).thema).toEqual(['Bildung'])
     // A caller without a topic gets none added.
     expect(coherentFilters(f, 'ohne', true)).not.toHaveProperty('thema')

@@ -31,8 +31,6 @@ export const TOPIC_DE = {
   untaggedLink: 'Noch ohne Thema ansehen',
   /** Why a topic cannot narrow the Länder's rows, as the Ministerium's reason. */
   laenderReason: 'Länder-Entwürfe haben kein Thema des Parlaments',
-  /** The button's reason under „Ohne Entwurf" (`coherentFilters` clears the choice there). */
-  ohneReason: 'Gesetze und Vorlagen ohne Entwurf stehen unter keinem Thema',
   /** The button's reason without the Bund — the Ministerium's words. */
   bundOnly: 'Nur für Entwürfe des Bundes',
   /**

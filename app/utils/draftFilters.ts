@@ -1007,10 +1007,12 @@ export const OHNE_MINISTRY_REASON = 'Gesetze ohne Entwurf sind keinem Ministeriu
  * and a per-ministry filter over them would be the ranking by ministry this
  * product does not make. Only while it applies (`chipApplies`: chosen, and
  * not unavailable for the period or the sources); choosing another option
- * restores nothing. The topic (03.12.2026) by the same rule: no row without
- * a draft stands under one.
+ * restores nothing. Not the topic (15.12.2026; from 03.12. it was cleared
+ * by the same rule): the open Vorlagen without a draft carry one, and the
+ * laws without a draft that stand under none step back with their
+ * „Nicht im Monitor" sentence (`TOPIC_SCOPE_DE`), as everywhere else.
  */
-export function coherentFilters<T extends { art: ArtFilter; ministry: string; thema?: readonly string[] }>(
+export function coherentFilters<T extends { art: ArtFilter; ministry: string }>(
   f: T,
   begutachtung: BegutachtungFilter,
   chipApplies: boolean = begutachtung === 'ohne',
@@ -1020,7 +1022,6 @@ export function coherentFilters<T extends { art: ArtFilter; ministry: string; th
     ...f,
     art: coherentArt(f.art, begutachtung),
     ministry: clears ? '' : f.ministry,
-    ...(f.thema !== undefined ? { thema: clears ? [] : f.thema } : {}),
   }
 }
 

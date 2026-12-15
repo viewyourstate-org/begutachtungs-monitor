@@ -189,7 +189,8 @@ const TIROL_VERORDNUNGEN = LAND_ADDRESSES.t.verordnungen
             „ohne Lizenzierung frei nutzbar“. Regierungsvorlagen, Anträge
             und Abänderungsanträge, Staatsverträge, Ausschussberichte und
             Beschlüsse, samt den Abstimmungen nach Klubs, den Klubs, die
-            einen Antrag einbringen, und den Wortmeldungen in den Debatten
+            einen Antrag einbringen, den Themen, die das Parlament Vorlagen
+            und Anträgen zuordnet, und den Wortmeldungen in den Debatten
             (Name, Klub, Wortmeldungsart). Aus den Berichten der
             Ausschüsse des Nationalrates liest der Monitor, ob der Ausschuss
             Auskunftspersonen angehört hat.

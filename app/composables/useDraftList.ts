@@ -670,11 +670,8 @@ export function useDraftList(filters: DraftFilters, sources: {
 
   /* While the chip applies, no Ressort (`coherentFilters`): one chosen before,
    * or carried by a link, is dropped — from the state, and so from the URL. */
-  watch([ohneApplied, ministry, thema], ([applies]) => {
-    const f = coherentFilters({ art: art.value, ministry: ministry.value, thema: thema.value }, begutachtung.value, applies)
-    ministry.value = f.ministry
-    // Only a real change: a new empty array would wake this watcher again.
-    if (f.thema && f.thema.length !== thema.value.length) thema.value = f.thema
+  watch([ohneApplied, ministry], ([applies]) => {
+    ministry.value = coherentFilters({ art: art.value, ministry: ministry.value }, begutachtung.value, applies).ministry
   }, { immediate: true })
 
   /* The chip's count: the rows it would show for the period in view, once

@@ -489,11 +489,11 @@ const ministryUnavailable = computed(() => (ohneApplied.value ? OHNE_MINISTRY_RE
  * untagged, a chosen value the menu lacks drawn ticked all the same
  * (`topicChipsFor`). No counts: the menu is the whole period's before any
  * filter, and a number beside a chip would not be the rows below it.
- * Unavailable where the Ressort is, for the same reasons in its own words;
- * it stays out of the „Filter" count and the closed panel's chips — its own
- * button, always in view, says what is chosen. */
+ * Usable under „Ohne Entwurf" too since 15.12.2026, when the Vorlagen
+ * without a draft took topics; it stays out of the „Filter" count and the
+ * closed panel's chips — its own button, always in view, says what is
+ * chosen. */
 const topicChips = computed(() => topicChipsFor(topicMenu.value.options, topicMenu.value.untagged, thema.value))
-const topicUnavailable = computed(() => (ohneApplied.value ? TOPIC_DE.ohneReason : null))
 /** What the list's box says before it has rows (`ListBoxState`). */
 const LIST_DE = {
   loading: 'Entwürfe werden geladen …',
@@ -786,13 +786,11 @@ const statementsSortNote = computed(() => {
                keep their one line below (25.11.2026). From `md` up the button
                is an item of the row (`md:contents`): closed, the three
                controls share one line; open, the panel takes a line of its
-               own (`basis-full`) and the two chips follow under it.
-               Unavailable with the Ressort's reasons, in the same place. -->
+               own (`basis-full`) and the two chips follow under it. -->
           <TopicChips
             v-if="bund"
             v-model="thema"
             :options="topicChips"
-            :unavailable="topicUnavailable"
             class="basis-full md:contents"
           />
           <!-- „Was kann ich tun", reduced to its one value that matters:
