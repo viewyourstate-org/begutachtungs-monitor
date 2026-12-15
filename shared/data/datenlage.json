@@ -2,22 +2,22 @@
   "answers": [
     {
       "query": "/api/laender",
-      "rows": 28
+      "rows": 24
     },
     {
       "query": "/api/laender?gp=XXVI&status=all",
-      "rows": 295
+      "rows": 344
     },
     {
       "query": "/api/laender?gp=XXVII&status=all",
-      "rows": 877
+      "rows": 970
     },
     {
       "query": "/api/laender?gp=XXVIII&status=all",
-      "rows": 453
+      "rows": 498
     }
   ],
-  "date": "2026-12-03",
+  "date": "2026-12-14",
   "gps": [
     "XXVI",
     "XXVII",
@@ -28,7 +28,7 @@
       "gesetz": {
         "closed": {
           "frist": {
-            "deadline": 240,
+            "deadline": 241,
             "deadlineFrom": 0,
             "startedAt": 0
           },
@@ -37,15 +37,15 @@
             "bySearch": 216,
             "found": 216,
             "lgblSearch": {
-              "nicht-gefunden": 24
+              "nicht-gefunden": 25
             },
-            "notUnique": 81
+            "notUnique": 79
           },
           "oldest": {
             "deadline": "2018-01-16",
             "startedAt": null
           },
-          "rows": 240,
+          "rows": 241,
           "stations": {
             "bgbl": {
               "bySearch": 216,
@@ -53,7 +53,7 @@
               "rows": 216
             },
             "none": 0,
-            "notFollowed": 24,
+            "notFollowed": 25,
             "parlament": {
               "bySearch": 0,
               "joined": 0,
@@ -67,7 +67,7 @@
             "unknown": 0
           },
           "tgu": {
-            "withDocuments": 240,
+            "withDocuments": 241,
             "withTgu": 6
           }
         },
@@ -116,7 +116,7 @@
         },
         "open": {
           "frist": {
-            "deadline": 1,
+            "deadline": 0,
             "deadlineFrom": 0,
             "startedAt": 0
           },
@@ -128,10 +128,10 @@
             "notUnique": 0
           },
           "oldest": {
-            "deadline": "2026-12-07",
+            "deadline": null,
             "startedAt": null
           },
-          "rows": 1,
+          "rows": 0,
           "stations": {
             "bgbl": {
               "bySearch": 0,
@@ -139,7 +139,7 @@
               "rows": 0
             },
             "none": 0,
-            "notFollowed": 1,
+            "notFollowed": 0,
             "parlament": {
               "bySearch": 0,
               "joined": 0,
@@ -153,7 +153,7 @@
             "unknown": 0
           },
           "tgu": {
-            "withDocuments": 1,
+            "withDocuments": 0,
             "withTgu": 0
           }
         },
@@ -164,32 +164,32 @@
       "verordnung": {
         "closed": {
           "frist": {
-            "deadline": 340,
+            "deadline": 342,
             "deadlineFrom": 0,
             "startedAt": 0
           },
           "kundmachung": {
             "byLand": 0,
-            "bySearch": 291,
-            "found": 291,
+            "bySearch": 292,
+            "found": 292,
             "lgblSearch": {
-              "nicht-gefunden": 49
+              "nicht-gefunden": 50
             },
-            "notUnique": 123
+            "notUnique": 124
           },
           "oldest": {
             "deadline": "2017-12-05",
             "startedAt": null
           },
-          "rows": 340,
+          "rows": 342,
           "stations": {
             "bgbl": {
-              "bySearch": 291,
+              "bySearch": 292,
               "joined": 0,
-              "rows": 291
+              "rows": 292
             },
             "none": 0,
-            "notFollowed": 49,
+            "notFollowed": 50,
             "parlament": {
               "bySearch": 0,
               "joined": 0,
@@ -203,7 +203,7 @@
             "unknown": 0
           },
           "tgu": {
-            "withDocuments": 340,
+            "withDocuments": 342,
             "withTgu": 0
           }
         },
@@ -252,7 +252,7 @@
         },
         "open": {
           "frist": {
-            "deadline": 4,
+            "deadline": 2,
             "deadlineFrom": 0,
             "startedAt": 0
           },
@@ -264,10 +264,10 @@
             "notUnique": 0
           },
           "oldest": {
-            "deadline": "2026-12-07",
+            "deadline": "2026-12-14",
             "startedAt": null
           },
-          "rows": 4,
+          "rows": 2,
           "stations": {
             "bgbl": {
               "bySearch": 0,
@@ -275,7 +275,7 @@
               "rows": 0
             },
             "none": 0,
-            "notFollowed": 4,
+            "notFollowed": 2,
             "parlament": {
               "bySearch": 0,
               "joined": 0,
@@ -289,7 +289,7 @@
             "unknown": 0
           },
           "tgu": {
-            "withDocuments": 4,
+            "withDocuments": 2,
             "withTgu": 0
           }
         },
@@ -300,34 +300,36 @@
       "gesetz": {
         "closed": {
           "frist": {
-            "deadline": 0,
+            "deadline": 23,
             "deadlineFrom": 0,
             "startedAt": 0
           },
           "kundmachung": {
             "byLand": 0,
-            "bySearch": 91,
-            "found": 91,
-            "lgblSearch": {},
-            "notUnique": 0
+            "bySearch": 98,
+            "found": 98,
+            "lgblSearch": {
+              "nicht-gefunden": 2
+            },
+            "notUnique": 3
           },
           "oldest": {
-            "deadline": null,
+            "deadline": "2021-01-07",
             "startedAt": null
           },
-          "rows": 116,
+          "rows": 123,
           "stations": {
             "bgbl": {
-              "bySearch": 91,
+              "bySearch": 98,
               "joined": 0,
-              "rows": 91
+              "rows": 98
             },
             "none": 0,
-            "notFollowed": 1,
+            "notFollowed": 3,
             "parlament": {
               "bySearch": 0,
-              "joined": 9,
-              "rows": 9
+              "joined": 7,
+              "rows": 7
             },
             "rv": {
               "bySearch": 0,
@@ -337,8 +339,8 @@
             "unknown": 0
           },
           "tgu": {
-            "withDocuments": 116,
-            "withTgu": 103
+            "withDocuments": 123,
+            "withTgu": 107
           }
         },
         "fristUnknown": {
@@ -398,7 +400,7 @@
             "notUnique": 0
           },
           "oldest": {
-            "deadline": "2026-12-09",
+            "deadline": "2026-12-15",
             "startedAt": null
           },
           "rows": 3,
@@ -427,10 +429,10 @@
             "withTgu": 3
           }
         },
-        "rows": 119
+        "rows": 126
       },
       "read": true,
-      "rows": 144,
+      "rows": 151,
       "verordnung": {
         "closed": {
           "frist": {
@@ -700,7 +702,7 @@
         "rows": 0
       },
       "read": true,
-      "rows": 5,
+      "rows": 2,
       "verordnung": {
         "closed": {
           "frist": {
@@ -739,140 +741,6 @@
               "rows": 0
             },
             "unknown": 0
-          },
-          "tgu": {
-            "withDocuments": 0,
-            "withTgu": 0
-          }
-        },
-        "fristUnknown": {
-          "frist": {
-            "deadline": 0,
-            "deadlineFrom": 0,
-            "startedAt": 0
-          },
-          "kundmachung": {
-            "byLand": 0,
-            "bySearch": 0,
-            "found": 0,
-            "lgblSearch": {},
-            "notUnique": 0
-          },
-          "oldest": {
-            "deadline": null,
-            "startedAt": null
-          },
-          "rows": 0,
-          "stations": {
-            "bgbl": {
-              "bySearch": 0,
-              "joined": 0,
-              "rows": 0
-            },
-            "none": 0,
-            "notFollowed": 0,
-            "parlament": {
-              "bySearch": 0,
-              "joined": 0,
-              "rows": 0
-            },
-            "rv": {
-              "bySearch": 0,
-              "joined": 0,
-              "rows": 0
-            },
-            "unknown": 0
-          },
-          "tgu": {
-            "withDocuments": 0,
-            "withTgu": 0
-          }
-        },
-        "open": {
-          "frist": {
-            "deadline": 5,
-            "deadlineFrom": 0,
-            "startedAt": 0
-          },
-          "kundmachung": {
-            "byLand": 0,
-            "bySearch": 0,
-            "found": 0,
-            "lgblSearch": {},
-            "notUnique": 0
-          },
-          "oldest": {
-            "deadline": "2026-12-04",
-            "startedAt": null
-          },
-          "rows": 5,
-          "stations": {
-            "bgbl": {
-              "bySearch": 0,
-              "joined": 0,
-              "rows": 0
-            },
-            "none": 0,
-            "notFollowed": 5,
-            "parlament": {
-              "bySearch": 0,
-              "joined": 0,
-              "rows": 0
-            },
-            "rv": {
-              "bySearch": 0,
-              "joined": 0,
-              "rows": 0
-            },
-            "unknown": 0
-          },
-          "tgu": {
-            "withDocuments": 0,
-            "withTgu": 0
-          }
-        },
-        "rows": 5
-      }
-    },
-    "ooe": {
-      "gesetz": {
-        "closed": {
-          "frist": {
-            "deadline": 91,
-            "deadlineFrom": 0,
-            "startedAt": 90
-          },
-          "kundmachung": {
-            "byLand": 83,
-            "bySearch": 0,
-            "found": 83,
-            "lgblSearch": {},
-            "notUnique": 0
-          },
-          "oldest": {
-            "deadline": "2020-04-27",
-            "startedAt": "2020-02-13"
-          },
-          "rows": 91,
-          "stations": {
-            "bgbl": {
-              "bySearch": 0,
-              "joined": 0,
-              "rows": 83
-            },
-            "none": 2,
-            "notFollowed": 0,
-            "parlament": {
-              "bySearch": 0,
-              "joined": 0,
-              "rows": 0
-            },
-            "rv": {
-              "bySearch": 0,
-              "joined": 0,
-              "rows": 5
-            },
-            "unknown": 1
           },
           "tgu": {
             "withDocuments": 0,
@@ -926,7 +794,7 @@
           "frist": {
             "deadline": 2,
             "deadlineFrom": 0,
-            "startedAt": 2
+            "startedAt": 0
           },
           "kundmachung": {
             "byLand": 0,
@@ -936,8 +804,8 @@
             "notUnique": 0
           },
           "oldest": {
-            "deadline": "2026-12-22",
-            "startedAt": "2026-11-10"
+            "deadline": "2026-12-31",
+            "startedAt": null
           },
           "rows": 2,
           "stations": {
@@ -946,7 +814,98 @@
               "joined": 0,
               "rows": 0
             },
+            "none": 0,
+            "notFollowed": 2,
+            "parlament": {
+              "bySearch": 0,
+              "joined": 0,
+              "rows": 0
+            },
+            "rv": {
+              "bySearch": 0,
+              "joined": 0,
+              "rows": 0
+            },
+            "unknown": 0
+          },
+          "tgu": {
+            "withDocuments": 0,
+            "withTgu": 0
+          }
+        },
+        "rows": 2
+      }
+    },
+    "ooe": {
+      "gesetz": {
+        "closed": {
+          "frist": {
+            "deadline": 91,
+            "deadlineFrom": 0,
+            "startedAt": 90
+          },
+          "kundmachung": {
+            "byLand": 83,
+            "bySearch": 0,
+            "found": 83,
+            "lgblSearch": {},
+            "notUnique": 0
+          },
+          "oldest": {
+            "deadline": "2020-04-27",
+            "startedAt": "2020-02-13"
+          },
+          "rows": 91,
+          "stations": {
+            "bgbl": {
+              "bySearch": 0,
+              "joined": 0,
+              "rows": 83
+            },
             "none": 2,
+            "notFollowed": 0,
+            "parlament": {
+              "bySearch": 0,
+              "joined": 0,
+              "rows": 3
+            },
+            "rv": {
+              "bySearch": 0,
+              "joined": 0,
+              "rows": 2
+            },
+            "unknown": 1
+          },
+          "tgu": {
+            "withDocuments": 0,
+            "withTgu": 0
+          }
+        },
+        "fristUnknown": {
+          "frist": {
+            "deadline": 0,
+            "deadlineFrom": 0,
+            "startedAt": 0
+          },
+          "kundmachung": {
+            "byLand": 0,
+            "bySearch": 0,
+            "found": 0,
+            "lgblSearch": {},
+            "notUnique": 0
+          },
+          "oldest": {
+            "deadline": null,
+            "startedAt": null
+          },
+          "rows": 0,
+          "stations": {
+            "bgbl": {
+              "bySearch": 0,
+              "joined": 0,
+              "rows": 0
+            },
+            "none": 0,
             "notFollowed": 0,
             "parlament": {
               "bySearch": 0,
@@ -965,39 +924,32 @@
             "withTgu": 0
           }
         },
-        "rows": 93
-      },
-      "read": true,
-      "rows": 100,
-      "verordnung": {
-        "closed": {
+        "open": {
           "frist": {
-            "deadline": 6,
+            "deadline": 3,
             "deadlineFrom": 0,
-            "startedAt": 0
+            "startedAt": 3
           },
           "kundmachung": {
             "byLand": 0,
             "bySearch": 0,
             "found": 0,
-            "lgblSearch": {
-              "nicht-gefunden": 6
-            },
+            "lgblSearch": {},
             "notUnique": 0
           },
           "oldest": {
-            "deadline": "2025-06-30",
-            "startedAt": null
+            "deadline": "2026-12-22",
+            "startedAt": "2026-11-10"
           },
-          "rows": 6,
+          "rows": 3,
           "stations": {
             "bgbl": {
               "bySearch": 0,
               "joined": 0,
               "rows": 0
             },
-            "none": 0,
-            "notFollowed": 6,
+            "none": 3,
+            "notFollowed": 0,
             "parlament": {
               "bySearch": 0,
               "joined": 0,
@@ -1011,7 +963,57 @@
             "unknown": 0
           },
           "tgu": {
-            "withDocuments": 6,
+            "withDocuments": 0,
+            "withTgu": 0
+          }
+        },
+        "rows": 94
+      },
+      "read": true,
+      "rows": 102,
+      "verordnung": {
+        "closed": {
+          "frist": {
+            "deadline": 7,
+            "deadlineFrom": 0,
+            "startedAt": 0
+          },
+          "kundmachung": {
+            "byLand": 0,
+            "bySearch": 0,
+            "found": 0,
+            "lgblSearch": {
+              "nicht-gefunden": 7
+            },
+            "notUnique": 0
+          },
+          "oldest": {
+            "deadline": "2025-06-30",
+            "startedAt": null
+          },
+          "rows": 7,
+          "stations": {
+            "bgbl": {
+              "bySearch": 0,
+              "joined": 0,
+              "rows": 0
+            },
+            "none": 0,
+            "notFollowed": 7,
+            "parlament": {
+              "bySearch": 0,
+              "joined": 0,
+              "rows": 0
+            },
+            "rv": {
+              "bySearch": 0,
+              "joined": 0,
+              "rows": 0
+            },
+            "unknown": 0
+          },
+          "tgu": {
+            "withDocuments": 7,
             "withTgu": 0
           }
         },
@@ -1101,7 +1103,7 @@
             "withTgu": 0
           }
         },
-        "rows": 7
+        "rows": 8
       }
     },
     "sbg": {
@@ -1241,36 +1243,36 @@
         "rows": 239
       },
       "read": true,
-      "rows": 770,
+      "rows": 771,
       "verordnung": {
         "closed": {
           "frist": {
             "deadline": 0,
             "deadlineFrom": 0,
-            "startedAt": 526
+            "startedAt": 529
           },
           "kundmachung": {
             "byLand": 0,
-            "bySearch": 479,
-            "found": 479,
+            "bySearch": 483,
+            "found": 483,
             "lgblSearch": {
-              "nicht-gefunden": 47
+              "nicht-gefunden": 46
             },
-            "notUnique": 224
+            "notUnique": 226
           },
           "oldest": {
             "deadline": null,
             "startedAt": "2017-11-13"
           },
-          "rows": 526,
+          "rows": 529,
           "stations": {
             "bgbl": {
-              "bySearch": 479,
+              "bySearch": 483,
               "joined": 0,
-              "rows": 479
+              "rows": 483
             },
             "none": 0,
-            "notFollowed": 47,
+            "notFollowed": 46,
             "parlament": {
               "bySearch": 0,
               "joined": 0,
@@ -1284,7 +1286,7 @@
             "unknown": 0
           },
           "tgu": {
-            "withDocuments": 526,
+            "withDocuments": 529,
             "withTgu": 8
           }
         },
@@ -1333,9 +1335,9 @@
         },
         "open": {
           "frist": {
-            "deadline": 5,
+            "deadline": 3,
             "deadlineFrom": 0,
-            "startedAt": 5
+            "startedAt": 3
           },
           "kundmachung": {
             "byLand": 0,
@@ -1345,10 +1347,10 @@
             "notUnique": 0
           },
           "oldest": {
-            "deadline": "2026-12-03",
-            "startedAt": "2026-11-05"
+            "deadline": "2026-12-14",
+            "startedAt": "2026-11-16"
           },
-          "rows": 5,
+          "rows": 3,
           "stations": {
             "bgbl": {
               "bySearch": 0,
@@ -1356,7 +1358,7 @@
               "rows": 0
             },
             "none": 0,
-            "notFollowed": 5,
+            "notFollowed": 3,
             "parlament": {
               "bySearch": 0,
               "joined": 0,
@@ -1370,15 +1372,282 @@
             "unknown": 0
           },
           "tgu": {
-            "withDocuments": 5,
+            "withDocuments": 3,
             "withTgu": 0
           }
         },
-        "rows": 531
+        "rows": 532
       }
     },
     "stmk": {
-      "read": false
+      "gesetz": {
+        "closed": {
+          "frist": {
+            "deadline": 175,
+            "deadlineFrom": 0,
+            "startedAt": 175
+          },
+          "kundmachung": {
+            "byLand": 0,
+            "bySearch": 147,
+            "found": 147,
+            "lgblSearch": {
+              "nicht-gefunden": 28
+            },
+            "notUnique": 28
+          },
+          "oldest": {
+            "deadline": "2017-12-20",
+            "startedAt": "2017-11-21"
+          },
+          "rows": 175,
+          "stations": {
+            "bgbl": {
+              "bySearch": 147,
+              "joined": 0,
+              "rows": 147
+            },
+            "none": 0,
+            "notFollowed": 28,
+            "parlament": {
+              "bySearch": 0,
+              "joined": 0,
+              "rows": 0
+            },
+            "rv": {
+              "bySearch": 0,
+              "joined": 0,
+              "rows": 0
+            },
+            "unknown": 0
+          },
+          "tgu": {
+            "withDocuments": 175,
+            "withTgu": 135
+          }
+        },
+        "fristUnknown": {
+          "frist": {
+            "deadline": 0,
+            "deadlineFrom": 0,
+            "startedAt": 0
+          },
+          "kundmachung": {
+            "byLand": 0,
+            "bySearch": 0,
+            "found": 0,
+            "lgblSearch": {},
+            "notUnique": 0
+          },
+          "oldest": {
+            "deadline": null,
+            "startedAt": null
+          },
+          "rows": 0,
+          "stations": {
+            "bgbl": {
+              "bySearch": 0,
+              "joined": 0,
+              "rows": 0
+            },
+            "none": 0,
+            "notFollowed": 0,
+            "parlament": {
+              "bySearch": 0,
+              "joined": 0,
+              "rows": 0
+            },
+            "rv": {
+              "bySearch": 0,
+              "joined": 0,
+              "rows": 0
+            },
+            "unknown": 0
+          },
+          "tgu": {
+            "withDocuments": 0,
+            "withTgu": 0
+          }
+        },
+        "open": {
+          "frist": {
+            "deadline": 1,
+            "deadlineFrom": 0,
+            "startedAt": 1
+          },
+          "kundmachung": {
+            "byLand": 0,
+            "bySearch": 0,
+            "found": 0,
+            "lgblSearch": {},
+            "notUnique": 0
+          },
+          "oldest": {
+            "deadline": "2027-01-08",
+            "startedAt": "2026-12-10"
+          },
+          "rows": 1,
+          "stations": {
+            "bgbl": {
+              "bySearch": 0,
+              "joined": 0,
+              "rows": 0
+            },
+            "none": 0,
+            "notFollowed": 1,
+            "parlament": {
+              "bySearch": 0,
+              "joined": 0,
+              "rows": 0
+            },
+            "rv": {
+              "bySearch": 0,
+              "joined": 0,
+              "rows": 0
+            },
+            "unknown": 0
+          },
+          "tgu": {
+            "withDocuments": 1,
+            "withTgu": 1
+          }
+        },
+        "rows": 176
+      },
+      "read": true,
+      "rows": 176,
+      "verordnung": {
+        "closed": {
+          "frist": {
+            "deadline": 0,
+            "deadlineFrom": 0,
+            "startedAt": 0
+          },
+          "kundmachung": {
+            "byLand": 0,
+            "bySearch": 0,
+            "found": 0,
+            "lgblSearch": {},
+            "notUnique": 0
+          },
+          "oldest": {
+            "deadline": null,
+            "startedAt": null
+          },
+          "rows": 0,
+          "stations": {
+            "bgbl": {
+              "bySearch": 0,
+              "joined": 0,
+              "rows": 0
+            },
+            "none": 0,
+            "notFollowed": 0,
+            "parlament": {
+              "bySearch": 0,
+              "joined": 0,
+              "rows": 0
+            },
+            "rv": {
+              "bySearch": 0,
+              "joined": 0,
+              "rows": 0
+            },
+            "unknown": 0
+          },
+          "tgu": {
+            "withDocuments": 0,
+            "withTgu": 0
+          }
+        },
+        "fristUnknown": {
+          "frist": {
+            "deadline": 0,
+            "deadlineFrom": 0,
+            "startedAt": 0
+          },
+          "kundmachung": {
+            "byLand": 0,
+            "bySearch": 0,
+            "found": 0,
+            "lgblSearch": {},
+            "notUnique": 0
+          },
+          "oldest": {
+            "deadline": null,
+            "startedAt": null
+          },
+          "rows": 0,
+          "stations": {
+            "bgbl": {
+              "bySearch": 0,
+              "joined": 0,
+              "rows": 0
+            },
+            "none": 0,
+            "notFollowed": 0,
+            "parlament": {
+              "bySearch": 0,
+              "joined": 0,
+              "rows": 0
+            },
+            "rv": {
+              "bySearch": 0,
+              "joined": 0,
+              "rows": 0
+            },
+            "unknown": 0
+          },
+          "tgu": {
+            "withDocuments": 0,
+            "withTgu": 0
+          }
+        },
+        "open": {
+          "frist": {
+            "deadline": 0,
+            "deadlineFrom": 0,
+            "startedAt": 0
+          },
+          "kundmachung": {
+            "byLand": 0,
+            "bySearch": 0,
+            "found": 0,
+            "lgblSearch": {},
+            "notUnique": 0
+          },
+          "oldest": {
+            "deadline": null,
+            "startedAt": null
+          },
+          "rows": 0,
+          "stations": {
+            "bgbl": {
+              "bySearch": 0,
+              "joined": 0,
+              "rows": 0
+            },
+            "none": 0,
+            "notFollowed": 0,
+            "parlament": {
+              "bySearch": 0,
+              "joined": 0,
+              "rows": 0
+            },
+            "rv": {
+              "bySearch": 0,
+              "joined": 0,
+              "rows": 0
+            },
+            "unknown": 0
+          },
+          "tgu": {
+            "withDocuments": 0,
+            "withTgu": 0
+          }
+        },
+        "rows": 0
+      }
     },
     "t": {
       "gesetz": {
@@ -1514,7 +1783,7 @@
         "rows": 1
       },
       "read": true,
-      "rows": 16,
+      "rows": 17,
       "verordnung": {
         "closed": {
           "frist": {
@@ -1563,14 +1832,14 @@
           "frist": {
             "deadline": 0,
             "deadlineFrom": 0,
-            "startedAt": 15
+            "startedAt": 16
           },
           "kundmachung": {
             "byLand": 0,
             "bySearch": 3,
             "found": 3,
             "lgblSearch": {
-              "nicht-gefunden": 12
+              "nicht-gefunden": 13
             },
             "notUnique": 0
           },
@@ -1578,7 +1847,7 @@
             "deadline": null,
             "startedAt": "2025-10-23"
           },
-          "rows": 15,
+          "rows": 16,
           "stations": {
             "bgbl": {
               "bySearch": 3,
@@ -1586,7 +1855,7 @@
               "rows": 3
             },
             "none": 0,
-            "notFollowed": 12,
+            "notFollowed": 13,
             "parlament": {
               "bySearch": 0,
               "joined": 0,
@@ -1600,7 +1869,7 @@
             "unknown": 0
           },
           "tgu": {
-            "withDocuments": 15,
+            "withDocuments": 16,
             "withTgu": 0
           }
         },
@@ -1647,7 +1916,7 @@
             "withTgu": 0
           }
         },
-        "rows": 15
+        "rows": 16
       }
     },
     "vbg": {
@@ -1752,7 +2021,7 @@
             "notUnique": 0
           },
           "oldest": {
-            "deadline": "2026-12-09",
+            "deadline": "2026-12-22",
             "startedAt": null
           },
           "rows": 3,
@@ -1922,24 +2191,24 @@
       "gesetz": {
         "closed": {
           "frist": {
-            "deadline": 1,
+            "deadline": 2,
             "deadlineFrom": 0,
-            "startedAt": 1
+            "startedAt": 2
           },
           "kundmachung": {
             "byLand": 0,
             "bySearch": 0,
             "found": 0,
             "lgblSearch": {
-              "nicht-gefunden": 1
+              "nicht-gefunden": 2
             },
             "notUnique": 0
           },
           "oldest": {
-            "deadline": "2026-11-06",
-            "startedAt": "2026-10-09"
+            "deadline": "2026-10-12",
+            "startedAt": "2026-10-01"
           },
-          "rows": 1,
+          "rows": 2,
           "stations": {
             "bgbl": {
               "bySearch": 0,
@@ -1947,7 +2216,7 @@
               "rows": 0
             },
             "none": 0,
-            "notFollowed": 1,
+            "notFollowed": 2,
             "parlament": {
               "bySearch": 0,
               "joined": 0,
@@ -1961,7 +2230,7 @@
             "unknown": 0
           },
           "tgu": {
-            "withDocuments": 1,
+            "withDocuments": 2,
             "withTgu": 0
           }
         },
@@ -2010,9 +2279,9 @@
         },
         "open": {
           "frist": {
-            "deadline": 0,
+            "deadline": 2,
             "deadlineFrom": 0,
-            "startedAt": 0
+            "startedAt": 2
           },
           "kundmachung": {
             "byLand": 0,
@@ -2022,10 +2291,10 @@
             "notUnique": 0
           },
           "oldest": {
-            "deadline": null,
-            "startedAt": null
+            "deadline": "2026-12-28",
+            "startedAt": "2026-12-09"
           },
-          "rows": 0,
+          "rows": 2,
           "stations": {
             "bgbl": {
               "bySearch": 0,
@@ -2033,7 +2302,7 @@
               "rows": 0
             },
             "none": 0,
-            "notFollowed": 0,
+            "notFollowed": 2,
             "parlament": {
               "bySearch": 0,
               "joined": 0,
@@ -2047,14 +2316,14 @@
             "unknown": 0
           },
           "tgu": {
-            "withDocuments": 0,
+            "withDocuments": 2,
             "withTgu": 0
           }
         },
-        "rows": 1
+        "rows": 4
       },
       "read": true,
-      "rows": 2,
+      "rows": 5,
       "verordnung": {
         "closed": {
           "frist": {
@@ -2191,5 +2460,5 @@
       }
     }
   },
-  "rows": 1625
+  "rows": 1812
 }

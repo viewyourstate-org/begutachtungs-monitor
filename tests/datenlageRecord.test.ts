@@ -3,7 +3,7 @@
  * its record (`shared/data/datenlage.json`) and the states `/datenlage`
  * keeps by hand (`shared/utils/datenlage.ts`), held against each other.
  *
- * THE FIGURES BELOW PIN THE RECORD OF 03.12.2026. A record regenerated
+ * THE FIGURES BELOW PIN THE RECORD OF 14.12.2026. A record regenerated
  * (`pnpm corpus:datenlage`) moves them on purpose: each moved number is
  * read against the answers and written here, never bent to pass. A rule of
  * the last block that fails on a new record says a state kept by hand no
@@ -150,7 +150,7 @@ const land = (code: LandCode): DatenlageLandCount => {
 const closedSum = (code: LandCode, pick: (g: DatenlageLandCount['gesetz']['closed']) => number) => pick(land(code).gesetz.closed) + pick(land(code).verordnung.closed)
 const openSum = (code: LandCode, pick: (g: DatenlageLandCount['gesetz']['open']) => number) => pick(land(code).gesetz.open) + pick(land(code).verordnung.open)
 
-describe('the record of 03.12.2026', () => {
+describe('the record of 14.12.2026', () => {
   it('has its shape: a day not in the future, the periods, every answer, every Land', () => {
     expect(r.date).toMatch(/^\d{4}-\d{2}-\d{2}$/)
     expect(r.gps.length).toBeGreaterThan(0)
@@ -174,47 +174,47 @@ describe('the record of 03.12.2026', () => {
   })
 
   it('holds the figures recounted from the four answers', () => {
-    expect(r.date).toBe('2026-12-03')
+    expect(r.date).toBe('2026-12-14')
     expect(r.gps).toEqual(['XXVI', 'XXVII', 'XXVIII'])
-    expect(r.rows).toBe(1625)
-    const perLand = { bgld: 585, ktn: 144, noe: 5, ooe: 100, sbg: 770, t: 16, vbg: 3, w: 2 }
+    expect(r.rows).toBe(1812)
+    const perLand = { bgld: 585, ktn: 151, noe: 2, ooe: 102, sbg: 771, stmk: 176, t: 17, vbg: 3, w: 5 }
     for (const [code, rows] of Object.entries(perLand)) expect(land(code as LandCode).rows, code).toBe(rows)
-    expect(r.lands.stmk).toEqual({ read: false })
 
     // Salzburg: the end of the Frist on open rows only.
-    expect(closedSum('sbg', (g) => g.rows)).toBe(764)
+    expect(closedSum('sbg', (g) => g.rows)).toBe(767)
     expect(closedSum('sbg', (g) => g.frist.deadline)).toBe(0)
-    expect(openSum('sbg', (g) => g.rows)).toBe(6)
-    expect(openSum('sbg', (g) => g.frist.deadline)).toBe(6)
+    expect(openSum('sbg', (g) => g.rows)).toBe(4)
+    expect(openSum('sbg', (g) => g.frist.deadline)).toBe(4)
 
-    // Kärnten's law drafts: neither start nor end once closed; its Verordnungen keep both.
+    // Kärnten's law drafts: no start once closed, the end only in the archive of 2021; its
+    // Verordnungen keep both.
     const ktn = land('ktn')
-    expect([ktn.gesetz.closed.rows, ktn.gesetz.closed.frist.deadline, ktn.gesetz.closed.frist.startedAt]).toEqual([116, 0, 0])
+    expect([ktn.gesetz.closed.rows, ktn.gesetz.closed.frist.deadline, ktn.gesetz.closed.frist.startedAt]).toEqual([123, 23, 0])
     expect([ktn.gesetz.open.rows, ktn.gesetz.open.frist.deadline]).toEqual([3, 3])
     expect([ktn.verordnung.closed.rows, ktn.verordnung.closed.frist.deadline, ktn.verordnung.closed.frist.startedAt]).toEqual([23, 23, 18])
 
     // The Kundmachung.
-    expect(closedSum('bgld', (g) => g.kundmachung.found)).toBe(507)
-    expect(closedSum('bgld', (g) => g.rows)).toBe(580)
-    expect(closedSum('bgld', (g) => g.kundmachung.bySearch)).toBe(507)
-    expect(closedSum('bgld', (g) => g.kundmachung.notUnique)).toBe(204)
-    expect(closedSum('sbg', (g) => g.kundmachung.found)).toBe(692)
-    expect(closedSum('sbg', (g) => g.kundmachung.bySearch)).toBe(692)
-    expect(closedSum('sbg', (g) => g.kundmachung.notUnique)).toBe(315)
-    expect(closedSum('ktn', (g) => g.rows)).toBe(139)
-    expect([ktn.gesetz.closed.kundmachung.found, ktn.verordnung.closed.kundmachung.found]).toEqual([91, 15])
-    expect(closedSum('ktn', (g) => g.kundmachung.bySearch)).toBe(106)
-    expect(closedSum('ktn', (g) => g.kundmachung.notUnique)).toBe(0)
+    expect(closedSum('bgld', (g) => g.kundmachung.found)).toBe(508)
+    expect(closedSum('bgld', (g) => g.rows)).toBe(583)
+    expect(closedSum('bgld', (g) => g.kundmachung.bySearch)).toBe(508)
+    expect(closedSum('bgld', (g) => g.kundmachung.notUnique)).toBe(203)
+    expect(closedSum('sbg', (g) => g.kundmachung.found)).toBe(696)
+    expect(closedSum('sbg', (g) => g.kundmachung.bySearch)).toBe(696)
+    expect(closedSum('sbg', (g) => g.kundmachung.notUnique)).toBe(317)
+    expect(closedSum('ktn', (g) => g.rows)).toBe(146)
+    expect([ktn.gesetz.closed.kundmachung.found, ktn.verordnung.closed.kundmachung.found]).toEqual([98, 15])
+    expect(closedSum('ktn', (g) => g.kundmachung.bySearch)).toBe(113)
+    expect(closedSum('ktn', (g) => g.kundmachung.notUnique)).toBe(3)
     expect(closedSum('ooe', (g) => g.kundmachung.found)).toBe(83)
     expect(closedSum('ooe', (g) => g.kundmachung.bySearch)).toBe(0)
     const t = land('t').verordnung
-    expect([t.rows, t.open.kundmachung.found + t.closed.kundmachung.found + t.fristUnknown.kundmachung.found]).toEqual([15, 3])
-    expect([closedSum('w', (g) => g.rows), closedSum('w', (g) => g.kundmachung.found)]).toEqual([2, 0])
+    expect([t.rows, t.open.kundmachung.found + t.closed.kundmachung.found + t.fristUnknown.kundmachung.found]).toEqual([16, 3])
+    expect([closedSum('w', (g) => g.rows), closedSum('w', (g) => g.kundmachung.found)]).toEqual([3, 0])
 
     // Kärnten's closed law drafts by furthest station.
     const s = ktn.gesetz.closed.stations
-    expect([s.bgbl.rows, s.rv.rows, s.rv.joined, s.parlament.rows, s.parlament.joined]).toEqual([91, 15, 15, 9, 9])
-    expect(s.notFollowed + s.none + s.unknown).toBe(1)
+    expect([s.bgbl.rows, s.rv.rows, s.rv.joined, s.parlament.rows, s.parlament.joined]).toEqual([98, 15, 15, 7, 7])
+    expect(s.notFollowed + s.none + s.unknown).toBe(3)
 
     // Vorarlberg: three drafts, each with its Textgegenüberstellung.
     const vbg = land('vbg')
@@ -237,24 +237,24 @@ describe('the counts at their cells', () => {
   it('composes the link figures from the record, today\'s in these words', () => {
     expect(datenlageLinkFigures().map(line)).toEqual([
       'bund · kundmachung: Zu 263 fand der Monitor die Kundmachung. — 304 Verordnungsentwürfe seit 2024, 14.11.2026',
-      'bgld · kundmachung: Zu 507 fand der Monitor die Kundmachung; bei 204 gab es mehr als einen Kandidaten. — 580 abgeschlossene Entwürfe, 03.12.2026',
+      'bgld · kundmachung: Zu 508 fand der Monitor die Kundmachung; bei 203 gab es mehr als einen Kandidaten. — 583 abgeschlossene Entwürfe, 14.12.2026',
       'ktn · way: Zu 108 fand der Monitor Regierungsvorlage und Beschluss. — 135 Entwürfe seit 2021, 23.10.2026',
-      'ktn · kundmachung: Zu 106 fand der Monitor die Kundmachung, jedes Mal mit einem einzigen Kandidaten. — 139 abgeschlossene Entwürfe, 03.12.2026',
-      'sbg · kundmachung: Zu 692 fand der Monitor die Kundmachung; bei 315 gab es mehr als einen Kandidaten. — 764 abgeschlossene Entwürfe, 03.12.2026',
-      'stmk · kundmachung: Gerade nicht abrufbar: die Liste des Landes, als am 03.12.2026 gezählt wurde. — abgeschlossene Entwürfe, 03.12.2026',
-      't · kundmachung: Zu 3 fand der Monitor die Kundmachung. — 15 Verordnungsentwürfe, 03.12.2026',
-      'w · kundmachung: Zu keinem fand der Monitor eine Kundmachung. — 2 abgeschlossene Entwürfe, 03.12.2026',
+      'ktn · kundmachung: Zu 113 fand der Monitor die Kundmachung; bei 3 gab es mehr als einen Kandidaten. — 146 abgeschlossene Entwürfe, 14.12.2026',
+      'sbg · kundmachung: Zu 696 fand der Monitor die Kundmachung; bei 317 gab es mehr als einen Kandidaten. — 767 abgeschlossene Entwürfe, 14.12.2026',
+      'stmk · kundmachung: Zu 147 fand der Monitor die Kundmachung; bei 28 gab es mehr als einen Kandidaten. — 175 abgeschlossene Entwürfe, 14.12.2026',
+      't · kundmachung: Zu 3 fand der Monitor die Kundmachung. — 16 Verordnungsentwürfe, 14.12.2026',
+      'w · kundmachung: Zu keinem fand der Monitor eine Kundmachung. — 3 abgeschlossene Entwürfe, 14.12.2026',
     ])
     for (const f of datenlageLinkFigures()) expect(DATENLAGE_FIGURES, `${f.source} · ${f.step}`).toContainEqual(f)
   })
 
   it('composes the dropped Frist from the record: Kärnten\'s Gesetzesentwürfe first at the cell, then the Verordnungsentwürfe; Salzburg\'s all', () => {
     expect(figuresAt('ktn', 'frist').map(line)).toEqual([
-      'ktn · frist: Von 116 abgeschlossenen trägt keiner das Ende der Frist, von 3 laufenden tragen es alle. — 119 Gesetzesentwürfe in den Zeiträumen der XXVI. bis XXVIII. Gesetzgebungsperiode, 03.12.2026',
-      'ktn · frist: Die Frist steht bei 14 auf der Seite, bei 11 ist sie aus dem Anschreiben gerechnet. — 25 Verordnungsentwürfe, 03.12.2026',
+      'ktn · frist: Von 123 abgeschlossenen tragen 23 das Ende der Frist, von 3 laufenden alle. — 126 Gesetzesentwürfe in den Zeiträumen der XXVI. bis XXVIII. Gesetzgebungsperiode, 14.12.2026',
+      'ktn · frist: Die Frist steht bei 14 auf der Seite, bei 11 ist sie aus dem Anschreiben gerechnet. — 25 Verordnungsentwürfe, 14.12.2026',
     ])
     expect(figuresAt('sbg', 'frist').map(line)).toEqual([
-      'sbg · frist: Von 764 abgeschlossenen trägt keiner das Ende der Frist, von 6 laufenden tragen es alle. — 770 Entwürfe in den Zeiträumen der XXVI. bis XXVIII. Gesetzgebungsperiode, 03.12.2026',
+      'sbg · frist: Von 767 abgeschlossenen trägt keiner das Ende der Frist, von 4 laufenden tragen es alle. — 771 Entwürfe in den Zeiträumen der XXVI. bis XXVIII. Gesetzgebungsperiode, 14.12.2026',
     ])
   })
 
@@ -280,10 +280,10 @@ describe('the counts at their cells', () => {
     bgld.gesetz.closed.kundmachung.bySearch += 1000
     bgld.gesetz.closed.kundmachung.notUnique = 0
     bgld.verordnung.closed.kundmachung.notUnique = 0
-    expect(kundmachungFigure('bgld', moved).text).toBe('Zu 1.507 fand der Monitor die Kundmachung, jedes Mal mit einem einzigen Kandidaten.')
+    expect(kundmachungFigure('bgld', moved).text).toBe('Zu 1.508 fand der Monitor die Kundmachung, jedes Mal mit einem einzigen Kandidaten.')
     // A find from the Land's own record had no candidates: the clause goes.
     bgld.gesetz.closed.kundmachung.bySearch -= 1
-    expect(kundmachungFigure('bgld', moved).text).toBe('Zu 1.507 fand der Monitor die Kundmachung.')
+    expect(kundmachungFigure('bgld', moved).text).toBe('Zu 1.508 fand der Monitor die Kundmachung.')
     // One find is „einem", one closed draft „1 abgeschlossener Entwurf".
     const w = moved.lands.w as DatenlageLandCount
     w.gesetz.closed.kundmachung.found = 1
@@ -294,7 +294,7 @@ describe('the counts at their cells', () => {
     w.verordnung.closed.kundmachung.notUnique = 0
     w.verordnung.closed.rows = 0
     w.gesetz.closed.rows = 1
-    expect(kundmachungFigure('w', moved)).toEqual({ text: 'Zu einem fand der Monitor die Kundmachung, jedes Mal mit einem einzigen Kandidaten.', population: '1 abgeschlossener Entwurf', date: '03.12.2026' })
+    expect(kundmachungFigure('w', moved)).toEqual({ text: 'Zu einem fand der Monitor die Kundmachung, jedes Mal mit einem einzigen Kandidaten.', population: '1 abgeschlossener Entwurf', date: '14.12.2026' })
     const t = moved.lands.t as DatenlageLandCount
     for (const g of [t.verordnung.open, t.verordnung.closed, t.verordnung.fristUnknown]) g.kundmachung.found = 0
     expect(verordnungKundmachungFigure('t', moved).text).toBe('Zu keinem fand der Monitor eine Kundmachung.')
@@ -311,9 +311,9 @@ describe('the counts at their cells', () => {
     const moved = structuredClone(r) as DatenlageRecord
     const g = (moved.lands.sbg as DatenlageLandCount).gesetz
     g.closed.frist.deadline = 1
-    expect(deadlineDroppedFigure('sbg', ['gesetz', 'verordnung'], moved).text).toBe('Von 764 abgeschlossenen trägt 1 das Ende der Frist, von 6 laufenden tragen es alle.')
+    expect(deadlineDroppedFigure('sbg', ['gesetz', 'verordnung'], moved).text).toBe('Von 767 abgeschlossenen trägt 1 das Ende der Frist, von 4 laufenden tragen es alle.')
     g.closed.frist.deadline = 5
-    expect(deadlineDroppedFigure('sbg', ['gesetz', 'verordnung'], moved).text).toBe('Von 764 abgeschlossenen tragen 5 das Ende der Frist, von 6 laufenden alle.')
+    expect(deadlineDroppedFigure('sbg', ['gesetz', 'verordnung'], moved).text).toBe('Von 767 abgeschlossenen tragen 5 das Ende der Frist, von 4 laufenden alle.')
   })
 
   it('says „alle" only of more than one, and gives each half the verb its number takes', () => {
@@ -364,7 +364,7 @@ describe('Kärnten\'s Frist of its Verordnungsentwürfe, from the record', () =>
       step: 'frist',
       text: 'Die Frist steht bei 14 auf der Seite, bei 11 ist sie aus dem Anschreiben gerechnet.',
       population: '25 Verordnungsentwürfe',
-      date: '03.12.2026',
+      date: '14.12.2026',
     }])
     const v = land('ktn').verordnung
     const all = [v.open, v.closed, v.fristUnknown]
@@ -395,7 +395,7 @@ describe('Salzburg\'s Textgegenüberstellung of its Gesetzesentwürfe, from the 
       step: 'tgu',
       text: '93 haben eine Textgegenüberstellung (39 %).',
       population: '239 Gesetzesentwürfe in den Zeiträumen der XXVI. bis XXVIII. Gesetzgebungsperiode',
-      date: '03.12.2026',
+      date: '14.12.2026',
     }])
     const g = land('sbg').gesetz
     expect(g.rows).toBe(239)
@@ -518,18 +518,21 @@ describe('the states kept by hand, against the record', () => {
 
   /* The two figures of the dropped Frist (`deadlineDroppedFigure`, two rows
    * of „Was wieder verschwindet" until 04.12.2026): the field stands on
-   * every open row and on no closed one. The count shows the list drops
-   * it; that the Land drops it, and not the monitor's reading of the
+   * every open row and on not every closed one. The count shows the list
+   * drops it; that the Land drops it, and not the monitor's reading of the
    * archive, rests on the reader's source (the archive page carries no
-   * such field). */
-  it('the dropped Frist: the end of the Frist stands on every open row and on no closed one', () => {
+   * such field). Salzburg drops it on every closed row; Kärnten keeps it
+   * in its archive of 2021 („Begutachtungsfrist: 16.12.2021", read since
+   * 14.12.2026), which the cell names. */
+  it('the dropped Frist: the end of the Frist stands on every open row and not on every closed one', () => {
     const cases: [LandCode, ('gesetz' | 'verordnung')[]][] = [['ktn', ['gesetz']], ['sbg', ['gesetz', 'verordnung']]]
     for (const [code, ks] of cases) {
       if (!r.lands[code].read) continue
       const c = r.lands[code] as DatenlageLandCount
       for (const kind of ks) {
         expect(c[kind].open.frist.deadline, `${code} ${kind} open`).toBe(c[kind].open.rows)
-        expect(c[kind].closed.frist.deadline, `${code} ${kind} closed`).toBe(0)
+        expect(c[kind].closed.frist.deadline, `${code} ${kind} closed`).toBeLessThan(c[kind].closed.rows)
+        if (code === 'sbg') expect(c[kind].closed.frist.deadline, `${code} ${kind} closed`).toBe(0)
       }
     }
   })
