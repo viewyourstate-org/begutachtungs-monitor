@@ -25,7 +25,7 @@ import { LEVEL_LABEL_DE } from './levels'
 /* ------------------------------------------------------------------ */
 
 /**
- * The monitor's own lists of the Länder, counted on one day (03.12.2026):
+ * The monitor's own lists of the Länder, counted on one day (the record's `date`):
  * `shared/data/datenlage.json`, written by `pnpm corpus:datenlage` from
  * saved answers of `/api/laender`, never by hand. Figures at the cells read
  * it: the links the monitor makes itself, and the end of the Frist a Land
@@ -57,7 +57,7 @@ function sumOf(c: DatenlageLandCount, kinds: readonly ('gesetz' | 'verordnung')[
 /**
  * A Land the answers of the record's day could not read, as a gap sentence
  * (`gaps.ts`): „Gerade nicht abrufbar: die Liste des Landes, als am
- * 03.12.2026 gezählt wurde." Never a zero.
+ * <date> gezählt wurde." Never a zero.
  */
 function unreadDe(r: DatenlageRecord): string {
   return gapDe('unavailable', `die Liste des Landes, als am ${formatDateDe(r.date)} gezählt wurde.`)
@@ -127,8 +127,9 @@ function carryDe(count: number): string {
 /**
  * The end of the Frist on closed and open rows, as a figure at the Land's
  * cell „Frist": a Land that names it while the Begutachtung runs and drops
- * it once it is over. `kinds` is what the figure speaks of: Kärnten's
- * Gesetzesentwürfe, all of Salzburg's.
+ * it once it is over, on every closed row (Salzburg) or on all but an
+ * older archive (Kärnten's of 2021). `kinds` is what the figure speaks of:
+ * Kärnten's Gesetzesentwürfe, all of Salzburg's.
  */
 export function deadlineDroppedFigure(land: LandCode, kinds: readonly ('gesetz' | 'verordnung')[], r: DatenlageRecord = DATENLAGE_COUNT): FigureWords {
   const date = formatDateDe(r.date)
@@ -337,7 +338,7 @@ export const DATENLAGE_FIGURES: readonly DatenlageFigure[] = [
     population: '489 Landesentwürfe der XXVIII. Gesetzgebungsperiode',
     date: '04.11.2026',
   },
-  // The end of the Frist Kärnten drops, of its Gesetzesentwürfe, first at the cell; then the
+  // The end of the Frist Kärnten drops after 2021, of its Gesetzesentwürfe, first at the cell; then the
   // Verordnungsentwürfe's.
   { source: 'ktn', step: 'frist', ...deadlineDroppedFigure('ktn', ['gesetz']) },
   // The count of 03.12.2026; laender-luecken.md (table, „Verordnungen", and §6d) has 14 on

@@ -224,8 +224,8 @@ skill. What an entry holds, and the other areas: `docs/decisions.md`.
   the deployed site's lists, not the checkout. The figures at the cells
   compose from it what it counts: how often the monitor's search found a
   Land's Kundmachung (`kundmachungFigure`, `verordnungKundmachungFigure`)
-  and the end of the Frist Kärnten and Salzburg drop
-  (`deadlineDroppedFigure`), so no such figure is typed and each stands
+  and the end of the Frist Kärnten (after its archive of 2021) and
+  Salzburg drop (`deadlineDroppedFigure`), so no such figure is typed and each stands
   once. The two tables „Was der Monitor selbst erschließt" and „Was wieder
   verschwindet" composed them from 03.12.2026 to 04.12.2026.
 - **The states kept by hand are held against that record, one rule per case

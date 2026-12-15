@@ -531,9 +531,15 @@ describe('the states kept by hand, against the record', () => {
       const c = r.lands[code] as DatenlageLandCount
       for (const kind of ks) {
         expect(c[kind].open.frist.deadline, `${code} ${kind} open`).toBe(c[kind].open.rows)
-        expect(c[kind].closed.frist.deadline, `${code} ${kind} closed`).toBeLessThan(c[kind].closed.rows)
         if (code === 'sbg') expect(c[kind].closed.frist.deadline, `${code} ${kind} closed`).toBe(0)
       }
+    }
+    // Kärnten: the end on some closed rows, the oldest from the archive of 2021, never on all.
+    if (r.lands.ktn.read) {
+      const closed = (r.lands.ktn as DatenlageLandCount).gesetz.closed
+      expect(closed.frist.deadline, 'ktn gesetz closed').toBeGreaterThan(0)
+      expect(closed.frist.deadline, 'ktn gesetz closed').toBeLessThan(closed.rows)
+      expect(closed.oldest.deadline?.slice(0, 4), 'ktn gesetz closed, oldest end').toBe('2021')
     }
   })
 })

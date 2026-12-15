@@ -37,7 +37,7 @@
  * RIS Begut, §2c Textgegenüberstellung, §2d Vorblatt and Cellar, §3 the
  * chain) and from the explanations on /so-funktionierts as of 14.11.2026.
  *
- * A count of the monitor's own lists checks the states (03.12.2026,
+ * A count of the monitor's own lists checks the states (since 03.12.2026,
  * `DATENLAGE_COUNT`, `shared/data/datenlage.json`): `tests/datenlageRecord.test.ts`
  * holds each state a list count can decide against it, and figures at the
  * cells are composed from it. It decides none at „Abstimmung"
@@ -394,11 +394,11 @@ const LAND_STATE: Record<LandCode, Record<CoverageRow, StateAndText>> = {
   },
   ktn: {
     // 30 drafts on the page of Verordnungsentwürfe on 14.12.2026; 25 in the count of
-    // 03.12.2026.
+    // 14.12.2026 (periods XXVI–XXVIII).
     verordnungen: ['published'],
     // 14.12.2026: the page of 2021 names the end of the Frist („Begutachtungsfrist:
-    // 16.12.2021", 26 times, the fixture of 23.10.2026 too); those of 2022 to 2026 name no
-    // date. Beginn on none.
+    // 16.12.2021"; 23 of the 25 entries of the fixture of 23.10.2026, 23 closed rows in the
+    // count of 14.12.2026); those of 2022 to 2026 name no date. Beginn on none.
     archive: ['partial', 'seit 2021; das Archiv nennt keinen Beginn, das Ende der Frist nur für 2021'],
     // The Frist the monitor reckons: `deadlineFrom`, Kärnten's figure at this cell. The count
     // of the dropped end stands beside the first clause (`deadlineDroppedFigure`).
@@ -427,13 +427,13 @@ const LAND_STATE: Record<LandCode, Record<CoverageRow, StateAndText>> = {
     statements: ['published', R.afterFrist],
   },
   noe: {
-    // Both running drafts on 14.12.2026 are Verordnungen; 5 in the count of 03.12.2026.
+    // Both running drafts on 14.12.2026 are Verordnungen; 2 in the count of 14.12.2026.
     verordnungen: ['published'],
     // Read 14.12.2026: the list holds the running drafts only, no archive or closed section;
     // the Land's own page says the drafts go to the Landtag after the Begutachtung.
     archive: ['none', R.gone],
-    // Both draft pages of 14.12.2026 name the end only („Bürgerbegutachtung bis 31.12.2026“); 5
-    // of 5 rows without a start (03.12.2026).
+    // Both draft pages of 14.12.2026 name the end only („Bürgerbegutachtung bis 31.12.2026“); 2
+    // of 2 rows without a start (count of 14.12.2026).
     frist: ['partial', R.noStart],
     // The Landtag keeps the Vorlage a draft becomes, with its steps (Ltg.-1056/XX-2026, read
     // 14.12.2026); it names no draft, and the Land's page names no Vorlage. A tie the source
@@ -481,8 +481,8 @@ const LAND_STATE: Record<LandCode, Record<CoverageRow, StateAndText>> = {
     // „Antrag angenommen“ and LGBl; of the 88 the live list holds, 83 kundgemacht, 3 in the
     // Landtag, 2 at the Vorlage.
     way: ['published'],
-    // Gesetze: 83 of 91 closed from the Landtag's record; Verordnungen: none named, 0 of 6
-    // closed found (count of 03.12.2026).
+    // Gesetze: 83 of 91 closed from the Landtag's record; Verordnungen: none named, 0 of 7
+    // closed found (count of 14.12.2026).
     kundmachung: ['partial', R.lawsByLandtag],
     // The rule of 14.12.2026 (ui.md): of the 61 amending Gesetzesentwürfe the monitor holds, 55
     // carry one; 6 do not, among them the Feuerwehrgesetz-Novelle 2023 (ooe-2023-16039, four
@@ -500,8 +500,8 @@ const LAND_STATE: Record<LandCode, Record<CoverageRow, StateAndText>> = {
     verordnungen: ['published'],
     // The register of Gesetzesentwürfe: 842 rows since 20.07.2004 (14.12.2026).
     archive: ['published', 'seit 2004'],
-    // The register's columns are Titel, Datum, Dokumente: 0 of 764 closed rows carry the end
-    // (count of 03.12.2026, the register of 14.12.2026).
+    // The register's columns are Titel, Datum, Dokumente: 0 of 767 closed rows carry the end
+    // (count of 14.12.2026, the register of 14.12.2026).
     frist: ['partial', 'solange sie läuft; bei abgeschlossenen nur noch der Beginn'],
     // Read 14.12.2026: neither lists nor register name a Vorlage or an LGBl; RIS's LgblAuth
     // names the Vorlage (Nr. 5/2026: Beilage 97), only once promulgated.
@@ -559,7 +559,7 @@ const LAND_STATE: Record<LandCode, Record<CoverageRow, StateAndText>> = {
     // The list of 14.12.2026 holds one entry, and no archive page exists; a Gegenstand opens at
     // its address once its number is known.
     archive: ['partial', 'die Liste hält einen Entwurf nur einige Wochen; der Landtag führt ihn nur hinter einem Suchformular'],
-    // 15 of 15 Verordnungsentwürfe without a Frist (count of 03.12.2026).
+    // 16 of 16 Verordnungsentwürfe without a Frist (count of 14.12.2026).
     frist: ['partial', 'Verordnungsentwürfe ohne Frist'],
     // 135/2026 read on 14.12.2026: Vorlage, „Annahme Ausschuss“, „Annahme Landtag“ and LGBl.
     // Nr. 39/2026 in its own fields.
@@ -626,8 +626,8 @@ const LAND_STATE: Record<LandCode, Record<CoverageRow, StateAndText>> = {
     frist: ['published'],
     // Read 14.12.2026: the page names no Vorlage and no Beschluss for any of its five entries.
     way: ['none', 'das Land nennt die Vorlage nicht, und der Entwurf geht vom Netz'],
-    // Read 14.12.2026: the page names no LGBl; the title search found none for the two closed
-    // entries.
+    // Read 14.12.2026: the page names no LGBl; the title search found none for the three closed
+    // entries (two Gesetzesentwürfe, one Verordnungsentwurf; count of 14.12.2026).
     kundmachung: ['derived', R.byTitle],
     // Inside the draft's PDF, two columns: 2026009 and 2026007 (14.12.2026).
     tgu: ['published'],
