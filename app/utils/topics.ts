@@ -212,8 +212,8 @@ function openRowsDe(n: number): string {
 }
 
 export const BUND_TOPICS_DE = {
-  /** The button that opens the chips (15.12.2026): the action, not a filter's state — nothing is filtered here. */
-  button: 'Nach Thema',
+  /** The toggle that opens the chips (15.12.2026): what opening does, as „Alle N Gesetze anzeigen" — not a filter's state, nothing is filtered here. */
+  button: 'Themen anzeigen',
   /** The panel opened before every source answered. */
   loading: 'Die Themen werden noch geladen …',
   /** The chips' name for a screen reader. */

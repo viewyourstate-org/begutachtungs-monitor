@@ -617,8 +617,9 @@ filters and spans, the homepage and the site search. What an entry holds, and th
 - **`/bund` links the topics of everything open for a Stellungnahme**
   (maintainer, 15.12.2026; `TopicChoiceLinks`, `stellungTopicsOf`,
   `bundTopicLinks`). Directly under the sentence of „Stellung nehmen",
-  above its three stations, behind one button „Nach Thema", closed at every
-  width (maintainer, the same day): a chip per topic with how many rows carry it,
+  above its three stations, behind one toggle „Themen anzeigen", closed at every
+  width (maintainer, the same day; the house's quiet `Disclosure`, after an
+  outlined button read as a form's dropdown): a chip per topic with how many rows carry it,
   „Noch ohne Thema" last while one is untagged, each a link to the list
   under „Stellungnahme möglich" and „Alle" with that topic
   (`/bund/entwuerfe?status=open&thema=…`, no period, as the block's
