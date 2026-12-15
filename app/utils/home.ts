@@ -65,7 +65,7 @@ export const HOME_DE = {
   /** The shared preview's title: the name, then the promise. */
   ogTitle: 'Begutachtungs-Monitor – wo Sie bei Gesetzen mitreden können',
   description:
-    'Wo Sie bei Gesetzen mitreden können – Begutachtungen von Bund und Ländern, Regierungsvorlagen, Anliegen an den Bund, die EU – und was aus jedem Entwurf wurde.',
+    `Wo Sie in ${EU_MEMBER_STATE_NAME_DE} bei Gesetzen mitreden können – Begutachtungen von Bund und Ländern, Regierungsvorlagen, Anliegen an den Bund, die EU – und was aus jedem Entwurf wurde.`,
   /**
    * The h1 in two lines (11.12.2026), one element, so a screen reader and
    * a search engine read the whole sentence: the promise, and under it,
@@ -74,11 +74,15 @@ export const HOME_DE = {
   h1: { promise: 'Wo Sie bei Gesetzen mitreden können', more: 'Und was daraus wird' },
   /** The lede, one sentence: who may take part (14.11.2026). */
   lede: 'Eine Stellungnahme abgeben kann jede und jeder, ohne Organisation, juristische Ausbildung oder bestimmte Form.',
-  /** Under each level's name, what is behind it: its page's parts. */
+  /**
+   * Under each level's name, what is behind it. Bund and Länder open
+   * with whom their laws bind (15.12.2026): „Bund" alone tells a reader
+   * new to it nothing, and the country is named where a reader chooses.
+   */
   tiles: {
     eu: `Vorhaben der Kommission, Bürgerinitiativen, EU-Recht in ${EU_MEMBER_STATE_NAME_DE}`,
-    bund: 'Entwürfe der Ministerien, Stellungnahmen bis ins Parlament, Anliegen an den Bund',
-    laender: 'Entwürfe der neun Länder und was aus ihnen wurde',
+    bund: `Gesetze für ganz ${EU_MEMBER_STATE_NAME_DE}: Entwürfe der Ministerien und was aus ihnen wurde`,
+    laender: 'Gesetze für ein Land: Entwürfe der neun Länder und was aus ihnen wurde',
   } satisfies Record<SiteLevel, string>,
 } as const
 
