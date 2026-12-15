@@ -245,7 +245,13 @@ filters and spans, the homepage and the site search. What an entry holds, and th
   tile is one link: its name, an `h2` in the heading serif and link blue
   with an arrow, stretched over the tile (`::after`), so the sentence and
   the count lie under it and the link's name stays the level's. Under the
-  name a sentence on the level page's parts, at the foot what is open
+  name a sentence on the level page's parts; Bund and Länder open it with
+  whom their laws bind, „Gesetze für ganz Österreich" and „Gesetze für ein
+  Land" (maintainer, 15.12.2026: „Bund" alone tells a reader new to it
+  nothing, and the country is named where a reader chooses; the country
+  from `EU_MEMBER_STATE_NAME_DE`), and then name only the drafts, since
+  the page shows its other parts. The description for search engines
+  names the country too. At the foot what is open
   there now, as the lists' chip. From `md` the tiles share their rows
   (`subgrid`), so the three counts stand on one line whatever the
   sentences' length; a note (a Land not read, the RIS half) stands under
