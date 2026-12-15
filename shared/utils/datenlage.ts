@@ -543,7 +543,12 @@ const LAND_STATE: Record<LandCode, Record<CoverageRow, StateAndText>> = {
     kundmachung: ['derived', R.byTitle],
     // Both forms seen: one text with the changes in colour (eight documents, 24.11.2026) and two
     // columns as the Bund's, the changes marked in yellow (two of 2025 and 2026, 14.12.2026).
-    tgu: ['publishedNone', `zweispaltig wie beim Bund oder ${R.oneTextColoured}`],
+    // The rule of 14.12.2026 (ui.md): 40 of the 176 Gesetzesentwürfe in the count of 14.12.2026
+    // list no document titled as one; the Hundeabgabegesetz-Novelle of 2026
+    // (stmk-659d60a8-5e85-4817-b362-1d23d5ebf61e) amends by instructions only, and neither its
+    // Entwurf nor its Erläuterungen (three pages each) hold a comparison in either form
+    // (15.12.2026).
+    tgu: ['partialNone', `nicht jedem ändernden Gesetzesentwurf beigelegt; zweispaltig wie beim Bund oder ${R.oneTextColoured}`],
     // datenlage-pruefung.md, „Erhebung 04.12.2026" 2: the Landesgesetzblatt's text is in RIS for
     // 438 of 438 laws, no law carries a „Material" attachment there; whether the Landtag's
     // system holds Vorlage and Beschluss with their text stays open (403). The Steiermark is not

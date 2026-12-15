@@ -869,3 +869,23 @@ Oberösterreich 9, Salzburg 11 (davon RIS 2), Steiermark 6 an die
 Schnittstelle, 1 `robots.txt` (`www.verwaltung.steiermark.at`), 4 an das RIS, Tirol 9 (Landtagsevidenz 2,
 `data.gv.at` 3), Vorarlberg 13, Wien 7, Bund 4 (Parlament 2, RIS 2). Keine
 403, keine Sperre.
+
+## Nachprüfung 15.12.2026: Steiermarks Textgegenüberstellung
+
+Die Zählung vom 14.12.2026 las Steiermark zum ersten Mal: 136 von 176
+Gesetzesentwürfen führen ein Dokument, dessen Titel eine
+Textgegenüberstellung nennt; 40 keines, 12 davon nach dem Titel ändernd.
+Ein fehlender Titel belegt noch keine Lücke, weil Steiermarks zweite Form,
+ein Text in einer Spalte mit farbig markierten Änderungen, im Entwurf
+selbst stehen kann. Geöffnet wurde deshalb ein ändernder Entwurf: die
+Novelle des Hundeabgabegesetzes 2013 (Begutachtung ab 29.09.2026,
+`stmk-659d60a8-5e85-4817-b362-1d23d5ebf61e`). Ihr Entwurf (drei Seiten)
+ändert nur durch Anweisungen („wird wie folgt geändert", achtmal
+„lautet:", dreizehnmal „ersetzt"), ohne Text in einer Spalte; ihre
+Erläuterungen (drei Seiten) enthalten keine Gegenüberstellung. Nach der
+Regel vom 14.12.2026 ist die Zelle damit „teilweise", mit beiden Formen in
+den Worten.
+
+Anfragen: 4 an Steiermarks Schnittstelle über `stmkDocumentBytes` (je
+Dokument die Antwort des Entwurfs und die Beilage), 10 Sekunden Abstand
+(`STMK_PACER`), kein Stellungnahmetext. Keine 403.
