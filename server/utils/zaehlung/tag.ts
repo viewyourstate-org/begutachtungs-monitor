@@ -4,9 +4,11 @@
  * time finer than the day. The one time a day carries is `stand`, when it was last written;
  * `/zugriffe` prints the newest, and `/datenschutz#zaehlung` says so (05.12.2026).
  *
- * `aufrufe` counts readers, `bots` the requests `istBot` attributed to
+ * `aufrufe` counts readers, `bots` the requests `programmArt` attributed to
  * programs — the two never overlap, so their sum is every counted request.
+ * `programme` splits the day's `bots` by kind of program.
  */
+import type { ProgrammSchluessel } from '#shared/utils/programme'
 import type { AbonnentenLautDienst } from './bots'
 import type { Klasse, Treffer } from './klassen'
 
@@ -37,6 +39,12 @@ export interface Tagesstand {
    * the largest figure would take the one forged (13.12.2026, maintainer).
    */
   abonnenten: Record<string, number[]>
+  /**
+   * The `bots` requests again, by the kind of program its user agent claims
+   * (`programmArt`, 15.12.2026): a key of `shared/utils/programme.ts`. Null
+   * in a day file written before: those days hold the program total alone.
+   */
+  programme: Record<string, number> | null
   /** Readers' visits by referring host; bots carry none. */
   herkunft: Record<string, number>
   /** When the day was last written, ISO; null while it has never been. */
@@ -60,12 +68,13 @@ export function istTag(tag: string): boolean {
 }
 
 export function leererTag(tag: string): Tagesstand {
-  return { tag, seiten: {}, laender: {}, abos: {}, abonnenten: {}, herkunft: {}, stand: null }
+  return { tag, seiten: {}, laender: {}, abos: {}, abonnenten: {}, programme: {}, herkunft: {}, stand: null }
 }
 
 export interface Erfassung extends Treffer {
-  bot: boolean
-  /** The referring host (`herkunftHost`), or null. Ignored for bots. */
+  /** The program the request came from (`programmArt`), or null for a reader. */
+  programm: ProgrammSchluessel | null
+  /** The referring host (`herkunftHost`), or null. Ignored for programs. */
   herkunft: string | null
   /** The subscription key of a feed or calendar fetch (`aboSchluessel`), or null. */
   abo?: string | null
@@ -110,7 +119,7 @@ export function angabeDesTages(angaben: readonly number[]): number | null {
 
 /** Counts one request into `stand`, in place. */
 export function erfasse(stand: Tagesstand, e: Erfassung): void {
-  const z = e.bot ? { aufrufe: 0, bots: 1 } : { aufrufe: 1, bots: 0 }
+  const z = e.programm ? { aufrufe: 0, bots: 1 } : { aufrufe: 1, bots: 0 }
   add(stand.seiten, e.klasse, z)
   if (e.land) add(stand.laender, e.land, z)
   // No cap as for the hosts: the routes name the keys from a closed set (`abos.ts`).
@@ -119,7 +128,12 @@ export function erfasse(stand: Tagesstand, e: Erfassung): void {
     add(stand.abos, e.abo, z)
     if (e.abonnenten) addAbonnenten(stand.abonnenten, `${e.abo}@${e.abonnenten.dienst}`, [e.abonnenten.anzahl])
   }
-  if (!e.bot && e.herkunft) addHerkunft(stand.herkunft, e.herkunft, 1)
+  // No cap either: the keys come from the closed lists of `shared/utils/programme.ts`.
+  if (e.programm) {
+    stand.programme ??= {}
+    stand.programme[e.programm] = (own(stand.programme, e.programm) ?? 0) + 1
+  }
+  if (!e.programm && e.herkunft) addHerkunft(stand.herkunft, e.herkunft, 1)
 }
 
 /**
@@ -140,6 +154,13 @@ export function verbinde(a: Tagesstand, b: Tagesstand): Tagesstand {
     const abos: Record<string, Zaehler> = {}
     for (const src of [a.abos, b.abos]) for (const [k, z] of Object.entries(src ?? {})) add(abos, k, z)
     out.abos = abos
+  }
+  // The same for the split by program.
+  if (a.programme === null && b.programme === null) out.programme = null
+  else {
+    const programme: Record<string, number> = {}
+    for (const src of [a.programme, b.programme]) for (const [k, n] of Object.entries(src ?? {})) programme[k] = (own(programme, k) ?? 0) + n
+    out.programme = programme
   }
   // Largest first, so the cap keeps the hosts that matter and folds the tail.
   const hosts = new Map<string, number>()
@@ -219,6 +240,9 @@ export function lies(text: string): Tagesstand | null {
   if (!abonnenten) return null
   const herkunft = zahlMap(r.herkunft)
   if (!herkunft) return null
+  const programmeNichtAufgeteilt = r.programme === undefined || r.programme === null
+  const programme = programmeNichtAufgeteilt ? null : zahlMap(r.programme)
+  if (!programmeNichtAufgeteilt && !programme) return null
   const stand = typeof r.stand === 'string' ? r.stand : null
-  return { tag: r.tag, seiten, laender, abos, abonnenten, herkunft, stand }
+  return { tag: r.tag, seiten, laender, abos, abonnenten, programme, herkunft, stand }
 }

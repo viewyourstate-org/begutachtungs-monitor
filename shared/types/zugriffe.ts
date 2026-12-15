@@ -2,6 +2,7 @@
  * GET /api/zugriffe — the public page-view counts. Sums per day, per kind of page and per referring host; nothing in
  * it can name or single out a visitor.
  */
+import type { ProgrammArt } from '../utils/programme'
 
 /**
  * One UTC day. Pages, the subscribed feed and calendars, and bots in three
@@ -67,6 +68,21 @@ export interface ZugriffeNachQuelle {
   ministerienLesbar: boolean
 }
 
+/** One kind of program, or one named provider within a kind (`shared/utils/programme.ts`). */
+export interface ZugriffeProgramm {
+  art: ProgrammArt
+  /** A provider's code, or null for a kind counted as a whole. */
+  anbieter: string | null
+  aufrufe: number
+}
+
+export interface ZugriffeNachProgramm {
+  /** The first full day counted by kind of program, or null before there is one. */
+  seit: string | null
+  /** Most requests first. */
+  zeilen: ZugriffeProgramm[]
+}
+
 export interface ZugriffePayload {
   /** The first counted day, or null before anything was counted. */
   seit: string | null
@@ -80,6 +96,8 @@ export interface ZugriffePayload {
   nachAbo: ZugriffeSeite[]
   /** The feed and calendar requests again, by subscription, since the split began (13.12.2026). */
   nachQuelle: ZugriffeNachQuelle
+  /** The program requests again, by kind of program, since the split began (15.12.2026). */
+  nachProgramm: ZugriffeNachProgramm
   /** The 20 most frequent referring hosts since `seit`, each with at least `HERKUNFT_MINDESTENS` visits. */
   herkunft: ZugriffeHerkunft[]
   /** When the newest day file was written, ISO. */

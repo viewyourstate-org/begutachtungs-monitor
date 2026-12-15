@@ -2,7 +2,8 @@
  * The public summary of the day files (`/api/zugriffe`),
  * pure so a test can hold it to its sums.
  */
-import type { ZugriffeAbo, ZugriffeNachQuelle, ZugriffePayload, ZugriffeSeite, ZugriffeTag } from '#shared/types'
+import type { ZugriffeAbo, ZugriffeNachProgramm, ZugriffeNachQuelle, ZugriffePayload, ZugriffeProgramm, ZugriffeSeite, ZugriffeTag } from '#shared/types'
+import { istProgrammAnbieter, istProgrammArt } from '#shared/utils/programme'
 import { KLASSEN, KLASSE_VORHER, type Klasse } from './klassen'
 import { ANDERES_MINISTERIUM } from './abos'
 import { ANDERE, angabeDesTages, utcTag, type Tagesstand } from './tag'
@@ -113,6 +114,54 @@ function nachQuelle(
   return { seit: split[0]?.tag ?? null, zeilen, ministerienLesbar: ministerien !== null }
 }
 
+/** The buckets: a row of what could not be told apart, last whatever its count, as `sonstige` in `rangiere`. */
+const PROGRAMM_EIMER = new Set<string>(['sonstige', 'ohne-kennung'])
+
+/** A stored key as a row's identity; a kind or provider this release does not know folds into the nearest it does. */
+function programmZeile(key: string): Pick<ZugriffeProgramm, 'art' | 'anbieter'> {
+  const slash = key.indexOf('/')
+  const art = slash < 0 ? key : key.slice(0, slash)
+  if (!istProgrammArt(art)) return { art: 'sonstige', anbieter: null }
+  const anbieter = slash < 0 ? null : key.slice(slash + 1)
+  return { art, anbieter: anbieter !== null && istProgrammAnbieter(anbieter) ? anbieter : null }
+}
+
+/**
+ * The program requests by kind of program. A day counts only when its rows
+ * add up to its program column: the day the split began holds the requests
+ * of the release before under the total alone, and so would a day a
+ * rollback wrote. Days before the split are not zero, they were counted as
+ * the total alone. A key this release no longer knows is not dropped, since
+ * the rows must still add up (`programmZeile`).
+ */
+function nachProgramm(days: readonly Tagesstand[]): ZugriffeNachProgramm {
+  const ganz = days
+    .filter((d) => d.programme !== null)
+    .filter((d) => sum(Object.values(d.programme!)) === sum(Object.values(d.seiten).map((z) => z.bots)))
+    .sort((a, b) => a.tag.localeCompare(b.tag))
+  const rows = new Map<string, ZugriffeProgramm>()
+  for (const d of ganz) for (const [key, n] of Object.entries(d.programme!)) {
+    const id = programmZeile(key)
+    const k = `${id.art}/${id.anbieter ?? ''}`
+    const r = rows.get(k) ?? { ...id, aufrufe: 0 }
+    r.aufrufe += n
+    rows.set(k, r)
+  }
+  const zeilen = [...rows.values()]
+    .filter((r) => r.aufrufe > 0)
+    .sort(
+      (a, b) =>
+        Number(PROGRAMM_EIMER.has(a.art)) - Number(PROGRAMM_EIMER.has(b.art)) ||
+        b.aufrufe - a.aufrufe ||
+        `${a.art}/${a.anbieter}`.localeCompare(`${b.art}/${b.anbieter}`),
+    )
+  return { seit: ganz[0]?.tag ?? null, zeilen }
+}
+
+function sum(ns: readonly number[]): number {
+  return ns.reduce((s, n) => s + n, 0)
+}
+
 /**
  * `days` in any order; `today` is the last day of the window, the first
  * counted day its first. Every day since counting began (14.11.2026): until
@@ -176,5 +225,5 @@ export function fasseZusammen(
     .map(([host, aufrufe]) => ({ host, aufrufe }))
 
   const stand = [...byTag.values()].map((d) => d.stand).filter((s): s is string => s !== null).sort().at(-1) ?? null
-  return { seit, gesamt, tage, nachSeite, nachAbo, nachQuelle: nachQuelle([...byTag.values()], oldest, today, ministerien), herkunft, stand }
+  return { seit, gesamt, tage, nachSeite, nachAbo, nachQuelle: nachQuelle([...byTag.values()], oldest, today, ministerien), nachProgramm: nachProgramm([...byTag.values()]), herkunft, stand }
 }

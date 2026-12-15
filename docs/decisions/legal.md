@@ -292,6 +292,35 @@ an entry holds, and the other areas: `docs/decisions.md`.
   median takes one of them. Rejected: reading a subscriber count from the
   fetches themselves (distinct addresses or apps), which needs exactly the
   per-request identity the count refuses.
+- **Program requests are counted by kind of program too** (15.12.2026,
+  maintainer; `programmArt` in `server/utils/zaehlung/bots.ts`, the lists
+  in `shared/utils/programme.ts`). The user agent is matched against fixed
+  lists, and only the matching key reaches the day file: a kind (search
+  engine, AI crawler, AI assistant fetching for a person, feed service,
+  link preview, SEO tool, monitoring, script, no user agent, other) and,
+  for search engines, AI crawlers, AI assistants and feed services, the
+  provider (Google, OpenAI, …). No word of a user agent outside those
+  lists is kept, so the keys stay a closed set as the subscription keys
+  do. The first match wins, most specific first: a feed service, then an
+  assistant, a crawler, a search engine, then the kinds without a provider,
+  and last the generic program words. Google's fetchers that do not index
+  for search (ads, shopping, push) count as other programs, its feed
+  fetcher as a feed service. An AI assistant's fetch on a person's request
+  counts as a program: the person reads the assistant's answer. Some such
+  user agents (Claude-User, Perplexity-User), and a few previews, SEO
+  tools and monitors, carried no program word and counted as readers until
+  this change; `/zugriffe` says that some programs counted as page views
+  before. An app's in-app browser that names the app (Pinterest, Bluesky)
+  stays a reader; only the services' fetchers are matched. The kind is
+  what a user agent claims, and `/zugriffe` says it cannot be checked.
+  Days counted before hold the program total alone and are not split
+  after the fact. A day enters the split only when its rows add up to its
+  program column, which leaves out the day the split began and any day a
+  rollback wrote in part. The house rule `no-model-call-in-server` keeps
+  AI companies' names out of `server/`, so two provider codes go by their
+  bots' names (`chatgpt`, `claude`) and the obsolete token `anthropic-ai`
+  is not matched; rejected: moving the lists to `shared/` to get round
+  the rule.
 - **Feedback to the monitor is read once and published only as a rewrite**
   (30.11.2026, maintainer; `shared/utils/siteFeedback.ts`,
   `server/utils/siteFeedback/`, `scripts/feedback/`). An entry carries the

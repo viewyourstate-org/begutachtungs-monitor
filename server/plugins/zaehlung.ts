@@ -1,8 +1,9 @@
 /**
  * Counts page views per UTC day, without anything personal:
  * no address, no user agent, no cookie, no
- * log line — one number per kind of page grows, and the referring host's;
- * for the feed and the calendar also the subscription's.
+ * log line — one number per kind of page grows, and the referring host's
+ * or, for a program, its kind's; for the feed and the calendar also the
+ * subscription's.
  * The rules are in `server/utils/zaehlung/`; this file only wires them to
  * the response and to the clock.
  *
@@ -17,7 +18,7 @@
  */
 import { clientKeyFromForwardedFor, isInProcessRequest, normalisedPath } from '../utils/http/rateLimit'
 import { gemerktesAbo } from '../utils/zaehlung/abos'
-import { abonnentenLautDienst, istBot } from '../utils/zaehlung/bots'
+import { abonnentenLautDienst, programmArt } from '../utils/zaehlung/bots'
 import { herkunftHost, siteHosts } from '../utils/zaehlung/herkunft'
 import { klassifiziere } from '../utils/zaehlung/klassen'
 import { createZaehlung, zaehlVerzeichnis } from '../utils/zaehlung/speicher'
@@ -50,15 +51,15 @@ export default defineNitroPlugin((nitroApp) => {
     if (!treffer) return
 
     const userAgent = getRequestHeader(event, 'user-agent')
-    const bot = istBot(userAgent)
+    const programm = programmArt(userAgent)
     // A feed's or calendar's fetch counts once more under the subscription
     // its route named, with the subscribers a feed service states
     // (`abos.ts`, `bots.ts`).
     const abo = gemerktesAbo(event)
     zaehlung.erfasse({
       ...treffer,
-      bot,
-      herkunft: bot ? null : herkunftHost(getRequestHeader(event, 'referer'), ownHosts),
+      programm,
+      herkunft: programm ? null : herkunftHost(getRequestHeader(event, 'referer'), ownHosts),
       abo,
       abonnenten: abo ? abonnentenLautDienst(userAgent) : null,
     })

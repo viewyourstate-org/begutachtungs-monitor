@@ -27,7 +27,8 @@
  *     no analytics service;
  *   - page views counted as daily sums and nothing else (30.10.2026):
  *     server/plugins/zaehlung.ts and server/utils/zaehlung/ — the class of
- *     the page, a bot flag from the user agent, the referrer's host; for the
+ *     the page, a bot flag from the user agent and the kind of program from
+ *     a closed list (`programmArt`, 15.12.2026), the referrer's host; for the
  *     feed and the calendar the subscription (server/utils/zaehlung/abos.ts)
  *     and the subscribers a listed feed service states in its user agent
  *     (`abonnentenLautDienst`, server/utils/zaehlung/bots.ts); no
@@ -146,11 +147,13 @@ const siteFeedback = isSiteFeedbackOn(useRuntimeConfig().public.siteFeedback)
         den Zahlen nicht rekonstruieren.
       </p>
       <p>
-        Zugriffe bekannter Programme – Suchmaschinen, Vorschaudienste,
-        Prüfdienste – werden getrennt gezählt. Ob ein Zugriff von einem
-        Programm kommt, erkennt der Server an der Browserangabe
-        (User-Agent), die jede Anfrage mitschickt; sie wird dafür gelesen,
-        aber nicht gespeichert. Manche Feeddienste wie Feedly nennen in dieser
+        Zugriffe bekannter Programme werden getrennt gezählt, je Art des
+        Programms – etwa Suchmaschine, KI-Crawler oder Linkvorschau – und bei
+        bekannten Anbietern je Anbieter, etwa Google oder OpenAI. Ob und von
+        welchem Programm ein Zugriff kommt, erkennt der Server an der
+        Browserangabe (User-Agent), die jede Anfrage mitschickt; sie wird
+        dafür gelesen, aber nicht gespeichert, nur Art und Anbieter aus einer
+        festen Liste. Manche Feeddienste wie Feedly nennen in dieser
         Angabe, wie viele bei ihnen den Feed abonniert haben; diese Zahl wird je
         Dienst, Abonnement und Tag gespeichert, die Angabe selbst nicht.
       </p>

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { aboSchluessel } from '../server/utils/zaehlung/abos'
-import { abonnentenLautDienst, istBot } from '../server/utils/zaehlung/bots'
+import { abonnentenLautDienst, programmArt } from '../server/utils/zaehlung/bots'
 import { ANGABEN_HOECHSTENS, angabeDesTages, erfasse, leererTag, lies, serialisiere, verbinde } from '../server/utils/zaehlung/tag'
 import { fasseZusammen } from '../server/utils/zaehlung/zugriffe'
 
@@ -45,18 +45,18 @@ describe('abonnentenLautDienst', () => {
   })
 
   it('counts every listed service as a program, as the page says, whatever its user agent', () => {
-    for (const [dienst, ua] of Object.entries(UA)) expect(istBot(ua), dienst).toBe(true)
-    expect(istBot('NetNewsWire (RSS Reader; https://netnewswire.com/)')).toBe(false)
+    for (const [dienst, ua] of Object.entries(UA)) expect(programmArt(ua), dienst).not.toBeNull()
+    expect(programmArt('NetNewsWire (RSS Reader; https://netnewswire.com/)')).toBeNull()
   })
 })
 
 describe('the day aggregate by subscription', () => {
   it('counts a fetch under its subscription, and keeps every statement of a service', () => {
     const d = leererTag('2026-12-14')
-    erfasse(d, { klasse: 'feed', bot: false, herkunft: null, abo: 'feed:t' })
-    erfasse(d, { klasse: 'feed', bot: true, herkunft: null, abo: 'feed:t', abonnenten: { dienst: 'feedly', anzahl: 4 } })
-    erfasse(d, { klasse: 'feed', bot: true, herkunft: null, abo: 'feed:t', abonnenten: { dienst: 'feedly', anzahl: 3 } })
-    erfasse(d, { klasse: 'kalender', bot: false, herkunft: null, abo: null })
+    erfasse(d, { klasse: 'feed', programm: null, herkunft: null, abo: 'feed:t' })
+    erfasse(d, { klasse: 'feed', programm: 'sonstige', herkunft: null, abo: 'feed:t', abonnenten: { dienst: 'feedly', anzahl: 4 } })
+    erfasse(d, { klasse: 'feed', programm: 'sonstige', herkunft: null, abo: 'feed:t', abonnenten: { dienst: 'feedly', anzahl: 3 } })
+    erfasse(d, { klasse: 'kalender', programm: null, herkunft: null, abo: null })
     expect(d.abos).toEqual({ 'feed:t': { aufrufe: 1, bots: 2 } })
     expect(d.abonnenten).toEqual({ 'feed:t@feedly': [4, 3] })
     expect(d.seiten.kalender).toEqual({ aufrufe: 1, bots: 0 })
@@ -66,8 +66,8 @@ describe('the day aggregate by subscription', () => {
   it('keeps at most ANGABEN_HOECHSTENS statements a day, across a restart too', () => {
     const a = leererTag('2026-12-14')
     const b = leererTag('2026-12-14')
-    for (let i = 0; i < ANGABEN_HOECHSTENS; i++) erfasse(a, { klasse: 'feed', bot: true, herkunft: null, abo: 'feed:bund', abonnenten: { dienst: 'feedly', anzahl: 5 } })
-    erfasse(b, { klasse: 'feed', bot: true, herkunft: null, abo: 'feed:bund', abonnenten: { dienst: 'feedly', anzahl: 6 } })
+    for (let i = 0; i < ANGABEN_HOECHSTENS; i++) erfasse(a, { klasse: 'feed', programm: 'sonstige', herkunft: null, abo: 'feed:bund', abonnenten: { dienst: 'feedly', anzahl: 5 } })
+    erfasse(b, { klasse: 'feed', programm: 'sonstige', herkunft: null, abo: 'feed:bund', abonnenten: { dienst: 'feedly', anzahl: 6 } })
     expect(verbinde(a, b).abonnenten['feed:bund@feedly']).toHaveLength(ANGABEN_HOECHSTENS)
   })
 
@@ -84,7 +84,7 @@ describe('the day aggregate by subscription', () => {
     expect(lies(serialisiere(alt))).toEqual(alt)
     expect(verbinde(alt, { ...alt }).abos).toBeNull()
     const neu = leererTag('2026-12-12')
-    erfasse(neu, { klasse: 'feed', bot: false, herkunft: null, abo: 'feed:bund' })
+    erfasse(neu, { klasse: 'feed', programm: null, herkunft: null, abo: 'feed:bund' })
     expect(verbinde(alt, neu).abos).toEqual({ 'feed:bund': { aufrufe: 1, bots: 0 } })
     expect(lies(JSON.stringify({ ...neu, abonnenten: { 'feed:bund@feedly': ['viele'] } }))).toBeNull()
     expect(lies(JSON.stringify({ ...neu, abonnenten: { 'feed:bund@feedly': 4 } }))).toBeNull()
@@ -97,13 +97,13 @@ describe('fasseZusammen by subscription', () => {
 
   it('leaves out the day the split began, and names a ministry where /abonnieren does', () => {
     const begonnen = leererTag('2026-12-13')
-    erfasse(begonnen, { klasse: 'feed', bot: false, herkunft: null, abo: 'feed:bund' })
+    erfasse(begonnen, { klasse: 'feed', programm: null, herkunft: null, abo: 'feed:bund' })
     const d = leererTag('2026-12-14')
-    erfasse(d, { klasse: 'feed', bot: false, herkunft: null, abo: 'feed:bund/BMJ' })
-    erfasse(d, { klasse: 'feed', bot: false, herkunft: null, abo: 'feed:bund/BMJ' })
-    erfasse(d, { klasse: 'feed', bot: false, herkunft: null, abo: 'feed:bund/BMK' })
-    erfasse(d, { klasse: 'feed', bot: false, herkunft: null, abo: 'feed:bund/andere' })
-    erfasse(d, { klasse: 'kalender', bot: true, herkunft: null, abo: 'kalender:sbg' })
+    erfasse(d, { klasse: 'feed', programm: null, herkunft: null, abo: 'feed:bund/BMJ' })
+    erfasse(d, { klasse: 'feed', programm: null, herkunft: null, abo: 'feed:bund/BMJ' })
+    erfasse(d, { klasse: 'feed', programm: null, herkunft: null, abo: 'feed:bund/BMK' })
+    erfasse(d, { klasse: 'feed', programm: null, herkunft: null, abo: 'feed:bund/andere' })
+    erfasse(d, { klasse: 'kalender', programm: 'sonstige', herkunft: null, abo: 'kalender:sbg' })
     const p = fasseZusammen([vorher('2026-12-11'), vorher('2026-12-12'), begonnen, d], new Date('2026-12-14T12:00:00Z'), MINISTERIEN)
     expect(p.nachQuelle.seit).toBe('2026-12-14')
     expect(p.nachQuelle.ministerienLesbar).toBe(true)
@@ -120,7 +120,7 @@ describe('fasseZusammen by subscription', () => {
 
   it('keeps the first split day when counting began with it', () => {
     const d = leererTag('2026-12-14')
-    erfasse(d, { klasse: 'feed', bot: false, herkunft: null, abo: 'feed:w' })
+    erfasse(d, { klasse: 'feed', programm: null, herkunft: null, abo: 'feed:w' })
     const p = fasseZusammen([leererTag('2026-12-13'), d], new Date('2026-12-14T12:00:00Z'), MINISTERIEN)
     expect(p.nachQuelle.seit).toBe('2026-12-14')
     expect(p.nachQuelle.zeilen.map((r) => r.quelle)).toEqual(['w'])

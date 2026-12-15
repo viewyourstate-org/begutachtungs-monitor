@@ -3,7 +3,7 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import { normalisedPath } from '../server/utils/http/rateLimit'
-import { istBot } from '../server/utils/zaehlung/bots'
+import { programmArt } from '../server/utils/zaehlung/bots'
 import { herkunftHost, siteHosts } from '../server/utils/zaehlung/herkunft'
 import { klassifiziere } from '../server/utils/zaehlung/klassen'
 import { createZaehlung, ladeAlleTage, ladeTag, zaehlVerzeichnis } from '../server/utils/zaehlung/speicher'
@@ -161,7 +161,7 @@ describe('klassifiziere', () => {
   })
 })
 
-describe('istBot', () => {
+describe('programmArt', () => {
   it('knows crawlers, previews, scripts and monitors', () => {
     for (const ua of [
       'Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)',
@@ -179,8 +179,8 @@ describe('istBot', () => {
       'Mozilla/5.0 (compatible; UptimeRobot/2.0; http://www.uptimerobot.com/)',
       'Chrome-Lighthouse',
       '',
-    ]) expect(istBot(ua), ua).toBe(true)
-    expect(istBot(undefined)).toBe(true)
+    ]) expect(programmArt(ua), ua).not.toBeNull()
+    expect(programmArt(undefined)).not.toBeNull()
   })
 
   it('leaves browsers and calendar apps alone', () => {
@@ -191,7 +191,7 @@ describe('istBot', () => {
       'Mozilla/5.0 (X11; Linux x86_64; rv:131.0) Gecko/20100101 Firefox/131.0',
       'Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130.0.0.0 Mobile Safari/537.36',
       'iOS/18.0 (22A3354) dataaccessd/1.0',
-    ]) expect(istBot(ua), ua).toBe(false)
+    ]) expect(programmArt(ua), ua).toBeNull()
   })
 })
 
@@ -248,9 +248,9 @@ function tag(t = '2026-10-30'): Tagesstand {
 describe('the day aggregate', () => {
   it('counts readers and bots apart, Länder twice, referrers for readers only', () => {
     const d = tag()
-    erfasse(d, { klasse: 'entwurf-land', land: 'sbg', bot: false, herkunft: 'www.parlament.gv.at' })
-    erfasse(d, { klasse: 'entwurf-land', land: 'sbg', bot: true, herkunft: 'www.parlament.gv.at' })
-    erfasse(d, { klasse: 'start', bot: false, herkunft: null })
+    erfasse(d, { klasse: 'entwurf-land', land: 'sbg', programm: null, herkunft: 'www.parlament.gv.at' })
+    erfasse(d, { klasse: 'entwurf-land', land: 'sbg', programm: 'sonstige', herkunft: 'www.parlament.gv.at' })
+    erfasse(d, { klasse: 'start', programm: null, herkunft: null })
     expect(d.seiten).toEqual({ 'entwurf-land': { aufrufe: 1, bots: 1 }, start: { aufrufe: 1, bots: 0 } })
     expect(d.laender).toEqual({ sbg: { aufrufe: 1, bots: 1 } })
     expect(d.herkunft).toEqual({ 'www.parlament.gv.at': 1 })
@@ -258,8 +258,8 @@ describe('the day aggregate', () => {
 
   it('folds hosts past the cap into „andere“', () => {
     const d = tag()
-    for (let i = 0; i < HERKUNFT_HOECHSTENS + 5; i++) erfasse(d, { klasse: 'start', bot: false, herkunft: `h${i}.example` })
-    erfasse(d, { klasse: 'start', bot: false, herkunft: 'h0.example' })
+    for (let i = 0; i < HERKUNFT_HOECHSTENS + 5; i++) erfasse(d, { klasse: 'start', programm: null, herkunft: `h${i}.example` })
+    erfasse(d, { klasse: 'start', programm: null, herkunft: 'h0.example' })
     expect(Object.keys(d.herkunft)).toHaveLength(HERKUNFT_HOECHSTENS + 1)
     expect(d.herkunft[ANDERE]).toBe(5)
     expect(d.herkunft['h0.example']).toBe(2)
@@ -268,10 +268,10 @@ describe('the day aggregate', () => {
   it('merges two aggregates of a day, the cap over the sum, the larger hosts kept', () => {
     const a = tag()
     const b = tag()
-    for (let i = 0; i < HERKUNFT_HOECHSTENS; i++) erfasse(a, { klasse: 'start', bot: false, herkunft: `a${i}.example` })
-    erfasse(a, { klasse: 'entwurf-land', land: 'w', bot: false, herkunft: null })
-    erfasse(b, { klasse: 'entwurf-land', land: 'w', bot: true, herkunft: null })
-    for (let i = 0; i < 3; i++) erfasse(b, { klasse: 'feed', bot: false, herkunft: 'gross.example' })
+    for (let i = 0; i < HERKUNFT_HOECHSTENS; i++) erfasse(a, { klasse: 'start', programm: null, herkunft: `a${i}.example` })
+    erfasse(a, { klasse: 'entwurf-land', land: 'w', programm: null, herkunft: null })
+    erfasse(b, { klasse: 'entwurf-land', land: 'w', programm: 'sonstige', herkunft: null })
+    for (let i = 0; i < 3; i++) erfasse(b, { klasse: 'feed', programm: null, herkunft: 'gross.example' })
     a.stand = '2026-10-30T10:00:00.000Z'
     b.stand = '2026-10-30T11:00:00.000Z'
     const m = verbinde(a, b)
@@ -292,8 +292,8 @@ describe('the day aggregate', () => {
     // Object's own constructor and stored a string the file reader refuses.
     expect(herkunftHost('http://constructor/', siteHosts('https://begutachtungs-monitor.at'))).toBe('constructor')
     const d = tag()
-    erfasse(d, { klasse: 'start', bot: false, herkunft: 'constructor' })
-    erfasse(d, { klasse: 'start', bot: false, herkunft: 'constructor' })
+    erfasse(d, { klasse: 'start', programm: null, herkunft: 'constructor' })
+    erfasse(d, { klasse: 'start', programm: null, herkunft: 'constructor' })
     expect(d.herkunft.constructor).toBe(2)
     expect(lies(serialisiere(d))).toEqual(d)
     expect(verbinde(d, tag()).herkunft.constructor).toBe(2)
@@ -301,8 +301,8 @@ describe('the day aggregate', () => {
 
   it('round-trips through its file form, and refuses a corrupt one', () => {
     const d = tag()
-    erfasse(d, { klasse: 'entwurf-bund', bot: false, herkunft: 'derstandard.at' })
-    erfasse(d, { klasse: 'entwurf-land', land: 't', bot: true, herkunft: null })
+    erfasse(d, { klasse: 'entwurf-bund', programm: null, herkunft: 'derstandard.at' })
+    erfasse(d, { klasse: 'entwurf-land', land: 't', programm: 'sonstige', herkunft: null })
     d.stand = '2026-10-30T12:05:00.000Z'
     expect(lies(serialisiere(d))).toEqual(d)
     expect(lies('{')).toBeNull()
@@ -324,16 +324,16 @@ describe('the store', () => {
     const dir = await mkdtemp(join(tmpdir(), 'bm-zaehlung-'))
     const at = new Date('2026-10-30T09:00:00Z')
     const first = createZaehlung(dir, { now: () => at })
-    first.erfasse({ klasse: 'start', bot: false, herkunft: 'www.parlament.gv.at' })
-    first.erfasse({ klasse: 'start', bot: true, herkunft: null })
+    first.erfasse({ klasse: 'start', programm: null, herkunft: 'www.parlament.gv.at' })
+    first.erfasse({ klasse: 'start', programm: 'sonstige', herkunft: null })
     await first.schreibe()
 
     // A restart: the new process finds the file and counts on top of it.
     const second = createZaehlung(dir, { now: () => at })
-    second.erfasse({ klasse: 'start', bot: false, herkunft: 'www.parlament.gv.at' })
+    second.erfasse({ klasse: 'start', programm: null, herkunft: 'www.parlament.gv.at' })
     await second.schreibe()
     // A second write of the same counts must not add them twice.
-    second.erfasse({ klasse: 'ueber', bot: false, herkunft: null })
+    second.erfasse({ klasse: 'ueber', programm: null, herkunft: null })
     await second.schreibe()
 
     const stored = await ladeTag(dir, '2026-10-30')
@@ -347,9 +347,9 @@ describe('the store', () => {
     const dir = await mkdtemp(join(tmpdir(), 'bm-zaehlung-'))
     let at = new Date('2026-10-30T23:59:00Z')
     const z = createZaehlung(dir, { now: () => at })
-    z.erfasse({ klasse: 'start', bot: false, herkunft: null })
+    z.erfasse({ klasse: 'start', programm: null, herkunft: null })
     at = new Date('2026-10-31T00:01:00Z')
-    z.erfasse({ klasse: 'feed', bot: false, herkunft: null })
+    z.erfasse({ klasse: 'feed', programm: null, herkunft: null })
     await z.schreibe()
     expect((await ladeTag(dir, '2026-10-30'))?.seiten).toEqual({ start: { aufrufe: 1, bots: 0 } })
     expect((await ladeTag(dir, '2026-10-31'))?.seiten).toEqual({ feed: { aufrufe: 1, bots: 0 } })
@@ -358,7 +358,7 @@ describe('the store', () => {
   it('skips corrupt and foreign files when reading all days', async () => {
     const dir = await mkdtemp(join(tmpdir(), 'bm-zaehlung-'))
     const z = createZaehlung(dir, { now: () => new Date('2026-10-29T08:00:00Z') })
-    z.erfasse({ klasse: 'start', bot: false, herkunft: null })
+    z.erfasse({ klasse: 'start', programm: null, herkunft: null })
     await z.schreibe()
     await writeFile(join(dir, '2026-10-30.json'), '{ kaputt')
     await writeFile(join(dir, 'notizen.json'), '{}')

@@ -29,6 +29,7 @@ import { DATEN_BACK_DE, DATEN_TITLE_DE } from '#shared/utils/daten'
 import { formatDateDe, formatDateTimeDe, formatDateWeekdayDe, formatNumberDe } from '#shared/utils/format'
 import { BUND_PATH, EU_PATH, EU_VORHABEN_PATH, LAENDER_PATH, WEGE_PATH } from '#shared/utils/levelPaths'
 import { PAGE_NAME_DE } from '#shared/utils/pageNames'
+import { programmNameDe } from '#shared/utils/programme'
 import { SUBSCRIBE_DE } from '~/utils/subscribe'
 import { TABLE, TABLE_BODY, TABLE_HEAD, TABLE_HEAD_CELL, TD, TH } from '~/utils/table'
 
@@ -56,6 +57,7 @@ const SEITEN_STEP = 10
 const nachSeite = usePagedList(() => data.value?.nachSeite ?? [], SEITEN_STEP, [])
 const nachAbo = usePagedList(() => data.value?.nachAbo ?? [], SEITEN_STEP, [])
 const nachQuelle = usePagedList(() => data.value?.nachQuelle.zeilen ?? [], SEITEN_STEP, [])
+const nachProgramm = usePagedList(() => data.value?.nachProgramm.zeilen ?? [], SEITEN_STEP, [])
 
 /**
  * A subscription's name in „Welche Abonnements abgerufen werden"
@@ -350,6 +352,64 @@ const KLASSE_ENTFALLEN = new Set(['so-funktionierts', 'eu-wege'])
                 :step="SEITEN_STEP"
                 @more="nachQuelle.more()"
                 @all="nachQuelle.all()"
+              />
+            </TableFrame>
+          </template>
+        </ProseSection>
+
+        <!--
+          The program column again, by the kind of program a user agent
+          claims (15.12.2026, maintainer). The names come from the closed
+          lists of `shared/utils/programme.ts`, never from a user agent.
+        -->
+        <ProseSection v-if="stats.seit" id="programme" heading="Welche Programme zugreifen">
+          <p v-if="!stats.nachProgramm.seit">
+            Die Zugriffe von Programmen werden seit Kurzem auch nach Art des
+            Programms gezählt. Die Zahlen erscheinen hier ab dem ersten vollen
+            Tag; bis dahin stehen sie nur als Summe oben.
+          </p>
+          <template v-else>
+            <p>
+              Gezählt seit {{ formatDateDe(stats.nachProgramm.seit) }}, nach
+              der Art des Programms und bei bekannten Anbietern je Anbieter.
+              Davor wurden Programme nur als Summe gezählt. Seither erkennt der
+              Server auch einige Programme, die davor als Seitenaufrufe zählten,
+              etwa manche KI-Assistenten.
+            </p>
+            <p>
+              KI-Crawler sammeln Seiten für KI-Modelle oder die Suche eines
+              KI-Dienstes. Ein KI-Assistent ruft eine Seite ab, wenn eine Person
+              ihn danach fragt; gelesen wird dann seine Antwort, nicht die Seite.
+              Die Art erkennt der Server an der Browserangabe, die ein Programm
+              über sich selbst macht; prüfen lässt sie sich nicht.
+            </p>
+            <p v-if="!stats.nachProgramm.zeilen.length">
+              Seither hat kein Programm zugegriffen.
+            </p>
+            <TableFrame v-else class="mt-6">
+              <table :class="TABLE">
+                <caption class="sr-only">
+                  Zugriffe von Programmen nach Art des Programms seit {{ formatDateDe(stats.nachProgramm.seit) }}
+                </caption>
+                <thead :class="TABLE_HEAD" class="text-left">
+                  <tr>
+                    <th scope="col" :class="[TH, TABLE_HEAD_CELL]">Programm</th>
+                    <th scope="col" :class="[TH, TABLE_HEAD_CELL]" class="text-right">Zugriffe</th>
+                  </tr>
+                </thead>
+                <tbody :class="TABLE_BODY" class="text-ink">
+                  <tr v-for="row in nachProgramm.shown.value" :key="`${row.art}/${row.anbieter}`">
+                    <th scope="row" :class="TD" class="text-left font-normal">{{ programmNameDe(row.art, row.anbieter) }}</th>
+                    <td :class="TD" class="text-right">{{ formatNumberDe(row.aufrufe) }}</td>
+                  </tr>
+                </tbody>
+              </table>
+              <ListMore
+                :visible="nachProgramm.visible.value"
+                :total="stats.nachProgramm.zeilen.length"
+                :step="SEITEN_STEP"
+                @more="nachProgramm.more()"
+                @all="nachProgramm.all()"
               />
             </TableFrame>
           </template>
