@@ -209,7 +209,9 @@ describe('the legend and the fold of each sheet', () => {
     // The rule of 14.12.2026 (ui.md): a proven gap makes „teilweise" — the Textgegenüberstellung
     // of Oberösterreich, Tirol and the Bund, three „published" became „partial"; the Bund's Frist
     // (one record of 4.627 without either date), a fourth.
-    expect(counts(DATENLAGE_DRAFT_SHEET)).toEqual({ published: 37, partial: 25, none: 13, publishedNone: 12, derived: 6, publishedPart: 4, partialNone: 11, closed: 2 })
+    // The Steiermark's files that bundle Stellungnahmen are counted, not opened (15.12.2026): one
+    // „published" became „publishedPart".
+    expect(counts(DATENLAGE_DRAFT_SHEET)).toEqual({ published: 36, partial: 25, none: 13, publishedNone: 12, derived: 6, publishedPart: 5, partialNone: 11, closed: 2 })
     // 11.12.2026: a limit by the monitor's own rule reads whole, a gap of the source moves to
     // the fill; „liest einen Teil“ and „liest es nicht“ name only work not done yet.
     expect(counts(DATENLAGE_EU_SHEET)).toEqual({ published: 3, partial: 3, publishedPart: 1, publishedNone: 1 })

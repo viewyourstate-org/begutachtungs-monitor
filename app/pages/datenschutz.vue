@@ -311,7 +311,9 @@ const siteFeedback = isSiteFeedbackOn(useRuntimeConfig().public.siteFeedback)
         weiterzuverbreiten:
         <strong class="font-semibold text-ink">Der Monitor nennt keine
           Privatperson, die eine Stellungnahme einbringt.</strong>
-        Ihre Stellungnahmen stehen „Ohne Namen“ und werden gezählt.
+        Ihre Stellungnahmen stehen „Ohne Namen“ und werden gezählt. Dateien,
+        in denen das Land Steiermark Stellungnahmen gesammelt veröffentlicht,
+        öffnet der Monitor nicht; er nennt nur, wie viele es gibt.
       </p>
       <ul>
         <li>

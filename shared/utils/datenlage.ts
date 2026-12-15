@@ -550,8 +550,8 @@ const LAND_STATE: Record<LandCode, Record<CoverageRow, StateAndText>> = {
     // in `RESOLVED`, so nothing is compared.
     texts: ['partialNone', 'das Landesgesetzblatt im RIS; ob der Landtag Vorlage und Beschluss mit Gesetzestext führt, ist offen'],
     // Every draft read lists them as Beilagen, 3 of 3 (14.12.2026); files that bundle several
-    // stand apart (`statementBundles`).
-    statements: ['published'],
+    // stand apart (`statementBundles`): counted as files, never opened (14.12.2026).
+    statements: ['publishedPart', 'Sammeldateien nur gezählt, nicht geöffnet'],
   },
   t: {
     // 16 datasets of the Landesregierung in the register, none with a Frist field (14.12.2026).

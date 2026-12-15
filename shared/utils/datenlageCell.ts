@@ -208,9 +208,9 @@ export const DATENLAGE_KEY_GROUPS: readonly { key: 'fill' | 'frame' | 'unsaid'; 
     key: 'fill',
     heading: 'Die Füllung: was die Quelle veröffentlicht',
     entries: [
-      { key: 'published', mark: 'published', label: SOURCE_DE.published, meaning: 'Die Quelle veröffentlicht es.', uses: (c) => c.source === 'published' },
-      { key: 'partial', mark: 'partial', label: SOURCE_DE.partial, meaning: 'Die Quelle veröffentlicht einen Teil; was fehlt, steht dabei.', uses: (c) => c.source === 'partial' },
-      { key: 'none', mark: 'none', label: SOURCE_DE.none, meaning: 'Die Quelle veröffentlicht es nicht, oder nicht lange genug, um einem Entwurf zu folgen.', uses: (c) => c.source === 'none' && !c.derived },
+      { key: 'published', mark: 'published', label: SOURCE_DE.published, meaning: 'Die Quelle veröffentlicht es; eine Lücke ist nicht bekannt.', uses: (c) => c.source === 'published' },
+      { key: 'partial', mark: 'partial', label: SOURCE_DE.partial, meaning: 'Die Quelle veröffentlicht es, doch mindestens eine Lücke ist belegt; was fehlt, steht dabei.', uses: (c) => c.source === 'partial' },
+      { key: 'none', mark: 'none', label: SOURCE_DE.none, meaning: 'Die Quelle veröffentlicht es nicht, oder nicht lange genug, um ihm zu folgen.', uses: (c) => c.source === 'none' && !c.derived },
       { key: 'closed', mark: 'closed', label: SOURCE_DE.closed, meaning: 'Die Quelle schließt Programme aus. Was sie Menschen zeigt, steht dabei, soweit es bekannt ist. Der Monitor kann es dann nicht lesen.', uses: (c) => c.source === 'closed' },
       { key: 'derived', mark: 'derived', label: `${SOURCE_DE.none}, ${DERIVED_DE}`, meaning: 'Die Quelle nennt es nicht; der Monitor schließt es aus ihren Dokumenten oder sucht es im Rechtsinformationssystem. Die Seite eines Entwurfs sagt dann, dass die Zuordnung unsere ist.', uses: (c) => c.source === 'none' && c.derived === true },
     ],

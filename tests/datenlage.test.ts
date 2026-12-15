@@ -335,9 +335,9 @@ describe('the matrix of the overview (03.12.2026)', () => {
     expect(DATENLAGE_KEY_GROUPS.map((g) => g.heading)).toEqual(['Die Füllung: was die Quelle veröffentlicht', 'Der Rahmen: was der Monitor davon liest', 'Was diese Übersicht nicht sagt'])
     expect(DATENLAGE_KEY_GROUPS.map((g) => g.entries.map((e) => [e.label, e.meaning]))).toEqual([
       [
-        ['veröffentlicht', 'Die Quelle veröffentlicht es.'],
-        ['teilweise veröffentlicht', 'Die Quelle veröffentlicht einen Teil; was fehlt, steht dabei.'],
-        ['nicht veröffentlicht', 'Die Quelle veröffentlicht es nicht, oder nicht lange genug, um einem Entwurf zu folgen.'],
+        ['veröffentlicht', 'Die Quelle veröffentlicht es; eine Lücke ist nicht bekannt.'],
+        ['teilweise veröffentlicht', 'Die Quelle veröffentlicht es, doch mindestens eine Lücke ist belegt; was fehlt, steht dabei.'],
+        ['nicht veröffentlicht', 'Die Quelle veröffentlicht es nicht, oder nicht lange genug, um ihm zu folgen.'],
         ['für Programme gesperrt', 'Die Quelle schließt Programme aus. Was sie Menschen zeigt, steht dabei, soweit es bekannt ist. Der Monitor kann es dann nicht lesen.'],
         ['nicht veröffentlicht, vom Monitor selbst zugeordnet', 'Die Quelle nennt es nicht; der Monitor schließt es aus ihren Dokumenten oder sucht es im Rechtsinformationssystem. Die Seite eines Entwurfs sagt dann, dass die Zuordnung unsere ist.'],
       ],
