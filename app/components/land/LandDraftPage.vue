@@ -364,7 +364,11 @@ useSeoMeta({ ogTitle: () => draft.value?.title ?? 'Entwurf', ogType: 'article' }
              Ministerialentwurf's page asks the same question, after the
              summary and before the documents (22.10.2026). -->
         <LandLawDiffSection v-if="hasTgu" :land="land" :number="number" from="geltend" to="entwurf" :cite-as="citeAs" :kind="draft?.kind" />
-        <PageSubsection v-else-if="amends" id="gegenueberstellung" heading="Was ändert der Entwurf?">
+        <!-- Not where the documents stand at a place the monitor may not
+             read (`documentsGap`, Tirol since 15.12.2026): there „Dokumente"
+             says so once, and a row here would blame a reading that never
+             happened. -->
+        <PageSubsection v-else-if="amends && !detail.documentsGap" id="gegenueberstellung" heading="Was ändert der Entwurf?">
           <!-- Found or not, the row of the frame: where it is not found, its
                value is the gap (12.12.2026). -->
           <FactList :facts="TGU_ROW">
@@ -376,14 +380,19 @@ useSeoMeta({ ogTitle: () => draft.value?.title ?? 'Entwurf', ogType: 'article' }
         </PageSubsection>
         <!-- The Land's reasons, after what the draft changes — the order of
              the Ministerialentwurf's page. -->
-        <LandExplanationsSection :land="land" :number="number" />
+        <LandExplanationsSection v-if="!detail.documentsGap" :land="land" :number="number" />
         <!-- Named like the Dokumente of the other draft pages, and OPEN
              where they fold (22.10.2026): there the documents follow the
              comparison and the Erläuterungen, here they are the only way
              to read the draft — folded, a Salzburg or Wien page would show
              a heading over a closed fold where its content belongs. -->
         <PageSubsection id="dokumente" heading="Dokumente">
-          <DocumentList :documents="documents" :source="LAND_HOST[land]" :cite-as="citeAs" author="des Landes" />
+          <!-- The one sentence for everything the draft's page there holds
+               and the monitor may not read: documents, Erläuterungen, the
+               Landtag's stations (`documentsGap`, Tirol, 15.12.2026), in
+               the place of the list. -->
+          <GapNote v-if="detail.documentsGap" :text="detail.documentsGap" class="text-sm text-ink-secondary" />
+          <DocumentList v-else :documents="documents" :source="LAND_HOST[land]" :cite-as="citeAs" author="des Landes" />
           <p class="mt-3 text-sm text-ink-secondary">
             Quelle: Land {{ landName }} · Nummer
             <span class="font-mono text-xs text-ink">{{ number }}</span>.

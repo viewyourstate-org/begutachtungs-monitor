@@ -81,7 +81,7 @@ import {
   parseKtnVorlagen,
   type KtnEntry,
 } from './kaernten'
-import { TIROL_LIST, TIROL_NUMBER_RE, TIROL_VO_NUMBER_RE, TIROL_VO_PAGE, parseTirolList, parseTirolRecord, parseTirolVoSearch, tirolFilingEmail, tirolRecordUrl, tirolVoOf, tirolVoSearchUrl, type TirolVoDraft } from './tirol'
+import { TIROL_LANDTAG_CLOSED, TIROL_LIST, TIROL_NUMBER_RE, TIROL_VO_NUMBER_RE, TIROL_VO_PAGE, parseTirolList, parseTirolVoSearch, tirolFilingEmail, tirolStatementsElsewhere, tirolVoOf, tirolVoSearchUrl, type TirolVoDraft } from './tirol'
 import { BGLD_CURRENT, BGLD_FILING_EMAIL, BGLD_FIRST_YEAR, BGLD_NUMBER_RE, BGLD_ORIGIN, bgldArchiveUrl, bgldNextPage, bgldUnidYear, parseBgldPage, type BgldEntry } from './burgenland'
 import { NOE_FILING_EMAIL, NOE_LIST, NOE_NUMBER_RE, NOE_RETENTION, noeDraftUrl, noeStatementsPlace, parseNoeDraftPage, parseNoeList } from './niederoesterreich'
 import { STMK_LIST, STMK_NUMBER_RE, STMK_PERIODS, parseStmkDraft, readStmkSearch, stmkDetailUrl, stmkJson, stmkNumber, stmkPartsOf, stmkRowsOf, type StmkDraft, type StmkPeriod } from './steiermark'
@@ -702,16 +702,14 @@ const tirol: LandReader = {
   // Its Verordnungen have no Frist, so none of them is running (`fristUnknown`).
   current: async () => parseTirolList(await fetchLandPage(TIROL_LIST)),
   /* The list is everything the Land still lists — weeks back, no archive.
-   * Each entry's station from its Landtag record, as for Oberösterreich; a
-   * record that fails leaves the station unknown, never the first one. */
+   * No station from the Landtag's record since 15.12.2026: the Landtag does
+   * not let programs read its Landtagsevidenz (`tirol.ts`). Without a stage
+   * each entry goes to the title search, as Salzburg's and Wien's do
+   * (`withLgblSearch`, `matchLgbl`), which joins a closed draft to its
+   * Landesgesetzblatt from RIS. */
   all: async () => {
     const [gesetze, verordnungen] = await Promise.all([
-      Promise.all(parseTirolList(await fetchLandPage(TIROL_LIST)).map(async (d) => {
-        const stage = await fetchLandRecord(d.url)
-          .then((html) => parseTirolRecord(html, d.url).stage)
-          .catch(() => 'unknown' as const)
-        return { ...d, stage }
-      })),
+      fetchLandPage(TIROL_LIST).then(parseTirolList),
       tirolVerordnungen(),
     ])
     return [...gesetze, ...verordnungen.map((v) => v.draft)]
@@ -733,39 +731,28 @@ const tirol: LandReader = {
         listUrl: TIROL_VO_PAGE,
       }
     }
-    const m = TIROL_NUMBER_RE.exec(number)
-    if (!m) return null
-    const url = tirolRecordUrl(m[1]!, m[2]!)
-    const [record, listHtml] = await Promise.all([
-      fetchLandStatementsPage(url).then((html) => parseTirolRecord(html, url)),
-      fetchLandPage(TIROL_LIST).catch(() => null),
-    ])
-    const listed = listHtml ? parseTirolList(listHtml).find((d) => d.id === `t-${number}`) : undefined
-    // A Gegenstand of the Landtag that is no Begutachtung (an Anfrage, a
-    // Petition) is not a draft — unless the Land lists it as one.
-    if (!listed && !record.documents.some((d) => d.title === 'Entwurf')) return null
-    const draft: LandConsultation = {
-      id: `t-${number}`,
-      land: 't',
-      kind: listed?.kind ?? 'gesetz',
-      title: listed?.title ?? record.title,
-      // Until it is a Vorlage, the Landtag files the draft on the day the Begutachtung began.
-      startedAt: listed?.startedAt ?? (record.stage ? null : record.filedAt),
-      deadline: listed?.deadline ?? null,
-      url,
-      documents: record.documents,
-      active: false,
-      stage: record.stage,
-    }
+    if (!TIROL_NUMBER_RE.test(number)) return null
+    /* The list's entry alone (15.12.2026): its documents, its Stellungnahmen
+     * and its way through the Landtag stand in the Landtagsevidenz, which
+     * the Landtag does not let programs read. The page says so in one
+     * sentence (`documentsGap`) and links the draft's page there for the
+     * Stellungnahmen (`statementsElsewhere`). A draft the Land no longer
+     * lists is not known here any more: a 410 that says why, as for
+     * Vorarlberg and Wien. */
+    const listHtml = await fetchLandPage(TIROL_LIST)
+    const listed = parseTirolList(listHtml).find((d) => d.id === `t-${number}`)
+    if (!listed) throw gone('Auf der Liste des Landes Tirol steht unter dieser Nummer kein Entwurf (mehr), und seine Landtagsevidenz lässt der Tiroler Landtag Programme nicht lesen.')
     return {
-      draft: withLandActiveOn([draft])[0]!,
-      statements: record.statements,
-      statementsUrl: record.statements.length ? url : null,
+      draft: withLandActiveOn([listed])[0]!,
+      statements: null,
+      statementsUrl: null,
       statementsGap: null,
-      filing: { kind: 'email', address: (listHtml && tirolFilingEmail(listHtml)) || TIROL_FILING_FALLBACK, recipient: 'Abteilung Verfassungsdienst' },
+      statementsElsewhere: tirolStatementsElsewhere(listed.url),
+      documentsGap: TIROL_LANDTAG_CLOSED,
+      filing: { kind: 'email', address: tirolFilingEmail(listHtml) || TIROL_FILING_FALLBACK, recipient: 'Abteilung Verfassungsdienst' },
       summary: null,
-      procedure: record.procedure.length ? record.procedure : null,
-      landtag: record.landtag,
+      procedure: null,
+      landtag: null,
       retentionNote: null,
       listUrl: TIROL_LIST,
     }
@@ -1330,7 +1317,7 @@ export async function readLandDraft(land: LandCode, number: string): Promise<Lan
 }
 
 /**
- * Which Landesgesetzblätter a draft of the Land's register is joined to: those the Land's own record names (Oberösterreich, Tirol,
+ * Which Landesgesetzblätter a draft of the Land's register is joined to: those the Land's own record names (Oberösterreich,
  * Kärnten's chain) and those the title search found (`lgblAssignment`) —
  * keyed by the LGBl number („57/2026", `lgblNrKey`), valued by the draft. A law here keeps its
  * draft's page; a law not here gets one of its own.

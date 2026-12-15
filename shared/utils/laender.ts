@@ -174,11 +174,13 @@ export const LAND_PUBLICATION_NOTE: Record<LandCode, string | null> = {
   w: null,
 }
 
-/* The stations a Land's drafts can reach here. Oberösterreich's and
- * Tirol's Landtag record every step after the Begutachtung (`ooeStageOf`,
- * `parseTirolRecord`), Kärnten's pages the Vorlage and the Beschluss
- * (`ktnChainOf`); for the other Länder the monitor finds the Kundmachung
- * itself (`matchLgbl`) and nothing in between — so under
+/* The stations a Land's drafts can reach here. Oberösterreich's Landtag
+ * records every step after the Begutachtung (`ooeStageOf`), Kärnten's pages
+ * the Vorlage and the Beschluss (`ktnChainOf`); for the other Länder the
+ * monitor finds the Kundmachung itself (`matchLgbl`) and nothing in
+ * between — Tirol among them since 15.12.2026, when the reading of its
+ * Landtag's record ended (the Landtag does not let programs read its
+ * Landtagsevidenz, `server/utils/laender/tirol.ts`) — so under
  * „Regierungsvorlage" or „Parlament" alone they have no rows to give, and
  * the chip says why. Niederösterreich's page and the page Vorarlberg's
  * reader reads show a draft only while its Begutachtung runs (30.10.2026):
@@ -194,7 +196,7 @@ export const LAND_FOLLOWED_STATIONS: Record<LandCode, readonly DraftStation[] | 
   ooe: 'all',
   sbg: ['begutachtung', 'bgbl'],
   stmk: ['begutachtung', 'bgbl'],
-  t: 'all',
+  t: ['begutachtung', 'bgbl'],
   vbg: ['begutachtung'],
   w: ['begutachtung', 'bgbl'],
 }
@@ -229,6 +231,7 @@ export const LAND_COMMITTEE_TEXT: Partial<Record<LandCode, LandCommitteeText>> =
   ooe: 'inReport',
   sbg: 'reportWithoutText',
   // Eight „Bericht und Antrag“ of 2025–2026 read on 12.12.2026: a page of reasoning each, no law text.
+  // Without effect since 15.12.2026, when the reading of Tirol's record ended (`LAND_PLENUM_TEXT`, `t`).
   t: 'reportWithoutText',
 }
 
@@ -249,7 +252,10 @@ export const LAND_COMMITTEE_TEXT: Partial<Record<LandCode, LandCommitteeText>> =
  *    (docs/decisions/laender.md, „Measured figures", the row „Tirol: Vorlage
  *    → Plenarfassung"); the two scans read as pages without text and are
  *    said as „Nicht lesbar" (`isOcrPage`, `withoutOcr` in
- *    `server/utils/laender/texts/read.ts`).
+ *    `server/utils/laender/texts/read.ts`). Without effect since
+ *    15.12.2026: nothing reads Tirol's record any more, so no step links
+ *    the text (`server/utils/laender/tirol.ts`); kept, with the record's
+ *    parser, for the day the Landtag allows programs to read it.
  *  - `ktn` — Kärnten's pages publish the Landtag's Beschlüsse and the step
  *    links them (`kaernten.ts`); not measured as a text, not read as one.
  */

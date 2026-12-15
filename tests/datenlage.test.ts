@@ -205,7 +205,8 @@ describe('datenlage', () => {
     }
     expect(datenlageCellMark(cell('vbg', 'verordnungen'))).toBe('partialNone')
     expect(datenlageCellMark(cell('stmk', 'archive'))).toBe('publishedPart')
-    expect(datenlageCellMark(cell('t', 'kundmachung'))).toBe('partial')
+    // 15.12.2026: the Landtag's naming stands only in the Landtagsevidenz, shut to programs; the monitor's title search.
+    expect(datenlageCellMark(cell('t', 'kundmachung'))).toBe('derived')
     expect(datenlageCellMark(cell('ooe', 'frist'))).toBe('partial')
     expect(datenlageCellMark(cell('bund', 'way'))).toBe('partial')
     // The tie is the Land's gap, the missing reader ours (11. and 12.12.2026).
@@ -303,7 +304,8 @@ describe('the matrix of the overview (03.12.2026)', () => {
     expect(of('ktn')).toMatch(/^die Protokolle des Landtags stehen auf den Seiten des Landes, deren robots.txt Programme ausschließt/)
     expect(of('noe')).toMatch(/Seite der Sitzung im Register des Landtags/)
     expect(of('stmk')).toMatch(/stenographische Protokoll der Sitzung/)
-    expect(of('t')).toMatch(/robots.txt Programme ausschließt\. Die Abstimmung im Ausschuss nennt das Verzeichnis, und der Monitor zeigt sie in einer eigenen Zeile$/)
+    // 15.12.2026: the Landtag does not let programs read the Landtagsevidenz, the committee's row included.
+    expect(of('t')).toMatch(/Abstimmung im Ausschuss, die im Plenum allenfalls in den Protokollen dort; der Landtag lässt Programme sie nicht lesen$/)
     expect(of('bund')).toMatch(/^die dritte Lesung im Nationalrat und der Beschluss des Bundesrats/)
   })
 

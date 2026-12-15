@@ -128,6 +128,11 @@
  * prints, pair by pair, every unit whose change or segments moved since that
  * run — the old-against-new reading of a reader change.
  *
+ * TIROL IS OUT SINCE 15.12.2026: the Tiroler Landtag does not let programs
+ * read its Landtagsevidenz, where Tirol's documents and records stand, so
+ * neither the list's Tirol drafts nor the records below are run, from the
+ * network or from a cache. What follows describes the run until then.
+ *
  * TIROL'S LANDTAG RECORDS (12.12.2026): the cached list holds Tirol's
  * drafts as they stood in Begutachtung, and none of them had reached the
  * plenary when it was fetched. So the Landtag's own records in
@@ -144,7 +149,7 @@
  * Runs with `-c vitest.config.ts`: `texts/read.ts` imports `#shared`.
  */
 import { createHash } from 'node:crypto'
-import { existsSync, mkdirSync, readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs'
+import { existsSync, mkdirSync, readFileSync, statSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import type { LaenderResponse, LandCode, LandDraftDetail, LandLawDiffResponse, LandTextDocument, LandTextStation, LawDiffUnit } from '../../shared/types'
 import { installFetchCache } from '../lib/harnessCache'
@@ -180,12 +185,7 @@ class NotCached extends UpstreamError {
   readonly retryable = false
 }
 if (cachedOnly) globalThis.fetch = (async (input: unknown) => { throw new NotCached(`nicht im Cache (--cached-only): ${String(input)}`) }) as typeof fetch
-// Tirol's Landtag serves a document only in the session its page opened
-// (`tirol.ts`, „THE DOCUMENTS HAVE NO ADDRESS"): replayed from disk, the page
-// came without its cookie and an old view state, and every document read
-// „kein PDF" (12.12.2026). Its requests always go upstream; the PDF it serves
-// is kept below, in this harness's own folder, by its document address.
-installFetchCache(process.env.HARNESS_CACHE ?? '.harness-cache', { fresh: (url) => url.startsWith('https://lte.tirol.gv.at/') })
+installFetchCache(process.env.HARNESS_CACHE ?? '.harness-cache')
 
 // The comparison's module defines its Nitro cache at load: the identity
 // stands in for it, so what runs is the comparison itself.
@@ -205,8 +205,7 @@ Object.assign(globalThis, {
   createError: (input: { statusCode?: number; statusMessage?: string }) => Object.assign(new Error(input.statusMessage ?? 'upstream'), input),
 })
 const { compareReadTexts } = await import('../../server/utils/laender/landLawDiffService')
-const { comparisonsOf, textSources } = await import('../../server/utils/laender/texts/stations')
-const { TIROL_LIST, parseTirolRecord, tirolRecordUrl } = await import('../../server/utils/laender/tirol')
+const { textSources } = await import('../../server/utils/laender/texts/stations')
 const { lawAsDraftDetail, readLandLawPage } = await import('../../server/utils/laender/landLawsService')
 const { fetchLgblIndex } = await import('../../server/utils/laender/lgblIndex')
 const { isLawEntry, lgblParts } = await import('../../server/utils/laender/landLaws')
@@ -273,8 +272,9 @@ function violations(u: LawDiffUnit): Invariant[] {
 // --- The population ------------------------------------------------------
 const LIST = `${EU}/server/${sha1('/api/laender?gp=XXVIII&status=all')}.json`
 const list = JSON.parse(readFileSync(LIST, 'utf8')) as LaenderResponse
+// Tirol is out since 15.12.2026: its Landtag does not let programs read the Landtagsevidenz, where its documents stand.
 const items = list.items
-  .filter((i) => (!onlyLand || i.land === onlyLand) && (!show || i.id === show))
+  .filter((i) => i.land !== 't' && (!onlyLand || i.land === onlyLand) && (!show || i.id === show))
   .sort((a, b) => a.id.localeCompare(b.id))
 
 interface UnitLine { article: string | null; id: string; fromId: string | null; change: string; editorial: boolean; segments: string[]; violations: Invariant[] }
@@ -368,35 +368,12 @@ for (const land of LAW_LANDS.filter((l) => (!onlyLand || l === onlyLand) && !sho
 }
 const lawItems = [...lawDetails.values()].map((d) => ({ id: d.draft.id, land: d.draft.land }))
 
-// --- Tirol's Landtag records (12.12.2026) ------------------------------------
-// Every cached record of a Vorlage the Landtag passed, as the product reads
-// it (`parseTirolRecord`), offered the pairs from the Vorlage on that
-// `comparisonsOf` offers. Its id carries „@landtag": the list's draft of the
-// same number is another population.
+// --- Tirol's Landtag records (12.12.2026; not read since 15.12.2026) -------
+// The Tiroler Landtag does not let programs read its Landtagsevidenz: no
+// record and no document of it is read here, cached or not. The population
+// stays empty, and its lines in the summary say nothing.
 const TIROL_PAGES = join(process.env.HARNESS_CACHE ?? '.harness-cache', 'tirol-tgu', 'pages')
 const recordDetails = new Map<string, LandDraftDetail>()
-if ((!onlyLand || onlyLand === 't') && existsSync(TIROL_PAGES)) {
-  for (const file of readdirSync(TIROL_PAGES).filter((f) => /^20\d{2}-\d+\.html$/.test(f)).sort()) {
-    const [year, number] = file.replace('.html', '').split('-') as [string, string]
-    const id = `t-${year}-${number}@landtag`
-    if (show && show !== id) continue
-    const url = tirolRecordUrl(year, number)
-    let record: ReturnType<typeof parseTirolRecord>
-    try {
-      record = parseTirolRecord(readFileSync(join(TIROL_PAGES, file), 'utf8'), url)
-    } catch {
-      continue
-    }
-    if (!record.procedure.some((s) => s.station === 'parlament') || !record.procedure.some((s) => s.station === 'rv')) continue
-    const detail: LandDraftDetail = {
-      draft: { id, land: 't', kind: 'gesetz', title: record.title, startedAt: null, deadline: null, url, documents: record.documents, active: false, stage: record.stage },
-      statements: [], statementsUrl: null, statementsGap: null, filing: { kind: 'document' }, summary: null,
-      procedure: record.procedure, landtag: record.landtag, retentionNote: null, listUrl: TIROL_LIST, comparisons: [],
-    }
-    detail.comparisons = comparisonsOf('t', detail, false).filter(([a]) => a === 'rv')
-    recordDetails.set(id, detail)
-  }
-}
 const recordItems = [...recordDetails.keys()].map((id) => ({ id, land: 't' as LandCode }))
 /** The text the Landtag passed against the Landesgesetzblatt, per record: listed, not asserted. */
 const plenumNull: { draft: string; state: PairState; reason: string | null; stats: LandLawDiffResponse['stats'] | null; residues: Residue[] }[] = []

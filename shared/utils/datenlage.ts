@@ -189,9 +189,10 @@ export const DATENLAGE_STEPS: readonly DatenlageStepInfo[] = [
     needed: 'Eine Liste der abgeschlossenen Begutachtungen, in der die Entwürfe dauerhaft stehen.',
     // Tirol read from its reader on 04.12.2026
     // (`server/utils/laender/sources.ts`, Tirol's `detail`): the pages read nothing the
-    // monitor kept; a Gesetzesentwurf gone from the Land's list is still read from the
-    // Landtag's record under its number (a Gegenstand with a document „Entwurf"), without
-    // its Frist, and the monitor's lists, built from the Land's list, no longer hold it.
+    // monitor kept; a Gesetzesentwurf gone from the Land's list was still read from the
+    // Landtag's record under its number. Not since 15.12.2026, when the reading of the
+    // Landtagsevidenz ended (the Landtag does not let programs read it): a draft gone from
+    // the Land's list is gone from the monitor too, and the sentence on it went.
     // 05.12.2026: the sentence said „bewahrt der Monitor nicht auf", while the server has
     // kept a daily copy of the Länder's lists and of documents they name since 02.11.2026
     // (`deploy/bin/laender-archive.mjs`), which no page reads. It now says what a reader
@@ -208,7 +209,7 @@ export const DATENLAGE_STEPS: readonly DatenlageStepInfo[] = [
     keptByMonitor: {
       before: 'Was in Niederösterreich, Tirol, Vorarlberg und Wien wieder verschwindet, zeigt der Monitor danach nicht mehr. Seit 02.11.2026 legt sein Server täglich eine Kopie der Listen der Länder ab, samt Dokumenten, die diese Listen nennen. Die Listen Niederösterreichs und der Tiroler Gesetzesentwürfe nennen keine, und Vorarlbergs Dokumente nimmt die Kopie nicht auf, weil die Seite des Landes sie vom Abruf durch Programme ausschließt. Was die Kopie sonst auslässt, steht in der ',
       link: DATENSCHUTZ_HOSTING_LINK,
-      after: '. Die Seiten des Monitors lesen daraus nicht. Die Seite eines Tiroler Gesetzesentwurfs bleibt im Monitor erreichbar, solange der Landtag den Entwurf führt; in den Listen des Monitors steht er dann nicht mehr.',
+      after: '. Die Seiten des Monitors lesen daraus nicht.',
     },
   },
   {
@@ -487,7 +488,9 @@ const LAND_STATE: Record<LandCode, Record<CoverageRow, StateAndText>> = {
     // The rule of 14.12.2026 (ui.md): of the 61 amending Gesetzesentwürfe the monitor holds, 55
     // carry one; 6 do not, among them the Feuerwehrgesetz-Novelle 2023 (ooe-2023-16039, four
     // pages, none inside either). The figure beside the cell counts every Gesetzesentwurf.
-    tgu: ['partial', 'nicht jedem ändernden Gesetzesentwurf beigelegt'],
+    // The documents of a Gesetzesentwurf stand only in the Landtagsevidenz: „closed" since the
+    // Landtag's no of 15.12.2026.
+    tgu: ['closed', 'nicht jedem ändernden Gesetzesentwurf beigelegt; die Dokumente der Gesetzesentwürfe stehen nur in der Landtagsevidenz, die der Landtag Programme nicht lesen lässt'],
     // Vorlage, committee report with the law text, LGBl: 2025-16101 read on 14.12.2026, the three
     // texts each a document of the Landtag's page.
     texts: ['published', 'Vorlage, Ausschuss, Gesetz'],
@@ -563,17 +566,23 @@ const LAND_STATE: Record<LandCode, Record<CoverageRow, StateAndText>> = {
     // 16 datasets of the Landesregierung in the register, none with a Frist field (14.12.2026).
     verordnungen: ['partial', 'nur im Informationsregister, ohne Fristfeld'],
     // The list of 14.12.2026 holds one entry, and no archive page exists; a Gegenstand opens at
-    // its address once its number is known.
-    archive: ['partial', 'die Liste hält einen Entwurf nur einige Wochen; der Landtag führt ihn nur hinter einem Suchformular'],
+    // its address once its number is known. The Landtagsevidenz, where it stays, is shut to
+    // programs since the Landtag's no of 15.12.2026 (`docs/decisions/foundations.md`).
+    archive: ['partial', 'die Liste hält einen Entwurf nur einige Wochen; der Landtag führt ihn weiter, in seiner Landtagsevidenz, die er Programme nicht lesen lässt'],
     // 16 of 16 Verordnungsentwürfe without a Frist (count of 14.12.2026).
     frist: ['partial', 'Verordnungsentwürfe ohne Frist'],
     // 135/2026 read on 14.12.2026: Vorlage, „Annahme Ausschuss“, „Annahme Landtag“ and LGBl.
-    // Nr. 39/2026 in its own fields.
-    way: ['published'],
+    // Nr. 39/2026 in its own fields. Only there, in the Landtagsevidenz: „closed" since the
+    // Landtag's no of 15.12.2026 (ui.md, a source that shuts programs out).
+    way: ['closed', 'die Landtagsevidenz führt beim Entwurf Vorlage, die Annahme in Ausschuss und Landtag und das Gesetzblatt; der Landtag lässt Programme sie nicht lesen'],
     // datenlage-pruefung.md, measured 14.11.2026: for its 17 Verordnungsentwürfe nobody
     // names it; the title search finds 3. The cell says how the monitor searches, beside the
     // count.
-    kundmachung: ['partial', `${R.lawsByLandtag}; der Monitor sucht sie über den Titel`],
+    // The Landtag's naming stands in the Landtagsevidenz, which the monitor no longer reads
+    // (15.12.2026): for programs the Land names none, and the monitor finds it by the title
+    // alone, as the Steiermark's (`matchLgbl`). The hatch, not „closed": the monitor's own
+    // claim keeps its mark (ui.md), and the words say where the Landtag names it.
+    kundmachung: ['derived', 'für Gesetze nennt es nur die Landtagsevidenz, die der Landtag Programme nicht lesen lässt, für Verordnungen niemand; der Monitor sucht es über den Titel'],
     // The rule of 14.12.2026 (ui.md): the amending draft 841/2026 (Sportförderungsgesetz, a new
     // Abschnitt and two §§ renumbered) carries none, in the Landtagsevidenz or inside its draft.
     tgu: ['partial', 'nicht jedem ändernden Gesetzesentwurf beigelegt'],
@@ -585,9 +594,14 @@ const LAND_STATE: Record<LandCode, Record<CoverageRow, StateAndText>> = {
     // read since 12.12.2026 (`LAND_PLENUM_TEXT`): Vorlage against it, 17 of 20 compared, the
     // two scans of 2025 said as „Nicht lesbar", one Vorlage without a unit the reader finds
     // (2026-9). The words as the Bund's row names its texts („Vorlage, Ausschuss, Nationalrat, Gesetz").
-    texts: ['published', 'Vorlage, Landtag, Gesetz; der Ausschussbericht trägt keinen Text'],
-    // 135/2026 lists 16 Stellungnahmen, 841/2026 two (14.12.2026).
-    statements: ['published'],
+    // Not read since 15.12.2026: Vorlage and the text the Landtag passed stand only in the
+    // Landtagsevidenz, which the Landtag does not let programs read; the Gesetzblatt stands in
+    // RIS, and without the Vorlage there is nothing to hold it against.
+    texts: ['closed', 'Vorlage und den Text, den der Landtag beschlossen hat, führt nur die Landtagsevidenz, die der Landtag Programme nicht lesen lässt; der Ausschussbericht trägt keinen Text, das Gesetzblatt steht im RIS'],
+    // 135/2026 lists 16 Stellungnahmen, 841/2026 two (14.12.2026), in the Landtagsevidenz; the
+    // Verordnungsentwürfe' stand in the Informationsregister, which the monitor reads. For
+    // programs a part since the Landtag's no of 15.12.2026.
+    statements: ['partial', 'die zu Verordnungsentwürfen im Informationsregister; die zu Gesetzesentwürfen in der Landtagsevidenz, die der Landtag Programme nicht lesen lässt'],
   },
   // datenlage-pruefung.md, read 14.11.2026 (and again the same day): the page the monitor
   // reads loses a draft at its Frist's end, but the Land keeps a page per Gesetzesvorhaben,
@@ -679,7 +693,9 @@ const LAND_EXTRA: Record<LandCode, Record<'statementCount' | 'eu', StateAndText>
   ooe: { statementCount: ['none', R.notCounted], eu: ['published', 'in Abschnitt V und je Bestimmung'] },
   sbg: { statementCount: ['none', R.notCounted], eu: ['published', R.ownHeading] },
   stmk: { statementCount: ['none', R.notCounted], eu: ['published', 'in der Folgenabschätzung'] },
-  t: { statementCount: ['none', R.notCounted], eu: ['published', R.prose] },
+  // Tirol since 15.12.2026: a Gesetzesentwurf's documents stand only in the Landtagsevidenz,
+  // which the Landtag does not let programs read; a Verordnungsentwurf's in the register.
+  t: { statementCount: ['none', R.notCounted], eu: ['partial', `${R.prose}; lesbar nur in den Dokumenten der Verordnungsentwürfe, die der Gesetzesentwürfe stehen in der Landtagsevidenz, die der Landtag Programme nicht lesen lässt`] },
   vbg: { statementCount: ['none', R.notCounted], eu: ['published', R.ownHeading] },
   w: { statementCount: ['none', R.notCounted], eu: ['published', R.vorblatt] },
 }
@@ -734,8 +750,9 @@ const LAND_VOTE: Record<LandCode, StateAndText> = {
   // The step is the plenary's vote, so the committee's is no part of it; the draft page shows
   // it in a row of its own. The Evidenz holds „sämtliche dazugehörige Protokolle"
   // (landtagsregister.md, Tirol) on lte.tirol.gv.at, whose robots.txt reads „Disallow: /":
-  // „closed", as Kärnten (the branch's review, 05.12.2026; „partial" until then).
-  t: ['closed', 'die Protokolle des Landtags, die die Abstimmung im Plenum nennen könnten, stehen in seinem Verzeichnis, dessen robots.txt Programme ausschließt. Die Abstimmung im Ausschuss nennt das Verzeichnis, und der Monitor zeigt sie in einer eigenen Zeile'],
+  // „closed", as Kärnten (the branch's review, 05.12.2026; „partial" until then). Since the
+  // Landtag's no of 15.12.2026 the monitor reads none of it, the committee's row included.
+  t: ['closed', 'die Landtagsevidenz nennt beim Gegenstand die Abstimmung im Ausschuss, die im Plenum allenfalls in den Protokollen dort; der Landtag lässt Programme sie nicht lesen'],
   // landtagsregister.md, „Abstimmungen" (05.12.2026): the protocol of the sitting of
   // 07.06.2023, the newest in the LIS, gives the vote in second and third reading with the
   // Klubs: „Das sind sämtliche Abgeordneten, mit Ausnahme der Abgeordneten der FPÖ, und damit

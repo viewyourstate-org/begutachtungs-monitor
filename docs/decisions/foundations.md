@@ -183,8 +183,22 @@ holds, and the other areas: `docs/decisions.md`.
   reader the journal is read for 403s.
 - **A `robots.txt` that excludes everything is a question to the publisher;
   a reader already running keeps reading** (15.11.2026). Tirol's Landtagsevidenz (`lte.tirol.gv.at`)
-  answers `User-agent: *` / `Disallow: /`; the monitor keeps reading it at
-  its usual pace and asks the Landtag. The file is a convention, not a
+  answers `User-agent: *` / `Disallow: /`; the monitor kept reading it at
+  its usual pace and asked the Landtag. The Landtag answered no on
+  15.12.2026: it does not allow automated access to the Landtagsevidenz,
+  the petition overview included, and offers no interface and no fixed
+  document addresses. The reading ended the same day, as this rule says.
+  The monitor reads Tirol's list on `www.tirol.gv.at` alone and finds a
+  draft's Landesgesetzblatt by its title (`matchLgbl`); it links the
+  draft's page in the Landtagsevidenz, and its pages say in one sentence
+  that the Landtag does not let programs read it
+  (`server/utils/laender/tirol.ts`, `TIROL_LANDTAG_CLOSED`). The host is
+  linked and never fetched, refused in the upstream fetch itself
+  (`LINK_ONLY_HOSTS` in `shared/utils/safeExternalUrl.ts`), so no reader,
+  prewarm or harness can ask it by mistake. A link is no automated access;
+  a request is. The record's parser and its fixtures stay, for the tests
+  and for the day the Landtag allows it. A draft the Land no longer lists
+  is no longer shown: its number answers 404. The file is a convention, not a
   licence term. Where it carries legal weight is the reservation against
   text and data mining (§ 42h Abs. 6 UrhG), and what is read there is
   Landtag material, taken to be free official works (§ 7 UrhG); statement

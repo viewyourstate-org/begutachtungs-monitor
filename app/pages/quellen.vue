@@ -53,8 +53,9 @@
  *     for Burgenland, Steiermark and Vorarlberg; no Stellungnahmen for
  *     Niederösterreich and Vorarlberg, which publish them), and a second
  *     account of the readers beside `/datenlage` drifts. It names the
- *     Ausschussbericht, read as text for Oberösterreich, and since
- *     12.12.2026 the text the Landtag passed, read for Tirol, and keeps
+ *     Ausschussbericht, read as text for Oberösterreich, from 12.12.2026
+ *     to 15.12.2026 the text the Landtag passed, read for Tirol until its
+ *     Landtag said it does not let programs read its Landtagsevidenz, and keeps
  *     „Stellungnahmen verlinkt er beim Land" word for word, because
  *     `docs/decisions/legal.md` rests a rule on that sentence.
  *   - Oberösterreich has an entry of its own since 05.12.2026 (maintainer):
@@ -119,7 +120,9 @@ const CC_BY = 'https://creativecommons.org/licenses/by/4.0/deed.de'
  * Land cannot land in the list unread.
  *
  * `also` names a second system read for a Land in the list, the
- * Landtag's: Tirol's stood here from the start; Salzburg's was read and not
+ * Landtag's: Tirol's stood here from the start until 15.12.2026, when the
+ * Landtag said it does not let programs read its Landtagsevidenz and the
+ * reading ended (`landtagLinkOnly`); Salzburg's was read and not
  * named until 05.12.2026. Its address is the one
  * `docs/research/landtagsregister.md` records, and it records the system
  * with no terms of its own. The addresses and their names live in
@@ -139,8 +142,8 @@ const LICENCE_PLACE = {
 } as const satisfies Record<LandCode, 'own-entry' | 'no-licence-stated'>
 const WITHOUT_LICENCE: readonly LandCode[] = LAND_CODES.filter((land) => LICENCE_PLACE[land] === 'no-licence-stated')
 const LAENDER_WITHOUT_LICENCE: { name: string; label: string; href: string; also?: SourceAddress }[] = WITHOUT_LICENCE.map((land) => {
-  const { drafts, landtag }: LandAddresses = LAND_ADDRESSES[land]
-  return { name: LAND_NAME[land], ...drafts, ...(landtag ? { also: landtag } : {}) }
+  const { drafts, landtag, landtagLinkOnly }: LandAddresses = LAND_ADDRESSES[land]
+  return { name: LAND_NAME[land], ...drafts, ...(landtag && !landtagLinkOnly ? { also: landtag } : {}) }
 })
 
 /** Oberösterreich's addresses and the terms its entry rests on (read 05.12.2026). */
@@ -277,9 +280,8 @@ const TIROL_VERORDNUNGEN = LAND_ADDRESSES.t.verordnungen
         wo die Quelle sie nennt, und die Namen der
         Organisationen, die Stellung genommen haben, in Oberösterreich auch
         die Kurzinformation des Landes. Aus Entwurf, Erläuterungen,
-        Textgegenüberstellung, Vorlage, Ausschussbericht und dem Text, den
-        der Landtag beschlossen hat, zeigt er Stellen im Wortlaut, jeweils
-        mit Link auf das Dokument. Stellungnahmen
+        Textgegenüberstellung, Vorlage und Ausschussbericht zeigt er
+        Stellen im Wortlaut, jeweils mit Link auf das Dokument. Stellungnahmen
         verlinkt er beim Land. Was er von welchem Land liest und was nicht,
         steht in der
         <NuxtLink to="/datenlage" class="link-inline">Datenlage</NuxtLink>.

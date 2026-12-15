@@ -384,7 +384,7 @@ const siteFeedback = isSiteFeedbackOn(useRuntimeConfig().public.siteFeedback)
           class="link-inline"
         >parlament.gv.at</ExternalLink>), von den Seiten der Länder
         Burgenland, Kärnten, Salzburg, Tirol und Wien, der Landtage
-        Oberösterreich, Steiermark und Tirol und vom Portal „Ihre Meinung zählt“
+        Oberösterreich und Steiermark und vom Portal „Ihre Meinung zählt“
         der Europäischen Kommission; die Adressen stehen unter
         <NuxtLink to="/quellen" class="link-inline">Quellen und Lizenzen</NuxtLink>.
       </p>

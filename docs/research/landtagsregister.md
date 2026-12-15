@@ -137,6 +137,8 @@ Hosts leitet auf die Anmeldung des Landes um, `login.tirol.gv.at`, SAML; der
 öffentliche Teil liegt unter `/public/`.) Der Monitor liest
 Begutachtungsentwürfe von diesem Host (`server/utils/laender/tirol.ts`).
 
+**Nachtrag 15.12.2026.** Der Landtag hat am 15.12.2026 geantwortet: Er erlaubt keinen automatisierten Zugriff auf die Landtagsevidenz, auch nicht auf die Petitionsübersicht. Seither stellt der Monitor keine Anfrage mehr an diesen Host; er verlinkt ihn nur (`docs/decisions/foundations.md`).
+
 **Was der Landtag über das Register sagt** (`www.tirol.gv.at`, gelesen):
 
 - „Rechtliches" (`https://www.tirol.gv.at/landtag/wissenswertes/rechtliches/`):

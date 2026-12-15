@@ -28,6 +28,10 @@
  * `server/utils/laender/sources.ts`; `tests/quellenAdressen.test.ts` holds
  * the hosts together), `landtag` a second system read for it, the
  * Landtag's, and `verordnungen` where Tirol's Verordnungsentwürfe come from.
+ * `landtagLinkOnly`: the Landtag's system is linked and not read, because
+ * the Landtag does not let programs read it (Tirol, 15.12.2026). `/datenlage`
+ * still links it, where its cells say what stands there; `/quellen` names
+ * it as no source.
  *
  * Pure module (auto-imported; vitest imports it relatively).
  */
@@ -44,6 +48,8 @@ export interface LandAddresses {
   readonly drafts: SourceAddress
   readonly landtag?: SourceAddress
   readonly verordnungen?: SourceAddress
+  /** `landtag` is linked, never read: its publisher does not let programs read it (`LINK_ONLY_HOSTS`). */
+  readonly landtagLinkOnly?: true
 }
 
 /**
@@ -78,6 +84,7 @@ export const LAND_ADDRESSES = {
   t: {
     drafts: { label: 'tirol.gv.at', href: 'https://www.tirol.gv.at/buergerservice/landesgesetze-verordnungen-und-richtlinien/gesetzentwuerfe-in-begutachtung/' },
     landtag: { label: 'Landtagsevidenz', href: 'https://lte.tirol.gv.at/public/index.xhtml' },
+    landtagLinkOnly: true,
     verordnungen: { label: 'Informationsregister auf data.gv.at', href: 'https://www.data.gv.at/datasets?query=%22Verordnungsbegutachtungen+Tirol%22' },
   },
   vbg: { drafts: { label: 'vorarlberg.at', href: 'https://vorarlberg.at/-/aktuelle-begutachtungsverfahren' } },

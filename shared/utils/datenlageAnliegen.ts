@@ -448,11 +448,12 @@ const LAENDER: Readonly<Record<AnliegenLand, Cells>> = {
   t: {
     // PLE Tirol („Petitionsübersicht" on the Landtagsevidenz); LTR:120-152; DF (a source whose
     // `robots.txt` excludes everything is asked before it is built).
-    liste: { source: 'closed', text: 'die Landtagsevidenz führt eine Petitionsübersicht; ihre robots.txt schließt Programme aus' },
+    liste: { source: 'closed', text: 'die Landtagsevidenz führt eine Petitionsübersicht; der Landtag lässt Programme sie nicht lesen' },
     // PLE section 4, Tirol (04.12.2026): the overview read once, its first 25 of 221 rows. What
     // the monitor may not read is not „veröffentlicht“ for it (maintainer, 04.12.2026): the cells
     // from the overview are „für Programme gesperrt“ until the Landtagsdirektion answers
-    // (`docs/decisions/ui.md`); with a yes they turn to „veröffentlicht, der Monitor liest es nicht“.
+    // (`docs/decisions/ui.md`). It answered no on 15.12.2026: the Landtag does not let programs
+    // read the Landtagsevidenz, the overview included, so they stay so.
     // Eingebracht von, Stellungnahmen and Folge would come from a petition's page in the same
     // Landtagsevidenz: `closed` too (maintainer, 04.12.2026: a blocked cell is never „nicht
     // erhoben“).
@@ -533,7 +534,7 @@ const SUMMARY: Readonly<Record<AnliegenRowKey, string>> = {
   ooe: `${LANDTAG_NOT_FOLLOWED} Das Landtagsinformationssystem führt sie und ihre Beantwortungen je als eigenen Typ.`,
   sbg: `${LANDTAG_NOT_FOLLOWED} Das Register des Landtags hat keinen Typ für sie; das Land führt sie auf seiner Internetseite in einer „Liste aller Petitionen“. Beide liegen auf einem Server, dessen robots.txt am 04.12.2026 nur mit Fehlern antwortete; bis sie antwortet, gelten sie als für Programme gesperrt.`,
   stmk: `${LANDTAG_NOT_FOLLOWED} Die Petitionsplattform verlangt eine Sicherheitsprüfung gegen automatisierte Zugriffe.`,
-  t: `${LANDTAG_NOT_FOLLOWED} Die Landtagsevidenz schließt Programme in ihrer robots.txt aus.`,
+  t: `${LANDTAG_NOT_FOLLOWED} Der Landtag lässt Programme seine Landtagsevidenz nicht lesen, auch nicht ihre Petitionsübersicht.`,
   vbg: `${LANDTAG_NOT_FOLLOWED} Das Landtagsinformationssystem führt sie mit dem Tag des Einlangens.`,
 }
 

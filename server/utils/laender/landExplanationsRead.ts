@@ -138,7 +138,7 @@ const unavailable = (reason: string, publisher: string, document: LandExplanatio
  */
 export async function readLandExplanations(
   land: LandCode,
-  detail: { draft: Pick<LandDraftRecord['draft'], 'title' | 'documents'> },
+  detail: { draft: Pick<LandDraftRecord['draft'], 'title' | 'documents'>; documentsGap?: string | null },
   bytesOf: LandBytesReader = landPdfBytes,
   pagesOf: PagesReader = async (url) => pagesOfBytes(await bytesOf(url)),
 ): Promise<LandExplanationsRead> {
@@ -152,8 +152,9 @@ export async function readLandExplanations(
   const doc = own ?? draft
   const url = doc ? safeExternalUrl(doc.url) : null
   const done = (response: LandExplanationsResponse, draftFailed = false): LandExplanationsRead => ({ response, pages, draftUrl, draftFailed })
-  // No document to read them from: said of the list, which proves no absence („hat das Land nicht veröffentlicht" until 21.11.2026).
-  if (!doc || !url) return done(unavailable(gapDe('unreadable', 'Unter den Dokumenten zu diesem Entwurf fand der Monitor keine Erläuterungen.'), publisher))
+  // No document to read them from: said of the list, which proves no absence („hat das Land nicht veröffentlicht" until 21.11.2026);
+  // where the documents stand at a place the monitor may not read, that reason (`documentsGap`, Tirol).
+  if (!doc || !url) return done(unavailable(detail.documentsGap ?? gapDe('unreadable', 'Unter den Dokumenten zu diesem Entwurf fand der Monitor keine Erläuterungen.'), publisher))
   const read = HEADINGS_BY_WEIGHT.has(land) ? await styledPages(await bytesOf(url)) : { pages: await pagesOf(url), bold: undefined }
   pages.set(url, read.pages)
   let draftFailed = false

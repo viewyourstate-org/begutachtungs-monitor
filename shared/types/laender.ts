@@ -338,6 +338,15 @@ export interface LandDraftDetail {
    */
   statementsElsewhere?: { before: string; label: string; href: string; after: string } | null
   /**
+   * Why the page shows none of the draft's documents, nothing read from
+   * them and none of the Landtag's stations, where all of it stands at a
+   * place the monitor may not read (Tirol's Landtagsevidenz, 15.12.2026): a
+   * gap sentence (`gapDe`), said once in the place of the documents. With
+   * it, `documents` is empty and `procedure` and `landtag` are null. Absent
+   * on every other draft.
+   */
+  documentsGap?: string | null
+  /**
    * How many files the Land publishes that hold several Stellungnahmen
    * together (Steiermark's „Stellungnahmen Teil 1" … as zip, 14.12.2026):
    * not one submitter each, so never among `statements`; never opened, as

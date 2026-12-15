@@ -15,7 +15,7 @@
  * from RIS is a missing document. The caller that knows translates.
  */
 
-import { safeExternalUrl } from '../../../shared/utils/safeExternalUrl'
+import { isLinkOnlyUrl, safeExternalUrl } from '../../../shared/utils/safeExternalUrl'
 import { createSlots, type Slots } from './slots'
 
 /** One identity for every request this server makes (decided 22.09.2026). */
@@ -413,6 +413,8 @@ async function withRetries<T>(
   policy: UpstreamPolicy,
   consume: (res: Response) => Promise<T> | T,
 ): Promise<T> {
+  // A host whose publisher does not let programs read it is asked by no policy (`LINK_ONLY_HOSTS`).
+  if (isLinkOnlyUrl(url)) throw new UpstreamRefusedError(url)
   if (policy.upstreamHostsOnly) {
     const safe = safeExternalUrl(url)
     if (!safe) throw new UpstreamRefusedError(url)
@@ -523,7 +525,7 @@ async function fetchWithinUpstreams(url: string, init: RequestInit): Promise<Res
     } catch {
       target = null
     }
-    if (!target) throw new UpstreamRefusedError(location)
+    if (!target || isLinkOnlyUrl(target)) throw new UpstreamRefusedError(location)
     const method = (currentInit.method ?? 'GET').toUpperCase()
     if (res.status === 303 || ((res.status === 301 || res.status === 302) && method === 'POST')) {
       currentInit = { ...currentInit, method: 'GET', body: undefined }

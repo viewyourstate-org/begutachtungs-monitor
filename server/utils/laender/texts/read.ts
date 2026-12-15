@@ -5,12 +5,11 @@
  */
 import { gapDe } from '#shared/utils/gaps'
 import type { LandAnnexRef, LandDocument, LandTextDocument } from '#shared/types'
-import { safeExternalUrl } from '#shared/utils/safeExternalUrl'
+import { isLinkOnlyUrl, safeExternalUrl } from '#shared/utils/safeExternalUrl'
 import type { LawUnit } from '../../lawtext/lawUnits'
-import { upstreamBytes, upstreamText, type UpstreamPolicy } from '../../upstream/fetch'
+import { UpstreamRefusedError, upstreamBytes, upstreamText, type UpstreamPolicy } from '../../upstream/fetch'
 import { landDraftUnits, lgblUnits } from '../landLawDiff'
 import { isStmkDocumentUrl, stmkDocumentBytes } from '../steiermark'
-import { isTirolDocumentUrl, tirolDocumentBytes } from '../tirol'
 import { documentLinkParts } from '../session'
 import { styledPages, type StyledPages } from './styledPages'
 import { withPdf } from '../../text/pdfDocument'
@@ -69,11 +68,14 @@ export interface TextSource {
 
 /**
  * A Land's PDF, wherever it lives — the one door every reader of a Land's
- * documents goes through. Tirol's and Steiermark's have no address of their
- * own and are read through their Landtag page (`laender/session.ts`).
+ * documents goes through. Steiermark's have no address of their own and are
+ * read through their Landtag page (`laender/session.ts`). Tirol's Landtag
+ * documents are never read (15.12.2026: the Landtag does not let programs
+ * read its Landtagsevidenz): refused before any request, so a reader says
+ * the text is not readable (`LINK_ONLY_HOSTS`).
  */
 export async function landPdfBytes(url: string): Promise<Uint8Array> {
-  if (isTirolDocumentUrl(url)) return tirolDocumentBytes(url)
+  if (isLinkOnlyUrl(url)) throw new UpstreamRefusedError(url)
   if (isStmkDocumentUrl(url)) return stmkDocumentBytes(url)
   const { bytes } = await upstreamBytes(url, { ...TEXT_POLICY, maxBytes: PDF_MAX_BYTES })
   return new Uint8Array(bytes)

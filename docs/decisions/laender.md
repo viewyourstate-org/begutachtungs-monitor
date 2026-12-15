@@ -17,6 +17,27 @@ What an entry holds, and the other areas: `docs/decisions.md`.
 
 ## Länder
 
+- **Tirol is read from the Land's list alone; the Landtagsevidenz is
+  linked, never read** (15.12.2026). The Tiroler Landtag does not allow
+  programs to read its Landtagsevidenz (`foundations.md`, „A `robots.txt`
+  that excludes everything …"). Until then each list entry took its
+  station from the Landtag's record, and a draft's page read the record's
+  documents, Stellungnahmen, steps and votes. Now a draft is the list's
+  entry: no stage, so the title search joins it to its Landesgesetzblatt as
+  Salzburg's and Wien's (`matchLgbl`); no documents, no procedure, no
+  Landtag; the Stellungnahmen are a row that names the draft's page in the
+  Landtagsevidenz (`statementsElsewhere`), and one sentence in the place of
+  „Dokumente" says why the documents, the Erläuterungen, the comparisons
+  and the Landtag's stations are missing (`documentsGap`,
+  `TIROL_LANDTAG_CLOSED`); the Textgegenüberstellung's and the
+  Erläuterungen' sections are not drawn there, so no row blames a reading
+  that never happened. A number the Land no longer lists answers 404. The
+  Verordnungsentwürfe from the Informationsregister are read as before.
+  `LAND_FOLLOWED_STATIONS.t` is the Begutachtung and the
+  Landesgesetzblatt. The entries below that describe Tirol's record, its
+  decided text and its votes describe the reader until 15.12.2026; its
+  parser, `LAND_PLENUM_TEXT.t` and `LAND_COMMITTEE_TEXT.t` stay, without
+  effect, for the tests and for the day the Landtag allows it.
 - **A Land's running list is empty only where the page shows no trace of
   an entry** (09.12.2026). Tirol's reader had the rule since 23.11.2026;
   Niederösterreich, Vorarlberg and Burgenland now share it: a list link
@@ -219,7 +240,8 @@ What an entry holds, and the other areas: `docs/decisions.md`.
   vote's, a Klub's nor a name after that phrase is said as „Mehrstimmig"
   alone.
 - **Where the Landtag publishes the text it passed, the Vorlage is held
-  against that text, not against the Kundmachung** (12.12.2026,
+  against that text, not against the Kundmachung** (12.12.2026; for Tirol,
+  the only Land so far, without effect since 15.12.2026, first entry above;
   `LAND_PLENUM_TEXT` in `shared/utils/laender.ts`, `texts/stations.ts`).
   The station is `plenum`, named „Plenarfassung" as the Bund's: one word
   for one thing. Tirol's record links „Gesetz nach Beschlussfassung im

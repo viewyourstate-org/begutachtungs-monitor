@@ -212,7 +212,10 @@ describe('the legend and the fold of each sheet', () => {
     // The Steiermark's files that bundle Stellungnahmen are counted, not opened (15.12.2026): one
     // „published" became „publishedPart". Its Textgegenüberstellung, missing on an amending draft
     // of 2026 (15.12.2026): one „publishedNone" became „partialNone".
-    expect(counts(DATENLAGE_DRAFT_SHEET)).toEqual({ published: 36, partial: 25, none: 13, publishedNone: 11, derived: 6, publishedPart: 5, partialNone: 12, closed: 2 })
+    // The Tiroler Landtag does not let programs read its Landtagsevidenz (15.12.2026): Weg and
+    // Texte „published" and the Textgegenüberstellung „partial" became „closed", Stellungnahmen
+    // and EU-Bezug „published" became „partial", the Kundmachung „partial" became „derived".
+    expect(counts(DATENLAGE_DRAFT_SHEET)).toEqual({ published: 32, partial: 25, none: 13, publishedNone: 11, derived: 7, publishedPart: 5, partialNone: 12, closed: 5 })
     // 11.12.2026: a limit by the monitor's own rule reads whole, a gap of the source moves to
     // the fill; „liest einen Teil“ and „liest es nicht“ name only work not done yet.
     expect(counts(DATENLAGE_EU_SHEET)).toEqual({ published: 3, partial: 3, publishedPart: 1, publishedNone: 1 })
@@ -317,7 +320,7 @@ describe('the legend and the fold of each sheet', () => {
       }
     }
     expect(datenlageSheetByMark(DATENLAGE_DRAFT_SHEET, 'tgu').map((g) => g.label)).toEqual([
-      'veröffentlicht', 'veröffentlicht, der Monitor liest einen Teil davon', 'teilweise veröffentlicht', 'teilweise veröffentlicht, der Monitor liest es nicht',
+      'veröffentlicht', 'veröffentlicht, der Monitor liest einen Teil davon', 'teilweise veröffentlicht', 'teilweise veröffentlicht, der Monitor liest es nicht', 'für Programme gesperrt',
     ])
   })
 })
@@ -434,7 +437,7 @@ describe('the cells of „Anliegen" (brief, 03.12.2026)', () => {
     expect(Object.entries(ep).filter(([, c]) => c.source === 'closed').map(([k]) => k)).toEqual(['liste', 'wer', 'unterstuetzung', 'verlauf', 'stellungnahmen', 'erledigung', 'folge'])
     // The tail „; das Portal weist Programme ab" is the label's now.
     for (const [k, c] of Object.entries(ep)) expect(c.text ?? '', k).not.toMatch(/weist Programme ab/)
-    expect(cell('t', 'liste')).toEqual({ source: 'closed', text: 'die Landtagsevidenz führt eine Petitionsübersicht; ihre robots.txt schließt Programme aus' })
+    expect(cell('t', 'liste')).toEqual({ source: 'closed', text: 'die Landtagsevidenz führt eine Petitionsübersicht; der Landtag lässt Programme sie nicht lesen' })
     expect(datenlageCellLabel(cell('t', 'liste'))).toBe('für Programme gesperrt')
     const closed = Object.entries(DATENLAGE_ANLIEGEN_CELLS).flatMap(([row, cells]) => Object.entries(cells).filter(([, c]) => c.source === 'closed').map(([step]) => `${row}/${step}`))
     // What the monitor may not read is not „veröffentlicht“ for it, and a blocked cell is never
@@ -512,7 +515,8 @@ describe('the two tables folded into the first (04.12.2026)', () => {
       archive: {
         before: 'Was in Niederösterreich, Tirol, Vorarlberg und Wien wieder verschwindet, zeigt der Monitor danach nicht mehr. Seit 02.11.2026 legt sein Server täglich eine Kopie der Listen der Länder ab, samt Dokumenten, die diese Listen nennen. Die Listen Niederösterreichs und der Tiroler Gesetzesentwürfe nennen keine, und Vorarlbergs Dokumente nimmt die Kopie nicht auf, weil die Seite des Landes sie vom Abruf durch Programme ausschließt. Was die Kopie sonst auslässt, steht in der ',
         link: { label: 'Datenschutzerklärung', href: '/datenschutz#hosting' },
-        after: '. Die Seiten des Monitors lesen daraus nicht. Die Seite eines Tiroler Gesetzesentwurfs bleibt im Monitor erreichbar, solange der Landtag den Entwurf führt; in den Listen des Monitors steht er dann nicht mehr.',
+        // 15.12.2026: the sentence on Tirol's draft pages went with the reading of the Landtagsevidenz.
+        after: '. Die Seiten des Monitors lesen daraus nicht.',
       },
       frist: 'Das Ende der Frist, das Kärnten und Salzburg nach dem Abschluss der Begutachtung nicht mehr nennen, zeigt der Monitor dann auch nicht mehr. Für Entwürfe, deren Begutachtung am 02.11.2026 oder später lief, steht es in der täglichen Kopie der Listen auf seinem Server; die Seiten des Monitors lesen daraus nicht.',
     })
@@ -541,7 +545,8 @@ describe('the two tables folded into the first (04.12.2026)', () => {
 
   it('changes the cells as decided: Tirol\'s Kundmachung and Kärnten\'s Frist; Oberösterreich\'s Kundmachung keeps its words', () => {
     const cellOf = (key: string, step: 'kundmachung' | 'frist') => DATENLAGE_SOURCES.find((s) => s.key === key)!.cells[step]
-    expect(cellOf('t', 'kundmachung')).toEqual({ source: 'partial', monitor: 'all', text: 'für Gesetze vom Landtag genannt, für Verordnungen nicht; der Monitor sucht sie über den Titel' })
+    // 15.12.2026: the Landtag's naming is shut to programs; what stays is the monitor's title search, its hatch.
+    expect(cellOf('t', 'kundmachung')).toEqual({ source: 'none', derived: true, text: 'für Gesetze nennt es nur die Landtagsevidenz, die der Landtag Programme nicht lesen lässt, für Verordnungen niemand; der Monitor sucht es über den Titel' })
     expect(cellOf('ooe', 'kundmachung')).toEqual({ source: 'partial', monitor: 'all', text: 'für Gesetze vom Landtag genannt, für Verordnungen nicht' })
     // 14.12.2026: the archive of 2021 names the end of the Frist, and the reader reads it.
     expect(cellOf('ktn', 'frist')).toEqual({ source: 'partial', monitor: 'all', text: 'bei Gesetzesentwürfen nur, solange die Begutachtung läuft, und im Archiv von 2021; bei Verordnungen teils nur „vier Wochen ab Zustellung“, die Frist rechnet dann der Monitor' })

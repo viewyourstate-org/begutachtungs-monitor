@@ -1,5 +1,9 @@
 # Tirol: Lässt sich der Text vergleichen, den der Landtag beschlossen hat?
 
+**Nachtrag 15.12.2026.** Der Monitor liest die Landtagsevidenz nicht mehr:
+Der Landtag lässt Programme sie nicht lesen (`docs/decisions/foundations.md`).
+Was folgt, beschreibt den Stand davor.
+
 **Stand 15.11.2026.** Der Tiroler Landtag führt bei einem Gegenstand neben
 der Regierungsvorlage oft ein Dokument „Gesetz nach Beschlussfassung im
 Landtag am …". Der Monitor liest es nicht: Er vergleicht die Vorlage mit dem

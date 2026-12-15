@@ -27,10 +27,10 @@
  * that serves whatever the session last asked for. So a document's `url`
  * here is its Gegenstand's page with the document named in the fragment —
  * `risLink.xhtml?gn=722&gj=2026#dok=Begutachtungsentwurf%2FTextgegenüberstellung`
- * — which is where a reader lands to open it, and what `tirolDocumentBytes`
- * reads it from: a fresh session, the row whose label is that name (rows
- * move as the Vorlage's documents are added above them), the post, the
- * servlet. A Stellungnahme's label names its submitter, so its link is
+ * — which is where a reader lands to open it. Until 15.12.2026
+ * `tirolDocumentBytes` read it from there: a fresh session, the row whose
+ * label is that name (rows move as the Vorlage's documents are added above
+ * them), the post, the servlet. A Stellungnahme's label names its submitter, so its link is
  * numbered instead (`tirolStatementUrl`) — none is read through it.
  *
  * THE GATE. The list is held to its heading, every entry to a Landtag link
@@ -39,14 +39,23 @@
  * (29.11.2026). The Landtag's page is held to its „Allgemein" block with a GZ.
  * A page that fails is refused (`LandSourceError`), and Tirol reads as
  * „nicht abrufbar", never as „keine Begutachtung offen".
+ *
+ * NOTHING READS THE LANDTAG'S PAGES SINCE 15.12.2026. The Tiroler Landtag
+ * does not allow programs to read its Landtagsevidenz
+ * (`docs/decisions/foundations.md`, „A publisher that says no … ends the
+ * reading"): the reader takes the Land's list alone, a draft's page and its
+ * documents are linked and never fetched (`laender/texts/read.ts`), and the
+ * upstream fetch refuses the host (`LINK_ONLY_HOSTS`). The record's parser
+ * (`parseTirolRecord`) and the document addresses stay, for the tests that
+ * hold the generic readers to Tirol's fixtures and for the day the Landtag
+ * allows it.
  */
 import type { LandConsultation, LandDocument, LandLandtag, LandProcedureStep, LandStage, LandStatement } from '#shared/types'
 import { lgblEliUrl } from '#shared/utils/citations'
 import { safeExternalUrl } from '#shared/utils/safeExternalUrl'
 import { decodeEntities } from '../parliament/htmlText'
 import { classifySubmitter } from '../parliament/privacy'
-import type { UpstreamPolicy } from '../upstream/fetch'
-import { LandSession, pageForms, postbackDocument, type Postback } from './session'
+import { gapDe } from '#shared/utils/gaps'
 import { LandEntryError, LandSourceError } from './gate'
 
 export const TIROL_LIST = 'https://www.tirol.gv.at/buergerservice/landesgesetze-verordnungen-und-richtlinien/gesetzentwuerfe-in-begutachtung/'
@@ -58,6 +67,24 @@ export const TIROL_NUMBER_RE = /^(20\d{2})-(\d{1,5})$/
 /** The Landtag's page of one Gegenstand: stable, and the one a reader can open. */
 export function tirolRecordUrl(year: string, number: string): string {
   return `${LTE}/public/ggs/risLink.xhtml?gn=${number}&gj=${year}`
+}
+
+/**
+ * What a draft's page says in place of everything the Landtagsevidenz holds
+ * — the draft's documents, what is read from them, the Landtag's stations
+ * (15.12.2026, `LandDraftDetail.documentsGap`): one sentence, the monitor's
+ * own scope, with where a reader finds it all.
+ */
+export const TIROL_LANDTAG_CLOSED = gapDe('outOfScope', 'Der Tiroler Landtag lässt Programme seine Landtagsevidenz nicht lesen. Entwurf, Erläuterungen und den weiteren Weg zeigt die Seite des Entwurfs dort.')
+
+/** Where a draft's Stellungnahmen stand: the draft's page in the Landtagsevidenz, a row of the frame (`LandDraftDetail.statementsElsewhere`). */
+export function tirolStatementsElsewhere(recordUrl: string): { before: string; label: string; href: string; after: string } {
+  return {
+    before: 'auf der ',
+    label: 'Seite des Entwurfs in der Landtagsevidenz',
+    href: recordUrl,
+    after: '. Der Tiroler Landtag lässt Programme sie nicht lesen.',
+  }
 }
 
 const MONTHS: Record<string, string> = {
@@ -197,8 +224,8 @@ export function tirolDocumentUrl(recordUrl: string, label: string): string {
  * order — never by its name (25.10.2026). The Landtag labels it
  * „Stellungnahme <Einbringer>", and a fragment carrying the label put the
  * name of every submitter the page shows „Ohne Namen" into the API's answer
- * and the link. Nothing reads a Stellungnahme through the fragment (only the
- * draft's documents go through `tirolDocumentBytes`); the reader lands on
+ * and the link. Nothing reads a Stellungnahme through the fragment (nor, since
+ * 15.12.2026, a document through its own); the reader lands on
  * the page and opens it there, as with any of them.
  */
 export function tirolStatementUrl(recordUrl: string, n: number): string {
@@ -397,9 +424,11 @@ export function parseTirolRecord(html: string, recordUrl: string): TirolRecord {
  * The documents (see the module's head)
  * ------------------------------------------------------------------ */
 
-const DOC_POLICY: UpstreamPolicy = { timeoutMs: 30_000, retries: 1, maxBytes: 30 * 1024 * 1024 }
-
-/** Whether a URL is a Tirol document in the form `tirolDocumentUrl` makes it. */
+/**
+ * Whether a URL is a Tirol document in the form `tirolDocumentUrl` makes it.
+ * Never fetched (15.12.2026, the module's head): the tests hold the
+ * documents the record names to this form.
+ */
 export function isTirolDocumentUrl(url: string): boolean {
   try {
     const u = new URL(url)
@@ -407,23 +436,6 @@ export function isTirolDocumentUrl(url: string): boolean {
   } catch {
     return false
   }
-}
-
-/** The Landtag's link to a document: a PrimeFaces command link, its label the document's name. */
-function tirolPostback(html: string, label: string): Postback | null {
-  for (const form of pageForms(html)) {
-    for (const row of form.body.matchAll(/<a\b[^>]*onclick="PrimeFaces\.addSubmitParam\('([^']+)',\{'([^']+)':'[^']+'\}\)[^"]*"[^>]*>([\s\S]*?)<\/a>/g)) {
-      const rowLabel = text(row[3]!.replace(/<span[^>]*>(?:file_pdf|file_word|file_excel)<\/span>/g, ''))
-      if (row[1] === form.name && rowLabel === label) return { form, param: row[2]! }
-    }
-  }
-  return null
-}
-
-/** One document of a Gegenstand, by its name — a session of its own per call (`laender/session.ts`). */
-export async function tirolDocumentBytes(url: string): Promise<Uint8Array> {
-  if (!isTirolDocumentUrl(url)) throw new Error('Tirol: keine Dokumentadresse')
-  return postbackDocument(new LandSession(LTE, DOC_POLICY), url, tirolPostback)
 }
 
 /* ------------------------------------------------------------------ *

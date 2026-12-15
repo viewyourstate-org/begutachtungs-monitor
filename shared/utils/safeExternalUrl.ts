@@ -35,8 +35,8 @@
  * - `www.ktn.gv.at`: Kärnten's pages of drafts, Vorlagen and Beschlüsse
  *   and their PDFs (`server/utils/laender/kaernten.ts`).
  * - `www.tirol.gv.at`: Tirol's list of drafts in Begutachtung;
- *   `lte.tirol.gv.at`: its Landtag's record of each, and the documents
- *   read through it (`server/utils/laender/tirol.ts`).
+ *   `lte.tirol.gv.at`: its Landtag's record of each, linked and never
+ *   fetched since 15.12.2026 (`LINK_ONLY_HOSTS`).
  * - `www.data.gv.at`: the IFG-Informationsregister, where Tirol publishes
  *   its Verordnungsentwürfe; `dokumente.tirol.gv.at`: their documents
  *   (`server/utils/laender/tirol.ts`, „Verordnungen").
@@ -90,6 +90,27 @@ export const UPSTREAM_HOSTS: ReadonlySet<string> = new Set([
   // (`server/utils/eu/eciService.ts`). Its URLs are constants of ours.
   'register.eci.ec.europa.eu',
 ])
+
+/**
+ * Hosts on the list above that the page links and the server never
+ * fetches: their publisher does not allow programs to read them
+ * (`docs/decisions/foundations.md`, „A publisher that says no … ends the
+ * reading"). A link is no automated access; a request is. The upstream
+ * fetch refuses them before anything is sent, a redirect hop included
+ * (`server/utils/upstream/fetch.ts`).
+ *
+ * - `lte.tirol.gv.at`: the Tiroler Landtag's Landtagsevidenz (15.12.2026).
+ */
+export const LINK_ONLY_HOSTS: ReadonlySet<string> = new Set(['lte.tirol.gv.at'])
+
+/** Whether `url` stands on a host the server links and never fetches (`LINK_ONLY_HOSTS`). */
+export function isLinkOnlyUrl(url: string): boolean {
+  try {
+    return LINK_ONLY_HOSTS.has(new URL(url).hostname)
+  } catch {
+    return false
+  }
+}
 
 /** Parliament's host — the one `/gegenstand/…` paths are read from. */
 export const PARLIAMENT_HOST = 'www.parlament.gv.at'

@@ -225,6 +225,8 @@ sperrt in `robots.txt` alles (`landtagsregister.md`). Nach der Regel in
 `docs/decisions.md` wird eine neue Quelle dort erst gefragt, dann gebaut;
 **nicht gelesen.**
 
+**Nachtrag 15.12.2026.** Der Landtag hat am 15.12.2026 geantwortet: Er erlaubt keinen automatisierten Zugriff auf die Landtagsevidenz, auch nicht auf die Petitionsübersicht. Seither stellt der Monitor keine Anfrage mehr an diesen Host; er verlinkt ihn nur (`docs/decisions/foundations.md`).
+
 ### Steiermark
 
 **Recht.** Art. 76 L-VG 2010: „umgehend in Behandlung zu nehmen und zu

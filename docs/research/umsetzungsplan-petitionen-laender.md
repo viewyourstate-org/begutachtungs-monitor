@@ -186,6 +186,10 @@ every field), and the session wall.
   with online support „bis zum Abschluss der Ausschussberatungen". If the
   Landtag agrees, the reader follows `lte.tirol.gv.at` as the drafts reader
   does, and the page shows the support count and the open window.
+  Answered 15.12.2026: the Landtag does not allow automated access to the
+  Landtagsevidenz, the petition overview included; the drafts reader stopped
+  reading it the same day (`docs/decisions/foundations.md`). This step does
+  not happen for Tirol.
 - Steiermark: only with a way in that is not a CAPTCHA (an export, a list
   page without the check, or the Landtag's permission and a technical
   route). Otherwise the gap sentence stays.
