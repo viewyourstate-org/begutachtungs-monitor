@@ -8,7 +8,8 @@
  * not stand for a day as unchecked. So while RIS was down, every view of a
  * Land's comparison fetched the Textgegenüberstellung from the Land again and
  * parsed it again — Vorarlberg's at the Crawl-delay of 1 s the Land asks
- * for, Oberösterreich's, Kärnten's, Tirol's and the others alike. Behind
+ * for, Oberösterreich's, Kärnten's, Tirol's (until 15.12.2026) and the
+ * others alike. Behind
  * this cache a RIS outage costs the Land one request per document and day,
  * not one per view; the parse is cheap beside the fetch and stays fresh,
  * so a fix to a reader shows at once.
@@ -24,7 +25,8 @@
  * (`landComparisonKey`). Where a replaced document gets a new address —
  * Vorarlberg's carries an id and a timestamp — it is a new key. Where the
  * address names the document by its label, as Tirol's on the Landtag's
- * page does (`tirol.ts`), a replacement under the same label is read after
+ * page did until 15.12.2026 (`tirol.ts`; the Landtag does not let programs
+ * read its Landtagsevidenz), a replacement under the same label is read after
  * the day, as the complete comparison above it is. The URL comes from the draft's documents as the
  * list was last read, never from this cache, so a version the Land stopped
  * linking is not read from here either (Vorarlberg's condition,

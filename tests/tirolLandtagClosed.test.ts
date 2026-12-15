@@ -20,7 +20,7 @@ vi.mock('../server/utils/laender/texts/kundmachung', () => ({
 
 vi.stubGlobal('defineCachedFunction', <A extends unknown[], R>(fn: (...args: A) => R) => fn)
 
-const { TIROL_LANDTAG_CLOSED, TIROL_LIST } = await import('../server/utils/laender/tirol')
+const { TIROL_LIST } = await import('../server/utils/laender/tirol')
 const { readLaenderInWindow, readLandDraft } = await import('../server/utils/laender/sources')
 const { landPdfBytes } = await import('../server/utils/laender/texts/read')
 const { UpstreamRefusedError, upstreamText } = await import('../server/utils/upstream/fetch')
@@ -67,15 +67,15 @@ describe('Tirol without the Landtagsevidenz (15.12.2026)', () => {
     expect(detail).not.toBeNull()
     expect(detail!.draft).toMatchObject({ id: 't-2026-722', url: 'https://lte.tirol.gv.at/public/ggs/risLink.xhtml?gn=722&gj=2026', documents: [] })
     expect(detail!.draft.stage).toBeUndefined()
-    expect(detail!.documentsGap).toBe(TIROL_LANDTAG_CLOSED)
-    expect(TIROL_LANDTAG_CLOSED).toBe('Nicht im Monitor: Der Tiroler Landtag lässt Programme seine Landtagsevidenz nicht lesen. Entwurf, Erläuterungen und den weiteren Weg zeigt die Seite des Entwurfs dort.')
+    expect(detail!.documentsElsewhere).toEqual(detail!.statementsElsewhere)
+    expect(detail!.documentsElsewhere!.href).toBe(detail!.draft.url)
     expect(detail!.statements).toBeNull()
     expect(detail!.statementsGap).toBeNull()
     expect(detail!.statementsElsewhere).toEqual({
       before: 'auf der ',
       label: 'Seite des Entwurfs in der Landtagsevidenz',
       href: 'https://lte.tirol.gv.at/public/ggs/risLink.xhtml?gn=722&gj=2026',
-      after: '. Der Tiroler Landtag lässt Programme sie nicht lesen.',
+      after: '. Der Tiroler Landtag lässt Programme die Landtagsevidenz nicht lesen.',
     })
     expect({ procedure: detail!.procedure, landtag: detail!.landtag, comparisons: detail!.comparisons }).toEqual({ procedure: null, landtag: null, comparisons: [] })
     expect(asked.some((u) => new URL(u).hostname === 'lte.tirol.gv.at')).toBe(false)

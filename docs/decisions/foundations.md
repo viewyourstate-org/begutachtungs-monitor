@@ -186,19 +186,21 @@ holds, and the other areas: `docs/decisions.md`.
   answers `User-agent: *` / `Disallow: /`; the monitor kept reading it at
   its usual pace and asked the Landtag. The Landtag answered no on
   15.12.2026: it does not allow automated access to the Landtagsevidenz,
-  the petition overview included, and offers no interface and no fixed
-  document addresses. The reading ended the same day, as this rule says.
+  the petition overview included. The reading ended the same day, as this rule says.
   The monitor reads Tirol's list on `www.tirol.gv.at` alone and finds a
   draft's Landesgesetzblatt by its title (`matchLgbl`); it links the
-  draft's page in the Landtagsevidenz, and its pages say in one sentence
-  that the Landtag does not let programs read it
-  (`server/utils/laender/tirol.ts`, `TIROL_LANDTAG_CLOSED`). The host is
+  draft's page in the Landtagsevidenz, and its pages say in the row that
+  links it that the Landtag does not let programs read it
+  (`server/utils/laender/tirol.ts`, `tirolLandtagPage`). The host is
   linked and never fetched, refused in the upstream fetch itself
   (`LINK_ONLY_HOSTS` in `shared/utils/safeExternalUrl.ts`), so no reader,
-  prewarm or harness can ask it by mistake. A link is no automated access;
+  prewarm or harness can ask it by mistake; a redirect hop onto it is
+  checked where the policy holds requests to the upstream hosts
+  (`upstreamHostsOnly`, which every Länder policy sets). A link is no automated access;
   a request is. The record's parser and its fixtures stay, for the tests
   and for the day the Landtag allows it. A draft the Land no longer lists
-  is no longer shown: its number answers 404. The file is a convention, not a
+  is no longer shown: its number answers 410 with the reason, as for
+  Vorarlberg and Wien. The file is a convention, not a
   licence term. Where it carries legal weight is the reservation against
   text and data mining (§ 42h Abs. 6 UrhG), and what is read there is
   Landtag material, taken to be free official works (§ 7 UrhG); statement

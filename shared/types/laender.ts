@@ -338,14 +338,14 @@ export interface LandDraftDetail {
    */
   statementsElsewhere?: { before: string; label: string; href: string; after: string } | null
   /**
-   * Why the page shows none of the draft's documents, nothing read from
-   * them and none of the Landtag's stations, where all of it stands at a
-   * place the monitor may not read (Tirol's Landtagsevidenz, 15.12.2026): a
-   * gap sentence (`gapDe`), said once in the place of the documents. With
-   * it, `documents` is empty and `procedure` and `landtag` are null. Absent
-   * on every other draft.
+   * Where the draft's documents stand, where that place lets no program read
+   * them (Tirol's Landtagsevidenz, 15.12.2026): a row of the frame in the
+   * place of the list, like `statementsElsewhere` (`docs/decisions/ui.md`,
+   * „What exists elsewhere is a row of the facts frame"). With it,
+   * `documents` is empty, nothing is read from them, and `procedure` and
+   * `landtag` are null. Absent on every other draft.
    */
-  documentsGap?: string | null
+  documentsElsewhere?: { before: string; label: string; href: string; after: string } | null
   /**
    * How many files the Land publishes that hold several Stellungnahmen
    * together (Steiermark's „Stellungnahmen Teil 1" … as zip, 14.12.2026):

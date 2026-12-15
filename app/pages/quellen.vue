@@ -99,6 +99,7 @@ import { DATEN_BACK_DE, DATEN_TITLE_DE } from '#shared/utils/daten'
 import type { LandCode } from '#shared/types'
 import { LAND_CODES, LAND_NAME } from '#shared/utils/laender'
 import { EU_ADDRESSES, LAND_ADDRESSES, type LandAddresses, type SourceAddress } from '#shared/utils/quellenAdressen'
+import { isLinkOnlyUrl } from '#shared/utils/safeExternalUrl'
 
 usePageSeo({
   title: DATEN_TITLE_DE.quellen,
@@ -122,7 +123,7 @@ const CC_BY = 'https://creativecommons.org/licenses/by/4.0/deed.de'
  * `also` names a second system read for a Land in the list, the
  * Landtag's: Tirol's stood here from the start until 15.12.2026, when the
  * Landtag said it does not let programs read its Landtagsevidenz and the
- * reading ended (`landtagLinkOnly`); Salzburg's was read and not
+ * reading ended (`LINK_ONLY_HOSTS`); Salzburg's was read and not
  * named until 05.12.2026. Its address is the one
  * `docs/research/landtagsregister.md` records, and it records the system
  * with no terms of its own. The addresses and their names live in
@@ -142,8 +143,8 @@ const LICENCE_PLACE = {
 } as const satisfies Record<LandCode, 'own-entry' | 'no-licence-stated'>
 const WITHOUT_LICENCE: readonly LandCode[] = LAND_CODES.filter((land) => LICENCE_PLACE[land] === 'no-licence-stated')
 const LAENDER_WITHOUT_LICENCE: { name: string; label: string; href: string; also?: SourceAddress }[] = WITHOUT_LICENCE.map((land) => {
-  const { drafts, landtag, landtagLinkOnly }: LandAddresses = LAND_ADDRESSES[land]
-  return { name: LAND_NAME[land], ...drafts, ...(landtag && !landtagLinkOnly ? { also: landtag } : {}) }
+  const { drafts, landtag }: LandAddresses = LAND_ADDRESSES[land]
+  return { name: LAND_NAME[land], ...drafts, ...(landtag && !isLinkOnlyUrl(landtag.href) ? { also: landtag } : {}) }
 })
 
 /** Oberösterreich's addresses and the terms its entry rests on (read 05.12.2026). */

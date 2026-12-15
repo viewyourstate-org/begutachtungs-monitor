@@ -20,7 +20,7 @@
  * lautet …" says which § Ziffer 3 changes.
  */
 import { gapDe } from '#shared/utils/gaps'
-import type { LandCode, LandExplanationsResponse } from '#shared/types'
+import type { LandCode, LandDraftDetail, LandExplanationsResponse } from '#shared/types'
 import { LAND_NAME } from '#shared/utils/laender'
 import { safeExternalUrl } from '#shared/utils/safeExternalUrl'
 import { addressOf } from '../diff/lawDiff'
@@ -138,7 +138,7 @@ const unavailable = (reason: string, publisher: string, document: LandExplanatio
  */
 export async function readLandExplanations(
   land: LandCode,
-  detail: { draft: Pick<LandDraftRecord['draft'], 'title' | 'documents'>; documentsGap?: string | null },
+  detail: { draft: Pick<LandDraftRecord['draft'], 'title' | 'documents'>; documentsElsewhere?: LandDraftDetail['documentsElsewhere'] },
   bytesOf: LandBytesReader = landPdfBytes,
   pagesOf: PagesReader = async (url) => pagesOfBytes(await bytesOf(url)),
 ): Promise<LandExplanationsRead> {
@@ -153,8 +153,12 @@ export async function readLandExplanations(
   const url = doc ? safeExternalUrl(doc.url) : null
   const done = (response: LandExplanationsResponse, draftFailed = false): LandExplanationsRead => ({ response, pages, draftUrl, draftFailed })
   // No document to read them from: said of the list, which proves no absence („hat das Land nicht veröffentlicht" until 21.11.2026);
-  // where the documents stand at a place the monitor may not read, that reason (`documentsGap`, Tirol).
-  if (!doc || !url) return done(unavailable(detail.documentsGap ?? gapDe('unreadable', 'Unter den Dokumenten zu diesem Entwurf fand der Monitor keine Erläuterungen.'), publisher))
+  // where the documents stand at a place the monitor may not read, that place (`documentsElsewhere`, Tirol).
+  const elsewhere = detail.documentsElsewhere
+  const reason = elsewhere
+    ? gapDe('outOfScope', `Die Dokumente dieses Entwurfs stehen ${elsewhere.before}${elsewhere.label}${elsewhere.after}`)
+    : gapDe('unreadable', 'Unter den Dokumenten zu diesem Entwurf fand der Monitor keine Erläuterungen.')
+  if (!doc || !url) return done(unavailable(reason, publisher))
   const read = HEADINGS_BY_WEIGHT.has(land) ? await styledPages(await bytesOf(url)) : { pages: await pagesOf(url), bold: undefined }
   pages.set(url, read.pages)
   let draftFailed = false

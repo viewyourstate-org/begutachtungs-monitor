@@ -81,7 +81,7 @@ import {
   parseKtnVorlagen,
   type KtnEntry,
 } from './kaernten'
-import { TIROL_LANDTAG_CLOSED, TIROL_LIST, TIROL_NUMBER_RE, TIROL_VO_NUMBER_RE, TIROL_VO_PAGE, parseTirolList, parseTirolVoSearch, tirolFilingEmail, tirolStatementsElsewhere, tirolVoOf, tirolVoSearchUrl, type TirolVoDraft } from './tirol'
+import { TIROL_LIST, TIROL_NUMBER_RE, TIROL_VO_NUMBER_RE, TIROL_VO_PAGE, parseTirolList, parseTirolVoSearch, tirolFilingEmail, tirolLandtagPage, tirolVoOf, tirolVoSearchUrl, type TirolVoDraft } from './tirol'
 import { BGLD_CURRENT, BGLD_FILING_EMAIL, BGLD_FIRST_YEAR, BGLD_NUMBER_RE, BGLD_ORIGIN, bgldArchiveUrl, bgldNextPage, bgldUnidYear, parseBgldPage, type BgldEntry } from './burgenland'
 import { NOE_FILING_EMAIL, NOE_LIST, NOE_NUMBER_RE, NOE_RETENTION, noeDraftUrl, noeStatementsPlace, parseNoeDraftPage, parseNoeList } from './niederoesterreich'
 import { STMK_LIST, STMK_NUMBER_RE, STMK_PERIODS, parseStmkDraft, readStmkSearch, stmkDetailUrl, stmkJson, stmkNumber, stmkPartsOf, stmkRowsOf, type StmkDraft, type StmkPeriod } from './steiermark'
@@ -735,20 +735,20 @@ const tirol: LandReader = {
     /* The list's entry alone (15.12.2026): its documents, its Stellungnahmen
      * and its way through the Landtag stand in the Landtagsevidenz, which
      * the Landtag does not let programs read. The page says so in one
-     * sentence (`documentsGap`) and links the draft's page there for the
+     * row (`documentsElsewhere`) and links the draft's page there for the
      * Stellungnahmen (`statementsElsewhere`). A draft the Land no longer
      * lists is not known here any more: a 410 that says why, as for
      * Vorarlberg and Wien. */
     const listHtml = await fetchLandPage(TIROL_LIST)
     const listed = parseTirolList(listHtml).find((d) => d.id === `t-${number}`)
-    if (!listed) throw gone('Auf der Liste des Landes Tirol steht unter dieser Nummer kein Entwurf (mehr), und seine Landtagsevidenz lässt der Tiroler Landtag Programme nicht lesen.')
+    if (!listed) throw gone('Auf der Liste des Landes Tirol steht unter dieser Nummer kein Entwurf (mehr), und die Landtagsevidenz lässt der Tiroler Landtag Programme nicht lesen.')
     return {
       draft: withLandActiveOn([listed])[0]!,
       statements: null,
       statementsUrl: null,
       statementsGap: null,
-      statementsElsewhere: tirolStatementsElsewhere(listed.url),
-      documentsGap: TIROL_LANDTAG_CLOSED,
+      statementsElsewhere: tirolLandtagPage(listed.url),
+      documentsElsewhere: tirolLandtagPage(listed.url),
       filing: { kind: 'email', address: tirolFilingEmail(listHtml) || TIROL_FILING_FALLBACK, recipient: 'Abteilung Verfassungsdienst' },
       summary: null,
       procedure: null,

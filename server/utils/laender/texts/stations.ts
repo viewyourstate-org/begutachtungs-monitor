@@ -11,7 +11,9 @@
  *   rv → plenum          what the Landtag changed — where the report does
  *                        not, and the Landtag publishes the text it passed
  *                        and the monitor reads it (Tirol, `LAND_PLENUM_TEXT`,
- *                        12.12.2026): its own text, before the editing for
+ *                        12.12.2026 until 15.12.2026, when the Landtag did
+ *                        not let programs read its Landtagsevidenz; none
+ *                        since): its own text, before the editing for
  *                        publication. In place of rv → lgbl, never beside
  *                        it; no plenum → lgbl, which would show the editing
  *                        alone
@@ -77,7 +79,9 @@ export function textSources(land: LandCode, detail: LandDraftRecord, pagesOf?: P
   if (report && reportUrl && LAND_COMMITTEE_TEXT[land] === 'inReport') out.ausschuss = pdfSource(report.label, reportUrl, LANDTAG[land], pagesOf)
 
   // The text the Landtag passed, where the plenary's step links it: Tirol's
-  // „Gesetz nach Beschlussfassung im Landtag am …" (`parseTirolRecord`).
+  // „Gesetz nach Beschlussfassung im Landtag am …" (`parseTirolRecord`) until
+  // 15.12.2026; Tirol's Landtag documents are never read since (the Landtag
+  // does not let programs read its Landtagsevidenz).
   const plenary = LAND_PLENUM_TEXT[land] ? detail.procedure?.find((s) => s.station === 'parlament') : undefined
   const plenaryUrl = plenary?.url ? safeExternalUrl(plenary.url) : null
   if (plenary && plenaryUrl) out.plenum = withAnnexes(plenumSource(plenaryUrl, LANDTAG[land], pagesOf), plenary)

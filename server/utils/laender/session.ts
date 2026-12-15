@@ -1,8 +1,8 @@
 /**
  * A session with a Land's JSF or XPages site (30.10.2026): the cookies each
- * hop sets, kept across redirects and postbacks — what Tirol's Landtag
- * (`tirol.ts`) and Burgenland's archive pager (`burgenland.ts`) need, and
- * no plain GET gives. Steiermark's PALLAST was read this way until its
+ * hop sets, kept across redirects and postbacks — what Burgenland's archive
+ * pager (`burgenland.ts`) needs, and Tirol's Landtag (`tirol.ts`) needed
+ * until 15.12.2026, and no plain GET gives. Steiermark's PALLAST was read this way until its
  * REST interface (07.12.2026); its pace (`SitePacer`) and document links
  * (`documentLink`) are still these.
  *
@@ -183,10 +183,12 @@ export function pageForms(html: string): PageForm[] {
 
 /**
  * A document link of the monitor's own making for a document that has no
- * address: the page that offers it, and its name after `#dok=` (Tirol since
+ * address: the page that offers it, and its name after `#dok=` (Tirol from
  * 23.10.2026, Steiermark since 30.10.2026). A reader's browser opens the
- * page; the server reads the document through it (`postbackDocument`), or,
- * for Steiermark since 07.12.2026, through the interface (`stmkDocumentBytes`).
+ * page; the server reads Steiermark's document through the interface
+ * (`stmkDocumentBytes`, since 07.12.2026). Tirol's Landtag documents are
+ * never read (15.12.2026: the Landtag does not let programs read its
+ * Landtagsevidenz).
  */
 export function documentLink(pageUrl: string, label: string): string {
   return `${pageUrl}#dok=${encodeURIComponent(label)}`
@@ -204,34 +206,4 @@ export function documentLinkParts(url: string): { page: string; label: string } 
   const label = decodeURIComponent(u.hash.slice('#dok='.length))
   u.hash = ''
   return { page: u.href, label }
-}
-
-/** A postback that answers with the document: the form it is sent with, and the field that names the link pressed. */
-export interface Postback {
-  form: PageForm
-  param: string
-}
-
-/**
- * One document of a page, by its label: the page opened in a session of its
- * own, the link's postback sent, and the answer taken only if it is a PDF.
- * `find` knows the site's markup for a document link.
- */
-export async function postbackDocument(
-  session: LandSession,
-  url: string,
-  find: (html: string, label: string) => Postback | null,
-): Promise<Uint8Array> {
-  const parts = documentLinkParts(url)
-  if (!parts) throw new Error(`Keine Dokumentadresse: ${url}`)
-  const page = await session.text(parts.page)
-  const html = page.html.replace(/<script\b[\s\S]*?<\/script>/g, '')
-  const postback = find(html, parts.label)
-  if (!postback) throw new Error(`Dokument „${parts.label}" nicht auf der Seite`)
-  const form = hiddenInputs(postback.form.body)
-  form.set(postback.form.name, postback.form.name)
-  form.set(postback.param, postback.param)
-  const res = await session.open(new URL(postback.form.action, page.url).href, { form })
-  if (!/application\/pdf/.test(res.contentType ?? '')) throw new Error(`Dokument „${parts.label}" ist kein PDF (${res.contentType ?? '?'})`)
-  return res.bytes
 }

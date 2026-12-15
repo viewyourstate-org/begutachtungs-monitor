@@ -141,6 +141,8 @@ const tguDocument = computed(() => landTguDocument(draft.value?.documents ?? [])
    where it stands; where the monitor finds none among the documents, the
    row holds that gap (12.12.2026, `landDraftFacts.ts`). */
 const TGU_ROW: Fact[] = [{ key: 'tgu', title: 'Textgegenüberstellung des Landes' }]
+/** Where the documents stand when the monitor may not read them (`documentsElsewhere`): the row the Stellungnahmen use. */
+const DOCUMENTS_ELSEWHERE_ROW: Fact[] = [{ key: 'veroeffentlicht', title: 'Veröffentlichung' }]
 
 /* The span of a reckoned Frist, as the Land's letter writes it. */
 /** Steiermark's Frist where the interface the monitor reads gives none (`fristUnknown`, `fristGap`): on the Landtag's page — a row saying where it stands. */
@@ -365,10 +367,10 @@ useSeoMeta({ ogTitle: () => draft.value?.title ?? 'Entwurf', ogType: 'article' }
              summary and before the documents (22.10.2026). -->
         <LandLawDiffSection v-if="hasTgu" :land="land" :number="number" from="geltend" to="entwurf" :cite-as="citeAs" :kind="draft?.kind" />
         <!-- Not where the documents stand at a place the monitor may not
-             read (`documentsGap`, Tirol since 15.12.2026): there „Dokumente"
-             says so once, and a row here would blame a reading that never
-             happened. -->
-        <PageSubsection v-else-if="amends && !detail.documentsGap" id="gegenueberstellung" heading="Was ändert der Entwurf?">
+             read (`documentsElsewhere`, Tirol since 15.12.2026): there
+             „Dokumente" names that place, and a row here would blame a
+             reading that never happened. -->
+        <PageSubsection v-else-if="amends && !detail.documentsElsewhere" id="gegenueberstellung" heading="Was ändert der Entwurf?">
           <!-- Found or not, the row of the frame: where it is not found, its
                value is the gap (12.12.2026). -->
           <FactList :facts="TGU_ROW">
@@ -380,18 +382,22 @@ useSeoMeta({ ogTitle: () => draft.value?.title ?? 'Entwurf', ogType: 'article' }
         </PageSubsection>
         <!-- The Land's reasons, after what the draft changes — the order of
              the Ministerialentwurf's page. -->
-        <LandExplanationsSection v-if="!detail.documentsGap" :land="land" :number="number" />
+        <LandExplanationsSection v-if="!detail.documentsElsewhere" :land="land" :number="number" />
         <!-- Named like the Dokumente of the other draft pages, and OPEN
              where they fold (22.10.2026): there the documents follow the
              comparison and the Erläuterungen, here they are the only way
              to read the draft — folded, a Salzburg or Wien page would show
              a heading over a closed fold where its content belongs. -->
         <PageSubsection id="dokumente" heading="Dokumente">
-          <!-- The one sentence for everything the draft's page there holds
-               and the monitor may not read: documents, Erläuterungen, the
-               Landtag's stations (`documentsGap`, Tirol, 15.12.2026), in
-               the place of the list. -->
-          <GapNote v-if="detail.documentsGap" :text="detail.documentsGap" class="text-sm text-ink-secondary" />
+          <!-- Where the documents stand, as a row like the Stellungnahmen's,
+               in the place of the list where the monitor may not read them
+               (`documentsElsewhere`, Tirol, 15.12.2026; ui.md, „What exists
+               elsewhere is a row of the facts frame"). -->
+          <FactList v-if="detail.documentsElsewhere" :facts="DOCUMENTS_ELSEWHERE_ROW">
+            <template #value-veroeffentlicht>
+              <p>{{ detail.documentsElsewhere.before }}<ExternalLink :href="detail.documentsElsewhere.href" class="link-inline">{{ detail.documentsElsewhere.label }}</ExternalLink>{{ detail.documentsElsewhere.after }}</p>
+            </template>
+          </FactList>
           <DocumentList v-else :documents="documents" :source="LAND_HOST[land]" :cite-as="citeAs" author="des Landes" />
           <p class="mt-3 text-sm text-ink-secondary">
             Quelle: Land {{ landName }} · Nummer

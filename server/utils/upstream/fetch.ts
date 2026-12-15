@@ -414,6 +414,8 @@ async function withRetries<T>(
   consume: (res: Response) => Promise<T> | T,
 ): Promise<T> {
   // A host whose publisher does not let programs read it is asked by no policy (`LINK_ONLY_HOSTS`).
+  // A redirect hop onto it is checked only where the policy holds requests to the upstream
+  // hosts (`upstreamHostsOnly`, which every Länder policy sets; `fetchWithinUpstreams`).
   if (isLinkOnlyUrl(url)) throw new UpstreamRefusedError(url)
   if (policy.upstreamHostsOnly) {
     const safe = safeExternalUrl(url)
@@ -506,7 +508,8 @@ const MAX_REDIRECTS = 5
 
 /**
  * `fetch` with redirects followed by hand, each target held to the upstream
- * allowlist before it is requested. A 303, and a 301/302 after a POST, turn
+ * allowlist and refused on a link-only host (`LINK_ONLY_HOSTS`) before it is
+ * requested. A 303, and a 301/302 after a POST, turn
  * into a GET without a body, as `fetch` itself would do.
  */
 async function fetchWithinUpstreams(url: string, init: RequestInit): Promise<Response> {

@@ -96,8 +96,10 @@ export const UPSTREAM_HOSTS: ReadonlySet<string> = new Set([
  * fetches: their publisher does not allow programs to read them
  * (`docs/decisions/foundations.md`, „A publisher that says no … ends the
  * reading"). A link is no automated access; a request is. The upstream
- * fetch refuses them before anything is sent, a redirect hop included
- * (`server/utils/upstream/fetch.ts`).
+ * fetch refuses them before anything is sent; a redirect hop onto them is
+ * checked where the policy holds requests to the upstream hosts
+ * (`upstreamHostsOnly`, which every Länder policy sets;
+ * `server/utils/upstream/fetch.ts`).
  *
  * - `lte.tirol.gv.at`: the Tiroler Landtag's Landtagsevidenz (15.12.2026).
  */

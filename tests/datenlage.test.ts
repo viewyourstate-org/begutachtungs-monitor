@@ -208,6 +208,9 @@ describe('datenlage', () => {
     // 15.12.2026: the Landtag's naming stands only in the Landtagsevidenz, shut to programs; the monitor's title search.
     expect(datenlageCellMark(cell('t', 'kundmachung'))).toBe('derived')
     expect(datenlageCellMark(cell('ooe', 'frist'))).toBe('partial')
+    // 15.12.2026: Tirol's Textgegenüberstellung is shut to programs; Oberösterreich's stays partial.
+    expect(datenlageCellMark(cell('t', 'tgu'))).toBe('closed')
+    expect(datenlageCellMark(cell('ooe', 'tgu'))).toBe('partial')
     expect(datenlageCellMark(cell('bund', 'way'))).toBe('partial')
     // The tie is the Land's gap, the missing reader ours (11. and 12.12.2026).
     expect(datenlageCellMark(cell('noe', 'statements'))).toBe('partialNone')

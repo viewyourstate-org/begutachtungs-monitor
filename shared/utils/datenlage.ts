@@ -488,9 +488,7 @@ const LAND_STATE: Record<LandCode, Record<CoverageRow, StateAndText>> = {
     // The rule of 14.12.2026 (ui.md): of the 61 amending Gesetzesentwürfe the monitor holds, 55
     // carry one; 6 do not, among them the Feuerwehrgesetz-Novelle 2023 (ooe-2023-16039, four
     // pages, none inside either). The figure beside the cell counts every Gesetzesentwurf.
-    // The documents of a Gesetzesentwurf stand only in the Landtagsevidenz: „closed" since the
-    // Landtag's no of 15.12.2026.
-    tgu: ['closed', 'nicht jedem ändernden Gesetzesentwurf beigelegt; die Dokumente der Gesetzesentwürfe stehen nur in der Landtagsevidenz, die der Landtag Programme nicht lesen lässt'],
+    tgu: ['partial', 'nicht jedem ändernden Gesetzesentwurf beigelegt'],
     // Vorlage, committee report with the law text, LGBl: 2025-16101 read on 14.12.2026, the three
     // texts each a document of the Landtag's page.
     texts: ['published', 'Vorlage, Ausschuss, Gesetz'],
@@ -585,7 +583,9 @@ const LAND_STATE: Record<LandCode, Record<CoverageRow, StateAndText>> = {
     kundmachung: ['derived', 'für Gesetze nennt es nur die Landtagsevidenz, die der Landtag Programme nicht lesen lässt, für Verordnungen niemand; der Monitor sucht es über den Titel'],
     // The rule of 14.12.2026 (ui.md): the amending draft 841/2026 (Sportförderungsgesetz, a new
     // Abschnitt and two §§ renumbered) carries none, in the Landtagsevidenz or inside its draft.
-    tgu: ['partial', 'nicht jedem ändernden Gesetzesentwurf beigelegt'],
+    // The documents of a Gesetzesentwurf stand only in the Landtagsevidenz: „closed" since the
+    // Landtag's no of 15.12.2026.
+    tgu: ['closed', 'nicht jedem ändernden Gesetzesentwurf beigelegt; die Dokumente der Gesetzesentwürfe stehen nur in der Landtagsevidenz, die der Landtag Programme nicht lesen lässt'],
     // 15.11.2026, the Landtag's 52 Gegenstände of the type Regierungsvorlage (cached
     // pages of `tirol.ts`): „Bericht und Antrag" with 38, „Gesetz nach Beschlussfassung
     // im Landtag" with 20. One report read: a page of reasoning, no law text

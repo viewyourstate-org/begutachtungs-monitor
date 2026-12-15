@@ -128,23 +128,8 @@
  * prints, pair by pair, every unit whose change or segments moved since that
  * run — the old-against-new reading of a reader change.
  *
- * TIROL IS OUT SINCE 15.12.2026: the Tiroler Landtag does not let programs
- * read its Landtagsevidenz, where Tirol's documents and records stand, so
- * neither the list's Tirol drafts nor the records below are run, from the
- * network or from a cache. What follows describes the run until then.
- *
- * TIROL'S LANDTAG RECORDS (12.12.2026): the cached list holds Tirol's
- * drafts as they stood in Begutachtung, and none of them had reached the
- * plenary when it was fetched. So the Landtag's own records in
- * `tirol-tgu/pages` of the harness cache (`HARNESS_CACHE`) are a
- * population of their own, read as the product reads a record
- * (`parseTirolRecord`) and offered what `comparisonsOf` offers, the pairs from the Vorlage on: Vorlage → the text
- * the Landtag passed (`plenum`) or, where the monitor reads none, Vorlage →
- * Landesgesetzblatt. Counted apart (`record`), held to the same invariants
- * and checks; a pair a draft of the list already ran is not run twice. And
- * listed, not asserted: the text the Landtag passed against the
- * Landesgesetzblatt, where both are there — what remains is the editing for
- * the Kundmachung, or a reader's fault.
+ * Tirol is out since 15.12.2026: the Tiroler Landtag does not let programs
+ * read its Landtagsevidenz.
  *
  * Runs with `-c vitest.config.ts`: `texts/read.ts` imports `#shared`.
  */
@@ -225,7 +210,7 @@ const fetched: string[] = []
 const missing: string[] = []
 async function bytesOf(url: string): Promise<Uint8Array> {
   const key = sha1(url)
-  for (const file of [`${EU}/docs/${key}.pdf`, `.harness-cache/land-guard-docs/${key}.pdf`, `.harness-cache/tirol-tgu/docs/${key}.pdf`, `${OWN_DOCS}/${key}.pdf`, `.cache/laender-ohne-begutachtung/docs/${key}.pdf`]) {
+  for (const file of [`${EU}/docs/${key}.pdf`, `.harness-cache/land-guard-docs/${key}.pdf`, `${OWN_DOCS}/${key}.pdf`, `.cache/laender-ohne-begutachtung/docs/${key}.pdf`]) {
     if (existsSync(file)) return new Uint8Array(readFileSync(file))
   }
   if (cachedOnly) {
@@ -298,8 +283,6 @@ interface ComparisonLine {
   droppedPages?: number
   /** A Land law's page (an Initiativantrag or Vorlage without a draft), not a draft's. */
   law?: true
-  /** A Tirol Landtag record outside the list (`tirol-tgu/pages` of the harness cache), not a draft of it. */
-  record?: true
 }
 const lines: ComparisonLine[] = []
 /**
@@ -368,22 +351,11 @@ for (const land of LAW_LANDS.filter((l) => (!onlyLand || l === onlyLand) && !sho
 }
 const lawItems = [...lawDetails.values()].map((d) => ({ id: d.draft.id, land: d.draft.land }))
 
-// --- Tirol's Landtag records (12.12.2026; not read since 15.12.2026) -------
-// The Tiroler Landtag does not let programs read its Landtagsevidenz: no
-// record and no document of it is read here, cached or not. The population
-// stays empty, and its lines in the summary say nothing.
-const TIROL_PAGES = join(process.env.HARNESS_CACHE ?? '.harness-cache', 'tirol-tgu', 'pages')
-const recordDetails = new Map<string, LandDraftDetail>()
-const recordItems = [...recordDetails.keys()].map((id) => ({ id, land: 't' as LandCode }))
-/** The text the Landtag passed against the Landesgesetzblatt, per record: listed, not asserted. */
-const plenumNull: { draft: string; state: PairState; reason: string | null; stats: LandLawDiffResponse['stats'] | null; residues: Residue[] }[] = []
-
 let done = 0
-for (const item of [...items, ...lawItems, ...recordItems]) {
+for (const item of [...items, ...lawItems]) {
   const number = item.id.slice(item.id.indexOf('-') + 1)
   const file = `${EU}/server/${sha1(`/api/laender/${item.land}/${encodeURIComponent(number)}`)}.json`
-  const recordDetail = recordDetails.get(item.id)
-  const lawDetail = lawDetails.get(item.id) ?? recordDetail
+  const lawDetail = lawDetails.get(item.id)
   done++
   if (!lawDetail && !existsSync(file)) {
     draftsRun.push({ land: item.land, cached: false, pairs: 0 })
@@ -400,11 +372,11 @@ for (const item of [...items, ...lawItems, ...recordItems]) {
     // check would count one comparison as two drafts).
     const docs = `${sources[from]?.document.url ?? ''}|${sources[to]?.document.label ?? ''}`
     if (lawDetail && draftDocs.has(docs)) {
-      if (!recordDetail) lawPages[item.land]!.sameAsDraft++
+      lawPages[item.land]!.sameAsDraft++
       continue
     }
     if (!lawDetail) draftDocs.add(docs)
-    const line: ComparisonLine = { land: item.land, draft: item.id, pair: `${from}→${to}`, state: 'verglichen', reason: null, from: null, to: null, stats: null, units: [], withheld: [], unread: [], breaches: [], symmetry: [], ...(recordDetail ? { record: true as const } : lawDetail ? { law: true as const } : {}) }
+    const line: ComparisonLine = { land: item.land, draft: item.id, pair: `${from}→${to}`, state: 'verglichen', reason: null, from: null, to: null, stats: null, units: [], withheld: [], unread: [], breaches: [], symmetry: [], ...(lawDetail ? { law: true as const } : {}) }
     lines.push(line)
     const a = sources[from]
     const b = sources[to]
@@ -464,24 +436,6 @@ for (const item of [...items, ...lawItems, ...recordItems]) {
       find.error = String(err).slice(0, 200)
     }
   }
-  // A record's text the Landtag passed against the Landesgesetzblatt: what remains is the editing for the Kundmachung, or a reader's fault.
-  if (recordDetail && sources.plenum && sources.lgbl) {
-    const entry: (typeof plenumNull)[number] = { draft: item.id, state: 'verglichen', reason: null, stats: null, residues: [] }
-    plenumNull.push(entry)
-    try {
-      const value = compareReadTexts('plenum', 'lgbl', [await sources.plenum.read(), await sources.lgbl.read()], [sources.plenum.document, sources.lgbl.document])
-      if (!value.available) {
-        entry.state = 'nicht verfügbar'
-        entry.reason = value.unavailableReason
-      } else {
-        entry.stats = value.stats
-        entry.residues = residuesOf(value.units)
-      }
-    } catch (err) {
-      entry.state = /nicht im Cache/.test(String(err)) ? 'fehlt' : 'Fehler'
-      entry.reason = String(err).slice(0, 200)
-    }
-  }
   // The null comparison: nothing may change between the committee's text and the Kundmachung, unless the Landtag changed it.
   if (!lawDetail && sources.ausschuss && sources.lgbl) {
     const line = { land: item.land, draft: item.id, pair: 'ausschuss→lgbl', state: 'verglichen' as PairState, reason: null as string | null, from: null, to: null, stats: null as LandLawDiffResponse['stats'] | null, units: [], withheld: [], unread: [], breaches: [], symmetry: [], residues: [] as Residue[] }
@@ -500,7 +454,7 @@ for (const item of [...items, ...lawItems, ...recordItems]) {
       line.reason = String(err).slice(0, 200)
     }
   }
-  process.stderr.write(`\r${done}/${items.length + lawItems.length + recordItems.length} ${item.id}            `)
+  process.stderr.write(`\r${done}/${items.length + lawItems.length} ${item.id}            `)
 }
 process.stderr.write('\n')
 
@@ -539,9 +493,8 @@ for (const { unit, from, to, where } of laterUnits.values()) {
 writeFileSync(join(outDir, 'comparisons.jsonl'), lines.map((l) => JSON.stringify(l)).join('\n') + '\n')
 const out: string[] = []
 /* The drafts' pairs, which /genauigkeit counts, and the law pages' apart. */
-const draftLines = lines.filter((l) => !l.law && !l.record)
+const draftLines = lines.filter((l) => !l.law)
 const lawLines = lines.filter((l) => l.law)
-const recordLines = lines.filter((l) => l.record)
 out.push(`# Länder-Stationen: Vergleiche und Invarianten — ${new Date().toISOString().slice(0, 16)}`)
 out.push('')
 // A draft whose detail the cache lacks is not fetched (Steiermark's 30 of 40 on 21.11.2026): named here, not only in the table.
@@ -555,7 +508,7 @@ out.push('')
 out.push('| Paar | angeboten | verglichen | nicht verfügbar | fehlt | Fehler | Einheiten | geändert | neu | entfallen |')
 out.push('|---|---|---|---|---|---|---|---|---|---|')
 const byPair = new Map<string, ComparisonLine[]>()
-const pairGroup = (l: ComparisonLine) => `${l.law ? 'Gesetz: ' : l.record ? 'Landtag Tirol: ' : ''}${l.pair}`
+const pairGroup = (l: ComparisonLine) => `${l.law ? 'Gesetz: ' : ''}${l.pair}`
 for (const l of lines) byPair.set(pairGroup(l), [...(byPair.get(pairGroup(l)) ?? []), l])
 for (const [pair, ls] of [...byPair].sort()) {
   const ok = ls.filter((l) => l.state === 'verglichen')
@@ -575,17 +528,6 @@ for (const [land, c] of Object.entries(lawPages)) {
   out.push(`| ${land} | ${c.laws} | ${c.pages} | ${c.firstTextUnread} | ${c.offered} | ${c.sameAsDraft} | ${ls.filter((l) => l.state === 'verglichen').length} | ${ls.filter((l) => l.state === 'nicht verfügbar').length} | ${ls.filter((l) => l.state === 'fehlt').length} | ${ls.filter((l) => l.state === 'Fehler').length} |`)
 }
 out.push('')
-if (recordItems.length) {
-  out.push(`Landtag Tirol (${TIROL_PAGES}): ${recordItems.length} Vorlagen vom Landtag beschlossen, ${recordLines.length} Paare ab der Vorlage, ${recordLines.filter((l) => l.state === 'verglichen').length} verglichen`)
-  out.push('')
-  out.push('| Gegenstand | Paar | Zustand | Einheiten | unverändert | geändert | redaktionell | neu | entfallen | Grund |')
-  out.push('|---|---|---|---|---|---|---|---|---|---|')
-  for (const l of recordLines) {
-    const s = l.stats
-    out.push(`| ${l.draft} | ${l.pair} | ${l.state} | ${s ? `${s.total} | ${s.unchanged} | ${s.changed} | ${s.editorial} | ${s.inserted} | ${s.removed}` : '| | | | |'} | ${l.reason?.slice(0, 160) ?? ''} |`)
-  }
-  out.push('')
-}
 out.push('## Invarianten')
 out.push('')
 const allHits = lines.flatMap((l) => l.units.filter((u) => u.violations.length).map((u) => ({ l, u })))
@@ -665,19 +607,6 @@ for (const l of nullLines) {
   }
 }
 for (const r of nullWent) out.push(`- [weg] ${r}${nullBaseline.reasons[r] ? ` (war: ${nullBaseline.reasons[r]})` : ''}`)
-if (plenumNull.length) {
-  out.push('')
-  out.push('## Landtag Tirol: beschlossener Text → Landesgesetzblatt (gelistet, nicht geprüft)')
-  out.push('')
-  for (const e of plenumNull) {
-    const s = e.stats
-    out.push(`- ${e.draft}: ${e.state}${s ? ` — ${s.total} Einheiten, ${s.unchanged} unverändert, ${s.changed} geändert (${s.editorial} redaktionell), ${s.inserted} neu, ${s.removed} entfallen` : ''}${e.reason ? ` — ${e.reason}` : ''}`)
-    for (const r of e.residues) {
-      out.push(`  - ${r.change}${r.editorial ? ' (redaktionell)' : ''} ${r.unit}`)
-      for (const p of r.pieces.slice(0, 4)) out.push(`    - ${p}`)
-    }
-  }
-}
 const errors = lines.filter((l) => l.state === 'Fehler')
 if (errors.length) {
   out.push('')
@@ -758,16 +687,6 @@ writeFileSync(join(outDir, 'summary.json'), `${JSON.stringify({
     units: lawLines.reduce((n, l) => n + (l.stats?.total ?? 0), 0),
     withheld: lawLines.flatMap((l) => l.withheld.filter((w) => w.endsWith('|announced'))).length,
     unread: lawLines.flatMap((l) => l.unread).length,
-  },
-  // Tirol's Landtag records outside the list (12.12.2026): pairs from the Vorlage on, and how they ended.
-  landtagRecords: {
-    records: recordItems.length,
-    pairs: recordLines.length,
-    compared: recordLines.filter((l) => l.state === 'verglichen').length,
-    unavailable: recordLines.filter((l) => l.state === 'nicht verfügbar').length,
-    missing: recordLines.filter((l) => l.state === 'fehlt').length,
-    errored: recordLines.filter((l) => l.state === 'Fehler').length,
-    units: recordLines.reduce((n, l) => n + (l.stats?.total ?? 0), 0),
   },
   nullComparison: { pairs: nullLines.length, compared: nullCompared.length, units: nullUnits, residues: nullResidues.length, substantive: nullResidues.filter((r) => !r.editorial).length, came: nullCame.length, went: nullWent.length },
 }, null, 1)}\n`)

@@ -26,12 +26,13 @@ What an entry holds, and the other areas: `docs/decisions.md`.
   entry: no stage, so the title search joins it to its Landesgesetzblatt as
   Salzburg's and Wien's (`matchLgbl`); no documents, no procedure, no
   Landtag; the Stellungnahmen are a row that names the draft's page in the
-  Landtagsevidenz (`statementsElsewhere`), and one sentence in the place of
-  „Dokumente" says why the documents, the Erläuterungen, the comparisons
-  and the Landtag's stations are missing (`documentsGap`,
-  `TIROL_LANDTAG_CLOSED`); the Textgegenüberstellung's and the
+  Landtagsevidenz (`statementsElsewhere`), and so are the documents, in the
+  place of the list (`documentsElsewhere`, the same `tirolLandtagPage`;
+  ui.md, „What exists elsewhere is a row of the facts frame", maintainer
+  15.12.2026, over a gap sentence without the link); the Textgegenüberstellung's and the
   Erläuterungen' sections are not drawn there, so no row blames a reading
-  that never happened. A number the Land no longer lists answers 404. The
+  that never happened. A number the Land no longer lists answers 410 with the reason, as for
+  Vorarlberg and Wien. The
   Verordnungsentwürfe from the Informationsregister are read as before.
   `LAND_FOLLOWED_STATIONS.t` is the Begutachtung and the
   Landesgesetzblatt. The entries below that describe Tirol's record, its

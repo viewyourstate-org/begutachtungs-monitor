@@ -55,7 +55,6 @@ import { lgblEliUrl } from '#shared/utils/citations'
 import { safeExternalUrl } from '#shared/utils/safeExternalUrl'
 import { decodeEntities } from '../parliament/htmlText'
 import { classifySubmitter } from '../parliament/privacy'
-import { gapDe } from '#shared/utils/gaps'
 import { LandEntryError, LandSourceError } from './gate'
 
 export const TIROL_LIST = 'https://www.tirol.gv.at/buergerservice/landesgesetze-verordnungen-und-richtlinien/gesetzentwuerfe-in-begutachtung/'
@@ -70,20 +69,17 @@ export function tirolRecordUrl(year: string, number: string): string {
 }
 
 /**
- * What a draft's page says in place of everything the Landtagsevidenz holds
- * — the draft's documents, what is read from them, the Landtag's stations
- * (15.12.2026, `LandDraftDetail.documentsGap`): one sentence, the monitor's
- * own scope, with where a reader finds it all.
+ * Where a draft's documents and its Stellungnahmen stand since 15.12.2026:
+ * the draft's page in the Landtagsevidenz, which the monitor links and may
+ * not read. One row of the frame for each (`LandDraftDetail.documentsElsewhere`,
+ * `statementsElsewhere`).
  */
-export const TIROL_LANDTAG_CLOSED = gapDe('outOfScope', 'Der Tiroler Landtag lässt Programme seine Landtagsevidenz nicht lesen. Entwurf, Erläuterungen und den weiteren Weg zeigt die Seite des Entwurfs dort.')
-
-/** Where a draft's Stellungnahmen stand: the draft's page in the Landtagsevidenz, a row of the frame (`LandDraftDetail.statementsElsewhere`). */
-export function tirolStatementsElsewhere(recordUrl: string): { before: string; label: string; href: string; after: string } {
+export function tirolLandtagPage(recordUrl: string): { before: string; label: string; href: string; after: string } {
   return {
     before: 'auf der ',
     label: 'Seite des Entwurfs in der Landtagsevidenz',
     href: recordUrl,
-    after: '. Der Tiroler Landtag lässt Programme sie nicht lesen.',
+    after: '. Der Tiroler Landtag lässt Programme die Landtagsevidenz nicht lesen.',
   }
 }
 
