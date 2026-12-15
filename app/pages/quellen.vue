@@ -116,8 +116,14 @@ const CC_BY = 'https://creativecommons.org/licenses/by/4.0/deed.de'
  * Where each Land's pages stand on this page, said for every Land: in an
  * entry of its own (`own-entry`), or among the Länder that state no
  * open-data licence and no other permission for the pages the monitor reads
- * (`no-licence-stated`). Wien and Oberösterreich stand in entries of their
- * own (`WIEN`, `OOE`: Oberösterreich's terms of use permit reuse). Tirol's
+ * (`no-licence-stated`). Wien, Oberösterreich and Burgenland stand in
+ * entries of their own (`WIEN`, `OOE`: Oberösterreich's terms of use permit
+ * reuse; `BGLD`: asked on 05.12.2026, the Land answered on 15.12.2026 that it
+ * has no objection to the drafts being linked and their deadlines, contents
+ * and published Stellungnahmen shown, and that no consent is needed, because
+ * the exception of its Impressum for official, free information covers
+ * them. The entry gives the Land's position, not a licence and not a
+ * consent, which the Land did not grant but called unnecessary). Tirol's
  * Verordnungsentwürfe have an entry of their own too (`TIROL_VERORDNUNGEN`);
  * its list and its Landtag stand among the others. A Land's place is
  * stated, never derived: the typecheck holds the map complete, so a new
@@ -134,7 +140,7 @@ const CC_BY = 'https://creativecommons.org/licenses/by/4.0/deed.de'
  * `/datenlage` link them too; `also` is the Land's `landtag`.
  */
 const LICENCE_PLACE = {
-  bgld: 'no-licence-stated',
+  bgld: 'own-entry',
   ktn: 'no-licence-stated',
   noe: 'no-licence-stated',
   ooe: 'own-entry',
@@ -172,6 +178,7 @@ const ANTRAG_REGISTERS: { name: string; href: string }[] = LAND_CODES
     const { drafts, landtag }: LandAddresses = LAND_ADDRESSES[land]
     return { name: LAND_NAME[land], href: (landtag ?? drafts).href }
   })
+const BGLD = LAND_ADDRESSES.bgld.drafts
 const TIROL_VERORDNUNGEN = LAND_ADDRESSES.t.verordnungen
 </script>
 
@@ -361,6 +368,18 @@ const TIROL_VERORDNUNGEN = LAND_ADDRESSES.t.verordnungen
             Gesetzesentwurf, Tirol erlaubt Programmen den Zugriff auf seine
             Landtagsevidenz nicht; aus diesen beiden Ländern zeigt der Monitor
             keine Anträge.
+          </dd>
+        </div>
+        <div id="burgenland">
+          <dt>Land Burgenland</dt>
+          <dd>
+            Keine Open-Data-Lizenz. Gegen die Verlinkung der Entwürfe auf
+            <ExternalLink :href="BGLD.href" class="link-inline">{{ BGLD.label }}</ExternalLink>
+            und die Darstellung ihrer Fristen, Inhalte und veröffentlichten
+            Stellungnahmen hat das Land keine Bedenken. Eine Zustimmung hält
+            es nicht für nötig, weil es die Entwürfe als öffentlich
+            verfügbare, kostenlose Informationen ansieht (auf Anfrage,
+            15.12.2026).
           </dd>
         </div>
         <div id="laender-ohne-lizenz">

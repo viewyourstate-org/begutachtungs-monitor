@@ -308,6 +308,15 @@ Burgenländischer Landtag" mit Anschrift; zur Weiterverwendung nichts.
 `https://www.bgld-landtag.at/robots.txt` erlaubt `/` und sperrt u. a.
 `/*?id=*` und `/typo3*`.
 
+Nachtrag 15.12.2026, zum Land, nicht zum Landtag: Auf Anfrage vom
+05.12.2026 hat das Amt der Landesregierung geantwortet, gegen die
+Verlinkung der Begutachtungsentwürfe auf `apps.bgld.gv.at` und die
+Darstellung von Fristen, Inhalten und veröffentlichten Stellungnahmen
+bestünden keine Bedenken; eine Zustimmung sei nicht erforderlich, weil es
+öffentlich verfügbare, kostenlose Informationen seien (die Ausnahme im
+Impressum des Landes, `e-government.bgld.gv.at/impressum`). Für das
+Register des Landtags sagt die Antwort nichts.
+
 ## Niederösterreich
 
 **Register:** ja, „Verhandlungsgegenstände",
