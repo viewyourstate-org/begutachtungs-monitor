@@ -842,7 +842,8 @@ die Textgegenüberstellung zählen ändernde Entwürfe. Damit: Oberösterreich
 Ministerialentwurf im RIS stehen, meist Verordnungen (ohne: das
 Bäderhygienegesetz, Ausbildungsordnungen; gezählt an den Antworten der
 eigenen Website zu jedem Eintrag) — alle drei „teilweise". Steiermark
-bleibt „veröffentlicht", mit beiden Formen in den Worten. Die Zählung von
+bleibt „veröffentlicht", mit beiden Formen in den Worten (seit 15.12.2026
+„teilweise", siehe „Nachprüfung 15.12.2026" unten). Die Zählung von
 1.687 aus 4.627 hatte neue Gesetze und Verordnungen mitgezählt, die keine
 Textgegenüberstellung brauchen.
 
@@ -879,7 +880,9 @@ Ein fehlender Titel belegt noch keine Lücke, weil Steiermarks zweite Form,
 ein Text in einer Spalte mit farbig markierten Änderungen, im Entwurf
 selbst stehen kann. Geöffnet wurde deshalb ein ändernder Entwurf: die
 Novelle des Hundeabgabegesetzes 2013 (Begutachtung ab 29.09.2026,
-`stmk-659d60a8-5e85-4817-b362-1d23d5ebf61e`). Ihr Entwurf (drei Seiten)
+`stmk-659d60a8-5e85-4817-b362-1d23d5ebf61e`), einer der 12 ändernden ohne
+Textgegenüberstellung im Titel; die Schnittstelle führt zu ihr drei
+Dokumente, Versendeschreiben, Entwurf und Erläuterungen. Ihr Entwurf (drei Seiten)
 ändert nur durch Anweisungen („wird wie folgt geändert", achtmal
 „lautet:", dreizehnmal „ersetzt"), ohne Text in einer Spalte; ihre
 Erläuterungen (drei Seiten) enthalten keine Gegenüberstellung. Nach der

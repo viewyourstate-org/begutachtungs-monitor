@@ -378,6 +378,7 @@ describe('the matrix of the overview (03.12.2026)', () => {
     // Steiermark and Vorarlberg: Word's tracked changes in one column. „Die Form, in der
     // das Land sie veröffentlicht" named no form. Vorarlberg's is read since 13.12.2026.
     // Steiermark prints both forms: two of 2025 and 2026 in two columns as the Bund's (14.12.2026).
+    // Not with every amending draft: the Hundeabgabegesetz-Novelle 2026 has none (15.12.2026).
     expect(of('stmk').tgu).toEqual({ source: 'partial', monitor: 'none', text: 'nicht jedem ändernden Gesetzesentwurf beigelegt; zweispaltig wie beim Bund oder ein Text in einer Spalte, die Änderungen farbig markiert' })
     expect(of('vbg').tgu).toEqual({ source: 'published', monitor: 'all', text: 'ein Text in einer Spalte, die Änderungen farbig markiert' })
     // Where they are, then the one obstacle; no „Gegenstand", the Landtag's word.
