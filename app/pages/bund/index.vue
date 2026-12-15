@@ -59,6 +59,7 @@ import {
   rankedOutcomesLine,
   rankedRowsView,
   risPreviewOf,
+  stellungTopicsOf,
   vorlagenAtTabsOf,
   type BundDashboardPreview,
   type LevelPreview,
@@ -158,6 +159,14 @@ function parlamentSources(tab: ParlamentTab): ParlamentSources {
     antraege: { state: halfState(true, antraege.data.value, antraege.error.value), data: antraege.data.value ?? null },
   }
 }
+/* The topics of „Stellung nehmen" (15.12.2026): every station's rows, each once. */
+const stellungTopics = computed(() => stellungTopicsOf({
+  begutachtung: { state: meState.value, data: ministerial.data.value?.topics ?? null },
+  meRv: { state: halfState(true, meRv.data.value, meRv.error.value), data: meRv.data.value?.topics ?? null },
+  meParlament: { state: halfState(true, meParlament.data.value, meParlament.error.value), data: meParlament.data.value?.topics ?? null },
+  vorlagen: { state: halfState(true, secondRound.data.value, secondRound.error.value), data: secondRound.data.value ?? null },
+  antraege: { state: halfState(true, antraege.data.value, antraege.error.value), data: antraege.data.value ?? null },
+}))
 const parlamentTabs = computed(() => PARLAMENT_TABS.map((tab) => ({ tab, de: PARLAMENT.tabs[tab], preview: parlamentTabPreview(tab, parlamentSources(tab)) })))
 /* „Erneut versuchen" asks each source of the tab that failed again. */
 function retryParlament(tab: ParlamentTab) {
@@ -238,6 +247,11 @@ const rankedStands = computed(() => meState.value !== 'ready' || rankedShown.val
       <p class="mt-1 text-sm text-ink-secondary">
         {{ STELLUNG.note }}
       </p>
+      <!-- The topics of everything open for a Stellungnahme (15.12.2026),
+           each a way into the list under „Stellungnahme möglich" with that
+           topic: under the block's sentence, above the three stations they
+           count. -->
+      <TopicChoiceLinks :topics="stellungTopics" class="mt-4" />
       <div class="mt-6">
         <ListHeader
           :id="DRAFTS.id"
@@ -252,10 +266,6 @@ const rankedStands = computed(() => meState.value !== 'ready' || rankedShown.val
         <p class="mt-1 text-sm text-ink-secondary">
           {{ DRAFTS.note }}
         </p>
-        <!-- The open Ministerialentwürfe's topics (15.12.2026), each a way
-             into the list under that topic: in this block, since they
-             concern its drafts alone, not the page's other blocks. -->
-        <TopicChoiceLinks :state="meState" :topics="ministerial.data.value?.topics" class="mt-3" />
         <BundOpenBox :entries="openShown" :ministerial="meState" :ris="risState" :heading-level="4" class="mt-3" @retry="retryOpen()" />
       </div>
       <!-- The Parliament's two stations, each linking its tab alone: the

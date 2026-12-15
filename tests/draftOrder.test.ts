@@ -298,6 +298,18 @@ describe('rowOrderKey', () => {
 describe('compareRowsByStatements', () => {
   const sorted = (rows: DraftListRow[]) => [...rows].sort(compareRowsByStatements).map((r) => r.key)
 
+  it('ranks an Initiativantrag by its count among the drafts, and one without a count behind them (15.12.2026)', () => {
+    const antrag = (inr: number, statementCount: number | null): DraftListRow => ({
+      kind: 'antrag',
+      key: `antrag-${inr}`,
+      antrag: {
+        gp: 'XXVIII', inr, citation: `${inr}/A`, title: `Antrag ${inr}`, date: '2026-09-01', parliamentUrl: '',
+        state: 'open', bgbl: null, mergedWith: null, statementCount, statementCountState: statementCount === null ? 'failed' : 'ok',
+      },
+    })
+    expect(sorted([meRow(1, 6), antrag(372, 466), antrag(9, null), meRow(2, 19)])).toEqual(['antrag-372', 'me-XXVIII-2', 'me-XXVIII-1', 'antrag-9'])
+  })
+
   it('leads with the most Stellungnahmen', () => {
     expect(sorted([meRow(1, 3), meRow(2, 240), meRow(3, 12)])).toEqual([
       'me-XXVIII-2',

@@ -81,3 +81,38 @@ export function attachTopics<T extends DraftSummary>(rows: readonly T[], maps: r
     return topics ? { ...row, topics: [...topics] } : row
   })
 }
+
+/**
+ * The labels of list 101's column `THEMEN` (22) — the topics of a
+ * Regierungsvorlage, a committee's or the Bundesrat's motion, or an Antrag,
+ * on the row of the period's item list the server reads anyway (15.12.2026).
+ * A JSON array of labels written as a string („["Bildung","Gesundheit und
+ * Ernährung"]"). Measured that day against the topics of the items' own
+ * records: 574 of 577 the same, the other three with more labels in the
+ * list than in records cached weeks before, so the list is the fresher.
+ *
+ * The same three states as `topicsOf`: `null` or an empty cell is `[]`
+ * (not tagged yet, 11 of 2,069 rows of GP XXVIII); a row without the cell,
+ * a cell in any other shape, or an entry that is no string, is `undefined`
+ * (unknown).
+ */
+export function topicsOfListCell(cell: unknown): string[] | undefined {
+  if (cell === undefined) return undefined
+  if (cell === null || cell === '') return []
+  let parsed: unknown = cell
+  if (typeof cell === 'string') {
+    try {
+      parsed = JSON.parse(cell)
+    } catch {
+      return undefined
+    }
+  }
+  if (!Array.isArray(parsed)) return undefined
+  const out: string[] = []
+  for (const entry of parsed) {
+    if (typeof entry !== 'string') return undefined
+    const label = entry.trim()
+    if (label && !out.includes(label)) out.push(label)
+  }
+  return out
+}

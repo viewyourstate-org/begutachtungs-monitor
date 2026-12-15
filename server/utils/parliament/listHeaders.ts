@@ -96,6 +96,8 @@ const LIST_101_COLUMNS: ColumnExpectation[] = [
   { index: 8, feldName: 'DATUMSORT' },
   { index: 10, feldName: 'STATUS' },
   { index: 14, feldName: 'HIS_URL' },
+  // The topics (15.12.2026, `topicsOfListCell`).
+  { index: 22, feldName: 'THEMEN' },
 ]
 
 /**

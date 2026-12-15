@@ -25,7 +25,7 @@
  * WHAT A ROW NEVER SAYS: „ohne Begutachtung" (no check exists for an Antrag
  * before its law), a club, a count per club.
  */
-import type { AntragRow, AntragState } from '../../../shared/types'
+import type { AntragRow, AntragState, AntragStatementCountState } from '../../../shared/types'
 import { bgblLong } from '../../../shared/utils/format'
 import { isMiterledigt, mergedWithOf } from '../../../shared/utils/miterledigung'
 import { isFilingOpen } from './detailJson'
@@ -110,6 +110,7 @@ export function antragRowOf(
   state: AntragState,
   bgbl: { nummer: string; datum: string } | null,
   reading?: AntragReading,
+  counted: { count: number | null; state: AntragStatementCountState } = { count: null, state: 'failed' },
 ): AntragRow {
   return {
     gp: row.gp,
@@ -121,6 +122,9 @@ export function antragRowOf(
     state,
     bgbl: state === 'promulgated' && bgbl ? { number: bgblLong(bgbl.nummer), date: bgbl.datum } : null,
     mergedWith: state === 'merged' ? reading?.mergedWith ?? null : null,
+    ...(row.topics ? { topics: row.topics } : {}),
+    statementCount: counted.count,
+    statementCountState: counted.state,
   }
 }
 

@@ -560,13 +560,24 @@ filters and spans, the homepage and the site search. What an entry holds, and th
   Thema" (`?thema=ohne`) while a draft of the period is untagged, and
   unless it is among the chosen, one „Nicht veröffentlicht" sentence counts
   the untagged drafts the other filters leave and links to them alone.
-- **Under a topic only Ministerialentwürfe stand.** Verordnungsentwürfe,
-  the Vorlagen, Anträge and treaties and the laws without a draft stand
-  under none: Parliament assigns the topic, and in the Bund's list only to
-  a Ministerialentwurf. One „Nicht im Monitor" sentence says so wherever
-  the view would hold such rows (`TOPIC_SCOPE_DE`), decided by what the
-  view asks for, so it does not come and go while a half loads. Under
-  „Ohne Entwurf" the topic is cleared, as the Ministerium is.
+- **Under a topic stand the Ministerialentwürfe, the open Vorlagen and the
+  Initiativanträge** (maintainer, 15.12.2026; until then the
+  Ministerialentwürfe alone). Parliament gives every item its topics, and
+  list 101, which the server reads once per period for the Vorlagen and
+  the Anträge anyway, carries them in its column `THEMEN`
+  (`topicsOfListCell`, the same three states as a draft's). Measured that
+  day against the topics of the items' own records: 574 of 577 the same,
+  the other three with more labels in the list than in records cached
+  weeks before. The menu adds the labels the Vorlagen and Anträge carry
+  beyond the drafts' as their answers arrive („Budget und Finanzen", which
+  no draft of the period may carry; `topicMenu`), and „Noch ohne Thema"
+  and the sentences on untagged and unknown topics count all three kinds.
+  Verordnungsentwürfe, the Länder's drafts, the treaties and the laws
+  without a draft stand under none; one „Nicht im Monitor" sentence says
+  so wherever the view would hold such rows (`TOPIC_SCOPE_DE`), decided by
+  what the view asks for, so it does not come and go while a half loads.
+  The treaties carry `THEMEN` too and are not read for it yet. Under „Ohne
+  Entwurf" the topic is cleared, as the Ministerium is.
 - **The page filters by topic itself, the endpoint can too** (`topicMatches`,
   one predicate): `/bund/entwuerfe` cuts its Ministerialentwürfe as it searches
   them, so the sentences under a topic count what every other filter
@@ -603,32 +614,37 @@ filters and spans, the homepage and the site search. What an entry holds, and th
   the list says so; a choice no open draft carries keeps its chip at 0 and
   the box says „Derzeit trägt kein offener Ministerialentwurf dieses
   Thema." — only while the topics are at hand.
-- **`/bund` links the open drafts' topics** (maintainer, 15.12.2026;
-  `TopicChoiceLinks`, `bundTopicLinks`, `openTopicsOf`). In the block
-  „Begutachtung", between its sentence and its box: a chip per topic of
-  the open Ministerialentwürfe with how many carry it, „Noch ohne Thema"
-  last while one is untagged, each a link to the list's running
-  Begutachtungen under that topic
-  (`/bund/entwuerfe?status=open&station=begutachtung&thema=…`, no
-  period, as the block's heading links). Drawn as the choice „Land" on
-  `/laender` (`ChipLinks`, which both use), with nothing marked. Not in
-  the page's head, where the Länder's choice stands: there it would read
-  as narrowing the Parliament's stations and the Anliegen too. The counts
-  are `topicCounts` over every open draft `/api/dashboard` holds, kept in
-  the page's transform, so a chip's number is the rows its link opens
-  (measured 15.12.2026: nine chips, each equal to `/api/drafts` under the
-  same filter). One line under the chips says what the numbers count, that
-  a draft can carry several topics and that Verordnungsentwürfe carry
-  none, so the chips are not read as adding up to the block's total.
-  Without the map that carries the topics, one „Gerade nicht abrufbar"
-  sentence in the chips' place; drafts whose topics were not read are
-  counted in one sentence of their own. Nothing while the dashboard is on
-  its way or failed, or where no Ministerialentwurf is open: the box under
-  it says each. Links, not the list's tick boxes: the page filters
-  nothing in place (the homepage did until 10.12.2026, which needed the
-  choice in its address and a second set of box states), and a topic's
-  list shows more than a narrowed preview of three rows could.
-- **A row prints its topics, and the search reads them**: one token of
+- **`/bund` links the topics of everything open for a Stellungnahme**
+  (maintainer, 15.12.2026; `TopicChoiceLinks`, `stellungTopicsOf`,
+  `bundTopicLinks`). Directly under the sentence of „Stellung nehmen",
+  above its three stations: a chip per topic with how many rows carry it,
+  „Noch ohne Thema" last while one is untagged, each a link to the list
+  under „Stellungnahme möglich" and „Alle" with that topic
+  (`/bund/entwuerfe?status=open&thema=…`, no period, as the block's
+  heading links). The rows are the list's: the open Ministerialentwürfe at
+  every station (the Begutachtung's from `/api/dashboard`, the Parliament
+  stations' from `/api/drafts`, a draft open at two stations once), the
+  open Vorlagen without a draft and the open Initiativanträge no draft's
+  row names; each transform keeps a key and the topics per row, not the
+  rows. Measured that day: 21 chips, each equal to the count line of the
+  list its link opens. Drawn as the choice „Land" on `/laender`
+  (`ChipLinks`, which both use), with nothing marked. It stood in the block
+  „Begutachtung" for some hours of the same day, counting the
+  Ministerialentwürfe in Begutachtung alone; once the Vorlagen and Anträge
+  carried topics it moved up to the block whose stations it counts. One
+  line under the chips says what the numbers count, that a row can carry
+  several topics and that Verordnungsentwürfe carry none, so the chips are
+  not read as adding up to the block's rows. Nothing while a source is on
+  its way; a source that failed, or Ministerialentwürfe without their
+  topics, are named in one „Gerade nicht abrufbar" sentence („…; sie
+  fehlen in den Zahlen."), and rows whose topics were not read in another.
+  Links, not the list's tick boxes: the page filters nothing in place (the
+  homepage did until 10.12.2026, which needed the choice in its address
+  and a second set of box states), and a topic's list shows more than a
+  narrowed preview of three rows could.
+- **A row prints its topics, and the search reads them** (an open
+  Vorlage's and an Initiativantrag's row too since 15.12.2026,
+  `openVorlageHaystack`, `antragHaystack`): one token of
   the identity line after the ministries, the labels in Parliament's order
   joined by „, " („BMASGPK · Gesundheit und Ernährung, Wirtschaft · Frist
   41 Tage"); a draft's page names them under the ministry, each a link,

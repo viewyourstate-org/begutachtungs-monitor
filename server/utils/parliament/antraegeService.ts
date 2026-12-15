@@ -30,6 +30,7 @@ import { pickBgblIForItem } from '../ris/bgblVorlage'
 import { getBgblTeil1Year } from '../ris/bgblService'
 import type { BgblRecord } from '../ris/bgblJoin'
 import { BGBL_AUTH_FROM, yearsOfPeriod } from '../ris/skippedLaws'
+import { getAntragStatementCounts, type AntragStatementCounts } from './antragStatementCounts'
 import { antragRowOf, classifyAntrag, compareAntragRows, needsReading, readAntragDetail, type AntragReading } from './antraege'
 import { getAntraegeForGp, getCurrentGp, getGegenstand } from './drafts'
 import { routePathsWithin, type RoutePaths } from './routePathsService'
@@ -43,6 +44,8 @@ const READ_BUDGET_MS = 20_000
 const ROUTES_BUDGET_MS = 2_500
 /** How long it waits for the station map whose draft rows name the carried Anträge (`api/drafts`'s brake). */
 const STATION_MAP_BUDGET_MS = 2_500
+/** How long it waits for the period's count of Stellungnahmen (one read of list 142, `getAntragStatementCounts`). */
+const COUNTS_BUDGET_MS = 8_000
 
 /**
  * The Anträge whose text carries a consulted draft (the motion routes,
@@ -65,11 +68,13 @@ export function carriedAntraege(routes: RoutePaths, chains: Readonly<Record<numb
 }
 
 export async function getAntraege(gp: string): Promise<AntraegeResponse> {
-  const [rows, currentGp, routes, chains] = await Promise.all([
+  const [rows, currentGp, routes, chains, counted] = await Promise.all([
     getAntraegeForGp(gp),
     getCurrentGp(),
     routePathsWithin(gp, ROUTES_BUDGET_MS),
     withinBudget(getStationMapForGp(gp), STATION_MAP_BUDGET_MS),
+    // The count enriches the rows; it must not be able to take them away.
+    withinBudget(getAntragStatementCounts(gp), COUNTS_BUDGET_MS),
   ])
   const running = !gpHasEnded(gp, currentGp) && gp === currentGp
   const years = yearsOfPeriod(gp, todayIso()) ?? []
@@ -98,17 +103,30 @@ export async function getAntraege(gp: string): Promise<AntraegeResponse> {
     READ_BUDGET_MS,
   )
 
+  const countState = !counted ? 'failed' as const : counted.tooMany ? 'tooMany' as const : 'ok' as const
   const items = own
     .map((row) => {
       const bgbl = bgblOf.get(row.inr) ?? null
       const reading = readings.get(row.inr)
       const state = classifyAntrag(row, { running, promulgated: bgbl !== null, reading })
-      return antragRowOf(row, state, bgbl, reading)
+      return antragRowOf(row, state, bgbl, reading, { count: statementCountOf(counted, row.inr), state: countState })
     })
     .sort(compareAntragRows)
   // A period that ended before the Bundesgesetzblatt in RIS begins was
   // never read: no failure, and the list says it in its own words
   // (`coversFrom`, 15.11.2026) rather than „gerade nicht abrufbar".
   const beforeSource = periodAgainstSource(gp, BGBL_AUTH_FROM) === 'before'
-  return { gp, running, items, bgblUnread: records === null && !beforeSource, coversFrom: BGBL_AUTH_FROM }
+  return {
+    gp,
+    running,
+    items,
+    bgblUnread: records === null && !beforeSource,
+    coversFrom: BGBL_AUTH_FROM,
+    statementCounts: countState,
+  }
+}
+
+/** An Antrag's count from the period's: 0 where the read holds none for it, null where there is no count. */
+function statementCountOf(counted: AntragStatementCounts | null, inr: number): number | null {
+  return counted && !counted.tooMany ? counted.counts[inr] ?? 0 : null
 }

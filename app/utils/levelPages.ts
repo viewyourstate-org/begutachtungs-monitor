@@ -102,7 +102,7 @@ import { LAND_CHOICE_BUDGET_MS, landChoiceAnswerOf, type LandChoiceAnswer } from
 import { blockStateLine, settledCount } from './lateBlocks'
 import type { ListBoxStatus } from './listState'
 import { SECOND_ROUND_WINDOW } from './spine'
-import { openTopicsOf, type OpenTopics } from './topics'
+import { openTopicsOf, type OpenTopics, type TopicRow } from './topics'
 import { wegeGroupHref } from './wege'
 
 /** The rows a preview shows: the three that end next. */
@@ -633,22 +633,43 @@ export interface OpenPreview<T> { first: T[]; count: number }
 
 /**
  * What `/bund` keeps of `/api/dashboard`: the running period, the open
- * Ministerialentwürfe's first rows and their number, their topics counted
- * over all of them (`openTopicsOf`, 15.12.2026), and the ranking's rows
- * shown.
+ * Ministerialentwürfe's first rows and their number, every one of them as
+ * a topic row with the Anträge their rows name (`MeTopics`, 15.12.2026),
+ * and the ranking's rows shown.
  */
 export interface BundDashboardPreview {
   gp: string
   open: OpenPreview<DraftSummary>
-  topics: OpenTopics
+  topics: MeTopics
   ranked: DashboardPayload['ranked']
+}
+
+/**
+ * Ministerialentwürfe as the topics on `/bund` keep them (15.12.2026): a
+ * topic row each (`TopicRow`, keyed by period and number, so a draft open
+ * at two stations counts once), whether the map that carries their topics
+ * was at hand, and the Anträge their rows name, which the list does not
+ * show twice (`antraegeAtStations`).
+ */
+export interface MeTopics {
+  available: boolean
+  rows: TopicRow[]
+  named: string[]
+}
+
+function meTopicsOf(items: readonly DraftSummary[], available: boolean): MeTopics {
+  return {
+    available,
+    rows: items.map((d) => ({ key: `me-${d.gp}-${d.inr}`, ...(d.topics ? { topics: d.topics } : {}) })),
+    named: items.map(antragRouteCitation).filter((c): c is string => c !== null),
+  }
 }
 
 export function bundDashboardPreviewOf(r: Pick<DashboardPayload, 'gp' | 'open' | 'topicsAvailable' | 'ranked'>): BundDashboardPreview {
   return {
     gp: r.gp,
     open: { first: firstRowsOf(r.open, meRow), count: r.open.length },
-    topics: openTopicsOf(r.open, r.topicsAvailable),
+    topics: meTopicsOf(r.open, r.topicsAvailable),
     ranked: { ...r.ranked, items: r.ranked.items.slice(0, LEVEL_PREVIEW_ROWS) },
   }
 }
@@ -674,13 +695,11 @@ export type ParlamentTab = keyof typeof BUND_BLOCKS_DE.parlament.tabs
  * Initiativanträge the rows of all of them name (`antragRouteCitation`,
  * 2/ME → 416/A), which the tab does not list twice.
  */
-export interface MeAtTab { items: DraftSummary[]; named: string[] }
+export interface MeAtTab { items: DraftSummary[]; named: string[]; topics: MeTopics }
 
-export function meAtTabOf(r: Pick<DraftsResponse, 'items'>): MeAtTab {
-  return {
-    items: firstRowsOf(r.items, meRow),
-    named: r.items.map(antragRouteCitation).filter((c): c is string => c !== null),
-  }
+export function meAtTabOf(r: Pick<DraftsResponse, 'items' | 'topicsAvailable'>): MeAtTab {
+  const topics = meTopicsOf(r.items, r.topicsAvailable)
+  return { items: firstRowsOf(r.items, meRow), named: topics.named, topics }
 }
 
 /**
@@ -688,11 +707,16 @@ export function meAtTabOf(r: Pick<DraftsResponse, 'items'>): MeAtTab {
  * first rows of those standing there (`openVorlagenAtStations` under
  * „Alle Arten"), and how many could not be read.
  */
-export interface VorlagenAtTabs { tabs: Record<ParlamentTab, OpenVorlage[]>; unread: number }
+export interface VorlagenAtTabs { tabs: Record<ParlamentTab, OpenVorlage[]>; unread: number; topicRows: TopicRow[] }
 
 export function vorlagenAtTabsOf(r: Pick<DashboardSecondRound, 'items' | 'unread'>): VorlagenAtTabs {
   const at = (tab: ParlamentTab) => firstRowsOf(openVorlagenAtStations(r.items, [tab], ''), vorlageRow)
-  return { tabs: { rv: at('rv'), parlament: at('parlament') }, unread: r.unread }
+  return {
+    tabs: { rv: at('rv'), parlament: at('parlament') },
+    unread: r.unread,
+    // Every row under „Alle Arten", at either station (15.12.2026): the topics' set.
+    topicRows: openVorlagenAtStations(r.items, [], '').map((v) => ({ key: `rv-${v.citation}`, ...(v.topics ? { topics: v.topics } : {}) })),
+  }
 }
 
 /**
@@ -729,6 +753,68 @@ export interface ParlamentTabPreview {
   rows: EntryView[]
   notes: string[]
   empty: string | null
+}
+
+/** One source of the topics on `/bund`, as the page holds it. */
+interface TopicSource<T> { state: HalfState; data: T | null }
+
+/** What the topics on `/bund` show: nothing while a source is on its way, else the counts and what they lack. */
+export type StellungTopics =
+  | { status: 'loading' }
+  | { status: 'ready'; topics: OpenTopics; gaps: string[] }
+
+/** What a source that failed is called in the topics' gap sentence. */
+const TOPIC_PART_DE = {
+  begutachtung: 'die Ministerialentwürfe in Begutachtung',
+  meParlament: 'die Ministerialentwürfe im Parlament',
+  vorlagen: 'die Vorlagen',
+  antraege: 'die Initiativanträge',
+} as const
+
+/**
+ * The topics of everything open for a Stellungnahme on `/bund`
+ * (15.12.2026), over the rows the Bund's list shows under „Stellungnahme
+ * möglich" and „Alle": the open Ministerialentwürfe at every station (the
+ * Begutachtung's from `/api/dashboard`, the two Parliament stations' from
+ * `/api/drafts`, one row per draft), the open Vorlagen without a draft
+ * (`openVorlagenAtStations` under „Alle Arten") and the open
+ * Initiativanträge no draft's row names (`antraegeAtStations`'s rule).
+ *
+ * Nothing while a source is on its way: a chip's number would grow under
+ * the reader's eyes. A source that failed, or Ministerialentwürfe whose
+ * topics were not at hand, are left out of the numbers, and one gap
+ * sentence names each, so a number too low is never read as the whole.
+ */
+export function stellungTopicsOf(s: {
+  begutachtung: TopicSource<MeTopics>
+  meRv: TopicSource<MeTopics>
+  meParlament: TopicSource<MeTopics>
+  vorlagen: TopicSource<VorlagenAtTabs>
+  antraege: TopicSource<OpenAntraege>
+}): StellungTopics {
+  const parts = [s.begutachtung, s.meRv, s.meParlament, s.vorlagen, s.antraege]
+  if (parts.some((p) => p.state === 'loading' || p.state === 'off')) return { status: 'loading' }
+  const me = [s.begutachtung, s.meRv, s.meParlament].map((p) => (p.state === 'ready' ? p.data : null))
+  const named = new Set(me.flatMap((m) => m?.named ?? []))
+  const rows: TopicRow[] = [
+    ...me.flatMap((m) => (m?.available ? m.rows : [])),
+    ...(s.vorlagen.state === 'ready' ? s.vorlagen.data?.topicRows ?? [] : []),
+    ...(s.antraege.state === 'ready' ? s.antraege.data?.items ?? [] : [])
+      .filter((a) => !named.has(a.citation))
+      .map((a) => ({ key: `a-${a.citation}`, ...(a.topics ? { topics: a.topics } : {}) })),
+  ]
+  const missing = [
+    ...(s.begutachtung.state === 'failed' ? [TOPIC_PART_DE.begutachtung] : []),
+    ...(s.meRv.state === 'failed' || s.meParlament.state === 'failed' ? [TOPIC_PART_DE.meParlament] : []),
+    ...(s.vorlagen.state === 'failed' ? [TOPIC_PART_DE.vorlagen] : []),
+    ...(s.antraege.state === 'failed' ? [TOPIC_PART_DE.antraege] : []),
+  ]
+  const topicsMissing = me.some((m) => m !== null && !m.available)
+  const gaps = [
+    ...(missing.length ? [gapDe('unavailable', `${listDe(missing)}; sie fehlen in den Zahlen.`)] : []),
+    ...(topicsMissing ? [gapDe('unavailable', 'die Themen der Ministerialentwürfe; sie fehlen in den Zahlen.')] : []),
+  ]
+  return { status: 'ready', topics: openTopicsOf(rows), gaps }
 }
 
 /**

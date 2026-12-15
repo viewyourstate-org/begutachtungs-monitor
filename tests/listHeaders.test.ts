@@ -76,6 +76,14 @@ const HEADER_101 = [
   { feld_name: 'ZZZZ', label: 'Zust?' },
   { feld_name: 'DOKTYP_LANG', label: 'DOKTYP_LANG' },
   { feld_name: 'HIS_URL', label: 'HIS_URL' },
+  { feld_name: 'RSS_DESC', label: 'RSS_DESC' },
+  { feld_name: 'DATUM_VON', label: 'DATUM_VON' },
+  { feld_name: 'VHG', label: 'VHG' },
+  { feld_name: 'VHG2', label: 'VHG2' },
+  { feld_name: null, label: 'LZ-Buttons' },
+  { feld_name: 'PAD_INTERN', label: 'Personen' },
+  { feld_name: 'FRAK_CODE', label: 'Fraktionen' },
+  { feld_name: 'THEMEN', label: 'THEMEN' },
 ]
 
 describe('checkListHeader', () => {

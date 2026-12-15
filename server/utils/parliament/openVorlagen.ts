@@ -159,6 +159,7 @@ export async function getOpenVorlagen(gp: string): Promise<DashboardSecondRound>
           date: v.date,
           parliamentUrl: v.parliamentUrl,
           statementCount,
+          ...(v.topics ? { topics: v.topics } : {}),
           // The list's status column, as a draft's chain reads it (`stationFor`).
           station: stationFor(null, v.status),
           consultation: me

@@ -698,7 +698,7 @@ function antragStraddlesSourceDe(coversFrom: string): string {
  * the house not read in time — then those rows say „in Behandlung" and
  * nothing about a Stellungnahme. Two gaps, two sentences. Empty where none.
  */
-export function antragGapNotes(a: Pick<AntraegeResponse, 'bgblUnread'> & Partial<Pick<AntraegeResponse, 'gp' | 'coversFrom'>> & { items: readonly Pick<AntragRow, 'state'>[] } | null | undefined): string[] {
+export function antragGapNotes(a: Pick<AntraegeResponse, 'bgblUnread'> & Partial<Pick<AntraegeResponse, 'gp' | 'coversFrom' | 'statementCounts'>> & { items: readonly Pick<AntragRow, 'state'>[] } | null | undefined): string[] {
   if (!a) return []
   const unverified = a.items.filter((i) => i.state === 'pending-unverified').length
   /* The source's reach (15.11.2026) is structural, not a failure: a period
@@ -710,8 +710,16 @@ export function antragGapNotes(a: Pick<AntraegeResponse, 'bgblUnread'> & Partial
     ...(reach === 'straddles' && a.coversFrom ? [antragStraddlesSourceDe(a.coversFrom)] : []),
     ...(a.bgblUnread ? [gapDe('unavailable', 'ob ein Initiativantrag kundgemacht ist.')] : []),
     ...(unverified ? [gapDe('unavailable', `ob eine Stellungnahme möglich ist, bei ${countLabelDe(unverified, 'Initiativantrag', 'Initiativanträgen')}.`)] : []),
+    /* The Stellungnahmen per Antrag (15.12.2026, `getAntragStatementCounts`):
+     * a read that failed, or a period too large for one read — then each
+     * Antrag's own page counts them. */
+    ...(a.statementCounts === 'failed' && a.items.length ? [ANTRAG_COUNTS_FAILED] : []),
+    ...(a.statementCounts === 'tooMany' && a.items.length ? [ANTRAG_COUNTS_TOO_MANY] : []),
   ]
 }
+
+const ANTRAG_COUNTS_FAILED = gapDe('unavailable', 'wie viele Stellungnahmen zu den Initiativanträgen eingelangt sind.')
+const ANTRAG_COUNTS_TOO_MANY = gapDe('outOfScope', 'die Zahl der Stellungnahmen je Initiativantrag in dieser Gesetzgebungsperiode; es sind zu viele für eine Abfrage. Die Seite jedes Antrags nennt sie.')
 
 /**
  * The Bund's items without a Ministerialentwurf that are rows only at the

@@ -166,7 +166,7 @@ export const getItemsForGp = defineCachedFunction(
     }
     return rows.map(mapItemRow)
   },
-  { name: 'items-gp', base: DERIVED_CACHE, getKey: (gp: string) => gp, ...staleWithin(UPSTREAM_LIST_TTL_S, LIST_STALE_S) },
+  { name: 'items-gp-v2', base: DERIVED_CACHE, getKey: (gp: string) => gp, ...staleWithin(UPSTREAM_LIST_TTL_S, LIST_STALE_S) },
 )
 
 /**
@@ -210,7 +210,7 @@ export const getAntraegeForGp = defineCachedFunction(
     }
     return rows.map(mapAntragRow)
   },
-  { name: 'antraege-gp', base: DERIVED_CACHE, getKey: (gp: string) => gp, ...staleWithin(UPSTREAM_LIST_TTL_S, LIST_STALE_S) },
+  { name: 'antraege-gp-v2', base: DERIVED_CACHE, getKey: (gp: string) => gp, ...staleWithin(UPSTREAM_LIST_TTL_S, LIST_STALE_S) },
 )
 
 /**

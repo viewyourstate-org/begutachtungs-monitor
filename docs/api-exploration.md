@@ -215,6 +215,8 @@ List 101 with `ITYP` `PET`, `BI`, or `I` plus `DOKTYP` `VOLKBG`; the record is `
 
 ### List 101 — Verhandlungsgegenstände (for RV tracking)
 
+**Column 22, `THEMEN`** (read 15.12.2026): Parliament's topics of the item as a JSON array written as a string (`"[\"Bildung\",\"Gesundheit und Ernährung\"]"`), `null` where none is assigned yet (11 of 2,069 `A` and `I` rows of GP XXVIII, 4 of 6,859 of XXVII). Against the `topics` of the items' own records: 574 of 577 the same, the other three with more labels in the list than in records cached weeks before (`topicsOfListCell`). Columns 23 `SW` and 24 `EUROVOC` carry keywords and EuroVoc terms the same way and are not read.
+
 MEs are **not** included here (all type filters with `ME` → `count=0`); the list covers the formal parliamentary procedure (RV, resolutions, …). `{"GP_CODE":["XXVII"]}` filters (388,778 → 76,395 rows).
 
 **Type filter** (`docs/research/volksbegehren.md` §5.1). `ITYP` takes the item type, `VHG` the procedure, and the `ART` column (index 5) separates the subtypes:

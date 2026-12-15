@@ -57,7 +57,25 @@ export interface AntragRow {
   /** The item a `merged` Antrag was miterledigt with, as Parliament cites
    *  it („1637 d.B."); null where the record names none. */
   mergedWith: string | null
+  /** Parliament's topics (list 101's `THEMEN`, 15.12.2026): absent unknown, `[]` not tagged yet. */
+  topics?: string[]
+  /**
+   * The Stellungnahmen Parliament lists on it (15.12.2026,
+   * `getAntragStatementCounts`): 0 where none. Null where the period's
+   * count failed or was not made (`statementCountState`), never a 0 then.
+   */
+  statementCount: number | null
+  /** How the period's count was read; the row says why it has none (`viewOfAntrag`). */
+  statementCountState: AntragStatementCountState
 }
+
+/**
+ * How the period's Stellungnahmen were counted (15.12.2026): `ok` every row
+ * carries its number; `failed` the read did not answer, `tooMany` the period
+ * holds more than one read can take (GP XXVII). The rows then carry none,
+ * and the list says why (`antragGapNotes`).
+ */
+export type AntragStatementCountState = 'ok' | 'failed' | 'tooMany'
 
 export interface AntraegeResponse {
   gp: string
@@ -79,4 +97,6 @@ export interface AntraegeResponse {
    * other words than „gerade nicht abrufbar".
    */
   coversFrom: string
+  /** How the rows' `statementCount` was read (15.12.2026). */
+  statementCounts: AntragStatementCountState
 }

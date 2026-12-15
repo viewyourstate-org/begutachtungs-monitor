@@ -464,6 +464,27 @@ areas: `docs/decisions.md`.
   lawyers' form, „Volksbegehren 98 BlgNR 28. GP" (maintainer, 06.12.2026,
   `anliegenCitationDe`), with Parliament's „98 d.B. XXVIII. GP" only where
   the period has no lawyers' form.
+- **An Initiativantrag's row counts its Stellungnahmen, from one read per
+  period** (maintainer, 15.12.2026; `getAntragStatementCounts`,
+  `antragStatementCounts.ts`). List 142 with `BEZUG_ITYP: ['A']` holds
+  every Stellungnahme on any Antrag of the period; the rows are counted by
+  the parent's number (`BEZUG_INR`) and nothing else is kept, since they
+  name private persons. Until then the row's column stood empty
+  (`unasked`): one request per Antrag was too many for a list of a
+  thousand, and on `/bund` an empty cell under „Stellungnahmen" read as a
+  fault. Measured that day: GP XXVIII holds 799 such rows, one request;
+  372/A's 466, 865/A's 78, 630/A's 36 and two zeros equal Parliament's own
+  count per Antrag. GP XXVII holds 180,709, past what `showAll` delivers,
+  so a period above `ANTRAG_STATEMENTS_CAP` (30,000) is sized and not
+  read: its rows keep the empty cell and the list says once, „Nicht im
+  Monitor: die Zahl der Stellungnahmen je Initiativantrag in dieser
+  Gesetzgebungsperiode; …" (`antragGapNotes`). A read that fails gives the
+  rows no number, never a 0, and „Gerade nicht abrufbar: wie viele
+  Stellungnahmen zu den Initiativanträgen eingelangt sind." The read is
+  held whole against its `count` and refused where a row names another
+  parent. The sort „Meiste Stellungnahmen" ranks every row with a count,
+  the Ministerialentwürfe, the open Vorlagen and the Anträge
+  (`rankedStatementCount`).
 - **Every Initiativantrag is a row of „Alle Initiativanträge"**
   (`/api/antraege`, outside „Alle Arten"), and the open ones are rows under
   „Stellungnahme möglich" with „Alle Arten" too (16.11.2026, maintainer's

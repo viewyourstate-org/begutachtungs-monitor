@@ -5,6 +5,7 @@ import { LAND_NAME } from '#shared/utils/laender'
 import { earliestSpanDay, landtagParts, landtagValue, orderedRange, weekStartOf } from '#shared/utils/periodCalendar'
 import { formatNumberDe, todayIso } from '#shared/utils/format'
 import { risSource } from '#shared/utils/provenance'
+import { rankedStatementCount } from '#shared/utils/draftOrder'
 import {
   artSelectFor,
   artOptionReasonsFor,
@@ -386,10 +387,9 @@ const {
   selectedGp,
   stationConflict,
   stationsUnavailable,
-  topicOptions,
+  topicMenu,
   topicScopeNote,
   topicsUnavailable,
-  topicsUntagged,
   topicUnknownNote,
   topicUntaggedNote,
   treatyNotes,
@@ -484,14 +484,15 @@ const artSelect = computed(() => artSelectFor({
  * Only on the Bund's list, so the Bund is always among its sources. */
 const ministryUnavailable = computed(() => (ohneApplied.value ? OHNE_MINISTRY_REASON : null))
 /* The tick boxes „Themen" (03.12.2026, `TopicChips`): the period's topics
- * from the Ministerialentwürfe, „Noch ohne Thema" last while one is
+ * from the Ministerialentwürfe and, since 15.12.2026, those the open
+ * Vorlagen and the Initiativanträge add (`topicMenu`), „Noch ohne Thema" last while one is
  * untagged, a chosen value the menu lacks drawn ticked all the same
  * (`topicChipsFor`). No counts: the menu is the whole period's before any
  * filter, and a number beside a chip would not be the rows below it.
  * Unavailable where the Ressort is, for the same reasons in its own words;
  * it stays out of the „Filter" count and the closed panel's chips — its own
  * button, always in view, says what is chosen. */
-const topicChips = computed(() => topicChipsFor(topicOptions.value, topicsUntagged.value, thema.value))
+const topicChips = computed(() => topicChipsFor(topicMenu.value.options, topicMenu.value.untagged, thema.value))
 const topicUnavailable = computed(() => (ohneApplied.value ? TOPIC_DE.ohneReason : null))
 /** What the list's box says before it has rows (`ListBoxState`). */
 const LIST_DE = {
@@ -663,16 +664,17 @@ const searchPlaceholder = computed(() => {
   return `In ${parts.join(' und ')} suchen …`
 })
 
-/* What „Meiste Stellungnahmen" does with the rows it cannot rank: only a
- * Ministerialentwurf carries a count in this list (`compareRowsByStatements`).
+/* What „Meiste Stellungnahmen" does with the rows it cannot rank: a
+ * Ministerialentwurf, an open Vorlage and an Initiativantrag carry a count
+ * in this list (`rankedStatementCount`, the last two since 15.12.2026).
  * Keyed to the rows, not to the Art since 23.10.2026 — „Gesetzesentwürfe"
  * holds unranked rows too (the RIS half's, the Länder's), and a list of
- * nothing but Ministerialentwürfe needs no caveat. */
+ * nothing but counted rows needs no caveat. */
 const statementsSortNote = computed(() => {
-  if (sort.value !== 'stellungnahmen' || rows.value.every((row) => row.kind === 'me')) return null
-  return rows.value.some((row) => row.kind === 'me')
-    ? 'Gereiht sind nur die Ministerialentwürfe; die übrigen Zeilen stehen am Ende.'
-    : 'Diese Zeilen sind nach Frist geordnet: Stellungnahmen zählt die Liste nur bei Ministerialentwürfen.'
+  if (sort.value !== 'stellungnahmen' || rows.value.every((row) => rankedStatementCount(row) !== null)) return null
+  return rows.value.some((row) => rankedStatementCount(row) !== null)
+    ? 'Gereiht sind nur die Zeilen mit gezählten Stellungnahmen; die übrigen stehen am Ende.'
+    : 'Diese Zeilen sind nach Frist geordnet: Für sie zählt die Liste keine Stellungnahmen.'
 })
 
 /* Selects are TokenSelect (native <select> in token styling with the

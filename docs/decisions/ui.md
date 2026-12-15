@@ -664,10 +664,11 @@ the reasoning in full stands in that component's header comment.
   maintainer's decision): „Stellung nehmen" with its stations in the
   order a law goes, the block's link „Alle mit „Stellungnahme möglich"“
   to the list's tab „Alle" under that filter, every station at once, and
+  under the block's sentence the topics of everything open for a
+  Stellungnahme as chips (15.12.2026, `docs/decisions/lists.md`), and
   each station named as the list's tab it opens: „Begutachtung"
   (the open Ministerialentwürfe and RIS Verordnungsentwürfe that end
-  next, above them since 15.12.2026 the open drafts' topics as chips,
-  `docs/decisions/lists.md`), „Regierungsvorlage" and „Parlament" (the first rows of those
+  next), „Regierungsvorlage" and „Parlament" (the first rows of those
   tabs; one `DoorRow` „Stellung nehmen im Parlament" until then); „Anliegen
   unterstützen" (three open ones in the list's order), named by what a
   reader does, as „Stellung nehmen" is; „Was aus den Entwürfen wurde"

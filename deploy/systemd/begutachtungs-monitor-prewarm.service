@@ -221,7 +221,7 @@ ExecStart=/usr/bin/curl -fsS -o /dev/null --max-time 60 http://127.0.0.1:3000/ap
 # Since 16.11.2026: the open Vorlagen and motions that take a Stellungnahme —
 # the homepage's door „Stellung nehmen im Parlament" and the rows of
 # /bund under „Regierungsvorlage" and „Parlament / Landtag". The
-# endpoint has no cache of its own: it reads list 101 (`items-gp`), one
+# endpoint has no cache of its own: it reads list 101 (`items-gp-v2`), one
 # detail JSON per candidate (`gegenstand`, both 30 minutes fresh and served
 # up to three hours while they refresh) and each candidate's Stellungnahmen
 # (`statements-rv`, 30 minutes, never served stale), plus list 81 where a

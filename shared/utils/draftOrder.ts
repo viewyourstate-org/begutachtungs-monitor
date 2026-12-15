@@ -358,11 +358,28 @@ export function compareRowsByFrist(a: DraftListRow, b: DraftListRow, reversed = 
  * the first page.
  */
 export function compareRowsByStatements(a: DraftListRow, b: DraftListRow, reversed = false): number {
-  if (a.kind === 'me' && b.kind === 'me') {
+  const ca = rankedStatementCount(a)
+  const cb = rankedStatementCount(b)
+  if (ca !== null && cb !== null) {
     // Reversed: fewest first; the rows nobody counts stay a block behind.
-    const byCount = b.draft.statementCount - a.draft.statementCount
-    return (reversed ? -byCount : byCount) || b.draft.inr - a.draft.inr
+    const byCount = cb - ca
+    if (byCount) return reversed ? -byCount : byCount
+    return a.kind === 'me' && b.kind === 'me' ? b.draft.inr - a.draft.inr : compareDrafts(rowOrderKey(a), rowOrderKey(b))
   }
-  if (a.kind === 'me' || b.kind === 'me') return a.kind === 'me' ? -1 : 1
+  if (ca !== null || cb !== null) return ca !== null ? -1 : 1
   return compareDrafts(rowOrderKey(a), rowOrderKey(b))
+}
+
+/**
+ * The count a row is ranked by under „Meiste Stellungnahmen": a
+ * Ministerialentwurf's, and since 15.12.2026 an open Vorlage's and an
+ * Initiativantrag's (Parliament's list 142, as on their pages). Null for a
+ * row nobody counts or whose count did not come: it stays in the block
+ * behind, never ranked at 0.
+ */
+export function rankedStatementCount(row: DraftListRow): number | null {
+  if (row.kind === 'me') return row.draft.statementCount
+  if (row.kind === 'vorlage') return row.vorlage.statementCount
+  if (row.kind === 'antrag') return row.antrag.statementCount ?? null
+  return null
 }

@@ -121,7 +121,7 @@ describe('the Antrag row of list 101', () => {
 })
 
 function antrag(overrides: Partial<AntragRow> = {}): AntragRow {
-  return { gp: 'XXVIII', inr: 497, citation: '497/A', title: 'Fortpflanzungsmedizingesetz, Änderung', date: '2025-10-15', parliamentUrl: 'https://www.parlament.gv.at/gegenstand/XXVIII/A/497', state: 'open', bgbl: null, mergedWith: null, ...overrides }
+  return { gp: 'XXVIII', inr: 497, citation: '497/A', title: 'Fortpflanzungsmedizingesetz, Änderung', date: '2025-10-15', parliamentUrl: 'https://www.parlament.gv.at/gegenstand/XXVIII/A/497', state: 'open', bgbl: null, mergedWith: null, statementCount: 0, statementCountState: 'ok', ...overrides }
 }
 
 describe('viewOfAntrag — a row under „Alle Initiativanträge"', () => {
@@ -141,7 +141,18 @@ describe('viewOfAntrag — a row under „Alle Initiativanträge"', () => {
     expect(v.ministry).toBeNull()
     expect(v.to).toBe('/entwuerfe/XXVIII/antrag/497')
     expect(v.kindLabel).toBe('Initiativantrag')
-    expect(v.participation).toEqual({ kind: 'unasked' })
+  })
+  it('counts its Stellungnahmen, and says why where it cannot (15.12.2026)', () => {
+    expect(viewOfAntrag(antrag({ statementCount: 466 })).participation).toEqual({ kind: 'count', count: 466 })
+    expect(viewOfAntrag(antrag({ statementCount: 0 })).participation).toEqual({ kind: 'count', count: 0 })
+    // A period too large for one read: the cell claims nothing, the list says why once.
+    expect(viewOfAntrag(antrag({ statementCount: null, statementCountState: 'tooMany' })).participation).toEqual({ kind: 'unasked' })
+    // A read that failed is never a 0.
+    expect(viewOfAntrag(antrag({ statementCount: null, statementCountState: 'failed' })).participation).toEqual({ kind: 'unavailable' })
+  })
+  it('carries its topics, none where unknown (15.12.2026)', () => {
+    expect(viewOfAntrag(antrag({ topics: ['Bildung'] })).topics).toEqual(['Bildung'])
+    expect(viewOfAntrag(antrag()).topics).toEqual([])
   })
   it('sorts an open Antrag as an open Vorlage: by its Einlangen, never ahead for being open (16.11.2026)', () => {
     const open = antragRow(antrag())
@@ -207,6 +218,15 @@ describe('the option „Alle Initiativanträge"', () => {
     expect(antragGapNotes({ bgblUnread: true, items: [{ state: 'pending-unverified' }, { state: 'pending-unverified' }] })).toEqual([
       'Gerade nicht abrufbar: ob ein Initiativantrag kundgemacht ist.',
       'Gerade nicht abrufbar: ob eine Stellungnahme möglich ist, bei 2 Initiativanträgen.',
+    ])
+  })
+  it('says once why the rows carry no count of Stellungnahmen (15.12.2026)', () => {
+    expect(antragGapNotes({ bgblUnread: false, statementCounts: 'ok', items: [{ state: 'open' }] })).toEqual([])
+    expect(antragGapNotes({ bgblUnread: false, statementCounts: 'failed', items: [{ state: 'open' }] })).toEqual([
+      'Gerade nicht abrufbar: wie viele Stellungnahmen zu den Initiativanträgen eingelangt sind.',
+    ])
+    expect(antragGapNotes({ bgblUnread: false, statementCounts: 'tooMany', items: [{ state: 'decided' }] })).toEqual([
+      'Nicht im Monitor: die Zahl der Stellungnahmen je Initiativantrag in dieser Gesetzgebungsperiode; es sind zu viele für eine Abfrage. Die Seite jedes Antrags nennt sie.',
     ])
   })
   it('says a period before the Bundesgesetzblatt in RIS cannot be checked — never „gerade"', () => {

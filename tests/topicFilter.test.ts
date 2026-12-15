@@ -118,8 +118,8 @@ describe('what the list says under a topic', () => {
   })
 
   it('says once that the other kinds stand under no topic, and only where the view holds one', () => {
-    expect(TOPIC_SCOPE_DE).toMatch(/^Nicht im Monitor: Ein Thema zeigt der Monitor nur bei Ministerialentwürfen/)
-    const none = { topic: true, ris: false, laender: false, antraege: false, treaties: false, withoutDraft: false }
+    expect(TOPIC_SCOPE_DE).toMatch(/^Nicht im Monitor: Ein Thema zeigt der Monitor bei Ministerialentwürfen, Vorlagen und Initiativanträgen/)
+    const none = { topic: true, ris: false, laender: false, treaties: false, withoutDraft: false }
     expect(topicScopeApplies(none)).toBe(false)
     expect(topicScopeApplies({ ...none, ris: true })).toBe(true)
     expect(topicScopeApplies({ ...none, laender: true })).toBe(true)

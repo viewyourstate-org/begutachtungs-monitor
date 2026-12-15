@@ -75,12 +75,21 @@ export function draftHaystack(item: DraftSearchFields): string {
 }
 
 /**
- * An Initiativantrag's row (`viewOfAntrag`): title and citation, and its
- * Kundmachung once its law is promulgated, as the row's state prints it
- * (10.12.2026).
+ * An Initiativantrag's row (`viewOfAntrag`): title and citation, its
+ * topics as the row prints them (15.12.2026), and its Kundmachung once its
+ * law is promulgated, as the row's state prints it (10.12.2026).
  */
-export function antragHaystack(a: Pick<AntragRow, 'title' | 'citation' | 'state' | 'bgbl'>): string {
-  return `${a.title} ${a.citation}${a.state === 'promulgated' ? printedBgbl(a.bgbl?.number) : ''}`
+export function antragHaystack(a: Pick<AntragRow, 'title' | 'citation' | 'state' | 'bgbl' | 'topics'>): string {
+  return `${a.title} ${a.citation}${topicsHaystack(a.topics)}${a.state === 'promulgated' ? printedBgbl(a.bgbl?.number) : ''}`
+}
+
+/** An open Vorlage's row (`viewOfVorlage`): title, citation and its topics as the row prints them (15.12.2026). */
+export function openVorlageHaystack(v: { title: string; citation: string; topics?: readonly string[] }): string {
+  return `${v.title} ${v.citation}${topicsHaystack(v.topics)}`
+}
+
+function topicsHaystack(topics: readonly string[] | undefined): string {
+  return topics?.length ? ` ${topics.join(' ')}` : ''
 }
 
 /** A treaty's row, by the same rule as an Antrag's. */

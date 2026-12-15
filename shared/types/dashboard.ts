@@ -125,6 +125,8 @@ export interface OpenVorlage {
   parliamentUrl: string
   /** Stellungnahmen filed on the Vorlage so far; null when the count failed. */
   statementCount: number | null
+  /** Parliament's topics (list 101's `THEMEN`, 15.12.2026): absent unknown, `[]` not tagged yet. */
+  topics?: string[]
   /**
    * Where the item stands, by the rule a draft's chain is placed with
    * (`stationFor` on list 101's status, 16.11.2026): `rv` while the

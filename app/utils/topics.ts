@@ -93,7 +93,7 @@ export function topicUntaggedDe(n: number): string | null {
  */
 export const TOPIC_SCOPE_DE = gapDe(
   'outOfScope',
-  'Ein Thema zeigt der Monitor nur bei Ministerialentwürfen, so wie es das Parlament vergibt. Verordnungsentwürfe, Entwürfe der Länder und Vorlagen ohne Entwurf stehen unter keinem Thema.',
+  'Ein Thema zeigt der Monitor bei Ministerialentwürfen, Vorlagen und Initiativanträgen, so wie es das Parlament vergibt. Verordnungsentwürfe, Entwürfe der Länder, Staatsverträge und Gesetze ohne Entwurf stehen unter keinem Thema.',
 )
 
 /**
@@ -139,13 +139,14 @@ export function topicChipsFor(options: readonly TopicOption[], untagged: number,
 
 /**
  * Whether the view holds rows a topic leaves out — the RIS half's, a chosen
- * Land's, the Initiativanträge or the treaties — so the scope sentence
+ * Land's, the treaties or the laws without a draft — so the scope sentence
  * stands (`TOPIC_SCOPE_DE`). Decided by what the view asks for, not by
  * the rows that arrived: the sentence must not come and go while a late
- * half loads.
+ * half loads. The open Vorlagen and the Initiativanträge carry topics since
+ * 15.12.2026 and no longer call for it.
  */
-export function topicScopeApplies(v: { topic: boolean; ris: boolean; laender: boolean; antraege: boolean; treaties: boolean; withoutDraft: boolean }): boolean {
-  return v.topic && (v.ris || v.laender || v.antraege || v.treaties || v.withoutDraft)
+export function topicScopeApplies(v: { topic: boolean; ris: boolean; laender: boolean; treaties: boolean; withoutDraft: boolean }): boolean {
+  return v.topic && (v.ris || v.laender || v.treaties || v.withoutDraft)
 }
 
 /** „Thema: " / „Themen: " — the line on a draft's page (without „laut Parlament" since 03.12.2026). */
@@ -176,72 +177,76 @@ export function topicLinkFor(label: string, gp: string): { label: string; to: st
 /* ------------------------------------------------------------------ */
 
 /**
- * What `/bund` keeps of the open Ministerialentwürfe's topics
- * (15.12.2026, `bundDashboardPreviewOf`): the counts over every open draft
- * `/api/dashboard` holds, not only the rows shown, so the payload carries
- * a few numbers instead of the rows.
+ * One row of „Stellungnahme möglich" as `/bund` keeps it for its topics
+ * (15.12.2026): a key that is the same wherever the row stands (a
+ * Ministerialentwurf open at two stations is one row), and its topics in
+ * the three states (absent unknown, `[]` not tagged yet).
  */
+export interface TopicRow {
+  key: string
+  topics?: readonly string[]
+}
+
+/** The counts of the rows `/bund`'s topics stand for. */
 export interface OpenTopics {
-  /** The station map that carries the topics was at hand (`topicsAvailable`). */
-  available: boolean
   /** Per topic, in the menu's order (`topicCounts`). */
   options: TopicOption[]
   /** Read and not tagged yet. */
   untagged: number
-  /** Topics not read although the map was at hand; counted under no chip. */
+  /** Topics not read; counted under no chip. */
   unknown: number
 }
 
-export function openTopicsOf(open: readonly { topics?: readonly string[] }[], available: boolean): OpenTopics {
-  if (!available) return { available, options: [], untagged: 0, unknown: 0 }
-  const { options, untagged } = topicCounts(open)
-  return { available, options, untagged, unknown: open.filter((d) => d.topics === undefined).length }
+/** The counts over `rows`, each key once (`topicCounts`). */
+export function openTopicsOf(rows: readonly TopicRow[]): OpenTopics {
+  const byKey = new Map<string, TopicRow>()
+  for (const row of rows) if (!byKey.has(row.key)) byKey.set(row.key, row)
+  const unique = [...byKey.values()]
+  const { options, untagged } = topicCounts(unique)
+  return { options, untagged, unknown: unique.filter((r) => r.topics === undefined).length }
 }
 
 /** What a chip's number counts, in words. */
-function openMeDe(n: number): string {
-  return countLabelDe(n, 'Ministerialentwurf in Begutachtung', 'Ministerialentwürfe in Begutachtung')
+function openRowsDe(n: number): string {
+  return countLabelDe(n, 'Eintrag mit „Stellungnahme möglich“', 'Einträge mit „Stellungnahme möglich“')
 }
 
 export const BUND_TOPICS_DE = {
   /** The chips' name for a screen reader. */
   label: TOPIC_DE.topics,
   /** The line under the chips: what the numbers count, and what they cannot. */
-  counts: 'Die Zahlen nennen die Ministerialentwürfe in Begutachtung je Thema, das ihnen das Parlament gegeben hat; ein Entwurf kann mehrere tragen. Verordnungsentwürfe stehen unter keinem Thema.',
-  /** The map that carries the topics was not at hand: no chips. */
-  unavailable: gapDe('unavailable', 'die Themen der Ministerialentwürfe in Begutachtung.'),
+  counts: 'Die Zahlen nennen Ministerialentwürfe, Vorlagen und Initiativanträge, zu denen gerade eine Stellungnahme möglich ist, je Thema, das ihnen das Parlament gegeben hat; einer kann mehrere tragen. Verordnungsentwürfe stehen unter keinem Thema.',
 } as const
 
-/** The drafts whose topics were not read: they stand under no chip, so the numbers may be too low. Null for none. */
+/** The rows whose topics were not read: they stand under no chip, so the numbers may be too low. Null for none. */
 export function openTopicsUnknownDe(n: number): string | null {
   if (n < 1) return null
   return gapDe(
     'unavailable',
     n === 1
-      ? 'das Thema eines Ministerialentwurfs in Begutachtung; er fehlt in den Zahlen.'
-      : `das Thema von ${formatNumberDe(n)} Ministerialentwürfen in Begutachtung; sie fehlen in den Zahlen.`,
+      ? 'das Thema eines Eintrags; er fehlt in den Zahlen.'
+      : `das Thema von ${formatNumberDe(n)} Einträgen; sie fehlen in den Zahlen.`,
   )
 }
 
 /**
- * The topics of the open Ministerialentwürfe on `/bund` as links
+ * The topics of everything open for a Stellungnahme on `/bund` as links
  * (15.12.2026): each topic with its count, „Noch ohne Thema" last while a
- * draft is untagged, each leading to the Bund's list of running
- * Begutachtungen under that topic. The list's own filter
- * (`status=open&station=begutachtung`, as the block's heading links it),
- * so a chip's number is the number of rows its link opens: `status=open`
- * alone would add the drafts open in the Nationalrat. No period: the list
- * without one gathers the drafts carried over from the period before, as
- * `/api/dashboard` does. None current: the page is none of them.
+ * row is untagged, each leading to the Bund's list under „Stellungnahme
+ * möglich" (`status=open`, the tab „Alle", as the block's heading links)
+ * with that topic, so a chip's number is the number of rows its link
+ * opens. No period: the list without one gathers the drafts carried over
+ * from the period before, as `/api/dashboard` does. None current: the page
+ * is none of them.
  */
 export function bundTopicLinks(t: OpenTopics): ChipLink[] {
   const chips = topicChipsFor(t.options, t.untagged, [], true)
   return chips.map((c) => ({
     key: c.value,
     name: c.label,
-    to: { path: BUND_DRAFTS_PATH, query: { status: 'open', station: 'begutachtung', thema: c.value } },
+    to: { path: BUND_DRAFTS_PATH, query: { status: 'open', thema: c.value } },
     current: false,
     count: c.count ?? null,
-    spoken: c.count === undefined ? null : openMeDe(c.count),
+    spoken: c.count === undefined ? null : openRowsDe(c.count),
   }))
 }

@@ -9,6 +9,7 @@
 import { parseFristsort } from './dates'
 import { absolutizeUrl, PARLIAMENT_BASE, stripHtmlToText } from './htmlText'
 import { asNumber, asString } from './rowCells'
+import { topicsOfListCell } from './topics'
 
 // ---------------------------------------------------------------------------
 // List 101 — Verhandlungsgegenstände (36 columns, 0-based)
@@ -17,7 +18,8 @@ import { asNumber, asString } from './rowCells'
 //    '3' = zurückverwiesen an den Ausschuss, '5' = erledigt; read live
 //    23.09.2026 — the first and third were unknown until then) ·
 // 11 DOKTYP ('RV', 'BUA', 'RVS', …) ·
-// 14 path to the item's page
+// 14 path to the item's page ·
+// 22 THEMEN, the topics as a JSON string (`topicsOfListCell`, 15.12.2026)
 //
 // `Status` is the cheap half of "does this Vorlage still take
 // Stellungnahmen": it agreed with the detail JSON's `statementsstate` on
@@ -38,7 +40,12 @@ export interface VorlageRow {
    *  the text (the vocabulary is above). */
   status: string
   parliamentUrl: string
+  /** Parliament's topics (column 22): absent unknown, `[]` not tagged yet (`topicsOfListCell`). */
+  topics?: string[]
 }
+
+/** Column 22 of list 101: `THEMEN`. */
+export const THEMEN_COLUMN = 22
 
 export function mapVorlageRow(row: unknown[]): VorlageRow {
   const gp = asString(row[0])
@@ -56,7 +63,13 @@ export function mapVorlageRow(row: unknown[]): VorlageRow {
     // Upstream's own path where it passes the guard, else the one its
     // three keys spell — the row keeps a page either way.
     parliamentUrl: absolutizeUrl(asString(row[14]) || own) ?? `${PARLIAMENT_BASE}${own}`,
+    ...withTopics(topicsOfListCell(row[THEMEN_COLUMN])),
   }
+}
+
+/** The key only where the topics are known, so unknown stays an absent key. */
+function withTopics(topics: string[] | undefined): { topics?: string[] } {
+  return topics ? { topics } : {}
 }
 
 /** Column 11 of list 101: the document type (`DOKTYP`) — „RV", „BUA", … */

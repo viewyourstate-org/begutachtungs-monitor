@@ -1,52 +1,49 @@
 <script setup lang="ts">
 /**
- * The topics of the open Ministerialentwürfe on `/bund` (15.12.2026): a
- * chip per topic with its count, „Noch ohne Thema" last while a draft is
- * untagged, each leading to the Bund's list of running Begutachtungen
- * under that topic (`bundTopicLinks`). The way from „what is open" to
- * „what is open on my topic", which otherwise stands behind the closed
- * button „Themen" of `/bund/entwuerfe`.
+ * The topics of everything open for a Stellungnahme on `/bund`
+ * (15.12.2026): a chip per topic with how many Ministerialentwürfe,
+ * Vorlagen and Initiativanträge carry it, „Noch ohne Thema" last while one
+ * is untagged, each leading to the Bund's list under „Stellungnahme
+ * möglich" with that topic (`bundTopicLinks`). The way from „where can I
+ * take part" to „where can I take part on my topic", which otherwise
+ * stands behind the closed button „Themen" of `/bund/entwuerfe`.
  *
  * Drawn as the choice „Land" on `/laender` is (`ChipLinks`), with one
  * difference that the line under the chips says: a Land holds each draft
- * once, a topic does not. A draft may carry several topics or none yet,
- * and only Ministerialentwürfe carry one, so the numbers do not add up to
- * the block's total.
+ * once, a topic does not. A row may carry several topics or none yet, and
+ * the Verordnungsentwürfe carry none, so the numbers do not add up to the
+ * block's rows.
  *
- * It stands in the block „Begutachtung", between its sentence and its
- * box, not in the page's head as the Länder's choice does: the topics
- * concern the Ministerialentwürfe in Begutachtung, not the Parliament's
- * stations or the Anliegen under it.
+ * It stands directly under the block „Stellung nehmen"'s sentence, above
+ * its stations, since it counts all three of them (`stellungTopicsOf`).
  *
- * Nothing while the dashboard is on its way or failed, and nothing where
- * no Ministerialentwurf is open: the box right under it says each of
- * those. Without the map that carries the topics, a gap sentence in the
- * chips' place; drafts whose topics were not read are counted in one.
+ * Nothing while a source is on its way: the stations' boxes under it say
+ * that. A source that failed, or Ministerialentwürfe whose topics were not
+ * at hand, are named in a gap sentence; rows whose topics were not read
+ * are counted in one.
  */
-import type { HalfState } from '~/utils/draftFilters'
-import { BUND_TOPICS_DE, bundTopicLinks, openTopicsUnknownDe, type OpenTopics } from '~/utils/topics'
+import type { StellungTopics } from '~/utils/levelPages'
+import { BUND_TOPICS_DE, bundTopicLinks, openTopicsUnknownDe } from '~/utils/topics'
 
 const props = defineProps<{
-  state: HalfState
-  topics: OpenTopics | null | undefined
+  topics: StellungTopics
 }>()
 
-const links = computed(() => (props.topics ? bundTopicLinks(props.topics) : []))
-const unknown = computed(() => openTopicsUnknownDe(props.topics?.unknown ?? 0))
-const unavailable = computed(() => props.state === 'ready' && props.topics?.available === false)
+const ready = computed(() => (props.topics.status === 'ready' ? props.topics : null))
+const links = computed(() => (ready.value ? bundTopicLinks(ready.value.topics) : []))
+const unknown = computed(() => openTopicsUnknownDe(ready.value?.topics.unknown ?? 0))
+const gaps = computed(() => ready.value?.gaps ?? [])
 </script>
 
 <template>
-  <div v-if="state === 'ready' && topics && (links.length || unavailable || unknown)">
-    <GapNote v-if="unavailable" :text="BUND_TOPICS_DE.unavailable" class="text-sm text-ink-muted" />
-    <template v-else>
-      <ChipLinks v-if="links.length" :label="BUND_TOPICS_DE.label" :links="links" />
-      <div class="mt-2 space-y-1 text-sm text-ink-muted">
-        <p v-if="links.length">
-          {{ BUND_TOPICS_DE.counts }}
-        </p>
-        <GapNote v-if="unknown" :text="unknown" />
-      </div>
-    </template>
+  <div v-if="ready && (links.length || gaps.length || unknown)">
+    <ChipLinks v-if="links.length" :label="BUND_TOPICS_DE.label" :links="links" />
+    <div class="space-y-1 text-sm text-ink-muted" :class="{ 'mt-2': links.length > 0 }">
+      <p v-if="links.length">
+        {{ BUND_TOPICS_DE.counts }}
+      </p>
+      <GapNote v-for="g in gaps" :key="g" :text="g" />
+      <GapNote v-if="unknown" :text="unknown" />
+    </div>
   </div>
 </template>

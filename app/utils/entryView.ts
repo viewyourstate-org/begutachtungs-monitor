@@ -181,8 +181,10 @@ export interface EntryView {
    * Zone 2, after the Ressorts — the topics Parliament assigned a
    * Ministerialentwurf („Bildung"), in its order, printed as one token
    * joined by commas (03.12.2026,
-   * `DraftSummary.topics`). Empty on every other kind of row, and on a draft
-   * untagged or whose topics are unknown: the row says nothing then.
+   * `DraftSummary.topics`); since 15.12.2026 also on an open Vorlage's and
+   * an Initiativantrag's row (list 101's `THEMEN`). Empty on every other
+   * kind of row, and on a row untagged or whose topics are unknown: the row
+   * says nothing then.
    */
   topics: readonly string[]
   /**
@@ -683,6 +685,7 @@ export function viewOfVorlage(v: OpenVorlage): EntryView {
     newLabel: kind !== 'regierungsvorlage'
       ? (isWithinNewWindow(v.date || null) ? `Neu: ${word}` : null)
       : stationNewLabel('rv', v.date || null),
+    topics: v.topics ?? [],
     participation:
       v.statementCount === null ? { kind: 'unavailable' } : { kind: 'count', count: v.statementCount },
     state: openVorlageState(v.date || null, kind !== 'regierungsvorlage'),
@@ -904,8 +907,11 @@ const ANTRAG_STATE_DE: Record<Exclude<AntragState, 'promulgated'>, string> = {
  * An Initiativantrag under „Alle Initiativanträge" (14.11.2026). Zone 2
  * names it and nothing about a Begutachtung: no check exists for an Antrag
  * before its law, so no row says „ohne Begutachtung" — and no club, so a
- * list of motions never reads as a score. Zone 3 stays empty (`unasked`),
- * as on a law row: the Stellungnahmen are on the Antrag's page. Zone 4 is
+ * list of motions never reads as a score. Zone 3 counts its Stellungnahmen
+ * (15.12.2026, one read per period, `getAntragStatementCounts`); empty
+ * (`unasked`) where the period holds too many to count in one read, as on
+ * a law row, and the list says so once; `unavailable` where the read
+ * failed. Its topics are list 101's (15.12.2026). Zone 4 is
  * loud only where its own flag said open (`actionable`); line 2 dates it by
  * its Einlangen, a promulgated one by the Fundstelle as every law row.
  */
@@ -922,13 +928,13 @@ export function viewOfAntrag(a: AntragRow): EntryView {
     ministry: null,
     coMinistries: [],
     aliases: [],
-    topics: [],
+    topics: a.topics ?? [],
     note: null,
     eu: null,
     newLabel: a.state === 'promulgated' && a.bgbl
       ? stationNewLabel('bgbl', a.bgbl.date)
       : a.state === 'open' && isWithinNewWindow(a.date || null) ? `Neu: ${ITEM_KIND_DE.initiativantrag.word}` : null,
-    participation: { kind: 'unasked' },
+    participation: antragParticipation(a),
     state: a.state === 'promulgated' && a.bgbl
       ? outcomeState({ rvCitation: null, bgblNumber: a.bgbl.number }, null)
       : a.state === 'open'
@@ -938,6 +944,12 @@ export function viewOfAntrag(a: AntragRow): EntryView {
           ? { label: mergedDe(a.mergedWith ?? null), detail: filed, tone: 'inactive', actionable: false }
           : { label: ANTRAG_STATE_DE[a.state === 'promulgated' ? 'decided' : a.state], detail: filed, tone: 'inactive', actionable: false },
   }
+}
+
+/** Zone 3 of an Antrag's row: its count, or why there is none. */
+function antragParticipation(a: AntragRow): Participation {
+  if (a.statementCount !== null) return { kind: 'count', count: a.statementCount }
+  return a.statementCountState === 'tooMany' ? { kind: 'unasked' } : { kind: 'unavailable' }
 }
 
 /** A treaty's state as its row says it (14.11.2026) — „ausstehend" while

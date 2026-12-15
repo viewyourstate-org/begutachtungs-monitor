@@ -530,10 +530,10 @@ describe('„Stellung nehmen im Parlament": a tab\'s first rows (11.12.2026)', (
   })
   const antrag = (inr: number, over: Partial<AntragRow> = {}): AntragRow => ({
     gp: 'XXVIII', inr, citation: `${inr}/A`, title: `Antrag ${inr}`, date: '2026-11-02',
-    parliamentUrl: `https://www.parlament.gv.at/gegenstand/XXVIII/A/${inr}`, state: 'open', bgbl: null, mergedWith: null, ...over,
+    parliamentUrl: `https://www.parlament.gv.at/gegenstand/XXVIII/A/${inr}`, state: 'open', bgbl: null, mergedWith: null, statementCount: 0, statementCountState: 'ok', ...over,
   })
   const sources = (over: Partial<ParlamentSources> = {}): ParlamentSources => ({
-    me: { state: 'ready', data: meAtTabOf({ items: [] }) },
+    me: { state: 'ready', data: meAtTabOf({ items: [], topicsAvailable: true }) },
     vorlagen: { state: 'ready', data: vorlagenAtTabsOf({ items: [], unread: 0 }) },
     antraege: { state: 'ready', data: { items: [], notes: [] } },
     ...over,
@@ -555,7 +555,7 @@ describe('„Stellung nehmen im Parlament": a tab\'s first rows (11.12.2026)', (
   it('shows a Vorlage with a draft behind it as that draft\'s row only, as the list does', () => {
     const me = draftSummary({ inr: 99, citation: '99/ME' })
     const s = sources({
-      me: { state: 'ready', data: meAtTabOf({ items: [me] }) },
+      me: { state: 'ready', data: meAtTabOf({ items: [me], topicsAvailable: true }) },
       vorlagen: { state: 'ready', data: vorlagenAtTabsOf({ unread: 0, items: [vorlage('826 d.B.', { consultation: { kind: 'draft', gp: 'XXVIII', inr: 99 } })] }) },
     })
     expect(parlamentTabPreview('rv', s).rows.map((r) => r.citation)).toEqual(['99/ME'])
@@ -637,6 +637,7 @@ describe('what a page keeps of a list: the rows it shows, unchanged (11.12.2026)
     const antrag = (inr: number, date: string): AntragRow => ({
       gp: 'XXVIII', inr, citation: `${inr}/A`, title: `Antrag ${inr}`, date,
       parliamentUrl: `https://www.parlament.gv.at/gegenstand/XXVIII/A/${inr}`, state: 'open', bgbl: null, mergedWith: null,
+      statementCount: 0, statementCountState: 'ok',
     })
     // A closed draft whose text went on as the newest Antrag: the tab lists it once, as the draft.
     const named = draftSummary({ inr: 9, title: 'Z', active: false, deadline: '2026-11-01', chain: { motionCitation: '107/A' } as DraftSummary['chain'] })
@@ -651,7 +652,7 @@ describe('what a page keeps of a list: the rows it shows, unchanged (11.12.2026)
       ...(tab === 'parlament' ? antraegeAtStations(antraege, [tab], 'open', me).map(antragRow) : []),
     ].sort((a, b) => compareRowsByFrist(a, b)).slice(0, LEVEL_PREVIEW_ROWS).map((r) => r.key)
     const kept: ParlamentSources = {
-      me: { state: 'ready', data: meAtTabOf({ items: me }) },
+      me: { state: 'ready', data: meAtTabOf({ items: me, topicsAvailable: true }) },
       vorlagen: { state: 'ready', data: vorlagenAtTabsOf({ items: vorlagen, unread: 0 }) },
       antraege: { state: 'ready', data: { items: antraege, notes: [] } },
     }
