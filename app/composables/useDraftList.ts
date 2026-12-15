@@ -81,7 +81,7 @@ import {
 import { matchesQuery } from '#shared/utils/textMatch'
 import { antragHaystack, federalLawHaystack, openVorlageHaystack, treatyHaystack } from '#shared/utils/searchHaystack'
 import { TOPIC_NONE, topicMatches } from '#shared/utils/topics'
-import { TOPIC_DE, TOPIC_SCOPE_DE, topicScopeApplies, topicUnknownDe, topicUntaggedDe } from '~/utils/topics'
+import { TOPIC_DE, TOPIC_SCOPE_DE, topicMenuOf, topicScopeApplies, topicUnknownDe, topicUntaggedDe } from '~/utils/topics'
 import type { DraftFilters } from '~/composables/useDraftFilters'
 import { fetchKey } from '~/utils/fetchKey'
 
@@ -190,6 +190,11 @@ export function useDraftList(filters: DraftFilters, sources: {
     topicOptions,
     topicsUntagged,
   } = halves
+
+  /* The rows of a kind that carries a topic, under the topics chosen (`?thema=`). */
+  function underThema<T extends { topics?: readonly string[] }>(items: T[]): T[] {
+    return topicChosen.value ? items.filter((i) => topicMatches(i.topics, thema.value)) : items
+  }
 
   /**
    * A topic chosen (`?thema=`, 03.12.2026; several, meaning
@@ -560,7 +565,7 @@ export function useDraftList(filters: DraftFilters, sources: {
     return !pastSpan.value
   }
   const vorlagenInView = computed(() => vorlagenInViewAt(stations.value))
-  function openVorlagenAt(st: readonly DraftStation[], topic = true) {
+  function openVorlagenBeforeTopicAt(st: readonly DraftStation[]) {
     const list = secondRound.value
     if (!list || !vorlagenInViewAt(st)) return []
     if (selectedGp.value && selectedGp.value !== list.gp) return []
@@ -571,7 +576,9 @@ export function useDraftList(filters: DraftFilters, sources: {
     return openVorlagenAtStations(list.items, st, appliedArt.value)
       .filter((v) => matchesQuery(openVorlageHaystack(v), qDebounced.value))
       .filter((v) => inSpan(vorlageRow(v)))
-      .filter((v) => !topic || !topicChosen.value || topicMatches(v.topics, thema.value))
+  }
+  function openVorlagenAt(st: readonly DraftStation[]) {
+    return underThema(openVorlagenBeforeTopicAt(st))
   }
   const openVorlagen = computed(() => openVorlagenAt(stations.value))
 
@@ -866,17 +873,23 @@ export function useDraftList(filters: DraftFilters, sources: {
    */
   const antraegeInView = computed(() => antraegeWanted.value && antragRowsOf(appliedArt.value, statusFilter.value) && !ministry.value && !eu.value)
   /* For a given station set and the Ministerialentwürfe standing beside them
-   * there (`me`), whose rows may already name an Antrag (16.11.2026, `rowsAt`). */
-  function antragItemsAt(st: readonly DraftStation[], me: readonly DraftSummary[], topic = true) {
+   * there (`me`), whose rows may already name an Antrag (16.11.2026, `rowsAt`).
+   * `me` is the set BEFORE the topic cuts it (15.12.2026): an Antrag a draft
+   * names stays out under every topic, as it is out of the list without one,
+   * whatever topic that draft carries — so `/bund`'s chip, which leaves it
+   * out the same way (`stellungTopicsOf`), counts the rows its link opens. */
+  function antragItemsBeforeTopicAt(st: readonly DraftStation[], me: readonly DraftSummary[]) {
     const data = antraegeData.value
     if (!antraegeInView.value || !data) return []
     if (selectedGp.value && selectedGp.value !== data.gp) return []
     return antraegeAtStations(data.items, st, statusFilter.value, me)
       .filter((a) => matchesQuery(antragHaystack(a), qDebounced.value))
       .filter((a) => inSpan(antragRow(a)))
-      .filter((a) => !topic || !topicChosen.value || topicMatches(a.topics, thema.value))
   }
-  const antragItems = computed(() => antragItemsAt(stations.value, meOfView.value))
+  function antragItemsAt(st: readonly DraftStation[], me: readonly DraftSummary[]) {
+    return underThema(antragItemsBeforeTopicAt(st, me))
+  }
+  const antragItems = computed(() => antragItemsAt(stations.value, meBeforeTopic.value))
   const antraegePending = computed(() => antraegeInView.value && !antraegeError.value && !antraegeData.value)
   /* What the count line is given for them (`draftCountLabel`). */
   const antraegeForCount = computed(() =>
@@ -914,7 +927,6 @@ export function useDraftList(filters: DraftFilters, sources: {
     art: appliedArt.value,
     ministry: ministry.value,
     eu: Boolean(eu.value),
-    topic: topicChosen.value,
   }))
 
   const latePending = computed<string[]>(() => [
@@ -939,7 +951,7 @@ export function useDraftList(filters: DraftFilters, sources: {
     const laws = [...lawRowsAt(st), ...landLawRowsAt(st)]
     return ohneApplied.value
       ? draftRows([], [], openVorlagenAt(st), [], laws)
-      : [...draftRows(me, ris, openVorlagenAt(st), landItemsAt(st), laws), ...antragItemsAt(st, me).map(antragRow), ...treatyItemsAt(st).map(treatyRow)]
+      : [...draftRows(me, ris, openVorlagenAt(st), landItemsAt(st), laws), ...antragItemsAt(st, meBeforeTopic.value).map(antragRow), ...treatyItemsAt(st).map(treatyRow)]
   }
   const rows = computed<DraftListRow[]>(() =>
     rowsAt(stations.value, meOfView.value, risOfView.value)
@@ -1024,8 +1036,9 @@ export function useDraftList(filters: DraftFilters, sources: {
   const carriedOverFrom = computed(() => {
     /* A carried-over row is a running Frist: never under „als Initiativantrag". */
     if (ohneApplied.value || appliedArt.value === 'als-antrag' || appliedArt.value === 'als-ausschussantrag') return null
-    /* Under a topic only the Ministerialentwürfe stand, and only those it
-     * left: said only where one of the period before survived it. */
+    /* Under a topic only the rows it left stand; a row of the period before
+     * is always a Ministerialentwurf (Vorlagen and Anträge are the running
+     * period's): said only where one survived it. */
     if (topicChosen.value) return meOfView.value.find((d) => d.gp !== meData.value?.gp)?.gp ?? null
     return searched.value.carriedOverFrom
   })
@@ -1072,8 +1085,8 @@ export function useDraftList(filters: DraftFilters, sources: {
    * Initiativanträge (15.12.2026). */
   const taggedKindsBeforeTopic = computed<{ topics?: readonly string[] }[]>(() => [
     ...(topicsMissing.value ? [] : meBeforeTopic.value),
-    ...openVorlagenAt(stations.value, false),
-    ...antragItemsAt(stations.value, meOfView.value, false),
+    ...openVorlagenBeforeTopicAt(stations.value),
+    ...antragItemsBeforeTopicAt(stations.value, meBeforeTopic.value),
   ])
   const topicUntaggedCount = computed(() =>
     topicChosen.value && !thema.value.includes(TOPIC_NONE) ? taggedKindsBeforeTopic.value.filter((d) => d.topics?.length === 0).length : 0)
@@ -1096,19 +1109,19 @@ export function useDraftList(filters: DraftFilters, sources: {
   const topicsUnavailable = computed(() => topicChosen.value && topicsMissing.value)
   /**
    * The menu „Themen" (15.12.2026): the period's topics of the
-   * Ministerialentwürfe (`topicOptions`, from `/api/drafts`) and the labels
-   * the open Vorlagen and the Initiativanträge carry beyond them, as their
-   * answers arrive; „Noch ohne Thema" while any of them is untagged. Only
-   * the labels count here: the menu draws no numbers.
+   * Ministerialentwürfe (`topicOptions`, from `/api/drafts`) and those of
+   * the period's other rows that carry one, as their answers arrive: the
+   * open Vorlagen without a draft (the only Vorlagen that stand as rows,
+   * `openVorlagenAtStations` under „Alle Arten") and the Initiativanträge.
+   * Of the period chosen only: an earlier one holds neither (`topicMenuOf`).
    */
   const topicMenu = computed(() => {
-    const others = [...(secondRound.value?.items ?? []), ...(antraegeData.value?.items ?? [])]
-    const labels = new Set(topicOptions.value.map((o) => o.label))
-    const extra = [...new Set(others.flatMap((o) => o.topics ?? []))].filter((l) => !labels.has(l)).map((label) => ({ label, count: 0 }))
-    return {
-      options: [...topicOptions.value, ...extra],
-      untagged: topicsUntagged.value + others.filter((o) => o.topics?.length === 0).length,
-    }
+    const ofPeriod = <T>(d: { gp: string; items: T[] } | null | undefined) => (d && (!selectedGp.value || selectedGp.value === d.gp) ? d.items : [])
+    const list = secondRound.value
+    return topicMenuOf(topicOptions.value, topicsUntagged.value, [
+      ...(list ? ofPeriod({ gp: list.gp, items: openVorlagenAtStations(list.items, [], '') }) : []),
+      ...ofPeriod(antraegeData.value),
+    ])
   })
   const topicUnknownNote = computed(() =>
     topicChosen.value ? topicUnknownDe(taggedKindsBeforeTopic.value.filter((d) => d.topics === undefined).length) : null)
@@ -1210,10 +1223,8 @@ export function useDraftList(filters: DraftFilters, sources: {
     stationConflict,
     stationsUnavailable,
     topicMenu,
-    topicOptions,
     topicScopeNote,
     topicsUnavailable,
-    topicsUntagged,
     topicUnknownNote,
     topicUntaggedNote,
     treatyNotes,

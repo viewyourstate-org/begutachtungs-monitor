@@ -37,8 +37,10 @@
  * loading, and no number stands before every source answered. A source
  * that failed, or Ministerialentwürfe whose topics were not at hand, are
  * named in a gap sentence inside the panel, beside the numbers they
- * qualify; where no chip stands at all, the sentences stand alone, without
- * a toggle.
+ * qualify. Where no chip stands at all, nothing stands: between the
+ * block's sentence and its first box nothing may stand but the chips with
+ * their line (`docs/decisions/ui.md`, „three places, one meaning each"),
+ * and each station's box names its own failed source.
  */
 import type { StellungTopics } from '~/utils/levelPages'
 import { BUND_TOPICS_DE, bundTopicLinks, openTopicsUnknownDe } from '~/utils/topics'
@@ -69,8 +71,4 @@ const notes = computed(() => [...(ready.value?.gaps ?? []), ...(unknown.value ? 
       </template>
     </div>
   </Disclosure>
-  <!-- No chip at all: the gap sentences alone, so a missing row is never silence. -->
-  <div v-else-if="ready && notes.length" class="space-y-1 text-sm text-ink-muted">
-    <GapNote v-for="n in notes" :key="n" :text="n" />
-  </div>
 </template>

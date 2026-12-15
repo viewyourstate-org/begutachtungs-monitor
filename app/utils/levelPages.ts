@@ -102,7 +102,7 @@ import { LAND_CHOICE_BUDGET_MS, landChoiceAnswerOf, type LandChoiceAnswer } from
 import { blockStateLine, settledCount } from './lateBlocks'
 import type { ListBoxStatus } from './listState'
 import { SECOND_ROUND_WINDOW } from './spine'
-import { openTopicsOf, type OpenTopics, type TopicRow } from './topics'
+import { OPEN_TOPICS_ME_MISSING_DE, openTopicsOf, openTopicsSourcesMissingDe, openTopicsVorlagenUnreadDe, type OpenTopics, type TopicRow } from './topics'
 import { wegeGroupHref } from './wege'
 
 /** The rows a preview shows: the three that end next. */
@@ -695,11 +695,10 @@ export type ParlamentTab = keyof typeof BUND_BLOCKS_DE.parlament.tabs
  * Initiativanträge the rows of all of them name (`antragRouteCitation`,
  * 2/ME → 416/A), which the tab does not list twice.
  */
-export interface MeAtTab { items: DraftSummary[]; named: string[]; topics: MeTopics }
+export interface MeAtTab { items: DraftSummary[]; topics: MeTopics }
 
 export function meAtTabOf(r: Pick<DraftsResponse, 'items' | 'topicsAvailable'>): MeAtTab {
-  const topics = meTopicsOf(r.items, r.topicsAvailable)
-  return { items: firstRowsOf(r.items, meRow), named: topics.named, topics }
+  return { items: firstRowsOf(r.items, meRow), topics: meTopicsOf(r.items, r.topicsAvailable) }
 }
 
 /**
@@ -723,13 +722,16 @@ export function vorlagenAtTabsOf(r: Pick<DashboardSecondRound, 'items' | 'unread
  * What `/bund` keeps of the Initiativanträge: the open ones and the list's
  * notes on them (`antragGapNotes`). Not cut to the first rows: which of
  * them the tab lists depends on the Ministerialentwürfe beside them
- * (`MeAtTab.named`), another request, which may answer later.
+ * (`MeTopics.named`), another request, which may answer later.
  */
 export interface OpenAntraege { items: AntragRow[]; notes: string[] }
 
 export function openAntraegeOf(r: AntraegeResponse): OpenAntraege {
   return { items: r.items.filter((a) => a.state === 'open'), notes: antragGapNotes(r) }
 }
+
+/** One source of `/bund`, as the page holds it: its state and what the transform kept. */
+export interface PageSource<T> { state: HalfState; data: T | null }
 
 /**
  * The sources a tab's rows come from, as the Bund's list reads them under
@@ -738,9 +740,9 @@ export function openAntraegeOf(r: AntraegeResponse): OpenAntraege {
  * a Stellungnahme, and the open Initiativanträge.
  */
 export interface ParlamentSources {
-  me: { state: HalfState; data: MeAtTab | null }
-  vorlagen: { state: HalfState; data: VorlagenAtTabs | null }
-  antraege: { state: HalfState; data: OpenAntraege | null }
+  me: PageSource<MeAtTab>
+  vorlagen: PageSource<VorlagenAtTabs>
+  antraege: PageSource<OpenAntraege>
 }
 
 /**
@@ -754,9 +756,6 @@ export interface ParlamentTabPreview {
   notes: string[]
   empty: string | null
 }
-
-/** One source of the topics on `/bund`, as the page holds it. */
-interface TopicSource<T> { state: HalfState; data: T | null }
 
 /** What the topics on `/bund` show: nothing while a source is on its way, else the counts and what they lack. */
 export type StellungTopics =
@@ -786,19 +785,20 @@ const TOPIC_PART_DE = {
  * sentence names each, so a number too low is never read as the whole.
  */
 export function stellungTopicsOf(s: {
-  begutachtung: TopicSource<MeTopics>
-  meRv: TopicSource<MeTopics>
-  meParlament: TopicSource<MeTopics>
-  vorlagen: TopicSource<VorlagenAtTabs>
-  antraege: TopicSource<OpenAntraege>
+  begutachtung: PageSource<MeTopics>
+  meRv: PageSource<MeTopics>
+  meParlament: PageSource<MeTopics>
+  vorlagen: PageSource<VorlagenAtTabs>
+  antraege: PageSource<OpenAntraege>
 }): StellungTopics {
   const parts = [s.begutachtung, s.meRv, s.meParlament, s.vorlagen, s.antraege]
   if (parts.some((p) => p.state === 'loading' || p.state === 'off')) return { status: 'loading' }
   const me = [s.begutachtung, s.meRv, s.meParlament].map((p) => (p.state === 'ready' ? p.data : null))
   const named = new Set(me.flatMap((m) => m?.named ?? []))
+  const vorlagen = s.vorlagen.state === 'ready' ? s.vorlagen.data : null
   const rows: TopicRow[] = [
     ...me.flatMap((m) => (m?.available ? m.rows : [])),
-    ...(s.vorlagen.state === 'ready' ? s.vorlagen.data?.topicRows ?? [] : []),
+    ...(vorlagen?.topicRows ?? []),
     ...(s.antraege.state === 'ready' ? s.antraege.data?.items ?? [] : [])
       .filter((a) => !named.has(a.citation))
       .map((a) => ({ key: `a-${a.citation}`, ...(a.topics ? { topics: a.topics } : {}) })),
@@ -811,9 +811,10 @@ export function stellungTopicsOf(s: {
   ]
   const topicsMissing = me.some((m) => m !== null && !m.available)
   const gaps = [
-    ...(missing.length ? [gapDe('unavailable', `${listDe(missing)}; sie fehlen in den Zahlen.`)] : []),
-    ...(topicsMissing ? [gapDe('unavailable', 'die Themen der Ministerialentwürfe; sie fehlen in den Zahlen.')] : []),
-  ]
+    openTopicsSourcesMissingDe(missing),
+    openTopicsVorlagenUnreadDe(vorlagen?.unread ?? 0),
+    topicsMissing ? OPEN_TOPICS_ME_MISSING_DE : null,
+  ].filter((g): g is string => g !== null)
   return { status: 'ready', topics: openTopicsOf(rows), gaps }
 }
 
@@ -843,7 +844,7 @@ export function parlamentTabPreview(tab: ParlamentTab, s: ParlamentSources): Par
   const me = s.me.state === 'ready' ? s.me.data : null
   const vorlagen = s.vorlagen.state === 'ready' && s.vorlagen.data ? s.vorlagen.data : null
   const antraege = tab === 'parlament' && s.antraege.state === 'ready' && s.antraege.data ? s.antraege.data : null
-  const named = new Set(me?.named ?? [])
+  const named = new Set(me?.topics.named ?? [])
   const rows = [
     ...draftRows(me?.items ?? [], [], vorlagen?.tabs[tab] ?? []),
     ...antraegeAtStations(antraege?.items ?? [], st, 'open', []).filter((a) => !named.has(a.citation)).map(antragRow),

@@ -472,7 +472,7 @@ areas: `docs/decisions.md`.
   name private persons. Until then the row's column stood empty
   (`unasked`): one request per Antrag was too many for a list of a
   thousand, and on `/bund` an empty cell under „Stellungnahmen" read as a
-  fault. Measured that day: GP XXVIII holds 799 such rows, one request;
+  fault. Measured that day: GP XXVIII holds 799 such rows, two requests (the sizing answer, then the whole list);
   372/A's 466, 865/A's 78, 630/A's 36 and two zeros equal Parliament's own
   count per Antrag. GP XXVII holds 180,709, past what `showAll` delivers,
   so a period above `ANTRAG_STATEMENTS_CAP` (30,000) is sized and not
@@ -482,7 +482,9 @@ areas: `docs/decisions.md`.
   rows no number, never a 0, and „Gerade nicht abrufbar: wie viele
   Stellungnahmen zu den Initiativanträgen eingelangt sind." The read is
   held whole against its `count` and refused where a row names another
-  parent. The sort „Meiste Stellungnahmen" ranks every row with a count,
+  parent, through the Stellungnahmen's own whole-list read
+  (`readWholeList142`, its retry included); it runs beside the records
+  `/api/antraege` reads, not before them, within 8 s. The sort „Meiste Stellungnahmen" ranks every row with a count,
   the Ministerialentwürfe, the open Vorlagen and the Anträge
   (`rankedStatementCount`).
 - **Every Initiativantrag is a row of „Alle Initiativanträge"**

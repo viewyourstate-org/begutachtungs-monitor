@@ -110,8 +110,8 @@ describe('the Antrag row of list 101', () => {
   })
   it('keeps the Kundmachung in Parliament’s spelling, and only on a promulgated row', () => {
     const row = mapAntragRow(ROW)
-    expect(antragRowOf(row, 'promulgated', { nummer: 'BGBl. I Nr. 6/2025', datum: '2025-03-01' }).bgbl).toEqual({ number: 'Bundesgesetzblatt I Nr. 6/2025', date: '2025-03-01' })
-    expect(antragRowOf(row, 'decided', { nummer: 'BGBl. I Nr. 6/2025', datum: '2025-03-01' }).bgbl).toBeNull()
+    expect(antragRowOf(row, 'promulgated', { nummer: 'BGBl. I Nr. 6/2025', datum: '2025-03-01' }, undefined, { count: 0, state: 'ok' }).bgbl).toEqual({ number: 'Bundesgesetzblatt I Nr. 6/2025', date: '2025-03-01' })
+    expect(antragRowOf(row, 'decided', { nummer: 'BGBl. I Nr. 6/2025', datum: '2025-03-01' }, undefined, { count: 0, state: 'ok' }).bgbl).toBeNull()
   })
   it('sorts by participation, then by date — never by outcome', () => {
     const r = (state: AntragRow['state'], date: string, inr: number) => ({ state, date, inr })

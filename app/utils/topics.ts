@@ -18,6 +18,7 @@ import { BUND_DRAFTS_PATH } from '#shared/utils/levelPaths'
 import { MAX_LIST_QUERY_CHARS } from '#shared/utils/queryParams'
 import { MAX_TOPICS, TOPIC_NONE, normalizeTopics, queryValues, topicCounts } from '#shared/utils/topics'
 import type { ChipLink } from './chipLinks'
+import { listDe } from './geltendeFassung'
 
 export const TOPIC_DE = {
   /** The control's word: the closed button's lead, the open line's lead, the panel's name. */
@@ -75,41 +76,61 @@ export function topicsFromQuery(value: unknown): string[] {
 }
 
 /**
- * The drafts in view Parliament has not tagged yet, under a topic: the
+ * The rows in view Parliament has not tagged yet, under a topic: the
  * sentence after the lead word „Nicht veröffentlicht" (`GapNote` sets the
- * lead, the link to them follows). Null for none.
+ * lead, the link to them follows). „Einträge", not „Entwürfe": since
+ * 15.12.2026 they may be Vorlagen and Initiativanträge too. Null for none.
  */
 export function topicUntaggedDe(n: number): string | null {
   if (n < 1) return null
   return n === 1
-    ? 'Für einen Entwurf hat das Parlament noch kein Thema vergeben.'
-    : `Für ${formatNumberDe(n)} Entwürfe hat das Parlament noch kein Thema vergeben.`
+    ? 'Für einen Eintrag hat das Parlament noch kein Thema vergeben.'
+    : `Für ${formatNumberDe(n)} Einträge hat das Parlament noch kein Thema vergeben.`
 }
 
 /**
  * The rows of other kinds a topic leaves out: one sentence for all of
- * them, in the monitor's scope — the topic is Parliament's, and Parliament
- * assigns it to a Ministerialentwurf in this list, to nothing else in it.
+ * them, in the monitor's scope — the topic is Parliament's, and in this
+ * list Parliament assigns it to the Ministerialentwürfe, the Vorlagen and
+ * the Initiativanträge (15.12.2026), to nothing else in it. What is missing
+ * comes first, after its lead word; where the topic stands, after it.
  */
 export const TOPIC_SCOPE_DE = gapDe(
   'outOfScope',
-  'Ein Thema zeigt der Monitor bei Ministerialentwürfen, Vorlagen und Initiativanträgen, so wie es das Parlament vergibt. Verordnungsentwürfe, Entwürfe der Länder, Staatsverträge und Gesetze ohne Entwurf stehen unter keinem Thema.',
+  'ein Thema bei Verordnungsentwürfen, Entwürfen der Länder, Staatsverträgen und Gesetzen ohne Entwurf. Der Monitor zeigt es nur bei Ministerialentwürfen, Vorlagen und Initiativanträgen, so wie es das Parlament vergibt.',
 )
 
 /**
- * Drafts in view whose topics could not be read although the map was at
+ * Rows in view whose topics could not be read although the map was at
  * hand — a record that did not come, a carried-over row whose period's map
- * missed its budget. Under a topic they match nothing and are counted here,
- * never dropped in silence. Null for none.
+ * missed its budget, a Vorlage's or Antrag's cell that came without them.
+ * Under a topic they match nothing and are counted here, never dropped in
+ * silence. Null for none.
  */
 export function topicUnknownDe(n: number): string | null {
   if (n < 1) return null
   return gapDe(
     'unavailable',
     n === 1
-      ? 'das Thema eines Entwurfs; er steht deshalb nicht in der Liste.'
-      : `das Thema von ${formatNumberDe(n)} Entwürfen; sie stehen deshalb nicht in der Liste.`,
+      ? 'das Thema eines Eintrags; er steht deshalb nicht in der Liste.'
+      : `das Thema von ${formatNumberDe(n)} Einträgen; sie stehen deshalb nicht in der Liste.`,
   )
+}
+
+/**
+ * The menu „Themen" of the Bund's list (15.12.2026): the Ministerialentwürfe's
+ * topics as the server counted them, then the labels the other rows carry
+ * beyond them (`count` 0: the menu draws no numbers), and „Noch ohne Thema"
+ * while any row is untagged. A row whose topics are unknown adds neither.
+ */
+export function topicMenuOf(
+  options: readonly TopicOption[],
+  untagged: number,
+  others: readonly { topics?: readonly string[] }[],
+): { options: TopicOption[]; untagged: number } {
+  const labels = new Set(options.map((o) => o.label))
+  const extra = [...new Set(others.flatMap((o) => o.topics ?? []))].filter((l) => !labels.has(l)).map((label) => ({ label, count: 0 }))
+  return { options: [...options, ...extra], untagged: untagged + others.filter((o) => o.topics?.length === 0).length }
 }
 
 /** One tick box of `TopicChips`: the value it writes, its words, and its count where the view gives one. */
@@ -219,8 +240,11 @@ export const BUND_TOPICS_DE = {
   /** The chips' name for a screen reader. */
   label: TOPIC_DE.topics,
   /** The line under the chips: what the numbers count, and what they cannot. */
-  counts: 'Die Zahlen nennen Ministerialentwürfe, Vorlagen und Initiativanträge, zu denen gerade eine Stellungnahme möglich ist, je Thema, das ihnen das Parlament gegeben hat; einer kann mehrere tragen. Verordnungsentwürfe stehen unter keinem Thema.',
+  counts: 'Die Zahlen nennen Ministerialentwürfe, Vorlagen und Initiativanträge, zu denen gerade eine Stellungnahme möglich ist, je Thema, das ihnen das Parlament gegeben hat; ein Eintrag kann mehrere tragen. Verordnungsentwürfe stehen unter keinem Thema.',
 } as const
+
+/** The tail of every gap sentence beside the chips on `/bund`: what it lacks is not counted. */
+const MISSING_FROM_COUNTS_DE = 'fehlen in den Zahlen'
 
 /** The rows whose topics were not read: they stand under no chip, so the numbers may be too low. Null for none. */
 export function openTopicsUnknownDe(n: number): string | null {
@@ -229,8 +253,23 @@ export function openTopicsUnknownDe(n: number): string | null {
     'unavailable',
     n === 1
       ? 'das Thema eines Eintrags; er fehlt in den Zahlen.'
-      : `das Thema von ${formatNumberDe(n)} Einträgen; sie fehlen in den Zahlen.`,
+      : `das Thema von ${formatNumberDe(n)} Einträgen; sie ${MISSING_FROM_COUNTS_DE}.`,
   )
+}
+
+/** Sources of the chips that failed, by their names in `TOPIC_PART_DE` (`levelPages`). Null for none. */
+export function openTopicsSourcesMissingDe(parts: readonly string[]): string | null {
+  return parts.length ? gapDe('unavailable', `${listDe(parts)}; sie ${MISSING_FROM_COUNTS_DE}.`) : null
+}
+
+/** The Ministerialentwürfe's topics were not at hand: those rows stand under no chip. */
+export const OPEN_TOPICS_ME_MISSING_DE = gapDe('unavailable', `die Themen der Ministerialentwürfe; sie ${MISSING_FROM_COUNTS_DE}.`)
+
+/** Vorlagen whose record could not be read just now (`DashboardSecondRound.unread`): whether they are open is unknown. Null for none. */
+export function openTopicsVorlagenUnreadDe(n: number): string | null {
+  if (n < 1) return null
+  // The tab preview's words for them (`parlamentTabPreview`), and what that costs the numbers.
+  return gapDe('unavailable', `ob eine Stellungnahme möglich ist, bei ${countLabelDe(n, 'Vorlage', 'Vorlagen')}; ${n === 1 ? 'sie fehlt in den Zahlen' : `sie ${MISSING_FROM_COUNTS_DE}`}.`)
 }
 
 /**

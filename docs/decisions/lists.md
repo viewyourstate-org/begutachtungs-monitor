@@ -570,8 +570,14 @@ filters and spans, the homepage and the site search. What an entry holds, and th
   the other three with more labels in the list than in records cached
   weeks before. The menu adds the labels the Vorlagen and Anträge carry
   beyond the drafts' as their answers arrive („Budget und Finanzen", which
-  no draft of the period may carry; `topicMenu`), and „Noch ohne Thema"
-  and the sentences on untagged and unknown topics count all three kinds.
+  no draft of the period may carry; `topicMenuOf`), from the rows that can
+  stand (the open Vorlagen without a draft, the Anträge) of the period
+  chosen, and „Noch ohne Thema" and the sentences on untagged and unknown
+  topics count all three kinds, as „Einträge". An Antrag a draft's row
+  names stays out under every topic, whatever topic that draft carries, as
+  it is out of the list without one; so `/bund`'s chip, which leaves it out
+  the same way, counts the rows its link opens (found in the branch's
+  review: the list had checked only the drafts the topic left).
   Verordnungsentwürfe, the Länder's drafts, the treaties and the laws
   without a draft stand under none; one „Nicht im Monitor" sentence says
   so wherever the view would hold such rows (`TOPIC_SCOPE_DE`), decided by

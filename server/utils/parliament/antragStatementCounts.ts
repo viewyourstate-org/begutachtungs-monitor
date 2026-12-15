@@ -7,7 +7,8 @@
  * ONE READ PER PERIOD: list 142 with `BEZUG_ITYP: ['A']`, every
  * Stellungnahme on any Antrag of the period, counted by its parent's
  * number (`BEZUG_INR`, column 8). Measured 15.12.2026: GP XXVIII holds 799
- * such rows, one request; GP XXVII 180,709, past the 100,000 rows
+ * such rows, two requests (the sizing answer, then the whole list);
+ * GP XXVII 180,709, past the 100,000 rows
  * `showAll` delivers at all. So the read is sized first, and a period
  * above `ANTRAG_STATEMENTS_CAP` is not counted here: its rows keep the
  * count on the Antrag's own page, and the list says so once
@@ -18,10 +19,13 @@
  * parent is not an Antrag of this period means the filter did not grip, and
  * the read is refused before it is cached, as every whole-list read is
  * (`foundations.md`, „Every whole-list read is checked against the
- * `count`").
+ * `count`"): the read and its checks are the Stellungnahmen's own
+ * (`readWholeList142`), glitch retry included.
  */
 import { asNumber, asString } from './rowCells'
-import { assertListHeader, fetchFilterList, type FilterListResponse } from '../upstream/parliament'
+import { BEZUG_GP_COLUMN, BEZUG_INR_COLUMN, BEZUG_ITYP_COLUMN } from './list142'
+import { listCountOf, readWholeList142 } from './statements'
+import { assertListHeader, fetchFilterList } from '../upstream/parliament'
 import { DERIVED_CACHE } from '../cache/base'
 import { UPSTREAM_LIST_TTL_S } from '../cache/ttl'
 
@@ -43,35 +47,27 @@ export interface AntragStatementCounts {
   counts: Record<number, number>
 }
 
-/** The parent's period, number and type — list 142's columns 7, 8, 9. */
-const BEZUG_GP = 7
-const BEZUG_INR = 8
-const BEZUG_ITYP = 9
-
-function countOf(res: FilterListResponse): number {
-  const { count } = res
-  if (typeof count !== 'number' || !Number.isInteger(count) || count < 0) {
-    throw createError({ statusCode: 502, statusMessage: 'Stellungnahmen-Liste ohne Gesamtzahl geliefert (Liste 142)' })
-  }
-  return count
+/** The Antrag a row of the period's read belongs to, or null where the filter did not grip. */
+function antragOf(row: unknown, gp: string): number | null {
+  if (!Array.isArray(row)) return null
+  const inr = asNumber(row[BEZUG_INR_COLUMN])
+  const ok = asString(row[BEZUG_GP_COLUMN]).trim() === gp && asString(row[BEZUG_ITYP_COLUMN]).trim() === 'A' && Number.isInteger(inr) && inr >= 1
+  return ok ? inr : null
 }
 
-/**
- * The counts from the rows of one whole read: each row must name an
- * Antrag of the period as its parent, and the rows must be as many as the
- * answer's own `count`. Pure: `tests/antragStatementCounts.test.ts`.
- */
-export function countByAntrag(rows: readonly unknown[], gp: string, count: number): Record<number, number> {
-  if (rows.length !== count) {
-    throw createError({ statusCode: 502, statusMessage: `Stellungnahmen-Liste unvollständig geliefert (${rows.length} von ${count} Zeilen)` })
+/** Every row names an Antrag of the period as its parent — or a 502, before anything is counted or cached. */
+export function assertAntragRows(rows: readonly unknown[], gp: string): void {
+  if (rows.some((row) => antragOf(row, gp) === null)) {
+    throw createError({ statusCode: 502, statusMessage: `Upstream-Filter hat nicht gegriffen (Liste 142, Anträge der GP ${gp})` })
   }
+}
+
+/** The rows per Antrag, of rows `assertAntragRows` let through. Pure: `tests/antragStatementCounts.test.ts`. */
+export function countByAntrag(rows: readonly unknown[], gp: string): Record<number, number> {
   const counts: Record<number, number> = {}
   for (const row of rows) {
-    const inr = Array.isArray(row) ? asNumber(row[BEZUG_INR]) : Number.NaN
-    if (!Array.isArray(row) || asString(row[BEZUG_GP]).trim() !== gp || asString(row[BEZUG_ITYP]).trim() !== 'A' || !Number.isInteger(inr) || inr < 1) {
-      throw createError({ statusCode: 502, statusMessage: `Upstream-Filter hat nicht gegriffen (Liste 142, Anträge der GP ${gp})` })
-    }
-    counts[inr] = (counts[inr] ?? 0) + 1
+    const inr = antragOf(row, gp)
+    if (inr !== null) counts[inr] = (counts[inr] ?? 0) + 1
   }
   return counts
 }
@@ -81,11 +77,11 @@ export const getAntragStatementCounts = defineCachedFunction(
     const body = { BEZUG_GP_CODE: [gp], BEZUG_ITYP: ['A'] }
     const head = await fetchFilterList(142, body, {}, { all: false })
     assertListHeader(142, head)
-    const total = countOf(head)
+    const total = listCountOf(head)
     if (total > ANTRAG_STATEMENTS_CAP) return { gp, tooMany: true, counts: {} }
-    const whole = (head.rows ?? []).length >= total ? head : await fetchFilterList(142, body)
-    if (whole !== head) assertListHeader(142, whole)
-    return { gp, tooMany: false, counts: countByAntrag(whole.rows ?? [], gp, countOf(whole)) }
+    if (total === 0) return { gp, tooMany: false, counts: {} }
+    const rows = await readWholeList142(body, head, (r) => assertAntragRows(r, gp))
+    return { gp, tooMany: false, counts: countByAntrag(rows, gp) }
   },
   {
     name: 'antrag-statement-counts',

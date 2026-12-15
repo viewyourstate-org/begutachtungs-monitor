@@ -1,14 +1,18 @@
 import { describe, expect, it, vi } from 'vitest'
 import { topicsOfListCell } from '../server/utils/parliament/topics'
 
-/* The service's module builds its cached function at load: passed through. */
+/* The module builds its cached function at load: passed through. */
 vi.stubGlobal('defineCachedFunction', <A extends unknown[], R>(fn: (...args: A) => R) => fn)
-const { countByAntrag } = await import('../server/utils/parliament/antragStatementCounts')
+// The whole-list read it shares lives beside the Stellungnahmen's, which use both.
+vi.stubGlobal('DERIVED_CACHE', '/derived')
+vi.mock('../server/utils/parliament/drafts', () => ({ getDraftsForGp: vi.fn(), getGegenstand: vi.fn() }))
+const { assertAntragRows, countByAntrag } = await import('../server/utils/parliament/antragStatementCounts')
 
 /**
  * The count of Stellungnahmen per Initiativantrag (15.12.2026): one read of
- * list 142 per period, counted by the parent's number, refused where the
- * rows fall short of the answer's count or name another parent.
+ * list 142 per period (`readWholeList142`, which holds the rows against
+ * the answer's count), counted by the parent's number, refused where a
+ * row names another parent.
  */
 const row = (inr: number, gp = 'XXVIII', ityp = 'A') => {
   const r: unknown[] = Array(20).fill(null)
@@ -30,14 +34,18 @@ function refusal(fn: () => unknown): string {
 
 describe('countByAntrag', () => {
   it('counts each Antrag\'s rows', () => {
-    expect(countByAntrag([row(1239), row(1239), row(466)], 'XXVIII', 3)).toEqual({ 1239: 2, 466: 1 })
+    expect(countByAntrag([row(1239), row(1239), row(466)], 'XXVIII')).toEqual({ 1239: 2, 466: 1 })
   })
-  it('refuses a list shorter than its count', () => {
-    expect(refusal(() => countByAntrag([row(1)], 'XXVIII', 2))).toMatch(/unvollständig/)
+})
+
+describe('assertAntragRows', () => {
+  it('lets the period\'s Anträge through', () => {
+    expect(refusal(() => assertAntragRows([row(1), row(2)], 'XXVIII'))).toBe('no refusal')
   })
-  it('refuses a row of another period or kind: the filter did not grip', () => {
-    expect(refusal(() => countByAntrag([row(1, 'XXVII')], 'XXVIII', 1))).toMatch(/nicht gegriffen/)
-    expect(refusal(() => countByAntrag([row(1, 'XXVIII', 'I')], 'XXVIII', 1))).toMatch(/nicht gegriffen/)
+  it('refuses a row of another period or kind, or without a number: the filter did not grip', () => {
+    expect(refusal(() => assertAntragRows([row(1, 'XXVII')], 'XXVIII'))).toMatch(/nicht gegriffen/)
+    expect(refusal(() => assertAntragRows([row(1, 'XXVIII', 'I')], 'XXVIII'))).toMatch(/nicht gegriffen/)
+    expect(refusal(() => assertAntragRows([row(0)], 'XXVIII'))).toMatch(/nicht gegriffen/)
   })
 })
 

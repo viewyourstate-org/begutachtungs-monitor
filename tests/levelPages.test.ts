@@ -657,7 +657,7 @@ describe('what a page keeps of a list: the rows it shows, unchanged (11.12.2026)
       antraege: { state: 'ready', data: { items: antraege, notes: [] } },
     }
     expect(kept.me.data!.items).toHaveLength(LEVEL_PREVIEW_ROWS)
-    expect(kept.me.data!.named).toEqual(['107/A'])
+    expect(kept.me.data!.topics.named).toEqual(['107/A'])
     for (const tab of ['rv', 'parlament'] as const) {
       expect(parlamentTabPreview(tab, kept).rows.map((r) => r.key), tab).toEqual(uncut(tab))
     }

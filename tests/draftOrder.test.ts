@@ -310,6 +310,24 @@ describe('compareRowsByStatements', () => {
     expect(sorted([meRow(1, 6), antrag(372, 466), antrag(9, null), meRow(2, 19)])).toEqual(['antrag-372', 'me-XXVIII-2', 'me-XXVIII-1', 'antrag-9'])
   })
 
+  it('breaks a tie of drafts and Anträge in one order, whatever order the rows came in', () => {
+    // Three rows at 0: two drafts and an Antrag. A rule that broke a tie by
+    // the Geschäftszahl between drafts and by date otherwise ran in a circle.
+    const antrag = (inr: number, date: string): DraftListRow => ({
+      kind: 'antrag',
+      key: `antrag-${inr}`,
+      antrag: {
+        gp: 'XXVIII', inr, citation: `${inr}/A`, title: `Antrag ${inr}`, date, parliamentUrl: '',
+        state: 'open', bgbl: null, mergedWith: null, statementCount: 0, statementCountState: 'ok',
+      },
+    })
+    const rows = [meRow(5, 0), meRow(3, 0), antrag(7, '2026-10-01'), antrag(8, '2026-11-01')]
+    const want = ['me-XXVIII-5', 'me-XXVIII-3', 'antrag-8', 'antrag-7']
+    for (const order of [[0, 1, 2, 3], [2, 0, 3, 1], [3, 2, 1, 0], [1, 3, 0, 2]]) {
+      expect(sorted(order.map((i) => rows[i]!))).toEqual(want)
+    }
+  })
+
   it('leads with the most Stellungnahmen', () => {
     expect(sorted([meRow(1, 3), meRow(2, 240), meRow(3, 12)])).toEqual([
       'me-XXVIII-2',

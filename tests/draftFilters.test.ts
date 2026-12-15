@@ -1373,8 +1373,6 @@ describe('withoutDraftGapDe — the rows without a draft between their window an
     expect(view({ bund: false })).toBeNull()
     expect(view({ ministry: 'BMF' })).toBeNull()
     expect(view({ eu: true })).toBeNull()
-    // Under a topic its own sentence names them (03.12.2026).
-    expect(view({ topic: true })).toBeNull()
     for (const art of ['mit', 'gesetz', 'als-antrag', 'verordnung', 'andere', 'ohne-antrag', 'ohne-landesgesetz', 'initiativantraege', 'staatsvertraege'] as const) {
       expect(view({ art })).toBeNull()
     }

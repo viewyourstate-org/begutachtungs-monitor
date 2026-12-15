@@ -94,6 +94,11 @@ export function statementPageUrl(gp: string, ityp: StatementItemType, inr: numbe
  *  „/gegenstand/BR/PET-BR/56", the Stellungnahme itself `SPET-BR`). */
 export type StatementParentType = 'ME' | 'I' | 'A' | 'PET' | 'BI' | 'PET-BR'
 
+/** The parent's period, number and type: the filter keys, carried back per row (`listHeaders.ts`). */
+export const BEZUG_GP_COLUMN = 7
+export const BEZUG_INR_COLUMN = 8
+export const BEZUG_ITYP_COLUMN = 9
+
 /**
  * Does this row really hang off the parent it was asked for?
  *
@@ -137,9 +142,9 @@ export function statementRowMatchesParent(
   // takes the number form too, so a column that turns numeric upstream does
   // not read as a failed filter.
   return (
-    asString(row[7]).trim() === gp &&
-    asString(row[9]).trim() === ityp &&
-    asNumber(row[8]) === inr
+    asString(row[BEZUG_GP_COLUMN]).trim() === gp &&
+    asString(row[BEZUG_ITYP_COLUMN]).trim() === ityp &&
+    asNumber(row[BEZUG_INR_COLUMN]) === inr
   )
 }
 

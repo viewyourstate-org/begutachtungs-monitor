@@ -674,7 +674,7 @@ const statementsSortNote = computed(() => {
   if (sort.value !== 'stellungnahmen' || rows.value.every((row) => rankedStatementCount(row) !== null)) return null
   return rows.value.some((row) => rankedStatementCount(row) !== null)
     ? 'Gereiht sind nur die Zeilen mit gezählten Stellungnahmen; die übrigen stehen am Ende.'
-    : 'Diese Zeilen sind nach Frist geordnet: Für sie zählt die Liste keine Stellungnahmen.'
+    : 'Diese Zeilen sind nach Frist geordnet: Für keine von ihnen nennt die Liste gezählte Stellungnahmen.'
 })
 
 /* Selects are TokenSelect (native <select> in token styling with the

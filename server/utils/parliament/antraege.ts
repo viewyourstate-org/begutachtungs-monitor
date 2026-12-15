@@ -109,8 +109,8 @@ export function antragRowOf(
   row: AntragListRow,
   state: AntragState,
   bgbl: { nummer: string; datum: string } | null,
-  reading?: AntragReading,
-  counted: { count: number | null; state: AntragStatementCountState } = { count: null, state: 'failed' },
+  reading: AntragReading | undefined,
+  counted: { count: number | null; state: AntragStatementCountState },
 ): AntragRow {
   return {
     gp: row.gp,

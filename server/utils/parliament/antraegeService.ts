@@ -68,13 +68,15 @@ export function carriedAntraege(routes: RoutePaths, chains: Readonly<Record<numb
 }
 
 export async function getAntraege(gp: string): Promise<AntraegeResponse> {
-  const [rows, currentGp, routes, chains, counted] = await Promise.all([
+  // The count enriches the rows; it must not be able to take them away, nor
+  // hold up the readings below: started first, its budget running from
+  // here, awaited only once the records are in (15.12.2026).
+  const countedSoon = withinBudget(getAntragStatementCounts(gp), COUNTS_BUDGET_MS)
+  const [rows, currentGp, routes, chains] = await Promise.all([
     getAntraegeForGp(gp),
     getCurrentGp(),
     routePathsWithin(gp, ROUTES_BUDGET_MS),
     withinBudget(getStationMapForGp(gp), STATION_MAP_BUDGET_MS),
-    // The count enriches the rows; it must not be able to take them away.
-    withinBudget(getAntragStatementCounts(gp), COUNTS_BUDGET_MS),
   ])
   const running = !gpHasEnded(gp, currentGp) && gp === currentGp
   const years = yearsOfPeriod(gp, todayIso()) ?? []
@@ -103,6 +105,7 @@ export async function getAntraege(gp: string): Promise<AntraegeResponse> {
     READ_BUDGET_MS,
   )
 
+  const counted = await countedSoon
   const countState = !counted ? 'failed' as const : counted.tooMany ? 'tooMany' as const : 'ok' as const
   const items = own
     .map((row) => {

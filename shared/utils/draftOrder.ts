@@ -364,7 +364,14 @@ export function compareRowsByStatements(a: DraftListRow, b: DraftListRow, revers
     // Reversed: fewest first; the rows nobody counts stay a block behind.
     const byCount = cb - ca
     if (byCount) return reversed ? -byCount : byCount
-    return a.kind === 'me' && b.kind === 'me' ? b.draft.inr - a.draft.inr : compareDrafts(rowOrderKey(a), rowOrderKey(b))
+    // A tie by one key for every pair, so the order is one (a mixed rule —
+    // inr between two drafts, the Frist otherwise — runs in a circle and
+    // leaves `sort` to its input): the Ministerialentwürfe first, newest
+    // first as before 15.12.2026, then the others in the list's own order.
+    if (a.kind === 'me' || b.kind === 'me') {
+      return a.kind === 'me' && b.kind === 'me' ? b.draft.inr - a.draft.inr : a.kind === 'me' ? -1 : 1
+    }
+    return compareDrafts(rowOrderKey(a), rowOrderKey(b))
   }
   if (ca !== null || cb !== null) return ca !== null ? -1 : 1
   return compareDrafts(rowOrderKey(a), rowOrderKey(b))
@@ -380,6 +387,6 @@ export function compareRowsByStatements(a: DraftListRow, b: DraftListRow, revers
 export function rankedStatementCount(row: DraftListRow): number | null {
   if (row.kind === 'me') return row.draft.statementCount
   if (row.kind === 'vorlage') return row.vorlage.statementCount
-  if (row.kind === 'antrag') return row.antrag.statementCount ?? null
+  if (row.kind === 'antrag') return row.antrag.statementCount
   return null
 }

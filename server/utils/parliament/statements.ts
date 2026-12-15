@@ -94,10 +94,10 @@ const getStatementsForMe = defineCachedFunction(
     ])
     if (!draft) throw createError({ statusCode: 404, statusMessage: 'Entwurf nicht gefunden' })
     let head = first
-    let total = countOf(head)
+    let total = listCountOf(head)
     if (total === 0 && draft.statementCount > 0) {
       head = await size()
-      total = countOf(head)
+      total = listCountOf(head)
       if (total === 0) {
         throw createError({
           statusCode: 502,
@@ -155,7 +155,7 @@ function sortByDateDesc<T extends StatementMeta>(items: T[]): T[] {
  * the rows. Guessing is how a list of more than 20 used to pass as its
  * first page wherever the count was missing.
  */
-function countOf(res: FilterListResponse): number {
+export function listCountOf(res: FilterListResponse): number {
   const { count } = res
   if (typeof count !== 'number' || !Number.isInteger(count) || count < 0) {
     throw createError({
@@ -177,7 +177,7 @@ function countOf(res: FilterListResponse): number {
  * as cleanly as a whole one.
  */
 function assertWholeList(res: FilterListResponse, rows: unknown[][]): void {
-  const count = countOf(res)
+  const count = listCountOf(res)
   if (rows.length !== count) {
     throw createError({
       statusCode: 502,
@@ -187,21 +187,23 @@ function assertWholeList(res: FilterListResponse, rows: unknown[][]): void {
 }
 
 /**
- * Every row of one parent's list 142, below the cap — read whole, and proven
- * whole before anything is aggregated or remembered.
+ * Every row of a filtered list 142 whose sizing answer (`head`) counted
+ * some, below the cap — read whole, and proven whole before anything is
+ * aggregated or remembered: one parent's list here, a period's
+ * Initiativanträge in `antragStatementCounts.ts`. `assertRows` holds each
+ * row against the filter that was asked for, as the API ignores a key it
+ * does not know.
  *
  * The sizing answer is reused where its one page already holds the list
  * (up to 20 rows), so small lists cost one request. A count with no rows
  * behind it is the index glitch both lists show: one retry, then a 502.
  */
-async function fetchWholeList(
+export async function readWholeList142(
   body: Record<string, unknown>,
   head: FilterListResponse,
-  gp: string,
-  ityp: StatementParentType,
-  inr: number,
+  assertRows: (rows: unknown[][]) => void,
 ): Promise<unknown[][]> {
-  let res = (head.rows ?? []).length >= countOf(head) ? head : await fetchFilterList(142, body)
+  let res = (head.rows ?? []).length >= listCountOf(head) ? head : await fetchFilterList(142, body)
   let rows = res.rows ?? []
   if (rows.length === 0) {
     res = await fetchFilterList(142, body)
@@ -214,9 +216,20 @@ async function fetchWholeList(
     }
   }
   assertWholeList(res, rows)
-  assertRowsMatchParent(rows, gp, ityp, inr)
+  assertRows(rows)
   assertListHeader(142, res)
   return rows
+}
+
+/** One parent's whole list 142 (`readWholeList142`), each row held against that parent. */
+function fetchWholeList(
+  body: Record<string, unknown>,
+  head: FilterListResponse,
+  gp: string,
+  ityp: StatementParentType,
+  inr: number,
+): Promise<unknown[][]> {
+  return readWholeList142(body, head, (rows) => assertRowsMatchParent(rows, gp, ityp, inr))
 }
 
 /**
@@ -291,7 +304,7 @@ async function fetchInstitutionStatements(
 ): Promise<StoredStatement[] | null> {
   const typBody = { ...body, TYP: ['I'] }
   const head = await fetchFilterList(142, typBody, {}, { all: false })
-  const count = countOf(head)
+  const count = listCountOf(head)
   if (count === 0) return []
   /* Both guards against an ignored `TYP`: a list that did not narrow is the
    * whole list, which is by definition above the cap that sent us here. */
@@ -368,7 +381,7 @@ export const getStatementsForItem = defineCachedFunction(
   async (gp: string, ityp: ItemStatementParentType, inr: number): Promise<RvStatements> => {
     const body = { BEZUG_GP_CODE: [gp], BEZUG_ITYP: [ityp], BEZUG_INR: [inr] }
     const head = await fetchFilterList(142, body, {}, { all: false })
-    const total = countOf(head)
+    const total = listCountOf(head)
     if (total === 0) return { total: 0, items: [], unlisted: 0 }
     if (total > STATEMENTS_CAP) {
       const institutions = (await fetchInstitutionStatements(body, gp, ityp, inr))?.map(servedStatement) ?? null

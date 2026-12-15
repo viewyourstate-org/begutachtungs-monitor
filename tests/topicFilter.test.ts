@@ -107,18 +107,18 @@ describe('filterDraftList under `thema`', () => {
 describe('what the list says under a topic', () => {
   it('counts the untagged drafts in view, in words for one', () => {
     expect(topicUntaggedDe(0)).toBeNull()
-    expect(topicUntaggedDe(1)).toBe('Für einen Entwurf hat das Parlament noch kein Thema vergeben.')
-    expect(topicUntaggedDe(1200)).toBe('Für 1.200 Entwürfe hat das Parlament noch kein Thema vergeben.')
+    expect(topicUntaggedDe(1)).toBe('Für einen Eintrag hat das Parlament noch kein Thema vergeben.')
+    expect(topicUntaggedDe(1200)).toBe('Für 1.200 Einträge hat das Parlament noch kein Thema vergeben.')
   })
 
   it('counts the drafts whose topics could not be read, as a gap of the moment', () => {
     expect(topicUnknownDe(0)).toBeNull()
-    expect(topicUnknownDe(1)).toBe('Gerade nicht abrufbar: das Thema eines Entwurfs; er steht deshalb nicht in der Liste.')
-    expect(topicUnknownDe(3)).toBe('Gerade nicht abrufbar: das Thema von 3 Entwürfen; sie stehen deshalb nicht in der Liste.')
+    expect(topicUnknownDe(1)).toBe('Gerade nicht abrufbar: das Thema eines Eintrags; er steht deshalb nicht in der Liste.')
+    expect(topicUnknownDe(3)).toBe('Gerade nicht abrufbar: das Thema von 3 Einträgen; sie stehen deshalb nicht in der Liste.')
   })
 
   it('says once that the other kinds stand under no topic, and only where the view holds one', () => {
-    expect(TOPIC_SCOPE_DE).toMatch(/^Nicht im Monitor: Ein Thema zeigt der Monitor bei Ministerialentwürfen, Vorlagen und Initiativanträgen/)
+    expect(TOPIC_SCOPE_DE).toMatch(/^Nicht im Monitor: ein Thema bei Verordnungsentwürfen, .*Der Monitor zeigt es nur bei Ministerialentwürfen, Vorlagen und Initiativanträgen/)
     const none = { topic: true, ris: false, laender: false, treaties: false, withoutDraft: false }
     expect(topicScopeApplies(none)).toBe(false)
     expect(topicScopeApplies({ ...none, ris: true })).toBe(true)

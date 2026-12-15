@@ -740,8 +740,9 @@ const ANTRAG_COUNTS_TOO_MANY = gapDe('outOfScope', 'die Zahl der Stellungnahmen 
  * list is the default and whose foot carries the Methode; not under an Art
  * that cannot hold them, a Ressort or „Setzt EU-Recht um" (they carry
  * neither, and step back by those filters' own rule); only with the Bund.
- * Not under a topic either (03.12.2026): they stand under none, and the
- * topic's own sentence says so (`TOPIC_SCOPE_DE`).
+ * Under a topic too (15.12.2026): since the open Vorlagen carry topics, the
+ * topic's own sentence (`TOPIC_SCOPE_DE`) no longer names them, and these
+ * are missing whatever topic is chosen.
  */
 export function withoutDraftGapDe(v: {
   bund: boolean
@@ -750,9 +751,8 @@ export function withoutDraftGapDe(v: {
   art: ArtChoice
   ministry: string
   eu: boolean
-  topic?: boolean
 }): string | null {
-  if (!v.bund || v.status === 'open' || v.ministry || v.eu || v.topic || !v.stations.length) return null
+  if (!v.bund || v.status === 'open' || v.ministry || v.eu || !v.stations.length) return null
   const atParlament = v.stations.includes('parlament')
   if (!atParlament && !v.stations.includes('rv')) return null
   const vorlagen = choiceAdmitsOpenVorlage(v.art, 'none', 'regierungsvorlage')
