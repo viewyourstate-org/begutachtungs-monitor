@@ -297,24 +297,20 @@ const KLASSE_ENTFALLEN = new Set(['so-funktionierts', 'eu-wege'])
 
         <ProseSection v-if="stats.seit" id="abonnements" heading="Welche Abonnements abgerufen werden">
           <p v-if="!stats.nachQuelle.seit">
-            Feed und Kalender werden seit Kurzem auch je Quelle gezählt. Die
-            Zahlen erscheinen hier ab dem ersten vollen Tag; bis dahin stehen
-            sie nur als Summe oben.
+            Je Quelle gezählt wird ab dem ersten vollen Tag; bis dahin steht
+            oben nur die Summe.
           </p>
           <template v-else>
             <p>
-              Gezählt seit {{ formatDateDe(stats.nachQuelle.seit) }}, je Quelle,
-              die ein Feed oder Kalender verfolgt. Davor wurden die Abrufe nur
-              als Summe gezählt. Ein Abonnement, das hier fehlt, wurde seither
-              nicht abgerufen.
+              Gezählt seit {{ formatDateDe(stats.nachQuelle.seit) }}. Ein
+              Abonnement, das seither nicht abgerufen wurde, fehlt.
             </p>
             <p>
-              Dienste wie Feedly oder Inoreader rufen einen Feed einmal für alle
-              ihre Nutzer ab und zählen deshalb als Programme. Manche nennen
-              dabei, wie viele den Feed bei ihnen abonniert haben. Die letzte
-              Spalte zeigt diese Zahl: die jüngste Angabe jedes Dienstes aus den
-              letzten sieben Tagen, über die Dienste zusammengezählt. Die Dienste
-              geben die Zahl selbst an; prüfen lässt sie sich nicht.
+              Dienste wie Feedly rufen einen Feed einmal für alle ihre Nutzer ab
+              und zählen deshalb als Programme. Manche nennen dabei die Zahl
+              ihrer Abonnenten. Die letzte Spalte zählt die jüngste Angabe jedes
+              Dienstes aus den letzten sieben Tagen zusammen; prüfen lässt sie
+              sich nicht.
             </p>
             <GapNote v-if="!stats.nachQuelle.ministerienLesbar" :text="MINISTERIEN_GAP" class="mt-2 text-sm" />
             <p v-if="!stats.nachQuelle.zeilen.length">
@@ -364,24 +360,20 @@ const KLASSE_ENTFALLEN = new Set(['so-funktionierts', 'eu-wege'])
         -->
         <ProseSection v-if="stats.seit" id="programme" heading="Welche Programme zugreifen">
           <p v-if="!stats.nachProgramm.seit">
-            Die Zugriffe von Programmen werden seit Kurzem auch nach Art des
-            Programms gezählt. Die Zahlen erscheinen hier ab dem ersten vollen
-            Tag; bis dahin stehen sie nur als Summe oben.
+            Nach Art gezählt wird ab dem ersten vollen Tag; bis dahin steht
+            oben nur die Summe.
           </p>
           <template v-else>
             <p>
-              Gezählt seit {{ formatDateDe(stats.nachProgramm.seit) }}, nach
-              der Art des Programms und bei bekannten Anbietern je Anbieter.
-              Davor wurden Programme nur als Summe gezählt. Seither erkennt der
-              Server auch einige Programme, die davor als Seitenaufrufe zählten,
-              etwa manche KI-Assistenten.
+              Gezählt seit {{ formatDateDe(stats.nachProgramm.seit) }}, je Art
+              und bei bekannten Anbietern je Anbieter. Manche KI-Assistenten
+              zählten davor als Seitenaufrufe.
             </p>
             <p>
-              KI-Crawler sammeln Seiten für KI-Modelle oder die Suche eines
-              KI-Dienstes. Ein KI-Assistent ruft eine Seite ab, wenn eine Person
-              ihn danach fragt; gelesen wird dann seine Antwort, nicht die Seite.
-              Die Art erkennt der Server an der Browserangabe, die ein Programm
-              über sich selbst macht; prüfen lässt sie sich nicht.
+              KI-Crawler sammeln Seiten für KI-Modelle und KI-Suchen. Ein
+              KI-Assistent ruft eine Seite ab, wenn eine Person ihn fragt.
+              Erkannt wird ein Programm an seiner eigenen Angabe; prüfen lässt
+              sie sich nicht.
             </p>
             <p v-if="!stats.nachProgramm.zeilen.length">
               Seither hat kein Programm zugegriffen.
