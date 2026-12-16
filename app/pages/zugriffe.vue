@@ -297,13 +297,14 @@ const KLASSE_ENTFALLEN = new Set(['so-funktionierts', 'eu-wege'])
 
         <ProseSection v-if="stats.seit" id="abonnements" heading="Welche Abonnements abgerufen werden">
           <p v-if="!stats.nachQuelle.seit">
-            Je Quelle gezählt wird ab dem ersten vollen Tag; bis dahin steht
-            oben nur die Summe.
+            Je Quelle erscheinen die Abrufe hier ab dem ersten vollen Tag; bis
+            dahin steht oben nur die Summe.
           </p>
           <template v-else>
             <p>
-              Gezählt seit {{ formatDateDe(stats.nachQuelle.seit) }}. Ein
-              Abonnement, das seither nicht abgerufen wurde, fehlt.
+              Gezählt seit {{ formatDateDe(stats.nachQuelle.seit) }}, je Quelle;
+              davor und für die Frist eines einzelnen Entwurfs steht oben nur die
+              Summe. Ein Abonnement, das seither nicht abgerufen wurde, fehlt.
             </p>
             <p>
               Dienste wie Feedly rufen einen Feed einmal für alle ihre Nutzer ab
@@ -360,19 +361,19 @@ const KLASSE_ENTFALLEN = new Set(['so-funktionierts', 'eu-wege'])
         -->
         <ProseSection v-if="stats.seit" id="programme" heading="Welche Programme zugreifen">
           <p v-if="!stats.nachProgramm.seit">
-            Nach Art gezählt wird ab dem ersten vollen Tag; bis dahin steht
-            oben nur die Summe.
+            Je Art erscheinen die Zugriffe hier ab dem ersten vollen Tag; bis
+            dahin steht oben nur die Summe.
           </p>
           <template v-else>
             <p>
               Gezählt seit {{ formatDateDe(stats.nachProgramm.seit) }}, je Art
-              und bei bekannten Anbietern je Anbieter. Manche KI-Assistenten
-              zählten davor als Seitenaufrufe.
+              und bei bekannten Anbietern je Anbieter. Manche Programme, etwa
+              KI-Assistenten, zählten davor als Seitenaufrufe.
             </p>
             <p>
               KI-Crawler sammeln Seiten für KI-Modelle und KI-Suchen. Ein
               KI-Assistent ruft eine Seite ab, wenn eine Person ihn fragt.
-              Erkannt wird ein Programm an seiner eigenen Angabe; prüfen lässt
+              Erkannt wird ein Programm an seiner Browserangabe; prüfen lässt
               sie sich nicht.
             </p>
             <p v-if="!stats.nachProgramm.zeilen.length">
