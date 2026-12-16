@@ -10,6 +10,8 @@
  * before readers meet it. The mail names the day the section appears; it
  * appears that day whatever is answered, so the notice is no request for a
  * sign-off (`docs/decisions/framing.md`, „The page `/zahlen`").
+ * Set on 16.12.2026, the day the mails of 30.11.2026 named, after every
+ * reported error had been checked at the document.
  *
  * A SWITCH SET BY HAND, NEVER A DATE. A reported error has to be checked at
  * the document and may change the record first; a section that appeared by
@@ -29,7 +31,7 @@
  */
 import { formatDateDe } from './format'
 
-export const MINISTRIES_SECTION_LIVE: boolean = false
+export const MINISTRIES_SECTION_LIVE: boolean = true
 
 /**
  * The page's questions in the order of its sections, for its description

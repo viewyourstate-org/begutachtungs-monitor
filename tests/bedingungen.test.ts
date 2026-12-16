@@ -340,15 +340,14 @@ describe('bedingungen words', () => {
  * here as the page shows them for the count of 28.11.2026, and a few against
  * a changed record, so a singular or an empty list reads right too. */
 /*
- * THE SWITCH OF „NACH MINISTERIUM" IS SET ON PURPOSE (30.11.2026). This test
- * pins its state so that nobody turns it by accident. Before it is set to
- * `true`: every ministry has had its row for the two weeks the mail names,
- * every reported error is checked at the document, and a correction has
- * gone into the classes file, the record and the tests above.
+ * THE SWITCH OF „NACH MINISTERIUM" IS SET ON PURPOSE. Held back from
+ * 30.11.2026 while every ministry had its row for the two weeks the mail
+ * named; set on 16.12.2026, after every reported error was checked at the
+ * document. This test pins its state so that nobody turns it by accident.
  */
 describe('the section by ministry', () => {
-  it('is held back until the ministries have had their figures', () => {
-    expect(MINISTRIES_SECTION_LIVE).toBe(false)
+  it('stands on the page since the ministries have had their figures', () => {
+    expect(MINISTRIES_SECTION_LIVE).toBe(true)
   })
 
   it('takes the clause „auch je Ministerium" with it, on the page and on /daten', () => {

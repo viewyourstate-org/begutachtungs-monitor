@@ -630,6 +630,8 @@ names its remainder; each yardstick was read at its source that day.
   the page's script: the switch decides what a reader of the page sees. The
   nine Vorlagen tabled before the end of the Frist keep their ministry in
   the folded list, as every row of a draft on the site names its sender.
+  The switch was set on 16.12.2026, the day the mails named, after the
+  reports that came in had been checked at the document.
   **Until then a ministry sees its own row, and only that** (same day,
   maintainer's decision): `/zahlen?vorschau=<key>#ministerien`, the address
   in its mail, renders the section with that one row, the Vorlagen it
