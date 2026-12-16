@@ -36,7 +36,7 @@ an entry holds, and the other areas: `docs/decisions.md`.
   links there for the measurement.
   `/zahlen` (28.11.2026): the conditions for taking part, counted for
   a Gesetzgebungsperiode against their official yardsticks and by ministry
-  (by ministry once that section is live, `docs/decisions/framing.md`,
+  (by ministry since 16.12.2026, `docs/decisions/framing.md`,
   „„Nach Ministerium" goes live …"), the time the laws without a
   Begutachtung had in Parliament against GRECO's recommendation i
   (06.12.2026), and the Anträge by the Klubs that moved them against the

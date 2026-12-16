@@ -56,14 +56,16 @@
  * `md` and a stacked list below, one of the two `display: none` at any
  * width, so a screen reader meets one.
  *
- * THE SECTION BY MINISTRY IS HELD BACK (30.11.2026, maintainer's decision):
- * `MINISTRIES_SECTION_LIVE`, a switch set by hand. Each ministry is sent its
- * row and has two weeks to report an error before the row is public; why,
- * and what the switch does not hide: `shared/utils/bedingungenSections.ts`.
+ * THE SECTION BY MINISTRY WAS HELD BACK from 30.11.2026 until 16.12.2026
+ * (maintainer's decision): `MINISTRIES_SECTION_LIVE`, a switch set by hand.
+ * Each ministry was sent its row and had two weeks to report an error before
+ * the row was public; why, and what the switch does not hide:
+ * `shared/utils/bedingungenSections.ts`.
  *
- * UNTIL THEN A MINISTRY SEES ITS OWN ROW (same day): with its key in the
- * address (`?vorschau=<key>`) the section renders with that one row, the
- * Vorlagen it shares with other ministries, and a note that says what this
+ * UNTIL THEN A MINISTRY SAW ITS OWN ROW (30.11.2026; since the switch is set,
+ * a key does nothing and the address opens the whole section): with its
+ * key in the address (`?vorschau=<key>`) the section renders with that one
+ * row, the Vorlagen it shares with other ministries, and a note that says what this
  * is. The address stands in the mail to the ministry and is linked nowhere.
  * Read from the route, so the server renders it and a change of the query
  * alone (the page stays mounted) is followed.
@@ -281,8 +283,9 @@ const exampleRows = examples.map(viewOfAccountExample)
 const passages = Object.fromEntries(examples.map((e) => [e.citation, e]))
 /* A ministry's preview of its own row (header). `previewRow` is the record's
  * row behind the key in the address, if there is one and the section is not
- * live yet; the two tables and the Vorlagen of several ministries then hold
- * that ministry alone. The Vorlagen left out name no ministry and stay whole. */
+ * live yet (always null since the switch was set on 16.12.2026); the two
+ * tables and the Vorlagen of several ministries then hold that ministry
+ * alone. The Vorlagen left out name no ministry and stay whole. */
 const route = useRoute()
 const previewRow = computed(() => {
   const code = previewMinistryOf(route.query[MINISTRY_PREVIEW_PARAM])
@@ -670,8 +673,8 @@ const shareFigures = (m: (typeof allMinistries)[number]) => [
     </DataSection>
 
     <!-- 5. By the body responsible: one row per ministry, by name, never a ranking.
-         Not rendered until the switch is set (`MINISTRIES_SECTION_LIVE`),
-         except as a ministry's preview of its own row (`previewRow`). -->
+         Held back until 16.12.2026 by the switch (`MINISTRIES_SECTION_LIVE`),
+         then shown only as a ministry's preview of its own row (`previewRow`). -->
     <DataSection v-if="showMinistries" id="ministerien" heading="Nach Ministerium">
       <template #reading>
         <!-- The lead word in medium and the text's own ink, as a gap
