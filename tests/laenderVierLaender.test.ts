@@ -12,7 +12,7 @@ import { draftKindOfTitle, landDate } from '../server/utils/laender/draftKind'
 import { LandEntryError, LandSourceError, landSourceStateOf } from '../server/utils/laender/gate'
 import { noeDraftUrl, parseNoeDraftPage, parseNoeList } from '../server/utils/laender/niederoesterreich'
 import { LandSiteBlockedError, LandSiteBusyError, SitePacer, documentLink, documentLinkParts } from '../server/utils/laender/session'
-import { STMK_PERIODS, isStmkDocumentUrl, parseStmkDraft, parseStmkRows, stmkAttachmentBytes, stmkDocumentBytes, stmkPartsOf, STMK_SEARCH_BODY, droppedConnection, stmkRowsOf } from '../server/utils/laender/steiermark'
+import { STMK_PERIODS, isStmkDocumentUrl, parseStmkDraft, parseStmkRows, stmkAttachmentBytes, stmkDocumentBytes, stmkPartsOf, stmkSearchBody, droppedConnection, stmkRowsOf } from '../server/utils/laender/steiermark'
 import { UpstreamHttpError, UpstreamUnreachableError } from '../server/utils/upstream/fetch'
 import { parseVbgFormUrl, parseVbgList } from '../server/utils/laender/vorarlberg'
 
@@ -306,7 +306,7 @@ describe('Steiermark', () => {
   })
 
   it('asks the search for a period whole: no page, no offset (the operator\'s advice, 07.12.2026)', () => {
-    expect(STMK_SEARCH_BODY).toEqual({ type: 'BEGUTACHTUNGSVERFAHREN', sortField: 'TS_SUBMIT', sortReverse: true })
+    expect(stmkSearchBody('BEGUTACHTUNGSVERFAHREN')).toEqual({ type: 'BEGUTACHTUNGSVERFAHREN', sortField: 'TS_SUBMIT', sortReverse: true })
   })
 
   it('takes the Frist from `datEvaluation` once the interface delivers it, and the gap goes', () => {

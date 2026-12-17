@@ -244,13 +244,18 @@ describe('the Plenarfassung on the page', () => {
     expect(landtagPairOf([])).toBeNull()
   })
 
-  // The texts' sources name the text the Landtag passed only where the monitor reads it.
-  it('names the decided text among the sources only in a Land whose decided text it reads', () => {
-    for (const land of ['stmk', 't'] as const) {
-      expect(landTextSourcesDe(land)).toBe('Den Entwurf lesen wir aus dem PDF des Landes, Regierungsvorlage, Ausschussbericht und den Text, den der Landtag beschlossen hat, aus den Dokumenten (PDF oder Word), die Landtag oder Land veröffentlichen, das kundgemachte Gesetz aus dem Landesgesetzblatt im Rechtsinformationssystem.')
+  // The texts' sources name only what the monitor reads: the committee's report, the text the Landtag passed, Word.
+  it('names among the sources only the texts it reads in the Land, and Word only where they come so', () => {
+    const head = 'Den Entwurf lesen wir aus dem PDF des Landes,'
+    const tail = 'die Landtag oder Land veröffentlichen, das kundgemachte Gesetz aus dem Landesgesetzblatt im Rechtsinformationssystem.'
+    // Until 17.12.2026 Steiermark's named an Ausschussbericht it does not read, and every Land's „PDF oder Word".
+    expect(landTextSourcesDe('stmk')).toBe(`${head} Regierungsvorlage und den Text, den der Landtag beschlossen hat, aus den Dokumenten (PDF oder Word), ${tail}`)
+    expect(landTextSourcesDe('t')).toBe(`${head} Regierungsvorlage, Ausschussbericht und den Text, den der Landtag beschlossen hat, aus den Dokumenten (PDF), ${tail}`)
+    for (const land of ['ooe', 'sbg'] as const) {
+      expect(landTextSourcesDe(land)).toBe(`${head} Regierungsvorlage und Ausschussbericht aus den Dokumenten (PDF), ${tail}`)
     }
-    for (const land of ['bgld', 'ktn', 'noe', 'ooe', 'sbg', 'vbg', 'w'] as const) {
-      expect(landTextSourcesDe(land)).toBe('Den Entwurf lesen wir aus dem PDF des Landes, Regierungsvorlage und Ausschussbericht aus den Dokumenten (PDF oder Word), die Landtag oder Land veröffentlichen, das kundgemachte Gesetz aus dem Landesgesetzblatt im Rechtsinformationssystem.')
+    for (const land of ['bgld', 'ktn', 'noe', 'vbg', 'w'] as const) {
+      expect(landTextSourcesDe(land)).toBe(`${head} Regierungsvorlage aus den Dokumenten (PDF), ${tail}`)
     }
   })
 })

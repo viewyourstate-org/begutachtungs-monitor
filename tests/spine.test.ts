@@ -9,6 +9,7 @@ import {
   parliamentOutcome,
   parliamentStandDe,
   procedureStatusDe,
+  railSpeech,
   regulationStations,
   stationFacts,
   stations,
@@ -764,6 +765,32 @@ describe('landStations — a Land\'s draft', () => {
     expect(rows[3]).toMatchObject({ state: 'current', facts: ['kein Beschluss gefunden'] })
     expect(rows[4]).toMatchObject({ state: 'open', facts: [] })
     expect(landStatusDe(land({ stage: tabled }))).toBe('Regierungsvorlage beschlossen')
+  })
+
+  it('says why the join found no Beschluss: a search that did not answer, or several, is no miss (Steiermark, 17.12.2026)', () => {
+    const vorlage = stage({ station: 'rv', label: 'Regierungsvorlage', detail: 'EZ 1409/1', date: '2026-05-21', joined: true })
+    const at = (chainGap: Parameters<typeof landStations>[5]) => landStations(land({ land: 'stmk', stage: vorlage }), null, null, [], 0, chainGap)[3]!.facts
+    expect(at({ station: 'parlament', kind: 'unavailable', text: 'Gerade nicht abrufbar: …' })).toEqual(['Beschluss: gerade nicht abrufbar'])
+    expect(at({ station: 'parlament', kind: 'ambiguous', text: 'Nicht lesbar: …' })).toEqual(['mehrere Beschlüsse, keiner zugeordnet'])
+    expect(at({ station: 'parlament', kind: 'notFound', text: 'Keiner gefunden. …' })).toEqual(['kein Beschluss gefunden'])
+    expect(at(null)).toEqual(['kein Beschluss gefunden'])
+  })
+
+  it('says the Landesgesetzblatt could not be read after a Beschluss the join found, not that none was found (Steiermark, 17.12.2026)', () => {
+    const decided = stage({ station: 'parlament', label: 'Im Landtag beschlossen', date: '2026-07-07', joined: true })
+    const row = landStations(land({ land: 'stmk', stage: decided, lgblSearch: 'nicht-abrufbar' }))[4]!
+    expect(row).toMatchObject({ state: 'current', facts: ['Stand: gerade nicht abrufbar'], source: { lead: null, label: 'im RIS nachsehen' } })
+  })
+
+  it('announces nothing past the row where its own join stopped: not found is not „ausstehend"', () => {
+    const tabled = stage({ station: 'rv', detail: 'beschlossen am 17.06.2024', date: '2024-06-17', joined: true })
+    const speech = railSpeech(landStations(land({ land: 'ktn', stage: tabled })))
+    // Until 17.12.2026 the Landesgesetzblatt row, empty on the screen, announced „ausstehend".
+    expect(speech[4]).toEqual({ silent: true, lines: [], announce: null })
+    expect(speech[3]!.lines).toEqual([['kein Beschluss gefunden']])
+    // A procedure the Land records itself still says what is ahead.
+    const ooe = railSpeech(landStations(land({ land: 'ooe', stage: stage({ station: 'rv', date: '2026-09-28' }) })))
+    expect(ooe[4]!.announce).toBe('ausstehend')
   })
 
   it('puts the text in the Landtag once the Vorlage came, and says how it stood to the Frist', () => {

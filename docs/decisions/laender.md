@@ -227,7 +227,7 @@ What an entry holds, and the other areas: `docs/decisions.md`.
   Monitor" where the monitor does not read the place the vote is published
   (Kärnten, Tirol's plenary, a law page from RIS: the Landtag's protocols),
   „Nicht lesbar" where it read the document that carries the vote and found
-  none (Salzburg's report), „Nicht veröffentlicht" only with proof that the
+  none (Salzburg's report, Steiermark's Beschluss), „Nicht veröffentlicht" only with proof that the
   Land publishes no vote — no Land has given it. A committee's vote is its
   own row, „Abstimmung im Ausschuss", never the plenary's (Tirol,
   `tirolCommitteeVote`). A deputy is named for their own act (08.12.2026,
@@ -239,7 +239,18 @@ What an entry holds, and the other areas: `docs/decisions.md`.
   a Tirol decision that names a person outside the rapporteur's clause is
   cut after its vote, and a Salzburg vote with any word that is neither a
   vote's, a Klub's nor a name after that phrase is said as „Mehrstimmig"
-  alone.
+  alone. Steiermark's vote is read from the head of the Beschluss the
+  chain finds in PALLAST (17.12.2026, `stmkVoteOf`), by Klub only: „Der
+  Beschluss wurde einstimmig angenommen." → „Einstimmig", „… mehrheitlich
+  (mit den Stimmen von FPÖ und ÖVP) angenommen." → „Mehrheitlich (mit den
+  Stimmen von FPÖ und ÖVP)", and a vote taken per part of the law (one
+  sentence per part, „– hinsichtlich der restlichen
+  Novellierungsanordnungen –") as the parts joined by „; ", as
+  Oberösterreich keeps a split vote. Every such sentence must be of these
+  forms, its Klubs among the Landtag's (`STMK_VOTE_KLUBS`) and its part of
+  the law made of articles, numbers and their joining words
+  (`STMK_PART_WORD`); anything else, or a vote word outside them, gives no
+  vote, and the row says „Nicht lesbar" — never half a vote, never a name.
 - **Where the Landtag publishes the text it passed, the Vorlage is held
   against that text, not against the Kundmachung** (12.12.2026; for Tirol,
   without effect since 15.12.2026, first entry above; for Steiermark since
@@ -308,7 +319,7 @@ What an entry holds, and the other areas: `docs/decisions.md`.
   by title, the first law Vorlage filed after the Begutachtung began,
   within 365 days, whose title equals the draft's once both are
   normalised (`stmkTitleKey`: no „Entwurf eine[rs]" lead, „Gesetzes" →
-  „Gesetz" at the start, a four-digit year glued to its word set apart,
+  „Gesetz" at the start, a number glued to its word set apart,
   lower case, other signs one space), and not filed after another
   Begutachtung of the same title began (a Begutachtung held twice,
   ABT10-110898/2017-22 and -32, one Vorlage EZ 1923/1); by Akt, a Vorlage
@@ -360,11 +371,30 @@ What an entry holds, and the other areas: `docs/decisions.md`.
   Landesgesetzblatt is the one law RIS dates to the Beschluss's day whose
   title holds 80 % of the Vorlage's words (`lgblOfBeschluss`, Kärnten's
   rule by RIS's `BeschlussDatum`), `certainBy: 'beschluss'`; then the page
-  also compares the draft with the Kundmachung. The vote stands in the
-  Beschluss's head and is not read: the row says „Nicht im Monitor".
+  also compares the draft with the Kundmachung; the note under it names
+  the Beschluss as found by the monitor in the Landtag and the Vorlage's
+  title as the one searched (`lgblByBeschlussDe`; Kärnten's names the
+  Beschluss the Land records and the draft's title). The vote stands in the
+  Beschluss's head and is read by Klub since 17.12.2026 (`stmkVoteOf`, entry
+  „A Landtag's vote stands in the record's words"); until then the row said
+  „Nicht im Monitor".
   Where the join stops, the section of that station says why
-  (`LandDraftDetail.chainGap`): a read not in yet „Gerade nicht abrufbar",
-  our join deciding nothing „Nicht lesbar".
+  (`LandDraftDetail.chainGap`, its `kind` for the rail): a read not in yet
+  „Gerade nicht abrufbar", our join deciding nothing — several fit, or the
+  draft's Geschäftszahl unread so the Akt route could not start — „Nicht
+  lesbar", a draft without the day its Begutachtung began not searched at
+  all (both routes start from that day). A pure miss is a state of our
+  search, no gap (maintainer, 17.12.2026): „Keine gefunden." in the
+  Vorlage's row, „Keiner gefunden." in the Landtag's „Stand", each with how
+  the monitor searches, without a lead word and set as plain text, not
+  through `GapNote` (kind `notFound`); until then both opened „Nicht
+  lesbar". The rail's Landtag row says „Beschluss:
+  gerade nicht abrufbar" or „mehrere Beschlüsse, keiner zugeordnet" where
+  the search did not answer or found several, „kein Beschluss gefunden"
+  only for a miss; the rows past it say nothing, to a screen reader
+  neither. A Beschluss whose Landesgesetzblatt index could not be read
+  keeps its stage, and the Landesgesetzblatt row says „gerade nicht
+  abrufbar".
   Both routes need every Begutachtung and every law Vorlage with its
   Geschäftszahl and day, which no search row carries, so everything is
   read once (`stmkLandtagIndexOf`): per period the searches for
@@ -373,11 +403,24 @@ What an entry holds, and the other areas: `docs/decisions.md`.
   requests, some 85 minutes at PALLAST's pace, one at a time. In the
   background, as the closed periods' drafts are (`stmkLandtagIndex`,
   started by the lists and by a draft's page, never waited for longer than
-  three seconds), each fact on disk as it arrives (`stmkPastLandtag`): a
-  fill a block or a restart breaks off goes on where it stopped. A closed
-  period's facts for good, the current period's documents for a week, its
-  searches for hours. The Beschluss is read when a draft's page asks. Only
-  a closed Gesetz is joined. A list row takes the Vorlage from the index,
+  three seconds), each fact on disk as it arrives (`stmkLandtagFact`): a
+  fill a block or a restart breaks off goes on where it stopped. A single
+  document PALLAST does not serve (404, 410, too large, refused by the
+  gate) is left out and logged; a search, a block, an outage or an answer
+  that is no JSON fails the index, to be read again (`stmkSkipsRead`).
+  Every draft's find is worked out once per build (`stmkVorlageFinds`,
+  16 to 25 ms for all 213; until then each list worked it out anew, some
+  300 ms) and looked up by the lists and pages. A
+  closed period's facts for good, the current period's documents for seven
+  to thirteen days, spread by UUID (`stmkCurrentMaxAgeMs`), and gone from
+  the disk at the next read of its file after that, as is what a period
+  since closed left there; its searches for hours. The Beschluss is read
+  only when a draft's page asks (`readLandDraft` with `chain`), never by
+  the maps or the calendar file. Only a closed Gesetz is joined. The page's
+  stage follows the lists' rule (`stmkStageOn`): the chain's stage over the
+  title search's only where the title search found none, or where the
+  chain's is the Kundmachung dated by the Beschluss. A list row takes the
+  Vorlage from the index,
   where it is warm (two tenths of a second, `stmkListStages` through the
   reader's `listStages`), where the title search found no Kundmachung: the
   later of the two, never an earlier stage over a later (most matched
@@ -417,10 +460,12 @@ What an entry holds, and the other areas: `docs/decisions.md`.
   never opened. A tab is a space („20.⇥Öffentlichkeit"), a no-break hyphen
   „-"; what Word does not print is not read (tracked deletions, hidden
   text, a field's instruction, a drawing's fallback copy). A paragraph Word
-  numbers itself is refused, the whole document read as one without text
-  and said „Nicht lesbar": its number stands in `numbering.xml`, and
-  without it an instruction loses its „1.". None of the four documents
-  read numbers so. Measured on the fixtures: the Seveso Vorlage reads as 6
+  numbers itself — by its own properties, its style, a style that one is
+  based on, or, naming none, the default paragraph style — is refused, the
+  whole document read as one without text and said „Nicht lesbar": its
+  number stands in `numbering.xml`, and without it an instruction loses
+  its „1.". None of the four documents read numbers so. A part over 4 MB
+  (twenty times the largest read) is refused before it is inflated. Measured on the fixtures: the Seveso Vorlage reads as 6
   instructions, the StKBBG/StKBFG-Novelle's as 66 (44 and 22 in two
   Artikel); against the Beschluss's text 6 of 6 and 65 of 66 unchanged, the
   one change a „§" the Landtag added in § 33, read as editorial.
@@ -718,7 +763,7 @@ What an entry holds, and the other areas: `docs/decisions.md`.
 | Known Land Kundmachungen passed after their draft's Frist | 83 of 83, the nearest 13 days after | Oberösterreich oracle with RIS's BeschlussDatum, index recorded 22.11.2026 · 04.12.2026 |
 | Oberösterreich draft → promulgation comparable | 83 of 83 | 22.10.2026 (§12.44) |
 | Tirol: Vorlage → Plenarfassung (`landStations.ts`, Landtag records) | 20 pairs, 17 compared, 944 units, 5 changed (2 editorial: a directive's number filled in; 3 real: 2026-131 Z 22, 2026-271 Z 84 and Art. III Z 74), 0 new, 0 removed; 2 scans „Nicht lesbar", 1 Vorlage without a unit (2026-9); invariants, breaches and missed mutations 0. The same 14 records against the Kundmachung: 20 changed (8 editorial), 2 new, 14 removed | 24 cached Landtag records with a decided text, 20 of them with a Vorlage · 12.12.2026 |
-| Landtag votes read | Oberösterreich 81 of 81 Beschlüsse (64 name the Klubs, 17 say „mehrstimmig" alone); Salzburg 53 of 54 reports (22 name the Klubs, 29 „einstimmig"; 7 named deputies without a Klub, now withheld); Tirol's committee 22 of 22 decisions written out, its plenary 0 of 20; Kärnten 0 of 35 Beschlüsse | the caches (86 Oberösterreich records, 54 Salzburg reports, 26 Tirol Gesetzesvorlagen, Kärnten's pages of 2021 and 2026) · 05.12.2026 |
+| Landtag votes read | Oberösterreich 81 of 81 Beschlüsse (64 name the Klubs, 17 say „mehrstimmig" alone); Salzburg 53 of 54 reports (22 name the Klubs, 29 „einstimmig"; 7 named deputies without a Klub, now withheld); Tirol's committee 22 of 22 decisions written out, its plenary 0 of 20; Kärnten 0 of 35 Beschlüsse; Steiermark (17.12.2026) 2 of 2 recorded Beschlüsse (EZ 363/3 „einstimmig", EZ 1409/6 two parts by Klub), the rest unmeasured | the caches (86 Oberösterreich records, 54 Salzburg reports, 26 Tirol Gesetzesvorlagen, Kärnten's pages of 2021 and 2026) · 05.12.2026 |
 | Salzburg „ohne Begutachtung" | 41 of 452 laws, all Initiativanträge | GP XXV–XXVIII · 10.11.2026 |
 | Salzburg Vorlagen joined by title that carry the heading | 264 of 264 | laws since 2016 · 10.11.2026 |
 | Land laws with ≥ 1 law at its geltende Fassung in RIS | 98.0 % of amending laws (2,720 of 2,776), 97.5 % of all | all nine Länder since 2016 · 10.11.2026 |

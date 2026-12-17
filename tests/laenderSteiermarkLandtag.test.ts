@@ -14,11 +14,13 @@ import { strToU8, zipSync } from 'fflate'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import type { LandConsultation, LandTextStation } from '../shared/types'
 import { splitGap } from '../shared/utils/gaps'
-import { DocxUnreadableError, docxBodyLines, docxPages, isZip } from '../server/utils/text/docxText'
+import { DOCX_MAX_XML_BYTES, DocxUnreadableError, docxBodyLines, docxPages, isZip } from '../server/utils/text/docxText'
 import { pagesOfBytes } from '../server/utils/laender/texts/read'
 import { landDraftUnits } from '../server/utils/laender/landLawDiff'
 import { LandSourceError } from '../server/utils/laender/gate'
-import { STMK_PERIODS, parseStmkDraft, stmkReadableBeilage } from '../server/utils/laender/steiermark'
+import { STMK_PERIODS, StmkNotJsonError, parseStmkDraft, stmkReadableBeilage } from '../server/utils/laender/steiermark'
+import { UpstreamHttpError, UpstreamUnreachableError } from '../server/utils/upstream/fetch'
+import { LandSiteBlockedError } from '../server/utils/laender/session'
 import {
   STMK_CHAIN_GAP_DE,
   lgblOfBeschluss,
@@ -28,16 +30,23 @@ import {
   stmkBeschlussRowsOf,
   stmkChainOf,
   stmkGz,
+  stmkLandtagIndexOf,
   stmkLandtagRowsOf,
   stmkAkten,
+  stmkEntwurfKey,
   stmkListStages,
+  stmkSkipsRead,
+  stmkStageOn,
   stmkTitleCheck,
   stmkTitleKey,
+  stmkVorlageFinds,
   stmkVorlageOf,
+  stmkVoteOf,
   type StmkEntwurf,
+  type StmkLandtagReads,
   type StmkVorlage,
 } from '../server/utils/laender/stmkLandtag'
-import { STMK_CURRENT_MAX_AGE_MS, stmkPastLandtag, stmkLandtagStore } from '../server/utils/laender/stmkPastStore'
+import { stmkCurrentMaxAgeMs, stmkLandtagFact, stmkLandtagStore } from '../server/utils/laender/stmkPastStore'
 import { lawDecidedAt, type LgblEntry } from '../server/utils/laender/lgblSearch'
 
 // The Landesgesetzblatt's index is a cached Nitro function; no Kundmachung is read here.
@@ -136,6 +145,40 @@ describe('the Word reader', () => {
     expect(docxBodyLines(p(r('y'), '<w:pPrChange><w:pPr><w:numPr><w:numId w:val="2"/></w:numPr></w:pPr></w:pPrChange>'))).toEqual(['y'])
   })
 
+  it('refuses numbering a style inherits, and the default style\'s numbering of a paragraph that names none', () => {
+    const style = (attrs: string, inner: string) => `<w:style w:type="paragraph" ${attrs}>${inner}</w:style>`
+    const numbered = '<w:pPr><w:numPr><w:numId w:val="4"/></w:numPr></w:pPr>'
+    const styles = `<w:styles>${[
+      style('w:styleId="Liste"', numbered),
+      style('w:styleId="Ziffer"', '<w:basedOn w:val="Liste"/>'),
+      style('w:styleId="Frei"', '<w:basedOn w:val="Liste"/><w:pPr><w:numPr><w:numId w:val="0"/></w:numPr></w:pPr>'),
+      style('w:styleId="Kreis1"', '<w:basedOn w:val="Kreis2"/>'),
+      style('w:styleId="Kreis2"', '<w:basedOn w:val="Kreis1"/>'),
+    ].join('')}</w:styles>`
+    // A built package, as PALLAST serves it.
+    expect(() => docxPages(docx(p(r('1. Im § 2 …'), '<w:pStyle w:val="Ziffer"/>'), styles))).toThrow(DocxUnreadableError)
+    // A style based on a numbered one that switches numbering off; a chain that loops.
+    expect(docxPages(docx(p(r('§ 2'), '<w:pStyle w:val="Frei"/>') + p(r('§ 3'), '<w:pStyle w:val="Kreis1"/>'), styles))).toEqual(['§ 2\n§ 3'])
+    // No style named: the default paragraph style's, with properties or without.
+    const byDefault = styles.replace('<w:style w:type="paragraph" w:styleId="Ziffer">', '<w:style w:type="paragraph" w:default="1" w:styleId="Ziffer">')
+    expect(() => docxPages(docx(p(r('1. Im § 2 …')), byDefault))).toThrow(DocxUnreadableError)
+    expect(() => docxPages(docx(p(r('1. Im § 2 …'), '<w:jc w:val="both"/>'), byDefault))).toThrow(DocxUnreadableError)
+    expect(docxPages(docx(p(r('§ 2'), '<w:pStyle w:val="Frei"/>'), byDefault))).toEqual(['§ 2'])
+    expect(docxPages(docx(p(r('§ 2')), styles))).toEqual(['§ 2'])
+  })
+
+  it('leaves a character reference that names no character as it stands', () => {
+    expect(docxBodyLines(p(r('a&#0;b&#x110000;c&#xD800;d&#99999999999;e&#x41;')))).toEqual(['a&#0;b&#x110000;c&#xD800;d&#99999999999;eA'])
+  })
+
+  it('refuses a part larger than any law text before inflating it', () => {
+    expect(DOCX_MAX_XML_BYTES).toBe(4 * 1024 * 1024)
+    // 5 MB of body packs to a few kilobytes: the size it would inflate to is what counts.
+    const large = docx(p(r('x'.repeat(5 * 1024 * 1024))))
+    expect(large.length).toBeLessThan(100_000)
+    expect(() => docxPages(large)).toThrow(/word\/document\.xml zu groß/)
+  })
+
   it('reads a refused document as one without text: the comparison says „Nicht lesbar"', async () => {
     const numbered = docx(p(r('1. Im § 2 …'), '<w:numPr><w:numId w:val="3"/></w:numPr>'))
     expect(() => docxPages(numbered)).toThrow(DocxUnreadableError)
@@ -181,6 +224,41 @@ describe('the Landtag\'s documents', () => {
       .toMatchObject({ ez: 363, oz: 3, number: '39', sitting: '6. Landtagssitzung', date: '2025-04-29', lawText: 'Gesetzestext' })
   })
 
+  describe('the vote in a Beschluss\'s head (17.12.2026)', () => {
+    const HEAD = 'EZ/OZ 1/3 Landtagsbeschluss Nr. 1 1. Landtagssitzung, XIX. Gesetzgebungsperiode , Dienstag, 01.01.2026 Gesetz vom […], mit dem das Steiermärkische Testgesetz geändert wird Das beiliegende Gesetz wurde zum Beschluss erhoben.'
+    const END = 'Die Übereinstimmung der Beschlussausfertigung mit der amtlichen Verhandlungsschrift wird bestätigt.'
+    const of = (vote: string) => stmkVoteOf(`${HEAD} ${vote} ${END}`)
+
+    it('reads „einstimmig" and a split vote by Klub, in the Beschluss\'s words', () => {
+      expect(parseStmkBeschluss(json('steiermark-api-beschluss-1d4c077f-2026-12-17.json'), '1d4c077f-c76b-4f17-93b6-f65cf438a07b', XIX).vote).toBe('Einstimmig')
+      // Two parts of the law voted apart (EZ 1409/6): each part with its Klubs, as Oberösterreich's record keeps a split vote.
+      expect(parseStmkBeschluss(json('steiermark-api-beschluss-71c566ef-2026-12-16.json'), '71c566ef-fe79-4317-aa39-96c6d5d291c4', XIX).vote).toBe(
+        'Hinsichtlich Artikel 1 Novellierungsanordnung 11, 26 und 27 sowie Artikel 2 Novellierungsanordnung 16, 17 und 18 mehrheitlich (mit den Stimmen von FPÖ und ÖVP); hinsichtlich der restlichen Novellierungsanordnungen mehrheitlich (mit den Stimmen von FPÖ, ÖVP und Grüne)')
+      expect(of('Der Beschluss wurde mehrheitlich (mit den Stimmen von FPÖ und ÖVP) angenommen.')).toBe('Mehrheitlich (mit den Stimmen von FPÖ und ÖVP)')
+      expect(of('Der Beschluss wurde mehrheitlich (mit den Stimmen von FPÖ , ÖVP und KPÖ) angenommen .')).toBe('Mehrheitlich (mit den Stimmen von FPÖ, ÖVP und KPÖ)')
+    })
+
+    it('reads nothing it does not recognise, and never a person: the page keeps its gap', () => {
+      for (const vote of [
+        // No vote sentence at all.
+        '',
+        // A form not read: „mehrstimmig", a vote without its Klubs, a Klub not among the Landtag's.
+        'Der Beschluss wurde mehrstimmig angenommen.',
+        'Der Beschluss wurde mehrheitlich angenommen.',
+        'Der Beschluss wurde mehrheitlich (mit den Stimmen von FPÖ und MFG) angenommen.',
+        // A person in the Klubs' place, or in the part of the law.
+        'Der Beschluss wurde mehrheitlich (mit den Stimmen von FPÖ, ÖVP und Abg. Muster) angenommen.',
+        'Der Beschluss wurde - hinsichtlich des Antrags von Abg. Muster - einstimmig angenommen.',
+        // Against, or with the votes against named: not of the forms read.
+        'Der Beschluss wurde mehrheitlich (mit den Stimmen von FPÖ und ÖVP gegen die Stimmen von SPÖ) angenommen.',
+        // One part read, another not: nothing, never half a vote.
+        'Der Beschluss wurde einstimmig angenommen. Der Beschluss wurde - hinsichtlich § 3 - mit Mehrheit angenommen.',
+        // A vote word outside the sentences read.
+        'Der Beschluss wurde einstimmig angenommen. Ein Entschließungsantrag wurde abgelehnt.',
+      ]) expect(of(vote), vote).toBeNull()
+    })
+  })
+
   it('holds each answer to its type and UUID', () => {
     expect(() => parseStmkVorlage(json('steiermark-api-beschluss-71c566ef-2026-12-16.json'), '71c566ef-fe79-4317-aa39-96c6d5d291c4', XIX)).toThrow(LandSourceError)
     expect(() => parseStmkVorlage(json('steiermark-api-vorlage-43f9cea1-2026-12-16.json'), 'e2df5292-7cf4-4f06-8c0c-a159fcd3126b', XIX)).toThrow(LandSourceError)
@@ -224,7 +302,7 @@ describe('the match of a Begutachtung to its Vorlage', () => {
     expect(stmkTitleCheck('Entwurf eines Gesetzes, mit dem das Steiermärkische Jagdgesetz 1986 geändert wird', 'Gesetz, mit dem das Zweite Steiermärkische Deregulierungsgesetz erlassen wird')).toBe('fremd')
   })
 
-  it('compares titles normalised: lead, genitive, a glued year, case and signs', () => {
+  it('compares titles normalised: lead, genitive, a glued number, case and signs', () => {
     expect(stmkTitleKey('Entwurf eines Gesetzes, mit dem das Steiermärkische Jagdgesetz1986 geändert wird')).toBe(stmkTitleKey('Gesetz, mit dem das Steiermärkische Jagdgesetz 1986 geändert wird'))
     expect(stmkTitleKey('Enwurf eines Landesgesetzes über X – (StXG)')).toBe('landesgesetz über x stxg')
     expect(stmkTitleKey('Entwurf eines Gesetzes, über UNESCO Biosphärenparks')).toBe(stmkTitleKey('Gesetz über UNESCO Biosphärenparks'))
@@ -249,7 +327,8 @@ describe('the match of a Begutachtung to its Vorlage', () => {
     expect(one({ ...v, gz: 'ABT03VD-1958/2012-113', title: `${v.title} und das Steiermärkische Baugesetz` })).toBe('keine')
     // The Akt alone, under a foreign title: a Sammelnovelle that lists it.
     expect(one({ ...v, title: vorlage363().title })).toBe('keine')
-    expect(stmkVorlageOf({ ...d, startedAt: null }, index([v])).state).toBe('keine')
+    // Without the day it began, neither route searches.
+    expect(stmkVorlageOf({ ...d, startedAt: null }, index([v])).state).toBe('ohne-beginn')
   })
 
   it('finds by the Akt where the title changed, and by the title where the Akt changed', () => {
@@ -263,7 +342,7 @@ describe('the match of a Begutachtung to its Vorlage', () => {
     // Both changed: nothing, and the page says so.
     const find = stmkVorlageOf(stbog, index([{ ...rv, title: 'Gesetz über die Berufsschulen (Steiermärkisches Berufsschulgesetz 2021)' }], [stbog]))
     expect(find.state).toBe('keine')
-    expect(stmkChainOf(find, undefined, undefined, null, STMK_PERIODS, lawDecidedAt).gap).toEqual({ station: 'rv', text: STMK_CHAIN_GAP_DE.rvNotFound })
+    expect(stmkChainOf(find, undefined, undefined, null, STMK_PERIODS, lawDecidedAt).gap).toEqual({ station: 'rv', kind: 'notFound', text: STMK_CHAIN_GAP_DE.rvNotFound })
   })
 
   it('finds a draft with a misspelt Geschäftszahl by its title, within a year', () => {
@@ -362,6 +441,8 @@ const INDEX: LgblEntry[] = [
 ]
 const beschluss1409 = () => parseStmkBeschluss(json('steiermark-api-beschluss-71c566ef-2026-12-16.json'), '71c566ef-fe79-4317-aa39-96c6d5d291c4', XIX)
 const page = (ref: string) => `https://pallast2.stmk.gv.at/pallast-p/pub/document?ref=${ref}`
+/** The StKBBG/StKBFG-Novelle's draft as a list row or the page reads it, closed. */
+const stkbbgRow = (): LandConsultation => ({ ...parseStmkDraft(json('steiermark-api-41497f29-2026-12-16.json'), '41497f29-6621-46c1-a75c-43ca65dfcc56')!.draft, active: false })
 
 describe('the chain on the draft\'s page', () => {
   const found = () => ({ state: 'gefunden' as const, vorlage: vorlage1409(), check: 'gleich' as const, route: 'beide' as const })
@@ -374,7 +455,8 @@ describe('the chain on the draft\'s page', () => {
       { date: '2026-07-07', label: 'Landtagsbeschluss Nr. 477, 20. Landtagssitzung', url: `${page('71c566ef-fe79-4317-aa39-96c6d5d291c4')}#dok=Gesetzestext`, station: 'parlament' },
     ])
     expect(chain.stage).toEqual({ station: 'bgbl', label: 'Kundgemacht', detail: 'LGBl. Nr. 70/2026', date: '2026-08-01', url: INDEX[0]!.url, via: 'suche', unique: true, certainBy: 'beschluss' })
-    expect(chain.landtag).toEqual({ committee: null, subcommittee: false, report: null, motions: [], decision: { date: '2026-07-07', vote: null } })
+    // The vote as the Beschluss's head gives it, by Klub (17.12.2026; until then null and „Nicht im Monitor").
+    expect(chain.landtag).toEqual({ committee: null, subcommittee: false, report: null, motions: [], decision: { date: '2026-07-07', vote: 'Hinsichtlich Artikel 1 Novellierungsanordnung 11, 26 und 27 sowie Artikel 2 Novellierungsanordnung 16, 17 und 18 mehrheitlich (mit den Stimmen von FPÖ und ÖVP); hinsichtlich der restlichen Novellierungsanordnungen mehrheitlich (mit den Stimmen von FPÖ, ÖVP und Grüne)' } })
     // The Vorlage's Erläuterungen on its own step (above): the Landtag's document, not one of the draft's.
     expect(chain).not.toHaveProperty('documents')
     expect(chain.gap).toBeNull()
@@ -385,28 +467,50 @@ describe('the chain on the draft\'s page', () => {
     expect(lgblOfBeschluss('2026-07-07', vorlage363().title, INDEX, lawDecidedAt)).toBeNull()
     // Two of the day for the law: none.
     expect(lgblOfBeschluss('2026-07-07', vorlage1409().title, [INDEX[0]!, { ...INDEX[0]!, nr: 'LGBl. Nr. 72/2026' }], lawDecidedAt)).toBeNull()
-    expect(stmkChainOf(found(), rows(), beschluss1409(), [], STMK_PERIODS, lawDecidedAt).stage).toEqual({ station: 'parlament', label: 'Im Landtag beschlossen', detail: null, date: '2026-07-07', joined: true })
-    expect(stmkChainOf(found(), rows(), beschluss1409(), null, STMK_PERIODS, lawDecidedAt).stage).toBe('unknown')
+    const decided = { station: 'parlament', label: 'Im Landtag beschlossen', detail: null, date: '2026-07-07', joined: true }
+    expect(stmkChainOf(found(), rows(), beschluss1409(), [], STMK_PERIODS, lawDecidedAt)).toMatchObject({ stage: decided, lgblUnread: false })
+    // The index unread: the Beschluss still stands (until 17.12.2026 the stage fell to „unknown"), and the
+    // Landesgesetzblatt's row says it could not look.
+    const unread = stmkChainOf(found(), rows(), beschluss1409(), null, STMK_PERIODS, lawDecidedAt)
+    expect(unread).toMatchObject({ stage: decided, lgblUnread: true, gap: null })
+    expect(unread.procedure.map((s) => s.station)).toEqual(['rv', 'parlament'])
+    expect(stmkStageOn({ ...stkbbgRow(), lgblSearch: 'nicht-gefunden' }, unread)).toMatchObject({ stage: decided, lgblSearch: 'nicht-abrufbar' })
   })
 
-  it('says where it stopped, with the lead word of whose gap it is', () => {
-    const at = (chain: ReturnType<typeof stmkChainOf>) => [chain.gap?.station, splitGap(chain.gap?.text)?.kind]
-    expect(at(stmkChainOf(undefined, undefined, undefined, null, STMK_PERIODS, lawDecidedAt))).toEqual(['rv', 'unavailable'])
-    expect(at(stmkChainOf({ state: 'keine' }, undefined, undefined, null, STMK_PERIODS, lawDecidedAt))).toEqual(['rv', 'unreadable'])
+  it('says where it stopped and why, with the lead word of whose gap it is; a pure miss is the search\'s state, without one', () => {
+    const at = (chain: ReturnType<typeof stmkChainOf>) => [chain.gap?.station, chain.gap?.kind, splitGap(chain.gap?.text)?.kind ?? null]
+    expect(at(stmkChainOf(undefined, undefined, undefined, null, STMK_PERIODS, lawDecidedAt))).toEqual(['rv', 'unavailable', 'unavailable'])
+    // A pure miss (maintainer, 17.12.2026): no lead word, as the rail's „kein Beschluss gefunden"; until then „Nicht lesbar".
+    expect(at(stmkChainOf({ state: 'keine' }, undefined, undefined, null, STMK_PERIODS, lawDecidedAt))).toEqual(['rv', 'notFound', null])
+    expect(STMK_CHAIN_GAP_DE.rvNotFound).toBe('Keine gefunden. Der Monitor sucht die Regierungsvorlage über Geschäftszahl und Titel des Entwurfs; eine unter anderer Geschäftszahl und anderem Titel findet er nicht.')
+    expect(STMK_CHAIN_GAP_DE.beschlussNotFound).toBe('Keiner gefunden. Der Monitor sucht den Beschluss des Landtags unter der Einlagezahl der Vorlage; ob der Landtag sie noch berät, sagt er deshalb nicht.')
     const ambiguous = stmkChainOf({ state: 'mehrdeutig', names: ['EZ 1409/1', 'EZ 1500/1'] }, undefined, undefined, null, STMK_PERIODS, lawDecidedAt)
     expect(ambiguous.gap?.text).toBe('Nicht lesbar: Zu diesem Entwurf passen 2 Regierungsvorlagen des Landtags (EZ 1409/1, EZ 1500/1); welche ihn umsetzt, entscheidet der Monitor nicht.')
-    expect(at(stmkChainOf({ state: 'ohne-gz' }, undefined, undefined, null, STMK_PERIODS, lawDecidedAt))).toEqual(['rv', 'unreadable'])
+    expect(at(ambiguous)).toEqual(['rv', 'ambiguous', 'unreadable'])
+    // The Geschäftszahl unread: the Akt route did not start, so no pure miss; still „Nicht lesbar".
+    expect(at(stmkChainOf({ state: 'ohne-gz' }, undefined, undefined, null, STMK_PERIODS, lawDecidedAt))).toEqual(['rv', 'notSearched', 'unreadable'])
     // Past the Vorlage: its step stands, and the Landtag's row says what is missing.
-    for (const [rowsRead, beschluss, kind] of [[undefined, undefined, 'unavailable'], [[], undefined, 'unreadable'], [[...rows(), ...rows()], undefined, 'unreadable'], [rows(), undefined, 'unavailable']] as const) {
+    for (const [rowsRead, beschluss, kind, lead] of [[undefined, undefined, 'unavailable', 'unavailable'], [[], undefined, 'notFound', null], [[...rows(), ...rows()], undefined, 'ambiguous', 'unreadable'], [rows(), undefined, 'unavailable', 'unavailable']] as const) {
       const chain = stmkChainOf(found(), rowsRead, beschluss, INDEX, STMK_PERIODS, lawDecidedAt)
       expect(chain.procedure.map((s) => s.station)).toEqual(['rv'])
       expect(chain.stage).toMatchObject({ station: 'rv', detail: 'EZ 1409/1', joined: true })
-      expect(at(chain)).toEqual(['parlament', kind])
+      expect(at(chain)).toEqual(['parlament', kind, lead])
     }
-    // Every sentence opens with one of the four lead words.
-    for (const text of [STMK_CHAIN_GAP_DE.rvUnavailable, STMK_CHAIN_GAP_DE.rvNotFound, STMK_CHAIN_GAP_DE.rvNoGz, STMK_CHAIN_GAP_DE.beschlussUnavailable, STMK_CHAIN_GAP_DE.beschlussNotFound, STMK_CHAIN_GAP_DE.beschlussAmbiguous(2)]) {
+    // Every gap sentence opens with one of the four lead words; the two misses with none.
+    for (const text of [STMK_CHAIN_GAP_DE.rvUnavailable, STMK_CHAIN_GAP_DE.rvNoGz, STMK_CHAIN_GAP_DE.rvNoStart, STMK_CHAIN_GAP_DE.beschlussUnavailable, STMK_CHAIN_GAP_DE.beschlussAmbiguous(2)]) {
       expect(splitGap(text), text).not.toBeNull()
     }
+    for (const text of [STMK_CHAIN_GAP_DE.rvNotFound, STMK_CHAIN_GAP_DE.beschlussNotFound]) expect(splitGap(text), text).toBeNull()
+  })
+
+  it('says it did not search where the day the Begutachtung began is not read, never that it found none', () => {
+    const find = stmkVorlageOf({ ...stkbbg(), startedAt: null }, { entwuerfe: [stkbbg()], vorlagen: [vorlage1409()] })
+    // Until 17.12.2026: „keine", and the page said it had searched over Geschäftszahl and title.
+    expect(stmkChainOf(find, undefined, undefined, null, STMK_PERIODS, lawDecidedAt).gap).toEqual({
+      station: 'rv',
+      kind: 'notSearched',
+      text: 'Nicht lesbar: Wann die Begutachtung dieses Entwurfs begann, kann der Monitor nicht lesen; ohne diesen Tag sucht er die Regierungsvorlage nicht.',
+    })
   })
 
   it('links no law text a Vorlage does not carry: the page reads none from PALLAST\'s web pages', () => {
@@ -469,30 +573,57 @@ describe('the Landtag\'s documents on disk', () => {
   it('reads each once, keeps it, and keeps nothing of a failed read', async () => {
     let asked = 0
     const read = async () => { asked++; return vorlage363() }
-    expect(await stmkPastLandtag(xviii, 'a', read)).toEqual(vorlage363())
-    expect(await stmkPastLandtag(xviii, 'a', read)).toEqual(vorlage363())
+    expect(await stmkLandtagFact(xviii, 'a', read)).toEqual(vorlage363())
+    expect(await stmkLandtagFact(xviii, 'a', read)).toEqual(vorlage363())
     expect(asked).toBe(1)
-    await expect(stmkPastLandtag(xviii, 'b', async () => { throw new Error('403') })).rejects.toThrow('403')
+    await expect(stmkLandtagFact(xviii, 'b', async () => { throw new Error('403') })).rejects.toThrow('403')
     expect(Object.keys((await stmkLandtagStore.load('18'))!.entries)).toEqual(['a'])
   })
 
-  it('trusts a closed period\'s fact for good, the current period\'s for a week', async () => {
+  it('trusts a closed period\'s fact for good, the current period\'s for one to two weeks, spread by its UUID', async () => {
+    const DAY = 24 * 60 * 60 * 1000
+    const seveso = '43f9cea1-07c7-43ab-9d92-4f1ce6ea05bf'
+    const ages = [seveso, `entwurf-${seveso}`, 'e2df5292-7cf4-4f06-8c0c-a159fcd3126b', '00000000-0000-0000-0000-000000000000', '00000006-0000-0000-0000-000000000000'].map((k) => stmkCurrentMaxAgeMs(k) / DAY)
+    // A key's prefix is read past; seven days and up to six more.
+    expect(ages).toEqual([7 + (0x43f9cea1 % 7), 7 + (0x43f9cea1 % 7), 7 + (0xe2df5292 % 7), 7, 13])
     let asked = 0
     const read = async () => { asked++; return vorlage363() }
     let t = Date.parse('2026-12-17T00:00:00Z')
     const now = () => t
-    await stmkPastLandtag(xviii, 'a', read, stmkLandtagStore, now)
-    await stmkPastLandtag(XIX, 'a', read, stmkLandtagStore, now)
-    t += STMK_CURRENT_MAX_AGE_MS + 1
-    await stmkPastLandtag(xviii, 'a', read, stmkLandtagStore, now)
-    await stmkPastLandtag(XIX, 'a', read, stmkLandtagStore, now)
+    await stmkLandtagFact(xviii, seveso, read, stmkLandtagStore, now)
+    await stmkLandtagFact(XIX, seveso, read, stmkLandtagStore, now)
+    t += stmkCurrentMaxAgeMs(seveso) - 1
+    await stmkLandtagFact(XIX, seveso, read, stmkLandtagStore, now)
+    expect(asked).toBe(2)
+    t += 2
+    await stmkLandtagFact(xviii, seveso, read, stmkLandtagStore, now)
+    await stmkLandtagFact(XIX, seveso, read, stmkLandtagStore, now)
     expect(asked).toBe(3)
     // The current period's file is its own.
     expect(await stmkLandtagStore.load('aktuell')).not.toBeNull()
   })
 
+  it('keeps nothing of the current period on disk past its age, nor what a period since closed left', async () => {
+    const DAY = 24 * 60 * 60 * 1000
+    let t = Date.parse('2026-12-17T00:00:00Z')
+    const now = () => t
+    const keys = () => stmkLandtagStore.load('aktuell').then((f) => Object.keys(f!.entries).sort())
+    const short = '00000000-0000-0000-0000-000000000000'
+    const long = '00000006-0000-0000-0000-000000000000'
+    await stmkLandtagFact(XIX, short, async () => vorlage363(), stmkLandtagStore, now)
+    await stmkLandtagFact(XIX, long, async () => vorlage363(), stmkLandtagStore, now)
+    // Eight days on, any read of the file drops the seven-day one: it is asked for no more.
+    t += 8 * DAY
+    await stmkLandtagFact(XIX, long, async () => { throw new Error('not asked') }, stmkLandtagStore, now)
+    expect(await keys()).toEqual([long])
+    // The period closes: the next one's reads leave nothing of it in the file.
+    const xx = { ...XIX, gp: 'XX' }
+    await stmkLandtagFact(xx, 'b', async () => vorlage1409(), stmkLandtagStore, now)
+    expect(await keys()).toEqual(['b'])
+  })
+
   it('loses no entry to two reads at once', async () => {
-    await Promise.all(['a', 'b', 'c'].map((key) => stmkPastLandtag(xviii, key, async () => [] as never[])))
+    await Promise.all(['a', 'b', 'c'].map((key) => stmkLandtagFact(xviii, key, async () => [] as never[])))
     expect(Object.keys((await stmkLandtagStore.load('18'))!.entries).sort()).toEqual(['a', 'b', 'c'])
   })
 })
@@ -526,26 +657,96 @@ describe('the Vorlage\'s Erläuterungen in the Begründungsvergleich', async () 
 
 describe('a list row\'s stage from the chain\'s index (17.12.2026)', () => {
   const index = { entwuerfe: [stkbbg(), seveso()], vorlagen: [vorlage363(), vorlage1409()] }
-  const row = (): LandConsultation => ({ ...parseStmkDraft(json('steiermark-api-41497f29-2026-12-16.json'), '41497f29-6621-46c1-a75c-43ca65dfcc56')!.draft, active: false })
+  const finds = () => stmkVorlageFinds(index)
+  const row = stkbbgRow
   const parts = (id: string) => ({ period: '', ref: id.slice('stmk-'.length) })
 
   it('shows the Vorlage the index finds where the row has no later stage, never the Beschluss', () => {
-    const [out] = stmkListStages([row()], index, parts)
+    const [out] = stmkListStages([row()], finds(), parts)
     expect(out!.stage).toEqual({ station: 'rv', label: 'Regierungsvorlage', detail: 'EZ 1409/1', date: '2026-05-21', joined: true })
   })
 
   it('keeps the title search\'s Kundmachung: never an earlier stage over a later one', () => {
     const searched: LandConsultation = { ...row(), stage: { station: 'bgbl', label: 'Kundgemacht', detail: 'LGBl. Nr. 83/2026', date: '2026-08-01', via: 'suche' } }
-    expect(stmkListStages([searched], index, parts)).toEqual([searched])
+    expect(stmkListStages([searched], finds(), parts)).toEqual([searched])
     const unread: LandConsultation = { ...row(), stage: 'unknown' }
-    expect(stmkListStages([unread], index, parts)).toEqual([unread])
+    expect(stmkListStages([unread], finds(), parts)).toEqual([unread])
   })
 
   it('leaves a row as it was where the index decides nothing, holds no such draft, or the draft still runs', () => {
     const before = row()
-    expect(stmkListStages([before], { entwuerfe: [], vorlagen: [] }, parts)).toEqual([before])
-    expect(stmkListStages([before], { entwuerfe: [stkbbg()], vorlagen: [] }, parts)).toEqual([before])
-    expect(stmkListStages([{ ...before, active: true }], index, parts)[0]!.stage).toBeUndefined()
-    expect(stmkListStages([before], index, () => null)).toEqual([before])
+    expect(stmkListStages([before], {}, parts)).toEqual([before])
+    expect(stmkListStages([before], stmkVorlageFinds({ entwuerfe: [stkbbg()], vorlagen: [] }), parts)).toEqual([before])
+    expect(stmkListStages([{ ...before, active: true }], finds(), parts)[0]!.stage).toBeUndefined()
+    expect(stmkListStages([before], finds(), () => null)).toEqual([before])
+  })
+
+  it('works every draft\'s find out once per index, the same as one by one', () => {
+    const all = finds()
+    expect(Object.keys(all)).toEqual([stmkEntwurfKey(stkbbg()), stmkEntwurfKey(seveso())])
+    for (const d of index.entwuerfe) expect(all[stmkEntwurfKey(d)]).toEqual(stmkVorlageOf(d, index))
+    expect(all['|41497f29-6621-46c1-a75c-43ca65dfcc56']).toMatchObject({ state: 'gefunden', vorlage: { ez: 1409 } })
+  })
+})
+
+describe('the page\'s stage: the lists\' rule, the later of the two (17.12.2026)', () => {
+  const lgbl83 = { station: 'bgbl' as const, label: 'Kundgemacht', detail: 'LGBl. Nr. 83/2026', date: '2026-08-01', via: 'suche' as const }
+  const vorlage = () => stmkChainOf({ state: 'gefunden', vorlage: vorlage1409(), check: 'gleich', route: 'beide' }, [], undefined, INDEX, STMK_PERIODS, lawDecidedAt)
+  const beschluss = (lgblIndex: LgblEntry[]) => stmkChainOf({ state: 'gefunden', vorlage: vorlage1409(), check: 'gleich', route: 'beide' }, rowsOfType('steiermark-api-ez-1409-2026-12-16.json', 'BESCHLUSS'), beschluss1409(), lgblIndex, STMK_PERIODS, lawDecidedAt)
+
+  it('keeps the title search\'s Kundmachung over a Vorlage or a Beschluss the chain found', () => {
+    // Until 17.12.2026 the page showed „Regierungsvorlage" where its list row said „Kundgemacht".
+    expect(stmkStageOn({ ...stkbbgRow(), stage: lgbl83 }, vorlage()).stage).toEqual(lgbl83)
+    expect(stmkStageOn({ ...stkbbgRow(), stage: lgbl83 }, beschluss([])).stage).toEqual(lgbl83)
+  })
+
+  it('takes the chain\'s Kundmachung, dated by the Beschluss, over the title search\'s', () => {
+    const chain = beschluss(INDEX)
+    expect(stmkStageOn({ ...stkbbgRow(), stage: lgbl83 }, chain).stage).toMatchObject({ detail: 'LGBl. Nr. 70/2026', certainBy: 'beschluss' })
+  })
+
+  it('takes the chain\'s stage where the title search found nothing, and leaves the row where the chain reached nothing', () => {
+    const missed = { ...stkbbgRow(), lgblSearch: 'nicht-gefunden' as const }
+    expect(stmkStageOn(missed, vorlage())).toMatchObject({ stage: { station: 'rv', detail: 'EZ 1409/1' }, lgblSearch: 'nicht-gefunden' })
+    expect(stmkStageOn(missed, beschluss([])).stage).toMatchObject({ station: 'parlament', joined: true })
+    expect(stmkStageOn(missed, stmkChainOf({ state: 'keine' }, undefined, undefined, null, STMK_PERIODS, lawDecidedAt))).toEqual(missed)
+  })
+})
+
+describe('the index without a document PALLAST does not serve (17.12.2026)', () => {
+  const xviii = STMK_PERIODS.find((p) => p.key === '18')!
+  const url = 'https://pallast2.stmk.gv.at/pallast-18-p/api/pub/materials/documents/x'
+  /** A period of two Begutachtungen and one law Vorlage; `fail` throws for the document or the search it names. */
+  const reads = (fail: { ref?: string; search?: boolean; err: unknown }): StmkLandtagReads => ({
+    rows: async (_period, type) => {
+      if (fail.search && type === 'REGIERUNGSVORLAGE') throw fail.err
+      return type === 'BEGUTACHTUNGSVERFAHREN'
+        ? [{ ref: 'a', ez: null, oz: null, title: 'A' }, { ref: 'b', ez: null, oz: null, title: 'B' }]
+        : [{ ref: 'v', ez: 1, oz: 1, title: 'Gesetz über V' }]
+    },
+    entwurf: async (period, ref) => {
+      if (fail.ref === ref) throw fail.err
+      return { ref, period: period.key, gz: null, startedAt: '2020-01-01', title: ref }
+    },
+    vorlage: async (period, ref) => ({ ...vorlage363(), ref, period: period.key }),
+  })
+
+  it('leaves out and counts a document answered 404 or refused by the gate', async () => {
+    // Until 17.12.2026 one such document failed the whole index, and no draft found its Vorlage.
+    for (const err of [new UpstreamHttpError(404, url), new LandSourceError('stmk', 'keine Begutachtung: b')]) {
+      const index = await stmkLandtagIndexOf(reads({ ref: 'b', err }), [xviii])
+      expect(index.entwuerfe.map((e) => e.ref)).toEqual(['a'])
+      expect(index.vorlagen).toHaveLength(1)
+      expect(index.missing).toBe(1)
+    }
+  })
+
+  it('fails as a whole for a block, an outage, an error page or a failed search', async () => {
+    for (const err of [new UpstreamHttpError(403, url), new LandSiteBlockedError(Date.now() + 1000), new UpstreamUnreachableError(url, new Error('ECONNRESET')), new UpstreamHttpError(503, url), new StmkNotJsonError(url)]) {
+      await expect(stmkLandtagIndexOf(reads({ ref: 'b', err }), [xviii]), err.message).rejects.toBe(err)
+    }
+    const refused = new LandSourceError('stmk', 'XVIII: Suche ohne REGIERUNGSVORLAGE')
+    await expect(stmkLandtagIndexOf(reads({ search: true, err: refused }), [xviii])).rejects.toBe(refused)
+    expect(stmkSkipsRead(new UpstreamHttpError(404, url), 'search')).toBe(false)
   })
 })

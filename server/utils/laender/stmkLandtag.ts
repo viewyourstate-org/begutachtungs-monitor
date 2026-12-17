@@ -62,26 +62,21 @@
  * (`isLawVorlageRow`) — the rule needs every Begutachtung of an Akt, and
  * the rows carry no Geschäftszahl. Once: about 500 requests at PALLAST's
  * pace, kept on disk (`stmkPastStore.ts`), read in the background
- * (`sources.ts`), never inside a page's request. The Beschluss is read
- * when a draft's page asks for it.
+ * (`sources.ts`), never inside a page's request. Every draft's find is
+ * worked out once per index (`stmkVorlageFinds`), and the lists and the
+ * pages look it up. The Beschluss is read when a draft's page asks for it.
  *
  * Pure: no Nitro, so the tests and scripts run it.
  */
-import type { LandConsultation, LandLandtag, LandProcedureStep, LandStage } from '#shared/types'
+import type { LandChainGap, LandChainGapKind, LandConsultation, LandLandtag, LandProcedureStep, LandStage } from '#shared/types'
 import { gapDe } from '#shared/utils/gaps'
+import { decodeEntities } from '../parliament/htmlText'
+import { UpstreamHttpError, UpstreamTooLargeError } from '../upstream/fetch'
 import { LandSourceError } from './gate'
 import { landDate } from './draftKind'
 import { lgblWords, type LgblEntry } from './lgblSearch'
 import { documentLink } from './session'
-import { stmkDraftUrl, type StmkPeriod } from './steiermark'
-
-/** The types of Landtag document the chain reads: the Begutachtungen too, for their Geschäftszahlen. */
-export type StmkLandtagType = 'REGIERUNGSVORLAGE' | 'BESCHLUSS' | 'BEGUTACHTUNGSVERFAHREN'
-
-/** The search's body for a period's documents of one type: whole, unpaged, as the Begutachtungen' (`STMK_SEARCH_BODY`). */
-export function stmkLandtagSearchBody(type: StmkLandtagType): Record<string, unknown> {
-  return { type, sortField: 'TS_SUBMIT', sortReverse: true }
-}
+import { StmkNotJsonError, stmkDraftUrl, type StmkLandtagType, type StmkPeriod } from './steiermark'
 
 /** A Landtag document's row in the search: no Geschäftszahl, no date. */
 export interface StmkLandtagRow {
@@ -140,22 +135,35 @@ export function stmkAkten(gz: string | null | undefined): { akt: string; stueck:
 }
 
 /**
- * A title's distinctive words, the draft's read as the law's: „Entwurf
- * eines Gesetzes, mit dem …" → „Gesetz, mit dem …" (a misspelt
- * „Enwurf" too: the XVIII. period has one), then `lgblWords`.
+ * A title as both routes read it, the draft's as the law's: no „Entwurf
+ * eine[rs]" lead (nor its misspelling „Enwurf": the XVIII. period has
+ * one), the law's name out of the genitive at the start („Gesetzes" →
+ * „Gesetz", „Landesgesetzes" → „Landesgesetz"), and a number glued to its
+ * word set apart („Jagdgesetz1986", „StBOG-Novelle2021", „StBpG2022").
  */
-export function stmkTitleWords(title: string): Set<string> {
-  const law = title
+export function stmkLawTitle(title: string): string {
+  return title
     .replace(/^\s*\p{L}*wurf\s+eine[rs]?\s+/iu, '')
     .replace(/^(\p{L}*gesetz)es\b/iu, '$1')
-    // „Jagdgesetz1986", „StBOG-Novelle2021", „StBpG2022": a year glued to its word.
     .replace(/(\p{L})(\d)/gu, '$1 $2')
     .replace(/(\d)(\p{L})/gu, '$1 $2')
-  return lgblWords(law)
+}
+
+/** A title's distinctive words (`lgblWords`), read as the law's (`stmkLawTitle`). */
+export function stmkTitleWords(title: string): Set<string> {
+  return lgblWords(stmkLawTitle(title))
 }
 
 /** The share of each title's words the other must hold to name the same law (`stmkTitleCheck`, `lgblOfBeschluss`). */
 export const STMK_TITLE_SHARE = 0.8
+
+/** The share of `words` that `other` holds; 0 for no words. */
+function wordShare(words: ReadonlySet<string>, other: ReadonlySet<string>): number {
+  if (!words.size) return 0
+  let shared = 0
+  for (const w of words) if (other.has(w)) shared++
+  return shared / words.size
+}
 
 /**
  * How a Vorlage's title stands to the draft's (`stmkVorlageOf`):
@@ -166,13 +174,15 @@ export const STMK_TITLE_SHARE = 0.8
 export type StmkTitleCheck = 'gleich' | 'aehnlich' | 'fremd'
 
 export function stmkTitleCheck(a: string, b: string): StmkTitleCheck {
-  const wa = stmkTitleWords(a)
-  const wb = stmkTitleWords(b)
+  return titleCheckOf(stmkTitleWords(a), stmkTitleWords(b))
+}
+
+/** `stmkTitleCheck` on the titles' words. */
+function titleCheckOf(wa: ReadonlySet<string>, wb: ReadonlySet<string>): StmkTitleCheck {
   if (!wa.size || !wb.size) return 'fremd'
-  let shared = 0
-  for (const w of wa) if (wb.has(w)) shared++
-  if (shared / wa.size >= STMK_TITLE_SHARE && shared / wb.size >= STMK_TITLE_SHARE) return 'gleich'
-  return shared ? 'aehnlich' : 'fremd'
+  const share = wordShare(wa, wb)
+  if (share >= STMK_TITLE_SHARE && wordShare(wb, wa) >= STMK_TITLE_SHARE) return 'gleich'
+  return share > 0 ? 'aehnlich' : 'fremd'
 }
 
 /** The Beilage that is the law text, in a Vorlage's or a Beschluss's answer. */
@@ -239,17 +249,80 @@ export interface StmkBeschluss {
   sitting: string | null
   title: string
   lawText: string | null
+  /** How the Landtag voted, by Klub (`stmkVoteOf`); null where the head says it in a form not read. */
+  vote: string | null
+}
+
+/**
+ * The Klubs as the Beschlüsse of the Landtag Steiermark name them in a vote
+ * („mit den Stimmen von FPÖ, ÖVP und Grüne"; EZ 1409/6, 07.07.2026) — the
+ * six of the XIX. period, the plural of the Grünen beside the form read.
+ */
+const STMK_VOTE_KLUBS: ReadonlySet<string> = new Set(['FPÖ', 'ÖVP', 'SPÖ', 'KPÖ', 'NEOS', 'Grüne', 'Grünen'])
+
+/*
+ * The words of a part of the law a split vote names („hinsichtlich Artikel 1
+ * Novellierungsanordnung 11, 26 und 27 sowie Artikel 2 …", „hinsichtlich der
+ * restlichen Novellierungsanordnungen"): articles, Ziffern and Paragraphs by
+ * number, and the words between. Nothing else, so no name passes.
+ */
+const STMK_PART_WORD = /^(?:Artikel|Art\.|Novellierungsanordnung(?:en)?|Ziffer(?:n)?|Z|§§?|Abs\.|der|die|des|den|restlichen|übrigen|und|sowie|bis|\d+[a-z]?|[IVXLC]+)$/
+
+/** „FPÖ, ÖVP und Grüne" → the same, each a Klub (`STMK_VOTE_KLUBS`); null where any is not. */
+function stmkKlubsOf(list: string): string | null {
+  const klubs = list.trim().split(/\s*,\s*|\s+und\s+/)
+  if (!klubs.length || !klubs.every((k) => STMK_VOTE_KLUBS.has(k))) return null
+  return klubs.length === 1 ? klubs[0]! : `${klubs.slice(0, -1).join(', ')} und ${klubs.at(-1)}`
+}
+
+/** One „Der Beschluss wurde … angenommen." of the head → its vote in the Beschluss's words; null where it is not of a form read. */
+function stmkVotePartOf(body: string): string | null {
+  const m = /^(?:[-–]\s*hinsichtlich\s+(.+?)\s*[-–]\s*)?(?:(einstimmig)|mehrheitlich\s*\(\s*mit den Stimmen von\s+(.+?)\s*\))$/.exec(body.trim())
+  if (!m) return null
+  const part = m[1] ? m[1].split(/\s+/).map((w) => w.replace(/,$/, '')) : []
+  if (!part.every((w) => STMK_PART_WORD.test(w))) return null
+  const klubs = m[3] === undefined ? null : stmkKlubsOf(m[3])
+  if (!m[2] && !klubs) return null
+  const vote = m[2] ? 'einstimmig' : `mehrheitlich (mit den Stimmen von ${klubs})`
+  return m[1] ? `hinsichtlich ${m[1].replace(/\s+/g, ' ')} ${vote}` : vote
+}
+
+/**
+ * The vote in a Beschluss's head (17.12.2026), by Klub as the head names it:
+ * „Der Beschluss wurde einstimmig angenommen." (EZ 363/3) → „Einstimmig";
+ * „Der Beschluss wurde mehrheitlich (mit den Stimmen von FPÖ und ÖVP)
+ * angenommen." → „Mehrheitlich (mit den Stimmen von FPÖ und ÖVP)"; a split
+ * vote, one sentence per part of the law („Der Beschluss wurde – hinsichtlich
+ * Artikel 1 Novellierungsanordnung 11, 26 und 27 … – mehrheitlich (…)
+ * angenommen. Der Beschluss wurde – hinsichtlich der restlichen
+ * Novellierungsanordnungen – mehrheitlich (…) angenommen.", EZ 1409/6) →
+ * the parts joined by „; ", as Oberösterreich's record keeps its split
+ * votes. FAIL-SAFE: every such sentence must be of these forms, its Klubs
+ * among `STMK_VOTE_KLUBS` and its part of the law in `STMK_PART_WORD`, and
+ * no word of a vote may stand outside them; else null, and the page says
+ * it did not read the vote (`landVoteGapDe`), never a guess and never a
+ * person's name.
+ */
+export function stmkVoteOf(head: string): string | null {
+  const sentences = [...head.matchAll(/Der Beschluss wurde\s+(.+?)\s+angenommen\s*\./g)]
+  if (!sentences.length) return null
+  const parts = sentences.map((m) => stmkVotePartOf(m[1]!))
+  if (parts.some((p) => p === null)) return null
+  const rest = head.replace(/Der Beschluss wurde\s+(.+?)\s+angenommen\s*\./g, ' ')
+  if (/einstimmig|mehrheitlich|mehrstimmig|Stimme|abgelehnt|angenommen/i.test(rest)) return null
+  const vote = parts.join('; ')
+  return vote.charAt(0).toUpperCase() + vote.slice(1)
 }
 
 /**
  * A Beschluss's answer. Its head stands in `attachmentProposal`, HTML:
  * „EZ/OZ 1409/6 · Landtagsbeschluss Nr. 477 · 20. Landtagssitzung, XIX.
- * Gesetzgebungsperiode, Dienstag, 07.07.2026". The vote stands there too;
- * it is not read (`landVoteGapDe`).
+ * Gesetzgebungsperiode, Dienstag, 07.07.2026", and after the law's title
+ * the vote (`stmkVoteOf`).
  */
 export function parseStmkBeschluss(json: unknown, ref: string, period: StmkPeriod): StmkBeschluss {
   if (!isRecord(json) || json.uuid !== ref || typeOf(json) !== 'BESCHLUSS') throw new LandSourceError('stmk', `kein Beschluss: ${ref}`)
-  const head = typeof json.attachmentProposal === 'string' ? clean(json.attachmentProposal.replace(/<[^>]+>/g, ' ').replace(/&nbsp;/g, ' ')) : ''
+  const head = typeof json.attachmentProposal === 'string' ? clean(decodeEntities(json.attachmentProposal.replace(/<[^>]+>/g, ' '))) : ''
   const sitting = /(\d{1,3}\.\s*Landtagssitzung)\b/.exec(head)
   const sittingDay = sitting ? /(\d{2}\.\d{2}\.\d{4})/.exec(head.slice(sitting.index))?.[1] : undefined
   return {
@@ -262,6 +335,7 @@ export function parseStmkBeschluss(json: unknown, ref: string, period: StmkPerio
     sitting: sitting ? sitting[1]!.replace(/\s+/g, ' ') : null,
     title: typeof json.subject === 'string' ? clean(json.subject) : '',
     lawText: lawTextLabel(json),
+    vote: stmkVoteOf(head),
   }
 }
 
@@ -304,25 +378,47 @@ export interface StmkLandtagReads {
   vorlage: (period: StmkPeriod, ref: string) => Promise<StmkVorlage>
 }
 
+/** Which read of the index failed: a period's search, or one document's answer. */
+export type StmkIndexRead = 'search' | 'document'
+
+/**
+ * Whether a read failed for the one document alone, so the index is built
+ * without it and counts it (`missing`): PALLAST answered 404 or 410 for
+ * it, its answer was too large, or the gate refused it (not the document
+ * asked for, not of its type). Anything else is the site's state and fails
+ * the whole index, to be read again: a period's search, a block (403, the
+ * pacer's pause), a full queue, a timeout, a dropped network, and an
+ * answer that is no JSON — an error page or a bot check
+ * (`StmkNotJsonError`). Without its own documents a draft may lack its
+ * Vorlage or a neighbour in its Akt; without a search, every draft would.
+ */
+export function stmkSkipsRead(err: unknown, read: StmkIndexRead): boolean {
+  if (read !== 'document') return false
+  if (err instanceof UpstreamHttpError) return err.status === 404 || err.status === 410
+  if (err instanceof UpstreamTooLargeError) return true
+  return err instanceof LandSourceError && !(err instanceof StmkNotJsonError)
+}
+
 /**
  * Every Begutachtung and every law's Vorlage of the periods, one read at a
  * time: at PALLAST's pace a second read in flight only waits, and a long
- * fill must leave room in the queue for a reader's page.
+ * fill must leave room in the queue for a reader's page. A read `skip`
+ * allows is left out and counted in `missing` (production: `stmkSkipsRead`;
+ * the harness: what is not on its disk yet).
  */
 export async function stmkLandtagIndexOf(
   reads: StmkLandtagReads,
   periods: readonly StmkPeriod[],
-  /** The measurement only (`scripts/harness/stmkChain.ts`): a read it may leave out, counted in `missing`. Production leaves out nothing. */
-  skip: (err: unknown) => boolean = () => false,
+  skip: (err: unknown, read: StmkIndexRead) => boolean = stmkSkipsRead,
 ): Promise<StmkLandtagIndex & { missing: number }> {
   const entwuerfe: StmkEntwurf[] = []
   const vorlagen: StmkVorlage[] = []
   let missing = 0
-  const each = async <T>(read: () => Promise<T>, into: T[]) => {
+  const each = async <T>(what: StmkIndexRead, read: () => Promise<T>, into: T[]) => {
     try {
       into.push(await read())
     } catch (err) {
-      if (!skip(err)) throw err
+      if (!skip(err, what)) throw err
       missing++
     }
   }
@@ -330,27 +426,21 @@ export async function stmkLandtagIndexOf(
     const rows: Partial<Record<StmkLandtagType, StmkLandtagRow[]>> = {}
     for (const type of ['BEGUTACHTUNGSVERFAHREN', 'REGIERUNGSVORLAGE'] as const) {
       const got: StmkLandtagRow[][] = []
-      await each(() => reads.rows(period, type), got)
+      await each('search', () => reads.rows(period, type), got)
       rows[type] = got[0] ?? []
     }
-    for (const row of rows.BEGUTACHTUNGSVERFAHREN!) await each(() => reads.entwurf(period, row.ref), entwuerfe)
-    for (const row of rows.REGIERUNGSVORLAGE!.filter(isLawVorlageRow)) await each(() => reads.vorlage(period, row.ref), vorlagen)
+    for (const row of rows.BEGUTACHTUNGSVERFAHREN!) await each('document', () => reads.entwurf(period, row.ref), entwuerfe)
+    for (const row of rows.REGIERUNGSVORLAGE!.filter(isLawVorlageRow)) await each('document', () => reads.vorlage(period, row.ref), vorlagen)
   }
   return { entwuerfe, vorlagen, missing }
 }
 
 /**
- * A title as the title route compares it (`stmkVorlageOf`): no „Entwurf
- * eine[rs]" lead (nor its misspelling „Enwurf"), the law's name out of the
- * genitive at the start („Gesetzes" → „Gesetz", „Landesgesetzes" →
- * „Landesgesetz"), a four-digit year glued to its word set apart
- * („Jagdgesetz1986"), lower case, every run of other signs one space.
+ * A title as the title route compares it (`stmkVorlageOf`): read as the
+ * law's (`stmkLawTitle`), lower case, every run of other signs one space.
  */
 export function stmkTitleKey(title: string): string {
-  return title
-    .replace(/^\s*\p{L}*wurf\s+eine[rs]?\s+/iu, '')
-    .replace(/^(\p{L}*gesetz)es\b/iu, '$1')
-    .replace(/(\p{L})(\d{4})(?!\d)/gu, '$1 $2')
+  return stmkLawTitle(title)
     .toLowerCase()
     .replace(/[^\p{L}\p{N}]+/gu, ' ')
     .trim()
@@ -370,6 +460,8 @@ export type StmkVorlageFind =
   | { state: 'keine' }
   /** The draft carries no Geschäftszahl the Akt route reads, and the title route found nothing. */
   | { state: 'ohne-gz' }
+  /** The day the Begutachtung began is not read: both routes start from it, so neither searched. */
+  | { state: 'ohne-beginn' }
 
 type Draft = { ref: string; gz: string | null; startedAt: string | null; title: string }
 /** One route's answer: a Vorlage, several equally good, or none. */
@@ -377,6 +469,43 @@ type RouteAnswer = StmkVorlage | StmkVorlage[] | null
 
 const DAY = 24 * 60 * 60 * 1000
 const daysBetween = (a: string, b: string) => (Date.parse(b) - Date.parse(a)) / DAY
+
+/** A function of a string, each answer worked out once. */
+function memo<T>(of: (s: string) => T): (s: string) => T {
+  const known = new Map<string, T>()
+  return (s) => {
+    if (!known.has(s)) known.set(s, of(s))
+    return known.get(s)!
+  }
+}
+
+/**
+ * The index as the match reads it, worked out once (`prepare`): each
+ * title's key and words, each Geschäftszahl's Akten, and which Vorlage each
+ * Begutachtung's title route takes alone, which no other draft's Akt route
+ * may take (`byAkt`). Every draft's find over the full index took 16 to
+ * 25 ms so (213 Begutachtungen, 289 Vorlagen, 17.12.2026).
+ */
+interface Prepared {
+  index: StmkLandtagIndex
+  key: (title: string) => string
+  words: (title: string) => Set<string>
+  akten: (gz: string | null) => Set<string>
+  /** Per Vorlage, the Begutachtungen whose title route takes it. */
+  claims: Map<string, Set<string>>
+}
+
+function prepare(index: StmkLandtagIndex): Prepared {
+  const akten = memo((gz) => new Set(stmkAkten(gz).map((a) => a.akt)))
+  const p: Prepared = { index, key: memo(stmkTitleKey), words: memo(stmkTitleWords), akten: (gz) => akten(gz ?? ''), claims: new Map() }
+  for (const e of index.entwuerfe) {
+    const v = e.startedAt ? byTitle(e, p) : null
+    if (v && !Array.isArray(v)) p.claims.set(v.ref, new Set([...(p.claims.get(v.ref) ?? []), e.ref]))
+  }
+  return p
+}
+
+const checkOf = (p: Prepared, a: string, b: string): StmkTitleCheck => titleCheckOf(p.words(a), p.words(b))
 
 /** The earliest of the Vorlagen by the day they were filed; several of that day are all returned. */
 function earliest(vorlagen: readonly StmkVorlage[]): RouteAnswer {
@@ -392,50 +521,34 @@ function earliest(vorlagen: readonly StmkVorlage[]): RouteAnswer {
  * began: that one's it is (a Begutachtung held twice, ABT10-110898/2017-22
  * and -32, one Vorlage EZ 1923/1).
  */
-function byTitle(draft: Draft, index: StmkLandtagIndex): RouteAnswer {
-  const key = stmkTitleKey(draft.title)
+function byTitle(draft: Draft, p: Prepared): RouteAnswer {
+  const key = p.key(draft.title)
   const start = draft.startedAt!
-  const again = index.entwuerfe.filter((e) => e.ref !== draft.ref && e.startedAt !== null && e.startedAt > start && stmkTitleKey(e.title) === key)
-  return earliest(index.vorlagen.filter((v) => v.submittedAt && v.submittedAt > start && daysBetween(start, v.submittedAt) <= STMK_TITLE_ROUTE_DAYS &&
-    stmkTitleKey(v.title) === key && !again.some((e) => e.startedAt! < v.submittedAt!)))
-}
-
-/** Per index, which Vorlage each Begutachtung's title route takes alone: no other draft's Akt route may take it (`byAkt`). */
-const claimsOf = new WeakMap<StmkLandtagIndex, Map<string, Set<string>>>()
-function titleClaims(index: StmkLandtagIndex): Map<string, Set<string>> {
-  let claims = claimsOf.get(index)
-  if (!claims) {
-    claims = new Map()
-    for (const e of index.entwuerfe) {
-      const v = e.startedAt ? byTitle(e, index) : null
-      if (v && !Array.isArray(v)) claims.set(v.ref, new Set([...(claims.get(v.ref) ?? []), e.ref]))
-    }
-    claimsOf.set(index, claims)
-  }
-  return claims
+  const again = p.index.entwuerfe.filter((e) => e.ref !== draft.ref && e.startedAt !== null && e.startedAt > start && p.key(e.title) === key)
+  return earliest(p.index.vorlagen.filter((v) => v.submittedAt && v.submittedAt > start && daysBetween(start, v.submittedAt) <= STMK_TITLE_ROUTE_DAYS &&
+    p.key(v.title) === key && !again.some((e) => e.startedAt! < v.submittedAt!)))
 }
 
 const GRADE: Record<StmkTitleCheck, number> = { gleich: 2, aehnlich: 1, fremd: 0 }
 
-/** Whether `v` is a candidate of `d` by its Akt: a shared Akt, filed after `d` began, a title not foreign, no other Begutachtung of the Akt begun between. */
-function aktCandidate(d: Draft, v: StmkVorlage, entwuerfe: readonly StmkEntwurf[]): boolean {
-  if (!d.startedAt || !v.submittedAt || v.submittedAt <= d.startedAt || stmkTitleCheck(d.title, v.title) === 'fremd') return false
-  const own = new Set(stmkAkten(d.gz).map((a) => a.akt))
-  const shared = stmkAkten(v.gz).map((a) => a.akt).filter((akt) => own.has(akt))
-  return shared.some((akt) => !entwuerfe.some((e) => e.ref !== d.ref && e.startedAt !== null &&
-    e.startedAt > d.startedAt! && e.startedAt < v.submittedAt! &&
-    stmkAkten(e.gz).some((a) => a.akt === akt)))
+/** Whether `v` is a candidate of `d` by its Akt: filed after `d` began, a shared Akt, a title not foreign, no other Begutachtung of the Akt begun between. */
+function aktCandidate(d: Draft, v: StmkVorlage, p: Prepared): boolean {
+  if (!d.startedAt || !v.submittedAt || v.submittedAt <= d.startedAt) return false
+  const own = p.akten(d.gz)
+  const shared = [...p.akten(v.gz)].filter((akt) => own.has(akt))
+  if (!shared.length || checkOf(p, d.title, v.title) === 'fremd') return false
+  return shared.some((akt) => !p.index.entwuerfe.some((e) => e.ref !== d.ref && e.startedAt !== null &&
+    e.startedAt > d.startedAt! && e.startedAt < v.submittedAt! && p.akten(e.gz).has(akt)))
 }
 
-function byAkt(draft: Draft, index: StmkLandtagIndex): RouteAnswer {
-  const claims = titleClaims(index)
-  const mine = index.vorlagen.filter((v) => {
-    if (!aktCandidate(draft, v, index.entwuerfe)) return false
+function byAkt(draft: Draft, p: Prepared): RouteAnswer {
+  const mine = p.index.vorlagen.filter((v) => {
+    if (!aktCandidate(draft, v, p)) return false
     // Another Begutachtung's by its very title (Ehrenzeichen ABT03VD-1006/2013-72's EZ 2918/1 is not -89's).
-    if ([...(claims.get(v.ref) ?? [])].some((ref) => ref !== draft.ref)) return false
+    if ([...(p.claims.get(v.ref) ?? [])].some((ref) => ref !== draft.ref)) return false
     // A sibling Begutachtung that is the same Vorlage's candidate takes it where its title grades better; alike, neither does.
-    const grade = GRADE[stmkTitleCheck(draft.title, v.title)]
-    return !index.entwuerfe.some((e) => e.ref !== draft.ref && aktCandidate(e, v, index.entwuerfe) && GRADE[stmkTitleCheck(e.title, v.title)] >= grade)
+    const grade = GRADE[checkOf(p, draft.title, v.title)]
+    return !p.index.entwuerfe.some((e) => e.ref !== draft.ref && aktCandidate(e, v, p) && GRADE[checkOf(p, e.title, v.title)] >= grade)
   })
   return earliest(mine)
 }
@@ -443,11 +556,12 @@ function byAkt(draft: Draft, index: StmkLandtagIndex): RouteAnswer {
 const nameOf = (v: StmkVorlage) => stmkEzOz(v) ?? v.title
 
 /** The draft's Vorlage, by the two routes of the module's head. */
-export function stmkVorlageOf(draft: Draft, index: StmkLandtagIndex): StmkVorlageFind {
-  if (!draft.startedAt) return { state: 'keine' }
-  const titel = byTitle(draft, index)
-  const akt = stmkAkten(draft.gz).length ? byAkt(draft, index) : null
-  const found = (vorlage: StmkVorlage, route: StmkMatchRoute): StmkVorlageFind => ({ state: 'gefunden', vorlage, check: stmkTitleCheck(draft.title, vorlage.title), route })
+function vorlageOf(draft: Draft, p: Prepared): StmkVorlageFind {
+  if (!draft.startedAt) return { state: 'ohne-beginn' }
+  const hasAkt = p.akten(draft.gz).size > 0
+  const titel = byTitle(draft, p)
+  const akt = hasAkt ? byAkt(draft, p) : null
+  const found = (vorlage: StmkVorlage, route: StmkMatchRoute): StmkVorlageFind => ({ state: 'gefunden', vorlage, check: checkOf(p, draft.title, vorlage.title), route })
   const single = (a: RouteAnswer) => (a && !Array.isArray(a) ? a : null)
   const t = single(titel)
   const k = single(akt)
@@ -459,7 +573,29 @@ export function stmkVorlageOf(draft: Draft, index: StmkLandtagIndex): StmkVorlag
   if (k) return found(k, 'akt')
   const tied = [...(Array.isArray(titel) ? titel : []), ...(Array.isArray(akt) ? akt : [])]
   if (tied.length) return { state: 'mehrdeutig', names: [...new Map(tied.map((v) => [v.ref, nameOf(v)])).values()] }
-  return stmkAkten(draft.gz).length ? { state: 'keine' } : { state: 'ohne-gz' }
+  return hasAkt ? { state: 'keine' } : { state: 'ohne-gz' }
+}
+
+/** One draft's Vorlage over the index. For every draft of the index at once, `stmkVorlageFinds`: this works the index out anew. */
+export function stmkVorlageOf(draft: Draft, index: StmkLandtagIndex): StmkVorlageFind {
+  return vorlageOf(draft, prepare(index))
+}
+
+/** A Begutachtung's key among the finds: its period's key and its UUID. */
+export function stmkEntwurfKey(d: { period: string; ref: string }): string {
+  return `${d.period}|${d.ref}`
+}
+
+/** The index with every Begutachtung's find (`stmkVorlageFinds`): what the lists and the pages look up. */
+export interface StmkLandtagMatch extends StmkLandtagIndex {
+  /** By `stmkEntwurfKey`. */
+  finds: Record<string, StmkVorlageFind>
+}
+
+/** Every Begutachtung's Vorlage, the index worked out once for all of them. */
+export function stmkVorlageFinds(index: StmkLandtagIndex): Record<string, StmkVorlageFind> {
+  const p = prepare(index)
+  return Object.fromEntries(index.entwuerfe.map((e) => [stmkEntwurfKey(e), vorlageOf(e, p)]))
 }
 
 /**
@@ -491,33 +627,35 @@ function pageOf(d: { ref: string; period: string }, periods: readonly StmkPeriod
 
 /**
  * Where the join stopped short, said at the station it stopped at
- * (`LandDraftDetail.chainGap`): the Vorlage not found, not one, or not
- * asked for; the Beschluss likewise. Lead words by whose gap it is: the
- * search that failed „Gerade nicht abrufbar", our join that decided
- * nothing „Nicht lesbar" (as `vorlageNotFound`).
+ * (`LandDraftDetail.chainGap`): the Vorlage not found, not one, not
+ * searched or not asked for; the Beschluss likewise. Lead words by whose
+ * gap it is: the search that failed „Gerade nicht abrufbar", our join that
+ * decided nothing (several fit, or a fact it starts from is not read)
+ * „Nicht lesbar" (as `vorlageNotFound`). A pure miss (`rvNotFound`,
+ * `beschlussNotFound`, kind `notFound`) is a state of our search, no gap
+ * (maintainer, 17.12.2026): it takes no lead word, as the rail's „kein
+ * Beschluss gefunden", and the page sets it as plain text.
  */
 export const STMK_CHAIN_GAP_DE = {
   rvUnavailable: gapDe('unavailable', 'die Regierungsvorlagen des Landtags, unter denen der Monitor die zu diesem Entwurf sucht. Er liest sie nach und nach ein.'),
-  rvNotFound: gapDe('unreadable', 'Eine Regierungsvorlage zu diesem Entwurf fand der Monitor im Landtag nicht. Er sucht sie über die Geschäftszahl und den Titel des Entwurfs; eine Vorlage unter anderer Geschäftszahl und anderem Titel findet er nicht.'),
+  rvNotFound: 'Keine gefunden. Der Monitor sucht die Regierungsvorlage über Geschäftszahl und Titel des Entwurfs; eine unter anderer Geschäftszahl und anderem Titel findet er nicht.',
   rvNoGz: gapDe('unreadable', 'Eine Regierungsvorlage zu diesem Entwurf fand der Monitor über seinen Titel nicht, und seine Geschäftszahl, über die er sie sonst sucht, kann er nicht lesen.'),
+  rvNoStart: gapDe('unreadable', 'Wann die Begutachtung dieses Entwurfs begann, kann der Monitor nicht lesen; ohne diesen Tag sucht er die Regierungsvorlage nicht.'),
   rvAmbiguous: (names: readonly string[]) => gapDe('unreadable', `Zu diesem Entwurf passen ${names.length} Regierungsvorlagen des Landtags (${names.join(', ')}); welche ihn umsetzt, entscheidet der Monitor nicht.`),
   beschlussUnavailable: gapDe('unavailable', 'die Beschlüsse des Landtags, unter denen der Monitor den zu dieser Vorlage sucht.'),
-  beschlussNotFound: gapDe('unreadable', 'Einen Beschluss des Landtags zu dieser Vorlage fand der Monitor unter ihrer Einlagezahl nicht; ob der Landtag sie noch berät, sagt er deshalb nicht.'),
+  beschlussNotFound: 'Keiner gefunden. Der Monitor sucht den Beschluss des Landtags unter der Einlagezahl der Vorlage; ob der Landtag sie noch berät, sagt er deshalb nicht.',
   beschlussAmbiguous: (n: number) => gapDe('unreadable', `Unter der Einlagezahl dieser Vorlage stehen ${n} Beschlüsse des Landtags zu ihrem Gesetz; welcher es beschließt, entscheidet der Monitor nicht.`),
 } as const
-
-/** Where the chain stopped, at which station (`LandDraftDetail.chainGap`). */
-export interface StmkChainGap {
-  station: 'rv' | 'parlament'
-  text: string
-}
 
 /** What the chain gives the draft's record. */
 export interface StmkChain {
   procedure: LandProcedureStep[]
-  stage: LandStage | 'unknown' | null
+  /** The furthest station the chain reached; null where it reached none. */
+  stage: LandStage | null
   landtag: LandLandtag | null
-  gap: StmkChainGap | null
+  gap: LandChainGap | null
+  /** A Beschluss found, and the Landesgesetzblatt's index it dates a law in could not be read. */
+  lgblUnread: boolean
 }
 
 /**
@@ -531,29 +669,42 @@ export function stmkVorlageStage(v: StmkVorlage): LandStage {
 }
 
 /**
+ * The draft with the chain's stage laid on the title search's
+ * (`withLgblSearch`) — one rule for a list's row and the draft's page: the
+ * later of the two, never an earlier stage over a later. The chain's
+ * stage stands where the title search found no Kundmachung, and over the
+ * title search's only where it is itself the Kundmachung, dated by the
+ * Beschluss (`certainBy: 'beschluss'`): a Vorlage or a Beschluss is
+ * earlier than any Kundmachung, and most matched drafts are law already.
+ * Where the chain could not read the Landesgesetzblatt its Beschluss
+ * dates (`lgblUnread`), the draft says so (`lgblSearch`).
+ */
+export function stmkStageOn<D extends LandConsultation>(draft: D, chain: Pick<StmkChain, 'stage' | 'lgblUnread'>): D {
+  const s = chain.stage
+  if (!s) return draft
+  const byBeschluss = s.station === 'bgbl' && s.certainBy === 'beschluss'
+  if (!byBeschluss && draft.stage !== undefined && draft.stage !== null) return draft
+  return { ...draft, stage: s, ...(chain.lgblUnread ? { lgblSearch: 'nicht-abrufbar' as const } : {}) }
+}
+
+/**
  * A list's rows with the stage the chain's index gives them (17.12.2026):
- * where a closed Gesetzesentwurf's Vorlage is found (`stmkVorlageOf`) and
- * the row has no stage yet — the title search found no Kundmachung —, the
- * Vorlage's stage. The later of the two, never an earlier one over a later:
- * a row the title search gave its Landesgesetzblatt keeps it, as most
- * matched drafts are law already. No further than the Vorlage: the
- * Beschluss is read on the page only. Where the index decides nothing, or
- * holds no such draft, the row stays as it was.
+ * a closed Gesetzesentwurf whose Vorlage the index found (`finds`, by
+ * `stmkEntwurfKey`) takes the Vorlage's stage by `stmkStageOn`. No further
+ * than the Vorlage: the Beschluss is read on the page only. Where the
+ * index decides nothing, or holds no such draft, the row stays as it was.
  * `parts`: a row's period key and UUID from its id (`stmkPartsOf`).
  */
 export function stmkListStages<D extends LandConsultation>(
   rows: readonly D[],
-  index: StmkLandtagIndex,
+  finds: Readonly<Record<string, StmkVorlageFind>>,
   parts: (id: string) => { period: string; ref: string } | null,
 ): D[] {
-  const byRef = new Map(index.entwuerfe.map((e) => [`${e.period}|${e.ref}`, e]))
   return rows.map((row) => {
-    // A stage the row has is the title search's Kundmachung (or „unknown"): later than the Vorlage, or not ours to replace.
-    if (row.active || row.kind !== 'gesetz' || (row.stage !== undefined && row.stage !== null)) return row
+    if (row.active || row.kind !== 'gesetz') return row
     const p = parts(row.id)
-    const entwurf = p ? byRef.get(`${p.period}|${p.ref}`) : undefined
-    const find = entwurf ? stmkVorlageOf(entwurf, index) : null
-    return find?.state === 'gefunden' ? { ...row, stage: stmkVorlageStage(find.vorlage) } : row
+    const find = p ? finds[stmkEntwurfKey(p)] : undefined
+    return find?.state === 'gefunden' ? stmkStageOn(row, { stage: stmkVorlageStage(find.vorlage), lgblUnread: false }) : row
   })
 }
 
@@ -569,13 +720,7 @@ export function lgblOfBeschluss(date: string | null, title: string, index: reado
   if (!date) return null
   const words = stmkTitleWords(title)
   if (!words.size) return null
-  const hits = index.filter((e) => {
-    if (decidedAt(e) !== date) return false
-    const own = lgblWords(e.titel)
-    let shared = 0
-    for (const w of words) if (own.has(w)) shared++
-    return shared / words.size >= STMK_TITLE_SHARE
-  })
+  const hits = index.filter((e) => decidedAt(e) === date && wordShare(words, lgblWords(e.titel)) >= STMK_TITLE_SHARE)
   return hits.length === 1 ? hits[0]! : null
 }
 
@@ -595,11 +740,14 @@ export function stmkChainOf(
   periods: readonly StmkPeriod[],
   decidedAt: (e: LgblEntry) => string | null,
 ): StmkChain {
-  const none = (gap: StmkChainGap | null): StmkChain => ({ procedure: [], stage: null, landtag: null, gap })
-  if (!find) return none({ station: 'rv', text: STMK_CHAIN_GAP_DE.rvUnavailable })
-  if (find.state === 'mehrdeutig') return none({ station: 'rv', text: STMK_CHAIN_GAP_DE.rvAmbiguous(find.names) })
-  if (find.state === 'keine') return none({ station: 'rv', text: STMK_CHAIN_GAP_DE.rvNotFound })
-  if (find.state === 'ohne-gz') return none({ station: 'rv', text: STMK_CHAIN_GAP_DE.rvNoGz })
+  const gap = (station: LandChainGap['station'], kind: LandChainGapKind, text: string): LandChainGap => ({ station, kind, text })
+  const none = (g: LandChainGap): StmkChain => ({ procedure: [], stage: null, landtag: null, gap: g, lgblUnread: false })
+  if (!find) return none(gap('rv', 'unavailable', STMK_CHAIN_GAP_DE.rvUnavailable))
+  if (find.state === 'mehrdeutig') return none(gap('rv', 'ambiguous', STMK_CHAIN_GAP_DE.rvAmbiguous(find.names)))
+  if (find.state === 'keine') return none(gap('rv', 'notFound', STMK_CHAIN_GAP_DE.rvNotFound))
+  // The title route searched; the Akt route could not start: not a pure miss (`notFound`), so a gap.
+  if (find.state === 'ohne-gz') return none(gap('rv', 'notSearched', STMK_CHAIN_GAP_DE.rvNoGz))
+  if (find.state === 'ohne-beginn') return none(gap('rv', 'notSearched', STMK_CHAIN_GAP_DE.rvNoStart))
   const v = find.vorlage
   const name = stmkEzOz(v)
   const procedure: LandProcedureStep[] = [{
@@ -611,18 +759,18 @@ export function stmkChainOf(
     // Its Erläuterungen, a Beilage of the Vorlage: on the Vorlage's step, never among the draft's documents, which are the Land's.
     ...(v.explanations ? { explanations: { label: v.explanations, url: documentLink(pageOf(v, periods), v.explanations) } } : {}),
   }]
-  const rvStage = stmkVorlageStage(v)
-  if (beschlussRows === undefined) return { procedure, stage: rvStage, landtag: null, gap: { station: 'parlament', text: STMK_CHAIN_GAP_DE.beschlussUnavailable } }
-  if (beschlussRows.length > 1) return { procedure, stage: rvStage, landtag: null, gap: { station: 'parlament', text: STMK_CHAIN_GAP_DE.beschlussAmbiguous(beschlussRows.length) } }
-  if (!beschlussRows.length) return { procedure, stage: rvStage, landtag: null, gap: { station: 'parlament', text: STMK_CHAIN_GAP_DE.beschlussNotFound } }
-  if (!beschluss) return { procedure, stage: rvStage, landtag: null, gap: { station: 'parlament', text: STMK_CHAIN_GAP_DE.beschlussUnavailable } }
+  const atVorlage = (g: LandChainGap): StmkChain => ({ procedure, stage: stmkVorlageStage(v), landtag: null, gap: g, lgblUnread: false })
+  if (beschlussRows === undefined) return atVorlage(gap('parlament', 'unavailable', STMK_CHAIN_GAP_DE.beschlussUnavailable))
+  if (beschlussRows.length > 1) return atVorlage(gap('parlament', 'ambiguous', STMK_CHAIN_GAP_DE.beschlussAmbiguous(beschlussRows.length)))
+  if (!beschlussRows.length) return atVorlage(gap('parlament', 'notFound', STMK_CHAIN_GAP_DE.beschlussNotFound))
+  if (!beschluss) return atVorlage(gap('parlament', 'unavailable', STMK_CHAIN_GAP_DE.beschlussUnavailable))
   const b = beschluss
   const head = [b.number ? `Landtagsbeschluss Nr. ${b.number}` : 'Landtagsbeschluss', b.sitting].filter(Boolean).join(', ')
   procedure.push({ date: b.date, label: head, url: b.lawText ? documentLink(pageOf(b, periods), b.lawText) : null, station: 'parlament' })
   const lgbl = index ? lgblOfBeschluss(b.date, v.title, index, decidedAt) : null
-  const stage: LandStage | 'unknown' = lgbl
+  // Without the Landesgesetzblatt's index the Beschluss still stands; the Kundmachung's row says it could not look (`lgblUnread`).
+  const stage: LandStage = lgbl
     ? { station: 'bgbl', label: 'Kundgemacht', detail: lgbl.nr, date: lgbl.datum, url: lgbl.url, via: 'suche', unique: true, certainBy: 'beschluss' }
-    // Without the Landesgesetzblatt's index a decided law may well be kundgemacht: unknown, not „im Landtag".
-    : index ? { station: 'parlament', label: 'Im Landtag beschlossen', detail: null, date: b.date, joined: true } : 'unknown'
-  return { procedure, stage, landtag: { committee: null, subcommittee: false, report: null, motions: [], decision: { date: b.date, vote: null } }, gap: null }
+    : { station: 'parlament', label: 'Im Landtag beschlossen', detail: null, date: b.date, joined: true }
+  return { procedure, stage, landtag: { committee: null, subcommittee: false, report: null, motions: [], decision: { date: b.date, vote: b.vote } }, gap: null, lgblUnread: index === null }
 }

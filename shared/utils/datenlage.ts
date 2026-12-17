@@ -538,10 +538,11 @@ const LAND_STATE: Record<LandCode, Record<CoverageRow, StateAndText>> = {
     // Vorlage's EZ (363/3, 1409/6). The tie is the monitor's, as Kärnten's (`stmkLandtag.ts`,
     // 17.12.2026): the hatch. Over all three periods the Akt holds for most but not all (the
     // Verfassungsdienst runs the Begutachtung under its own Akt), so the title is a second route:
-    // 175 of 213 found. On a draft's page only; the lists keep the title search
-    // (`LAND_FOLLOWED_STATIONS`). Until then `partialNone` (RIS's `Materialien`, only once
-    // promulgated: „Erhebung 04.12.2026" 1).
-    way: ['derived', 'Vorlage und Beschluss, über Titel und Geschäftszahl: die Vorlage trägt oft die der Begutachtung mit einer späteren Nummer; die Listen zeigen die Vorlage, wo sie kein Gesetzblatt finden, den Beschluss nur die Seite des Entwurfs'],
+    // 175 of 213 found. A list row without a Kundmachung of the title search takes the
+    // Vorlage from the index, read in the background (`stmkListStages`); the Beschluss is read
+    // on the draft's page only (`LAND_FOLLOWED_STATIONS`). Until then `partialNone` (RIS's
+    // `Materialien`, only once promulgated: „Erhebung 04.12.2026" 1).
+    way: ['derived', 'Vorlage und Beschluss, über Titel und Geschäftszahl: die Vorlage trägt oft die der Begutachtung mit einer späteren Nummer; die Listen zeigen die Vorlage, wo sie kein Gesetzblatt finden; den Beschluss zeigt nur die Seite des Entwurfs'],
     // Read 14.12.2026: the interface's draft answers carry no Gesetzblatt field (3 of 3);
     // matched by title. Since 17.12.2026 (`stmkLandtag.ts`, `lgblOfBeschluss`): where the chain
     // found the Landtag's Beschluss, the Landesgesetzblatt RIS dates to its day (`lawDecidedAt`:
@@ -748,13 +749,13 @@ const LAND_VOTE: Record<LandCode, StateAndText> = {
   // linked Vorlage link no report (`LAND_VOTE_GAP_DE`). Deputies without a Klub are named as the
   // report names them (`checkedVote`, since 08.12.2026; until then cut).
   sbg: ['published', 'aus dem Bericht des Ausschusses, den das RIS nach der Kundmachung beim Gesetz verlinkt: „einstimmig“ oder mit den Klubs'],
-  // landtagsregister.md, „Abstimmungen" (05.12.2026): the stenographic protocol on
-  // www.landtag.steiermark.at gives the vote on each Ausschuss's motion — „mit den Stimmen der
-  // FPÖ, NEOS, SPÖ, KPÖ und ÖVP die erforderliche Mehrheit gefunden", „Ich sehe die
-  // einstimmige Annahme" (sitting of 19.05.2026, two Regierungsvorlagen); once only „mit den
-  // Stimmen der beiden Regierungsparteien". The agendas link into PALLAST, which has not
-  // answered the monitor since 25.11.2026 (its web pages; the drafts are read through its REST interface since 07.12.2026).
-  stmk: ['publishedNone', 'das stenographische Protokoll der Sitzung nennt die Abstimmung über den Antrag des Ausschusses: „einstimmig“ oder mit den Klubs; gelesen an zwei Gesetzen einer Sitzung'],
+  // Since 17.12.2026 read (`stmkVoteOf`): the head of the Landtag's Beschluss in PALLAST, which
+  // the chain finds under the Vorlage's EZ (`stmkLandtag.ts`), gives the vote — „Der Beschluss
+  // wurde einstimmig angenommen." (EZ 363/3), „… mehrheitlich (mit den Stimmen von FPÖ und ÖVP)
+  // angenommen." per part of the law where the Landtag voted the parts apart (EZ 1409/6). On the
+  // draft's page only, as the Beschluss. Until then „publishedNone": landtagsregister.md,
+  // „Abstimmungen" (05.12.2026), the stenographic protocol gives it too.
+  stmk: ['published', 'im Beschluss des Landtags in PALLAST: „einstimmig“ oder mit den Klubs, die zustimmen, bei getrennter Abstimmung je Teil des Gesetzes; der Monitor liest sie, wo er den Beschluss zum Entwurf findet'],
   // `tirol.ts` (`tirolCommitteeVote`): the Landtagsevidenz gives the vote in the committee's
   // row only, 22 of 26 Gesetzesvorlagen in the cache; its plenary rows carry none (0 of 20).
   // The step is the plenary's vote, so the committee's is no part of it; the draft page shows

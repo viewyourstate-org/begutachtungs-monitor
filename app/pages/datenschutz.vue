@@ -289,11 +289,11 @@ const siteFeedback = isSiteFeedbackOn(useRuntimeConfig().public.siteFeedback)
         bis zu 30 Tage auf dem Server zwischengespeichert; Stellungnahmen
         sind nicht darunter. Dokumente der Länder, die der Monitor liest,
         hält der Server bis zu einem Tag im Arbeitsspeicher. Vom Landtag
-        Steiermark bleiben Titel, Daten und Dokumentnamen der Entwürfe
-        abgeschlossener Perioden als Datei auf dem Server, dazu ihre
-        Geschäftszahlen sowie Titel, Zahlen und Daten der Regierungsvorlagen
-        und Landtagsbeschlüsse dieser Perioden; aus der laufenden Periode die
-        Regierungsvorlagen für eine Woche; ebenfalls ohne Stellungnahmen. Einmal am Tag
+        Steiermark bleiben als Datei auf dem Server: aus abgeschlossenen
+        Perioden Titel, Daten, Geschäftszahlen und Dokumentnamen der
+        Entwürfe, Regierungsvorlagen und Landtagsbeschlüsse; aus der
+        laufenden Periode dasselbe von den Regierungsvorlagen, höchstens zwei
+        Wochen lang. Stellungnahmen sind nicht darunter. Einmal am Tag
         legt der Server außerdem zwei Kopien ab, aus denen keine Seite des
         Monitors liest: die Liste der Ministerialentwürfe des Parlaments, um
         zu messen, wie sich ihre Einträge ändern, und die Listen der Länder

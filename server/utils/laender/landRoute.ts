@@ -44,9 +44,11 @@ export function landDraftParams(event: H3Event): { land: LandCode; number: strin
 }
 
 /**
- * The draft's record, then `run` on it. 404 where the Land knows no such
- * number. `label` names the route in the warning (`[laender] <label>
- * <land>/<number>: …`); the draft's own route logs without one.
+ * The draft's record as its page reads it, the Land's own join with it
+ * (`readLandDraft` with `chain`: the page and the sections it loads), then
+ * `run` on it. 404 where the Land knows no such number. `label` names the
+ * route in the warning (`[laender] <label> <land>/<number>: …`); the
+ * draft's own route logs without one.
  */
 export async function withLandDraft<T>(
   land: LandCode,
@@ -55,7 +57,7 @@ export async function withLandDraft<T>(
   run: (detail: LandDraftDetail) => T | Promise<T>,
 ): Promise<T> {
   try {
-    const detail = await readLandDraft(land, number)
+    const detail = await readLandDraft(land, number, { chain: true })
     if (!detail) throw createError({ statusCode: 404, statusMessage: NO_DRAFT })
     return await run(detail)
   } catch (error) {

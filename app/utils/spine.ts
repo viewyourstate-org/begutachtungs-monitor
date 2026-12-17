@@ -42,7 +42,7 @@
  * the values are handed in rather than guessed or fetched here.
  */
 import { GAP_LEAD_DE, gapLabelDe } from '#shared/utils/gaps'
-import type { BgblOutcome, BundesratDecisionKind, BundesratObjection, DraftDetail, EnactmentInfo, LandCode, LandConsultation, LandLaw, LandProcedureStep, LandTextStation, LawStationId, PlenaryAmendments, RecordedVote, RisConsultation, VorlageDetail } from '#shared/types'
+import type { BgblOutcome, BundesratDecisionKind, BundesratObjection, DraftDetail, EnactmentInfo, LandChainGap, LandCode, LandConsultation, LandLaw, LandProcedureStep, LandTextStation, LawStationId, PlenaryAmendments, RecordedVote, RisConsultation, VorlageDetail } from '#shared/types'
 import { carriesDraft, routeWordDe } from '#shared/utils/motionPath'
 import { isMiterledigt, mergedDe, mergedWithCitation } from '#shared/utils/miterledigung'
 import { bgblShort, formatDateDe, formatNumberDe, fristEndedDe, spanInDays, todayIso } from '#shared/utils/format'
@@ -132,6 +132,13 @@ export interface Station {
    * enters at „Parlament".
    */
   trail?: 'not-walked' | 'unknown'
+  /**
+   * Only on the current row of a Land's draft where the monitor's own join
+   * stopped (`LandStage.joined`, Kärnten and Steiermark): what lies past it
+   * was not found, not pending, so the rows behind it say nothing — not
+   * even „ausstehend" to a screen reader (`railSpeech`).
+   */
+  joinEnd?: true
 }
 
 /**
@@ -1903,7 +1910,10 @@ function searchedRow(
  * Stellungnahmen; null where the Land publishes none or its page could not
  * be read — then the row says nothing rather than „keine". `bundleCount` the
  * Land's files that bundle Stellungnahmen (`LandDraftDetail.statementBundles`,
- * 14.12.2026): named beside the count, never added to it.
+ * 14.12.2026): named beside the count, never added to it. `chainGap` where
+ * the monitor's own join stopped (`LandDraftDetail.chainGap`, Steiermark):
+ * the Landtag's row says whether its search did not answer, found several
+ * or found none.
  */
 export function landStations(
   d: Pick<LandConsultation, 'land' | 'active' | 'startedAt' | 'deadline' | 'stage' | 'lgblSearch' | 'lgblRefuted' | 'fristUnknown'>,
@@ -1911,6 +1921,7 @@ export function landStations(
   steps: readonly LandProcedureStep[] | null = null,
   comparisons: readonly (readonly [LandTextStation, LandTextStation])[] = [],
   bundleCount = 0,
+  chainGap: LandChainGap | null = null,
 ): Station[] {
   const bundles = bundleCount === 1 ? '1 Sammeldatei' : `${formatNumberDe(bundleCount)} Sammeldateien`
   const count = statementCount === null
@@ -1967,16 +1978,26 @@ export function landStations(
     }
     return kept(id === s?.station ? s.detail : null, date ? formatDateDe(date) : null)
   }
-  const after = (id: StationId): Pick<Station, 'state' | 'facts' | 'source'> => {
+  const after = (id: StationId): Pick<Station, 'state' | 'facts' | 'source' | 'joinEnd'> => {
     const i = order.indexOf(id)
     if (i <= reached) return { state: 'done', facts: reachedFacts(id) }
     if (d.active || i > reached + 1) return { state: 'open', facts: [] }
-    // After a station of our own join (`joined`, Kärnten): what the join and
-    // the search did not find, said as theirs — as `searchedRow` says it.
+    // After a station of our own join (`joined`, Kärnten, Steiermark): what
+    // the join and the search did not find, said as theirs — as
+    // `searchedRow` says it; a search that did not answer, or found several,
+    // is no miss.
     if (s && s.joined) {
-      return id === 'bgbl'
-        ? { state: 'current', facts: ['keine Kundmachung gefunden'], source: { lead: 'unsere Suche findet nicht jede –', href: risLgblSearchUrl(d.land), label: 'im RIS nachsehen' } }
-        : { state: 'current', facts: ['kein Beschluss gefunden'] }
+      if (id === 'bgbl') {
+        const ris = { href: risLgblSearchUrl(d.land), label: 'im RIS nachsehen' }
+        return d.lgblSearch === 'nicht-abrufbar'
+          ? { state: 'current', joinEnd: true, facts: [gapLabelDe('Stand', 'unavailable')], source: { lead: null, ...ris } }
+          : { state: 'current', joinEnd: true, facts: ['keine Kundmachung gefunden'], source: { lead: 'unsere Suche findet nicht jede –', ...ris } }
+      }
+      const gap = chainGap?.station === 'parlament' ? chainGap.kind : null
+      const fact = gap === 'unavailable'
+        ? gapLabelDe('Beschluss', 'unavailable')
+        : gap === 'ambiguous' ? 'mehrere Beschlüsse, keiner zugeordnet' : 'kein Beschluss gefunden'
+      return { state: 'current', joinEnd: true, facts: [fact] }
     }
     // The next station after the last one reached: where the text is now.
     return {
@@ -2017,7 +2038,7 @@ export function landStations(
 /** What one row of the rail says: its visible facts, and the word only a
  *  screen reader hears where it shows none. */
 export interface RailSpeech {
-  /** Behind a station the text has not reached, so it shows nothing. */
+  /** Behind a station the text has not reached, or past where the monitor's own join stopped (`joinEnd`), so it shows nothing. */
   silent: boolean
   /** The visible facts, one array per line (`Station.factLines`); empty
    *  where the row shows none. */
@@ -2041,16 +2062,23 @@ export interface RailSpeech {
  * Bundesgesetzblatt row showed nothing and announced „ausstehend" while the
  * Parlament row above it said „seit … nicht kundgemacht" — the screen
  * reader heard a promise the page had withdrawn.
+ *
+ * Past the row where the monitor's own join stopped (`joinEnd`, a Land's
+ * „kein Beschluss gefunden"), a row says nothing, to the eye and to the ear:
+ * what did not come is not found, never pending. Until 17.12.2026 the
+ * Landesgesetzblatt row there announced „ausstehend".
  */
 export function railSpeech(list: readonly Station[]): RailSpeech[] {
   const reached = (s: Station) => s.state === 'done' || s.state === 'current'
   return list.map((s, i) => {
-    const silent = !reached(s) && list.slice(0, i).some((earlier) => !reached(earlier) && !earlier.trail)
+    const before = list.slice(0, i)
+    const pastJoin = !reached(s) && before.some((earlier) => earlier.joinEnd)
+    const silent = pastJoin || (!reached(s) && before.some((earlier) => !reached(earlier) && !earlier.trail))
     const lines = silent ? [] : stationLines(s)
     return {
       silent,
       lines,
-      announce: lines.length ? null : s.state === 'open' ? 'ausstehend' : s.state === 'never' ? 'nicht erreicht' : null,
+      announce: lines.length || pastJoin ? null : s.state === 'open' ? 'ausstehend' : s.state === 'never' ? 'nicht erreicht' : null,
     }
   })
 }

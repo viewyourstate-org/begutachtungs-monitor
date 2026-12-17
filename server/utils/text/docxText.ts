@@ -21,7 +21,9 @@
  * (`w:sym`) is dropped: its character is a font's, not a letter.
  *
  * AUTOMATIC NUMBERING IS REFUSED. A paragraph Word numbers itself
- * (`w:numPr`, on the paragraph or its style) carries its number in
+ * (`w:numPr`, on the paragraph, on its style or a style that one is based
+ * on, `w:basedOn`; a paragraph without a style has the document's default
+ * paragraph style) carries its number in
  * `numbering.xml`, not in the text; read without it, „1. Im § 2 …" would
  * lose its „1." and the comparison would pair the wrong instructions. None
  * of the four documents read on 17.12.2026 numbers so — every „§ 9",
@@ -40,8 +42,8 @@ import { unzipSync } from 'fflate'
 const DOCUMENT = 'word/document.xml'
 const STYLES = 'word/styles.xml'
 
-/** A body larger than this is no law text (the largest read, 1409/1: 0.2 MB); refused before it is inflated. */
-export const DOCX_MAX_XML_BYTES = 40 * 1024 * 1024
+/** A part larger than this is no law text: twenty times the largest read (1409/1's body, 0.2 MB); refused before it is inflated. */
+export const DOCX_MAX_XML_BYTES = 4 * 1024 * 1024
 
 export class DocxUnreadableError extends Error {
   constructor(reason: string) {
@@ -55,13 +57,22 @@ export function isZip(bytes: Uint8Array): boolean {
   return bytes.length > 4 && bytes[0] === 0x50 && bytes[1] === 0x4b && bytes[2] === 0x03 && bytes[3] === 0x04
 }
 
+/** A PDF's header: „%PDF". */
+export function isPdf(bytes: Uint8Array): boolean {
+  return bytes.length > 4 && bytes[0] === 0x25 && bytes[1] === 0x50 && bytes[2] === 0x44 && bytes[3] === 0x46
+}
+
 const ENTITY: Record<string, string> = { amp: '&', lt: '<', gt: '>', quot: '"', apos: "'" }
 
+/** Whether a numeric reference names a character: in Unicode's range, and no half of a surrogate pair. */
+const isCharacter = (code: number) => code > 0 && code <= 0x10ffff && !(code >= 0xd800 && code <= 0xdfff)
+
+/** The XML's entities and character references; one that names no character stays as it stands. */
 function decode(text: string): string {
   return text.replace(/&(#x[0-9a-f]+|#\d+|[a-z]+);/gi, (all, e: string) => {
     if (e[0] === '#') {
       const code = e[1] === 'x' || e[1] === 'X' ? Number.parseInt(e.slice(2), 16) : Number.parseInt(e.slice(1), 10)
-      return Number.isFinite(code) ? String.fromCodePoint(code) : all
+      return isCharacter(code) ? String.fromCodePoint(code) : all
     }
     return ENTITY[e] ?? all
   })
@@ -72,17 +83,6 @@ function on(attrs: string): boolean {
   return !/\bw:val="(?:0|false|off)"/.test(attrs)
 }
 
-/** The paragraph styles that number their paragraphs themselves (`w:numPr` with a list, in `styles.xml`). */
-function numberedStyles(styles: string | null): Set<string> {
-  const out = new Set<string>()
-  if (!styles) return out
-  for (const m of styles.matchAll(/<w:style\b([^>]*)>([\s\S]*?)<\/w:style>/g)) {
-    const id = /\bw:styleId="([^"]+)"/.exec(m[1]!)?.[1]
-    if (id && /\bw:type="paragraph"/.test(m[1]!) && numbers(m[2]!)) out.add(id)
-  }
-  return out
-}
-
 /** A `w:numPr` that names a list: `w:numId` 0 means none. */
 function numbers(xml: string): boolean {
   for (const m of xml.matchAll(/<w:numPr\b[^>]*>([\s\S]*?)<\/w:numPr>/g)) {
@@ -90,6 +90,41 @@ function numbers(xml: string): boolean {
     if (id !== '0') return true
   }
   return false
+}
+
+/** The paragraph styles of `styles.xml` as numbering reads them. */
+interface ParagraphStyles {
+  /** The styles that number their paragraphs themselves, by their own `w:numPr` or one inherited through `w:basedOn`. */
+  numbered: Set<string>
+  /** The style of a paragraph that names none: the default paragraph style (`w:default="1"`). */
+  fallback: string | null
+}
+
+function paragraphStyles(styles: string | null): ParagraphStyles {
+  // Each paragraph style's own word on numbering — on, off (numId 0) or none — and the style it is based on.
+  const own = new Map<string, { numbering: boolean | null; basedOn: string | null }>()
+  let fallback: string | null = null
+  for (const m of (styles ?? '').matchAll(/<w:style\b([^>]*)>([\s\S]*?)<\/w:style>/g)) {
+    const id = /\bw:styleId="([^"]+)"/.exec(m[1]!)?.[1]
+    if (!id || !/\bw:type="paragraph"/.test(m[1]!)) continue
+    if (/\bw:default="(?:1|true|on)"/.test(m[1]!)) fallback = id
+    const body = m[2]!
+    own.set(id, {
+      numbering: /<w:numPr\b/.test(body) ? numbers(body) : null,
+      basedOn: /<w:basedOn\b[^>]*\bw:val="([^"]+)"/.exec(body)?.[1] ?? null,
+    })
+  }
+  // The nearest style up the chain that says anything decides; a chain that loops says nothing.
+  const numberedOf = (id: string): boolean => {
+    const seen = new Set<string>()
+    for (let at: string | null = id; at && !seen.has(at); at = own.get(at)?.basedOn ?? null) {
+      seen.add(at)
+      const numbering = own.get(at)?.numbering
+      if (numbering !== null && numbering !== undefined) return numbering
+    }
+    return false
+  }
+  return { numbered: new Set([...own.keys()].filter(numberedOf)), fallback }
 }
 
 const TOKEN_RE = /<(\/?)([A-Za-z][\w.]*:[\w.]+|[A-Za-z][\w.]*)([^>]*?)(\/?)>|([^<]+)/g
@@ -102,10 +137,19 @@ const SKIPPED = new Set(['w:del', 'w:moveFrom', 'w:instrText', 'w:delText', 'mc:
  * `DocxUnreadableError` for a paragraph Word numbers itself.
  */
 export function docxBodyLines(document: string, styles: string | null = null): string[] {
-  const numbered = numberedStyles(styles)
+  const { numbered, fallback } = paragraphStyles(styles)
+  /** Refuses a paragraph Word numbers itself, by its properties ('' where it has none: its style is the default one). */
+  const refuseNumbered = (props: string) => {
+    const style = /<w:pStyle\b[^>]*\bw:val="([^"]+)"/.exec(props)?.[1] ?? fallback
+    if (numbers(props) || (style && numbered.has(style) && !/<w:numId\b[^>]*\bw:val="0"/.test(props))) {
+      throw new DocxUnreadableError('Absatz mit automatischer Nummerierung')
+    }
+  }
   const lines: string[] = []
-  // A paragraph can hold another (a text box's): each open paragraph keeps its own line.
+  // A paragraph can hold another (a text box's): each open paragraph keeps its own line,
+  // and whether its properties were read (`refuseNumbered`).
   const open: string[] = []
+  const propsRead: boolean[] = []
   let skip = 0
   let inText = false
   let hidden = false
@@ -129,7 +173,14 @@ export function docxBodyLines(document: string, styles: string | null = null): s
       continue
     }
     if (name === 'w:pPr') {
-      if (self) continue
+      if (self) {
+        // Empty properties of the paragraph itself, not the old ones inside a tracked change.
+        if (!paraDepth) {
+          refuseNumbered('')
+          propsRead[propsRead.length - 1] = true
+        }
+        continue
+      }
       if (!close) {
         if (!paraDepth) paraProps = ''
         paraDepth++
@@ -138,11 +189,8 @@ export function docxBodyLines(document: string, styles: string | null = null): s
       paraDepth--
       if (!paraDepth) {
         // A tracked change of the properties keeps the old ones beside them: not what is printed.
-        const props = paraProps.replace(/<w:pPrChange\b[\s\S]*?<\/w:pPrChange>/g, '')
-        const style = /<w:pStyle\b[^>]*\bw:val="([^"]+)"/.exec(props)?.[1]
-        if (numbers(props) || (style && numbered.has(style) && !/<w:numId\b[^>]*\bw:val="0"/.test(props))) {
-          throw new DocxUnreadableError('Absatz mit automatischer Nummerierung')
-        }
+        refuseNumbered(paraProps.replace(/<w:pPrChange\b[\s\S]*?<\/w:pPrChange>/g, ''))
+        propsRead[propsRead.length - 1] = true
       }
       continue
     }
@@ -158,9 +206,16 @@ export function docxBodyLines(document: string, styles: string | null = null): s
     }
     switch (name) {
       case 'w:p':
-        if (self) lines.push('')
-        else if (close) lines.push(open.pop() ?? '')
-        else open.push('')
+        if (self) {
+          refuseNumbered('')
+          lines.push('')
+        } else if (close) {
+          if (!propsRead.pop()) refuseNumbered('')
+          lines.push(open.pop() ?? '')
+        } else {
+          open.push('')
+          propsRead.push(false)
+        }
         break
       case 'w:r':
         hidden = false

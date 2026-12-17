@@ -77,7 +77,7 @@ describe('withLandDraft', () => {
     readLandDraft.mockResolvedValue(DRAFT)
     const run = vi.fn(async (detail: LandDraftDetail) => ({ got: detail }))
     await expect(withLandDraft('sbg', '57', 'Vergleich', run)).resolves.toEqual({ got: DRAFT })
-    expect(readLandDraft).toHaveBeenCalledWith('sbg', '57')
+    expect(readLandDraft).toHaveBeenCalledWith('sbg', '57', { chain: true })
     expect(run).toHaveBeenCalledWith(DRAFT)
   })
 

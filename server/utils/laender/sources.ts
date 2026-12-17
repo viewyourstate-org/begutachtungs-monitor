@@ -84,25 +84,26 @@ import {
 import { TIROL_LIST, TIROL_NUMBER_RE, TIROL_VO_NUMBER_RE, TIROL_VO_PAGE, parseTirolList, parseTirolVoSearch, tirolFilingEmail, tirolLandtagPage, tirolVoOf, tirolVoSearchUrl, type TirolVoDraft } from './tirol'
 import { BGLD_CURRENT, BGLD_FILING_EMAIL, BGLD_FIRST_YEAR, BGLD_NUMBER_RE, BGLD_ORIGIN, bgldArchiveUrl, bgldNextPage, bgldUnidYear, parseBgldPage, type BgldEntry } from './burgenland'
 import { NOE_FILING_EMAIL, NOE_LIST, NOE_NUMBER_RE, NOE_RETENTION, noeDraftUrl, noeStatementsPlace, parseNoeDraftPage, parseNoeList } from './niederoesterreich'
-import { STMK_LIST, STMK_NUMBER_RE, STMK_PERIODS, parseStmkDraft, readStmkSearch, stmkDetailUrl, stmkJson, stmkNumber, stmkPartsOf, stmkRowsOf, stmkSearchUrl, type StmkDraft, type StmkPeriod } from './steiermark'
-import { stmkPastDrafts, stmkPastLandtag } from './stmkPastStore'
+import { STMK_LIST, STMK_NUMBER_RE, STMK_PERIODS, parseStmkDraft, readStmkSearch, stmkDetailUrl, stmkJson, stmkNumber, stmkPartsOf, stmkRowsOf, stmkSearchBody, stmkSearchUrl, type StmkDraft, type StmkLandtagType, type StmkPeriod } from './steiermark'
+import { stmkLandtagFact, stmkPastDrafts } from './stmkPastStore'
 import {
   parseStmkBeschluss,
   parseStmkEntwurf,
   parseStmkVorlage,
   stmkBeschlussRowsOf,
   stmkChainOf,
+  stmkEntwurfKey,
   stmkLandtagIndexOf,
   stmkLandtagRowsOf,
-  stmkLandtagSearchBody,
   stmkListStages,
+  stmkSkipsRead,
+  stmkStageOn,
+  stmkVorlageFinds,
   stmkVorlageOf,
-  type StmkBeschluss,
   type StmkChain,
-  type StmkLandtagIndex,
+  type StmkIndexRead,
+  type StmkLandtagMatch,
   type StmkLandtagReads,
-  type StmkLandtagType,
-  type StmkVorlageFind,
 } from './stmkLandtag'
 import { VBG_FORM, VBG_LIST, VBG_NUMBER_RE, VBG_RETENTION, VBG_STATEMENTS_GAP, parseVbgFormUrl, parseVbgList } from './vorarlberg'
 import { LandSourceError, landSourceStateOf } from './gate'
@@ -231,6 +232,13 @@ interface LandReader {
    * the page says.
    */
   listStages?: (rows: LandConsultation[]) => Promise<LandConsultation[]>
+  /**
+   * What the Land's own join adds to a draft's record once the title search
+   * is laid on: Steiermark's chain through its Landtag (17.12.2026), read
+   * only where a draft's page asks (`readLandDraft` with `chain`), never by
+   * the readers that go through every draft — the maps, the calendar file.
+   */
+  chain?: (record: LandDraftRecord, number: string) => Promise<LandDraftRecord>
 }
 
 /* ------------------------------------------------------------------ *
@@ -1003,12 +1011,6 @@ const fetchStmkDetail = defineCachedFunction(readStmkDetail, { name: 'land-stmk-
 /** A draft as the lists read it, held for hours. */
 const fetchStmkListedDetail = defineCachedFunction(readStmkDetail, { name: 'land-stmk-listed-detail', getKey: storageKeyOf, ...staleWithin(STMK_TTL_S, DAY_STALE_S) })
 
-/** A draft's Geschäftszahl, from its answer as fetched: the chain's key (`stmkLandtag.ts`). */
-function stmkDraftGz(answer: unknown): string | null {
-  const gz = typeof answer === 'object' && answer !== null ? (answer as { gz?: unknown }).gz : null
-  return typeof gz === 'string' ? gz : null
-}
-
 async function stmkDrafts(refs: readonly string[]): Promise<StmkDraft[]> {
   return mapWithConcurrency(refs, STMK_CONCURRENCY, async (ref) => {
     const parsed = parseStmkDraft(await fetchStmkListedDetail(stmkDetailUrl(ref)), ref)
@@ -1076,7 +1078,7 @@ async function stmkCurrent(): Promise<LandConsultation[]> {
 const fetchStmkLandtagSearch = defineCachedFunction(
   async (key: string, type: StmkLandtagType): Promise<unknown> => {
     const period = STMK_PERIODS.find((p) => p.key === key)!
-    const answer = await stmkJson(stmkSearchUrl(period), stmkLandtagSearchBody(type))
+    const answer = await stmkJson(stmkSearchUrl(period), stmkSearchBody(type))
     stmkLandtagRowsOf(answer, type, period)
     return answer
   },
@@ -1087,7 +1089,7 @@ const fetchStmkLandtagSearch = defineCachedFunction(
  * A Beschluss's answer of the current period, once shown to answer for its
  * own UUID, held for hours as a draft's answer is (`fetchStmkListedDetail`).
  * Parsed per request. A closed period's, and every Vorlage, is read once and
- * kept parsed, without its names and votes (`stmkPastLandtag`).
+ * kept parsed, without its names; a Beschluss with its vote by Klub (`stmkLandtagFact`).
  */
 const fetchStmkLandtagDocument = defineCachedFunction(
   async (url: string): Promise<unknown> => {
@@ -1101,35 +1103,52 @@ const fetchStmkLandtagDocument = defineCachedFunction(
 
 /**
  * How the chain's index is read (`stmkLandtagIndexOf`): a closed period's
- * searches and every document from disk, read once (`stmkPastLandtag`);
+ * searches and every document from disk, read once (`stmkLandtagFact`);
  * the current period's searches through the caches above — its
  * Begutachtungen the lists' own search and answers —, its Vorlagen from
- * disk for a week.
+ * disk for one to two weeks (`stmkCurrentMaxAgeMs`).
  */
 const STMK_LANDTAG_READS: StmkLandtagReads = {
   rows: async (period, type) => {
-    if (period.key) return stmkPastLandtag(period, `suche-${type}`, async () => stmkLandtagRowsOf(await stmkJson(stmkSearchUrl(period), stmkLandtagSearchBody(type)), type, period))
+    if (period.key) return stmkLandtagFact(period, `suche-${type}`, async () => stmkLandtagRowsOf(await stmkJson(stmkSearchUrl(period), stmkSearchBody(type)), type, period))
     if (type === 'BEGUTACHTUNGSVERFAHREN') return stmkRowsOf(await fetchStmkSearch()).map((r) => ({ ref: r.ref, ez: null, oz: null, title: r.title }))
     return stmkLandtagRowsOf(await fetchStmkLandtagSearch(period.key, type), type, period)
   },
   entwurf: async (period, ref) => period.key
-    ? stmkPastLandtag(period, `entwurf-${ref}`, async () => parseStmkEntwurf(await stmkJson(stmkDetailUrl(ref, period)), ref, period))
+    ? stmkLandtagFact(period, `entwurf-${ref}`, async () => parseStmkEntwurf(await stmkJson(stmkDetailUrl(ref, period)), ref, period))
     : parseStmkEntwurf(await fetchStmkListedDetail(stmkDetailUrl(ref)), ref, period),
-  vorlage: (period, ref) => stmkPastLandtag(period, ref, async () => parseStmkVorlage(await stmkJson(stmkDetailUrl(ref, period)), ref, period)),
+  vorlage: (period, ref) => stmkLandtagFact(period, ref, async () => parseStmkVorlage(await stmkJson(stmkDetailUrl(ref, period)), ref, period)),
+}
+
+/** The documents left out of the index (`stmkSkipsRead`), each said once per process rather than at every rebuild. */
+const stmkSkippedSaid = new Set<string>()
+function stmkSkipRead(err: unknown, read: StmkIndexRead): boolean {
+  if (!stmkSkipsRead(err, read)) return false
+  const reason = err instanceof Error ? err.message : String(err)
+  if (!stmkSkippedSaid.has(reason)) {
+    stmkSkippedSaid.add(reason)
+    console.warn('[laender] stmk Landtag: Dokument nicht gelesen, Index ohne es:', reason)
+  }
+  return true
 }
 
 /**
  * Every Begutachtung's Geschäftszahl and every law's Vorlage, of all three
- * periods — what the match needs (`stmkVorlageOf`), read in the
+ * periods, with every Begutachtung's Vorlage worked out once
+ * (`stmkVorlageFinds`) — what the lists and the pages look up, read in the
  * background. Cold, about 500 requests one at a time at PALLAST's pace,
  * some 85 minutes, each fact on disk as it arrives; a fill a block or a
- * restart breaks off goes on at the next call. No page waits for it
+ * restart breaks off goes on at the next call. A single document PALLAST
+ * does not serve is left out (`stmkSkipsRead`). No page waits for it
  * (`STMK_CHAIN_BUDGET_MS`); the lists start it too (`all`). Warm, a
  * rebuild every six hours asks for the current period's two searches and
  * whatever is new.
  */
 const stmkLandtagIndex = defineCachedFunction(
-  (): Promise<StmkLandtagIndex> => stmkLandtagIndexOf(STMK_LANDTAG_READS, STMK_PERIODS),
+  async (): Promise<StmkLandtagMatch> => {
+    const { entwuerfe, vorlagen } = await stmkLandtagIndexOf(STMK_LANDTAG_READS, STMK_PERIODS, stmkSkipRead)
+    return { entwuerfe, vorlagen, finds: stmkVorlageFinds({ entwuerfe, vorlagen }) }
+  },
   { name: 'land-stmk-landtag-index', base: DERIVED_CACHE, getKey: () => 'alle', ...staleWithin(STMK_TTL_S, DAY_STALE_S) },
 )
 
@@ -1138,7 +1157,7 @@ const stmkBeschlussRows = (period: StmkPeriod) => (period.key
   ? STMK_LANDTAG_READS.rows(period, 'BESCHLUSS')
   : fetchStmkLandtagSearch('', 'BESCHLUSS').then((answer) => stmkLandtagRowsOf(answer, 'BESCHLUSS', period)))
 const stmkBeschluss = (period: StmkPeriod, ref: string) => (period.key
-  ? stmkPastLandtag(period, ref, async () => parseStmkBeschluss(await stmkJson(stmkDetailUrl(ref, period)), ref, period))
+  ? stmkLandtagFact(period, ref, async () => parseStmkBeschluss(await stmkJson(stmkDetailUrl(ref, period)), ref, period))
   : fetchStmkLandtagDocument(stmkDetailUrl(ref, period)).then((answer) => parseStmkBeschluss(answer, ref, period)))
 
 /**
@@ -1150,14 +1169,16 @@ const stmkBeschluss = (period: StmkPeriod, ref: string) => (period.key
 const STMK_CHAIN_BUDGET_MS = 3_000
 
 /**
- * A draft's chain: its Vorlage by the match rule over the index, the
+ * A draft's chain: its Vorlage as the index found it (`finds`), the
  * Beschluss under the Vorlage's EZ, the Landesgesetzblatt its day dates
- * (`stmkChainOf`). A part not read in time is said as such.
+ * (`stmkChainOf`). A part not read in time is said as such. A draft filed
+ * since the index was built is matched on its own, over the same index.
  */
-async function stmkChain(draft: LandConsultation, ref: string, gz: string | null): Promise<StmkChain> {
+async function stmkChain(period: StmkPeriod, ref: string): Promise<StmkChain> {
   const index = await withinBudget(stmkLandtagIndex(), STMK_CHAIN_BUDGET_MS)
   if (!index) return stmkChainOf(undefined, undefined, undefined, null, STMK_PERIODS, lawDecidedAt)
-  const find: StmkVorlageFind = stmkVorlageOf({ ref, gz, startedAt: draft.startedAt, title: draft.title }, index)
+  const find = index.finds[stmkEntwurfKey({ period: period.key, ref })] ??
+    stmkVorlageOf(parseStmkEntwurf(await fetchStmkDetail(stmkDetailUrl(ref, period)), ref, period), index)
   if (find.state !== 'gefunden') return stmkChainOf(find, undefined, undefined, null, STMK_PERIODS, lawDecidedAt)
   const vp = STMK_PERIODS.find((p) => p.key === find.vorlage.period)!
   const landtag = await withinBudget((async () => {
@@ -1166,7 +1187,7 @@ async function stmkChain(draft: LandConsultation, ref: string, gz: string | null
     const [beschluss, lgbl] = await Promise.all([stmkBeschluss(vp, rows[0]!.ref), fetchLgblIndex('stmk').catch(() => null)])
     return { rows, beschluss, lgbl }
   })(), STMK_CHAIN_BUDGET_MS)
-  return stmkChainOf(find, landtag?.rows, landtag?.beschluss as StmkBeschluss | undefined, landtag?.lgbl ?? null, STMK_PERIODS, lawDecidedAt)
+  return stmkChainOf(find, landtag?.rows, landtag?.beschluss, landtag?.lgbl ?? null, STMK_PERIODS, lawDecidedAt)
 }
 
 /** How long a list waits for the chain's index: only a warm one is used, a cold one goes on behind the list (`stmkLandtagIndex`). */
@@ -1177,7 +1198,7 @@ const steiermark: LandReader = {
   listStages: async (rows) => {
     const index = await withinBudget(stmkLandtagIndex(), STMK_LIST_INDEX_BUDGET_MS)
     if (!index) return rows
-    return stmkListStages(rows, index, (id) => {
+    return stmkListStages(rows, index.finds, (id) => {
       const p = stmkPartsOf(id.slice('stmk-'.length))
       return p ? { period: p.period.key, ref: p.ref } : null
     })
@@ -1213,14 +1234,8 @@ const steiermark: LandReader = {
     const parsed = parseStmkDraft(answer, parts.ref, parts.period)
     if (!parsed) return null
     const hasLetter = parsed.draft.documents.some((d) => /versendeschreiben/i.test(d.title))
-    const draft = withLandActiveOn([parsed.draft])[0]!
-    /* The Landtag's part, once the Begutachtung is over — a Gesetz only: a
-     * Verordnung does not go to the Landtag. Within a budget; a cold read
-     * goes on behind the page (`STMK_CHAIN_BUDGET_MS`). */
-    const chain = draft.active || draft.kind !== 'gesetz' ? null : await stmkChain(draft, parts.ref, stmkDraftGz(answer))
     return {
-      // The chain's stage where it reached the Vorlage; else the title search decides, as before (`withLgblSearch`).
-      draft: chain?.stage ? { ...draft, stage: chain.stage } : draft,
+      draft: withLandActiveOn([parsed.draft])[0]!,
       statements: parsed.statements,
       statementsUrl: parsed.draft.url,
       statementsGap: null,
@@ -1228,11 +1243,26 @@ const steiermark: LandReader = {
       // The Landtag's page names no address: the Land's cover letter does.
       filing: { kind: 'document', in: hasLetter ? 'im Versendeschreiben unter den Dokumenten' : 'in den Dokumenten des Landes' },
       summary: null,
-      procedure: chain?.procedure.length ? chain.procedure : null,
-      landtag: chain?.landtag ?? null,
-      ...(chain?.gap ? { chainGap: chain.gap } : {}),
+      procedure: null,
+      landtag: null,
       retentionNote: null,
       listUrl: STMK_LIST,
+    }
+  },
+  /* The Landtag's part, once the Begutachtung is over — a Gesetz only: a
+   * Verordnung does not go to the Landtag. Within a budget; a cold read
+   * goes on behind the page (`STMK_CHAIN_BUDGET_MS`). Its stage over the
+   * title search's by the lists' rule (`stmkStageOn`); its steps either way. */
+  chain: async (record, number) => {
+    const parts = stmkPartsOf(number)
+    if (!parts || record.draft.active || record.draft.kind !== 'gesetz') return record
+    const chain = await stmkChain(parts.period, parts.ref)
+    return {
+      ...record,
+      draft: stmkStageOn(record.draft, chain),
+      procedure: chain.procedure.length ? chain.procedure : record.procedure,
+      landtag: chain.landtag ?? record.landtag,
+      ...(chain.gap ? { chainGap: chain.gap } : {}),
     }
   },
 }
@@ -1450,12 +1480,16 @@ export function isLandNumber(land: LandCode, number: string): boolean {
  * Kundmachung — decided by text where the Land names none
  * (`resolveKundmachung`, which for Salzburg also brings the Landtag's
  * procedure) — and the comparisons its texts allow (`comparisonsOf`).
+ * `chain`: the Land's own join a page asks for (`LandReader.chain`); the
+ * readers that go through every draft leave it off.
  */
-export async function readLandDraft(land: LandCode, number: string): Promise<LandDraftDetail | null> {
-  const record = await READERS[land].detail(number)
+export async function readLandDraft(land: LandCode, number: string, opts: { chain?: boolean } = {}): Promise<LandDraftDetail | null> {
+  const reader = READERS[land]
+  const record = await reader.detail(number)
   if (!record) return null
   const [searched] = await withLgblSearch(land, [record.draft])
   let detail: LandDraftRecord = { ...record, draft: searched! }
+  if (opts.chain && reader.chain) detail = await reader.chain(detail, number)
   const resolved = await resolveKundmachung(land, detail.draft).then((r) => r.value, (err: unknown) => {
     console.warn(`[laender] Kundmachung ${land}/${number}:`, err instanceof Error ? err.message : err)
     return null

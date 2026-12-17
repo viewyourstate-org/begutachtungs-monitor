@@ -283,7 +283,7 @@ describe('the matrix of the overview (03.12.2026)', () => {
     // is said in the words. Steiermark's two were read again on 16.12.2026 („Erhebung
     // 16.12.2026"): the Vorlage carries the Begutachtung's Geschäftszahl with a later number, and
     // Vorlage and Beschluss carry the law text in Word; the monitor follows both since 17.12.2026.
-    expect(of('stmk').way).toEqual({ source: 'none', derived: true, text: 'Vorlage und Beschluss, über Titel und Geschäftszahl: die Vorlage trägt oft die der Begutachtung mit einer späteren Nummer; die Listen zeigen die Vorlage, wo sie kein Gesetzblatt finden, den Beschluss nur die Seite des Entwurfs' })
+    expect(of('stmk').way).toEqual({ source: 'none', derived: true, text: 'Vorlage und Beschluss, über Titel und Geschäftszahl: die Vorlage trägt oft die der Begutachtung mit einer späteren Nummer; die Listen zeigen die Vorlage, wo sie kein Gesetzblatt finden; den Beschluss zeigt nur die Seite des Entwurfs' })
     expect(of('stmk').kundmachung).toEqual({ source: 'none', derived: true, text: 'wo der Monitor den Beschluss des Landtags kennt, am Beschlussdatum, das das RIS dem Gesetzblatt gibt; sonst über den Titel' })
     expect(of('stmk').texts).toEqual({ source: 'published', monitor: 'all', text: 'Vorlage, Landtag, Gesetz; Vorlage und Beschluss tragen den Gesetzestext als Word-Dokument; ob der Bericht des Ausschusses einen Text trägt, ist nicht erhoben' })
     expect(of('vbg').verordnungen).toEqual({ source: 'partial', monitor: 'none', text: 'das Gesetz verlangt es für Landesraumpläne und einige Verordnungen des Naturschutzes, vier Wochen auf dem Veröffentlichungsportal; am 04.12.2026 stand keiner dort' })
@@ -302,13 +302,14 @@ describe('the matrix of the overview (03.12.2026)', () => {
   it('says per source whether it publishes the vote by Klub, and never books a vote the monitor lacks to a Land (05.12.2026)', () => {
     const vote = Object.fromEntries(DATENLAGE_SOURCES.map((s) => [s.key, datenlageCellMark(s.cells.vote)]))
     // The Bund: the committee's vote on an Abänderungsantrag is published and not read (14.12.2026).
-    expect(vote).toEqual({ bund: 'publishedPart', bgld: 'publishedNone', ktn: 'closed', noe: 'publishedNone', ooe: 'published', sbg: 'published', stmk: 'publishedNone', t: 'closed', vbg: 'publishedNone', w: 'publishedNone' })
+    expect(vote).toEqual({ bund: 'publishedPart', bgld: 'publishedNone', ktn: 'closed', noe: 'publishedNone', ooe: 'published', sbg: 'published', stmk: 'published', t: 'closed', vbg: 'publishedNone', w: 'publishedNone' })
     for (const source of DATENLAGE_SOURCES) expect(source.cells.vote.source, source.key).not.toBe('none')
     const of = (key: string) => DATENLAGE_SOURCES.find((s) => s.key === key)!.cells.vote.text!
     // The places not read are named: Kärnten's protocols behind its robots.txt, Tirol's not read (05.12.2026).
     expect(of('ktn')).toMatch(/^die Protokolle des Landtags stehen auf den Seiten des Landes, deren robots.txt Programme ausschließt/)
     expect(of('noe')).toMatch(/Seite der Sitzung im Register des Landtags/)
-    expect(of('stmk')).toMatch(/stenographische Protokoll der Sitzung/)
+    // Steiermark since 17.12.2026: read from the Beschluss in PALLAST (`stmkVoteOf`); until then the protocol, not read.
+    expect(of('stmk')).toMatch(/^im Beschluss des Landtags in PALLAST: „einstimmig“ oder mit den Klubs/)
     // 15.12.2026: the Landtag does not let programs read the Landtagsevidenz, the committee's row included.
     expect(of('t')).toMatch(/Abstimmung im Ausschuss, die im Plenum allenfalls in den Protokollen dort; der Landtag lässt Programme sie nicht lesen$/)
     expect(of('bund')).toMatch(/^die dritte Lesung im Nationalrat und der Beschluss des Bundesrats/)

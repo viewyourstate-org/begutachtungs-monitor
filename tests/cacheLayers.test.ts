@@ -67,7 +67,7 @@ const FETCHED: Record<string, string> = {
   'land-stmk-detail': "one draft's answer of PALLAST's interface, as its own page serves it — it lists the Stellungnahmen; parsed fresh on every call",
   'land-stmk-listed-detail': "one draft's answer of PALLAST's interface, as the lists read it, held for hours; parsed fresh on every call",
   'land-stmk-landtag-search': "PALLAST's search for one period's Regierungsvorlagen or Beschlüsse, whole, as its REST interface answered (Steiermark's chain); gated, then parsed fresh on every call",
-  'land-stmk-landtag-document': "one Regierungsvorlage's or Landtagsbeschluss's answer of PALLAST's interface, as it came; parsed fresh on every call (`stmkLandtag.ts`)",
+  'land-stmk-landtag-document': "one Landtagsbeschluss's answer of PALLAST's interface, of the current period, as it came; parsed fresh on every call (`stmkLandtag.ts`) — a closed period's and every Vorlage are kept parsed on disk instead (`stmkLandtagFact`)",
   'eu-vorblatt-pdf':
     "a draft's Vorblatt/WFA PDF, byte for byte as base64 — its EU sentence is in the text layer only. Cached in dev " +
     'only, like the search\'s PDFs; production keeps the extracted page texts one layer up, which are derived and small.',

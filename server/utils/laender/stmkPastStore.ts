@@ -23,7 +23,7 @@
  * take Steiermark off the lists for the half hour of reading it again.
  */
 import type { LandConsultation } from '#shared/types'
-import { createFactStore, type FactStore } from '../cache/factStore'
+import { createFactStore, type FactStore, type StoreFile } from '../cache/factStore'
 import { stmkNumber, type StmkPeriod } from './steiermark'
 import type { StmkBeschluss, StmkEntwurf, StmkLandtagRow, StmkVorlage } from './stmkLandtag'
 
@@ -96,10 +96,10 @@ export async function stmkPastDrafts(
  * (`stmkLandtagRowsOf`, `parseStmkEntwurf`, `parseStmkVorlage`,
  * `parseStmkBeschluss`).
  */
-// 2: a Vorlage's Erläuterungen (17.12.2026).
-export const STMK_LANDTAG_READER_VERSION = 2
+// 2: a Vorlage's Erläuterungen (17.12.2026). 3: a Beschluss's vote, by Klub (`stmkVoteOf`, 17.12.2026).
+export const STMK_LANDTAG_READER_VERSION = 3
 
-/** What is kept: a period's search for one type, or one document as the chain reads it — no name of a person, no vote. */
+/** What is kept: a period's search for one type, or one document as the chain reads it — no name of a person; a Beschluss's vote by Klub only. */
 export type StmkLandtagFact = StmkLandtagRow[] | StmkEntwurf | StmkVorlage | StmkBeschluss
 
 /**
@@ -109,8 +109,10 @@ export type StmkLandtagFact = StmkLandtagRow[] | StmkEntwurf | StmkVorlage | Stm
  * `suche-<TYPE>`, each Begutachtung's Geschäftszahl under
  * `entwurf-<uuid>`, each Vorlage and Beschluss under its UUID. A closed
  * period's for good: its Landtag files nothing more, and a reader version
- * bumped reads it all again. The current period's documents for
- * `STMK_CURRENT_MAX_AGE_MS`; its searches are never kept here — they grow.
+ * bumped reads it all again. The current period's documents for one to two
+ * weeks (`stmkCurrentMaxAgeMs`), and no longer on disk either: every read
+ * of its file drops what has expired, and what a period since closed left
+ * there; its searches are never kept here — they grow.
  * Read once, about 500 requests at PALLAST's pace, in the background
  * (`stmkLandtagIndex` in `sources.ts`), each fact saved as it arrives, so
  * a fill a restart or a block breaks off goes on where it stopped.
@@ -123,18 +125,46 @@ export const stmkLandtagStore = createFactStore<StmkLandtagFact>({
   keyPattern: /^(?:\d{2}|aktuell)$/,
 })
 
-/** How long a document of the current period is trusted: a week, so a Beilage added later is seen. */
-export const STMK_CURRENT_MAX_AGE_MS = 7 * DAY_MS
+/**
+ * How long a document of the current period is trusted: seven days and up
+ * to six more, spread by its UUID (after a key's prefix, `entwurf-<uuid>`),
+ * so a Beilage added later is seen and no one day reads them all again.
+ */
+export function stmkCurrentMaxAgeMs(key: string): number {
+  const head = /[0-9a-f]{8}(?=-[0-9a-f]{4}-)/.exec(key)?.[0]
+  return (7 + (head ? Number.parseInt(head, 16) : 0) % 7) * DAY_MS
+}
+
+/** A current period's entry names its period, so a file a period since closed left is not taken for the next one's. */
+const entryFingerprint = (period: StmkPeriod, key: string) => (period.key ? key : `${period.gp}:${key}`)
+
+/**
+ * A period's file as it may be used at `now`: a closed period's as it is;
+ * the current period's without what has expired or belongs to another
+ * period — saved so, where anything went.
+ */
+async function loadUsable(file: string, period: StmkPeriod, store: FactStore<StmkLandtagFact>, now: number): Promise<StoreFile<StmkLandtagFact> | null> {
+  const loaded = await store.load(file)
+  if (!loaded || period.key) return loaded
+  const usable = Object.entries(loaded.entries).filter(([key, e]) => {
+    const age = now - Date.parse(e.readAt)
+    return e.fingerprint === entryFingerprint(period, key) && age >= 0 && age < stmkCurrentMaxAgeMs(key)
+  })
+  if (usable.length === Object.keys(loaded.entries).length) return loaded
+  const pruned = { ...loaded, entries: Object.fromEntries(usable) }
+  await store.save(file, pruned)
+  return pruned
+}
 
 /** One write at a time per file: two reads at once would each save the file without the other's entry. */
 const queues = new Map<string, Promise<unknown>>()
 
 /**
  * A fact under `key`: the stored one where it is still trusted (a closed
- * period's always, the current's for `STMK_CURRENT_MAX_AGE_MS`), else
+ * period's always, the current's for `stmkCurrentMaxAgeMs`), else
  * `read`, saved as it arrives. A failed read throws and stores nothing.
  */
-export function stmkPastLandtag<F extends StmkLandtagFact>(
+export function stmkLandtagFact<F extends StmkLandtagFact>(
   period: StmkPeriod,
   key: string,
   read: () => Promise<F>,
@@ -142,13 +172,13 @@ export function stmkPastLandtag<F extends StmkLandtagFact>(
   now: () => number = Date.now,
 ): Promise<F> {
   const file = period.key || 'aktuell'
+  const fingerprint = entryFingerprint(period, key)
   const run = async (): Promise<F> => {
-    const held = (await store.load(file))?.entries[key]
-    const age = held ? now() - Date.parse(held.readAt) : Number.NaN
-    if (held && held.fingerprint === key && (period.key || (age >= 0 && age < STMK_CURRENT_MAX_AGE_MS))) return held.fact as F
+    const held = (await loadUsable(file, period, store, now()))?.entries[key]
+    if (held?.fingerprint === fingerprint) return held.fact as F
     const fact = await read()
-    const saved = (await store.load(file)) ?? store.empty()
-    saved.entries[key] = { fingerprint: key, readAt: new Date(now()).toISOString(), fact }
+    const saved = (await loadUsable(file, period, store, now())) ?? store.empty()
+    saved.entries[key] = { fingerprint, readAt: new Date(now()).toISOString(), fact }
     await store.save(file, saved)
     return fact
   }

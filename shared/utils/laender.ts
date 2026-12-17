@@ -178,11 +178,10 @@ export const LAND_PUBLICATION_NOTE: Record<LandCode, string | null> = {
  * records every step after the Begutachtung (`ooeStageOf`), Kärnten's pages
  * the Vorlage and the Beschluss (`ktnChainOf`). Steiermark's chain
  * (`stmkChainOf`, 17.12.2026): its index, filled in the background, gives a
- * list row without a Kundmachung the Vorlage (`stmkListStages`); the Beschluss is read on the
- * draft's page only, so no row stands under „Parlament", and the
- * Kundmachung stays the title search's. For
- * the other Länder the
- * monitor finds the Kundmachung itself (`matchLgbl`) and nothing in
+ * list row without a Kundmachung the Vorlage (`stmkListStages`); the
+ * Beschluss is read on the draft's page only, so no row stands under
+ * „Parlament", and the Kundmachung stays the title search's. For the other
+ * Länder the monitor finds the Kundmachung itself (`matchLgbl`) and nothing in
  * between — Tirol among them since 15.12.2026, when the reading of its
  * Landtag's record ended (the Landtag does not let programs read its
  * Landtagsevidenz, `server/utils/laender/tirol.ts`) — so under
@@ -286,15 +285,40 @@ export const LAND_PLENUM_TEXT: Record<LandCode, boolean> = {
 }
 
 /**
+ * Whether the Landtag's texts the monitor reads come as Word documents
+ * (17.12.2026): Steiermark's Vorlagen and Beschlüsse carry their law text
+ * as .docx only (`server/utils/text/docxText.ts`); every other Land's are
+ * PDF.
+ */
+export const LAND_WORD_TEXT: Record<LandCode, boolean> = {
+  bgld: false,
+  ktn: false,
+  noe: false,
+  ooe: false,
+  sbg: false,
+  stmk: true,
+  t: false,
+  vbg: false,
+  w: false,
+}
+
+/**
  * Where the „Methode" of a Land's comparison says the texts come from
- * (`MethodLandVergleich`): the text the Landtag passed only where the
- * monitor reads it (`LAND_PLENUM_TEXT`).
+ * (`MethodLandVergleich`): the committee's report only where the monitor
+ * reads it (`LAND_COMMITTEE_TEXT`: `inReport`, `reportWithoutText`), the
+ * text the Landtag passed only where it reads that (`LAND_PLENUM_TEXT`),
+ * Word only where the Landtag's texts come so (`LAND_WORD_TEXT`).
  */
 export function landTextSourcesDe(land: LandCode): string {
-  const landtag = LAND_PLENUM_TEXT[land]
-    ? 'Regierungsvorlage, Ausschussbericht und den Text, den der Landtag beschlossen hat,'
-    : 'Regierungsvorlage und Ausschussbericht'
-  return `Den Entwurf lesen wir aus dem PDF des Landes, ${landtag} aus den Dokumenten (PDF oder Word), die Landtag oder Land veröffentlichen, das kundgemachte Gesetz aus dem Landesgesetzblatt im Rechtsinformationssystem.`
+  const committee = LAND_COMMITTEE_TEXT[land]
+  const texts = [
+    'Regierungsvorlage',
+    ...(committee === 'inReport' || committee === 'reportWithoutText' ? ['Ausschussbericht'] : []),
+    ...(LAND_PLENUM_TEXT[land] ? ['den Text, den der Landtag beschlossen hat,'] : []),
+  ]
+  const landtag = texts.length > 1 ? `${texts.slice(0, -1).join(', ')} und ${texts.at(-1)}` : texts[0]
+  const format = LAND_WORD_TEXT[land] ? 'PDF oder Word' : 'PDF'
+  return `Den Entwurf lesen wir aus dem PDF des Landes, ${landtag} aus den Dokumenten (${format}), die Landtag oder Land veröffentlichen, das kundgemachte Gesetz aus dem Landesgesetzblatt im Rechtsinformationssystem.`
 }
 
 /** What the Vorlage is held against where the committee's text is not, and the text the Landtag passed is not read either. */
@@ -357,6 +381,26 @@ export const LAND_LANDTAG_DE: Record<LandCode, string> = {
 }
 
 /**
+ * On what a Landesgesetzblatt the monitor found by a Landtag's Beschluss
+ * rests (`LandStage.certainBy: 'beschluss'`), said under it on the draft's
+ * page, per Land, since whose record gives the Beschluss differs (17.12.2026):
+ *  - `ktn` — the Land's own pages record the Beschluss (`ktnKundmachung`),
+ *    and the draft's title is the one searched.
+ *  - `stmk` — the monitor found the Beschluss itself, in the Landtag's
+ *    PALLAST (`stmkLandtag.ts`), and searched under the Vorlage's title
+ *    (`lgblOfBeschluss`).
+ */
+const LGBL_BY_BESCHLUSS_DE: Partial<Record<LandCode, string>> = {
+  ktn: 'Vom Monitor im Rechtsinformationssystem gefunden: das einzige Landesgesetzblatt, das mit dem Datum des Landtagsbeschlusses, den das Land verzeichnet, und unter dem Titel des Entwurfs kundgemacht wurde.',
+  stmk: 'Vom Monitor im Rechtsinformationssystem gefunden: das einzige Landesgesetzblatt, das mit dem Datum des Landtagsbeschlusses, den der Monitor im Landtag Steiermark gefunden hat, und unter dem Titel der Regierungsvorlage kundgemacht wurde.',
+}
+
+/** The note under a Landesgesetzblatt found by the Beschluss's day (`LGBL_BY_BESCHLUSS_DE`); null for a Land that finds none so. */
+export function lgblByBeschlussDe(land: LandCode): string | null {
+  return LGBL_BY_BESCHLUSS_DE[land] ?? null
+}
+
+/**
  * Why a Landtag's Beschluss stands without its vote (05.12.2026): the row
  * stays and says so, never silence (`docs/decisions/framing.md`, „A Klub is
  * named where the source names it"). The lead word by evidence
@@ -376,6 +420,9 @@ export const LAND_LANDTAG_DE: Record<LandCode, string> = {
  *  - `sbgUnread` / `sbgNoReport` — Salzburg's vote is read from the
  *    committee's report: one the monitor read without finding it, or a law
  *    whose report RIS does not link (6 of 374 laws with a linked Vorlage).
+ *  - `stmk` — the vote is read from the head of the Beschluss the monitor
+ *    found in PALLAST (`stmkVoteOf`, 17.12.2026); a Beschluss stands on the
+ *    draft's page only once read, so a missing vote is one in a form not read.
  *  - `ris` — a Landesgesetz without a draft (`LandLawPage`): RIS gives the
  *    day of the Beschluss and no vote.
  */
@@ -387,6 +434,7 @@ const LAND_VOTE_GAP_DE = {
   tNoCommittee: gapDe('outOfScope', 'Wie der Tiroler Landtag im Plenum abgestimmt hat, liest der Monitor nicht.'),
   sbgUnread: gapDe('unreadable', 'Wie der Salzburger Landtag abgestimmt hat, las der Monitor aus dem Bericht des Ausschusses nicht heraus.'),
   sbgFailed: gapDe('unavailable', 'Den Bericht des Ausschusses, aus dem der Monitor die Abstimmung des Salzburger Landtags liest, konnte er nicht laden.'),
+  stmk: gapDe('unreadable', 'Wie der Landtag Steiermark abgestimmt hat, las der Monitor aus dem Beschluss nicht heraus.'),
   sbgNoReport: gapDe('outOfScope', 'Wie der Salzburger Landtag abgestimmt hat, liest der Monitor aus dem Bericht des Ausschusses; einen solchen verknüpft das Rechtsinformationssystem bei diesem Gesetz nicht.'),
   ris: (landtag: string) => gapDe('outOfScope', `Wie ${landtag} abgestimmt hat, liest der Monitor bei diesem Gesetz nicht: Das Rechtsinformationssystem nennt nur den Tag des Beschlusses.`),
   other: (landtag: string) => gapDe('outOfScope', `Wie ${landtag} abgestimmt hat, liest der Monitor nicht.`),
@@ -408,7 +456,7 @@ export function landVoteGapDe(land: LandCode, landtag: Pick<LandLandtag, 'report
   // RIS's day, where it gives one; without it the sentence names no source that gives the day.
   if (page === 'law') return landtag.decision?.date ? g.ris(LAND_LANDTAG_DE[land]) : g.other(LAND_LANDTAG_DE[land])
   if (land === 't') return landtag.committeeVote ? g.t : g.tNoCommittee
-  if (land === 'ooe' || land === 'ktn') return g[land]
+  if (land === 'ooe' || land === 'ktn' || land === 'stmk') return g[land]
   return g.other(LAND_LANDTAG_DE[land])
 }
 

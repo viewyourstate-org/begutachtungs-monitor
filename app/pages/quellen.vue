@@ -49,13 +49,15 @@
  *     comparisons read the Länder's documents is said once (15.11.2026).
  *     Since 05.12.2026 the paragraph says what is shown and leaves what is
  *     read from which Land to `/datenlage`: „je Land so weit, wie es sie
- *     veröffentlicht" claimed more than the readers do (no Landtag steps
- *     for Burgenland, Steiermark and Vorarlberg; no Stellungnahmen for
+ *     veröffentlicht" claimed more than the readers do (then no Landtag
+ *     steps for Burgenland, Steiermark and Vorarlberg; no Stellungnahmen for
  *     Niederösterreich and Vorarlberg, which publish them), and a second
  *     account of the readers beside `/datenlage` drifts. It names the
  *     Ausschussbericht, read as text for Oberösterreich, from 12.12.2026
  *     to 15.12.2026 the text the Landtag passed, read for Tirol until its
- *     Landtag said it does not let programs read its Landtagsevidenz, and keeps
+ *     Landtag said it does not let programs read its Landtagsevidenz, and
+ *     since 17.12.2026 again, read for Steiermark (`LAND_PLENUM_TEXT.stmk`:
+ *     the Landtagsbeschluss's „Gesetzestext"), and keeps
  *     „Stellungnahmen verlinkt er beim Land" word for word, because
  *     `docs/decisions/legal.md` rests a rule on that sentence.
  *   - Oberösterreich has an entry of its own since 05.12.2026 (maintainer):

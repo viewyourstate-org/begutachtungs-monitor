@@ -323,6 +323,31 @@ export interface LandLandtag {
   reportRead?: boolean
 }
 
+/**
+ * Why the monitor's join stopped at a station (`LandChainGap`): its search
+ * did not answer just now (`unavailable`), several documents fit and none
+ * was taken (`ambiguous`), none was found (`notFound`), or the draft lacks
+ * a fact the search starts from, so it did not search, or not by every
+ * route (`notSearched`: Steiermark's draft without the day its Begutachtung
+ * began, or with a Geschäftszahl the Akt route cannot read). `notFound` is
+ * a state of the search, no gap (17.12.2026): its text takes no lead word
+ * and the page sets it plain; every other kind's is a gap sentence.
+ */
+export type LandChainGapKind = 'unavailable' | 'ambiguous' | 'notFound' | 'notSearched'
+
+/**
+ * Where the monitor's own join of a Land's Landtag documents stopped short
+ * (Steiermark, `stmkLandtag.ts`): at the Vorlage or at the Landtag's
+ * Beschluss, why, and the sentence that station's section draws — a gap
+ * sentence (`gapDe`), or for `notFound` the search's state in plain words.
+ * The rail reads the kind, never the text (`landStations`).
+ */
+export interface LandChainGap {
+  station: 'rv' | 'parlament'
+  kind: LandChainGapKind
+  text: string
+}
+
 export interface LandDraftDetail {
   draft: LandConsultation
   /** Null when the Land's page of Stellungnahmen could not be read. */
@@ -375,13 +400,11 @@ export interface LandDraftDetail {
   landtag: LandLandtag | null
   /**
    * Where the monitor's join of the Landtag's documents stopped short, at
-   * the station it stopped at (Steiermark, `stmkLandtag.ts`, 17.12.2026): a
-   * Vorlage not found, not one, or its search not answering; the same for
-   * the Beschluss. A gap sentence (`gapDe`), drawn in that station's
-   * section. Absent where the join reached its end, or was not tried (a
-   * draft still in Begutachtung).
+   * the station it stopped at (Steiermark, `stmkLandtag.ts`, 17.12.2026).
+   * Absent where the join reached its end, or was not tried (a draft still
+   * in Begutachtung).
    */
-  chainGap?: { station: 'rv' | 'parlament'; text: string }
+  chainGap?: LandChainGap
   /** How long the Land keeps the draft online, where it says (Wien: a year). */
   retentionNote: string | null
   /** The Land's list the draft stands on, for the credit line. */

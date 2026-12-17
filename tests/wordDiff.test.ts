@@ -493,6 +493,8 @@ describe('editorial: the Land\'s blank and the quoted §\'s own designation (17.
     expect(editorial('Dieses Bundesgesetz tritt mit xx in Kraft.', 'Dieses Bundesgesetz tritt mit 1. Juni 2026 in Kraft.')).toBe(false)
     expect(editorial('das ist der […], in Kraft.', 'das ist der 1. August 2026, in Kraft.')).toBe(false)
     expect(editorial('Die Frist nach § 10 beträgt sechs Wochen.', 'Die Frist nach beträgt sechs Wochen.')).toBe(false)
+    // The § an instruction puts the new one after is not the one it quotes: the last § named before the colon is.
+    expect(editorial('Nach § 66 wird folgender § 66a eingefügt: § 66 Planung', 'Nach § 66 wird folgender § 66a eingefügt: Planung')).toBe(false)
     expect(editorial('Der Beitrag beträgt […] Euro.', 'Der Beitrag beträgt 500 Euro und mehr.')).toBe(false)
   })
 })

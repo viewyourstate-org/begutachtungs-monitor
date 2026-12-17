@@ -51,11 +51,13 @@
  *
  * WHAT IS MISSING besides: anything before June 2015, and Verordnungen,
  * which the Landtag does not receive. A Begutachtung links nothing after
- * it — no Vorlage, no Beschluss. On a draft's page the monitor joins them
- * itself, through the same interface (`stmkLandtag.ts`, 17.12.2026: the
- * Vorlage by the Geschäftszahl's Akt and a later Stück, the Beschluss by
- * the Vorlage's EZ); the lists keep the Kundmachung of the monitor's own
- * search (`matchLgbl`).
+ * it — no Vorlage, no Beschluss. The monitor joins them itself, through
+ * the same interface (`stmkLandtag.ts`, 17.12.2026: the Vorlage by the
+ * draft's title and the Geschäftszahl's Akt, the Beschluss by the
+ * Vorlage's EZ). A list row without a Kundmachung of the monitor's own
+ * search (`matchLgbl`) takes the Vorlage from the chain's index, read in
+ * the background (`stmkListStages`); the Beschluss is read on the draft's
+ * page only.
  *
  * THE DOCUMENTS are linked to the web page with the document's name after
  * `#dok=` (`laender/session.ts`), as before the interface: a reader's
@@ -74,6 +76,7 @@
  */
 import type { LandConsultation, LandDocument, LandStatement } from '#shared/types'
 import { classifySubmitter } from '../parliament/privacy'
+import { isPdf, isZip } from '../text/docxText'
 import { UpstreamHttpError, UpstreamUnreachableError, upstreamText, type UpstreamPolicy } from '../upstream/fetch'
 import { draftKindOfTitle, landDate } from './draftKind'
 import { LandSourceError } from './gate'
@@ -152,7 +155,7 @@ export function stmkDraftUrl(ref: string, period: StmkPeriod = CURRENT): string 
 
 /* ---------------------------- the interface ---------------------------- */
 
-const BEGUTACHTUNG = 'BEGUTACHTUNGSVERFAHREN'
+const BEGUTACHTUNG: StmkLandtagType = 'BEGUTACHTUNGSVERFAHREN'
 
 function apiBase(period: StmkPeriod): string {
   return `${period.base}/api/pub/materials/documents`
@@ -174,8 +177,13 @@ export function stmkAttachmentUrl(ref: string, attachment: string, period: StmkP
   return `${apiBase(period)}/${ref}/attachments/${attachment}`
 }
 
-/** The search's body: every Begutachtung of the period, newest first, unpaged (see the module's head). */
-export const STMK_SEARCH_BODY: Readonly<Record<string, unknown>> = { type: BEGUTACHTUNG, sortField: 'TS_SUBMIT', sortReverse: true }
+/** The types of Landtag document the monitor searches for: the Begutachtungen, and the chain's Vorlagen and Beschlüsse (`stmkLandtag.ts`). */
+export type StmkLandtagType = 'BEGUTACHTUNGSVERFAHREN' | 'REGIERUNGSVORLAGE' | 'BESCHLUSS'
+
+/** The search's body for a period's documents of one type: every one, newest first, unpaged (see the module's head). */
+export function stmkSearchBody(type: StmkLandtagType): Record<string, unknown> {
+  return { type, sortField: 'TS_SUBMIT', sortReverse: true }
+}
 
 // No redirect is followed: a JSON interface has no reason to send one, and a hop would leave the pace.
 const POLICY: UpstreamPolicy = { timeoutMs: 30_000, retries: 0, accept: 'application/json', upstreamHostsOnly: true, followRedirects: false, maxBytes: 5 * 1024 * 1024 }
@@ -198,6 +206,18 @@ export function droppedConnection(err: unknown): boolean {
 }
 
 /**
+ * An answer that is no JSON: an error page or a bot check served in the
+ * interface's place — the state of the site, not of the document asked
+ * for (`stmkDocumentUnreadable`).
+ */
+export class StmkNotJsonError extends LandSourceError {
+  constructor(url: string) {
+    super('stmk', `Antwort ist kein JSON: ${url}`)
+    this.name = 'StmkNotJsonError'
+  }
+}
+
+/**
  * One call of the interface at PALLAST's pace, its answer as JSON. A 403
  * pauses every read (`SitePacer.block`); a dropped connection is tried
  * again (`STMK_RESET_RETRIES`).
@@ -216,7 +236,7 @@ export async function stmkJson(url: string, body?: unknown, policy: UpstreamPoli
     try {
       return JSON.parse(text) as unknown
     } catch {
-      throw new LandSourceError('stmk', `Antwort ist kein JSON: ${url}`)
+      throw new StmkNotJsonError(url)
     }
   }
 }
@@ -263,7 +283,7 @@ export function stmkRowsOf(json: unknown, period: StmkPeriod = CURRENT): StmkRow
 
 /** A period's search, whole (`stmkRowsOf` checks it). */
 export function readStmkSearch(period: StmkPeriod = CURRENT): Promise<unknown> {
-  return stmkJson(stmkSearchUrl(period), STMK_SEARCH_BODY)
+  return stmkJson(stmkSearchUrl(period), stmkSearchBody(BEGUTACHTUNG))
 }
 
 export interface StmkDraft {
@@ -364,9 +384,7 @@ const DOCX_TYPE = 'application/vnd.openxmlformats-officedocument.wordprocessingm
 
 /** Whether a Beilage is one the readers read: a PDF by its bytes, or a zip PALLAST names a Word document (`stmkDocumentBytes`). */
 export function stmkReadableBeilage(bytes: Uint8Array, mimeType: string | null): boolean {
-  const pdf = bytes[0] === 0x25 && bytes[1] === 0x50 && bytes[2] === 0x44 && bytes[3] === 0x46
-  const zip = bytes[0] === 0x50 && bytes[1] === 0x4b && bytes[2] === 0x03 && bytes[3] === 0x04
-  return pdf || (zip && mimeType === DOCX_TYPE)
+  return isPdf(bytes) || (isZip(bytes) && mimeType === DOCX_TYPE)
 }
 
 /** A Beilage's bytes from its answer: `data`, a list of numbers, one a byte, signed as Java writes them (-1 is 255; see `ATTACHMENT_POLICY`). */

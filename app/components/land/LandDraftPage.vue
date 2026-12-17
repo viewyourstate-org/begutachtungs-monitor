@@ -169,7 +169,7 @@ const fristGaps = computed(() => (fristGapRows.value ?? []).flatMap((r) => (r.ga
 const fristGapSourced = computed(() => (fristGapRows.value ?? []).some((r) => !r.gap))
 
 const stationList = computed(() =>
-  draft.value ? landStations(draft.value, data.value?.statements?.length ?? null, data.value?.procedure, data.value?.comparisons, data.value?.statementBundles ?? 0) : [])
+  draft.value ? landStations(draft.value, data.value?.statements?.length ?? null, data.value?.procedure, data.value?.comparisons, data.value?.statementBundles ?? 0, data.value?.chainGap ?? null) : [])
 /* Where the bar's comparison links land: the Landtag's is the committee's
    (Oberösterreich) or the way to the Kundmachung (Salzburg). */
 const comparisonAnchors = computed(() => ({

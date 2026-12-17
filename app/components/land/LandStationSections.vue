@@ -1,11 +1,11 @@
 <script setup lang="ts">
-import type { LandCode, LandDraftKind, LandLandtag, LandLawLinkedDoc, LandLawRoute, LandTextStation } from '#shared/types'
+import type { LandChainGap, LandCode, LandDraftKind, LandLandtag, LandLawLinkedDoc, LandLawRoute, LandTextStation } from '#shared/types'
 import type { Fact } from '~/components/ui/FactList.vue'
 import { SECTION_ID } from '~/utils/detailPage'
 import type { LandStationView } from '~/utils/landStationView'
 import { citeLineDe } from '#shared/utils/citations'
 import { formatDateDe } from '#shared/utils/format'
-import { landtagPairOf, landVoteGapDe } from '#shared/utils/laender'
+import { landtagPairOf, landVoteGapDe, lgblByBeschlussDe } from '#shared/utils/laender'
 import { risSource } from '#shared/utils/provenance'
 import { afterFristDe, landFirstTextToLgbl, landRouteNumberDe } from '~/utils/spine'
 import { LAND_GAP_ROWS_DE, landVorlageGap } from '~/utils/landDraftFacts'
@@ -63,7 +63,7 @@ const props = defineProps<{
    * (`LandDraftDetail.chainGap`, Steiermark): said in the section of the
    * station it stopped at, where that section has nothing else to show.
    */
-  chainGap?: { station: 'rv' | 'parlament'; text: string } | null
+  chainGap?: LandChainGap | null
   /** A law's page (`view.page === 'law'`): what RIS adds where no draft is. */
   law?: {
     route: LandLawRoute | null
@@ -129,9 +129,10 @@ const vorlageGap = computed(() => (rvStep.value
   : null))
 const VORLAGE_ROW: Fact[] = [{ key: 'vorlage', title: 'Die Vorlage' }]
 const STAND_ROW: Fact[] = [{ key: 'stand', title: 'Stand' }]
-/* The join's gap, where its station's section has nothing else to say (`chainGap`). */
-const rvGap = computed(() => (!props.view.rv && props.chainGap?.station === 'rv' ? props.chainGap.text : null))
-const landtagGap = computed(() => (!props.view.landtag && props.chainGap?.station === 'parlament' ? props.chainGap.text : null))
+/* The join's gap, where its station's section has nothing else to say (`chainGap`).
+   A pure miss (`notFound`) is the search's state, no gap: set plain, never through GapNote. */
+const rvGap = computed(() => (!props.view.rv && props.chainGap?.station === 'rv' ? props.chainGap : null))
+const landtagGap = computed(() => (!props.view.landtag && props.chainGap?.station === 'parlament' ? props.chainGap : null))
 const lgblFacts: Fact[] = [{ key: 'kundmachung', title: 'Kundgemacht' }]
 const UNNAMED_LGBL_ROW: Fact[] = [{ key: 'kundgemacht', title: 'Kundgemacht' }]
 
@@ -241,7 +242,8 @@ function withheldLinkDe(to: 'zur Regierungsvorlage' | 'zum Initiativantrag'): st
   <DetailSection v-else-if="rvGap" :id="SECTION_ID.rv" heading="Die Regierungsvorlage">
     <FactList :facts="VORLAGE_ROW">
       <template #value-vorlage>
-        <GapNote :text="rvGap" />
+        <p v-if="rvGap.kind === 'notFound'">{{ rvGap.text }}</p>
+        <GapNote v-else :text="rvGap.text" />
       </template>
     </FactList>
   </DetailSection>
@@ -342,7 +344,8 @@ function withheldLinkDe(to: 'zur Regierungsvorlage' | 'zum Initiativantrag'): st
   <DetailSection v-else-if="landtagGap" :id="SECTION_ID.landtag" heading="Im Landtag">
     <FactList :facts="STAND_ROW">
       <template #value-stand>
-        <GapNote :text="landtagGap" />
+        <p v-if="landtagGap.kind === 'notFound'">{{ landtagGap.text }}</p>
+        <GapNote v-else :text="landtagGap.text" />
       </template>
     </FactList>
   </DetailSection>
@@ -410,12 +413,12 @@ function withheldLinkDe(to: 'zur Regierungsvorlage' | 'zum Initiativantrag'): st
           Vom Monitor über den Titel im Rechtsinformationssystem gefunden und bestätigt:
           Entwurf und Landesgesetzblatt nennen dieselbe letzte Änderung des Gesetzes.
         </p>
-        <!-- Kärnten (`ktnKundmachung`): the Land records the Beschluss, and
-             its laws are kundgemacht under that date. -->
-        <p v-else-if="kundmachung.certainBy === 'beschluss'" class="mt-3 text-sm text-ink-secondary">
-          Vom Monitor im Rechtsinformationssystem gefunden: das einzige
-          Landesgesetzblatt, das mit dem Datum des Landtagsbeschlusses, den das
-          Land verzeichnet, und unter dem Titel des Entwurfs kundgemacht wurde.
+        <!-- Kärnten (`ktnKundmachung`): the Land records the Beschluss;
+             Steiermark (`lgblOfBeschluss`): the monitor found it in the
+             Landtag. Its laws are kundgemacht under that date. The sentence
+             per Land: `lgblByBeschlussDe`. -->
+        <p v-else-if="kundmachung.certainBy === 'beschluss' && lgblByBeschlussDe(land)" class="mt-3 text-sm text-ink-secondary">
+          {{ lgblByBeschlussDe(land) }}
         </p>
         <!-- The search's single candidate, nothing in the texts against it
              (`followsOn`): compared, and said on what it rests. -->

@@ -840,16 +840,17 @@ function sameCalendarDay(segments: readonly LawDiffSegment[], i: number): boolea
  * with its designation, RIS's Landesgesetzblatt without it („§ 9 lautet:
  * Offenhalten …"), and nine units of LGBl. Nr. 83/2026 read „geändert" for
  * the heading alone. Only where the equal text before it ends in an
- * instruction that names that very §, up to its colon and an opening quote:
- * „§ 10 lautet:", „Nach § 66 wird folgender § 66a eingefügt:". Any other
- * „§ N", a reference changed in the text, stays a change.
+ * instruction whose last named § is that very one, up to its colon and an
+ * opening quote: „§ 10 lautet:", „Nach § 66 wird folgender § 66a
+ * eingefügt:" before „§ 66a" — not before „§ 66", the § it is put after.
+ * Any other „§ N", a reference changed in the text, stays a change.
  */
 function repeatsAnnounced(segments: readonly LawDiffSegment[], i: number): boolean {
   const m = /^§\s*(\d+[a-z]*)\.?$/u.exec(segments[i]!.text.trim())
   const before = segments[i - 1]
   if (!m || !before || before.type !== 'equal') return false
   const head = before.text.trimEnd().split(/(?<=[.;])\s/).at(-1) ?? ''
-  return new RegExp(`§\\s*${m[1]}\\b[^.;:]*:\\s*[„"]?$`, 'u').test(head)
+  return new RegExp(`§\\s*${m[1]}\\b[^.;:§]*:\\s*[„"]?$`, 'u').test(head)
 }
 
 /** "(xx)" → "(69)": is the piece on the other side of this change the placeholder it replaces? */

@@ -2,8 +2,8 @@
 /**
  * Steiermark's chain over every draft of the three periods (17.12.2026):
  * which Begutachtung finds its Regierungsvorlage by the production's rule
- * (`stmkVorlageOf` in `server/utils/laender/stmkLandtag.ts`), and with what
- * title check.
+ * (`stmkVorlageFinds` in `server/utils/laender/stmkLandtag.ts`), and with
+ * what title check.
  *
  *   npx vite-node -c vitest.config.ts scripts/harness/stmkChain.ts -- [--cache <dir>] [--seed <dir>] [--max-requests <n>] [--out <file>]
  *
@@ -38,18 +38,17 @@ import { join } from 'node:path'
 import { argPair } from '../lib/args'
 import { getJson } from '../lib/http'
 import { draftKindOfTitle } from '../../server/utils/laender/draftKind'
-import { STMK_PERIODS, droppedConnection, stmkDetailUrl, stmkSearchUrl, type StmkPeriod } from '../../server/utils/laender/steiermark'
+import { STMK_PERIODS, droppedConnection, stmkDetailUrl, stmkSearchBody, stmkSearchUrl, type StmkLandtagType, type StmkPeriod } from '../../server/utils/laender/steiermark'
 import {
   parseStmkEntwurf,
   parseStmkVorlage,
   stmkAkten,
+  stmkEntwurfKey,
   stmkEzOz,
   stmkLandtagIndexOf,
   stmkLandtagRowsOf,
-  stmkLandtagSearchBody,
   stmkTitleCheck,
-  stmkVorlageOf,
-  type StmkLandtagType,
+  stmkVorlageFinds,
 } from '../../server/utils/laender/stmkLandtag'
 import { UpstreamHttpError } from '../../server/utils/upstream/fetch'
 
@@ -104,7 +103,7 @@ async function withResets<T>(run: () => Promise<T>): Promise<T> {
   }
 }
 const search = (period: StmkPeriod, type: StmkLandtagType) =>
-  cached(`search-${period.gp}-${type}.json`, () => withResets(() => getJson(stmkSearchUrl(period), { ...opts, method: 'POST', body: stmkLandtagSearchBody(type) })))
+  cached(`search-${period.gp}-${type}.json`, () => withResets(() => getJson(stmkSearchUrl(period), { ...opts, method: 'POST', body: stmkSearchBody(type) })))
 const record = (period: StmkPeriod, ref: string) => cached(`doc-${period.gp}-${ref}.json`, () => withResets(() => getJson(stmkDetailUrl(ref, period), opts)))
 
 const index = await stmkLandtagIndexOf({
@@ -112,6 +111,7 @@ const index = await stmkLandtagIndexOf({
   entwurf: async (period, ref) => parseStmkEntwurf(await record(period, ref), ref, period),
   vorlage: async (period, ref) => parseStmkVorlage(await record(period, ref), ref, period),
 }, STMK_PERIODS, (err) => err instanceof NotFetched)
+const finds = stmkVorlageFinds(index)
 
 const today = new Date().toISOString().slice(0, 10)
 const gpOf = (key: string) => STMK_PERIODS.find((p) => p.key === key)!.gp
@@ -120,7 +120,7 @@ const titleOnly: string[] = []
 const rows: string[] = [['GP', 'Entwurf', 'GZ', 'Beginn', 'Art', 'Ergebnis', 'Weg', 'Vorlage', 'GZ Vorlage', 'Eingelangt', 'Titelprüfung', 'Andere Begutachtungen des Akts', 'Titel Entwurf', 'Titel Vorlage'].join('\t')]
 for (const draft of index.entwuerfe) {
   const kind = draftKindOfTitle(draft.title)
-  const find = stmkVorlageOf(draft, index)
+  const find = finds[stmkEntwurfKey(draft)]!
   const v = find.state === 'gefunden' ? find.vorlage : null
   const own = stmkAkten(draft.gz)
   const siblings = index.entwuerfe

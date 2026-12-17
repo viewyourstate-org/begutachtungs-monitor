@@ -98,6 +98,18 @@ describe('a Landtag\'s vote the monitor does not have', async () => {
     expect(splitGap(landVoteGapDe('sbg', { ...report, reportRead: false }, 'draft'))?.kind).toBe('unavailable')
     expect(splitGap(landVoteGapDe('sbg', report, 'law'))?.kind).toBe('outOfScope')
     expect(splitGap(landVoteGapDe('sbg', none, 'draft'))?.kind).toBe('outOfScope')
+    // Steiermark (17.12.2026): the vote is read from the Beschluss's head, and a Beschluss stands
+    // only once read, so one without its vote is a head in a form not read (`stmkVoteOf`).
+    expect(landVoteGapDe('stmk', none, 'draft')).toBe('Nicht lesbar: Wie der Landtag Steiermark abgestimmt hat, las der Monitor aus dem Beschluss nicht heraus.')
+  })
+
+  it('says per Land on what a Landesgesetzblatt found by the Beschluss\'s day rests (17.12.2026)', async () => {
+    const { lgblByBeschlussDe } = await import('../shared/utils/laender')
+    // Kärnten's as it stood on the page: the Land records the Beschluss.
+    expect(lgblByBeschlussDe('ktn')).toBe('Vom Monitor im Rechtsinformationssystem gefunden: das einzige Landesgesetzblatt, das mit dem Datum des Landtagsbeschlusses, den das Land verzeichnet, und unter dem Titel des Entwurfs kundgemacht wurde.')
+    // Steiermark: the monitor found the Beschluss in the Landtag, and searched under the Vorlage's title.
+    expect(lgblByBeschlussDe('stmk')).toBe('Vom Monitor im Rechtsinformationssystem gefunden: das einzige Landesgesetzblatt, das mit dem Datum des Landtagsbeschlusses, den der Monitor im Landtag Steiermark gefunden hat, und unter dem Titel der Regierungsvorlage kundgemacht wurde.')
+    for (const land of ['bgld', 'noe', 'ooe', 'sbg', 't', 'vbg', 'w'] as LandCode[]) expect(lgblByBeschlussDe(land), land).toBeNull()
   })
 
   it('on a law\'s page, RIS\'s day without a vote, for every other Land', () => {
