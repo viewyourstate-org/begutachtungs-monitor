@@ -117,13 +117,16 @@ export function bundesratVariantOf(doktyp: string | null | undefined): Bundesrat
  * Only a name whose first word is a „…ausschusses" is turned back into its
  * nominative (the -es off that word, the rest as written); anything else —
  * an adjective in front („des Ständigen Unterausschusses"), another shape of
- * the sentence — is null, and the byline says „von einem Ausschuss".
+ * the sentence — is null, and the byline says „von einem Ausschuss". One
+ * slip of the record is read as meant (17.12.2026): „des Ausschuss für
+ * Verkehr und Mobilität" (755 d.B. XXVIII), the -es missing before „für".
  */
 export function committeeOfDescription(description: string | null | undefined): string | null {
   const text = stripHtmlToText(description ?? '').replace(/\s+/g, ' ').trim()
-  const m = /^Bericht und Antrag des (\S*[Aa]usschusses)\b(.*?) über den Entwurf\b/.exec(text)
+  const m = /^Bericht und Antrag des (\S*[Aa]usschusses|Ausschuss(?= für ))\b(.*?) über den Entwurf\b/.exec(text)
   if (!m?.[1]) return null
-  return `${m[1].slice(0, -2)}${m[2] ?? ''}`.trim()
+  const first = m[1].endsWith('es') ? m[1].slice(0, -2) : m[1]
+  return `${first}${m[2] ?? ''}`.trim()
 }
 
 /**

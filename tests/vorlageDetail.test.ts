@@ -109,6 +109,11 @@ describe('a committee’s motion (BUA, 14.11.2026)', () => {
     expect(committeeOfDescription('Bericht und Antrag des Verfassungsausschusses über den Entwurf eines Bundesgesetzes, mit dem das KommAustria-Gesetz geändert wird'))
       .toBe('Verfassungsausschuss')
   })
+  it('reads the record\'s slip „des Ausschuss für …" as meant (755 d.B. XXVIII, 17.12.2026)', () => {
+    expect(committeeOfDescription('Bericht und Antrag des Ausschuss für Verkehr und Mobilität über den Entwurf eines Bundesgesetzes zum Schutz vor Immissionen durch Luftschadstoffe 2027'))
+      .toBe('Ausschuss für Verkehr und Mobilität')
+    expect(committeeOfDescription('Bericht und Antrag des Ausschuss über den Entwurf eines Bundesgesetzes')).toBeNull()
+  })
   it('names no committee where the sentence has another shape', () => {
     expect(committeeOfDescription('Bericht und Antrag des Ständigen Unterausschusses über den Entwurf eines Bundesgesetzes')).toBeNull()
     expect(committeeOfDescription('Bundesgesetz, mit dem das Behinderteneinstellungsgesetz geändert wird')).toBeNull()
