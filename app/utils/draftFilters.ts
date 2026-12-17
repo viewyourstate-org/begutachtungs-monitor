@@ -43,7 +43,7 @@ import { listDe } from './geltendeFassung'
 import { firstQueryValue } from '#shared/utils/queryParams'
 import { ANTRAG_PATH_GPS, antragPathsCover, antragRouteCitation, committeeRouteCitation } from '#shared/utils/motionPath'
 import { topicsFromQuery } from './topics'
-import { antragMoversGapDe, MOVERS_PARAM, moverChipDe, moverRowKinds, parseMoverFilter, type MoverFilter } from './movers'
+import { MOVERS_PARAM, moverChipDe, moverRowKinds, parseMoverFilter, type MoverFilter } from './movers'
 
 /**
  * Filter by WHAT a draft is — a law or a Verordnung — since 23.10.2026, the
@@ -535,6 +535,21 @@ export function fullTextAdmitsChoice(choice: ArtChoice): boolean {
   return choice !== 'ohne-landesgesetz' && choice !== 'ohne-antrag' && choice !== 'ohne-ausschussantrag'
 }
 
+/**
+ * Whether RIS's full text can answer under these filters (`useFullTextSearch`):
+ * not on a list without the Bund (its documents are the Bund's), not where
+ * the view is no Bund period (`gp` empty: a span of the reader's own, one
+ * Land's period), not under „Setzt EU-Recht um" (a hit carries no EU fact),
+ * not under a value of „Eingebracht von" (17.12.2026: a hit is a draft or a
+ * Vorlage, never a motion it narrows to, and carries no mover), and not
+ * under an option of „Art" none of its hits can belong to. Where it cannot,
+ * the list says that only the titles were searched.
+ */
+export function fullTextAppliesTo(o: { bund: boolean; gp: string; eu: string; movers: string; art: ArtChoice }): boolean {
+  if (!o.bund || !o.gp || o.eu || o.movers) return false
+  return fullTextAdmitsChoice(o.art)
+}
+
 /** A full-text hit by the applied option, by the rule of the row it is in the
  *  list: a Ministerialentwurf's, a RIS record's kind, a law's
  *  (`federalLawsOf`), and a Vorlage's under „Alle Arten" (a treaty's also
@@ -699,7 +714,7 @@ function antragStraddlesSourceDe(coversFrom: string): string {
  * the house not read in time — then those rows say „in Behandlung" and
  * nothing about a Stellungnahme. Two gaps, two sentences. Empty where none.
  */
-export function antragGapNotes(a: Pick<AntraegeResponse, 'bgblUnread'> & Partial<Pick<AntraegeResponse, 'gp' | 'coversFrom' | 'statementCounts'>> & { items: readonly (Pick<AntragRow, 'state'> & Partial<Pick<AntragRow, 'moverClubs'>>)[] } | null | undefined): string[] {
+export function antragGapNotes(a: Pick<AntraegeResponse, 'bgblUnread'> & Partial<Pick<AntraegeResponse, 'gp' | 'coversFrom' | 'statementCounts'>> & { items: readonly Pick<AntragRow, 'state'>[] } | null | undefined): string[] {
   if (!a) return []
   const unverified = a.items.filter((i) => i.state === 'pending-unverified').length
   /* The source's reach (15.11.2026) is structural, not a failure: a period
@@ -716,9 +731,6 @@ export function antragGapNotes(a: Pick<AntraegeResponse, 'bgblUnread'> & Partial
      * Antrag's own page counts them. */
     ...(a.statementCounts === 'failed' && a.items.length ? [ANTRAG_COUNTS_FAILED] : []),
     ...(a.statementCounts === 'tooMany' && a.items.length ? [ANTRAG_COUNTS_TOO_MANY] : []),
-    /* The Anträge whose Betreff names no Klubs (17.12.2026): their rows name
-     * no mover, and „Eingebracht von" holds them under no option. */
-    ...[antragMoversGapDe(a.items)].filter((n): n is string => n !== null),
   ]
 }
 

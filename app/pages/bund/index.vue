@@ -32,8 +32,7 @@ import type {
 import { compareRowsByFrist, draftRows } from '#shared/utils/draftOrder'
 import { SITE_LEVEL_LABEL_DE } from '#shared/utils/levelPaths'
 import { todayIso } from '#shared/utils/format'
-import { gpOfDay } from '#shared/utils/gp'
-import { governingKlubsOf } from '#shared/utils/governingKlubs'
+import { governingGpOf, governingKlubsOf } from '#shared/utils/governingKlubs'
 import { useLateFetch } from '~/composables/useLateFetch'
 import { halfState } from '~/utils/draftFilters'
 import { viewOfOutcome, viewOfRow, type EntryView } from '~/utils/entryView'
@@ -175,12 +174,13 @@ const stellungTopics = computed(() => stellungTopicsOf({
 const parlamentTabs = computed(() => PARLAMENT_TABS.map((tab) => ({ tab, de: PARLAMENT.tabs[tab], preview: parlamentTabPreview(tab, parlamentSources(tab)) })))
 /* „OFFENE ANTRÄGE VON … UND DER AUSSCHÜSSE" (17.12.2026): the governing
  * Klubs of the running period, by the Anträge's answer once it is there and
- * by the calendar's day before it, so the heading stands from the first
- * paint. A period the configuration holds no Klubs for shows no block. */
-const motionsKlubs = computed(() => governingKlubsOf(antraege.data.value?.gp ?? gpOfDay(todayIso()) ?? ''))
+ * by the calendar's day before it (`governingGpOf`, as the Bund's list asks
+ * it), so the heading stands from the first paint. A period the
+ * configuration holds no Klubs for keeps the committees' motions and says
+ * why the Klubs' are missing (`BUND_BLOCKS_DE.motions.unconfigured`). */
+const motionsKlubs = computed(() => governingKlubsOf(governingGpOf({ answered: antraege.data.value?.gp, today: todayIso() })))
 const motions = computed(() => {
   const klubs = motionsKlubs.value
-  if (!klubs) return null
   return {
     klubs,
     preview: openMotionsPreview(klubs, {
@@ -339,8 +339,8 @@ const rankedStands = computed(() => meState.value !== 'ready' || rankedShown.val
            list, the Klubs named in the heading, its link the Bund's list
            with the same „Eingebracht von". After the stations it draws
            from, since its rows stand under „Parlament" too. -->
-      <div v-if="motions" class="mt-6">
-        <ListHeader :id="MOTIONS.id" :to="MOTIONS.to" :noun="MOTIONS.noun" :level="3">
+      <div class="mt-6">
+        <ListHeader :id="MOTIONS.id" :to="MOTIONS.to(motions.klubs)" :noun="MOTIONS.noun" :level="3">
           {{ MOTIONS.heading(motions.klubs) }}
         </ListHeader>
         <p class="mt-1 text-sm text-ink-secondary">

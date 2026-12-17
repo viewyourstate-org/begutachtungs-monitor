@@ -455,11 +455,6 @@ export function moversWholeDe(rows?: readonly MoverRowView[], r: BedingungenGese
   return `${countLabelDe(whole, 'Gesetz', 'Gesetze')} der ${periodDe(r)} aus einem Antrag: ${[...parts].map(([w, n]) => `${formatNumberDe(n)} ${w}`).join(', ')}`
 }
 
-/* A group's name and a law's Klubs by their act („eingebracht von NEOS,
- * ÖVP und SPÖ", `klubsDe`, `moversNoteDe`) live beside the Klubs' names
- * in `clubs.ts` since 17.12.2026, where the Bund's list reads them without
- * this record. */
-
 /** A law of the Klubs' rows: its row and its class in the words of section 1 (`LAW_ROUTE_DE`). */
 export interface MoverLawView extends LawRefView {
   classLabel: string

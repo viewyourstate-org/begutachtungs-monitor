@@ -76,8 +76,8 @@ const salzburgListed = computed(() => props.laender.includes('sbg'))
         Abgeordnete ihn eingebracht haben, wie die Liste des Parlaments sie
         zum Antrag führt; bei einem Ausschussantrag den Ausschuss. Für einen
         Ausschussantrag verzeichnet das Parlament keine Klubs. Unter
-        „Eingebracht von“ steht jede Gruppe von Klubs, die gemeinsam einen
-        Antrag der Gesetzgebungsperiode eingebracht hat. Eine Auswahl nennt
+        „Eingebracht von“ steht jeder Klub und jede Gruppe von Klubs, die einen
+        Antrag der Gesetzgebungsperiode eingebracht haben. Eine Auswahl nennt
         die Klubs der Parteien, die zuletzt in der Gesetzgebungsperiode die
         Bundesregierung gebildet haben; sie nimmt auch die Anträge, die nur
         einer oder einige dieser Klubs eingebracht haben, und das für jeden

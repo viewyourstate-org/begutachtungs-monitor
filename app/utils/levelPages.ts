@@ -406,12 +406,18 @@ export const BUND_BLOCKS_DE = {
    * („Anträge im Nationalrat, nach Klubs"). Its link opens the Bund's list
    * with the same choice of „Eingebracht von"; no number, as the Parliament
    * stations' links.
+   *
+   * Where the configuration holds no Klubs for the running period (`null`),
+   * the block keeps the committees' motions under a heading without Klubs,
+   * links the list's „Ausschüsse", and says once why the Klubs' Anträge are
+   * missing (`unconfigured`): a gap never renders as silence.
    */
   motions: {
     id: 'bund-offene-antraege',
-    heading: (klubs: readonly string[]) => `Offene Anträge von ${klubsDe(klubs)} und der Ausschüsse`,
-    note: (klubs: readonly string[]) => `Initiativanträge von ${coalitionLabelDe(klubs)} und Anträge der Ausschüsse, zu denen jetzt eine Stellungnahme möglich ist. Zu einem Antrag gibt es keine Begutachtung, außer der Text war vorher schon als Entwurf in Begutachtung oder der Ausschuss hat selbst um Stellungnahmen gebeten.`,
-    to: `${BUND_DRAFTS_PATH}?status=open&${MOVERS_PARAM}=${MOVERS_COALITION_COMMITTEES}`,
+    heading: (klubs: readonly string[] | null) => (klubs ? `Offene Anträge von ${klubsDe(klubs)} und der Ausschüsse` : 'Offene Anträge der Ausschüsse'),
+    note: (klubs: readonly string[] | null) => `${klubs ? `Initiativanträge von ${coalitionLabelDe(klubs)} und Anträge der Ausschüsse` : 'Anträge der Ausschüsse'}, zu denen jetzt eine Stellungnahme möglich ist. Zu einem Antrag gibt es keine Begutachtung, außer der Text war vorher schon als Entwurf in Begutachtung oder der Ausschuss hat selbst um Stellungnahmen gebeten.`,
+    to: (klubs: readonly string[] | null) => `${BUND_DRAFTS_PATH}?status=open&${MOVERS_PARAM}=${klubs ? MOVERS_COALITION_COMMITTEES : MOVERS_COMMITTEES}`,
+    unconfigured: gapDe('outOfScope', 'welche Klubs in dieser Gesetzgebungsperiode die Bundesregierung bilden; ihre Initiativanträge stehen deshalb nicht hier.'),
     noun: 'offenen Anträge',
     loading: 'Anträge werden geladen …',
     subject: 'Die offenen Anträge',
@@ -918,7 +924,7 @@ export function parlamentTabPreview(tab: ParlamentTab, s: ParlamentSources): Par
  * (`parlamentTabPreview`): rows only once every source answered, a source
  * that failed said beside the others' rows, „keine" only without a gap.
  */
-export function openMotionsPreview(governing: readonly string[], s: {
+export function openMotionsPreview(governing: readonly string[] | null, s: {
   me: readonly PageSource<MeTopics>[]
   vorlagen: PageSource<VorlagenAtTabs>
   antraege: PageSource<OpenAntraege>
@@ -950,7 +956,9 @@ export function openMotionsPreview(governing: readonly string[], s: {
   return {
     box: null,
     rows: rows.slice(0, LEVEL_PREVIEW_ROWS).map(viewOfRow),
-    notes,
+    // The Klubs not configured: said first, and no gap among the rows
+    // shown, so „keine" still stands for the committees' motions.
+    notes: governing ? notes : [DE.unconfigured, ...notes],
     empty: rows.length || notes.length ? null : DE.empty,
   }
 }

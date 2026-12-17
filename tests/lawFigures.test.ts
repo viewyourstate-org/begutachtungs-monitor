@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
-import { klubsKey, moversOf, parliamentTimeOf, sortKlubs, type LawDetail } from '../scripts/lib/lawFigures'
+import { moversOf, parliamentTimeOf, type LawDetail } from '../scripts/lib/lawFigures'
+import { klubsKey, sortKlubs } from '../shared/utils/clubs'
 
 /*
  * The two figures of the laws one by one (05.12.2026), on rows of their own:

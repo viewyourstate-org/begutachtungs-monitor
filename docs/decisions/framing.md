@@ -849,7 +849,11 @@ names its remainder; each yardstick was read at its source that day.
   Parliament only governing parties would appear, through their ministers.
   The reason that fell: „the sources carry no party" — Parliament's records
   name the Klub at every act of its own (rule „A Klub is named where the
-  source names it").
+  source names it"). Since 17.12.2026 the government chooses which recorded
+  sets of movers one option of „Eingebracht von" and `/bund`'s preview
+  collect (`lists.md`, „Eingebracht von"), the exception named in „A Klub is
+  named where the source names it"; what stays rejected is attributing an
+  act or a figure to a Klub because it governs.
 - **A tally of each Klub's votes over a period.** No official body set a
   yardstick for it; opposition Klubs would read as obstructing and
   governing ones as agreeing, which says nothing about what became of a

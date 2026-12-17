@@ -29,7 +29,7 @@ import { MAX_LIST_QUERY_CHARS } from '#shared/utils/queryParams'
 import { gapLabelDe } from '#shared/utils/gaps'
 import { DRAFT_LIST_DE } from '~/utils/draftListCopy'
 import { TOPIC_DE, topicChipsFor } from '~/utils/topics'
-import { MOVERS_DE } from '~/utils/movers'
+import { MOVER_FILTER_DE } from '~/utils/movers'
 import type { ListBoxStatus } from '~/utils/listState'
 import MethodEntwurfsliste from '~/components/method/MethodEntwurfsliste.vue'
 
@@ -366,6 +366,7 @@ function chooseSort(key: string) {
 const list = useDraftList(filters, { bund, laender: chosenLaender })
 const {
   antragNotes,
+  appliedMovers,
   governing,
   moverNote,
   moverOptions,
@@ -556,7 +557,7 @@ const {
   shown: shownEntries,
   more: showMore,
   all: showAll,
-} = usePagedList(entries, LIST_PAGE_SIZE, [query, laenderSpan, qDebounced, art, sort, reversed])
+} = usePagedList(entries, LIST_PAGE_SIZE, [query, laenderSpan, qDebounced, art, eingebracht, sort, reversed])
 
 /**
  * A late half's rows sort in (12.11.2026) — once per page load, between
@@ -649,6 +650,8 @@ const {
   appliedArt,
   /* RIS's full text is the Bund's: never on a list of the Länder alone. */
   bund,
+  /* Under „Eingebracht von" the list holds motions alone, which it does not search. */
+  appliedMovers,
 )
 /** Whether the full text quotes a passage anywhere on the page, its own rows or the list's: then its credit line stands. */
 const fullTextQuotes = computed(() => [...hitByKey.value.values()].some((h) => h.snippet !== null))
@@ -972,7 +975,7 @@ const statementsSortNote = computed(() => {
                  and usable where the Anträge are rows; elsewhere disabled
                  with its reason (`moverUnavailable`). -->
             <div v-if="bund" class="min-w-0 md:min-w-72 md:flex-1">
-              <label for="filter-eingebracht" class="sr-only">{{ MOVERS_DE.label }}</label>
+              <label for="filter-eingebracht" class="sr-only">{{ MOVER_FILTER_DE.label }}</label>
               <TokenSelect
                 id="filter-eingebracht"
                 v-model="eingebracht"

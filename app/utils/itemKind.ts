@@ -14,6 +14,7 @@ import { gapDe } from '#shared/utils/gaps'
 import type { BundesratMotionVariant, FilingClosedReason, ProcedureItemKind, RelatedItem, TreatyKind, VorlageDetail } from '#shared/types'
 import { beilageCitationDe, buaCitationDe, rvCitationDe } from '#shared/utils/citations'
 import { carriesDraft, sharePercentDe } from '#shared/utils/motionPath'
+import { committeeMovedByDe } from '#shared/utils/clubs'
 import { listDe } from './geltendeFassung'
 import type { CarriedDraftsView, LinkedSentence } from './entwurfFrame'
 
@@ -140,7 +141,8 @@ export function filingClosedSourceDe(citation: string): string {
  */
 export function itemBylineDe(d: Pick<VorlageDetail, 'itemKind' | 'ministry' | 'moverClubs' | 'committee' | 'variant'>): string {
   if (d.itemKind === 'ausschussantrag') {
-    return d.committee ? `Eingebracht vom ${d.committee} des Nationalrates` : 'Eingebracht von einem Ausschuss des Nationalrates'
+    const movedBy = committeeMovedByDe(d.committee)
+    return `${movedBy.charAt(0).toUpperCase()}${movedBy.slice(1)} des Nationalrates`
   }
   if (d.itemKind === 'bundesratsantrag') {
     return d.variant === 'drittel'

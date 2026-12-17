@@ -24,7 +24,7 @@
  * Pure: the page and `/bund` read it, vitest tests it.
  */
 import type { AntragRow, OpenVorlage } from '#shared/types'
-import { KLUB_NAMES, klubsDe, MOVED_BY_DE, moversNoteDe, sortKlubs } from '#shared/utils/clubs'
+import { committeeMovedByDe, KLUB_NAMES, klubsDe, moversNoteDe, sortKlubs } from '#shared/utils/clubs'
 import { countLabelDe } from '#shared/utils/format'
 import { gapDe } from '#shared/utils/gaps'
 import { movedWithin } from '#shared/utils/governingKlubs'
@@ -92,18 +92,13 @@ export function moverAdmitsVorlage(f: MoverFilter, v: Pick<OpenVorlage, 'kind'>)
   return moverRowKinds(f).ausschuesse && v.kind === 'ausschussantrag'
 }
 
-/** The verb before one committee, as the detail page's byline says it („Eingebracht vom Justizausschuss des Nationalrates", `itemBylineDe`). */
-const MOVED_BY_ONE_DE = 'eingebracht vom'
-
 /** The words of the select and of what it says. */
-export const MOVERS_DE = {
+export const MOVER_FILTER_DE = {
   /** The select's name, for a screen reader (`<label>`), and the chip's lead. */
   label: 'Eingebracht von',
   /** The option that narrows nothing. */
   all: 'Eingebracht von: alle',
   committees: 'Ausschüsse',
-  /** A committee's motion whose record does not say which committee. */
-  someCommittee: `${MOVED_BY_DE} einem Ausschuss`,
   /** The select stands disabled with this reason where the view holds no Anträge (`moverUnavailable`). */
   reasons: {
     view: 'nur mit „Stellungnahme möglich“ oder unter „Alle Initiativanträge“',
@@ -131,18 +126,18 @@ export function coalitionLabelDe(klubs: readonly string[]): string {
 
 /** A value's label, as its option and its chip say it. A set the address names reads as its Klubs. */
 export function moverLabelDe(f: MoverFilter, governing: readonly string[] | null): string {
-  if (!f) return MOVERS_DE.all
-  if (f === MOVERS_COMMITTEES) return MOVERS_DE.committees
+  if (!f) return MOVER_FILTER_DE.all
+  if (f === MOVERS_COMMITTEES) return MOVER_FILTER_DE.committees
   if (isCoalitionFilter(f)) {
     const klubs = governing ? coalitionLabelDe(governing) : 'Klubs der Bundesregierung'
-    return f === MOVERS_COALITION ? klubs : `${klubs} und ${MOVERS_DE.committees}`
+    return f === MOVERS_COALITION ? klubs : `${klubs} und ${MOVER_FILTER_DE.committees}`
   }
   return klubsDe(f.split(','))
 }
 
 /** The chip of the closed panel: „Eingebracht von: GRÜNE und ÖVP". */
 export function moverChipDe(f: MoverFilter, governing: readonly string[] | null): string {
-  return `${MOVERS_DE.label}: ${moverLabelDe(f, governing)}`
+  return `${MOVER_FILTER_DE.label}: ${moverLabelDe(f, governing)}`
 }
 
 export interface MoverSelectOption {
@@ -164,7 +159,7 @@ export function moverSelectFor(o: {
   chosen: MoverFilter
   sets: readonly (readonly string[])[]
   governing: readonly string[] | null
-  /** The view holds no committee's motion (`MOVERS_DE.reasons.committees`). */
+  /** The view holds no committee's motion (`MOVER_FILTER_DE.reasons.committees`). */
   committeesOut: boolean
 }): MoverSelectOption[] {
   const option = (value: MoverFilter): MoverSelectOption => {
@@ -182,14 +177,30 @@ export function moverSelectFor(o: {
 /** Why the chosen value does not apply in this view (`moverSelectFor`'s reasons), or null. */
 export function moverValueReason(f: MoverFilter, governing: readonly string[] | null, committeesOut: boolean): string | null {
   if (!f) return null
-  if (isCoalitionFilter(f) && !governing) return MOVERS_DE.reasons.coalition
-  if (committeesOut && moverRowKinds(f).ausschuesse) return MOVERS_DE.reasons.committees
+  if (isCoalitionFilter(f) && !governing) return MOVER_FILTER_DE.reasons.coalition
+  if (committeesOut && moverRowKinds(f).ausschuesse) return MOVER_FILTER_DE.reasons.committees
   return null
 }
 
-/** The one line a value that does not apply gets: which, why, and what the list shows instead (`artUnavailableNote`'s form). */
+/**
+ * The one line a value that does not apply gets: which, why, and that the
+ * list is not cut by it (`artUnavailableNote`'s form). Not what the list
+ * shows instead: under a Ministerium, „Setzt EU-Recht um" or a draft's Art
+ * that is drafts, not „everyone who brought something in".
+ */
 export function moverUnavailableNote(f: MoverFilter, governing: readonly string[] | null, reason: string): string {
-  return `„${moverLabelDe(f, governing)}“: ${reason}; die Liste zeigt deshalb alle, die etwas eingebracht haben.`
+  return `„${moverLabelDe(f, governing)}“: ${reason}; die Liste ist deshalb nicht danach gefiltert.`
+}
+
+/**
+ * The rows the sentences under a topic count (`topicUntaggedDe`,
+ * `topicUnknownDe`): every kind that carries a topic, as the view holds it.
+ * Under a value of „Eingebracht von" only the motions are rows, so the
+ * Ministerialentwürfe, which stand beside them otherwise, are not counted:
+ * a sentence about drafts the list does not show would be untrue.
+ */
+export function topicCountedRowsOf<T>(f: MoverFilter, rows: { me: readonly T[]; vorlagen: readonly T[]; antraege: readonly T[] }): T[] {
+  return [...(f ? [] : rows.me), ...rows.vorlagen, ...rows.antraege]
 }
 
 /** An Initiativantrag's row: its movers' Klubs by their act, or nothing where they could not be read (`antragMoversGapDe`). */
@@ -197,21 +208,22 @@ export function antragMoversDe(a: Pick<AntragRow, 'moverClubs'>): string | null 
   return a.moverClubs?.length ? moversNoteDe(a.moverClubs) : null
 }
 
-/** A committee's motion's row: the committee its record names, or „einem Ausschuss". Never a Klub. */
+/** A committee's motion's row: the committee its record names, or „einem Ausschuss" (`committeeMovedByDe`). Never a Klub. */
 export function committeeMoverDe(v: Pick<OpenVorlage, 'kind' | 'committee'>): string | null {
   if (v.kind !== 'ausschussantrag') return null
-  return v.committee ? `${MOVED_BY_ONE_DE} ${v.committee}` : MOVERS_DE.someCommittee
+  return committeeMovedByDe(v.committee)
 }
 
 /**
  * The Anträge of the period whose Betreff names no Klubs (`clubsOfBetreff`
  * null): their rows name no mover, and they stand under no option of
  * „Eingebracht von". Said once, never left to silence. None in GP XXVIII
- * (183 of 183 named, 09.11.2026).
+ * (183 of 183 named, measured 17.12.2026 over the cached records of
+ * 14.11.2026; `docs/decisions/lists.md`).
  */
 export function antragMoversGapDe(items: readonly Partial<Pick<AntragRow, 'moverClubs'>>[]): string | null {
   // An answer from before the field (no key) is not counted as unread.
   const n = items.filter((a) => a.moverClubs === null || a.moverClubs?.length === 0).length
   if (!n) return null
-  return gapDe('unreadable', `bei ${countLabelDe(n, 'Initiativantrag', 'Initiativanträgen')}, welche Klubs ${n === 1 ? 'ihn' : 'sie'} eingebracht haben; ${n === 1 ? 'er steht' : 'sie stehen'} unter keiner Auswahl von „${MOVERS_DE.label}“.`)
+  return gapDe('unreadable', `bei ${countLabelDe(n, 'Initiativantrag', 'Initiativanträgen')}, welche Klubs ${n === 1 ? 'ihn' : 'sie'} eingebracht haben; ${n === 1 ? 'er steht' : 'sie stehen'} unter keiner Auswahl von „${MOVER_FILTER_DE.label}“.`)
 }

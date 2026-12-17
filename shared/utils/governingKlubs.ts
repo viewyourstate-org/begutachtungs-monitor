@@ -1,3 +1,5 @@
+import { gpOfDay } from './gp'
+
 /**
  * The Klubs whose parties formed the federal government, per legislative
  * period (17.12.2026, maintainer's decision). Configuration, not logic:
@@ -71,4 +73,15 @@ export function governingKlubsOf(gp: string, table: Readonly<Record<string, read
  */
 export function movedWithin(movers: readonly string[] | null | undefined, klubs: readonly string[]): boolean {
   return !!movers?.length && movers.every((k) => klubs.includes(k))
+}
+
+/**
+ * The period whose governing Klubs a page collects by: the one the reader
+ * chose, else the one the Anträge answered for, else the calendar's
+ * running one (`gpOfDay`). The Bund's list and `/bund` both ask it, so a
+ * link from one to the other filters from the first paint, and does even
+ * where the drafts' answers that name the periods did not come.
+ */
+export function governingGpOf(o: { chosen?: string | null; answered?: string | null; today: string }): string {
+  return o.chosen || o.answered || gpOfDay(o.today) || ''
 }

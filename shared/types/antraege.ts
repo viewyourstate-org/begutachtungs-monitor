@@ -54,7 +54,7 @@ export interface AntragRow {
    * The Klubs whose members moved it, as a set in German collation („NEOS,
    * ÖVP, SPÖ"), read off the suffix list 101 appends to the Betreff
    * (`clubsOfBetreff`, 17.12.2026). Null where the Betreff carries none:
-   * the row then names no Klub and the list says why (`antragGapNotes`).
+   * the row then names no Klub and the Bund's list says why (`antragMoversGapDe`).
    */
   moverClubs: string[] | null
   /** Einlangen, ISO; '' where upstream has none. */

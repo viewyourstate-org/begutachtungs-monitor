@@ -105,6 +105,20 @@ export function klubsKey(klubs: readonly string[]): string {
 /** The verb of a mover's act, in a row's note (`MOVERS_DE.movedBy` on `/zahlen`, the Bund's list). */
 export const MOVED_BY_DE = 'eingebracht von'
 
+/** The verb before one committee: „eingebracht vom Justizausschuss". */
+const MOVED_BY_ONE_DE = 'eingebracht vom'
+
+/**
+ * A committee's motion by its mover, never a Klub: the committee its record
+ * names, „eingebracht vom Budgetausschuss", or „eingebracht von einem
+ * Ausschuss" where the record does not say which. The Bund's list's row
+ * (`committeeMoverDe`) and the detail page's byline (`itemBylineDe`, which
+ * adds „des Nationalrates" and starts the sentence) read it.
+ */
+export function committeeMovedByDe(committee: string | null | undefined): string {
+  return committee ? `${MOVED_BY_ONE_DE} ${committee}` : `${MOVED_BY_DE} einem Ausschuss`
+}
+
 /** A group's name: „GRÜNE", „GRÜNE und ÖVP", „NEOS, ÖVP und SPÖ" — the record's order, German collation. */
 export function klubsDe(klubs: readonly string[]): string {
   if (klubs.length <= 1) return klubs[0] ?? ''

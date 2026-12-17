@@ -69,7 +69,7 @@ const {
   fullTextInList,
   fullTextCorpus,
   fullTextFilteredOut,
-} = await useFullTextSearch(filters, list.bundGpInView, entries, ref<ArtChoice>(''), bund)
+} = await useFullTextSearch(filters, list.bundGpInView, entries, ref<ArtChoice>(''), bund, list.appliedMovers)
 const fullTextHits = computed(() => fullTextExtraEntries.value.map(hitOfEntry))
 /* Into the list at its full-text block, with the term set. */
 const fullTextLink = computed(() => ({ ...searchGroupLink(props.group, props.query), hash: '#volltext' }))

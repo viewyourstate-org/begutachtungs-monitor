@@ -165,10 +165,6 @@ export function parliamentTimeOf(laws: readonly LawDetail[]): BedingungenGesetze
   }
 }
 
-/* The two helpers of a Klub set live beside the Klubs' names since
- * 17.12.2026, where the Bund's list reads them too. */
-export { klubsKey, sortKlubs } from '../../shared/utils/clubs'
-
 function moverLawOf(law: LawDetail): BedingungenMoverLaw {
   const reason = law.class.kind === 'unknown' ? (law.class.reason as LawUnknownReason | undefined) : undefined
   return { ...refOf(law), kind: law.class.kind, ...(reason ? { reason } : {}) }

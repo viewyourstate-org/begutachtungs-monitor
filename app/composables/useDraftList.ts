@@ -80,8 +80,9 @@ import {
   withoutDraftRowsOf,
 } from '~/utils/draftFilters'
 import { matchesQuery } from '#shared/utils/textMatch'
-import { governingKlubsOf } from '#shared/utils/governingKlubs'
-import { MOVERS_DE, moverAdmitsAntrag, moverAdmitsVorlage, moverRowKinds, moverSelectFor, moverUnavailableNote, moverValueReason } from '~/utils/movers'
+import { governingGpOf, governingKlubsOf } from '#shared/utils/governingKlubs'
+import { todayIso } from '#shared/utils/format'
+import { antragMoversGapDe, MOVER_FILTER_DE, moverAdmitsAntrag, moverAdmitsVorlage, moverRowKinds, moverSelectFor, moverUnavailableNote, moverValueReason, topicCountedRowsOf } from '~/utils/movers'
 import { antragHaystack, federalLawHaystack, openVorlageHaystack, treatyHaystack } from '#shared/utils/searchHaystack'
 import { TOPIC_NONE, topicMatches } from '#shared/utils/topics'
 import { TOPIC_DE, TOPIC_SCOPE_DE, topicMenuOf, topicScopeApplies, topicUnknownDe, topicUntaggedDe } from '~/utils/topics'
@@ -645,7 +646,10 @@ export function useDraftList(filters: DraftFilters, sources: {
   /**
    * „Eingebracht von" (17.12.2026, `app/utils/movers.ts`): narrows the
    * list to the Initiativanträge and committees' motions a value names. The
-   * governing Klubs are the period's in view (`governingKlubsOf`). It
+   * governing Klubs are the period's in view (`governingKlubsOf`): the
+   * chosen one, else the Anträge's, else the calendar's (`governingGpOf`,
+   * as `/bund` asks it), never only the drafts' periods, which come late and
+   * may not come at all. It
    * applies only where the Anträge are rows — under „Stellungnahme möglich"
    * with „Alle Arten", or under „Alle Initiativanträge" — and not beside a
    * Ministerium or „Setzt EU-Recht um", which no motion carries. Elsewhere
@@ -654,13 +658,14 @@ export function useDraftList(filters: DraftFilters, sources: {
    * filters as „alle" and one line says why (`moverNote`), the select
    * „Art"'s rule. Only on the Bund's list.
    */
-  const governing = computed(() => governingKlubsOf(bundGpInView.value))
+  const governing = computed(() =>
+    governingKlubsOf(governingGpOf({ chosen: span.value.gp, answered: antraegeData.value?.gp, today: todayIso() })))
   const moverUnavailable = computed<string | null>(() => {
     if (!bund.value) return null
-    if (ministry.value) return MOVERS_DE.reasons.ministry
-    if (eu.value) return MOVERS_DE.reasons.eu
+    if (ministry.value) return MOVER_FILTER_DE.reasons.ministry
+    if (eu.value) return MOVER_FILTER_DE.reasons.eu
     if (appliedArt.value === 'initiativantraege' || (appliedArt.value === '' && statusFilter.value === 'open')) return null
-    return MOVERS_DE.reasons.view
+    return MOVER_FILTER_DE.reasons.view
   })
   /* „Alle Initiativanträge" holds no committee's motion. */
   const moverCommitteesOut = computed(() => appliedArt.value === 'initiativantraege')
@@ -924,14 +929,16 @@ export function useDraftList(filters: DraftFilters, sources: {
    * names stays out under every topic, as it is out of the list without one,
    * whatever topic that draft carries — so `/bund`'s chip, which leaves it
    * out the same way (`stellungTopicsOf`), counts the rows its link opens. */
-  function antragItemsBeforeTopicAt(st: readonly DraftStation[], me: readonly DraftSummary[]) {
+  function antragItemsUnmovedAt(st: readonly DraftStation[], me: readonly DraftSummary[]) {
     const data = antraegeData.value
     if (!antraegeInView.value || !data) return []
     if (selectedGp.value && selectedGp.value !== data.gp) return []
     return antraegeAtStations(data.items, st, statusFilter.value, me)
-      .filter((a) => moverAdmitsAntrag(appliedMovers.value, a, governing.value))
       .filter((a) => matchesQuery(antragHaystack(a), qDebounced.value))
       .filter((a) => inSpan(antragRow(a)))
+  }
+  function antragItemsBeforeTopicAt(st: readonly DraftStation[], me: readonly DraftSummary[]) {
+    return antragItemsUnmovedAt(st, me).filter((a) => moverAdmitsAntrag(appliedMovers.value, a, governing.value))
   }
   function antragItemsAt(st: readonly DraftStation[], me: readonly DraftSummary[]) {
     return underThema(antragItemsBeforeTopicAt(st, me))
@@ -941,8 +948,16 @@ export function useDraftList(filters: DraftFilters, sources: {
   /* What the count line is given for them (`draftCountLabel`). */
   const antraegeForCount = computed(() =>
     !antraegeInView.value ? undefined : antraegeError.value ? 'failed' as const : antraegePending.value ? 'pending' as const : antragItems.value.length)
-  /* Where they did not come whole: one sentence per gap (`antragGapNotes`). */
-  const antragNotes = computed(() => (antraegeInView.value ? antragGapNotes(antraegeData.value) : []))
+  /* Where they did not come whole: one sentence per gap (`antragGapNotes`).
+   * And where „Eingebracht von" can be chosen, the Anträge whose Klubs were
+   * not read (`antragMoversGapDe`): only here, where the select stands, and
+   * counted over the rows the view holds under every other filter — those
+   * a value of the select would leave out. */
+  const antragNotes = computed(() => {
+    if (!antraegeInView.value) return []
+    const unread = bund.value && !moverUnavailable.value ? antragMoversGapDe(underThema(antragItemsUnmovedAt(stations.value, meBeforeTopic.value))) : null
+    return [...antragGapNotes(antraegeData.value), ...(unread ? [unread] : [])]
+  })
 
   /* The treaties under „Staatsverträge", under the other controls as far as
    * they reach: none under „Stellungnahme möglich" — Parliament takes none on
@@ -1132,11 +1147,11 @@ export function useDraftList(filters: DraftFilters, sources: {
   /* Every kind that carries a topic, before the topic cuts it: the
    * Ministerialentwürfe (only with their map), the open Vorlagen and the
    * Initiativanträge (15.12.2026). */
-  const taggedKindsBeforeTopic = computed<{ topics?: readonly string[] }[]>(() => [
-    ...(topicsMissing.value ? [] : meBeforeTopic.value),
-    ...openVorlagenBeforeTopicAt(stations.value),
-    ...antragItemsBeforeTopicAt(stations.value, meBeforeTopic.value),
-  ])
+  const taggedKindsBeforeTopic = computed<{ topics?: readonly string[] }[]>(() => topicCountedRowsOf<{ topics?: readonly string[] }>(appliedMovers.value, {
+    me: topicsMissing.value ? [] : meBeforeTopic.value,
+    vorlagen: openVorlagenBeforeTopicAt(stations.value),
+    antraege: antragItemsBeforeTopicAt(stations.value, meBeforeTopic.value),
+  }))
   const topicUntaggedCount = computed(() =>
     topicChosen.value && !thema.value.includes(TOPIC_NONE) ? taggedKindsBeforeTopic.value.filter((d) => d.topics?.length === 0).length : 0)
   const topicUntaggedNote = computed(() => {
@@ -1144,6 +1159,9 @@ export function useDraftList(filters: DraftFilters, sources: {
     return text ? { text, to: { query: urlQueryWith({ thema: [TOPIC_NONE] }) } } : null
   })
   const topicScopeNote = computed(() => {
+    /* Under „Eingebracht von" the motions alone are rows, and each carries
+     * topics: no kind of the view stands outside them. */
+    if (appliedMovers.value) return null
     const withoutDraft = withoutDraftRowsOf(appliedArt.value)
     return topicScopeApplies({
       topic: topicChosen.value,
@@ -1155,7 +1173,8 @@ export function useDraftList(filters: DraftFilters, sources: {
       ? TOPIC_SCOPE_DE
       : null
   })
-  const topicsUnavailable = computed(() => topicChosen.value && topicsMissing.value)
+  /* Not under „Eingebracht von": no Ministerialentwurf stands in the list then. */
+  const topicsUnavailable = computed(() => topicChosen.value && topicsMissing.value && !appliedMovers.value)
   /**
    * The menu „Themen" (15.12.2026): the period's topics of the
    * Ministerialentwürfe (`topicOptions`, from `/api/drafts`) and those of
@@ -1234,6 +1253,7 @@ export function useDraftList(filters: DraftFilters, sources: {
   return {
     ready,
     antragNotes,
+    appliedMovers,
     governing,
     moverNote,
     moverOptions,

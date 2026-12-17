@@ -491,7 +491,12 @@ filters and spans, the homepage and the site search. What an entry holds, and th
     by), over the caches of 14.11.2026: the same set on 183 of 183 Anträge
     of GP XXVIII and 895 of 895 of XXVII. An Antrag whose Betreff names no
     Klubs names none and stands under no option; one „Nicht lesbar"
-    sentence counts it (`antragMoversGapDe`; none that day). A committee's
+    sentence counts it (`antragMoversGapDe`; none that day), above the
+    rows of the Bund's list only, where the select stands and can be
+    chosen, and over the Anträge the view holds under its other filters
+    (branch review, 17.12.2026: in `antragGapNotes` it had stood on
+    `/bund`'s previews too, which have no such select, and counted the
+    whole period, closed Anträge included). A committee's
     motion names its committee as its record's description does,
     „eingebracht vom Verfassungsausschuss" (`committeeOfDescription`, the
     detail page's byline), else „eingebracht von einem Ausschuss", never a
@@ -519,7 +524,16 @@ filters and spans, the homepage and the site search. What an entry holds, and th
     „Alle Initiativanträge", which holds no committee's motion; the
     governing Klubs for a period not configured) stands disabled with its
     reason, and a link that asks for it gets the list unfiltered and one
-    note, the select „Art"'s rule. A Ministerialentwurf whose text came as
+    note, the select „Art"'s rule: „„Ausschüsse“: nicht unter „Alle
+    Initiativanträge“; die Liste ist deshalb nicht danach gefiltert." It
+    says that the list is not cut, never what it shows instead: under a
+    Ministerium or a draft's Art that is drafts („die Liste zeigt deshalb
+    alle, die etwas eingebracht haben" until the branch review). Under a
+    value the list holds motions alone, so the full text does not run
+    (`fullTextAppliesTo`; its hits are drafts and Vorlagen and carry no
+    mover) and the list says that only the titles were searched; the
+    sentences under a topic count the motions and no draft, and the topic
+    scope sentence does not stand: every motion carries topics. A Ministerialentwurf whose text came as
     an Antrag stands under no option: its row names the Antrag
     (`MethodEntwurfsliste`).
   - **The governing Klubs are configuration per period**
@@ -528,7 +542,13 @@ filters and spans, the homepage and the site search. What an entry holds, and th
     07.01.2020 (Bierlein before), XXVIII GRÜNE and ÖVP to 02.03.2025,
     NEOS, ÖVP and SPÖ from 03.03.2025. Used only to choose which recorded
     sets the option and the preview collect, never to attribute an act: a
-    row names the Klubs of its movers, never a government. The option
+    row names the Klubs of its movers, never a government. Which period's:
+    the one chosen in „Zeitraum", else the one the Anträge answered for,
+    else the calendar's running one (`governingGpOf`), on the list and on
+    `/bund` alike. Until the branch review the list took the period from
+    the drafts' answers only, which come late: a link from `/bund` stood
+    unfiltered under „für diese Gesetzgebungsperiode nicht hinterlegt"
+    until they came, and for good where they failed. The option
     takes the period's last government for every Antrag of the period,
     whatever its Einlangen; in XXVIII an open Antrag of GRÜNE and ÖVP from
     before 03.03.2025 is not collected and one of the ÖVP alone is. Named
@@ -543,7 +563,15 @@ filters and spans, the homepage and the site search. What an entry holds, and th
     and the link „Alle offenen Anträge →" to the list with
     `status=open&eingebracht=koalition-ausschuesse` (`openMotionsPreview`,
     the Parliament stations' states). The heading and the note name the
-    Klubs and say what the rows are, never why they matter. Rejected: two
+    Klubs and say what the rows are, never why they matter. Where the
+    configuration holds no Klubs for the running period, the block stays:
+    „Offene Anträge der Ausschüsse", its link the list's „Ausschüsse", and
+    one sentence first, „Nicht im Monitor: welche Klubs in dieser
+    Gesetzgebungsperiode die Bundesregierung bilden; ihre Initiativanträge
+    stehen deshalb nicht hier." (until the branch review the block
+    vanished). `tests/movers.test.ts` fails once the running period has no
+    entry, so the table is extended before a reader sees that sentence.
+    Rejected: two
     links under one box (nothing stands under a box, `ui.md`), and the
     committees' motions under the Klubs' option (its label names Klubs
     only).

@@ -7,9 +7,10 @@
 import { describe, expect, it } from 'vitest'
 import type { AntragRow, OpenVorlage } from '../shared/types'
 import { clubsOfBetreff, mapAntragRow, withoutClubs } from '../server/utils/parliament/list101'
-import { GOVERNING_KLUBS, governingKlubsOf, movedWithin, type GoverningSpan } from '../shared/utils/governingKlubs'
+import { GOVERNING_KLUBS, governingGpOf, governingKlubsOf, movedWithin, type GoverningSpan } from '../shared/utils/governingKlubs'
 import { KLUB_NAMES } from '../shared/utils/clubs'
-import { GP_STARTS } from '../shared/utils/gp'
+import { GP_STARTS, gpOfDay } from '../shared/utils/gp'
+import { todayIso } from '../shared/utils/format'
 import {
   antragMoversDe,
   antragMoversGapDe,
@@ -22,10 +23,11 @@ import {
   moverSetValue,
   moverUnavailableNote,
   moverValueReason,
-  MOVERS_DE,
+  MOVER_FILTER_DE,
   parseMoverFilter,
+  topicCountedRowsOf,
 } from '../app/utils/movers'
-import { activeFilterChips, antragGapNotes, draftFiltersFromQuery, draftUrlQuery, moversCountLabel } from '../app/utils/draftFilters'
+import { activeFilterChips, antragGapNotes, draftFiltersFromQuery, draftUrlQuery, fullTextAppliesTo, moversCountLabel } from '../app/utils/draftFilters'
 import { BUND_BLOCKS_DE, LEVEL_PREVIEW_ROWS, meAtTabOf, openMotionsPreview, vorlagenAtTabsOf } from '../app/utils/levelPages'
 import { viewOfAntrag } from '../app/utils/entryView'
 
@@ -87,6 +89,20 @@ describe('the governing Klubs, configuration per period', () => {
     expect(governingKlubsOf('XXVI')).toBeNull()
     const table: Record<string, readonly GoverningSpan[]> = { X: [{ from: '2000-01-01', klubs: ['A'] }, { from: '2001-01-01', klubs: [] }] }
     expect(governingKlubsOf('X', table)).toBeNull()
+  })
+
+  it('holds the running period, so the option and /bund\'s preview never fall back for want of an entry', () => {
+    // Fails once a new period begins without its row: extend GOVERNING_KLUBS.
+    const running = gpOfDay(todayIso())
+    expect(running).not.toBeNull()
+    expect(governingKlubsOf(running!), running!).not.toBeNull()
+  })
+
+  it('takes the period chosen, else the Anträge\'s, else the calendar\'s — never waits for the drafts', () => {
+    expect(governingGpOf({ chosen: 'XXVII', answered: 'XXVIII', today: '2026-12-18' })).toBe('XXVII')
+    expect(governingGpOf({ chosen: '', answered: 'XXVIII', today: '2019-01-01' })).toBe('XXVIII')
+    expect(governingGpOf({ chosen: '', answered: undefined, today: '2026-12-18' })).toBe('XXVIII')
+    expect(governingGpOf({ today: '2021-05-01' })).toBe('XXVII')
   })
 
   it('counts a set within the Klubs, a part of them too, and never one outside or unread', () => {
@@ -154,7 +170,7 @@ describe('the select', () => {
   it('offers „alle", the governing Klubs, every recorded set by name, „Ausschüsse" — no count, never by size', () => {
     const options = moverSelectFor({ chosen: '', sets: [['SPÖ'], COALITION, ['FPÖ'], ['FPÖ'], ['GRÜNE', 'ÖVP'], []], governing: COALITION, committeesOut: false })
     expect(options.map((o) => o.label)).toEqual([
-      MOVERS_DE.all,
+      MOVER_FILTER_DE.all,
       'NEOS, ÖVP und SPÖ (auch einzeln oder zu zweit)',
       'NEOS, ÖVP und SPÖ (auch einzeln oder zu zweit) und Ausschüsse',
       'FPÖ',
@@ -170,16 +186,19 @@ describe('the select', () => {
   it('keeps a chosen set before the Anträge arrive, and disables what cannot apply with its reason', () => {
     const before = moverSelectFor({ chosen: 'FPÖ', sets: [], governing: COALITION, committeesOut: true })
     expect(before.map((o) => o.value)).toContain('FPÖ')
-    expect(before.find((o) => o.value === 'ausschuesse')).toMatchObject({ disabled: true, label: `Ausschüsse – ${MOVERS_DE.reasons.committees}` })
+    expect(before.find((o) => o.value === 'ausschuesse')).toMatchObject({ disabled: true, label: `Ausschüsse – ${MOVER_FILTER_DE.reasons.committees}` })
     expect(before.find((o) => o.value === 'koalition')?.disabled).toBe(false)
     const unconfigured = moverSelectFor({ chosen: 'koalition', sets: [], governing: null, committeesOut: false })
     expect(unconfigured.find((o) => o.value === 'koalition')?.disabled).toBe(true)
     expect(moverSelectFor({ chosen: '', sets: [], governing: null, committeesOut: false }).map((o) => o.value)).toEqual(['', 'ausschuesse'])
-    expect(moverValueReason('ausschuesse', COALITION, true)).toBe(MOVERS_DE.reasons.committees)
-    expect(moverValueReason('koalition', null, false)).toBe(MOVERS_DE.reasons.coalition)
+    expect(moverValueReason('ausschuesse', COALITION, true)).toBe(MOVER_FILTER_DE.reasons.committees)
+    expect(moverValueReason('koalition', null, false)).toBe(MOVER_FILTER_DE.reasons.coalition)
     expect(moverValueReason('FPÖ', COALITION, true)).toBeNull()
-    expect(moverUnavailableNote('ausschuesse', COALITION, MOVERS_DE.reasons.committees))
-      .toBe('„Ausschüsse“: nicht unter „Alle Initiativanträge“; die Liste zeigt deshalb alle, die etwas eingebracht haben.')
+    expect(moverUnavailableNote('ausschuesse', COALITION, MOVER_FILTER_DE.reasons.committees))
+      .toBe('„Ausschüsse“: nicht unter „Alle Initiativanträge“; die Liste ist deshalb nicht danach gefiltert.')
+    // True for a view-level reason too, where the list shows drafts, not „alle, die etwas eingebracht haben".
+    expect(moverUnavailableNote('FPÖ', COALITION, MOVER_FILTER_DE.reasons.ministry))
+      .toBe('„FPÖ“: Anträge sind keinem Ministerium zugeordnet; die Liste ist deshalb nicht danach gefiltert.')
   })
 
   it('states the value as a chip of the closed panel, with its lead', () => {
@@ -207,7 +226,9 @@ describe('what a row says', () => {
       .toBe('Nicht lesbar: bei 1 Initiativantrag, welche Klubs ihn eingebracht haben; er steht unter keiner Auswahl von „Eingebracht von“.')
     expect(antragMoversGapDe([{ moverClubs: null }, { moverClubs: [] }])).toMatch(/^Nicht lesbar: bei 2 Initiativanträgen, welche Klubs sie eingebracht haben; sie stehen/)
     expect(antragMoversGapDe([{}, { moverClubs: ['ÖVP'] }])).toBeNull()
-    expect(antragGapNotes({ bgblUnread: false, items: [{ state: 'open', moverClubs: null }] })).toHaveLength(1)
+    // Not among the Anträge's general notes, which `/bund`'s previews show
+    // too, where no select „Eingebracht von" stands: the Bund's list adds it.
+    expect(antragGapNotes({ bgblUnread: false, items: [{ state: 'open', moverClubs: null } as AntragRow] })).toEqual([])
   })
 })
 
@@ -236,7 +257,7 @@ describe('/bund: open motions of the governing Klubs and of the committees', () 
 
   it('names the Klubs in heading and note, and links the list with the same choice', () => {
     expect(BUND_BLOCKS_DE.motions.heading(COALITION)).toBe('Offene Anträge von NEOS, ÖVP und SPÖ und der Ausschüsse')
-    expect(BUND_BLOCKS_DE.motions.to).toBe('/bund/entwuerfe?status=open&eingebracht=koalition-ausschuesse')
+    expect(BUND_BLOCKS_DE.motions.to(COALITION)).toBe('/bund/entwuerfe?status=open&eingebracht=koalition-ausschuesse')
     for (const text of [BUND_BLOCKS_DE.motions.heading(COALITION), BUND_BLOCKS_DE.motions.note(COALITION)]) {
       expect(text).not.toMatch(/Trägerrakete|Regierungsfraktion/)
     }
@@ -259,5 +280,46 @@ describe('/bund: open motions of the governing Klubs and of the committees', () 
     expect(failed.box).toEqual({ failed: { text: 'Gerade nicht abrufbar: die offenen Anträge.' } })
     const loading = openMotionsPreview(COALITION, { ...sources([], []), vorlagen: { state: 'loading' as const, data: null } })
     expect(loading.box).toEqual({ loading: BUND_BLOCKS_DE.motions.loading })
+  })
+})
+
+describe('/bund without the period\'s governing Klubs configured', () => {
+  const ready = <T>(data: T) => ({ state: 'ready' as const, data })
+  const me = ready(meAtTabOf({ items: [], topicsAvailable: true }).topics)
+  const sources = (antraege: AntragRow[], vorlagen: OpenVorlage[]) => ({
+    me: [me, me, me],
+    vorlagen: ready(vorlagenAtTabsOf({ items: vorlagen, unread: 0 })),
+    antraege: ready({ gp: 'XXVIII', items: antraege, notes: [] }),
+  })
+
+  it('keeps the committees\' motions under a heading without Klubs and says why the Klubs\' are missing', () => {
+    expect(BUND_BLOCKS_DE.motions.heading(null)).toBe('Offene Anträge der Ausschüsse')
+    expect(BUND_BLOCKS_DE.motions.to(null)).toBe('/bund/entwuerfe?status=open&eingebracht=ausschuesse')
+    expect(BUND_BLOCKS_DE.motions.note(null)).toMatch(/^Anträge der Ausschüsse, zu denen jetzt eine Stellungnahme möglich ist\./)
+    const preview = openMotionsPreview(null, sources(
+      [antrag(1, COALITION, { date: '2026-12-01' })],
+      [vorlage('5 d.B.', { kind: 'ausschussantrag', date: '2026-12-08', committee: 'Budgetausschuss' })],
+    ))
+    expect(preview.rows.map((r) => r.citation)).toEqual(['5 d.B.'])
+    expect(preview.notes).toEqual(['Nicht im Monitor: welche Klubs in dieser Gesetzgebungsperiode die Bundesregierung bilden; ihre Initiativanträge stehen deshalb nicht hier.'])
+    // „keine" still stands for the committees' motions beside that gap.
+    expect(openMotionsPreview(null, sources([], [])).empty).toBe(BUND_BLOCKS_DE.motions.empty)
+  })
+})
+
+describe('what the list counts and searches under „Eingebracht von"', () => {
+  it('counts under a topic only the kinds the view holds: the motions, no draft', () => {
+    const rows = { me: ['ME'], vorlagen: ['V'], antraege: ['A'] }
+    expect(topicCountedRowsOf('', rows)).toEqual(['ME', 'V', 'A'])
+    expect(topicCountedRowsOf('koalition', rows)).toEqual(['V', 'A'])
+  })
+
+  it('does not run the full text under a value: its hits are drafts and Vorlagen, never motions', () => {
+    const base = { bund: true, gp: 'XXVIII', eu: '', movers: '', art: '' as const }
+    expect(fullTextAppliesTo(base)).toBe(true)
+    expect(fullTextAppliesTo({ ...base, movers: 'koalition-ausschuesse' })).toBe(false)
+    expect(fullTextAppliesTo({ ...base, eu: 'umsetzung' })).toBe(false)
+    expect(fullTextAppliesTo({ ...base, gp: '' })).toBe(false)
+    expect(fullTextAppliesTo({ ...base, bund: false })).toBe(false)
   })
 })

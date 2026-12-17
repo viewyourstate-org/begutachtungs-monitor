@@ -33,7 +33,7 @@ import type { EntryView } from '~/utils/entryView'
 import { splitByListed } from '~/utils/entryView'
 import { hitPassesFilters, viewOfHit } from '~/utils/fullTextHits'
 import type { DraftFilters } from '~/composables/useDraftFilters'
-import { type ArtChoice, choiceAdmitsSearchHit, fullTextAdmitsChoice } from '~/utils/draftFilters'
+import { type ArtChoice, choiceAdmitsSearchHit, fullTextAppliesTo } from '~/utils/draftFilters'
 import { formatNumberDe } from '#shared/utils/format'
 
 const FULLTEXT_MIN_LEN = 3
@@ -61,6 +61,12 @@ export async function useFullTextSearch(
    * Absent: the Bund is among them.
    */
   bund?: Ref<boolean>,
+  /**
+   * The value of „Eingebracht von" that filters the list (the page's
+   * `appliedMovers`, 17.12.2026): under one the list holds motions alone,
+   * which the full text does not search. Absent: none.
+   */
+  movers?: Ref<string>,
 ) {
   const { statusFilter, ministry, q, qDebounced, stations, eu } = filters
 
@@ -74,15 +80,16 @@ export async function useFullTextSearch(
    * (`gp` empty), under the options of „Art" none of its hits can belong to
    * (`fullTextAdmitsChoice`), and under „Setzt EU-Recht um" (04.11.2026):
    * the hits come from RIS's search and carry no EU fact, so they could not
-   * be cut by it. There a line above the list says that only the titles
-   * were searched.
+   * be cut by it. Nor under „Eingebracht von" (`fullTextAppliesTo`). There
+   * a line above the list says that only the titles were searched.
    */
-  const fullTextApplies = computed(() => {
-    if (bund && !bund.value) return false
-    if (!gp.value) return false
-    if (eu.value) return false
-    return fullTextAdmitsChoice(art.value)
-  })
+  const fullTextApplies = computed(() => fullTextAppliesTo({
+    bund: bund?.value ?? true,
+    gp: gp.value,
+    eu: eu.value,
+    movers: movers?.value ?? '',
+    art: art.value,
+  }))
 
   /**
    * The term that goes to RIS — with a debounce of its own.
