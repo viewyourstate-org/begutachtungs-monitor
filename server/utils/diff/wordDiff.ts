@@ -522,6 +522,14 @@ function bare(raw: string): string {
  * had happened but the law filling in its own Fundstelle.
  */
 function isPlaceholder(raw: string): boolean {
+  // „[…]": the Länder's blank (Steiermark, 17.12.2026: „LGBl. Nr. […]"), as
+  // the Bund's „xxx/2025" — read as punctuation, its filled Fundstelle was a
+  // changed number beside no citation the renumbering explains, and units of
+  // one Landesgesetzblatt read „geändert". Filled with a date written out
+  // („das ist der […]" → „1. August 2026") it stays a change: a rule for that
+  // badged the Bund's „tritt mit xx in Kraft" → „1. Juni 2026" (53/ME § 6),
+  // where the committee chose the day (measured 17.12.2026, `station.ts`).
+  if (/^\[(?:…|\.{3})\]$/.test(raw.replace(TRAILING_PUNCT_RE, ''))) return true
   // Trailing punctuation belongs to the sentence, not to the number:
   // „xxx/2025." stands at the end of an Inkrafttretensbestimmung, and `bare`
   // clears the quotation marks but not the period in front of them. A
@@ -540,8 +548,8 @@ function classifyToken(raw: string): TokenClass {
   const t = bare(raw)
   if (!t) return 'punct'
   if (CITATION_WORDS.has(t)) return 'citation' // before punct: "§" is a punctuation character
+  if (isPlaceholder(t)) return 'placeholder' // before punct: „[…]" is punctuation characters; before NUMBER_RE: "xx" also reads as a roman numeral
   if (PUNCT_RE.test(t)) return WORD_SIGN_RE.test(t) ? 'word' : 'punct'
-  if (isPlaceholder(t)) return 'placeholder' // before NUMBER_RE: "xx" also reads as a roman numeral
   if (NUMBER_RE.test(t)) return 'number'
   if (CONNECTIVES.has(t)) return 'connective'
   return 'word'
@@ -641,6 +649,10 @@ export function isEditorialChange(segments: readonly LawDiffSegment[] | null, co
       continue
     }
     const tokens = s.text.split(/\s+/).filter(Boolean)
+    // „§ 10 lautet: § 10 Betriebsjahr" against „§ 10 lautet: Betriebsjahr":
+    // the quoted § set with or without its own designation, which the
+    // instruction names right before it (`repeatsAnnounced`).
+    if (repeatsAnnounced(segments, i)) continue
     const classes = tokens.map(classifyToken)
     if (classes.includes('word')) return false
     // "und" → "oder" is a real change; swapping an article or the case of a
@@ -819,6 +831,25 @@ function sameCalendarDay(segments: readonly LawDiffSegment[], i: number): boolea
     opposite.push(...calendarDays(s.text))
   }
   return own.length === opposite.length && own.every((d, k) => d === opposite[k])
+}
+
+/**
+ * Is this piece nothing but „§ N", the designation of the § an instruction
+ * quotes, which the instruction has just named? (17.12.2026.) „§ 9 lautet:
+ * „§ 9 Offenhalten …"" — Steiermark's draft and Vorlage set the quoted §
+ * with its designation, RIS's Landesgesetzblatt without it („§ 9 lautet:
+ * Offenhalten …"), and nine units of LGBl. Nr. 83/2026 read „geändert" for
+ * the heading alone. Only where the equal text before it ends in an
+ * instruction that names that very §, up to its colon and an opening quote:
+ * „§ 10 lautet:", „Nach § 66 wird folgender § 66a eingefügt:". Any other
+ * „§ N", a reference changed in the text, stays a change.
+ */
+function repeatsAnnounced(segments: readonly LawDiffSegment[], i: number): boolean {
+  const m = /^§\s*(\d+[a-z]*)\.?$/u.exec(segments[i]!.text.trim())
+  const before = segments[i - 1]
+  if (!m || !before || before.type !== 'equal') return false
+  const head = before.text.trimEnd().split(/(?<=[.;])\s/).at(-1) ?? ''
+  return new RegExp(`§\\s*${m[1]}\\b[^.;:]*:\\s*[„"]?$`, 'u').test(head)
 }
 
 /** "(xx)" → "(69)": is the piece on the other side of this change the placeholder it replaces? */

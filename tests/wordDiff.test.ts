@@ -461,3 +461,38 @@ describe('diffTokens past the ceiling, for a caller that only shows the diff (19
     expect(diffTokens('Die Frist beträgt sechs Wochen.', 'Die Frist beträgt acht Wochen.', { beyondCeiling: true })).toEqual(diffTokens('Die Frist beträgt sechs Wochen.', 'Die Frist beträgt acht Wochen.'))
   })
 })
+
+/**
+ * Steiermark's draft against its Landesgesetzblatt (17.12.2026): the
+ * StKBBG/StKBFG-Novelle 2026 against LGBl. Nr. 83/2026, entwurf → lgbl. Of
+ * 16 units „geändert", 11 differed only by what the Kundmachung fills in or
+ * how RIS sets a quoted § — the texts below are those units, as the page's
+ * comparison read them — and 5 by wording, which stay.
+ */
+describe('editorial: the Land\'s blank and the quoted §\'s own designation (17.12.2026)', () => {
+  const editorial = (a: string, b: string) => isEditorialChange(diffTokens(a, b).segments)
+
+  it('takes „[…]" filled with the Landesgesetzblatt\'s number for the blank it is', () => {
+    const before = 'Dem § 29a werden folgende Abs. 6 und 7 angefügt: (6) In der Fassung des Gesetzes LGBl. Nr. 68/2025 sind das Inhaltsverzeichnis und § 28b mit 1. September 2025 in Kraft getreten. (7) In der Fassung des Gesetzes LGBl. Nr. […] treten das Inhaltsverzeichnis in Kraft.'
+    expect(editorial(before, before.replace('[…]', '83/2026'))).toBe(true)
+    expect(editorial('LGBl. Nr. [...] tritt', 'LGBl. Nr. 83/2026 tritt')).toBe(true)
+  })
+
+  it('takes the quoted § with or without its designation, where the instruction names it', () => {
+    const tail = 'Betriebsjahr Das Betriebsjahr beginnt am zweiten Montag im September und endet am Sonntag vor dem zweiten Montag im September des Folgejahres.'
+    expect(editorial(`§ 10 lautet: § 10 ${tail}`, `§ 10 lautet: ${tail}`)).toBe(true)
+    expect(editorial('Nach § 66 wird folgender § 66a eingefügt: § 66a Planung, Steuerung und Statistik', 'Nach § 66 wird folgender § 66a eingefügt: Planung, Steuerung und Statistik')).toBe(true)
+  })
+
+  it('keeps every other change a change', () => {
+    // Another §'s number, a blank filled with words, a real date moved, a § the instruction does not name.
+    expect(editorial('§ 10 lautet: § 11 Betriebsjahr', '§ 10 lautet: Betriebsjahr')).toBe(false)
+    expect(editorial('binnen […] zu melden', 'binnen vier Wochen zu melden')).toBe(false)
+    expect(editorial('das ist der 1. Juli 2026, in Kraft.', 'das ist der 1. August 2026, in Kraft.')).toBe(false)
+    // A day chosen where the text left it open is the substance of the provision (53/ME § 6: „tritt mit xx in Kraft" → „1. Juni 2026").
+    expect(editorial('Dieses Bundesgesetz tritt mit xx in Kraft.', 'Dieses Bundesgesetz tritt mit 1. Juni 2026 in Kraft.')).toBe(false)
+    expect(editorial('das ist der […], in Kraft.', 'das ist der 1. August 2026, in Kraft.')).toBe(false)
+    expect(editorial('Die Frist nach § 10 beträgt sechs Wochen.', 'Die Frist nach beträgt sechs Wochen.')).toBe(false)
+    expect(editorial('Der Beitrag beträgt […] Euro.', 'Der Beitrag beträgt 500 Euro und mehr.')).toBe(false)
+  })
+})

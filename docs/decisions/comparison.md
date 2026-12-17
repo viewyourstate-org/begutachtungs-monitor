@@ -163,6 +163,22 @@ new law's text on its draft page. What an entry holds, and the other areas:
   digits and „)" after), which a Land's PDF glues to the amount where the
   Landesgesetzblatt sets it apart. Thousands groupings are not folded: no
   two sources differed in one.
+- **„[…]" is a blank, and the quoted §'s own designation is no change**
+  (17.12.2026, `isPlaceholder`, `repeatsAnnounced` in
+  `server/utils/diff/wordDiff.ts`). Steiermark's drafts leave the
+  Fundstelle as „LGBl. Nr. […]", as the Bund's „xxx/2025"; filled with the
+  number it is editorial. And they set a quoted § with its designation
+  („§ 10 lautet: „§ 10 Betriebsjahr …"), RIS's Landesgesetzblatt without
+  („§ 10 lautet: Betriebsjahr …"): a lone „§ N" is editorial where the equal
+  text before it ends in an instruction naming that very §. Over
+  StKBBG/StKBFG-Novelle 2026 → LGBl. Nr. 83/2026, 11 of 16 „geändert" were
+  these two and are now „redaktionell"; the 5 changed in wording stay.
+  Measured before and after: `station.ts` over GP XXVIII, 0 of 8,124 Bund
+  verdicts moved, the mutations identical; `landStations.ts --cached-only`,
+  0 of 628 Land comparisons moved (both forms stand in 17 of their units,
+  in pairs that do not move). Rejected the same day: a date written out
+  filling a blank („[…]", „xx" → „1. Juni 2026") as editorial — it badged
+  53/ME § 6, where the committee chose the day of entry into force.
 - **A changed sign is a changed word** (20.11.2026, `WORD_SIGN_RE` in
   `server/utils/diff/wordDiff.ts`): a mathematical sign, a currency sign,
   „%", „‰" and „°" standing as a token count as words for „redaktionell",
