@@ -242,8 +242,10 @@ What an entry holds, and the other areas: `docs/decisions.md`.
   alone.
 - **Where the Landtag publishes the text it passed, the Vorlage is held
   against that text, not against the Kundmachung** (12.12.2026; for Tirol,
-  the only Land so far, without effect since 15.12.2026, first entry above;
-  `LAND_PLENUM_TEXT` in `shared/utils/laender.ts`, `texts/stations.ts`).
+  without effect since 15.12.2026, first entry above; for Steiermark since
+  17.12.2026, the Landtagsbeschluss's „Gesetzestext", entry „Steiermark is
+  followed through its Landtag" below; `LAND_PLENUM_TEXT` in
+  `shared/utils/laender.ts`, `texts/stations.ts`).
   The station is `plenum`, named „Plenarfassung" as the Bund's: one word
   for one thing. Tirol's record links „Gesetz nach Beschlussfassung im
   Landtag am …" at the plenary's step; the pair Vorlage → Plenarfassung
@@ -297,8 +299,131 @@ What an entry holds, and the other areas: `docs/decisions.md`.
   operator asked for retries (auf Anfrage, 07.12.2026). An HTTP answer is
   never retried; a 403 still pauses two hours. Rejected: the Frist from the
   cover letter's PDF, a parser made useless the day the field is filled.
+- **Steiermark is followed through its Landtag on a draft's page: the
+  Vorlage by its title and by the Geschäftszahl's Akt, the Beschluss by
+  the Vorlage's EZ, the Landesgesetzblatt by the Beschluss's day**
+  (17.12.2026, `stmkLandtag.ts`). No document names another: the
+  Begutachtung's answer names no Vorlage, the Vorlage no Begutachtung.
+  Two routes find the Vorlage, each on its own (`stmkVorlageOf`):
+  by title, the first law Vorlage filed after the Begutachtung began,
+  within 365 days, whose title equals the draft's once both are
+  normalised (`stmkTitleKey`: no „Entwurf eine[rs]" lead, „Gesetzes" →
+  „Gesetz" at the start, a four-digit year glued to its word set apart,
+  lower case, other signs one space), and not filed after another
+  Begutachtung of the same title began (a Begutachtung held twice,
+  ABT10-110898/2017-22 and -32, one Vorlage EZ 1923/1); by Akt, a Vorlage
+  one of whose Akten (`stmkAkten`: a Geschäftszahl can list several) is
+  the draft's, filed after the Begutachtung began, its title not foreign
+  (`stmkTitleCheck`: at least one distinctive word shared), no other
+  Begutachtung of the Akt begun between, not taken by another draft's
+  title route, and of sibling Begutachtungen begun together the one whose
+  title grades better (ABT06-530/2020-23 and -31; alike, neither) — the
+  earliest left, by day, not by Stück (ABT04-6767/2014-134 of 09.10.2017 →
+  Vorlage -126 of 25.10.2017). The same Vorlage from both, or one route
+  alone: found, with the route kept (`titel`, `akt`, `beide`). Different
+  Vorlagen, or two of one day: none is taken, the page names their EZ
+  („Nicht lesbar"). Neither: the page says the monitor found none, never
+  that there is none. WHY TWO ROUTES (measured on the full read of the
+  three periods, 17.12.2026): the Akt alone missed much and was once
+  wrong. The Verfassungsdienst often runs the Begutachtung under its own
+  Akt and the department files the Vorlage under another (Leichenbestattung
+  ABT03VD-7413/2012-23 → EZ 3379/1 ABT08-75344/2018-71); a draft's
+  Geschäftszahl carries typos („ABT10-44177/201-87", „ABT03VD-1404-2012-171";
+  not repaired); and the Akt gave the Fleischuntersuchungsgebührengesetz
+  draft ABT03VD-113394/2017-19 of 2018 the Akt's Vorlage of 2022 (EZ
+  2253/1), while its own, EZ 2685/1 of 20.09.2018 under the same title,
+  was filed under ABT08-43943/2017-90 — that draft is now ambiguous. The
+  exact title, first after the start, chose the Akt's Vorlage 118 of 119
+  times where both could answer; the one other time it was right. Lag from
+  start to Vorlage: median 62 days, 90 % within 148, at most 1,257 (an
+  Akt-backed Landesgrenze). The Beschluss is the document of type
+  BESCHLUSS under the Vorlage's EZ whose title is not foreign to the
+  Vorlage's, one of the same law before one merely like it (an EZ also
+  holds the Entschließungsanträge moved on it); its „Gesetzestext" is the
+  text the Landtag passed, and the page holds the Vorlage against it
+  (`LAND_PLENUM_TEXT.stmk`, „Plenarfassung", as Tirol's was). The
+  committee's „Bericht (§ 36 GeoLT)" stands under the same EZ and is not
+  read (`LAND_COMMITTEE_TEXT.stmk`: `reportNotRead`). The Vorlage's own
+  „Erläuterungen" (a Word Beilage) stand on the Vorlage's step
+  (`LandProcedureStep.explanations`): linked in „Die Regierungsvorlage"
+  under the Vorlage, credited to the Landtag, and read by the
+  Begründungsvergleich for the Vorlage's side, its credit line naming
+  them (17.12.2026: until then it read the Vorlage's law text for them and
+  said „Nicht lesbar … keine Erläuterungen"; EZ 1409/1's read as 43
+  entries, 41 tied to their §§ by „Zu Z 4 (§ 9):"). Not among the draft's
+  documents, as Kärnten's „Regierungsvorlage, Erläuterungen" are: there the
+  Land publishes draft and Vorlage on its own pages, here the Landtag
+  publishes the Vorlage, and the draft's list carries the Land's credit.
+  The Begründungsvergleich's answer is keyed by the Vorlage's text and
+  Erläuterungen too (`land-reasoning-5`), or one cached before the chain
+  was in stood for a day. The
+  Landesgesetzblatt is the one law RIS dates to the Beschluss's day whose
+  title holds 80 % of the Vorlage's words (`lgblOfBeschluss`, Kärnten's
+  rule by RIS's `BeschlussDatum`), `certainBy: 'beschluss'`; then the page
+  also compares the draft with the Kundmachung. The vote stands in the
+  Beschluss's head and is not read: the row says „Nicht im Monitor".
+  Where the join stops, the section of that station says why
+  (`LandDraftDetail.chainGap`): a read not in yet „Gerade nicht abrufbar",
+  our join deciding nothing „Nicht lesbar".
+  Both routes need every Begutachtung and every law Vorlage with its
+  Geschäftszahl and day, which no search row carries, so everything is
+  read once (`stmkLandtagIndexOf`): per period the searches for
+  Begutachtungen and Vorlagen, every Begutachtung's answer and every
+  Vorlage whose title names a law (`isLawVorlageRow`) — about 500
+  requests, some 85 minutes at PALLAST's pace, one at a time. In the
+  background, as the closed periods' drafts are (`stmkLandtagIndex`,
+  started by the lists and by a draft's page, never waited for longer than
+  three seconds), each fact on disk as it arrives (`stmkPastLandtag`): a
+  fill a block or a restart breaks off goes on where it stopped. A closed
+  period's facts for good, the current period's documents for a week, its
+  searches for hours. The Beschluss is read when a draft's page asks. Only
+  a closed Gesetz is joined. A list row takes the Vorlage from the index,
+  where it is warm (two tenths of a second, `stmkListStages` through the
+  reader's `listStages`), where the title search found no Kundmachung: the
+  later of the two, never an earlier stage over a later (most matched
+  drafts are law already, and a row that said „Gesetz geworden" would have
+  dropped to the Vorlage); never the Beschluss, which only the page reads
+  (`LAND_FOLLOWED_STATIONS.stmk`: Begutachtung, Vorlage, Landesgesetzblatt).
+  A row whose Vorlage the index does not decide keeps the title search. Not
+  in `all()`: there a stage would take the draft out of the title search
+  that joins Landesgesetzblätter to drafts (`landJoins`).
+  Measured on 17.12.2026: the search flag `indOnlyLaws` restricts the
+  Vorlagen (43 of 136, 121 of 440, 103 of 412) but drops real law
+  Vorlagen (three of the XVII. period, among them EZ 1496/1 „14.
+  STLAO-Novelle"); a title naming „gesetz" keeps all it keeps and those
+  three (47, 128, 114). Over the full read (213 Begutachtungen, 289 law
+  Vorlagen; `pnpm harness:stmk-chain`), the rule finds XIX 32 of 41
+  (both routes 24, title 6, Akt 2; 1 ambiguous, 8 none), XVIII 74 of 82
+  (60, 4, 10; 7 none, 1 without a readable Geschäftszahl), XVII 69 of 90
+  (36, 9, 24; 1 ambiguous, 17 none, 3 without one): 175 of 213. No
+  Vorlage goes to two drafts. The Akt alone before (rule 2): 156, one of
+  them wrong; every „aehnlich" Akt match read by hand was right (15).
+  Rejected: the Akt alone (above); the title as the only key, strict or at
+  80 % (renamed laws and the Akt's Vorlagen under changed titles); the
+  Stück for order (it does not follow time); `indOnlyLaws` (it drops law
+  Vorlagen); and reading the chain inside a page's request (a cold read is
+  hundreds of requests).
 
 ### Reading a Land's PDFs
+
+- **A Land's Word document is read where its PDF is, a line per
+  paragraph** (17.12.2026, `text/docxText.ts`, `pagesOfBytes`): the Landtag
+  Steiermark publishes the law texts of its Vorlagen and Beschlüsse as
+  .docx only (the maintainer's decision: `fflate`, `word/document.xml`).
+  Told by its bytes, a zip, and PALLAST's media type
+  (`stmkReadableBeilage`; the bundled Stellungnahmen are zips too, and
+  never fetched). The body alone: headers and footers („1 von 4"),
+  footnotes and the document's properties, which name its authors, are
+  never opened. A tab is a space („20.⇥Öffentlichkeit"), a no-break hyphen
+  „-"; what Word does not print is not read (tracked deletions, hidden
+  text, a field's instruction, a drawing's fallback copy). A paragraph Word
+  numbers itself is refused, the whole document read as one without text
+  and said „Nicht lesbar": its number stands in `numbering.xml`, and
+  without it an instruction loses its „1.". None of the four documents
+  read numbers so. Measured on the fixtures: the Seveso Vorlage reads as 6
+  instructions, the StKBBG/StKBFG-Novelle's as 66 (44 and 22 in two
+  Artikel); against the Beschluss's text 6 of 6 and 65 of 66 unchanged, the
+  one change a „§" the Landtag added in § 33, read as editorial.
 
 - **Vorarlberg's Textgegenüberstellung is read by colour and rule**
   (03.12.2026, `landTguColour.ts` over Tirol's flow, `landTguColourFlow.ts`).
@@ -600,6 +725,8 @@ What an entry holds, and the other areas: `docs/decisions.md`.
 | First text → Kundmachung comparison shown | Salzburg Initiativantrag 87 of 103, Oberösterreich Beilage 181 of 201 | since 2016 · 10.11.2026 |
 | Kärnten Textgegenüberstellung, §§ an instruction below a whole Absatz touches, composed by the engine | 838 shown (before: none, 1,197 withheld as `wording`), 419 still withheld as `wording`; of the 838 held against every RIS version of the § after the one the left column prints: 467 equal to one word for word, 57 with every change of ours in one, 148 differing, 90 with no later version, 76 not measurable (§ or law not found). Every differing § read by hand (155, among them five since refused): eight were ours and are now refused (above); the others differ where the Landtag or a later law changed the wording, where the draft prints a typo or placeholder that RIS does not carry, or where RIS keeps a repealed unit as „(entfällt)"; `scripts/harness/ktnWording.ts --oracle`, cached only | 121 cached Textgegenüberstellungen, 2011–2026; RIS titles matched with a bracketed abbreviation („(K-LSG 2002)") too · 13.12.2026 |
 | Land law „Was das Gesetz geändert hat": laws with ≥ 1 § compared / named §§ compared | Burgenland 19 / 86 %, Wien 14 / 77 %, Tirol 17 / 69 %, Niederösterreich 16 / 60 %, Steiermark 18 / 58 %, Oberösterreich 15 / 49 %, Vorarlberg 17 / 43 %, Salzburg 13 / 34 %, Kärnten 10 / 23 % | 20 laws per Land since 2016, 5 per Land checked against the instructions · 12.11.2026 |
+| Steiermark: Begutachtung → Vorlage (`stmkVorlageOf`, rule 3: title and Akt) | 175 of 213 found (by both routes 120, title alone 19, Akt alone 36), 2 ambiguous, 32 none, 4 without a readable Geschäftszahl; per period XIX 32 of 41, XVIII 74 of 82, XVII 69 of 90; no Vorlage given to two drafts. The Akt alone: 156, one wrong | every Begutachtung and law Vorlage of the XIX., XVIII. and XVII. period (213, 289), `pnpm harness:stmk-chain` from its cache · 17.12.2026 |
+| Steiermark: Vorlage → Beschluss → text | Beschluss found under the Vorlage's EZ 2 of 2 (Nr. 39 as 363/3, Nr. 477 as 1409/6); Vorlage → Plenarfassung: 6 of 6 units unchanged (the same file) and 65 of 66 (one editorial, a „§" added) | the fixtures of 16. and 17.12.2026: two Vorlagen, two Beschlüsse, three Word texts · 17.12.2026 |
 | Niederösterreich: a draft's law text found (`ENACTING_RE`: „hat am …… beschlossen:", „…, verordnet:") | 10 of 10 (0 before); the tenth wraps „verordnet:" onto a line of its own after a comma and is read across the break by the same rule (`enactingLineOf`), while the 4 Burgenland and 4 Salzburg Verordnungen that wrap „… wird" / „verordnet:" stay as they were (of 615 cached Land PDFs only that draft moved); every other Land's 476 drafts read block for block the same, the station pairs byte for byte | the 10 cached drafts, GP XXVIII · 13.12.2026 |
 
 ## Rejected alternatives

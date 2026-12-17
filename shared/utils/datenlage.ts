@@ -351,8 +351,8 @@ const R = {
  * Each Land's mark and text per step. A „–" of the old table of the Länder
  * was the Land's gap where the memo says so (Niederösterreich without
  * archive, Wien deleting the draft) and `unknown` where nobody has
- * looked or could look (the Steiermark's way after the Begutachtung;
- * Burgenland's was read on 04.12.2026).
+ * looked or could look (the Steiermark's way after the Begutachtung, read
+ * on 16.12.2026; Burgenland's was read on 04.12.2026).
  * Where the Land publishes a step on a page the monitor does not read, the
  * Land publishes it and the monitor does not read it (`publishedNone`),
  * never a gap of the Land; only a tie the Land does not publish (which
@@ -531,17 +531,24 @@ const LAND_STATE: Record<LandCode, Record<CoverageRow, StateAndText>> = {
     // list then held every draft of the current period with its Frist, datenlage-pruefung.md,
     // „Nachprüfung 14.12.2026"). Start and end both.
     frist: ['published'],
-    // datenlage-pruefung.md, „Erhebung 04.12.2026" 1: RIS's `Materialien` names Vorlage or
-    // Antrag and the committee report for 437 of 438 laws (2014–2026), only once promulgated;
-    // the Begutachtung's page names no Vorlage („EZ/OZ: n/v"), and the Landtag's page of a
-    // Vorlage could not be opened (its system answers the monitor with 403). The monitor reads
-    // `Materialien` only for laws without a draft (`routeOf`).
-    // Of the 437: 300 a Regierungsvorlage, 127 an Initiativantrag, 7 an Ausschussantrag, 3 the
-    // committee report alone („Erhebung 04.12.2026" 1) — so not „jedem … Vorlage" (14.12.2026).
-    way: ['partialNone', 'das RIS nennt zu fast jedem Gesetz Vorlage oder Antrag und Ausschussbericht, erst nach der Kundmachung; die Seite der Begutachtung nennt keine Vorlage'],
+    // datenlage-pruefung.md, „Erhebung 16.12.2026": the Begutachtung's answer names no Vorlage,
+    // the Vorlage no Begutachtung, but the Vorlage carries the Begutachtung's Geschäftszahl with a
+    // later Stück (Seveso-Betriebe Gesetz ABT03VD-413465/2024-7 → EZ 363/1 …-11; StKBBG/StKBFG-
+    // Novelle 2026 ABT03VD-1957/2012-109 → EZ 1409/1 …-113), and the Beschluss stands under the
+    // Vorlage's EZ (363/3, 1409/6). The tie is the monitor's, as Kärnten's (`stmkLandtag.ts`,
+    // 17.12.2026): the hatch. Over all three periods the Akt holds for most but not all (the
+    // Verfassungsdienst runs the Begutachtung under its own Akt), so the title is a second route:
+    // 175 of 213 found. On a draft's page only; the lists keep the title search
+    // (`LAND_FOLLOWED_STATIONS`). Until then `partialNone` (RIS's `Materialien`, only once
+    // promulgated: „Erhebung 04.12.2026" 1).
+    way: ['derived', 'Vorlage und Beschluss, über Titel und Geschäftszahl: die Vorlage trägt oft die der Begutachtung mit einer späteren Nummer; die Listen zeigen die Vorlage, wo sie kein Gesetzblatt finden, den Beschluss nur die Seite des Entwurfs'],
     // Read 14.12.2026: the interface's draft answers carry no Gesetzblatt field (3 of 3);
-    // matched by title.
-    kundmachung: ['derived', R.byTitle],
+    // matched by title. Since 17.12.2026 (`stmkLandtag.ts`, `lgblOfBeschluss`): where the chain
+    // found the Landtag's Beschluss, the Landesgesetzblatt RIS dates to its day (`lawDecidedAt`:
+    // RIS's BeschlussDatum, else the title's „Gesetz vom …"), as Kärnten's; on the draft's page
+    // only (the Beschluss is read there). A list row keeps the title search's find; where it found
+    // none, the Vorlage the chain found is the row's furthest stage.
+    kundmachung: ['derived', 'wo der Monitor den Beschluss des Landtags kennt, am Beschlussdatum, das das RIS dem Gesetzblatt gibt; sonst über den Titel'],
     // Both forms seen: one text with the changes in colour (eight documents, 24.11.2026) and two
     // columns as the Bund's, the changes marked in yellow (two of 2025 and 2026, 14.12.2026).
     // The rule of 14.12.2026 (ui.md): 40 of the 176 Gesetzesentwürfe in the count of 14.12.2026
@@ -551,11 +558,14 @@ const LAND_STATE: Record<LandCode, Record<CoverageRow, StateAndText>> = {
     // hold a comparison in either form (15.12.2026). No figure beside the cell: a count of
     // documents titled as one misses the coloured form, which can sit inside the Entwurf.
     tgu: ['partialNone', `nicht jedem ändernden Gesetzesentwurf beigelegt; zweispaltig wie beim Bund oder ${R.oneTextColoured}`],
-    // datenlage-pruefung.md, „Erhebung 04.12.2026" 2: the Landesgesetzblatt's text is in RIS for
-    // 438 of 438 laws, no law carries a „Material" attachment there; whether the Landtag's
-    // system holds Vorlage and Beschluss with their text stays open (403). The Steiermark is not
-    // in `RESOLVED`, so nothing is compared.
-    texts: ['partialNone', 'das Landesgesetzblatt im RIS; ob der Landtag Vorlage und Beschluss mit Gesetzestext führt, ist offen'],
+    // datenlage-pruefung.md, „Erhebung 16.12.2026": Vorlage (EZ 363/1, 1409/1) and
+    // Landtagsbeschluss (Nr. 39, Nr. 477) each carry a Beilage „Gesetzestext" in Word; the
+    // Landesgesetzblatt's text is in RIS (438 of 438, „Erhebung 04.12.2026" 2). Read since
+    // 17.12.2026 (`docxText.ts`, `LAND_PLENUM_TEXT.stmk`): the Vorlage against the Beschluss's
+    // text, 6 of 6 and 65 of 66 units unchanged in the two. The committee's „Bericht (§ 36
+    // GeoLT)" (1409/3) was not opened: whether it carries the text is not known, so said, as
+    // Kärnten's. The words as the Bund's row names its texts.
+    texts: ['published', 'Vorlage, Landtag, Gesetz; Vorlage und Beschluss tragen den Gesetzestext als Word-Dokument; ob der Bericht des Ausschusses einen Text trägt, ist nicht erhoben'],
     // Every draft read lists them as Beilagen, 3 of 3 (14.12.2026); files that bundle several
     // stand apart (`statementBundles`): counted as files, never opened (14.12.2026).
     statements: ['publishedPart', 'Sammeldateien nur gezählt, nicht geöffnet'],

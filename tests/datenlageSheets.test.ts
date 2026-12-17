@@ -215,7 +215,10 @@ describe('the legend and the fold of each sheet', () => {
     // The Tiroler Landtag does not let programs read its Landtagsevidenz (15.12.2026): Weg and
     // Texte „published" and the Textgegenüberstellung „partial" became „closed", Stellungnahmen
     // and EU-Bezug „published" became „partial", the Kundmachung „partial" became „derived".
-    expect(counts(DATENLAGE_DRAFT_SHEET)).toEqual({ published: 32, partial: 25, none: 13, publishedNone: 11, derived: 7, publishedPart: 5, partialNone: 12, closed: 5 })
+    // Steiermark through its Landtag (16. and 17.12.2026): Weg „partialNone" became „derived"
+    // (the Vorlage carries the Begutachtung's Geschäftszahl), Texte „partialNone" became
+    // „published" (Vorlage and Beschluss carry the law text in Word, read).
+    expect(counts(DATENLAGE_DRAFT_SHEET)).toEqual({ published: 33, partial: 25, none: 13, publishedNone: 11, derived: 8, publishedPart: 5, partialNone: 10, closed: 5 })
     // 11.12.2026: a limit by the monitor's own rule reads whole, a gap of the source moves to
     // the fill; „liest einen Teil“ and „liest es nicht“ name only work not done yet.
     expect(counts(DATENLAGE_EU_SHEET)).toEqual({ published: 3, partial: 3, publishedPart: 1, publishedNone: 1 })

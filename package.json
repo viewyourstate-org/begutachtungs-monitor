@@ -23,6 +23,7 @@
     "harness:round": "bash scripts/harness/round.sh",
     "harness:memory": "bash scripts/harness/memory/run.sh",
     "harness:land-guard": "vite-node -c vitest.config.ts scripts/harness/landGuard.ts --",
+    "harness:stmk-chain": "vite-node -c vitest.config.ts scripts/harness/stmkChain.ts --",
     "harness:units": "vite-node -c vitest.config.ts scripts/harness/units.ts --",
     "audit:classifier": "vite-node scripts/audit/classifier.ts --",
     "audit:para-title": "vite-node scripts/audit/paraTitle.ts --",
@@ -80,6 +81,7 @@
   "dependencies": {
     "@internationalized/date": "3.12.4",
     "@nuxt/ui": "^4.12.0",
+    "fflate": "0.8.3",
     "nuxt": "^4.6.4",
     "unpdf": "^1.9.1"
   },

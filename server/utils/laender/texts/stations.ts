@@ -10,10 +10,11 @@
  *                        carries the text (Oberösterreich)
  *   rv → plenum          what the Landtag changed — where the report does
  *                        not, and the Landtag publishes the text it passed
- *                        and the monitor reads it (Tirol, `LAND_PLENUM_TEXT`,
+ *                        and the monitor reads it (`LAND_PLENUM_TEXT`: Tirol
  *                        12.12.2026 until 15.12.2026, when the Landtag did
- *                        not let programs read its Landtagsevidenz; none
- *                        since): its own text, before the editing for
+ *                        not let programs read its Landtagsevidenz;
+ *                        Steiermark since 17.12.2026, the Landtagsbeschluss's
+ *                        „Gesetzestext" in Word): its own text, before the editing for
  *                        publication. In place of rv → lgbl, never beside
  *                        it; no plenum → lgbl, which would show the editing
  *                        alone
@@ -59,6 +60,12 @@ function withAnnexes(source: TextSource, step: LandProcedureStep): TextSource {
   return annexes.length ? { ...source, annexes } : source
 }
 
+/** A text whose step files its Erläuterungen apart (`LandProcedureStep.explanations`): named, by the text's own publisher. */
+function withExplanations(source: TextSource, step: LandProcedureStep, publisher: string): TextSource {
+  const url = step.explanations ? safeExternalUrl(step.explanations.url) : null
+  return url ? { ...source, explanations: { label: step.explanations!.label, url, publisher } } : source
+}
+
 /** The texts of a draft's stations. `pagesOf`: how their PDFs are read — the comparison hands in the cached read (`pdfPagesService.ts`). */
 export function textSources(land: LandCode, detail: LandDraftRecord, pagesOf?: PagesReader): Partial<Record<LandTextStation, TextSource>> {
   const out: Partial<Record<LandTextStation, TextSource>> = {}
@@ -67,7 +74,7 @@ export function textSources(land: LandCode, detail: LandDraftRecord, pagesOf?: P
 
   const rv = detail.procedure?.find((s) => s.station === 'rv')
   const rvUrl = rv?.url ? safeExternalUrl(rv.url) : null
-  if (rv && rvUrl) out.rv = withAnnexes(pdfSource(vorlageLabel(rv.label), rvUrl, LANDTAG[land], pagesOf), rv)
+  if (rv && rvUrl) out.rv = withExplanations(withAnnexes(pdfSource(vorlageLabel(rv.label), rvUrl, LANDTAG[land], pagesOf), rv), rv, LANDTAG[land])
 
   // An Initiativantrag's text, where the procedure names one as a step of its own (a law's page).
   const antrag = detail.procedure?.find((s) => s.kind === 'antrag')
@@ -81,10 +88,11 @@ export function textSources(land: LandCode, detail: LandDraftRecord, pagesOf?: P
   // The text the Landtag passed, where the plenary's step links it: Tirol's
   // „Gesetz nach Beschlussfassung im Landtag am …" (`parseTirolRecord`) until
   // 15.12.2026; Tirol's Landtag documents are never read since (the Landtag
-  // does not let programs read its Landtagsevidenz).
+  // does not let programs read its Landtagsevidenz). Steiermark's
+  // Landtagsbeschluss with its „Gesetzestext" since 17.12.2026 (`stmkChainOf`).
   const plenary = LAND_PLENUM_TEXT[land] ? detail.procedure?.find((s) => s.station === 'parlament') : undefined
   const plenaryUrl = plenary?.url ? safeExternalUrl(plenary.url) : null
-  if (plenary && plenaryUrl) out.plenum = withAnnexes(plenumSource(plenaryUrl, LANDTAG[land], pagesOf), plenary)
+  if (plenary && plenaryUrl) out.plenum = withAnnexes(plenumSource(plenaryUrl, LANDTAG[land], pagesOf, plenary.label), plenary)
 
   const stage = detail.draft.stage
   if (stage && stage !== 'unknown' && stage.station === 'bgbl' && stage.detail && (stage.via !== 'suche' || stage.certainBy)) {

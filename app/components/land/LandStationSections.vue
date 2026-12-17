@@ -58,6 +58,12 @@ const props = defineProps<{
   citeAs?: string
   /** The draft's Begutachtung, for how the Vorlage stood to its Frist; a law's page has none. */
   frist?: { startedAt: string | null; deadline: string | null }
+  /**
+   * Where the monitor's join of the Landtag's documents stopped short
+   * (`LandDraftDetail.chainGap`, Steiermark): said in the section of the
+   * station it stopped at, where that section has nothing else to show.
+   */
+  chainGap?: { station: 'rv' | 'parlament'; text: string } | null
   /** A law's page (`view.page === 'law'`): what RIS adds where no draft is. */
   law?: {
     route: LandLawRoute | null
@@ -81,6 +87,8 @@ const recordCreditDe = computed(() => {
   if (props.land === 'sbg') return 'Quelle: Bericht des Ausschusses, mit Regierungsvorlage und Landesgesetzblatt im Rechtsinformationssystem verknüpft'
   // Kärnten's Vorlagen and Beschlüsse stand on the Land's own pages, joined to the draft by its Geschäftszahl (`kaernten.ts`).
   if (props.land === 'ktn') return 'Quelle: Seiten des Verfassungsdienstes des Landes Kärnten, über die Geschäftszahl des Entwurfs zugeordnet'
+  // Steiermark's Vorlage and Beschluss stand in its Landtag's PALLAST, joined to the draft by its Geschäftszahl and title (`stmkLandtag.ts`).
+  if (props.land === 'stmk') return 'Quelle: Landtag Steiermark, über die Geschäftszahl und den Titel des Entwurfs zugeordnet'
   return `Quelle: Landtag ${props.landName}, wie er das Verfahren selbst verzeichnet`
 })
 
@@ -95,6 +103,9 @@ const vorlageName = computed(() => {
   if (ooe) return `Beilage ${ooe}`
   const sbg = /(Nr\s+\d+ der Beilagen(?: \([^)]*\))?)/.exec(label)?.[1]
   if (sbg) return sbg
+  // Steiermark: „EZ 1409/1", the Landtag's Einlagezahl (`stmkChainOf`).
+  const stmk = /\bEZ\s+\d+(?:\/\d+)?/.exec(label)?.[0]
+  if (stmk) return stmk
   const n = props.law?.route?.kind === 'vorlage' ? props.law.route.number : null
   return n ? landRouteNumberDe(n) : null
 })
@@ -117,6 +128,10 @@ const vorlageGap = computed(() => (rvStep.value
   ? landVorlageGap({ url: rvStep.value.url ?? null, withheld: withheldLinkDe('zur Regierungsvorlage'), fromRis: fromRis.value })
   : null))
 const VORLAGE_ROW: Fact[] = [{ key: 'vorlage', title: 'Die Vorlage' }]
+const STAND_ROW: Fact[] = [{ key: 'stand', title: 'Stand' }]
+/* The join's gap, where its station's section has nothing else to say (`chainGap`). */
+const rvGap = computed(() => (!props.view.rv && props.chainGap?.station === 'rv' ? props.chainGap.text : null))
+const landtagGap = computed(() => (!props.view.landtag && props.chainGap?.station === 'parlament' ? props.chainGap.text : null))
 const lgblFacts: Fact[] = [{ key: 'kundmachung', title: 'Kundgemacht' }]
 const UNNAMED_LGBL_ROW: Fact[] = [{ key: 'kundgemacht', title: 'Kundgemacht' }]
 
@@ -191,6 +206,13 @@ function withheldLinkDe(to: 'zur Regierungsvorlage' | 'zum Initiativantrag'): st
           </ExternalLink>
           <p v-else-if="vorlageName">Regierungsvorlage, {{ vorlageName }}</p>
           <GapNote v-if="vorlageGap" :kind="vorlageGap.kind" :text="vorlageGap.text" :class="vorlageName ? 'text-ink-secondary' : ''" />
+          <!-- Its Erläuterungen where the source files them beside it
+               (Steiermark's Beilage, `LandProcedureStep.explanations`):
+               the Vorlage's, under the Vorlage and its credit, never among
+               the draft's documents, which are the Land's. -->
+          <p v-if="rvStep.explanations">
+            <ExternalLink :href="rvStep.explanations.url" class="link-inline">{{ rvStep.explanations.label }}</ExternalLink>
+          </p>
         </template>
       </FactList>
       <!-- The Vorlage's facts are the record's, credited as under „Im
@@ -212,6 +234,16 @@ function withheldLinkDe(to: 'zur Regierungsvorlage' | 'zum Initiativantrag'): st
     <!-- What changed after the Begutachtung: the draft against the
          Vorlage, the comparison the Bund's drafts lead with. -->
     <LandLawDiffSection v-if="offers('entwurf', 'rv')" :land="land" :number="number" :cite-as="citeAs" from="entwurf" to="rv" :kind="kind" :against="landtagPair" />
+  </DetailSection>
+
+  <!-- Where the monitor's join found no Vorlage, or not one (Steiermark,
+       `chainGap`): the section says so in the Vorlage's row, never silence. -->
+  <DetailSection v-else-if="rvGap" :id="SECTION_ID.rv" heading="Die Regierungsvorlage">
+    <FactList :facts="VORLAGE_ROW">
+      <template #value-vorlage>
+        <GapNote :text="rvGap" />
+      </template>
+    </FactList>
   </DetailSection>
 
   <!-- What the Landtag did, as „Im Parlament" says what Parliament did: a
@@ -303,6 +335,16 @@ function withheldLinkDe(to: 'zur Regierungsvorlage' | 'zum Initiativantrag'): st
         <LandStepText :step="row" />
       </template>
     </DatedRecord>
+  </DetailSection>
+
+  <!-- Where the join found the Vorlage and no Beschluss on it, or not one
+       (Steiermark, `chainGap`): the Landtag's „Stand" holds the gap. -->
+  <DetailSection v-else-if="landtagGap" :id="SECTION_ID.landtag" heading="Im Landtag">
+    <FactList :facts="STAND_ROW">
+      <template #value-stand>
+        <GapNote :text="landtagGap" />
+      </template>
+    </FactList>
   </DetailSection>
 
   <!-- The Kundmachung in RIS, citable, as the Bund's „Im

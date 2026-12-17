@@ -51,8 +51,11 @@
  *
  * WHAT IS MISSING besides: anything before June 2015, and Verordnungen,
  * which the Landtag does not receive. A Begutachtung links nothing after
- * it — no Vorlage, no Beschluss; the Kundmachung comes from the monitor's
- * own search (`matchLgbl`).
+ * it — no Vorlage, no Beschluss. On a draft's page the monitor joins them
+ * itself, through the same interface (`stmkLandtag.ts`, 17.12.2026: the
+ * Vorlage by the Geschäftszahl's Akt and a later Stück, the Beschluss by
+ * the Vorlage's EZ); the lists keep the Kundmachung of the monitor's own
+ * search (`matchLgbl`).
  *
  * THE DOCUMENTS are linked to the web page with the document's name after
  * `#dok=` (`laender/session.ts`), as before the interface: a reader's
@@ -356,6 +359,16 @@ export function isStmkDocumentUrl(url: string): boolean {
   return documentParts(url) !== null
 }
 
+/** A Word document's media type, as PALLAST names its .docx Beilagen. A zip of another kind (the bundled Stellungnahmen) is none. */
+const DOCX_TYPE = 'application/vnd.openxmlformats-officedocument.wordprocessingml.document'
+
+/** Whether a Beilage is one the readers read: a PDF by its bytes, or a zip PALLAST names a Word document (`stmkDocumentBytes`). */
+export function stmkReadableBeilage(bytes: Uint8Array, mimeType: string | null): boolean {
+  const pdf = bytes[0] === 0x25 && bytes[1] === 0x50 && bytes[2] === 0x44 && bytes[3] === 0x46
+  const zip = bytes[0] === 0x50 && bytes[1] === 0x4b && bytes[2] === 0x03 && bytes[3] === 0x04
+  return pdf || (zip && mimeType === DOCX_TYPE)
+}
+
 /** A Beilage's bytes from its answer: `data`, a list of numbers, one a byte, signed as Java writes them (-1 is 255; see `ATTACHMENT_POLICY`). */
 export function stmkAttachmentBytes(json: unknown): { bytes: Uint8Array; mimeType: string | null } {
   if (!isRecord(json)) throw new Error('Steiermark: Beilage ohne Daten')
@@ -367,8 +380,11 @@ export function stmkAttachmentBytes(json: unknown): { bytes: Uint8Array; mimeTyp
 
 /**
  * One Beilage of a draft, by its name: the draft's answer for the Beilage's
- * UUID, then the Beilage — two calls at PALLAST's pace. Only a PDF, and
- * never a Stellungnahme.
+ * UUID, then the Beilage — two calls at PALLAST's pace. Only a PDF, or a
+ * Word document (a zip: the Landtag's law texts, `stmkLandtag.ts`, read by
+ * `pagesOfBytes`), and never a Stellungnahme. The same door serves a
+ * Vorlage's or a Beschluss's Beilage: its address is the Landtag document's
+ * page, as a draft's is.
  */
 export async function stmkDocumentBytes(url: string): Promise<Uint8Array> {
   const parts = documentParts(url)
@@ -378,7 +394,6 @@ export async function stmkDocumentBytes(url: string): Promise<Uint8Array> {
   const attachment = isRecord(draft) ? attachmentsOf(draft).find((a) => a.label === parts.label) : undefined
   if (!attachment) throw new Error(`Dokument „${parts.label}" nicht bei der Begutachtung`)
   const { bytes, mimeType } = stmkAttachmentBytes(await stmkJson(stmkAttachmentUrl(parts.ref, attachment.uuid, parts.period), undefined, ATTACHMENT_POLICY))
-  const pdf = bytes[0] === 0x25 && bytes[1] === 0x50 && bytes[2] === 0x44 && bytes[3] === 0x46
-  if (!pdf) throw new Error(`Dokument „${parts.label}" ist kein PDF (${mimeType ?? '?'})`)
+  if (!stmkReadableBeilage(bytes, mimeType)) throw new Error(`Dokument „${parts.label}" ist weder PDF noch Word-Dokument (${mimeType ?? '?'})`)
   return bytes
 }

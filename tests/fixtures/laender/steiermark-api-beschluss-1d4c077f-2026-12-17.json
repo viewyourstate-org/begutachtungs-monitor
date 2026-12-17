@@ -1,0 +1,59 @@
+{
+ "attachmentProposal": "<p class=\"ez-oz\">EZ/OZ 363/3</p><h2>Landtagsbeschluss Nr. 39</h2><p class=\"center-text\"><strong>6. Landtagssitzung, XIX. Gesetzgebungsperiode</strong>,<br>Dienstag, 29.04.2025</p><p>&nbsp;</p><p><strong>Gesetz &nbsp;vom [&hellip;], mit dem das Steierm&auml;rkische Seveso-Betriebe Gesetz 2017 ge&auml;ndert wird</strong></p><p>Das beiliegende Gesetz wurde zum Beschluss erhoben.</p><p>Der Beschluss wurde <strong>einstimmig</strong> angenommen.</p><p>&nbsp;</p><p class=\"text\">Die &Uuml;bereinstimmung der Beschlussausfertigung mit der amtlichen Verhandlungsschrift wird best&auml;tigt.</p>",
+ "attachments": [
+  {
+   "filename": "19_363_1_Gesetzestext.docx",
+   "indLaw": false,
+   "label": "Gesetzestext",
+   "mimeType": "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+   "uuid": "bfa47f4e-de75-4a2a-b825-e278fee68d9b"
+  }
+ ],
+ "committee": {},
+ "ez": 363,
+ "governmentMembers": [],
+ "indConstitutionalLaw": false,
+ "indLaw": true,
+ "indNotForParliament": false,
+ "indReferendum": false,
+ "indRegionalEstimate": false,
+ "indSpeakrightABr": false,
+ "indSpeakrightABrh": false,
+ "indSpeakrightALrh": false,
+ "indSpeakrightAStg": false,
+ "indSpeakrightAVanw": false,
+ "indSpeakrightLBr": false,
+ "indSpeakrightLEuabg": false,
+ "oz": 3,
+ "proposers": [],
+ "relevantAttachmentDecision": false,
+ "relevantAttachmentInquiry": false,
+ "relevantAttachmentNotes": false,
+ "relevantAttachmentProposal": false,
+ "relevantAttachmentReason": false,
+ "relevantAttachmentStatement": false,
+ "relevantCommittee": false,
+ "relevantControlCommitteeNr": false,
+ "relevantEzOz": false,
+ "relevantFraction": false,
+ "relevantGovernmentMembers": false,
+ "relevantGz": false,
+ "relevantIndLaws": false,
+ "relevantIndOthers": false,
+ "relevantIndSpeakrights": false,
+ "relevantProposers": false,
+ "relevantSubject": false,
+ "status": {
+  "value": "CLOSED",
+  "text": "Abgeschlossen"
+ },
+ "subject": "Gesetz, mit dem das Steiermärkische Seveso-Betriebe Gesetz 2017 geändert wird",
+ "tsApproval": "30.04.2025 12:24:16",
+ "tsSubmit": "29.04.2025 12:57:38",
+ "type": {
+  "value": "BESCHLUSS",
+  "text": "Beschluss"
+ },
+ "uuid": "1d4c077f-c76b-4f17-93b6-f65cf438a07b",
+ "votingResult": {}
+}

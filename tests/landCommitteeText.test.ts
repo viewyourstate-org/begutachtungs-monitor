@@ -18,10 +18,10 @@ const { textSources } = await import('../server/utils/laender/texts/stations')
  * The Länder whose readers name a Vorlage text, the step `textSources`
  * reads as `rv`: Oberösterreich's and Tirol's Landtag records, Kärnten's
  * Vorlagen pages, Salzburg's report and law pages (`salzburgLandtag`,
- * `firstTextOf`). A reader that starts naming one adds its Land here and
- * to the map.
+ * `firstTextOf`), Steiermark's chain through PALLAST (`stmkChainOf`). A
+ * reader that starts naming one adds its Land here and to the map.
  */
-const WITH_VORLAGE_TEXT: readonly LandCode[] = ['ktn', 'ooe', 'sbg', 't']
+const WITH_VORLAGE_TEXT: readonly LandCode[] = ['ktn', 'ooe', 'sbg', 'stmk', 't']
 
 /** A draft with a Vorlage and a committee report, both with a PDF on a host
  *  the allowlist admits (`safeExternalUrl`). */

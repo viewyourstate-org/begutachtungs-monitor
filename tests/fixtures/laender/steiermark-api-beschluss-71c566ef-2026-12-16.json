@@ -1,0 +1,59 @@
+{
+ "attachmentProposal": "<p class=\"ez-oz\">EZ/OZ 1409/6</p><h2>Landtagsbeschluss Nr. 477</h2><p class=\"center-text\"><strong>20. Landtagssitzung, XIX. Gesetzgebungsperiode</strong>,<br>Dienstag, 07.07.2026</p><p>&nbsp;</p><p><strong>Gesetz vom [&hellip;], mit dem das Steierm&auml;rkische Kinderbildungs- und -betreuungsgesetz 2019 und das Steierm&auml;rkische Kinderbetreuungsf&ouml;rderungsgesetz 2019 ge&auml;ndert werden (StKBBG/StKBFG-Novelle 2026)</strong></p><p>Das beiliegende Gesetz wurde zum Beschluss erhoben.</p><p>&nbsp;</p><p>Der Beschluss wurde - <strong>hinsichtlich Artikel 1 Novellierungsanordnung 11, 26 </strong>und <strong>27 </strong>sowie <strong>Artikel 2 Novellierungsanordnung 16, 17 </strong>und <strong>18</strong> -&nbsp;<span style=\"font-family:&quot;Times New Roman&quot;,serif;font-size:12.0pt;line-height:107%;\">&nbsp;</span> <strong>mehrheitlich</strong> (mit den Stimmen von <strong>FP&Ouml; </strong>und <strong>&Ouml;VP</strong>) angenommen.</p><p>Der Beschluss wurde - <strong>hinsichtlich </strong>der <strong>restlichen Novellierungsanordnungen</strong> -&nbsp;<span style=\"font-family:&quot;Times New Roman&quot;,serif;font-size:12.0pt;line-height:107%;\">&nbsp;</span> <strong>mehrheitlich</strong> (mit den Stimmen von <strong>FP&Ouml;</strong>, <strong>&Ouml;VP</strong> und <strong>Gr&uuml;ne</strong>) angenommen.</p><p>&nbsp;</p><p class=\"text\">Die &Uuml;bereinstimmung der Beschlussausfertigung mit der amtlichen Verhandlungsschrift wird best&auml;tigt.</p>",
+ "attachments": [
+  {
+   "filename": "19_1409_1_Gesetzestext.docx",
+   "indLaw": false,
+   "label": "Gesetzestext",
+   "mimeType": "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+   "uuid": "fcc16b58-fcbf-4396-a0ee-06e9ef9641dd"
+  }
+ ],
+ "committee": {},
+ "ez": 1409,
+ "governmentMembers": [],
+ "indConstitutionalLaw": false,
+ "indLaw": true,
+ "indNotForParliament": false,
+ "indReferendum": true,
+ "indRegionalEstimate": false,
+ "indSpeakrightABr": false,
+ "indSpeakrightABrh": false,
+ "indSpeakrightALrh": false,
+ "indSpeakrightAStg": false,
+ "indSpeakrightAVanw": false,
+ "indSpeakrightLBr": false,
+ "indSpeakrightLEuabg": false,
+ "oz": 6,
+ "proposers": [],
+ "relevantAttachmentDecision": false,
+ "relevantAttachmentInquiry": false,
+ "relevantAttachmentNotes": false,
+ "relevantAttachmentProposal": false,
+ "relevantAttachmentReason": false,
+ "relevantAttachmentStatement": false,
+ "relevantCommittee": false,
+ "relevantControlCommitteeNr": false,
+ "relevantEzOz": false,
+ "relevantFraction": false,
+ "relevantGovernmentMembers": false,
+ "relevantGz": false,
+ "relevantIndLaws": false,
+ "relevantIndOthers": false,
+ "relevantIndSpeakrights": false,
+ "relevantProposers": false,
+ "relevantSubject": false,
+ "status": {
+  "value": "CLOSED",
+  "text": "Abgeschlossen"
+ },
+ "subject": "Gesetz, mit dem das Steiermärkische Kinderbildungs- und -betreuungsgesetz 2019 und das Steiermärkische Kinderbetreuungsförderungsgesetz 2019 geändert werden (StKBBG/StKBFG-Novelle 2026)",
+ "tsApproval": "08.07.2026 14:38:57",
+ "tsSubmit": "07.07.2026 21:42:04",
+ "type": {
+  "value": "BESCHLUSS",
+  "text": "Beschluss"
+ },
+ "uuid": "71c566ef-fe79-4317-aa39-96c6d5d291c4",
+ "votingResult": {}
+}

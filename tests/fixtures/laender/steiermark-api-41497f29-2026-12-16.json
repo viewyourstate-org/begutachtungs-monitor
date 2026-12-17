@@ -1,0 +1,98 @@
+{
+ "attachments": [
+  {
+   "filename": "StKBBG-StKBFG Novelle 2026_Bekanntmachung.pdf",
+   "indLaw": false,
+   "label": "Versendeschreiben",
+   "mimeType": "application/pdf",
+   "uuid": "8f3e5684-9733-4910-b301-5ce9111d69f0"
+  },
+  {
+   "filename": "StKBBG StKBFG-Novelle_Entwurf.pdf",
+   "indLaw": false,
+   "label": "StKBBG StKBFG, Entwurf",
+   "mimeType": "application/pdf",
+   "uuid": "85ba7be7-9c63-4b98-a861-985a066455a4"
+  },
+  {
+   "filename": "StKBBGStKBFG-Novelle_Erläuterungen.pdf",
+   "indLaw": false,
+   "label": "Vorblatt und Erläuterungen",
+   "mimeType": "application/pdf",
+   "uuid": "be812a6f-4729-409e-8967-7c170c9b7297"
+  },
+  {
+   "filename": "StKBBG StKBFG-Novelle_TGÜ Tabelle.pdf",
+   "indLaw": false,
+   "label": "Textgegenüberstellung",
+   "mimeType": "application/pdf",
+   "uuid": "e9fdd2e6-341b-4f74-9c82-a114d2375c52"
+  },
+  {
+   "filename": "Stellungnahmen_Teil_1.zip",
+   "indLaw": false,
+   "label": "Stellungnahmen Teil 1",
+   "mimeType": "application/x-zip-compressed",
+   "uuid": "d6b09650-105c-4094-b828-5819ae90583a"
+  },
+  {
+   "filename": "Stellungnahmen_Teil_2.zip",
+   "indLaw": false,
+   "label": "Stellungnahmen Teil 2",
+   "mimeType": "application/x-zip-compressed",
+   "uuid": "9846f81a-f8f9-49f6-8065-0f16a02986a3"
+  }
+ ],
+ "committee": {},
+ "datEvaluation": "21.04.2026 23:59:59",
+ "governmentMembers": [
+  {
+   "displayName": "Landesrat Mag. Max Muster",
+   "uuid": "7080723e-d8ba-4b28-8845-3509b9e9d227"
+  }
+ ],
+ "gz": "ABT03VD-1957/2012-109",
+ "indConstitutionalLaw": false,
+ "indLaw": false,
+ "indNotForParliament": false,
+ "indReferendum": false,
+ "indRegionalEstimate": false,
+ "indSpeakrightABr": false,
+ "indSpeakrightABrh": false,
+ "indSpeakrightALrh": false,
+ "indSpeakrightAStg": false,
+ "indSpeakrightAVanw": false,
+ "indSpeakrightLBr": false,
+ "indSpeakrightLEuabg": false,
+ "proposers": [],
+ "relevantAttachmentDecision": false,
+ "relevantAttachmentInquiry": false,
+ "relevantAttachmentNotes": false,
+ "relevantAttachmentProposal": false,
+ "relevantAttachmentReason": false,
+ "relevantAttachmentStatement": false,
+ "relevantCommittee": false,
+ "relevantControlCommitteeNr": false,
+ "relevantEzOz": false,
+ "relevantFraction": false,
+ "relevantGovernmentMembers": false,
+ "relevantGz": false,
+ "relevantIndLaws": false,
+ "relevantIndOthers": false,
+ "relevantIndSpeakrights": false,
+ "relevantProposers": false,
+ "relevantSubject": false,
+ "status": {
+  "value": "CLOSED",
+  "text": "Abgeschlossen"
+ },
+ "subject": "Entwurf eines Gesetzes, mit dem das Steiermärkische Kinderbildungs- und -betreuungsgesetz 2019 und das Steiermärkische Kinderbetreuungsförderungsgesetz 2019 geändert werden (StKBBG/StKBFG-Novelle 2026)",
+ "tsApproval": "31.03.2026 14:05:34",
+ "tsSubmit": "31.03.2026 13:59:37",
+ "type": {
+  "value": "BEGUTACHTUNGSVERFAHREN",
+  "text": "Begutachtungsverfahren (§ 24 GeoLT iVm Art 68 L-VG)"
+ },
+ "uuid": "41497f29-6621-46c1-a75c-43ca65dfcc56",
+ "votingResult": {}
+}

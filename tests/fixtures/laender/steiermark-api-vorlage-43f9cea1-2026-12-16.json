@@ -1,0 +1,82 @@
+{
+ "attachmentProposal": "<p>Es wird daher der</p><p style=\"text-align:center;\"><strong>Antrag</strong></p><p>gestellt:</p><p>Der Landtag wolle beschlie&szlig;en:</p><p>&nbsp;</p><p><i>(siehe angeschlossenen Gesetzestext)</i></p>",
+ "attachments": [
+  {
+   "filename": "19_363_1_Gesetzestext.docx",
+   "indLaw": false,
+   "label": "Gesetzestext",
+   "mimeType": "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+   "uuid": "f6bb22f0-51c0-46f1-9791-a5725a559b10"
+  },
+  {
+   "filename": "19_363_1_Vorblatt_Erläuterungen.docx",
+   "indLaw": false,
+   "label": "Vorblatt und Erläuterungen",
+   "mimeType": "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+   "uuid": "636c9842-d78b-4034-942c-c5f08f3813d8"
+  },
+  {
+   "filename": "19_363_1_Textgegenüberstellung.pdf",
+   "indLaw": false,
+   "label": "Textgegenüberstellung",
+   "mimeType": "application/pdf",
+   "uuid": "c92178de-5da3-462c-8f37-d72223711bb4"
+  }
+ ],
+ "committee": {
+  "name": "Verfassung",
+  "uuid": "02432dec-d33c-4f09-bc9c-f628606c08b6"
+ },
+ "ez": 363,
+ "governmentMembers": [
+  {
+   "displayName": "Landesrat Mag. Max Muster",
+   "uuid": "866b329c-3f83-4563-95ba-59c6b3a3ef7b"
+  }
+ ],
+ "gz": "ABT03VD-413465/2024-11",
+ "indConstitutionalLaw": false,
+ "indLaw": true,
+ "indNotForParliament": false,
+ "indReferendum": false,
+ "indRegionalEstimate": false,
+ "indSpeakrightABr": false,
+ "indSpeakrightABrh": false,
+ "indSpeakrightALrh": false,
+ "indSpeakrightAStg": true,
+ "indSpeakrightAVanw": false,
+ "indSpeakrightLBr": false,
+ "indSpeakrightLEuabg": false,
+ "oz": 1,
+ "proposers": [],
+ "relevantAttachmentDecision": false,
+ "relevantAttachmentInquiry": false,
+ "relevantAttachmentNotes": false,
+ "relevantAttachmentProposal": false,
+ "relevantAttachmentReason": false,
+ "relevantAttachmentStatement": false,
+ "relevantCommittee": false,
+ "relevantControlCommitteeNr": false,
+ "relevantEzOz": false,
+ "relevantFraction": false,
+ "relevantGovernmentMembers": false,
+ "relevantGz": false,
+ "relevantIndLaws": false,
+ "relevantIndOthers": false,
+ "relevantIndSpeakrights": false,
+ "relevantProposers": false,
+ "relevantSubject": false,
+ "status": {
+  "value": "CLOSED",
+  "text": "Abgeschlossen"
+ },
+ "subject": "Gesetz, mit dem das Steiermärkische Seveso-Betriebe Gesetz 2017 geändert wird",
+ "tsApproval": "20.03.2025 15:16:15",
+ "tsSubmit": "20.03.2025 13:11:17",
+ "type": {
+  "value": "REGIERUNGSVORLAGE",
+  "text": "Regierungsvorlage"
+ },
+ "uuid": "43f9cea1-07c7-43ab-9d92-4f1ce6ea05bf",
+ "votingResult": {}
+}

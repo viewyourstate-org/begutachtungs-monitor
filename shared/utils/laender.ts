@@ -176,7 +176,12 @@ export const LAND_PUBLICATION_NOTE: Record<LandCode, string | null> = {
 
 /* The stations a Land's drafts can reach here. Oberösterreich's Landtag
  * records every step after the Begutachtung (`ooeStageOf`), Kärnten's pages
- * the Vorlage and the Beschluss (`ktnChainOf`); for the other Länder the
+ * the Vorlage and the Beschluss (`ktnChainOf`). Steiermark's chain
+ * (`stmkChainOf`, 17.12.2026): its index, filled in the background, gives a
+ * list row without a Kundmachung the Vorlage (`stmkListStages`); the Beschluss is read on the
+ * draft's page only, so no row stands under „Parlament", and the
+ * Kundmachung stays the title search's. For
+ * the other Länder the
  * monitor finds the Kundmachung itself (`matchLgbl`) and nothing in
  * between — Tirol among them since 15.12.2026, when the reading of its
  * Landtag's record ended (the Landtag does not let programs read its
@@ -195,7 +200,7 @@ export const LAND_FOLLOWED_STATIONS: Record<LandCode, readonly DraftStation[] | 
   noe: ['begutachtung'],
   ooe: 'all',
   sbg: ['begutachtung', 'bgbl'],
-  stmk: ['begutachtung', 'bgbl'],
+  stmk: ['begutachtung', 'rv', 'bgbl'],
   t: ['begutachtung', 'bgbl'],
   vbg: ['begutachtung'],
   w: ['begutachtung', 'bgbl'],
@@ -230,6 +235,9 @@ export const LAND_COMMITTEE_TEXT: Partial<Record<LandCode, LandCommitteeText>> =
   ktn: 'reportNotRead',
   ooe: 'inReport',
   sbg: 'reportWithoutText',
+  // The committee's „Bericht (§ 36 GeoLT)" stands under the Vorlage's EZ (1409/3); whether it
+  // carries the law text is not read (17.12.2026): the Vorlage is held against the Beschluss's text.
+  stmk: 'reportNotRead',
   // Eight „Bericht und Antrag“ of 2025–2026 read on 12.12.2026: a page of reasoning each, no law text.
   // Without effect since 15.12.2026, when the reading of Tirol's record ended (`LAND_PLENUM_TEXT`, `t`).
   t: 'reportWithoutText',
@@ -258,6 +266,12 @@ export const LAND_COMMITTEE_TEXT: Partial<Record<LandCode, LandCommitteeText>> =
  *    parser, for the day the Landtag allows programs to read it.
  *  - `ktn` — Kärnten's pages publish the Landtag's Beschlüsse and the step
  *    links them (`kaernten.ts`); not measured as a text, not read as one.
+ *  - `stmk` — each Landtagsbeschluss in PALLAST carries the law as passed,
+ *    a Beilage „Gesetzestext" in Word, and the chain links it at the
+ *    plenary's step (`stmkLandtag.ts`, 17.12.2026). Read in both fixtures
+ *    of 16. and 17.12.2026: EZ 363 (Beschluss Nr. 39, the Vorlage's file
+ *    byte for byte: 6 of 6 units unchanged) and EZ 1409 (Nr. 477: 65 of 66
+ *    unchanged, one editorial, a „§" the Vorlage had left out in § 33).
  */
 export const LAND_PLENUM_TEXT: Record<LandCode, boolean> = {
   bgld: false,
@@ -265,7 +279,7 @@ export const LAND_PLENUM_TEXT: Record<LandCode, boolean> = {
   noe: false,
   ooe: false,
   sbg: false,
-  stmk: false,
+  stmk: true,
   t: true,
   vbg: false,
   w: false,
@@ -280,7 +294,7 @@ export function landTextSourcesDe(land: LandCode): string {
   const landtag = LAND_PLENUM_TEXT[land]
     ? 'Regierungsvorlage, Ausschussbericht und den Text, den der Landtag beschlossen hat,'
     : 'Regierungsvorlage und Ausschussbericht'
-  return `Den Entwurf lesen wir aus dem PDF des Landes, ${landtag} aus den PDFs, die Landtag oder Land veröffentlichen, das kundgemachte Gesetz aus dem Landesgesetzblatt im Rechtsinformationssystem.`
+  return `Den Entwurf lesen wir aus dem PDF des Landes, ${landtag} aus den Dokumenten (PDF oder Word), die Landtag oder Land veröffentlichen, das kundgemachte Gesetz aus dem Landesgesetzblatt im Rechtsinformationssystem.`
 }
 
 /** What the Vorlage is held against where the committee's text is not, and the text the Landtag passed is not read either. */

@@ -153,8 +153,9 @@ export interface LandStage {
    * With `via: 'suche'`: how the find became certain (`LandKundmachungCertainty`)
    * — decided on the draft's page (`laender/texts/kundmachung.ts`), by text
    * or, `treffer`, as the search's one candidate with nothing in the texts
-   * against it; or, `beschluss`, by Kärnten's chain (`ktnKundmachung`): the
-   * Beschluss date and the draft's title words, with no text compared.
+   * against it; or, `beschluss`, by Kärnten's chain (`ktnKundmachung`) or
+   * Steiermark's (`lgblOfBeschluss`, 17.12.2026): the Beschluss date and
+   * the draft's title words, with no text compared.
    * Absent: not decided, and nothing is compared against it.
    */
   certainBy?: LandKundmachungCertainty
@@ -163,7 +164,8 @@ export interface LandStage {
   /**
    * The station is the monitor's own join of the Land's lists, not a record
    * of this draft (Kärnten: Vorlage and Beschluss joined by the
-   * Geschäftszahl, `ktnChainOf`, 25.10.2026). A station after it is then not
+   * Geschäftszahl, `ktnChainOf`, 25.10.2026; Steiermark the same way through
+   * its Landtag, `stmkChainOf`, 17.12.2026). A station after it is then not
    * known to be pending — the join or the search may simply have missed
    * it — so the page says „nicht gefunden", never „ausständig" or „in
    * Behandlung".
@@ -279,6 +281,14 @@ export interface LandProcedureStep {
    * (`annexesUnread`).
    */
   annexes?: LandAnnexRef[]
+  /**
+   * The Erläuterungen of the step's text, where its source files them as a
+   * document of their own beside it (Steiermark's Vorlage in PALLAST, a Word
+   * Beilage „Erläuterungen", 17.12.2026): linked beside the text, credited to
+   * the same publisher, and read by the Begründungsvergleich for that side
+   * (`readLandReasoning`). Never one of the draft's documents.
+   */
+  explanations?: { label: string; url: string }
 }
 
 /**
@@ -363,6 +373,15 @@ export interface LandDraftDetail {
   procedure: LandProcedureStep[] | null
   /** The Landtag's handling, read from that record (OÖ); null where it keeps none. */
   landtag: LandLandtag | null
+  /**
+   * Where the monitor's join of the Landtag's documents stopped short, at
+   * the station it stopped at (Steiermark, `stmkLandtag.ts`, 17.12.2026): a
+   * Vorlage not found, not one, or its search not answering; the same for
+   * the Beschluss. A gap sentence (`gapDe`), drawn in that station's
+   * section. Absent where the join reached its end, or was not tried (a
+   * draft still in Begutachtung).
+   */
+  chainGap?: { station: 'rv' | 'parlament'; text: string }
   /** How long the Land keeps the draft online, where it says (Wien: a year). */
   retentionNote: string | null
   /** The Land's list the draft stands on, for the credit line. */
@@ -379,7 +398,8 @@ export interface LandDraftDetail {
  * `geltend` is the law in force as the Land's Textgegenüberstellung prints
  * it, held against RIS (`landTgu.ts`) — compared only with `entwurf`.
  * `plenum` is the text the Landtag passed, as the Landtag publishes it
- * („Gesetz nach Beschlussfassung im Landtag am …", Tirol), before the
+ * („Gesetz nach Beschlussfassung im Landtag am …", Tirol; the
+ * Landtagsbeschluss's „Gesetzestext", Steiermark), before the
  * editing for the Kundmachung: the Bund's Plenarfassung
  * (`LAW_STATION_LABEL.plenum`), one word for one thing (12.12.2026).
  */

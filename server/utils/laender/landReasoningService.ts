@@ -12,6 +12,7 @@ import type { LandCode, LandDraftDetail, LandExplanationsResponse, LandLawDiffRe
 import { safeExternalUrl } from '#shared/utils/safeExternalUrl'
 import { isParagraphUnit } from '#shared/utils/unitName'
 import { DERIVED_CACHE } from '../cache/base'
+import { storageKeyOf } from '../cache/key'
 import { DERIVED_ANALYSIS_TTL_S } from '../cache/ttl'
 import type { HtmlExplanations } from '../explanations/explanationsHtml'
 import { compareReasoningByParagraph } from '../explanations/reasoningDiff'
@@ -167,17 +168,21 @@ export async function readLandReasoning(land: LandCode, detail: LandDraftDetail,
   const draftUrl = sources.entwurf?.document.url
   const rvUrl = sources.rv?.document.url
   if (!draftUrl || !rvUrl) return { unavailable: gapDe('unreadable', 'Einen der beiden Texte fand der Monitor unter den Dokumenten des Landes nicht.') }
-  // Their own documents, where the Land files them so: the draft's „Erläuterungen", the Vorlage's „Regierungsvorlage, Erläuterungen".
+  // Their own documents, where the Land files them so: the draft's „Erläuterungen", the Vorlage's
+  // „Regierungsvorlage, Erläuterungen" among the draft's (Kärnten) — or on the Vorlage's own step
+  // (`LandProcedureStep.explanations`, Steiermark's Beilage in its Landtag, 17.12.2026).
   const docs = detail.draft.documents
   const urlOf = (doc: { url: string } | null | undefined) => (doc ? safeExternalUrl(doc.url) : null)
+  const rvExplanations = sources.rv?.explanations ?? null
   const [before, after, comparison] = await Promise.all([
     reasonsOf(draftUrl, urlOf(draftExplanationsDocument(docs)), detail.draft.title, read.pagesOf),
-    reasonsOf(rvUrl, urlOf(docs.find((d) => /^Regierungsvorlage, Erläuterungen$/.test(d.title))), detail.draft.title, read.pagesOf),
+    reasonsOf(rvUrl, rvExplanations?.url ?? urlOf(docs.find((d) => /^Regierungsvorlage, Erläuterungen$/.test(d.title))), detail.draft.title, read.pagesOf),
     read.comparison(),
   ])
   // What the Land filed as the draft and evidently is none: said as the comparison says it (`notADraft`).
   if (comparison.unavailableReason === NOT_A_DRAFT) return { unavailable: NOT_A_DRAFT }
-  return { sources: [sources.entwurf!.document, sources.rv!.document], before, after, comparison }
+  // The Vorlage's side credited to the document its Begründungen were read from, where that is one of its own.
+  return { sources: [sources.entwurf!.document, rvExplanations ?? sources.rv!.document], before, after, comparison }
 }
 
 /**
@@ -219,9 +224,20 @@ export async function compareLandReasoning(
  * own designation, 21.11.2026; 3: a document's bare „Zu Z" read as its §'s
  * Ziffern, a grouped instruction joined at its head's §, 22.11.2026), so an
  * answer cached before is not served for a day after a deploy; 4: keyed by
- * the documents too, 11.12.2026 (`landDraftCacheKey`).
+ * the documents too, 11.12.2026 (`landDraftCacheKey`); 5: below.
  */
 export const cachedLandReasoning = defineCachedFunction(
   (land: LandCode, number: string, detail: LandDraftDetail): Promise<LandReasoningResponse> => compareLandReasoning(land, number, detail),
-  { name: 'land-reasoning-4', base: DERIVED_CACHE, getKey: landDraftCacheKey, maxAge: DERIVED_ANALYSIS_TTL_S, swr: false },
+  { name: 'land-reasoning-5', base: DERIVED_CACHE, getKey: reasoningKey, maxAge: DERIVED_ANALYSIS_TTL_S, swr: false },
 )
+
+/**
+ * 5: keyed by the Vorlage's text and its Erläuterungen too (17.12.2026): a
+ * Vorlage named on its step and not among the draft's documents (Steiermark,
+ * Oberösterreich) left the key as it was when the Vorlage came, and the
+ * answer „keine Regierungsvorlage" stood for the day.
+ */
+function reasoningKey(land: LandCode, number: string, detail: LandDraftDetail): string {
+  const rv = textSources(land, detail).rv
+  return storageKeyOf(`${landDraftCacheKey(land, number, detail)}|${rv?.document.url ?? ''}|${rv?.explanations?.url ?? ''}`)
+}

@@ -1,0 +1,44 @@
+[
+ {
+  "ez": 363,
+  "oz": 3,
+  "status": {
+   "value": "CLOSED",
+   "text": "Abgeschlossen"
+  },
+  "subject": "Gesetz, mit dem das Steiermärkische Seveso-Betriebe Gesetz 2017 geändert wird",
+  "type": {
+   "value": "BESCHLUSS",
+   "text": "Beschluss"
+  },
+  "uuid": "1d4c077f-c76b-4f17-93b6-f65cf438a07b"
+ },
+ {
+  "ez": 363,
+  "oz": 2,
+  "status": {
+   "value": "CLOSED",
+   "text": "Abgeschlossen"
+  },
+  "subject": "Gesetz, mit dem das Steiermärkische Seveso-Betriebe Gesetz 2017 geändert wird",
+  "type": {
+   "value": "BERICHT",
+   "text": "Bericht (§ 36 GeoLT)"
+  },
+  "uuid": "0b08c16e-f006-4a02-b949-7e22bc550b21"
+ },
+ {
+  "ez": 363,
+  "oz": 1,
+  "status": {
+   "value": "CLOSED",
+   "text": "Abgeschlossen"
+  },
+  "subject": "Gesetz, mit dem das Steiermärkische Seveso-Betriebe Gesetz 2017 geändert wird",
+  "type": {
+   "value": "REGIERUNGSVORLAGE",
+   "text": "Regierungsvorlage"
+  },
+  "uuid": "43f9cea1-07c7-43ab-9d92-4f1ce6ea05bf"
+ }
+]

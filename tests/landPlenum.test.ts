@@ -194,8 +194,8 @@ describe('the Vorlage against the text the Landtag passed (textSources, comparis
     expect(comparisonsOf('sbg', record('sbg', 'https://www.salzburg.gv.at/x/beschluss.pdf'), false)).toContainEqual(['rv', 'lgbl'])
   })
 
-  it('reads Tirol alone today', () => {
-    expect(Object.entries(LAND_PLENUM_TEXT).filter(([, read]) => read).map(([land]) => land)).toEqual(['t'])
+  it('reads Steiermark and Tirol today', () => {
+    expect(Object.entries(LAND_PLENUM_TEXT).filter(([, read]) => read).map(([land]) => land)).toEqual(['stmk', 't'])
   })
 })
 
@@ -246,9 +246,11 @@ describe('the Plenarfassung on the page', () => {
 
   // The texts' sources name the text the Landtag passed only where the monitor reads it.
   it('names the decided text among the sources only in a Land whose decided text it reads', () => {
-    expect(landTextSourcesDe('t')).toBe('Den Entwurf lesen wir aus dem PDF des Landes, Regierungsvorlage, Ausschussbericht und den Text, den der Landtag beschlossen hat, aus den PDFs, die Landtag oder Land veröffentlichen, das kundgemachte Gesetz aus dem Landesgesetzblatt im Rechtsinformationssystem.')
-    for (const land of ['bgld', 'ktn', 'noe', 'ooe', 'sbg', 'stmk', 'vbg', 'w'] as const) {
-      expect(landTextSourcesDe(land)).toBe('Den Entwurf lesen wir aus dem PDF des Landes, Regierungsvorlage und Ausschussbericht aus den PDFs, die Landtag oder Land veröffentlichen, das kundgemachte Gesetz aus dem Landesgesetzblatt im Rechtsinformationssystem.')
+    for (const land of ['stmk', 't'] as const) {
+      expect(landTextSourcesDe(land)).toBe('Den Entwurf lesen wir aus dem PDF des Landes, Regierungsvorlage, Ausschussbericht und den Text, den der Landtag beschlossen hat, aus den Dokumenten (PDF oder Word), die Landtag oder Land veröffentlichen, das kundgemachte Gesetz aus dem Landesgesetzblatt im Rechtsinformationssystem.')
+    }
+    for (const land of ['bgld', 'ktn', 'noe', 'ooe', 'sbg', 'vbg', 'w'] as const) {
+      expect(landTextSourcesDe(land)).toBe('Den Entwurf lesen wir aus dem PDF des Landes, Regierungsvorlage und Ausschussbericht aus den Dokumenten (PDF oder Word), die Landtag oder Land veröffentlichen, das kundgemachte Gesetz aus dem Landesgesetzblatt im Rechtsinformationssystem.')
     }
   })
 })

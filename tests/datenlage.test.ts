@@ -280,10 +280,12 @@ describe('the matrix of the overview (03.12.2026)', () => {
     }
     // The three cells „nicht erhoben“ were measured on 04.12.2026 (datenlage-pruefung.md, „Erhebung
     // 04.12.2026“): each source publishes a part, the monitor reads none of it, and what stays open
-    // is said in the words. „Fast jedem … Vorlage oder Antrag": 127 of 437 name an
-    // Initiativantrag (14.12.2026).
-    expect(of('stmk').way).toEqual({ source: 'partial', monitor: 'none', text: 'das RIS nennt zu fast jedem Gesetz Vorlage oder Antrag und Ausschussbericht, erst nach der Kundmachung; die Seite der Begutachtung nennt keine Vorlage' })
-    expect(of('stmk').texts).toEqual({ source: 'partial', monitor: 'none', text: 'das Landesgesetzblatt im RIS; ob der Landtag Vorlage und Beschluss mit Gesetzestext führt, ist offen' })
+    // is said in the words. Steiermark's two were read again on 16.12.2026 („Erhebung
+    // 16.12.2026"): the Vorlage carries the Begutachtung's Geschäftszahl with a later number, and
+    // Vorlage and Beschluss carry the law text in Word; the monitor follows both since 17.12.2026.
+    expect(of('stmk').way).toEqual({ source: 'none', derived: true, text: 'Vorlage und Beschluss, über Titel und Geschäftszahl: die Vorlage trägt oft die der Begutachtung mit einer späteren Nummer; die Listen zeigen die Vorlage, wo sie kein Gesetzblatt finden, den Beschluss nur die Seite des Entwurfs' })
+    expect(of('stmk').kundmachung).toEqual({ source: 'none', derived: true, text: 'wo der Monitor den Beschluss des Landtags kennt, am Beschlussdatum, das das RIS dem Gesetzblatt gibt; sonst über den Titel' })
+    expect(of('stmk').texts).toEqual({ source: 'published', monitor: 'all', text: 'Vorlage, Landtag, Gesetz; Vorlage und Beschluss tragen den Gesetzestext als Word-Dokument; ob der Bericht des Ausschusses einen Text trägt, ist nicht erhoben' })
     expect(of('vbg').verordnungen).toEqual({ source: 'partial', monitor: 'none', text: 'das Gesetz verlangt es für Landesraumpläne und einige Verordnungen des Naturschutzes, vier Wochen auf dem Veröffentlichungsportal; am 04.12.2026 stand keiner dort' })
     // No cell of the drafts' sheet is „nicht erhoben“ since, „Abstimmung" included: every Land
     // was surveyed before it came (05.12.2026).

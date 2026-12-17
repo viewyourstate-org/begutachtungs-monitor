@@ -498,6 +498,7 @@ useSeoMeta({ ogTitle: () => draft.value?.title ?? 'Entwurf', ogType: 'article' }
       <LandStationSections
         :view="stationView"
         :landtag="detail.landtag"
+        :chain-gap="detail.chainGap ?? null"
         :land-name="landName"
         :land="land"
         :number="number"

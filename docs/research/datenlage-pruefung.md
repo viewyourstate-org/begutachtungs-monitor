@@ -892,3 +892,70 @@ den Worten.
 Anfragen: 4 an Steiermarks Schnittstelle über `stmkDocumentBytes` (je
 Dokument die Antwort des Entwurfs und die Beilage), 10 Sekunden Abstand
 (`STMK_PACER`), kein Stellungnahmetext. Keine 403.
+
+## Erhebung 16.12.2026: Steiermarks Weg durch den Landtag
+
+Die offene Frage der „Erhebung 04.12.2026" (Abschnitte 1 und 2: ob die
+Vorlage im Landtag die Begutachtung oder deren Geschäftszahl nennt, ob der
+Landtag Vorlage und Beschluss mit Gesetzestext führt), beantwortet über
+PALLASTs Schnittstelle, die die Webseiten des Landtags ersetzt, an den
+beiden dort genannten Vorlagen.
+
+**Weg: die Geschäftszahl, mit einer späteren Nummer.** Die Vorlage nennt
+die Begutachtung nicht, und die Begutachtung keine Vorlage. Beide liegen
+aber in einem Akt der Landesregierung, die Vorlage als späteres Stück:
+
+| Begutachtung | Geschäftszahl | Regierungsvorlage | Geschäftszahl | Beschluss |
+|---|---|---|---|---|
+| Seveso-Betriebe Gesetz 2017, ab 26.02.2025 | ABT03VD-413465/2024-7 | EZ 363/1, 20.03.2025 | ABT03VD-413465/2024-11 | Landtagsbeschluss Nr. 39 (EZ 363/3), 29.04.2025 |
+| StKBBG/StKBFG-Novelle 2026, ab 31.03.2026 | ABT03VD-1957/2012-109 | EZ 1409/1, 21.05.2026 | ABT03VD-1957/2012-113 | Landtagsbeschluss Nr. 477 (EZ 1409/6), 07.07.2026 |
+
+Ein Akt kann alt sein und frühere Novellen desselben Gesetzes halten
+(1957/2012). Eine Suche nach der Einlagezahl (`ezOz`) listet alles einer
+EZ: zu 1409 die Vorlage (1409/1), den Bericht des Ausschusses (1409/3,
+„Bericht (§ 36 GeoLT)"), zwei Entschließungsanträge (1409/4, 1409/5) und
+den Beschluss (1409/6); zu 363 Vorlage, Bericht und Beschluss. Der Beschluss
+trägt keine Geschäftszahl; er steht unter der EZ der Vorlage. Die Zeilen der
+Suche tragen weder Geschäftszahl noch Datum; beides steht erst in der
+Antwort zu jedem Dokument.
+
+**Texte: Vorlage und Beschluss mit Gesetzestext, als Word-Dokument.** Die
+Vorlage führt „Gesetzestext" und „Erläuterungen" (oder „Vorblatt und
+Erläuterungen") als .docx und die „Textgegenüberstellung" als PDF; der
+Beschluss nur „Gesetzestext", .docx. Der Beschluss zu 363 ist die Datei der
+Vorlage, Byte für Byte; der zu 1409 weicht in einem Zeichen ab: das „§" in
+§ 33 Z 2, das der Vorlage fehlte. Der Kopf des Beschlusses
+(`attachmentProposal`) nennt Nummer, Sitzung, Tag und die Abstimmung
+(„einstimmig"; „mehrheitlich (mit den Stimmen von …)", je nach Anweisungen
+getrennt). Den Bericht des Ausschusses hat diese Erhebung nicht geöffnet.
+
+**Was der Monitor daraus macht** (17.12.2026, `stmkLandtag.ts`,
+`docs/decisions/laender.md`): Auf der Seite eines Entwurfs sucht er die
+Vorlage auf zwei Wegen, über den Titel (gleich nach Angleichung, die erste
+nach Beginn der Begutachtung, binnen eines Jahres) und über den Akt der
+Geschäftszahl (ein Akt der Vorlage ist der des Entwurfs, keine andere
+Begutachtung des Akts dazwischen, der Titel nicht fremd). Finden beide
+dieselbe oder nur einer eine, gilt sie; finden sie verschiedene, entscheidet
+er nicht. Den Beschluss findet er über die EZ der Vorlage und vergleicht die
+Vorlage mit seinem Text. Über alle drei Perioden gemessen (213
+Begutachtungen, 289 Vorlagen zu Gesetzen, 17.12.2026): 175 Vorlagen
+gefunden, 2 nicht entschieden, 36 nicht gefunden. Der Akt allein reicht
+nicht: Der Verfassungsdienst führt die Begutachtung oft unter eigenem Akt,
+die Fachabteilung die Vorlage unter einem anderen; die Geschäftszahl einer
+Vorlage kann mehrere Akten nennen (EZ 590/1: „ABT13-1382/2016-19;
+ABT13-12.00-32/2004-598"); das Merkmal `indOnlyLaws` der Suche lässt drei
+Gesetzesvorlagen der XVII. GP aus. Damit die Zellen: Weg „vom Monitor
+selbst zugeordnet" (bisher „teilweise", der Monitor las nichts davon),
+Texte „veröffentlicht", gelesen (bisher „teilweise", offen). Die Abstimmung
+im Kopf des Beschlusses liest der Monitor nicht; die Zelle „Abstimmung"
+bleibt wie geführt.
+
+### Anfragen (16. und 17.12.2026)
+
+An PALLASTs Schnittstelle, 10 Sekunden Abstand, kein Stellungnahmetext:
+am 16.12.2026 vier Suchen (EZ/OZ 363/1, 1409/1, EZ 1409, die Begutachtungen
+nach dem Titel) und vier Dokumente (die Begutachtung 41497f29, die
+Vorlagen 363/1 und 1409/1, der Beschluss 1409/6); am 17.12.2026 über
+`scripts/lib/http.ts` (Kennung `stmk-landtag-fixtures`) sechs: die drei
+Gesetzestexte von 363/1, 1409/1 und 1409/6, eine Suche nach EZ 363, der
+Beschluss 363/3 und sein Gesetzestext. Keine 403.

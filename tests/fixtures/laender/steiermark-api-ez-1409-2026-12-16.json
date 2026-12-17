@@ -1,0 +1,74 @@
+[
+ {
+  "ez": 1409,
+  "oz": 6,
+  "status": {
+   "value": "CLOSED",
+   "text": "Abgeschlossen"
+  },
+  "subject": "Gesetz, mit dem das Steiermärkische Kinderbildungs- und -betreuungsgesetz 2019 und das Steiermärkische Kinderbetreuungsförderungsgesetz 2019 geändert werden (StKBBG/StKBFG-Novelle 2026)",
+  "type": {
+   "value": "BESCHLUSS",
+   "text": "Beschluss"
+  },
+  "uuid": "71c566ef-fe79-4317-aa39-96c6d5d291c4"
+ },
+ {
+  "ez": 1409,
+  "fraction": "NEOS",
+  "oz": 5,
+  "status": {
+   "value": "CLOSED",
+   "text": "Abgeschlossen"
+  },
+  "subject": "Ausbildungen für Tageseltern und Betreuer:innen: Förderstopp zurücknehmen!  ",
+  "type": {
+   "value": "ANTRAG_ENTSCHLIESSUNG_LANDTAG",
+   "text": "Unselbstständiger Entschließungsantrag (§ 51 GeoLT)"
+  },
+  "uuid": "14aec63b-2b7f-477e-90b8-1a6615b8183d"
+ },
+ {
+  "ez": 1409,
+  "fraction": "KPÖ",
+  "oz": 4,
+  "status": {
+   "value": "CLOSED",
+   "text": "Abgeschlossen"
+  },
+  "subject": "Landes-Kinderbetreuungsbeihilfe erhalten",
+  "type": {
+   "value": "ANTRAG_ENTSCHLIESSUNG_LANDTAG",
+   "text": "Unselbstständiger Entschließungsantrag (§ 51 GeoLT)"
+  },
+  "uuid": "f9c46661-aa05-4cb8-9d30-655d0f88e32b"
+ },
+ {
+  "ez": 1409,
+  "oz": 3,
+  "status": {
+   "value": "CLOSED",
+   "text": "Abgeschlossen"
+  },
+  "subject": "Gesetz, mit dem das Steiermärkische Kinderbildungs- und -betreuungsgesetz 2019 und das Steiermärkische Kinderbetreuungsförderungsgesetz 2019 geändert werden (StKBBG/StKBFG-Novelle 2026)",
+  "type": {
+   "value": "BERICHT",
+   "text": "Bericht (§ 36 GeoLT)"
+  },
+  "uuid": "4f00bfeb-b6d2-49d8-93f1-35195f9109f1"
+ },
+ {
+  "ez": 1409,
+  "oz": 1,
+  "status": {
+   "value": "CLOSED",
+   "text": "Abgeschlossen"
+  },
+  "subject": "Gesetz, mit dem das Steiermärkische Kinderbildungs- und -betreuungsgesetz 2019 und das Steiermärkische Kinderbetreuungsförderungsgesetz 2019 geändert werden (StKBBG/StKBFG-Novelle 2026)",
+  "type": {
+   "value": "REGIERUNGSVORLAGE",
+   "text": "Regierungsvorlage"
+  },
+  "uuid": "e2df5292-7cf4-4f06-8c0c-a159fcd3126b"
+ }
+]

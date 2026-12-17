@@ -281,8 +281,9 @@ const TIROL_VERORDNUNGEN = LAND_ADDRESSES.t.verordnungen
         wo die Quelle sie nennt, und die Namen der
         Organisationen, die Stellung genommen haben, in Oberösterreich auch
         die Kurzinformation des Landes. Aus Entwurf, Erläuterungen,
-        Textgegenüberstellung, Vorlage und Ausschussbericht zeigt er
-        Stellen im Wortlaut, jeweils mit Link auf das Dokument. Stellungnahmen
+        Textgegenüberstellung, Vorlage, Ausschussbericht und dem Text, den
+        der Landtag beschlossen hat, zeigt er Stellen im Wortlaut, jeweils
+        mit Link auf das Dokument. Stellungnahmen
         verlinkt er beim Land. Was er von welchem Land liest und was nicht,
         steht in der
         <NuxtLink to="/datenlage" class="link-inline">Datenlage</NuxtLink>.

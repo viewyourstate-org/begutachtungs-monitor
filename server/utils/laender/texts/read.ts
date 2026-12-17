@@ -13,6 +13,7 @@ import { isStmkDocumentUrl, stmkDocumentBytes } from '../steiermark'
 import { documentLinkParts } from '../session'
 import { styledPages, type StyledPages } from './styledPages'
 import { withPdf } from '../../text/pdfDocument'
+import { DocxUnreadableError, docxPages, isZip } from '../../text/docxText'
 import { fromMacRoman } from '../../annex/annexPdfPages'
 
 export const TEXT_POLICY: UpstreamPolicy = { timeoutMs: 30_000, retries: 2, upstreamHostsOnly: true }
@@ -64,12 +65,15 @@ export interface TextSource {
   read: () => Promise<ReadText>
   /** The Anlagen of the text that stand apart and are not read (`LandProcedureStep.annexes`). */
   annexes?: LandAnnexRef[]
+  /** The text's Erläuterungen, a document of their own (`LandProcedureStep.explanations`): the Begründungsvergleich's source for this side. */
+  explanations?: LandTextDocument
 }
 
 /**
  * A Land's PDF, wherever it lives — the one door every reader of a Land's
  * documents goes through. Steiermark's have no address of their own and are
- * read through their Landtag page (`laender/session.ts`). Tirol's Landtag
+ * read through their Landtag page (`laender/session.ts`); its Landtag's law
+ * texts come as Word, read by `pagesOfBytes` too. Tirol's Landtag
  * documents are never read (15.12.2026: the Landtag does not let programs
  * read its Landtagsevidenz): refused before any request, so a reader says
  * the text is not readable (`LINK_ONLY_HOSTS`).
@@ -108,8 +112,27 @@ export async function pdfPages(url: string, options?: PdfReadOptions): Promise<s
   return pagesOfBytes(await landPdfBytes(url), options)
 }
 
-/** A Land PDF's text per page, from bytes already read — `pdfPages` without the fetch. */
+/**
+ * A Land document's text per page, from bytes already read — `pdfPages`
+ * without the fetch. A Word document (.docx, a zip) is read as one page, a
+ * line per paragraph (`docxText.ts`, 17.12.2026): the Landtag Steiermark
+ * publishes the law texts of its Vorlagen and Beschlüsse as Word only. Told
+ * by its bytes, not its name or type, as a PDF is; `options` concern a
+ * PDF's text layer and do not apply. Every reader of a Land's document
+ * reads it so: the draft, the Vorlage, the text the Landtag passed.
+ */
 export async function pagesOfBytes(bytes: Uint8Array, options?: PdfReadOptions): Promise<string[]> {
+  if (isZip(bytes)) {
+    // A Word document the reader refuses (automatic numbering, no body) is one
+    // without text it reads: the comparison says „Nicht lesbar", as for a PDF
+    // without a unit of law (`compareReadTexts`).
+    try {
+      return docxPages(bytes)
+    } catch (err) {
+      if (err instanceof DocxUnreadableError) return ['']
+      throw err
+    }
+  }
   return repairMacRoman(await withPdf(bytes, async (doc) => {
     const { getResolvedPDFJS } = await import('unpdf')
     const { normalizeUnicode, OPS } = await getResolvedPDFJS()
@@ -337,8 +360,11 @@ export function pdfSource(label: string, url: string, publisher: string, pagesOf
  * without the Landtag's certification after the law (`withoutCertification`),
  * every page with text cut after it said as a page not read (`droppedPages`).
  */
-export function plenumSource(url: string, publisher: string, pagesOf: PagesReader = pdfPages): TextSource {
-  const label = documentLinkParts(url)?.label ?? 'Beschluss des Landtags'
+export function plenumSource(url: string, publisher: string, pagesOf: PagesReader = pdfPages, stepLabel?: string): TextSource {
+  // Tirol's link names the text („Gesetz nach Beschlussfassung im Landtag am …"); Steiermark's
+  // only its Beilage („Gesetzestext"), and the step names the Beschluss (17.12.2026).
+  const linked = documentLinkParts(url)?.label
+  const label = (linked && !/^Gesetzestext$/i.test(linked) ? linked : stepLabel ?? linked) ?? 'Beschluss des Landtags'
   return {
     document: { label, url, publisher },
     read: async () => {

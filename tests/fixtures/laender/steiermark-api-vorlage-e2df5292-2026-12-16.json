@@ -1,0 +1,83 @@
+{
+ "attachmentProposal": "<p>Es wird daher der</p><p style=\"text-align:center;\"><strong>Antrag</strong></p><p>gestellt:</p><p>Der Landtag wolle beschlie&szlig;en:</p><p>&nbsp;</p><p><i>(siehe angeschlossenen Gesetzestext)</i></p>",
+ "attachmentReason": "<p>&nbsp;</p><p>Beschluss der Steierm&auml;rkischen Landesregierung vom 21. Mai 2026.</p>",
+ "attachments": [
+  {
+   "filename": "19_1409_1_Gesetzestext.docx",
+   "indLaw": false,
+   "label": "Gesetzestext",
+   "mimeType": "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+   "uuid": "e8459d7f-6183-447c-9d3e-b23bf44dacf8"
+  },
+  {
+   "filename": "19_1409_1_Erläuterungen.docx",
+   "indLaw": false,
+   "label": "Erläuterungen",
+   "mimeType": "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+   "uuid": "8e9b3e5f-2bda-481f-b412-4fcd264cba0f"
+  },
+  {
+   "filename": "19_1409_1_Textgegenüberstellung.pdf",
+   "indLaw": false,
+   "label": "Textgegenüberstellung",
+   "mimeType": "application/pdf",
+   "uuid": "8e427bd3-3997-49a6-a643-9a2301fa47bb"
+  }
+ ],
+ "committee": {
+  "name": "Bildung",
+  "uuid": "ce1adf1d-8d8a-4027-a1bb-4cae6b149a4b"
+ },
+ "ez": 1409,
+ "governmentMembers": [
+  {
+   "displayName": "Landesrat Mag. Max Muster",
+   "uuid": "7080723e-d8ba-4b28-8845-3509b9e9d227"
+  }
+ ],
+ "gz": "ABT03VD-1957/2012-113",
+ "indConstitutionalLaw": false,
+ "indLaw": true,
+ "indNotForParliament": false,
+ "indReferendum": false,
+ "indRegionalEstimate": false,
+ "indSpeakrightABr": false,
+ "indSpeakrightABrh": false,
+ "indSpeakrightALrh": false,
+ "indSpeakrightAStg": true,
+ "indSpeakrightAVanw": false,
+ "indSpeakrightLBr": false,
+ "indSpeakrightLEuabg": false,
+ "oz": 1,
+ "proposers": [],
+ "relevantAttachmentDecision": false,
+ "relevantAttachmentInquiry": false,
+ "relevantAttachmentNotes": false,
+ "relevantAttachmentProposal": false,
+ "relevantAttachmentReason": false,
+ "relevantAttachmentStatement": false,
+ "relevantCommittee": false,
+ "relevantControlCommitteeNr": false,
+ "relevantEzOz": false,
+ "relevantFraction": false,
+ "relevantGovernmentMembers": false,
+ "relevantGz": false,
+ "relevantIndLaws": false,
+ "relevantIndOthers": false,
+ "relevantIndSpeakrights": false,
+ "relevantProposers": false,
+ "relevantSubject": false,
+ "status": {
+  "value": "CLOSED",
+  "text": "Abgeschlossen"
+ },
+ "subject": "Gesetz, mit dem das Steiermärkische Kinderbildungs- und -betreuungsgesetz 2019 und das Steiermärkische Kinderbetreuungsförderungsgesetz 2019 geändert werden (StKBBG/StKBFG-Novelle 2026)",
+ "tsApproval": "22.05.2026 10:47:13",
+ "tsSubmit": "21.05.2026 12:44:08",
+ "type": {
+  "value": "REGIERUNGSVORLAGE",
+  "text": "Regierungsvorlage"
+ },
+ "uuid": "e2df5292-7cf4-4f06-8c0c-a159fcd3126b",
+ "votingResult": {}
+}
