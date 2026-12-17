@@ -416,8 +416,8 @@ describe('bedingungen page sentences', () => {
 
   it('names the period in the head and dates the count', () => {
     // „auch je Ministerium" only while the page shows that section.
-    expect(bedingungenDescriptionDe(r, false)).toBe('Gab es eine Begutachtung, wie viel Zeit blieb Gesetzen ohne sie im Parlament, wie lang war die Begutachtungsfrist, kam die Regierungsvorlage vor ihrem Ende, und sagt sie, was sie übernommen hat: gezählt für die XXVIII. Gesetzgebungsperiode.')
-    expect(bedingungenDescriptionDe(r, true)).toBe('Gab es eine Begutachtung, wie viel Zeit blieb Gesetzen ohne sie im Parlament, wie lang war die Begutachtungsfrist, kam die Regierungsvorlage vor ihrem Ende, und sagt sie, was sie übernommen hat: gezählt für die XXVIII. Gesetzgebungsperiode, auch je Ministerium.')
+    expect(bedingungenDescriptionDe(r, false)).toBe('Gab es eine Begutachtung, wie viel Zeit blieb Gesetzen ohne sie im Parlament, wie lang war die Begutachtungsfrist, kam die Regierungsvorlage vor ihrem Ende, sagt sie, was sie übernommen hat, und was wurde aus den Entwürfen: gezählt für die XXVIII. Gesetzgebungsperiode.')
+    expect(bedingungenDescriptionDe(r, true)).toBe('Gab es eine Begutachtung, wie viel Zeit blieb Gesetzen ohne sie im Parlament, wie lang war die Begutachtungsfrist, kam die Regierungsvorlage vor ihrem Ende, sagt sie, was sie übernommen hat, und was wurde aus den Entwürfen: gezählt für die XXVIII. Gesetzgebungsperiode, auch je Ministerium.')
     expect(bedingungenDescriptionDe()).toBe(bedingungenDescriptionDe(r, MINISTRIES_SECTION_LIVE))
     expect(bedingungenLedeDe()).toBe('Wer zu einem Gesetzesentwurf Stellung nehmen will, bevor er ins Parlament kommt, braucht eine Begutachtung und Zeit dafür. Gab es keine, bleibt nur das Parlament selbst. Diese Seite zählt für die XXVIII. Gesetzgebungsperiode, wie es darum stand: gegen Maßstäbe amtlicher Stellen oder als schlichte Tatsache. Gezählt sind die Ministerialentwürfe, also die Gesetzesentwürfe der Ministerien, die das Parlament führt, und die Bundesgesetze der Periode; Verordnungsentwürfe und Entwürfe, die nur im RIS stehen, sind dafür nicht gezählt. Warum etwas so war und was eine Stellungnahme bewirkt hat, steht nicht in den Quellen.')
     expect(countedLineDe()).toBe('Gezählt am 28.11.2026 aus den Listen des Parlaments und dem RIS. Die Seiten der Entwürfe zeigen den laufenden Stand.')
@@ -860,7 +860,7 @@ describe('the figure by Klub', () => {
   it('takes the clause „auch nach Klubs" with it, on the page and on /daten', () => {
     expect(alsoByKlubDe(true)).toBe(', auch nach Klubs')
     expect(alsoByKlubDe(false)).toBe('')
-    expect(bedingungenDescriptionDe(r, true, true)).toBe('Gab es eine Begutachtung, wie viel Zeit blieb Gesetzen ohne sie im Parlament, wie lang war die Begutachtungsfrist, kam die Regierungsvorlage vor ihrem Ende, und sagt sie, was sie übernommen hat: gezählt für die XXVIII. Gesetzgebungsperiode, auch je Ministerium, auch nach Klubs.')
+    expect(bedingungenDescriptionDe(r, true, true)).toBe('Gab es eine Begutachtung, wie viel Zeit blieb Gesetzen ohne sie im Parlament, wie lang war die Begutachtungsfrist, kam die Regierungsvorlage vor ihrem Ende, sagt sie, was sie übernommen hat, und was wurde aus den Entwürfen: gezählt für die XXVIII. Gesetzgebungsperiode, auch je Ministerium, auch nach Klubs.')
     expect(bedingungenDescriptionDe()).toBe(bedingungenDescriptionDe(r, MINISTRIES_SECTION_LIVE, KLUBS_SECTION_LIVE))
     const zahlen = DATEN_PAGES.find((p) => p.path === '/zahlen')!
     expect(zahlen.answers.includes('nach Klubs')).toBe(KLUBS_SECTION_LIVE)

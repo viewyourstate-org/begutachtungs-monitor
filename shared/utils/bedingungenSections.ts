@@ -38,10 +38,11 @@ export const MINISTRIES_SECTION_LIVE: boolean = true
  * (`bedingungenDescriptionDe`) and `/daten`'s line (`daten.ts`): one
  * wording, so the two cannot drift, and here, without the record, for the
  * same reason as the switch. The time in Parliament since 06.12.2026, after
- * the Begutachtung it stands behind on the page.
+ * the Begutachtung it stands behind on the page; what became of the drafts
+ * since 17.12.2026, after the Vorlage's account.
  */
 export const BEDINGUNGEN_QUESTIONS_DE =
-  'Gab es eine Begutachtung, wie viel Zeit blieb Gesetzen ohne sie im Parlament, wie lang war die Begutachtungsfrist, kam die Regierungsvorlage vor ihrem Ende, und sagt sie, was sie übernommen hat'
+  'Gab es eine Begutachtung, wie viel Zeit blieb Gesetzen ohne sie im Parlament, wie lang war die Begutachtungsfrist, kam die Regierungsvorlage vor ihrem Ende, sagt sie, was sie übernommen hat, und was wurde aus den Entwürfen'
 
 /** „, auch je Ministerium": the clause a description of `/zahlen` carries while the section stands on the page. */
 export function alsoByMinistryDe(live: boolean = MINISTRIES_SECTION_LIVE): string {

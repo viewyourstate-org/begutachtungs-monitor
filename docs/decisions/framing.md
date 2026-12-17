@@ -410,6 +410,7 @@ names its remainder; each yardstick was read at its source that day.
 | Begutachtung or none | plain fact, there is no general duty (`BUND_DUTY_DE`) | with a Begutachtung 96 · ohne Begutachtung 62 · Ausschussbegutachtung only 8 · budget procedure 7 · nicht feststellbar 32 | 205 Bundesgesetze of the period in BGBl. I; the production classification (`server/utils/ris/skippedLaws.ts`). 60 and 34 on 28.11.2026; 62 and 32 since 05.12.2026 on the same lists (below, „Condition 4 against the older figures") |
 | Time in Parliament of the laws ohne Begutachtung | GRECO, Empfehlung i (2016): „angemessene Fristen", no length named, so no week is marked | median 23 days, from 2 to 127; in whole weeks 0: 4 · 1: 7 · 2: 4 · 3: 30 · 4: 3 · 5: 1 · 6: 3 · 7: 0 · 8: 2 · 9: 1 · 10: 3 · 11: 1 · 12: 0 · 13: 2 · 14–17: 0 · 18: 1 | the 62 laws ohne Begutachtung, all with both days; from the carrying item's Einlangen (list 101) to the Nationalrat's Beschluss (RIS `DatumNationalrat`; Parliament's record agrees on all 203 laws where both name one) |
 | Anträge by the Klubs that moved them | GRECO, Empfehlung i (2016): drafts „emanating … from parliament" | NEOS, ÖVP und SPÖ 51 (with a Begutachtung 9: consulted 6, Ausschussbegutachtung 3 · ohne 31 · nicht feststellbar 11) · FPÖ, GRÜNE, NEOS, ÖVP und SPÖ 6 · GRÜNE und ÖVP 5 · GRÜNE, NEOS, ÖVP und SPÖ 2 · FPÖ, NEOS, ÖVP und SPÖ 1 · GRÜNE, ÖVP und SPÖ 1 · GRÜNE 1 | the 67 laws from an Initiativantrag; every movers' Klub nameable, 66 moved jointly. Besides them 15 laws from a committee's motion (no Klubs recorded) and none from a motion of the Bundesrat |
+| What became of the drafts (counted 17.12.2026) | plain fact, no yardstick | Begutachtung läuft 9 · bisher keine Regierungsvorlage 21 (of them 1 named in another draft's Vorlage, 44/ME) · Regierungsvorlage 10 · im Nationalrat beschlossen 27 · Gesetz geworden 105 (of them 8 through an Antrag: 6 Initiativanträge, 1 committee's motion, 1 Vorlage whose Beschluss an Antrag replaced) | 172 Ministerialentwürfe of the site's list (`/api/drafts`), each once at the furthest station; `pnpm corpus:bedingungen-stationen`, record `shared/data/bedingungen-stationen.json` |
 
 - **Condition 1 is read, not matched.** The finder (`TAKEN_UP_NOUN` in
   `server/utils/parliament/takenUpFinder.ts`, run by
@@ -744,6 +745,33 @@ names its remainder; each yardstick was read at its source that day.
   per request, which would move under the letter a ministry answers; one
   dot per draft on a week scale, a chart that needs a text twin; hiding
   ministries with few drafts, which needs a threshold of our own.
+- **What became of the drafts** (17.12.2026, maintainer's decision; section
+  `#entwuerfe`, `shared/utils/bedingungenStationen.ts`). Where the
+  period's Ministerialentwürfe stood on one day, each once at the furthest
+  station its chain reached, as one stacked bar in the order of the
+  procedure: „Begutachtung läuft", „Bisher keine Regierungsvorlage" (with
+  the drafts another draft's Vorlage names), „Regierungsvorlage liegt vor",
+  „Im Nationalrat beschlossen", „Gesetz geworden" (with those whose text
+  went through an Antrag). A plain fact, no yardstick. Counted from the
+  site's own list (`/api/drafts`, the production station map), not from
+  the sources a second time, by `pnpm corpus:bedingungen-stationen`, which
+  stops when the period's links are not readable or any row has no chain:
+  a list answered without the station map must never become „Bisher keine
+  Regierungsvorlage". A record of its own,
+  `shared/data/bedingungen-stationen.json`, because the stations move
+  every week and `bedingungen.json` is the count of 28.11.2026 the
+  ministries were sent, which stays as it was sent. „Bisher keine" means
+  none found: an Antrag is recognised only where it carries the draft's
+  text (`MethodZahlenStationen`). Each class links the period's
+  Gesetzesentwürfe at its station; the list holds the four that RIS alone
+  publishes too. „Bisher keine Regierungsvorlage" has no link: its nearest
+  filter led to 25 rows for 21 on 17.12.2026. The tones are the rail's: the law in ink, Beschluss and
+  Vorlage the two greys, „Bisher keine" hollow, the running Begutachtung
+  dotted, a check that cannot run yet (decided in the build, for the
+  maintainer's review). Rejected: a count of drafts „changed after the Begutachtung". 98.9 %
+  of GP XXVII's drafts change between draft and Vorlage (27.09.2026, §12.38,
+  above), so it separates nothing and reads as the statements' effect; the
+  shares of change are base rates, deferred (CLAUDE.md).
 
 ## Rejected alternatives
 

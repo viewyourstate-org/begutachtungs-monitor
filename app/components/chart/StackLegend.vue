@@ -12,6 +12,10 @@
  * opens under its row (`TermNote`, the label the tag); a quiet note under
  * the label says what the class means.
  *
+ * A row with `to` links its label to the list that holds the class
+ * (17.12.2026), an inline link in the label's place: the label is the
+ * content, the figures stay text.
+ *
  * A row without a tone is a part of the class above it (`StackRow`): no
  * swatch, indented by the swatch's width, the label in the secondary ink.
  * A row `apart` is the gap of the sources, set off by a hairline.
@@ -40,6 +44,7 @@ defineProps<{
       <StackSwatch v-if="r.tone" :tone="r.tone" />
       <div class="flex min-w-0 flex-1 flex-wrap items-baseline">
         <TermNote v-if="r.term" :term="r.term" class="text-ink">{{ r.label }}</TermNote>
+        <NuxtLink v-else-if="r.to" :to="r.to" class="link-inline">{{ r.label }}</NuxtLink>
         <span v-else :class="r.tone ? 'text-ink' : 'text-ink-secondary'">{{ r.label }}</span>
         <p v-if="r.note" class="basis-full text-xs text-ink-secondary">{{ r.note }}</p>
       </div>

@@ -64,6 +64,12 @@ export interface StackRow {
   note?: string
   /** The class's definition, opened under its row; the label is the tag. */
   term?: TermKey
+  /**
+   * The list that holds the class's items (17.12.2026, `/zahlen#entwuerfe`):
+   * the label becomes the link, blue because a reader can go there. Not
+   * beside `term`, which takes the label as its tag.
+   */
+  to?: { path: string; query: Record<string, string> }
   /** Set apart from the rows above by a hairline: the gap of the sources, no class of its own (maintainer, 29.11.2026: space alone was not enough). */
   apart?: boolean
 }

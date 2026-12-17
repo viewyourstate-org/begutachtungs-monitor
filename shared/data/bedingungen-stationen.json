@@ -1,0 +1,25 @@
+{
+ "gp": "XXVIII",
+ "countedOn": "2026-12-17",
+ "drafts": 172,
+ "classes": {
+  "running": 9,
+  "noVorlage": 21,
+  "rv": 10,
+  "parlament": 27,
+  "bgbl": 105
+ },
+ "namedInRv": [
+  "44/ME"
+ ],
+ "viaAntrag": [
+  "2/ME",
+  "42/ME",
+  "90/ME",
+  "91/ME",
+  "105/ME",
+  "106/ME",
+  "123/ME",
+  "129/ME"
+ ]
+}

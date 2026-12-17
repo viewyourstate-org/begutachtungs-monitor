@@ -12,7 +12,10 @@
  * the yardsticks official bodies set, by ministry, and the Anträge by the
  * Klubs that moved them (06.12.2026). Its last section counts across
  * periods, without a yardstick: how often each way into the Bund's
- * lawmaking was taken (07.12.2026, `shared/utils/wegeNutzung.ts`). The page is
+ * lawmaking was taken (07.12.2026, `shared/utils/wegeNutzung.ts`). Between
+ * the Vorlage's account and the ministries, what became of the period's
+ * drafts on one day, each at the furthest station it reached (17.12.2026,
+ * `shared/utils/bedingungenStationen.ts`). The page is
  * named for the reader („Bedingungen" read as terms and conditions); the
  * count's module, record and tests keep the name of what they count, the
  * „Bedingungen" of `docs/decisions/framing.md`.
@@ -21,7 +24,10 @@
  * carries one comes from `shared/utils/bedingungen.ts`, which reads the
  * dated record `shared/data/bedingungen.json`, or, for the last section,
  * from `shared/utils/wegeNutzung.ts` and its record
- * `shared/data/wege-nutzung.json`; this page only lays them out.
+ * `shared/data/wege-nutzung.json`, or, for „Was aus den Entwürfen wurde",
+ * from `shared/utils/bedingungenStationen.ts` and its record
+ * `shared/data/bedingungen-stationen.json`, a count of its own day; this
+ * page only lays them out.
  * The one outside figure (the APA's share) stands there too, as a typed
  * constant with its source. What may be counted and how it may be worded:
  * `docs/decisions/framing.md` („A figure or a mark may be set against a
@@ -167,6 +173,16 @@ import {
   wegeNutzungUnreadableDe,
   type WegeNutzungRow,
 } from '#shared/utils/wegeNutzung'
+import {
+  BEDINGUNGEN_STATIONEN,
+  STATIONEN_ANCHOR,
+  STATIONEN_HEADING_DE,
+  stationListQuery,
+  stationMeters,
+  stationenIntroDe,
+  stationenRestGapDe,
+  type StationClass,
+} from '#shared/utils/bedingungenStationen'
 import { gpYearsShortDe } from '#shared/utils/gp'
 import { BUND_DRAFTS_PATH, WEGE_PATH } from '#shared/utils/levelPaths'
 
@@ -223,6 +239,32 @@ const ACCOUNT_STACK: Record<string, Pick<StackRow, 'tone' | 'apart'>> = {
   k5: { tone: 'dashed', apart: true },
 }
 const lawStack: StackRow[] = lawRouteMeters().map((m) => ({ ...m, ...LAW_STACK[m.key as LawRoute] }))
+
+/*
+ * WHAT BECAME OF THE DRAFTS (17.12.2026), in the order of the procedure and
+ * the station rail's grammar: the law in ink, the Beschluss and the Vorlage
+ * in the two greys, „Bisher keine Regierungsvorlage" hollow — the class
+ * where nothing followed so far. The running Begutachtung dotted, the
+ * outline of a check that could not run yet: whether a Vorlage follows
+ * cannot be said while the Frist runs. Each label links the list at its
+ * station (`stationListQuery`); the figures stay text.
+ */
+const STATION_TONE: Record<StationClass, StackTone> = {
+  running: 'dotted',
+  noVorlage: 'hollow',
+  rv: 'mid',
+  parlament: 'dark',
+  bgbl: 'ink',
+}
+const stationStack: StackRow[] = stationMeters().map((m) => ({
+  ...m,
+  tone: STATION_TONE[m.key as StationClass],
+  ...linkOf(stationListQuery(m.key as StationClass)),
+}))
+function linkOf(query: ReturnType<typeof stationListQuery>) {
+  return query ? { to: { path: BUND_DRAFTS_PATH, query } } : {}
+}
+const stationRest = stationenRestGapDe()
 
 /*
  * THE FRIST SPLIT AT THE REGELFALL (29.11.2026, maintainer: the columns
@@ -355,6 +397,8 @@ const SOURCES_FRIST: SourceEntry[] = [MINISTERIALENTWUERFE, BEGUTACHTUNGEN]
 const SOURCES_VORLAGE: SourceEntry[] = [MINISTERIALENTWUERFE, REGIERUNGSVORLAGEN, STELLUNGNAHMEN]
 const SOURCES_ACCOUNTS: SourceEntry[] = [at(parliamentDocumentSource('Erläuterungen der Regierungsvorlagen', 'rv'), PARLIAMENT_RV_LIST), STELLUNGNAHMEN]
 const SOURCES_MINISTRIES: SourceEntry[] = [MINISTERIALENTWUERFE, REGIERUNGSVORLAGEN, BEGUTACHTUNGEN]
+/* What became of the drafts: the Ministerialentwürfe, the Vorlagen they reached, and the Bundesgesetzblatt their laws stand in. */
+const SOURCES_STATIONEN: SourceEntry[] = [MINISTERIALENTWUERFE, REGIERUNGSVORLAGEN, at(risSource('Bundesgesetzblatt'), RIS_BGBL)]
 /* The two figures of the laws one by one: Parliament's Gesetzesvorschläge (CC BY) give the Einlangen and name the movers, RIS's Bundesgesetzblatt the law and its Beschluss. */
 const SOURCES_ONE_BY_ONE: SourceEntry[] = [at(parliamentProcedureSource('Gesetzesvorschläge'), PARLIAMENT_RV_LIST), at(risSource('Bundesgesetzblatt'), RIS_BGBL)]
 
@@ -667,6 +711,28 @@ const shareFigures = (m: (typeof allMinistries)[number]) => [
           <SourceItems :sources="SOURCES_ACCOUNTS" />
           <template #method>
             <MethodZahlenUebernommen :reading="readingDe()" :scope="accountScopeDe()" />
+          </template>
+        </SectionCredits>
+      </template>
+    </DataSection>
+
+    <!-- 4a. What became of the drafts on one day, each once at the furthest
+         station it reached: a plain fact, no yardstick, the classes in the
+         order of the procedure, never by size and never as the effect of a
+         Stellungnahme. -->
+    <DataSection :id="STATIONEN_ANCHOR" :heading="STATIONEN_HEADING_DE">
+      <template #lead>
+        <p>{{ stationenIntroDe() }}</p>
+      </template>
+      <div class="mt-6">
+        <StackChart :rows="stationStack" />
+      </div>
+      <GapNote v-if="stationRest" class="mt-4 text-sm" :text="stationRest" />
+      <template #credits>
+        <SectionCredits :as-of="formatDateDe(BEDINGUNGEN_STATIONEN.countedOn)" :sources="SOURCES_STATIONEN" :marked="false" own="Zählung">
+          <SourceItems :sources="SOURCES_STATIONEN" />
+          <template #method>
+            <MethodZahlenStationen />
           </template>
         </SectionCredits>
       </template>
