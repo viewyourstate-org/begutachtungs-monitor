@@ -1,0 +1,108 @@
+import { join } from 'node:path'
+import type { H3Event } from 'h3'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import type { DraftChain, DraftsResponse, NamedInRv } from '../shared/types'
+import { draftSummary } from './helpers/builders'
+import type { FakeEvent } from './helpers/nitroGlobals'
+
+/**
+ * `GET /api/drafts`: whether the „genannt" index was read
+ * (`namedInRvAvailable`, 17.12.2026, `server/api/drafts/index.get.ts`).
+ *
+ * The index is read under the station map's brake and folds „not ready"
+ * into null, after which every row looks as if no other draft's Vorlage
+ * named it. The count of `/zahlen#entwuerfe` must tell that apart from
+ * „asked, and none named", so the answer says which it was.
+ *
+ * The handler is executed, not read. The station map, the index and the
+ * period are Nitro auto-imports, so they are globals here; the enrichments
+ * the handler imports by path are mocked as modules and pass the rows on.
+ * Imported by a computed path, as in `anliegenStatementsRoute.test.ts`,
+ * because the handler names auto-imports the tools project does not
+ * declare.
+ */
+
+vi.mock('../server/utils/parliament/carryOver', () => ({ getCarryOverDrafts: vi.fn(async () => []) }))
+vi.mock('../server/utils/ris/fristStartService', () => ({
+  readFristStartMap: vi.fn(() => ({})),
+  withFristStart: vi.fn(async (rows: unknown) => rows),
+}))
+vi.mock('../server/utils/parliament/topicsService', () => ({
+  readTopicsMap: vi.fn(() => ({ map: Promise.resolve(null) })),
+  withTopics: vi.fn(async (rows: unknown) => rows),
+}))
+vi.mock('../server/utils/eu/euMapStore', () => ({ meKey: (gp: string, inr: number) => `${gp}/${inr}` }))
+
+const ROUTE = join(import.meta.dirname, '..', 'server', 'api', 'drafts', 'index.get.ts')
+
+type Handler = (event: H3Event) => Promise<DraftsResponse>
+
+async function handler(): Promise<Handler> {
+  const path: string = ROUTE
+  return ((await import(/* @vite-ignore */ path)) as { default: Handler }).default
+}
+
+const request = (query: FakeEvent['__query'] = { gp: 'XXVIII' }) => ({ __query: query }) satisfies FakeEvent as unknown as H3Event
+
+/** 44/ME closed without a Vorlage of its own; 54/ME's Vorlage names it. */
+const NAMED = draftSummary({ inr: 44, citation: '44/ME' })
+const LINKED = draftSummary({ inr: 54, citation: '54/ME' })
+const CHAINS: Record<number, DraftChain> = {
+  44: { station: 'begutachtung', rvCitation: null, rvDate: null, bgblNumber: null, filingOpen: false },
+  54: { station: 'rv', rvCitation: '298 d.B.', rvDate: '2025-11-20', bgblNumber: null, filingOpen: false },
+}
+const INDEX: Record<number, NamedInRv> = {
+  44: {
+    rv: { gp: 'XXVIII', inr: 298, citation: '298 d.B.', url: '', date: '2025-11-20' },
+    explanationsUrl: '',
+    quote: '',
+    daysAfterFrist: 28,
+    linkedDrafts: [],
+  },
+}
+
+const stationMap = vi.fn(async (): Promise<Record<number, DraftChain> | null> => CHAINS)
+const namedIndex = vi.fn(async (): Promise<Record<number, NamedInRv> | null> => INDEX)
+
+beforeEach(() => {
+  vi.stubGlobal('defineEventHandler', (h: Handler) => h)
+  vi.stubGlobal('getCurrentGp', async () => 'XXVIII')
+  vi.stubGlobal('listAvailableGps', () => ['XXVIII'])
+  vi.stubGlobal('getDraftsForGp', async () => ({ items: [NAMED, LINKED] }))
+  vi.stubGlobal('reconcileActive', <T>(item: T) => item)
+  // The budget is the identity: the reads below answer, or answer null.
+  vi.stubGlobal('withinBudget', <T>(promise: Promise<T>) => promise)
+  vi.stubGlobal('getStationMapForGp', stationMap)
+  vi.stubGlobal('getRoutesReachForGp', async () => null)
+  vi.stubGlobal('euMarkersForList', async () => null)
+  vi.stubGlobal('namedInRvWithin', namedIndex)
+  stationMap.mockResolvedValue(CHAINS)
+  namedIndex.mockResolvedValue(INDEX)
+})
+
+afterEach(() => {
+  vi.unstubAllGlobals()
+})
+
+describe('whether the „genannt" index was read', () => {
+  it('says so when it was, and the named draft carries its Vorlage', async () => {
+    const answer = await (await handler())(request())
+    expect(answer.namedInRvAvailable).toBe(true)
+    expect(answer.items.find((i) => i.inr === 44)?.chain?.namedInRvCitation).toBe('298 d.B.')
+  })
+
+  it('says not when the index was not ready: a row without a citation then proves nothing', async () => {
+    namedIndex.mockResolvedValue(null)
+    const answer = await (await handler())(request())
+    expect(answer.stationsAvailable).toBe(true)
+    expect(answer.namedInRvAvailable).toBe(false)
+    expect(answer.items.find((i) => i.inr === 44)?.chain?.namedInRvCitation).toBeUndefined()
+  })
+
+  it('says not when the station map was not read: the index is applied to no row', async () => {
+    stationMap.mockResolvedValue(null)
+    const answer = await (await handler())(request())
+    expect(answer.stationsAvailable).toBe(false)
+    expect(answer.namedInRvAvailable).toBe(false)
+  })
+})

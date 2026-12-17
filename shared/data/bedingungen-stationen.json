@@ -4,7 +4,8 @@
  "drafts": 172,
  "classes": {
   "running": 9,
-  "noVorlage": 21,
+  "noVorlage": 20,
+  "named": 1,
   "rv": 10,
   "parlament": 27,
   "bgbl": 105
@@ -12,6 +13,21 @@
  "namedInRv": [
   "44/ME"
  ],
+ "noVorlageRecent": [
+  "119/ME",
+  "120/ME",
+  "124/ME",
+  "128/ME",
+  "131/ME",
+  "132/ME",
+  "134/ME",
+  "140/ME",
+  "145/ME",
+  "149/ME",
+  "165/ME",
+  "166/ME"
+ ],
+ "recentDays": 180,
  "viaAntrag": [
   "2/ME",
   "42/ME",

@@ -8,6 +8,7 @@
  *     pnpm corpus:bedingungen-stationen -- --gp XXVIII --base <site address>            # print, write nothing
  *     pnpm corpus:bedingungen-stationen -- --gp XXVIII --base <site address> --write    # and write the record
  *     pnpm corpus:bedingungen-stationen -- --gp XXVIII --from <saved answer.json> --counted-on <YYYY-MM-DD> --write
+ *     … --from <answer without namedInRvAvailable> --counted-on <YYYY-MM-DD> --named-index-checked --write
  *
  * FROM THE SITE'S OWN LIST, NOT FROM THE SOURCES. It reads one answer of
  * `/api/drafts?gp=<GP>`, the list a reader sees, so the count is the rows'
@@ -20,10 +21,22 @@
  *
  * It stops rather than write a count that hides a gap
  * (`stationenRecordOf`): when the period's links to the Vorlagen are not
- * readable (`chainCoverage` not `linked`), when the answer holds fewer rows
- * than its `total`, when a row is of another period, and when any row has
- * no chain — a list answered while the station map was cold carries none,
- * and those rows must never be written as „Bisher keine Regierungsvorlage".
+ * readable (`chainCoverage` not `linked`), when the station map was not
+ * (`stationsAvailable` not true), when the match of the Antrag routes did
+ * not finish (`routesCheckedThrough` names a day), when the „genannt" index
+ * was not read (`namedInRvAvailable` not true), when a row is of another
+ * period or has no chain — a list answered while the station map was cold
+ * carries none, and those rows must never be written as „Bisher keine
+ * Regierungsvorlage" —, when a row at the Nationalrat has no Beschluss, and
+ * when a row at the Bundesgesetzblatt is a treaty's.
+ *
+ * `--named-index-checked`: an answer saved before the list said it (the
+ * field came on 17.12.2026) has no `namedInRvAvailable`, and is refused.
+ * With this flag, and only for `--from` and only where the field is absent,
+ * the caller states that the index was read when the answer was saved —
+ * checked by hand, for instance by the rows' own `namedInRvCitation` where
+ * the period has a named draft (GP XXVIII: 44/ME → 298 d.B.). A field that
+ * says false is never overridden.
  *
  * The record is regenerated only on purpose; `tests/bedingungenStationen.test.ts`
  * fails when a number moves.
@@ -34,13 +47,14 @@ import { todayIso } from '../../shared/utils/format'
 import { STATION_CLASSES, STATION_CLASS_DE, stationenRecordOf, type StationenSource } from '../../shared/utils/bedingungenStationen'
 import { argFlag, argPair } from '../lib/args'
 
-const USAGE = 'Usage: pnpm corpus:bedingungen-stationen -- --gp <GP> (--base <site address> | --from <answer.json> --counted-on <YYYY-MM-DD>) [--write]'
+const USAGE = 'Usage: pnpm corpus:bedingungen-stationen -- --gp <GP> (--base <site address> | --from <answer.json> --counted-on <YYYY-MM-DD> [--named-index-checked]) [--write]'
 const OUT = join('shared', 'data', 'bedingungen-stationen.json')
 
 const gp = argPair('gp')
 const base = argPair('base')
 const from = argPair('from')
 const countedOnArg = argPair('counted-on')
+const namedIndexChecked = argFlag('named-index-checked')
 const today = todayIso()
 
 function stop(message: string): never {
@@ -52,6 +66,7 @@ if (!gp || !/^[IVXLC]+$/.test(gp) || Boolean(base) === Boolean(from)) stop(USAGE
 if (from && (!countedOnArg || !/^\d{4}-\d{2}-\d{2}$/.test(countedOnArg))) stop(`--from needs the day the answer was fetched.\n${USAGE}`)
 if (countedOnArg && countedOnArg > today) stop(`--counted-on ${countedOnArg} is later than today (${today}).`)
 if (base && countedOnArg) stop(`--counted-on goes with --from only; a run against --base counts today.\n${USAGE}`)
+if (base && namedIndexChecked) stop(`--named-index-checked goes with --from only; the live list says it itself.\n${USAGE}`)
 
 async function readAnswer(): Promise<StationenSource> {
   if (from) return JSON.parse(await readFile(from, 'utf8')) as StationenSource
@@ -64,6 +79,12 @@ async function readAnswer(): Promise<StationenSource> {
 
 const answer = await readAnswer()
 if (answer.gp !== gp) stop(`The answer is of GP ${answer.gp}, not ${gp}.`)
+if (answer.namedInRvAvailable === undefined) {
+  if (!from || !namedIndexChecked) stop('Not written: the answer does not say whether the „genannt“ index was read (namedInRvAvailable is absent). For an answer saved before the list said it, check it by hand and pass --named-index-checked.')
+  answer.namedInRvAvailable = true
+} else if (namedIndexChecked) {
+  console.warn(`--named-index-checked ignored: the answer says namedInRvAvailable: ${answer.namedInRvAvailable}.`)
+}
 
 let record
 try {
@@ -73,9 +94,10 @@ try {
 }
 
 console.log(`GP ${record.gp}, ${record.countedOn}: ${record.drafts} Ministerialentwürfe`)
-for (const c of STATION_CLASSES) console.log(`  ${STATION_CLASS_DE[c].padEnd(32)} ${String(record.classes[c]).padStart(4)}`)
-console.log(`  davon in der Vorlage eines anderen Entwurfs genannt: ${record.namedInRv.length} (${record.namedInRv.join(', ') || '–'})`)
-console.log(`  davon über einen Antrag Gesetz geworden:            ${record.viaAntrag.length} (${record.viaAntrag.join(', ') || '–'})`)
+for (const c of STATION_CLASSES) console.log(`  ${STATION_CLASS_DE[c].padEnd(56)} ${String(record.classes[c]).padStart(4)}`)
+console.log(`  genannt:                                       ${record.namedInRv.join(', ') || '–'}`)
+console.log(`  Bisher keine, Fristende in den letzten ${record.recentDays} Tagen: ${record.noVorlageRecent.length} (${record.noVorlageRecent.join(', ') || '–'})`)
+console.log(`  Gesetz geworden über einen Antrag:             ${record.viaAntrag.length} (${record.viaAntrag.join(', ') || '–'})`)
 
 if (argFlag('write')) {
   await writeFile(OUT, `${JSON.stringify(record, null, 1)}\n`)

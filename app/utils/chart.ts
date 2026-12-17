@@ -50,8 +50,13 @@ export interface StackSegment {
  * A row WITHOUT `tone` is a part of the row above it, no class of its own:
  * it has no segment and no swatch and stands indented under its class (the
  * reasons a § is not written out whole, under „nicht ganz ausgeschrieben").
+ *
+ * A row carries a definition (`term`) or a link (`to`), never both: either
+ * takes the label as its tag. The type says so (`StackRowOpens`).
  */
-export interface StackRow {
+export type StackRow = StackRowBase & StackRowOpens
+
+interface StackRowBase {
   key: string
   label: string
   /** „47 %"; „–" for an empty whole. */
@@ -62,16 +67,26 @@ export interface StackRow {
   tone?: StackTone
   /** A quiet line under the label: what the class means. */
   note?: string
-  /** The class's definition, opened under its row; the label is the tag. */
-  term?: TermKey
-  /**
-   * The list that holds the class's items (17.12.2026, `/zahlen#entwuerfe`):
-   * the label becomes the link, blue because a reader can go there. Not
-   * beside `term`, which takes the label as its tag.
-   */
-  to?: { path: string; query: Record<string, string> }
   /** Set apart from the rows above by a hairline: the gap of the sources, no class of its own (maintainer, 29.11.2026: space alone was not enough). */
   apart?: boolean
+}
+
+/** What a row's label opens: a definition, a list, or nothing — one at most. */
+type StackRowOpens = StackRowTerm | StackRowLink
+
+interface StackRowTerm {
+  /** The class's definition, opened under its row; the label is the tag. */
+  term?: TermKey
+  to?: never
+}
+
+interface StackRowLink {
+  term?: never
+  /**
+   * The list that holds the class's items (17.12.2026, `/zahlen#entwuerfe`):
+   * the label becomes the link, blue because a reader can go there.
+   */
+  to?: { path: string; query: Record<string, string> }
 }
 
 /** One upright bar: a class of a distribution (`HistogramChart`, `MeterColumns`). */

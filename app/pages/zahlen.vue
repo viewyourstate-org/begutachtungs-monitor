@@ -14,7 +14,8 @@
  * periods, without a yardstick: how often each way into the Bund's
  * lawmaking was taken (07.12.2026, `shared/utils/wegeNutzung.ts`). Between
  * the Vorlage's account and the ministries, what became of the period's
- * drafts on one day, each at the furthest station it reached (17.12.2026,
+ * drafts on one day, each at the furthest station it reached, a draft
+ * another draft's Vorlage names as a step of its own (17.12.2026,
  * `shared/utils/bedingungenStationen.ts`). The page is
  * named for the reader („Bedingungen" read as terms and conditions); the
  * count's module, record and tests keep the name of what they count, the
@@ -27,7 +28,9 @@
  * `shared/data/wege-nutzung.json`, or, for „Was aus den Entwürfen wurde",
  * from `shared/utils/bedingungenStationen.ts` and its record
  * `shared/data/bedingungen-stationen.json`, a count of its own day; this
- * page only lays them out.
+ * page only lays them out. Since the sections are counted on different
+ * days, the line under the lede names the first and leaves each section to
+ * name its own in its credit line (`countedLineDe`, 17.12.2026).
  * The one outside figure (the APA's share) stands there too, as a typed
  * constant with its source. What may be counted and how it may be worded:
  * `docs/decisions/framing.md` („A figure or a mark may be set against a
@@ -246,12 +249,18 @@ const lawStack: StackRow[] = lawRouteMeters().map((m) => ({ ...m, ...LAW_STACK[m
  * in the two greys, „Bisher keine Regierungsvorlage" hollow — the class
  * where nothing followed so far. The running Begutachtung dotted, the
  * outline of a check that could not run yet: whether a Vorlage follows
- * cannot be said while the Frist runs. Each label links the list at its
- * station (`stationListQuery`); the figures stay text.
+ * cannot be said while the Frist runs. „genannt" (maintainer, 17.12.2026,
+ * a class of its own) in the Vorlage's grey: its content stands in a
+ * Regierungsvorlage, another draft's, so the tone says the step reached
+ * and the label says how. Dashed, the one tone left, was rejected: on this
+ * page it means „nicht feststellbar", and no mark carries two meanings. Each label links the list at its station
+ * where a filter holds exactly the class (`stationListQuery`); the figures
+ * stay text.
  */
 const STATION_TONE: Record<StationClass, StackTone> = {
   running: 'dotted',
   noVorlage: 'hollow',
+  named: 'mid',
   rv: 'mid',
   parlament: 'dark',
   bgbl: 'ink',
@@ -397,8 +406,13 @@ const SOURCES_FRIST: SourceEntry[] = [MINISTERIALENTWUERFE, BEGUTACHTUNGEN]
 const SOURCES_VORLAGE: SourceEntry[] = [MINISTERIALENTWUERFE, REGIERUNGSVORLAGEN, STELLUNGNAHMEN]
 const SOURCES_ACCOUNTS: SourceEntry[] = [at(parliamentDocumentSource('Erläuterungen der Regierungsvorlagen', 'rv'), PARLIAMENT_RV_LIST), STELLUNGNAHMEN]
 const SOURCES_MINISTRIES: SourceEntry[] = [MINISTERIALENTWUERFE, REGIERUNGSVORLAGEN, BEGUTACHTUNGEN]
-/* What became of the drafts: the Ministerialentwürfe, the Vorlagen they reached, and the Bundesgesetzblatt their laws stand in. */
-const SOURCES_STATIONEN: SourceEntry[] = [MINISTERIALENTWUERFE, REGIERUNGSVORLAGEN, at(risSource('Bundesgesetzblatt'), RIS_BGBL)]
+/* What became of the drafts: the Ministerialentwürfe; Parliament's Gesetzesvorschläge, the Vorlagen they reached and the Anträge that carried their text, as `SOURCES_LAWS` names them; the Erläuterungen of the Vorlagen, which „genannt" is read from, as `SOURCES_ACCOUNTS` names them; and the Bundesgesetzblatt their laws stand in. */
+const SOURCES_STATIONEN: SourceEntry[] = [
+  MINISTERIALENTWUERFE,
+  at(parliamentProcedureSource('Gesetzesvorschläge'), PARLIAMENT_RV_LIST),
+  at(parliamentDocumentSource('Erläuterungen der Regierungsvorlagen', 'rv'), PARLIAMENT_RV_LIST),
+  at(risSource('Bundesgesetzblatt'), RIS_BGBL),
+]
 /* The two figures of the laws one by one: Parliament's Gesetzesvorschläge (CC BY) give the Einlangen and name the movers, RIS's Bundesgesetzblatt the law and its Beschluss. */
 const SOURCES_ONE_BY_ONE: SourceEntry[] = [at(parliamentProcedureSource('Gesetzesvorschläge'), PARLIAMENT_RV_LIST), at(risSource('Bundesgesetzblatt'), RIS_BGBL)]
 

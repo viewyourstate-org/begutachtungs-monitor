@@ -410,7 +410,7 @@ names its remainder; each yardstick was read at its source that day.
 | Begutachtung or none | plain fact, there is no general duty (`BUND_DUTY_DE`) | with a Begutachtung 96 · ohne Begutachtung 62 · Ausschussbegutachtung only 8 · budget procedure 7 · nicht feststellbar 32 | 205 Bundesgesetze of the period in BGBl. I; the production classification (`server/utils/ris/skippedLaws.ts`). 60 and 34 on 28.11.2026; 62 and 32 since 05.12.2026 on the same lists (below, „Condition 4 against the older figures") |
 | Time in Parliament of the laws ohne Begutachtung | GRECO, Empfehlung i (2016): „angemessene Fristen", no length named, so no week is marked | median 23 days, from 2 to 127; in whole weeks 0: 4 · 1: 7 · 2: 4 · 3: 30 · 4: 3 · 5: 1 · 6: 3 · 7: 0 · 8: 2 · 9: 1 · 10: 3 · 11: 1 · 12: 0 · 13: 2 · 14–17: 0 · 18: 1 | the 62 laws ohne Begutachtung, all with both days; from the carrying item's Einlangen (list 101) to the Nationalrat's Beschluss (RIS `DatumNationalrat`; Parliament's record agrees on all 203 laws where both name one) |
 | Anträge by the Klubs that moved them | GRECO, Empfehlung i (2016): drafts „emanating … from parliament" | NEOS, ÖVP und SPÖ 51 (with a Begutachtung 9: consulted 6, Ausschussbegutachtung 3 · ohne 31 · nicht feststellbar 11) · FPÖ, GRÜNE, NEOS, ÖVP und SPÖ 6 · GRÜNE und ÖVP 5 · GRÜNE, NEOS, ÖVP und SPÖ 2 · FPÖ, NEOS, ÖVP und SPÖ 1 · GRÜNE, ÖVP und SPÖ 1 · GRÜNE 1 | the 67 laws from an Initiativantrag; every movers' Klub nameable, 66 moved jointly. Besides them 15 laws from a committee's motion (no Klubs recorded) and none from a motion of the Bundesrat |
-| What became of the drafts (counted 17.12.2026) | plain fact, no yardstick | Begutachtung läuft 9 · bisher keine Regierungsvorlage 21 (of them 1 named in another draft's Vorlage, 44/ME) · Regierungsvorlage 10 · im Nationalrat beschlossen 27 · Gesetz geworden 105 (of them 8 through an Antrag: 6 Initiativanträge, 1 committee's motion, 1 Vorlage whose Beschluss an Antrag replaced) | 172 Ministerialentwürfe of the site's list (`/api/drafts`), each once at the furthest station; `pnpm corpus:bedingungen-stationen`, record `shared/data/bedingungen-stationen.json` |
+| What became of the drafts (counted 17.12.2026) | plain fact, no yardstick | Begutachtung läuft 9 · bisher keine Regierungsvorlage 20 (of them 12 with the Fristende in the last 180 days, the window of `RV_LATENCY_CONTEXT_DAYS`: 119, 120, 124, 128, 131, 132, 134, 140, 145, 149, 165, 166/ME) · in another draft's Regierungsvorlage genannt 1 (44/ME → 298 d.B.) · Regierungsvorlage 10 · im Nationalrat beschlossen 27 · Gesetz geworden 105 (of them 8 through an Antrag: 6 Initiativanträge, 1 committee's motion, and 2/ME, whose Vorlage 80 d.B. was decided and whose text an Antrag, 416/A, brought to the Bundesgesetzblatt) | 172 Ministerialentwürfe of the site's list (`/api/drafts`), each once at the furthest station; `pnpm corpus:bedingungen-stationen`, record `shared/data/bedingungen-stationen.json`, from the list's answer of the same day (saved before the answer said `namedInRvAvailable`, so with `--named-index-checked`: 44/ME carries its citation) |
 
 - **Condition 1 is read, not matched.** The finder (`TAKEN_UP_NOUN` in
   `server/utils/parliament/takenUpFinder.ts`, run by
@@ -750,25 +750,59 @@ names its remainder; each yardstick was read at its source that day.
   period's Ministerialentwürfe stood on one day, each once at the furthest
   station its chain reached, as one stacked bar in the order of the
   procedure: „Begutachtung läuft", „Bisher keine Regierungsvorlage" (with
-  the drafts another draft's Vorlage names), „Regierungsvorlage liegt vor",
-  „Im Nationalrat beschlossen", „Gesetz geworden" (with those whose text
-  went through an Antrag). A plain fact, no yardstick. Counted from the
+  a quiet line: how many of them had their Fristende within
+  `RV_LATENCY_CONTEXT_DAYS` before the count, „davon 12 mit Fristende in
+  den letzten 6 Monaten", the window the draft's page sets a fresh
+  „bisher keine" against; context, no mark), „In der Regierungsvorlage
+  eines anderen Entwurfs genannt", „Regierungsvorlage liegt vor", „Im
+  Nationalrat beschlossen", „Gesetz geworden" (with „davon 8 über einen
+  Antrag": those whose text reached the Bundesgesetzblatt through an
+  Antrag, which includes 2/ME, whose Vorlage was decided first; „über
+  einen Antrag statt einer Regierungsvorlage" until the branch review of
+  17.12.2026, untrue for 2/ME). „genannt" is a class of its own
+  (maintainer, 17.12.2026), between „Bisher keine" and the Vorlage, as the
+  draft's page places the state („In 298 d.B. genannt", `parliament.md`);
+  the label is that state without a citation, since a class has no single
+  one. A plain fact, no yardstick. Counted from the
   site's own list (`/api/drafts`, the production station map), not from
   the sources a second time, by `pnpm corpus:bedingungen-stationen`, which
-  stops when the period's links are not readable or any row has no chain:
-  a list answered without the station map must never become „Bisher keine
-  Regierungsvorlage". A record of its own,
+  stops rather than count a gap as a step (`stationenRecordOf`): the
+  period's links not readable, the station map not read
+  (`stationsAvailable`), the match of the Antrag routes not finished
+  (`routesCheckedThrough` names a day), the „genannt" index not read
+  (`namedInRvAvailable`, added to the list's answer for this on
+  17.12.2026; a saved answer without it only with
+  `--named-index-checked`), a row without a chain, a row at the Nationalrat
+  without a Beschluss (a Vorlage sent back to committee), and a treaty at
+  the Bundesgesetzblatt (the site says „Kundgemacht" there, never „Gesetz
+  geworden"). Each would put a draft under words that are not true of it;
+  above all, a list answered without the station map must never become
+  „Bisher keine Regierungsvorlage". A record whose classes add up to more
+  than its drafts throws (`assertStationenRecord`). A record of its own,
   `shared/data/bedingungen-stationen.json`, because the stations move
   every week and `bedingungen.json` is the count of 28.11.2026 the
   ministries were sent, which stays as it was sent. „Bisher keine" means
   none found: an Antrag is recognised only where it carries the draft's
-  text (`MethodZahlenStationen`). Each class links the period's
+  text (`MethodZahlenStationen`); the method says too that the linked
+  lists show today's state while the count is of one day. Each class links the period's
   Gesetzesentwürfe at its station; the list holds the four that RIS alone
-  publishes too. „Bisher keine Regierungsvorlage" has no link: its nearest
-  filter led to 25 rows for 21 on 17.12.2026. The tones are the rail's: the law in ink, Beschluss and
+  publishes too. „Bisher keine Regierungsvorlage" has no link, by the
+  filter's make-up and not by drift: its nearest filter holds the drafts
+  only RIS publishes and the „genannt" ones as well, and led to 25 rows
+  for 21 on the counting day itself. „genannt" has none either: no filter
+  selects it. The tones are the rail's: the law in ink, Beschluss and
   Vorlage the two greys, „Bisher keine" hollow, the running Begutachtung
   dotted, a check that cannot run yet (decided in the build, for the
-  maintainer's review). Rejected: a count of drafts „changed after the Begutachtung". 98.9 %
+  maintainer's review). „genannt" in the Vorlage's grey (17.12.2026): its content stands in
+  another draft's Regierungsvorlage, so the tone says the step reached and
+  the label says how. Rejected: dashed, the one tone left, which on this
+  page means „nicht feststellbar"; no mark carries two meanings. The section's credit line names Parliament's
+  Gesetzesvorschläge (the Vorlagen and the Anträge), the Erläuterungen of
+  the Vorlagen („genannt" is read from them) and the Bundesgesetzblatt,
+  in the words of the page's other sections. The line under the page's
+  lede says since 17.12.2026 „Gezählt ab dem 28.11.2026 aus den Listen des
+  Parlaments und dem RIS; jeder Abschnitt nennt den Tag seiner Zählung."
+  (maintainer): the sections are counted on different days. Rejected: a count of drafts „changed after the Begutachtung". 98.9 %
   of GP XXVII's drafts change between draft and Vorlage (27.09.2026, §12.38,
   above), so it separates nothing and reads as the statements' effect; the
   shares of change are base rates, deferred (CLAUDE.md).

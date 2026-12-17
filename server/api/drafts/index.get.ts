@@ -181,6 +181,9 @@ export default defineEventHandler(async (event): Promise<DraftsResponse> => {
     ministries,
     stationsAvailable: Boolean(speakable),
     routesCheckedThrough: speakable ? (routesReach ?? null) : null,
+    /* Only where the rows carry a station is the index applied at all
+     * (`namedChain`); null from `namedInRvWithin` is „not ready". */
+    namedInRvAvailable: Boolean(speakable) && named !== null,
     euAvailable: markers !== null,
     topicsAvailable,
     topicOptions: topics.options,

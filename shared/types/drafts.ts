@@ -933,6 +933,17 @@ export interface DraftsResponse {
    */
   routesCheckedThrough?: string | null
   /**
+   * Whether the „genannt" index was read for this period (17.12.2026):
+   * true only when the rows carry a station and the index answered within
+   * its budget (`namedInRvWithin`), so a row without `namedInRvCitation`
+   * was asked and is not named. False: the index was not ready, and a row
+   * at „Bisher keine Regierungsvorlage" may still be named in another
+   * draft's Vorlage. Read by the count of `/zahlen#entwuerfe`
+   * (`stationenRecordOf`), which refuses an answer without it. Absent in an
+   * older payload: read as false.
+   */
+  namedInRvAvailable?: boolean
+  /**
    * Whether the EU map could be read for this period.
    * False means the rows carry no `eu` and an `eu` filter was NOT applied —
    * the list says so instead of filtering silently.

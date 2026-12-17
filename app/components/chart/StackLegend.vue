@@ -14,7 +14,8 @@
  *
  * A row with `to` links its label to the list that holds the class
  * (17.12.2026), an inline link in the label's place: the label is the
- * content, the figures stay text.
+ * content, the figures stay text. A row has a `term` or a `to`, never
+ * both (`StackRow`).
  *
  * A row without a tone is a part of the class above it (`StackRow`): no
  * swatch, indented by the swatch's width, the label in the secondary ink.

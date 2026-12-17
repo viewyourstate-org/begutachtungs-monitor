@@ -479,11 +479,14 @@ export function bedingungenLedeDe(r: BedingungenRecord = BEDINGUNGEN): string {
 
 /**
  * The dated line under the lede, in the style of `/genauigkeit`'s
- * `measuredLineDe`: the day, the sources, and that the count stays as it
- * was while the drafts' own pages run on.
+ * `measuredLineDe`: the first day the page was counted, the sources, and
+ * that each section names its own day (maintainer, 17.12.2026: the
+ * sections are counted on different days, „Was aus den Entwürfen wurde" on
+ * the day of its own record; „Die Seiten der Entwürfe zeigen den laufenden
+ * Stand" until then).
  */
 export function countedLineDe(r: BedingungenRecord = BEDINGUNGEN): string {
-  return `Gezählt am ${formatDateDe(r.countedOn)} aus den Listen des Parlaments und dem RIS. Die Seiten der Entwürfe zeigen den laufenden Stand.`
+  return `Gezählt ab dem ${formatDateDe(r.countedOn)} aus den Listen des Parlaments und dem RIS; jeder Abschnitt nennt den Tag seiner Zählung.`
 }
 
 /* ------------------------------------------------------------------ */
