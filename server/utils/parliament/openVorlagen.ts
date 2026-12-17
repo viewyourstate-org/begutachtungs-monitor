@@ -38,7 +38,7 @@ import { stationFor } from '#shared/utils/draftStations'
 import { isFilingOpen, readCommitteeConsultation } from './detailJson'
 import { getDraftsForGp, getGegenstand, getItemsForGp } from './drafts'
 import { findPrecedingDraft } from './precedingDraft'
-import { bundesratVariantOf } from './vorlageDetailAssembly'
+import { bundesratVariantOf, committeeOfDescription } from './vorlageDetailAssembly'
 import { getStatementsForRv } from './statements'
 import { mapWithConcurrency } from '../pool'
 
@@ -154,6 +154,8 @@ export async function getOpenVorlagen(gp: string): Promise<DashboardSecondRound>
           kind: v.kind,
           // Who moved a motion of the Bundesrat, for the row's word — never a member's name.
           ...(v.kind === 'bundesratsantrag' ? { variant: bundesratVariantOf(v.doktyp) } : {}),
+          // Which committee moved a committee's motion, from the same record (17.12.2026) — never a Klub.
+          ...(v.kind === 'ausschussantrag' ? { committee: committeeOfDescription(detail.content?.description) } : {}),
           citation: v.citation,
           title: v.title,
           date: v.date,

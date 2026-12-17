@@ -23,7 +23,8 @@
  *    „abgelehnt" would be false.
  *
  * WHAT A ROW NEVER SAYS: „ohne Begutachtung" (no check exists for an Antrag
- * before its law), a club, a count per club.
+ * before its law), a count per club. Since 17.12.2026 it says who moved it,
+ * by the Klubs list 101 records (`moverClubs`, `clubsOfBetreff`).
  */
 import type { AntragRow, AntragState, AntragStatementCountState } from '../../../shared/types'
 import { bgblLong } from '../../../shared/utils/format'
@@ -117,6 +118,7 @@ export function antragRowOf(
     inr: row.inr,
     citation: row.citation,
     title: row.title,
+    moverClubs: row.moverClubs,
     date: row.date,
     parliamentUrl: row.parliamentUrl,
     state,

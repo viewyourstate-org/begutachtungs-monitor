@@ -3,7 +3,7 @@ import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import { FULL_FRIST_DAYS } from '../app/utils/deadlines'
 import { daysDe, spanInDays, weeksDe } from '../shared/utils/format'
-import { KLUB_NAMES } from '../shared/utils/clubs'
+import { KLUB_NAMES, klubsDe, moversNoteDe } from '../shared/utils/clubs'
 import { BEDINGUNGEN_MASSSTAB } from '../shared/utils/massstab'
 import {
   ACCOUNT_CLASS_DE,
@@ -66,11 +66,9 @@ import {
   MOVERS_DE,
   PARLIAMENT_TIME_DE,
   grecoLeadDe,
-  klubsDe,
   lawsInDetailDe,
   moverClassesIn,
   moverRows,
-  moversNoteDe,
   moversUnnamedGapDe,
   moversWholeDe,
   parliamentDecisionComparedDe,

@@ -306,7 +306,7 @@ describe('compareRowsByStatements', () => {
       key: `antrag-${inr}`,
       antrag: {
         gp: 'XXVIII', inr, citation: `${inr}/A`, title: `Antrag ${inr}`, date: '2026-09-01', parliamentUrl: '',
-        state: 'open', bgbl: null, mergedWith: null, statementCount, statementCountState: statementCount === null ? 'failed' : 'ok',
+        state: 'open', bgbl: null, mergedWith: null, statementCount, statementCountState: statementCount === null ? 'failed' : 'ok', moverClubs: null,
       },
     })
     expect(sorted([meRow(1, 6), antrag(372, 466), antrag(9, null), meRow(2, 19)])).toEqual(['antrag-372', 'me-XXVIII-2', 'me-XXVIII-1', 'antrag-9'])
@@ -320,7 +320,7 @@ describe('compareRowsByStatements', () => {
       key: `antrag-${inr}`,
       antrag: {
         gp: 'XXVIII', inr, citation: `${inr}/A`, title: `Antrag ${inr}`, date, parliamentUrl: '',
-        state: 'open', bgbl: null, mergedWith: null, statementCount: 0, statementCountState: 'ok',
+        state: 'open', bgbl: null, mergedWith: null, statementCount: 0, statementCountState: 'ok', moverClubs: null,
       },
     })
     const rows = [meRow(5, 0), meRow(3, 0), antrag(7, '2026-10-01'), antrag(8, '2026-11-01')]

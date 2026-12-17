@@ -66,6 +66,27 @@ const salzburgListed = computed(() => props.laender.includes('sbg'))
         möglich“.
       </dd>
     </div>
+    <!-- „Eingebracht von" (17.12.2026, `app/utils/movers.ts`): where the
+         Klubs come from, what the governing Klubs' option collects and by
+         which period's government, and what no option holds. -->
+    <div v-if="bund">
+      <dt>Wer einen Antrag eingebracht hat, steht so, wie das Parlament es verzeichnet</dt>
+      <dd>
+        Bei einem Initiativantrag nennt der Monitor die Klubs, deren
+        Abgeordnete ihn eingebracht haben, wie die Liste des Parlaments sie
+        zum Antrag führt; bei einem Ausschussantrag den Ausschuss. Für einen
+        Ausschussantrag verzeichnet das Parlament keine Klubs. Unter
+        „Eingebracht von“ steht jede Gruppe von Klubs, die gemeinsam einen
+        Antrag der Gesetzgebungsperiode eingebracht hat. Eine Auswahl nennt
+        die Klubs der Parteien, die zuletzt in der Gesetzgebungsperiode die
+        Bundesregierung gebildet haben; sie nimmt auch die Anträge, die nur
+        einer oder einige dieser Klubs eingebracht haben, und das für jeden
+        Antrag der Periode, auch aus der Zeit einer früheren Regierung. Ein
+        Ministerialentwurf, dessen Text als
+        Antrag ins Parlament kam, steht unter keiner Auswahl von
+        „Eingebracht von“; seine Zeile nennt den Antrag.
+      </dd>
+    </div>
     <div>
       <dt>In welchem Zeitraum eine Zeile steht</dt>
       <dd>

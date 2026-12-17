@@ -6,7 +6,8 @@
  * that draft and stay out (`antraegeService.ts`).
  *
  * A procedural state per row, sorted by participation and date — never by
- * outcome, never with a club or a count per club (the framing rule).
+ * outcome, never with a count per club (the framing rule). Each row names
+ * its movers by the Klubs Parliament records (`moverClubs`, 17.12.2026).
  *
  * `?gp=` accepts `aktuell` (the default), `vorperiode` or a period code.
  */

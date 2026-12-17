@@ -1,4 +1,5 @@
-import { moversNoteDe, PARLIAMENT_TIME_DE, type MoverLawView, type ParliamentTimeRowView } from '#shared/utils/bedingungenGesetze'
+import { PARLIAMENT_TIME_DE, type MoverLawView, type ParliamentTimeRowView } from '#shared/utils/bedingungenGesetze'
+import { moversNoteDe } from '#shared/utils/clubs'
 import { lawRowIdentity, type EntryView } from './entryView'
 
 /*

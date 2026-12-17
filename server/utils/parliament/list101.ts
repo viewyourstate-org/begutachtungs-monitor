@@ -9,6 +9,7 @@
 import { parseFristsort } from './dates'
 import { absolutizeUrl, PARLIAMENT_BASE, stripHtmlToText } from './htmlText'
 import { asNumber, asString } from './rowCells'
+import { sortKlubs } from '../../../shared/utils/clubs'
 import { topicsOfListCell } from './topics'
 
 // ---------------------------------------------------------------------------
@@ -123,7 +124,14 @@ export function mapItemRow(row: unknown[]): ItemRow {
  * selbständigen Anträge ends in such a list, no Vorlage does). Known codes
  * only, so a title that really ends in parentheses („… (EU)") keeps them.
  */
-const CLUB_SUFFIX = /\s*\((?:ÖVP|SPÖ|FPÖ|NEOS|GRÜNE|JETZT|PILZ|STRONACH|BZÖ|LIF)(?:,\s*(?:ÖVP|SPÖ|FPÖ|NEOS|GRÜNE|JETZT|PILZ|STRONACH|BZÖ|LIF))*\)\s*$/
+const CLUB_SUFFIX = /\s*\(((?:ÖVP|SPÖ|FPÖ|NEOS|GRÜNE|JETZT|PILZ|STRONACH|BZÖ|LIF)(?:,\s*(?:ÖVP|SPÖ|FPÖ|NEOS|GRÜNE|JETZT|PILZ|STRONACH|BZÖ|LIF))*)\)\s*$/
+
+/**
+ * The suffix's words by the names the site gives the Klubs (`CLUB_NAMES`,
+ * the vote records' own): the same, except the Liberales Forum, whose
+ * suffix reads „LIF".
+ */
+const SUFFIX_KLUB_NAME: Readonly<Record<string, string>> = { LIF: 'Liberales Forum' }
 
 /** An Antrag's Betreff without the Klubs list 101 appends (also read by `scripts/corpus/begutachtungSkipped.ts`). */
 export function withoutClubs(title: string): string {
@@ -131,12 +139,28 @@ export function withoutClubs(title: string): string {
 }
 
 /**
+ * The Klubs whose members moved an Antrag, read off the suffix list 101
+ * appends to its Betreff (17.12.2026, maintainer's decision: the list's rows
+ * name their movers). A set, each Klub once, in German collation („NEOS,
+ * ÖVP, SPÖ" for „(ÖVP, SPÖ, NEOS)", `sortKlubs`), as `/zahlen` groups the
+ * movers of the record's „Eingebracht von" (`moverClubsOf`); measured
+ * against those records on 17.12.2026 (`docs/decisions/lists.md`). Null
+ * where the Betreff ends in no such list: the row then names no Klub.
+ */
+export function clubsOfBetreff(title: string): string[] | null {
+  const m = CLUB_SUFFIX.exec(title)
+  if (!m?.[1]) return null
+  const names = m[1].split(',').map((code) => SUFFIX_KLUB_NAME[code.trim()] ?? code.trim())
+  return sortKlubs([...new Set(names)])
+}
+
+/**
  * One Antrag row of list 101 — the Vorlage mapper, with the movers' Klubs
- * taken off the title. Two reasons: the title check against list 81
- * (`findPrecedingDraft`) was calibrated on titles without them, and party
- * names there would only LOWER the similarity — the direction in which a
- * row says „ohne Begutachtung" too readily; and the row names a procedural
- * fact, not who moved it.
+ * taken off the title and kept apart (`moverClubs`). Off the title because
+ * the title check against list 81 (`findPrecedingDraft`) was calibrated on
+ * titles without them, and party names there would only LOWER the
+ * similarity — the direction in which a row says „ohne Begutachtung" too
+ * readily. Kept apart since 17.12.2026: the row names who brought it in.
  */
 export function mapAntragRow(row: unknown[]): AntragListRow {
   const v = mapVorlageRow(row)
@@ -145,6 +169,7 @@ export function mapAntragRow(row: unknown[]): AntragListRow {
     title: withoutClubs(v.title),
     parliamentUrl: absolutizeUrl(asString(row[14])) ?? `${PARLIAMENT_BASE}/gegenstand/${v.gp}/A/${v.inr}`,
     voteCarried: row[VOTE_COLUMN] === '1' || row[VOTE_COLUMN] === 1,
+    moverClubs: clubsOfBetreff(v.title),
   }
 }
 
@@ -152,11 +177,13 @@ export function mapAntragRow(row: unknown[]): AntragListRow {
 export const VOTE_COLUMN = 31
 
 /**
- * An Antrag row: the Vorlage row and whether its third reading carried
- * (14.11.2026, `/api/antraege`). Only the result, never the clubs' votes
- * beside it — the list states where an Antrag stands, not who moved or
- * opposed it. False where the column is empty: no vote yet, or none ever.
+ * An Antrag row: the Vorlage row, whether its third reading carried
+ * (14.11.2026, `/api/antraege`) and who moved it (17.12.2026). Of the vote
+ * only the result, never the clubs' votes beside it. `voteCarried` is false
+ * where the column is empty: no vote yet, or none ever.
  */
 export interface AntragListRow extends VorlageRow {
   voteCarried: boolean
+  /** The movers' Klubs as a set, from the Betreff's suffix (`clubsOfBetreff`); null where it carries none. */
+  moverClubs: string[] | null
 }

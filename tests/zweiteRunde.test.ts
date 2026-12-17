@@ -80,7 +80,18 @@ describe('the rows', () => {
       // Sent back to committee: „Parlament", as its own page says (16.11.2026).
       station: 'parlament',
       consultation: { kind: 'unknown' },
+      // The record names no committee here: the row says „einem Ausschuss".
+      committee: null,
     }])
+  })
+
+  it('name the committee a committee\'s motion\'s record names, and never a Klub (17.12.2026)', async () => {
+    getItemsForGp.mockResolvedValue([row(683, 'BUA', '2', 'Bundes-Verfassungsgesetz, Änderung')] as never)
+    getGegenstand.mockResolvedValue({ content: { statementsstate: '1', description: 'Bericht und Antrag des Verfassungsausschusses über den Entwurf eines Bundesgesetzes, mit dem das Bundes-Verfassungsgesetz geändert wird' } } as never)
+    const answer = await (handler as unknown as () => Promise<{ items: OpenVorlage[] }>)()
+    expect(answer.items[0]?.committee).toBe('Verfassungsausschuss')
+    expect(viewOfVorlage(answer.items[0]!).movers).toBe('eingebracht vom Verfassungsausschuss')
+    expect(viewOfVorlage({ ...answer.items[0]!, committee: null }).movers).toBe('eingebracht von einem Ausschuss')
   })
 
   it('leave out an item at status 3 whose form is closed — the flag decides, not the column', async () => {

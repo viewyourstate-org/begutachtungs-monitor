@@ -31,6 +31,9 @@ import type {
 } from '#shared/types'
 import { compareRowsByFrist, draftRows } from '#shared/utils/draftOrder'
 import { SITE_LEVEL_LABEL_DE } from '#shared/utils/levelPaths'
+import { todayIso } from '#shared/utils/format'
+import { gpOfDay } from '#shared/utils/gp'
+import { governingKlubsOf } from '#shared/utils/governingKlubs'
 import { useLateFetch } from '~/composables/useLateFetch'
 import { halfState } from '~/utils/draftFilters'
 import { viewOfOutcome, viewOfRow, type EntryView } from '~/utils/entryView'
@@ -50,6 +53,7 @@ import {
   enactedPreviewOf,
   meAtTabOf,
   openAntraegeOf,
+  openMotionsPreview,
   parlamentTabPreview,
   previewBoxState,
   previewTotal,
@@ -75,6 +79,7 @@ const DE = LEVEL_PAGES_DE.bund
 const STELLUNG = BUND_BLOCKS_DE.stellung
 const DRAFTS = BUND_BLOCKS_DE.drafts
 const PARLAMENT = BUND_BLOCKS_DE.parlament
+const MOTIONS = BUND_BLOCKS_DE.motions
 const PARLAMENT_TABS: readonly ParlamentTab[] = ['rv', 'parlament']
 const ANLIEGEN = BUND_BLOCKS_DE.anliegen
 const ENACTED = BUND_BLOCKS_DE.enacted
@@ -168,6 +173,34 @@ const stellungTopics = computed(() => stellungTopicsOf({
   antraege: { state: halfState(true, antraege.data.value, antraege.error.value), data: antraege.data.value ?? null },
 }))
 const parlamentTabs = computed(() => PARLAMENT_TABS.map((tab) => ({ tab, de: PARLAMENT.tabs[tab], preview: parlamentTabPreview(tab, parlamentSources(tab)) })))
+/* „OFFENE ANTRÄGE VON … UND DER AUSSCHÜSSE" (17.12.2026): the governing
+ * Klubs of the running period, by the Anträge's answer once it is there and
+ * by the calendar's day before it, so the heading stands from the first
+ * paint. A period the configuration holds no Klubs for shows no block. */
+const motionsKlubs = computed(() => governingKlubsOf(antraege.data.value?.gp ?? gpOfDay(todayIso()) ?? ''))
+const motions = computed(() => {
+  const klubs = motionsKlubs.value
+  if (!klubs) return null
+  return {
+    klubs,
+    preview: openMotionsPreview(klubs, {
+      me: [
+        { state: meState.value, data: ministerial.data.value?.topics ?? null },
+        { state: halfState(true, meRv.data.value, meRv.error.value), data: meRv.data.value?.topics ?? null },
+        { state: halfState(true, meParlament.data.value, meParlament.error.value), data: meParlament.data.value?.topics ?? null },
+      ],
+      vorlagen: { state: halfState(true, secondRound.data.value, secondRound.error.value), data: secondRound.data.value ?? null },
+      antraege: { state: halfState(true, antraege.data.value, antraege.error.value), data: antraege.data.value ?? null },
+    }),
+  }
+})
+function retryMotions() {
+  if (ministerial.error.value) ministerial.refresh()
+  if (meRv.error.value) meRv.refresh()
+  if (meParlament.error.value) meParlament.refresh()
+  if (secondRound.error.value) secondRound.refresh()
+  if (antraege.error.value) antraege.refresh()
+}
 /* „Erneut versuchen" asks each source of the tab that failed again. */
 function retryParlament(tab: ParlamentTab) {
   const me = meOf[tab]
@@ -297,6 +330,38 @@ const rankedStands = computed(() => meState.value !== 'ready' || rankedShown.val
                 {{ t.preview.empty }}
               </p>
               <GapNote v-for="n in t.preview.notes" :key="n" :text="n" />
+            </div>
+          </template>
+        </EntryList>
+      </div>
+      <!-- The open motions of the governing Klubs and of the committees
+           (17.12.2026, maintainer's decision; `openMotionsPreview`): one
+           list, the Klubs named in the heading, its link the Bund's list
+           with the same „Eingebracht von". After the stations it draws
+           from, since its rows stand under „Parlament" too. -->
+      <div v-if="motions" class="mt-6">
+        <ListHeader :id="MOTIONS.id" :to="MOTIONS.to" :noun="MOTIONS.noun" :level="3">
+          {{ MOTIONS.heading(motions.klubs) }}
+        </ListHeader>
+        <p class="mt-1 text-sm text-ink-secondary">
+          {{ MOTIONS.note(motions.klubs) }}
+        </p>
+        <EntryList
+          :entries="motions.preview.rows"
+          :state="motions.preview.box"
+          :heading-level="4"
+          class="mt-3"
+          @retry="retryMotions()"
+        >
+          <template v-if="motions.preview.rows.length && motions.preview.notes.length" #header>
+            <GapNote v-for="n in motions.preview.notes" :key="n" :text="n" class="text-sm text-ink-muted" />
+          </template>
+          <template #empty>
+            <div class="p-4 text-sm text-ink-muted">
+              <p v-if="motions.preview.empty">
+                {{ motions.preview.empty }}
+              </p>
+              <GapNote v-for="n in motions.preview.notes" :key="n" :text="n" />
             </div>
           </template>
         </EntryList>

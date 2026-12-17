@@ -43,6 +43,7 @@ import { listDe } from './geltendeFassung'
 import { firstQueryValue } from '#shared/utils/queryParams'
 import { ANTRAG_PATH_GPS, antragPathsCover, antragRouteCitation, committeeRouteCitation } from '#shared/utils/motionPath'
 import { topicsFromQuery } from './topics'
+import { antragMoversGapDe, MOVERS_PARAM, moverChipDe, moverRowKinds, parseMoverFilter, type MoverFilter } from './movers'
 
 /**
  * Filter by WHAT a draft is — a law or a Verordnung — since 23.10.2026, the
@@ -698,7 +699,7 @@ function antragStraddlesSourceDe(coversFrom: string): string {
  * the house not read in time — then those rows say „in Behandlung" and
  * nothing about a Stellungnahme. Two gaps, two sentences. Empty where none.
  */
-export function antragGapNotes(a: Pick<AntraegeResponse, 'bgblUnread'> & Partial<Pick<AntraegeResponse, 'gp' | 'coversFrom' | 'statementCounts'>> & { items: readonly Pick<AntragRow, 'state'>[] } | null | undefined): string[] {
+export function antragGapNotes(a: Pick<AntraegeResponse, 'bgblUnread'> & Partial<Pick<AntraegeResponse, 'gp' | 'coversFrom' | 'statementCounts'>> & { items: readonly (Pick<AntragRow, 'state'> & Partial<Pick<AntragRow, 'moverClubs'>>)[] } | null | undefined): string[] {
   if (!a) return []
   const unverified = a.items.filter((i) => i.state === 'pending-unverified').length
   /* The source's reach (15.11.2026) is structural, not a failure: a period
@@ -715,6 +716,9 @@ export function antragGapNotes(a: Pick<AntraegeResponse, 'bgblUnread'> & Partial
      * Antrag's own page counts them. */
     ...(a.statementCounts === 'failed' && a.items.length ? [ANTRAG_COUNTS_FAILED] : []),
     ...(a.statementCounts === 'tooMany' && a.items.length ? [ANTRAG_COUNTS_TOO_MANY] : []),
+    /* The Anträge whose Betreff names no Klubs (17.12.2026): their rows name
+     * no mover, and „Eingebracht von" holds them under no option. */
+    ...[antragMoversGapDe(a.items)].filter((n): n is string => n !== null),
   ]
 }
 
@@ -1111,6 +1115,12 @@ export interface DraftFilterValues extends DraftQueryFilters {
    * `thema` for every other caller.
    */
   thema: string[]
+  /**
+   * „Eingebracht von" (17.12.2026, `app/utils/movers.ts`): '' for every
+   * mover, a keyword or one recorded set of Klubs (`?eingebracht=`).
+   * Filtered on the page, never sent: no endpoint takes it.
+   */
+  eingebracht: MoverFilter
   sort: SortKey
   /** The order turned round (`SortHeader`, 06.11.2026): `?reverse=1`. */
   reversed: boolean
@@ -1215,6 +1225,7 @@ export function draftFiltersFromQuery(
     eu: parseEu(query.eu),
     begutachtung,
     thema: topicsFromQuery(query.thema),
+    eingebracht: parseMoverFilter(query[MOVERS_PARAM]),
   }
 }
 
@@ -1262,6 +1273,7 @@ export function draftUrlQuery(f: DraftFilterValues): Record<string, string | str
   }
   if (f.ministry) query.ministry = f.ministry
   if (f.thema.length) query.thema = f.thema.length === 1 ? f.thema[0]! : [...f.thema]
+  if (f.eingebracht) query[MOVERS_PARAM] = f.eingebracht
   if (f.q) query.q = f.q
   if (f.sort !== 'frist') query.sort = f.sort
   if (f.reversed) query.reverse = '1'
@@ -1436,7 +1448,7 @@ export function unionMinistries(
   return [...byCode].map(([code, name]) => ({ code, name })).sort((a, b) => a.code.localeCompare(b.code, 'de-AT'))
 }
 
-export type FilterChipKey = 'status' | 'art' | 'eu' | 'gp' | 'landtag' | 'zeitraum' | 'ministry'
+export type FilterChipKey = 'status' | 'art' | 'eu' | 'gp' | 'landtag' | 'zeitraum' | 'ministry' | 'eingebracht'
 
 /**
  * The closed panel's values, each as a chip that removes it. Data, not
@@ -1460,7 +1472,7 @@ export type FilterChipKey = 'status' | 'art' | 'eu' | 'gp' | 'landtag' | 'zeitra
  * compact form („seit 24.10.2024", „23.10.2019–23.10.2024").
  */
 export function activeFilterChips(
-  f: Pick<DraftFilterValues, 'status' | 'art' | 'gp' | 'ministry'> & { landtag?: string; begutachtung?: BegutachtungFilter; von?: string; bis?: string; eu?: string },
+  f: Pick<DraftFilterValues, 'status' | 'art' | 'gp' | 'ministry'> & { landtag?: string; begutachtung?: BegutachtungFilter; von?: string; bis?: string; eu?: string; eingebracht?: MoverFilter; governing?: readonly string[] | null },
   view: PeriodView = { mode: 'bund' },
   calendars: LandPeriodCalendars = LAND_PERIODS,
 ): { key: FilterChipKey; label: string }[] {
@@ -1485,6 +1497,9 @@ export function activeFilterChips(
   const choice = artChoiceOf(f.art, f.begutachtung ?? '')
   if (choice) out.push({ key: 'art', label: artChoiceLabel(choice) })
   if (f.ministry) out.push({ key: 'ministry', label: f.ministry })
+  /* „Eingebracht von" (17.12.2026), last as in the panel, with its lead:
+   * a bare „GRÜNE" would not say what it narrows. */
+  if (f.eingebracht) out.push({ key: 'eingebracht', label: moverChipDe(f.eingebracht, f.governing ?? null) })
   return out
 }
 
@@ -1658,6 +1673,45 @@ export function draftCountLabel(c: {
   const label = parts.join(' · ')
   /* Nothing counted before it: the term opens the line, as a sentence. */
   return counted ? label : label.charAt(0).toUpperCase() + label.slice(1)
+}
+
+const COMMITTEE_MOTIONS_PENDING = 'die Ausschussanträge werden noch geladen'
+const COMMITTEE_MOTIONS_FAILED = 'die Ausschussanträge sind gerade nicht abrufbar'
+
+/**
+ * The count line under „Eingebracht von" (17.12.2026): the rows it leaves
+ * are Initiativanträge and committees' motions only, each counted in its
+ * own term, never added up; one on its way or failed said in the words of
+ * `draftCountLabel`, and no zero while a part is on its way.
+ */
+export function moversCountLabel(c: {
+  movers: MoverFilter
+  antraege: number | 'pending' | 'failed' | undefined
+  /** The open committees' motions the value leaves (`moverAdmitsVorlage`). */
+  vorlagen: readonly unknown[] | 'pending' | 'failed'
+  vorlagenUnread?: number
+}): string {
+  const kinds = moverRowKinds(c.movers)
+  const parts: string[] = []
+  const tail: string[] = []
+  let pending = false
+  let failed = 0
+  if (kinds.antraege) {
+    if (typeof c.antraege === 'number' && c.antraege > 0) parts.push(countLabelDe(c.antraege, 'Initiativantrag', 'Initiativanträge'))
+    else if (c.antraege === 'pending') { pending = true; tail.push(ANTRAEGE_PENDING) } else if (c.antraege === 'failed') { failed++; tail.push(ANTRAEGE_FAILED) }
+  }
+  if (kinds.ausschuesse) {
+    if (Array.isArray(c.vorlagen)) {
+      if (c.vorlagen.length) parts.push(countLabelDe(c.vorlagen.length, 'Ausschussantrag', 'Ausschussanträge'))
+      if (c.vorlagenUnread) tail.push(vorlagenUnreadTerm(c.vorlagenUnread))
+    } else if (c.vorlagen === 'pending') { pending = true; tail.push(COMMITTEE_MOTIONS_PENDING) } else { failed++; tail.push(COMMITTEE_MOTIONS_FAILED) }
+  }
+  const asked = Number(kinds.antraege) + Number(kinds.ausschuesse)
+  if (!parts.length && !pending && failed < asked) {
+    parts.push(kinds.antraege && kinds.ausschuesse ? '0 Anträge' : kinds.antraege ? EMPTY_TERM.initiativantraege : EMPTY_TERM.ausschussantrag)
+  }
+  const label = [...parts, ...tail].join(' · ')
+  return parts.length ? label : label.charAt(0).toUpperCase() + label.slice(1)
 }
 
 /* ------------------------------------------------------------------ *

@@ -116,6 +116,14 @@ export interface OpenVorlage {
   /** Who moved a motion of the Bundesrat (`bundesratVariantOf`), for the
    *  row's word; absent on the other kinds. No member is named. */
   variant?: BundesratMotionVariant | null
+  /**
+   * Who moved a committee's motion: the committee its record names, in the
+   * nominative („Verfassungsausschuss", `committeeOfDescription`,
+   * 17.12.2026), null where the record does not say which; absent on the
+   * other kinds. Parliament records no Klub for a committee's motion, and
+   * none is ever named for it.
+   */
+  committee?: string | null
   /** e.g. "594 d.B." */
   citation: string
   title: string

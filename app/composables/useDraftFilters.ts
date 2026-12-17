@@ -68,6 +68,8 @@ export interface DraftFilters {
   begutachtung: Ref<BegutachtungFilter>
   /** `?thema=A&thema=B` (03.12.2026, several): labels and `ohne`, in the menu's order; empty for none — filtered on the page, never sent (`DraftFilterValues.thema`). */
   thema: Ref<string[]>
+  /** „Eingebracht von" (`?eingebracht=`, 17.12.2026): filtered on the page, never sent (`DraftFilterValues.eingebracht`). */
+  eingebracht: Ref<string>
   query: ComputedRef<ReturnType<typeof draftApiQuery>>
   /**
    * The URL query of the filters as they stand, with `patch` applied — what
@@ -137,6 +139,7 @@ export function useDraftFilters(sources: {
   const eu = ref<EuFilter>(initial.eu)
   const begutachtung = ref<BegutachtungFilter>(initial.begutachtung)
   const thema = ref<string[]>(initial.thema)
+  const eingebracht = ref<string>(initial.eingebracht)
 
   let qTimer: ReturnType<typeof setTimeout> | undefined
   watch(q, (value) => {
@@ -181,6 +184,7 @@ export function useDraftFilters(sources: {
     eu: eu.value,
     begutachtung: begutachtung.value,
     thema: thema.value,
+    eingebracht: eingebracht.value,
   })
 
   /* An Art the new state does not pair with reads as „Alle Arten" — the
@@ -205,7 +209,7 @@ export function useDraftFilters(sources: {
    * (`current`), and `query` only the five the endpoints are asked with. */
   const rawQuery = computed(() =>
     JSON.stringify([statusFilter.value, stations.value, gp.value, landtag.value, von.value, bis.value, ministry.value, eu.value]))
-  watch([rawQuery, qDebounced, art, sort, reversed, begutachtung, thema], writeUrl)
+  watch([rawQuery, qDebounced, art, sort, reversed, begutachtung, thema, eingebracht], writeUrl)
 
   /* A link whose `art` the state does not offer (`coherentArt`) is read as
    * „Alle Arten" — and the value leaves the URL too, so the address says
@@ -270,6 +274,7 @@ export function useDraftFilters(sources: {
     eu.value = next.eu
     begutachtung.value = next.begutachtung
     thema.value = next.thema
+    eingebracht.value = next.eingebracht
     for (const handler of navigateHandlers) handler()
   })
 
@@ -293,6 +298,7 @@ export function useDraftFilters(sources: {
     eu,
     begutachtung,
     thema,
+    eingebracht,
     query,
     urlQueryWith,
     onNavigate: (handler) => {

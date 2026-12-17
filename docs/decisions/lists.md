@@ -471,6 +471,83 @@ filters and spans, the homepage and the site search. What an entry holds, and th
   may still lack its route: both options then stand disabled as „wird
   gerade eingelesen" (`routeRowsReason`), never as „0 Gesetzesentwürfe".
 
+## „Eingebracht von"
+
+- **A motion's row names who brought it in, as Parliament records it; the
+  Bund's list filters by it** (17.12.2026, maintainer's decision;
+  `app/utils/movers.ts`). Readers are to see which Initiativanträge and
+  committees' motions are open now and who brought them in: an Antrag can
+  carry content past the Begutachtung, which often arrives later in
+  committee (an Abänderungsantrag, a motion under § 27 GOG-NR). Until then
+  the rows named no mover and the list had no such filter (the rule stood
+  in `parliament.md`).
+  - **What a row says.** An Initiativantrag names its movers by the set of
+    Klubs list 101 appends to its Betreff („ORF-Gesetz, Änderung (ÖVP,
+    SPÖ, NEOS)", `clubsOfBetreff`, `AntragRow.moverClubs`), as `/zahlen`'s
+    fold of laws says it: „eingebracht von NEOS, ÖVP und SPÖ"
+    (`moversNoteDe`, German collation). The suffix stays off the title,
+    which the match against list 81 needs. Measured that day against the
+    records' „Eingebracht von" (`moverClubsOf`, the set `/zahlen` groups
+    by), over the caches of 14.11.2026: the same set on 183 of 183 Anträge
+    of GP XXVIII and 895 of 895 of XXVII. An Antrag whose Betreff names no
+    Klubs names none and stands under no option; one „Nicht lesbar"
+    sentence counts it (`antragMoversGapDe`; none that day). A committee's
+    motion names its committee as its record's description does,
+    „eingebracht vom Verfassungsausschuss" (`committeeOfDescription`, the
+    detail page's byline), else „eingebracht von einem Ausschuss", never a
+    Klub: Parliament records none for it. Of the six open that day, five
+    named the committee as read and one wrote „des Ausschuss für Verkehr und
+    Mobilität" (755 d.B.), which the reader takes as meant. The words
+    stand where a draft names its Ministerium, as a token of the identity
+    line (`EntryView.movers`).
+  - **The select** sits in the panel after „Ministerium", the Bund's list
+    only (`?eingebracht=`). Its options: „Eingebracht von: alle"; the
+    governing Klubs by their names alone, „NEOS, ÖVP und SPÖ (auch einzeln
+    oder zu zweit)", which collects every recorded set within them
+    (`movedWithin`; maintainer: Anträge of part of the coalition count
+    too); the same „… und Ausschüsse", the value `/bund`'s preview links;
+    every set of Klubs the period's Anträge record, by name in German
+    collation, never by size; „Ausschüsse". No count beside an option: a
+    row of counts per Klub side by side would be a figure per Klub without
+    an official yardstick (`framing.md`). The list's count line stays,
+    each kind in its own term („22 Initiativanträge · 6 Ausschussanträge",
+    `moversCountLabel`). It applies where the Anträge are rows, under
+    „Stellungnahme möglich" with „Alle Arten" or under „Alle
+    Initiativanträge"; elsewhere, and beside a Ministerium or „Setzt
+    EU-Recht um", the select stands disabled with its reason and keeps its
+    value (`TokenSelect`). An option that cannot apply („Ausschüsse" under
+    „Alle Initiativanträge", which holds no committee's motion; the
+    governing Klubs for a period not configured) stands disabled with its
+    reason, and a link that asks for it gets the list unfiltered and one
+    note, the select „Art"'s rule. A Ministerialentwurf whose text came as
+    an Antrag stands under no option: its row names the Antrag
+    (`MethodEntwurfsliste`).
+  - **The governing Klubs are configuration per period**
+    (`shared/utils/governingKlubs.ts`, from the Bundeskanzleramt's
+    „Regierungen seit 1945", read that day): XXVII GRÜNE and ÖVP from
+    07.01.2020 (Bierlein before), XXVIII GRÜNE and ÖVP to 02.03.2025,
+    NEOS, ÖVP and SPÖ from 03.03.2025. Used only to choose which recorded
+    sets the option and the preview collect, never to attribute an act: a
+    row names the Klubs of its movers, never a government. The option
+    takes the period's last government for every Antrag of the period,
+    whatever its Einlangen; in XXVIII an open Antrag of GRÜNE and ÖVP from
+    before 03.03.2025 is not collected and one of the ÖVP alone is. Named
+    in the config's comment and the Methode; a cut by date would need an
+    option labelled with two sets and two spans. Measured on the running
+    period that day (`/api/antraege`, 196 Anträge, 114 open): 65 moved by
+    exactly NEOS, ÖVP and SPÖ, 3 by part of them (SPÖ twice, ÖVP once),
+    every one of the 3 open; of the open 19 and 3.
+  - **`/bund` shows them as one list** in „Stellung nehmen", after
+    „Parlament": „Offene Anträge von NEOS, ÖVP und SPÖ und der Ausschüsse"
+    (the Klubs from the configuration), its first rows in the list's order
+    and the link „Alle offenen Anträge →" to the list with
+    `status=open&eingebracht=koalition-ausschuesse` (`openMotionsPreview`,
+    the Parliament stations' states). The heading and the note name the
+    Klubs and say what the rows are, never why they matter. Rejected: two
+    links under one box (nothing stands under a box, `ui.md`), and the
+    committees' motions under the Klubs' option (its label names Klubs
+    only).
+
 ## The span select
 
 - **The list filters by a time span; the Bund's GP names it** (14.11.2026).

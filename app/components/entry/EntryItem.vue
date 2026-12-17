@@ -216,6 +216,11 @@ const externalHost = computed(() => {
             </span>
           </template>
         </template>
+        <!-- Who brought a motion in (17.12.2026), where a draft names its
+             Ressort: who put it out. „eingebracht von NEOS, ÖVP und SPÖ",
+             „eingebracht vom Verfassungsausschuss" — the act, never a bare
+             name, which would read as who passed it. -->
+        <span v-if="entry.movers"><span aria-hidden="true" :class="SEP">·</span>{{ entry.movers }}</span>
         <!-- Parliament's topics (03.12.2026): plain text after the Ressorts,
              ONE token for all of them, the labels in Parliament's order
              joined by „, " — what the draft is about, beside who sent it. One

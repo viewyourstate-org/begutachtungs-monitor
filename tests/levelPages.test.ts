@@ -330,8 +330,9 @@ describe('the three pages', () => {
       expect(source, level).not.toMatch(/heading-level="5"/)
       const nested = [...source.matchAll(/heading-level="4"/g)].length
       const subHeadings = [...source.matchAll(/:level="3"/g)].length
-      expect(nested, level).toBe(level === 'bund' ? 4 : 0)
-      expect(subHeadings, level).toBe(level === 'bund' ? 4 : 0)
+      // Five since 17.12.2026: „Offene Anträge von … und der Ausschüsse" in „Stellung nehmen".
+      expect(nested, level).toBe(level === 'bund' ? 5 : 0)
+      expect(subHeadings, level).toBe(level === 'bund' ? 5 : 0)
     }
   })
 
@@ -530,12 +531,12 @@ describe('„Stellung nehmen im Parlament": a tab\'s first rows (11.12.2026)', (
   })
   const antrag = (inr: number, over: Partial<AntragRow> = {}): AntragRow => ({
     gp: 'XXVIII', inr, citation: `${inr}/A`, title: `Antrag ${inr}`, date: '2026-11-02',
-    parliamentUrl: `https://www.parlament.gv.at/gegenstand/XXVIII/A/${inr}`, state: 'open', bgbl: null, mergedWith: null, statementCount: 0, statementCountState: 'ok', ...over,
+    parliamentUrl: `https://www.parlament.gv.at/gegenstand/XXVIII/A/${inr}`, state: 'open', bgbl: null, mergedWith: null, statementCount: 0, statementCountState: 'ok', moverClubs: ['NEOS', 'ÖVP', 'SPÖ'], ...over,
   })
   const sources = (over: Partial<ParlamentSources> = {}): ParlamentSources => ({
     me: { state: 'ready', data: meAtTabOf({ items: [], topicsAvailable: true }) },
     vorlagen: { state: 'ready', data: vorlagenAtTabsOf({ items: [], unread: 0 }) },
-    antraege: { state: 'ready', data: { items: [], notes: [] } },
+    antraege: { state: 'ready', data: { gp: 'XXVIII', items: [], notes: [] } },
     ...over,
   })
 
@@ -546,7 +547,7 @@ describe('„Stellung nehmen im Parlament": a tab\'s first rows (11.12.2026)', (
         vorlage('2 d.B.', { station: 'parlament' }),
         vorlage('3 d.B.', { kind: 'ausschussantrag' }),
       ] }) },
-      antraege: { state: 'ready', data: { items: [antrag(7)], notes: [] } },
+      antraege: { state: 'ready', data: { gp: 'XXVIII', items: [antrag(7)], notes: [] } },
     })
     expect(parlamentTabPreview('rv', s).rows.map((r) => r.citation)).toEqual(['1 d.B.'])
     expect(parlamentTabPreview('parlament', s).rows.map((r) => r.citation).sort()).toEqual(['2 d.B.', '3 d.B.', '7/A'])
@@ -591,7 +592,7 @@ describe('„Stellung nehmen im Parlament": a tab\'s first rows (11.12.2026)', (
     const unread = parlamentTabPreview('rv', sources({ vorlagen: { state: 'ready', data: vorlagenAtTabsOf({ items: [], unread: 3 }) } }))
     expect(unread.empty).toBeNull()
     expect(unread.notes).toEqual([`${GAP_LEAD_DE.unavailable}: ob eine Stellungnahme möglich ist, bei 3 Vorlagen.`])
-    const antragGap = parlamentTabPreview('parlament', sources({ antraege: { state: 'ready', data: { items: [], notes: ['Lücke.'] } } }))
+    const antragGap = parlamentTabPreview('parlament', sources({ antraege: { state: 'ready', data: { gp: 'XXVIII', items: [], notes: ['Lücke.'] } } }))
     expect(antragGap).toMatchObject({ empty: null, notes: ['Lücke.'] })
   })
 
@@ -648,7 +649,7 @@ describe('what a page keeps of a list: the rows it shows, unchanged (11.12.2026)
     const antrag = (inr: number, date: string): AntragRow => ({
       gp: 'XXVIII', inr, citation: `${inr}/A`, title: `Antrag ${inr}`, date,
       parliamentUrl: `https://www.parlament.gv.at/gegenstand/XXVIII/A/${inr}`, state: 'open', bgbl: null, mergedWith: null,
-      statementCount: 0, statementCountState: 'ok',
+      statementCount: 0, statementCountState: 'ok', moverClubs: null,
     })
     // A closed draft whose text went on as the newest Antrag: the tab lists it once, as the draft.
     const named = draftSummary({ inr: 9, title: 'Z', active: false, deadline: '2026-11-01', chain: { motionCitation: '107/A' } as DraftSummary['chain'] })
@@ -665,7 +666,7 @@ describe('what a page keeps of a list: the rows it shows, unchanged (11.12.2026)
     const kept: ParlamentSources = {
       me: { state: 'ready', data: meAtTabOf({ items: me, topicsAvailable: true }) },
       vorlagen: { state: 'ready', data: vorlagenAtTabsOf({ items: vorlagen, unread: 0 }) },
-      antraege: { state: 'ready', data: { items: antraege, notes: [] } },
+      antraege: { state: 'ready', data: { gp: 'XXVIII', items: antraege, notes: [] } },
     }
     expect(kept.me.data!.items).toHaveLength(LEVEL_PREVIEW_ROWS)
     expect(kept.me.data!.topics.named).toEqual(['107/A'])

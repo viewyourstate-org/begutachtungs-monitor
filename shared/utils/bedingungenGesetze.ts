@@ -19,6 +19,7 @@ import data from '../data/bedingungen-gesetze.json'
 import { BEDINGUNGEN, LAW_ROUTES, meterRows, periodDe, rowShare, weekClassDe, type RowShare } from './bedingungen'
 import { LAW_ROUTE_DE, type LawRoute } from './lawRoutes'
 import { bgblOrderKey } from './citations'
+import { klubsDe, MOVED_BY_DE } from './clubs'
 import { countLabelDe, formatDateDe, formatNumberDe, medianWeeksDaysDe } from './format'
 import { gapDe } from './gaps'
 import { BEDINGUNGEN_MASSSTAB } from './massstab'
@@ -385,7 +386,7 @@ export const MOVERS_DE = {
    * as who passed the law (`docs/decisions/framing.md`, „A Klub is named
    * where the source names it, for the act the source records it doing").
    */
-  movedBy: 'eingebracht von',
+  movedBy: MOVED_BY_DE,
   /** The caption's word for the laws of the rows with Klubs (`moversWholeDe`). */
   byMembers: 'von Abgeordneten',
   /**
@@ -454,21 +455,10 @@ export function moversWholeDe(rows?: readonly MoverRowView[], r: BedingungenGese
   return `${countLabelDe(whole, 'Gesetz', 'Gesetze')} der ${periodDe(r)} aus einem Antrag: ${[...parts].map(([w, n]) => `${formatNumberDe(n)} ${w}`).join(', ')}`
 }
 
-/** A group's name: „GRÜNE", „GRÜNE und ÖVP", „NEOS, ÖVP und SPÖ" — the record's order, German collation. */
-export function klubsDe(klubs: readonly string[]): string {
-  if (klubs.length <= 1) return klubs[0] ?? ''
-  return `${klubs.slice(0, -1).join(', ')} und ${klubs[klubs.length - 1]}`
-}
-
-/**
- * A law's Klubs in its row of the fold, by their act: „eingebracht von
- * NEOS, ÖVP und SPÖ" (`MOVERS_DE.movedBy`). Null for a row without Klubs (a
- * committee's motion, the Bundesrat's): its kind word already says who
- * moved it.
- */
-export function moversNoteDe(klubs: readonly string[]): string | null {
-  return klubs.length ? `${MOVERS_DE.movedBy} ${klubsDe(klubs)}` : null
-}
+/* A group's name and a law's Klubs by their act („eingebracht von NEOS,
+ * ÖVP und SPÖ", `klubsDe`, `moversNoteDe`) live beside the Klubs' names
+ * in `clubs.ts` since 17.12.2026, where the Bund's list reads them without
+ * this record. */
 
 /** A law of the Klubs' rows: its row and its class in the words of section 1 (`LAW_ROUTE_DE`). */
 export interface MoverLawView extends LawRefView {

@@ -26,7 +26,7 @@ import type {
   LawItemRoute,
   LawUnknownReason,
 } from '../../shared/utils/bedingungenGesetze'
-import { KLUB_NAMES } from '../../shared/utils/clubs'
+import { KLUB_NAMES, klubsKey, sortKlubs } from '../../shared/utils/clubs'
 import { spanInDays } from '../../shared/utils/format'
 import type { UnknownReason } from '../../server/utils/ris/skippedLaws'
 
@@ -165,15 +165,9 @@ export function parliamentTimeOf(laws: readonly LawDetail[]): BedingungenGesetze
   }
 }
 
-/** Klub names in German collation: FPÖ, GRÜNE, NEOS, ÖVP, SPÖ. */
-export function sortKlubs(klubs: readonly string[]): string[] {
-  return [...klubs].sort((a, b) => a.localeCompare(b, 'de'))
-}
-
-/** A group's name, the key it is ordered by: „NEOS, ÖVP, SPÖ". */
-export function klubsKey(klubs: readonly string[]): string {
-  return klubs.join(', ')
-}
+/* The two helpers of a Klub set live beside the Klubs' names since
+ * 17.12.2026, where the Bund's list reads them too. */
+export { klubsKey, sortKlubs } from '../../shared/utils/clubs'
 
 function moverLawOf(law: LawDetail): BedingungenMoverLaw {
   const reason = law.class.kind === 'unknown' ? (law.class.reason as LawUnknownReason | undefined) : undefined

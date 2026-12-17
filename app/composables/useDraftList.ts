@@ -72,6 +72,7 @@ import {
   registerReachNote,
   type SortKey,
   draftCountLabel,
+  moversCountLabel,
   searchBundHalves,
   withoutDraftRequests,
   federalLawsOf,
@@ -79,6 +80,8 @@ import {
   withoutDraftRowsOf,
 } from '~/utils/draftFilters'
 import { matchesQuery } from '#shared/utils/textMatch'
+import { governingKlubsOf } from '#shared/utils/governingKlubs'
+import { MOVERS_DE, moverAdmitsAntrag, moverAdmitsVorlage, moverRowKinds, moverSelectFor, moverUnavailableNote, moverValueReason } from '~/utils/movers'
 import { antragHaystack, federalLawHaystack, openVorlageHaystack, treatyHaystack } from '#shared/utils/searchHaystack'
 import { TOPIC_NONE, topicMatches } from '#shared/utils/topics'
 import { TOPIC_DE, TOPIC_SCOPE_DE, topicMenuOf, topicScopeApplies, topicUnknownDe, topicUntaggedDe } from '~/utils/topics'
@@ -91,7 +94,7 @@ export function useDraftList(filters: DraftFilters, sources: {
   laender: Ref<LandCode[]>
 }) {
   const { bund, laender: chosenLaender } = sources
-  const { statusFilter, art, periodView, span, customSpan, laenderSpan, ministry, qDebounced, sort, reversed, stations, eu, begutachtung, thema, urlQueryWith } = filters
+  const { statusFilter, art, periodView, span, customSpan, laenderSpan, ministry, qDebounced, sort, reversed, stations, eu, begutachtung, thema, eingebracht, urlQueryWith } = filters
 
   /**
    * A span of the reader's own (`?von=&bis=`, 18.11.2026) cuts every row set
@@ -556,6 +559,8 @@ export function useDraftList(filters: DraftFilters, sources: {
      * draft being no draft. Under the draft options an answer asked for
      * availability is never shown or announced. */
     if (!withoutDraftRowsOf(appliedArt.value).vorlagen) return false
+    /* „Eingebracht von" without the committees holds none of them. */
+    if (appliedMovers.value && !moverRowKinds(appliedMovers.value).ausschuesse) return false
     /* „Setzt EU-Recht um": a Vorlage carries no EU fact in the list, so it
      * steps back — unless the Bund's map is missing and the list stands
      * unfiltered anyway (`euUnavailable`). */
@@ -578,6 +583,7 @@ export function useDraftList(filters: DraftFilters, sources: {
     // notes (`none`, `committee`): `openVorlagenAtStations`, which `/bund`'s
     // previews of the Parliament tabs share.
     return openVorlagenAtStations(list.items, st, appliedArt.value)
+      .filter((v) => moverAdmitsVorlage(appliedMovers.value, v))
       .filter((v) => matchesQuery(openVorlageHaystack(v), qDebounced.value))
       .filter((v) => inSpan(vorlageRow(v)))
   }
@@ -635,6 +641,42 @@ export function useDraftList(filters: DraftFilters, sources: {
   const artUnavailable = computed(() => artUnavailableFor(artSources.value, artAnswers.value))
   /* The option that filters: the chosen one, or „Alle Arten" where it cannot. */
   const appliedArt = computed<ArtChoice>(() => (artUnavailable.value[chosenArt.value] ? '' : chosenArt.value))
+
+  /**
+   * „Eingebracht von" (17.12.2026, `app/utils/movers.ts`): narrows the
+   * list to the Initiativanträge and committees' motions a value names. The
+   * governing Klubs are the period's in view (`governingKlubsOf`). It
+   * applies only where the Anträge are rows — under „Stellungnahme möglich"
+   * with „Alle Arten", or under „Alle Initiativanträge" — and not beside a
+   * Ministerium or „Setzt EU-Recht um", which no motion carries. Elsewhere
+   * the select stands disabled with its reason (`moverUnavailable`) and
+   * keeps its value, as `TokenSelect` does; a value that cannot apply
+   * filters as „alle" and one line says why (`moverNote`), the select
+   * „Art"'s rule. Only on the Bund's list.
+   */
+  const governing = computed(() => governingKlubsOf(bundGpInView.value))
+  const moverUnavailable = computed<string | null>(() => {
+    if (!bund.value) return null
+    if (ministry.value) return MOVERS_DE.reasons.ministry
+    if (eu.value) return MOVERS_DE.reasons.eu
+    if (appliedArt.value === 'initiativantraege' || (appliedArt.value === '' && statusFilter.value === 'open')) return null
+    return MOVERS_DE.reasons.view
+  })
+  /* „Alle Initiativanträge" holds no committee's motion. */
+  const moverCommitteesOut = computed(() => appliedArt.value === 'initiativantraege')
+  const moverValueOut = computed(() => moverUnavailable.value ?? moverValueReason(eingebracht.value, governing.value, moverCommitteesOut.value))
+  const appliedMovers = computed(() => (bund.value && eingebracht.value && !moverValueOut.value ? eingebracht.value : ''))
+  const moverNote = computed(() =>
+    bund.value && eingebracht.value && moverValueOut.value ? moverUnavailableNote(eingebracht.value, governing.value, moverValueOut.value) : null)
+  /* The options: every set the period's Anträge record (all of them, before
+   * any filter: the menu is the period's, as the topics'), as they arrive. */
+  const moverOptions = computed(() => moverSelectFor({
+    chosen: eingebracht.value,
+    sets: (antraegeData.value && (!selectedGp.value || selectedGp.value === antraegeData.value.gp) ? antraegeData.value.items : [])
+      .map((a) => a.moverClubs ?? []),
+    governing: governing.value,
+    committeesOut: moverCommitteesOut.value,
+  }))
   /* Which draft halves the applied option shows rows of (`draftRowsOf`): under
    * „als Initiativantrag" the Ministerialentwürfe alone, those whose row names
    * the Antrag (`choiceAdmitsMinisterialentwurf`). The other options take every
@@ -642,6 +684,9 @@ export function useDraftList(filters: DraftFilters, sources: {
   /* Under a topic the RIS half shows no row (`topicChosen`): it is still
    * asked for — its answer decides nothing here, but the next view needs it. */
   const halvesShown = computed(() => {
+    /* Under „Eingebracht von" no draft is a row (17.12.2026): it narrows to
+     * motions, and a draft has no mover of that kind. */
+    if (appliedMovers.value) return { me: false, ris: false, laender: false }
     const shown = draftRowsOf(appliedArt.value)
     return topicChosen.value ? { ...shown, ris: false } : shown
   })
@@ -649,7 +694,7 @@ export function useDraftList(filters: DraftFilters, sources: {
    * sentences under a topic count (`topicUntaggedNote`, `topicUnknownNote`) —
    * and under the topic too: the rows. */
   const meBeforeTopic = computed(() => (searched.value.me ?? []).filter((d) => choiceAdmitsMinisterialentwurf(appliedArt.value, d) && inSpan(meRow(d))))
-  const meOfView = computed(() => underTopic(meBeforeTopic.value, !topicsMissing.value))
+  const meOfView = computed(() => (appliedMovers.value ? [] : underTopic(meBeforeTopic.value, !topicsMissing.value)))
   const risOfView = computed(() => (halvesShown.value.ris ? (searched.value.ris ?? []).filter((item) => inSpan(risRow(item))) : []))
   const artNote = computed(() => {
     const reason = artUnavailable.value[chosenArt.value]
@@ -695,7 +740,7 @@ export function useDraftList(filters: DraftFilters, sources: {
    */
   function lawsInViewAt(st: readonly DraftStation[]): boolean {
     if (!bund.value) return false
-    if (statusFilter.value === 'open' || ministry.value || eu.value || thema.value.length) return false
+    if (statusFilter.value === 'open' || ministry.value || eu.value || thema.value.length || appliedMovers.value) return false
     /* Only under the Arts that can hold one (`withoutDraftRowsOf`) — no
      * longer under „Gesetzesentwürfe" since 14.11.2026: a law is no draft. */
     if (!withoutDraftRowsOf(appliedArt.value).bundLaws) return false
@@ -725,7 +770,7 @@ export function useDraftList(filters: DraftFilters, sources: {
     if (!applyingLaenderAt(st).length) return false
     /* „Alle Arten" and the group „Ohne Entwurf" only — no draft kind
      * (14.11.2026, `withoutDraftRowsOf`). */
-    if (statusFilter.value === 'open' || !withoutDraftRowsOf(appliedArt.value).landLaws) return false
+    if (statusFilter.value === 'open' || appliedMovers.value || !withoutDraftRowsOf(appliedArt.value).landLaws) return false
     if (eu.value && !laenderEuMissing.value) return false
     return !st.length || st.includes('bgbl')
   }
@@ -872,7 +917,7 @@ export function useDraftList(filters: DraftFilters, sources: {
    * An Antrag whose draft's row already names it (the stated successor of a
    * Beschluss not promulgated, 2/ME → 416/A) is not listed twice.
    */
-  const antraegeInView = computed(() => antraegeWanted.value && antragRowsOf(appliedArt.value, statusFilter.value) && !ministry.value && !eu.value)
+  const antraegeInView = computed(() => antraegeWanted.value && antragRowsOf(appliedArt.value, statusFilter.value) && !ministry.value && !eu.value && moverRowKinds(appliedMovers.value).antraege)
   /* For a given station set and the Ministerialentwürfe standing beside them
    * there (`me`), whose rows may already name an Antrag (16.11.2026, `rowsAt`).
    * `me` is the set BEFORE the topic cuts it (15.12.2026): an Antrag a draft
@@ -884,6 +929,7 @@ export function useDraftList(filters: DraftFilters, sources: {
     if (!antraegeInView.value || !data) return []
     if (selectedGp.value && selectedGp.value !== data.gp) return []
     return antraegeAtStations(data.items, st, statusFilter.value, me)
+      .filter((a) => moverAdmitsAntrag(appliedMovers.value, a, governing.value))
       .filter((a) => matchesQuery(antragHaystack(a), qDebounced.value))
       .filter((a) => inSpan(antragRow(a)))
   }
@@ -902,7 +948,7 @@ export function useDraftList(filters: DraftFilters, sources: {
    * they reach: none under „Stellungnahme möglich" — Parliament takes none on
    * a treaty —, the station tabs by where each stands (`treatyStationOf`), a
    * Ressort or „Setzt EU-Recht um" leaves them out. */
-  const treatiesInView = computed(() => treatiesWanted.value && treatyRowsOf(appliedArt.value) && !ministry.value && !eu.value && !thema.value.length)
+  const treatiesInView = computed(() => treatiesWanted.value && treatyRowsOf(appliedArt.value) && !ministry.value && !eu.value && !thema.value.length && !appliedMovers.value)
   function treatyItemsAt(st: readonly DraftStation[]) {
     const data = treatiesData.value
     if (!treatiesInView.value || !data) return []
@@ -950,6 +996,8 @@ export function useDraftList(filters: DraftFilters, sources: {
    * Unordered: the caller sorts. */
   function rowsAt(st: readonly DraftStation[], me: readonly DraftSummary[], ris: readonly RisConsultation[]): DraftListRow[] {
     const laws = [...lawRowsAt(st), ...landLawRowsAt(st)]
+    /* „Eingebracht von": the motions it leaves, nothing else (17.12.2026). */
+    if (appliedMovers.value) return [...draftRows([], [], openVorlagenAt(st), [], []), ...antragItemsAt(st, meBeforeTopic.value).map(antragRow)]
     return ohneApplied.value
       ? draftRows([], [], openVorlagenAt(st), [], laws)
       : [...draftRows(me, ris, openVorlagenAt(st), landItemsAt(st), laws), ...antragItemsAt(st, meBeforeTopic.value).map(antragRow), ...treatyItemsAt(st).map(treatyRow)]
@@ -1143,37 +1191,39 @@ export function useDraftList(filters: DraftFilters, sources: {
    * zugeordneten Entwurf" every applying Land, under the rest Salzburg. */
   const landLawsCounted = computed(() => (appliedArt.value === 'ohne-landesgesetz' ? landsApply.value : ohneLandsApply.value))
   const rowsCountLabel = computed(() =>
-    ohneApplied.value
-      ? draftCountLabel({
-          me: null,
+    appliedMovers.value
+      ? moversCountLabel({ movers: appliedMovers.value, antraege: antraegeForCount.value, vorlagen: vorlagenForCount.value, vorlagenUnread: vorlagenUnread.value })
+      : ohneApplied.value
+        ? draftCountLabel({
+            me: null,
+            vorlagen: vorlagenForCount.value,
+            vorlagenUnread: vorlagenUnread.value,
+            ris: null,
+            laterStationsOnly: false,
+            art: appliedArtParam.value,
+            laws: !bund.value || appliedArt.value === 'ohne-landesgesetz' ? undefined : lawsPending.value ? 'pending' : lawRows.value,
+            landLaws: !landLawsCounted.value ? undefined : landLawsPending.value.length ? { pending: landLawsPending.value } : landLawRows.value,
+          })
+        : draftCountLabel({
+          me: wantsMe.value ? meTotal.value : null,
           vorlagen: vorlagenForCount.value,
           vorlagenUnread: vorlagenUnread.value,
-          ris: null,
-          laterStationsOnly: false,
+          ris: !wantsRis.value || !halvesShown.value.ris
+            ? null
+            : risError.value ? 'failed' : pendingHalves.value.includes('ris') ? 'pending' : countByKind(risOfView.value),
+          laterStationsOnly: laterStationsOnly.value,
           art: appliedArtParam.value,
-          laws: !bund.value || appliedArt.value === 'ohne-landesgesetz' ? undefined : lawsPending.value ? 'pending' : lawRows.value,
-          landLaws: !landLawsCounted.value ? undefined : landLawsPending.value.length ? { pending: landLawsPending.value } : landLawRows.value,
-        })
-      : draftCountLabel({
-        me: wantsMe.value ? meTotal.value : null,
-        vorlagen: vorlagenForCount.value,
-        vorlagenUnread: vorlagenUnread.value,
-        ris: !wantsRis.value || !halvesShown.value.ris
-          ? null
-          : risError.value ? 'failed' : pendingHalves.value.includes('ris') ? 'pending' : countByKind(risOfView.value),
-        laterStationsOnly: laterStationsOnly.value,
-        art: appliedArtParam.value,
-        laender: !landsApply.value || !halvesShown.value.laender
-          ? null
-          : pendingHalves.value.includes('laender') ? { pending: applyingLaender.value } : countByKind(landItems.value),
-        /* The laws as the Länder half: on their way they are said, never
+          laender: !landsApply.value || !halvesShown.value.laender
+            ? null
+            : pendingHalves.value.includes('laender') ? { pending: applyingLaender.value } : countByKind(landItems.value),
+          /* The laws as the Länder half: on their way they are said, never
          * counted (14.11.2026); an answer without rows (`available: false`)
          * stays out of the line, the chip names its reason. */
-        laws: lawsPending.value ? 'pending' : lawsInView.value && lawsData.value?.available ? lawRows.value : undefined,
-        landLaws: landLawsPending.value.length ? { pending: landLawsPending.value } : landLawsInView.value && landLawsData.value ? landLawRows.value : undefined,
-        antraege: antraegeForCount.value,
-        treaties: treatiesForCount.value,
-      }) || (landUnavailable.value ?? ''),
+          laws: lawsPending.value ? 'pending' : lawsInView.value && lawsData.value?.available ? lawRows.value : undefined,
+          landLaws: landLawsPending.value.length ? { pending: landLawsPending.value } : landLawsInView.value && landLawsData.value ? landLawRows.value : undefined,
+          antraege: antraegeForCount.value,
+          treaties: treatiesForCount.value,
+        }) || (landUnavailable.value ?? ''),
   )
   /* No „0 Entwürfe" for sources nobody could ask (`nothingReadable`): the list's failed state says it. */
   const countLabel = computed(() => (nothingReadable.value && !entries.value.length ? '' : rowsCountLabel.value))
@@ -1184,6 +1234,10 @@ export function useDraftList(filters: DraftFilters, sources: {
   return {
     ready,
     antragNotes,
+    governing,
+    moverNote,
+    moverOptions,
+    moverUnavailable,
     appliedArt,
     applyingLaender,
     artAnswers,

@@ -72,6 +72,7 @@ import { vorlageOfParliamentUrl } from '#shared/utils/secondRound'
 import { ITEM_KIND_DE, itemCopyDe } from './itemKind'
 import { mergedDe } from '#shared/utils/miterledigung'
 import { LAW_ROUTE_DE } from '#shared/utils/lawRoutes'
+import { antragMoversDe, committeeMoverDe } from './movers'
 
 /**
  * Zone 3 — what was filed in this Verfahren.
@@ -176,6 +177,15 @@ export interface EntryView {
    * is not a state the data has.
    */
   coMinistries: { code: string; name: string }[]
+  /**
+   * Zone 2, where a draft names its Ministerium: who brought a motion in,
+   * by the act („eingebracht von NEOS, ÖVP und SPÖ", „eingebracht vom
+   * Verfassungsausschuss"; 17.12.2026, `app/utils/movers.ts`). Only on an
+   * Initiativantrag's and an open committee's motion's row; absent or null
+   * everywhere else, and on an Antrag whose Klubs could not be read (the
+   * list says so once, `antragMoversGapDe`).
+   */
+  movers?: string | null
   /**
    * Zone 2, last tokens — the debate names, each quoted, ink, in the order
    * of `draftAliases.ts`. Empty on every row without one.
@@ -677,6 +687,8 @@ export function viewOfVorlage(v: OpenVorlage): EntryView {
     ...identity,
     ministry: null,
     coMinistries: [],
+    // A committee's motion names its committee (17.12.2026), never a Klub.
+    movers: committeeMoverDe(v),
     note: c.kind === 'none' ? 'ohne Begutachtung' : c.kind === 'committee' ? 'Ausschussbegutachtung' : null,
     // „Neu: Regierungsvorlage" although zone 2 already says
     // „Regierungsvorlage": the chip names the station, the kind label the
@@ -906,8 +918,10 @@ const ANTRAG_STATE_DE: Record<Exclude<AntragState, 'promulgated'>, string> = {
 /**
  * An Initiativantrag under „Alle Initiativanträge" (14.11.2026). Zone 2
  * names it and nothing about a Begutachtung: no check exists for an Antrag
- * before its law, so no row says „ohne Begutachtung" — and no club, so a
- * list of motions never reads as a score. Zone 3 counts its Stellungnahmen
+ * before its law, so no row says „ohne Begutachtung". Since 17.12.2026 it
+ * names who brought it in, by the Klubs Parliament records for its movers
+ * („eingebracht von NEOS, ÖVP und SPÖ", `antragMoversDe`; maintainer's
+ * decision): a fact of the row, never a count. Zone 3 counts its Stellungnahmen
  * (15.12.2026, one read per period, `getAntragStatementCounts`); empty
  * (`unasked`) where the period holds too many to count in one read, as on
  * a law row, and the list says so once; `unavailable` where the read
@@ -927,6 +941,7 @@ export function viewOfAntrag(a: AntragRow): EntryView {
     citation: a.citation,
     ministry: null,
     coMinistries: [],
+    movers: antragMoversDe(a),
     aliases: [],
     topics: a.topics ?? [],
     note: null,

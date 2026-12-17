@@ -3,8 +3,10 @@
  * `ITYP A`, `ART A`) — the rows of the list's option „Alle Initiativanträge"
  * (`/api/antraege`, decision 1 of 14.11.2026).
  *
- * A procedural state per row, never who moved it: no club, no deputy, no
- * count per club (the framing rule). How each state is decided:
+ * A procedural state per row, and since 17.12.2026 who moved it, by the
+ * Klubs Parliament records for the movers (`moverClubs`, maintainer's
+ * decision): never a deputy, never a count per Klub (the framing rule,
+ * `docs/decisions/framing.md`). How each state is decided:
  * `server/utils/parliament/antraege.ts`.
  */
 
@@ -48,6 +50,13 @@ export interface AntragRow {
   citation: string
   /** Parliament's short title, the movers' clubs taken off (`mapAntragRow`). */
   title: string
+  /**
+   * The Klubs whose members moved it, as a set in German collation („NEOS,
+   * ÖVP, SPÖ"), read off the suffix list 101 appends to the Betreff
+   * (`clubsOfBetreff`, 17.12.2026). Null where the Betreff carries none:
+   * the row then names no Klub and the list says why (`antragGapNotes`).
+   */
+  moverClubs: string[] | null
   /** Einlangen, ISO; '' where upstream has none. */
   date: string
   parliamentUrl: string

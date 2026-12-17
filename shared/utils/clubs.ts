@@ -87,3 +87,37 @@ export const WITHOUT_KLUB_CODE = 'OF'
  * Klub cell (`speakerAffiliationDe`), as „OF" is.
  */
 export const WITHOUT_KLUB_LETTER = 'A'
+
+/** Klub names in German collation: FPÖ, GRÜNE, NEOS, ÖVP, SPÖ. */
+export function sortKlubs(klubs: readonly string[]): string[] {
+  return [...klubs].sort((a, b) => a.localeCompare(b, 'de'))
+}
+
+/**
+ * A set of Klubs' name, the key it is ordered and matched by: „NEOS, ÖVP,
+ * SPÖ" (`/zahlen`'s rows of movers, and since 17.12.2026 the Bund's list's
+ * „Eingebracht von"). Sort it first (`sortKlubs`).
+ */
+export function klubsKey(klubs: readonly string[]): string {
+  return klubs.join(', ')
+}
+
+/** The verb of a mover's act, in a row's note (`MOVERS_DE.movedBy` on `/zahlen`, the Bund's list). */
+export const MOVED_BY_DE = 'eingebracht von'
+
+/** A group's name: „GRÜNE", „GRÜNE und ÖVP", „NEOS, ÖVP und SPÖ" — the record's order, German collation. */
+export function klubsDe(klubs: readonly string[]): string {
+  if (klubs.length <= 1) return klubs[0] ?? ''
+  return `${klubs.slice(0, -1).join(', ')} und ${klubs[klubs.length - 1]}`
+}
+
+/**
+ * A group's Klubs by their act: „eingebracht von NEOS, ÖVP und SPÖ"
+ * (`/zahlen`'s fold of laws, 06.12.2026; an Initiativantrag's row on the
+ * Bund's list, 17.12.2026). A bare name read as who passed the law. Null
+ * for a row without Klubs (a committee's motion, the Bundesrat's): its
+ * kind word already says who moved it.
+ */
+export function moversNoteDe(klubs: readonly string[]): string | null {
+  return klubs.length ? `${MOVED_BY_DE} ${klubsDe(klubs)}` : null
+}

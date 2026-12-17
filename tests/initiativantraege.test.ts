@@ -121,7 +121,7 @@ describe('the Antrag row of list 101', () => {
 })
 
 function antrag(overrides: Partial<AntragRow> = {}): AntragRow {
-  return { gp: 'XXVIII', inr: 497, citation: '497/A', title: 'Fortpflanzungsmedizingesetz, Änderung', date: '2025-10-15', parliamentUrl: 'https://www.parlament.gv.at/gegenstand/XXVIII/A/497', state: 'open', bgbl: null, mergedWith: null, statementCount: 0, statementCountState: 'ok', ...overrides }
+  return { gp: 'XXVIII', inr: 497, citation: '497/A', title: 'Fortpflanzungsmedizingesetz, Änderung', date: '2025-10-15', parliamentUrl: 'https://www.parlament.gv.at/gegenstand/XXVIII/A/497', state: 'open', bgbl: null, mergedWith: null, statementCount: 0, statementCountState: 'ok', moverClubs: ['GRÜNE'], ...overrides }
 }
 
 describe('viewOfAntrag — a row under „Alle Initiativanträge"', () => {

@@ -58,12 +58,12 @@ describe('openTopicsUnknownDe', () => {
 
 describe('stellungTopicsOf', () => {
   const me = (rows: MeTopics['rows'], named: string[] = [], available = true): MeTopics => ({ available, rows, named })
-  const vorlagen = (topicRows: VorlagenAtTabs['topicRows'], unread = 0): VorlagenAtTabs => ({ tabs: { rv: [], parlament: [] }, unread, topicRows })
+  const vorlagen = (topicRows: VorlagenAtTabs['topicRows'], unread = 0): VorlagenAtTabs => ({ tabs: { rv: [], parlament: [] }, unread, topicRows, committees: [] })
   const antrag = (citation: string, topics?: string[]): AntragRow => ({
     gp: 'XXVIII', inr: Number.parseInt(citation, 10), citation, title: 't', date: '2026-12-01', parliamentUrl: '', state: 'open',
-    bgbl: null, mergedWith: null, statementCount: 0, statementCountState: 'ok', ...(topics ? { topics } : {}),
+    bgbl: null, mergedWith: null, statementCount: 0, statementCountState: 'ok', moverClubs: ['ÖVP'], ...(topics ? { topics } : {}),
   })
-  const antraege = (items: AntragRow[]): OpenAntraege => ({ items, notes: [] })
+  const antraege = (items: AntragRow[]): OpenAntraege => ({ gp: 'XXVIII', items, notes: [] })
   const ready = <T>(data: T) => ({ state: 'ready' as const, data })
 
   it('counts a draft open at two stations once, and leaves out an Antrag a draft names', () => {

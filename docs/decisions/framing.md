@@ -90,7 +90,13 @@ and copy everywhere. What an entry holds, and the other areas:
   Three things stay as they were. A Klub is never derived from a minister,
   a ministry or a coalition: a ministry is no party, the Begutachtung's
   sources name none, and in Oberösterreich and Niederösterreich every larger
-  party sits in the Landesregierung (Proporz). „Blocking" is still not
+  party sits in the Landesregierung (Proporz). One exception (17.12.2026,
+  maintainer's decision): the Bund's governing Klubs per period
+  (`shared/utils/governingKlubs.ts`) choose which recorded sets of movers
+  one option of the list's „Eingebracht von" and `/bund`'s open motions
+  collect, labelled with the Klubs' names alone; every row still names the
+  Klubs Parliament records for its movers, so nothing is attributed by the
+  coalition (`lists.md`, „Eingebracht von"). „Blocking" is still not
   observable, so nothing about a draft without a Vorlage is booked to a
   Klub. An act the source records as a group's stands by the Klub: the
   movers of a motion are „ÖVP, SPÖ und NEOS", not three people. An act it

@@ -82,6 +82,7 @@ import {
   type SiteLevel,
 } from '#shared/utils/levelPaths'
 import { antragRouteCitation } from '#shared/utils/motionPath'
+import { klubsDe } from '#shared/utils/clubs'
 import { WEGE_NAME_STEM_DE } from '#shared/utils/pageNames'
 import {
   ANLIEGEN_LIST_DE,
@@ -98,6 +99,7 @@ import { EU_ECI_LIST_DE, euEciListView, sortEciRows, type EuEciRowView } from '.
 import { EU_FENSTER_DE, euFensterView, sortFensterRows, type EuFensterRowView } from './euFenster'
 import { EU_UMSETZUNG_DE, euUmsetzungRunningCount, euUmsetzungTabRows, euUmsetzungView, sortUmsetzungRows, type EuUmsetzungRowView } from './euUmsetzung'
 import { listDe } from './geltendeFassung'
+import { coalitionLabelDe, MOVERS_COALITION_COMMITTEES, MOVERS_COMMITTEES, MOVERS_PARAM, moverAdmitsAntrag, moverAdmitsVorlage } from './movers'
 import { LAND_CHOICE_BUDGET_MS, landChoiceAnswerOf, type LandChoiceAnswer } from './landChoice'
 import { blockStateLine, settledCount } from './lateBlocks'
 import type { ListBoxStatus } from './listState'
@@ -391,6 +393,33 @@ export const BUND_BLOCKS_DE = {
         to: `${BUND_DRAFTS_PATH}?status=open&station=parlament`,
         noun: `unter „${draftStationLabel('parlament', 'bund')}“`,
       },
+    },
+  },
+  /**
+   * „Offene Anträge von NEOS, ÖVP und SPÖ und der Ausschüsse" (17.12.2026,
+   * maintainer's decision; `openMotionsPreview`): one list of the open
+   * Initiativanträge whose recorded movers lie within the period's governing
+   * Klubs (`shared/utils/governingKlubs.ts`), alone or some of them, and the
+   * open committees' motions. The Klubs are named, never described: the
+   * heading and the note say whose Anträge these are as Parliament records
+   * them, nothing about why. The note's second sentence is `/zahlen`'s
+   * („Anträge im Nationalrat, nach Klubs"). Its link opens the Bund's list
+   * with the same choice of „Eingebracht von"; no number, as the Parliament
+   * stations' links.
+   */
+  motions: {
+    id: 'bund-offene-antraege',
+    heading: (klubs: readonly string[]) => `Offene Anträge von ${klubsDe(klubs)} und der Ausschüsse`,
+    note: (klubs: readonly string[]) => `Initiativanträge von ${coalitionLabelDe(klubs)} und Anträge der Ausschüsse, zu denen jetzt eine Stellungnahme möglich ist. Zu einem Antrag gibt es keine Begutachtung, außer der Text war vorher schon als Entwurf in Begutachtung oder der Ausschuss hat selbst um Stellungnahmen gebeten.`,
+    to: `${BUND_DRAFTS_PATH}?status=open&${MOVERS_PARAM}=${MOVERS_COALITION_COMMITTEES}`,
+    noun: 'offenen Anträge',
+    loading: 'Anträge werden geladen …',
+    subject: 'Die offenen Anträge',
+    empty: 'Derzeit ist zu keinem dieser Anträge eine Stellungnahme möglich.',
+    failedObject: {
+      me: 'die Ministerialentwürfe, die einen Antrag schon nennen.',
+      vorlagen: 'die Anträge der Ausschüsse.',
+      antraege: 'die Initiativanträge.',
     },
   },
   /**
@@ -711,7 +740,13 @@ export function meAtTabOf(r: Pick<DraftsResponse, 'items' | 'topicsAvailable'>, 
  * first rows of those standing there (`openVorlagenAtStations` under
  * „Alle Arten"), and how many could not be read.
  */
-export interface VorlagenAtTabs { tabs: Record<ParlamentTab, OpenVorlage[]>; unread: number; topicRows: TopicRow[] }
+export interface VorlagenAtTabs {
+  tabs: Record<ParlamentTab, OpenVorlage[]>
+  unread: number
+  topicRows: TopicRow[]
+  /** Every open committee's motion, uncut: the rows of „Offene Anträge …" (`openMotionsPreview`, 17.12.2026). */
+  committees: OpenVorlage[]
+}
 
 export function vorlagenAtTabsOf(r: Pick<DashboardSecondRound, 'items' | 'unread'>): VorlagenAtTabs {
   const at = (tab: ParlamentTab) => firstRowsOf(openVorlagenAtStations(r.items, [tab], ''), vorlageRow, compareRowsForStations([tab]))
@@ -720,6 +755,7 @@ export function vorlagenAtTabsOf(r: Pick<DashboardSecondRound, 'items' | 'unread
     unread: r.unread,
     // Every row under „Alle Arten", at either station (15.12.2026): the topics' set.
     topicRows: openVorlagenAtStations(r.items, [], '').map((v) => ({ key: `rv-${v.citation}`, ...(v.topics ? { topics: v.topics } : {}) })),
+    committees: openVorlagenAtStations(r.items, [], '').filter((v) => moverAdmitsVorlage(MOVERS_COMMITTEES, v)),
   }
 }
 
@@ -729,10 +765,10 @@ export function vorlagenAtTabsOf(r: Pick<DashboardSecondRound, 'items' | 'unread
  * them the tab lists depends on the Ministerialentwürfe beside them
  * (`MeTopics.named`), another request, which may answer later.
  */
-export interface OpenAntraege { items: AntragRow[]; notes: string[] }
+export interface OpenAntraege { gp: string; items: AntragRow[]; notes: string[] }
 
 export function openAntraegeOf(r: AntraegeResponse): OpenAntraege {
-  return { items: r.items.filter((a) => a.state === 'open'), notes: antragGapNotes(r) }
+  return { gp: r.gp, items: r.items.filter((a) => a.state === 'open'), notes: antragGapNotes(r) }
 }
 
 /** One source of `/bund`, as the page holds it: its state and what the transform kept. */
@@ -856,6 +892,55 @@ export function parlamentTabPreview(tab: ParlamentTab, s: ParlamentSources): Par
     ...antraegeAtStations(antraege?.items ?? [], st, 'open', []).filter((a) => !named.has(a.citation)).map(antragRow),
   ].sort(compareRowsForStations([tab]))
   const failed = parts.filter((p) => p.state === 'failed')
+  if (!rows.length && failed.length) return { box: { failed: { text: doorFailedDe(DE) } }, rows: [], notes: [], empty: null }
+  const notes = [
+    ...failed.map((p) => gapDe('unavailable', p.object)),
+    ...(vorlagen?.unread ? [gapDe('unavailable', `ob eine Stellungnahme möglich ist, bei ${countLabelDe(vorlagen.unread, 'Vorlage', 'Vorlagen')}.`)] : []),
+    ...(antraege?.notes ?? []),
+  ]
+  return {
+    box: null,
+    rows: rows.slice(0, LEVEL_PREVIEW_ROWS).map(viewOfRow),
+    notes,
+    empty: rows.length || notes.length ? null : DE.empty,
+  }
+}
+
+/**
+ * „Offene Anträge von … und der Ausschüsse" (17.12.2026): the rows the
+ * Bund's list shows under „Stellungnahme möglich" with „Eingebracht von"
+ * set to the governing Klubs and the committees (`MOVERS_COALITION_COMMITTEES`),
+ * by the same steps: the open Initiativanträge within the Klubs
+ * (`moverAdmitsAntrag`), none a Ministerialentwurf's row already names
+ * (`antraegeAtStations`' rule, over the open drafts of every station), and
+ * the open committees' motions; in the list's order (`compareRowsByFrist`),
+ * the first `LEVEL_PREVIEW_ROWS`. The states as a Parliament tab's
+ * (`parlamentTabPreview`): rows only once every source answered, a source
+ * that failed said beside the others' rows, „keine" only without a gap.
+ */
+export function openMotionsPreview(governing: readonly string[], s: {
+  me: readonly PageSource<MeTopics>[]
+  vorlagen: PageSource<VorlagenAtTabs>
+  antraege: PageSource<OpenAntraege>
+}): ParlamentTabPreview {
+  const DE = BUND_BLOCKS_DE.motions
+  const parts = [
+    ...s.me.map((m) => ({ state: m.state, object: DE.failedObject.me })),
+    { state: s.vorlagen.state, object: DE.failedObject.vorlagen },
+    { state: s.antraege.state, object: DE.failedObject.antraege },
+  ]
+  if (parts.some((p) => p.state === 'loading' || p.state === 'off')) return { box: { loading: DE.loading }, rows: [], notes: [], empty: null }
+  const named = new Set(s.me.flatMap((m) => (m.state === 'ready' ? m.data?.named ?? [] : [])))
+  const vorlagen = s.vorlagen.state === 'ready' ? s.vorlagen.data : null
+  const antraege = s.antraege.state === 'ready' ? s.antraege.data : null
+  const rows = [
+    ...draftRows([], [], vorlagen?.committees ?? []),
+    ...antraegeAtStations(antraege?.items ?? [], [], 'open', [])
+      .filter((a) => !named.has(a.citation) && moverAdmitsAntrag(MOVERS_COALITION_COMMITTEES, a, governing))
+      .map(antragRow),
+  ].sort((a, b) => compareRowsByFrist(a, b))
+  // One sentence for the drafts, whichever of their three requests failed.
+  const failed = [...new Map(parts.filter((p) => p.state === 'failed').map((p) => [p.object, p])).values()]
   if (!rows.length && failed.length) return { box: { failed: { text: doorFailedDe(DE) } }, rows: [], notes: [], empty: null }
   const notes = [
     ...failed.map((p) => gapDe('unavailable', p.object)),

@@ -79,6 +79,7 @@ const empty: DraftFilterValues = {
   eu: '',
   begutachtung: '',
   thema: [],
+  eingebracht: '',
 }
 
 describe('draftFiltersFromQuery', () => {
@@ -96,6 +97,7 @@ describe('draftFiltersFromQuery', () => {
         eu: 'umsetzung',
         begutachtung: 'ohne',
         thema: [' Klima, Umwelt und Energie ', 'Bildung', 'Bildung'],
+        eingebracht: 'ÖVP,GRÜNE',
       }),
     ).toEqual({
       status: 'open',
@@ -112,6 +114,7 @@ describe('draftFiltersFromQuery', () => {
       eu: 'umsetzung',
       begutachtung: 'ohne',
       thema: ['Bildung', 'Klima, Umwelt und Energie'],
+      eingebracht: 'GRÜNE,ÖVP',
     })
   })
 
@@ -187,7 +190,7 @@ describe('the round trip', () => {
     { ...empty, stations: ['rv'] },
     { ...empty, art: 'gesetz', gp: 'XXVIII', ministry: 'BMJ' },
     { ...empty, q: 'klimaschutz', sort: 'stellungnahmen' },
-    { status: 'closed', stations: ['bgbl'], art: 'verordnung', gp: 'XXVII', landtag: '', von: '', bis: '', ministry: 'BMF', q: 'x', sort: 'stellungnahmen', reversed: true, eu: '', begutachtung: '', thema: [] },
+    { status: 'closed', stations: ['bgbl'], art: 'verordnung', gp: 'XXVII', landtag: '', von: '', bis: '', ministry: 'BMF', q: 'x', sort: 'stellungnahmen', reversed: true, eu: '', begutachtung: '', thema: [], eingebracht: '' },
     { ...empty, reversed: true },
     { ...empty, eu: 'umsetzung' },
     { ...empty, status: 'open', art: 'verordnung', eu: 'umsetzung' },

@@ -29,6 +29,7 @@ import { MAX_LIST_QUERY_CHARS } from '#shared/utils/queryParams'
 import { gapLabelDe } from '#shared/utils/gaps'
 import { DRAFT_LIST_DE } from '~/utils/draftListCopy'
 import { TOPIC_DE, topicChipsFor } from '~/utils/topics'
+import { MOVERS_DE } from '~/utils/movers'
 import type { ListBoxStatus } from '~/utils/listState'
 import MethodEntwurfsliste from '~/components/method/MethodEntwurfsliste.vue'
 
@@ -182,7 +183,7 @@ const countsStatements = computed(() => listCountsStatements(level.value))
 /* Filter state, URL binding and the query for both endpoints:
  * `useDraftFilters`, with the pure half in `app/utils/draftFilters.ts`. */
 const filters = useDraftFilters({ bund, laender: chosenLaender })
-const { statusFilter, art, gp, landtag, von, bis, customSpan, periodView, span, laenderSpan, ministry, thema, q, qDebounced, sort, reversed, stations, eu, begutachtung, query, urlQueryWith, onNavigate } = filters
+const { statusFilter, art, gp, landtag, von, bis, customSpan, periodView, span, laenderSpan, ministry, thema, eingebracht, q, qDebounced, sort, reversed, stations, eu, begutachtung, query, urlQueryWith, onNavigate } = filters
 /* What a link to this list over other sources keeps (10.12.2026): every
  * filter but the span, which belongs to this list's calendar. */
 const carried = computed(() => urlQueryWith(SPAN_CLEARED))
@@ -274,6 +275,8 @@ function dropBundOnly(): void {
   if (props.bund) return
   if (ministry.value) ministry.value = ''
   if (thema.value.length) thema.value = []
+  // „Eingebracht von" too (17.12.2026): the Länder record no movers here.
+  if (eingebracht.value) eingebracht.value = ''
   // The order by Stellungnahmen too (`listSortKeys`): an old link that
   // names it opens the list by Frist.
   if (!sortKeys.value.includes(sort.value)) {
@@ -303,7 +306,7 @@ dropBundOnly()
  * anyway — every control writes the URL through Vue.
  */
 const moreFilters = computed(
-  () => Number(chosenArt.value !== '') + Number(eu.value !== '') + Number(span.value.gp !== '' || span.value.landtag !== '') + Number(ministry.value !== ''),
+  () => Number(chosenArt.value !== '') + Number(eu.value !== '') + Number(span.value.gp !== '' || span.value.landtag !== '') + Number(ministry.value !== '') + Number(eingebracht.value !== ''),
 )
 const filtersOpen = ref(false)
 
@@ -318,6 +321,8 @@ const activeFilters = computed(() =>
     bis: customSpan.value ? bis.value : '',
     ministry: ministry.value,
     eu: eu.value,
+    eingebracht: eingebracht.value,
+    governing: governing.value,
   }, periodView.value),
 )
 const clearChip: Record<FilterChipKey, () => void> = {
@@ -328,6 +333,7 @@ const clearChip: Record<FilterChipKey, () => void> = {
   landtag: () => { landtag.value = '' },
   zeitraum: () => { von.value = ''; bis.value = '' },
   ministry: () => { ministry.value = '' },
+  eingebracht: () => { eingebracht.value = '' },
 }
 
 /* With the panel open its selects state their own values; the status chip
@@ -360,6 +366,10 @@ function chooseSort(key: string) {
 const list = useDraftList(filters, { bund, laender: chosenLaender })
 const {
   antragNotes,
+  governing,
+  moverNote,
+  moverOptions,
+  moverUnavailable,
   appliedArt,
   applyingLaender,
   artAnswers,
@@ -872,7 +882,11 @@ const statementsSortNote = computed(() => {
                longest span label („23.10.2019 – 23.10.2024 (GP XXVII)",
                230 px of text at 14 px plus the select's 50 px of padding
                and border, measured 14.11.2026) — and the same 288 px is
-               the whole line of a 320 px phone, where the panel stacks. -->
+               the whole line of a 320 px phone, where the panel stacks.
+               „Eingebracht von" (17.12.2026) takes the next line whole: the
+               Ressort keeps at least 240 px and the new select at least
+               288 px, which no longer fit beside the other two. -->
+
           <div
             id="filter-more-panel"
             class="w-full gap-2 md:flex md:flex-wrap md:items-center"
@@ -935,7 +949,7 @@ const statementsSortNote = computed(() => {
             <!-- The Ressort takes the rest of the line, so the filters end
                  where the search below ends; its names are the longest.
                  The Bund's list only: a Land's draft has no Ministerium. -->
-            <div v-if="bund" class="min-w-0 md:flex-1">
+            <div v-if="bund" class="min-w-0 md:min-w-60 md:flex-1">
               <label for="filter-ministry" class="sr-only">Ministerium</label>
               <!-- Off under „Ohne Entwurf": its rows carry none. -->
               <TokenSelect
@@ -947,6 +961,26 @@ const statementsSortNote = computed(() => {
                 <TokenOption value="">Alle Ministerien</TokenOption>
                 <TokenOption v-for="m in ministries" :key="m.code" :value="m.code">
                   {{ m.name || m.code }}
+                </TokenOption>
+              </TokenSelect>
+            </div>
+            <!-- „Eingebracht von" (17.12.2026, `app/utils/movers.ts`): who
+                 brought an Initiativantrag or a committee's motion in, as
+                 Parliament records it. Every recorded set of Klubs by name,
+                 the governing Klubs of the period by their names alone, the
+                 committees; no count beside an option. The Bund's list only,
+                 and usable where the Anträge are rows; elsewhere disabled
+                 with its reason (`moverUnavailable`). -->
+            <div v-if="bund" class="min-w-0 md:min-w-72 md:flex-1">
+              <label for="filter-eingebracht" class="sr-only">{{ MOVERS_DE.label }}</label>
+              <TokenSelect
+                id="filter-eingebracht"
+                v-model="eingebracht"
+                block
+                :unavailable="moverUnavailable"
+              >
+                <TokenOption v-for="opt in moverOptions" :key="opt.value" :value="opt.value" :disabled="opt.disabled">
+                  {{ opt.label }}
                 </TokenOption>
               </TokenSelect>
             </div>
@@ -1045,6 +1079,10 @@ const statementsSortNote = computed(() => {
         <!-- An option of „Art" a link asked for that cannot apply here. -->
         <p v-if="artNote" class="text-sm text-ink-muted">
           {{ artNote }}
+        </p>
+        <!-- A value of „Eingebracht von" a link asked for that cannot apply here. -->
+        <p v-if="moverNote" class="text-sm text-ink-muted">
+          {{ moverNote }}
         </p>
         <p v-if="carriedOverFrom" class="text-sm text-ink-muted">
           Darunter Entwürfe der {{ carriedOverFrom }}. Gesetzgebungsperiode, deren
