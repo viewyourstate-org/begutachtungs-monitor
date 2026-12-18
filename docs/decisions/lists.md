@@ -205,6 +205,22 @@ filters and spans, the homepage and the site search. What an entry holds, and th
   names the other tab right above the rows, no other filter points past
   its own choice, and its count cost a second request for the
   Ministerialentwürfe.
+- **A station's tab orders its closed rows by the day they reached it**
+  (maintainer, 18.12.2026; `compareRowsAtStation`, `rowStationDay` in
+  `shared/utils/draftOrder.ts`): under „Bundesgesetzblatt" and
+  „Landesgesetzblatt" the Kundmachung's issue day, under „Parlament" and
+  „Landtag" the Beschluss, under „Regierungsvorlage" the Vorlage's day;
+  a row its source does not date there (a Vorlage sent back to committee,
+  a day not read) keeps its place by the Frist, and an open row stands
+  first by its Frist, as everywhere. The day a draft reached its station
+  is the one its „Neu" mark reads (`chainStationDate`), so mark and order
+  agree. Until then the order „Nach Frist" put a draft in the
+  Bundesgesetzblatt by its Fristende beside a law by its Kundmachung: once
+  the rows showed the day, 17.12. stood below 24.11. „Alle" and
+  „Begutachtung" keep the Frist order: there the rows stand at different
+  stations, and the day of the furthest step would lift the drafts that
+  went furthest, an order by outcome (`framing.md`). The sort keeps its
+  name „Nach Frist" for now (open: a name that fits the station tabs).
 - **A running Begutachtungsfrist keeps a draft under „Begutachtung"**
   (maintainer, 11.12.2026, `atStation` in
   `server/utils/parliament/draftList.ts`): a row stands at the furthest

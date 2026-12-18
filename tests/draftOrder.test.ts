@@ -3,6 +3,7 @@ import type { DraftSummary, LawWithoutBegutachtung, OpenVorlage, RisConsultation
 import {
   canRankPeriod,
   compareDrafts,
+  compareRowsAtStation,
   compareRowsByFrist,
   compareRowsByStatements,
   type DraftListRow,
@@ -521,5 +522,47 @@ describe('rowDay — the day a span of the reader\'s own cuts by (18.11.2026)', 
     const me = { kind: 'me', key: 'm', draft: { active: true, deadline: '2026-12-01', arrivedAt: '2026-11-11', title: 'x' } } as unknown as DraftListRow
     expect(rowDay(me)).toBe(rowOrderKey(me).startedAt)
     expect(rowDay(me)).toBe('2026-11-11')
+  })
+})
+
+describe('compareRowsAtStation — a station\'s tab orders by the day the row reached it (18.12.2026)', () => {
+  /* The Bundesgesetzblatt tab of 18.12.2026: Verordnungen sorted by their
+     Fristende stood beside laws sorted by their Kundmachung, so 17.12. stood
+     below 24.11. */
+  const verordnung = (key: string, deadline: string, datum: string) =>
+    ({ kind: 'ris', key, item: { active: false, startedAt: '2026-01-01', deadline, title: key, outcome: { state: 'kundgemacht', nummer: 'x', datum } } } as unknown as DraftListRow)
+  const law = (key: string, bgblDate: string) =>
+    ({ kind: 'law', key, law: { title: key, bgblDate } } as unknown as DraftListRow)
+  const me = (key: string, deadline: string, chain: object) =>
+    ({ kind: 'me', key, draft: { active: false, deadline, arrivedAt: '2026-01-01', title: key, chain } } as unknown as DraftListRow)
+  const rows = [
+    law('gesetz-0212', '2026-12-02'),
+    verordnung('vo-2411', '2026-06-30', '2026-11-24'),
+    verordnung('vo-1712', '2026-03-31', '2026-12-17'),
+    me('me-1011', '2026-09-01', { station: 'bgbl', bgblDate: '2026-10-11' }),
+    verordnung('vo-0611', '2026-08-15', '2026-11-06'),
+  ]
+
+  it('orders the gazette\'s rows by their Kundmachung, newest first', () => {
+    expect([...rows].sort(compareRowsAtStation('bgbl')).map((r) => r.key))
+      .toEqual(['vo-1712', 'gesetz-0212', 'vo-2411', 'vo-0611', 'me-1011'])
+  })
+
+  it('turns round when reversed', () => {
+    expect([...rows].sort((a, b) => compareRowsAtStation('bgbl')(a, b, true)).map((r) => r.key))
+      .toEqual(['me-1011', 'vo-0611', 'vo-2411', 'gesetz-0212', 'vo-1712'])
+  })
+
+  it('orders Parliament\'s rows by the Beschluss, and keeps an undated one by its Frist', () => {
+    const decided = me('beschluss-1205', '2026-01-10', { station: 'parlament', decidedAt: '2026-12-05' })
+    const sentBack = me('zurueck', '2026-11-20', { station: 'parlament', decidedAt: null })
+    const earlier = me('beschluss-1001', '2026-09-30', { station: 'parlament', decidedAt: '2026-10-01' })
+    expect([earlier, sentBack, decided].sort(compareRowsAtStation('parlament')).map((r) => r.key))
+      .toEqual(['beschluss-1205', 'zurueck', 'beschluss-1001'])
+  })
+
+  it('leaves open rows first, nearest Frist on top', () => {
+    const open = { kind: 'me', key: 'offen', draft: { active: true, deadline: '2026-12-30', arrivedAt: '2026-12-01', title: 'offen', chain: null } } as unknown as DraftListRow
+    expect([...rows, open].sort(compareRowsAtStation('bgbl'))[0]!.key).toBe('offen')
   })
 })

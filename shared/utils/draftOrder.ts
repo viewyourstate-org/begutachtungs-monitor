@@ -11,7 +11,7 @@
  * Pure module: no Nuxt auto-imports, so the server list, the client merge
  * and vitest all run the same function.
  */
-import type { AntragRow, DraftSummary, FederalLaw, LandConsultation, LandLaw, OpenVorlage, RisConsultation, TreatyRow } from '../types'
+import type { AntragRow, DraftChain, DraftStation, DraftSummary, FederalLaw, LandConsultation, LandLaw, OpenVorlage, RisConsultation, TreatyRow } from '../types'
 
 /**
  * What ordering needs from a row, and nothing else.
@@ -329,6 +329,74 @@ export function draftRows(
   laws: readonly (FederalLaw | LandLaw)[] = [],
 ): DraftListRow[] {
   return [...me.map(meRow), ...ris.map(risRow), ...vorlagen.map(vorlageRow), ...laender.map(landRow), ...laws.map(lawRow)]
+}
+
+/** The date a chain reached its current station — one per station, by source.
+ *  The „Neu" mark reads it (`entryView.ts`), and so does the order of a
+ *  station's tab (`compareRowsAtStation`), so the two cannot disagree. */
+export function chainStationDate(chain: DraftChain): string | null | undefined {
+  switch (chain.station) {
+    case 'begutachtung':
+      // A chain belongs to a closed draft, and a closed Begutachtung is
+      // never marked (`begutachtungNewLabel`).
+      return null
+    case 'rv':
+      return chain.rvDate
+    case 'parlament':
+      return chain.decidedAt
+    case 'bgbl':
+      return chain.bgblDate
+  }
+}
+
+/**
+ * The day a row reached `station`, where its source dates that step: the
+ * Kundmachung's issue day at the gazette, the Beschluss in Parliament or
+ * the Landtag, the Vorlage's day at the Regierungsvorlage. Null where the
+ * step is not dated (a Vorlage sent back to committee, a day not read); the
+ * row then keeps its place by the Frist (`compareRowsAtStation`).
+ */
+export function rowStationDay(row: DraftListRow, station: DraftStation): string | null {
+  switch (row.kind) {
+    case 'me': {
+      const c = row.draft.chain
+      return c?.station === station ? chainStationDate(c) ?? null : null
+    }
+    case 'ris':
+      return station === 'bgbl' && row.item.outcome?.state === 'kundgemacht' ? row.item.outcome.datum ?? null : null
+    case 'land': {
+      const st = row.item.stage
+      return st && st !== 'unknown' && st.station === station ? st.date : null
+    }
+    // These carry the day they sort by already (`rowOrderKey`): the
+    // Kundmachung once promulgated, else the Einlangen.
+    case 'law':
+    case 'antrag':
+    case 'treaty':
+    case 'vorlage':
+      return rowOrderKey(row).startedAt
+  }
+}
+
+/**
+ * The order of a station's tab (maintainer, 18.12.2026): open rows as
+ * everywhere, nearest Frist first; closed rows by the day they reached the
+ * station, newest first, so the order follows the day the row shows
+ * („Kundgemacht", „BGBl. I Nr. 107/2026", „02.12.2026"). Under „Alle" and
+ * „Begutachtung" the Frist order stays (`compareRowsByFrist`): there the
+ * rows stand at different stations, and the furthest step's day would lift
+ * the drafts that went furthest, an order by outcome (framing.md). Until
+ * then a draft in the Bundesgesetzblatt sorted by its Fristende beside laws
+ * sorted by their Kundmachung, and 17.12. stood below 24.11.
+ */
+export function compareRowsAtStation(station: DraftStation) {
+  const keyOf = (row: DraftListRow): OrderedDraft => {
+    const key = rowOrderKey(row)
+    if (key.active) return key
+    const day = rowStationDay(row, station)
+    return day ? { ...key, deadline: null, startedAt: day } : key
+  }
+  return (a: DraftListRow, b: DraftListRow, reversed = false): number => compareDrafts(keyOf(a), keyOf(b), reversed)
 }
 
 /** The list's own order — open first, nearest Frist on top — over rows of any kind. */

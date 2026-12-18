@@ -57,7 +57,7 @@ import type {
 } from '#shared/types'
 import { aliasesFor } from '#shared/utils/draftAliases'
 import { draftFristStart } from '#shared/utils/fristStart'
-import { isLandLaw, searchVorlageKey, type DraftListRow } from '#shared/utils/draftOrder'
+import { chainStationDate, isLandLaw, searchVorlageKey, type DraftListRow } from '#shared/utils/draftOrder'
 import { draftStationLabel, type StationLevel } from '#shared/utils/draftStations'
 import { type DeadlineTone, deadlineTone, fristLevelDe, isNewArrival, isWithinNewWindow } from './deadlines'
 import { bgblShort, formatDateDe, formatDateWeekdayDe, fristEndedDe, fristLabel, todayIso } from '#shared/utils/format'
@@ -459,22 +459,6 @@ function stationNewLabel(station: DraftStation | null, date: string | null | und
  */
 function begutachtungNewLabel(startedAt: string | null | undefined, active: boolean): string | null {
   return isNewArrival(startedAt, active) ? stationNewLabel('begutachtung', startedAt) : null
-}
-
-/** The date a chain reached its current station — one per station, by source. */
-function chainStationDate(chain: DraftChain): string | null | undefined {
-  switch (chain.station) {
-    case 'begutachtung':
-      // A chain belongs to a closed draft, and a closed Begutachtung is
-      // never marked (`begutachtungNewLabel`).
-      return null
-    case 'rv':
-      return chain.rvDate
-    case 'parlament':
-      return chain.decidedAt
-    case 'bgbl':
-      return chain.bgblDate
-  }
 }
 
 /** What the homepage's outcome rows say about a draft — `ClosedOutcome`'s own half. */

@@ -30,6 +30,7 @@ import { inDateWindow, landtagValue } from '#shared/utils/periodCalendar'
 import {
   antragRow,
   treatyRow,
+  compareRowsAtStation,
   compareRowsByFrist,
   compareRowsByStatements,
   type DraftListRow,
@@ -111,7 +112,12 @@ export function useDraftList(filters: DraftFilters, sources: {
    * vitest can reach them.
    */
   const rowComparators: Record<SortKey, (a: DraftListRow, b: DraftListRow, reversed: boolean) => number> = {
-    frist: compareRowsByFrist,
+    // A station's tab orders its closed rows by the day they reached it
+    // (`compareRowsAtStation`); „Alle" and „Begutachtung" by the Frist.
+    frist: (a, b, reversed) => {
+      const st = stations.value.length === 1 ? stations.value[0] : undefined
+      return st && st !== 'begutachtung' ? compareRowsAtStation(st)(a, b, reversed) : compareRowsByFrist(a, b, reversed)
+    },
     stellungnahmen: compareRowsByStatements,
   }
 
