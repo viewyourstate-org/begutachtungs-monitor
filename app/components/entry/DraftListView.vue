@@ -676,6 +676,8 @@ const searchPlaceholder = computed(() => {
   /* No count while a half is on its way (12.11.2026): the number would
    * grow under the reader's cursor. */
   if (!gateData.value || listPending.value || (nothingReadable.value && !entries.value.length)) return 'Entwürfe durchsuchen …'
+  // Under „Eingebracht von" every row is a motion (`moverRowKinds`), so the words say Anträge.
+  if (appliedMovers.value) return `In ${countLabelDe(visibleTotal.value, 'Antrag', 'Anträgen')} suchen …`
   const parts = [
     ...(visibleTotal.value || !visibleLaws.value ? [countLabelDe(visibleTotal.value, 'Entwurf', 'Entwürfen')] : []),
     ...(visibleLaws.value ? [countLabelDe(visibleLaws.value, 'Gesetz', 'Gesetzen')] : []),

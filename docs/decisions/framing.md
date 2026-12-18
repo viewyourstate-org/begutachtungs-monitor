@@ -92,9 +92,10 @@ and copy everywhere. What an entry holds, and the other areas:
   sources name none, and in Oberösterreich and Niederösterreich every larger
   party sits in the Landesregierung (Proporz). One exception (17.12.2026,
   maintainer's decision): the Bund's governing Klubs per period
-  (`shared/utils/governingKlubs.ts`) choose which recorded sets of movers
+  (`shared/utils/governingKlubs.ts`) choose which recorded set of movers
   one option of the list's „Eingebracht von" and `/bund`'s open motions
-  collect, labelled with the Klubs' names alone; every row still names the
+  collect, exactly their set and no part of it (18.12.2026), labelled with
+  the Klubs' names alone; every row still names the
   Klubs Parliament records for its movers, so nothing is attributed by the
   coalition (`lists.md`, „Eingebracht von"). „Blocking" is still not
   observable, so nothing about a draft without a Vorlage is booked to a
@@ -111,7 +112,11 @@ and copy everywhere. What an entry holds, and the other areas:
   against GRECO's recommendation i, which names drafts „emanating … from
   parliament": „The Anträge in the Nationalrat by the Klubs that moved
   them", below); a tally of how often each Klub voted for or against has
-  none and stays out.
+  none and stays out. A list's own count line under one set of movers
+  („12 Initiativanträge", „Eingebracht von") is no such figure and stays
+  (18.12.2026, maintainer's decision): it counts the rows the reader
+  chose, one set at a time, and no page sets one set's count beside
+  another's or ranks them.
 - **A figure or a mark may be set against a yardstick only if an official
   body set it** (27.11.2026, maintainer's decision): a law or an ordinance
   (the six-week Frist of § 9 Abs. 3 WFA-Grundsatz-Verordnung), a resolution
@@ -850,7 +855,7 @@ names its remainder; each yardstick was read at its source that day.
   The reason that fell: „the sources carry no party" — Parliament's records
   name the Klub at every act of its own (rule „A Klub is named where the
   source names it"). Since 17.12.2026 the government chooses which recorded
-  sets of movers one option of „Eingebracht von" and `/bund`'s preview
+  set of movers one option of „Eingebracht von" and `/bund`'s preview
   collect (`lists.md`, „Eingebracht von"), the exception named in „A Klub is
   named where the source names it"; what stays rejected is attributing an
   act or a figure to a Klub because it governs.

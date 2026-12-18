@@ -67,21 +67,26 @@ const salzburgListed = computed(() => props.laender.includes('sbg'))
       </dd>
     </div>
     <!-- „Eingebracht von" (17.12.2026, `app/utils/movers.ts`): where the
-         Klubs come from, what the governing Klubs' option collects and by
-         which period's government, and what no option holds. -->
+         Klubs come from, what the governing Klubs' option collects (exactly
+         their set, 18.12.2026) and by which period's government, its source,
+         and what no option holds. -->
     <div v-if="bund">
       <dt>Wer einen Antrag eingebracht hat, steht so, wie das Parlament es verzeichnet</dt>
       <dd>
-        Bei einem Initiativantrag nennt der Monitor die Klubs, deren
-        Abgeordnete ihn eingebracht haben, wie die Liste des Parlaments sie
-        zum Antrag führt; bei einem Ausschussantrag den Ausschuss. Für einen
-        Ausschussantrag verzeichnet das Parlament keine Klubs. Unter
-        „Eingebracht von“ steht jeder Klub und jede Gruppe von Klubs, die einen
-        Antrag der Gesetzgebungsperiode eingebracht haben. Eine Auswahl nennt
-        die Klubs der Parteien, die zuletzt in der Gesetzgebungsperiode die
-        Bundesregierung gebildet haben; sie nimmt auch die Anträge, die nur
-        einer oder einige dieser Klubs eingebracht haben, und das für jeden
-        Antrag der Periode, auch aus der Zeit einer früheren Regierung. Ein
+        Einen Initiativantrag bringen Abgeordnete ein, nicht Klubs. Der
+        Monitor nennt die Klubs dieser Abgeordneten, wie die Liste des
+        Parlaments sie zum Antrag führt; „eingebracht von NEOS, ÖVP und SPÖ“
+        heißt: von Abgeordneten dieser Klubs. Bei einem Ausschussantrag nennt
+        er den Ausschuss; für ihn verzeichnet das Parlament keine Klubs.
+        Unter „Eingebracht von“ steht jeder Klub und jede Gruppe von Klubs,
+        die einen Antrag der Gesetzgebungsperiode eingebracht haben. Eine
+        Auswahl nennt die Klubs der Parteien, die zuletzt in der
+        Gesetzgebungsperiode die Bundesregierung gebildet haben (laut
+        Bundeskanzleramt, „Regierungen seit 1945“); sie nimmt die Anträge,
+        die genau diese Klubs gemeinsam eingebracht haben, nicht die eines
+        oder zweier von ihnen und nicht die, an denen weitere Klubs beteiligt
+        sind, und das für jeden Antrag der Periode, auch aus der Zeit vor
+        dieser Regierung. Ein
         Ministerialentwurf, dessen Text als
         Antrag ins Parlament kam, steht unter keiner Auswahl von
         „Eingebracht von“; seine Zeile nennt den Antrag.

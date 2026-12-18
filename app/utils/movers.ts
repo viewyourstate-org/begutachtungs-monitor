@@ -13,10 +13,11 @@
  *
  * What the select offers (`moverSelectFor`): every set of Klubs the
  * period's Anträge record, by name in German collation and never by size;
- * „Ausschüsse"; and the governing Klubs of the period
- * (`shared/utils/governingKlubs.ts`), labelled with their names alone and
- * collecting every recorded set within them, alone or with the committees'
+ * „Ausschüsse"; and, first, the set of the period's governing Klubs
+ * (`shared/utils/governingKlubs.ts`), alone and with the committees'
  * motions — the second is what `/bund`'s preview of open motions links to.
+ * The governing Klubs' option collects exactly their recorded set
+ * (maintainer's decision 18.12.2026), never a part of it.
  * No count beside an option: a row of counts per Klub side by side would be
  * a figure per Klub without an official yardstick
  * (`docs/decisions/framing.md`). The list's own count line stays.
@@ -27,25 +28,25 @@ import type { AntragRow, OpenVorlage } from '#shared/types'
 import { committeeMovedByDe, KLUB_NAMES, klubsDe, moversNoteDe, sortKlubs } from '#shared/utils/clubs'
 import { countLabelDe } from '#shared/utils/format'
 import { gapDe } from '#shared/utils/gaps'
-import { movedWithin } from '#shared/utils/governingKlubs'
 import { firstQueryValue } from '#shared/utils/queryParams'
 
-/** The address's parameter: `?eingebracht=koalition`, `?eingebracht=GRÜNE,ÖVP`. */
+/** The address's parameter: `?eingebracht=koalition-ausschuesse`, `?eingebracht=GRÜNE,ÖVP`. */
 export const MOVERS_PARAM = 'eingebracht'
 
 /**
- * The select's value: '' for every mover; `koalition` the governing Klubs'
- * Anträge; `koalition-ausschuesse` those and the committees' motions;
+ * The select's value: '' for every mover; `koalition-ausschuesse` the
+ * Anträge of the governing Klubs' set and the committees' motions — a
+ * keyword, so `/bund`'s link follows the government in office;
  * `ausschuesse` the committees' motions; else one recorded set of Klubs,
- * its names in German collation joined by a comma („GRÜNE,ÖVP").
+ * its names in German collation joined by a comma („GRÜNE,ÖVP"), the
+ * governing Klubs' own set among them.
  */
 export type MoverFilter = string
 
-export const MOVERS_COALITION = 'koalition'
 export const MOVERS_COALITION_COMMITTEES = 'koalition-ausschuesse'
 export const MOVERS_COMMITTEES = 'ausschuesse'
 
-const KEYWORDS: ReadonlySet<string> = new Set([MOVERS_COALITION, MOVERS_COALITION_COMMITTEES, MOVERS_COMMITTEES])
+const KEYWORDS: ReadonlySet<string> = new Set([MOVERS_COALITION_COMMITTEES, MOVERS_COMMITTEES])
 
 /** A set's value in the address: its Klubs, sorted, joined by a comma. */
 export function moverSetValue(klubs: readonly string[]): MoverFilter {
@@ -60,9 +61,9 @@ export function parseMoverFilter(v: unknown): MoverFilter {
   return klubs.length && klubs.every((k) => KLUB_NAMES.has(k)) ? moverSetValue(klubs) : ''
 }
 
-/** Whether the value collects by the governing Klubs. */
+/** Whether the value collects by the governing Klubs, whoever they are in the period. */
 export function isCoalitionFilter(f: MoverFilter): boolean {
-  return f === MOVERS_COALITION || f === MOVERS_COALITION_COMMITTEES
+  return f === MOVERS_COALITION_COMMITTEES
 }
 
 /** Which row kinds a value admits: the Initiativanträge, the open committees' motions. */
@@ -75,15 +76,16 @@ export function moverRowKinds(f: MoverFilter): { antraege: boolean; ausschuesse:
 }
 
 /**
- * An Initiativantrag under a value: the governing Klubs' (a recorded set
- * within them, `movedWithin`), or exactly one recorded set. An Antrag whose
+ * An Initiativantrag under a value: exactly one recorded set — for
+ * `koalition-ausschuesse` the governing Klubs' set. A part of it does not
+ * count, nor does a set with other Klubs beside them. An Antrag whose
  * Klubs could not be read stands under no value but ''.
  */
 export function moverAdmitsAntrag(f: MoverFilter, a: Pick<AntragRow, 'moverClubs'>, governing: readonly string[] | null): boolean {
   if (!f) return true
   if (!moverRowKinds(f).antraege) return false
-  if (isCoalitionFilter(f)) return !!governing && movedWithin(a.moverClubs, governing)
-  return !!a.moverClubs?.length && moverSetValue(a.moverClubs) === f
+  const set = isCoalitionFilter(f) ? (governing?.length ? moverSetValue(governing) : null) : f
+  return !!set && !!a.moverClubs?.length && moverSetValue(a.moverClubs) === set
 }
 
 /** An open Vorlage or motion under a value: only a committee's motion, and only where the value takes the committees. */
@@ -111,27 +113,11 @@ export const MOVER_FILTER_DE = {
   },
 } as const
 
-/**
- * The governing Klubs' option by their names alone (17.12.2026): „NEOS,
- * ÖVP und SPÖ (auch einzeln oder zu zweit)", „GRÜNE und ÖVP (auch
- * einzeln)". The parenthesis says that a part of them counts too.
- */
-export function coalitionLabelDe(klubs: readonly string[]): string {
-  const names = klubsDe(klubs)
-  if (klubs.length <= 1) return names
-  if (klubs.length === 2) return `${names} (auch einzeln)`
-  if (klubs.length === 3) return `${names} (auch einzeln oder zu zweit)`
-  return `${names} (auch nur einige davon)`
-}
-
 /** A value's label, as its option and its chip say it. A set the address names reads as its Klubs. */
 export function moverLabelDe(f: MoverFilter, governing: readonly string[] | null): string {
   if (!f) return MOVER_FILTER_DE.all
   if (f === MOVERS_COMMITTEES) return MOVER_FILTER_DE.committees
-  if (isCoalitionFilter(f)) {
-    const klubs = governing ? coalitionLabelDe(governing) : 'Klubs der Bundesregierung'
-    return f === MOVERS_COALITION ? klubs : `${klubs} und ${MOVER_FILTER_DE.committees}`
-  }
+  if (isCoalitionFilter(f)) return `${governing ? klubsDe(governing) : 'Klubs der Bundesregierung'} und ${MOVER_FILTER_DE.committees}`
   return klubsDe(f.split(','))
 }
 
@@ -147,9 +133,9 @@ export interface MoverSelectOption {
 }
 
 /**
- * The select's options: „alle", the governing Klubs' two options (where the
- * configuration holds the period), every set the period's Anträge record by
- * name, „Ausschüsse" last. The sets come from the Anträge as they arrive;
+ * The select's options: „alle", the governing Klubs' set and that set with
+ * the committees (where the configuration holds the period), every other
+ * set the period's Anträge record by name, „Ausschüsse" last. The sets come from the Anträge as they arrive;
  * the chosen value stands even before them, so a link never lands on a
  * blank select (the Ministerien's rule). An option that cannot apply here
  * stands disabled and names its reason after its label (the select
@@ -167,10 +153,12 @@ export function moverSelectFor(o: {
     const reason = moverValueReason(value, o.governing, o.committeesOut)
     return reason ? { value, label: `${label} – ${reason}`, disabled: true } : { value, label, disabled: false }
   }
+  const governingSet = o.governing?.length ? moverSetValue(o.governing) : null
   const sets = new Set(o.sets.filter((s) => s.length).map(moverSetValue))
   if (o.chosen && !KEYWORDS.has(o.chosen)) sets.add(o.chosen)
+  if (governingSet) sets.delete(governingSet)
   const bySet = [...sets].sort((a, b) => klubsDe(a.split(',')).localeCompare(klubsDe(b.split(',')), 'de'))
-  const coalition = o.governing || isCoalitionFilter(o.chosen) ? [MOVERS_COALITION, MOVERS_COALITION_COMMITTEES] : []
+  const coalition = [...(governingSet ? [governingSet] : []), ...(governingSet || isCoalitionFilter(o.chosen) ? [MOVERS_COALITION_COMMITTEES] : [])]
   return ['', ...coalition, ...bySet, MOVERS_COMMITTEES].map(option)
 }
 

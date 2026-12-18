@@ -7,14 +7,13 @@
 import { describe, expect, it } from 'vitest'
 import type { AntragRow, OpenVorlage } from '../shared/types'
 import { clubsOfBetreff, mapAntragRow, withoutClubs } from '../server/utils/parliament/list101'
-import { GOVERNING_KLUBS, governingGpOf, governingKlubsOf, movedWithin, type GoverningSpan } from '../shared/utils/governingKlubs'
+import { GOVERNING_KLUBS, governingGpOf, governingKlubsOf, type GoverningSpan } from '../shared/utils/governingKlubs'
 import { KLUB_NAMES } from '../shared/utils/clubs'
 import { GP_STARTS, gpOfDay } from '../shared/utils/gp'
 import { todayIso } from '../shared/utils/format'
 import {
   antragMoversDe,
   antragMoversGapDe,
-  coalitionLabelDe,
   committeeMoverDe,
   moverAdmitsAntrag,
   moverAdmitsVorlage,
@@ -104,21 +103,12 @@ describe('the governing Klubs, configuration per period', () => {
     expect(governingGpOf({ chosen: '', answered: undefined, today: '2026-12-18' })).toBe('XXVIII')
     expect(governingGpOf({ today: '2021-05-01' })).toBe('XXVII')
   })
-
-  it('counts a set within the Klubs, a part of them too, and never one outside or unread', () => {
-    expect(movedWithin(['NEOS', 'ÖVP', 'SPÖ'], COALITION)).toBe(true)
-    expect(movedWithin(['ÖVP', 'SPÖ'], COALITION)).toBe(true)
-    expect(movedWithin(['NEOS'], COALITION)).toBe(true)
-    expect(movedWithin(['FPÖ', 'NEOS', 'ÖVP', 'SPÖ'], COALITION)).toBe(false)
-    expect(movedWithin(['GRÜNE', 'ÖVP'], COALITION)).toBe(false)
-    expect(movedWithin([], COALITION)).toBe(false)
-    expect(movedWithin(null, COALITION)).toBe(false)
-  })
 })
 
 describe('the values of „Eingebracht von"', () => {
   it('reads the address: keywords, a set of known Klubs sorted, anything else as none', () => {
-    expect(parseMoverFilter('koalition')).toBe('koalition')
+    // The governing Klubs' set is a set like any other; no keyword of its own.
+    expect(parseMoverFilter('koalition')).toBe('')
     expect(parseMoverFilter('ausschuesse')).toBe('ausschuesse')
     expect(parseMoverFilter('koalition-ausschuesse')).toBe('koalition-ausschuesse')
     expect(parseMoverFilter('SPÖ,ÖVP, NEOS')).toBe('NEOS,ÖVP,SPÖ')
@@ -135,17 +125,16 @@ describe('the values of „Eingebracht von"', () => {
     expect(draftUrlQuery({ ...f, eingebracht: '' })).toEqual({ status: 'open' })
   })
 
-  it('admits by the subset rule for the governing Klubs, by the exact set otherwise', () => {
-    const rows = [antrag(1, COALITION), antrag(2, ['ÖVP']), antrag(3, ['FPÖ']), antrag(4, ['GRÜNE', 'NEOS', 'ÖVP', 'SPÖ']), antrag(5, null)]
+  it('admits exactly one recorded set, for the governing Klubs too: no part of it, no set with others beside it', () => {
+    const rows = [antrag(1, COALITION), antrag(2, ['ÖVP']), antrag(3, ['FPÖ']), antrag(4, ['GRÜNE', 'NEOS', 'ÖVP', 'SPÖ']), antrag(5, null), antrag(6, ['SPÖ', 'ÖVP', 'NEOS'])]
     const kept = (f: string) => rows.filter((a) => moverAdmitsAntrag(f, a, COALITION)).map((a) => a.inr)
-    expect(kept('')).toEqual([1, 2, 3, 4, 5])
-    expect(kept('koalition')).toEqual([1, 2])
-    expect(kept('koalition-ausschuesse')).toEqual([1, 2])
+    expect(kept('')).toEqual([1, 2, 3, 4, 5, 6])
+    expect(kept('koalition-ausschuesse')).toEqual([1, 6])
     expect(kept('ÖVP')).toEqual([2])
-    expect(kept('NEOS,ÖVP,SPÖ')).toEqual([1])
+    expect(kept('NEOS,ÖVP,SPÖ')).toEqual([1, 6])
     expect(kept('ausschuesse')).toEqual([])
     // No configuration for the period: the governing Klubs' value admits none.
-    expect(rows.filter((a) => moverAdmitsAntrag('koalition', a, null))).toEqual([])
+    expect(rows.filter((a) => moverAdmitsAntrag('koalition-ausschuesse', a, null))).toEqual([])
   })
 
   it('admits a committee\'s motion only where the value takes the committees, and nothing else of the open Vorlagen', () => {
@@ -156,29 +145,24 @@ describe('the values of „Eingebracht von"', () => {
     expect(kept('')).toEqual(['1 d.B.', '2 d.B.', '3 d.B.'])
     expect(kept('ausschuesse')).toEqual(['2 d.B.'])
     expect(kept('koalition-ausschuesse')).toEqual(['2 d.B.'])
-    expect(kept('koalition')).toEqual([])
+    expect(kept('NEOS,ÖVP,SPÖ')).toEqual([])
     expect(kept('ÖVP')).toEqual([])
   })
 })
 
 describe('the select', () => {
-  it('names the governing Klubs alone, with the parenthesis that a part counts too', () => {
-    expect(coalitionLabelDe(COALITION)).toBe('NEOS, ÖVP und SPÖ (auch einzeln oder zu zweit)')
-    expect(coalitionLabelDe(['GRÜNE', 'ÖVP'])).toBe('GRÜNE und ÖVP (auch einzeln)')
-  })
-
-  it('offers „alle", the governing Klubs, every recorded set by name, „Ausschüsse" — no count, never by size', () => {
+  it('offers „alle", the governing Klubs\' set first and with the committees, every other set by name, „Ausschüsse" — no count, never by size', () => {
     const options = moverSelectFor({ chosen: '', sets: [['SPÖ'], COALITION, ['FPÖ'], ['FPÖ'], ['GRÜNE', 'ÖVP'], []], governing: COALITION, committeesOut: false })
     expect(options.map((o) => o.label)).toEqual([
       MOVER_FILTER_DE.all,
-      'NEOS, ÖVP und SPÖ (auch einzeln oder zu zweit)',
-      'NEOS, ÖVP und SPÖ (auch einzeln oder zu zweit) und Ausschüsse',
+      'NEOS, ÖVP und SPÖ',
+      'NEOS, ÖVP und SPÖ und Ausschüsse',
       'FPÖ',
       'GRÜNE und ÖVP',
-      'NEOS, ÖVP und SPÖ',
       'SPÖ',
       'Ausschüsse',
     ])
+    expect(options.map((o) => o.value).slice(0, 3)).toEqual(['', 'NEOS,ÖVP,SPÖ', 'koalition-ausschuesse'])
     expect(options.every((o) => !o.disabled)).toBe(true)
     for (const o of options) expect(o.label).not.toMatch(/\d/)
   })
@@ -187,12 +171,12 @@ describe('the select', () => {
     const before = moverSelectFor({ chosen: 'FPÖ', sets: [], governing: COALITION, committeesOut: true })
     expect(before.map((o) => o.value)).toContain('FPÖ')
     expect(before.find((o) => o.value === 'ausschuesse')).toMatchObject({ disabled: true, label: `Ausschüsse – ${MOVER_FILTER_DE.reasons.committees}` })
-    expect(before.find((o) => o.value === 'koalition')?.disabled).toBe(false)
-    const unconfigured = moverSelectFor({ chosen: 'koalition', sets: [], governing: null, committeesOut: false })
-    expect(unconfigured.find((o) => o.value === 'koalition')?.disabled).toBe(true)
+    expect(before.find((o) => o.value === 'NEOS,ÖVP,SPÖ')?.disabled).toBe(false)
+    const unconfigured = moverSelectFor({ chosen: 'koalition-ausschuesse', sets: [], governing: null, committeesOut: false })
+    expect(unconfigured.find((o) => o.value === 'koalition-ausschuesse')?.disabled).toBe(true)
     expect(moverSelectFor({ chosen: '', sets: [], governing: null, committeesOut: false }).map((o) => o.value)).toEqual(['', 'ausschuesse'])
     expect(moverValueReason('ausschuesse', COALITION, true)).toBe(MOVER_FILTER_DE.reasons.committees)
-    expect(moverValueReason('koalition', null, false)).toBe(MOVER_FILTER_DE.reasons.coalition)
+    expect(moverValueReason('koalition-ausschuesse', null, false)).toBe(MOVER_FILTER_DE.reasons.coalition)
     expect(moverValueReason('FPÖ', COALITION, true)).toBeNull()
     expect(moverUnavailableNote('ausschuesse', COALITION, MOVER_FILTER_DE.reasons.committees))
       .toBe('„Ausschüsse“: nicht unter „Alle Initiativanträge“; die Liste ist deshalb nicht danach gefiltert.')
@@ -204,7 +188,7 @@ describe('the select', () => {
   it('states the value as a chip of the closed panel, with its lead', () => {
     expect(activeFilterChips({ status: 'all', art: '', gp: '', ministry: '', eingebracht: 'GRÜNE,ÖVP', governing: COALITION }))
       .toEqual([{ key: 'eingebracht', label: 'Eingebracht von: GRÜNE und ÖVP' }])
-    expect(moverChipDe('koalition', COALITION)).toBe('Eingebracht von: NEOS, ÖVP und SPÖ (auch einzeln oder zu zweit)')
+    expect(moverChipDe('koalition-ausschuesse', COALITION)).toBe('Eingebracht von: NEOS, ÖVP und SPÖ und Ausschüsse')
   })
 })
 
@@ -234,15 +218,15 @@ describe('what a row says', () => {
 
 describe('the count line under „Eingebracht von"', () => {
   it('counts each kind in its own term, never added up, and no zero while a part is on its way', () => {
-    expect(moversCountLabel({ movers: 'koalition', antraege: 12, vorlagen: [] })).toBe('12 Initiativanträge')
-    expect(moversCountLabel({ movers: 'koalition', antraege: 0, vorlagen: [] })).toBe('0 Initiativanträge')
+    expect(moversCountLabel({ movers: 'NEOS,ÖVP,SPÖ', antraege: 12, vorlagen: [] })).toBe('12 Initiativanträge')
+    expect(moversCountLabel({ movers: 'NEOS,ÖVP,SPÖ', antraege: 0, vorlagen: [] })).toBe('0 Initiativanträge')
     expect(moversCountLabel({ movers: 'ausschuesse', antraege: undefined, vorlagen: [1, 2] })).toBe('2 Ausschussanträge')
     expect(moversCountLabel({ movers: 'ausschuesse', antraege: undefined, vorlagen: [] })).toBe('0 Ausschussanträge')
     expect(moversCountLabel({ movers: 'koalition-ausschuesse', antraege: 3, vorlagen: [1] })).toBe('3 Initiativanträge · 1 Ausschussantrag')
     expect(moversCountLabel({ movers: 'koalition-ausschuesse', antraege: 0, vorlagen: [] })).toBe('0 Anträge')
     expect(moversCountLabel({ movers: 'koalition-ausschuesse', antraege: 3, vorlagen: 'pending' })).toBe('3 Initiativanträge · die Ausschussanträge werden noch geladen')
     expect(moversCountLabel({ movers: 'koalition-ausschuesse', antraege: 0, vorlagen: 'pending' })).toBe('Die Ausschussanträge werden noch geladen')
-    expect(moversCountLabel({ movers: 'koalition', antraege: 'failed', vorlagen: [] })).toBe('Die Initiativanträge sind gerade nicht abrufbar')
+    expect(moversCountLabel({ movers: 'NEOS,ÖVP,SPÖ', antraege: 'failed', vorlagen: [] })).toBe('Die Initiativanträge sind gerade nicht abrufbar')
   })
 })
 
@@ -263,15 +247,15 @@ describe('/bund: open motions of the governing Klubs and of the committees', () 
     }
   })
 
-  it('shows the Anträge within the Klubs and the committees\' motions, newest first, the first rows only', () => {
+  it('shows the Anträge of exactly the Klubs\' set and the committees\' motions, newest first, the first rows only', () => {
     const preview = openMotionsPreview(COALITION, sources(
-      [antrag(1, COALITION, { date: '2026-12-01' }), antrag(2, ['FPÖ'], { date: '2026-12-10' }), antrag(3, ['ÖVP'], { date: '2026-11-01' }), antrag(4, ['NEOS', 'SPÖ'], { date: '2026-12-05' })],
+      [antrag(1, COALITION, { date: '2026-12-01' }), antrag(2, ['FPÖ'], { date: '2026-12-10' }), antrag(3, ['ÖVP'], { date: '2026-12-07' }), antrag(4, COALITION, { date: '2026-12-05' }), antrag(7, ['NEOS', 'SPÖ'], { date: '2026-12-06' })],
       [vorlage('5 d.B.', { kind: 'ausschussantrag', date: '2026-12-08', committee: 'Budgetausschuss' }), vorlage('6 d.B.', { date: '2026-12-09' })],
     ))
     expect(preview.rows.map((r) => r.citation)).toEqual(['5 d.B.', '4/A', '1/A'])
     expect(preview.rows).toHaveLength(LEVEL_PREVIEW_ROWS)
     expect(preview.rows[0]!.movers).toBe('eingebracht vom Budgetausschuss')
-    expect(preview.rows[1]!.movers).toBe('eingebracht von NEOS und SPÖ')
+    expect(preview.rows[1]!.movers).toBe('eingebracht von NEOS, ÖVP und SPÖ')
   })
 
   it('says none plainly, a failure as a gap, and waits for every source', () => {
@@ -311,7 +295,7 @@ describe('what the list counts and searches under „Eingebracht von"', () => {
   it('counts under a topic only the kinds the view holds: the motions, no draft', () => {
     const rows = { me: ['ME'], vorlagen: ['V'], antraege: ['A'] }
     expect(topicCountedRowsOf('', rows)).toEqual(['ME', 'V', 'A'])
-    expect(topicCountedRowsOf('koalition', rows)).toEqual(['V', 'A'])
+    expect(topicCountedRowsOf('NEOS,ÖVP,SPÖ', rows)).toEqual(['V', 'A'])
   })
 
   it('does not run the full text under a value: its hits are drafts and Vorlagen, never motions', () => {

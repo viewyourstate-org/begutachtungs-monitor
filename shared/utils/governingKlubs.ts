@@ -26,14 +26,19 @@ import { gpOfDay } from './gp'
  * as the site writes them (`CLUB_NAMES`), in German collation. A span
  * without Klubs is a government no Klub formed.
  *
- * THE LIMIT, named: the option and the preview use the period's LAST span
- * (`governingKlubsOf`) and collect by the recorded set, whatever day an
- * Antrag came in. In GP XXVIII ÖVP and GRÜNE governed until 03.03.2025, so
- * an open Antrag of GRÜNE and ÖVP from those months is not collected, and
- * one of the ÖVP alone from them is. A cut by Einlangen would have to label
- * the option with two sets of Klubs and two spans, for a handful of Anträge
- * of the first four months; the label names the Klubs it collects, so what
- * it shows stays exactly what it says.
+ * THE RULE (maintainer's decision 18.12.2026): the option and the preview
+ * use the period's LAST span (`governingKlubsOf`) and collect the Anträge
+ * whose recorded set is exactly its Klubs, whatever day they came in. Not
+ * a part of the set: in GP XXVIII the only Anträge of part of NEOS, ÖVP and
+ * SPÖ (4/A, 21/A, 22/A) came in before that government took office, and a
+ * Klub acting alone is not the majority's vehicle the option is for; it
+ * has its own option. Not a cut by Einlangen: six Anträge of exactly NEOS,
+ * ÖVP and SPÖ came in on 26.02.2025, five days before the government took
+ * office, and would be lost. Not a set with other Klubs beside them: a
+ * motion signed beyond the majority is no majority's vehicle. Measured 17.12.2026 over GP
+ * XXVIII's 196 Anträge: 65 of exactly the set, 3 of part of it, 10 of it
+ * with others. The label names the Klubs it collects, so what it shows
+ * stays exactly what it says.
  */
 
 /** One government's span within a period. */
@@ -58,21 +63,11 @@ export const GOVERNING_KLUBS: Readonly<Record<string, readonly GoverningSpan[]>>
 /**
  * The Klubs of the period's last government — in a running period the one
  * in office — or null where the table holds none for the period. The set
- * the option and the preview collect by (see the limit above).
+ * the option and the preview collect by (see the rule above).
  */
 export function governingKlubsOf(gp: string, table: Readonly<Record<string, readonly GoverningSpan[]>> = GOVERNING_KLUBS): readonly string[] | null {
   const last = table[gp]?.at(-1)
   return last?.klubs.length ? last.klubs : null
-}
-
-/**
- * Whether a recorded set of movers lies within the governing Klubs: one
- * Klub or more, every one of them among those Klubs (maintainer's decision
- * 17.12.2026: an Antrag of part of the coalition counts too). A set that
- * could not be read, or names none, never does.
- */
-export function movedWithin(movers: readonly string[] | null | undefined, klubs: readonly string[]): boolean {
-  return !!movers?.length && movers.every((k) => klubs.includes(k))
 }
 
 /**

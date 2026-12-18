@@ -99,7 +99,7 @@ import { EU_ECI_LIST_DE, euEciListView, sortEciRows, type EuEciRowView } from '.
 import { EU_FENSTER_DE, euFensterView, sortFensterRows, type EuFensterRowView } from './euFenster'
 import { EU_UMSETZUNG_DE, euUmsetzungRunningCount, euUmsetzungTabRows, euUmsetzungView, sortUmsetzungRows, type EuUmsetzungRowView } from './euUmsetzung'
 import { listDe } from './geltendeFassung'
-import { coalitionLabelDe, MOVERS_COALITION_COMMITTEES, MOVERS_COMMITTEES, MOVERS_PARAM, moverAdmitsAntrag, moverAdmitsVorlage } from './movers'
+import { MOVERS_COALITION_COMMITTEES, MOVERS_COMMITTEES, MOVERS_PARAM, moverAdmitsAntrag, moverAdmitsVorlage } from './movers'
 import { LAND_CHOICE_BUDGET_MS, landChoiceAnswerOf, type LandChoiceAnswer } from './landChoice'
 import { blockStateLine, settledCount } from './lateBlocks'
 import type { ListBoxStatus } from './listState'
@@ -415,7 +415,7 @@ export const BUND_BLOCKS_DE = {
   motions: {
     id: 'bund-offene-antraege',
     heading: (klubs: readonly string[] | null) => (klubs ? `Offene Anträge von ${klubsDe(klubs)} und der Ausschüsse` : 'Offene Anträge der Ausschüsse'),
-    note: (klubs: readonly string[] | null) => `${klubs ? `Initiativanträge von ${coalitionLabelDe(klubs)} und Anträge der Ausschüsse` : 'Anträge der Ausschüsse'}, zu denen jetzt eine Stellungnahme möglich ist. Zu einem Antrag gibt es keine Begutachtung, außer der Text war vorher schon als Entwurf in Begutachtung oder der Ausschuss hat selbst um Stellungnahmen gebeten.`,
+    note: (klubs: readonly string[] | null) => `${klubs ? `Initiativanträge von ${klubsDe(klubs)} gemeinsam und Anträge der Ausschüsse` : 'Anträge der Ausschüsse'}, zu denen jetzt eine Stellungnahme möglich ist. Zu einem Antrag gibt es keine Begutachtung, außer der Text war vorher schon als Entwurf in Begutachtung oder der Ausschuss hat selbst um Stellungnahmen gebeten.`,
     to: (klubs: readonly string[] | null) => `${BUND_DRAFTS_PATH}?status=open&${MOVERS_PARAM}=${klubs ? MOVERS_COALITION_COMMITTEES : MOVERS_COMMITTEES}`,
     unconfigured: gapDe('outOfScope', 'welche Klubs in dieser Gesetzgebungsperiode die Bundesregierung bilden; ihre Initiativanträge stehen deshalb nicht hier.'),
     noun: 'offenen Anträge',
@@ -916,7 +916,7 @@ export function parlamentTabPreview(tab: ParlamentTab, s: ParlamentSources): Par
  * „Offene Anträge von … und der Ausschüsse" (17.12.2026): the rows the
  * Bund's list shows under „Stellungnahme möglich" with „Eingebracht von"
  * set to the governing Klubs and the committees (`MOVERS_COALITION_COMMITTEES`),
- * by the same steps: the open Initiativanträge within the Klubs
+ * by the same steps: the open Initiativanträge of exactly the Klubs' set
  * (`moverAdmitsAntrag`), none a Ministerialentwurf's row already names
  * (`antraegeAtStations`' rule, over the open drafts of every station), and
  * the open committees' motions; in the list's order (`compareRowsByFrist`),

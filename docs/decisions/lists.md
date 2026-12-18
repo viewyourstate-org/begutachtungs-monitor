@@ -507,16 +507,19 @@ filters and spans, the homepage and the site search. What an entry holds, and th
     line (`EntryView.movers`).
   - **The select** sits in the panel after „Ministerium", the Bund's list
     only (`?eingebracht=`). Its options: „Eingebracht von: alle"; the
-    governing Klubs by their names alone, „NEOS, ÖVP und SPÖ (auch einzeln
-    oder zu zweit)", which collects every recorded set within them
-    (`movedWithin`; maintainer: Anträge of part of the coalition count
-    too); the same „… und Ausschüsse", the value `/bund`'s preview links;
-    every set of Klubs the period's Anträge record, by name in German
+    governing Klubs' set by their names alone, „NEOS, ÖVP und SPÖ", which
+    collects exactly that recorded set (maintainer 18.12.2026; until then
+    every set within them, „(auch einzeln oder zu zweit)"); the same „…
+    und Ausschüsse" (`koalition-ausschuesse`, a keyword so that the link
+    follows the government in office), the value `/bund`'s preview links;
+    every other set of Klubs the period's Anträge record, by name in German
     collation, never by size; „Ausschüsse". No count beside an option: a
     row of counts per Klub side by side would be a figure per Klub without
     an official yardstick (`framing.md`). The list's count line stays,
     each kind in its own term („22 Initiativanträge · 6 Ausschussanträge",
-    `moversCountLabel`). It applies where the Anträge are rows, under
+    `moversCountLabel`), under a single Klub's option too (maintainer
+    18.12.2026): it counts the list's own rows, one set at a time, and
+    sets none beside another (`framing.md`, „Across a period"). It applies where the Anträge are rows, under
     „Stellungnahme möglich" with „Alle Arten" or under „Alle
     Initiativanträge"; elsewhere, and beside a Ministerium or „Setzt
     EU-Recht um", the select stands disabled with its reason and keeps its
@@ -550,13 +553,16 @@ filters and spans, the homepage and the site search. What an entry holds, and th
     unfiltered under „für diese Gesetzgebungsperiode nicht hinterlegt"
     until they came, and for good where they failed. The option
     takes the period's last government for every Antrag of the period,
-    whatever its Einlangen; in XXVIII an open Antrag of GRÜNE and ÖVP from
-    before 03.03.2025 is not collected and one of the ÖVP alone is. Named
-    in the config's comment and the Methode; a cut by date would need an
-    option labelled with two sets and two spans. Measured on the running
-    period that day (`/api/antraege`, 196 Anträge, 114 open): 65 moved by
-    exactly NEOS, ÖVP and SPÖ, 3 by part of them (SPÖ twice, ÖVP once),
-    every one of the 3 open; of the open 19 and 3.
+    whatever its Einlangen, and collects exactly its recorded set
+    (maintainer 18.12.2026). Measured on the running period on 17.12.2026
+    (`/api/antraege`, 196 Anträge, 114 open): 65 moved by exactly NEOS,
+    ÖVP and SPÖ, 19 of them open; 3 by part of them (4/A ÖVP, 21/A and
+    22/A SPÖ), all from before 03.03.2025, when that government took
+    office, which the subset rule had collected; 10 by them with other
+    Klubs. Rejected: the subset rule, which added only those three; a cut
+    by Einlangen, which loses 71/A to 76/A, moved by exactly the three on
+    26.02.2025, five days before the government took office, and would
+    need an option labelled with two sets and two spans.
   - **`/bund` shows them as one list** in „Stellung nehmen", after
     „Parlament": „Offene Anträge von NEOS, ÖVP und SPÖ und der Ausschüsse"
     (the Klubs from the configuration), its first rows in the list's order
