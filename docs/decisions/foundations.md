@@ -209,7 +209,13 @@ holds, and the other areas: `docs/decisions.md`.
   arguably no robot, the prewarm and the scheduled list reads are. A
   publisher that says no, or a block, ends the reading, and the page then
   says „nicht abrufbar" with the reason. A new source whose `robots.txt`
-  excludes programs is asked before it ships. Until the publisher says yes,
+  excludes programs is asked before it ships. One exception (maintainer,
+  18.12.2026): Kärnten's Landtag items (its sittings' lists of motions,
+  `docs/research/umsetzungsplan-landtag-initiativantraege.md`) are read
+  without asking first. The host already serves the drafts the monitor
+  reads there, a `robots.txt` is a convention and no licence term, and
+  what is read is Landtag material taken to be free official works; read
+  at the Land's own pace, through its session. Until the publisher says yes,
   such a source the monitor does not read yet counts as „für Programme
   gesperrt" (maintainer, 04.12.2026; the petition sources of Kärnten,
   Salzburg and Tirol on `/datenlage`). Two readers already running stand

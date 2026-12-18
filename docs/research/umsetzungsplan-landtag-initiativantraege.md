@@ -20,7 +20,7 @@ nach der Einbringung gewinnt, in jedem Land mit Leser).
 | Salzburg | offen |
 | Oberösterreich | offen |
 | Wien | offen |
-| Kärnten | gebaut bis zu den Tests, abgeschaltet, bis das Land geantwortet hat (`robots.txt` sperrt Programme; `foundations.md`) |
+| Kärnten | gelesen 18.12.2026, kein Leser: ohne vorherige Anfrage erlaubt (Maintainer, `foundations.md`), aber das PDF der 42. Sitzung führt 14 Anträge „betreffend …", keinen mit einem Gesetzesentwurf, ohne Nummer und ohne Weg; ältere Listen verlinkt weder die Seite der Sitzungen noch die der Protokolle. Ein „Nicht im Monitor"-Satz statt Zeilen |
 | Tirol | nicht gebaut: der Landtag erlaubt keinen automatisierten Zugriff (15.12.2026) |
 | 4A Messung | offen, je Land nach seinem Leser |
 
@@ -48,6 +48,12 @@ nach der Einbringung gewinnt, in jedem Land mit Leser).
   des Landes (`laender/session.ts`, `SitePacer`). Zeilen unter
   „Eingebracht von: Klubs", unter „Entwurf: ohne" und „mit und ohne",
   Station „Landtag" bis zum Beschluss.
+- **Eine Seite je Antrag** (`lists.md`: „Every law gets a page; no row
+  links out"): die kleinste Detailseite im Gerüst aller Seiten
+  (`DetailPage`, Skill `detail-pages`), Kopf mit Art und Nummer, die
+  Zustandskarte, ein Rahmen mit Eingebracht, Klubs, Zuweisung, Stand und
+  dem Link zum Landtag; ein Antrag, der Gesetz wurde, leitet auf die Seite
+  seines Gesetzes (301).
 - **Was fehlt, wird gesagt:** ein Land ohne Leser, ein Register, das nicht
   antwortet, ein Antrag ohne lesbaren Stand (`shared/utils/gaps.ts`).
 - **Je Land mit Leser:** eine Fixture der Antwort (einmal über
@@ -78,9 +84,7 @@ nach der Einbringung gewinnt, in jedem Land mit Leser).
    (Filter „Art des Beschlusses") zu lesen ist.
 7. **Wien:** Infodat, Typ „Initiativantrag", Landtag; „Erledigung" am
    Vorgang.
-8. **Kärnten:** das PDF „Eingelangte Verhandlungsgegenstände" je Sitzung,
-   ohne Nummer und ohne Weg; gebaut bis zu den Tests, nicht eingeschaltet,
-   bis das Land auf die Frage nach der `robots.txt` geantwortet hat.
+8. **Kärnten:** kein Leser (Stand des Baus).
 
 ## 4A. Die Messung
 
