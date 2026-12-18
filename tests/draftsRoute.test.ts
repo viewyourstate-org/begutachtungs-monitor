@@ -78,6 +78,7 @@ beforeEach(() => {
   vi.stubGlobal('euMarkersForList', async () => null)
   vi.stubGlobal('namedInRvWithin', namedIndex)
   vi.stubGlobal('getAntraegeForGp', antraege)
+  vi.stubGlobal('getGegenstand', async (_gp: string, _ityp: string, inr: number) => ({ content: { description: inr === 684 ? 'Bericht und Antrag des Budgetausschusses über den Entwurf eines Bundesgesetzes' : null } }))
   antraege.mockResolvedValue([{ citation: '1162/A', moverClubs: ['NEOS', 'ÖVP', 'SPÖ'] }])
   stationMap.mockResolvedValue(CHAINS)
   namedIndex.mockResolvedValue(INDEX)
@@ -129,5 +130,27 @@ describe('the Klubs of the Antrag a draft\'s text came as', () => {
     antraege.mockResolvedValue(null)
     const answer = await (await handler())(request())
     expect(answer.items.find((i) => i.inr === 123)?.chain?.motionClubs).toBeNull()
+  })
+})
+
+/* A draft whose text came as a committee's motion names the committee (18.12.2026). */
+describe('the committee of the motion a draft\'s text came as', () => {
+  const VIA_COMMITTEE = draftSummary({ inr: 129, citation: '129/ME', active: false })
+  const chain: DraftChain = { station: 'bgbl', rvCitation: null, rvDate: null, bgblNumber: 'BGBl. I Nr. 1/2026', filingOpen: false, motionCitation: '684 d.B.', motionRoute: 'ausschussantrag' }
+  beforeEach(() => {
+    vi.stubGlobal('getDraftsForGp', async () => ({ items: [NAMED, LINKED, VIA_COMMITTEE] }))
+    stationMap.mockResolvedValue({ ...CHAINS, 129: chain })
+  })
+  it('reads it off the motion\'s record, and `q` finds the row by it', async () => {
+    const answer = await (await handler())(request())
+    expect(answer.items.find((i) => i.inr === 129)?.chain?.motionCommittee).toBe('Budgetausschuss')
+    expect((await (await handler())(request({ gp: 'XXVIII', q: 'Budgetausschuss' }))).items.map((i) => i.inr)).toEqual([129])
+  })
+  it('leaves it null where the record was not read', async () => {
+    // A record that fails: the budget folds it into null, as `withinBudget` does.
+    vi.stubGlobal('withinBudget', <T>(promise: Promise<T>) => promise.catch(() => null))
+    vi.stubGlobal('getGegenstand', async () => { throw new Error('down') })
+    const answer = await (await handler())(request())
+    expect(answer.items.find((i) => i.inr === 129)?.chain?.motionCommittee).toBeNull()
   })
 })

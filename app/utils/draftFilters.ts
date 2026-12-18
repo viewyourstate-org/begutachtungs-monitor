@@ -114,7 +114,15 @@ export const FACETS_DE = {
   },
   begutachtung: {
     label: 'Entwurf',
+    /** The value as a phrase: the closed panel's chip, the notes, the Methode. */
     options: { '': 'Mit und ohne Entwurf', mit: 'Mit Entwurf', ohne: 'Ohne Entwurf', unzugeordnet: 'Ohne zugeordneten Entwurf' } as Record<BegutachtungFilter, string>,
+    /**
+     * The select's own option texts (18.12.2026, maintainer): in the
+     * grammar of its neighbour „Eingebracht als: alle", so it reads as a
+     * question of its own. Only the select's; named in running text or as
+     * a chip the value keeps its phrase (`options`).
+     */
+    select: { '': 'Entwurf: mit und ohne', mit: 'Entwurf: mit', ohne: 'Entwurf: ohne', unzugeordnet: 'Entwurf: keiner zugeordnet' } as Record<BegutachtungFilter, string>,
   },
   weg: {
     /**
@@ -1179,7 +1187,7 @@ export function facetControlsFor(o: {
   weg: (FacetOption<RouteFilter> & { pressed: boolean; reason: string | null })[]
 } {
   const N = FACETS_DE.norm.options
-  const B = FACETS_DE.begutachtung.options
+  const B = FACETS_DE.begutachtung.select
   const norms = (['', 'gesetz', 'verordnung', 'staatsvertrag', 'andere'] as const)
     .filter((n) => n !== 'andere' || o.others || o.chosen.norm === 'andere')
   const begutachtungen = (['', 'mit', 'ohne', 'unzugeordnet'] as const)

@@ -14,7 +14,8 @@ import { chainCoverageOf, mayClaimOutcome } from '#shared/utils/draftStations'
 import { gpHasEnded } from '#shared/utils/gp'
 import { topicCounts } from '#shared/utils/topics'
 import { ministryFilterOptions, readListQuery, requirePlausibleGp } from '../../utils/http/params'
-import { dedupeDraftList, filterDraftList, motionClubsByCitation, sortDraftList, withMotionClubs } from '../../utils/parliament/draftList'
+import { dedupeDraftList, filterDraftList, motionClubsByCitation, sortDraftList, withMotionClubs, withMotionCommittee } from '../../utils/parliament/draftList'
+import { committeeOfDescription } from '../../utils/parliament/vorlageDetailAssembly'
 import { getCarryOverDrafts } from '../../utils/parliament/carryOver'
 import { meKey } from '../../utils/eu/euMapStore'
 import { readFristStartMap, withFristStart } from '../../utils/ris/fristStartService'
@@ -36,6 +37,18 @@ function namedChain(item: DraftSummary, chain: DraftChain | undefined, named: Re
   const n = named?.[item.inr]
   if (!n || !chain || item.active || chain.station !== 'begutachtung' || chain.rvCitation || chain.motionCitation) return chain
   return { ...chain, namedInRvCitation: n.rv.citation }
+}
+
+/** The committees of the committee's motions the period's chains name as a route, by citation; null where none was read. */
+async function committeesOfRoutes(gp: string, chains: Record<number, DraftChain> | null, budgetMs: number): Promise<ReadonlyMap<string, string | null>> {
+  const citations = [...new Set(Object.values(chains ?? {}).filter((c) => c.motionRoute === 'ausschussantrag' && c.motionCitation).map((c) => c.motionCitation!))]
+  const read = await Promise.all(citations.map(async (citation) => {
+    const inr = Number.parseInt(citation, 10)
+    if (!Number.isFinite(inr)) return [citation, null] as const
+    const detail = await withinBudget(getGegenstand(gp, 'I', inr), budgetMs)
+    return [citation, detail ? committeeOfDescription((detail.content as { description?: string | null } | null)?.description) : null] as const
+  }))
+  return new Map(read)
 }
 
 export default defineEventHandler(async (event): Promise<DraftsResponse> => {
@@ -115,6 +128,11 @@ export default defineEventHandler(async (event): Promise<DraftsResponse> => {
     withinBudget(getAntraegeForGp(gp), STATION_MAP_BUDGET_MS),
   ])
   const clubsOf = motionClubsByCitation(antraege)
+  /* THE COMMITTEE OF A COMMITTEE'S ROUTE (18.12.2026): the motion's own
+   * record, the leaf cache the laws' build and the motion's page read, for
+   * the few drafts whose chain names one (129/ME → 684 d.B.), under the
+   * map's brake; a record not read in time leaves the name null. */
+  const committeeOf = await committeesOfRoutes(gp, chains, STATION_MAP_BUDGET_MS)
 
   /* Folded before anything counts or filters: a draft two ressorts sent
    * jointly stands in list 81 twice, and the list showed it twice and
@@ -155,7 +173,7 @@ export default defineEventHandler(async (event): Promise<DraftsResponse> => {
    * und schwächste Behauptung; eine zweite Stationskarte zu bauen wäre für
    * die paar Zeilen ein kalter 35-Sekunden-Lauf. */
   const withChains = speakable
-    ? rows.map((item) => (item.gp === gp ? { ...item, chain: withMotionClubs(namedChain(item, chains[item.inr], named), clubsOf) } : item))
+    ? rows.map((item) => (item.gp === gp ? { ...item, chain: withMotionCommittee(withMotionClubs(namedChain(item, chains[item.inr], named), clubsOf), committeeOf) } : item))
     : rows
 
   const items = markers

@@ -38,7 +38,7 @@ import { getStationMapForGp } from '../parliament/stationMap'
 import { getBgblTeil1Year } from './bgblService'
 import { BGBL_AUTH_FROM, classifySkippedLaws, isLawOfPeriod, lawRowsOf, mentionDocuments, mentionsBegutachtung, refineByCommittee, refineByMention, yearsOfPeriod, type AusschussantragItem, type CarryingItem, type ParliamentItem } from './skippedLaws'
 import type { BgblRecord } from './bgblJoin'
-import { parentConsulted, relatedItemsOf, type VorlageContent } from '../parliament/vorlageDetailAssembly'
+import { committeeOfDescription, parentConsulted, relatedItemsOf, type VorlageContent } from '../parliament/vorlageDetailAssembly'
 import { mapDocuments, readCommitteeConsultation } from '../parliament/detailJson'
 import { stripHtmlToText } from '../parliament/htmlText'
 import { fetchDocument } from '../upstream/fetchDocument'
@@ -140,7 +140,9 @@ async function ausschussantraegeOf(gp: string, rows: readonly { inr: number; cit
           const parent = await getGegenstand(g, ityp, inr).then((d) => (d.content ?? {}) as VorlageContent, () => null)
           related.push(parent ? { gp: g, ityp, inr, consulted: parentConsulted(parent) } : { gp: g, ityp, inr })
         }
-        return { ...toItem(row), related }
+        // Which committee moved it, from the same record (18.12.2026): its row says so.
+        const committee = committeeOfDescription(content.description)
+        return { ...toItem(row), related, ...(committee ? { committee } : {}) }
       } catch {
         return { ...toItem(row), related: undefined }
       }

@@ -728,7 +728,7 @@ describe('„Art", „Entwurf" and the route (18.12.2026)', () => {
     it('offer one value per question, in the house form', () => {
       const c = controls(ALL_ARTS)
       expect(c.norm.map((o) => o.label)).toEqual(['Alle Arten', 'Gesetze', 'Verordnungen', 'Staatsverträge', 'Andere'])
-      expect(c.begutachtung.map((o) => o.label)).toEqual(['Mit und ohne Entwurf', 'Mit Entwurf', 'Ohne Entwurf', 'Ohne zugeordneten Entwurf'])
+      expect(c.begutachtung.map((o) => o.label)).toEqual(['Entwurf: mit und ohne', 'Entwurf: mit', 'Entwurf: ohne', 'Entwurf: keiner zugeordnet'])
       expect(c.weg.map((o) => [o.label, o.pressed, o.disabled])).toEqual([['Regierungsvorlage', false, false], ['Initiativantrag', false, false], ['Ausschussantrag', false, false]])
       // The route is one button in the grammar of „Themen" (18.12.2026), the same words on both levels.
       expect(FACETS_DE.weg.label).toBe('Eingebracht als')
@@ -745,7 +745,7 @@ describe('„Art", „Entwurf" and the route (18.12.2026)', () => {
     })
     it('disable a value with its reason after its label, and say the long reason as one note', () => {
       const c = controls(V({ begutachtung: 'ohne' }), { s: bgldOnly, landSelected: true })
-      expect(c.begutachtung.find((o) => o.value === 'ohne')).toEqual({ value: 'ohne', label: 'Ohne Entwurf – nur für Gesetze des Bundes und Salzburgs feststellbar', disabled: true })
+      expect(c.begutachtung.find((o) => o.value === 'ohne')).toEqual({ value: 'ohne', label: 'Entwurf: ohne – nur für Gesetze des Bundes und Salzburgs feststellbar', disabled: true })
       expect(c.norm.find((o) => o.value === 'staatsvertrag')).toEqual({ value: 'staatsvertrag', label: 'Staatsverträge – nur für den Bund', disabled: true })
       expect(c.norm.find((o) => o.value === 'gesetz')!.disabled).toBe(false)
       expect(facetUnavailableNote('Ohne Entwurf', 'Nur für Gesetze des Bundes und Salzburgs feststellbar'))

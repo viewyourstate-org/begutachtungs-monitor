@@ -324,6 +324,13 @@ describe('classifySkippedLaws — a law from a committee\'s motion (decision 2, 
     expect(classOf(buaInput({ ausschussantraege: [bua([])] }))[0]!.kind).toBe('none')
   })
 
+  it('carries the committee its record names onto the law\'s item, so the row says who moved it (18.12.2026)', () => {
+    const [c] = classifySkippedLaws(buaInput({ ausschussantraege: [{ ...bua(), committee: 'Budgetausschuss' }] }))
+    expect(c!.class).toMatchObject({ item: { kind: 'ausschussantrag', committee: 'Budgetausschuss' } })
+    const reach = { checkedThrough: null, unreadable: { drafts: new Set<number>(), motions: { initiativantrag: new Set<number>(), ausschussantrag: new Set<number>() } } }
+    expect(lawRowsOf([c!], 'XXVIII', reach as Parameters<typeof lawRowsOf>[2]).withoutDraft[0]!.item.committee).toBe('Budgetausschuss')
+  })
+
   it('says nothing where its „Bezug zu" parent was consulted', () => {
     // An Antrag in the route table (any share), or one with a part of a consulted text.
     expect(classOf(buaInput({ motionPaths: { XXVIII: { 42: { ...PATH_460, motion: { ...PATH_460.motion, inr: 14, citation: '14/A' } } } } }))[0])

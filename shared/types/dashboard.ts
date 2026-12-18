@@ -221,6 +221,13 @@ export interface LawWithoutBegutachtung {
     /** Who moved a motion of the Bundesrat (`VorlageDetail.variant`); absent
      *  on every other kind. */
     variant?: BundesratMotionVariant
+    /**
+     * The committee that moved a committee's own motion, in Parliament's own
+     * name for it („Verfassungsausschuss", `committeeOfDescription`,
+     * 18.12.2026); absent on every other kind and where the record did not
+     * say or was not read. The row says who brought it in.
+     */
+    committee?: string
     gp: string
     inr: number
     /** „253 d.B.", „408/A", „14 d.B.". */

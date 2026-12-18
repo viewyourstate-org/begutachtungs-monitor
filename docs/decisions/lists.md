@@ -515,6 +515,13 @@ filters and spans, the homepage and the site search. What an entry holds, and th
   „Initiativantrag – nur für die XXVI. bis XXVIII. GP erfasst", the rule
   for options). „Ministerium" is no longer dashed under „Ohne Entwurf":
   it is not drawn there (18.12.2026, „Ministerien" or „Klubs", below).
+- **The select „Entwurf" says its question in each option** (maintainer,
+  18.12.2026; `FACETS_DE.begutachtung.select`): „Entwurf: mit und ohne",
+  „Entwurf: mit", „Entwurf: ohne", „Entwurf: keiner zugeordnet", in the
+  grammar of its neighbour „Eingebracht als: alle"; „Mit und ohne
+  Entwurf" beside it did not read as a question of its own. Only the
+  select's own texts: named in running text or as a chip the value keeps
+  its phrase („Ohne Entwurf", `FACETS_DE.begutachtung.options`).
 - **The panel's order:** „Zeitraum", „Art" and „Entwurf" on the first
   line, the three that fix which rows exist; then „Eingebracht als: …",
   alone on its line, its tick boxes opening under it; then the chips
@@ -615,6 +622,19 @@ filters and spans, the homepage and the site search. What an entry holds, and th
     (755 d.B. wrote „des Ausschuss für Verkehr und Mobilität", read as
     meant). The words stand where a draft names its Ministerium
     (`EntryView.movers`).
+  - **A committee's motion names its committee on every row that is or
+    came as one** (maintainer, 18.12.2026; `committeeMovedByDe`): the open
+    motion's row as before („eingebracht vom Budgetausschuss"), the law
+    that came as one in the same words (`lawMoversDe`, from
+    `FederalLaw.item.committee`, which the laws' build reads off the
+    motion's record it reads already), and a draft whose text came as one
+    in its token, „als Ausschussantrag 684 d.B., eingebracht vom
+    Budgetausschuss" (`DraftChain.motionCommittee`, read by `/api/drafts`
+    from the motion's cached record under the station map's brake). In
+    Parliament's own name for it, from the record's „Bericht und Antrag
+    des …ausschusses" (`committeeOfDescription`); where the record does
+    not say or was not read in time, the row stands without it. The
+    search reads it as printed. No filter and no count by committee.
   - **A Ministerialentwurf whose text came as an Initiativantrag is that
     Antrag's row in every view** (maintainer, 18.12.2026). The row adds
     who moved the Antrag to the token it prints: „als Initiativantrag

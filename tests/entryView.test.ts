@@ -32,7 +32,7 @@ import {
 } from '../app/utils/entryView'
 import { draftRows } from '../shared/utils/draftOrder'
 import { DRAFT_ALIASES } from '../shared/utils/draftAliases'
-import { antragHaystack, draftHaystack, draftMatches, federalLawHaystack, risMatches, treatyHaystack } from '../shared/utils/searchHaystack'
+import { antragHaystack, draftHaystack, draftMatches, federalLawHaystack, openVorlageHaystack, risMatches, treatyHaystack } from '../shared/utils/searchHaystack'
 import { matchesQuery } from '../shared/utils/textMatch'
 import { draftSummary, risConsultation } from './helpers/builders'
 
@@ -564,6 +564,21 @@ describe('Zone 2 — Kennung', () => {
     expect(draftMatches(committee, '684 d.b.')).toBe(true)
     // An open draft's row names no route, so the search reads none.
     expect(draftMatches(draft({ active: true, chain }), '1162/a')).toBe(false)
+  })
+
+  /* The committee of a committee's motion (18.12.2026): a draft's token, a law's row and an open motion's search. */
+  it('names the committee of a committee\'s motion on the draft\'s token and the law\'s row, and finds both by it', () => {
+    const chain = { station: 'bgbl' as const, rvCitation: null, rvDate: null, bgblNumber: 'Bundesgesetzblatt I Nr. 1/2026', filingOpen: false, motionCitation: '684 d.B.', motionRoute: 'ausschussantrag' as const, motionCommittee: 'Budgetausschuss' }
+    const viaCommittee = draft({ active: false, chain })
+    expect(viewOfDraft(viaCommittee).note).toBe('als Ausschussantrag 684 d.B., eingebracht vom Budgetausschuss')
+    expect(draftMatches(viaCommittee, 'budgetausschuss')).toBe(true)
+    expect(viewOfDraft(draft({ active: false, chain: { ...chain, motionCommittee: null } })).note).toBe('als Ausschussantrag 684 d.B.')
+    const bua = law({ bgblNumber: 'BGBl. I Nr. 22/2026' })
+    const withCommittee = { ...bua, item: { ...bua.item, kind: 'ausschussantrag' as const, citation: '683 d.B.', committee: 'Verfassungsausschuss' } }
+    expect(viewOfLaw(withCommittee).movers).toBe('eingebracht vom Verfassungsausschuss')
+    expect(matchesQuery(federalLawHaystack(withCommittee), 'verfassungsausschuss')).toBe(true)
+    expect(viewOfLaw({ ...withCommittee, item: { ...withCommittee.item, committee: undefined } }).movers).toBeNull()
+    expect(matchesQuery(openVorlageHaystack({ title: 'X', citation: '683 d.B.', kind: 'ausschussantrag', committee: 'Verfassungsausschuss' }), 'verfassungsausschuss')).toBe(true)
   })
 
   /* Who moved the Antrag (18.12.2026): the row adds it to the token, in the

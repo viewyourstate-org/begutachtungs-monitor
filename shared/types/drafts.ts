@@ -221,6 +221,15 @@ export interface DraftChain {
    */
   motionClubs?: string[] | null
   /**
+   * The committee that moved the committee's motion `motionCitation` names
+   * (`motionRoute: 'ausschussantrag'`), in Parliament's own name for it
+   * (`committeeOfDescription`, 18.12.2026): the row says who brought it in.
+   * Set by `/api/drafts` from the motion's cached record under the station
+   * map's brake; null where it was not read in time or the record does not
+   * say.
+   */
+  motionCommittee?: string | null
+  /**
    * When the Nationalrat decided the Vorlage, ISO — the date of the stage
    * „Beschluss im Nationalrat" in the Vorlage's `phase` record
    * (`findHouseDecisionDate`). The `parlament` station's date, for the

@@ -72,6 +72,7 @@ import { vorlageOfParliamentUrl } from '#shared/utils/secondRound'
 import { ITEM_KIND_DE, itemCopyDe } from './itemKind'
 import { mergedDe } from '#shared/utils/miterledigung'
 import { LAW_ROUTE_DE } from '#shared/utils/lawRoutes'
+import { lawMoversDe } from '#shared/utils/searchHaystack'
 import { antragMoversDe, committeeMoverDe } from './movers'
 
 /**
@@ -853,6 +854,8 @@ export function viewOfLaw(law: FederalLaw): EntryView {
   return {
     key: federalLawRowKey(law),
     ...lawRowIdentity(law),
+    // Who moved a committee's motion (18.12.2026), as the open motion's row says it.
+    movers: lawMoversDe(law.item),
     // The row's class (10.11.2026): one note per row, never two.
     note: LAW_NOTE_DE[law.consultation],
     newLabel: stationNewLabel('bgbl', law.bgblDate),

@@ -31,6 +31,7 @@
 import type { AntragRow, DraftSummary, FederalLaw, RisConsultation, TreatyRow } from '../types'
 import { aliasHaystack } from './draftAliases'
 import { bgblShort } from './format'
+import { committeeMovedByDe } from './clubs'
 import { motionRouteNoteDe } from './motionPath'
 import { MAX_LIST_QUERY_CHARS, MAX_LIST_QUERY_TERMS } from './queryParams'
 import { matchesQuery, queryReadings } from './textMatch'
@@ -88,9 +89,14 @@ export function antragHaystack(a: Pick<AntragRow, 'title' | 'citation' | 'state'
   return `${a.title} ${a.citation}${topicsHaystack(a.topics)}${a.state === 'promulgated' ? printedBgbl(a.bgbl?.number) : ''}`
 }
 
-/** An open Vorlage's row (`viewOfVorlage`): title, citation and its topics as the row prints them (15.12.2026). */
-export function openVorlageHaystack(v: { title: string; citation: string; topics?: readonly string[] }): string {
-  return `${v.title} ${v.citation}${topicsHaystack(v.topics)}`
+/**
+ * An open Vorlage's row (`viewOfVorlage`): title, citation and its topics
+ * as the row prints them (15.12.2026), and a committee's motion its
+ * committee as printed („eingebracht vom Budgetausschuss", 18.12.2026).
+ */
+export function openVorlageHaystack(v: { title: string; citation: string; topics?: readonly string[]; kind?: string; committee?: string | null }): string {
+  const by = v.kind === 'ausschussantrag' ? ` ${committeeMovedByDe(v.committee)}` : ''
+  return `${v.title} ${v.citation}${topicsHaystack(v.topics)}${by}`
 }
 
 function topicsHaystack(topics: readonly string[] | undefined): string {
@@ -102,9 +108,19 @@ export function treatyHaystack(t: Pick<TreatyRow, 'title' | 'citation' | 'state'
   return `${t.title} ${t.citation}${t.state === 'promulgated' ? printedBgbl(t.bgbl?.number) : ''}`
 }
 
-/** A federal law's row (`viewOfLaw`): title, the item it came as, and its Kundmachung, which every such row prints. */
-export function federalLawHaystack(l: Pick<FederalLaw, 'title' | 'bgblNumber'> & { item: Pick<FederalLaw['item'], 'citation'> }): string {
-  return `${l.title} ${l.item.citation}${printedBgbl(l.bgblNumber)}`
+/**
+ * A federal law's row (`viewOfLaw`): title, the item it came as, its
+ * Kundmachung, which every such row prints, and the committee that moved
+ * a committee's motion where the row names it (`lawMoversDe`, 18.12.2026).
+ */
+export function federalLawHaystack(l: Pick<FederalLaw, 'title' | 'bgblNumber'> & { item: Pick<FederalLaw['item'], 'citation'> & Partial<Pick<FederalLaw['item'], 'kind' | 'committee'>> }): string {
+  const by = lawMoversDe(l.item)
+  return `${l.title} ${l.item.citation}${printedBgbl(l.bgblNumber)}${by ? ` ${by}` : ''}`
+}
+
+/** Who moved the item a law came as, as its row prints it: the committee of a committee's motion where known, else nothing. */
+export function lawMoversDe(item: Partial<Pick<FederalLaw['item'], 'kind' | 'committee'>>): string | null {
+  return item.kind === 'ausschussantrag' && item.committee ? committeeMovedByDe(item.committee) : null
 }
 
 /** The fields of a RIS record the search reads. */

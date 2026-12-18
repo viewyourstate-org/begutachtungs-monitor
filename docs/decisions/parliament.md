@@ -455,6 +455,16 @@ areas: `docs/decisions.md`.
   consulted** (`related-consulted`): a committee motion on a consulted
   Regierungsvorlage says that it refers to that Vorlage, whose draft went
   through Begutachtung, never that its text is the consulted one.
+- **The committee of a committee's own motion is read from the motion's
+  record** (18.12.2026, `committeeOfDescription`): „Bericht und Antrag des
+  Verfassungsausschusses über den Entwurf …" gives „Verfassungsausschuss",
+  the -es off the first word; any other shape gives nothing, never a
+  guess. The open motions' rows have read it since 17.12.2026; since
+  18.12.2026 the laws' build keeps it on a law's item
+  (`FederalLaw.item.committee`, from the record it reads for the motion's
+  „Bezug zu") and `/api/drafts` on a draft's chain
+  (`DraftChain.motionCommittee`). A committee is a body: no person is
+  named (`lists.md`, „Eingebracht von").
 - **A citation carries a prefix only where it is true and established**
   (RV, AB for a committee motion, IA). A Bundesrat motion is cited by its
   bare Beilage number („452 BlgNR 25. GP"): the BGBl and RIS file it under

@@ -200,3 +200,13 @@ export function withMotionClubs(chain: DraftChain | undefined, clubsOf: Readonly
   if (!chain?.motionCitation || chain.motionRoute === 'ausschussantrag') return chain
   return { ...chain, motionClubs: clubsOf?.get(chain.motionCitation) ?? null }
 }
+
+/**
+ * A chain with the committee of the committee's motion it names as its
+ * route (`DraftChain.motionCommittee`, 18.12.2026): only on that route;
+ * null where it was not read.
+ */
+export function withMotionCommittee(chain: DraftChain | undefined, committeeOf: ReadonlyMap<string, string | null>): DraftChain | undefined {
+  if (!chain?.motionCitation || chain.motionRoute !== 'ausschussantrag') return chain
+  return { ...chain, motionCommittee: committeeOf.get(chain.motionCitation) ?? null }
+}

@@ -115,6 +115,8 @@ export interface RelatedRef {
  */
 export interface AusschussantragItem extends ParliamentItem {
   related: readonly RelatedRef[] | undefined
+  /** The committee that moved it, from its record's description (`committeeOfDescription`, 18.12.2026); absent where not read. */
+  committee?: string
 }
 
 /**
@@ -200,6 +202,8 @@ export interface CarryingItem {
   citation: string
   /** Who moved a motion of the Bundesrat; absent on every other kind. */
   variant?: 'bundesrat' | 'drittel'
+  /** The committee that moved a committee's motion (18.12.2026); absent where not read. */
+  committee?: string
 }
 
 /**
@@ -407,7 +411,7 @@ function relatedReason(bua: AusschussantragItem, input: SkippedLawsInput, idx: C
  * zu" parent was consulted (`relatedReason`).
  */
 function classifyAusschussantrag(r: BgblRecord, bua: AusschussantragItem, input: SkippedLawsInput, idx: ConsultedIndex, maps: PeriodMaps): SkippedClass {
-  const carrying = { item: { kind: 'ausschussantrag' as const, inr: bua.inr, citation: bua.citation }, title: bua.title }
+  const carrying = { item: { kind: 'ausschussantrag' as const, inr: bua.inr, citation: bua.citation, ...(bua.committee ? { committee: bua.committee } : {}) }, title: bua.title }
   const exempt = budgetExemptReason(input.gp, [{ ityp: 'I', inr: bua.inr }], [r.kurztitel, r.titel, bua.title])
   if (exempt) return { kind: 'exempt', reason: exempt, ...carrying }
   const related = relatedReason(bua, input, idx, maps)
@@ -607,6 +611,7 @@ export function lawRowsOf(
     item: {
       kind: item.kind,
       ...(item.variant ? { variant: item.variant } : {}),
+      ...(item.committee ? { committee: item.committee } : {}),
       gp,
       inr: item.inr,
       citation: item.citation,

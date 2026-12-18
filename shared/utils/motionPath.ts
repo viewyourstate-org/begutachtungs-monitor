@@ -36,7 +36,7 @@
  */
 import type { MotionPath, DraftChain, MotionRoute } from '../types'
 import { ANTRAG_PATHS, ANTRAG_PATHS_MEASURED } from './antragPathTable'
-import { moversNoteDe } from './clubs'
+import { committeeMovedByDe, moversNoteDe } from './clubs'
 
 /** From this share of the draft's own Gesetzestext on, the draft took the Antrag route. */
 export const CARRIES_DRAFT_SHARE = 0.5
@@ -88,14 +88,17 @@ export function committeeRouteCitation(d: { active: boolean; chain?: Pick<DraftC
  * the row (`viewOfDraft`) and the search (`draftHaystack`), so a term finds
  * what the row prints.
  */
-export function motionRouteNoteDe(d: { active: boolean; chain?: Pick<DraftChain, 'motionCitation' | 'motionRoute' | 'motionClubs'> | null }): string | null {
+export function motionRouteNoteDe(d: { active: boolean; chain?: Pick<DraftChain, 'motionCitation' | 'motionRoute' | 'motionClubs' | 'motionCommittee'> | null }): string | null {
   const antrag = antragRouteCitation(d)
   if (antrag) {
     const movers = moversNoteDe(d.chain?.motionClubs ?? [])
     return `als Initiativantrag ${antrag}${movers ? `, ${movers}` : ''}`
   }
   const committee = committeeRouteCitation(d)
-  return committee ? `als Ausschussantrag ${committee}` : null
+  if (!committee) return null
+  // The committee as the open motion's row names it (18.12.2026, `committeeMovedByDe`).
+  const by = d.chain?.motionCommittee
+  return `als Ausschussantrag ${committee}${by ? `, ${committeeMovedByDe(by)}` : ''}`
 }
 
 /** The route's word: „Initiativantrag" or „Ausschussantrag" (`MotionPath.route`). */
