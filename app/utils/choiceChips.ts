@@ -8,6 +8,8 @@
 export interface ChoiceOption {
   value: string
   label: string
+  /** A second line under the label, muted: what the option holds in other words („Klubs" → „Initiativanträge", 18.12.2026). */
+  hint?: string
   /** A count after the label (the homepage's topics until 10.12.2026). */
   count?: number
   /** Why this option cannot apply here: it stands disabled and says it after its label. */

@@ -519,7 +519,12 @@ filters and spans, the homepage and the site search. What an entry holds, and th
   always written out („Eingebracht von: alle", „… Klubs", „… Klubs und
   Ausschüsse", „… Ministerien, Klubs und Ausschüsse", never „2 gewählt",
   the label wrapping inside the button rather than cut), the kinds as
-  tick boxes below it; several mean either, none narrows nothing.
+  tick boxes below it; several mean either, none narrows nothing. Each
+  tick box names its documents on a muted second line (maintainer,
+  18.12.2026: a reader looks for Initiativanträge, not for Klubs;
+  `FACETS_DE.weg.hints`): „Ministerialentwürfe, Regierungsvorlagen",
+  „Initiativanträge", „Ausschussanträge", on a Land's list „Regierungsvorlagen" for „Ministerien". Not the route words as labels: a draft in
+  Begutachtung has not been brought in as anything yet.
   „Ministerien" holds what comes from the government's side: every
   Ministerialentwurf and RIS draft, whatever became of it, an open
   Regierungsvorlage without a draft, a law that came as one, a treaty.

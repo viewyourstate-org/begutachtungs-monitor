@@ -101,7 +101,9 @@ function toggle(value: string): void {
            word. `ToggleChip` itself stays `shrink-0` for every other chip.
            A disabled option says its reason after its label, in text,
            read once: by `ToggleChip`'s own text while it is disabled, by
-           this text while a ticked one stays pressable to untick. -->
+           this text while a ticked one stays pressable to untick. A hint
+           (18.12.2026, „Eingebracht von") is a muted second line: what the
+           option holds in other words, „Klubs" over „Initiativanträge". -->
       <ToggleChip
         v-for="o in props.options"
         :key="o.value"
@@ -110,7 +112,7 @@ function toggle(value: string): void {
         class="max-w-full shrink text-left"
         @toggle="toggle(o.value)"
       >
-        <span class="min-w-0">{{ o.label }}<span v-if="o.reason" :aria-hidden="chosen.includes(o.value) ? undefined : 'true'"> – {{ o.reason }}</span><template v-if="o.count !== undefined">&nbsp;<span class="tabular-nums">{{ formatNumberDe(o.count) }}</span></template></span>
+        <span class="min-w-0"><span>{{ o.label }}<span v-if="o.reason" :aria-hidden="chosen.includes(o.value) ? undefined : 'true'"> – {{ o.reason }}</span><template v-if="o.count !== undefined">&nbsp;<span class="tabular-nums">{{ formatNumberDe(o.count) }}</span></template></span><span v-if="o.hint" class="block text-xs font-normal text-ink-muted"><span class="sr-only">, </span>{{ o.hint }}</span></span>
       </ToggleChip>
     </div>
   </div>

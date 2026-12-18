@@ -149,6 +149,16 @@ export const FACETS_DE = {
      */
     label: 'Eingebracht von',
     options: { ministerien: 'Ministerien', klubs: 'Klubs', ausschuesse: 'Ausschüsse' } as Record<RouteFilter, string>,
+    /**
+     * The tick box's second line (18.12.2026, maintainer): the documents a
+     * kind holds, so a reader looking for Initiativanträge finds them by
+     * that word. Where „Ausschüsse" stands the Bund is in view; on a Land's
+     * list (only under „Ohne Entwurf") a kind holds no drafts.
+     */
+    hints: {
+      bund: { ministerien: 'Ministerialentwürfe, Regierungsvorlagen', klubs: 'Initiativanträge', ausschuesse: 'Ausschussanträge' } as Record<RouteFilter, string>,
+      land: { ministerien: 'Regierungsvorlagen', klubs: 'Initiativanträge', ausschuesse: 'Ausschussanträge' } as Record<RouteFilter, string>,
+    },
   },
   /** Why a value cannot apply, in the short words a label carries after its name. */
   reasons: {
@@ -1252,7 +1262,7 @@ export function facetControlsFor(o: {
 }): {
   norm: FacetOption<NormFilter>[]
   begutachtung: FacetOption<BegutachtungFilter>[]
-  weg: (FacetOption<RouteFilter> & { pressed: boolean; reason: string | null })[]
+  weg: (FacetOption<RouteFilter> & { pressed: boolean; reason: string | null; hint: string })[]
 } {
   const N = FACETS_DE.norm.options
   const B = FACETS_DE.begutachtung.select
@@ -1265,7 +1275,8 @@ export function facetControlsFor(o: {
     begutachtung: o.standing.begutachtung ? begutachtungen.map((b) => facetOption(b, B[b], o.reasons.begutachtung[b])) : [],
     weg: o.standing.weg.map((r) => {
       const reason = o.reasons.weg[r] ?? null
-      return { ...facetOption(r, FACETS_DE.weg.options[r], null), disabled: !!reason, pressed: o.chosen.weg.includes(r), reason }
+      const hint = FACETS_DE.weg.hints[o.standing.weg.includes('ausschuesse') ? 'bund' : 'land'][r]
+      return { ...facetOption(r, FACETS_DE.weg.options[r], null), disabled: !!reason, pressed: o.chosen.weg.includes(r), reason, hint }
     }),
   }
 }

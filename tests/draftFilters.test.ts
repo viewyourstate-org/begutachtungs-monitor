@@ -732,6 +732,9 @@ describe('„Art", „Entwurf" and the route (18.12.2026)', () => {
       expect(c.norm.map((o) => o.label)).toEqual(['Alle Arten', 'Gesetze', 'Verordnungen', 'Staatsverträge', 'Andere'])
       expect(c.begutachtung.map((o) => o.label)).toEqual(['Entwurf: mit und ohne', 'Entwurf: mit', 'Entwurf: ohne', 'Entwurf: keiner zugeordnet'])
       expect(c.weg.map((o) => [o.label, o.pressed, o.disabled])).toEqual([['Ministerien', false, false], ['Klubs', false, false], ['Ausschüsse', false, false]])
+      // Each kind names its documents on a second line (18.12.2026): Initiativanträge are found by that word.
+      expect(c.weg.map((o) => o.hint)).toEqual(['Ministerialentwürfe, Regierungsvorlagen', 'Initiativanträge', 'Ausschussanträge'])
+      expect(controls({ ...ALL_ARTS, begutachtung: 'ohne' }, { s: sbgOnly }).weg.map((o) => o.hint)).toEqual(['Regierungsvorlagen', 'Initiativanträge'])
       // The route is one button in the grammar of „Themen" (18.12.2026), the same words on both levels.
       expect(FACETS_DE.weg.label).toBe('Eingebracht von')
       expect(routeButtonLabelDe([])).toBe('Eingebracht von: alle')
