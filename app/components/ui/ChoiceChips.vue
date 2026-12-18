@@ -16,7 +16,10 @@ import type { ChoiceOption } from '~/utils/choiceChips'
  *    rule on its left; several ticked mean OR, none narrows nothing, so
  *    there is no „alle" chip and no select-all;
  *  - an option that cannot apply stands disabled and names its short
- *    reason after its label, in text (the house rule for options);
+ *    reason after its label, in text (the house rule for options); one that
+ *    is ticked stays pressable, so a choice a link brought can always be
+ *    taken back here (18.12.2026), and once unticked it is the disabled
+ *    option;
  *  - unavailable as a whole, the button is dashed with its reason and opens
  *    nothing.
  *
@@ -98,16 +101,18 @@ function toggle(value: string): void {
            ran out of the box at 320 px, cut off at its edge. It shrinks to
            the line and its name wraps; the count keeps to the name's last
            word. `ToggleChip` itself stays `shrink-0` for every other chip.
-           A disabled option says its reason after its label, in text. -->
+           A disabled option says its reason after its label, in text,
+           read once: by `ToggleChip`'s own text while it is disabled, by
+           this text while a ticked one stays pressable to untick. -->
       <ToggleChip
         v-for="o in props.options"
         :key="o.value"
         :pressed="chosen.includes(o.value)"
-        :unavailable="o.reason ?? null"
+        :unavailable="chosen.includes(o.value) ? null : (o.reason ?? null)"
         class="max-w-full shrink text-left"
         @toggle="toggle(o.value)"
       >
-        <span class="min-w-0">{{ o.label }}<span v-if="o.reason" aria-hidden="true"> – {{ o.reason }}</span><template v-if="o.count !== undefined">&nbsp;<span class="tabular-nums">{{ formatNumberDe(o.count) }}</span></template></span>
+        <span class="min-w-0">{{ o.label }}<span v-if="o.reason" :aria-hidden="chosen.includes(o.value) ? undefined : 'true'"> – {{ o.reason }}</span><template v-if="o.count !== undefined">&nbsp;<span class="tabular-nums">{{ formatNumberDe(o.count) }}</span></template></span>
       </ToggleChip>
     </div>
   </div>
