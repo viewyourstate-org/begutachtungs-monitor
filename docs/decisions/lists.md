@@ -186,8 +186,15 @@ filters and spans, the homepage and the site search. What an entry holds, and th
   Parliament's stations of „Stellung nehmen" on `/bund` are two lists
   (11.12.2026, maintainer's decision), the first rows of „Regierungsvorlage" and of
   „Parlament" under „Stellungnahme möglich", each linking its tab alone
-  (`parlamentTabPreview`, by the list's own steps `openVorlagenAtStations`
-  and `antraegeAtStations`). Until then one door row, „Derzeit möglich",
+  (`parlamentTabPreview`, by the list's own steps). Since 18.12.2026
+  (maintainer's decision) „Parlament" previews the Vorlagen the Nationalrat
+  has already debated: the tab narrowed to the route „Regierungsvorlage"
+  (`status=open&station=parlament&weg=regierungsvorlage`,
+  `PARLAMENT_TAB_VIEW`, „Alle Vorlagen unter „Parlament“"), because its three
+  rows were the same Anträge the block „Offene Anträge" below shows; the
+  motions stand there. Measured that day: 26 Gesetzesentwürfe under the
+  narrowed link, 1 Ausschussantrag and 103 Initiativanträge under „Offene
+  Anträge", together the 130 open rows of the tab, none in neither. Until then one door row, „Derzeit möglich",
   opened „Parlament" alone (118 rows, 107 of them Initiativanträge), and
   the 34 under „Regierungsvorlage" stood behind the list's pointer to the
   other tab. Neither link carries a number: the
@@ -652,24 +659,20 @@ filters and spans, the homepage and the site search. What an entry holds, and th
     one that matches nothing shows the list's ordinary empty state. An
     Antrag's own row carries no Ministerium and no EU fact and steps back
     under either. No other rule ties it to another control. The
-    full text does not run under a set: the Anträge are not in RIS.
-  - **The governing Klubs are `/bund`'s alone** (`shared/utils/governingKlubs.ts`,
-    from the Bundeskanzleramt's „Regierungen seit 1945", read 17.12.2026):
-    XXVII GRÜNE and ÖVP from 07.01.2020, XXVIII GRÜNE and ÖVP to 02.03.2025,
-    NEOS, ÖVP and SPÖ from 03.03.2025. They choose only which set `/bund`'s
-    block „Offene Anträge von NEOS, ÖVP und SPÖ und der Ausschüsse" collects
-    and its link sets: `status=open&weg=initiativantrag&weg=ausschussantrag&eingebracht=<their set>`,
-    the period's last government for every Antrag of the period (measured
-    17.12.2026: 65 of exactly NEOS, ÖVP and SPÖ, 3 of part of them, all
-    before 03.03.2025, 10 with other Klubs). The block's rows are the first
-    rows of that list, by the list's steps (`openMotionsPreview`, the drafts
-    a committee's motion carries included). Where the table holds no Klubs
-    for the running period, the block keeps the committees' motions,
-    links `status=open&weg=ausschussantrag` and says first „Nicht im
-    Monitor: welche Klubs in dieser Gesetzgebungsperiode die
-    Bundesregierung bilden; ihre Initiativanträge stehen deshalb nicht
-    hier."; `tests/movers.test.ts` fails once the running period has no
-    entry.
+    full text does not run under a set: most of its rows, the Anträge, are
+    not in RIS, and a hit could not be told apart by its Klubs; the drafts
+    that stand under a set by their Antrag (above) are in RIS, but are
+    found through the list's own search.
+  - **`/bund`'s block „Offene Anträge" names no government and selects by
+    none** (maintainer's decision, 18.12.2026; `BUND_BLOCKS_DE.motions`,
+    `openMotionsPreview`). It holds every open Initiativantrag and every
+    open committee's motion, where a text can still be filed on in
+    Parliament: the first rows of the list its link opens,
+    `status=open&weg=initiativantrag&weg=ausschussantrag`, no set of
+    „Eingebracht von", no number, the drafts a motion carries included as
+    that motion's rows. Its note: „Initiativanträge und Anträge der
+    Ausschüsse, zu denen jetzt eine Stellungnahme möglich ist. …". Measured
+    that day: 1 Ausschussantrag and 103 Initiativanträge.
 
 ## The span select
 
@@ -1058,6 +1061,18 @@ filters and spans, the homepage and the site search. What an entry holds, and th
     may show the groups' counts as links, with Enter opening the page.
 
 ## Rejected alternatives
+
+- **`/bund`'s block of open motions by the governing Klubs** (17. to
+  18.12.2026): „Offene Anträge von NEOS, ÖVP und SPÖ und der Ausschüsse",
+  the Initiativanträge of exactly the governing Klubs' set, chosen from a
+  hand-kept table of governments per period (`governingKlubs.ts`, from the
+  Bundeskanzleramt's „Regierungen seit 1945"), with a sentence naming the
+  source and, where the table held no Klubs, „Nicht im Monitor: welche
+  Klubs in dieser Gesetzgebungsperiode die Bundesregierung bilden; …". The
+  monitor picked parties by who governs, which `framing.md` rules out („A
+  Klub is never derived from a minister, a ministry or a coalition"), and
+  it needed a table someone had to keep. The block stays, for all open
+  Anträge.
 
 - **„Eingebracht von" and „Ministerium" or „Setzt EU-Recht um" blocking
   each other** (17. to 18.12.2026). Beside a Ministerium or the EU value

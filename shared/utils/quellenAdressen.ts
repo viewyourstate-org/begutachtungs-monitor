@@ -113,9 +113,3 @@ export const PARLAMENT_PETITIONEN: SourceAddress = { label: 'parlament.gv.at', h
  * EP's legal notice forbids circumventing technical measures. The source
  * is the portal's list of petitions, the address the memo names. */
 export const EP_PETITIONEN: SourceAddress = { label: 'europarl.europa.eu', href: 'https://www.europarl.europa.eu/petitions/en/show-petitions' }
-
-/* The Bundeskanzleramt's list of governments since 1945, read 17.12.2026:
- * the source of the governing Klubs per period
- * (`shared/utils/governingKlubs.ts`), which `/bund`'s block of open
- * motions names (18.12.2026). The label is the page's own title. */
-export const BKA_REGIERUNGEN: SourceAddress = { label: 'Regierungen seit 1945', href: 'https://www.bundeskanzleramt.gv.at/bundeskanzleramt/geschichte/regierungen-seit-1945.html' }

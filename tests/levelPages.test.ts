@@ -4,7 +4,6 @@ import { LAENDER_COUNT_GAP_DE } from '../app/utils/draftListCopy'
 import type {
   AnliegenListResponse,
   AnliegenRow,
-  AntragRow,
   DraftSummary,
   EciOpenRow,
   EuBuergerinitiativenResponse,
@@ -17,7 +16,7 @@ import type {
   LandSourceState,
   OpenVorlage,
 } from '../shared/types'
-import { antragRow, compareRowsByFrist, draftRows, meRow, risRow } from '../shared/utils/draftOrder'
+import { compareRowsByFrist, draftRows, meRow, risRow } from '../shared/utils/draftOrder'
 import { EU_PAGE_TITLE_DE } from '../shared/utils/eu'
 import { formatDateDe } from '../shared/utils/format'
 import { GAP_LEAD_DE } from '../shared/utils/gaps'
@@ -33,7 +32,7 @@ import {
   SITE_LEVELS,
 } from '../shared/utils/levelPaths'
 import { anliegenOpenCount } from '../app/utils/anliegenView'
-import { ALL_ARTS, antraegeAtStations, openVorlagenAtStations } from '../app/utils/draftFilters'
+import { openVorlagenAtStations, viewAdmitsMinisterialentwurf } from '../app/utils/draftFilters'
 import { landChoiceAnswerOf } from '../app/utils/landChoice'
 import { euFensterView } from '../app/utils/euFenster'
 import { euUmsetzungRunningCount, euUmsetzungView } from '../app/utils/euUmsetzung'
@@ -67,6 +66,7 @@ import {
   laenderOpenTotal,
   levelCountOf,
   parlamentTabPreview,
+  PARLAMENT_TAB_VIEW,
   previewBoxState,
   previewTotal,
   type ParlamentSources,
@@ -172,7 +172,13 @@ describe('the pages\' words', () => {
     // Where a Stellungnahme in Parliament goes, never what it achieves (framing.md).
     expect(BUND_BLOCKS_DE.stellung.note).toMatch(/Dort gehen freigegebene Stellungnahmen an die parlamentarischen Klubs\. Eine veröffentlichte Frist gibt es dafür nicht/)
     expect(P.tabs.rv).toMatchObject({ heading: 'Regierungsvorlage', to: `${BUND_DRAFTS_PATH}?status=open&station=rv` })
-    expect(P.tabs.parlament).toMatchObject({ heading: 'Parlament', to: `${BUND_DRAFTS_PATH}?status=open&station=parlament` })
+    // „Parlament" narrowed to the Vorlagen (18.12.2026): the motions are „Offene Anträge"'s.
+    expect(P.tabs.parlament).toMatchObject({
+      heading: 'Parlament',
+      to: `${BUND_DRAFTS_PATH}?status=open&station=parlament&weg=regierungsvorlage`,
+      noun: 'Vorlagen unter „Parlament“',
+      note: 'Vorlagen, die der Nationalrat schon im Plenum behandelt hat.',
+    })
   })
 
   it('write no host name and spell „Paragraph", never „Paragraf"', () => {
@@ -330,7 +336,7 @@ describe('the three pages', () => {
       expect(source, level).not.toMatch(/heading-level="5"/)
       const nested = [...source.matchAll(/heading-level="4"/g)].length
       const subHeadings = [...source.matchAll(/:level="3"/g)].length
-      // Five since 17.12.2026: „Offene Anträge von … und der Ausschüsse" in „Stellung nehmen".
+      // Five since 17.12.2026: „Offene Anträge" in „Stellung nehmen".
       expect(nested, level).toBe(level === 'bund' ? 5 : 0)
       expect(subHeadings, level).toBe(level === 'bund' ? 5 : 0)
     }
@@ -529,28 +535,22 @@ describe('„Stellung nehmen im Parlament": a tab\'s first rows (11.12.2026)', (
     consultation: { kind: 'none' },
     ...over,
   })
-  const antrag = (inr: number, over: Partial<AntragRow> = {}): AntragRow => ({
-    gp: 'XXVIII', inr, citation: `${inr}/A`, title: `Antrag ${inr}`, date: '2026-11-02',
-    parliamentUrl: `https://www.parlament.gv.at/gegenstand/XXVIII/A/${inr}`, state: 'open', bgbl: null, mergedWith: null, statementCount: 0, statementCountState: 'ok', moverClubs: ['NEOS', 'ÖVP', 'SPÖ'], ...over,
-  })
   const sources = (over: Partial<ParlamentSources> = {}): ParlamentSources => ({
     me: { state: 'ready', data: meAtTabOf({ items: [], topicsAvailable: true }) },
     vorlagen: { state: 'ready', data: vorlagenAtTabsOf({ items: [], unread: 0 }) },
-    antraege: { state: 'ready', data: { gp: 'XXVIII', items: [], notes: [] } },
     ...over,
   })
 
-  it('files each row under its own tab: a Vorlage by its station, a motion and an Initiativantrag at „Parlament"', () => {
+  it('files each row under its own tab, and „Parlament" holds the Vorlagen alone: the motions are „Offene Anträge"\'s (18.12.2026)', () => {
     const s = sources({
       vorlagen: { state: 'ready', data: vorlagenAtTabsOf({ unread: 0, items: [
         vorlage('1 d.B.'),
         vorlage('2 d.B.', { station: 'parlament' }),
         vorlage('3 d.B.', { kind: 'ausschussantrag' }),
       ] }) },
-      antraege: { state: 'ready', data: { gp: 'XXVIII', items: [antrag(7)], notes: [] } },
     })
     expect(parlamentTabPreview('rv', s).rows.map((r) => r.citation)).toEqual(['1 d.B.'])
-    expect(parlamentTabPreview('parlament', s).rows.map((r) => r.citation).sort()).toEqual(['2 d.B.', '3 d.B.', '7/A'])
+    expect(parlamentTabPreview('parlament', s).rows.map((r) => r.citation)).toEqual(['2 d.B.'])
   })
 
   it('shows a Vorlage with a draft behind it as that draft\'s row only, as the list does', () => {
@@ -575,16 +575,16 @@ describe('„Stellung nehmen im Parlament": a tab\'s first rows (11.12.2026)', (
     const me = draftSummary({ inr: 50, citation: '50/ME', active: false, deadline: '2026-06-01', chain: { station: 'rv', rvCitation: '900 d.B.', rvDate: '2026-12-17', bgblNumber: null, filingOpen: true } })
     const older = ['2026-11-01', '2026-10-15', '2026-10-01'].map((date, i) => vorlage(`${i + 1} d.B.`, { date }))
     const p = parlamentTabPreview('rv', sources({
-      me: { state: 'ready', data: meAtTabOf({ items: [me], topicsAvailable: true }, 'rv') },
+      me: { state: 'ready', data: meAtTabOf({ items: [me], topicsAvailable: true }, undefined, 'rv') },
       vorlagen: { state: 'ready', data: vorlagenAtTabsOf({ unread: 0, items: older }) },
     }))
     expect(p.rows.map((r) => r.citation)).toEqual(['50/ME', '1 d.B.', '2 d.B.'])
   })
 
-  it('waits for every source of the tab, and „Regierungsvorlage" not for the Initiativanträge', () => {
-    const s = sources({ antraege: { state: 'loading', data: null } })
+  it('waits for every source of the tab', () => {
+    const s = sources({ vorlagen: { state: 'loading', data: null } })
     expect(parlamentTabPreview('parlament', s).box).toEqual({ loading: BUND_BLOCKS_DE.parlament.loading })
-    expect(parlamentTabPreview('rv', s).box).toBeNull()
+    expect(parlamentTabPreview('rv', s).box).toEqual({ loading: BUND_BLOCKS_DE.parlament.loading })
   })
 
   it('says a true zero in words, and none while a gap stands', () => {
@@ -592,8 +592,6 @@ describe('„Stellung nehmen im Parlament": a tab\'s first rows (11.12.2026)', (
     const unread = parlamentTabPreview('rv', sources({ vorlagen: { state: 'ready', data: vorlagenAtTabsOf({ items: [], unread: 3 }) } }))
     expect(unread.empty).toBeNull()
     expect(unread.notes).toEqual([`${GAP_LEAD_DE.unavailable}: ob eine Stellungnahme möglich ist, bei 3 Vorlagen.`])
-    const antragGap = parlamentTabPreview('parlament', sources({ antraege: { state: 'ready', data: { gp: 'XXVIII', items: [], notes: ['Lücke.'] } } }))
-    expect(antragGap).toMatchObject({ empty: null, notes: ['Lücke.'] })
   })
 
   it('says a failed source beside the others\' rows, and in the rows\' place where there are none', () => {
@@ -641,39 +639,38 @@ describe('what a page keeps of a list: the rows it shows, unchanged (11.12.2026)
     expect(kept.ranked.items).toHaveLength(LEVEL_PREVIEW_ROWS)
   })
 
-  it('shows each Parliament tab with the rows of the uncut sources', () => {
+  it('shows each Parliament tab with the rows of the uncut sources, under the tab\'s view', () => {
     const vorlage = (citation: string, date: string, over: Partial<OpenVorlage> = {}): OpenVorlage => ({
       kind: 'regierungsvorlage', citation, title: `Vorlage ${citation}`, date,
       parliamentUrl: 'https://www.parlament.gv.at/gegenstand/XXVIII/I/1', statementCount: 0, station: 'rv', consultation: { kind: 'none' }, ...over,
     })
-    const antrag = (inr: number, date: string): AntragRow => ({
-      gp: 'XXVIII', inr, citation: `${inr}/A`, title: `Antrag ${inr}`, date,
-      parliamentUrl: `https://www.parlament.gv.at/gegenstand/XXVIII/A/${inr}`, state: 'open', bgbl: null, mergedWith: null,
-      statementCount: 0, statementCountState: 'ok', moverClubs: null,
-    })
-    // A closed draft whose text went on as the newest Antrag: the tab lists it once, as the draft.
-    const named = draftSummary({ inr: 9, title: 'Z', active: false, deadline: '2026-11-01', chain: { motionCitation: '107/A' } as DraftSummary['chain'] })
-    const me = [named, ...[1, 2, 3, 4].map((inr) => draftSummary({ inr, title: `M${inr}`, active: false, deadline: `2026-10-0${inr}` }))]
+    // A closed draft whose text went on as an Antrag: „Offene Anträge"'s row, under no route „Regierungsvorlage".
+    const named = draftSummary({ inr: 9, citation: '9/ME', title: 'Z', active: false, deadline: '2026-11-01', chain: { motionCitation: '107/A' } as DraftSummary['chain'] })
+    const viaRv = (inr: number) => draftSummary({ inr, citation: `${inr}/ME`, title: `M${inr}`, active: false, deadline: `2026-10-0${inr}`, chain: { rvCitation: `${inr}0 d.B.` } as DraftSummary['chain'] })
+    const me = [named, viaRv(1), viaRv(2), viaRv(3), draftSummary({ inr: 4, title: 'M4', active: false, deadline: '2026-10-04' })]
     const vorlagen = [
       vorlage('1 d.B.', '2026-12-01'), vorlage('2 d.B.', '2026-12-05'), vorlage('3 d.B.', '2026-11-20'), vorlage('4 d.B.', '2026-12-09'),
-      vorlage('5 d.B.', '2026-12-08', { station: 'parlament' }), vorlage('6 d.B.', '2026-12-07', { kind: 'ausschussantrag' }),
+      vorlage('5 d.B.', '2026-12-08', { station: 'parlament' }), vorlage('6 d.B.', '2026-12-07', { kind: 'ausschussantrag', station: 'parlament' }),
     ]
-    const antraege = [antrag(107, '2026-12-10'), antrag(101, '2026-12-06'), antrag(102, '2026-11-30'), antrag(103, '2026-12-04')]
-    const uncut = (tab: 'rv' | 'parlament') => [
-      ...draftRows(me, [], openVorlagenAtStations(vorlagen, [tab], ALL_ARTS)),
-      ...(tab === 'parlament' ? antraegeAtStations(antraege, [tab], 'open', me).map((a) => antragRow(a)) : []),
-    ].sort((a, b) => compareRowsByFrist(a, b)).slice(0, LEVEL_PREVIEW_ROWS).map((r) => r.key)
-    const kept: ParlamentSources = {
-      me: { state: 'ready', data: meAtTabOf({ items: me, topicsAvailable: true }) },
-      vorlagen: { state: 'ready', data: vorlagenAtTabsOf({ items: vorlagen, unread: 0 }) },
-      antraege: { state: 'ready', data: { gp: 'XXVIII', items: antraege, notes: [] } },
-    }
-    expect(kept.me.data!.items).toHaveLength(LEVEL_PREVIEW_ROWS)
-    expect(kept.me.data!.topics.named).toEqual(['107/A'])
+    const uncut = (tab: 'rv' | 'parlament') => draftRows(
+      me.filter((d) => viewAdmitsMinisterialentwurf(PARLAMENT_TAB_VIEW[tab], d)),
+      [],
+      openVorlagenAtStations(vorlagen, [tab], PARLAMENT_TAB_VIEW[tab]),
+    ).sort((a, b) => compareRowsByFrist(a, b)).slice(0, LEVEL_PREVIEW_ROWS).map((r) => r.key)
     for (const tab of ['rv', 'parlament'] as const) {
+      const kept: ParlamentSources = {
+        me: { state: 'ready', data: meAtTabOf({ items: me, topicsAvailable: true }, PARLAMENT_TAB_VIEW[tab]) },
+        vorlagen: { state: 'ready', data: vorlagenAtTabsOf({ items: vorlagen, unread: 0 }) },
+      }
+      expect(kept.me.data!.topics.named).toEqual(['107/A'])
       expect(parlamentTabPreview(tab, kept).rows.map((r) => r.key), tab).toEqual(uncut(tab))
     }
-    expect(parlamentTabPreview('parlament', kept).rows.map((r) => r.citation)).not.toContain('107/A')
+    const parlament = parlamentTabPreview('parlament', {
+      me: { state: 'ready', data: meAtTabOf({ items: me, topicsAvailable: true }, PARLAMENT_TAB_VIEW.parlament) },
+      vorlagen: { state: 'ready', data: vorlagenAtTabsOf({ items: vorlagen, unread: 0 }) },
+    }).rows.map((r) => r.citation)
+    expect(parlament).not.toContain(named.citation)
+    expect(parlament).not.toContain('6 d.B.')
   })
 
   it('shows the Länder\'s box, its number and the choice\'s numbers as of the whole answer', () => {

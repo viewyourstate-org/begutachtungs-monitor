@@ -1,17 +1,13 @@
 /**
  * „Eingebracht von" (17.12.2026; Klubs only since 18.12.2026): the Klubs
- * read off list 101's Betreff, the governing Klubs as configuration per
- * period (read by `/bund` alone), the select's options and what each value
+ * read off list 101's Betreff, the select's options and what each value
  * admits, its tie to the route „Initiativantrag", the count line, the
- * address, and `/bund`'s preview of open motions.
+ * address, and `/bund`'s „Offene Anträge".
  */
 import { describe, expect, it } from 'vitest'
 import type { AntragRow, DraftSummary, OpenVorlage } from '../shared/types'
 import { clubsOfBetreff, mapAntragRow, withoutClubs } from '../server/utils/parliament/list101'
-import { GOVERNING_KLUBS, governingGpOf, governingKlubsOf, type GoverningSpan } from '../shared/utils/governingKlubs'
 import { KLUB_NAMES } from '../shared/utils/clubs'
-import { GP_STARTS, gpOfDay } from '../shared/utils/gp'
-import { todayIso } from '../shared/utils/format'
 import {
   antragMoversDe,
   antragMoversGapDe,
@@ -65,41 +61,6 @@ describe('clubsOfBetreff — the movers list 101 appends', () => {
     const mapped = mapAntragRow(row)
     expect(mapped.title).toBe('Fortpflanzungsmedizingesetz, Änderung')
     expect(mapped.moverClubs).toEqual(['GRÜNE', 'ÖVP'])
-  })
-})
-
-describe('the governing Klubs, configuration per period', () => {
-  it('holds every period it names with spans in order, inside the period, by Klubs the site knows', () => {
-    for (const [gp, spans] of Object.entries(GOVERNING_KLUBS)) {
-      expect(spans[0]!.from, gp).toBe(GP_STARTS[gp])
-      for (let i = 1; i < spans.length; i++) expect(spans[i]!.from > spans[i - 1]!.from, gp).toBe(true)
-      for (const s of spans) {
-        for (const k of s.klubs) expect(KLUB_NAMES.has(k), k).toBe(true)
-        expect([...s.klubs]).toEqual([...s.klubs].sort((a, b) => a.localeCompare(b, 'de')))
-      }
-    }
-  })
-
-  it('collects by the period\'s last government: XXVIII NEOS, ÖVP und SPÖ, XXVII GRÜNE und ÖVP, none where not configured', () => {
-    expect(governingKlubsOf('XXVIII')).toEqual(COALITION)
-    expect(governingKlubsOf('XXVII')).toEqual(['GRÜNE', 'ÖVP'])
-    expect(governingKlubsOf('XXVI')).toBeNull()
-    const table: Record<string, readonly GoverningSpan[]> = { X: [{ from: '2000-01-01', klubs: ['A'] }, { from: '2001-01-01', klubs: [] }] }
-    expect(governingKlubsOf('X', table)).toBeNull()
-  })
-
-  it('holds the running period, so /bund\'s block never falls back for want of an entry', () => {
-    // Fails once a new period begins without its row: extend GOVERNING_KLUBS.
-    const running = gpOfDay(todayIso())
-    expect(running).not.toBeNull()
-    expect(governingKlubsOf(running!), running!).not.toBeNull()
-  })
-
-  it('takes the period chosen, else the Anträge\'s, else the calendar\'s — never waits for the drafts', () => {
-    expect(governingGpOf({ chosen: 'XXVII', answered: 'XXVIII', today: '2026-12-18' })).toBe('XXVII')
-    expect(governingGpOf({ chosen: '', answered: 'XXVIII', today: '2019-01-01' })).toBe('XXVIII')
-    expect(governingGpOf({ chosen: '', answered: undefined, today: '2026-12-18' })).toBe('XXVIII')
-    expect(governingGpOf({ today: '2021-05-01' })).toBe('XXVII')
   })
 })
 
@@ -210,7 +171,7 @@ describe('the count line under the two motion routes', () => {
   })
 })
 
-describe('/bund: open motions of the governing Klubs and of the committees', () => {
+describe('/bund: „Offene Anträge" (18.12.2026)', () => {
   const ready = <T>(data: T) => ({ state: 'ready' as const, data })
   const sources = (antraege: AntragRow[], vorlagen: OpenVorlage[], me: DraftSummary[] = []) => ({
     vorlagen: ready(vorlagenAtTabsOf({ items: vorlagen, unread: 0 })),
@@ -218,68 +179,46 @@ describe('/bund: open motions of the governing Klubs and of the committees', () 
     me: [ready(meAtTabOf({ items: me, topicsAvailable: true })), ready(meAtTabOf({ items: [], topicsAvailable: true }))],
   })
 
-  it('names the Klubs in heading and note, and links the list with the same view: the two motion routes and exactly their set', () => {
-    expect(BUND_BLOCKS_DE.motions.heading(COALITION)).toBe('Offene Anträge von NEOS, ÖVP und SPÖ und der Ausschüsse')
-    const to = BUND_BLOCKS_DE.motions.to(COALITION)
-    expect(to).toBe(`/bund/entwuerfe?status=open&weg=initiativantrag&weg=ausschussantrag&eingebracht=${encodeURIComponent('NEOS,ÖVP,SPÖ')}`)
+  it('names no government and selects by none, and links the list with the two motion routes and no set', () => {
+    expect(BUND_BLOCKS_DE.motions.heading).toBe('Offene Anträge')
+    expect(BUND_BLOCKS_DE.motions.note).toBe('Initiativanträge und Anträge der Ausschüsse, zu denen jetzt eine Stellungnahme möglich ist. Zu einem Antrag gibt es keine Begutachtung, außer der Text war vorher schon als Entwurf in Begutachtung oder der Ausschuss hat selbst um Stellungnahmen gebeten.')
+    const to = BUND_BLOCKS_DE.motions.to
+    expect(to).toBe('/bund/entwuerfe?status=open&weg=initiativantrag&weg=ausschussantrag')
     const params = new URLSearchParams(to.split('?')[1])
     const f = draftFiltersFromQuery({ status: params.get('status'), weg: params.getAll('weg'), eingebracht: params.get('eingebracht') })
-    expect([f.status, f.weg, f.eingebracht]).toEqual(['open', ['initiativantrag', 'ausschussantrag'], 'NEOS,ÖVP,SPÖ'])
-    // Who the Klubs are, and by which source, linked (18.12.2026).
-    const source = BUND_BLOCKS_DE.motions.source(COALITION)
-    expect(`${source.before}${source.link.label}${source.after}`).toBe('NEOS, ÖVP und SPÖ sind die Klubs der Parteien, die die Bundesregierung bilden (laut Bundeskanzleramt, „Regierungen seit 1945“).')
-    expect(source.link.href).toBe('https://www.bundeskanzleramt.gv.at/bundeskanzleramt/geschichte/regierungen-seit-1945.html')
-    for (const text of [BUND_BLOCKS_DE.motions.heading(COALITION), BUND_BLOCKS_DE.motions.note(COALITION), source.before]) {
-      expect(text).not.toMatch(/Trägerrakete|Regierungsfraktion|Koalition/)
+    expect([f.status, f.weg, f.eingebracht]).toEqual(['open', ['initiativantrag', 'ausschussantrag'], ''])
+    for (const text of [BUND_BLOCKS_DE.motions.heading, BUND_BLOCKS_DE.motions.note]) {
+      expect(text).not.toMatch(/Bundesregierung|Regierungsfraktion|Koalition|Trägerrakete|NEOS|ÖVP|SPÖ/)
     }
   })
 
-  it('shows the Anträge of exactly the Klubs\' set, the committees\' motions and the drafts a committee\'s motion carries, newest first, the first rows only', () => {
+  it('shows every open Antrag, the committees\' motions and the drafts a motion carries, newest first, the first rows only', () => {
     const carried = draftSummary({ inr: 129, title: 'Getragen', active: false, deadline: '2026-11-01', chain: { motionCitation: '684 d.B.', motionRoute: 'ausschussantrag', rvCitation: null } as DraftSummary['chain'] })
-    const viaAntrag = draftSummary({ inr: 2, title: 'Als Antrag', active: false, deadline: '2026-11-02', chain: { motionCitation: '416/A', rvCitation: null } as DraftSummary['chain'] })
-    const preview = openMotionsPreview(COALITION, sources(
-      [antrag(1, COALITION, { date: '2026-12-01' }), antrag(2, ['FPÖ'], { date: '2026-12-10' }), antrag(3, ['ÖVP'], { date: '2026-12-07' }), antrag(4, COALITION, { date: '2026-12-05' }), antrag(7, ['NEOS', 'SPÖ'], { date: '2026-12-06' })],
+    const preview = openMotionsPreview(sources(
+      [antrag(1, COALITION, { date: '2026-12-01' }), antrag(2, ['FPÖ'], { date: '2026-12-10' }), antrag(3, ['ÖVP'], { date: '2026-12-07' }), antrag(4, null, { date: '2026-12-05' })],
       [vorlage('5 d.B.', { kind: 'ausschussantrag', date: '2026-12-08', committee: 'Budgetausschuss' }), vorlage('6 d.B.', { date: '2026-12-09' })],
-      [carried, viaAntrag],
+      [carried],
     ))
-    expect(preview.rows.map((r) => r.citation)).toEqual(['5 d.B.', '4/A', '1/A'])
+    expect(preview.rows.map((r) => r.citation)).toEqual(['2/A', '5 d.B.', '3/A'])
     expect(preview.rows).toHaveLength(LEVEL_PREVIEW_ROWS)
-    expect(preview.rows[0]!.movers).toBe('eingebracht vom Budgetausschuss')
-    expect(preview.rows[1]!.movers).toBe('eingebracht von NEOS, ÖVP und SPÖ')
-    // The draft the committee's motion carries is a row of the list; the one an Antrag carries is not (its Antrag stands).
-    const all = openMotionsPreview(COALITION, sources([], [], [carried, viaAntrag]))
-    expect(all.rows.map((r) => r.citation)).toEqual([carried.citation])
+    expect(preview.rows[1]!.movers).toBe('eingebracht vom Budgetausschuss')
+    expect(preview.rows[0]!.movers).toBe('eingebracht von FPÖ')
+    // The draft a committee's motion carries is a row of the list.
+    expect(openMotionsPreview(sources([], [], [carried])).rows.map((r) => r.citation)).toEqual([carried.citation])
+  })
+
+  it('shows an Antrag a draft\'s row names once, as that draft\'s row', () => {
+    const viaAntrag = draftSummary({ inr: 2, title: 'Als Antrag', active: false, deadline: '2026-11-02', chain: { station: 'parlament', motionCitation: '416/A', rvCitation: null, filingOpen: true } as DraftSummary['chain'] })
+    const rows = openMotionsPreview(sources([antrag(416, COALITION, { citation: '416/A' })], [], [viaAntrag])).rows
+    expect(rows.map((r) => r.citation)).toEqual([viaAntrag.citation])
   })
 
   it('says none plainly, a failure as a gap, and waits for every source', () => {
-    expect(openMotionsPreview(COALITION, sources([antrag(2, ['FPÖ'])], [])).empty).toBe(BUND_BLOCKS_DE.motions.empty)
-    const failed = openMotionsPreview(COALITION, { ...sources([], []), antraege: { state: 'failed' as const, data: null } })
+    expect(openMotionsPreview(sources([], [])).empty).toBe(BUND_BLOCKS_DE.motions.empty)
+    const failed = openMotionsPreview({ ...sources([], []), antraege: { state: 'failed' as const, data: null } })
     expect(failed.box).toEqual({ failed: { text: 'Gerade nicht abrufbar: die offenen Anträge.' } })
-    const loading = openMotionsPreview(COALITION, { ...sources([], []), vorlagen: { state: 'loading' as const, data: null } })
+    const loading = openMotionsPreview({ ...sources([], []), vorlagen: { state: 'loading' as const, data: null } })
     expect(loading.box).toEqual({ loading: BUND_BLOCKS_DE.motions.loading })
-  })
-})
-
-describe('/bund without the period\'s governing Klubs configured', () => {
-  const ready = <T>(data: T) => ({ state: 'ready' as const, data })
-  const sources = (antraege: AntragRow[], vorlagen: OpenVorlage[]) => ({
-    vorlagen: ready(vorlagenAtTabsOf({ items: vorlagen, unread: 0 })),
-    antraege: ready({ gp: 'XXVIII', items: antraege, notes: [] }),
-    me: [ready(meAtTabOf({ items: [], topicsAvailable: true }))],
-  })
-
-  it('keeps the committees\' motions under a heading without Klubs, links their route alone and says why the Klubs\' are missing', () => {
-    expect(BUND_BLOCKS_DE.motions.heading(null)).toBe('Offene Anträge der Ausschüsse')
-    expect(BUND_BLOCKS_DE.motions.to(null)).toBe('/bund/entwuerfe?status=open&weg=ausschussantrag')
-    expect(BUND_BLOCKS_DE.motions.note(null)).toMatch(/^Anträge der Ausschüsse, zu denen jetzt eine Stellungnahme möglich ist\./)
-    const preview = openMotionsPreview(null, sources(
-      [antrag(1, COALITION, { date: '2026-12-01' })],
-      [vorlage('5 d.B.', { kind: 'ausschussantrag', date: '2026-12-08', committee: 'Budgetausschuss' })],
-    ))
-    expect(preview.rows.map((r) => r.citation)).toEqual(['5 d.B.'])
-    expect(preview.notes).toEqual(['Nicht im Monitor: welche Klubs in dieser Gesetzgebungsperiode die Bundesregierung bilden; ihre Initiativanträge stehen deshalb nicht hier.'])
-    // „keine" still stands for the committees' motions beside that gap.
-    expect(openMotionsPreview(null, sources([], [])).empty).toBe(BUND_BLOCKS_DE.motions.empty)
   })
 })
 

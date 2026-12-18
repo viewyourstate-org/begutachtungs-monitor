@@ -90,12 +90,12 @@ and copy everywhere. What an entry holds, and the other areas:
   Three things stay as they were. A Klub is never derived from a minister,
   a ministry or a coalition: a ministry is no party, the Begutachtung's
   sources name none, and in Oberösterreich and Niederösterreich every larger
-  party sits in the Landesregierung (Proporz). One exception (17.12.2026,
-  maintainer's decision; narrowed 18.12.2026): the Bund's governing Klubs
-  per period (`shared/utils/governingKlubs.ts`) choose only which recorded
-  set of movers `/bund`'s block of open motions collects and its link sets
-  in the list's „Eingebracht von", exactly their set and no part of it,
-  named by the Klubs' names alone. The list's select knows no government:
+  party sits in the Landesregierung (Proporz). No exception: from 17. to
+  18.12.2026 `/bund`'s block of open motions collected the governing
+  Klubs' Anträge from a hand-kept table of governments; the maintainer
+  removed it on 18.12.2026, and the block „Offene Anträge" holds every open
+  Antrag (`lists.md`, „Rejected alternatives"). Nothing on the site names
+  or derives from the government. The list's select knows no government:
   it offers every recorded set by name, none first (18.12.2026, maintainer's
   decision). Every row still names the Klubs Parliament records for its
   movers, so nothing is attributed by the coalition (`lists.md`,
