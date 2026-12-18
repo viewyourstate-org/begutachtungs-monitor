@@ -571,8 +571,18 @@ filters and spans, the homepage and the site search. What an entry holds, and th
   that is no law none, and the ministries' select stands alone where its
   values apply (not among the treaties). No Ministerium under „Ohne
   Entwurf" (its rows carry none). The Klub sets stand wherever rows carry
-  Klubs, under „Mit Entwurf" too. On a Land's list under „Ohne Entwurf"
-  (Salzburg) the button holds „Landesregierung" and „Klubs" (maintainer,
+  Klubs, under „Mit Entwurf" too. On every list of the Länder, under a law
+  norm and every „Entwurf" (maintainer, 18.12.2026, decision 1A of
+  `docs/research/landtag-initiativantraege.md`; until then only under
+  „Ohne Entwurf" for Salzburg), the button holds „Landesregierung" (the
+  Land's drafts and the laws that came as a Regierungsvorlage) and „Klubs"
+  (the laws that came as an Antrag), by the route RIS names
+  (`LAND_ROUTE_IN_RIS`). „Klubs" stands disabled under „Mit Entwurf" („bei
+  Entwürfen der Länder nicht erfasst") and where no chosen Land's RIS
+  records name a route („im RIS nicht angegeben"); the
+  laws whose route RIS does not name stand under neither kind and one
+  „Nicht im Monitor" sentence counts them per Land (`routeUnknownNoteDe`).
+  The two words (maintainer,
   18.12.2026: a Land has no Ministerien; `routeOptionsDe` by the list's
   level, in the tick box, the button, the closed panel's chip and a
   value's note). This revises „the same words on both levels" of the same

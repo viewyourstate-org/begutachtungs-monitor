@@ -46,7 +46,10 @@ import {
   registerReachNote,
   rowNounDe,
   rowTotal,
+  type FacetSources,
   routeButtonLabelDe,
+  routeUnknownCounts,
+  routeUnknownNoteDe,
   coherentStanding,
   facetsStanding,
   routesOfMinisterialentwurf,
@@ -67,7 +70,7 @@ import {
   withoutDraftRequests,
   withoutDraftRowsOf,
 } from '../app/utils/draftFilters'
-import type { BegutSearchEntry, RisConsultationKind } from '../shared/types'
+import type { BegutSearchEntry, LandCode, LandLaw, RisConsultationKind } from '../shared/types'
 import { ANTRAG_PATHS } from '../shared/utils/antragPathTable'
 import { antragPathFor, carriesDraft } from '../shared/utils/motionPath'
 
@@ -721,7 +724,7 @@ describe('„Art", „Entwurf" and the route (18.12.2026)', () => {
       chosen,
       others: o.others ?? true,
       landSelected: o.landSelected ?? true,
-      standing: facetsStanding({ bund: s.bund, ohneLandsApply: s.ohneLandsApply, chosen }),
+      standing: facetsStanding({ bund: s.bund, chosen }),
       reasons: facetOptionReasonsFor(s, o.a ?? {}, chosen.begutachtung),
     })
   }
@@ -734,7 +737,7 @@ describe('„Art", „Entwurf" and the route (18.12.2026)', () => {
       expect(c.weg.map((o) => [o.label, o.pressed, o.disabled])).toEqual([['Ministerien', false, false], ['Klubs', false, false], ['Ausschüsse', false, false]])
       // Each kind names its documents on a second line (18.12.2026): Initiativanträge are found by that word.
       expect(c.weg.map((o) => o.hint)).toEqual(['Ministerialentwürfe, Regierungsvorlagen', 'Initiativanträge', 'Ausschussanträge'])
-      expect(controls({ ...ALL_ARTS, begutachtung: 'ohne' }, { s: sbgOnly }).weg.map((o) => o.hint)).toEqual(['Regierungsvorlagen', 'Initiativanträge'])
+      expect(controls({ ...ALL_ARTS, begutachtung: 'ohne' }, { s: sbgOnly }).weg.map((o) => o.hint)).toEqual(['Entwürfe, Regierungsvorlagen', 'Initiativanträge'])
       // A Land has no Ministerien (maintainer, 18.12.2026): the kind is the Landesregierung's there, in the box, the button and the chip.
       expect(controls({ ...ALL_ARTS, begutachtung: 'ohne' }, { s: sbgOnly }).weg.map((o) => o.label)).toEqual(['Landesregierung', 'Klubs'])
       expect(routeButtonLabelDe(['ministerien', 'klubs'], 'land')).toBe('Eingebracht von: Landesregierung und Klubs')
@@ -763,31 +766,30 @@ describe('„Art", „Entwurf" and the route (18.12.2026)', () => {
     it('draw no control that cannot apply to the view\'s rows, and drop its value (maintainer, 18.12.2026)', () => {
       // Under a norm that is no law: neither „Entwurf" nor the route nor „Eingebracht von".
       for (const norm of ['verordnung', 'andere', 'staatsvertrag'] as const) {
-        expect(facetsStanding({ bund: true, ohneLandsApply: false, chosen: V({ norm }) }), norm).toEqual({ level: 'bund', begutachtung: false, weg: [], movers: false })
+        expect(facetsStanding({ bund: true, chosen: V({ norm }) }), norm).toEqual({ level: 'bund', begutachtung: false, weg: [], movers: false })
         const c = controls(V({ norm }))
         expect([c.begutachtung, c.weg], norm).toEqual([[], []])
       }
       // The Bund's list: every kind; the Klub sets wherever rows carry Klubs, „Mit Entwurf" too (18.12.2026).
-      expect(facetsStanding({ bund: true, ohneLandsApply: false, chosen: ALL_ARTS })).toEqual({ level: 'bund', begutachtung: true, weg: ['ministerien', 'klubs', 'ausschuesse'], movers: true })
-      expect(facetsStanding({ bund: true, ohneLandsApply: false, chosen: V({ begutachtung: 'mit' }) }).movers).toBe(true)
-      expect(facetsStanding({ bund: true, ohneLandsApply: false, chosen: V({ begutachtung: 'unzugeordnet' }) }).movers).toBe(false)
+      expect(facetsStanding({ bund: true, chosen: ALL_ARTS })).toEqual({ level: 'bund', begutachtung: true, weg: ['ministerien', 'klubs', 'ausschuesse'], movers: true })
+      expect(facetsStanding({ bund: true, chosen: V({ begutachtung: 'mit' }) }).movers).toBe(true)
+      expect(facetsStanding({ bund: true, chosen: V({ begutachtung: 'unzugeordnet' }) }).movers).toBe(false)
       // Under „Ohne Entwurf" it stands (18.12.2026): the laws from an Antrag carry their Klubs.
-      expect(facetsStanding({ bund: true, ohneLandsApply: false, chosen: V({ begutachtung: 'ohne' }) }).movers).toBe(true)
-      // A list of the Länder: the route only under „Ohne Entwurf" with Salzburg, its two chips.
-      expect(facetsStanding({ bund: false, ohneLandsApply: true, chosen: ALL_ARTS }).weg).toEqual([])
-      expect(facetsStanding({ bund: false, ohneLandsApply: true, chosen: V({ begutachtung: 'ohne' }) }).weg).toEqual(['ministerien', 'klubs'])
-      expect(facetsStanding({ bund: false, ohneLandsApply: false, chosen: V({ begutachtung: 'ohne' }) }).weg).toEqual([])
-      expect(facetsStanding({ bund: false, ohneLandsApply: true, chosen: V({ begutachtung: 'ohne' }) }).movers).toBe(false)
+      expect(facetsStanding({ bund: true, chosen: V({ begutachtung: 'ohne' }) }).movers).toBe(true)
+      // A list of the Länder: the Landesregierung and the Klubs wherever a law norm is chosen (18.12.2026), never a Klub set.
+      for (const b of ['', 'mit', 'ohne', 'unzugeordnet'] as const) expect(facetsStanding({ bund: false, chosen: V({ begutachtung: b }) }).weg, b).toEqual(['ministerien', 'klubs'])
+      expect(facetsStanding({ bund: false, chosen: V({ norm: 'verordnung' }) }).weg).toEqual([])
+      expect(facetsStanding({ bund: false, chosen: V({ begutachtung: 'ohne' }) }).movers).toBe(false)
       expect(controls(V({ begutachtung: 'ohne' }), { s: sbgOnly }).weg.map((w) => [w.value, w.disabled])).toEqual([['ministerien', false], ['klubs', false]])
       // The values of controls that do not stand drop.
-      const land = facetsStanding({ bund: false, ohneLandsApply: true, chosen: V({ weg: ['klubs'] }) })
-      expect(coherentStanding(V({ weg: ['klubs', 'ausschuesse'] }), '', land).view).toEqual(ALL_ARTS)
-      const ohneSbg = facetsStanding({ bund: false, ohneLandsApply: true, chosen: V({ begutachtung: 'ohne', weg: ['ausschuesse', 'klubs'] }) })
+      const land = facetsStanding({ bund: false, chosen: V({ weg: ['klubs'] }) })
+      expect(coherentStanding(V({ weg: ['klubs', 'ausschuesse'] }), '', land).view).toEqual(V({ weg: ['klubs'] }))
+      const ohneSbg = facetsStanding({ bund: false, chosen: V({ begutachtung: 'ohne', weg: ['ausschuesse', 'klubs'] }) })
       expect(coherentStanding(V({ begutachtung: 'ohne', weg: ['klubs', 'ausschuesse'] }), '', ohneSbg).view).toEqual(V({ begutachtung: 'ohne', weg: ['klubs'] }))
       const mit = V({ begutachtung: 'mit', weg: ['klubs'] })
-      expect(coherentStanding(mit, 'NEOS,ÖVP,SPÖ', facetsStanding({ bund: true, ohneLandsApply: false, chosen: mit })).movers).toBe('NEOS,ÖVP,SPÖ')
+      expect(coherentStanding(mit, 'NEOS,ÖVP,SPÖ', facetsStanding({ bund: true, chosen: mit })).movers).toBe('NEOS,ÖVP,SPÖ')
       const ia = V({ weg: ['klubs'] })
-      expect(coherentStanding(ia, 'NEOS,ÖVP,SPÖ', facetsStanding({ bund: true, ohneLandsApply: false, chosen: ia })).movers).toBe('NEOS,ÖVP,SPÖ')
+      expect(coherentStanding(ia, 'NEOS,ÖVP,SPÖ', facetsStanding({ bund: true, chosen: ia })).movers).toBe('NEOS,ÖVP,SPÖ')
     })
     it('keep a chip that cannot apply for a reason of the data dashed, its reason for a screen reader', () => {
       const c = controls(V({ begutachtung: 'mit', weg: ['klubs'] }), { s: bundOnly, a: { gp: 'XX' } })
@@ -947,7 +949,7 @@ describe('„Art", „Entwurf" and the route (18.12.2026)', () => {
   })
 
   describe('availability, known before a value is chosen', () => {
-    const reasons = (s: typeof bundOnly, a: Parameters<typeof facetReasonsFor>[1] = {}, b: ArtView['begutachtung'] = '') => facetReasonsFor(s, a, b)
+    const reasons = (s: FacetSources, a: Parameters<typeof facetReasonsFor>[1] = {}, b: ArtView['begutachtung'] = '') => facetReasonsFor(s, a, b)
     it('disables from the sources alone, without any answer', () => {
       expect(reasons(bgldOnly).norm).toEqual({ andere: 'nur für Entwürfe des Bundes', staatsvertrag: 'nur für den Bund' })
       expect(reasons(bgldOnly).begutachtung).toEqual({ ohne: 'Nur für Gesetze des Bundes und Salzburgs feststellbar', unzugeordnet: null })
@@ -1007,22 +1009,23 @@ describe('„Art", „Entwurf" and the route (18.12.2026)', () => {
       expect(reasons(bundOnly, { gp: 'XX', chainsMissing: true }, '').weg).toEqual({})
       expect(reasons(bundOnly, { gp: 'XX', chainsMissing: true }, 'ohne').weg).toEqual({})
     })
-    it('keeps a Land\'s routes where today\'s reach has them: under „Ohne Entwurf" only, the committee\'s never', () => {
-      expect(reasons(sbgOnly, {}, 'ohne').weg).toEqual({ ministerien: null, klubs: null, ausschuesse: 'nur für Gesetze des Bundes' })
-      for (const b of ['', 'mit', 'unzugeordnet'] as const) {
-        expect(reasons(sbgOnly, {}, b).weg, b).toEqual({ ministerien: 'nur mit „Ohne Entwurf“', klubs: 'nur mit „Ohne Entwurf“', ausschuesse: 'nur für Gesetze des Bundes' })
+    it('offers a Land\'s routes wherever its laws carry one (18.12.2026): „Klubs" not for drafts, nor where RIS names no route', () => {
+      for (const b of ['', 'ohne', 'unzugeordnet'] as const) {
+        expect(reasons({ ...sbgOnly, routeLandsApply: true }, {}, b).weg, b).toEqual({ klubs: null, ausschuesse: 'nur für Gesetze des Bundes' })
       }
+      expect(reasons({ ...sbgOnly, routeLandsApply: true }, {}, 'mit').weg.klubs).toBe('bei Entwürfen der Länder nicht erfasst')
+      expect(reasons({ ...bgldOnly, routeLandsApply: false }, {}, '').weg.klubs).toBe('im RIS nicht angegeben')
     })
     it('steps back each value that cannot apply alone, with one note each, the route by the „Entwurf" that applies', () => {
-      const under = (s: typeof bundOnly, a: Parameters<typeof facetReasonsFor>[1] = {}) => (b: ArtView['begutachtung']) => facetReasonsFor(s, a, b)
+      const under = (s: FacetSources, a: Parameters<typeof facetReasonsFor>[1] = {}) => (b: ArtView['begutachtung']) => facetReasonsFor(s, a, b)
       // „Ohne Entwurf" unread: the route stays applied.
       const r1 = appliedViewOf(V({ begutachtung: 'ohne', weg: ['ministerien'] }), under(bundOnly, { bundLawsFailed: true }))
       expect(r1.view).toEqual(V({ weg: ['ministerien'] }))
       expect(r1.notes).toEqual(['„Ohne Entwurf“: gerade nicht abrufbar; die Liste ist deshalb nicht danach gefiltert.'])
-      // On a Länder list without Salzburg: „Ohne Entwurf" steps back, and so the routes, which need it.
-      const r2 = appliedViewOf(V({ begutachtung: 'ohne', weg: ['klubs'] }), under(bgldOnly))
-      expect(r2.view).toEqual(ALL_ARTS)
-      expect(r2.notes).toHaveLength(2)
+      // On a Länder list without Salzburg: „Ohne Entwurf" steps back alone, „Klubs" stays (18.12.2026).
+      const r2 = appliedViewOf(V({ begutachtung: 'ohne', weg: ['klubs'] }), under({ ...bgldOnly, routeLandsApply: true }), 'land')
+      expect(r2.view).toEqual(V({ weg: ['klubs'] }))
+      expect(r2.notes).toHaveLength(1)
       // „Mit Entwurf" with a period the table does not cover: the chip alone.
       const r3 = appliedViewOf(V({ begutachtung: 'mit', weg: ['klubs'] }), under(bundOnly, { gp: 'XX' }))
       expect(r3.view).toEqual(V({ begutachtung: 'mit' }))
@@ -1403,5 +1406,19 @@ describe('laenderFailedTerm (06.12.2026)', () => {
   it('names a single Land, Wien in its own genitive', () => {
     expect(laenderFailedTerm(['t'])).toBe('die Entwürfe des Landes Tirol')
     expect(laenderFailedTerm(['w'], 'Kundmachungen')).toBe('die Kundmachungen Wiens')
+  })
+})
+
+describe('the Länder laws whose route RIS does not name (18.12.2026)', () => {
+  const law = (land: LandCode, route: 'vorlage' | 'antrag' | null) =>
+    ({ land, begutachtung: { kind: 'silent', reason: 'unsupported' }, registerCovers: false, route: route ? { kind: route, number: null, url: null } : null }) as unknown as LandLaw
+  const laws = [law('noe', null), law('noe', null), law('w', null), law('w', 'antrag'), law('sbg', 'vorlage')]
+  it('counts them per Land only while a kind is ticked', () => {
+    expect(routeUnknownCounts(ALL_ARTS, laws)).toEqual({})
+    expect(routeUnknownCounts({ ...ALL_ARTS, weg: ['klubs'] }, laws)).toEqual({ noe: 2, w: 1 })
+  })
+  it('says it once, as the monitor\'s scope, never as an empty result', () => {
+    expect(routeUnknownNoteDe({ noe: 2, w: 1 })).toBe('Nicht im Monitor: ob 3 Landesgesetze der Länder Niederösterreich und Wien als Regierungsvorlage oder als Antrag in den Landtag kamen; das RIS nennt es nicht. Sie stehen deshalb unter keiner Auswahl von „Eingebracht von“.')
+    expect(routeUnknownNoteDe({})).toBeNull()
   })
 })

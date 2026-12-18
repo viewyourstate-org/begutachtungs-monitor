@@ -199,9 +199,10 @@ describe('the chip „Initiativantrag" (the option „Alle Initiativanträge" un
     expect(viewAdmitsBundLaw(IA, 'antrag')).toBe(true)
     expect(withoutDraftRowsOf(IA)).toMatchObject({ vorlagen: false, bundLaws: true })
   })
-  it('is the Bund’s on a list without „Ohne Entwurf": a Land\'s law carries its route only there', () => {
-    expect(facetReasonsFor({ bund: false, landsApply: true, ohneLandsApply: true }, {}, '').weg.klubs).toBe('nur mit „Ohne Entwurf“')
-    expect(facetReasonsFor({ bund: false, landsApply: true, ohneLandsApply: true }, {}, 'ohne').weg.klubs).toBeNull()
+  it('stands on a list of the Länder wherever a law carries its route (18.12.2026), not for a draft', () => {
+    expect(facetReasonsFor({ bund: false, landsApply: true, ohneLandsApply: true, routeLandsApply: true }, {}, '').weg.klubs).toBeNull()
+    expect(facetReasonsFor({ bund: false, landsApply: true, ohneLandsApply: true, routeLandsApply: true }, {}, 'ohne').weg.klubs).toBeNull()
+    expect(facetReasonsFor({ bund: false, landsApply: true, ohneLandsApply: true, routeLandsApply: true }, {}, 'mit').weg.klubs).toBe('bei Entwürfen der Länder nicht erfasst')
     expect(facetReasonsFor({ bund: true, landsApply: false, ohneLandsApply: false }, {}, '').weg.klubs).toBeUndefined()
   })
   it('puts each state at its station', () => {

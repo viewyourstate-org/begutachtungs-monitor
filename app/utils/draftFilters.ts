@@ -34,7 +34,7 @@ import {
   BIS_PARAM,
   VON_PARAM,
 } from '#shared/utils/periodCalendar'
-import { LAND_NAME } from '#shared/utils/laender'
+import { LAND_CODES, LAND_NAME } from '#shared/utils/laender'
 import { LAND_COVERAGE, type CoverageRow } from '#shared/utils/laenderCoverage'
 import { DATENLAGE_SOURCES } from '#shared/utils/datenlage'
 import { datenlageSourceHref } from '#shared/utils/datenlageAddress'
@@ -161,12 +161,11 @@ export const FACETS_DE = {
     /**
      * The tick box's second line (18.12.2026, maintainer): the documents a
      * kind holds, so a reader looking for Initiativanträge finds them by
-     * that word. On a Land's list (only under „Ohne Entwurf") a kind holds
-     * no drafts.
+     * that word.
      */
     hints: {
       bund: { ministerien: 'Ministerialentwürfe, Regierungsvorlagen', klubs: 'Initiativanträge', ausschuesse: 'Ausschussanträge' } as Record<RouteFilter, string>,
-      land: { ministerien: 'Regierungsvorlagen', klubs: 'Initiativanträge', ausschuesse: 'Ausschussanträge' } as Record<RouteFilter, string>,
+      land: { ministerien: 'Entwürfe, Regierungsvorlagen', klubs: 'Initiativanträge', ausschuesse: 'Ausschussanträge' } as Record<RouteFilter, string>,
     },
   },
   /** Why a value cannot apply, in the short words a label carries after its name. */
@@ -176,8 +175,10 @@ export const FACETS_DE = {
     unzugeordnet: 'nur für Gesetze der Länder',
     /** The committees on a list of the Länder. */
     ausschuesse: 'nur für Gesetze des Bundes',
-    /** A Land's law carries its route only where „ohne Begutachtung" is evidenced (Salzburg): today's reach. The chips stand only under it; this is their reason while „Ohne Entwurf" waits for its answer or failed. */
-    landRoute: 'nur mit „Ohne Entwurf“',
+    /** A Land's draft carries no route: whether its text came as an Antrag is not read (18.12.2026). */
+    landDraftRoute: 'bei Entwürfen der Länder nicht erfasst',
+    /** None of the chosen Länder's RIS records names a law's route (`LAND_ROUTE_IN_RIS`). */
+    landRouteNotInRis: 'im RIS nicht angegeben',
     ohne: 'Nur für Gesetze des Bundes und Salzburgs feststellbar',
   },
 } as const
@@ -1092,6 +1093,8 @@ export interface FacetSources {
   bund: boolean
   landsApply: boolean
   ohneLandsApply: boolean
+  /** A chosen Land whose RIS records name a law's route applies (`LAND_ROUTE_IN_RIS`, 18.12.2026). */
+  routeLandsApply?: boolean
 }
 
 /** The answers that decide what the sources leave open. `undefined`: not
@@ -1204,8 +1207,7 @@ function facetReasonsWith(s: FacetSources, a: FacetAnswers, begutachtung: Beguta
         }
       : {}
     : {
-        ministerien: begutachtung === 'ohne' ? null : R.landRoute,
-        klubs: begutachtung === 'ohne' ? null : R.landRoute,
+        klubs: begutachtung === 'mit' ? R.landDraftRoute : s.routeLandsApply === false ? R.landRouteNotInRis : null,
         ausschuesse: R.ausschuesse,
       }
   return {
@@ -1288,11 +1290,13 @@ export interface FacetsStanding {
   movers: boolean
 }
 
-export function facetsStanding(o: { bund: boolean; ohneLandsApply: boolean; chosen: ArtView }): FacetsStanding {
+export function facetsStanding(o: { bund: boolean; chosen: ArtView }): FacetsStanding {
   const law = isLawNorm(o.chosen.norm)
-  const weg: readonly RouteFilter[] = !law
-    ? []
-    : o.bund ? ROUTES : o.chosen.begutachtung === 'ohne' && o.ohneLandsApply ? ['ministerien', 'klubs'] : []
+  /* On a list of the Länder wherever a law norm is chosen (18.12.2026): a
+   * Land's draft is the Landesregierung's, and its law carries the route
+   * RIS names (`LAND_ROUTE_IN_RIS`); until then only under „Ohne Entwurf"
+   * for Salzburg. No committee's motion: `LandLaw.route` knows none. */
+  const weg: readonly RouteFilter[] = !law ? [] : o.bund ? ROUTES : ['ministerien', 'klubs']
   return { level: o.bund ? 'bund' : 'land', begutachtung: law, weg, movers: o.bund && law && o.chosen.begutachtung !== 'unzugeordnet' }
 }
 
@@ -2216,6 +2220,31 @@ export function ohneUnreadNoteDe(counts: Partial<Record<LandCode, number>>): str
   if (!lands.length) return null
   const n = lands.reduce((sum, land) => sum + counts[land]!, 0)
   return `ob ${countLabelDe(n, 'Landesgesetz', 'Landesgesetze')} ${landGenitiveDe(lands)} ohne Begutachtung ${n === 1 ? 'entstand' : 'entstanden'}. ${n === 1 ? 'Es steht' : 'Sie stehen'} deshalb hier nicht.`
+}
+
+/**
+ * Under a kind of „Eingebracht von" on a list of the Länder (18.12.2026):
+ * the laws that would stand but whose route RIS does not name, per Land
+ * (Kärnten, Niederösterreich, Tirol; Wien's laws not named as an Antrag;
+ * Oberösterreich's since 2024). Counted only where „Entwurf" admits the
+ * law; nothing while no kind is ticked.
+ */
+export function routeUnknownCounts(v: ArtView, laws: readonly (Pick<LandLaw, 'land' | 'begutachtung' | 'registerCovers'> & { route: LandLaw['route'] })[]): Partial<Record<LandCode, number>> {
+  if (!v.weg.length) return {}
+  const counts: Partial<Record<LandCode, number>> = {}
+  for (const l of laws) {
+    if (l.route || !viewAdmitsLandLaw({ ...v, weg: [] }, l)) continue
+    counts[l.land] = (counts[l.land] ?? 0) + 1
+  }
+  return counts
+}
+
+/** One „Nicht im Monitor" sentence for `routeUnknownCounts`, or null. */
+export function routeUnknownNoteDe(counts: Partial<Record<LandCode, number>>): string | null {
+  const lands = LAND_CODES.filter((land) => (counts[land] ?? 0) > 0)
+  if (!lands.length) return null
+  const n = lands.reduce((sum, land) => sum + counts[land]!, 0)
+  return gapDe('outOfScope', `ob ${countLabelDe(n, 'Landesgesetz', 'Landesgesetze')} ${landGenitiveDe(lands)} als Regierungsvorlage oder als Antrag in den Landtag ${n === 1 ? 'kam' : 'kamen'}; das RIS nennt es nicht. ${n === 1 ? 'Es steht' : 'Sie stehen'} deshalb unter keiner Auswahl von „Eingebracht von“.`)
 }
 
 /** One piece of the coverage line: plain text, or a Land linked to its opened row on /datenlage. */

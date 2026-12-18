@@ -404,6 +404,7 @@ const {
   facetSources,
   availableGps,
   beyondReachNote,
+  routeUnknownNote,
   carriedOverFrom,
   chainUnlinkedPeriod,
   countLabel,
@@ -1137,6 +1138,7 @@ const statementsSortNote = computed(() => {
           {{ beyondReachNote }}
         </p>
         <GapNote v-if="ohneUnreadNote" kind="unavailable" :text="ohneUnreadNote" class="text-sm text-ink-muted" />
+        <GapNote v-if="routeUnknownNote" :text="routeUnknownNote" class="text-sm text-ink-muted" />
         <GapNote v-for="note in antragNotes" :key="note" :text="note" class="text-sm text-ink-muted" />
         <GapNote v-for="note in treatyNotes" :key="note" :text="note" class="text-sm text-ink-muted" />
         <GapNote v-if="withoutDraftGap" :text="withoutDraftGap" class="text-sm text-ink-muted" />

@@ -23,6 +23,16 @@ export const LAND_CONSOLIDATION_DAYS = 60
 /** Display order — the order the chips stand in: alphabetical, as the Länder are listed everywhere. */
 export const LAND_CODES: readonly LandCode[] = ['bgld', 'ktn', 'noe', 'ooe', 'sbg', 'stmk', 't', 'vbg', 'w']
 
+/**
+ * The Länder whose RIS records say whether a law came into the Landtag as a
+ * Regierungsvorlage or as an Antrag (`routeOf` in
+ * `server/utils/laender/landLaws.ts`, the survey of 10.11.2026): Salzburg,
+ * Burgenland, Vorarlberg and Steiermark both ways, Oberösterreich until
+ * 2024, Wien Anträge only. Kärnten, Niederösterreich and Tirol name neither
+ * (measured 18.12.2026, `docs/research/landtag-initiativantraege.md`).
+ */
+export const LAND_ROUTE_IN_RIS: readonly LandCode[] = ['bgld', 'ooe', 'sbg', 'stmk', 'vbg', 'w']
+
 export const LAND_NAME: Record<LandCode, string> = {
   bgld: 'Burgenland',
   ktn: 'Kärnten',

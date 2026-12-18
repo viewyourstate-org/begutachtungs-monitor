@@ -98,17 +98,21 @@ const salzburgListed = computed(() => props.laender.includes('sbg'))
         Ausschuss; für ihn verzeichnet das Parlament keine Klubs.
       </dd>
     </div>
-    <!-- The route on a list of the Länder (18.12.2026, `facetsStanding`):
-         drawn only where it can apply, so the list says once why it is not
-         elsewhere. -->
+    <!-- „Eingebracht von" on a list of the Länder (18.12.2026,
+         `facetsStanding`, `LAND_ROUTE_IN_RIS`): what each kind holds, where
+         the route comes from and whose laws stand under neither. -->
     <div v-if="laenderListed">
-      <dt>„Eingebracht von“ gibt es nur unter „Ohne Entwurf“</dt>
+      <dt>„Eingebracht von“: Landesregierung und Klubs</dt>
       <dd>
-        Ob ein Landesgesetz als Regierungsvorlage oder als Initiativantrag in
-        den Landtag kam, nennt das RIS nicht für jedes Land. Die Auswahl
-        steht deshalb nur bei den Gesetzen ohne Entwurf, die Salzburg
-        belegt<template v-if="!salzburgListed">, und damit nicht auf dieser
-          Liste</template>.
+        Unter „Landesregierung“ stehen die Entwürfe des Landes und die
+        Landesgesetze, die als Regierungsvorlage in den Landtag kamen, unter
+        „Klubs“ die Landesgesetze, die als Antrag kamen. Woher ein Gesetz kam,
+        liest der Monitor aus dem RIS. Für Kärnten, Niederösterreich und Tirol
+        nennt das RIS es nicht, für Wien nur bei Anträgen, für Oberösterreich
+        seit 2024 nicht; solche Gesetze stehen unter keiner der beiden
+        Auswahlen. Ob der Text eines Entwurfs des Landes als Antrag in den
+        Landtag kam, erfasst der Monitor nicht. Anträge, die noch im Landtag
+        liegen oder abgelehnt wurden, stehen noch nicht in der Liste.
       </dd>
     </div>
     <div>

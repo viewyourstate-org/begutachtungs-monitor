@@ -27,7 +27,7 @@ import type {
   RisConsultation,
   RisConsultationKind,
 } from '#shared/types'
-import { LAND_CODES, landStationsReason } from '#shared/utils/laender'
+import { LAND_CODES, LAND_ROUTE_IN_RIS, landStationsReason } from '#shared/utils/laender'
 import { inDateWindow, landtagValue } from '#shared/utils/periodCalendar'
 import {
   antragRow,
@@ -84,6 +84,8 @@ import {
   ohneSilentNoteDe,
   ohneUnreadCounts,
   ohneUnreadNoteDe,
+  routeUnknownCounts,
+  routeUnknownNoteDe,
   lawsReachNoteDe,
   registerReachNote,
   type SortKey,
@@ -295,8 +297,7 @@ export function useDraftList(filters: DraftFilters, sources: {
    * answer, so a value is never dropped while its answer is on its way. */
   /* Salzburg among the list's Länder — by the page, not by the station tab,
    * so choosing a tab never drops the route. */
-  const ohneLandsListed = computed(() => chosenLaender.value.some((land) => OHNE_LANDS.includes(land)))
-  const standing = computed(() => facetsStanding({ bund: bund.value, ohneLandsApply: ohneLandsListed.value, chosen: chosenView.value }))
+  const standing = computed(() => facetsStanding({ bund: bund.value, chosen: chosenView.value }))
   watch([standing, chosenView, eingebracht], () => {
     const kept = coherentStanding(chosenView.value, eingebracht.value, standing.value)
     if (kept.view.weg.length !== weg.value.length) weg.value = [...kept.view.weg]
@@ -304,7 +305,7 @@ export function useDraftList(filters: DraftFilters, sources: {
     if (kept.movers !== eingebracht.value) eingebracht.value = kept.movers
   }, { immediate: true })
   /* What the sources alone say about the three facets — before any answer. */
-  const facetSources = computed<FacetSources>(() => ({ bund: bund.value, landsApply: landsApply.value, ohneLandsApply: ohneLandsApply.value }))
+  const facetSources = computed<FacetSources>(() => ({ bund: bund.value, landsApply: landsApply.value, ohneLandsApply: ohneLandsApply.value, routeLandsApply: applyingLaender.value.some((land) => LAND_ROUTE_IN_RIS.includes(land)) }))
   /* The view the sources leave applied: a value they rule out steps back
    * (`appliedView` further down adds the answers' reasons). */
   const viewBySources = computed<ArtView>(() => appliedViewOf(chosenView.value, (b) => facetReasonsFor(facetSources.value, {}, b), bund.value ? 'bund' : 'land').view)
@@ -825,6 +826,9 @@ export function useDraftList(filters: DraftFilters, sources: {
     return counts
   })
   const beyondReachNote = computed(() => registerReachNote(landLawsBeyondReach.value))
+  /* Under a kind of „Eingebracht von" (18.12.2026): the laws whose route RIS
+   * does not name, counted per Land and said (`routeUnknownNoteDe`). */
+  const routeUnknownNote = computed(() => (bund.value ? null : routeUnknownNoteDe(routeUnknownCounts(appliedView.value, landLawsOfView.value))))
   /* Under „Ohne Entwurf": the laws whose „ohne Begutachtung" could not be read
    * (`ohneUnreadCounts`), said instead of dropped — not for a Land still „noch
    * geladen" (`landLawsPending`), whose wait already says the rows are short. */
@@ -1356,6 +1360,7 @@ export function useDraftList(filters: DraftFilters, sources: {
     facetSources,
     availableGps,
     beyondReachNote,
+    routeUnknownNote,
     carriedOverFrom,
     chainUnlinkedPeriod,
     countLabel,
