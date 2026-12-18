@@ -423,7 +423,6 @@ export const BUND_BLOCKS_DE = {
     subject: 'Die offenen Anträge',
     empty: 'Derzeit ist zu keinem dieser Anträge eine Stellungnahme möglich.',
     failedObject: {
-      me: 'die Ministerialentwürfe, die einen Antrag schon nennen.',
       vorlagen: 'die Anträge der Ausschüsse.',
       antraege: 'die Initiativanträge.',
     },
@@ -917,36 +916,33 @@ export function parlamentTabPreview(tab: ParlamentTab, s: ParlamentSources): Par
  * Bund's list shows under „Stellungnahme möglich" with „Eingebracht von"
  * set to the governing Klubs and the committees (`MOVERS_COALITION_COMMITTEES`),
  * by the same steps: the open Initiativanträge of exactly the Klubs' set
- * (`moverAdmitsAntrag`), none a Ministerialentwurf's row already names
- * (`antraegeAtStations`' rule, over the open drafts of every station), and
- * the open committees' motions; in the list's order (`compareRowsByFrist`),
+ * (`moverAdmitsAntrag`) and the open committees' motions. An Antrag a
+ * Ministerialentwurf's row names stands here too: under „Eingebracht von"
+ * the list shows no draft's row, so the rule that keeps it from standing
+ * twice does not apply (18.12.2026; until then it stood in neither); in the list's order (`compareRowsByFrist`),
  * the first `LEVEL_PREVIEW_ROWS`. The states as a Parliament tab's
  * (`parlamentTabPreview`): rows only once every source answered, a source
  * that failed said beside the others' rows, „keine" only without a gap.
  */
 export function openMotionsPreview(governing: readonly string[] | null, s: {
-  me: readonly PageSource<MeTopics>[]
   vorlagen: PageSource<VorlagenAtTabs>
   antraege: PageSource<OpenAntraege>
 }): ParlamentTabPreview {
   const DE = BUND_BLOCKS_DE.motions
   const parts = [
-    ...s.me.map((m) => ({ state: m.state, object: DE.failedObject.me })),
     { state: s.vorlagen.state, object: DE.failedObject.vorlagen },
     { state: s.antraege.state, object: DE.failedObject.antraege },
   ]
   if (parts.some((p) => p.state === 'loading' || p.state === 'off')) return { box: { loading: DE.loading }, rows: [], notes: [], empty: null }
-  const named = new Set(s.me.flatMap((m) => (m.state === 'ready' ? m.data?.named ?? [] : [])))
   const vorlagen = s.vorlagen.state === 'ready' ? s.vorlagen.data : null
   const antraege = s.antraege.state === 'ready' ? s.antraege.data : null
   const rows = [
     ...draftRows([], [], vorlagen?.committees ?? []),
     ...antraegeAtStations(antraege?.items ?? [], [], 'open', [])
-      .filter((a) => !named.has(a.citation) && moverAdmitsAntrag(MOVERS_COALITION_COMMITTEES, a, governing))
+      .filter((a) => moverAdmitsAntrag(MOVERS_COALITION_COMMITTEES, a, governing))
       .map(antragRow),
   ].sort((a, b) => compareRowsByFrist(a, b))
-  // One sentence for the drafts, whichever of their three requests failed.
-  const failed = [...new Map(parts.filter((p) => p.state === 'failed').map((p) => [p.object, p])).values()]
+  const failed = parts.filter((p) => p.state === 'failed')
   if (!rows.length && failed.length) return { box: { failed: { text: doorFailedDe(DE) } }, rows: [], notes: [], empty: null }
   const notes = [
     ...failed.map((p) => gapDe('unavailable', p.object)),

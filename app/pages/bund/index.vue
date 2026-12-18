@@ -184,11 +184,6 @@ const motions = computed(() => {
   return {
     klubs,
     preview: openMotionsPreview(klubs, {
-      me: [
-        { state: meState.value, data: ministerial.data.value?.topics ?? null },
-        { state: halfState(true, meRv.data.value, meRv.error.value), data: meRv.data.value?.topics ?? null },
-        { state: halfState(true, meParlament.data.value, meParlament.error.value), data: meParlament.data.value?.topics ?? null },
-      ],
       vorlagen: { state: halfState(true, secondRound.data.value, secondRound.error.value), data: secondRound.data.value ?? null },
       antraege: { state: halfState(true, antraege.data.value, antraege.error.value), data: antraege.data.value ?? null },
     }),

@@ -519,26 +519,50 @@ filters and spans, the homepage and the site search. What an entry holds, and th
     each kind in its own term („22 Initiativanträge · 6 Ausschussanträge",
     `moversCountLabel`), under a single Klub's option too (maintainer
     18.12.2026): it counts the list's own rows, one set at a time, and
-    sets none beside another (`framing.md`, „Across a period"). It applies where the Anträge are rows, under
-    „Stellungnahme möglich" with „Alle Arten" or under „Alle
-    Initiativanträge"; elsewhere, and beside a Ministerium or „Setzt
-    EU-Recht um", the select stands disabled with its reason and keeps its
-    value (`TokenSelect`). An option that cannot apply („Ausschüsse" under
-    „Alle Initiativanträge", which holds no committee's motion; the
-    governing Klubs for a period not configured) stands disabled with its
-    reason, and a link that asks for it gets the list unfiltered and one
-    note, the select „Art"'s rule: „„Ausschüsse“: nicht unter „Alle
-    Initiativanträge“; die Liste ist deshalb nicht danach gefiltert." It
-    says that the list is not cut, never what it shows instead: under a
-    Ministerium or a draft's Art that is drafts („die Liste zeigt deshalb
-    alle, die etwas eingebracht haben" until the branch review). Under a
+    sets none beside another (`framing.md`, „Across a period"). Where it stands (maintainer, 18.12.2026, `filterSelectsOf`): under
+    „Alle Arten" beside „Ministerium", in every state, and under „Alle
+    Initiativanträge" in the Ministerium's place; under every other Art
+    only „Ministerium" stands, its rows being drafts and laws. Under „Alle
+    Arten" a value of either narrows the list to its kind: a set of Klubs
+    turns the rows into that set's Anträge in the state chosen (under
+    „Alle" 65 of NEOS, ÖVP and SPÖ that day), a Ministerium into drafts,
+    and the other select stands disabled with its reason („Anträge sind
+    keinem Ministerium zugeordnet") and keeps its value (`TokenSelect`).
+    A select that does not stand drops its value, from the list and the
+    address, as „Ohne Entwurf" drops the Ministerium (`coherentFilters`):
+    a filter the reader cannot see would cut the rows unseen. Until then
+    the select stood everywhere and was usable only under „Stellungnahme
+    möglich" and „Alle Initiativanträge", disabled elsewhere with „nur mit
+    „Stellungnahme möglich“ oder unter „Alle Initiativanträge“"; and the
+    reader had to find the one view where it worked. Under „Alle
+    Initiativanträge" the committees' options do not stand at all
+    (`moverCommitteesOfferedUnder`; maintainer: offered there, disabled,
+    they mixed two kinds), and a link's value keeps its Klubs and drops
+    its committees (`moverWithoutCommittees`: „… und Ausschüsse" becomes the
+    governing set, „Ausschüsse" nothing). Under „Alle Arten" they stand,
+    usable under „Stellungnahme möglich" only: the monitor reads the open
+    committees' motions alone, so in another state they would be a part
+    shown as the whole (`moverCommitteesReason`, „nur mit „Stellungnahme
+    möglich“"). An option that cannot apply (those, the governing Klubs for
+    a period not configured) stands disabled with its reason, and a link
+    that asks for it gets the list unfiltered and one note, the select
+    „Art"'s rule: „„Ausschüsse“: nur mit „Stellungnahme möglich“; die Liste
+    ist deshalb nicht danach gefiltert." It says that the list is not cut,
+    never what it shows instead („die Liste zeigt deshalb alle, die etwas
+    eingebracht haben" until the branch review). Under a
     value the list holds motions alone, so the full text does not run
     (`fullTextAppliesTo`; its hits are drafts and Vorlagen and carry no
     mover) and the list says that only the titles were searched; the
-    sentences under a topic count the motions and no draft, and the topic
-    scope sentence does not stand: every motion carries topics. A Ministerialentwurf whose text came as
+    search field counts „Anträge"; the sentences under a topic count the
+    motions and no draft, and the topic scope sentence does not stand:
+    every motion carries topics. A Ministerialentwurf whose text came as
     an Antrag stands under no option: its row names the Antrag
-    (`MethodEntwurfsliste`).
+    (`MethodEntwurfsliste`). The Antrag itself stands under its Klubs:
+    the rule that keeps an Antrag a draft's row names from standing twice
+    applies only where that draft's row stands, which under a value it
+    does not (`meNamingAntraege`; until 18.12.2026 416/A, the Antrag that
+    carried 2/ME's text, stood in neither, and `/bund`'s preview left such
+    an Antrag out the same way).
   - **The governing Klubs are configuration per period**
     (`shared/utils/governingKlubs.ts`, from the Bundeskanzleramt's
     „Regierungen seit 1945", read that day): XXVII GRÜNE and ÖVP from

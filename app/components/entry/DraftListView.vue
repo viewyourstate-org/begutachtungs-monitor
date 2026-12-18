@@ -367,6 +367,7 @@ const list = useDraftList(filters, { bund, laender: chosenLaender })
 const {
   antragNotes,
   appliedMovers,
+  filterSelects,
   governing,
   moverNote,
   moverOptions,
@@ -498,8 +499,10 @@ const artSelect = computed(() => artSelectFor({
   unavailable: artOptionReasonsFor(artSources.value, artAnswers.value),
 }))
 /* The Ressort select's reason where it cannot be used (`TokenSelect`).
- * Only on the Bund's list, so the Bund is always among its sources. */
-const ministryUnavailable = computed(() => (ohneApplied.value ? OHNE_MINISTRY_REASON : null))
+ * Only on the Bund's list, so the Bund is always among its sources. Beside
+ * a value of „Eingebracht von" the rows are Anträge, which carry none. */
+const ministryUnavailable = computed(() =>
+  ohneApplied.value ? OHNE_MINISTRY_REASON : appliedMovers.value ? MOVER_FILTER_DE.reasons.ministry : null)
 /* The tick boxes „Themen" (03.12.2026, `TopicChips`): the period's topics
  * from the Ministerialentwürfe and, since 15.12.2026, those the open
  * Vorlagen and the Initiativanträge add (`topicMenu`), „Noch ohne Thema" last while one is
@@ -953,8 +956,10 @@ const statementsSortNote = computed(() => {
             </div>
             <!-- The Ressort takes the rest of the line, so the filters end
                  where the search below ends; its names are the longest.
-                 The Bund's list only: a Land's draft has no Ministerium. -->
-            <div v-if="bund" class="min-w-0 md:min-w-60 md:flex-1">
+                 The Bund's list only: a Land's draft has no Ministerium.
+                 Not under „Alle Initiativanträge", where „Eingebracht von"
+                 takes its place (`filterSelectsOf`). -->
+            <div v-if="bund && filterSelects.ministry" class="min-w-0 md:min-w-60 md:flex-1">
               <label for="filter-ministry" class="sr-only">Ministerium</label>
               <!-- Off under „Ohne Entwurf": its rows carry none. -->
               <TokenSelect
@@ -974,9 +979,10 @@ const statementsSortNote = computed(() => {
                  Parliament records it. Every recorded set of Klubs by name,
                  the governing Klubs of the period by their names alone, the
                  committees; no count beside an option. The Bund's list only,
-                 and usable where the Anträge are rows; elsewhere disabled
-                 with its reason (`moverUnavailable`). -->
-            <div v-if="bund" class="min-w-0 md:min-w-72 md:flex-1">
+                 under „Alle Arten" and „Alle Initiativanträge"
+                 (`filterSelectsOf`); beside a Ministerium disabled with its
+                 reason (`moverUnavailable`). -->
+            <div v-if="bund && filterSelects.movers" class="min-w-0 md:min-w-72 md:flex-1">
               <label for="filter-eingebracht" class="sr-only">{{ MOVER_FILTER_DE.label }}</label>
               <TokenSelect
                 id="filter-eingebracht"

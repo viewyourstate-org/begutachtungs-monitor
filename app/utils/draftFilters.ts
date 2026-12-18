@@ -43,7 +43,7 @@ import { listDe } from './geltendeFassung'
 import { firstQueryValue } from '#shared/utils/queryParams'
 import { ANTRAG_PATH_GPS, antragPathsCover, antragRouteCitation, committeeRouteCitation } from '#shared/utils/motionPath'
 import { topicsFromQuery } from './topics'
-import { MOVERS_PARAM, moverChipDe, moverRowKinds, parseMoverFilter, type MoverFilter } from './movers'
+import { MOVER_FILTER_DE, MOVERS_PARAM, moverChipDe, moverRowKinds, parseMoverFilter, type MoverFilter } from './movers'
 
 /**
  * Filter by WHAT a draft is — a law or a Verordnung — since 23.10.2026, the
@@ -605,6 +605,40 @@ export function draftRowsOf(choice: ArtChoice): { me: boolean; ris: boolean; lae
  */
 export function antragRowsOf(choice: ArtChoice, status: DraftStatus = 'all'): boolean {
   return choice === 'initiativantraege' || (choice === '' && status === 'open')
+}
+
+/**
+ * Which of the two selects of who a row comes from the Bund's list draws
+ * (maintainer, 18.12.2026): under „Alle Arten" both, in every state; under
+ * „Alle Initiativanträge" „Eingebracht von" in the place of „Ministerium";
+ * under every other Art „Ministerium" alone, its rows drafts and laws. Under
+ * „Alle Arten" a value of either narrows the list to its kind — a Klub's
+ * value to the Anträge, in the state chosen — and the other stands disabled
+ * with its reason (`MOVER_FILTER_DE.reasons.ministry`). A select that does not stand drops its value, from the
+ * list and the address, as „Ohne Entwurf" drops the Ministerium
+ * (`coherentFilters`): a filter the reader cannot see would cut the rows
+ * unseen.
+ */
+export function filterSelectsOf(art: ArtChoice): { ministry: boolean; movers: boolean } {
+  return { ministry: art !== 'initiativantraege', movers: art === '' || art === 'initiativantraege' }
+}
+
+/**
+ * Whether „Eingebracht von" offers the committees' options: not under
+ * „Alle Initiativanträge", whose rows a committee never moves.
+ */
+export function moverCommitteesOfferedUnder(art: ArtChoice): boolean {
+  return art !== 'initiativantraege'
+}
+
+/**
+ * Why the committees' options of „Eingebracht von" cannot apply where they
+ * stand, or null: the monitor reads the committees' motions only while a
+ * Stellungnahme is possible (`/api/dashboard/zweite-runde`), so outside
+ * „Stellungnahme möglich" they would be a part shown as the whole.
+ */
+export function moverCommitteesReason(status: DraftStatus): string | null {
+  return status === 'open' ? null : MOVER_FILTER_DE.reasons.committeesOpen
 }
 
 /** Whether an option shows the treaties of `/api/staatsvertraege` — only

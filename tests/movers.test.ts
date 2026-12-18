@@ -22,12 +22,13 @@ import {
   moverSetValue,
   moverUnavailableNote,
   moverValueReason,
+  moverWithoutCommittees,
   MOVER_FILTER_DE,
   parseMoverFilter,
   topicCountedRowsOf,
 } from '../app/utils/movers'
-import { activeFilterChips, antragGapNotes, draftFiltersFromQuery, draftUrlQuery, fullTextAppliesTo, moversCountLabel } from '../app/utils/draftFilters'
-import { BUND_BLOCKS_DE, LEVEL_PREVIEW_ROWS, meAtTabOf, openMotionsPreview, vorlagenAtTabsOf } from '../app/utils/levelPages'
+import { activeFilterChips, antragGapNotes, draftFiltersFromQuery, draftUrlQuery, filterSelectsOf, fullTextAppliesTo, moverCommitteesOfferedUnder, moverCommitteesReason, moversCountLabel } from '../app/utils/draftFilters'
+import { BUND_BLOCKS_DE, LEVEL_PREVIEW_ROWS, openMotionsPreview, vorlagenAtTabsOf } from '../app/utils/levelPages'
 import { viewOfAntrag } from '../app/utils/entryView'
 
 const antrag = (inr: number, moverClubs: string[] | null, over: Partial<AntragRow> = {}): AntragRow => ({
@@ -152,7 +153,7 @@ describe('the values of „Eingebracht von"', () => {
 
 describe('the select', () => {
   it('offers „alle", the governing Klubs\' set first and with the committees, every other set by name, „Ausschüsse" — no count, never by size', () => {
-    const options = moverSelectFor({ chosen: '', sets: [['SPÖ'], COALITION, ['FPÖ'], ['FPÖ'], ['GRÜNE', 'ÖVP'], []], governing: COALITION, committeesOut: false })
+    const options = moverSelectFor({ chosen: '', sets: [['SPÖ'], COALITION, ['FPÖ'], ['FPÖ'], ['GRÜNE', 'ÖVP'], []], governing: COALITION, committeesOffered: true, committeesOut: null })
     expect(options.map((o) => o.label)).toEqual([
       MOVER_FILTER_DE.all,
       'NEOS, ÖVP und SPÖ',
@@ -168,21 +169,43 @@ describe('the select', () => {
   })
 
   it('keeps a chosen set before the Anträge arrive, and disables what cannot apply with its reason', () => {
-    const before = moverSelectFor({ chosen: 'FPÖ', sets: [], governing: COALITION, committeesOut: true })
+    const open = MOVER_FILTER_DE.reasons.committeesOpen
+    const before = moverSelectFor({ chosen: 'FPÖ', sets: [], governing: COALITION, committeesOffered: true, committeesOut: open })
     expect(before.map((o) => o.value)).toContain('FPÖ')
-    expect(before.find((o) => o.value === 'ausschuesse')).toMatchObject({ disabled: true, label: `Ausschüsse – ${MOVER_FILTER_DE.reasons.committees}` })
+    expect(before.find((o) => o.value === 'ausschuesse')).toMatchObject({ disabled: true, label: `Ausschüsse – ${open}` })
+    expect(before.find((o) => o.value === 'koalition-ausschuesse')?.disabled).toBe(true)
     expect(before.find((o) => o.value === 'NEOS,ÖVP,SPÖ')?.disabled).toBe(false)
-    const unconfigured = moverSelectFor({ chosen: 'koalition-ausschuesse', sets: [], governing: null, committeesOut: false })
+    const unconfigured = moverSelectFor({ chosen: 'koalition-ausschuesse', sets: [], governing: null, committeesOffered: true, committeesOut: null })
     expect(unconfigured.find((o) => o.value === 'koalition-ausschuesse')?.disabled).toBe(true)
-    expect(moverSelectFor({ chosen: '', sets: [], governing: null, committeesOut: false }).map((o) => o.value)).toEqual(['', 'ausschuesse'])
-    expect(moverValueReason('ausschuesse', COALITION, true)).toBe(MOVER_FILTER_DE.reasons.committees)
-    expect(moverValueReason('koalition-ausschuesse', null, false)).toBe(MOVER_FILTER_DE.reasons.coalition)
-    expect(moverValueReason('FPÖ', COALITION, true)).toBeNull()
-    expect(moverUnavailableNote('ausschuesse', COALITION, MOVER_FILTER_DE.reasons.committees))
-      .toBe('„Ausschüsse“: nicht unter „Alle Initiativanträge“; die Liste ist deshalb nicht danach gefiltert.')
+    expect(moverSelectFor({ chosen: '', sets: [], governing: null, committeesOffered: true, committeesOut: null }).map((o) => o.value)).toEqual(['', 'ausschuesse'])
+    expect(moverValueReason('ausschuesse', COALITION, open)).toBe(open)
+    expect(moverValueReason('koalition-ausschuesse', null, null)).toBe(MOVER_FILTER_DE.reasons.coalition)
+    expect(moverValueReason('FPÖ', COALITION, open)).toBeNull()
+    expect(moverUnavailableNote('ausschuesse', COALITION, open))
+      .toBe('„Ausschüsse“: nur mit „Stellungnahme möglich“; die Liste ist deshalb nicht danach gefiltert.')
     // True for a view-level reason too, where the list shows drafts, not „alle, die etwas eingebracht haben".
     expect(moverUnavailableNote('FPÖ', COALITION, MOVER_FILTER_DE.reasons.ministry))
       .toBe('„FPÖ“: Anträge sind keinem Ministerium zugeordnet; die Liste ist deshalb nicht danach gefiltert.')
+  })
+
+  it('offers no committees\' option under „Alle Initiativanträge", and a value there keeps its Klubs only', () => {
+    const options = moverSelectFor({ chosen: '', sets: [['FPÖ'], COALITION], governing: COALITION, committeesOffered: false, committeesOut: null })
+    expect(options.map((o) => o.value)).toEqual(['', 'NEOS,ÖVP,SPÖ', 'FPÖ'])
+    expect(moverWithoutCommittees('koalition-ausschuesse', COALITION)).toBe('NEOS,ÖVP,SPÖ')
+    expect(moverWithoutCommittees('koalition-ausschuesse', null)).toBe('')
+    expect(moverWithoutCommittees('ausschuesse', COALITION)).toBe('')
+    expect(moverWithoutCommittees('FPÖ', COALITION)).toBe('FPÖ')
+  })
+
+  it('stands where its rows can: both selects under „Alle Arten" in every state, „Eingebracht von" alone under „Alle Initiativanträge", „Ministerium" alone under every other Art', () => {
+    expect(filterSelectsOf('')).toEqual({ ministry: true, movers: true })
+    expect(filterSelectsOf('initiativantraege')).toEqual({ ministry: false, movers: true })
+    for (const art of ['gesetz', 'verordnung', 'ohne', 'ohne-antrag', 'staatsvertraege'] as const) expect(filterSelectsOf(art)).toEqual({ ministry: true, movers: false })
+    expect(moverCommitteesOfferedUnder('initiativantraege')).toBe(false)
+    expect(moverCommitteesOfferedUnder('')).toBe(true)
+    expect(moverCommitteesReason('open')).toBeNull()
+    expect(moverCommitteesReason('all')).toBe(MOVER_FILTER_DE.reasons.committeesOpen)
+    expect(moverCommitteesReason('closed')).toBe(MOVER_FILTER_DE.reasons.committeesOpen)
   })
 
   it('states the value as a chip of the closed panel, with its lead', () => {
@@ -232,9 +255,7 @@ describe('the count line under „Eingebracht von"', () => {
 
 describe('/bund: open motions of the governing Klubs and of the committees', () => {
   const ready = <T>(data: T) => ({ state: 'ready' as const, data })
-  const me = ready(meAtTabOf({ items: [], topicsAvailable: true }).topics)
   const sources = (antraege: AntragRow[], vorlagen: OpenVorlage[]) => ({
-    me: [me, me, me],
     vorlagen: ready(vorlagenAtTabsOf({ items: vorlagen, unread: 0 })),
     antraege: ready({ gp: 'XXVIII', items: antraege, notes: [] }),
   })
@@ -269,9 +290,7 @@ describe('/bund: open motions of the governing Klubs and of the committees', () 
 
 describe('/bund without the period\'s governing Klubs configured', () => {
   const ready = <T>(data: T) => ({ state: 'ready' as const, data })
-  const me = ready(meAtTabOf({ items: [], topicsAvailable: true }).topics)
   const sources = (antraege: AntragRow[], vorlagen: OpenVorlage[]) => ({
-    me: [me, me, me],
     vorlagen: ready(vorlagenAtTabsOf({ items: vorlagen, unread: 0 })),
     antraege: ready({ gp: 'XXVIII', items: antraege, notes: [] }),
   })

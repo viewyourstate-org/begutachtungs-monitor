@@ -101,13 +101,17 @@ export const MOVER_FILTER_DE = {
   /** The option that narrows nothing. */
   all: 'Eingebracht von: alle',
   committees: 'Ausschüsse',
-  /** The select stands disabled with this reason where the view holds no Anträge (`moverUnavailable`). */
+  /**
+   * The select stands disabled with these reasons where it stands and
+   * cannot apply (`moverUnavailable`); where the view holds no Anträge it
+   * does not stand at all (`filterSelectsOf` in `draftFilters.ts`). `ministry` is the select
+   * „Ministerium"'s reason too, while a value of this one applies.
+   */
   reasons: {
-    view: 'nur mit „Stellungnahme möglich“ oder unter „Alle Initiativanträge“',
     ministry: 'Anträge sind keinem Ministerium zugeordnet',
     eu: 'nicht mit „Setzt EU-Recht um“',
-    /** A committees' option under „Alle Initiativanträge", which holds no committee's motion. */
-    committees: 'nicht unter „Alle Initiativanträge“',
+    /** A committees' option outside „Stellungnahme möglich": the monitor reads only the open committees' motions. */
+    committeesOpen: 'nur mit „Stellungnahme möglich“',
     /** The governing Klubs' option for a period the configuration holds none for. */
     coalition: 'für diese Gesetzgebungsperiode nicht hinterlegt',
   },
@@ -145,8 +149,14 @@ export function moverSelectFor(o: {
   chosen: MoverFilter
   sets: readonly (readonly string[])[]
   governing: readonly string[] | null
-  /** The view holds no committee's motion (`MOVER_FILTER_DE.reasons.committees`). */
-  committeesOut: boolean
+  /**
+   * Whether the committees' options stand: not under „Alle
+   * Initiativanträge", whose rows a committee never moves (maintainer,
+   * 18.12.2026: offered there, disabled, they mixed two kinds).
+   */
+  committeesOffered: boolean
+  /** Why the committees' options cannot apply where they stand (`MOVER_FILTER_DE.reasons.committeesOpen`), or null. */
+  committeesOut: string | null
 }): MoverSelectOption[] {
   const option = (value: MoverFilter): MoverSelectOption => {
     const label = moverLabelDe(value, o.governing)
@@ -158,23 +168,34 @@ export function moverSelectFor(o: {
   if (o.chosen && !KEYWORDS.has(o.chosen)) sets.add(o.chosen)
   if (governingSet) sets.delete(governingSet)
   const bySet = [...sets].sort((a, b) => klubsDe(a.split(',')).localeCompare(klubsDe(b.split(',')), 'de'))
-  const coalition = [...(governingSet ? [governingSet] : []), ...(governingSet || isCoalitionFilter(o.chosen) ? [MOVERS_COALITION_COMMITTEES] : [])]
-  return ['', ...coalition, ...bySet, MOVERS_COMMITTEES].map(option)
+  const withCommittees = o.committeesOffered && (governingSet || isCoalitionFilter(o.chosen)) ? [MOVERS_COALITION_COMMITTEES] : []
+  return ['', ...(governingSet ? [governingSet] : []), ...withCommittees, ...bySet, ...(o.committeesOffered ? [MOVERS_COMMITTEES] : [])].map(option)
+}
+
+/**
+ * A value without its committees, for a view that offers none (`Alle
+ * Initiativanträge`): „… und Ausschüsse" keeps its Klubs, the governing set,
+ * where the period has one; „Ausschüsse" leaves nothing.
+ */
+export function moverWithoutCommittees(f: MoverFilter, governing: readonly string[] | null): MoverFilter {
+  if (f === MOVERS_COMMITTEES) return ''
+  if (isCoalitionFilter(f)) return governing?.length ? moverSetValue(governing) : ''
+  return f
 }
 
 /** Why the chosen value does not apply in this view (`moverSelectFor`'s reasons), or null. */
-export function moverValueReason(f: MoverFilter, governing: readonly string[] | null, committeesOut: boolean): string | null {
+export function moverValueReason(f: MoverFilter, governing: readonly string[] | null, committeesOut: string | null): string | null {
   if (!f) return null
   if (isCoalitionFilter(f) && !governing) return MOVER_FILTER_DE.reasons.coalition
-  if (committeesOut && moverRowKinds(f).ausschuesse) return MOVER_FILTER_DE.reasons.committees
+  if (committeesOut && moverRowKinds(f).ausschuesse) return committeesOut
   return null
 }
 
 /**
  * The one line a value that does not apply gets: which, why, and that the
  * list is not cut by it (`artUnavailableNote`'s form). Not what the list
- * shows instead: under a Ministerium, „Setzt EU-Recht um" or a draft's Art
- * that is drafts, not „everyone who brought something in".
+ * shows instead: beside a Ministerium or „Setzt EU-Recht um" that is
+ * drafts, not „everyone who brought something in".
  */
 export function moverUnavailableNote(f: MoverFilter, governing: readonly string[] | null, reason: string): string {
   return `„${moverLabelDe(f, governing)}“: ${reason}; die Liste ist deshalb nicht danach gefiltert.`

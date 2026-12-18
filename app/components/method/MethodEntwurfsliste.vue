@@ -89,7 +89,8 @@ const salzburgListed = computed(() => props.laender.includes('sbg'))
         dieser Regierung. Ein
         Ministerialentwurf, dessen Text als
         Antrag ins Parlament kam, steht unter keiner Auswahl von
-        „Eingebracht von“; seine Zeile nennt den Antrag.
+        „Eingebracht von“; seine Zeile nennt den Antrag, und der Antrag
+        selbst steht unter seinen Klubs.
       </dd>
     </div>
     <div>
