@@ -903,7 +903,10 @@ filters and spans, the homepage and the site search. What an entry holds, and th
   - **Where it lives: a file per period, written by a script and
     committed** (maintainer, 18.12.2026): `pnpm corpus:antrag-fuellung --
     --gp <GP> --write` into `shared/data/antrag-nach-einbringung.json`,
-    read by `/api/antraege`. Measured that day: one cold Antrag (372/A
+    read by `/api/antraege` and by no page (`antragAfterMovingFile.ts`:
+    imported by a page, its 130 KB went to every browser for one sentence;
+    the periods it holds are listed in `AFTER_MOVING_PERIODS`, held equal
+    by a test). Measured that day: one cold Antrag (372/A
     XXVIII) is 6 requests; a cold GP XXVIII some 500 (203 records, 225
     Parliament documents, 69 Kundmachungen, 25 MB); the comparisons
     themselves 3 s for all 202 Anträge with the documents on disk. An

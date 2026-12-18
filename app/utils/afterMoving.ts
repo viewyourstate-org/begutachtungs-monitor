@@ -17,7 +17,7 @@
  */
 import type { AntraegeResponse, AntragRow } from '#shared/types'
 import type { AfterMoving, AfterMovingFilter } from '#shared/utils/antragAfterMoving'
-import { ANTRAG_AFTER_MOVING, afterMovingClassOf } from '#shared/utils/antragAfterMoving'
+import { AFTER_MOVING_PERIODS, afterMovingClassOf } from '#shared/utils/antragAfterMoving'
 import { countLabelDe, formatDateDe } from '#shared/utils/format'
 import { gapDe, splitGap, type GapKind } from '#shared/utils/gaps'
 import { periodsSpanDe } from './periodSpan'
@@ -123,5 +123,5 @@ export const TRAEGERRAKETEN_SOURCE = {
   href: 'https://www.parlament.gv.at/fachinfos/rlw/Wie-haben-sich-Gesetzesinitiativen-in-der-XXVII.-GP-veraendert/',
 } as const
 
-/** The periods the file holds, as running text („die XXVI. bis XXVIII. GP"), read off the file itself. */
-export const AFTER_MOVING_PERIODS_DE = periodsSpanDe(Object.keys(ANTRAG_AFTER_MOVING))
+/** The periods the file holds, as running text („die XXVI. bis XXVIII. GP"). */
+export const AFTER_MOVING_PERIODS_DE = periodsSpanDe(AFTER_MOVING_PERIODS)

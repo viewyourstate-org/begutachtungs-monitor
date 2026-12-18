@@ -83,7 +83,7 @@ import { PARLIAMENT, getJson, scriptUserAgent } from '../lib/http'
 import { cachedJson } from '../lib/diskCache'
 import { fetchBgblRecords } from '../lib/corpus'
 import { argFlag, argPair } from '../lib/args'
-import { afterMovingOf, type AfterMoving, type AfterMovingOutcome } from '../../shared/utils/antragAfterMoving'
+import { AFTER_MOVING_PERIODS, afterMovingOf, type AfterMoving, type AfterMovingOutcome } from '../../shared/utils/antragAfterMoving'
 
 const SCRIPT = 'corpus/antragFuellung'
 const CACHE = join('.cache', 'antrag-fuellung')
@@ -576,5 +576,6 @@ if (write) {
   all[gp] = { measured: today, antraege }
   const ordered = Object.fromEntries(Object.keys(all).sort((a, b) => a.localeCompare(b)).map((k) => [k, all[k]]))
   await writeFile(file, JSON.stringify(ordered, null, 1) + '\n')
+  if (!AFTER_MOVING_PERIODS.includes(gp)) console.error(`GP ${gp} fehlt in AFTER_MOVING_PERIODS (shared/utils/antragAfterMoving.ts): dort eintragen, sonst nennt die Methode sie nicht.`)
   console.error(`${file}: GP ${gp}, ${Object.keys(antraege).length} Anträge geschrieben${failed.length ? `; nicht geschrieben, weil eine Quelle nicht antwortete: ${failed.map((r) => r.citation).join(', ')} — noch einmal laufen lassen` : ''}`)
 }

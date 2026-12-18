@@ -21,7 +21,6 @@
  * failing makes no row `promulgated` and says so (`bgblUnread`).
  */
 import type { AntraegeResponse, DraftChain } from '#shared/types'
-import { ANTRAG_AFTER_MOVING, afterMovingEntry } from '#shared/utils/antragAfterMoving'
 import { gpHasEnded, periodAgainstSource } from '#shared/utils/gp'
 import { todayIso } from '#shared/utils/format'
 import { withinBudget } from '../http/budget'
@@ -30,6 +29,7 @@ import { pickBgblIForItem } from '../ris/bgblVorlage'
 import { getBgblTeil1Year } from '../ris/bgblService'
 import type { BgblRecord } from '../ris/bgblJoin'
 import { BGBL_AUTH_FROM, yearsOfPeriod } from '../ris/skippedLaws'
+import { ANTRAG_AFTER_MOVING, afterMovingEntry } from './antragAfterMovingFile'
 import { getAntragStatementCounts, type AntragStatementCounts } from './antragStatementCounts'
 import { antragRowOf, classifyAntrag, compareAntragRows, needsReading, readAntragDetail, type AntragReading } from './antraege'
 import { getAntraegeForGp, getCurrentGp, getGegenstand } from './drafts'

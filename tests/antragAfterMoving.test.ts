@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
-import { ANTRAG_AFTER_MOVING, afterMovingClassOf, afterMovingOf, type AfterMovingOutcome } from '../shared/utils/antragAfterMoving'
+import { AFTER_MOVING_PERIODS, afterMovingClassOf, afterMovingOf, type AfterMovingOutcome } from '../shared/utils/antragAfterMoving'
+import { ANTRAG_AFTER_MOVING } from '../server/utils/parliament/antragAfterMovingFile'
 import { AFTER_MOVING_PERIODS_DE, afterMovingGapNotes, afterMovingLineDe } from '../app/utils/afterMoving'
 import { periodsSpanDe } from '../app/utils/periodSpan'
 
@@ -112,7 +113,8 @@ describe('afterMovingGapNotes', () => {
 
 describe('the file', () => {
   it('names the periods it holds, read off the file', () => {
-    expect(AFTER_MOVING_PERIODS_DE).toBe(periodsSpanDe(Object.keys(ANTRAG_AFTER_MOVING)))
+    expect([...AFTER_MOVING_PERIODS].sort()).toEqual(Object.keys(ANTRAG_AFTER_MOVING).sort())
+    expect(AFTER_MOVING_PERIODS_DE).toBe('die XXVI. bis XXVIII. GP')
     expect(periodsSpanDe(['XXVIII'])).toBe('die XXVIII. GP')
     expect(periodsSpanDe(['XXVIII', 'XXVI', 'XXVII'])).toBe('die XXVI. bis XXVIII. GP')
     expect(periodsSpanDe(['XXVIII', 'XXVII'])).toBe('die XXVII. und XXVIII. GP')

@@ -14,7 +14,7 @@
  * comparison returns; this module only decides, from its answers, what the
  * row may say.
  *
- * WHERE IT LIVES. A file per period, written by `pnpm
+ * WHERE IT LIVES. A file per period, read by the server alone, written by `pnpm
  * corpus:antrag-fuellung -- --gp <GP> --write` into
  * `shared/data/antrag-nach-einbringung.json` and committed (maintainer,
  * 18.12.2026): a cold period is some 500 requests to Parliament and RIS,
@@ -27,7 +27,6 @@
  * (`docs/research/abaenderungsantraege-ohne-begutachtung.md`, 5.8); the row
  * gives the numbers and the comparison on the page the text.
  */
-import afterMovingFile from '../data/antrag-nach-einbringung.json'
 import { isNovelleUnits } from './changeShare'
 
 /** The stations after the Antrag, in their order. */
@@ -83,13 +82,20 @@ export type AfterMoving =
   /** The comparison could not be made; `reason` is the service's own sentence, with its lead word. */
   | { kind: 'gap'; reason: string }
 
+/**
+ * The periods the file holds. Kept here rather than read off the file, which
+ * only the server reads (`server/utils/parliament/antragAfterMovingFile.ts`):
+ * imported by a page, its 130 KB went to every reader's browser for the one
+ * sentence that names the periods. `tests/antragAfterMoving.test.ts` holds
+ * the two equal, and the script warns when it writes a period not listed.
+ */
+export const AFTER_MOVING_PERIODS: readonly string[] = ['XXVI', 'XXVII', 'XXVIII']
+
 /** The file: per period the day of the run and the facts by the Antrag's number. */
 export interface AfterMovingPeriod {
   measured: string
   antraege: Readonly<Record<string, AfterMoving>>
 }
-
-export const ANTRAG_AFTER_MOVING: Readonly<Record<string, AfterMovingPeriod | undefined>> = afterMovingFile as Record<string, AfterMovingPeriod>
 
 /**
  * The fact from the steps' comparisons (`at`: the text as moved against
@@ -152,9 +158,4 @@ export function afterMovingClassOf(f: AfterMoving | null | undefined): Exclude<A
   if (f.inserted > 0) return 'neu'
   if (f.changed + f.editorial + f.removed + f.lawsDropped + f.lawsAdded > 0) return 'geaendert'
   return 'unveraendert'
-}
-
-/** The period's file entry for one Antrag; undefined where the period or the Antrag is not in it. */
-export function afterMovingEntry(gp: string, inr: number): AfterMoving | undefined {
-  return ANTRAG_AFTER_MOVING[gp]?.antraege[String(inr)]
 }
