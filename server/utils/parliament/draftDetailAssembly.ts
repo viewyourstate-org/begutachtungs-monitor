@@ -94,6 +94,9 @@ export interface DraftDetailInputs {
   takenUp?: TakenUp | null
   /** The period's motion routes (`routePathsService.ts`); null where not asked — a draft with a Vorlage. */
   routes?: Pick<RoutePaths, 'paths' | 'checkedThrough' | 'unreadable'> | null
+  /** The issue day of the motion's Kundmachung (`getBgblIssueDate`), for the
+   *  rail's Bundesgesetzblatt row; null where not asked or not read in time. */
+  motionBgblDate?: string | null
 }
 
 export function assembleDraftDetail(input: DraftDetailInputs): DraftDetail {
@@ -137,7 +140,8 @@ export function assembleDraftDetail(input: DraftDetailInputs): DraftDetail {
   const chainCoverage = chainCoverageOf(stationMap ? Object.values(stationMap) : null, gpHasEnded(gp, input.currentGp))
   // The documented chain wins: a draft with a Vorlage keeps it, even where
   // the same text ALSO went as an Antrag.
-  const motionPath = enactment ? null : (input.routes?.paths[summary.inr] ?? null)
+  const routePath = enactment ? null : (input.routes?.paths[summary.inr] ?? null)
+  const motionPath = routePath && { ...routePath, motion: { ...routePath.motion, bgblDate: input.motionBgblDate ?? null } }
   // The other drafts the same motion carries whole (05.12.2026), for the
   // method note: of a draft it holds only a part of, „enthält auch" would
   // claim too much (`carriesDraft`).

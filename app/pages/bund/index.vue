@@ -105,7 +105,7 @@ const ris = useLateFetch<OpenPreview<RisConsultation>, RisConsultationsResponse>
 const meAt = (station: ParlamentTab) => useLateFetch<MeAtTab, DraftsResponse>('/api/drafts', () => ({ status: 'open', station }), {
   timeout: LEVEL_BUDGET_MS['/api/drafts'],
   key: 'level-bund',
-  transform: meAtTabOf,
+  transform: (r) => meAtTabOf(r, station),
 })
 const meRv = meAt('rv')
 const meParlament = meAt('parlament')

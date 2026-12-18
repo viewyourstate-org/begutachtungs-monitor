@@ -300,7 +300,12 @@ function endedState(deadline: string | null, label: string): EntryState {
  * alone, which already proves the Kundmachung.
  */
 function promulgatedState(citation: string, day: string | null | undefined): EntryState {
-  return { label: 'Kundgemacht', detail: citation, day: day ? formatDateDe(day) : null, tone: 'inactive', actionable: false }
+  return { label: 'Kundgemacht', detail: citation, day: issueDayDe(day), tone: 'inactive', actionable: false }
+}
+
+/** A Kundmachung's issue day as a row prints it, null where none was read. */
+function issueDayDe(day: string | null | undefined): string | null {
+  return day ? formatDateDe(day) : null
 }
 
 /**
@@ -765,7 +770,7 @@ export function viewOfLand(c: LandConsultation): EntryView {
         ? { label: 'Frist unbekannt', detail: c.startedAt ? `${c.fristUnknown === 'outOfScope' ? 'in Begutachtung gegangen' : 'veröffentlicht'} am ${formatDateDe(c.startedAt)}` : null, tone: 'neutral', actionable: false }
         : c.stage && c.stage !== 'unknown'
           // The Land's own words for the step; at the gazette its day after the citation.
-          ? { label: c.stage.label, detail: c.stage.detail, day: c.stage.station === 'bgbl' && c.stage.detail && c.stage.date ? formatDateDe(c.stage.date) : null, tone: 'inactive', actionable: false }
+          ? { label: c.stage.label, detail: c.stage.detail, day: c.stage.station === 'bgbl' ? issueDayDe(c.stage.date) : null, tone: 'inactive', actionable: false }
           // The record or the Landesgesetzblatt could not be read just now: not „nothing came after".
           : c.stage === 'unknown' || c.lgblSearch === 'nicht-abrufbar'
             ? { label: 'Begutachtung abgeschlossen', detail: gapLabelDe('weiterer Weg', 'unavailable'), tone: 'inactive', actionable: false }

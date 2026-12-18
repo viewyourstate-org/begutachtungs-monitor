@@ -65,12 +65,7 @@ filters and spans, the homepage and the site search. What an entry holds, and th
   the same constants, so a tab, a pill and that table cannot name one
   station differently. A row's grey state stays „Kundgemacht" with its
   citation („Kundgemacht · LGBl. Nr. 103/2026"): there the word is the
-  step that happened, and the number names the gazette. The issue day
-  stands under the citation where it was read, always on a line of its
-  own and without a dot („LGBl. Nr. 103/2026", „12.11.2026"; maintainer,
-  18.12.2026, `promulgatedState`, `EntryState.day`), on every row that
-  reached a gazette: the newest laws are ordered by that day, and the row
-  did not show it. Without the day the citation stands alone. The Methode shows each sentence only on a
+  step that happened, and the number names the gazette. The Methode shows each sentence only on a
   list it is true of. Why: on the one list of Bund and Länder (`/entwuerfe`
   until 10.12.2026) „Ministerium", „Themen", the period names and most of
   „Art" were the Bund's, „Zeitraum" had three modes depending on the
@@ -205,11 +200,21 @@ filters and spans, the homepage and the site search. What an entry holds, and th
   names the other tab right above the rows, no other filter points past
   its own choice, and its count cost a second request for the
   Ministerialentwürfe.
+- **A row in a gazette names the Kundmachung's day under its citation**
+  (maintainer, 18.12.2026; `promulgatedState`, `EntryState.day`):
+  „Kundgemacht", „LGBl. Nr. 103/2026", „12.11.2026", the day always on a
+  line of its own and without a dot, on every row that reached a gazette
+  (a Land's draft keeps its source's label for the step). The newest laws
+  are ordered by that day, and the row did not show it; every other closed
+  state is dated by its own step. Without a day read the citation stands
+  alone, and without a number the day does.
 - **A station's tab orders its closed rows by the day they reached it**
   (maintainer, 18.12.2026; `compareRowsAtStation`, `rowStationDay` in
   `shared/utils/draftOrder.ts`): under „Bundesgesetzblatt" and
   „Landesgesetzblatt" the Kundmachung's issue day, under „Parlament" and
   „Landtag" the Beschluss, under „Regierungsvorlage" the Vorlage's day;
+  an open Vorlage or Antrag by its Einlangen, the day its row shows
+  („zur Vorlage seit …"), since list 101 carries no day of its Beschluss;
   a row its source does not date there (a Vorlage sent back to committee,
   a day not read) keeps its place by the Frist, and an open row stands
   first by its Frist, as everywhere. The day a draft reached its station

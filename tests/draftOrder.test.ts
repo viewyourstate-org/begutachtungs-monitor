@@ -5,6 +5,7 @@ import {
   compareDrafts,
   compareRowsAtStation,
   compareRowsByFrist,
+  compareRowsForStations,
   compareRowsByStatements,
   type DraftListRow,
   draftOrderKey,
@@ -564,5 +565,24 @@ describe('compareRowsAtStation — a station\'s tab orders by the day the row re
   it('leaves open rows first, nearest Frist on top', () => {
     const open = { kind: 'me', key: 'offen', draft: { active: true, deadline: '2026-12-30', arrivedAt: '2026-12-01', title: 'offen', chain: null } } as unknown as DraftListRow
     expect([...rows, open].sort(compareRowsAtStation('bgbl'))[0]!.key).toBe('offen')
+  })
+})
+
+describe('compareRowsForStations — one rule for the list and its previews (18.12.2026)', () => {
+  const law = (key: string, bgblDate: string) => ({ kind: 'law', key, law: { title: key, bgblDate } } as unknown as DraftListRow)
+  const verordnung = (key: string, deadline: string, datum: string) =>
+    ({ kind: 'ris', key, item: { active: false, startedAt: '2026-01-01', deadline, title: key, outcome: { state: 'kundgemacht', nummer: 'x', datum } } } as unknown as DraftListRow)
+  const rows = [law('gesetz-0212', '2026-12-02'), verordnung('vo-1712', '2026-03-31', '2026-12-17')]
+
+  it('takes a station tab\'s order for one station, the Frist\'s otherwise', () => {
+    expect([...rows].sort(compareRowsForStations(['bgbl'])).map((r) => r.key)).toEqual(['vo-1712', 'gesetz-0212'])
+    for (const st of [[], ['begutachtung'], ['rv', 'bgbl']] as const) {
+      expect([...rows].sort(compareRowsForStations(st)).map((r) => r.key)).toEqual(['gesetz-0212', 'vo-1712'])
+    }
+  })
+
+  it('orders the uncounted block under „Meiste Stellungnahmen" as the tab does', () => {
+    const order = compareRowsForStations(['bgbl'])
+    expect([...rows].sort((a, b) => compareRowsByStatements(a, b, false, order)).map((r) => r.key)).toEqual(['vo-1712', 'gesetz-0212'])
   })
 })

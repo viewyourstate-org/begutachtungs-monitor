@@ -745,9 +745,9 @@ export interface EnactmentInfo {
    * it: its page and — from ITS record — its Kundmachung. Null without a
    * named successor; the two BGBl fields null while the Antrag links none or
    * its record could not be read. 80 d.B. → 416/A → BGBl. I Nr. 65/2025
-   * (03.10.2026).
+   * (03.10.2026). `bgblDate`: that Kundmachung's issue day, ISO, as
+   * `bgblDate` above; absent or null where not read (18.12.2026).
    */
-  /** `bgblDate`: the Kundmachung's issue day, ISO, as `bgblDate` above; null where not read. */
   successor: { citation: string; url: string; bgblNumber: string | null; bgblRisUrl: string | null; bgblDate?: string | null } | null
   /**
    * The Bundesrat's Einspruch against this Beschluss and what the Nationalrat

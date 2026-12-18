@@ -64,7 +64,7 @@ import type {
   RisConsultation,
   RisConsultationsResponse,
 } from '#shared/types'
-import { antragRow, compareRowsByFrist, draftRows, landRow, meRow, risRow, vorlageRow, type DraftListRow } from '#shared/utils/draftOrder'
+import { antragRow, compareRowsByFrist, compareRowsForStations, draftRows, landRow, meRow, risRow, vorlageRow, type DraftListRow } from '#shared/utils/draftOrder'
 import { GAZETTE_NAME, draftStationLabel } from '#shared/utils/draftStations'
 import { EU_MEMBER_STATE_NAME_DE, EU_PAGE_TITLE_DE } from '#shared/utils/eu'
 import { countLabelDe, formatDateDe } from '#shared/utils/format'
@@ -143,17 +143,22 @@ export const LEVEL_BUDGET_MS = {
 } as const
 
 /**
- * The first rows of one source in the list's own order (`compareRowsByFrist`),
+ * The first rows of one source in the list's own order (`compareRowsByFrist`,
+ * or a station tab's, `compareRowsForStations`, where the preview is of one),
  * as many as a preview shows: what a page keeps of a source whose rows it
  * merges with another's. The first rows of the merge are always among the
  * first rows of each part, since `Array.prototype.sort` is stable and the
  * parts keep their order in the merge; `tests/levelPages.test.ts` holds
  * the rows against those of the uncut sources.
  */
-export function firstRowsOf<T>(items: readonly T[], row: (item: T) => DraftListRow): T[] {
+export function firstRowsOf<T>(
+  items: readonly T[],
+  row: (item: T) => DraftListRow,
+  compare: (a: DraftListRow, b: DraftListRow) => number = compareRowsByFrist,
+): T[] {
   return items
     .map((item) => ({ item, row: row(item) }))
-    .sort((a, b) => compareRowsByFrist(a.row, b.row))
+    .sort((a, b) => compare(a.row, b.row))
     .slice(0, LEVEL_PREVIEW_ROWS)
     .map(({ item }) => item)
 }
@@ -697,8 +702,8 @@ export type ParlamentTab = keyof typeof BUND_BLOCKS_DE.parlament.tabs
  */
 export interface MeAtTab { items: DraftSummary[]; topics: MeTopics }
 
-export function meAtTabOf(r: Pick<DraftsResponse, 'items' | 'topicsAvailable'>): MeAtTab {
-  return { items: firstRowsOf(r.items, meRow), topics: meTopicsOf(r.items, r.topicsAvailable) }
+export function meAtTabOf(r: Pick<DraftsResponse, 'items' | 'topicsAvailable'>, tab?: ParlamentTab): MeAtTab {
+  return { items: firstRowsOf(r.items, meRow, tab ? compareRowsForStations([tab]) : undefined), topics: meTopicsOf(r.items, r.topicsAvailable) }
 }
 
 /**
@@ -709,7 +714,7 @@ export function meAtTabOf(r: Pick<DraftsResponse, 'items' | 'topicsAvailable'>):
 export interface VorlagenAtTabs { tabs: Record<ParlamentTab, OpenVorlage[]>; unread: number; topicRows: TopicRow[] }
 
 export function vorlagenAtTabsOf(r: Pick<DashboardSecondRound, 'items' | 'unread'>): VorlagenAtTabs {
-  const at = (tab: ParlamentTab) => firstRowsOf(openVorlagenAtStations(r.items, [tab], ''), vorlageRow)
+  const at = (tab: ParlamentTab) => firstRowsOf(openVorlagenAtStations(r.items, [tab], ''), vorlageRow, compareRowsForStations([tab]))
   return {
     tabs: { rv: at('rv'), parlament: at('parlament') },
     unread: r.unread,
@@ -822,8 +827,9 @@ export function stellungTopicsOf(s: {
  * A tab's first rows (11.12.2026), the rows the Bund's list shows under
  * that tab with „Stellungnahme möglich" and nothing else chosen: the same
  * steps (`openVorlagenAtStations`, `antraegeAtStations`, as `useDraftList`
- * takes them), merged by `draftRows` and in the list's default order
- * (`compareRowsByFrist`). An Initiativantrag stands at „Parlament" only.
+ * takes them), merged by `draftRows` and in the tab's order
+ * (`compareRowsForStations`, 18.12.2026; each source is cut in it too). An
+ * Initiativantrag stands at „Parlament" only.
  *
  * Rows only once every source of the tab answered: one still on its way
  * may hold the first row. A source that failed is said beside the rows of
@@ -848,7 +854,7 @@ export function parlamentTabPreview(tab: ParlamentTab, s: ParlamentSources): Par
   const rows = [
     ...draftRows(me?.items ?? [], [], vorlagen?.tabs[tab] ?? []),
     ...antraegeAtStations(antraege?.items ?? [], st, 'open', []).filter((a) => !named.has(a.citation)).map(antragRow),
-  ].sort((a, b) => compareRowsByFrist(a, b))
+  ].sort(compareRowsForStations([tab]))
   const failed = parts.filter((p) => p.state === 'failed')
   if (!rows.length && failed.length) return { box: { failed: { text: doorFailedDe(DE) } }, rows: [], notes: [], empty: null }
   const notes = [

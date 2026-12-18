@@ -163,6 +163,17 @@ describe('Zone 4 — Stand', () => {
     expect(viewOfLand({ ...land, startedAt: '2099-08-01' }).note).toBeNull()
   })
 
+  it('names a Land row\'s Kundmachung day under its number, and without a number alone (18.12.2026)', () => {
+    const land: LandConsultation = {
+      id: 'ooe-1', land: 'ooe', kind: 'gesetz', title: 'Tiroler Gesetz', startedAt: '2026-09-01',
+      deadline: '2026-10-01', url: 'https://example.org', documents: [], active: false,
+      stage: { station: 'bgbl', label: 'Kundgemacht', detail: 'LGBl. Nr. 97/2026', date: '2026-12-18', url: null },
+    }
+    expect(viewOfLand(land).state).toMatchObject({ label: 'Kundgemacht', detail: 'LGBl. Nr. 97/2026', day: '18.12.2026' })
+    expect(viewOfLand({ ...land, stage: { ...land.stage as object, detail: null } as LandConsultation['stage'] }).state).toMatchObject({ detail: null, day: '18.12.2026' })
+    expect(viewOfLand({ ...land, stage: { station: 'parlament', label: 'Im Landtag beschlossen', detail: null, date: '2026-12-01', url: null } }).state.day).toBeNull()
+  })
+
   /* A status reached is evidenced by its citation, not by the deadline's end
    * — two facts in one slot was the old conflation. */
   it('pins a reached station with its citation', () => {

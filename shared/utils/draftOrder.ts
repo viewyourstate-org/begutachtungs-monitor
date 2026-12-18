@@ -368,8 +368,9 @@ export function rowStationDay(row: DraftListRow, station: DraftStation): string 
       const st = row.item.stage
       return st && st !== 'unknown' && st.station === station ? st.date : null
     }
-    // These carry the day they sort by already (`rowOrderKey`): the
-    // Kundmachung once promulgated, else the Einlangen.
+    // No day of reaching the Regierungsvorlage or Parliament in their
+    // sources: they keep their list key (`rowOrderKey`), the Kundmachung
+    // once promulgated, else the Einlangen, the day their row shows.
     case 'law':
     case 'antrag':
     case 'treaty':
@@ -399,6 +400,17 @@ export function compareRowsAtStation(station: DraftStation) {
   return (a: DraftListRow, b: DraftListRow, reversed = false): number => compareDrafts(keyOf(a), keyOf(b), reversed)
 }
 
+/**
+ * The order „Nach Stand" for the stations a list shows: a single station's
+ * tab its own (`compareRowsAtStation`), „Alle" and „Begutachtung" the
+ * Frist's. One rule for the list and the previews of its tabs on `/bund`,
+ * whose rows must be the tab's first rows.
+ */
+export function compareRowsForStations(stations: readonly DraftStation[]): (a: DraftListRow, b: DraftListRow, reversed?: boolean) => number {
+  const st = stations.length === 1 ? stations[0] : undefined
+  return st && st !== 'begutachtung' ? compareRowsAtStation(st) : compareRowsByFrist
+}
+
 /** The list's own order — open first, nearest Frist on top — over rows of any kind. */
 export function compareRowsByFrist(a: DraftListRow, b: DraftListRow, reversed = false): number {
   return compareDrafts(rowOrderKey(a), rowOrderKey(b), reversed)
@@ -425,7 +437,14 @@ export function compareRowsByFrist(a: DraftListRow, b: DraftListRow, reversed = 
  * followed the input, and the Vorlagen landed behind every RIS row, past
  * the first page.
  */
-export function compareRowsByStatements(a: DraftListRow, b: DraftListRow, reversed = false): number {
+export function compareRowsByStatements(
+  a: DraftListRow,
+  b: DraftListRow,
+  reversed = false,
+  // The list's own order for ties and the uncounted block: the Frist's, or
+  // a station tab's (`compareRowsAtStation`, 18.12.2026).
+  order: (a: DraftListRow, b: DraftListRow) => number = compareRowsByFrist,
+): number {
   const ca = rankedStatementCount(a)
   const cb = rankedStatementCount(b)
   if (ca !== null && cb !== null) {
@@ -439,10 +458,10 @@ export function compareRowsByStatements(a: DraftListRow, b: DraftListRow, revers
     if (a.kind === 'me' || b.kind === 'me') {
       return a.kind === 'me' && b.kind === 'me' ? b.draft.inr - a.draft.inr : a.kind === 'me' ? -1 : 1
     }
-    return compareDrafts(rowOrderKey(a), rowOrderKey(b))
+    return order(a, b)
   }
   if (ca !== null || cb !== null) return ca !== null ? -1 : 1
-  return compareDrafts(rowOrderKey(a), rowOrderKey(b))
+  return order(a, b)
 }
 
 /**

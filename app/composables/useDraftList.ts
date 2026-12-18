@@ -30,8 +30,7 @@ import { inDateWindow, landtagValue } from '#shared/utils/periodCalendar'
 import {
   antragRow,
   treatyRow,
-  compareRowsAtStation,
-  compareRowsByFrist,
+  compareRowsForStations,
   compareRowsByStatements,
   type DraftListRow,
   draftRows,
@@ -111,14 +110,13 @@ export function useDraftList(filters: DraftFilters, sources: {
    * `shared/utils/draftOrder.ts`, next to the row kinds they order and where
    * vitest can reach them.
    */
+  /* „Nach Stand": a station's tab orders its closed rows by the day they
+   * reached it (`compareRowsAtStation`); „Alle" and „Begutachtung" by the Frist. */
+  const listOrder = computed(() => compareRowsForStations(stations.value))
   const rowComparators: Record<SortKey, (a: DraftListRow, b: DraftListRow, reversed: boolean) => number> = {
-    // A station's tab orders its closed rows by the day they reached it
-    // (`compareRowsAtStation`); „Alle" and „Begutachtung" by the Frist.
-    frist: (a, b, reversed) => {
-      const st = stations.value.length === 1 ? stations.value[0] : undefined
-      return st && st !== 'begutachtung' ? compareRowsAtStation(st)(a, b, reversed) : compareRowsByFrist(a, b, reversed)
-    },
-    stellungnahmen: compareRowsByStatements,
+    frist: (a, b, reversed) => listOrder.value(a, b, reversed),
+    // Ties and the uncounted block in the same order (18.12.2026).
+    stellungnahmen: (a, b, reversed) => compareRowsByStatements(a, b, reversed, listOrder.value),
   }
 
   /* „Ohne Entwurf" — chip „Ohne Begutachtung" until 10.11.2026, then „Ohne

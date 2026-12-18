@@ -137,8 +137,10 @@ const OPEN_UNAVAILABLE: Partial<Record<DraftStation, string>> = {
  * Two orders, and each of them answers a question this page is actually
  * asked.
  *
- * „Frist" is the list's own order and the default everywhere: open first,
- * nearest deadline on top (`compareDrafts`). „Meiste Stellungnahmen" exists
+ * „Nach Stand" is the list's own order and the default everywhere: open
+ * first, nearest deadline on top (`compareDrafts`); closed rows by their
+ * Frist under „Alle" and „Begutachtung", by the day they reached the
+ * station on a station's tab (`compareRowsForStations`, 18.12.2026). „Meiste Stellungnahmen" exists
  * because the homepage's ranking („Wo am meisten mitgeredet wurde") had
  * nowhere to send anyone — its five rows are a window onto an order this
  * page could not produce, so the link would have pointed at the pool
@@ -678,7 +680,7 @@ const statementsSortNote = computed(() => {
   if (sort.value !== 'stellungnahmen' || rows.value.every((row) => rankedStatementCount(row) !== null)) return null
   return rows.value.some((row) => rankedStatementCount(row) !== null)
     ? 'Gereiht sind nur die Zeilen mit gezählten Stellungnahmen; die übrigen stehen am Ende.'
-    : 'Diese Zeilen sind nach Frist geordnet: Für keine von ihnen nennt die Liste gezählte Stellungnahmen.'
+    : 'Diese Zeilen sind nach Stand geordnet: Für keine von ihnen nennt die Liste gezählte Stellungnahmen.'
 })
 
 /* Selects are TokenSelect (native <select> in token styling with the

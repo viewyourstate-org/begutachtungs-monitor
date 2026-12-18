@@ -343,6 +343,13 @@ describe('assembleDraftDetail — the other drafts the same motion carries (05.1
   const of = (inr: number, paths: Record<number, ReturnType<typeof path>>, over: Partial<DraftDetailInputs> = {}) =>
     assembleDraftDetail(inputs({ gp: 'XXVI', summary: draftSummary({ gp: 'XXVI', inr }), routes: routes(paths), ...over })).motionAlsoCarries
 
+  it('carries the issue day of the motion\'s Kundmachung onto its path (18.12.2026)', () => {
+    const detail = (over: Partial<DraftDetailInputs>) =>
+      assembleDraftDetail(inputs({ gp: 'XXVI', summary: draftSummary({ gp: 'XXVI', inr: 158 }), routes: routes({ 158: path(0.95) }), ...over }))
+    expect(detail({ motionBgblDate: '2019-10-29' }).motionPath?.motion.bgblDate).toBe('2019-10-29')
+    expect(detail({}).motionPath?.motion.bgblDate).toBeNull()
+  })
+
   it('names the others, by number, not the draft itself', () => {
     expect(of(158, { 155: path(0.94), 158: path(0.95), 159: path(1) })).toEqual([{ gp: 'XXVI', inr: 155 }, { gp: 'XXVI', inr: 159 }])
   })

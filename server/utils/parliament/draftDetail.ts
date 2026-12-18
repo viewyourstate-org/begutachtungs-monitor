@@ -528,17 +528,26 @@ export async function getDraftDetail(
   // The motion routes, only where there is no Vorlage to follow: one read,
   // which `findRelated` shares for the draft's own period.
   const routesP = rvLinks.length > 0 ? Promise.resolve(null) : routePathsWithin(gp, ROUTES_BUDGET_MS)
-  const [enactment, related, namedIndex, takenUp, routes] = await Promise.all([
+  // The issue day of a Kundmachung reached through a motion, for the
+  // rail's Bundesgesetzblatt row (18.12.2026), as `enactment.bgblDate` is
+  // read for the draft's own; read beside the rest once the routes are
+  // there, and past its budget the row keeps the number.
+  const motionDayP = routesP.then((r) => {
+    const path = r?.paths[summary.inr]
+    return path && carriesDraft(path) ? withinBudget(getBgblIssueDate(path.motion.bgblNumber), BGBL_DATE_BUDGET_MS) : null
+  })
+  const [enactment, related, namedIndex, takenUp, routes, motionBgblDate] = await Promise.all([
     enactmentOf(rvLinks, currentGp),
     findRelated(summary, currentGp, rvLinks.length > 0, routesP),
     rvLinks.length > 0 || summary.active ? Promise.resolve(null) : namedInRvWithin(gp, NAMED_IN_RV_BUDGET_MS),
     takenUpWithin(rvLinks.at(-1)),
     routesP,
+    motionDayP,
   ])
 
   // Everything is here; what the page says out of it is
   // `draftDetailAssembly.ts`, where it can be executed without a network.
-  const assembled = assembleDraftDetail({
+  return assembleDraftDetail({
     gp,
     summary,
     content,
@@ -552,16 +561,8 @@ export async function getDraftDetail(
     namedIndex,
     takenUp,
     routes,
+    motionBgblDate,
   })
-  // The issue day of a Kundmachung reached through a motion, for the
-  // rail's Bundesgesetzblatt row (18.12.2026), as `enactment.bgblDate` is
-  // read for the draft's own; past its budget the row keeps the number.
-  const path = assembled.motionPath
-  if (path && carriesDraft(path)) {
-    const bgblDate = await withinBudget(getBgblIssueDate(path.motion.bgblNumber), BGBL_DATE_BUDGET_MS)
-    assembled.motionPath = { ...path, motion: { ...path.motion, bgblDate } }
-  }
-  return assembled
 }
 
 /** The period before `gp` that `findRelated` searches — none before the

@@ -569,6 +569,17 @@ describe('„Stellung nehmen im Parlament": a tab\'s first rows (11.12.2026)', (
     expect(p.rows.map((r) => r.key)).toEqual(listOrder.map((r) => r.key))
   })
 
+  it('orders a tab\'s rows as the tab does: a draft by its Vorlage\'s day, not its Fristende (18.12.2026)', () => {
+    // Its Frist ended months ago; its Vorlage came yesterday and takes Stellungnahmen.
+    const me = draftSummary({ inr: 50, citation: '50/ME', active: false, deadline: '2026-06-01', chain: { station: 'rv', rvCitation: '900 d.B.', rvDate: '2026-12-17', bgblNumber: null, filingOpen: true } })
+    const older = ['2026-11-01', '2026-10-15', '2026-10-01'].map((date, i) => vorlage(`${i + 1} d.B.`, { date }))
+    const p = parlamentTabPreview('rv', sources({
+      me: { state: 'ready', data: meAtTabOf({ items: [me], topicsAvailable: true }, 'rv') },
+      vorlagen: { state: 'ready', data: vorlagenAtTabsOf({ unread: 0, items: older }) },
+    }))
+    expect(p.rows.map((r) => r.citation)).toEqual(['50/ME', '1 d.B.', '2 d.B.'])
+  })
+
   it('waits for every source of the tab, and „Regierungsvorlage" not for the Initiativanträge', () => {
     const s = sources({ antraege: { state: 'loading', data: null } })
     expect(parlamentTabPreview('parlament', s).box).toEqual({ loading: BUND_BLOCKS_DE.parlament.loading })
