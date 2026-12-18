@@ -224,6 +224,14 @@ and copy everywhere. What an entry holds, and the other areas:
   row would repeat the legend, and the range is too wide to place a single
   draft. The measure stays in the corpus script (details: `ownChangeShare`
   in `shared/utils/changeShare.ts`).
+  **One exception, an Initiativantrag's row in the list** (maintainer,
+  18.12.2026; `lists.md`, „Text nach der Einbringung"): the counts of the
+  whole way from the Antrag as moved to its latest text, in the legend's
+  own words („neu", „geändert", „redaktionell", „entfallen"), because a
+  list is where an Antrag filled after it was moved can be found at all.
+  Counts, never a share, a bar, a colour or a mark, and no order by them
+  („Lists sort by participation, never by outcome"). Every other row and
+  frame keeps the rule.
 - **A station frame holds what only it can say:** that the station was
   reached, when, and its documents. What the comparison under it shows is
   not repeated above it (17.11.2026): a count of changed Begründungen

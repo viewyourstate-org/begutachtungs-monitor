@@ -66,6 +66,8 @@ import {
   joinAntragLaws,
   viewAdmitsBundLaw,
   moversApplyTo,
+  afterMovingAdmitsRow,
+  afterMovingApplyTo,
   rowTotal,
   countLineSummary,
   type RowKinds,
@@ -103,6 +105,7 @@ import { LAND_ANTRAEGE_FOLLOWED, joinLandAntraege, landAntraegeGapNotesDe, landA
 import { landAntraegeShownIn, landAntraegeWanted, landAntragOhneGapDe, landAntragStandsIn, landLawFacetsOf } from '~/utils/landAntraege'
 import { matchesQuery } from '#shared/utils/textMatch'
 import { antragMoversGapDe, moverAdmitsAntrag, moverSelectFor, MOVERS_NONE } from '~/utils/movers'
+import { afterMovingGapNotes, antragAfterMovingAdmits } from '~/utils/afterMoving'
 import { antragHaystack, federalLawHaystack, landAntragHaystack, openVorlageHaystack, treatyHaystack } from '#shared/utils/searchHaystack'
 import { TOPIC_NONE, topicMatches } from '#shared/utils/topics'
 import { TOPIC_DE, TOPIC_SCOPE_DE, topicMenuOf, topicScopeApplies, topicUnknownDe, topicUntaggedDe } from '~/utils/topics'
@@ -115,7 +118,7 @@ export function useDraftList(filters: DraftFilters, sources: {
   laender: Ref<LandCode[]>
 }) {
   const { bund, laender: chosenLaender } = sources
-  const { statusFilter, norm, periodView, span, customSpan, laenderSpan, ministry, qDebounced, sort, reversed, stations, eu, begutachtung, weg, thema, eingebracht, urlQueryWith } = filters
+  const { statusFilter, norm, periodView, span, customSpan, laenderSpan, ministry, qDebounced, sort, reversed, stations, eu, begutachtung, weg, thema, eingebracht, nachher, urlQueryWith } = filters
 
   /**
    * A span of the reader's own (`?von=&bis=`, 18.11.2026) cuts every row set
@@ -302,12 +305,13 @@ export function useDraftList(filters: DraftFilters, sources: {
    * answer, so a value is never dropped while its answer is on its way. */
   /* Salzburg among the list's Länder — by the page, not by the station tab,
    * so choosing a tab never drops the route. */
-  const standing = computed(() => facetsStanding({ bund: bund.value, chosen: chosenView.value }))
-  watch([standing, chosenView, eingebracht], () => {
-    const kept = coherentStanding(chosenView.value, eingebracht.value, standing.value)
+  const standing = computed(() => facetsStanding({ bund: bund.value, chosen: chosenView.value, eu: Boolean(eu.value) }))
+  watch([standing, chosenView, eingebracht, nachher], () => {
+    const kept = coherentStanding(chosenView.value, eingebracht.value, standing.value, nachher.value)
     if (kept.view.weg.length !== weg.value.length) weg.value = [...kept.view.weg]
     if (kept.view.begutachtung !== begutachtung.value) begutachtung.value = kept.view.begutachtung
     if (kept.movers !== eingebracht.value) eingebracht.value = kept.movers
+    if (kept.afterMoving !== nachher.value) nachher.value = kept.afterMoving
   }, { immediate: true })
   /* What the sources alone say about the three facets — before any answer. */
   const facetSources = computed<FacetSources>(() => ({ bund: bund.value, landsApply: landsApply.value, ohneLandsApply: ohneLandsApply.value, routeLandsApply: applyingLaender.value.some((land) => LAND_ROUTE_IN_RIS.includes(land) || LAND_ANTRAEGE_FOLLOWED.includes(land)) }))
@@ -543,7 +547,8 @@ export function useDraftList(filters: DraftFilters, sources: {
    * tab's for the pointer (16.11.2026, `rowsAt`). */
   function landItemsAt(st: readonly DraftStation[]) {
     const applying = applyingLaenderAt(st)
-    if (!applying.length) return []
+    // A Land's draft carries no „Text nach der Einbringung" (`afterMovingAdmitsRow`).
+    if (!applying.length || appliedAfterMoving.value) return []
     return (laenderData.value?.items ?? [])
       .filter((item) => applying.includes(item.land))
       /* The station tabs: a row's station is the one its Land recorded, the
@@ -619,6 +624,8 @@ export function useDraftList(filters: DraftFilters, sources: {
   function vorlagenInViewAt(st: readonly DraftStation[]): boolean {
     // A Ministerium leaves the Regierungsvorlagen out by their kind (`kindsAdmit`), not the motions beside them.
     if (!bund.value || statusFilter.value === 'closed') return false
+    // A Vorlage carries no „Text nach der Einbringung" (`afterMovingAdmitsRow`).
+    if (appliedAfterMoving.value) return false
     /* Only under the views that can hold one (`withoutDraftRowsOf`): no
      * longer under „Gesetzesentwürfe" since 14.11.2026, a Vorlage without a
      * draft being no draft. Under „Mit Entwurf" an answer asked for
@@ -721,6 +728,17 @@ export function useDraftList(filters: DraftFilters, sources: {
   /* A set applies where it stands and the Initiativanträge are rows. */
   const appliedMovers = computed(() =>
     bund.value && eingebracht.value && moversApplyTo(appliedView.value) ? eingebracht.value : '')
+  /**
+   * „Text nach der Einbringung" (18.12.2026, `app/utils/afterMoving.ts`): a
+   * fact of an Initiativantrag's row alone, so a value leaves the Anträge
+   * whose fact answers it and no row of another kind — each kind's step
+   * below returns none, so the count line, the tabs and the notes count
+   * what stands (`afterMovingAdmitsRow`, the rule; `rowsAt` holds it once
+   * more over the rows). Applied where it stands: the Bund's list, a view
+   * that holds Antrag rows (`afterMovingApplyTo`).
+   */
+  const appliedAfterMoving = computed(() =>
+    bund.value && nachher.value && !eu.value && afterMovingApplyTo(appliedView.value) ? nachher.value : '')
   /* The options: every set the period's Anträge record (all of them, before
    * any filter: the menu is the period's, as the topics'), as they arrive. */
   const periodAntraege = computed(() => antraegeData.value && (!selectedGp.value || selectedGp.value === antraegeData.value.gp) ? antraegeData.value.items : [])
@@ -740,6 +758,8 @@ export function useDraftList(filters: DraftFilters, sources: {
    * row (`topicChosen`): it is still asked for — its answer decides nothing
    * here, but the next view needs it. */
   const halvesShown = computed(() => {
+    // Under „Text nach der Einbringung" no draft's row stands (`appliedAfterMoving`).
+    if (appliedAfterMoving.value) return { me: false, ris: false, laender: false }
     const shown = draftRowsOf(appliedView.value)
     return topicChosen.value ? { ...shown, ris: false } : shown
   })
@@ -747,7 +767,7 @@ export function useDraftList(filters: DraftFilters, sources: {
    * sentences under a topic count (`topicUntaggedNote`, `topicUnknownNote`) —
    * and under the topic too: the rows. Under a set of „Eingebracht von" a
    * draft whose row names its Antrag stands by that Antrag's Klubs. */
-  const meBeforeTopic = computed(() => (searched.value.me ?? []).filter((d) => viewAdmitsMinisterialentwurf(appliedView.value, d, appliedMovers.value, ministry.value) && inSpan(meRow(d))))
+  const meBeforeTopic = computed(() => (appliedAfterMoving.value ? [] : searched.value.me ?? []).filter((d) => viewAdmitsMinisterialentwurf(appliedView.value, d, appliedMovers.value, ministry.value) && inSpan(meRow(d))))
   const meOfView = computed(() => underTopic(meBeforeTopic.value, !topicsMissing.value))
   const risOfView = computed(() => (halvesShown.value.ris ? (searched.value.ris ?? []).filter((item) => inSpan(risRow(item))) : []))
   /* One note per chosen value that could not apply (`appliedViewOf`). */
@@ -800,6 +820,11 @@ export function useDraftList(filters: DraftFilters, sources: {
     if (!bund.value) return false
     // A Ministerium leaves out the laws of its kind only (`kindsAdmit`).
     if (statusFilter.value === 'open' || eu.value || thema.value.length) return false
+    /* Nor under „Text nach der Einbringung": a law without its Antrag's row
+     * cannot be judged by it (`afterMovingAdmitsRow`); one that came as an
+     * Antrag stands as the Antrag's row, its law read from the answer all
+     * the same (`antragJoin`). */
+    if (appliedAfterMoving.value) return false
     /* Only under the Arts that can hold one (`withoutDraftRowsOf`) — no
      * longer under „Gesetzesentwürfe" since 14.11.2026: a law is no draft. */
     if (!withoutDraftRowsOf(appliedView.value).bundLaws) return false
@@ -834,7 +859,7 @@ export function useDraftList(filters: DraftFilters, sources: {
    * Begutachtung", by the item they came as where the Art asks for one.
    */
   function landLawsInViewAt(st: readonly DraftStation[]): boolean {
-    if (!applyingLaenderAt(st).length) return false
+    if (!applyingLaenderAt(st).length || appliedAfterMoving.value) return false
     /* „Alle Arten" and the group „Ohne Entwurf" only — no draft kind
      * (14.11.2026, `withoutDraftRowsOf`). */
     if (statusFilter.value === 'open' || !withoutDraftRowsOf(appliedView.value).landLaws) return false
@@ -1014,6 +1039,13 @@ export function useDraftList(filters: DraftFilters, sources: {
     if (!data || antraegeError.value || (selectedGp.value && selectedGp.value !== data.gp)) return null
     return data
   })
+  /* The day the Anträge' „Nach der Einbringung" lines were counted, where
+   * the list shows Antrag rows that carry one: the list's credit line then
+   * names the count as ours and dates it (18.12.2026, `SectionCredits`). */
+  const afterMovingAsOf = computed(() => {
+    const data = antraegeInView.value ? antraegeOfPeriod.value : null
+    return data?.afterMovingMeasured && data.items.some((a) => a.afterMoving?.kind === 'compared') ? data.afterMovingMeasured : null
+  })
   /* The drafts whose rows name an Antrag (`antraegeAtStations`): the
    * period's, before any search, topic or set of „Eingebracht von"
    * (18.12.2026). Such an Antrag is its draft's row in every view, under
@@ -1059,7 +1091,9 @@ export function useDraftList(filters: DraftFilters, sources: {
       .filter((a) => inSpan(antragRow(a, lawOfAntrag(a))))
   }
   function antragItemsBeforeTopicAt(st: readonly DraftStation[], me: readonly DraftSummary[]) {
-    return antragItemsUnmovedAt(st, me).filter((a) => moverAdmitsAntrag(appliedMovers.value, a))
+    return antragItemsUnmovedAt(st, me)
+      .filter((a) => moverAdmitsAntrag(appliedMovers.value, a))
+      .filter((a) => antragAfterMovingAdmits(appliedAfterMoving.value, a))
   }
   function antragItemsAt(st: readonly DraftStation[], me: readonly DraftSummary[]) {
     return underThema(antragItemsBeforeTopicAt(st, me))
@@ -1086,7 +1120,7 @@ export function useDraftList(filters: DraftFilters, sources: {
    * text came as an Initiativantrag count with them (18.12.2026): they
    * stand under a set by their Antrag's Klubs, and not where those are not
    * known (`viewAdmitsMinisterialentwurf`). */
-  const meMoversUnread = computed(() => underTopic((searched.value.me ?? [])
+  const meMoversUnread = computed(() => underTopic((appliedAfterMoving.value ? [] : searched.value.me ?? [])
     .filter((d) => antragRouteCitation(d) !== null && !d.chain?.motionClubs?.length)
     .filter((d) => viewAdmitsMinisterialentwurf(appliedView.value, d) && inSpan(meRow(d))), !topicsMissing.value)
     .map(() => ({ moverClubs: null })))
@@ -1098,14 +1132,18 @@ export function useDraftList(filters: DraftFilters, sources: {
     const ohne = antraegeInView.value && antragRowsKind.value === 'ohne'
       ? antragOhneGapDe(antragDraftsKnown.value, { gp: facetAnswers.value.gp ?? '', draftsFailed: halfStates.value.me === 'failed' || !!facetAnswers.value.chainsMissing, routesUnfinished: !!facetAnswers.value.routesUnfinished })
       : null
-    return [...(antraegeInView.value ? antragGapNotes(antraegeData.value) : []), ...(ohne ? [ohne] : []), ...(unread ? [unread] : [])]
+    /* Under a value of „Text nach der Einbringung", the decided Anträge the
+     * file holds no comparison for (`afterMovingGapNotes`): they stand under
+     * no value, and are said rather than dropped in silence. */
+    const afterMoving = antraegeInView.value && appliedAfterMoving.value ? afterMovingGapNotes(antraegeOfPeriod.value) : []
+    return [...(antraegeInView.value ? antragGapNotes(antraegeData.value) : []), ...(ohne ? [ohne] : []), ...(unread ? [unread] : []), ...afterMoving]
   })
 
   /* The treaties (in the default list and under „Staatsverträge"), under the other controls as far as
    * they reach: none under „Stellungnahme möglich" — Parliament takes none on
    * a treaty —, the station tabs by where each stands (`treatyStationOf`), a
    * Ressort or „Setzt EU-Recht um" leaves them out. */
-  const treatiesInView = computed(() => treatiesWanted.value && treatyRowsOf(appliedView.value) && !ministry.value && !eu.value && !thema.value.length)
+  const treatiesInView = computed(() => treatiesWanted.value && treatyRowsOf(appliedView.value) && !ministry.value && !eu.value && !thema.value.length && !appliedAfterMoving.value)
   function treatyItemsAt(st: readonly DraftStation[]) {
     const data = treatiesData.value
     if (!treatiesInView.value || !data) return []
@@ -1123,15 +1161,19 @@ export function useDraftList(filters: DraftFilters, sources: {
   const treatyNotes = computed(() => (treatiesInView.value ? treatyGapNotes(treatiesData.value) : []))
   /* The Bund's items without a draft between their open window and their law
    * (16.11.2026, `withoutDraftGapDe`): no source of the list holds them, so
-   * the tabs they would stand under say so instead of showing nothing. */
-  const withoutDraftGap = computed(() => withoutDraftGapDe({
-    bund: bund.value,
-    status: statusFilter.value,
-    stations: stations.value,
-    view: appliedView.value,
-    ministry: ministry.value,
-    eu: Boolean(eu.value),
-  }))
+   * the tabs they would stand under say so instead of showing nothing. Not
+   * under „Text nach der Einbringung", which no such item could answer. */
+  const withoutDraftGap = computed(() => {
+    if (appliedAfterMoving.value) return null
+    return withoutDraftGapDe({
+      bund: bund.value,
+      status: statusFilter.value,
+      stations: stations.value,
+      view: appliedView.value,
+      ministry: ministry.value,
+      eu: Boolean(eu.value),
+    })
+  })
 
   /**
    * The Landtag motions (19.12.2026, `docs/decisions/lists.md`, „A
@@ -1198,8 +1240,10 @@ export function useDraftList(filters: DraftFilters, sources: {
 
   const latePending = computed<string[]>(() => [
     /* Under „als Initiativantrag" the RIS and Länder halves bring no row
-     * (`halvesShown`): not waited for. */
-    ...pendingHalves.value.filter((half) => ohneApplied.value || halvesShown.value[half]),
+     * (`halvesShown`): not waited for. Under „Text nach der Einbringung"
+     * the drafts are, though none is a row: they name the Anträge that are
+     * their rows (`meNamingAntraege`), which must not stand meanwhile. */
+    ...pendingHalves.value.filter((half) => ohneApplied.value || halvesShown.value[half] || (half === 'me' && !!appliedAfterMoving.value)),
     ...(lawsPending.value ? ['laws'] : []),
     ...(landLawsPending.value.length ? ['landLaws'] : []),
     ...(vorlagenPending.value ? ['vorlagen'] : []),
@@ -1222,9 +1266,10 @@ export function useDraftList(filters: DraftFilters, sources: {
       ...landLawRowsAt(st).map((l) => lawRow(l, antragOfLandLaw(l))),
       ...landAntragItemsAt(st).map((a) => landAntragRow(a, landAntraegeOfSpan.value?.joins[a.land]?.[a.id])),
     ]
-    return ohneApplied.value
+    const all = ohneApplied.value
       ? [...draftRows([], [], openVorlagenAt(st), [], laws), ...antraege]
       : [...draftRows(me, ris, openVorlagenAt(st), landItemsAt(st), laws), ...antraege, ...treatyItemsAt(st).map(treatyRow)]
+    return all.filter((row) => afterMovingAdmitsRow(appliedAfterMoving.value, row))
   }
   const rows = computed<DraftListRow[]>(() =>
     rowsAt(stations.value, meOfView.value, risOfView.value)
@@ -1310,7 +1355,7 @@ export function useDraftList(filters: DraftFilters, sources: {
     /* Under a topic or a route only the rows they left stand; a row of the
      * period before is always a Ministerialentwurf (Vorlagen and Anträge are
      * the running period's): said only where one survived them. */
-    if (topicChosen.value || appliedView.value.weg.length) return meOfView.value.find((d) => d.gp !== meData.value?.gp)?.gp ?? null
+    if (topicChosen.value || appliedView.value.weg.length || appliedAfterMoving.value) return meOfView.value.find((d) => d.gp !== meData.value?.gp)?.gp ?? null
     return searched.value.carriedOverFrom
   })
 
@@ -1331,7 +1376,7 @@ export function useDraftList(filters: DraftFilters, sources: {
    * for the prewarm since the same day, `deploy/deploy.sh`) and therefore
    * worth one sentence rather than a second data path. */
   const stationsUnavailable = computed(
-    () => !ohneApplied.value && stationsMissing.value && (stations.value.length > 0 || statusFilter.value === 'closed'),
+    () => !ohneApplied.value && !appliedAfterMoving.value && stationsMissing.value && (stations.value.length > 0 || statusFilter.value === 'closed'),
   )
 
   /**
@@ -1469,9 +1514,11 @@ export function useDraftList(filters: DraftFilters, sources: {
 
   return {
     ready,
+    afterMovingAsOf,
     antragNotes,
     landAntragNotes,
     appliedMovers,
+    appliedAfterMoving,
     moverOptions,
     appliedView,
     chosenView,

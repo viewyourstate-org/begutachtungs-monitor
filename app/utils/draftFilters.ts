@@ -40,11 +40,15 @@ import { DATENLAGE_SOURCES } from '#shared/utils/datenlage'
 import { datenlageSourceHref } from '#shared/utils/datenlageAddress'
 import { datenlageCellDerived, datenlageCellMark, type DatenlageMark } from '#shared/utils/datenlageCell'
 import { listDe } from './geltendeFassung'
+import { periodsSpanDe } from './periodSpan'
 import { choiceButtonLabelDe } from './choiceChips'
 import { firstQueryValue } from '#shared/utils/queryParams'
 import { ANTRAG_PATH_GPS, antragPathsCover, antragRouteCitation, committeeRouteCitation } from '#shared/utils/motionPath'
 import { topicsFromQuery } from './topics'
 import { MOVERS_PARAM, moverAdmitsAntrag, moverChipDe, parseMoverFilter, type MoverFilter } from './movers'
+import type { AfterMovingFilter } from '#shared/utils/antragAfterMoving'
+import type { DraftListRow } from '#shared/utils/draftOrder'
+import { AFTER_MOVING_DE, antragAfterMovingAdmits } from './afterMoving'
 
 /**
  * THREE QUESTIONS, THREE CONTROLS (18.12.2026, maintainer's decision).
@@ -653,6 +657,46 @@ export function antragRowsOf(v: ArtView): boolean {
  */
 export function moversApplyTo(v: ArtView): boolean {
   return isLawNorm(v.norm) && v.begutachtung !== 'unzugeordnet' && v.weg.includes('klubs')
+}
+
+/** The address's parameter of „Text nach der Einbringung": `?nachher=neu`. */
+export const AFTER_MOVING_PARAM = 'nachher'
+
+/** `?nachher=`: one of the three values, anything else none. */
+export function parseAfterMoving(v: unknown): AfterMovingFilter {
+  const s = firstQueryValue(v)
+  return s === 'neu' || s === 'geaendert' || s === 'unveraendert' ? s : ''
+}
+
+/**
+ * Whether „Text nach der Einbringung" can narrow the view (18.12.2026,
+ * maintainer's decision): only an Initiativantrag's row carries the fact,
+ * so the select stands where such rows can — every Antrag where
+ * `antragRowsOf` holds, and under „Ohne Entwurf" those no draft's row names
+ * (`antragStandsIn`). Not under „Mit Entwurf": an Antrag that carries a
+ * draft's text is that draft's row there, and a draft's row has no such
+ * fact. Unlike the Klub set it ticks no kind: it is no value of one.
+ */
+export function afterMovingApplyTo(v: ArtView): boolean {
+  return antragRowsOf(v) || (v.begutachtung === 'ohne' && viewAdmitsBundLaw(v, 'antrag'))
+}
+
+/** The value where it can narrow the view (`afterMovingApplyTo`); else it drops. */
+export function coherentAfterMoving(value: AfterMovingFilter, v: ArtView): AfterMovingFilter {
+  return afterMovingApplyTo(v) ? value : ''
+}
+
+/**
+ * Whether a row stands under the chosen value: under „alle" every row, under
+ * a value only an Initiativantrag's row whose fact answers it — one that
+ * became a law included, being the Antrag's row. Every other row kind lacks
+ * the property, and a row that lacks a property matches no chosen value of
+ * it (`docs/decisions/lists.md`), so it goes; so does an Antrag the file
+ * holds no comparison for, which `afterMovingGapNotes` counts instead.
+ */
+export function afterMovingAdmitsRow(value: AfterMovingFilter, row: DraftListRow): boolean {
+  if (!value) return true
+  return row.kind === 'antrag' && antragAfterMovingAdmits(value, row.antrag)
 }
 
 /**
@@ -1290,22 +1334,39 @@ export interface FacetsStanding {
   /** The route chips that stand, in their order; none: the group is not drawn. */
   weg: readonly RouteFilter[]
   movers: boolean
+  /** „Text nach der Einbringung": the Bund's list, where Antrag rows can stand (`afterMovingApplyTo`). */
+  afterMoving: boolean
 }
 
-export function facetsStanding(o: { bund: boolean; chosen: ArtView }): FacetsStanding {
+/**
+ * `eu`: „Setzt EU-Recht um" is pressed. An Antrag's row carries no EU fact
+ * and steps back under it (lists.md, the Klub select), so „Text nach der
+ * Einbringung" could only empty the list there and is not drawn.
+ */
+export function facetsStanding(o: { bund: boolean; chosen: ArtView; eu?: boolean }): FacetsStanding {
   const law = isLawNorm(o.chosen.norm)
   /* On a list of the Länder wherever a law norm is chosen (18.12.2026): a
    * Land's draft is the Landesregierung's, and its law carries the route
    * RIS names (`LAND_ROUTE_IN_RIS`); until then only under „Ohne Entwurf"
    * for Salzburg. No committee's motion: `LandLaw.route` knows none. */
   const weg: readonly RouteFilter[] = !law ? [] : o.bund ? ROUTES : ['ministerien', 'klubs']
-  return { level: o.bund ? 'bund' : 'land', begutachtung: law, weg, movers: o.bund && law && o.chosen.begutachtung !== 'unzugeordnet' }
+  return {
+    level: o.bund ? 'bund' : 'land',
+    begutachtung: law,
+    weg,
+    movers: o.bund && law && o.chosen.begutachtung !== 'unzugeordnet',
+    afterMoving: o.bund && !o.eu && afterMovingApplyTo(o.chosen),
+  }
 }
 
 /** The state without the values of controls that do not stand (`facetsStanding`). */
-export function coherentStanding(v: ArtView, movers: MoverFilter, standing: FacetsStanding): { view: ArtView; movers: MoverFilter } {
+export function coherentStanding(v: ArtView, movers: MoverFilter, standing: FacetsStanding, afterMoving: AfterMovingFilter = ''): { view: ArtView; movers: MoverFilter; afterMoving: AfterMovingFilter } {
   const view = coherentView({ ...v, begutachtung: standing.begutachtung ? v.begutachtung : '', weg: v.weg.filter((r) => standing.weg.includes(r)) })
-  return { view, movers: standing.movers ? coherentMovers(movers, view) : '' }
+  return {
+    view,
+    movers: standing.movers ? coherentMovers(movers, view) : '',
+    afterMoving: standing.afterMoving ? coherentAfterMoving(afterMoving, view) : '',
+  }
 }
 
 /**
@@ -1363,11 +1424,7 @@ export function routeButtonLabelDe(weg: readonly RouteFilter[], level: StationLe
 /* The periods the route table covers, in words: „die XXVI. bis XXVIII. GP"
  * — from the table, so a period measured later widens the sentence. */
 export function antragPathSpanDe(): string {
-  const gps = [...ANTRAG_PATH_GPS].sort((a, b) => (romanToInt(a) ?? 0) - (romanToInt(b) ?? 0))
-  const nums = gps.map((gp) => romanToInt(gp) ?? 0)
-  const contiguous = nums.every((n, i) => i === 0 || n === nums[i - 1]! + 1)
-  if (gps.length > 2 && contiguous) return `die ${gps[0]}. bis ${gps.at(-1)}. GP`
-  return `die ${listDe(gps.map((gp) => `${gp}.`))} GP`
+  return periodsSpanDe(ANTRAG_PATH_GPS)
 }
 
 /**
@@ -1507,6 +1564,14 @@ export interface DraftFilterValues extends DraftQueryFilters {
    * is ticked (`coherentMovers`). Filtered on the page, never sent.
    */
   eingebracht: MoverFilter
+  /**
+   * „Text nach der Einbringung" (18.12.2026, `app/utils/afterMoving.ts`):
+   * '' for every row, or what became of an Initiativantrag's text after it
+   * was moved (`?nachher=`). Only an Antrag's row carries it, so a value
+   * leaves no other row (`afterMovingAdmitsRow`); it stands only where
+   * Antrag rows can (`coherentAfterMoving`). Filtered on the page, never sent.
+   */
+  nachher: AfterMovingFilter
   sort: SortKey
   /** The order turned round (`SortHeader`, 06.11.2026): `?reverse=1`. */
   reversed: boolean
@@ -1636,6 +1701,7 @@ export function draftFiltersFromQuery(
     eu: parseEu(query.eu),
     thema: topicsFromQuery(query.thema),
     eingebracht: coherentMovers(parseMoverFilter(query[MOVERS_PARAM]), view),
+    nachher: coherentAfterMoving(parseAfterMoving(query[AFTER_MOVING_PARAM]), view),
   })
 }
 
@@ -1688,6 +1754,8 @@ export function draftUrlQuery(f: DraftFilterValues): Record<string, string | str
   if (f.thema.length) query.thema = f.thema.length === 1 ? f.thema[0]! : [...f.thema]
   const movers = coherentMovers(f.eingebracht, view)
   if (movers) query[MOVERS_PARAM] = movers
+  const nachher = coherentAfterMoving(f.nachher, view)
+  if (nachher) query[AFTER_MOVING_PARAM] = nachher
   if (f.q) query.q = f.q
   if (f.sort !== 'frist') query.sort = f.sort
   if (f.reversed) query.reverse = '1'
@@ -1860,7 +1928,7 @@ export function unionMinistries(
   return [...byCode].map(([code, name]) => ({ code, name })).sort((a, b) => a.code.localeCompare(b.code, 'de-AT'))
 }
 
-export type FilterChipKey = 'status' | 'norm' | 'begutachtung' | 'weg' | 'eu' | 'gp' | 'landtag' | 'zeitraum' | 'ministry' | 'eingebracht'
+export type FilterChipKey = 'status' | 'norm' | 'begutachtung' | 'weg' | 'eu' | 'gp' | 'landtag' | 'zeitraum' | 'ministry' | 'eingebracht' | 'nachher'
 
 /**
  * The closed panel's values, each as a chip that removes it. Data, not
@@ -1884,7 +1952,7 @@ export type FilterChipKey = 'status' | 'norm' | 'begutachtung' | 'weg' | 'eu' | 
  * compact form („seit 24.10.2024", „23.10.2019–23.10.2024").
  */
 export function activeFilterChips(
-  f: Pick<DraftFilterValues, 'status' | 'gp' | 'ministry'> & { norm?: NormFilter; begutachtung?: BegutachtungFilter; weg?: readonly RouteFilter[]; landtag?: string; von?: string; bis?: string; eu?: string; eingebracht?: MoverFilter; level?: StationLevel },
+  f: Pick<DraftFilterValues, 'status' | 'gp' | 'ministry'> & { norm?: NormFilter; begutachtung?: BegutachtungFilter; weg?: readonly RouteFilter[]; landtag?: string; von?: string; bis?: string; eu?: string; eingebracht?: MoverFilter; nachher?: AfterMovingFilter; level?: StationLevel },
   view: PeriodView = { mode: 'bund' },
   calendars: LandPeriodCalendars = LAND_PERIODS,
 ): { key: FilterChipKey; label: string }[] {
@@ -1916,6 +1984,8 @@ export function activeFilterChips(
   if (bare.length) out.push({ key: 'weg', label: routeButtonLabelDe(bare, f.level) })
   if (f.ministry) out.push({ key: 'ministry', label: f.ministry })
   if (f.eingebracht) out.push({ key: 'eingebracht', label: moverChipDe(f.eingebracht) })
+  // After „Eingebracht von", as its select stands in the panel (18.12.2026).
+  if (f.nachher) out.push({ key: 'nachher', label: AFTER_MOVING_DE.chip[f.nachher] })
   return out
 }
 

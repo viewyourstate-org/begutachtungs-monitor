@@ -21,6 +21,7 @@
  * failing makes no row `promulgated` and says so (`bgblUnread`).
  */
 import type { AntraegeResponse, DraftChain } from '#shared/types'
+import { ANTRAG_AFTER_MOVING, afterMovingEntry } from '#shared/utils/antragAfterMoving'
 import { gpHasEnded, periodAgainstSource } from '#shared/utils/gp'
 import { todayIso } from '#shared/utils/format'
 import { withinBudget } from '../http/budget'
@@ -112,7 +113,10 @@ export async function getAntraege(gp: string): Promise<AntraegeResponse> {
       const bgbl = bgblOf.get(row.inr) ?? null
       const reading = readings.get(row.inr)
       const state = classifyAntrag(row, { running, promulgated: bgbl !== null, reading })
-      return antragRowOf(row, state, bgbl, reading, { count: statementCountOf(counted, row.inr), state: countState })
+      const view = antragRowOf(row, state, bgbl, reading, { count: statementCountOf(counted, row.inr), state: countState })
+      // What became of the text after it was moved: the committed file's
+      // entry, never computed here (a cold period is some 500 requests).
+      return state === 'decided' || state === 'promulgated' ? { ...view, afterMoving: afterMovingEntry(gp, row.inr) ?? null } : view
     })
     .sort(compareAntragRows)
   // A period that ended before the Bundesgesetzblatt in RIS begins was
@@ -126,6 +130,7 @@ export async function getAntraege(gp: string): Promise<AntraegeResponse> {
     bgblUnread: records === null && !beforeSource,
     coversFrom: BGBL_AUTH_FROM,
     statementCounts: countState,
+    afterMovingMeasured: ANTRAG_AFTER_MOVING[gp]?.measured ?? null,
   }
 }
 

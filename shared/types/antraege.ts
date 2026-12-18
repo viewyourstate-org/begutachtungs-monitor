@@ -1,3 +1,5 @@
+import type { AfterMoving } from '../utils/antragAfterMoving'
+
 /**
  * Every selbständiger Antrag on a Bundesgesetz of one period (list 101,
  * `ITYP A`, `ART A`) — the rows of the list's option „Alle Initiativanträge"
@@ -76,6 +78,14 @@ export interface AntragRow {
   statementCount: number | null
   /** How the period's count was read; the row says why it has none (`viewOfAntrag`). */
   statementCountState: AntragStatementCountState
+  /**
+   * What became of its text after it was moved (18.12.2026,
+   * `shared/utils/antragAfterMoving.ts`): on a decided or promulgated
+   * Antrag the period's file entry, null where the file holds none for it
+   * (decided after the file's day, or the period not in the file); absent
+   * on every other state, which has no later text to speak of.
+   */
+  afterMoving?: AfterMoving | null
 }
 
 /**
@@ -108,4 +118,6 @@ export interface AntraegeResponse {
   coversFrom: string
   /** How the rows' `statementCount` was read (15.12.2026). */
   statementCounts: AntragStatementCountState
+  /** The day the period's file of `afterMoving` was written (ISO), null where the file holds no such period. */
+  afterMovingMeasured: string | null
 }

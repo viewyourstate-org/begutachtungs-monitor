@@ -11,6 +11,15 @@
  *     pnpm corpus:antrag-fuellung -- --gp XXVII
  *     pnpm corpus:antrag-fuellung -- --only 372       # one Antrag
  *     pnpm corpus:antrag-fuellung -- --seed /path/to/.data/documents
+ *     pnpm corpus:antrag-fuellung -- --gp XXVII --write  # the list's file
+ *
+ * `--write` puts the period's decided and promulgated Anträge into
+ * `shared/data/antrag-nach-einbringung.json`, the file the list's rows read
+ * („Nach der Einbringung", `shared/utils/antragAfterMoving.ts`): the fact
+ * per Antrag as `afterMovingOf` decides it from this script's comparisons,
+ * the one rule for the file and the summary below. An Antrag whose
+ * comparison failed for want of a source is left out, and the run says so;
+ * run it again. The file is committed, after its diff has been read.
  *
  * THROUGH THE ENDPOINT'S OWN FUNCTION. Every number comes out of
  * `getRootLawDiff` (`server/utils/diff/lawDiffService.ts`), the function
@@ -73,7 +82,8 @@ import { parseLawUnits } from '../../server/utils/lawtext/lawUnits'
 import { PARLIAMENT, getJson, scriptUserAgent } from '../lib/http'
 import { cachedJson } from '../lib/diskCache'
 import { fetchBgblRecords } from '../lib/corpus'
-import { argPair } from '../lib/args'
+import { argFlag, argPair } from '../lib/args'
+import { afterMovingOf, type AfterMoving, type AfterMovingOutcome } from '../../shared/utils/antragAfterMoving'
 
 const SCRIPT = 'corpus/antragFuellung'
 const CACHE = join('.cache', 'antrag-fuellung')
@@ -85,6 +95,7 @@ if (!/^[IVXLC]+$/.test(gp)) {
 }
 const only = Number(argPair('only')) || 0
 const seed = argPair('seed') ?? join('.data', 'documents')
+const write = argFlag('write')
 const out = join(CACHE, gp)
 await mkdir(join(out, 'proben'), { recursive: true })
 const started = Date.now()
@@ -207,7 +218,9 @@ type Outcome =
     lawsOnlyInTo: number
     lawsOnlyInToUnits: number
     lawsOnlyInFrom: number
+    lawsOnlyInFromUnits: number
     addedLaws: number
+    unitIds: string[]
     /** Units on the left that took part (total − inserted) plus the laws only the left carries. */
     fromUnits: number
     /** Units on the right (total − removed). */
@@ -238,7 +251,9 @@ async function compare(root: ProcedureRoot, from: LawStationId, to: LawStationId
       lawsOnlyInTo: r.lawsOnlyInTo.length,
       lawsOnlyInToUnits: r.lawsOnlyInTo.reduce((n, e) => n + e.units, 0),
       lawsOnlyInFrom: r.lawsOnlyInFrom.length,
+      lawsOnlyInFromUnits: r.lawsOnlyInFrom.reduce((n, e) => n + e.units, 0),
       addedLaws: r.addedLaws.length,
+      unitIds: r.units.map((u) => u.id),
       fromUnits: s.total - s.inserted + r.lawsOnlyInFrom.reduce((n, e) => n + e.units, 0),
       toUnits: s.total - s.removed,
       inserted: r.units.filter((u) => u.change === 'inserted'),
@@ -246,9 +261,18 @@ async function compare(root: ProcedureRoot, from: LawStationId, to: LawStationId
   }
   const reason = r.unavailableReason ?? '?'
   const station = (id: LawStationId) => r.stations.find((s) => s.id === id)
-  if (!station(to) || !station(from)) return { kind: 'absent', reason }
+  if (!station(to)) return { kind: 'absent', reason }
+  // The Antrag's own text missing beside a later one: a comparison the
+  // service could not make, in its own sentence — never „no later text".
+  if (!station(from)) return { kind: 'unreadable', reason }
   if (!station(to)!.comparable || !station(from)!.comparable) return { kind: 'pdf', reason }
   return { kind: 'unreadable', reason }
+}
+
+/** The script's outcome in the shape `afterMovingOf` reads. */
+function toShared(o: Outcome): AfterMovingOutcome {
+  if (o.kind !== 'compared') return o
+  return { kind: 'compared', stats: o.stats, lawsOnlyInFrom: { laws: o.lawsOnlyInFrom, units: o.lawsOnlyInFromUnits }, lawsOnlyInTo: o.lawsOnlyInTo, unitIds: o.unitIds }
 }
 
 const LATER = ['ausschuss', 'plenum', 'bgbl'] as const
@@ -275,6 +299,8 @@ interface Row {
   origin: Origin | null
   committeeInserted: number
   plenaryInserted: number
+  /** What the list's row says (`afterMovingOf`); null where a source failed. */
+  fact: AfterMoving | null
 }
 
 async function measure(list: AntragListRow): Promise<Row> {
@@ -296,6 +322,7 @@ async function measure(list: AntragListRow): Promise<Row> {
     origin: null,
     committeeInserted: 0,
     plenaryInserted: 0,
+    fact: null,
   }
   let content: Parameters<typeof readAntragDetail>[0] & Parameters<typeof findLawStations>[0]
   try {
@@ -324,31 +351,24 @@ async function measure(list: AntragListRow): Promise<Row> {
   const { ausschuss, plenum, bgbl: law } = row.at
   if (ausschuss.kind === 'compared' && plenum.kind !== 'absent') row.committeeToPlenary = await compare(root, 'ausschuss', 'plenum')
 
-  // Where the insertions came from.
-  row.committeeInserted = ausschuss.kind === 'compared' ? ausschuss.stats.inserted : 0
-  if (plenum.kind === 'compared') {
-    row.plenaryInserted = row.committeeToPlenary?.kind === 'compared' ? row.committeeToPlenary.stats.inserted : ausschuss.kind === 'absent' ? plenum.stats.inserted : 0
-  }
-
-  // The final text: the latest station compared; else, where Parliament
-  // published no changed text and there is no Kundmachung to read, the
-  // text as moved is the text passed.
-  const latest = (['bgbl', 'plenum', 'ausschuss'] as const).find((id) => row.at[id].kind === 'compared')
-  if (latest) {
-    const o = row.at[latest] as Extract<Outcome, { kind: 'compared' }>
-    row.final = { basis: latest, inserted: o.stats.inserted, removed: o.stats.removed, total: o.stats.total }
-    const skipped = (['bgbl', 'plenum', 'ausschuss'] as const).filter((id) => id !== latest && LATER.indexOf(id) > LATER.indexOf(latest) && row.at[id].kind !== 'absent')
-    if (skipped.length) row.finalNote = skipped.map((id) => `${id}: ${row.at[id].kind}`).join('; ')
-  } else if (ausschuss.kind === 'absent' && plenum.kind === 'absent' && law.kind === 'absent' && row.moved) {
+  // The one rule for the file and the summary (`afterMovingOf`).
+  row.fact = afterMovingOf(
+    { ausschuss: toShared(ausschuss), plenum: toShared(plenum), bgbl: toShared(law) },
+    row.committeeToPlenary && toShared(row.committeeToPlenary),
+  )
+  const f = row.fact
+  if (f?.kind === 'compared') {
+    row.committeeInserted = f.insertedBy.ausschuss
+    row.plenaryInserted = f.insertedBy.plenum
+    row.final = { basis: f.to, inserted: f.inserted, removed: f.removed, total: (row.at[f.to] as Extract<Outcome, { kind: 'compared' }>).stats.total }
+    const c = f.insertedBy.ausschuss > 0
+    const p = f.insertedBy.plenum > 0
+    row.origin = c && p ? 'beide' : c ? 'Ausschuss' : p ? 'Plenum' : f.inserted > 0 ? 'nur BGBl' : 'keine'
+  } else if (f?.kind === 'noLaterText' && row.moved) {
     row.final = { basis: 'kein geänderter Text', inserted: 0, removed: 0, total: row.moved }
+    row.origin = 'keine'
   } else {
-    const blocking = [ausschuss, plenum, law].find((o) => o.kind !== 'absent' && o.kind !== 'compared')
-    row.finalNote = row.movedNote ?? (blocking ? `${blocking.kind}: ${'reason' in blocking ? blocking.reason : ''}` : 'keine spätere Station')
-  }
-  if (row.final) {
-    const c = row.committeeInserted > 0
-    const p = row.plenaryInserted > 0
-    row.origin = c && p ? 'beide' : c ? 'Ausschuss' : p ? 'Plenum' : row.final.inserted > 0 ? 'nur BGBl' : 'keine'
+    row.finalNote = f?.kind === 'gap' ? f.reason : f === null ? 'Quelle nicht erreicht' : row.movedNote ?? 'kein Text wie eingebracht'
   }
   return row
 }
@@ -376,7 +396,7 @@ await writeFile(join(out, 'rows.json'), JSON.stringify(rows.map((r) => ({
 })), null, 1))
 
 function slim(o: Outcome): unknown {
-  return o.kind === 'compared' ? { ...o, inserted: o.inserted.map((u) => `${u.article ?? '—'} · ${u.id}`) } : o
+  return o.kind === 'compared' ? { ...o, unitIds: undefined, inserted: o.inserted.map((u) => `${u.article ?? '—'} · ${u.id}`) } : o
 }
 
 const tsvCols = ['inr', 'citation', 'state', 'clubs', 'carriesDraft', 'moved', 'movedNote',
@@ -507,6 +527,14 @@ const classes: [string, Row[], number][] = [
 ]
 const samples: { klass: string; r: Row }[] = []
 for (const [klass, set, n] of classes) for (const { r } of pick(set, n, taken)) samples.push({ klass, r })
+// `--proben-alle`: every compared Antrag with a new unit, and the five
+// with the fewest (0–2) after them, for reading by hand (maintainer, 18.12.2026).
+if (argFlag('proben-alle')) {
+  for (const r of byIns.filter((x) => ins(x) >= 1 && !taken.has(x.inr))) {
+    taken.add(r.inr)
+    samples.push({ klass: `eingefügt ${ins(r)}`, r })
+  }
+}
 for (const { klass, r } of samples) {
   const o = r.final!.basis === 'kein geänderter Text' ? null : (r.at[r.final!.basis as Later] as Extract<Outcome, { kind: 'compared' }>)
   const body = [
@@ -529,3 +557,24 @@ say(`Leseproben (${samples.length}): ${samples.map(({ klass, r }) => `${r.citati
 const summary = lines.join('\n')
 console.log(summary)
 await writeFile(join(out, 'summary.txt'), summary + '\n')
+
+// ---------------------------------------------------------------------------
+// The list's file (`--write`)
+// ---------------------------------------------------------------------------
+
+if (write) {
+  if (only) {
+    console.error('--write schreibt nur über die ganze Periode, nicht mit --only.')
+    process.exit(1)
+  }
+  const file = join('shared', 'data', 'antrag-nach-einbringung.json')
+  const all = JSON.parse(await readFile(file, 'utf8')) as Record<string, { measured: string; antraege: Record<string, AfterMoving> }>
+  const decided = rows.filter((r) => r.state === 'decided' || r.state === 'promulgated')
+  const failed = decided.filter((r) => r.fact === null)
+  const antraege: Record<string, AfterMoving> = {}
+  for (const r of decided) if (r.fact) antraege[String(r.inr)] = r.fact
+  all[gp] = { measured: today, antraege }
+  const ordered = Object.fromEntries(Object.keys(all).sort((a, b) => a.localeCompare(b)).map((k) => [k, all[k]]))
+  await writeFile(file, JSON.stringify(ordered, null, 1) + '\n')
+  console.error(`${file}: GP ${gp}, ${Object.keys(antraege).length} Anträge geschrieben${failed.length ? `; nicht geschrieben, weil eine Quelle nicht antwortete: ${failed.map((r) => r.citation).join(', ')} — noch einmal laufen lassen` : ''}`)
+}

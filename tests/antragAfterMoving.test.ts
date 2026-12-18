@@ -1,0 +1,130 @@
+import { describe, expect, it } from 'vitest'
+import { ANTRAG_AFTER_MOVING, afterMovingClassOf, afterMovingOf, type AfterMovingOutcome } from '../shared/utils/antragAfterMoving'
+import { AFTER_MOVING_PERIODS_DE, afterMovingGapNotes, afterMovingLineDe } from '../app/utils/afterMoving'
+import { periodsSpanDe } from '../app/utils/periodSpan'
+
+const absent = (reason = 'Der Ausschuss hat keine geänderte Fassung des Gesetzestexts veröffentlicht.'): AfterMovingOutcome => ({ kind: 'absent', reason })
+function compared(o: { total: number; inserted?: number; changed?: number; editorial?: number; removed?: number; ids?: string[]; fromLaws?: [number, number]; toLaws?: number }): AfterMovingOutcome {
+  const inserted = o.inserted ?? 0
+  const changed = o.changed ?? 0
+  const removed = o.removed ?? 0
+  return {
+    kind: 'compared',
+    stats: { total: o.total, unchanged: o.total - inserted - changed - removed, changed, editorial: o.editorial ?? 0, inserted, removed },
+    lawsOnlyInFrom: { laws: o.fromLaws?.[0] ?? 0, units: o.fromLaws?.[1] ?? 0 },
+    lawsOnlyInTo: o.toLaws ?? 0,
+    unitIds: o.ids ?? ['Z1', 'Z2'],
+  }
+}
+
+describe('afterMovingOf', () => {
+  it('counts the whole way against the latest text, the new units per step (372/A XXVIII)', () => {
+    const f = afterMovingOf(
+      { ausschuss: compared({ total: 123, inserted: 120, changed: 1, removed: 1 }), plenum: compared({ total: 124, inserted: 121, changed: 2, removed: 1 }), bgbl: compared({ total: 124, inserted: 121, changed: 2, removed: 1 }) },
+      compared({ total: 123, inserted: 1, changed: 1 }),
+    )
+    expect(f).toMatchObject({ kind: 'compared', to: 'bgbl', unitsMoved: 3, unitsNow: 123, inserted: 121, changed: 2, removed: 1, insertedBy: { ausschuss: 120, plenum: 1 }, unit: 'anweisung' })
+  })
+
+  it('gives the plenary the new units where the committee published no changed text', () => {
+    const f = afterMovingOf({ ausschuss: absent(), plenum: compared({ total: 412, inserted: 316 }), bgbl: compared({ total: 412, inserted: 316 }) }, null)
+    expect(f).toMatchObject({ insertedBy: { ausschuss: 0, plenum: 316 } })
+  })
+
+  it('counts „geändert" without the editorial ones, as the pills do', () => {
+    const f = afterMovingOf({ ausschuss: absent(), plenum: absent(), bgbl: compared({ total: 5, changed: 3, editorial: 2 }) }, null)
+    expect(f).toMatchObject({ changed: 1, editorial: 2 })
+  })
+
+  it('counts the laws the later text no longer carries among the units as moved (76/A XXVIII)', () => {
+    const f = afterMovingOf({ ausschuss: compared({ total: 11, inserted: 8, removed: 3, fromLaws: [2, 2] }), plenum: absent(), bgbl: compared({ total: 11, inserted: 8, removed: 3, fromLaws: [2, 2] }) }, null)
+    expect(f).toMatchObject({ unitsMoved: 5, unitsNow: 8, lawsDropped: 2 })
+  })
+
+  it('says „Paragraphen" where the text is no Novelle', () => {
+    const f = afterMovingOf({ ausschuss: absent(), plenum: absent(), bgbl: compared({ total: 2, ids: ['§ 1', 'Z1'] }) }, null)
+    expect(f).toMatchObject({ unit: 'paragraph' })
+  })
+
+  it('claims no later text only where every later station is absent', () => {
+    expect(afterMovingOf({ ausschuss: absent(), plenum: absent(), bgbl: absent() }, null)).toEqual({ kind: 'noLaterText' })
+  })
+
+  it('takes the gap of the latest station that exists, never an earlier station\'s counts', () => {
+    const pdf = 'Nicht im Monitor: Den Gesetzestext der Ausschussfassung gibt es nur als PDF.'
+    const f = afterMovingOf({ ausschuss: compared({ total: 4, inserted: 2 }), plenum: { kind: 'pdf', reason: pdf }, bgbl: absent() }, null)
+    expect(f).toEqual({ kind: 'gap', reason: pdf })
+  })
+
+  it('writes nothing where a source failed', () => {
+    expect(afterMovingOf({ ausschuss: absent(), plenum: absent(), bgbl: { kind: 'error', reason: 'timeout' } }, null)).toBeNull()
+  })
+})
+
+describe('afterMovingClassOf', () => {
+  const base = { kind: 'compared' as const, to: 'bgbl' as const, unitsMoved: 3, unitsNow: 3, inserted: 0, changed: 0, editorial: 0, removed: 0, lawsDropped: 0, lawsAdded: 0, insertedBy: { ausschuss: 0, plenum: 0 }, unit: 'anweisung' as const }
+  it('sorts by what changed, a new unit first', () => {
+    expect(afterMovingClassOf({ ...base, inserted: 1, changed: 4 })).toBe('neu')
+    expect(afterMovingClassOf({ ...base, editorial: 1 })).toBe('geaendert')
+    expect(afterMovingClassOf({ ...base, lawsDropped: 1 })).toBe('geaendert')
+    expect(afterMovingClassOf(base)).toBe('unveraendert')
+  })
+  it('answers no value without a comparison', () => {
+    expect(afterMovingClassOf({ kind: 'noLaterText' })).toBeNull()
+    expect(afterMovingClassOf({ kind: 'gap', reason: 'Nicht lesbar: x' })).toBeNull()
+    expect(afterMovingClassOf(null)).toBeNull()
+  })
+})
+
+describe('the row line', () => {
+  it('says the numbers in the comparison\'s words', () => {
+    const f = { kind: 'compared' as const, to: 'bgbl' as const, unitsMoved: 3, unitsNow: 123, inserted: 121, changed: 2, editorial: 0, removed: 1, lawsDropped: 0, lawsAdded: 0, insertedBy: { ausschuss: 120, plenum: 1 }, unit: 'anweisung' as const }
+    expect(afterMovingLineDe(f)).toBe('Nach der Einbringung: 3 → 123 Änderungsanweisungen; 121 neu (120 im Ausschuss, 1 im Nationalrat), 2 geändert, 1 entfallen')
+    expect(afterMovingLineDe({ ...f, inserted: 8, insertedBy: { ausschuss: 8, plenum: 0 }, changed: 0, removed: 0, unitsNow: 9, unitsMoved: 1 })).toBe('Nach der Einbringung: 1 → 9 Änderungsanweisungen; 8 neu im Ausschuss')
+    expect(afterMovingLineDe({ ...f, inserted: 0, changed: 0, removed: 0, unitsNow: 1, unit: 'paragraph' })).toBe('Nach der Einbringung unverändert: 1 Paragraph')
+  })
+  it('says nothing about the text where there is no later one', () => {
+    expect(afterMovingLineDe({ kind: 'noLaterText' })).toBeNull()
+    expect(afterMovingLineDe(undefined)).toBeNull()
+  })
+})
+
+describe('afterMovingGapNotes', () => {
+  it('counts the decided Anträge without a comparison, by whose gap it is', () => {
+    expect(afterMovingGapNotes({
+      gp: 'XXVIII',
+      afterMovingMeasured: '2026-12-18',
+      items: [
+        { state: 'promulgated', afterMoving: null },
+        { state: 'decided', afterMoving: { kind: 'gap', reason: 'Nicht im Monitor: Den Gesetzestext der Plenarfassung gibt es nur als PDF.' } },
+        { state: 'decided', afterMoving: { kind: 'noLaterText' } },
+        { state: 'open' },
+      ],
+    })).toEqual([
+      'Nicht im Monitor: bei 1 beschlossenen Initiativantrag, was nach der Einbringung am Text geändert wurde: gezählt ist bis zum 18.12.2026. Die Seite jedes Antrags vergleicht die Texte.',
+      'Nicht im Monitor: bei 1 beschlossenen Initiativantrag der Vergleich nach der Einbringung. Die Seite jedes Antrags nennt den Grund.',
+    ])
+  })
+  it('names a period the file does not hold', () => {
+    expect(afterMovingGapNotes({ gp: 'XXV', afterMovingMeasured: null, items: [{ state: 'decided', afterMoving: null }] })[0]).toMatch(/^Nicht im Monitor: was nach der Einbringung am Text der Initiativanträge der XXV\. GP/)
+  })
+})
+
+describe('the file', () => {
+  it('names the periods it holds, read off the file', () => {
+    expect(AFTER_MOVING_PERIODS_DE).toBe(periodsSpanDe(Object.keys(ANTRAG_AFTER_MOVING)))
+    expect(periodsSpanDe(['XXVIII'])).toBe('die XXVIII. GP')
+    expect(periodsSpanDe(['XXVIII', 'XXVI', 'XXVII'])).toBe('die XXVI. bis XXVIII. GP')
+    expect(periodsSpanDe(['XXVIII', 'XXVII'])).toBe('die XXVII. und XXVIII. GP')
+  })
+  it('keeps every entry whole: what the later text holds beside the new units came from the text as moved', () => {
+    for (const [gp, period] of Object.entries(ANTRAG_AFTER_MOVING)) {
+      expect(period!.measured, gp).toMatch(/^\d{4}-\d{2}-\d{2}$/)
+      for (const [inr, f] of Object.entries(period!.antraege)) {
+        if (f.kind !== 'compared') continue
+        expect(f.unitsNow - f.inserted, `${inr}/A ${gp}`).toBeLessThanOrEqual(f.unitsMoved)
+        expect(f.changed + f.editorial + f.removed, `${inr}/A ${gp}`).toBeLessThanOrEqual(f.unitsMoved)
+      }
+    }
+  })
+})

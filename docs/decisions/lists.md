@@ -855,6 +855,83 @@ filters and spans, the homepage and the site search. What an entry holds, and th
   - `tests/fullSet.test.ts` holds the Länder too: every view's rows are a
     subset of the default view's, and no item has two rows.
 
+## „Text nach der Einbringung"
+
+- **An Initiativantrag's row says what became of its text after it was
+  moved, and one select finds the rows by it** (maintainer, 18.12.2026;
+  `shared/utils/antragAfterMoving.ts`, `app/utils/afterMoving.ts`,
+  `MethodEntwurfsliste`).
+  - **The fact.** The Antrag's text as moved against the latest text there
+    is — the Kundmachung, else the Plenarfassung, else the Ausschussfassung
+    —, counted by `summarizeDiff` through `getRootLawDiff`, the function the
+    comparison on the Antrag's page returns, never a copy: „neu", „geändert"
+    (without the editorial ones, as the pills count), „redaktionell",
+    „entfallen", the laws of the Antrag the later text no longer carries,
+    and the laws only it carries. The new units per step: the committee's
+    (Antragsfassung → Ausschussfassung) and the Nationalrat's
+    (Ausschussfassung → Plenarfassung, or from the Antragsfassung where the
+    committee published no changed text). The noun is the comparison's
+    (`isNovelleUnits`: „Änderungsanweisungen", else „Paragraphen"). One
+    function decides it from the comparisons (`afterMovingOf`), for the
+    file and for the script's own summary.
+  - **The row.** A line of its own under zone 2: „Nach der Einbringung: 3 →
+    123 Änderungsanweisungen; 121 neu (120 im Ausschuss, 1 im Nationalrat),
+    2 geändert, 1 entfallen", or „Nach der Einbringung unverändert: 4
+    Änderungsanweisungen". Only on a decided or promulgated Antrag. No mark,
+    no colour, and never the word „Trägerrakete" as a label: the Methode
+    quotes it as the Parliament's own (the RLW's Fachdossier on GP XXVII,
+    `docs/research/begutachtung-uebersprungen.md`, 4b), with its source.
+    Who moved the new units is not said: the committee's report names
+    persons, not Klubs (`framing.md`, „A Klub is named where the source
+    names it"). An Antrag decided without a changed text published and not
+    yet promulgated says nothing about its text (`framing.md`, „Text
+    unverändert beschlossen" needs a text list).
+  - **The select** „Text nach der Einbringung: alle · mit neuen
+    Bestimmungen · geändert, nichts neu · unverändert" (`?nachher=neu`,
+    `geaendert`, `unveraendert`), one control for one question. A value
+    holds only Initiativantrag rows (a law that came as one is its
+    Antrag's row); every other row lacks the property. „Mit neuen
+    Bestimmungen" is at least one new unit: no threshold of our own, since
+    no official body set a yardstick for how much may be added (memo
+    `abaenderungsantraege-ohne-begutachtung.md`, 5.9), and the numbers
+    stand in every row. „Unverändert" stands beside „neu" so that
+    standstill is as findable as change (`framing.md`, „Nachverfolgung").
+    Under a value, the decided Anträge it cannot place are counted once,
+    each in the lead word of whose gap it is (`afterMovingGapNotes`). No
+    order by the counts (`framing.md`, „Lists sort by participation, never
+    by outcome").
+  - **Where it lives: a file per period, written by a script and
+    committed** (maintainer, 18.12.2026): `pnpm corpus:antrag-fuellung --
+    --gp <GP> --write` into `shared/data/antrag-nach-einbringung.json`,
+    read by `/api/antraege`. Measured that day: one cold Antrag (372/A
+    XXVIII) is 6 requests; a cold GP XXVIII some 500 (203 records, 225
+    Parliament documents, 69 Kundmachungen, 25 MB); the comparisons
+    themselves 3 s for all 202 Anträge with the documents on disk. An
+    Antrag decided after the file's day has no entry, and the list says so
+    under a value; its page compares live. A run whose source failed for an
+    Antrag leaves it out and says so.
+  - **Measured 18.12.2026, GP XXVIII, through `/api/antraege`**: 195
+    Antrag rows, 73 of them decided or promulgated (the file holds 80; the
+    list leaves out the seven a draft's row names, 416/A among them). Of
+    the 73: 31 with a new unit (18 with 5 or more, 17 of those at least
+    doubled), 33 changed with nothing new, 5 unchanged, 4 decided without
+    a changed text and not yet promulgated. Read by hand the same day, the
+    18 with 5 or more and five with 1–2: about 15 of the 18 are mostly new
+    rules, 13 of them on matters the text as moved did not carry (74/A
+    moved a typo and came back with how the ORF's Stiftungsrat is
+    appointed); one is mostly a clean-up of terms (667/A). Of the five
+    with 1–2, three insert a rule (1199/A, the FLAF contribution rate;
+    950/A, frozen Klub funding; 628/A probably), two are technical. Hence
+    no threshold: a cut at 5 would have missed them, and 14/A's 188 new
+    units are one pay rise.
+  - **Rejected:** the comparison per request (some 500 upstream requests
+    for the first view of one period, on a 320 MB heap; rows never wait),
+    a cached server answer warmed in the background (a job and a cold
+    build to run, for freshness the Antrag's page already gives), an order
+    by units inserted (a sort by outcome), a cut-off at 5 new units (a
+    yardstick of our own; the count cannot tell a rule from a technicality,
+    memo 5.8), and the word „Trägerrakete" as a label or badge.
+
 ## The span select
 
 - **The list filters by a time span; the Bund's GP names it** (14.11.2026).

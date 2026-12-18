@@ -16,6 +16,7 @@
 // Used only in the template: imported explicitly (`tests/templateImports.test.ts`).
 import { antragPathSpanDe } from '~/utils/draftFilters'
 import type { LandCode } from '#shared/types'
+import { AFTER_MOVING_PERIODS_DE, TRAEGERRAKETEN_SOURCE } from '~/utils/afterMoving'
 
 const props = defineProps<{
   /** The Bund's rows are in the list. */
@@ -98,6 +99,38 @@ const salzburgListed = computed(() => props.laender.includes('sbg'))
         diese Klubs gemeinsam eingebracht haben, nicht einen Teil von ihnen
         und nicht mehr Klubs. Bei einem Ausschussantrag nennt der Monitor den
         Ausschuss; für ihn verzeichnet das Parlament keine Klubs.
+      </dd>
+    </div>
+    <!-- „Text nach der Einbringung" (18.12.2026, maintainer's decision;
+         `app/utils/afterMoving.ts`): what is compared, what a count cannot
+         tell, why there is no threshold, and the word „Trägerrakete" only
+         as the Parliament's own, with its source. -->
+    <div v-if="bund">
+      <dt>„Text nach der Einbringung“: was Ausschuss und Nationalrat am Text eines Initiativantrags geändert haben</dt>
+      <dd>
+        Bei einem beschlossenen oder kundgemachten Initiativantrag vergleicht
+        der Monitor den Gesetzestext, wie der Antrag eingebracht wurde, mit dem
+        letzten Text, den es dazu gibt: dem Bundesgesetzblatt, sonst dem Text,
+        den der Nationalrat beschlossen hat, sonst dem des Ausschusses. Gezählt
+        wird wie im Vergleich auf der Seite des Antrags, jede
+        Änderungsanweisung oder jeder Paragraph als „neu“, „geändert“,
+        „redaktionell“ oder „entfallen“, und bei den neuen, ob sie im Ausschuss
+        oder im Nationalrat dazukamen. „Neu“ heißt: Diese Anweisung stand nicht
+        im Antrag. Ob sie eine neue Regel bringt oder etwas Formales wie ein
+        Zitat oder das Inkrafttreten, sagt die Zahl nicht; das zeigt der Text.
+        „Mit neuen Bestimmungen“ nimmt jeden Antrag mit mindestens einer neuen
+        Anweisung. Eine Schwelle setzt der Monitor nicht, denn einen Maßstab
+        eines offiziellen Gremiums dafür kennt er nicht; die Zahlen stehen in
+        jeder Zeile. Der Rechts-, Legislativ- und Wissenschaftliche Dienst des
+        Parlaments nennt kurze Anträge, die erst im Ausschuss ihren Inhalt
+        bekommen, „Trägerraketen“ (<ExternalLink :href="TRAEGERRAKETEN_SOURCE.href" class="link-inline">{{ TRAEGERRAKETEN_SOURCE.label }}</ExternalLink>).
+        Gezählt ist für {{ AFTER_MOVING_PERIODS_DE }}, bis zum Tag der letzten
+        Zählung; die Seite jedes Antrags vergleicht die Texte jederzeit.
+        Unter keiner Auswahl steht ein Antrag, dessen Texte sich nicht
+        vergleichen ließen, etwa weil einer nur als PDF vorliegt; die Liste
+        sagt, wie viele das sind. Ebenso ein Antrag, der beschlossen und noch
+        nicht kundgemacht ist und zu dem kein geänderter Text veröffentlicht
+        wurde: Ob sein Text unverändert blieb, belegt erst die Kundmachung.
       </dd>
     </div>
     <!-- „Eingebracht von" on a list of the Länder (18.12.2026,

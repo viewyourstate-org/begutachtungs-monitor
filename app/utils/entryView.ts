@@ -38,6 +38,7 @@
  * all read the same mapping.
  */
 import { gapLabelDe } from '#shared/utils/gaps'
+import { afterMovingLineDe } from './afterMoving'
 import type {
   AntragRow,
   AntragState,
@@ -228,6 +229,14 @@ export interface EntryView {
    */
   newLabel: string | null
   participation: Participation
+  /**
+   * A line under zone 2, on an Initiativantrag's row only: what became of
+   * its text after it was moved, in the comparison's words („Nach der
+   * Einbringung: 3 → 123 Änderungsanweisungen; 121 neu …",
+   * `afterMovingLineDe`, 18.12.2026). Absent or null on every other row and
+   * where no comparison was counted.
+   */
+  afterMoving?: string | null
   /** The column before the Stellungnahmen, where the list has one (`SecondCount`). */
   secondCount?: SecondCount
   state: EntryState
@@ -955,6 +964,7 @@ export function viewOfAntrag(a: AntragRow, law?: FederalLaw | null): EntryView {
     ministry: null,
     coMinistries: [],
     movers: antragMoversDe(a),
+    afterMoving: afterMovingLineDe(a.afterMoving),
     aliases: [],
     topics: a.topics ?? [],
     /* The law it became, where the laws' answer classes it (18.12.2026,
