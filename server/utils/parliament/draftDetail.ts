@@ -528,13 +528,13 @@ export async function getDraftDetail(
   // The motion routes, only where there is no Vorlage to follow: one read,
   // which `findRelated` shares for the draft's own period.
   const routesP = rvLinks.length > 0 ? Promise.resolve(null) : routePathsWithin(gp, ROUTES_BUDGET_MS)
-  // The issue day of a Kundmachung reached through a motion, for the
-  // rail's Bundesgesetzblatt row (18.12.2026), as `enactment.bgblDate` is
-  // read for the draft's own; read beside the rest once the routes are
-  // there, and past its budget the row keeps the number.
+  // The issue day of a Kundmachung reached through a motion (18.12.2026),
+  // for the rail's Bundesgesetzblatt row and the sentences that name it, as
+  // `enactment.bgblDate` is read for the draft's own; read beside the rest
+  // once the routes are there, and past its budget the page keeps the number.
   const motionDayP = routesP.then((r) => {
     const path = r?.paths[summary.inr]
-    return path && carriesDraft(path) ? withinBudget(getBgblIssueDate(path.motion.bgblNumber), BGBL_DATE_BUDGET_MS) : null
+    return path ? withinBudget(getBgblIssueDate(path.motion.bgblNumber), BGBL_DATE_BUDGET_MS) : null
   })
   const [enactment, related, namedIndex, takenUp, routes, motionBgblDate] = await Promise.all([
     enactmentOf(rvLinks, currentGp),

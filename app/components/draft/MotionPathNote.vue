@@ -38,7 +38,7 @@ const url = computed(() => motionUrl(props.gp, props.path))
       <p class="text-sm text-ink">
         Ein Teil dieses Gesetzestexts kam als
         <ExternalLink :href="url" class="link-inline">{{ routeWordDe(path) }} {{ path.motion.citation }}</ExternalLink>
-        ins Parlament und ist kundgemacht: {{ bgblShort(path.motion.bgblNumber) }}.
+        ins Parlament und ist kundgemacht: {{ bgblShort(path.motion.bgblNumber) }}<template v-if="path.motion.bgblDate">, {{ formatDateDe(path.motion.bgblDate) }}</template>.
       </p>
       <p class="text-sm text-ink-secondary">
         Zugeordnet über den Wortlaut – einen Verweis zwischen Entwurf und Antrag

@@ -174,7 +174,7 @@ const sources = computed(() =>
         <template v-if="draft.motionPath && view.viaMotion" #value-antrag>
           <p>
             <ExternalLink :href="motionUrl(draft.gp, draft.motionPath)" class="link-inline">{{ routeWordDe(draft.motionPath) }} {{ draft.motionPath.motion.citation }}</ExternalLink>,
-            kundgemacht: {{ bgblShort(draft.motionPath.motion.bgblNumber) }}
+            kundgemacht: {{ bgblShort(draft.motionPath.motion.bgblNumber) }}<template v-if="draft.motionPath.motion.bgblDate">, {{ formatDateDe(draft.motionPath.motion.bgblDate) }}</template>
           </p>
         </template>
         <!-- The win side of the same mechanism: the draft that finds a
