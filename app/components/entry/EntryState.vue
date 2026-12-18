@@ -4,7 +4,7 @@ import type { EntryState } from '~/utils/entryView'
 
 /**
  * Zone 4 — „wo steht es", as ONE box of two lines: the state, and beneath it
- * what pins it down.
+ * what pins it down. A third where a citation carries its day (18.12.2026).
  *
  * ONE COMPONENT FOR EVERY STATE. It replaces `DeadlineBlock`, `StationBlock`
  * and `OutcomeChip`, all three of which claimed to share "the same two-line
@@ -55,6 +55,11 @@ defineProps<{ state: EntryState }>()
     </p>
     <p v-if="state.detail" class="mt-0.5 text-xs leading-tight text-ink">
       {{ state.detail }}
+    </p>
+    <!-- The citation's day, a line of its own and no dot (maintainer,
+         18.12.2026): „BGBl. I Nr. 41/2025" over „24.07.2025". -->
+    <p v-if="state.day" class="mt-0.5 text-xs leading-tight tabular-nums text-ink">
+      {{ state.day }}
     </p>
   </div>
 </template>

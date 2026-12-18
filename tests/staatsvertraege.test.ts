@@ -142,7 +142,7 @@ describe("one rule for the Kundmachung: RIS's key first, Parliament's link where
     const t = treatyRowOf(row(510, 'XXVI'), [unkeyed], false, link)
     expect(t.state).toBe('promulgated')
     expect(t.bgbl).toEqual({ number: link.number, date: '2019-06-20' })
-    expect(viewOfTreaty(t).state).toMatchObject({ label: 'Kundgemacht', detail: 'BGBl. III Nr. 128/2019' })
+    expect(viewOfTreaty(t).state).toMatchObject({ label: 'Kundgemacht', detail: 'BGBl. III Nr. 128/2019', day: '20.06.2019' })
     // Neither source: no Kundmachung, never a claim of one.
     expect(resolveTreatyBgbl(null, null)).toBeNull()
     expect(treatyRowOf(row(510, 'XXVI'), [unkeyed], false, null).state).toBe('unlisted')

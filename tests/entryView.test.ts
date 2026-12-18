@@ -520,12 +520,14 @@ describe('Zone 2 — Kennung', () => {
     const chain = { station: 'bgbl' as const, rvCitation: '405 d.B.', rvDate: '2026-02-24', bgblNumber: 'Bundesgesetzblatt I Nr. 22/2026', filingOpen: false }
     const promulgated = draft({ active: false, chain })
     expect(viewOfDraft(promulgated).state.detail).toBe('BGBl. I Nr. 22/2026')
+    // With its issue day read, the day stands on a line of its own under the citation (18.12.2026).
+    expect(viewOfDraft(draft({ active: false, chain: { ...chain, bgblDate: '2026-04-02' } })).state).toMatchObject({ detail: 'BGBl. I Nr. 22/2026', day: '02.04.2026' })
     expect(draftMatches(promulgated, '22/2026')).toBe(true)
     expect(draftMatches(promulgated, 'bgbl. i nr. 22/2026')).toBe(true)
     expect(draftMatches(draft({ active: false, chain: { ...chain, station: 'parlament', bgblNumber: null } }), '22/2026')).toBe(false)
 
     const verordnung = ris({ active: false, outcome: { state: 'kundgemacht', nummer: 'BGBl. II Nr. 113/2026', datum: '2026-05-01', url: null, days: 30 } })
-    expect(viewOfRis(verordnung).state.detail).toBe('BGBl. II Nr. 113/2026')
+    expect(viewOfRis(verordnung).state).toMatchObject({ detail: 'BGBl. II Nr. 113/2026', day: '01.05.2026' })
     expect(risMatches(verordnung, '113/2026', [])).toBe(true)
     expect(risMatches({ ...verordnung, outcome: { ...verordnung.outcome!, state: 'ausstehend' } }, '113/2026', [])).toBe(false)
 
@@ -743,9 +745,9 @@ describe('viewOfLaw — a law without a Begutachtung', () => {
   })
 
   it('states the Kundmachung the way an enacted draft does', () => {
-    expect(viewOfLaw(law()).state).toEqual({ label: 'Kundgemacht', detail: 'BGBl. I Nr. 14/2026', tone: 'inactive', actionable: false })
+    expect(viewOfLaw(law()).state).toEqual({ label: 'Kundgemacht', detail: 'BGBl. I Nr. 14/2026', day: '31.03.2026', tone: 'inactive', actionable: false })
     // The same words as a Ministerialentwurf at the station Bundesgesetzblatt.
-    expect(viewOfLaw(law()).state).toEqual(viewOfOutcome({ ...draft(), rvCitation: '1 d.B.', bgblNumber: 'Bundesgesetzblatt I Nr. 14/2026' } as ClosedOutcome).state)
+    expect(viewOfLaw(law()).state).toEqual(viewOfOutcome({ ...draft(), rvCitation: '1 d.B.', bgblNumber: 'Bundesgesetzblatt I Nr. 14/2026', bgblDate: law().bgblDate } as ClosedOutcome).state)
   })
 
   it('counts nothing, and claims neither „nicht gezählt" nor „nicht abrufbar"', () => {

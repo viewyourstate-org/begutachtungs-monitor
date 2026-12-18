@@ -144,6 +144,10 @@ export interface EntryState {
   label: string
   /** What pins it down: a date or a citation. Null → line 1 stands alone. */
   detail: string | null
+  /** The day of the citation in `detail`, „24.07.2025", on a line of its own
+   *  under it, without a dot (maintainer, 18.12.2026): a Kundmachung's issue
+   *  day. Absent where the state is dated by `detail` itself or no day was read. */
+  day?: string | null
   tone: DeadlineTone
   /** Something can still be filed — the one condition that may be loud. */
   actionable: boolean
@@ -287,6 +291,19 @@ function endedState(deadline: string | null, label: string): EntryState {
 }
 
 /**
+ * „Kundgemacht" over the gazette's citation and, where its issue day was
+ * read, the day on a line of its own under it, without a dot (maintainer,
+ * 18.12.2026): „BGBl. I Nr. 41/2025", „24.07.2025". Every row
+ * that reached a gazette, the Bund's and the Länder's, drafts and laws,
+ * as the draft's rail names it. The citation is what one cites, the day
+ * what the newest laws are ordered by; a day not read leaves the citation
+ * alone, which already proves the Kundmachung.
+ */
+function promulgatedState(citation: string, day: string | null | undefined): EntryState {
+  return { label: 'Kundgemacht', detail: citation, day: day ? formatDateDe(day) : null, tone: 'inactive', actionable: false }
+}
+
+/**
  * What became of a Ministerialentwurf — from the stage record (`DraftChain`)
  * or from the end of the chain (`ClosedOutcome`), which say the same thing in
  * two types.
@@ -305,17 +322,10 @@ function endedState(deadline: string | null, label: string): EntryState {
  * owed to its `whitespace-nowrap` alone.
  */
 function outcomeState(
-  o: { rvCitation: string | null; bgblNumber: string | null; namedInRvCitation?: string },
+  o: { rvCitation: string | null; bgblNumber: string | null; bgblDate?: string | null; namedInRvCitation?: string },
   deadline: string | null,
 ): EntryState {
-  if (o.bgblNumber) {
-    return {
-      label: 'Kundgemacht',
-      detail: bgblShort(o.bgblNumber),
-      tone: 'inactive',
-      actionable: false,
-    }
-  }
+  if (o.bgblNumber) return promulgatedState(bgblShort(o.bgblNumber), o.bgblDate)
   if (o.rvCitation) {
     return {
       label: 'Regierungsvorlage liegt vor',
@@ -616,7 +626,7 @@ export function viewOfRis(c: RisConsultation): EntryView {
     state: c.active
       ? openState(c.deadline, true)
       : c.outcome?.state === 'kundgemacht' && c.outcome.nummer
-        ? { label: 'Kundgemacht', detail: c.outcome.nummer, tone: 'inactive', actionable: false }
+        ? promulgatedState(c.outcome.nummer, c.outcome.datum)
         : endedState(c.deadline, 'Begutachtung abgeschlossen'),
   }
 }
@@ -770,7 +780,8 @@ export function viewOfLand(c: LandConsultation): EntryView {
         // Begutachtung began, as their page says.
         ? { label: 'Frist unbekannt', detail: c.startedAt ? `${c.fristUnknown === 'outOfScope' ? 'in Begutachtung gegangen' : 'veröffentlicht'} am ${formatDateDe(c.startedAt)}` : null, tone: 'neutral', actionable: false }
         : c.stage && c.stage !== 'unknown'
-          ? { label: c.stage.label, detail: c.stage.detail, tone: 'inactive', actionable: false }
+          // The Land's own words for the step; at the gazette its day after the citation.
+          ? { label: c.stage.label, detail: c.stage.detail, day: c.stage.station === 'bgbl' && c.stage.detail && c.stage.date ? formatDateDe(c.stage.date) : null, tone: 'inactive', actionable: false }
           // The record or the Landesgesetzblatt could not be read just now: not „nothing came after".
           : c.stage === 'unknown' || c.lgblSearch === 'nicht-abrufbar'
             ? { label: 'Begutachtung abgeschlossen', detail: gapLabelDe('weiterer Weg', 'unavailable'), tone: 'inactive', actionable: false }
@@ -845,7 +856,7 @@ export function viewOfLaw(law: FederalLaw): EntryView {
     note: LAW_NOTE_DE[law.consultation],
     newLabel: stationNewLabel('bgbl', law.bgblDate),
     participation: { kind: 'unasked' },
-    state: outcomeState({ rvCitation: null, bgblNumber: law.bgblNumber }, null),
+    state: outcomeState({ rvCitation: null, bgblNumber: law.bgblNumber, bgblDate: law.bgblDate }, null),
   }
 }
 
@@ -879,7 +890,7 @@ export function viewOfLandLaw(law: LandLaw): EntryView {
     eu: null,
     newLabel: stationNewLabel('bgbl', law.date, 'land'),
     participation: { kind: 'unasked' },
-    state: { label: 'Kundgemacht', detail: law.nr, tone: 'inactive', actionable: false },
+    state: promulgatedState(law.nr, law.date),
   }
 }
 
@@ -936,7 +947,7 @@ export function viewOfAntrag(a: AntragRow): EntryView {
       : a.state === 'open' && isWithinNewWindow(a.date || null) ? `Neu: ${ITEM_KIND_DE.initiativantrag.word}` : null,
     participation: antragParticipation(a),
     state: a.state === 'promulgated' && a.bgbl
-      ? outcomeState({ rvCitation: null, bgblNumber: a.bgbl.number }, null)
+      ? outcomeState({ rvCitation: null, bgblNumber: a.bgbl.number, bgblDate: a.bgbl.date }, null)
       : a.state === 'open'
         ? { label: ANTRAG_STATE_DE.open, detail: filed, tone: 'neutral', actionable: true }
         : a.state === 'merged'
@@ -988,7 +999,7 @@ export function viewOfTreaty(t: TreatyRow): EntryView {
     newLabel: t.state === 'promulgated' && t.bgbl ? stationNewLabel('bgbl', t.bgbl.date) : null,
     participation: { kind: 'unasked' },
     state: t.state === 'promulgated' && t.bgbl
-      ? outcomeState({ rvCitation: null, bgblNumber: t.bgbl.number }, null)
+      ? outcomeState({ rvCitation: null, bgblNumber: t.bgbl.number, bgblDate: t.bgbl.date }, null)
       : { label: TREATY_STATE_DE[t.state === 'promulgated' ? 'approved' : t.state], detail: arrived, tone: 'inactive', actionable: false },
   }
 }

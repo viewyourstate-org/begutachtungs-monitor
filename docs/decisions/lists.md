@@ -65,7 +65,12 @@ filters and spans, the homepage and the site search. What an entry holds, and th
   the same constants, so a tab, a pill and that table cannot name one
   station differently. A row's grey state stays „Kundgemacht" with its
   citation („Kundgemacht · LGBl. Nr. 103/2026"): there the word is the
-  step that happened, and the number names the gazette. The Methode shows each sentence only on a
+  step that happened, and the number names the gazette. The issue day
+  stands under the citation where it was read, always on a line of its
+  own and without a dot („LGBl. Nr. 103/2026", „12.11.2026"; maintainer,
+  18.12.2026, `promulgatedState`, `EntryState.day`), on every row that
+  reached a gazette: the newest laws are ordered by that day, and the row
+  did not show it. Without the day the citation stands alone. The Methode shows each sentence only on a
   list it is true of. Why: on the one list of Bund and Länder (`/entwuerfe`
   until 10.12.2026) „Ministerium", „Themen", the period names and most of
   „Art" were the Bund's, „Zeitraum" had three modes depending on the

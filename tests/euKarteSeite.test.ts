@@ -127,7 +127,7 @@ describe('euActPageView', () => {
       ['Plattformarbeitsgesetz', 'Ministerialentwurf', '147/ME', 'BMF', { kind: 'count', count: 12 }],
       ['Gesetz, mit dem das Salzburger Raumordnungsgesetz 2009 geändert wird', 'Gesetzesentwurf', null, 'Salzburg', { kind: 'unpublished' }],
     ])
-    expect(v.entries[1]!.state).toMatchObject({ label: 'Landesgesetzblatt', detail: 'LGBl. Nr. 12/2026' })
+    expect(v.entries[1]!.state).toMatchObject({ label: 'Landesgesetzblatt', detail: 'LGBl. Nr. 12/2026', day: '18.02.2026' })
     expect(v.entries.map((e) => e.to)).toEqual(['/entwuerfe/XXVIII/147', '/entwuerfe/salzburg/35442'])
   })
 

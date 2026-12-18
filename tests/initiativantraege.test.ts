@@ -133,7 +133,7 @@ describe('viewOfAntrag — a row under „Alle Initiativanträge"', () => {
     expect(viewOfAntrag(antrag({ state: 'rejected' })).state.label).toBe('Im Nationalrat abgelehnt')
     expect(viewOfAntrag(antrag({ state: 'lapsed' })).state.label).toBe('Ohne Beschluss – Gesetzgebungsperiode beendet')
     expect(viewOfAntrag(antrag({ state: 'merged' })).state.label).toBe('Miterledigt')
-    expect(viewOfAntrag(antrag({ state: 'promulgated', bgbl: { number: 'Bundesgesetzblatt I Nr. 6/2025', date: '2025-03-01' } })).state).toMatchObject({ label: 'Kundgemacht', detail: 'BGBl. I Nr. 6/2025' })
+    expect(viewOfAntrag(antrag({ state: 'promulgated', bgbl: { number: 'Bundesgesetzblatt I Nr. 6/2025', date: '2025-03-01' } })).state).toMatchObject({ label: 'Kundgemacht', detail: 'BGBl. I Nr. 6/2025', day: '01.03.2025' })
   })
   it('never says „ohne Begutachtung", names no club and links its own page', () => {
     const v = viewOfAntrag(antrag())
