@@ -1278,6 +1278,16 @@ function parliamentLinesDe(d: ParliamentFacts, e: EnactmentInfo, today: string):
  */
 export type LaterStationFacts = Pick<DraftDetail, 'enactment' | 'textEvolution' | 'gpEnded' | 'active' | 'motionPath'>
 
+/**
+ * A Kundmachung's citation and, where its issue day was read, the day
+ * (18.12.2026): „BGBl. I Nr. 50/2025", „14.03.2025", as a Verordnung's row
+ * and a Land law's row carry it. Not read in time, the row keeps the number
+ * alone: the number proves the Kundmachung, the day adds to it.
+ */
+function bgblFactsDe(number: string, day: string | null | undefined): string[] {
+  return kept(bgblShort(number), day ? formatDateDe(day) : null)
+}
+
 /** The Parlament and Bundesgesetzblatt stations, out of `stations()`. */
 export function laterStations(d: LaterStationFacts, today: string = todayIso()): [Station, Station] {
   const e = d.enactment
@@ -1375,7 +1385,7 @@ export function laterStations(d: LaterStationFacts, today: string = todayIso()):
           ? successor?.bgblNumber
             ? {
                 state: 'done' as const,
-                facts: [bgblShort(successor.bgblNumber), `über Initiativantrag ${successor.citation}`],
+                facts: [...bgblFactsDe(successor.bgblNumber, successor.bgblDate), `über Initiativantrag ${successor.citation}`],
                 ...(successor.bgblRisUrl
                   ? { source: { lead: null, href: successor.bgblRisUrl, label: 'Kundmachung im RIS' } }
                   : {}),
@@ -1392,9 +1402,9 @@ export function laterStations(d: LaterStationFacts, today: string = todayIso()):
               // "ausstehend" while the chain can still continue; nothing at all
               // once it cannot, because the station before it already says why.
               facts: e?.bgblNumber
-                ? [bgblShort(e.bgblNumber)]
+                ? bgblFactsDe(e.bgblNumber, e.bgblDate)
                 : viaMotion
-                  ? [bgblShort(viaMotion.motion.bgblNumber)]
+                  ? bgblFactsDe(viaMotion.motion.bgblNumber, viaMotion.motion.bgblDate)
                   : noBgblEver
                     ? []
                     : unpromulgated === 'overdue'

@@ -400,6 +400,8 @@ export interface MotionPath {
     einlangen: string
     /** „Bundesgesetzblatt I Nr. 19/2021" — every Antrag in the table was promulgated. */
     bgblNumber: string
+    /** Its issue day, ISO, read for the draft's page (`getDraftDetail`); absent or null where not read. */
+    bgblDate?: string | null
   }
   /** Share of the DRAFT's Gesetzestext found word for word in the Antrag, 0…1. */
   draftShare: number
@@ -745,7 +747,8 @@ export interface EnactmentInfo {
    * its record could not be read. 80 d.B. → 416/A → BGBl. I Nr. 65/2025
    * (03.10.2026).
    */
-  successor: { citation: string; url: string; bgblNumber: string | null; bgblRisUrl: string | null } | null
+  /** `bgblDate`: the Kundmachung's issue day, ISO, as `bgblDate` above; null where not read. */
+  successor: { citation: string; url: string; bgblNumber: string | null; bgblRisUrl: string | null; bgblDate?: string | null } | null
   /**
    * The Bundesrat's Einspruch against this Beschluss and what the Nationalrat
    * did about it (`BundesratObjection`, 14.11.2026). Absent or null: the

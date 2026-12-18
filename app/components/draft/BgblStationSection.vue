@@ -4,6 +4,7 @@ import type { BgblLawsResponse, EnactmentInfo, LawStationId } from '#shared/type
 import type { FirstTextName } from '#shared/utils/lawStations'
 import type { Fact } from '~/components/ui/FactList.vue'
 import { bgblEliUrl, bgblShortDe, citeLineDe } from '#shared/utils/citations'
+import { formatDateDe } from '#shared/utils/format'
 import { fassungFacts, fassungSources } from '~/utils/geltendeFassung'
 
 /**
@@ -98,11 +99,13 @@ function bgblCite(number: string | null, risUrl: string | null): string | null {
           <!-- Flex rows like every line with „Zitieren": the button's
                overhang (`CiteButton`) centres on the line only in one. -->
           <p v-if="enactment.bgblNumber" class="flex flex-wrap items-center gap-x-3 gap-y-1">
-            <ExternalLink
-              v-if="enactment.bgblRisUrl"
-              :href="enactment.bgblRisUrl"
-              class="link-inline"
-            >{{ enactment.bgblNumber }}</ExternalLink><span v-else>{{ enactment.bgblNumber }}</span>
+            <span>
+              <ExternalLink
+                v-if="enactment.bgblRisUrl"
+                :href="enactment.bgblRisUrl"
+                class="link-inline"
+              >{{ enactment.bgblNumber }}</ExternalLink><span v-else>{{ enactment.bgblNumber }}</span><template v-if="enactment.bgblDate">, {{ formatDateDe(enactment.bgblDate) }}</template>
+            </span>
             <CiteButton
               v-if="bgblCite(enactment.bgblNumber, enactment.bgblRisUrl)"
               :text="bgblCite(enactment.bgblNumber, enactment.bgblRisUrl)!"
@@ -115,7 +118,7 @@ function bgblCite(number: string | null, risUrl: string | null): string | null {
                 v-if="enactment.successor.bgblRisUrl"
                 :href="enactment.successor.bgblRisUrl"
                 class="link-inline"
-              >{{ enactment.successor.bgblNumber }}</ExternalLink><span v-else>{{ enactment.successor.bgblNumber }}</span>,
+              >{{ enactment.successor.bgblNumber }}</ExternalLink><span v-else>{{ enactment.successor.bgblNumber }}</span><template v-if="enactment.successor.bgblDate">, {{ formatDateDe(enactment.successor.bgblDate) }}</template>,
               über Initiativantrag
               <ExternalLink :href="enactment.successor.url" class="link-inline">{{ enactment.successor.citation }}</ExternalLink>
             </span>

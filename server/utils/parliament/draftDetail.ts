@@ -182,7 +182,8 @@ async function successorOf(notPromulgated: NoPromulgation | null): Promise<Enact
   try {
     const antrag = await getGegenstand(a.gp, 'A', a.inr)
     const link = extractBgblLink(antrag.content?.status?.bgbllinks)
-    return { ...base, bgblNumber: link?.number ?? null, bgblRisUrl: link?.url ?? null }
+    const bgblDate = link?.number ? await withinBudget(getBgblIssueDate(link.number), BGBL_DATE_BUDGET_MS) : null
+    return { ...base, bgblNumber: link?.number ?? null, bgblRisUrl: link?.url ?? null, bgblDate }
   } catch {
     return { ...base, bgblNumber: null, bgblRisUrl: null }
   }
@@ -537,7 +538,7 @@ export async function getDraftDetail(
 
   // Everything is here; what the page says out of it is
   // `draftDetailAssembly.ts`, where it can be executed without a network.
-  return assembleDraftDetail({
+  const assembled = assembleDraftDetail({
     gp,
     summary,
     content,
@@ -552,6 +553,15 @@ export async function getDraftDetail(
     takenUp,
     routes,
   })
+  // The issue day of a Kundmachung reached through a motion, for the
+  // rail's Bundesgesetzblatt row (18.12.2026), as `enactment.bgblDate` is
+  // read for the draft's own; past its budget the row keeps the number.
+  const path = assembled.motionPath
+  if (path && carriesDraft(path)) {
+    const bgblDate = await withinBudget(getBgblIssueDate(path.motion.bgblNumber), BGBL_DATE_BUDGET_MS)
+    assembled.motionPath = { ...path, motion: { ...path.motion, bgblDate } }
+  }
+  return assembled
 }
 
 /** The period before `gp` that `findRelated` searches — none before the
