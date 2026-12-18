@@ -230,7 +230,11 @@ describe('/bund: open motions of the governing Klubs and of the committees', () 
     const params = new URLSearchParams(to.split('?')[1])
     const f = draftFiltersFromQuery({ status: params.get('status'), weg: params.getAll('weg'), eingebracht: params.get('eingebracht') })
     expect([f.status, f.weg, f.eingebracht]).toEqual(['open', ['initiativantrag', 'ausschussantrag'], 'NEOS,ÖVP,SPÖ'])
-    for (const text of [BUND_BLOCKS_DE.motions.heading(COALITION), BUND_BLOCKS_DE.motions.note(COALITION)]) {
+    // Who the Klubs are, and by which source, linked (18.12.2026).
+    const source = BUND_BLOCKS_DE.motions.source(COALITION)
+    expect(`${source.before}${source.link.label}${source.after}`).toBe('NEOS, ÖVP und SPÖ sind die Klubs der Parteien, die die Bundesregierung bilden (laut Bundeskanzleramt, „Regierungen seit 1945“).')
+    expect(source.link.href).toBe('https://www.bundeskanzleramt.gv.at/bundeskanzleramt/geschichte/regierungen-seit-1945.html')
+    for (const text of [BUND_BLOCKS_DE.motions.heading(COALITION), BUND_BLOCKS_DE.motions.note(COALITION), source.before]) {
       expect(text).not.toMatch(/Trägerrakete|Regierungsfraktion|Koalition/)
     }
   })

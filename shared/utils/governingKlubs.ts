@@ -17,7 +17,8 @@ import { gpOfDay } from './gp'
  * it").
  *
  * Source, read 17.12.2026: Bundeskanzleramt, „Regierungen seit 1945"
- * (https://www.bundeskanzleramt.gv.at/bundeskanzleramt/geschichte/regierungen-seit-1945.html):
+ * (`BKA_REGIERUNGEN` in `shared/utils/quellenAdressen.ts`, the address's one
+ * home; `/bund`'s block names it):
  * Regierung Bierlein 03.06.2019 to 07.01.2020 (no party named); Kurz II from
  * 07.01.2020, Schallenberg from 11.10.2021, Nehammer from 06.12.2021 and the
  * einstweilige Regierung Schallenberg from 10.01.2025, each ÖVP and Die

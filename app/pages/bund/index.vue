@@ -339,8 +339,11 @@ const rankedStands = computed(() => meState.value !== 'ready' || rankedShown.val
         <ListHeader :id="MOTIONS.id" :to="MOTIONS.to(motions.klubs)" :noun="MOTIONS.noun" :level="3">
           {{ MOTIONS.heading(motions.klubs) }}
         </ListHeader>
+        <!-- The note, and where Klubs are configured who they are and by
+             which source, its page linked (`MOTIONS.source`, 18.12.2026). -->
         <p class="mt-1 text-sm text-ink-secondary">
-          {{ MOTIONS.note(motions.klubs) }}
+          {{ MOTIONS.note(motions.klubs) }}<template v-if="motions.klubs">
+            {{ ` ${MOTIONS.source(motions.klubs).before}` }}<ExternalLink :href="MOTIONS.source(motions.klubs).link.href" class="link-inline">{{ MOTIONS.source(motions.klubs).link.label }}</ExternalLink>{{ MOTIONS.source(motions.klubs).after }}</template>
         </p>
         <EntryList
           :entries="motions.preview.rows"

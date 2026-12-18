@@ -83,6 +83,7 @@ import {
 } from '#shared/utils/levelPaths'
 import { antragRouteCitation } from '#shared/utils/motionPath'
 import { klubsDe } from '#shared/utils/clubs'
+import { BKA_REGIERUNGEN } from '#shared/utils/quellenAdressen'
 import { WEGE_NAME_STEM_DE } from '#shared/utils/pageNames'
 import {
   ANLIEGEN_LIST_DE,
@@ -439,6 +440,16 @@ export const BUND_BLOCKS_DE = {
     heading: (klubs: readonly string[] | null) => (klubs ? `Offene Anträge von ${klubsDe(klubs)} und der Ausschüsse` : 'Offene Anträge der Ausschüsse'),
     note: (klubs: readonly string[] | null) => `${klubs ? `Initiativanträge von ${klubsDe(klubs)} gemeinsam und Anträge der Ausschüsse` : 'Anträge der Ausschüsse'}, zu denen jetzt eine Stellungnahme möglich ist. Zu einem Antrag gibt es keine Begutachtung, außer der Text war vorher schon als Entwurf in Begutachtung oder der Ausschuss hat selbst um Stellungnahmen gebeten.`,
     to: (klubs: readonly string[] | null) => `${BUND_DRAFTS_PATH}?${new URLSearchParams(motionsQuery(klubs)).toString()}`,
+    /**
+     * The note's third sentence, where Klubs are configured (18.12.2026): who
+     * they are and by which source, the source's page linked
+     * (`BKA_REGIERUNGEN`). Never where none are: then `unconfigured` speaks.
+     */
+    source: (klubs: readonly string[]) => ({
+      before: `${klubsDe(klubs)} sind die Klubs der Parteien, die die Bundesregierung bilden (laut Bundeskanzleramt, „`,
+      link: BKA_REGIERUNGEN,
+      after: '“).',
+    }),
     unconfigured: gapDe('outOfScope', 'welche Klubs in dieser Gesetzgebungsperiode die Bundesregierung bilden; ihre Initiativanträge stehen deshalb nicht hier.'),
     noun: 'offenen Anträge',
     loading: 'Anträge werden geladen …',
