@@ -82,7 +82,7 @@ type Status = 'all' | 'open' | 'closed'
  * filters (topic, station, search) cut every view alike. A Ministerium
  * keeps the drafts it sent and nothing that carries none — the RIS records
  * of the fixture, the Vorlagen, laws, Anträge and treaties — as
- * `useDraftList` does; since 18.12.2026 it applies beside a set of Klubs.
+ * `useDraftList` does; never beside a set of Klubs (18.12.2026).
  */
 function keysOf(v: ArtView, status: Status, movers: string, anträgeThere = true, ministry = ''): string[] {
   if (ministry) {
@@ -132,7 +132,8 @@ describe('every control only narrows (18.12.2026)', () => {
         for (const movers of ['', 'NEOS,ÖVP,SPÖ', 'FPÖ']) {
           for (const there of [true, false]) {
             const base = there ? all : new Set(keysOf(ALL_ARTS, status, '', false))
-            for (const ministry of ['', 'BMF', 'BMJ']) {
+            // A Ministerium or a set, never both (18.12.2026, `coherentByKind`).
+            for (const ministry of movers ? [''] : ['', 'BMF', 'BMJ']) {
               for (const key of keysOf(v, status, movers, there, ministry)) expect(base.has(key), `${JSON.stringify(v)} ${status} ${movers} ${there} ${ministry}: ${key}`).toBe(true)
             }
           }
@@ -168,10 +169,6 @@ describe('a Ministerialentwurf whose text came as an Initiativantrag (18.12.2026
     expect(under('')).toEqual(['me-2', 'me-4', 'me-5', 'me-6'])
     expect(under('NEOS,ÖVP,SPÖ')).toEqual(['me-2', 'me-6'])
     expect(under('FPÖ')).toEqual(['me-4'])
-  })
-  it('narrows with a Ministerium beside a set, as any two filters (18.12.2026)', () => {
-    expect(keysOf(ia, 'all', 'NEOS,ÖVP,SPÖ', true, 'BMF')).toEqual(['me-2'])
-    expect(keysOf(ia, 'all', 'FPÖ', true, 'BMF')).toEqual([])
   })
   it('stands by another ticked route of its own whatever the set', () => {
     const v: ArtView = { ...ALL_ARTS, weg: ['regierungsvorlage', 'initiativantrag'] }

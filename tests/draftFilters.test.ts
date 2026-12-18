@@ -116,7 +116,8 @@ describe('draftFiltersFromQuery', () => {
       landtag: '',
       von: '',
       bis: '',
-      ministry: 'BMF',
+      // A Klub set beside it: the set stays, the Ministerium drops (18.12.2026, `coherentByKind`).
+      ministry: '',
       q: 'klima',
       sort: 'stellungnahmen',
       reversed: true,

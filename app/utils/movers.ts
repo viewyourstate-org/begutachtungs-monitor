@@ -69,7 +69,7 @@ export const MOVER_FILTER_DE = {
   /** The select's name, for a screen reader (`<label>`), and the chip's lead. */
   label: 'Eingebracht von',
   /** The option that narrows nothing. */
-  all: 'Eingebracht von: alle',
+  all: 'Alle Klubs',
 } as const
 
 /** A value's label, as its option and its chip say it: its Klubs. */

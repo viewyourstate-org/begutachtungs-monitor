@@ -76,6 +76,7 @@ import {
   viewAdmitsLandLaw,
   viewAdmitsMinisterialentwurf,
   openVorlagenAtStations,
+  coherentByKind,
   coherentFilters,
   draftRowsOf,
   ohneSilentNoteDe,
@@ -725,6 +726,11 @@ export function useDraftList(filters: DraftFilters, sources: {
    * from the URL. */
   watch([ohneApplied, ministry], ([applies]) => {
     ministry.value = coherentFilters({ ministry: ministry.value }, applies).ministry
+  }, { immediate: true })
+  /* „Ministerien" or „Klubs", never both (18.12.2026, `coherentByKind`):
+   * where both are set, the Klub set stays and the Ministerium drops. */
+  watch([ministry, eingebracht], () => {
+    ministry.value = coherentByKind({ ministry: ministry.value, eingebracht: eingebracht.value }).ministry
   }, { immediate: true })
 
   /* The chip's count: the rows it would show for the period in view, once

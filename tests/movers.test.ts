@@ -19,7 +19,7 @@ import {
   MOVER_FILTER_DE,
   parseMoverFilter,
 } from '../app/utils/movers'
-import { ALL_ARTS, activeFilterChips, antragGapNotes, draftCountLabel, draftFiltersFromQuery, draftUrlQuery, fullTextAppliesTo, viewAdmitsOpenVorlage } from '../app/utils/draftFilters'
+import { ALL_ARTS, BY_KIND_DE, activeFilterChips, byKindOnArrival, byKindShown, byKindsStanding, coherentByKind, antragGapNotes, draftCountLabel, draftFiltersFromQuery, draftUrlQuery, fullTextAppliesTo, viewAdmitsOpenVorlage } from '../app/utils/draftFilters'
 import { BUND_BLOCKS_DE, LEVEL_PREVIEW_ROWS, meAtTabOf, openMotionsPreview, vorlagenAtTabsOf } from '../app/utils/levelPages'
 import { draftSummary } from './helpers/builders'
 import { viewOfAntrag } from '../app/utils/entryView'
@@ -118,13 +118,42 @@ describe('the select', () => {
     expect(moverSelectFor({ chosen: 'FPÖ', sets: [] }).map((o) => o.value)).toEqual(['', 'FPÖ'])
   })
 
-  it('is drawn only where the Initiativanträge can be rows, and blocks no other control (18.12.2026)', () => {
+  it('is drawn only where the Initiativanträge can be rows, and is the Ministerium\'s other kind (18.12.2026)', () => {
     // Under a value of „Entwurf" or a norm that is no law it is not drawn, and the set drops from the address.
     expect(draftFiltersFromQuery({ begutachtung: 'mit', weg: 'initiativantrag', eingebracht: 'FPÖ' }).eingebracht).toBe('')
     expect(draftFiltersFromQuery({ norm: 'verordnung', weg: 'initiativantrag', eingebracht: 'FPÖ' }).eingebracht).toBe('')
-    // Beside a Ministerium or „Setzt EU-Recht um" it stays: both apply together.
-    expect(draftFiltersFromQuery({ weg: 'initiativantrag', eingebracht: 'FPÖ', ministry: 'BMF' }).eingebracht).toBe('FPÖ')
+    // An address with a Ministerium and a set keeps the set and drops the Ministerium.
+    const both = draftFiltersFromQuery({ weg: 'initiativantrag', eingebracht: 'FPÖ', ministry: 'BMF' })
+    expect([both.eingebracht, both.ministry]).toEqual(['FPÖ', ''])
+    // A set the view drops leaves the Ministerium standing.
+    expect(draftFiltersFromQuery({ begutachtung: 'mit', weg: 'initiativantrag', eingebracht: 'FPÖ', ministry: 'BMF' }).ministry).toBe('BMF')
+    // Beside „Setzt EU-Recht um" it stays, as round 7 left it.
     expect(draftFiltersFromQuery({ weg: 'initiativantrag', eingebracht: 'FPÖ', eu: 'umsetzung' }).eingebracht).toBe('FPÖ')
+  })
+})
+
+describe('„Ministerien" or „Klubs": one control, two kinds (18.12.2026)', () => {
+  it('draws both kinds where both can apply, one where one can, none on a Land\'s list', () => {
+    expect(byKindsStanding({ bund: true, withoutDraft: false, movers: true })).toEqual(['ministerien', 'klubs'])
+    expect(byKindsStanding({ bund: true, withoutDraft: true, movers: true })).toEqual(['klubs'])
+    expect(byKindsStanding({ bund: true, withoutDraft: false, movers: false })).toEqual(['ministerien'])
+    expect(byKindsStanding({ bund: false, withoutDraft: false, movers: false })).toEqual([])
+  })
+  it('opens on the kind the address carries, and shows the one that stands', () => {
+    expect(byKindOnArrival('NEOS,ÖVP,SPÖ')).toBe('klubs')
+    expect(byKindOnArrival('')).toBe('ministerien')
+    expect(byKindShown('klubs', ['ministerien'])).toBe('ministerien')
+    expect(byKindShown('ministerien', ['klubs'])).toBe('klubs')
+    expect(byKindShown('klubs', ['ministerien', 'klubs'])).toBe('klubs')
+    expect(byKindShown('klubs', [])).toBeNull()
+  })
+  it('keeps one or the other: with both, the set stays and the Ministerium drops', () => {
+    expect(coherentByKind({ ministry: 'BMF', eingebracht: 'FPÖ' })).toEqual({ ministry: '', eingebracht: 'FPÖ' })
+    expect(coherentByKind({ ministry: 'BMF', eingebracht: '' })).toEqual({ ministry: 'BMF', eingebracht: '' })
+  })
+  it('names the select\'s first option by its kind', () => {
+    expect(MOVER_FILTER_DE.all).toBe('Alle Klubs')
+    expect(BY_KIND_DE.chips).toEqual({ ministerien: 'Ministerien', klubs: 'Klubs' })
   })
 
   it('states the value as a chip of the closed panel, with its lead, after the route\'s', () => {

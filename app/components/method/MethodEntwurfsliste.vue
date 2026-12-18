@@ -69,8 +69,9 @@ const salzburgListed = computed(() => props.laender.includes('sbg'))
     </div>
     <!-- „Eingebracht von" (17.12.2026, Klubs only since 18.12.2026,
          `app/utils/movers.ts`): where the Klubs come from, what a set
-         collects, and where a draft carried by an Antrag stands. The
-         government's table is `/bund`'s alone and is not named here. -->
+         collects, and where a draft carried by an Antrag stands. Chosen
+         under „Klubs" beside „Ministerien" since 18.12.2026
+         (`byKindsStanding`), one or the other. -->
     <div v-if="bund">
       <dt>Wer einen Antrag eingebracht hat, steht so, wie das Parlament es verzeichnet</dt>
       <dd>
@@ -79,14 +80,15 @@ const salzburgListed = computed(() => props.laender.includes('sbg'))
         Parlaments sie zum Antrag führt; „eingebracht von NEOS, ÖVP und SPÖ“
         heißt: von Abgeordneten dieser Klubs. Bei einem Ausschussantrag nennt
         er den Ausschuss; für ihn verzeichnet das Parlament keine Klubs.
-        Unter „Eingebracht von“ steht jeder Klub und jede Gruppe von Klubs,
+        Unter „Klubs“ steht jeder Klub und jede Gruppe von Klubs,
         die einen Antrag der Gesetzgebungsperiode eingebracht haben. Eine
         Auswahl nimmt die Initiativanträge, die genau diese Klubs gemeinsam
         eingebracht haben, nicht die eines Teils von ihnen und nicht die, an
         denen weitere Klubs beteiligt sind. Zeilen, die unter „Eingebracht
-        als“ einen anderen angekreuzten Weg nahmen, bleiben stehen. Die Auswahl gibt es nur, wo Initiativanträge
-        Zeilen der Liste sind: wenn bei „Entwurf“ nichts oder „Ohne Entwurf“
-        gewählt ist. Ein
+        als“ einen anderen angekreuzten Weg nahmen, bleiben stehen. Ausgewählt
+        wird nach Ministerium oder nach Klubs, nicht nach beidem. Die Klubs
+        gibt es nur, wo Initiativanträge Zeilen der Liste sind: wenn bei
+        „Entwurf“ nichts oder „Ohne Entwurf“ gewählt ist. Ein
         Ministerialentwurf, dessen Text als Initiativantrag ins Parlament
         kam, steht unter den Klubs, die diesen Antrag eingebracht haben.
       </dd>

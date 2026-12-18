@@ -1245,8 +1245,53 @@ export function withoutDraftRequests(v: ArtView, s: FacetSources): { vorlagen: b
   }
 }
 
-/** Why the Ministerium select is unavailable under „Ohne Entwurf" and „Ohne zugeordneten Entwurf" (`coherentFilters`). */
-export const OHNE_MINISTRY_REASON = 'Gesetze ohne Entwurf sind keinem Ministerium zugeordnet'
+/**
+ * „Ministerien" or „Klubs" (maintainer's decision 18.12.2026): who a row
+ * comes from is one question with two kinds of answer, which for a reader
+ * never coexist (7 of 675 rows carry both). One compound control asks it:
+ * the kind, then one select with that kind's values. The kind is in no
+ * address and stored nowhere; it follows the address on arrival
+ * (`byKindOnArrival`).
+ */
+export type ByKind = 'ministerien' | 'klubs'
+
+/** The words of the compound control. */
+export const BY_KIND_DE = {
+  /** The chips' group, for a screen reader; not shown. */
+  group: 'Auswahl nach Ministerium oder Klub',
+  chips: { ministerien: 'Ministerien', klubs: 'Klubs' },
+  /** The select's hidden label per kind. */
+  label: { ministerien: 'Ministerium', klubs: 'Eingebracht von' },
+} as const
+
+/**
+ * The kinds that can apply (a control that cannot apply is not drawn):
+ * „Ministerien" on the Bund's list wherever a draft can stand, not under
+ * „Ohne Entwurf" (its rows carry none); „Klubs" where the Klub select stood
+ * (`FacetsStanding.movers`). Both: chips and select; one: the select alone;
+ * none: nothing.
+ */
+export function byKindsStanding(o: { bund: boolean; withoutDraft: boolean; movers: boolean }): ByKind[] {
+  return [...(o.bund && !o.withoutDraft ? ['ministerien' as const] : []), ...(o.movers ? ['klubs' as const] : [])]
+}
+
+/** The kind on arrival: a Klub set opens on „Klubs", anything else on „Ministerien". */
+export function byKindOnArrival(eingebracht: string): ByKind {
+  return eingebracht ? 'klubs' : 'ministerien'
+}
+
+/** The kind shown: the chosen one where it stands, else the one that does. */
+export function byKindShown(chosen: ByKind, standing: readonly ByKind[]): ByKind | null {
+  return standing.includes(chosen) ? chosen : (standing[0] ?? null)
+}
+
+/**
+ * Either one or the other: where both a Ministerium and a Klub set are
+ * chosen (an old link), the set stays and the Ministerium drops.
+ */
+export function coherentByKind<T extends { ministry: string; eingebracht: string }>(f: T): T {
+  return f.eingebracht && f.ministry ? { ...f, ministry: '' } : f
+}
 
 /** Whether a value of „Entwurf" holds only rows without a draft: every draft steps back. */
 export function isWithoutDraft(begutachtung: BegutachtungFilter): boolean {
@@ -1464,7 +1509,7 @@ export function draftFiltersFromQuery(
 ): DraftFilterValues {
   const view = viewOfQuery(query)
   const range = orderedRange(firstQueryValue(query[VON_PARAM]) ?? '', firstQueryValue(query[BIS_PARAM]) ?? '')
-  return {
+  return coherentByKind({
     ...range,
     landtag: parseLandtagParam(query.landtag, calendars),
     status: parseStatus(query.status),
@@ -1480,7 +1525,7 @@ export function draftFiltersFromQuery(
     eu: parseEu(query.eu),
     thema: topicsFromQuery(query.thema),
     eingebracht: coherentMovers(parseMoverFilter(query[MOVERS_PARAM]), view),
-  }
+  })
 }
 
 /**

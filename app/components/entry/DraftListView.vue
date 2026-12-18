@@ -14,7 +14,11 @@ import {
   facetOptionReasonsFor,
   routeButtonLabelDe,
   rowNounDe,
-  OHNE_MINISTRY_REASON,
+  BY_KIND_DE,
+  type ByKind,
+  byKindOnArrival,
+  byKindShown,
+  byKindsStanding,
   type FilterChipKey,
   type SortKey,
   activeFilterChips,
@@ -34,7 +38,6 @@ import { MAX_LIST_QUERY_CHARS } from '#shared/utils/queryParams'
 import { gapLabelDe } from '#shared/utils/gaps'
 import { DRAFT_LIST_DE } from '~/utils/draftListCopy'
 import { TOPIC_DE, topicChipsFor } from '~/utils/topics'
-import { MOVER_FILTER_DE } from '~/utils/movers'
 import type { ListBoxStatus } from '~/utils/listState'
 import MethodEntwurfsliste from '~/components/method/MethodEntwurfsliste.vue'
 
@@ -528,11 +531,27 @@ const facetControls = computed(() => facetControlsFor({
   reasons: facetOptionReasonsFor(facetSources.value, facetAnswers.value, appliedView.value.begutachtung),
 }))
 
-/* The Ressort select's reason where it cannot be used (`TokenSelect`).
- * Only on the Bund's list, so the Bund is always among its sources. Beside
- * a value of „Eingebracht von" it applies (18.12.2026): a draft whose text
- * came as an Antrag carries a Ministerium and Klubs. */
-const ministryUnavailable = computed(() => (ohneApplied.value ? OHNE_MINISTRY_REASON : null))
+/* „Ministerien" or „Klubs" (18.12.2026, maintainer's decision;
+ * `byKindsStanding`): one question with two kinds of answer, asked by the
+ * kind's chips and one select of that kind's values. The kind is the
+ * component's own state, in no address: on arrival it follows the address
+ * (a Klub set opens on „Klubs"), then the reader's choice. Drawn where a
+ * kind can apply; with one kind the select alone. */
+const byKindChosen = ref<ByKind>(byKindOnArrival(eingebracht.value))
+const byKinds = computed(() => byKindsStanding({ bund: bund.value, withoutDraft: ohneApplied.value, movers: standing.value.movers }))
+const byKind = computed(() => byKindShown(byKindChosen.value, byKinds.value))
+const byKindOptions = computed(() => byKinds.value.map((k) => ({ value: k, label: BY_KIND_DE.chips[k] })))
+/* Switching the kind sets the other kind's value back, so the address
+ * carries one or the other. */
+function chooseByKind(kind: ByKind): void {
+  byKindChosen.value = kind
+  if (kind === 'klubs') ministry.value = ''
+  else if (eingebracht.value) eingebracht.value = ''
+}
+/* A navigation to another list opens on what its address says. */
+onNavigate(() => {
+  byKindChosen.value = byKindOnArrival(eingebracht.value)
+})
 /* The tick boxes „Themen" (03.12.2026, `TopicChips`): the period's topics
  * from the Ministerialentwürfe and, since 15.12.2026, those the open
  * Vorlagen and the Initiativanträge add (`topicMenu`), „Noch ohne Thema" last while one is
@@ -993,11 +1012,8 @@ const statementsSortNote = computed(() => {
                  Länder only under „Ohne Entwurf" with Salzburg, its two
                  routes. A route the data keeps from applying stands
                  disabled and names its reason after its label.
-                 „Eingebracht von" (17.12.2026, Klubs only since 18.12.2026,
-                 `app/utils/movers.ts`) right after the button, so the two
-                 read as a pair; choosing a set ticks „Initiativantrag"; drawn
-                 only where rows carry Klubs (the Bund's list, „Entwurf" all
-                 or „Ohne Entwurf"). The tick boxes open under both. -->
+                 Alone on its line since 18.12.2026: the Klubs moved to
+                 the control „Ministerien" or „Klubs" below. -->
             <ChoiceChips
               v-if="facetControls.weg.length"
               :model-value="weg"
@@ -1006,40 +1022,48 @@ const statementsSortNote = computed(() => {
               :options="facetControls.weg"
               class="md:basis-full"
               @update:model-value="setRoutes"
-            >
-              <template #beside>
-                <div v-if="standing.movers" class="w-full min-w-0 sm:w-64">
-                  <label for="filter-eingebracht" class="sr-only">{{ MOVER_FILTER_DE.label }}</label>
-                  <TokenSelect
-                    id="filter-eingebracht"
-                    :model-value="eingebracht"
-                    block
-                    @update:model-value="chooseMovers"
-                  >
-                    <TokenOption v-for="opt in moverOptions" :key="opt.value" :value="opt.value">
-                      {{ opt.label }}
-                    </TokenOption>
-                  </TokenSelect>
-                </div>
-              </template>
-            </ChoiceChips>
-            <!-- The Ministerium last, taking the line; its names are the
-                 longest. The Bund's list only: a Land's draft has no
-                 Ministerium. Dashed under „Ohne Entwurf" (its rows carry
-                 none) and while a set of „Eingebracht von" applies. -->
-            <div v-if="bund" class="min-w-0 md:basis-full">
-              <label for="filter-ministry" class="sr-only">Ministerium</label>
-              <TokenSelect
-                id="filter-ministry"
-                v-model="ministry"
-                block
-                :unavailable="ministryUnavailable"
-              >
-                <TokenOption value="">Alle Ministerien</TokenOption>
-                <TokenOption v-for="m in ministries" :key="m.code" :value="m.code">
-                  {{ m.name || m.code }}
-                </TokenOption>
-              </TokenSelect>
+            />
+            <!-- „Ministerien" or „Klubs" (18.12.2026, `byKindsStanding`):
+                 the kind's chips, then one select of that kind's values
+                 taking the rest of the line; on a phone the chips on one
+                 line and the select under them. With one kind standing
+                 the select alone; with none, nothing. The Bund's list
+                 only: a Land's draft has no Ministerium and no Klub.
+                 Choosing a Klub set ticks „Initiativantrag". -->
+            <div v-if="byKind" class="flex min-w-0 flex-col gap-2 sm:flex-row sm:items-center md:basis-full">
+              <RadioChips
+                v-if="byKindOptions.length > 1"
+                :model-value="byKind"
+                :label="BY_KIND_DE.group"
+                :options="byKindOptions"
+                class="shrink-0"
+                @update:model-value="chooseByKind"
+              />
+              <div class="min-w-0 sm:flex-1">
+                <label :for="`filter-${byKind}`" class="sr-only">{{ BY_KIND_DE.label[byKind] }}</label>
+                <TokenSelect
+                  v-if="byKind === 'ministerien'"
+                  id="filter-ministerien"
+                  v-model="ministry"
+                  block
+                >
+                  <TokenOption value="">Alle Ministerien</TokenOption>
+                  <TokenOption v-for="m in ministries" :key="m.code" :value="m.code">
+                    {{ m.name || m.code }}
+                  </TokenOption>
+                </TokenSelect>
+                <TokenSelect
+                  v-else
+                  id="filter-klubs"
+                  :model-value="eingebracht"
+                  block
+                  @update:model-value="chooseMovers"
+                >
+                  <TokenOption v-for="opt in moverOptions" :key="opt.value" :value="opt.value">
+                    {{ opt.label }}
+                  </TokenOption>
+                </TokenSelect>
+              </div>
             </div>
           </div>
         </div>
