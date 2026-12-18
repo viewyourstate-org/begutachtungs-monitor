@@ -1001,35 +1001,40 @@ const statementsSortNote = computed(() => {
                  „Initiativantrag", choosing a set ticks it; drawn only where
                  the Initiativanträge can be rows (the Bund's list, „Entwurf"
                  all). -->
+            <!-- The label in a column of its own from `md` up, so what wraps
+                 (the select, a chip) stands under the chips and reads as the
+                 route's, never as a row of its own. -->
             <div
               v-if="facetControls.weg.length"
               role="group"
               aria-labelledby="filter-weg-label"
-              class="flex min-w-0 flex-wrap items-center gap-2 md:basis-full"
+              class="grid min-w-0 grid-cols-1 gap-2 md:basis-full md:grid-cols-[auto_minmax(0,1fr)] md:items-start md:gap-x-3"
             >
-              <span id="filter-weg-label" class="w-full text-sm text-ink-secondary sm:w-auto">{{ FACETS_DE.weg.legend[level] }}</span>
-              <ToggleChip
-                v-for="c in facetControls.weg"
-                :key="c.value"
-                :pressed="c.pressed"
-                :unavailable="c.reason"
-                @toggle="toggleRoute(c.value)"
-              >
-                {{ c.label }}
-              </ToggleChip>
-              <div v-if="standing.movers" class="w-full min-w-0 sm:w-64">
-                <label for="filter-eingebracht" class="sr-only">{{ MOVER_FILTER_DE.label }}</label>
-                <TokenSelect
-                  id="filter-eingebracht"
-                  :model-value="eingebracht"
-                  block
-                  :unavailable="moverUnavailable"
-                  @update:model-value="chooseMovers"
+              <span id="filter-weg-label" class="text-sm text-ink-secondary md:min-h-target md:flex md:items-center">{{ FACETS_DE.weg.legend[level] }}</span>
+              <div class="flex min-w-0 flex-wrap items-center gap-2">
+                <ToggleChip
+                  v-for="c in facetControls.weg"
+                  :key="c.value"
+                  :pressed="c.pressed"
+                  :unavailable="c.reason"
+                  @toggle="toggleRoute(c.value)"
                 >
-                  <TokenOption v-for="opt in moverOptions" :key="opt.value" :value="opt.value">
-                    {{ opt.label }}
-                  </TokenOption>
-                </TokenSelect>
+                  {{ c.label }}
+                </ToggleChip>
+                <div v-if="standing.movers" class="w-full min-w-0 sm:w-64">
+                  <label for="filter-eingebracht" class="sr-only">{{ MOVER_FILTER_DE.label }}</label>
+                  <TokenSelect
+                    id="filter-eingebracht"
+                    :model-value="eingebracht"
+                    block
+                    :unavailable="moverUnavailable"
+                    @update:model-value="chooseMovers"
+                  >
+                    <TokenOption v-for="opt in moverOptions" :key="opt.value" :value="opt.value">
+                      {{ opt.label }}
+                    </TokenOption>
+                  </TokenSelect>
+                </div>
               </div>
             </div>
             <!-- The Ministerium last, taking the line; its names are the
