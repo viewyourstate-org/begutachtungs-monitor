@@ -1,8 +1,9 @@
 /**
- * GET /api/zugriffe — the public page-view counts. Sums per day, per kind of page and per referring host; nothing in
+ * GET /api/zugriffe — the public page-view counts. Sums per day, per kind of page (a Land's draft pages also per Land) and per referring host; nothing in
  * it can name or single out a visitor.
  */
 import type { ProgrammArt } from '../utils/programme'
+import type { LandCode } from './laender'
 
 /**
  * One UTC day. Pages, the subscribed feed and calendars, and bots in three
@@ -26,15 +27,15 @@ export interface ZugriffeSeite {
   aufrufe: number
   /**
    * Only on `entwurf-land`: the same requests by Land (18.12.2026), every
-   * Land, most first. They add up to `aufrufe`: the day file counts both in
-   * one step (`erfasse`).
+   * Land of `LAND_CODES`, most first. They add up to `aufrufe`: the day file
+   * counts both in one step (`erfasse`), and only a code a later release
+   * dropped from `LAND_CODES` would be left out.
    */
   laender?: ZugriffeLand[]
 }
 
 export interface ZugriffeLand {
-  /** A Land's code (`LAND_CODES`). */
-  land: string
+  land: LandCode
   aufrufe: number
 }
 

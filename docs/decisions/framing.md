@@ -58,6 +58,9 @@ and copy everywhere. What an entry holds, and the other areas:
   „the worst", and a conclusion the data does not carry. A table may group
   counts by the body responsible (27.11.2026, „The monitor shows where
   responsibility lies", below): it is ordered by name and is no ranking.
+  Visits to the monitor are no conduct of a body: on `/zugriffe` the views
+  of the Länder's draft pages stand per Land, most first, as the page
+  classes above them do (18.12.2026, maintainer).
 - **No change figure is read as the effect of a Stellungnahme.** The ME→RV
   change rate (~98 %) separates nothing. Where the Regierungsvorlage was
   tabled on or before the Frist, the page says so under „Eingebracht":

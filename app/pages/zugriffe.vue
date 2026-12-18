@@ -84,11 +84,6 @@ function aboName(row: ZugriffeAbo): string {
   return `${ABO_ART_NAME[row.art]}: ${wessen}`
 }
 
-/** A Land's name under „Entwürfe der Länder"; a code this release does not know, by its code. */
-function landName(code: string): string {
-  return LAND_NAME[code as keyof typeof LAND_NAME] ?? code
-}
-
 const MINISTERIEN_GAP = gapDe('unavailable', 'die Namen der Ministerien. Ihre Feeds und Kalender stehen deshalb mit der Abkürzung des Ministeriums da.')
 
 /**
@@ -259,7 +254,7 @@ const KLASSE_ENTFALLEN = new Set(['so-funktionierts', 'eu-wege'])
         <ProseSection v-if="stats.seit" id="seiten" heading="Was aufgerufen wird">
           <TableFrame
             v-for="(tabelle, i) in [
-              { kopf: 'Seite', zahl: 'Aufrufe', caption: 'Seitenaufrufe seit Beginn der Zählung nach Art der Seite', zeilen: stats.nachSeite, liste: nachSeite },
+              { kopf: 'Seite', zahl: 'Aufrufe', caption: 'Seitenaufrufe seit Beginn der Zählung nach Art der Seite, die Entwürfe der Länder auch je Land', zeilen: stats.nachSeite, liste: nachSeite },
               { kopf: 'Abonnement', zahl: 'Abrufe', caption: 'Abrufe von Feed und Kalenderdateien seit Beginn der Zählung', zeilen: stats.nachAbo, liste: nachAbo },
             ]"
             :key="tabelle.kopf"
@@ -287,14 +282,15 @@ const KLASSE_ENTFALLEN = new Set(['so-funktionierts', 'eu-wege'])
                     <td :class="TD" class="text-right">{{ formatNumberDe(row.aufrufe) }}</td>
                   </tr>
                   <!--
-                    The row's views again by Land, indented under it and in
-                    the secondary grey: parts of the row above, not pages
-                    ranked beside it, so the pager counts the group as one
-                    (18.12.2026, maintainer).
+                    The row's views again by Land, indented under it: parts of
+                    the row above, not pages ranked beside it, so the pager
+                    counts the group as one (18.12.2026, maintainer). In the
+                    rows' ink, since the grey marks a page that is gone
+                    (`KLASSE_ENTFALLEN`).
                   -->
-                  <tr v-for="teil in row.laender ?? []" :key="`${row.klasse}/${teil.land}`" class="text-ink-secondary">
+                  <tr v-for="teil in row.laender ?? []" :key="`${row.klasse}/${teil.land}`">
                     <th scope="row" :class="TD" class="pl-8 text-left font-normal">
-                      <span class="sr-only">davon </span>{{ landName(teil.land) }}
+                      <span class="sr-only">davon </span>{{ LAND_NAME[teil.land] }}
                     </th>
                     <td :class="TD" class="text-right">{{ formatNumberDe(teil.aufrufe) }}</td>
                   </tr>

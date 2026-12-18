@@ -271,7 +271,8 @@ an entry holds, and the other areas: `docs/decisions.md`.
   is shown only from five visits, summed over the whole history. A Land's
   draft pages are counted per Land too (kept since counting began, shown on
   `/zugriffe` under their row since 18.12.2026, maintainer;
-  `/datenschutz#zaehlung` says so): nine fixed keys, no word of an address.
+  `/datenschutz#zaehlung` says so): one fixed key per Land (`LAND_CODES`),
+  no word of an address.
 - **Feed and calendar fetches are counted per subscription too**
   (13.12.2026, maintainer; `server/utils/zaehlung/abos.ts`). The route
   names the subscription once it has checked the address: source,
