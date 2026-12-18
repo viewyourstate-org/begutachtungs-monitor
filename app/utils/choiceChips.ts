@@ -1,6 +1,6 @@
 /**
  * The words of a button that opens tick boxes (`ChoiceChips`): „Themen" and
- * the route „Eingebracht als" speak one grammar (18.12.2026), so it stands
+ * „Eingebracht von" speak one grammar (18.12.2026), so it stands
  * here once. Pure: vitest tests it.
  */
 
@@ -23,8 +23,10 @@ export const CHOICE_NONE_DE = 'alle'
  * nothing narrowed —, the one value by its name, and a count from two on:
  * two labels of up to 30 characters do not fit a phone's line.
  */
-export function choiceButtonLabelDe(question: string, chosenLabels: readonly string[]): string {
+export function choiceButtonLabelDe(question: string, chosenLabels: readonly string[], o: { writtenOut?: boolean } = {}): string {
   if (!chosenLabels.length) return `${question}: ${CHOICE_NONE_DE}`
   if (chosenLabels.length === 1) return `${question}: ${chosenLabels[0]}`
+  // Written out (18.12.2026, „Eingebracht von"): three short names fit, and a count hides which.
+  if (o.writtenOut) return `${question}: ${chosenLabels.slice(0, -1).join(', ')} und ${chosenLabels.at(-1)}`
   return `${question}: ${chosenLabels.length} gewählt`
 }

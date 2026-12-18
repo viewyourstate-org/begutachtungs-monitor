@@ -188,8 +188,8 @@ filters and spans, the homepage and the site search. What an entry holds, and th
   „Parlament" under „Stellungnahme möglich", each linking its tab alone
   (`parlamentTabPreview`, by the list's own steps). Since 18.12.2026
   (maintainer's decision) „Parlament" previews the Vorlagen the Nationalrat
-  has already debated: the tab narrowed to the route „Regierungsvorlage"
-  (`status=open&station=parlament&weg=regierungsvorlage`,
+  has already debated: the tab narrowed to „Eingebracht von: Ministerien"
+  (`status=open&station=parlament&wer=ministerien`,
   `PARLAMENT_TAB_VIEW`, „Alle Vorlagen unter „Parlament“"), because its three
   rows were the same Anträge the block „Offene Anträge" below shows; the
   motions stand there. Measured that day: 26 Gesetzesentwürfe under the
@@ -424,7 +424,9 @@ filters and spans, the homepage and the site search. What an entry holds, and th
   Land, „Ohne Begutachtung" false for the Ausschussbegutachtung rows. The
   precise claim stays on the row. A Land of the list that cannot answer is
   named above the rows: under it its laws are not shown.
-- **Three questions, three controls: „Art", „Entwurf" and the route**
+- **Three questions, three controls: „Art", „Entwurf" and „Eingebracht
+  von"** (the third the route „Eingebracht als" until 18.12.2026, next entry
+  but one)
   (18.12.2026, maintainer's decision; `ArtView`, `FACETS_DE`,
   `facetControlsFor` in `app/utils/draftFilters.ts`). „Art" (`?norm=`) is
   the kind of norm a row is about: „Alle Arten", „Gesetze", „Verordnungen",
@@ -432,14 +434,9 @@ filters and spans, the homepage and the site search. What an entry holds, and th
   the view holds one or it is chosen). „Entwurf" (`?begutachtung=`) is
   whether a draft went through a Begutachtung: „Mit und ohne Entwurf",
   „Mit Entwurf", „Ohne Entwurf", and on a list with a Land „Ohne
-  zugeordneten Entwurf" (`unzugeordnet`). The route (`?weg=`, repeated, in
-  the order Regierungsvorlage, Initiativantrag, Ausschussantrag) is as what
-  the text was brought into the Nationalrat or the Landtag: one button in
-  the grammar of „Themen" (18.12.2026, maintainer's decision; `ChoiceChips`,
-  which „Themen" draws too, `routeButtonLabelDe`), „Eingebracht als: alle",
-  „Eingebracht als: Initiativantrag", „Eingebracht als: 2 gewählt", the
-  same words on both levels, that opens the routes as tick boxes in place
-  below it; several mean either, none narrows nothing. Every value can be
+  zugeordneten Entwurf" (`unzugeordnet`). „Eingebracht von" is who brought
+  a text in (entry „„Eingebracht von": Ministerien, Klubs, Ausschüsse",
+  below). Every value can be
   chosen in the list itself. A row
   stands where every chosen facet matches it, and a row that lacks a
   property matches no chosen value of it: a RIS record or a Land's draft
@@ -514,21 +511,61 @@ filters and spans, the homepage and the site search. What an entry holds, and th
   among the tick boxes and names its short reason after its label,
   „Initiativantrag – nur für die XXVI. bis XXVIII. GP erfasst", the rule
   for options). „Ministerium" is no longer dashed under „Ohne Entwurf":
-  it is not drawn there (18.12.2026, „Ministerien" or „Klubs", below).
+  it is not drawn there (18.12.2026).
+- **„Eingebracht von": Ministerien, Klubs, Ausschüsse** (maintainer,
+  18.12.2026; `ROUTES`, `kindsAdmit`, `routeButtonLabelDe`). One control
+  for one question, who brought a text in, and the kind filters by itself.
+  One button in the grammar of „Themen" (`ChoiceChips`), its selection
+  always written out („Eingebracht von: alle", „… Klubs", „… Klubs und
+  Ausschüsse", „… Ministerien, Klubs und Ausschüsse", never „2 gewählt",
+  the label wrapping inside the button rather than cut), the kinds as
+  tick boxes below it; several mean either, none narrows nothing.
+  „Ministerien" holds what comes from the government's side: every
+  Ministerialentwurf and RIS draft, whatever became of it, an open
+  Regierungsvorlage without a draft, a law that came as one, a treaty.
+  „Klubs" what is or came as an Initiativantrag (the Anträge with their
+  laws, a law of kind `antrag` while the Anträge are not there, a draft
+  whose row names an Antrag); „Ausschüsse" what is or came as a
+  committee's own motion. A draft whose text came as a motion stands
+  under two kinds. A Gesetzesantrag des Bundesrates stands only with
+  nothing ticked. Beside the button a select per ticked kind that has
+  values: „Alle Ministerien" and the ministries under „Ministerien",
+  „Alle Klubs" and the recorded sets under „Klubs"; each narrows its own
+  kind, and the list is the union of the ticked kinds, each narrowed by
+  its value. Unticking a kind drops its value. The address: `?wer=`
+  repeated (`ministerien`, `klubs`, `ausschuesse`, in that order); not
+  `von=`, which is the start of a span of the reader's own. `ministry=`
+  without its kind reads as „Ministerien" ticked and `eingebracht=` as
+  „Klubs", and the address is rewritten with the kind
+  (`withImpliedKinds`), so every existing `?ministry=` link keeps its
+  rows. The old `art=` links map to one kind each (`viewOfOldAddress`).
+  The button stands where more than one kind can hold a row; under a norm
+  that is no law none, and the ministries' select stands alone where its
+  values apply (not among the treaties). No Ministerium under „Ohne
+  Entwurf" (its rows carry none). The Klub sets stand wherever rows carry
+  Klubs, under „Mit Entwurf" too. On a Land's list under „Ohne Entwurf"
+  (Salzburg) the button holds „Ministerien" and „Klubs", the words a
+  Land's Regierungsvorlage and Antrag take there. A kind the data keeps
+  from applying stays pressable to untick and stands disabled with its
+  reason once unticked. The closed panel shows a kind with a value by the
+  value's chip, the kinds without one in one chip in the button's words,
+  and „Filter N" counts the control once. A drafts' answer narrowed by a
+  Ministerium upstream would lose a draft of another Ministerium whose
+  text came as a motion, so beside „Klubs" or „Ausschüsse" the drafts
+  are asked for without it and narrowed on the page.
 - **The select „Entwurf" says its question in each option** (maintainer,
   18.12.2026; `FACETS_DE.begutachtung.select`): „Entwurf: mit und ohne",
   „Entwurf: mit", „Entwurf: ohne", „Entwurf: keiner zugeordnet", in the
-  grammar of its neighbour „Eingebracht als: alle"; „Mit und ohne
+  grammar of its neighbour „Eingebracht als: alle" (since then „Eingebracht
+  von: alle"); „Mit und ohne
   Entwurf" beside it did not read as a question of its own. Only the
   select's own texts: named in running text or as a chip the value keeps
   its phrase („Ohne Entwurf", `FACETS_DE.begutachtung.options`).
 - **The panel's order:** „Zeitraum", „Art" and „Entwurf" on the first
-  line, the three that fix which rows exist; then „Eingebracht als: …",
-  alone on its line, its tick boxes opening under it; then the chips
-  „Ministerien" and „Klubs" with the select of the chosen kind taking the
-  rest of the line (on a phone the chips on one line and the select under
-  them, full width; 18.12.2026, below). Measured on 18.12.2026 at 1,280
-  and 390 px, without horizontal overflow.
+  line, the three that fix which rows exist; then „Eingebracht von: …"
+  with the value selects of its ticked kinds beside it, its tick boxes
+  opening under them (18.12.2026). Measured on 18.12.2026 at 1,280, 390
+  and 320 px, without horizontal overflow.
 - **The search field and the phone's folded count line name the rows by
   what they are, in one number and one word** (18.12.2026, `rowNounDe`,
   `rowTotal`): rows of one kind say its own word („In 222 Entwürfen suchen
@@ -653,45 +690,25 @@ filters and spans, the homepage and the site search. What an entry holds, and th
     that day on GP XXVIII: seven drafts, 123/ME → 1162/A, 105/ME → 952/A,
     106/ME → 917/A, 91/ME → 763/A, 90/ME → 764/A, 42/ME → 460/A, 2/ME →
     416/A. Its sets are options of the select too.
-  - **The select holds Klubs only** (maintainer, 18.12.2026): „Eingebracht
-    von: alle" and every set of Klubs the period's Anträge record, by name
+  - **The Klub select holds Klubs only** (maintainer, 18.12.2026): „Alle
+    Klubs" and every set of Klubs the period's Anträge record, by name
     in German collation, never by size, no count beside an option (a row
     of counts per Klub would be a figure per Klub without an official
     yardstick, `framing.md`). A set collects exactly its recorded Anträge,
-    no part of it and no set with other Klubs beside it. It is a property
-    of the route „Initiativantrag", beside the route's button: choosing a
-    set ticks „Initiativantrag", unticking it clears the set (`coherentMovers`, so
-    a link's `eingebracht` without the route, or beside a value of
-    „Entwurf", drops). It narrows the
-    Initiativanträge and nothing else: the rows of other ticked routes
-    stay, so `weg=initiativantrag&weg=ausschussantrag&eingebracht=NEOS,ÖVP,SPÖ`
-    is the three Klubs' Initiativanträge and every committee's motion; a
-    draft whose text came as an Antrag counts as that Antrag (above). It is not drawn under „Mit Entwurf",
-    „Ohne zugeordneten Entwurf" or a norm that is no law, where no row
-    carries Klubs (under „Ohne Entwurf" it stands since 18.12.2026: the laws
-    that came as an Antrag are their Anträge' rows there). Beside
+    no part of it and no set with other Klubs beside it. It is the value of
+    the kind „Klubs" (above): choosing a set ticks „Klubs", unticking it
+    clears the set (`coherentMovers`). It narrows „Klubs" and nothing else:
+    the rows of other ticked kinds stay, so
+    `wer=klubs&wer=ausschuesse&eingebracht=NEOS,ÖVP,SPÖ` is the three
+    Klubs' Initiativanträge and every committee's motion; a draft whose
+    text came as an Antrag counts as that Antrag (above). It is not drawn
+    under „Ohne zugeordneten Entwurf" or a norm that is no law. Beside
     „Setzt EU-Recht um" it applies too, and the two narrow together; an
     Antrag's own row carries no EU fact and steps back under it.
-  - **„Ministerien" or „Klubs": one control, the kind and then the value**
-    (maintainer, 18.12.2026, revising the same day's combination;
-    `byKindsStanding`, `RadioChips`). Who a row comes from is one
-    question with two kinds of answer, and for a reader they never
-    coexist: 7 of 675 rows carry both. Two chips, „Ministerien" and
-    „Klubs", exactly one chosen (a radio group in the Land choice's look,
-    the ink ring on the tinted ground, its name not shown), and one
-    select beside them with that kind's values: „Alle Ministerien" and
-    the ministries, or „Alle Klubs" and the recorded sets („Eingebracht
-    von: alle" until then). The kind is in no address and stored nowhere:
-    a Klub set in the address opens on „Klubs", anything else on
-    „Ministerien", then it is the reader's. Switching the kind sets the
-    other kind's value back; an address with both keeps the set and drops
-    the Ministerium (`coherentByKind`). Where only one kind can apply the
-    select stands alone: „Klubs" under „Ohne Entwurf" (no Ministerium is
-    dashed there any more), „Ministerien" under „Mit Entwurf",
-    „Verordnungen" and wherever no Klub can apply; on a Land's list
-    neither. The closed panel's chips and the count on „Filter N" are
-    unchanged. No other rule ties it to another control. The
-    full text does not run under a set: most of its rows, the Anträge, are
+  - **Ministerium and Klub set are values of their kinds** (18.12.2026,
+    above): each narrows its own kind, both may stand together, and the
+    list is the union.    No other rule ties it to another control. The full text does not run
+    under a set: most of its rows, the Anträge, are
     not in RIS, and a hit could not be told apart by its Klubs; the drafts
     that stand under a set by their Antrag (above) are in RIS, but are
     found through the list's own search.
@@ -700,7 +717,7 @@ filters and spans, the homepage and the site search. What an entry holds, and th
     `openMotionsPreview`). It holds every open Initiativantrag and every
     open committee's motion, where a text can still be filed on in
     Parliament: the first rows of the list its link opens,
-    `status=open&weg=initiativantrag&weg=ausschussantrag`, no set of
+    `status=open&wer=klubs&wer=ausschuesse`, no set of
     „Eingebracht von", no number, the drafts a motion carries included as
     that motion's rows. Its note: „Initiativanträge und Anträge der
     Ausschüsse, zu denen jetzt eine Stellungnahme möglich ist. …". Measured
@@ -1095,13 +1112,28 @@ filters and spans, the homepage and the site search. What an entry holds, and th
 
 ## Rejected alternatives
 
+- **The route as tick boxes, „Eingebracht als", with a Klub select beside
+  it** (18.12.2026, for some hours). It asked how a text came in, where the
+  reader asks who brought it in, and needed the Ministerium as a second,
+  separate select for the same question.
+- **Chips „Ministerien" or „Klubs" that only switched the second select**
+  (18.12.2026, for some hours, `RadioChips`). Switching the kind changed
+  nothing in the list; the maintainer wants the kind to filter by itself.
+- **Tick boxes for the kinds were chosen; a single choice was weighed and
+  dropped the same day** (18.12.2026): a single choice could not show
+  Klubs and Ausschüsse together, which the block „Offene Anträge" on
+  `/bund` needs.
+
 - **„Ministerium" and „Eingebracht von" as two selects that narrow
   together** (18.12.2026, for some hours). True for 7 of 675 rows, and two
   selects for one question. Weighed and dropped the same day with it: one
   select with two groups (on a phone the second group sits below the first
   screen of the list), two selects joined by „oder" (choosing in one resets
   the other behind the reader's back), and the two selects blocking each
-  other (dashed controls, the form of 17.12.2026, next entry).
+  other (dashed controls, the form of 17.12.2026, next entry). Since the
+  same evening a Ministerium and a Klub set stand together again, each the
+  value of its kind of „Eingebracht von", and the list is their union,
+  never their intersection.
 
 - **`/bund`'s block of open motions by the governing Klubs** (17. to
   18.12.2026): „Offene Anträge von NEOS, ÖVP und SPÖ und der Ausschüsse",

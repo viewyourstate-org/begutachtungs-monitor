@@ -5,7 +5,7 @@ import type { ChoiceOption } from '~/utils/choiceChips'
 /**
  * One button that names its question and what is chosen, and opens its
  * tick boxes in place below it (03.12.2026 for „Themen", shared since
- * 18.12.2026 with the route „Eingebracht als"). The grammar, in one place
+ * 18.12.2026 with „Eingebracht von"). The grammar, in one place
  * so two controls of one panel speak it alike:
  *
  *  - the button says the question and the choice (`choiceButtonLabelDe`):
@@ -25,9 +25,6 @@ import type { ChoiceOption } from '~/utils/choiceChips'
  *
  * Plain component state for open and closed: nothing stores it, and the
  * server renders the start (`startOpen`), so nothing jumps at hydration.
- * The `beside` slot stands right after the button, before the panel: a
- * control that belongs to this one (the route's „Eingebracht von") stays on
- * its line while the tick boxes open under both.
  */
 const props = defineProps<{
   /** What the closed button says (`choiceButtonLabelDe`). */
@@ -42,6 +39,8 @@ const props = defineProps<{
   startOpen?: boolean
   /** Why the control cannot be used here; the button is then dashed and opens nothing. */
   unavailable?: string | null
+  /** The label wraps inside the button instead of being cut with „…" (18.12.2026, „Eingebracht von", whose label is written out). */
+  wrapLabel?: boolean
 }>()
 
 /** The chosen values, in their order. */
@@ -78,7 +77,7 @@ function toggle(value: string): void {
       :title="props.unavailable ?? undefined"
       @click="props.unavailable || (expanded = !expanded)"
     >
-      <span class="min-w-0 truncate">{{ props.label }}</span>
+      <span class="min-w-0" :class="props.wrapLabel ? 'whitespace-normal text-left' : 'truncate'">{{ props.label }}</span>
       <span v-if="props.unavailable" class="sr-only">({{ props.unavailable }})</span>
       <UIcon
         v-else
@@ -88,7 +87,6 @@ function toggle(value: string): void {
         aria-hidden="true"
       />
     </UButton>
-    <slot name="beside" />
     <div
       v-if="expanded && !props.unavailable"
       :id="panelId"

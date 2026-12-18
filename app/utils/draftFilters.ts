@@ -15,7 +15,7 @@
 import { gapDe } from '#shared/utils/gaps'
 import type { AntraegeResponse, AntragRow, AntragState, BegutSearchEntry, DraftChain, DraftStation, DraftStatus, DraftsResponse, DraftSummary, LandCode, LandLaw, FederalLaw, LandLawSource, LawWithoutBegutachtung, FederalLawsOfPeriod, FederalLawsGap, OpenVorlage, RisConsultation, RisConsultationKind, RisConsultationsResponse, StaatsvertraegeResponse, TreatyState } from '#shared/types'
 import { searchDrafts, searchRis } from '#shared/utils/searchHaystack'
-import { DRAFT_STATION_ORDER, type StationLevel, draftStationLabel } from '#shared/utils/draftStations'
+import { DRAFT_STATION_ORDER, type StationLevel, draftMinistryCodes, draftStationLabel } from '#shared/utils/draftStations'
 import { countLabelDe, formatDateDe, formatNumberDe } from '#shared/utils/format'
 import { GP_STARTS, gpSpanLabelDe, gpWindow, intToRoman, isPlausibleGp, periodAgainstSource, romanToInt } from '#shared/utils/gp'
 import {
@@ -87,11 +87,28 @@ export type NormFilter = '' | 'gesetz' | 'verordnung' | 'staatsvertrag' | 'ander
  */
 export type BegutachtungFilter = '' | 'mit' | 'ohne' | 'unzugeordnet'
 
-/** As what the text was brought into the Nationalrat (or a Landtag). */
-export type RouteFilter = 'regierungsvorlage' | 'initiativantrag' | 'ausschussantrag'
+/**
+ * „Eingebracht von" (maintainer's decision 18.12.2026): who brought a text
+ * in — the government's side (`ministerien`: every draft, an open
+ * Regierungsvorlage without a draft, a law that came as one, a treaty),
+ * the Klubs (`klubs`: what is or came as an Initiativantrag) or a committee
+ * (`ausschuesse`: what is or came as a committee's own motion). Tick boxes,
+ * several mean OR, none narrows nothing. A draft whose text later came as a
+ * motion stands under two kinds. Kept under the field name `weg`, its
+ * predecessor's (the route a text took, „Eingebracht als").
+ */
+export type RouteFilter = 'ministerien' | 'klubs' | 'ausschuesse'
 
-/** The routes in the order the chips stand and the address names them. */
-export const ROUTES: readonly RouteFilter[] = ['regierungsvorlage', 'initiativantrag', 'ausschussantrag']
+/** The kinds in the order the tick boxes stand and the address names them (`wer=`). */
+export const ROUTES: readonly RouteFilter[] = ['ministerien', 'klubs', 'ausschuesse']
+
+/**
+ * The address's parameter for the kinds, repeated (`?wer=klubs&wer=ausschuesse`).
+ * Not `von`: that is the start of a span of the reader's own
+ * (`VON_PARAM`, `?von=2026-11-09`), and one parameter for a date and a
+ * kind would make a shared link ambiguous.
+ */
+export const VON_KIND_PARAM = 'wer'
 
 /** The three facets, as one value: what kind of rows the list holds. */
 export interface ArtView {
@@ -118,7 +135,7 @@ export const FACETS_DE = {
     options: { '': 'Mit und ohne Entwurf', mit: 'Mit Entwurf', ohne: 'Ohne Entwurf', unzugeordnet: 'Ohne zugeordneten Entwurf' } as Record<BegutachtungFilter, string>,
     /**
      * The select's own option texts (18.12.2026, maintainer): in the
-     * grammar of its neighbour „Eingebracht als: alle", so it reads as a
+     * grammar of its neighbour „Eingebracht von: alle", so it reads as a
      * question of its own. Only the select's; named in running text or as
      * a chip the value keeps its phrase (`options`).
      */
@@ -126,21 +143,20 @@ export const FACETS_DE = {
   },
   weg: {
     /**
-     * The question, on both levels (18.12.2026, maintainer): the button's
-     * lead („Eingebracht als: alle", `routeButtonLabelDe`), the tick boxes'
-     * group name, and the closed panel's chip („Eingebracht als:
-     * Initiativantrag, Ausschussantrag"). It pairs with „Eingebracht von".
+     * The question (18.12.2026, maintainer): the button's lead („Eingebracht
+     * von: alle", `routeButtonLabelDe`), the tick boxes' group name, and the
+     * closed panel's chip („Eingebracht von: Klubs").
      */
-    label: 'Eingebracht als',
-    options: { regierungsvorlage: 'Regierungsvorlage', initiativantrag: 'Initiativantrag', ausschussantrag: 'Ausschussantrag' } as Record<RouteFilter, string>,
+    label: 'Eingebracht von',
+    options: { ministerien: 'Ministerien', klubs: 'Klubs', ausschuesse: 'Ausschüsse' } as Record<RouteFilter, string>,
   },
   /** Why a value cannot apply, in the short words a label carries after its name. */
   reasons: {
     andere: 'nur für Entwürfe des Bundes',
     staatsvertrag: 'nur für den Bund',
     unzugeordnet: 'nur für Gesetze der Länder',
-    /** The committee's motion on a list of the Länder. */
-    ausschussantrag: 'nur für Gesetze des Bundes',
+    /** The committees on a list of the Länder. */
+    ausschuesse: 'nur für Gesetze des Bundes',
     /** A Land's law carries its route only where „ohne Begutachtung" is evidenced (Salzburg): today's reach. The chips stand only under it; this is their reason while „Ohne Entwurf" waits for its answer or failed. */
     landRoute: 'nur mit „Ohne Entwurf“',
     ohne: 'Nur für Gesetze des Bundes und Salzburgs feststellbar',
@@ -160,9 +176,9 @@ const KIND_ORDER: readonly RisConsultationKind[] = ['gesetz', 'verordnung', 'unb
 /* The zero a list with no row at all says, by the view it stands under:
  * in the noun of what the view holds, never a claim about another kind. */
 const ROUTE_ZERO: Record<RouteFilter, string> = {
-  regierungsvorlage: '0 Regierungsvorlagen',
-  initiativantrag: '0 Initiativanträge',
-  ausschussantrag: '0 Ausschussanträge',
+  ministerien: '0 Entwürfe',
+  klubs: '0 Initiativanträge',
+  ausschuesse: '0 Ausschussanträge',
 }
 export function emptyTermOf(v: ArtView): string {
   if (v.norm === 'staatsvertrag') return '0 Staatsverträge'
@@ -170,8 +186,10 @@ export function emptyTermOf(v: ArtView): string {
   if (v.norm === 'andere') return '0 andere Entwürfe'
   if (v.begutachtung === 'unzugeordnet') return '0 Landesgesetze'
   if (v.begutachtung === 'mit' && (v.weg.length || v.norm === 'gesetz')) return '0 Gesetzesentwürfe'
+  // „Ministerien" without a draft: the Regierungsvorlagen and their laws.
+  if (v.weg.length === 1 && v.weg[0] === 'ministerien' && v.begutachtung === 'ohne') return '0 Regierungsvorlagen'
   if (v.weg.length === 1) return ROUTE_ZERO[v.weg[0]!]
-  if (v.weg.length > 1 && !v.weg.includes('regierungsvorlage')) return '0 Anträge'
+  if (v.weg.length > 1 && !v.weg.includes('ministerien')) return '0 Anträge'
   return '0 Entwürfe'
 }
 
@@ -262,12 +280,12 @@ const ROW_NOUN: Record<keyof RowKinds, [one: string, many: string, dative: strin
 }
 
 /**
- * The noun the search field and the phone's folded count line name the
- * list's rows by (18.12.2026): by what the rows are, never by a filter, and
- * one number with one word. Rows of one kind say its own word („In 222
- * Entwürfen suchen …", „In 9 Anträgen …", „In 51 Gesetzen …"); a mix says
- * „Einträge", the word the topic sentences use. An Antrag is no Entwurf
- * (CLAUDE.md, „Words"). No rows: „Entwürfe".
+ * The noun the search field and the folded count line name the list's rows
+ * by (18.12.2026): by what the rows are, never by a filter. The folded line
+ * says one number with one word (`countLineSummary`: „222 Entwürfe",
+ * „9 Anträge", „51 Gesetze"), the search field the word alone („Anträge
+ * durchsuchen …"); a mix says „Einträge", the word the topic sentences use.
+ * An Antrag is no Entwurf (CLAUDE.md, „Words"). No rows: „Entwürfe".
  */
 export function rowNounDe(k: RowKinds, grammaticalCase: 'nom' | 'dat'): [one: string, many: string] {
   const present = (Object.keys(ROW_NOUN) as (keyof RowKinds)[]).filter((kind) => k[kind] > 0)
@@ -284,9 +302,9 @@ export function rowTotal(k: RowKinds): number {
 
 /**
  * Whether a count line says that part of the list is missing — on its way
- * or failed (the terms above). Such a line is never folded away on a phone
- * (`/entwuerfe`, 25.11.2026): a gap is said where the count stands, not one
- * press away.
+ * or failed (the terms above). Such a line never folds, at any width
+ * (`countLineSummary`; on a phone only from 25.11.2026): a gap is said
+ * where the count stands, not one press away.
  */
 export function countLabelHasGap(label: string): boolean {
   return / werden noch geladen| (?:sind|ist) gerade nicht abrufbar/i.test(label)
@@ -415,6 +433,18 @@ export function coherentView(v: ArtView): ArtView {
   return { norm: v.norm, begutachtung: v.begutachtung, weg: ROUTES.filter((r) => v.weg.includes(r)) }
 }
 
+/**
+ * The kinds a value implies (18.12.2026): a Ministerium is a value of
+ * „Ministerien", a Klub set one of „Klubs". An address that carries only
+ * the value gets its kind written in, so the many links with `?ministry=`
+ * keep their rows.
+ */
+export function withImpliedKinds(v: ArtView, values: { ministry: string; eingebracht: string }): ArtView {
+  if (!isLawNorm(v.norm)) return v
+  const add: RouteFilter[] = [...(values.ministry ? ['ministerien' as const] : []), ...(values.eingebracht ? ['klubs' as const] : [])]
+  return add.every((k) => v.weg.includes(k)) ? v : coherentView({ ...v, weg: [...v.weg, ...add] })
+}
+
 export function sameView(a: ArtView, b: ArtView): boolean {
   return a.norm === b.norm && a.begutachtung === b.begutachtung && a.weg.length === b.weg.length && a.weg.every((r, i) => b.weg[i] === r)
 }
@@ -426,16 +456,16 @@ const OLD_VIEW: Record<OldOption, ArtView> = {
   '': ALL_ARTS,
   mit: { norm: '', begutachtung: 'mit', weg: [] },
   gesetz: { norm: 'gesetz', begutachtung: 'mit', weg: [] },
-  'als-antrag': { norm: '', begutachtung: 'mit', weg: ['initiativantrag'] },
-  'als-ausschussantrag': { norm: '', begutachtung: 'mit', weg: ['ausschussantrag'] },
+  'als-antrag': { norm: '', begutachtung: 'mit', weg: ['klubs'] },
+  'als-ausschussantrag': { norm: '', begutachtung: 'mit', weg: ['ausschuesse'] },
   verordnung: { norm: 'verordnung', begutachtung: '', weg: [] },
   andere: { norm: 'andere', begutachtung: '', weg: [] },
   ohne: { norm: '', begutachtung: 'ohne', weg: [] },
-  'ohne-vorlage': { norm: '', begutachtung: 'ohne', weg: ['regierungsvorlage'] },
-  'ohne-antrag': { norm: '', begutachtung: 'ohne', weg: ['initiativantrag'] },
-  'ohne-ausschussantrag': { norm: '', begutachtung: 'ohne', weg: ['ausschussantrag'] },
+  'ohne-vorlage': { norm: '', begutachtung: 'ohne', weg: ['ministerien'] },
+  'ohne-antrag': { norm: '', begutachtung: 'ohne', weg: ['klubs'] },
+  'ohne-ausschussantrag': { norm: '', begutachtung: 'ohne', weg: ['ausschuesse'] },
   'ohne-landesgesetz': UNZUGEORDNET_VIEW,
-  initiativantraege: { norm: '', begutachtung: '', weg: ['initiativantrag'] },
+  initiativantraege: { norm: '', begutachtung: '', weg: ['klubs'] },
   staatsvertraege: { norm: 'staatsvertrag', begutachtung: '', weg: [] },
 }
 const OLD_DRAFT_ARTS = ['gesetz', 'als-antrag', 'als-ausschussantrag', 'verordnung', 'andere']
@@ -471,54 +501,74 @@ const draftsStand = (v: ArtView) => v.begutachtung === '' || v.begutachtung === 
 const withoutDraftStand = (v: ArtView) => v.begutachtung === '' || v.begutachtung === 'ohne'
 
 /**
- * A RIS record or a Land's draft, by its kind. They carry no route, so no
- * ticked route matches them; `andere` is the RIS kind `unbestimmt`.
+ * Whether a row of the given kinds stands under the ticked kinds, each
+ * narrowed by its own value (18.12.2026): with kinds ticked, a row stands
+ * where one of its kinds is ticked and that kind's value admits it — a
+ * Ministerium the row carries, a Klub set its Antrag's movers are; with
+ * none ticked every row stands, a Ministerium still narrowing the
+ * ministries' rows (under a norm that is no law the kinds are not drawn).
+ * A row of no kind (a Gesetzesantrag des Bundesrates) stands only with
+ * none ticked.
+ */
+export function kindsAdmit(
+  v: Pick<ArtView, 'weg'>,
+  kinds: readonly RouteFilter[],
+  row: { ministries?: readonly string[] | null; clubs?: readonly string[] | null },
+  values: { ministry?: string; movers?: string } = {},
+): boolean {
+  const ministryOk = !values.ministry || (row.ministries ?? []).includes(values.ministry.toUpperCase())
+  if (!v.weg.length) return !kinds.includes('ministerien') || ministryOk
+  return v.weg.some((k) => kinds.includes(k) &&
+    (k !== 'ministerien' || ministryOk) &&
+    (k !== 'klubs' || moverAdmitsAntrag(values.movers ?? '', { moverClubs: row.clubs ? [...row.clubs] : null })))
+}
+
+/**
+ * A RIS record or a Land's draft, by its kind: a ministry's or a
+ * Landesregierung's draft, so of the kind „Ministerien"; `andere` is the RIS
+ * kind `unbestimmt`. A Ministerium narrows the RIS half upstream.
  */
 export function viewAdmitsDraft(v: ArtView, kind: RisConsultationKind): boolean {
-  if (v.weg.length || !draftsStand(v)) return false
+  if ((v.weg.length && !v.weg.includes('ministerien')) || !draftsStand(v)) return false
   if (v.norm === '') return true
   if (v.norm === 'andere') return kind === 'unbestimmt'
   return v.norm === kind
 }
 
-type MeRoutes = Pick<DraftSummary, 'active'> & { chain?: Pick<DraftChain, 'motionCitation' | 'motionRoute' | 'rvCitation' | 'motionClubs'> | null }
+type MeRoutes = Pick<DraftSummary, 'active'> & Partial<Pick<DraftSummary, 'ministryCode' | 'coMinistries'>> & { chain?: Pick<DraftChain, 'motionCitation' | 'motionRoute' | 'rvCitation' | 'motionClubs'> | null }
 
 /**
- * The routes a Ministerialentwurf's row names: a Regierungsvorlage its chain
- * links, the Antrag its text came as (`antragRouteCitation`), the
- * committee's own motion (`committeeRouteCitation`) — the same conditions
- * as the row's words, so a chip holds exactly those rows. A draft can carry
- * two (2/ME: its Vorlage was decided, an Antrag brought the text to the
- * Bundesgesetzblatt).
+ * The kinds a Ministerialentwurf's row stands under: „Ministerien" always
+ * (it is a ministry's draft, whatever became of it), and the motion its
+ * text came as, by the row's own words — „Klubs" for an Initiativantrag
+ * (`antragRouteCitation`), „Ausschüsse" for a committee's motion
+ * (`committeeRouteCitation`).
  */
 export function routesOfMinisterialentwurf(d: MeRoutes): RouteFilter[] {
   return [
-    ...(d.chain?.rvCitation ? ['regierungsvorlage' as const] : []),
-    ...(antragRouteCitation(d) !== null ? ['initiativantrag' as const] : []),
-    ...(committeeRouteCitation(d) !== null ? ['ausschussantrag' as const] : []),
+    'ministerien',
+    ...(antragRouteCitation(d) !== null ? ['klubs' as const] : []),
+    ...(committeeRouteCitation(d) !== null ? ['ausschuesse' as const] : []),
   ]
 }
 
 /**
  * A Ministerialentwurf: a law draft, so under the law norms and „Entwurf"
- * all or `mit`; with routes ticked only where one of its own is. Under a
- * set of „Eingebracht von" (`movers`) a draft whose text came as an
- * Initiativantrag is that Antrag's row (18.12.2026): it stands by that
- * route only where the Klubs Parliament records for the Antrag's movers
- * are the set (`DraftChain.motionClubs`), never where they are not known;
- * by another ticked route of its own it stands as before.
+ * all or `mit`; with kinds ticked where one of its own is and that kind's
+ * value admits it (`kindsAdmit`): a Ministerium among its ministries, or
+ * the Klub set of the Antrag its text came as (`DraftChain.motionClubs`,
+ * never where they are not known).
  */
-export function viewAdmitsMinisterialentwurf(v: ArtView, d: MeRoutes, movers = ''): boolean {
+export function viewAdmitsMinisterialentwurf(v: ArtView, d: MeRoutes, movers = '', ministry = ''): boolean {
   if (!isLawNorm(v.norm) || !draftsStand(v)) return false
-  if (!v.weg.length) return true
-  const routes = routesOfMinisterialentwurf(d)
-  return v.weg.some((r) => routes.includes(r) && (r !== 'initiativantrag' || moverAdmitsAntrag(movers, { moverClubs: d.chain?.motionClubs ?? null })))
+  const ministries = d.ministryCode !== undefined ? draftMinistryCodes({ ministryCode: d.ministryCode, coMinistries: d.coMinistries ?? [] }) : []
+  return kindsAdmit(v, routesOfMinisterialentwurf(d), { ministries, clubs: d.chain?.motionClubs ?? null }, { ministry, movers })
 }
 
-/* The route an open item of the second round came as; a Bundesrat motion has no chip. */
+/* The kind an open item of the second round is; a Bundesrat motion has none. */
 const VORLAGE_ROUTE: Record<OpenVorlage['kind'], RouteFilter | null> = {
-  regierungsvorlage: 'regierungsvorlage',
-  ausschussantrag: 'ausschussantrag',
+  regierungsvorlage: 'ministerien',
+  ausschussantrag: 'ausschuesse',
   bundesratsantrag: null,
 }
 
@@ -527,26 +577,26 @@ const VORLAGE_ROUTE: Record<OpenVorlage['kind'], RouteFilter | null> = {
  * the Bundesrat's motion (`kind`) — by what is known of a draft before it:
  * under `ohne` only the rows that carry one of its two notes (`none`,
  * `committee`), otherwise every row that is no draft's (a draft's Vorlage
- * is that draft's row). A Bundesrat motion stands only with no route ticked.
+ * is that draft's row). It carries no Ministerium, so a chosen one leaves
+ * a Regierungsvorlage out. A Bundesrat motion stands only with no kind ticked.
  */
 export function viewAdmitsOpenVorlage(
   v: ArtView,
   consultation: OpenVorlage['consultation']['kind'],
   kind: OpenVorlage['kind'] = 'regierungsvorlage',
+  ministry = '',
 ): boolean {
   if (!isLawNorm(v.norm) || !withoutDraftStand(v)) return false
-  if (v.weg.length) {
-    const route = VORLAGE_ROUTE[kind]
-    if (!route || !v.weg.includes(route)) return false
-  }
+  const route = VORLAGE_ROUTE[kind]
+  if (!kindsAdmit(v, route ? [route] : [], {}, { ministry })) return false
   return v.begutachtung === 'ohne' ? consultation === 'none' || consultation === 'committee' : consultation !== 'draft'
 }
 
-/* The route a law's item came as; a Bundesrat motion has no chip. */
+/* The kind a law's item is; a Bundesrat motion has none. */
 const LAW_ITEM_ROUTE: Record<LawWithoutBegutachtung['item']['kind'], RouteFilter | null> = {
-  rv: 'regierungsvorlage',
-  antrag: 'initiativantrag',
-  ausschussantrag: 'ausschussantrag',
+  rv: 'ministerien',
+  antrag: 'klubs',
+  ausschussantrag: 'ausschuesse',
   bundesratsantrag: null,
 }
 
@@ -564,17 +614,17 @@ const LAW_ITEM_ROUTE: Record<LawWithoutBegutachtung['item']['kind'], RouteFilter
  */
 export function antragRowsOf(v: ArtView): boolean {
   if (!isLawNorm(v.norm) || v.begutachtung !== '') return false
-  return !v.weg.length || v.weg.includes('initiativantrag')
+  return !v.weg.length || v.weg.includes('klubs')
 }
 
 /**
- * Whether a set of „Eingebracht von" can narrow the view: Initiativanträge
- * are rows and their route is ticked — with „Entwurf" all, and under „Ohne
- * Entwurf" (18.12.2026), where the laws without a draft that came as an
- * Antrag stand as their Anträge' rows, each with its Klubs.
+ * Whether a Klub set can narrow the view: „Klubs" is ticked and rows carry
+ * Klubs — with „Entwurf" all, under „Ohne Entwurf", where the laws that came
+ * as an Antrag stand as their Anträge' rows, and under „Mit Entwurf", where
+ * a draft whose text came as an Antrag carries its Klubs (18.12.2026).
  */
 export function moversApplyTo(v: ArtView): boolean {
-  return isLawNorm(v.norm) && (v.begutachtung === '' || v.begutachtung === 'ohne') && v.weg.includes('initiativantrag')
+  return isLawNorm(v.norm) && v.begutachtung !== 'unzugeordnet' && v.weg.includes('klubs')
 }
 
 /**
@@ -587,14 +637,12 @@ export function moversApplyTo(v: ArtView): boolean {
  * class, or the law's while the Anträge are not there — is
  * `joinAntragLaws`' (18.12.2026).
  */
-export function viewAdmitsBundLaw(v: ArtView, kind: LawWithoutBegutachtung['item']['kind'], set: 'withoutDraft' | 'others' = 'withoutDraft'): boolean {
+export function viewAdmitsBundLaw(v: ArtView, kind: LawWithoutBegutachtung['item']['kind'], set: 'withoutDraft' | 'others' = 'withoutDraft', ministry = ''): boolean {
   if (!isLawNorm(v.norm) || !withoutDraftStand(v)) return false
   if (set === 'others' && v.begutachtung === 'ohne') return false
-  if (v.weg.length) {
-    const route = LAW_ITEM_ROUTE[kind]
-    if (!route || !v.weg.includes(route)) return false
-  }
-  return true
+  // A law carries no Ministerium: a chosen one leaves the Regierungsvorlage's laws out.
+  const route = LAW_ITEM_ROUTE[kind]
+  return kindsAdmit(v, route ? [route] : [], {}, { ministry })
 }
 
 /**
@@ -656,9 +704,9 @@ export function bundLawStandsIn(
   v: ArtView,
   law: Pick<FederalLaw, 'bgblNumber' | 'item'>,
   set: 'withoutDraft' | 'others',
-  o: { represented: ReadonlySet<string>; anträgeStand: boolean; movers: string },
+  o: { represented: ReadonlySet<string>; anträgeStand: boolean; movers: string; ministry?: string },
 ): boolean {
-  if (!viewAdmitsBundLaw(v, law.item.kind, set)) return false
+  if (!viewAdmitsBundLaw(v, law.item.kind, set, o.ministry ?? '')) return false
   if (o.anträgeStand && o.represented.has(law.bgblNumber)) return false
   return !(o.movers && law.item.kind === 'antrag' && !o.represented.has(law.bgblNumber))
 }
@@ -676,8 +724,8 @@ export function federalLawsOf(laws: Pick<FederalLawsOfPeriod, 'withoutDraft' | '
 
 /* A Land's law's route as RIS states it. */
 const LAND_ROUTE: Record<NonNullable<LandLaw['route']>['kind'], RouteFilter> = {
-  vorlage: 'regierungsvorlage',
-  antrag: 'initiativantrag',
+  vorlage: 'ministerien',
+  antrag: 'klubs',
 }
 
 /**
@@ -709,7 +757,8 @@ export function viewAdmitsLandLaw(
  * Begutachtung, nor under a route, which is the laws'.
  */
 export function treatyRowsOf(v: ArtView): boolean {
-  return v.norm === 'staatsvertrag' || (v.norm === '' && v.begutachtung === '' && !v.weg.length)
+  if (v.norm !== 'staatsvertrag' && !(v.norm === '' && v.begutachtung === '')) return false
+  return !v.weg.length || v.weg.includes('ministerien')
 }
 
 /**
@@ -720,7 +769,8 @@ export function treatyRowsOf(v: ArtView): boolean {
  */
 export function draftRowsOf(v: ArtView): { me: boolean; ris: boolean; laender: boolean } {
   const drafts = draftsStand(v) && v.norm !== 'staatsvertrag'
-  return { me: drafts && isLawNorm(v.norm), ris: drafts && !v.weg.length, laender: drafts && !v.weg.length }
+  const ministries = !v.weg.length || v.weg.includes('ministerien')
+  return { me: drafts && isLawNorm(v.norm), ris: drafts && ministries, laender: drafts && ministries }
 }
 
 /**
@@ -735,7 +785,7 @@ export function draftRowsOf(v: ArtView): { me: boolean; ris: boolean; laender: b
  */
 export function fullTextAdmitsView(v: ArtView): boolean {
   if (v.begutachtung === 'unzugeordnet') return false
-  return !(v.begutachtung === 'ohne' && v.weg.length && !v.weg.includes('regierungsvorlage'))
+  return !(v.begutachtung === 'ohne' && v.weg.length && !v.weg.includes('ministerien'))
 }
 
 /**
@@ -764,7 +814,7 @@ export function viewAdmitsSearchHit(v: ArtView, entry: BegutSearchEntry): boolea
     case 'law': return viewAdmitsBundLaw(v, entry.law.item.kind, entry.law.consultation === 'none' || entry.law.consultation === 'committee' ? 'withoutDraft' : 'others')
     case 'vorlage': return entry.vorlage.itemKind === 'staatsvertrag'
       ? sameView(v, ALL_ARTS) || v.norm === 'staatsvertrag'
-      : isLawNorm(v.norm) && v.begutachtung === '' && (!v.weg.length || v.weg.includes('regierungsvorlage'))
+      : isLawNorm(v.norm) && v.begutachtung === '' && (!v.weg.length || v.weg.includes('ministerien'))
   }
 }
 
@@ -834,10 +884,10 @@ export function antragStationOf(state: AntragState): DraftStation {
  * its search and span; `/bund`'s previews take them as they are, so the
  * preview's rows are the list's first.
  */
-export function openVorlagenAtStations(items: readonly OpenVorlage[], st: readonly DraftStation[], v: ArtView): OpenVorlage[] {
+export function openVorlagenAtStations(items: readonly OpenVorlage[], st: readonly DraftStation[], v: ArtView, ministry = ''): OpenVorlage[] {
   return items
     .filter((item) => !st.length || st.includes(openVorlageStationOf(item)))
-    .filter((item) => viewAdmitsOpenVorlage(v, item.consultation.kind, item.kind))
+    .filter((item) => viewAdmitsOpenVorlage(v, item.consultation.kind, item.kind, ministry))
 }
 
 /**
@@ -926,7 +976,7 @@ export function withoutDraftGapDe(o: {
 }): string | null {
   const v = o.view
   if (!o.bund || o.status === 'open' || o.ministry || o.eu) return null
-  const claimsAll = v.begutachtung !== 'mit' && (v.weg.includes('regierungsvorlage') || v.weg.includes('ausschussantrag'))
+  const claimsAll = v.begutachtung !== 'mit' && (v.weg.includes('ministerien') || v.weg.includes('ausschuesse'))
   if (!o.stations.length && !claimsAll) return null
   const atParlament = !o.stations.length || o.stations.includes('parlament')
   if (!atParlament && !o.stations.includes('rv')) return null
@@ -960,7 +1010,7 @@ export function withoutDraftGapDe(o: {
 /** Which rows without a draft a view shows. None under „Mit Entwurf" and the norms that are no law. */
 export function withoutDraftRowsOf(v: ArtView): { vorlagen: boolean; bundLaws: boolean; landLaws: boolean } {
   return {
-    vorlagen: viewAdmitsOpenVorlage(v, 'none') || viewAdmitsOpenVorlage(v, 'none', 'ausschussantrag'),
+    vorlagen: viewAdmitsOpenVorlage(v, 'none') || viewAdmitsOpenVorlage(v, 'none', 'ausschussantrag') || viewAdmitsOpenVorlage(v, 'none', 'bundesratsantrag'),
     bundLaws: (['rv', 'antrag', 'ausschussantrag'] as const).some((kind) => viewAdmitsBundLaw(v, kind)),
     landLaws: isLawNorm(v.norm) && v.begutachtung !== 'mit',
   }
@@ -1079,15 +1129,14 @@ function facetReasonsWith(s: FacetSources, a: FacetAnswers, begutachtung: Beguta
   const weg: FacetReasons['weg'] = s.bund
     ? begutachtung === 'mit'
       ? {
-          regierungsvorlage: a.chainsMissing ? gapText('unread') : null,
-          initiativantrag: antragRouteReason(a, gapText),
-          ausschussantrag: committeeRouteReason(a, gapText),
+          klubs: antragRouteReason(a, gapText),
+          ausschuesse: committeeRouteReason(a, gapText),
         }
       : {}
     : {
-        regierungsvorlage: begutachtung === 'ohne' ? null : R.landRoute,
-        initiativantrag: begutachtung === 'ohne' ? null : R.landRoute,
-        ausschussantrag: R.ausschussantrag,
+        ministerien: begutachtung === 'ohne' ? null : R.landRoute,
+        klubs: begutachtung === 'ohne' ? null : R.landRoute,
+        ausschuesse: R.ausschuesse,
       }
   return {
     norm: { andere: s.bund ? null : R.andere, staatsvertrag: s.bund ? null : R.staatsvertrag },
@@ -1171,8 +1220,8 @@ export function facetsStanding(o: { bund: boolean; ohneLandsApply: boolean; chos
   const law = isLawNorm(o.chosen.norm)
   const weg: readonly RouteFilter[] = !law
     ? []
-    : o.bund ? ROUTES : o.chosen.begutachtung === 'ohne' && o.ohneLandsApply ? ['regierungsvorlage', 'initiativantrag'] : []
-  return { begutachtung: law, weg, movers: o.bund && law && (o.chosen.begutachtung === '' || o.chosen.begutachtung === 'ohne') }
+    : o.bund ? ROUTES : o.chosen.begutachtung === 'ohne' && o.ohneLandsApply ? ['ministerien', 'klubs'] : []
+  return { begutachtung: law, weg, movers: o.bund && law && o.chosen.begutachtung !== 'unzugeordnet' }
 }
 
 /** The state without the values of controls that do not stand (`facetsStanding`). */
@@ -1222,12 +1271,14 @@ export function facetControlsFor(o: {
 }
 
 /**
- * The route's button (18.12.2026, maintainer's decision), in the grammar
- * of „Themen" (`choiceButtonLabelDe`): „Eingebracht als: alle",
- * „Eingebracht als: Initiativantrag", „Eingebracht als: 2 gewählt".
+ * The button „Eingebracht von" (18.12.2026, maintainer's decision), in the
+ * grammar of „Themen" (`choiceButtonLabelDe`): „Eingebracht von: alle",
+ * „Eingebracht von: Klubs", „Eingebracht von: Klubs und Ausschüsse" —
+ * written out, never „2 gewählt" (the maintainer, the same day).
  */
 export function routeButtonLabelDe(weg: readonly RouteFilter[]): string {
-  return choiceButtonLabelDe(FACETS_DE.weg.label, weg.map((r) => FACETS_DE.weg.options[r]))
+  // Always written out (maintainer, 18.12.2026): „Eingebracht von: Klubs und Ausschüsse", never „2 gewählt".
+  return choiceButtonLabelDe(FACETS_DE.weg.label, ROUTES.filter((r) => weg.includes(r)).map((r) => FACETS_DE.weg.options[r]), { writtenOut: true })
 }
 
 /* The periods the route table covers, in words: „die XXVI. bis XXVIII. GP"
@@ -1270,54 +1321,6 @@ export function withoutDraftRequests(v: ArtView, s: FacetSources): { vorlagen: b
     bundLaws: s.bund,
     landLaws: s.landsApply && (rows.landLaws || (!s.bund && s.ohneLandsApply)),
   }
-}
-
-/**
- * „Ministerien" or „Klubs" (maintainer's decision 18.12.2026): who a row
- * comes from is one question with two kinds of answer, which for a reader
- * never coexist (7 of 675 rows carry both). One compound control asks it:
- * the kind, then one select with that kind's values. The kind is in no
- * address and stored nowhere; it follows the address on arrival
- * (`byKindOnArrival`).
- */
-export type ByKind = 'ministerien' | 'klubs'
-
-/** The words of the compound control. */
-export const BY_KIND_DE = {
-  /** The chips' group, for a screen reader; not shown. */
-  group: 'Auswahl nach Ministerium oder Klub',
-  chips: { ministerien: 'Ministerien', klubs: 'Klubs' },
-  /** The select's hidden label per kind. */
-  label: { ministerien: 'Ministerium', klubs: 'Eingebracht von' },
-} as const
-
-/**
- * The kinds that can apply (a control that cannot apply is not drawn):
- * „Ministerien" on the Bund's list wherever a draft can stand, not under
- * „Ohne Entwurf" (its rows carry none); „Klubs" where the Klub select stood
- * (`FacetsStanding.movers`). Both: chips and select; one: the select alone;
- * none: nothing.
- */
-export function byKindsStanding(o: { bund: boolean; withoutDraft: boolean; movers: boolean }): ByKind[] {
-  return [...(o.bund && !o.withoutDraft ? ['ministerien' as const] : []), ...(o.movers ? ['klubs' as const] : [])]
-}
-
-/** The kind on arrival: a Klub set opens on „Klubs", anything else on „Ministerien". */
-export function byKindOnArrival(eingebracht: string): ByKind {
-  return eingebracht ? 'klubs' : 'ministerien'
-}
-
-/** The kind shown: the chosen one where it stands, else the one that does. */
-export function byKindShown(chosen: ByKind, standing: readonly ByKind[]): ByKind | null {
-  return standing.includes(chosen) ? chosen : (standing[0] ?? null)
-}
-
-/**
- * Either one or the other: where both a Ministerium and a Klub set are
- * chosen (an old link), the set stays and the Ministerium drops.
- */
-export function coherentByKind<T extends { ministry: string; eingebracht: string }>(f: T): T {
-  return f.eingebracht && f.ministry ? { ...f, ministry: '' } : f
 }
 
 /** Whether a value of „Entwurf" holds only rows without a draft: every draft steps back. */
@@ -1402,8 +1405,9 @@ export interface DraftFilterValues extends DraftQueryFilters {
   /** „Entwurf" (`?begutachtung=`): `mit`, `ohne`, `unzugeordnet`. Out of the URL while all. */
   begutachtung: BegutachtungFilter
   /**
-   * The routes ticked (`?weg=` repeated, 18.12.2026; several meaning OR, in
-   * `ROUTES`' order; empty for none, which narrows nothing).
+   * The kinds of „Eingebracht von" ticked (`?wer=` repeated, 18.12.2026;
+   * several meaning OR, in `ROUTES`' order; empty for none, which narrows
+   * nothing).
    */
   weg: RouteFilter[]
   /**
@@ -1466,7 +1470,7 @@ function parseBegutachtung(v: unknown): BegutachtungFilter {
   return s === 'ohne' || s === 'mit' || s === 'unzugeordnet' ? s : ''
 }
 
-/** `?weg=` repeated: the known routes in their order, repeats dropped. */
+/** `?wer=` repeated: the known kinds in their order, repeats dropped. */
 function parseWeg(v: unknown): RouteFilter[] {
   const values = (Array.isArray(v) ? v : [v]).filter((x): x is string => typeof x === 'string')
   return ROUTES.filter((r) => values.includes(r))
@@ -1479,13 +1483,13 @@ function parseWeg(v: unknown): RouteFilter[] {
  */
 export function viewOfQuery(query: Record<string, unknown>): ArtView {
   if (query.art !== undefined) return coherentView(viewOfOldAddress(query.art, query.begutachtung))
-  return coherentView({ norm: parseNorm(query.norm), begutachtung: parseBegutachtung(query.begutachtung), weg: parseWeg(query.weg) })
+  return coherentView({ norm: parseNorm(query.norm), begutachtung: parseBegutachtung(query.begutachtung), weg: parseWeg(query[VON_KIND_PARAM]) })
 }
 
 /**
- * „Eingebracht von" is a property of the route „Initiativantrag", and
- * stands only where it can narrow the Initiativanträge: the route ticked, a
- * law norm, „Entwurf" all or „Ohne Entwurf" (`moversApplyTo`); else it drops.
+ * A Klub set is the value of the kind „Klubs", and stands only where it can
+ * narrow rows: „Klubs" ticked, a law norm, not „Ohne zugeordneten Entwurf"
+ * (`moversApplyTo`); else it drops.
  */
 export function coherentMovers(movers: MoverFilter, v: ArtView): MoverFilter {
   return moversApplyTo(v) ? movers : ''
@@ -1534,9 +1538,10 @@ export function draftFiltersFromQuery(
   query: Record<string, unknown>,
   calendars: LandPeriodCalendars = LAND_PERIODS,
 ): DraftFilterValues {
-  const view = viewOfQuery(query)
+  const ministry = firstQueryValue(query.ministry) ?? ''
+  const view = withImpliedKinds(viewOfQuery(query), { ministry, eingebracht: parseMoverFilter(query[MOVERS_PARAM]) })
   const range = orderedRange(firstQueryValue(query[VON_PARAM]) ?? '', firstQueryValue(query[BIS_PARAM]) ?? '')
-  return coherentByKind({
+  return ({
     ...range,
     landtag: parseLandtagParam(query.landtag, calendars),
     status: parseStatus(query.status),
@@ -1545,7 +1550,7 @@ export function draftFiltersFromQuery(
     begutachtung: view.begutachtung,
     weg: [...view.weg],
     gp: parseGp(query.gp),
-    ministry: firstQueryValue(query.ministry) ?? '',
+    ministry,
     q: firstQueryValue(query.q) ?? '',
     sort: parseSort(query.sort),
     reversed: firstQueryValue(query.reverse) === '1',
@@ -1589,8 +1594,8 @@ export function draftUrlQuery(f: DraftFilterValues): Record<string, string | str
   const view = coherentView(f)
   if (view.norm) query.norm = view.norm
   if (view.begutachtung) query.begutachtung = view.begutachtung
-  /* Several routes repeat the parameter, as the topics do; one stays `?weg=initiativantrag`. */
-  if (view.weg.length) query.weg = view.weg.length === 1 ? view.weg[0]! : [...view.weg]
+  /* Several kinds repeat the parameter, as the topics do; one stays `?wer=klubs`. */
+  if (view.weg.length) query[VON_KIND_PARAM] = view.weg.length === 1 ? view.weg[0]! : [...view.weg]
   /* A span of the reader's own is the span: the period it is fetched by is
    * not the reader's choice and stays out of the link. */
   if (f.von) {
@@ -1825,10 +1830,12 @@ export function activeFilterChips(
    * would lack, and one press clears them and „Eingebracht von". */
   if (f.norm) out.push({ key: 'norm', label: FACETS_DE.norm.options[f.norm] })
   if (f.begutachtung) out.push({ key: 'begutachtung', label: FACETS_DE.begutachtung.options[f.begutachtung] })
+  /* „Eingebracht von" (18.12.2026): a kind that carries a value shows the
+   * value's chip (the Ministerium's, „Eingebracht von: NEOS, ÖVP und SPÖ"),
+   * the kinds without one a chip with the lead („Eingebracht von: Klubs"). */
+  const bare = (f.weg ?? []).filter((k) => !(k === 'ministerien' && f.ministry) && !(k === 'klubs' && f.eingebracht))
+  if (bare.length) out.push({ key: 'weg', label: routeButtonLabelDe(bare) })
   if (f.ministry) out.push({ key: 'ministry', label: f.ministry })
-  if (f.weg?.length) out.push({ key: 'weg', label: `${FACETS_DE.weg.label}: ${f.weg.map((r) => FACETS_DE.weg.options[r]).join(', ')}` })
-  /* „Eingebracht von" (17.12.2026), last as in the panel, with its lead:
-   * a bare „GRÜNE" would not say what it narrows. */
   if (f.eingebracht) out.push({ key: 'eingebracht', label: moverChipDe(f.eingebracht) })
   return out
 }

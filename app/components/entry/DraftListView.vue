@@ -14,11 +14,6 @@ import {
   facetOptionReasonsFor,
   routeButtonLabelDe,
   rowNounDe,
-  BY_KIND_DE,
-  type ByKind,
-  byKindOnArrival,
-  byKindShown,
-  byKindsStanding,
   type FilterChipKey,
   type SortKey,
   activeFilterChips,
@@ -31,6 +26,7 @@ import {
   SPAN_CLEARED,
   stationTabsFor,
 } from '~/utils/draftFilters'
+import { MOVER_FILTER_DE } from '~/utils/movers'
 import { cutKeeping } from '~/utils/pagedList'
 import { fullTextComplete } from '~/utils/fullTextHits'
 import { MAX_LIST_QUERY_CHARS } from '#shared/utils/queryParams'
@@ -278,10 +274,9 @@ function toggleRoute(route: RouteFilter): void {
   setRoutes(weg.value.includes(route) ? weg.value.filter((r) => r !== route) : [...weg.value, route])
 }
 
-/* „Eingebracht von" is a property of the route „Initiativantrag": choosing
- * a set ticks it where it is not ticked. */
+/* A Klub set is the value of „Klubs": choosing one ticks the kind where it is not ticked. */
 function chooseMovers(value: string): void {
-  if (value && !weg.value.includes('initiativantrag')) toggleRoute('initiativantrag')
+  if (value && !weg.value.includes('klubs')) toggleRoute('klubs')
   eingebracht.value = value
 }
 
@@ -333,7 +328,7 @@ dropBundOnly()
  * anyway — every control writes the URL through Vue.
  */
 const moreFilters = computed(
-  () => Number(norm.value !== '') + Number(begutachtung.value !== '') + Number(weg.value.length > 0) + Number(eu.value !== '') + Number(span.value.gp !== '' || span.value.landtag !== '') + Number(ministry.value !== '') + Number(eingebracht.value !== ''),
+  () => Number(norm.value !== '') + Number(begutachtung.value !== '') + Number(weg.value.length > 0 || ministry.value !== '' || eingebracht.value !== '') + Number(eu.value !== '') + Number(span.value.gp !== '' || span.value.landtag !== ''),
 )
 const filtersOpen = ref(false)
 
@@ -356,13 +351,15 @@ const clearChip: Record<FilterChipKey, () => void> = {
   status: () => { statusFilter.value = 'all' },
   norm: () => { norm.value = '' },
   begutachtung: () => { begutachtung.value = '' },
-  weg: () => { weg.value = [] },
+  // The kinds without a value; a kind with one goes with its value's chip.
+  weg: () => { weg.value = weg.value.filter((k) => (k === 'ministerien' && ministry.value) || (k === 'klubs' && eingebracht.value)) },
   eu: () => { eu.value = '' },
   gp: () => { gp.value = '' },
   landtag: () => { landtag.value = '' },
   zeitraum: () => { von.value = ''; bis.value = '' },
-  ministry: () => { ministry.value = '' },
-  eingebracht: () => { eingebracht.value = '' },
+  // A value's chip clears the value and its kind (18.12.2026).
+  ministry: () => { ministry.value = ''; weg.value = weg.value.filter((k) => k !== 'ministerien') },
+  eingebracht: () => { eingebracht.value = ''; weg.value = weg.value.filter((k) => k !== 'klubs') },
 }
 
 /* With the panel open its selects state their own values; the status chip
@@ -530,27 +527,18 @@ const facetControls = computed(() => facetControlsFor({
   reasons: facetOptionReasonsFor(facetSources.value, facetAnswers.value, appliedView.value.begutachtung),
 }))
 
-/* „Ministerien" or „Klubs" (18.12.2026, maintainer's decision;
- * `byKindsStanding`): one question with two kinds of answer, asked by the
- * kind's chips and one select of that kind's values. The kind is the
- * component's own state, in no address: on arrival it follows the address
- * (a Klub set opens on „Klubs"), then the reader's choice. Drawn where a
- * kind can apply; with one kind the select alone. */
-const byKindChosen = ref<ByKind>(byKindOnArrival(eingebracht.value))
-const byKinds = computed(() => byKindsStanding({ bund: bund.value, withoutDraft: ohneApplied.value, movers: standing.value.movers }))
-const byKind = computed(() => byKindShown(byKindChosen.value, byKinds.value))
-const byKindOptions = computed(() => byKinds.value.map((k) => ({ value: k, label: BY_KIND_DE.chips[k] })))
-/* Switching the kind sets the other kind's value back, so the address
- * carries one or the other. */
-function chooseByKind(kind: ByKind): void {
-  byKindChosen.value = kind
-  if (kind === 'klubs') ministry.value = ''
-  else if (eingebracht.value) eingebracht.value = ''
-}
-/* A navigation to another list opens on what its address says. */
-onNavigate(() => {
-  byKindChosen.value = byKindOnArrival(eingebracht.value)
-})
+/* „Eingebracht von" (18.12.2026, maintainer's decision): the kinds as tick
+ * boxes in the button, and in a row under it a select per ticked kind that has
+ * values — the ministries under „Ministerien", the Klub sets under
+ * „Klubs" —, each only where its values can apply: no Ministerium under
+ * „Ohne Entwurf" or among the treaties, whose rows carry none. Where only
+ * one kind can hold a row (a Land's list under „Ohne Entwurf" aside: the
+ * norms that are no law) no button, and the ministries' select stands
+ * alone. */
+const kindsButton = computed(() => facetControls.value.weg.length > 1)
+const ministrySelectStands = computed(() => bund.value && !ohneApplied.value && norm.value !== 'staatsvertrag' &&
+  (kindsButton.value ? weg.value.includes('ministerien') : true))
+const klubSelectStands = computed(() => standing.value.movers && weg.value.includes('klubs'))
 /* The tick boxes „Themen" (03.12.2026, `TopicChips`): the period's topics
  * from the Ministerialentwürfe and, since 15.12.2026, those the open
  * Vorlagen and the Initiativanträge add (`topicMenu`), „Noch ohne Thema" last while one is
@@ -986,69 +974,54 @@ const statementsSortNote = computed(() => {
                 </TokenOption>
               </TokenSelect>
             </div>
-            <!-- The route (18.12.2026, maintainer's decision: one button in
-                 the grammar of „Themen", `ChoiceChips`): „Eingebracht als:
-                 alle" names its own question, as every control of the panel
-                 does, and opens the routes as tick boxes in place below it,
-                 several meaning OR, none narrowing nothing. No visible
-                 legend, and no bare chip „Regierungsvorlage" under the
-                 station tab of the same name. Drawn only where it can apply
-                 (`facetsStanding`): under a law norm, and on a list of the
-                 Länder only under „Ohne Entwurf" with Salzburg, its two
-                 routes. A route the data keeps from applying stands
-                 disabled and names its reason after its label.
-                 Alone on its line since 18.12.2026: the Klubs moved to
-                 the control „Ministerien" or „Klubs" below. -->
+            <!-- „Eingebracht von" (18.12.2026, maintainer's decision): one
+                 button in the grammar of „Themen" (`ChoiceChips`),
+                 „Eingebracht von: alle", the kinds as tick boxes in place
+                 below it, several meaning OR, none narrowing nothing; a
+                 select per ticked kind that has values in the row below.
+                 Drawn where more than one kind can hold a row
+                 (`facetsStanding`); a kind the data keeps from applying
+                 stands disabled with its reason after its label. -->
             <ChoiceChips
-              v-if="facetControls.weg.length"
+              v-if="kindsButton"
               :model-value="weg"
               :label="routeButtonLabelDe(weg)"
               :group-label="FACETS_DE.weg.label"
               :options="facetControls.weg"
+              wrap-label
               class="md:basis-full"
               @update:model-value="setRoutes"
             />
-            <!-- „Ministerien" or „Klubs" (18.12.2026, `byKindsStanding`):
-                 the kind's chips, then one select of that kind's values
-                 taking the rest of the line; on a phone the chips on one
-                 line and the select under them. With one kind standing
-                 the select alone; with none, nothing. The Bund's list
-                 only: a Land's draft has no Ministerium and no Klub.
-                 Choosing a Klub set ticks „Initiativantrag". -->
-            <div v-if="byKind" class="flex min-w-0 flex-col gap-2 sm:flex-row sm:items-center md:basis-full">
-              <RadioChips
-                v-if="byKindOptions.length > 1"
-                :model-value="byKind"
-                :label="BY_KIND_DE.group"
-                :options="byKindOptions"
-                class="shrink-0"
-                @update:model-value="chooseByKind"
-              />
-              <div class="min-w-0 sm:flex-1">
-                <label :for="`filter-${byKind}`" class="sr-only">{{ BY_KIND_DE.label[byKind] }}</label>
-                <TokenSelect
-                  v-if="byKind === 'ministerien'"
-                  id="filter-ministerien"
-                  v-model="ministry"
-                  block
-                >
+            <!-- The value selects of „Eingebracht von" (18.12.2026,
+                 maintainer): in a row of their own under the button and its
+                 tick boxes, in the tick boxes' order, standing while the
+                 boxes are closed too, so a closed control never hides a
+                 choice. Each one third of the panel, on the columns of the
+                 first line („Zeitraum", „Art", „Entwurf"): the first as wide
+                 as „Zeitraum", the rest as the others, an empty cell
+                 filling the line. Without the button (a norm that is no
+                 law) the ministries' select alone, on the same column. On
+                 a phone they stack at full width. -->
+            <div v-if="ministrySelectStands || klubSelectStands" class="grid min-w-0 grid-cols-1 gap-2 md:flex md:basis-full md:items-center">
+              <div v-if="ministrySelectStands" class="min-w-0 md:w-72 md:shrink-0">
+                <label for="filter-ministry" class="sr-only">Ministerium</label>
+                <TokenSelect id="filter-ministry" v-model="ministry" block>
                   <TokenOption value="">Alle Ministerien</TokenOption>
                   <TokenOption v-for="m in ministries" :key="m.code" :value="m.code">
                     {{ m.name || m.code }}
                   </TokenOption>
                 </TokenSelect>
-                <TokenSelect
-                  v-else
-                  id="filter-klubs"
-                  :model-value="eingebracht"
-                  block
-                  @update:model-value="chooseMovers"
-                >
+              </div>
+              <div v-if="klubSelectStands" class="min-w-0" :class="ministrySelectStands ? 'md:min-w-44 md:flex-1' : 'md:w-72 md:shrink-0'">
+                <label for="filter-eingebracht" class="sr-only">{{ MOVER_FILTER_DE.label }}</label>
+                <TokenSelect id="filter-eingebracht" :model-value="eingebracht" block @update:model-value="chooseMovers">
                   <TokenOption v-for="opt in moverOptions" :key="opt.value" :value="opt.value">
                     {{ opt.label }}
                   </TokenOption>
                 </TokenSelect>
               </div>
+              <div v-if="!(ministrySelectStands && klubSelectStands)" class="hidden md:block md:min-w-44 md:flex-1" aria-hidden="true" />
+              <div class="hidden md:block md:min-w-44 md:flex-1" aria-hidden="true" />
             </div>
           </div>
         </div>

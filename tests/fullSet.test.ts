@@ -15,6 +15,7 @@ import {
   ROUTES,
   antraegeAtStations,
   antragJoinKey,
+  coherentView,
   antragStandsIn,
   bundLawStandsIn,
   joinAntragLaws,
@@ -77,29 +78,30 @@ const TREATIES = ['pending', 'promulgated']
 
 type Status = 'all' | 'open' | 'closed'
 
+/* The RIS records, each with the Ministerium the RIS half is narrowed by upstream. */
+const RIS_MINISTRY: Record<RisConsultationKind, string> = { gesetz: 'BMF', verordnung: 'BMJ', unbestimmt: 'BMK' }
+
 /**
  * The row keys a view holds, by the production predicates; the other
  * filters (topic, station, search) cut every view alike. A Ministerium
- * keeps the drafts it sent and nothing that carries none — the RIS records
- * of the fixture, the Vorlagen, laws, Anträge and treaties — as
- * `useDraftList` does; never beside a set of Klubs (18.12.2026).
+ * narrows the kind „Ministerien" only (18.12.2026): a draft it did not
+ * send, a Vorlage, a law and a treaty, which carry none, step back there,
+ * and the rows of the other ticked kinds stand. The RIS half is narrowed
+ * upstream, as `/api/ris-drafts?ministry=` does; the treaties step back
+ * under a Ministerium, as `useDraftList` has them.
  */
 function keysOf(v: ArtView, status: Status, movers: string, anträgeThere = true, ministry = ''): string[] {
-  if (ministry) {
-    const appliedMovers = moversApplyTo(v) ? movers : ''
-    return ME.flatMap((d, i) => (d.ministryCode === ministry && viewAdmitsMinisterialentwurf(v, d, appliedMovers) ? [`me-${i}`] : []))
-  }
   // Kept out by the period's drafts, never by those in view (`meNamingAntraege`).
   const items = antraegeAtStations(ANSWER, [], 'all', ME as unknown as DraftSummary[])
   const join = joinAntragLaws(anträgeThere ? items : null, [...WITHOUT_DRAFT, ...OTHERS])
   const anträgeStand = anträgeThere && (items.some((a) => antragStandsIn(v, join.lawOf.get(antragJoinKey(a)))))
   const appliedMovers = moversApplyTo(v) ? movers : ''
-  const o = { represented: join.represented, anträgeStand, movers: appliedMovers }
+  const o = { represented: join.represented, anträgeStand, movers: appliedMovers, ministry }
   const closed = status !== 'open'
   return [
-    ...DRAFTS.filter((k) => viewAdmitsDraft(v, k)).map((k) => `ris-${k}`),
-    ...ME.flatMap((d, i) => (viewAdmitsMinisterialentwurf(v, d, appliedMovers) ? [`me-${i}`] : [])),
-    ...(status === 'closed' ? [] : VORLAGEN.filter((x) => viewAdmitsOpenVorlage(v, x.consultation.kind, x.kind)).map((x) => `rv-${x.kind}-${x.consultation.kind}`)),
+    ...DRAFTS.filter((k) => viewAdmitsDraft(v, k) && (!ministry || RIS_MINISTRY[k] === ministry)).map((k) => `ris-${k}`),
+    ...ME.flatMap((d, i) => (viewAdmitsMinisterialentwurf(v, d, appliedMovers, ministry) ? [`me-${i}`] : [])),
+    ...(status === 'closed' ? [] : VORLAGEN.filter((x) => viewAdmitsOpenVorlage(v, x.consultation.kind, x.kind, ministry)).map((x) => `rv-${x.kind}-${x.consultation.kind}`)),
     ...(closed ? WITHOUT_DRAFT.filter((l) => bundLawStandsIn(v, l, 'withoutDraft', o)).map(federalLawRowKey) : []),
     ...(closed ? OTHERS.filter((l) => bundLawStandsIn(v, l, 'others', o)).map(federalLawRowKey) : []),
     ...(anträgeThere
@@ -109,14 +111,19 @@ function keysOf(v: ArtView, status: Status, movers: string, anträgeThere = true
           .filter((a) => moverAdmitsAntrag(appliedMovers, a))
           .map(antragRowKey)
       : []),
-    ...(closed && treatyRowsOf(v) ? TREATIES.map((t) => `staatsvertrag-${t}`) : []),
+    ...(closed && treatyRowsOf(v) && !ministry ? TREATIES.map((t) => `staatsvertrag-${t}`) : []),
   ]
 }
 
-/* Every view the controls reach. */
-const WEGS: RouteFilter[][] = [[], ...ROUTES.map((r) => [r]), ['initiativantrag', 'ausschussantrag'], ['regierungsvorlage', 'initiativantrag'], [...ROUTES]]
+/* Every view the controls reach: all eight sets of kinds. */
+const WEGS: RouteFilter[][] = [0, 1, 2, 3, 4, 5, 6, 7].map((m) => ROUTES.filter((_, i) => m & (1 << i)))
 const VIEWS: ArtView[] = (['', 'gesetz', 'verordnung', 'staatsvertrag', 'andere'] as const).flatMap((norm) =>
-  (['', 'mit', 'ohne', 'unzugeordnet'] as const).flatMap((begutachtung) => WEGS.map((weg) => ({ norm, begutachtung, weg }))))
+  (['', 'mit', 'ohne', 'unzugeordnet'] as const).flatMap((begutachtung) => WEGS.map((weg) => coherentView({ norm, begutachtung, weg }))))
+/* A value applies only with its kind ticked (`withImpliedKinds`, `coherentMovers`). */
+const valuesOf = (v: ArtView) => ({
+  ministries: v.weg.includes('ministerien') || !v.weg.length ? ['', 'BMF', 'BMJ'] : [''],
+  movers: v.weg.includes('klubs') ? ['', 'NEOS,ÖVP,SPÖ', 'FPÖ'] : [''],
+})
 
 describe('every control only narrows (18.12.2026)', () => {
   it('holds in the default view the Anträge in every state and the treaties', () => {
@@ -125,18 +132,30 @@ describe('every control only narrows (18.12.2026)', () => {
     expect(keys).toContain('staatsvertrag-pending')
   })
 
-  it('gives every view a subset of the default view\'s rows, under every status, with and without a set of Klubs', () => {
+  it('gives every view a subset of the default view\'s rows, under every status, every set of kinds and every value', () => {
     for (const status of ['all', 'open', 'closed'] as const) {
       const all = new Set(keysOf(ALL_ARTS, status, ''))
       for (const v of VIEWS) {
-        for (const movers of ['', 'NEOS,ÖVP,SPÖ', 'FPÖ']) {
+        const { ministries, movers: sets } = valuesOf(v)
+        for (const movers of sets) {
           for (const there of [true, false]) {
             const base = there ? all : new Set(keysOf(ALL_ARTS, status, '', false))
-            // A Ministerium or a set, never both (18.12.2026, `coherentByKind`).
-            for (const ministry of movers ? [''] : ['', 'BMF', 'BMJ']) {
+            for (const ministry of ministries) {
               for (const key of keysOf(v, status, movers, there, ministry)) expect(base.has(key), `${JSON.stringify(v)} ${status} ${movers} ${there} ${ministry}: ${key}`).toBe(true)
             }
           }
+        }
+      }
+    }
+  })
+
+  it('makes a set of kinds the union of its kinds taken alone, each with its value (18.12.2026)', () => {
+    for (const v of VIEWS.filter((x) => x.weg.length > 1)) {
+      const { ministries, movers: sets } = valuesOf(v)
+      for (const ministry of ministries) {
+        for (const movers of sets) {
+          const alone = v.weg.flatMap((k) => keysOf({ ...v, weg: [k] }, 'all', k === 'klubs' ? movers : '', true, k === 'ministerien' ? ministry : ''))
+          expect(new Set(keysOf(v, 'all', movers, true, ministry)), `${JSON.stringify(v)} ${ministry} ${movers}`).toEqual(new Set(alone))
         }
       }
     }
@@ -163,15 +182,17 @@ describe('every control only narrows (18.12.2026)', () => {
 })
 
 describe('a Ministerialentwurf whose text came as an Initiativantrag (18.12.2026)', () => {
-  const ia: ArtView = { ...ALL_ARTS, weg: ['initiativantrag'] }
+  const ia: ArtView = { ...ALL_ARTS, weg: ['klubs'] }
   it('stands under a set where its Antrag\'s Klubs are that set, and under none where they are not known', () => {
     const under = (movers: string) => keysOf(ia, 'all', movers).filter((k) => k.startsWith('me-'))
     expect(under('')).toEqual(['me-2', 'me-4', 'me-5', 'me-6'])
     expect(under('NEOS,ÖVP,SPÖ')).toEqual(['me-2', 'me-6'])
     expect(under('FPÖ')).toEqual(['me-4'])
   })
-  it('stands by another ticked route of its own whatever the set', () => {
-    const v: ArtView = { ...ALL_ARTS, weg: ['regierungsvorlage', 'initiativantrag'] }
-    expect(keysOf(v, 'all', 'FPÖ').filter((k) => k.startsWith('me-'))).toEqual(['me-1', 'me-4', 'me-6'])
+  it('stands under „Ministerien" too, as every draft, by the Ministerium that sent it', () => {
+    const v: ArtView = { ...ALL_ARTS, weg: ['ministerien', 'klubs'] }
+    // „Ministerien" with BMF or „Klubs" with FPÖ: BMF's drafts, and the one whose Antrag FPÖ moved.
+    expect(keysOf(v, 'all', 'FPÖ', true, 'BMF').filter((k) => k.startsWith('me-'))).toEqual(['me-1', 'me-2', 'me-4', 'me-5'])
+    expect(keysOf({ ...ALL_ARTS, weg: ['ministerien'] }, 'all', '', true, 'BMF').filter((k) => k.startsWith('me-'))).toEqual(['me-1', 'me-2', 'me-5'])
   })
 })

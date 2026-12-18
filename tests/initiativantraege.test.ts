@@ -164,13 +164,13 @@ describe('viewOfAntrag — a row under „Alle Initiativanträge"', () => {
   })
 })
 
-/* The route „Initiativantrag" with „Entwurf" all: the old „Alle Initiativanträge" (18.12.2026). */
-const IA: ArtView = { norm: '', begutachtung: '', weg: ['initiativantrag'] }
+/* „Eingebracht von: Klubs" with „Entwurf" all: the old „Alle Initiativanträge" (18.12.2026). */
+const IA: ArtView = { norm: '', begutachtung: '', weg: ['klubs'] }
 
 describe('the chip „Initiativantrag" (the option „Alle Initiativanträge" until 18.12.2026)', () => {
-  it('round-trips through the URL as `weg=initiativantrag`, and reads the old `art=initiativantraege` as it', () => {
-    expect(draftFiltersFromQuery({ weg: 'initiativantrag' }).weg).toEqual(['initiativantrag'])
-    expect(draftUrlQuery(draftFiltersFromQuery({ art: 'initiativantraege' }))).toEqual({ weg: 'initiativantrag' })
+  it('round-trips through the URL as `wer=klubs`, and reads the old `art=initiativantraege` as it', () => {
+    expect(draftFiltersFromQuery({ wer: 'klubs' }).weg).toEqual(['klubs'])
+    expect(draftUrlQuery(draftFiltersFromQuery({ art: 'initiativantraege' }))).toEqual({ wer: 'klubs' })
     // A mismatched old pair as the old select read it: „Alle ohne Entwurf", „Alle mit Entwurf".
     expect(draftUrlQuery(draftFiltersFromQuery({ art: 'initiativantraege', begutachtung: 'ohne' }))).toEqual({ begutachtung: 'ohne' })
     expect(draftUrlQuery(draftFiltersFromQuery({ art: 'initiativantraege', begutachtung: 'mit' }))).toEqual({ begutachtung: 'mit' })
@@ -183,15 +183,16 @@ describe('the chip „Initiativantrag" (the option „Alle Initiativanträge" un
     expect(antragRowsOf({ ...IA, begutachtung: 'mit' })).toBe(false)
     expect(antragRowsOf({ ...ALL_ARTS, begutachtung: 'ohne' })).toBe(false)
     // Another route ticked alone holds none; a norm that is no law none.
-    expect(antragRowsOf({ ...ALL_ARTS, weg: ['ausschussantrag'] })).toBe(false)
+    expect(antragRowsOf({ ...ALL_ARTS, weg: ['ausschuesse'] })).toBe(false)
     expect(antragRowsOf({ ...ALL_ARTS, norm: 'verordnung' })).toBe(false)
   })
   it('holds the Antrag rows and the drafts whose row names their Antrag — nothing else', () => {
     expect(draftRowsOf(IA)).toEqual({ me: true, ris: false, laender: false })
     expect(viewAdmitsMinisterialentwurf(IA, { active: false, chain: { motionCitation: '1065/A', rvCitation: null } })).toBe(true)
     expect(viewAdmitsMinisterialentwurf(IA, { active: false, chain: null })).toBe(false)
-    // Under a set of „Eingebracht von" the Antrag stands itself, not the draft's row.
+    // Under a Klub set the draft's row stands by its Antrag's Klubs (round 6), never where they are not known.
     expect(viewAdmitsMinisterialentwurf(IA, { active: false, chain: { motionCitation: '1065/A', rvCitation: null } }, 'NEOS,ÖVP,SPÖ')).toBe(false)
+    expect(viewAdmitsMinisterialentwurf(IA, { active: false, chain: { motionCitation: '1065/A', rvCitation: null, motionClubs: ['NEOS', 'ÖVP', 'SPÖ'] } }, 'NEOS,ÖVP,SPÖ')).toBe(true)
     expect(viewAdmitsDraft(IA, 'gesetz')).toBe(false)
     expect(viewAdmitsOpenVorlage(IA, 'none')).toBe(false)
     // Its law is admitted, and its row is the Antrag's (`joinAntragLaws`).
@@ -199,9 +200,9 @@ describe('the chip „Initiativantrag" (the option „Alle Initiativanträge" un
     expect(withoutDraftRowsOf(IA)).toMatchObject({ vorlagen: false, bundLaws: true })
   })
   it('is the Bund’s on a list without „Ohne Entwurf": a Land\'s law carries its route only there', () => {
-    expect(facetReasonsFor({ bund: false, landsApply: true, ohneLandsApply: true }, {}, '').weg.initiativantrag).toBe('nur mit „Ohne Entwurf“')
-    expect(facetReasonsFor({ bund: false, landsApply: true, ohneLandsApply: true }, {}, 'ohne').weg.initiativantrag).toBeNull()
-    expect(facetReasonsFor({ bund: true, landsApply: false, ohneLandsApply: false }, {}, '').weg.initiativantrag).toBeUndefined()
+    expect(facetReasonsFor({ bund: false, landsApply: true, ohneLandsApply: true }, {}, '').weg.klubs).toBe('nur mit „Ohne Entwurf“')
+    expect(facetReasonsFor({ bund: false, landsApply: true, ohneLandsApply: true }, {}, 'ohne').weg.klubs).toBeNull()
+    expect(facetReasonsFor({ bund: true, landsApply: false, ohneLandsApply: false }, {}, '').weg.klubs).toBeUndefined()
   })
   it('puts each state at its station', () => {
     // Parlament from its Einlangen, as /wege draws a motion's path (16.11.2026).

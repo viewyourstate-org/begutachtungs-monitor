@@ -77,7 +77,6 @@ import {
   viewAdmitsLandLaw,
   viewAdmitsMinisterialentwurf,
   openVorlagenAtStations,
-  coherentByKind,
   coherentFilters,
   draftRowsOf,
   ohneSilentNoteDe,
@@ -574,7 +573,8 @@ export function useDraftList(filters: DraftFilters, sources: {
   /* Whether the view would show them at all — asked before the answer is
    * there, so the count line can say they are on their way (`vorlagenPending`). */
   function vorlagenInViewAt(st: readonly DraftStation[]): boolean {
-    if (!bund.value || statusFilter.value === 'closed' || ministry.value) return false
+    // A Ministerium leaves the Regierungsvorlagen out by their kind (`kindsAdmit`), not the motions beside them.
+    if (!bund.value || statusFilter.value === 'closed') return false
     /* Only under the views that can hold one (`withoutDraftRowsOf`): no
      * longer under „Gesetzesentwürfe" since 14.11.2026, a Vorlage without a
      * draft being no draft. Under „Mit Entwurf" an answer asked for
@@ -601,7 +601,7 @@ export function useDraftList(filters: DraftFilters, sources: {
     // and under „Ohne Entwurf" only the rows that carry one of its two
     // notes (`none`, `committee`): `openVorlagenAtStations`, which `/bund`'s
     // previews of the Parliament tabs share.
-    return openVorlagenAtStations(list.items, st, appliedView.value)
+    return openVorlagenAtStations(list.items, st, appliedView.value, ministry.value)
       .filter((v) => matchesQuery(openVorlageHaystack(v), qDebounced.value))
       .filter((v) => inSpan(vorlageRow(v)))
   }
@@ -700,7 +700,7 @@ export function useDraftList(filters: DraftFilters, sources: {
    * sentences under a topic count (`topicUntaggedNote`, `topicUnknownNote`) —
    * and under the topic too: the rows. Under a set of „Eingebracht von" a
    * draft whose row names its Antrag stands by that Antrag's Klubs. */
-  const meBeforeTopic = computed(() => (searched.value.me ?? []).filter((d) => viewAdmitsMinisterialentwurf(appliedView.value, d, appliedMovers.value) && inSpan(meRow(d))))
+  const meBeforeTopic = computed(() => (searched.value.me ?? []).filter((d) => viewAdmitsMinisterialentwurf(appliedView.value, d, appliedMovers.value, ministry.value) && inSpan(meRow(d))))
   const meOfView = computed(() => underTopic(meBeforeTopic.value, !topicsMissing.value))
   const risOfView = computed(() => (halvesShown.value.ris ? (searched.value.ris ?? []).filter((item) => inSpan(risRow(item))) : []))
   /* One note per chosen value that could not apply (`appliedViewOf`). */
@@ -728,10 +728,10 @@ export function useDraftList(filters: DraftFilters, sources: {
   watch([ohneApplied, ministry], ([applies]) => {
     ministry.value = coherentFilters({ ministry: ministry.value }, applies).ministry
   }, { immediate: true })
-  /* „Ministerien" or „Klubs", never both (18.12.2026, `coherentByKind`):
-   * where both are set, the Klub set stays and the Ministerium drops. */
-  watch([ministry, eingebracht], () => {
-    ministry.value = coherentByKind({ ministry: ministry.value, eingebracht: eingebracht.value }).ministry
+  /* A Ministerium is the value of „Ministerien" (18.12.2026): unticking the
+   * kind where it stands drops it, from the state and the address. */
+  watch([weg, standing, ministry], () => {
+    if (ministry.value && standing.value.weg.includes('ministerien') && !weg.value.includes('ministerien')) ministry.value = ''
   }, { immediate: true })
 
   /* The chip's count: the rows it would show for the period in view, once
@@ -751,7 +751,8 @@ export function useDraftList(filters: DraftFilters, sources: {
    */
   function lawsInViewAt(st: readonly DraftStation[]): boolean {
     if (!bund.value) return false
-    if (statusFilter.value === 'open' || ministry.value || eu.value || thema.value.length) return false
+    // A Ministerium leaves out the laws of its kind only (`kindsAdmit`).
+    if (statusFilter.value === 'open' || eu.value || thema.value.length) return false
     /* Only under the Arts that can hold one (`withoutDraftRowsOf`) — no
      * longer under „Gesetzesentwürfe" since 14.11.2026: a law is no draft. */
     if (!withoutDraftRowsOf(appliedView.value).bundLaws) return false
@@ -767,7 +768,7 @@ export function useDraftList(filters: DraftFilters, sources: {
      * `joinAntragLaws`); while the Anträge are not there it stands as the
      * law, under the Antrag's key — but not under a set of „Eingebracht
      * von", which a law without its Antrag cannot be judged by. */
-    const o = { represented: antragJoin.value.represented, anträgeStand: antragRowsStand.value, movers: appliedMovers.value }
+    const o = { represented: antragJoin.value.represented, anträgeStand: antragRowsStand.value, movers: appliedMovers.value, ministry: ministry.value }
     return [
       ...laws.withoutDraft.filter((l) => bundLawStandsIn(appliedView.value, l, 'withoutDraft', o)),
       ...laws.others.filter((l) => bundLawStandsIn(appliedView.value, l, 'others', o)),
@@ -946,7 +947,8 @@ export function useDraftList(filters: DraftFilters, sources: {
     if (antragRowsOf(v)) return 'all'
     return v.begutachtung === 'ohne' && viewAdmitsBundLaw(v, 'antrag') ? 'ohne' : null
   })
-  const antraegeInView = computed(() => antraegeWanted.value && antragRowsKind.value !== null && !ministry.value && !eu.value)
+  /* Not under a Ministerium alone: it implies „Ministerien", and the Anträge stand only where „Klubs" is ticked too (`antragRowsOf`). */
+  const antraegeInView = computed(() => antraegeWanted.value && antragRowsKind.value !== null && !eu.value)
   /* The Anträge of the period, as an answer for the view's period: what the join reads. */
   const antraegeOfPeriod = computed(() => {
     const data = antraegeData.value

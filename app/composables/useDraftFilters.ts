@@ -23,6 +23,7 @@ import {
   draftUrlQuery,
   isLawNorm,
   sameDraftFilters,
+  VON_KIND_PARAM,
 } from '~/utils/draftFilters'
 import { type CustomSpan, type PeriodView, coherentSpan, customSpanOf, laenderSpanQuery, periodViewFor } from '#shared/utils/periodCalendar'
 
@@ -69,11 +70,11 @@ export interface DraftFilters {
   eu: Ref<EuFilter>
   /** „Entwurf" (`?begutachtung=`) — the page's own filter, no endpoint takes it (`BegutachtungFilter`). */
   begutachtung: Ref<BegutachtungFilter>
-  /** The routes ticked (`?weg=` repeated, 18.12.2026), in `ROUTES`' order. */
+  /** The kinds of „Eingebracht von" ticked (`?wer=` repeated, 18.12.2026), in `ROUTES`' order. */
   weg: Ref<RouteFilter[]>
   /** `?thema=A&thema=B` (03.12.2026, several): labels and `ohne`, in the menu's order; empty for none — filtered on the page, never sent (`DraftFilterValues.thema`). */
   thema: Ref<string[]>
-  /** „Eingebracht von" (`?eingebracht=`, 17.12.2026): filtered on the page, never sent; stands only where the Initiativanträge are rows of their own (`coherentMovers`). */
+  /** The Klub set (`?eingebracht=`, 17.12.2026), the value of the kind „Klubs": filtered on the page, never sent (`coherentMovers`). */
   eingebracht: Ref<string>
   query: ComputedRef<ReturnType<typeof draftApiQuery>>
   /**
@@ -234,10 +235,13 @@ export function useDraftFilters(sources: {
    * `coherentMovers`). Since 14.11.2026 the span too: a `gp` or `landtag`
    * the sources do not offer (`coherentSpan`) — after a source toggle as
    * well, which is a navigation. Nothing else is rewritten. */
-  const STRAY_KEYS = ['art', 'norm', 'begutachtung', 'weg', 'eingebracht', 'gp', 'landtag', 'von', 'bis'] as const
+  const STRAY_KEYS = ['art', 'norm', 'begutachtung', 'weg', VON_KIND_PARAM, 'eingebracht', 'gp', 'landtag', 'von', 'bis'] as const
   const strayParam = (routeQuery: Record<string, unknown>): boolean => {
     const url = draftUrlQuery(fromQuery(routeQuery))
-    return STRAY_KEYS.some((key) => routeQuery[key] !== undefined && url[key] === undefined)
+    if (STRAY_KEYS.some((key) => routeQuery[key] !== undefined && url[key] === undefined)) return true
+    /* A value's kind written in (18.12.2026, `withImpliedKinds`): `?ministry=`
+     * alone gains „Ministerien", `?eingebracht=` alone „Klubs". */
+    return JSON.stringify(url[VON_KIND_PARAM] ?? null) !== JSON.stringify(routeQuery[VON_KIND_PARAM] ?? null)
   }
   onMounted(() => {
     if (strayParam(route.query)) writeUrl()

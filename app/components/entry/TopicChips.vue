@@ -62,7 +62,7 @@ const label = computed(() => topicButtonLabelDe(chosen.value))
 
 <template>
   <!-- The button and its tick boxes are `ChoiceChips` (18.12.2026), shared
-       with the route „Eingebracht als", so both speak one grammar; the
+       with „Eingebracht von", so both speak one grammar; the
        order after a press is the menu's (`normalizeTopics`). -->
   <ChoiceChips
     v-model="chosen"

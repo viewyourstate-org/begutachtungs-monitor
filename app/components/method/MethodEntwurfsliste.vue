@@ -67,37 +67,36 @@ const salzburgListed = computed(() => props.laender.includes('sbg'))
         wurde, in einer Zeile mit seinem Gesetz.
       </dd>
     </div>
-    <!-- „Eingebracht von" (17.12.2026, Klubs only since 18.12.2026,
-         `app/utils/movers.ts`): where the Klubs come from, what a set
-         collects, and where a draft carried by an Antrag stands. Chosen
-         under „Klubs" beside „Ministerien" since 18.12.2026
-         (`byKindsStanding`), one or the other. -->
+    <!-- „Eingebracht von" (18.12.2026, maintainer's decision): the kinds,
+         OR, what each holds, the value selects, and where the Klubs come
+         from. One paragraph for the one control. -->
     <div v-if="bund">
-      <dt>Wer einen Antrag eingebracht hat, steht so, wie das Parlament es verzeichnet</dt>
+      <dt>„Eingebracht von“: Ministerien, Klubs, Ausschüsse</dt>
       <dd>
+        Unter „Ministerien“ steht, was von der Regierung kommt: jeder Entwurf
+        eines Ministeriums, was auch aus ihm wurde, eine Regierungsvorlage
+        ohne Entwurf, ein Gesetz aus einer Regierungsvorlage und ein
+        Staatsvertrag. Unter „Klubs“ steht, was ein Initiativantrag ist oder
+        als einer ins Parlament kam, unter „Ausschüsse“, was ein Antrag eines
+        Ausschusses ist oder als einer kam. Ein Ministerialentwurf, dessen
+        Text als Antrag ins Parlament kam, steht unter beiden Arten. Mehrere
+        angekreuzt heißt: unter einer von ihnen. Ein Gesetzesantrag des
+        Bundesrates steht nur, wenn nichts angekreuzt ist. Ein Ministerium
+        engt nur „Ministerien“ ein, eine Auswahl von Klubs nur „Klubs“.
         Einen Initiativantrag bringen Abgeordnete ein, nicht Klubs. Der
         Monitor nennt die Klubs dieser Abgeordneten, wie die Liste des
         Parlaments sie zum Antrag führt; „eingebracht von NEOS, ÖVP und SPÖ“
-        heißt: von Abgeordneten dieser Klubs. Bei einem Ausschussantrag nennt
-        er den Ausschuss; für ihn verzeichnet das Parlament keine Klubs.
-        Unter „Klubs“ steht jeder Klub und jede Gruppe von Klubs,
-        die einen Antrag der Gesetzgebungsperiode eingebracht haben. Eine
-        Auswahl nimmt die Initiativanträge, die genau diese Klubs gemeinsam
-        eingebracht haben, nicht die eines Teils von ihnen und nicht die, an
-        denen weitere Klubs beteiligt sind. Zeilen, die unter „Eingebracht
-        als“ einen anderen angekreuzten Weg nahmen, bleiben stehen. Ausgewählt
-        wird nach Ministerium oder nach Klubs, nicht nach beidem. Die Klubs
-        gibt es nur, wo Initiativanträge Zeilen der Liste sind: wenn bei
-        „Entwurf“ nichts oder „Ohne Entwurf“ gewählt ist. Ein
-        Ministerialentwurf, dessen Text als Initiativantrag ins Parlament
-        kam, steht unter den Klubs, die diesen Antrag eingebracht haben.
+        heißt: von Abgeordneten dieser Klubs. Eine Auswahl nimmt, was genau
+        diese Klubs gemeinsam eingebracht haben, nicht einen Teil von ihnen
+        und nicht mehr Klubs. Bei einem Ausschussantrag nennt der Monitor den
+        Ausschuss; für ihn verzeichnet das Parlament keine Klubs.
       </dd>
     </div>
     <!-- The route on a list of the Länder (18.12.2026, `facetsStanding`):
          drawn only where it can apply, so the list says once why it is not
          elsewhere. -->
     <div v-if="laenderListed">
-      <dt>„Eingebracht als“ gibt es nur unter „Ohne Entwurf“</dt>
+      <dt>„Eingebracht von“ gibt es nur unter „Ohne Entwurf“</dt>
       <dd>
         Ob ein Landesgesetz als Regierungsvorlage oder als Initiativantrag in
         den Landtag kam, nennt das RIS nicht für jedes Land. Die Auswahl

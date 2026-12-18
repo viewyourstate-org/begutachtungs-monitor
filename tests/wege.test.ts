@@ -69,7 +69,7 @@ const listLinks = [
 /* The parameters the lists of drafts read: their filter contract
  * (`draftUrlQuery` writes exactly the keys `draftFiltersFromQuery` reads).
  * No sources parameter: each list is its level's. */
-const LIST_PARAMS = new Set(['status', 'station', 'norm', 'weg', 'gp', 'ministry', 'q', 'sort', 'reverse', 'eu', 'begutachtung'])
+const LIST_PARAMS = new Set(['status', 'station', 'norm', 'wer', 'gp', 'ministry', 'q', 'sort', 'reverse', 'eu', 'begutachtung'])
 
 function queryOf(href: string): Record<string, string> {
   const url = new URL(href, 'https://example.invalid')
@@ -716,10 +716,10 @@ describe('every blue mark links to where that can be done now (16.11.2026)', () 
       'bund/gesetz-als-antrag/parlament': null,
       'bund/gesetz-als-ausschussantrag/begutachtung': null,
       'bund/gesetz-als-ausschussantrag/parlament': null,
-      'bund/vorlage-ohne-begutachtung/rv': `${BUND_DRAFTS_PATH}?status=open&station=rv&begutachtung=ohne&weg=regierungsvorlage`,
-      'bund/vorlage-ohne-begutachtung/parlament': `${BUND_DRAFTS_PATH}?status=open&station=parlament&begutachtung=ohne&weg=regierungsvorlage`,
+      'bund/vorlage-ohne-begutachtung/rv': `${BUND_DRAFTS_PATH}?status=open&station=rv&begutachtung=ohne&wer=ministerien`,
+      'bund/vorlage-ohne-begutachtung/parlament': `${BUND_DRAFTS_PATH}?status=open&station=parlament&begutachtung=ohne&wer=ministerien`,
       // Open Initiativanträge are rows where their chip is ticked.
-      'bund/antrag-ohne-begutachtung/parlament': `${BUND_DRAFTS_PATH}?status=open&station=parlament&weg=initiativantrag`,
+      'bund/antrag-ohne-begutachtung/parlament': `${BUND_DRAFTS_PATH}?status=open&station=parlament&wer=klubs`,
       // Under its row's view („Ohne Entwurf") an open Ausschussantrag is never a row.
       'bund/ausschussantrag/parlament': null,
       // No chip of its own.

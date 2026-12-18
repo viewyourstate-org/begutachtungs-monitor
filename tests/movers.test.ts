@@ -19,7 +19,7 @@ import {
   MOVER_FILTER_DE,
   parseMoverFilter,
 } from '../app/utils/movers'
-import { ALL_ARTS, BY_KIND_DE, activeFilterChips, byKindOnArrival, byKindShown, byKindsStanding, coherentByKind, antragGapNotes, draftCountLabel, draftFiltersFromQuery, draftUrlQuery, fullTextAppliesTo, viewAdmitsOpenVorlage } from '../app/utils/draftFilters'
+import { ALL_ARTS, activeFilterChips, antragGapNotes, draftCountLabel, draftFiltersFromQuery, draftUrlQuery, fullTextAppliesTo, viewAdmitsOpenVorlage } from '../app/utils/draftFilters'
 import { BUND_BLOCKS_DE, LEVEL_PREVIEW_ROWS, meAtTabOf, openMotionsPreview, vorlagenAtTabsOf } from '../app/utils/levelPages'
 import { draftSummary } from './helpers/builders'
 import { viewOfAntrag } from '../app/utils/entryView'
@@ -77,15 +77,15 @@ describe('the values of „Eingebracht von"', () => {
     expect(moverSetValue(['ÖVP', 'GRÜNE', 'ÖVP'])).toBe('GRÜNE,ÖVP')
   })
 
-  it('round-trips through the list\'s address beside the route „Initiativantrag", and drops without it', () => {
-    const f = draftFiltersFromQuery({ status: 'open', weg: ['initiativantrag', 'ausschussantrag'], eingebracht: 'SPÖ,ÖVP,NEOS' })
+  it('round-trips through the list\'s address as the value of „Klubs", which an address with it alone gains (18.12.2026)', () => {
+    const f = draftFiltersFromQuery({ status: 'open', wer: ['klubs', 'ausschuesse'], eingebracht: 'SPÖ,ÖVP,NEOS' })
     expect(f.eingebracht).toBe('NEOS,ÖVP,SPÖ')
-    expect(draftUrlQuery(f)).toEqual({ status: 'open', weg: ['initiativantrag', 'ausschussantrag'], eingebracht: 'NEOS,ÖVP,SPÖ' })
-    expect(draftUrlQuery({ ...f, eingebracht: '' })).toEqual({ status: 'open', weg: ['initiativantrag', 'ausschussantrag'] })
-    // A property of the route: without „Initiativantrag" the set drops, from the state and the address.
-    expect(draftFiltersFromQuery({ eingebracht: 'NEOS,ÖVP,SPÖ' }).eingebracht).toBe('')
-    expect(draftFiltersFromQuery({ weg: 'ausschussantrag', eingebracht: 'FPÖ' }).eingebracht).toBe('')
-    expect(draftUrlQuery({ ...f, weg: ['ausschussantrag'] })).toEqual({ status: 'open', weg: 'ausschussantrag' })
+    expect(draftUrlQuery(f)).toEqual({ status: 'open', wer: ['klubs', 'ausschuesse'], eingebracht: 'NEOS,ÖVP,SPÖ' })
+    expect(draftUrlQuery({ ...f, eingebracht: '' })).toEqual({ status: 'open', wer: ['klubs', 'ausschuesse'] })
+    // `eingebracht=` alone writes „Klubs" in.
+    expect(draftUrlQuery(draftFiltersFromQuery({ eingebracht: 'NEOS,ÖVP,SPÖ' }))).toEqual({ wer: 'klubs', eingebracht: 'NEOS,ÖVP,SPÖ' })
+    // Without „Klubs" the set drops, from the state and the address.
+    expect(draftUrlQuery({ ...f, weg: ['ausschuesse'] })).toEqual({ status: 'open', wer: 'ausschuesse' })
   })
 
   it('admits exactly one recorded set: no part of it, no set with others beside it', () => {
@@ -96,8 +96,8 @@ describe('the values of „Eingebracht von"', () => {
     expect(kept('NEOS,ÖVP,SPÖ')).toEqual([1, 6])
   })
 
-  it('narrows the Initiativanträge only: a committee\'s motion stands by its own chip', () => {
-    const view = { ...ALL_ARTS, weg: ['initiativantrag', 'ausschussantrag'] as const }
+  it('narrows „Klubs" only: a committee\'s motion stands by its own kind', () => {
+    const view = { ...ALL_ARTS, weg: ['klubs', 'ausschuesse'] as const }
     expect(viewAdmitsOpenVorlage({ ...view, weg: [...view.weg] }, 'none', 'ausschussantrag')).toBe(true)
     expect(viewAdmitsOpenVorlage({ ...view, weg: [...view.weg] }, 'none', 'regierungsvorlage')).toBe(false)
   })
@@ -118,48 +118,16 @@ describe('the select', () => {
     expect(moverSelectFor({ chosen: 'FPÖ', sets: [] }).map((o) => o.value)).toEqual(['', 'FPÖ'])
   })
 
-  it('is drawn only where the Initiativanträge can be rows, and is the Ministerium\'s other kind (18.12.2026)', () => {
-    // Under a value of „Entwurf" or a norm that is no law it is not drawn, and the set drops from the address.
-    expect(draftFiltersFromQuery({ begutachtung: 'mit', weg: 'initiativantrag', eingebracht: 'FPÖ' }).eingebracht).toBe('')
-    expect(draftFiltersFromQuery({ norm: 'verordnung', weg: 'initiativantrag', eingebracht: 'FPÖ' }).eingebracht).toBe('')
-    // An address with a Ministerium and a set keeps the set and drops the Ministerium.
-    const both = draftFiltersFromQuery({ weg: 'initiativantrag', eingebracht: 'FPÖ', ministry: 'BMF' })
-    expect([both.eingebracht, both.ministry]).toEqual(['FPÖ', ''])
-    // A set the view drops leaves the Ministerium standing.
-    expect(draftFiltersFromQuery({ begutachtung: 'mit', weg: 'initiativantrag', eingebracht: 'FPÖ', ministry: 'BMF' }).ministry).toBe('BMF')
-    // Beside „Setzt EU-Recht um" it stays, as round 7 left it.
-    expect(draftFiltersFromQuery({ weg: 'initiativantrag', eingebracht: 'FPÖ', eu: 'umsetzung' }).eingebracht).toBe('FPÖ')
-  })
-})
-
-describe('„Ministerien" or „Klubs": one control, two kinds (18.12.2026)', () => {
-  it('draws both kinds where both can apply, one where one can, none on a Land\'s list', () => {
-    expect(byKindsStanding({ bund: true, withoutDraft: false, movers: true })).toEqual(['ministerien', 'klubs'])
-    expect(byKindsStanding({ bund: true, withoutDraft: true, movers: true })).toEqual(['klubs'])
-    expect(byKindsStanding({ bund: true, withoutDraft: false, movers: false })).toEqual(['ministerien'])
-    expect(byKindsStanding({ bund: false, withoutDraft: false, movers: false })).toEqual([])
-  })
-  it('opens on the kind the address carries, and shows the one that stands', () => {
-    expect(byKindOnArrival('NEOS,ÖVP,SPÖ')).toBe('klubs')
-    expect(byKindOnArrival('')).toBe('ministerien')
-    expect(byKindShown('klubs', ['ministerien'])).toBe('ministerien')
-    expect(byKindShown('ministerien', ['klubs'])).toBe('klubs')
-    expect(byKindShown('klubs', ['ministerien', 'klubs'])).toBe('klubs')
-    expect(byKindShown('klubs', [])).toBeNull()
-  })
-  it('keeps one or the other: with both, the set stays and the Ministerium drops', () => {
-    expect(coherentByKind({ ministry: 'BMF', eingebracht: 'FPÖ' })).toEqual({ ministry: '', eingebracht: 'FPÖ' })
-    expect(coherentByKind({ ministry: 'BMF', eingebracht: '' })).toEqual({ ministry: 'BMF', eingebracht: '' })
-  })
-  it('names the select\'s first option by its kind', () => {
-    expect(MOVER_FILTER_DE.all).toBe('Alle Klubs')
-    expect(BY_KIND_DE.chips).toEqual({ ministerien: 'Ministerien', klubs: 'Klubs' })
-  })
-
-  it('states the value as a chip of the closed panel, with its lead, after the route\'s', () => {
-    expect(activeFilterChips({ status: 'all', gp: '', ministry: '', weg: ['initiativantrag'], eingebracht: 'GRÜNE,ÖVP' }))
-      .toEqual([{ key: 'weg', label: 'Eingebracht als: Initiativantrag' }, { key: 'eingebracht', label: 'Eingebracht von: GRÜNE und ÖVP' }])
-    expect(moverChipDe('NEOS,ÖVP,SPÖ')).toBe('Eingebracht von: NEOS, ÖVP und SPÖ')
+  it('stands where rows carry Klubs, and a Ministerium beside it narrows its own kind (18.12.2026)', () => {
+    // Under „Mit Entwurf" it stands: a draft whose text came as an Antrag carries its Klubs.
+    expect(draftFiltersFromQuery({ begutachtung: 'mit', wer: 'klubs', eingebracht: 'FPÖ' }).eingebracht).toBe('FPÖ')
+    // Under a norm that is no law it is not drawn, and the set drops from the address.
+    expect(draftFiltersFromQuery({ norm: 'verordnung', wer: 'klubs', eingebracht: 'FPÖ' }).eingebracht).toBe('')
+    // Both values stand together, each its kind ticked.
+    const both = draftFiltersFromQuery({ eingebracht: 'FPÖ', ministry: 'BMF' })
+    expect([both.weg, both.eingebracht, both.ministry]).toEqual([['ministerien', 'klubs'], 'FPÖ', 'BMF'])
+    // Beside „Setzt EU-Recht um" it stays.
+    expect(draftFiltersFromQuery({ wer: 'klubs', eingebracht: 'FPÖ', eu: 'umsetzung' }).eingebracht).toBe('FPÖ')
   })
 })
 
@@ -187,8 +155,21 @@ describe('what a row says', () => {
   })
 })
 
-describe('the count line under the two motion routes', () => {
-  const view = { ...ALL_ARTS, weg: ['initiativantrag', 'ausschussantrag'] as ('initiativantrag' | 'ausschussantrag')[] }
+describe('the closed panel\'s chips of „Eingebracht von" (18.12.2026)', () => {
+  it('shows a kind with a value by the value\'s chip, the kinds without one in one chip with the lead', () => {
+    expect(activeFilterChips({ status: 'all', gp: '', ministry: '', weg: ['klubs'], eingebracht: 'GRÜNE,ÖVP' }))
+      .toEqual([{ key: 'eingebracht', label: 'Eingebracht von: GRÜNE und ÖVP' }])
+    expect(activeFilterChips({ status: 'all', gp: '', ministry: 'BMF', weg: ['ministerien', 'klubs', 'ausschuesse'], eingebracht: '' }))
+      .toEqual([{ key: 'weg', label: 'Eingebracht von: Klubs und Ausschüsse' }, { key: 'ministry', label: 'BMF' }])
+    expect(activeFilterChips({ status: 'all', gp: '', ministry: '', weg: ['klubs'], eingebracht: '' }))
+      .toEqual([{ key: 'weg', label: 'Eingebracht von: Klubs' }])
+    expect(moverChipDe('NEOS,ÖVP,SPÖ')).toBe('Eingebracht von: NEOS, ÖVP und SPÖ')
+    expect(MOVER_FILTER_DE.all).toBe('Alle Klubs')
+  })
+})
+
+describe('the count line under Klubs and Ausschüsse', () => {
+  const view = { ...ALL_ARTS, weg: ['klubs', 'ausschuesse'] as ('klubs' | 'ausschuesse')[] }
   const base = { me: 0, ris: null, laterStationsOnly: false, view }
   const bua = { kind: 'ausschussantrag' as const, consultation: { kind: 'none' as const } }
   it('counts each kind in its own term, never added up, and no zero while a part is on its way (one line with every view, 18.12.2026)', () => {
@@ -196,7 +177,7 @@ describe('the count line under the two motion routes', () => {
     expect(draftCountLabel({ ...base, vorlagen: [], antraege: 0 })).toBe('0 Anträge')
     expect(draftCountLabel({ ...base, vorlagen: 'pending', antraege: 3 })).toBe('3 Initiativanträge · die Regierungsvorlagen ohne Entwurf werden noch geladen')
     expect(draftCountLabel({ ...base, vorlagen: [], antraege: 'failed' })).toBe('Die Initiativanträge sind gerade nicht abrufbar')
-    expect(draftCountLabel({ ...base, view: { ...ALL_ARTS, weg: ['ausschussantrag'] }, vorlagen: [], antraege: undefined })).toBe('0 Ausschussanträge')
+    expect(draftCountLabel({ ...base, view: { ...ALL_ARTS, weg: ['ausschuesse'] }, vorlagen: [], antraege: undefined })).toBe('0 Ausschussanträge')
   })
 })
 
@@ -212,10 +193,10 @@ describe('/bund: „Offene Anträge" (18.12.2026)', () => {
     expect(BUND_BLOCKS_DE.motions.heading).toBe('Offene Anträge')
     expect(BUND_BLOCKS_DE.motions.note).toBe('Initiativanträge und Anträge der Ausschüsse, zu denen jetzt eine Stellungnahme möglich ist. Zu einem Antrag gibt es keine Begutachtung, außer der Text war vorher schon als Entwurf in Begutachtung oder der Ausschuss hat selbst um Stellungnahmen gebeten.')
     const to = BUND_BLOCKS_DE.motions.to
-    expect(to).toBe('/bund/entwuerfe?status=open&weg=initiativantrag&weg=ausschussantrag')
+    expect(to).toBe('/bund/entwuerfe?status=open&wer=klubs&wer=ausschuesse')
     const params = new URLSearchParams(to.split('?')[1])
-    const f = draftFiltersFromQuery({ status: params.get('status'), weg: params.getAll('weg'), eingebracht: params.get('eingebracht') })
-    expect([f.status, f.weg, f.eingebracht]).toEqual(['open', ['initiativantrag', 'ausschussantrag'], ''])
+    const f = draftFiltersFromQuery({ status: params.get('status'), wer: params.getAll('wer'), eingebracht: params.get('eingebracht') })
+    expect([f.status, f.weg, f.eingebracht]).toEqual(['open', ['klubs', 'ausschuesse'], ''])
     for (const text of [BUND_BLOCKS_DE.motions.heading, BUND_BLOCKS_DE.motions.note]) {
       expect(text).not.toMatch(/Bundesregierung|Regierungsfraktion|Koalition|Trägerrakete|NEOS|ÖVP|SPÖ/)
     }

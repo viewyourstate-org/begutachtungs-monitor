@@ -507,7 +507,7 @@ areas: `docs/decisions.md`.
   being open (`rowOrderKey`). The exception to „every": one that a
   draft's row names as the route its text took, by the inferred route or
   as the stated successor (2/ME → 416/A): that is a row of its draft in
-  every view, under a set of „Eingebracht von" by the Antrag's own Klubs,
+  every view, under „Eingebracht von: Klubs" by the Antrag's own Klubs (and under „Ministerien" as a ministry's draft, 18.12.2026),
   and `/api/antraege` leaves it out (`carriedAntraege`, by the chain
   alone since 18.12.2026; `lists.md`, „Eingebracht von"). Its own page
   names the draft in a row worded by the match (whole text, or „ein

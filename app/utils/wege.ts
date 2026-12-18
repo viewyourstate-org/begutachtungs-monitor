@@ -331,7 +331,7 @@ export const WEGE: readonly Weg[] = [
     noteLink: null,
     notFollowed: null,
     cells: row(['durch', 'stellungnahme', 'stellungnahme-teils', 'stellungnahme', 'durch']),
-    href: `${BUND_DRAFTS_PATH}?begutachtung=mit&weg=initiativantrag`,
+    href: `${BUND_DRAFTS_PATH}?begutachtung=mit&wer=klubs`,
     // No link behind either mark (16.11.2026, `wegCellHref`): the list
     // knows the route only once the law is kundgemacht (`antragRouteCitation`
     // on an inactive draft, `stationMap.ts`), so no view holds such a draft
@@ -358,7 +358,7 @@ export const WEGE: readonly Weg[] = [
     noteLink: null,
     notFollowed: null,
     cells: row(['durch', 'stellungnahme', 'entfaellt', 'stellungnahme', 'durch']),
-    href: `${BUND_DRAFTS_PATH}?begutachtung=mit&weg=ausschussantrag`,
+    href: `${BUND_DRAFTS_PATH}?begutachtung=mit&wer=ausschuesse`,
     // As the Initiativantrag's: the route is known only once kundgemacht.
     openSkip: ['begutachtung', 'parlament'],
   },
@@ -368,7 +368,7 @@ export const WEGE: readonly Weg[] = [
    * committee invited Stellungnahmen (Ausschussbegutachtung, § 40 Abs. 1
    * GOG-NR — a circle the committee invites, not the public, so no blue
    * mark), and „ohne Begutachtung" was false for them. The id and the URL
-   * stays (links exist); the address is `begutachtung=ohne&weg=…` since
+   * stays (links exist); the address is `begutachtung=ohne&wer=…` since
    * 18.12.2026, and the old one is translated.
    *  - Begutachtung: `teils` since 16.11.2026, for that
    *    Ausschussbegutachtung (grey, not the outlined blue: § 40 Abs. 1 invites
@@ -386,7 +386,7 @@ export const WEGE: readonly Weg[] = [
     noteLink: null,
     notFollowed: null,
     cells: row(['entfaellt', 'teils', 'stellungnahme', 'stellungnahme', 'durch']),
-    href: `${BUND_DRAFTS_PATH}?begutachtung=ohne&weg=regierungsvorlage`,
+    href: `${BUND_DRAFTS_PATH}?begutachtung=ohne&wer=ministerien`,
   },
   /* The same page for an Initiativantrag (`ityp` 'A'). Art. 41 Abs. 1 B-VG,
    * § 26 Abs. 4 GOG-NR (five members); no Begutachtung: Parliament's
@@ -403,12 +403,12 @@ export const WEGE: readonly Weg[] = [
     noteLink: null,
     notFollowed: null,
     cells: row(['entfaellt', 'teils', 'entfaellt', 'stellungnahme', 'durch']),
-    href: `${BUND_DRAFTS_PATH}?begutachtung=ohne&weg=initiativantrag`,
+    href: `${BUND_DRAFTS_PATH}?begutachtung=ohne&wer=klubs`,
     // The mark leads to the open Initiativanträge (16.11.2026): they are rows
     // where the chip „Initiativantrag" is ticked and „Entwurf" holds all
     // (`antragRowsOf`), at „Parlament" (`antragStationOf`); under „Ohne
     // Entwurf" the chip holds their laws.
-    openHref: `${BUND_DRAFTS_PATH}?weg=initiativantrag`,
+    openHref: `${BUND_DRAFTS_PATH}?wer=klubs`,
   },
   /* § 27 Abs. 1 GOG-NR: a committee's own motion. Parliament lists it as an
    * item of its own (type BUA, 84 in GP XXVII, 18 in XXVIII), and § 23b
@@ -432,7 +432,7 @@ export const WEGE: readonly Weg[] = [
     noteLink: null,
     notFollowed: null,
     cells: row(['entfaellt', 'teils', 'entfaellt', 'stellungnahme', 'durch']),
-    href: `${BUND_DRAFTS_PATH}?begutachtung=ohne&weg=ausschussantrag`,
+    href: `${BUND_DRAFTS_PATH}?begutachtung=ohne&wer=ausschuesse`,
     // No link behind the mark (16.11.2026): under the row's view („Ohne
     // Entwurf" with the chip) an open Ausschussantrag is a row only where
     // „ohne Entwurf" is evidenced (`viewAdmitsOpenVorlage`), which no check

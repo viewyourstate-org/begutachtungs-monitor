@@ -17,10 +17,16 @@ describe('choiceButtonLabelDe', () => {
 
   it('speaks for „Themen" and the route alike', () => {
     expect(topicButtonLabelDe([])).toBe('Themen: alle')
-    expect(routeButtonLabelDe([])).toBe('Eingebracht als: alle')
+    expect(routeButtonLabelDe([])).toBe('Eingebracht von: alle')
     expect(topicButtonLabelDe(['Bildung'])).toBe('Themen: Bildung')
-    expect(routeButtonLabelDe(['ausschussantrag'])).toBe('Eingebracht als: Ausschussantrag')
+    expect(routeButtonLabelDe(['ausschuesse'])).toBe('Eingebracht von: Ausschüsse')
     expect(topicButtonLabelDe(['Bildung', 'Soziales'])).toBe('Themen: 2 gewählt')
-    expect(routeButtonLabelDe(['regierungsvorlage', 'initiativantrag', 'ausschussantrag'])).toBe('Eingebracht als: 3 gewählt')
+    expect(routeButtonLabelDe(['ministerien', 'klubs', 'ausschuesse'])).toBe('Eingebracht von: Ministerien, Klubs und Ausschüsse')
+    // Written out for „Eingebracht von" (18.12.2026), in the tick boxes' order; „Themen" keeps its count.
+    expect(routeButtonLabelDe(['ausschuesse', 'klubs'])).toBe('Eingebracht von: Klubs und Ausschüsse')
+    expect(choiceButtonLabelDe('F', [], { writtenOut: true })).toBe('F: alle')
+    expect(choiceButtonLabelDe('F', ['A'], { writtenOut: true })).toBe('F: A')
+    expect(choiceButtonLabelDe('F', ['A', 'B'], { writtenOut: true })).toBe('F: A und B')
+    expect(choiceButtonLabelDe('F', ['A', 'B', 'C'], { writtenOut: true })).toBe('F: A, B und C')
   })
 })

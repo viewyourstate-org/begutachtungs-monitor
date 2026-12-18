@@ -209,11 +209,12 @@ describe('the treaties in the list (decision 3 of 14.11.2026; in the default lis
     expect(draftUrlQuery(mixed)).toEqual({ norm: 'staatsvertrag' })
     const view = { norm: 'staatsvertrag', begutachtung: '', weg: [] } as const
     expect(treatyRowsOf(view)).toBe(true)
-    // In the default list too (18.12.2026: the full set); never beside „Entwurf" or a route.
+    // In the default list too (18.12.2026: the full set); never beside „Entwurf"; under „Eingebracht von" as the government's.
     expect(treatyRowsOf(ALL_ARTS)).toBe(true)
     expect(treatyRowsOf({ ...ALL_ARTS, begutachtung: 'mit' })).toBe(false)
     expect(treatyRowsOf({ ...ALL_ARTS, begutachtung: 'ohne' })).toBe(false)
-    expect(treatyRowsOf({ ...ALL_ARTS, weg: ['regierungsvorlage'] })).toBe(false)
+    expect(treatyRowsOf({ ...ALL_ARTS, weg: ['ministerien'] })).toBe(true)
+    expect(treatyRowsOf({ ...ALL_ARTS, weg: ['klubs', 'ausschuesse'] })).toBe(false)
     expect(treatyRowsOf({ ...ALL_ARTS, norm: 'gesetz' })).toBe(false)
     expect(draftRowsOf(view)).toEqual({ me: false, ris: false, laender: false })
   })

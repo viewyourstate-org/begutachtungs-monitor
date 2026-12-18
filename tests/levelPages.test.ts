@@ -175,7 +175,7 @@ describe('the pages\' words', () => {
     // „Parlament" narrowed to the Vorlagen (18.12.2026): the motions are „Offene Anträge"'s.
     expect(P.tabs.parlament).toMatchObject({
       heading: 'Parlament',
-      to: `${BUND_DRAFTS_PATH}?status=open&station=parlament&weg=regierungsvorlage`,
+      to: `${BUND_DRAFTS_PATH}?status=open&station=parlament&wer=ministerien`,
       noun: 'Vorlagen unter „Parlament“',
       note: 'Vorlagen, die der Nationalrat schon im Plenum behandelt hat.',
     })
@@ -644,7 +644,7 @@ describe('what a page keeps of a list: the rows it shows, unchanged (11.12.2026)
       kind: 'regierungsvorlage', citation, title: `Vorlage ${citation}`, date,
       parliamentUrl: 'https://www.parlament.gv.at/gegenstand/XXVIII/I/1', statementCount: 0, station: 'rv', consultation: { kind: 'none' }, ...over,
     })
-    // A closed draft whose text went on as an Antrag: „Offene Anträge"'s row, under no route „Regierungsvorlage".
+    // A closed draft whose text went on as an Antrag: a ministry's draft, under „Ministerien" too (18.12.2026).
     const named = draftSummary({ inr: 9, citation: '9/ME', title: 'Z', active: false, deadline: '2026-11-01', chain: { motionCitation: '107/A' } as DraftSummary['chain'] })
     const viaRv = (inr: number) => draftSummary({ inr, citation: `${inr}/ME`, title: `M${inr}`, active: false, deadline: `2026-10-0${inr}`, chain: { rvCitation: `${inr}0 d.B.` } as DraftSummary['chain'] })
     const me = [named, viaRv(1), viaRv(2), viaRv(3), draftSummary({ inr: 4, title: 'M4', active: false, deadline: '2026-10-04' })]
@@ -669,7 +669,7 @@ describe('what a page keeps of a list: the rows it shows, unchanged (11.12.2026)
       me: { state: 'ready', data: meAtTabOf({ items: me, topicsAvailable: true }, PARLAMENT_TAB_VIEW.parlament) },
       vorlagen: { state: 'ready', data: vorlagenAtTabsOf({ items: vorlagen, unread: 0 }) },
     }).rows.map((r) => r.citation)
-    expect(parlament).not.toContain(named.citation)
+    expect(parlament).toContain(named.citation)
     expect(parlament).not.toContain('6 d.B.')
   })
 

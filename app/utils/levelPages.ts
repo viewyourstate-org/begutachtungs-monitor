@@ -92,7 +92,7 @@ import {
   sortAnliegenRows,
 } from './anliegenView'
 import { anliegenDoorAnswer, doorFailedDe, eciDoorAnswer, fensterDoorAnswer, type DoorAnswer } from './doors'
-import { ALL_ARTS, antraegeAtStations, antragGapNotes, openVorlagenAtStations, viewAdmitsMinisterialentwurf, type ArtView, type HalfState } from './draftFilters'
+import { ALL_ARTS, VON_KIND_PARAM, antraegeAtStations, antragGapNotes, openVorlagenAtStations, viewAdmitsMinisterialentwurf, type ArtView, type HalfState } from './draftFilters'
 import { viewOfDraft, viewOfRow, type EntryView } from './entryView'
 import { EU_ECI_LIST_DE, euEciListView, sortEciRows, type EuEciRowView } from './euEciList'
 import { EU_FENSTER_DE, euFensterView, sortFensterRows, type EuFensterRowView } from './euFenster'
@@ -295,24 +295,23 @@ export function euBlockDe(id: 'eu-vorhaben' | 'eu-anliegen' | 'eu-recht'): Level
 
 /**
  * The list `/bund`'s block „Offene Anträge" links (18.12.2026, maintainer's
- * decision): under „Stellungnahme möglich" the routes „Initiativantrag" and
- * „Ausschussantrag", no set of „Eingebracht von". Pairs in the address's
- * order, `weg` repeated.
+ * decision): under „Stellungnahme möglich" „Eingebracht von" Klubs and
+ * Ausschüsse, no Klub set. Pairs in the address's order, `wer` repeated.
  */
-export const MOTIONS_QUERY: readonly [string, string][] = [['status', 'open'], ['weg', 'initiativantrag'], ['weg', 'ausschussantrag']]
+export const MOTIONS_QUERY: readonly [string, string][] = [['status', 'open'], [VON_KIND_PARAM, 'klubs'], [VON_KIND_PARAM, 'ausschuesse']]
 
-/** The view that list applies: the routes it ticks. */
-const MOTIONS_VIEW: ArtView = { ...ALL_ARTS, weg: ['initiativantrag', 'ausschussantrag'] }
+/** The view that list applies: the kinds it ticks. */
+const MOTIONS_VIEW: ArtView = { ...ALL_ARTS, weg: ['klubs', 'ausschuesse'] }
 
 /**
  * The view of each Parliament tab's preview (18.12.2026): „Parlament"
- * narrowed to the route „Regierungsvorlage", so it shows the Vorlagen the
+ * narrowed to „Eingebracht von: Ministerien", so it shows the Vorlagen the
  * Nationalrat has already debated and leaves the motions to „Offene
  * Anträge" — the two boxes held the same three Anträge before.
  */
 export const PARLAMENT_TAB_VIEW: Record<'rv' | 'parlament', ArtView> = {
   rv: ALL_ARTS,
-  parlament: { ...ALL_ARTS, weg: ['regierungsvorlage'] },
+  parlament: { ...ALL_ARTS, weg: ['ministerien'] },
 }
 
 /**
@@ -411,7 +410,7 @@ export const BUND_BLOCKS_DE = {
         id: 'bund-parlament-parlament',
         heading: draftStationLabel('parlament', 'bund'),
         note: 'Vorlagen, die der Nationalrat schon im Plenum behandelt hat.',
-        to: `${BUND_DRAFTS_PATH}?status=open&station=parlament&weg=regierungsvorlage`,
+        to: `${BUND_DRAFTS_PATH}?status=open&station=parlament&${VON_KIND_PARAM}=ministerien`,
         noun: `Vorlagen unter „${draftStationLabel('parlament', 'bund')}“`,
       },
     },

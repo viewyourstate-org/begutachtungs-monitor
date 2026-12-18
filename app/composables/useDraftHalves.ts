@@ -24,7 +24,7 @@
  */
 import type { Ref } from 'vue'
 import type { DraftsResponse, LaenderResponse, RisConsultationsResponse } from '#shared/types'
-import type { NormFilter } from '~/utils/draftFilters'
+import type { NormFilter, RouteFilter } from '~/utils/draftFilters'
 import { draftKindArt, halfState, lateHalves, unionGps, unionMinistries } from '~/utils/draftFilters'
 import type { DraftFilters } from '~/composables/useDraftFilters'
 import { useLateFetch } from '~/composables/useLateFetch'
@@ -32,6 +32,8 @@ import { fetchKey } from '~/utils/fetchKey'
 
 export function useDraftHalves(filters: {
   norm: Ref<NormFilter>
+  /** The kinds of „Eingebracht von" ticked (18.12.2026). */
+  weg: Ref<readonly RouteFilter[]>
   gp: Ref<string>
   /** The span that applies (`useDraftFilters`). */
   span: DraftFilters['span']
@@ -43,7 +45,7 @@ export function useDraftHalves(filters: {
   /** A chosen Land can join this view (the page decides, `landUnavailable`). */
   wantsLaender: Ref<boolean>
 }) {
-  const { norm, gp, span, laenderSpan, query, bund, wantsLaender } = filters
+  const { norm, weg, gp, span, laenderSpan, query, bund, wantsLaender } = filters
 
   /**
    * WHICH HALVES THE NORM ASKS FOR — the filter decides the REQUEST, not
@@ -79,9 +81,15 @@ export function useDraftHalves(filters: {
    * holds the entry a list with it needs. Switching back fetches again — the
    * same as every other filter on this page, which are all URL-driven and
    * keyed into `useFetch`. */
+  /* A Ministerium narrows the drafts of the kind „Ministerien" only
+   * (18.12.2026): beside „Klubs" or „Ausschüsse" a draft of another
+   * Ministerium whose text came as a motion stands too, so the drafts are
+   * asked for without it and the page narrows them (`kindsAdmit`). */
+  const meQuery = computed(() =>
+    weg.value.some((k) => k !== 'ministerien') ? { ...query.value, ministry: undefined } : query.value)
   const draftsFetch = useFetch<DraftsResponse>('/api/drafts', {
-    key: () => fetchKey('entwuerfe', wantsMe.value, '/api/drafts', query.value),
-    query,
+    key: () => fetchKey('entwuerfe', wantsMe.value, '/api/drafts', meQuery.value),
+    query: meQuery,
     enabled: wantsMe,
     lazy: true,
   })

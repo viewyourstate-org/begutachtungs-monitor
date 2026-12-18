@@ -95,7 +95,7 @@ and copy everywhere. What an entry holds, and the other areas:
   Klubs' Anträge from a hand-kept table of governments; the maintainer
   removed it on 18.12.2026, and the block „Offene Anträge" holds every open
   Antrag (`lists.md`, „Rejected alternatives"). Nothing on the site names
-  or derives from the government. The list's select knows no government:
+  or derives from the government. The Bund's list asks „Eingebracht von" with three kinds of who brought a text in, Ministerien, Klubs and Ausschüsse (maintainer, 18.12.2026: one control for one question, the kind filtering by itself; `lists.md`), each an act the source records, never a ranking. The list's Klub select knows no government:
   it offers every recorded set by name, none first (18.12.2026, maintainer's
   decision). Every row still names the Klubs Parliament records for its
   movers, so nothing is attributed by the coalition (`lists.md`,
