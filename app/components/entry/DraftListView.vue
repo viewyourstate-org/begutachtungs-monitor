@@ -152,8 +152,12 @@ const OPEN_UNAVAILABLE: Partial<Record<DraftStation, string>> = {
  * a law by name faster than an alphabet does.
  */
 const SORT_OPTIONS: { key: SortKey; value: string; label: string }[] = [
-  { key: 'frist', value: 'frist', label: 'Nach Frist' },
-  { key: 'frist', value: reversedOption('frist'), label: 'Nach Frist, umgekehrt' },
+  // „Nach Stand" (maintainer, 18.12.2026): the column's word, since a
+  // station's tab orders its closed rows by the day they reached it
+  // (`compareRowsAtStation`), not by the Frist. The value stays `frist`, so
+  // shared addresses keep their order.
+  { key: 'frist', value: 'frist', label: 'Nach Stand' },
+  { key: 'frist', value: reversedOption('frist'), label: 'Nach Stand, umgekehrt' },
   { key: 'stellungnahmen', value: 'stellungnahmen', label: 'Meiste Stellungnahmen' },
   { key: 'stellungnahmen', value: reversedOption('stellungnahmen'), label: 'Wenigste Stellungnahmen' },
 ]
