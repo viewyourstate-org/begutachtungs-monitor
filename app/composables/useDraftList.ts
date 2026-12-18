@@ -1041,6 +1041,13 @@ export function useDraftList(filters: DraftFilters, sources: {
       : meTotal.value + risTotal.value + landItems.value.length + openVorlagen.value.length + antragItems.value.length + treatyItems.value.length,
   )
   const visibleLaws = computed(() => lawRows.value.length + landLawRows.value.length)
+  /* The same rows by what they are (`rowNounDe`): drafts, motions, and the
+   * Vorlagen without a draft and treaties. */
+  const visibleKinds = computed(() => {
+    const motions = openVorlagen.value.filter((v) => v.kind !== 'regierungsvorlage').length + (ohneApplied.value ? 0 : antragItems.value.length)
+    const others = openVorlagen.value.filter((v) => v.kind === 'regierungsvorlage').length + (ohneApplied.value ? 0 : treatyItems.value.length)
+    return { drafts: visibleTotal.value - motions - others, motions, others }
+  })
 
   /**
    * Only stations selected that a record WITHOUT a Gegenstand at Parliament
@@ -1298,6 +1305,7 @@ export function useDraftList(filters: DraftFilters, sources: {
     retryLaender,
     unreadableLaender,
     unreadableLandLaws,
+    visibleKinds,
     visibleLaws,
     visibleTotal,
     withoutDraftGap,

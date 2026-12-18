@@ -44,6 +44,7 @@ import {
   ohneUnreadCounts,
   ohneUnreadNoteDe,
   registerReachNote,
+  rowNounDe,
   coherentStanding,
   facetsStanding,
   routesOfMinisterialentwurf,
@@ -779,6 +780,16 @@ describe('„Art", „Entwurf" and the route (18.12.2026)', () => {
       // Salzburg's „Ohne Entwurf" still being read and asked no more: its chips stand, dashed.
       const waiting = controls(V({ begutachtung: 'ohne' }), { s: sbgOnly, a: { sbgLaws: { state: 'unavailable' } } })
       expect(waiting.weg.map((w) => w.reason)).toEqual([null, null])
+    })
+  })
+
+  describe('the nouns of the rows', () => {
+    it('say „Entwürfe" for drafts, „Anträge" for motions alone, „Einträge" for a mix with motions or Vorlagen — never an Antrag an Entwurf', () => {
+      expect(rowNounDe({ drafts: 3, motions: 0, others: 0 }, 'dat')).toEqual(['Entwurf', 'Entwürfen'])
+      expect(rowNounDe({ drafts: 0, motions: 9, others: 0 }, 'dat')).toEqual(['Antrag', 'Anträgen'])
+      expect(rowNounDe({ drafts: 8, motions: 196, others: 0 }, 'nom')).toEqual(['Eintrag', 'Einträge'])
+      expect(rowNounDe({ drafts: 0, motions: 0, others: 1 }, 'nom')).toEqual(['Eintrag', 'Einträge'])
+      expect(rowNounDe({ drafts: 0, motions: 0, others: 0 }, 'nom')).toEqual(['Entwurf', 'Entwürfe'])
     })
   })
 

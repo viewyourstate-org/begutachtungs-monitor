@@ -12,6 +12,7 @@ import {
   ROUTES,
   facetControlsFor,
   facetOptionReasonsFor,
+  rowNounDe,
   OHNE_MINISTRY_REASON,
   type FilterChipKey,
   type SortKey,
@@ -438,6 +439,7 @@ const {
   listedUnreadableLaender,
   retryLaender,
   unreadableLandLaws,
+  visibleKinds,
   visibleLaws,
   visibleTotal,
   withoutDraftGap,
@@ -696,8 +698,10 @@ const fullTextQuotes = computed(() => [...hitByKey.value.values()].some((h) => h
 const countFolds = computed(() =>
   !listPending.value && countLabel.value.split(' · ').length > 2 && !countLabelHasGap(countLabel.value),
 )
+/* The rows that are no law in the noun of what they are (`rowNounDe`):
+ * „Entwürfe", „Anträge" or „Einträge" — an Antrag is no Entwurf. */
 const countSummary = computed(() => [
-  ...(visibleTotal.value || !visibleLaws.value ? [countLabelDe(visibleTotal.value, 'Entwurf', 'Entwürfe')] : []),
+  ...(visibleTotal.value || !visibleLaws.value ? [countLabelDe(visibleTotal.value, ...rowNounDe(visibleKinds.value, 'nom'))] : []),
   ...(visibleLaws.value ? [countLabelDe(visibleLaws.value, 'Gesetz', 'Gesetze')] : []),
 ].join(' · '))
 
@@ -705,10 +709,8 @@ const searchPlaceholder = computed(() => {
   /* No count while a half is on its way (12.11.2026): the number would
    * grow under the reader's cursor. */
   if (!gateData.value || listPending.value || (nothingReadable.value && !entries.value.length)) return 'Entwürfe durchsuchen …'
-  // Under „Eingebracht von" every row is a motion (`moverRowKinds`), so the words say Anträge.
-  if (appliedMovers.value) return `In ${countLabelDe(visibleTotal.value, 'Antrag', 'Anträgen')} suchen …`
   const parts = [
-    ...(visibleTotal.value || !visibleLaws.value ? [countLabelDe(visibleTotal.value, 'Entwurf', 'Entwürfen')] : []),
+    ...(visibleTotal.value || !visibleLaws.value ? [countLabelDe(visibleTotal.value, ...rowNounDe(visibleKinds.value, 'dat'))] : []),
     ...(visibleLaws.value ? [countLabelDe(visibleLaws.value, 'Gesetz', 'Gesetzen')] : []),
   ]
   return `In ${parts.join(' und ')} suchen …`

@@ -231,6 +231,22 @@ const VORLAGEN_FAILED = 'die Regierungsvorlagen ohne Entwurf sind gerade nicht a
 const vorlagenUnreadTerm = (n: number) => `${countLabelDe(n, 'Vorlage', 'Vorlagen')} ${n === 1 ? 'ist' : 'sind'} gerade nicht abrufbar`
 
 /**
+ * The noun the search field and the phone's folded count line name the
+ * list's rows that are no law by (18.12.2026): by what the rows are, never
+ * by a filter. An Antrag is no Entwurf (CLAUDE.md, „Words"), so rows that
+ * are all drafts are „Entwürfe", rows that are all motions (Initiativ- and
+ * Ausschussanträge) „Anträge", and a mix that holds motions or Vorlagen
+ * without a draft „Einträge", the word the topic sentences use for the
+ * three kinds. Laws are counted apart, as before. No rows: „Entwürfe".
+ */
+export function rowNounDe(k: { drafts: number; motions: number; others: number }, grammaticalCase: 'nom' | 'dat'): [one: string, many: string] {
+  const dat = grammaticalCase === 'dat'
+  if (k.motions && !k.drafts && !k.others) return ['Antrag', dat ? 'Anträgen' : 'Anträge']
+  if (k.motions || k.others) return ['Eintrag', dat ? 'Einträgen' : 'Einträge']
+  return ['Entwurf', dat ? 'Entwürfen' : 'Entwürfe']
+}
+
+/**
  * Whether a count line says that part of the list is missing — on its way
  * or failed (the terms above). Such a line is never folded away on a phone
  * (`/entwuerfe`, 25.11.2026): a gap is said where the count stands, not one
