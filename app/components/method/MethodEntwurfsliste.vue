@@ -63,8 +63,8 @@ const salzburgListed = computed(() => props.laender.includes('sbg'))
         kundgemacht ist. Dazwischen fehlen sie: beschlossen und noch nicht
         kundgemacht, abgelehnt, zurückgezogen, miterledigt oder mit der
         Gesetzgebungsperiode verfallen. Initiativanträge stehen in jedem Stand
-        in der Liste, sobald „Initiativantrag“ angekreuzt ist, die offenen
-        auch unter „Stellungnahme möglich“.
+        in der Liste, sobald unter „Eingebracht als“ „Initiativantrag“
+        angekreuzt ist, die offenen auch unter „Stellungnahme möglich“.
       </dd>
     </div>
     <!-- „Eingebracht von" (17.12.2026, Klubs only since 18.12.2026,
@@ -83,8 +83,8 @@ const salzburgListed = computed(() => props.laender.includes('sbg'))
         die einen Antrag der Gesetzgebungsperiode eingebracht haben. Eine
         Auswahl nimmt die Initiativanträge, die genau diese Klubs gemeinsam
         eingebracht haben, nicht die eines Teils von ihnen und nicht die, an
-        denen weitere Klubs beteiligt sind. Zeilen eines anderen angekreuzten
-        Wegs bleiben stehen. Die Auswahl gibt es nur, wo Initiativanträge
+        denen weitere Klubs beteiligt sind. Zeilen, die unter „Eingebracht
+        als“ einen anderen angekreuzten Weg nahmen, bleiben stehen. Die Auswahl gibt es nur, wo Initiativanträge
         Zeilen der Liste sind: wenn bei „Entwurf“ nichts gewählt ist. Ein
         Ministerialentwurf, dessen Text als Initiativantrag ins Parlament
         kam, steht unter einer Auswahl nicht als Entwurf; dort steht der
@@ -95,7 +95,7 @@ const salzburgListed = computed(() => props.laender.includes('sbg'))
          drawn only where it can apply, so the list says once why it is not
          elsewhere. -->
     <div v-if="laenderListed">
-      <dt>„Im Landtag eingebracht als“ gibt es nur unter „Ohne Entwurf“</dt>
+      <dt>„Eingebracht als“ gibt es nur unter „Ohne Entwurf“</dt>
       <dd>
         Ob ein Landesgesetz als Regierungsvorlage oder als Initiativantrag in
         den Landtag kam, nennt das RIS nicht für jedes Land. Die Auswahl

@@ -426,10 +426,13 @@ filters and spans, the homepage and the site search. What an entry holds, and th
   „Mit Entwurf", „Ohne Entwurf", and on a list with a Land „Ohne
   zugeordneten Entwurf" (`unzugeordnet`). The route (`?weg=`, repeated, in
   the order Regierungsvorlage, Initiativantrag, Ausschussantrag) is as what
-  the text was brought into the Nationalrat: three tick chips in one
-  labelled group, „Im Nationalrat eingebracht als" („Im Landtag …" on the
-  Länder's lists), several meaning either, none narrowing nothing, the
-  grammar of „Themen". Every value can be chosen in the list itself. A row
+  the text was brought into the Nationalrat or the Landtag: one button in
+  the grammar of „Themen" (18.12.2026, maintainer's decision; `ChoiceChips`,
+  which „Themen" draws too, `routeButtonLabelDe`), „Eingebracht als: alle",
+  „Eingebracht als: Initiativantrag", „Eingebracht als: 2 gewählt", the
+  same words on both levels, that opens the routes as tick boxes in place
+  below it; several mean either, none narrows nothing. Every value can be
+  chosen in the list itself. A row
   stands where every chosen facet matches it, and a row that lacks a
   property matches no chosen value of it: a RIS record or a Land's draft
   carries no route, a treaty no Begutachtung. One predicate per row kind
@@ -464,17 +467,20 @@ filters and spans, the homepage and the site search. What an entry holds, and th
   the Bund's list, a law norm, „Entwurf" all. What stays dashed with its
   reason is a value that stands and cannot apply for a reason of the
   data (a period the route table does not cover, chains missing, routes
-  not finished, „Ohne Entwurf" not answered; the reason in the chip's
-  `title` and its screen-reader text, no visible sentence), and two values
+  not finished, „Ohne Entwurf" not answered; a route then stands disabled
+  among the tick boxes and names its short reason after its label,
+  „Initiativantrag – nur für die XXVI. bis XXVIII. GP erfasst", the rule
+  for options), and two values
   that block each other: „Eingebracht von" beside a Ministerium or „Setzt
   EU-Recht um", and „Ministerium" under „Ohne Entwurf" or a set of
   „Eingebracht von".
 - **The panel's order:** „Zeitraum", „Art" and „Entwurf" on the first
-  line, the three that fix which rows exist; then the route's chips with
-  „Eingebracht von" after them on the same line, wrapping under them where
-  the width does not hold it, so the select reads as the route's; then
+  line, the three that fix which rows exist; then the pair „Eingebracht
+  als: …" · „Eingebracht von: …", the route's button with the Klub select
+  right after it, the route's tick boxes opening under both; then
   „Ministerium" last, on a line of its own. Measured on 18.12.2026 at
-  1,280, 1,024, 768, 390 and 320 px without horizontal overflow.
+  1,280, 1,024, 768, 390 and 320 px, closed and open, without horizontal
+  overflow.
 - **The search field and the phone's folded count line name the rows by
   what they are** (18.12.2026, `rowNounDe`): all drafts „Entwürfe", all
   motions (Initiativ- and Ausschussanträge) „Anträge", a mix that holds
@@ -498,8 +504,8 @@ filters and spans, the homepage and the site search. What an entry holds, and th
 - **A value that stands and cannot apply is disabled and names its reason
   after its label in short words** („– gerade nicht abrufbar"), since a
   greyed option without a word reads as a broken menu and a disabled
-  option gives a screen reader no tooltip; a dashed chip says it to a
-  screen reader. A link
+  option gives a screen reader no tooltip; a route among the tick boxes
+  does the same. A link
   that asks for it gets the list unfiltered by that value alone and one
   note: „„Ohne Entwurf“: gerade nicht abrufbar; die Liste ist deshalb
   nicht danach gefiltert." (`appliedViewOf`; until 18.12.2026 the whole
@@ -573,8 +579,8 @@ filters and spans, the homepage and the site search. What an entry holds, and th
     of counts per Klub would be a figure per Klub without an official
     yardstick, `framing.md`). A set collects exactly its recorded Anträge,
     no part of it and no set with other Klubs beside it. It is a property
-    of the route „Initiativantrag", in the route's line: choosing a set
-    ticks the chip, unticking the chip clears the set (`coherentMovers`, so
+    of the route „Initiativantrag", beside the route's button: choosing a
+    set ticks „Initiativantrag", unticking it clears the set (`coherentMovers`, so
     a link's `eingebracht` without the route, or beside a value of
     „Entwurf", drops). It narrows the
     Initiativanträge and nothing else: the rows of other ticked routes
@@ -1023,8 +1029,18 @@ filters and spans, the homepage and the site search. What an entry holds, and th
   Ausschüsse" as a keyword, and needed cross-rules with „Art", the status
   and „Ministerium" (which select stood under which Art, which options
   stood only under „Stellungnahme möglich", which values dropped their
-  committees). The committees' motions are the route's chip
-  „Ausschussantrag"; the select holds Klubs only.
+  committees). The committees' motions are the route „Ausschussantrag";
+  the select holds Klubs only.
+- **The route as a legend and three chips** (built 18.12.2026 and
+  replaced the same day; maintainer): „Im Nationalrat eingebracht als"
+  („Im Landtag …") before „Regierungsvorlage", „Initiativantrag",
+  „Ausschussantrag". The maintainer did not want the label text on the
+  page.
+- **The route as bare chips, without a label** (considered the same day):
+  a chip „Regierungsvorlage" would stand right under the station tab
+  „Regierungsvorlage", one word for two things (the tab says where a
+  draft stands now, the chip how a text came in). A button that names its
+  own question, as every other control of the panel does, solves both.
 
 - **A semicolon between a draft's topics wherever a label carries a comma**
   (built and dropped 03.12.2026): correct typography, but heavier than the
