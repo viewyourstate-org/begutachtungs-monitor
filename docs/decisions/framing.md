@@ -91,13 +91,15 @@ and copy everywhere. What an entry holds, and the other areas:
   a ministry or a coalition: a ministry is no party, the Begutachtung's
   sources name none, and in Oberösterreich and Niederösterreich every larger
   party sits in the Landesregierung (Proporz). One exception (17.12.2026,
-  maintainer's decision): the Bund's governing Klubs per period
-  (`shared/utils/governingKlubs.ts`) choose which recorded set of movers
-  one option of the list's „Eingebracht von" and `/bund`'s open motions
-  collect, exactly their set and no part of it (18.12.2026), labelled with
-  the Klubs' names alone; every row still names the
-  Klubs Parliament records for its movers, so nothing is attributed by the
-  coalition (`lists.md`, „Eingebracht von"). „Blocking" is still not
+  maintainer's decision; narrowed 18.12.2026): the Bund's governing Klubs
+  per period (`shared/utils/governingKlubs.ts`) choose only which recorded
+  set of movers `/bund`'s block of open motions collects and its link sets
+  in the list's „Eingebracht von", exactly their set and no part of it,
+  named by the Klubs' names alone. The list's select knows no government:
+  it offers every recorded set by name, none first (18.12.2026, maintainer's
+  decision). Every row still names the Klubs Parliament records for its
+  movers, so nothing is attributed by the coalition (`lists.md`,
+  „Eingebracht von"). „Blocking" is still not
   observable, so nothing about a draft without a Vorlage is booked to a
   Klub. An act the source records as a group's stands by the Klub: the
   movers of a motion are „ÖVP, SPÖ und NEOS", not three people. An act it
@@ -758,8 +760,9 @@ names its remainder; each yardstick was read at its source that day.
   bar links the list that holds the laws „ohne Begutachtung" and those with
   „Ausschussbegutachtung", whose count line prints each apart (maintainer,
   29.11.2026). Rejected the same day: the two counts as links (a blue number
-  did not say where it led), and a filter per class (the select „Art" sorts
-  by kind of item and would gain a second axis, `docs/decisions/lists.md`).
+  did not say where it led), and a filter per class (the list's filters
+  ask what a row is, whether a draft preceded it and its route, never its
+  class at `/zahlen`; `docs/decisions/lists.md`).
   „Mit Begutachtung" stands in the list as drafts, not laws, and the budget
   laws and „nicht feststellbar" are rows under „Alle Arten" only (since
   10.12.2026, `lists.md`), mixed with every other row, so nothing links
@@ -855,9 +858,9 @@ names its remainder; each yardstick was read at its source that day.
   The reason that fell: „the sources carry no party" — Parliament's records
   name the Klub at every act of its own (rule „A Klub is named where the
   source names it"). Since 17.12.2026 the government chooses which recorded
-  set of movers one option of „Eingebracht von" and `/bund`'s preview
-  collect (`lists.md`, „Eingebracht von"), the exception named in „A Klub is
-  named where the source names it"; what stays rejected is attributing an
+  set of movers `/bund`'s block of open motions collects and its link sets
+  (the list's own option for it went on 18.12.2026; `lists.md`, „Eingebracht
+  von"), the exception named in „A Klub is named where the source names it"; what stays rejected is attributing an
   act or a figure to a Klub because it governs.
 - **A tally of each Klub's votes over a period.** No official body set a
   yardstick for it; opposition Klubs would read as obstructing and

@@ -487,9 +487,10 @@ areas: `docs/decisions.md`.
   `/api/antraege` reads, not before them, within 8 s. The sort „Meiste Stellungnahmen" ranks every row with a count,
   the Ministerialentwürfe, the open Vorlagen and the Anträge
   (`rankedStatementCount`).
-- **Every Initiativantrag is a row of „Alle Initiativanträge"**
-  (`/api/antraege`, outside „Alle Arten"), and the open ones are rows under
-  „Stellungnahme möglich" with „Alle Arten" too (16.11.2026, maintainer's
+- **Every Initiativantrag is a row where the route „Initiativantrag" is
+  ticked** (`/api/antraege`; the option „Alle Initiativanträge" until
+  18.12.2026, outside the default list), and the open ones are rows under
+  „Stellungnahme möglich" with nothing chosen too (16.11.2026, maintainer's
   decision, `antragRowsOf`): that status holds every item one can file on,
   and `/bund`'s „Stellung nehmen" leads there, a list per tab. An
   open Antrag sorts as an open Vorlage, by its Einlangen, never ahead for
@@ -507,7 +508,8 @@ areas: `docs/decisions.md`.
   While any is unread, the door says no zero. A Miterledigung („Miterledigt mit Bericht
   565 d.B.") is its own outcome on every page and row, never „ohne
   Beschluss". Since 17.12.2026 a row names its movers by the Klubs
-  Parliament records, and the Bund's list filters by them, without counts
+  Parliament records, and the Bund's list filters the Initiativanträge by
+  them (Klubs only since 18.12.2026), without counts
   (`lists.md`, „Eingebracht von"; until then no club in the rows and no
   club filter). Counts
   by Klub stand only on `/zahlen`, for the laws on Antrag, one row per

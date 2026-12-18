@@ -30,10 +30,11 @@ const salzburgListed = computed(() => props.laender.includes('sbg'))
 <template>
   <dl>
     <!-- The Bund's laws no draft's row holds (10.12.2026, `others`): rows
-         under „Alle Arten", so that every law with a page is found in the
-         list; the one gap is said here. -->
+         wherever „Entwurf" holds all (18.12.2026; under „Alle Arten" until
+         then), so that every law with a page is found in the list; the one
+         gap is said here. -->
     <div v-if="bund">
-      <dt>Budgetgesetze und „Begutachtung nicht feststellbar“ stehen nur unter „Alle Arten“</dt>
+      <dt>Budgetgesetze und „Begutachtung nicht feststellbar“ stehen nicht unter „Ohne Entwurf“</dt>
       <dd>
         Budgetgesetze entstehen im Budgetverfahren. Bei einem Gesetz mit
         „Begutachtung nicht feststellbar“
@@ -62,14 +63,14 @@ const salzburgListed = computed(() => props.laender.includes('sbg'))
         kundgemacht ist. Dazwischen fehlen sie: beschlossen und noch nicht
         kundgemacht, abgelehnt, zurückgezogen, miterledigt oder mit der
         Gesetzgebungsperiode verfallen. Initiativanträge stehen in jedem Stand
-        unter „Alle Initiativanträge“, die offenen auch unter „Stellungnahme
-        möglich“.
+        in der Liste, sobald „Initiativantrag“ angekreuzt ist, die offenen
+        auch unter „Stellungnahme möglich“.
       </dd>
     </div>
-    <!-- „Eingebracht von" (17.12.2026, `app/utils/movers.ts`): where the
-         Klubs come from, what the governing Klubs' option collects (exactly
-         their set, 18.12.2026) and by which period's government, its source,
-         and what no option holds. -->
+    <!-- „Eingebracht von" (17.12.2026, Klubs only since 18.12.2026,
+         `app/utils/movers.ts`): where the Klubs come from, what a set
+         collects, and where a draft carried by an Antrag stands. The
+         government's table is `/bund`'s alone and is not named here. -->
     <div v-if="bund">
       <dt>Wer einen Antrag eingebracht hat, steht so, wie das Parlament es verzeichnet</dt>
       <dd>
@@ -80,17 +81,12 @@ const salzburgListed = computed(() => props.laender.includes('sbg'))
         er den Ausschuss; für ihn verzeichnet das Parlament keine Klubs.
         Unter „Eingebracht von“ steht jeder Klub und jede Gruppe von Klubs,
         die einen Antrag der Gesetzgebungsperiode eingebracht haben. Eine
-        Auswahl nennt die Klubs der Parteien, die zuletzt in der
-        Gesetzgebungsperiode die Bundesregierung gebildet haben (laut
-        Bundeskanzleramt, „Regierungen seit 1945“); sie nimmt die Anträge,
-        die genau diese Klubs gemeinsam eingebracht haben, nicht die eines
-        oder zweier von ihnen und nicht die, an denen weitere Klubs beteiligt
-        sind, und das für jeden Antrag der Periode, auch aus der Zeit vor
-        dieser Regierung. Ein
-        Ministerialentwurf, dessen Text als
-        Antrag ins Parlament kam, steht unter keiner Auswahl von
-        „Eingebracht von“; seine Zeile nennt den Antrag, und der Antrag
-        selbst steht unter seinen Klubs.
+        Auswahl nimmt die Initiativanträge, die genau diese Klubs gemeinsam
+        eingebracht haben, nicht die eines Teils von ihnen und nicht die, an
+        denen weitere Klubs beteiligt sind. Zeilen eines anderen angekreuzten
+        Wegs bleiben stehen. Ein Ministerialentwurf, dessen Text als
+        Initiativantrag ins Parlament kam, steht unter einer Auswahl nicht
+        als Entwurf; dort steht der Antrag selbst, unter seinen Klubs.
       </dd>
     </div>
     <div>

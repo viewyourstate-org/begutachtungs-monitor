@@ -365,7 +365,7 @@ filters and spans, the homepage and the site search. What an entry holds, and th
   same topics (`homeTopicRedirect`). A `?quellen=` on the homepage is
   ignored: it narrowed the Länder's box, whose rows stand on `/laender`.
 
-## „Ohne Entwurf" and the select „Art"
+## „Ohne Entwurf", „Art" and the route
 
 - **Every law gets a page; no row links out.** A Land's law without a joined
   draft is a row of the Länder list by default, its page built from RIS; a
@@ -416,195 +416,161 @@ filters and spans, the homepage and the site search. What an entry holds, and th
   Land, „Ohne Begutachtung" false for the Ausschussbegutachtung rows. The
   precise claim stays on the row. A Land of the list that cannot answer is
   named above the rows: under it its laws are not shown.
-- **One select „Art", in the path graphic's words** (14.11.2026,
-  `ART_CHOICES`): „Alle Arten"; „Mit Entwurf": Gesetzes-, Verordnungs-,
-  Andere Entwürfe (the last only while the view holds one); „Ohne Entwurf":
-  Alle ohne Entwurf, Regierungsvorlagen ohne Entwurf, Initiativanträge ohne
-  Entwurf, Landesgesetze ohne zugeordneten Entwurf (the last only on a
-  list of the Länder). „Gesetzesentwürfe" holds drafts only. URL: `art` +
-  `begutachtung=ohne`, with `art=andere` and
-  `begutachtung=ohne&art=landesgesetz`; a mismatched pair drops. „Alle ohne
-  Entwurf" keeps the meaning of Bund and Salzburg's „ohne Begutachtung" and
-  is therefore smaller than its group: the Landesgesetze option takes every
-  Land's law the count line calls „ohne zugeordneten Entwurf", which claims
+- **Three questions, three controls: „Art", „Entwurf" and the route**
+  (18.12.2026, maintainer's decision; `ArtView`, `FACETS_DE`,
+  `facetControlsFor` in `app/utils/draftFilters.ts`). „Art" (`?norm=`) is
+  the kind of norm a row is about: „Alle Arten", „Gesetze", „Verordnungen",
+  „Staatsverträge", „Andere" (the RIS kind `unbestimmt`, offered only while
+  the view holds one or it is chosen). „Entwurf" (`?begutachtung=`) is
+  whether a draft went through a Begutachtung: „Mit und ohne Entwurf",
+  „Mit Entwurf", „Ohne Entwurf", and on a list with a Land „Ohne
+  zugeordneten Entwurf" (`unzugeordnet`). The route (`?weg=`, repeated, in
+  the order Regierungsvorlage, Initiativantrag, Ausschussantrag) is as what
+  the text was brought into the Nationalrat: three tick chips in one
+  labelled group, „Im Nationalrat eingebracht als" („Im Landtag …" on the
+  Länder's lists), several meaning either, none narrowing nothing, the
+  grammar of „Themen". Every value can be chosen in the list itself. A row
+  stands where every chosen facet matches it, and a row that lacks a
+  property matches no chosen value of it: a RIS record or a Land's draft
+  carries no route, a treaty no Begutachtung. One predicate per row kind
+  on the three facets (`viewAdmitsDraft`, `viewAdmitsMinisterialentwurf`,
+  `viewAdmitsOpenVorlage`, `viewAdmitsBundLaw`, `viewAdmitsLandLaw`,
+  `antragRowsOf`, `treatyRowsOf`), and no hidden table of combined cells.
+  With nothing chosen the list holds what „Alle Arten" held: the closed
+  Initiativanträge and the treaties stand only once their chip or norm is
+  chosen, as before (a later decision of the maintainer's). Under a norm
+  that is no law „Entwurf" and the route stand disabled („nur für
+  Gesetze") and their values drop, from the state and the address. Where
+  the Initiativanträge are rows (their chip ticked with „Entwurf" all, or
+  „Stellungnahme möglich" with nothing chosen) a law that came as one is
+  no row: its Antrag stands for it. „Ohne Entwurf" keeps the meaning of
+  the Bund's and Salzburg's „ohne Begutachtung"; „Ohne zugeordneten
+  Entwurf" takes every Land's law the count line calls so, which claims
   nothing about a Begutachtung, and never a plain „Landesgesetz" before the
-  register's reach (those are counted in a note).
-- **An option that cannot apply stands disabled and names its reason after
+  register's reach (those are counted in a note). „Gesetze" with „Mit
+  Entwurf" holds drafts only; „Gesetze" alone every law row.
+- **Every old address is the view it meant** (`viewOfOldAddress`): `art`
+  and the pair with `begutachtung=ohne` are translated when the page reads
+  its query, and the address is rewritten to the new parameters. A
+  mismatched pair reads as the old select read it (a draft kind beside
+  `ohne` is „Ohne Entwurf", an Art of „Ohne Entwurf" alone nothing).
+  `tests/draftFacetsOracle.test.ts` froze what each of the fifteen old
+  addresses answered for every row kind before the select was split; the
+  new predicates give the same answers on the translated view, apart from
+  four differences listed there with their reasons (a Land's law under the
+  Bund-only „Alle Initiativanträge"; the Vorlagen not asked for where „Ohne
+  Entwurf" steps back and the route stays; the gap sentence under „Alle",
+  next entry but one). Every link the site builds writes the new
+  parameters and lands on the view it landed on.
+- **A value that cannot apply stands disabled and names its reason after
   its label in short words** („– gerade nicht abrufbar"), since a greyed
   option without a word reads as a broken menu and a disabled option gives
-  a screen reader no tooltip; a link that asks for it gets „Alle Arten" and
-  one note naming the long reason. An option's availability is known before
-  it is chosen: what the page's sources alone rule out (no Bund and no
-  Salzburg, no Land, no Bund for „Andere") is disabled on the first render,
-  server-side too; what only an answer can tell (the Bund's laws, else
-  Salzburg's) is asked for under every option, the four draft options
-  included, and stays enabled until the answer says otherwise — unknown is
-  not unavailable. An answer the page will ask again for (`pending`, or
-  `unread` while its retries last; for Salzburg statements still being
-  read) is unknown too: the options stay enabled and the list says „noch
-  geladen" under them; only the answer after the last retry disables. A
-  Land's law whose „ohne Begutachtung" could not be read (`unread`, or
-  `pending` after the last retry) is not dropped from the group's options
-  in silence: the list counts it per Land in one „Gerade nicht abrufbar"
-  sentence (`ohneUnreadCounts`). Under a draft option those answers are
-  never shown, counted or announced, and the open Vorlagen, which decide
-  nothing, are not fetched (`withoutDraftRequests`).
-- **„Alle mit Entwurf" is exactly its group's sum** (`begutachtung=mit`,
-  first of „Mit Entwurf"): every draft, no row without one; beside a draft
-  kind the parameter drops. „Gesetzesentwürfe, als Initiativantrag
-  eingebracht" (`art=als-antrag`, after „Gesetzesentwürfe") is not part of
-  that sum but a subset of both: the Bund's Ministerialentwürfe whose row
-  says „als Initiativantrag …" (`antragRouteCitation`, the row's own
-  condition). It is the list's one filter on an inferred fact (the wording
-  match of `motionPath.ts`, plus the stated successor of a Beschluss not
-  promulgated), and its rows state the route themselves; outside the
-  periods the table covers, or without the chains, it stands disabled with
-  its reason, never as an empty list. „Gesetzesentwürfe, als
-  Ausschussantrag eingebracht" (`art=als-ausschussantrag`, 04.12.2026,
-  maintainer's decision: a row and an option of its own) is its sibling for
-  the committee's own motion (`committeeRouteCitation`), the same kind of
-  subset; it is matched live for the running period only, so another period
-  disables it („nur für die laufende GP erfasst"). The two never share a
-  row, and „als Initiativantrag" stays true to its name. Where the rows'
-  chains were built before the live match finished (`/api/drafts`'
-  `routesCheckedThrough`, for up to ten minutes after a cold start), a row
-  may still lack its route: both options then stand disabled as „wird
-  gerade eingelesen" (`routeRowsReason`), never as „0 Gesetzesentwürfe".
+  a screen reader no tooltip; a disabled chip says it to a screen reader
+  and in one line of text under the chips (`routeReasonsLineDe`). A link
+  that asks for it gets the list unfiltered by that value alone and one
+  note: „„Ohne Entwurf“: gerade nicht abrufbar; die Liste ist deshalb
+  nicht danach gefiltert." (`appliedViewOf`; until 18.12.2026 the whole
+  choice fell back to „Alle Arten"). Each value carries the reason it had
+  as an option: „Ohne Entwurf" the Bund's laws' answer, else Salzburg's,
+  and from the sources alone neither the Bund nor Salzburg; „Ohne
+  zugeordneten Entwurf" no Land; „Andere" and „Staatsverträge" no Bund.
+  The route's reasons follow the value of „Entwurf" that applies: under
+  „Mit Entwurf" a chip filters Ministerialentwürfe by their route, so the
+  Initiativantrag carries the route table's periods, the Ausschussantrag
+  the running period, both the chains and the live match („wird gerade
+  eingelesen" while `routesCheckedThrough` names a day), and the
+  Regierungsvorlage the chains alone. On a list of the Länder a Land's law
+  carries its route only as RIS states it, which Salzburg and Oberösterreich
+  (to 2024) link, Burgenland and Vorarlberg number, Wien gives for an
+  Initiativantrag only, Steiermark writes into its Materialien and Kärnten
+  gives for eight laws of 2023 (`routeOf`): the chips „Regierungsvorlage" and
+  „Initiativantrag" apply only under „Ohne Entwurf", where Salzburg's
+  evidenced laws stand, today's reach („nur mit „Ohne Entwurf“"); the
+  Ausschussantrag never („nur für Gesetze des Bundes"). An availability is
+  known before the value is chosen: what the sources rule out is disabled
+  on the first render, server-side too; what only an answer can tell is
+  asked for under every view and stays enabled until the answer says
+  otherwise — unknown is not unavailable, nor is an answer the page will
+  ask again for. A Land's law whose „ohne Begutachtung" could not be read
+  is counted per Land in one „Gerade nicht abrufbar" sentence
+  (`ohneUnreadCounts`). Under „Mit Entwurf" and the norms that are no law
+  those answers are never shown, counted or announced, and the open
+  Vorlagen, which decide nothing, are not fetched (`withoutDraftRequests`).
+- **A ticked route that claims every Regierungsvorlage or every
+  Ausschussantrag says what it lacks under „Alle" too** (18.12.2026,
+  `withoutDraftGapDe`): those without a draft are rows only while a
+  Stellungnahme is possible and once their law is kundgemacht, so where
+  their chip is ticked outside „Mit Entwurf" and „Stellungnahme möglich"
+  the „Nicht im Monitor" sentence stands under the tab „Alle" as under
+  „Regierungsvorlage" and „Parlament"; else the view would show a part as
+  the whole.
+- **A draft's route is the row's own condition.** Under „Mit Entwurf" the
+  chip „Initiativantrag" holds the Bund's Ministerialentwürfe whose row
+  says „als Initiativantrag …" (`antragRouteCitation`), the list's one
+  filter on an inferred fact (the wording match of `motionPath.ts`, plus
+  the stated successor of a Beschluss not promulgated), whose rows state
+  the route themselves; „Ausschussantrag" those whose row names the
+  committee's own motion (`committeeRouteCitation`, 04.12.2026), matched
+  live for the running period only; „Regierungsvorlage" those whose chain
+  links one. A draft can carry two (2/ME: its Vorlage was decided, 416/A
+  brought the text to the Bundesgesetzblatt; `routesOfMinisterialentwurf`).
 
 ## „Eingebracht von"
 
 - **A motion's row names who brought it in, as Parliament records it; the
-  Bund's list filters by it** (17.12.2026, maintainer's decision;
-  `app/utils/movers.ts`). Readers are to see which Initiativanträge and
-  committees' motions are open now and who brought them in: an Antrag can
-  carry content past the Begutachtung, which often arrives later in
-  committee (an Abänderungsantrag, a motion under § 27 GOG-NR). Until then
-  the rows named no mover and the list had no such filter (the rule stood
-  in `parliament.md`).
+  Bund's list filters the Initiativanträge by it** (17.12.2026,
+  maintainer's decision; Klubs only since 18.12.2026; `app/utils/movers.ts`).
   - **What a row says.** An Initiativantrag names its movers by the set of
     Klubs list 101 appends to its Betreff („ORF-Gesetz, Änderung (ÖVP,
     SPÖ, NEOS)", `clubsOfBetreff`, `AntragRow.moverClubs`), as `/zahlen`'s
     fold of laws says it: „eingebracht von NEOS, ÖVP und SPÖ"
-    (`moversNoteDe`, German collation). The suffix stays off the title,
-    which the match against list 81 needs. Measured that day against the
-    records' „Eingebracht von" (`moverClubsOf`, the set `/zahlen` groups
-    by), over the caches of 14.11.2026: the same set on 183 of 183 Anträge
-    of GP XXVIII and 895 of 895 of XXVII. An Antrag whose Betreff names no
-    Klubs names none and stands under no option; one „Nicht lesbar"
-    sentence counts it (`antragMoversGapDe`; none that day), above the
-    rows of the Bund's list only, where the select stands and can be
-    chosen, and over the Anträge the view holds under its other filters
-    (branch review, 17.12.2026: in `antragGapNotes` it had stood on
-    `/bund`'s previews too, which have no such select, and counted the
-    whole period, closed Anträge included). A committee's
-    motion names its committee as its record's description does,
-    „eingebracht vom Verfassungsausschuss" (`committeeOfDescription`, the
-    detail page's byline), else „eingebracht von einem Ausschuss", never a
-    Klub: Parliament records none for it. Of the six open that day, five
-    named the committee as read and one wrote „des Ausschuss für Verkehr und
-    Mobilität" (755 d.B.), which the reader takes as meant. The words
-    stand where a draft names its Ministerium, as a token of the identity
-    line (`EntryView.movers`).
-  - **The select** sits in the panel after „Ministerium", the Bund's list
-    only (`?eingebracht=`). Its options: „Eingebracht von: alle"; the
-    governing Klubs' set by their names alone, „NEOS, ÖVP und SPÖ", which
-    collects exactly that recorded set (maintainer 18.12.2026; until then
-    every set within them, „(auch einzeln oder zu zweit)"); the same „…
-    und Ausschüsse" (`koalition-ausschuesse`, a keyword so that the link
-    follows the government in office), the value `/bund`'s preview links;
-    every other set of Klubs the period's Anträge record, by name in German
-    collation, never by size; „Ausschüsse". No count beside an option: a
-    row of counts per Klub side by side would be a figure per Klub without
-    an official yardstick (`framing.md`). The list's count line stays,
-    each kind in its own term („22 Initiativanträge · 6 Ausschussanträge",
-    `moversCountLabel`), under a single Klub's option too (maintainer
-    18.12.2026): it counts the list's own rows, one set at a time, and
-    sets none beside another (`framing.md`, „Across a period"). Where it stands (maintainer, 18.12.2026, `filterSelectsOf`): under
-    „Alle Arten" beside „Ministerium", in every state, and under „Alle
-    Initiativanträge" in the Ministerium's place; under every other Art
-    only „Ministerium" stands, its rows being drafts and laws. Under „Alle
-    Arten" a value of either narrows the list to its kind: a set of Klubs
-    turns the rows into that set's Anträge in the state chosen (under
-    „Alle" 65 of NEOS, ÖVP and SPÖ that day), a Ministerium into drafts,
-    and the other select stands disabled with its reason („Anträge sind
-    keinem Ministerium zugeordnet") and keeps its value (`TokenSelect`).
-    A select that does not stand drops its value, from the list and the
-    address, as „Ohne Entwurf" drops the Ministerium (`coherentFilters`):
-    a filter the reader cannot see would cut the rows unseen. Until then
-    the select stood everywhere and was usable only under „Stellungnahme
-    möglich" and „Alle Initiativanträge", disabled elsewhere with „nur mit
-    „Stellungnahme möglich“ oder unter „Alle Initiativanträge“"; and the
-    reader had to find the one view where it worked. Under „Alle
-    Initiativanträge" the committees' options do not stand at all
-    (`moverCommitteesOfferedUnder`; maintainer: offered there, disabled,
-    they mixed two kinds), and a link's value keeps its Klubs and drops
-    its committees (`moverWithoutCommittees`: „… und Ausschüsse" becomes the
-    governing set, „Ausschüsse" nothing). Under „Alle Arten" they stand,
-    usable under „Stellungnahme möglich" only: the monitor reads the open
-    committees' motions alone, so in another state they would be a part
-    shown as the whole (`moverCommitteesReason`, „nur mit „Stellungnahme
-    möglich“"). An option that cannot apply (those, the governing Klubs for
-    a period not configured) stands disabled with its reason, and a link
-    that asks for it gets the list unfiltered and one note, the select
-    „Art"'s rule: „„Ausschüsse“: nur mit „Stellungnahme möglich“; die Liste
-    ist deshalb nicht danach gefiltert." It says that the list is not cut,
-    never what it shows instead („die Liste zeigt deshalb alle, die etwas
-    eingebracht haben" until the branch review). Under a
-    value the list holds motions alone, so the full text does not run
-    (`fullTextAppliesTo`; its hits are drafts and Vorlagen and carry no
-    mover) and the list says that only the titles were searched; the
-    search field counts „Anträge"; the sentences under a topic count the
-    motions and no draft, and the topic scope sentence does not stand:
-    every motion carries topics. A Ministerialentwurf whose text came as
-    an Antrag stands under no option: its row names the Antrag
-    (`MethodEntwurfsliste`). The Antrag itself stands under its Klubs:
-    the rule that keeps an Antrag a draft's row names from standing twice
-    applies only where that draft's row stands, which under a value it
-    does not (`meNamingAntraege`; until 18.12.2026 416/A, the Antrag that
-    carried 2/ME's text, stood in neither, and `/bund`'s preview left such
-    an Antrag out the same way).
-  - **The governing Klubs are configuration per period**
-    (`shared/utils/governingKlubs.ts`, from the Bundeskanzleramt's
-    „Regierungen seit 1945", read that day): XXVII GRÜNE and ÖVP from
-    07.01.2020 (Bierlein before), XXVIII GRÜNE and ÖVP to 02.03.2025,
-    NEOS, ÖVP and SPÖ from 03.03.2025. Used only to choose which recorded
-    sets the option and the preview collect, never to attribute an act: a
-    row names the Klubs of its movers, never a government. Which period's:
-    the one chosen in „Zeitraum", else the one the Anträge answered for,
-    else the calendar's running one (`governingGpOf`), on the list and on
-    `/bund` alike. Until the branch review the list took the period from
-    the drafts' answers only, which come late: a link from `/bund` stood
-    unfiltered under „für diese Gesetzgebungsperiode nicht hinterlegt"
-    until they came, and for good where they failed. The option
-    takes the period's last government for every Antrag of the period,
-    whatever its Einlangen, and collects exactly its recorded set
-    (maintainer 18.12.2026). Measured on the running period on 17.12.2026
-    (`/api/antraege`, 196 Anträge, 114 open): 65 moved by exactly NEOS,
-    ÖVP and SPÖ, 19 of them open; 3 by part of them (4/A ÖVP, 21/A and
-    22/A SPÖ), all from before 03.03.2025, when that government took
-    office, which the subset rule had collected; 10 by them with other
-    Klubs. Rejected: the subset rule, which added only those three; a cut
-    by Einlangen, which loses 71/A to 76/A, moved by exactly the three on
-    26.02.2025, five days before the government took office, and would
-    need an option labelled with two sets and two spans.
-  - **`/bund` shows them as one list** in „Stellung nehmen", after
-    „Parlament": „Offene Anträge von NEOS, ÖVP und SPÖ und der Ausschüsse"
-    (the Klubs from the configuration), its first rows in the list's order
-    and the link „Alle offenen Anträge →" to the list with
-    `status=open&eingebracht=koalition-ausschuesse` (`openMotionsPreview`,
-    the Parliament stations' states). The heading and the note name the
-    Klubs and say what the rows are, never why they matter. Where the
-    configuration holds no Klubs for the running period, the block stays:
-    „Offene Anträge der Ausschüsse", its link the list's „Ausschüsse", and
-    one sentence first, „Nicht im Monitor: welche Klubs in dieser
-    Gesetzgebungsperiode die Bundesregierung bilden; ihre Initiativanträge
-    stehen deshalb nicht hier." (until the branch review the block
-    vanished). `tests/movers.test.ts` fails once the running period has no
-    entry, so the table is extended before a reader sees that sentence.
-    Rejected: two
-    links under one box (nothing stands under a box, `ui.md`), and the
-    committees' motions under the Klubs' option (its label names Klubs
-    only).
+    (`moversNoteDe`, German collation). Measured 17.12.2026 against the
+    records' „Eingebracht von" (`moverClubsOf`), over the caches of
+    14.11.2026: the same set on 183 of 183 Anträge of GP XXVIII and 895 of
+    895 of XXVII. An Antrag whose Betreff names no Klubs stands under no
+    set; one „Nicht lesbar" sentence counts it (`antragMoversGapDe`), on
+    the Bund's list only. A committee's motion names its committee as its
+    record does, „eingebracht vom Verfassungsausschuss", else „eingebracht
+    von einem Ausschuss", never a Klub: Parliament records none for it
+    (755 d.B. wrote „des Ausschuss für Verkehr und Mobilität", read as
+    meant). The words stand where a draft names its Ministerium
+    (`EntryView.movers`).
+  - **The select holds Klubs only** (maintainer, 18.12.2026): „Eingebracht
+    von: alle" and every set of Klubs the period's Anträge record, by name
+    in German collation, never by size, no count beside an option (a row
+    of counts per Klub would be a figure per Klub without an official
+    yardstick, `framing.md`). A set collects exactly its recorded Anträge,
+    no part of it and no set with other Klubs beside it. It is a property
+    of the route „Initiativantrag", in the route's line: choosing a set
+    ticks the chip, unticking the chip clears the set (`coherentMovers`, so
+    a link's `eingebracht` without the route drops). It narrows the
+    Initiativanträge and nothing else: the rows of other ticked routes
+    stay, so `weg=initiativantrag&weg=ausschussantrag&eingebracht=NEOS,ÖVP,SPÖ`
+    is the three Klubs' Initiativanträge and every committee's motion. Under
+    a set the Antrag stands for a draft whose text it carried
+    (`meNamingAntraege`: 416/A, not 2/ME's row). It stands disabled beside a
+    Ministerium or „Setzt EU-Recht um", which no Antrag carries, and under a
+    value of „Entwurf", under which the Anträge are no rows of their own;
+    „Ministerium" stands disabled while a set applies („Anträge sind keinem
+    Ministerium zugeordnet"). No other rule ties it to another control. The
+    full text does not run under a set: the Anträge are not in RIS.
+  - **The governing Klubs are `/bund`'s alone** (`shared/utils/governingKlubs.ts`,
+    from the Bundeskanzleramt's „Regierungen seit 1945", read 17.12.2026):
+    XXVII GRÜNE and ÖVP from 07.01.2020, XXVIII GRÜNE and ÖVP to 02.03.2025,
+    NEOS, ÖVP and SPÖ from 03.03.2025. They choose only which set `/bund`'s
+    block „Offene Anträge von NEOS, ÖVP und SPÖ und der Ausschüsse" collects
+    and its link sets: `status=open&weg=initiativantrag&weg=ausschussantrag&eingebracht=<their set>`,
+    the period's last government for every Antrag of the period (measured
+    17.12.2026: 65 of exactly NEOS, ÖVP and SPÖ, 3 of part of them, all
+    before 03.03.2025, 10 with other Klubs). The block's rows are the first
+    rows of that list, by the list's steps (`openMotionsPreview`, the drafts
+    a committee's motion carries included). Where the table holds no Klubs
+    for the running period, the block keeps the committees' motions,
+    links `status=open&weg=ausschussantrag` and says first „Nicht im
+    Monitor: welche Klubs in dieser Gesetzgebungsperiode die
+    Bundesregierung bilden; ihre Initiativanträge stehen deshalb nicht
+    hier."; `tests/movers.test.ts` fails once the running period has no
+    entry.
 
 ## The span select
 
@@ -993,6 +959,26 @@ filters and spans, the homepage and the site search. What an entry holds, and th
     may show the groups' counts as links, with Enter opening the page.
 
 ## Rejected alternatives
+
+- **One select „Art" for kind, draft and route** (14.11. to 18.12.2026,
+  replaced by three controls; maintainer). It held fourteen options in
+  three groups: a table flattened into a list, crossing whether a draft
+  went through a Begutachtung with how the text reached the Nationalrat and
+  with the kind of norm. „Initiativantrag" stood in three options with
+  three row sets („Gesetzesentwürfe, als Initiativantrag eingebracht",
+  „Initiativanträge ohne Entwurf", „Alle Initiativanträge"); several
+  options held seven rows or fewer; the group „Im Nationalrat" was the
+  leftover of what fitted neither „Mit" nor „Ohne Entwurf"; and the
+  combinations it had no option for (all Gesetze, every Regierungsvorlage,
+  two routes) could not be chosen at all.
+- **A select „Eingebracht von" of Klubs and „Ausschüsse" together**
+  (17. to 18.12.2026, never shipped; maintainer). It mixed movers with a
+  kind of motion, offered the governing Klubs first and „… und
+  Ausschüsse" as a keyword, and needed cross-rules with „Art", the status
+  and „Ministerium" (which select stood under which Art, which options
+  stood only under „Stellungnahme möglich", which values dropped their
+  committees). The committees' motions are the route's chip
+  „Ausschussantrag"; the select holds Klubs only.
 
 - **A semicolon between a draft's topics wherever a label carries a comma**
   (built and dropped 03.12.2026): correct typography, but heavier than the

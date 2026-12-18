@@ -70,7 +70,7 @@ entry by its bold title finds it with `grep -rn "X" docs/decisions/`.
 | Foundations | `foundations.md`; the prose pages and the monitor's own texts in `legal.md` |
 | Privacy | `legal.md` |
 | Framing and what the page may claim | `framing.md`; the station tabs and the homepage in `lists.md` |
-| Ohne Begutachtung | `parliament.md`; Salzburg, the other Länder and what a Land law changed in `laender.md`; the select „Art" in `lists.md`; Erläuterungen read from a PDF in `comparison.md` |
+| Ohne Begutachtung | `parliament.md`; Salzburg, the other Länder and what a Land law changed in `laender.md`; „Art", „Entwurf" and the route in `lists.md`; Erläuterungen read from a PDF in `comparison.md` |
 | Joins | `parliament.md` |
 | Comparisons | `comparison.md` |
 | The consolidated reading (Lesefassung) and the annex | `lesefassung.md`, `annex.md`, `draft-check.md`; the reviewer attack in the `harness-round` skill |
