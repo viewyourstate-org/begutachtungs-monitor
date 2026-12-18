@@ -57,7 +57,7 @@ import type {
 } from '#shared/types'
 import { aliasesFor } from '#shared/utils/draftAliases'
 import { draftFristStart } from '#shared/utils/fristStart'
-import { chainStationDate, isLandLaw, searchVorlageKey, type DraftListRow } from '#shared/utils/draftOrder'
+import { antragRowKey, chainStationDate, federalLawRowKey, isLandLaw, searchVorlageKey, type DraftListRow } from '#shared/utils/draftOrder'
 import { draftStationLabel, type StationLevel } from '#shared/utils/draftStations'
 import { type DeadlineTone, deadlineTone, fristLevelDe, isNewArrival, isWithinNewWindow } from './deadlines'
 import { bgblShort, formatDateDe, formatDateWeekdayDe, fristEndedDe, fristLabel, todayIso } from '#shared/utils/format'
@@ -851,7 +851,7 @@ const LAW_NOTE_DE: Record<FederalLaw['consultation'], string> = {
  */
 export function viewOfLaw(law: FederalLaw): EntryView {
   return {
-    key: `law-${law.bgblNumber}`,
+    key: federalLawRowKey(law),
     ...lawRowIdentity(law),
     // The row's class (10.11.2026): one note per row, never two.
     note: LAW_NOTE_DE[law.consultation],
@@ -916,7 +916,7 @@ const ANTRAG_STATE_DE: Record<Exclude<AntragState, 'promulgated'>, string> = {
 }
 
 /**
- * An Initiativantrag under „Alle Initiativanträge" (14.11.2026). Zone 2
+ * An Initiativantrag (14.11.2026; a row of the default list since 18.12.2026, carrying the class of the law it became, `joinAntragLaws`). Zone 2
  * names it and nothing about a Begutachtung: no check exists for an Antrag
  * before its law, so no row says „ohne Begutachtung". Since 17.12.2026 it
  * names who brought it in, by the Klubs Parliament records for its movers
@@ -929,10 +929,10 @@ const ANTRAG_STATE_DE: Record<Exclude<AntragState, 'promulgated'>, string> = {
  * loud only where its own flag said open (`actionable`); line 2 dates it by
  * its Einlangen, a promulgated one by the Fundstelle as every law row.
  */
-export function viewOfAntrag(a: AntragRow): EntryView {
+export function viewOfAntrag(a: AntragRow, law?: FederalLaw | null): EntryView {
   const filed = a.date ? `eingebracht am ${formatDateDe(a.date)}` : null
   return {
-    key: `antrag-${a.gp}-${a.inr}`,
+    key: antragRowKey(a),
     to: itemPath(a.gp, 'initiativantrag', a.inr),
     href: null,
     title: a.title,
@@ -944,7 +944,10 @@ export function viewOfAntrag(a: AntragRow): EntryView {
     movers: antragMoversDe(a),
     aliases: [],
     topics: a.topics ?? [],
-    note: null,
+    /* The law it became, where the laws' answer classes it (18.12.2026,
+     * `joinAntragLaws`): its class in the law row's words, so a row says
+     * what the law row said before the Antrag stood for it. */
+    note: law ? LAW_NOTE_DE[law.consultation] : null,
     eu: null,
     newLabel: a.state === 'promulgated' && a.bgbl
       ? stationNewLabel('bgbl', a.bgbl.date)
@@ -978,7 +981,7 @@ const TREATY_STATE_DE: Record<Exclude<TreatyState, 'promulgated'>, string> = {
 }
 
 /**
- * A treaty's Vorlage under „Staatsverträge" (14.11.2026). Zone 2 names its
+ * A treaty's Vorlage (14.11.2026; a row of the default list since 18.12.2026). Zone 2 names its
  * kind — „Vereinbarung nach Art. 15a B-VG" where list 101 says so —, zone 3
  * stays empty (`unasked`: Parliament takes no Stellungnahmen on it), zone 4
  * is never loud; a promulgated one carries its Fundstelle as every law row.
@@ -1013,7 +1016,7 @@ export function viewOfRow(row: DraftListRow): EntryView {
   if (row.kind === 'ris') return viewOfRis(row.item)
   if (row.kind === 'land') return viewOfLand(row.item)
   if (row.kind === 'law') return isLandLaw(row.law) ? viewOfLandLaw(row.law) : viewOfLaw(row.law)
-  if (row.kind === 'antrag') return viewOfAntrag(row.antrag)
+  if (row.kind === 'antrag') return viewOfAntrag(row.antrag, row.law)
   if (row.kind === 'treaty') return viewOfTreaty(row.treaty)
   return viewOfVorlage(row.vorlage)
 }

@@ -706,7 +706,7 @@ describe('viewOfLaw — a law without a Begutachtung', () => {
   it('names the item it came as, the procedural fact, and no Ressort', () => {
     const v = viewOfLaw(law())
     expect(v).toMatchObject({
-      key: 'law-BGBl. I Nr. 14/2026',
+      key: 'antrag-XXVIII-667',
       kindLabel: 'Initiativantrag',
       citation: '667/A',
       note: 'ohne Begutachtung',

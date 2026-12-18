@@ -177,11 +177,13 @@ export type DraftListRow =
      Ministerialentwurf, or a Land's without a draft in its
      register — one row kind, told apart by `isLandLaw`. */
   | { kind: 'law'; key: string; law: FederalLaw | LandLaw }
-  /* An Initiativantrag of the option „Alle Initiativanträge" (14.11.2026,
-     `/api/antraege`), whatever its state. */
-  | { kind: 'antrag'; key: string; antrag: AntragRow }
-  /* A treaty's Vorlage of the option „Staatsverträge" (14.11.2026,
-     `/api/staatsvertraege`), whatever its state. */
+  /* An Initiativantrag (`/api/antraege`), whatever its state — a row of
+     the Bund's default list since 18.12.2026. Where it became a law the
+     laws' answer classes (`/api/bundesgesetze`), `law` is that law: one row
+     per item, the Antrag's, carrying the law's class (`joinAntragLaws`). */
+  | { kind: 'antrag'; key: string; antrag: AntragRow; law?: FederalLaw }
+  /* A treaty's Vorlage (`/api/staatsvertraege`), whatever its state — a
+     row of the Bund's default list since 18.12.2026. */
   | { kind: 'treaty'; key: string; treaty: TreatyRow }
 
 /**
@@ -246,8 +248,13 @@ export function vorlageRow(vorlage: OpenVorlage): DraftListRow {
   return { kind: 'vorlage', key: searchVorlageKey(vorlage), vorlage }
 }
 
-export function antragRow(antrag: AntragRow): DraftListRow {
-  return { kind: 'antrag', key: `antrag-${antrag.gp}-${antrag.inr}`, antrag }
+/** An Antrag's row key — the law it became keeps it, so the row does not jump when the second answer arrives. */
+export function antragRowKey(item: { gp: string; inr: number }): string {
+  return `antrag-${item.gp}-${item.inr}`
+}
+
+export function antragRow(antrag: AntragRow, law?: FederalLaw | null): DraftListRow {
+  return { kind: 'antrag', key: antragRowKey(antrag), antrag, ...(law ? { law } : {}) }
 }
 
 export function treatyRow(treaty: TreatyRow): DraftListRow {
@@ -259,9 +266,18 @@ export function isLandLaw(law: FederalLaw | LandLaw): law is LandLaw {
   return 'land' in law
 }
 
-/* Keyed by the Kundmachung: one law, one row, whichever item carried it. */
+/**
+ * A federal law's row key: by the Kundmachung, one law, one row — and a law
+ * that came as an Initiativantrag by the Antrag's key (18.12.2026): its
+ * row stands as the law's only while the Anträge are on their way, and
+ * becomes the Antrag's without a jump (`joinAntragLaws`).
+ */
+export function federalLawRowKey(law: Pick<FederalLaw, 'bgblNumber' | 'item'>): string {
+  return law.item.kind === 'antrag' ? antragRowKey(law.item) : `law-${law.bgblNumber}`
+}
+
 export function lawRow(law: FederalLaw | LandLaw): DraftListRow {
-  return { kind: 'law', key: isLandLaw(law) ? `law-${law.land}-${law.year}-${law.number}` : `law-${law.bgblNumber}`, law }
+  return { kind: 'law', key: isLandLaw(law) ? `law-${law.land}-${law.year}-${law.number}` : federalLawRowKey(law), law }
 }
 
 /**

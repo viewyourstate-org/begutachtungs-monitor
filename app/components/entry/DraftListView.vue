@@ -445,7 +445,6 @@ const {
   retryLaender,
   unreadableLandLaws,
   visibleKinds,
-  visibleLaws,
   visibleTotal,
   withoutDraftGap,
 } = list
@@ -705,20 +704,15 @@ const countFolds = computed(() =>
 )
 /* The rows that are no law in the noun of what they are (`rowNounDe`):
  * „Entwürfe", „Anträge" or „Einträge" — an Antrag is no Entwurf. */
-const countSummary = computed(() => [
-  ...(visibleTotal.value || !visibleLaws.value ? [countLabelDe(visibleTotal.value, ...rowNounDe(visibleKinds.value, 'nom'))] : []),
-  ...(visibleLaws.value ? [countLabelDe(visibleLaws.value, 'Gesetz', 'Gesetze')] : []),
-].join(' · '))
+const countSummary = computed(() => countLabelDe(visibleTotal.value, ...rowNounDe(visibleKinds.value, 'nom')))
 
 const searchPlaceholder = computed(() => {
   /* No count while a half is on its way (12.11.2026): the number would
    * grow under the reader's cursor. */
   if (!gateData.value || listPending.value || (nothingReadable.value && !entries.value.length)) return 'Entwürfe durchsuchen …'
-  const parts = [
-    ...(visibleTotal.value || !visibleLaws.value ? [countLabelDe(visibleTotal.value, ...rowNounDe(visibleKinds.value, 'dat'))] : []),
-    ...(visibleLaws.value ? [countLabelDe(visibleLaws.value, 'Gesetz', 'Gesetzen')] : []),
-  ]
-  return `In ${parts.join(' und ')} suchen …`
+  /* One number and one word (18.12.2026, `rowNounDe`): „In 222 Entwürfen",
+   * „In 9 Anträgen", „In 1.067 Einträgen". */
+  return `In ${countLabelDe(visibleTotal.value, ...rowNounDe(visibleKinds.value, 'dat'))} suchen …`
 })
 
 /* What „Meiste Stellungnahmen" does with the rows it cannot rank: a

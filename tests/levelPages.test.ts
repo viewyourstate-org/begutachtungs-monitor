@@ -661,7 +661,7 @@ describe('what a page keeps of a list: the rows it shows, unchanged (11.12.2026)
     const antraege = [antrag(107, '2026-12-10'), antrag(101, '2026-12-06'), antrag(102, '2026-11-30'), antrag(103, '2026-12-04')]
     const uncut = (tab: 'rv' | 'parlament') => [
       ...draftRows(me, [], openVorlagenAtStations(vorlagen, [tab], ALL_ARTS)),
-      ...(tab === 'parlament' ? antraegeAtStations(antraege, [tab], 'open', me).map(antragRow) : []),
+      ...(tab === 'parlament' ? antraegeAtStations(antraege, [tab], 'open', me).map((a) => antragRow(a)) : []),
     ].sort((a, b) => compareRowsByFrist(a, b)).slice(0, LEVEL_PREVIEW_ROWS).map((r) => r.key)
     const kept: ParlamentSources = {
       me: { state: 'ready', data: meAtTabOf({ items: me, topicsAvailable: true }) },

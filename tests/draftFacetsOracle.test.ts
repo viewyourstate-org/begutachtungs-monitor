@@ -118,7 +118,8 @@ function answersOf(query: Record<string, string>): Record<string, string> {
     vorlage: bits(VORLAGE_KINDS.flatMap((k) => CONSULTATIONS.map((c) => viewAdmitsOpenVorlage(choice, c, k)))),
     bundLaw: bits([...WITHOUT_DRAFT, ...OTHERS].map((l) => lawsShown.has(l.bgblNumber))),
     landLaw: bits(LAND_LAWS.map((l) => viewAdmitsLandLaw(choice, l))),
-    antraege: bits(STATUSES.map((s) => antragRowsOf(choice, s))),
+    // The status no longer decides it (18.12.2026): one answer per status, kept so the frozen cells compare.
+    antraege: bits(STATUSES.map(() => antragRowsOf(choice))),
     treaties: bits([treatyRowsOf(choice)]),
     halves: bits([halves.me, halves.ris, halves.laender]),
     withoutDraft: bits([without.vorlagen, without.bundLaws, without.landLaws]),
@@ -395,11 +396,19 @@ const ORACLE: Record<string, Record<string, string>> = {
  * Every other answer of every old option is the frozen one.
  */
 const ALLOWED: Record<string, Record<string, string>> = {
+  /* The default view holds the full set (18.12.2026, maintainer's decision):
+   * every Initiativantrag in every state and every treaty, no longer only
+   * under their own option or „Stellungnahme möglich". */
+  'Alle Arten': { antraege: '111', treaties: '1' },
   /* „Alle Initiativanträge" was the Bund's alone (`artUnavailableBySources`:
    * disabled without the Bund), so no list ever asked it of a Land's law.
    * The route „Initiativantrag" is asked of a Land's law by the route RIS
-   * states (a Länder list offers the chip only under „Ohne Entwurf"). */
-  'Alle Initiativanträge': { landLaw: '001001001001001001', withoutDraft: '001' },
+   * states (a Länder list offers it only under „Ohne Entwurf"): `landLaw`.
+   * And an Antrag-borne law is now the Antrag's row (18.12.2026,
+   * `joinAntragLaws`): the predicate admits the law (`bundLaw`, the laws'
+   * answer asked for: `withoutDraft`), and its row, or a full-text hit on it
+   * (`searchHit`, the law hits of kind `antrag`), is the Antrag's. */
+  'Alle Initiativanträge': { landLaw: '001001001001001001', withoutDraft: '011', bundLaw: '01000100', searchHit: '00001010000010001000100010000' },
   /* „Ohne Entwurf" that cannot apply now steps back alone (18.12.2026, one
    * value per control): the route stays applied, so the view it falls back
    * to holds the Initiativanträge' laws and no open Vorlage, and those are

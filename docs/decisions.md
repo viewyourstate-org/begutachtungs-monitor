@@ -42,7 +42,7 @@ ME = Ministerialentwurf, RV = Regierungsvorlage.
 | `docs/decisions/legal.md` | Privacy, the prose pages' jobs, the monitor's own licence, open licence questions |
 | `docs/decisions/framing.md` | Framing and what the page may claim; the procedure's figures |
 | `docs/decisions/ui.md` | The detail pages, design and accessibility, the gap lead words |
-| `docs/decisions/lists.md` | The lists and the homepage, „Ohne Entwurf" and the select „Art", the span select, search |
+| `docs/decisions/lists.md` | The lists and the homepage, the full set of the Bund's list, „Ohne Entwurf", „Art", „Entwurf" and the route, the span select, search |
 | `docs/decisions/parliament.md` | „Ohne Begutachtung" in the Bund, the joins, Parliament's items and how they are read |
 | `docs/decisions/comparison.md` | The § comparison, the Begründungen, Erläuterungen read from a PDF, a new law's text |
 | `docs/decisions/lesefassung.md` | The consolidated reading: engine, oracle and bench figures |

@@ -62,9 +62,9 @@ const salzburgListed = computed(() => props.laender.includes('sbg'))
         Stellungnahme zu ihnen möglich ist, und wieder, sobald ihr Gesetz
         kundgemacht ist. Dazwischen fehlen sie: beschlossen und noch nicht
         kundgemacht, abgelehnt, zurückgezogen, miterledigt oder mit der
-        Gesetzgebungsperiode verfallen. Initiativanträge stehen in jedem Stand
-        in der Liste, sobald unter „Eingebracht als“ „Initiativantrag“
-        angekreuzt ist, die offenen auch unter „Stellungnahme möglich“.
+        Gesetzgebungsperiode verfallen. Initiativanträge und Staatsverträge
+        stehen in jedem Stand in der Liste; ein Initiativantrag, der Gesetz
+        wurde, in einer Zeile mit seinem Gesetz.
       </dd>
     </div>
     <!-- „Eingebracht von" (17.12.2026, Klubs only since 18.12.2026,

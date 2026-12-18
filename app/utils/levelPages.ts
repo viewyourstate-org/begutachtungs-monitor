@@ -931,7 +931,7 @@ export function parlamentTabPreview(tab: ParlamentTab, s: ParlamentSources): Par
   const named = new Set(me?.topics.named ?? [])
   const rows = [
     ...draftRows(me?.items ?? [], [], vorlagen?.tabs[tab] ?? []),
-    ...antraegeAtStations(antraege?.items ?? [], st, 'open', []).filter((a) => !named.has(a.citation)).map(antragRow),
+    ...antraegeAtStations(antraege?.items ?? [], st, 'open', []).filter((a) => !named.has(a.citation)).map((a) => antragRow(a)),
   ].sort(compareRowsForStations([tab]))
   const failed = parts.filter((p) => p.state === 'failed')
   if (!rows.length && failed.length) return { box: { failed: { text: doorFailedDe(DE) } }, rows: [], notes: [], empty: null }
@@ -987,7 +987,7 @@ export function openMotionsPreview(governing: readonly string[] | null, s: {
     ...draftRows(me, [], openVorlagenAtStations(vorlagen?.committees ?? [], [], view)),
     ...antraegeAtStations(antraege?.items ?? [], [], 'open', [])
       .filter((a) => moverAdmitsAntrag(movers, a))
-      .map(antragRow),
+      .map((a) => antragRow(a)),
   ].sort((a, b) => compareRowsByFrist(a, b))
   /* One sentence per failed source, a draft half failing twice said once. */
   const failed = [...new Set(parts.filter((p) => p.state === 'failed').map((p) => p.object))]

@@ -24,7 +24,7 @@ import { DATENLAGE_ANLIEGEN_DE } from '#shared/utils/datenlageAnliegen'
 const DEFINITION_DE = 'Ein Entwurf schlägt vor, ein Gesetz, eine Verordnung oder einen anderen Rechtstext neu zu schaffen oder zu ändern.'
 
 export const BUND_LIST_DE = {
-  lede: `${DEFINITION_DE} Meist kommt er von einem Ministerium. Alle Entwürfe des Bundes eines Zeitraums – in Begutachtung und abgeschlossen, Gesetzes- wie Verordnungsentwürfe – und die Bundesgesetze, zu denen kein Entwurf in Begutachtung bekannt ist.`,
+  lede: `${DEFINITION_DE} Meist kommt er von einem Ministerium. Alle Entwürfe des Bundes eines Zeitraums – in Begutachtung und abgeschlossen, Gesetzes- wie Verordnungsentwürfe –, die Initiativanträge und Staatsverträge im Nationalrat und die Bundesgesetze, zu denen kein Entwurf in Begutachtung bekannt ist.`,
   description:
     'Alle Gesetzes- und Verordnungsentwürfe des Bundes, in Begutachtung und abgeschlossen, und die Bundesgesetze, zu denen kein Entwurf in Begutachtung bekannt ist – filterbar nach Station, Zeitraum, Ministerium und EU-Bezug.',
 } as const

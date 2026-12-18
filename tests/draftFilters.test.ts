@@ -45,6 +45,7 @@ import {
   ohneUnreadNoteDe,
   registerReachNote,
   rowNounDe,
+  rowTotal,
   routeButtonLabelDe,
   coherentStanding,
   facetsStanding,
@@ -787,12 +788,17 @@ describe('„Art", „Entwurf" and the route (18.12.2026)', () => {
   })
 
   describe('the nouns of the rows', () => {
-    it('say „Entwürfe" for drafts, „Anträge" for motions alone, „Einträge" for a mix with motions or Vorlagen — never an Antrag an Entwurf', () => {
-      expect(rowNounDe({ drafts: 3, motions: 0, others: 0 }, 'dat')).toEqual(['Entwurf', 'Entwürfen'])
-      expect(rowNounDe({ drafts: 0, motions: 9, others: 0 }, 'dat')).toEqual(['Antrag', 'Anträgen'])
-      expect(rowNounDe({ drafts: 8, motions: 196, others: 0 }, 'nom')).toEqual(['Eintrag', 'Einträge'])
-      expect(rowNounDe({ drafts: 0, motions: 0, others: 1 }, 'nom')).toEqual(['Eintrag', 'Einträge'])
-      expect(rowNounDe({ drafts: 0, motions: 0, others: 0 }, 'nom')).toEqual(['Entwurf', 'Entwürfe'])
+    it('say one kind by its own word and a mix as „Einträge", one number — never an Antrag an Entwurf (18.12.2026)', () => {
+      const k = (o: Partial<Parameters<typeof rowNounDe>[0]>) => ({ drafts: 0, motions: 0, vorlagen: 0, treaties: 0, laws: 0, ...o })
+      expect(rowNounDe(k({ drafts: 222 }), 'dat')).toEqual(['Entwurf', 'Entwürfen'])
+      expect(rowNounDe(k({ motions: 9 }), 'dat')).toEqual(['Antrag', 'Anträgen'])
+      expect(rowNounDe(k({ laws: 51 }), 'dat')).toEqual(['Gesetz', 'Gesetzen'])
+      expect(rowNounDe(k({ treaties: 31 }), 'dat')).toEqual(['Staatsvertrag', 'Staatsverträgen'])
+      expect(rowNounDe(k({ vorlagen: 2 }), 'nom')).toEqual(['Regierungsvorlage', 'Regierungsvorlagen'])
+      expect(rowNounDe(k({ drafts: 8, motions: 196 }), 'nom')).toEqual(['Eintrag', 'Einträge'])
+      expect(rowNounDe(k({ drafts: 400, laws: 108 }), 'dat')).toEqual(['Eintrag', 'Einträgen'])
+      expect(rowNounDe(k({}), 'nom')).toEqual(['Entwurf', 'Entwürfe'])
+      expect(rowTotal(k({ drafts: 400, motions: 196, laws: 47, treaties: 31 }))).toBe(674)
     })
   })
 
@@ -878,15 +884,15 @@ describe('„Art", „Entwurf" and the route (18.12.2026)', () => {
       const aa = V({ weg: ['ausschussantrag'] })
       expect(viewAdmitsOpenVorlage(aa, 'unknown', 'ausschussantrag')).toBe(true)
       expect(viewAdmitsMinisterialentwurf(aa, { active: false, chain: { rvCitation: null, motionCitation: '684 d.B.', motionRoute: 'ausschussantrag' } })).toBe(true)
-      expect(antragRowsOf(aa, 'open')).toBe(false)
+      expect(antragRowsOf(aa)).toBe(false)
     })
     it('two routes mean either: the union of the two views', () => {
       const both = V({ weg: ['initiativantrag', 'ausschussantrag'] })
       expect(antragRowsOf(both)).toBe(true)
       expect(viewAdmitsOpenVorlage(both, 'unknown', 'ausschussantrag')).toBe(true)
       expect(viewAdmitsBundLaw(both, 'ausschussantrag')).toBe(true)
-      // The Initiativanträge are rows, so their laws are not.
-      expect(viewAdmitsBundLaw(both, 'antrag')).toBe(false)
+      // The law an Initiativantrag became is admitted; its row is the Antrag's (`joinAntragLaws`).
+      expect(viewAdmitsBundLaw(both, 'antrag')).toBe(true)
     })
     it('„Ohne zugeordneten Entwurf" holds a Land\'s law by the register\'s reach, never the plain „Landesgesetz"', () => {
       const u = UNZUGEORDNET_VIEW

@@ -234,20 +234,44 @@ const VORLAGEN_FAILED = 'die Regierungsvorlagen ohne Entwurf sind gerade nicht a
  * but whether their form is open is unknown for these. */
 const vorlagenUnreadTerm = (n: number) => `${countLabelDe(n, 'Vorlage', 'Vorlagen')} ${n === 1 ? 'ist' : 'sind'} gerade nicht abrufbar`
 
+/** The kinds of rows the search field and the phone's count line name (`rowNounDe`). */
+export interface RowKinds {
+  drafts: number
+  /** Initiativ-, Ausschuss- and Bundesrat motions. */
+  motions: number
+  /** Regierungsvorlagen without a draft. */
+  vorlagen: number
+  treaties: number
+  laws: number
+}
+
+const ROW_NOUN: Record<keyof RowKinds, [one: string, many: string, dative: string]> = {
+  drafts: ['Entwurf', 'Entwürfe', 'Entwürfen'],
+  motions: ['Antrag', 'Anträge', 'Anträgen'],
+  vorlagen: ['Regierungsvorlage', 'Regierungsvorlagen', 'Regierungsvorlagen'],
+  treaties: ['Staatsvertrag', 'Staatsverträge', 'Staatsverträgen'],
+  laws: ['Gesetz', 'Gesetze', 'Gesetzen'],
+}
+
 /**
  * The noun the search field and the phone's folded count line name the
- * list's rows that are no law by (18.12.2026): by what the rows are, never
- * by a filter. An Antrag is no Entwurf (CLAUDE.md, „Words"), so rows that
- * are all drafts are „Entwürfe", rows that are all motions (Initiativ- and
- * Ausschussanträge) „Anträge", and a mix that holds motions or Vorlagen
- * without a draft „Einträge", the word the topic sentences use for the
- * three kinds. Laws are counted apart, as before. No rows: „Entwürfe".
+ * list's rows by (18.12.2026): by what the rows are, never by a filter, and
+ * one number with one word. Rows of one kind say its own word („In 222
+ * Entwürfen suchen …", „In 9 Anträgen …", „In 51 Gesetzen …"); a mix says
+ * „Einträge", the word the topic sentences use. An Antrag is no Entwurf
+ * (CLAUDE.md, „Words"). No rows: „Entwürfe".
  */
-export function rowNounDe(k: { drafts: number; motions: number; others: number }, grammaticalCase: 'nom' | 'dat'): [one: string, many: string] {
+export function rowNounDe(k: RowKinds, grammaticalCase: 'nom' | 'dat'): [one: string, many: string] {
+  const present = (Object.keys(ROW_NOUN) as (keyof RowKinds)[]).filter((kind) => k[kind] > 0)
   const dat = grammaticalCase === 'dat'
-  if (k.motions && !k.drafts && !k.others) return ['Antrag', dat ? 'Anträgen' : 'Anträge']
-  if (k.motions || k.others) return ['Eintrag', dat ? 'Einträgen' : 'Einträge']
-  return ['Entwurf', dat ? 'Entwürfen' : 'Entwürfe']
+  if (present.length > 1) return ['Eintrag', dat ? 'Einträgen' : 'Einträge']
+  const [one, many, dative] = ROW_NOUN[present[0] ?? 'drafts']
+  return [one, dat ? dative : many]
+}
+
+/** The rows' total, every kind, laws included: the one number beside `rowNounDe`'s word. */
+export function rowTotal(k: RowKinds): number {
+  return k.drafts + k.motions + k.vorlagen + k.treaties + k.laws
 }
 
 /**
@@ -498,18 +522,25 @@ const LAW_ITEM_ROUTE: Record<LawWithoutBegutachtung['item']['kind'], RouteFilter
 }
 
 /**
- * Whether a view shows the Initiativanträge of `/api/antraege` as rows
- * (18.12.2026): where the route „Initiativantrag" is ticked, in every
- * state; and, with no route ticked, under „Stellungnahme möglich" the open
- * ones (16.11.2026, maintainer's decision: that status holds every item a
- * Stellungnahme can be filed on, and `/bund`'s „Stellung nehmen" leads
- * there). Only under „Entwurf" all: whether a draft preceded an Antrag is
- * known only once it is a law. The default list stays as it was: without a
- * status the Anträge stand only once their chip is ticked.
+ * Whether a view shows every Initiativantrag of `/api/antraege` as a row
+ * (18.12.2026, maintainer's decision: with nothing chosen the Bund's list
+ * holds everything it can hold, and every control only narrows): a law
+ * norm, „Entwurf" all, and no route ticked or „Initiativantrag" among them.
+ * In every state; the status filter narrows them as every row. This
+ * reverses decision 1 of 14.11.2026 (the Anträge only under their own
+ * option) and the rule of 16.11.2026 (in the default list only under
+ * „Stellungnahme möglich"). Under „Ohne Entwurf" an Antrag stands only as
+ * the law it became (`joinAntragLaws`); under „Mit Entwurf" none: whether a
+ * draft preceded an Antrag is known only once it is a law.
  */
-export function antragRowsOf(v: ArtView, status: DraftStatus = 'all'): boolean {
+export function antragRowsOf(v: ArtView): boolean {
   if (!isLawNorm(v.norm) || v.begutachtung !== '') return false
-  return v.weg.includes('initiativantrag') || (!v.weg.length && status === 'open')
+  return !v.weg.length || v.weg.includes('initiativantrag')
+}
+
+/** Whether a set of „Eingebracht von" can narrow the view: the Initiativanträge are rows and their route is ticked. */
+export function moversApplyTo(v: ArtView): boolean {
+  return isLawNorm(v.norm) && v.begutachtung === '' && v.weg.includes('initiativantrag')
 }
 
 /**
@@ -517,8 +548,10 @@ export function antragRowsOf(v: ArtView, status: DraftStatus = 'all'): boolean {
  * `withoutDraft` („ohne Begutachtung", Ausschussbegutachtung) under
  * „Entwurf" all or `ohne`; `others` (budget procedure, „nicht
  * feststellbar") under all only, never under `ohne`, whose claim they do
- * not carry. Where the Initiativanträge themselves are rows, a law that
- * came as one is no row: its Antrag stands for it.
+ * not carry. A law that came as an Initiativantrag is admitted here like
+ * any other; which row stands for it — the Antrag's, carrying the law's
+ * class, or the law's while the Anträge are not there — is
+ * `joinAntragLaws`' (18.12.2026).
  */
 export function viewAdmitsBundLaw(v: ArtView, kind: LawWithoutBegutachtung['item']['kind'], set: 'withoutDraft' | 'others' = 'withoutDraft'): boolean {
   if (!isLawNorm(v.norm) || !withoutDraftStand(v)) return false
@@ -527,7 +560,73 @@ export function viewAdmitsBundLaw(v: ArtView, kind: LawWithoutBegutachtung['item
     const route = LAW_ITEM_ROUTE[kind]
     if (!route || !v.weg.includes(route)) return false
   }
-  return !(kind === 'antrag' && antragRowsOf(v))
+  return true
+}
+
+/**
+ * One row per Initiativantrag (18.12.2026): the Anträge and the laws they
+ * became, joined on the Antrag's period and number. An Antrag whose law the
+ * laws' answer holds carries that law (`lawOf`), and its row says the law's
+ * class and counts under the law's term, so the count line keeps agreeing
+ * with `/zahlen`; the law is then no row of its own (`represented`, by its
+ * Kundmachung). Without the Anträge (`null`: on their way or failed) every
+ * law stands as its own row, under the Antrag's key, so nothing jumps when
+ * they arrive (`federalLawRowKey`). One law per Antrag, the first: a second
+ * law of the same Antrag (none in GP XXVI to XXVIII, measured 18.12.2026)
+ * would stay a row of its own rather than vanish from the count.
+ */
+export function joinAntragLaws(
+  antraege: readonly Pick<AntragRow, 'gp' | 'inr'>[] | null,
+  laws: readonly FederalLaw[] | null,
+): { lawOf: Map<string, FederalLaw>; represented: Set<string> } {
+  const lawOf = new Map<string, FederalLaw>()
+  const represented = new Set<string>()
+  if (!antraege || !laws) return { lawOf, represented }
+  const anträge = new Set(antraege.map((a) => `${a.gp}-${a.inr}`))
+  for (const law of laws) {
+    if (law.item.kind !== 'antrag') continue
+    const key = `${law.item.gp}-${law.item.inr}`
+    if (!anträge.has(key) || lawOf.has(key)) continue
+    lawOf.set(key, law)
+    represented.add(law.bgblNumber)
+  }
+  return { lawOf, represented }
+}
+
+/** The key `joinAntragLaws` files an Antrag under. */
+export function antragJoinKey(a: Pick<AntragRow, 'gp' | 'inr'>): string {
+  return `${a.gp}-${a.inr}`
+}
+
+/**
+ * Whether an Initiativantrag is a row of the view, by the facets (the other
+ * filters cut it as every Antrag row): every Antrag where `antragRowsOf`
+ * holds, and under „Ohne Entwurf" one whose law (`law`, from
+ * `joinAntragLaws`) is a law without a draft the view admits — there it
+ * stands in its law's place, the same row as in the default view.
+ */
+export function antragStandsIn(v: ArtView, law: Pick<FederalLaw, 'consultation'> | null | undefined): boolean {
+  if (antragRowsOf(v)) return true
+  if (v.begutachtung !== 'ohne' || !law || !(law.consultation === 'none' || law.consultation === 'committee')) return false
+  return viewAdmitsBundLaw(v, 'antrag')
+}
+
+/**
+ * Whether a federal law is a row of its own in the view: admitted
+ * (`viewAdmitsBundLaw`), and not one an Antrag's row stands for — which it is
+ * where the Anträge are rows of the view (`anträgeStand`) and the join holds
+ * it (`represented`). Under a set of „Eingebracht von" a law that came as an
+ * Antrag stands only through its Antrag, which the set can judge.
+ */
+export function bundLawStandsIn(
+  v: ArtView,
+  law: Pick<FederalLaw, 'bgblNumber' | 'item'>,
+  set: 'withoutDraft' | 'others',
+  o: { represented: ReadonlySet<string>; anträgeStand: boolean; movers: string },
+): boolean {
+  if (!viewAdmitsBundLaw(v, law.item.kind, set)) return false
+  if (o.anträgeStand && o.represented.has(law.bgblNumber)) return false
+  return !(o.movers && law.item.kind === 'antrag' && !o.represented.has(law.bgblNumber))
 }
 
 /**
@@ -568,9 +667,15 @@ export function viewAdmitsLandLaw(
   return !v.weg.length || (!!law.route && v.weg.includes(LAND_ROUTE[law.route.kind]))
 }
 
-/** Whether a view shows the treaties of `/api/staatsvertraege` — only „Staatsverträge" (decision 3 of 14.11.2026). */
+/**
+ * Whether a view shows the treaties of `/api/staatsvertraege` (18.12.2026,
+ * maintainer's decision; only under „Staatsverträge" from decision 3 of
+ * 14.11.2026): with nothing chosen and under „Staatsverträge". Not under
+ * „Mit Entwurf" or „Ohne Entwurf", since a treaty claims nothing about a
+ * Begutachtung, nor under a route, which is the laws'.
+ */
 export function treatyRowsOf(v: ArtView): boolean {
-  return v.norm === 'staatsvertrag'
+  return v.norm === 'staatsvertrag' || (v.norm === '' && v.begutachtung === '' && !v.weg.length)
 }
 
 /**
@@ -1296,11 +1401,11 @@ export function viewOfQuery(query: Record<string, unknown>): ArtView {
 
 /**
  * „Eingebracht von" is a property of the route „Initiativantrag", and
- * stands only where the Initiativanträge are rows of their own: the route
- * ticked, a law norm, „Entwurf" all (`antragRowsOf`); else it drops.
+ * stands only where it can narrow the Initiativanträge: the route ticked, a
+ * law norm, „Entwurf" all (`moversApplyTo`); else it drops.
  */
 export function coherentMovers(movers: MoverFilter, v: ArtView): MoverFilter {
-  return antragRowsOf(v) ? movers : ''
+  return moversApplyTo(v) ? movers : ''
 }
 
 function parseSort(v: unknown): SortKey {

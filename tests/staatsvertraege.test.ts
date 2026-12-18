@@ -196,8 +196,8 @@ describe('no 120-day rule for a treaty (decision 5)', () => {
   })
 })
 
-describe('the list\'s „Art" „Staatsverträge" (decision 3)', () => {
-  it('stands outside „Alle Arten", without „Entwurf" and route, and holds no draft (18.12.2026)', () => {
+describe('the treaties in the list (decision 3 of 14.11.2026; in the default list since 18.12.2026)', () => {
+  it('stand in the default list and under „Staatsverträge", without „Entwurf" and route, and hold no draft (18.12.2026)', () => {
     const f = draftFiltersFromQuery({ norm: 'staatsvertrag' })
     expect(f.norm).toBe('staatsvertrag')
     expect(FACETS_DE.norm.options[f.norm]).toBe('Staatsverträge')
@@ -209,7 +209,12 @@ describe('the list\'s „Art" „Staatsverträge" (decision 3)', () => {
     expect(draftUrlQuery(mixed)).toEqual({ norm: 'staatsvertrag' })
     const view = { norm: 'staatsvertrag', begutachtung: '', weg: [] } as const
     expect(treatyRowsOf(view)).toBe(true)
-    expect(treatyRowsOf(ALL_ARTS)).toBe(false)
+    // In the default list too (18.12.2026: the full set); never beside „Entwurf" or a route.
+    expect(treatyRowsOf(ALL_ARTS)).toBe(true)
+    expect(treatyRowsOf({ ...ALL_ARTS, begutachtung: 'mit' })).toBe(false)
+    expect(treatyRowsOf({ ...ALL_ARTS, begutachtung: 'ohne' })).toBe(false)
+    expect(treatyRowsOf({ ...ALL_ARTS, weg: ['regierungsvorlage'] })).toBe(false)
+    expect(treatyRowsOf({ ...ALL_ARTS, norm: 'gesetz' })).toBe(false)
     expect(draftRowsOf(view)).toEqual({ me: false, ris: false, laender: false })
   })
 

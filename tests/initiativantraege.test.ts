@@ -175,21 +175,16 @@ describe('the chip „Initiativantrag" (the option „Alle Initiativanträge" un
     expect(draftUrlQuery(draftFiltersFromQuery({ art: 'initiativantraege', begutachtung: 'ohne' }))).toEqual({ begutachtung: 'ohne' })
     expect(draftUrlQuery(draftFiltersFromQuery({ art: 'initiativantraege', begutachtung: 'mit' }))).toEqual({ begutachtung: 'mit' })
   })
-  it('stands outside „Alle Arten": the default list shows no Antrag row', () => {
-    expect(antragRowsOf(ALL_ARTS)).toBe(false)
-    expect(antragRowsOf({ ...ALL_ARTS, begutachtung: 'ohne' })).toBe(false)
+  it('stands in the default list in every state, and under the chip (18.12.2026: the full set)', () => {
+    expect(antragRowsOf(ALL_ARTS)).toBe(true)
     expect(antragRowsOf(IA)).toBe(true)
-    // In every state where the chip is ticked; never beside „Entwurf".
-    expect(antragRowsOf(IA, 'closed')).toBe(true)
+    expect(antragRowsOf({ ...ALL_ARTS, norm: 'gesetz' })).toBe(true)
+    // Never beside „Entwurf": under „Ohne Entwurf" only as its law (`joinAntragLaws`), under „Mit Entwurf" none.
     expect(antragRowsOf({ ...IA, begutachtung: 'mit' })).toBe(false)
-    expect(antragRowsOf({ ...IA, begutachtung: 'ohne' })).toBe(false)
-    // The open ones under „Stellungnahme möglich" with nothing chosen (16.11.2026).
-    expect(antragRowsOf(ALL_ARTS, 'open')).toBe(true)
-    expect(antragRowsOf(ALL_ARTS, 'closed')).toBe(false)
-    expect(antragRowsOf({ ...ALL_ARTS, begutachtung: 'ohne' }, 'open')).toBe(false)
-    expect(antragRowsOf({ norm: 'gesetz', begutachtung: 'mit', weg: [] }, 'open')).toBe(false)
-    // Another route ticked alone holds none, open or not.
-    expect(antragRowsOf({ ...ALL_ARTS, weg: ['ausschussantrag'] }, 'open')).toBe(false)
+    expect(antragRowsOf({ ...ALL_ARTS, begutachtung: 'ohne' })).toBe(false)
+    // Another route ticked alone holds none; a norm that is no law none.
+    expect(antragRowsOf({ ...ALL_ARTS, weg: ['ausschussantrag'] })).toBe(false)
+    expect(antragRowsOf({ ...ALL_ARTS, norm: 'verordnung' })).toBe(false)
   })
   it('holds the Antrag rows and the drafts whose row names their Antrag — nothing else', () => {
     expect(draftRowsOf(IA)).toEqual({ me: true, ris: false, laender: false })
@@ -199,9 +194,9 @@ describe('the chip „Initiativantrag" (the option „Alle Initiativanträge" un
     expect(viewAdmitsMinisterialentwurf(IA, { active: false, chain: { motionCitation: '1065/A', rvCitation: null } }, 'NEOS,ÖVP,SPÖ')).toBe(false)
     expect(viewAdmitsDraft(IA, 'gesetz')).toBe(false)
     expect(viewAdmitsOpenVorlage(IA, 'none')).toBe(false)
-    // Its law is no row: the Antrag stands for it.
-    expect(viewAdmitsBundLaw(IA, 'antrag')).toBe(false)
-    expect(withoutDraftRowsOf(IA)).toMatchObject({ vorlagen: false, bundLaws: false })
+    // Its law is admitted, and its row is the Antrag's (`joinAntragLaws`).
+    expect(viewAdmitsBundLaw(IA, 'antrag')).toBe(true)
+    expect(withoutDraftRowsOf(IA)).toMatchObject({ vorlagen: false, bundLaws: true })
   })
   it('is the Bund’s on a list without „Ohne Entwurf": a Land\'s law carries its route only there', () => {
     expect(facetReasonsFor({ bund: false, landsApply: true, ohneLandsApply: true }, {}, '').weg.initiativantrag).toBe('nur mit „Ohne Entwurf“')

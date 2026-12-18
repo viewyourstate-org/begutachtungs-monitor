@@ -374,7 +374,8 @@ filters and spans, the homepage and the site search. What an entry holds, and th
   „Landesgesetz", counted under its own term and never added to „ohne
   zugeordneten Entwurf". The Bund's laws without a Ministerialentwurf stand
   in the default list too; „Ohne Entwurf" only narrows to them.
-- **Every federal law with a page is a row under „Alle Arten"** (10.12.2026,
+- **Every federal law with a page is a row under „Alle Arten"** (one that
+  came as an Initiativantrag as its Antrag's row since 18.12.2026; 10.12.2026,
   `FederalLawsOfPeriod.others`, `lawRowsOf`, `federalLawsOf`). A law in the budget
   procedure and one whose Begutachtung is „nicht feststellbar" stand there
   as law rows, their note the class in `/zahlen`'s words („Budgetverfahren",
@@ -439,17 +440,51 @@ filters and spans, the homepage and the site search. What an entry holds, and th
   on the three facets (`viewAdmitsDraft`, `viewAdmitsMinisterialentwurf`,
   `viewAdmitsOpenVorlage`, `viewAdmitsBundLaw`, `viewAdmitsLandLaw`,
   `antragRowsOf`, `treatyRowsOf`), and no hidden table of combined cells.
-  With nothing chosen the list holds what „Alle Arten" held: the closed
-  Initiativanträge and the treaties stand only once their chip or norm is
-  chosen, as before (a later decision of the maintainer's). Where
-  the Initiativanträge are rows (their chip ticked with „Entwurf" all, or
-  „Stellungnahme möglich" with nothing chosen) a law that came as one is
-  no row: its Antrag stands for it. „Ohne Entwurf" keeps the meaning of
+  With nothing chosen the Bund's list holds the full set (next entry).
+  „Ohne Entwurf" keeps the meaning of
   the Bund's and Salzburg's „ohne Begutachtung"; „Ohne zugeordneten
   Entwurf" takes every Land's law the count line calls so, which claims
   nothing about a Begutachtung, and never a plain „Landesgesetz" before the
   register's reach (those are counted in a note). „Gesetze" with „Mit
   Entwurf" holds drafts only; „Gesetze" alone every law row.
+- **With nothing chosen the Bund's list holds everything it can hold,
+  and every control only narrows** (18.12.2026, maintainer's decision;
+  `antragRowsOf`, `treatyRowsOf`, `joinAntragLaws`, `antragStandsIn`,
+  `bundLawStandsIn`). The default view holds, beside the drafts, the laws
+  and the open Vorlagen, every Initiativantrag of the period in every state
+  and every Staatsvertrag (measured that day: GP XXVIII 196 Anträge, 63
+  promulgated, and 31 treaties; XXVII 871 and 105; XXVI 289 and 38). This
+  reverses decision 1 of 14.11.2026 (the Anträge only under „Alle
+  Initiativanträge"), decision 3 of the same day (the treaties only under
+  „Staatsverträge") and the rule of 16.11.2026 (the Anträge in the default
+  list only under „Stellungnahme möglich"): the reader had to know an
+  option to find an item, and a view that should narrow added rows. The
+  Anträge stand where a law norm and „Entwurf" all apply, with no route or
+  „Initiativantrag" ticked, the status narrowing them as every row; the
+  treaties with nothing chosen and under „Staatsverträge", never beside
+  „Entwurf" or a route. **One row per item:** an Antrag that became a law
+  is the Antrag's row („Initiativantrag 408/A", its movers, topics and
+  Stellungnahmen, „Kundgemacht" with the Fundstelle), carrying the law's
+  class as its note in the law row's words („ohne Begutachtung",
+  „Ausschussbegutachtung", „Budgetverfahren", „Begutachtung nicht
+  feststellbar") and counted under that law's term, so the count line's
+  law terms keep their numbers and keep agreeing with `/zahlen`; an Antrag
+  that is no classified law counts under „Initiativanträge". Rows never
+  wait for the second answer: with the laws alone the law stands as its
+  row, with the Anträge alone the Antrag without a class, under one key
+  (`federalLawRowKey`), so nothing jumps. Under „Ohne Entwurf" the laws
+  without a draft that came as an Antrag are the same rows. No treaty is
+  an open Vorlage (those are RV, BUA, GABR) or a law row (RIS type
+  „Bundesgesetz"); checked on GP XXVI to XXVIII, none was. Measured that
+  day on GP XXVIII: 61 laws from an Antrag, each joined to its Antrag, one
+  law per Antrag in all three periods; „134 Initiativanträge" in the
+  default view are 196 less the 61 and less 416/A, which 2/ME's row names.
+  `tests/fullSet.test.ts` holds the rule that every view's rows are a
+  subset of the default view's, and that no view shows two rows of one
+  item. Rejected: an Antrag view with rows of its own beside the laws (two
+  rows for one item, leading to one page), and counting an Antrag-borne
+  law under „Initiativanträge" (the count line would disagree with
+  `/zahlen`).
 - **A control that cannot apply to the view's rows is not drawn**
   (18.12.2026, maintainer: „each view draws the select that fits its rows;
   a select that does not stand drops its value"; `facetsStanding`,
@@ -482,11 +517,12 @@ filters and spans, the homepage and the site search. What an entry holds, and th
   1,280, 1,024, 768, 390 and 320 px, closed and open, without horizontal
   overflow.
 - **The search field and the phone's folded count line name the rows by
-  what they are** (18.12.2026, `rowNounDe`): all drafts „Entwürfe", all
-  motions (Initiativ- and Ausschussanträge) „Anträge", a mix that holds
-  motions or Vorlagen without a draft „Einträge", the word the topic
-  sentences use; laws apart. „In 204 Entwürfen …" stood over 195
-  Initiativanträge, and so it did under „Alle Initiativanträge" and
+  what they are, in one number and one word** (18.12.2026, `rowNounDe`,
+  `rowTotal`): rows of one kind say its own word („In 222 Entwürfen suchen
+  …", „In 9 Anträgen …", „In 51 Gesetzen …", „In 31 Staatsverträgen …"), a
+  mix „Einträge", the word the topic sentences use („In 675 Einträgen suchen
+  …"); no split into two nouns any more. „In 204 Entwürfen …" stood over
+  195 Initiativanträge, and so it did under „Alle Initiativanträge" and
   „Stellungnahme möglich" before: an Antrag is no Entwurf.
 - **Every old address is the view it meant** (`viewOfOldAddress`): `art`
   and the pair with `begutachtung=ohne` are translated when the page reads

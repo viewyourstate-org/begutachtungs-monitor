@@ -10,6 +10,7 @@ import {
   type DraftListRow,
   draftOrderKey,
   draftRows,
+  federalLawRowKey,
   HOME_LIST_LENGTH,
   lawRow,
   type OrderedDraft,
@@ -287,9 +288,10 @@ describe('rowOrderKey', () => {
       title: 'Allgemeines Sozialversicherungsgesetz u.a., Änderung',
     })
     // Newest Kundmachung first, behind every running Frist.
-    const older = lawRow(law({ bgblNumber: 'BGBl. I Nr. 6/2025', bgblDate: '2025-03-01', title: 'Älter' }))
+    const older = lawRow(law({ bgblNumber: 'BGBl. I Nr. 6/2025', bgblDate: '2025-03-01', title: 'Älter', item: { kind: 'rv', gp: 'XXVIII', inr: 9, citation: '9 d.B.', parliamentUrl: 'https://www.parlament.gv.at/gegenstand/XXVIII/I/9' } }))
     const sorted = [older, meRow(1, 0), lawRow(law())].sort(compareRowsByFrist).map((r) => r.key)
-    expect(sorted).toEqual(['me-XXVIII-1', 'law-BGBl. I Nr. 14/2026', 'law-BGBl. I Nr. 6/2025'])
+    // A law that came as an Initiativantrag keeps the Antrag's key (18.12.2026, `federalLawRowKey`).
+    expect(sorted).toEqual(['me-XXVIII-1', 'antrag-XXVIII-667', 'law-BGBl. I Nr. 6/2025'])
   })
 
   it('keeps a law behind the ranked rows under „Meiste Stellungnahmen" — nothing is counted on it', () => {
@@ -481,9 +483,10 @@ describe('draftRows', () => {
     expect(rows.map((r) => r.kind)).toEqual(['me', 'ris', 'vorlage'])
   })
 
-  it('keys a law by its Kundmachung, after every other kind', () => {
+  it('keys a law by its Kundmachung, one that came as an Antrag by the Antrag, after every other kind', () => {
     const rows = draftRows([], [], [], [], [law()])
-    expect(rows).toEqual([{ kind: 'law', key: 'law-BGBl. I Nr. 14/2026', law: law() }])
+    expect(rows).toEqual([{ kind: 'law', key: 'antrag-XXVIII-667', law: law() }])
+    expect(federalLawRowKey({ bgblNumber: 'BGBl. I Nr. 6/2025', item: { kind: 'rv', gp: 'XXVIII', inr: 9 } } as never)).toBe('law-BGBl. I Nr. 6/2025')
   })
 
   it('leaves the order to the caller and the Vorlagen optional', () => {

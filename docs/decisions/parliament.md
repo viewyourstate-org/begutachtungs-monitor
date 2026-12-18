@@ -487,12 +487,12 @@ areas: `docs/decisions.md`.
   `/api/antraege` reads, not before them, within 8 s. The sort „Meiste Stellungnahmen" ranks every row with a count,
   the Ministerialentwürfe, the open Vorlagen and the Anträge
   (`rankedStatementCount`).
-- **Every Initiativantrag is a row where the route „Initiativantrag" is
-  ticked** (`/api/antraege`; the option „Alle Initiativanträge" until
-  18.12.2026, outside the default list), and the open ones are rows under
-  „Stellungnahme möglich" with nothing chosen too (16.11.2026, maintainer's
-  decision, `antragRowsOf`): that status holds every item one can file on,
-  and `/bund`'s „Stellung nehmen" leads there, a list per tab. An
+- **Every Initiativantrag is a row of the Bund's default list, in every
+  state** (`/api/antraege`, 18.12.2026, maintainer's decision; under an
+  option of its own from 14.11.2026, the open ones also under
+  „Stellungnahme möglich" from 16.11.2026; `lists.md`, „With nothing chosen
+  the Bund's list holds everything it can hold"); one that became a law is
+  that law's row too (`joinAntragLaws`). An
   open Antrag sorts as an open Vorlage, by its Einlangen, never ahead for
   being open (`rowOrderKey`). The exception to „every": one that carries a
   consulted draft's text: that is a row of its draft, and its own page names

@@ -93,7 +93,7 @@ export function topicUntaggedDe(n: number): string | null {
  */
 export const TOPIC_SCOPE_DE = gapDe(
   'outOfScope',
-  'ein Thema bei Verordnungsentwürfen, Entwürfen der Länder, Staatsverträgen und Gesetzen ohne Entwurf. Der Monitor zeigt es nur bei Ministerialentwürfen, Vorlagen und Initiativanträgen, so wie es das Parlament vergibt.',
+  'ein Thema bei Verordnungsentwürfen, Entwürfen der Länder, Staatsverträgen und Gesetzen ohne Entwurf, die nicht aus einem Initiativantrag hervorgingen. Der Monitor zeigt es nur bei Ministerialentwürfen, Vorlagen und Initiativanträgen, so wie es das Parlament vergibt.',
 )
 
 /**
