@@ -84,9 +84,24 @@ const salzburgListed = computed(() => props.laender.includes('sbg'))
         Auswahl nimmt die Initiativanträge, die genau diese Klubs gemeinsam
         eingebracht haben, nicht die eines Teils von ihnen und nicht die, an
         denen weitere Klubs beteiligt sind. Zeilen eines anderen angekreuzten
-        Wegs bleiben stehen. Ein Ministerialentwurf, dessen Text als
-        Initiativantrag ins Parlament kam, steht unter einer Auswahl nicht
-        als Entwurf; dort steht der Antrag selbst, unter seinen Klubs.
+        Wegs bleiben stehen. Die Auswahl gibt es nur, wo Initiativanträge
+        Zeilen der Liste sind: wenn bei „Entwurf“ nichts gewählt ist. Ein
+        Ministerialentwurf, dessen Text als Initiativantrag ins Parlament
+        kam, steht unter einer Auswahl nicht als Entwurf; dort steht der
+        Antrag selbst, unter seinen Klubs.
+      </dd>
+    </div>
+    <!-- The route on a list of the Länder (18.12.2026, `facetsStanding`):
+         drawn only where it can apply, so the list says once why it is not
+         elsewhere. -->
+    <div v-if="laenderListed">
+      <dt>„Im Landtag eingebracht als“ gibt es nur unter „Ohne Entwurf“</dt>
+      <dd>
+        Ob ein Landesgesetz als Regierungsvorlage oder als Initiativantrag in
+        den Landtag kam, nennt das RIS nicht für jedes Land. Die Auswahl
+        steht deshalb nur bei den Gesetzen ohne Entwurf, die Salzburg
+        belegt<template v-if="!salzburgListed">, und damit nicht auf dieser
+          Liste</template>.
       </dd>
     </div>
     <div>

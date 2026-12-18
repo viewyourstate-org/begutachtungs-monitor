@@ -438,9 +438,7 @@ filters and spans, the homepage and the site search. What an entry holds, and th
   `antragRowsOf`, `treatyRowsOf`), and no hidden table of combined cells.
   With nothing chosen the list holds what „Alle Arten" held: the closed
   Initiativanträge and the treaties stand only once their chip or norm is
-  chosen, as before (a later decision of the maintainer's). Under a norm
-  that is no law „Entwurf" and the route stand disabled („nur für
-  Gesetze") and their values drop, from the state and the address. Where
+  chosen, as before (a later decision of the maintainer's). Where
   the Initiativanträge are rows (their chip ticked with „Entwurf" all, or
   „Stellungnahme möglich" with nothing chosen) a law that came as one is
   no row: its Antrag stands for it. „Ohne Entwurf" keeps the meaning of
@@ -449,6 +447,41 @@ filters and spans, the homepage and the site search. What an entry holds, and th
   nothing about a Begutachtung, and never a plain „Landesgesetz" before the
   register's reach (those are counted in a note). „Gesetze" with „Mit
   Entwurf" holds drafts only; „Gesetze" alone every law row.
+- **A control that cannot apply to the view's rows is not drawn**
+  (18.12.2026, maintainer: „each view draws the select that fits its rows;
+  a select that does not stand drops its value"; `facetsStanding`,
+  `coherentStanding`), as a list's head holds only what applies to all its
+  rows. No dashed control and no sentence explains one that is missing;
+  its value drops, from the state and the address. Under a norm that is
+  no law neither „Entwurf" nor the route nor „Eingebracht von" is drawn.
+  On a list of the Länder the route is drawn only where it can apply,
+  today's reach: under „Ohne Entwurf" where Salzburg is among the list's
+  Länder (decided by the page's Länder, not the station tab, so a tab
+  never drops it), and then only „Regierungsvorlage" and
+  „Initiativantrag", since RIS gives a Land's law no committee's motion
+  (`routeOf`; the Methode says why the group is missing elsewhere).
+  „Eingebracht von" is drawn only where the Initiativanträge can be rows:
+  the Bund's list, a law norm, „Entwurf" all. What stays dashed with its
+  reason is a value that stands and cannot apply for a reason of the
+  data (a period the route table does not cover, chains missing, routes
+  not finished, „Ohne Entwurf" not answered; the reason in the chip's
+  `title` and its screen-reader text, no visible sentence), and two values
+  that block each other: „Eingebracht von" beside a Ministerium or „Setzt
+  EU-Recht um", and „Ministerium" under „Ohne Entwurf" or a set of
+  „Eingebracht von".
+- **The panel's order:** „Zeitraum", „Art" and „Entwurf" on the first
+  line, the three that fix which rows exist; then the route's chips with
+  „Eingebracht von" after them on the same line, wrapping under them where
+  the width does not hold it, so the select reads as the route's; then
+  „Ministerium" last, on a line of its own. Measured on 18.12.2026 at
+  1,280, 1,024, 768, 390 and 320 px without horizontal overflow.
+- **The search field and the phone's folded count line name the rows by
+  what they are** (18.12.2026, `rowNounDe`): all drafts „Entwürfe", all
+  motions (Initiativ- and Ausschussanträge) „Anträge", a mix that holds
+  motions or Vorlagen without a draft „Einträge", the word the topic
+  sentences use; laws apart. „In 204 Entwürfen …" stood over 195
+  Initiativanträge, and so it did under „Alle Initiativanträge" and
+  „Stellungnahme möglich" before: an Antrag is no Entwurf.
 - **Every old address is the view it meant** (`viewOfOldAddress`): `art`
   and the pair with `begutachtung=ohne` are translated when the page reads
   its query, and the address is rewritten to the new parameters. A
@@ -462,11 +495,11 @@ filters and spans, the homepage and the site search. What an entry holds, and th
   Entwurf" steps back and the route stays; the gap sentence under „Alle",
   next entry but one). Every link the site builds writes the new
   parameters and lands on the view it landed on.
-- **A value that cannot apply stands disabled and names its reason after
-  its label in short words** („– gerade nicht abrufbar"), since a greyed
-  option without a word reads as a broken menu and a disabled option gives
-  a screen reader no tooltip; a disabled chip says it to a screen reader
-  and in one line of text under the chips (`routeReasonsLineDe`). A link
+- **A value that stands and cannot apply is disabled and names its reason
+  after its label in short words** („– gerade nicht abrufbar"), since a
+  greyed option without a word reads as a broken menu and a disabled
+  option gives a screen reader no tooltip; a dashed chip says it to a
+  screen reader. A link
   that asks for it gets the list unfiltered by that value alone and one
   note: „„Ohne Entwurf“: gerade nicht abrufbar; die Liste ist deshalb
   nicht danach gefiltert." (`appliedViewOf`; until 18.12.2026 the whole
@@ -483,10 +516,9 @@ filters and spans, the homepage and the site search. What an entry holds, and th
   carries its route only as RIS states it, which Salzburg and Oberösterreich
   (to 2024) link, Burgenland and Vorarlberg number, Wien gives for an
   Initiativantrag only, Steiermark writes into its Materialien and Kärnten
-  gives for eight laws of 2023 (`routeOf`): the chips „Regierungsvorlage" and
-  „Initiativantrag" apply only under „Ohne Entwurf", where Salzburg's
-  evidenced laws stand, today's reach („nur mit „Ohne Entwurf“"); the
-  Ausschussantrag never („nur für Gesetze des Bundes"). An availability is
+  gives for eight laws of 2023 (`routeOf`): hence the route only under
+  „Ohne Entwurf" with Salzburg (previous entry but two), dashed („nur mit
+  „Ohne Entwurf“") while that value waits for its answer or failed. An availability is
   known before the value is chosen: what the sources rule out is disabled
   on the first render, server-side too; what only an answer can tell is
   asked for under every view and stays enabled until the answer says
@@ -543,16 +575,18 @@ filters and spans, the homepage and the site search. What an entry holds, and th
     no part of it and no set with other Klubs beside it. It is a property
     of the route „Initiativantrag", in the route's line: choosing a set
     ticks the chip, unticking the chip clears the set (`coherentMovers`, so
-    a link's `eingebracht` without the route drops). It narrows the
+    a link's `eingebracht` without the route, or beside a value of
+    „Entwurf", drops). It narrows the
     Initiativanträge and nothing else: the rows of other ticked routes
     stay, so `weg=initiativantrag&weg=ausschussantrag&eingebracht=NEOS,ÖVP,SPÖ`
     is the three Klubs' Initiativanträge and every committee's motion. Under
     a set the Antrag stands for a draft whose text it carried
-    (`meNamingAntraege`: 416/A, not 2/ME's row). It stands disabled beside a
-    Ministerium or „Setzt EU-Recht um", which no Antrag carries, and under a
-    value of „Entwurf", under which the Anträge are no rows of their own;
-    „Ministerium" stands disabled while a set applies („Anträge sind keinem
-    Ministerium zugeordnet"). No other rule ties it to another control. The
+    (`meNamingAntraege`: 416/A, not 2/ME's row). It is not drawn under a
+    value of „Entwurf" or a norm that is no law, where the Anträge are no
+    rows of their own, and stands disabled only beside a Ministerium or
+    „Setzt EU-Recht um", which no Antrag carries; „Ministerium" stands
+    disabled while a set applies („Anträge sind keinem Ministerium
+    zugeordnet"). No other rule ties it to another control. The
     full text does not run under a set: the Anträge are not in RIS.
   - **The governing Klubs are `/bund`'s alone** (`shared/utils/governingKlubs.ts`,
     from the Bundeskanzleramt's „Regierungen seit 1945", read 17.12.2026):
@@ -960,6 +994,18 @@ filters and spans, the homepage and the site search. What an entry holds, and th
 
 ## Rejected alternatives
 
+- **A control that cannot apply drawn disabled, with its reason in a
+  line under the controls** (built 18.12.2026 and replaced the same day;
+  the coordinator's first specification). Salzburg's list drew three dashed
+  chips and „Regierungsvorlage und Initiativantrag: nur mit „Ohne
+  Entwurf“. Ausschussantrag: nur für Gesetze des Bundes.", „Verordnungen"
+  four dashed controls and „„Entwurf“ und „Im Nationalrat eingebracht als
+  …“: nur für Gesetze.", and „Eingebracht von" stood dashed „nicht mit
+  „Mit Entwurf“". It was what the maintainer had rejected that day („each
+  view draws the select that fits its rows") and against a list's head
+  holding only what applies to all its rows: dead controls that a reader
+  must read past. The dashed state stays for a value the data, not the
+  view, keeps from applying.
 - **One select „Art" for kind, draft and route** (14.11. to 18.12.2026,
   replaced by three controls; maintainer). It held fourteen options in
   three groups: a table flattened into a list, crossing whether a draft
