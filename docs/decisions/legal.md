@@ -268,7 +268,10 @@ an entry holds, and the other areas: `docs/decisions.md`.
   `/zugriffe` shows every counted day. The oldest day file is
   left out of every figure: counting starts inside that day, so it is always
   cut short (a rule, not a date, so a copy drops its own). A referring host
-  is shown only from five visits, summed over the whole history.
+  is shown only from five visits, summed over the whole history. A Land's
+  draft pages are counted per Land too (kept since counting began, shown on
+  `/zugriffe` under their row since 18.12.2026, maintainer;
+  `/datenschutz#zaehlung` says so): nine fixed keys, no word of an address.
 - **Feed and calendar fetches are counted per subscription too**
   (13.12.2026, maintainer; `server/utils/zaehlung/abos.ts`). The route
   names the subscription once it has checked the address: source,

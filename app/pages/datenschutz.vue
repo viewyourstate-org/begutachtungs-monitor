@@ -135,7 +135,8 @@ const siteFeedback = isSiteFeedbackOn(useRuntimeConfig().public.siteFeedback)
     <ProseSection id="zaehlung" heading="Zählung der Seitenaufrufe">
       <p>
         Der Monitor zählt Seitenaufrufe je Art der Seite und Tag – etwa
-        „Entwürfe des Bundes“, nicht den einzelnen Entwurf –, und er zählt, von
+        „Entwürfe des Bundes“, nicht den einzelnen Entwurf; die Entwürfe der
+        Länder zusätzlich je Land –, und er zählt, von
         welcher Domain ein Besuch kam – die Adresse der verweisenden Seite
         ohne Pfad, also etwa <code>www.parlament.gv.at</code>, nicht die
         Unterseite. Abrufe des RSS-Feeds und des Fristen-Kalenders zählt er
