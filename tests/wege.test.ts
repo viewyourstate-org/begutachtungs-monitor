@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 import { SOURCE_PARAM } from '../shared/utils/laender'
 import { BUND_ANLIEGEN_PATH, BUND_DRAFTS_PATH, EU_ANLIEGEN_PATH, EU_COUNTRY_PATH, EU_VORHABEN_PATH, LAENDER_ANLIEGEN_SECTION_DE, LAENDER_DRAFTS_PATH, LEVEL_SECTION_NAME_DE, SITE_LEVELS, SITE_LEVEL_LABEL_DE } from '../shared/utils/levelPaths'
-import { artChoiceLabel, artChoiceOf, draftFiltersFromQuery, draftUrlQuery, stationTabsFor } from '../app/utils/draftFilters'
+import { draftFiltersFromQuery, draftUrlQuery, stationTabsFor, viewOfOldAddress } from '../app/utils/draftFilters'
 import { anliegenArtOf } from '../app/utils/anliegenView'
 import { EU_RAIL_DE } from '../app/utils/euRail'
 import { EU_BUERGERINITIATIVE_DE } from '../app/utils/euBuergerinitiative'
@@ -69,7 +69,7 @@ const listLinks = [
 /* The parameters the lists of drafts read: their filter contract
  * (`draftUrlQuery` writes exactly the keys `draftFiltersFromQuery` reads).
  * No sources parameter: each list is its level's. */
-const LIST_PARAMS = new Set(['status', 'station', 'art', 'gp', 'ministry', 'q', 'sort', 'reverse', 'eu', 'begutachtung'])
+const LIST_PARAMS = new Set(['status', 'station', 'norm', 'weg', 'gp', 'ministry', 'q', 'sort', 'reverse', 'eu', 'begutachtung'])
 
 function queryOf(href: string): Record<string, string> {
   const url = new URL(href, 'https://example.invalid')
@@ -453,19 +453,28 @@ describe('wege links into the list', () => {
     }
   })
 
-  it('a row of „Ohne Entwurf" opens the select\'s option of the same name (14.11.2026)', () => {
-    const optionOf = (id: string) => {
-      const f = draftFiltersFromQuery(queryOf(WEGE.find((w) => w.id === id)!.href!))
-      return artChoiceLabel(artChoiceOf(f.art, f.begutachtung))
+  it('a row opens the view its old link opened, in the new parameters (18.12.2026)', () => {
+    /* Each row's link as it stood until 18.12.2026: the new one must land
+     * on the same view, so on exactly the same rows (`viewOfOldAddress`). */
+    const OLD: Record<string, Record<string, string>> = {
+      gesetz: { art: 'gesetz' },
+      'gesetz-als-antrag': { art: 'als-antrag' },
+      'gesetz-als-ausschussantrag': { art: 'als-ausschussantrag' },
+      'vorlage-ohne-begutachtung': { begutachtung: 'ohne', art: 'vorlage' },
+      'antrag-ohne-begutachtung': { begutachtung: 'ohne', art: 'antrag' },
+      ausschussantrag: { begutachtung: 'ohne', art: 'ausschussantrag' },
+      verordnung: { art: 'verordnung' },
+      staatsvertrag: { art: 'staatsvertraege' },
+      landesgesetz: { art: 'gesetz' },
+      'landesgesetz-ohne-entwurf': { begutachtung: 'ohne', art: 'landesgesetz' },
     }
-    expect(optionOf('vorlage-ohne-begutachtung')).toBe('Regierungsvorlagen ohne Entwurf')
-    expect(optionOf('antrag-ohne-begutachtung')).toBe('Initiativanträge ohne Entwurf')
-    expect(optionOf('landesgesetz-ohne-entwurf')).toBe('Landesgesetze ohne zugeordneten Entwurf')
-    expect(optionOf('gesetz')).toBe('Gesetzesentwürfe')
-    expect(optionOf('gesetz-als-antrag')).toBe('Gesetzesentwürfe, als Initiativantrag eingebracht')
-    expect(optionOf('verordnung')).toBe('Verordnungsentwürfe')
-    // The treaties' Vorlagen have their own option (step 5, decision 3 of 14.11.2026).
-    expect(optionOf('staatsvertrag')).toBe('Staatsverträge')
+    for (const [id, old] of Object.entries(OLD)) {
+      const f = draftFiltersFromQuery(queryOf(WEGE.find((w) => w.id === id)!.href!))
+      expect({ norm: f.norm, begutachtung: f.begutachtung, weg: f.weg }, id).toEqual(viewOfOldAddress(old.art, old.begutachtung))
+    }
+    // The open Initiativanträge's mark: the old „Alle Initiativanträge".
+    const open = draftFiltersFromQuery(queryOf(WEGE.find((w) => w.id === 'antrag-ohne-begutachtung')!.openHref!))
+    expect({ norm: open.norm, begutachtung: open.begutachtung, weg: open.weg }).toEqual(viewOfOldAddress('initiativantraege', undefined))
   })
 
   it('the Länder rows open the Länder\'s list, the Bund\'s rows the Bund\'s, with no sources parameter (10.12.2026)', () => {
@@ -699,28 +708,28 @@ describe('every blue mark links to where that can be done now (16.11.2026)', () 
 
   it('pins each link, or none with the reason at the row', () => {
     expect(links).toEqual({
-      'bund/gesetz/begutachtung': `${BUND_DRAFTS_PATH}?status=open&station=begutachtung&art=gesetz`,
-      'bund/gesetz/rv': `${BUND_DRAFTS_PATH}?status=open&station=rv&art=gesetz`,
-      'bund/gesetz/parlament': `${BUND_DRAFTS_PATH}?status=open&station=parlament&art=gesetz`,
+      'bund/gesetz/begutachtung': `${BUND_DRAFTS_PATH}?status=open&station=begutachtung&norm=gesetz&begutachtung=mit`,
+      'bund/gesetz/rv': `${BUND_DRAFTS_PATH}?status=open&station=rv&norm=gesetz&begutachtung=mit`,
+      'bund/gesetz/parlament': `${BUND_DRAFTS_PATH}?status=open&station=parlament&norm=gesetz&begutachtung=mit`,
       // The route is known only once the law is kundgemacht.
       'bund/gesetz-als-antrag/begutachtung': null,
       'bund/gesetz-als-antrag/parlament': null,
       'bund/gesetz-als-ausschussantrag/begutachtung': null,
       'bund/gesetz-als-ausschussantrag/parlament': null,
-      'bund/vorlage-ohne-begutachtung/rv': `${BUND_DRAFTS_PATH}?status=open&station=rv&art=vorlage&begutachtung=ohne`,
-      'bund/vorlage-ohne-begutachtung/parlament': `${BUND_DRAFTS_PATH}?status=open&station=parlament&art=vorlage&begutachtung=ohne`,
-      // Open Initiativanträge are rows under „Alle Initiativanträge" only.
-      'bund/antrag-ohne-begutachtung/parlament': `${BUND_DRAFTS_PATH}?status=open&station=parlament&art=initiativantraege`,
-      // Under its own option an open Ausschussantrag is never a row.
+      'bund/vorlage-ohne-begutachtung/rv': `${BUND_DRAFTS_PATH}?status=open&station=rv&begutachtung=ohne&weg=regierungsvorlage`,
+      'bund/vorlage-ohne-begutachtung/parlament': `${BUND_DRAFTS_PATH}?status=open&station=parlament&begutachtung=ohne&weg=regierungsvorlage`,
+      // Open Initiativanträge are rows where their chip is ticked.
+      'bund/antrag-ohne-begutachtung/parlament': `${BUND_DRAFTS_PATH}?status=open&station=parlament&weg=initiativantrag`,
+      // Under its row's view („Ohne Entwurf") an open Ausschussantrag is never a row.
       'bund/ausschussantrag/parlament': null,
-      // No list option of its own.
+      // No chip of its own.
       'bund/bundesrat-antrag/parlament': null,
       'bund/volksbegehren/parlament': `${BUND_ANLIEGEN_PATH}?art=volksbegehren`,
-      'bund/verordnung/begutachtung': `${BUND_DRAFTS_PATH}?status=open&station=begutachtung&art=verordnung`,
+      'bund/verordnung/begutachtung': `${BUND_DRAFTS_PATH}?status=open&station=begutachtung&norm=verordnung`,
       // Not followed.
       'bund/regulierungsbehoerde/begutachtung': null,
-      'land/landesgesetz/begutachtung': `${LAENDER_DRAFTS_PATH}?status=open&station=begutachtung&art=gesetz`,
-      'land/landesverordnung/begutachtung': `${LAENDER_DRAFTS_PATH}?status=open&station=begutachtung&art=verordnung`,
+      'land/landesgesetz/begutachtung': `${LAENDER_DRAFTS_PATH}?status=open&station=begutachtung&norm=gesetz&begutachtung=mit`,
+      'land/landesverordnung/begutachtung': `${LAENDER_DRAFTS_PATH}?status=open&station=begutachtung&norm=verordnung`,
       'anliegen/anliegen-petition/ausschuss': `${BUND_ANLIEGEN_PATH}?art=petition`,
       'anliegen/anliegen-buergerinitiative/ausschuss': `${BUND_ANLIEGEN_PATH}?art=buergerinitiative`,
       'anliegen/anliegen-volksbegehren/ausschuss': `${BUND_ANLIEGEN_PATH}?art=volksbegehren`,
@@ -747,7 +756,7 @@ describe('every blue mark links to where that can be done now (16.11.2026)', () 
       const f = draftFiltersFromQuery(Object.fromEntries(params))
       expect(f.status).toBe('open')
       expect(f.stations).toHaveLength(1)
-      expect(stationTabsFor(f.art, href.startsWith(`${BUND_DRAFTS_PATH}?`) ? 'bund' : 'land').find((t) => t.value === f.stations[0])?.disabled).toBeFalsy()
+      expect(stationTabsFor(f.norm, href.startsWith(`${BUND_DRAFTS_PATH}?`) ? 'bund' : 'land').find((t) => t.value === f.stations[0])?.disabled).toBeFalsy()
       // No topic in these links: every value a string (`draftUrlQuery`).
       const own = new URLSearchParams(draftUrlQuery(f) as Record<string, string>)
       own.forEach((v, k) => expect(params.get(k)).toBe(v))

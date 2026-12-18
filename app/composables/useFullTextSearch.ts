@@ -33,7 +33,7 @@ import type { EntryView } from '~/utils/entryView'
 import { splitByListed } from '~/utils/entryView'
 import { hitPassesFilters, viewOfHit } from '~/utils/fullTextHits'
 import type { DraftFilters } from '~/composables/useDraftFilters'
-import { type ArtChoice, choiceAdmitsSearchHit, fullTextAppliesTo } from '~/utils/draftFilters'
+import { type ArtView, fullTextAppliesTo, viewAdmitsSearchHit } from '~/utils/draftFilters'
 import { formatNumberDe } from '#shared/utils/format'
 
 const FULLTEXT_MIN_LEN = 3
@@ -51,9 +51,9 @@ export async function useFullTextSearch(
   /** Every row the list carries under the filters — not only the cut on the
    *  page —, so a draft hit twice stands once. */
   entries: Ref<EntryView[]>,
-  /** The option of „Art" that filters the list — the chosen one, or „Alle
-   *  Arten" where it cannot be offered (the page's `appliedArt`). */
-  art: Ref<ArtChoice>,
+  /** The view of „Art", „Entwurf" and the route that filters the list (the
+   *  page's `appliedView`: each value that cannot apply stepped back). */
+  view: Ref<ArtView>,
   /**
    * The Bund is among the list's sources. The full text is RIS's, the Bund's
    * running Begutachtungen only, so on a list of the Länder alone it never
@@ -78,7 +78,7 @@ export async function useFullTextSearch(
    * exclude no search: they cut the hits, as Art and Ministerium do
    * (`fullTextHits`). It does not apply where the view is no Bund period
    * (`gp` empty), under the options of „Art" none of its hits can belong to
-   * (`fullTextAdmitsChoice`), and under „Setzt EU-Recht um" (04.11.2026):
+   * (`fullTextAdmitsView`), and under „Setzt EU-Recht um" (04.11.2026):
    * the hits come from RIS's search and carry no EU fact, so they could not
    * be cut by it. Nor under „Eingebracht von" (`fullTextAppliesTo`). There
    * a line above the list says that only the titles were searched.
@@ -88,7 +88,7 @@ export async function useFullTextSearch(
     gp: gp.value,
     eu: eu.value,
     movers: movers?.value ?? '',
-    art: art.value,
+    view: view.value,
   }))
 
   /**
@@ -191,7 +191,7 @@ export async function useFullTextSearch(
   const fullTextExtra = computed(() =>
     split.value.extra.filter(
       (v) =>
-        choiceAdmitsSearchHit(art.value, v.hit.entry) &&
+        viewAdmitsSearchHit(view.value, v.hit.entry) &&
         hitPassesFilters(
           v.hit.entry,
           { status: statusFilter.value, stations: stations.value, ministry: ministry.value },

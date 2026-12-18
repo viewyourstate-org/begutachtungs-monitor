@@ -55,12 +55,12 @@ describe('landLawBegutachtungFacts', () => {
 
 describe('landLawTerm (12.12.2026)', () => {
   it('explains the word the list files the law under, and only that', async () => {
-    const { choiceAdmitsLandLaw } = await import('../app/utils/draftFilters')
+    const { UNZUGEORDNET_VIEW, viewAdmitsLandLaw } = await import('../app/utils/draftFilters')
     for (const b of ALL) for (const r of [route('vorlage'), route('antrag'), null]) for (const covers of [true, false, null]) {
       const law = { begutachtung: b, registerCovers: covers, route: r }
       const term = landLawTerm(law)
       expect(term === 'ohne-begutachtung-land').toBe(b.kind === 'none')
-      expect(term === 'ohne-zugeordneten-entwurf').toBe(b.kind !== 'none' && choiceAdmitsLandLaw('ohne-landesgesetz', law))
+      expect(term === 'ohne-zugeordneten-entwurf').toBe(b.kind !== 'none' && viewAdmitsLandLaw(UNZUGEORDNET_VIEW, law))
       if (term) expect(TERMS[term].label).toMatch(/„.+“/)
     }
   })

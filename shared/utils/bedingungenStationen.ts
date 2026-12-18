@@ -292,8 +292,8 @@ export function stationenRestGapDe(r: BedingungenStationenRecord = BEDINGUNGEN_S
  * states is worse than none. „genannt" has none either: no filter selects
  * it.
  */
-export function stationListQuery(c: StationClass, gp: string = BEDINGUNGEN_STATIONEN.gp): { art: 'gesetz'; gp: string; station: DraftStation; status?: 'open' | 'closed' } | null {
-  if (c === 'running') return { art: 'gesetz', gp, station: 'begutachtung', status: 'open' }
+export function stationListQuery(c: StationClass, gp: string = BEDINGUNGEN_STATIONEN.gp): { norm: 'gesetz'; begutachtung: 'mit'; gp: string; station: DraftStation; status?: 'open' | 'closed' } | null {
+  if (c === 'running') return { norm: 'gesetz', begutachtung: 'mit', gp, station: 'begutachtung', status: 'open' }
   if (c === 'noVorlage' || c === 'named') return null
-  return { art: 'gesetz', gp, station: c }
+  return { norm: 'gesetz', begutachtung: 'mit', gp, station: c }
 }

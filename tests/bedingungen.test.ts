@@ -330,7 +330,7 @@ describe('bedingungen words', () => {
   })
 
   it('filters the list by the ministry code of the period', () => {
-    expect(ministryListQuery('BMJ')).toEqual({ art: 'gesetz', gp: 'XXVIII', ministry: 'BMJ' })
+    expect(ministryListQuery('BMJ')).toEqual({ norm: 'gesetz', begutachtung: 'mit', gp: 'XXVIII', ministry: 'BMJ' })
   })
 })
 
@@ -640,7 +640,7 @@ describe('bedingungen page sentences', () => {
     const rows = ministryRowsByShortName()
     expect(rows.map((m) => m.code)).toEqual(['BMASGPK', 'BMB', 'BKA', 'BMEIF', 'BMF', 'BMFWF', 'BMI', 'BMIMI', 'BMJ', 'BMLUK', 'BMLV', 'BMWET', 'BMWKMS'])
     expect(rows.map((m) => m.name)).toEqual([...rows.map((m) => m.name)].sort((a, b) => a.localeCompare(b, 'de')))
-    expect(rows[0]!.query).toEqual({ art: 'gesetz', gp: 'XXVIII', ministry: 'BMASGPK' })
+    expect(rows[0]!.query).toEqual({ norm: 'gesetz', begutachtung: 'mit', gp: 'XXVIII', ministry: 'BMASGPK' })
   })
 
   it.each([
@@ -665,7 +665,7 @@ describe('bedingungen page sentences', () => {
         // The side after the Frist: 24 with a Vorlage, 5 of them early.
         afterFrist: { count: '19 von 24', percent: `79${sign}`, part: 19, whole: 24 },
         says: { count: '0 von 20', percent: `0${sign}`, part: 0, whole: 20 },
-        query: { art: 'gesetz', gp: 'XXVIII', ministry: 'BMASGPK' },
+        query: { norm: 'gesetz', begutachtung: 'mit', gp: 'XXVIII', ministry: 'BMASGPK' },
       })
       expect(row('BMASGPK').weeks).toEqual(weeks([2, 7, 4, 2, 2, 2, 8], 27))
     })

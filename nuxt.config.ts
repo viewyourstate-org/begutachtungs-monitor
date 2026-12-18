@@ -186,7 +186,7 @@ export default defineNuxtConfig({
     // everything beneath it — detail pages and their `.ics` — keeps its
     // suffix. The bare path led to /entwuerfe?art=verordnung until
     // 10.12.2026; the filter now lives on the Bund's list.
-    '/weitere-entwuerfe': { redirect: { to: '/bund/entwuerfe?art=verordnung', statusCode: 301 } },
+    '/weitere-entwuerfe': { redirect: { to: '/bund/entwuerfe?norm=verordnung', statusCode: 301 } },
     '/weitere-entwuerfe/**': { redirect: { to: '/entwuerfe/**', statusCode: 301 } },
     // The header turned from kinds to levels on 10.12.2026 (EU · Bund ·
     // Länder), and two lists it named moved with it. /entwuerfe held

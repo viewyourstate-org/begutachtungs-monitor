@@ -173,9 +173,9 @@ const stellungTopics = computed(() => stellungTopicsOf({
 }))
 const parlamentTabs = computed(() => PARLAMENT_TABS.map((tab) => ({ tab, de: PARLAMENT.tabs[tab], preview: parlamentTabPreview(tab, parlamentSources(tab)) })))
 /* „OFFENE ANTRÄGE VON … UND DER AUSSCHÜSSE" (17.12.2026): the governing
- * Klubs of the running period, by the Anträge's answer once it is there and
- * by the calendar's day before it (`governingGpOf`, as the Bund's list asks
- * it), so the heading stands from the first paint. A period the
+ * Klubs of the running period — the one place the government's table is
+ * read (18.12.2026): it only chooses the set the block and its link collect —, by the Anträge's answer once it is there and
+ * by the calendar's day before it (`governingGpOf`), so the heading stands from the first paint. A period the
  * configuration holds no Klubs for keeps the committees' motions and says
  * why the Klubs' are missing (`BUND_BLOCKS_DE.motions.unconfigured`). */
 const motionsKlubs = computed(() => governingKlubsOf(governingGpOf({ answered: antraege.data.value?.gp, today: todayIso() })))
@@ -186,6 +186,7 @@ const motions = computed(() => {
     preview: openMotionsPreview(klubs, {
       vorlagen: { state: halfState(true, secondRound.data.value, secondRound.error.value), data: secondRound.data.value ?? null },
       antraege: { state: halfState(true, antraege.data.value, antraege.error.value), data: antraege.data.value ?? null },
+      me: [meRv, meParlament].map((me) => ({ state: halfState(true, me.data.value, me.error.value), data: me.data.value ?? null })),
     }),
   }
 })

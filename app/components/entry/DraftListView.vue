@@ -7,8 +7,12 @@ import { formatNumberDe, todayIso } from '#shared/utils/format'
 import { risSource } from '#shared/utils/provenance'
 import { rankedStatementCount } from '#shared/utils/draftOrder'
 import {
-  artSelectFor,
-  artOptionReasonsFor,
+  type RouteFilter,
+  FACETS_DE,
+  ROUTES,
+  facetControlsFor,
+  facetOptionReasonsFor,
+  routeReasonsLineDe,
   OHNE_MINISTRY_REASON,
   type FilterChipKey,
   type SortKey,
@@ -128,11 +132,11 @@ const OPEN_UNAVAILABLE: Partial<Record<DraftStation, string>> = {
   bgbl: 'Nach der Kundmachung ist keine Stellungnahme mehr möglich',
 }
 
-/* The select „Art" — drafts by kind, and „Ohne Entwurf" as a group of its
- * own since 14.11.2026, in the path graphic's words — and the nouns it
- * shares with the count line live in `app/utils/draftFilters.ts`
- * (`ART_CHOICES`, `KIND_TERM`). Its options are built further down, where
- * the answers that decide which can be offered are read (`artSelect`). */
+/* „Art", „Entwurf" and the route (18.12.2026, one control per question;
+ * one select „Art" of fourteen options until then) and the nouns they share
+ * with the count line live in `app/utils/draftFilters.ts` (`FACETS_DE`,
+ * `KIND_TERM`). Their options are built further down, where the answers
+ * that decide which can be offered are read (`facetControls`). */
 
 /**
  * Two orders, and each of them answers a question this page is actually
@@ -183,7 +187,7 @@ const countsStatements = computed(() => listCountsStatements(level.value))
 /* Filter state, URL binding and the query for both endpoints:
  * `useDraftFilters`, with the pure half in `app/utils/draftFilters.ts`. */
 const filters = useDraftFilters({ bund, laender: chosenLaender })
-const { statusFilter, art, gp, landtag, von, bis, customSpan, periodView, span, laenderSpan, ministry, thema, eingebracht, q, qDebounced, sort, reversed, stations, eu, begutachtung, query, urlQueryWith, onNavigate } = filters
+const { statusFilter, norm, gp, landtag, von, bis, customSpan, periodView, span, laenderSpan, ministry, thema, eingebracht, q, qDebounced, sort, reversed, stations, eu, begutachtung, weg, query, urlQueryWith, onNavigate } = filters
 /* What a link to this list over other sources keeps (10.12.2026): every
  * filter but the span, which belongs to this list's calendar. */
 const carried = computed(() => urlQueryWith(SPAN_CLEARED))
@@ -202,8 +206,8 @@ function toggleEu(): void {
 }
 
 /* The station tabs, one selected at most (`stationTabsFor` says why two
- * stand unavailable under „Verordnungsentwürfe"), in the level's words. */
-const stationTabs = computed(() => stationTabsFor(art.value, level.value))
+ * stand unavailable under „Verordnungen"), in the level's words. */
+const stationTabs = computed(() => stationTabsFor(norm.value, level.value))
 
 const stationTab = computed<string>({
   get: () => stations.value[0] ?? '',
@@ -248,14 +252,30 @@ function applyWish(): void {
 watch(openUnavailable, applyWish, { immediate: true })
 
 /* „Ohne Filter" under the full text's hidden hits (10.12.2026): every
- * filter that can cut a hit — status, station, Art, Ministerium — back to
- * its default, the period and the term kept. */
+ * filter that can cut a hit — status, station, the three facets,
+ * Ministerium — back to its default, the period and the term kept. */
 function showEveryHit(): void {
   wantsOpen.value = false
   statusFilter.value = 'all'
   stations.value = []
-  chosenArt.value = ''
+  norm.value = ''
+  begutachtung.value = ''
+  weg.value = []
   ministry.value = ''
+}
+
+/* A route's chip (18.12.2026): several ticked mean OR, none narrows
+ * nothing — the grammar of „Themen". Unticking „Initiativantrag" clears
+ * „Eingebracht von" (`coherentMovers`, in `useDraftFilters`). */
+function toggleRoute(route: RouteFilter): void {
+  weg.value = weg.value.includes(route) ? weg.value.filter((r) => r !== route) : ROUTES.filter((r) => r === route || weg.value.includes(r))
+}
+
+/* „Eingebracht von" is a property of the route „Initiativantrag": choosing
+ * a set ticks it where it is not ticked. */
+function chooseMovers(value: string): void {
+  if (value && !weg.value.includes('initiativantrag')) toggleRoute('initiativantrag')
+  eingebracht.value = value
 }
 
 /* A navigation to another list sets the filters from its URL
@@ -306,7 +326,7 @@ dropBundOnly()
  * anyway — every control writes the URL through Vue.
  */
 const moreFilters = computed(
-  () => Number(chosenArt.value !== '') + Number(eu.value !== '') + Number(span.value.gp !== '' || span.value.landtag !== '') + Number(ministry.value !== '') + Number(eingebracht.value !== ''),
+  () => Number(norm.value !== '') + Number(begutachtung.value !== '') + Number(weg.value.length > 0) + Number(eu.value !== '') + Number(span.value.gp !== '' || span.value.landtag !== '') + Number(ministry.value !== '') + Number(eingebracht.value !== ''),
 )
 const filtersOpen = ref(false)
 
@@ -314,20 +334,22 @@ const filtersOpen = ref(false)
 const activeFilters = computed(() =>
   activeFilterChips({
     status: statusFilter.value,
-    art: art.value,
+    norm: norm.value,
     begutachtung: begutachtung.value,
+    weg: weg.value,
     ...span.value,
     von: customSpan.value ? von.value : '',
     bis: customSpan.value ? bis.value : '',
     ministry: ministry.value,
     eu: eu.value,
     eingebracht: eingebracht.value,
-    governing: governing.value,
   }, periodView.value),
 )
 const clearChip: Record<FilterChipKey, () => void> = {
   status: () => { statusFilter.value = 'all' },
-  art: () => { chosenArt.value = '' },
+  norm: () => { norm.value = '' },
+  begutachtung: () => { begutachtung.value = '' },
+  weg: () => { weg.value = [] },
   eu: () => { eu.value = '' },
   gp: () => { gp.value = '' },
   landtag: () => { landtag.value = '' },
@@ -367,21 +389,19 @@ const list = useDraftList(filters, { bund, laender: chosenLaender })
 const {
   antragNotes,
   appliedMovers,
-  filterSelects,
-  governing,
   moverNote,
   moverOptions,
   moverUnavailable,
-  appliedArt,
+  appliedView,
+  chosenView,
   applyingLaender,
-  artAnswers,
-  artNote,
-  artSources,
+  facetAnswers,
+  facetNotes,
+  facetSources,
   availableGps,
   beyondReachNote,
   carriedOverFrom,
   chainUnlinkedPeriod,
-  chosenArt,
   countLabel,
   entries,
   euUnavailable,
@@ -492,12 +512,20 @@ const spanCut = computed(() => {
   if (!c?.cut) return null
   return { span: { ...c, cut: c.cut }, to: { query: urlQueryWith({ von: c.cut.from, bis: c.cut.to ?? '' }) } }
 })
-const artSelect = computed(() => artSelectFor({
-  chosen: chosenArt.value,
+/* The three facets' options and chips in the state the list is in
+ * (`facetControlsFor`): a value that cannot apply stands disabled with its
+ * short reason; the route's reasons follow the value of „Entwurf" that
+ * applies. */
+const facetControls = computed(() => facetControlsFor({
+  chosen: chosenView.value,
   others: othersInView.value,
   landSelected: landsApply.value,
-  unavailable: artOptionReasonsFor(artSources.value, artAnswers.value),
+  reasons: facetOptionReasonsFor(facetSources.value, facetAnswers.value, appliedView.value.begutachtung),
 }))
+/* The chips' reasons as visible text under them: a chip's own reason is
+ * read to a screen reader, but a sighted reader would have only its dashed
+ * outline (`routeReasonsLineDe`). */
+const routeReasonsLine = computed(() => routeReasonsLineDe(facetControls.value, level.value))
 /* The Ressort select's reason where it cannot be used (`TokenSelect`).
  * Only on the Bund's list, so the Bund is always among its sources. Beside
  * a value of „Eingebracht von" the rows are Anträge, which carry none. */
@@ -560,7 +588,7 @@ const {
   shown: shownEntries,
   more: showMore,
   all: showAll,
-} = usePagedList(entries, LIST_PAGE_SIZE, [query, laenderSpan, qDebounced, art, eingebracht, sort, reversed])
+} = usePagedList(entries, LIST_PAGE_SIZE, [query, laenderSpan, qDebounced, norm, begutachtung, weg, eingebracht, sort, reversed])
 
 /**
  * A late half's rows sort in (12.11.2026) — once per page load, between
@@ -650,7 +678,7 @@ const {
    * so only the titles are searched there, and the list says so. */
   computed(() => (customSpan.value ? '' : bundGpInView.value)),
   entries,
-  appliedArt,
+  appliedView,
   /* RIS's full text is the Bund's: never on a list of the Länder alone. */
   bund,
   /* Under „Eingebracht von" the list holds motions alone, which it does not search. */
@@ -846,7 +874,7 @@ const statementsSortNote = computed(() => {
             </ToggleChip>
           </div>
           <!-- „Ohne Entwurf" stood here as a third chip until 14.11.2026;
-               it is a group of the select „Art" now (`ART_CHOICES`). -->
+               a value of the select „Entwurf" since 18.12.2026. -->
           <!-- Art, period and Ressort stand in the same line from `md`
                up (03.10.2026), each select stating its own value; on a
                phone four selects cannot share a line, so they open with
@@ -891,9 +919,9 @@ const statementsSortNote = computed(() => {
                230 px of text at 14 px plus the select's 50 px of padding
                and border, measured 14.11.2026) — and the same 288 px is
                the whole line of a 320 px phone, where the panel stacks.
-               „Eingebracht von" (17.12.2026) takes the next line whole: the
-               Ressort keeps at least 240 px and the new select at least
-               288 px, which no longer fit beside the other two. -->
+               „Art" and „Entwurf" (18.12.2026) take 224 and 256 px, so the
+               Ministerium takes a line of its own beside them on a laptop,
+               and the route's chips with „Eingebracht von" the next. -->
 
           <div
             id="filter-more-panel"
@@ -931,37 +959,35 @@ const statementsSortNote = computed(() => {
               class="min-w-0 md:w-72 md:shrink-0"
               @span="setSpan"
             />
-            <div class="min-w-0 md:w-60 md:shrink-0">
-              <label for="filter-art" class="sr-only">Art</label>
-              <!-- Native <optgroup>s through the slot (14.11.2026): „Mit
-                   Entwurf" and „Ohne Entwurf" in the path graphic's words.
-                   An option that cannot be offered stands disabled and
-                   names its reason after the label (`artSelectFor`); when a
-                   link asks for it, the long reason is the note above the
-                   rows (`artNote`). -->
-              <TokenSelect id="filter-art" v-model="chosenArt" block>
-                <template v-for="group in artSelect" :key="group.label ?? 'alle'">
-                  <optgroup v-if="group.label" :label="group.label">
-                    <TokenOption v-for="opt in group.options" :key="opt.value" :value="opt.value" :disabled="opt.disabled">
-                      {{ opt.label }}
-                    </TokenOption>
-                  </optgroup>
-                  <template v-else>
-                    <TokenOption v-for="opt in group.options" :key="opt.value" :value="opt.value" :disabled="opt.disabled">
-                      {{ opt.label }}
-                    </TokenOption>
-                  </template>
-                </template>
+            <!-- „Art" (18.12.2026): what kind of norm a row is about. „Andere"
+                 only while the view holds one or it is chosen; a value that
+                 cannot apply stands disabled and names its reason after its
+                 label (`facetControlsFor`), and a link that asks for it gets
+                 one note above the rows (`facetNotes`). -->
+            <div class="min-w-0 md:w-56 md:shrink-0">
+              <label for="filter-norm" class="sr-only">{{ FACETS_DE.norm.label }}</label>
+              <TokenSelect id="filter-norm" v-model="norm" block>
+                <TokenOption v-for="opt in facetControls.norm" :key="opt.value" :value="opt.value" :disabled="opt.disabled">
+                  {{ opt.label }}
+                </TokenOption>
               </TokenSelect>
             </div>
-            <!-- The Ressort takes the rest of the line, so the filters end
-                 where the search below ends; its names are the longest.
-                 The Bund's list only: a Land's draft has no Ministerium.
-                 Not under „Alle Initiativanträge", where „Eingebracht von"
-                 takes its place (`filterSelectsOf`). -->
-            <div v-if="bund && filterSelects.ministry" class="min-w-0 md:min-w-60 md:flex-1">
+            <!-- „Entwurf": whether a draft went through a Begutachtung.
+                 Disabled as a whole under a norm that is no law. -->
+            <div class="min-w-0 md:w-64 md:shrink-0">
+              <label for="filter-begutachtung" class="sr-only">{{ FACETS_DE.begutachtung.label }}</label>
+              <TokenSelect id="filter-begutachtung" v-model="begutachtung" block :unavailable="facetControls.lawsOnly">
+                <TokenOption v-for="opt in facetControls.begutachtung" :key="opt.value" :value="opt.value" :disabled="opt.disabled">
+                  {{ opt.label }}
+                </TokenOption>
+              </TokenSelect>
+            </div>
+            <!-- The Ministerium takes the rest of the line; its names are the
+                 longest. The Bund's list only: a Land's draft has no
+                 Ministerium. Off under „Ohne Entwurf" (its rows carry none)
+                 and while a set of „Eingebracht von" applies. -->
+            <div v-if="bund" class="min-w-0 md:min-w-60 md:flex-1">
               <label for="filter-ministry" class="sr-only">Ministerium</label>
-              <!-- Off under „Ohne Entwurf": its rows carry none. -->
               <TokenSelect
                 id="filter-ministry"
                 v-model="ministry"
@@ -974,26 +1000,48 @@ const statementsSortNote = computed(() => {
                 </TokenOption>
               </TokenSelect>
             </div>
-            <!-- „Eingebracht von" (17.12.2026, `app/utils/movers.ts`): who
-                 brought an Initiativantrag or a committee's motion in, as
-                 Parliament records it. Every recorded set of Klubs by name,
-                 the governing Klubs of the period by their names alone, the
-                 committees; no count beside an option. The Bund's list only,
-                 under „Alle Arten" and „Alle Initiativanträge"
-                 (`filterSelectsOf`); beside a Ministerium disabled with its
-                 reason (`moverUnavailable`). -->
-            <div v-if="bund && filterSelects.movers" class="min-w-0 md:min-w-72 md:flex-1">
-              <label for="filter-eingebracht" class="sr-only">{{ MOVER_FILTER_DE.label }}</label>
-              <TokenSelect
-                id="filter-eingebracht"
-                v-model="eingebracht"
-                block
-                :unavailable="moverUnavailable"
+            <!-- The route (18.12.2026): as what the text was brought into the
+                 Nationalrat or the Landtag, three tick chips in one labelled
+                 group, several meaning OR — the grammar of „Themen". Its
+                 label and „Eingebracht von" read as one line: „Im Nationalrat
+                 eingebracht als … Eingebracht von: …". A line of its own from
+                 `md` up; on a phone the chips wrap and the select takes the
+                 whole width. „Eingebracht von" (17.12.2026, Klubs only since
+                 18.12.2026, `app/utils/movers.ts`) is a property of the route
+                 „Initiativantrag": choosing a set ticks it. The Bund's list
+                 only. -->
+            <div
+              role="group"
+              aria-labelledby="filter-weg-label"
+              class="flex min-w-0 flex-wrap items-center gap-2 md:basis-full"
+            >
+              <span id="filter-weg-label" class="w-full text-sm text-ink-secondary sm:w-auto">{{ FACETS_DE.weg.legend[level] }}</span>
+              <ToggleChip
+                v-for="c in facetControls.weg"
+                :key="c.value"
+                :pressed="c.pressed"
+                :unavailable="c.reason"
+                @toggle="toggleRoute(c.value)"
               >
-                <TokenOption v-for="opt in moverOptions" :key="opt.value" :value="opt.value" :disabled="opt.disabled">
-                  {{ opt.label }}
-                </TokenOption>
-              </TokenSelect>
+                {{ c.label }}
+              </ToggleChip>
+              <div v-if="bund" class="w-full min-w-0 sm:w-72">
+                <label for="filter-eingebracht" class="sr-only">{{ MOVER_FILTER_DE.label }}</label>
+                <TokenSelect
+                  id="filter-eingebracht"
+                  :model-value="eingebracht"
+                  block
+                  :unavailable="moverUnavailable"
+                  @update:model-value="chooseMovers"
+                >
+                  <TokenOption v-for="opt in moverOptions" :key="opt.value" :value="opt.value">
+                    {{ opt.label }}
+                  </TokenOption>
+                </TokenSelect>
+              </div>
+              <p v-if="routeReasonsLine" class="w-full text-sm text-ink-muted">
+                {{ routeReasonsLine }}
+              </p>
             </div>
           </div>
         </div>
@@ -1087,9 +1135,10 @@ const statementsSortNote = computed(() => {
              Begutachtung" rests on (Bund, Salzburg) went that day: to the
              Vorlage's and the Landesgesetz's pages (`TERMS`), the Budgetgesetze
              to the Methode. -->
-        <!-- An option of „Art" a link asked for that cannot apply here. -->
-        <p v-if="artNote" class="text-sm text-ink-muted">
-          {{ artNote }}
+        <!-- A value of „Art", „Entwurf" or the route a link asked for that
+             cannot apply here: one note each (`appliedViewOf`). -->
+        <p v-for="note in facetNotes" :key="note" class="text-sm text-ink-muted">
+          {{ note }}
         </p>
         <!-- A value of „Eingebracht von" a link asked for that cannot apply here. -->
         <p v-if="moverNote" class="text-sm text-ink-muted">

@@ -4,61 +4,64 @@ import { LAND_CODES } from '../shared/utils/laender'
 import { datenlageSourceHref } from '../shared/utils/datenlageAddress'
 import { type LandPeriodCalendars, periodViewFor } from '../shared/utils/periodCalendar'
 import {
-  federalLawsOf,
-  laenderFailedTerm,
-  withoutDraftGapDe,
+  type ArtView,
+  openVorlageStationOf,
   type DraftFilterValues,
-  ART_CHOICES,
+  ALL_ARTS,
+  ANTRAG_ROUTE_UNAVAILABLE,
+  COMMITTEE_ROUTE_UNAVAILABLE,
+  FACETS_DE,
+  UNZUGEORDNET_VIEW,
   activeFilterChips,
-  countLabelHasGap,
-  artChoiceLabel,
-  artChoiceOf,
-  artChoiceParams,
-  artSelectFor,
-  artUnavailableBySources,
-  artUnavailableFor,
-  artOptionReasonsFor,
-  artUnavailableNote,
+  antragRowsOf,
+  appliedViewOf,
   begutachtungGapReason,
   begutachtungGapShort,
-  lawsReachNoteDe,
-  choiceAdmitsBundLaw,
-  choiceAdmitsDraft,
-  choiceAdmitsLandLaw,
-  choiceAdmitsOpenVorlage,
-  openVorlageStationOf,
-  coherentArt,
-  coherentBegutachtung,
   coherentFilters,
-  draftKindArt,
+  coherentView,
+  countLabelHasGap,
   draftApiQuery,
   draftCountLabel,
   draftFiltersFromQuery,
+  draftKindArt,
   draftUrlQuery,
+  facetControlsFor,
+  facetOptionReasonsFor,
+  facetReasonsFor,
+  facetUnavailableNote,
+  federalLawsOf,
+  fullTextAdmitsView,
   halfState,
+  laenderFailedTerm,
   landCoverageNote,
   landsIncompleteFor,
   lateHalves,
+  lawsReachNoteDe,
+  listCountsStatements,
+  listLevelOf,
+  listSortKeys,
   ohneSilentNoteDe,
   ohneUnreadCounts,
   ohneUnreadNoteDe,
   registerReachNote,
+  routeReasonsLineDe,
+  routesOfMinisterialentwurf,
   sameDraftFilters,
   spanOptionsFor,
   stationTabsFor,
-  listCountsStatements,
-  listLevelOf,
-  listSortKeys,
+  treatyRowsOf,
   unionGps,
   unionMinistries,
+  viewAdmitsBundLaw,
+  viewAdmitsDraft,
+  viewAdmitsLandLaw,
+  viewAdmitsMinisterialentwurf,
+  viewAdmitsOpenVorlage,
+  viewAdmitsSearchHit,
+  viewOfOldAddress,
+  withoutDraftGapDe,
   withoutDraftRequests,
   withoutDraftRowsOf,
-  ANTRAG_ROUTE_UNAVAILABLE,
-  COMMITTEE_ROUTE_UNAVAILABLE,
-  choiceAdmitsMinisterialentwurf,
-  choiceAdmitsSearchHit,
-  draftRowsOf,
-  fullTextAdmitsChoice,
 } from '../app/utils/draftFilters'
 import type { BegutSearchEntry, RisConsultationKind } from '../shared/types'
 import { ANTRAG_PATHS } from '../shared/utils/antragPathTable'
@@ -67,7 +70,8 @@ import { antragPathFor, carriesDraft } from '../shared/utils/motionPath'
 const empty: DraftFilterValues = {
   status: 'all',
   stations: [],
-  art: '',
+  norm: '',
+  weg: [],
   gp: '',
   landtag: '',
   von: '',
@@ -88,7 +92,7 @@ describe('draftFiltersFromQuery', () => {
       draftFiltersFromQuery({
         status: 'open',
         station: 'rv',
-        art: 'antrag',
+        weg: ['ausschussantrag', 'initiativantrag', 'initiativantrag'],
         gp: 'XXVIII',
         ministry: 'BMF',
         q: 'klima',
@@ -102,7 +106,8 @@ describe('draftFiltersFromQuery', () => {
     ).toEqual({
       status: 'open',
       stations: ['rv'],
-      art: 'antrag',
+      norm: '',
+      weg: ['initiativantrag', 'ausschussantrag'],
       gp: 'XXVIII',
       landtag: '',
       von: '',
@@ -122,12 +127,16 @@ describe('draftFiltersFromQuery', () => {
     expect(
       draftFiltersFromQuery({ status: 'halb', art: 'unbestimmt', sort: 'neu', station: 'mond', eu: 'flankierend-vo', begutachtung: 'vielleicht' }),
     ).toEqual(empty)
+    expect(draftFiltersFromQuery({ norm: 'unbestimmt', weg: ['mond', 'vorlage'], begutachtung: 'vielleicht' })).toEqual(empty)
   })
 
   it('reads an old „Ministerialentwürfe" link as the law drafts', () => {
     // The Art names kinds since 23.10.2026; a superset of what the link showed.
-    expect(draftFiltersFromQuery({ art: 'ministerialentwurf' }).art).toBe('gesetz')
-    expect(draftFiltersFromQuery({ art: 'gesetz' }).art).toBe('gesetz')
+    // Since 18.12.2026 „Gesetzesentwürfe" is two facets: the law norm, with a draft.
+    for (const art of ['ministerialentwurf', 'gesetz']) {
+      const f = draftFiltersFromQuery({ art })
+      expect([f.norm, f.begutachtung, f.weg]).toEqual(['gesetz', 'mit', []])
+    }
   })
 
   it('reads an empty query as no filter at all', () => {
@@ -188,16 +197,21 @@ describe('the round trip', () => {
     empty,
     { ...empty, status: 'open' },
     { ...empty, stations: ['rv'] },
-    { ...empty, art: 'gesetz', gp: 'XXVIII', ministry: 'BMJ' },
+    { ...empty, norm: 'gesetz', begutachtung: 'mit', gp: 'XXVIII', ministry: 'BMJ' },
     { ...empty, q: 'klimaschutz', sort: 'stellungnahmen' },
-    { status: 'closed', stations: ['bgbl'], art: 'verordnung', gp: 'XXVII', landtag: '', von: '', bis: '', ministry: 'BMF', q: 'x', sort: 'stellungnahmen', reversed: true, eu: '', begutachtung: '', thema: [], eingebracht: '' },
+    { status: 'closed', stations: ['bgbl'], norm: 'verordnung', weg: [], gp: 'XXVII', landtag: '', von: '', bis: '', ministry: 'BMF', q: 'x', sort: 'stellungnahmen', reversed: true, eu: '', begutachtung: '', thema: [], eingebracht: '' },
     { ...empty, reversed: true },
     { ...empty, eu: 'umsetzung' },
-    { ...empty, status: 'open', art: 'verordnung', eu: 'umsetzung' },
+    { ...empty, status: 'open', norm: 'verordnung', eu: 'umsetzung' },
+    { ...empty, weg: ['initiativantrag'] },
+    { ...empty, weg: ['regierungsvorlage', 'ausschussantrag'], begutachtung: 'ohne' },
+    { ...empty, status: 'open', weg: ['initiativantrag', 'ausschussantrag'], eingebracht: 'NEOS,ÖVP,SPÖ' },
+    { ...empty, begutachtung: 'unzugeordnet' },
+    { ...empty, norm: 'gesetz' },
     { ...empty, begutachtung: 'ohne' },
     { ...empty, begutachtung: 'ohne', stations: ['bgbl'], gp: 'XXVII', q: 'orf' },
     { ...empty, von: '2026-11-09', bis: '2026-11-15' },
-    { ...empty, von: '2026-11-09', status: 'open', art: 'gesetz' },
+    { ...empty, von: '2026-11-09', status: 'open', norm: 'gesetz', begutachtung: 'mit' },
     { ...empty, status: 'open', thema: ['Klima, Umwelt und Energie'], ministry: 'BMLUK' },
     { ...empty, thema: ['ohne'] },
     { ...empty, thema: ['Bildung', 'Klima, Umwelt und Energie', 'ohne'] },
@@ -350,12 +364,17 @@ describe('activeFilterChips', () => {
 
   it('states each value of the closed panel, and an old „Nicht möglich" link', () => {
     expect(
-      activeFilterChips({ status: 'closed', art: 'verordnung', gp: 'XXVII', ministry: 'BMF' }),
+      activeFilterChips({ status: 'closed', norm: 'verordnung', gp: 'XXVII', ministry: 'BMF' }),
     ).toEqual([
       { key: 'status', label: 'Nicht möglich' },
       { key: 'gp', label: 'GP XXVII' },
-      { key: 'art', label: 'Verordnungsentwürfe' },
+      { key: 'norm', label: 'Verordnungen' },
       { key: 'ministry', label: 'BMF' },
+    ])
+    // Each facet a chip of its own (18.12.2026); the routes in one, with their lead.
+    expect(activeFilterChips({ ...empty, begutachtung: 'ohne', weg: ['regierungsvorlage', 'initiativantrag'] })).toEqual([
+      { key: 'begutachtung', label: 'Ohne Entwurf' },
+      { key: 'weg', label: 'Eingebracht als: Regierungsvorlage, Initiativantrag' },
     ])
   })
 
@@ -365,9 +384,10 @@ describe('activeFilterChips', () => {
   })
 
   it('states „Setzt EU-Recht um" first, where it stands in the panel on a phone', () => {
-    expect(activeFilterChips({ ...empty, art: 'gesetz', eu: 'umsetzung' })).toEqual([
+    expect(activeFilterChips({ ...empty, norm: 'gesetz', begutachtung: 'mit', eu: 'umsetzung' })).toEqual([
       { key: 'eu', label: 'Setzt EU-Recht um' },
-      { key: 'art', label: 'Gesetzesentwürfe' },
+      { key: 'norm', label: 'Gesetze' },
+      { key: 'begutachtung', label: 'Mit Entwurf' },
     ])
   })
 })
@@ -422,7 +442,7 @@ describe('draftCountLabel', () => {
 
   it('names only the kinds that are in the list', () => {
     expect(draftCountLabel({ ...both, ris: null })).toBe('148 Gesetzesentwürfe')
-    expect(draftCountLabel({ ...both, me: null, ris: { verordnung: 206 }, art: 'verordnung' })).toBe('206 Verordnungsentwürfe')
+    expect(draftCountLabel({ ...both, me: null, ris: { verordnung: 206 }, view: { ...ALL_ARTS, norm: 'verordnung' } })).toBe('206 Verordnungsentwürfe')
   })
 
   it('names a record of kind „unbestimmt" only where there is one', () => {
@@ -439,8 +459,8 @@ describe('draftCountLabel', () => {
 
   it('says an empty list once, by the Art it stands under', () => {
     expect(draftCountLabel({ ...both, me: 0, ris: {} })).toBe('0 Entwürfe')
-    expect(draftCountLabel({ ...both, me: 0, ris: {}, art: 'gesetz' })).toBe('0 Gesetzesentwürfe')
-    expect(draftCountLabel({ ...both, me: null, ris: {}, art: 'verordnung' })).toBe('0 Verordnungsentwürfe')
+    expect(draftCountLabel({ ...both, me: 0, ris: {}, view: { norm: 'gesetz', begutachtung: 'mit', weg: [] } })).toBe('0 Gesetzesentwürfe')
+    expect(draftCountLabel({ ...both, me: null, ris: {}, view: { ...ALL_ARTS, norm: 'verordnung' } })).toBe('0 Verordnungsentwürfe')
     expect(draftCountLabel({ ...both, me: null, ris: null, laender: {} })).toBe('0 Entwürfe')
   })
 
@@ -452,10 +472,10 @@ describe('draftCountLabel', () => {
     expect(draftCountLabel({ ...both, ris: 'failed' })).toBe(
       '148 Gesetzesentwürfe · die Verordnungs- und einzelne Gesetzesentwürfe des Bundes sind gerade nicht abrufbar',
     )
-    expect(draftCountLabel({ ...both, ris: 'failed', art: 'gesetz' })).toBe(
+    expect(draftCountLabel({ ...both, ris: 'failed', view: { norm: 'gesetz', begutachtung: 'mit', weg: [] } })).toBe(
       '148 Gesetzesentwürfe · einzelne Gesetzesentwürfe des Bundes sind gerade nicht abrufbar',
     )
-    expect(draftCountLabel({ ...both, me: null, ris: 'failed', art: 'verordnung', laender: { verordnung: 12 } })).toBe(
+    expect(draftCountLabel({ ...both, me: null, ris: 'failed', view: { ...ALL_ARTS, norm: 'verordnung' }, laender: { verordnung: 12 } })).toBe(
       '12 Verordnungsentwürfe · die Verordnungsentwürfe des Bundes sind gerade nicht abrufbar',
     )
   })
@@ -467,7 +487,7 @@ describe('draftCountLabel', () => {
     expect(draftCountLabel({ ...both, ris: 'pending' })).toBe(
       '148 Gesetzesentwürfe · die Verordnungs- und einzelne Gesetzesentwürfe des Bundes werden noch geladen',
     )
-    expect(draftCountLabel({ ...both, ris: 'pending', art: 'verordnung', me: null })).toBe(
+    expect(draftCountLabel({ ...both, ris: 'pending', view: { ...ALL_ARTS, norm: 'verordnung' }, me: null })).toBe(
       'Die Verordnungsentwürfe des Bundes werden noch geladen',
     )
     expect(draftCountLabel({ ...both, laender: { pending: ['sbg'] } })).toBe(
@@ -506,7 +526,7 @@ describe('draftCountLabel', () => {
     expect(draftCountLabel({ ...ohne, vorlagen: [{ consultation: { kind: 'none' } }], laws: 'pending' })).toBe(
       '1 Regierungsvorlage ohne Begutachtung · die Gesetze des Bundes ohne Entwurf werden noch geladen',
     )
-    expect(draftCountLabel({ ...ohne, laws: 'pending', art: 'antrag' })).not.toMatch(/^0 /)
+    expect(draftCountLabel({ ...ohne, laws: 'pending', view: { norm: '', begutachtung: 'ohne', weg: ['initiativantrag'] } })).not.toMatch(/^0 /)
     expect(draftCountLabel({ ...ohne, laws: [], landLaws: { pending: ['sbg'] } })).toBe(
       'Die Gesetze des Landes Salzburg werden noch geladen',
     )
@@ -596,10 +616,13 @@ describe('draftCountLabel', () => {
       item: { kind, gp: 'XXVIII', inr: 1, citation: '1 d.B.', parliamentUrl: '' },
     })
     const laws = { withoutDraft: [law('rv', 'none'), law('antrag', 'none')], others: [law('rv', 'exempt'), law('antrag', 'unknown')] } as Parameters<typeof federalLawsOf>[0]
-    expect(federalLawsOf(laws, '').map((l) => l.consultation)).toEqual(['none', 'none', 'exempt', 'unknown'])
-    expect(federalLawsOf(laws, 'ohne').map((l) => l.consultation)).toEqual(['none', 'none'])
-    expect(federalLawsOf(laws, 'ohne-vorlage').map((l) => l.item.kind)).toEqual(['rv'])
-    expect(federalLawsOf(laws, 'gesetz')).toEqual([])
+    expect(federalLawsOf(laws, ALL_ARTS).map((l) => l.consultation)).toEqual(['none', 'none', 'exempt', 'unknown'])
+    expect(federalLawsOf(laws, viewOfOldAddress(undefined, 'ohne')).map((l) => l.consultation)).toEqual(['none', 'none'])
+    expect(federalLawsOf(laws, viewOfOldAddress('vorlage', 'ohne')).map((l) => l.item.kind)).toEqual(['rv'])
+    expect(federalLawsOf(laws, viewOfOldAddress('gesetz', undefined))).toEqual([])
+    // „Gesetze" alone and a route alone (18.12.2026): every law row that matches, the others too.
+    expect(federalLawsOf(laws, { ...ALL_ARTS, norm: 'gesetz' })).toHaveLength(4)
+    expect(federalLawsOf(laws, { ...ALL_ARTS, weg: ['regierungsvorlage'] }).map((l) => l.consultation)).toEqual(['none', 'exempt'])
   })
 
   it('counts the budget procedure and „nicht feststellbar" in terms of their own, never added to the others (10.12.2026)', () => {
@@ -673,439 +696,326 @@ describe('lawsReachNoteDe', () => {
   })
 })
 
-describe('the select „Art" (14.11.2026)', () => {
-  const choiceOf = (query: Record<string, string>) => {
+describe('„Art", „Entwurf" and the route (18.12.2026)', () => {
+  const V = (o: Partial<ArtView> = {}): ArtView => ({ ...ALL_ARTS, ...o })
+  const viewOf = (query: Record<string, unknown>) => {
     const f = draftFiltersFromQuery(query)
-    return artChoiceOf(f.art, f.begutachtung)
+    return { norm: f.norm, begutachtung: f.begutachtung, weg: f.weg }
   }
-  it('groups its options in the path graphic\'s words', () => {
-    const groups = artSelectFor({ chosen: '', others: true, landSelected: true, unavailable: {} })
-    expect(groups.map((g) => [g.label, g.options.map((o) => o.label)])).toEqual([
-      [null, ['Alle Arten']],
-      ['Mit Entwurf', ['Alle mit Entwurf', 'Gesetzesentwürfe', 'Gesetzesentwürfe, als Initiativantrag eingebracht', 'Gesetzesentwürfe, als Ausschussantrag eingebracht', 'Verordnungsentwürfe', 'Andere Entwürfe']],
-      ['Ohne Entwurf', ['Alle ohne Entwurf', 'Regierungsvorlagen ohne Entwurf', 'Initiativanträge ohne Entwurf', 'Ausschussanträge ohne Entwurf', 'Landesgesetze ohne zugeordneten Entwurf']],
-      ['Im Nationalrat', ['Alle Initiativanträge', 'Staatsverträge']],
-    ])
-  })
-  it('offers „Andere Entwürfe" only where the view holds one and the Landesgesetze only with a Land — unless chosen', () => {
-    const labels = (o: Parameters<typeof artSelectFor>[0]) => artSelectFor(o).flatMap((g) => g.options.map((x) => x.value))
-    const none = labels({ chosen: '', others: false, landSelected: false, unavailable: {} })
-    expect(none).not.toContain('andere')
-    expect(none).not.toContain('ohne-landesgesetz')
-    expect(labels({ chosen: 'andere', others: false, landSelected: false, unavailable: {} })).toContain('andere')
-    expect(labels({ chosen: 'ohne-landesgesetz', others: false, landSelected: false, unavailable: {} })).toContain('ohne-landesgesetz')
-  })
-  it('disables an option with a reason, and says the reason as one note', () => {
-    const groups = artSelectFor({ chosen: 'ohne', others: false, landSelected: false, unavailable: { ohne: 'Nur für Gesetze des Bundes und Salzburgs feststellbar', 'ohne-vorlage': 'x' } })
-    const all = groups.flatMap((g) => g.options)
-    expect(all.find((o) => o.value === 'ohne')!.disabled).toBe(true)
-    expect(all.find((o) => o.value === 'gesetz')!.disabled).toBe(false)
-    // The reason after the label: a greyed option never stands without a word.
-    expect(all.find((o) => o.value === 'ohne')!.label).toBe('Alle ohne Entwurf – nur für Gesetze des Bundes und Salzburgs feststellbar')
-    expect(all.find((o) => o.value === 'gesetz')!.label).toBe('Gesetzesentwürfe')
-    expect(artUnavailableNote('ohne', 'Nur für Gesetze des Bundes und Salzburgs feststellbar'))
-      .toBe('„Alle ohne Entwurf“: nur für Gesetze des Bundes und Salzburgs feststellbar; die Liste zeigt deshalb alle Arten.')
-  })
-  it('lands every old link on the option that means what it meant', () => {
-    expect(choiceOf({})).toBe('')
-    expect(choiceOf({ begutachtung: 'ohne' })).toBe('ohne')
-    expect(choiceOf({ begutachtung: 'ohne', art: 'vorlage' })).toBe('ohne-vorlage')
-    expect(choiceOf({ begutachtung: 'ohne', art: 'antrag' })).toBe('ohne-antrag')
-    expect(choiceOf({ art: 'gesetz' })).toBe('gesetz')
-    expect(choiceOf({ art: 'ministerialentwurf' })).toBe('gesetz')
-    expect(choiceOf({ art: 'verordnung' })).toBe('verordnung')
-  })
-  it('encodes the two new options in the same parameters, and drops a mismatched pair', () => {
-    expect(choiceOf({ art: 'andere' })).toBe('andere')
-    expect(choiceOf({ begutachtung: 'ohne', art: 'landesgesetz' })).toBe('ohne-landesgesetz')
-    expect(choiceOf({ art: 'landesgesetz' })).toBe('')
-    expect(choiceOf({ begutachtung: 'ohne', art: 'andere' })).toBe('ohne')
-    expect(choiceOf({ art: 'quatsch' })).toBe('')
-    expect(choiceOf({ begutachtung: 'ohne', art: 'gesetz' })).toBe('ohne')
-    expect(choiceOf({ art: 'vorlage' })).toBe('')
-    expect(coherentArt('vorlage', 'ohne')).toBe('vorlage')
-    expect(coherentArt('verordnung', '')).toBe('verordnung')
-  })
-  it('round-trips every option through the URL', () => {
-    for (const { value } of ART_CHOICES) {
-      const f = { ...draftFiltersFromQuery({}), ...artChoiceParams(value) }
-      const back = draftFiltersFromQuery(draftUrlQuery(f))
-      expect(artChoiceOf(back.art, back.begutachtung), value).toBe(value)
-    }
-    expect(draftUrlQuery({ ...draftFiltersFromQuery({}), ...artChoiceParams('ohne-landesgesetz') })).toEqual({ art: 'landesgesetz', begutachtung: 'ohne' })
-    expect(draftUrlQuery({ ...draftFiltersFromQuery({}), ...artChoiceParams('andere') })).toEqual({ art: 'andere' })
-  })
-  it('asks the draft halves for the instrument kind', () => {
-    expect(draftKindArt('vorlage')).toBe('')
-    expect(draftKindArt('landesgesetz')).toBe('')
-    expect(draftKindArt('gesetz')).toBe('gesetz')
-    expect(draftKindArt('andere')).toBe('unbestimmt')
-  })
-  it('admits drafts only under „Alle Arten" and their own kind — „Gesetzesentwürfe" holds no law and no Vorlage', () => {
-    expect(choiceAdmitsDraft('', 'unbestimmt')).toBe(true)
-    expect(choiceAdmitsDraft('gesetz', 'gesetz')).toBe(true)
-    expect(choiceAdmitsDraft('gesetz', 'verordnung')).toBe(false)
-    expect(choiceAdmitsDraft('andere', 'unbestimmt')).toBe(true)
-    expect(choiceAdmitsDraft('andere', 'gesetz')).toBe(false)
-    expect(choiceAdmitsDraft('ohne', 'gesetz')).toBe(false)
-    expect(choiceAdmitsBundLaw('gesetz', 'rv')).toBe(false)
-    expect(choiceAdmitsOpenVorlage('gesetz', 'none')).toBe(false)
-    expect(choiceAdmitsLandLaw('gesetz', { begutachtung: { kind: 'none' }, registerCovers: true, route: null })).toBe(false)
-  })
-  it('admits the open Vorlagen and the Bund\'s laws by the item they came as', () => {
-    expect(choiceAdmitsOpenVorlage('', 'unknown')).toBe(true)
-    expect(choiceAdmitsOpenVorlage('', 'draft')).toBe(false)
-    expect(choiceAdmitsOpenVorlage('ohne', 'unknown')).toBe(false)
-    expect(choiceAdmitsOpenVorlage('ohne', 'committee')).toBe(true)
-    expect(choiceAdmitsOpenVorlage('ohne-vorlage', 'none')).toBe(true)
-    expect(choiceAdmitsOpenVorlage('ohne-antrag', 'none')).toBe(false)
-    expect(choiceAdmitsOpenVorlage('ohne-landesgesetz', 'none')).toBe(false)
-    expect(choiceAdmitsBundLaw('', 'antrag')).toBe(true)
-    expect(choiceAdmitsBundLaw('ohne', 'antrag')).toBe(true)
-    expect(choiceAdmitsBundLaw('ohne-vorlage', 'rv')).toBe(true)
-    expect(choiceAdmitsBundLaw('ohne-vorlage', 'antrag')).toBe(false)
-    expect(choiceAdmitsBundLaw('ohne-antrag', 'antrag')).toBe(true)
-    expect(choiceAdmitsBundLaw('ohne-landesgesetz', 'rv')).toBe(false)
-  })
-  it('holds the laws from a committee\'s motion under „Ausschussanträge ohne Entwurf" and „Alle ohne Entwurf" (14.11.2026)', () => {
-    // The address: `?begutachtung=ohne&art=ausschussantrag`, the /wege row's link.
-    expect(choiceOf({ begutachtung: 'ohne', art: 'ausschussantrag' })).toBe('ohne-ausschussantrag')
-    expect(artChoiceParams('ohne-ausschussantrag')).toEqual({ art: 'ausschussantrag', begutachtung: 'ohne' })
-    // A draft option's leftover value never reads as it.
-    expect(choiceOf({ art: 'ausschussantrag' })).toBe('')
-    expect(artChoiceLabel('ohne-ausschussantrag')).toBe('Ausschussanträge ohne Entwurf')
-    expect(choiceAdmitsBundLaw('ohne-ausschussantrag', 'ausschussantrag')).toBe(true)
-    expect(choiceAdmitsBundLaw('ohne-ausschussantrag', 'rv')).toBe(false)
-    expect(choiceAdmitsBundLaw('ohne-ausschussantrag', 'antrag')).toBe(false)
-    expect(choiceAdmitsBundLaw('ohne', 'ausschussantrag')).toBe(true)
-    expect(choiceAdmitsBundLaw('', 'ausschussantrag')).toBe(true)
-    expect(choiceAdmitsBundLaw('ohne-vorlage', 'ausschussantrag')).toBe(false)
-    expect(choiceAdmitsBundLaw('ohne-antrag', 'ausschussantrag')).toBe(false)
-    // An open committee's motion: under its own option only with a note; never as a Regierungsvorlage.
-    expect(choiceAdmitsOpenVorlage('ohne-ausschussantrag', 'committee', 'ausschussantrag')).toBe(true)
-    expect(choiceAdmitsOpenVorlage('ohne-ausschussantrag', 'unknown', 'ausschussantrag')).toBe(false)
-    expect(choiceAdmitsOpenVorlage('ohne-ausschussantrag', 'none', 'regierungsvorlage')).toBe(false)
-    expect(choiceAdmitsOpenVorlage('ohne-vorlage', 'committee', 'ausschussantrag')).toBe(false)
-    expect(choiceAdmitsOpenVorlage('', 'unknown', 'ausschussantrag')).toBe(true)
-    // No Land's law, and the option shows the Bund's laws.
-    expect(choiceAdmitsLandLaw('ohne-ausschussantrag', { begutachtung: { kind: 'none' }, registerCovers: true, route: null })).toBe(false)
-    expect(withoutDraftRowsOf('ohne-ausschussantrag')).toMatchObject({ bundLaws: true })
-  })
-  it('counts an open committee\'s motion as what it is, never as a Regierungsvorlage', () => {
-    const line = draftCountLabel({
-      me: null,
-      vorlagen: [{ kind: 'ausschussantrag', consultation: { kind: 'unknown' } }, { kind: 'regierungsvorlage', consultation: { kind: 'none' } }],
-      ris: null,
-      laterStationsOnly: false,
-    })
-    expect(line).toBe('1 Regierungsvorlage ohne Begutachtung · 1 Ausschussantrag')
-  })
-  it('admits the Länder\'s laws exactly as each label says', () => {
-    const none = { begutachtung: { kind: 'none' as const }, registerCovers: true, route: { kind: 'vorlage' as const } }
-    const noneNoRoute = { ...none, route: null }
-    const covered = { begutachtung: { kind: 'silent' as const, reason: 'unsupported' as const }, registerCovers: true, route: { kind: 'antrag' as const } }
-    const consulted = { begutachtung: { kind: 'consulted' as const, by: 'heading' as const }, registerCovers: true, route: { kind: 'vorlage' as const } }
-    const beyondReach = { begutachtung: { kind: 'silent' as const, reason: 'register-reach' as const }, registerCovers: false, route: null }
-    // „Alle ohne Entwurf": Salzburg's evidenced „ohne Begutachtung" only.
-    expect([none, noneNoRoute, covered, consulted, beyondReach].map((l) => choiceAdmitsLandLaw('ohne', l))).toEqual([true, true, false, false, false])
-    expect(choiceAdmitsLandLaw('ohne-vorlage', none)).toBe(true)
-    expect(choiceAdmitsLandLaw('ohne-vorlage', noneNoRoute)).toBe(false)
-    expect(choiceAdmitsLandLaw('ohne-antrag', covered)).toBe(false)
-    // „Landesgesetze ohne zugeordneten Entwurf": what the count line calls so — never the plain „Landesgesetz".
-    expect([none, noneNoRoute, covered, consulted, beyondReach].map((l) => choiceAdmitsLandLaw('ohne-landesgesetz', l))).toEqual([true, true, true, true, false])
-    expect(choiceAdmitsLandLaw('', beyondReach)).toBe(true)
-  })
-  describe('„Alle mit Entwurf"', () => {
-    it('reads `begutachtung=mit` as the option, leniently', () => {
-      expect(choiceOf({ begutachtung: 'mit' })).toBe('mit')
-      expect(draftFiltersFromQuery({ begutachtung: ['mit', 'ohne'] }).begutachtung).toBe('mit')
-      expect(draftFiltersFromQuery({ begutachtung: 'MIT' }).begutachtung).toBe('')
-      expect(artChoiceParams('mit')).toEqual({ art: '', begutachtung: 'mit' })
-      expect(draftUrlQuery({ ...draftFiltersFromQuery({}), ...artChoiceParams('mit') })).toEqual({ begutachtung: 'mit' })
-    })
-    it('drops the redundant parameter beside a draft kind: the kind is canonical', () => {
-      for (const art of ['gesetz', 'verordnung', 'andere'] as const) {
-        const f = draftFiltersFromQuery({ begutachtung: 'mit', art })
-        expect(f).toMatchObject({ art, begutachtung: '' })
-        expect(artChoiceOf(f.art, f.begutachtung)).toBe(art)
-        expect(draftUrlQuery(f)).toEqual({ art })
-        // A state written apart is written canonically too.
-        expect(draftUrlQuery({ ...draftFiltersFromQuery({}), art, begutachtung: 'mit' })).toEqual({ art })
-      }
-      expect(choiceOf({ begutachtung: 'mit', art: 'ministerialentwurf' })).toBe('gesetz')
-      expect(coherentBegutachtung('gesetz', 'mit')).toBe('')
-      expect(coherentBegutachtung('', 'mit')).toBe('mit')
-      expect(coherentBegutachtung('vorlage', 'ohne')).toBe('ohne')
-    })
-    it('drops an Art of „Ohne Entwurf" beside it, as every mismatched pair', () => {
-      for (const art of ['vorlage', 'antrag', 'landesgesetz'] as const) {
-        const f = draftFiltersFromQuery({ begutachtung: 'mit', art })
-        expect(f).toMatchObject({ art: '', begutachtung: 'mit' })
-        expect(draftUrlQuery(f)).toEqual({ begutachtung: 'mit' })
-      }
-    })
-    it('admits every draft and no row without one — exactly its group', () => {
-      for (const kind of ['gesetz', 'verordnung', 'unbestimmt'] as const) {
-        expect(choiceAdmitsDraft('mit', kind)).toBe(true)
-        // …and exactly one of the group's three holds it too: the sum, nothing more, nothing less.
-        expect((['gesetz', 'verordnung', 'andere'] as const).filter((c) => choiceAdmitsDraft(c, kind))).toHaveLength(1)
-      }
-      for (const v of ['none', 'committee', 'unknown', 'draft'] as const) expect(choiceAdmitsOpenVorlage('mit', v)).toBe(false)
-      expect(choiceAdmitsBundLaw('mit', 'rv')).toBe(false)
-      expect(choiceAdmitsBundLaw('mit', 'antrag')).toBe(false)
-      for (const law of [
-        { begutachtung: { kind: 'none' as const }, registerCovers: true, route: { kind: 'vorlage' as const } },
-        { begutachtung: { kind: 'silent' as const, reason: 'unsupported' as const }, registerCovers: true, route: null },
-        { begutachtung: { kind: 'silent' as const, reason: 'register-reach' as const }, registerCovers: false, route: null },
-      ]) expect(choiceAdmitsLandLaw('mit', law)).toBe(false)
-    })
-    it('shows no row without a draft, and is never unavailable or a Ressort-dropper', () => {
-      expect(withoutDraftRowsOf('mit')).toEqual({ vorlagen: false, bundLaws: false, landLaws: false })
-      expect(artUnavailableFor({ bund: false, landsApply: false, ohneLandsApply: false }, {}).mit).toBeUndefined()
-      expect(coherentFilters({ art: '' as const, ministry: 'BMF' }, 'mit').ministry).toBe('BMF')
-      const options = artSelectFor({ chosen: '', others: false, landSelected: false, unavailable: {} }).flatMap((g) => g.options)
-      expect(options.find((o) => o.value === 'mit')).toEqual({ value: 'mit', label: 'Alle mit Entwurf', disabled: false })
-    })
-    it('names itself in the chip, and its count line names no law', () => {
-      expect(activeFilterChips({ status: 'all', art: '', begutachtung: 'mit', gp: '', ministry: '' })).toEqual([{ key: 'art', label: 'Alle mit Entwurf' }])
-      // Removing the chip writes „Alle Arten": no parameter left.
-      expect(draftUrlQuery({ ...draftFiltersFromQuery({ begutachtung: 'mit' }), ...artChoiceParams('') })).toEqual({})
-      // What the page passes under it: the laws and Vorlagen not in view (undefined / []), never `pending`.
-      expect(draftCountLabel({ me: 3, vorlagen: [], ris: { verordnung: 2, unbestimmt: 1 }, laterStationsOnly: false, art: '', laender: { gesetz: 1 } }))
-        .toBe('4 Gesetzesentwürfe · 2 Verordnungsentwürfe · 1 anderer Entwurf')
-      expect(draftCountLabel({ me: 0, vorlagen: [], ris: {}, laterStationsOnly: false, art: artChoiceParams('mit').art })).toBe('0 Entwürfe')
-    })
-  })
-  describe('availability, known before an option is chosen', () => {
-    const DRAFT_OPTIONS = ['mit', 'gesetz', 'verordnung', 'andere'] as const
-    const OHNE_BUND_SBG = ['ohne', 'ohne-vorlage', 'ohne-antrag'] as const
-    const bundOnly = { bund: true, landsApply: false, ohneLandsApply: false }
-    const sbgOnly = { bund: false, landsApply: true, ohneLandsApply: true }
-    const bgldOnly = { bund: false, landsApply: true, ohneLandsApply: false }
-    const bundBgld = { bund: true, landsApply: true, ohneLandsApply: false }
-    const disabled = (u: ReturnType<typeof artUnavailableFor>) =>
-      (Object.keys(u) as (keyof typeof u)[]).filter((k) => u[k]).sort()
+  const bundOnly = { bund: true, landsApply: false, ohneLandsApply: false }
+  const sbgOnly = { bund: false, landsApply: true, ohneLandsApply: true }
+  const bgldOnly = { bund: false, landsApply: true, ohneLandsApply: false }
+  const bundBgld = { bund: true, landsApply: true, ohneLandsApply: false }
+  const controls = (chosen: ArtView, o: { others?: boolean; landSelected?: boolean; s?: typeof bundOnly; a?: Parameters<typeof facetOptionReasonsFor>[1] } = {}) =>
+    facetControlsFor({ chosen, others: o.others ?? true, landSelected: o.landSelected ?? true, reasons: facetOptionReasonsFor(o.s ?? bundBgld, o.a ?? {}, chosen.begutachtung) })
 
-    it('disables from the sources alone, without any answer', () => {
-      // Neither the Bund nor Salzburg: the three Bund-and-Salzburg options, „Andere" and „als Initiativantrag".
-      expect(disabled(artUnavailableBySources(bgldOnly))).toEqual(['als-antrag', 'als-ausschussantrag', 'andere', 'initiativantraege', 'ohne-ausschussantrag', 'staatsvertraege', ...OHNE_BUND_SBG].sort())
-      expect(disabled(artUnavailableFor(bgldOnly, {}))).toEqual(['als-antrag', 'als-ausschussantrag', 'andere', 'initiativantraege', 'ohne-ausschussantrag', 'staatsvertraege', ...OHNE_BUND_SBG].sort())
-      // No Land: „Landesgesetze ohne zugeordneten Entwurf".
-      expect(disabled(artUnavailableFor(bundOnly, {}))).toEqual(['ohne-landesgesetz'])
-      // No Bund: „Andere Entwürfe", „als Initiativantrag" and the Bund's
-      // committee motions; Salzburg keeps „Ohne Entwurf" open.
-      expect(disabled(artUnavailableFor(sbgOnly, {}))).toEqual(['als-antrag', 'als-ausschussantrag', 'andere', 'initiativantraege', 'ohne-ausschussantrag', 'staatsvertraege'])
-      expect(artUnavailableFor(sbgOnly, {})['ohne-ausschussantrag']).toBe('nur für Gesetze des Bundes')
-      // With the Bund, it follows the Bund's laws like the other options of the group.
-      expect(artUnavailableFor(bundOnly, { bundLawsFailed: true })['ohne-ausschussantrag']).toBe(begutachtungGapReason('unread'))
-      expect(disabled(artUnavailableFor(bundBgld, {}))).toEqual([])
-      // Whatever an answer says, a source-only reason stays the reason.
-      expect(artUnavailableFor(bgldOnly, { landLawsFailed: true }).ohne).toBe('Nur für Gesetze des Bundes und Salzburgs feststellbar')
-      expect(artUnavailableFor(bundOnly, {})['ohne-landesgesetz']).toBe('nur für Gesetze der Länder')
+  describe('the controls', () => {
+    it('offer one value per question, in the house form', () => {
+      const c = controls(ALL_ARTS)
+      expect(c.norm.map((o) => o.label)).toEqual(['Alle Arten', 'Gesetze', 'Verordnungen', 'Staatsverträge', 'Andere'])
+      expect(c.begutachtung.map((o) => o.label)).toEqual(['Mit und ohne Entwurf', 'Mit Entwurf', 'Ohne Entwurf', 'Ohne zugeordneten Entwurf'])
+      expect(c.weg.map((o) => [o.label, o.pressed, o.disabled])).toEqual([['Regierungsvorlage', false, false], ['Initiativantrag', false, false], ['Ausschussantrag', false, false]])
+      expect(c.lawsOnly).toBeNull()
+      // The legend reads as one line with „Eingebracht von", in the list's level.
+      expect(FACETS_DE.weg.legend.bund).toBe('Im Nationalrat eingebracht als')
+      expect(FACETS_DE.weg.legend.land).toBe('Im Landtag eingebracht als')
     })
-    it('keeps an option enabled while its answer is pending, and disables it once the answer says so', () => {
-      // Pending: no answer yet — unknown is not unavailable.
-      for (const s of [bundOnly, sbgOnly, bundBgld]) for (const c of OHNE_BUND_SBG) expect(artUnavailableFor(s, {})[c]).toBeNull()
-      expect(artUnavailableFor(bundOnly, { bundLaws: null }).ohne).toBeNull()
-      // An answer that can carry the claim: enabled.
-      expect(artUnavailableFor(bundOnly, { bundLaws: { available: true, gap: null } }).ohne).toBeNull()
-      // One that cannot, or a failed fetch: disabled, with the gap's reason.
-      expect(artUnavailableFor(bundOnly, { bundLaws: { available: false, gap: 'unlinked' } }).ohne).toBe(begutachtungGapReason('unlinked'))
-      // A period before the source: the reason names where it begins, from the answer.
-      expect(artUnavailableFor(bundOnly, { bundLaws: { available: false, gap: 'beforeSource', coversFrom: '2004-01-01' } }).ohne).toMatch(/^Das Bundesgesetzblatt steht im RIS erst ab 2004\./)
-      for (const c of OHNE_BUND_SBG) expect(artUnavailableFor(bundOnly, { bundLawsFailed: true })[c]).toBe(begutachtungGapReason('unread'))
-      // Where the Bund is a source, Salzburg's answer decides nothing.
-      expect(artUnavailableFor({ bund: true, landsApply: true, ohneLandsApply: true }, { sbgLaws: { state: 'unavailable' } }).ohne).toBeNull()
-      // Salzburg alone: its laws decide — unread, failed, or still being read.
-      expect(artUnavailableFor(sbgOnly, { sbgLaws: { state: 'ok', statements: 'complete' } }).ohne).toBeNull()
-      expect(artUnavailableFor(sbgOnly, { sbgLaws: { state: 'unavailable' } }).ohne).toBe(begutachtungGapReason('unread'))
-      expect(artUnavailableFor(sbgOnly, { landLawsFailed: true }).ohne).toBe(begutachtungGapReason('unread'))
-      expect(artUnavailableFor(sbgOnly, { sbgLaws: { state: 'ok', statements: 'pending' } }).ohne).toBe(begutachtungGapReason('pending'))
+    it('offer „Andere" only while the view holds one, and „Ohne zugeordneten Entwurf" only with a Land — unless chosen', () => {
+      const none = controls(ALL_ARTS, { others: false, landSelected: false })
+      expect(none.norm.map((o) => o.value)).not.toContain('andere')
+      expect(none.begutachtung.map((o) => o.value)).not.toContain('unzugeordnet')
+      expect(controls(V({ norm: 'andere' }), { others: false, landSelected: false }).norm.map((o) => o.value)).toContain('andere')
+      expect(controls(V({ begutachtung: 'unzugeordnet' }), { others: false, landSelected: false }).begutachtung.map((o) => o.value)).toContain('unzugeordnet')
     })
-    it('keeps an option enabled while the page will ask again, and lets the last answer decide (15.11.2026)', () => {
-      for (const gap of ['pending', 'unread'] as const) {
-        for (const c of OHNE_BUND_SBG) expect(artUnavailableFor(bundOnly, { bundLaws: { available: false, gap }, bundLawsRetrying: true })[c], `${gap} ${c}`).toBeNull()
-        expect(artUnavailableFor(bundOnly, { bundLaws: { available: false, gap }, bundLawsRetrying: true })['ohne-ausschussantrag'], gap).toBeNull()
-        expect(artUnavailableFor(bundOnly, { bundLaws: { available: false, gap }, bundLawsRetrying: false }).ohne, gap).toBe(begutachtungGapReason(gap))
+    it('disable a value with its reason after its label, and say the long reason as one note', () => {
+      const c = controls(V({ begutachtung: 'ohne' }), { s: bgldOnly, landSelected: true })
+      expect(c.begutachtung.find((o) => o.value === 'ohne')).toEqual({ value: 'ohne', label: 'Ohne Entwurf – nur für Gesetze des Bundes und Salzburgs feststellbar', disabled: true })
+      expect(c.norm.find((o) => o.value === 'staatsvertrag')).toEqual({ value: 'staatsvertrag', label: 'Staatsverträge – nur für den Bund', disabled: true })
+      expect(c.norm.find((o) => o.value === 'gesetz')!.disabled).toBe(false)
+      expect(facetUnavailableNote('Ohne Entwurf', 'Nur für Gesetze des Bundes und Salzburgs feststellbar'))
+        .toBe('„Ohne Entwurf“: nur für Gesetze des Bundes und Salzburgs feststellbar; die Liste ist deshalb nicht danach gefiltert.')
+    })
+    it('stand „Entwurf" and the route down under a norm that is no law, with one reason', () => {
+      for (const norm of ['verordnung', 'andere', 'staatsvertrag'] as const) {
+        const c = controls(V({ norm }))
+        expect(c.lawsOnly, norm).toBe('nur für Gesetze')
+        expect(c.weg.every((w) => w.disabled && w.reason === 'nur für Gesetze'), norm).toBe(true)
+        expect(routeReasonsLineDe(c, 'bund')).toBe('„Entwurf“ und „Im Nationalrat eingebracht als …“: nur für Gesetze.')
       }
-      // Salzburg alone, its statements still being read: the same rule.
-      expect(artUnavailableFor(sbgOnly, { sbgLaws: { state: 'ok', statements: 'pending' }, sbgLawsRetrying: true }).ohne).toBeNull()
-      expect(artUnavailableFor(sbgOnly, { sbgLaws: { state: 'ok', statements: 'pending' }, sbgLawsRetrying: false }).ohne).toBe(begutachtungGapReason('pending'))
-      expect(artUnavailableFor(sbgOnly, { sbgLaws: { state: 'unavailable' }, sbgLawsRetrying: true }).ohne).toBe(begutachtungGapReason('unread'))
-      // A failed fetch is no answer to wait for, retrying or not.
-      expect(artUnavailableFor(bundOnly, { bundLawsFailed: true, bundLawsRetrying: true }).ohne).toBe(begutachtungGapReason('unread'))
+      expect(controls(V({ norm: 'gesetz' })).lawsOnly).toBeNull()
+    })
+    it('say the chips\' reasons as text under them, chips with one reason together', () => {
+      const land = controls(ALL_ARTS, { s: sbgOnly })
+      expect(land.weg.map((w) => w.reason)).toEqual(['nur mit „Ohne Entwurf“', 'nur mit „Ohne Entwurf“', 'nur für Gesetze des Bundes'])
+      expect(routeReasonsLineDe(land, 'land')).toBe('Regierungsvorlage und Initiativantrag: nur mit „Ohne Entwurf“. Ausschussantrag: nur für Gesetze des Bundes.')
+      expect(routeReasonsLineDe(controls(ALL_ARTS), 'bund')).toBeNull()
+    })
+  })
+
+  describe('the address', () => {
+    it('reads the three parameters, the routes repeated, in their order, repeats dropped', () => {
+      expect(viewOf({ norm: 'gesetz', begutachtung: 'mit', weg: ['ausschussantrag', 'initiativantrag', 'ausschussantrag'] }))
+        .toEqual({ norm: 'gesetz', begutachtung: 'mit', weg: ['initiativantrag', 'ausschussantrag'] })
+      expect(draftUrlQuery({ ...draftFiltersFromQuery({}), weg: ['initiativantrag'] })).toEqual({ weg: 'initiativantrag' })
+      expect(draftUrlQuery({ ...draftFiltersFromQuery({}), weg: ['initiativantrag', 'regierungsvorlage'] })).toEqual({ weg: ['regierungsvorlage', 'initiativantrag'] })
+      expect(viewOf({ begutachtung: 'MIT' })).toEqual(ALL_ARTS)
+      expect(viewOf({ begutachtung: ['mit', 'ohne'] }).begutachtung).toBe('mit')
+    })
+    it('drops „Entwurf" and the route under a norm that is no law, and says so by rewriting the address', () => {
+      const f = draftFiltersFromQuery({ norm: 'verordnung', begutachtung: 'mit', weg: 'regierungsvorlage' })
+      expect([f.norm, f.begutachtung, f.weg]).toEqual(['verordnung', '', []])
+      expect(draftUrlQuery(f)).toEqual({ norm: 'verordnung' })
+      expect(coherentView(V({ norm: 'staatsvertrag', begutachtung: 'ohne', weg: ['initiativantrag'] }))).toEqual(V({ norm: 'staatsvertrag' }))
+    })
+    it('translates every old address to the view it meant, a mismatched pair as the old select read it', () => {
+      const cases: [Record<string, string>, ArtView][] = [
+        [{}, ALL_ARTS],
+        [{ begutachtung: 'mit' }, V({ begutachtung: 'mit' })],
+        [{ art: 'gesetz' }, V({ norm: 'gesetz', begutachtung: 'mit' })],
+        [{ art: 'ministerialentwurf' }, V({ norm: 'gesetz', begutachtung: 'mit' })],
+        [{ begutachtung: 'mit', art: 'gesetz' }, V({ norm: 'gesetz', begutachtung: 'mit' })],
+        [{ art: 'als-antrag' }, V({ begutachtung: 'mit', weg: ['initiativantrag'] })],
+        [{ art: 'als-ausschussantrag' }, V({ begutachtung: 'mit', weg: ['ausschussantrag'] })],
+        [{ art: 'verordnung' }, V({ norm: 'verordnung' })],
+        [{ art: 'andere' }, V({ norm: 'andere' })],
+        [{ begutachtung: 'ohne' }, V({ begutachtung: 'ohne' })],
+        [{ begutachtung: 'ohne', art: 'vorlage' }, V({ begutachtung: 'ohne', weg: ['regierungsvorlage'] })],
+        [{ begutachtung: 'ohne', art: 'antrag' }, V({ begutachtung: 'ohne', weg: ['initiativantrag'] })],
+        [{ begutachtung: 'ohne', art: 'ausschussantrag' }, V({ begutachtung: 'ohne', weg: ['ausschussantrag'] })],
+        [{ begutachtung: 'ohne', art: 'landesgesetz' }, V({ begutachtung: 'unzugeordnet' })],
+        [{ art: 'initiativantraege' }, V({ weg: ['initiativantrag'] })],
+        [{ art: 'staatsvertraege' }, V({ norm: 'staatsvertrag' })],
+        // Mismatched pairs (`coherentArt` until 18.12.2026).
+        [{ begutachtung: 'ohne', art: 'gesetz' }, V({ begutachtung: 'ohne' })],
+        [{ begutachtung: 'ohne', art: 'andere' }, V({ begutachtung: 'ohne' })],
+        [{ begutachtung: 'mit', art: 'vorlage' }, V({ begutachtung: 'mit' })],
+        [{ begutachtung: 'mit', art: 'staatsvertraege' }, V({ begutachtung: 'mit' })],
+        [{ art: 'vorlage' }, ALL_ARTS],
+        [{ art: 'landesgesetz' }, ALL_ARTS],
+        [{ art: 'quatsch' }, ALL_ARTS],
+      ]
+      for (const [old, view] of cases) {
+        expect(viewOf(old), JSON.stringify(old)).toEqual(view)
+        expect(viewOfOldAddress(old.art, old.begutachtung), JSON.stringify(old)).toEqual(view)
+        // Written back in the new parameters, never `art`.
+        expect(draftUrlQuery(draftFiltersFromQuery(old)).art).toBeUndefined()
+      }
+      // An old address wins over new parameters beside it: it is read whole.
+      expect(viewOf({ art: 'verordnung', norm: 'gesetz' })).toEqual(V({ norm: 'verordnung' }))
+    })
+    it('asks the draft halves for the instrument kind, by the norm alone', () => {
+      expect(draftKindArt('')).toBe('')
+      expect(draftKindArt('gesetz')).toBe('gesetz')
+      expect(draftKindArt('andere')).toBe('unbestimmt')
+      expect(draftKindArt('staatsvertrag')).toBe('')
+    })
+  })
+
+  describe('which rows a view holds (the oracle holds every old option; here the new combinations)', () => {
+    it('„Gesetze" alone: every law row — drafts of laws, Vorlagen, laws — none of another norm', () => {
+      const g = V({ norm: 'gesetz' })
+      expect(viewAdmitsDraft(g, 'gesetz')).toBe(true)
+      expect(viewAdmitsDraft(g, 'verordnung')).toBe(false)
+      expect(viewAdmitsOpenVorlage(g, 'none')).toBe(true)
+      expect(viewAdmitsBundLaw(g, 'antrag')).toBe(true)
+      expect(viewAdmitsLandLaw(g, { begutachtung: { kind: 'silent', reason: 'register-reach' }, registerCovers: false, route: null })).toBe(true)
+      expect(treatyRowsOf(g)).toBe(false)
+    })
+    it('a route alone: the rows that came that way, with or without a draft; a row without a route matches none', () => {
+      const rv = V({ weg: ['regierungsvorlage'] })
+      expect(viewAdmitsMinisterialentwurf(rv, { active: false, chain: { rvCitation: '5 d.B.' } })).toBe(true)
+      expect(viewAdmitsMinisterialentwurf(rv, { active: false, chain: { rvCitation: null, motionCitation: '1/A' } })).toBe(false)
+      expect(viewAdmitsOpenVorlage(rv, 'unknown', 'regierungsvorlage')).toBe(true)
+      expect(viewAdmitsOpenVorlage(rv, 'none', 'ausschussantrag')).toBe(false)
+      expect(viewAdmitsOpenVorlage(rv, 'none', 'bundesratsantrag')).toBe(false)
+      expect(viewAdmitsBundLaw(rv, 'rv')).toBe(true)
+      expect(viewAdmitsBundLaw(rv, 'bundesratsantrag')).toBe(false)
+      expect(viewAdmitsDraft(rv, 'gesetz')).toBe(false)
+      const aa = V({ weg: ['ausschussantrag'] })
+      expect(viewAdmitsOpenVorlage(aa, 'unknown', 'ausschussantrag')).toBe(true)
+      expect(viewAdmitsMinisterialentwurf(aa, { active: false, chain: { rvCitation: null, motionCitation: '684 d.B.', motionRoute: 'ausschussantrag' } })).toBe(true)
+      expect(antragRowsOf(aa, 'open')).toBe(false)
+    })
+    it('two routes mean either: the union of the two views', () => {
+      const both = V({ weg: ['initiativantrag', 'ausschussantrag'] })
+      expect(antragRowsOf(both)).toBe(true)
+      expect(viewAdmitsOpenVorlage(both, 'unknown', 'ausschussantrag')).toBe(true)
+      expect(viewAdmitsBundLaw(both, 'ausschussantrag')).toBe(true)
+      // The Initiativanträge are rows, so their laws are not.
+      expect(viewAdmitsBundLaw(both, 'antrag')).toBe(false)
+    })
+    it('„Ohne zugeordneten Entwurf" holds a Land\'s law by the register\'s reach, never the plain „Landesgesetz"', () => {
+      const u = UNZUGEORDNET_VIEW
+      expect(viewAdmitsLandLaw(u, { begutachtung: { kind: 'consulted', by: 'heading' }, registerCovers: true, route: null })).toBe(true)
+      expect(viewAdmitsLandLaw(u, { begutachtung: { kind: 'silent', reason: 'register-reach' }, registerCovers: false, route: null })).toBe(false)
+      expect(viewAdmitsBundLaw(u, 'rv')).toBe(false)
+      expect(viewAdmitsOpenVorlage(u, 'none')).toBe(false)
+    })
+    it('counts an open committee\'s motion as what it is, never as a Regierungsvorlage', () => {
+      const line = draftCountLabel({
+        me: null,
+        vorlagen: [{ kind: 'ausschussantrag', consultation: { kind: 'unknown' } }, { kind: 'regierungsvorlage', consultation: { kind: 'none' } }],
+        ris: null,
+        laterStationsOnly: false,
+      })
+      expect(line).toBe('1 Regierungsvorlage ohne Begutachtung · 1 Ausschussantrag')
+    })
+    it('says an empty list in the noun of what the view holds', () => {
+      const zero = (view: ArtView) => draftCountLabel({ me: 0, vorlagen: [], ris: null, laterStationsOnly: false, view })
+      expect(zero(ALL_ARTS)).toBe('0 Entwürfe')
+      expect(zero(V({ begutachtung: 'mit' }))).toBe('0 Entwürfe')
+      expect(zero(V({ norm: 'gesetz', begutachtung: 'mit' }))).toBe('0 Gesetzesentwürfe')
+      expect(zero(V({ begutachtung: 'mit', weg: ['initiativantrag'] }))).toBe('0 Gesetzesentwürfe')
+      expect(zero(V({ norm: 'verordnung' }))).toBe('0 Verordnungsentwürfe')
+      expect(zero(V({ norm: 'andere' }))).toBe('0 andere Entwürfe')
+      expect(zero(V({ norm: 'staatsvertrag' }))).toBe('0 Staatsverträge')
+      expect(zero(V({ begutachtung: 'ohne', weg: ['regierungsvorlage'] }))).toBe('0 Regierungsvorlagen')
+      expect(zero(V({ weg: ['initiativantrag'] }))).toBe('0 Initiativanträge')
+      expect(zero(V({ weg: ['initiativantrag', 'ausschussantrag'] }))).toBe('0 Anträge')
+      expect(zero(UNZUGEORDNET_VIEW)).toBe('0 Landesgesetze')
+    })
+  })
+
+  describe('availability, known before a value is chosen', () => {
+    const reasons = (s: typeof bundOnly, a: Parameters<typeof facetReasonsFor>[1] = {}, b: ArtView['begutachtung'] = '') => facetReasonsFor(s, a, b)
+    it('disables from the sources alone, without any answer', () => {
+      expect(reasons(bgldOnly).norm).toEqual({ andere: 'nur für Entwürfe des Bundes', staatsvertrag: 'nur für den Bund' })
+      expect(reasons(bgldOnly).begutachtung).toEqual({ ohne: 'Nur für Gesetze des Bundes und Salzburgs feststellbar', unzugeordnet: null })
+      expect(reasons(bundOnly).begutachtung.unzugeordnet).toBe('nur für Gesetze der Länder')
+      expect(reasons(bundOnly).norm).toEqual({ andere: null, staatsvertrag: null })
+      expect(reasons(sbgOnly).begutachtung.ohne).toBeNull()
+      // Whatever an answer says, a source-only reason stays the reason.
+      expect(reasons(bgldOnly, { landLawsFailed: true }).begutachtung.ohne).toBe('Nur für Gesetze des Bundes und Salzburgs feststellbar')
+    })
+    it('keeps „Ohne Entwurf" enabled while its answer is pending, and disables it once the answer says so', () => {
+      for (const s of [bundOnly, sbgOnly, bundBgld]) expect(reasons(s).begutachtung.ohne).toBeNull()
+      expect(reasons(bundOnly, { bundLaws: null }).begutachtung.ohne).toBeNull()
+      expect(reasons(bundOnly, { bundLaws: { available: true, gap: null } }).begutachtung.ohne).toBeNull()
+      expect(reasons(bundOnly, { bundLaws: { available: false, gap: 'unlinked' } }).begutachtung.ohne).toBe(begutachtungGapReason('unlinked'))
+      expect(reasons(bundOnly, { bundLaws: { available: false, gap: 'beforeSource', coversFrom: '2004-01-01' } }).begutachtung.ohne).toMatch(/^Das Bundesgesetzblatt steht im RIS erst ab 2004\./)
+      expect(reasons(bundOnly, { bundLawsFailed: true }).begutachtung.ohne).toBe(begutachtungGapReason('unread'))
+      // Where the Bund is a source, Salzburg's answer decides nothing.
+      expect(reasons({ bund: true, landsApply: true, ohneLandsApply: true }, { sbgLaws: { state: 'unavailable' } }).begutachtung.ohne).toBeNull()
+      expect(reasons(sbgOnly, { sbgLaws: { state: 'ok', statements: 'complete' } }).begutachtung.ohne).toBeNull()
+      expect(reasons(sbgOnly, { sbgLaws: { state: 'unavailable' } }).begutachtung.ohne).toBe(begutachtungGapReason('unread'))
+      expect(reasons(sbgOnly, { landLawsFailed: true }).begutachtung.ohne).toBe(begutachtungGapReason('unread'))
+      expect(reasons(sbgOnly, { sbgLaws: { state: 'ok', statements: 'pending' } }).begutachtung.ohne).toBe(begutachtungGapReason('pending'))
+    })
+    it('keeps it enabled while the page will ask again, and lets the last answer decide (15.11.2026)', () => {
+      for (const gap of ['pending', 'unread'] as const) {
+        expect(reasons(bundOnly, { bundLaws: { available: false, gap }, bundLawsRetrying: true }).begutachtung.ohne, gap).toBeNull()
+        expect(reasons(bundOnly, { bundLaws: { available: false, gap }, bundLawsRetrying: false }).begutachtung.ohne, gap).toBe(begutachtungGapReason(gap))
+      }
+      expect(reasons(sbgOnly, { sbgLaws: { state: 'ok', statements: 'pending' }, sbgLawsRetrying: true }).begutachtung.ohne).toBeNull()
+      expect(reasons(sbgOnly, { sbgLaws: { state: 'unavailable' }, sbgLawsRetrying: true }).begutachtung.ohne).toBe(begutachtungGapReason('unread'))
+      expect(reasons(bundOnly, { bundLawsFailed: true, bundLawsRetrying: true }).begutachtung.ohne).toBe(begutachtungGapReason('unread'))
     })
     it('words the same reasons short for the option labels', () => {
-      const short = (a: Parameters<typeof artOptionReasonsFor>[1]) => artOptionReasonsFor(bundOnly, a).ohne
+      const short = (a: Parameters<typeof facetOptionReasonsFor>[1]) => facetOptionReasonsFor(bundOnly, a, '').begutachtung.ohne
       expect(short({ bundLawsFailed: true })).toBe('gerade nicht abrufbar')
       expect(short({ bundLaws: { available: false, gap: 'unlinked' } })).toBe('für diese GP nicht erfasst')
       expect(short({ bundLaws: { available: false, gap: 'beforeSource', coversFrom: '2004-01-01' } })).toBe('erst ab 2004 prüfbar')
       expect(short({ bundLaws: { available: false, gap: 'pending' } })).toBe('wird gerade eingelesen')
       expect(begutachtungGapShort('beforeSource')).toBe('für diese GP nicht prüfbar')
-      // Same options disabled as the long reasons, in every source mix.
-      const keys = (u: ReturnType<typeof artUnavailableFor>) => (Object.keys(u) as (keyof typeof u)[]).filter((k) => u[k]).sort()
-      for (const s of [bundOnly, sbgOnly, bgldOnly, bundBgld]) {
-        for (const a of [{}, { bundLawsFailed: true }, { bundLaws: { available: false, gap: 'unlinked' as const } }, { landLawsFailed: true }, { gp: 'XX' }, { chainsMissing: true }]) {
-          expect(keys(artOptionReasonsFor(s, a))).toEqual(keys(artUnavailableFor(s, a)))
-        }
+    })
+    it('gives the route under „Mit Entwurf" the reasons of a draft\'s route: the table\'s periods, the chains, the live match', () => {
+      expect(ANTRAG_ROUTE_UNAVAILABLE).toBe('nur für die XXVI. bis XXVIII. GP erfasst')
+      for (const gp of ['XXVI', 'XXVII', 'XXVIII']) expect(reasons(bundOnly, { gp }, 'mit').weg.initiativantrag, gp).toBeNull()
+      for (const gp of ['XXV', 'XX', 'XXIX']) expect(reasons(bundOnly, { gp }, 'mit').weg.initiativantrag, gp).toBe(ANTRAG_ROUTE_UNAVAILABLE)
+      expect(reasons(bundOnly, { gp: '' }, 'mit').weg.initiativantrag).toBeNull()
+      expect(reasons(bundOnly, { gp: 'XXVII', chainsMissing: true }, 'mit').weg.initiativantrag).toBe(begutachtungGapReason('unread'))
+      expect(reasons(bundOnly, { gp: 'XXVIII', currentGp: 'XXVIII' }, 'mit').weg.ausschussantrag).toBeNull()
+      expect(reasons(bundOnly, { gp: 'XXVII', currentGp: 'XXVIII' }, 'mit').weg.ausschussantrag).toBe(COMMITTEE_ROUTE_UNAVAILABLE)
+      const unfinished = { gp: 'XXVIII', currentGp: 'XXVIII', routesUnfinished: true }
+      expect(reasons(bundOnly, unfinished, 'mit').weg.ausschussantrag).toBe('Die Daten werden gerade eingelesen – gleich verfügbar')
+      expect(reasons(bundOnly, unfinished, 'mit').weg.initiativantrag).toBe('Die Daten werden gerade eingelesen – gleich verfügbar')
+      expect(facetOptionReasonsFor(bundOnly, unfinished, 'mit').weg.ausschussantrag).toBe('wird gerade eingelesen')
+      // The Regierungsvorlage needs the chains alone.
+      expect(reasons(bundOnly, unfinished, 'mit').weg.regierungsvorlage).toBeNull()
+      expect(reasons(bundOnly, { chainsMissing: true }, 'mit').weg.regierungsvorlage).toBe(begutachtungGapReason('unread'))
+      // Outside „Mit Entwurf" the rows that carry a route are items of their own: no such reason.
+      expect(reasons(bundOnly, { gp: 'XX', chainsMissing: true }, '').weg).toEqual({})
+      expect(reasons(bundOnly, { gp: 'XX', chainsMissing: true }, 'ohne').weg).toEqual({})
+    })
+    it('keeps a Land\'s routes where today\'s reach has them: under „Ohne Entwurf" only, the committee\'s never', () => {
+      expect(reasons(sbgOnly, {}, 'ohne').weg).toEqual({ regierungsvorlage: null, initiativantrag: null, ausschussantrag: 'nur für Gesetze des Bundes' })
+      for (const b of ['', 'mit', 'unzugeordnet'] as const) {
+        expect(reasons(sbgOnly, {}, b).weg, b).toEqual({ regierungsvorlage: 'nur mit „Ohne Entwurf“', initiativantrag: 'nur mit „Ohne Entwurf“', ausschussantrag: 'nur für Gesetze des Bundes' })
       }
     })
-    it('asks under every option for the answers availability needs — and the open Vorlagen only where they are rows', () => {
-      for (const c of DRAFT_OPTIONS) {
-        expect(withoutDraftRequests(c, bundBgld), c).toEqual({ vorlagen: false, bundLaws: true, landLaws: false })
-        expect(withoutDraftRequests(c, sbgOnly), c).toEqual({ vorlagen: false, bundLaws: false, landLaws: true })
-        expect(withoutDraftRequests(c, bgldOnly), c).toEqual({ vorlagen: false, bundLaws: false, landLaws: false })
-      }
-      expect(withoutDraftRequests('', bundBgld)).toEqual({ vorlagen: true, bundLaws: true, landLaws: true })
-      // An option of „Ohne Entwurf" may step back to „Alle Arten": it asks what that shows.
-      for (const c of [...OHNE_BUND_SBG, 'ohne-landesgesetz'] as const) {
-        expect(withoutDraftRequests(c, bundBgld), c).toEqual({ vorlagen: true, bundLaws: true, landLaws: true })
-      }
+    it('steps back each value that cannot apply alone, with one note each, the route by the „Entwurf" that applies', () => {
+      const under = (s: typeof bundOnly, a: Parameters<typeof facetReasonsFor>[1] = {}) => (b: ArtView['begutachtung']) => facetReasonsFor(s, a, b)
+      // „Ohne Entwurf" unread: the route stays applied.
+      const r1 = appliedViewOf(V({ begutachtung: 'ohne', weg: ['regierungsvorlage'] }), under(bundOnly, { bundLawsFailed: true }))
+      expect(r1.view).toEqual(V({ weg: ['regierungsvorlage'] }))
+      expect(r1.notes).toEqual(['„Ohne Entwurf“: gerade nicht abrufbar; die Liste ist deshalb nicht danach gefiltert.'])
+      // On a Länder list without Salzburg: „Ohne Entwurf" steps back, and so the routes, which need it.
+      const r2 = appliedViewOf(V({ begutachtung: 'ohne', weg: ['initiativantrag'] }), under(bgldOnly))
+      expect(r2.view).toEqual(ALL_ARTS)
+      expect(r2.notes).toHaveLength(2)
+      // „Mit Entwurf" with a period the table does not cover: the chip alone.
+      const r3 = appliedViewOf(V({ begutachtung: 'mit', weg: ['initiativantrag'] }), under(bundOnly, { gp: 'XX' }))
+      expect(r3.view).toEqual(V({ begutachtung: 'mit' }))
+      expect(r3.notes).toEqual(['„Initiativantrag“: nur für die XXVI. bis XXVIII. GP erfasst; die Liste ist deshalb nicht danach gefiltert.'])
+      expect(appliedViewOf(V({ norm: 'andere' }), under(sbgOnly)).view).toEqual(ALL_ARTS)
+      expect(appliedViewOf(V({ norm: 'gesetz', weg: ['initiativantrag'] }), under(bundOnly)).notes).toEqual([])
     })
-    it('announces nothing under the four draft options, whatever the answers do', () => {
-      // Every „werden noch geladen"/„nicht abrufbar" announcement is gated on these.
-      for (const c of DRAFT_OPTIONS) expect(withoutDraftRowsOf(c), c).toEqual({ vorlagen: false, bundLaws: false, landLaws: false })
-      // …and a pending or failed answer leaves the draft options available.
-      for (const answers of [{}, { bundLawsFailed: true }, { bundLaws: { available: false, gap: 'pending' as const } }]) {
-        for (const c of DRAFT_OPTIONS) expect(artUnavailableFor(bundBgld, answers)[c] ?? null, c).toBeNull()
+    it('asks under every view for the answers availability needs — and the open Vorlagen only where they are rows', () => {
+      for (const v of [V({ begutachtung: 'mit' }), V({ norm: 'gesetz', begutachtung: 'mit' }), V({ norm: 'verordnung' }), V({ norm: 'andere' })]) {
+        expect(withoutDraftRequests(v, bundBgld)).toEqual({ vorlagen: false, bundLaws: true, landLaws: false })
+        expect(withoutDraftRequests(v, sbgOnly)).toEqual({ vorlagen: false, bundLaws: false, landLaws: true })
+        expect(withoutDraftRequests(v, bgldOnly)).toEqual({ vorlagen: false, bundLaws: false, landLaws: false })
       }
-      for (const c of DRAFT_OPTIONS) expect(artUnavailableFor(sbgOnly, { landLawsFailed: true })[c] ?? null, c).toBe(c === 'andere' ? 'nur für Entwürfe des Bundes' : null)
+      expect(withoutDraftRequests(ALL_ARTS, bundBgld)).toEqual({ vorlagen: true, bundLaws: true, landLaws: true })
+      // „Mit Entwurf" and the norms that are no law show no row without a draft, whatever the answers do.
+      for (const v of [V({ begutachtung: 'mit' }), V({ norm: 'verordnung' }), V({ norm: 'staatsvertrag' })]) {
+        expect(withoutDraftRowsOf(v)).toEqual({ vorlagen: false, bundLaws: false, landLaws: false })
+      }
+      // „Ohne Entwurf" may step back: it asks what the view shows without it.
+      for (const v of [V({ begutachtung: 'ohne' }), UNZUGEORDNET_VIEW, V({ begutachtung: 'ohne', weg: ['regierungsvorlage'] })]) {
+        expect(withoutDraftRequests(v, bundBgld)).toEqual({ vorlagen: true, bundLaws: true, landLaws: true })
+      }
     })
   })
-  describe('„Gesetzesentwürfe, als Initiativantrag eingebracht"', () => {
-    const viaAntrag = { active: false, chain: { motionCitation: '1065/A' } }
-    const plain = { active: false, chain: {} }
-    const noChain = { active: false }
-    const running = { active: true, chain: { motionCitation: '1065/A' } }
-    const bundOnly = { bund: true, landsApply: false, ohneLandsApply: false }
 
-    /* 04.12.2026: the committee's own motion, a row and an option of its own. */
-    it('holds under „als Ausschussantrag" the drafts whose row names a committee motion, for the running period only', () => {
-      expect(choiceOf({ art: 'als-ausschussantrag' })).toBe('als-ausschussantrag')
-      const committee = { active: false, chain: { motionCitation: '684 d.B.', motionRoute: 'ausschussantrag' as const } }
-      const antrag = { active: false, chain: { motionCitation: '1162/A' } }
-      expect(choiceAdmitsMinisterialentwurf('als-ausschussantrag', committee)).toBe(true)
-      expect(choiceAdmitsMinisterialentwurf('als-ausschussantrag', antrag)).toBe(false)
-      expect(choiceAdmitsMinisterialentwurf('als-antrag', committee)).toBe(false)
-      expect(draftRowsOf('als-ausschussantrag')).toEqual({ me: true, ris: false, laender: false })
-      expect(artUnavailableFor(bundOnly, { gp: 'XXVIII', currentGp: 'XXVIII' })['als-ausschussantrag']).toBeNull()
-      expect(artUnavailableFor(bundOnly, { gp: 'XXVII', currentGp: 'XXVIII' })['als-ausschussantrag']).toBe(COMMITTEE_ROUTE_UNAVAILABLE)
-      expect(artUnavailableFor(bundOnly, { gp: 'XXVIII', currentGp: 'XXVIII', chainsMissing: true })['als-ausschussantrag']).toBe(begutachtungGapReason('unread'))
-    })
-
-    it('stands both route options down while the chains were built before the live match finished, never empty', () => {
-      const unfinished = { gp: 'XXVIII', currentGp: 'XXVIII', routesUnfinished: true }
-      expect(artUnavailableFor(bundOnly, unfinished)['als-ausschussantrag']).toBe('Die Daten werden gerade eingelesen – gleich verfügbar')
-      expect(artUnavailableFor(bundOnly, unfinished)['als-antrag']).toBe('Die Daten werden gerade eingelesen – gleich verfügbar')
-      expect(artOptionReasonsFor(bundOnly, unfinished)['als-ausschussantrag']).toBe('wird gerade eingelesen')
-      // A closed period's reason comes first; chains missing outrank it.
-      expect(artUnavailableFor(bundOnly, { ...unfinished, gp: 'XXVII' })['als-ausschussantrag']).toBe(COMMITTEE_ROUTE_UNAVAILABLE)
-      expect(artUnavailableFor(bundOnly, { ...unfinished, chainsMissing: true })['als-antrag']).toBe(begutachtungGapReason('unread'))
-    })
-
-    it('reads and writes `art=als-antrag`, apart from `antrag` (Initiativanträge ohne Entwurf)', () => {
-      expect(choiceOf({ art: 'als-antrag' })).toBe('als-antrag')
-      expect(draftUrlQuery({ ...draftFiltersFromQuery({}), ...artChoiceParams('als-antrag') })).toEqual({ art: 'als-antrag' })
-      // A draft option: `mit` beside it drops, `ohne` beside it reads as „Alle ohne Entwurf".
-      expect(draftUrlQuery(draftFiltersFromQuery({ begutachtung: 'mit', art: 'als-antrag' }))).toEqual({ art: 'als-antrag' })
-      expect(choiceOf({ begutachtung: 'ohne', art: 'als-antrag' })).toBe('ohne')
-      // `antrag` stays „Initiativanträge ohne Entwurf", and alone it is no option.
-      expect(choiceOf({ begutachtung: 'ohne', art: 'antrag' })).toBe('ohne-antrag')
-      expect(choiceOf({ art: 'antrag' })).toBe('')
-      // No instrument kind: the halves are asked as under „Alle Arten".
-      expect(draftKindArt('als-antrag')).toBe('')
-    })
-    it('admits only a Ministerialentwurf whose row names the Antrag', () => {
-      expect(choiceAdmitsMinisterialentwurf('als-antrag', viaAntrag)).toBe(true)
-      expect(choiceAdmitsMinisterialentwurf('als-antrag', plain)).toBe(false)
-      expect(choiceAdmitsMinisterialentwurf('als-antrag', noChain)).toBe(false)
-      expect(choiceAdmitsMinisterialentwurf('als-antrag', running)).toBe(false)
-      // A subset of „Gesetzesentwürfe" and „Alle mit Entwurf": each of its rows stands there too.
-      for (const c of ['', 'mit', 'gesetz'] as const) expect(choiceAdmitsMinisterialentwurf(c, viaAntrag), c).toBe(true)
-      for (const c of ['verordnung', 'andere', 'ohne', 'ohne-antrag'] as const) expect(choiceAdmitsMinisterialentwurf(c, viaAntrag), c).toBe(false)
-      // Never a RIS record or a Land's draft, of any kind…
-      for (const kind of ['gesetz', 'verordnung', 'unbestimmt'] as const) expect(choiceAdmitsDraft('als-antrag', kind), kind).toBe(false)
-      // …never a row without a draft.
-      for (const v of ['none', 'committee', 'unknown', 'draft'] as const) expect(choiceAdmitsOpenVorlage('als-antrag', v)).toBe(false)
-      expect(choiceAdmitsBundLaw('als-antrag', 'rv')).toBe(false)
-      expect(choiceAdmitsBundLaw('als-antrag', 'antrag')).toBe(false)
-      expect(choiceAdmitsLandLaw('als-antrag', { begutachtung: { kind: 'none' }, registerCovers: true, route: { kind: 'antrag' } })).toBe(false)
-      expect(withoutDraftRowsOf('als-antrag')).toEqual({ vorlagen: false, bundLaws: false, landLaws: false })
-      expect(draftRowsOf('als-antrag')).toEqual({ me: true, ris: false, laender: false })
-      expect(draftRowsOf('gesetz')).toEqual({ me: true, ris: true, laender: true })
-      expect(draftRowsOf('verordnung')).toEqual({ me: false, ris: true, laender: true })
-    })
-    it('the table\'s carrying paths are rows of it — the inference the row states', () => {
+  describe('a draft\'s route', () => {
+    it('the table\'s carrying paths are rows of the chip „Initiativantrag" under „Mit Entwurf" — the inference the row states', () => {
+      const mit = V({ begutachtung: 'mit', weg: ['initiativantrag'] })
       for (const [gp, byInr] of Object.entries(ANTRAG_PATHS)) {
         for (const inr of Object.keys(byInr).map(Number)) {
           const path = antragPathFor(gp, inr)
-          const row = { active: false, chain: carriesDraft(path) ? { motionCitation: path.motion.citation } : {} }
-          expect(choiceAdmitsMinisterialentwurf('als-antrag', row), `${gp}/${inr}`).toBe(carriesDraft(path))
+          const row = { active: false, chain: carriesDraft(path) ? { motionCitation: path.motion.citation, rvCitation: null } : { rvCitation: null } }
+          expect(viewAdmitsMinisterialentwurf(mit, row), `${gp}/${inr}`).toBe(carriesDraft(path))
         }
       }
     })
-    it('is unavailable without the Bund, outside the table\'s periods and without chains — with its reason', () => {
-      expect(ANTRAG_ROUTE_UNAVAILABLE).toBe('nur für die XXVI. bis XXVIII. GP erfasst')
-      expect(artUnavailableBySources({ bund: false, landsApply: true, ohneLandsApply: true })['als-antrag']).toBe('nur für Entwürfe des Bundes')
-      for (const gp of ['XXVI', 'XXVII', 'XXVIII']) expect(artUnavailableFor(bundOnly, { gp })['als-antrag'], gp).toBeNull()
-      for (const gp of ['XXV', 'XX', 'XXIX']) expect(artUnavailableFor(bundOnly, { gp })['als-antrag'], gp).toBe(ANTRAG_ROUTE_UNAVAILABLE)
-      // The period not known yet: unknown is not unavailable.
-      expect(artUnavailableFor(bundOnly, { gp: '' })['als-antrag']).toBeNull()
-      expect(artUnavailableFor(bundOnly, {})['als-antrag']).toBeNull()
-      // Rows without the chain that names the route cannot be cut by it.
-      expect(artUnavailableFor(bundOnly, { gp: 'XXVII', chainsMissing: true })['als-antrag']).toBe(begutachtungGapReason('unread'))
-      // The answers of „Ohne Entwurf" decide nothing about it.
-      expect(artUnavailableFor(bundOnly, { gp: 'XXVIII', bundLawsFailed: true })['als-antrag']).toBeNull()
-      expect(artUnavailableNote('als-antrag', ANTRAG_ROUTE_UNAVAILABLE))
-        .toBe('„Gesetzesentwürfe, als Initiativantrag eingebracht“: nur für die XXVI. bis XXVIII. GP erfasst; die Liste zeigt deshalb alle Arten.')
-    })
-    it('asks no answer of its own: the draft options\' requests', () => {
-      const bundBgld = { bund: true, landsApply: true, ohneLandsApply: false }
-      expect(withoutDraftRequests('als-antrag', bundBgld)).toEqual(withoutDraftRequests('gesetz', bundBgld))
-      expect(withoutDraftRequests('als-antrag', bundBgld)).toEqual({ vorlagen: false, bundLaws: true, landLaws: false })
-    })
-    it('names itself in the chip, which removes it', () => {
-      expect(activeFilterChips({ status: 'all', art: 'als-antrag', gp: '', ministry: '' }))
-        .toEqual([{ key: 'art', label: 'Gesetzesentwürfe, als Initiativantrag eingebracht' }])
-      expect(draftUrlQuery({ ...draftFiltersFromQuery({ art: 'als-antrag' }), ...artChoiceParams('') })).toEqual({})
-      // Its count line is the law drafts', the RIS half and the Länder not asked for.
-      expect(draftCountLabel({ me: 24, vorlagen: [], ris: null, laterStationsOnly: false, art: 'als-antrag', laender: null })).toBe('24 Gesetzesentwürfe')
-      expect(draftCountLabel({ me: 0, vorlagen: [], ris: null, laterStationsOnly: false, art: 'als-antrag', laender: null })).toBe('0 Gesetzesentwürfe')
+    it('names every route a draft\'s row names, a Vorlage and an Antrag at once included', () => {
+      expect(routesOfMinisterialentwurf({ active: false, chain: { rvCitation: '80 d.B.', motionCitation: '416/A' } })).toEqual(['regierungsvorlage', 'initiativantrag'])
+      expect(routesOfMinisterialentwurf({ active: false, chain: { rvCitation: null, motionCitation: '684 d.B.', motionRoute: 'ausschussantrag' } })).toEqual(['ausschussantrag'])
+      expect(routesOfMinisterialentwurf({ active: true, chain: { rvCitation: null, motionCitation: '1/A' } })).toEqual([])
+      expect(routesOfMinisterialentwurf({ active: false })).toEqual([])
     })
   })
-  it('names the chosen option in the active-filter chips and in an empty count line', () => {
-    expect(activeFilterChips({ status: 'all', art: 'vorlage', begutachtung: 'ohne', gp: '', ministry: '' })).toEqual([{ key: 'art', label: 'Regierungsvorlagen ohne Entwurf' }])
-    expect(activeFilterChips({ status: 'all', art: '', begutachtung: 'ohne', gp: '', ministry: '' })).toEqual([{ key: 'art', label: 'Alle ohne Entwurf' }])
-    expect(activeFilterChips({ status: 'all', art: 'andere', gp: '', ministry: '' })).toEqual([{ key: 'art', label: 'Andere Entwürfe' }])
-    expect(draftCountLabel({ me: null, vorlagen: [], ris: null, laterStationsOnly: false, art: 'antrag', laws: [] })).toBe('0 Initiativanträge')
-    expect(draftCountLabel({ me: null, vorlagen: [], ris: { unbestimmt: 0 }, laterStationsOnly: false, art: 'andere' })).toBe('0 andere Entwürfe')
-  })
-})
 
-describe('the full text under „Art" (15.11.2026)', () => {
-  // Every full-text hit is a running draft of the Bund: a Ministerialentwurf or a RIS record.
-  const me = { kind: 'draft', draft: {} } as BegutSearchEntry
-  const ris = (kind: RisConsultationKind) => ({ kind: 'ris', consultation: { kind } }) as BegutSearchEntry
-
-  it('searches under every option but those whose rows it cannot reach: the Länder\'s laws and the laws that came as a motion (10.12.2026)', () => {
-    const unsearched = ART_CHOICES.filter((c) => !fullTextAdmitsChoice(c.value)).map((c) => c.value)
-    expect(unsearched).toEqual(['ohne-antrag', 'ohne-ausschussantrag', 'ohne-landesgesetz'])
-  })
-
-  it('never lets a hit through under „Ohne Entwurf", the Nationalrat group or „als Initiativantrag"', () => {
-    for (const choice of ['ohne', 'ohne-vorlage', 'ohne-antrag', 'ohne-ausschussantrag', 'ohne-landesgesetz', 'als-antrag', 'initiativantraege', 'staatsvertraege'] as const) {
-      for (const entry of [me, ris('gesetz'), ris('verordnung'), ris('unbestimmt')]) {
-        expect(choiceAdmitsSearchHit(choice, entry)).toBe(false)
-      }
-    }
-  })
-
-  it('cuts the hits by draft kind as the list does', () => {
-    expect([me, ris('gesetz'), ris('verordnung'), ris('unbestimmt')].map((e) => choiceAdmitsSearchHit('', e))).toEqual([true, true, true, true])
-    expect([me, ris('gesetz'), ris('verordnung'), ris('unbestimmt')].map((e) => choiceAdmitsSearchHit('mit', e))).toEqual([true, true, true, true])
-    expect([me, ris('gesetz'), ris('verordnung'), ris('unbestimmt')].map((e) => choiceAdmitsSearchHit('gesetz', e))).toEqual([true, true, false, false])
-    expect([me, ris('gesetz'), ris('verordnung'), ris('unbestimmt')].map((e) => choiceAdmitsSearchHit('verordnung', e))).toEqual([false, false, true, false])
-    expect([me, ris('gesetz'), ris('verordnung'), ris('unbestimmt')].map((e) => choiceAdmitsSearchHit('andere', e))).toEqual([false, false, false, true])
+  describe('the full text', () => {
+    const me = { kind: 'draft', draft: { active: false, chain: null } } as unknown as BegutSearchEntry
+    const ris = (kind: RisConsultationKind) => ({ kind: 'ris', consultation: { kind } }) as BegutSearchEntry
+    it('searches under every view but those whose rows it cannot reach', () => {
+      expect(fullTextAdmitsView(ALL_ARTS)).toBe(true)
+      expect(fullTextAdmitsView(UNZUGEORDNET_VIEW)).toBe(false)
+      expect(fullTextAdmitsView(V({ begutachtung: 'ohne', weg: ['initiativantrag'] }))).toBe(false)
+      expect(fullTextAdmitsView(V({ begutachtung: 'ohne', weg: ['initiativantrag', 'regierungsvorlage'] }))).toBe(true)
+      expect(fullTextAdmitsView(V({ weg: ['ausschussantrag'] }))).toBe(true)
+    })
+    it('cuts the hits by kind as the list does', () => {
+      const hits = (v: ArtView) => [me, ris('gesetz'), ris('verordnung'), ris('unbestimmt')].map((e) => viewAdmitsSearchHit(v, e))
+      expect(hits(ALL_ARTS)).toEqual([true, true, true, true])
+      expect(hits(V({ begutachtung: 'mit' }))).toEqual([true, true, true, true])
+      expect(hits(V({ norm: 'gesetz', begutachtung: 'mit' }))).toEqual([true, true, false, false])
+      expect(hits(V({ norm: 'verordnung' }))).toEqual([false, false, true, false])
+      expect(hits(V({ norm: 'andere' }))).toEqual([false, false, false, true])
+      expect(hits(V({ weg: ['initiativantrag'] }))).toEqual([false, false, false, false])
+    })
   })
 })
 
@@ -1129,12 +1039,13 @@ describe('the list\'s Land notes (14.11.2026)', () => {
     })
     const laws = [law('unread'), law('pending', 'antrag'), law('budget'), law(null), law('unread', null)]
     // „Alle ohne Entwurf": both unread ones and the pending one; a decided law or a method's silence is no gap.
-    expect(ohneUnreadCounts('ohne', laws)).toEqual({ sbg: 3 })
+    const ohne = (weg: ArtView['weg'] = []) => ({ ...ALL_ARTS, begutachtung: 'ohne' as const, weg })
+    expect(ohneUnreadCounts(ohne(), laws)).toEqual({ sbg: 3 })
     // Vorlagen and Anträge: the route still decides.
-    expect(ohneUnreadCounts('ohne-vorlage', laws)).toEqual({ sbg: 1 })
-    expect(ohneUnreadCounts('ohne-antrag', laws)).toEqual({ sbg: 1 })
-    // Not where every law is a row, nor under the register's option.
-    for (const c of ['', 'gesetz', 'ohne-landesgesetz'] as const) expect(ohneUnreadCounts(c, laws), c).toEqual({})
+    expect(ohneUnreadCounts(ohne(['regierungsvorlage']), laws)).toEqual({ sbg: 1 })
+    expect(ohneUnreadCounts(ohne(['initiativantrag']), laws)).toEqual({ sbg: 1 })
+    // Not where every law is a row, nor under the register's value.
+    for (const v of [ALL_ARTS, { ...ALL_ARTS, norm: 'gesetz' as const, begutachtung: 'mit' as const }, UNZUGEORDNET_VIEW]) expect(ohneUnreadCounts(v, laws)).toEqual({})
     expect(ohneUnreadNoteDe({})).toBeNull()
     expect(ohneUnreadNoteDe({ sbg: 1 })).toBe('ob 1 Landesgesetz des Landes Salzburg ohne Begutachtung entstand. Es steht deshalb hier nicht.')
     expect(ohneUnreadNoteDe({ sbg: 3 })).toBe('ob 3 Landesgesetze des Landes Salzburg ohne Begutachtung entstanden. Sie stehen deshalb hier nicht.')
@@ -1165,31 +1076,22 @@ describe('the list\'s Land notes (14.11.2026)', () => {
   })
 })
 
-describe('the Ressort under „Ohne Ministerialentwurf" (10.11.2026)', () => {
-  const f = { art: '' as const, ministry: 'BMF' }
-  it('is dropped while the chip applies — its rows carry no Ressort', () => {
-    expect(coherentFilters(f, 'ohne', true).ministry).toBe('')
-    // A link carrying both reads the same way once the chip applies.
-    expect(coherentFilters({ ...draftFiltersFromQuery({ begutachtung: 'ohne', ministry: 'BMF' }) }, 'ohne', true).ministry).toBe('')
+describe('the Ministerium under „Ohne Entwurf" (10.11.2026)', () => {
+  const f = { ministry: 'BMF' }
+  it('is dropped while the value applies — its rows carry no Ministerium', () => {
+    expect(coherentFilters(f, true).ministry).toBe('')
+    expect(coherentFilters({ ...draftFiltersFromQuery({ begutachtung: 'ohne', ministry: 'BMF' }) }, true).ministry).toBe('')
   })
-  it('stays where the chip does not apply: off, or unavailable for the period or the sources', () => {
-    expect(coherentFilters(f, '', false).ministry).toBe('BMF')
-    expect(coherentFilters(f, 'ohne', false).ministry).toBe('BMF')
+  it('stays where it does not apply: off, or unavailable for the period or the sources', () => {
+    expect(coherentFilters(f, false).ministry).toBe('BMF')
   })
-  it('is one rule with the Art: both in one pass, nothing restored when the chip goes off', () => {
-    expect(coherentFilters({ art: 'gesetz' as const, ministry: 'BMF' }, 'ohne', true)).toEqual({ art: '', ministry: '' })
-    expect(coherentFilters({ art: 'vorlage' as const, ministry: '' }, '', false)).toEqual({ art: '', ministry: '' })
-  })
-  it('leaves no Ressort among the active-filter chips once dropped', () => {
-    const dropped = coherentFilters({ status: 'all' as const, art: '' as const, gp: '', ministry: 'BMF' }, 'ohne', true)
+  it('leaves no Ministerium among the active-filter chips once dropped', () => {
+    const dropped = coherentFilters({ status: 'all' as const, gp: '', ministry: 'BMF' }, true)
     expect(activeFilterChips(dropped)).toEqual([])
   })
   it('keeps the topic, which the Vorlagen without a draft carry (15.12.2026; dropped from 03.12.)', () => {
-    // The topic stays (15.12.2026): the open Vorlagen without a draft carry one.
-    expect(coherentFilters({ art: '' as const, ministry: 'BMF', thema: ['Bildung', 'ohne'] }, 'ohne', true)).toEqual({ art: '', ministry: '', thema: ['Bildung', 'ohne'] })
-    expect(coherentFilters({ art: '' as const, ministry: '', thema: ['Bildung'] }, '', false).thema).toEqual(['Bildung'])
-    // A caller without a topic gets none added.
-    expect(coherentFilters(f, 'ohne', true)).not.toHaveProperty('thema')
+    expect(coherentFilters({ ministry: 'BMF', thema: ['Bildung', 'ohne'] }, true)).toEqual({ ministry: '', thema: ['Bildung', 'ohne'] })
+    expect(coherentFilters(f, true)).not.toHaveProperty('thema')
   })
 })
 
@@ -1259,8 +1161,8 @@ describe('?landtag= (14.11.2026)', () => {
   })
 
   it('round-trips through the URL beside the other filters', () => {
-    const f = { ...empty, landtag: 'sbg-17', art: 'gesetz' as const }
-    expect(draftUrlQuery(f)).toEqual({ landtag: 'sbg-17', art: 'gesetz' })
+    const f = { ...empty, landtag: 'sbg-17', norm: 'gesetz' as const }
+    expect(draftUrlQuery(f)).toEqual({ landtag: 'sbg-17', norm: 'gesetz' })
     expect(draftFiltersFromQuery(draftUrlQuery(f), FIXTURE)).toEqual(f)
   })
 
@@ -1351,22 +1253,33 @@ describe('the station of an open Vorlage (16.11.2026)', () => {
 
 describe('withoutDraftGapDe — the rows without a draft between their window and their law (16.11.2026)', () => {
   const view = (o: Partial<Parameters<typeof withoutDraftGapDe>[0]> = {}) =>
-    withoutDraftGapDe({ bund: true, status: 'all', stations: ['parlament'], art: '', ministry: '', eu: false, ...o })
+    withoutDraftGapDe({ bund: true, status: 'all', stations: ['parlament'], view: ALL_ARTS, ministry: '', eu: false, ...o })
 
   it('names the three kinds under „Parlament / Landtag", in one line', () => {
     expect(view()).toBe(
       'Nicht im Monitor: Regierungsvorlagen des Bundes ohne Entwurf, Ausschussanträge und Gesetzesanträge aus dem Bundesrat, die weder für Stellungnahmen offen noch kundgemacht sind.',
     )
     expect(view({ status: 'closed', stations: ['rv', 'parlament'] })).toBe(view())
-    expect(view({ art: 'ohne' })).toBe(view())
+    expect(view({ view: viewOfOldAddress(undefined, 'ohne') })).toBe(view())
   })
   it('names only the Vorlagen under „Regierungsvorlage", where no motion stands', () => {
     expect(view({ stations: ['rv'] })).toBe('Nicht im Monitor: Regierungsvorlagen des Bundes ohne Entwurf, die weder für Stellungnahmen offen noch kundgemacht sind.')
   })
-  it('narrows to the kind of an Art of „Ohne Entwurf"', () => {
-    expect(view({ art: 'ohne-vorlage' })).toMatch(/^Nicht im Monitor: Regierungsvorlagen des Bundes ohne Entwurf, die weder/)
-    expect(view({ art: 'ohne-ausschussantrag' })).toMatch(/^Nicht im Monitor: Ausschussanträge, die weder/)
-    expect(view({ art: 'ohne-ausschussantrag', stations: ['rv'] })).toBeNull()
+  it('narrows to the route ticked', () => {
+    const route = (weg: ArtView['weg'], begutachtung: ArtView['begutachtung'] = 'ohne') => ({ view: { ...ALL_ARTS, begutachtung, weg } })
+    expect(view(route(['regierungsvorlage']))).toMatch(/^Nicht im Monitor: Regierungsvorlagen des Bundes ohne Entwurf, die weder/)
+    expect(view(route(['ausschussantrag']))).toMatch(/^Nicht im Monitor: Ausschussanträge, die weder/)
+    expect(view({ ...route(['ausschussantrag']), stations: ['rv'] })).toBeNull()
+  })
+  it('stands under „Alle" too where a ticked route claims every Regierungsvorlage or every Ausschussantrag (18.12.2026)', () => {
+    const route = (weg: ArtView['weg'], begutachtung: ArtView['begutachtung'] = '') => ({ view: { ...ALL_ARTS, begutachtung, weg }, stations: [] })
+    expect(view(route(['ausschussantrag']))).toBe('Nicht im Monitor: Ausschussanträge, die weder für Stellungnahmen offen noch kundgemacht sind.')
+    expect(view(route(['regierungsvorlage', 'ausschussantrag'], 'ohne'))).toBe('Nicht im Monitor: Regierungsvorlagen des Bundes ohne Entwurf und Ausschussanträge, die weder für Stellungnahmen offen noch kundgemacht sind.')
+    expect(view(route(['initiativantrag', 'ausschussantrag']))).toMatch(/^Nicht im Monitor: Ausschussanträge, die weder/)
+    // Not where the claim is a draft's route, nor for the Initiativanträge, which stand in every state.
+    expect(view(route(['ausschussantrag'], 'mit'))).toBeNull()
+    expect(view(route(['initiativantrag']))).toBeNull()
+    expect(view({ ...route(['ausschussantrag']), status: 'open' })).toBeNull()
   })
   it('stands nowhere rows are complete or cannot be of these kinds', () => {
     expect(view({ status: 'open' })).toBeNull()
@@ -1376,8 +1289,8 @@ describe('withoutDraftGapDe — the rows without a draft between their window an
     expect(view({ bund: false })).toBeNull()
     expect(view({ ministry: 'BMF' })).toBeNull()
     expect(view({ eu: true })).toBeNull()
-    for (const art of ['mit', 'gesetz', 'als-antrag', 'verordnung', 'andere', 'ohne-antrag', 'ohne-landesgesetz', 'initiativantraege', 'staatsvertraege'] as const) {
-      expect(view({ art })).toBeNull()
+    for (const [art, b] of [[undefined, 'mit'], ['gesetz', undefined], ['als-antrag', undefined], ['verordnung', undefined], ['andere', undefined], ['antrag', 'ohne'], ['landesgesetz', 'ohne'], ['initiativantraege', undefined], ['staatsvertraege', undefined]] as const) {
+      expect(view({ view: viewOfOldAddress(art, b) }), `${art} ${b}`).toBeNull()
     }
   })
 })
@@ -1404,9 +1317,9 @@ describe('a span of the reader\'s own: ?von=&bis= (18.11.2026)', () => {
   })
 
   it('stands as one chip by its days, never beside a period chip', () => {
-    expect(activeFilterChips({ status: 'all', art: '', gp: 'XXVIII', ministry: '', von: '2026-11-09', bis: '2026-11-15' }))
+    expect(activeFilterChips({ status: 'all', gp: 'XXVIII', ministry: '', von: '2026-11-09', bis: '2026-11-15' }))
       .toEqual([{ key: 'zeitraum', label: '09.11.2026–15.11.2026' }])
-    expect(activeFilterChips({ status: 'all', art: '', gp: 'XXVIII', ministry: '', von: '2026-11-09', bis: '' }))
+    expect(activeFilterChips({ status: 'all', gp: 'XXVIII', ministry: '', von: '2026-11-09', bis: '' }))
       .toEqual([{ key: 'zeitraum', label: 'seit 09.11.2026' }])
   })
 })

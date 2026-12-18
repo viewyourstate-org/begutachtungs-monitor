@@ -24,14 +24,14 @@
  */
 import type { Ref } from 'vue'
 import type { DraftsResponse, LaenderResponse, RisConsultationsResponse } from '#shared/types'
-import type { ArtFilter } from '~/utils/draftFilters'
+import type { NormFilter } from '~/utils/draftFilters'
 import { draftKindArt, halfState, lateHalves, unionGps, unionMinistries } from '~/utils/draftFilters'
 import type { DraftFilters } from '~/composables/useDraftFilters'
 import { useLateFetch } from '~/composables/useLateFetch'
 import { fetchKey } from '~/utils/fetchKey'
 
 export function useDraftHalves(filters: {
-  art: Ref<ArtFilter>
+  norm: Ref<NormFilter>
   gp: Ref<string>
   /** The span that applies (`useDraftFilters`). */
   span: DraftFilters['span']
@@ -43,10 +43,10 @@ export function useDraftHalves(filters: {
   /** A chosen Land can join this view (the page decides, `landUnavailable`). */
   wantsLaender: Ref<boolean>
 }) {
-  const { art, gp, span, laenderSpan, query, bund, wantsLaender } = filters
+  const { norm, gp, span, laenderSpan, query, bund, wantsLaender } = filters
 
   /**
-   * WHICH HALVES THIS `art` ASKS FOR — the filter decides the REQUEST, not
+   * WHICH HALVES THE NORM ASKS FOR — the filter decides the REQUEST, not
    * just the rows, since 23.09.2026.
    *
    * `/api/drafts` holds Ministerialentwürfe and nothing else, all of them
@@ -62,10 +62,11 @@ export function useDraftHalves(filters: {
    * words, so „Gesetzesentwürfe" ships four records, not 210. Under „Alle
    * Arten" it goes without `art`, the records of kind `unbestimmt` included.
    */
-  /* The Arts of „Ohne Entwurf" are no draft kind: the halves read them as
-   * „Alle Arten" (`draftKindArt`). „Andere Entwürfe" (`unbestimmt`,
-   * 14.11.2026) are the RIS half's alone: a Ministerialentwurf is a law draft. */
-  const kindArt = computed(() => draftKindArt(art.value))
+  /* By the norm alone (18.12.2026): „Entwurf" and the route are no
+   * instrument kind, and the halves read them as „Alle Arten"
+   * (`draftKindArt`). „Andere" (`unbestimmt`, 14.11.2026) are the RIS half's
+   * alone: a Ministerialentwurf is a law draft. */
+  const kindArt = computed(() => draftKindArt(norm.value))
   const wantsMe = computed(() => bund.value && (kindArt.value === '' || kindArt.value === 'gesetz'))
   const wantsRis = computed(() => bund.value)
   const risQuery = computed(() => (kindArt.value ? { ...query.value, art: kindArt.value } : query.value))

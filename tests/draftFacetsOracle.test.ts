@@ -6,28 +6,29 @@
  * character per fixture row, so a change in any row of any option shows
  * as one changed character.
  *
- * Written against the old predicates (`choiceAdmitsDraft`, …) first; the
- * new facets must give the same answers on the view the old address is
- * translated to, apart from the differences listed at `ALLOWED`.
+ * Written against the old predicates (`choiceAdmitsDraft`, …) and frozen
+ * (commit „Freeze what every option of the select „Art“ answers"); since
+ * then the new facets give the same answers on the view the old address is
+ * translated to (`viewOfOldAddress`), apart from the differences listed at
+ * `ALLOWED`, each with its reason.
  */
 import { describe, expect, it } from 'vitest'
 import type { BegutSearchEntry, DraftStation, FederalLaw, LandLaw, OpenVorlage, RisConsultationKind } from '../shared/types'
 import {
-  type ArtChoice,
+  type ArtView,
   antragRowsOf,
-  artChoiceOf,
-  choiceAdmitsDraft,
-  choiceAdmitsLandLaw,
-  choiceAdmitsMinisterialentwurf,
-  choiceAdmitsOpenVorlage,
-  choiceAdmitsSearchHit,
   draftFiltersFromQuery,
   draftRowsOf,
   federalLawsOf,
-  fullTextAdmitsChoice,
+  fullTextAdmitsView,
   ohneUnreadCounts,
   stationTabsFor,
   treatyRowsOf,
+  viewAdmitsDraft,
+  viewAdmitsLandLaw,
+  viewAdmitsMinisterialentwurf,
+  viewAdmitsOpenVorlage,
+  viewAdmitsSearchHit,
   withoutDraftGapDe,
   withoutDraftRequests,
   withoutDraftRowsOf,
@@ -105,28 +106,28 @@ function gapCode(s: string | null): string {
 /** Every answer of one old option. */
 function answersOf(query: Record<string, string>): Record<string, string> {
   const f = draftFiltersFromQuery(query)
-  const choice: ArtChoice = artChoiceOf(f.art, f.begutachtung)
+  const choice: ArtView = { norm: f.norm, begutachtung: f.begutachtung, weg: f.weg }
   const halves = draftRowsOf(choice)
   const without = withoutDraftRowsOf(choice)
   const lawsShown = new Set(federalLawsOf({ withoutDraft: WITHOUT_DRAFT as never, others: OTHERS as never }, choice).map((l) => l.bgblNumber))
   const reqBund = withoutDraftRequests(choice, { bund: true, landsApply: false, ohneLandsApply: false })
   const reqLaender = withoutDraftRequests(choice, { bund: false, landsApply: true, ohneLandsApply: true })
   return {
-    draft: bits(DRAFT_KINDS.map((k) => choiceAdmitsDraft(choice, k))),
-    me: bits(ME.map((d) => choiceAdmitsMinisterialentwurf(choice, d))),
-    vorlage: bits(VORLAGE_KINDS.flatMap((k) => CONSULTATIONS.map((c) => choiceAdmitsOpenVorlage(choice, c, k)))),
+    draft: bits(DRAFT_KINDS.map((k) => viewAdmitsDraft(choice, k))),
+    me: bits(ME.map((d) => viewAdmitsMinisterialentwurf(choice, d))),
+    vorlage: bits(VORLAGE_KINDS.flatMap((k) => CONSULTATIONS.map((c) => viewAdmitsOpenVorlage(choice, c, k)))),
     bundLaw: bits([...WITHOUT_DRAFT, ...OTHERS].map((l) => lawsShown.has(l.bgblNumber))),
-    landLaw: bits(LAND_LAWS.map((l) => choiceAdmitsLandLaw(choice, l))),
+    landLaw: bits(LAND_LAWS.map((l) => viewAdmitsLandLaw(choice, l))),
     antraege: bits(STATUSES.map((s) => antragRowsOf(choice, s))),
     treaties: bits([treatyRowsOf(choice)]),
     halves: bits([halves.me, halves.ris, halves.laender]),
     withoutDraft: bits([without.vorlagen, without.bundLaws, without.landLaws]),
     requests: bits([reqBund.vorlagen, reqBund.bundLaws, reqBund.landLaws, reqLaender.vorlagen, reqLaender.bundLaws, reqLaender.landLaws]),
-    fullText: bits([fullTextAdmitsChoice(choice)]),
-    searchHit: bits(SEARCH_ENTRIES.map((e) => choiceAdmitsSearchHit(choice, e))),
-    stationTabs: bits(stationTabsFor(f.art, 'bund').map((t) => !!t.disabled)),
+    fullText: bits([fullTextAdmitsView(choice)]),
+    searchHit: bits(SEARCH_ENTRIES.map((e) => viewAdmitsSearchHit(choice, e))),
+    stationTabs: bits(stationTabsFor(f.norm, 'bund').map((t) => !!t.disabled)),
     ohneUnread: bits(LAND_LAWS.map((l) => (ohneUnreadCounts(choice, [l]).sbg ?? 0) > 0)),
-    gap: STATION_SETS.map((stations) => gapCode(withoutDraftGapDe({ bund: true, status: 'all', stations, art: choice, ministry: '', eu: false }))).join('|'),
+    gap: STATION_SETS.map((stations) => gapCode(withoutDraftGapDe({ bund: true, status: 'all', stations, view: choice, ministry: '', eu: false }))).join('|'),
   }
 }
 
@@ -389,6 +390,30 @@ const ORACLE: Record<string, Record<string, string>> = {
   },
 }
 
+/**
+ * Where the new view answers otherwise than the old option did, and why.
+ * Every other answer of every old option is the frozen one.
+ */
+const ALLOWED: Record<string, Record<string, string>> = {
+  /* „Alle Initiativanträge" was the Bund's alone (`artUnavailableBySources`:
+   * disabled without the Bund), so no list ever asked it of a Land's law.
+   * The route „Initiativantrag" is asked of a Land's law by the route RIS
+   * states (a Länder list offers the chip only under „Ohne Entwurf"). */
+  'Alle Initiativanträge': { landLaw: '001001001001001001', withoutDraft: '001' },
+  /* „Ohne Entwurf" that cannot apply now steps back alone (18.12.2026, one
+   * value per control): the route stays applied, so the view it falls back
+   * to holds the Initiativanträge' laws and no open Vorlage, and those are
+   * not asked for. Under the old option the whole choice fell back to
+   * „Alle Arten", which holds the Vorlagen. */
+  'Initiativanträge ohne Entwurf': { requests: '010001' },
+  /* A ticked route claims every Regierungsvorlage, or every committee's
+   * motion, so the sentence on those between their window and their law
+   * stands under the tab „Alle" too (18.12.2026): otherwise a part would
+   * read as the whole. */
+  'Regierungsvorlagen ohne Entwurf': { gap: 'V|-|V|V|-' },
+  'Ausschussanträge ohne Entwurf': { gap: 'A|-|-|A|-' },
+}
+
 describe('the oracle of the old select „Art"', () => {
   it('holds a fixture of every row kind', () => {
     expect(Object.keys(OLD_OPTIONS)).toHaveLength(15)
@@ -396,7 +421,7 @@ describe('the oracle of the old select „Art"', () => {
   })
   for (const [option, query] of Object.entries(OLD_OPTIONS)) {
     it(`answers for „${option}“ exactly as frozen`, () => {
-      expect(answersOf(query)).toEqual(ORACLE[option])
+      expect(answersOf(query)).toEqual({ ...ORACLE[option], ...ALLOWED[option] })
     })
   }
 })

@@ -23,18 +23,17 @@ import {
   antragGapNotes,
   antragRowsOf,
   antragStationOf,
-  artChoiceOf,
-  artChoiceParams,
-  artSelectFor,
-  artUnavailableBySources,
-  choiceAdmitsBundLaw,
-  choiceAdmitsDraft,
-  choiceAdmitsMinisterialentwurf,
-  choiceAdmitsOpenVorlage,
-  coherentArt,
+  type ArtView,
+  ALL_ARTS,
   draftCountLabel,
   draftFiltersFromQuery,
   draftRowsOf,
+  draftUrlQuery,
+  facetReasonsFor,
+  viewAdmitsBundLaw,
+  viewAdmitsDraft,
+  viewAdmitsMinisterialentwurf,
+  viewAdmitsOpenVorlage,
   withoutDraftRowsOf,
 } from '../app/utils/draftFilters'
 
@@ -165,38 +164,49 @@ describe('viewOfAntrag — a row under „Alle Initiativanträge"', () => {
   })
 })
 
-describe('the option „Alle Initiativanträge"', () => {
-  it('round-trips through the URL as `art=initiativantraege`, and never beside `begutachtung`', () => {
-    expect(artChoiceParams('initiativantraege')).toEqual({ art: 'initiativantraege', begutachtung: '' })
-    expect(artChoiceOf('initiativantraege', '')).toBe('initiativantraege')
-    expect(coherentArt('initiativantraege', 'ohne')).toBe('')
-    expect(coherentArt('initiativantraege', 'mit')).toBe('')
-    expect(draftFiltersFromQuery({ art: 'initiativantraege' }).art).toBe('initiativantraege')
+/* The route „Initiativantrag" with „Entwurf" all: the old „Alle Initiativanträge" (18.12.2026). */
+const IA: ArtView = { norm: '', begutachtung: '', weg: ['initiativantrag'] }
+
+describe('the chip „Initiativantrag" (the option „Alle Initiativanträge" until 18.12.2026)', () => {
+  it('round-trips through the URL as `weg=initiativantrag`, and reads the old `art=initiativantraege` as it', () => {
+    expect(draftFiltersFromQuery({ weg: 'initiativantrag' }).weg).toEqual(['initiativantrag'])
+    expect(draftUrlQuery(draftFiltersFromQuery({ art: 'initiativantraege' }))).toEqual({ weg: 'initiativantrag' })
+    // A mismatched old pair as the old select read it: „Alle ohne Entwurf", „Alle mit Entwurf".
+    expect(draftUrlQuery(draftFiltersFromQuery({ art: 'initiativantraege', begutachtung: 'ohne' }))).toEqual({ begutachtung: 'ohne' })
+    expect(draftUrlQuery(draftFiltersFromQuery({ art: 'initiativantraege', begutachtung: 'mit' }))).toEqual({ begutachtung: 'mit' })
   })
   it('stands outside „Alle Arten": the default list shows no Antrag row', () => {
-    expect(antragRowsOf('')).toBe(false)
-    expect(antragRowsOf('ohne')).toBe(false)
-    expect(antragRowsOf('initiativantraege')).toBe(true)
-    // The open ones under „Stellungnahme möglich" with „Alle Arten" (16.11.2026).
-    expect(antragRowsOf('', 'open')).toBe(true)
-    expect(antragRowsOf('', 'closed')).toBe(false)
-    expect(antragRowsOf('ohne', 'open')).toBe(false)
-    expect(antragRowsOf('gesetz', 'open')).toBe(false)
-    const groups = artSelectFor({ chosen: '', others: false, landSelected: false, unavailable: {} })
-    expect(groups.at(-1)).toMatchObject({ label: 'Im Nationalrat', options: [{ value: 'initiativantraege', label: 'Alle Initiativanträge' }, { value: 'staatsvertraege', label: 'Staatsverträge' }] })
+    expect(antragRowsOf(ALL_ARTS)).toBe(false)
+    expect(antragRowsOf({ ...ALL_ARTS, begutachtung: 'ohne' })).toBe(false)
+    expect(antragRowsOf(IA)).toBe(true)
+    // In every state where the chip is ticked; never beside „Entwurf".
+    expect(antragRowsOf(IA, 'closed')).toBe(true)
+    expect(antragRowsOf({ ...IA, begutachtung: 'mit' })).toBe(false)
+    expect(antragRowsOf({ ...IA, begutachtung: 'ohne' })).toBe(false)
+    // The open ones under „Stellungnahme möglich" with nothing chosen (16.11.2026).
+    expect(antragRowsOf(ALL_ARTS, 'open')).toBe(true)
+    expect(antragRowsOf(ALL_ARTS, 'closed')).toBe(false)
+    expect(antragRowsOf({ ...ALL_ARTS, begutachtung: 'ohne' }, 'open')).toBe(false)
+    expect(antragRowsOf({ norm: 'gesetz', begutachtung: 'mit', weg: [] }, 'open')).toBe(false)
+    // Another route ticked alone holds none, open or not.
+    expect(antragRowsOf({ ...ALL_ARTS, weg: ['ausschussantrag'] }, 'open')).toBe(false)
   })
   it('holds the Antrag rows and the drafts whose row names their Antrag — nothing else', () => {
-    expect(draftRowsOf('initiativantraege')).toEqual({ me: true, ris: false, laender: false })
-    expect(choiceAdmitsMinisterialentwurf('initiativantraege', { active: false, chain: { motionCitation: '1065/A' } })).toBe(true)
-    expect(choiceAdmitsMinisterialentwurf('initiativantraege', { active: false, chain: null })).toBe(false)
-    expect(choiceAdmitsDraft('initiativantraege', 'gesetz')).toBe(false)
-    expect(choiceAdmitsOpenVorlage('initiativantraege', 'none')).toBe(false)
-    expect(choiceAdmitsBundLaw('initiativantraege', 'antrag')).toBe(false)
-    expect(withoutDraftRowsOf('initiativantraege')).toEqual({ vorlagen: false, bundLaws: false, landLaws: false })
+    expect(draftRowsOf(IA)).toEqual({ me: true, ris: false, laender: false })
+    expect(viewAdmitsMinisterialentwurf(IA, { active: false, chain: { motionCitation: '1065/A', rvCitation: null } })).toBe(true)
+    expect(viewAdmitsMinisterialentwurf(IA, { active: false, chain: null })).toBe(false)
+    // Under a set of „Eingebracht von" the Antrag stands itself, not the draft's row.
+    expect(viewAdmitsMinisterialentwurf(IA, { active: false, chain: { motionCitation: '1065/A', rvCitation: null } }, 'NEOS,ÖVP,SPÖ')).toBe(false)
+    expect(viewAdmitsDraft(IA, 'gesetz')).toBe(false)
+    expect(viewAdmitsOpenVorlage(IA, 'none')).toBe(false)
+    // Its law is no row: the Antrag stands for it.
+    expect(viewAdmitsBundLaw(IA, 'antrag')).toBe(false)
+    expect(withoutDraftRowsOf(IA)).toMatchObject({ vorlagen: false, bundLaws: false })
   })
-  it('is the Bund’s only', () => {
-    expect(artUnavailableBySources({ bund: false, landsApply: true, ohneLandsApply: false }).initiativantraege).toBe('nur für Gesetze des Bundes')
-    expect(artUnavailableBySources({ bund: true, landsApply: false, ohneLandsApply: false }).initiativantraege).toBeNull()
+  it('is the Bund’s on a list without „Ohne Entwurf": a Land\'s law carries its route only there', () => {
+    expect(facetReasonsFor({ bund: false, landsApply: true, ohneLandsApply: true }, {}, '').weg.initiativantrag).toBe('nur mit „Ohne Entwurf“')
+    expect(facetReasonsFor({ bund: false, landsApply: true, ohneLandsApply: true }, {}, 'ohne').weg.initiativantrag).toBeNull()
+    expect(facetReasonsFor({ bund: true, landsApply: false, ohneLandsApply: false }, {}, '').weg.initiativantrag).toBeUndefined()
   })
   it('puts each state at its station', () => {
     // Parlament from its Einlangen, as /wege draws a motion's path (16.11.2026).
@@ -207,7 +217,7 @@ describe('the option „Alle Initiativanträge"', () => {
     expect(antragStationOf('rejected')).toBe('parlament')
   })
   it('counts them in a term of their own, and says a gap instead of a zero', () => {
-    const base = { me: 6, vorlagen: [], ris: null, laterStationsOnly: false, art: 'initiativantraege' as const }
+    const base = { me: 6, vorlagen: [], ris: null, laterStationsOnly: false, view: IA }
     expect(draftCountLabel({ ...base, antraege: 177 })).toBe('6 Gesetzesentwürfe · 177 Initiativanträge')
     expect(draftCountLabel({ ...base, me: 0, antraege: 'pending' })).toBe('Die Initiativanträge werden noch geladen')
     expect(draftCountLabel({ ...base, antraege: 'failed' })).toBe('6 Gesetzesentwürfe · die Initiativanträge sind gerade nicht abrufbar')

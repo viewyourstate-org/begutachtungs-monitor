@@ -346,8 +346,8 @@ export function percentLabelDe(count: number, whole: number, percent: number): s
  * `ministriesIntroDe` says. A query, not an address, so the caller resolves
  * it under the site's own path.
  */
-export function ministryListQuery(code: string, gp: string = BEDINGUNGEN.gp): { art: 'gesetz'; gp: string; ministry: string } {
-  return { art: 'gesetz', gp, ministry: code }
+export function ministryListQuery(code: string, gp: string = BEDINGUNGEN.gp): { norm: 'gesetz'; begutachtung: 'mit'; gp: string; ministry: string } {
+  return { norm: 'gesetz', begutachtung: 'mit', gp, ministry: code }
 }
 
 /* ------------------------------------------------------------------ */

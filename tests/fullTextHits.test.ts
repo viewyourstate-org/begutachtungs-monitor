@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import type { BegutSearchEntry, FederalLaw } from '../shared/types'
-import { choiceAdmitsSearchHit, fullTextAdmitsChoice } from '../app/utils/draftFilters'
+import { ALL_ARTS, viewAdmitsSearchHit, fullTextAdmitsView, viewOfOldAddress } from '../app/utils/draftFilters'
 import { hitOpen, hitPassesFilters, hitStations, viewOfHit } from '../app/utils/fullTextHits'
 import { draftSummary, risConsultation } from './helpers/builders'
 
@@ -62,14 +62,14 @@ describe('the full text\'s hits', () => {
   })
 
   it('is admitted by „Art" as its row is: the other laws and the Vorlagen under „Alle Arten" only', () => {
-    expect(choiceAdmitsSearchHit('', { kind: 'law', law: law('unknown') })).toBe(true)
-    expect(choiceAdmitsSearchHit('ohne', { kind: 'law', law: law('unknown') })).toBe(false)
-    expect(choiceAdmitsSearchHit('ohne-vorlage', { kind: 'law', law: law('none') })).toBe(true)
-    expect(choiceAdmitsSearchHit('', vorlage)).toBe(true)
-    expect(choiceAdmitsSearchHit('gesetz', vorlage)).toBe(false)
-    expect(choiceAdmitsSearchHit('gesetz', { kind: 'draft', draft: draftSummary() })).toBe(true)
-    expect(fullTextAdmitsChoice('ohne-landesgesetz')).toBe(false)
-    expect(fullTextAdmitsChoice('ohne-antrag')).toBe(false)
-    expect(fullTextAdmitsChoice('staatsvertraege')).toBe(true)
+    expect(viewAdmitsSearchHit(ALL_ARTS, { kind: 'law', law: law('unknown') })).toBe(true)
+    expect(viewAdmitsSearchHit(viewOfOldAddress(undefined, 'ohne'), { kind: 'law', law: law('unknown') })).toBe(false)
+    expect(viewAdmitsSearchHit(viewOfOldAddress('vorlage', 'ohne'), { kind: 'law', law: law('none') })).toBe(true)
+    expect(viewAdmitsSearchHit(ALL_ARTS, vorlage)).toBe(true)
+    expect(viewAdmitsSearchHit(viewOfOldAddress('gesetz', undefined), vorlage)).toBe(false)
+    expect(viewAdmitsSearchHit(viewOfOldAddress('gesetz', undefined), { kind: 'draft', draft: draftSummary() })).toBe(true)
+    expect(fullTextAdmitsView(viewOfOldAddress('landesgesetz', 'ohne'))).toBe(false)
+    expect(fullTextAdmitsView(viewOfOldAddress('antrag', 'ohne'))).toBe(false)
+    expect(fullTextAdmitsView(viewOfOldAddress('staatsvertraege', undefined))).toBe(true)
   })
 })

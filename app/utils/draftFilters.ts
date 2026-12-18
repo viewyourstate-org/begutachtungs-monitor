@@ -43,62 +43,99 @@ import { listDe } from './geltendeFassung'
 import { firstQueryValue } from '#shared/utils/queryParams'
 import { ANTRAG_PATH_GPS, antragPathsCover, antragRouteCitation, committeeRouteCitation } from '#shared/utils/motionPath'
 import { topicsFromQuery } from './topics'
-import { MOVER_FILTER_DE, MOVERS_PARAM, moverChipDe, moverRowKinds, parseMoverFilter, type MoverFilter } from './movers'
+import { MOVERS_PARAM, moverChipDe, parseMoverFilter, type MoverFilter } from './movers'
 
 /**
- * Filter by WHAT a draft is — a law or a Verordnung — since 23.10.2026, the
- * one distinction every source answers: Parliament's Ministerialentwürfe
- * are law drafts (148 of 148 in GP XXVIII, measured 23.10.2026), the RIS
- * half names its instrument (`RisConsultationKind`) and so does each Land
- * (`LandDraftKind`).
+ * THREE QUESTIONS, THREE CONTROLS (18.12.2026, maintainer's decision).
  *
- * Until then the filter named a HALF: „Ministerialentwürfe" or
- * „Verordnungsentwürfe und andere". The first is a Bund term — under it
- * every Land stood aside („Länder-Entwürfe sind keine Ministerialentwürfe")
- * — and the second had to admit four law drafts of the RIS half that never
- * reached Parliament. Both questions survive: „only the Bund" is the
- * source chips', and those four now stand where they belong, under
- * „Gesetzesentwürfe". A record of kind `unbestimmt` (none in GP XXVIII)
- * stands only under „Alle Arten".
+ * Until then one select „Art" held 14 options in three groups: a table
+ * flattened into a list, crossing whether a draft went through a
+ * Begutachtung (mit / ohne Entwurf) with how the text reached the
+ * Nationalrat (Regierungsvorlage, Initiativantrag, Ausschussantrag) and
+ * with the kind of norm. „Initiativantrag" stood in three options with
+ * three row sets. Now each question has one control, and every value can
+ * be chosen in the list itself:
  *
- * Old links keep working: `?art=ministerialentwurf` reads as `gesetz`, a
- * superset of what it showed; `/weitere-entwuerfe` redirects onto
- * `verordnung`. The value goes to `/api/ris-drafts?art=` as the instrument
- * kind (`draftKindArt`: `andere` is `unbestimmt` there).
+ *  - „Art" (`norm`): what kind of norm a row is about — Gesetze,
+ *    Verordnungen, Staatsverträge, Andere (the RIS kind `unbestimmt`);
+ *  - „Entwurf" (`begutachtung`): whether a draft went through a
+ *    Begutachtung — mit, ohne, and on a list with a Land „ohne zugeordneten
+ *    Entwurf";
+ *  - the route (`weg`, tick chips, several meaning OR, none narrowing
+ *    nothing): as what the text was brought into the Nationalrat.
  *
- * Since 14.11.2026 „Gesetzesentwürfe" means drafts only: the laws and the
- * open Vorlagen without a draft stood under it until then and now stand
- * under „Alle Arten" and in the group „Ohne Entwurf" (`ART_CHOICES`).
- * `andere` („Andere Entwürfe") is the RIS kind `unbestimmt` — a title that
- * names no legal form: Staatsverträge, Vereinbarungen nach Art. 15a B-VG,
- * programmes.
+ * A row stands iff every chosen facet matches it, and a row that lacks a
+ * property does not match a chosen value of it (`viewAdmits…`, one
+ * predicate per row kind, written on the three facets directly). With
+ * nothing chosen the list holds exactly what „Alle Arten" held.
  *
- * `als-antrag` (14.11.2026) is „Gesetzesentwürfe, als Initiativantrag
- * eingebracht": the Ministerialentwürfe whose row names the Antrag their text
- * came to the Nationalrat as (`antragRouteCitation`). A draft option like the
- * three kinds, but no instrument kind — the halves read it as „Alle Arten"
- * (`draftKindArt`), since a period the route table does not cover sends it
- * back there. Not `antrag`: that value is „Initiativanträge ohne Entwurf"
- * under `begutachtung=ohne`, rows no draft preceded.
- *
- * `als-ausschussantrag` (04.12.2026) is its sibling, „Gesetzesentwürfe, als
- * Ausschussantrag eingebracht": the drafts whose text the committee's own
- * motion carried (`committeeRouteCitation`), a row of its own in the route
- * graphic (maintainer's decision). Matched live for the running period only
- * (`COMMITTEE_ROUTE_UNAVAILABLE`).
+ * Every old address (`?art=…`, the pair with `begutachtung=ohne`) is
+ * translated by one function to the view it meant (`viewOfOldAddress`),
+ * and the page rewrites the address; `tests/draftFacetsOracle.test.ts`
+ * holds the old options' answers and the new predicates to them.
  */
-export type ArtFilter = '' | 'gesetz' | 'als-antrag' | 'als-ausschussantrag' | 'verordnung' | 'andere' | OhneArt | 'initiativantraege' | 'staatsvertraege'
+export type NormFilter = '' | 'gesetz' | 'verordnung' | 'staatsvertrag' | 'andere'
 
 /**
- * The Art under „Ohne Entwurf" (10.11.2026): the item a row came to the
- * Nationalrat as — a Regierungsvorlage, an Initiativantrag or, since
- * 14.11.2026, a committee's own motion (`ausschussantrag`; `item.kind`, an
- * open row's `kind`) — or, since 14.11.2026, the Länder's laws without a
- * draft in their register (`landesgesetz`). The same
- * parameter `art`, valid only together with `begutachtung=ohne`; the draft
- * kinds are valid only without it (`coherentArt`).
+ * „Entwurf": `mit` the rows that are drafts, `ohne` the procedures for
+ * which a draft's absence is evidenced (the Bund's, Salzburg's „ohne
+ * Begutachtung"), `unzugeordnet` the Länder's laws no draft of their
+ * register is joined to where the register reaches back far enough — which
+ * claims no absence of a Begutachtung, so it is a value of its own and no
+ * part of `ohne`.
  */
-export type OhneArt = 'vorlage' | 'antrag' | 'ausschussantrag' | 'landesgesetz'
+export type BegutachtungFilter = '' | 'mit' | 'ohne' | 'unzugeordnet'
+
+/** As what the text was brought into the Nationalrat (or a Landtag). */
+export type RouteFilter = 'regierungsvorlage' | 'initiativantrag' | 'ausschussantrag'
+
+/** The routes in the order the chips stand and the address names them. */
+export const ROUTES: readonly RouteFilter[] = ['regierungsvorlage', 'initiativantrag', 'ausschussantrag']
+
+/** The three facets, as one value: what kind of rows the list holds. */
+export interface ArtView {
+  norm: NormFilter
+  begutachtung: BegutachtungFilter
+  weg: readonly RouteFilter[]
+}
+
+/** Nothing chosen: the default list. */
+export const ALL_ARTS: ArtView = { norm: '', begutachtung: '', weg: [] }
+
+/** The view that holds the Länder's laws without an assigned draft (`landLaw.ts` asks it too). */
+export const UNZUGEORDNET_VIEW: ArtView = { norm: '', begutachtung: 'unzugeordnet', weg: [] }
+
+/** The words of the three controls (copy, kept out of the logic). */
+export const FACETS_DE = {
+  norm: {
+    label: 'Art',
+    options: { '': 'Alle Arten', gesetz: 'Gesetze', verordnung: 'Verordnungen', staatsvertrag: 'Staatsverträge', andere: 'Andere' } as Record<NormFilter, string>,
+  },
+  begutachtung: {
+    label: 'Entwurf',
+    options: { '': 'Mit und ohne Entwurf', mit: 'Mit Entwurf', ohne: 'Ohne Entwurf', unzugeordnet: 'Ohne zugeordneten Entwurf' } as Record<BegutachtungFilter, string>,
+  },
+  weg: {
+    /** The chips' legend, in the list's level: it reads as one line with „Eingebracht von". */
+    legend: { bund: 'Im Nationalrat eingebracht als', land: 'Im Landtag eingebracht als' } as Record<StationLevel, string>,
+    /** The closed panel's chip: „Eingebracht als: Initiativantrag, Ausschussantrag". */
+    chip: 'Eingebracht als',
+    options: { regierungsvorlage: 'Regierungsvorlage', initiativantrag: 'Initiativantrag', ausschussantrag: 'Ausschussantrag' } as Record<RouteFilter, string>,
+  },
+  /** Why a value or a control cannot apply, in the short words a label carries after its name. */
+  reasons: {
+    /** „Entwurf", the route and „Eingebracht von" under a norm that is no law. */
+    lawsOnly: 'nur für Gesetze',
+    andere: 'nur für Entwürfe des Bundes',
+    staatsvertrag: 'nur für den Bund',
+    unzugeordnet: 'nur für Gesetze der Länder',
+    /** The committee's motion on a list of the Länder. */
+    ausschussantrag: 'nur für Gesetze des Bundes',
+    /** A Land's law carries its route only where „ohne Begutachtung" is evidenced (Salzburg): today's reach. */
+    landRoute: 'nur mit „Ohne Entwurf“',
+    ohne: 'Nur für Gesetze des Bundes und Salzburgs feststellbar',
+  },
+} as const
 
 /* The count line's terms, one per kind and in the Art filter's words. A
  * kind that counts none stays out; „andere" is the RIS kind `unbestimmt`,
@@ -110,58 +147,46 @@ const KIND_TERM: Record<RisConsultationKind, [one: string, many: string]> = {
 }
 const KIND_ORDER: readonly RisConsultationKind[] = ['gesetz', 'verordnung', 'unbestimmt']
 
-/* The term a list with no row at all says, by the Art it stands under. */
-const EMPTY_TERM: Record<ArtFilter, string> = {
-  '': '0 Entwürfe',
-  gesetz: '0 Gesetzesentwürfe',
-  'als-antrag': '0 Gesetzesentwürfe',
-  'als-ausschussantrag': '0 Gesetzesentwürfe',
-  verordnung: '0 Verordnungsentwürfe',
-  andere: '0 andere Entwürfe',
-  vorlage: '0 Regierungsvorlagen',
-  antrag: '0 Initiativanträge',
+/* The zero a list with no row at all says, by the view it stands under:
+ * in the noun of what the view holds, never a claim about another kind. */
+const ROUTE_ZERO: Record<RouteFilter, string> = {
+  regierungsvorlage: '0 Regierungsvorlagen',
+  initiativantrag: '0 Initiativanträge',
   ausschussantrag: '0 Ausschussanträge',
-  landesgesetz: '0 Landesgesetze',
-  initiativantraege: '0 Initiativanträge',
-  staatsvertraege: '0 Staatsverträge',
+}
+export function emptyTermOf(v: ArtView): string {
+  if (v.norm === 'staatsvertrag') return '0 Staatsverträge'
+  if (v.norm === 'verordnung') return '0 Verordnungsentwürfe'
+  if (v.norm === 'andere') return '0 andere Entwürfe'
+  if (v.begutachtung === 'unzugeordnet') return '0 Landesgesetze'
+  if (v.begutachtung === 'mit' && (v.weg.length || v.norm === 'gesetz')) return '0 Gesetzesentwürfe'
+  if (v.weg.length === 1) return ROUTE_ZERO[v.weg[0]!]
+  if (v.weg.length > 1 && !v.weg.includes('regierungsvorlage')) return '0 Anträge'
+  return '0 Entwürfe'
 }
 
 /* The RIS half's failure, named by what it would have brought: the Bund's
  * Verordnungsentwürfe and the few law drafts that never reached
- * Parliament. */
-const RIS_FAILED: Record<ArtFilter, string> = {
+ * Parliament. By the norm: the only facet the RIS half's rows answer. */
+const RIS_FAILED: Record<NormFilter, string> = {
   '': 'die Verordnungs- und einzelne Gesetzesentwürfe des Bundes sind gerade nicht abrufbar',
   gesetz: 'einzelne Gesetzesentwürfe des Bundes sind gerade nicht abrufbar',
   verordnung: 'die Verordnungsentwürfe des Bundes sind gerade nicht abrufbar',
   andere: 'die anderen Entwürfe des Bundes sind gerade nicht abrufbar',
-  // Under „Ohne Entwurf" and „als Initiativantrag" the RIS half counts
-  // nothing; the sentence of „Alle Arten" stands in should it ever be asked.
-  'als-antrag': 'die Verordnungs- und einzelne Gesetzesentwürfe des Bundes sind gerade nicht abrufbar',
-  'als-ausschussantrag': 'die Verordnungs- und einzelne Gesetzesentwürfe des Bundes sind gerade nicht abrufbar',
-  vorlage: 'die Verordnungs- und einzelne Gesetzesentwürfe des Bundes sind gerade nicht abrufbar',
-  antrag: 'die Verordnungs- und einzelne Gesetzesentwürfe des Bundes sind gerade nicht abrufbar',
-  ausschussantrag: 'die Verordnungs- und einzelne Gesetzesentwürfe des Bundes sind gerade nicht abrufbar',
-  landesgesetz: 'die Verordnungs- und einzelne Gesetzesentwürfe des Bundes sind gerade nicht abrufbar',
-  initiativantraege: 'die Verordnungs- und einzelne Gesetzesentwürfe des Bundes sind gerade nicht abrufbar',
-  staatsvertraege: 'die Verordnungs- und einzelne Gesetzesentwürfe des Bundes sind gerade nicht abrufbar',
+  // Under „Staatsverträge" the RIS half counts nothing; the sentence of
+  // „Alle Arten" stands in should it ever be asked.
+  staatsvertrag: 'die Verordnungs- und einzelne Gesetzesentwürfe des Bundes sind gerade nicht abrufbar',
 }
 
 /* The same half still on its way (12.11.2026): the failure's register, so
  * „noch geladen" and „nicht abrufbar" stand in the same place and differ
  * only in what they say (`HalfState`). */
-const RIS_PENDING: Record<ArtFilter, string> = {
+const RIS_PENDING: Record<NormFilter, string> = {
   '': 'die Verordnungs- und einzelne Gesetzesentwürfe des Bundes werden noch geladen',
   gesetz: 'einzelne Gesetzesentwürfe des Bundes werden noch geladen',
   verordnung: 'die Verordnungsentwürfe des Bundes werden noch geladen',
   andere: 'die anderen Entwürfe des Bundes werden noch geladen',
-  'als-antrag': 'die Verordnungs- und einzelne Gesetzesentwürfe des Bundes werden noch geladen',
-  'als-ausschussantrag': 'die Verordnungs- und einzelne Gesetzesentwürfe des Bundes werden noch geladen',
-  vorlage: 'die Verordnungs- und einzelne Gesetzesentwürfe des Bundes werden noch geladen',
-  antrag: 'die Verordnungs- und einzelne Gesetzesentwürfe des Bundes werden noch geladen',
-  ausschussantrag: 'die Verordnungs- und einzelne Gesetzesentwürfe des Bundes werden noch geladen',
-  landesgesetz: 'die Verordnungs- und einzelne Gesetzesentwürfe des Bundes werden noch geladen',
-  initiativantraege: 'die Verordnungs- und einzelne Gesetzesentwürfe des Bundes werden noch geladen',
-  staatsvertraege: 'die Verordnungs- und einzelne Gesetzesentwürfe des Bundes werden noch geladen',
+  staatsvertrag: 'die Verordnungs- und einzelne Gesetzesentwürfe des Bundes werden noch geladen',
 }
 
 /** One Land as the list's sentences name it: Wien in a genitive of its own. */
@@ -229,8 +254,8 @@ function sameLands(a: readonly LandCode[], b: readonly LandCode[]): boolean {
  * on both pages and stays apart from „gerade nicht abrufbar". Null when
  * nothing is pending.
  */
-export function pendingHalvesLine(ris: boolean, laender: readonly LandCode[] | null, art: ArtFilter = ''): string | null {
-  const parts = [ris ? RIS_PENDING[art] : null, laender?.length ? laenderPendingTerm(laender) : null]
+export function pendingHalvesLine(ris: boolean, laender: readonly LandCode[] | null, norm: NormFilter = ''): string | null {
+  const parts = [ris ? RIS_PENDING[norm] : null, laender?.length ? laenderPendingTerm(laender) : null]
     .filter((part): part is string => part !== null)
   if (!parts.length) return null
   const label = parts.join(' · ')
@@ -300,239 +325,260 @@ export function searchBundHalves(
   return { me: meItems, ris: risItems, carriedOverFrom: meCarried ?? risCarried }
 }
 
-/**
- * THE SELECT „ART" (14.11.2026): one control, two groups, in the words of
- * the path graphic's rows (`/wege`, `app/utils/wege.ts`) — the plural of
- * each row the list can filter. It replaced a select of three draft kinds
- * beside a toggle chip „Ohne Entwurf" that silently swapped the select's
- * vocabulary (Regierungsvorlagen, Initiativanträge) when pressed.
- *
- * The URL did not change with it: a choice is still the pair `art` +
- * `begutachtung=ohne` (`artChoiceOf`, `artChoiceParams`), so every link
- * written before keeps landing on the option that means what it meant —
- * `?begutachtung=ohne` is „Alle ohne Entwurf", `…&art=vorlage`
- * „Regierungsvorlagen ohne Entwurf". The two options added that day take
- * the smallest value in the same style: `?art=andere`,
- * `?begutachtung=ohne&art=landesgesetz`.
- *
- * „ALLE OHNE ENTWURF" IS NOT THE SUM OF ITS GROUP, on purpose. It keeps
- * the meaning the chip had: the procedures for which a draft's absence is
- * evidenced — the Bund's (no Ministerialentwurf) and Salzburg's („ohne
- * Begutachtung", `OHNE_LANDS`). „Landesgesetze ohne zugeordneten Entwurf"
- * reaches further: every Land's laws no draft of its register is joined to,
- * where the register reaches back far enough to say so — which claims no
- * absence of a Begutachtung (a Salzburg law whose Vorlage reports one is
- * among them). Folding those into „Alle ohne Entwurf" would make the
- * group's first option claim more than its rows carry. So the group's
- * options together hold more rows than „Alle ohne Entwurf"; and an
- * „ohne Begutachtung" law of Salzburg that RIS gives no route is under „Alle
- * ohne Entwurf" and „Landesgesetze …" but under neither Vorlagen nor Anträge.
- *
- * „ALLE MIT ENTWURF" (`?begutachtung=mit`, 14.11.2026) IS EXACTLY THE SUM OF
- * ITS THREE KINDS: every row that is a draft — the Ministerialentwürfe, the
- * RIS records of every kind (`unbestimmt` included, which „Andere Entwürfe"
- * holds), the Länder's drafts — and no row without one. A draft's kind is
- * always one of Gesetzes-, Verordnungs- and Andere Entwürfe, so nothing
- * stands under the first option that none of the three holds, and nothing
- * under the three that it lacks. With a draft option the parameter is
- * redundant and drops (`coherentBegutachtung`): `?begutachtung=mit&art=gesetz`
- * is `?art=gesetz`.
- *
- * „GESETZESENTWÜRFE, ALS INITIATIVANTRAG EINGEBRACHT" (`?art=als-antrag`,
- * 14.11.2026) IS NO PART OF THAT SUM BUT A SUBSET OF ITS FIRST TWO: the
- * Bund's Ministerialentwürfe whose row says „als Initiativantrag …"
- * (`choiceAdmitsMinisterialentwurf`), all of them also under
- * „Gesetzesentwürfe" and „Alle mit Entwurf" — never a RIS record, a Land's
- * draft or a row without a draft. The list's one option on an inferred fact
- * (`motionPath.ts`, matched by wording; the row says so itself), offered only
- * for the periods the table covers (`ANTRAG_ROUTE_UNAVAILABLE`).
- */
-export type ArtChoice = '' | 'mit' | 'gesetz' | 'als-antrag' | 'als-ausschussantrag' | 'verordnung' | 'andere' | 'ohne' | 'ohne-vorlage' | 'ohne-antrag' | 'ohne-ausschussantrag' | 'ohne-landesgesetz' | 'initiativantraege' | 'staatsvertraege'
+/* ------------------------------------------------------------------ *
+ * The three facets: coherence, the old addresses, the row predicates
+ * ------------------------------------------------------------------ */
 
-export type ArtGroup = 'mit' | 'ohne' | 'nationalrat'
-
-export const ART_GROUP_LABEL: Record<ArtGroup, string> = {
-  mit: 'Mit Entwurf',
-  ohne: 'Ohne Entwurf',
-  nationalrat: 'Im Nationalrat',
-}
-
-export const ART_CHOICES: readonly { value: ArtChoice; label: string; group: ArtGroup | null }[] = [
-  { value: '', label: 'Alle Arten', group: null },
-  { value: 'mit', label: 'Alle mit Entwurf', group: 'mit' },
-  { value: 'gesetz', label: 'Gesetzesentwürfe', group: 'mit' },
-  { value: 'als-antrag', label: 'Gesetzesentwürfe, als Initiativantrag eingebracht', group: 'mit' },
-  { value: 'als-ausschussantrag', label: 'Gesetzesentwürfe, als Ausschussantrag eingebracht', group: 'mit' },
-  { value: 'verordnung', label: 'Verordnungsentwürfe', group: 'mit' },
-  { value: 'andere', label: 'Andere Entwürfe', group: 'mit' },
-  { value: 'ohne', label: 'Alle ohne Entwurf', group: 'ohne' },
-  { value: 'ohne-vorlage', label: 'Regierungsvorlagen ohne Entwurf', group: 'ohne' },
-  { value: 'ohne-antrag', label: 'Initiativanträge ohne Entwurf', group: 'ohne' },
-  { value: 'ohne-ausschussantrag', label: 'Ausschussanträge ohne Entwurf', group: 'ohne' },
-  { value: 'ohne-landesgesetz', label: 'Landesgesetze ohne zugeordneten Entwurf', group: 'ohne' },
-  /* Outside „Alle Arten" (decision 1 of 14.11.2026): every Initiativantrag
-   * on a law of the period, whatever became of it — the Anträge that carry
-   * a consulted draft as their draft's row (`/api/antraege`). Neither a
-   * draft kind nor „ohne Entwurf": most Anträge are still pending, and of a
-   * pending Antrag no check can say whether a draft preceded it. The default
-   * list stays as it was. */
-  { value: 'initiativantraege', label: 'Alle Initiativanträge', group: 'nationalrat' },
-  /* Outside „Alle Arten" too (decision 3 of 14.11.2026): every treaty's
-   * Vorlage of the period — Staatsverträge and Vereinbarungen nach Art. 15a
-   * B-VG (`/api/staatsvertraege`). No law, so neither a draft kind nor „ohne
-   * Entwurf", and no Stellungnahme is possible on any of them. */
-  { value: 'staatsvertraege', label: 'Staatsverträge', group: 'nationalrat' },
-]
-
-export function artChoiceLabel(choice: ArtChoice): string {
-  return ART_CHOICES.find((c) => c.value === choice)?.label ?? ''
-}
-
-const DRAFT_ARTS: readonly ArtFilter[] = ['gesetz', 'als-antrag', 'als-ausschussantrag', 'verordnung', 'andere']
-const OHNE_ARTS: readonly ArtFilter[] = ['vorlage', 'antrag', 'ausschussantrag', 'landesgesetz']
-
-/**
- * An Art the state does not pair with reads as the group's first option — a
- * draft kind with `begutachtung=ohne` as „Alle ohne Entwurf", an Art of
- * „Ohne Entwurf" with `begutachtung=mit` as „Alle mit Entwurf", and without
- * either parameter as „Alle Arten". A leftover value must never empty the list.
- */
-export function coherentArt(art: ArtFilter, begutachtung: BegutachtungFilter): ArtFilter {
-  // „Alle Initiativanträge" pairs with neither group's parameter.
-  if (art === 'initiativantraege' || art === 'staatsvertraege') return begutachtung === '' ? art : ''
-  return (begutachtung === 'ohne' ? OHNE_ARTS : DRAFT_ARTS).includes(art) ? art : ''
+/** A norm whose rows can be laws: the only ones „Entwurf" and the route ask anything of. */
+export function isLawNorm(norm: NormFilter): boolean {
+  return norm === '' || norm === 'gesetz'
 }
 
 /**
- * `begutachtung=mit` beside a draft kind says nothing the kind does not
- * (every draft kind is „mit Entwurf"), so it drops: the canonical address of
- * `?begutachtung=mit&art=gesetz` is `?art=gesetz`. Apply after `coherentArt`.
+ * The view as the state may hold it: under a norm that is no law
+ * („Verordnungen", „Andere", „Staatsverträge") „Entwurf" and the route
+ * stand disabled and their values drop — a control that does not stand
+ * drops its value, from the list and the address, so it cannot cut the rows
+ * unseen. The routes in their order, repeats dropped.
  */
-export function coherentBegutachtung(art: ArtFilter, begutachtung: BegutachtungFilter): BegutachtungFilter {
-  return begutachtung === 'mit' && DRAFT_ARTS.includes(art) ? '' : begutachtung
+export function coherentView(v: ArtView): ArtView {
+  if (!isLawNorm(v.norm)) return { norm: v.norm, begutachtung: '', weg: [] }
+  return { norm: v.norm, begutachtung: v.begutachtung, weg: ROUTES.filter((r) => v.weg.includes(r)) }
 }
 
-/** The option the two URL parameters stand for. */
-export function artChoiceOf(art: ArtFilter, begutachtung: BegutachtungFilter): ArtChoice {
-  const coherent = coherentArt(art, begutachtung)
-  if (begutachtung === 'ohne') return coherent ? (`ohne-${coherent}` as ArtChoice) : 'ohne'
-  if (begutachtung === 'mit' && !coherent) return 'mit'
-  return coherent as ArtChoice
+export function sameView(a: ArtView, b: ArtView): boolean {
+  return a.norm === b.norm && a.begutachtung === b.begutachtung && a.weg.length === b.weg.length && a.weg.every((r, i) => b.weg[i] === r)
 }
 
-/** And back: the parameters an option writes. */
-export function artChoiceParams(choice: ArtChoice): { art: ArtFilter; begutachtung: BegutachtungFilter } {
-  if (choice === 'mit') return { art: '', begutachtung: 'mit' }
-  if (choice === 'ohne') return { art: '', begutachtung: 'ohne' }
-  if (choice.startsWith('ohne-')) return { art: choice.slice(5) as ArtFilter, begutachtung: 'ohne' }
-  return { art: choice as ArtFilter, begutachtung: '' }
+/* The old select's options (until 18.12.2026), by the pair `art` +
+ * `begutachtung` they were written as, and the view each meant. */
+type OldOption = '' | 'mit' | 'gesetz' | 'als-antrag' | 'als-ausschussantrag' | 'verordnung' | 'andere' | 'ohne' | 'ohne-vorlage' | 'ohne-antrag' | 'ohne-ausschussantrag' | 'ohne-landesgesetz' | 'initiativantraege' | 'staatsvertraege'
+const OLD_VIEW: Record<OldOption, ArtView> = {
+  '': ALL_ARTS,
+  mit: { norm: '', begutachtung: 'mit', weg: [] },
+  gesetz: { norm: 'gesetz', begutachtung: 'mit', weg: [] },
+  'als-antrag': { norm: '', begutachtung: 'mit', weg: ['initiativantrag'] },
+  'als-ausschussantrag': { norm: '', begutachtung: 'mit', weg: ['ausschussantrag'] },
+  verordnung: { norm: 'verordnung', begutachtung: '', weg: [] },
+  andere: { norm: 'andere', begutachtung: '', weg: [] },
+  ohne: { norm: '', begutachtung: 'ohne', weg: [] },
+  'ohne-vorlage': { norm: '', begutachtung: 'ohne', weg: ['regierungsvorlage'] },
+  'ohne-antrag': { norm: '', begutachtung: 'ohne', weg: ['initiativantrag'] },
+  'ohne-ausschussantrag': { norm: '', begutachtung: 'ohne', weg: ['ausschussantrag'] },
+  'ohne-landesgesetz': UNZUGEORDNET_VIEW,
+  initiativantraege: { norm: '', begutachtung: '', weg: ['initiativantrag'] },
+  staatsvertraege: { norm: 'staatsvertrag', begutachtung: '', weg: [] },
 }
-
-export function isOhneChoice(choice: ArtChoice): boolean {
-  return choice === 'ohne' || choice.startsWith('ohne-')
-}
-
-/** The reasons an option cannot be offered (the page computes the gaps). */
-export const ART_UNAVAILABLE_REASON = {
-  andere: 'nur für Entwürfe des Bundes',
-  ausschussantrag: 'nur für Gesetze des Bundes',
-  staatsvertraege: 'nur für den Bund',
-  landesgesetz: 'nur für Gesetze der Länder',
-} as const
-
-/* The periods the route table covers, in words: „die XXVI. bis XXVIII. GP"
- * — from the table, so a period measured later widens the sentence. */
-function antragPathSpanDe(): string {
-  const gps = [...ANTRAG_PATH_GPS].sort((a, b) => (romanToInt(a) ?? 0) - (romanToInt(b) ?? 0))
-  const nums = gps.map((gp) => romanToInt(gp) ?? 0)
-  const contiguous = nums.every((n, i) => i === 0 || n === nums[i - 1]! + 1)
-  if (gps.length > 2 && contiguous) return `die ${gps[0]}. bis ${gps.at(-1)}. GP`
-  return `die ${listDe(gps.map((gp) => `${gp}.`))} GP`
-}
+const OLD_DRAFT_ARTS = ['gesetz', 'als-antrag', 'als-ausschussantrag', 'verordnung', 'andere']
+const OLD_OHNE_ARTS = ['vorlage', 'antrag', 'ausschussantrag', 'landesgesetz']
+const OLD_ALONE_ARTS = ['initiativantraege', 'staatsvertraege']
 
 /**
- * „Gesetzesentwürfe, als Initiativantrag eingebracht" outside the periods the
- * route table was measured for: there no draft is matched, and an empty list
- * would read as „none took that route".
+ * An old address (`?art=…`, with or without `begutachtung=ohne|mit`), read
+ * as the view it meant (18.12.2026). A mismatched pair reads as the old
+ * select read it: a draft kind beside `begutachtung=ohne` is „Alle ohne
+ * Entwurf", an Art of „Ohne Entwurf" without it „Alle Arten", one beside
+ * `begutachtung=mit` „Alle mit Entwurf"; `art=ministerialentwurf` is
+ * `gesetz`. The page rewrites the address to the new parameters.
  */
-export const ANTRAG_ROUTE_UNAVAILABLE = `nur für ${antragPathSpanDe()} erfasst`
-
-/**
- * „Gesetzesentwürfe, als Ausschussantrag eingebracht" outside the running
- * period (04.12.2026): the committee's motion is matched live, for the
- * running period only; the measured table of the closed ones holds none.
- */
-export const COMMITTEE_ROUTE_UNAVAILABLE = 'nur für die laufende GP erfasst'
-
-export interface ArtSelectOption {
-  value: ArtChoice
-  label: string
-  disabled: boolean
+export function viewOfOldAddress(artParam: unknown, begutachtungParam: unknown): ArtView {
+  const rawArt = firstQueryValue(artParam) ?? ''
+  const art = rawArt === 'ministerialentwurf' ? 'gesetz' : rawArt
+  const b = firstQueryValue(begutachtungParam)
+  let option: OldOption = ''
+  if (b === 'ohne') option = OLD_OHNE_ARTS.includes(art) ? (`ohne-${art}` as OldOption) : 'ohne'
+  else if (b === 'mit') option = OLD_DRAFT_ARTS.includes(art) ? (art as OldOption) : 'mit'
+  else if (OLD_DRAFT_ARTS.includes(art) || OLD_ALONE_ARTS.includes(art)) option = art as OldOption
+  return OLD_VIEW[option]
 }
 
+/* Which rows each view admits — the page asks these for every row kind, so
+ * a view's rows are exactly what its controls say (tests/draftFilters,
+ * tests/draftFacetsOracle). */
+
+/** „Entwurf" holds drafts: all, or `mit`. */
+const draftsStand = (v: ArtView) => v.begutachtung === '' || v.begutachtung === 'mit'
+/** „Entwurf" holds rows without a draft: all, or `ohne`. */
+const withoutDraftStand = (v: ArtView) => v.begutachtung === '' || v.begutachtung === 'ohne'
+
 /**
- * The select's groups in the state the list is in. Two options appear only
- * where they can hold a row — „Andere Entwürfe" while the view holds one
- * (`others`), „Landesgesetze ohne zugeordneten Entwurf" while a Land is
- * selected — and always while chosen, so a link never lands on a blank
- * select. An option with a reason (`unavailable`, the short words of
- * `artOptionReasonsFor`) stands `disabled` and names the reason after its
- * label (15.11.2026): a disabled option gives no tooltip a screen reader
- * announces, and a greyed option without a word read as a broken menu.
- * Where a link asks for it, the long reason is the list's one note
- * (`artUnavailableNote`).
+ * A RIS record or a Land's draft, by its kind. They carry no route, so no
+ * ticked route matches them; `andere` is the RIS kind `unbestimmt`.
  */
-export function artSelectFor(o: {
-  chosen: ArtChoice
-  others: boolean
-  landSelected: boolean
-  unavailable: Partial<Record<ArtChoice, string | null>>
-}): { label: string | null; options: ArtSelectOption[] }[] {
-  const shown = (value: ArtChoice) =>
-    value === o.chosen || (value === 'andere' ? o.others : value === 'ohne-landesgesetz' ? o.landSelected : true)
-  const option = (c: (typeof ART_CHOICES)[number]): ArtSelectOption => {
-    const reason = o.unavailable[c.value]
-    return reason
-      ? { value: c.value, label: `${c.label} – ${reason.charAt(0).toLowerCase()}${reason.slice(1)}`, disabled: true }
-      : { value: c.value, label: c.label, disabled: false }
-  }
-  const groups: { label: string | null; options: ArtSelectOption[] }[] = [
-    { label: null, options: ART_CHOICES.filter((c) => c.group === null).map(option) },
+export function viewAdmitsDraft(v: ArtView, kind: RisConsultationKind): boolean {
+  if (v.weg.length || !draftsStand(v)) return false
+  if (v.norm === '') return true
+  if (v.norm === 'andere') return kind === 'unbestimmt'
+  return v.norm === kind
+}
+
+type MeRoutes = Pick<DraftSummary, 'active'> & { chain?: Pick<DraftChain, 'motionCitation' | 'motionRoute' | 'rvCitation'> | null }
+
+/**
+ * The routes a Ministerialentwurf's row names: a Regierungsvorlage its chain
+ * links, the Antrag its text came as (`antragRouteCitation`), the
+ * committee's own motion (`committeeRouteCitation`) — the same conditions
+ * as the row's words, so a chip holds exactly those rows. A draft can carry
+ * two (2/ME: its Vorlage was decided, an Antrag brought the text to the
+ * Bundesgesetzblatt).
+ */
+export function routesOfMinisterialentwurf(d: MeRoutes): RouteFilter[] {
+  return [
+    ...(d.chain?.rvCitation ? ['regierungsvorlage' as const] : []),
+    ...(antragRouteCitation(d) !== null ? ['initiativantrag' as const] : []),
+    ...(committeeRouteCitation(d) !== null ? ['ausschussantrag' as const] : []),
   ]
-  for (const group of ['mit', 'ohne', 'nationalrat'] as const) {
-    groups.push({ label: ART_GROUP_LABEL[group], options: ART_CHOICES.filter((c) => c.group === group && shown(c.value)).map(option) })
-  }
-  return groups
-}
-
-/** The one line a link to an unavailable option gets: which, why, and what the list shows instead. */
-export function artUnavailableNote(choice: ArtChoice, reason: string): string {
-  return `„${artChoiceLabel(choice)}“: ${reason.charAt(0).toLowerCase()}${reason.slice(1)}; die Liste zeigt deshalb alle Arten.`
-}
-
-/* Which rows each option admits — the page asks these for every row kind,
- * so an option's rows are exactly what its label says (tests/draftFilters). */
-
-/** A draft — Ministerialentwurf (a law draft), RIS record or Land's draft — by
- *  its kind. Never under „als Initiativantrag": a RIS record and a Land's draft
- *  carry no route, and a Ministerialentwurf is asked by its own predicate. */
-export function choiceAdmitsDraft(choice: ArtChoice, kind: RisConsultationKind): boolean {
-  if (choice === '' || choice === 'mit') return true
-  if (choice === 'andere') return kind === 'unbestimmt'
-  return choice === kind
 }
 
 /**
- * Whether the full text can hold a row of this option (15.11.2026; widened
+ * A Ministerialentwurf: a law draft, so under the law norms and „Entwurf"
+ * all or `mit`; with routes ticked only where one of its own is. Under a
+ * set of „Eingebracht von" (`movers`) the Initiativanträge are the Anträge
+ * of that set themselves (`antragRowsOf`), so a draft whose row names its
+ * Antrag stands only by another ticked route of its own — never twice.
+ */
+export function viewAdmitsMinisterialentwurf(v: ArtView, d: MeRoutes, movers = ''): boolean {
+  if (!isLawNorm(v.norm) || !draftsStand(v)) return false
+  if (!v.weg.length) return true
+  const routes = routesOfMinisterialentwurf(d)
+  return v.weg.some((r) => routes.includes(r) && !(movers && r === 'initiativantrag'))
+}
+
+/* The route an open item of the second round came as; a Bundesrat motion has no chip. */
+const VORLAGE_ROUTE: Record<OpenVorlage['kind'], RouteFilter | null> = {
+  regierungsvorlage: 'regierungsvorlage',
+  ausschussantrag: 'ausschussantrag',
+  bundesratsantrag: null,
+}
+
+/**
+ * An open item of the second round — a Regierungsvorlage, a committee's or
+ * the Bundesrat's motion (`kind`) — by what is known of a draft before it:
+ * under `ohne` only the rows that carry one of its two notes (`none`,
+ * `committee`), otherwise every row that is no draft's (a draft's Vorlage
+ * is that draft's row). A Bundesrat motion stands only with no route ticked.
+ */
+export function viewAdmitsOpenVorlage(
+  v: ArtView,
+  consultation: OpenVorlage['consultation']['kind'],
+  kind: OpenVorlage['kind'] = 'regierungsvorlage',
+): boolean {
+  if (!isLawNorm(v.norm) || !withoutDraftStand(v)) return false
+  if (v.weg.length) {
+    const route = VORLAGE_ROUTE[kind]
+    if (!route || !v.weg.includes(route)) return false
+  }
+  return v.begutachtung === 'ohne' ? consultation === 'none' || consultation === 'committee' : consultation !== 'draft'
+}
+
+/* The route a law's item came as; a Bundesrat motion has no chip. */
+const LAW_ITEM_ROUTE: Record<LawWithoutBegutachtung['item']['kind'], RouteFilter | null> = {
+  rv: 'regierungsvorlage',
+  antrag: 'initiativantrag',
+  ausschussantrag: 'ausschussantrag',
+  bundesratsantrag: null,
+}
+
+/**
+ * Whether a view shows the Initiativanträge of `/api/antraege` as rows
+ * (18.12.2026): where the route „Initiativantrag" is ticked, in every
+ * state; and, with no route ticked, under „Stellungnahme möglich" the open
+ * ones (16.11.2026, maintainer's decision: that status holds every item a
+ * Stellungnahme can be filed on, and `/bund`'s „Stellung nehmen" leads
+ * there). Only under „Entwurf" all: whether a draft preceded an Antrag is
+ * known only once it is a law. The default list stays as it was: without a
+ * status the Anträge stand only once their chip is ticked.
+ */
+export function antragRowsOf(v: ArtView, status: DraftStatus = 'all'): boolean {
+  if (!isLawNorm(v.norm) || v.begutachtung !== '') return false
+  return v.weg.includes('initiativantrag') || (!v.weg.length && status === 'open')
+}
+
+/**
+ * An enacted law of the Bund no draft's row holds, by the item it came as.
+ * `withoutDraft` („ohne Begutachtung", Ausschussbegutachtung) under
+ * „Entwurf" all or `ohne`; `others` (budget procedure, „nicht
+ * feststellbar") under all only, never under `ohne`, whose claim they do
+ * not carry. Where the Initiativanträge themselves are rows, a law that
+ * came as one is no row: its Antrag stands for it.
+ */
+export function viewAdmitsBundLaw(v: ArtView, kind: LawWithoutBegutachtung['item']['kind'], set: 'withoutDraft' | 'others' = 'withoutDraft'): boolean {
+  if (!isLawNorm(v.norm) || !withoutDraftStand(v)) return false
+  if (set === 'others' && v.begutachtung === 'ohne') return false
+  if (v.weg.length) {
+    const route = LAW_ITEM_ROUTE[kind]
+    if (!route || !v.weg.includes(route)) return false
+  }
+  return !(kind === 'antrag' && antragRowsOf(v))
+}
+
+/**
+ * The Bund's law rows a view shows (10.12.2026): both sets, each by
+ * `viewAdmitsBundLaw`. Unordered.
+ */
+export function federalLawsOf(laws: Pick<FederalLawsOfPeriod, 'withoutDraft' | 'others'>, v: ArtView): FederalLaw[] {
+  return [
+    ...laws.withoutDraft.filter((l) => viewAdmitsBundLaw(v, l.item.kind)),
+    ...laws.others.filter((l) => viewAdmitsBundLaw(v, l.item.kind, 'others')),
+  ]
+}
+
+/* A Land's law's route as RIS states it. */
+const LAND_ROUTE: Record<NonNullable<LandLaw['route']>['kind'], RouteFilter> = {
+  vorlage: 'regierungsvorlage',
+  antrag: 'initiativantrag',
+}
+
+/**
+ * A Land's law without a draft joined to it. Under „Entwurf" all every
+ * law; under `ohne` only the evidenced „ohne Begutachtung" (Salzburg);
+ * under `unzugeordnet` every law the count line calls so — „ohne
+ * Begutachtung", or the register reaches back far enough (`registerCovers`)
+ * — never the plain „Landesgesetz" before its reach, for which a draft may
+ * have existed (`draftCountLabel`). A ticked route by the route RIS states.
+ */
+export function viewAdmitsLandLaw(
+  v: ArtView,
+  law: Pick<LandLaw, 'begutachtung' | 'registerCovers'> & { route: Pick<NonNullable<LandLaw['route']>, 'kind'> | null },
+): boolean {
+  if (!isLawNorm(v.norm)) return false
+  const none = law.begutachtung.kind === 'none'
+  const byDraft = v.begutachtung === ''
+    ? true
+    : v.begutachtung === 'ohne' ? none : v.begutachtung === 'unzugeordnet' ? none || law.registerCovers === true : false
+  if (!byDraft) return false
+  return !v.weg.length || (!!law.route && v.weg.includes(LAND_ROUTE[law.route.kind]))
+}
+
+/** Whether a view shows the treaties of `/api/staatsvertraege` — only „Staatsverträge" (decision 3 of 14.11.2026). */
+export function treatyRowsOf(v: ArtView): boolean {
+  return v.norm === 'staatsvertrag'
+}
+
+/**
+ * Which draft halves a view shows rows of: the Ministerialentwürfe under
+ * the law norms and „Entwurf" all or `mit` (with a route ticked, those
+ * whose row names it); the RIS and Länder halves only without a route,
+ * which their rows do not carry.
+ */
+export function draftRowsOf(v: ArtView): { me: boolean; ris: boolean; laender: boolean } {
+  const drafts = draftsStand(v) && v.norm !== 'staatsvertrag'
+  return { me: drafts && isLawNorm(v.norm), ris: drafts && !v.weg.length, laender: drafts && !v.weg.length }
+}
+
+/**
+ * Whether the full text can hold a row of this view (15.11.2026; widened
  * 10.12.2026). It searches the Bund's Begutachtungen of the period and its
  * Regierungsvorlagen, so its hits are drafts, RIS records, laws that came as
- * a Regierungsvorlage, and Vorlagen and treaties. None under the options
- * whose rows it cannot reach: the Länder's laws, and the laws that came as a
- * motion (an Antrag is not in RIS). There the line above the list says that
- * only the titles were searched.
+ * a Regierungsvorlage, and Vorlagen and treaties. None where the view's
+ * rows are out of its reach: the Länder's laws without an assigned draft,
+ * and under „Ohne Entwurf" the laws that came as a motion alone (an Antrag
+ * is not in RIS). There the line above the list says that only the titles
+ * were searched.
  */
-export function fullTextAdmitsChoice(choice: ArtChoice): boolean {
-  return choice !== 'ohne-landesgesetz' && choice !== 'ohne-antrag' && choice !== 'ohne-ausschussantrag'
+export function fullTextAdmitsView(v: ArtView): boolean {
+  if (v.begutachtung === 'unzugeordnet') return false
+  return !(v.begutachtung === 'ohne' && v.weg.length && !v.weg.includes('regierungsvorlage'))
 }
 
 /**
@@ -540,111 +586,29 @@ export function fullTextAdmitsChoice(choice: ArtChoice): boolean {
  * not on a list without the Bund (its documents are the Bund's), not where
  * the view is no Bund period (`gp` empty: a span of the reader's own, one
  * Land's period), not under „Setzt EU-Recht um" (a hit carries no EU fact),
- * not under a value of „Eingebracht von" (17.12.2026: a hit is a draft or a
- * Vorlage, never a motion it narrows to, and carries no mover), and not
- * under an option of „Art" none of its hits can belong to. Where it cannot,
- * the list says that only the titles were searched.
+ * not under a value of „Eingebracht von" (17.12.2026: the Anträge it narrows
+ * to are not in RIS, and a hit carries no mover), and not under a view none
+ * of its hits can belong to. Where it cannot, the list says that only the
+ * titles were searched.
  */
-export function fullTextAppliesTo(o: { bund: boolean; gp: string; eu: string; movers: string; art: ArtChoice }): boolean {
+export function fullTextAppliesTo(o: { bund: boolean; gp: string; eu: string; movers: string; view: ArtView }): boolean {
   if (!o.bund || !o.gp || o.eu || o.movers) return false
-  return fullTextAdmitsChoice(o.art)
+  return fullTextAdmitsView(o.view)
 }
 
-/** A full-text hit by the applied option, by the rule of the row it is in the
+/** A full-text hit by the applied view, by the rule of the row it is in the
  *  list: a Ministerialentwurf's, a RIS record's kind, a law's
- *  (`federalLawsOf`), and a Vorlage's under „Alle Arten" (a treaty's also
- *  under „Staatsverträge"). */
-export function choiceAdmitsSearchHit(choice: ArtChoice, entry: BegutSearchEntry): boolean {
+ *  (`viewAdmitsBundLaw`), and a Vorlage's as a Regierungsvorlage without a
+ *  draft (a treaty's under „Alle Arten" and „Staatsverträge"). */
+export function viewAdmitsSearchHit(v: ArtView, entry: BegutSearchEntry): boolean {
   switch (entry.kind) {
-    case 'draft': return choiceAdmitsMinisterialentwurf(choice, entry.draft)
-    case 'ris': return choiceAdmitsDraft(choice, entry.consultation.kind)
-    case 'law': return entry.law.consultation === 'none' || entry.law.consultation === 'committee'
-      ? choiceAdmitsBundLaw(choice, entry.law.item.kind)
-      : choice === ''
-    case 'vorlage': return choice === '' || (entry.vorlage.itemKind === 'staatsvertrag' && choice === 'staatsvertraege')
+    case 'draft': return viewAdmitsMinisterialentwurf(v, entry.draft)
+    case 'ris': return viewAdmitsDraft(v, entry.consultation.kind)
+    case 'law': return viewAdmitsBundLaw(v, entry.law.item.kind, entry.law.consultation === 'none' || entry.law.consultation === 'committee' ? 'withoutDraft' : 'others')
+    case 'vorlage': return entry.vorlage.itemKind === 'staatsvertrag'
+      ? sameView(v, ALL_ARTS) || v.norm === 'staatsvertrag'
+      : isLawNorm(v.norm) && v.begutachtung === '' && (!v.weg.length || v.weg.includes('regierungsvorlage'))
   }
-}
-
-/** A Ministerialentwurf: a law draft by kind, and under „als Initiativantrag"
- *  only where its row names the Antrag (`antragRouteCitation`) — the same
- *  condition as the row's words, so the option holds exactly those rows.
- *  Under „Alle Initiativanträge" the same rows: there the draft's row stands
- *  for the Antrag that carries its text (`/api/antraege` leaves it out). */
-export function choiceAdmitsMinisterialentwurf(
-  choice: ArtChoice,
-  draft: Pick<DraftSummary, 'active'> & { chain?: Pick<DraftChain, 'motionCitation' | 'motionRoute'> | null },
-): boolean {
-  if (choice === 'als-antrag' || choice === 'initiativantraege') return antragRouteCitation(draft) !== null
-  if (choice === 'als-ausschussantrag') return committeeRouteCitation(draft) !== null
-  return choiceAdmitsDraft(choice, 'gesetz')
-}
-
-/**
- * Which draft halves an option shows rows of. Under „als Initiativantrag" only
- * the Ministerialentwürfe: the RIS and Länder halves are still asked for (a
- * period the table does not cover sends the option back to „Alle Arten"), but
- * their rows, their count and their „noch geladen" stay out of the list.
- */
-export function draftRowsOf(choice: ArtChoice): { me: boolean; ris: boolean; laender: boolean } {
-  // „Alle Initiativanträge": the drafts whose text came as an Antrag only.
-  if (choice === 'initiativantraege') return { me: true, ris: false, laender: false }
-  const anyKind = (['gesetz', 'verordnung', 'unbestimmt'] as const).some((kind) => choiceAdmitsDraft(choice, kind))
-  return { me: choice === 'als-antrag' || choice === 'als-ausschussantrag' || choiceAdmitsDraft(choice, 'gesetz'), ris: anyKind, laender: anyKind }
-}
-
-/**
- * Whether a view shows the Initiativanträge of `/api/antraege` as rows:
- * under „Alle Initiativanträge", which stands outside „Alle Arten" (decision
- * 1 of 14.11.2026: the default list stays as it was) — and, since
- * 16.11.2026 (maintainer's decision), under „Stellungnahme möglich" with
- * „Alle Arten", the open ones: that status holds every item a Stellungnahme
- * can be filed on, and `/bund`'s „Stellung nehmen" leads there, a list per
- * tab. Without them it showed the eleven open Vorlagen and motions
- * and left out 99 open Anträge. Not under „Alle ohne Entwurf" and its Arts:
- * whether a draft preceded an Antrag is known only once it is a law.
- */
-export function antragRowsOf(choice: ArtChoice, status: DraftStatus = 'all'): boolean {
-  return choice === 'initiativantraege' || (choice === '' && status === 'open')
-}
-
-/**
- * Which of the two selects of who a row comes from the Bund's list draws
- * (maintainer, 18.12.2026): under „Alle Arten" both, in every state; under
- * „Alle Initiativanträge" „Eingebracht von" in the place of „Ministerium";
- * under every other Art „Ministerium" alone, its rows drafts and laws. Under
- * „Alle Arten" a value of either narrows the list to its kind — a Klub's
- * value to the Anträge, in the state chosen — and the other stands disabled
- * with its reason (`MOVER_FILTER_DE.reasons.ministry`). A select that does not stand drops its value, from the
- * list and the address, as „Ohne Entwurf" drops the Ministerium
- * (`coherentFilters`): a filter the reader cannot see would cut the rows
- * unseen.
- */
-export function filterSelectsOf(art: ArtChoice): { ministry: boolean; movers: boolean } {
-  return { ministry: art !== 'initiativantraege', movers: art === '' || art === 'initiativantraege' }
-}
-
-/**
- * Whether „Eingebracht von" offers the committees' options: not under
- * „Alle Initiativanträge", whose rows a committee never moves.
- */
-export function moverCommitteesOfferedUnder(art: ArtChoice): boolean {
-  return art !== 'initiativantraege'
-}
-
-/**
- * Why the committees' options of „Eingebracht von" cannot apply where they
- * stand, or null: the monitor reads the committees' motions only while a
- * Stellungnahme is possible (`/api/dashboard/zweite-runde`), so outside
- * „Stellungnahme möglich" they would be a part shown as the whole.
- */
-export function moverCommitteesReason(status: DraftStatus): string | null {
-  return status === 'open' ? null : MOVER_FILTER_DE.reasons.committeesOpen
-}
-
-/** Whether an option shows the treaties of `/api/staatsvertraege` — only
- *  „Staatsverträge" (decision 3 of 14.11.2026). */
-export function treatyRowsOf(choice: ArtChoice): boolean {
-  return choice === 'staatsvertraege'
 }
 
 /** The station a treaty's row stands at, for the station tabs: the Vorlage
@@ -705,18 +669,18 @@ export function antragStationOf(state: AntragState): DraftStation {
 }
 
 /**
- * The open Vorlagen that are rows under a station set and an option of
- * „Art" (11.12.2026, out of `useDraftList`): each under the tab of its own
- * station (`openVorlageStationOf`), and only those the option admits
- * (`choiceAdmitsOpenVorlage`; under „Alle Arten" the Vorlagen without a
+ * The open Vorlagen that are rows under a station set and a view
+ * (11.12.2026, out of `useDraftList`): each under the tab of its own
+ * station (`openVorlageStationOf`), and only those the view admits
+ * (`viewAdmitsOpenVorlage`; with nothing chosen the Vorlagen without a
  * draft, a draft's Vorlage being that draft's row). The list then cuts by
- * its search and span; `/bund`'s previews of the Parliament tabs take them
- * as they are, so the preview's rows are the list's first.
+ * its search and span; `/bund`'s previews take them as they are, so the
+ * preview's rows are the list's first.
  */
-export function openVorlagenAtStations(items: readonly OpenVorlage[], st: readonly DraftStation[], choice: ArtChoice): OpenVorlage[] {
+export function openVorlagenAtStations(items: readonly OpenVorlage[], st: readonly DraftStation[], v: ArtView): OpenVorlage[] {
   return items
-    .filter((v) => !st.length || st.includes(openVorlageStationOf(v)))
-    .filter((v) => choiceAdmitsOpenVorlage(choice, v.consultation.kind, v.kind))
+    .filter((item) => !st.length || st.includes(openVorlageStationOf(item)))
+    .filter((item) => viewAdmitsOpenVorlage(v, item.consultation.kind, item.kind))
 }
 
 /**
@@ -778,37 +742,38 @@ const ANTRAG_COUNTS_TOO_MANY = gapDe('outOfScope', 'die Zahl der Stellungnahmen 
  * while a Stellungnahme is possible (`/api/dashboard/zweite-runde`) and once
  * their law is kundgemacht (`/api/bundesgesetze`); in between —
  * beschlossen and not yet kundgemacht, abgelehnt, zurückgezogen, miterledigt,
- * verfallen — no source of the list holds them. An Initiativantrag is a row
- * in every state, but only under „Alle Initiativanträge", and an open one
- * under „Stellungnahme möglich" (`antragRowsOf`); otherwise under „Alle
- * Arten" and „Alle ohne Entwurf" only its law. So under the tabs where they would stand — „Parlament / Landtag",
- * and „Regierungsvorlage" for a Vorlage whose period ended while the
- * Nationalrat had it — one sentence names them, in one line (16.11.2026);
- * which states those are and where the Initiativanträge stand is the list's
- * „Methode" (`MethodEntwurfsliste`). Not under „Stellungnahme
- * möglich", which holds every open one; not under „Alle" stations, whose
- * list is the default and whose foot carries the Methode; not under an Art
- * that cannot hold them, a Ressort or „Setzt EU-Recht um" (they carry
- * neither, and step back by those filters' own rule); only with the Bund.
- * Under a topic too (15.12.2026): since the open Vorlagen carry topics, the
- * topic's own sentence (`TOPIC_SCOPE_DE`) no longer names them, and these
- * are missing whatever topic is chosen.
+ * verfallen — no source of the list holds them. So under the tabs where
+ * they would stand — „Parlament", and „Regierungsvorlage" for a Vorlage
+ * whose period ended while the Nationalrat had it — one sentence names
+ * them, in one line; which states those are and where the Initiativanträge
+ * stand is the list's „Methode" (`MethodEntwurfsliste`).
+ *
+ * Under the tab „Alle" too where a ticked route claims every Regierungsvorlage
+ * or every Ausschussantrag (18.12.2026): the view would otherwise show a
+ * part as the whole. Not under „Stellungnahme möglich", which holds every
+ * open one; not under a view that cannot hold them, a Ministerium or
+ * „Setzt EU-Recht um" (they carry neither, and step back by those filters'
+ * own rule); only with the Bund. Under a topic too (15.12.2026): these are
+ * missing whatever topic is chosen.
  */
-export function withoutDraftGapDe(v: {
+export function withoutDraftGapDe(o: {
   bund: boolean
   status: DraftStatus
   stations: readonly DraftStation[]
-  art: ArtChoice
+  view: ArtView
   ministry: string
   eu: boolean
 }): string | null {
-  if (!v.bund || v.status === 'open' || v.ministry || v.eu || !v.stations.length) return null
-  const atParlament = v.stations.includes('parlament')
-  if (!atParlament && !v.stations.includes('rv')) return null
-  const vorlagen = choiceAdmitsOpenVorlage(v.art, 'none', 'regierungsvorlage')
+  const v = o.view
+  if (!o.bund || o.status === 'open' || o.ministry || o.eu) return null
+  const claimsAll = v.begutachtung !== 'mit' && (v.weg.includes('regierungsvorlage') || v.weg.includes('ausschussantrag'))
+  if (!o.stations.length && !claimsAll) return null
+  const atParlament = !o.stations.length || o.stations.includes('parlament')
+  if (!atParlament && !o.stations.includes('rv')) return null
+  const vorlagen = viewAdmitsOpenVorlage(v, 'none', 'regierungsvorlage')
   // The motions stand at „Parlament" only (`openVorlageStationOf`).
-  const ausschuss = atParlament && choiceAdmitsOpenVorlage(v.art, 'none', 'ausschussantrag')
-  const bundesrat = atParlament && choiceAdmitsOpenVorlage(v.art, 'none', 'bundesratsantrag')
+  const ausschuss = atParlament && viewAdmitsOpenVorlage(v, 'none', 'ausschussantrag')
+  const bundesrat = atParlament && viewAdmitsOpenVorlage(v, 'none', 'bundesratsantrag')
   const kinds = [
     ...(vorlagen ? ['Regierungsvorlagen des Bundes ohne Entwurf'] : []),
     ...(ausschuss ? ['Ausschussanträge'] : []),
@@ -818,67 +783,6 @@ export function withoutDraftGapDe(v: {
   return gapDe('outOfScope', `${listDe(kinds)}, die weder für Stellungnahmen offen noch kundgemacht sind.`)
 }
 
-/** An open item of the second round — a Regierungsvorlage or a committee's
- *  motion (`kind`) — by what is known of a draft before it. */
-export function choiceAdmitsOpenVorlage(
-  choice: ArtChoice,
-  consultation: OpenVorlage['consultation']['kind'],
-  kind: OpenVorlage['kind'] = 'regierungsvorlage',
-): boolean {
-  if (choice === '') return consultation !== 'draft'
-  const noted = consultation === 'none' || consultation === 'committee'
-  if (choice === 'ohne') return noted
-  if (choice === 'ohne-vorlage') return noted && kind === 'regierungsvorlage'
-  if (choice === 'ohne-ausschussantrag') return noted && kind === 'ausschussantrag'
-  return false
-}
-
-/** An enacted law of the Bund without a Ministerialentwurf, by the item it came as. */
-export function choiceAdmitsBundLaw(choice: ArtChoice, kind: LawWithoutBegutachtung['item']['kind']): boolean {
-  if (choice === '' || choice === 'ohne') return true
-  if (choice === 'ohne-vorlage') return kind === 'rv'
-  if (choice === 'ohne-antrag') return kind === 'antrag'
-  if (choice === 'ohne-ausschussantrag') return kind === 'ausschussantrag'
-  return false
-}
-
-/**
- * The Bund's law rows an option of „Art" shows (10.12.2026): those „ohne
- * Begutachtung" and with an Ausschussbegutachtung by the item they came as
- * (`choiceAdmitsBundLaw`), and under „Alle Arten" alone the period's other
- * laws (`others`: budget procedure, „nicht feststellbar"), never under
- * an option of „Ohne Entwurf", whose claim they do not carry. Unordered.
- */
-export function federalLawsOf(laws: Pick<FederalLawsOfPeriod, 'withoutDraft' | 'others'>, choice: ArtChoice): FederalLaw[] {
-  const admitted: FederalLaw[] = laws.withoutDraft.filter((l) => choiceAdmitsBundLaw(choice, l.item.kind))
-  return choice === '' ? [...admitted, ...laws.others] : admitted
-}
-
-/**
- * A Land's law without a draft joined to it. Under „Alle ohne Entwurf" and
- * its two items only the evidenced „ohne Begutachtung" (Salzburg); under
- * „Landesgesetze ohne zugeordneten Entwurf" every law the count line calls
- * so — „ohne Begutachtung", or the register reaches back far enough
- * (`registerCovers`) — never the plain „Landesgesetz" before its reach, for
- * which a draft may have existed (`draftCountLabel`).
- */
-export function choiceAdmitsLandLaw(
-  choice: ArtChoice,
-  law: Pick<LandLaw, 'begutachtung' | 'registerCovers'> & { route: Pick<NonNullable<LandLaw['route']>, 'kind'> | null },
-): boolean {
-  const none = law.begutachtung.kind === 'none'
-  switch (choice) {
-    case '': return true
-    case 'ohne': return none
-    case 'ohne-vorlage': return none && law.route?.kind === 'vorlage'
-    case 'ohne-antrag': return none && law.route?.kind === 'antrag'
-    // No Land's law comes from a committee's motion in the sources read.
-    case 'ohne-ausschussantrag': return false
-    case 'ohne-landesgesetz': return none || law.registerCovers === true
-    default: return false
-  }
-}
-
 /* ------------------------------------------------------------------ *
  * The rows without a draft: shown, asked for, and what they decide
  * (14.11.2026)
@@ -886,64 +790,38 @@ export function choiceAdmitsLandLaw(
  * Three answers come late, on the client: the Bund's laws without a draft
  * (`/api/bundesgesetze`), the Länder's laws (`/api/laender/gesetze`)
  * and the open Regierungsvorlagen (`/api/dashboard/zweite-runde`). They are
- * rows — and two of them also say whether an option of „Ohne Entwurf" can
- * be offered. One rule for every option of the select: an option's
- * availability is known before it is chosen. So under the four draft
- * options too the answers that decide availability are asked for — never
- * shown, counted or announced there (`withoutDraftRowsOf`) — and the
- * answers only rows need are not.
+ * rows — and two of them also say whether „Ohne Entwurf" can be offered.
+ * One rule for every value: its availability is known before it is chosen.
+ * So under every view the answers that decide availability are asked for —
+ * never shown, counted or announced where the view holds no such rows
+ * (`withoutDraftRowsOf`) — and the answers only rows need are not.
  * ------------------------------------------------------------------ */
 
-/** Which rows without a draft an applied option shows. None under the five
- *  draft options: „Alle mit Entwurf", its three kinds and „als Initiativantrag"
- *  hold drafts only. */
-export function withoutDraftRowsOf(choice: ArtChoice): { vorlagen: boolean; bundLaws: boolean; landLaws: boolean } {
+/** Which rows without a draft a view shows. None under „Mit Entwurf" and the norms that are no law. */
+export function withoutDraftRowsOf(v: ArtView): { vorlagen: boolean; bundLaws: boolean; landLaws: boolean } {
   return {
-    vorlagen: choiceAdmitsOpenVorlage(choice, 'none') || choiceAdmitsOpenVorlage(choice, 'none', 'ausschussantrag'),
-    bundLaws: (['rv', 'antrag', 'ausschussantrag'] as const).some((kind) => choiceAdmitsBundLaw(choice, kind)),
-    landLaws: choice === '' || isOhneChoice(choice),
+    vorlagen: viewAdmitsOpenVorlage(v, 'none') || viewAdmitsOpenVorlage(v, 'none', 'ausschussantrag'),
+    bundLaws: (['rv', 'antrag', 'ausschussantrag'] as const).some((kind) => viewAdmitsBundLaw(v, kind)),
+    landLaws: isLawNorm(v.norm) && v.begutachtung !== 'mit',
   }
 }
 
 /** What the sources and the other controls say before any answer: the Bund
  *  among them, a Land that applies, Salzburg (`OHNE_LANDS`) among those. */
-export interface ArtSources {
+export interface FacetSources {
   bund: boolean
   landsApply: boolean
   ohneLandsApply: boolean
 }
 
-/**
- * Which options cannot be offered for the sources alone — decided on the
- * first render, on the server too, without waiting for any answer: „Andere
- * Entwürfe" and „als Initiativantrag" without the Bund, the three
- * Bund-and-Salzburg options of „Ohne Entwurf" with neither, „Landesgesetze
- * ohne zugeordneten Entwurf" without a Land.
- */
-export function artUnavailableBySources(s: ArtSources): Partial<Record<ArtChoice, string | null>> {
-  const ohne = !s.bund && !s.ohneLandsApply ? 'Nur für Gesetze des Bundes und Salzburgs feststellbar' : null
-  return {
-    andere: s.bund ? null : ART_UNAVAILABLE_REASON.andere,
-    'als-antrag': s.bund ? null : ART_UNAVAILABLE_REASON.andere,
-    'als-ausschussantrag': s.bund ? null : ART_UNAVAILABLE_REASON.andere,
-    ohne,
-    'ohne-vorlage': ohne,
-    'ohne-antrag': ohne,
-    'ohne-ausschussantrag': s.bund ? null : ART_UNAVAILABLE_REASON.ausschussantrag,
-    initiativantraege: s.bund ? null : ART_UNAVAILABLE_REASON.ausschussantrag,
-    staatsvertraege: s.bund ? null : ART_UNAVAILABLE_REASON.staatsvertraege,
-    'ohne-landesgesetz': s.landsApply ? null : ART_UNAVAILABLE_REASON.landesgesetz,
-  }
-}
-
 /** The answers that decide what the sources leave open. `undefined`: not
- *  there yet — unknown is not unavailable, so the option stays enabled. */
-export interface ArtAnswers {
+ *  there yet — unknown is not unavailable, so the value stays enabled. */
+export interface FacetAnswers {
   bundLaws?: Pick<FederalLawsOfPeriod, 'available' | 'gap'> & Partial<Pick<FederalLawsOfPeriod, 'coversFrom'>> | null
   bundLawsFailed?: boolean
   /** The Bund's laws answered `pending` or `unread` and the page will ask
-   *  again (15.11.2026): still unknown, so the options stay enabled — and
-   *  the list says „noch geladen" under them. Only the last answer of the
+   *  again (15.11.2026): still unknown, so „Ohne Entwurf" stays enabled — and
+   *  the list says „noch geladen" under it. Only the last answer of the
    *  retries decides. */
   bundLawsRetrying?: boolean
   sbgLaws?: Pick<LandLawSource, 'state' | 'statements'> | null
@@ -963,60 +841,73 @@ export interface ArtAnswers {
   routesUnfinished?: boolean
 }
 
-/* Both route options: rows that came without the chain that names the
- * route, or chains built before the live match finished — then a row may
- * lack its route for a while (04.12.2026), never an empty list. */
-function routeRowsReason(a: ArtAnswers, gapText: GapText): string | null {
+/* The two motion routes of a draft: rows that came without the chain that
+ * names the route, or chains built before the live match finished — then a
+ * row may lack its route for a while (04.12.2026), never an empty list. */
+function routeRowsReason(a: FacetAnswers, gapText: GapText): string | null {
   if (a.chainsMissing) return gapText('unread')
   return a.routesUnfinished ? gapText('pending') : null
 }
 
-/* „als Initiativantrag": a period the route table does not cover, else as both. */
-function antragRouteReason(a: ArtAnswers, gapText: GapText): string | null {
+/* The Initiativantrag under „Mit Entwurf": a period the route table does not cover, else as both. */
+function antragRouteReason(a: FacetAnswers, gapText: GapText): string | null {
   if (a.gp && !antragPathsCover(a.gp)) return ANTRAG_ROUTE_UNAVAILABLE
   return routeRowsReason(a, gapText)
 }
 
-/* „als Ausschussantrag": a period other than the running one, else as both. */
-function committeeRouteReason(a: ArtAnswers, gapText: GapText): string | null {
+/* The Ausschussantrag under „Mit Entwurf": a period other than the running one, else as both. */
+function committeeRouteReason(a: FacetAnswers, gapText: GapText): string | null {
   if (a.gp && a.currentGp && a.gp !== a.currentGp) return COMMITTEE_ROUTE_UNAVAILABLE
   return routeRowsReason(a, gapText)
 }
 
 type GapText = (gap: FederalLawsGap | null | undefined, coversFrom?: string) => string | null
 
-/**
- * Every option's reason, the sources' first, then the answers': where the
- * Bund is a source its laws' answer decides the three options of „Ohne
- * Entwurf" (a period that cannot carry the claim, an answer not read), else
- * Salzburg's. A failed fetch is no answer either: „Gerade nicht abrufbar",
- * so the option steps back instead of counting a silent zero. „als
- * Initiativantrag" by the period and the Ministerialentwürfe' chains
- * (`antragRouteReason`). An answer the page will ask again for
- * (`bundLawsRetrying`) is no answer yet: unknown is not unavailable.
- */
-export function artUnavailableFor(s: ArtSources, a: ArtAnswers): Partial<Record<ArtChoice, string | null>> {
-  return artReasonsWith(s, a, begutachtungGapReason)
+/** Each value's reason, or null; a value without an entry has none. */
+export interface FacetReasons {
+  norm: Partial<Record<NormFilter, string | null>>
+  begutachtung: Partial<Record<BegutachtungFilter, string | null>>
+  weg: Partial<Record<RouteFilter, string | null>>
 }
 
 /**
- * The same options with the same reasons, worded short for the option's own
- * label (`artSelectFor`, 15.11.2026): a disabled <option> carries no
- * tooltip a screen reader announces, but its text is read. The long reason
- * stays the note's (`artUnavailableNote`). The sources' reasons are short
- * already; only the answers' gaps get a short word (`begutachtungGapShort`).
+ * Which values cannot apply, each with its reason (14.11.2026, by control
+ * since 18.12.2026). The sources' reasons first, decided on the first
+ * render, on the server too: „Andere" and „Staatsverträge" without the
+ * Bund, „Ohne Entwurf" with neither the Bund nor Salzburg, „Ohne
+ * zugeordneten Entwurf" without a Land, the Ausschussantrag without the
+ * Bund. Then the answers': where the Bund is a source its laws' answer
+ * decides „Ohne Entwurf" (a period that cannot carry the claim, an answer
+ * not read), else Salzburg's; a failed fetch is no answer either. An answer
+ * the page will ask again for is no answer yet: unknown is not unavailable.
+ *
+ * The route's reasons depend on „Entwurf" as it APPLIES (`begutachtung`):
+ * under „Mit Entwurf" a chip filters Ministerialentwürfe by their route, so
+ * the route table's period, the chains and the live match decide it (the
+ * Regierungsvorlage needs the chains alone); on a list of the Länder a Land's
+ * law carries its route only where „ohne Begutachtung" is evidenced
+ * (Salzburg), so the two chips apply only under „Ohne Entwurf" — today's
+ * reach, kept (18.12.2026).
  */
-export function artOptionReasonsFor(s: ArtSources, a: ArtAnswers): Partial<Record<ArtChoice, string | null>> {
-  return artReasonsWith(s, a, begutachtungGapShort)
+export function facetReasonsFor(s: FacetSources, a: FacetAnswers, begutachtung: BegutachtungFilter): FacetReasons {
+  return facetReasonsWith(s, a, begutachtung, begutachtungGapReason)
 }
 
-function artReasonsWith(s: ArtSources, a: ArtAnswers, gapText: GapText): Partial<Record<ArtChoice, string | null>> {
-  const bySources = artUnavailableBySources(s)
-  if (bySources.ohne) return bySources
-  const alsAntrag = bySources['als-antrag'] ?? antragRouteReason(a, gapText)
-  const alsAusschussantrag = bySources['als-ausschussantrag'] ?? committeeRouteReason(a, gapText)
+/**
+ * The same values with the same reasons, worded short for the option's own
+ * label (15.11.2026): a disabled <option> carries no tooltip a screen
+ * reader announces, but its text is read. The long reason stays the note's
+ * (`facetUnavailableNote`).
+ */
+export function facetOptionReasonsFor(s: FacetSources, a: FacetAnswers, begutachtung: BegutachtungFilter): FacetReasons {
+  return facetReasonsWith(s, a, begutachtung, begutachtungGapShort)
+}
+
+function facetReasonsWith(s: FacetSources, a: FacetAnswers, begutachtung: BegutachtungFilter, gapText: GapText): FacetReasons {
+  const R = FACETS_DE.reasons
   let ohne: string | null
-  if (s.bund) {
+  if (!s.bund && !s.ohneLandsApply) ohne = R.ohne
+  else if (s.bund) {
     ohne = a.bundLawsFailed
       ? gapText('unread')
       : a.bundLaws?.available === false && !a.bundLawsRetrying ? gapText(a.bundLaws.gap, a.bundLaws.coversFrom) : null
@@ -1025,21 +916,163 @@ function artReasonsWith(s: ArtSources, a: ArtAnswers, gapText: GapText): Partial
   } else {
     ohne = a.sbgLaws?.statements === 'pending' && !a.sbgLawsRetrying ? gapText('pending') : null
   }
-  return { ...bySources, 'als-antrag': alsAntrag, 'als-ausschussantrag': alsAusschussantrag, ohne, 'ohne-vorlage': ohne, 'ohne-antrag': ohne, 'ohne-ausschussantrag': bySources['ohne-ausschussantrag'] ?? ohne }
+  const weg: FacetReasons['weg'] = s.bund
+    ? begutachtung === 'mit'
+      ? {
+          regierungsvorlage: a.chainsMissing ? gapText('unread') : null,
+          initiativantrag: antragRouteReason(a, gapText),
+          ausschussantrag: committeeRouteReason(a, gapText),
+        }
+      : {}
+    : {
+        regierungsvorlage: begutachtung === 'ohne' ? null : R.landRoute,
+        initiativantrag: begutachtung === 'ohne' ? null : R.landRoute,
+        ausschussantrag: R.ausschussantrag,
+      }
+  return {
+    norm: { andere: s.bund ? null : R.andere, staatsvertrag: s.bund ? null : R.staatsvertrag },
+    begutachtung: { ohne, unzugeordnet: s.landsApply ? null : R.unzugeordnet },
+    weg,
+  }
+}
+
+/** The one line a link to a value that cannot apply gets: which, why, and that the list is not cut by it. */
+export function facetUnavailableNote(label: string, reason: string): string {
+  return `„${label}“: ${reason.charAt(0).toLowerCase()}${reason.slice(1)}; die Liste ist deshalb nicht danach gefiltert.`
 }
 
 /**
- * Which of the three answers the page asks for, under the option the
- * sources leave chosen (`artUnavailableBySources`: a chosen option they rule
- * out filters as „Alle Arten"). Rows: what that option shows — an option of
- * „Ohne Entwurf" asks what „Alle Arten" shows, since its answer may still
- * send it back there. Availability, under every option: the Bund's laws
- * while the Bund is a source, the Länder's laws where Salzburg alone
- * decides. The open Vorlagen decide nothing, so the draft options never ask
- * for them.
+ * The view that filters, and the notes on what it could not apply: each
+ * chosen value whose reason stands steps back alone — the list is not cut
+ * by it, and one note says why — never the others. „Entwurf" first, since
+ * the route's reasons follow the value of it that applies.
  */
-export function withoutDraftRequests(choice: ArtChoice, s: ArtSources): { vorlagen: boolean; bundLaws: boolean; landLaws: boolean } {
-  const rows = withoutDraftRowsOf(isOhneChoice(choice) ? '' : choice)
+export function appliedViewOf(chosen: ArtView, reasonsUnder: (begutachtung: BegutachtungFilter) => FacetReasons): { view: ArtView; notes: string[] } {
+  const v = coherentView(chosen)
+  const notes: string[] = []
+  const first = reasonsUnder(v.begutachtung)
+  const normReason = first.norm[v.norm]
+  if (normReason) notes.push(facetUnavailableNote(FACETS_DE.norm.options[v.norm], normReason))
+  const begReason = first.begutachtung[v.begutachtung]
+  if (begReason) notes.push(facetUnavailableNote(FACETS_DE.begutachtung.options[v.begutachtung], begReason))
+  const begutachtung = begReason ? '' : v.begutachtung
+  const reasons = begReason ? reasonsUnder(begutachtung) : first
+  const weg = v.weg.filter((r) => {
+    const reason = reasons.weg[r]
+    if (reason) notes.push(facetUnavailableNote(FACETS_DE.weg.options[r], reason))
+    return !reason
+  })
+  return { view: { norm: normReason ? '' : v.norm, begutachtung, weg }, notes }
+}
+
+export interface FacetOption<V extends string> {
+  value: V
+  label: string
+  disabled: boolean
+}
+
+/** An option that cannot apply names its reason after its label, in short words. */
+function facetOption<V extends string>(value: V, label: string, reason: string | null | undefined): FacetOption<V> {
+  return reason
+    ? { value, label: `${label} – ${reason.charAt(0).toLowerCase()}${reason.slice(1)}`, disabled: true }
+    : { value, label, disabled: false }
+}
+
+/**
+ * The options of „Art" and „Entwurf" and the route's chips in the state
+ * the list is in. Two values appear only where they can hold a row —
+ * „Andere" while the view holds one (`others`), „Ohne zugeordneten
+ * Entwurf" while a Land is selected — and always while chosen, so a link
+ * never lands on a blank select. A value with a reason stands disabled and
+ * names the reason after its label (15.11.2026): a disabled option gives no
+ * tooltip a screen reader announces, and a greyed option without a word
+ * read as a broken menu. Under a norm that is no law „Entwurf" and the route
+ * stand disabled as a whole (`lawsOnly`).
+ */
+export function facetControlsFor(o: {
+  chosen: ArtView
+  others: boolean
+  landSelected: boolean
+  /** The short reasons (`facetOptionReasonsFor`). */
+  reasons: FacetReasons
+}): {
+  norm: FacetOption<NormFilter>[]
+  begutachtung: FacetOption<BegutachtungFilter>[]
+  weg: (FacetOption<RouteFilter> & { pressed: boolean; reason: string | null })[]
+  /** Why „Entwurf", the route and „Eingebracht von" cannot be used at all, or null. */
+  lawsOnly: string | null
+} {
+  const N = FACETS_DE.norm.options
+  const B = FACETS_DE.begutachtung.options
+  const lawsOnly = isLawNorm(o.chosen.norm) ? null : FACETS_DE.reasons.lawsOnly
+  const norms = (['', 'gesetz', 'verordnung', 'staatsvertrag', 'andere'] as const)
+    .filter((n) => n !== 'andere' || o.others || o.chosen.norm === 'andere')
+  const begutachtungen = (['', 'mit', 'ohne', 'unzugeordnet'] as const)
+    .filter((b) => b !== 'unzugeordnet' || o.landSelected || o.chosen.begutachtung === 'unzugeordnet')
+  return {
+    norm: norms.map((n) => facetOption(n, N[n], o.reasons.norm[n])),
+    begutachtung: begutachtungen.map((b) => facetOption(b, B[b], o.reasons.begutachtung[b])),
+    weg: ROUTES.map((r) => {
+      const reason = lawsOnly ?? o.reasons.weg[r] ?? null
+      return { ...facetOption(r, FACETS_DE.weg.options[r], null), disabled: !!reason, pressed: o.chosen.weg.includes(r), reason }
+    }),
+    lawsOnly,
+  }
+}
+
+/**
+ * The route's reasons as visible text under its chips (18.12.2026): a
+ * disabled chip says its reason to a screen reader (`ToggleChip`), and a
+ * sighted reader would have only its dashed outline. Chips with one reason
+ * are named together; under a norm that is no law one line for „Entwurf"
+ * and the route alike. Null where every chip can be used.
+ */
+export function routeReasonsLineDe(
+  c: { weg: readonly { label: string; reason: string | null }[]; lawsOnly: string | null },
+  level: StationLevel,
+): string | null {
+  if (c.lawsOnly) return `„${FACETS_DE.begutachtung.label}“ und „${FACETS_DE.weg.legend[level]} …“: ${c.lawsOnly}.`
+  const byReason = new Map<string, string[]>()
+  for (const chip of c.weg) if (chip.reason) byReason.set(chip.reason, [...(byReason.get(chip.reason) ?? []), chip.label])
+  const parts = [...byReason].map(([reason, labels]) => `${listDe(labels)}: ${reason.charAt(0).toLowerCase()}${reason.slice(1)}.`)
+  return parts.length ? parts.join(' ') : null
+}
+
+/* The periods the route table covers, in words: „die XXVI. bis XXVIII. GP"
+ * — from the table, so a period measured later widens the sentence. */
+function antragPathSpanDe(): string {
+  const gps = [...ANTRAG_PATH_GPS].sort((a, b) => (romanToInt(a) ?? 0) - (romanToInt(b) ?? 0))
+  const nums = gps.map((gp) => romanToInt(gp) ?? 0)
+  const contiguous = nums.every((n, i) => i === 0 || n === nums[i - 1]! + 1)
+  if (gps.length > 2 && contiguous) return `die ${gps[0]}. bis ${gps.at(-1)}. GP`
+  return `die ${listDe(gps.map((gp) => `${gp}.`))} GP`
+}
+
+/**
+ * The chip „Initiativantrag" under „Mit Entwurf" outside the periods the
+ * route table was measured for: there no draft is matched, and an empty
+ * list would read as „none took that route".
+ */
+export const ANTRAG_ROUTE_UNAVAILABLE = `nur für ${antragPathSpanDe()} erfasst`
+
+/**
+ * The chip „Ausschussantrag" under „Mit Entwurf" outside the running
+ * period (04.12.2026): the committee's motion is matched live, for the
+ * running period only; the measured table of the closed ones holds none.
+ */
+export const COMMITTEE_ROUTE_UNAVAILABLE = 'nur für die laufende GP erfasst'
+
+/**
+ * Which of the three answers the page asks for, under the view the sources
+ * leave applied. Rows: what that view shows — under „Ohne Entwurf" and
+ * „Ohne zugeordneten Entwurf" what the view shows without them, since the
+ * answer may still send the value back. Availability, under every view:
+ * the Bund's laws while the Bund is a source, the Länder's laws where
+ * Salzburg alone decides. The open Vorlagen decide nothing, so a view
+ * without them never asks for them.
+ */
+export function withoutDraftRequests(v: ArtView, s: FacetSources): { vorlagen: boolean; bundLaws: boolean; landLaws: boolean } {
+  const rows = withoutDraftRowsOf(v.begutachtung === 'ohne' || v.begutachtung === 'unzugeordnet' ? { ...v, begutachtung: '' } : v)
   return {
     vorlagen: s.bund && rows.vorlagen,
     bundLaws: s.bund,
@@ -1047,40 +1080,34 @@ export function withoutDraftRequests(choice: ArtChoice, s: ArtSources): { vorlag
   }
 }
 
-/** Why the Ressort select is unavailable under „Ohne Entwurf" (`coherentFilters`). */
+/** Why the Ministerium select is unavailable under „Ohne Entwurf" and „Ohne zugeordneten Entwurf" (`coherentFilters`). */
 export const OHNE_MINISTRY_REASON = 'Gesetze ohne Entwurf sind keinem Ministerium zugeordnet'
 
+/** Whether a value of „Entwurf" holds only rows without a draft: every draft steps back. */
+export function isWithoutDraft(begutachtung: BegutachtungFilter): boolean {
+  return begutachtung === 'ohne' || begutachtung === 'unzugeordnet'
+}
+
 /**
- * The one rule for what „Ohne Entwurf" takes from the
- * other filters (10.11.2026): the Art it does not offer (`coherentArt`), and
- * the Ressort — its rows carry none, so a Ressort could only empty the list,
- * and a per-ministry filter over them would be the ranking by ministry this
- * product does not make. Only while it applies (`chipApplies`: chosen, and
- * not unavailable for the period or the sources); choosing another option
- * restores nothing. Not the topic (15.12.2026; from 03.12. it was cleared
- * by the same rule): the open Vorlagen without a draft carry one, and the
- * laws without a draft that stand under none step back with their
- * „Nicht im Monitor" sentence (`TOPIC_SCOPE_DE`), as everywhere else.
+ * The one rule for what „Ohne Entwurf" takes from the other filters
+ * (10.11.2026): the Ministerium — its rows carry none, so a Ministerium
+ * could only empty the list, and a per-ministry filter over them would be
+ * the ranking by ministry this product does not make. Only while it applies
+ * (`applies`: chosen, and not unavailable for the period or the sources);
+ * choosing another value restores nothing. Not the topic (15.12.2026): the
+ * open Vorlagen without a draft carry one, and the laws without a draft
+ * that stand under none step back with their „Nicht im Monitor" sentence
+ * (`TOPIC_SCOPE_DE`), as everywhere else.
  */
-export function coherentFilters<T extends { art: ArtFilter; ministry: string }>(
-  f: T,
-  begutachtung: BegutachtungFilter,
-  chipApplies: boolean = begutachtung === 'ohne',
-): T {
-  const clears = begutachtung === 'ohne' && chipApplies
-  return {
-    ...f,
-    art: coherentArt(f.art, begutachtung),
-    ministry: clears ? '' : f.ministry,
-  }
+export function coherentFilters<T extends { ministry: string }>(f: T, applies: boolean): T {
+  return { ...f, ministry: applies ? '' : f.ministry }
 }
 
 /** The instrument kind the draft halves are asked for (`/api/ris-drafts?art=`),
- *  or none — the Arts of „Ohne Entwurf" are no instrument kind, nor is „als
- *  Initiativantrag", which may step back to „Alle Arten" (`ArtFilter`). */
-export function draftKindArt(art: ArtFilter): '' | RisConsultationKind {
-  if (art === 'andere') return 'unbestimmt'
-  return art === 'gesetz' || art === 'verordnung' ? art : ''
+ *  or none: „Staatsverträge" is no instrument kind of the RIS half. */
+export function draftKindArt(norm: NormFilter): '' | RisConsultationKind {
+  if (norm === 'andere') return 'unbestimmt'
+  return norm === 'gesetz' || norm === 'verordnung' ? norm : ''
 }
 
 /**
@@ -1103,24 +1130,9 @@ export type SortKey = 'frist' | 'stellungnahmen'
  */
 export type EuFilter = '' | 'umsetzung'
 
-/**
- * „Ohne Entwurf": the list shows only the procedures no draft preceded —
- * for the Bund the enacted laws of the period and the open Vorlagen without
- * a draft behind them. A chip until 14.11.2026, now the group of that name
- * in the select „Art" (`ART_CHOICES`); out of the URL while off, like
- * `EuFilter`: `?begutachtung=ohne`. Not passed
- * to the list endpoints — the page asks its own (`/api/bundesgesetze`)
- * and steps the other halves back, as `art` decides which halves are asked.
- *
- * `mit` (14.11.2026) is the counterpart, „Alle mit Entwurf": the drafts of
- * every kind and nothing else — valid only without a draft kind, beside
- * which it is redundant and drops (`coherentBegutachtung`).
- */
-export type BegutachtungFilter = '' | 'ohne' | 'mit'
-
-/** The filters the URL shares besides the page's own. `art` is not among
- *  them: it selects the half, so the page leaves the excluded endpoint
- *  unasked instead of passing the value on. (`/api/ris-drafts` does take an
+/** The filters the URL shares besides the page's own. The three facets are
+ *  not among them: they select the halves, so the page leaves an excluded
+ *  endpoint unasked instead of passing the value on. (`/api/ris-drafts` does take an
  *  `art`, but it means the instrument kind — a different vocabulary.) `q`
  *  is, but the endpoints are not asked with it (`draftApiQuery`). */
 export interface DraftQueryFilters {
@@ -1148,8 +1160,15 @@ export interface DraftFilterValues extends DraftQueryFilters {
    */
   von: string
   bis: string
-  art: ArtFilter
+  /** „Art" (`?norm=`, 18.12.2026): the kind of norm. */
+  norm: NormFilter
+  /** „Entwurf" (`?begutachtung=`): `mit`, `ohne`, `unzugeordnet`. Out of the URL while all. */
   begutachtung: BegutachtungFilter
+  /**
+   * The routes ticked (`?weg=` repeated, 18.12.2026; several meaning OR, in
+   * `ROUTES`' order; empty for none, which narrows nothing).
+   */
+  weg: RouteFilter[]
   /**
    * The chosen topics (03.12.2026; several, meaning OR):
    * labels and `ohne` for the drafts not tagged yet (`shared/utils/topics.ts`),
@@ -1163,8 +1182,9 @@ export interface DraftFilterValues extends DraftQueryFilters {
   thema: string[]
   /**
    * „Eingebracht von" (17.12.2026, `app/utils/movers.ts`): '' for every
-   * mover, a keyword or one recorded set of Klubs (`?eingebracht=`).
-   * Filtered on the page, never sent: no endpoint takes it.
+   * mover, or one recorded set of Klubs (`?eingebracht=`). A property of the
+   * route „Initiativantrag" (18.12.2026): it stands only while that route
+   * is ticked (`coherentMovers`). Filtered on the page, never sent.
    */
   eingebracht: MoverFilter
   sort: SortKey
@@ -1195,19 +1215,39 @@ function parseStatus(v: unknown): DraftStatus {
   return s === 'open' || s === 'closed' ? s : 'all'
 }
 
-function parseArt(v: unknown): ArtFilter {
-  const s = firstQueryValue(v)
-  if (s === 'ministerialentwurf') return 'gesetz'
-  return s === 'gesetz' || s === 'als-antrag' || s === 'als-ausschussantrag' || s === 'verordnung' || s === 'andere' || s === 'vorlage' || s === 'antrag' || s === 'ausschussantrag' || s === 'landesgesetz' || s === 'initiativantraege' || s === 'staatsvertraege' ? s : ''
-}
-
 function parseEu(v: unknown): EuFilter {
   return firstQueryValue(v) === 'umsetzung' ? 'umsetzung' : ''
 }
 
+function parseNorm(v: unknown): NormFilter {
+  const s = firstQueryValue(v)
+  return s === 'gesetz' || s === 'verordnung' || s === 'staatsvertrag' || s === 'andere' ? s : ''
+}
+
 function parseBegutachtung(v: unknown): BegutachtungFilter {
   const s = firstQueryValue(v)
-  return s === 'ohne' || s === 'mit' ? s : ''
+  return s === 'ohne' || s === 'mit' || s === 'unzugeordnet' ? s : ''
+}
+
+/** `?weg=` repeated: the known routes in their order, repeats dropped. */
+function parseWeg(v: unknown): RouteFilter[] {
+  const values = (Array.isArray(v) ? v : [v]).filter((x): x is string => typeof x === 'string')
+  return ROUTES.filter((r) => values.includes(r))
+}
+
+/**
+ * The view an address names: an old one (`art`, 18.12.2026) translated by
+ * `viewOfOldAddress`, else the three parameters; either held coherent
+ * (`coherentView`).
+ */
+export function viewOfQuery(query: Record<string, unknown>): ArtView {
+  if (query.art !== undefined) return coherentView(viewOfOldAddress(query.art, query.begutachtung))
+  return coherentView({ norm: parseNorm(query.norm), begutachtung: parseBegutachtung(query.begutachtung), weg: parseWeg(query.weg) })
+}
+
+/** „Eingebracht von" stands only while the route „Initiativantrag" is ticked; else it drops. */
+export function coherentMovers(movers: MoverFilter, weg: readonly RouteFilter[]): MoverFilter {
+  return weg.includes('initiativantrag') ? movers : ''
 }
 
 function parseSort(v: unknown): SortKey {
@@ -1253,25 +1293,24 @@ export function draftFiltersFromQuery(
   query: Record<string, unknown>,
   calendars: LandPeriodCalendars = LAND_PERIODS,
 ): DraftFilterValues {
-  const parsed = parseBegutachtung(query.begutachtung)
-  const art = coherentArt(parseArt(query.art), parsed)
-  const begutachtung = coherentBegutachtung(art, parsed)
+  const view = viewOfQuery(query)
   const range = orderedRange(firstQueryValue(query[VON_PARAM]) ?? '', firstQueryValue(query[BIS_PARAM]) ?? '')
   return {
     ...range,
     landtag: parseLandtagParam(query.landtag, calendars),
     status: parseStatus(query.status),
     stations: parseStations(query.station),
-    art,
+    norm: view.norm,
+    begutachtung: view.begutachtung,
+    weg: [...view.weg],
     gp: parseGp(query.gp),
     ministry: firstQueryValue(query.ministry) ?? '',
     q: firstQueryValue(query.q) ?? '',
     sort: parseSort(query.sort),
     reversed: firstQueryValue(query.reverse) === '1',
     eu: parseEu(query.eu),
-    begutachtung,
     thema: topicsFromQuery(query.thema),
-    eingebracht: parseMoverFilter(query[MOVERS_PARAM]),
+    eingebracht: coherentMovers(parseMoverFilter(query[MOVERS_PARAM]), view.weg),
   }
 }
 
@@ -1306,8 +1345,11 @@ export function draftUrlQuery(f: DraftFilterValues): Record<string, string | str
   const query: Record<string, string | string[]> = {}
   if (f.status !== 'all') query.status = f.status
   if (f.stations.length) query.station = f.stations.join(',')
-  const art = coherentArt(f.art, f.begutachtung)
-  if (art) query.art = art
+  const view = coherentView(f)
+  if (view.norm) query.norm = view.norm
+  if (view.begutachtung) query.begutachtung = view.begutachtung
+  /* Several routes repeat the parameter, as the topics do; one stays `?weg=initiativantrag`. */
+  if (view.weg.length) query.weg = view.weg.length === 1 ? view.weg[0]! : [...view.weg]
   /* A span of the reader's own is the span: the period it is fetched by is
    * not the reader's choice and stays out of the link. */
   if (f.von) {
@@ -1319,13 +1361,12 @@ export function draftUrlQuery(f: DraftFilterValues): Record<string, string | str
   }
   if (f.ministry) query.ministry = f.ministry
   if (f.thema.length) query.thema = f.thema.length === 1 ? f.thema[0]! : [...f.thema]
-  if (f.eingebracht) query[MOVERS_PARAM] = f.eingebracht
+  const movers = coherentMovers(f.eingebracht, view.weg)
+  if (movers) query[MOVERS_PARAM] = movers
   if (f.q) query.q = f.q
   if (f.sort !== 'frist') query.sort = f.sort
   if (f.reversed) query.reverse = '1'
   if (f.eu) query.eu = f.eu
-  const begutachtung = coherentBegutachtung(art, f.begutachtung)
-  if (begutachtung) query.begutachtung = begutachtung
   return query
 }
 
@@ -1410,11 +1451,11 @@ export interface StationTab {
  * `level`: the last two tabs in the list's words, „Parlament" and
  * „Bundesgesetzblatt" or „Landtag" and „Landesgesetzblatt" (`listLevelOf`).
  */
-export function stationTabsFor(art: ArtFilter, level: StationLevel): StationTab[] {
+export function stationTabsFor(norm: NormFilter, level: StationLevel): StationTab[] {
   return [
     { value: '', label: 'Alle', selectLabel: 'Alle Stationen' },
     ...DRAFT_STATION_ORDER.map((value) => {
-      const noVorlage = art === 'verordnung' && (value === 'rv' || value === 'parlament')
+      const noVorlage = norm === 'verordnung' && (value === 'rv' || value === 'parlament')
       return { value: value as string, label: draftStationLabel(value, level), disabled: noVorlage, reason: noVorlage ? VERORDNUNG_NO_STATION[level] : undefined }
     }),
   ]
@@ -1494,7 +1535,7 @@ export function unionMinistries(
   return [...byCode].map(([code, name]) => ({ code, name })).sort((a, b) => a.code.localeCompare(b.code, 'de-AT'))
 }
 
-export type FilterChipKey = 'status' | 'art' | 'eu' | 'gp' | 'landtag' | 'zeitraum' | 'ministry' | 'eingebracht'
+export type FilterChipKey = 'status' | 'norm' | 'begutachtung' | 'weg' | 'eu' | 'gp' | 'landtag' | 'zeitraum' | 'ministry' | 'eingebracht'
 
 /**
  * The closed panel's values, each as a chip that removes it. Data, not
@@ -1518,7 +1559,7 @@ export type FilterChipKey = 'status' | 'art' | 'eu' | 'gp' | 'landtag' | 'zeitra
  * compact form („seit 24.10.2024", „23.10.2019–23.10.2024").
  */
 export function activeFilterChips(
-  f: Pick<DraftFilterValues, 'status' | 'art' | 'gp' | 'ministry'> & { landtag?: string; begutachtung?: BegutachtungFilter; von?: string; bis?: string; eu?: string; eingebracht?: MoverFilter; governing?: readonly string[] | null },
+  f: Pick<DraftFilterValues, 'status' | 'gp' | 'ministry'> & { norm?: NormFilter; begutachtung?: BegutachtungFilter; weg?: readonly RouteFilter[]; landtag?: string; von?: string; bis?: string; eu?: string; eingebracht?: MoverFilter },
   view: PeriodView = { mode: 'bund' },
   calendars: LandPeriodCalendars = LAND_PERIODS,
 ): { key: FilterChipKey; label: string }[] {
@@ -1538,14 +1579,16 @@ export function activeFilterChips(
     out.push({ key: 'landtag', label: parts && period ? landPeriodChipDe(parts.land, period) : f.landtag })
   }
   if (f.gp && !f.von) out.push({ key: 'gp', label: view.mode === 'bund' ? `GP ${f.gp}` : (gpSpanDatesDe(f.gp, true) ?? `GP ${f.gp}`) })
-  /* The select's option by its label — „Ohne Entwurf" included since it
-   * moved into the select (14.11.2026); one press clears both parameters. */
-  const choice = artChoiceOf(f.art, f.begutachtung ?? '')
-  if (choice) out.push({ key: 'art', label: artChoiceLabel(choice) })
+  /* Each facet by its value's label (18.12.2026), in the panel's order;
+   * the routes in one chip with their lead, which a bare „Regierungsvorlage"
+   * would lack, and one press clears them and „Eingebracht von". */
+  if (f.norm) out.push({ key: 'norm', label: FACETS_DE.norm.options[f.norm] })
+  if (f.begutachtung) out.push({ key: 'begutachtung', label: FACETS_DE.begutachtung.options[f.begutachtung] })
   if (f.ministry) out.push({ key: 'ministry', label: f.ministry })
+  if (f.weg?.length) out.push({ key: 'weg', label: `${FACETS_DE.weg.chip}: ${f.weg.map((r) => FACETS_DE.weg.options[r]).join(', ')}` })
   /* „Eingebracht von" (17.12.2026), last as in the panel, with its lead:
    * a bare „GRÜNE" would not say what it narrows. */
-  if (f.eingebracht) out.push({ key: 'eingebracht', label: moverChipDe(f.eingebracht, f.governing ?? null) })
+  if (f.eingebracht) out.push({ key: 'eingebracht', label: moverChipDe(f.eingebracht) })
   return out
 }
 
@@ -1592,8 +1635,8 @@ export function draftCountLabel(c: {
    *  way beside rows already shown (12.11.2026), or null where it is not
    *  asked for. */
   ris: Partial<Record<RisConsultationKind, number>> | 'failed' | 'pending' | null
-  /** The Art filter: what an empty list or a failed half says. */
-  art?: ArtFilter
+  /** The view that applies: what an empty list or a failed half says. */
+  view?: ArtView
   /** Only stations selected that a record without a Gegenstand cannot reach. */
   laterStationsOnly: boolean
   /** The chosen Länder's rows in the list, per kind; null where none is
@@ -1607,7 +1650,7 @@ export function draftCountLabel(c: {
   /** The treaties under „Staatsverträge", in the same three shapes. */
   treaties?: number | 'pending' | 'failed'
 }): string {
-  const art = c.art ?? ''
+  const view = c.view ?? ALL_ARTS
   /* Under a station filter the RIS half does not count — neither as rows
    * nor as „gerade nicht abrufbar". Both would answer a question nobody
    * asked: it is neither empty nor broken, it does not belong to this axis.
@@ -1691,13 +1734,17 @@ export function draftCountLabel(c: {
    * claim about the whole list, and the late half may falsify it a second
    * later. The pending term then stands alone. */
   const pending = ris === 'pending' || !!laenderPending || lawsPending || !!landLawsPending || c.vorlagen === 'pending' || c.antraege === 'pending' || c.treaties === 'pending'
-  if (!parts.length && asked && !pending) parts.push(EMPTY_TERM[art])
+  /* Nor beside a part that failed (18.12.2026): „0 Anträge · die
+   * Initiativanträge sind gerade nicht abrufbar" would claim a zero of what
+   * nobody could read; the failure then stands alone. */
+  const failedPart = ris === 'failed' || c.vorlagen === 'failed' || c.antraege === 'failed' || c.treaties === 'failed'
+  if (!parts.length && asked && !pending && !failedPart) parts.push(emptyTermOf(view))
   const counted = parts.length
   /* `failed` only reaches this line while another source is asked for too.
    * Where the RIS half carries the page alone, its failure is the page's
    * failure and the gate says so. The sum stands without it, and this term
    * says it is short. */
-  if (ris === 'failed') parts.push(RIS_FAILED[art])
+  if (ris === 'failed') parts.push(RIS_FAILED[view.norm])
   if (c.vorlagen === 'failed') parts.push(VORLAGEN_FAILED)
   else if (Array.isArray(c.vorlagen) && c.vorlagenUnread) parts.push(vorlagenUnreadTerm(c.vorlagenUnread))
   if (c.antraege === 'failed') parts.push(ANTRAEGE_FAILED)
@@ -1706,7 +1753,7 @@ export function draftCountLabel(c: {
    * counts before it are those of the rows already in the list, and this
    * term says the sum is not complete yet — the reader tells „noch geladen"
    * from „nicht abrufbar" by the words. */
-  if (ris === 'pending') parts.push(RIS_PENDING[art])
+  if (ris === 'pending') parts.push(RIS_PENDING[view.norm])
   /* The laws likewise (14.11.2026). A Land whose drafts and laws are both
    * on their way is named once, with both nouns. */
   const together = laenderPending && landLawsPending && sameLands(laenderPending, landLawsPending)
@@ -1719,45 +1766,6 @@ export function draftCountLabel(c: {
   const label = parts.join(' · ')
   /* Nothing counted before it: the term opens the line, as a sentence. */
   return counted ? label : label.charAt(0).toUpperCase() + label.slice(1)
-}
-
-const COMMITTEE_MOTIONS_PENDING = 'die Ausschussanträge werden noch geladen'
-const COMMITTEE_MOTIONS_FAILED = 'die Ausschussanträge sind gerade nicht abrufbar'
-
-/**
- * The count line under „Eingebracht von" (17.12.2026): the rows it leaves
- * are Initiativanträge and committees' motions only, each counted in its
- * own term, never added up; one on its way or failed said in the words of
- * `draftCountLabel`, and no zero while a part is on its way.
- */
-export function moversCountLabel(c: {
-  movers: MoverFilter
-  antraege: number | 'pending' | 'failed' | undefined
-  /** The open committees' motions the value leaves (`moverAdmitsVorlage`). */
-  vorlagen: readonly unknown[] | 'pending' | 'failed'
-  vorlagenUnread?: number
-}): string {
-  const kinds = moverRowKinds(c.movers)
-  const parts: string[] = []
-  const tail: string[] = []
-  let pending = false
-  let failed = 0
-  if (kinds.antraege) {
-    if (typeof c.antraege === 'number' && c.antraege > 0) parts.push(countLabelDe(c.antraege, 'Initiativantrag', 'Initiativanträge'))
-    else if (c.antraege === 'pending') { pending = true; tail.push(ANTRAEGE_PENDING) } else if (c.antraege === 'failed') { failed++; tail.push(ANTRAEGE_FAILED) }
-  }
-  if (kinds.ausschuesse) {
-    if (Array.isArray(c.vorlagen)) {
-      if (c.vorlagen.length) parts.push(countLabelDe(c.vorlagen.length, 'Ausschussantrag', 'Ausschussanträge'))
-      if (c.vorlagenUnread) tail.push(vorlagenUnreadTerm(c.vorlagenUnread))
-    } else if (c.vorlagen === 'pending') { pending = true; tail.push(COMMITTEE_MOTIONS_PENDING) } else { failed++; tail.push(COMMITTEE_MOTIONS_FAILED) }
-  }
-  const asked = Number(kinds.antraege) + Number(kinds.ausschuesse)
-  if (!parts.length && !pending && failed < asked) {
-    parts.push(kinds.antraege && kinds.ausschuesse ? '0 Anträge' : kinds.antraege ? EMPTY_TERM.initiativantraege : EMPTY_TERM.ausschussantrag)
-  }
-  const label = [...parts, ...tail].join(' · ')
-  return parts.length ? label : label.charAt(0).toUpperCase() + label.slice(1)
 }
 
 /* ------------------------------------------------------------------ *
@@ -1866,15 +1874,15 @@ export function registerReachNote(counts: Partial<Record<LandCode, number>>): st
  * statement says, and names the rest (`registerReachNote`).
  */
 export function ohneUnreadCounts(
-  choice: ArtChoice,
+  v: ArtView,
   laws: readonly (Pick<LandLaw, 'land' | 'begutachtung' | 'registerCovers'> & { route: Pick<NonNullable<LandLaw['route']>, 'kind'> | null })[],
 ): Partial<Record<LandCode, number>> {
   const counts: Partial<Record<LandCode, number>> = {}
-  if (!isOhneChoice(choice) || choice === 'ohne-landesgesetz') return counts
+  if (v.begutachtung !== 'ohne') return counts
   for (const law of laws) {
     const b = law.begutachtung
     if (b.kind !== 'silent' || (b.reason !== 'unread' && b.reason !== 'pending')) continue
-    if (!choiceAdmitsLandLaw(choice, { ...law, begutachtung: { kind: 'none' } })) continue
+    if (!viewAdmitsLandLaw(v, { ...law, begutachtung: { kind: 'none' } })) continue
     counts[law.land] = (counts[law.land] ?? 0) + 1
   }
   return counts

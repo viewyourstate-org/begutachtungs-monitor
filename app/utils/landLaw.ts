@@ -13,7 +13,7 @@ import { gapDe, gapLabelDe } from '#shared/utils/gaps'
 import { LAND_CONSOLIDATION_DAYS } from '#shared/utils/laender'
 import type { BgblLawsResponse, LandCode, LandLaw } from '#shared/types'
 import { fassungFacts, type FassungFact } from './geltendeFassung'
-import { choiceAdmitsLandLaw } from './draftFilters'
+import { UNZUGEORDNET_VIEW, viewAdmitsLandLaw } from './draftFilters'
 import type { TermKey } from './terms'
 
 /**
@@ -79,13 +79,13 @@ export function landLawBegutachtungFacts(law: Pick<LandLaw, 'land' | 'route' | '
  * under, explained on its page (`docs/decisions/ui.md`, „A list's notes state,
  * they do not explain"). „ohne Begutachtung" where the evidence says so;
  * „ohne zugeordneten Entwurf" for every other law the list's option of that
- * name holds (`choiceAdmitsLandLaw`, the one decision for both); none for a
+ * name holds (`viewAdmitsLandLaw`, the one decision for both); none for a
  * law before the register's reach, which the list calls a plain
  * „Landesgesetz" and whose station says why (12.12.2026).
  */
 export function landLawTerm(law: Pick<LandLaw, 'begutachtung' | 'registerCovers' | 'route'>): TermKey | null {
   if (law.begutachtung.kind === 'none') return 'ohne-begutachtung-land'
-  return choiceAdmitsLandLaw('ohne-landesgesetz', law) ? 'ohne-zugeordneten-entwurf' : null
+  return viewAdmitsLandLaw(UNZUGEORDNET_VIEW, law) ? 'ohne-zugeordneten-entwurf' : null
 }
 
 /**

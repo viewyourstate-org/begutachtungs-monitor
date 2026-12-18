@@ -93,13 +93,13 @@ import {
   sortAnliegenRows,
 } from './anliegenView'
 import { anliegenDoorAnswer, doorFailedDe, eciDoorAnswer, fensterDoorAnswer, type DoorAnswer } from './doors'
-import { antraegeAtStations, antragGapNotes, openVorlagenAtStations, type HalfState } from './draftFilters'
+import { ALL_ARTS, antraegeAtStations, antragGapNotes, openVorlagenAtStations, viewAdmitsMinisterialentwurf, type ArtView, type HalfState } from './draftFilters'
 import { viewOfDraft, viewOfRow, type EntryView } from './entryView'
 import { EU_ECI_LIST_DE, euEciListView, sortEciRows, type EuEciRowView } from './euEciList'
 import { EU_FENSTER_DE, euFensterView, sortFensterRows, type EuFensterRowView } from './euFenster'
 import { EU_UMSETZUNG_DE, euUmsetzungRunningCount, euUmsetzungTabRows, euUmsetzungView, sortUmsetzungRows, type EuUmsetzungRowView } from './euUmsetzung'
 import { listDe } from './geltendeFassung'
-import { MOVERS_COALITION_COMMITTEES, MOVERS_COMMITTEES, MOVERS_PARAM, moverAdmitsAntrag, moverAdmitsVorlage } from './movers'
+import { MOVERS_PARAM, moverAdmitsAntrag, moverSetValue } from './movers'
 import { LAND_CHOICE_BUDGET_MS, landChoiceAnswerOf, type LandChoiceAnswer } from './landChoice'
 import { blockStateLine, settledCount } from './lateBlocks'
 import type { ListBoxStatus } from './listState'
@@ -296,6 +296,24 @@ export function euBlockDe(id: 'eu-vorhaben' | 'eu-anliegen' | 'eu-recht'): Level
 }
 
 /**
+ * The list `/bund`'s block of open motions links (18.12.2026): under
+ * „Stellungnahme möglich" the routes „Initiativantrag" and „Ausschussantrag"
+ * with the governing Klubs' set in „Eingebracht von" — or, where the table
+ * holds no Klubs for the period, the committees' motions alone. Pairs in
+ * the address's order, `weg` repeated.
+ */
+export function motionsQuery(klubs: readonly string[] | null): [string, string][] {
+  return klubs
+    ? [['status', 'open'], ['weg', 'initiativantrag'], ['weg', 'ausschussantrag'], [MOVERS_PARAM, moverSetValue(klubs)]]
+    : [['status', 'open'], ['weg', 'ausschussantrag']]
+}
+
+/** The view that list applies: the routes it ticks. */
+function motionsView(klubs: readonly string[] | null): ArtView {
+  return { ...ALL_ARTS, weg: klubs ? ['initiativantrag', 'ausschussantrag'] : ['ausschussantrag'] }
+}
+
+/**
  * The Bund's three blocks, in the page's order (11.12.2026): „Stellung
  * nehmen" with its three stations (the open drafts in Begutachtung, then
  * the list's two Parliament tabs), „Anliegen unterstützen", and „Was aus
@@ -350,7 +368,7 @@ export const BUND_BLOCKS_DE = {
      */
     risGap: {
       object: 'die Verordnungsentwürfe aus dem RIS',
-      retry: { label: 'noch einmal versuchen', href: `${BUND_DRAFTS_PATH}?art=verordnung&status=open` },
+      retry: { label: 'noch einmal versuchen', href: `${BUND_DRAFTS_PATH}?norm=verordnung&status=open` },
       lookUp: 'im RIS nachsehen',
     },
   },
@@ -398,25 +416,29 @@ export const BUND_BLOCKS_DE = {
   /**
    * „Offene Anträge von NEOS, ÖVP und SPÖ und der Ausschüsse" (17.12.2026,
    * maintainer's decision; `openMotionsPreview`): one list of the open
-   * Initiativanträge whose recorded movers lie within the period's governing
-   * Klubs (`shared/utils/governingKlubs.ts`), alone or some of them, and the
-   * open committees' motions. The Klubs are named, never described: the
+   * Initiativanträge whose recorded movers are exactly the period's governing
+   * Klubs (`shared/utils/governingKlubs.ts`; maintainer's decision
+   * 18.12.2026: exactly the set, never a part of it), and the open
+   * committees' motions. The Klubs are named, never described: the
    * heading and the note say whose Anträge these are as Parliament records
    * them, nothing about why. The note's second sentence is `/zahlen`'s
    * („Anträge im Nationalrat, nach Klubs"). Its link opens the Bund's list
-   * with the same choice of „Eingebracht von"; no number, as the Parliament
-   * stations' links.
+   * with the same choice (`motionsQuery`): „Stellungnahme möglich", the
+   * routes „Initiativantrag" and „Ausschussantrag", and the Klubs' set in
+   * „Eingebracht von"; no number, as the Parliament stations' links. The
+   * government's table is read here alone, and only to choose that set.
    *
    * Where the configuration holds no Klubs for the running period (`null`),
    * the block keeps the committees' motions under a heading without Klubs,
-   * links the list's „Ausschüsse", and says once why the Klubs' Anträge are
-   * missing (`unconfigured`): a gap never renders as silence.
+   * links the list with the route „Ausschussantrag" alone, and says once why
+   * the Klubs' Anträge are missing (`unconfigured`): a gap never renders as
+   * silence.
    */
   motions: {
     id: 'bund-offene-antraege',
     heading: (klubs: readonly string[] | null) => (klubs ? `Offene Anträge von ${klubsDe(klubs)} und der Ausschüsse` : 'Offene Anträge der Ausschüsse'),
     note: (klubs: readonly string[] | null) => `${klubs ? `Initiativanträge von ${klubsDe(klubs)} gemeinsam und Anträge der Ausschüsse` : 'Anträge der Ausschüsse'}, zu denen jetzt eine Stellungnahme möglich ist. Zu einem Antrag gibt es keine Begutachtung, außer der Text war vorher schon als Entwurf in Begutachtung oder der Ausschuss hat selbst um Stellungnahmen gebeten.`,
-    to: (klubs: readonly string[] | null) => `${BUND_DRAFTS_PATH}?status=open&${MOVERS_PARAM}=${klubs ? MOVERS_COALITION_COMMITTEES : MOVERS_COMMITTEES}`,
+    to: (klubs: readonly string[] | null) => `${BUND_DRAFTS_PATH}?${new URLSearchParams(motionsQuery(klubs)).toString()}`,
     unconfigured: gapDe('outOfScope', 'welche Klubs in dieser Gesetzgebungsperiode die Bundesregierung bilden; ihre Initiativanträge stehen deshalb nicht hier.'),
     noun: 'offenen Anträge',
     loading: 'Anträge werden geladen …',
@@ -425,6 +447,7 @@ export const BUND_BLOCKS_DE = {
     failedObject: {
       vorlagen: 'die Anträge der Ausschüsse.',
       antraege: 'die Initiativanträge.',
+      drafts: 'die Ministerialentwürfe, deren Text ein Ausschussantrag trägt.',
     },
   },
   /**
@@ -734,10 +757,24 @@ export type ParlamentTab = keyof typeof BUND_BLOCKS_DE.parlament.tabs
  * Initiativanträge the rows of all of them name (`antragRouteCitation`,
  * 2/ME → 416/A), which the tab does not list twice.
  */
-export interface MeAtTab { items: DraftSummary[]; topics: MeTopics }
+export interface MeAtTab {
+  items: DraftSummary[]
+  topics: MeTopics
+  /**
+   * Every draft at the tab whose row names a committee's motion as its route
+   * (`committeeRouteCitation`), uncut: under the route „Ausschussantrag" the
+   * draft's row stands for that motion, so the block of open motions takes
+   * it (18.12.2026, `openMotionsPreview`).
+   */
+  committeeRoute: DraftSummary[]
+}
 
 export function meAtTabOf(r: Pick<DraftsResponse, 'items' | 'topicsAvailable'>, tab?: ParlamentTab): MeAtTab {
-  return { items: firstRowsOf(r.items, meRow, tab ? compareRowsForStations([tab]) : undefined), topics: meTopicsOf(r.items, r.topicsAvailable) }
+  return {
+    items: firstRowsOf(r.items, meRow, tab ? compareRowsForStations([tab]) : undefined),
+    topics: meTopicsOf(r.items, r.topicsAvailable),
+    committeeRoute: r.items.filter((d) => viewAdmitsMinisterialentwurf({ ...ALL_ARTS, weg: ['ausschussantrag'] }, d)),
+  }
 }
 
 /**
@@ -754,13 +791,13 @@ export interface VorlagenAtTabs {
 }
 
 export function vorlagenAtTabsOf(r: Pick<DashboardSecondRound, 'items' | 'unread'>): VorlagenAtTabs {
-  const at = (tab: ParlamentTab) => firstRowsOf(openVorlagenAtStations(r.items, [tab], ''), vorlageRow, compareRowsForStations([tab]))
+  const at = (tab: ParlamentTab) => firstRowsOf(openVorlagenAtStations(r.items, [tab], ALL_ARTS), vorlageRow, compareRowsForStations([tab]))
   return {
     tabs: { rv: at('rv'), parlament: at('parlament') },
     unread: r.unread,
     // Every row under „Alle Arten", at either station (15.12.2026): the topics' set.
-    topicRows: openVorlagenAtStations(r.items, [], '').map((v) => ({ key: `rv-${v.citation}`, ...(v.topics ? { topics: v.topics } : {}) })),
-    committees: openVorlagenAtStations(r.items, [], '').filter((v) => moverAdmitsVorlage(MOVERS_COMMITTEES, v)),
+    topicRows: openVorlagenAtStations(r.items, [], ALL_ARTS).map((v) => ({ key: `rv-${v.citation}`, ...(v.topics ? { topics: v.topics } : {}) })),
+    committees: openVorlagenAtStations(r.items, [], { ...ALL_ARTS, weg: ['ausschussantrag'] }),
   }
 }
 
@@ -912,40 +949,51 @@ export function parlamentTabPreview(tab: ParlamentTab, s: ParlamentSources): Par
 }
 
 /**
- * „Offene Anträge von … und der Ausschüsse" (17.12.2026): the rows the
- * Bund's list shows under „Stellungnahme möglich" with „Eingebracht von"
- * set to the governing Klubs and the committees (`MOVERS_COALITION_COMMITTEES`),
- * by the same steps: the open Initiativanträge of exactly the Klubs' set
- * (`moverAdmitsAntrag`) and the open committees' motions. An Antrag a
- * Ministerialentwurf's row names stands here too: under „Eingebracht von"
- * the list shows no draft's row, so the rule that keeps it from standing
- * twice does not apply (18.12.2026; until then it stood in neither); in the list's order (`compareRowsByFrist`),
- * the first `LEVEL_PREVIEW_ROWS`. The states as a Parliament tab's
+ * „Offene Anträge von … und der Ausschüsse" (17.12.2026): the first rows of
+ * the list its link opens (`motionsQuery`, 18.12.2026), by the list's own
+ * steps under that view (`motionsView`): the open Initiativanträge of
+ * exactly the Klubs' set (`moverAdmitsAntrag`; an Antrag a
+ * Ministerialentwurf's row names stands here too, since under a set of
+ * „Eingebracht von" no draft's row stands for it), the open committees'
+ * motions (`openVorlagenAtStations`), and the open Ministerialentwürfe whose
+ * row names a committee's motion as their route — that motion's row in the
+ * list (`viewAdmitsMinisterialentwurf`, from the two Parliament tabs' drafts,
+ * `MeAtTab.committeeRoute`). In the list's order (`compareRowsByFrist`), the
+ * first `LEVEL_PREVIEW_ROWS`. The states as a Parliament tab's
  * (`parlamentTabPreview`): rows only once every source answered, a source
  * that failed said beside the others' rows, „keine" only without a gap.
  */
 export function openMotionsPreview(governing: readonly string[] | null, s: {
   vorlagen: PageSource<VorlagenAtTabs>
   antraege: PageSource<OpenAntraege>
+  /** The Ministerialentwürfe of the two Parliament tabs. */
+  me: PageSource<MeAtTab>[]
 }): ParlamentTabPreview {
   const DE = BUND_BLOCKS_DE.motions
+  const view = motionsView(governing)
   const parts = [
     { state: s.vorlagen.state, object: DE.failedObject.vorlagen },
-    { state: s.antraege.state, object: DE.failedObject.antraege },
+    ...(governing ? [{ state: s.antraege.state, object: DE.failedObject.antraege }] : []),
+    ...s.me.map((m) => ({ state: m.state, object: DE.failedObject.drafts })),
   ]
   if (parts.some((p) => p.state === 'loading' || p.state === 'off')) return { box: { loading: DE.loading }, rows: [], notes: [], empty: null }
   const vorlagen = s.vorlagen.state === 'ready' ? s.vorlagen.data : null
-  const antraege = s.antraege.state === 'ready' ? s.antraege.data : null
+  const antraege = governing && s.antraege.state === 'ready' ? s.antraege.data : null
+  const movers = governing ? moverSetValue(governing) : ''
+  /* A draft open at both tabs is one row. */
+  const me = [...new Map(s.me.flatMap((m) => (m.state === 'ready' && m.data ? m.data.committeeRoute : [])).map((d) => [`${d.gp}-${d.inr}`, d])).values()]
+    .filter((d) => viewAdmitsMinisterialentwurf(view, d, movers))
   const rows = [
-    ...draftRows([], [], vorlagen?.committees ?? []),
+    ...draftRows(me, [], openVorlagenAtStations(vorlagen?.committees ?? [], [], view)),
     ...antraegeAtStations(antraege?.items ?? [], [], 'open', [])
-      .filter((a) => moverAdmitsAntrag(MOVERS_COALITION_COMMITTEES, a, governing))
+      .filter((a) => moverAdmitsAntrag(movers, a))
       .map(antragRow),
   ].sort((a, b) => compareRowsByFrist(a, b))
-  const failed = parts.filter((p) => p.state === 'failed')
+  /* One sentence per failed source, a draft half failing twice said once. */
+  const failed = [...new Set(parts.filter((p) => p.state === 'failed').map((p) => p.object))]
   if (!rows.length && failed.length) return { box: { failed: { text: doorFailedDe(DE) } }, rows: [], notes: [], empty: null }
   const notes = [
-    ...failed.map((p) => gapDe('unavailable', p.object)),
+    ...failed.map((object) => gapDe('unavailable', object)),
     ...(vorlagen?.unread ? [gapDe('unavailable', `ob eine Stellungnahme möglich ist, bei ${countLabelDe(vorlagen.unread, 'Vorlage', 'Vorlagen')}.`)] : []),
     ...(antraege?.notes ?? []),
   ]
@@ -1012,11 +1060,12 @@ export function enactedPreviewOf(r: DashboardEnacted): DashboardEnacted {
 
 /**
  * The ranking's link continues the ranking: `?sort=stellungnahmen` is the
- * same order, uncut, and `?art=gesetz` keeps the Verordnungen out, which
- * the sort cannot speak about. The period only during the fallback.
+ * same order, uncut, and `?norm=gesetz&begutachtung=mit` keeps the
+ * Verordnungen and every row without a draft out, which the sort cannot
+ * speak about. The period only during the fallback.
  */
 export function rankedHref(rankedGp: string | null | undefined, currentGp: string | null | undefined): string {
-  return `${BUND_DRAFTS_PATH}?art=gesetz&sort=stellungnahmen${isFallbackGp(rankedGp, currentGp) ? `&gp=${rankedGp}` : ''}`
+  return `${BUND_DRAFTS_PATH}?norm=gesetz&begutachtung=mit&sort=stellungnahmen${isFallbackGp(rankedGp, currentGp) ? `&gp=${rankedGp}` : ''}`
 }
 
 /**

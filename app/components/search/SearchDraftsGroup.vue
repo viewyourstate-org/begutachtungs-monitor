@@ -30,7 +30,7 @@
  * without the Bund (`nothingReadable`).
  */
 import type { LandCode } from '#shared/types'
-import type { ArtChoice } from '~/utils/draftFilters'
+import { ALL_ARTS, type ArtView } from '~/utils/draftFilters'
 import { useFullTextSearch } from '~/composables/useFullTextSearch'
 import { LAND_NAME } from '#shared/utils/laender'
 import { gapLabelDe } from '#shared/utils/gaps'
@@ -57,7 +57,7 @@ const { countLabel, entries, gateData, gateStatus, listPending, lawsUnreadable, 
 await list.ready
 
 /* The full text, the Bund's alone (`bund`): the Bund's period the list
- * opens on (`bundGpInView`) and every Art, as the list opens. */
+ * opens on (`bundGpInView`) and every kind of row, as the list opens. */
 const {
   FULLTEXT_MIN_LEN,
   fullText,
@@ -69,7 +69,7 @@ const {
   fullTextInList,
   fullTextCorpus,
   fullTextFilteredOut,
-} = await useFullTextSearch(filters, list.bundGpInView, entries, ref<ArtChoice>(''), bund, list.appliedMovers)
+} = await useFullTextSearch(filters, list.bundGpInView, entries, ref<ArtView>(ALL_ARTS), bund, list.appliedMovers)
 const fullTextHits = computed(() => fullTextExtraEntries.value.map(hitOfEntry))
 /* Into the list at its full-text block, with the term set. */
 const fullTextLink = computed(() => ({ ...searchGroupLink(props.group, props.query), hash: '#volltext' }))

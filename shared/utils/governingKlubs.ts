@@ -6,9 +6,11 @@ import { gpOfDay } from './gp'
  * a copy for another country, or the next period, changes this table and
  * nothing else.
  *
- * What it is used for, and only for that: to choose which recorded sets of
- * movers the Bund's list collects under one option of „Eingebracht von"
- * and `/bund`'s preview of open motions (`app/utils/movers.ts`). It never
+ * What it is used for, and only for that (18.12.2026): to choose which
+ * recorded set of movers `/bund`'s block of open motions collects and its
+ * link sets in „Eingebracht von" (`openMotionsPreview`, `motionsQuery` in
+ * `app/utils/levelPages.ts`). Only `/bund` reads it; the list's select
+ * offers every recorded set by name and knows no government. It never
  * attributes an act: a row names the Klubs Parliament records for its
  * movers (`AntragRow.moverClubs`), never „the government" or a coalition
  * (`docs/decisions/framing.md`, „A Klub is named where the source names
@@ -26,19 +28,19 @@ import { gpOfDay } from './gp'
  * as the site writes them (`CLUB_NAMES`), in German collation. A span
  * without Klubs is a government no Klub formed.
  *
- * THE RULE (maintainer's decision 18.12.2026): the option and the preview
+ * THE RULE (maintainer's decision 18.12.2026): the block and its link
  * use the period's LAST span (`governingKlubsOf`) and collect the Anträge
  * whose recorded set is exactly its Klubs, whatever day they came in. Not
  * a part of the set: in GP XXVIII the only Anträge of part of NEOS, ÖVP and
  * SPÖ (4/A, 21/A, 22/A) came in before that government took office, and a
- * Klub acting alone is not the majority's vehicle the option is for; it
- * has its own option. Not a cut by Einlangen: six Anträge of exactly NEOS,
+ * Klub acting alone is not the majority's vehicle the block is for; its
+ * set has its own option in the list's select. Not a cut by Einlangen: six Anträge of exactly NEOS,
  * ÖVP and SPÖ came in on 26.02.2025, five days before the government took
  * office, and would be lost. Not a set with other Klubs beside them: a
- * motion signed beyond the majority is no majority's vehicle. Measured 17.12.2026 over GP
- * XXVIII's 196 Anträge: 65 of exactly the set, 3 of part of it, 10 of it
- * with others. The label names the Klubs it collects, so what it shows
- * stays exactly what it says.
+ * motion signed beyond the majority is no majority's vehicle. Measured
+ * 17.12.2026 over GP XXVIII's 196 Anträge: 65 of exactly the set, 3 of part
+ * of it, 10 of it with others. The heading names the Klubs it collects, so
+ * what it shows stays exactly what it says.
  */
 
 /** One government's span within a period. */
@@ -63,7 +65,7 @@ export const GOVERNING_KLUBS: Readonly<Record<string, readonly GoverningSpan[]>>
 /**
  * The Klubs of the period's last government — in a running period the one
  * in office — or null where the table holds none for the period. The set
- * the option and the preview collect by (see the rule above).
+ * `/bund`'s block collects by (see the rule above).
  */
 export function governingKlubsOf(gp: string, table: Readonly<Record<string, readonly GoverningSpan[]>> = GOVERNING_KLUBS): readonly string[] | null {
   const last = table[gp]?.at(-1)
@@ -73,9 +75,9 @@ export function governingKlubsOf(gp: string, table: Readonly<Record<string, read
 /**
  * The period whose governing Klubs a page collects by: the one the reader
  * chose, else the one the Anträge answered for, else the calendar's
- * running one (`gpOfDay`). The Bund's list and `/bund` both ask it, so a
- * link from one to the other filters from the first paint, and does even
- * where the drafts' answers that name the periods did not come.
+ * running one (`gpOfDay`). `/bund` asks it, so its block's heading and
+ * link stand from the first paint, even where the answers that name the
+ * periods did not come.
  */
 export function governingGpOf(o: { chosen?: string | null; answered?: string | null; today: string }): string {
   return o.chosen || o.answered || gpOfDay(o.today) || ''

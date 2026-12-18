@@ -125,7 +125,7 @@ describe('landChoiceLinks', () => {
   it('carries the reader\'s narrowing to another Land, but not the span', () => {
     const filters = draftFiltersFromQuery({ status: 'open', station: 'rv', art: 'gesetz', q: 'Jagd', sort: 'stellungnahmen', reverse: '1', eu: 'umsetzung', landtag: 'sbg-17', gp: 'XXVII' })
     const query = draftUrlQuery({ ...filters, ...SPAN_CLEARED })
-    expect(query).toEqual({ status: 'open', station: 'rv', art: 'gesetz', q: 'Jagd', sort: 'stellungnahmen', reverse: '1', eu: 'umsetzung' })
+    expect(query).toEqual({ status: 'open', station: 'rv', norm: 'gesetz', begutachtung: 'mit', q: 'Jagd', sort: 'stellungnahmen', reverse: '1', eu: 'umsetzung' })
     const ranged = draftUrlQuery({ ...draftFiltersFromQuery({ von: '2026-01-01', bis: '2026-06-30', status: 'open' }), ...SPAN_CLEARED })
     expect(ranged).toEqual({ status: 'open' })
     const links = landChoiceLinks(landOpenRows('ready', answer({})), 'sbg', query)

@@ -221,11 +221,11 @@ describe('the section\'s words', () => {
   })
 
   it('links each class to the period\'s Gesetzesentwürfe at its station', () => {
-    expect(stationListQuery('running')).toEqual({ art: 'gesetz', gp: 'XXVIII', station: 'begutachtung', status: 'open' })
+    expect(stationListQuery('running')).toEqual({ norm: 'gesetz', begutachtung: 'mit', gp: 'XXVIII', station: 'begutachtung', status: 'open' })
     expect(stationListQuery('noVorlage')).toBeNull()
     expect(stationListQuery('named')).toBeNull()
-    expect(stationListQuery('rv')).toEqual({ art: 'gesetz', gp: 'XXVIII', station: 'rv' })
-    expect(stationListQuery('parlament')).toEqual({ art: 'gesetz', gp: 'XXVIII', station: 'parlament' })
-    expect(stationListQuery('bgbl')).toEqual({ art: 'gesetz', gp: 'XXVIII', station: 'bgbl' })
+    expect(stationListQuery('rv')).toEqual({ norm: 'gesetz', begutachtung: 'mit', gp: 'XXVIII', station: 'rv' })
+    expect(stationListQuery('parlament')).toEqual({ norm: 'gesetz', begutachtung: 'mit', gp: 'XXVIII', station: 'parlament' })
+    expect(stationListQuery('bgbl')).toEqual({ norm: 'gesetz', begutachtung: 'mit', gp: 'XXVIII', station: 'bgbl' })
   })
 })

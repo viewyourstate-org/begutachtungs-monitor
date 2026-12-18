@@ -11,22 +11,25 @@ import type { ComputedRef, Ref } from 'vue'
 import type { LocationQueryRaw } from 'vue-router'
 import type { DraftStation, DraftStatus, LandCode } from '#shared/types'
 import {
-  type ArtFilter,
   type BegutachtungFilter,
   type DraftFilterValues,
   type EuFilter,
+  type NormFilter,
+  type RouteFilter,
   type SortKey,
+  coherentMovers,
   draftApiQuery,
   draftFiltersFromQuery,
   draftUrlQuery,
+  isLawNorm,
   sameDraftFilters,
-  coherentFilters,
 } from '~/utils/draftFilters'
 import { type CustomSpan, type PeriodView, coherentSpan, customSpanOf, laenderSpanQuery, periodViewFor } from '#shared/utils/periodCalendar'
 
 export interface DraftFilters {
   statusFilter: Ref<DraftStatus>
-  art: Ref<ArtFilter>
+  /** „Art" (`?norm=`, 18.12.2026): the kind of norm. */
+  norm: Ref<NormFilter>
   gp: Ref<string>
   /** A Land's own period, `sbg-17` (`?landtag=`), or '' — see `span` for what applies. */
   landtag: Ref<string>
@@ -64,11 +67,13 @@ export interface DraftFilters {
   stations: Ref<DraftStation[]>
   /** „Setzt EU-Recht um" — goes to both Bund endpoints; the Länder rows are filtered on the page. */
   eu: Ref<EuFilter>
-  /** „Ohne Entwurf" / „Alle mit Entwurf" — the page's own filter, no endpoint takes it (`BegutachtungFilter`); the select „Art" writes it with `art` (`artChoiceParams`). */
+  /** „Entwurf" (`?begutachtung=`) — the page's own filter, no endpoint takes it (`BegutachtungFilter`). */
   begutachtung: Ref<BegutachtungFilter>
+  /** The routes ticked (`?weg=` repeated, 18.12.2026), in `ROUTES`' order. */
+  weg: Ref<RouteFilter[]>
   /** `?thema=A&thema=B` (03.12.2026, several): labels and `ohne`, in the menu's order; empty for none — filtered on the page, never sent (`DraftFilterValues.thema`). */
   thema: Ref<string[]>
-  /** „Eingebracht von" (`?eingebracht=`, 17.12.2026): filtered on the page, never sent (`DraftFilterValues.eingebracht`). */
+  /** „Eingebracht von" (`?eingebracht=`, 17.12.2026): filtered on the page, never sent; stands only while „Initiativantrag" is ticked (`coherentMovers`). */
   eingebracht: Ref<string>
   query: ComputedRef<ReturnType<typeof draftApiQuery>>
   /**
@@ -116,7 +121,7 @@ export function useDraftFilters(sources: {
   // Filter state, initialized from the URL so links are shareable.
   const initial = fromQuery(route.query)
   const statusFilter = ref<DraftStatus>(initial.status)
-  const art = ref<ArtFilter>(initial.art)
+  const norm = ref<NormFilter>(initial.norm)
   const gp = ref(initial.gp)
   const landtag = ref(initial.landtag)
   const von = ref(initial.von)
@@ -138,6 +143,7 @@ export function useDraftFilters(sources: {
   const stations = ref<DraftStation[]>(initial.stations)
   const eu = ref<EuFilter>(initial.eu)
   const begutachtung = ref<BegutachtungFilter>(initial.begutachtung)
+  const weg = ref<RouteFilter[]>(initial.weg)
   const thema = ref<string[]>(initial.thema)
   const eingebracht = ref<string>(initial.eingebracht)
 
@@ -152,10 +158,10 @@ export function useDraftFilters(sources: {
 
   /* Only the five the endpoints are asked with. `sort` must not be in this
    * computed, or reordering would hand `useFetch` a new object and refetch
-   * both lists for something the browser does. `art` stays out for a
-   * different reason: neither endpoint takes it in this vocabulary — it
-   * decides which of the two the page asks at all, and the page watches it
-   * for that. And `qDebounced` since 12.11.2026, for `sort`'s reason: the
+   * both lists for something the browser does. The three facets stay out
+   * for a different reason: no endpoint takes them in this vocabulary —
+   * they decide which halves the page asks at all, and the page watches
+   * them for that. And `qDebounced` since 12.11.2026, for `sort`'s reason: the
    * page searches the halves itself (`searchBundHalves`), so a term is no
    * request. */
   const query = computed(() =>
@@ -173,7 +179,8 @@ export function useDraftFilters(sources: {
   const current = (): DraftFilterValues => ({
     status: statusFilter.value,
     stations: stations.value,
-    art: art.value,
+    norm: norm.value,
+    weg: weg.value,
     ...span.value,
     von: customSpan.value ? von.value : '',
     bis: customSpan.value ? bis.value : '',
@@ -187,11 +194,19 @@ export function useDraftFilters(sources: {
     eingebracht: eingebracht.value,
   })
 
-  /* An Art the new state does not pair with reads as „Alle Arten" — the
-   * group „Ohne Entwurf" has Arts of its own (`coherentArt`, 10.11.2026).
-   * The select writes both parameters at once (`artChoiceParams`), so this
-   * only acts on a pair written apart. */
-  watch(begutachtung, (b) => { art.value = coherentFilters({ art: art.value, ministry: ministry.value }, b, false).art })
+  /* A control that does not stand drops its value (18.12.2026,
+   * `coherentView`): under a norm that is no law „Entwurf" and the route;
+   * and „Eingebracht von" once „Initiativantrag" is no longer ticked
+   * (`coherentMovers`). */
+  watch(norm, (n) => {
+    if (isLawNorm(n)) return
+    if (begutachtung.value) begutachtung.value = ''
+    if (weg.value.length) weg.value = []
+  })
+  watch(weg, (w) => {
+    const kept = coherentMovers(eingebracht.value, w)
+    if (kept !== eingebracht.value) eingebracht.value = kept
+  })
 
   // Keep the URL in sync with the filters (defaults stay out of the URL).
   /* Nothing but the filters: the page fixes the list's sources and its
@@ -209,16 +224,17 @@ export function useDraftFilters(sources: {
    * (`current`), and `query` only the five the endpoints are asked with. */
   const rawQuery = computed(() =>
     JSON.stringify([statusFilter.value, stations.value, gp.value, landtag.value, von.value, bis.value, ministry.value, eu.value]))
-  watch([rawQuery, qDebounced, art, sort, reversed, begutachtung, thema, eingebracht], writeUrl)
+  watch([rawQuery, qDebounced, norm, sort, reversed, begutachtung, weg, thema, eingebracht], writeUrl)
 
-  /* A link whose `art` the state does not offer (`coherentArt`) is read as
-   * „Alle Arten" — and the value leaves the URL too, so the address says
-   * what the list shows (10.11.2026). Since 14.11.2026 the span too: a `gp`
-   * or `landtag` the sources do not offer (`coherentSpan`) — after a source
-   * toggle as well, which is a navigation. And `begutachtung` where it says
-   * nothing or nothing new — `mit` beside a draft kind
-   * (`coherentBegutachtung`, 14.11.2026). Nothing else is rewritten. */
-  const STRAY_KEYS = ['art', 'begutachtung', 'gp', 'landtag', 'von', 'bis'] as const
+  /* An old address (`art`, 18.12.2026) is read as the view it meant
+   * (`viewOfOldAddress`) and rewritten into the new parameters, so the
+   * address says what the list shows — as a value the state does not hold
+   * leaves it (10.11.2026): `begutachtung` and `weg` under a norm that is
+   * no law, `eingebracht` without „Initiativantrag" (`coherentView`,
+   * `coherentMovers`). Since 14.11.2026 the span too: a `gp` or `landtag`
+   * the sources do not offer (`coherentSpan`) — after a source toggle as
+   * well, which is a navigation. Nothing else is rewritten. */
+  const STRAY_KEYS = ['art', 'norm', 'begutachtung', 'weg', 'eingebracht', 'gp', 'landtag', 'von', 'bis'] as const
   const strayParam = (routeQuery: Record<string, unknown>): boolean => {
     const url = draftUrlQuery(fromQuery(routeQuery))
     return STRAY_KEYS.some((key) => routeQuery[key] !== undefined && url[key] === undefined)
@@ -260,7 +276,8 @@ export function useDraftFilters(sources: {
     }
     clearTimeout(qTimer)
     statusFilter.value = next.status
-    art.value = next.art
+    norm.value = next.norm
+    weg.value = next.weg
     gp.value = next.gp
     landtag.value = next.landtag
     von.value = next.von
@@ -280,7 +297,8 @@ export function useDraftFilters(sources: {
 
   return {
     statusFilter,
-    art,
+    norm,
+    weg,
     gp,
     landtag,
     von,

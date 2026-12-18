@@ -304,11 +304,11 @@ export const WEGE: readonly Weg[] = [
     noteLink: null,
     notFollowed: null,
     cells: row(['durch', 'stellungnahme', 'stellungnahme', 'stellungnahme', 'durch']),
-    href: `${BUND_DRAFTS_PATH}?art=gesetz`,
+    href: `${BUND_DRAFTS_PATH}?norm=gesetz&begutachtung=mit`,
   },
   /* A Ministerialentwurf whose text became law as an Initiativantrag — both
-   * routes of the list's option of the same name in the plural (`ART_CHOICES`,
-   * `antragRouteCitation`): the inferred one (no Vorlage, the Antrag carries
+   * routes the list holds under „Mit Entwurf" with the chip „Initiativantrag"
+   * (`viewAdmitsMinisterialentwurf`, `antragRouteCitation`): the inferred one (no Vorlage, the Antrag carries
    * the draft, `motionPath.ts`) and the stated one (the Vorlage's
    * Gesetzesbeschluss was not promulgated and Parliament names the Antrag
    * that followed: 2/ME XXVIII → 80 d.B. → 416/A). What all its rows share is
@@ -331,7 +331,7 @@ export const WEGE: readonly Weg[] = [
     noteLink: null,
     notFollowed: null,
     cells: row(['durch', 'stellungnahme', 'stellungnahme-teils', 'stellungnahme', 'durch']),
-    href: `${BUND_DRAFTS_PATH}?art=als-antrag`,
+    href: `${BUND_DRAFTS_PATH}?begutachtung=mit&weg=initiativantrag`,
     // No link behind either mark (16.11.2026, `wegCellHref`): the list
     // knows the route only once the law is kundgemacht (`antragRouteCitation`
     // on an inactive draft, `stationMap.ts`), so no view holds such a draft
@@ -341,8 +341,8 @@ export const WEGE: readonly Weg[] = [
   /* A Ministerialentwurf whose text became law as the committee's own
    * motion (04.12.2026, maintainer's decision: a row of its own beside the
    * Initiativantrag's): matched by wording as the law arrives
-   * (`routePathsService.ts`), the list's option of the same name in the
-   * plural (`committeeRouteCitation`). 129/ME XXVIII → 684 d.B.
+   * (`routePathsService.ts`), the list's view „Mit Entwurf" with the chip
+   * „Ausschussantrag" (`committeeRouteCitation`). 129/ME XXVIII → 684 d.B.
    *  - Begutachtung: as `gesetz`.
    *  - Regierungsvorlage: none; the committee moves the text itself.
    *  - Parlament: § 27 Abs. 1 GOG-NR („Selbständige Anträge … die mit dem
@@ -358,17 +358,18 @@ export const WEGE: readonly Weg[] = [
     noteLink: null,
     notFollowed: null,
     cells: row(['durch', 'stellungnahme', 'entfaellt', 'stellungnahme', 'durch']),
-    href: `${BUND_DRAFTS_PATH}?art=als-ausschussantrag`,
+    href: `${BUND_DRAFTS_PATH}?begutachtung=mit&weg=ausschussantrag`,
     // As the Initiativantrag's: the route is known only once kundgemacht.
     openSkip: ['begutachtung', 'parlament'],
   },
-  /* `vorlageStations` with `withoutBegutachtung`; the list's option
-   * „Regierungsvorlagen ohne Entwurf" (`ART_CHOICES`). Labelled „ohne
+  /* `vorlageStations` with `withoutBegutachtung`; the list's view „Ohne
+   * Entwurf" with the chip „Regierungsvorlage". Labelled „ohne
    * Entwurf" since 14.11.2026: the filter also holds the Vorlagen whose
    * committee invited Stellungnahmen (Ausschussbegutachtung, § 40 Abs. 1
    * GOG-NR — a circle the committee invites, not the public, so no blue
    * mark), and „ohne Begutachtung" was false for them. The id and the URL
-   * value stay (links exist).
+   * stays (links exist); the address is `begutachtung=ohne&weg=…` since
+   * 18.12.2026, and the old one is translated.
    *  - Begutachtung: `teils` since 16.11.2026, for that
    *    Ausschussbegutachtung (grey, not the outlined blue: § 40 Abs. 1 invites
    *    „Sachverständige oder andere Auskunftspersonen", not the public) — the mark an Ausschussantrag carries for the
@@ -385,7 +386,7 @@ export const WEGE: readonly Weg[] = [
     noteLink: null,
     notFollowed: null,
     cells: row(['entfaellt', 'teils', 'stellungnahme', 'stellungnahme', 'durch']),
-    href: `${BUND_DRAFTS_PATH}?begutachtung=ohne&art=vorlage`,
+    href: `${BUND_DRAFTS_PATH}?begutachtung=ohne&weg=regierungsvorlage`,
   },
   /* The same page for an Initiativantrag (`ityp` 'A'). Art. 41 Abs. 1 B-VG,
    * § 26 Abs. 4 GOG-NR (five members); no Begutachtung: Parliament's
@@ -402,11 +403,12 @@ export const WEGE: readonly Weg[] = [
     noteLink: null,
     notFollowed: null,
     cells: row(['entfaellt', 'teils', 'entfaellt', 'stellungnahme', 'durch']),
-    href: `${BUND_DRAFTS_PATH}?begutachtung=ohne&art=antrag`,
+    href: `${BUND_DRAFTS_PATH}?begutachtung=ohne&weg=initiativantrag`,
     // The mark leads to the open Initiativanträge (16.11.2026): they are rows
-    // under „Alle Initiativanträge", which holds them alone (`antragRowsOf`), at „Parlament"
-    // (`antragStationOf`); „Initiativanträge ohne Entwurf" holds their laws.
-    openHref: `${BUND_DRAFTS_PATH}?art=initiativantraege`,
+    // where the chip „Initiativantrag" is ticked and „Entwurf" holds all
+    // (`antragRowsOf`), at „Parlament" (`antragStationOf`); under „Ohne
+    // Entwurf" the chip holds their laws.
+    openHref: `${BUND_DRAFTS_PATH}?weg=initiativantrag`,
   },
   /* § 27 Abs. 1 GOG-NR: a committee's own motion. Parliament lists it as an
    * item of its own (type BUA, 84 in GP XXVII, 18 in XXVIII), and § 23b
@@ -417,8 +419,8 @@ export const WEGE: readonly Weg[] = [
    *    Ministerialentwurf exists.
    *  - Kundgemacht: Art. 49 B-VG.
    * Followed since 14.11.2026: each BUA item has its own page
-   * (`/entwuerfe/<gp>/ausschussantrag/<nr>`), and the list the option
-   * „Ausschussanträge ohne Entwurf" (`art=ausschussantrag`): the law's RIS
+   * (`/entwuerfe/<gp>/ausschussantrag/<nr>`), and the list's view „Ohne
+   * Entwurf" with the chip „Ausschussantrag": the law's RIS
    * record names the motion as its Ausschussbericht, and the list classes it
    * like an Antrag (`skippedLaws.ts`, decision 2). One term,
    * „Ausschussantrag", here as on the page (decision 8 of 14.11.2026). */
@@ -430,12 +432,12 @@ export const WEGE: readonly Weg[] = [
     noteLink: null,
     notFollowed: null,
     cells: row(['entfaellt', 'teils', 'entfaellt', 'stellungnahme', 'durch']),
-    href: `${BUND_DRAFTS_PATH}?begutachtung=ohne&art=ausschussantrag`,
-    // No link behind the mark (16.11.2026): an open Ausschussantrag is a row
-    // only under „Alle Arten" — under its own option only where „ohne
-    // Entwurf" is evidenced (`choiceAdmitsOpenVorlage`), which no check
-    // gives before the law (`openVorlagen.ts`, `unknown`) — so the view
-    // of its kind would stand empty while some are open.
+    href: `${BUND_DRAFTS_PATH}?begutachtung=ohne&weg=ausschussantrag`,
+    // No link behind the mark (16.11.2026): under the row's view („Ohne
+    // Entwurf" with the chip) an open Ausschussantrag is a row only where
+    // „ohne Entwurf" is evidenced (`viewAdmitsOpenVorlage`), which no check
+    // gives before the law (`openVorlagen.ts`, `unknown`) — so that view
+    // would stand empty while some are open.
     openSkip: ['parlament'],
   },
   /* Art. 41 Abs. 1 B-VG; § 21 Abs. 1 and 3 GO-BR. § 23b Abs. 1 GOG-NR names
@@ -449,8 +451,8 @@ export const WEGE: readonly Weg[] = [
    * Followed since 14.11.2026: each has its own page
    * (`/entwuerfe/<gp>/bundesratsantrag/<nr>`), and a law from one is
    * classed like an Antrag (`skippedLaws.ts`). No link (decision 3 of
-   * 14.11.2026): no list option of its own — its rows stand under „Alle
-   * ohne Entwurf", too few for an option. Not a link to that list either
+   * 14.11.2026): no chip of its own — its rows stand under „Ohne Entwurf"
+   * with no route ticked, too few for a chip. Not a link to that list either
    * (15.11.2026): a name's link leads to its own kind, and the running
    * period holds none. The note says it is followed, so the missing link
    * does not read as „nicht im Monitor". */
@@ -536,7 +538,7 @@ export const WEGE: readonly Weg[] = [
     noteLink: null,
     notFollowed: null,
     cells: row(['durch', 'stellungnahme', 'entfaellt', 'entfaellt', 'durch']),
-    href: `${BUND_DRAFTS_PATH}?art=verordnung`,
+    href: `${BUND_DRAFTS_PATH}?norm=verordnung`,
   },
   /* § 9 Abs. 4 WFA-GV counts on Verordnungen for which „ein
    * Begutachtungsverfahren … nicht vorgesehen ist". Entwurf `teils` (memo:
@@ -597,10 +599,10 @@ export const WEGE: readonly Weg[] = [
    * Followed since 14.11.2026 (step 5) from the Vorlage on: each treaty's
    * Vorlage (`RVS`) has its own page (`/entwuerfe/<gp>/staatsvertrag/<nr>`)
    * with its Kundmachung in BGBl. III or I, read by the exact key of period
-   * and Vorlage (`findBgblForTreaty`), and the list the option
-   * „Staatsverträge" (`art=staatsvertraege`, decision 3). A treaty the
+   * and Vorlage (`findBgblForTreaty`), and the list's „Art" „Staatsverträge"
+   * (`norm=staatsvertrag`, decision 3). A treaty the
    * Nationalrat need not approve has no Vorlage there and stays outside;
-   * the drafts in Begutachtung stand under „Andere Entwürfe" beside
+   * the drafts in Begutachtung stand under „Andere" beside
    * programmes, which is why the link goes to the Vorlagen. */
   {
     id: 'staatsvertrag',
@@ -611,7 +613,7 @@ export const WEGE: readonly Weg[] = [
     noteLink: null,
     notFollowed: null,
     cells: row(['teils', 'stellungnahme-teils', 'teils', 'teils', 'durch']),
-    href: `${BUND_DRAFTS_PATH}?art=staatsvertraege`,
+    href: `${BUND_DRAFTS_PATH}?norm=staatsvertrag`,
   },
 
   /* -------------------------------------------------------------- Länder */
@@ -639,7 +641,7 @@ export const WEGE: readonly Weg[] = [
     noteLink: LAND_LAW_LINK,
     notFollowed: null,
     cells: row(['durch', 'stellungnahme', 'durch', 'durch', 'durch']),
-    href: `${LAENDER_DRAFTS_PATH}?art=gesetz`,
+    href: `${LAENDER_DRAFTS_PATH}?norm=gesetz&begutachtung=mit`,
   },
   /* `landLawStations`: every Land's law from RIS without a joined draft,
    * whether it came as a Regierungsvorlage or as a motion in the Landtag
@@ -649,8 +651,8 @@ export const WEGE: readonly Weg[] = [
    * grey dot, not the outlined blue (07.12.2026, review): the memo's route
    * table marks this row's Begutachtung „?", and Salzburg, the one Land
    * where it can be seen, does not regulate who may comment (memo,
-   * „Begutachtung"). Regierungsvorlage `teils`: some came as a motion. The list's option
-   * of the same name (14.11.2026), every Land as the sources. */
+   * „Begutachtung"). Regierungsvorlage `teils`: some came as a motion. The list's value
+   * of „Entwurf" of the same name (14.11.2026), every Land as the sources. */
   {
     id: 'landesgesetz-ohne-entwurf',
     level: 'land',
@@ -660,7 +662,7 @@ export const WEGE: readonly Weg[] = [
     noteLink: null,
     notFollowed: null,
     cells: row(['entfaellt', 'teils', 'teils', 'durch', 'durch']),
-    href: `${LAENDER_DRAFTS_PATH}?begutachtung=ohne&art=landesgesetz`,
+    href: `${LAENDER_DRAFTS_PATH}?begutachtung=unzugeordnet`,
   },
   /* A motion of members or of a committee in the Landtag (every Land's
    * constitution or Geschäftsordnung, memo „Wer einen Gesetzesvorschlag in
@@ -773,7 +775,7 @@ export const WEGE: readonly Weg[] = [
     noteLink: LAND_LAW_LINK,
     notFollowed: null,
     cells: row(['durch', 'stellungnahme', 'entfaellt', 'entfaellt', 'durch']),
-    href: `${LAENDER_DRAFTS_PATH}?art=verordnung`,
+    href: `${LAENDER_DRAFTS_PATH}?norm=verordnung`,
   },
 ]
 
@@ -1898,7 +1900,7 @@ export function euWegFor(f: EuWegFacts): EuWegId | null {
  * whose title names no legal form may be a programme, not a Staatsvertrag.
  *
  * `viaAntrag` on a Ministerialentwurf is `draftTookAntragRoute`
- * (`shared/utils/motionPath.ts`): both routes the list's option holds, so a
+ * (`shared/utils/motionPath.ts`): both routes the list's chip holds, so a
  * draft's page and the list point at the same row.
  */
 export type WegFacts =

@@ -20,7 +20,7 @@ import { BGBL_AUTH_FROM } from '../server/utils/ris/skippedLaws'
 import { laterStations, parliamentStandDe, procedureStatusDe, stationFacts, vorlageStatusDe } from '../app/utils/spine'
 import { filingClosedDe, itemBylineDe, itemCiteAsDe, itemCopyDe } from '../app/utils/itemKind'
 import { viewOfTreaty } from '../app/utils/entryView'
-import { ART_CHOICES, artChoiceLabel, artChoiceOf, coherentArt, draftFiltersFromQuery, draftRowsOf, treatyGapNotes, treatyRowsOf, treatyStationOf } from '../app/utils/draftFilters'
+import { ALL_ARTS, FACETS_DE, draftFiltersFromQuery, draftRowsOf, draftUrlQuery, treatyGapNotes, treatyRowsOf, treatyStationOf } from '../app/utils/draftFilters'
 import { WEGE, wegFor } from '../app/utils/wege'
 
 const phase119 = [
@@ -196,16 +196,21 @@ describe('no 120-day rule for a treaty (decision 5)', () => {
   })
 })
 
-describe('the list option „Staatsverträge" (decision 3)', () => {
-  it('stands outside „Alle Arten", with no group parameter, and holds no draft', () => {
-    const f = draftFiltersFromQuery({ art: 'staatsvertraege' })
-    expect(f.art).toBe('staatsvertraege')
-    expect(artChoiceLabel(artChoiceOf(f.art, f.begutachtung))).toBe('Staatsverträge')
-    expect(ART_CHOICES.find((c) => c.value === 'staatsvertraege')?.group).toBe('nationalrat')
-    expect(coherentArt('staatsvertraege', 'ohne')).toBe('')
-    expect(treatyRowsOf('staatsvertraege')).toBe(true)
-    expect(treatyRowsOf('')).toBe(false)
-    expect(draftRowsOf('staatsvertraege')).toEqual({ me: false, ris: false, laender: false })
+describe('the list\'s „Art" „Staatsverträge" (decision 3)', () => {
+  it('stands outside „Alle Arten", without „Entwurf" and route, and holds no draft (18.12.2026)', () => {
+    const f = draftFiltersFromQuery({ norm: 'staatsvertrag' })
+    expect(f.norm).toBe('staatsvertrag')
+    expect(FACETS_DE.norm.options[f.norm]).toBe('Staatsverträge')
+    // The old address reads as the same view.
+    expect(draftFiltersFromQuery({ art: 'staatsvertraege' }).norm).toBe('staatsvertrag')
+    // „Entwurf" and the route ask what only laws have: their values drop.
+    const mixed = draftFiltersFromQuery({ norm: 'staatsvertrag', begutachtung: 'ohne', weg: 'initiativantrag' })
+    expect([mixed.begutachtung, mixed.weg]).toEqual(['', []])
+    expect(draftUrlQuery(mixed)).toEqual({ norm: 'staatsvertrag' })
+    const view = { norm: 'staatsvertrag', begutachtung: '', weg: [] } as const
+    expect(treatyRowsOf(view)).toBe(true)
+    expect(treatyRowsOf(ALL_ARTS)).toBe(false)
+    expect(draftRowsOf(view)).toEqual({ me: false, ris: false, laender: false })
   })
 
   it('states each row from its list row and RIS, never „Stellungnahme möglich"', () => {
@@ -233,7 +238,7 @@ describe('the list option „Staatsverträge" (decision 3)', () => {
   it('/wege: the treaty row is followed and opens the option', () => {
     const w = WEGE.find((x) => x.id === 'staatsvertrag')!
     expect(w.notFollowed).toBeNull()
-    expect(w.href).toBe(`${BUND_DRAFTS_PATH}?art=staatsvertraege`)
+    expect(w.href).toBe(`${BUND_DRAFTS_PATH}?norm=staatsvertrag`)
     expect(wegFor({ source: 'vorlage', ityp: 'I', withoutBegutachtung: false, itemKind: 'staatsvertrag' })).toBe('staatsvertrag')
   })
 })

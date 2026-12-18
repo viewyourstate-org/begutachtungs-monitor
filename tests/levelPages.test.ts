@@ -33,7 +33,7 @@ import {
   SITE_LEVELS,
 } from '../shared/utils/levelPaths'
 import { anliegenOpenCount } from '../app/utils/anliegenView'
-import { antraegeAtStations, openVorlagenAtStations } from '../app/utils/draftFilters'
+import { ALL_ARTS, antraegeAtStations, openVorlagenAtStations } from '../app/utils/draftFilters'
 import { landChoiceAnswerOf } from '../app/utils/landChoice'
 import { euFensterView } from '../app/utils/euFenster'
 import { euUmsetzungRunningCount, euUmsetzungView } from '../app/utils/euUmsetzung'
@@ -396,8 +396,8 @@ describe('the Bund\'s „Zuletzt Gesetz geworden" and „Wo am meisten mitgerede
   it('link the Bundesgesetzblatt and the ranking, the period only during a fallback', () => {
     expect(bundEnactedHref('XXVIII', 'XXVIII')).toBe(`${BUND_DRAFTS_PATH}?station=bgbl`)
     expect(bundEnactedHref('XXVII', 'XXVIII')).toBe(`${BUND_DRAFTS_PATH}?station=bgbl&gp=XXVII`)
-    expect(rankedHref('XXVIII', 'XXVIII')).toBe(`${BUND_DRAFTS_PATH}?art=gesetz&sort=stellungnahmen`)
-    expect(rankedHref('XXVII', 'XXVIII')).toBe(`${BUND_DRAFTS_PATH}?art=gesetz&sort=stellungnahmen&gp=XXVII`)
+    expect(rankedHref('XXVIII', 'XXVIII')).toBe(`${BUND_DRAFTS_PATH}?norm=gesetz&begutachtung=mit&sort=stellungnahmen`)
+    expect(rankedHref('XXVII', 'XXVIII')).toBe(`${BUND_DRAFTS_PATH}?norm=gesetz&begutachtung=mit&sort=stellungnahmen&gp=XXVII`)
   })
 
   it('keep their sentences, the fallback\'s in place of the ordinary one', () => {
@@ -660,7 +660,7 @@ describe('what a page keeps of a list: the rows it shows, unchanged (11.12.2026)
     ]
     const antraege = [antrag(107, '2026-12-10'), antrag(101, '2026-12-06'), antrag(102, '2026-11-30'), antrag(103, '2026-12-04')]
     const uncut = (tab: 'rv' | 'parlament') => [
-      ...draftRows(me, [], openVorlagenAtStations(vorlagen, [tab], '')),
+      ...draftRows(me, [], openVorlagenAtStations(vorlagen, [tab], ALL_ARTS)),
       ...(tab === 'parlament' ? antraegeAtStations(antraege, [tab], 'open', me).map(antragRow) : []),
     ].sort((a, b) => compareRowsByFrist(a, b)).slice(0, LEVEL_PREVIEW_ROWS).map((r) => r.key)
     const kept: ParlamentSources = {
