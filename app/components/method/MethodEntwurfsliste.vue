@@ -64,7 +64,13 @@ const salzburgListed = computed(() => props.laender.includes('sbg'))
         kundgemacht, abgelehnt, zurückgezogen, miterledigt oder mit der
         Gesetzgebungsperiode verfallen. Initiativanträge und Staatsverträge
         stehen in jedem Stand in der Liste; ein Initiativantrag, der Gesetz
-        wurde, in einer Zeile mit seinem Gesetz.
+        wurde, in einer Zeile mit seinem Gesetz. Unter „Ohne Entwurf“ steht
+        jeder Initiativantrag, dessen Text auf keinen Entwurf in Begutachtung
+        zurückgeht, auch offen, abgelehnt oder zurückgezogen; einer, der
+        Gesetz wurde, nach der Einordnung seines Gesetzes. Ob ein Antrag auf
+        einen Entwurf zurückgeht, hat der Monitor für die XXVI. bis XXVIII.
+        GP erfasst; in einer anderen Periode stehen unter „Ohne Entwurf“ nur
+        die Anträge, die Gesetz wurden.
       </dd>
     </div>
     <!-- „Eingebracht von" (18.12.2026, maintainer's decision): the kinds,

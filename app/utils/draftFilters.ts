@@ -618,9 +618,10 @@ const LAW_ITEM_ROUTE: Record<LawWithoutBegutachtung['item']['kind'], RouteFilter
  * In every state; the status filter narrows them as every row. This
  * reverses decision 1 of 14.11.2026 (the Anträge only under their own
  * option) and the rule of 16.11.2026 (in the default list only under
- * „Stellungnahme möglich"). Under „Ohne Entwurf" an Antrag stands only as
- * the law it became (`joinAntragLaws`); under „Mit Entwurf" none: whether a
- * draft preceded an Antrag is known only once it is a law.
+ * „Stellungnahme möglich"). Under „Ohne Entwurf" every Antrag no draft's
+ * row names, in every state (`antragStandsIn`); under „Mit Entwurf" none
+ * as a row of its own: an Antrag that carries a draft's text is that
+ * draft's row (`antraegeAtStations`).
  */
 export function antragRowsOf(v: ArtView): boolean {
   if (!isLawNorm(v.norm) || v.begutachtung !== '') return false
@@ -691,16 +692,61 @@ export function antragJoinKey(a: Pick<AntragRow, 'gp' | 'inr'>): string {
 }
 
 /**
+ * Whether the period's drafts tell which Initiativanträge carry a draft's
+ * text (18.12.2026): `known` where the route table covers the period and
+ * the drafts came with their chains, matched to the end; `uncovered` for a
+ * period the table does not reach; `unknown` while the drafts are on their
+ * way, failed, came without chains or were matched before the live match
+ * finished. Only `known` proves of an Antrag that no draft stands behind it.
+ */
+export type AntragDraftsKnown = 'known' | 'uncovered' | 'unknown'
+
+export function antragDraftsKnownOf(o: { gp: string; drafts: 'ready' | 'other'; chainsMissing: boolean; routesUnfinished: boolean }): AntragDraftsKnown {
+  if (o.gp && !antragPathsCover(o.gp)) return 'uncovered'
+  return o.drafts === 'ready' && !o.chainsMissing && !o.routesUnfinished ? 'known' : 'unknown'
+}
+
+/**
  * Whether an Initiativantrag is a row of the view, by the facets (the other
  * filters cut it as every Antrag row): every Antrag where `antragRowsOf`
- * holds, and under „Ohne Entwurf" one whose law (`law`, from
- * `joinAntragLaws`) is a law without a draft the view admits — there it
- * stands in its law's place, the same row as in the default view.
+ * holds, and under „Ohne Entwurf" every Antrag no draft's row names
+ * (maintainer, 18.12.2026: „Entwurf" asks of every row whether its text
+ * goes back to a draft in Begutachtung, not only of a law). One that
+ * became a law (`law`, from `joinAntragLaws`) stands by its law's class,
+ * the same row as in the default view: not where the class is „nicht
+ * feststellbar" or the budget's. One that is no law stands in every other
+ * state, open, decided, rejected, withdrawn, merged, where the drafts
+ * prove it (`draftsKnown`); a promulgated one whose law the answer does
+ * not hold stands nowhere under „Ohne Entwurf", its class unknown. Until
+ * 18.12.2026 only the laws stood there, so an open Initiativantrag stood
+ * under neither „Mit" nor „Ohne Entwurf", while an open Ausschussantrag and
+ * Regierungsvorlage without a draft stood under „Ohne Entwurf".
  */
-export function antragStandsIn(v: ArtView, law: Pick<FederalLaw, 'consultation'> | null | undefined): boolean {
+export function antragStandsIn(
+  v: ArtView,
+  a: Pick<AntragRow, 'state'>,
+  law: Pick<FederalLaw, 'consultation'> | null | undefined,
+  draftsKnown: AntragDraftsKnown,
+): boolean {
   if (antragRowsOf(v)) return true
-  if (v.begutachtung !== 'ohne' || !law || !(law.consultation === 'none' || law.consultation === 'committee')) return false
-  return viewAdmitsBundLaw(v, 'antrag')
+  if (v.begutachtung !== 'ohne' || !viewAdmitsBundLaw(v, 'antrag')) return false
+  if (law) return law.consultation === 'none' || law.consultation === 'committee'
+  return a.state !== 'promulgated' && draftsKnown === 'known'
+}
+
+/**
+ * Why the Anträge that are no law are missing under „Ohne Entwurf", in one
+ * gap sentence (18.12.2026), or null where they stand or are on their way
+ * with the drafts (the count line says that).
+ */
+export function antragOhneGapDe(draftsKnown: AntragDraftsKnown, o: { gp: string; draftsFailed: boolean; routesUnfinished: boolean }): string | null {
+  if (draftsKnown === 'uncovered') {
+    return gapDe('outOfScope', `ob ein Initiativantrag der ${o.gp}. GP auf einen Entwurf zurückgeht, solange er nicht Gesetz wurde; unter „Ohne Entwurf“ stehen deshalb nur die Initiativanträge, die Gesetz wurden.`)
+  }
+  if (draftsKnown === 'unknown' && (o.draftsFailed || o.routesUnfinished)) {
+    return gapDe('unavailable', 'welche Initiativanträge auf einen Entwurf zurückgehen; unter „Ohne Entwurf“ stehen deshalb vorerst nur die Initiativanträge, die Gesetz wurden.')
+  }
+  return null
 }
 
 /**

@@ -57,6 +57,8 @@ import {
   antragRowsOf,
   antragJoinKey,
   antragStandsIn,
+  antragDraftsKnownOf,
+  antragOhneGapDe,
   bundLawStandsIn,
   joinAntragLaws,
   viewAdmitsBundLaw,
@@ -939,8 +941,10 @@ export function useDraftList(filters: DraftFilters, sources: {
    * Beschluss not promulgated, 2/ME → 416/A) is not listed twice.
    *
    * `all` where every Antrag can stand (`antragRowsOf`); `ohne` under „Ohne
-   * Entwurf", where an Antrag stands only as the law without a draft it
-   * became, in that law's place (`joinAntragLaws`).
+   * Entwurf", where an Antrag stands where no draft's row names it: as the
+   * law without a draft it became, in that law's place (`joinAntragLaws`),
+   * or in every other state where the drafts prove it (`antragStandsIn`,
+   * 18.12.2026).
    */
   const antragRowsKind = computed<'all' | 'ohne' | null>(() => {
     const v = appliedView.value
@@ -970,6 +974,15 @@ export function useDraftList(filters: DraftFilters, sources: {
     const antraege = antraegeOfPeriod.value ? antraegeAtStations(antraegeOfPeriod.value.items, [], 'all', meNamingAntraege.value) : null
     return joinAntragLaws(antraege, lawsOfPeriod)
   })
+  /* Whether the drafts prove of an Antrag that none stands behind it
+   * (18.12.2026, `antragDraftsKnownOf`): what „Ohne Entwurf" needs for an
+   * Antrag that is no law. */
+  const antragDraftsKnown = computed(() => antragDraftsKnownOf({
+    gp: facetAnswers.value.gp ?? '',
+    drafts: halfStates.value.me === 'ready' ? 'ready' : 'other',
+    chainsMissing: !!facetAnswers.value.chainsMissing,
+    routesUnfinished: !!facetAnswers.value.routesUnfinished,
+  }))
   /* The Antrag rows stand for their laws: their answer is there and the view holds them. */
   const antragRowsStand = computed(() => antraegeInView.value && antraegeOfPeriod.value !== null)
   const lawOfAntrag = (a: AntragRow) => antragJoin.value.lawOf.get(antragJoinKey(a)) ?? null
@@ -983,7 +996,7 @@ export function useDraftList(filters: DraftFilters, sources: {
     const data = antraegeOfPeriod.value
     if (!antraegeInView.value || !data) return []
     return antraegeAtStations(data.items, st, statusFilter.value, me)
-      .filter((a) => antragStandsIn(appliedView.value, lawOfAntrag(a)))
+      .filter((a) => antragStandsIn(appliedView.value, a, lawOfAntrag(a), antragDraftsKnown.value))
       .filter((a) => {
         const law = lawOfAntrag(a)
         return matchesQuery(antragHaystack(a), qDebounced.value) || (!!law && matchesQuery(federalLawHaystack(law), qDebounced.value))
@@ -997,16 +1010,16 @@ export function useDraftList(filters: DraftFilters, sources: {
     return underThema(antragItemsBeforeTopicAt(st, me))
   }
   const antragItems = computed(() => antragItemsAt(stations.value, meNamingAntraege.value))
-  /* Rows wait for the Anträge only where they are rows of their own; under
-   * „Ohne Entwurf" their laws stand meanwhile. */
-  const antraegePending = computed(() => antraegeInView.value && antragRowsKind.value === 'all' && !antraegeError.value && !antraegeData.value)
+  /* Rows wait for the Anträge, which are rows of their own under „Ohne
+   * Entwurf" too since 18.12.2026; their laws stand meanwhile. */
+  const antraegePending = computed(() => antraegeInView.value && !antraegeError.value && !antraegeData.value)
   /* An Antrag that became a classified law counts under that law's term
    * (18.12.2026), so the count line's law terms keep their numbers and keep
    * agreeing with `/zahlen`; the rest under „Initiativanträge". */
   const antragLawsForCount = computed(() => antragItems.value.map(lawOfAntrag).filter((l): l is FederalLaw => l !== null))
   /* What the count line is given for them (`draftCountLabel`). */
   const antraegeForCount = computed(() =>
-    !antraegeInView.value || antragRowsKind.value !== 'all'
+    !antraegeInView.value
       ? undefined
       : antraegeError.value ? 'failed' as const : antraegePending.value ? 'pending' as const : antragItems.value.filter((a) => !lawOfAntrag(a)).length)
   /* Where they did not come whole: one sentence per gap (`antragGapNotes`).
@@ -1024,7 +1037,12 @@ export function useDraftList(filters: DraftFilters, sources: {
   const antragNotes = computed(() => {
     const anträge = antraegeInView.value ? underThema(antragItemsUnmovedAt(stations.value, meNamingAntraege.value)) : []
     const unread = bund.value && standing.value.movers ? antragMoversGapDe([...anträge, ...meMoversUnread.value]) : null
-    return [...(antraegeInView.value ? antragGapNotes(antraegeData.value) : []), ...(unread ? [unread] : [])]
+    /* Under „Ohne Entwurf", where the Anträge that are no law cannot be
+     * proven without a draft (18.12.2026). */
+    const ohne = antraegeInView.value && antragRowsKind.value === 'ohne'
+      ? antragOhneGapDe(antragDraftsKnown.value, { gp: facetAnswers.value.gp ?? '', draftsFailed: halfStates.value.me === 'failed' || !!facetAnswers.value.chainsMissing, routesUnfinished: !!facetAnswers.value.routesUnfinished })
+      : null
+    return [...(antraegeInView.value ? antragGapNotes(antraegeData.value) : []), ...(ohne ? [ohne] : []), ...(unread ? [unread] : [])]
   })
 
   /* The treaties (in the default list and under „Staatsverträge"), under the other controls as far as
@@ -1279,6 +1297,8 @@ export function useDraftList(filters: DraftFilters, sources: {
           me: null,
           vorlagen: vorlagenForCount.value,
           vorlagenUnread: vorlagenUnread.value,
+          /* The Anträge that are no law, rows under „Ohne Entwurf" since 18.12.2026. */
+          antraege: antraegeForCount.value,
           ris: null,
           laterStationsOnly: false,
           view: appliedView.value,

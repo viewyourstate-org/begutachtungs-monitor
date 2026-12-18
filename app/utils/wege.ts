@@ -405,9 +405,9 @@ export const WEGE: readonly Weg[] = [
     cells: row(['entfaellt', 'teils', 'entfaellt', 'stellungnahme', 'durch']),
     href: `${BUND_DRAFTS_PATH}?begutachtung=ohne&wer=klubs`,
     // The mark leads to the open Initiativanträge (16.11.2026): they are rows
-    // where the chip „Initiativantrag" is ticked and „Entwurf" holds all
-    // (`antragRowsOf`), at „Parlament" (`antragStationOf`); under „Ohne
-    // Entwurf" the chip holds their laws.
+    // where „Klubs" is ticked (`antragRowsOf`), at „Parlament"
+    // (`antragStationOf`); under „Ohne Entwurf" every Antrag no draft names,
+    // in every state, since 18.12.2026 (`antragStandsIn`).
     openHref: `${BUND_DRAFTS_PATH}?wer=klubs`,
   },
   /* § 27 Abs. 1 GOG-NR: a committee's own motion. Parliament lists it as an

@@ -17,6 +17,9 @@ import {
   antragJoinKey,
   coherentView,
   antragStandsIn,
+  antragDraftsKnownOf,
+  antragOhneGapDe,
+  type AntragDraftsKnown,
   bundLawStandsIn,
   joinAntragLaws,
   moversApplyTo,
@@ -90,11 +93,11 @@ const RIS_MINISTRY: Record<RisConsultationKind, string> = { gesetz: 'BMF', veror
  * upstream, as `/api/ris-drafts?ministry=` does; the treaties step back
  * under a Ministerium, as `useDraftList` has them.
  */
-function keysOf(v: ArtView, status: Status, movers: string, anträgeThere = true, ministry = ''): string[] {
+function keysOf(v: ArtView, status: Status, movers: string, anträgeThere = true, ministry = '', draftsKnown: AntragDraftsKnown = 'known'): string[] {
   // Kept out by the period's drafts, never by those in view (`meNamingAntraege`).
   const items = antraegeAtStations(ANSWER, [], 'all', ME as unknown as DraftSummary[])
   const join = joinAntragLaws(anträgeThere ? items : null, [...WITHOUT_DRAFT, ...OTHERS])
-  const anträgeStand = anträgeThere && (items.some((a) => antragStandsIn(v, join.lawOf.get(antragJoinKey(a)))))
+  const anträgeStand = anträgeThere && (items.some((a) => antragStandsIn(v, a, join.lawOf.get(antragJoinKey(a)), draftsKnown)))
   const appliedMovers = moversApplyTo(v) ? movers : ''
   const o = { represented: join.represented, anträgeStand, movers: appliedMovers, ministry }
   const closed = status !== 'open'
@@ -107,7 +110,7 @@ function keysOf(v: ArtView, status: Status, movers: string, anträgeThere = true
     ...(anträgeThere
       ? items
           .filter((a) => status === 'all' || (status === 'open') === (a.state === 'open'))
-          .filter((a) => antragStandsIn(v, join.lawOf.get(antragJoinKey(a))))
+          .filter((a) => antragStandsIn(v, a, join.lawOf.get(antragJoinKey(a)), draftsKnown))
           .filter((a) => moverAdmitsAntrag(appliedMovers, a))
           .map(antragRowKey)
       : []),
@@ -177,7 +180,38 @@ describe('every control only narrows (18.12.2026)', () => {
     const ohne = keysOf({ ...ALL_ARTS, begutachtung: 'ohne' }, 'all', '')
     expect(ohne).toEqual(expect.arrayContaining(['antrag-XXVIII-10', 'antrag-XXVIII-11', 'law-BGBl. I Nr. 20/2026']))
     expect(ohne).not.toContain('antrag-XXVIII-14')
-    expect(ohne).not.toContain('antrag-XXVIII-12')
+  })
+})
+
+describe('„Entwurf" asks every Initiativantrag whether a draft stands behind it (18.12.2026)', () => {
+  const ohne: ArtView = { ...ALL_ARTS, begutachtung: 'ohne' }
+  const mit: ArtView = { ...ALL_ARTS, begutachtung: 'mit' }
+  const anträge = (keys: string[]) => keys.filter((k) => k.startsWith('antrag-')).sort()
+
+  it('holds under „Ohne Entwurf" every Antrag no draft names, in every state, the laws by their class', () => {
+    // 12 and 15 open, 13 rejected: no law, no draft. 10 and 11 laws without a draft. 14's law is „nicht feststellbar".
+    expect(anträge(keysOf(ohne, 'all', ''))).toEqual(['antrag-XXVIII-10', 'antrag-XXVIII-11', 'antrag-XXVIII-12', 'antrag-XXVIII-13', 'antrag-XXVIII-15'])
+    expect(anträge(keysOf(ohne, 'open', ''))).toEqual(['antrag-XXVIII-12', 'antrag-XXVIII-15'])
+    expect(anträge(keysOf({ ...ohne, weg: ['klubs'] }, 'all', 'FPÖ'))).toEqual(['antrag-XXVIII-11'])
+  })
+
+  it('splits the default view\'s Anträge between „Mit" and „Ohne Entwurf", the doubtful law in neither', () => {
+    const all = anträge(keysOf(ALL_ARTS, 'all', ''))
+    const split = [...keysOf(mit, 'all', ''), ...keysOf(ohne, 'all', '')]
+    // An Antrag that carries a draft's text is its draft's row under „Mit Entwurf" (me-2, me-4 …), never an Antrag row.
+    expect(anträge(keysOf(mit, 'all', ''))).toEqual([])
+    expect(all.filter((k) => !split.includes(k))).toEqual(['antrag-XXVIII-14'])
+  })
+
+  it('shows only the laws where the drafts cannot prove it: a period the table misses, drafts on their way or failed', () => {
+    for (const known of ['uncovered', 'unknown'] as const) {
+      expect(anträge(keysOf(ohne, 'all', '', true, '', known)), known).toEqual(['antrag-XXVIII-10', 'antrag-XXVIII-11'])
+    }
+  })
+
+  it('leaves out a promulgated Antrag whose law the answer does not hold', () => {
+    expect(antragStandsIn(ohne, { state: 'promulgated' }, null, 'known')).toBe(false)
+    expect(antragStandsIn(ohne, { state: 'decided' }, null, 'known')).toBe(true)
   })
 })
 
@@ -194,5 +228,23 @@ describe('a Ministerialentwurf whose text came as an Initiativantrag (18.12.2026
     // „Ministerien" with BMF or „Klubs" with FPÖ: BMF's drafts, and the one whose Antrag FPÖ moved.
     expect(keysOf(v, 'all', 'FPÖ', true, 'BMF').filter((k) => k.startsWith('me-'))).toEqual(['me-1', 'me-2', 'me-4', 'me-5'])
     expect(keysOf({ ...ALL_ARTS, weg: ['ministerien'] }, 'all', '', true, 'BMF').filter((k) => k.startsWith('me-'))).toEqual(['me-1', 'me-2', 'me-5'])
+  })
+})
+
+describe('antragDraftsKnownOf and its gap sentence (18.12.2026)', () => {
+  const base = { gp: 'XXVIII', drafts: 'ready' as const, chainsMissing: false, routesUnfinished: false }
+  it('proves only with the drafts there, with their chains, matched to the end, in a period the table covers', () => {
+    expect(antragDraftsKnownOf(base)).toBe('known')
+    expect(antragDraftsKnownOf({ ...base, gp: 'XXV' })).toBe('uncovered')
+    expect(antragDraftsKnownOf({ ...base, drafts: 'other' })).toBe('unknown')
+    expect(antragDraftsKnownOf({ ...base, chainsMissing: true })).toBe('unknown')
+    expect(antragDraftsKnownOf({ ...base, routesUnfinished: true })).toBe('unknown')
+  })
+  it('names whose gap it is, and says nothing while the drafts are only on their way', () => {
+    const o = { gp: 'XXV', draftsFailed: false, routesUnfinished: false }
+    expect(antragOhneGapDe('uncovered', o)).toMatch(/^Nicht im Monitor: ob ein Initiativantrag der XXV\. GP/)
+    expect(antragOhneGapDe('unknown', { ...o, draftsFailed: true })).toMatch(/^Gerade nicht abrufbar: welche Initiativanträge/)
+    expect(antragOhneGapDe('unknown', o)).toBeNull()
+    expect(antragOhneGapDe('known', o)).toBeNull()
   })
 })

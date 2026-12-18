@@ -483,6 +483,28 @@ filters and spans, the homepage and the site search. What an entry holds, and th
   day on GP XXVIII: 61 laws from an Antrag, each joined to its Antrag, one
   law per Antrag in all three periods; „134 Initiativanträge" in the
   default view are 196 less the 61 and less 416/A, which 2/ME's row names.
+  **Under „Ohne Entwurf" every Initiativantrag no draft names, in every
+  state** (maintainer, 18.12.2026; `antragStandsIn`, `antragDraftsKnownOf`,
+  `antragOhneGapDe`). „Entwurf" asks of every row whether its text goes
+  back to a draft in Begutachtung, not only of a law: until that day an
+  open, rejected or withdrawn Initiativantrag stood under neither „Mit"
+  nor „Ohne Entwurf", only under both, while an open Ausschussantrag and a
+  Regierungsvorlage without a draft stood under „Ohne Entwurf". An Antrag
+  that became a law keeps its law's class (not under „Ohne Entwurf" where
+  that is „nicht feststellbar" or the budget's); one that is no law
+  stands where the drafts prove that none names it: the period covered by
+  the route table, the drafts there with their chains, the live match
+  finished. Otherwise only the laws stand and one gap sentence says why
+  („Nicht im Monitor" for a period the table does not reach, „Gerade nicht
+  abrufbar" for drafts failed or still being matched). An Antrag that
+  carries a draft's text is its draft's row under „Mit Entwurf". So „Mit"
+  and „Ohne Entwurf" split the default view's Anträge, the doubtful laws
+  in neither. Measured that day on GP XXVIII under „Eingebracht von:
+  Klubs": 202 rows with „Entwurf" all, 7 under „Mit Entwurf", 184 under
+  „Ohne Entwurf" (51 laws, 133 Anträge, the 103 open ones among them;
+  until then 51), in neither the 10 laws „Begutachtung nicht feststellbar"
+  and 72/A, promulgated with no law in the laws' answer. The count line
+  under „Ohne Entwurf" names the Anträge too.
   `tests/fullSet.test.ts` holds the rule that every view's rows are a
   subset of the default view's, and that no view shows two rows of one
   item. Rejected: an Antrag view with rows of its own beside the laws (two
