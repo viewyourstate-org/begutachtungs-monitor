@@ -498,8 +498,9 @@ filters and spans, the homepage and the site search. What an entry holds, and th
   never drops it), and then only „Regierungsvorlage" and
   „Initiativantrag", since RIS gives a Land's law no committee's motion
   (`routeOf`; the Methode says why the group is missing elsewhere).
-  „Eingebracht von" is drawn only where the Initiativanträge can be rows:
-  the Bund's list, a law norm, „Entwurf" all. What stays dashed with its
+  „Eingebracht von" is drawn only where rows carry Klubs: the Bund's list,
+  a law norm, „Entwurf" all or, since 18.12.2026, „Ohne Entwurf", where the
+  laws that came as an Antrag are their Anträge' rows. What stays dashed with its
   reason is a value that stands and cannot apply for a reason of the
   data (a period the route table does not cover, chains missing, routes
   not finished, „Ohne Entwurf" not answered; a route then stands disabled
@@ -623,9 +624,10 @@ filters and spans, the homepage and the site search. What an entry holds, and th
     stay, so `weg=initiativantrag&weg=ausschussantrag&eingebracht=NEOS,ÖVP,SPÖ`
     is the three Klubs' Initiativanträge and every committee's motion. Under
     a set the Antrag stands for a draft whose text it carried
-    (`meNamingAntraege`: 416/A, not 2/ME's row). It is not drawn under a
-    value of „Entwurf" or a norm that is no law, where the Anträge are no
-    rows of their own, and stands disabled only beside a Ministerium or
+    (`meNamingAntraege`: 416/A, not 2/ME's row). It is not drawn under „Mit Entwurf",
+    „Ohne zugeordneten Entwurf" or a norm that is no law, where no row
+    carries Klubs (under „Ohne Entwurf" it stands since 18.12.2026: the laws
+    that came as an Antrag are their Anträge' rows there), and stands disabled only beside a Ministerium or
     „Setzt EU-Recht um", which no Antrag carries; „Ministerium" stands
     disabled while a set applies („Anträge sind keinem Ministerium
     zugeordnet"). No other rule ties it to another control. The

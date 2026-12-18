@@ -123,8 +123,8 @@ describe('draftFiltersFromQuery', () => {
       eu: 'umsetzung',
       begutachtung: 'ohne',
       thema: ['Bildung', 'Klima, Umwelt und Energie'],
-      // Under „Ohne Entwurf" the Initiativanträge are no rows of their own: the set drops.
-      eingebracht: '',
+      // Under „Ohne Entwurf" too since 18.12.2026: the laws that came as an Antrag are their Anträge' rows.
+      eingebracht: 'GRÜNE,ÖVP',
     })
     expect(draftFiltersFromQuery({ weg: 'initiativantrag', eingebracht: 'ÖVP,GRÜNE' }).eingebracht).toBe('GRÜNE,ÖVP')
   })
@@ -759,9 +759,11 @@ describe('„Art", „Entwurf" and the route (18.12.2026)', () => {
       }
       // The Bund's list: every chip; „Eingebracht von" only where the Initiativanträge are rows.
       expect(facetsStanding({ bund: true, ohneLandsApply: false, chosen: ALL_ARTS })).toEqual({ begutachtung: true, weg: ['regierungsvorlage', 'initiativantrag', 'ausschussantrag'], movers: true })
-      for (const begutachtung of ['mit', 'ohne', 'unzugeordnet'] as const) {
+      for (const begutachtung of ['mit', 'unzugeordnet'] as const) {
         expect(facetsStanding({ bund: true, ohneLandsApply: false, chosen: V({ begutachtung }) }).movers, begutachtung).toBe(false)
       }
+      // Under „Ohne Entwurf" it stands (18.12.2026): the laws from an Antrag carry their Klubs.
+      expect(facetsStanding({ bund: true, ohneLandsApply: false, chosen: V({ begutachtung: 'ohne' }) }).movers).toBe(true)
       // A list of the Länder: the route only under „Ohne Entwurf" with Salzburg, its two chips.
       expect(facetsStanding({ bund: false, ohneLandsApply: true, chosen: ALL_ARTS }).weg).toEqual([])
       expect(facetsStanding({ bund: false, ohneLandsApply: true, chosen: V({ begutachtung: 'ohne' }) }).weg).toEqual(['regierungsvorlage', 'initiativantrag'])

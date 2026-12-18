@@ -21,7 +21,7 @@
  * `draftFilters.ts`), and a set narrows the Initiativanträge only — the rows
  * of other ticked routes stay. It is drawn only where the Initiativanträge
  * can be rows of the view (`facetsStanding`: the Bund's list, a law norm,
- * „Entwurf" all), and nowhere else. No count beside an option: a row of counts
+ * „Entwurf" all or „Ohne Entwurf"), and nowhere else. No count beside an option: a row of counts
  * per Klub side by side would be a figure per Klub without an official
  * yardstick (`docs/decisions/framing.md`). The list's own count line stays.
  *

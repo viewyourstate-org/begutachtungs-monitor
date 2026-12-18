@@ -85,7 +85,8 @@ const salzburgListed = computed(() => props.laender.includes('sbg'))
         eingebracht haben, nicht die eines Teils von ihnen und nicht die, an
         denen weitere Klubs beteiligt sind. Zeilen, die unter „Eingebracht
         als“ einen anderen angekreuzten Weg nahmen, bleiben stehen. Die Auswahl gibt es nur, wo Initiativanträge
-        Zeilen der Liste sind: wenn bei „Entwurf“ nichts gewählt ist. Ein
+        Zeilen der Liste sind: wenn bei „Entwurf“ nichts oder „Ohne Entwurf“
+        gewählt ist. Ein
         Ministerialentwurf, dessen Text als Initiativantrag ins Parlament
         kam, steht unter einer Auswahl nicht als Entwurf; dort steht der
         Antrag selbst, unter seinen Klubs.

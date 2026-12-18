@@ -998,8 +998,8 @@ const statementsSortNote = computed(() => {
                  „Eingebracht von" (17.12.2026, Klubs only since 18.12.2026,
                  `app/utils/movers.ts`) right after the button, so the two
                  read as a pair; choosing a set ticks „Initiativantrag"; drawn
-                 only where the Initiativanträge can be rows (the Bund's
-                 list, „Entwurf" all). The tick boxes open under both. -->
+                 only where rows carry Klubs (the Bund's list, „Entwurf" all
+                 or „Ohne Entwurf"). The tick boxes open under both. -->
             <ChoiceChips
               v-if="facetControls.weg.length"
               :model-value="weg"

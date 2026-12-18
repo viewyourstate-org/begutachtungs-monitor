@@ -538,9 +538,14 @@ export function antragRowsOf(v: ArtView): boolean {
   return !v.weg.length || v.weg.includes('initiativantrag')
 }
 
-/** Whether a set of „Eingebracht von" can narrow the view: the Initiativanträge are rows and their route is ticked. */
+/**
+ * Whether a set of „Eingebracht von" can narrow the view: Initiativanträge
+ * are rows and their route is ticked — with „Entwurf" all, and under „Ohne
+ * Entwurf" (18.12.2026), where the laws without a draft that came as an
+ * Antrag stand as their Anträge' rows, each with its Klubs.
+ */
 export function moversApplyTo(v: ArtView): boolean {
-  return isLawNorm(v.norm) && v.begutachtung === '' && v.weg.includes('initiativantrag')
+  return isLawNorm(v.norm) && (v.begutachtung === '' || v.begutachtung === 'ohne') && v.weg.includes('initiativantrag')
 }
 
 /**
@@ -1114,8 +1119,9 @@ function facetOption<V extends string>(value: V, label: string, reason: string |
  *    reach: under „Ohne Entwurf" where a Land with evidenced laws applies
  *    (Salzburg), and then only the Regierungsvorlage and the
  *    Initiativantrag (`LandLaw.route` knows no committee's motion);
- *  - „Eingebracht von" only where the Initiativanträge can be rows of the
- *    view: the Bund's list, a law norm, „Entwurf" all (`antragRowsOf`).
+ *  - „Eingebracht von" only where rows carry Klubs: the Bund's list, a law
+ *    norm, „Entwurf" all or „Ohne Entwurf" (18.12.2026: there the laws that
+ *    came as an Antrag are their Anträge' rows).
  *
  * A value that stands and still cannot apply for a reason of the data (a
  * period the route table does not cover, chains missing, „Ohne Entwurf"
@@ -1134,7 +1140,7 @@ export function facetsStanding(o: { bund: boolean; ohneLandsApply: boolean; chos
   const weg: readonly RouteFilter[] = !law
     ? []
     : o.bund ? ROUTES : o.chosen.begutachtung === 'ohne' && o.ohneLandsApply ? ['regierungsvorlage', 'initiativantrag'] : []
-  return { begutachtung: law, weg, movers: o.bund && law && o.chosen.begutachtung === '' }
+  return { begutachtung: law, weg, movers: o.bund && law && (o.chosen.begutachtung === '' || o.chosen.begutachtung === 'ohne') }
 }
 
 /** The state without the values of controls that do not stand (`facetsStanding`). */
@@ -1402,7 +1408,7 @@ export function viewOfQuery(query: Record<string, unknown>): ArtView {
 /**
  * „Eingebracht von" is a property of the route „Initiativantrag", and
  * stands only where it can narrow the Initiativanträge: the route ticked, a
- * law norm, „Entwurf" all (`moversApplyTo`); else it drops.
+ * law norm, „Entwurf" all or „Ohne Entwurf" (`moversApplyTo`); else it drops.
  */
 export function coherentMovers(movers: MoverFilter, v: ArtView): MoverFilter {
   return moversApplyTo(v) ? movers : ''
