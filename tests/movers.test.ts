@@ -159,13 +159,14 @@ describe('the select', () => {
     expect(moverSelectFor({ chosen: 'FPÖ', sets: [] }).map((o) => o.value)).toEqual(['', 'FPÖ'])
   })
 
-  it('stands disabled beside a Ministerium, „Setzt EU-Recht um", a norm that is no law or a value of „Entwurf", each with its reason', () => {
-    const none = { ministry: '', eu: '', lawsOnly: null, begutachtungLabel: null }
+  it('stands disabled only beside the two values that block it, a Ministerium or „Setzt EU-Recht um", each with its reason', () => {
+    const none = { ministry: '', eu: '' }
     expect(moverUnavailableFor(none)).toBeNull()
     expect(moverUnavailableFor({ ...none, ministry: 'BMF' })).toBe(MOVER_FILTER_DE.reasons.ministry)
     expect(moverUnavailableFor({ ...none, eu: 'umsetzung' })).toBe('nicht mit „Setzt EU-Recht um“')
-    expect(moverUnavailableFor({ ...none, lawsOnly: 'nur für Gesetze' })).toBe('nur für Gesetze')
-    expect(moverUnavailableFor({ ...none, begutachtungLabel: 'Mit Entwurf' })).toBe('nicht mit „Mit Entwurf“')
+    // Under a value of „Entwurf" or a norm that is no law it is not drawn, and the set drops from the address.
+    expect(draftFiltersFromQuery({ begutachtung: 'mit', weg: 'initiativantrag', eingebracht: 'FPÖ' }).eingebracht).toBe('')
+    expect(draftFiltersFromQuery({ norm: 'verordnung', weg: 'initiativantrag', eingebracht: 'FPÖ' }).eingebracht).toBe('')
     expect(moverUnavailableNote('FPÖ', MOVER_FILTER_DE.reasons.ministry))
       .toBe('„FPÖ“: Anträge sind keinem Ministerium zugeordnet; die Liste ist deshalb nicht danach gefiltert.')
   })

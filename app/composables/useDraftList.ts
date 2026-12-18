@@ -48,8 +48,9 @@ import {
   type FacetAnswers,
   type FacetSources,
   ALL_ARTS,
-  FACETS_DE,
   UNZUGEORDNET_VIEW,
+  coherentStanding,
+  facetsStanding,
   antragGapNotes,
   antragRowsOf,
   antraegeAtStations,
@@ -274,6 +275,21 @@ export function useDraftList(filters: DraftFilters, sources: {
   /* The Länder whose sources carry the statement „ohne Begutachtung" per law: Salzburg. */
   const OHNE_LANDS: readonly LandCode[] = ['sbg']
   const ohneLandsApply = computed(() => applyingLaender.value.some((land) => OHNE_LANDS.includes(land)))
+  /* Which controls stand (18.12.2026, `facetsStanding`): one that cannot
+   * apply to the view's rows is not drawn, and its value drops — from the
+   * state, and so from the address — as „Ohne Entwurf" drops the
+   * Ministerium. By the sources and the chosen values only, never by a late
+   * answer, so a value is never dropped while its answer is on its way. */
+  /* Salzburg among the list's Länder — by the page, not by the station tab,
+   * so choosing a tab never drops the route. */
+  const ohneLandsListed = computed(() => chosenLaender.value.some((land) => OHNE_LANDS.includes(land)))
+  const standing = computed(() => facetsStanding({ bund: bund.value, ohneLandsApply: ohneLandsListed.value, chosen: chosenView.value }))
+  watch([standing, chosenView, eingebracht], () => {
+    const kept = coherentStanding(chosenView.value, eingebracht.value, standing.value)
+    if (kept.view.weg.length !== weg.value.length) weg.value = [...kept.view.weg]
+    if (kept.view.begutachtung !== begutachtung.value) begutachtung.value = kept.view.begutachtung
+    if (kept.movers !== eingebracht.value) eingebracht.value = kept.movers
+  }, { immediate: true })
   /* What the sources alone say about the three facets — before any answer. */
   const facetSources = computed<FacetSources>(() => ({ bund: bund.value, landsApply: landsApply.value, ohneLandsApply: ohneLandsApply.value }))
   /* The view the sources leave applied: a value they rule out steps back
@@ -638,26 +654,17 @@ export function useDraftList(filters: DraftFilters, sources: {
    * narrows the Initiativanträge to one recorded set of Klubs and leaves the
    * rows of other ticked routes as they are (a committee's motion records no
    * Klub). Choosing a set ticks the route; unticking the route clears the set
-   * (`coherentMovers`). Beside a Ministerium or „Setzt EU-Recht um", which no
-   * Antrag carries, and under a value of „Entwurf", under which the Anträge
-   * are no rows of their own, it stands disabled with its reason
-   * (`moverUnavailable`) and keeps its value, as `TokenSelect` does; a value
-   * that cannot apply filters as „alle" and one line says why (`moverNote`).
-   * Only on the Bund's list.
+   * (`coherentMovers`). It is drawn only where the Initiativanträge can be
+   * rows of the view (`facetsStanding`). Beside a Ministerium or „Setzt
+   * EU-Recht um", which no Antrag carries, it stands disabled with its
+   * reason (`moverUnavailable`) and keeps its value, as `TokenSelect` does;
+   * a value that cannot apply filters as „alle" and one line says why
+   * (`moverNote`). Only on the Bund's list.
    */
-  const moverUnavailable = computed<string | null>(() => {
-    if (!bund.value) return null
-    const b = appliedView.value.begutachtung
-    return moverUnavailableFor({
-      ministry: ministry.value,
-      eu: eu.value,
-      lawsOnly: isLawNorm(chosenView.value.norm) ? null : FACETS_DE.reasons.lawsOnly,
-      begutachtungLabel: b ? FACETS_DE.begutachtung.options[b] : null,
-    })
-  })
-  /* A set applies where it stands and its route applies. */
+  const moverUnavailable = computed<string | null>(() => (bund.value ? moverUnavailableFor({ ministry: ministry.value, eu: eu.value }) : null))
+  /* A set applies where it stands and the Initiativanträge are rows. */
   const appliedMovers = computed(() =>
-    bund.value && eingebracht.value && !moverUnavailable.value && appliedView.value.weg.includes('initiativantrag') ? eingebracht.value : '')
+    bund.value && eingebracht.value && !moverUnavailable.value && antragRowsOf(appliedView.value) ? eingebracht.value : '')
   const moverNote = computed(() =>
     bund.value && eingebracht.value && moverUnavailable.value ? moverUnavailableNote(eingebracht.value, moverUnavailable.value) : null)
   /* The options: every set the period's Anträge record (all of them, before
@@ -1239,6 +1246,7 @@ export function useDraftList(filters: DraftFilters, sources: {
     moverUnavailable,
     appliedView,
     chosenView,
+    standing,
     applyingLaender,
     facetAnswers,
     facetNotes,

@@ -44,7 +44,8 @@ import {
   ohneUnreadCounts,
   ohneUnreadNoteDe,
   registerReachNote,
-  routeReasonsLineDe,
+  coherentStanding,
+  facetsStanding,
   routesOfMinisterialentwurf,
   sameDraftFilters,
   spanOptionsFor,
@@ -119,8 +120,10 @@ describe('draftFiltersFromQuery', () => {
       eu: 'umsetzung',
       begutachtung: 'ohne',
       thema: ['Bildung', 'Klima, Umwelt und Energie'],
-      eingebracht: 'GRÜNE,ÖVP',
+      // Under „Ohne Entwurf" the Initiativanträge are no rows of their own: the set drops.
+      eingebracht: '',
     })
+    expect(draftFiltersFromQuery({ weg: 'initiativantrag', eingebracht: 'ÖVP,GRÜNE' }).eingebracht).toBe('GRÜNE,ÖVP')
   })
 
   it('falls back rather than erroring on a hand-typed link', () => {
@@ -706,8 +709,16 @@ describe('„Art", „Entwurf" and the route (18.12.2026)', () => {
   const sbgOnly = { bund: false, landsApply: true, ohneLandsApply: true }
   const bgldOnly = { bund: false, landsApply: true, ohneLandsApply: false }
   const bundBgld = { bund: true, landsApply: true, ohneLandsApply: false }
-  const controls = (chosen: ArtView, o: { others?: boolean; landSelected?: boolean; s?: typeof bundOnly; a?: Parameters<typeof facetOptionReasonsFor>[1] } = {}) =>
-    facetControlsFor({ chosen, others: o.others ?? true, landSelected: o.landSelected ?? true, reasons: facetOptionReasonsFor(o.s ?? bundBgld, o.a ?? {}, chosen.begutachtung) })
+  const controls = (chosen: ArtView, o: { others?: boolean; landSelected?: boolean; s?: typeof bundOnly; a?: Parameters<typeof facetOptionReasonsFor>[1] } = {}) => {
+    const s = o.s ?? bundBgld
+    return facetControlsFor({
+      chosen,
+      others: o.others ?? true,
+      landSelected: o.landSelected ?? true,
+      standing: facetsStanding({ bund: s.bund, ohneLandsApply: s.ohneLandsApply, chosen }),
+      reasons: facetOptionReasonsFor(s, o.a ?? {}, chosen.begutachtung),
+    })
+  }
 
   describe('the controls', () => {
     it('offer one value per question, in the house form', () => {
@@ -715,7 +726,6 @@ describe('„Art", „Entwurf" and the route (18.12.2026)', () => {
       expect(c.norm.map((o) => o.label)).toEqual(['Alle Arten', 'Gesetze', 'Verordnungen', 'Staatsverträge', 'Andere'])
       expect(c.begutachtung.map((o) => o.label)).toEqual(['Mit und ohne Entwurf', 'Mit Entwurf', 'Ohne Entwurf', 'Ohne zugeordneten Entwurf'])
       expect(c.weg.map((o) => [o.label, o.pressed, o.disabled])).toEqual([['Regierungsvorlage', false, false], ['Initiativantrag', false, false], ['Ausschussantrag', false, false]])
-      expect(c.lawsOnly).toBeNull()
       // The legend reads as one line with „Eingebracht von", in the list's level.
       expect(FACETS_DE.weg.legend.bund).toBe('Im Nationalrat eingebracht als')
       expect(FACETS_DE.weg.legend.land).toBe('Im Landtag eingebracht als')
@@ -735,20 +745,40 @@ describe('„Art", „Entwurf" and the route (18.12.2026)', () => {
       expect(facetUnavailableNote('Ohne Entwurf', 'Nur für Gesetze des Bundes und Salzburgs feststellbar'))
         .toBe('„Ohne Entwurf“: nur für Gesetze des Bundes und Salzburgs feststellbar; die Liste ist deshalb nicht danach gefiltert.')
     })
-    it('stand „Entwurf" and the route down under a norm that is no law, with one reason', () => {
+    it('draw no control that cannot apply to the view\'s rows, and drop its value (maintainer, 18.12.2026)', () => {
+      // Under a norm that is no law: neither „Entwurf" nor the route nor „Eingebracht von".
       for (const norm of ['verordnung', 'andere', 'staatsvertrag'] as const) {
+        expect(facetsStanding({ bund: true, ohneLandsApply: false, chosen: V({ norm }) }), norm).toEqual({ begutachtung: false, weg: [], movers: false })
         const c = controls(V({ norm }))
-        expect(c.lawsOnly, norm).toBe('nur für Gesetze')
-        expect(c.weg.every((w) => w.disabled && w.reason === 'nur für Gesetze'), norm).toBe(true)
-        expect(routeReasonsLineDe(c, 'bund')).toBe('„Entwurf“ und „Im Nationalrat eingebracht als …“: nur für Gesetze.')
+        expect([c.begutachtung, c.weg], norm).toEqual([[], []])
       }
-      expect(controls(V({ norm: 'gesetz' })).lawsOnly).toBeNull()
+      // The Bund's list: every chip; „Eingebracht von" only where the Initiativanträge are rows.
+      expect(facetsStanding({ bund: true, ohneLandsApply: false, chosen: ALL_ARTS })).toEqual({ begutachtung: true, weg: ['regierungsvorlage', 'initiativantrag', 'ausschussantrag'], movers: true })
+      for (const begutachtung of ['mit', 'ohne', 'unzugeordnet'] as const) {
+        expect(facetsStanding({ bund: true, ohneLandsApply: false, chosen: V({ begutachtung }) }).movers, begutachtung).toBe(false)
+      }
+      // A list of the Länder: the route only under „Ohne Entwurf" with Salzburg, its two chips.
+      expect(facetsStanding({ bund: false, ohneLandsApply: true, chosen: ALL_ARTS }).weg).toEqual([])
+      expect(facetsStanding({ bund: false, ohneLandsApply: true, chosen: V({ begutachtung: 'ohne' }) }).weg).toEqual(['regierungsvorlage', 'initiativantrag'])
+      expect(facetsStanding({ bund: false, ohneLandsApply: false, chosen: V({ begutachtung: 'ohne' }) }).weg).toEqual([])
+      expect(facetsStanding({ bund: false, ohneLandsApply: true, chosen: V({ begutachtung: 'ohne' }) }).movers).toBe(false)
+      expect(controls(V({ begutachtung: 'ohne' }), { s: sbgOnly }).weg.map((w) => [w.value, w.disabled])).toEqual([['regierungsvorlage', false], ['initiativantrag', false]])
+      // The values of controls that do not stand drop.
+      const land = facetsStanding({ bund: false, ohneLandsApply: true, chosen: V({ weg: ['initiativantrag'] }) })
+      expect(coherentStanding(V({ weg: ['initiativantrag', 'ausschussantrag'] }), '', land).view).toEqual(ALL_ARTS)
+      const ohneSbg = facetsStanding({ bund: false, ohneLandsApply: true, chosen: V({ begutachtung: 'ohne', weg: ['ausschussantrag', 'initiativantrag'] }) })
+      expect(coherentStanding(V({ begutachtung: 'ohne', weg: ['initiativantrag', 'ausschussantrag'] }), '', ohneSbg).view).toEqual(V({ begutachtung: 'ohne', weg: ['initiativantrag'] }))
+      const mit = V({ begutachtung: 'mit', weg: ['initiativantrag'] })
+      expect(coherentStanding(mit, 'NEOS,ÖVP,SPÖ', facetsStanding({ bund: true, ohneLandsApply: false, chosen: mit })).movers).toBe('')
+      const ia = V({ weg: ['initiativantrag'] })
+      expect(coherentStanding(ia, 'NEOS,ÖVP,SPÖ', facetsStanding({ bund: true, ohneLandsApply: false, chosen: ia })).movers).toBe('NEOS,ÖVP,SPÖ')
     })
-    it('say the chips\' reasons as text under them, chips with one reason together', () => {
-      const land = controls(ALL_ARTS, { s: sbgOnly })
-      expect(land.weg.map((w) => w.reason)).toEqual(['nur mit „Ohne Entwurf“', 'nur mit „Ohne Entwurf“', 'nur für Gesetze des Bundes'])
-      expect(routeReasonsLineDe(land, 'land')).toBe('Regierungsvorlage und Initiativantrag: nur mit „Ohne Entwurf“. Ausschussantrag: nur für Gesetze des Bundes.')
-      expect(routeReasonsLineDe(controls(ALL_ARTS), 'bund')).toBeNull()
+    it('keep a chip that cannot apply for a reason of the data dashed, its reason for a screen reader', () => {
+      const c = controls(V({ begutachtung: 'mit', weg: ['initiativantrag'] }), { s: bundOnly, a: { gp: 'XX' } })
+      expect(c.weg.find((w) => w.value === 'initiativantrag')).toMatchObject({ disabled: true, pressed: true, reason: ANTRAG_ROUTE_UNAVAILABLE })
+      // Salzburg's „Ohne Entwurf" still being read and asked no more: its chips stand, dashed.
+      const waiting = controls(V({ begutachtung: 'ohne' }), { s: sbgOnly, a: { sbgLaws: { state: 'unavailable' } } })
+      expect(waiting.weg.map((w) => w.reason)).toEqual([null, null])
     })
   })
 

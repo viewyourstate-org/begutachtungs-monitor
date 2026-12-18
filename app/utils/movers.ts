@@ -19,7 +19,9 @@
  * is a property of the route „Initiativantrag": choosing a set ticks that
  * route, unticking it clears the set (`coherentMovers` in
  * `draftFilters.ts`), and a set narrows the Initiativanträge only — the rows
- * of other ticked routes stay. No count beside an option: a row of counts
+ * of other ticked routes stay. It is drawn only where the Initiativanträge
+ * can be rows of the view (`facetsStanding`: the Bund's list, a law norm,
+ * „Entwurf" all), and nowhere else. No count beside an option: a row of counts
  * per Klub side by side would be a figure per Klub without an official
  * yardstick (`docs/decisions/framing.md`). The list's own count line stays.
  *
@@ -69,15 +71,13 @@ export const MOVER_FILTER_DE = {
   /** The option that narrows nothing. */
   all: 'Eingebracht von: alle',
   /**
-   * The select stands disabled with these reasons where it cannot apply
-   * (`moverUnavailableFor`). `ministry` is the select „Ministerium"'s
-   * reason too, while a value of this one applies.
+   * The select stands disabled with these reasons where a value of another
+   * control blocks it (`moverUnavailableFor`). `ministry` is the select
+   * „Ministerium"'s reason too, while a value of this one applies.
    */
   reasons: {
     ministry: 'Anträge sind keinem Ministerium zugeordnet',
     eu: 'nicht mit „Setzt EU-Recht um“',
-    /** Under „Mit Entwurf", „Ohne Entwurf" or „Ohne zugeordneten Entwurf": the Initiativanträge are no rows of their own there. */
-    begutachtung: (label: string) => `nicht mit „${label}“`,
   },
 } as const
 
@@ -110,17 +110,14 @@ export function moverSelectFor(o: { chosen: MoverFilter; sets: readonly (readonl
 }
 
 /**
- * Why the select cannot apply, or null: a Ministerium or „Setzt EU-Recht
- * um" chosen, which no Antrag carries; and a value of „Entwurf" (by its
- * label), under which the Initiativanträge are no rows of their own — they
- * stand only where „Entwurf" holds all (`antragRowsOf`). Under a norm that
- * is no law the route itself stands disabled (`FACETS_DE.reasons.lawsOnly`).
+ * Why the select, where it stands, cannot apply, or null: the two values
+ * that block it, a Ministerium or „Setzt EU-Recht um", which no Antrag
+ * carries. Where the Initiativanträge are no rows of the view it is not
+ * drawn at all (`facetsStanding`).
  */
-export function moverUnavailableFor(o: { ministry: string; eu: string; lawsOnly: string | null; begutachtungLabel: string | null }): string | null {
+export function moverUnavailableFor(o: { ministry: string; eu: string }): string | null {
   if (o.ministry) return MOVER_FILTER_DE.reasons.ministry
-  if (o.eu) return MOVER_FILTER_DE.reasons.eu
-  if (o.lawsOnly) return o.lawsOnly
-  return o.begutachtungLabel ? MOVER_FILTER_DE.reasons.begutachtung(o.begutachtungLabel) : null
+  return o.eu ? MOVER_FILTER_DE.reasons.eu : null
 }
 
 /**

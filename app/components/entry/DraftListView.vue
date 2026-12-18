@@ -12,7 +12,6 @@ import {
   ROUTES,
   facetControlsFor,
   facetOptionReasonsFor,
-  routeReasonsLineDe,
   OHNE_MINISTRY_REASON,
   type FilterChipKey,
   type SortKey,
@@ -394,6 +393,7 @@ const {
   moverUnavailable,
   appliedView,
   chosenView,
+  standing,
   applyingLaender,
   facetAnswers,
   facetNotes,
@@ -520,12 +520,10 @@ const facetControls = computed(() => facetControlsFor({
   chosen: chosenView.value,
   others: othersInView.value,
   landSelected: landsApply.value,
+  standing: standing.value,
   reasons: facetOptionReasonsFor(facetSources.value, facetAnswers.value, appliedView.value.begutachtung),
 }))
-/* The chips' reasons as visible text under them: a chip's own reason is
- * read to a screen reader, but a sighted reader would have only its dashed
- * outline (`routeReasonsLineDe`). */
-const routeReasonsLine = computed(() => routeReasonsLineDe(facetControls.value, level.value))
+
 /* The Ressort select's reason where it cannot be used (`TokenSelect`).
  * Only on the Bund's list, so the Bund is always among its sources. Beside
  * a value of „Eingebracht von" the rows are Anträge, which carry none. */
@@ -919,9 +917,10 @@ const statementsSortNote = computed(() => {
                230 px of text at 14 px plus the select's 50 px of padding
                and border, measured 14.11.2026) — and the same 288 px is
                the whole line of a 320 px phone, where the panel stacks.
-               „Art" and „Entwurf" (18.12.2026) take 224 and 256 px, so the
-               Ministerium takes a line of its own beside them on a laptop,
-               and the route's chips with „Eingebracht von" the next. -->
+               Since 18.12.2026: „Zeitraum" 288 px, „Art" and „Entwurf"
+               sharing the rest of the first line (at least 176 px each, so
+               the three hold one line from 768 px); the route's line with
+               „Eingebracht von"; the Ministerium last, the whole line. -->
 
           <div
             id="filter-more-panel"
@@ -963,8 +962,9 @@ const statementsSortNote = computed(() => {
                  only while the view holds one or it is chosen; a value that
                  cannot apply stands disabled and names its reason after its
                  label (`facetControlsFor`), and a link that asks for it gets
-                 one note above the rows (`facetNotes`). -->
-            <div class="min-w-0 md:w-56 md:shrink-0">
+                 one note above the rows (`facetNotes`). On the first line with
+                 „Zeitraum" and „Entwurf": the three fix which rows exist. -->
+            <div class="min-w-0 md:min-w-44 md:flex-1">
               <label for="filter-norm" class="sr-only">{{ FACETS_DE.norm.label }}</label>
               <TokenSelect id="filter-norm" v-model="norm" block>
                 <TokenOption v-for="opt in facetControls.norm" :key="opt.value" :value="opt.value" :disabled="opt.disabled">
@@ -972,45 +972,35 @@ const statementsSortNote = computed(() => {
                 </TokenOption>
               </TokenSelect>
             </div>
-            <!-- „Entwurf": whether a draft went through a Begutachtung.
-                 Disabled as a whole under a norm that is no law. -->
-            <div class="min-w-0 md:w-64 md:shrink-0">
+            <!-- „Entwurf": whether a draft went through a Begutachtung. Not
+                 drawn under a norm that is no law, whose rows it asks nothing
+                 of (`facetsStanding`, maintainer 18.12.2026). -->
+            <div v-if="standing.begutachtung" class="min-w-0 md:min-w-44 md:flex-1">
               <label for="filter-begutachtung" class="sr-only">{{ FACETS_DE.begutachtung.label }}</label>
-              <TokenSelect id="filter-begutachtung" v-model="begutachtung" block :unavailable="facetControls.lawsOnly">
+              <TokenSelect id="filter-begutachtung" v-model="begutachtung" block>
                 <TokenOption v-for="opt in facetControls.begutachtung" :key="opt.value" :value="opt.value" :disabled="opt.disabled">
                   {{ opt.label }}
                 </TokenOption>
               </TokenSelect>
             </div>
-            <!-- The Ministerium takes the rest of the line; its names are the
-                 longest. The Bund's list only: a Land's draft has no
-                 Ministerium. Off under „Ohne Entwurf" (its rows carry none)
-                 and while a set of „Eingebracht von" applies. -->
-            <div v-if="bund" class="min-w-0 md:min-w-60 md:flex-1">
-              <label for="filter-ministry" class="sr-only">Ministerium</label>
-              <TokenSelect
-                id="filter-ministry"
-                v-model="ministry"
-                block
-                :unavailable="ministryUnavailable"
-              >
-                <TokenOption value="">Alle Ministerien</TokenOption>
-                <TokenOption v-for="m in ministries" :key="m.code" :value="m.code">
-                  {{ m.name || m.code }}
-                </TokenOption>
-              </TokenSelect>
-            </div>
             <!-- The route (18.12.2026): as what the text was brought into the
-                 Nationalrat or the Landtag, three tick chips in one labelled
-                 group, several meaning OR — the grammar of „Themen". Its
-                 label and „Eingebracht von" read as one line: „Im Nationalrat
-                 eingebracht als … Eingebracht von: …". A line of its own from
-                 `md` up; on a phone the chips wrap and the select takes the
-                 whole width. „Eingebracht von" (17.12.2026, Klubs only since
-                 18.12.2026, `app/utils/movers.ts`) is a property of the route
-                 „Initiativantrag": choosing a set ticks it. The Bund's list
-                 only. -->
+                 Nationalrat or the Landtag, tick chips in one labelled group,
+                 several meaning OR — the grammar of „Themen". A line of its
+                 own, „Eingebracht von" on it after the chips (wrapping under
+                 them where the width does not hold it), so the select reads
+                 as the route's: „Im Nationalrat eingebracht als …
+                 Eingebracht von: …". Drawn only where it can apply
+                 (`facetsStanding`): under a law norm, and on a list of the
+                 Länder only under „Ohne Entwurf" with Salzburg, its two
+                 chips. A chip that cannot apply for a reason of the data
+                 stands dashed and says it to a screen reader (`ToggleChip`).
+                 „Eingebracht von" (17.12.2026, Klubs only since 18.12.2026,
+                 `app/utils/movers.ts`): a property of the route
+                 „Initiativantrag", choosing a set ticks it; drawn only where
+                 the Initiativanträge can be rows (the Bund's list, „Entwurf"
+                 all). -->
             <div
+              v-if="facetControls.weg.length"
               role="group"
               aria-labelledby="filter-weg-label"
               class="flex min-w-0 flex-wrap items-center gap-2 md:basis-full"
@@ -1025,7 +1015,7 @@ const statementsSortNote = computed(() => {
               >
                 {{ c.label }}
               </ToggleChip>
-              <div v-if="bund" class="w-full min-w-0 sm:w-72">
+              <div v-if="standing.movers" class="w-full min-w-0 sm:w-64">
                 <label for="filter-eingebracht" class="sr-only">{{ MOVER_FILTER_DE.label }}</label>
                 <TokenSelect
                   id="filter-eingebracht"
@@ -1039,9 +1029,24 @@ const statementsSortNote = computed(() => {
                   </TokenOption>
                 </TokenSelect>
               </div>
-              <p v-if="routeReasonsLine" class="w-full text-sm text-ink-muted">
-                {{ routeReasonsLine }}
-              </p>
+            </div>
+            <!-- The Ministerium last, taking the line; its names are the
+                 longest. The Bund's list only: a Land's draft has no
+                 Ministerium. Dashed under „Ohne Entwurf" (its rows carry
+                 none) and while a set of „Eingebracht von" applies. -->
+            <div v-if="bund" class="min-w-0 md:basis-full">
+              <label for="filter-ministry" class="sr-only">Ministerium</label>
+              <TokenSelect
+                id="filter-ministry"
+                v-model="ministry"
+                block
+                :unavailable="ministryUnavailable"
+              >
+                <TokenOption value="">Alle Ministerien</TokenOption>
+                <TokenOption v-for="m in ministries" :key="m.code" :value="m.code">
+                  {{ m.name || m.code }}
+                </TokenOption>
+              </TokenSelect>
             </div>
           </div>
         </div>

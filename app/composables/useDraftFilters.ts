@@ -73,7 +73,7 @@ export interface DraftFilters {
   weg: Ref<RouteFilter[]>
   /** `?thema=A&thema=B` (03.12.2026, several): labels and `ohne`, in the menu's order; empty for none — filtered on the page, never sent (`DraftFilterValues.thema`). */
   thema: Ref<string[]>
-  /** „Eingebracht von" (`?eingebracht=`, 17.12.2026): filtered on the page, never sent; stands only while „Initiativantrag" is ticked (`coherentMovers`). */
+  /** „Eingebracht von" (`?eingebracht=`, 17.12.2026): filtered on the page, never sent; stands only where the Initiativanträge are rows of their own (`coherentMovers`). */
   eingebracht: Ref<string>
   query: ComputedRef<ReturnType<typeof draftApiQuery>>
   /**
@@ -203,8 +203,8 @@ export function useDraftFilters(sources: {
     if (begutachtung.value) begutachtung.value = ''
     if (weg.value.length) weg.value = []
   })
-  watch(weg, (w) => {
-    const kept = coherentMovers(eingebracht.value, w)
+  watch([norm, begutachtung, weg], ([n, b, w]) => {
+    const kept = coherentMovers(eingebracht.value, { norm: n, begutachtung: b, weg: w })
     if (kept !== eingebracht.value) eingebracht.value = kept
   })
 

@@ -122,16 +122,14 @@ export const FACETS_DE = {
     chip: 'Eingebracht als',
     options: { regierungsvorlage: 'Regierungsvorlage', initiativantrag: 'Initiativantrag', ausschussantrag: 'Ausschussantrag' } as Record<RouteFilter, string>,
   },
-  /** Why a value or a control cannot apply, in the short words a label carries after its name. */
+  /** Why a value cannot apply, in the short words a label carries after its name. */
   reasons: {
-    /** „Entwurf", the route and „Eingebracht von" under a norm that is no law. */
-    lawsOnly: 'nur für Gesetze',
     andere: 'nur für Entwürfe des Bundes',
     staatsvertrag: 'nur für den Bund',
     unzugeordnet: 'nur für Gesetze der Länder',
     /** The committee's motion on a list of the Länder. */
     ausschussantrag: 'nur für Gesetze des Bundes',
-    /** A Land's law carries its route only where „ohne Begutachtung" is evidenced (Salzburg): today's reach. */
+    /** A Land's law carries its route only where „ohne Begutachtung" is evidenced (Salzburg): today's reach. The chips stand only under it; this is their reason while „Ohne Entwurf" waits for its answer or failed. */
     landRoute: 'nur mit „Ohne Entwurf“',
     ohne: 'Nur für Gesetze des Bundes und Salzburgs feststellbar',
   },
@@ -979,63 +977,85 @@ function facetOption<V extends string>(value: V, label: string, reason: string |
 }
 
 /**
+ * Which controls stand (18.12.2026, maintainer's decision: „each view draws
+ * the select that fits its rows; a select that does not stand drops its
+ * value"). A control that cannot apply to the view's rows is not drawn —
+ * no dashed control, no line explaining it — and its value drops
+ * (`coherentStanding`):
+ *
+ *  - „Entwurf" and the route ask what only laws have: under a norm that is
+ *    no law neither stands;
+ *  - the route on a list of the Länder only where it can apply, today's
+ *    reach: under „Ohne Entwurf" where a Land with evidenced laws applies
+ *    (Salzburg), and then only the Regierungsvorlage and the
+ *    Initiativantrag (`LandLaw.route` knows no committee's motion);
+ *  - „Eingebracht von" only where the Initiativanträge can be rows of the
+ *    view: the Bund's list, a law norm, „Entwurf" all (`antragRowsOf`).
+ *
+ * A value that stands and still cannot apply for a reason of the data (a
+ * period the route table does not cover, chains missing, „Ohne Entwurf"
+ * not available) keeps its control, dashed with its reason
+ * (`facetControlsFor`).
+ */
+export interface FacetsStanding {
+  begutachtung: boolean
+  /** The route chips that stand, in their order; none: the group is not drawn. */
+  weg: readonly RouteFilter[]
+  movers: boolean
+}
+
+export function facetsStanding(o: { bund: boolean; ohneLandsApply: boolean; chosen: ArtView }): FacetsStanding {
+  const law = isLawNorm(o.chosen.norm)
+  const weg: readonly RouteFilter[] = !law
+    ? []
+    : o.bund ? ROUTES : o.chosen.begutachtung === 'ohne' && o.ohneLandsApply ? ['regierungsvorlage', 'initiativantrag'] : []
+  return { begutachtung: law, weg, movers: o.bund && law && o.chosen.begutachtung === '' }
+}
+
+/** The state without the values of controls that do not stand (`facetsStanding`). */
+export function coherentStanding(v: ArtView, movers: MoverFilter, standing: FacetsStanding): { view: ArtView; movers: MoverFilter } {
+  const view = coherentView({ ...v, begutachtung: standing.begutachtung ? v.begutachtung : '', weg: v.weg.filter((r) => standing.weg.includes(r)) })
+  return { view, movers: standing.movers ? coherentMovers(movers, view) : '' }
+}
+
+/**
  * The options of „Art" and „Entwurf" and the route's chips in the state
  * the list is in. Two values appear only where they can hold a row —
  * „Andere" while the view holds one (`others`), „Ohne zugeordneten
  * Entwurf" while a Land is selected — and always while chosen, so a link
- * never lands on a blank select. A value with a reason stands disabled and
- * names the reason after its label (15.11.2026): a disabled option gives no
- * tooltip a screen reader announces, and a greyed option without a word
- * read as a broken menu. Under a norm that is no law „Entwurf" and the route
- * stand disabled as a whole (`lawsOnly`).
+ * never lands on a blank select. An option with a reason stands disabled
+ * and names the reason after its label (15.11.2026): a disabled option
+ * gives no tooltip a screen reader announces, and a greyed option without a
+ * word read as a broken menu. A chip with a reason stands dashed and says
+ * it to a screen reader (`ToggleChip`). Only the chips that stand
+ * (`facetsStanding`).
  */
 export function facetControlsFor(o: {
   chosen: ArtView
   others: boolean
   landSelected: boolean
+  standing: FacetsStanding
   /** The short reasons (`facetOptionReasonsFor`). */
   reasons: FacetReasons
 }): {
   norm: FacetOption<NormFilter>[]
   begutachtung: FacetOption<BegutachtungFilter>[]
   weg: (FacetOption<RouteFilter> & { pressed: boolean; reason: string | null })[]
-  /** Why „Entwurf", the route and „Eingebracht von" cannot be used at all, or null. */
-  lawsOnly: string | null
 } {
   const N = FACETS_DE.norm.options
   const B = FACETS_DE.begutachtung.options
-  const lawsOnly = isLawNorm(o.chosen.norm) ? null : FACETS_DE.reasons.lawsOnly
   const norms = (['', 'gesetz', 'verordnung', 'staatsvertrag', 'andere'] as const)
     .filter((n) => n !== 'andere' || o.others || o.chosen.norm === 'andere')
   const begutachtungen = (['', 'mit', 'ohne', 'unzugeordnet'] as const)
     .filter((b) => b !== 'unzugeordnet' || o.landSelected || o.chosen.begutachtung === 'unzugeordnet')
   return {
     norm: norms.map((n) => facetOption(n, N[n], o.reasons.norm[n])),
-    begutachtung: begutachtungen.map((b) => facetOption(b, B[b], o.reasons.begutachtung[b])),
-    weg: ROUTES.map((r) => {
-      const reason = lawsOnly ?? o.reasons.weg[r] ?? null
+    begutachtung: o.standing.begutachtung ? begutachtungen.map((b) => facetOption(b, B[b], o.reasons.begutachtung[b])) : [],
+    weg: o.standing.weg.map((r) => {
+      const reason = o.reasons.weg[r] ?? null
       return { ...facetOption(r, FACETS_DE.weg.options[r], null), disabled: !!reason, pressed: o.chosen.weg.includes(r), reason }
     }),
-    lawsOnly,
   }
-}
-
-/**
- * The route's reasons as visible text under its chips (18.12.2026): a
- * disabled chip says its reason to a screen reader (`ToggleChip`), and a
- * sighted reader would have only its dashed outline. Chips with one reason
- * are named together; under a norm that is no law one line for „Entwurf"
- * and the route alike. Null where every chip can be used.
- */
-export function routeReasonsLineDe(
-  c: { weg: readonly { label: string; reason: string | null }[]; lawsOnly: string | null },
-  level: StationLevel,
-): string | null {
-  if (c.lawsOnly) return `„${FACETS_DE.begutachtung.label}“ und „${FACETS_DE.weg.legend[level]} …“: ${c.lawsOnly}.`
-  const byReason = new Map<string, string[]>()
-  for (const chip of c.weg) if (chip.reason) byReason.set(chip.reason, [...(byReason.get(chip.reason) ?? []), chip.label])
-  const parts = [...byReason].map(([reason, labels]) => `${listDe(labels)}: ${reason.charAt(0).toLowerCase()}${reason.slice(1)}.`)
-  return parts.length ? parts.join(' ') : null
 }
 
 /* The periods the route table covers, in words: „die XXVI. bis XXVIII. GP"
@@ -1245,9 +1265,13 @@ export function viewOfQuery(query: Record<string, unknown>): ArtView {
   return coherentView({ norm: parseNorm(query.norm), begutachtung: parseBegutachtung(query.begutachtung), weg: parseWeg(query.weg) })
 }
 
-/** „Eingebracht von" stands only while the route „Initiativantrag" is ticked; else it drops. */
-export function coherentMovers(movers: MoverFilter, weg: readonly RouteFilter[]): MoverFilter {
-  return weg.includes('initiativantrag') ? movers : ''
+/**
+ * „Eingebracht von" is a property of the route „Initiativantrag", and
+ * stands only where the Initiativanträge are rows of their own: the route
+ * ticked, a law norm, „Entwurf" all (`antragRowsOf`); else it drops.
+ */
+export function coherentMovers(movers: MoverFilter, v: ArtView): MoverFilter {
+  return antragRowsOf(v) ? movers : ''
 }
 
 function parseSort(v: unknown): SortKey {
@@ -1310,7 +1334,7 @@ export function draftFiltersFromQuery(
     reversed: firstQueryValue(query.reverse) === '1',
     eu: parseEu(query.eu),
     thema: topicsFromQuery(query.thema),
-    eingebracht: coherentMovers(parseMoverFilter(query[MOVERS_PARAM]), view.weg),
+    eingebracht: coherentMovers(parseMoverFilter(query[MOVERS_PARAM]), view),
   }
 }
 
@@ -1361,7 +1385,7 @@ export function draftUrlQuery(f: DraftFilterValues): Record<string, string | str
   }
   if (f.ministry) query.ministry = f.ministry
   if (f.thema.length) query.thema = f.thema.length === 1 ? f.thema[0]! : [...f.thema]
-  const movers = coherentMovers(f.eingebracht, view.weg)
+  const movers = coherentMovers(f.eingebracht, view)
   if (movers) query[MOVERS_PARAM] = movers
   if (f.q) query.q = f.q
   if (f.sort !== 'frist') query.sort = f.sort
