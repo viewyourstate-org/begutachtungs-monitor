@@ -2,7 +2,8 @@
  * The public summary of the day files (`/api/zugriffe`),
  * pure so a test can hold it to its sums.
  */
-import type { ZugriffeAbo, ZugriffeNachProgramm, ZugriffeNachQuelle, ZugriffePayload, ZugriffeProgramm, ZugriffeSeite, ZugriffeTag } from '#shared/types'
+import type { ZugriffeAbo, ZugriffeLand, ZugriffeNachProgramm, ZugriffeNachQuelle, ZugriffePayload, ZugriffeProgramm, ZugriffeSeite, ZugriffeTag } from '#shared/types'
+import { LAND_CODES } from '#shared/utils/laender'
 import { istProgrammAnbieter, istProgrammArt } from '#shared/utils/programme'
 import { KLASSEN, KLASSE_VORHER, type Klasse } from './klassen'
 import { ANDERES_MINISTERIUM } from './abos'
@@ -158,6 +159,13 @@ function nachProgramm(days: readonly Tagesstand[]): ZugriffeNachProgramm {
   return { seit: ganz[0]?.tag ?? null, zeilen }
 }
 
+/** Every Land, zeros included, most views first; a tie keeps `LAND_CODES` order. */
+function nachLand(counts: ReadonlyMap<string, number>): ZugriffeLand[] {
+  return LAND_CODES.map((land, i) => ({ land, aufrufe: counts.get(land)!, i }))
+    .sort((a, b) => b.aufrufe - a.aufrufe || a.i - b.i)
+    .map(({ land, aufrufe }) => ({ land, aufrufe }))
+}
+
 function sum(ns: readonly number[]): number {
   return ns.reduce((s, n) => s + n, 0)
 }
@@ -198,6 +206,7 @@ export function fasseZusammen(
   const tage: ZugriffeTag[] = []
   const hosts = new Map<string, number>()
   const klassen = new Map<string, number>(KLASSEN.map((k) => [k, 0]))
+  const laender = new Map<string, number>(LAND_CODES.map((l) => [l, 0]))
   const seit = sorted[0] ?? null
   for (let i = 0; seit !== null; i++) {
     const tag = utcTag(new Date(today.getTime() - i * DAY_MS))
@@ -211,9 +220,16 @@ export function fasseZusammen(
       const k = KLASSE_VORHER[stored] ?? stored
       if (klassen.has(k)) klassen.set(k, klassen.get(k)! + z.aufrufe)
     }
+    for (const [land, z] of Object.entries(d?.laender ?? {})) {
+      if (laender.has(land)) laender.set(land, laender.get(land)! + z.aufrufe)
+    }
   }
 
   const nachSeite = rangiere(KLASSEN.filter((k) => !FEED_KALENDER.has(k)), klassen)
+  // The Länder's draft pages again, by Land: rows under their class, not
+  // ranked beside it, so nothing is counted twice (18.12.2026, maintainer).
+  const entwurfLand = nachSeite.find((r) => r.klasse === 'entwurf-land')
+  if (entwurfLand) entwurfLand.laender = nachLand(laender)
   const nachAbo = rangiere(ABOS, klassen)
 
   // `andere` is a bucket, not a host: it is not ranked.

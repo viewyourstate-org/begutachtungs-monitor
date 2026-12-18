@@ -84,6 +84,11 @@ function aboName(row: ZugriffeAbo): string {
   return `${ABO_ART_NAME[row.art]}: ${wessen}`
 }
 
+/** A Land's name under „Entwürfe der Länder"; a code this release does not know, by its code. */
+function landName(code: string): string {
+  return LAND_NAME[code as keyof typeof LAND_NAME] ?? code
+}
+
 const MINISTERIEN_GAP = gapDe('unavailable', 'die Namen der Ministerien. Ihre Feeds und Kalender stehen deshalb mit der Abkürzung des Ministeriums da.')
 
 /**
@@ -105,6 +110,7 @@ const KLASSE_NAME: Record<string, string> = {
   // Counted since 10.12.2026: `/laender/alle` and each Land's list.
   'entwuerfe-laender': 'Listen der Entwürfe der Länder',
   'entwurf-bund': 'Entwürfe des Bundes',
+  // Split by Land below its row (`ZugriffeSeite.laender`, 18.12.2026).
   'entwurf-land': 'Entwürfe der Länder',
   // Counted on their own since 14.11.2026; before, under „Andere Seiten".
   'vorlage-bund': 'Vorlagen und Anträge ohne Entwurf',
@@ -270,19 +276,29 @@ const KLASSE_ENTFALLEN = new Set(['so-funktionierts', 'eu-wege'])
                 </tr>
               </thead>
               <tbody :class="TABLE_BODY" class="text-ink">
-                <tr
-                  v-for="row in tabelle.liste.shown.value"
-                  :key="row.klasse"
-                  :class="KLASSE_ENTFALLEN.has(row.klasse) && 'text-ink-muted'"
-                >
-                  <th scope="row" :class="TD" class="text-left font-normal">
-                    {{ KLASSE_NAME[row.klasse] ?? row.klasse }}<span
-                      v-if="KLASSE_ENTFALLEN.has(row.klasse)"
-                      class="sr-only"
-                    > (gibt es nicht mehr)</span>
-                  </th>
-                  <td :class="TD" class="text-right">{{ formatNumberDe(row.aufrufe) }}</td>
-                </tr>
+                <template v-for="row in tabelle.liste.shown.value" :key="row.klasse">
+                  <tr :class="KLASSE_ENTFALLEN.has(row.klasse) && 'text-ink-muted'">
+                    <th scope="row" :class="TD" class="text-left font-normal">
+                      {{ KLASSE_NAME[row.klasse] ?? row.klasse }}<span
+                        v-if="KLASSE_ENTFALLEN.has(row.klasse)"
+                        class="sr-only"
+                      > (gibt es nicht mehr)</span>
+                    </th>
+                    <td :class="TD" class="text-right">{{ formatNumberDe(row.aufrufe) }}</td>
+                  </tr>
+                  <!--
+                    The row's views again by Land, indented under it and in
+                    the secondary grey: parts of the row above, not pages
+                    ranked beside it, so the pager counts the group as one
+                    (18.12.2026, maintainer).
+                  -->
+                  <tr v-for="teil in row.laender ?? []" :key="`${row.klasse}/${teil.land}`" class="text-ink-secondary">
+                    <th scope="row" :class="TD" class="pl-8 text-left font-normal">
+                      <span class="sr-only">davon </span>{{ landName(teil.land) }}
+                    </th>
+                    <td :class="TD" class="text-right">{{ formatNumberDe(teil.aufrufe) }}</td>
+                  </tr>
+                </template>
               </tbody>
             </table>
             <ListMore

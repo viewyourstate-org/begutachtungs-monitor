@@ -42,7 +42,7 @@ describe('fasseZusammen', () => {
       'entwurf-bund', 'entwurf-land', 'start', 'ebene-eu', 'ebene-bund', 'ebene-laender', 'entwuerfe', 'entwuerfe-laender', 'vorlage-bund', 'grundsatzgesetz', 'landesgesetz', 'anliegen', 'anliegen-gegenstand', 'eu-recht', 'eu-vorhaben', 'eu-anliegen', 'eu-initiative', 'eu-vorschlag', 'eu-buergerinitiative', 'wege', 'eu-wege', 'datenlage', 'genauigkeit', 'zahlen', 'rechtslage', 'daten', 'quellen', 'suche', 'abonnieren', 'so-funktionierts',
       'ueber', 'impressum', 'datenschutz', 'zugriffe', 'feedback', 'sonstige',
     ])
-    expect(s.nachSeite.filter((r) => r.aufrufe)).toEqual([
+    expect(s.nachSeite.filter((r) => r.aufrufe)).toMatchObject([
       { klasse: 'entwurf-bund', aufrufe: 1 }, { klasse: 'entwurf-land', aufrufe: 1 },
     ])
     expect(s.nachAbo).toEqual([
@@ -107,5 +107,28 @@ describe('fasseZusammen', () => {
     expect(s.tage).toHaveLength(60)
     expect(s.tage.at(-1)).toEqual({ tag: '2026-09-01', seiten: 1, feedKalender: 0, bots: 0 })
     expect(s.tage.slice(1, -1).every((r) => r.seiten === 0)).toBe(true)
+  })
+
+  it('splits the Länder\'s draft pages by Land under their row, adding up to it, readers only', () => {
+    const d1 = tag('2026-12-01')
+    erfasse(d1, { klasse: 'entwurf-land', land: 't', programm: null, herkunft: null })
+    erfasse(d1, { klasse: 'entwurf-land', land: 'w', programm: null, herkunft: null })
+    erfasse(d1, { klasse: 'entwurf-land', land: 'w', programm: 'sonstige', herkunft: null })
+    const d2 = tag('2026-12-02')
+    erfasse(d2, { klasse: 'entwurf-land', land: 't', programm: null, herkunft: null })
+    // The first day is left out here too.
+    const first = start('2026-11-30')
+    erfasse(first, { klasse: 'entwurf-land', land: 'bgld', programm: null, herkunft: null })
+    const s = fasseZusammen([first, d1, d2], new Date('2026-12-02T15:00:00Z'), new Map())
+    const row = s.nachSeite.find((r) => r.klasse === 'entwurf-land')!
+    expect(row.aufrufe).toBe(3)
+    // Every Land, most first, ties in LAND_CODES order.
+    expect(row.laender).toEqual([
+      { land: 't', aufrufe: 2 }, { land: 'w', aufrufe: 1 },
+      ...['bgld', 'ktn', 'noe', 'ooe', 'sbg', 'stmk', 'vbg'].map((land) => ({ land, aufrufe: 0 })),
+    ])
+    expect(row.laender!.reduce((n, l) => n + l.aufrufe, 0)).toBe(row.aufrufe)
+    // No other row is split.
+    expect(s.nachSeite.filter((r) => r.laender).map((r) => r.klasse)).toEqual(['entwurf-land'])
   })
 })

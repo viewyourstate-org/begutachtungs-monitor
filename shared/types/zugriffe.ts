@@ -24,6 +24,18 @@ export interface ZugriffeTag {
 export interface ZugriffeSeite {
   klasse: string
   aufrufe: number
+  /**
+   * Only on `entwurf-land`: the same requests by Land (18.12.2026), every
+   * Land, most first. They add up to `aufrufe`: the day file counts both in
+   * one step (`erfasse`).
+   */
+  laender?: ZugriffeLand[]
+}
+
+export interface ZugriffeLand {
+  /** A Land's code (`LAND_CODES`). */
+  land: string
+  aufrufe: number
 }
 
 export interface ZugriffeHerkunft {
