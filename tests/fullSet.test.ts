@@ -57,13 +57,13 @@ const DRAFTS: RisConsultationKind[] = ['gesetz', 'verordnung', 'unbestimmt']
  * came as an Initiativantrag, with that Antrag's Klubs of the set, of
  * another set, or not known; and 2/ME's stated successor beside its Vorlage. */
 const ME = [
-  { active: false, chain: null },
-  { active: false, chain: { rvCitation: '5 d.B.' } },
-  { active: false, chain: { rvCitation: null, motionCitation: '30/A', motionClubs: ['NEOS', 'ÖVP', 'SPÖ'] } },
-  { active: false, chain: { rvCitation: null, motionCitation: '684 d.B.', motionRoute: 'ausschussantrag' as const } },
-  { active: false, chain: { rvCitation: null, motionCitation: '31/A', motionClubs: ['FPÖ'] } },
-  { active: false, chain: { rvCitation: null, motionCitation: '32/A', motionClubs: null } },
-  { active: false, chain: { rvCitation: '80 d.B.', motionCitation: '416/A', motionClubs: ['NEOS', 'ÖVP', 'SPÖ'] } },
+  { active: false, ministryCode: 'BMJ', chain: null },
+  { active: false, ministryCode: 'BMF', chain: { rvCitation: '5 d.B.' } },
+  { active: false, ministryCode: 'BMF', chain: { rvCitation: null, motionCitation: '30/A', motionClubs: ['NEOS', 'ÖVP', 'SPÖ'] } },
+  { active: false, ministryCode: 'BMK', chain: { rvCitation: null, motionCitation: '684 d.B.', motionRoute: 'ausschussantrag' as const } },
+  { active: false, ministryCode: 'BMI', chain: { rvCitation: null, motionCitation: '31/A', motionClubs: ['FPÖ'] } },
+  { active: false, ministryCode: 'BMF', chain: { rvCitation: null, motionCitation: '32/A', motionClubs: null } },
+  { active: false, ministryCode: 'BMJ', chain: { rvCitation: '80 d.B.', motionCitation: '416/A', motionClubs: ['NEOS', 'ÖVP', 'SPÖ'] } },
 ]
 const VORLAGEN: Pick<OpenVorlage, 'kind' | 'consultation'>[] = (['regierungsvorlage', 'ausschussantrag', 'bundesratsantrag'] as const).flatMap((kind) =>
   (['none', 'committee', 'unknown'] as const).map((c) => ({ kind, consultation: { kind: c } }) as Pick<OpenVorlage, 'kind' | 'consultation'>))
@@ -77,8 +77,18 @@ const TREATIES = ['pending', 'promulgated']
 
 type Status = 'all' | 'open' | 'closed'
 
-/** The row keys a view holds, by the production predicates; the other filters (topic, station, search) cut every view alike. */
-function keysOf(v: ArtView, status: Status, movers: string, anträgeThere = true): string[] {
+/**
+ * The row keys a view holds, by the production predicates; the other
+ * filters (topic, station, search) cut every view alike. A Ministerium
+ * keeps the drafts it sent and nothing that carries none — the RIS records
+ * of the fixture, the Vorlagen, laws, Anträge and treaties — as
+ * `useDraftList` does; since 18.12.2026 it applies beside a set of Klubs.
+ */
+function keysOf(v: ArtView, status: Status, movers: string, anträgeThere = true, ministry = ''): string[] {
+  if (ministry) {
+    const appliedMovers = moversApplyTo(v) ? movers : ''
+    return ME.flatMap((d, i) => (d.ministryCode === ministry && viewAdmitsMinisterialentwurf(v, d, appliedMovers) ? [`me-${i}`] : []))
+  }
   // Kept out by the period's drafts, never by those in view (`meNamingAntraege`).
   const items = antraegeAtStations(ANSWER, [], 'all', ME as unknown as DraftSummary[])
   const join = joinAntragLaws(anträgeThere ? items : null, [...WITHOUT_DRAFT, ...OTHERS])
@@ -122,7 +132,9 @@ describe('every control only narrows (18.12.2026)', () => {
         for (const movers of ['', 'NEOS,ÖVP,SPÖ', 'FPÖ']) {
           for (const there of [true, false]) {
             const base = there ? all : new Set(keysOf(ALL_ARTS, status, '', false))
-            for (const key of keysOf(v, status, movers, there)) expect(base.has(key), `${JSON.stringify(v)} ${status} ${movers} ${there}: ${key}`).toBe(true)
+            for (const ministry of ['', 'BMF', 'BMJ']) {
+              for (const key of keysOf(v, status, movers, there, ministry)) expect(base.has(key), `${JSON.stringify(v)} ${status} ${movers} ${there} ${ministry}: ${key}`).toBe(true)
+            }
           }
         }
       }
@@ -156,6 +168,10 @@ describe('a Ministerialentwurf whose text came as an Initiativantrag (18.12.2026
     expect(under('')).toEqual(['me-2', 'me-4', 'me-5', 'me-6'])
     expect(under('NEOS,ÖVP,SPÖ')).toEqual(['me-2', 'me-6'])
     expect(under('FPÖ')).toEqual(['me-4'])
+  })
+  it('narrows with a Ministerium beside a set, as any two filters (18.12.2026)', () => {
+    expect(keysOf(ia, 'all', 'NEOS,ÖVP,SPÖ', true, 'BMF')).toEqual(['me-2'])
+    expect(keysOf(ia, 'all', 'FPÖ', true, 'BMF')).toEqual([])
   })
   it('stands by another ticked route of its own whatever the set', () => {
     const v: ArtView = { ...ALL_ARTS, weg: ['regierungsvorlage', 'initiativantrag'] }

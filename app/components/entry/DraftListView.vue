@@ -394,9 +394,7 @@ const list = useDraftList(filters, { bund, laender: chosenLaender })
 const {
   antragNotes,
   appliedMovers,
-  moverNote,
   moverOptions,
-  moverUnavailable,
   appliedView,
   chosenView,
   standing,
@@ -532,9 +530,9 @@ const facetControls = computed(() => facetControlsFor({
 
 /* The Ressort select's reason where it cannot be used (`TokenSelect`).
  * Only on the Bund's list, so the Bund is always among its sources. Beside
- * a value of „Eingebracht von" the rows are Anträge, which carry none. */
-const ministryUnavailable = computed(() =>
-  ohneApplied.value ? OHNE_MINISTRY_REASON : appliedMovers.value ? MOVER_FILTER_DE.reasons.ministry : null)
+ * a value of „Eingebracht von" it applies (18.12.2026): a draft whose text
+ * came as an Antrag carries a Ministerium and Klubs. */
+const ministryUnavailable = computed(() => (ohneApplied.value ? OHNE_MINISTRY_REASON : null))
 /* The tick boxes „Themen" (03.12.2026, `TopicChips`): the period's topics
  * from the Ministerialentwürfe and, since 15.12.2026, those the open
  * Vorlagen and the Initiativanträge add (`topicMenu`), „Noch ohne Thema" last while one is
@@ -1016,7 +1014,6 @@ const statementsSortNote = computed(() => {
                     id="filter-eingebracht"
                     :model-value="eingebracht"
                     block
-                    :unavailable="moverUnavailable"
                     @update:model-value="chooseMovers"
                   >
                     <TokenOption v-for="opt in moverOptions" :key="opt.value" :value="opt.value">
@@ -1140,10 +1137,6 @@ const statementsSortNote = computed(() => {
              cannot apply here: one note each (`appliedViewOf`). -->
         <p v-for="note in facetNotes" :key="note" class="text-sm text-ink-muted">
           {{ note }}
-        </p>
-        <!-- A value of „Eingebracht von" a link asked for that cannot apply here. -->
-        <p v-if="moverNote" class="text-sm text-ink-muted">
-          {{ moverNote }}
         </p>
         <p v-if="carriedOverFrom" class="text-sm text-ink-muted">
           Darunter Entwürfe der {{ carriedOverFrom }}. Gesetzgebungsperiode, deren

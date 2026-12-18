@@ -70,15 +70,6 @@ export const MOVER_FILTER_DE = {
   label: 'Eingebracht von',
   /** The option that narrows nothing. */
   all: 'Eingebracht von: alle',
-  /**
-   * The select stands disabled with these reasons where a value of another
-   * control blocks it (`moverUnavailableFor`). `ministry` is the select
-   * „Ministerium"'s reason too, while a value of this one applies.
-   */
-  reasons: {
-    ministry: 'Anträge sind keinem Ministerium zugeordnet',
-    eu: 'nicht mit „Setzt EU-Recht um“',
-  },
 } as const
 
 /** A value's label, as its option and its chip say it: its Klubs. */
@@ -107,25 +98,6 @@ export function moverSelectFor(o: { chosen: MoverFilter; sets: readonly (readonl
   if (o.chosen) sets.add(o.chosen)
   const bySet = [...sets].sort((a, b) => klubsDe(a.split(',')).localeCompare(klubsDe(b.split(',')), 'de'))
   return ['', ...bySet].map((value) => ({ value, label: moverLabelDe(value) }))
-}
-
-/**
- * Why the select, where it stands, cannot apply, or null: the two values
- * that block it, a Ministerium or „Setzt EU-Recht um", which no Antrag
- * carries. Where the Initiativanträge are no rows of the view it is not
- * drawn at all (`facetsStanding`).
- */
-export function moverUnavailableFor(o: { ministry: string; eu: string }): string | null {
-  if (o.ministry) return MOVER_FILTER_DE.reasons.ministry
-  return o.eu ? MOVER_FILTER_DE.reasons.eu : null
-}
-
-/**
- * The one line a value that does not apply gets: which, why, and that the
- * list is not cut by it (`facetUnavailableNote`'s form).
- */
-export function moverUnavailableNote(f: MoverFilter, reason: string): string {
-  return `„${moverLabelDe(f)}“: ${reason}; die Liste ist deshalb nicht danach gefiltert.`
 }
 
 /** An Initiativantrag's row: its movers' Klubs by their act, or nothing where they could not be read (`antragMoversGapDe`). */

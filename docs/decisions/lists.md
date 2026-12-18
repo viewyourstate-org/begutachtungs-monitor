@@ -506,10 +506,9 @@ filters and spans, the homepage and the site search. What an entry holds, and th
   not finished, „Ohne Entwurf" not answered; a route then stands disabled
   among the tick boxes and names its short reason after its label,
   „Initiativantrag – nur für die XXVI. bis XXVIII. GP erfasst", the rule
-  for options), and two values
-  that block each other: „Eingebracht von" beside a Ministerium or „Setzt
-  EU-Recht um", and „Ministerium" under „Ohne Entwurf" or a set of
-  „Eingebracht von".
+  for options), and „Ministerium" under „Ohne Entwurf", whose rows carry
+  none. „Eingebracht von" and „Ministerium" or „Setzt EU-Recht um" no
+  longer block each other (18.12.2026, below).
 - **The panel's order:** „Zeitraum", „Art" and „Entwurf" on the first
   line, the three that fix which rows exist; then the pair „Eingebracht
   als: …" · „Eingebracht von: …", the route's button with the Klub select
@@ -644,10 +643,15 @@ filters and spans, the homepage and the site search. What an entry holds, and th
     draft whose text came as an Antrag counts as that Antrag (above). It is not drawn under „Mit Entwurf",
     „Ohne zugeordneten Entwurf" or a norm that is no law, where no row
     carries Klubs (under „Ohne Entwurf" it stands since 18.12.2026: the laws
-    that came as an Antrag are their Anträge' rows there), and stands disabled only beside a Ministerium or
-    „Setzt EU-Recht um", which no Antrag carries; „Ministerium" stands
-    disabled while a set applies („Anträge sind keinem Ministerium
-    zugeordnet"). No other rule ties it to another control. The
+    that came as an Antrag are their Anträge' rows there). Beside a
+    Ministerium or „Setzt EU-Recht um" it applies too, and they narrow
+    together as any two filters (maintainer, 18.12.2026): the drafts whose
+    text came as an Antrag carry a Ministerium, an EU fact and Klubs
+    (91/ME: BMF, and NEOS, ÖVP und SPÖ), so the combination has a true
+    answer — that Ministerium's drafts whose Antrag those Klubs moved — and
+    one that matches nothing shows the list's ordinary empty state. An
+    Antrag's own row carries no Ministerium and no EU fact and steps back
+    under either. No other rule ties it to another control. The
     full text does not run under a set: the Anträge are not in RIS.
   - **The governing Klubs are `/bund`'s alone** (`shared/utils/governingKlubs.ts`,
     from the Bundeskanzleramt's „Regierungen seit 1945", read 17.12.2026):
@@ -1054,6 +1058,17 @@ filters and spans, the homepage and the site search. What an entry holds, and th
     may show the groups' counts as links, with Enter opening the page.
 
 ## Rejected alternatives
+
+- **„Eingebracht von" and „Ministerium" or „Setzt EU-Recht um" blocking
+  each other** (17. to 18.12.2026). Beside a Ministerium or the EU value
+  the Klub select stood dashed („Anträge sind keinem Ministerium
+  zugeordnet", „nicht mit „Setzt EU-Recht um“"), a set from a link
+  filtered nothing and one line said so, and under a set „Ministerium"
+  stood dashed. It held while no row carried both a Ministerium and
+  Klubs, so both together were always empty. Since the drafts that came as
+  an Antrag carry their Antrag's Klubs, the combination has a true answer,
+  and the maintainer wants each filter usable alone and together, with no
+  dashed control between the two.
 
 - **Under a set of „Eingebracht von", the Antrag in place of the draft
   whose text it carried** (18.12.2026, morning, to the same evening): the

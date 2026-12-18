@@ -92,7 +92,7 @@ import {
 } from '~/utils/draftFilters'
 import { antragRouteCitation } from '#shared/utils/motionPath'
 import { matchesQuery } from '#shared/utils/textMatch'
-import { antragMoversGapDe, moverAdmitsAntrag, moverSelectFor, moverUnavailableFor, moverUnavailableNote } from '~/utils/movers'
+import { antragMoversGapDe, moverAdmitsAntrag, moverSelectFor } from '~/utils/movers'
 import { antragHaystack, federalLawHaystack, openVorlageHaystack, treatyHaystack } from '#shared/utils/searchHaystack'
 import { TOPIC_NONE, topicMatches } from '#shared/utils/topics'
 import { TOPIC_DE, TOPIC_SCOPE_DE, topicMenuOf, topicScopeApplies, topicUnknownDe, topicUntaggedDe } from '~/utils/topics'
@@ -668,17 +668,13 @@ export function useDraftList(filters: DraftFilters, sources: {
    * Klub). Choosing a set ticks the route; unticking the route clears the set
    * (`coherentMovers`). It is drawn only where the Initiativanträge can be
    * rows of the view (`facetsStanding`). Beside a Ministerium or „Setzt
-   * EU-Recht um", which no Antrag carries, it stands disabled with its
-   * reason (`moverUnavailable`) and keeps its value, as `TokenSelect` does;
-   * a value that cannot apply filters as „alle" and one line says why
-   * (`moverNote`). Only on the Bund's list.
+   * EU-Recht um" it applies as well, since 18.12.2026: the drafts whose
+   * text came as an Antrag carry both (91/ME: BMF, and NEOS, ÖVP und SPÖ),
+   * so the two narrow together like any two filters. Only on the Bund's list.
    */
-  const moverUnavailable = computed<string | null>(() => (bund.value ? moverUnavailableFor({ ministry: ministry.value, eu: eu.value }) : null))
   /* A set applies where it stands and the Initiativanträge are rows. */
   const appliedMovers = computed(() =>
-    bund.value && eingebracht.value && !moverUnavailable.value && moversApplyTo(appliedView.value) ? eingebracht.value : '')
-  const moverNote = computed(() =>
-    bund.value && eingebracht.value && moverUnavailable.value ? moverUnavailableNote(eingebracht.value, moverUnavailable.value) : null)
+    bund.value && eingebracht.value && moversApplyTo(appliedView.value) ? eingebracht.value : '')
   /* The options: every set the period's Anträge record (all of them, before
    * any filter: the menu is the period's, as the topics'), as they arrive. */
   const moverOptions = computed(() => moverSelectFor({
@@ -1017,9 +1013,9 @@ export function useDraftList(filters: DraftFilters, sources: {
     .filter((d) => viewAdmitsMinisterialentwurf(appliedView.value, d) && inSpan(meRow(d))), !topicsMissing.value)
     .map(() => ({ moverClubs: null })))
   const antragNotes = computed(() => {
-    if (!antraegeInView.value) return []
-    const unread = bund.value && !moverUnavailable.value ? antragMoversGapDe([...underThema(antragItemsUnmovedAt(stations.value, meNamingAntraege.value)), ...meMoversUnread.value]) : null
-    return [...antragGapNotes(antraegeData.value), ...(unread ? [unread] : [])]
+    const anträge = antraegeInView.value ? underThema(antragItemsUnmovedAt(stations.value, meNamingAntraege.value)) : []
+    const unread = bund.value && standing.value.movers ? antragMoversGapDe([...anträge, ...meMoversUnread.value]) : null
+    return [...(antraegeInView.value ? antragGapNotes(antraegeData.value) : []), ...(unread ? [unread] : [])]
   })
 
   /* The treaties (in the default list and under „Staatsverträge"), under the other controls as far as
@@ -1318,9 +1314,7 @@ export function useDraftList(filters: DraftFilters, sources: {
     ready,
     antragNotes,
     appliedMovers,
-    moverNote,
     moverOptions,
-    moverUnavailable,
     appliedView,
     chosenView,
     standing,
