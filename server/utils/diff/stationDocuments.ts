@@ -5,7 +5,7 @@
  * Named apart from `shared/utils/lawStations.ts`, which holds the station
  * vocabulary both runtimes share; this one resolves the documents.
  */
-import type { DraftDocument, LawStationId, ProcedureItemType, TreatyKind } from '#shared/types'
+import type { DraftDocument, LawStationId, ProcedureItemKind, ProcedureItemType, TreatyKind } from '#shared/types'
 import { gapDe } from '#shared/utils/gaps'
 import { meTextTitleRank, unlistedVersionsDe, type FirstTextName } from '#shared/utils/lawStations'
 import { mapDocuments, mapTextEvolution, type RawDocumentGroup } from '../parliament/detailJson'
@@ -176,6 +176,23 @@ export const MISSING_STATION_REASON: Record<LawStationId, string> = {
   bgbl: 'Dieser Entwurf ist bisher nicht als Gesetz kundgemacht worden.',
 }
 
+/*
+ * The item a comparison stands on, as the sentence of a missing Kundmachung
+ * names it (18.12.2026): „Dieser Entwurf" stood on the page of an
+ * Initiativantrag, a Regierungsvorlage without a draft and a committee's
+ * motion too (1203/A XXVIII). The words are the item page's subject
+ * (`ITEM_KIND_DE` in `app/utils/itemKind.ts`: „Den Antrag", „Den
+ * Ausschussantrag", „Den Gesetzesantrag", „Die Regierungsvorlage"). A treaty
+ * is kundgemacht, never „als Gesetz".
+ */
+const BGBL_MISSING_DE: Readonly<Record<ProcedureItemKind, string>> = {
+  regierungsvorlage: 'Diese Regierungsvorlage ist bisher nicht als Gesetz kundgemacht worden.',
+  initiativantrag: 'Dieser Antrag ist bisher nicht als Gesetz kundgemacht worden.',
+  ausschussantrag: 'Dieser Ausschussantrag ist bisher nicht als Gesetz kundgemacht worden.',
+  bundesratsantrag: 'Dieser Gesetzesantrag ist bisher nicht als Gesetz kundgemacht worden.',
+  staatsvertrag: 'Dieser Staatsvertrag ist bisher nicht kundgemacht worden.',
+}
+
 /**
  * Why a motion of the Bundesrat whose text stands only in its „Gesetzesantrag"
  * or „Antrag" is not compared: our choice, for every such motion.
@@ -215,6 +232,8 @@ export function missingStationReason(
    * does, or on a draft's record.
    */
   unlistedSubject: string | null = null,
+  /** The item the page is of; null for a Ministerialentwurf, whose sentence says „Entwurf". */
+  itemKind: ProcedureItemKind | null = null,
 ): string {
   if ((id === 'ausschuss' || id === 'plenum') && unlistedSubject) return unlistedVersionsDe(unlistedSubject)
   // The first text of a committee's or the Bundesrat's motion (14.11.2026).
@@ -250,5 +269,6 @@ export function missingStationReason(
   if (id === 'bgbl' && promulgatedAs) {
     return gapDe('notPublished', `Kundgemacht als ${promulgatedAs}; den Text bietet das RIS noch nicht an.`)
   }
+  if (id === 'bgbl' && itemKind) return BGBL_MISSING_DE[itemKind]
   return MISSING_STATION_REASON[id]
 }

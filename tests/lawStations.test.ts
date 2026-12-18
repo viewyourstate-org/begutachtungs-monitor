@@ -228,6 +228,17 @@ describe('missingStationReason', () => {
     expect(reason).not.toMatch(/nicht als Gesetz kundgemacht/)
     expect(reason).toMatch(/^Nicht veröffentlicht: Kundgemacht als BGBl\. I Nr\. 5\/2026/)
   })
+
+  /* 1203/A XXVIII (18.12.2026): „Dieser Entwurf" stood on an Antrag's page. */
+  it('names the item a missing Kundmachung stands on, „Entwurf" on a draft\'s page only', () => {
+    expect(missingStationReason('bgbl', true)).toBe('Dieser Entwurf ist bisher nicht als Gesetz kundgemacht worden.')
+    expect(missingStationReason('bgbl', true, null, null, false, null, null, 'initiativantrag')).toBe('Dieser Antrag ist bisher nicht als Gesetz kundgemacht worden.')
+    expect(missingStationReason('bgbl', true, null, null, false, null, null, 'regierungsvorlage')).toBe('Diese Regierungsvorlage ist bisher nicht als Gesetz kundgemacht worden.')
+    expect(missingStationReason('bgbl', true, null, null, false, null, null, 'ausschussantrag')).toBe('Dieser Ausschussantrag ist bisher nicht als Gesetz kundgemacht worden.')
+    expect(missingStationReason('bgbl', true, null, null, false, null, null, 'bundesratsantrag')).toBe('Dieser Gesetzesantrag ist bisher nicht als Gesetz kundgemacht worden.')
+    // A Kundmachung the item names still wins over its kind.
+    expect(missingStationReason('bgbl', true, 'BGBl. I Nr. 5/2026', null, false, null, null, 'initiativantrag')).toMatch(/^Nicht veröffentlicht: Kundgemacht als/)
+  })
 })
 
 describe('lawDiffScopeOf and lawDiffSteps', () => {

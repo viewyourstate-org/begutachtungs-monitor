@@ -265,11 +265,13 @@ const readLawDiff = defineCachedFunction(
     // once the law is promulgated — before, a list not yet there is no
     // evidence either way. A draft's record keeps the plain sentence until
     // its own list is measured.
-    const unlistedSubject = !isMe && promulgatedAs !== null && !textVersionsListed(content)
-      ? unlistedSubjectDe(pageKindOf(root.ityp as 'I' | 'A', content.doktyp))
+    // The item the page is of, for the gap sentences that name it: none on a draft's page.
+    const itemKind = isMe ? null : pageKindOf(root.ityp === 'A' ? 'A' : 'I', content.doktyp)
+    const unlistedSubject = itemKind && promulgatedAs !== null && !textVersionsListed(content)
+      ? unlistedSubjectDe(itemKind)
       : null
     for (const id of [to, from]) {
-      if (!found.has(id)) return answer(missingStationReason(id, rvLinked, promulgatedAs, first, first?.kind === 'bundesratsantrag' && motionTextOf(content) !== null, rvTreaty, unlistedSubject))
+      if (!found.has(id)) return answer(missingStationReason(id, rvLinked, promulgatedAs, first, first?.kind === 'bundesratsantrag' && motionTextOf(content) !== null, rvTreaty, unlistedSubject, itemKind))
     }
     if (!comparable(from)) {
       // A text only as PDF is „Nicht im Monitor" (22.11.2026; „Nicht lesbar"
