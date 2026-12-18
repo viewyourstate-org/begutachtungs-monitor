@@ -12,6 +12,7 @@ import {
   ROUTES,
   facetControlsFor,
   facetOptionReasonsFor,
+  routeButtonLabelDe,
   rowNounDe,
   OHNE_MINISTRY_REASON,
   type FilterChipKey,
@@ -264,11 +265,15 @@ function showEveryHit(): void {
   ministry.value = ''
 }
 
-/* A route's chip (18.12.2026): several ticked mean OR, none narrows
- * nothing — the grammar of „Themen". Unticking „Initiativantrag" clears
- * „Eingebracht von" (`coherentMovers`, in `useDraftFilters`). */
+/* The route's tick boxes (18.12.2026): several ticked mean OR, none
+ * narrows nothing — the grammar of „Themen" (`ChoiceChips`). Unticking
+ * „Initiativantrag" clears „Eingebracht von" (`coherentMovers`, in
+ * `useDraftFilters`). */
+function setRoutes(values: string[]): void {
+  weg.value = ROUTES.filter((r) => values.includes(r))
+}
 function toggleRoute(route: RouteFilter): void {
-  weg.value = weg.value.includes(route) ? weg.value.filter((r) => r !== route) : ROUTES.filter((r) => r === route || weg.value.includes(r))
+  setRoutes(weg.value.includes(route) ? weg.value.filter((r) => r !== route) : [...weg.value, route])
 }
 
 /* „Eingebracht von" is a property of the route „Initiativantrag": choosing
@@ -985,42 +990,32 @@ const statementsSortNote = computed(() => {
                 </TokenOption>
               </TokenSelect>
             </div>
-            <!-- The route (18.12.2026): as what the text was brought into the
-                 Nationalrat or the Landtag, tick chips in one labelled group,
-                 several meaning OR — the grammar of „Themen". A line of its
-                 own, „Eingebracht von" on it after the chips (wrapping under
-                 them where the width does not hold it), so the select reads
-                 as the route's: „Im Nationalrat eingebracht als …
-                 Eingebracht von: …". Drawn only where it can apply
+            <!-- The route (18.12.2026, maintainer's decision: one button in
+                 the grammar of „Themen", `ChoiceChips`): „Eingebracht als:
+                 alle" names its own question, as every control of the panel
+                 does, and opens the routes as tick boxes in place below it,
+                 several meaning OR, none narrowing nothing. No visible
+                 legend, and no bare chip „Regierungsvorlage" under the
+                 station tab of the same name. Drawn only where it can apply
                  (`facetsStanding`): under a law norm, and on a list of the
                  Länder only under „Ohne Entwurf" with Salzburg, its two
-                 chips. A chip that cannot apply for a reason of the data
-                 stands dashed and says it to a screen reader (`ToggleChip`).
+                 routes. A route the data keeps from applying stands
+                 disabled and names its reason after its label.
                  „Eingebracht von" (17.12.2026, Klubs only since 18.12.2026,
-                 `app/utils/movers.ts`): a property of the route
-                 „Initiativantrag", choosing a set ticks it; drawn only where
-                 the Initiativanträge can be rows (the Bund's list, „Entwurf"
-                 all). -->
-            <!-- The label in a column of its own from `md` up, so what wraps
-                 (the select, a chip) stands under the chips and reads as the
-                 route's, never as a row of its own. -->
-            <div
+                 `app/utils/movers.ts`) right after the button, so the two
+                 read as a pair; choosing a set ticks „Initiativantrag"; drawn
+                 only where the Initiativanträge can be rows (the Bund's
+                 list, „Entwurf" all). The tick boxes open under both. -->
+            <ChoiceChips
               v-if="facetControls.weg.length"
-              role="group"
-              aria-labelledby="filter-weg-label"
-              class="grid min-w-0 grid-cols-1 gap-2 md:basis-full md:grid-cols-[auto_minmax(0,1fr)] md:items-start md:gap-x-3"
+              :model-value="weg"
+              :label="routeButtonLabelDe(weg)"
+              :group-label="FACETS_DE.weg.label"
+              :options="facetControls.weg"
+              class="md:basis-full"
+              @update:model-value="setRoutes"
             >
-              <span id="filter-weg-label" class="text-sm text-ink-secondary md:min-h-target md:flex md:items-center">{{ FACETS_DE.weg.legend[level] }}</span>
-              <div class="flex min-w-0 flex-wrap items-center gap-2">
-                <ToggleChip
-                  v-for="c in facetControls.weg"
-                  :key="c.value"
-                  :pressed="c.pressed"
-                  :unavailable="c.reason"
-                  @toggle="toggleRoute(c.value)"
-                >
-                  {{ c.label }}
-                </ToggleChip>
+              <template #beside>
                 <div v-if="standing.movers" class="w-full min-w-0 sm:w-64">
                   <label for="filter-eingebracht" class="sr-only">{{ MOVER_FILTER_DE.label }}</label>
                   <TokenSelect
@@ -1035,8 +1030,8 @@ const statementsSortNote = computed(() => {
                     </TokenOption>
                   </TokenSelect>
                 </div>
-              </div>
-            </div>
+              </template>
+            </ChoiceChips>
             <!-- The Ministerium last, taking the line; its names are the
                  longest. The Bund's list only: a Land's draft has no
                  Ministerium. Dashed under „Ohne Entwurf" (its rows carry

@@ -19,12 +19,13 @@ import { MAX_LIST_QUERY_CHARS } from '#shared/utils/queryParams'
 import { MAX_TOPICS, TOPIC_NONE, normalizeTopics, queryValues, topicCounts } from '#shared/utils/topics'
 import type { ChipLink } from './chipLinks'
 import { listDe } from './geltendeFassung'
+import { CHOICE_NONE_DE, choiceButtonLabelDe } from './choiceChips'
 
 export const TOPIC_DE = {
   /** The control's word: the closed button's lead, the open line's lead, the panel's name. */
   topics: 'Themen',
   /** The closed button with nothing chosen: nothing narrowed, as the Länder's „keine". */
-  noneChosen: 'alle',
+  noneChosen: CHOICE_NONE_DE,
   /** The chip for `ohne`, last of the menu. */
   none: 'Noch ohne Thema',
   /** The link after the sentence on the untagged drafts in view. */
@@ -52,14 +53,11 @@ export function topicLabelDe(thema: string): string {
 
 /**
  * What the closed button says (03.12.2026), so a closed control never hides
- * a choice: „Themen: alle" with none chosen — nothing narrowed —, the one
- * topic by its name, and a count from two on: two labels of up to 30
- * characters do not fit a phone's line.
+ * a choice: „Themen: alle", „Themen: Bildung", „Themen: 2 gewählt" — the
+ * grammar the route's button shares (`choiceButtonLabelDe`).
  */
 export function topicButtonLabelDe(chosen: readonly string[]): string {
-  if (!chosen.length) return `${TOPIC_DE.topics}: ${TOPIC_DE.noneChosen}`
-  if (chosen.length === 1) return `${TOPIC_DE.topics}: ${topicLabelDe(chosen[0]!)}`
-  return `${TOPIC_DE.topics}: ${chosen.length} gewählt`
+  return choiceButtonLabelDe(TOPIC_DE.topics, chosen.map(topicLabelDe))
 }
 
 /**

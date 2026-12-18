@@ -1,5 +1,4 @@
 <script setup lang="ts">
-import { formatNumberDe } from '#shared/utils/format'
 import { normalizeTopics } from '#shared/utils/topics'
 import { TOPIC_DE, topicButtonLabelDe, type TopicChip } from '~/utils/topics'
 
@@ -58,67 +57,20 @@ const props = defineProps<{
 /** The chosen topics, in the menu's order. */
 const chosen = defineModel<string[]>({ required: true })
 
-/* The start only: a press after that is the reader's, never written back. */
-const expanded = ref(props.startOpen ?? false)
-const panelId = useId()
-
 const label = computed(() => topicButtonLabelDe(chosen.value))
-
-function toggle(value: string): void {
-  chosen.value = chosen.value.includes(value)
-    ? chosen.value.filter((v) => v !== value)
-    : normalizeTopics([...chosen.value, value])
-}
 </script>
 
 <template>
-  <div class="flex min-w-0 flex-wrap items-center gap-2">
-    <!-- The grammar of the lists' Länder button (until 10.12.2026): a
-         ticked chip while a topic is chosen, an outline while none is. The label truncates
-         where a long topic does not fit a 320 px line; the text stays whole
-         in the button, so its name is the full value. -->
-    <UButton
-      color="neutral"
-      :variant="chosen.length && !props.unavailable ? 'subtle' : 'outline'"
-      class="min-w-0 max-w-full shrink"
-      :class="props.unavailable ? 'cursor-not-allowed outline-1 outline-dashed -outline-offset-1 outline-baseline bg-page text-ink-muted ring-0 hover:bg-page' : chosen.length && 'ring-ink'"
-      :aria-expanded="props.unavailable ? undefined : expanded"
-      :aria-controls="props.unavailable ? undefined : panelId"
-      :aria-disabled="props.unavailable ? true : undefined"
-      :title="props.unavailable ?? undefined"
-      @click="props.unavailable || (expanded = !expanded)"
-    >
-      <span class="min-w-0 truncate">{{ label }}</span>
-      <span v-if="props.unavailable" class="sr-only">({{ props.unavailable }})</span>
-      <UIcon
-        v-else
-        name="i-lucide-chevron-down"
-        class="size-4 shrink-0 text-ink-muted transition-transform"
-        :class="expanded && 'rotate-180'"
-        aria-hidden="true"
-      />
-    </UButton>
-    <div
-      v-if="expanded && !props.unavailable"
-      :id="panelId"
-      role="group"
-      :aria-label="TOPIC_DE.topics"
-      class="flex basis-full flex-wrap items-center gap-2 border-l-2 border-baseline pl-3"
-    >
-      <!-- A chip is never wider than its line (03.12.2026): the longest
-           topic, „Innovation, Technologie und Forschung", is 316 px wide and
-           ran out of the box at 320 px, cut off at its edge. It shrinks to
-           the line and its name wraps; the count keeps to the name's last
-           word. `ToggleChip` itself stays `shrink-0` for every other chip. -->
-      <ToggleChip
-        v-for="o in props.options"
-        :key="o.value"
-        :pressed="chosen.includes(o.value)"
-        class="max-w-full shrink text-left"
-        @toggle="toggle(o.value)"
-      >
-        <span class="min-w-0">{{ o.label }}<template v-if="o.count !== undefined">&nbsp;<span class="tabular-nums">{{ formatNumberDe(o.count) }}</span></template></span>
-      </ToggleChip>
-    </div>
-  </div>
+  <!-- The button and its tick boxes are `ChoiceChips` (18.12.2026), shared
+       with the route „Eingebracht als", so both speak one grammar; the
+       order after a press is the menu's (`normalizeTopics`). -->
+  <ChoiceChips
+    v-model="chosen"
+    :label="label"
+    :group-label="TOPIC_DE.topics"
+    :options="props.options"
+    :order="normalizeTopics"
+    :start-open="props.startOpen"
+    :unavailable="props.unavailable"
+  />
 </template>

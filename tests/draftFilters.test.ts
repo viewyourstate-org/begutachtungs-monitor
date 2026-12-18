@@ -45,6 +45,7 @@ import {
   ohneUnreadNoteDe,
   registerReachNote,
   rowNounDe,
+  routeButtonLabelDe,
   coherentStanding,
   facetsStanding,
   routesOfMinisterialentwurf,
@@ -727,9 +728,11 @@ describe('„Art", „Entwurf" and the route (18.12.2026)', () => {
       expect(c.norm.map((o) => o.label)).toEqual(['Alle Arten', 'Gesetze', 'Verordnungen', 'Staatsverträge', 'Andere'])
       expect(c.begutachtung.map((o) => o.label)).toEqual(['Mit und ohne Entwurf', 'Mit Entwurf', 'Ohne Entwurf', 'Ohne zugeordneten Entwurf'])
       expect(c.weg.map((o) => [o.label, o.pressed, o.disabled])).toEqual([['Regierungsvorlage', false, false], ['Initiativantrag', false, false], ['Ausschussantrag', false, false]])
-      // The legend reads as one line with „Eingebracht von", in the list's level.
-      expect(FACETS_DE.weg.legend.bund).toBe('Im Nationalrat eingebracht als')
-      expect(FACETS_DE.weg.legend.land).toBe('Im Landtag eingebracht als')
+      // The route is one button in the grammar of „Themen" (18.12.2026), the same words on both levels.
+      expect(FACETS_DE.weg.label).toBe('Eingebracht als')
+      expect(routeButtonLabelDe([])).toBe('Eingebracht als: alle')
+      expect(routeButtonLabelDe(['initiativantrag'])).toBe('Eingebracht als: Initiativantrag')
+      expect(routeButtonLabelDe(['initiativantrag', 'ausschussantrag'])).toBe('Eingebracht als: 2 gewählt')
     })
     it('offer „Andere" only while the view holds one, and „Ohne zugeordneten Entwurf" only with a Land — unless chosen', () => {
       const none = controls(ALL_ARTS, { others: false, landSelected: false })

@@ -40,6 +40,7 @@ import { DATENLAGE_SOURCES } from '#shared/utils/datenlage'
 import { datenlageSourceHref } from '#shared/utils/datenlageAddress'
 import { datenlageCellDerived, datenlageCellMark, type DatenlageMark } from '#shared/utils/datenlageCell'
 import { listDe } from './geltendeFassung'
+import { choiceButtonLabelDe } from './choiceChips'
 import { firstQueryValue } from '#shared/utils/queryParams'
 import { ANTRAG_PATH_GPS, antragPathsCover, antragRouteCitation, committeeRouteCitation } from '#shared/utils/motionPath'
 import { topicsFromQuery } from './topics'
@@ -116,10 +117,13 @@ export const FACETS_DE = {
     options: { '': 'Mit und ohne Entwurf', mit: 'Mit Entwurf', ohne: 'Ohne Entwurf', unzugeordnet: 'Ohne zugeordneten Entwurf' } as Record<BegutachtungFilter, string>,
   },
   weg: {
-    /** The chips' legend, in the list's level: it reads as one line with „Eingebracht von". */
-    legend: { bund: 'Im Nationalrat eingebracht als', land: 'Im Landtag eingebracht als' } as Record<StationLevel, string>,
-    /** The closed panel's chip: „Eingebracht als: Initiativantrag, Ausschussantrag". */
-    chip: 'Eingebracht als',
+    /**
+     * The question, on both levels (18.12.2026, maintainer): the button's
+     * lead („Eingebracht als: alle", `routeButtonLabelDe`), the tick boxes'
+     * group name, and the closed panel's chip („Eingebracht als:
+     * Initiativantrag, Ausschussantrag"). It pairs with „Eingebracht von".
+     */
+    label: 'Eingebracht als',
     options: { regierungsvorlage: 'Regierungsvorlage', initiativantrag: 'Initiativantrag', ausschussantrag: 'Ausschussantrag' } as Record<RouteFilter, string>,
   },
   /** Why a value cannot apply, in the short words a label carries after its name. */
@@ -1074,6 +1078,15 @@ export function facetControlsFor(o: {
   }
 }
 
+/**
+ * The route's button (18.12.2026, maintainer's decision), in the grammar
+ * of „Themen" (`choiceButtonLabelDe`): „Eingebracht als: alle",
+ * „Eingebracht als: Initiativantrag", „Eingebracht als: 2 gewählt".
+ */
+export function routeButtonLabelDe(weg: readonly RouteFilter[]): string {
+  return choiceButtonLabelDe(FACETS_DE.weg.label, weg.map((r) => FACETS_DE.weg.options[r]))
+}
+
 /* The periods the route table covers, in words: „die XXVI. bis XXVIII. GP"
  * — from the table, so a period measured later widens the sentence. */
 function antragPathSpanDe(): string {
@@ -1625,7 +1638,7 @@ export function activeFilterChips(
   if (f.norm) out.push({ key: 'norm', label: FACETS_DE.norm.options[f.norm] })
   if (f.begutachtung) out.push({ key: 'begutachtung', label: FACETS_DE.begutachtung.options[f.begutachtung] })
   if (f.ministry) out.push({ key: 'ministry', label: f.ministry })
-  if (f.weg?.length) out.push({ key: 'weg', label: `${FACETS_DE.weg.chip}: ${f.weg.map((r) => FACETS_DE.weg.options[r]).join(', ')}` })
+  if (f.weg?.length) out.push({ key: 'weg', label: `${FACETS_DE.weg.label}: ${f.weg.map((r) => FACETS_DE.weg.options[r]).join(', ')}` })
   /* „Eingebracht von" (17.12.2026), last as in the panel, with its lead:
    * a bare „GRÜNE" would not say what it narrows. */
   if (f.eingebracht) out.push({ key: 'eingebracht', label: moverChipDe(f.eingebracht) })
