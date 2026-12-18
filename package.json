@@ -46,6 +46,7 @@
     "corpus:me-antrag": "vite-node scripts/corpus/meAntragJoin.ts --",
     "corpus:me-antrag-table": "vite-node scripts/corpus/meAntragTable.ts --",
     "corpus:antrag-wording": "vite-node scripts/corpus/antragWording.ts --",
+    "corpus:antrag-fuellung": "vite-node -c vitest.config.ts scripts/corpus/antragFuellung.ts --",
     "corpus:rv-latenz": "vite-node scripts/corpus/rvLatency.ts --",
     "corpus:rv-genannt": "vite-node -c vitest.config.ts scripts/corpus/rvGenannt.ts --",
     "corpus:bedingungen": "vite-node -c vitest.config.ts scripts/corpus/bedingungen.ts --",
