@@ -545,8 +545,9 @@ filters and spans, the homepage and the site search. What an entry holds, and th
   tick box names its documents on a muted second line (maintainer,
   18.12.2026: a reader looks for Initiativanträge, not for Klubs;
   `FACETS_DE.weg.hints`): „Ministerialentwürfe, Regierungsvorlagen",
-  „Initiativanträge", „Ausschussanträge", on a Land's list „Regierungsvorlagen" for „Ministerien". Not the route words as labels: a draft in
-  Begutachtung has not been brought in as anything yet.
+  „Initiativanträge", „Ausschussanträge", on a Land's list
+  „Regierungsvorlagen" under „Landesregierung". Not the route words as
+  labels: a draft in Begutachtung has not been brought in as anything yet.
   „Ministerien" holds what comes from the government's side: every
   Ministerialentwurf and RIS draft, whatever became of it, an open
   Regierungsvorlage without a draft, a law that came as one, a treaty.
@@ -571,8 +572,13 @@ filters and spans, the homepage and the site search. What an entry holds, and th
   values apply (not among the treaties). No Ministerium under „Ohne
   Entwurf" (its rows carry none). The Klub sets stand wherever rows carry
   Klubs, under „Mit Entwurf" too. On a Land's list under „Ohne Entwurf"
-  (Salzburg) the button holds „Ministerien" and „Klubs", the words a
-  Land's Regierungsvorlage and Antrag take there. A kind the data keeps
+  (Salzburg) the button holds „Landesregierung" and „Klubs" (maintainer,
+  18.12.2026: a Land has no Ministerien; `routeOptionsDe` by the list's
+  level, in the tick box, the button, the closed panel's chip and a
+  value's note). This revises „the same words on both levels" of the same
+  day for the government's kind alone; a list of the Länder holds no Bund
+  row, so each list keeps one word. The address keeps `wer=ministerien`
+  on both levels. A kind the data keeps
   from applying stays pressable to untick and stands disabled with its
   reason once unticked. The closed panel shows a kind with a value by the
   value's chip, the kinds without one in one chip in the button's words,

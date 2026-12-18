@@ -307,7 +307,7 @@ export function useDraftList(filters: DraftFilters, sources: {
   const facetSources = computed<FacetSources>(() => ({ bund: bund.value, landsApply: landsApply.value, ohneLandsApply: ohneLandsApply.value }))
   /* The view the sources leave applied: a value they rule out steps back
    * (`appliedView` further down adds the answers' reasons). */
-  const viewBySources = computed<ArtView>(() => appliedViewOf(chosenView.value, (b) => facetReasonsFor(facetSources.value, {}, b)).view)
+  const viewBySources = computed<ArtView>(() => appliedViewOf(chosenView.value, (b) => facetReasonsFor(facetSources.value, {}, b), bund.value ? 'bund' : 'land').view)
   /* Which of the three late answers this view asks for (`withoutDraftRequests`):
    * the rows the view shows, and under every view the answers that decide
    * whether „Ohne Entwurf" can be offered, so that is known before it is
@@ -661,7 +661,7 @@ export function useDraftList(filters: DraftFilters, sources: {
   /* The view that filters (18.12.2026, `appliedViewOf`): each chosen value
    * whose reason stands steps back alone, the others keep filtering, and
    * one note per value says why (`facetNotes`). */
-  const applied = computed(() => appliedViewOf(chosenView.value, (b) => facetReasonsFor(facetSources.value, facetAnswers.value, b)))
+  const applied = computed(() => appliedViewOf(chosenView.value, (b) => facetReasonsFor(facetSources.value, facetAnswers.value, b), bund.value ? 'bund' : 'land'))
   const appliedView = computed<ArtView>(() => applied.value.view)
 
   /**

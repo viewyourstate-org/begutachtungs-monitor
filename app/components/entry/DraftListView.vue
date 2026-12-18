@@ -345,6 +345,7 @@ const activeFilters = computed(() =>
     ministry: ministry.value,
     eu: eu.value,
     eingebracht: eingebracht.value,
+    level: level.value,
   }, periodView.value),
 )
 const clearChip: Record<FilterChipKey, () => void> = {
@@ -985,7 +986,7 @@ const statementsSortNote = computed(() => {
             <ChoiceChips
               v-if="kindsButton"
               :model-value="weg"
-              :label="routeButtonLabelDe(weg)"
+              :label="routeButtonLabelDe(weg, level)"
               :group-label="FACETS_DE.weg.label"
               :options="facetControls.weg"
               wrap-label

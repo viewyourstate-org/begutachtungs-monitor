@@ -148,12 +148,21 @@ export const FACETS_DE = {
      * closed panel's chip („Eingebracht von: Klubs").
      */
     label: 'Eingebracht von',
-    options: { ministerien: 'Ministerien', klubs: 'Klubs', ausschuesse: 'Ausschüsse' } as Record<RouteFilter, string>,
+    /**
+     * The kinds by level (maintainer, 18.12.2026: a Land has no
+     * Ministerien; its Regierungsvorlage is the Landesregierung's). One
+     * word per list: a list of the Länder holds no Bund row. The address
+     * keeps `ministerien` on both (`routeOptionsDe`).
+     */
+    options: {
+      bund: { ministerien: 'Ministerien', klubs: 'Klubs', ausschuesse: 'Ausschüsse' } as Record<RouteFilter, string>,
+      land: { ministerien: 'Landesregierung', klubs: 'Klubs', ausschuesse: 'Ausschüsse' } as Record<RouteFilter, string>,
+    },
     /**
      * The tick box's second line (18.12.2026, maintainer): the documents a
      * kind holds, so a reader looking for Initiativanträge finds them by
-     * that word. Where „Ausschüsse" stands the Bund is in view; on a Land's
-     * list (only under „Ohne Entwurf") a kind holds no drafts.
+     * that word. On a Land's list (only under „Ohne Entwurf") a kind holds
+     * no drafts.
      */
     hints: {
       bund: { ministerien: 'Ministerialentwürfe, Regierungsvorlagen', klubs: 'Initiativanträge', ausschuesse: 'Ausschussanträge' } as Record<RouteFilter, string>,
@@ -172,6 +181,11 @@ export const FACETS_DE = {
     ohne: 'Nur für Gesetze des Bundes und Salzburgs feststellbar',
   },
 } as const
+
+/** The kinds of „Eingebracht von" in a list's words (18.12.2026). */
+export function routeOptionsDe(level: StationLevel): Record<RouteFilter, string> {
+  return FACETS_DE.weg.options[level]
+}
 
 /* The count line's terms, one per kind and in the Art filter's words. A
  * kind that counts none stays out; „andere" is the RIS kind `unbestimmt`,
@@ -1212,7 +1226,7 @@ export function facetUnavailableNote(label: string, reason: string): string {
  * by it, and one note says why — never the others. „Entwurf" first, since
  * the route's reasons follow the value of it that applies.
  */
-export function appliedViewOf(chosen: ArtView, reasonsUnder: (begutachtung: BegutachtungFilter) => FacetReasons): { view: ArtView; notes: string[] } {
+export function appliedViewOf(chosen: ArtView, reasonsUnder: (begutachtung: BegutachtungFilter) => FacetReasons, level: StationLevel = 'bund'): { view: ArtView; notes: string[] } {
   const v = coherentView(chosen)
   const notes: string[] = []
   const first = reasonsUnder(v.begutachtung)
@@ -1224,7 +1238,7 @@ export function appliedViewOf(chosen: ArtView, reasonsUnder: (begutachtung: Begu
   const reasons = begReason ? reasonsUnder(begutachtung) : first
   const weg = v.weg.filter((r) => {
     const reason = reasons.weg[r]
-    if (reason) notes.push(facetUnavailableNote(FACETS_DE.weg.options[r], reason))
+    if (reason) notes.push(facetUnavailableNote(routeOptionsDe(level)[r], reason))
     return !reason
   })
   return { view: { norm: normReason ? '' : v.norm, begutachtung, weg }, notes }
@@ -1266,6 +1280,8 @@ function facetOption<V extends string>(value: V, label: string, reason: string |
  * (`facetControlsFor`).
  */
 export interface FacetsStanding {
+  /** The list's level: the kinds' words differ by it (18.12.2026). */
+  level: StationLevel
   begutachtung: boolean
   /** The route chips that stand, in their order; none: the group is not drawn. */
   weg: readonly RouteFilter[]
@@ -1277,7 +1293,7 @@ export function facetsStanding(o: { bund: boolean; ohneLandsApply: boolean; chos
   const weg: readonly RouteFilter[] = !law
     ? []
     : o.bund ? ROUTES : o.chosen.begutachtung === 'ohne' && o.ohneLandsApply ? ['ministerien', 'klubs'] : []
-  return { begutachtung: law, weg, movers: o.bund && law && o.chosen.begutachtung !== 'unzugeordnet' }
+  return { level: o.bund ? 'bund' : 'land', begutachtung: law, weg, movers: o.bund && law && o.chosen.begutachtung !== 'unzugeordnet' }
 }
 
 /** The state without the values of controls that do not stand (`facetsStanding`). */
@@ -1321,8 +1337,8 @@ export function facetControlsFor(o: {
     begutachtung: o.standing.begutachtung ? begutachtungen.map((b) => facetOption(b, B[b], o.reasons.begutachtung[b])) : [],
     weg: o.standing.weg.map((r) => {
       const reason = o.reasons.weg[r] ?? null
-      const hint = FACETS_DE.weg.hints[o.standing.weg.includes('ausschuesse') ? 'bund' : 'land'][r]
-      return { ...facetOption(r, FACETS_DE.weg.options[r], null), disabled: !!reason, pressed: o.chosen.weg.includes(r), reason, hint }
+      const hint = FACETS_DE.weg.hints[o.standing.level][r]
+      return { ...facetOption(r, routeOptionsDe(o.standing.level)[r], null), disabled: !!reason, pressed: o.chosen.weg.includes(r), reason, hint }
     }),
   }
 }
@@ -1333,9 +1349,9 @@ export function facetControlsFor(o: {
  * „Eingebracht von: Klubs", „Eingebracht von: Klubs und Ausschüsse" —
  * written out, never „2 gewählt" (the maintainer, the same day).
  */
-export function routeButtonLabelDe(weg: readonly RouteFilter[]): string {
+export function routeButtonLabelDe(weg: readonly RouteFilter[], level: StationLevel = 'bund'): string {
   // Always written out (maintainer, 18.12.2026): „Eingebracht von: Klubs und Ausschüsse", never „2 gewählt".
-  return choiceButtonLabelDe(FACETS_DE.weg.label, ROUTES.filter((r) => weg.includes(r)).map((r) => FACETS_DE.weg.options[r]), { writtenOut: true })
+  return choiceButtonLabelDe(FACETS_DE.weg.label, ROUTES.filter((r) => weg.includes(r)).map((r) => routeOptionsDe(level)[r]), { writtenOut: true })
 }
 
 /* The periods the route table covers, in words: „die XXVI. bis XXVIII. GP"
@@ -1862,7 +1878,7 @@ export type FilterChipKey = 'status' | 'norm' | 'begutachtung' | 'weg' | 'eu' | 
  * compact form („seit 24.10.2024", „23.10.2019–23.10.2024").
  */
 export function activeFilterChips(
-  f: Pick<DraftFilterValues, 'status' | 'gp' | 'ministry'> & { norm?: NormFilter; begutachtung?: BegutachtungFilter; weg?: readonly RouteFilter[]; landtag?: string; von?: string; bis?: string; eu?: string; eingebracht?: MoverFilter },
+  f: Pick<DraftFilterValues, 'status' | 'gp' | 'ministry'> & { norm?: NormFilter; begutachtung?: BegutachtungFilter; weg?: readonly RouteFilter[]; landtag?: string; von?: string; bis?: string; eu?: string; eingebracht?: MoverFilter; level?: StationLevel },
   view: PeriodView = { mode: 'bund' },
   calendars: LandPeriodCalendars = LAND_PERIODS,
 ): { key: FilterChipKey; label: string }[] {
@@ -1891,7 +1907,7 @@ export function activeFilterChips(
    * value's chip (the Ministerium's, „Eingebracht von: NEOS, ÖVP und SPÖ"),
    * the kinds without one a chip with the lead („Eingebracht von: Klubs"). */
   const bare = (f.weg ?? []).filter((k) => !(k === 'ministerien' && f.ministry) && !(k === 'klubs' && f.eingebracht))
-  if (bare.length) out.push({ key: 'weg', label: routeButtonLabelDe(bare) })
+  if (bare.length) out.push({ key: 'weg', label: routeButtonLabelDe(bare, f.level) })
   if (f.ministry) out.push({ key: 'ministry', label: f.ministry })
   if (f.eingebracht) out.push({ key: 'eingebracht', label: moverChipDe(f.eingebracht) })
   return out

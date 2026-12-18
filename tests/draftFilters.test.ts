@@ -735,6 +735,10 @@ describe('„Art", „Entwurf" and the route (18.12.2026)', () => {
       // Each kind names its documents on a second line (18.12.2026): Initiativanträge are found by that word.
       expect(c.weg.map((o) => o.hint)).toEqual(['Ministerialentwürfe, Regierungsvorlagen', 'Initiativanträge', 'Ausschussanträge'])
       expect(controls({ ...ALL_ARTS, begutachtung: 'ohne' }, { s: sbgOnly }).weg.map((o) => o.hint)).toEqual(['Regierungsvorlagen', 'Initiativanträge'])
+      // A Land has no Ministerien (maintainer, 18.12.2026): the kind is the Landesregierung's there, in the box, the button and the chip.
+      expect(controls({ ...ALL_ARTS, begutachtung: 'ohne' }, { s: sbgOnly }).weg.map((o) => o.label)).toEqual(['Landesregierung', 'Klubs'])
+      expect(routeButtonLabelDe(['ministerien', 'klubs'], 'land')).toBe('Eingebracht von: Landesregierung und Klubs')
+      expect(activeFilterChips({ status: 'all', gp: '', ministry: '', begutachtung: 'ohne', weg: ['ministerien'], level: 'land' }).find((c) => c.key === 'weg')?.label).toBe('Eingebracht von: Landesregierung')
       // The route is one button in the grammar of „Themen" (18.12.2026), the same words on both levels.
       expect(FACETS_DE.weg.label).toBe('Eingebracht von')
       expect(routeButtonLabelDe([])).toBe('Eingebracht von: alle')
@@ -759,12 +763,12 @@ describe('„Art", „Entwurf" and the route (18.12.2026)', () => {
     it('draw no control that cannot apply to the view\'s rows, and drop its value (maintainer, 18.12.2026)', () => {
       // Under a norm that is no law: neither „Entwurf" nor the route nor „Eingebracht von".
       for (const norm of ['verordnung', 'andere', 'staatsvertrag'] as const) {
-        expect(facetsStanding({ bund: true, ohneLandsApply: false, chosen: V({ norm }) }), norm).toEqual({ begutachtung: false, weg: [], movers: false })
+        expect(facetsStanding({ bund: true, ohneLandsApply: false, chosen: V({ norm }) }), norm).toEqual({ level: 'bund', begutachtung: false, weg: [], movers: false })
         const c = controls(V({ norm }))
         expect([c.begutachtung, c.weg], norm).toEqual([[], []])
       }
       // The Bund's list: every kind; the Klub sets wherever rows carry Klubs, „Mit Entwurf" too (18.12.2026).
-      expect(facetsStanding({ bund: true, ohneLandsApply: false, chosen: ALL_ARTS })).toEqual({ begutachtung: true, weg: ['ministerien', 'klubs', 'ausschuesse'], movers: true })
+      expect(facetsStanding({ bund: true, ohneLandsApply: false, chosen: ALL_ARTS })).toEqual({ level: 'bund', begutachtung: true, weg: ['ministerien', 'klubs', 'ausschuesse'], movers: true })
       expect(facetsStanding({ bund: true, ohneLandsApply: false, chosen: V({ begutachtung: 'mit' }) }).movers).toBe(true)
       expect(facetsStanding({ bund: true, ohneLandsApply: false, chosen: V({ begutachtung: 'unzugeordnet' }) }).movers).toBe(false)
       // Under „Ohne Entwurf" it stands (18.12.2026): the laws from an Antrag carry their Klubs.
