@@ -53,7 +53,7 @@ const laender = ref<LandCode[]>([...props.sources.laender])
 const filters = useDraftFilters({ bund, laender }, { syncUrl: false })
 const list = useDraftList(filters, { bund, laender })
 const { qDebounced } = filters
-const { countLabel, entries, gateData, gateStatus, listPending, lawsUnreadable, listedUnreadableLaender, unreadableLandLaws, nothingReadable, retry } = list
+const { countLabel, countSummary, entries, gateData, gateStatus, listPending, lawsUnreadable, listedUnreadableLaender, unreadableLandLaws, nothingReadable, retry } = list
 await list.ready
 
 /* The full text, the Bund's alone (`bund`): the Bund's period the list
@@ -97,7 +97,7 @@ const listLink = computed(() => searchGroupLink(props.group, props.query))
     <ListBox class="mt-2">
       <template #header>
         <p v-if="gateData && countLabel" class="text-sm text-ink-muted" aria-live="polite">
-          {{ countLabel }}
+          {{ countSummary ?? countLabel }}
         </p>
         <GapNote v-if="lawsUnreadable" kind="unavailable" text="die Gesetze des Bundes ohne Entwurf." class="text-sm text-ink-muted" />
         <template v-if="sources.laender.length">

@@ -22,7 +22,6 @@ import {
   type FilterChipKey,
   type SortKey,
   activeFilterChips,
-  countLabelHasGap,
   spanOptionsFor,
   CUSTOM_SPAN_OPTION,
   CUSTOM_SPAN_VALUE,
@@ -410,6 +409,7 @@ const {
   carriedOverFrom,
   chainUnlinkedPeriod,
   countLabel,
+  countSummary,
   entries,
   euUnavailable,
   gateData,
@@ -446,7 +446,6 @@ const {
   retryLaender,
   unreadableLandLaws,
   visibleKinds,
-  visibleTotal,
   withoutDraftGap,
 } = list
 await list.ready
@@ -708,28 +707,14 @@ const {
 /** Whether the full text quotes a passage anywhere on the page, its own rows or the list's: then its credit line stands. */
 const fullTextQuotes = computed(() => [...hitByKey.value.values()].some((h) => h.snippet !== null))
 
-/**
- * The count line on a phone (25.11.2026): past two terms it folds to the
- * drafts and laws the list holds — the search's own two numbers, never one
- * pooled figure — and opens to the breakdown. At five lines it stood
- * between the search and the first row. A line that says part of the list
- * is missing never folds (`countLabelHasGap`); from `md` up it always
- * stands in full.
- */
-const countFolds = computed(() =>
-  !listPending.value && countLabel.value.split(' · ').length > 2 && !countLabelHasGap(countLabel.value),
-)
-/* The rows that are no law in the noun of what they are (`rowNounDe`):
- * „Entwürfe", „Anträge" or „Einträge" — an Antrag is no Entwurf. */
-const countSummary = computed(() => countLabelDe(visibleTotal.value, ...rowNounDe(visibleKinds.value, 'nom')))
-
 const searchPlaceholder = computed(() => {
   /* No count while a half is on its way (12.11.2026): the number would
    * grow under the reader's cursor. */
   if (!gateData.value || listPending.value || (nothingReadable.value && !entries.value.length)) return 'Entwürfe durchsuchen …'
-  /* One number and one word (18.12.2026, `rowNounDe`): „In 222 Entwürfen",
-   * „In 9 Anträgen", „In 1.067 Einträgen". */
-  return `In ${countLabelDe(visibleTotal.value, ...rowNounDe(visibleKinds.value, 'dat'))} suchen …`
+  /* The view's word, no number (18.12.2026, maintainer): the count line
+   * right below says it and stays while the reader types. „Einträge
+   * durchsuchen …", „Anträge durchsuchen …" (`rowNounDe`). */
+  return `${rowNounDe(visibleKinds.value, 'nom')[1]} durchsuchen …`
 })
 
 /* What „Meiste Stellungnahmen" does with the rows it cannot rank: a
@@ -774,7 +759,7 @@ const statementsSortNote = computed(() => {
          phone not one row was in the first viewport.
          The rule of the two zones still holds inside the head: everything
          that fixes the SET stands above the count line, the search last
-         among it, because its placeholder counts what the controls before
+         among it, because the count line counts what the controls before
          it left over. -->
     <h2 class="sr-only">
       Ergebnisse
@@ -1099,7 +1084,7 @@ const statementsSortNote = computed(() => {
           </UButton>
         </div>
         <!-- The search on a line of its own, the whole width, last among
-             what fixes the set: its placeholder counts what the controls
+             what fixes the set: the count line counts what the controls
              above it left over. -->
         <UInput
           v-model="q"
@@ -1129,11 +1114,15 @@ const statementsSortNote = computed(() => {
         <!-- The count line, the boundary between the zones: above it what
              fixes the set, here how it is read. Fades with the rows while
              they refresh: it counts the same stale answer. The live region
-             announces the new count. On a phone a long line folds
-             (`countFolds`). -->
+             announces the new count. It folds at every width (18.12.2026,
+             maintainer's decision; on a phone only, past two terms, since
+             25.11.2026): two or more terms stand as the total and its word
+             („463 Einträge") and open to the breakdown; one term stands as
+             it is; a line that says part of the list is missing, or a
+             pending list, never folds (`countSummary`, `countLineSummary`). -->
         <div class="stale-fade text-sm text-ink-muted" aria-live="polite" :data-stale="refreshing || undefined">
           <template v-if="gateData">
-            <Disclosure v-if="countFolds" tone="muted" class="md:hidden">
+            <Disclosure v-if="countSummary" tone="muted">
               <template #summary>
                 {{ countSummary }}<span class="sr-only"> – nach Art aufschlüsseln</span>
               </template>
@@ -1141,7 +1130,7 @@ const statementsSortNote = computed(() => {
                 {{ countLabel }}
               </p>
             </Disclosure>
-            <p :class="countFolds && 'hidden md:block'">
+            <p v-else>
               {{ countLabel }}
             </p>
           </template>

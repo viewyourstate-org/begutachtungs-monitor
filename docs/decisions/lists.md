@@ -1045,6 +1045,7 @@ filters and spans, the homepage and the site search. What an entry holds, and th
     Verordnungsentwürfe and 1 Gesetz mit Ausschussbegutachtung, the Länder
     2 Gesetzesentwürfe and 1 Landesgesetz, on `/suche` and on the list
     alike.
+    Since 18.12.2026 a group of several terms states the total and its word instead („14 Einträge", `countSummary`), and the list behind its link opens the breakdown.
   - **The page reads no choice of sources:** `?quellen=` on `/suche` is
     ignored, and an old link that carries it shows every group. The
     Länder's notes (a Land not read, its laws without a draft) stand in the

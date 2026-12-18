@@ -311,6 +311,7 @@ and copy everywhere. What an entry holds, and the other areas:
 - **The Gegenstand half and the RIS half of the corpus are never pooled into
   one total** and never share a schema with invented empty fields (§12.19,
   §12.28).
+  One exception (18.12.2026, maintainer's decision): a list's count line says the rows it holds as one number, with the breakdown per kind one press away (`countLineSummary`); a count of rows in a list is no figure about the corpus.
 - **The length of a federal draft's Frist is marked against the Regelfall
   in three levels** (29.11.2026, maintainer's decisions; `fristClassOf` in
   `app/utils/deadlines.ts`), counted from the Frist's start as the site
@@ -758,7 +759,7 @@ names its remainder; each yardstick was read at its source that day.
   against the Regelfall, not parts. How to read a section's
   figure stands before it in every section. One sentence under the
   bar links the list that holds the laws „ohne Begutachtung" and those with
-  „Ausschussbegutachtung", whose count line prints each apart (maintainer,
+  „Ausschussbegutachtung", whose count line prints each apart under its total, one press away since 18.12.2026 (maintainer,
   29.11.2026). Rejected the same day: the two counts as links (a blue number
   did not say where it led), and a filter per class (the list's filters
   ask what a row is, whether a draft preceded it and its route, never its

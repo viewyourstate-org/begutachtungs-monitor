@@ -62,6 +62,7 @@ import {
   viewAdmitsBundLaw,
   moversApplyTo,
   rowTotal,
+  countLineSummary,
   type RowKinds,
   antraegeAtStations,
   appliedViewOf,
@@ -1312,6 +1313,9 @@ export function useDraftList(filters: DraftFilters, sources: {
   )
   /* No „0 Entwürfe" for sources nobody could ask (`nothingReadable`): the list's failed state says it. */
   const countLabel = computed(() => (nothingReadable.value && !entries.value.length ? '' : rowsCountLabel.value))
+  /* The line folded to its total and word, or null where it stands whole
+   * (`countLineSummary`, 18.12.2026): the list and `/suche` read this one. */
+  const countSummary = computed(() => countLineSummary(countLabel.value, visibleKinds.value, listPending.value))
 
   /** Every fetch settled — on the server, the late ones at their deadline at most. */
   const ready: Promise<void> = Promise.all([halves.ready, secondRoundFetch, lawsFetch, landLawsFetch, antraegeFetch, treatiesFetch]).then(() => {})
@@ -1333,6 +1337,7 @@ export function useDraftList(filters: DraftFilters, sources: {
     carriedOverFrom,
     chainUnlinkedPeriod,
     countLabel,
+    countSummary,
     entries,
     euUnavailable,
     gateData,

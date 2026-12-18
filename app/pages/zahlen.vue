@@ -563,7 +563,8 @@ const shareFigures = (m: (typeof allMinistries)[number]) => [
       </ChartFigure>
       <!-- A sentence, not linked counts (maintainer, 29.11.2026): a blue
            number did not say where it led. The list holds the 60 and the
-           8 together; its count line prints each apart. -->
+           8 together; its count line prints each apart, one press away
+           under the total since 18.12.2026. -->
       <p class="text-sm">
         <NuxtLink :to="lawsWithoutLink" class="link-nav">Die Gesetze ohne Begutachtung und mit Ausschussbegutachtung in der Liste</NuxtLink>
       </p>

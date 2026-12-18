@@ -1502,6 +1502,7 @@ the reasoning in full stands in that component's header comment.
   as an empty list. A late half of a list of drafts or of the Bund's page is said in
   words beside the rows that stand and takes no stripe: those rows are no
   previous answer.
+- **A list's count line is its total and its word; the breakdown opens under it** (18.12.2026, maintainer's decision; `countLineSummary` in `app/utils/draftFilters.ts`, `DraftListView`). Two or more terms stand as „463 Einträge" or „400 Entwürfe" in a `Disclosure` that opens to the full line, at every width (on a phone only, past two terms, since 25.11.2026); one term stands as it is. A line that says a part is on its way or failed, or a pending list, stands in full: a bare total never passes for the whole list. The search field says no number („Einträge durchsuchen …"): the line right below says it and stays while the reader types. `/suche` states the same total and word per group.
 - **A list's notes state, they do not explain** (14.11.2026). Above the
   rows stands only what is true of the list right now and differs from what
   its controls claim, one sentence each: a source that failed, a filter that

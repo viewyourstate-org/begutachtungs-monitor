@@ -292,6 +292,25 @@ export function countLabelHasGap(label: string): boolean {
   return / werden noch geladen| (?:sind|ist) gerade nicht abrufbar/i.test(label)
 }
 
+/**
+ * The count line folded to its total and word („463 Einträge", „400
+ * Entwürfe"), or null where the line stands as it is (18.12.2026,
+ * maintainer's decision, at every width; on a phone only, past two terms,
+ * since 25.11.2026). Two or more terms fold, and the breakdown opens under
+ * the total; one term stands. A line that says a part is on its way or
+ * failed (`countLabelHasGap`), or a list still pending, never folds: a bare
+ * total must not pass for the whole list. Nor does a line whose terms do not
+ * add up to the rows' total: the summary never states a number the
+ * breakdown under it does not sum to.
+ */
+export function countLineSummary(label: string, kinds: RowKinds, pending: boolean): string | null {
+  const terms = label.split(' · ')
+  if (pending || terms.length < 2 || countLabelHasGap(label)) return null
+  const total = rowTotal(kinds)
+  const sum = terms.reduce((s, term) => s + Number(/^(\d{1,3}(?:\.\d{3})*)\s/.exec(term)?.[1]?.replaceAll('.', '') ?? NaN), 0)
+  return sum === total ? countLabelDe(total, ...rowNounDe(kinds, 'nom')) : null
+}
+
 function sameLands(a: readonly LandCode[], b: readonly LandCode[]): boolean {
   return a.length === b.length && a.every((land) => b.includes(land))
 }
