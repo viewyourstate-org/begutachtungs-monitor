@@ -44,7 +44,7 @@ import { choiceButtonLabelDe } from './choiceChips'
 import { firstQueryValue } from '#shared/utils/queryParams'
 import { ANTRAG_PATH_GPS, antragPathsCover, antragRouteCitation, committeeRouteCitation } from '#shared/utils/motionPath'
 import { topicsFromQuery } from './topics'
-import { MOVERS_PARAM, moverChipDe, parseMoverFilter, type MoverFilter } from './movers'
+import { MOVERS_PARAM, moverAdmitsAntrag, moverChipDe, parseMoverFilter, type MoverFilter } from './movers'
 
 /**
  * THREE QUESTIONS, THREE CONTROLS (18.12.2026, maintainer's decision).
@@ -454,7 +454,7 @@ export function viewAdmitsDraft(v: ArtView, kind: RisConsultationKind): boolean 
   return v.norm === kind
 }
 
-type MeRoutes = Pick<DraftSummary, 'active'> & { chain?: Pick<DraftChain, 'motionCitation' | 'motionRoute' | 'rvCitation'> | null }
+type MeRoutes = Pick<DraftSummary, 'active'> & { chain?: Pick<DraftChain, 'motionCitation' | 'motionRoute' | 'rvCitation' | 'motionClubs'> | null }
 
 /**
  * The routes a Ministerialentwurf's row names: a Regierungsvorlage its chain
@@ -475,15 +475,17 @@ export function routesOfMinisterialentwurf(d: MeRoutes): RouteFilter[] {
 /**
  * A Ministerialentwurf: a law draft, so under the law norms and „Entwurf"
  * all or `mit`; with routes ticked only where one of its own is. Under a
- * set of „Eingebracht von" (`movers`) the Initiativanträge are the Anträge
- * of that set themselves (`antragRowsOf`), so a draft whose row names its
- * Antrag stands only by another ticked route of its own — never twice.
+ * set of „Eingebracht von" (`movers`) a draft whose text came as an
+ * Initiativantrag is that Antrag's row (18.12.2026): it stands by that
+ * route only where the Klubs Parliament records for the Antrag's movers
+ * are the set (`DraftChain.motionClubs`), never where they are not known;
+ * by another ticked route of its own it stands as before.
  */
 export function viewAdmitsMinisterialentwurf(v: ArtView, d: MeRoutes, movers = ''): boolean {
   if (!isLawNorm(v.norm) || !draftsStand(v)) return false
   if (!v.weg.length) return true
   const routes = routesOfMinisterialentwurf(d)
-  return v.weg.some((r) => routes.includes(r) && !(movers && r === 'initiativantrag'))
+  return v.weg.some((r) => routes.includes(r) && (r !== 'initiativantrag' || moverAdmitsAntrag(movers, { moverClubs: d.chain?.motionClubs ?? null })))
 }
 
 /* The route an open item of the second round came as; a Bundesrat motion has no chip. */
@@ -814,9 +816,12 @@ export function openVorlagenAtStations(items: readonly OpenVorlage[], st: readon
 /**
  * The Initiativanträge that are rows under a station set and a status
  * (11.12.2026, out of `useDraftList`): „Stellungnahme möglich" the open
- * ones, „Nicht möglich" the rest, each at its station (`antragStationOf`);
- * an Antrag a Ministerialentwurf's row beside it already names
- * (`antragRouteCitation`, 2/ME → 416/A) is not listed twice.
+ * ones, „Nicht möglich" the rest, each at its station (`antragStationOf`).
+ * An Antrag a Ministerialentwurf's row names (`antragRouteCitation`, 2/ME →
+ * 416/A) is that draft's row: `/api/antraege` leaves it out
+ * (`carriedAntraege`), and `me` — the period's drafts, before any search,
+ * topic or set of Klubs (18.12.2026) — keeps it out where that answer read
+ * the station map later than the drafts' did.
  */
 export function antraegeAtStations(items: readonly AntragRow[], st: readonly DraftStation[], status: DraftStatus, me: readonly DraftSummary[]): AntragRow[] {
   const named = new Set(me.map((d) => antragRouteCitation(d)).filter((c): c is string => c !== null))

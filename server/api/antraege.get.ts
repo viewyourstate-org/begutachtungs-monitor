@@ -2,8 +2,8 @@
  * GET /api/antraege?gp= → AntraegeResponse: every Initiativantrag on a
  * Bundesgesetz of a period with where it stands — rows of the Bund's list
  * by default since 18.12.2026 (decision 1 of 14.11.2026 had them under an
- * option of their own). The Anträge that carry a consulted draft's text are rows of
- * that draft and stay out (`antraegeService.ts`).
+ * option of their own). The Anträge a draft's row names as the route its
+ * text took are rows of that draft and stay out (`carriedAntraege`).
  *
  * A procedural state per row, sorted by participation and date — never by
  * outcome, never with a count per club (the framing rule). Each row names

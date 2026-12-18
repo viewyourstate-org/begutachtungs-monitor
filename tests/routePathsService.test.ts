@@ -204,14 +204,14 @@ describe('the motion routes of a period', () => {
 })
 
 describe('the Anträge a draft row stands for (`carriedAntraege`)', () => {
-  const routes = { paths: ANTRAG_PATHS.XXVIII!, partial: { initiativantrag: new Set<number>(), ausschussantrag: new Set<number>() }, checkedThrough: null, unreadable: { drafts: new Set<number>(), motions: { initiativantrag: new Set<number>(), ausschussantrag: new Set<number>() } } }
   it('takes an Antrag out of the list only where the station map names it on its draft’s row', () => {
-    expect(carriedAntraege(routes, { 123: { motionCitation: '1162/A' } })).toEqual(new Set([1162]))
+    expect(carriedAntraege({ 123: { motionCitation: '1162/A' } })).toEqual(new Set(['1162/A']))
     // Matched by the routes, not yet on the (older) map: it stays a row of its own.
-    expect(carriedAntraege(routes, {})).toEqual(new Set())
-    expect(carriedAntraege(routes, null)).toEqual(new Set())
+    expect(carriedAntraege({})).toEqual(new Set())
+    expect(carriedAntraege(null)).toEqual(new Set())
   })
-  it('never takes out an Antrag that carries only a part of a draft (72/A)', () => {
-    expect(carriedAntraege(routes, { 6: { motionCitation: '72/A' } }).has(72)).toBe(false)
+  it('takes out a stated successor too (2/ME → 416/A), and never a committee’s motion (18.12.2026)', () => {
+    expect(carriedAntraege({ 2: { motionCitation: '416/A' } }).has('416/A')).toBe(true)
+    expect(carriedAntraege({ 7: { motionCitation: '684 d.B.', motionRoute: 'ausschussantrag' } }).size).toBe(0)
   })
 })

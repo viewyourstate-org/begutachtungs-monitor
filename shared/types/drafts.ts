@@ -213,6 +213,14 @@ export interface DraftChain {
    */
   motionRoute?: 'ausschussantrag'
   /**
+   * The Klubs Parliament records for the movers of the Initiativantrag
+   * `motionCitation` names (`AntragRow.moverClubs`, 18.12.2026): the row
+   * says who moved it, and under „Eingebracht von" it stands by them. Set
+   * by `/api/drafts` from list 101, only on an Antrag route; null where
+   * they are not known (the list not read in time, a Betreff without them).
+   */
+  motionClubs?: string[] | null
+  /**
    * When the Nationalrat decided the Vorlage, ISO — the date of the stage
    * „Beschluss im Nationalrat" in the Vorlage's `phase` record
    * (`findHouseDecisionDate`). The `parlament` station's date, for the

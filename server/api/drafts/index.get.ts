@@ -14,7 +14,7 @@ import { chainCoverageOf, mayClaimOutcome } from '#shared/utils/draftStations'
 import { gpHasEnded } from '#shared/utils/gp'
 import { topicCounts } from '#shared/utils/topics'
 import { ministryFilterOptions, readListQuery, requirePlausibleGp } from '../../utils/http/params'
-import { dedupeDraftList, filterDraftList, sortDraftList } from '../../utils/parliament/draftList'
+import { dedupeDraftList, filterDraftList, motionClubsByCitation, sortDraftList, withMotionClubs } from '../../utils/parliament/draftList'
 import { getCarryOverDrafts } from '../../utils/parliament/carryOver'
 import { meKey } from '../../utils/eu/euMapStore'
 import { readFristStartMap, withFristStart } from '../../utils/ris/fristStartService'
@@ -63,7 +63,7 @@ export default defineEventHandler(async (event): Promise<DraftsResponse> => {
    * one another. Without it no row carries `topics` and a `thema` filter is
    * not applied (`topicsAvailable`). */
   const topicsMap = readTopicsMap(gp, STATION_MAP_BUDGET_MS)
-  const [{ items: ownItems }, carried, chains, markers, named, routesReach] = await Promise.all([
+  const [{ items: ownItems }, carried, chains, markers, named, routesReach, antraege] = await Promise.all([
     getDraftsForGp(gp),
     /* CARRY-OVER, und nur wenn der Aufruf KEINE Periode genannt hat.
      * `?gp=XXVII` ist eine Frage nach einer Periode und wird
@@ -107,7 +107,14 @@ export default defineEventHandler(async (event): Promise<DraftsResponse> => {
      * same cached build as `chains`. Where the search did not finish, the
      * list's route options say so instead of standing empty. */
     withinBudget(getRoutesReachForGp(gp), STATION_MAP_BUDGET_MS),
+    /* THE MOVERS OF AN ANTRAG ROUTE (18.12.2026): a draft whose text came as
+     * an Initiativantrag is that Antrag's row, so it says who moved it and
+     * stands under „Eingebracht von" by them (`DraftChain.motionClubs`).
+     * List 101's Anträge, the read `/api/antraege` makes, cached, under the
+     * map's brake; past it the Klubs are unknown (null), never guessed. */
+    withinBudget(getAntraegeForGp(gp), STATION_MAP_BUDGET_MS),
   ])
+  const clubsOf = motionClubsByCitation(antraege)
 
   /* Folded before anything counts or filters: a draft two ressorts sent
    * jointly stands in list 81 twice, and the list showed it twice and
@@ -148,7 +155,7 @@ export default defineEventHandler(async (event): Promise<DraftsResponse> => {
    * und schwächste Behauptung; eine zweite Stationskarte zu bauen wäre für
    * die paar Zeilen ein kalter 35-Sekunden-Lauf. */
   const withChains = speakable
-    ? rows.map((item) => (item.gp === gp ? { ...item, chain: namedChain(item, chains[item.inr], named) } : item))
+    ? rows.map((item) => (item.gp === gp ? { ...item, chain: withMotionClubs(namedChain(item, chains[item.inr], named), clubsOf) } : item))
     : rows
 
   const items = markers

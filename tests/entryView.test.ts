@@ -566,6 +566,19 @@ describe('Zone 2 — Kennung', () => {
     expect(draftMatches(draft({ active: true, chain }), '1162/a')).toBe(false)
   })
 
+  /* Who moved the Antrag (18.12.2026): the row adds it to the token, in the
+   * house's phrase for the act, and the search reads it as printed. */
+  it('names the Klubs of the Antrag a draft\'s text came as, and finds the row by them', () => {
+    const chain = { station: 'bgbl' as const, rvCitation: null, rvDate: null, bgblNumber: 'Bundesgesetzblatt I Nr. 104/2026', filingOpen: false, motionCitation: '1162/A', motionClubs: ['NEOS', 'ÖVP', 'SPÖ'] }
+    const carried = draft({ active: false, chain })
+    expect(viewOfDraft(carried).note).toBe('als Initiativantrag 1162/A, eingebracht von NEOS, ÖVP und SPÖ')
+    expect(draftMatches(carried, 'eingebracht von neos')).toBe(true)
+    expect(draftMatches(carried, 'spö 1162/a')).toBe(true)
+    // Without known Klubs the token stays as it was.
+    expect(viewOfDraft(draft({ active: false, chain: { ...chain, motionClubs: null } })).note).toBe('als Initiativantrag 1162/A')
+    expect(draftMatches(draft({ active: false, chain: { ...chain, motionClubs: null } }), 'neos')).toBe(false)
+  })
+
   /* „Neu" is tied to a running procedure: on a closed one it would mark the
    * one thing nobody can change any more. */
   it('never marks a closed entry as new', () => {

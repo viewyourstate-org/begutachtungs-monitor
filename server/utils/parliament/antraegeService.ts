@@ -21,7 +21,6 @@
  * failing makes no row `promulgated` and says so (`bgblUnread`).
  */
 import type { AntraegeResponse, DraftChain } from '#shared/types'
-import { carriesDraft } from '#shared/utils/motionPath'
 import { gpHasEnded, periodAgainstSource } from '#shared/utils/gp'
 import { todayIso } from '#shared/utils/format'
 import { withinBudget } from '../http/budget'
@@ -33,38 +32,40 @@ import { BGBL_AUTH_FROM, yearsOfPeriod } from '../ris/skippedLaws'
 import { getAntragStatementCounts, type AntragStatementCounts } from './antragStatementCounts'
 import { antragRowOf, classifyAntrag, compareAntragRows, needsReading, readAntragDetail, type AntragReading } from './antraege'
 import { getAntraegeForGp, getCurrentGp, getGegenstand } from './drafts'
-import { routePathsWithin, type RoutePaths } from './routePathsService'
 import { getStationMapForGp } from './stationMap'
 
 /** Detail reads at a time — the committee reads' limit (`skippedLawsService`). */
 const READ_CONCURRENCY = 4
 /** How long the list waits for the records before it answers with what came. */
 const READ_BUDGET_MS = 20_000
-/** How long it waits for the live motion routes before the table answers (`routePathsWithin`). */
-const ROUTES_BUDGET_MS = 2_500
 /** How long it waits for the station map whose draft rows name the carried Anträge (`api/drafts`'s brake). */
 const STATION_MAP_BUDGET_MS = 2_500
 /** How long it waits for the period's count of Stellungnahmen (one read of list 142, `getAntragStatementCounts`). */
 const COUNTS_BUDGET_MS = 8_000
 
 /**
- * The Anträge whose text carries a consulted draft (the motion routes,
- * `carriesDraft`): the list shows them as their draft's row („als
- * Initiativantrag …"), so they are no row of their own here. An Antrag with
- * only a part of a draft's text (72/A XXVIII) stays a row: its draft's row
- * does not name it. A committee's motion is no Antrag of this list.
+ * The Anträge a Ministerialentwurf's row names as the route its text took
+ * („als Initiativantrag …", `antragRouteCitation`): they are that draft's
+ * row, so no row of their own here. Both routes of `motionCitation`: the
+ * inferred one (the motion carries the draft, `carriesDraft`, set by the
+ * station map) and the stated successor of a Gesetzesbeschluss not
+ * promulgated (2/ME → 416/A XXVIII). A committee's motion is no Antrag of
+ * this list.
  *
- * ONLY WHERE THE DRAFT'S ROW NAMES IT (04.12.2026): the routes are matched
- * live and fresh within the hour, the station map the draft rows read is
- * rebuilt every six. An Antrag the routes carry and the map does not name
- * yet stays a row here, so it is never in neither list; an unread map
- * (`chains` null) names none.
+ * ONLY WHERE THE DRAFT'S ROW NAMES IT (04.12.2026): the chains the rows
+ * read decide, never the live routes on their own, so an Antrag is never
+ * in neither list; an unread map (`chains` null) names none.
+ *
+ * BY THE CHAIN ALONE SINCE 18.12.2026 (maintainer's decision): before,
+ * the routes had to carry the Antrag too, so 416/A, a stated successor,
+ * stayed a row here and the page kept it out only beside the drafts that
+ * happened to be in view — under a search or a set of „Eingebracht von"
+ * it stood twice.
  */
-export function carriedAntraege(routes: RoutePaths, chains: Readonly<Record<number, Pick<DraftChain, 'motionCitation' | 'motionRoute'>>> | null): Set<number> {
-  const named = new Set(Object.values(chains ?? {}).filter((c) => c.motionCitation && c.motionRoute !== 'ausschussantrag').map((c) => c.motionCitation))
-  return new Set(Object.values(routes.paths)
-    .filter((p) => p.route !== 'ausschussantrag' && carriesDraft(p) && named.has(p.motion.citation))
-    .map((p) => p.motion.inr))
+export function carriedAntraege(chains: Readonly<Record<number, Pick<DraftChain, 'motionCitation' | 'motionRoute'>>> | null): Set<string> {
+  return new Set(Object.values(chains ?? {})
+    .filter((c) => c.motionCitation && c.motionRoute !== 'ausschussantrag')
+    .map((c) => c.motionCitation!))
 }
 
 export async function getAntraege(gp: string): Promise<AntraegeResponse> {
@@ -72,10 +73,9 @@ export async function getAntraege(gp: string): Promise<AntraegeResponse> {
   // hold up the readings below: started first, its budget running from
   // here, awaited only once the records are in (15.12.2026).
   const countedSoon = withinBudget(getAntragStatementCounts(gp), COUNTS_BUDGET_MS)
-  const [rows, currentGp, routes, chains] = await Promise.all([
+  const [rows, currentGp, chains] = await Promise.all([
     getAntraegeForGp(gp),
     getCurrentGp(),
-    routePathsWithin(gp, ROUTES_BUDGET_MS),
     withinBudget(getStationMapForGp(gp), STATION_MAP_BUDGET_MS),
   ])
   const running = !gpHasEnded(gp, currentGp) && gp === currentGp
@@ -86,8 +86,8 @@ export async function getAntraege(gp: string): Promise<AntraegeResponse> {
   } catch {
     records = null
   }
-  const carried = carriedAntraege(routes, chains)
-  const own = rows.filter((row) => !carried.has(row.inr))
+  const carried = carriedAntraege(chains)
+  const own = rows.filter((row) => !carried.has(row.citation))
   const bgblOf = new Map(own.map((row) => [row.inr, records ? pickBgblIForItem(records, gp, { ityp: 'A', inr: row.inr }) : null]))
 
   // The records, as they arrive: what came within the budget counts, the

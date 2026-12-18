@@ -90,6 +90,7 @@ import {
   withoutDraftGapDe,
   withoutDraftRowsOf,
 } from '~/utils/draftFilters'
+import { antragRouteCitation } from '#shared/utils/motionPath'
 import { matchesQuery } from '#shared/utils/textMatch'
 import { antragMoversGapDe, moverAdmitsAntrag, moverSelectFor, moverUnavailableFor, moverUnavailableNote } from '~/utils/movers'
 import { antragHaystack, federalLawHaystack, openVorlageHaystack, treatyHaystack } from '#shared/utils/searchHaystack'
@@ -682,8 +683,11 @@ export function useDraftList(filters: DraftFilters, sources: {
    * any filter: the menu is the period's, as the topics'), as they arrive. */
   const moverOptions = computed(() => moverSelectFor({
     chosen: eingebracht.value,
-    sets: (antraegeData.value && (!selectedGp.value || selectedGp.value === antraegeData.value.gp) ? antraegeData.value.items : [])
-      .map((a) => a.moverClubs ?? []),
+    sets: [
+      ...(antraegeData.value && (!selectedGp.value || selectedGp.value === antraegeData.value.gp) ? antraegeData.value.items : []).map((a) => a.moverClubs ?? []),
+      // The Anträge a draft's row stands for (18.12.2026): their Klubs are a set too.
+      ...(meData.value?.items ?? []).map((d) => (antragRouteCitation(d) !== null ? d.chain?.motionClubs ?? [] : [])),
+    ],
   }))
   /* Which draft halves the applied view shows rows of (`draftRowsOf`): with a
    * route ticked the Ministerialentwürfe alone, those whose row names it
@@ -697,7 +701,7 @@ export function useDraftList(filters: DraftFilters, sources: {
   /* The Ministerialentwürfe under every filter but the topic — what the
    * sentences under a topic count (`topicUntaggedNote`, `topicUnknownNote`) —
    * and under the topic too: the rows. Under a set of „Eingebracht von" a
-   * draft whose row names its Antrag steps back: the Antrag stands itself. */
+   * draft whose row names its Antrag stands by that Antrag's Klubs. */
   const meBeforeTopic = computed(() => (searched.value.me ?? []).filter((d) => viewAdmitsMinisterialentwurf(appliedView.value, d, appliedMovers.value) && inSpan(meRow(d))))
   const meOfView = computed(() => underTopic(meBeforeTopic.value, !topicsMissing.value))
   const risOfView = computed(() => (halvesShown.value.ris ? (searched.value.ris ?? []).filter((item) => inSpan(risRow(item))) : []))
@@ -946,11 +950,13 @@ export function useDraftList(filters: DraftFilters, sources: {
     if (!data || antraegeError.value || (selectedGp.value && selectedGp.value !== data.gp)) return null
     return data
   })
-  /* The drafts whose rows may name an Antrag (`antraegeAtStations`): none
-   * under „Eingebracht von", where no draft's row stands, so an Antrag whose
-   * text a Ministerialentwurf carried stands under its Klubs (18.12.2026;
-   * until then 416/A stood in neither). */
-  const meNamingAntraege = computed(() => (appliedMovers.value ? [] : meBeforeTopic.value))
+  /* The drafts whose rows name an Antrag (`antraegeAtStations`): the
+   * period's, before any search, topic or set of „Eingebracht von"
+   * (18.12.2026). Such an Antrag is its draft's row in every view, under
+   * its Klubs too (`viewAdmitsMinisterialentwurf`); taken from the drafts
+   * in view, it stood as a row of its own wherever a search or a set had
+   * removed its draft (416/A under „416/A"). */
+  const meNamingAntraege = computed(() => meData.value?.items ?? [])
   /* One row per Antrag (18.12.2026, `joinAntragLaws`): the Anträge that can
    * be rows, and the laws of the period's answer, whatever the view. */
   const antragJoin = computed(() => {
@@ -1002,10 +1008,17 @@ export function useDraftList(filters: DraftFilters, sources: {
    * And where „Eingebracht von" can be chosen, the Anträge whose Klubs were
    * not read (`antragMoversGapDe`): only here, where the select stands, and
    * counted over the rows the view holds under every other filter — those
-   * a value of the select would leave out. */
+   * a value of the select would leave out. The Ministerialentwürfe whose
+   * text came as an Initiativantrag count with them (18.12.2026): they
+   * stand under a set by their Antrag's Klubs, and not where those are not
+   * known (`viewAdmitsMinisterialentwurf`). */
+  const meMoversUnread = computed(() => underTopic((searched.value.me ?? [])
+    .filter((d) => antragRouteCitation(d) !== null && !d.chain?.motionClubs?.length)
+    .filter((d) => viewAdmitsMinisterialentwurf(appliedView.value, d) && inSpan(meRow(d))), !topicsMissing.value)
+    .map(() => ({ moverClubs: null })))
   const antragNotes = computed(() => {
     if (!antraegeInView.value) return []
-    const unread = bund.value && !moverUnavailable.value ? antragMoversGapDe(underThema(antragItemsUnmovedAt(stations.value, meNamingAntraege.value))) : null
+    const unread = bund.value && !moverUnavailable.value ? antragMoversGapDe([...underThema(antragItemsUnmovedAt(stations.value, meNamingAntraege.value)), ...meMoversUnread.value]) : null
     return [...antragGapNotes(antraegeData.value), ...(unread ? [unread] : [])]
   })
 

@@ -36,6 +36,7 @@
  */
 import type { MotionPath, DraftChain, MotionRoute } from '../types'
 import { ANTRAG_PATHS, ANTRAG_PATHS_MEASURED } from './antragPathTable'
+import { moversNoteDe } from './clubs'
 
 /** From this share of the draft's own Gesetzestext on, the draft took the Antrag route. */
 export const CARRIES_DRAFT_SHARE = 0.5
@@ -80,12 +81,19 @@ export function committeeRouteCitation(d: { active: boolean; chain?: Pick<DraftC
 /**
  * The token a Ministerialentwurf's list row prints for the motion its text
  * came as („als Initiativantrag 1162/A", „als Ausschussantrag 684 d.B."),
- * or null. One function for the row (`viewOfDraft`) and the search
- * (`draftHaystack`), so a term finds what the row prints.
+ * or null. An Initiativantrag adds who moved it, in the house's phrase for
+ * the act (18.12.2026, `moversNoteDe`): „als Initiativantrag 1162/A,
+ * eingebracht von NEOS, ÖVP und SPÖ"; without known Klubs
+ * (`DraftChain.motionClubs`) the token stays as it was. One function for
+ * the row (`viewOfDraft`) and the search (`draftHaystack`), so a term finds
+ * what the row prints.
  */
-export function motionRouteNoteDe(d: { active: boolean; chain?: Pick<DraftChain, 'motionCitation' | 'motionRoute'> | null }): string | null {
+export function motionRouteNoteDe(d: { active: boolean; chain?: Pick<DraftChain, 'motionCitation' | 'motionRoute' | 'motionClubs'> | null }): string | null {
   const antrag = antragRouteCitation(d)
-  if (antrag) return `als Initiativantrag ${antrag}`
+  if (antrag) {
+    const movers = moversNoteDe(d.chain?.motionClubs ?? [])
+    return `als Initiativantrag ${antrag}${movers ? `, ${movers}` : ''}`
+  }
   const committee = committeeRouteCitation(d)
   return committee ? `als Ausschussantrag ${committee}` : null
 }

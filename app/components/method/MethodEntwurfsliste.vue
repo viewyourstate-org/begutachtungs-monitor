@@ -88,8 +88,7 @@ const salzburgListed = computed(() => props.laender.includes('sbg'))
         Zeilen der Liste sind: wenn bei „Entwurf“ nichts oder „Ohne Entwurf“
         gewählt ist. Ein
         Ministerialentwurf, dessen Text als Initiativantrag ins Parlament
-        kam, steht unter einer Auswahl nicht als Entwurf; dort steht der
-        Antrag selbst, unter seinen Klubs.
+        kam, steht unter den Klubs, die diesen Antrag eingebracht haben.
       </dd>
     </div>
     <!-- The route on a list of the Länder (18.12.2026, `facetsStanding`):

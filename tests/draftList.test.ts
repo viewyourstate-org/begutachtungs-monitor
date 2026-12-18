@@ -4,6 +4,8 @@ import {
   dedupeDraftList,
   filterDraftList,
   sortDraftList,
+  motionClubsByCitation,
+  withMotionClubs,
 } from '../server/utils/parliament/draftList'
 import type { DraftSummary } from '../shared/types'
 
@@ -195,5 +197,21 @@ describe('sortDraftList', () => {
     const rows = [draft({ inr: 1, citation: 'a', active: false }), draft({ inr: 2, citation: 'b', active: true })]
     sortDraftList(rows)
     expect(titles(rows)).toEqual(['a', 'b'])
+  })
+})
+
+describe('the Klubs of an Antrag route on a draft\'s chain (`withMotionClubs`, 18.12.2026)', () => {
+  const chain = { station: 'bgbl' as const, rvCitation: null, rvDate: null, bgblNumber: 'BGBl. I Nr. 104/2026', filingOpen: false }
+  const clubs = motionClubsByCitation([{ citation: '1162/A', moverClubs: ['NEOS', 'ÖVP', 'SPÖ'] }, { citation: '9/A', moverClubs: null }])
+  it('sets them on an Initiativantrag route, null where they are not known', () => {
+    expect(withMotionClubs({ ...chain, motionCitation: '1162/A' }, clubs)?.motionClubs).toEqual(['NEOS', 'ÖVP', 'SPÖ'])
+    expect(withMotionClubs({ ...chain, motionCitation: '9/A' }, clubs)?.motionClubs).toBeNull()
+    expect(withMotionClubs({ ...chain, motionCitation: '1162/A' }, null)?.motionClubs).toBeNull()
+  })
+  it('leaves every other chain as it is', () => {
+    expect(withMotionClubs(chain, clubs)).toBe(chain)
+    const committee = { ...chain, motionCitation: '684 d.B.', motionRoute: 'ausschussantrag' as const }
+    expect(withMotionClubs(committee, clubs)).toBe(committee)
+    expect(withMotionClubs(undefined, clubs)).toBeUndefined()
   })
 })

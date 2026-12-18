@@ -62,6 +62,7 @@ const INDEX: Record<number, NamedInRv> = {
 }
 
 const stationMap = vi.fn(async (): Promise<Record<number, DraftChain> | null> => CHAINS)
+const antraege = vi.fn(async (): Promise<{ citation: string; moverClubs: string[] | null }[] | null> => [])
 const namedIndex = vi.fn(async (): Promise<Record<number, NamedInRv> | null> => INDEX)
 
 beforeEach(() => {
@@ -76,6 +77,8 @@ beforeEach(() => {
   vi.stubGlobal('getRoutesReachForGp', async () => null)
   vi.stubGlobal('euMarkersForList', async () => null)
   vi.stubGlobal('namedInRvWithin', namedIndex)
+  vi.stubGlobal('getAntraegeForGp', antraege)
+  antraege.mockResolvedValue([{ citation: '1162/A', moverClubs: ['NEOS', 'ÖVP', 'SPÖ'] }])
   stationMap.mockResolvedValue(CHAINS)
   namedIndex.mockResolvedValue(INDEX)
 })
@@ -104,5 +107,27 @@ describe('whether the „genannt" index was read', () => {
     const answer = await (await handler())(request())
     expect(answer.stationsAvailable).toBe(false)
     expect(answer.namedInRvAvailable).toBe(false)
+  })
+})
+
+/* A draft whose text came as an Initiativantrag names who moved it, and the
+ * endpoint's `q` finds it by what the row prints (18.12.2026). */
+describe('the Klubs of the Antrag a draft\'s text came as', () => {
+  const CARRIED = draftSummary({ inr: 123, citation: '123/ME', active: false })
+  const routeChain: DraftChain = { station: 'bgbl', rvCitation: null, rvDate: null, bgblNumber: 'BGBl. I Nr. 104/2026', filingOpen: false, motionCitation: '1162/A' }
+  beforeEach(() => {
+    vi.stubGlobal('getDraftsForGp', async () => ({ items: [NAMED, LINKED, CARRIED] }))
+    stationMap.mockResolvedValue({ ...CHAINS, 123: routeChain })
+  })
+  it('sets them on the chain, and `q` finds the row by citation and Klub', async () => {
+    const answer = await (await handler())(request())
+    expect(answer.items.find((i) => i.inr === 123)?.chain?.motionClubs).toEqual(['NEOS', 'ÖVP', 'SPÖ'])
+    expect((await (await handler())(request({ gp: 'XXVIII', q: '1162/A' }))).items.map((i) => i.inr)).toEqual([123])
+    expect((await (await handler())(request({ gp: 'XXVIII', q: 'NEOS' }))).items.map((i) => i.inr)).toEqual([123])
+  })
+  it('says not known (null) where list 101 was not read in time', async () => {
+    antraege.mockResolvedValue(null)
+    const answer = await (await handler())(request())
+    expect(answer.items.find((i) => i.inr === 123)?.chain?.motionClubs).toBeNull()
   })
 })

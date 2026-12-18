@@ -610,6 +610,24 @@ filters and spans, the homepage and the site search. What an entry holds, and th
     (755 d.B. wrote „des Ausschuss für Verkehr und Mobilität", read as
     meant). The words stand where a draft names its Ministerium
     (`EntryView.movers`).
+  - **A Ministerialentwurf whose text came as an Initiativantrag is that
+    Antrag's row in every view** (maintainer, 18.12.2026). The row adds
+    who moved the Antrag to the token it prints: „als Initiativantrag
+    1162/A, eingebracht von NEOS, ÖVP und SPÖ" (`motionRouteNoteDe`); the
+    search reads the token as printed, citation and Klubs, on the page and
+    in `/api/drafts?q=` (`draftHaystack`). Under a set the draft's row
+    stands where the Klubs Parliament records for its Antrag's movers are
+    that set (`viewAdmitsMinisterialentwurf`, `DraftChain.motionClubs`,
+    which `/api/drafts` reads off list 101 under the station map's brake);
+    where they are not known it stands under none, and the „Nicht lesbar"
+    sentence counts it with the Anträge. The Antrag is never a row of its
+    own: `/api/antraege` leaves out every Antrag a draft's chain names, by
+    either route, the inferred one and the stated successor (2/ME →
+    416/A, `carriedAntraege`), and the page keeps one out by the period's
+    drafts, never by the drafts a search or a set left in view. Measured
+    that day on GP XXVIII: seven drafts, 123/ME → 1162/A, 105/ME → 952/A,
+    106/ME → 917/A, 91/ME → 763/A, 90/ME → 764/A, 42/ME → 460/A, 2/ME →
+    416/A. Its sets are options of the select too.
   - **The select holds Klubs only** (maintainer, 18.12.2026): „Eingebracht
     von: alle" and every set of Klubs the period's Anträge record, by name
     in German collation, never by size, no count beside an option (a row
@@ -622,9 +640,8 @@ filters and spans, the homepage and the site search. What an entry holds, and th
     „Entwurf", drops). It narrows the
     Initiativanträge and nothing else: the rows of other ticked routes
     stay, so `weg=initiativantrag&weg=ausschussantrag&eingebracht=NEOS,ÖVP,SPÖ`
-    is the three Klubs' Initiativanträge and every committee's motion. Under
-    a set the Antrag stands for a draft whose text it carried
-    (`meNamingAntraege`: 416/A, not 2/ME's row). It is not drawn under „Mit Entwurf",
+    is the three Klubs' Initiativanträge and every committee's motion; a
+    draft whose text came as an Antrag counts as that Antrag (above). It is not drawn under „Mit Entwurf",
     „Ohne zugeordneten Entwurf" or a norm that is no law, where no row
     carries Klubs (under „Ohne Entwurf" it stands since 18.12.2026: the laws
     that came as an Antrag are their Anträge' rows there), and stands disabled only beside a Ministerium or
@@ -1037,6 +1054,20 @@ filters and spans, the homepage and the site search. What an entry holds, and th
     may show the groups' counts as links, with Enter opening the page.
 
 ## Rejected alternatives
+
+- **Under a set of „Eingebracht von", the Antrag in place of the draft
+  whose text it carried** (18.12.2026, morning, to the same evening): the
+  draft's row stepped back and the Antrag was to stand itself, under its
+  Klubs. Two faults. `/api/antraege` keeps such an Antrag out of its items,
+  so six of the seven stood in neither place: under
+  `weg=initiativantrag&eingebracht=NEOS,ÖVP,SPÖ` „1162/A" found „0
+  Initiativanträge", and the Methode's sentence was untrue. And 416/A,
+  which the answer kept as an item because it is a stated successor and
+  no inferred route, was kept out only beside the drafts in view: under a
+  set, or a search that left 2/ME out („416/A"), it stood as a row of its
+  own, where the default list holds it as 2/ME's row — against „every
+  control only narrows" and „one row per item". Before that, 416/A stood
+  in neither under a set.
 
 - **A control that cannot apply drawn disabled, with its reason in a
   line under the controls** (built 18.12.2026 and replaced the same day;

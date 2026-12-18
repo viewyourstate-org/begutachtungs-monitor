@@ -8,7 +8,7 @@
  */
 // Pure module, relative imports only (`ris/risRecord.ts`): what a query shows is
 // a rule vitest has to be able to execute without Nuxt's aliases.
-import type { DraftStation, DraftStatus, DraftSummary } from '../../../shared/types'
+import type { DraftChain, DraftStation, DraftStatus, DraftSummary } from '../../../shared/types'
 import { draftMatches } from '../../../shared/utils/searchHaystack'
 import { canParticipate, draftMinistryCodes } from '../../../shared/utils/draftStations'
 import { topicMatches } from '../../../shared/utils/topics'
@@ -180,4 +180,23 @@ export function sortDraftList<T extends DraftSummary>(items: readonly T[]): T[] 
     const bEnd = b.deadline ?? b.arrivedAt
     return bEnd.localeCompare(aEnd) || b.inr - a.inr
   })
+}
+
+/**
+ * The Klubs of the period's Anträge by citation („1162/A" → NEOS, ÖVP,
+ * SPÖ), from list 101's rows; null where the list was not read.
+ */
+export function motionClubsByCitation(rows: readonly { citation: string; moverClubs: string[] | null }[] | null): ReadonlyMap<string, string[] | null> | null {
+  return rows ? new Map(rows.map((r) => [r.citation, r.moverClubs])) : null
+}
+
+/**
+ * A chain with the Klubs of the Initiativantrag it names as its route
+ * (`DraftChain.motionClubs`, 18.12.2026): only on that route, never on a
+ * committee's motion; null where the list was not read or does not hold
+ * the Antrag (`antragMoversGapDe` counts the row).
+ */
+export function withMotionClubs(chain: DraftChain | undefined, clubsOf: ReadonlyMap<string, string[] | null> | null): DraftChain | undefined {
+  if (!chain?.motionCitation || chain.motionRoute === 'ausschussantrag') return chain
+  return { ...chain, motionClubs: clubsOf?.get(chain.motionCitation) ?? null }
 }

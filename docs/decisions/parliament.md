@@ -494,9 +494,14 @@ areas: `docs/decisions.md`.
   the Bund's list holds everything it can hold"); one that became a law is
   that law's row too (`joinAntragLaws`). An
   open Antrag sorts as an open Vorlage, by its Einlangen, never ahead for
-  being open (`rowOrderKey`). The exception to „every": one that carries a
-  consulted draft's text: that is a row of its draft, and its own page names
-  the draft in a row worded by the match (whole text, or „ein Teil"). The
+  being open (`rowOrderKey`). The exception to „every": one that a
+  draft's row names as the route its text took, by the inferred route or
+  as the stated successor (2/ME → 416/A): that is a row of its draft in
+  every view, under a set of „Eingebracht von" by the Antrag's own Klubs,
+  and `/api/antraege` leaves it out (`carriedAntraege`, by the chain
+  alone since 18.12.2026; `lists.md`, „Eingebracht von"). Its own page
+  names the draft in a row worded by the match (whole text, or „ein
+  Teil"). The
   states are read per item, never from the list's status column alone: it
   predicts the Stellungnahme flag in 182 of 183 items of a running period
   but in 560 of 895 after the period ended. „Stellungnahme möglich" stands
