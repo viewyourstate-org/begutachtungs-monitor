@@ -1,4 +1,9426 @@
 {
+ "XXVI": {
+  "measured": "2026-12-19",
+  "antraege": {
+   "14": {
+    "kind": "compared",
+    "to": "bgbl",
+    "unitsMoved": 2,
+    "unitsNow": 38,
+    "inserted": 37,
+    "changed": 1,
+    "editorial": 0,
+    "removed": 1,
+    "lawsDropped": 0,
+    "lawsAdded": 0,
+    "insertedBy": {
+     "ausschuss": 37,
+     "plenum": 0
+    },
+    "unit": "anweisung"
+   },
+   "16": {
+    "kind": "compared",
+    "to": "bgbl",
+    "unitsMoved": 217,
+    "unitsNow": 217,
+    "inserted": 0,
+    "changed": 0,
+    "editorial": 10,
+    "removed": 0,
+    "lawsDropped": 0,
+    "lawsAdded": 0,
+    "insertedBy": {
+     "ausschuss": 0,
+     "plenum": 0
+    },
+    "unit": "anweisung"
+   },
+   "17": {
+    "kind": "compared",
+    "to": "bgbl",
+    "unitsMoved": 2,
+    "unitsNow": 2,
+    "inserted": 0,
+    "changed": 0,
+    "editorial": 0,
+    "removed": 0,
+    "lawsDropped": 0,
+    "lawsAdded": 0,
+    "insertedBy": {
+     "ausschuss": 0,
+     "plenum": 0
+    },
+    "unit": "anweisung"
+   },
+   "18": {
+    "kind": "compared",
+    "to": "bgbl",
+    "unitsMoved": 2,
+    "unitsNow": 3,
+    "inserted": 1,
+    "changed": 2,
+    "editorial": 0,
+    "removed": 0,
+    "lawsDropped": 0,
+    "lawsAdded": 0,
+    "insertedBy": {
+     "ausschuss": 0,
+     "plenum": 1
+    },
+    "unit": "anweisung"
+   },
+   "30": {
+    "kind": "compared",
+    "to": "bgbl",
+    "unitsMoved": 6,
+    "unitsNow": 6,
+    "inserted": 6,
+    "changed": 0,
+    "editorial": 0,
+    "removed": 4,
+    "lawsDropped": 1,
+    "lawsAdded": 0,
+    "insertedBy": {
+     "ausschuss": 6,
+     "plenum": 0
+    },
+    "unit": "paragraph"
+   },
+   "35": {
+    "kind": "compared",
+    "to": "bgbl",
+    "unitsMoved": 9,
+    "unitsNow": 11,
+    "inserted": 2,
+    "changed": 1,
+    "editorial": 0,
+    "removed": 0,
+    "lawsDropped": 0,
+    "lawsAdded": 0,
+    "insertedBy": {
+     "ausschuss": 2,
+     "plenum": 0
+    },
+    "unit": "anweisung"
+   },
+   "80": {
+    "kind": "compared",
+    "to": "bgbl",
+    "unitsMoved": 1,
+    "unitsNow": 1,
+    "inserted": 0,
+    "changed": 0,
+    "editorial": 0,
+    "removed": 0,
+    "lawsDropped": 0,
+    "lawsAdded": 0,
+    "insertedBy": {
+     "ausschuss": 0,
+     "plenum": 0
+    },
+    "unit": "anweisung"
+   },
+   "99": {
+    "kind": "compared",
+    "to": "bgbl",
+    "unitsMoved": 12,
+    "unitsNow": 12,
+    "inserted": 0,
+    "changed": 1,
+    "editorial": 2,
+    "removed": 0,
+    "lawsDropped": 0,
+    "lawsAdded": 0,
+    "insertedBy": {
+     "ausschuss": 0,
+     "plenum": 0
+    },
+    "unit": "anweisung"
+   },
+   "107": {
+    "kind": "compared",
+    "to": "bgbl",
+    "unitsMoved": 9,
+    "unitsNow": 9,
+    "inserted": 0,
+    "changed": 0,
+    "editorial": 1,
+    "removed": 0,
+    "lawsDropped": 0,
+    "lawsAdded": 0,
+    "insertedBy": {
+     "ausschuss": 0,
+     "plenum": 0
+    },
+    "unit": "anweisung"
+   },
+   "188": {
+    "kind": "compared",
+    "to": "bgbl",
+    "unitsMoved": 2,
+    "unitsNow": 2,
+    "inserted": 0,
+    "changed": 0,
+    "editorial": 1,
+    "removed": 0,
+    "lawsDropped": 0,
+    "lawsAdded": 0,
+    "insertedBy": {
+     "ausschuss": 0,
+     "plenum": 0
+    },
+    "unit": "anweisung"
+   },
+   "189": {
+    "kind": "compared",
+    "to": "bgbl",
+    "unitsMoved": 37,
+    "unitsNow": 33,
+    "inserted": 7,
+    "changed": 3,
+    "editorial": 0,
+    "removed": 8,
+    "lawsDropped": 1,
+    "lawsAdded": 0,
+    "insertedBy": {
+     "ausschuss": 0,
+     "plenum": 7
+    },
+    "unit": "anweisung"
+   },
+   "216": {
+    "kind": "compared",
+    "to": "bgbl",
+    "unitsMoved": 7,
+    "unitsNow": 16,
+    "inserted": 10,
+    "changed": 6,
+    "editorial": 0,
+    "removed": 1,
+    "lawsDropped": 0,
+    "lawsAdded": 0,
+    "insertedBy": {
+     "ausschuss": 9,
+     "plenum": 1
+    },
+    "unit": "anweisung"
+   },
+   "260": {
+    "kind": "compared",
+    "to": "bgbl",
+    "unitsMoved": 6,
+    "unitsNow": 6,
+    "inserted": 0,
+    "changed": 0,
+    "editorial": 1,
+    "removed": 0,
+    "lawsDropped": 0,
+    "lawsAdded": 0,
+    "insertedBy": {
+     "ausschuss": 0,
+     "plenum": 0
+    },
+    "unit": "anweisung"
+   },
+   "261": {
+    "kind": "compared",
+    "to": "bgbl",
+    "unitsMoved": 14,
+    "unitsNow": 15,
+    "inserted": 1,
+    "changed": 1,
+    "editorial": 0,
+    "removed": 0,
+    "lawsDropped": 0,
+    "lawsAdded": 0,
+    "insertedBy": {
+     "ausschuss": 1,
+     "plenum": 0
+    },
+    "unit": "anweisung"
+   },
+   "262": {
+    "kind": "compared",
+    "to": "bgbl",
+    "unitsMoved": 59,
+    "unitsNow": 59,
+    "inserted": 0,
+    "changed": 1,
+    "editorial": 1,
+    "removed": 0,
+    "lawsDropped": 0,
+    "lawsAdded": 0,
+    "insertedBy": {
+     "ausschuss": 0,
+     "plenum": 0
+    },
+    "unit": "anweisung"
+   },
+   "274": {
+    "kind": "compared",
+    "to": "bgbl",
+    "unitsMoved": 10,
+    "unitsNow": 15,
+    "inserted": 5,
+    "changed": 10,
+    "editorial": 0,
+    "removed": 0,
+    "lawsDropped": 0,
+    "lawsAdded": 0,
+    "insertedBy": {
+     "ausschuss": 0,
+     "plenum": 5
+    },
+    "unit": "anweisung"
+   },
+   "296": {
+    "kind": "compared",
+    "to": "bgbl",
+    "unitsMoved": 7,
+    "unitsNow": 7,
+    "inserted": 0,
+    "changed": 0,
+    "editorial": 1,
+    "removed": 0,
+    "lawsDropped": 0,
+    "lawsAdded": 0,
+    "insertedBy": {
+     "ausschuss": 0,
+     "plenum": 0
+    },
+    "unit": "anweisung"
+   },
+   "302": {
+    "kind": "compared",
+    "to": "bgbl",
+    "unitsMoved": 18,
+    "unitsNow": 18,
+    "inserted": 0,
+    "changed": 1,
+    "editorial": 4,
+    "removed": 0,
+    "lawsDropped": 0,
+    "lawsAdded": 0,
+    "insertedBy": {
+     "ausschuss": 0,
+     "plenum": 0
+    },
+    "unit": "anweisung"
+   },
+   "303": {
+    "kind": "compared",
+    "to": "bgbl",
+    "unitsMoved": 29,
+    "unitsNow": 33,
+    "inserted": 6,
+    "changed": 11,
+    "editorial": 0,
+    "removed": 2,
+    "lawsDropped": 0,
+    "lawsAdded": 0,
+    "insertedBy": {
+     "ausschuss": 0,
+     "plenum": 6
+    },
+    "unit": "anweisung"
+   },
+   "338": {
+    "kind": "compared",
+    "to": "bgbl",
+    "unitsMoved": 2,
+    "unitsNow": 2,
+    "inserted": 0,
+    "changed": 2,
+    "editorial": 0,
+    "removed": 0,
+    "lawsDropped": 0,
+    "lawsAdded": 0,
+    "insertedBy": {
+     "ausschuss": 0,
+     "plenum": 0
+    },
+    "unit": "anweisung"
+   },
+   "386": {
+    "kind": "compared",
+    "to": "bgbl",
+    "unitsMoved": 4,
+    "unitsNow": 4,
+    "inserted": 0,
+    "changed": 0,
+    "editorial": 1,
+    "removed": 0,
+    "lawsDropped": 0,
+    "lawsAdded": 0,
+    "insertedBy": {
+     "ausschuss": 0,
+     "plenum": 0
+    },
+    "unit": "anweisung"
+   },
+   "387": {
+    "kind": "compared",
+    "to": "bgbl",
+    "unitsMoved": 44,
+    "unitsNow": 45,
+    "inserted": 1,
+    "changed": 1,
+    "editorial": 9,
+    "removed": 0,
+    "lawsDropped": 0,
+    "lawsAdded": 0,
+    "insertedBy": {
+     "ausschuss": 0,
+     "plenum": 0
+    },
+    "unit": "paragraph"
+   },
+   "402": {
+    "kind": "compared",
+    "to": "bgbl",
+    "unitsMoved": 2,
+    "unitsNow": 9,
+    "inserted": 7,
+    "changed": 2,
+    "editorial": 0,
+    "removed": 0,
+    "lawsDropped": 0,
+    "lawsAdded": 0,
+    "insertedBy": {
+     "ausschuss": 0,
+     "plenum": 7
+    },
+    "unit": "anweisung"
+   },
+   "437": {
+    "kind": "compared",
+    "to": "bgbl",
+    "unitsMoved": 6,
+    "unitsNow": 6,
+    "inserted": 0,
+    "changed": 0,
+    "editorial": 1,
+    "removed": 0,
+    "lawsDropped": 0,
+    "lawsAdded": 0,
+    "insertedBy": {
+     "ausschuss": 0,
+     "plenum": 0
+    },
+    "unit": "anweisung"
+   },
+   "442": {
+    "kind": "compared",
+    "to": "bgbl",
+    "unitsMoved": 3,
+    "unitsNow": 3,
+    "inserted": 0,
+    "changed": 0,
+    "editorial": 1,
+    "removed": 0,
+    "lawsDropped": 0,
+    "lawsAdded": 0,
+    "insertedBy": {
+     "ausschuss": 0,
+     "plenum": 0
+    },
+    "unit": "anweisung"
+   },
+   "447": {
+    "kind": "compared",
+    "to": "bgbl",
+    "unitsMoved": 5,
+    "unitsNow": 5,
+    "inserted": 0,
+    "changed": 0,
+    "editorial": 0,
+    "removed": 0,
+    "lawsDropped": 0,
+    "lawsAdded": 0,
+    "insertedBy": {
+     "ausschuss": 0,
+     "plenum": 0
+    },
+    "unit": "paragraph"
+   },
+   "457": {
+    "kind": "compared",
+    "to": "bgbl",
+    "unitsMoved": 2,
+    "unitsNow": 26,
+    "inserted": 25,
+    "changed": 1,
+    "editorial": 0,
+    "removed": 1,
+    "lawsDropped": 0,
+    "lawsAdded": 0,
+    "insertedBy": {
+     "ausschuss": 19,
+     "plenum": 6
+    },
+    "unit": "anweisung"
+   },
+   "485": {
+    "kind": "compared",
+    "to": "bgbl",
+    "unitsMoved": 10,
+    "unitsNow": 10,
+    "inserted": 0,
+    "changed": 2,
+    "editorial": 1,
+    "removed": 0,
+    "lawsDropped": 0,
+    "lawsAdded": 0,
+    "insertedBy": {
+     "ausschuss": 0,
+     "plenum": 0
+    },
+    "unit": "anweisung"
+   },
+   "495": {
+    "kind": "compared",
+    "to": "bgbl",
+    "unitsMoved": 1,
+    "unitsNow": 1,
+    "inserted": 0,
+    "changed": 1,
+    "editorial": 0,
+    "removed": 0,
+    "lawsDropped": 0,
+    "lawsAdded": 0,
+    "insertedBy": {
+     "ausschuss": 0,
+     "plenum": 0
+    },
+    "unit": "anweisung"
+   },
+   "498": {
+    "kind": "compared",
+    "to": "bgbl",
+    "unitsMoved": 4,
+    "unitsNow": 4,
+    "inserted": 0,
+    "changed": 0,
+    "editorial": 1,
+    "removed": 0,
+    "lawsDropped": 0,
+    "lawsAdded": 0,
+    "insertedBy": {
+     "ausschuss": 0,
+     "plenum": 0
+    },
+    "unit": "anweisung"
+   },
+   "499": {
+    "kind": "gap",
+    "reason": "Nicht lesbar: Der Gesetzestext der Antragsfassung ließ sich nicht in Paragraphen gliedern."
+   },
+   "500": {
+    "kind": "compared",
+    "to": "bgbl",
+    "unitsMoved": 6,
+    "unitsNow": 6,
+    "inserted": 0,
+    "changed": 1,
+    "editorial": 0,
+    "removed": 0,
+    "lawsDropped": 0,
+    "lawsAdded": 0,
+    "insertedBy": {
+     "ausschuss": 0,
+     "plenum": 0
+    },
+    "unit": "anweisung"
+   },
+   "504": {
+    "kind": "compared",
+    "to": "bgbl",
+    "unitsMoved": 4,
+    "unitsNow": 8,
+    "inserted": 4,
+    "changed": 2,
+    "editorial": 0,
+    "removed": 0,
+    "lawsDropped": 0,
+    "lawsAdded": 0,
+    "insertedBy": {
+     "ausschuss": 0,
+     "plenum": 4
+    },
+    "unit": "anweisung"
+   },
+   "505": {
+    "kind": "compared",
+    "to": "plenum",
+    "unitsMoved": 9,
+    "unitsNow": 15,
+    "inserted": 6,
+    "changed": 2,
+    "editorial": 0,
+    "removed": 0,
+    "lawsDropped": 0,
+    "lawsAdded": 0,
+    "insertedBy": {
+     "ausschuss": 0,
+     "plenum": 6
+    },
+    "unit": "anweisung"
+   },
+   "506": {
+    "kind": "compared",
+    "to": "bgbl",
+    "unitsMoved": 12,
+    "unitsNow": 14,
+    "inserted": 2,
+    "changed": 0,
+    "editorial": 1,
+    "removed": 0,
+    "lawsDropped": 0,
+    "lawsAdded": 0,
+    "insertedBy": {
+     "ausschuss": 0,
+     "plenum": 2
+    },
+    "unit": "anweisung"
+   },
+   "513": {
+    "kind": "compared",
+    "to": "bgbl",
+    "unitsMoved": 3,
+    "unitsNow": 10,
+    "inserted": 7,
+    "changed": 0,
+    "editorial": 0,
+    "removed": 0,
+    "lawsDropped": 0,
+    "lawsAdded": 0,
+    "insertedBy": {
+     "ausschuss": 7,
+     "plenum": 0
+    },
+    "unit": "anweisung"
+   },
+   "535": {
+    "kind": "compared",
+    "to": "bgbl",
+    "unitsMoved": 2,
+    "unitsNow": 2,
+    "inserted": 0,
+    "changed": 1,
+    "editorial": 1,
+    "removed": 0,
+    "lawsDropped": 0,
+    "lawsAdded": 0,
+    "insertedBy": {
+     "ausschuss": 0,
+     "plenum": 0
+    },
+    "unit": "anweisung"
+   },
+   "536": {
+    "kind": "compared",
+    "to": "bgbl",
+    "unitsMoved": 4,
+    "unitsNow": 6,
+    "inserted": 6,
+    "changed": 0,
+    "editorial": 0,
+    "removed": 4,
+    "lawsDropped": 0,
+    "lawsAdded": 0,
+    "insertedBy": {
+     "ausschuss": 0,
+     "plenum": 6
+    },
+    "unit": "anweisung"
+   },
+   "576": {
+    "kind": "compared",
+    "to": "bgbl",
+    "unitsMoved": 5,
+    "unitsNow": 6,
+    "inserted": 1,
+    "changed": 3,
+    "editorial": 0,
+    "removed": 0,
+    "lawsDropped": 0,
+    "lawsAdded": 0,
+    "insertedBy": {
+     "ausschuss": 0,
+     "plenum": 1
+    },
+    "unit": "anweisung"
+   },
+   "577": {
+    "kind": "compared",
+    "to": "bgbl",
+    "unitsMoved": 6,
+    "unitsNow": 6,
+    "inserted": 0,
+    "changed": 6,
+    "editorial": 0,
+    "removed": 0,
+    "lawsDropped": 0,
+    "lawsAdded": 0,
+    "insertedBy": {
+     "ausschuss": 0,
+     "plenum": 0
+    },
+    "unit": "anweisung"
+   },
+   "584": {
+    "kind": "compared",
+    "to": "bgbl",
+    "unitsMoved": 9,
+    "unitsNow": 9,
+    "inserted": 0,
+    "changed": 1,
+    "editorial": 1,
+    "removed": 0,
+    "lawsDropped": 0,
+    "lawsAdded": 0,
+    "insertedBy": {
+     "ausschuss": 0,
+     "plenum": 0
+    },
+    "unit": "anweisung"
+   },
+   "603": {
+    "kind": "compared",
+    "to": "bgbl",
+    "unitsMoved": 6,
+    "unitsNow": 6,
+    "inserted": 0,
+    "changed": 1,
+    "editorial": 0,
+    "removed": 0,
+    "lawsDropped": 0,
+    "lawsAdded": 0,
+    "insertedBy": {
+     "ausschuss": 0,
+     "plenum": 0
+    },
+    "unit": "anweisung"
+   },
+   "604": {
+    "kind": "compared",
+    "to": "bgbl",
+    "unitsMoved": 2,
+    "unitsNow": 2,
+    "inserted": 0,
+    "changed": 0,
+    "editorial": 1,
+    "removed": 0,
+    "lawsDropped": 0,
+    "lawsAdded": 0,
+    "insertedBy": {
+     "ausschuss": 0,
+     "plenum": 0
+    },
+    "unit": "anweisung"
+   },
+   "606": {
+    "kind": "compared",
+    "to": "bgbl",
+    "unitsMoved": 8,
+    "unitsNow": 14,
+    "inserted": 13,
+    "changed": 1,
+    "editorial": 0,
+    "removed": 7,
+    "lawsDropped": 0,
+    "lawsAdded": 0,
+    "insertedBy": {
+     "ausschuss": 0,
+     "plenum": 13
+    },
+    "unit": "anweisung"
+   },
+   "607": {
+    "kind": "compared",
+    "to": "bgbl",
+    "unitsMoved": 7,
+    "unitsNow": 15,
+    "inserted": 8,
+    "changed": 3,
+    "editorial": 0,
+    "removed": 0,
+    "lawsDropped": 0,
+    "lawsAdded": 0,
+    "insertedBy": {
+     "ausschuss": 8,
+     "plenum": 0
+    },
+    "unit": "anweisung"
+   },
+   "619": {
+    "kind": "compared",
+    "to": "bgbl",
+    "unitsMoved": 6,
+    "unitsNow": 6,
+    "inserted": 0,
+    "changed": 0,
+    "editorial": 2,
+    "removed": 0,
+    "lawsDropped": 0,
+    "lawsAdded": 0,
+    "insertedBy": {
+     "ausschuss": 0,
+     "plenum": 0
+    },
+    "unit": "anweisung"
+   },
+   "620": {
+    "kind": "compared",
+    "to": "bgbl",
+    "unitsMoved": 9,
+    "unitsNow": 9,
+    "inserted": 0,
+    "changed": 0,
+    "editorial": 4,
+    "removed": 0,
+    "lawsDropped": 0,
+    "lawsAdded": 0,
+    "insertedBy": {
+     "ausschuss": 0,
+     "plenum": 0
+    },
+    "unit": "anweisung"
+   },
+   "678": {
+    "kind": "compared",
+    "to": "bgbl",
+    "unitsMoved": 1,
+    "unitsNow": 4,
+    "inserted": 4,
+    "changed": 0,
+    "editorial": 0,
+    "removed": 1,
+    "lawsDropped": 0,
+    "lawsAdded": 0,
+    "insertedBy": {
+     "ausschuss": 4,
+     "plenum": 0
+    },
+    "unit": "anweisung"
+   },
+   "695": {
+    "kind": "compared",
+    "to": "bgbl",
+    "unitsMoved": 2,
+    "unitsNow": 2,
+    "inserted": 0,
+    "changed": 0,
+    "editorial": 1,
+    "removed": 0,
+    "lawsDropped": 0,
+    "lawsAdded": 0,
+    "insertedBy": {
+     "ausschuss": 0,
+     "plenum": 0
+    },
+    "unit": "anweisung"
+   },
+   "723": {
+    "kind": "compared",
+    "to": "bgbl",
+    "unitsMoved": 5,
+    "unitsNow": 5,
+    "inserted": 0,
+    "changed": 1,
+    "editorial": 2,
+    "removed": 0,
+    "lawsDropped": 0,
+    "lawsAdded": 0,
+    "insertedBy": {
+     "ausschuss": 0,
+     "plenum": 0
+    },
+    "unit": "anweisung"
+   },
+   "780": {
+    "kind": "compared",
+    "to": "bgbl",
+    "unitsMoved": 10,
+    "unitsNow": 10,
+    "inserted": 0,
+    "changed": 0,
+    "editorial": 1,
+    "removed": 0,
+    "lawsDropped": 0,
+    "lawsAdded": 0,
+    "insertedBy": {
+     "ausschuss": 0,
+     "plenum": 0
+    },
+    "unit": "anweisung"
+   },
+   "816": {
+    "kind": "compared",
+    "to": "bgbl",
+    "unitsMoved": 15,
+    "unitsNow": 15,
+    "inserted": 0,
+    "changed": 11,
+    "editorial": 1,
+    "removed": 0,
+    "lawsDropped": 0,
+    "lawsAdded": 0,
+    "insertedBy": {
+     "ausschuss": 0,
+     "plenum": 0
+    },
+    "unit": "paragraph"
+   },
+   "850": {
+    "kind": "gap",
+    "reason": "Nicht lesbar: Der Gesetzestext ließ sich nicht in Paragraphen gliedern."
+   },
+   "859": {
+    "kind": "compared",
+    "to": "bgbl",
+    "unitsMoved": 4,
+    "unitsNow": 4,
+    "inserted": 0,
+    "changed": 1,
+    "editorial": 0,
+    "removed": 0,
+    "lawsDropped": 0,
+    "lawsAdded": 0,
+    "insertedBy": {
+     "ausschuss": 0,
+     "plenum": 0
+    },
+    "unit": "anweisung"
+   },
+   "863": {
+    "kind": "compared",
+    "to": "bgbl",
+    "unitsMoved": 2,
+    "unitsNow": 3,
+    "inserted": 1,
+    "changed": 1,
+    "editorial": 0,
+    "removed": 0,
+    "lawsDropped": 0,
+    "lawsAdded": 0,
+    "insertedBy": {
+     "ausschuss": 1,
+     "plenum": 0
+    },
+    "unit": "anweisung"
+   },
+   "871": {
+    "kind": "compared",
+    "to": "bgbl",
+    "unitsMoved": 16,
+    "unitsNow": 16,
+    "inserted": 0,
+    "changed": 0,
+    "editorial": 1,
+    "removed": 0,
+    "lawsDropped": 0,
+    "lawsAdded": 0,
+    "insertedBy": {
+     "ausschuss": 0,
+     "plenum": 0
+    },
+    "unit": "anweisung"
+   },
+   "872": {
+    "kind": "compared",
+    "to": "bgbl",
+    "unitsMoved": 29,
+    "unitsNow": 29,
+    "inserted": 0,
+    "changed": 0,
+    "editorial": 5,
+    "removed": 0,
+    "lawsDropped": 0,
+    "lawsAdded": 0,
+    "insertedBy": {
+     "ausschuss": 0,
+     "plenum": 0
+    },
+    "unit": "anweisung"
+   },
+   "887": {
+    "kind": "compared",
+    "to": "bgbl",
+    "unitsMoved": 56,
+    "unitsNow": 56,
+    "inserted": 0,
+    "changed": 0,
+    "editorial": 3,
+    "removed": 0,
+    "lawsDropped": 0,
+    "lawsAdded": 0,
+    "insertedBy": {
+     "ausschuss": 0,
+     "plenum": 0
+    },
+    "unit": "anweisung"
+   },
+   "905": {
+    "kind": "compared",
+    "to": "bgbl",
+    "unitsMoved": 12,
+    "unitsNow": 30,
+    "inserted": 19,
+    "changed": 5,
+    "editorial": 0,
+    "removed": 1,
+    "lawsDropped": 0,
+    "lawsAdded": 0,
+    "insertedBy": {
+     "ausschuss": 0,
+     "plenum": 19
+    },
+    "unit": "anweisung"
+   },
+   "907": {
+    "kind": "compared",
+    "to": "bgbl",
+    "unitsMoved": 56,
+    "unitsNow": 57,
+    "inserted": 1,
+    "changed": 1,
+    "editorial": 3,
+    "removed": 0,
+    "lawsDropped": 0,
+    "lawsAdded": 0,
+    "insertedBy": {
+     "ausschuss": 0,
+     "plenum": 0
+    },
+    "unit": "anweisung"
+   },
+   "910": {
+    "kind": "compared",
+    "to": "bgbl",
+    "unitsMoved": 31,
+    "unitsNow": 31,
+    "inserted": 0,
+    "changed": 0,
+    "editorial": 3,
+    "removed": 0,
+    "lawsDropped": 0,
+    "lawsAdded": 0,
+    "insertedBy": {
+     "ausschuss": 0,
+     "plenum": 0
+    },
+    "unit": "anweisung"
+   },
+   "915": {
+    "kind": "compared",
+    "to": "bgbl",
+    "unitsMoved": 3,
+    "unitsNow": 3,
+    "inserted": 0,
+    "changed": 0,
+    "editorial": 1,
+    "removed": 0,
+    "lawsDropped": 0,
+    "lawsAdded": 0,
+    "insertedBy": {
+     "ausschuss": 0,
+     "plenum": 0
+    },
+    "unit": "anweisung"
+   },
+   "916": {
+    "kind": "compared",
+    "to": "bgbl",
+    "unitsMoved": 8,
+    "unitsNow": 8,
+    "inserted": 0,
+    "changed": 1,
+    "editorial": 3,
+    "removed": 0,
+    "lawsDropped": 0,
+    "lawsAdded": 0,
+    "insertedBy": {
+     "ausschuss": 0,
+     "plenum": 0
+    },
+    "unit": "anweisung"
+   },
+   "917": {
+    "kind": "compared",
+    "to": "bgbl",
+    "unitsMoved": 16,
+    "unitsNow": 16,
+    "inserted": 0,
+    "changed": 2,
+    "editorial": 1,
+    "removed": 0,
+    "lawsDropped": 0,
+    "lawsAdded": 0,
+    "insertedBy": {
+     "ausschuss": 0,
+     "plenum": 0
+    },
+    "unit": "anweisung"
+   },
+   "918": {
+    "kind": "compared",
+    "to": "bgbl",
+    "unitsMoved": 35,
+    "unitsNow": 35,
+    "inserted": 0,
+    "changed": 0,
+    "editorial": 0,
+    "removed": 0,
+    "lawsDropped": 0,
+    "lawsAdded": 0,
+    "insertedBy": {
+     "ausschuss": 0,
+     "plenum": 0
+    },
+    "unit": "anweisung"
+   },
+   "924": {
+    "kind": "gap",
+    "reason": "Nicht lesbar: Der Gesetzestext ließ sich nicht in Paragraphen gliedern."
+   },
+   "927": {
+    "kind": "compared",
+    "to": "bgbl",
+    "unitsMoved": 4,
+    "unitsNow": 4,
+    "inserted": 0,
+    "changed": 3,
+    "editorial": 1,
+    "removed": 0,
+    "lawsDropped": 0,
+    "lawsAdded": 0,
+    "insertedBy": {
+     "ausschuss": 0,
+     "plenum": 0
+    },
+    "unit": "anweisung"
+   },
+   "928": {
+    "kind": "compared",
+    "to": "plenum",
+    "unitsMoved": 8,
+    "unitsNow": 8,
+    "inserted": 0,
+    "changed": 1,
+    "editorial": 0,
+    "removed": 0,
+    "lawsDropped": 0,
+    "lawsAdded": 0,
+    "insertedBy": {
+     "ausschuss": 0,
+     "plenum": 0
+    },
+    "unit": "anweisung"
+   },
+   "936": {
+    "kind": "compared",
+    "to": "bgbl",
+    "unitsMoved": 2,
+    "unitsNow": 2,
+    "inserted": 0,
+    "changed": 0,
+    "editorial": 0,
+    "removed": 0,
+    "lawsDropped": 0,
+    "lawsAdded": 0,
+    "insertedBy": {
+     "ausschuss": 0,
+     "plenum": 0
+    },
+    "unit": "anweisung"
+   },
+   "941": {
+    "kind": "compared",
+    "to": "bgbl",
+    "unitsMoved": 2,
+    "unitsNow": 2,
+    "inserted": 0,
+    "changed": 2,
+    "editorial": 0,
+    "removed": 0,
+    "lawsDropped": 0,
+    "lawsAdded": 0,
+    "insertedBy": {
+     "ausschuss": 0,
+     "plenum": 0
+    },
+    "unit": "anweisung"
+   },
+   "965": {
+    "kind": "compared",
+    "to": "bgbl",
+    "unitsMoved": 3,
+    "unitsNow": 3,
+    "inserted": 0,
+    "changed": 0,
+    "editorial": 0,
+    "removed": 0,
+    "lawsDropped": 0,
+    "lawsAdded": 0,
+    "insertedBy": {
+     "ausschuss": 0,
+     "plenum": 0
+    },
+    "unit": "paragraph"
+   },
+   "966": {
+    "kind": "compared",
+    "to": "bgbl",
+    "unitsMoved": 11,
+    "unitsNow": 19,
+    "inserted": 12,
+    "changed": 5,
+    "editorial": 0,
+    "removed": 4,
+    "lawsDropped": 0,
+    "lawsAdded": 0,
+    "insertedBy": {
+     "ausschuss": 0,
+     "plenum": 12
+    },
+    "unit": "anweisung"
+   },
+   "970": {
+    "kind": "compared",
+    "to": "bgbl",
+    "unitsMoved": 140,
+    "unitsNow": 154,
+    "inserted": 18,
+    "changed": 36,
+    "editorial": 6,
+    "removed": 4,
+    "lawsDropped": 0,
+    "lawsAdded": 0,
+    "insertedBy": {
+     "ausschuss": 0,
+     "plenum": 19
+    },
+    "unit": "paragraph"
+   },
+   "983": {
+    "kind": "compared",
+    "to": "bgbl",
+    "unitsMoved": 94,
+    "unitsNow": 94,
+    "inserted": 0,
+    "changed": 6,
+    "editorial": 7,
+    "removed": 0,
+    "lawsDropped": 0,
+    "lawsAdded": 0,
+    "insertedBy": {
+     "ausschuss": 0,
+     "plenum": 0
+    },
+    "unit": "paragraph"
+   },
+   "984": {
+    "kind": "compared",
+    "to": "bgbl",
+    "unitsMoved": 156,
+    "unitsNow": 173,
+    "inserted": 19,
+    "changed": 6,
+    "editorial": 17,
+    "removed": 2,
+    "lawsDropped": 0,
+    "lawsAdded": 0,
+    "insertedBy": {
+     "ausschuss": 13,
+     "plenum": 6
+    },
+    "unit": "anweisung"
+   },
+   "985": {
+    "kind": "compared",
+    "to": "bgbl",
+    "unitsMoved": 605,
+    "unitsNow": 605,
+    "inserted": 0,
+    "changed": 1,
+    "editorial": 85,
+    "removed": 0,
+    "lawsDropped": 0,
+    "lawsAdded": 0,
+    "insertedBy": {
+     "ausschuss": 0,
+     "plenum": 0
+    },
+    "unit": "paragraph"
+   }
+  }
+ },
+ "XXVII": {
+  "measured": "2026-12-19",
+  "antraege": {
+   "7": {
+    "kind": "compared",
+    "to": "bgbl",
+    "unitsMoved": 4,
+    "unitsNow": 4,
+    "inserted": 0,
+    "changed": 1,
+    "editorial": 0,
+    "removed": 0,
+    "lawsDropped": 0,
+    "lawsAdded": 0,
+    "insertedBy": {
+     "ausschuss": 0,
+     "plenum": 0
+    },
+    "unit": "anweisung"
+   },
+   "46": {
+    "kind": "compared",
+    "to": "bgbl",
+    "unitsMoved": 105,
+    "unitsNow": 271,
+    "inserted": 166,
+    "changed": 7,
+    "editorial": 8,
+    "removed": 0,
+    "lawsDropped": 0,
+    "lawsAdded": 0,
+    "insertedBy": {
+     "ausschuss": 0,
+     "plenum": 0
+    },
+    "unit": "anweisung"
+   },
+   "84": {
+    "kind": "compared",
+    "to": "bgbl",
+    "unitsMoved": 21,
+    "unitsNow": 21,
+    "inserted": 0,
+    "changed": 0,
+    "editorial": 1,
+    "removed": 0,
+    "lawsDropped": 0,
+    "lawsAdded": 0,
+    "insertedBy": {
+     "ausschuss": 0,
+     "plenum": 0
+    },
+    "unit": "anweisung"
+   },
+   "87": {
+    "kind": "compared",
+    "to": "bgbl",
+    "unitsMoved": 4,
+    "unitsNow": 7,
+    "inserted": 3,
+    "changed": 2,
+    "editorial": 0,
+    "removed": 0,
+    "lawsDropped": 0,
+    "lawsAdded": 0,
+    "insertedBy": {
+     "ausschuss": 0,
+     "plenum": 0
+    },
+    "unit": "anweisung"
+   },
+   "94": {
+    "kind": "compared",
+    "to": "bgbl",
+    "unitsMoved": 4,
+    "unitsNow": 4,
+    "inserted": 0,
+    "changed": 0,
+    "editorial": 1,
+    "removed": 0,
+    "lawsDropped": 0,
+    "lawsAdded": 0,
+    "insertedBy": {
+     "ausschuss": 0,
+     "plenum": 0
+    },
+    "unit": "paragraph"
+   },
+   "111": {
+    "kind": "compared",
+    "to": "bgbl",
+    "unitsMoved": 2,
+    "unitsNow": 37,
+    "inserted": 36,
+    "changed": 1,
+    "editorial": 0,
+    "removed": 1,
+    "lawsDropped": 0,
+    "lawsAdded": 0,
+    "insertedBy": {
+     "ausschuss": 0,
+     "plenum": 0
+    },
+    "unit": "anweisung"
+   },
+   "112": {
+    "kind": "compared",
+    "to": "bgbl",
+    "unitsMoved": 6,
+    "unitsNow": 6,
+    "inserted": 0,
+    "changed": 3,
+    "editorial": 0,
+    "removed": 0,
+    "lawsDropped": 0,
+    "lawsAdded": 0,
+    "insertedBy": {
+     "ausschuss": 0,
+     "plenum": 0
+    },
+    "unit": "paragraph"
+   },
+   "161": {
+    "kind": "compared",
+    "to": "bgbl",
+    "unitsMoved": 3,
+    "unitsNow": 2,
+    "inserted": 0,
+    "changed": 1,
+    "editorial": 0,
+    "removed": 1,
+    "lawsDropped": 0,
+    "lawsAdded": 0,
+    "insertedBy": {
+     "ausschuss": 0,
+     "plenum": 0
+    },
+    "unit": "anweisung"
+   },
+   "195": {
+    "kind": "compared",
+    "to": "bgbl",
+    "unitsMoved": 23,
+    "unitsNow": 3,
+    "inserted": 3,
+    "changed": 0,
+    "editorial": 0,
+    "removed": 19,
+    "lawsDropped": 1,
+    "lawsAdded": 0,
+    "insertedBy": {
+     "ausschuss": 0,
+     "plenum": 0
+    },
+    "unit": "anweisung"
+   },
+   "200": {
+    "kind": "compared",
+    "to": "bgbl",
+    "unitsMoved": 1,
+    "unitsNow": 8,
+    "inserted": 7,
+    "changed": 1,
+    "editorial": 0,
+    "removed": 0,
+    "lawsDropped": 0,
+    "lawsAdded": 0,
+    "insertedBy": {
+     "ausschuss": 0,
+     "plenum": 0
+    },
+    "unit": "anweisung"
+   },
+   "275": {
+    "kind": "compared",
+    "to": "bgbl",
+    "unitsMoved": 13,
+    "unitsNow": 13,
+    "inserted": 0,
+    "changed": 4,
+    "editorial": 0,
+    "removed": 0,
+    "lawsDropped": 0,
+    "lawsAdded": 0,
+    "insertedBy": {
+     "ausschuss": 0,
+     "plenum": 0
+    },
+    "unit": "anweisung"
+   },
+   "282": {
+    "kind": "compared",
+    "to": "bgbl",
+    "unitsMoved": 5,
+    "unitsNow": 10,
+    "inserted": 6,
+    "changed": 3,
+    "editorial": 0,
+    "removed": 1,
+    "lawsDropped": 0,
+    "lawsAdded": 0,
+    "insertedBy": {
+     "ausschuss": 0,
+     "plenum": 0
+    },
+    "unit": "anweisung"
+   },
+   "396": {
+    "kind": "compared",
+    "to": "bgbl",
+    "unitsMoved": 28,
+    "unitsNow": 29,
+    "inserted": 1,
+    "changed": 6,
+    "editorial": 6,
+    "removed": 0,
+    "lawsDropped": 0,
+    "lawsAdded": 0,
+    "insertedBy": {
+     "ausschuss": 0,
+     "plenum": 0
+    },
+    "unit": "paragraph"
+   },
+   "397": {
+    "kind": "compared",
+    "to": "bgbl",
+    "unitsMoved": 143,
+    "unitsNow": 147,
+    "inserted": 5,
+    "changed": 28,
+    "editorial": 13,
+    "removed": 1,
+    "lawsDropped": 0,
+    "lawsAdded": 0,
+    "insertedBy": {
+     "ausschuss": 0,
+     "plenum": 0
+    },
+    "unit": "paragraph"
+   },
+   "402": {
+    "kind": "gap",
+    "reason": "Nicht veröffentlicht: Einen Gesetzestext als eigenes Dokument führt das Parlament zu diesem Antrag nicht."
+   },
+   "403": {
+    "kind": "gap",
+    "reason": "Nicht veröffentlicht: Einen Gesetzestext als eigenes Dokument führt das Parlament zu diesem Antrag nicht."
+   },
+   "404": {
+    "kind": "gap",
+    "reason": "Nicht veröffentlicht: Einen Gesetzestext als eigenes Dokument führt das Parlament zu diesem Antrag nicht."
+   },
+   "409": {
+    "kind": "compared",
+    "to": "bgbl",
+    "unitsMoved": 2,
+    "unitsNow": 2,
+    "inserted": 0,
+    "changed": 1,
+    "editorial": 1,
+    "removed": 0,
+    "lawsDropped": 0,
+    "lawsAdded": 0,
+    "insertedBy": {
+     "ausschuss": 0,
+     "plenum": 0
+    },
+    "unit": "anweisung"
+   },
+   "436": {
+    "kind": "compared",
+    "to": "bgbl",
+    "unitsMoved": 7,
+    "unitsNow": 7,
+    "inserted": 0,
+    "changed": 0,
+    "editorial": 3,
+    "removed": 0,
+    "lawsDropped": 0,
+    "lawsAdded": 0,
+    "insertedBy": {
+     "ausschuss": 0,
+     "plenum": 0
+    },
+    "unit": "anweisung"
+   },
+   "437": {
+    "kind": "compared",
+    "to": "bgbl",
+    "unitsMoved": 10,
+    "unitsNow": 11,
+    "inserted": 1,
+    "changed": 2,
+    "editorial": 2,
+    "removed": 0,
+    "lawsDropped": 0,
+    "lawsAdded": 0,
+    "insertedBy": {
+     "ausschuss": 0,
+     "plenum": 0
+    },
+    "unit": "anweisung"
+   },
+   "438": {
+    "kind": "compared",
+    "to": "bgbl",
+    "unitsMoved": 2,
+    "unitsNow": 2,
+    "inserted": 0,
+    "changed": 0,
+    "editorial": 1,
+    "removed": 0,
+    "lawsDropped": 0,
+    "lawsAdded": 0,
+    "insertedBy": {
+     "ausschuss": 0,
+     "plenum": 0
+    },
+    "unit": "anweisung"
+   },
+   "440": {
+    "kind": "compared",
+    "to": "bgbl",
+    "unitsMoved": 33,
+    "unitsNow": 33,
+    "inserted": 0,
+    "changed": 5,
+    "editorial": 1,
+    "removed": 0,
+    "lawsDropped": 0,
+    "lawsAdded": 0,
+    "insertedBy": {
+     "ausschuss": 0,
+     "plenum": 0
+    },
+    "unit": "paragraph"
+   },
+   "441": {
+    "kind": "compared",
+    "to": "bgbl",
+    "unitsMoved": 8,
+    "unitsNow": 8,
+    "inserted": 0,
+    "changed": 0,
+    "editorial": 3,
+    "removed": 0,
+    "lawsDropped": 0,
+    "lawsAdded": 0,
+    "insertedBy": {
+     "ausschuss": 0,
+     "plenum": 0
+    },
+    "unit": "anweisung"
+   },
+   "443": {
+    "kind": "compared",
+    "to": "bgbl",
+    "unitsMoved": 6,
+    "unitsNow": 6,
+    "inserted": 0,
+    "changed": 0,
+    "editorial": 2,
+    "removed": 0,
+    "lawsDropped": 0,
+    "lawsAdded": 0,
+    "insertedBy": {
+     "ausschuss": 0,
+     "plenum": 0
+    },
+    "unit": "anweisung"
+   },
+   "480": {
+    "kind": "compared",
+    "to": "bgbl",
+    "unitsMoved": 39,
+    "unitsNow": 44,
+    "inserted": 6,
+    "changed": 9,
+    "editorial": 5,
+    "removed": 1,
+    "lawsDropped": 0,
+    "lawsAdded": 0,
+    "insertedBy": {
+     "ausschuss": 0,
+     "plenum": 0
+    },
+    "unit": "anweisung"
+   },
+   "481": {
+    "kind": "compared",
+    "to": "bgbl",
+    "unitsMoved": 3,
+    "unitsNow": 3,
+    "inserted": 0,
+    "changed": 0,
+    "editorial": 1,
+    "removed": 0,
+    "lawsDropped": 0,
+    "lawsAdded": 0,
+    "insertedBy": {
+     "ausschuss": 0,
+     "plenum": 0
+    },
+    "unit": "anweisung"
+   },
+   "482": {
+    "kind": "compared",
+    "to": "bgbl",
+    "unitsMoved": 1,
+    "unitsNow": 1,
+    "inserted": 0,
+    "changed": 0,
+    "editorial": 0,
+    "removed": 0,
+    "lawsDropped": 0,
+    "lawsAdded": 0,
+    "insertedBy": {
+     "ausschuss": 0,
+     "plenum": 0
+    },
+    "unit": "anweisung"
+   },
+   "483": {
+    "kind": "compared",
+    "to": "bgbl",
+    "unitsMoved": 13,
+    "unitsNow": 13,
+    "inserted": 0,
+    "changed": 6,
+    "editorial": 2,
+    "removed": 0,
+    "lawsDropped": 0,
+    "lawsAdded": 0,
+    "insertedBy": {
+     "ausschuss": 0,
+     "plenum": 0
+    },
+    "unit": "anweisung"
+   },
+   "484": {
+    "kind": "compared",
+    "to": "bgbl",
+    "unitsMoved": 19,
+    "unitsNow": 19,
+    "inserted": 0,
+    "changed": 2,
+    "editorial": 1,
+    "removed": 0,
+    "lawsDropped": 0,
+    "lawsAdded": 0,
+    "insertedBy": {
+     "ausschuss": 0,
+     "plenum": 0
+    },
+    "unit": "anweisung"
+   },
+   "485": {
+    "kind": "compared",
+    "to": "bgbl",
+    "unitsMoved": 2,
+    "unitsNow": 2,
+    "inserted": 0,
+    "changed": 0,
+    "editorial": 1,
+    "removed": 0,
+    "lawsDropped": 0,
+    "lawsAdded": 0,
+    "insertedBy": {
+     "ausschuss": 0,
+     "plenum": 0
+    },
+    "unit": "anweisung"
+   },
+   "489": {
+    "kind": "compared",
+    "to": "bgbl",
+    "unitsMoved": 12,
+    "unitsNow": 14,
+    "inserted": 2,
+    "changed": 2,
+    "editorial": 2,
+    "removed": 0,
+    "lawsDropped": 0,
+    "lawsAdded": 0,
+    "insertedBy": {
+     "ausschuss": 0,
+     "plenum": 0
+    },
+    "unit": "anweisung"
+   },
+   "490": {
+    "kind": "compared",
+    "to": "bgbl",
+    "unitsMoved": 1,
+    "unitsNow": 1,
+    "inserted": 0,
+    "changed": 1,
+    "editorial": 0,
+    "removed": 0,
+    "lawsDropped": 0,
+    "lawsAdded": 0,
+    "insertedBy": {
+     "ausschuss": 0,
+     "plenum": 0
+    },
+    "unit": "anweisung"
+   },
+   "528": {
+    "kind": "compared",
+    "to": "bgbl",
+    "unitsMoved": 4,
+    "unitsNow": 4,
+    "inserted": 0,
+    "changed": 2,
+    "editorial": 1,
+    "removed": 0,
+    "lawsDropped": 0,
+    "lawsAdded": 0,
+    "insertedBy": {
+     "ausschuss": 0,
+     "plenum": 0
+    },
+    "unit": "anweisung"
+   },
+   "536": {
+    "kind": "compared",
+    "to": "bgbl",
+    "unitsMoved": 8,
+    "unitsNow": 11,
+    "inserted": 3,
+    "changed": 4,
+    "editorial": 0,
+    "removed": 0,
+    "lawsDropped": 0,
+    "lawsAdded": 0,
+    "insertedBy": {
+     "ausschuss": 0,
+     "plenum": 0
+    },
+    "unit": "paragraph"
+   },
+   "537": {
+    "kind": "compared",
+    "to": "bgbl",
+    "unitsMoved": 10,
+    "unitsNow": 4,
+    "inserted": 0,
+    "changed": 2,
+    "editorial": 0,
+    "removed": 6,
+    "lawsDropped": 0,
+    "lawsAdded": 1,
+    "insertedBy": {
+     "ausschuss": 0,
+     "plenum": 0
+    },
+    "unit": "anweisung"
+   },
+   "538": {
+    "kind": "compared",
+    "to": "bgbl",
+    "unitsMoved": 2,
+    "unitsNow": 3,
+    "inserted": 1,
+    "changed": 1,
+    "editorial": 0,
+    "removed": 0,
+    "lawsDropped": 0,
+    "lawsAdded": 0,
+    "insertedBy": {
+     "ausschuss": 0,
+     "plenum": 0
+    },
+    "unit": "anweisung"
+   },
+   "542": {
+    "kind": "compared",
+    "to": "bgbl",
+    "unitsMoved": 6,
+    "unitsNow": 6,
+    "inserted": 0,
+    "changed": 1,
+    "editorial": 0,
+    "removed": 0,
+    "lawsDropped": 0,
+    "lawsAdded": 0,
+    "insertedBy": {
+     "ausschuss": 0,
+     "plenum": 0
+    },
+    "unit": "paragraph"
+   },
+   "589": {
+    "kind": "compared",
+    "to": "bgbl",
+    "unitsMoved": 13,
+    "unitsNow": 13,
+    "inserted": 0,
+    "changed": 5,
+    "editorial": 1,
+    "removed": 0,
+    "lawsDropped": 0,
+    "lawsAdded": 0,
+    "insertedBy": {
+     "ausschuss": 0,
+     "plenum": 0
+    },
+    "unit": "paragraph"
+   },
+   "605": {
+    "kind": "compared",
+    "to": "bgbl",
+    "unitsMoved": 4,
+    "unitsNow": 4,
+    "inserted": 0,
+    "changed": 1,
+    "editorial": 0,
+    "removed": 0,
+    "lawsDropped": 0,
+    "lawsAdded": 0,
+    "insertedBy": {
+     "ausschuss": 0,
+     "plenum": 0
+    },
+    "unit": "paragraph"
+   },
+   "619": {
+    "kind": "compared",
+    "to": "bgbl",
+    "unitsMoved": 17,
+    "unitsNow": 17,
+    "inserted": 0,
+    "changed": 0,
+    "editorial": 5,
+    "removed": 0,
+    "lawsDropped": 0,
+    "lawsAdded": 0,
+    "insertedBy": {
+     "ausschuss": 0,
+     "plenum": 0
+    },
+    "unit": "anweisung"
+   },
+   "620": {
+    "kind": "compared",
+    "to": "bgbl",
+    "unitsMoved": 1,
+    "unitsNow": 1,
+    "inserted": 0,
+    "changed": 0,
+    "editorial": 0,
+    "removed": 0,
+    "lawsDropped": 0,
+    "lawsAdded": 0,
+    "insertedBy": {
+     "ausschuss": 0,
+     "plenum": 0
+    },
+    "unit": "anweisung"
+   },
+   "622": {
+    "kind": "compared",
+    "to": "bgbl",
+    "unitsMoved": 3,
+    "unitsNow": 3,
+    "inserted": 0,
+    "changed": 0,
+    "editorial": 2,
+    "removed": 0,
+    "lawsDropped": 0,
+    "lawsAdded": 0,
+    "insertedBy": {
+     "ausschuss": 0,
+     "plenum": 0
+    },
+    "unit": "anweisung"
+   },
+   "632": {
+    "kind": "compared",
+    "to": "bgbl",
+    "unitsMoved": 2,
+    "unitsNow": 6,
+    "inserted": 4,
+    "changed": 2,
+    "editorial": 0,
+    "removed": 0,
+    "lawsDropped": 0,
+    "lawsAdded": 0,
+    "insertedBy": {
+     "ausschuss": 0,
+     "plenum": 0
+    },
+    "unit": "anweisung"
+   },
+   "644": {
+    "kind": "compared",
+    "to": "bgbl",
+    "unitsMoved": 4,
+    "unitsNow": 4,
+    "inserted": 0,
+    "changed": 1,
+    "editorial": 1,
+    "removed": 0,
+    "lawsDropped": 0,
+    "lawsAdded": 0,
+    "insertedBy": {
+     "ausschuss": 0,
+     "plenum": 0
+    },
+    "unit": "anweisung"
+   },
+   "660": {
+    "kind": "compared",
+    "to": "bgbl",
+    "unitsMoved": 1,
+    "unitsNow": 1,
+    "inserted": 0,
+    "changed": 0,
+    "editorial": 0,
+    "removed": 0,
+    "lawsDropped": 0,
+    "lawsAdded": 0,
+    "insertedBy": {
+     "ausschuss": 0,
+     "plenum": 0
+    },
+    "unit": "anweisung"
+   },
+   "703": {
+    "kind": "compared",
+    "to": "bgbl",
+    "unitsMoved": 7,
+    "unitsNow": 8,
+    "inserted": 1,
+    "changed": 0,
+    "editorial": 1,
+    "removed": 0,
+    "lawsDropped": 0,
+    "lawsAdded": 0,
+    "insertedBy": {
+     "ausschuss": 0,
+     "plenum": 0
+    },
+    "unit": "anweisung"
+   },
+   "706": {
+    "kind": "compared",
+    "to": "bgbl",
+    "unitsMoved": 22,
+    "unitsNow": 22,
+    "inserted": 0,
+    "changed": 0,
+    "editorial": 1,
+    "removed": 0,
+    "lawsDropped": 0,
+    "lawsAdded": 0,
+    "insertedBy": {
+     "ausschuss": 0,
+     "plenum": 0
+    },
+    "unit": "anweisung"
+   },
+   "707": {
+    "kind": "compared",
+    "to": "bgbl",
+    "unitsMoved": 3,
+    "unitsNow": 3,
+    "inserted": 0,
+    "changed": 0,
+    "editorial": 1,
+    "removed": 0,
+    "lawsDropped": 0,
+    "lawsAdded": 0,
+    "insertedBy": {
+     "ausschuss": 0,
+     "plenum": 0
+    },
+    "unit": "anweisung"
+   },
+   "708": {
+    "kind": "compared",
+    "to": "bgbl",
+    "unitsMoved": 1,
+    "unitsNow": 1,
+    "inserted": 0,
+    "changed": 0,
+    "editorial": 0,
+    "removed": 0,
+    "lawsDropped": 0,
+    "lawsAdded": 0,
+    "insertedBy": {
+     "ausschuss": 0,
+     "plenum": 0
+    },
+    "unit": "anweisung"
+   },
+   "709": {
+    "kind": "compared",
+    "to": "bgbl",
+    "unitsMoved": 4,
+    "unitsNow": 4,
+    "inserted": 0,
+    "changed": 0,
+    "editorial": 2,
+    "removed": 0,
+    "lawsDropped": 0,
+    "lawsAdded": 0,
+    "insertedBy": {
+     "ausschuss": 0,
+     "plenum": 0
+    },
+    "unit": "anweisung"
+   },
+   "722": {
+    "kind": "compared",
+    "to": "bgbl",
+    "unitsMoved": 2,
+    "unitsNow": 2,
+    "inserted": 0,
+    "changed": 1,
+    "editorial": 0,
+    "removed": 0,
+    "lawsDropped": 0,
+    "lawsAdded": 0,
+    "insertedBy": {
+     "ausschuss": 0,
+     "plenum": 0
+    },
+    "unit": "anweisung"
+   },
+   "826": {
+    "kind": "compared",
+    "to": "bgbl",
+    "unitsMoved": 25,
+    "unitsNow": 28,
+    "inserted": 8,
+    "changed": 14,
+    "editorial": 1,
+    "removed": 5,
+    "lawsDropped": 0,
+    "lawsAdded": 0,
+    "insertedBy": {
+     "ausschuss": 0,
+     "plenum": 0
+    },
+    "unit": "anweisung"
+   },
+   "831": {
+    "kind": "compared",
+    "to": "bgbl",
+    "unitsMoved": 6,
+    "unitsNow": 6,
+    "inserted": 0,
+    "changed": 0,
+    "editorial": 1,
+    "removed": 0,
+    "lawsDropped": 0,
+    "lawsAdded": 0,
+    "insertedBy": {
+     "ausschuss": 0,
+     "plenum": 0
+    },
+    "unit": "anweisung"
+   },
+   "832": {
+    "kind": "compared",
+    "to": "bgbl",
+    "unitsMoved": 2,
+    "unitsNow": 2,
+    "inserted": 0,
+    "changed": 0,
+    "editorial": 1,
+    "removed": 0,
+    "lawsDropped": 0,
+    "lawsAdded": 0,
+    "insertedBy": {
+     "ausschuss": 0,
+     "plenum": 0
+    },
+    "unit": "anweisung"
+   },
+   "895": {
+    "kind": "compared",
+    "to": "bgbl",
+    "unitsMoved": 10,
+    "unitsNow": 21,
+    "inserted": 12,
+    "changed": 2,
+    "editorial": 1,
+    "removed": 1,
+    "lawsDropped": 0,
+    "lawsAdded": 0,
+    "insertedBy": {
+     "ausschuss": 0,
+     "plenum": 0
+    },
+    "unit": "anweisung"
+   },
+   "900": {
+    "kind": "compared",
+    "to": "bgbl",
+    "unitsMoved": 7,
+    "unitsNow": 7,
+    "inserted": 0,
+    "changed": 3,
+    "editorial": 0,
+    "removed": 0,
+    "lawsDropped": 0,
+    "lawsAdded": 0,
+    "insertedBy": {
+     "ausschuss": 0,
+     "plenum": 0
+    },
+    "unit": "anweisung"
+   },
+   "922": {
+    "kind": "compared",
+    "to": "bgbl",
+    "unitsMoved": 5,
+    "unitsNow": 5,
+    "inserted": 0,
+    "changed": 0,
+    "editorial": 2,
+    "removed": 0,
+    "lawsDropped": 0,
+    "lawsAdded": 0,
+    "insertedBy": {
+     "ausschuss": 0,
+     "plenum": 0
+    },
+    "unit": "anweisung"
+   },
+   "924": {
+    "kind": "compared",
+    "to": "bgbl",
+    "unitsMoved": 7,
+    "unitsNow": 7,
+    "inserted": 0,
+    "changed": 1,
+    "editorial": 1,
+    "removed": 0,
+    "lawsDropped": 0,
+    "lawsAdded": 0,
+    "insertedBy": {
+     "ausschuss": 0,
+     "plenum": 0
+    },
+    "unit": "anweisung"
+   },
+   "956": {
+    "kind": "compared",
+    "to": "bgbl",
+    "unitsMoved": 1,
+    "unitsNow": 1,
+    "inserted": 0,
+    "changed": 1,
+    "editorial": 0,
+    "removed": 0,
+    "lawsDropped": 0,
+    "lawsAdded": 0,
+    "insertedBy": {
+     "ausschuss": 0,
+     "plenum": 0
+    },
+    "unit": "anweisung"
+   },
+   "957": {
+    "kind": "compared",
+    "to": "bgbl",
+    "unitsMoved": 3,
+    "unitsNow": 5,
+    "inserted": 2,
+    "changed": 1,
+    "editorial": 0,
+    "removed": 0,
+    "lawsDropped": 0,
+    "lawsAdded": 0,
+    "insertedBy": {
+     "ausschuss": 0,
+     "plenum": 0
+    },
+    "unit": "anweisung"
+   },
+   "958": {
+    "kind": "compared",
+    "to": "bgbl",
+    "unitsMoved": 5,
+    "unitsNow": 32,
+    "inserted": 27,
+    "changed": 0,
+    "editorial": 0,
+    "removed": 0,
+    "lawsDropped": 0,
+    "lawsAdded": 0,
+    "insertedBy": {
+     "ausschuss": 0,
+     "plenum": 0
+    },
+    "unit": "anweisung"
+   },
+   "966": {
+    "kind": "compared",
+    "to": "bgbl",
+    "unitsMoved": 7,
+    "unitsNow": 7,
+    "inserted": 0,
+    "changed": 0,
+    "editorial": 1,
+    "removed": 0,
+    "lawsDropped": 0,
+    "lawsAdded": 0,
+    "insertedBy": {
+     "ausschuss": 0,
+     "plenum": 0
+    },
+    "unit": "anweisung"
+   },
+   "967": {
+    "kind": "compared",
+    "to": "bgbl",
+    "unitsMoved": 11,
+    "unitsNow": 11,
+    "inserted": 0,
+    "changed": 3,
+    "editorial": 2,
+    "removed": 0,
+    "lawsDropped": 0,
+    "lawsAdded": 0,
+    "insertedBy": {
+     "ausschuss": 0,
+     "plenum": 0
+    },
+    "unit": "anweisung"
+   },
+   "968": {
+    "kind": "compared",
+    "to": "bgbl",
+    "unitsMoved": 13,
+    "unitsNow": 13,
+    "inserted": 0,
+    "changed": 1,
+    "editorial": 4,
+    "removed": 0,
+    "lawsDropped": 0,
+    "lawsAdded": 0,
+    "insertedBy": {
+     "ausschuss": 0,
+     "plenum": 0
+    },
+    "unit": "anweisung"
+   },
+   "969": {
+    "kind": "compared",
+    "to": "bgbl",
+    "unitsMoved": 19,
+    "unitsNow": 38,
+    "inserted": 20,
+    "changed": 3,
+    "editorial": 1,
+    "removed": 1,
+    "lawsDropped": 0,
+    "lawsAdded": 0,
+    "insertedBy": {
+     "ausschuss": 0,
+     "plenum": 0
+    },
+    "unit": "anweisung"
+   },
+   "983": {
+    "kind": "compared",
+    "to": "bgbl",
+    "unitsMoved": 2,
+    "unitsNow": 3,
+    "inserted": 1,
+    "changed": 1,
+    "editorial": 0,
+    "removed": 0,
+    "lawsDropped": 0,
+    "lawsAdded": 0,
+    "insertedBy": {
+     "ausschuss": 0,
+     "plenum": 0
+    },
+    "unit": "anweisung"
+   },
+   "984": {
+    "kind": "compared",
+    "to": "bgbl",
+    "unitsMoved": 4,
+    "unitsNow": 4,
+    "inserted": 0,
+    "changed": 0,
+    "editorial": 0,
+    "removed": 0,
+    "lawsDropped": 0,
+    "lawsAdded": 0,
+    "insertedBy": {
+     "ausschuss": 0,
+     "plenum": 0
+    },
+    "unit": "anweisung"
+   },
+   "986": {
+    "kind": "compared",
+    "to": "bgbl",
+    "unitsMoved": 4,
+    "unitsNow": 5,
+    "inserted": 1,
+    "changed": 3,
+    "editorial": 0,
+    "removed": 0,
+    "lawsDropped": 0,
+    "lawsAdded": 0,
+    "insertedBy": {
+     "ausschuss": 0,
+     "plenum": 0
+    },
+    "unit": "anweisung"
+   },
+   "1065": {
+    "kind": "compared",
+    "to": "bgbl",
+    "unitsMoved": 58,
+    "unitsNow": 59,
+    "inserted": 1,
+    "changed": 0,
+    "editorial": 8,
+    "removed": 0,
+    "lawsDropped": 0,
+    "lawsAdded": 0,
+    "insertedBy": {
+     "ausschuss": 0,
+     "plenum": 0
+    },
+    "unit": "anweisung"
+   },
+   "1086": {
+    "kind": "compared",
+    "to": "bgbl",
+    "unitsMoved": 6,
+    "unitsNow": 10,
+    "inserted": 10,
+    "changed": 0,
+    "editorial": 0,
+    "removed": 4,
+    "lawsDropped": 1,
+    "lawsAdded": 0,
+    "insertedBy": {
+     "ausschuss": 0,
+     "plenum": 0
+    },
+    "unit": "anweisung"
+   },
+   "1102": {
+    "kind": "compared",
+    "to": "bgbl",
+    "unitsMoved": 1,
+    "unitsNow": 1,
+    "inserted": 0,
+    "changed": 0,
+    "editorial": 0,
+    "removed": 0,
+    "lawsDropped": 0,
+    "lawsAdded": 0,
+    "insertedBy": {
+     "ausschuss": 0,
+     "plenum": 0
+    },
+    "unit": "anweisung"
+   },
+   "1103": {
+    "kind": "compared",
+    "to": "bgbl",
+    "unitsMoved": 1,
+    "unitsNow": 1,
+    "inserted": 0,
+    "changed": 0,
+    "editorial": 0,
+    "removed": 0,
+    "lawsDropped": 0,
+    "lawsAdded": 0,
+    "insertedBy": {
+     "ausschuss": 0,
+     "plenum": 0
+    },
+    "unit": "anweisung"
+   },
+   "1104": {
+    "kind": "compared",
+    "to": "bgbl",
+    "unitsMoved": 1,
+    "unitsNow": 2,
+    "inserted": 1,
+    "changed": 0,
+    "editorial": 0,
+    "removed": 0,
+    "lawsDropped": 0,
+    "lawsAdded": 0,
+    "insertedBy": {
+     "ausschuss": 0,
+     "plenum": 0
+    },
+    "unit": "anweisung"
+   },
+   "1105": {
+    "kind": "compared",
+    "to": "bgbl",
+    "unitsMoved": 6,
+    "unitsNow": 31,
+    "inserted": 25,
+    "changed": 0,
+    "editorial": 0,
+    "removed": 0,
+    "lawsDropped": 0,
+    "lawsAdded": 0,
+    "insertedBy": {
+     "ausschuss": 0,
+     "plenum": 0
+    },
+    "unit": "anweisung"
+   },
+   "1106": {
+    "kind": "compared",
+    "to": "bgbl",
+    "unitsMoved": 6,
+    "unitsNow": 6,
+    "inserted": 0,
+    "changed": 0,
+    "editorial": 0,
+    "removed": 0,
+    "lawsDropped": 0,
+    "lawsAdded": 0,
+    "insertedBy": {
+     "ausschuss": 0,
+     "plenum": 0
+    },
+    "unit": "anweisung"
+   },
+   "1107": {
+    "kind": "compared",
+    "to": "bgbl",
+    "unitsMoved": 6,
+    "unitsNow": 6,
+    "inserted": 0,
+    "changed": 4,
+    "editorial": 0,
+    "removed": 0,
+    "lawsDropped": 0,
+    "lawsAdded": 0,
+    "insertedBy": {
+     "ausschuss": 0,
+     "plenum": 0
+    },
+    "unit": "anweisung"
+   },
+   "1108": {
+    "kind": "compared",
+    "to": "bgbl",
+    "unitsMoved": 2,
+    "unitsNow": 2,
+    "inserted": 0,
+    "changed": 0,
+    "editorial": 1,
+    "removed": 0,
+    "lawsDropped": 0,
+    "lawsAdded": 0,
+    "insertedBy": {
+     "ausschuss": 0,
+     "plenum": 0
+    },
+    "unit": "anweisung"
+   },
+   "1109": {
+    "kind": "compared",
+    "to": "bgbl",
+    "unitsMoved": 78,
+    "unitsNow": 84,
+    "inserted": 7,
+    "changed": 5,
+    "editorial": 5,
+    "removed": 1,
+    "lawsDropped": 0,
+    "lawsAdded": 0,
+    "insertedBy": {
+     "ausschuss": 0,
+     "plenum": 0
+    },
+    "unit": "anweisung"
+   },
+   "1110": {
+    "kind": "compared",
+    "to": "bgbl",
+    "unitsMoved": 10,
+    "unitsNow": 10,
+    "inserted": 0,
+    "changed": 0,
+    "editorial": 0,
+    "removed": 0,
+    "lawsDropped": 0,
+    "lawsAdded": 0,
+    "insertedBy": {
+     "ausschuss": 0,
+     "plenum": 0
+    },
+    "unit": "paragraph"
+   },
+   "1111": {
+    "kind": "compared",
+    "to": "bgbl",
+    "unitsMoved": 12,
+    "unitsNow": 12,
+    "inserted": 0,
+    "changed": 0,
+    "editorial": 3,
+    "removed": 0,
+    "lawsDropped": 0,
+    "lawsAdded": 0,
+    "insertedBy": {
+     "ausschuss": 0,
+     "plenum": 0
+    },
+    "unit": "anweisung"
+   },
+   "1112": {
+    "kind": "compared",
+    "to": "bgbl",
+    "unitsMoved": 2,
+    "unitsNow": 11,
+    "inserted": 9,
+    "changed": 0,
+    "editorial": 0,
+    "removed": 0,
+    "lawsDropped": 0,
+    "lawsAdded": 0,
+    "insertedBy": {
+     "ausschuss": 0,
+     "plenum": 0
+    },
+    "unit": "anweisung"
+   },
+   "1113": {
+    "kind": "compared",
+    "to": "bgbl",
+    "unitsMoved": 7,
+    "unitsNow": 7,
+    "inserted": 0,
+    "changed": 3,
+    "editorial": 4,
+    "removed": 0,
+    "lawsDropped": 0,
+    "lawsAdded": 0,
+    "insertedBy": {
+     "ausschuss": 0,
+     "plenum": 0
+    },
+    "unit": "anweisung"
+   },
+   "1114": {
+    "kind": "compared",
+    "to": "bgbl",
+    "unitsMoved": 14,
+    "unitsNow": 14,
+    "inserted": 0,
+    "changed": 0,
+    "editorial": 3,
+    "removed": 0,
+    "lawsDropped": 0,
+    "lawsAdded": 0,
+    "insertedBy": {
+     "ausschuss": 0,
+     "plenum": 0
+    },
+    "unit": "anweisung"
+   },
+   "1118": {
+    "kind": "compared",
+    "to": "bgbl",
+    "unitsMoved": 1,
+    "unitsNow": 6,
+    "inserted": 5,
+    "changed": 0,
+    "editorial": 0,
+    "removed": 0,
+    "lawsDropped": 0,
+    "lawsAdded": 0,
+    "insertedBy": {
+     "ausschuss": 0,
+     "plenum": 0
+    },
+    "unit": "anweisung"
+   },
+   "1119": {
+    "kind": "compared",
+    "to": "bgbl",
+    "unitsMoved": 1,
+    "unitsNow": 3,
+    "inserted": 2,
+    "changed": 1,
+    "editorial": 0,
+    "removed": 0,
+    "lawsDropped": 0,
+    "lawsAdded": 0,
+    "insertedBy": {
+     "ausschuss": 0,
+     "plenum": 0
+    },
+    "unit": "anweisung"
+   },
+   "1120": {
+    "kind": "compared",
+    "to": "bgbl",
+    "unitsMoved": 5,
+    "unitsNow": 20,
+    "inserted": 15,
+    "changed": 3,
+    "editorial": 0,
+    "removed": 0,
+    "lawsDropped": 0,
+    "lawsAdded": 0,
+    "insertedBy": {
+     "ausschuss": 0,
+     "plenum": 0
+    },
+    "unit": "anweisung"
+   },
+   "1123": {
+    "kind": "compared",
+    "to": "bgbl",
+    "unitsMoved": 2,
+    "unitsNow": 2,
+    "inserted": 0,
+    "changed": 0,
+    "editorial": 1,
+    "removed": 0,
+    "lawsDropped": 0,
+    "lawsAdded": 0,
+    "insertedBy": {
+     "ausschuss": 0,
+     "plenum": 0
+    },
+    "unit": "anweisung"
+   },
+   "1124": {
+    "kind": "compared",
+    "to": "bgbl",
+    "unitsMoved": 1,
+    "unitsNow": 3,
+    "inserted": 3,
+    "changed": 0,
+    "editorial": 0,
+    "removed": 1,
+    "lawsDropped": 0,
+    "lawsAdded": 0,
+    "insertedBy": {
+     "ausschuss": 0,
+     "plenum": 0
+    },
+    "unit": "anweisung"
+   },
+   "1126": {
+    "kind": "compared",
+    "to": "bgbl",
+    "unitsMoved": 4,
+    "unitsNow": 4,
+    "inserted": 0,
+    "changed": 0,
+    "editorial": 2,
+    "removed": 0,
+    "lawsDropped": 0,
+    "lawsAdded": 0,
+    "insertedBy": {
+     "ausschuss": 0,
+     "plenum": 0
+    },
+    "unit": "anweisung"
+   },
+   "1172": {
+    "kind": "compared",
+    "to": "bgbl",
+    "unitsMoved": 2,
+    "unitsNow": 4,
+    "inserted": 4,
+    "changed": 0,
+    "editorial": 0,
+    "removed": 2,
+    "lawsDropped": 0,
+    "lawsAdded": 0,
+    "insertedBy": {
+     "ausschuss": 0,
+     "plenum": 0
+    },
+    "unit": "anweisung"
+   },
+   "1173": {
+    "kind": "compared",
+    "to": "bgbl",
+    "unitsMoved": 2,
+    "unitsNow": 2,
+    "inserted": 0,
+    "changed": 0,
+    "editorial": 1,
+    "removed": 0,
+    "lawsDropped": 0,
+    "lawsAdded": 0,
+    "insertedBy": {
+     "ausschuss": 0,
+     "plenum": 0
+    },
+    "unit": "anweisung"
+   },
+   "1177": {
+    "kind": "compared",
+    "to": "bgbl",
+    "unitsMoved": 3,
+    "unitsNow": 3,
+    "inserted": 0,
+    "changed": 1,
+    "editorial": 0,
+    "removed": 0,
+    "lawsDropped": 0,
+    "lawsAdded": 0,
+    "insertedBy": {
+     "ausschuss": 0,
+     "plenum": 0
+    },
+    "unit": "anweisung"
+   },
+   "1178": {
+    "kind": "compared",
+    "to": "bgbl",
+    "unitsMoved": 3,
+    "unitsNow": 8,
+    "inserted": 5,
+    "changed": 2,
+    "editorial": 0,
+    "removed": 0,
+    "lawsDropped": 0,
+    "lawsAdded": 0,
+    "insertedBy": {
+     "ausschuss": 0,
+     "plenum": 0
+    },
+    "unit": "anweisung"
+   },
+   "1191": {
+    "kind": "compared",
+    "to": "bgbl",
+    "unitsMoved": 67,
+    "unitsNow": 79,
+    "inserted": 12,
+    "changed": 6,
+    "editorial": 2,
+    "removed": 0,
+    "lawsDropped": 0,
+    "lawsAdded": 0,
+    "insertedBy": {
+     "ausschuss": 0,
+     "plenum": 0
+    },
+    "unit": "anweisung"
+   },
+   "1195": {
+    "kind": "compared",
+    "to": "bgbl",
+    "unitsMoved": 1,
+    "unitsNow": 1,
+    "inserted": 0,
+    "changed": 0,
+    "editorial": 0,
+    "removed": 0,
+    "lawsDropped": 0,
+    "lawsAdded": 0,
+    "insertedBy": {
+     "ausschuss": 0,
+     "plenum": 0
+    },
+    "unit": "anweisung"
+   },
+   "1196": {
+    "kind": "compared",
+    "to": "bgbl",
+    "unitsMoved": 1,
+    "unitsNow": 1,
+    "inserted": 0,
+    "changed": 0,
+    "editorial": 1,
+    "removed": 0,
+    "lawsDropped": 0,
+    "lawsAdded": 0,
+    "insertedBy": {
+     "ausschuss": 0,
+     "plenum": 0
+    },
+    "unit": "anweisung"
+   },
+   "1197": {
+    "kind": "compared",
+    "to": "bgbl",
+    "unitsMoved": 5,
+    "unitsNow": 7,
+    "inserted": 6,
+    "changed": 1,
+    "editorial": 0,
+    "removed": 2,
+    "lawsDropped": 1,
+    "lawsAdded": 1,
+    "insertedBy": {
+     "ausschuss": 0,
+     "plenum": 0
+    },
+    "unit": "anweisung"
+   },
+   "1205": {
+    "kind": "compared",
+    "to": "bgbl",
+    "unitsMoved": 7,
+    "unitsNow": 7,
+    "inserted": 0,
+    "changed": 0,
+    "editorial": 1,
+    "removed": 0,
+    "lawsDropped": 0,
+    "lawsAdded": 0,
+    "insertedBy": {
+     "ausschuss": 0,
+     "plenum": 0
+    },
+    "unit": "anweisung"
+   },
+   "1206": {
+    "kind": "compared",
+    "to": "bgbl",
+    "unitsMoved": 2,
+    "unitsNow": 2,
+    "inserted": 0,
+    "changed": 0,
+    "editorial": 0,
+    "removed": 0,
+    "lawsDropped": 0,
+    "lawsAdded": 0,
+    "insertedBy": {
+     "ausschuss": 0,
+     "plenum": 0
+    },
+    "unit": "anweisung"
+   },
+   "1213": {
+    "kind": "compared",
+    "to": "bgbl",
+    "unitsMoved": 1,
+    "unitsNow": 4,
+    "inserted": 3,
+    "changed": 0,
+    "editorial": 0,
+    "removed": 0,
+    "lawsDropped": 0,
+    "lawsAdded": 0,
+    "insertedBy": {
+     "ausschuss": 0,
+     "plenum": 0
+    },
+    "unit": "anweisung"
+   },
+   "1214": {
+    "kind": "compared",
+    "to": "bgbl",
+    "unitsMoved": 2,
+    "unitsNow": 22,
+    "inserted": 20,
+    "changed": 1,
+    "editorial": 0,
+    "removed": 0,
+    "lawsDropped": 0,
+    "lawsAdded": 0,
+    "insertedBy": {
+     "ausschuss": 0,
+     "plenum": 0
+    },
+    "unit": "anweisung"
+   },
+   "1215": {
+    "kind": "compared",
+    "to": "bgbl",
+    "unitsMoved": 1,
+    "unitsNow": 12,
+    "inserted": 11,
+    "changed": 0,
+    "editorial": 0,
+    "removed": 0,
+    "lawsDropped": 0,
+    "lawsAdded": 0,
+    "insertedBy": {
+     "ausschuss": 0,
+     "plenum": 0
+    },
+    "unit": "anweisung"
+   },
+   "1237": {
+    "kind": "compared",
+    "to": "bgbl",
+    "unitsMoved": 3,
+    "unitsNow": 4,
+    "inserted": 1,
+    "changed": 2,
+    "editorial": 0,
+    "removed": 0,
+    "lawsDropped": 0,
+    "lawsAdded": 0,
+    "insertedBy": {
+     "ausschuss": 0,
+     "plenum": 0
+    },
+    "unit": "anweisung"
+   },
+   "1238": {
+    "kind": "compared",
+    "to": "bgbl",
+    "unitsMoved": 3,
+    "unitsNow": 4,
+    "inserted": 1,
+    "changed": 2,
+    "editorial": 0,
+    "removed": 0,
+    "lawsDropped": 0,
+    "lawsAdded": 0,
+    "insertedBy": {
+     "ausschuss": 0,
+     "plenum": 0
+    },
+    "unit": "anweisung"
+   },
+   "1239": {
+    "kind": "compared",
+    "to": "bgbl",
+    "unitsMoved": 1,
+    "unitsNow": 1,
+    "inserted": 0,
+    "changed": 0,
+    "editorial": 0,
+    "removed": 0,
+    "lawsDropped": 0,
+    "lawsAdded": 0,
+    "insertedBy": {
+     "ausschuss": 0,
+     "plenum": 0
+    },
+    "unit": "anweisung"
+   },
+   "1240": {
+    "kind": "compared",
+    "to": "bgbl",
+    "unitsMoved": 2,
+    "unitsNow": 2,
+    "inserted": 0,
+    "changed": 0,
+    "editorial": 0,
+    "removed": 0,
+    "lawsDropped": 0,
+    "lawsAdded": 0,
+    "insertedBy": {
+     "ausschuss": 0,
+     "plenum": 0
+    },
+    "unit": "anweisung"
+   },
+   "1241": {
+    "kind": "compared",
+    "to": "bgbl",
+    "unitsMoved": 13,
+    "unitsNow": 20,
+    "inserted": 7,
+    "changed": 1,
+    "editorial": 1,
+    "removed": 0,
+    "lawsDropped": 0,
+    "lawsAdded": 0,
+    "insertedBy": {
+     "ausschuss": 0,
+     "plenum": 0
+    },
+    "unit": "anweisung"
+   },
+   "1251": {
+    "kind": "compared",
+    "to": "bgbl",
+    "unitsMoved": 1,
+    "unitsNow": 34,
+    "inserted": 33,
+    "changed": 0,
+    "editorial": 0,
+    "removed": 0,
+    "lawsDropped": 0,
+    "lawsAdded": 0,
+    "insertedBy": {
+     "ausschuss": 0,
+     "plenum": 0
+    },
+    "unit": "anweisung"
+   },
+   "1252": {
+    "kind": "compared",
+    "to": "bgbl",
+    "unitsMoved": 10,
+    "unitsNow": 15,
+    "inserted": 5,
+    "changed": 2,
+    "editorial": 2,
+    "removed": 0,
+    "lawsDropped": 0,
+    "lawsAdded": 0,
+    "insertedBy": {
+     "ausschuss": 0,
+     "plenum": 0
+    },
+    "unit": "anweisung"
+   },
+   "1253": {
+    "kind": "compared",
+    "to": "bgbl",
+    "unitsMoved": 3,
+    "unitsNow": 3,
+    "inserted": 0,
+    "changed": 0,
+    "editorial": 1,
+    "removed": 0,
+    "lawsDropped": 0,
+    "lawsAdded": 0,
+    "insertedBy": {
+     "ausschuss": 0,
+     "plenum": 0
+    },
+    "unit": "anweisung"
+   },
+   "1263": {
+    "kind": "compared",
+    "to": "bgbl",
+    "unitsMoved": 11,
+    "unitsNow": 19,
+    "inserted": 10,
+    "changed": 6,
+    "editorial": 0,
+    "removed": 2,
+    "lawsDropped": 0,
+    "lawsAdded": 0,
+    "insertedBy": {
+     "ausschuss": 0,
+     "plenum": 0
+    },
+    "unit": "anweisung"
+   },
+   "1264": {
+    "kind": "compared",
+    "to": "bgbl",
+    "unitsMoved": 5,
+    "unitsNow": 6,
+    "inserted": 1,
+    "changed": 1,
+    "editorial": 0,
+    "removed": 0,
+    "lawsDropped": 0,
+    "lawsAdded": 0,
+    "insertedBy": {
+     "ausschuss": 0,
+     "plenum": 0
+    },
+    "unit": "paragraph"
+   },
+   "1275": {
+    "kind": "compared",
+    "to": "bgbl",
+    "unitsMoved": 12,
+    "unitsNow": 13,
+    "inserted": 2,
+    "changed": 10,
+    "editorial": 0,
+    "removed": 1,
+    "lawsDropped": 0,
+    "lawsAdded": 0,
+    "insertedBy": {
+     "ausschuss": 0,
+     "plenum": 0
+    },
+    "unit": "paragraph"
+   },
+   "1289": {
+    "kind": "compared",
+    "to": "bgbl",
+    "unitsMoved": 64,
+    "unitsNow": 70,
+    "inserted": 6,
+    "changed": 2,
+    "editorial": 3,
+    "removed": 0,
+    "lawsDropped": 0,
+    "lawsAdded": 0,
+    "insertedBy": {
+     "ausschuss": 0,
+     "plenum": 0
+    },
+    "unit": "anweisung"
+   },
+   "1301": {
+    "kind": "compared",
+    "to": "bgbl",
+    "unitsMoved": 17,
+    "unitsNow": 17,
+    "inserted": 0,
+    "changed": 0,
+    "editorial": 6,
+    "removed": 0,
+    "lawsDropped": 0,
+    "lawsAdded": 0,
+    "insertedBy": {
+     "ausschuss": 0,
+     "plenum": 0
+    },
+    "unit": "anweisung"
+   },
+   "1324": {
+    "kind": "compared",
+    "to": "bgbl",
+    "unitsMoved": 2,
+    "unitsNow": 55,
+    "inserted": 55,
+    "changed": 0,
+    "editorial": 0,
+    "removed": 2,
+    "lawsDropped": 0,
+    "lawsAdded": 0,
+    "insertedBy": {
+     "ausschuss": 0,
+     "plenum": 0
+    },
+    "unit": "anweisung"
+   },
+   "1325": {
+    "kind": "compared",
+    "to": "bgbl",
+    "unitsMoved": 2,
+    "unitsNow": 3,
+    "inserted": 1,
+    "changed": 1,
+    "editorial": 0,
+    "removed": 0,
+    "lawsDropped": 0,
+    "lawsAdded": 0,
+    "insertedBy": {
+     "ausschuss": 0,
+     "plenum": 0
+    },
+    "unit": "anweisung"
+   },
+   "1343": {
+    "kind": "compared",
+    "to": "bgbl",
+    "unitsMoved": 8,
+    "unitsNow": 8,
+    "inserted": 0,
+    "changed": 0,
+    "editorial": 2,
+    "removed": 0,
+    "lawsDropped": 0,
+    "lawsAdded": 0,
+    "insertedBy": {
+     "ausschuss": 0,
+     "plenum": 0
+    },
+    "unit": "anweisung"
+   },
+   "1367": {
+    "kind": "compared",
+    "to": "bgbl",
+    "unitsMoved": 4,
+    "unitsNow": 4,
+    "inserted": 0,
+    "changed": 2,
+    "editorial": 0,
+    "removed": 0,
+    "lawsDropped": 0,
+    "lawsAdded": 0,
+    "insertedBy": {
+     "ausschuss": 0,
+     "plenum": 0
+    },
+    "unit": "paragraph"
+   },
+   "1368": {
+    "kind": "compared",
+    "to": "bgbl",
+    "unitsMoved": 6,
+    "unitsNow": 6,
+    "inserted": 0,
+    "changed": 0,
+    "editorial": 0,
+    "removed": 0,
+    "lawsDropped": 0,
+    "lawsAdded": 0,
+    "insertedBy": {
+     "ausschuss": 0,
+     "plenum": 0
+    },
+    "unit": "paragraph"
+   },
+   "1379": {
+    "kind": "compared",
+    "to": "bgbl",
+    "unitsMoved": 2,
+    "unitsNow": 2,
+    "inserted": 0,
+    "changed": 0,
+    "editorial": 1,
+    "removed": 0,
+    "lawsDropped": 0,
+    "lawsAdded": 0,
+    "insertedBy": {
+     "ausschuss": 0,
+     "plenum": 0
+    },
+    "unit": "anweisung"
+   },
+   "1380": {
+    "kind": "compared",
+    "to": "bgbl",
+    "unitsMoved": 3,
+    "unitsNow": 3,
+    "inserted": 0,
+    "changed": 1,
+    "editorial": 1,
+    "removed": 0,
+    "lawsDropped": 0,
+    "lawsAdded": 0,
+    "insertedBy": {
+     "ausschuss": 0,
+     "plenum": 0
+    },
+    "unit": "anweisung"
+   },
+   "1397": {
+    "kind": "compared",
+    "to": "bgbl",
+    "unitsMoved": 8,
+    "unitsNow": 8,
+    "inserted": 0,
+    "changed": 0,
+    "editorial": 1,
+    "removed": 0,
+    "lawsDropped": 0,
+    "lawsAdded": 0,
+    "insertedBy": {
+     "ausschuss": 0,
+     "plenum": 0
+    },
+    "unit": "anweisung"
+   },
+   "1407": {
+    "kind": "compared",
+    "to": "bgbl",
+    "unitsMoved": 1,
+    "unitsNow": 1,
+    "inserted": 0,
+    "changed": 0,
+    "editorial": 0,
+    "removed": 0,
+    "lawsDropped": 0,
+    "lawsAdded": 0,
+    "insertedBy": {
+     "ausschuss": 0,
+     "plenum": 0
+    },
+    "unit": "anweisung"
+   },
+   "1465": {
+    "kind": "compared",
+    "to": "bgbl",
+    "unitsMoved": 4,
+    "unitsNow": 13,
+    "inserted": 9,
+    "changed": 0,
+    "editorial": 0,
+    "removed": 0,
+    "lawsDropped": 0,
+    "lawsAdded": 0,
+    "insertedBy": {
+     "ausschuss": 0,
+     "plenum": 0
+    },
+    "unit": "anweisung"
+   },
+   "1466": {
+    "kind": "compared",
+    "to": "bgbl",
+    "unitsMoved": 2,
+    "unitsNow": 12,
+    "inserted": 10,
+    "changed": 0,
+    "editorial": 0,
+    "removed": 0,
+    "lawsDropped": 0,
+    "lawsAdded": 0,
+    "insertedBy": {
+     "ausschuss": 0,
+     "plenum": 0
+    },
+    "unit": "anweisung"
+   },
+   "1467": {
+    "kind": "compared",
+    "to": "bgbl",
+    "unitsMoved": 3,
+    "unitsNow": 1,
+    "inserted": 1,
+    "changed": 0,
+    "editorial": 0,
+    "removed": 3,
+    "lawsDropped": 0,
+    "lawsAdded": 0,
+    "insertedBy": {
+     "ausschuss": 0,
+     "plenum": 0
+    },
+    "unit": "anweisung"
+   },
+   "1468": {
+    "kind": "compared",
+    "to": "bgbl",
+    "unitsMoved": 2,
+    "unitsNow": 5,
+    "inserted": 3,
+    "changed": 1,
+    "editorial": 0,
+    "removed": 0,
+    "lawsDropped": 0,
+    "lawsAdded": 0,
+    "insertedBy": {
+     "ausschuss": 0,
+     "plenum": 0
+    },
+    "unit": "anweisung"
+   },
+   "1475": {
+    "kind": "compared",
+    "to": "bgbl",
+    "unitsMoved": 1,
+    "unitsNow": 3,
+    "inserted": 2,
+    "changed": 0,
+    "editorial": 0,
+    "removed": 0,
+    "lawsDropped": 0,
+    "lawsAdded": 0,
+    "insertedBy": {
+     "ausschuss": 0,
+     "plenum": 0
+    },
+    "unit": "anweisung"
+   },
+   "1477": {
+    "kind": "compared",
+    "to": "bgbl",
+    "unitsMoved": 2,
+    "unitsNow": 2,
+    "inserted": 0,
+    "changed": 0,
+    "editorial": 1,
+    "removed": 0,
+    "lawsDropped": 0,
+    "lawsAdded": 0,
+    "insertedBy": {
+     "ausschuss": 0,
+     "plenum": 0
+    },
+    "unit": "anweisung"
+   },
+   "1547": {
+    "kind": "compared",
+    "to": "bgbl",
+    "unitsMoved": 1,
+    "unitsNow": 3,
+    "inserted": 2,
+    "changed": 0,
+    "editorial": 0,
+    "removed": 0,
+    "lawsDropped": 0,
+    "lawsAdded": 0,
+    "insertedBy": {
+     "ausschuss": 0,
+     "plenum": 0
+    },
+    "unit": "anweisung"
+   },
+   "1558": {
+    "kind": "compared",
+    "to": "bgbl",
+    "unitsMoved": 3,
+    "unitsNow": 3,
+    "inserted": 0,
+    "changed": 0,
+    "editorial": 1,
+    "removed": 0,
+    "lawsDropped": 0,
+    "lawsAdded": 0,
+    "insertedBy": {
+     "ausschuss": 0,
+     "plenum": 0
+    },
+    "unit": "anweisung"
+   },
+   "1559": {
+    "kind": "compared",
+    "to": "bgbl",
+    "unitsMoved": 2,
+    "unitsNow": 2,
+    "inserted": 0,
+    "changed": 0,
+    "editorial": 1,
+    "removed": 0,
+    "lawsDropped": 0,
+    "lawsAdded": 0,
+    "insertedBy": {
+     "ausschuss": 0,
+     "plenum": 0
+    },
+    "unit": "anweisung"
+   },
+   "1560": {
+    "kind": "compared",
+    "to": "bgbl",
+    "unitsMoved": 3,
+    "unitsNow": 3,
+    "inserted": 0,
+    "changed": 0,
+    "editorial": 1,
+    "removed": 0,
+    "lawsDropped": 0,
+    "lawsAdded": 0,
+    "insertedBy": {
+     "ausschuss": 0,
+     "plenum": 0
+    },
+    "unit": "anweisung"
+   },
+   "1572": {
+    "kind": "compared",
+    "to": "bgbl",
+    "unitsMoved": 2,
+    "unitsNow": 34,
+    "inserted": 32,
+    "changed": 0,
+    "editorial": 0,
+    "removed": 0,
+    "lawsDropped": 0,
+    "lawsAdded": 0,
+    "insertedBy": {
+     "ausschuss": 0,
+     "plenum": 0
+    },
+    "unit": "anweisung"
+   },
+   "1580": {
+    "kind": "compared",
+    "to": "bgbl",
+    "unitsMoved": 4,
+    "unitsNow": 4,
+    "inserted": 0,
+    "changed": 2,
+    "editorial": 0,
+    "removed": 0,
+    "lawsDropped": 0,
+    "lawsAdded": 0,
+    "insertedBy": {
+     "ausschuss": 0,
+     "plenum": 0
+    },
+    "unit": "paragraph"
+   },
+   "1635": {
+    "kind": "compared",
+    "to": "bgbl",
+    "unitsMoved": 8,
+    "unitsNow": 8,
+    "inserted": 0,
+    "changed": 0,
+    "editorial": 4,
+    "removed": 0,
+    "lawsDropped": 0,
+    "lawsAdded": 0,
+    "insertedBy": {
+     "ausschuss": 0,
+     "plenum": 0
+    },
+    "unit": "anweisung"
+   },
+   "1647": {
+    "kind": "compared",
+    "to": "bgbl",
+    "unitsMoved": 12,
+    "unitsNow": 13,
+    "inserted": 1,
+    "changed": 1,
+    "editorial": 3,
+    "removed": 0,
+    "lawsDropped": 0,
+    "lawsAdded": 0,
+    "insertedBy": {
+     "ausschuss": 0,
+     "plenum": 0
+    },
+    "unit": "anweisung"
+   },
+   "1648": {
+    "kind": "compared",
+    "to": "bgbl",
+    "unitsMoved": 7,
+    "unitsNow": 7,
+    "inserted": 0,
+    "changed": 0,
+    "editorial": 1,
+    "removed": 0,
+    "lawsDropped": 0,
+    "lawsAdded": 0,
+    "insertedBy": {
+     "ausschuss": 0,
+     "plenum": 0
+    },
+    "unit": "anweisung"
+   },
+   "1649": {
+    "kind": "compared",
+    "to": "bgbl",
+    "unitsMoved": 5,
+    "unitsNow": 5,
+    "inserted": 0,
+    "changed": 0,
+    "editorial": 0,
+    "removed": 0,
+    "lawsDropped": 0,
+    "lawsAdded": 0,
+    "insertedBy": {
+     "ausschuss": 0,
+     "plenum": 0
+    },
+    "unit": "anweisung"
+   },
+   "1652": {
+    "kind": "compared",
+    "to": "bgbl",
+    "unitsMoved": 4,
+    "unitsNow": 9,
+    "inserted": 5,
+    "changed": 1,
+    "editorial": 0,
+    "removed": 0,
+    "lawsDropped": 0,
+    "lawsAdded": 0,
+    "insertedBy": {
+     "ausschuss": 0,
+     "plenum": 0
+    },
+    "unit": "anweisung"
+   },
+   "1653": {
+    "kind": "compared",
+    "to": "bgbl",
+    "unitsMoved": 2,
+    "unitsNow": 7,
+    "inserted": 5,
+    "changed": 0,
+    "editorial": 0,
+    "removed": 0,
+    "lawsDropped": 0,
+    "lawsAdded": 0,
+    "insertedBy": {
+     "ausschuss": 0,
+     "plenum": 0
+    },
+    "unit": "anweisung"
+   },
+   "1657": {
+    "kind": "compared",
+    "to": "bgbl",
+    "unitsMoved": 6,
+    "unitsNow": 6,
+    "inserted": 0,
+    "changed": 0,
+    "editorial": 1,
+    "removed": 0,
+    "lawsDropped": 0,
+    "lawsAdded": 0,
+    "insertedBy": {
+     "ausschuss": 0,
+     "plenum": 0
+    },
+    "unit": "anweisung"
+   },
+   "1658": {
+    "kind": "compared",
+    "to": "bgbl",
+    "unitsMoved": 1,
+    "unitsNow": 5,
+    "inserted": 4,
+    "changed": 0,
+    "editorial": 0,
+    "removed": 0,
+    "lawsDropped": 0,
+    "lawsAdded": 0,
+    "insertedBy": {
+     "ausschuss": 0,
+     "plenum": 0
+    },
+    "unit": "anweisung"
+   },
+   "1659": {
+    "kind": "compared",
+    "to": "bgbl",
+    "unitsMoved": 4,
+    "unitsNow": 9,
+    "inserted": 5,
+    "changed": 2,
+    "editorial": 0,
+    "removed": 0,
+    "lawsDropped": 0,
+    "lawsAdded": 0,
+    "insertedBy": {
+     "ausschuss": 0,
+     "plenum": 0
+    },
+    "unit": "anweisung"
+   },
+   "1660": {
+    "kind": "compared",
+    "to": "bgbl",
+    "unitsMoved": 24,
+    "unitsNow": 39,
+    "inserted": 15,
+    "changed": 8,
+    "editorial": 0,
+    "removed": 0,
+    "lawsDropped": 0,
+    "lawsAdded": 0,
+    "insertedBy": {
+     "ausschuss": 0,
+     "plenum": 0
+    },
+    "unit": "anweisung"
+   },
+   "1661": {
+    "kind": "compared",
+    "to": "bgbl",
+    "unitsMoved": 2,
+    "unitsNow": 3,
+    "inserted": 1,
+    "changed": 1,
+    "editorial": 0,
+    "removed": 0,
+    "lawsDropped": 0,
+    "lawsAdded": 0,
+    "insertedBy": {
+     "ausschuss": 0,
+     "plenum": 0
+    },
+    "unit": "anweisung"
+   },
+   "1662": {
+    "kind": "compared",
+    "to": "bgbl",
+    "unitsMoved": 7,
+    "unitsNow": 8,
+    "inserted": 1,
+    "changed": 1,
+    "editorial": 2,
+    "removed": 0,
+    "lawsDropped": 0,
+    "lawsAdded": 0,
+    "insertedBy": {
+     "ausschuss": 0,
+     "plenum": 0
+    },
+    "unit": "anweisung"
+   },
+   "1663": {
+    "kind": "compared",
+    "to": "bgbl",
+    "unitsMoved": 2,
+    "unitsNow": 96,
+    "inserted": 95,
+    "changed": 0,
+    "editorial": 0,
+    "removed": 1,
+    "lawsDropped": 0,
+    "lawsAdded": 0,
+    "insertedBy": {
+     "ausschuss": 0,
+     "plenum": 0
+    },
+    "unit": "paragraph"
+   },
+   "1665": {
+    "kind": "compared",
+    "to": "bgbl",
+    "unitsMoved": 5,
+    "unitsNow": 6,
+    "inserted": 1,
+    "changed": 3,
+    "editorial": 0,
+    "removed": 0,
+    "lawsDropped": 0,
+    "lawsAdded": 0,
+    "insertedBy": {
+     "ausschuss": 0,
+     "plenum": 0
+    },
+    "unit": "anweisung"
+   },
+   "1667": {
+    "kind": "compared",
+    "to": "bgbl",
+    "unitsMoved": 2,
+    "unitsNow": 2,
+    "inserted": 0,
+    "changed": 0,
+    "editorial": 1,
+    "removed": 0,
+    "lawsDropped": 0,
+    "lawsAdded": 0,
+    "insertedBy": {
+     "ausschuss": 0,
+     "plenum": 0
+    },
+    "unit": "anweisung"
+   },
+   "1668": {
+    "kind": "compared",
+    "to": "bgbl",
+    "unitsMoved": 4,
+    "unitsNow": 4,
+    "inserted": 0,
+    "changed": 0,
+    "editorial": 1,
+    "removed": 0,
+    "lawsDropped": 0,
+    "lawsAdded": 0,
+    "insertedBy": {
+     "ausschuss": 0,
+     "plenum": 0
+    },
+    "unit": "anweisung"
+   },
+   "1669": {
+    "kind": "compared",
+    "to": "bgbl",
+    "unitsMoved": 3,
+    "unitsNow": 8,
+    "inserted": 5,
+    "changed": 0,
+    "editorial": 0,
+    "removed": 0,
+    "lawsDropped": 0,
+    "lawsAdded": 0,
+    "insertedBy": {
+     "ausschuss": 0,
+     "plenum": 0
+    },
+    "unit": "anweisung"
+   },
+   "1686": {
+    "kind": "compared",
+    "to": "bgbl",
+    "unitsMoved": 2,
+    "unitsNow": 5,
+    "inserted": 3,
+    "changed": 0,
+    "editorial": 0,
+    "removed": 0,
+    "lawsDropped": 0,
+    "lawsAdded": 0,
+    "insertedBy": {
+     "ausschuss": 0,
+     "plenum": 0
+    },
+    "unit": "anweisung"
+   },
+   "1695": {
+    "kind": "compared",
+    "to": "bgbl",
+    "unitsMoved": 35,
+    "unitsNow": 35,
+    "inserted": 0,
+    "changed": 1,
+    "editorial": 2,
+    "removed": 0,
+    "lawsDropped": 0,
+    "lawsAdded": 0,
+    "insertedBy": {
+     "ausschuss": 0,
+     "plenum": 0
+    },
+    "unit": "anweisung"
+   },
+   "1696": {
+    "kind": "compared",
+    "to": "bgbl",
+    "unitsMoved": 1,
+    "unitsNow": 1,
+    "inserted": 0,
+    "changed": 0,
+    "editorial": 0,
+    "removed": 0,
+    "lawsDropped": 0,
+    "lawsAdded": 0,
+    "insertedBy": {
+     "ausschuss": 0,
+     "plenum": 0
+    },
+    "unit": "anweisung"
+   },
+   "1698": {
+    "kind": "gap",
+    "reason": "Nicht lesbar: Die Artikel der beiden Texte ließen sich keinem gemeinsamen Gesetz zuordnen. Ein Vergleich Paragraph für Paragraph würde deshalb jede Bestimmung als entfallen und als neu zeigen."
+   },
+   "1699": {
+    "kind": "compared",
+    "to": "bgbl",
+    "unitsMoved": 7,
+    "unitsNow": 21,
+    "inserted": 14,
+    "changed": 2,
+    "editorial": 1,
+    "removed": 0,
+    "lawsDropped": 0,
+    "lawsAdded": 0,
+    "insertedBy": {
+     "ausschuss": 0,
+     "plenum": 0
+    },
+    "unit": "anweisung"
+   },
+   "1731": {
+    "kind": "compared",
+    "to": "bgbl",
+    "unitsMoved": 2,
+    "unitsNow": 2,
+    "inserted": 0,
+    "changed": 0,
+    "editorial": 1,
+    "removed": 0,
+    "lawsDropped": 0,
+    "lawsAdded": 0,
+    "insertedBy": {
+     "ausschuss": 0,
+     "plenum": 0
+    },
+    "unit": "anweisung"
+   },
+   "1750": {
+    "kind": "compared",
+    "to": "bgbl",
+    "unitsMoved": 2,
+    "unitsNow": 1,
+    "inserted": 0,
+    "changed": 0,
+    "editorial": 0,
+    "removed": 1,
+    "lawsDropped": 0,
+    "lawsAdded": 0,
+    "insertedBy": {
+     "ausschuss": 0,
+     "plenum": 0
+    },
+    "unit": "anweisung"
+   },
+   "1751": {
+    "kind": "compared",
+    "to": "bgbl",
+    "unitsMoved": 2,
+    "unitsNow": 1,
+    "inserted": 0,
+    "changed": 0,
+    "editorial": 0,
+    "removed": 1,
+    "lawsDropped": 0,
+    "lawsAdded": 0,
+    "insertedBy": {
+     "ausschuss": 0,
+     "plenum": 0
+    },
+    "unit": "anweisung"
+   },
+   "1752": {
+    "kind": "compared",
+    "to": "bgbl",
+    "unitsMoved": 1,
+    "unitsNow": 12,
+    "inserted": 11,
+    "changed": 0,
+    "editorial": 0,
+    "removed": 0,
+    "lawsDropped": 0,
+    "lawsAdded": 0,
+    "insertedBy": {
+     "ausschuss": 0,
+     "plenum": 0
+    },
+    "unit": "anweisung"
+   },
+   "1773": {
+    "kind": "compared",
+    "to": "bgbl",
+    "unitsMoved": 7,
+    "unitsNow": 7,
+    "inserted": 0,
+    "changed": 0,
+    "editorial": 1,
+    "removed": 0,
+    "lawsDropped": 0,
+    "lawsAdded": 0,
+    "insertedBy": {
+     "ausschuss": 0,
+     "plenum": 0
+    },
+    "unit": "anweisung"
+   },
+   "1775": {
+    "kind": "compared",
+    "to": "bgbl",
+    "unitsMoved": 4,
+    "unitsNow": 4,
+    "inserted": 0,
+    "changed": 0,
+    "editorial": 1,
+    "removed": 0,
+    "lawsDropped": 0,
+    "lawsAdded": 0,
+    "insertedBy": {
+     "ausschuss": 0,
+     "plenum": 0
+    },
+    "unit": "anweisung"
+   },
+   "1776": {
+    "kind": "compared",
+    "to": "bgbl",
+    "unitsMoved": 6,
+    "unitsNow": 6,
+    "inserted": 0,
+    "changed": 1,
+    "editorial": 1,
+    "removed": 0,
+    "lawsDropped": 0,
+    "lawsAdded": 0,
+    "insertedBy": {
+     "ausschuss": 0,
+     "plenum": 0
+    },
+    "unit": "anweisung"
+   },
+   "1777": {
+    "kind": "compared",
+    "to": "bgbl",
+    "unitsMoved": 2,
+    "unitsNow": 2,
+    "inserted": 0,
+    "changed": 2,
+    "editorial": 0,
+    "removed": 0,
+    "lawsDropped": 0,
+    "lawsAdded": 0,
+    "insertedBy": {
+     "ausschuss": 0,
+     "plenum": 0
+    },
+    "unit": "anweisung"
+   },
+   "1778": {
+    "kind": "compared",
+    "to": "bgbl",
+    "unitsMoved": 5,
+    "unitsNow": 6,
+    "inserted": 1,
+    "changed": 2,
+    "editorial": 0,
+    "removed": 0,
+    "lawsDropped": 0,
+    "lawsAdded": 0,
+    "insertedBy": {
+     "ausschuss": 0,
+     "plenum": 0
+    },
+    "unit": "paragraph"
+   },
+   "1780": {
+    "kind": "compared",
+    "to": "bgbl",
+    "unitsMoved": 3,
+    "unitsNow": 6,
+    "inserted": 3,
+    "changed": 1,
+    "editorial": 0,
+    "removed": 0,
+    "lawsDropped": 0,
+    "lawsAdded": 0,
+    "insertedBy": {
+     "ausschuss": 0,
+     "plenum": 0
+    },
+    "unit": "anweisung"
+   },
+   "1781": {
+    "kind": "compared",
+    "to": "bgbl",
+    "unitsMoved": 1,
+    "unitsNow": 4,
+    "inserted": 3,
+    "changed": 0,
+    "editorial": 0,
+    "removed": 0,
+    "lawsDropped": 0,
+    "lawsAdded": 0,
+    "insertedBy": {
+     "ausschuss": 0,
+     "plenum": 0
+    },
+    "unit": "anweisung"
+   },
+   "1822": {
+    "kind": "compared",
+    "to": "bgbl",
+    "unitsMoved": 2,
+    "unitsNow": 2,
+    "inserted": 0,
+    "changed": 0,
+    "editorial": 1,
+    "removed": 0,
+    "lawsDropped": 0,
+    "lawsAdded": 0,
+    "insertedBy": {
+     "ausschuss": 0,
+     "plenum": 0
+    },
+    "unit": "anweisung"
+   },
+   "1823": {
+    "kind": "compared",
+    "to": "bgbl",
+    "unitsMoved": 8,
+    "unitsNow": 12,
+    "inserted": 4,
+    "changed": 4,
+    "editorial": 0,
+    "removed": 0,
+    "lawsDropped": 0,
+    "lawsAdded": 0,
+    "insertedBy": {
+     "ausschuss": 0,
+     "plenum": 0
+    },
+    "unit": "anweisung"
+   },
+   "1824": {
+    "kind": "compared",
+    "to": "bgbl",
+    "unitsMoved": 2,
+    "unitsNow": 28,
+    "inserted": 26,
+    "changed": 0,
+    "editorial": 0,
+    "removed": 0,
+    "lawsDropped": 0,
+    "lawsAdded": 0,
+    "insertedBy": {
+     "ausschuss": 0,
+     "plenum": 0
+    },
+    "unit": "anweisung"
+   },
+   "1843": {
+    "kind": "compared",
+    "to": "bgbl",
+    "unitsMoved": 3,
+    "unitsNow": 3,
+    "inserted": 0,
+    "changed": 0,
+    "editorial": 1,
+    "removed": 0,
+    "lawsDropped": 0,
+    "lawsAdded": 0,
+    "insertedBy": {
+     "ausschuss": 0,
+     "plenum": 0
+    },
+    "unit": "anweisung"
+   },
+   "1923": {
+    "kind": "compared",
+    "to": "bgbl",
+    "unitsMoved": 5,
+    "unitsNow": 25,
+    "inserted": 20,
+    "changed": 0,
+    "editorial": 0,
+    "removed": 0,
+    "lawsDropped": 0,
+    "lawsAdded": 0,
+    "insertedBy": {
+     "ausschuss": 7,
+     "plenum": 13
+    },
+    "unit": "anweisung"
+   },
+   "1924": {
+    "kind": "compared",
+    "to": "bgbl",
+    "unitsMoved": 3,
+    "unitsNow": 2,
+    "inserted": 0,
+    "changed": 1,
+    "editorial": 0,
+    "removed": 1,
+    "lawsDropped": 0,
+    "lawsAdded": 0,
+    "insertedBy": {
+     "ausschuss": 0,
+     "plenum": 0
+    },
+    "unit": "anweisung"
+   },
+   "1925": {
+    "kind": "compared",
+    "to": "bgbl",
+    "unitsMoved": 10,
+    "unitsNow": 10,
+    "inserted": 0,
+    "changed": 0,
+    "editorial": 1,
+    "removed": 0,
+    "lawsDropped": 0,
+    "lawsAdded": 0,
+    "insertedBy": {
+     "ausschuss": 0,
+     "plenum": 0
+    },
+    "unit": "anweisung"
+   },
+   "1969": {
+    "kind": "compared",
+    "to": "bgbl",
+    "unitsMoved": 2,
+    "unitsNow": 12,
+    "inserted": 10,
+    "changed": 0,
+    "editorial": 0,
+    "removed": 0,
+    "lawsDropped": 0,
+    "lawsAdded": 0,
+    "insertedBy": {
+     "ausschuss": 5,
+     "plenum": 5
+    },
+    "unit": "anweisung"
+   },
+   "1970": {
+    "kind": "compared",
+    "to": "bgbl",
+    "unitsMoved": 8,
+    "unitsNow": 8,
+    "inserted": 0,
+    "changed": 1,
+    "editorial": 1,
+    "removed": 0,
+    "lawsDropped": 0,
+    "lawsAdded": 0,
+    "insertedBy": {
+     "ausschuss": 0,
+     "plenum": 0
+    },
+    "unit": "anweisung"
+   },
+   "1971": {
+    "kind": "compared",
+    "to": "bgbl",
+    "unitsMoved": 7,
+    "unitsNow": 14,
+    "inserted": 7,
+    "changed": 1,
+    "editorial": 0,
+    "removed": 0,
+    "lawsDropped": 0,
+    "lawsAdded": 0,
+    "insertedBy": {
+     "ausschuss": 7,
+     "plenum": 0
+    },
+    "unit": "anweisung"
+   },
+   "1999": {
+    "kind": "compared",
+    "to": "bgbl",
+    "unitsMoved": 2,
+    "unitsNow": 3,
+    "inserted": 1,
+    "changed": 1,
+    "editorial": 0,
+    "removed": 0,
+    "lawsDropped": 0,
+    "lawsAdded": 0,
+    "insertedBy": {
+     "ausschuss": 1,
+     "plenum": 0
+    },
+    "unit": "anweisung"
+   },
+   "2009": {
+    "kind": "compared",
+    "to": "bgbl",
+    "unitsMoved": 1,
+    "unitsNow": 1,
+    "inserted": 0,
+    "changed": 0,
+    "editorial": 0,
+    "removed": 0,
+    "lawsDropped": 0,
+    "lawsAdded": 0,
+    "insertedBy": {
+     "ausschuss": 0,
+     "plenum": 0
+    },
+    "unit": "anweisung"
+   },
+   "2043": {
+    "kind": "compared",
+    "to": "bgbl",
+    "unitsMoved": 2,
+    "unitsNow": 2,
+    "inserted": 0,
+    "changed": 0,
+    "editorial": 1,
+    "removed": 0,
+    "lawsDropped": 0,
+    "lawsAdded": 0,
+    "insertedBy": {
+     "ausschuss": 0,
+     "plenum": 0
+    },
+    "unit": "anweisung"
+   },
+   "2061": {
+    "kind": "compared",
+    "to": "bgbl",
+    "unitsMoved": 4,
+    "unitsNow": 25,
+    "inserted": 21,
+    "changed": 0,
+    "editorial": 0,
+    "removed": 0,
+    "lawsDropped": 0,
+    "lawsAdded": 0,
+    "insertedBy": {
+     "ausschuss": 17,
+     "plenum": 4
+    },
+    "unit": "anweisung"
+   },
+   "2062": {
+    "kind": "compared",
+    "to": "bgbl",
+    "unitsMoved": 3,
+    "unitsNow": 3,
+    "inserted": 0,
+    "changed": 0,
+    "editorial": 1,
+    "removed": 0,
+    "lawsDropped": 0,
+    "lawsAdded": 0,
+    "insertedBy": {
+     "ausschuss": 0,
+     "plenum": 0
+    },
+    "unit": "anweisung"
+   },
+   "2063": {
+    "kind": "compared",
+    "to": "bgbl",
+    "unitsMoved": 1,
+    "unitsNow": 5,
+    "inserted": 5,
+    "changed": 0,
+    "editorial": 0,
+    "removed": 1,
+    "lawsDropped": 0,
+    "lawsAdded": 0,
+    "insertedBy": {
+     "ausschuss": 4,
+     "plenum": 1
+    },
+    "unit": "anweisung"
+   },
+   "2064": {
+    "kind": "compared",
+    "to": "bgbl",
+    "unitsMoved": 5,
+    "unitsNow": 5,
+    "inserted": 0,
+    "changed": 1,
+    "editorial": 0,
+    "removed": 0,
+    "lawsDropped": 0,
+    "lawsAdded": 0,
+    "insertedBy": {
+     "ausschuss": 0,
+     "plenum": 0
+    },
+    "unit": "anweisung"
+   },
+   "2065": {
+    "kind": "compared",
+    "to": "bgbl",
+    "unitsMoved": 2,
+    "unitsNow": 2,
+    "inserted": 0,
+    "changed": 0,
+    "editorial": 1,
+    "removed": 0,
+    "lawsDropped": 0,
+    "lawsAdded": 0,
+    "insertedBy": {
+     "ausschuss": 0,
+     "plenum": 0
+    },
+    "unit": "anweisung"
+   },
+   "2066": {
+    "kind": "compared",
+    "to": "bgbl",
+    "unitsMoved": 1,
+    "unitsNow": 2,
+    "inserted": 2,
+    "changed": 0,
+    "editorial": 0,
+    "removed": 1,
+    "lawsDropped": 0,
+    "lawsAdded": 0,
+    "insertedBy": {
+     "ausschuss": 2,
+     "plenum": 0
+    },
+    "unit": "anweisung"
+   },
+   "2067": {
+    "kind": "compared",
+    "to": "bgbl",
+    "unitsMoved": 4,
+    "unitsNow": 4,
+    "inserted": 0,
+    "changed": 0,
+    "editorial": 1,
+    "removed": 0,
+    "lawsDropped": 0,
+    "lawsAdded": 0,
+    "insertedBy": {
+     "ausschuss": 0,
+     "plenum": 0
+    },
+    "unit": "anweisung"
+   },
+   "2069": {
+    "kind": "compared",
+    "to": "bgbl",
+    "unitsMoved": 17,
+    "unitsNow": 17,
+    "inserted": 0,
+    "changed": 1,
+    "editorial": 1,
+    "removed": 0,
+    "lawsDropped": 0,
+    "lawsAdded": 0,
+    "insertedBy": {
+     "ausschuss": 0,
+     "plenum": 0
+    },
+    "unit": "anweisung"
+   },
+   "2070": {
+    "kind": "compared",
+    "to": "bgbl",
+    "unitsMoved": 2,
+    "unitsNow": 4,
+    "inserted": 2,
+    "changed": 1,
+    "editorial": 0,
+    "removed": 0,
+    "lawsDropped": 0,
+    "lawsAdded": 0,
+    "insertedBy": {
+     "ausschuss": 2,
+     "plenum": 0
+    },
+    "unit": "anweisung"
+   },
+   "2071": {
+    "kind": "compared",
+    "to": "bgbl",
+    "unitsMoved": 1,
+    "unitsNow": 5,
+    "inserted": 4,
+    "changed": 0,
+    "editorial": 0,
+    "removed": 0,
+    "lawsDropped": 0,
+    "lawsAdded": 0,
+    "insertedBy": {
+     "ausschuss": 4,
+     "plenum": 0
+    },
+    "unit": "anweisung"
+   },
+   "2072": {
+    "kind": "compared",
+    "to": "bgbl",
+    "unitsMoved": 1,
+    "unitsNow": 7,
+    "inserted": 6,
+    "changed": 0,
+    "editorial": 0,
+    "removed": 0,
+    "lawsDropped": 0,
+    "lawsAdded": 0,
+    "insertedBy": {
+     "ausschuss": 4,
+     "plenum": 2
+    },
+    "unit": "anweisung"
+   },
+   "2073": {
+    "kind": "compared",
+    "to": "bgbl",
+    "unitsMoved": 1,
+    "unitsNow": 3,
+    "inserted": 2,
+    "changed": 0,
+    "editorial": 0,
+    "removed": 0,
+    "lawsDropped": 0,
+    "lawsAdded": 0,
+    "insertedBy": {
+     "ausschuss": 2,
+     "plenum": 0
+    },
+    "unit": "anweisung"
+   },
+   "2074": {
+    "kind": "compared",
+    "to": "bgbl",
+    "unitsMoved": 2,
+    "unitsNow": 2,
+    "inserted": 0,
+    "changed": 0,
+    "editorial": 1,
+    "removed": 0,
+    "lawsDropped": 0,
+    "lawsAdded": 0,
+    "insertedBy": {
+     "ausschuss": 0,
+     "plenum": 0
+    },
+    "unit": "anweisung"
+   },
+   "2080": {
+    "kind": "compared",
+    "to": "bgbl",
+    "unitsMoved": 185,
+    "unitsNow": 190,
+    "inserted": 5,
+    "changed": 4,
+    "editorial": 9,
+    "removed": 0,
+    "lawsDropped": 0,
+    "lawsAdded": 0,
+    "insertedBy": {
+     "ausschuss": 4,
+     "plenum": 1
+    },
+    "unit": "anweisung"
+   },
+   "2081": {
+    "kind": "compared",
+    "to": "bgbl",
+    "unitsMoved": 5,
+    "unitsNow": 5,
+    "inserted": 0,
+    "changed": 0,
+    "editorial": 0,
+    "removed": 0,
+    "lawsDropped": 0,
+    "lawsAdded": 0,
+    "insertedBy": {
+     "ausschuss": 0,
+     "plenum": 0
+    },
+    "unit": "anweisung"
+   },
+   "2082": {
+    "kind": "compared",
+    "to": "bgbl",
+    "unitsMoved": 4,
+    "unitsNow": 25,
+    "inserted": 21,
+    "changed": 0,
+    "editorial": 0,
+    "removed": 0,
+    "lawsDropped": 0,
+    "lawsAdded": 0,
+    "insertedBy": {
+     "ausschuss": 17,
+     "plenum": 4
+    },
+    "unit": "anweisung"
+   },
+   "2083": {
+    "kind": "compared",
+    "to": "bgbl",
+    "unitsMoved": 1,
+    "unitsNow": 1,
+    "inserted": 0,
+    "changed": 0,
+    "editorial": 0,
+    "removed": 0,
+    "lawsDropped": 0,
+    "lawsAdded": 0,
+    "insertedBy": {
+     "ausschuss": 0,
+     "plenum": 0
+    },
+    "unit": "anweisung"
+   },
+   "2085": {
+    "kind": "compared",
+    "to": "bgbl",
+    "unitsMoved": 22,
+    "unitsNow": 202,
+    "inserted": 180,
+    "changed": 6,
+    "editorial": 3,
+    "removed": 0,
+    "lawsDropped": 0,
+    "lawsAdded": 0,
+    "insertedBy": {
+     "ausschuss": 0,
+     "plenum": 180
+    },
+    "unit": "anweisung"
+   },
+   "2091": {
+    "kind": "compared",
+    "to": "bgbl",
+    "unitsMoved": 3,
+    "unitsNow": 3,
+    "inserted": 1,
+    "changed": 0,
+    "editorial": 0,
+    "removed": 1,
+    "lawsDropped": 0,
+    "lawsAdded": 0,
+    "insertedBy": {
+     "ausschuss": 1,
+     "plenum": 0
+    },
+    "unit": "anweisung"
+   },
+   "2092": {
+    "kind": "compared",
+    "to": "bgbl",
+    "unitsMoved": 5,
+    "unitsNow": 17,
+    "inserted": 12,
+    "changed": 3,
+    "editorial": 0,
+    "removed": 0,
+    "lawsDropped": 0,
+    "lawsAdded": 1,
+    "insertedBy": {
+     "ausschuss": 12,
+     "plenum": 0
+    },
+    "unit": "anweisung"
+   },
+   "2093": {
+    "kind": "compared",
+    "to": "bgbl",
+    "unitsMoved": 5,
+    "unitsNow": 5,
+    "inserted": 0,
+    "changed": 0,
+    "editorial": 0,
+    "removed": 0,
+    "lawsDropped": 0,
+    "lawsAdded": 0,
+    "insertedBy": {
+     "ausschuss": 0,
+     "plenum": 0
+    },
+    "unit": "anweisung"
+   },
+   "2094": {
+    "kind": "compared",
+    "to": "bgbl",
+    "unitsMoved": 18,
+    "unitsNow": 20,
+    "inserted": 2,
+    "changed": 3,
+    "editorial": 3,
+    "removed": 0,
+    "lawsDropped": 0,
+    "lawsAdded": 0,
+    "insertedBy": {
+     "ausschuss": 2,
+     "plenum": 0
+    },
+    "unit": "anweisung"
+   },
+   "2122": {
+    "kind": "compared",
+    "to": "bgbl",
+    "unitsMoved": 4,
+    "unitsNow": 13,
+    "inserted": 12,
+    "changed": 1,
+    "editorial": 0,
+    "removed": 3,
+    "lawsDropped": 0,
+    "lawsAdded": 0,
+    "insertedBy": {
+     "ausschuss": 11,
+     "plenum": 1
+    },
+    "unit": "anweisung"
+   },
+   "2146": {
+    "kind": "compared",
+    "to": "bgbl",
+    "unitsMoved": 10,
+    "unitsNow": 10,
+    "inserted": 0,
+    "changed": 6,
+    "editorial": 1,
+    "removed": 0,
+    "lawsDropped": 0,
+    "lawsAdded": 0,
+    "insertedBy": {
+     "ausschuss": 0,
+     "plenum": 0
+    },
+    "unit": "anweisung"
+   },
+   "2172": {
+    "kind": "compared",
+    "to": "bgbl",
+    "unitsMoved": 5,
+    "unitsNow": 14,
+    "inserted": 9,
+    "changed": 0,
+    "editorial": 0,
+    "removed": 0,
+    "lawsDropped": 0,
+    "lawsAdded": 0,
+    "insertedBy": {
+     "ausschuss": 6,
+     "plenum": 3
+    },
+    "unit": "anweisung"
+   },
+   "2173": {
+    "kind": "compared",
+    "to": "bgbl",
+    "unitsMoved": 12,
+    "unitsNow": 20,
+    "inserted": 9,
+    "changed": 11,
+    "editorial": 0,
+    "removed": 1,
+    "lawsDropped": 0,
+    "lawsAdded": 0,
+    "insertedBy": {
+     "ausschuss": 9,
+     "plenum": 0
+    },
+    "unit": "paragraph"
+   },
+   "2180": {
+    "kind": "compared",
+    "to": "bgbl",
+    "unitsMoved": 4,
+    "unitsNow": 7,
+    "inserted": 4,
+    "changed": 1,
+    "editorial": 0,
+    "removed": 1,
+    "lawsDropped": 0,
+    "lawsAdded": 0,
+    "insertedBy": {
+     "ausschuss": 0,
+     "plenum": 3
+    },
+    "unit": "anweisung"
+   },
+   "2184": {
+    "kind": "compared",
+    "to": "bgbl",
+    "unitsMoved": 60,
+    "unitsNow": 93,
+    "inserted": 35,
+    "changed": 2,
+    "editorial": 0,
+    "removed": 2,
+    "lawsDropped": 0,
+    "lawsAdded": 0,
+    "insertedBy": {
+     "ausschuss": 0,
+     "plenum": 35
+    },
+    "unit": "anweisung"
+   },
+   "2192": {
+    "kind": "compared",
+    "to": "bgbl",
+    "unitsMoved": 2,
+    "unitsNow": 2,
+    "inserted": 0,
+    "changed": 0,
+    "editorial": 1,
+    "removed": 0,
+    "lawsDropped": 0,
+    "lawsAdded": 0,
+    "insertedBy": {
+     "ausschuss": 0,
+     "plenum": 0
+    },
+    "unit": "anweisung"
+   },
+   "2214": {
+    "kind": "compared",
+    "to": "bgbl",
+    "unitsMoved": 8,
+    "unitsNow": 15,
+    "inserted": 7,
+    "changed": 0,
+    "editorial": 0,
+    "removed": 0,
+    "lawsDropped": 0,
+    "lawsAdded": 0,
+    "insertedBy": {
+     "ausschuss": 7,
+     "plenum": 0
+    },
+    "unit": "anweisung"
+   },
+   "2215": {
+    "kind": "compared",
+    "to": "bgbl",
+    "unitsMoved": 1,
+    "unitsNow": 23,
+    "inserted": 22,
+    "changed": 0,
+    "editorial": 0,
+    "removed": 0,
+    "lawsDropped": 0,
+    "lawsAdded": 0,
+    "insertedBy": {
+     "ausschuss": 12,
+     "plenum": 10
+    },
+    "unit": "anweisung"
+   },
+   "2216": {
+    "kind": "compared",
+    "to": "bgbl",
+    "unitsMoved": 1,
+    "unitsNow": 7,
+    "inserted": 6,
+    "changed": 0,
+    "editorial": 0,
+    "removed": 0,
+    "lawsDropped": 0,
+    "lawsAdded": 0,
+    "insertedBy": {
+     "ausschuss": 0,
+     "plenum": 0
+    },
+    "unit": "anweisung"
+   },
+   "2217": {
+    "kind": "compared",
+    "to": "bgbl",
+    "unitsMoved": 2,
+    "unitsNow": 3,
+    "inserted": 1,
+    "changed": 1,
+    "editorial": 0,
+    "removed": 0,
+    "lawsDropped": 0,
+    "lawsAdded": 0,
+    "insertedBy": {
+     "ausschuss": 1,
+     "plenum": 0
+    },
+    "unit": "anweisung"
+   },
+   "2222": {
+    "kind": "compared",
+    "to": "bgbl",
+    "unitsMoved": 2,
+    "unitsNow": 2,
+    "inserted": 0,
+    "changed": 0,
+    "editorial": 1,
+    "removed": 0,
+    "lawsDropped": 0,
+    "lawsAdded": 0,
+    "insertedBy": {
+     "ausschuss": 0,
+     "plenum": 0
+    },
+    "unit": "anweisung"
+   },
+   "2223": {
+    "kind": "compared",
+    "to": "bgbl",
+    "unitsMoved": 2,
+    "unitsNow": 5,
+    "inserted": 3,
+    "changed": 1,
+    "editorial": 0,
+    "removed": 0,
+    "lawsDropped": 0,
+    "lawsAdded": 0,
+    "insertedBy": {
+     "ausschuss": 3,
+     "plenum": 0
+    },
+    "unit": "anweisung"
+   },
+   "2224": {
+    "kind": "compared",
+    "to": "bgbl",
+    "unitsMoved": 35,
+    "unitsNow": 40,
+    "inserted": 6,
+    "changed": 9,
+    "editorial": 1,
+    "removed": 1,
+    "lawsDropped": 0,
+    "lawsAdded": 0,
+    "insertedBy": {
+     "ausschuss": 0,
+     "plenum": 6
+    },
+    "unit": "anweisung"
+   },
+   "2235": {
+    "kind": "compared",
+    "to": "bgbl",
+    "unitsMoved": 4,
+    "unitsNow": 2,
+    "inserted": 1,
+    "changed": 1,
+    "editorial": 0,
+    "removed": 3,
+    "lawsDropped": 0,
+    "lawsAdded": 0,
+    "insertedBy": {
+     "ausschuss": 2,
+     "plenum": 0
+    },
+    "unit": "paragraph"
+   },
+   "2313": {
+    "kind": "compared",
+    "to": "bgbl",
+    "unitsMoved": 3,
+    "unitsNow": 3,
+    "inserted": 0,
+    "changed": 0,
+    "editorial": 1,
+    "removed": 0,
+    "lawsDropped": 0,
+    "lawsAdded": 0,
+    "insertedBy": {
+     "ausschuss": 0,
+     "plenum": 0
+    },
+    "unit": "anweisung"
+   },
+   "2314": {
+    "kind": "compared",
+    "to": "bgbl",
+    "unitsMoved": 2,
+    "unitsNow": 11,
+    "inserted": 11,
+    "changed": 0,
+    "editorial": 0,
+    "removed": 2,
+    "lawsDropped": 0,
+    "lawsAdded": 0,
+    "insertedBy": {
+     "ausschuss": 10,
+     "plenum": 1
+    },
+    "unit": "paragraph"
+   },
+   "2315": {
+    "kind": "compared",
+    "to": "bgbl",
+    "unitsMoved": 2,
+    "unitsNow": 4,
+    "inserted": 3,
+    "changed": 1,
+    "editorial": 0,
+    "removed": 1,
+    "lawsDropped": 0,
+    "lawsAdded": 0,
+    "insertedBy": {
+     "ausschuss": 3,
+     "plenum": 0
+    },
+    "unit": "anweisung"
+   },
+   "2330": {
+    "kind": "compared",
+    "to": "bgbl",
+    "unitsMoved": 4,
+    "unitsNow": 4,
+    "inserted": 0,
+    "changed": 0,
+    "editorial": 0,
+    "removed": 0,
+    "lawsDropped": 0,
+    "lawsAdded": 0,
+    "insertedBy": {
+     "ausschuss": 0,
+     "plenum": 0
+    },
+    "unit": "anweisung"
+   },
+   "2334": {
+    "kind": "compared",
+    "to": "bgbl",
+    "unitsMoved": 2,
+    "unitsNow": 2,
+    "inserted": 0,
+    "changed": 0,
+    "editorial": 1,
+    "removed": 0,
+    "lawsDropped": 0,
+    "lawsAdded": 0,
+    "insertedBy": {
+     "ausschuss": 0,
+     "plenum": 0
+    },
+    "unit": "anweisung"
+   },
+   "2344": {
+    "kind": "compared",
+    "to": "bgbl",
+    "unitsMoved": 1,
+    "unitsNow": 13,
+    "inserted": 12,
+    "changed": 0,
+    "editorial": 0,
+    "removed": 0,
+    "lawsDropped": 0,
+    "lawsAdded": 0,
+    "insertedBy": {
+     "ausschuss": 12,
+     "plenum": 0
+    },
+    "unit": "anweisung"
+   },
+   "2350": {
+    "kind": "compared",
+    "to": "bgbl",
+    "unitsMoved": 2,
+    "unitsNow": 3,
+    "inserted": 1,
+    "changed": 1,
+    "editorial": 0,
+    "removed": 0,
+    "lawsDropped": 0,
+    "lawsAdded": 0,
+    "insertedBy": {
+     "ausschuss": 1,
+     "plenum": 0
+    },
+    "unit": "anweisung"
+   },
+   "2359": {
+    "kind": "compared",
+    "to": "bgbl",
+    "unitsMoved": 2,
+    "unitsNow": 4,
+    "inserted": 3,
+    "changed": 0,
+    "editorial": 0,
+    "removed": 1,
+    "lawsDropped": 0,
+    "lawsAdded": 0,
+    "insertedBy": {
+     "ausschuss": 0,
+     "plenum": 3
+    },
+    "unit": "anweisung"
+   },
+   "2411": {
+    "kind": "compared",
+    "to": "bgbl",
+    "unitsMoved": 15,
+    "unitsNow": 15,
+    "inserted": 0,
+    "changed": 0,
+    "editorial": 2,
+    "removed": 0,
+    "lawsDropped": 0,
+    "lawsAdded": 0,
+    "insertedBy": {
+     "ausschuss": 0,
+     "plenum": 0
+    },
+    "unit": "anweisung"
+   },
+   "2418": {
+    "kind": "compared",
+    "to": "bgbl",
+    "unitsMoved": 2,
+    "unitsNow": 7,
+    "inserted": 5,
+    "changed": 1,
+    "editorial": 0,
+    "removed": 0,
+    "lawsDropped": 0,
+    "lawsAdded": 0,
+    "insertedBy": {
+     "ausschuss": 5,
+     "plenum": 0
+    },
+    "unit": "anweisung"
+   },
+   "2419": {
+    "kind": "compared",
+    "to": "bgbl",
+    "unitsMoved": 2,
+    "unitsNow": 2,
+    "inserted": 0,
+    "changed": 0,
+    "editorial": 1,
+    "removed": 0,
+    "lawsDropped": 0,
+    "lawsAdded": 0,
+    "insertedBy": {
+     "ausschuss": 0,
+     "plenum": 0
+    },
+    "unit": "anweisung"
+   },
+   "2421": {
+    "kind": "compared",
+    "to": "bgbl",
+    "unitsMoved": 5,
+    "unitsNow": 5,
+    "inserted": 0,
+    "changed": 1,
+    "editorial": 1,
+    "removed": 0,
+    "lawsDropped": 0,
+    "lawsAdded": 0,
+    "insertedBy": {
+     "ausschuss": 0,
+     "plenum": 0
+    },
+    "unit": "anweisung"
+   },
+   "2458": {
+    "kind": "compared",
+    "to": "bgbl",
+    "unitsMoved": 73,
+    "unitsNow": 73,
+    "inserted": 0,
+    "changed": 11,
+    "editorial": 0,
+    "removed": 0,
+    "lawsDropped": 0,
+    "lawsAdded": 0,
+    "insertedBy": {
+     "ausschuss": 0,
+     "plenum": 0
+    },
+    "unit": "anweisung"
+   },
+   "2484": {
+    "kind": "compared",
+    "to": "bgbl",
+    "unitsMoved": 5,
+    "unitsNow": 5,
+    "inserted": 4,
+    "changed": 0,
+    "editorial": 0,
+    "removed": 4,
+    "lawsDropped": 0,
+    "lawsAdded": 0,
+    "insertedBy": {
+     "ausschuss": 4,
+     "plenum": 0
+    },
+    "unit": "anweisung"
+   },
+   "2487": {
+    "kind": "compared",
+    "to": "bgbl",
+    "unitsMoved": 43,
+    "unitsNow": 45,
+    "inserted": 5,
+    "changed": 18,
+    "editorial": 1,
+    "removed": 3,
+    "lawsDropped": 0,
+    "lawsAdded": 0,
+    "insertedBy": {
+     "ausschuss": 5,
+     "plenum": 0
+    },
+    "unit": "anweisung"
+   },
+   "2488": {
+    "kind": "compared",
+    "to": "bgbl",
+    "unitsMoved": 1,
+    "unitsNow": 1,
+    "inserted": 0,
+    "changed": 0,
+    "editorial": 0,
+    "removed": 0,
+    "lawsDropped": 0,
+    "lawsAdded": 0,
+    "insertedBy": {
+     "ausschuss": 0,
+     "plenum": 0
+    },
+    "unit": "anweisung"
+   },
+   "2489": {
+    "kind": "compared",
+    "to": "bgbl",
+    "unitsMoved": 4,
+    "unitsNow": 4,
+    "inserted": 0,
+    "changed": 0,
+    "editorial": 1,
+    "removed": 0,
+    "lawsDropped": 0,
+    "lawsAdded": 0,
+    "insertedBy": {
+     "ausschuss": 0,
+     "plenum": 0
+    },
+    "unit": "anweisung"
+   },
+   "2490": {
+    "kind": "compared",
+    "to": "bgbl",
+    "unitsMoved": 8,
+    "unitsNow": 8,
+    "inserted": 0,
+    "changed": 0,
+    "editorial": 3,
+    "removed": 0,
+    "lawsDropped": 0,
+    "lawsAdded": 0,
+    "insertedBy": {
+     "ausschuss": 0,
+     "plenum": 0
+    },
+    "unit": "anweisung"
+   },
+   "2491": {
+    "kind": "compared",
+    "to": "bgbl",
+    "unitsMoved": 10,
+    "unitsNow": 10,
+    "inserted": 0,
+    "changed": 1,
+    "editorial": 3,
+    "removed": 0,
+    "lawsDropped": 0,
+    "lawsAdded": 0,
+    "insertedBy": {
+     "ausschuss": 0,
+     "plenum": 0
+    },
+    "unit": "anweisung"
+   },
+   "2492": {
+    "kind": "compared",
+    "to": "bgbl",
+    "unitsMoved": 10,
+    "unitsNow": 11,
+    "inserted": 1,
+    "changed": 0,
+    "editorial": 0,
+    "removed": 0,
+    "lawsDropped": 0,
+    "lawsAdded": 0,
+    "insertedBy": {
+     "ausschuss": 1,
+     "plenum": 0
+    },
+    "unit": "anweisung"
+   },
+   "2493": {
+    "kind": "compared",
+    "to": "bgbl",
+    "unitsMoved": 18,
+    "unitsNow": 22,
+    "inserted": 4,
+    "changed": 4,
+    "editorial": 1,
+    "removed": 0,
+    "lawsDropped": 0,
+    "lawsAdded": 0,
+    "insertedBy": {
+     "ausschuss": 4,
+     "plenum": 0
+    },
+    "unit": "anweisung"
+   },
+   "2499": {
+    "kind": "compared",
+    "to": "bgbl",
+    "unitsMoved": 5,
+    "unitsNow": 5,
+    "inserted": 0,
+    "changed": 0,
+    "editorial": 0,
+    "removed": 0,
+    "lawsDropped": 0,
+    "lawsAdded": 0,
+    "insertedBy": {
+     "ausschuss": 0,
+     "plenum": 0
+    },
+    "unit": "anweisung"
+   },
+   "2500": {
+    "kind": "compared",
+    "to": "bgbl",
+    "unitsMoved": 5,
+    "unitsNow": 5,
+    "inserted": 0,
+    "changed": 0,
+    "editorial": 0,
+    "removed": 0,
+    "lawsDropped": 0,
+    "lawsAdded": 0,
+    "insertedBy": {
+     "ausschuss": 0,
+     "plenum": 0
+    },
+    "unit": "anweisung"
+   },
+   "2501": {
+    "kind": "compared",
+    "to": "bgbl",
+    "unitsMoved": 18,
+    "unitsNow": 12,
+    "inserted": 0,
+    "changed": 1,
+    "editorial": 3,
+    "removed": 0,
+    "lawsDropped": 2,
+    "lawsAdded": 0,
+    "insertedBy": {
+     "ausschuss": 0,
+     "plenum": 0
+    },
+    "unit": "anweisung"
+   },
+   "2502": {
+    "kind": "compared",
+    "to": "bgbl",
+    "unitsMoved": 11,
+    "unitsNow": 11,
+    "inserted": 0,
+    "changed": 1,
+    "editorial": 0,
+    "removed": 0,
+    "lawsDropped": 0,
+    "lawsAdded": 0,
+    "insertedBy": {
+     "ausschuss": 0,
+     "plenum": 0
+    },
+    "unit": "anweisung"
+   },
+   "2503": {
+    "kind": "compared",
+    "to": "bgbl",
+    "unitsMoved": 36,
+    "unitsNow": 36,
+    "inserted": 0,
+    "changed": 1,
+    "editorial": 1,
+    "removed": 0,
+    "lawsDropped": 0,
+    "lawsAdded": 0,
+    "insertedBy": {
+     "ausschuss": 0,
+     "plenum": 0
+    },
+    "unit": "anweisung"
+   },
+   "2509": {
+    "kind": "compared",
+    "to": "bgbl",
+    "unitsMoved": 2,
+    "unitsNow": 12,
+    "inserted": 12,
+    "changed": 0,
+    "editorial": 0,
+    "removed": 2,
+    "lawsDropped": 0,
+    "lawsAdded": 0,
+    "insertedBy": {
+     "ausschuss": 12,
+     "plenum": 0
+    },
+    "unit": "anweisung"
+   },
+   "2524": {
+    "kind": "compared",
+    "to": "bgbl",
+    "unitsMoved": 2,
+    "unitsNow": 2,
+    "inserted": 0,
+    "changed": 0,
+    "editorial": 0,
+    "removed": 0,
+    "lawsDropped": 0,
+    "lawsAdded": 0,
+    "insertedBy": {
+     "ausschuss": 0,
+     "plenum": 0
+    },
+    "unit": "anweisung"
+   },
+   "2571": {
+    "kind": "compared",
+    "to": "bgbl",
+    "unitsMoved": 11,
+    "unitsNow": 11,
+    "inserted": 0,
+    "changed": 0,
+    "editorial": 2,
+    "removed": 0,
+    "lawsDropped": 0,
+    "lawsAdded": 0,
+    "insertedBy": {
+     "ausschuss": 0,
+     "plenum": 0
+    },
+    "unit": "anweisung"
+   },
+   "2574": {
+    "kind": "compared",
+    "to": "bgbl",
+    "unitsMoved": 66,
+    "unitsNow": 69,
+    "inserted": 3,
+    "changed": 5,
+    "editorial": 10,
+    "removed": 0,
+    "lawsDropped": 0,
+    "lawsAdded": 0,
+    "insertedBy": {
+     "ausschuss": 3,
+     "plenum": 0
+    },
+    "unit": "anweisung"
+   },
+   "2575": {
+    "kind": "compared",
+    "to": "bgbl",
+    "unitsMoved": 2,
+    "unitsNow": 4,
+    "inserted": 2,
+    "changed": 1,
+    "editorial": 0,
+    "removed": 0,
+    "lawsDropped": 0,
+    "lawsAdded": 0,
+    "insertedBy": {
+     "ausschuss": 2,
+     "plenum": 0
+    },
+    "unit": "anweisung"
+   },
+   "2586": {
+    "kind": "compared",
+    "to": "bgbl",
+    "unitsMoved": 52,
+    "unitsNow": 54,
+    "inserted": 4,
+    "changed": 17,
+    "editorial": 5,
+    "removed": 2,
+    "lawsDropped": 0,
+    "lawsAdded": 0,
+    "insertedBy": {
+     "ausschuss": 0,
+     "plenum": 4
+    },
+    "unit": "anweisung"
+   },
+   "2589": {
+    "kind": "compared",
+    "to": "bgbl",
+    "unitsMoved": 5,
+    "unitsNow": 5,
+    "inserted": 0,
+    "changed": 0,
+    "editorial": 1,
+    "removed": 0,
+    "lawsDropped": 0,
+    "lawsAdded": 0,
+    "insertedBy": {
+     "ausschuss": 0,
+     "plenum": 0
+    },
+    "unit": "anweisung"
+   },
+   "2591": {
+    "kind": "compared",
+    "to": "bgbl",
+    "unitsMoved": 2,
+    "unitsNow": 18,
+    "inserted": 16,
+    "changed": 1,
+    "editorial": 0,
+    "removed": 0,
+    "lawsDropped": 0,
+    "lawsAdded": 0,
+    "insertedBy": {
+     "ausschuss": 14,
+     "plenum": 4
+    },
+    "unit": "anweisung"
+   },
+   "2592": {
+    "kind": "compared",
+    "to": "bgbl",
+    "unitsMoved": 6,
+    "unitsNow": 6,
+    "inserted": 0,
+    "changed": 0,
+    "editorial": 3,
+    "removed": 0,
+    "lawsDropped": 0,
+    "lawsAdded": 0,
+    "insertedBy": {
+     "ausschuss": 0,
+     "plenum": 0
+    },
+    "unit": "anweisung"
+   },
+   "2593": {
+    "kind": "compared",
+    "to": "bgbl",
+    "unitsMoved": 1,
+    "unitsNow": 1,
+    "inserted": 0,
+    "changed": 0,
+    "editorial": 1,
+    "removed": 0,
+    "lawsDropped": 0,
+    "lawsAdded": 0,
+    "insertedBy": {
+     "ausschuss": 0,
+     "plenum": 0
+    },
+    "unit": "anweisung"
+   },
+   "2597": {
+    "kind": "compared",
+    "to": "ausschuss",
+    "unitsMoved": 18,
+    "unitsNow": 18,
+    "inserted": 0,
+    "changed": 0,
+    "editorial": 0,
+    "removed": 0,
+    "lawsDropped": 0,
+    "lawsAdded": 0,
+    "insertedBy": {
+     "ausschuss": 0,
+     "plenum": 0
+    },
+    "unit": "anweisung"
+   },
+   "2600": {
+    "kind": "compared",
+    "to": "bgbl",
+    "unitsMoved": 11,
+    "unitsNow": 18,
+    "inserted": 8,
+    "changed": 7,
+    "editorial": 1,
+    "removed": 1,
+    "lawsDropped": 0,
+    "lawsAdded": 0,
+    "insertedBy": {
+     "ausschuss": 0,
+     "plenum": 8
+    },
+    "unit": "anweisung"
+   },
+   "2647": {
+    "kind": "compared",
+    "to": "bgbl",
+    "unitsMoved": 3,
+    "unitsNow": 3,
+    "inserted": 0,
+    "changed": 1,
+    "editorial": 0,
+    "removed": 0,
+    "lawsDropped": 0,
+    "lawsAdded": 0,
+    "insertedBy": {
+     "ausschuss": 0,
+     "plenum": 0
+    },
+    "unit": "anweisung"
+   },
+   "2648": {
+    "kind": "compared",
+    "to": "bgbl",
+    "unitsMoved": 16,
+    "unitsNow": 16,
+    "inserted": 0,
+    "changed": 1,
+    "editorial": 5,
+    "removed": 0,
+    "lawsDropped": 0,
+    "lawsAdded": 0,
+    "insertedBy": {
+     "ausschuss": 0,
+     "plenum": 0
+    },
+    "unit": "anweisung"
+   },
+   "2652": {
+    "kind": "compared",
+    "to": "bgbl",
+    "unitsMoved": 2,
+    "unitsNow": 7,
+    "inserted": 5,
+    "changed": 0,
+    "editorial": 0,
+    "removed": 0,
+    "lawsDropped": 0,
+    "lawsAdded": 0,
+    "insertedBy": {
+     "ausschuss": 0,
+     "plenum": 5
+    },
+    "unit": "anweisung"
+   },
+   "2653": {
+    "kind": "compared",
+    "to": "bgbl",
+    "unitsMoved": 8,
+    "unitsNow": 8,
+    "inserted": 0,
+    "changed": 0,
+    "editorial": 1,
+    "removed": 0,
+    "lawsDropped": 0,
+    "lawsAdded": 0,
+    "insertedBy": {
+     "ausschuss": 0,
+     "plenum": 0
+    },
+    "unit": "anweisung"
+   },
+   "2654": {
+    "kind": "compared",
+    "to": "bgbl",
+    "unitsMoved": 11,
+    "unitsNow": 11,
+    "inserted": 0,
+    "changed": 4,
+    "editorial": 0,
+    "removed": 0,
+    "lawsDropped": 0,
+    "lawsAdded": 0,
+    "insertedBy": {
+     "ausschuss": 0,
+     "plenum": 0
+    },
+    "unit": "paragraph"
+   },
+   "2655": {
+    "kind": "compared",
+    "to": "bgbl",
+    "unitsMoved": 19,
+    "unitsNow": 18,
+    "inserted": 2,
+    "changed": 9,
+    "editorial": 1,
+    "removed": 3,
+    "lawsDropped": 0,
+    "lawsAdded": 0,
+    "insertedBy": {
+     "ausschuss": 0,
+     "plenum": 2
+    },
+    "unit": "anweisung"
+   },
+   "2656": {
+    "kind": "compared",
+    "to": "bgbl",
+    "unitsMoved": 9,
+    "unitsNow": 9,
+    "inserted": 0,
+    "changed": 5,
+    "editorial": 0,
+    "removed": 0,
+    "lawsDropped": 0,
+    "lawsAdded": 0,
+    "insertedBy": {
+     "ausschuss": 0,
+     "plenum": 0
+    },
+    "unit": "paragraph"
+   },
+   "2658": {
+    "kind": "compared",
+    "to": "bgbl",
+    "unitsMoved": 16,
+    "unitsNow": 81,
+    "inserted": 65,
+    "changed": 6,
+    "editorial": 2,
+    "removed": 0,
+    "lawsDropped": 0,
+    "lawsAdded": 0,
+    "insertedBy": {
+     "ausschuss": 43,
+     "plenum": 22
+    },
+    "unit": "anweisung"
+   },
+   "2659": {
+    "kind": "compared",
+    "to": "bgbl",
+    "unitsMoved": 1,
+    "unitsNow": 3,
+    "inserted": 2,
+    "changed": 0,
+    "editorial": 0,
+    "removed": 0,
+    "lawsDropped": 0,
+    "lawsAdded": 0,
+    "insertedBy": {
+     "ausschuss": 0,
+     "plenum": 2
+    },
+    "unit": "anweisung"
+   },
+   "2662": {
+    "kind": "compared",
+    "to": "bgbl",
+    "unitsMoved": 50,
+    "unitsNow": 55,
+    "inserted": 5,
+    "changed": 4,
+    "editorial": 4,
+    "removed": 0,
+    "lawsDropped": 0,
+    "lawsAdded": 0,
+    "insertedBy": {
+     "ausschuss": 0,
+     "plenum": 5
+    },
+    "unit": "paragraph"
+   },
+   "2663": {
+    "kind": "compared",
+    "to": "bgbl",
+    "unitsMoved": 14,
+    "unitsNow": 16,
+    "inserted": 2,
+    "changed": 0,
+    "editorial": 0,
+    "removed": 0,
+    "lawsDropped": 0,
+    "lawsAdded": 0,
+    "insertedBy": {
+     "ausschuss": 0,
+     "plenum": 2
+    },
+    "unit": "anweisung"
+   },
+   "2669": {
+    "kind": "compared",
+    "to": "bgbl",
+    "unitsMoved": 3,
+    "unitsNow": 7,
+    "inserted": 4,
+    "changed": 0,
+    "editorial": 0,
+    "removed": 0,
+    "lawsDropped": 0,
+    "lawsAdded": 0,
+    "insertedBy": {
+     "ausschuss": 0,
+     "plenum": 4
+    },
+    "unit": "anweisung"
+   },
+   "2676": {
+    "kind": "compared",
+    "to": "bgbl",
+    "unitsMoved": 2,
+    "unitsNow": 2,
+    "inserted": 0,
+    "changed": 0,
+    "editorial": 1,
+    "removed": 0,
+    "lawsDropped": 0,
+    "lawsAdded": 0,
+    "insertedBy": {
+     "ausschuss": 0,
+     "plenum": 0
+    },
+    "unit": "anweisung"
+   },
+   "2678": {
+    "kind": "compared",
+    "to": "bgbl",
+    "unitsMoved": 4,
+    "unitsNow": 17,
+    "inserted": 13,
+    "changed": 1,
+    "editorial": 0,
+    "removed": 0,
+    "lawsDropped": 0,
+    "lawsAdded": 0,
+    "insertedBy": {
+     "ausschuss": 12,
+     "plenum": 1
+    },
+    "unit": "anweisung"
+   },
+   "2679": {
+    "kind": "compared",
+    "to": "bgbl",
+    "unitsMoved": 3,
+    "unitsNow": 6,
+    "inserted": 3,
+    "changed": 0,
+    "editorial": 0,
+    "removed": 0,
+    "lawsDropped": 0,
+    "lawsAdded": 0,
+    "insertedBy": {
+     "ausschuss": 0,
+     "plenum": 3
+    },
+    "unit": "anweisung"
+   },
+   "2680": {
+    "kind": "compared",
+    "to": "bgbl",
+    "unitsMoved": 11,
+    "unitsNow": 10,
+    "inserted": 0,
+    "changed": 1,
+    "editorial": 1,
+    "removed": 1,
+    "lawsDropped": 0,
+    "lawsAdded": 0,
+    "insertedBy": {
+     "ausschuss": 0,
+     "plenum": 0
+    },
+    "unit": "paragraph"
+   },
+   "2683": {
+    "kind": "compared",
+    "to": "bgbl",
+    "unitsMoved": 18,
+    "unitsNow": 18,
+    "inserted": 0,
+    "changed": 2,
+    "editorial": 0,
+    "removed": 0,
+    "lawsDropped": 0,
+    "lawsAdded": 0,
+    "insertedBy": {
+     "ausschuss": 0,
+     "plenum": 0
+    },
+    "unit": "anweisung"
+   },
+   "2717": {
+    "kind": "compared",
+    "to": "bgbl",
+    "unitsMoved": 4,
+    "unitsNow": 6,
+    "inserted": 2,
+    "changed": 3,
+    "editorial": 0,
+    "removed": 0,
+    "lawsDropped": 0,
+    "lawsAdded": 0,
+    "insertedBy": {
+     "ausschuss": 2,
+     "plenum": 0
+    },
+    "unit": "anweisung"
+   },
+   "2718": {
+    "kind": "compared",
+    "to": "bgbl",
+    "unitsMoved": 2,
+    "unitsNow": 2,
+    "inserted": 0,
+    "changed": 0,
+    "editorial": 1,
+    "removed": 0,
+    "lawsDropped": 0,
+    "lawsAdded": 0,
+    "insertedBy": {
+     "ausschuss": 0,
+     "plenum": 0
+    },
+    "unit": "anweisung"
+   },
+   "2719": {
+    "kind": "compared",
+    "to": "bgbl",
+    "unitsMoved": 4,
+    "unitsNow": 5,
+    "inserted": 1,
+    "changed": 2,
+    "editorial": 0,
+    "removed": 0,
+    "lawsDropped": 0,
+    "lawsAdded": 0,
+    "insertedBy": {
+     "ausschuss": 0,
+     "plenum": 1
+    },
+    "unit": "anweisung"
+   },
+   "2720": {
+    "kind": "compared",
+    "to": "bgbl",
+    "unitsMoved": 2,
+    "unitsNow": 2,
+    "inserted": 0,
+    "changed": 0,
+    "editorial": 1,
+    "removed": 0,
+    "lawsDropped": 0,
+    "lawsAdded": 0,
+    "insertedBy": {
+     "ausschuss": 0,
+     "plenum": 0
+    },
+    "unit": "anweisung"
+   },
+   "2722": {
+    "kind": "compared",
+    "to": "bgbl",
+    "unitsMoved": 1,
+    "unitsNow": 5,
+    "inserted": 4,
+    "changed": 1,
+    "editorial": 0,
+    "removed": 0,
+    "lawsDropped": 0,
+    "lawsAdded": 0,
+    "insertedBy": {
+     "ausschuss": 4,
+     "plenum": 0
+    },
+    "unit": "anweisung"
+   },
+   "2734": {
+    "kind": "compared",
+    "to": "bgbl",
+    "unitsMoved": 10,
+    "unitsNow": 10,
+    "inserted": 0,
+    "changed": 2,
+    "editorial": 3,
+    "removed": 0,
+    "lawsDropped": 0,
+    "lawsAdded": 0,
+    "insertedBy": {
+     "ausschuss": 0,
+     "plenum": 0
+    },
+    "unit": "anweisung"
+   },
+   "2793": {
+    "kind": "compared",
+    "to": "bgbl",
+    "unitsMoved": 6,
+    "unitsNow": 6,
+    "inserted": 0,
+    "changed": 1,
+    "editorial": 2,
+    "removed": 0,
+    "lawsDropped": 0,
+    "lawsAdded": 0,
+    "insertedBy": {
+     "ausschuss": 0,
+     "plenum": 0
+    },
+    "unit": "anweisung"
+   },
+   "2794": {
+    "kind": "compared",
+    "to": "bgbl",
+    "unitsMoved": 19,
+    "unitsNow": 19,
+    "inserted": 0,
+    "changed": 0,
+    "editorial": 5,
+    "removed": 0,
+    "lawsDropped": 0,
+    "lawsAdded": 0,
+    "insertedBy": {
+     "ausschuss": 0,
+     "plenum": 0
+    },
+    "unit": "anweisung"
+   },
+   "2795": {
+    "kind": "compared",
+    "to": "bgbl",
+    "unitsMoved": 7,
+    "unitsNow": 7,
+    "inserted": 0,
+    "changed": 1,
+    "editorial": 0,
+    "removed": 0,
+    "lawsDropped": 0,
+    "lawsAdded": 0,
+    "insertedBy": {
+     "ausschuss": 0,
+     "plenum": 0
+    },
+    "unit": "anweisung"
+   },
+   "2796": {
+    "kind": "compared",
+    "to": "bgbl",
+    "unitsMoved": 3,
+    "unitsNow": 3,
+    "inserted": 0,
+    "changed": 0,
+    "editorial": 1,
+    "removed": 0,
+    "lawsDropped": 0,
+    "lawsAdded": 0,
+    "insertedBy": {
+     "ausschuss": 0,
+     "plenum": 0
+    },
+    "unit": "anweisung"
+   },
+   "2810": {
+    "kind": "compared",
+    "to": "bgbl",
+    "unitsMoved": 7,
+    "unitsNow": 18,
+    "inserted": 14,
+    "changed": 0,
+    "editorial": 0,
+    "removed": 3,
+    "lawsDropped": 0,
+    "lawsAdded": 0,
+    "insertedBy": {
+     "ausschuss": 14,
+     "plenum": 0
+    },
+    "unit": "anweisung"
+   },
+   "2811": {
+    "kind": "compared",
+    "to": "bgbl",
+    "unitsMoved": 1,
+    "unitsNow": 2,
+    "inserted": 1,
+    "changed": 0,
+    "editorial": 0,
+    "removed": 0,
+    "lawsDropped": 0,
+    "lawsAdded": 0,
+    "insertedBy": {
+     "ausschuss": 1,
+     "plenum": 0
+    },
+    "unit": "anweisung"
+   },
+   "2812": {
+    "kind": "compared",
+    "to": "bgbl",
+    "unitsMoved": 1,
+    "unitsNow": 1,
+    "inserted": 0,
+    "changed": 0,
+    "editorial": 0,
+    "removed": 0,
+    "lawsDropped": 0,
+    "lawsAdded": 0,
+    "insertedBy": {
+     "ausschuss": 0,
+     "plenum": 0
+    },
+    "unit": "anweisung"
+   },
+   "2826": {
+    "kind": "compared",
+    "to": "bgbl",
+    "unitsMoved": 4,
+    "unitsNow": 4,
+    "inserted": 0,
+    "changed": 0,
+    "editorial": 0,
+    "removed": 0,
+    "lawsDropped": 0,
+    "lawsAdded": 0,
+    "insertedBy": {
+     "ausschuss": 0,
+     "plenum": 0
+    },
+    "unit": "paragraph"
+   },
+   "2827": {
+    "kind": "compared",
+    "to": "bgbl",
+    "unitsMoved": 14,
+    "unitsNow": 14,
+    "inserted": 0,
+    "changed": 3,
+    "editorial": 0,
+    "removed": 0,
+    "lawsDropped": 0,
+    "lawsAdded": 0,
+    "insertedBy": {
+     "ausschuss": 0,
+     "plenum": 0
+    },
+    "unit": "paragraph"
+   },
+   "2828": {
+    "kind": "compared",
+    "to": "bgbl",
+    "unitsMoved": 7,
+    "unitsNow": 9,
+    "inserted": 2,
+    "changed": 1,
+    "editorial": 0,
+    "removed": 0,
+    "lawsDropped": 0,
+    "lawsAdded": 0,
+    "insertedBy": {
+     "ausschuss": 0,
+     "plenum": 2
+    },
+    "unit": "anweisung"
+   },
+   "2829": {
+    "kind": "compared",
+    "to": "bgbl",
+    "unitsMoved": 4,
+    "unitsNow": 13,
+    "inserted": 11,
+    "changed": 0,
+    "editorial": 0,
+    "removed": 2,
+    "lawsDropped": 0,
+    "lawsAdded": 0,
+    "insertedBy": {
+     "ausschuss": 11,
+     "plenum": 0
+    },
+    "unit": "anweisung"
+   },
+   "2830": {
+    "kind": "compared",
+    "to": "bgbl",
+    "unitsMoved": 10,
+    "unitsNow": 16,
+    "inserted": 6,
+    "changed": 3,
+    "editorial": 0,
+    "removed": 0,
+    "lawsDropped": 0,
+    "lawsAdded": 0,
+    "insertedBy": {
+     "ausschuss": 6,
+     "plenum": 0
+    },
+    "unit": "anweisung"
+   },
+   "2838": {
+    "kind": "compared",
+    "to": "bgbl",
+    "unitsMoved": 4,
+    "unitsNow": 4,
+    "inserted": 0,
+    "changed": 3,
+    "editorial": 0,
+    "removed": 0,
+    "lawsDropped": 0,
+    "lawsAdded": 0,
+    "insertedBy": {
+     "ausschuss": 0,
+     "plenum": 0
+    },
+    "unit": "anweisung"
+   },
+   "2839": {
+    "kind": "compared",
+    "to": "bgbl",
+    "unitsMoved": 1,
+    "unitsNow": 1,
+    "inserted": 0,
+    "changed": 0,
+    "editorial": 0,
+    "removed": 0,
+    "lawsDropped": 0,
+    "lawsAdded": 0,
+    "insertedBy": {
+     "ausschuss": 0,
+     "plenum": 0
+    },
+    "unit": "anweisung"
+   },
+   "2840": {
+    "kind": "compared",
+    "to": "bgbl",
+    "unitsMoved": 3,
+    "unitsNow": 3,
+    "inserted": 0,
+    "changed": 1,
+    "editorial": 0,
+    "removed": 0,
+    "lawsDropped": 0,
+    "lawsAdded": 0,
+    "insertedBy": {
+     "ausschuss": 0,
+     "plenum": 0
+    },
+    "unit": "anweisung"
+   },
+   "2864": {
+    "kind": "compared",
+    "to": "bgbl",
+    "unitsMoved": 9,
+    "unitsNow": 9,
+    "inserted": 0,
+    "changed": 0,
+    "editorial": 1,
+    "removed": 0,
+    "lawsDropped": 0,
+    "lawsAdded": 0,
+    "insertedBy": {
+     "ausschuss": 0,
+     "plenum": 0
+    },
+    "unit": "anweisung"
+   },
+   "2892": {
+    "kind": "compared",
+    "to": "bgbl",
+    "unitsMoved": 14,
+    "unitsNow": 14,
+    "inserted": 0,
+    "changed": 1,
+    "editorial": 2,
+    "removed": 0,
+    "lawsDropped": 0,
+    "lawsAdded": 0,
+    "insertedBy": {
+     "ausschuss": 0,
+     "plenum": 0
+    },
+    "unit": "anweisung"
+   },
+   "2893": {
+    "kind": "compared",
+    "to": "bgbl",
+    "unitsMoved": 68,
+    "unitsNow": 68,
+    "inserted": 1,
+    "changed": 2,
+    "editorial": 7,
+    "removed": 1,
+    "lawsDropped": 0,
+    "lawsAdded": 0,
+    "insertedBy": {
+     "ausschuss": 0,
+     "plenum": 1
+    },
+    "unit": "anweisung"
+   },
+   "2960": {
+    "kind": "compared",
+    "to": "bgbl",
+    "unitsMoved": 4,
+    "unitsNow": 4,
+    "inserted": 0,
+    "changed": 0,
+    "editorial": 1,
+    "removed": 0,
+    "lawsDropped": 0,
+    "lawsAdded": 0,
+    "insertedBy": {
+     "ausschuss": 0,
+     "plenum": 0
+    },
+    "unit": "anweisung"
+   },
+   "2961": {
+    "kind": "compared",
+    "to": "bgbl",
+    "unitsMoved": 4,
+    "unitsNow": 4,
+    "inserted": 0,
+    "changed": 0,
+    "editorial": 0,
+    "removed": 0,
+    "lawsDropped": 0,
+    "lawsAdded": 0,
+    "insertedBy": {
+     "ausschuss": 0,
+     "plenum": 0
+    },
+    "unit": "anweisung"
+   },
+   "2962": {
+    "kind": "compared",
+    "to": "bgbl",
+    "unitsMoved": 25,
+    "unitsNow": 25,
+    "inserted": 0,
+    "changed": 1,
+    "editorial": 1,
+    "removed": 0,
+    "lawsDropped": 0,
+    "lawsAdded": 0,
+    "insertedBy": {
+     "ausschuss": 0,
+     "plenum": 0
+    },
+    "unit": "anweisung"
+   },
+   "2965": {
+    "kind": "compared",
+    "to": "bgbl",
+    "unitsMoved": 2,
+    "unitsNow": 2,
+    "inserted": 0,
+    "changed": 0,
+    "editorial": 1,
+    "removed": 0,
+    "lawsDropped": 0,
+    "lawsAdded": 0,
+    "insertedBy": {
+     "ausschuss": 0,
+     "plenum": 0
+    },
+    "unit": "anweisung"
+   },
+   "2966": {
+    "kind": "compared",
+    "to": "bgbl",
+    "unitsMoved": 1,
+    "unitsNow": 1,
+    "inserted": 0,
+    "changed": 0,
+    "editorial": 0,
+    "removed": 0,
+    "lawsDropped": 0,
+    "lawsAdded": 0,
+    "insertedBy": {
+     "ausschuss": 0,
+     "plenum": 0
+    },
+    "unit": "anweisung"
+   },
+   "2968": {
+    "kind": "compared",
+    "to": "bgbl",
+    "unitsMoved": 2,
+    "unitsNow": 2,
+    "inserted": 0,
+    "changed": 0,
+    "editorial": 1,
+    "removed": 0,
+    "lawsDropped": 0,
+    "lawsAdded": 0,
+    "insertedBy": {
+     "ausschuss": 0,
+     "plenum": 0
+    },
+    "unit": "anweisung"
+   },
+   "2980": {
+    "kind": "compared",
+    "to": "bgbl",
+    "unitsMoved": 4,
+    "unitsNow": 4,
+    "inserted": 0,
+    "changed": 0,
+    "editorial": 1,
+    "removed": 0,
+    "lawsDropped": 0,
+    "lawsAdded": 0,
+    "insertedBy": {
+     "ausschuss": 0,
+     "plenum": 0
+    },
+    "unit": "anweisung"
+   },
+   "2981": {
+    "kind": "compared",
+    "to": "bgbl",
+    "unitsMoved": 5,
+    "unitsNow": 5,
+    "inserted": 0,
+    "changed": 0,
+    "editorial": 0,
+    "removed": 0,
+    "lawsDropped": 0,
+    "lawsAdded": 0,
+    "insertedBy": {
+     "ausschuss": 0,
+     "plenum": 0
+    },
+    "unit": "anweisung"
+   },
+   "2982": {
+    "kind": "compared",
+    "to": "bgbl",
+    "unitsMoved": 18,
+    "unitsNow": 18,
+    "inserted": 0,
+    "changed": 1,
+    "editorial": 4,
+    "removed": 0,
+    "lawsDropped": 0,
+    "lawsAdded": 0,
+    "insertedBy": {
+     "ausschuss": 0,
+     "plenum": 0
+    },
+    "unit": "anweisung"
+   },
+   "2997": {
+    "kind": "compared",
+    "to": "bgbl",
+    "unitsMoved": 7,
+    "unitsNow": 7,
+    "inserted": 0,
+    "changed": 2,
+    "editorial": 1,
+    "removed": 0,
+    "lawsDropped": 0,
+    "lawsAdded": 0,
+    "insertedBy": {
+     "ausschuss": 0,
+     "plenum": 0
+    },
+    "unit": "anweisung"
+   },
+   "2999": {
+    "kind": "compared",
+    "to": "bgbl",
+    "unitsMoved": 4,
+    "unitsNow": 25,
+    "inserted": 21,
+    "changed": 1,
+    "editorial": 0,
+    "removed": 0,
+    "lawsDropped": 0,
+    "lawsAdded": 0,
+    "insertedBy": {
+     "ausschuss": 21,
+     "plenum": 0
+    },
+    "unit": "anweisung"
+   },
+   "3002": {
+    "kind": "compared",
+    "to": "bgbl",
+    "unitsMoved": 132,
+    "unitsNow": 307,
+    "inserted": 189,
+    "changed": 58,
+    "editorial": 1,
+    "removed": 14,
+    "lawsDropped": 0,
+    "lawsAdded": 0,
+    "insertedBy": {
+     "ausschuss": 189,
+     "plenum": 1
+    },
+    "unit": "anweisung"
+   },
+   "3003": {
+    "kind": "compared",
+    "to": "bgbl",
+    "unitsMoved": 5,
+    "unitsNow": 5,
+    "inserted": 0,
+    "changed": 0,
+    "editorial": 0,
+    "removed": 0,
+    "lawsDropped": 0,
+    "lawsAdded": 0,
+    "insertedBy": {
+     "ausschuss": 0,
+     "plenum": 0
+    },
+    "unit": "anweisung"
+   },
+   "3010": {
+    "kind": "compared",
+    "to": "bgbl",
+    "unitsMoved": 1,
+    "unitsNow": 1,
+    "inserted": 0,
+    "changed": 0,
+    "editorial": 0,
+    "removed": 0,
+    "lawsDropped": 0,
+    "lawsAdded": 0,
+    "insertedBy": {
+     "ausschuss": 0,
+     "plenum": 0
+    },
+    "unit": "anweisung"
+   },
+   "3011": {
+    "kind": "compared",
+    "to": "bgbl",
+    "unitsMoved": 7,
+    "unitsNow": 7,
+    "inserted": 0,
+    "changed": 0,
+    "editorial": 0,
+    "removed": 0,
+    "lawsDropped": 0,
+    "lawsAdded": 0,
+    "insertedBy": {
+     "ausschuss": 0,
+     "plenum": 0
+    },
+    "unit": "anweisung"
+   },
+   "3012": {
+    "kind": "compared",
+    "to": "bgbl",
+    "unitsMoved": 3,
+    "unitsNow": 5,
+    "inserted": 2,
+    "changed": 1,
+    "editorial": 0,
+    "removed": 0,
+    "lawsDropped": 0,
+    "lawsAdded": 0,
+    "insertedBy": {
+     "ausschuss": 2,
+     "plenum": 0
+    },
+    "unit": "anweisung"
+   },
+   "3013": {
+    "kind": "compared",
+    "to": "bgbl",
+    "unitsMoved": 9,
+    "unitsNow": 9,
+    "inserted": 0,
+    "changed": 0,
+    "editorial": 0,
+    "removed": 0,
+    "lawsDropped": 0,
+    "lawsAdded": 0,
+    "insertedBy": {
+     "ausschuss": 0,
+     "plenum": 0
+    },
+    "unit": "anweisung"
+   },
+   "3014": {
+    "kind": "compared",
+    "to": "bgbl",
+    "unitsMoved": 2,
+    "unitsNow": 70,
+    "inserted": 69,
+    "changed": 0,
+    "editorial": 0,
+    "removed": 1,
+    "lawsDropped": 0,
+    "lawsAdded": 0,
+    "insertedBy": {
+     "ausschuss": 69,
+     "plenum": 0
+    },
+    "unit": "anweisung"
+   },
+   "3020": {
+    "kind": "compared",
+    "to": "bgbl",
+    "unitsMoved": 34,
+    "unitsNow": 37,
+    "inserted": 3,
+    "changed": 0,
+    "editorial": 4,
+    "removed": 0,
+    "lawsDropped": 0,
+    "lawsAdded": 0,
+    "insertedBy": {
+     "ausschuss": 3,
+     "plenum": 0
+    },
+    "unit": "anweisung"
+   },
+   "3021": {
+    "kind": "compared",
+    "to": "bgbl",
+    "unitsMoved": 2,
+    "unitsNow": 3,
+    "inserted": 1,
+    "changed": 1,
+    "editorial": 0,
+    "removed": 0,
+    "lawsDropped": 0,
+    "lawsAdded": 0,
+    "insertedBy": {
+     "ausschuss": 1,
+     "plenum": 0
+    },
+    "unit": "anweisung"
+   },
+   "3022": {
+    "kind": "compared",
+    "to": "bgbl",
+    "unitsMoved": 23,
+    "unitsNow": 23,
+    "inserted": 0,
+    "changed": 10,
+    "editorial": 0,
+    "removed": 0,
+    "lawsDropped": 0,
+    "lawsAdded": 0,
+    "insertedBy": {
+     "ausschuss": 0,
+     "plenum": 0
+    },
+    "unit": "paragraph"
+   },
+   "3023": {
+    "kind": "compared",
+    "to": "bgbl",
+    "unitsMoved": 1,
+    "unitsNow": 11,
+    "inserted": 11,
+    "changed": 0,
+    "editorial": 0,
+    "removed": 1,
+    "lawsDropped": 0,
+    "lawsAdded": 0,
+    "insertedBy": {
+     "ausschuss": 0,
+     "plenum": 11
+    },
+    "unit": "anweisung"
+   },
+   "3024": {
+    "kind": "compared",
+    "to": "bgbl",
+    "unitsMoved": 20,
+    "unitsNow": 23,
+    "inserted": 3,
+    "changed": 7,
+    "editorial": 0,
+    "removed": 0,
+    "lawsDropped": 0,
+    "lawsAdded": 0,
+    "insertedBy": {
+     "ausschuss": 3,
+     "plenum": 0
+    },
+    "unit": "paragraph"
+   },
+   "3069": {
+    "kind": "compared",
+    "to": "bgbl",
+    "unitsMoved": 6,
+    "unitsNow": 6,
+    "inserted": 0,
+    "changed": 0,
+    "editorial": 2,
+    "removed": 0,
+    "lawsDropped": 0,
+    "lawsAdded": 0,
+    "insertedBy": {
+     "ausschuss": 0,
+     "plenum": 0
+    },
+    "unit": "anweisung"
+   },
+   "3072": {
+    "kind": "compared",
+    "to": "bgbl",
+    "unitsMoved": 1,
+    "unitsNow": 6,
+    "inserted": 5,
+    "changed": 0,
+    "editorial": 0,
+    "removed": 0,
+    "lawsDropped": 0,
+    "lawsAdded": 0,
+    "insertedBy": {
+     "ausschuss": 5,
+     "plenum": 0
+    },
+    "unit": "anweisung"
+   },
+   "3073": {
+    "kind": "compared",
+    "to": "bgbl",
+    "unitsMoved": 5,
+    "unitsNow": 15,
+    "inserted": 10,
+    "changed": 1,
+    "editorial": 0,
+    "removed": 0,
+    "lawsDropped": 0,
+    "lawsAdded": 0,
+    "insertedBy": {
+     "ausschuss": 10,
+     "plenum": 0
+    },
+    "unit": "anweisung"
+   },
+   "3076": {
+    "kind": "compared",
+    "to": "bgbl",
+    "unitsMoved": 2,
+    "unitsNow": 2,
+    "inserted": 0,
+    "changed": 0,
+    "editorial": 0,
+    "removed": 0,
+    "lawsDropped": 0,
+    "lawsAdded": 0,
+    "insertedBy": {
+     "ausschuss": 0,
+     "plenum": 0
+    },
+    "unit": "anweisung"
+   },
+   "3077": {
+    "kind": "compared",
+    "to": "bgbl",
+    "unitsMoved": 16,
+    "unitsNow": 16,
+    "inserted": 0,
+    "changed": 12,
+    "editorial": 0,
+    "removed": 0,
+    "lawsDropped": 0,
+    "lawsAdded": 0,
+    "insertedBy": {
+     "ausschuss": 0,
+     "plenum": 0
+    },
+    "unit": "paragraph"
+   },
+   "3078": {
+    "kind": "compared",
+    "to": "bgbl",
+    "unitsMoved": 8,
+    "unitsNow": 9,
+    "inserted": 1,
+    "changed": 4,
+    "editorial": 0,
+    "removed": 0,
+    "lawsDropped": 0,
+    "lawsAdded": 0,
+    "insertedBy": {
+     "ausschuss": 0,
+     "plenum": 1
+    },
+    "unit": "paragraph"
+   },
+   "3085": {
+    "kind": "compared",
+    "to": "bgbl",
+    "unitsMoved": 4,
+    "unitsNow": 16,
+    "inserted": 15,
+    "changed": 0,
+    "editorial": 0,
+    "removed": 3,
+    "lawsDropped": 0,
+    "lawsAdded": 0,
+    "insertedBy": {
+     "ausschuss": 0,
+     "plenum": 15
+    },
+    "unit": "anweisung"
+   },
+   "3086": {
+    "kind": "compared",
+    "to": "bgbl",
+    "unitsMoved": 6,
+    "unitsNow": 11,
+    "inserted": 5,
+    "changed": 2,
+    "editorial": 0,
+    "removed": 0,
+    "lawsDropped": 0,
+    "lawsAdded": 0,
+    "insertedBy": {
+     "ausschuss": 5,
+     "plenum": 0
+    },
+    "unit": "anweisung"
+   },
+   "3087": {
+    "kind": "compared",
+    "to": "bgbl",
+    "unitsMoved": 70,
+    "unitsNow": 70,
+    "inserted": 0,
+    "changed": 0,
+    "editorial": 17,
+    "removed": 0,
+    "lawsDropped": 0,
+    "lawsAdded": 0,
+    "insertedBy": {
+     "ausschuss": 0,
+     "plenum": 0
+    },
+    "unit": "paragraph"
+   },
+   "3095": {
+    "kind": "compared",
+    "to": "bgbl",
+    "unitsMoved": 3,
+    "unitsNow": 3,
+    "inserted": 0,
+    "changed": 1,
+    "editorial": 0,
+    "removed": 0,
+    "lawsDropped": 0,
+    "lawsAdded": 0,
+    "insertedBy": {
+     "ausschuss": 0,
+     "plenum": 0
+    },
+    "unit": "anweisung"
+   },
+   "3116": {
+    "kind": "compared",
+    "to": "bgbl",
+    "unitsMoved": 3,
+    "unitsNow": 3,
+    "inserted": 0,
+    "changed": 0,
+    "editorial": 0,
+    "removed": 0,
+    "lawsDropped": 0,
+    "lawsAdded": 0,
+    "insertedBy": {
+     "ausschuss": 0,
+     "plenum": 0
+    },
+    "unit": "paragraph"
+   },
+   "3158": {
+    "kind": "compared",
+    "to": "bgbl",
+    "unitsMoved": 4,
+    "unitsNow": 4,
+    "inserted": 0,
+    "changed": 0,
+    "editorial": 1,
+    "removed": 0,
+    "lawsDropped": 0,
+    "lawsAdded": 0,
+    "insertedBy": {
+     "ausschuss": 0,
+     "plenum": 0
+    },
+    "unit": "anweisung"
+   },
+   "3159": {
+    "kind": "compared",
+    "to": "bgbl",
+    "unitsMoved": 7,
+    "unitsNow": 7,
+    "inserted": 0,
+    "changed": 5,
+    "editorial": 1,
+    "removed": 0,
+    "lawsDropped": 0,
+    "lawsAdded": 0,
+    "insertedBy": {
+     "ausschuss": 0,
+     "plenum": 0
+    },
+    "unit": "anweisung"
+   },
+   "3223": {
+    "kind": "compared",
+    "to": "bgbl",
+    "unitsMoved": 2,
+    "unitsNow": 6,
+    "inserted": 5,
+    "changed": 1,
+    "editorial": 0,
+    "removed": 1,
+    "lawsDropped": 0,
+    "lawsAdded": 0,
+    "insertedBy": {
+     "ausschuss": 5,
+     "plenum": 0
+    },
+    "unit": "anweisung"
+   },
+   "3229": {
+    "kind": "compared",
+    "to": "bgbl",
+    "unitsMoved": 5,
+    "unitsNow": 5,
+    "inserted": 0,
+    "changed": 1,
+    "editorial": 0,
+    "removed": 0,
+    "lawsDropped": 0,
+    "lawsAdded": 0,
+    "insertedBy": {
+     "ausschuss": 0,
+     "plenum": 0
+    },
+    "unit": "anweisung"
+   },
+   "3230": {
+    "kind": "compared",
+    "to": "bgbl",
+    "unitsMoved": 2,
+    "unitsNow": 2,
+    "inserted": 0,
+    "changed": 1,
+    "editorial": 0,
+    "removed": 0,
+    "lawsDropped": 0,
+    "lawsAdded": 0,
+    "insertedBy": {
+     "ausschuss": 0,
+     "plenum": 0
+    },
+    "unit": "anweisung"
+   },
+   "3231": {
+    "kind": "compared",
+    "to": "bgbl",
+    "unitsMoved": 3,
+    "unitsNow": 3,
+    "inserted": 0,
+    "changed": 1,
+    "editorial": 0,
+    "removed": 0,
+    "lawsDropped": 0,
+    "lawsAdded": 0,
+    "insertedBy": {
+     "ausschuss": 0,
+     "plenum": 0
+    },
+    "unit": "anweisung"
+   },
+   "3232": {
+    "kind": "compared",
+    "to": "bgbl",
+    "unitsMoved": 2,
+    "unitsNow": 2,
+    "inserted": 0,
+    "changed": 1,
+    "editorial": 0,
+    "removed": 0,
+    "lawsDropped": 0,
+    "lawsAdded": 0,
+    "insertedBy": {
+     "ausschuss": 0,
+     "plenum": 0
+    },
+    "unit": "anweisung"
+   },
+   "3236": {
+    "kind": "compared",
+    "to": "bgbl",
+    "unitsMoved": 1,
+    "unitsNow": 1,
+    "inserted": 0,
+    "changed": 1,
+    "editorial": 0,
+    "removed": 0,
+    "lawsDropped": 0,
+    "lawsAdded": 0,
+    "insertedBy": {
+     "ausschuss": 0,
+     "plenum": 0
+    },
+    "unit": "anweisung"
+   },
+   "3237": {
+    "kind": "compared",
+    "to": "bgbl",
+    "unitsMoved": 2,
+    "unitsNow": 8,
+    "inserted": 6,
+    "changed": 0,
+    "editorial": 0,
+    "removed": 0,
+    "lawsDropped": 0,
+    "lawsAdded": 0,
+    "insertedBy": {
+     "ausschuss": 6,
+     "plenum": 0
+    },
+    "unit": "anweisung"
+   },
+   "3241": {
+    "kind": "compared",
+    "to": "bgbl",
+    "unitsMoved": 9,
+    "unitsNow": 20,
+    "inserted": 14,
+    "changed": 0,
+    "editorial": 0,
+    "removed": 3,
+    "lawsDropped": 0,
+    "lawsAdded": 0,
+    "insertedBy": {
+     "ausschuss": 11,
+     "plenum": 3
+    },
+    "unit": "anweisung"
+   },
+   "3255": {
+    "kind": "compared",
+    "to": "bgbl",
+    "unitsMoved": 1,
+    "unitsNow": 5,
+    "inserted": 4,
+    "changed": 0,
+    "editorial": 0,
+    "removed": 0,
+    "lawsDropped": 0,
+    "lawsAdded": 0,
+    "insertedBy": {
+     "ausschuss": 2,
+     "plenum": 2
+    },
+    "unit": "anweisung"
+   },
+   "3256": {
+    "kind": "compared",
+    "to": "bgbl",
+    "unitsMoved": 1,
+    "unitsNow": 3,
+    "inserted": 2,
+    "changed": 0,
+    "editorial": 0,
+    "removed": 0,
+    "lawsDropped": 0,
+    "lawsAdded": 0,
+    "insertedBy": {
+     "ausschuss": 2,
+     "plenum": 0
+    },
+    "unit": "anweisung"
+   },
+   "3292": {
+    "kind": "compared",
+    "to": "bgbl",
+    "unitsMoved": 40,
+    "unitsNow": 40,
+    "inserted": 0,
+    "changed": 7,
+    "editorial": 1,
+    "removed": 0,
+    "lawsDropped": 0,
+    "lawsAdded": 0,
+    "insertedBy": {
+     "ausschuss": 0,
+     "plenum": 0
+    },
+    "unit": "paragraph"
+   },
+   "3293": {
+    "kind": "compared",
+    "to": "bgbl",
+    "unitsMoved": 13,
+    "unitsNow": 13,
+    "inserted": 0,
+    "changed": 1,
+    "editorial": 0,
+    "removed": 0,
+    "lawsDropped": 0,
+    "lawsAdded": 0,
+    "insertedBy": {
+     "ausschuss": 0,
+     "plenum": 0
+    },
+    "unit": "paragraph"
+   },
+   "3294": {
+    "kind": "compared",
+    "to": "bgbl",
+    "unitsMoved": 33,
+    "unitsNow": 35,
+    "inserted": 2,
+    "changed": 2,
+    "editorial": 2,
+    "removed": 0,
+    "lawsDropped": 0,
+    "lawsAdded": 0,
+    "insertedBy": {
+     "ausschuss": 0,
+     "plenum": 2
+    },
+    "unit": "anweisung"
+   },
+   "3314": {
+    "kind": "compared",
+    "to": "bgbl",
+    "unitsMoved": 4,
+    "unitsNow": 18,
+    "inserted": 15,
+    "changed": 1,
+    "editorial": 0,
+    "removed": 1,
+    "lawsDropped": 0,
+    "lawsAdded": 0,
+    "insertedBy": {
+     "ausschuss": 15,
+     "plenum": 0
+    },
+    "unit": "anweisung"
+   },
+   "3318": {
+    "kind": "compared",
+    "to": "bgbl",
+    "unitsMoved": 4,
+    "unitsNow": 4,
+    "inserted": 0,
+    "changed": 1,
+    "editorial": 0,
+    "removed": 0,
+    "lawsDropped": 0,
+    "lawsAdded": 0,
+    "insertedBy": {
+     "ausschuss": 0,
+     "plenum": 0
+    },
+    "unit": "anweisung"
+   },
+   "3368": {
+    "kind": "compared",
+    "to": "bgbl",
+    "unitsMoved": 1,
+    "unitsNow": 1,
+    "inserted": 0,
+    "changed": 0,
+    "editorial": 0,
+    "removed": 0,
+    "lawsDropped": 0,
+    "lawsAdded": 0,
+    "insertedBy": {
+     "ausschuss": 0,
+     "plenum": 0
+    },
+    "unit": "anweisung"
+   },
+   "3373": {
+    "kind": "compared",
+    "to": "bgbl",
+    "unitsMoved": 5,
+    "unitsNow": 5,
+    "inserted": 0,
+    "changed": 0,
+    "editorial": 1,
+    "removed": 0,
+    "lawsDropped": 0,
+    "lawsAdded": 0,
+    "insertedBy": {
+     "ausschuss": 0,
+     "plenum": 0
+    },
+    "unit": "anweisung"
+   },
+   "3374": {
+    "kind": "compared",
+    "to": "bgbl",
+    "unitsMoved": 5,
+    "unitsNow": 5,
+    "inserted": 0,
+    "changed": 1,
+    "editorial": 0,
+    "removed": 0,
+    "lawsDropped": 0,
+    "lawsAdded": 0,
+    "insertedBy": {
+     "ausschuss": 0,
+     "plenum": 0
+    },
+    "unit": "anweisung"
+   },
+   "3406": {
+    "kind": "compared",
+    "to": "bgbl",
+    "unitsMoved": 2,
+    "unitsNow": 2,
+    "inserted": 0,
+    "changed": 0,
+    "editorial": 0,
+    "removed": 0,
+    "lawsDropped": 0,
+    "lawsAdded": 0,
+    "insertedBy": {
+     "ausschuss": 0,
+     "plenum": 0
+    },
+    "unit": "anweisung"
+   },
+   "3410": {
+    "kind": "compared",
+    "to": "bgbl",
+    "unitsMoved": 3,
+    "unitsNow": 3,
+    "inserted": 0,
+    "changed": 0,
+    "editorial": 0,
+    "removed": 0,
+    "lawsDropped": 0,
+    "lawsAdded": 0,
+    "insertedBy": {
+     "ausschuss": 0,
+     "plenum": 0
+    },
+    "unit": "paragraph"
+   },
+   "3415": {
+    "kind": "compared",
+    "to": "bgbl",
+    "unitsMoved": 3,
+    "unitsNow": 3,
+    "inserted": 0,
+    "changed": 0,
+    "editorial": 1,
+    "removed": 0,
+    "lawsDropped": 0,
+    "lawsAdded": 0,
+    "insertedBy": {
+     "ausschuss": 0,
+     "plenum": 0
+    },
+    "unit": "anweisung"
+   },
+   "3425": {
+    "kind": "compared",
+    "to": "bgbl",
+    "unitsMoved": 8,
+    "unitsNow": 9,
+    "inserted": 1,
+    "changed": 3,
+    "editorial": 0,
+    "removed": 0,
+    "lawsDropped": 0,
+    "lawsAdded": 0,
+    "insertedBy": {
+     "ausschuss": 1,
+     "plenum": 0
+    },
+    "unit": "anweisung"
+   },
+   "3426": {
+    "kind": "compared",
+    "to": "bgbl",
+    "unitsMoved": 9,
+    "unitsNow": 9,
+    "inserted": 0,
+    "changed": 1,
+    "editorial": 0,
+    "removed": 0,
+    "lawsDropped": 0,
+    "lawsAdded": 0,
+    "insertedBy": {
+     "ausschuss": 0,
+     "plenum": 0
+    },
+    "unit": "anweisung"
+   },
+   "3427": {
+    "kind": "compared",
+    "to": "bgbl",
+    "unitsMoved": 7,
+    "unitsNow": 7,
+    "inserted": 0,
+    "changed": 2,
+    "editorial": 1,
+    "removed": 0,
+    "lawsDropped": 0,
+    "lawsAdded": 0,
+    "insertedBy": {
+     "ausschuss": 0,
+     "plenum": 0
+    },
+    "unit": "anweisung"
+   },
+   "3428": {
+    "kind": "compared",
+    "to": "bgbl",
+    "unitsMoved": 2,
+    "unitsNow": 10,
+    "inserted": 9,
+    "changed": 1,
+    "editorial": 0,
+    "removed": 1,
+    "lawsDropped": 0,
+    "lawsAdded": 0,
+    "insertedBy": {
+     "ausschuss": 9,
+     "plenum": 0
+    },
+    "unit": "anweisung"
+   },
+   "3429": {
+    "kind": "compared",
+    "to": "bgbl",
+    "unitsMoved": 7,
+    "unitsNow": 7,
+    "inserted": 0,
+    "changed": 1,
+    "editorial": 0,
+    "removed": 0,
+    "lawsDropped": 0,
+    "lawsAdded": 0,
+    "insertedBy": {
+     "ausschuss": 0,
+     "plenum": 0
+    },
+    "unit": "paragraph"
+   },
+   "3430": {
+    "kind": "compared",
+    "to": "bgbl",
+    "unitsMoved": 5,
+    "unitsNow": 9,
+    "inserted": 4,
+    "changed": 3,
+    "editorial": 0,
+    "removed": 0,
+    "lawsDropped": 0,
+    "lawsAdded": 0,
+    "insertedBy": {
+     "ausschuss": 0,
+     "plenum": 4
+    },
+    "unit": "anweisung"
+   },
+   "3438": {
+    "kind": "compared",
+    "to": "bgbl",
+    "unitsMoved": 9,
+    "unitsNow": 9,
+    "inserted": 0,
+    "changed": 0,
+    "editorial": 2,
+    "removed": 0,
+    "lawsDropped": 0,
+    "lawsAdded": 0,
+    "insertedBy": {
+     "ausschuss": 0,
+     "plenum": 0
+    },
+    "unit": "anweisung"
+   },
+   "3463": {
+    "kind": "compared",
+    "to": "bgbl",
+    "unitsMoved": 41,
+    "unitsNow": 41,
+    "inserted": 0,
+    "changed": 0,
+    "editorial": 9,
+    "removed": 0,
+    "lawsDropped": 0,
+    "lawsAdded": 0,
+    "insertedBy": {
+     "ausschuss": 0,
+     "plenum": 0
+    },
+    "unit": "paragraph"
+   },
+   "3464": {
+    "kind": "compared",
+    "to": "bgbl",
+    "unitsMoved": 2,
+    "unitsNow": 2,
+    "inserted": 0,
+    "changed": 0,
+    "editorial": 0,
+    "removed": 0,
+    "lawsDropped": 0,
+    "lawsAdded": 0,
+    "insertedBy": {
+     "ausschuss": 0,
+     "plenum": 0
+    },
+    "unit": "anweisung"
+   },
+   "3465": {
+    "kind": "compared",
+    "to": "bgbl",
+    "unitsMoved": 2,
+    "unitsNow": 4,
+    "inserted": 3,
+    "changed": 1,
+    "editorial": 0,
+    "removed": 1,
+    "lawsDropped": 0,
+    "lawsAdded": 0,
+    "insertedBy": {
+     "ausschuss": 3,
+     "plenum": 0
+    },
+    "unit": "anweisung"
+   },
+   "3466": {
+    "kind": "compared",
+    "to": "bgbl",
+    "unitsMoved": 16,
+    "unitsNow": 17,
+    "inserted": 1,
+    "changed": 3,
+    "editorial": 0,
+    "removed": 0,
+    "lawsDropped": 0,
+    "lawsAdded": 0,
+    "insertedBy": {
+     "ausschuss": 0,
+     "plenum": 1
+    },
+    "unit": "anweisung"
+   },
+   "3467": {
+    "kind": "compared",
+    "to": "bgbl",
+    "unitsMoved": 3,
+    "unitsNow": 5,
+    "inserted": 2,
+    "changed": 1,
+    "editorial": 0,
+    "removed": 0,
+    "lawsDropped": 0,
+    "lawsAdded": 0,
+    "insertedBy": {
+     "ausschuss": 2,
+     "plenum": 0
+    },
+    "unit": "anweisung"
+   },
+   "3474": {
+    "kind": "compared",
+    "to": "bgbl",
+    "unitsMoved": 8,
+    "unitsNow": 7,
+    "inserted": 1,
+    "changed": 1,
+    "editorial": 0,
+    "removed": 2,
+    "lawsDropped": 0,
+    "lawsAdded": 0,
+    "insertedBy": {
+     "ausschuss": 1,
+     "plenum": 0
+    },
+    "unit": "anweisung"
+   },
+   "3476": {
+    "kind": "compared",
+    "to": "bgbl",
+    "unitsMoved": 1,
+    "unitsNow": 1,
+    "inserted": 0,
+    "changed": 0,
+    "editorial": 0,
+    "removed": 0,
+    "lawsDropped": 0,
+    "lawsAdded": 0,
+    "insertedBy": {
+     "ausschuss": 0,
+     "plenum": 0
+    },
+    "unit": "anweisung"
+   },
+   "3478": {
+    "kind": "compared",
+    "to": "bgbl",
+    "unitsMoved": 91,
+    "unitsNow": 113,
+    "inserted": 22,
+    "changed": 38,
+    "editorial": 0,
+    "removed": 0,
+    "lawsDropped": 0,
+    "lawsAdded": 0,
+    "insertedBy": {
+     "ausschuss": 0,
+     "plenum": 22
+    },
+    "unit": "anweisung"
+   },
+   "3520": {
+    "kind": "compared",
+    "to": "bgbl",
+    "unitsMoved": 1,
+    "unitsNow": 1,
+    "inserted": 0,
+    "changed": 0,
+    "editorial": 0,
+    "removed": 0,
+    "lawsDropped": 0,
+    "lawsAdded": 0,
+    "insertedBy": {
+     "ausschuss": 0,
+     "plenum": 0
+    },
+    "unit": "anweisung"
+   },
+   "3521": {
+    "kind": "compared",
+    "to": "bgbl",
+    "unitsMoved": 1,
+    "unitsNow": 1,
+    "inserted": 0,
+    "changed": 0,
+    "editorial": 1,
+    "removed": 0,
+    "lawsDropped": 0,
+    "lawsAdded": 0,
+    "insertedBy": {
+     "ausschuss": 0,
+     "plenum": 0
+    },
+    "unit": "anweisung"
+   },
+   "3523": {
+    "kind": "compared",
+    "to": "bgbl",
+    "unitsMoved": 2,
+    "unitsNow": 2,
+    "inserted": 0,
+    "changed": 1,
+    "editorial": 0,
+    "removed": 0,
+    "lawsDropped": 0,
+    "lawsAdded": 0,
+    "insertedBy": {
+     "ausschuss": 0,
+     "plenum": 0
+    },
+    "unit": "anweisung"
+   },
+   "3531": {
+    "kind": "compared",
+    "to": "bgbl",
+    "unitsMoved": 23,
+    "unitsNow": 26,
+    "inserted": 4,
+    "changed": 7,
+    "editorial": 1,
+    "removed": 1,
+    "lawsDropped": 0,
+    "lawsAdded": 0,
+    "insertedBy": {
+     "ausschuss": 3,
+     "plenum": 1
+    },
+    "unit": "anweisung"
+   },
+   "3533": {
+    "kind": "compared",
+    "to": "bgbl",
+    "unitsMoved": 13,
+    "unitsNow": 17,
+    "inserted": 4,
+    "changed": 0,
+    "editorial": 0,
+    "removed": 0,
+    "lawsDropped": 0,
+    "lawsAdded": 0,
+    "insertedBy": {
+     "ausschuss": 4,
+     "plenum": 0
+    },
+    "unit": "anweisung"
+   },
+   "3535": {
+    "kind": "compared",
+    "to": "bgbl",
+    "unitsMoved": 2,
+    "unitsNow": 4,
+    "inserted": 4,
+    "changed": 0,
+    "editorial": 0,
+    "removed": 2,
+    "lawsDropped": 0,
+    "lawsAdded": 0,
+    "insertedBy": {
+     "ausschuss": 4,
+     "plenum": 0
+    },
+    "unit": "anweisung"
+   },
+   "3536": {
+    "kind": "compared",
+    "to": "bgbl",
+    "unitsMoved": 1,
+    "unitsNow": 2,
+    "inserted": 2,
+    "changed": 0,
+    "editorial": 0,
+    "removed": 1,
+    "lawsDropped": 0,
+    "lawsAdded": 0,
+    "insertedBy": {
+     "ausschuss": 1,
+     "plenum": 0
+    },
+    "unit": "anweisung"
+   },
+   "3537": {
+    "kind": "compared",
+    "to": "bgbl",
+    "unitsMoved": 17,
+    "unitsNow": 20,
+    "inserted": 5,
+    "changed": 12,
+    "editorial": 0,
+    "removed": 2,
+    "lawsDropped": 0,
+    "lawsAdded": 0,
+    "insertedBy": {
+     "ausschuss": 5,
+     "plenum": 1
+    },
+    "unit": "anweisung"
+   },
+   "3538": {
+    "kind": "compared",
+    "to": "bgbl",
+    "unitsMoved": 1,
+    "unitsNow": 6,
+    "inserted": 6,
+    "changed": 0,
+    "editorial": 0,
+    "removed": 1,
+    "lawsDropped": 0,
+    "lawsAdded": 0,
+    "insertedBy": {
+     "ausschuss": 6,
+     "plenum": 0
+    },
+    "unit": "anweisung"
+   },
+   "3545": {
+    "kind": "compared",
+    "to": "bgbl",
+    "unitsMoved": 5,
+    "unitsNow": 5,
+    "inserted": 0,
+    "changed": 0,
+    "editorial": 0,
+    "removed": 0,
+    "lawsDropped": 0,
+    "lawsAdded": 0,
+    "insertedBy": {
+     "ausschuss": 0,
+     "plenum": 0
+    },
+    "unit": "paragraph"
+   },
+   "3546": {
+    "kind": "compared",
+    "to": "bgbl",
+    "unitsMoved": 1,
+    "unitsNow": 1,
+    "inserted": 0,
+    "changed": 0,
+    "editorial": 0,
+    "removed": 0,
+    "lawsDropped": 0,
+    "lawsAdded": 0,
+    "insertedBy": {
+     "ausschuss": 0,
+     "plenum": 0
+    },
+    "unit": "anweisung"
+   },
+   "3547": {
+    "kind": "compared",
+    "to": "bgbl",
+    "unitsMoved": 5,
+    "unitsNow": 5,
+    "inserted": 0,
+    "changed": 0,
+    "editorial": 1,
+    "removed": 0,
+    "lawsDropped": 0,
+    "lawsAdded": 0,
+    "insertedBy": {
+     "ausschuss": 0,
+     "plenum": 0
+    },
+    "unit": "anweisung"
+   },
+   "3558": {
+    "kind": "compared",
+    "to": "bgbl",
+    "unitsMoved": 12,
+    "unitsNow": 12,
+    "inserted": 0,
+    "changed": 10,
+    "editorial": 0,
+    "removed": 0,
+    "lawsDropped": 0,
+    "lawsAdded": 0,
+    "insertedBy": {
+     "ausschuss": 0,
+     "plenum": 0
+    },
+    "unit": "anweisung"
+   },
+   "3622": {
+    "kind": "compared",
+    "to": "bgbl",
+    "unitsMoved": 7,
+    "unitsNow": 7,
+    "inserted": 0,
+    "changed": 2,
+    "editorial": 1,
+    "removed": 0,
+    "lawsDropped": 0,
+    "lawsAdded": 0,
+    "insertedBy": {
+     "ausschuss": 0,
+     "plenum": 0
+    },
+    "unit": "anweisung"
+   },
+   "3623": {
+    "kind": "compared",
+    "to": "bgbl",
+    "unitsMoved": 13,
+    "unitsNow": 13,
+    "inserted": 0,
+    "changed": 0,
+    "editorial": 5,
+    "removed": 0,
+    "lawsDropped": 0,
+    "lawsAdded": 0,
+    "insertedBy": {
+     "ausschuss": 0,
+     "plenum": 0
+    },
+    "unit": "anweisung"
+   },
+   "3654": {
+    "kind": "compared",
+    "to": "bgbl",
+    "unitsMoved": 1,
+    "unitsNow": 3,
+    "inserted": 3,
+    "changed": 0,
+    "editorial": 0,
+    "removed": 1,
+    "lawsDropped": 0,
+    "lawsAdded": 0,
+    "insertedBy": {
+     "ausschuss": 0,
+     "plenum": 0
+    },
+    "unit": "anweisung"
+   },
+   "3655": {
+    "kind": "compared",
+    "to": "bgbl",
+    "unitsMoved": 12,
+    "unitsNow": 12,
+    "inserted": 0,
+    "changed": 2,
+    "editorial": 1,
+    "removed": 0,
+    "lawsDropped": 0,
+    "lawsAdded": 0,
+    "insertedBy": {
+     "ausschuss": 0,
+     "plenum": 0
+    },
+    "unit": "anweisung"
+   },
+   "3656": {
+    "kind": "compared",
+    "to": "bgbl",
+    "unitsMoved": 10,
+    "unitsNow": 10,
+    "inserted": 0,
+    "changed": 1,
+    "editorial": 0,
+    "removed": 0,
+    "lawsDropped": 0,
+    "lawsAdded": 0,
+    "insertedBy": {
+     "ausschuss": 0,
+     "plenum": 0
+    },
+    "unit": "paragraph"
+   },
+   "3657": {
+    "kind": "compared",
+    "to": "bgbl",
+    "unitsMoved": 7,
+    "unitsNow": 7,
+    "inserted": 0,
+    "changed": 1,
+    "editorial": 0,
+    "removed": 0,
+    "lawsDropped": 0,
+    "lawsAdded": 0,
+    "insertedBy": {
+     "ausschuss": 0,
+     "plenum": 0
+    },
+    "unit": "paragraph"
+   },
+   "3658": {
+    "kind": "compared",
+    "to": "bgbl",
+    "unitsMoved": 1,
+    "unitsNow": 1,
+    "inserted": 0,
+    "changed": 0,
+    "editorial": 0,
+    "removed": 0,
+    "lawsDropped": 0,
+    "lawsAdded": 0,
+    "insertedBy": {
+     "ausschuss": 0,
+     "plenum": 0
+    },
+    "unit": "anweisung"
+   },
+   "3660": {
+    "kind": "compared",
+    "to": "bgbl",
+    "unitsMoved": 2,
+    "unitsNow": 2,
+    "inserted": 0,
+    "changed": 0,
+    "editorial": 1,
+    "removed": 0,
+    "lawsDropped": 0,
+    "lawsAdded": 0,
+    "insertedBy": {
+     "ausschuss": 0,
+     "plenum": 0
+    },
+    "unit": "anweisung"
+   },
+   "3722": {
+    "kind": "compared",
+    "to": "bgbl",
+    "unitsMoved": 2,
+    "unitsNow": 2,
+    "inserted": 0,
+    "changed": 0,
+    "editorial": 1,
+    "removed": 0,
+    "lawsDropped": 0,
+    "lawsAdded": 0,
+    "insertedBy": {
+     "ausschuss": 0,
+     "plenum": 0
+    },
+    "unit": "anweisung"
+   },
+   "3723": {
+    "kind": "compared",
+    "to": "bgbl",
+    "unitsMoved": 1,
+    "unitsNow": 1,
+    "inserted": 0,
+    "changed": 0,
+    "editorial": 0,
+    "removed": 0,
+    "lawsDropped": 0,
+    "lawsAdded": 0,
+    "insertedBy": {
+     "ausschuss": 0,
+     "plenum": 0
+    },
+    "unit": "anweisung"
+   },
+   "3734": {
+    "kind": "compared",
+    "to": "bgbl",
+    "unitsMoved": 10,
+    "unitsNow": 193,
+    "inserted": 183,
+    "changed": 4,
+    "editorial": 0,
+    "removed": 0,
+    "lawsDropped": 0,
+    "lawsAdded": 0,
+    "insertedBy": {
+     "ausschuss": 183,
+     "plenum": 0
+    },
+    "unit": "anweisung"
+   },
+   "3741": {
+    "kind": "compared",
+    "to": "bgbl",
+    "unitsMoved": 37,
+    "unitsNow": 39,
+    "inserted": 3,
+    "changed": 2,
+    "editorial": 2,
+    "removed": 1,
+    "lawsDropped": 0,
+    "lawsAdded": 0,
+    "insertedBy": {
+     "ausschuss": 0,
+     "plenum": 3
+    },
+    "unit": "anweisung"
+   },
+   "3742": {
+    "kind": "compared",
+    "to": "bgbl",
+    "unitsMoved": 8,
+    "unitsNow": 8,
+    "inserted": 3,
+    "changed": 2,
+    "editorial": 0,
+    "removed": 3,
+    "lawsDropped": 0,
+    "lawsAdded": 0,
+    "insertedBy": {
+     "ausschuss": 3,
+     "plenum": 0
+    },
+    "unit": "paragraph"
+   },
+   "3743": {
+    "kind": "compared",
+    "to": "bgbl",
+    "unitsMoved": 24,
+    "unitsNow": 32,
+    "inserted": 8,
+    "changed": 8,
+    "editorial": 3,
+    "removed": 0,
+    "lawsDropped": 0,
+    "lawsAdded": 0,
+    "insertedBy": {
+     "ausschuss": 0,
+     "plenum": 8
+    },
+    "unit": "anweisung"
+   },
+   "3753": {
+    "kind": "compared",
+    "to": "bgbl",
+    "unitsMoved": 2,
+    "unitsNow": 3,
+    "inserted": 1,
+    "changed": 1,
+    "editorial": 0,
+    "removed": 0,
+    "lawsDropped": 0,
+    "lawsAdded": 0,
+    "insertedBy": {
+     "ausschuss": 1,
+     "plenum": 0
+    },
+    "unit": "anweisung"
+   },
+   "3754": {
+    "kind": "compared",
+    "to": "bgbl",
+    "unitsMoved": 9,
+    "unitsNow": 9,
+    "inserted": 0,
+    "changed": 2,
+    "editorial": 0,
+    "removed": 0,
+    "lawsDropped": 0,
+    "lawsAdded": 0,
+    "insertedBy": {
+     "ausschuss": 0,
+     "plenum": 0
+    },
+    "unit": "anweisung"
+   },
+   "3760": {
+    "kind": "compared",
+    "to": "bgbl",
+    "unitsMoved": 20,
+    "unitsNow": 21,
+    "inserted": 1,
+    "changed": 2,
+    "editorial": 2,
+    "removed": 0,
+    "lawsDropped": 0,
+    "lawsAdded": 0,
+    "insertedBy": {
+     "ausschuss": 0,
+     "plenum": 1
+    },
+    "unit": "anweisung"
+   },
+   "3761": {
+    "kind": "compared",
+    "to": "bgbl",
+    "unitsMoved": 7,
+    "unitsNow": 7,
+    "inserted": 0,
+    "changed": 0,
+    "editorial": 2,
+    "removed": 0,
+    "lawsDropped": 0,
+    "lawsAdded": 0,
+    "insertedBy": {
+     "ausschuss": 0,
+     "plenum": 0
+    },
+    "unit": "paragraph"
+   },
+   "3762": {
+    "kind": "compared",
+    "to": "bgbl",
+    "unitsMoved": 2,
+    "unitsNow": 4,
+    "inserted": 2,
+    "changed": 1,
+    "editorial": 1,
+    "removed": 0,
+    "lawsDropped": 0,
+    "lawsAdded": 0,
+    "insertedBy": {
+     "ausschuss": 2,
+     "plenum": 0
+    },
+    "unit": "anweisung"
+   },
+   "3774": {
+    "kind": "compared",
+    "to": "bgbl",
+    "unitsMoved": 5,
+    "unitsNow": 5,
+    "inserted": 0,
+    "changed": 0,
+    "editorial": 2,
+    "removed": 0,
+    "lawsDropped": 0,
+    "lawsAdded": 0,
+    "insertedBy": {
+     "ausschuss": 0,
+     "plenum": 0
+    },
+    "unit": "anweisung"
+   },
+   "3776": {
+    "kind": "compared",
+    "to": "bgbl",
+    "unitsMoved": 2,
+    "unitsNow": 6,
+    "inserted": 6,
+    "changed": 0,
+    "editorial": 0,
+    "removed": 2,
+    "lawsDropped": 0,
+    "lawsAdded": 0,
+    "insertedBy": {
+     "ausschuss": 2,
+     "plenum": 6
+    },
+    "unit": "anweisung"
+   },
+   "3777": {
+    "kind": "compared",
+    "to": "bgbl",
+    "unitsMoved": 12,
+    "unitsNow": 15,
+    "inserted": 3,
+    "changed": 4,
+    "editorial": 1,
+    "removed": 0,
+    "lawsDropped": 0,
+    "lawsAdded": 0,
+    "insertedBy": {
+     "ausschuss": 1,
+     "plenum": 2
+    },
+    "unit": "anweisung"
+   },
+   "3778": {
+    "kind": "compared",
+    "to": "bgbl",
+    "unitsMoved": 91,
+    "unitsNow": 91,
+    "inserted": 0,
+    "changed": 6,
+    "editorial": 2,
+    "removed": 0,
+    "lawsDropped": 0,
+    "lawsAdded": 0,
+    "insertedBy": {
+     "ausschuss": 0,
+     "plenum": 0
+    },
+    "unit": "paragraph"
+   },
+   "3794": {
+    "kind": "compared",
+    "to": "bgbl",
+    "unitsMoved": 2,
+    "unitsNow": 2,
+    "inserted": 0,
+    "changed": 0,
+    "editorial": 1,
+    "removed": 0,
+    "lawsDropped": 0,
+    "lawsAdded": 0,
+    "insertedBy": {
+     "ausschuss": 0,
+     "plenum": 0
+    },
+    "unit": "anweisung"
+   },
+   "3810": {
+    "kind": "compared",
+    "to": "bgbl",
+    "unitsMoved": 15,
+    "unitsNow": 17,
+    "inserted": 2,
+    "changed": 2,
+    "editorial": 0,
+    "removed": 0,
+    "lawsDropped": 0,
+    "lawsAdded": 0,
+    "insertedBy": {
+     "ausschuss": 1,
+     "plenum": 1
+    },
+    "unit": "anweisung"
+   },
+   "3813": {
+    "kind": "compared",
+    "to": "bgbl",
+    "unitsMoved": 9,
+    "unitsNow": 9,
+    "inserted": 1,
+    "changed": 5,
+    "editorial": 1,
+    "removed": 1,
+    "lawsDropped": 0,
+    "lawsAdded": 0,
+    "insertedBy": {
+     "ausschuss": 1,
+     "plenum": 0
+    },
+    "unit": "anweisung"
+   },
+   "3814": {
+    "kind": "compared",
+    "to": "bgbl",
+    "unitsMoved": 6,
+    "unitsNow": 5,
+    "inserted": 0,
+    "changed": 5,
+    "editorial": 0,
+    "removed": 1,
+    "lawsDropped": 0,
+    "lawsAdded": 0,
+    "insertedBy": {
+     "ausschuss": 0,
+     "plenum": 0
+    },
+    "unit": "paragraph"
+   },
+   "3815": {
+    "kind": "compared",
+    "to": "bgbl",
+    "unitsMoved": 2,
+    "unitsNow": 2,
+    "inserted": 0,
+    "changed": 0,
+    "editorial": 1,
+    "removed": 0,
+    "lawsDropped": 0,
+    "lawsAdded": 0,
+    "insertedBy": {
+     "ausschuss": 0,
+     "plenum": 0
+    },
+    "unit": "anweisung"
+   },
+   "3816": {
+    "kind": "compared",
+    "to": "bgbl",
+    "unitsMoved": 4,
+    "unitsNow": 4,
+    "inserted": 1,
+    "changed": 2,
+    "editorial": 0,
+    "removed": 1,
+    "lawsDropped": 0,
+    "lawsAdded": 0,
+    "insertedBy": {
+     "ausschuss": 1,
+     "plenum": 0
+    },
+    "unit": "anweisung"
+   },
+   "3821": {
+    "kind": "compared",
+    "to": "bgbl",
+    "unitsMoved": 9,
+    "unitsNow": 9,
+    "inserted": 0,
+    "changed": 0,
+    "editorial": 2,
+    "removed": 0,
+    "lawsDropped": 0,
+    "lawsAdded": 0,
+    "insertedBy": {
+     "ausschuss": 0,
+     "plenum": 0
+    },
+    "unit": "anweisung"
+   },
+   "3822": {
+    "kind": "compared",
+    "to": "bgbl",
+    "unitsMoved": 18,
+    "unitsNow": 19,
+    "inserted": 1,
+    "changed": 4,
+    "editorial": 2,
+    "removed": 0,
+    "lawsDropped": 0,
+    "lawsAdded": 0,
+    "insertedBy": {
+     "ausschuss": 1,
+     "plenum": 0
+    },
+    "unit": "anweisung"
+   },
+   "3824": {
+    "kind": "compared",
+    "to": "bgbl",
+    "unitsMoved": 12,
+    "unitsNow": 12,
+    "inserted": 0,
+    "changed": 2,
+    "editorial": 2,
+    "removed": 0,
+    "lawsDropped": 0,
+    "lawsAdded": 0,
+    "insertedBy": {
+     "ausschuss": 0,
+     "plenum": 0
+    },
+    "unit": "anweisung"
+   },
+   "3847": {
+    "kind": "compared",
+    "to": "bgbl",
+    "unitsMoved": 3,
+    "unitsNow": 8,
+    "inserted": 6,
+    "changed": 2,
+    "editorial": 0,
+    "removed": 1,
+    "lawsDropped": 0,
+    "lawsAdded": 0,
+    "insertedBy": {
+     "ausschuss": 6,
+     "plenum": 0
+    },
+    "unit": "anweisung"
+   },
+   "3848": {
+    "kind": "compared",
+    "to": "bgbl",
+    "unitsMoved": 3,
+    "unitsNow": 5,
+    "inserted": 4,
+    "changed": 1,
+    "editorial": 0,
+    "removed": 2,
+    "lawsDropped": 0,
+    "lawsAdded": 0,
+    "insertedBy": {
+     "ausschuss": 4,
+     "plenum": 0
+    },
+    "unit": "anweisung"
+   },
+   "3865": {
+    "kind": "compared",
+    "to": "bgbl",
+    "unitsMoved": 85,
+    "unitsNow": 86,
+    "inserted": 2,
+    "changed": 5,
+    "editorial": 0,
+    "removed": 1,
+    "lawsDropped": 0,
+    "lawsAdded": 0,
+    "insertedBy": {
+     "ausschuss": 0,
+     "plenum": 2
+    },
+    "unit": "anweisung"
+   },
+   "3866": {
+    "kind": "compared",
+    "to": "bgbl",
+    "unitsMoved": 7,
+    "unitsNow": 10,
+    "inserted": 3,
+    "changed": 1,
+    "editorial": 1,
+    "removed": 0,
+    "lawsDropped": 0,
+    "lawsAdded": 0,
+    "insertedBy": {
+     "ausschuss": 0,
+     "plenum": 3
+    },
+    "unit": "anweisung"
+   },
+   "3867": {
+    "kind": "compared",
+    "to": "bgbl",
+    "unitsMoved": 2,
+    "unitsNow": 2,
+    "inserted": 0,
+    "changed": 1,
+    "editorial": 0,
+    "removed": 0,
+    "lawsDropped": 0,
+    "lawsAdded": 0,
+    "insertedBy": {
+     "ausschuss": 0,
+     "plenum": 0
+    },
+    "unit": "anweisung"
+   },
+   "3868": {
+    "kind": "compared",
+    "to": "bgbl",
+    "unitsMoved": 125,
+    "unitsNow": 125,
+    "inserted": 0,
+    "changed": 0,
+    "editorial": 3,
+    "removed": 0,
+    "lawsDropped": 0,
+    "lawsAdded": 0,
+    "insertedBy": {
+     "ausschuss": 0,
+     "plenum": 0
+    },
+    "unit": "anweisung"
+   },
+   "3869": {
+    "kind": "compared",
+    "to": "bgbl",
+    "unitsMoved": 5,
+    "unitsNow": 5,
+    "inserted": 0,
+    "changed": 0,
+    "editorial": 0,
+    "removed": 0,
+    "lawsDropped": 0,
+    "lawsAdded": 0,
+    "insertedBy": {
+     "ausschuss": 0,
+     "plenum": 0
+    },
+    "unit": "anweisung"
+   },
+   "3870": {
+    "kind": "compared",
+    "to": "bgbl",
+    "unitsMoved": 5,
+    "unitsNow": 5,
+    "inserted": 0,
+    "changed": 1,
+    "editorial": 0,
+    "removed": 0,
+    "lawsDropped": 0,
+    "lawsAdded": 0,
+    "insertedBy": {
+     "ausschuss": 0,
+     "plenum": 0
+    },
+    "unit": "anweisung"
+   },
+   "3871": {
+    "kind": "compared",
+    "to": "bgbl",
+    "unitsMoved": 45,
+    "unitsNow": 45,
+    "inserted": 0,
+    "changed": 1,
+    "editorial": 6,
+    "removed": 0,
+    "lawsDropped": 0,
+    "lawsAdded": 0,
+    "insertedBy": {
+     "ausschuss": 0,
+     "plenum": 0
+    },
+    "unit": "anweisung"
+   },
+   "3872": {
+    "kind": "compared",
+    "to": "bgbl",
+    "unitsMoved": 5,
+    "unitsNow": 5,
+    "inserted": 0,
+    "changed": 1,
+    "editorial": 1,
+    "removed": 0,
+    "lawsDropped": 0,
+    "lawsAdded": 0,
+    "insertedBy": {
+     "ausschuss": 0,
+     "plenum": 0
+    },
+    "unit": "anweisung"
+   },
+   "3940": {
+    "kind": "compared",
+    "to": "bgbl",
+    "unitsMoved": 25,
+    "unitsNow": 25,
+    "inserted": 0,
+    "changed": 0,
+    "editorial": 1,
+    "removed": 0,
+    "lawsDropped": 0,
+    "lawsAdded": 0,
+    "insertedBy": {
+     "ausschuss": 0,
+     "plenum": 0
+    },
+    "unit": "anweisung"
+   },
+   "3944": {
+    "kind": "compared",
+    "to": "bgbl",
+    "unitsMoved": 2,
+    "unitsNow": 2,
+    "inserted": 0,
+    "changed": 1,
+    "editorial": 1,
+    "removed": 0,
+    "lawsDropped": 0,
+    "lawsAdded": 0,
+    "insertedBy": {
+     "ausschuss": 0,
+     "plenum": 0
+    },
+    "unit": "anweisung"
+   },
+   "3945": {
+    "kind": "compared",
+    "to": "bgbl",
+    "unitsMoved": 2,
+    "unitsNow": 4,
+    "inserted": 2,
+    "changed": 0,
+    "editorial": 0,
+    "removed": 0,
+    "lawsDropped": 0,
+    "lawsAdded": 0,
+    "insertedBy": {
+     "ausschuss": 2,
+     "plenum": 0
+    },
+    "unit": "anweisung"
+   },
+   "3946": {
+    "kind": "compared",
+    "to": "bgbl",
+    "unitsMoved": 2,
+    "unitsNow": 2,
+    "inserted": 0,
+    "changed": 0,
+    "editorial": 1,
+    "removed": 0,
+    "lawsDropped": 0,
+    "lawsAdded": 0,
+    "insertedBy": {
+     "ausschuss": 0,
+     "plenum": 0
+    },
+    "unit": "anweisung"
+   },
+   "3948": {
+    "kind": "compared",
+    "to": "bgbl",
+    "unitsMoved": 2,
+    "unitsNow": 5,
+    "inserted": 3,
+    "changed": 0,
+    "editorial": 0,
+    "removed": 0,
+    "lawsDropped": 0,
+    "lawsAdded": 0,
+    "insertedBy": {
+     "ausschuss": 3,
+     "plenum": 0
+    },
+    "unit": "anweisung"
+   },
+   "3949": {
+    "kind": "compared",
+    "to": "bgbl",
+    "unitsMoved": 2,
+    "unitsNow": 2,
+    "inserted": 0,
+    "changed": 0,
+    "editorial": 1,
+    "removed": 0,
+    "lawsDropped": 0,
+    "lawsAdded": 0,
+    "insertedBy": {
+     "ausschuss": 0,
+     "plenum": 0
+    },
+    "unit": "anweisung"
+   },
+   "3950": {
+    "kind": "compared",
+    "to": "bgbl",
+    "unitsMoved": 2,
+    "unitsNow": 4,
+    "inserted": 2,
+    "changed": 1,
+    "editorial": 0,
+    "removed": 0,
+    "lawsDropped": 0,
+    "lawsAdded": 0,
+    "insertedBy": {
+     "ausschuss": 0,
+     "plenum": 2
+    },
+    "unit": "anweisung"
+   },
+   "3951": {
+    "kind": "compared",
+    "to": "bgbl",
+    "unitsMoved": 12,
+    "unitsNow": 12,
+    "inserted": 0,
+    "changed": 2,
+    "editorial": 1,
+    "removed": 0,
+    "lawsDropped": 0,
+    "lawsAdded": 0,
+    "insertedBy": {
+     "ausschuss": 0,
+     "plenum": 0
+    },
+    "unit": "anweisung"
+   },
+   "3952": {
+    "kind": "compared",
+    "to": "bgbl",
+    "unitsMoved": 2,
+    "unitsNow": 2,
+    "inserted": 0,
+    "changed": 1,
+    "editorial": 1,
+    "removed": 0,
+    "lawsDropped": 0,
+    "lawsAdded": 0,
+    "insertedBy": {
+     "ausschuss": 0,
+     "plenum": 0
+    },
+    "unit": "anweisung"
+   },
+   "3953": {
+    "kind": "compared",
+    "to": "bgbl",
+    "unitsMoved": 3,
+    "unitsNow": 3,
+    "inserted": 0,
+    "changed": 0,
+    "editorial": 0,
+    "removed": 0,
+    "lawsDropped": 0,
+    "lawsAdded": 0,
+    "insertedBy": {
+     "ausschuss": 0,
+     "plenum": 0
+    },
+    "unit": "anweisung"
+   },
+   "3975": {
+    "kind": "compared",
+    "to": "bgbl",
+    "unitsMoved": 14,
+    "unitsNow": 14,
+    "inserted": 0,
+    "changed": 0,
+    "editorial": 1,
+    "removed": 0,
+    "lawsDropped": 0,
+    "lawsAdded": 0,
+    "insertedBy": {
+     "ausschuss": 0,
+     "plenum": 0
+    },
+    "unit": "anweisung"
+   },
+   "3983": {
+    "kind": "compared",
+    "to": "bgbl",
+    "unitsMoved": 22,
+    "unitsNow": 30,
+    "inserted": 8,
+    "changed": 4,
+    "editorial": 3,
+    "removed": 0,
+    "lawsDropped": 0,
+    "lawsAdded": 0,
+    "insertedBy": {
+     "ausschuss": 8,
+     "plenum": 0
+    },
+    "unit": "anweisung"
+   },
+   "3984": {
+    "kind": "compared",
+    "to": "bgbl",
+    "unitsMoved": 3,
+    "unitsNow": 4,
+    "inserted": 1,
+    "changed": 2,
+    "editorial": 0,
+    "removed": 0,
+    "lawsDropped": 0,
+    "lawsAdded": 0,
+    "insertedBy": {
+     "ausschuss": 1,
+     "plenum": 0
+    },
+    "unit": "anweisung"
+   },
+   "3988": {
+    "kind": "compared",
+    "to": "bgbl",
+    "unitsMoved": 22,
+    "unitsNow": 25,
+    "inserted": 3,
+    "changed": 9,
+    "editorial": 0,
+    "removed": 0,
+    "lawsDropped": 0,
+    "lawsAdded": 0,
+    "insertedBy": {
+     "ausschuss": 0,
+     "plenum": 3
+    },
+    "unit": "anweisung"
+   },
+   "4001": {
+    "kind": "compared",
+    "to": "bgbl",
+    "unitsMoved": 7,
+    "unitsNow": 7,
+    "inserted": 0,
+    "changed": 0,
+    "editorial": 1,
+    "removed": 0,
+    "lawsDropped": 0,
+    "lawsAdded": 0,
+    "insertedBy": {
+     "ausschuss": 0,
+     "plenum": 0
+    },
+    "unit": "anweisung"
+   },
+   "4013": {
+    "kind": "compared",
+    "to": "bgbl",
+    "unitsMoved": 2,
+    "unitsNow": 2,
+    "inserted": 0,
+    "changed": 2,
+    "editorial": 0,
+    "removed": 0,
+    "lawsDropped": 0,
+    "lawsAdded": 0,
+    "insertedBy": {
+     "ausschuss": 0,
+     "plenum": 0
+    },
+    "unit": "anweisung"
+   },
+   "4014": {
+    "kind": "compared",
+    "to": "bgbl",
+    "unitsMoved": 1,
+    "unitsNow": 1,
+    "inserted": 0,
+    "changed": 0,
+    "editorial": 0,
+    "removed": 0,
+    "lawsDropped": 0,
+    "lawsAdded": 0,
+    "insertedBy": {
+     "ausschuss": 0,
+     "plenum": 0
+    },
+    "unit": "anweisung"
+   },
+   "4015": {
+    "kind": "compared",
+    "to": "bgbl",
+    "unitsMoved": 1,
+    "unitsNow": 33,
+    "inserted": 33,
+    "changed": 0,
+    "editorial": 0,
+    "removed": 1,
+    "lawsDropped": 0,
+    "lawsAdded": 0,
+    "insertedBy": {
+     "ausschuss": 11,
+     "plenum": 22
+    },
+    "unit": "anweisung"
+   },
+   "4016": {
+    "kind": "compared",
+    "to": "bgbl",
+    "unitsMoved": 1,
+    "unitsNow": 5,
+    "inserted": 5,
+    "changed": 0,
+    "editorial": 0,
+    "removed": 1,
+    "lawsDropped": 0,
+    "lawsAdded": 0,
+    "insertedBy": {
+     "ausschuss": 1,
+     "plenum": 4
+    },
+    "unit": "anweisung"
+   },
+   "4031": {
+    "kind": "compared",
+    "to": "bgbl",
+    "unitsMoved": 13,
+    "unitsNow": 15,
+    "inserted": 2,
+    "changed": 5,
+    "editorial": 0,
+    "removed": 0,
+    "lawsDropped": 0,
+    "lawsAdded": 0,
+    "insertedBy": {
+     "ausschuss": 2,
+     "plenum": 0
+    },
+    "unit": "anweisung"
+   },
+   "4038": {
+    "kind": "compared",
+    "to": "bgbl",
+    "unitsMoved": 8,
+    "unitsNow": 24,
+    "inserted": 16,
+    "changed": 4,
+    "editorial": 0,
+    "removed": 0,
+    "lawsDropped": 0,
+    "lawsAdded": 0,
+    "insertedBy": {
+     "ausschuss": 0,
+     "plenum": 16
+    },
+    "unit": "anweisung"
+   },
+   "4065": {
+    "kind": "compared",
+    "to": "bgbl",
+    "unitsMoved": 5,
+    "unitsNow": 5,
+    "inserted": 0,
+    "changed": 0,
+    "editorial": 0,
+    "removed": 0,
+    "lawsDropped": 0,
+    "lawsAdded": 0,
+    "insertedBy": {
+     "ausschuss": 0,
+     "plenum": 0
+    },
+    "unit": "anweisung"
+   },
+   "4066": {
+    "kind": "compared",
+    "to": "bgbl",
+    "unitsMoved": 2,
+    "unitsNow": 2,
+    "inserted": 0,
+    "changed": 0,
+    "editorial": 1,
+    "removed": 0,
+    "lawsDropped": 0,
+    "lawsAdded": 0,
+    "insertedBy": {
+     "ausschuss": 0,
+     "plenum": 0
+    },
+    "unit": "anweisung"
+   },
+   "4067": {
+    "kind": "compared",
+    "to": "bgbl",
+    "unitsMoved": 6,
+    "unitsNow": 6,
+    "inserted": 0,
+    "changed": 0,
+    "editorial": 0,
+    "removed": 0,
+    "lawsDropped": 0,
+    "lawsAdded": 0,
+    "insertedBy": {
+     "ausschuss": 0,
+     "plenum": 0
+    },
+    "unit": "paragraph"
+   },
+   "4068": {
+    "kind": "compared",
+    "to": "bgbl",
+    "unitsMoved": 6,
+    "unitsNow": 19,
+    "inserted": 19,
+    "changed": 0,
+    "editorial": 0,
+    "removed": 6,
+    "lawsDropped": 0,
+    "lawsAdded": 0,
+    "insertedBy": {
+     "ausschuss": 0,
+     "plenum": 0
+    },
+    "unit": "paragraph"
+   },
+   "4070": {
+    "kind": "compared",
+    "to": "bgbl",
+    "unitsMoved": 60,
+    "unitsNow": 64,
+    "inserted": 5,
+    "changed": 18,
+    "editorial": 2,
+    "removed": 1,
+    "lawsDropped": 0,
+    "lawsAdded": 0,
+    "insertedBy": {
+     "ausschuss": 3,
+     "plenum": 2
+    },
+    "unit": "paragraph"
+   },
+   "4073": {
+    "kind": "compared",
+    "to": "bgbl",
+    "unitsMoved": 2,
+    "unitsNow": 2,
+    "inserted": 0,
+    "changed": 0,
+    "editorial": 1,
+    "removed": 0,
+    "lawsDropped": 0,
+    "lawsAdded": 0,
+    "insertedBy": {
+     "ausschuss": 0,
+     "plenum": 0
+    },
+    "unit": "paragraph"
+   },
+   "4074": {
+    "kind": "compared",
+    "to": "bgbl",
+    "unitsMoved": 13,
+    "unitsNow": 13,
+    "inserted": 0,
+    "changed": 3,
+    "editorial": 1,
+    "removed": 0,
+    "lawsDropped": 0,
+    "lawsAdded": 0,
+    "insertedBy": {
+     "ausschuss": 0,
+     "plenum": 0
+    },
+    "unit": "anweisung"
+   },
+   "4092": {
+    "kind": "compared",
+    "to": "bgbl",
+    "unitsMoved": 16,
+    "unitsNow": 16,
+    "inserted": 0,
+    "changed": 1,
+    "editorial": 1,
+    "removed": 0,
+    "lawsDropped": 0,
+    "lawsAdded": 0,
+    "insertedBy": {
+     "ausschuss": 0,
+     "plenum": 0
+    },
+    "unit": "anweisung"
+   },
+   "4093": {
+    "kind": "compared",
+    "to": "bgbl",
+    "unitsMoved": 6,
+    "unitsNow": 6,
+    "inserted": 0,
+    "changed": 0,
+    "editorial": 1,
+    "removed": 0,
+    "lawsDropped": 0,
+    "lawsAdded": 0,
+    "insertedBy": {
+     "ausschuss": 0,
+     "plenum": 0
+    },
+    "unit": "anweisung"
+   },
+   "4094": {
+    "kind": "compared",
+    "to": "bgbl",
+    "unitsMoved": 3,
+    "unitsNow": 3,
+    "inserted": 0,
+    "changed": 0,
+    "editorial": 0,
+    "removed": 0,
+    "lawsDropped": 0,
+    "lawsAdded": 0,
+    "insertedBy": {
+     "ausschuss": 0,
+     "plenum": 0
+    },
+    "unit": "paragraph"
+   },
+   "4095": {
+    "kind": "compared",
+    "to": "bgbl",
+    "unitsMoved": 73,
+    "unitsNow": 75,
+    "inserted": 2,
+    "changed": 4,
+    "editorial": 6,
+    "removed": 0,
+    "lawsDropped": 0,
+    "lawsAdded": 0,
+    "insertedBy": {
+     "ausschuss": 0,
+     "plenum": 2
+    },
+    "unit": "paragraph"
+   },
+   "4097": {
+    "kind": "compared",
+    "to": "bgbl",
+    "unitsMoved": 2,
+    "unitsNow": 2,
+    "inserted": 0,
+    "changed": 0,
+    "editorial": 1,
+    "removed": 0,
+    "lawsDropped": 0,
+    "lawsAdded": 0,
+    "insertedBy": {
+     "ausschuss": 0,
+     "plenum": 0
+    },
+    "unit": "anweisung"
+   },
+   "4098": {
+    "kind": "compared",
+    "to": "bgbl",
+    "unitsMoved": 18,
+    "unitsNow": 18,
+    "inserted": 0,
+    "changed": 0,
+    "editorial": 2,
+    "removed": 0,
+    "lawsDropped": 0,
+    "lawsAdded": 0,
+    "insertedBy": {
+     "ausschuss": 0,
+     "plenum": 0
+    },
+    "unit": "anweisung"
+   },
+   "4099": {
+    "kind": "compared",
+    "to": "bgbl",
+    "unitsMoved": 30,
+    "unitsNow": 30,
+    "inserted": 0,
+    "changed": 0,
+    "editorial": 5,
+    "removed": 0,
+    "lawsDropped": 0,
+    "lawsAdded": 0,
+    "insertedBy": {
+     "ausschuss": 0,
+     "plenum": 0
+    },
+    "unit": "anweisung"
+   },
+   "4100": {
+    "kind": "compared",
+    "to": "bgbl",
+    "unitsMoved": 62,
+    "unitsNow": 73,
+    "inserted": 13,
+    "changed": 19,
+    "editorial": 2,
+    "removed": 2,
+    "lawsDropped": 0,
+    "lawsAdded": 0,
+    "insertedBy": {
+     "ausschuss": 0,
+     "plenum": 13
+    },
+    "unit": "anweisung"
+   },
+   "4101": {
+    "kind": "compared",
+    "to": "bgbl",
+    "unitsMoved": 7,
+    "unitsNow": 9,
+    "inserted": 2,
+    "changed": 1,
+    "editorial": 1,
+    "removed": 0,
+    "lawsDropped": 0,
+    "lawsAdded": 0,
+    "insertedBy": {
+     "ausschuss": 0,
+     "plenum": 2
+    },
+    "unit": "anweisung"
+   },
+   "4102": {
+    "kind": "compared",
+    "to": "bgbl",
+    "unitsMoved": 15,
+    "unitsNow": 16,
+    "inserted": 1,
+    "changed": 1,
+    "editorial": 1,
+    "removed": 0,
+    "lawsDropped": 0,
+    "lawsAdded": 0,
+    "insertedBy": {
+     "ausschuss": 0,
+     "plenum": 1
+    },
+    "unit": "paragraph"
+   },
+   "4105": {
+    "kind": "compared",
+    "to": "bgbl",
+    "unitsMoved": 10,
+    "unitsNow": 10,
+    "inserted": 0,
+    "changed": 0,
+    "editorial": 3,
+    "removed": 0,
+    "lawsDropped": 0,
+    "lawsAdded": 0,
+    "insertedBy": {
+     "ausschuss": 0,
+     "plenum": 0
+    },
+    "unit": "anweisung"
+   },
+   "4106": {
+    "kind": "compared",
+    "to": "bgbl",
+    "unitsMoved": 2,
+    "unitsNow": 2,
+    "inserted": 0,
+    "changed": 0,
+    "editorial": 0,
+    "removed": 0,
+    "lawsDropped": 0,
+    "lawsAdded": 0,
+    "insertedBy": {
+     "ausschuss": 0,
+     "plenum": 0
+    },
+    "unit": "anweisung"
+   },
+   "4111": {
+    "kind": "compared",
+    "to": "bgbl",
+    "unitsMoved": 7,
+    "unitsNow": 7,
+    "inserted": 0,
+    "changed": 1,
+    "editorial": 2,
+    "removed": 0,
+    "lawsDropped": 0,
+    "lawsAdded": 0,
+    "insertedBy": {
+     "ausschuss": 0,
+     "plenum": 0
+    },
+    "unit": "anweisung"
+   },
+   "4112": {
+    "kind": "compared",
+    "to": "bgbl",
+    "unitsMoved": 2,
+    "unitsNow": 2,
+    "inserted": 0,
+    "changed": 0,
+    "editorial": 1,
+    "removed": 0,
+    "lawsDropped": 0,
+    "lawsAdded": 0,
+    "insertedBy": {
+     "ausschuss": 0,
+     "plenum": 0
+    },
+    "unit": "anweisung"
+   },
+   "4113": {
+    "kind": "compared",
+    "to": "bgbl",
+    "unitsMoved": 49,
+    "unitsNow": 49,
+    "inserted": 0,
+    "changed": 0,
+    "editorial": 7,
+    "removed": 0,
+    "lawsDropped": 0,
+    "lawsAdded": 0,
+    "insertedBy": {
+     "ausschuss": 0,
+     "plenum": 0
+    },
+    "unit": "paragraph"
+   },
+   "4114": {
+    "kind": "compared",
+    "to": "bgbl",
+    "unitsMoved": 34,
+    "unitsNow": 34,
+    "inserted": 0,
+    "changed": 0,
+    "editorial": 1,
+    "removed": 0,
+    "lawsDropped": 0,
+    "lawsAdded": 0,
+    "insertedBy": {
+     "ausschuss": 0,
+     "plenum": 0
+    },
+    "unit": "anweisung"
+   },
+   "4115": {
+    "kind": "compared",
+    "to": "bgbl",
+    "unitsMoved": 17,
+    "unitsNow": 71,
+    "inserted": 54,
+    "changed": 3,
+    "editorial": 3,
+    "removed": 0,
+    "lawsDropped": 0,
+    "lawsAdded": 0,
+    "insertedBy": {
+     "ausschuss": 0,
+     "plenum": 54
+    },
+    "unit": "anweisung"
+   },
+   "4116": {
+    "kind": "compared",
+    "to": "bgbl",
+    "unitsMoved": 93,
+    "unitsNow": 89,
+    "inserted": 1,
+    "changed": 7,
+    "editorial": 1,
+    "removed": 5,
+    "lawsDropped": 0,
+    "lawsAdded": 0,
+    "insertedBy": {
+     "ausschuss": 0,
+     "plenum": 1
+    },
+    "unit": "anweisung"
+   },
+   "4117": {
+    "kind": "compared",
+    "to": "bgbl",
+    "unitsMoved": 102,
+    "unitsNow": 103,
+    "inserted": 1,
+    "changed": 2,
+    "editorial": 1,
+    "removed": 0,
+    "lawsDropped": 0,
+    "lawsAdded": 0,
+    "insertedBy": {
+     "ausschuss": 0,
+     "plenum": 1
+    },
+    "unit": "anweisung"
+   },
+   "4118": {
+    "kind": "compared",
+    "to": "bgbl",
+    "unitsMoved": 48,
+    "unitsNow": 48,
+    "inserted": 0,
+    "changed": 0,
+    "editorial": 3,
+    "removed": 0,
+    "lawsDropped": 0,
+    "lawsAdded": 0,
+    "insertedBy": {
+     "ausschuss": 0,
+     "plenum": 0
+    },
+    "unit": "anweisung"
+   },
+   "4119": {
+    "kind": "compared",
+    "to": "bgbl",
+    "unitsMoved": 5,
+    "unitsNow": 5,
+    "inserted": 0,
+    "changed": 0,
+    "editorial": 1,
+    "removed": 0,
+    "lawsDropped": 0,
+    "lawsAdded": 0,
+    "insertedBy": {
+     "ausschuss": 0,
+     "plenum": 0
+    },
+    "unit": "anweisung"
+   },
+   "4120": {
+    "kind": "compared",
+    "to": "bgbl",
+    "unitsMoved": 17,
+    "unitsNow": 17,
+    "inserted": 0,
+    "changed": 0,
+    "editorial": 3,
+    "removed": 0,
+    "lawsDropped": 0,
+    "lawsAdded": 0,
+    "insertedBy": {
+     "ausschuss": 0,
+     "plenum": 0
+    },
+    "unit": "anweisung"
+   },
+   "4123": {
+    "kind": "compared",
+    "to": "bgbl",
+    "unitsMoved": 40,
+    "unitsNow": 40,
+    "inserted": 0,
+    "changed": 0,
+    "editorial": 8,
+    "removed": 0,
+    "lawsDropped": 0,
+    "lawsAdded": 0,
+    "insertedBy": {
+     "ausschuss": 0,
+     "plenum": 0
+    },
+    "unit": "anweisung"
+   },
+   "4124": {
+    "kind": "compared",
+    "to": "bgbl",
+    "unitsMoved": 84,
+    "unitsNow": 84,
+    "inserted": 0,
+    "changed": 1,
+    "editorial": 4,
+    "removed": 0,
+    "lawsDropped": 0,
+    "lawsAdded": 0,
+    "insertedBy": {
+     "ausschuss": 0,
+     "plenum": 0
+    },
+    "unit": "anweisung"
+   },
+   "4126": {
+    "kind": "compared",
+    "to": "bgbl",
+    "unitsMoved": 7,
+    "unitsNow": 7,
+    "inserted": 0,
+    "changed": 0,
+    "editorial": 1,
+    "removed": 0,
+    "lawsDropped": 0,
+    "lawsAdded": 0,
+    "insertedBy": {
+     "ausschuss": 0,
+     "plenum": 0
+    },
+    "unit": "anweisung"
+   },
+   "4127": {
+    "kind": "compared",
+    "to": "bgbl",
+    "unitsMoved": 1,
+    "unitsNow": 3,
+    "inserted": 2,
+    "changed": 1,
+    "editorial": 0,
+    "removed": 0,
+    "lawsDropped": 0,
+    "lawsAdded": 0,
+    "insertedBy": {
+     "ausschuss": 0,
+     "plenum": 2
+    },
+    "unit": "anweisung"
+   },
+   "4130": {
+    "kind": "compared",
+    "to": "bgbl",
+    "unitsMoved": 26,
+    "unitsNow": 26,
+    "inserted": 0,
+    "changed": 0,
+    "editorial": 3,
+    "removed": 0,
+    "lawsDropped": 0,
+    "lawsAdded": 0,
+    "insertedBy": {
+     "ausschuss": 0,
+     "plenum": 0
+    },
+    "unit": "anweisung"
+   },
+   "4131": {
+    "kind": "compared",
+    "to": "bgbl",
+    "unitsMoved": 1,
+    "unitsNow": 3,
+    "inserted": 3,
+    "changed": 0,
+    "editorial": 0,
+    "removed": 1,
+    "lawsDropped": 0,
+    "lawsAdded": 0,
+    "insertedBy": {
+     "ausschuss": 0,
+     "plenum": 3
+    },
+    "unit": "anweisung"
+   },
+   "4132": {
+    "kind": "compared",
+    "to": "bgbl",
+    "unitsMoved": 20,
+    "unitsNow": 20,
+    "inserted": 0,
+    "changed": 0,
+    "editorial": 1,
+    "removed": 0,
+    "lawsDropped": 0,
+    "lawsAdded": 0,
+    "insertedBy": {
+     "ausschuss": 0,
+     "plenum": 0
+    },
+    "unit": "anweisung"
+   },
+   "4141": {
+    "kind": "compared",
+    "to": "bgbl",
+    "unitsMoved": 11,
+    "unitsNow": 30,
+    "inserted": 20,
+    "changed": 3,
+    "editorial": 0,
+    "removed": 1,
+    "lawsDropped": 0,
+    "lawsAdded": 0,
+    "insertedBy": {
+     "ausschuss": 20,
+     "plenum": 0
+    },
+    "unit": "anweisung"
+   }
+  }
+ },
  "XXVIII": {
   "measured": "2026-12-18",
   "antraege": {

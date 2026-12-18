@@ -115,7 +115,9 @@ const salzburgListed = computed(() => props.laender.includes('sbg'))
         wird wie im Vergleich auf der Seite des Antrags, jede
         Änderungsanweisung oder jeder Paragraph als „neu“, „geändert“,
         „redaktionell“ oder „entfallen“, und bei den neuen, ob sie im Ausschuss
-        oder im Nationalrat dazukamen. „Neu“ heißt: Diese Anweisung stand nicht
+        oder im Nationalrat dazukamen, wo das Parlament die Fassungen des
+        Ausschusses und des Nationalrates führt; sonst steht nur, wie viele
+        neu sind. „Neu“ heißt: Diese Anweisung stand nicht
         im Antrag. Ob sie eine neue Regel bringt oder etwas Formales wie ein
         Zitat oder das Inkrafttreten, sagt die Zahl nicht; das zeigt der Text.
         „Mit neuen Bestimmungen“ nimmt jeden Antrag mit mindestens einer neuen

@@ -924,6 +924,21 @@ filters and spans, the homepage and the site search. What an entry holds, and th
     950/A, frozen Klub funding; 628/A probably), two are technical. Hence
     no threshold: a cut at 5 would have missed them, and 14/A's 188 new
     units are one pay rise.
+    The same day through `/api/antraege`, the files written 19.12.2026 from
+    the cold runs of 18.12. (XXVII 2,935 requests in 49 minutes, XXVI 816
+    in 17): XXVII 459 decided or promulgated rows, 203 with a new unit (97
+    with 5 or more, 74 of those at least doubled), 196 changed with
+    nothing new, 56 unchanged, 4 gaps (402/A, 403/A, 404/A: „Nicht
+    veröffentlicht", no Gesetzestext of the Antrag as a document of its
+    own; 1698/A: „Nicht lesbar", the Artikel did not pair); XXVI 67 rows,
+    23 with a new unit (15 with 5 or more, 11 doubled), 35 changed, 6
+    unchanged, 3 „Nicht lesbar" (499/A, 850/A, 924/A). In XXVII 77 of the
+    203 name no step: Parliament's record lists no committee's or plenary
+    text for them, so the row says how many are new and not where
+    (`insertedBy` 0 and 0). The largest there: 3002/A, the
+    Wahlrechtsänderungsgesetz 2023 (132 → 307, 189 new), 3734/A, the
+    Dienstrechts-Novelle 2023 (10 → 193), 1663/A, the
+    Medizinproduktegesetz (2 → 96 Paragraphen).
   - **Rejected:** the comparison per request (some 500 upstream requests
     for the first view of one period, on a 320 MB heap; rows never wait),
     a cached server answer warmed in the background (a job and a cold
