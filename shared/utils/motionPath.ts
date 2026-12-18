@@ -77,6 +77,19 @@ export function committeeRouteCitation(d: { active: boolean; chain?: Pick<DraftC
   return !d.active && d.chain?.motionCitation && d.chain.motionRoute === 'ausschussantrag' ? d.chain.motionCitation : null
 }
 
+/**
+ * The token a Ministerialentwurf's list row prints for the motion its text
+ * came as („als Initiativantrag 1162/A", „als Ausschussantrag 684 d.B."),
+ * or null. One function for the row (`viewOfDraft`) and the search
+ * (`draftHaystack`), so a term finds what the row prints.
+ */
+export function motionRouteNoteDe(d: { active: boolean; chain?: Pick<DraftChain, 'motionCitation' | 'motionRoute'> | null }): string | null {
+  const antrag = antragRouteCitation(d)
+  if (antrag) return `als Initiativantrag ${antrag}`
+  const committee = committeeRouteCitation(d)
+  return committee ? `als Ausschussantrag ${committee}` : null
+}
+
 /** The route's word: „Initiativantrag" or „Ausschussantrag" (`MotionPath.route`). */
 export function routeWordDe(path: Pick<MotionPath, 'route'>): string {
   return path.route === 'ausschussantrag' ? 'Ausschussantrag' : 'Initiativantrag'

@@ -62,7 +62,7 @@ import { draftStationLabel, type StationLevel } from '#shared/utils/draftStation
 import { type DeadlineTone, deadlineTone, fristLevelDe, isNewArrival, isWithinNewWindow } from './deadlines'
 import { bgblShort, formatDateDe, formatDateWeekdayDe, fristEndedDe, fristLabel, todayIso } from '#shared/utils/format'
 import { finalDecisionOf, objectionUnresolved, promulgationState } from '#shared/utils/promulgation'
-import { antragRouteCitation, committeeRouteCitation } from '#shared/utils/motionPath'
+import { motionRouteNoteDe } from '#shared/utils/motionPath'
 import { RIS_KIND_LABEL } from '#shared/utils/risConsultations'
 import { LAND_NAME, landDraftPath, landLawName, landLawPath, landPublisherDe, landShortTitle } from '#shared/utils/laender'
 import { euLeadOf } from './euRecht'
@@ -519,9 +519,9 @@ export function viewOfDraft(
         ? chainState(draft.chain, draft.deadline, todayIso())
         : endedState(draft.deadline, 'Begutachtung abgeschlossen')
   /* The list's option „Gesetzesentwürfe, als Initiativantrag eingebracht"
-   * holds exactly the rows this names (`antragRouteCitation`). */
-  const antrag = antragRouteCitation(draft)
-  const committee = committeeRouteCitation(draft)
+   * holds exactly the rows this names (`antragRouteCitation`); the search
+   * reads the same token (`draftHaystack`). */
+  const route = motionRouteNoteDe(draft)
 
   return {
     key: `me-${draft.gp}-${draft.inr}`,
@@ -547,7 +547,7 @@ export function viewOfDraft(
      * procedural fact beside the citation, like „ohne Begutachtung". */
     // The Frist's level from its start (`draftFristStart`, 28.11.2026), as on
     // the draft's own page; the „Neu" mark above keeps Einlangen.
-    note: antrag ? `als Initiativantrag ${antrag}` : committee ? `als Ausschussantrag ${committee}` : openFristNote(draftFristStart(draft), draft.deadline, draft.active),
+    note: route ?? openFristNote(draftFristStart(draft), draft.deadline, draft.active),
     eu: euLeadOf(draft.eu),
     newLabel: draftNewLabel(draft, outcome),
     participation: { kind: 'count', count: draft.statementCount },

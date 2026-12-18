@@ -551,6 +551,21 @@ describe('Zone 2 — Kennung', () => {
     expect(matchesQuery(federalLawHaystack(law({ bgblNumber: 'BGBl. I Nr. 22/2026' })), 'BGBl. I Nr. 22/2026')).toBe(true)
   })
 
+  /* The motion a draft's text came as (18.12.2026): the row prints „als
+   * Initiativantrag 1162/A", so „1162/A" finds it; until then it found none. */
+  it('finds a draft by the motion its row prints, and only where it prints it', () => {
+    const chain = { station: 'bgbl' as const, rvCitation: null, rvDate: null, bgblNumber: 'Bundesgesetzblatt I Nr. 104/2026', filingOpen: false, motionCitation: '1162/A' }
+    const carried = draft({ active: false, chain })
+    expect(viewOfDraft(carried).note).toBe('als Initiativantrag 1162/A')
+    expect(draftMatches(carried, '1162/a')).toBe(true)
+    expect(draftMatches(carried, 'initiativantrag 1162/a')).toBe(true)
+    const committee = draft({ active: false, chain: { ...chain, motionCitation: '684 d.B.', motionRoute: 'ausschussantrag' as const } })
+    expect(viewOfDraft(committee).note).toBe('als Ausschussantrag 684 d.B.')
+    expect(draftMatches(committee, '684 d.b.')).toBe(true)
+    // An open draft's row names no route, so the search reads none.
+    expect(draftMatches(draft({ active: true, chain }), '1162/a')).toBe(false)
+  })
+
   /* „Neu" is tied to a running procedure: on a closed one it would mark the
    * one thing nobody can change any more. */
   it('never marks a closed entry as new', () => {

@@ -31,6 +31,7 @@
 import type { AntragRow, DraftSummary, FederalLaw, RisConsultation, TreatyRow } from '../types'
 import { aliasHaystack } from './draftAliases'
 import { bgblShort } from './format'
+import { motionRouteNoteDe } from './motionPath'
 import { MAX_LIST_QUERY_CHARS, MAX_LIST_QUERY_TERMS } from './queryParams'
 import { matchesQuery, queryReadings } from './textMatch'
 
@@ -39,7 +40,7 @@ import { matchesQuery, queryReadings } from './textMatch'
  * ------------------------------------------------------------------ */
 
 /** The fields of a Ministerialentwurf the search reads. */
-export type DraftSearchFields = Pick<DraftSummary, 'gp' | 'inr' | 'title' | 'citation' | 'ministryCode' | 'coMinistries' | 'topics' | 'chain'>
+export type DraftSearchFields = Pick<DraftSummary, 'gp' | 'inr' | 'title' | 'citation' | 'ministryCode' | 'coMinistries' | 'topics' | 'chain' | 'active'>
 
 /**
  * The Kundmachung a row prints, in the form it prints it („BGBl. I Nr.
@@ -66,12 +67,16 @@ export function printedBgbl(number: string | null | undefined): string {
  *   row carries them; a row whose topics are unknown is searched without.
  * - **The Kundmachung** since 10.12.2026, where the chain stands at the
  *   Bundesgesetzblatt: the row's state prints it there (`chainState`).
+ * - **The motion its text came as** since 18.12.2026, as the row prints it
+ *   („als Initiativantrag 1162/A", `motionRouteNoteDe`): „1162/A" found no
+ *   row while 123/ME's printed it.
  */
 export function draftHaystack(item: DraftSearchFields): string {
   const codes = [item.ministryCode, ...item.coMinistries.map((m) => m.code)].map((c) => c.toUpperCase())
   const topics = item.topics?.length ? ` ${item.topics.join(' ')}` : ''
   const bgbl = item.chain?.station === 'bgbl' ? printedBgbl(item.chain.bgblNumber) : ''
-  return `${item.title} ${item.citation} ${codes.join(' ')} ${aliasHaystack(item.gp, item.inr)}${topics}${bgbl}`
+  const route = motionRouteNoteDe(item)
+  return `${item.title} ${item.citation} ${codes.join(' ')} ${aliasHaystack(item.gp, item.inr)}${topics}${bgbl}${route ? ` ${route}` : ''}`
 }
 
 /**
