@@ -12,14 +12,14 @@ nach der Einbringung gewinnt, in jedem Land mit Leser).
 | Schritt | Stand |
 |---|---|
 | 1A „Eingebracht von" auf allen Listen der Länder | gebaut, `6e8c400f` |
-| 0 Gemeinsamer Teil (Typ, Zeile, Liste, Quellenseite) | offen |
-| Steiermark | offen |
-| Burgenland | offen |
-| Vorarlberg | offen |
-| Niederösterreich | offen |
-| Salzburg | offen |
-| Oberösterreich | offen |
-| Wien | offen |
+| 0 Gemeinsamer Teil (Typ, Zeile, Liste, Quellenseite) | Vertrag gebaut (`f5af47bd`, `820118d3`, `77d157d6`, `2f19bef4`); Dienst, Liste und Seite in Arbeit; `/quellen` als Vorschlag beim Maintainer |
+| Steiermark | gebaut (`0cc1fba0`): XIX. GP 15 bis 39 Anträge mit Gesetzesentwurf (nicht alle Kandidaten gelesen); abgeschlossene Anträge mit dem Wort des Registers („Abgeschlossen“); 61 von 62 Wegen im RIS zugeordnet |
+| Burgenland | gebaut (`27aaae7a` mit Anpassung): XXIII. GP 13 Anträge mit Gesetzesentwurf; Zuordnung über die Nummer des Ausschussberichts, 7 von 9 |
+| Vorarlberg | gebaut (`c24bbc1e`): 32. Periode 13, 31. Periode 50; 54 von 55 Wegen zugeordnet; Antragstexte auf `agi-imc.de`, nicht auf der Liste der Hosts |
+| Niederösterreich | gebaut (`c86b3a79`): XX. GP 70 von 258 mit Gesetzesentwurf (Merkmal des Registers); keine Klubs im Register; Zuordnung über die LGBl-Nummer |
+| Salzburg | gebaut (`0da34ed0`): 17. GP 42, 16. GP 58; 93 von 96 Wegen zugeordnet; Stand nur bis zum Ausschussbericht |
+| Oberösterreich | gebaut (`0f553205`): XXIX. GP 46 nach Titel; alle 43 Wege zugeordnet; keine Klubs im Register; Sitzung je Lesung |
+| Wien | gebaut (`98403c8f`): 22. Wahlperiode 23, alle mit Gesetzesentwurf; Ausgang über den zweiten Datensatz unter derselben Aktenzahl |
 | Kärnten | gelesen 18.12.2026, kein Leser: ohne vorherige Anfrage erlaubt (Maintainer, `foundations.md`), aber das PDF der 42. Sitzung führt 14 Anträge „betreffend …", keinen mit einem Gesetzesentwurf, ohne Nummer und ohne Weg; ältere Listen verlinkt weder die Seite der Sitzungen noch die der Protokolle. Ein „Nicht im Monitor"-Satz statt Zeilen |
 | Tirol | nicht gebaut: der Landtag erlaubt keinen automatisierten Zugriff (15.12.2026) |
 | 4A Messung | offen, je Land nach seinem Leser |
