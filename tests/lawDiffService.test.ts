@@ -47,7 +47,7 @@ const { getGegenstand } = vi.mocked(await import('../server/utils/parliament/dra
 const { getRisMapForGp } = vi.mocked(await import('../server/utils/ris/begutCorpus'))
 const { getBgblDocument } = vi.mocked(await import('../server/utils/ris/bgblService'))
 const { fetchDocument } = vi.mocked(await import('../server/utils/upstream/fetchDocument'))
-const { getLawDiff } = await import('../server/utils/diff/lawDiffService')
+const { getLawDiff, getRootLawDiff } = await import('../server/utils/diff/lawDiffService')
 
 // ---------------------------------------------------------------------------
 // 1/ME XXVIII → 10 d.B. → BGBl. I Nr. 5/2026
@@ -250,5 +250,34 @@ describe('one text parses into no § (19.11.2026)', () => {
     clearNitroCache()
     fetchDocument.mockImplementation(async () => '<html><body></body></html>')
     expect((await getLawDiff('XXVIII', 1, 'me', 'rv')).unavailableReason).toBe('Nicht lesbar: Der Gesetzestext ließ sich nicht in Paragraphen gliedern.')
+  })
+})
+
+/*
+ * An Antrag's record that lists no versions of its text (7/A XXVII and every
+ * GP-XXVII Antrag up to 1614/A, measured 19.12.2026): the committee's and
+ * the plenary's station say so, never that no changed text was published.
+ */
+describe('an Antrag whose record lists no versions of its text', () => {
+  const ANTRAG_HTML = 'https://www.parlament.gv.at/dokument/XXVII/A/7/antrag.html'
+  const antragRecord = (statements: unknown) => ({
+    content: {
+      documents: [{ title: 'Gesetzestext (Arbeitsdokument ParlDion)', documents: [{ link: ANTRAG_HTML, type: 'HTML' }] }],
+      statements,
+    },
+  })
+  const UNLISTED = 'Nicht veröffentlicht: Die Fassungen des Gesetzestexts nach Ausschuss und Nationalrat führt das Parlament zu diesem Antrag nicht. Ob der Ausschuss den Text geändert hat, steht in seinem Bericht.'
+
+  it('says the list is missing, for the committee and the plenary', async () => {
+    rv = antragRecord(null) as never
+    const root = { gp: 'XXVII', ityp: 'A' as const, inr: 7 }
+    expect((await getRootLawDiff(root, 'antrag', 'ausschuss')).unavailableReason).toBe(UNLISTED)
+    expect((await getRootLawDiff(root, 'antrag', 'plenum')).unavailableReason).toBe(UNLISTED)
+  })
+
+  it('keeps the plain sentence where the list is there and names no committee\'s text', async () => {
+    rv = antragRecord({ documents: [{ title: 'Gesetzestext (Arbeitsdokument ParlDion)', documents: [{ link: ANTRAG_HTML, type: 'HTML' }] }] }) as never
+    const reason = (await getRootLawDiff({ gp: 'XXVII', ityp: 'A', inr: 8 }, 'antrag', 'ausschuss')).unavailableReason
+    expect(reason).toBe('Der Ausschuss hat keine geänderte Fassung des Gesetzestexts veröffentlicht.')
   })
 })

@@ -39,7 +39,7 @@ import { meRoot, rootKey } from '#shared/utils/procedureRoot'
 import { LAW_STATION_ORDER, firstTextNameOf, lawStationGenitiveDe, lawStationLabelOf } from '#shared/utils/lawStations'
 import { summarizeDiff } from './lawDiff'
 import { compareStationPair, cutsToDraft } from './stationPair'
-import { findLawStations, missingStationReason, motionTextOf } from './stationDocuments'
+import { findLawStations, missingStationReason, motionTextOf, textVersionsListed } from './stationDocuments'
 import { parseLawUnits, parseLawUnitsFromRis, type LawUnit } from '../lawtext/lawUnits'
 import { bgblViaObjection } from '../parliament/bundesratObjection'
 import { bundlesOtherDrafts, extractBgblLink, otherBundledDrafts, findComparisonRvLink, findLastRvLink, findRvLinks, parseStages } from '../parliament/detailJson'
@@ -95,6 +95,14 @@ const readLawDiff = defineCachedFunction(
     // Bundesrat (`firstTextNameOf`, 14.11.2026): every label and sentence
     // below names the `rv` station by it.
     const first = root.ityp === 'I' ? firstTextNameOf({ itemKind: pageKindOf('I', content.doktyp), variant: bundesratVariantOf(content.doktyp) }) : null
+    // A Vorlage's or an Antrag's record without a list of its text's
+    // versions says nothing of the committee's or the plenary's text
+    // (`textVersionsListed`, 19.12.2026). Measured on the Anträge's records
+    // only; a draft's record keeps the plain sentence until its own list is
+    // measured.
+    const unlistedSubject = isMe || textVersionsListed(content)
+      ? null
+      : root.ityp === 'A' ? 'diesem Antrag' : first ? `diesem ${first.label}` : 'dieser Regierungsvorlage'
 
     // The draft's fallback: Parliament serves a PDF for about a fifth of the
     // GP-XXVII drafts (77 of 353, scripts/corpus/stationen.ts), and the RIS
@@ -259,7 +267,7 @@ const readLawDiff = defineCachedFunction(
       }
     }
     for (const id of [to, from]) {
-      if (!found.has(id)) return answer(missingStationReason(id, rvLinked, promulgatedAs, first, first?.kind === 'bundesratsantrag' && motionTextOf(content) !== null, rvTreaty))
+      if (!found.has(id)) return answer(missingStationReason(id, rvLinked, promulgatedAs, first, first?.kind === 'bundesratsantrag' && motionTextOf(content) !== null, rvTreaty, unlistedSubject))
     }
     if (!comparable(from)) {
       // A text only as PDF is „Nicht im Monitor" (22.11.2026; „Nicht lesbar"

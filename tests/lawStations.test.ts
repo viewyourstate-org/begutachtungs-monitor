@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import type { LawStationId } from '../shared/types'
-import { MISSING_STATION_REASON, missingStationReason } from '../server/utils/diff/stationDocuments'
+import { MISSING_STATION_REASON, missingStationReason, textVersionsListed } from '../server/utils/diff/stationDocuments'
 import {
   DEFAULT_LAW_STATION_PAIR,
   LAW_STATION_LABEL,
@@ -192,6 +192,22 @@ describe('missingStationReason', () => {
     expect(missingStationReason('rv', true, null, null, false, 'staatsvertrag')).toMatch(/Die Vorlage ist ein Staatsvertrag/)
     // Without a linked Vorlage the treaty flag cannot apply.
     expect(missingStationReason('rv', false, null, null, false, 'staatsvertrag')).toBe(MISSING_STATION_REASON.rv)
+  })
+
+  // 7/A XXVII (19.12.2026): the record lists no versions of the text at all,
+  // and the law in the Bundesgesetzblatt differs from the Antrag. The
+  // committee's sentence denied a changed text nobody had looked for.
+  it('claims no committee\'s or plenary\'s text where the record lists no versions', () => {
+    for (const id of ['ausschuss', 'plenum'] as const) {
+      expect(missingStationReason(id, true, null, null, false, null, 'diesem Antrag')).toBe(
+        'Nicht veröffentlicht: Die Fassungen des Gesetzestexts nach Ausschuss und Nationalrat führt das Parlament zu diesem Antrag nicht. Ob der Ausschuss den Text geändert hat, steht in seinem Bericht.',
+      )
+      expect(missingStationReason(id, true)).toBe(MISSING_STATION_REASON[id])
+    }
+    expect(missingStationReason('bgbl', true, null, null, false, null, 'diesem Antrag')).toBe(MISSING_STATION_REASON.bgbl)
+    expect(textVersionsListed({ statements: { documents: null } })).toBe(false)
+    expect(textVersionsListed({})).toBe(false)
+    expect(textVersionsListed({ statements: { documents: [{ title: 'Gesetzestext (Arbeitsdokument ParlDion)', documents: [] }] } })).toBe(true)
   })
 
   it('leaves every other station as the table has it', () => {
