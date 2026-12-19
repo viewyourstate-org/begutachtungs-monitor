@@ -859,6 +859,8 @@ export interface OpenAntraege {
   promulgated: AntragRow[]
   decided: AntragRow[]
   bgblUnread: boolean
+  /** The day of the count behind the decided rows' line (`afterMovingMeasured`), for its credit. */
+  afterMovingMeasured: string | null
 }
 
 export function openAntraegeOf(r: AntraegeResponse): OpenAntraege {
@@ -869,6 +871,7 @@ export function openAntraegeOf(r: AntraegeResponse): OpenAntraege {
     promulgated: newestInGazette(r.items.filter((a) => a.state === 'promulgated'), (a) => a.bgbl?.number, ENACTED_KEPT),
     decided: r.items.filter((a) => a.state === 'decided'),
     bgblUnread: !!r.bgblUnread,
+    afterMovingMeasured: r.afterMovingMeasured ?? null,
   }
 }
 

@@ -4,7 +4,7 @@ import type { DraftStation, LandCode } from '#shared/types'
 import { LAND_NAME } from '#shared/utils/laender'
 import { earliestSpanDay, landtagParts, landtagValue, orderedRange, weekStartOf } from '#shared/utils/periodCalendar'
 import { formatDateDe, formatNumberDe, todayIso } from '#shared/utils/format'
-import { parliamentDocumentSource, risSource } from '#shared/utils/provenance'
+import { risSource } from '#shared/utils/provenance'
 import {
   type RouteFilter,
   FACETS_DE,
@@ -27,7 +27,7 @@ import {
   stationTabsFor,
 } from '~/utils/draftFilters'
 import { MOVER_FILTER_DE } from '~/utils/movers'
-import { AFTER_MOVING_DE } from '~/utils/afterMoving'
+import { AFTER_MOVING_DE, AFTER_MOVING_SOURCES } from '~/utils/afterMoving'
 import { cutKeeping } from '~/utils/pagedList'
 import { fullTextComplete } from '~/utils/fullTextHits'
 import { MAX_LIST_QUERY_CHARS } from '#shared/utils/queryParams'
@@ -403,7 +403,6 @@ function chooseSort(key: string) {
 /* The two sides the count „Gesetzestext seit der Einbringung" reads: each with its own
  * licence (`docs/decisions/comparison.md`, „Each side of a comparison
  * carries its own licence credit"). */
-const AFTER_MOVING_SOURCES = [parliamentDocumentSource('Gesetzestexte des Antrags, des Ausschusses und des Nationalrates', 'antrag'), risSource('Bundesgesetzblatt')]
 
 const list = useDraftList(filters, { bund, laender: chosenLaender })
 const {

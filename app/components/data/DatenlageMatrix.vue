@@ -157,23 +157,12 @@ const BAR = `block ${SUBGROUP_HEAD_TYPE} top-(--datenlage-head) text-left @[44re
  * margin (`DATENLAGE_ROW_SCROLL`): a fixed margin left half-cut marks of
  * the row above under a phone's strip and set a row's name against the
  * Anliegen's taller head (a first reader's test, 04.12.2026). */
-const root = ref<HTMLElement | null>(null)
 const head = ref<HTMLElement | null>(null)
-let headObserver: ResizeObserver | null = null
-onMounted(() => {
-  const measure = () => {
-    if (root.value && head.value) root.value.style.setProperty('--datenlage-head', `${head.value.getBoundingClientRect().height}px`)
-  }
-  measure()
-  if (typeof ResizeObserver === 'undefined' || !head.value) return
-  headObserver = new ResizeObserver(measure)
-  headObserver.observe(head.value)
-})
-onBeforeUnmount(() => headObserver?.disconnect())
+const headHeight = useElementHeight(head)
 </script>
 
 <template>
-  <div ref="root" class="@container">
+  <div class="@container" :style="headHeight ? { '--datenlage-head': `${headHeight}px` } : undefined">
     <DatenlageLegend :sheet="sheet" />
 
     <table :class="[TABLE, 'block @[44rem]:table @[44rem]:table-fixed']">
@@ -258,7 +247,9 @@ onBeforeUnmount(() => headObserver?.disconnect())
       </tbody>
 
       <tbody v-for="(group, gi) in groups" :key="group.key" class="block @[44rem]:table-row-group">
-        <tr class="block @[44rem]:table-row">
+        <!-- Below 44rem the bar's row sticks, not the cell: a block cell
+             cannot leave a row that holds only it. -->
+        <tr class="sticky top-(--datenlage-head) z-[5] block @[44rem]:static @[44rem]:table-row">
           <th :colspan="span" scope="rowgroup" :class="[BAR, group.note ? 'pt-4 pb-0.5' : 'border-b border-hairline pt-4 pb-2', gi > 0 && 'border-t border-hairline']">
             {{ group.label }}<span v-if="group.of" class="font-normal"> · {{ group.of }}</span>
           </th>

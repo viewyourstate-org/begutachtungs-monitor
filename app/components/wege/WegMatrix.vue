@@ -135,18 +135,9 @@ onMounted(() => {
 onBeforeUnmount(() => formObserver?.disconnect())
 
 /* The header's height, measured, for the subgroups' headings that stick
- * under it (`DatenlageMatrix`'s idiom). */
+ * under it (`useElementHeight`). */
 const thead = useTemplateRef<HTMLTableSectionElement>('thead')
-const headHeight = ref(0)
-let headObserver: ResizeObserver | undefined
-onMounted(() => {
-  const measure = () => { headHeight.value = thead.value?.getBoundingClientRect().height ?? 0 }
-  measure()
-  if (!thead.value || typeof ResizeObserver === 'undefined') return
-  headObserver = new ResizeObserver(measure)
-  headObserver.observe(thead.value)
-})
-onBeforeUnmount(() => headObserver?.disconnect())
+const headHeight = useElementHeight(thead)
 </script>
 
 <template>

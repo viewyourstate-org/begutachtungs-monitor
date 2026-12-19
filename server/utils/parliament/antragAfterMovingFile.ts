@@ -10,7 +10,17 @@ import type { AfterMoving, AfterMovingPeriod } from '#shared/utils/antragAfterMo
 
 export const ANTRAG_AFTER_MOVING: Readonly<Record<string, AfterMovingPeriod | undefined>> = afterMovingFile as Record<string, AfterMovingPeriod>
 
-/** The period's entry for one Antrag; undefined where the period or the Antrag is not in it. */
-export function afterMovingEntry(gp: string, inr: number): AfterMoving | undefined {
-  return ANTRAG_AFTER_MOVING[gp]?.antraege[String(inr)]
+/**
+ * The entry as the row may show it: none where the Antrag was promulgated
+ * after the file's day (branch review, 19.12.2026). The run then saw an
+ * earlier state — no later text, a count that stopped at the
+ * Plenarfassung, a gap of a station since passed — and the entry would
+ * keep saying it; without one the list says the Antrag is not counted yet
+ * (`afterMovingGapNotes`) until the next run.
+ */
+export function afterMovingEntryFor(gp: string, inr: number, promulgatedOn: string | null): AfterMoving | null {
+  const period = ANTRAG_AFTER_MOVING[gp]
+  const entry = period?.antraege[String(inr)]
+  if (!period || !entry) return null
+  return promulgatedOn && promulgatedOn > period.measured ? null : entry
 }

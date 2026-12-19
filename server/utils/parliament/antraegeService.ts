@@ -29,7 +29,7 @@ import { pickBgblIForItem } from '../ris/bgblVorlage'
 import { getBgblTeil1Year } from '../ris/bgblService'
 import type { BgblRecord } from '../ris/bgblJoin'
 import { BGBL_AUTH_FROM, yearsOfPeriod } from '../ris/skippedLaws'
-import { ANTRAG_AFTER_MOVING, afterMovingEntry } from './antragAfterMovingFile'
+import { ANTRAG_AFTER_MOVING, afterMovingEntryFor } from './antragAfterMovingFile'
 import { getAntragStatementCounts, type AntragStatementCounts } from './antragStatementCounts'
 import { antragRowOf, classifyAntrag, compareAntragRows, needsReading, readAntragDetail, type AntragReading } from './antraege'
 import { getAntraegeForGp, getCurrentGp, getGegenstand } from './drafts'
@@ -116,7 +116,7 @@ export async function getAntraege(gp: string): Promise<AntraegeResponse> {
       const view = antragRowOf(row, state, bgbl, reading, { count: statementCountOf(counted, row.inr), state: countState })
       // What became of the text after it was moved: the committed file's
       // entry, never computed here (a cold period is some 500 requests).
-      return state === 'decided' || state === 'promulgated' ? { ...view, afterMoving: afterMovingEntry(gp, row.inr) ?? null } : view
+      return state === 'decided' || state === 'promulgated' ? { ...view, afterMoving: afterMovingEntryFor(gp, row.inr, bgbl?.datum ?? null) } : view
     })
     .sort(compareAntragRows)
   // A period that ended before the Bundesgesetzblatt in RIS begins was

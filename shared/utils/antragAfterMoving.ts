@@ -20,7 +20,7 @@
  * 18.12.2026): a cold period is some 500 requests to Parliament and RIS,
  * too many for a request, and a closed period's numbers never move. An
  * Antrag decided after the file's day has no entry; the list says so
- * (`afterMovingGapDe`), and its own page compares live.
+ * (`afterMovingGapNotes`), and its own page compares live.
  *
  * WHAT IT CANNOT TELL. A count of new units says nothing about whether an
  * insertion is a new rule or a technical one

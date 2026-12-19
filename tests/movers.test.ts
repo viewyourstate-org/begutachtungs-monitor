@@ -186,7 +186,7 @@ describe('/bund: „Offene Anträge" (18.12.2026)', () => {
   const ready = <T>(data: T) => ({ state: 'ready' as const, data })
   const sources = (antraege: AntragRow[], vorlagen: OpenVorlage[], me: DraftSummary[] = []) => ({
     vorlagen: ready(vorlagenAtTabsOf({ items: vorlagen, unread: 0 })),
-    antraege: ready({ gp: 'XXVIII', items: antraege, notes: [], promulgated: [], decided: [], bgblUnread: false }),
+    antraege: ready({ gp: 'XXVIII', items: antraege, notes: [], promulgated: [], decided: [], bgblUnread: false, afterMovingMeasured: null }),
     me: [ready(meAtTabOf({ items: me, topicsAvailable: true })), ready(meAtTabOf({ items: [], topicsAvailable: true }))],
   })
 

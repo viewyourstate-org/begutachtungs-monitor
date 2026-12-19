@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { AFTER_MOVING_PERIODS, afterMovingClassOf, afterMovingOf, type AfterMovingOutcome } from '../shared/utils/antragAfterMoving'
-import { ANTRAG_AFTER_MOVING } from '../server/utils/parliament/antragAfterMovingFile'
+import { ANTRAG_AFTER_MOVING, afterMovingEntryFor } from '../server/utils/parliament/antragAfterMovingFile'
 import { AFTER_MOVING_PERIODS_DE, afterMovingGapNotes, afterMovingLineDe } from '../app/utils/afterMoving'
 import { periodsSpanDe } from '../app/utils/periodSpan'
 
@@ -84,6 +84,12 @@ describe('the row line', () => {
     expect(afterMovingLineDe({ ...f, inserted: 8, insertedBy: { ausschuss: 8, plenum: 0 }, changed: 0, removed: 0, unitsNow: 9, unitsMoved: 1 })).toBe('Gesetzestext seit der Einbringung: 1 → 9 Änderungsanweisungen; 8 neu im Ausschuss')
     expect(afterMovingLineDe({ ...f, inserted: 0, changed: 0, removed: 0, unitsNow: 1, unit: 'paragraph' })).toBe('Gesetzestext seit der Einbringung unverändert: 1 Paragraph')
   })
+  it('names the steps only where they add up to the new units (2180/A, 3776/A XXVII)', () => {
+    const f = { kind: 'compared' as const, to: 'bgbl' as const, unitsMoved: 2, unitsNow: 6, inserted: 4, changed: 0, editorial: 0, removed: 0, lawsDropped: 0, lawsAdded: 0, insertedBy: { ausschuss: 0, plenum: 3 }, unit: 'anweisung' as const }
+    expect(afterMovingLineDe(f)).toBe('Gesetzestext seit der Einbringung: 2 → 6 Änderungsanweisungen; 4 neu')
+    expect(afterMovingLineDe({ ...f, inserted: 6, insertedBy: { ausschuss: 2, plenum: 6 } })).toMatch(/; 6 neu$/)
+    expect(afterMovingLineDe({ ...f, insertedBy: { ausschuss: 0, plenum: 0 } })).toBe('Gesetzestext seit der Einbringung: 2 → 6 Änderungsanweisungen; 4 neu')
+  })
   it('says nothing about the text where there is no later one', () => {
     expect(afterMovingLineDe({ kind: 'noLaterText' })).toBeNull()
     expect(afterMovingLineDe(undefined)).toBeNull()
@@ -108,6 +114,17 @@ describe('afterMovingGapNotes', () => {
   })
   it('names a period the file does not hold', () => {
     expect(afterMovingGapNotes({ gp: 'XXV', afterMovingMeasured: null, items: [{ state: 'decided', afterMoving: null }] })[0]).toMatch(/^Nicht im Monitor: was seit der Einbringung am Gesetzestext der Initiativanträge der XXV\. GP/)
+  })
+})
+
+describe('afterMovingEntryFor', () => {
+  it('drops an entry the run made before the Antrag was promulgated', () => {
+    const [inr] = Object.keys(ANTRAG_AFTER_MOVING.XXVIII!.antraege)
+    const measured = ANTRAG_AFTER_MOVING.XXVIII!.measured
+    expect(afterMovingEntryFor('XXVIII', Number(inr), null)).not.toBeNull()
+    expect(afterMovingEntryFor('XXVIII', Number(inr), measured)).not.toBeNull()
+    expect(afterMovingEntryFor('XXVIII', Number(inr), '2099-01-01')).toBeNull()
+    expect(afterMovingEntryFor('XXV', 1, null)).toBeNull()
   })
 })
 

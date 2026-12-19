@@ -20,38 +20,46 @@ import type { AfterMoving, AfterMovingFilter } from '#shared/utils/antragAfterMo
 import { AFTER_MOVING_PERIODS, afterMovingClassOf } from '#shared/utils/antragAfterMoving'
 import { countLabelDe, formatDateDe } from '#shared/utils/format'
 import { gapDe, splitGap, type GapKind } from '#shared/utils/gaps'
+import { parliamentDocumentSource, risSource } from '#shared/utils/provenance'
 import { periodsSpanDe } from './periodSpan'
+
+const LABEL = 'Gesetzestext seit der Einbringung'
+/** The select's own texts, each saying its question (`FACETS_DE.begutachtung.select`'s grammar). */
+const SELECT = {
+  '': `${LABEL}: alle`,
+  neu: `${LABEL}: mit neuen Bestimmungen`,
+  geaendert: `${LABEL}: nur geändert`,
+  unveraendert: `${LABEL}: unverändert`,
+} as const satisfies Record<AfterMovingFilter, string>
+const { '': _all, ...CHIP } = SELECT
 
 export const AFTER_MOVING_DE = {
   /** The row's lead, and the select's question. */
-  lead: 'Gesetzestext seit der Einbringung',
-  label: 'Gesetzestext seit der Einbringung',
-  /** The select's own texts, each saying its question (`FACETS_DE.begutachtung.select`'s grammar). */
-  select: {
-    '': 'Gesetzestext seit der Einbringung: alle',
-    neu: 'Gesetzestext seit der Einbringung: mit neuen Bestimmungen',
-    geaendert: 'Gesetzestext seit der Einbringung: nur geändert',
-    unveraendert: 'Gesetzestext seit der Einbringung: unverändert',
-  } satisfies Record<AfterMovingFilter, string>,
-  /** The value named as a chip or in running text. */
-  chip: {
-    neu: 'Gesetzestext seit der Einbringung: mit neuen Bestimmungen',
-    geaendert: 'Gesetzestext seit der Einbringung: nur geändert',
-    unveraendert: 'Gesetzestext seit der Einbringung: unverändert',
-  } satisfies Record<Exclude<AfterMovingFilter, ''>, string>,
+  label: LABEL,
+  select: SELECT,
+  /** A chosen value named as a chip or in running text: the select's text. */
+  chip: CHIP satisfies Record<Exclude<AfterMovingFilter, ''>, string>,
 } as const
 
 function unitsDe(n: number, unit: 'anweisung' | 'paragraph'): string {
   return unit === 'anweisung' ? countLabelDe(n, 'Änderungsanweisung', 'Änderungsanweisungen') : countLabelDe(n, 'Paragraph', 'Paragraphen')
 }
 
-/** „121 neu (120 im Ausschuss, 1 im Nationalrat)", „8 neu im Ausschuss". */
+/**
+ * „121 neu (120 im Ausschuss, 1 im Nationalrat)", „8 neu im Ausschuss", or
+ * „4 neu" alone. Each step's number is what that step's own comparison
+ * inserted, and they need not add up to the whole way: a unit inserted in
+ * the committee and dropped later, one the Kundmachung carries beyond the
+ * Plenarfassung (2180/A XXVII: 4 new, 3 in the Nationalrat; 3776/A XXVII:
+ * 6 new, 2 and 6 by step). The steps are named only where they account for
+ * exactly the whole, so the parts never contradict the sum (branch review,
+ * 19.12.2026); the page's comparison shows each step.
+ */
 function insertedDe(f: Extract<AfterMoving, { kind: 'compared' }>): string {
   const { ausschuss, plenum } = f.insertedBy
-  const where = ausschuss && plenum
-    ? ` (${ausschuss} im Ausschuss, ${plenum} im Nationalrat)`
-    : ausschuss ? ' im Ausschuss' : plenum ? ' im Nationalrat' : ''
-  return `${f.inserted} neu${where}`
+  if (ausschuss + plenum !== f.inserted) return `${f.inserted} neu`
+  if (ausschuss && plenum) return `${f.inserted} neu (${ausschuss} im Ausschuss, ${plenum} im Nationalrat)`
+  return `${f.inserted} neu ${ausschuss ? 'im Ausschuss' : 'im Nationalrat'}`
 }
 
 /**
@@ -72,8 +80,8 @@ export function afterMovingLineDe(f: AfterMoving | null | undefined): string | n
     f.lawsDropped ? `${countLabelDe(f.lawsDropped, 'Gesetz', 'Gesetze')} des Antrags nicht mehr enthalten` : null,
     f.lawsAdded ? `${countLabelDe(f.lawsAdded, 'Gesetz', 'Gesetze')} hinzugekommen` : null,
   ].filter(Boolean)
-  if (!parts.length) return `${AFTER_MOVING_DE.lead} unverändert: ${unitsDe(f.unitsNow, f.unit)}`
-  return `${AFTER_MOVING_DE.lead}: ${f.unitsMoved} → ${unitsDe(f.unitsNow, f.unit)}; ${parts.join(', ')}`
+  if (!parts.length) return `${AFTER_MOVING_DE.label} unverändert: ${unitsDe(f.unitsNow, f.unit)}`
+  return `${AFTER_MOVING_DE.label}: ${f.unitsMoved} → ${unitsDe(f.unitsNow, f.unit)}; ${parts.join(', ')}`
 }
 
 /** Whether an Antrag's row stands under the chosen value; every row under „alle". */
@@ -122,6 +130,12 @@ export const TRAEGERRAKETEN_SOURCE = {
   label: 'Wie haben sich Gesetzesinitiativen in der XXVII. GP verändert?',
   href: 'https://www.parlament.gv.at/fachinfos/rlw/Wie-haben-sich-Gesetzesinitiativen-in-der-XXVII.-GP-veraendert/',
 } as const
+
+/**
+ * The count's sources, for the credit line under every section that shows
+ * the line: the list and the decided Anträge on `/bund`.
+ */
+export const AFTER_MOVING_SOURCES = [parliamentDocumentSource('Gesetzestexte des Antrags, des Ausschusses und des Nationalrates', 'antrag'), risSource('Bundesgesetzblatt')]
 
 /** The periods the file holds, as running text („die XXVI. bis XXVIII. GP"). */
 export const AFTER_MOVING_PERIODS_DE = periodsSpanDe(AFTER_MOVING_PERIODS)

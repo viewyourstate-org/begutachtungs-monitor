@@ -11,9 +11,9 @@
  * „Zuletzt Gesetz geworden" (its own section since 19.12.2026), every new
  * law whichever way it came, the first rows of the list's tab
  * „Bundesgesetzblatt" under „Gesetze" (`bundEnactedPreview`), and under
- * them the Initiativanträge decided and not yet promulgated; and „Was aus
- * den Entwürfen wurde" with „Wo am meisten mitgeredet wurde", the period's
- * drafts by Stellungnahmen with their outcomes. Words and rules:
+ * them the Initiativanträge decided and not yet promulgated; and „Wo am
+ * meisten mitgeredet wurde" (its own section since 19.12.2026), the
+ * period's drafts by Stellungnahmen with their outcomes. Words and rules:
  * `app/utils/levelPages.ts`.
  *
  * The rows are the lists' own (`EntryList` with its column line), as
@@ -33,9 +33,12 @@ import type {
 } from '#shared/types'
 import type { Ref } from 'vue'
 import { compareRowsByFrist, draftRows } from '#shared/utils/draftOrder'
+import { formatDateDe } from '#shared/utils/format'
 import { previousGp } from '#shared/utils/gp'
+import { antragRouteCitation } from '#shared/utils/motionPath'
 import { SITE_LEVEL_LABEL_DE } from '#shared/utils/levelPaths'
 import { useLateFetch } from '~/composables/useLateFetch'
+import { AFTER_MOVING_SOURCES } from '~/utils/afterMoving'
 import { halfState } from '~/utils/draftFilters'
 import { viewOfRow, type EntryView } from '~/utils/entryView'
 import {
@@ -121,6 +124,15 @@ const meAt = (station: ParlamentTab) => useLateFetch<MeAtTab, DraftsResponse>('/
 })
 const meRv = meAt('rv')
 const meParlament = meAt('parlament')
+/* The Anträge a draft at „Parlament" names, open or not (branch review,
+ * 19.12.2026): after the Bundesrat a draft's Stellungnahme closes, but the
+ * decided Antrag stays its row in the list, so it is no row of its own
+ * under „Im Nationalrat beschlossen" either. Only the citations are kept. */
+const namedAtParlament = useLateFetch<string[], DraftsResponse>('/api/drafts', () => ({ status: 'all', station: 'parlament' }), {
+  timeout: LEVEL_BUDGET_MS['/api/drafts'],
+  key: 'level-bund',
+  transform: (r) => r.items.map(antragRouteCitation).filter((c): c is string => c !== null),
+})
 const secondRound = useLateFetch<VorlagenAtTabs, DashboardSecondRound>('/api/dashboard/zweite-runde', () => ({}), {
   timeout: LEVEL_BUDGET_MS['/api/dashboard/zweite-runde'],
   key: 'level-bund',
@@ -257,8 +269,10 @@ const enactedFallback = computed(() => (fallbackWanted.value
 const enacted = computed(() => (enactedFallback.value && !enactedFallback.value.empty ? enactedFallback.value : enactedRunning.value))
 const enactedGp = computed(() => enacted.value.gp ?? currentGp.value)
 /* The decided Anträge of the running period, whatever the block falls back to. */
-const decided = computed(() => bundDecidedRows(source(antraege), [meRv, meParlament].flatMap((me) => me.data.value?.topics.named ?? [])))
+const decided = computed(() => bundDecidedRows(source(antraege), [...(meRv.data.value?.topics.named ?? []), ...(namedAtParlament.data.value ?? [])]))
 const decidedShown = computed(() => decided.value.rows)
+/* The count's day, where a shown row carries the line (`afterMovingLineDe`). */
+const decidedAsOf = computed(() => decidedShown.value.some((v) => v.afterMoving) ? antraege.data.value?.afterMovingMeasured ?? null : null)
 function retryEnacted() {
   for (const f of fallbackWanted.value ? [fallbackDrafts, fallbackLaws, fallbackAntraege] : [enactedDrafts, enactedLaws, antraege]) {
     if (f.error.value) f.refresh()
@@ -443,7 +457,7 @@ const rankedStands = computed(() => meState.value !== 'ready' || rankedShown.val
          section of its own, every new law whichever way it came, the first
          rows of the list's tab „Bundesgesetzblatt" under „Gesetze"
          (`bundEnactedPreview`). After the Anliegen, where a reader can take
-         part, and before „Was aus den Entwürfen wurde": what changes after
+         part, and before „Wo am meisten mitgeredet wurde": what changes after
          every plenary week stands above what spans the whole period. The
          link without a number: the block shows the newest, a number would
          be that of all of them. -->
@@ -483,6 +497,23 @@ const rankedStands = computed(() => meState.value !== 'ready' || rankedShown.val
           {{ ENACTED.decided.heading }}
         </ListHeader>
         <EntryList :entries="decidedShown" lead="Antrag" :heading-level="4" class="mt-3" />
+        <!-- The line's credit and Methode, as under the list (branch
+             review, 19.12.2026: CLAUDE.md, credit at the content), where a
+             shown row carries a count. -->
+        <SectionCredits
+          v-if="decidedAsOf"
+          :sources="AFTER_MOVING_SOURCES"
+          :marked="false"
+          own="Zählung"
+          :as-of="formatDateDe(decidedAsOf)"
+        >
+          <SourceItems :sources="AFTER_MOVING_SOURCES" />
+          <template #method>
+            <dl>
+              <MethodAfterMoving />
+            </dl>
+          </template>
+        </SectionCredits>
       </div>
     </section>
 

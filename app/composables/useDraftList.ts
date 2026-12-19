@@ -1134,8 +1134,13 @@ export function useDraftList(filters: DraftFilters, sources: {
       : null
     /* Under a value of „Gesetzestext seit der Einbringung", the decided Anträge the
      * file holds no comparison for (`afterMovingGapNotes`): they stand under
-     * no value, and are said rather than dropped in silence. */
-    const afterMoving = antraegeInView.value && appliedAfterMoving.value ? afterMovingGapNotes(antraegeOfPeriod.value) : []
+     * no value, and are said rather than dropped in silence. Counted among
+     * the Anträge the view holds under every other control, so the note
+     * never names rows the tab, search or Klub would not show anyway. */
+    const period = antraegeOfPeriod.value
+    const afterMoving = antraegeInView.value && appliedAfterMoving.value && period
+      ? afterMovingGapNotes({ gp: period.gp, afterMovingMeasured: period.afterMovingMeasured, items: anträge.filter((a) => moverAdmitsAntrag(appliedMovers.value, a)) })
+      : []
     return [...(antraegeInView.value ? antragGapNotes(antraegeData.value) : []), ...(ohne ? [ohne] : []), ...(unread ? [unread] : []), ...afterMoving]
   })
 

@@ -130,25 +130,14 @@ const columns = computed(() => !props.entries.length || props.entries.some((e) =
 /* The groups' headings stick under the column header (19.12.2026,
  * maintainer): past the first screen of „Meiste Stellungnahmen" the group
  * a row stands in was out of sight, as the columns' names were before the
- * header stuck. The header's height, measured (`DatenlageMatrix`'s idiom):
+ * header stuck. The header's height, measured (`useElementHeight`):
  * it is hidden on the phone, where the heading sticks to the top. */
 const grouped = computed(() => props.entries.some((e) => e.groupStart))
 /* `--group-head`: the heading's height, which every row adds to its scroll
  * margin (`EntryItem`), so a row reached by Tab or an anchor is never
  * hidden under it (WCAG 2.2 2.4.11). */
-const head = ref<{ $el: HTMLElement } | null>(null)
-const headHeight = ref(0)
-let headObserver: ResizeObserver | null = null
-function measureHead() {
-  headHeight.value = head.value?.$el?.getBoundingClientRect?.().height ?? 0
-}
-onMounted(() => {
-  measureHead()
-  if (typeof ResizeObserver === 'undefined' || !head.value?.$el) return
-  headObserver = new ResizeObserver(measureHead)
-  headObserver.observe(head.value.$el)
-})
-onBeforeUnmount(() => headObserver?.disconnect())
+const head = ref<{ $el?: unknown } | null>(null)
+const headHeight = useElementHeight(head)
 </script>
 
 <template>

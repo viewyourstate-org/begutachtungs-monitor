@@ -379,9 +379,9 @@ filters and spans, the homepage and the site search. What an entry holds, and th
   out where there is none, and only Initiativanträge,
   since a committee's motion is a row only while open or once
   promulgated. It is a section of its own, no longer under „Was aus den
-  Entwürfen wurde", since most of its rows are no draft's. „Was aus den
-  Entwürfen wurde" keeps „Wo am meisten mitgeredet wurde", the period's
-  drafts by Stellungnahmen, each
+  Entwürfen wurde", since most of its rows are no draft's; that section
+  went the same day, and „Wo am meisten mitgeredet wurde" is a section
+  of its own (`ui.md`), the period's drafts by Stellungnahmen, each
   with what became of it (ordered by participation, never by outcome; the
   outcomes come late and a row whose Gegenstand was not read carries no
   chip). What changes after every plenary week stands above what spans the

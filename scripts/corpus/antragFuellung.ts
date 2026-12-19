@@ -570,7 +570,10 @@ if (write) {
   const file = join('shared', 'data', 'antrag-nach-einbringung.json')
   const all = JSON.parse(await readFile(file, 'utf8')) as Record<string, { measured: string; antraege: Record<string, AfterMoving> }>
   const decided = rows.filter((r) => r.state === 'decided' || r.state === 'promulgated')
-  const failed = decided.filter((r) => r.fact === null)
+  // A record that could not be read leaves its state unknown (`unread`):
+  // whether it was decided is not known, so it is named among the failed
+  // rather than left out in silence.
+  const failed = [...decided.filter((r) => r.fact === null), ...rows.filter((r) => r.state === 'unread')]
   const antraege: Record<string, AfterMoving> = {}
   for (const r of decided) if (r.fact) antraege[String(r.inr)] = r.fact
   all[gp] = { measured: today, antraege }
