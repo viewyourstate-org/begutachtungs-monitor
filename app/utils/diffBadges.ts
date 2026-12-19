@@ -107,6 +107,15 @@ export interface DiffBadgeCount {
 export const UNCHECKED_PILL = 'inline-flex items-center rounded-full bg-page px-2 py-0.5 text-xs font-medium tabular-nums text-ink-muted outline-[1.5px] outline-dotted -outline-offset-[1.5px] outline-ink-muted/70'
 
 /**
+ * „N von M gelesen" in a group's header (19.12.2026, `DiffGroup`): the
+ * reader's own marks counted, no change and no state of the check. The
+ * quiet ring of „unverändert", because nothing is missing and nothing is
+ * asked of the reader; it stands apart from the counts at the row's end,
+ * and its words say what it counts.
+ */
+export const READ_PILL = 'inline-flex items-center rounded-full bg-surface px-2 py-0.5 text-xs font-medium tabular-nums text-ink-muted ring-1 ring-inset ring-hairline'
+
+/**
  * What one § is, from the pills of its rows — so a group header can count
  * §§ instead of rows (02.10.2026).
  *

@@ -247,9 +247,17 @@ export const HOUSE_RULES: readonly HouseRule[] = [
     // Browser storage too: /datenschutz says the site sets no cookie and
     // keeps nothing in the browser. Until 10.12.2026 the one exception was
     // `quellen`, the homepage's choice of Länder, which went with its chips.
+    // Since 19.12.2026 the one exception is the „Gelesen" marks at the §§
+    // of a comparison (maintainer's decision), in exactly one file.
     pattern: /useCookie\s*[<(]|setCookie\s*\(|document\.cookie|['"]set-cookie['"]|\blocalStorage\b|\bsessionStorage\b|\bindexedDB\b/i,
     files: SOURCE,
     codeOnly: true,
+    except: [
+      {
+        path: 'app/utils/readMarks.ts',
+        why: 'The „Gelesen" marks a reader sets at a § themselves, kept only in their own browser and never sent; strictly necessary for the function the reader asked for (maintainer, 19.12.2026).',
+      },
+    ],
     enforced: true,
     why: 'The site sets no cookie and keeps nothing in the browser; anything changes /datenschutz (CLAUDE.md, „Legal").',
   },

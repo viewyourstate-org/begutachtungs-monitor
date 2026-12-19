@@ -30,7 +30,8 @@
  * the Stellungnahmen. Where an open group starts is marked by the bold law
  * name, the chevron and the hairline under the header.
  */
-import { BADGE_CLASS, PILL_CLASS, UNCHECKED_PILL, type DiffBadgeCount } from '~/utils/diffBadges'
+import { BADGE_CLASS, PILL_CLASS, READ_PILL, UNCHECKED_PILL, type DiffBadgeCount } from '~/utils/diffBadges'
+import { READ_MARKS_DE } from '~/utils/readMarks'
 
 const props = defineProps<{
   /** The law or Artikel this group collects; empty where the annex names none. */
@@ -57,6 +58,14 @@ const props = defineProps<{
    * the legend's counts (30.10.2026). In the colour of „neu".
    */
   tag?: string
+  /**
+   * The reader's „Gelesen" marks among the group's §§ (19.12.2026,
+   * `DiffUnitFold`): `read` of `readTotal`, every § the group holds,
+   * those behind „weitere anzeigen" included. Said only where one is
+   * read. Not a control and no definition: the words say it.
+   */
+  read?: number
+  readTotal?: number
 }>()
 
 const emit = defineEmits<{
@@ -234,6 +243,11 @@ async function showMore(event: MouseEvent) {
              confirmed word for word — nothing is missing either. -->
         <span v-if="unconfirmed" :class="UNCHECKED_PILL">
           {{ unconfirmed }} nicht bestätigt
+        </span>
+        <!-- The reader's own progress, not the comparison's: at the row's
+             end, apart from the counts (19.12.2026). -->
+        <span v-if="read && readTotal" class="ml-auto" :class="READ_PILL">
+          {{ READ_MARKS_DE.count(read, readTotal) }}
         </span>
       </span>
     </button>

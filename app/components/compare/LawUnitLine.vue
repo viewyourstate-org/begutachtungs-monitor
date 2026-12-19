@@ -10,13 +10,17 @@
  * below: legible, but a law of 83 §§ gave the eye nothing to scan by.
  *
  * Size and spacing come from the caller, whose row also holds „Zitieren".
+ *
+ * `as="span"` inside the fold button of a comparison's § (`DiffUnitFold`,
+ * 19.12.2026): a button holds phrasing content only, and a <p> there is
+ * invalid HTML.
  */
-defineProps<{ name?: string | null }>()
+defineProps<{ name?: string | null; as?: 'p' | 'span' }>()
 </script>
 
 <template>
-  <p class="flex min-w-0 flex-wrap items-baseline gap-x-2 gap-y-1 font-semibold text-ink">
+  <component :is="as ?? 'p'" class="flex min-w-0 flex-wrap items-baseline gap-x-2 gap-y-1 font-semibold text-ink">
     <span v-if="$slots.default"><slot /></span>
     <span v-if="name" class="min-w-0">{{ name }}</span>
-  </p>
+  </component>
 </template>

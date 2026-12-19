@@ -19,7 +19,8 @@ import type { AnnexWithheldCause, RisConsultationKind, ConsolidatedTextResponse,
 import { UNTITLED_TEXT_DE } from '#shared/utils/risConsultations'
 import { mixedPublishers, parliamentDocumentSource, PUBLISHER_NAME_DE, risSource, type SourceEntry } from '#shared/utils/provenance'
 import { UNCHECKED_PILL, badgeCounts, badgeLabels } from '~/utils/diffBadges'
-import { annexBadge, annexParas, groupAnnexRows, placeAtParagraphs, type AnnexPara, type PlacedLesefassung } from '~/utils/annexGroups'
+import { annexBadge, annexParaBadge, annexParaText, annexParas, groupAnnexRows, placeAtParagraphs, type AnnexPara, type PlacedLesefassung } from '~/utils/annexGroups'
+import { readFingerprint } from '~/utils/readMarks'
 import { enactedHaystack, newLawGroups } from '~/utils/newLawGroups'
 import { layoutNotes } from '~/utils/layoutNotes'
 import { annexParagraphCiteDe, citeLineDe } from '#shared/utils/citations'
@@ -32,6 +33,7 @@ import {
   annexElisionLead,
   annexFrontMatterGroupNote,
   annexFrontMatterNotes,
+  annexLeadRowsDe,
   annexRowUncheckedNote,
   annexUncheckedNote,
   annexWithheldBlame,
@@ -227,6 +229,8 @@ function noticeTakesLesefassung(p: AnnexPara, cause: AnnexWithheldCause | null):
  * way through. The diff section at least lets its pills lead the way.
  */
 const { query, hiddenKinds, folding, toggleGroup, groupOpen, showAll, limitFor } = useDiffFilters()
+/* The fold and „Gelesen" at each § (`useUnitFolds`, `DiffUnitFold`). */
+const folds = useUnitFolds(folding)
 
 /**
  * Both columns, the designation and the law are searchable — as one
@@ -279,12 +283,55 @@ const grouped = computed(() => {
 const groups = computed(() => grouped.value.groups)
 const kindCounts = computed(() => grouped.value.kindCounts)
 
-/** One block per Paragraph, its Absätze beneath it (`annexParas`). */
+/**
+ * What a „Gelesen" mark is keyed by (`app/utils/readMarks.ts`): this
+ * draft's annex (its API address names the draft, not the host), the law,
+ * the §, and the text the § shows (`annexParaText`), so a mark lapses when
+ * the text does. Built once per response over the whole annex, unsearched
+ * and uncut, so neither the search nor „weitere anzeigen" changes a §'s
+ * fingerprint, and the group's count takes the §§ behind the cut too.
+ * A § that recurs in a law is keyed „§ 5.#2" (`AnnexPara.key`); while a
+ * search hides the first, the second takes the plain key and, until the
+ * search ends, the first one's mark.
+ */
+const paraPrints = computed(() => {
+  const byPara = new Map<string, string>()
+  const byGroup = new Map<string, string[]>()
+  if (!data.value?.available) return { byPara, byGroup }
+  const all = groupAnnexRows(data.value.rows, { matches: null, hidden: [] })
+  for (const g of all.groups) {
+    const fps: string[] = []
+    for (const p of annexParas(g, { limit: Number.POSITIVE_INFINITY, folding: true, placed: placed.value.byRow }).paras) {
+      const fp = readFingerprint(['annex', base.value, g.key, p.key, ...annexParaText(p)])
+      byPara.set(paraFoldKey(g.key, p.key), fp)
+      fps.push(fp)
+    }
+    byGroup.set(g.key, fps)
+  }
+  return { byPara, byGroup }
+})
+function paraFoldKey(group: string, para: string): string {
+  return `${group}\u0000${para}`
+}
+function readOf(group: string): { read: number; total: number } {
+  const fps = paraPrints.value.byGroup.get(group) ?? []
+  return { read: folds.readCount(fps), total: fps.length }
+}
+/** What the § is called, for the checkbox's name; the lead rows by our words. */
+function paraSubject(p: AnnexPara): string {
+  return [p.gld, p.heading].filter(Boolean).join(' ') || annexLeadRowsDe(p.unit)
+}
+
+/**
+ * One block per Paragraph, its Absätze beneath it (`annexParas`). Each
+ * carries its „Zitieren" and closed pill computed: one call per §, not
+ * several, since the blocks re-render on every keystroke of the search.
+ */
 const renderedGroups = computed(() =>
-  groups.value.map((g) => ({
-    ...g,
-    ...annexParas(g, { limit: limitFor(g.key), folding: folding.value, placed: placed.value.byRow }),
-  })),
+  groups.value.map((g) => {
+    const { paras, hidden } = annexParas(g, { limit: limitFor(g.key), folding: folding.value, placed: placed.value.byRow })
+    return { ...g, hidden, paras: paras.map((p) => ({ ...p, cite: paraCite(g, p), badge: annexParaBadge(p) })) }
+  }),
 )
 
 /**
@@ -487,34 +534,48 @@ function withheldReason(cause: AnnexWithheldCause | null, unit: UnitKind): strin
           :unchecked-note="annexUncheckedNote([...g.uncheckedReasons], g.uncheckedWithoutReason)"
           :open="groupOpen(g.key)"
           :more="g.hidden"
+          :read="readOf(g.key).read"
+          :read-total="readOf(g.key).total"
           @toggle="toggleGroup(g.key)"
           @more="showAll(g.key)"
         >
           <p v-if="doubtfulLaws.has(g.key)" class="border-b border-hairline px-4 py-2.5 text-sm text-ink-secondary">{{ doubtfulGroupNote }}</p>
           <GapNote v-if="frontMatterLaws.has(g.key)" :text="annexFrontMatterGroupNote(placed.unitOf(g.key))" class="border-b border-hairline px-4 py-2.5 text-sm text-ink-secondary" />
-          <section v-for="p in g.paras" :key="p.key" class="border-b border-hairline px-4 py-3 last:border-b-0">
+          <DiffUnitFold
+            v-for="p in g.paras"
+            :key="p.key"
+            as="section"
+            :fold-key="paraFoldKey(g.key, p.key)"
+            :fingerprint="paraPrints.byPara.get(paraFoldKey(g.key, p.key)) ?? ''"
+            :subject="paraSubject(p)"
+            :badge="p.badge"
+            :badge-label="p.badge ? BADGE_LABEL[p.badge] : ''"
+          >
             <!-- The paragraph as law prints it: designation and title on one
                  line, once, above its Absätze — and no rule between the two,
                  because the line belongs to what follows it rather than
                  heading a band of its own. LawDiffSection sets a unit's
                  designation and name the same way. -->
-            <!-- „Zitieren" at the row's right edge, as at a unit of the §
-                 comparison (`LawDiffSection`). -->
-            <div v-if="p.gld || p.heading" class="mb-1 flex items-start gap-x-3 text-sm">
-              <LawUnitLine :name="p.heading">
+            <!-- The whole § folds (19.12.2026), its Begründung and
+                 Lesefassung with it, so a § without a designation or a
+                 heading needs a line too: the rows before a law's first §,
+                 named in our words and in the secondary ink
+                 (`annexLeadRowsDe`), never as a designation. -->
+            <template #line>
+              <LawUnitLine v-if="p.gld || p.heading" as="span" :name="p.heading">
                 <!-- A § the draft renumbers says so where its number stands: the
                      right column's text opens with the new one, which read as an
                      inserted word and nothing more (26.10.2026). The arrow is for
                      the eye; a screen reader hears „wird zu". -->
                 <template v-if="p.gld" #default>{{ p.gld }}<template v-if="p.renumberedTo"><span aria-hidden="true">&nbsp;→ </span><span class="sr-only"> wird zu </span>{{ p.renumberedTo }}</template></template>
               </LawUnitLine>
-              <!-- One call per §, not three: the blocks re-render on every keystroke of the search. -->
-              <template v-for="c in [paraCite(g, p)]" :key="c?.text ?? ''">
-                <span v-if="c" class="ml-auto flex h-5 shrink-0 items-center">
-                  <CiteButton :text="c.text" :subject="c.subject" />
-                </span>
-              </template>
-            </div>
+              <span v-else class="text-ink-secondary">{{ annexLeadRowsDe(p.unit) }}</span>
+            </template>
+            <!-- „Zitieren" at the row's right edge, as at a unit of the §
+                 comparison (`LawDiffSection`). -->
+            <template v-if="p.cite" #cite>
+              <CiteButton :text="p.cite.text" :subject="p.cite.subject" />
+            </template>
 
             <!-- Why this change — the Besonderer Teil's passage on this very
                  Paragraph.
@@ -660,7 +721,7 @@ function withheldReason(cause: AnnexWithheldCause | null, unit: UnitKind): strin
                 {{ laterAmendmentLine(l.lesefassung, p.lesefassungen.length > 1 ? l.designation : null, p.unit) }}
               </p>
             </template>
-          </section>
+          </DiffUnitFold>
           <!-- The §§ of this law no block took, once the group is shown
                whole: a list at the foot of a group that is cut off would
                stand above the button that shows the rest. -->

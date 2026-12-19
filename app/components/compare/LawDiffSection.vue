@@ -32,6 +32,7 @@ import { layoutNotes, unitLayoutNotes } from '~/utils/layoutNotes'
 import { displayId, extraHeading, renumberedFrom, unitName } from '#shared/utils/unitName'
 import { droppedLawsNote, mergedLawsNote, outsideDraftNote } from '~/utils/lawPackage'
 import { lawDiffCredits } from '~/utils/lawDiffCredits'
+import { readFingerprint } from '~/utils/readMarks'
 import { reasoningComparisonNote, reasoningGapNote } from '~/utils/reasoningNotes'
 import {
   LEGACY_PARLIAMENT_ANCHOR,
@@ -334,6 +335,38 @@ function badgeOf(u: LawDiffUnit): DiffBadge {
  * total the per-law pills do not.
  */
 const { query, hiddenKinds, folding, toggleGroup, groupOpen, showAll, limitFor } = useDiffFilters()
+/* The fold and „Gelesen" at each changed unit (`useUnitFolds`, `DiffUnitFold`). */
+const folds = useUnitFolds(folding)
+
+/**
+ * What a „Gelesen" mark is keyed by (`app/utils/readMarks.ts`): this
+ * comparison — the draft, or the page's own API base, and the pair — the
+ * unit, and both texts it shows, so a mark lapses when the text does.
+ * Per response, over every unit, so neither the search nor the cut of a
+ * long group changes a unit's fingerprint.
+ */
+const unitPrints = computed(() => {
+  const out = new Map<LawDiffUnit, string>()
+  if (!data.value?.available) return out
+  const comparison = ['lawdiff', props.apiBase ?? '', props.gp, String(props.inr), pair.from, pair.to]
+  for (const u of data.value.units) out.set(u, readFingerprint([...comparison, diffUnitKey(u), u.fromText, u.toText]))
+  return out
+})
+
+/** The §§ a group folds, per law: every change, as the default view shows them (`DiffGroup`'s „N von M gelesen"). */
+const readPrintsByGroup = computed(() => {
+  const out = new Map<string, string[]>()
+  for (const [u, fp] of unitPrints.value) {
+    if (badgeOf(u) === 'unchanged') continue
+    const key = u.article ?? ''
+    out.set(key, [...(out.get(key) ?? []), fp])
+  }
+  return out
+})
+function readOf(article: string): { read: number; total: number } {
+  const fps = readPrintsByGroup.value.get(article) ?? []
+  return { read: folds.readCount(fps), total: fps.length }
+}
 
 /**
  * The identity of a rendered block, for `v-for`.
@@ -448,7 +481,7 @@ interface UnitView {
 
 type Block =
   /** `split`: this unit reads better as two columns (`readsSideBySide`). */
-  | ({ kind: 'unit'; from: LawDiffSegment[]; to: LawDiffSegment[]; split: boolean; reasoning: ReasoningDiffEntry | null; gap: string | null; cite: { text: string; subject: string } | null } & UnitView)
+  | ({ kind: 'unit'; from: LawDiffSegment[]; to: LawDiffSegment[]; split: boolean; reasoning: ReasoningDiffEntry | null; gap: string | null; cite: { text: string; subject: string } | null; fingerprint: string; subject: string } & UnitView)
   | { kind: 'context'; units: UnitView[] }
 
 function viewOf(u: LawDiffUnit): UnitView {
@@ -479,14 +512,17 @@ function blocksOf(units: readonly LawDiffUnit[], article: string): { blocks: Blo
       continue
     }
     flush()
+    const view = viewOf(u)
     blocks.push({
       kind: 'unit',
-      ...viewOf(u),
+      ...view,
       ...splitSegments(u.segments, u.fromText, u.toText),
       split: readsSideBySide(u.segments),
       reasoning: reasoningOf(u),
       gap: gapOf(u),
       cite: unitCite(u),
+      fingerprint: unitPrints.value.get(u) ?? '',
+      subject: [displayId(u.id), view.label || view.extra].filter(Boolean).join(' '),
     })
     shown++
   }
@@ -623,6 +659,8 @@ const objectionNote = computed(() => (props.changedAfterObjection ? OBJECTION_ST
               :badges="badgeCounts(g.counts, BADGE_LABEL)"
               :open="groupOpen(g.article)"
               :more="g.hidden"
+              :read="readOf(g.article).read"
+              :read-total="readOf(g.article).total"
               @toggle="toggleGroup(g.article)"
               @more="showAll(g.article)"
             >
@@ -651,26 +689,33 @@ const objectionNote = computed(() => (props.changedAfterObjection ? OBJECTION_ST
                   </div>
                 </details>
 
-                <div v-else class="border-b border-hairline px-4 py-3 last:border-b-0">
+                <DiffUnitFold
+                  v-else
+                  :fold-key="diffUnitKey(b.unit)"
+                  :fingerprint="b.fingerprint"
+                  :subject="b.subject"
+                  :badge="badgeOf(b.unit)"
+                  :badge-label="BADGE_LABEL[badgeOf(b.unit)]"
+                >
                   <!-- Designation and name on a line of their own, above the
                        badge. Beside it they had to share one line with the
                        status, so "geändert Z 4 Geheimhaltung" read as a single
                        token — and the Textgegenüberstellung, where a § heads
                        several Absätze, cannot put them there at all. One shape
                        for both sections: what this is, then how it changed. -->
+                  <template #line>
+                    <LawUnitLine as="span" :name="b.label || b.extra">
+                      <!-- The arrow is for the eye; a screen reader hears „wird zu". -->
+                      <template v-if="movedFrom(b.unit)">{{ movedFrom(b.unit) }}<span aria-hidden="true">&nbsp;→ </span><span class="sr-only"> wird zu </span></template>{{ displayId(b.unit.id) }}
+                    </LawUnitLine>
+                  </template>
                   <!-- „Zitieren" at the row's right edge, in every comparison
                        the same spot (`unitCite`): centred on the first line
                        (`h-5`, the line of `text-sm`) and kept there when the
                        name wraps; its overhang (`CiteButton`) adds no height. -->
-                  <div class="mb-1 flex items-start gap-x-3 text-sm">
-                    <LawUnitLine :name="b.label || b.extra">
-                      <!-- The arrow is for the eye; a screen reader hears „wird zu". -->
-                      <template v-if="movedFrom(b.unit)">{{ movedFrom(b.unit) }}<span aria-hidden="true">&nbsp;→ </span><span class="sr-only"> wird zu </span></template>{{ displayId(b.unit.id) }}
-                    </LawUnitLine>
-                    <span v-if="b.cite" class="ml-auto flex h-5 shrink-0 items-center">
-                      <CiteButton :text="b.cite.text" :subject="b.cite.subject" />
-                    </span>
-                  </div>
+                  <template v-if="b.cite" #cite>
+                    <CiteButton :text="b.cite.text" :subject="b.cite.subject" />
+                  </template>
                   <DiffBody
                     :badge="badgeOf(b.unit)"
                     :label="BADGE_LABEL[badgeOf(b.unit)]"
@@ -771,7 +816,7 @@ const objectionNote = computed(() => (props.changedAfterObjection ? OBJECTION_ST
                          chevron — there is nothing to open (14.11.2026). -->
                     <GapNote v-else-if="b.gap" class="mt-2 text-xs text-ink-secondary" :text="b.gap" />
                   </DiffBody>
-                </div>
+                </DiffUnitFold>
               </template>
             </DiffGroup>
             <NoMatches :found="visibleUnits.length > 0" />

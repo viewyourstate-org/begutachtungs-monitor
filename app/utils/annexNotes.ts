@@ -265,3 +265,13 @@ const doubtfulCause = (readFrom: ReadFrom) =>
 export function annexDoubtfulGroupNote(readFrom: ReadFrom): string {
   return `Auffällig viele Stellen dieses Gesetzes weichen vom geltenden Text ab – ${doubtfulCause(readFrom)}.`
 }
+
+/**
+ * The header of the rows an annex prints before a law's first designation
+ * (19.12.2026, `DiffUnitFold`): every § block folds, so this one needs a
+ * line to fold by too. Our words, not the law's, so they stand in the
+ * secondary ink: „Vor dem ersten Paragraphen".
+ */
+export function annexLeadRowsDe(unit: UnitKind): string {
+  return `Vor dem ersten ${UNIT_WORD_DE[unit].oblique}`
+}

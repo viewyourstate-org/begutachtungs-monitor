@@ -467,6 +467,36 @@ export function annexParas(g: AnnexGroup, { limit, folding, placed }: AnnexParaO
 }
 
 /**
+ * The text a § block shows, for its „Gelesen" mark (19.12.2026,
+ * `app/utils/readMarks.ts`): designation, heading, both columns of every
+ * row, and how many changes were withheld, so a mark lapses when any of it
+ * changes. Taken from the unsearched block, so a search does not change it.
+ */
+export function annexParaText(p: AnnexPara): string[] {
+  const out: string[] = [p.gld ?? '', p.heading ?? '']
+  for (const b of p.blocks) {
+    if (b.kind === 'row') out.push(b.row.current, b.row.proposed)
+    else if (b.kind === 'context') for (const r of b.rows) out.push(r.current, r.proposed)
+    else out.push(`withheld:${b.count}`)
+  }
+  return out
+}
+
+/**
+ * The pill a closed § shows (`DiffUnitFold`): its rows' pills as one, by the
+ * rule the group header counts §§ with (`paragraphBadge`); none where no row
+ * of it is shown, a § withheld whole.
+ */
+export function annexParaBadge(p: AnnexPara): DiffBadge | null {
+  const badges = new Set<DiffBadge>()
+  for (const b of p.blocks) {
+    if (b.kind === 'row') badges.add(annexBadge(b.row))
+    else if (b.kind === 'context') badges.add('unchanged')
+  }
+  return badges.size ? paragraphBadge(badges) : null
+}
+
+/**
  * Where everything the page knows about a § goes — ONE pass over the whole
  * annex, before any search or legend (26.10.2026).
  *

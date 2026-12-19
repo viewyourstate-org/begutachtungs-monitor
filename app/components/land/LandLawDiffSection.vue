@@ -19,6 +19,7 @@ import { unitList } from '~/utils/lesefassung'
 import { citeLineDe, dividedText, landTextCiteDe, lawUnitCiteDe } from '#shared/utils/citations'
 import { NO_WORD_DIFF_DE, readsSideBySide, splitSegments } from '~/utils/diffSides'
 import { unitLayoutNotes } from '~/utils/layoutNotes'
+import { readFingerprint } from '~/utils/readMarks'
 import { landUncheckedMarks, landUncheckedNote } from '~/utils/landUnchecked'
 import ListBox from '~/components/ui/ListBox.vue'
 import LandRepealedLaws from '~/components/land/LandRepealedLaws.vue'
@@ -209,8 +210,34 @@ function badgeOf(u: LawDiffUnit): DiffBadge {
 }
 
 const { query, hiddenKinds, folding, toggleGroup, groupOpen, showAll, limitFor } = useDiffFilters()
+/* The fold and „Gelesen" at each changed unit, as at the Bund's (`useUnitFolds`, `DiffUnitFold`). */
+const folds = useUnitFolds(folding)
 
 const units = computed(() => (data.value?.available ? data.value.units : []))
+
+/* What a „Gelesen" mark is keyed by, as at the Bund's (`LawDiffSection`,
+   `app/utils/readMarks.ts`): the Land's draft and the pair, the unit, and
+   both its texts. Per response over every unit, so neither the search nor
+   the cut changes it; the group's count takes the changes alone, as the
+   default view folds them. */
+const unitPrints = computed(() => {
+  const out = new Map<LawDiffUnit, string>()
+  for (const u of units.value) out.set(u, readFingerprint(['land', props.land, props.number, props.from, props.to, diffUnitKey(u), u.fromText, u.toText]))
+  return out
+})
+const readPrintsByGroup = computed(() => {
+  const out = new Map<string, string[]>()
+  for (const [u, fp] of unitPrints.value) {
+    if (badgeOf(u) === 'unchanged') continue
+    const key = u.article ?? ''
+    out.set(key, [...(out.get(key) ?? []), fp])
+  }
+  return out
+})
+function readOf(article: string): { read: number; total: number } {
+  const fps = readPrintsByGroup.value.get(article) ?? []
+  return { read: folds.readCount(fps), total: fps.length }
+}
 const haystacks = computed(() =>
   units.value.map((u) => [u.id, u.fromId, u.heading, u.article, u.fromText, u.toText].filter(Boolean).join('\n').toLowerCase()))
 const searched = computed(() => {
@@ -230,7 +257,7 @@ interface UnitView { unit: LawDiffUnit; label: string | null }
    reason): the template asked for the Begründung up to five times a row, on
    every keystroke of the search. */
 type Block =
-  | ({ kind: 'unit'; from: LawDiffSegment[]; to: LawDiffSegment[]; split: boolean; reasoning: ReasoningDiffEntry | null; gap: string | null; reasons: ReturnType<typeof reasonsFor>; cite: { text: string; subject: string } | null; unchecked: boolean; uncheckedNote: string | null } & UnitView)
+  | ({ kind: 'unit'; from: LawDiffSegment[]; to: LawDiffSegment[]; split: boolean; reasoning: ReasoningDiffEntry | null; gap: string | null; reasons: ReturnType<typeof reasonsFor>; cite: { text: string; subject: string } | null; unchecked: boolean; uncheckedNote: string | null; fingerprint: string; subject: string } & UnitView)
   | { kind: 'context'; units: UnitView[] }
 
 const viewOf = (u: LawDiffUnit): UnitView => ({ unit: u, label: unitName(u, null, diffUnitKey(u)) ?? extraHeading(u) })
@@ -373,9 +400,12 @@ const groups = computed(() => {
       }
       flush()
       const mark = uncheckedMarks.value.get(diffUnitKey(u))
+      const view = viewOf(u)
       blocks.push({
         kind: 'unit',
-        ...viewOf(u),
+        ...view,
+        fingerprint: unitPrints.value.get(u) ?? '',
+        subject: [displayId(u.id), view.label].filter(Boolean).join(' '),
         ...splitSegments(u.segments, u.fromText, u.toText),
         split: readsSideBySide(u.segments),
         reasoning: reasoningOf(u),
@@ -472,6 +502,8 @@ const hasUnits = computed(() => units.value.length > 0)
           :unchecked-note="g.uncheckedNote"
           :open="groupOpen(g.article)"
           :more="g.hidden"
+          :read="readOf(g.article).read"
+          :read-total="readOf(g.article).total"
           @toggle="toggleGroup(g.article)"
           @more="showAll(g.article)"
         >
@@ -512,19 +544,26 @@ const hasUnits = computed(() => units.value.length > 0)
                 <GapNote v-for="note in unitLayoutNotes(b.units.map((u) => u.unit))" :key="note" class="text-xs" :text="note" />
               </div>
             </details>
-            <div v-else class="border-b border-hairline px-4 py-3 last:border-b-0">
-              <!-- „Zitieren" at the row's right edge, as at the Bund's (`LawDiffSection`). -->
-              <div class="mb-1 flex items-start gap-x-3 text-sm">
-                <LawUnitLine :name="b.label">
+            <DiffUnitFold
+              v-else
+              :fold-key="diffUnitKey(b.unit)"
+              :fingerprint="b.fingerprint"
+              :subject="b.subject"
+              :badge="badgeOf(b.unit)"
+              :badge-label="BADGE_LABEL[badgeOf(b.unit)]"
+            >
+              <template #line>
+                <LawUnitLine as="span" :name="b.label">
                   <!-- A § the later text numbers otherwise says so where its number
                        stands, as the Bund's Beilage does: the arrow is for the eye,
                        a screen reader hears „wird zu". -->
                   <template v-if="movedFrom(b.unit)">{{ movedFrom(b.unit) }}<span aria-hidden="true">&nbsp;→ </span><span class="sr-only"> wird zu </span></template>{{ displayId(b.unit.id) }}<template v-if="inForceNumber(b.unit)">&nbsp;{{ IN_FORCE_MARK }}</template>
                 </LawUnitLine>
-                <span v-if="b.cite" class="ml-auto flex h-5 shrink-0 items-center">
-                  <CiteButton :text="b.cite.text" :subject="b.cite.subject" />
-                </span>
-              </div>
+              </template>
+              <!-- „Zitieren" at the row's right edge, as at the Bund's (`LawDiffSection`). -->
+              <template v-if="b.cite" #cite>
+                <CiteButton :text="b.cite.text" :subject="b.cite.subject" />
+              </template>
               <!-- The Land's reasoning, where the question arises: under the
                    §'s own line, in ink, indented and without a gutter — the
                    ministry's disclosure on the Bund's page, same shape. -->
@@ -591,7 +630,7 @@ const hasUnits = computed(() => units.value.length > 0)
                      place and size, as at the Bund's (`LawDiffSection`). -->
                 <GapNote v-else-if="b.gap" class="mt-2 text-xs text-ink-secondary" :text="b.gap" />
               </DiffBody>
-            </div>
+            </DiffUnitFold>
           </template>
         </DiffGroup>
         <LandRepealedLaws :laws="repealedLaws" />
