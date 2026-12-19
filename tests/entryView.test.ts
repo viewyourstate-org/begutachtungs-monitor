@@ -87,12 +87,11 @@ function vorlage(overrides: Partial<OpenVorlage> = {}): OpenVorlage {
 
 describe('Zone 3 — Stellungnahmen', () => {
   it('gives a Ministerialentwurf its count, and 0 is a real count', () => {
-    expect(viewOfDraft(draft()).participation).toEqual({ kind: 'count', count: 846, one: 'Stellungnahme in der Begutachtung', many: 'Stellungnahmen in der Begutachtung' })
+    expect(viewOfDraft(draft()).participation).toEqual({ kind: 'count', count: 846, whose: 'in der Begutachtung' })
     expect(viewOfDraft(draft({ statementCount: 0 })).participation).toEqual({
       kind: 'count',
       count: 0,
-      one: 'Stellungnahme in der Begutachtung',
-      many: 'Stellungnahmen in der Begutachtung',
+      whose: 'in der Begutachtung',
     })
   })
 
@@ -112,8 +111,7 @@ describe('Zone 3 — Stellungnahmen', () => {
     expect(viewOfVorlage(vorlage({ statementCount: 0 })).participation).toEqual({
       kind: 'count',
       count: 0,
-      one: 'Stellungnahme an den Nationalrat',
-      many: 'Stellungnahmen an den Nationalrat',
+      whose: 'an den Nationalrat',
     })
   })
 })

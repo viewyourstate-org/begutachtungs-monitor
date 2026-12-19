@@ -135,7 +135,7 @@ const externalHost = computed(() => {
     :is="linkComponent"
     v-bind="linkProps"
     :class="{ 'hover:bg-hover': isLink }"
-    class="group/entry flex flex-col gap-3 p-4 sm:flex-row sm:items-start sm:gap-4 md:min-h-target md:scroll-mt-12 md:items-center md:py-3"
+    class="group/entry flex flex-col gap-3 p-4 sm:flex-row sm:items-start sm:gap-4 scroll-mt-(--group-head,0px) md:min-h-target md:scroll-mt-[calc(3rem+var(--group-head,0px))] md:items-center md:py-3"
   >
     <div class="flex min-w-0 flex-1 flex-col gap-1">
       <!-- ZONE 1 — the title, WHOLE, in both densities. No `truncate`, no
@@ -392,6 +392,7 @@ const externalHost = computed(() => {
           <span class="font-normal text-ink-secondary md:sr-only">{{
             entry.participation.count === 1 ? (entry.participation.one ?? 'Stellungnahme') : (entry.participation.many ?? 'Stellungnahmen')
           }}</span>
+          <span v-if="entry.participation.whose" class="sr-only"> {{ entry.participation.whose }}</span>
         </p>
         <!-- No digit, on purpose. These records carry no count and never
              will: Stellungnahmen go to the Ministerium, Parliament never

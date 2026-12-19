@@ -58,7 +58,8 @@
  * All copy is in `app/utils/wege.ts`.
  */
 import { WEGE_COPY, type WegCell, type WegMatrix, wegCellHref, wegCellLabel, wegCellLinkName, wegCellLinkRest, wegHeaderLabel, wegRowAnchor, wegStationLabel } from '~/utils/wege'
-import { WEG_MARK_CLASS, WEG_MARK_GLYPH, WEG_SUBSECTION_HEAD } from '~/utils/wegeMarks'
+import { WEG_MARK_CLASS, WEG_MARK_GLYPH } from '~/utils/wegeMarks'
+import { SUBGROUP_HEAD } from '~/utils/subgroupHead'
 
 defineProps<{
   matrix: WegMatrix
@@ -170,7 +171,7 @@ onBeforeUnmount(() => formObserver?.disconnect())
            under the sticky row. -->
       <tbody v-for="block in matrix.blocks" :key="block.key" :class="ROW_SCROLL">
         <tr v-if="block.label">
-          <th :colspan="matrix.stations.length + 1" scope="rowgroup" :class="WEG_SUBSECTION_HEAD">
+          <th :colspan="matrix.stations.length + 1" scope="rowgroup" :class="[SUBGROUP_HEAD, 'text-left']">
             {{ block.label }}
           </th>
         </tr>
@@ -234,7 +235,7 @@ onBeforeUnmount(() => formObserver?.disconnect())
          header here, so nothing sticks. -->
     <div class="@[50rem]:hidden">
       <template v-for="block in matrix.blocks" :key="block.key">
-        <component :is="`h${blockHeading}`" v-if="block.label" :class="WEG_SUBSECTION_HEAD">
+        <component :is="`h${blockHeading}`" v-if="block.label" :class="SUBGROUP_HEAD">
           {{ block.label }}
         </component>
         <ul class="divide-y divide-hairline border-b border-hairline last:border-b-0">

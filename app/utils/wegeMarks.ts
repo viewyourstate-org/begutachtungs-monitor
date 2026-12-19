@@ -43,10 +43,3 @@ export const WEG_MARK_CLASS: Record<WegCell, string> = {
 }
 
 export const WEG_MARK_GLYPH: Record<WegCell, string> = { durch: '', stellungnahme: '', 'stellungnahme-teils': '', teils: '', entfaellt: '–' }
-
-/* A subgroup's heading inside a table's box (07.12.2026, `WEG_SECTIONS`):
- * quiet, on the rows' white, the start of the rows under it in the
- * secondary ink; the hairline under it ties it to them. In the rows'
- * typeface (`font-sans`), as a `th` in the table and as an h3 or h4 on the
- * rails. */
-export const WEG_SUBSECTION_HEAD = 'border-b border-hairline px-4 pt-4 pb-2 text-left font-sans text-sm font-medium text-ink-secondary'

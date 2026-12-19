@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import type { EntryRow } from '~/utils/entryView'
 import type { ListBoxStatus } from '~/utils/listState'
+import { SUBGROUP_HEAD } from '~/utils/subgroupHead'
 
 /**
  * A list of entries, two densities, one column header — every list on the
@@ -125,6 +126,29 @@ defineEmits<{ 'update:sort': [key: string]; retry: [] }>()
 
 /* Rows without a Stand bring no columns, and then no header stands over them. */
 const columns = computed(() => !props.entries.length || props.entries.some((e) => e.state))
+
+/* The groups' headings stick under the column header (19.12.2026,
+ * maintainer): past the first screen of „Meiste Stellungnahmen" the group
+ * a row stands in was out of sight, as the columns' names were before the
+ * header stuck. The header's height, measured (`DatenlageMatrix`'s idiom):
+ * it is hidden on the phone, where the heading sticks to the top. */
+const grouped = computed(() => props.entries.some((e) => e.groupStart))
+/* `--group-head`: the heading's height, which every row adds to its scroll
+ * margin (`EntryItem`), so a row reached by Tab or an anchor is never
+ * hidden under it (WCAG 2.2 2.4.11). */
+const head = ref<{ $el: HTMLElement } | null>(null)
+const headHeight = ref(0)
+let headObserver: ResizeObserver | null = null
+function measureHead() {
+  headHeight.value = head.value?.$el?.getBoundingClientRect?.().height ?? 0
+}
+onMounted(() => {
+  measureHead()
+  if (typeof ResizeObserver === 'undefined' || !head.value?.$el) return
+  headObserver = new ResizeObserver(measureHead)
+  headObserver.observe(head.value.$el)
+})
+onBeforeUnmount(() => headObserver?.disconnect())
 </script>
 
 <template>
@@ -146,7 +170,7 @@ const columns = computed(() => !props.entries.length || props.entries.some((e) =
     <!-- With `sortable`, `aria-hidden` moves from the row to its plain
          labels: the sort buttons are the one part a screen reader must
          reach (`SortHeader`). Sticky inside its own sheet (`ColumnHeader`). -->
-    <ColumnHeader v-if="columns && (entries.length || $slots.state || state)" :sortable="!!sortable" class="gap-4 md:flex">
+    <ColumnHeader v-if="columns && (entries.length || $slots.state || state)" ref="head" :sortable="!!sortable" class="gap-4 md:flex">
       <ColumnLabel :label="lead ?? 'Entwurf'" class="min-w-0 flex-1" />
       <ColumnLabel
         v-if="secondColumn"
@@ -198,6 +222,7 @@ const columns = computed(() => !props.entries.length || props.entries.some((e) =
         :is="ordered ? 'ol' : 'ul'"
         v-else
         class="stale-fade divide-y divide-hairline"
+        :style="grouped ? { '--column-head': `${headHeight}px`, '--group-head': '2.75rem' } : undefined"
         :data-stale="stale || undefined"
         :aria-busy="stale || undefined"
       >
@@ -207,10 +232,10 @@ const columns = computed(() => !props.entries.length || props.entries.some((e) =
         <template v-for="entry in entries" :key="entry.key">
           <!-- A group's heading where the order has groups (19.12.2026,
                `withStatementGroups`): a list item of its own, so the rows
-               keep their keys and the paging counts rows; small and muted
-               like the column header, whose question it answers for the
-               rows below it. -->
-          <li v-if="entry.groupStart" class="bg-page px-4 pt-4 pb-2 text-xs font-medium uppercase tracking-wide text-ink-muted">
+               keep their keys and the paging counts rows; the one look of
+               an in-between heading (`SUBGROUP_HEAD`), stuck under the
+               column header until the next group's pushes it out. -->
+          <li v-if="entry.groupStart" :class="SUBGROUP_HEAD" class="sticky top-(--column-head) z-[5] -my-px">
             {{ entry.groupStart }}
           </li>
           <li :data-entry-key="entry.key">

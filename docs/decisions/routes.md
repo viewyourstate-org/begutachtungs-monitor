@@ -178,7 +178,7 @@ not yet followed, or the EU cycle, starts there.
   others, with no word that calls it the rule. The full name (`label`)
   stays for screen readers, which do not announce a rowgroup header
   reliably, and for the blue marks' link names (`WegRowName`). The
-  heading is quiet (`WEG_SUBSECTION_HEAD`), and on the rails one heading
+  heading is quiet (`SUBGROUP_HEAD`, the lists' too since 19.12.2026), and on the rails one heading
   level below what stands above the box (`wegBlockHeadingLevel`). A subgroup
   keeps its heading even with one row: without it the row read as part of
   the subgroup above. Rejected: parallel labels in one flat list

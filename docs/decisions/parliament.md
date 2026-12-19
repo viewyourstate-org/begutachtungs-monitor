@@ -501,11 +501,12 @@ areas: `docs/decisions.md`.
   Stellungnahmen of their Begutachtung first, then the Vorlagen and
   Anträge by their Stellungnahmen to the Nationalrat, never one order
   across both — two procedures whose numbers say different things.
-  Every count says whose it is (`STATEMENTS_UNIT_DE`: „Stellungnahmen in
-  der Begutachtung", „… an den Nationalrat", visible on the phone's card,
-  read aloud on the desktop's row; no word under the desktop's number:
-  „an den Nationalrat" stood there for a day and went, the group's
-  heading says it, maintainer 19.12.2026). Under „Meiste Stellungnahmen" each group
+  Seen, the count says „Stellungnahmen" only, on the phone as in the
+  desktop's column; the group's heading says whose (maintainer,
+  19.12.2026: „an den Nationalrat" under the number and the full unit on
+  the phone's card stood for a day and went). Heard, the words follow the
+  number (`STATEMENTS_WHOSE_DE`: „in der Begutachtung", „an den
+  Nationalrat"). Under „Meiste Stellungnahmen" each group
   is headed where it starts — „Stellungnahmen in der Begutachtung", „…
   an den Nationalrat", „Ohne gezählte Stellungnahmen"
   (`withStatementGroups`) — so the order explains itself; the two notes
