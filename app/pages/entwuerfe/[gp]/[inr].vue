@@ -645,7 +645,7 @@ const ministryLinks = computed(() => {
           <NewLawSection :gp="data.gp" :inr="data.inr" />
         </PageSubsection>
         <PageSubsection v-else id="gegenueberstellung" heading="Was ändert der Entwurf?">
-          <TextComparisonSection :gp="data.gp" :inr="data.inr" :cite-as="draftCitationDe(data.citation, data.gp)" />
+          <TextComparisonSection anchor="gegenueberstellung" :gp="data.gp" :inr="data.inr" :cite-as="draftCitationDe(data.citation, data.gp)" />
         </PageSubsection>
 
         <PageSubsection id="erlaeuterungen" heading="Was das Ministerium begründet">

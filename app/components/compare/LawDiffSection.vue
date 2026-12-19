@@ -33,6 +33,8 @@ import { displayId, extraHeading, renumberedFrom, unitName } from '#shared/utils
 import { droppedLawsNote, mergedLawsNote, outsideDraftNote } from '~/utils/lawPackage'
 import { lawDiffCredits } from '~/utils/lawDiffCredits'
 import { readFingerprint } from '~/utils/readMarks'
+import { unitAnchorIds } from '~/utils/unitAnchors'
+import type { UnitAnchorTarget } from '~/composables/useUnitAnchors'
 import { reasoningComparisonNote, reasoningGapNote } from '~/utils/reasoningNotes'
 import {
   LEGACY_PARLIAMENT_ANCHOR,
@@ -334,7 +336,7 @@ function badgeOf(u: LawDiffUnit): DiffBadge {
  * default — suppression is one press, and the legend prints the overall
  * total the per-law pills do not.
  */
-const { query, hiddenKinds, folding, toggleGroup, groupOpen, showAll, limitFor } = useDiffFilters()
+const { query, hiddenKinds, folding, toggleGroup, openGroup, groupOpen, showAll, limitFor } = useDiffFilters()
 /* The fold and „Gelesen" at each changed unit (`useUnitFolds`, `DiffUnitFold`). */
 const folds = useUnitFolds(folding)
 
@@ -351,6 +353,32 @@ const unitPrints = computed(() => {
   const comparison = ['lawdiff', props.apiBase ?? '', props.gp, String(props.inr), pair.from, pair.to]
   for (const u of data.value.units) out.set(u, readFingerprint([...comparison, diffUnitKey(u), u.fromText, u.toText]))
   return out
+})
+
+/**
+ * Each unit's id, the target of its `#` link (`unitAnchors.ts`): this
+ * section's anchor, the law, the unit as printed. Per response over every
+ * unit, as the fingerprints, so neither the search nor the cut changes one.
+ */
+const unitAnchors = computed(() => {
+  const out = new Map<LawDiffUnit, string>()
+  const units = data.value?.available ? data.value.units : []
+  const ids = unitAnchorIds(anchorId, units.map((u) => ({ group: u.article ?? '', unit: displayId(u.id) })))
+  units.forEach((u, i) => out.set(u, ids[i]!))
+  return out
+})
+/* A link to one of them loads, opens and finds it (`useUnitAnchors`). */
+useUnitAnchors({
+  anchor: anchorId,
+  targets: () => {
+    const out = new Map<string, UnitAnchorTarget>()
+    for (const [u, id] of unitAnchors.value) out.set(id, { group: u.article ?? '', foldKey: diffUnitKey(u) })
+    return out
+  },
+  load: enable,
+  openGroup,
+  showAll,
+  reveal: folds.reveal,
 })
 
 /** The §§ a group folds, per law: every change, as the default view shows them (`DiffGroup`'s „N von M gelesen"). */
@@ -694,6 +722,7 @@ const objectionNote = computed(() => (props.changedAfterObjection ? OBJECTION_ST
                   :fold-key="diffUnitKey(b.unit)"
                   :fingerprint="b.fingerprint"
                   :subject="b.subject"
+                  :anchor="unitAnchors.get(b.unit)"
                   :badge="badgeOf(b.unit)"
                   :badge-label="BADGE_LABEL[badgeOf(b.unit)]"
                 >
@@ -702,13 +731,14 @@ const objectionNote = computed(() => (props.changedAfterObjection ? OBJECTION_ST
                        status, so "geändert Z 4 Geheimhaltung" read as a single
                        token — and the Textgegenüberstellung, where a § heads
                        several Absätze, cannot put them there at all. One shape
-                       for both sections: what this is, then how it changed. -->
-                  <template #line>
-                    <LawUnitLine as="span" :name="b.label || b.extra">
-                      <!-- The arrow is for the eye; a screen reader hears „wird zu". -->
-                      <template v-if="movedFrom(b.unit)">{{ movedFrom(b.unit) }}<span aria-hidden="true">&nbsp;→ </span><span class="sr-only"> wird zu </span></template>{{ displayId(b.unit.id) }}
-                    </LawUnitLine>
+                       for both sections: what this is, then how it changed.
+                       Set as `LawUnitLine` sets them, dark and semibold, by
+                       `DiffUnitFold`, which puts its `#` link between. -->
+                  <template #designation>
+                    <!-- The arrow is for the eye; a screen reader hears „wird zu". -->
+                    <template v-if="movedFrom(b.unit)">{{ movedFrom(b.unit) }}<span aria-hidden="true">&nbsp;→ </span><span class="sr-only"> wird zu </span></template>{{ displayId(b.unit.id) }}
                   </template>
+                  <template v-if="b.label || b.extra" #name>{{ b.label || b.extra }}</template>
                   <!-- „Zitieren" at the row's right edge, in every comparison
                        the same spot (`unitCite`): centred on the first line
                        (`h-5`, the line of `text-sm`) and kept there when the

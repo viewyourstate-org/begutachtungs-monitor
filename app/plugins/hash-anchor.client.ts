@@ -12,6 +12,9 @@
  * the anchor back to the top — until the reader does anything (wheel, touch,
  * key, pointer), or after ten seconds. Their own scrolling always wins: the
  * plugin holds a position nobody has chosen yet, never one somebody left.
+ * (The hold itself is `holdInView` in `anchorHold.ts` since 19.12.2026,
+ * shared with a § of a comparison, which can arrive after the ten seconds:
+ * `useUnitAnchors`.)
  *
  * The anchor is looked up again on each pass, not once: a component may
  * rewrite the hash while the page settles (`LawDiffSection` sends a link from
@@ -44,9 +47,8 @@
  * (`hashAnchor`).
  */
 import { hashAnchor } from '~/utils/hashAnchor'
+import { holdInView, trackReaderInput } from '~/utils/anchorHold'
 
-const SETTLE_MS = 10_000
-const USER_INPUT = ['wheel', 'touchstart', 'keydown', 'pointerdown'] as const
 const DEEP_LINK = '[data-deep-link]'
 
 function anchor(): HTMLElement | null {
@@ -59,19 +61,13 @@ function holdAnchor() {
   const restored = Boolean((history.state as { scroll?: unknown } | null)?.scroll) || navigation?.type === 'back_forward' || navigation?.type === 'reload'
   if (!location.hash && (restored || !document.querySelector(DEEP_LINK))) return
   const options: ScrollIntoViewOptions = location.hash ? { block: 'start' } : { block: 'start', behavior: 'instant' }
-  const keep = () => anchor()?.scrollIntoView(options)
-  const observer = new ResizeObserver(keep)
-  const stop = () => {
-    observer.disconnect()
-    clearTimeout(timer)
-    for (const type of USER_INPUT) removeEventListener(type, stop, true)
-  }
-  const timer = setTimeout(stop, SETTLE_MS)
-  for (const type of USER_INPUT) addEventListener(type, stop, { capture: true, passive: true, once: true })
-  observer.observe(document.body)
+  holdInView(anchor, options)
 }
 
 export default defineNuxtPlugin((nuxtApp) => {
+  // From the start, so a target that arrives after the hold's window knows
+  // whether the reader has moved since (`anchorHold.ts`).
+  trackReaderInput()
   // Once: the first load is the only one the browser scrolled for itself.
   let done = false
   nuxtApp.hook('app:suspense:resolve', () => {

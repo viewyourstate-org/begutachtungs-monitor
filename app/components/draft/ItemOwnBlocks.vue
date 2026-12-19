@@ -56,6 +56,7 @@ defineProps<{
        Antrag to cite it by. -->
   <PageSubsection v-if="showsAnnex" id="gegenueberstellung" heading="Was ändert der Entwurf?">
     <TextComparisonSection
+      anchor="gegenueberstellung"
       :gp="item.gp"
       :inr="item.inr"
       :api-base="apiBase"

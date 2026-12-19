@@ -6,8 +6,12 @@
  * component, so the three stay identical. Modelled on a GitHub review:
  *
  *   - the header is a button that folds the § — „do I want to see this
- *     now?" — chevron, designation and name, `aria-expanded`. Transient
+ *     now?" — chevron and designation, `aria-expanded`. Transient
  *     (`useUnitFolds`): a reload shows the default again;
+ *   - a `#` link to the § right after its designation (`AnchorLink`, the
+ *     chapter heads' idiom; `unitAnchors.ts` for the id), so a reader can
+ *     send one § to someone; a link to it lands on it open
+ *     (`useUnitAnchors`);
  *   - „Gelesen", a checkbox — „have I read this?" Ticking closes the §,
  *     and the mark stays in the reader's browser (`app/utils/readMarks.ts`);
  *     a read § starts closed, and opening it keeps the mark.
@@ -22,10 +26,47 @@
  * toggle. The header is the toggle button and its neighbours, as in
  * `DiffGroup`.
  *
- * CLOSED, the row stays one line that still says something: the
- * designation, the change's pill as `DiffBody` prints it, and the box. So a
- * list of closed §§ still shows where the changes are. Open, the pill
- * stands where it always stood, in the body.
+ * CLOSED, the row still says something: the designation, the name, the
+ * change's pill as `DiffBody` prints it, and the box. So a list of closed
+ * §§ still shows where the changes are. Open, the pill stands where it
+ * always stood, in the body.
+ *
+ * THE HEADER ON A NARROW ROW (19.12.2026, maintainer): the controls keep
+ * line 1 — chevron, designation, `#`, then „Zitieren" and „Gelesen" at the
+ * right — and the name takes line 2 at full width, past the chevron, with
+ * the closed pill after it. Beside the two controls a name had 161 px at a
+ * 390 px phone and ran to seven lines („§ 53b Ermittlung der förderbaren
+ * Betreuungszeiten …", Salzburg LGBl. 31/2026); on line 2 it has 300 px
+ * and three. A row without a name keeps one line while open; closed, its
+ * pill takes line 2 too: at a phone the controls (179 px), the chevron and
+ * designation (63 px for „§ 53b") and the `#` (36 px) leave some 50 px of
+ * the row's 324, too few for a pill.
+ *
+ * From a row of 36rem on (the row's content box, a container query, not
+ * the window's: the row sits in a column whose width the window does not
+ * tell) the name stands in line 1 between the `#` and the controls, as
+ * before. At 36rem it keeps about 300 px there beside „§ 53b", 265 beside
+ * „Z 50 → Z 57": some 35 to 40 characters a line, two lines for the
+ * longest names measured. Narrower, line 1 leaves it under 200 px and the
+ * long names run to four lines and more. A desktop row is 734 px.
+ *
+ * THE NAME OUTSIDE THE BUTTON, and still part of it. The `#` link stands
+ * between designation and name, and nothing interactive may stand inside a
+ * button, so the button holds chevron and designation, and its accessible
+ * name is both and the name (`aria-labelledby`). Its target is the whole
+ * header: the button's `::after` covers it, the stretched-link idiom
+ * (`DoorRow`, `EuRail`), so a press on the name folds the § with no script
+ * and no second control; the `#` and the controls stand above it
+ * (`relative`). The overlay also draws the hover ground — over its hit
+ * area, rounded, bled out by 8 px, the disclosure's grammar (`Disclosure`)
+ * — and the focus ring (`focus-ring-off` on the button itself). Its height
+ * at a one-line row is the target height: 36 px for a fine pointer, 44 px
+ * for a coarse one, reaching the row's hairlines.
+ *
+ * THE ID is on the row, its scroll margin the height of a group's stuck
+ * header (`DiffGroup`: the target height, 44 px for a finger, 36 for a
+ * mouse): the header sticks above its §§ while open, and a § the address
+ * lands on stands right under it, not behind it.
  *
  * THE BODY STAYS IN THE PAGE when closed, as `hidden="until-found"`: the
  * browser's find-in-page (Chrome, Edge, newer Firefox) still finds its
@@ -41,6 +82,7 @@
  */
 import { BADGE_CLASS, PILL_CLASS, type DiffBadge } from '~/utils/diffBadges'
 import { READ_MARKS_DE } from '~/utils/readMarks'
+import { UNIT_LINK_DE } from '~/utils/unitAnchors'
 import { UNIT_FOLDS } from '~/composables/useUnitFolds'
 
 const props = withDefaults(
@@ -49,21 +91,30 @@ const props = withDefaults(
     foldKey: string
     /** The unit as shown, with its text, for the mark (`readFingerprint`). */
     fingerprint: string
-    /** What the unit is called, for the checkbox's accessible name: „§ 6 Erweiterte Gefahrenerforschung". */
+    /** What the unit is called, for the checkbox's and the link's accessible names: „§ 6 Erweiterte Gefahrenerforschung". */
     subject: string
+    /** The row's id, which its `#` link names (`unitAnchorIds`); none, no link. */
+    anchor?: string | null
     /** The pill the closed row shows; none where the § prints no change of its own. */
     badge?: DiffBadge | null
     badgeLabel?: string
     as?: 'div' | 'section'
   }>(),
-  { badge: null, badgeLabel: '', as: 'div' },
+  { badge: null, badgeLabel: '', as: 'div', anchor: null },
 )
 
 const folds = inject(UNIT_FOLDS)!
+const slots = useSlots()
 const bodyId = useId()
+const designationId = useId()
+const nameId = useId()
 
 const open = computed(() => folds.isOpen(props.foldKey, props.fingerprint))
 const read = computed(() => folds.isRead(props.fingerprint))
+/** Line 2 on a narrow row: the name, and the pill while closed. */
+const pillShown = computed(() => !open.value && !!props.badge)
+const nameLine = computed(() => !!slots.name || pillShown.value)
+const labelledBy = computed(() => [slots.designation && designationId, nameLine.value && nameId].filter(Boolean).join(' ') || undefined)
 
 function onRead(event: Event) {
   folds.setRead(props.foldKey, props.fingerprint, (event.target as HTMLInputElement).checked)
@@ -71,19 +122,28 @@ function onRead(event: Event) {
 </script>
 
 <template>
-  <component :is="as" class="border-b border-hairline px-4 py-3 last:border-b-0">
-    <!-- Every control centred on the first line (`h-5`, the line of
-         `text-sm`) and kept there when the name wraps; each overhangs the
-         row by `-my-2`, the `tap-target` move, so the target height adds
-         nothing to a closed row. -->
-    <div class="flex items-start gap-x-3 text-sm" :class="open && 'mb-1'">
-      <!-- The disclosure's hover grammar (`Disclosure`): ground over its
-           hit area, rounded, bled out with -mx. -->
+  <component :is="as" :id="anchor ?? undefined" class="@container/unit scroll-mt-11 border-b border-hairline px-4 py-3 last:border-b-0 pointer-fine:scroll-mt-9">
+    <!-- Four columns: the button, the `#` of a unit without a name, the name
+         with its `#` (empty on a narrow row,
+         where it is the spring that pushes the controls right), the
+         controls. The name moves to its own row below 36rem. Every control
+         is centred on the first line (`h-5`, the line of `text-sm`) and
+         kept there when the name wraps; each overhangs by `-my-2`, the
+         `tap-target` move, so its target height adds nothing to a row. The
+         button too: every button is the target's height (`main.css`,
+         unlayered, so no utility lowers it), and without the overhang line
+         1 stood 44 px tall; it overhangs by its whole surplus (12 px a side
+         for a finger, 8 for a mouse), so line 1 is the 20 px of its text. -->
+    <div
+      class="group/anchor relative grid grid-cols-[minmax(0,max-content)_auto_minmax(0,1fr)_auto] items-start gap-y-1 text-sm"
+      :class="open && 'mb-1'"
+    >
       <button
         type="button"
-        class="-mx-2 -my-2 flex min-h-target min-w-0 flex-1 items-start gap-2 rounded px-2 py-2 text-left hover:bg-hover"
+        class="focus-ring-off col-start-1 row-start-1 -my-3 flex min-w-0 items-start gap-2 py-3 text-left pointer-fine:-my-2 pointer-fine:py-2 after:absolute after:-inset-x-2 after:-inset-y-3 after:rounded hover:after:bg-hover focus-visible:after:outline-2 focus-visible:after:outline-offset-2 focus-visible:after:outline-accent pointer-fine:after:-inset-y-2"
         :aria-expanded="open"
         :aria-controls="bodyId"
+        :aria-labelledby="labelledBy"
         @click="folds.toggle(foldKey, fingerprint)"
       >
         <UIcon
@@ -92,20 +152,47 @@ function onRead(event: Event) {
           :class="{ 'rotate-180': open }"
           aria-hidden="true"
         />
-        <span class="flex min-w-0 flex-wrap items-baseline gap-x-2 gap-y-1">
-          <slot name="line" />
-          <span v-if="!open && badge" :class="[PILL_CLASS, BADGE_CLASS[badge]]">{{ badgeLabel }}</span>
-        </span>
+        <span v-if="$slots.designation" :id="designationId" class="min-w-0 font-semibold text-ink"><slot name="designation" /></span>
       </button>
-      <span v-if="$slots.cite" class="flex h-5 shrink-0 items-center">
-        <slot name="cite" />
+      <!-- The `#` stands after the name, as at a chapter head
+           (`SectionHeading`); only a unit without a name keeps it here,
+           after its designation. After the designation on every row, the
+           slot it keeps while hidden left a gap of 30 px between „§ 19a"
+           and its name on a wide row (maintainer, 19.12.2026). `-mx-1`: the
+           target overhangs into the gaps on either side, so the slot is 8 px
+           narrower than its target. -->
+      <span v-if="anchor && !nameLine" class="relative col-start-2 row-start-1 -mx-1 flex h-5 items-center">
+        <AnchorLink :anchor="anchor" :aria-label="UNIT_LINK_DE.label(subject)" class="-my-2 min-h-target min-w-11 items-center pointer-fine:min-w-9" />
       </span>
-      <!-- A native checkbox, drawn as the site's other on/off controls are:
-           a box, ticked when on, both icons one width (`ToggleChip`,
-           `DiffToolbar`). Ink, never blue: selection is ink. The input is
-           visually hidden and keeps its semantics; its focus ring is drawn
-           on the label, which is the visible control. -->
-      <span class="flex h-5 shrink-0 items-center">
+      <!-- `pl-6`: past the chevron (16 px and its 8 px gap), under the
+           designation. `w-0 min-w-full` on line 2: an item spanning every
+           column hands its width to the `auto` ones, and a long name
+           widened the `#`'s column and broke the designation („Z 50 → Z"
+           over „57"); so it asks for no width and takes the row's. -->
+      <span
+        v-if="nameLine"
+        :id="nameId"
+        class="col-span-full row-start-2 block w-0 min-w-full pl-6 @[36rem]/unit:col-span-1 @[36rem]/unit:col-start-3 @[36rem]/unit:row-start-1 @[36rem]/unit:w-auto @[36rem]/unit:min-w-0 @[36rem]/unit:pl-1"
+      >
+        <!-- Running text, not flex items: as items, a name that wraps left
+             the `#` on a line of its own under it (390 px, „Z 50 → Z 57",
+             19.12.2026); in the text flow it follows the last word, and the
+             pill after it. -->
+        <span v-if="$slots.name" class="font-semibold text-ink"><slot name="name" /></span>
+        <!-- `relative`: above the button's stretched `::after`, which takes
+             a click on the name; the name itself stays under it. -->
+        <span v-if="anchor" class="relative -mx-1 inline-flex h-5 items-center">
+          <AnchorLink :anchor="anchor" :aria-label="UNIT_LINK_DE.label(subject)" class="-my-2 min-h-target min-w-11 items-center pointer-fine:min-w-9" />
+        </span>
+        <span v-if="pillShown" class="ml-1" :class="[PILL_CLASS, BADGE_CLASS[badge!]]">{{ badgeLabel }}</span>
+      </span>
+      <span class="relative col-start-4 row-start-1 flex h-5 items-center gap-x-3 pl-3">
+        <slot name="cite" />
+        <!-- A native checkbox, drawn as the site's other on/off controls are:
+             a box, ticked when on, both icons one width (`ToggleChip`,
+             `DiffToolbar`). Ink, never blue: selection is ink. The input is
+             visually hidden and keeps its semantics; its focus ring is drawn
+             on the label, which is the visible control. -->
         <label class="-mr-2 -my-2 flex min-h-target cursor-pointer items-center gap-1 rounded px-2 text-xs font-medium text-ink-secondary hover:bg-hover has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-accent">
           <input type="checkbox" class="sr-only" :checked="read" @change="onRead">
           <UIcon :name="read ? 'i-lucide-square-check' : 'i-lucide-square'" class="size-4 shrink-0 text-ink" aria-hidden="true" />

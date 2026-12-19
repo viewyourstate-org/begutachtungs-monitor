@@ -444,7 +444,7 @@ const doors = computed<PageDoor[]>(() => {
         <EntwurfFrame :vorblatt="vorblatt" :eu="euRecht" :timeline="euTimelineCtx" />
 
         <PageSubsection id="gegenueberstellung" heading="Was ändert der Entwurf?">
-          <TextComparisonSection :ris-id="data.id" :cite-as="citeAs" :kind="data.kind" />
+          <TextComparisonSection anchor="gegenueberstellung" :ris-id="data.id" :cite-as="citeAs" :kind="data.kind" />
         </PageSubsection>
 
         <!-- It weighs more here than on the draft page: this Verfahren has no

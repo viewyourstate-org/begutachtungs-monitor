@@ -42,6 +42,11 @@ export function useDiffFilters() {
     openGroups.value = next
   }
 
+  /** Open, never close: a link to a § in this group (`useUnitAnchors`). */
+  function openGroup(key: string) {
+    if (!openGroups.value.has(key)) openGroups.value = new Set(openGroups.value).add(key)
+  }
+
   function groupOpen(key: string): boolean {
     return openGroups.value.has(key) || query.value.trim().length > 0
   }
@@ -55,5 +60,5 @@ export function useDiffFilters() {
     return fullyShown.value.has(key) ? Number.POSITIVE_INFINITY : SHOWN_CHANGES
   }
 
-  return { query, hiddenKinds, folding, toggleGroup, groupOpen, showAll, limitFor }
+  return { query, hiddenKinds, folding, toggleGroup, openGroup, groupOpen, showAll, limitFor }
 }

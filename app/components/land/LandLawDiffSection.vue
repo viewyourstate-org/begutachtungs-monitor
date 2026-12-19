@@ -20,6 +20,7 @@ import { citeLineDe, dividedText, landTextCiteDe, lawUnitCiteDe } from '#shared/
 import { NO_WORD_DIFF_DE, readsSideBySide, splitSegments } from '~/utils/diffSides'
 import { unitLayoutNotes } from '~/utils/layoutNotes'
 import { readFingerprint } from '~/utils/readMarks'
+import { unitAnchorIds } from '~/utils/unitAnchors'
 import { landUncheckedMarks, landUncheckedNote } from '~/utils/landUnchecked'
 import ListBox from '~/components/ui/ListBox.vue'
 import LandRepealedLaws from '~/components/land/LandRepealedLaws.vue'
@@ -209,11 +210,30 @@ function badgeOf(u: LawDiffUnit): DiffBadge {
   return u.editorial ? 'editorial' : u.change
 }
 
-const { query, hiddenKinds, folding, toggleGroup, groupOpen, showAll, limitFor } = useDiffFilters()
+const { query, hiddenKinds, folding, toggleGroup, openGroup, groupOpen, showAll, limitFor } = useDiffFilters()
 /* The fold and „Gelesen" at each changed unit, as at the Bund's (`useUnitFolds`, `DiffUnitFold`). */
 const folds = useUnitFolds(folding)
 
 const units = computed(() => (data.value?.available ? data.value.units : []))
+
+/* Each unit's id, the target of its `#` link, as at the Bund's
+   (`LawDiffSection`, `unitAnchors.ts`); a link to one loads, opens and
+   finds it (`useUnitAnchors`). Asked at once only for such a link: the
+   section otherwise waits for the reader to near it. */
+const unitAnchors = computed(() => {
+  const ids = unitAnchorIds(anchor, units.value.map((u) => ({ group: u.article ?? '', unit: displayId(u.id) })))
+  return new Map(units.value.map((u, i) => [u, ids[i]!]))
+})
+useUnitAnchors({
+  anchor,
+  targets: () => new Map([...unitAnchors.value].map(([u, id]) => [id, { group: u.article ?? '', foldKey: diffUnitKey(u) }])),
+  load: () => {
+    if (status.value === 'idle') void execute()
+  },
+  openGroup,
+  showAll,
+  reveal: folds.reveal,
+})
 
 /* What a „Gelesen" mark is keyed by, as at the Bund's (`LawDiffSection`,
    `app/utils/readMarks.ts`): the Land's draft and the pair, the unit, and
@@ -549,17 +569,17 @@ const hasUnits = computed(() => units.value.length > 0)
               :fold-key="diffUnitKey(b.unit)"
               :fingerprint="b.fingerprint"
               :subject="b.subject"
+              :anchor="unitAnchors.get(b.unit)"
               :badge="badgeOf(b.unit)"
               :badge-label="BADGE_LABEL[badgeOf(b.unit)]"
             >
-              <template #line>
-                <LawUnitLine as="span" :name="b.label">
-                  <!-- A § the later text numbers otherwise says so where its number
-                       stands, as the Bund's Beilage does: the arrow is for the eye,
-                       a screen reader hears „wird zu". -->
-                  <template v-if="movedFrom(b.unit)">{{ movedFrom(b.unit) }}<span aria-hidden="true">&nbsp;→ </span><span class="sr-only"> wird zu </span></template>{{ displayId(b.unit.id) }}<template v-if="inForceNumber(b.unit)">&nbsp;{{ IN_FORCE_MARK }}</template>
-                </LawUnitLine>
+              <template #designation>
+                <!-- A § the later text numbers otherwise says so where its number
+                     stands, as the Bund's Beilage does: the arrow is for the eye,
+                     a screen reader hears „wird zu". -->
+                <template v-if="movedFrom(b.unit)">{{ movedFrom(b.unit) }}<span aria-hidden="true">&nbsp;→ </span><span class="sr-only"> wird zu </span></template>{{ displayId(b.unit.id) }}<template v-if="inForceNumber(b.unit)">&nbsp;{{ IN_FORCE_MARK }}</template>
               </template>
+              <template v-if="b.label" #name>{{ b.label }}</template>
               <!-- „Zitieren" at the row's right edge, as at the Bund's (`LawDiffSection`). -->
               <template v-if="b.cite" #cite>
                 <CiteButton :text="b.cite.text" :subject="b.cite.subject" />

@@ -301,6 +301,13 @@ export interface AnnexPara {
   unit: UnitKind
   /** Whether a row of this § already carries its pill: „nicht geprüft" or „nicht bestätigt" (a § carries one of the two at most). */
   uncheckedMarked: boolean
+  /**
+   * The annex's rows this block stands for, unfiltered by the fold: what
+   * ties a block of a searched list to the same § of the whole annex, whose
+   * `key` a search can change („§ 5.#2" becomes „§ 5" while the first is
+   * hidden). The § link's id is found by them (`TextComparisonSection`).
+   */
+  rows: readonly TextComparisonRow[]
 }
 
 /** One § of our Lesefassung at a block: the designation it carries after the draft, and its outcome. */
@@ -401,6 +408,7 @@ export function annexParas(g: AnnexGroup, { limit, folding, placed }: AnnexParaO
       lesefassungen: at?.lesefassungen ?? [],
       unit: at?.unit ?? 'paragraph',
       uncheckedMarked: false,
+      rows: run.rows,
     }
     paras.push(current)
     let context: TextComparisonRow[] = []
