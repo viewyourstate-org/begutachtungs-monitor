@@ -12,7 +12,7 @@ nach der Einbringung gewinnt, in jedem Land mit Leser).
 | Schritt | Stand |
 |---|---|
 | 1A „Eingebracht von" auf allen Listen der Länder | gebaut, `6e8c400f` |
-| 0 Gemeinsamer Teil (Typ, Zeile, Liste, Quellenseite) | Vertrag gebaut (`f5af47bd`, `820118d3`, `77d157d6`, `2f19bef4`); Dienst, Liste und Seite in Arbeit; `/quellen` als Vorschlag beim Maintainer |
+| 0 Gemeinsamer Teil (Typ, Zeile, Liste, Quellenseite) | gebaut: Vertrag, Dienst mit Zuordnung, `/api/laender/antraege`, Zeilen auf den Listen der Länder, eine Seite je Antrag (`/entwuerfe/<land>/antrag/<id>`), Leser eingetragen (`d66f0e10`); live geprüft 19.12.2026: Salzburg 23 Anträge, 18 zugeordnet, Wien 32 und 30. `/quellen`, `/datenschutz`, `/ueber` als Vorschlag beim Maintainer |
 | Steiermark | gebaut (`0cc1fba0`): XIX. GP 15 bis 39 Anträge mit Gesetzesentwurf (nicht alle Kandidaten gelesen); abgeschlossene Anträge mit dem Wort des Registers („Abgeschlossen“); 61 von 62 Wegen im RIS zugeordnet |
 | Burgenland | gebaut (`27aaae7a` mit Anpassung): XXIII. GP 13 Anträge mit Gesetzesentwurf; Zuordnung über die Nummer des Ausschussberichts, 7 von 9 |
 | Vorarlberg | gebaut (`c24bbc1e`): 32. Periode 13, 31. Periode 50; 54 von 55 Wegen zugeordnet; Antragstexte auf `agi-imc.de`, nicht auf der Liste der Hosts |
@@ -22,7 +22,7 @@ nach der Einbringung gewinnt, in jedem Land mit Leser).
 | Wien | gebaut (`98403c8f`): 22. Wahlperiode 23, alle mit Gesetzesentwurf; Ausgang über den zweiten Datensatz unter derselben Aktenzahl |
 | Kärnten | gelesen 18.12.2026, kein Leser: ohne vorherige Anfrage erlaubt (Maintainer, `foundations.md`), aber das PDF der 42. Sitzung führt 14 Anträge „betreffend …", keinen mit einem Gesetzesentwurf, ohne Nummer und ohne Weg; ältere Listen verlinkt weder die Seite der Sitzungen noch die der Protokolle. Ein „Nicht im Monitor"-Satz statt Zeilen |
 | Tirol | nicht gebaut: der Landtag erlaubt keinen automatisierten Zugriff (15.12.2026) |
-| 4A Messung | offen, je Land nach seinem Leser |
+| 4A Messung | gebaut (`61246a9b`, `pnpm corpus:land-antrag-fuellung`), gelaufen für den Zeitraum ab 24.10.2024: Niederösterreich, Oberösterreich, Salzburg, Wien verglichen (70 Paare); keine Einfügung, die eine Regel wäre, jede gelesene war ein Lesefehler; Niederösterreich eingebracht → beschlossen 0 von 19. Burgenland und Steiermark nach Leserkorrektur (`67d20c3d`) noch zu messen, Vorarlberg wartet auf die Entscheidung zum Host `agi-imc.de` |
 
 ## 0. Gemeinsamer Teil
 
