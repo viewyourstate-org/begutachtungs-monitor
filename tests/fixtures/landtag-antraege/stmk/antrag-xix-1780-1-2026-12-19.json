@@ -1,0 +1,89 @@
+{
+ "attachmentProposal": "<p>Es wird daher der</p><p style=\"text-align:center;\"><strong>Antrag</strong></p><p>gestellt:</p><p>Der Landtag wolle beschlie&szlig;en:</p><p><i><span>(siehe angeschlossenen Gesetzestext)</span></i></p>",
+ "attachmentReason": "<p>[Begründung gekürzt]</p>",
+ "attachments": [
+  {
+   "filename": "Novelle_Stmk. Stellenbesetzungsgesetz.docx",
+   "indLaw": false,
+   "mimeType": "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+   "uuid": "929e20cb-b7bf-41e8-8ce7-9d942b6684bd"
+  }
+ ],
+ "committee": {
+  "name": "Gemeinden und Wahlrecht",
+  "uuid": "35606637-d6c8-4f32-9a19-35f44e117fef"
+ },
+ "ez": 1780,
+ "fraction": "ÖVP",
+ "governmentMembers": [
+  {
+   "displayName": "Landesrat Mag. Max Muster",
+   "uuid": "e8617425-5a44-4eb8-9614-2e30a05fe17c"
+  },
+  {
+   "displayName": "Landesrat Mag. Max Muster",
+   "uuid": "df051d1b-93d0-43e0-8271-56c26212e8bb"
+  }
+ ],
+ "indConstitutionalLaw": false,
+ "indLaw": true,
+ "indNotForParliament": false,
+ "indReferendum": false,
+ "indRegionalEstimate": false,
+ "indSpeakrightABr": false,
+ "indSpeakrightABrh": false,
+ "indSpeakrightALrh": false,
+ "indSpeakrightAStg": true,
+ "indSpeakrightAVanw": false,
+ "indSpeakrightLBr": false,
+ "indSpeakrightLEuabg": false,
+ "oz": 1,
+ "proposers": [
+  {
+   "displayName": "Abg. Max Muster (ÖVP)",
+   "uuid": "45c1ab3e-a636-4153-878e-a400196478d1"
+  },
+  {
+   "displayName": "Abg. Max Muster (ÖVP)",
+   "uuid": "c19e430f-df7f-44b9-836f-f2f2a73894db"
+  },
+  {
+   "displayName": "Abg. Max Muster (FPÖ)",
+   "uuid": "29bb2994-26c3-455c-8bcf-a76cece782c5"
+  },
+  {
+   "displayName": "Abg. Max Muster (FPÖ)",
+   "uuid": "1400f7c8-af06-47ab-b2e0-8c4c59699619"
+  }
+ ],
+ "relevantAttachmentDecision": false,
+ "relevantAttachmentInquiry": false,
+ "relevantAttachmentNotes": false,
+ "relevantAttachmentProposal": false,
+ "relevantAttachmentReason": false,
+ "relevantAttachmentStatement": false,
+ "relevantCommittee": false,
+ "relevantControlCommitteeNr": false,
+ "relevantEzOz": false,
+ "relevantFraction": false,
+ "relevantGovernmentMembers": false,
+ "relevantGz": false,
+ "relevantIndLaws": false,
+ "relevantIndOthers": false,
+ "relevantIndSpeakrights": false,
+ "relevantProposers": false,
+ "relevantSubject": false,
+ "status": {
+  "value": "CLOSED",
+  "text": "Abgeschlossen"
+ },
+ "subject": "Änderung des Steiermärkischen Stellenbesetzungsgesetzes",
+ "tsApproval": "03.11.2026 10:36:07",
+ "tsSubmit": "03.11.2026 09:57:12",
+ "type": {
+  "value": "SELBSTAENDIGER_ANTRAG",
+  "text": "Selbstständiger Antrag von Abgeordneten (§ 21 GeoLT)"
+ },
+ "uuid": "d4dc92b5-5249-4cf2-888a-3fd9f56f2a1a",
+ "votingResult": {}
+}

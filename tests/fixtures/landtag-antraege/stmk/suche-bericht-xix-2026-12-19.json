@@ -1,0 +1,422 @@
+[
+ {
+  "ez": 1591,
+  "oz": 5,
+  "status": {
+   "value": "CLOSED",
+   "text": "Abgeschlossen"
+  },
+  "subject": "Pflegeheimkosten: Gesetzlicher Ehegattenunterhalt darf nicht weiter einbehalten werden",
+  "type": {
+   "value": "BERICHT",
+   "text": "Bericht (§ 36 GeoLT)"
+  },
+  "uuid": "f3ae60fa-1655-4ccc-b279-7785d55488c5"
+ },
+ {
+  "ez": 1784,
+  "oz": 6,
+  "status": {
+   "value": "CLOSED",
+   "text": "Abgeschlossen"
+  },
+  "subject": "Gesetz vom […], mit dem das Steiermärkische Kultur- und Sportförderungsabgabegesetz geändert wird",
+  "type": {
+   "value": "BERICHT",
+   "text": "Bericht (§ 36 GeoLT)"
+  },
+  "uuid": "492b7f11-7044-4845-aa6e-182986966106"
+ },
+ {
+  "ez": 1785,
+  "oz": 4,
+  "status": {
+   "value": "CLOSED",
+   "text": "Abgeschlossen"
+  },
+  "subject": "Gesetz vom […], mit dem das Steiermärkische Objektivierungsgesetz geändert wird",
+  "type": {
+   "value": "BERICHT",
+   "text": "Bericht (§ 36 GeoLT)"
+  },
+  "uuid": "0f1d094b-01f0-442b-ab77-f53d4292d22f"
+ },
+ {
+  "ez": 1761,
+  "oz": 3,
+  "status": {
+   "value": "ASSIGNED_MEETING",
+   "text": "Sitzung zugeordnet"
+  },
+  "subject": "Politik muss Beitrag leisten – Reduktion der Personalausstattung der Landtagsklubs",
+  "type": {
+   "value": "BERICHT",
+   "text": "Bericht (§ 36 GeoLT)"
+  },
+  "uuid": "d0032e49-d0ee-4afb-ae4e-2b352d0e0e2d"
+ },
+ {
+  "ez": 1780,
+  "oz": 2,
+  "status": {
+   "value": "CLOSED",
+   "text": "Abgeschlossen"
+  },
+  "subject": "Änderung des Steiermärkischen Stellenbesetzungsgesetzes",
+  "type": {
+   "value": "BERICHT",
+   "text": "Bericht (§ 36 GeoLT)"
+  },
+  "uuid": "ff3173ae-525b-4458-a15e-cd51ba5ee0f1"
+ },
+ {
+  "ez": 1003,
+  "oz": 5,
+  "status": {
+   "value": "CLOSED",
+   "text": "Abgeschlossen"
+  },
+  "subject": "Rechtssicherheit durch Berücksichtigung der aktuellen Rechtsprechung zum Steiermärkischen Behindertengesetz",
+  "type": {
+   "value": "BERICHT",
+   "text": "Bericht (§ 36 GeoLT)"
+  },
+  "uuid": "bf8f23f2-4169-469f-be11-a98de13919f1"
+ },
+ {
+  "ez": 1245,
+  "oz": 5,
+  "status": {
+   "value": "CLOSED",
+   "text": "Abgeschlossen"
+  },
+  "subject": "Die Oststeiermark braucht eine zeitgemäße Anbindung an die Koralmbahn und die Landeshauptstadt: die neue Trassenführung zwischen Graz und Gleisdorf muss endlich umgesetzt werden",
+  "type": {
+   "value": "BERICHT",
+   "text": "Bericht (§ 36 GeoLT)"
+  },
+  "uuid": "6d45f53f-1eae-4d32-90b7-87a905baca14"
+ },
+ {
+  "ez": 1644,
+  "oz": 4,
+  "status": {
+   "value": "CLOSED",
+   "text": "Abgeschlossen"
+  },
+  "subject": "Verbotsgesetz gegen den politischen Islam",
+  "type": {
+   "value": "BERICHT",
+   "text": "Bericht (§ 36 GeoLT)"
+  },
+  "uuid": "094331c9-eb1f-44d4-bc46-d503a815ef0a"
+ },
+ {
+  "ez": 1069,
+  "oz": 3,
+  "status": {
+   "value": "CLOSED",
+   "text": "Abgeschlossen"
+  },
+  "subject": "Übermittlung der Stellungnahme des Landesrechnungshofes zum Landesrechnungsabschluss an\nden Landtag",
+  "type": {
+   "value": "BERICHT",
+   "text": "Bericht (§ 36 GeoLT)"
+  },
+  "uuid": "73a8a114-9c06-4ec9-856b-36cd72018c2e"
+ },
+ {
+  "ez": 1498,
+  "oz": 2,
+  "status": {
+   "value": "CLOSED",
+   "text": "Abgeschlossen"
+  },
+  "subject": "Anpassungsnotwendigkeit entsprechend der allgemeinen Wertentwicklung mit einem Steiermärkischen Anpassungsgesetz 2026 nachkommen!",
+  "type": {
+   "value": "BERICHT",
+   "text": "Bericht (§ 36 GeoLT)"
+  },
+  "uuid": "a4e97585-a78b-4bde-9ea9-bbfbaacfacb7"
+ },
+ {
+  "ez": 1414,
+  "oz": 3,
+  "status": {
+   "value": "CLOSED",
+   "text": "Abgeschlossen"
+  },
+  "subject": "Gesetzliche Möglichkeit zur vorzeitigen Abberufung von Mitgliedern des ORF-Stiftungsrates",
+  "type": {
+   "value": "BERICHT",
+   "text": "Bericht (§ 36 GeoLT)"
+  },
+  "uuid": "9c810f6d-c446-4410-8063-3044d5d8cd86"
+ },
+ {
+  "ez": 1195,
+  "oz": 2,
+  "status": {
+   "value": "CLOSED",
+   "text": "Abgeschlossen"
+  },
+  "subject": "Gesetz vom […], mit dem das Steiermärkische Tourismusgesetz 1992 geändert wird",
+  "type": {
+   "value": "BERICHT",
+   "text": "Bericht (§ 36 GeoLT)"
+  },
+  "uuid": "f013063c-cdb7-4aa6-9773-c8e66064e56d"
+ },
+ {
+  "ez": 1095,
+  "oz": 2,
+  "status": {
+   "value": "CLOSED",
+   "text": "Abgeschlossen"
+  },
+  "subject": "Gesetz vom […], mit dem die Geschäftsordnung des Landtages Steiermark 2005 geändert wird",
+  "type": {
+   "value": "BERICHT",
+   "text": "Bericht (§ 36 GeoLT)"
+  },
+  "uuid": "5068de0a-c402-4598-bfc5-53e2c2ecc03c"
+ },
+ {
+  "ez": 303,
+  "oz": 5,
+  "status": {
+   "value": "CLOSED",
+   "text": "Abgeschlossen"
+  },
+  "subject": "Steiermärkisches Campingplatzgesetz 2025",
+  "type": {
+   "value": "BERICHT",
+   "text": "Bericht (§ 36 GeoLT)"
+  },
+  "uuid": "96c37724-3655-46b8-b60f-2a9dc9ca498b"
+ },
+ {
+  "ez": 689,
+  "oz": 5,
+  "status": {
+   "value": "CLOSED",
+   "text": "Abgeschlossen"
+  },
+  "subject": "Das modernste Jugend(schutz)gesetz in Österreich schaffen!",
+  "type": {
+   "value": "BERICHT",
+   "text": "Bericht (§ 36 GeoLT)"
+  },
+  "uuid": "c0871f51-35df-4331-87c8-4ffee34c5baa"
+ },
+ {
+  "ez": 730,
+  "oz": 5,
+  "status": {
+   "value": "CLOSED",
+   "text": "Abgeschlossen"
+  },
+  "subject": "Leicht verständliche Bescheide im Behindertengesetz verankern",
+  "type": {
+   "value": "BERICHT",
+   "text": "Bericht (§ 36 GeoLT)"
+  },
+  "uuid": "03970b31-1259-422e-929f-7ccf62720803"
+ },
+ {
+  "ez": 928,
+  "oz": 4,
+  "status": {
+   "value": "CLOSED",
+   "text": "Abgeschlossen"
+  },
+  "subject": "Gesetz vom [...], mit dem das Steiermärkische Pflege- und Betreuungsgesetz geändert wird",
+  "type": {
+   "value": "BERICHT",
+   "text": "Bericht (§ 36 GeoLT)"
+  },
+  "uuid": "7f4d1821-961a-481a-b514-ea4c2df0db20"
+ },
+ {
+  "ez": 902,
+  "oz": 3,
+  "status": {
+   "value": "CLOSED",
+   "text": "Abgeschlossen"
+  },
+  "subject": "Gesetz vom […], mit dem das Steiermärkische Kinderbildungs- und  -betreuungsgesetz 2019 geändert wird",
+  "type": {
+   "value": "BERICHT",
+   "text": "Bericht (§ 36 GeoLT)"
+  },
+  "uuid": "b7926463-2627-47e5-8043-4a6de969892a"
+ },
+ {
+  "ez": 901,
+  "oz": 4,
+  "status": {
+   "value": "CLOSED",
+   "text": "Abgeschlossen"
+  },
+  "subject": "Gesetz vom […], mit dem das Steiermärkische Rettungsdienstgesetz, das Gesetz über die Historische Landeskommission für Steiermark, das Steiermärkische Veranstaltungsgesetz 2012, das Steiermärkische Notifikationsgesetz 2017, das Gesetz über den Verzicht auf Ersatzforderungen des Landes, der Gemeinden und der Gemeindeverbände gegenüber ihren Organen, das Steiermärkische Nächtigungsabgabegesetz, das Gesetz über das Dienst- und Besoldungsrecht der Bediensteten des Landes Steiermark, das Stmk. Landespersonalvertretungsgesetz 1999, die Steiermärkische Gemeindeordnung 1967, das Steiermärkische Leichenbestattungsgesetz 2010, das Gesetz über die Patientenentschädigung, das Steiermärkische Gesundheitsfondsgesetz 2017, das Steiermärkische Kultur- und Kunstförderungsgesetz 2005, das Gesetz über die Errichtung einer Staatsprüfungskommission für den Försterdienst, das Steiermärkische landwirtschaftliche Bodenschutzgesetz, das Steiermärkische Seniorinnen- und Seniorengesetz, das Steiermärkische Behindertengesetz, das Steiermärkische Kinder- und Jugendhilfegesetz, das Steiermärkische Sozialunterstützungsgesetz, das Steiermärkische Lichtspielgesetz 1983, das Steiermärkische Tourismusgesetz 1992, das Zukunftsfondsgesetz, das Steiermärkische Abfallwirtschaftsgesetz 2004, das Steiermärkische Baugesetz, das Steiermärkische Raumordnungsgesetz 2010, das Steiermärkische Bezirkshauptmannschaftengesetz, das Gesetz über die Haustorsperre und die Hausbeleuchtung im Gebiete der Landeshauptstadt Graz, das Steiermärkische Elektrizitätswirtschafts- und -organisationsgesetz 2005, das Steiermärkische IPPC-Anlagen Gesetz, das Steiermärkische Naturschutzgesetz 2017 und das Steiermärkische Hinweisgeberschutzgesetz geändert werden (Steiermärkisches Deregulierungsgesetz 2025)",
+  "type": {
+   "value": "BERICHT",
+   "text": "Bericht (§ 36 GeoLT)"
+  },
+  "uuid": "9db368e4-cfbe-4ff2-a5e1-e56a6179535b"
+ },
+ {
+  "ez": 956,
+  "oz": 2,
+  "status": {
+   "value": "CLOSED",
+   "text": "Abgeschlossen"
+  },
+  "subject": "Gesetz vom […], mit dem das Steiermärkische Gemeinde-Bezügegesetz geändert wird",
+  "type": {
+   "value": "BERICHT",
+   "text": "Bericht (§ 36 GeoLT)"
+  },
+  "uuid": "76a7ebc6-e8fd-4998-b57d-50fb99099d14"
+ },
+ {
+  "ez": 814,
+  "oz": 5,
+  "status": {
+   "value": "CLOSED",
+   "text": "Abgeschlossen"
+  },
+  "subject": "Gesetz vom […], mit dem das Steiermärkische Landes-Bezügegesetz, das Steiermärkische Bezügegesetz und das Stmk. Landes-Reisegebührengesetz geändert werden",
+  "type": {
+   "value": "BERICHT",
+   "text": "Bericht (§ 36 GeoLT)"
+  },
+  "uuid": "4f7737ac-99fb-45a7-b880-aaafb48da876"
+ },
+ {
+  "ez": 814,
+  "oz": 6,
+  "status": {
+   "value": "CLOSED",
+   "text": "Abgeschlossen"
+  },
+  "subject": "Gesetz vom […], mit dem das Gesetz über das Dienst- und Besoldungsrecht der Bediensteten des Landes Steiermark, das Steiermärkische KAGes-Zuweisungs-, Dienst- und Besoldungsrecht – StKDBR, das Steiermärkische Pensionsgesetzes 2009 und das Gesetz über die Regelung des Dienst-, Besoldungs- und Pensionsrechtes der Distriktsärzte und Landesbezirkstierärzte, ihrer Hinterbliebenen und Angehörigen geändert werden",
+  "type": {
+   "value": "BERICHT",
+   "text": "Bericht (§ 36 GeoLT)"
+  },
+  "uuid": "30dd721c-e066-4511-8a24-139815c88df7"
+ },
+ {
+  "ez": 894,
+  "oz": 2,
+  "status": {
+   "value": "CLOSED",
+   "text": "Abgeschlossen"
+  },
+  "subject": "Gesetz vom […], mit dem das Steiermärkische Sozial- und Pflegeleistungsfinanzierungsgesetz geändert wird",
+  "type": {
+   "value": "BERICHT",
+   "text": "Bericht (§ 36 GeoLT)"
+  },
+  "uuid": "c02accab-4101-4a58-acbc-6a6a65b860fc"
+ },
+ {
+  "ez": 812,
+  "oz": 2,
+  "status": {
+   "value": "CLOSED",
+   "text": "Abgeschlossen"
+  },
+  "subject": "Gesetz vom […], mit dem die Gemeindewahlordnung Graz 2012 geändert wird",
+  "type": {
+   "value": "BERICHT",
+   "text": "Bericht (§ 36 GeoLT)"
+  },
+  "uuid": "0d9f34d7-442c-463d-b336-1f99f7cf5b5f"
+ },
+ {
+  "ez": 753,
+  "oz": 3,
+  "status": {
+   "value": "CLOSED",
+   "text": "Abgeschlossen"
+  },
+  "subject": "Gesetz vom […], mit dem das Gesetz über die Gewährung von Wohnunterstützung (Steiermärkisches Wohnunterstützungsgesetz) des Landes Steiermark geändert wird",
+  "type": {
+   "value": "BERICHT",
+   "text": "Bericht (§ 36 GeoLT)"
+  },
+  "uuid": "b3931b53-c51c-40a1-94c8-33d156a65971"
+ },
+ {
+  "ez": 502,
+  "oz": 5,
+  "status": {
+   "value": "CLOSED",
+   "text": "Abgeschlossen"
+  },
+  "subject": "Gemeinde-Bedarfszuweisungsmittel gesetzeskonform nur an Gemeinden und Gemeindeverbände auszahlen",
+  "type": {
+   "value": "BERICHT",
+   "text": "Bericht (§ 36 GeoLT)"
+  },
+  "uuid": "f3774e61-1fb8-4526-9054-0ac611518f53"
+ },
+ {
+  "ez": 398,
+  "oz": 5,
+  "status": {
+   "value": "CLOSED",
+   "text": "Abgeschlossen"
+  },
+  "subject": "Bundesweites Berufsgesetz für Soziale Arbeit",
+  "type": {
+   "value": "BERICHT",
+   "text": "Bericht (§ 36 GeoLT)"
+  },
+  "uuid": "29325ead-8b1d-4f97-b4ad-eeb687f11863"
+ },
+ {
+  "ez": 535,
+  "oz": 4,
+  "status": {
+   "value": "CLOSED",
+   "text": "Abgeschlossen"
+  },
+  "subject": "Gesetz vom ….., mit dem die Geschäftsordnung des Landtages Steiermark 2005 geändert wird",
+  "type": {
+   "value": "BERICHT",
+   "text": "Bericht (§ 36 GeoLT)"
+  },
+  "uuid": "30ae2046-91d4-48a8-b427-5cb0b1f09ce9"
+ },
+ {
+  "ez": 201,
+  "oz": 5,
+  "status": {
+   "value": "CLOSED",
+   "text": "Abgeschlossen"
+  },
+  "subject": "Community Nursing in der Steiermark",
+  "type": {
+   "value": "BERICHT",
+   "text": "Bericht (§ 36 GeoLT)"
+  },
+  "uuid": "600fe603-d7e6-4be9-8fac-6023c77d2762"
+ },
+ {
+  "ez": 312,
+  "oz": 2,
+  "status": {
+   "value": "CLOSED",
+   "text": "Abgeschlossen"
+  },
+  "subject": "Gesetz vom […], mit dem das Steiermärkische Jagdgesetz geändert wird (24. Jagdgesetznovelle)",
+  "type": {
+   "value": "BERICHT",
+   "text": "Bericht (§ 36 GeoLT)"
+  },
+  "uuid": "da72b931-aef8-4d7d-95ec-89968120fc84"
+ }
+]

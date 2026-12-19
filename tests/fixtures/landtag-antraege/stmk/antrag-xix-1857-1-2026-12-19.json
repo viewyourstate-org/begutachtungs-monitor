@@ -1,0 +1,87 @@
+{
+ "attachmentProposal": "<p>Es wird daher der</p><p style=\"text-align:center;\"><strong>Antrag</strong></p><p>gestellt:</p><p>Der Landtag wolle beschlie&szlig;en:</p><p><i>(Siehe angeschlossenen Gesetzestext)</i></p>",
+ "attachmentReason": "<p>[Begründung gekürzt]</p>",
+ "attachments": [
+  {
+   "filename": "Novelle_Stmk_Nächtigungsabgabengesetz_Gesetzestext.docx",
+   "indLaw": true,
+   "mimeType": "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+   "uuid": "0b5a3067-43da-441b-bb4f-0587ab75f06d"
+  },
+  {
+   "filename": "Novelle_Stmk_Nächtigungsabgabengesetz_TGÜ.pdf",
+   "indLaw": false,
+   "mimeType": "application/pdf",
+   "uuid": "cc700675-7427-4e27-ac0f-40f7b109d3fe"
+  }
+ ],
+ "committee": {
+  "name": "Finanzen",
+  "uuid": "f5a1a7b0-bae8-4ae3-ab59-5669815f1c4c"
+ },
+ "ez": 1857,
+ "fraction": "ÖVP",
+ "governmentMembers": [
+  {
+   "displayName": "Landesrat Mag. Max Muster",
+   "uuid": "e8617425-5a44-4eb8-9614-2e30a05fe17c"
+  },
+  {
+   "displayName": "Landesrat Mag. Max Muster",
+   "uuid": "6360f607-61fc-4b1c-bdbe-00a2e86e035d"
+  }
+ ],
+ "indConstitutionalLaw": false,
+ "indLaw": true,
+ "indNotForParliament": false,
+ "indReferendum": false,
+ "indRegionalEstimate": false,
+ "indSpeakrightABr": false,
+ "indSpeakrightABrh": false,
+ "indSpeakrightALrh": false,
+ "indSpeakrightAStg": true,
+ "indSpeakrightAVanw": false,
+ "indSpeakrightLBr": false,
+ "indSpeakrightLEuabg": false,
+ "oz": 1,
+ "proposers": [
+  {
+   "displayName": "Abg. Max Muster (ÖVP)",
+   "uuid": "c19e430f-df7f-44b9-836f-f2f2a73894db"
+  },
+  {
+   "displayName": "Abg. Max Muster (FPÖ)",
+   "uuid": "786fe0ea-3a90-4c0b-b1de-5985678b8c72"
+  }
+ ],
+ "relevantAttachmentDecision": false,
+ "relevantAttachmentInquiry": false,
+ "relevantAttachmentNotes": false,
+ "relevantAttachmentProposal": false,
+ "relevantAttachmentReason": false,
+ "relevantAttachmentStatement": false,
+ "relevantCommittee": false,
+ "relevantControlCommitteeNr": false,
+ "relevantEzOz": false,
+ "relevantFraction": false,
+ "relevantGovernmentMembers": false,
+ "relevantGz": false,
+ "relevantIndLaws": false,
+ "relevantIndOthers": false,
+ "relevantIndSpeakrights": false,
+ "relevantProposers": false,
+ "relevantSubject": false,
+ "status": {
+  "value": "ASSIGNED_MEETING",
+  "text": "Sitzung zugeordnet"
+ },
+ "subject": "Gesetz vom [...], mit dem das Steiermärkisches Nächtigungsabgabegesetz geändert wird",
+ "tsApproval": "26.11.2026 08:52:01",
+ "tsSubmit": "25.11.2026 21:03:34",
+ "type": {
+  "value": "SELBSTAENDIGER_ANTRAG",
+  "text": "Selbstständiger Antrag von Abgeordneten (§ 21 GeoLT)"
+ },
+ "uuid": "1d9b12be-b649-46c0-8b28-74fed09e04f5",
+ "votingResult": {}
+}

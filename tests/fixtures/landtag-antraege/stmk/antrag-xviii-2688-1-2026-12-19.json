@@ -1,0 +1,86 @@
+{
+ "attachmentProposal": "<p>Es wird daher der</p>\r\n\r\n<p style=\"text-align: center;\"><b>Antrag</b></p>\r\n\r\n<p>gestellt:</p>\r\n\r\n<p>Der Landtag wolle beschlie&szlig;en:</p>\r\n\r\n<p><em>(s. beiliegenden Gesetzestext)</em></p>\r\n\r\n<p>&nbsp;</p>\r\n",
+ "attachmentReason": "<p>[Begründung gekürzt]</p>",
+ "attachments": [
+  {
+   "filename": "Nov_BauG_291122.docx",
+   "hash": "5a9d8085ad417f4bab9adfb5f333b2466617edea7a71fff44d56d514ae7ec55f",
+   "indLaw": true,
+   "mimeType": "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+   "uuid": "7ef7caa9-8a30-4ac8-a834-fa71f370bf2b"
+  }
+ ],
+ "committee": {
+  "name": "Klimaschutz",
+  "uuid": "5021c005-ffca-42bd-9b4a-fb8a5abde239"
+ },
+ "ez": 2688,
+ "fraction": "ÖVP",
+ "governmentMembers": [
+  {
+   "displayName": "Landesrat Mag. Max Muster",
+   "uuid": "ca9dc402-e47e-4fb4-9f90-91911806095e"
+  }
+ ],
+ "indConstitutionalLaw": false,
+ "indLaw": true,
+ "indNotForParliament": false,
+ "indReferendum": false,
+ "indRegionalEstimate": false,
+ "indSpeakrightABr": false,
+ "indSpeakrightABrh": false,
+ "indSpeakrightALrh": false,
+ "indSpeakrightAStg": true,
+ "indSpeakrightAVanw": false,
+ "indSpeakrightLBr": false,
+ "indSpeakrightLEuabg": false,
+ "oz": 1,
+ "proposers": [
+  {
+   "displayName": "Abg. Max Muster (ÖVP)",
+   "uuid": "4e675a1b-714d-457a-95dc-8267fbe94130"
+  },
+  {
+   "displayName": "Abg. Max Muster (SPÖ)",
+   "uuid": "b62b7b20-9cdc-4486-b87a-4f5be968a4d6"
+  },
+  {
+   "displayName": "Abg. Max Muster (SPÖ)",
+   "uuid": "115ff6fe-0c57-4cbd-9c44-2a741e7eabb5"
+  },
+  {
+   "displayName": "Abg. Max Muster (ÖVP)",
+   "uuid": "f60a7746-8ddd-4e59-ba76-916aabd372e3"
+  }
+ ],
+ "relevantAttachmentDecision": false,
+ "relevantAttachmentInquiry": false,
+ "relevantAttachmentNotes": false,
+ "relevantAttachmentProposal": false,
+ "relevantAttachmentReason": false,
+ "relevantAttachmentStatement": false,
+ "relevantCommittee": false,
+ "relevantControlCommitteeNr": false,
+ "relevantEzOz": false,
+ "relevantFraction": false,
+ "relevantGovernmentMembers": false,
+ "relevantGz": false,
+ "relevantIndLaws": false,
+ "relevantIndOthers": false,
+ "relevantIndSpeakrights": false,
+ "relevantProposers": false,
+ "relevantSubject": false,
+ "status": {
+  "value": "CLOSED",
+  "text": "Abgeschlossen"
+ },
+ "subject": "Gesetz vom […], mit dem das Steiermärkische Baugesetz geändert wird",
+ "tsApproval": "29.11.2022 14:03:44",
+ "tsSubmit": "29.11.2022 13:30:48",
+ "type": {
+  "value": "SELBSTAENDIGER_ANTRAG",
+  "text": "Selbstständiger Antrag von Abgeordneten (§ 21 GeoLT)"
+ },
+ "uuid": "d2a9f3ae-619d-4a21-94d1-4583eaa926d3",
+ "votingResult": {}
+}

@@ -1,0 +1,77 @@
+{
+ "attachmentProposal": "<p>Es wird daher der</p><p style=\"text-align:center;\"><strong>Antrag</strong></p><p>gestellt:</p><p>Der Landtag wolle beschlie&szlig;en:</p><p style=\"-webkit-text-stroke-width:0px;background-color:rgb(255, 255, 255);color:rgb(98, 98, 87);font-family:OpenSans;font-size:14px;font-style:normal;font-variant-caps:normal;font-variant-ligatures:normal;font-weight:400;letter-spacing:normal;orphans:2;text-align:justify;text-decoration-color:initial;text-decoration-style:initial;text-decoration-thickness:initial;text-indent:0px;text-transform:none;white-space:normal;widows:2;word-spacing:0px;\"><i>(s. beiliegenden Gesetzestext)</i></p>",
+ "attachmentReason": "<p>[Begründung gekürzt]</p>",
+ "attachments": [
+  {
+   "filename": "StmkCampingplatzgesetz2025.pdf",
+   "indLaw": false,
+   "mimeType": "application/pdf",
+   "uuid": "8aaa17de-efff-4160-878b-8cca8b546527"
+  }
+ ],
+ "committee": {
+  "name": "Umwelt- und Naturschutz",
+  "uuid": "9f0dddce-f583-4b51-a738-a637a8a88495"
+ },
+ "ez": 303,
+ "fraction": "KPÖ",
+ "governmentMembers": [
+  {
+   "displayName": "Landesrat Mag. Max Muster",
+   "uuid": "866b329c-3f83-4563-95ba-59c6b3a3ef7b"
+  }
+ ],
+ "indConstitutionalLaw": false,
+ "indLaw": false,
+ "indNotForParliament": false,
+ "indReferendum": false,
+ "indRegionalEstimate": false,
+ "indSpeakrightABr": false,
+ "indSpeakrightABrh": false,
+ "indSpeakrightALrh": false,
+ "indSpeakrightAStg": true,
+ "indSpeakrightAVanw": false,
+ "indSpeakrightLBr": false,
+ "indSpeakrightLEuabg": false,
+ "oz": 1,
+ "proposers": [
+  {
+   "displayName": "Abg. Max Muster (KPÖ)",
+   "uuid": "92bf96ce-7ace-4f52-91ea-8bc60f63a3d4"
+  },
+  {
+   "displayName": "Abg. Max Muster (KPÖ)",
+   "uuid": "d68de47e-2b3f-4eac-b758-5e7a626ec9be"
+  }
+ ],
+ "relevantAttachmentDecision": false,
+ "relevantAttachmentInquiry": false,
+ "relevantAttachmentNotes": false,
+ "relevantAttachmentProposal": false,
+ "relevantAttachmentReason": false,
+ "relevantAttachmentStatement": false,
+ "relevantCommittee": false,
+ "relevantControlCommitteeNr": false,
+ "relevantEzOz": false,
+ "relevantFraction": false,
+ "relevantGovernmentMembers": false,
+ "relevantGz": false,
+ "relevantIndLaws": false,
+ "relevantIndOthers": false,
+ "relevantIndSpeakrights": false,
+ "relevantProposers": false,
+ "relevantSubject": false,
+ "status": {
+  "value": "CLOSED",
+  "text": "Abgeschlossen"
+ },
+ "subject": "Steiermärkisches Campingplatzgesetz 2025",
+ "tsApproval": "27.02.2025 16:14:40",
+ "tsSubmit": "27.02.2025 12:04:26",
+ "type": {
+  "value": "SELBSTAENDIGER_ANTRAG",
+  "text": "Selbstständiger Antrag von Abgeordneten (§ 21 GeoLT)"
+ },
+ "uuid": "2954b40f-0020-4425-8abd-6a62df9cf60e",
+ "votingResult": {}
+}

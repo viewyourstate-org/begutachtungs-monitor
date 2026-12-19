@@ -1,0 +1,422 @@
+[
+ {
+  "ez": 1785,
+  "oz": 5,
+  "status": {
+   "value": "CLOSED",
+   "text": "Abgeschlossen"
+  },
+  "subject": "Gesetz vom […], mit dem das Steiermärkische Objektivierungsgesetz geändert wird",
+  "type": {
+   "value": "BESCHLUSS",
+   "text": "Beschluss"
+  },
+  "uuid": "092ac9c3-eca3-4a09-8d79-cf9717972853"
+ },
+ {
+  "ez": 1591,
+  "oz": 6,
+  "status": {
+   "value": "CLOSED",
+   "text": "Abgeschlossen"
+  },
+  "subject": "Pflegeheimkosten: Gesetzlicher Ehegattenunterhalt darf nicht weiter einbehalten werden",
+  "type": {
+   "value": "BESCHLUSS",
+   "text": "Beschluss"
+  },
+  "uuid": "6f82ec86-bea2-4667-972b-715facf97c21"
+ },
+ {
+  "ez": 1784,
+  "oz": 9,
+  "status": {
+   "value": "CLOSED",
+   "text": "Abgeschlossen"
+  },
+  "subject": "Gesetz vom […], mit dem das Steiermärkische Kultur- und Sportförderungsabgabegesetz geändert wird",
+  "type": {
+   "value": "BESCHLUSS",
+   "text": "Beschluss"
+  },
+  "uuid": "4f088659-1c66-4ff2-b101-870c1d4841f0"
+ },
+ {
+  "ez": 1780,
+  "oz": 5,
+  "status": {
+   "value": "CLOSED",
+   "text": "Abgeschlossen"
+  },
+  "subject": "Ausweitung der Ermächtigung im Bundes-Stellenbesetzungsgesetz auf Unternehmungen von Gemeinden mit weniger als 10.000 Einwohnern",
+  "type": {
+   "value": "BESCHLUSS",
+   "text": "Beschluss"
+  },
+  "uuid": "0063824b-cdc8-441c-bb5b-6b0544021390"
+ },
+ {
+  "ez": 1780,
+  "oz": 4,
+  "status": {
+   "value": "CLOSED",
+   "text": "Abgeschlossen"
+  },
+  "subject": "Änderung des Steiermärkischen Stellenbesetzungsgesetzes",
+  "type": {
+   "value": "BESCHLUSS",
+   "text": "Beschluss"
+  },
+  "uuid": "c45aa8ce-8f90-4aa5-987c-d2bdbff21c86"
+ },
+ {
+  "ez": 1003,
+  "oz": 7,
+  "status": {
+   "value": "CLOSED",
+   "text": "Abgeschlossen"
+  },
+  "subject": "Rechtssicherheit durch Berücksichtigung der aktuellen Rechtsprechung zum Steiermärkischen Behindertengesetz",
+  "type": {
+   "value": "BESCHLUSS",
+   "text": "Beschluss"
+  },
+  "uuid": "9abeb8aa-be90-47b5-a85e-4e967d057088"
+ },
+ {
+  "ez": 1245,
+  "oz": 6,
+  "status": {
+   "value": "CLOSED",
+   "text": "Abgeschlossen"
+  },
+  "subject": "Die Oststeiermark braucht eine zeitgemäße Anbindung an die Koralmbahn und die Landeshauptstadt: die neue Trassenführung zwischen Graz und Gleisdorf muss endlich umgesetzt werden",
+  "type": {
+   "value": "BESCHLUSS",
+   "text": "Beschluss"
+  },
+  "uuid": "adc9c0f5-0177-482f-acce-d5b30d88c691"
+ },
+ {
+  "ez": 1069,
+  "oz": 5,
+  "status": {
+   "value": "CLOSED",
+   "text": "Abgeschlossen"
+  },
+  "subject": "Übermittlung der Stellungnahme des Landesrechnungshofes zum Landesrechnungsabschluss an\nden Landtag",
+  "type": {
+   "value": "BESCHLUSS",
+   "text": "Beschluss"
+  },
+  "uuid": "44e88499-0c23-414d-9569-d6ed204991dc"
+ },
+ {
+  "ez": 1644,
+  "oz": 8,
+  "status": {
+   "value": "CLOSED",
+   "text": "Abgeschlossen"
+  },
+  "subject": "Verbotsgesetz gegen den politischen Islam",
+  "type": {
+   "value": "BESCHLUSS",
+   "text": "Beschluss"
+  },
+  "uuid": "ee2a735c-46c9-47fa-852c-5d21baf42767"
+ },
+ {
+  "ez": 1498,
+  "oz": 4,
+  "status": {
+   "value": "CLOSED",
+   "text": "Abgeschlossen"
+  },
+  "subject": "Anpassungsnotwendigkeit entsprechend der allgemeinen Wertentwicklung mit einem Steiermärkischen Anpassungsgesetz 2026 nachkommen!",
+  "type": {
+   "value": "BESCHLUSS",
+   "text": "Beschluss"
+  },
+  "uuid": "755fdf6b-e545-4929-99a1-713eb8b9135c"
+ },
+ {
+  "ez": 1414,
+  "oz": 4,
+  "status": {
+   "value": "CLOSED",
+   "text": "Abgeschlossen"
+  },
+  "subject": "Gesetzliche Möglichkeit zur vorzeitigen Abberufung von Mitgliedern des ORF-Stiftungsrates",
+  "type": {
+   "value": "BESCHLUSS",
+   "text": "Beschluss"
+  },
+  "uuid": "fbbd12b6-0fa5-4d00-95f6-796cf0a38065"
+ },
+ {
+  "ez": 1195,
+  "oz": 3,
+  "status": {
+   "value": "CLOSED",
+   "text": "Abgeschlossen"
+  },
+  "subject": "Gesetz vom […], mit dem das Steiermärkische Tourismusgesetz 1992 geändert wird",
+  "type": {
+   "value": "BESCHLUSS",
+   "text": "Beschluss"
+  },
+  "uuid": "edc96aee-0ea3-499c-b9c9-101dc92f1dc0"
+ },
+ {
+  "ez": 1095,
+  "oz": 3,
+  "status": {
+   "value": "CLOSED",
+   "text": "Abgeschlossen"
+  },
+  "subject": "Gesetz vom […], mit dem die Geschäftsordnung des Landtages Steiermark 2005 geändert wird",
+  "type": {
+   "value": "BESCHLUSS",
+   "text": "Beschluss"
+  },
+  "uuid": "de001d7a-44ae-4635-9b1a-4878330cfbc9"
+ },
+ {
+  "ez": 303,
+  "oz": 6,
+  "status": {
+   "value": "CLOSED",
+   "text": "Abgeschlossen"
+  },
+  "subject": "Steiermärkisches Campingplatzgesetz 2025",
+  "type": {
+   "value": "BESCHLUSS",
+   "text": "Beschluss"
+  },
+  "uuid": "923d99d8-7682-4239-9613-364fcd333760"
+ },
+ {
+  "ez": 689,
+  "oz": 7,
+  "status": {
+   "value": "CLOSED",
+   "text": "Abgeschlossen"
+  },
+  "subject": "Das modernste Jugend(schutz)gesetz in Österreich schaffen!",
+  "type": {
+   "value": "BESCHLUSS",
+   "text": "Beschluss"
+  },
+  "uuid": "987694ea-f3c2-41d6-b078-0dd1662c3845"
+ },
+ {
+  "ez": 730,
+  "oz": 7,
+  "status": {
+   "value": "CLOSED",
+   "text": "Abgeschlossen"
+  },
+  "subject": "Leicht verständliche Bescheide im Behindertengesetz verankern",
+  "type": {
+   "value": "BESCHLUSS",
+   "text": "Beschluss"
+  },
+  "uuid": "f6fd54e1-a52e-46fa-b752-a5e8b5b21986"
+ },
+ {
+  "ez": 902,
+  "oz": 4,
+  "status": {
+   "value": "CLOSED",
+   "text": "Abgeschlossen"
+  },
+  "subject": "Gesetz vom […], mit dem das Steiermärkische Kinderbildungs- und  -betreuungsgesetz 2019 geändert wird",
+  "type": {
+   "value": "BESCHLUSS",
+   "text": "Beschluss"
+  },
+  "uuid": "ab914e01-62e8-4a65-a09b-a6d17c5c5c56"
+ },
+ {
+  "ez": 956,
+  "oz": 3,
+  "status": {
+   "value": "CLOSED",
+   "text": "Abgeschlossen"
+  },
+  "subject": "Gesetz vom […], mit dem das Steiermärkische Gemeinde-Bezügegesetz geändert wird",
+  "type": {
+   "value": "BESCHLUSS",
+   "text": "Beschluss"
+  },
+  "uuid": "80824383-a47d-4c8f-970d-3b66e702cc8f"
+ },
+ {
+  "ez": 901,
+  "oz": 5,
+  "status": {
+   "value": "CLOSED",
+   "text": "Abgeschlossen"
+  },
+  "subject": "Gesetz vom […], mit dem das Steiermärkische Rettungsdienstgesetz, das Gesetz über die Historische Landeskommission für Steiermark, das Steiermärkische Veranstaltungsgesetz 2012, das Steiermärkische Notifikationsgesetz 2017, das Gesetz über den Verzicht auf Ersatzforderungen des Landes, der Gemeinden und der Gemeindeverbände gegenüber ihren Organen, das Steiermärkische Nächtigungsabgabegesetz, das Gesetz über das Dienst- und Besoldungsrecht der Bediensteten des Landes Steiermark, das Stmk. Landespersonalvertretungsgesetz 1999, die Steiermärkische Gemeindeordnung 1967, das Steiermärkische Leichenbestattungsgesetz 2010, das Gesetz über die Patientenentschädigung, das Steiermärkische Gesundheitsfondsgesetz 2017, das Steiermärkische Kultur- und Kunstförderungsgesetz 2005, das Gesetz über die Errichtung einer Staatsprüfungskommission für den Försterdienst, das Steiermärkische landwirtschaftliche Bodenschutzgesetz, das Steiermärkische Seniorinnen- und Seniorengesetz, das Steiermärkische Behindertengesetz, das Steiermärkische Kinder- und Jugendhilfegesetz, das Steiermärkische Sozialunterstützungsgesetz, das Steiermärkische Lichtspielgesetz 1983, das Steiermärkische Tourismusgesetz 1992, das Zukunftsfondsgesetz, das Steiermärkische Abfallwirtschaftsgesetz 2004, das Steiermärkische Baugesetz, das Steiermärkische Raumordnungsgesetz 2010, das Steiermärkische Bezirkshauptmannschaftengesetz, das Gesetz über die Haustorsperre und die Hausbeleuchtung im Gebiete der Landeshauptstadt Graz, das Steiermärkische Elektrizitätswirtschafts- und -organisationsgesetz 2005, das Steiermärkische IPPC-Anlagen Gesetz, das Steiermärkische Naturschutzgesetz 2017 und das Steiermärkische Hinweisgeberschutzgesetz geändert werden (Steiermärkisches Deregulierungsgesetz 2025)",
+  "type": {
+   "value": "BESCHLUSS",
+   "text": "Beschluss"
+  },
+  "uuid": "4683de55-0fdd-489b-9905-d3ddbd6a4c4a"
+ },
+ {
+  "ez": 928,
+  "oz": 5,
+  "status": {
+   "value": "CLOSED",
+   "text": "Abgeschlossen"
+  },
+  "subject": "Gesetz vom [...], mit dem das Steiermärkische Pflege- und Betreuungsgesetz geändert wird",
+  "type": {
+   "value": "BESCHLUSS",
+   "text": "Beschluss"
+  },
+  "uuid": "0ad4205a-4bf5-4252-9cb1-1e1646fec457"
+ },
+ {
+  "ez": 894,
+  "oz": 3,
+  "status": {
+   "value": "CLOSED",
+   "text": "Abgeschlossen"
+  },
+  "subject": "Gesetz vom […], mit dem das Steiermärkische Sozial- und Pflegeleistungsfinanzierungsgesetz geändert wird",
+  "type": {
+   "value": "BESCHLUSS",
+   "text": "Beschluss"
+  },
+  "uuid": "4319f1c0-c1ba-4021-8f64-6d83c889e653"
+ },
+ {
+  "ez": 814,
+  "oz": 8,
+  "status": {
+   "value": "CLOSED",
+   "text": "Abgeschlossen"
+  },
+  "subject": "Gesetz vom […], mit dem das Steiermärkische Landes-Bezügegesetz, das Steiermärkische Bezügegesetz und das Stmk. Landes-Reisegebührengesetz geändert werden",
+  "type": {
+   "value": "BESCHLUSS",
+   "text": "Beschluss"
+  },
+  "uuid": "067a7b0c-10fd-4fd2-8306-2649ecfd9b5b"
+ },
+ {
+  "ez": 814,
+  "oz": 7,
+  "status": {
+   "value": "CLOSED",
+   "text": "Abgeschlossen"
+  },
+  "subject": "Gesetz vom […], mit dem das Gesetz über das Dienst- und Besoldungsrecht der Bediensteten des Landes Steiermark, das Steiermärkische KAGes-Zuweisungs-, Dienst- und Besoldungsrecht – StKDBR, das Steiermärkische Pensionsgesetzes 2009 und das Gesetz über die Regelung des Dienst-, Besoldungs- und Pensionsrechtes der Distriktsärzte und Landesbezirkstierärzte, ihrer Hinterbliebenen und Angehörigen geändert werden",
+  "type": {
+   "value": "BESCHLUSS",
+   "text": "Beschluss"
+  },
+  "uuid": "9d4073b0-9203-4614-99ad-243f655396ae"
+ },
+ {
+  "ez": 753,
+  "oz": 5,
+  "status": {
+   "value": "CLOSED",
+   "text": "Abgeschlossen"
+  },
+  "subject": "Gesetz vom […], mit dem das Gesetz über die Gewährung von Wohnunterstützung (Steiermärkisches Wohnunterstützungsgesetz) des Landes Steiermark geändert wird",
+  "type": {
+   "value": "BESCHLUSS",
+   "text": "Beschluss"
+  },
+  "uuid": "fb036fe3-3861-459c-8e27-f45f8fde8ec2"
+ },
+ {
+  "ez": 812,
+  "oz": 3,
+  "status": {
+   "value": "CLOSED",
+   "text": "Abgeschlossen"
+  },
+  "subject": "Gesetz vom […], mit dem die Gemeindewahlordnung Graz 2012 geändert wird",
+  "type": {
+   "value": "BESCHLUSS",
+   "text": "Beschluss"
+  },
+  "uuid": "5e2f955c-bc4c-4f85-b202-fcf8a278c94f"
+ },
+ {
+  "ez": 398,
+  "oz": 6,
+  "status": {
+   "value": "CLOSED",
+   "text": "Abgeschlossen"
+  },
+  "subject": "Bundesweites Berufsgesetz für Soziale Arbeit",
+  "type": {
+   "value": "BESCHLUSS",
+   "text": "Beschluss"
+  },
+  "uuid": "2caa03f8-f90e-42e5-9565-393ddfcb9478"
+ },
+ {
+  "ez": 502,
+  "oz": 6,
+  "status": {
+   "value": "CLOSED",
+   "text": "Abgeschlossen"
+  },
+  "subject": "Gemeinde-Bedarfszuweisungsmittel gesetzeskonform nur an Gemeinden und Gemeindeverbände auszahlen",
+  "type": {
+   "value": "BESCHLUSS",
+   "text": "Beschluss"
+  },
+  "uuid": "4a73e116-03bd-4e9e-a0db-54b677c065c1"
+ },
+ {
+  "ez": 535,
+  "oz": 6,
+  "status": {
+   "value": "CLOSED",
+   "text": "Abgeschlossen"
+  },
+  "subject": "Gesetz vom ….., mit dem die Geschäftsordnung des Landtages Steiermark 2005 geändert wird",
+  "type": {
+   "value": "BESCHLUSS",
+   "text": "Beschluss"
+  },
+  "uuid": "f166706a-cec4-4460-b3e0-fe1dfb644b6e"
+ },
+ {
+  "ez": 201,
+  "oz": 8,
+  "status": {
+   "value": "CLOSED",
+   "text": "Abgeschlossen"
+  },
+  "subject": "Community Nursing in der Steiermark",
+  "type": {
+   "value": "BESCHLUSS",
+   "text": "Beschluss"
+  },
+  "uuid": "5d00ac45-8563-4960-8be8-5c46d6982af6"
+ },
+ {
+  "ez": 312,
+  "oz": 3,
+  "status": {
+   "value": "CLOSED",
+   "text": "Abgeschlossen"
+  },
+  "subject": "Gesetz vom […], mit dem das Steiermärkische Jagdgesetz geändert wird (24. Jagdgesetznovelle)",
+  "type": {
+   "value": "BESCHLUSS",
+   "text": "Beschluss"
+  },
+  "uuid": "d1eebbe7-1d38-4d0d-9e28-81b42ab8cdb9"
+ }
+]

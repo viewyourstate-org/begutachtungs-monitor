@@ -1,0 +1,70 @@
+{
+ "attachmentProposal": "<p>Es wird daher der</p>\r\n\r\n<p style=\"text-align: center;\"><b>Antrag</b></p>\r\n\r\n<p>gestellt:</p>\r\n\r\n<p>Der Landtag wolle beschlie&szlig;en:</p>\r\n\r\n<p>Die Landesregierung wird aufgefordert, im Rahmen der Neufassung der Stmk. Gemeindeordnung, eine &Auml;nderung des &sect; 60 Abs. 5 GemO in dem Sinn aufzunehmen, dass Gemeinder&auml;tInnen Verhandlungsschriften nicht&ouml;ffentlicher Sitzungen ihrer Funktionsperioden jederzeit am Gemeindeamt Einsicht nehmen k&ouml;nnen.</p>\r\n",
+ "attachmentReason": "<p>[Begründung gekürzt]</p>",
+ "attachments": [],
+ "committee": {
+  "name": "Gemeinden",
+  "uuid": "95f46fba-d47d-44ba-831a-7175794697b4"
+ },
+ "ez": 2822,
+ "fraction": "KPÖ",
+ "governmentMembers": [
+  {
+   "displayName": "Landesrat Mag. Max Muster",
+   "uuid": "eeb76b66-4cb4-4de0-a4fc-7253a4540e81"
+  }
+ ],
+ "indConstitutionalLaw": false,
+ "indLaw": false,
+ "indNotForParliament": false,
+ "indReferendum": false,
+ "indRegionalEstimate": false,
+ "indSpeakrightABr": false,
+ "indSpeakrightABrh": false,
+ "indSpeakrightALrh": false,
+ "indSpeakrightAStg": false,
+ "indSpeakrightAVanw": false,
+ "indSpeakrightLBr": false,
+ "indSpeakrightLEuabg": false,
+ "oz": 1,
+ "proposers": [
+  {
+   "displayName": "Abg. Max Muster (KPÖ)",
+   "uuid": "0fd99eba-1f63-42d3-b643-3ea76f9f513d"
+  },
+  {
+   "displayName": "Abg. Max Muster (KPÖ)",
+   "uuid": "58359b87-2ae4-4903-95a1-1c240406187d"
+  }
+ ],
+ "relevantAttachmentDecision": false,
+ "relevantAttachmentInquiry": false,
+ "relevantAttachmentNotes": false,
+ "relevantAttachmentProposal": false,
+ "relevantAttachmentReason": false,
+ "relevantAttachmentStatement": false,
+ "relevantCommittee": false,
+ "relevantControlCommitteeNr": false,
+ "relevantEzOz": false,
+ "relevantFraction": false,
+ "relevantGovernmentMembers": false,
+ "relevantGz": false,
+ "relevantIndLaws": false,
+ "relevantIndOthers": false,
+ "relevantIndSpeakrights": false,
+ "relevantProposers": false,
+ "relevantSubject": false,
+ "status": {
+  "value": "CLOSED",
+  "text": "Abgeschlossen"
+ },
+ "subject": "Änderung des § 60 Abs. 5 Stmk. Gemeindeordnung 1967",
+ "tsApproval": "31.10.2018 11:24:41",
+ "tsSubmit": "31.10.2018 10:13:03",
+ "type": {
+  "value": "SELBSTAENDIGER_ANTRAG",
+  "text": "Selbstständiger Antrag von Abgeordneten (§ 21 GeoLT)"
+ },
+ "uuid": "3fe128af-ac69-49c3-ab52-8cbaf4923e87",
+ "votingResult": {}
+}

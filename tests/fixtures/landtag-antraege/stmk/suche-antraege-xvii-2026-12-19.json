@@ -1,0 +1,1307 @@
+[
+ {
+  "ez": 3693,
+  "fraction": "FPÖ",
+  "oz": 1,
+  "status": {
+   "value": "CLOSED",
+   "text": "Abgeschlossen"
+  },
+  "subject": "Verfassungskonformen Zustand für die Steiermark sicherstellen: Sofortige Vorlage eines Ausführungsgesetzes zur neuen Sozialhilfe!",
+  "type": {
+   "value": "SELBSTAENDIGER_ANTRAG",
+   "text": "Selbstständiger Antrag von Abgeordneten (§ 21 GeoLT)"
+  },
+  "uuid": "e82355c4-e3c9-421e-b29a-6620d705a529"
+ },
+ {
+  "ez": 3692,
+  "fraction": "SPÖ",
+  "oz": 1,
+  "status": {
+   "value": "CLOSED",
+   "text": "Abgeschlossen"
+  },
+  "subject": "Novellierung des Steiermärkischen Seniorinnen- und Seniorengesetzes",
+  "type": {
+   "value": "SELBSTAENDIGER_ANTRAG",
+   "text": "Selbstständiger Antrag von Abgeordneten (§ 21 GeoLT)"
+  },
+  "uuid": "5522c12f-5d50-4627-89f6-85cc8c084847"
+ },
+ {
+  "ez": 3677,
+  "fraction": "ÖVP",
+  "oz": 1,
+  "status": {
+   "value": "CLOSED",
+   "text": "Abgeschlossen"
+  },
+  "subject": "Gesetz vom […], mit dem die Steiermärkische Landarbeitsordnung 2001 geändert wird (17. STLAO-Novelle)",
+  "type": {
+   "value": "SELBSTAENDIGER_ANTRAG",
+   "text": "Selbstständiger Antrag von Abgeordneten (§ 21 GeoLT)"
+  },
+  "uuid": "510c547d-b47f-43ee-ae34-11d184f0e773"
+ },
+ {
+  "ez": 3646,
+  "fraction": "ÖVP",
+  "oz": 1,
+  "status": {
+   "value": "CLOSED",
+   "text": "Abgeschlossen"
+  },
+  "subject": "Gesetz vom … über die Aufhebung des Gesetzes über die Gemeindevermittlungsämter",
+  "type": {
+   "value": "SELBSTAENDIGER_ANTRAG",
+   "text": "Selbstständiger Antrag von Abgeordneten (§ 21 GeoLT)"
+  },
+  "uuid": "d2abb211-a95a-4b35-9eee-842a113b8757"
+ },
+ {
+  "ez": 3645,
+  "fraction": "ÖVP",
+  "oz": 1,
+  "status": {
+   "value": "CLOSED",
+   "text": "Abgeschlossen"
+  },
+  "subject": "Gesetz vom …, mit dem die Steiermärkische Gemeindeordnung 1967 geändert wird",
+  "type": {
+   "value": "SELBSTAENDIGER_ANTRAG",
+   "text": "Selbstständiger Antrag von Abgeordneten (§ 21 GeoLT)"
+  },
+  "uuid": "2e98a724-a754-463d-ba7c-f7e16cc545a7"
+ },
+ {
+  "ez": 3644,
+  "fraction": "ÖVP",
+  "oz": 1,
+  "status": {
+   "value": "CLOSED",
+   "text": "Abgeschlossen"
+  },
+  "subject": "Gesetz vom ..., mit dem das Statut der Landeshauptstadt Graz 1967 geändert wird",
+  "type": {
+   "value": "SELBSTAENDIGER_ANTRAG",
+   "text": "Selbstständiger Antrag von Abgeordneten (§ 21 GeoLT)"
+  },
+  "uuid": "eb17b69e-42bd-4c8e-b433-8459a4bc7844"
+ },
+ {
+  "ez": 3566,
+  "fraction": "SPÖ",
+  "oz": 1,
+  "status": {
+   "value": "CLOSED",
+   "text": "Abgeschlossen"
+  },
+  "subject": "Novellierung des Parteienförderungs-Verfassungsgesetz",
+  "type": {
+   "value": "SELBSTAENDIGER_ANTRAG",
+   "text": "Selbstständiger Antrag von Abgeordneten (§ 21 GeoLT)"
+  },
+  "uuid": "4fa45c15-7089-42fa-8b1b-e2ddda4785b8"
+ },
+ {
+  "ez": 3554,
+  "fraction": "Grüne",
+  "oz": 1,
+  "status": {
+   "value": "CLOSED",
+   "text": "Abgeschlossen"
+  },
+  "subject": "Baugesetznovelle 2019 – Barrierefreiheit sicherstellen",
+  "type": {
+   "value": "SELBSTAENDIGER_ANTRAG",
+   "text": "Selbstständiger Antrag von Abgeordneten (§ 21 GeoLT)"
+  },
+  "uuid": "ef1b6dff-24a7-4d70-bab5-3cfdaddc38b1"
+ },
+ {
+  "ez": 3308,
+  "fraction": "KPÖ",
+  "oz": 1,
+  "status": {
+   "value": "CLOSED",
+   "text": "Abgeschlossen"
+  },
+  "subject": "Ergänzung des Stmk. Baugesetzes im Hinblick auf Versiegelung",
+  "type": {
+   "value": "SELBSTAENDIGER_ANTRAG",
+   "text": "Selbstständiger Antrag von Abgeordneten (§ 21 GeoLT)"
+  },
+  "uuid": "02d63227-411d-4e67-8c1c-e8d52a780628"
+ },
+ {
+  "ez": 3256,
+  "fraction": "SPÖ",
+  "oz": 1,
+  "status": {
+   "value": "CLOSED",
+   "text": "Abgeschlossen"
+  },
+  "subject": "Gesetz vom […], mit dem das Steiermärkische Berufsschulorganisationsgesetz 1979 geändert wird (StBOG-Novelle 2019)",
+  "type": {
+   "value": "SELBSTAENDIGER_ANTRAG",
+   "text": "Selbstständiger Antrag von Abgeordneten (§ 21 GeoLT)"
+  },
+  "uuid": "4c6d57d2-1603-458c-a097-060e42c0e3fe"
+ },
+ {
+  "ez": 3215,
+  "fraction": "Grüne",
+  "oz": 1,
+  "status": {
+   "value": "ASSIGNED_MEETING",
+   "text": "Sitzung zugeordnet"
+  },
+  "subject": "Überprüfung von Gesetzesvorschlägen, Verordnungen und Förderungen auf Klimarelevanz",
+  "type": {
+   "value": "SELBSTAENDIGER_ANTRAG",
+   "text": "Selbstständiger Antrag von Abgeordneten (§ 21 GeoLT)"
+  },
+  "uuid": "aae9b2a9-7f96-4f23-a17a-6d8ca538b65b"
+ },
+ {
+  "ez": 3114,
+  "fraction": "ÖVP",
+  "oz": 1,
+  "status": {
+   "value": "CLOSED",
+   "text": "Abgeschlossen"
+  },
+  "subject": "Gesetz vom […], über Begleitmaßnahmen für den Austritt des Vereinigten Königreichs Großbritannien und Nordirland aus der Europäischen Union (Steiermärkisches Brexit-Begleitgesetz) ",
+  "type": {
+   "value": "SELBSTAENDIGER_ANTRAG",
+   "text": "Selbstständiger Antrag von Abgeordneten (§ 21 GeoLT)"
+  },
+  "uuid": "5bffe1f1-59de-443b-94ac-9e40cd20c04f"
+ },
+ {
+  "ez": 3105,
+  "fraction": "SPÖ",
+  "oz": 1,
+  "status": {
+   "value": "CLOSED",
+   "text": "Abgeschlossen"
+  },
+  "subject": "Gesetz vom […], mit dem das Steiermärkische Kinderbetreuungsförderungsgesetz geändert wird",
+  "type": {
+   "value": "SELBSTAENDIGER_ANTRAG",
+   "text": "Selbstständiger Antrag von Abgeordneten (§ 21 GeoLT)"
+  },
+  "uuid": "cf5736e9-8045-4beb-81a1-0c087084ebbe"
+ },
+ {
+  "ez": 3104,
+  "fraction": "SPÖ",
+  "oz": 1,
+  "status": {
+   "value": "CLOSED",
+   "text": "Abgeschlossen"
+  },
+  "subject": "Gesetz vom ………., mit dem das Steiermärkische Kinderbildungs- und –betreuungsgesetz geändert wird (12. StKBBG-Novelle)",
+  "type": {
+   "value": "SELBSTAENDIGER_ANTRAG",
+   "text": "Selbstständiger Antrag von Abgeordneten (§ 21 GeoLT)"
+  },
+  "uuid": "96083b6e-2535-4c38-80b6-04716fa319bb"
+ },
+ {
+  "ez": 3103,
+  "fraction": "ÖVP",
+  "oz": 1,
+  "status": {
+   "value": "CLOSED",
+   "text": "Abgeschlossen"
+  },
+  "subject": "Gesetz vom …, mit dem das Steiermärkische Wohnbauförderungsgesetz 1993 geändert wird",
+  "type": {
+   "value": "SELBSTAENDIGER_ANTRAG",
+   "text": "Selbstständiger Antrag von Abgeordneten (§ 21 GeoLT)"
+  },
+  "uuid": "f2d3773c-0596-4505-8982-91444b33963c"
+ },
+ {
+  "ez": 3014,
+  "fraction": "Grüne",
+  "oz": 1,
+  "status": {
+   "value": "CLOSED",
+   "text": "Abgeschlossen"
+  },
+  "subject": "Schaffung einer gesetzlichen Mietzinsobergrenze",
+  "type": {
+   "value": "SELBSTAENDIGER_ANTRAG",
+   "text": "Selbstständiger Antrag von Abgeordneten (§ 21 GeoLT)"
+  },
+  "uuid": "a36bfadf-d7a7-49db-af69-1c80f00654cf"
+ },
+ {
+  "ez": 2894,
+  "fraction": "ÖVP",
+  "oz": 1,
+  "status": {
+   "value": "CLOSED",
+   "text": "Abgeschlossen"
+  },
+  "subject": "Gesetz vom […], mit dem das Steiermärkische Gesundheitsfondsgesetz 2017 geändert wird",
+  "type": {
+   "value": "SELBSTAENDIGER_ANTRAG",
+   "text": "Selbstständiger Antrag von Abgeordneten (§ 21 GeoLT)"
+  },
+  "uuid": "f4b63c2a-920f-4b87-96e9-0e4b63574c17"
+ },
+ {
+  "ez": 2823,
+  "fraction": "KPÖ",
+  "oz": 1,
+  "status": {
+   "value": "ASSIGNED_MEETING",
+   "text": "Sitzung zugeordnet"
+  },
+  "subject": "Landesverfassungsgesetz, mit dem das Landes-Verfassungsgesetz 2010 geändert wird",
+  "type": {
+   "value": "SELBSTAENDIGER_ANTRAG",
+   "text": "Selbstständiger Antrag von Abgeordneten (§ 21 GeoLT)"
+  },
+  "uuid": "0d0c2c02-7bc6-4bb9-9c86-ba684dcea46d"
+ },
+ {
+  "ez": 2822,
+  "fraction": "KPÖ",
+  "oz": 1,
+  "status": {
+   "value": "CLOSED",
+   "text": "Abgeschlossen"
+  },
+  "subject": "Änderung des § 60 Abs. 5 Stmk. Gemeindeordnung 1967",
+  "type": {
+   "value": "SELBSTAENDIGER_ANTRAG",
+   "text": "Selbstständiger Antrag von Abgeordneten (§ 21 GeoLT)"
+  },
+  "uuid": "3fe128af-ac69-49c3-ab52-8cbaf4923e87"
+ },
+ {
+  "ez": 2639,
+  "fraction": "KPÖ",
+  "oz": 1,
+  "status": {
+   "value": "ASSIGNED_MEETING",
+   "text": "Sitzung zugeordnet"
+  },
+  "subject": "Änderung des Stmk. Wettterminalabgabegesetzes",
+  "type": {
+   "value": "SELBSTAENDIGER_ANTRAG",
+   "text": "Selbstständiger Antrag von Abgeordneten (§ 21 GeoLT)"
+  },
+  "uuid": "eb5670b3-b042-4262-854f-a90df296a11f"
+ },
+ {
+  "ez": 2638,
+  "fraction": "KPÖ",
+  "oz": 1,
+  "status": {
+   "value": "ASSIGNED_MEETING",
+   "text": "Sitzung zugeordnet"
+  },
+  "subject": "Änderung des Stmk. Hebeanlagengesetzes",
+  "type": {
+   "value": "SELBSTAENDIGER_ANTRAG",
+   "text": "Selbstständiger Antrag von Abgeordneten (§ 21 GeoLT)"
+  },
+  "uuid": "8ba03afe-efd2-4a95-a11e-1ef1ea8a2dbb"
+ },
+ {
+  "ez": 2632,
+  "fraction": "FPÖ",
+  "oz": 1,
+  "status": {
+   "value": "ASSIGNED_MEETING",
+   "text": "Sitzung zugeordnet"
+  },
+  "subject": "Heimatbegriff in Landesverfassung verankern",
+  "type": {
+   "value": "SELBSTAENDIGER_ANTRAG",
+   "text": "Selbstständiger Antrag von Abgeordneten (§ 21 GeoLT)"
+  },
+  "uuid": "661351f0-706e-4f3d-aaf5-ea0d4e4ca496"
+ },
+ {
+  "ez": 2515,
+  "fraction": "ÖVP",
+  "oz": 1,
+  "status": {
+   "value": "CLOSED",
+   "text": "Abgeschlossen"
+  },
+  "subject": "Steiermärkisches Datenschutzgesetz 2018 ",
+  "type": {
+   "value": "SELBSTAENDIGER_ANTRAG",
+   "text": "Selbstständiger Antrag von Abgeordneten (§ 21 GeoLT)"
+  },
+  "uuid": "6adde5df-d179-43d0-9fe1-71fd0bc44dfc"
+ },
+ {
+  "ez": 2464,
+  "fraction": "ÖVP",
+  "oz": 1,
+  "status": {
+   "value": "CLOSED",
+   "text": "Abgeschlossen"
+  },
+  "subject": "Gesetz vom …, mit dem das Steiermärkische Jagdgesetz 1986 geändert wird (20. Jagdgesetznovelle)",
+  "type": {
+   "value": "SELBSTAENDIGER_ANTRAG",
+   "text": "Selbstständiger Antrag von Abgeordneten (§ 21 GeoLT)"
+  },
+  "uuid": "6d508a3f-271d-4015-88a2-35efe76ed8ee"
+ },
+ {
+  "ez": 2457,
+  "fraction": "ÖVP",
+  "oz": 1,
+  "status": {
+   "value": "CLOSED",
+   "text": "Abgeschlossen"
+  },
+  "subject": "Steiermärkisches land- und forstwirtschaftliches Landeslehrer-Diensthoheitsgesetz",
+  "type": {
+   "value": "SELBSTAENDIGER_ANTRAG",
+   "text": "Selbstständiger Antrag von Abgeordneten (§ 21 GeoLT)"
+  },
+  "uuid": "d45a22c8-bc65-47e3-90a3-7ee50abf03d5"
+ },
+ {
+  "ez": 2456,
+  "fraction": "FPÖ",
+  "oz": 1,
+  "status": {
+   "value": "ASSIGNED_MEETING",
+   "text": "Sitzung zugeordnet"
+  },
+  "subject": "Gesetzliche Verankerung des Schülerparlaments",
+  "type": {
+   "value": "SELBSTAENDIGER_ANTRAG",
+   "text": "Selbstständiger Antrag von Abgeordneten (§ 21 GeoLT)"
+  },
+  "uuid": "ff6f0cce-2ed8-47b0-881e-6408999eb148"
+ },
+ {
+  "ez": 2434,
+  "fraction": "FPÖ",
+  "oz": 1,
+  "status": {
+   "value": "CLOSED",
+   "text": "Abgeschlossen"
+  },
+  "subject": "Durchforstung des Gesetzesdschungels und Beseitigung von „Gold-Plating“",
+  "type": {
+   "value": "SELBSTAENDIGER_ANTRAG",
+   "text": "Selbstständiger Antrag von Abgeordneten (§ 21 GeoLT)"
+  },
+  "uuid": "34bfb5d9-c966-4e64-9cba-c70d6f8a8170"
+ },
+ {
+  "ez": 2247,
+  "fraction": "FPÖ",
+  "oz": 1,
+  "status": {
+   "value": "CLOSED",
+   "text": "Abgeschlossen"
+  },
+  "subject": "Durchführung einer „Landesausstellung“ in der aktuellen Gesetzgebungsperiode und Information des Landtags",
+  "type": {
+   "value": "SELBSTAENDIGER_ANTRAG",
+   "text": "Selbstständiger Antrag von Abgeordneten (§ 21 GeoLT)"
+  },
+  "uuid": "5d35eabb-b2c1-455f-b626-d3193439137a"
+ },
+ {
+  "ez": 2178,
+  "fraction": "ÖVP",
+  "oz": 1,
+  "status": {
+   "value": "CLOSED",
+   "text": "Abgeschlossen"
+  },
+  "subject": "Gesetz, mit dem das Steiermärkische Gemeinde-Bezügegesetz geändert wird",
+  "type": {
+   "value": "SELBSTAENDIGER_ANTRAG",
+   "text": "Selbstständiger Antrag von Abgeordneten (§ 21 GeoLT)"
+  },
+  "uuid": "99d624e5-8fc5-4bfb-ad37-be1fe43a67ad"
+ },
+ {
+  "ez": 2108,
+  "fraction": "SPÖ",
+  "oz": 1,
+  "status": {
+   "value": "CLOSED",
+   "text": "Abgeschlossen"
+  },
+  "subject": "Novellierung des Nächtigungs- und Ferienwohnungsabgabegesetzes",
+  "type": {
+   "value": "SELBSTAENDIGER_ANTRAG",
+   "text": "Selbstständiger Antrag von Abgeordneten (§ 21 GeoLT)"
+  },
+  "uuid": "b0152853-7cde-437e-b0c8-debe0a48a567"
+ },
+ {
+  "ez": 1991,
+  "fraction": "KPÖ",
+  "oz": 1,
+  "status": {
+   "value": "CLOSED",
+   "text": "Abgeschlossen"
+  },
+  "subject": "Krankenversicherung für BezieherInnen von Lebensunterhalt nach dem Behindertengesetz",
+  "type": {
+   "value": "SELBSTAENDIGER_ANTRAG",
+   "text": "Selbstständiger Antrag von Abgeordneten (§ 21 GeoLT)"
+  },
+  "uuid": "2adac06a-6aa4-449d-b1ed-00b7803a0bc2"
+ },
+ {
+  "ez": 1920,
+  "fraction": "SPÖ",
+  "oz": 1,
+  "status": {
+   "value": "CLOSED",
+   "text": "Abgeschlossen"
+  },
+  "subject": "Novellierung des Landeslehrer-Diensthoheitsgesetzes",
+  "type": {
+   "value": "SELBSTAENDIGER_ANTRAG",
+   "text": "Selbstständiger Antrag von Abgeordneten (§ 21 GeoLT)"
+  },
+  "uuid": "bf6a98a9-08ec-4284-9cd2-cdf6ecdb82cb"
+ },
+ {
+  "ez": 1919,
+  "fraction": "SPÖ",
+  "oz": 1,
+  "status": {
+   "value": "CLOSED",
+   "text": "Abgeschlossen"
+  },
+  "subject": "Gesetz betreffend die Bildungsdirektion",
+  "type": {
+   "value": "SELBSTAENDIGER_ANTRAG",
+   "text": "Selbstständiger Antrag von Abgeordneten (§ 21 GeoLT)"
+  },
+  "uuid": "ac5b9b4e-be05-4ec3-92ce-228696ace293"
+ },
+ {
+  "ez": 1870,
+  "fraction": "FPÖ",
+  "oz": 1,
+  "status": {
+   "value": "ASSIGNED_MEETING",
+   "text": "Sitzung zugeordnet"
+  },
+  "subject": "Recht auf Trinkwasser in der Bundesverfassung verankern",
+  "type": {
+   "value": "SELBSTAENDIGER_ANTRAG",
+   "text": "Selbstständiger Antrag von Abgeordneten (§ 21 GeoLT)"
+  },
+  "uuid": "6eff7c83-dd73-4a20-9edc-f5e03cb2406d"
+ },
+ {
+  "ez": 1869,
+  "fraction": "FPÖ",
+  "oz": 1,
+  "status": {
+   "value": "CLOSED",
+   "text": "Abgeschlossen"
+  },
+  "subject": "Staatsbürgerschaftsgesetz verschärfen",
+  "type": {
+   "value": "SELBSTAENDIGER_ANTRAG",
+   "text": "Selbstständiger Antrag von Abgeordneten (§ 21 GeoLT)"
+  },
+  "uuid": "81cb6c6f-6d26-4e63-a48d-84f543b23b39"
+ },
+ {
+  "ez": 1853,
+  "fraction": "ÖVP",
+  "oz": 1,
+  "status": {
+   "value": "CLOSED",
+   "text": "Abgeschlossen"
+  },
+  "subject": "Gesetz vom ……, mit dem die Steiermärkische Landarbeitsordnung 2001 geändert wird (15. STLAO-Novelle)",
+  "type": {
+   "value": "SELBSTAENDIGER_ANTRAG",
+   "text": "Selbstständiger Antrag von Abgeordneten (§ 21 GeoLT)"
+  },
+  "uuid": "8fda8a91-5729-4168-99c3-47f1ae2b5d3f"
+ },
+ {
+  "ez": 1826,
+  "fraction": "KPÖ",
+  "oz": 1,
+  "status": {
+   "value": "ASSIGNED_MEETING",
+   "text": "Sitzung zugeordnet"
+  },
+  "subject": "Novelle des Steiermärkischen Landeshaushaltsgesetzes",
+  "type": {
+   "value": "SELBSTAENDIGER_ANTRAG",
+   "text": "Selbstständiger Antrag von Abgeordneten (§ 21 GeoLT)"
+  },
+  "uuid": "02013b57-54bc-424e-a426-e8db8113b82c"
+ },
+ {
+  "ez": 1824,
+  "fraction": "KPÖ",
+  "oz": 1,
+  "status": {
+   "value": "CLOSED",
+   "text": "Abgeschlossen"
+  },
+  "subject": "Novellierung des Stmk. Pflichtschulerhaltungsgesetzes",
+  "type": {
+   "value": "SELBSTAENDIGER_ANTRAG",
+   "text": "Selbstständiger Antrag von Abgeordneten (§ 21 GeoLT)"
+  },
+  "uuid": "8012c285-ee96-4e81-87ff-a37650aec57d"
+ },
+ {
+  "ez": 1773,
+  "fraction": "SPÖ",
+  "oz": 1,
+  "status": {
+   "value": "CLOSED",
+   "text": "Abgeschlossen"
+  },
+  "subject": "Novellierung des Nächtigungs- und Ferienwohnungsabgabegesetzes",
+  "type": {
+   "value": "SELBSTAENDIGER_ANTRAG",
+   "text": "Selbstständiger Antrag von Abgeordneten (§ 21 GeoLT)"
+  },
+  "uuid": "8f2c9254-9841-4d00-8a28-c503c1e4a8fb"
+ },
+ {
+  "ez": 1767,
+  "fraction": "FPÖ",
+  "oz": 1,
+  "status": {
+   "value": "CLOSED",
+   "text": "Abgeschlossen"
+  },
+  "subject": "Einbeziehung der Insassen von Justizanstalten in die gesetzliche Krankenversicherung",
+  "type": {
+   "value": "SELBSTAENDIGER_ANTRAG",
+   "text": "Selbstständiger Antrag von Abgeordneten (§ 21 GeoLT)"
+  },
+  "uuid": "8d431ea8-db93-4a93-9ab9-5a4981054803"
+ },
+ {
+  "ez": 1698,
+  "fraction": "SPÖ",
+  "oz": 1,
+  "status": {
+   "value": "CLOSED",
+   "text": "Abgeschlossen"
+  },
+  "subject": "Novelle des Steiermärkischen Schulzeitausführungsgesetzes",
+  "type": {
+   "value": "SELBSTAENDIGER_ANTRAG",
+   "text": "Selbstständiger Antrag von Abgeordneten (§ 21 GeoLT)"
+  },
+  "uuid": "1ab5c306-3d19-4fee-a4d7-96f914c23dbc"
+ },
+ {
+  "ez": 1697,
+  "fraction": "ÖVP",
+  "oz": 1,
+  "status": {
+   "value": "CLOSED",
+   "text": "Abgeschlossen"
+  },
+  "subject": "Novelle des Stmk. Parkgebührengesetzes",
+  "type": {
+   "value": "SELBSTAENDIGER_ANTRAG",
+   "text": "Selbstständiger Antrag von Abgeordneten (§ 21 GeoLT)"
+  },
+  "uuid": "c496cc87-010a-4340-87c6-06afc9e7c699"
+ },
+ {
+  "ez": 1684,
+  "fraction": "Grüne",
+  "oz": 1,
+  "status": {
+   "value": "CLOSED",
+   "text": "Abgeschlossen"
+  },
+  "subject": "Qualität in der Gesetzgebung anheben und bestehende BürgerInnenrechte garantieren: Begutachtungsverfahren dürfen nicht mehr umgangen werden",
+  "type": {
+   "value": "SELBSTAENDIGER_ANTRAG",
+   "text": "Selbstständiger Antrag von Abgeordneten (§ 21 GeoLT)"
+  },
+  "uuid": "5bbaa89c-2292-4ec2-ae28-6df49d5e8946"
+ },
+ {
+  "ez": 1645,
+  "fraction": "SPÖ",
+  "oz": 1,
+  "status": {
+   "value": "CLOSED",
+   "text": "Abgeschlossen"
+  },
+  "subject": "Steiermärkisches Seveso Gesetz und Gesetzesänderungen durch die Seveso III Richtlinie",
+  "type": {
+   "value": "SELBSTAENDIGER_ANTRAG",
+   "text": "Selbstständiger Antrag von Abgeordneten (§ 21 GeoLT)"
+  },
+  "uuid": "19d994f6-2331-4426-a903-a93000053743"
+ },
+ {
+  "ez": 1636,
+  "fraction": "ÖVP",
+  "oz": 1,
+  "status": {
+   "value": "CLOSED",
+   "text": "Abgeschlossen"
+  },
+  "subject": "Landesverfassungsgesetz vom …., mit dem das Landes-Verfassungsgesetz 2010 geändert wird",
+  "type": {
+   "value": "SELBSTAENDIGER_ANTRAG",
+   "text": "Selbstständiger Antrag von Abgeordneten (§ 21 GeoLT)"
+  },
+  "uuid": "26c0b3a6-ce03-4aad-a5a4-a049f8dc9884"
+ },
+ {
+  "ez": 1635,
+  "fraction": "ÖVP",
+  "oz": 1,
+  "status": {
+   "value": "CLOSED",
+   "text": "Abgeschlossen"
+  },
+  "subject": "Gesetz vom …., mit dem das Steiermärkische Jagdgesetz 1986 geändert wird (19. Jagdgesetznovelle)",
+  "type": {
+   "value": "SELBSTAENDIGER_ANTRAG",
+   "text": "Selbstständiger Antrag von Abgeordneten (§ 21 GeoLT)"
+  },
+  "uuid": "241e60cc-4a9a-446f-974a-5d1cf1fb50ed"
+ },
+ {
+  "ez": 1519,
+  "fraction": "Grüne",
+  "oz": 1,
+  "status": {
+   "value": "CLOSED",
+   "text": "Abgeschlossen"
+  },
+  "subject": "Verbesserung der BürgerInnenrechte im Umweltinformationsgesetz",
+  "type": {
+   "value": "SELBSTAENDIGER_ANTRAG",
+   "text": "Selbstständiger Antrag von Abgeordneten (§ 21 GeoLT)"
+  },
+  "uuid": "f89519d1-450f-4755-b9ab-dcf59baccf63"
+ },
+ {
+  "ez": 1430,
+  "fraction": "FPÖ",
+  "oz": 1,
+  "status": {
+   "value": "CLOSED",
+   "text": "Abgeschlossen"
+  },
+  "subject": "Alkoholverbot in Asylheimen in Hausordnung für organisierte Quartiere implementieren",
+  "type": {
+   "value": "SELBSTAENDIGER_ANTRAG",
+   "text": "Selbstständiger Antrag von Abgeordneten (§ 21 GeoLT)"
+  },
+  "uuid": "0471a58b-4e0c-4357-b9df-338facd1893d"
+ },
+ {
+  "ez": 1363,
+  "fraction": "FPÖ",
+  "oz": 1,
+  "status": {
+   "value": "CLOSED",
+   "text": "Abgeschlossen"
+  },
+  "subject": "Massive Aufstockung der steirischen Exekutivkräfte und des Landesverfassungsschutzes notwendig!",
+  "type": {
+   "value": "SELBSTAENDIGER_ANTRAG",
+   "text": "Selbstständiger Antrag von Abgeordneten (§ 21 GeoLT)"
+  },
+  "uuid": "8275a62e-4230-485a-90cd-142314049df6"
+ },
+ {
+  "ez": 1357,
+  "fraction": "SPÖ",
+  "oz": 1,
+  "status": {
+   "value": "CLOSED",
+   "text": "Abgeschlossen"
+  },
+  "subject": "Gesetz vom      , mit dem das Steiermärkische Pflichtschulerhaltungsgesetz 2004 geändert wird ",
+  "type": {
+   "value": "SELBSTAENDIGER_ANTRAG",
+   "text": "Selbstständiger Antrag von Abgeordneten (§ 21 GeoLT)"
+  },
+  "uuid": "66374da1-19ad-4884-87e3-f9e72925c03a"
+ },
+ {
+  "ez": 1294,
+  "fraction": "ÖVP",
+  "oz": 1,
+  "status": {
+   "value": "CLOSED",
+   "text": "Abgeschlossen"
+  },
+  "subject": "Novelle des Steiermärkischen Sozialhilfegesetzes (SHG)",
+  "type": {
+   "value": "SELBSTAENDIGER_ANTRAG",
+   "text": "Selbstständiger Antrag von Abgeordneten (§ 21 GeoLT)"
+  },
+  "uuid": "94d2516a-4b7a-4293-9c30-d544b33b54c2"
+ },
+ {
+  "ez": 1293,
+  "fraction": "SPÖ",
+  "oz": 1,
+  "status": {
+   "value": "CLOSED",
+   "text": "Abgeschlossen"
+  },
+  "subject": "Novellierung des Steiermärkischen Wohnunterstützungsgesetzes",
+  "type": {
+   "value": "SELBSTAENDIGER_ANTRAG",
+   "text": "Selbstständiger Antrag von Abgeordneten (§ 21 GeoLT)"
+  },
+  "uuid": "bded31bd-8098-4f9c-b7a9-c689fae9c5fa"
+ },
+ {
+  "ez": 1271,
+  "fraction": "FPÖ",
+  "oz": 1,
+  "status": {
+   "value": "CLOSED",
+   "text": "Abgeschlossen"
+  },
+  "subject": "Novelle des Pflichtschulerhaltungsgesetzes zur Etablierung von Expositurklassen",
+  "type": {
+   "value": "SELBSTAENDIGER_ANTRAG",
+   "text": "Selbstständiger Antrag von Abgeordneten (§ 21 GeoLT)"
+  },
+  "uuid": "933615a1-279c-4b13-9c79-4ca9f947c5be"
+ },
+ {
+  "ez": 1220,
+  "fraction": "ÖVP",
+  "oz": 1,
+  "status": {
+   "value": "CLOSED",
+   "text": "Abgeschlossen"
+  },
+  "subject": "Änderung der Gemeindewahlordnung Graz",
+  "type": {
+   "value": "SELBSTAENDIGER_ANTRAG",
+   "text": "Selbstständiger Antrag von Abgeordneten (§ 21 GeoLT)"
+  },
+  "uuid": "3f8f4481-dd90-4d4e-8106-5214c257ac0d"
+ },
+ {
+  "ez": 1211,
+  "fraction": "SPÖ",
+  "oz": 1,
+  "status": {
+   "value": "CLOSED",
+   "text": "Abgeschlossen"
+  },
+  "subject": "Novellierung des Landes-Straßenverwaltungsgesetzes",
+  "type": {
+   "value": "SELBSTAENDIGER_ANTRAG",
+   "text": "Selbstständiger Antrag von Abgeordneten (§ 21 GeoLT)"
+  },
+  "uuid": "69d102e2-25cc-494a-92b3-0db3463f93a6"
+ },
+ {
+  "ez": 1210,
+  "fraction": "ÖVP",
+  "oz": 1,
+  "status": {
+   "value": "CLOSED",
+   "text": "Abgeschlossen"
+  },
+  "subject": "Gesetz vom ..., mit dem das Stmk. Pflegeheimgesetz 2003 - StPHG 2003 geändert wird",
+  "type": {
+   "value": "SELBSTAENDIGER_ANTRAG",
+   "text": "Selbstständiger Antrag von Abgeordneten (§ 21 GeoLT)"
+  },
+  "uuid": "db1bb299-d879-4a41-bb02-c35312740fc1"
+ },
+ {
+  "ez": 1206,
+  "fraction": "KPÖ",
+  "oz": 1,
+  "status": {
+   "value": "ASSIGNED_MEETING",
+   "text": "Sitzung zugeordnet"
+  },
+  "subject": "Novellierung des Volksrechtegesetzes",
+  "type": {
+   "value": "SELBSTAENDIGER_ANTRAG",
+   "text": "Selbstständiger Antrag von Abgeordneten (§ 21 GeoLT)"
+  },
+  "uuid": "e95a76e1-051a-4788-97af-738a25decb69"
+ },
+ {
+  "ez": 1192,
+  "fraction": "FPÖ",
+  "oz": 1,
+  "status": {
+   "value": "CLOSED",
+   "text": "Abgeschlossen"
+  },
+  "subject": "„(Erst-)Helfer vor Ort“ in Steiermärkisches Rettungsdienstgesetz implementieren",
+  "type": {
+   "value": "SELBSTAENDIGER_ANTRAG",
+   "text": "Selbstständiger Antrag von Abgeordneten (§ 21 GeoLT)"
+  },
+  "uuid": "2bf143f7-6479-499d-a502-927e2dfdbaa3"
+ },
+ {
+  "ez": 1158,
+  "fraction": "ÖVP",
+  "oz": 1,
+  "status": {
+   "value": "CLOSED",
+   "text": "Abgeschlossen"
+  },
+  "subject": "Gemeindeabgabenänderungsgesetz 2016",
+  "type": {
+   "value": "SELBSTAENDIGER_ANTRAG",
+   "text": "Selbstständiger Antrag von Abgeordneten (§ 21 GeoLT)"
+  },
+  "uuid": "1c5f2640-890e-4541-9f6b-4be19c536654"
+ },
+ {
+  "ez": 1037,
+  "fraction": "FPÖ",
+  "oz": 1,
+  "status": {
+   "value": "CLOSED",
+   "text": "Abgeschlossen"
+  },
+  "subject": "Novellierung der Landtags-Wahlordnung 2004 in Hinblick auf die „Briefwahl“",
+  "type": {
+   "value": "SELBSTAENDIGER_ANTRAG",
+   "text": "Selbstständiger Antrag von Abgeordneten (§ 21 GeoLT)"
+  },
+  "uuid": "354ca233-e0e1-439b-9f2a-bf166d199222"
+ },
+ {
+  "ez": 890,
+  "fraction": "Grüne",
+  "oz": 1,
+  "status": {
+   "value": "CLOSED",
+   "text": "Abgeschlossen"
+  },
+  "subject": "Transparenz und Demokratisierung im Raumordnungsbeirat",
+  "type": {
+   "value": "SELBSTAENDIGER_ANTRAG",
+   "text": "Selbstständiger Antrag von Abgeordneten (§ 21 GeoLT)"
+  },
+  "uuid": "93c585b7-0c3d-4fd7-80fe-9f1ddf332dc3"
+ },
+ {
+  "ez": 808,
+  "fraction": "ÖVP",
+  "oz": 1,
+  "status": {
+   "value": "CLOSED",
+   "text": "Abgeschlossen"
+  },
+  "subject": "Wohnbauförderungsgesetz",
+  "type": {
+   "value": "SELBSTAENDIGER_ANTRAG",
+   "text": "Selbstständiger Antrag von Abgeordneten (§ 21 GeoLT)"
+  },
+  "uuid": "e1dea8f1-22d1-4ad9-a515-e3342920bc16"
+ },
+ {
+  "ez": 792,
+  "fraction": "KPÖ",
+  "oz": 1,
+  "status": {
+   "value": "ASSIGNED_MEETING",
+   "text": "Sitzung zugeordnet"
+  },
+  "subject": "Gesetzliche Mindest-Lehrlingsentschädigung von 550 Euro",
+  "type": {
+   "value": "SELBSTAENDIGER_ANTRAG",
+   "text": "Selbstständiger Antrag von Abgeordneten (§ 21 GeoLT)"
+  },
+  "uuid": "cf0231b9-3cb2-496a-be91-9c9f63a82d08"
+ },
+ {
+  "ez": 791,
+  "fraction": "KPÖ",
+  "oz": 1,
+  "status": {
+   "value": "ASSIGNED_MEETING",
+   "text": "Sitzung zugeordnet"
+  },
+  "subject": "Einführung eines gesetzlichen Mindestlohns in Höhe von 1.700 Euro brutto pro Monat",
+  "type": {
+   "value": "SELBSTAENDIGER_ANTRAG",
+   "text": "Selbstständiger Antrag von Abgeordneten (§ 21 GeoLT)"
+  },
+  "uuid": "5419819c-40dd-45a2-8957-896b02df0070"
+ },
+ {
+  "ez": 781,
+  "fraction": "Grüne",
+  "oz": 1,
+  "status": {
+   "value": "CLOSED",
+   "text": "Abgeschlossen"
+  },
+  "subject": "Kleinere Kulturveranstaltungen vom Veranstaltungsgesetz ausnehmen",
+  "type": {
+   "value": "SELBSTAENDIGER_ANTRAG",
+   "text": "Selbstständiger Antrag von Abgeordneten (§ 21 GeoLT)"
+  },
+  "uuid": "ac74b2e9-7f5f-47b8-95c9-100d12850142"
+ },
+ {
+  "ez": 727,
+  "fraction": "KPÖ",
+  "oz": 1,
+  "status": {
+   "value": "CLOSED",
+   "text": "Abgeschlossen"
+  },
+  "subject": "Novellierung des Postmarktgesetzes",
+  "type": {
+   "value": "SELBSTAENDIGER_ANTRAG",
+   "text": "Selbstständiger Antrag von Abgeordneten (§ 21 GeoLT)"
+  },
+  "uuid": "3b85dc1c-f22a-4ef0-ac91-e8cd444e022a"
+ },
+ {
+  "ez": 640,
+  "fraction": "FPÖ",
+  "oz": 1,
+  "status": {
+   "value": "CLOSED",
+   "text": "Abgeschlossen"
+  },
+  "subject": "Anpassung des § 51 Abs. 2 der Steiermärkischen Gemeindeordnung (GemO) zur Beschlussfassung eines Sitzungsplanes des Gemeinderates",
+  "type": {
+   "value": "SELBSTAENDIGER_ANTRAG",
+   "text": "Selbstständiger Antrag von Abgeordneten (§ 21 GeoLT)"
+  },
+  "uuid": "3dfe8012-b707-4017-9136-cad77d8bb13a"
+ },
+ {
+  "ez": 634,
+  "fraction": "FPÖ",
+  "oz": 1,
+  "status": {
+   "value": "CLOSED",
+   "text": "Abgeschlossen"
+  },
+  "subject": "Novellierung des Landwirtschaftskammergesetzes",
+  "type": {
+   "value": "SELBSTAENDIGER_ANTRAG",
+   "text": "Selbstständiger Antrag von Abgeordneten (§ 21 GeoLT)"
+  },
+  "uuid": "5e3217d2-0e39-4cf4-9153-f735fae52d24"
+ },
+ {
+  "ez": 628,
+  "fraction": "FPÖ",
+  "oz": 1,
+  "status": {
+   "value": "CLOSED",
+   "text": "Abgeschlossen"
+  },
+  "subject": "Nein zur Verschärfung des Waffengesetzes durch die EU-Kommission!",
+  "type": {
+   "value": "SELBSTAENDIGER_ANTRAG",
+   "text": "Selbstständiger Antrag von Abgeordneten (§ 21 GeoLT)"
+  },
+  "uuid": "bc54a935-3950-4ffd-82ca-18977f2d07d4"
+ },
+ {
+  "ez": 621,
+  "fraction": "Grüne",
+  "oz": 1,
+  "status": {
+   "value": "CLOSED",
+   "text": "Abgeschlossen"
+  },
+  "subject": "Vorlage eines Klimaschutz- und Energiegesetzes ",
+  "type": {
+   "value": "SELBSTAENDIGER_ANTRAG",
+   "text": "Selbstständiger Antrag von Abgeordneten (§ 21 GeoLT)"
+  },
+  "uuid": "40e3a442-3b87-491b-a13a-96ad95ce75cc"
+ },
+ {
+  "ez": 619,
+  "fraction": "Grüne",
+  "oz": 1,
+  "status": {
+   "value": "CLOSED",
+   "text": "Abgeschlossen"
+  },
+  "subject": "Zugang aller Kinder und Jugendlichen zu Leistungen nach dem Behindertengesetz",
+  "type": {
+   "value": "SELBSTAENDIGER_ANTRAG",
+   "text": "Selbstständiger Antrag von Abgeordneten (§ 21 GeoLT)"
+  },
+  "uuid": "f9e37a1a-7b44-4bc9-98d1-3bb5686a84cf"
+ },
+ {
+  "ez": 540,
+  "fraction": "ÖVP",
+  "oz": 1,
+  "status": {
+   "value": "CLOSED",
+   "text": "Abgeschlossen"
+  },
+  "subject": "Gesetz vom .... , mit dem das Gesetz über die Patientenentschädigung geändert wird",
+  "type": {
+   "value": "SELBSTAENDIGER_ANTRAG",
+   "text": "Selbstständiger Antrag von Abgeordneten (§ 21 GeoLT)"
+  },
+  "uuid": "30b834af-4969-4b44-b8fd-3378986e731a"
+ },
+ {
+  "ez": 506,
+  "fraction": "FPÖ",
+  "oz": 1,
+  "status": {
+   "value": "CLOSED",
+   "text": "Abgeschlossen"
+  },
+  "subject": "Reform des Finanzausgleichsgesetzes",
+  "type": {
+   "value": "SELBSTAENDIGER_ANTRAG",
+   "text": "Selbstständiger Antrag von Abgeordneten (§ 21 GeoLT)"
+  },
+  "uuid": "7532d93d-cd69-4427-8152-fe6fc98ce6b1"
+ },
+ {
+  "ez": 488,
+  "fraction": "SPÖ",
+  "oz": 1,
+  "status": {
+   "value": "CLOSED",
+   "text": "Abgeschlossen"
+  },
+  "subject": "Gesetz vom ………., mit dem das Steiermärkische Kinderbildungs- und –betreuungsgesetz, geändert wird (9. StKBBG-Novelle)",
+  "type": {
+   "value": "SELBSTAENDIGER_ANTRAG",
+   "text": "Selbstständiger Antrag von Abgeordneten (§ 21 GeoLT)"
+  },
+  "uuid": "f5a89536-6966-4217-ad9b-02c4394c24f9"
+ },
+ {
+  "ez": 440,
+  "fraction": "SPÖ",
+  "oz": 1,
+  "status": {
+   "value": "CLOSED",
+   "text": "Abgeschlossen"
+  },
+  "subject": "Novellierung des Raumordnungsgesetzes betreffend Regionalvorstand",
+  "type": {
+   "value": "SELBSTAENDIGER_ANTRAG",
+   "text": "Selbstständiger Antrag von Abgeordneten (§ 21 GeoLT)"
+  },
+  "uuid": "82ac5e99-1022-416a-a297-e597534e8174"
+ },
+ {
+  "ez": 358,
+  "fraction": "ÖVP",
+  "oz": 1,
+  "status": {
+   "value": "CLOSED",
+   "text": "Abgeschlossen"
+  },
+  "subject": "Gesetz vom …. , mit dem die Steiermärkische Landarbeitsordnung 2001 geändert wird (13. STLAO-Novelle) ",
+  "type": {
+   "value": "SELBSTAENDIGER_ANTRAG",
+   "text": "Selbstständiger Antrag von Abgeordneten (§ 21 GeoLT)"
+  },
+  "uuid": "2a02629c-bcec-4938-9766-e64352119405"
+ },
+ {
+  "ez": 350,
+  "fraction": "Grüne",
+  "oz": 1,
+  "status": {
+   "value": "ASSIGNED_MEETING",
+   "text": "Sitzung zugeordnet"
+  },
+  "subject": "Novellierung des Steiermärkischen Prostitutionsgesetzes",
+  "type": {
+   "value": "SELBSTAENDIGER_ANTRAG",
+   "text": "Selbstständiger Antrag von Abgeordneten (§ 21 GeoLT)"
+  },
+  "uuid": "e6749789-5f7e-4945-acba-85715bdb87ef"
+ },
+ {
+  "ez": 258,
+  "fraction": "KPÖ",
+  "oz": 1,
+  "status": {
+   "value": "CLOSED",
+   "text": "Abgeschlossen"
+  },
+  "subject": "Besserer Altstadtschutz durch Verschärfung der Erhaltungspflicht im Stmk. Baugesetz",
+  "type": {
+   "value": "SELBSTAENDIGER_ANTRAG",
+   "text": "Selbstständiger Antrag von Abgeordneten (§ 21 GeoLT)"
+  },
+  "uuid": "996453a5-d7f2-4467-b83b-3ec13142ac9a"
+ },
+ {
+  "ez": 223,
+  "fraction": "SPÖ",
+  "oz": 1,
+  "status": {
+   "value": "CLOSED",
+   "text": "Abgeschlossen"
+  },
+  "subject": "Umsetzungen der Ergebnisse der Enquete Baukultur im Bereich Raumordnung/Raumplanung",
+  "type": {
+   "value": "SELBSTAENDIGER_ANTRAG",
+   "text": "Selbstständiger Antrag von Abgeordneten (§ 21 GeoLT)"
+  },
+  "uuid": "9f440631-11d5-4662-a595-c2c20fa476c0"
+ },
+ {
+  "ez": 207,
+  "fraction": "FPÖ",
+  "oz": 1,
+  "status": {
+   "value": "CLOSED",
+   "text": "Abgeschlossen"
+  },
+  "subject": "Raumordnungsgesetznovelle 2015",
+  "type": {
+   "value": "SELBSTAENDIGER_ANTRAG",
+   "text": "Selbstständiger Antrag von Abgeordneten (§ 21 GeoLT)"
+  },
+  "uuid": "1f0734db-3332-436f-a024-2b34e8ce21be"
+ },
+ {
+  "ez": 197,
+  "fraction": "ÖVP",
+  "oz": 1,
+  "status": {
+   "value": "CLOSED",
+   "text": "Abgeschlossen"
+  },
+  "subject": "Änderung der Geschäftsordnung des Landtages Steiermark",
+  "type": {
+   "value": "SELBSTAENDIGER_ANTRAG",
+   "text": "Selbstständiger Antrag von Abgeordneten (§ 21 GeoLT)"
+  },
+  "uuid": "9c441f49-50fb-4c9a-a99e-5bc11243d791"
+ },
+ {
+  "ez": 178,
+  "fraction": "Grüne",
+  "oz": 1,
+  "status": {
+   "value": "CLOSED",
+   "text": "Abgeschlossen"
+  },
+  "subject": "Ein neues Naturschutzgesetz für die Steiermark",
+  "type": {
+   "value": "SELBSTAENDIGER_ANTRAG",
+   "text": "Selbstständiger Antrag von Abgeordneten (§ 21 GeoLT)"
+  },
+  "uuid": "19a5c3d5-8384-46b7-9881-195bffc4642c"
+ },
+ {
+  "ez": 170,
+  "fraction": "Grüne",
+  "oz": 1,
+  "status": {
+   "value": "CLOSED",
+   "text": "Abgeschlossen"
+  },
+  "subject": "Vorübergehende Betreuungseinrichtungen für die Unterbringung von Flüchtlingen unter erleichterten bau- und raumordnungsrechtlichen Voraussetzungen",
+  "type": {
+   "value": "SELBSTAENDIGER_ANTRAG",
+   "text": "Selbstständiger Antrag von Abgeordneten (§ 21 GeoLT)"
+  },
+  "uuid": "dbf93385-3158-4bda-a250-4b09d066db06"
+ },
+ {
+  "ez": 97,
+  "fraction": "ÖVP",
+  "oz": 1,
+  "status": {
+   "value": "CLOSED",
+   "text": "Abgeschlossen"
+  },
+  "subject": "Novellierung des Steiermärkischen Veranstaltungsgesetzes (StVAG)",
+  "type": {
+   "value": "SELBSTAENDIGER_ANTRAG",
+   "text": "Selbstständiger Antrag von Abgeordneten (§ 21 GeoLT)"
+  },
+  "uuid": "c4dce874-84da-4fa2-a93d-2ed6687f0895"
+ },
+ {
+  "ez": 92,
+  "fraction": "ÖVP",
+  "oz": 1,
+  "status": {
+   "value": "CLOSED",
+   "text": "Abgeschlossen"
+  },
+  "subject": "Gesetz vom …., mit dem das Landwirtschaftskammergesetz geändert wird",
+  "type": {
+   "value": "SELBSTAENDIGER_ANTRAG",
+   "text": "Selbstständiger Antrag von Abgeordneten (§ 21 GeoLT)"
+  },
+  "uuid": "ccde185e-e55d-4572-93f6-bdb969e6a311"
+ },
+ {
+  "ez": 1622,
+  "fraction": "FPÖ",
+  "oz": 1,
+  "status": {
+   "value": "WITHDRAWN",
+   "text": "Zurückgezogen"
+  },
+  "subject": "Unterstützungsprogramm zur Erfüllung der gesetzlichen Aufgaben der Polizei",
+  "type": {
+   "value": "SELBSTAENDIGER_ANTRAG",
+   "text": "Selbstständiger Antrag von Abgeordneten (§ 21 GeoLT)"
+  },
+  "uuid": "40aa5eac-3c46-47e1-a94f-ca7d61424231"
+ },
+ {
+  "ez": 3180,
+  "fraction": "ÖVP",
+  "oz": 1,
+  "status": {
+   "value": "WITHDRAWN",
+   "text": "Zurückgezogen"
+  },
+  "subject": "Gesetz vom […], mit dem die Steiermärkische Landarbeitsordnung 2001 geändert wird (17. STLAO-Novelle)",
+  "type": {
+   "value": "SELBSTAENDIGER_ANTRAG",
+   "text": "Selbstständiger Antrag von Abgeordneten (§ 21 GeoLT)"
+  },
+  "uuid": "be822efc-b50b-4153-a074-81cd96639a9b"
+ }
+]

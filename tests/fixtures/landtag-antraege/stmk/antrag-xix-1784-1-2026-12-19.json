@@ -1,0 +1,77 @@
+{
+ "attachmentProposal": "<p>Es wird daher der</p><p style=\"text-align:center;\"><strong>Antrag</strong></p><p>gestellt:</p><p>Der Landtag wolle beschlie&szlig;en:</p><p><i>(siehe angeschlossenen Gesetzestext)</i></p>",
+ "attachmentReason": "<p>[Begründung gekürzt]</p>",
+ "attachments": [
+  {
+   "filename": "Gesetzestext_StKSAG.docx",
+   "indLaw": false,
+   "mimeType": "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+   "uuid": "d4590fcb-3c58-484b-aeb7-447b97b2584d"
+  }
+ ],
+ "committee": {
+  "name": "Finanzen",
+  "uuid": "f5a1a7b0-bae8-4ae3-ab59-5669815f1c4c"
+ },
+ "ez": 1784,
+ "fraction": "ÖVP",
+ "governmentMembers": [
+  {
+   "displayName": "Landesrat Mag. Max Muster",
+   "uuid": "e8617425-5a44-4eb8-9614-2e30a05fe17c"
+  }
+ ],
+ "indConstitutionalLaw": false,
+ "indLaw": false,
+ "indNotForParliament": false,
+ "indReferendum": false,
+ "indRegionalEstimate": false,
+ "indSpeakrightABr": false,
+ "indSpeakrightABrh": false,
+ "indSpeakrightALrh": false,
+ "indSpeakrightAStg": true,
+ "indSpeakrightAVanw": false,
+ "indSpeakrightLBr": false,
+ "indSpeakrightLEuabg": false,
+ "oz": 1,
+ "proposers": [
+  {
+   "displayName": "Abg. Max Muster (ÖVP)",
+   "uuid": "c19e430f-df7f-44b9-836f-f2f2a73894db"
+  },
+  {
+   "displayName": "Abg. Max Muster (FPÖ)",
+   "uuid": "1400f7c8-af06-47ab-b2e0-8c4c59699619"
+  }
+ ],
+ "relevantAttachmentDecision": false,
+ "relevantAttachmentInquiry": false,
+ "relevantAttachmentNotes": false,
+ "relevantAttachmentProposal": false,
+ "relevantAttachmentReason": false,
+ "relevantAttachmentStatement": false,
+ "relevantCommittee": false,
+ "relevantControlCommitteeNr": false,
+ "relevantEzOz": false,
+ "relevantFraction": false,
+ "relevantGovernmentMembers": false,
+ "relevantGz": false,
+ "relevantIndLaws": false,
+ "relevantIndOthers": false,
+ "relevantIndSpeakrights": false,
+ "relevantProposers": false,
+ "relevantSubject": false,
+ "status": {
+  "value": "CLOSED",
+  "text": "Abgeschlossen"
+ },
+ "subject": "Gesetz vom […], mit dem das Steiermärkische Kultur- und Sportförderungsabgabegesetz geändert wird",
+ "tsApproval": "05.11.2026 08:40:46",
+ "tsSubmit": "04.11.2026 19:19:36",
+ "type": {
+  "value": "SELBSTAENDIGER_ANTRAG",
+  "text": "Selbstständiger Antrag von Abgeordneten (§ 21 GeoLT)"
+ },
+ "uuid": "ca589780-5b5e-4300-b229-4fa3cb924dda",
+ "votingResult": {}
+}

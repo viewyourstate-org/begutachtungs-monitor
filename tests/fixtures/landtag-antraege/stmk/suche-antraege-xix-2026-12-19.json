@@ -1,0 +1,7382 @@
+[
+ {
+  "ez": 1907,
+  "fraction": "KPÖ",
+  "oz": 1,
+  "status": {
+   "value": "ASSIGNED_MEETING",
+   "text": "Sitzung zugeordnet"
+  },
+  "subject": "Verlässliche, transparente und faire Finanzierung der Sozial- und Pflegeleistungen für die steirischen Gemeinden",
+  "type": {
+   "value": "SELBSTAENDIGER_ANTRAG",
+   "text": "Selbstständiger Antrag von Abgeordneten (§ 21 GeoLT)"
+  },
+  "uuid": "38876783-b0e4-42ff-afae-ccdf3f914dc2"
+ },
+ {
+  "ez": 1905,
+  "fraction": "Grüne",
+  "oz": 1,
+  "status": {
+   "value": "ASSIGNED_MEETING",
+   "text": "Sitzung zugeordnet"
+  },
+  "subject": "Schluss mit der Kontrolle auf Verdacht – Restwasserabgabe durch Echtzeitmessung transparent machen",
+  "type": {
+   "value": "SELBSTAENDIGER_ANTRAG",
+   "text": "Selbstständiger Antrag von Abgeordneten (§ 21 GeoLT)"
+  },
+  "uuid": "6513110d-8670-4f64-9058-ab8b612f6875"
+ },
+ {
+  "ez": 1904,
+  "fraction": "Grüne",
+  "oz": 1,
+  "status": {
+   "value": "ASSIGNED_MEETING",
+   "text": "Sitzung zugeordnet"
+  },
+  "subject": "Nachhaltige Absicherung der Krisenpflegeeltern in der Steiermark ",
+  "type": {
+   "value": "SELBSTAENDIGER_ANTRAG",
+   "text": "Selbstständiger Antrag von Abgeordneten (§ 21 GeoLT)"
+  },
+  "uuid": "0a2edf4d-0c26-4ce0-b130-d0cf3d7aabc8"
+ },
+ {
+  "ez": 1903,
+  "fraction": "SPÖ",
+  "oz": 1,
+  "status": {
+   "value": "ASSIGNED_MEETING",
+   "text": "Sitzung zugeordnet"
+  },
+  "subject": "Erhalt und Absicherung des Unfallkrankenhauses Kalwang ",
+  "type": {
+   "value": "SELBSTAENDIGER_ANTRAG",
+   "text": "Selbstständiger Antrag von Abgeordneten (§ 21 GeoLT)"
+  },
+  "uuid": "d8f5435b-6473-483a-b6d9-09dab6592d9e"
+ },
+ {
+  "ez": 1902,
+  "fraction": "Grüne",
+  "oz": 1,
+  "status": {
+   "value": "ASSIGNED_MEETING",
+   "text": "Sitzung zugeordnet"
+  },
+  "subject": "Vorausschauende Standortplanung für Rechenzentren – Strategie für die Steiermark",
+  "type": {
+   "value": "SELBSTAENDIGER_ANTRAG",
+   "text": "Selbstständiger Antrag von Abgeordneten (§ 21 GeoLT)"
+  },
+  "uuid": "6f02bdea-268a-4f87-9bd4-464a039569f8"
+ },
+ {
+  "ez": 1900,
+  "fraction": "Grüne",
+  "oz": 1,
+  "status": {
+   "value": "ASSIGNED_MEETING",
+   "text": "Sitzung zugeordnet"
+  },
+  "subject": "Personalschlüssel in steirischen Pflegeheimen sichern – Pflegequalität und ausreichende DGKP-Besetzung gewährleisten",
+  "type": {
+   "value": "SELBSTAENDIGER_ANTRAG",
+   "text": "Selbstständiger Antrag von Abgeordneten (§ 21 GeoLT)"
+  },
+  "uuid": "ec821427-ecd4-40d7-b33c-3f5f452ad2da"
+ },
+ {
+  "ez": 1888,
+  "fraction": "KPÖ",
+  "oz": 1,
+  "status": {
+   "value": "ASSIGNED_MEETING",
+   "text": "Sitzung zugeordnet"
+  },
+  "subject": "Mobilität muss für alle Jugendlichen leistbar sein - Top-Ticket auf Produktionsschulen und vergleichbare Ausbildungseinrichtungen ausweiten",
+  "type": {
+   "value": "SELBSTAENDIGER_ANTRAG",
+   "text": "Selbstständiger Antrag von Abgeordneten (§ 21 GeoLT)"
+  },
+  "uuid": "526020a7-633f-4cd5-a1f8-6136c8b6d147"
+ },
+ {
+  "ez": 1857,
+  "fraction": "ÖVP",
+  "oz": 1,
+  "status": {
+   "value": "ASSIGNED_MEETING",
+   "text": "Sitzung zugeordnet"
+  },
+  "subject": "Gesetz vom [...], mit dem das Steiermärkisches Nächtigungsabgabegesetz geändert wird",
+  "type": {
+   "value": "SELBSTAENDIGER_ANTRAG",
+   "text": "Selbstständiger Antrag von Abgeordneten (§ 21 GeoLT)"
+  },
+  "uuid": "1d9b12be-b649-46c0-8b28-74fed09e04f5"
+ },
+ {
+  "ez": 1847,
+  "fraction": "SPÖ",
+  "oz": 1,
+  "status": {
+   "value": "ASSIGNED_MEETING",
+   "text": "Sitzung zugeordnet"
+  },
+  "subject": "Bau und die Bereitstellung von dauerhaften, spezialisierten Wohn- und Betreuungsplätzen für Menschen mit Mehrfachdiagnosen sowie hohem Pflege- sowie Betreuungsbedarf in allen steirischen Regionen",
+  "type": {
+   "value": "SELBSTAENDIGER_ANTRAG",
+   "text": "Selbstständiger Antrag von Abgeordneten (§ 21 GeoLT)"
+  },
+  "uuid": "c5d7a440-2774-41d8-a890-734e0954f9ed"
+ },
+ {
+  "ez": 1846,
+  "fraction": "SPÖ",
+  "oz": 1,
+  "status": {
+   "value": "ASSIGNED_MEETING",
+   "text": "Sitzung zugeordnet"
+  },
+  "subject": "Industriestandort Steiermark sichern: Proaktives, transformatives Handeln statt Zusehen",
+  "type": {
+   "value": "SELBSTAENDIGER_ANTRAG",
+   "text": "Selbstständiger Antrag von Abgeordneten (§ 21 GeoLT)"
+  },
+  "uuid": "c604b074-f51d-4e97-9cdf-9ce8f812dce5"
+ },
+ {
+  "ez": 1840,
+  "fraction": "SPÖ",
+  "oz": 1,
+  "status": {
+   "value": "ASSIGNED_MEETING",
+   "text": "Sitzung zugeordnet"
+  },
+  "subject": "Kürzungswelle bedroht Musikschulwesen: Langfristige Absicherung der musikalischen Bildung in der Steiermark sicherstellen",
+  "type": {
+   "value": "SELBSTAENDIGER_ANTRAG",
+   "text": "Selbstständiger Antrag von Abgeordneten (§ 21 GeoLT)"
+  },
+  "uuid": "9d7b5119-ef55-40d8-9b90-cf62807c955c"
+ },
+ {
+  "ez": 1838,
+  "fraction": "KPÖ",
+  "oz": 1,
+  "status": {
+   "value": "ASSIGNED_MEETING",
+   "text": "Sitzung zugeordnet"
+  },
+  "subject": "Sozialbestattungen in der Steiermark",
+  "type": {
+   "value": "SELBSTAENDIGER_ANTRAG",
+   "text": "Selbstständiger Antrag von Abgeordneten (§ 21 GeoLT)"
+  },
+  "uuid": "eec1de8b-c1ba-4ca8-a175-2704446ebe9f"
+ },
+ {
+  "ez": 1785,
+  "fraction": "FPÖ",
+  "oz": 1,
+  "status": {
+   "value": "CLOSED",
+   "text": "Abgeschlossen"
+  },
+  "subject": "Gesetz vom […], mit dem das Steiermärkische Objektivierungsgesetz geändert wird",
+  "type": {
+   "value": "SELBSTAENDIGER_ANTRAG",
+   "text": "Selbstständiger Antrag von Abgeordneten (§ 21 GeoLT)"
+  },
+  "uuid": "ee8bcaff-ea69-45ce-85c2-19d768d9cfeb"
+ },
+ {
+  "ez": 1784,
+  "fraction": "ÖVP",
+  "oz": 1,
+  "status": {
+   "value": "CLOSED",
+   "text": "Abgeschlossen"
+  },
+  "subject": "Gesetz vom […], mit dem das Steiermärkische Kultur- und Sportförderungsabgabegesetz geändert wird",
+  "type": {
+   "value": "SELBSTAENDIGER_ANTRAG",
+   "text": "Selbstständiger Antrag von Abgeordneten (§ 21 GeoLT)"
+  },
+  "uuid": "ca589780-5b5e-4300-b229-4fa3cb924dda"
+ },
+ {
+  "ez": 1780,
+  "fraction": "ÖVP",
+  "oz": 1,
+  "status": {
+   "value": "CLOSED",
+   "text": "Abgeschlossen"
+  },
+  "subject": "Änderung des Steiermärkischen Stellenbesetzungsgesetzes",
+  "type": {
+   "value": "SELBSTAENDIGER_ANTRAG",
+   "text": "Selbstständiger Antrag von Abgeordneten (§ 21 GeoLT)"
+  },
+  "uuid": "d4dc92b5-5249-4cf2-888a-3fd9f56f2a1a"
+ },
+ {
+  "ez": 1776,
+  "fraction": "KPÖ",
+  "oz": 1,
+  "status": {
+   "value": "ASSIGNED_MEETING",
+   "text": "Sitzung zugeordnet"
+  },
+  "subject": "Qualitätsvolle Kinderbildung",
+  "type": {
+   "value": "SELBSTAENDIGER_ANTRAG",
+   "text": "Selbstständiger Antrag von Abgeordneten (§ 21 GeoLT)"
+  },
+  "uuid": "b2e69f3b-f9e1-4033-85bc-9e734df04a99"
+ },
+ {
+  "ez": 1775,
+  "fraction": "KPÖ",
+  "oz": 1,
+  "status": {
+   "value": "CLOSED",
+   "text": "Abgeschlossen"
+  },
+  "subject": "Pendler:innenbeihilfe – Auszahlungsbeträge und Einkommensgrenzen erhöhen",
+  "type": {
+   "value": "SELBSTAENDIGER_ANTRAG",
+   "text": "Selbstständiger Antrag von Abgeordneten (§ 21 GeoLT)"
+  },
+  "uuid": "cad6d5a3-9140-4a63-b326-b6dcb873e95f"
+ },
+ {
+  "ez": 1774,
+  "fraction": "Grüne",
+  "oz": 1,
+  "status": {
+   "value": "ASSIGNED_MEETING",
+   "text": "Sitzung zugeordnet"
+  },
+  "subject": "Persönliches Budget reformieren – Selbstbestimmte Assistenz für alle Menschen mit Behinderungen ermöglichen",
+  "type": {
+   "value": "SELBSTAENDIGER_ANTRAG",
+   "text": "Selbstständiger Antrag von Abgeordneten (§ 21 GeoLT)"
+  },
+  "uuid": "72c24651-1790-4b18-a073-316bd9af9f9b"
+ },
+ {
+  "ez": 1773,
+  "fraction": "Grüne",
+  "oz": 1,
+  "status": {
+   "value": "ASSIGNED_MEETING",
+   "text": "Sitzung zugeordnet"
+  },
+  "subject": "Psychosoziale Unterstützung darf keine Wohnungsfrage sein – Mobile sozialpsychiatrische Betreuung verbessern",
+  "type": {
+   "value": "SELBSTAENDIGER_ANTRAG",
+   "text": "Selbstständiger Antrag von Abgeordneten (§ 21 GeoLT)"
+  },
+  "uuid": "e0d6b1a6-56d8-4547-924f-4c53a7f9add4"
+ },
+ {
+  "ez": 1772,
+  "fraction": "NEOS",
+  "oz": 1,
+  "status": {
+   "value": "ASSIGNED_MEETING",
+   "text": "Sitzung zugeordnet"
+  },
+  "subject": "Keine Kürzung der Kinderbetreuungshilfe für berufstätige Eltern! ",
+  "type": {
+   "value": "SELBSTAENDIGER_ANTRAG",
+   "text": "Selbstständiger Antrag von Abgeordneten (§ 21 GeoLT)"
+  },
+  "uuid": "a92c182e-8a51-43e1-ac4b-45d8a4a7930a"
+ },
+ {
+  "ez": 1771,
+  "fraction": "NEOS",
+  "oz": 1,
+  "status": {
+   "value": "CLOSED",
+   "text": "Abgeschlossen"
+  },
+  "subject": "Zukunftsstandort Werndorf – Cargoterminal ausbauen! ",
+  "type": {
+   "value": "SELBSTAENDIGER_ANTRAG",
+   "text": "Selbstständiger Antrag von Abgeordneten (§ 21 GeoLT)"
+  },
+  "uuid": "b45595f2-d8e7-4bcf-9458-9c96c34ba26d"
+ },
+ {
+  "ez": 1770,
+  "fraction": "NEOS",
+  "oz": 1,
+  "status": {
+   "value": "CLOSED",
+   "text": "Abgeschlossen"
+  },
+  "subject": "Absicherung einer bedarfsgerechten Übergangsversorgung in der Steiermark! ",
+  "type": {
+   "value": "SELBSTAENDIGER_ANTRAG",
+   "text": "Selbstständiger Antrag von Abgeordneten (§ 21 GeoLT)"
+  },
+  "uuid": "041bd910-a44f-4b34-a886-99056928fa13"
+ },
+ {
+  "ez": 1769,
+  "fraction": "KPÖ",
+  "oz": 1,
+  "status": {
+   "value": "ASSIGNED_MEETING",
+   "text": "Sitzung zugeordnet"
+  },
+  "subject": "Entlastung der Gemeinden im Rahmen des Sozial- und Pflegeleistungsfinanzierungsgesetzes",
+  "type": {
+   "value": "SELBSTAENDIGER_ANTRAG",
+   "text": "Selbstständiger Antrag von Abgeordneten (§ 21 GeoLT)"
+  },
+  "uuid": "d81c43d6-2e91-4d17-ae4b-5cf4fe823d81"
+ },
+ {
+  "ez": 1766,
+  "fraction": "KPÖ",
+  "oz": 1,
+  "status": {
+   "value": "ASSIGNED_MEETING",
+   "text": "Sitzung zugeordnet"
+  },
+  "subject": "Einführung einer Schulveranstaltungshilfe",
+  "type": {
+   "value": "SELBSTAENDIGER_ANTRAG",
+   "text": "Selbstständiger Antrag von Abgeordneten (§ 21 GeoLT)"
+  },
+  "uuid": "3f9430d7-19e6-461a-8366-0ffdcf96ff92"
+ },
+ {
+  "ez": 1765,
+  "fraction": "KPÖ",
+  "oz": 1,
+  "status": {
+   "value": "ASSIGNED_MEETING",
+   "text": "Sitzung zugeordnet"
+  },
+  "subject": "Schulkostenbeihilfe für die Pflichtschulzeit",
+  "type": {
+   "value": "SELBSTAENDIGER_ANTRAG",
+   "text": "Selbstständiger Antrag von Abgeordneten (§ 21 GeoLT)"
+  },
+  "uuid": "79dfef43-91e5-4989-9bde-344a8bec5f5c"
+ },
+ {
+  "ez": 1761,
+  "fraction": "FPÖ",
+  "oz": 1,
+  "status": {
+   "value": "ASSIGNED_MEETING",
+   "text": "Sitzung zugeordnet"
+  },
+  "subject": "Politik muss Beitrag leisten – Reduktion der Personalausstattung der Landtagsklubs",
+  "type": {
+   "value": "SELBSTAENDIGER_ANTRAG",
+   "text": "Selbstständiger Antrag von Abgeordneten (§ 21 GeoLT)"
+  },
+  "uuid": "5ca81dcd-f7a2-4b35-b43d-ea3002d96372"
+ },
+ {
+  "ez": 1760,
+  "fraction": "Grüne",
+  "oz": 1,
+  "status": {
+   "value": "ASSIGNED_MEETING",
+   "text": "Sitzung zugeordnet"
+  },
+  "subject": "Gesundheit schützen – Parkinson und Pestizidrisiken in der landwirtschaftlichen Ausbildung",
+  "type": {
+   "value": "SELBSTAENDIGER_ANTRAG",
+   "text": "Selbstständiger Antrag von Abgeordneten (§ 21 GeoLT)"
+  },
+  "uuid": "327f4245-cc1a-4717-b113-6efa16ccb84a"
+ },
+ {
+  "ez": 1759,
+  "fraction": "Grüne",
+  "oz": 1,
+  "status": {
+   "value": "ASSIGNED_MEETING",
+   "text": "Sitzung zugeordnet"
+  },
+  "subject": "Naturschutz rechtssicher umsetzen – Versäumnisse im Natura-2000-Netzwerk rasch beheben!",
+  "type": {
+   "value": "SELBSTAENDIGER_ANTRAG",
+   "text": "Selbstständiger Antrag von Abgeordneten (§ 21 GeoLT)"
+  },
+  "uuid": "7e63c53e-a93a-4157-9686-61d95bdfd9d6"
+ },
+ {
+  "ez": 1758,
+  "fraction": "KPÖ",
+  "oz": 1,
+  "status": {
+   "value": "CLOSED",
+   "text": "Abgeschlossen"
+  },
+  "subject": "Kindergrundsicherung einführen: Kein Kind soll in Armut aufwachsen müssen",
+  "type": {
+   "value": "SELBSTAENDIGER_ANTRAG",
+   "text": "Selbstständiger Antrag von Abgeordneten (§ 21 GeoLT)"
+  },
+  "uuid": "fd62adac-892f-4cd7-85d7-6b22eb2ebcec"
+ },
+ {
+  "ez": 1750,
+  "fraction": "Grüne",
+  "oz": 1,
+  "status": {
+   "value": "ASSIGNED_MEETING",
+   "text": "Sitzung zugeordnet"
+  },
+  "subject": "Fahrradmitnahme im bundesländerübergreifenden Bahnverkehr im Süden verbessern - Einführung eines City Jet Express (CJX) - Regionalzuges",
+  "type": {
+   "value": "SELBSTAENDIGER_ANTRAG",
+   "text": "Selbstständiger Antrag von Abgeordneten (§ 21 GeoLT)"
+  },
+  "uuid": "85d92dfa-d910-4ed8-b479-d497fc78f158"
+ },
+ {
+  "ez": 1704,
+  "fraction": "SPÖ",
+  "oz": 1,
+  "status": {
+   "value": "ASSIGNED_MEETING",
+   "text": "Sitzung zugeordnet"
+  },
+  "subject": "Einführung einer \"Ehrenamtskarte\" in der Steiermark",
+  "type": {
+   "value": "SELBSTAENDIGER_ANTRAG",
+   "text": "Selbstständiger Antrag von Abgeordneten (§ 21 GeoLT)"
+  },
+  "uuid": "ae1c4803-a168-492c-8e82-2d1a93168348"
+ },
+ {
+  "ez": 1703,
+  "fraction": "NEOS",
+  "oz": 1,
+  "status": {
+   "value": "ASSIGNED_MEETING",
+   "text": "Sitzung zugeordnet"
+  },
+  "subject": "Hitzeschutzmaßnahmen in unseren Gemeinden ernst nehmen: Vertikale Fassadenbegrünungen fördern statt blockieren!  ",
+  "type": {
+   "value": "SELBSTAENDIGER_ANTRAG",
+   "text": "Selbstständiger Antrag von Abgeordneten (§ 21 GeoLT)"
+  },
+  "uuid": "898d444e-cfb5-4928-a13a-7aff3873a975"
+ },
+ {
+  "ez": 1702,
+  "fraction": "Grüne",
+  "oz": 1,
+  "status": {
+   "value": "ASSIGNED_MEETING",
+   "text": "Sitzung zugeordnet"
+  },
+  "subject": "Die Steiermark unabhängig machen - Energiewende für Bevölkerung und Wirtschaft erfolgreich ins Ziel zu führen!",
+  "type": {
+   "value": "SELBSTAENDIGER_ANTRAG",
+   "text": "Selbstständiger Antrag von Abgeordneten (§ 21 GeoLT)"
+  },
+  "uuid": "4d916fa7-454f-4501-8b14-6b47f5187785"
+ },
+ {
+  "ez": 1701,
+  "fraction": "Grüne",
+  "oz": 1,
+  "status": {
+   "value": "ASSIGNED_MEETING",
+   "text": "Sitzung zugeordnet"
+  },
+  "subject": "Pestizideinsatz sichtbar machen – Daten zentral erfassen und Forschung ermöglichen",
+  "type": {
+   "value": "SELBSTAENDIGER_ANTRAG",
+   "text": "Selbstständiger Antrag von Abgeordneten (§ 21 GeoLT)"
+  },
+  "uuid": "d70e4313-de7b-4b1a-b2ab-4d3804fe1964"
+ },
+ {
+  "ez": 1700,
+  "fraction": "Grüne",
+  "oz": 1,
+  "status": {
+   "value": "ASSIGNED_MEETING",
+   "text": "Sitzung zugeordnet"
+  },
+  "subject": "Streuobst erhalten, Jungbäume fördern, Wertschöpfung stärken",
+  "type": {
+   "value": "SELBSTAENDIGER_ANTRAG",
+   "text": "Selbstständiger Antrag von Abgeordneten (§ 21 GeoLT)"
+  },
+  "uuid": "6133b0af-2afc-4133-8f4f-57d9f55f57dc"
+ },
+ {
+  "ez": 1699,
+  "fraction": "Grüne",
+  "oz": 1,
+  "status": {
+   "value": "ASSIGNED_MEETING",
+   "text": "Sitzung zugeordnet"
+  },
+  "subject": "Ragweed in der Steiermark endlich wirksam bekämpfen!",
+  "type": {
+   "value": "SELBSTAENDIGER_ANTRAG",
+   "text": "Selbstständiger Antrag von Abgeordneten (§ 21 GeoLT)"
+  },
+  "uuid": "a22598fa-7cad-4668-bf14-4f8d8ca9c2e6"
+ },
+ {
+  "ez": 1698,
+  "fraction": "SPÖ",
+  "oz": 1,
+  "status": {
+   "value": "CLOSED",
+   "text": "Abgeschlossen"
+  },
+  "subject": "Die Nachmittags- und Ferienbetreuung in der Steiermark absichern",
+  "type": {
+   "value": "SELBSTAENDIGER_ANTRAG",
+   "text": "Selbstständiger Antrag von Abgeordneten (§ 21 GeoLT)"
+  },
+  "uuid": "c409714c-789a-48cd-8193-867e521d0529"
+ },
+ {
+  "ez": 1697,
+  "fraction": "SPÖ",
+  "oz": 1,
+  "status": {
+   "value": "ASSIGNED_MEETING",
+   "text": "Sitzung zugeordnet"
+  },
+  "subject": "Energiewende tatsächlich beschleunigen",
+  "type": {
+   "value": "SELBSTAENDIGER_ANTRAG",
+   "text": "Selbstständiger Antrag von Abgeordneten (§ 21 GeoLT)"
+  },
+  "uuid": "cbc27829-dc1c-47bf-ac36-3607134a96a0"
+ },
+ {
+  "ez": 1696,
+  "fraction": "SPÖ",
+  "oz": 1,
+  "status": {
+   "value": "CLOSED",
+   "text": "Abgeschlossen"
+  },
+  "subject": "Steirerinnen und Steirer endlich entlasten: Pendler:innenbeihilfe des Landes anpassen",
+  "type": {
+   "value": "SELBSTAENDIGER_ANTRAG",
+   "text": "Selbstständiger Antrag von Abgeordneten (§ 21 GeoLT)"
+  },
+  "uuid": "e0b45b55-0ba4-4487-9e2a-f097dd04a767"
+ },
+ {
+  "ez": 1695,
+  "fraction": "SPÖ",
+  "oz": 1,
+  "status": {
+   "value": "CLOSED",
+   "text": "Abgeschlossen"
+  },
+  "subject": "Steirerinnen und Steirer endlich entlasten: Heizkostenzuschuss erhöhen und ausweiten",
+  "type": {
+   "value": "SELBSTAENDIGER_ANTRAG",
+   "text": "Selbstständiger Antrag von Abgeordneten (§ 21 GeoLT)"
+  },
+  "uuid": "ddacf888-f4b1-4234-a635-63e4f51df172"
+ },
+ {
+  "ez": 1694,
+  "fraction": "SPÖ",
+  "oz": 1,
+  "status": {
+   "value": "CLOSED",
+   "text": "Abgeschlossen"
+  },
+  "subject": "Steirerinnen und Steirer endlich entlasten: Wohnunterstützung anpassen",
+  "type": {
+   "value": "SELBSTAENDIGER_ANTRAG",
+   "text": "Selbstständiger Antrag von Abgeordneten (§ 21 GeoLT)"
+  },
+  "uuid": "4208ff14-abc7-44cb-b4ed-611d51700f80"
+ },
+ {
+  "ez": 1693,
+  "fraction": "SPÖ",
+  "oz": 1,
+  "status": {
+   "value": "ASSIGNED_MEETING",
+   "text": "Sitzung zugeordnet"
+  },
+  "subject": "Steirische Bäder langfristig absichern – Tiroler Modell in die Sportstättenstrategie aufnehmen",
+  "type": {
+   "value": "SELBSTAENDIGER_ANTRAG",
+   "text": "Selbstständiger Antrag von Abgeordneten (§ 21 GeoLT)"
+  },
+  "uuid": "a0231c7b-4328-44c4-95d5-2d39da1ad731"
+ },
+ {
+  "ez": 1688,
+  "fraction": "KPÖ",
+  "oz": 1,
+  "status": {
+   "value": "ASSIGNED_MEETING",
+   "text": "Sitzung zugeordnet"
+  },
+  "subject": "Gender Pension Gap - Ursachen bekämpfen statt Schuld zuweisen",
+  "type": {
+   "value": "SELBSTAENDIGER_ANTRAG",
+   "text": "Selbstständiger Antrag von Abgeordneten (§ 21 GeoLT)"
+  },
+  "uuid": "b5c9732b-90bc-4164-8a1d-ab4d6b0c1655"
+ },
+ {
+  "ez": 1685,
+  "fraction": "NEOS",
+  "oz": 1,
+  "status": {
+   "value": "ASSIGNED_MEETING",
+   "text": "Sitzung zugeordnet"
+  },
+  "subject": "Eltern-Kind-Pass Neu: Finanzierung der Leistungen absichern!",
+  "type": {
+   "value": "SELBSTAENDIGER_ANTRAG",
+   "text": "Selbstständiger Antrag von Abgeordneten (§ 21 GeoLT)"
+  },
+  "uuid": "64944174-ff65-4302-9456-a2ebdc4d23a3"
+ },
+ {
+  "ez": 1655,
+  "fraction": "NEOS",
+  "oz": 1,
+  "status": {
+   "value": "ASSIGNED_MEETING",
+   "text": "Sitzung zugeordnet"
+  },
+  "subject": "Zukunftsfähige Wasserspeicherstrategie für die Steiermark",
+  "type": {
+   "value": "SELBSTAENDIGER_ANTRAG",
+   "text": "Selbstständiger Antrag von Abgeordneten (§ 21 GeoLT)"
+  },
+  "uuid": "03c96c43-24d1-48de-9623-e4c23c60d47d"
+ },
+ {
+  "ez": 1654,
+  "fraction": "NEOS",
+  "oz": 1,
+  "status": {
+   "value": "ASSIGNED_MEETING",
+   "text": "Sitzung zugeordnet"
+  },
+  "subject": "Neugestaltung des amtstierärztlichen Dienstes: digitale und attraktive Rahmenbedingungen schaffen!  ",
+  "type": {
+   "value": "SELBSTAENDIGER_ANTRAG",
+   "text": "Selbstständiger Antrag von Abgeordneten (§ 21 GeoLT)"
+  },
+  "uuid": "cf23db8f-90ac-49ed-82f2-eef4d174aa6d"
+ },
+ {
+  "ez": 1650,
+  "fraction": "SPÖ",
+  "oz": 1,
+  "status": {
+   "value": "CLOSED",
+   "text": "Abgeschlossen"
+  },
+  "subject": "Deinstitutionalisierung und Stärkung des selbstbestimmten Lebens von Menschen mit Behinderungen in der Steiermark",
+  "type": {
+   "value": "SELBSTAENDIGER_ANTRAG",
+   "text": "Selbstständiger Antrag von Abgeordneten (§ 21 GeoLT)"
+  },
+  "uuid": "50c74b22-9c3c-4fa7-ac1d-4de79490e71a"
+ },
+ {
+  "ez": 1644,
+  "fraction": "FPÖ",
+  "oz": 1,
+  "status": {
+   "value": "CLOSED",
+   "text": "Abgeschlossen"
+  },
+  "subject": "Verbotsgesetz gegen den politischen Islam",
+  "type": {
+   "value": "SELBSTAENDIGER_ANTRAG",
+   "text": "Selbstständiger Antrag von Abgeordneten (§ 21 GeoLT)"
+  },
+  "uuid": "954df183-2bf3-42ed-a61a-b00374628a5c"
+ },
+ {
+  "ez": 1641,
+  "fraction": "ÖVP",
+  "oz": 1,
+  "status": {
+   "value": "CLOSED",
+   "text": "Abgeschlossen"
+  },
+  "subject": "Offensive für die duale Ausbildung: Lehrstellenförderung absichern, Lohnnebenkosten senken und Fachkräftenachwuchs ausbilden",
+  "type": {
+   "value": "SELBSTAENDIGER_ANTRAG",
+   "text": "Selbstständiger Antrag von Abgeordneten (§ 21 GeoLT)"
+  },
+  "uuid": "0ad4c904-1d21-46a0-8a30-232cfcf9fc7a"
+ },
+ {
+  "ez": 1639,
+  "fraction": "KPÖ",
+  "oz": 1,
+  "status": {
+   "value": "CLOSED",
+   "text": "Abgeschlossen"
+  },
+  "subject": "Gewalt verhindern, Pflegende Angehörige entlasten",
+  "type": {
+   "value": "SELBSTAENDIGER_ANTRAG",
+   "text": "Selbstständiger Antrag von Abgeordneten (§ 21 GeoLT)"
+  },
+  "uuid": "3533e87c-0d18-417c-9816-a2af5dbdcd21"
+ },
+ {
+  "ez": 1638,
+  "fraction": "Grüne",
+  "oz": 1,
+  "status": {
+   "value": "CLOSED",
+   "text": "Abgeschlossen"
+  },
+  "subject": "Sichere und flächendeckende Schultransporte in der Steiermark ermöglichen",
+  "type": {
+   "value": "SELBSTAENDIGER_ANTRAG",
+   "text": "Selbstständiger Antrag von Abgeordneten (§ 21 GeoLT)"
+  },
+  "uuid": "04ee0f5c-35e4-431c-8292-27293d2c359a"
+ },
+ {
+  "ez": 1636,
+  "fraction": "Grüne",
+  "oz": 1,
+  "status": {
+   "value": "ASSIGNED_MEETING",
+   "text": "Sitzung zugeordnet"
+  },
+  "subject": "Klimakrise eindämmen - damit der Sommer 2026 nicht der kühlste unseres restlichen Lebens war!",
+  "type": {
+   "value": "SELBSTAENDIGER_ANTRAG",
+   "text": "Selbstständiger Antrag von Abgeordneten (§ 21 GeoLT)"
+  },
+  "uuid": "2eeb5a5c-9f6c-4d46-ae3b-a59b40dc8e8b"
+ },
+ {
+  "ez": 1635,
+  "fraction": "Grüne",
+  "oz": 1,
+  "status": {
+   "value": "CLOSED",
+   "text": "Abgeschlossen"
+  },
+  "subject": "Bruchlandung bei der Ladeapp elinx – Tarifmanagement und E-Mobility-Offensive der Energie Steiermark durch den Landesrechnungshof prüfen",
+  "type": {
+   "value": "SELBSTAENDIGER_ANTRAG",
+   "text": "Selbstständiger Antrag von Abgeordneten (§ 21 GeoLT)"
+  },
+  "uuid": "9dd2a5fb-7524-4c36-af46-6f7f43aea478"
+ },
+ {
+  "ez": 1634,
+  "fraction": "Grüne",
+  "oz": 1,
+  "status": {
+   "value": "ASSIGNED_MEETING",
+   "text": "Sitzung zugeordnet"
+  },
+  "subject": "Geeignete Schule, notwendige Assistenz – unabhängig von Landesgrenzen",
+  "type": {
+   "value": "SELBSTAENDIGER_ANTRAG",
+   "text": "Selbstständiger Antrag von Abgeordneten (§ 21 GeoLT)"
+  },
+  "uuid": "35dba87f-6aad-4fb7-86c2-300ef9779925"
+ },
+ {
+  "ez": 1633,
+  "fraction": "NEOS",
+  "oz": 1,
+  "status": {
+   "value": "ASSIGNED_MEETING",
+   "text": "Sitzung zugeordnet"
+  },
+  "subject": "Schulassistenz über Bundesländergrenzen hinweg absichern! ",
+  "type": {
+   "value": "SELBSTAENDIGER_ANTRAG",
+   "text": "Selbstständiger Antrag von Abgeordneten (§ 21 GeoLT)"
+  },
+  "uuid": "81972ddc-8723-4447-b954-9fa636b8069e"
+ },
+ {
+  "ez": 1630,
+  "fraction": "SPÖ",
+  "oz": 1,
+  "status": {
+   "value": "ASSIGNED_MEETING",
+   "text": "Sitzung zugeordnet"
+  },
+  "subject": "60 Millionen Euro für unsere Gemeinden – Steirisches Gemeindepaket nach oberösterreichischem Vorbild",
+  "type": {
+   "value": "SELBSTAENDIGER_ANTRAG",
+   "text": "Selbstständiger Antrag von Abgeordneten (§ 21 GeoLT)"
+  },
+  "uuid": "ff68db29-fc80-45a4-8157-93e463a24df6"
+ },
+ {
+  "ez": 1629,
+  "fraction": "SPÖ",
+  "oz": 1,
+  "status": {
+   "value": "ASSIGNED_MEETING",
+   "text": "Sitzung zugeordnet"
+  },
+  "subject": "Unterstützungsmaßnahmen für die steirischen Bäuerinnen und Bauern im Kampf gegen Dürre, Wetterkapriolen und steigende psychische Belastungen",
+  "type": {
+   "value": "SELBSTAENDIGER_ANTRAG",
+   "text": "Selbstständiger Antrag von Abgeordneten (§ 21 GeoLT)"
+  },
+  "uuid": "d53fcbc2-2fb1-41ee-b565-a9cbd68f81c6"
+ },
+ {
+  "ez": 1628,
+  "fraction": "SPÖ",
+  "oz": 1,
+  "status": {
+   "value": "ASSIGNED_MEETING",
+   "text": "Sitzung zugeordnet"
+  },
+  "subject": "Schulstartgeld für steirische Familien",
+  "type": {
+   "value": "SELBSTAENDIGER_ANTRAG",
+   "text": "Selbstständiger Antrag von Abgeordneten (§ 21 GeoLT)"
+  },
+  "uuid": "20785363-2429-4154-989d-1cc9afc071c8"
+ },
+ {
+  "ez": 1627,
+  "fraction": "KPÖ",
+  "oz": 1,
+  "status": {
+   "value": "CLOSED",
+   "text": "Abgeschlossen"
+  },
+  "subject": "Keine Finanzierungslücke bei Übergangswohnungen für gewaltbetroffene Frauen",
+  "type": {
+   "value": "SELBSTAENDIGER_ANTRAG",
+   "text": "Selbstständiger Antrag von Abgeordneten (§ 21 GeoLT)"
+  },
+  "uuid": "55db21e8-a362-434c-ad38-7d04689ad4c9"
+ },
+ {
+  "ez": 1626,
+  "fraction": "SPÖ",
+  "oz": 1,
+  "status": {
+   "value": "ASSIGNED_MEETING",
+   "text": "Sitzung zugeordnet"
+  },
+  "subject": "Bundesmittel für Kinderbildung vollständig ausschöpfen – Förderverfahren gemeindegerecht gestalten",
+  "type": {
+   "value": "SELBSTAENDIGER_ANTRAG",
+   "text": "Selbstständiger Antrag von Abgeordneten (§ 21 GeoLT)"
+  },
+  "uuid": "431820ce-36ab-4ef2-92f5-3e1367640cea"
+ },
+ {
+  "ez": 1625,
+  "fraction": "SPÖ",
+  "oz": 1,
+  "status": {
+   "value": "CLOSED",
+   "text": "Abgeschlossen"
+  },
+  "subject": "Steiermark muss Chance nutzen – Murtalbahn muss Teil der gemeinsamen Fahrzeugbeschaffung mit Tirol und Salzburg sein",
+  "type": {
+   "value": "SELBSTAENDIGER_ANTRAG",
+   "text": "Selbstständiger Antrag von Abgeordneten (§ 21 GeoLT)"
+  },
+  "uuid": "86efc928-a9e0-44ec-a695-17b9a47d30e8"
+ },
+ {
+  "ez": 1624,
+  "fraction": "SPÖ",
+  "oz": 1,
+  "status": {
+   "value": "ASSIGNED_MEETING",
+   "text": "Sitzung zugeordnet"
+  },
+  "subject": "Selbstständige Geschwindigkeitsüberwachung durch steirische Gemeinden endlich ermöglichen",
+  "type": {
+   "value": "SELBSTAENDIGER_ANTRAG",
+   "text": "Selbstständiger Antrag von Abgeordneten (§ 21 GeoLT)"
+  },
+  "uuid": "dc357c36-bc02-4847-8909-6e2ce444bf66"
+ },
+ {
+  "ez": 1621,
+  "fraction": "SPÖ",
+  "oz": 1,
+  "status": {
+   "value": "ASSIGNED_MEETING",
+   "text": "Sitzung zugeordnet"
+  },
+  "subject": "Erneuerbare Energiespeicher raumplanerisch festlegen",
+  "type": {
+   "value": "SELBSTAENDIGER_ANTRAG",
+   "text": "Selbstständiger Antrag von Abgeordneten (§ 21 GeoLT)"
+  },
+  "uuid": "fbad07f4-b002-4f63-991e-f19deba0d0dd"
+ },
+ {
+  "ez": 1623,
+  "fraction": "SPÖ",
+  "oz": 1,
+  "status": {
+   "value": "ASSIGNED_MEETING",
+   "text": "Sitzung zugeordnet"
+  },
+  "subject": "Offene Jugendarbeit braucht Lösungen statt Ausreden",
+  "type": {
+   "value": "SELBSTAENDIGER_ANTRAG",
+   "text": "Selbstständiger Antrag von Abgeordneten (§ 21 GeoLT)"
+  },
+  "uuid": "900d658a-dd95-4ad2-bab7-b9e0a341a2dd"
+ },
+ {
+  "ez": 1622,
+  "fraction": "SPÖ",
+  "oz": 1,
+  "status": {
+   "value": "ASSIGNED_MEETING",
+   "text": "Sitzung zugeordnet"
+  },
+  "subject": "Rasche Maßnahmen gegen den steigenden Extremismus und die hohe Gewalt gegen Frauen",
+  "type": {
+   "value": "SELBSTAENDIGER_ANTRAG",
+   "text": "Selbstständiger Antrag von Abgeordneten (§ 21 GeoLT)"
+  },
+  "uuid": "00c8d44d-fa0a-4df5-b0aa-e2a84e2e3377"
+ },
+ {
+  "ez": 1620,
+  "fraction": "SPÖ",
+  "oz": 1,
+  "status": {
+   "value": "ASSIGNED_MEETING",
+   "text": "Sitzung zugeordnet"
+  },
+  "subject": "Beschäftigungsoffensive 55+: Arbeit statt Abschieben in die Arbeitslosigkeit",
+  "type": {
+   "value": "SELBSTAENDIGER_ANTRAG",
+   "text": "Selbstständiger Antrag von Abgeordneten (§ 21 GeoLT)"
+  },
+  "uuid": "de02ae83-d1aa-4aa0-bbe0-42913872858c"
+ },
+ {
+  "ez": 1617,
+  "fraction": "KPÖ",
+  "oz": 1,
+  "status": {
+   "value": "ASSIGNED_MEETING",
+   "text": "Sitzung zugeordnet"
+  },
+  "subject": "Kinder brauchen unabhängige Finanzbildung – Bankenlobbys raus aus den Schulen",
+  "type": {
+   "value": "SELBSTAENDIGER_ANTRAG",
+   "text": "Selbstständiger Antrag von Abgeordneten (§ 21 GeoLT)"
+  },
+  "uuid": "318a26df-34df-40ed-a631-e30d0b8ae1d1"
+ },
+ {
+  "ez": 1615,
+  "fraction": "KPÖ",
+  "oz": 1,
+  "status": {
+   "value": "CLOSED",
+   "text": "Abgeschlossen"
+  },
+  "subject": "Steirischer Kautionsfonds an die gestiegenen Wohnkosten anpassen",
+  "type": {
+   "value": "SELBSTAENDIGER_ANTRAG",
+   "text": "Selbstständiger Antrag von Abgeordneten (§ 21 GeoLT)"
+  },
+  "uuid": "ff20af1c-fafd-438f-a068-afc05c76a793"
+ },
+ {
+  "ez": 1613,
+  "fraction": "SPÖ",
+  "oz": 1,
+  "status": {
+   "value": "ASSIGNED_MEETING",
+   "text": "Sitzung zugeordnet"
+  },
+  "subject": "Gleiche Regeln für Land und Gemeinden: Gehaltsdeckel für alle öffentliche Unternehmen",
+  "type": {
+   "value": "SELBSTAENDIGER_ANTRAG",
+   "text": "Selbstständiger Antrag von Abgeordneten (§ 21 GeoLT)"
+  },
+  "uuid": "b1c02df9-ac09-4cdb-a3ea-b7b202d2f601"
+ },
+ {
+  "ez": 1609,
+  "fraction": "KPÖ",
+  "oz": 1,
+  "status": {
+   "value": "ASSIGNED_MEETING",
+   "text": "Sitzung zugeordnet"
+  },
+  "subject": "Gewaltprävention im Wohnumfeld stärken – StoP in der Steiermark ausbauen",
+  "type": {
+   "value": "SELBSTAENDIGER_ANTRAG",
+   "text": "Selbstständiger Antrag von Abgeordneten (§ 21 GeoLT)"
+  },
+  "uuid": "68cbfab1-bbfb-4beb-b4f1-c4302b03c729"
+ },
+ {
+  "ez": 1603,
+  "fraction": "NEOS",
+  "oz": 1,
+  "status": {
+   "value": "ASSIGNED_MEETING",
+   "text": "Sitzung zugeordnet"
+  },
+  "subject": "Mehr Flexibilität bei der Sonntagsöffnung!",
+  "type": {
+   "value": "SELBSTAENDIGER_ANTRAG",
+   "text": "Selbstständiger Antrag von Abgeordneten (§ 21 GeoLT)"
+  },
+  "uuid": "a61ea10f-01a8-4beb-a25f-61584a941444"
+ },
+ {
+  "ez": 1601,
+  "fraction": "Grüne",
+  "oz": 1,
+  "status": {
+   "value": "CLOSED",
+   "text": "Abgeschlossen"
+  },
+  "subject": "Erzberg-Gesäuse-Bahn als touristisches Leuchtturmprojekt der Steiermark endlich in Angriff nehmen",
+  "type": {
+   "value": "SELBSTAENDIGER_ANTRAG",
+   "text": "Selbstständiger Antrag von Abgeordneten (§ 21 GeoLT)"
+  },
+  "uuid": "b351e33f-0a51-4803-a39e-dcb5e13376b5"
+ },
+ {
+  "ez": 1599,
+  "fraction": "NEOS",
+  "oz": 1,
+  "status": {
+   "value": "ASSIGNED_MEETING",
+   "text": "Sitzung zugeordnet"
+  },
+  "subject": "Wolfsrisse: Tempo bei DNA-Analysen  ",
+  "type": {
+   "value": "SELBSTAENDIGER_ANTRAG",
+   "text": "Selbstständiger Antrag von Abgeordneten (§ 21 GeoLT)"
+  },
+  "uuid": "1dd83004-e36b-4c38-9ec3-c405c0c31a51"
+ },
+ {
+  "ez": 1592,
+  "fraction": "KPÖ",
+  "oz": 1,
+  "status": {
+   "value": "ASSIGNED_MEETING",
+   "text": "Sitzung zugeordnet"
+  },
+  "subject": "Verjährungsverzicht gegenüber Opfern steirischer Kinderheime und Pflegefamilien",
+  "type": {
+   "value": "SELBSTAENDIGER_ANTRAG",
+   "text": "Selbstständiger Antrag von Abgeordneten (§ 21 GeoLT)"
+  },
+  "uuid": "e0a796d6-ba2c-44db-9a54-a03805c4724f"
+ },
+ {
+  "ez": 1591,
+  "fraction": "KPÖ",
+  "oz": 1,
+  "status": {
+   "value": "CLOSED",
+   "text": "Abgeschlossen"
+  },
+  "subject": "Pflegeheimkosten: Gesetzlicher Ehegattenunterhalt darf nicht weiter einbehalten werden",
+  "type": {
+   "value": "SELBSTAENDIGER_ANTRAG",
+   "text": "Selbstständiger Antrag von Abgeordneten (§ 21 GeoLT)"
+  },
+  "uuid": "ce0315d6-6fd4-452b-813c-6d99842addf0"
+ },
+ {
+  "ez": 1590,
+  "fraction": "KPÖ",
+  "oz": 1,
+  "status": {
+   "value": "ASSIGNED_MEETING",
+   "text": "Sitzung zugeordnet"
+  },
+  "subject": "10 Jahre Gemeindefusionen - Anpassung des Transfersystems des Landes",
+  "type": {
+   "value": "SELBSTAENDIGER_ANTRAG",
+   "text": "Selbstständiger Antrag von Abgeordneten (§ 21 GeoLT)"
+  },
+  "uuid": "f74d34dc-7465-477f-971c-3cf9bbdd9876"
+ },
+ {
+  "ez": 1588,
+  "fraction": "Grüne",
+  "oz": 1,
+  "status": {
+   "value": "ASSIGNED_MEETING",
+   "text": "Sitzung zugeordnet"
+  },
+  "subject": "Katastrophenschutz - Zivile Einsätze der Mehrzweckhubschrauber am Standort Aigen optimieren",
+  "type": {
+   "value": "SELBSTAENDIGER_ANTRAG",
+   "text": "Selbstständiger Antrag von Abgeordneten (§ 21 GeoLT)"
+  },
+  "uuid": "90064e31-6f8f-4e62-9012-51fe0081b923"
+ },
+ {
+  "ez": 1587,
+  "fraction": "KPÖ",
+  "oz": 1,
+  "status": {
+   "value": "ASSIGNED_MEETING",
+   "text": "Sitzung zugeordnet"
+  },
+  "subject": "Haustierabschuss im Jagdgesetz stärker bestrafen",
+  "type": {
+   "value": "SELBSTAENDIGER_ANTRAG",
+   "text": "Selbstständiger Antrag von Abgeordneten (§ 21 GeoLT)"
+  },
+  "uuid": "28863e17-d506-47bd-a2ed-68c941c1a1bf"
+ },
+ {
+  "ez": 1577,
+  "fraction": "NEOS",
+  "oz": 1,
+  "status": {
+   "value": "CLOSED",
+   "text": "Abgeschlossen"
+  },
+  "subject": "Versorgung breiter denken – Hausarzt-Plus-Modell für die Steiermark!  ",
+  "type": {
+   "value": "SELBSTAENDIGER_ANTRAG",
+   "text": "Selbstständiger Antrag von Abgeordneten (§ 21 GeoLT)"
+  },
+  "uuid": "d507eee1-e075-4bd1-b75d-03e8daf325ae"
+ },
+ {
+  "ez": 1575,
+  "fraction": "Grüne",
+  "oz": 1,
+  "status": {
+   "value": "ASSIGNED_MEETING",
+   "text": "Sitzung zugeordnet"
+  },
+  "subject": "Die Steiermark trocknet aus - 13 Maßnahmen gegen den Wassernotstand",
+  "type": {
+   "value": "SELBSTAENDIGER_ANTRAG",
+   "text": "Selbstständiger Antrag von Abgeordneten (§ 21 GeoLT)"
+  },
+  "uuid": "416dbce8-18cd-47b6-8d10-35b4745adac1"
+ },
+ {
+  "ez": 1571,
+  "fraction": "SPÖ",
+  "oz": 1,
+  "status": {
+   "value": "CLOSED",
+   "text": "Abgeschlossen"
+  },
+  "subject": "Förderung von Hitzeschutzmaßnahmen in steirischen Pflegeeinrichtungen",
+  "type": {
+   "value": "SELBSTAENDIGER_ANTRAG",
+   "text": "Selbstständiger Antrag von Abgeordneten (§ 21 GeoLT)"
+  },
+  "uuid": "1bdea7b7-0843-4b35-a79e-8f22406dc9e3"
+ },
+ {
+  "ez": 1569,
+  "fraction": "KPÖ",
+  "oz": 1,
+  "status": {
+   "value": "ASSIGNED_MEETING",
+   "text": "Sitzung zugeordnet"
+  },
+  "subject": "Ressourcen schützen, Konzerne in die Pflicht nehmen-Klare Regeln für Mega-Rechenzentren schaffen",
+  "type": {
+   "value": "SELBSTAENDIGER_ANTRAG",
+   "text": "Selbstständiger Antrag von Abgeordneten (§ 21 GeoLT)"
+  },
+  "uuid": "89bc4f9e-b273-4c39-9bb7-904ded3b121a"
+ },
+ {
+  "ez": 1564,
+  "fraction": "Grüne",
+  "oz": 1,
+  "status": {
+   "value": "ASSIGNED_MEETING",
+   "text": "Sitzung zugeordnet"
+  },
+  "subject": "Tierschutz braucht Transparenz – Veterinärbericht wieder veröffentlichen und ausbauen!",
+  "type": {
+   "value": "SELBSTAENDIGER_ANTRAG",
+   "text": "Selbstständiger Antrag von Abgeordneten (§ 21 GeoLT)"
+  },
+  "uuid": "5cad3a74-56f5-4234-974e-c95f7e2e3b0e"
+ },
+ {
+  "ez": 1562,
+  "fraction": "Grüne",
+  "oz": 1,
+  "status": {
+   "value": "ASSIGNED_MEETING",
+   "text": "Sitzung zugeordnet"
+  },
+  "subject": "Straßenbeleuchtung nachts abschalten: Geld und Energie sparen, Lichtverschmutzung senken",
+  "type": {
+   "value": "SELBSTAENDIGER_ANTRAG",
+   "text": "Selbstständiger Antrag von Abgeordneten (§ 21 GeoLT)"
+  },
+  "uuid": "c5a2e010-b4b5-49b4-906b-af0692851679"
+ },
+ {
+  "ez": 1561,
+  "fraction": "Grüne",
+  "oz": 1,
+  "status": {
+   "value": "ASSIGNED_MEETING",
+   "text": "Sitzung zugeordnet"
+  },
+  "subject": "Kindergartensozialarbeit strukturell verankern und dauerhaft absichern",
+  "type": {
+   "value": "SELBSTAENDIGER_ANTRAG",
+   "text": "Selbstständiger Antrag von Abgeordneten (§ 21 GeoLT)"
+  },
+  "uuid": "525ad62d-8547-4ae9-b76a-2db6fe2f11de"
+ },
+ {
+  "ez": 1557,
+  "fraction": "KPÖ",
+  "oz": 1,
+  "status": {
+   "value": "ASSIGNED_MEETING",
+   "text": "Sitzung zugeordnet"
+  },
+  "subject": "Ausbau von spezialisierten Wohnplätzen statt Unterbringung in stationären Einrichtungen",
+  "type": {
+   "value": "SELBSTAENDIGER_ANTRAG",
+   "text": "Selbstständiger Antrag von Abgeordneten (§ 21 GeoLT)"
+  },
+  "uuid": "4397b6d8-4286-440c-9a16-d145662fd262"
+ },
+ {
+  "ez": 1543,
+  "fraction": "KPÖ",
+  "oz": 1,
+  "status": {
+   "value": "ASSIGNED_MEETING",
+   "text": "Sitzung zugeordnet"
+  },
+  "subject": "Wirksamer Gewaltschutz braucht opferschutzorientierte Täter:innenarbeit",
+  "type": {
+   "value": "SELBSTAENDIGER_ANTRAG",
+   "text": "Selbstständiger Antrag von Abgeordneten (§ 21 GeoLT)"
+  },
+  "uuid": "90f9c1fb-95d4-4bd7-8acd-f8f667aee4ff"
+ },
+ {
+  "ez": 1542,
+  "fraction": "KPÖ",
+  "oz": 1,
+  "status": {
+   "value": "ASSIGNED_MEETING",
+   "text": "Sitzung zugeordnet"
+  },
+  "subject": "Spielerinnenschutz stärken und Sportwetten als Glücksspiel klassifizieren",
+  "type": {
+   "value": "SELBSTAENDIGER_ANTRAG",
+   "text": "Selbstständiger Antrag von Abgeordneten (§ 21 GeoLT)"
+  },
+  "uuid": "b9d96450-60e5-4201-9ee2-abe633a2bac4"
+ },
+ {
+  "ez": 1541,
+  "fraction": "Grüne",
+  "oz": 1,
+  "status": {
+   "value": "ASSIGNED_MEETING",
+   "text": "Sitzung zugeordnet"
+  },
+  "subject": "8 von 10 Österreicher:innen wollen Herkunftskennzeichnung für die Gastro",
+  "type": {
+   "value": "SELBSTAENDIGER_ANTRAG",
+   "text": "Selbstständiger Antrag von Abgeordneten (§ 21 GeoLT)"
+  },
+  "uuid": "53efe247-68df-4652-a028-b125f1eb97a8"
+ },
+ {
+  "ez": 1540,
+  "fraction": "Grüne",
+  "oz": 1,
+  "status": {
+   "value": "ASSIGNED_MEETING",
+   "text": "Sitzung zugeordnet"
+  },
+  "subject": "Regionalität predigen, Billigimporte servieren? – Die Steiermark braucht endlich verbindliche Bio- und Regionalziele in der öffentlichen Lebensmittelbeschaffung",
+  "type": {
+   "value": "SELBSTAENDIGER_ANTRAG",
+   "text": "Selbstständiger Antrag von Abgeordneten (§ 21 GeoLT)"
+  },
+  "uuid": "cb8d97c6-a41d-42ac-b495-21da1e3e835b"
+ },
+ {
+  "ez": 1536,
+  "fraction": "KPÖ",
+  "oz": 1,
+  "status": {
+   "value": "CLOSED",
+   "text": "Abgeschlossen"
+  },
+  "subject": "Ablehnung der Transformation des Mobilitätssektors zur Rüstungsindustrie",
+  "type": {
+   "value": "SELBSTAENDIGER_ANTRAG",
+   "text": "Selbstständiger Antrag von Abgeordneten (§ 21 GeoLT)"
+  },
+  "uuid": "e20e7105-d367-4f8c-8499-b3e75a22f871"
+ },
+ {
+  "ez": 1535,
+  "fraction": "KPÖ",
+  "oz": 1,
+  "status": {
+   "value": "ASSIGNED_MEETING",
+   "text": "Sitzung zugeordnet"
+  },
+  "subject": "Hitzeschutz in Wohnungen gesetzlich erleichtern",
+  "type": {
+   "value": "SELBSTAENDIGER_ANTRAG",
+   "text": "Selbstständiger Antrag von Abgeordneten (§ 21 GeoLT)"
+  },
+  "uuid": "7f35d85a-febb-4107-97d4-921f2964ce0f"
+ },
+ {
+  "ez": 1523,
+  "fraction": "SPÖ",
+  "oz": 1,
+  "status": {
+   "value": "ASSIGNED_MEETING",
+   "text": "Sitzung zugeordnet"
+  },
+  "subject": "Klimafonds zur hitzebedingten Anpassung an den Klimawandel in Bildungseinrichtungen",
+  "type": {
+   "value": "SELBSTAENDIGER_ANTRAG",
+   "text": "Selbstständiger Antrag von Abgeordneten (§ 21 GeoLT)"
+  },
+  "uuid": "b71b9dc9-f033-412b-a844-9f13478c9282"
+ },
+ {
+  "ez": 1505,
+  "fraction": "Grüne",
+  "oz": 1,
+  "status": {
+   "value": "ASSIGNED_MEETING",
+   "text": "Sitzung zugeordnet"
+  },
+  "subject": "Armutsgefährdete und vulnerable Menschen wirksam vor den Folgen zunehmender Hitzebelastung schützen",
+  "type": {
+   "value": "SELBSTAENDIGER_ANTRAG",
+   "text": "Selbstständiger Antrag von Abgeordneten (§ 21 GeoLT)"
+  },
+  "uuid": "1495a6f3-8982-4020-bc74-f07e5b9b019b"
+ },
+ {
+  "ez": 1501,
+  "fraction": "KPÖ",
+  "oz": 1,
+  "status": {
+   "value": "ASSIGNED_MEETING",
+   "text": "Sitzung zugeordnet"
+  },
+  "subject": "Maßnahmen zum Hitzeschutz gesetzlich erleichtern",
+  "type": {
+   "value": "SELBSTAENDIGER_ANTRAG",
+   "text": "Selbstständiger Antrag von Abgeordneten (§ 21 GeoLT)"
+  },
+  "uuid": "0f776464-c198-4105-a9b9-2f9eebd29de8"
+ },
+ {
+  "ez": 1500,
+  "fraction": "FPÖ",
+  "oz": 1,
+  "status": {
+   "value": "CLOSED",
+   "text": "Abgeschlossen"
+  },
+  "subject": "Aufrechterhaltung der Justiz-Versorgung in allen Teilen der Steiermark",
+  "type": {
+   "value": "SELBSTAENDIGER_ANTRAG",
+   "text": "Selbstständiger Antrag von Abgeordneten (§ 21 GeoLT)"
+  },
+  "uuid": "b1c3d292-6398-4536-9205-4af4c2849115"
+ },
+ {
+  "ez": 1499,
+  "fraction": "ÖVP",
+  "oz": 1,
+  "status": {
+   "value": "CLOSED",
+   "text": "Abgeschlossen"
+  },
+  "subject": "Energiezukunft Steiermark: Impulse aus der Energie-Enquete!",
+  "type": {
+   "value": "SELBSTAENDIGER_ANTRAG",
+   "text": "Selbstständiger Antrag von Abgeordneten (§ 21 GeoLT)"
+  },
+  "uuid": "002c9e72-b068-462d-9f27-ed3a3a700963"
+ },
+ {
+  "ez": 1498,
+  "fraction": "ÖVP",
+  "oz": 1,
+  "status": {
+   "value": "CLOSED",
+   "text": "Abgeschlossen"
+  },
+  "subject": "Anpassungsnotwendigkeit entsprechend der allgemeinen Wertentwicklung mit einem Steiermärkischen Anpassungsgesetz 2026 nachkommen!",
+  "type": {
+   "value": "SELBSTAENDIGER_ANTRAG",
+   "text": "Selbstständiger Antrag von Abgeordneten (§ 21 GeoLT)"
+  },
+  "uuid": "9014f571-65fd-4520-88f9-9410abcdcf1c"
+ },
+ {
+  "ez": 1495,
+  "fraction": "FPÖ",
+  "oz": 1,
+  "status": {
+   "value": "CLOSED",
+   "text": "Abgeschlossen"
+  },
+  "subject": "Für Tierschutz einstehen: Strengere Strafen bei Tierquälerei",
+  "type": {
+   "value": "SELBSTAENDIGER_ANTRAG",
+   "text": "Selbstständiger Antrag von Abgeordneten (§ 21 GeoLT)"
+  },
+  "uuid": "013d5ba3-5649-4c44-9151-1e71f2a0dc16"
+ },
+ {
+  "ez": 1484,
+  "fraction": "Grüne",
+  "oz": 1,
+  "status": {
+   "value": "CLOSED",
+   "text": "Abgeschlossen"
+  },
+  "subject": "Jeder Tropfen zählt – Wasser in der Landschaft halten!",
+  "type": {
+   "value": "SELBSTAENDIGER_ANTRAG",
+   "text": "Selbstständiger Antrag von Abgeordneten (§ 21 GeoLT)"
+  },
+  "uuid": "841bc864-6df3-4cfa-8393-8a21c4a6c88f"
+ },
+ {
+  "ez": 1486,
+  "fraction": "Grüne",
+  "oz": 1,
+  "status": {
+   "value": "CLOSED",
+   "text": "Abgeschlossen"
+  },
+  "subject": "Hitzeschutz für Kindergärten und Schulen – Klimafitte Bildungs- und Betreuungseinrichtungen für die Steiermark",
+  "type": {
+   "value": "SELBSTAENDIGER_ANTRAG",
+   "text": "Selbstständiger Antrag von Abgeordneten (§ 21 GeoLT)"
+  },
+  "uuid": "1a7d542a-c724-4d59-97ea-7db23cdeb4c6"
+ },
+ {
+  "ez": 1485,
+  "fraction": "SPÖ",
+  "oz": 1,
+  "status": {
+   "value": "CLOSED",
+   "text": "Abgeschlossen"
+  },
+  "subject": "Rasche Umsetzung der Vorschläge der Wehrdienstkommission",
+  "type": {
+   "value": "SELBSTAENDIGER_ANTRAG",
+   "text": "Selbstständiger Antrag von Abgeordneten (§ 21 GeoLT)"
+  },
+  "uuid": "76eda55e-b0d2-4856-922b-84433375d5bc"
+ },
+ {
+  "ez": 1483,
+  "fraction": "Grüne",
+  "oz": 1,
+  "status": {
+   "value": "CLOSED",
+   "text": "Abgeschlossen"
+  },
+  "subject": "Sichere Wege für den Rad- und Fußverkehr in Graz - Vertragstreue gegenüber der Stadt Graz statt Blockade einer zeitgemäßen Stadt- und Mobilitätsentwicklung",
+  "type": {
+   "value": "SELBSTAENDIGER_ANTRAG",
+   "text": "Selbstständiger Antrag von Abgeordneten (§ 21 GeoLT)"
+  },
+  "uuid": "8a197e8b-791e-4553-8cb4-d3765aaf1538"
+ },
+ {
+  "ez": 1481,
+  "fraction": "SPÖ",
+  "oz": 1,
+  "status": {
+   "value": "CLOSED",
+   "text": "Abgeschlossen"
+  },
+  "subject": "Langzeitarbeitslosigkeit bekämpfen – Aktive Arbeitsmarktpolitik statt Stillstand",
+  "type": {
+   "value": "SELBSTAENDIGER_ANTRAG",
+   "text": "Selbstständiger Antrag von Abgeordneten (§ 21 GeoLT)"
+  },
+  "uuid": "9bfec03b-c348-4f61-9c82-1e6004ffa4fb"
+ },
+ {
+  "ez": 1480,
+  "fraction": "NEOS",
+  "oz": 1,
+  "status": {
+   "value": "ASSIGNED_MEETING",
+   "text": "Sitzung zugeordnet"
+  },
+  "subject": "Proporz in Statutarstädten abschaffen!  ",
+  "type": {
+   "value": "SELBSTAENDIGER_ANTRAG",
+   "text": "Selbstständiger Antrag von Abgeordneten (§ 21 GeoLT)"
+  },
+  "uuid": "1e4fafa8-4b3b-416f-869b-2ed3a6fe2e3f"
+ },
+ {
+  "ez": 1439,
+  "fraction": "Grüne",
+  "oz": 1,
+  "status": {
+   "value": "ASSIGNED_MEETING",
+   "text": "Sitzung zugeordnet"
+  },
+  "subject": "Für eine rauschende Mur – Huchen und Trinkwasser schützen",
+  "type": {
+   "value": "SELBSTAENDIGER_ANTRAG",
+   "text": "Selbstständiger Antrag von Abgeordneten (§ 21 GeoLT)"
+  },
+  "uuid": "ad777d56-eb1e-4163-af1d-5272e656f85f"
+ },
+ {
+  "ez": 1438,
+  "fraction": "Grüne",
+  "oz": 1,
+  "status": {
+   "value": "CLOSED",
+   "text": "Abgeschlossen"
+  },
+  "subject": "Aktive Arbeitsmarktpolitik stärken – Langzeitarbeitslosigkeit in der Steiermark wirksam bekämpfen",
+  "type": {
+   "value": "SELBSTAENDIGER_ANTRAG",
+   "text": "Selbstständiger Antrag von Abgeordneten (§ 21 GeoLT)"
+  },
+  "uuid": "a4e87ccd-f28e-42ee-acae-670b8ca230c3"
+ },
+ {
+  "ez": 1437,
+  "fraction": "Grüne",
+  "oz": 1,
+  "status": {
+   "value": "CLOSED",
+   "text": "Abgeschlossen"
+  },
+  "subject": "Damit Baden in der Mur möglich wird!",
+  "type": {
+   "value": "SELBSTAENDIGER_ANTRAG",
+   "text": "Selbstständiger Antrag von Abgeordneten (§ 21 GeoLT)"
+  },
+  "uuid": "9663dfb9-1724-4a52-beb2-10f63ba44b4e"
+ },
+ {
+  "ez": 1434,
+  "fraction": "SPÖ",
+  "oz": 1,
+  "status": {
+   "value": "CLOSED",
+   "text": "Abgeschlossen"
+  },
+  "subject": "Community Nursing als Entlastung im Gesundheits- und Pflegebereich wieder etablieren",
+  "type": {
+   "value": "SELBSTAENDIGER_ANTRAG",
+   "text": "Selbstständiger Antrag von Abgeordneten (§ 21 GeoLT)"
+  },
+  "uuid": "774a0a26-dc50-4851-b3b6-78f1bb496c54"
+ },
+ {
+  "ez": 1433,
+  "fraction": "SPÖ",
+  "oz": 1,
+  "status": {
+   "value": "ASSIGNED_MEETING",
+   "text": "Sitzung zugeordnet"
+  },
+  "subject": "ÖGK-Kassenreform evaluieren",
+  "type": {
+   "value": "SELBSTAENDIGER_ANTRAG",
+   "text": "Selbstständiger Antrag von Abgeordneten (§ 21 GeoLT)"
+  },
+  "uuid": "ee9a0de6-942d-4815-80a2-e44cb77f6a5c"
+ },
+ {
+  "ez": 1425,
+  "fraction": "SPÖ",
+  "oz": 1,
+  "status": {
+   "value": "ASSIGNED_MEETING",
+   "text": "Sitzung zugeordnet"
+  },
+  "subject": "Regionalentwicklung mit Zukunft: Strukturreform des StLREG 2018 für mehr Effizienz und kommunalen Nutzen",
+  "type": {
+   "value": "SELBSTAENDIGER_ANTRAG",
+   "text": "Selbstständiger Antrag von Abgeordneten (§ 21 GeoLT)"
+  },
+  "uuid": "63bf06d9-e91d-4d69-836b-3db96c612150"
+ },
+ {
+  "ez": 1416,
+  "fraction": "NEOS",
+  "oz": 1,
+  "status": {
+   "value": "CLOSED",
+   "text": "Abgeschlossen"
+  },
+  "subject": "Zukunftsfitte Förderpolitik: Kassensturz und Effizienzcheck im steirischen Fördersystem!",
+  "type": {
+   "value": "SELBSTAENDIGER_ANTRAG",
+   "text": "Selbstständiger Antrag von Abgeordneten (§ 21 GeoLT)"
+  },
+  "uuid": "802b61a0-e7d8-4164-b43a-fb5369d5cee5"
+ },
+ {
+  "ez": 1415,
+  "fraction": "NEOS",
+  "oz": 1,
+  "status": {
+   "value": "CLOSED",
+   "text": "Abgeschlossen"
+  },
+  "subject": "Transparenz als Standortfaktor: Plattform für Verfahrensdauern einführen",
+  "type": {
+   "value": "SELBSTAENDIGER_ANTRAG",
+   "text": "Selbstständiger Antrag von Abgeordneten (§ 21 GeoLT)"
+  },
+  "uuid": "1a2150f2-1ab7-491f-812f-57d645ddc090"
+ },
+ {
+  "ez": 1414,
+  "fraction": "FPÖ",
+  "oz": 1,
+  "status": {
+   "value": "CLOSED",
+   "text": "Abgeschlossen"
+  },
+  "subject": "Gesetzliche Möglichkeit zur vorzeitigen Abberufung von Mitgliedern des ORF-Stiftungsrates",
+  "type": {
+   "value": "SELBSTAENDIGER_ANTRAG",
+   "text": "Selbstständiger Antrag von Abgeordneten (§ 21 GeoLT)"
+  },
+  "uuid": "a13b2128-f0d1-4181-92ef-006ea4bf6f5a"
+ },
+ {
+  "ez": 1413,
+  "fraction": "SPÖ",
+  "oz": 1,
+  "status": {
+   "value": "ASSIGNED_MEETING",
+   "text": "Sitzung zugeordnet"
+  },
+  "subject": "Maßnahmenpaket zur Klimawandelanpassung in der Steiermark",
+  "type": {
+   "value": "SELBSTAENDIGER_ANTRAG",
+   "text": "Selbstständiger Antrag von Abgeordneten (§ 21 GeoLT)"
+  },
+  "uuid": "e328dc46-7b19-4db5-bde7-7bd3b5aedf7f"
+ },
+ {
+  "ez": 1396,
+  "fraction": "ÖVP",
+  "oz": 1,
+  "status": {
+   "value": "CLOSED",
+   "text": "Abgeschlossen"
+  },
+  "subject": "Kleinstrukturierte Landwirtschaft als Garant für Tierwohl rechtlich absichern!",
+  "type": {
+   "value": "SELBSTAENDIGER_ANTRAG",
+   "text": "Selbstständiger Antrag von Abgeordneten (§ 21 GeoLT)"
+  },
+  "uuid": "72544ebc-d816-4893-baa0-8755cb4e5b56"
+ },
+ {
+  "ez": 1390,
+  "fraction": "SPÖ",
+  "oz": 1,
+  "status": {
+   "value": "CLOSED",
+   "text": "Abgeschlossen"
+  },
+  "subject": "Steiermark als Vorbild: Umsetzung eines transparenten und überparteilichen Bestellungsverfahren bei der Neubesetzung des steirischen ORF-Stiftungsrats",
+  "type": {
+   "value": "SELBSTAENDIGER_ANTRAG",
+   "text": "Selbstständiger Antrag von Abgeordneten (§ 21 GeoLT)"
+  },
+  "uuid": "c49c94d2-6abc-4543-b8b9-f335e983367a"
+ },
+ {
+  "ez": 1388,
+  "fraction": "KPÖ",
+  "oz": 1,
+  "status": {
+   "value": "CLOSED",
+   "text": "Abgeschlossen"
+  },
+  "subject": "Sinkende Wohnunterstützung für Mindestpensionist:innen? Einkommensgrenzen überarbeiten!",
+  "type": {
+   "value": "SELBSTAENDIGER_ANTRAG",
+   "text": "Selbstständiger Antrag von Abgeordneten (§ 21 GeoLT)"
+  },
+  "uuid": "7afd6664-34ed-4347-8915-845e9ed1321b"
+ },
+ {
+  "ez": 1386,
+  "fraction": "SPÖ",
+  "oz": 1,
+  "status": {
+   "value": "ASSIGNED_MEETING",
+   "text": "Sitzung zugeordnet"
+  },
+  "subject": "Sofortige Kurskorrektur beim Dienstzeitmanagement sowie eine nachhaltige Besoldungsreform für Polizist:innen",
+  "type": {
+   "value": "SELBSTAENDIGER_ANTRAG",
+   "text": "Selbstständiger Antrag von Abgeordneten (§ 21 GeoLT)"
+  },
+  "uuid": "d64bc309-facf-4c54-b36e-c358501bf1e6"
+ },
+ {
+  "ez": 1382,
+  "fraction": "KPÖ",
+  "oz": 1,
+  "status": {
+   "value": "CLOSED",
+   "text": "Abgeschlossen"
+  },
+  "subject": "Anstellung mit sozialversicherungsrechtlicher Absicherung für Pflegeschüler:innen",
+  "type": {
+   "value": "SELBSTAENDIGER_ANTRAG",
+   "text": "Selbstständiger Antrag von Abgeordneten (§ 21 GeoLT)"
+  },
+  "uuid": "1b88a389-1d50-41fc-a04b-b37409cb9415"
+ },
+ {
+  "ez": 1380,
+  "fraction": "KPÖ",
+  "oz": 1,
+  "status": {
+   "value": "ASSIGNED_MEETING",
+   "text": "Sitzung zugeordnet"
+  },
+  "subject": "LVwG-Erkenntnis zu Diabetes mellitus Typ 1 – Behindertengesetz an Rechtsprechung anpassen",
+  "type": {
+   "value": "SELBSTAENDIGER_ANTRAG",
+   "text": "Selbstständiger Antrag von Abgeordneten (§ 21 GeoLT)"
+  },
+  "uuid": "8dd0aff0-1d59-496c-9470-ac1eb3463eb8"
+ },
+ {
+  "ez": 1362,
+  "fraction": "NEOS",
+  "oz": 1,
+  "status": {
+   "value": "ASSIGNED_MEETING",
+   "text": "Sitzung zugeordnet"
+  },
+  "subject": "Reformpaket zur Stabilisierung der steirischen Gemeindefinanzen und Stärkung interkommunaler Strukturen ",
+  "type": {
+   "value": "SELBSTAENDIGER_ANTRAG",
+   "text": "Selbstständiger Antrag von Abgeordneten (§ 21 GeoLT)"
+  },
+  "uuid": "d62a29cc-af3b-451c-9313-2168d6bd2e38"
+ },
+ {
+  "ez": 1361,
+  "fraction": "NEOS",
+  "oz": 1,
+  "status": {
+   "value": "CLOSED",
+   "text": "Abgeschlossen"
+  },
+  "subject": "Jugendarbeit retten - Steirische Jugendstrategie 2030!",
+  "type": {
+   "value": "SELBSTAENDIGER_ANTRAG",
+   "text": "Selbstständiger Antrag von Abgeordneten (§ 21 GeoLT)"
+  },
+  "uuid": "c892515f-b735-4baf-ae64-2e640e22e41d"
+ },
+ {
+  "ez": 1360,
+  "fraction": "NEOS",
+  "oz": 1,
+  "status": {
+   "value": "CLOSED",
+   "text": "Abgeschlossen"
+  },
+  "subject": "Fixplatzgarantie für jedes Kind! ",
+  "type": {
+   "value": "SELBSTAENDIGER_ANTRAG",
+   "text": "Selbstständiger Antrag von Abgeordneten (§ 21 GeoLT)"
+  },
+  "uuid": "2b292793-357d-4456-888c-31fba3997b8d"
+ },
+ {
+  "ez": 1359,
+  "fraction": "Grüne",
+  "oz": 1,
+  "status": {
+   "value": "CLOSED",
+   "text": "Abgeschlossen"
+  },
+  "subject": "Preisbremse für das KlimaTicket",
+  "type": {
+   "value": "SELBSTAENDIGER_ANTRAG",
+   "text": "Selbstständiger Antrag von Abgeordneten (§ 21 GeoLT)"
+  },
+  "uuid": "3fad0b29-f39e-4c1c-9b7e-e4d880a6b011"
+ },
+ {
+  "ez": 1358,
+  "fraction": "Grüne",
+  "oz": 1,
+  "status": {
+   "value": "CLOSED",
+   "text": "Abgeschlossen"
+  },
+  "subject": "Unabhängigkeit der Ombudschaft der Landes-Gleichbehandlungsbeauftragten stärken",
+  "type": {
+   "value": "SELBSTAENDIGER_ANTRAG",
+   "text": "Selbstständiger Antrag von Abgeordneten (§ 21 GeoLT)"
+  },
+  "uuid": "3aac2fd9-6ef8-43c9-b8d6-982b4060dc16"
+ },
+ {
+  "ez": 1357,
+  "fraction": "Grüne",
+  "oz": 1,
+  "status": {
+   "value": "CLOSED",
+   "text": "Abgeschlossen"
+  },
+  "subject": "Keine Mehrbelastung für Familien - Sicherstellung der Finanzierung von Nachmittags- und Ferienbetreuung",
+  "type": {
+   "value": "SELBSTAENDIGER_ANTRAG",
+   "text": "Selbstständiger Antrag von Abgeordneten (§ 21 GeoLT)"
+  },
+  "uuid": "b7d2f474-3621-4c49-b83c-ab19f99f90d3"
+ },
+ {
+  "ez": 1354,
+  "fraction": "Grüne",
+  "oz": 1,
+  "status": {
+   "value": "CLOSED",
+   "text": "Abgeschlossen"
+  },
+  "subject": "Lebensräume renaturieren - Ein Impulsprogramm für 100 Kleinprojekte in der Steiermark",
+  "type": {
+   "value": "SELBSTAENDIGER_ANTRAG",
+   "text": "Selbstständiger Antrag von Abgeordneten (§ 21 GeoLT)"
+  },
+  "uuid": "cd68934a-c1cc-4f0e-8155-a66df4b08cec"
+ },
+ {
+  "ez": 1353,
+  "fraction": "KPÖ",
+  "oz": 1,
+  "status": {
+   "value": "CLOSED",
+   "text": "Abgeschlossen"
+  },
+  "subject": "Maßnahmen gegen Vereinsamung in der Steiermark",
+  "type": {
+   "value": "SELBSTAENDIGER_ANTRAG",
+   "text": "Selbstständiger Antrag von Abgeordneten (§ 21 GeoLT)"
+  },
+  "uuid": "834a6952-e16b-4b60-9a00-7205e875ffd4"
+ },
+ {
+  "ez": 1352,
+  "fraction": "Grüne",
+  "oz": 1,
+  "status": {
+   "value": "ASSIGNED_MEETING",
+   "text": "Sitzung zugeordnet"
+  },
+  "subject": "Netzkosten senken: Die Landesregierung muss ihren Widerstand gegen die Zusammenlegung der Energienetze beenden",
+  "type": {
+   "value": "SELBSTAENDIGER_ANTRAG",
+   "text": "Selbstständiger Antrag von Abgeordneten (§ 21 GeoLT)"
+  },
+  "uuid": "6c72e7c1-4e3b-4da6-a4f5-4673e6ea3856"
+ },
+ {
+  "ez": 1350,
+  "fraction": "SPÖ",
+  "oz": 1,
+  "status": {
+   "value": "CLOSED",
+   "text": "Abgeschlossen"
+  },
+  "subject": "Schutzschirm gegen die drohende Kostenlawine: Verantwortung übernehmen - leistbares Leben für die Steirerinnen und Steirer sichern",
+  "type": {
+   "value": "SELBSTAENDIGER_ANTRAG",
+   "text": "Selbstständiger Antrag von Abgeordneten (§ 21 GeoLT)"
+  },
+  "uuid": "eeb00acf-13bc-49b9-938a-22dbf7ba4db0"
+ },
+ {
+  "ez": 1349,
+  "fraction": "SPÖ",
+  "oz": 1,
+  "status": {
+   "value": "CLOSED",
+   "text": "Abgeschlossen"
+  },
+  "subject": "Stopp des Förderchaos bei der Ganztagsschule – Planungssicherheit für steirische Familien und Gemeinden",
+  "type": {
+   "value": "SELBSTAENDIGER_ANTRAG",
+   "text": "Selbstständiger Antrag von Abgeordneten (§ 21 GeoLT)"
+  },
+  "uuid": "bf32d3ea-91ff-406c-a5da-c3006bae8b94"
+ },
+ {
+  "ez": 1348,
+  "fraction": "SPÖ",
+  "oz": 1,
+  "status": {
+   "value": "CLOSED",
+   "text": "Abgeschlossen"
+  },
+  "subject": "Weiterentwicklung und nachhaltige Sicherstellung eines effizienten Mikro-ÖV-Systems in der Steiermark",
+  "type": {
+   "value": "SELBSTAENDIGER_ANTRAG",
+   "text": "Selbstständiger Antrag von Abgeordneten (§ 21 GeoLT)"
+  },
+  "uuid": "02841d3b-d787-464e-8bd6-57eb7738ab3a"
+ },
+ {
+  "ez": 1347,
+  "fraction": "SPÖ",
+  "oz": 1,
+  "status": {
+   "value": "CLOSED",
+   "text": "Abgeschlossen"
+  },
+  "subject": "Sicherstellung leistbarer Freizeit-Tarife im Regionalverkehr – Erhalt des Einfach-Raus-Tickets",
+  "type": {
+   "value": "SELBSTAENDIGER_ANTRAG",
+   "text": "Selbstständiger Antrag von Abgeordneten (§ 21 GeoLT)"
+  },
+  "uuid": "ce91ecf6-8218-4b01-a116-fefc43630392"
+ },
+ {
+  "ez": 1342,
+  "fraction": "SPÖ",
+  "oz": 1,
+  "status": {
+   "value": "ASSIGNED_MEETING",
+   "text": "Sitzung zugeordnet"
+  },
+  "subject": "Wahrung des bundesstaatlichen Prinzips durch den Erhalt des Bundesrates ",
+  "type": {
+   "value": "SELBSTAENDIGER_ANTRAG",
+   "text": "Selbstständiger Antrag von Abgeordneten (§ 21 GeoLT)"
+  },
+  "uuid": "1206184d-f878-4131-87db-70e1d6f84ff1"
+ },
+ {
+  "ez": 1340,
+  "fraction": "Grüne",
+  "oz": 1,
+  "status": {
+   "value": "CLOSED",
+   "text": "Abgeschlossen"
+  },
+  "subject": "Mit regionaler Zusammenarbeit der Verkehrsverbünde grenzüberschreitende Lösungen für die Bevölkerung schaffen",
+  "type": {
+   "value": "SELBSTAENDIGER_ANTRAG",
+   "text": "Selbstständiger Antrag von Abgeordneten (§ 21 GeoLT)"
+  },
+  "uuid": "df71b89e-9a4c-4e67-82fe-c45f6505448e"
+ },
+ {
+  "ez": 1333,
+  "fraction": "KPÖ",
+  "oz": 1,
+  "status": {
+   "value": "ASSIGNED_MEETING",
+   "text": "Sitzung zugeordnet"
+  },
+  "subject": "Umsetzung der Ergebnisse des 1. Steirischen Bildungsgipfels",
+  "type": {
+   "value": "SELBSTAENDIGER_ANTRAG",
+   "text": "Selbstständiger Antrag von Abgeordneten (§ 21 GeoLT)"
+  },
+  "uuid": "54ece69b-da44-41c4-b382-4dc3e0b31697"
+ },
+ {
+  "ez": 1300,
+  "fraction": "KPÖ",
+  "oz": 1,
+  "status": {
+   "value": "CLOSED",
+   "text": "Abgeschlossen"
+  },
+  "subject": "Anpassung der Hebammenausbildung an der FH JOANNEUM an internationale Standards",
+  "type": {
+   "value": "SELBSTAENDIGER_ANTRAG",
+   "text": "Selbstständiger Antrag von Abgeordneten (§ 21 GeoLT)"
+  },
+  "uuid": "5f5b831d-35a4-4787-b0b0-145368653546"
+ },
+ {
+  "ez": 1282,
+  "fraction": "NEOS",
+  "oz": 1,
+  "status": {
+   "value": "CLOSED",
+   "text": "Abgeschlossen"
+  },
+  "subject": "Rückholprogramm für steirische Fachkräfte! ",
+  "type": {
+   "value": "SELBSTAENDIGER_ANTRAG",
+   "text": "Selbstständiger Antrag von Abgeordneten (§ 21 GeoLT)"
+  },
+  "uuid": "01cff623-2189-458a-82c0-8376d255c245"
+ },
+ {
+  "ez": 1281,
+  "fraction": "NEOS",
+  "oz": 1,
+  "status": {
+   "value": "CLOSED",
+   "text": "Abgeschlossen"
+  },
+  "subject": "Mental Health Plattform als digitale Anlaufstelle für Jugendliche",
+  "type": {
+   "value": "SELBSTAENDIGER_ANTRAG",
+   "text": "Selbstständiger Antrag von Abgeordneten (§ 21 GeoLT)"
+  },
+  "uuid": "bed36019-ceb9-479c-8f3c-4f9872f56518"
+ },
+ {
+  "ez": 1280,
+  "fraction": "FPÖ",
+  "oz": 1,
+  "status": {
+   "value": "CLOSED",
+   "text": "Abgeschlossen"
+  },
+  "subject": "Besserer Informationsaustausch zwischen Schulen bei Schulwechsel",
+  "type": {
+   "value": "SELBSTAENDIGER_ANTRAG",
+   "text": "Selbstständiger Antrag von Abgeordneten (§ 21 GeoLT)"
+  },
+  "uuid": "7c81a38c-4331-4b07-9108-b53feda50505"
+ },
+ {
+  "ez": 1272,
+  "fraction": "SPÖ",
+  "oz": 1,
+  "status": {
+   "value": "ASSIGNED_MEETING",
+   "text": "Sitzung zugeordnet"
+  },
+  "subject": "Gemeinden stärken statt schwächen: Leerstands- und Zweitwohnsitzabgabe sichern, evaluieren und weiterentwickeln",
+  "type": {
+   "value": "SELBSTAENDIGER_ANTRAG",
+   "text": "Selbstständiger Antrag von Abgeordneten (§ 21 GeoLT)"
+  },
+  "uuid": "ed4065b3-512f-4d76-b339-58c4d4433818"
+ },
+ {
+  "ez": 1268,
+  "fraction": "KPÖ",
+  "oz": 1,
+  "status": {
+   "value": "CLOSED",
+   "text": "Abgeschlossen"
+  },
+  "subject": "Lohn statt Taschengeld: Inklusive Beschäftigungs- und Ausbildungsmodelle umsetzen",
+  "type": {
+   "value": "SELBSTAENDIGER_ANTRAG",
+   "text": "Selbstständiger Antrag von Abgeordneten (§ 21 GeoLT)"
+  },
+  "uuid": "fc97305e-c925-4442-a774-f6fc0e71001a"
+ },
+ {
+  "ez": 1267,
+  "fraction": "KPÖ",
+  "oz": 1,
+  "status": {
+   "value": "CLOSED",
+   "text": "Abgeschlossen"
+  },
+  "subject": "Verstärkte Bekämpfung invasiver Neophyten in der Steiermark",
+  "type": {
+   "value": "SELBSTAENDIGER_ANTRAG",
+   "text": "Selbstständiger Antrag von Abgeordneten (§ 21 GeoLT)"
+  },
+  "uuid": "ffd41e7f-193b-4e58-bab8-68b61b7d1d22"
+ },
+ {
+  "ez": 1266,
+  "fraction": "SPÖ",
+  "oz": 1,
+  "status": {
+   "value": "CLOSED",
+   "text": "Abgeschlossen"
+  },
+  "subject": "Rettungspaket für die Volksschule Retznei – Standort sichern, Gemeinden finanziell entlasten",
+  "type": {
+   "value": "SELBSTAENDIGER_ANTRAG",
+   "text": "Selbstständiger Antrag von Abgeordneten (§ 21 GeoLT)"
+  },
+  "uuid": "f18c3e35-20e4-42d3-8773-c8679786fc2b"
+ },
+ {
+  "ez": 1265,
+  "fraction": "SPÖ",
+  "oz": 1,
+  "status": {
+   "value": "CLOSED",
+   "text": "Abgeschlossen"
+  },
+  "subject": "Planungssicherheit statt Behördenwillkür: Kritik an der Förderpraxis bei der Kinderbetreuung",
+  "type": {
+   "value": "SELBSTAENDIGER_ANTRAG",
+   "text": "Selbstständiger Antrag von Abgeordneten (§ 21 GeoLT)"
+  },
+  "uuid": "a34118c0-ad47-4d4b-b91f-6e21ffae473e"
+ },
+ {
+  "ez": 1261,
+  "fraction": "Grüne",
+  "oz": 1,
+  "status": {
+   "value": "CLOSED",
+   "text": "Abgeschlossen"
+  },
+  "subject": "Ewigkeitschemikalien stoppen statt verteilen: Für ein Aus von PFAS in Klärschlamm und Landwirtschaft",
+  "type": {
+   "value": "SELBSTAENDIGER_ANTRAG",
+   "text": "Selbstständiger Antrag von Abgeordneten (§ 21 GeoLT)"
+  },
+  "uuid": "d8656a93-2466-44c1-b4c9-1a6aad846a83"
+ },
+ {
+  "ez": 1257,
+  "fraction": "Grüne",
+  "oz": 1,
+  "status": {
+   "value": "ASSIGNED_MEETING",
+   "text": "Sitzung zugeordnet"
+  },
+  "subject": "Missbrauchs-Deepfakes bekämpfen - Gesetzeslücken schließen",
+  "type": {
+   "value": "SELBSTAENDIGER_ANTRAG",
+   "text": "Selbstständiger Antrag von Abgeordneten (§ 21 GeoLT)"
+  },
+  "uuid": "bb0ef315-2a0a-46f7-a8e0-7814241a2452"
+ },
+ {
+  "ez": 1255,
+  "fraction": "SPÖ",
+  "oz": 1,
+  "status": {
+   "value": "CLOSED",
+   "text": "Abgeschlossen"
+  },
+  "subject": "Klares Bekenntnis zum Erhalt der Thermenbahn ",
+  "type": {
+   "value": "SELBSTAENDIGER_ANTRAG",
+   "text": "Selbstständiger Antrag von Abgeordneten (§ 21 GeoLT)"
+  },
+  "uuid": "c8b23eb7-1c05-42b5-adb9-052d90b45db4"
+ },
+ {
+  "ez": 1253,
+  "fraction": "Grüne",
+  "oz": 1,
+  "status": {
+   "value": "CLOSED",
+   "text": "Abgeschlossen"
+  },
+  "subject": "Gesundheitsberufe in den Kreis stimmberechtigter Mitglieder der Gesundheitsplattform aufnehmen",
+  "type": {
+   "value": "SELBSTAENDIGER_ANTRAG",
+   "text": "Selbstständiger Antrag von Abgeordneten (§ 21 GeoLT)"
+  },
+  "uuid": "62850ad7-e359-4216-8192-80c393b4cbb5"
+ },
+ {
+  "ez": 1252,
+  "fraction": "Grüne",
+  "oz": 1,
+  "status": {
+   "value": "ASSIGNED_MEETING",
+   "text": "Sitzung zugeordnet"
+  },
+  "subject": "Böller richten viel Leid und Schaden an: Prüfung eines Verkaufs- und Verwendungsverbots von pyrotechnischen Gegenständen der Kategorie F2 für Privatpersonen",
+  "type": {
+   "value": "SELBSTAENDIGER_ANTRAG",
+   "text": "Selbstständiger Antrag von Abgeordneten (§ 21 GeoLT)"
+  },
+  "uuid": "86ae5934-72ed-44c4-94cd-37a80fc7a369"
+ },
+ {
+  "ez": 1250,
+  "fraction": "Grüne",
+  "oz": 1,
+  "status": {
+   "value": "CLOSED",
+   "text": "Abgeschlossen"
+  },
+  "subject": "Vom Eltern-Kind-Pass bis zum Wochenbett: Hebammen als zentrale Säule der Versorgung stärken",
+  "type": {
+   "value": "SELBSTAENDIGER_ANTRAG",
+   "text": "Selbstständiger Antrag von Abgeordneten (§ 21 GeoLT)"
+  },
+  "uuid": "4bc43036-7c5a-4353-93e3-08c6bad22aed"
+ },
+ {
+  "ez": 1245,
+  "fraction": "Grüne",
+  "oz": 1,
+  "status": {
+   "value": "CLOSED",
+   "text": "Abgeschlossen"
+  },
+  "subject": "Die Oststeiermark braucht eine zeitgemäße Anbindung an die Koralmbahn und die Landeshauptstadt: die neue Trassenführung zwischen Graz und Gleisdorf muss endlich umgesetzt werden",
+  "type": {
+   "value": "SELBSTAENDIGER_ANTRAG",
+   "text": "Selbstständiger Antrag von Abgeordneten (§ 21 GeoLT)"
+  },
+  "uuid": "99babd76-c75d-4c49-996b-87fc616cd418"
+ },
+ {
+  "ez": 1244,
+  "fraction": "KPÖ",
+  "oz": 1,
+  "status": {
+   "value": "ASSIGNED_MEETING",
+   "text": "Sitzung zugeordnet"
+  },
+  "subject": "Asbest-Skandal: Bundesweit einheitliche Maßnahmen, Schutz der Arbeitnehmer:innen und umfassende Aufklärung sicherstellen",
+  "type": {
+   "value": "SELBSTAENDIGER_ANTRAG",
+   "text": "Selbstständiger Antrag von Abgeordneten (§ 21 GeoLT)"
+  },
+  "uuid": "692153ed-67ac-418a-89b7-c636deb5c28f"
+ },
+ {
+  "ez": 1243,
+  "fraction": "KPÖ",
+  "oz": 1,
+  "status": {
+   "value": "CLOSED",
+   "text": "Abgeschlossen"
+  },
+  "subject": "Transparenz für das Landesbudget",
+  "type": {
+   "value": "SELBSTAENDIGER_ANTRAG",
+   "text": "Selbstständiger Antrag von Abgeordneten (§ 21 GeoLT)"
+  },
+  "uuid": "9d695868-9f77-41d4-83f3-36ef5569f3b0"
+ },
+ {
+  "ez": 1242,
+  "fraction": "KPÖ",
+  "oz": 1,
+  "status": {
+   "value": "CLOSED",
+   "text": "Abgeschlossen"
+  },
+  "subject": "Masterplan Schwimmbäder",
+  "type": {
+   "value": "SELBSTAENDIGER_ANTRAG",
+   "text": "Selbstständiger Antrag von Abgeordneten (§ 21 GeoLT)"
+  },
+  "uuid": "82ef0e06-5b28-4ed9-abc3-0f4e5b068a71"
+ },
+ {
+  "ez": 1241,
+  "fraction": "KPÖ",
+  "oz": 1,
+  "status": {
+   "value": "CLOSED",
+   "text": "Abgeschlossen"
+  },
+  "subject": "Entlastung des Faktors Arbeit und Steuergerechtigkeit",
+  "type": {
+   "value": "SELBSTAENDIGER_ANTRAG",
+   "text": "Selbstständiger Antrag von Abgeordneten (§ 21 GeoLT)"
+  },
+  "uuid": "5afb1ae7-a3cd-4226-a96a-0f680b88a74a"
+ },
+ {
+  "ez": 1234,
+  "fraction": "SPÖ",
+  "oz": 1,
+  "status": {
+   "value": "CLOSED",
+   "text": "Abgeschlossen"
+  },
+  "subject": "Der ORF muss entpolitisiert werden ",
+  "type": {
+   "value": "SELBSTAENDIGER_ANTRAG",
+   "text": "Selbstständiger Antrag von Abgeordneten (§ 21 GeoLT)"
+  },
+  "uuid": "1e358b12-3588-454f-97db-2566eded52d8"
+ },
+ {
+  "ez": 1223,
+  "fraction": "SPÖ",
+  "oz": 1,
+  "status": {
+   "value": "CLOSED",
+   "text": "Abgeschlossen"
+  },
+  "subject": "Reform der Pendlerbeihilfe – Auszahlungsbeträge und Einkommensgrenzen erhöhen",
+  "type": {
+   "value": "SELBSTAENDIGER_ANTRAG",
+   "text": "Selbstständiger Antrag von Abgeordneten (§ 21 GeoLT)"
+  },
+  "uuid": "d4affbff-166a-4445-b493-f355f5840649"
+ },
+ {
+  "ez": 1222,
+  "fraction": "SPÖ",
+  "oz": 1,
+  "status": {
+   "value": "CLOSED",
+   "text": "Abgeschlossen"
+  },
+  "subject": "Entlastung an der Zapfsäule – Prüfung der Öffnung landeseigener Betriebstankstellen für die steirische Bevölkerung",
+  "type": {
+   "value": "SELBSTAENDIGER_ANTRAG",
+   "text": "Selbstständiger Antrag von Abgeordneten (§ 21 GeoLT)"
+  },
+  "uuid": "63ce6d41-76aa-46ce-9bc9-77fef19b0b31"
+ },
+ {
+  "ez": 1214,
+  "fraction": "Grüne",
+  "oz": 1,
+  "status": {
+   "value": "CLOSED",
+   "text": "Abgeschlossen"
+  },
+  "subject": "Versorgung und soziale Absicherung für Menschen mit Postakuten Infektionssyndromen (PAIS) verbessern",
+  "type": {
+   "value": "SELBSTAENDIGER_ANTRAG",
+   "text": "Selbstständiger Antrag von Abgeordneten (§ 21 GeoLT)"
+  },
+  "uuid": "ebcab409-747c-4674-a0f0-22a56d64ea71"
+ },
+ {
+  "ez": 1213,
+  "fraction": "Grüne",
+  "oz": 1,
+  "status": {
+   "value": "CLOSED",
+   "text": "Abgeschlossen"
+  },
+  "subject": "Mehr Ressourcen für inklusive Bildung: SPF-Deckelung endlich anheben",
+  "type": {
+   "value": "SELBSTAENDIGER_ANTRAG",
+   "text": "Selbstständiger Antrag von Abgeordneten (§ 21 GeoLT)"
+  },
+  "uuid": "0ee2e2f4-fba6-4f18-8418-344be23fb7cb"
+ },
+ {
+  "ez": 1204,
+  "fraction": "Grüne",
+  "oz": 1,
+  "status": {
+   "value": "ASSIGNED_MEETING",
+   "text": "Sitzung zugeordnet"
+  },
+  "subject": "50% Frauen auf Parteilisten für Gemeinderatswahlen",
+  "type": {
+   "value": "SELBSTAENDIGER_ANTRAG",
+   "text": "Selbstständiger Antrag von Abgeordneten (§ 21 GeoLT)"
+  },
+  "uuid": "470ce398-c23c-45a6-8f78-bca60365e28d"
+ },
+ {
+  "ez": 1202,
+  "fraction": "SPÖ",
+  "oz": 1,
+  "status": {
+   "value": "CLOSED",
+   "text": "Abgeschlossen"
+  },
+  "subject": "Standortgarantie für das Reha-Zentrum Aflenz ",
+  "type": {
+   "value": "SELBSTAENDIGER_ANTRAG",
+   "text": "Selbstständiger Antrag von Abgeordneten (§ 21 GeoLT)"
+  },
+  "uuid": "351917cd-fadc-46c6-b74a-c04a133b269a"
+ },
+ {
+  "ez": 1200,
+  "fraction": "Grüne",
+  "oz": 1,
+  "status": {
+   "value": "ASSIGNED_MEETING",
+   "text": "Sitzung zugeordnet"
+  },
+  "subject": "Kopfverbot für Kammerpräsident:innen",
+  "type": {
+   "value": "SELBSTAENDIGER_ANTRAG",
+   "text": "Selbstständiger Antrag von Abgeordneten (§ 21 GeoLT)"
+  },
+  "uuid": "540b4faf-793b-49f4-b983-10e549103d2a"
+ },
+ {
+  "ez": 1196,
+  "fraction": "FPÖ",
+  "oz": 1,
+  "status": {
+   "value": "CLOSED",
+   "text": "Abgeschlossen"
+  },
+  "subject": "Abschaffung des Stückelungsverbots durch die ÖBB – „Koralmbahn-Ticket“",
+  "type": {
+   "value": "SELBSTAENDIGER_ANTRAG",
+   "text": "Selbstständiger Antrag von Abgeordneten (§ 21 GeoLT)"
+  },
+  "uuid": "b63cdd96-a512-40fc-b721-5f59ed967445"
+ },
+ {
+  "ez": 1195,
+  "fraction": "FPÖ",
+  "oz": 1,
+  "status": {
+   "value": "CLOSED",
+   "text": "Abgeschlossen"
+  },
+  "subject": "Gesetz vom […], mit dem das Steiermärkische Tourismusgesetz 1992 geändert wird",
+  "type": {
+   "value": "SELBSTAENDIGER_ANTRAG",
+   "text": "Selbstständiger Antrag von Abgeordneten (§ 21 GeoLT)"
+  },
+  "uuid": "b7897e2f-9809-44c1-96d1-b6f56a75e26e"
+ },
+ {
+  "ez": 1186,
+  "fraction": "KPÖ",
+  "oz": 1,
+  "status": {
+   "value": "CLOSED",
+   "text": "Abgeschlossen"
+  },
+  "subject": "Parkgebührenbefreiung für Hebammen im Dienst",
+  "type": {
+   "value": "SELBSTAENDIGER_ANTRAG",
+   "text": "Selbstständiger Antrag von Abgeordneten (§ 21 GeoLT)"
+  },
+  "uuid": "5c295a6c-55ce-4077-820f-d562549b0a6f"
+ },
+ {
+  "ez": 1183,
+  "fraction": "KPÖ",
+  "oz": 1,
+  "status": {
+   "value": "CLOSED",
+   "text": "Abgeschlossen"
+  },
+  "subject": "Beantragung des Heizkostenzuschusses online oder durch Vertretung",
+  "type": {
+   "value": "SELBSTAENDIGER_ANTRAG",
+   "text": "Selbstständiger Antrag von Abgeordneten (§ 21 GeoLT)"
+  },
+  "uuid": "8bd960ea-8915-4a91-928e-92fac053ba01"
+ },
+ {
+  "ez": 1182,
+  "fraction": "Grüne",
+  "oz": 1,
+  "status": {
+   "value": "CLOSED",
+   "text": "Abgeschlossen"
+  },
+  "subject": "Eine Speicherstrategie für morgen, die Nachhaltigkeit, Sicherheit und Leistbarkeit im Energiesektor gewährleistet",
+  "type": {
+   "value": "SELBSTAENDIGER_ANTRAG",
+   "text": "Selbstständiger Antrag von Abgeordneten (§ 21 GeoLT)"
+  },
+  "uuid": "1576c210-18d3-432b-b057-4dce0165a9c9"
+ },
+ {
+  "ez": 1181,
+  "fraction": "SPÖ",
+  "oz": 1,
+  "status": {
+   "value": "CLOSED",
+   "text": "Abgeschlossen"
+  },
+  "subject": "Maßnahmenpaket zur Attraktivierung und langfristigen Absicherung der Tageseltern in der Steiermark",
+  "type": {
+   "value": "SELBSTAENDIGER_ANTRAG",
+   "text": "Selbstständiger Antrag von Abgeordneten (§ 21 GeoLT)"
+  },
+  "uuid": "57575ce7-56d3-4e66-9e72-3d9e50c721f2"
+ },
+ {
+  "ez": 1180,
+  "fraction": "SPÖ",
+  "oz": 1,
+  "status": {
+   "value": "CLOSED",
+   "text": "Abgeschlossen"
+  },
+  "subject": "Sicherstellung der tierärztlichen Versorgung im ländlichen Raum durch Maßnahmen für mehr Nutztier-Mediziner:innen",
+  "type": {
+   "value": "SELBSTAENDIGER_ANTRAG",
+   "text": "Selbstständiger Antrag von Abgeordneten (§ 21 GeoLT)"
+  },
+  "uuid": "b3481ece-e678-48d5-8097-2f89daf99207"
+ },
+ {
+  "ez": 1179,
+  "fraction": "SPÖ",
+  "oz": 1,
+  "status": {
+   "value": "CLOSED",
+   "text": "Abgeschlossen"
+  },
+  "subject": "Umsetzung der Expert:innen-Vorschläge aus der Energie Enquete sicherstellen",
+  "type": {
+   "value": "SELBSTAENDIGER_ANTRAG",
+   "text": "Selbstständiger Antrag von Abgeordneten (§ 21 GeoLT)"
+  },
+  "uuid": "05f1fb98-7159-4127-bdf2-fcecc88499cd"
+ },
+ {
+  "ez": 1178,
+  "fraction": "Grüne",
+  "oz": 1,
+  "status": {
+   "value": "CLOSED",
+   "text": "Abgeschlossen"
+  },
+  "subject": "Lebensqualität und touristische Qualität sichern - \"Lärmblitzer\" auch in der Steiermark einführen",
+  "type": {
+   "value": "SELBSTAENDIGER_ANTRAG",
+   "text": "Selbstständiger Antrag von Abgeordneten (§ 21 GeoLT)"
+  },
+  "uuid": "c4fcba50-21b5-4e76-a6e0-645e75369d5f"
+ },
+ {
+  "ez": 1177,
+  "fraction": "Grüne",
+  "oz": 1,
+  "status": {
+   "value": "CLOSED",
+   "text": "Abgeschlossen"
+  },
+  "subject": "Ausbau der ganztägigen Schulformen durch Reform der Freizeit- und Stützpädagogik",
+  "type": {
+   "value": "SELBSTAENDIGER_ANTRAG",
+   "text": "Selbstständiger Antrag von Abgeordneten (§ 21 GeoLT)"
+  },
+  "uuid": "386c6baf-65e3-4c30-8245-f26d54f25144"
+ },
+ {
+  "ez": 1176,
+  "fraction": "Grüne",
+  "oz": 1,
+  "status": {
+   "value": "ASSIGNED_MEETING",
+   "text": "Sitzung zugeordnet"
+  },
+  "subject": "Fortschreibung des Bedarfs- und Entwicklungsplans für Menschen mit psychischen Beeinträchtigungen und psychischen Erkrankungen sowie Bericht über die Umsetzung des BEP PSY 2025",
+  "type": {
+   "value": "SELBSTAENDIGER_ANTRAG",
+   "text": "Selbstständiger Antrag von Abgeordneten (§ 21 GeoLT)"
+  },
+  "uuid": "0f5611ec-a69b-41b7-bd76-7746715f7f2d"
+ },
+ {
+  "ez": 1175,
+  "fraction": "Grüne",
+  "oz": 1,
+  "status": {
+   "value": "CLOSED",
+   "text": "Abgeschlossen"
+  },
+  "subject": "Ganzheitliche Strategie für verantwortungsvolle Mediennutzung und Stärkung der Medienkompetenz",
+  "type": {
+   "value": "SELBSTAENDIGER_ANTRAG",
+   "text": "Selbstständiger Antrag von Abgeordneten (§ 21 GeoLT)"
+  },
+  "uuid": "47889c30-e38b-48a0-ac7a-6d8d2a0d46e9"
+ },
+ {
+  "ez": 1174,
+  "fraction": "NEOS",
+  "oz": 1,
+  "status": {
+   "value": "ASSIGNED_MEETING",
+   "text": "Sitzung zugeordnet"
+  },
+  "subject": "Garantierter Kindergartenplatz bei aufgeschobenem Schuleintritt!",
+  "type": {
+   "value": "SELBSTAENDIGER_ANTRAG",
+   "text": "Selbstständiger Antrag von Abgeordneten (§ 21 GeoLT)"
+  },
+  "uuid": "26a13bde-eec7-4c82-9c7f-53a5c1280b3d"
+ },
+ {
+  "ez": 1173,
+  "fraction": "NEOS",
+  "oz": 1,
+  "status": {
+   "value": "CLOSED",
+   "text": "Abgeschlossen"
+  },
+  "subject": "Unzumutbare Schulbusverbindung in Murau-Murtal ",
+  "type": {
+   "value": "SELBSTAENDIGER_ANTRAG",
+   "text": "Selbstständiger Antrag von Abgeordneten (§ 21 GeoLT)"
+  },
+  "uuid": "d4d2658a-cebd-4761-8fb2-f197a3d329ad"
+ },
+ {
+  "ez": 1172,
+  "fraction": "NEOS",
+  "oz": 1,
+  "status": {
+   "value": "CLOSED",
+   "text": "Abgeschlossen"
+  },
+  "subject": "Konzept für Akutversorgung bei Herzinfarkten und Schlaganfällen im Bezirk Liezen!",
+  "type": {
+   "value": "SELBSTAENDIGER_ANTRAG",
+   "text": "Selbstständiger Antrag von Abgeordneten (§ 21 GeoLT)"
+  },
+  "uuid": "8ff0166b-1072-4aee-82cd-5eec579ac356"
+ },
+ {
+  "ez": 1171,
+  "fraction": "NEOS",
+  "oz": 1,
+  "status": {
+   "value": "CLOSED",
+   "text": "Abgeschlossen"
+  },
+  "subject": "CT- und MRT Diagnostik für alle Steirerinnen und Steirer sicherstellen!  ",
+  "type": {
+   "value": "SELBSTAENDIGER_ANTRAG",
+   "text": "Selbstständiger Antrag von Abgeordneten (§ 21 GeoLT)"
+  },
+  "uuid": "2ef10b39-ad10-4cc3-86e6-4210f5dff357"
+ },
+ {
+  "ez": 1170,
+  "fraction": "KPÖ",
+  "oz": 1,
+  "status": {
+   "value": "CLOSED",
+   "text": "Abgeschlossen"
+  },
+  "subject": "Konsequenzen aus dem aktuellen Lehrlingsmonitor",
+  "type": {
+   "value": "SELBSTAENDIGER_ANTRAG",
+   "text": "Selbstständiger Antrag von Abgeordneten (§ 21 GeoLT)"
+  },
+  "uuid": "bb300d49-4866-42cb-8cad-91734af1009b"
+ },
+ {
+  "ez": 1163,
+  "fraction": "KPÖ",
+  "oz": 1,
+  "status": {
+   "value": "ASSIGNED_MEETING",
+   "text": "Sitzung zugeordnet"
+  },
+  "subject": "Geschlechtsspezifischen Folgen der Sozialkürzungen in der Steiermark",
+  "type": {
+   "value": "SELBSTAENDIGER_ANTRAG",
+   "text": "Selbstständiger Antrag von Abgeordneten (§ 21 GeoLT)"
+  },
+  "uuid": "8b90d576-008f-41f7-9411-09a8a59bfb2f"
+ },
+ {
+  "ez": 1160,
+  "fraction": "KPÖ",
+  "oz": 1,
+  "status": {
+   "value": "ASSIGNED_MEETING",
+   "text": "Sitzung zugeordnet"
+  },
+  "subject": "Ausgleichstaxe nach dem Behinderteneinstellungsgesetz anheben",
+  "type": {
+   "value": "SELBSTAENDIGER_ANTRAG",
+   "text": "Selbstständiger Antrag von Abgeordneten (§ 21 GeoLT)"
+  },
+  "uuid": "aeb00794-40f7-43f1-a755-d2c9403dbfde"
+ },
+ {
+  "ez": 1158,
+  "fraction": "KPÖ",
+  "oz": 1,
+  "status": {
+   "value": "CLOSED",
+   "text": "Abgeschlossen"
+  },
+  "subject": "Beibehaltung der kostenlosen Mittagsverpflegung in der Pflegeausbildung",
+  "type": {
+   "value": "SELBSTAENDIGER_ANTRAG",
+   "text": "Selbstständiger Antrag von Abgeordneten (§ 21 GeoLT)"
+  },
+  "uuid": "d0534d8b-e7c4-43dc-8cca-0c1ebec48cdd"
+ },
+ {
+  "ez": 1156,
+  "fraction": "Grüne",
+  "oz": 1,
+  "status": {
+   "value": "CLOSED",
+   "text": "Abgeschlossen"
+  },
+  "subject": "Bekenntnis zur solidarisch finanzierten Gesundheitsversorgung ohne Selbstbehalt",
+  "type": {
+   "value": "SELBSTAENDIGER_ANTRAG",
+   "text": "Selbstständiger Antrag von Abgeordneten (§ 21 GeoLT)"
+  },
+  "uuid": "a977c729-773e-42da-ad37-b15662116ef3"
+ },
+ {
+  "ez": 1154,
+  "fraction": "Grüne",
+  "oz": 1,
+  "status": {
+   "value": "ASSIGNED_MEETING",
+   "text": "Sitzung zugeordnet"
+  },
+  "subject": "Gesetzlicher Lückenschluss zur Sicherstellung eines Kindergartenplatzes bei späterer Einschulung",
+  "type": {
+   "value": "SELBSTAENDIGER_ANTRAG",
+   "text": "Selbstständiger Antrag von Abgeordneten (§ 21 GeoLT)"
+  },
+  "uuid": "95de30b6-ff9d-431d-b6cb-3bd4e5fc9092"
+ },
+ {
+  "ez": 1152,
+  "fraction": "Grüne",
+  "oz": 1,
+  "status": {
+   "value": "CLOSED",
+   "text": "Abgeschlossen"
+  },
+  "subject": "Pendler:innenbeihilfe weiterentwickeln und um das Klimaticket erweitern",
+  "type": {
+   "value": "SELBSTAENDIGER_ANTRAG",
+   "text": "Selbstständiger Antrag von Abgeordneten (§ 21 GeoLT)"
+  },
+  "uuid": "f1fc2fe7-205c-4d0d-860e-959a78033127"
+ },
+ {
+  "ez": 1133,
+  "fraction": "Grüne",
+  "oz": 1,
+  "status": {
+   "value": "CLOSED",
+   "text": "Abgeschlossen"
+  },
+  "subject": "Pflege zukunftsfähig gestalten und Fehlentwicklungen korrigieren",
+  "type": {
+   "value": "SELBSTAENDIGER_ANTRAG",
+   "text": "Selbstständiger Antrag von Abgeordneten (§ 21 GeoLT)"
+  },
+  "uuid": "3812166c-b72b-4ab4-a4ff-b5a32d1b4199"
+ },
+ {
+  "ez": 1132,
+  "fraction": "Grüne",
+  "oz": 1,
+  "status": {
+   "value": "CLOSED",
+   "text": "Abgeschlossen"
+  },
+  "subject": "Sicherung und Stärkung der Jugendräume in der Steiermark – Runder Tisch und Jugendfonds für nachhaltige Jugendarbeit",
+  "type": {
+   "value": "SELBSTAENDIGER_ANTRAG",
+   "text": "Selbstständiger Antrag von Abgeordneten (§ 21 GeoLT)"
+  },
+  "uuid": "292282d7-0a8d-4f62-8555-4848c6d9f8bd"
+ },
+ {
+  "ez": 1131,
+  "fraction": "Grüne",
+  "oz": 1,
+  "status": {
+   "value": "CLOSED",
+   "text": "Abgeschlossen"
+  },
+  "subject": "Langfristige Sicherstellung der Ban Hate App und der steirischen Antidiskriminierungsarbeit",
+  "type": {
+   "value": "SELBSTAENDIGER_ANTRAG",
+   "text": "Selbstständiger Antrag von Abgeordneten (§ 21 GeoLT)"
+  },
+  "uuid": "3e182ba0-322e-4048-b294-a476ecd734da"
+ },
+ {
+  "ez": 1125,
+  "fraction": "SPÖ",
+  "oz": 1,
+  "status": {
+   "value": "CLOSED",
+   "text": "Abgeschlossen"
+  },
+  "subject": "Ärzt:innen-Rufbereitschaft muss regionale Anwesenheit bedeuten",
+  "type": {
+   "value": "SELBSTAENDIGER_ANTRAG",
+   "text": "Selbstständiger Antrag von Abgeordneten (§ 21 GeoLT)"
+  },
+  "uuid": "3c8b7dc6-fb16-4315-a2e8-7877bc458755"
+ },
+ {
+  "ez": 1124,
+  "fraction": "NEOS",
+  "oz": 1,
+  "status": {
+   "value": "ASSIGNED_MEETING",
+   "text": "Sitzung zugeordnet"
+  },
+  "subject": "Einheitliche Mindeststandards in der Elementarpädagogik - gleiche Qualität für alle Kinder! ",
+  "type": {
+   "value": "SELBSTAENDIGER_ANTRAG",
+   "text": "Selbstständiger Antrag von Abgeordneten (§ 21 GeoLT)"
+  },
+  "uuid": "010a92c1-320e-44f5-a540-a98f9f1b2745"
+ },
+ {
+  "ez": 1121,
+  "fraction": "KPÖ",
+  "oz": 1,
+  "status": {
+   "value": "CLOSED",
+   "text": "Abgeschlossen"
+  },
+  "subject": "Sicherstellung der Kulturförderung: Entlastungen für Haushalte dürfen nicht zulasten der steirischen Kulturszene gehen",
+  "type": {
+   "value": "SELBSTAENDIGER_ANTRAG",
+   "text": "Selbstständiger Antrag von Abgeordneten (§ 21 GeoLT)"
+  },
+  "uuid": "a0ccd844-2a45-422e-aaef-bf0f911f7ace"
+ },
+ {
+  "ez": 1120,
+  "fraction": "SPÖ",
+  "oz": 1,
+  "status": {
+   "value": "CLOSED",
+   "text": "Abgeschlossen"
+  },
+  "subject": "Dringend für Planbarkeit und Verlässlichkeit im Kulturbudget 2026 sorgen",
+  "type": {
+   "value": "SELBSTAENDIGER_ANTRAG",
+   "text": "Selbstständiger Antrag von Abgeordneten (§ 21 GeoLT)"
+  },
+  "uuid": "2db16168-35d8-492f-b542-40ccc9f7f94c"
+ },
+ {
+  "ez": 1096,
+  "fraction": "ÖVP",
+  "oz": 1,
+  "status": {
+   "value": "CLOSED",
+   "text": "Abgeschlossen"
+  },
+  "subject": "Modernisierung des Jugendarbeitsrechts – Ermöglichung flexibler Arbeitszeitmodelle für Lehrlinge",
+  "type": {
+   "value": "SELBSTAENDIGER_ANTRAG",
+   "text": "Selbstständiger Antrag von Abgeordneten (§ 21 GeoLT)"
+  },
+  "uuid": "8e0a3a93-7b69-4ac0-82f8-6c4efab3d131"
+ },
+ {
+  "ez": 1090,
+  "fraction": "NEOS",
+  "oz": 1,
+  "status": {
+   "value": "ASSIGNED_MEETING",
+   "text": "Sitzung zugeordnet"
+  },
+  "subject": "Die nächsten Schritte für digitale Behördenverfahren setzen!",
+  "type": {
+   "value": "SELBSTAENDIGER_ANTRAG",
+   "text": "Selbstständiger Antrag von Abgeordneten (§ 21 GeoLT)"
+  },
+  "uuid": "caf3cbbe-f10e-4060-ac3a-8b37f6ac9ff8"
+ },
+ {
+  "ez": 1095,
+  "fraction": "FPÖ",
+  "oz": 1,
+  "status": {
+   "value": "CLOSED",
+   "text": "Abgeschlossen"
+  },
+  "subject": "Gesetz vom […], mit dem die Geschäftsordnung des Landtages Steiermark 2005 geändert wird",
+  "type": {
+   "value": "SELBSTAENDIGER_ANTRAG",
+   "text": "Selbstständiger Antrag von Abgeordneten (§ 21 GeoLT)"
+  },
+  "uuid": "d525326d-65af-458a-810f-aa474194caa7"
+ },
+ {
+  "ez": 1078,
+  "fraction": "KPÖ",
+  "oz": 1,
+  "status": {
+   "value": "ASSIGNED_MEETING",
+   "text": "Sitzung zugeordnet"
+  },
+  "subject": " Projekt „Steirisches Hilfetelefon“ mit steirischen Molkereien umsetzen",
+  "type": {
+   "value": "SELBSTAENDIGER_ANTRAG",
+   "text": "Selbstständiger Antrag von Abgeordneten (§ 21 GeoLT)"
+  },
+  "uuid": "d6b0e5a8-c100-48f5-a367-b46c1a388d33"
+ },
+ {
+  "ez": 1089,
+  "fraction": "SPÖ",
+  "oz": 1,
+  "status": {
+   "value": "CLOSED",
+   "text": "Abgeschlossen"
+  },
+  "subject": "Verordnung für Nachtdienstregelung in Pflegeheimen endlich erlassen",
+  "type": {
+   "value": "SELBSTAENDIGER_ANTRAG",
+   "text": "Selbstständiger Antrag von Abgeordneten (§ 21 GeoLT)"
+  },
+  "uuid": "ded865dc-72f1-43f8-8a0a-31c65de6218f"
+ },
+ {
+  "ez": 1088,
+  "fraction": "SPÖ",
+  "oz": 1,
+  "status": {
+   "value": "CLOSED",
+   "text": "Abgeschlossen"
+  },
+  "subject": "Etablierung von Sozialarbeiter:innen in den Gesundheitszentren (Primärversorgungseinheiten) in der Steiermark",
+  "type": {
+   "value": "SELBSTAENDIGER_ANTRAG",
+   "text": "Selbstständiger Antrag von Abgeordneten (§ 21 GeoLT)"
+  },
+  "uuid": "ba99d755-79b1-4d4e-beba-2537b06d0adf"
+ },
+ {
+  "ez": 1087,
+  "fraction": "NEOS",
+  "oz": 1,
+  "status": {
+   "value": "CLOSED",
+   "text": "Abgeschlossen"
+  },
+  "subject": "Wechseljahre enttabuisieren - Informations- und Aufklärungskampagne in der Steiermark!",
+  "type": {
+   "value": "SELBSTAENDIGER_ANTRAG",
+   "text": "Selbstständiger Antrag von Abgeordneten (§ 21 GeoLT)"
+  },
+  "uuid": "11c5d511-b90c-4892-b720-7484717e2a28"
+ },
+ {
+  "ez": 1086,
+  "fraction": "NEOS",
+  "oz": 1,
+  "status": {
+   "value": "CLOSED",
+   "text": "Abgeschlossen"
+  },
+  "subject": "Effizientere Verwaltung durch Künstliche Intelligenz",
+  "type": {
+   "value": "SELBSTAENDIGER_ANTRAG",
+   "text": "Selbstständiger Antrag von Abgeordneten (§ 21 GeoLT)"
+  },
+  "uuid": "4b5f84b0-cf26-427f-a441-6b220754e920"
+ },
+ {
+  "ez": 1085,
+  "fraction": "NEOS",
+  "oz": 1,
+  "status": {
+   "value": "CLOSED",
+   "text": "Abgeschlossen"
+  },
+  "subject": "Steirische Industriestrategie: Standort stärken, Arbeitsplätze sichern  ",
+  "type": {
+   "value": "SELBSTAENDIGER_ANTRAG",
+   "text": "Selbstständiger Antrag von Abgeordneten (§ 21 GeoLT)"
+  },
+  "uuid": "4804f068-e2c1-4feb-9388-17b194202b3a"
+ },
+ {
+  "ez": 1084,
+  "fraction": "NEOS",
+  "oz": 1,
+  "status": {
+   "value": "CLOSED",
+   "text": "Abgeschlossen"
+  },
+  "subject": "Plattform zur Vernetzung von steirischer Verwaltung und Studierenden",
+  "type": {
+   "value": "SELBSTAENDIGER_ANTRAG",
+   "text": "Selbstständiger Antrag von Abgeordneten (§ 21 GeoLT)"
+  },
+  "uuid": "5c23f813-8b90-4132-a91b-06c6e2ce4162"
+ },
+ {
+  "ez": 1081,
+  "fraction": "Grüne",
+  "oz": 1,
+  "status": {
+   "value": "ASSIGNED_MEETING",
+   "text": "Sitzung zugeordnet"
+  },
+  "subject": "Bildungsrechte von Kindern mit Assistenzbedarf schützen – Schulassistenz garantieren",
+  "type": {
+   "value": "SELBSTAENDIGER_ANTRAG",
+   "text": "Selbstständiger Antrag von Abgeordneten (§ 21 GeoLT)"
+  },
+  "uuid": "6dc66aa7-2597-419b-bc13-9633491bae6b"
+ },
+ {
+  "ez": 1080,
+  "fraction": "Grüne",
+  "oz": 1,
+  "status": {
+   "value": "CLOSED",
+   "text": "Abgeschlossen"
+  },
+  "subject": "Umsetzung des Versorgungskonzepts Sucht ",
+  "type": {
+   "value": "SELBSTAENDIGER_ANTRAG",
+   "text": "Selbstständiger Antrag von Abgeordneten (§ 21 GeoLT)"
+  },
+  "uuid": "9d0706df-e501-492b-a173-d40b0fb4b499"
+ },
+ {
+  "ez": 1079,
+  "fraction": "Grüne",
+  "oz": 1,
+  "status": {
+   "value": "CLOSED",
+   "text": "Abgeschlossen"
+  },
+  "subject": "Prüfung der Gebarung der Marktgemeinde Ilz durch die Gemeindeaufsicht",
+  "type": {
+   "value": "SELBSTAENDIGER_ANTRAG",
+   "text": "Selbstständiger Antrag von Abgeordneten (§ 21 GeoLT)"
+  },
+  "uuid": "d7554538-cb44-48ee-9e41-711000b46990"
+ },
+ {
+  "ez": 1072,
+  "fraction": "SPÖ",
+  "oz": 1,
+  "status": {
+   "value": "ASSIGNED_MEETING",
+   "text": "Sitzung zugeordnet"
+  },
+  "subject": "Fußfessel gegen Gewalt an Frauen ",
+  "type": {
+   "value": "SELBSTAENDIGER_ANTRAG",
+   "text": "Selbstständiger Antrag von Abgeordneten (§ 21 GeoLT)"
+  },
+  "uuid": "1f994164-c272-4090-b01b-7607e6a4094e"
+ },
+ {
+  "ez": 1069,
+  "fraction": "Grüne",
+  "oz": 1,
+  "status": {
+   "value": "ASSIGNED_MEETING",
+   "text": "Sitzung zugeordnet"
+  },
+  "subject": "Übermittlung der Stellungnahme des Landesrechnungshofes zum Landesrechnungsabschluss an\nden Landtag",
+  "type": {
+   "value": "SELBSTAENDIGER_ANTRAG",
+   "text": "Selbstständiger Antrag von Abgeordneten (§ 21 GeoLT)"
+  },
+  "uuid": "d0cc5de2-0b27-41fb-9d50-588349316e9f"
+ },
+ {
+  "ez": 1068,
+  "fraction": "Grüne",
+  "oz": 1,
+  "status": {
+   "value": "CLOSED",
+   "text": "Abgeschlossen"
+  },
+  "subject": "Maßnahmen gegen die Menschenrechtsverletzungen im Iran",
+  "type": {
+   "value": "SELBSTAENDIGER_ANTRAG",
+   "text": "Selbstständiger Antrag von Abgeordneten (§ 21 GeoLT)"
+  },
+  "uuid": "62d50560-1beb-4361-a6f5-fb2ce53233d0"
+ },
+ {
+  "ez": 1034,
+  "fraction": "Grüne",
+  "oz": 1,
+  "status": {
+   "value": "CLOSED",
+   "text": "Abgeschlossen"
+  },
+  "subject": "Letztes Mautschlupfloch schließen - Lkw-Fahrverbot zum Schutz der Bevölkerung auf der B 117 Buchauerstraße erlassen",
+  "type": {
+   "value": "SELBSTAENDIGER_ANTRAG",
+   "text": "Selbstständiger Antrag von Abgeordneten (§ 21 GeoLT)"
+  },
+  "uuid": "1b8669fa-c9a3-4562-b644-9a4f5ee81cc9"
+ },
+ {
+  "ez": 1028,
+  "fraction": "SPÖ",
+  "oz": 1,
+  "status": {
+   "value": "CLOSED",
+   "text": "Abgeschlossen"
+  },
+  "subject": "Vergabespielräume nutzen - Regionale Wertschöpfung stärken",
+  "type": {
+   "value": "SELBSTAENDIGER_ANTRAG",
+   "text": "Selbstständiger Antrag von Abgeordneten (§ 21 GeoLT)"
+  },
+  "uuid": "b7c06fbc-6288-4445-820f-318a643077a5"
+ },
+ {
+  "ez": 1026,
+  "fraction": "NEOS",
+  "oz": 1,
+  "status": {
+   "value": "CLOSED",
+   "text": "Abgeschlossen"
+  },
+  "subject": "Kassensturz und Effizienzcheck im steirischen Fördersystem!  ",
+  "type": {
+   "value": "SELBSTAENDIGER_ANTRAG",
+   "text": "Selbstständiger Antrag von Abgeordneten (§ 21 GeoLT)"
+  },
+  "uuid": "761ebb70-bcb3-419a-97fb-31dd2c854e4c"
+ },
+ {
+  "ez": 1025,
+  "fraction": "NEOS",
+  "oz": 1,
+  "status": {
+   "value": "CLOSED",
+   "text": "Abgeschlossen"
+  },
+  "subject": "Steirischen Landeshaushalt durch externe Expert:innen wieder auf Kurs bringen! ",
+  "type": {
+   "value": "SELBSTAENDIGER_ANTRAG",
+   "text": "Selbstständiger Antrag von Abgeordneten (§ 21 GeoLT)"
+  },
+  "uuid": "c8062a84-eae1-4cd4-8b66-d0ed58db4151"
+ },
+ {
+  "ez": 1023,
+  "fraction": "Grüne",
+  "oz": 1,
+  "status": {
+   "value": "CLOSED",
+   "text": "Abgeschlossen"
+  },
+  "subject": "Gemeinsam versorgen statt getrennt verwalten – Für eine österreichweite Steuerung",
+  "type": {
+   "value": "SELBSTAENDIGER_ANTRAG",
+   "text": "Selbstständiger Antrag von Abgeordneten (§ 21 GeoLT)"
+  },
+  "uuid": "282b6d86-62b5-4685-b4c2-dae0818d0bf0"
+ },
+ {
+  "ez": 1022,
+  "fraction": "SPÖ",
+  "oz": 1,
+  "status": {
+   "value": "CLOSED",
+   "text": "Abgeschlossen"
+  },
+  "subject": "Qualifizierungspaket für Frauen umsetzen – Arbeitslosigkeit senken, Erwerbschancen stärken, Gleichstellung sichern.",
+  "type": {
+   "value": "SELBSTAENDIGER_ANTRAG",
+   "text": "Selbstständiger Antrag von Abgeordneten (§ 21 GeoLT)"
+  },
+  "uuid": "a06a6753-39d6-4019-ae1f-b328d8946d43"
+ },
+ {
+  "ez": 1021,
+  "fraction": "SPÖ",
+  "oz": 1,
+  "status": {
+   "value": "CLOSED",
+   "text": "Abgeschlossen"
+  },
+  "subject": "Wiedereinführung der steirischen Winterbauoffensive",
+  "type": {
+   "value": "SELBSTAENDIGER_ANTRAG",
+   "text": "Selbstständiger Antrag von Abgeordneten (§ 21 GeoLT)"
+  },
+  "uuid": "1e270fe1-4bd1-407b-928f-88ef61a16299"
+ },
+ {
+  "ez": 1020,
+  "fraction": "SPÖ",
+  "oz": 1,
+  "status": {
+   "value": "ASSIGNED_MEETING",
+   "text": "Sitzung zugeordnet"
+  },
+  "subject": "Schulunterstützungssysteme ganzheitlich planen und aufeinander abstimmen",
+  "type": {
+   "value": "SELBSTAENDIGER_ANTRAG",
+   "text": "Selbstständiger Antrag von Abgeordneten (§ 21 GeoLT)"
+  },
+  "uuid": "8357cede-a09b-4db2-a5fb-7dd35f3e2ff5"
+ },
+ {
+  "ez": 1019,
+  "fraction": "SPÖ",
+  "oz": 1,
+  "status": {
+   "value": "CLOSED",
+   "text": "Abgeschlossen"
+  },
+  "subject": "Klimafonds zur Unterstützung der Gemeinden nutzen",
+  "type": {
+   "value": "SELBSTAENDIGER_ANTRAG",
+   "text": "Selbstständiger Antrag von Abgeordneten (§ 21 GeoLT)"
+  },
+  "uuid": "4de8d2da-7ca0-40fc-8c77-33827d91c6ee"
+ },
+ {
+  "ez": 1018,
+  "fraction": "SPÖ",
+  "oz": 1,
+  "status": {
+   "value": "CLOSED",
+   "text": "Abgeschlossen"
+  },
+  "subject": "Maßnahmen zur Stärkung des Industriestandorts Steiermark umsetzen",
+  "type": {
+   "value": "SELBSTAENDIGER_ANTRAG",
+   "text": "Selbstständiger Antrag von Abgeordneten (§ 21 GeoLT)"
+  },
+  "uuid": "9618395e-b3cf-4fa6-a1cf-177158195c30"
+ },
+ {
+  "ez": 1017,
+  "fraction": "SPÖ",
+  "oz": 1,
+  "status": {
+   "value": "ASSIGNED_MEETING",
+   "text": "Sitzung zugeordnet"
+  },
+  "subject": "Gemeinden als Partner der Energiewende unterstützen",
+  "type": {
+   "value": "SELBSTAENDIGER_ANTRAG",
+   "text": "Selbstständiger Antrag von Abgeordneten (§ 21 GeoLT)"
+  },
+  "uuid": "4971501b-152d-438e-8120-8926ccce826f"
+ },
+ {
+  "ez": 1016,
+  "fraction": "SPÖ",
+  "oz": 1,
+  "status": {
+   "value": "CLOSED",
+   "text": "Abgeschlossen"
+  },
+  "subject": "Wohnbauförderung des Landes: Impulse für Bauwirtschaft und Haushalte notwendig",
+  "type": {
+   "value": "SELBSTAENDIGER_ANTRAG",
+   "text": "Selbstständiger Antrag von Abgeordneten (§ 21 GeoLT)"
+  },
+  "uuid": "b6a62617-03c5-4d21-876d-887b29388ea8"
+ },
+ {
+  "ez": 1015,
+  "fraction": "SPÖ",
+  "oz": 1,
+  "status": {
+   "value": "CLOSED",
+   "text": "Abgeschlossen"
+  },
+  "subject": "Keine Verschlechterung des Pflegepersonalschlüssels in der Pflegepersonalverordnung (PAVO)",
+  "type": {
+   "value": "SELBSTAENDIGER_ANTRAG",
+   "text": "Selbstständiger Antrag von Abgeordneten (§ 21 GeoLT)"
+  },
+  "uuid": "5da6536a-19d3-4161-b41d-3fd30d13379c"
+ },
+ {
+  "ez": 1014,
+  "fraction": "SPÖ",
+  "oz": 1,
+  "status": {
+   "value": "CLOSED",
+   "text": "Abgeschlossen"
+  },
+  "subject": "Arbeitsmarktturbo für die Steiermark – wo bleiben die Maßnahmen der Landesregierung?",
+  "type": {
+   "value": "SELBSTAENDIGER_ANTRAG",
+   "text": "Selbstständiger Antrag von Abgeordneten (§ 21 GeoLT)"
+  },
+  "uuid": "c92def03-e064-4fcb-be04-9b1ce6d1b1a0"
+ },
+ {
+  "ez": 1013,
+  "fraction": "SPÖ",
+  "oz": 1,
+  "status": {
+   "value": "ASSIGNED_MEETING",
+   "text": "Sitzung zugeordnet"
+  },
+  "subject": "Grundsatz „Mobil vor Stationär“ endlich finanziell umsetzen – Alternativen im Pflegebereich absichern und ermöglichen",
+  "type": {
+   "value": "SELBSTAENDIGER_ANTRAG",
+   "text": "Selbstständiger Antrag von Abgeordneten (§ 21 GeoLT)"
+  },
+  "uuid": "5b00a630-46fc-454a-9c48-3c77e629a87b"
+ },
+ {
+  "ez": 1012,
+  "fraction": "SPÖ",
+  "oz": 1,
+  "status": {
+   "value": "CLOSED",
+   "text": "Abgeschlossen"
+  },
+  "subject": "Blau-schwarze Symbolpolitik trifft Steirerinnen und Steirer am Stärksten - Sozialmärkte absichern",
+  "type": {
+   "value": "SELBSTAENDIGER_ANTRAG",
+   "text": "Selbstständiger Antrag von Abgeordneten (§ 21 GeoLT)"
+  },
+  "uuid": "e08e8506-bb43-49ab-a35c-8e5481e45902"
+ },
+ {
+  "ez": 1011,
+  "fraction": "SPÖ",
+  "oz": 1,
+  "status": {
+   "value": "CLOSED",
+   "text": "Abgeschlossen"
+  },
+  "subject": "Pflege in der Steiermark auf Gemeinnützigkeit umstellen",
+  "type": {
+   "value": "SELBSTAENDIGER_ANTRAG",
+   "text": "Selbstständiger Antrag von Abgeordneten (§ 21 GeoLT)"
+  },
+  "uuid": "9c0fd990-c76d-444e-b8c9-dedc90be49b1"
+ },
+ {
+  "ez": 1010,
+  "fraction": "SPÖ",
+  "oz": 1,
+  "status": {
+   "value": "CLOSED",
+   "text": "Abgeschlossen"
+  },
+  "subject": "Steirische Sportstätten langfristig absichern: Evaluierung mit Finanzierung unterlegen",
+  "type": {
+   "value": "SELBSTAENDIGER_ANTRAG",
+   "text": "Selbstständiger Antrag von Abgeordneten (§ 21 GeoLT)"
+  },
+  "uuid": "6e71ae81-60cd-4605-bff7-a2bae38e0b37"
+ },
+ {
+  "ez": 1009,
+  "fraction": "Grüne",
+  "oz": 1,
+  "status": {
+   "value": "CLOSED",
+   "text": "Abgeschlossen"
+  },
+  "subject": "Menschen mit psychischen Beeinträchtigungen nicht mehr in Pflegeheimen unterbringen und Psychiatriezuschlag abschaffen",
+  "type": {
+   "value": "SELBSTAENDIGER_ANTRAG",
+   "text": "Selbstständiger Antrag von Abgeordneten (§ 21 GeoLT)"
+  },
+  "uuid": "34b32d67-543e-4191-8a75-c2ebe8d52ea8"
+ },
+ {
+  "ez": 1008,
+  "fraction": "Grüne",
+  "oz": 1,
+  "status": {
+   "value": "CLOSED",
+   "text": "Abgeschlossen"
+  },
+  "subject": "Gesundheit hat Vorfahrt - Klare Zuständigkeit für saubere Luft",
+  "type": {
+   "value": "SELBSTAENDIGER_ANTRAG",
+   "text": "Selbstständiger Antrag von Abgeordneten (§ 21 GeoLT)"
+  },
+  "uuid": "5259c496-8234-4cb8-90a2-3093bb1ce57a"
+ },
+ {
+  "ez": 1006,
+  "fraction": "Grüne",
+  "oz": 1,
+  "status": {
+   "value": "CLOSED",
+   "text": "Abgeschlossen"
+  },
+  "subject": "Vollspaltenboden beenden - Heimische Landwirtschaft stärken!",
+  "type": {
+   "value": "SELBSTAENDIGER_ANTRAG",
+   "text": "Selbstständiger Antrag von Abgeordneten (§ 21 GeoLT)"
+  },
+  "uuid": "d58f1b42-44c3-429d-bbea-89eab2f24fdf"
+ },
+ {
+  "ez": 1005,
+  "fraction": "SPÖ",
+  "oz": 1,
+  "status": {
+   "value": "CLOSED",
+   "text": "Abgeschlossen"
+  },
+  "subject": "Maßnahmen für älterer Langzeitarbeitslose in der Steiermark: Das Projekt „Senior Quality“ wieder fördern",
+  "type": {
+   "value": "SELBSTAENDIGER_ANTRAG",
+   "text": "Selbstständiger Antrag von Abgeordneten (§ 21 GeoLT)"
+  },
+  "uuid": "7aa8089d-4fbd-4de7-8a08-956645f6b5d7"
+ },
+ {
+  "ez": 1003,
+  "fraction": "SPÖ",
+  "oz": 1,
+  "status": {
+   "value": "CLOSED",
+   "text": "Abgeschlossen"
+  },
+  "subject": "Steiermärkisches Behindertengesetz (StBHG) novellieren - Endlich Rechtssicherheit für Kinder und Eltern schaffen",
+  "type": {
+   "value": "SELBSTAENDIGER_ANTRAG",
+   "text": "Selbstständiger Antrag von Abgeordneten (§ 21 GeoLT)"
+  },
+  "uuid": "6f4472ec-3913-47eb-b2d7-9ad58dd6c946"
+ },
+ {
+  "ez": 998,
+  "fraction": "SPÖ",
+  "oz": 1,
+  "status": {
+   "value": "CLOSED",
+   "text": "Abgeschlossen"
+  },
+  "subject": "Schluss mit der Subventionierung privater Gewinne: PRIKRAF abschaffen und 27 Millionen Euro jährlich für die steirischen Spitäler sichern!",
+  "type": {
+   "value": "SELBSTAENDIGER_ANTRAG",
+   "text": "Selbstständiger Antrag von Abgeordneten (§ 21 GeoLT)"
+  },
+  "uuid": "054d6e9d-a4a7-4ac6-9759-bda0380e02ed"
+ },
+ {
+  "ez": 993,
+  "fraction": "Grüne",
+  "oz": 1,
+  "status": {
+   "value": "CLOSED",
+   "text": "Abgeschlossen"
+  },
+  "subject": "Finanzierung steirischer Sportstätten aus dem Sportbudget des Landes sicherstellen",
+  "type": {
+   "value": "SELBSTAENDIGER_ANTRAG",
+   "text": "Selbstständiger Antrag von Abgeordneten (§ 21 GeoLT)"
+  },
+  "uuid": "86f4f167-699b-40a1-ac4d-a173b5e760ad"
+ },
+ {
+  "ez": 990,
+  "fraction": "Grüne",
+  "oz": 1,
+  "status": {
+   "value": "CLOSED",
+   "text": "Abgeschlossen"
+  },
+  "subject": "Akademische Freiheit als Grundpfeiler der Demokratie und politischer Verantwortung wahrnehmen",
+  "type": {
+   "value": "SELBSTAENDIGER_ANTRAG",
+   "text": "Selbstständiger Antrag von Abgeordneten (§ 21 GeoLT)"
+  },
+  "uuid": "756b1a1c-a38c-41d0-bed2-3a34a601a83f"
+ },
+ {
+  "ez": 959,
+  "fraction": "Grüne",
+  "oz": 1,
+  "status": {
+   "value": "CLOSED",
+   "text": "Abgeschlossen"
+  },
+  "subject": "Keine Förderlücke im Klimaschutz: Gebäudesanierungen zwischen Förderstopp und Neustart 2026 absichern!",
+  "type": {
+   "value": "SELBSTAENDIGER_ANTRAG",
+   "text": "Selbstständiger Antrag von Abgeordneten (§ 21 GeoLT)"
+  },
+  "uuid": "bcc9de65-542c-4cd4-bfb3-4456b08ee6af"
+ },
+ {
+  "ez": 956,
+  "fraction": "ÖVP",
+  "oz": 1,
+  "status": {
+   "value": "CLOSED",
+   "text": "Abgeschlossen"
+  },
+  "subject": "Gesetz vom […], mit dem das Steiermärkische Gemeinde-Bezügegesetz geändert wird",
+  "type": {
+   "value": "SELBSTAENDIGER_ANTRAG",
+   "text": "Selbstständiger Antrag von Abgeordneten (§ 21 GeoLT)"
+  },
+  "uuid": "7068a231-2500-4ef0-84ee-3c31be5c007d"
+ },
+ {
+  "ez": 952,
+  "fraction": "Grüne",
+  "oz": 1,
+  "status": {
+   "value": "CLOSED",
+   "text": "Abgeschlossen"
+  },
+  "subject": "Hohe Netzkosten endlich senken: Landesregierung muss Netzgipfel einberufen!",
+  "type": {
+   "value": "SELBSTAENDIGER_ANTRAG",
+   "text": "Selbstständiger Antrag von Abgeordneten (§ 21 GeoLT)"
+  },
+  "uuid": "be06831e-8dc5-4f26-b120-0dd65d952212"
+ },
+ {
+  "ez": 951,
+  "fraction": "Grüne",
+  "oz": 1,
+  "status": {
+   "value": "CLOSED",
+   "text": "Abgeschlossen"
+  },
+  "subject": "„Nur JA heißt JA“ - Für ein modernes Sexualstrafrecht ",
+  "type": {
+   "value": "SELBSTAENDIGER_ANTRAG",
+   "text": "Selbstständiger Antrag von Abgeordneten (§ 21 GeoLT)"
+  },
+  "uuid": "1e02e46d-50b3-435c-82e3-334a04c2ac9a"
+ },
+ {
+  "ez": 949,
+  "fraction": "NEOS",
+  "oz": 1,
+  "status": {
+   "value": "CLOSED",
+   "text": "Abgeschlossen"
+  },
+  "subject": "Tätigkeitsberichte des Grazer Altstadtanwalts sind seit Jahren überfällig!",
+  "type": {
+   "value": "SELBSTAENDIGER_ANTRAG",
+   "text": "Selbstständiger Antrag von Abgeordneten (§ 21 GeoLT)"
+  },
+  "uuid": "99916455-98b4-4538-a3a3-f3b0b88e1959"
+ },
+ {
+  "ez": 947,
+  "fraction": "SPÖ",
+  "oz": 1,
+  "status": {
+   "value": "CLOSED",
+   "text": "Abgeschlossen"
+  },
+  "subject": "Die bestmögliche Interessenvertretung für die steirischen Bäuerinnen und Bauern",
+  "type": {
+   "value": "SELBSTAENDIGER_ANTRAG",
+   "text": "Selbstständiger Antrag von Abgeordneten (§ 21 GeoLT)"
+  },
+  "uuid": "e9416f16-b6aa-4381-a4b8-5e532b06b8a2"
+ },
+ {
+  "ez": 946,
+  "fraction": "SPÖ",
+  "oz": 1,
+  "status": {
+   "value": "CLOSED",
+   "text": "Abgeschlossen"
+  },
+  "subject": "Flächendeckender Ausbau von Housing First Angeboten für Frauen in der Steiermark ",
+  "type": {
+   "value": "SELBSTAENDIGER_ANTRAG",
+   "text": "Selbstständiger Antrag von Abgeordneten (§ 21 GeoLT)"
+  },
+  "uuid": "0de06676-b5f5-4fff-a11c-c76a26a8d909"
+ },
+ {
+  "ez": 945,
+  "fraction": "SPÖ",
+  "oz": 1,
+  "status": {
+   "value": "CLOSED",
+   "text": "Abgeschlossen"
+  },
+  "subject": "Gewaltfreie Konfliktlösung als fixer Bestandteil des Unterrichts an allen steirischen Schulen",
+  "type": {
+   "value": "SELBSTAENDIGER_ANTRAG",
+   "text": "Selbstständiger Antrag von Abgeordneten (§ 21 GeoLT)"
+  },
+  "uuid": "531937bc-d1e0-47a1-9c56-275d6e93a2ae"
+ },
+ {
+  "ez": 944,
+  "fraction": "SPÖ",
+  "oz": 1,
+  "status": {
+   "value": "CLOSED",
+   "text": "Abgeschlossen"
+  },
+  "subject": "Ausbau eines flächendeckenden, ausfinanzierten Gewaltschutznetzes in der Steiermark",
+  "type": {
+   "value": "SELBSTAENDIGER_ANTRAG",
+   "text": "Selbstständiger Antrag von Abgeordneten (§ 21 GeoLT)"
+  },
+  "uuid": "4c951f33-3512-4997-88e6-e005644901d9"
+ },
+ {
+  "ez": 943,
+  "fraction": "Grüne",
+  "oz": 1,
+  "status": {
+   "value": "CLOSED",
+   "text": "Abgeschlossen"
+  },
+  "subject": "Regionale Jause für steirische Schulen – EU-Geld endlich abholen!",
+  "type": {
+   "value": "SELBSTAENDIGER_ANTRAG",
+   "text": "Selbstständiger Antrag von Abgeordneten (§ 21 GeoLT)"
+  },
+  "uuid": "2f1479db-a9df-407b-952c-ca12de90661e"
+ },
+ {
+  "ez": 941,
+  "fraction": "Grüne",
+  "oz": 1,
+  "status": {
+   "value": "CLOSED",
+   "text": "Abgeschlossen"
+  },
+  "subject": "Schluss mit ungenutzten Hallendächern - Flächen für PV voll ausnutzen!",
+  "type": {
+   "value": "SELBSTAENDIGER_ANTRAG",
+   "text": "Selbstständiger Antrag von Abgeordneten (§ 21 GeoLT)"
+  },
+  "uuid": "f61cfdb2-130b-4358-80b9-14b77bbe06ac"
+ },
+ {
+  "ez": 928,
+  "fraction": "ÖVP",
+  "oz": 1,
+  "status": {
+   "value": "CLOSED",
+   "text": "Abgeschlossen"
+  },
+  "subject": "Gesetz vom […], mit dem das Steiermärkische Pflege- und Betreuungsgesetz geändert wird",
+  "type": {
+   "value": "SELBSTAENDIGER_ANTRAG",
+   "text": "Selbstständiger Antrag von Abgeordneten (§ 21 GeoLT)"
+  },
+  "uuid": "f70b7703-6527-4d60-9aa7-d4ad3825f285"
+ },
+ {
+  "ez": 903,
+  "fraction": "KPÖ",
+  "oz": 1,
+  "status": {
+   "value": "CLOSED",
+   "text": "Abgeschlossen"
+  },
+  "subject": "Fehlende Einigung bei Amalgam-Ersatz: Landesgesundheitsfonds muss aktiv werden",
+  "type": {
+   "value": "SELBSTAENDIGER_ANTRAG",
+   "text": "Selbstständiger Antrag von Abgeordneten (§ 21 GeoLT)"
+  },
+  "uuid": "8248f769-b5e9-4f77-8357-61164dedb159"
+ },
+ {
+  "ez": 902,
+  "fraction": "FPÖ",
+  "oz": 1,
+  "status": {
+   "value": "CLOSED",
+   "text": "Abgeschlossen"
+  },
+  "subject": "Gesetz vom […], mit dem das Steiermärkische Kinderbildungs- und  -betreuungsgesetz 2019 geändert wird",
+  "type": {
+   "value": "SELBSTAENDIGER_ANTRAG",
+   "text": "Selbstständiger Antrag von Abgeordneten (§ 21 GeoLT)"
+  },
+  "uuid": "ef638d95-e5bd-4074-a753-c04443ed3062"
+ },
+ {
+  "ez": 901,
+  "fraction": "FPÖ",
+  "oz": 1,
+  "status": {
+   "value": "CLOSED",
+   "text": "Abgeschlossen"
+  },
+  "subject": "Gesetz vom […], mit dem das Steiermärkische Rettungsdienstgesetz, das Gesetz über die Historische Landeskommission für Steiermark, das Steiermärkische Veranstaltungsgesetz 2012, das Steiermärkische Notifikationsgesetz 2017, das Gesetz über den Verzicht auf Ersatzforderungen des Landes, der Gemeinden und der Gemeindeverbände gegenüber ihren Organen, das Steiermärkische Nächtigungsabgabegesetz, das Gesetz über das Dienst- und Besoldungsrecht der Bediensteten des Landes Steiermark, das Stmk. Landespersonalvertretungsgesetz 1999, die Steiermärkische Gemeindeordnung 1967, das Steiermärkische Leichenbestattungsgesetz 2010, das Gesetz über die Patientenentschädigung, das Steiermärkische Gesundheitsfondsgesetz 2017, das Steiermärkische Kultur- und Kunstförderungsgesetz 2005, das Gesetz über die Errichtung einer Staatsprüfungskommission für den Försterdienst, das Steiermärkische landwirtschaftliche Bodenschutzgesetz, das Steiermärkische Seniorinnen- und Seniorengesetz, das Steiermärkische Behindertengesetz, das Steiermärkische Kinder- und Jugendhilfegesetz, das Steiermärkische Sozialunterstützungsgesetz, das Steiermärkische Lichtspielgesetz 1983, das Steiermärkische Tourismusgesetz 1992, das Zukunftsfondsgesetz, das Steiermärkische Abfallwirtschaftsgesetz 2004, das Steiermärkische Baugesetz, das Steiermärkische Raumordnungsgesetz 2010, das Steiermärkische Bezirkshauptmannschaftengesetz, das Gesetz über die Haustorsperre und die Hausbeleuchtung im Gebiete der Landeshauptstadt Graz, das Steiermärkische Elektrizitätswirtschafts- und -organisationsgesetz 2005, das Steiermärkische IPPC-Anlagen Gesetz, das Steiermärkische Naturschutzgesetz 2017 und das Steiermärkische Hinweisgeberschutzgesetz geändert werden (Steiermärkisches Deregulierungsgesetz 2025)",
+  "type": {
+   "value": "SELBSTAENDIGER_ANTRAG",
+   "text": "Selbstständiger Antrag von Abgeordneten (§ 21 GeoLT)"
+  },
+  "uuid": "2f4a1e30-7983-4d72-abfa-7ff9368adf03"
+ },
+ {
+  "ez": 900,
+  "fraction": "Grüne",
+  "oz": 1,
+  "status": {
+   "value": "CLOSED",
+   "text": "Abgeschlossen"
+  },
+  "subject": "ÖBB-Fahrplan - Sicherstellung zeitgemäßer Bahnverbindungen im Bezirk Liezen",
+  "type": {
+   "value": "SELBSTAENDIGER_ANTRAG",
+   "text": "Selbstständiger Antrag von Abgeordneten (§ 21 GeoLT)"
+  },
+  "uuid": "1cb7cecd-5a15-47e4-9d29-487c0700ee92"
+ },
+ {
+  "ez": 899,
+  "fraction": "ÖVP",
+  "oz": 1,
+  "status": {
+   "value": "CLOSED",
+   "text": "Abgeschlossen"
+  },
+  "subject": "Verbesserung der Flugrettung durch Ermöglichung von Point-in-Space Anflügen",
+  "type": {
+   "value": "SELBSTAENDIGER_ANTRAG",
+   "text": "Selbstständiger Antrag von Abgeordneten (§ 21 GeoLT)"
+  },
+  "uuid": "9b11bff4-9aaf-438a-8228-7cd5e2066100"
+ },
+ {
+  "ez": 897,
+  "fraction": "FPÖ",
+  "oz": 1,
+  "status": {
+   "value": "CLOSED",
+   "text": "Abgeschlossen"
+  },
+  "subject": "Abhaltung eines steirischen Jugendlandtages",
+  "type": {
+   "value": "SELBSTAENDIGER_ANTRAG",
+   "text": "Selbstständiger Antrag von Abgeordneten (§ 21 GeoLT)"
+  },
+  "uuid": "ba7c3678-5dfe-4bad-a5ae-5e2b1e56b63d"
+ },
+ {
+  "ez": 896,
+  "fraction": "SPÖ",
+  "oz": 1,
+  "status": {
+   "value": "CLOSED",
+   "text": "Abgeschlossen"
+  },
+  "subject": "Gemeindefinanzierung sichern – Verantwortung von Bund und Land wahrnehmen!",
+  "type": {
+   "value": "SELBSTAENDIGER_ANTRAG",
+   "text": "Selbstständiger Antrag von Abgeordneten (§ 21 GeoLT)"
+  },
+  "uuid": "bfa95ee0-e0b6-45b6-86c1-459a9ce832b1"
+ },
+ {
+  "ez": 895,
+  "fraction": "ÖVP",
+  "oz": 1,
+  "status": {
+   "value": "CLOSED",
+   "text": "Abgeschlossen"
+  },
+  "subject": "Bundesweite Entlastungen für unsere Gemeinden!",
+  "type": {
+   "value": "SELBSTAENDIGER_ANTRAG",
+   "text": "Selbstständiger Antrag von Abgeordneten (§ 21 GeoLT)"
+  },
+  "uuid": "e7adf739-d734-48cb-9962-cce45e11c936"
+ },
+ {
+  "ez": 894,
+  "fraction": "ÖVP",
+  "oz": 1,
+  "status": {
+   "value": "CLOSED",
+   "text": "Abgeschlossen"
+  },
+  "subject": "Gesetz vom […], mit dem das Steiermärkische Sozial- und Pflegeleistungsfinanzierungsgesetz geändert wird",
+  "type": {
+   "value": "SELBSTAENDIGER_ANTRAG",
+   "text": "Selbstständiger Antrag von Abgeordneten (§ 21 GeoLT)"
+  },
+  "uuid": "4e8df494-55e8-4161-89e1-071cfc37718d"
+ },
+ {
+  "ez": 893,
+  "fraction": "NEOS",
+  "oz": 1,
+  "status": {
+   "value": "ASSIGNED_MEETING",
+   "text": "Sitzung zugeordnet"
+  },
+  "subject": "Schulassistenz für alle, die darauf angewiesen sind - weil jedes Kind Recht auf Bildung hat!",
+  "type": {
+   "value": "SELBSTAENDIGER_ANTRAG",
+   "text": "Selbstständiger Antrag von Abgeordneten (§ 21 GeoLT)"
+  },
+  "uuid": "e64a337b-8d1b-466c-9756-591130ec4e6d"
+ },
+ {
+  "ez": 891,
+  "fraction": "NEOS",
+  "oz": 1,
+  "status": {
+   "value": "CLOSED",
+   "text": "Abgeschlossen"
+  },
+  "subject": "Der Stainzer Flascherlzug muss auch in Zukunft erhalten bleiben!",
+  "type": {
+   "value": "SELBSTAENDIGER_ANTRAG",
+   "text": "Selbstständiger Antrag von Abgeordneten (§ 21 GeoLT)"
+  },
+  "uuid": "87359f49-0881-40cf-acb7-1a1b6f52cfa1"
+ },
+ {
+  "ez": 890,
+  "fraction": "SPÖ",
+  "oz": 1,
+  "status": {
+   "value": "CLOSED",
+   "text": "Abgeschlossen"
+  },
+  "subject": "Maßnahmen gegen die steigenden Gasnetzkosten",
+  "type": {
+   "value": "SELBSTAENDIGER_ANTRAG",
+   "text": "Selbstständiger Antrag von Abgeordneten (§ 21 GeoLT)"
+  },
+  "uuid": "7f558537-d634-422d-837b-08973a8876a3"
+ },
+ {
+  "ez": 889,
+  "fraction": "SPÖ",
+  "oz": 1,
+  "status": {
+   "value": "CLOSED",
+   "text": "Abgeschlossen"
+  },
+  "subject": "Strategien für die Zukunft eines kostengünstigen und nachhaltigen steirischen Gasnetzes ",
+  "type": {
+   "value": "SELBSTAENDIGER_ANTRAG",
+   "text": "Selbstständiger Antrag von Abgeordneten (§ 21 GeoLT)"
+  },
+  "uuid": "117d2f90-ee40-4fd8-acc0-192e9082469f"
+ },
+ {
+  "ez": 888,
+  "fraction": "KPÖ",
+  "oz": 1,
+  "status": {
+   "value": "CLOSED",
+   "text": "Abgeschlossen"
+  },
+  "subject": "Wohnunterstützung NEU",
+  "type": {
+   "value": "SELBSTAENDIGER_ANTRAG",
+   "text": "Selbstständiger Antrag von Abgeordneten (§ 21 GeoLT)"
+  },
+  "uuid": "43c9c6a4-9cc4-48b0-bfe9-0a3e25a281d3"
+ },
+ {
+  "ez": 887,
+  "fraction": "KPÖ",
+  "oz": 1,
+  "status": {
+   "value": "CLOSED",
+   "text": "Abgeschlossen"
+  },
+  "subject": "Logopädie-Screening für alle 4 - 5jährigen Kinder im Kindergarten",
+  "type": {
+   "value": "SELBSTAENDIGER_ANTRAG",
+   "text": "Selbstständiger Antrag von Abgeordneten (§ 21 GeoLT)"
+  },
+  "uuid": "23a8cba2-c6e5-4383-bc88-34720191d334"
+ },
+ {
+  "ez": 886,
+  "fraction": "KPÖ",
+  "oz": 1,
+  "status": {
+   "value": "CLOSED",
+   "text": "Abgeschlossen"
+  },
+  "subject": "Akut-Psychiatrischer Notdienst für die Steiermark ",
+  "type": {
+   "value": "SELBSTAENDIGER_ANTRAG",
+   "text": "Selbstständiger Antrag von Abgeordneten (§ 21 GeoLT)"
+  },
+  "uuid": "e2ec0fbb-4ebe-420a-92b1-369c82e6fd31"
+ },
+ {
+  "ez": 884,
+  "fraction": "Grüne",
+  "oz": 1,
+  "status": {
+   "value": "CLOSED",
+   "text": "Abgeschlossen"
+  },
+  "subject": "Für lebendige Flüsse- herrenlose Querbauwerke rückbauen!",
+  "type": {
+   "value": "SELBSTAENDIGER_ANTRAG",
+   "text": "Selbstständiger Antrag von Abgeordneten (§ 21 GeoLT)"
+  },
+  "uuid": "566dfc54-0c96-426c-ab36-3f3d29c17ff8"
+ },
+ {
+  "ez": 883,
+  "fraction": "Grüne",
+  "oz": 1,
+  "status": {
+   "value": "CLOSED",
+   "text": "Abgeschlossen"
+  },
+  "subject": "Bezahlkarte ohne Schikane – für eine menschenwürdige Grundversorgung",
+  "type": {
+   "value": "SELBSTAENDIGER_ANTRAG",
+   "text": "Selbstständiger Antrag von Abgeordneten (§ 21 GeoLT)"
+  },
+  "uuid": "2c97120d-c992-4d26-a0f5-5919932c1e23"
+ },
+ {
+  "ez": 882,
+  "fraction": "Grüne",
+  "oz": 1,
+  "status": {
+   "value": "CLOSED",
+   "text": "Abgeschlossen"
+  },
+  "subject": "Transparenz über den Stand der „Steirischen Bodenstrategie“",
+  "type": {
+   "value": "SELBSTAENDIGER_ANTRAG",
+   "text": "Selbstständiger Antrag von Abgeordneten (§ 21 GeoLT)"
+  },
+  "uuid": "5666a296-8ff9-4e5f-b80a-def04d4e4afc"
+ },
+ {
+  "ez": 881,
+  "fraction": "SPÖ",
+  "oz": 1,
+  "status": {
+   "value": "CLOSED",
+   "text": "Abgeschlossen"
+  },
+  "subject": "Bedarfs- und Entwicklungsplan Pflege 2030 endlich vorlegen",
+  "type": {
+   "value": "SELBSTAENDIGER_ANTRAG",
+   "text": "Selbstständiger Antrag von Abgeordneten (§ 21 GeoLT)"
+  },
+  "uuid": "0b81f279-327f-4a9f-9416-22a0cb756434"
+ },
+ {
+  "ez": 880,
+  "fraction": "KPÖ",
+  "oz": 1,
+  "status": {
+   "value": "ASSIGNED_MEETING",
+   "text": "Sitzung zugeordnet"
+  },
+  "subject": "Digitale Unterschrift im Volksrechtegesetz ermöglichen",
+  "type": {
+   "value": "SELBSTAENDIGER_ANTRAG",
+   "text": "Selbstständiger Antrag von Abgeordneten (§ 21 GeoLT)"
+  },
+  "uuid": "1cc90320-022d-4076-b7c0-23f48da749b4"
+ },
+ {
+  "ez": 879,
+  "fraction": "KPÖ",
+  "oz": 1,
+  "status": {
+   "value": "ASSIGNED_MEETING",
+   "text": "Sitzung zugeordnet"
+  },
+  "subject": "Direkte Demokratie - Senkung der Unterstützungsquoren im Volksrechtegesetz",
+  "type": {
+   "value": "SELBSTAENDIGER_ANTRAG",
+   "text": "Selbstständiger Antrag von Abgeordneten (§ 21 GeoLT)"
+  },
+  "uuid": "e60dd901-90be-419d-a668-b9abb317ca32"
+ },
+ {
+  "ez": 878,
+  "fraction": "KPÖ",
+  "oz": 1,
+  "status": {
+   "value": "ASSIGNED_MEETING",
+   "text": "Sitzung zugeordnet"
+  },
+  "subject": "Schulassistenz reformieren – Inklusive Bildung braucht stabile Strukturen",
+  "type": {
+   "value": "SELBSTAENDIGER_ANTRAG",
+   "text": "Selbstständiger Antrag von Abgeordneten (§ 21 GeoLT)"
+  },
+  "uuid": "b87c9aa0-3721-4e0b-bcfa-8ed545cf0099"
+ },
+ {
+  "ez": 867,
+  "fraction": "SPÖ",
+  "oz": 1,
+  "status": {
+   "value": "ASSIGNED_MEETING",
+   "text": "Sitzung zugeordnet"
+  },
+  "subject": "Notarztversorgung in der Region Steirische Eisenstraße braucht Akutmaßnahmen",
+  "type": {
+   "value": "SELBSTAENDIGER_ANTRAG",
+   "text": "Selbstständiger Antrag von Abgeordneten (§ 21 GeoLT)"
+  },
+  "uuid": "96dcc85d-a7ca-4daa-9b8d-5ff8a1f77bd2"
+ },
+ {
+  "ez": 832,
+  "fraction": "Grüne",
+  "oz": 1,
+  "status": {
+   "value": "CLOSED",
+   "text": "Abgeschlossen"
+  },
+  "subject": "Stainzerbahn und Feistritztalbahn retten - Bewahrung und touristische Inwertsetzung des Kulturerbes steirischer Eisenbahnen",
+  "type": {
+   "value": "SELBSTAENDIGER_ANTRAG",
+   "text": "Selbstständiger Antrag von Abgeordneten (§ 21 GeoLT)"
+  },
+  "uuid": "43d2d300-665d-49b4-8192-5439659e9fa5"
+ },
+ {
+  "ez": 829,
+  "fraction": "SPÖ",
+  "oz": 1,
+  "status": {
+   "value": "ASSIGNED_MEETING",
+   "text": "Sitzung zugeordnet"
+  },
+  "subject": "Evaluierung des Fördermodells für steirische Musikschulen zur Sicherstellung eines zukunftsfähigen musikalischen Bildungsangebots",
+  "type": {
+   "value": "SELBSTAENDIGER_ANTRAG",
+   "text": "Selbstständiger Antrag von Abgeordneten (§ 21 GeoLT)"
+  },
+  "uuid": "38fb10f3-1f19-4e36-a48e-e6cc7092df71"
+ },
+ {
+  "ez": 828,
+  "fraction": "NEOS",
+  "oz": 1,
+  "status": {
+   "value": "CLOSED",
+   "text": "Abgeschlossen"
+  },
+  "subject": "Attraktivierung der Pflegelehre in der Steiermark! ",
+  "type": {
+   "value": "SELBSTAENDIGER_ANTRAG",
+   "text": "Selbstständiger Antrag von Abgeordneten (§ 21 GeoLT)"
+  },
+  "uuid": "619f0ceb-2a29-4918-8cd5-0d157976954f"
+ },
+ {
+  "ez": 826,
+  "fraction": "KPÖ",
+  "oz": 1,
+  "status": {
+   "value": "CLOSED",
+   "text": "Abgeschlossen"
+  },
+  "subject": "Förderung des Projektes \"Pflegestützpunkt\"",
+  "type": {
+   "value": "SELBSTAENDIGER_ANTRAG",
+   "text": "Selbstständiger Antrag von Abgeordneten (§ 21 GeoLT)"
+  },
+  "uuid": "ac75ac6b-d46f-4791-9acb-c0e0d531927f"
+ },
+ {
+  "ez": 818,
+  "fraction": "KPÖ",
+  "oz": 1,
+  "status": {
+   "value": "CLOSED",
+   "text": "Abgeschlossen"
+  },
+  "subject": "Erhalt des Studierendenheim Billrothgasse im Eigentum der Landesimmobiliengesellschaft des Landes Steiermark",
+  "type": {
+   "value": "SELBSTAENDIGER_ANTRAG",
+   "text": "Selbstständiger Antrag von Abgeordneten (§ 21 GeoLT)"
+  },
+  "uuid": "70ce7260-9c4a-49ab-ad6b-72d90171c781"
+ },
+ {
+  "ez": 814,
+  "fraction": "FPÖ",
+  "oz": 1,
+  "status": {
+   "value": "CLOSED",
+   "text": "Abgeschlossen"
+  },
+  "subject": "Gesetz vom […], mit dem das Gesetz über das Dienst- und Besoldungsrecht der Bediensteten des Landes Steiermark, das Steiermärkische KAGes-Zuweisungs-, Dienst- und Besoldungsrecht – StKDBR und das Steiermärkische Pensionsgesetzes 2009 geändert werden",
+  "type": {
+   "value": "SELBSTAENDIGER_ANTRAG",
+   "text": "Selbstständiger Antrag von Abgeordneten (§ 21 GeoLT)"
+  },
+  "uuid": "811433a8-2d8e-4de0-a055-79bfaa212093"
+ },
+ {
+  "ez": 813,
+  "fraction": "Grüne",
+  "oz": 1,
+  "status": {
+   "value": "CLOSED",
+   "text": "Abgeschlossen"
+  },
+  "subject": "Sichere Schüler:innen-Transporte in der Steiermark",
+  "type": {
+   "value": "SELBSTAENDIGER_ANTRAG",
+   "text": "Selbstständiger Antrag von Abgeordneten (§ 21 GeoLT)"
+  },
+  "uuid": "dfbf6b62-6cee-4b22-a3b5-dc4a052d8e35"
+ },
+ {
+  "ez": 812,
+  "fraction": "ÖVP",
+  "oz": 1,
+  "status": {
+   "value": "CLOSED",
+   "text": "Abgeschlossen"
+  },
+  "subject": "Gesetz vom […], mit dem die Gemeindewahlordnung Graz 2012 geändert wird",
+  "type": {
+   "value": "SELBSTAENDIGER_ANTRAG",
+   "text": "Selbstständiger Antrag von Abgeordneten (§ 21 GeoLT)"
+  },
+  "uuid": "3260e165-5062-49c0-a30c-aee9cb590159"
+ },
+ {
+  "ez": 811,
+  "fraction": "NEOS",
+  "oz": 1,
+  "status": {
+   "value": "CLOSED",
+   "text": "Abgeschlossen"
+  },
+  "subject": "Von der Karte zur Rettung: Verlässliche Defibrillator-Daten in der Steiermark",
+  "type": {
+   "value": "SELBSTAENDIGER_ANTRAG",
+   "text": "Selbstständiger Antrag von Abgeordneten (§ 21 GeoLT)"
+  },
+  "uuid": "27914378-f125-4421-9573-7aca65afc1f6"
+ },
+ {
+  "ez": 810,
+  "fraction": "NEOS",
+  "oz": 1,
+  "status": {
+   "value": "CLOSED",
+   "text": "Abgeschlossen"
+  },
+  "subject": "Transparente Personalplanung in der KAGes!",
+  "type": {
+   "value": "SELBSTAENDIGER_ANTRAG",
+   "text": "Selbstständiger Antrag von Abgeordneten (§ 21 GeoLT)"
+  },
+  "uuid": "78e782ab-59d0-49a5-9328-a54794b0b7b5"
+ },
+ {
+  "ez": 809,
+  "fraction": "NEOS",
+  "oz": 1,
+  "status": {
+   "value": "CLOSED",
+   "text": "Abgeschlossen"
+  },
+  "subject": "Betreuungszeiten müssen mit Arbeit vereinbar sein! ",
+  "type": {
+   "value": "SELBSTAENDIGER_ANTRAG",
+   "text": "Selbstständiger Antrag von Abgeordneten (§ 21 GeoLT)"
+  },
+  "uuid": "f9a28b90-7032-4609-94bb-70239b1aebc2"
+ },
+ {
+  "ez": 807,
+  "fraction": "SPÖ",
+  "oz": 1,
+  "status": {
+   "value": "CLOSED",
+   "text": "Abgeschlossen"
+  },
+  "subject": "Strukturelle Aufwertung des KIT-Land Steiermark",
+  "type": {
+   "value": "SELBSTAENDIGER_ANTRAG",
+   "text": "Selbstständiger Antrag von Abgeordneten (§ 21 GeoLT)"
+  },
+  "uuid": "ba361c07-ff49-41a1-b5b8-803456d2263c"
+ },
+ {
+  "ez": 806,
+  "fraction": "SPÖ",
+  "oz": 1,
+  "status": {
+   "value": "CLOSED",
+   "text": "Abgeschlossen"
+  },
+  "subject": "Schulassistenz-Gipfel für die Steiermark",
+  "type": {
+   "value": "SELBSTAENDIGER_ANTRAG",
+   "text": "Selbstständiger Antrag von Abgeordneten (§ 21 GeoLT)"
+  },
+  "uuid": "57b5505e-2bfc-4eb1-a23f-d629e8a461be"
+ },
+ {
+  "ez": 805,
+  "fraction": "SPÖ",
+  "oz": 1,
+  "status": {
+   "value": "CLOSED",
+   "text": "Abgeschlossen"
+  },
+  "subject": "Mehr Raum für die ältere Generation in der Steiermark",
+  "type": {
+   "value": "SELBSTAENDIGER_ANTRAG",
+   "text": "Selbstständiger Antrag von Abgeordneten (§ 21 GeoLT)"
+  },
+  "uuid": "19af5732-5f44-4773-aaa2-024c610b6f5e"
+ },
+ {
+  "ez": 804,
+  "fraction": "SPÖ",
+  "oz": 1,
+  "status": {
+   "value": "CLOSED",
+   "text": "Abgeschlossen"
+  },
+  "subject": "Kooperationsprojekt ID-Austria Aktionstag für die ältere Generation",
+  "type": {
+   "value": "SELBSTAENDIGER_ANTRAG",
+   "text": "Selbstständiger Antrag von Abgeordneten (§ 21 GeoLT)"
+  },
+  "uuid": "b11f2037-acf7-4f7c-8417-75553d8d9446"
+ },
+ {
+  "ez": 803,
+  "fraction": "SPÖ",
+  "oz": 1,
+  "status": {
+   "value": "CLOSED",
+   "text": "Abgeschlossen"
+  },
+  "subject": "Gerechte Preise für Nah- und Fernwärme in der Steiermark",
+  "type": {
+   "value": "SELBSTAENDIGER_ANTRAG",
+   "text": "Selbstständiger Antrag von Abgeordneten (§ 21 GeoLT)"
+  },
+  "uuid": "e9f80abc-5d8e-4810-9ad4-fdb686204822"
+ },
+ {
+  "ez": 802,
+  "fraction": "KPÖ",
+  "oz": 1,
+  "status": {
+   "value": "CLOSED",
+   "text": "Abgeschlossen"
+  },
+  "subject": "Qualitätsvolle Vertretung und Personalpool Elementarpädagogik",
+  "type": {
+   "value": "SELBSTAENDIGER_ANTRAG",
+   "text": "Selbstständiger Antrag von Abgeordneten (§ 21 GeoLT)"
+  },
+  "uuid": "2e0db37c-48ff-45f4-91d3-899b7d4b14de"
+ },
+ {
+  "ez": 800,
+  "fraction": "SPÖ",
+  "oz": 1,
+  "status": {
+   "value": "CLOSED",
+   "text": "Abgeschlossen"
+  },
+  "subject": "Erhalt der kommunalen Schwimmbäder und Sicherstellung von flächendeckenden Schwimmkursen für Kinder in der Steiermark",
+  "type": {
+   "value": "SELBSTAENDIGER_ANTRAG",
+   "text": "Selbstständiger Antrag von Abgeordneten (§ 21 GeoLT)"
+  },
+  "uuid": "8a5a3aca-d194-40a9-b778-b665c3c8c2a2"
+ },
+ {
+  "ez": 798,
+  "fraction": "SPÖ",
+  "oz": 1,
+  "status": {
+   "value": "CLOSED",
+   "text": "Abgeschlossen"
+  },
+  "subject": "Finanzierung einer Impfkampagne gegen die Blauzungenkrankheit",
+  "type": {
+   "value": "SELBSTAENDIGER_ANTRAG",
+   "text": "Selbstständiger Antrag von Abgeordneten (§ 21 GeoLT)"
+  },
+  "uuid": "7e8bc40c-89be-4a8d-8fba-5bb336f2c6f9"
+ },
+ {
+  "ez": 797,
+  "fraction": "SPÖ",
+  "oz": 1,
+  "status": {
+   "value": "CLOSED",
+   "text": "Abgeschlossen"
+  },
+  "subject": "Erhalt der Produktionsschulstandorte in der Steiermark",
+  "type": {
+   "value": "SELBSTAENDIGER_ANTRAG",
+   "text": "Selbstständiger Antrag von Abgeordneten (§ 21 GeoLT)"
+  },
+  "uuid": "640875d4-2177-4b72-8763-10c303c70ada"
+ },
+ {
+  "ez": 796,
+  "fraction": "Grüne",
+  "oz": 1,
+  "status": {
+   "value": "CLOSED",
+   "text": "Abgeschlossen"
+  },
+  "subject": "Sicherstellung einer ausreichenden Bundesfinanzierung für das Bauprogramm LKH 2040",
+  "type": {
+   "value": "SELBSTAENDIGER_ANTRAG",
+   "text": "Selbstständiger Antrag von Abgeordneten (§ 21 GeoLT)"
+  },
+  "uuid": "f7306d5d-2238-429a-8484-6cd959ad1154"
+ },
+ {
+  "ez": 795,
+  "fraction": "Grüne",
+  "oz": 1,
+  "status": {
+   "value": "CLOSED",
+   "text": "Abgeschlossen"
+  },
+  "subject": "Selbstbestimmt leben statt ausgegrenzt wohnen – Für die Weiterentwicklung der steirischen Behindertenhilfe",
+  "type": {
+   "value": "SELBSTAENDIGER_ANTRAG",
+   "text": "Selbstständiger Antrag von Abgeordneten (§ 21 GeoLT)"
+  },
+  "uuid": "a64625bb-270c-4827-ae04-1e6ba33a1347"
+ },
+ {
+  "ez": 792,
+  "fraction": "Grüne",
+  "oz": 1,
+  "status": {
+   "value": "CLOSED",
+   "text": "Abgeschlossen"
+  },
+  "subject": "Europäische Standards für das Auswahlverfahren von richterlichen Leitungsfunktionen auch in der Steiermark einführen",
+  "type": {
+   "value": "SELBSTAENDIGER_ANTRAG",
+   "text": "Selbstständiger Antrag von Abgeordneten (§ 21 GeoLT)"
+  },
+  "uuid": "05be554a-385f-4fb5-8cbb-de5972e7a5fb"
+ },
+ {
+  "ez": 791,
+  "fraction": "Grüne",
+  "oz": 1,
+  "status": {
+   "value": "CLOSED",
+   "text": "Abgeschlossen"
+  },
+  "subject": "Gemeindegelder - Versprochene Transparenz für die Bürger:innen endlich herstellen",
+  "type": {
+   "value": "SELBSTAENDIGER_ANTRAG",
+   "text": "Selbstständiger Antrag von Abgeordneten (§ 21 GeoLT)"
+  },
+  "uuid": "fee4aefb-d3e6-47b7-a9b9-738a45171d4d"
+ },
+ {
+  "ez": 783,
+  "fraction": "Grüne",
+  "oz": 1,
+  "status": {
+   "value": "CLOSED",
+   "text": "Abgeschlossen"
+  },
+  "subject": "Verankerung von Maßnahmen gegen verbale sexuelle Belästigung im Nationalen Aktionsplan",
+  "type": {
+   "value": "SELBSTAENDIGER_ANTRAG",
+   "text": "Selbstständiger Antrag von Abgeordneten (§ 21 GeoLT)"
+  },
+  "uuid": "373f289a-ef55-4953-b255-60eecead190f"
+ },
+ {
+  "ez": 753,
+  "fraction": "FPÖ",
+  "oz": 1,
+  "status": {
+   "value": "CLOSED",
+   "text": "Abgeschlossen"
+  },
+  "subject": "Gesetz vom […], mit dem das Gesetz über die Gewährung von Wohnunterstützung (Steiermärkisches Wohnunterstützungsgesetz) des Landes Steiermark geändert wird",
+  "type": {
+   "value": "SELBSTAENDIGER_ANTRAG",
+   "text": "Selbstständiger Antrag von Abgeordneten (§ 21 GeoLT)"
+  },
+  "uuid": "28966353-271e-4018-9ae4-fc07ea809a04"
+ },
+ {
+  "ez": 752,
+  "fraction": "KPÖ",
+  "oz": 1,
+  "status": {
+   "value": "ASSIGNED_MEETING",
+   "text": "Sitzung zugeordnet"
+  },
+  "subject": "Maßnahmen gegen überbordende Teuerung",
+  "type": {
+   "value": "SELBSTAENDIGER_ANTRAG",
+   "text": "Selbstständiger Antrag von Abgeordneten (§ 21 GeoLT)"
+  },
+  "uuid": "0fbefc44-f38a-406b-a1af-8f74521dd3ed"
+ },
+ {
+  "ez": 751,
+  "fraction": "SPÖ",
+  "oz": 1,
+  "status": {
+   "value": "CLOSED",
+   "text": "Abgeschlossen"
+  },
+  "subject": "Effizienzsteigerung in der mobilen Pflege – Unterstützung bei der elektronischen Pflegedokumentation",
+  "type": {
+   "value": "SELBSTAENDIGER_ANTRAG",
+   "text": "Selbstständiger Antrag von Abgeordneten (§ 21 GeoLT)"
+  },
+  "uuid": "25c8b913-2590-419e-9d4c-1148777ad5a5"
+ },
+ {
+  "ez": 750,
+  "fraction": "SPÖ",
+  "oz": 1,
+  "status": {
+   "value": "CLOSED",
+   "text": "Abgeschlossen"
+  },
+  "subject": "Kein Gewinn mit Pflege und Betreuung",
+  "type": {
+   "value": "SELBSTAENDIGER_ANTRAG",
+   "text": "Selbstständiger Antrag von Abgeordneten (§ 21 GeoLT)"
+  },
+  "uuid": "fd38c7e4-8bc7-45e6-9f0b-9939c35048c6"
+ },
+ {
+  "ez": 749,
+  "fraction": "SPÖ",
+  "oz": 1,
+  "status": {
+   "value": "ASSIGNED_MEETING",
+   "text": "Sitzung zugeordnet"
+  },
+  "subject": "Projekt Pflegende Angehörige endlich in der Steiermark umsetzen",
+  "type": {
+   "value": "SELBSTAENDIGER_ANTRAG",
+   "text": "Selbstständiger Antrag von Abgeordneten (§ 21 GeoLT)"
+  },
+  "uuid": "db79044b-236d-4417-8e1f-221f3499e626"
+ },
+ {
+  "ez": 748,
+  "fraction": "SPÖ",
+  "oz": 1,
+  "status": {
+   "value": "CLOSED",
+   "text": "Abgeschlossen"
+  },
+  "subject": "Erhöhung des Pflegepersonalschlüssels in der Pflegepersonalverordnung (PAVO) bei höheren Pflegegeldstufen",
+  "type": {
+   "value": "SELBSTAENDIGER_ANTRAG",
+   "text": "Selbstständiger Antrag von Abgeordneten (§ 21 GeoLT)"
+  },
+  "uuid": "52b889f2-b583-428e-8a04-dc72708243a4"
+ },
+ {
+  "ez": 747,
+  "fraction": "SPÖ",
+  "oz": 1,
+  "status": {
+   "value": "ASSIGNED_MEETING",
+   "text": "Sitzung zugeordnet"
+  },
+  "subject": "Sozial- und Pflegekosten neu verteilen - Städte und Gemeinden endlich entlasten",
+  "type": {
+   "value": "SELBSTAENDIGER_ANTRAG",
+   "text": "Selbstständiger Antrag von Abgeordneten (§ 21 GeoLT)"
+  },
+  "uuid": "c7d0b9d7-57be-4c1c-a31e-0c78d94972c2"
+ },
+ {
+  "ez": 743,
+  "fraction": "NEOS",
+  "oz": 1,
+  "status": {
+   "value": "CLOSED",
+   "text": "Abgeschlossen"
+  },
+  "subject": "Altersarmut von Frauen eindämmen - Bewusstsein für Pensionssplitting schaffen!",
+  "type": {
+   "value": "SELBSTAENDIGER_ANTRAG",
+   "text": "Selbstständiger Antrag von Abgeordneten (§ 21 GeoLT)"
+  },
+  "uuid": "a41460c9-5121-415d-8010-1f19909b65ee"
+ },
+ {
+  "ez": 742,
+  "fraction": "NEOS",
+  "oz": 1,
+  "status": {
+   "value": "CLOSED",
+   "text": "Abgeschlossen"
+  },
+  "subject": "Empfehlungen des Monitoringausschusses nachkommen: Bescheide der Behindertenhilfe in einfacher Sprache erlassen ",
+  "type": {
+   "value": "SELBSTAENDIGER_ANTRAG",
+   "text": "Selbstständiger Antrag von Abgeordneten (§ 21 GeoLT)"
+  },
+  "uuid": "bdb8632e-f76a-451f-b5f3-34fa50d61151"
+ },
+ {
+  "ez": 741,
+  "fraction": "NEOS",
+  "oz": 1,
+  "status": {
+   "value": "CLOSED",
+   "text": "Abgeschlossen"
+  },
+  "subject": "Impulse statt Endlosschleifen: Verfahrens- und Entscheidungsfristen verkürzen, Genehmigungsfiktion einführen",
+  "type": {
+   "value": "SELBSTAENDIGER_ANTRAG",
+   "text": "Selbstständiger Antrag von Abgeordneten (§ 21 GeoLT)"
+  },
+  "uuid": "d33f99bf-37c0-44dd-91b9-f9c7a6921d0e"
+ },
+ {
+  "ez": 740,
+  "fraction": "NEOS",
+  "oz": 1,
+  "status": {
+   "value": "CLOSED",
+   "text": "Abgeschlossen"
+  },
+  "subject": "Digitalisierungsoffensive zur Entbürokratisierung und Beschleunigung von Behördenverfahren",
+  "type": {
+   "value": "SELBSTAENDIGER_ANTRAG",
+   "text": "Selbstständiger Antrag von Abgeordneten (§ 21 GeoLT)"
+  },
+  "uuid": "1dbaea29-fecc-4bbc-b077-ea665430fe08"
+ },
+ {
+  "ez": 738,
+  "fraction": "Grüne",
+  "oz": 1,
+  "status": {
+   "value": "ASSIGNED_MEETING",
+   "text": "Sitzung zugeordnet"
+  },
+  "subject": "Sportwetten = Glücksspiel: Spieler:innenschutz stärken!",
+  "type": {
+   "value": "SELBSTAENDIGER_ANTRAG",
+   "text": "Selbstständiger Antrag von Abgeordneten (§ 21 GeoLT)"
+  },
+  "uuid": "79d6e1e7-7444-4eba-923c-de10b00907a3"
+ },
+ {
+  "ez": 737,
+  "fraction": "Grüne",
+  "oz": 1,
+  "status": {
+   "value": "CLOSED",
+   "text": "Abgeschlossen"
+  },
+  "subject": "Umsetzung der Forderungen der Petition \"Kulturland retten\"",
+  "type": {
+   "value": "SELBSTAENDIGER_ANTRAG",
+   "text": "Selbstständiger Antrag von Abgeordneten (§ 21 GeoLT)"
+  },
+  "uuid": "b22d872e-7764-492a-8e0d-44eb7de976bd"
+ },
+ {
+  "ez": 735,
+  "fraction": "Grüne",
+  "oz": 1,
+  "status": {
+   "value": "CLOSED",
+   "text": "Abgeschlossen"
+  },
+  "subject": "Attraktives Stipendiensystem für Medizin-Student:innen oder wie wir zukünftige Ärzt:innen für das öffentliche Gesundheitswesen gewinnen können",
+  "type": {
+   "value": "SELBSTAENDIGER_ANTRAG",
+   "text": "Selbstständiger Antrag von Abgeordneten (§ 21 GeoLT)"
+  },
+  "uuid": "a4dcb081-5ff8-441d-a0f8-edb50d828cb3"
+ },
+ {
+  "ez": 734,
+  "fraction": "Grüne",
+  "oz": 1,
+  "status": {
+   "value": "CLOSED",
+   "text": "Abgeschlossen"
+  },
+  "subject": "Die richtigen Köpfe am richtigen Ort: Personalplanung im Gesundheitswesen",
+  "type": {
+   "value": "SELBSTAENDIGER_ANTRAG",
+   "text": "Selbstständiger Antrag von Abgeordneten (§ 21 GeoLT)"
+  },
+  "uuid": "529b72f0-6fa2-4450-8ca4-9ed150545370"
+ },
+ {
+  "ez": 733,
+  "fraction": "SPÖ",
+  "oz": 1,
+  "status": {
+   "value": "CLOSED",
+   "text": "Abgeschlossen"
+  },
+  "subject": "Department für Akutgeriatrie und Remobilisation am LKH Stolzalpe langfristig absichern",
+  "type": {
+   "value": "SELBSTAENDIGER_ANTRAG",
+   "text": "Selbstständiger Antrag von Abgeordneten (§ 21 GeoLT)"
+  },
+  "uuid": "a49d76e1-066a-47a1-b00c-2a43d39cbb73"
+ },
+ {
+  "ez": 732,
+  "fraction": "SPÖ",
+  "oz": 1,
+  "status": {
+   "value": "CLOSED",
+   "text": "Abgeschlossen"
+  },
+  "subject": "Ganzheitliche Gesundheitsversorgung im Bezirk Liezen stärken statt schwächen!",
+  "type": {
+   "value": "SELBSTAENDIGER_ANTRAG",
+   "text": "Selbstständiger Antrag von Abgeordneten (§ 21 GeoLT)"
+  },
+  "uuid": "14dca725-43f3-4631-b866-7acf1e7ff4d8"
+ },
+ {
+  "ez": 731,
+  "fraction": "KPÖ",
+  "oz": 1,
+  "status": {
+   "value": "CLOSED",
+   "text": "Abgeschlossen"
+  },
+  "subject": "Beihilfen: Benachteiligung junger Menschen bei den Einkommensgrenzen",
+  "type": {
+   "value": "SELBSTAENDIGER_ANTRAG",
+   "text": "Selbstständiger Antrag von Abgeordneten (§ 21 GeoLT)"
+  },
+  "uuid": "b7152d53-f9d7-4040-8b3a-a492606cdb1e"
+ },
+ {
+  "ez": 730,
+  "fraction": "KPÖ",
+  "oz": 1,
+  "status": {
+   "value": "CLOSED",
+   "text": "Abgeschlossen"
+  },
+  "subject": "Leicht verständliche Bescheide im Behindertengesetz verankern",
+  "type": {
+   "value": "SELBSTAENDIGER_ANTRAG",
+   "text": "Selbstständiger Antrag von Abgeordneten (§ 21 GeoLT)"
+  },
+  "uuid": "ab45af42-80f5-48da-9100-971163c295c8"
+ },
+ {
+  "ez": 729,
+  "fraction": "KPÖ",
+  "oz": 1,
+  "status": {
+   "value": "CLOSED",
+   "text": "Abgeschlossen"
+  },
+  "subject": "Richtsätze an den tatsächlichen Wohn- und Energiekosten orientieren",
+  "type": {
+   "value": "SELBSTAENDIGER_ANTRAG",
+   "text": "Selbstständiger Antrag von Abgeordneten (§ 21 GeoLT)"
+  },
+  "uuid": "2cd5c441-1abc-4b06-8846-672f69a047b6"
+ },
+ {
+  "ez": 728,
+  "fraction": "Grüne",
+  "oz": 1,
+  "status": {
+   "value": "CLOSED",
+   "text": "Abgeschlossen"
+  },
+  "subject": "Aufnahme von Vertriebenen in die Sozialhilfe - Soziale Sicherheit und Arbeitsmarktintegration für Ukraine-Vertriebene stärken",
+  "type": {
+   "value": "SELBSTAENDIGER_ANTRAG",
+   "text": "Selbstständiger Antrag von Abgeordneten (§ 21 GeoLT)"
+  },
+  "uuid": "660c50af-01e8-45c2-9da8-802e400d1128"
+ },
+ {
+  "ez": 726,
+  "fraction": "Grüne",
+  "oz": 1,
+  "status": {
+   "value": "CLOSED",
+   "text": "Abgeschlossen"
+  },
+  "subject": "Kinderarmut aktiv bekämpfen statt Zerstörung des sozialen Netzes – Für die Einführung einer Kindergrundsicherung",
+  "type": {
+   "value": "SELBSTAENDIGER_ANTRAG",
+   "text": "Selbstständiger Antrag von Abgeordneten (§ 21 GeoLT)"
+  },
+  "uuid": "3aebd9a4-5057-41a4-913a-79c29d3ebde5"
+ },
+ {
+  "ez": 720,
+  "fraction": "KPÖ",
+  "oz": 1,
+  "status": {
+   "value": "CLOSED",
+   "text": "Abgeschlossen"
+  },
+  "subject": "Kein Platz für Periodenarmut",
+  "type": {
+   "value": "SELBSTAENDIGER_ANTRAG",
+   "text": "Selbstständiger Antrag von Abgeordneten (§ 21 GeoLT)"
+  },
+  "uuid": "9cc5cffa-1dd3-4609-8f48-bfaae47e9838"
+ },
+ {
+  "ez": 718,
+  "fraction": "KPÖ",
+  "oz": 1,
+  "status": {
+   "value": "CLOSED",
+   "text": "Abgeschlossen"
+  },
+  "subject": "Fortsetzung der Initiative „Steirisches Hilfetelefon“ mit steirischen Molkereien",
+  "type": {
+   "value": "SELBSTAENDIGER_ANTRAG",
+   "text": "Selbstständiger Antrag von Abgeordneten (§ 21 GeoLT)"
+  },
+  "uuid": "a9c8d5e3-86fc-42dc-857d-6ee44b70ae15"
+ },
+ {
+  "ez": 713,
+  "fraction": "NEOS",
+  "oz": 1,
+  "status": {
+   "value": "CLOSED",
+   "text": "Abgeschlossen"
+  },
+  "subject": "Keine Kürzungen bei den Deutschförderklassen!",
+  "type": {
+   "value": "SELBSTAENDIGER_ANTRAG",
+   "text": "Selbstständiger Antrag von Abgeordneten (§ 21 GeoLT)"
+  },
+  "uuid": "e871ba94-fd91-4450-852c-2d0c0456a4e9"
+ },
+ {
+  "ez": 704,
+  "fraction": "SPÖ",
+  "oz": 1,
+  "status": {
+   "value": "CLOSED",
+   "text": "Abgeschlossen"
+  },
+  "subject": "Hitze in KAGES-Häusern unzumutbar - Gegenmaßnahmen treffen",
+  "type": {
+   "value": "SELBSTAENDIGER_ANTRAG",
+   "text": "Selbstständiger Antrag von Abgeordneten (§ 21 GeoLT)"
+  },
+  "uuid": "649788c0-9e1d-4cf7-9acc-a77ba4085d0c"
+ },
+ {
+  "ez": 690,
+  "fraction": "SPÖ",
+  "oz": 1,
+  "status": {
+   "value": "CLOSED",
+   "text": "Abgeschlossen"
+  },
+  "subject": "Ausbau der Schulsozialarbeit und psychosozialer Unterstützung in der Steiermark ",
+  "type": {
+   "value": "SELBSTAENDIGER_ANTRAG",
+   "text": "Selbstständiger Antrag von Abgeordneten (§ 21 GeoLT)"
+  },
+  "uuid": "84f79333-eb86-41fe-aff4-a50e2ab986f7"
+ },
+ {
+  "ez": 689,
+  "fraction": "SPÖ",
+  "oz": 1,
+  "status": {
+   "value": "CLOSED",
+   "text": "Abgeschlossen"
+  },
+  "subject": "Das modernste Jugend(schutz)gesetz in Österreich schaffen!",
+  "type": {
+   "value": "SELBSTAENDIGER_ANTRAG",
+   "text": "Selbstständiger Antrag von Abgeordneten (§ 21 GeoLT)"
+  },
+  "uuid": "d5df5c38-620c-467d-8d9b-8b289d60e074"
+ },
+ {
+  "ez": 685,
+  "fraction": "NEOS",
+  "oz": 1,
+  "status": {
+   "value": "CLOSED",
+   "text": "Abgeschlossen"
+  },
+  "subject": "Nulllohnrunde für die steirische Landespolitik",
+  "type": {
+   "value": "SELBSTAENDIGER_ANTRAG",
+   "text": "Selbstständiger Antrag von Abgeordneten (§ 21 GeoLT)"
+  },
+  "uuid": "5b1231a6-faab-4631-8841-c3dae9813bc6"
+ },
+ {
+  "ez": 683,
+  "fraction": "Grüne",
+  "oz": 1,
+  "status": {
+   "value": "CLOSED",
+   "text": "Abgeschlossen"
+  },
+  "subject": "Für eine wohnortnahe und gesicherte gynäkologische Versorgung in der Steiermark",
+  "type": {
+   "value": "SELBSTAENDIGER_ANTRAG",
+   "text": "Selbstständiger Antrag von Abgeordneten (§ 21 GeoLT)"
+  },
+  "uuid": "72acfcd0-8b81-44f4-a85e-0743485abd77"
+ },
+ {
+  "ez": 676,
+  "fraction": "SPÖ",
+  "oz": 1,
+  "status": {
+   "value": "CLOSED",
+   "text": "Abgeschlossen"
+  },
+  "subject": "Rückabwicklung der ÖGK-Kassenreform",
+  "type": {
+   "value": "SELBSTAENDIGER_ANTRAG",
+   "text": "Selbstständiger Antrag von Abgeordneten (§ 21 GeoLT)"
+  },
+  "uuid": "695947b2-3898-4fbf-8606-38b1c5df4ea3"
+ },
+ {
+  "ez": 665,
+  "fraction": "KPÖ",
+  "oz": 1,
+  "status": {
+   "value": "CLOSED",
+   "text": "Abgeschlossen"
+  },
+  "subject": "Übergangswohnungen für gewaltbetroffene Frauen schaffen",
+  "type": {
+   "value": "SELBSTAENDIGER_ANTRAG",
+   "text": "Selbstständiger Antrag von Abgeordneten (§ 21 GeoLT)"
+  },
+  "uuid": "d35c8889-f7cd-4b83-9883-0cdbe6e09225"
+ },
+ {
+  "ez": 662,
+  "fraction": "KPÖ",
+  "oz": 1,
+  "status": {
+   "value": "CLOSED",
+   "text": "Abgeschlossen"
+  },
+  "subject": "Keine Energydrinks für Kinder",
+  "type": {
+   "value": "SELBSTAENDIGER_ANTRAG",
+   "text": "Selbstständiger Antrag von Abgeordneten (§ 21 GeoLT)"
+  },
+  "uuid": "8afcf9b9-758d-4c80-b277-34af28f8b0f9"
+ },
+ {
+  "ez": 660,
+  "fraction": "NEOS",
+  "oz": 1,
+  "status": {
+   "value": "CLOSED",
+   "text": "Abgeschlossen"
+  },
+  "subject": "Jedes Kind soll sicher schwimmen lernen - Schwimmoffensive starten!",
+  "type": {
+   "value": "SELBSTAENDIGER_ANTRAG",
+   "text": "Selbstständiger Antrag von Abgeordneten (§ 21 GeoLT)"
+  },
+  "uuid": "9c9d41b8-39d6-4922-a674-790aad24913f"
+ },
+ {
+  "ez": 653,
+  "fraction": "KPÖ",
+  "oz": 1,
+  "status": {
+   "value": "CLOSED",
+   "text": "Abgeschlossen"
+  },
+  "subject": "Ende der Vertretungsbefugnis mit dem Tod der vertretenen Person",
+  "type": {
+   "value": "SELBSTAENDIGER_ANTRAG",
+   "text": "Selbstständiger Antrag von Abgeordneten (§ 21 GeoLT)"
+  },
+  "uuid": "594b771e-53d4-4316-8396-13b022b21de4"
+ },
+ {
+  "ez": 648,
+  "fraction": "Grüne",
+  "oz": 1,
+  "status": {
+   "value": "CLOSED",
+   "text": "Abgeschlossen"
+  },
+  "subject": "Drei Viertel der Bevölkerung für ein privates Waffenverbot - Privater Waffenbesitz nur mehr in Ausnahmefällen",
+  "type": {
+   "value": "SELBSTAENDIGER_ANTRAG",
+   "text": "Selbstständiger Antrag von Abgeordneten (§ 21 GeoLT)"
+  },
+  "uuid": "bdb77722-2ce5-4748-90d0-525f857b169c"
+ },
+ {
+  "ez": 634,
+  "fraction": "KPÖ",
+  "oz": 1,
+  "status": {
+   "value": "CLOSED",
+   "text": "Abgeschlossen"
+  },
+  "subject": "Einnahmenseitige Maßnahmen mit zukunftsorientierten Lenkungseffekten",
+  "type": {
+   "value": "SELBSTAENDIGER_ANTRAG",
+   "text": "Selbstständiger Antrag von Abgeordneten (§ 21 GeoLT)"
+  },
+  "uuid": "e123c578-77f1-4f01-a0d8-a7527d431301"
+ },
+ {
+  "ez": 599,
+  "fraction": "FPÖ",
+  "oz": 1,
+  "status": {
+   "value": "CLOSED",
+   "text": "Abgeschlossen"
+  },
+  "subject": "Reformbedarf bei der Europäischen Menschenrechtskonvention im Hinblick auf aktuelle migrationspolitische Herausforderungen",
+  "type": {
+   "value": "SELBSTAENDIGER_ANTRAG",
+   "text": "Selbstständiger Antrag von Abgeordneten (§ 21 GeoLT)"
+  },
+  "uuid": "c3944dd5-7165-4e67-9612-a1d30867118f"
+ },
+ {
+  "ez": 597,
+  "fraction": "FPÖ",
+  "oz": 1,
+  "status": {
+   "value": "CLOSED",
+   "text": "Abgeschlossen"
+  },
+  "subject": "Einführung eines Kopftuchverbots für Mädchen unter 14 Jahren",
+  "type": {
+   "value": "SELBSTAENDIGER_ANTRAG",
+   "text": "Selbstständiger Antrag von Abgeordneten (§ 21 GeoLT)"
+  },
+  "uuid": "1895d893-1bea-4dc9-81ff-8190da475dc0"
+ },
+ {
+  "ez": 592,
+  "fraction": "SPÖ",
+  "oz": 1,
+  "status": {
+   "value": "CLOSED",
+   "text": "Abgeschlossen"
+  },
+  "subject": "Investitionspaket für klimafitte steirische Berufsschulen – Sicherstellung der Fachkräfteausbildung für den Standort Steiermark",
+  "type": {
+   "value": "SELBSTAENDIGER_ANTRAG",
+   "text": "Selbstständiger Antrag von Abgeordneten (§ 21 GeoLT)"
+  },
+  "uuid": "47c0a52f-d963-4c68-8477-6d673f875f21"
+ },
+ {
+  "ez": 591,
+  "fraction": "NEOS",
+  "oz": 1,
+  "status": {
+   "value": "CLOSED",
+   "text": "Abgeschlossen"
+  },
+  "subject": "Mental-Health-Angebote in Schulen stärken!",
+  "type": {
+   "value": "SELBSTAENDIGER_ANTRAG",
+   "text": "Selbstständiger Antrag von Abgeordneten (§ 21 GeoLT)"
+  },
+  "uuid": "2c72110b-1a8a-4aa7-a4e3-91f8516fbfe4"
+ },
+ {
+  "ez": 590,
+  "fraction": "NEOS",
+  "oz": 1,
+  "status": {
+   "value": "CLOSED",
+   "text": "Abgeschlossen"
+  },
+  "subject": "CO₂-Wächter in allen Bildungseinrichtungen!",
+  "type": {
+   "value": "SELBSTAENDIGER_ANTRAG",
+   "text": "Selbstständiger Antrag von Abgeordneten (§ 21 GeoLT)"
+  },
+  "uuid": "d2ae16ec-b36d-4014-9f2e-d8e1d87362f4"
+ },
+ {
+  "ez": 589,
+  "fraction": "NEOS",
+  "oz": 1,
+  "status": {
+   "value": "CLOSED",
+   "text": "Abgeschlossen"
+  },
+  "subject": "Engpässe im Gesundheitssystem rufen nach Reformen!",
+  "type": {
+   "value": "SELBSTAENDIGER_ANTRAG",
+   "text": "Selbstständiger Antrag von Abgeordneten (§ 21 GeoLT)"
+  },
+  "uuid": "eadbeedc-d333-4e2e-84ec-95e720244aa0"
+ },
+ {
+  "ez": 588,
+  "fraction": "NEOS",
+  "oz": 1,
+  "status": {
+   "value": "CLOSED",
+   "text": "Abgeschlossen"
+  },
+  "subject": "Jährliche Indexierung der Klub- und Parteienförderung aussetzen!",
+  "type": {
+   "value": "SELBSTAENDIGER_ANTRAG",
+   "text": "Selbstständiger Antrag von Abgeordneten (§ 21 GeoLT)"
+  },
+  "uuid": "6ec06356-14ae-4a47-bd6e-80aae800a302"
+ },
+ {
+  "ez": 587,
+  "fraction": "SPÖ",
+  "oz": 1,
+  "status": {
+   "value": "CLOSED",
+   "text": "Abgeschlossen"
+  },
+  "subject": "Erfolgsprojekt „Community Nursing“ nicht sterben lassen",
+  "type": {
+   "value": "SELBSTAENDIGER_ANTRAG",
+   "text": "Selbstständiger Antrag von Abgeordneten (§ 21 GeoLT)"
+  },
+  "uuid": "d40ff216-a32b-4e2f-ae53-774e1171cf70"
+ },
+ {
+  "ez": 586,
+  "fraction": "SPÖ",
+  "oz": 1,
+  "status": {
+   "value": "CLOSED",
+   "text": "Abgeschlossen"
+  },
+  "subject": "Für Budgettransparenz und Planbarkeit im Kulturbudget 2025 sorgen",
+  "type": {
+   "value": "SELBSTAENDIGER_ANTRAG",
+   "text": "Selbstständiger Antrag von Abgeordneten (§ 21 GeoLT)"
+  },
+  "uuid": "ac59728e-3470-4101-9ef8-eda8cc7f9614"
+ },
+ {
+  "ez": 584,
+  "fraction": "Grüne",
+  "oz": 1,
+  "status": {
+   "value": "CLOSED",
+   "text": "Abgeschlossen"
+  },
+  "subject": "Weil jedes Kind zählt: Schluss mit der Zwei-Klassen-Versorgung für Schüler:innen mit Sehbehinderung",
+  "type": {
+   "value": "SELBSTAENDIGER_ANTRAG",
+   "text": "Selbstständiger Antrag von Abgeordneten (§ 21 GeoLT)"
+  },
+  "uuid": "12261693-903f-4c57-b990-b1fd36b3b7fe"
+ },
+ {
+  "ez": 583,
+  "fraction": "Grüne",
+  "oz": 1,
+  "status": {
+   "value": "CLOSED",
+   "text": "Abgeschlossen"
+  },
+  "subject": "Kostenwahrheit im Verkehr - LKW Maut auf Landes- und Gemeindestrassen endlich umsetzen",
+  "type": {
+   "value": "SELBSTAENDIGER_ANTRAG",
+   "text": "Selbstständiger Antrag von Abgeordneten (§ 21 GeoLT)"
+  },
+  "uuid": "68ee122c-a03d-48b8-b1fa-91038b2e5340"
+ },
+ {
+  "ez": 582,
+  "fraction": "Grüne",
+  "oz": 1,
+  "status": {
+   "value": "CLOSED",
+   "text": "Abgeschlossen"
+  },
+  "subject": "Der Biber als Renaturierer! Arten- und Lebensraumschutz statt Symbolpolitik zum Schaden unseres Lebensraumes",
+  "type": {
+   "value": "SELBSTAENDIGER_ANTRAG",
+   "text": "Selbstständiger Antrag von Abgeordneten (§ 21 GeoLT)"
+  },
+  "uuid": "3310661f-0084-400d-9469-d2e725f2ea4e"
+ },
+ {
+  "ez": 581,
+  "fraction": "Grüne",
+  "oz": 1,
+  "status": {
+   "value": "CLOSED",
+   "text": "Abgeschlossen"
+  },
+  "subject": "Neuer Armutsbericht als Grundlage für evidenzbasierte Sozialpolitik",
+  "type": {
+   "value": "SELBSTAENDIGER_ANTRAG",
+   "text": "Selbstständiger Antrag von Abgeordneten (§ 21 GeoLT)"
+  },
+  "uuid": "df2cf14a-f558-4968-b56f-9cb7136903da"
+ },
+ {
+  "ez": 580,
+  "fraction": "SPÖ",
+  "oz": 1,
+  "status": {
+   "value": "CLOSED",
+   "text": "Abgeschlossen"
+  },
+  "subject": "Die Zukunft der Steiermark sichern: Mit Fachkräfteausbildung, digitaler Transformation und künstliche Intelligenz gegen Arbeitslosigkeit und Standortverluste",
+  "type": {
+   "value": "SELBSTAENDIGER_ANTRAG",
+   "text": "Selbstständiger Antrag von Abgeordneten (§ 21 GeoLT)"
+  },
+  "uuid": "83f39c3c-33e0-4af0-ad7e-e638a787a566"
+ },
+ {
+  "ez": 579,
+  "fraction": "SPÖ",
+  "oz": 1,
+  "status": {
+   "value": "CLOSED",
+   "text": "Abgeschlossen"
+  },
+  "subject": "Soziales Netz in der Steiermark absichern – soziale Betriebe unterstützen ",
+  "type": {
+   "value": "SELBSTAENDIGER_ANTRAG",
+   "text": "Selbstständiger Antrag von Abgeordneten (§ 21 GeoLT)"
+  },
+  "uuid": "23773463-9e63-411b-83d5-96b63034afa0"
+ },
+ {
+  "ez": 578,
+  "fraction": "SPÖ",
+  "oz": 1,
+  "status": {
+   "value": "CLOSED",
+   "text": "Abgeschlossen"
+  },
+  "subject": "Grundsatz Mobil vor Stationär endlich auch finanziell umsetzen",
+  "type": {
+   "value": "SELBSTAENDIGER_ANTRAG",
+   "text": "Selbstständiger Antrag von Abgeordneten (§ 21 GeoLT)"
+  },
+  "uuid": "2517148b-34ee-4d4f-a153-2667de5d88f6"
+ },
+ {
+  "ez": 577,
+  "fraction": "SPÖ",
+  "oz": 1,
+  "status": {
+   "value": "CLOSED",
+   "text": "Abgeschlossen"
+  },
+  "subject": "KI Kompetenzen in unseren Bildungseinrichtungen ausbauen",
+  "type": {
+   "value": "SELBSTAENDIGER_ANTRAG",
+   "text": "Selbstständiger Antrag von Abgeordneten (§ 21 GeoLT)"
+  },
+  "uuid": "5dc7e99f-09e7-45d5-ba91-d62f0c417cca"
+ },
+ {
+  "ez": 576,
+  "fraction": "SPÖ",
+  "oz": 1,
+  "status": {
+   "value": "ASSIGNED_MEETING",
+   "text": "Sitzung zugeordnet"
+  },
+  "subject": "Industriestandort Steiermark bei der Energiewende unterstützen",
+  "type": {
+   "value": "SELBSTAENDIGER_ANTRAG",
+   "text": "Selbstständiger Antrag von Abgeordneten (§ 21 GeoLT)"
+  },
+  "uuid": "40b9a268-eb71-45b3-a485-9b418aa029c2"
+ },
+ {
+  "ez": 575,
+  "fraction": "SPÖ",
+  "oz": 1,
+  "status": {
+   "value": "CLOSED",
+   "text": "Abgeschlossen"
+  },
+  "subject": "Standortabgabe für erneuerbare Energieprojekte",
+  "type": {
+   "value": "SELBSTAENDIGER_ANTRAG",
+   "text": "Selbstständiger Antrag von Abgeordneten (§ 21 GeoLT)"
+  },
+  "uuid": "f48203a8-350d-477c-93ef-14ac0b82cd7f"
+ },
+ {
+  "ez": 574,
+  "fraction": "SPÖ",
+  "oz": 1,
+  "status": {
+   "value": "CLOSED",
+   "text": "Abgeschlossen"
+  },
+  "subject": "Zukunftssicherung für den steirischen Spitzenfußball – Errichtung einer modernen Fußballarena in Graz",
+  "type": {
+   "value": "SELBSTAENDIGER_ANTRAG",
+   "text": "Selbstständiger Antrag von Abgeordneten (§ 21 GeoLT)"
+  },
+  "uuid": "37d2d48b-93e2-4470-8093-d46562b89a7e"
+ },
+ {
+  "ez": 573,
+  "fraction": "SPÖ",
+  "oz": 1,
+  "status": {
+   "value": "CLOSED",
+   "text": "Abgeschlossen"
+  },
+  "subject": "Schaffung von Rahmenbedingungen zur vereinfachten ÖBFA-Finanzierung für Städte und Gemeinden ",
+  "type": {
+   "value": "SELBSTAENDIGER_ANTRAG",
+   "text": "Selbstständiger Antrag von Abgeordneten (§ 21 GeoLT)"
+  },
+  "uuid": "680dadd1-287c-4658-ba58-ed3ea1818680"
+ },
+ {
+  "ez": 572,
+  "fraction": "SPÖ",
+  "oz": 1,
+  "status": {
+   "value": "CLOSED",
+   "text": "Abgeschlossen"
+  },
+  "subject": "Mehr Spielraum für Investitionen  - Investitionen in die Daseinsvorsorge aus der Maastricht-Defizitberechnung herausnehmen",
+  "type": {
+   "value": "SELBSTAENDIGER_ANTRAG",
+   "text": "Selbstständiger Antrag von Abgeordneten (§ 21 GeoLT)"
+  },
+  "uuid": "f4e4e95a-9e05-45ac-b9ac-d1861baf67fb"
+ },
+ {
+  "ez": 571,
+  "fraction": "SPÖ",
+  "oz": 1,
+  "status": {
+   "value": "CLOSED",
+   "text": "Abgeschlossen"
+  },
+  "subject": "Investitionen in die steirischen Feuerwehren sind Investitionen in die Sicherheit der Steirer:innen",
+  "type": {
+   "value": "SELBSTAENDIGER_ANTRAG",
+   "text": "Selbstständiger Antrag von Abgeordneten (§ 21 GeoLT)"
+  },
+  "uuid": "bebf0ca1-1239-4475-8fe2-6d71238f8fc1"
+ },
+ {
+  "ez": 542,
+  "fraction": "Grüne",
+  "oz": 1,
+  "status": {
+   "value": "CLOSED",
+   "text": "Abgeschlossen"
+  },
+  "subject": " Trinkwasser schützen - steirische Wasserversorgung stärken!",
+  "type": {
+   "value": "SELBSTAENDIGER_ANTRAG",
+   "text": "Selbstständiger Antrag von Abgeordneten (§ 21 GeoLT)"
+  },
+  "uuid": "0fceb11e-b4a2-4cbe-afc8-d540fa053346"
+ },
+ {
+  "ez": 541,
+  "fraction": "Grüne",
+  "oz": 1,
+  "status": {
+   "value": "CLOSED",
+   "text": "Abgeschlossen"
+  },
+  "subject": "Aufsichtsrechte des Landes bei ausgegliederten Einheiten der Gemeinden stärken",
+  "type": {
+   "value": "SELBSTAENDIGER_ANTRAG",
+   "text": "Selbstständiger Antrag von Abgeordneten (§ 21 GeoLT)"
+  },
+  "uuid": "fce12f7e-0df4-45ae-ac7e-e0753d544e7b"
+ },
+ {
+  "ez": 535,
+  "fraction": "FPÖ",
+  "oz": 1,
+  "status": {
+   "value": "CLOSED",
+   "text": "Abgeschlossen"
+  },
+  "subject": "Gesetz vom ….., mit dem die Geschäftsordnung des Landtages Steiermark 2005 geändert wird",
+  "type": {
+   "value": "SELBSTAENDIGER_ANTRAG",
+   "text": "Selbstständiger Antrag von Abgeordneten (§ 21 GeoLT)"
+  },
+  "uuid": "3b33a319-1d71-4af4-ab54-a438d4e331b6"
+ },
+ {
+  "ez": 532,
+  "fraction": "NEOS",
+  "oz": 1,
+  "status": {
+   "value": "CLOSED",
+   "text": "Abgeschlossen"
+  },
+  "subject": "Bestpreisgarantie statt Tarifdschungel: Machen wir unsere steirischen Öffi-Apps zukunftsfit!",
+  "type": {
+   "value": "SELBSTAENDIGER_ANTRAG",
+   "text": "Selbstständiger Antrag von Abgeordneten (§ 21 GeoLT)"
+  },
+  "uuid": "68421806-4fa3-4b2e-948a-1ce1c2b678cf"
+ },
+ {
+  "ez": 531,
+  "fraction": "SPÖ",
+  "oz": 1,
+  "status": {
+   "value": "CLOSED",
+   "text": "Abgeschlossen"
+  },
+  "subject": "Dienstfahrradleasing für Landesbedienstete",
+  "type": {
+   "value": "SELBSTAENDIGER_ANTRAG",
+   "text": "Selbstständiger Antrag von Abgeordneten (§ 21 GeoLT)"
+  },
+  "uuid": "2abfcc38-ddca-4473-9075-6606d456c1d3"
+ },
+ {
+  "ez": 530,
+  "fraction": "Grüne",
+  "oz": 1,
+  "status": {
+   "value": "CLOSED",
+   "text": "Abgeschlossen"
+  },
+  "subject": "Würdige Erneuerung der Gedenkstätte für die Opfer der NS-Euthanasie am Standort LKH II Graz-Süd",
+  "type": {
+   "value": "SELBSTAENDIGER_ANTRAG",
+   "text": "Selbstständiger Antrag von Abgeordneten (§ 21 GeoLT)"
+  },
+  "uuid": "d8bd03e0-2ad6-4033-ad39-1363332fbdce"
+ },
+ {
+  "ez": 529,
+  "fraction": "Grüne",
+  "oz": 1,
+  "status": {
+   "value": "CLOSED",
+   "text": "Abgeschlossen"
+  },
+  "subject": "Kinderarmut bekämpfen – Keine Streichung der Valorisierung der Familienleistungen!",
+  "type": {
+   "value": "SELBSTAENDIGER_ANTRAG",
+   "text": "Selbstständiger Antrag von Abgeordneten (§ 21 GeoLT)"
+  },
+  "uuid": "1672a54d-d372-498a-a4fd-1d85c7fe2f52"
+ },
+ {
+  "ez": 528,
+  "fraction": "SPÖ",
+  "oz": 1,
+  "status": {
+   "value": "CLOSED",
+   "text": "Abgeschlossen"
+  },
+  "subject": "Einführung eines Öffi-Gäste-Tickets",
+  "type": {
+   "value": "SELBSTAENDIGER_ANTRAG",
+   "text": "Selbstständiger Antrag von Abgeordneten (§ 21 GeoLT)"
+  },
+  "uuid": "0394019a-6972-4e33-9d54-466cd929cf12"
+ },
+ {
+  "ez": 527,
+  "fraction": "SPÖ",
+  "oz": 1,
+  "status": {
+   "value": "ASSIGNED_MEETING",
+   "text": "Sitzung zugeordnet"
+  },
+  "subject": "Faire Verteilung der Sozial- und Pflegefinanzierung sicherstellen",
+  "type": {
+   "value": "SELBSTAENDIGER_ANTRAG",
+   "text": "Selbstständiger Antrag von Abgeordneten (§ 21 GeoLT)"
+  },
+  "uuid": "3ca9908b-8178-4667-8c70-2e1f67f0a121"
+ },
+ {
+  "ez": 516,
+  "fraction": "SPÖ",
+  "oz": 1,
+  "status": {
+   "value": "CLOSED",
+   "text": "Abgeschlossen"
+  },
+  "subject": "Pendler:innenbeihilfe des Landes um Klima-Ticket erweitern",
+  "type": {
+   "value": "SELBSTAENDIGER_ANTRAG",
+   "text": "Selbstständiger Antrag von Abgeordneten (§ 21 GeoLT)"
+  },
+  "uuid": "1e29eaf0-1280-4923-8b18-2d5ab04fc5dc"
+ },
+ {
+  "ez": 515,
+  "fraction": "KPÖ",
+  "oz": 1,
+  "status": {
+   "value": "CLOSED",
+   "text": "Abgeschlossen"
+  },
+  "subject": "Heizkostenzuschuss und Kautionsfonds - Einschleifregelung bei Einkommensgrenzen",
+  "type": {
+   "value": "SELBSTAENDIGER_ANTRAG",
+   "text": "Selbstständiger Antrag von Abgeordneten (§ 21 GeoLT)"
+  },
+  "uuid": "e44b8b88-354d-43e0-b4b5-fd328a8abe43"
+ },
+ {
+  "ez": 514,
+  "fraction": "KPÖ",
+  "oz": 1,
+  "status": {
+   "value": "CLOSED",
+   "text": "Abgeschlossen"
+  },
+  "subject": "Steirischer Kautionsfonds: Erhöhung des Höchstbetrags und der Einkommensgrenzen",
+  "type": {
+   "value": "SELBSTAENDIGER_ANTRAG",
+   "text": "Selbstständiger Antrag von Abgeordneten (§ 21 GeoLT)"
+  },
+  "uuid": "d99b656a-14d8-4a26-936d-b584cc98da08"
+ },
+ {
+  "ez": 508,
+  "fraction": "Grüne",
+  "oz": 1,
+  "status": {
+   "value": "CLOSED",
+   "text": "Abgeschlossen"
+  },
+  "subject": "Für unsere Städte und Gemeinden: Grundsteuer an reale Vermögenswerte anpassen",
+  "type": {
+   "value": "SELBSTAENDIGER_ANTRAG",
+   "text": "Selbstständiger Antrag von Abgeordneten (§ 21 GeoLT)"
+  },
+  "uuid": "9cc3a4cb-bb2a-4e65-b9cb-ef045d9d81a4"
+ },
+ {
+  "ez": 502,
+  "fraction": "KPÖ",
+  "oz": 1,
+  "status": {
+   "value": "CLOSED",
+   "text": "Abgeschlossen"
+  },
+  "subject": "Gemeinde-Bedarfszuweisungsmittel gesetzeskonform nur an Gemeinden und Gemeindeverbände auszahlen",
+  "type": {
+   "value": "SELBSTAENDIGER_ANTRAG",
+   "text": "Selbstständiger Antrag von Abgeordneten (§ 21 GeoLT)"
+  },
+  "uuid": "e5e89ab1-9cf8-466a-b45e-8a17facce287"
+ },
+ {
+  "ez": 483,
+  "fraction": "ÖVP",
+  "oz": 1,
+  "status": {
+   "value": "CLOSED",
+   "text": "Abgeschlossen"
+  },
+  "subject": "Etablierung einer strategischen Standortpartnerschaft in der Steiermark",
+  "type": {
+   "value": "SELBSTAENDIGER_ANTRAG",
+   "text": "Selbstständiger Antrag von Abgeordneten (§ 21 GeoLT)"
+  },
+  "uuid": "369e8eec-20ae-45a1-bde8-51bd7bc2db54"
+ },
+ {
+  "ez": 481,
+  "fraction": "KPÖ",
+  "oz": 1,
+  "status": {
+   "value": "CLOSED",
+   "text": "Abgeschlossen"
+  },
+  "subject": "Korruption als Einleitungshindernis eines Privatkonkurses",
+  "type": {
+   "value": "SELBSTAENDIGER_ANTRAG",
+   "text": "Selbstständiger Antrag von Abgeordneten (§ 21 GeoLT)"
+  },
+  "uuid": "1a81e7c5-6a10-4c15-8e40-c27a672374ef"
+ },
+ {
+  "ez": 480,
+  "fraction": "NEOS",
+  "oz": 1,
+  "status": {
+   "value": "CLOSED",
+   "text": "Abgeschlossen"
+  },
+  "subject": "Die Murtalbahn endlich vom Abstellgleis holen",
+  "type": {
+   "value": "SELBSTAENDIGER_ANTRAG",
+   "text": "Selbstständiger Antrag von Abgeordneten (§ 21 GeoLT)"
+  },
+  "uuid": "6b71a0c3-d5f3-4c80-8aeb-0b601eb05b49"
+ },
+ {
+  "ez": 479,
+  "fraction": "NEOS",
+  "oz": 1,
+  "status": {
+   "value": "CLOSED",
+   "text": "Abgeschlossen"
+  },
+  "subject": "Schluss mit dem Versteckspiel - Wartelisten des Kinderportals offenlegen!",
+  "type": {
+   "value": "SELBSTAENDIGER_ANTRAG",
+   "text": "Selbstständiger Antrag von Abgeordneten (§ 21 GeoLT)"
+  },
+  "uuid": "8059daf9-0ea1-4b5d-a281-a83a6154f914"
+ },
+ {
+  "ez": 477,
+  "fraction": "SPÖ",
+  "oz": 1,
+  "status": {
+   "value": "CLOSED",
+   "text": "Abgeschlossen"
+  },
+  "subject": "Landesregierung muss rasch handeln: Wirtschaftsstandort Steiermark ist gefährdet",
+  "type": {
+   "value": "SELBSTAENDIGER_ANTRAG",
+   "text": "Selbstständiger Antrag von Abgeordneten (§ 21 GeoLT)"
+  },
+  "uuid": "3b81a5db-5c21-4165-9cf4-37af57f9d657"
+ },
+ {
+  "ez": 476,
+  "fraction": "SPÖ",
+  "oz": 1,
+  "status": {
+   "value": "CLOSED",
+   "text": "Abgeschlossen"
+  },
+  "subject": "Mehr Transparenz im Beteiligungsbericht umsetzen",
+  "type": {
+   "value": "SELBSTAENDIGER_ANTRAG",
+   "text": "Selbstständiger Antrag von Abgeordneten (§ 21 GeoLT)"
+  },
+  "uuid": "d0ff6312-325c-491f-84c6-419a86977926"
+ },
+ {
+  "ez": 475,
+  "fraction": "SPÖ",
+  "oz": 1,
+  "status": {
+   "value": "CLOSED",
+   "text": "Abgeschlossen"
+  },
+  "subject": "Ausbau von elementaren Bildungseinrichtungen forcieren",
+  "type": {
+   "value": "SELBSTAENDIGER_ANTRAG",
+   "text": "Selbstständiger Antrag von Abgeordneten (§ 21 GeoLT)"
+  },
+  "uuid": "51d8d6b7-e176-4482-86b5-fb92bd08e590"
+ },
+ {
+  "ez": 474,
+  "fraction": "SPÖ",
+  "oz": 1,
+  "status": {
+   "value": "CLOSED",
+   "text": "Abgeschlossen"
+  },
+  "subject": "Das Förderwesen im Sinne einer nachhaltigen Standortpolitik zuverlässig und planbar gestalten",
+  "type": {
+   "value": "SELBSTAENDIGER_ANTRAG",
+   "text": "Selbstständiger Antrag von Abgeordneten (§ 21 GeoLT)"
+  },
+  "uuid": "02641725-b515-42cd-a1f2-2e55c8634e73"
+ },
+ {
+  "ez": 473,
+  "fraction": "SPÖ",
+  "oz": 1,
+  "status": {
+   "value": "CLOSED",
+   "text": "Abgeschlossen"
+  },
+  "subject": "Lehrausbildung stärken – Fachkräfte von morgen ausbilden",
+  "type": {
+   "value": "SELBSTAENDIGER_ANTRAG",
+   "text": "Selbstständiger Antrag von Abgeordneten (§ 21 GeoLT)"
+  },
+  "uuid": "adbb1a04-2f75-4ca7-b894-53c74606f640"
+ },
+ {
+  "ez": 472,
+  "fraction": "Grüne",
+  "oz": 1,
+  "status": {
+   "value": "ASSIGNED_MEETING",
+   "text": "Sitzung zugeordnet"
+  },
+  "subject": "Wahl und Abwahl von Präsidentinnen und Präsidenten des Landtages",
+  "type": {
+   "value": "SELBSTAENDIGER_ANTRAG",
+   "text": "Selbstständiger Antrag von Abgeordneten (§ 21 GeoLT)"
+  },
+  "uuid": "4a972627-2019-4636-b4f6-2be6f7273831"
+ },
+ {
+  "ez": 471,
+  "fraction": "Grüne",
+  "oz": 1,
+  "status": {
+   "value": "CLOSED",
+   "text": "Abgeschlossen"
+  },
+  "subject": "Umsetzung von Gender Budgeting vorantreiben",
+  "type": {
+   "value": "SELBSTAENDIGER_ANTRAG",
+   "text": "Selbstständiger Antrag von Abgeordneten (§ 21 GeoLT)"
+  },
+  "uuid": "e6bdf205-27e8-4b3a-99aa-a8614f6f7152"
+ },
+ {
+  "ez": 470,
+  "fraction": "Grüne",
+  "oz": 1,
+  "status": {
+   "value": "CLOSED",
+   "text": "Abgeschlossen"
+  },
+  "subject": "Gleichstellung in Aufsichtsräten von landesnahen Betrieben bis 2029",
+  "type": {
+   "value": "SELBSTAENDIGER_ANTRAG",
+   "text": "Selbstständiger Antrag von Abgeordneten (§ 21 GeoLT)"
+  },
+  "uuid": "e0098dbe-1345-4348-96b0-87a0c6eb30ed"
+ },
+ {
+  "ez": 469,
+  "fraction": "Grüne",
+  "oz": 1,
+  "status": {
+   "value": "CLOSED",
+   "text": "Abgeschlossen"
+  },
+  "subject": "Stärkung der Regionalentwicklung in der Steiermark: Prüfung der Wirtschaftlichkeit, Sparsamkeit und Zweckmäßigkeit der Strukturen der\nsteirischen Regionalentwicklung",
+  "type": {
+   "value": "SELBSTAENDIGER_ANTRAG",
+   "text": "Selbstständiger Antrag von Abgeordneten (§ 21 GeoLT)"
+  },
+  "uuid": "170671cd-f12e-44d7-876e-948f1de4304a"
+ },
+ {
+  "ez": 468,
+  "fraction": "Grüne",
+  "oz": 1,
+  "status": {
+   "value": "CLOSED",
+   "text": "Abgeschlossen"
+  },
+  "subject": "Kampf den Industrieruinen - Leerstände nützen oder rückbauen",
+  "type": {
+   "value": "SELBSTAENDIGER_ANTRAG",
+   "text": "Selbstständiger Antrag von Abgeordneten (§ 21 GeoLT)"
+  },
+  "uuid": "00190dd4-3233-4871-8a89-aebe50a3bbef"
+ },
+ {
+  "ez": 465,
+  "fraction": "KPÖ",
+  "oz": 1,
+  "status": {
+   "value": "CLOSED",
+   "text": "Abgeschlossen"
+  },
+  "subject": "Wohnungsgrundreinigung als Vorleistung für die Hauskrankenpflege ",
+  "type": {
+   "value": "SELBSTAENDIGER_ANTRAG",
+   "text": "Selbstständiger Antrag von Abgeordneten (§ 21 GeoLT)"
+  },
+  "uuid": "c7d22bd6-3e29-44e6-a45c-a0c756e8eb87"
+ },
+ {
+  "ez": 464,
+  "fraction": "KPÖ",
+  "oz": 1,
+  "status": {
+   "value": "CLOSED",
+   "text": "Abgeschlossen"
+  },
+  "subject": "Übernahme der Wohn- und Betriebskosten für die Dauer der Kurzzeitpflege",
+  "type": {
+   "value": "SELBSTAENDIGER_ANTRAG",
+   "text": "Selbstständiger Antrag von Abgeordneten (§ 21 GeoLT)"
+  },
+  "uuid": "3ced4803-9a8f-4e43-92a3-1c8177aa0b52"
+ },
+ {
+  "ez": 454,
+  "fraction": "KPÖ",
+  "oz": 1,
+  "status": {
+   "value": "CLOSED",
+   "text": "Abgeschlossen"
+  },
+  "subject": "Erhebung von Daten zu Altersdiskriminierung",
+  "type": {
+   "value": "SELBSTAENDIGER_ANTRAG",
+   "text": "Selbstständiger Antrag von Abgeordneten (§ 21 GeoLT)"
+  },
+  "uuid": "a96fc072-be73-428a-81b6-b2d113a0449d"
+ },
+ {
+  "ez": 451,
+  "fraction": "KPÖ",
+  "oz": 1,
+  "status": {
+   "value": "CLOSED",
+   "text": "Abgeschlossen"
+  },
+  "subject": "Versorgung von Menschen mit post-akuten Infektionssyndromen (PAIS) und ME/CFS in der Steiermark",
+  "type": {
+   "value": "SELBSTAENDIGER_ANTRAG",
+   "text": "Selbstständiger Antrag von Abgeordneten (§ 21 GeoLT)"
+  },
+  "uuid": "cd9238e7-1ab5-4c93-88c3-be38033ee49c"
+ },
+ {
+  "ez": 446,
+  "fraction": "KPÖ",
+  "oz": 1,
+  "status": {
+   "value": "CLOSED",
+   "text": "Abgeschlossen"
+  },
+  "subject": "Gleichstellung als gemeinschaftliche Aufgabe",
+  "type": {
+   "value": "SELBSTAENDIGER_ANTRAG",
+   "text": "Selbstständiger Antrag von Abgeordneten (§ 21 GeoLT)"
+  },
+  "uuid": "df0f2369-fefe-4d66-8ac9-13a7a9d89289"
+ },
+ {
+  "ez": 437,
+  "fraction": "SPÖ",
+  "oz": 1,
+  "status": {
+   "value": "CLOSED",
+   "text": "Abgeschlossen"
+  },
+  "subject": "Verpflichtende Sprachstandfeststellung für Kinder ab 3 Jahren",
+  "type": {
+   "value": "SELBSTAENDIGER_ANTRAG",
+   "text": "Selbstständiger Antrag von Abgeordneten (§ 21 GeoLT)"
+  },
+  "uuid": "40dda6f6-a491-45cd-ab78-0774def75912"
+ },
+ {
+  "ez": 440,
+  "fraction": "KPÖ",
+  "oz": 1,
+  "status": {
+   "value": "CLOSED",
+   "text": "Abgeschlossen"
+  },
+  "subject": "Landes-Aushilfspersonal für elementarpädagogische Einrichtungen",
+  "type": {
+   "value": "SELBSTAENDIGER_ANTRAG",
+   "text": "Selbstständiger Antrag von Abgeordneten (§ 21 GeoLT)"
+  },
+  "uuid": "fa559fcd-d0e5-49cc-9805-e19d5d1ccb9a"
+ },
+ {
+  "ez": 439,
+  "fraction": "KPÖ",
+  "oz": 1,
+  "status": {
+   "value": "CLOSED",
+   "text": "Abgeschlossen"
+  },
+  "subject": "Echte Entlastung - Anpassung der steirischen Pendler:innenbeihilfe",
+  "type": {
+   "value": "SELBSTAENDIGER_ANTRAG",
+   "text": "Selbstständiger Antrag von Abgeordneten (§ 21 GeoLT)"
+  },
+  "uuid": "e85e5b3d-e32f-4115-a4c6-b988def6c7d6"
+ },
+ {
+  "ez": 438,
+  "fraction": "KPÖ",
+  "oz": 1,
+  "status": {
+   "value": "CLOSED",
+   "text": "Abgeschlossen"
+  },
+  "subject": "Transparenz bei Bedarfszuweisungen",
+  "type": {
+   "value": "SELBSTAENDIGER_ANTRAG",
+   "text": "Selbstständiger Antrag von Abgeordneten (§ 21 GeoLT)"
+  },
+  "uuid": "c4544f8a-f017-470a-a3bf-9ba8b73017f3"
+ },
+ {
+  "ez": 435,
+  "fraction": "KPÖ",
+  "oz": 1,
+  "status": {
+   "value": "CLOSED",
+   "text": "Abgeschlossen"
+  },
+  "subject": "Senecura Pflegeheime - Gewinnorientierte Pflege beenden!",
+  "type": {
+   "value": "SELBSTAENDIGER_ANTRAG",
+   "text": "Selbstständiger Antrag von Abgeordneten (§ 21 GeoLT)"
+  },
+  "uuid": "44cc4ecf-8e40-41df-8102-8c2d25060ddf"
+ },
+ {
+  "ez": 433,
+  "fraction": "Grüne",
+  "oz": 1,
+  "status": {
+   "value": "CLOSED",
+   "text": "Abgeschlossen"
+  },
+  "subject": "Bekenntnis des Landes Steiermark zum Schutz und zu den Rechten von LGBTIQ+-Personen",
+  "type": {
+   "value": "SELBSTAENDIGER_ANTRAG",
+   "text": "Selbstständiger Antrag von Abgeordneten (§ 21 GeoLT)"
+  },
+  "uuid": "434ff342-842c-4de9-9260-42ecf208c1c1"
+ },
+ {
+  "ez": 431,
+  "fraction": "SPÖ",
+  "oz": 1,
+  "status": {
+   "value": "CLOSED",
+   "text": "Abgeschlossen"
+  },
+  "subject": "Die Lebensrealität der Steirer:innen verbessern: Forschung, Digitalisierung und Innovation als Schlüssel für eine zukunftsfähige Arbeitswelt",
+  "type": {
+   "value": "SELBSTAENDIGER_ANTRAG",
+   "text": "Selbstständiger Antrag von Abgeordneten (§ 21 GeoLT)"
+  },
+  "uuid": "e8ba370b-2565-40e7-9f56-79612984d645"
+ },
+ {
+  "ez": 414,
+  "fraction": "KPÖ",
+  "oz": 1,
+  "status": {
+   "value": "CLOSED",
+   "text": "Abgeschlossen"
+  },
+  "subject": "Abschaffung von Vollspaltenböden",
+  "type": {
+   "value": "SELBSTAENDIGER_ANTRAG",
+   "text": "Selbstständiger Antrag von Abgeordneten (§ 21 GeoLT)"
+  },
+  "uuid": "89bda314-1c3a-4bb2-87c7-964ba73a06b3"
+ },
+ {
+  "ez": 411,
+  "fraction": "KPÖ",
+  "oz": 1,
+  "status": {
+   "value": "CLOSED",
+   "text": "Abgeschlossen"
+  },
+  "subject": "Sozialcard auch auf Landesebene",
+  "type": {
+   "value": "SELBSTAENDIGER_ANTRAG",
+   "text": "Selbstständiger Antrag von Abgeordneten (§ 21 GeoLT)"
+  },
+  "uuid": "8a9f4637-b326-4049-934f-2af78645cb94"
+ },
+ {
+  "ez": 408,
+  "fraction": "KPÖ",
+  "oz": 1,
+  "status": {
+   "value": "CLOSED",
+   "text": "Abgeschlossen"
+  },
+  "subject": "Versorgung von Patientinnen und Patienten mit Traumafolgenstörungen in der Steiermark",
+  "type": {
+   "value": "SELBSTAENDIGER_ANTRAG",
+   "text": "Selbstständiger Antrag von Abgeordneten (§ 21 GeoLT)"
+  },
+  "uuid": "929042d4-e828-4d9d-8e5a-22a2aea53b7d"
+ },
+ {
+  "ez": 400,
+  "fraction": "Grüne",
+  "oz": 1,
+  "status": {
+   "value": "ASSIGNED_MEETING",
+   "text": "Sitzung zugeordnet"
+  },
+  "subject": "Strompreise senken und leistbare Stromerzeugung forcieren!",
+  "type": {
+   "value": "SELBSTAENDIGER_ANTRAG",
+   "text": "Selbstständiger Antrag von Abgeordneten (§ 21 GeoLT)"
+  },
+  "uuid": "17264e0b-5933-4d8c-a368-cb69235249df"
+ },
+ {
+  "ez": 399,
+  "fraction": "KPÖ",
+  "oz": 1,
+  "status": {
+   "value": "ASSIGNED_MEETING",
+   "text": "Sitzung zugeordnet"
+  },
+  "subject": "Marktversagen bei der Stromversorgung – „Strompool Austria“ umsetzen",
+  "type": {
+   "value": "SELBSTAENDIGER_ANTRAG",
+   "text": "Selbstständiger Antrag von Abgeordneten (§ 21 GeoLT)"
+  },
+  "uuid": "3dfefbb6-03e7-4b5b-9a57-2847d73eff8d"
+ },
+ {
+  "ez": 398,
+  "fraction": "KPÖ",
+  "oz": 1,
+  "status": {
+   "value": "CLOSED",
+   "text": "Abgeschlossen"
+  },
+  "subject": "Bundesweites Berufsgesetz für Soziale Arbeit",
+  "type": {
+   "value": "SELBSTAENDIGER_ANTRAG",
+   "text": "Selbstständiger Antrag von Abgeordneten (§ 21 GeoLT)"
+  },
+  "uuid": "03b66882-f99b-4e19-9bdf-484574c68e70"
+ },
+ {
+  "ez": 397,
+  "fraction": "KPÖ",
+  "oz": 1,
+  "status": {
+   "value": "CLOSED",
+   "text": "Abgeschlossen"
+  },
+  "subject": "Höhere Einstufung der Sozialen Arbeit im Landesdienst",
+  "type": {
+   "value": "SELBSTAENDIGER_ANTRAG",
+   "text": "Selbstständiger Antrag von Abgeordneten (§ 21 GeoLT)"
+  },
+  "uuid": "df6ad067-7c52-4d7e-acb6-9ef375bd3249"
+ },
+ {
+  "ez": 396,
+  "fraction": "KPÖ",
+  "oz": 1,
+  "status": {
+   "value": "CLOSED",
+   "text": "Abgeschlossen"
+  },
+  "subject": "Sozial gerechtfertigte Fernwärmepreise",
+  "type": {
+   "value": "SELBSTAENDIGER_ANTRAG",
+   "text": "Selbstständiger Antrag von Abgeordneten (§ 21 GeoLT)"
+  },
+  "uuid": "622cd656-4fa6-4603-b085-b607db5220ee"
+ },
+ {
+  "ez": 395,
+  "fraction": "NEOS",
+  "oz": 1,
+  "status": {
+   "value": "ASSIGNED_MEETING",
+   "text": "Sitzung zugeordnet"
+  },
+  "subject": "Steirerinnen und Steirer endlich entlasten: Landesabgabe sofort abschaffen!",
+  "type": {
+   "value": "SELBSTAENDIGER_ANTRAG",
+   "text": "Selbstständiger Antrag von Abgeordneten (§ 21 GeoLT)"
+  },
+  "uuid": "be01027c-5839-4ea9-91e6-ebfc9229c747"
+ },
+ {
+  "ez": 394,
+  "fraction": "NEOS",
+  "oz": 1,
+  "status": {
+   "value": "CLOSED",
+   "text": "Abgeschlossen"
+  },
+  "subject": "Verwarnen statt hoher Strafen beim Grazer Altstadtschutz!",
+  "type": {
+   "value": "SELBSTAENDIGER_ANTRAG",
+   "text": "Selbstständiger Antrag von Abgeordneten (§ 21 GeoLT)"
+  },
+  "uuid": "07c6f569-b060-4fba-81df-a287a2ad1949"
+ },
+ {
+  "ez": 393,
+  "fraction": "NEOS",
+  "oz": 1,
+  "status": {
+   "value": "CLOSED",
+   "text": "Abgeschlossen"
+  },
+  "subject": "Lehrpersonal entlasten - administratives Unterstützungspersonal an allen steirischen Schulen!",
+  "type": {
+   "value": "SELBSTAENDIGER_ANTRAG",
+   "text": "Selbstständiger Antrag von Abgeordneten (§ 21 GeoLT)"
+  },
+  "uuid": "48749212-6545-4bdc-b532-907bf418cc6c"
+ },
+ {
+  "ez": 392,
+  "fraction": "NEOS",
+  "oz": 1,
+  "status": {
+   "value": "CLOSED",
+   "text": "Abgeschlossen"
+  },
+  "subject": "Synergiepotenziale zwischen Energie Steiermark und Energie Graz nutzen! ",
+  "type": {
+   "value": "SELBSTAENDIGER_ANTRAG",
+   "text": "Selbstständiger Antrag von Abgeordneten (§ 21 GeoLT)"
+  },
+  "uuid": "2f90cc54-9cde-487e-beeb-796bd3feb41f"
+ },
+ {
+  "ez": 391,
+  "fraction": "NEOS",
+  "oz": 1,
+  "status": {
+   "value": "CLOSED",
+   "text": "Abgeschlossen"
+  },
+  "subject": "Digitale Meldestelle gegen überbordende Bürokratie!",
+  "type": {
+   "value": "SELBSTAENDIGER_ANTRAG",
+   "text": "Selbstständiger Antrag von Abgeordneten (§ 21 GeoLT)"
+  },
+  "uuid": "bda17428-6ad2-4f0e-87bd-e0e86d4b0a52"
+ },
+ {
+  "ez": 390,
+  "fraction": "Grüne",
+  "oz": 1,
+  "status": {
+   "value": "CLOSED",
+   "text": "Abgeschlossen"
+  },
+  "subject": "Evaluierung des neuen Streunerkatzen-Kastrationsprojekts: Sicherstellung einer praktikablen Lösung für Tierschutz-NGOs",
+  "type": {
+   "value": "SELBSTAENDIGER_ANTRAG",
+   "text": "Selbstständiger Antrag von Abgeordneten (§ 21 GeoLT)"
+  },
+  "uuid": "0f36f9b0-5194-4566-906a-469b163fd906"
+ },
+ {
+  "ez": 389,
+  "fraction": "Grüne",
+  "oz": 1,
+  "status": {
+   "value": "CLOSED",
+   "text": "Abgeschlossen"
+  },
+  "subject": "Waldbäurinnen und -bauern bei der Anpassung an die Klimakrise unterstützen",
+  "type": {
+   "value": "SELBSTAENDIGER_ANTRAG",
+   "text": "Selbstständiger Antrag von Abgeordneten (§ 21 GeoLT)"
+  },
+  "uuid": "99647a5c-2323-44cd-8393-4a8230966173"
+ },
+ {
+  "ez": 388,
+  "fraction": "Grüne",
+  "oz": 1,
+  "status": {
+   "value": "CLOSED",
+   "text": "Abgeschlossen"
+  },
+  "subject": "Pestizideinsatz und Parkinson – Schutz und Anerkennung für unsere Bäuerinnen und Bauern",
+  "type": {
+   "value": "SELBSTAENDIGER_ANTRAG",
+   "text": "Selbstständiger Antrag von Abgeordneten (§ 21 GeoLT)"
+  },
+  "uuid": "39185dc2-92ff-490b-b90b-7bd8caa9fd61"
+ },
+ {
+  "ez": 387,
+  "fraction": "Grüne",
+  "oz": 1,
+  "status": {
+   "value": "CLOSED",
+   "text": "Abgeschlossen"
+  },
+  "subject": "Flussbaden durch Renaturierung - Eine Chance für Mensch und Natur",
+  "type": {
+   "value": "SELBSTAENDIGER_ANTRAG",
+   "text": "Selbstständiger Antrag von Abgeordneten (§ 21 GeoLT)"
+  },
+  "uuid": "6093f518-0953-4f9b-bce0-438c9037f6ec"
+ },
+ {
+  "ez": 386,
+  "fraction": "Grüne",
+  "oz": 1,
+  "status": {
+   "value": "CLOSED",
+   "text": "Abgeschlossen"
+  },
+  "subject": "Hitzeschutz in Pflegeheimen endlich umsetzen",
+  "type": {
+   "value": "SELBSTAENDIGER_ANTRAG",
+   "text": "Selbstständiger Antrag von Abgeordneten (§ 21 GeoLT)"
+  },
+  "uuid": "8a91993e-7218-4abd-af57-6f11df9a3858"
+ },
+ {
+  "ez": 385,
+  "fraction": "Grüne",
+  "oz": 1,
+  "status": {
+   "value": "CLOSED",
+   "text": "Abgeschlossen"
+  },
+  "subject": "Für einen flächendeckenden Mikro-ÖV in der Steiermark - Mit dem Klimaticket bis zur Haustür",
+  "type": {
+   "value": "SELBSTAENDIGER_ANTRAG",
+   "text": "Selbstständiger Antrag von Abgeordneten (§ 21 GeoLT)"
+  },
+  "uuid": "526bb2ac-08d8-4dd7-a2f7-974f9634eebe"
+ },
+ {
+  "ez": 384,
+  "fraction": "Grüne",
+  "oz": 1,
+  "status": {
+   "value": "CLOSED",
+   "text": "Abgeschlossen"
+  },
+  "subject": "Frauengesundheit stärken - Frauenheilkunde in Primärversorgungszentren fördern",
+  "type": {
+   "value": "SELBSTAENDIGER_ANTRAG",
+   "text": "Selbstständiger Antrag von Abgeordneten (§ 21 GeoLT)"
+  },
+  "uuid": "c8004b23-4458-43c0-aca1-acfafd4a6bb5"
+ },
+ {
+  "ez": 383,
+  "fraction": "Grüne",
+  "oz": 1,
+  "status": {
+   "value": "CLOSED",
+   "text": "Abgeschlossen"
+  },
+  "subject": "Kein Kind zurücklassen – Förderprogramm für kostengünstige Mittagessen in unseren Bildungseinrichtungen etablieren!",
+  "type": {
+   "value": "SELBSTAENDIGER_ANTRAG",
+   "text": "Selbstständiger Antrag von Abgeordneten (§ 21 GeoLT)"
+  },
+  "uuid": "879cf46d-2794-465f-8479-8d46da99813c"
+ },
+ {
+  "ez": 382,
+  "fraction": "SPÖ",
+  "oz": 1,
+  "status": {
+   "value": "CLOSED",
+   "text": "Abgeschlossen"
+  },
+  "subject": "Rasche Umsetzung eines verbundübergreifenden, lückenlosen Klimatickets für die Steiermark und Kärnten ",
+  "type": {
+   "value": "SELBSTAENDIGER_ANTRAG",
+   "text": "Selbstständiger Antrag von Abgeordneten (§ 21 GeoLT)"
+  },
+  "uuid": "731b83f5-7cff-43cd-b4ba-7679589c4430"
+ },
+ {
+  "ez": 381,
+  "fraction": "SPÖ",
+  "oz": 1,
+  "status": {
+   "value": "CLOSED",
+   "text": "Abgeschlossen"
+  },
+  "subject": "Digitale Kompetenzen frühzeitig fördern und stärken",
+  "type": {
+   "value": "SELBSTAENDIGER_ANTRAG",
+   "text": "Selbstständiger Antrag von Abgeordneten (§ 21 GeoLT)"
+  },
+  "uuid": "705dcbca-5f98-4e7b-a322-72f31dedf7d2"
+ },
+ {
+  "ez": 380,
+  "fraction": "SPÖ",
+  "oz": 1,
+  "status": {
+   "value": "CLOSED",
+   "text": "Abgeschlossen"
+  },
+  "subject": "Maßnahmen für mehr Nutztier-Mediziner:innen in der Steiermark",
+  "type": {
+   "value": "SELBSTAENDIGER_ANTRAG",
+   "text": "Selbstständiger Antrag von Abgeordneten (§ 21 GeoLT)"
+  },
+  "uuid": "c9bd993e-9c57-4dc0-921f-b722b775a934"
+ },
+ {
+  "ez": 370,
+  "fraction": "SPÖ",
+  "oz": 1,
+  "status": {
+   "value": "CLOSED",
+   "text": "Abgeschlossen"
+  },
+  "subject": "Ein kulturelles Klima der Offenheit und Vielfalt in der Steiermark weiterhin sicherstellen!",
+  "type": {
+   "value": "SELBSTAENDIGER_ANTRAG",
+   "text": "Selbstständiger Antrag von Abgeordneten (§ 21 GeoLT)"
+  },
+  "uuid": "31869100-d2f8-4d43-8f46-9b02650b29d0"
+ },
+ {
+  "ez": 359,
+  "fraction": "FPÖ",
+  "oz": 1,
+  "status": {
+   "value": "CLOSED",
+   "text": "Abgeschlossen"
+  },
+  "subject": "Abhaltung einer Enquete zum Thema „Energie“",
+  "type": {
+   "value": "SELBSTAENDIGER_ANTRAG",
+   "text": "Selbstständiger Antrag von Abgeordneten (§ 21 GeoLT)"
+  },
+  "uuid": "21b2ba16-3295-4d26-bfd2-23a02a7c293b"
+ },
+ {
+  "ez": 331,
+  "fraction": "SPÖ",
+  "oz": 1,
+  "status": {
+   "value": "CLOSED",
+   "text": "Abgeschlossen"
+  },
+  "subject": "Integrative und soziale Betriebe bei der Vergabe von öffentlichen Aufträgen des Landes stärker berücksichtigen",
+  "type": {
+   "value": "SELBSTAENDIGER_ANTRAG",
+   "text": "Selbstständiger Antrag von Abgeordneten (§ 21 GeoLT)"
+  },
+  "uuid": "49b1c6c7-fd3d-41b6-8bf5-0b3a03074769"
+ },
+ {
+  "ez": 321,
+  "fraction": "NEOS",
+  "oz": 1,
+  "status": {
+   "value": "CLOSED",
+   "text": "Abgeschlossen"
+  },
+  "subject": "Aufsichtsräte nach objektiven Kriterien besetzen! ",
+  "type": {
+   "value": "SELBSTAENDIGER_ANTRAG",
+   "text": "Selbstständiger Antrag von Abgeordneten (§ 21 GeoLT)"
+  },
+  "uuid": "b6a487fa-48e9-4ac6-bb1d-deacc24494f6"
+ },
+ {
+  "ez": 320,
+  "fraction": "NEOS",
+  "oz": 1,
+  "status": {
+   "value": "CLOSED",
+   "text": "Abgeschlossen"
+  },
+  "subject": "Energiegemeinschaften in der Steiermark fördern ",
+  "type": {
+   "value": "SELBSTAENDIGER_ANTRAG",
+   "text": "Selbstständiger Antrag von Abgeordneten (§ 21 GeoLT)"
+  },
+  "uuid": "7e83942f-a84f-4f4a-9dfe-ae4dd9015d3a"
+ },
+ {
+  "ez": 319,
+  "fraction": "NEOS",
+  "oz": 1,
+  "status": {
+   "value": "CLOSED",
+   "text": "Abgeschlossen"
+  },
+  "subject": "Zukunft der steirischen Musikschulen absichern!",
+  "type": {
+   "value": "SELBSTAENDIGER_ANTRAG",
+   "text": "Selbstständiger Antrag von Abgeordneten (§ 21 GeoLT)"
+  },
+  "uuid": "d4030772-318f-4077-9725-d152a49e7bdc"
+ },
+ {
+  "ez": 317,
+  "fraction": "NEOS",
+  "oz": 1,
+  "status": {
+   "value": "ASSIGNED_MEETING",
+   "text": "Sitzung zugeordnet"
+  },
+  "subject": "Steirische Gemeinden vor finanzieller Zerreißprobe - Entlastungsgipfel, jetzt!",
+  "type": {
+   "value": "SELBSTAENDIGER_ANTRAG",
+   "text": "Selbstständiger Antrag von Abgeordneten (§ 21 GeoLT)"
+  },
+  "uuid": "d9fcbc23-128e-4c0d-abc8-82ea7dbc8cc4"
+ },
+ {
+  "ez": 316,
+  "fraction": "NEOS",
+  "oz": 1,
+  "status": {
+   "value": "CLOSED",
+   "text": "Abgeschlossen"
+  },
+  "subject": "Wartezeiten in unseren Spitälern erheben und reduzieren! ",
+  "type": {
+   "value": "SELBSTAENDIGER_ANTRAG",
+   "text": "Selbstständiger Antrag von Abgeordneten (§ 21 GeoLT)"
+  },
+  "uuid": "849e7c01-fa27-4ffe-8698-125aa632a3b4"
+ },
+ {
+  "ez": 315,
+  "fraction": "NEOS",
+  "oz": 1,
+  "status": {
+   "value": "CLOSED",
+   "text": "Abgeschlossen"
+  },
+  "subject": "Dem Fachkräftemangel entgegenwirken - Internationales Bildungsangebot in der Steiermark ",
+  "type": {
+   "value": "SELBSTAENDIGER_ANTRAG",
+   "text": "Selbstständiger Antrag von Abgeordneten (§ 21 GeoLT)"
+  },
+  "uuid": "7f509d29-24b3-4dc5-a10d-7f5608950b6d"
+ },
+ {
+  "ez": 314,
+  "fraction": "Grüne",
+  "oz": 1,
+  "status": {
+   "value": "ASSIGNED_MEETING",
+   "text": "Sitzung zugeordnet"
+  },
+  "subject": "„Sicher Vermieten“ in der Steiermark umsetzen!",
+  "type": {
+   "value": "SELBSTAENDIGER_ANTRAG",
+   "text": "Selbstständiger Antrag von Abgeordneten (§ 21 GeoLT)"
+  },
+  "uuid": "6deed20e-d89a-4ca7-9880-ec3f7d97fe2e"
+ },
+ {
+  "ez": 313,
+  "fraction": "Grüne",
+  "oz": 1,
+  "status": {
+   "value": "CLOSED",
+   "text": "Abgeschlossen"
+  },
+  "subject": "Gleichstellung in den Gemeinden stärken",
+  "type": {
+   "value": "SELBSTAENDIGER_ANTRAG",
+   "text": "Selbstständiger Antrag von Abgeordneten (§ 21 GeoLT)"
+  },
+  "uuid": "458944fb-a87c-44c2-a7be-95efea9cf57b"
+ },
+ {
+  "ez": 312,
+  "fraction": "ÖVP",
+  "oz": 1,
+  "status": {
+   "value": "CLOSED",
+   "text": "Abgeschlossen"
+  },
+  "subject": "Gesetz vom […], mit dem das Steiermärkische Jagdgesetz geändert wird (24. Jagdgesetznovelle)",
+  "type": {
+   "value": "SELBSTAENDIGER_ANTRAG",
+   "text": "Selbstständiger Antrag von Abgeordneten (§ 21 GeoLT)"
+  },
+  "uuid": "99e725a2-687b-422e-82f0-6acaa0728631"
+ },
+ {
+  "ez": 307,
+  "fraction": "KPÖ",
+  "oz": 1,
+  "status": {
+   "value": "CLOSED",
+   "text": "Abgeschlossen"
+  },
+  "subject": "Einrichtung eines unabhängigen Kinderrechte-Monitorings",
+  "type": {
+   "value": "SELBSTAENDIGER_ANTRAG",
+   "text": "Selbstständiger Antrag von Abgeordneten (§ 21 GeoLT)"
+  },
+  "uuid": "c7c1ef66-3680-475e-b469-d68833fef7fc"
+ },
+ {
+  "ez": 306,
+  "fraction": "KPÖ",
+  "oz": 1,
+  "status": {
+   "value": "CLOSED",
+   "text": "Abgeschlossen"
+  },
+  "subject": "Dauerhafte Förderung des Steiermärkischen Monitoringausschusses",
+  "type": {
+   "value": "SELBSTAENDIGER_ANTRAG",
+   "text": "Selbstständiger Antrag von Abgeordneten (§ 21 GeoLT)"
+  },
+  "uuid": "e58efa60-6386-4fa0-894b-b420d949b0d4"
+ },
+ {
+  "ez": 305,
+  "fraction": "KPÖ",
+  "oz": 1,
+  "status": {
+   "value": "ASSIGNED_MEETING",
+   "text": "Sitzung zugeordnet"
+  },
+  "subject": "Bauvollendungspflicht",
+  "type": {
+   "value": "SELBSTAENDIGER_ANTRAG",
+   "text": "Selbstständiger Antrag von Abgeordneten (§ 21 GeoLT)"
+  },
+  "uuid": "d1e15436-0182-4755-afb5-b3b90e0a9feb"
+ },
+ {
+  "ez": 304,
+  "fraction": "KPÖ",
+  "oz": 1,
+  "status": {
+   "value": "CLOSED",
+   "text": "Abgeschlossen"
+  },
+  "subject": "Bodenverbrauch eindämmen - Verpflichtender Rückbau von Gewerbeobjekten",
+  "type": {
+   "value": "SELBSTAENDIGER_ANTRAG",
+   "text": "Selbstständiger Antrag von Abgeordneten (§ 21 GeoLT)"
+  },
+  "uuid": "a49d0ede-6cf5-434e-bad6-7c6868eb8756"
+ },
+ {
+  "ez": 303,
+  "fraction": "KPÖ",
+  "oz": 1,
+  "status": {
+   "value": "CLOSED",
+   "text": "Abgeschlossen"
+  },
+  "subject": "Steiermärkisches Campingplatzgesetz 2025",
+  "type": {
+   "value": "SELBSTAENDIGER_ANTRAG",
+   "text": "Selbstständiger Antrag von Abgeordneten (§ 21 GeoLT)"
+  },
+  "uuid": "2954b40f-0020-4425-8abd-6a62df9cf60e"
+ },
+ {
+  "ez": 302,
+  "fraction": "KPÖ",
+  "oz": 1,
+  "status": {
+   "value": "CLOSED",
+   "text": "Abgeschlossen"
+  },
+  "subject": "Jährlicher Bericht zur psychischen Gesundheit in der Steiermark",
+  "type": {
+   "value": "SELBSTAENDIGER_ANTRAG",
+   "text": "Selbstständiger Antrag von Abgeordneten (§ 21 GeoLT)"
+  },
+  "uuid": "e596d94a-3efe-422c-8767-cf31888e340e"
+ },
+ {
+  "ez": 301,
+  "fraction": "KPÖ",
+  "oz": 1,
+  "status": {
+   "value": "CLOSED",
+   "text": "Abgeschlossen"
+  },
+  "subject": "Wohnunterstützung für alle Studierenden öffnen, die sie benötigen",
+  "type": {
+   "value": "SELBSTAENDIGER_ANTRAG",
+   "text": "Selbstständiger Antrag von Abgeordneten (§ 21 GeoLT)"
+  },
+  "uuid": "a55121e0-6cf7-4291-aef9-515885f36530"
+ },
+ {
+  "ez": 300,
+  "fraction": "Grüne",
+  "oz": 1,
+  "status": {
+   "value": "CLOSED",
+   "text": "Abgeschlossen"
+  },
+  "subject": "Die Steiermark als erstes vollspaltenbodenfreies Bundesland! – Farbe bekennen und umsetzen",
+  "type": {
+   "value": "SELBSTAENDIGER_ANTRAG",
+   "text": "Selbstständiger Antrag von Abgeordneten (§ 21 GeoLT)"
+  },
+  "uuid": "b44ee936-a856-4520-a18c-e53a166ab017"
+ },
+ {
+  "ez": 299,
+  "fraction": "SPÖ",
+  "oz": 1,
+  "status": {
+   "value": "CLOSED",
+   "text": "Abgeschlossen"
+  },
+  "subject": "Der Alterseinsamkeit mit gezielten Maßnahmen entgegenwirken",
+  "type": {
+   "value": "SELBSTAENDIGER_ANTRAG",
+   "text": "Selbstständiger Antrag von Abgeordneten (§ 21 GeoLT)"
+  },
+  "uuid": "cb517ae6-1463-41ce-b11a-e5201302de4b"
+ },
+ {
+  "ez": 298,
+  "fraction": "SPÖ",
+  "oz": 1,
+  "status": {
+   "value": "CLOSED",
+   "text": "Abgeschlossen"
+  },
+  "subject": "Neue Chance für das LKH Hörgas nutzen\n",
+  "type": {
+   "value": "SELBSTAENDIGER_ANTRAG",
+   "text": "Selbstständiger Antrag von Abgeordneten (§ 21 GeoLT)"
+  },
+  "uuid": "0faf166c-f12e-42ee-a745-326fd94c0888"
+ },
+ {
+  "ez": 297,
+  "fraction": "SPÖ",
+  "oz": 1,
+  "status": {
+   "value": "ASSIGNED_MEETING",
+   "text": "Sitzung zugeordnet"
+  },
+  "subject": "Entsendungsrecht der Sozialpartner in den Wohnbauförderungsbeirat ",
+  "type": {
+   "value": "SELBSTAENDIGER_ANTRAG",
+   "text": "Selbstständiger Antrag von Abgeordneten (§ 21 GeoLT)"
+  },
+  "uuid": "4d668ae6-19e7-440c-a8b3-7faaef761229"
+ },
+ {
+  "ez": 292,
+  "fraction": "Grüne",
+  "oz": 1,
+  "status": {
+   "value": "ASSIGNED_MEETING",
+   "text": "Sitzung zugeordnet"
+  },
+  "subject": "Beibehaltung einer attraktiven Förderstruktur zum Heizkesseltausch",
+  "type": {
+   "value": "SELBSTAENDIGER_ANTRAG",
+   "text": "Selbstständiger Antrag von Abgeordneten (§ 21 GeoLT)"
+  },
+  "uuid": "816a3fc9-6119-482a-b07d-971ece260e9a"
+ },
+ {
+  "ez": 291,
+  "fraction": "Grüne",
+  "oz": 1,
+  "status": {
+   "value": "ASSIGNED_MEETING",
+   "text": "Sitzung zugeordnet"
+  },
+  "subject": "Ökologisierung der Nächtigungsabgabe – Ein „Naturschutz-Euro“ für den Erhalt unserer Natur",
+  "type": {
+   "value": "SELBSTAENDIGER_ANTRAG",
+   "text": "Selbstständiger Antrag von Abgeordneten (§ 21 GeoLT)"
+  },
+  "uuid": "a7e3e60e-0e0b-4e52-a5a4-61f480a585f7"
+ },
+ {
+  "ez": 290,
+  "fraction": "Grüne",
+  "oz": 1,
+  "status": {
+   "value": "CLOSED",
+   "text": "Abgeschlossen"
+  },
+  "subject": "School Nurses auch in steirischen Schulen einsetzen",
+  "type": {
+   "value": "SELBSTAENDIGER_ANTRAG",
+   "text": "Selbstständiger Antrag von Abgeordneten (§ 21 GeoLT)"
+  },
+  "uuid": "d64d26f4-c334-4506-82dd-672ba1ee3fc6"
+ },
+ {
+  "ez": 289,
+  "fraction": "Grüne",
+  "oz": 1,
+  "status": {
+   "value": "CLOSED",
+   "text": "Abgeschlossen"
+  },
+  "subject": "Sicherstellung einer ausreichenden Finanzierung des zeitgenössischen Kunst- und Kulturschaffens in der Steiermark",
+  "type": {
+   "value": "SELBSTAENDIGER_ANTRAG",
+   "text": "Selbstständiger Antrag von Abgeordneten (§ 21 GeoLT)"
+  },
+  "uuid": "11d9192a-4207-47c9-a9af-69f4bd421111"
+ },
+ {
+  "ez": 281,
+  "fraction": "SPÖ",
+  "oz": 1,
+  "status": {
+   "value": "CLOSED",
+   "text": "Abgeschlossen"
+  },
+  "subject": "Gesamtkonzept für vorübergehende Pflegemodelle im Krankenanstaltenbereich schaffen",
+  "type": {
+   "value": "SELBSTAENDIGER_ANTRAG",
+   "text": "Selbstständiger Antrag von Abgeordneten (§ 21 GeoLT)"
+  },
+  "uuid": "82804dee-4578-4e51-bff3-4403146bbab0"
+ },
+ {
+  "ez": 280,
+  "fraction": "SPÖ",
+  "oz": 1,
+  "status": {
+   "value": "CLOSED",
+   "text": "Abgeschlossen"
+  },
+  "subject": "Die Energie Steiermark AG als Daseinsvorsorge für alle Steirerinnen und Steirer begreifen",
+  "type": {
+   "value": "SELBSTAENDIGER_ANTRAG",
+   "text": "Selbstständiger Antrag von Abgeordneten (§ 21 GeoLT)"
+  },
+  "uuid": "fba95ced-8cbd-4a80-bf25-7d49ff103309"
+ },
+ {
+  "ez": 277,
+  "fraction": "SPÖ",
+  "oz": 1,
+  "status": {
+   "value": "CLOSED",
+   "text": "Abgeschlossen"
+  },
+  "subject": "Mehr Unterstützung für kleine Nahversorger",
+  "type": {
+   "value": "SELBSTAENDIGER_ANTRAG",
+   "text": "Selbstständiger Antrag von Abgeordneten (§ 21 GeoLT)"
+  },
+  "uuid": "add091b9-7540-460c-a898-072e3f2ba61b"
+ },
+ {
+  "ez": 276,
+  "fraction": "SPÖ",
+  "oz": 1,
+  "status": {
+   "value": "CLOSED",
+   "text": "Abgeschlossen"
+  },
+  "subject": "Gerechter Finanzausgleich und Ausgleich von bundespolitischen Maßnahmen",
+  "type": {
+   "value": "SELBSTAENDIGER_ANTRAG",
+   "text": "Selbstständiger Antrag von Abgeordneten (§ 21 GeoLT)"
+  },
+  "uuid": "0dbbe207-b883-440b-9b66-c7273cb2ca16"
+ },
+ {
+  "ez": 275,
+  "fraction": "SPÖ",
+  "oz": 1,
+  "status": {
+   "value": "ASSIGNED_MEETING",
+   "text": "Sitzung zugeordnet"
+  },
+  "subject": "Die Lebensrealität der Steirer:innen verbessern: Pilotprojekt Pflegende Angehörige in der Steiermark",
+  "type": {
+   "value": "SELBSTAENDIGER_ANTRAG",
+   "text": "Selbstständiger Antrag von Abgeordneten (§ 21 GeoLT)"
+  },
+  "uuid": "c2ffffba-aec0-429c-b0b2-6b47b584ec4b"
+ },
+ {
+  "ez": 274,
+  "fraction": "Grüne",
+  "oz": 1,
+  "status": {
+   "value": "CLOSED",
+   "text": "Abgeschlossen"
+  },
+  "subject": "Aufgabenorientierte finanzielle Lösungen für unsere Gemeinden",
+  "type": {
+   "value": "SELBSTAENDIGER_ANTRAG",
+   "text": "Selbstständiger Antrag von Abgeordneten (§ 21 GeoLT)"
+  },
+  "uuid": "51411708-bfbd-4546-bb9d-41a586e58ab5"
+ },
+ {
+  "ez": 242,
+  "fraction": "Grüne",
+  "oz": 1,
+  "status": {
+   "value": "CLOSED",
+   "text": "Abgeschlossen"
+  },
+  "subject": "Zukunftsfonds zukunftsfit machen – Innovationen nachhaltig fördern",
+  "type": {
+   "value": "SELBSTAENDIGER_ANTRAG",
+   "text": "Selbstständiger Antrag von Abgeordneten (§ 21 GeoLT)"
+  },
+  "uuid": "6f950dff-a53d-4471-aacb-0dab79f58948"
+ },
+ {
+  "ez": 232,
+  "fraction": "KPÖ",
+  "oz": 1,
+  "status": {
+   "value": "CLOSED",
+   "text": "Abgeschlossen"
+  },
+  "subject": "Verbesserung der finanziellen Rahmenbedingungen für Berufe der stationären Kinder- und Jugendhilfe",
+  "type": {
+   "value": "SELBSTAENDIGER_ANTRAG",
+   "text": "Selbstständiger Antrag von Abgeordneten (§ 21 GeoLT)"
+  },
+  "uuid": "53b854c7-28f3-4d75-8d10-933cfbacc410"
+ },
+ {
+  "ez": 231,
+  "fraction": "KPÖ",
+  "oz": 1,
+  "status": {
+   "value": "CLOSED",
+   "text": "Abgeschlossen"
+  },
+  "subject": "Steirische:r Inklusionsbeauftragte:r als Koordinationsstelle schaffen",
+  "type": {
+   "value": "SELBSTAENDIGER_ANTRAG",
+   "text": "Selbstständiger Antrag von Abgeordneten (§ 21 GeoLT)"
+  },
+  "uuid": "063e085e-d997-4f76-bedb-3c6968551bb7"
+ },
+ {
+  "ez": 218,
+  "fraction": "SPÖ",
+  "oz": 1,
+  "status": {
+   "value": "CLOSED",
+   "text": "Abgeschlossen"
+  },
+  "subject": "Ärzt:innenmangel in der Steiermark bekämpfen – Maßnahmen bei Ausbildung setzen",
+  "type": {
+   "value": "SELBSTAENDIGER_ANTRAG",
+   "text": "Selbstständiger Antrag von Abgeordneten (§ 21 GeoLT)"
+  },
+  "uuid": "8d8af326-0fe9-42c4-b15f-c6c564f05fd4"
+ },
+ {
+  "ez": 215,
+  "fraction": "KPÖ",
+  "oz": 1,
+  "status": {
+   "value": "CLOSED",
+   "text": "Abgeschlossen"
+  },
+  "subject": "Bildungsgipfel Elementarpädagogik",
+  "type": {
+   "value": "SELBSTAENDIGER_ANTRAG",
+   "text": "Selbstständiger Antrag von Abgeordneten (§ 21 GeoLT)"
+  },
+  "uuid": "496be6be-9afa-4816-952d-5e1453f65f12"
+ },
+ {
+  "ez": 214,
+  "fraction": "KPÖ",
+  "oz": 1,
+  "status": {
+   "value": "CLOSED",
+   "text": "Abgeschlossen"
+  },
+  "subject": "Die Einkommensgrenzen für Sozialleistungen des Landes müssen an reale Gegebenheiten angepasst werden",
+  "type": {
+   "value": "SELBSTAENDIGER_ANTRAG",
+   "text": "Selbstständiger Antrag von Abgeordneten (§ 21 GeoLT)"
+  },
+  "uuid": "248a0f71-3bec-40cc-80bf-e6b2794a70bf"
+ },
+ {
+  "ez": 212,
+  "fraction": "NEOS",
+  "oz": 1,
+  "status": {
+   "value": "CLOSED",
+   "text": "Abgeschlossen"
+  },
+  "subject": "Steirischer Ausbauturbo für Kindergärten und Kinderkrippen!",
+  "type": {
+   "value": "SELBSTAENDIGER_ANTRAG",
+   "text": "Selbstständiger Antrag von Abgeordneten (§ 21 GeoLT)"
+  },
+  "uuid": "49a3bd20-58b2-46e5-80f9-03710b099c09"
+ },
+ {
+  "ez": 211,
+  "fraction": "NEOS",
+  "oz": 1,
+  "status": {
+   "value": "CLOSED",
+   "text": "Abgeschlossen"
+  },
+  "subject": "Echte Wahlfreiheit in der Steiermark - Vereinbarkeit vom Familie und Beruf ruft nach Landeskindergärten!",
+  "type": {
+   "value": "SELBSTAENDIGER_ANTRAG",
+   "text": "Selbstständiger Antrag von Abgeordneten (§ 21 GeoLT)"
+  },
+  "uuid": "c595b6f0-e917-47f6-baff-35d4bcaa442e"
+ },
+ {
+  "ez": 210,
+  "fraction": "NEOS",
+  "oz": 1,
+  "status": {
+   "value": "CLOSED",
+   "text": "Abgeschlossen"
+  },
+  "subject": "Entbürokratisierungs-und Digitalisierungsoffensive in unseren Kindergärten!",
+  "type": {
+   "value": "SELBSTAENDIGER_ANTRAG",
+   "text": "Selbstständiger Antrag von Abgeordneten (§ 21 GeoLT)"
+  },
+  "uuid": "fe8fb779-0bfb-492c-9222-2f5823620f8f"
+ },
+ {
+  "ez": 209,
+  "fraction": "NEOS",
+  "oz": 1,
+  "status": {
+   "value": "ASSIGNED_MEETING",
+   "text": "Sitzung zugeordnet"
+  },
+  "subject": "Gemeinden entlasten - Ende der Landesumlage!",
+  "type": {
+   "value": "SELBSTAENDIGER_ANTRAG",
+   "text": "Selbstständiger Antrag von Abgeordneten (§ 21 GeoLT)"
+  },
+  "uuid": "9b958b7d-7a39-4e9d-acf3-c46c7426997a"
+ },
+ {
+  "ez": 201,
+  "fraction": "Grüne",
+  "oz": 1,
+  "status": {
+   "value": "CLOSED",
+   "text": "Abgeschlossen"
+  },
+  "subject": "Community Nursing gesetzlich verankern und schrittweise ausrollen",
+  "type": {
+   "value": "SELBSTAENDIGER_ANTRAG",
+   "text": "Selbstständiger Antrag von Abgeordneten (§ 21 GeoLT)"
+  },
+  "uuid": "1426f139-dddb-4f22-b9be-1b9adc7bc886"
+ },
+ {
+  "ez": 204,
+  "fraction": "Grüne",
+  "oz": 1,
+  "status": {
+   "value": "CLOSED",
+   "text": "Abgeschlossen"
+  },
+  "subject": "Rechte der Bürger:innen bei Petitionen stärken",
+  "type": {
+   "value": "SELBSTAENDIGER_ANTRAG",
+   "text": "Selbstständiger Antrag von Abgeordneten (§ 21 GeoLT)"
+  },
+  "uuid": "f96426d7-c542-4a21-b03b-38e6005a6d63"
+ },
+ {
+  "ez": 208,
+  "fraction": "Grüne",
+  "oz": 1,
+  "status": {
+   "value": "CLOSED",
+   "text": "Abgeschlossen"
+  },
+  "subject": "Beibehaltung des Klimakabinetts und des Klimafonds",
+  "type": {
+   "value": "SELBSTAENDIGER_ANTRAG",
+   "text": "Selbstständiger Antrag von Abgeordneten (§ 21 GeoLT)"
+  },
+  "uuid": "6224d3b7-c658-4999-a8ba-45066cf6b0e1"
+ },
+ {
+  "ez": 207,
+  "fraction": "Grüne",
+  "oz": 1,
+  "status": {
+   "value": "ASSIGNED_MEETING",
+   "text": "Sitzung zugeordnet"
+  },
+  "subject": "10 Initiativen für mehr Transparenz, Demokratie und Beteiligung in steirischen Gemeinden",
+  "type": {
+   "value": "SELBSTAENDIGER_ANTRAG",
+   "text": "Selbstständiger Antrag von Abgeordneten (§ 21 GeoLT)"
+  },
+  "uuid": "f758f829-a251-43c0-8793-02e7a898d8db"
+ },
+ {
+  "ez": 206,
+  "fraction": "Grüne",
+  "oz": 1,
+  "status": {
+   "value": "CLOSED",
+   "text": "Abgeschlossen"
+  },
+  "subject": "Bedarfszuweisungen in einem Ressort verwalten und aufgrund objektiver Kriterien vergeben",
+  "type": {
+   "value": "SELBSTAENDIGER_ANTRAG",
+   "text": "Selbstständiger Antrag von Abgeordneten (§ 21 GeoLT)"
+  },
+  "uuid": "517d70d6-915f-44a6-9dd0-33b393db7aa9"
+ },
+ {
+  "ez": 205,
+  "fraction": "Grüne",
+  "oz": 1,
+  "status": {
+   "value": "CLOSED",
+   "text": "Abgeschlossen"
+  },
+  "subject": "Umsetzung der Petition der Stadt Graz: Einführung einer Wahlkampfkostenobergrenze, Kontrolle durch den Stadtrechnungshof, Organstellung der Leitung des Stadtrechnungshofes",
+  "type": {
+   "value": "SELBSTAENDIGER_ANTRAG",
+   "text": "Selbstständiger Antrag von Abgeordneten (§ 21 GeoLT)"
+  },
+  "uuid": "08b07e3e-c3e2-41ee-bf68-488caa8ec0e3"
+ },
+ {
+  "ez": 203,
+  "fraction": "Grüne",
+  "oz": 1,
+  "status": {
+   "value": "CLOSED",
+   "text": "Abgeschlossen"
+  },
+  "subject": "Diversität im Kulturkuratorium herstellen",
+  "type": {
+   "value": "SELBSTAENDIGER_ANTRAG",
+   "text": "Selbstständiger Antrag von Abgeordneten (§ 21 GeoLT)"
+  },
+  "uuid": "96c87aee-1f70-4a12-9c65-336940c7bb90"
+ },
+ {
+  "ez": 202,
+  "fraction": "Grüne",
+  "oz": 1,
+  "status": {
+   "value": "CLOSED",
+   "text": "Abgeschlossen"
+  },
+  "subject": "Bedarfs- und Entwicklungsplan und mehr Ressourcen für die steirische Kinder- und Jugendhilfe",
+  "type": {
+   "value": "SELBSTAENDIGER_ANTRAG",
+   "text": "Selbstständiger Antrag von Abgeordneten (§ 21 GeoLT)"
+  },
+  "uuid": "1258bda5-e01a-4fd5-b06a-a52721f05ade"
+ },
+ {
+  "ez": 200,
+  "fraction": "Grüne",
+  "oz": 1,
+  "status": {
+   "value": "CLOSED",
+   "text": "Abgeschlossen"
+  },
+  "subject": "Ausbau von VIF-konformen Kinderbetreuungsplätzen und Einführung eines zweiten kostenfreien Kindergartenjahrs",
+  "type": {
+   "value": "SELBSTAENDIGER_ANTRAG",
+   "text": "Selbstständiger Antrag von Abgeordneten (§ 21 GeoLT)"
+  },
+  "uuid": "6877340a-b46f-4910-8af0-fa5e14e1c83b"
+ },
+ {
+  "ez": 199,
+  "fraction": "Grüne",
+  "oz": 1,
+  "status": {
+   "value": "CLOSED",
+   "text": "Abgeschlossen"
+  },
+  "subject": "KlimaTicket Steiermark für steirische Pendler:innen",
+  "type": {
+   "value": "SELBSTAENDIGER_ANTRAG",
+   "text": "Selbstständiger Antrag von Abgeordneten (§ 21 GeoLT)"
+  },
+  "uuid": "ad86ec66-3d0d-4aed-b953-b8a2be04b501"
+ },
+ {
+  "ez": 198,
+  "fraction": "Grüne",
+  "oz": 1,
+  "status": {
+   "value": "CLOSED",
+   "text": "Abgeschlossen"
+  },
+  "subject": "Umwelt mit Stimme! Bekenntnis zur steirischen Umweltanwaltschaft!",
+  "type": {
+   "value": "SELBSTAENDIGER_ANTRAG",
+   "text": "Selbstständiger Antrag von Abgeordneten (§ 21 GeoLT)"
+  },
+  "uuid": "461a52eb-e286-470c-a8ce-c2e28cb5868c"
+ },
+ {
+  "ez": 197,
+  "fraction": "Grüne",
+  "oz": 1,
+  "status": {
+   "value": "CLOSED",
+   "text": "Abgeschlossen"
+  },
+  "subject": "Abbau klimaschädlicher Landesförderungen",
+  "type": {
+   "value": "SELBSTAENDIGER_ANTRAG",
+   "text": "Selbstständiger Antrag von Abgeordneten (§ 21 GeoLT)"
+  },
+  "uuid": "a5c924fb-98e5-410d-b0aa-96085fec8896"
+ },
+ {
+  "ez": 196,
+  "fraction": "Grüne",
+  "oz": 1,
+  "status": {
+   "value": "CLOSED",
+   "text": "Abgeschlossen"
+  },
+  "subject": "Umsatzsteuerbefreiung für Photovoltaikanlagen beibehalten",
+  "type": {
+   "value": "SELBSTAENDIGER_ANTRAG",
+   "text": "Selbstständiger Antrag von Abgeordneten (§ 21 GeoLT)"
+  },
+  "uuid": "c29d3f06-c981-4867-83f0-243d2a00b553"
+ },
+ {
+  "ez": 195,
+  "fraction": "Grüne",
+  "oz": 1,
+  "status": {
+   "value": "CLOSED",
+   "text": "Abgeschlossen"
+  },
+  "subject": "Photovoltaik auf verbauten Flächen",
+  "type": {
+   "value": "SELBSTAENDIGER_ANTRAG",
+   "text": "Selbstständiger Antrag von Abgeordneten (§ 21 GeoLT)"
+  },
+  "uuid": "8c9c5ae2-a46b-4267-842f-37399faa520d"
+ },
+ {
+  "ez": 194,
+  "fraction": "KPÖ",
+  "oz": 1,
+  "status": {
+   "value": "CLOSED",
+   "text": "Abgeschlossen"
+  },
+  "subject": "Gewaltschutzeinrichtungen ausbauen und absichern",
+  "type": {
+   "value": "SELBSTAENDIGER_ANTRAG",
+   "text": "Selbstständiger Antrag von Abgeordneten (§ 21 GeoLT)"
+  },
+  "uuid": "c3eaafdc-fe28-49b4-9f1f-3d26adf01e94"
+ },
+ {
+  "ez": 180,
+  "fraction": "SPÖ",
+  "oz": 1,
+  "status": {
+   "value": "CLOSED",
+   "text": "Abgeschlossen"
+  },
+  "subject": "Den Worten Taten folgen lassen - rasche Umsetzung des Verbotes von Vollspaltenbodenhaltung ",
+  "type": {
+   "value": "SELBSTAENDIGER_ANTRAG",
+   "text": "Selbstständiger Antrag von Abgeordneten (§ 21 GeoLT)"
+  },
+  "uuid": "a60c7f59-07ce-4d04-a0df-c72ec6d438d7"
+ },
+ {
+  "ez": 178,
+  "fraction": "SPÖ",
+  "oz": 1,
+  "status": {
+   "value": "CLOSED",
+   "text": "Abgeschlossen"
+  },
+  "subject": "Gemeinden beim Ausbau von Kinderbildungs- und -betreuungseinrichtungen zielgerichtet unterstützen!",
+  "type": {
+   "value": "SELBSTAENDIGER_ANTRAG",
+   "text": "Selbstständiger Antrag von Abgeordneten (§ 21 GeoLT)"
+  },
+  "uuid": "a914b625-eb00-4237-bd87-5e301c2efd27"
+ },
+ {
+  "ez": 177,
+  "fraction": "SPÖ",
+  "oz": 1,
+  "status": {
+   "value": "CLOSED",
+   "text": "Abgeschlossen"
+  },
+  "subject": "Leistbares Wohnen und Sanierung: Schlüssel zur sozialen Gerechtigkeit und regionalen Entwicklung",
+  "type": {
+   "value": "SELBSTAENDIGER_ANTRAG",
+   "text": "Selbstständiger Antrag von Abgeordneten (§ 21 GeoLT)"
+  },
+  "uuid": "64add895-8301-4cd7-a9e2-311a7a053076"
+ },
+ {
+  "ez": 176,
+  "fraction": "SPÖ",
+  "oz": 1,
+  "status": {
+   "value": "CLOSED",
+   "text": "Abgeschlossen"
+  },
+  "subject": "Die Lebensrealität der Steirer:innen verbessern: gezielte Maßnahmen gegen Arbeitslosigkeit",
+  "type": {
+   "value": "SELBSTAENDIGER_ANTRAG",
+   "text": "Selbstständiger Antrag von Abgeordneten (§ 21 GeoLT)"
+  },
+  "uuid": "4b1dfde3-5f3c-49e2-b927-512fda343fa4"
+ },
+ {
+  "ez": 173,
+  "fraction": "SPÖ",
+  "oz": 1,
+  "status": {
+   "value": "ASSIGNED_MEETING",
+   "text": "Sitzung zugeordnet"
+  },
+  "subject": "Aussetzung der Landesumlage zur kurzfristigen Entlastung der steirischen Städte und Gemeinden sowie zur Stärkung der regionalen Wirtschaft",
+  "type": {
+   "value": "SELBSTAENDIGER_ANTRAG",
+   "text": "Selbstständiger Antrag von Abgeordneten (§ 21 GeoLT)"
+  },
+  "uuid": "288fb9e6-9c06-44f8-be31-5bcf391ed048"
+ },
+ {
+  "ez": 116,
+  "fraction": "KPÖ",
+  "oz": 1,
+  "status": {
+   "value": "ASSIGNED_MEETING",
+   "text": "Sitzung zugeordnet"
+  },
+  "subject": "Pflegeleistungsfinanzierung",
+  "type": {
+   "value": "SELBSTAENDIGER_ANTRAG",
+   "text": "Selbstständiger Antrag von Abgeordneten (§ 21 GeoLT)"
+  },
+  "uuid": "321460e0-d780-4775-8d28-fcb574afa131"
+ },
+ {
+  "ez": 115,
+  "fraction": "KPÖ",
+  "oz": 1,
+  "status": {
+   "value": "CLOSED",
+   "text": "Abgeschlossen"
+  },
+  "subject": "Gleiche Bezahlung von Männern und Frauen als Voraussetzung für Wirtschaftsförderung",
+  "type": {
+   "value": "SELBSTAENDIGER_ANTRAG",
+   "text": "Selbstständiger Antrag von Abgeordneten (§ 21 GeoLT)"
+  },
+  "uuid": "1846489b-9481-4848-bc20-d656e3e11592"
+ },
+ {
+  "ez": 114,
+  "fraction": "KPÖ",
+  "oz": 1,
+  "status": {
+   "value": "CLOSED",
+   "text": "Abgeschlossen"
+  },
+  "subject": "Faire Steuerleistung als Grundlage für Wirtschaftsförderung",
+  "type": {
+   "value": "SELBSTAENDIGER_ANTRAG",
+   "text": "Selbstständiger Antrag von Abgeordneten (§ 21 GeoLT)"
+  },
+  "uuid": "fdba35e9-9693-414f-bf5b-b965bd5f4506"
+ },
+ {
+  "ez": 109,
+  "fraction": "NEOS",
+  "oz": 1,
+  "status": {
+   "value": "CLOSED",
+   "text": "Abgeschlossen"
+  },
+  "subject": "Steirische Gemeindepolitik endlich ins 21. Jahrhundert bringen!",
+  "type": {
+   "value": "SELBSTAENDIGER_ANTRAG",
+   "text": "Selbstständiger Antrag von Abgeordneten (§ 21 GeoLT)"
+  },
+  "uuid": "0241dd01-89ef-4d6f-8cc3-0fbe72a630b1"
+ },
+ {
+  "ez": 108,
+  "fraction": "NEOS",
+  "oz": 1,
+  "status": {
+   "value": "ASSIGNED_MEETING",
+   "text": "Sitzung zugeordnet"
+  },
+  "subject": "Jugendlichen eine Stimme geben - Jugendgemeinderät:innen in jeder steirischen Gemeinde",
+  "type": {
+   "value": "SELBSTAENDIGER_ANTRAG",
+   "text": "Selbstständiger Antrag von Abgeordneten (§ 21 GeoLT)"
+  },
+  "uuid": "1a690d14-5d43-4fbd-8b29-e94c23cc832d"
+ },
+ {
+  "ez": 107,
+  "fraction": "NEOS",
+  "oz": 1,
+  "status": {
+   "value": "CLOSED",
+   "text": "Abgeschlossen"
+  },
+  "subject": "Antikorruptionspaket für steirische Gemeinden",
+  "type": {
+   "value": "SELBSTAENDIGER_ANTRAG",
+   "text": "Selbstständiger Antrag von Abgeordneten (§ 21 GeoLT)"
+  },
+  "uuid": "f9fae1de-9b5d-4622-85e3-de329dc4e6de"
+ },
+ {
+  "ez": 533,
+  "fraction": "NEOS",
+  "oz": 1,
+  "status": {
+   "value": "WITHDRAWN",
+   "text": "Zurückgezogen"
+  },
+  "subject": "Die Murtalbahn endlich vom Abstellgleis holen!",
+  "type": {
+   "value": "SELBSTAENDIGER_ANTRAG",
+   "text": "Selbstständiger Antrag von Abgeordneten (§ 21 GeoLT)"
+  },
+  "uuid": "8a382569-9646-469e-8800-fa11df93bc1d"
+ }
+]

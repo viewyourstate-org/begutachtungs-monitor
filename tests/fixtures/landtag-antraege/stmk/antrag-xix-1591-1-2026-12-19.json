@@ -1,0 +1,70 @@
+{
+ "attachmentProposal": "<p>Es wird daher der</p><p style=\"text-align:center;\"><strong>Antrag</strong></p><p>gestellt:</p><p>Der Landtag wolle beschlie&szlig;en:</p><p>Die Landesregierung wird aufgefordert, dem Landtag umgehend eine Gesetzesnovelle zur Beschlussfassung vorzulegen, mit der sichergestellt wird, dass jedenfalls f&uuml;r alle Betroffenen der zivilrechtliche Unterhaltsanspruch des/der zu Hause gebliebenen Partners/Partnerin generell vorab, also vor Berechnung der Eigenleistung f&uuml;r das Pflegeheim, direkt von der Pension des heimbewohnenden Partners abgezogen wird und erst von der verbliebenen Summe der Eigenbeitrag von 80 % berechnet wird und dies jedenfalls r&uuml;ckwirkend ab 1. J&auml;nner 2025.</p>",
+ "attachmentReason": "<p>[Begründung gekürzt]</p>",
+ "attachments": [],
+ "committee": {
+  "name": "Gesundheit und Pflege",
+  "uuid": "3dd6a05b-bf60-4736-b38e-c785c9338989"
+ },
+ "ez": 1591,
+ "fraction": "KPÖ",
+ "governmentMembers": [
+  {
+   "displayName": "Landesrat Mag. Max Muster",
+   "uuid": "7a226ee9-1363-4f80-bd3e-600bdef9d6b5"
+  }
+ ],
+ "indConstitutionalLaw": false,
+ "indLaw": false,
+ "indNotForParliament": false,
+ "indReferendum": false,
+ "indRegionalEstimate": false,
+ "indSpeakrightABr": false,
+ "indSpeakrightABrh": false,
+ "indSpeakrightALrh": false,
+ "indSpeakrightAStg": false,
+ "indSpeakrightAVanw": false,
+ "indSpeakrightLBr": false,
+ "indSpeakrightLEuabg": false,
+ "oz": 1,
+ "proposers": [
+  {
+   "displayName": "Abg. Max Muster (KPÖ)",
+   "uuid": "92bf96ce-7ace-4f52-91ea-8bc60f63a3d4"
+  },
+  {
+   "displayName": "Abg. Max Muster (KPÖ)",
+   "uuid": "d68de47e-2b3f-4eac-b758-5e7a626ec9be"
+  }
+ ],
+ "relevantAttachmentDecision": false,
+ "relevantAttachmentInquiry": false,
+ "relevantAttachmentNotes": false,
+ "relevantAttachmentProposal": false,
+ "relevantAttachmentReason": false,
+ "relevantAttachmentStatement": false,
+ "relevantCommittee": false,
+ "relevantControlCommitteeNr": false,
+ "relevantEzOz": false,
+ "relevantFraction": false,
+ "relevantGovernmentMembers": false,
+ "relevantGz": false,
+ "relevantIndLaws": false,
+ "relevantIndOthers": false,
+ "relevantIndSpeakrights": false,
+ "relevantProposers": false,
+ "relevantSubject": false,
+ "status": {
+  "value": "CLOSED",
+  "text": "Abgeschlossen"
+ },
+ "subject": "Pflegeheimkosten: Gesetzlicher Ehegattenunterhalt darf nicht weiter einbehalten werden",
+ "tsApproval": "19.08.2026 09:22:36",
+ "tsSubmit": "18.08.2026 13:27:06",
+ "type": {
+  "value": "SELBSTAENDIGER_ANTRAG",
+  "text": "Selbstständiger Antrag von Abgeordneten (§ 21 GeoLT)"
+ },
+ "uuid": "ce0315d6-6fd4-452b-813c-6d99842addf0",
+ "votingResult": {}
+}
