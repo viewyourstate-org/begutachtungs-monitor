@@ -44,11 +44,13 @@
  *
  * From a row of 36rem on (the row's content box, a container query, not
  * the window's: the row sits in a column whose width the window does not
- * tell) the name stands in line 1 between the `#` and the controls, as
- * before. At 36rem it keeps about 300 px there beside „§ 53b", 265 beside
- * „Z 50 → Z 57": some 35 to 40 characters a line, two lines for the
- * longest names measured. Narrower, line 1 leaves it under 200 px and the
- * long names run to four lines and more. A desktop row is 734 px.
+ * tell) designation, name, `#` and the closed pill are one running text
+ * beside the controls, and a line that wraps starts under the designation
+ * (maintainer, 19.12.2026; until then the name stood in a column of its
+ * own, and its wrapped lines and the closed pill began under the name). At
+ * 36rem that text keeps about 360 px beside the controls: two lines for
+ * the longest names measured. Narrower, the long names run to four lines
+ * and more. A desktop row is 734 px.
  *
  * THE NAME OUTSIDE THE BUTTON, and still part of it. The `#` link stands
  * between designation and name, and nothing interactive may stand inside a
@@ -123,10 +125,10 @@ function onRead(event: Event) {
 
 <template>
   <component :is="as" :id="anchor ?? undefined" class="@container/unit scroll-mt-11 border-b border-hairline px-4 py-3 last:border-b-0 pointer-fine:scroll-mt-9">
-    <!-- Four columns: the button, the `#` of a unit without a name, the name
-         with its `#` (empty on a narrow row,
-         where it is the spring that pushes the controls right), the
-         controls. The name moves to its own row below 36rem. Every control
+    <!-- Four columns below 36rem: the button, the `#` of a unit without a
+         name, an empty spring that pushes the controls right, the controls;
+         the name with its `#` in row 2. From 36rem the title is one block
+         over the first three (below). Every control
          is centred on the first line (`h-5`, the line of `text-sm`) and
          kept there when the name wraps; each overhangs by `-my-2`, the
          `tap-target` move, so its target height adds nothing to a row. The
@@ -138,53 +140,64 @@ function onRead(event: Event) {
       class="group/anchor relative grid grid-cols-[minmax(0,max-content)_auto_minmax(0,1fr)_auto] items-start gap-y-1 text-sm"
       :class="open && 'mb-1'"
     >
-      <button
-        type="button"
-        class="focus-ring-off col-start-1 row-start-1 -my-3 flex min-w-0 items-start gap-2 py-3 text-left pointer-fine:-my-2 pointer-fine:py-2 after:absolute after:-inset-x-2 after:-inset-y-3 after:rounded hover:after:bg-hover focus-visible:after:outline-2 focus-visible:after:outline-offset-2 focus-visible:after:outline-accent pointer-fine:after:-inset-y-2"
-        :aria-expanded="open"
-        :aria-controls="bodyId"
-        :aria-labelledby="labelledBy"
-        @click="folds.toggle(foldKey, fingerprint)"
-      >
-        <UIcon
-          name="i-lucide-chevron-down"
-          class="mt-0.5 size-4 shrink-0 text-ink-muted transition-transform"
-          :class="{ 'rotate-180': open }"
-          aria-hidden="true"
-        />
-        <span v-if="$slots.designation" :id="designationId" class="min-w-0 font-semibold text-ink"><slot name="designation" /></span>
-      </button>
-      <!-- The `#` stands after the name, as at a chapter head
+      <!-- One running text from a row of 36rem on (maintainer, 19.12.2026):
+           designation, name, `#` and the closed pill wrap as one heading,
+           each further line starting under the designation, past the
+           chevron (`pl-6`, the chevron hung into it by `-ml-6`). In columns
+           of their own a wrapped name, or a pill that no longer fit beside
+           it, began under the name instead, and a closed „geändert" stood
+           alone in the middle of the row. Narrower, the wrapper is
+           `contents`, and its pieces are the grid's items as below: the
+           designation in line 1, the name in line 2. -->
+      <span class="contents @[36rem]/unit:col-span-3 @[36rem]/unit:col-start-1 @[36rem]/unit:row-start-1 @[36rem]/unit:block @[36rem]/unit:pl-6">
+        <button
+          type="button"
+          class="focus-ring-off col-start-1 row-start-1 -my-3 flex min-w-0 @[36rem]/unit:-ml-6 @[36rem]/unit:inline-flex @[36rem]/unit:align-top items-start gap-2 py-3 text-left pointer-fine:-my-2 pointer-fine:py-2 after:absolute after:-inset-x-2 after:-inset-y-3 after:rounded hover:after:bg-hover focus-visible:after:outline-2 focus-visible:after:outline-offset-2 focus-visible:after:outline-accent pointer-fine:after:-inset-y-2"
+          :aria-expanded="open"
+          :aria-controls="bodyId"
+          :aria-labelledby="labelledBy"
+          @click="folds.toggle(foldKey, fingerprint)"
+        >
+          <UIcon
+            name="i-lucide-chevron-down"
+            class="mt-0.5 size-4 shrink-0 text-ink-muted transition-transform"
+            :class="{ 'rotate-180': open }"
+            aria-hidden="true"
+          />
+          <span v-if="$slots.designation" :id="designationId" class="min-w-0 font-semibold text-ink"><slot name="designation" /></span>
+        </button>
+        <!-- The `#` stands after the name, as at a chapter head
            (`SectionHeading`); only a unit without a name keeps it here,
            after its designation. After the designation on every row, the
            slot it keeps while hidden left a gap of 30 px between „§ 19a"
            and its name on a wide row (maintainer, 19.12.2026). `-mx-1`: the
            target overhangs into the gaps on either side, so the slot is 8 px
            narrower than its target. -->
-      <span v-if="anchor && !nameLine" class="relative col-start-2 row-start-1 -mx-1 flex h-5 items-center">
-        <AnchorLink :anchor="anchor" :aria-label="UNIT_LINK_DE.label(subject)" class="-my-2 min-h-target min-w-11 items-center pointer-fine:min-w-9" />
-      </span>
-      <!-- `pl-6`: past the chevron (16 px and its 8 px gap), under the
+        <span v-if="anchor && !nameLine" class="relative col-start-2 row-start-1 -mx-1 flex h-5 items-center @[36rem]/unit:inline-flex @[36rem]/unit:align-top">
+          <AnchorLink :anchor="anchor" :aria-label="UNIT_LINK_DE.label(subject)" class="-my-2 min-h-target min-w-11 items-center pointer-fine:min-w-9" />
+        </span>
+        <!-- `pl-6`: past the chevron (16 px and its 8 px gap), under the
            designation. `w-0 min-w-full` on line 2: an item spanning every
            column hands its width to the `auto` ones, and a long name
            widened the `#`'s column and broke the designation („Z 50 → Z"
            over „57"); so it asks for no width and takes the row's. -->
-      <span
-        v-if="nameLine"
-        :id="nameId"
-        class="col-span-full row-start-2 block w-0 min-w-full pl-6 @[36rem]/unit:col-span-1 @[36rem]/unit:col-start-3 @[36rem]/unit:row-start-1 @[36rem]/unit:w-auto @[36rem]/unit:min-w-0 @[36rem]/unit:pl-1"
-      >
-        <!-- Running text, not flex items: as items, a name that wraps left
+        <span
+          v-if="nameLine"
+          :id="nameId"
+          class="col-span-full row-start-2 block w-0 min-w-full pl-6 @[36rem]/unit:ml-1.5 @[36rem]/unit:inline @[36rem]/unit:w-auto @[36rem]/unit:min-w-0 @[36rem]/unit:pl-0"
+        >
+          <!-- Running text, not flex items: as items, a name that wraps left
              the `#` on a line of its own under it (390 px, „Z 50 → Z 57",
              19.12.2026); in the text flow it follows the last word, and the
              pill after it. -->
-        <span v-if="$slots.name" class="font-semibold text-ink"><slot name="name" /></span>
-        <!-- `relative`: above the button's stretched `::after`, which takes
+          <span v-if="$slots.name" class="font-semibold text-ink"><slot name="name" /></span>
+          <!-- `relative`: above the button's stretched `::after`, which takes
              a click on the name; the name itself stays under it. -->
-        <span v-if="anchor" class="relative -mx-1 inline-flex h-5 items-center">
-          <AnchorLink :anchor="anchor" :aria-label="UNIT_LINK_DE.label(subject)" class="-my-2 min-h-target min-w-11 items-center pointer-fine:min-w-9" />
+          <span v-if="anchor" class="relative -mx-1 inline-flex h-5 items-center">
+            <AnchorLink :anchor="anchor" :aria-label="UNIT_LINK_DE.label(subject)" class="-my-2 min-h-target min-w-11 items-center pointer-fine:min-w-9" />
+          </span>
+          <span v-if="pillShown" class="ml-1" :class="[PILL_CLASS, BADGE_CLASS[badge!]]">{{ badgeLabel }}</span>
         </span>
-        <span v-if="pillShown" class="ml-1" :class="[PILL_CLASS, BADGE_CLASS[badge!]]">{{ badgeLabel }}</span>
       </span>
       <span class="relative col-start-4 row-start-1 flex h-5 items-center gap-x-3 pl-3">
         <slot name="cite" />
