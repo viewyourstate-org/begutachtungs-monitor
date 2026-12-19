@@ -38,7 +38,9 @@
  * and joined by Aktenzahl (`gesetzesentwurfStates`): promulgated with the
  * LGBl, or decided. Without one, an Erledigung on the motion's own page
  * decides; without that, the motion is open while its period runs, and
- * ended once the period closed (Infodat marks the period „(vollständig)").
+ * `unknown` with the register's last word once the period closed (Infodat
+ * marks the period „(vollständig)"): that it ended with the period is read
+ * nowhere.
  *
  * RIS links the motion's own Vorgang for a law that came as an
  * Initiativantrag (`InitiativantragLink`, „ergdt?detvid=202279" for LGBl.
@@ -441,12 +443,23 @@ export function parseWienVorgang(html: string, detvid: number): WienVorgang {
   }
 }
 
-/** Infodat's Erledigung → a state; a word not listed is `unknown`, shown verbatim. */
+/** Infodat's Erledigung → a state; a word not listed is `unknown`. */
 export function stateOfErledigung(word: string): LandAntragState {
   if (/^angenommen\b/i.test(word)) return 'decided'
   if (/^abgelehnt\b/i.test(word)) return 'rejected'
   if (/^zurückgezogen\b/i.test(word)) return 'withdrawn'
   return 'unknown'
+}
+
+/**
+ * The Erledigung as the page may carry it (`laender.md`, „A Landtag's vote
+ * stands in the record's words"): only a vote word in the form read
+ * („angenommen", „einstimmig abgelehnt", „zurückgezogen"); any other
+ * Erledigung gives no label, so the page says the state word alone and
+ * never passes a text the reader has not read.
+ */
+export function erledigungLabel(word: string): string {
+  return /^(?:(?:einstimmig|mehrheitlich) )?(?:angenommen|abgelehnt|zurückgezogen)$/i.test(word.trim()) ? word.trim() : ''
 }
 
 /* ------------------------------------------------------------------ *
@@ -459,17 +472,19 @@ export function vorgangUrl(detvid: number): string {
 
 /**
  * A motion no Gesetzesentwurf followed: its own Erledigung where the page
- * has one; else nothing after the Zuweisung, open while the period runs and
- * ended once Infodat closed it.
+ * has one; else nothing after the Zuweisung: open while the period runs,
+ * and `unknown` with the register's last word once Infodat closed it — that
+ * it ended with the period is read nowhere (as Steiermark's and Salzburg's
+ * readers say it).
  */
 function ownOutcome(page: WienVorgang, period: InfodatPeriod, date: string): WienOutcome {
   if (page.erledigung) {
-    return { state: stateOfErledigung(page.erledigung), stateLabel: page.erledigung, stateDate: page.sessionDate, lgbl: null }
+    return { state: stateOfErledigung(page.erledigung), stateLabel: erledigungLabel(page.erledigung), stateDate: page.sessionDate, lgbl: null }
   }
   const stateLabel = page.committee ? `Zugewiesen zu: ${page.committee}` : (page.session ?? TYPE_INITIATIVANTRAG)
   return period.end === null
     ? { state: 'open', stateLabel, stateDate: date, lgbl: null }
-    : { state: 'ended', stateLabel, stateDate: period.end, lgbl: null }
+    : { state: 'unknown', stateLabel, stateDate: '', lgbl: null }
 }
 
 /** A motion's row from its list row, its own page, its period and the Gesetzesentwürfe read. */

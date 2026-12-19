@@ -9,6 +9,7 @@ import {
   parseInfodatResults,
   parseWienVorgang,
   periodsOverlapping,
+  erledigungLabel,
   stateOfErledigung,
   wAntragReader,
   wienAntragOf,
@@ -118,13 +119,21 @@ describe('Wien: what became of a motion', () => {
     expect(parseWienVorgang(page('ergdt-202247-beschlussantrag.html'), 202247)).toMatchObject({ type: 'Beschlussantrag', erledigung: 'abgelehnt', clubs: ['GRÜNE'] })
   })
 
-  it('an Initiativantrag without a Gesetzesentwurf is open while its period runs, ended once Infodat closed it', () => {
+  it('an Initiativantrag without a Gesetzesentwurf is open while its period runs, unknown with its last word once Infodat closed it', () => {
     const row = parseInfodatResults(page('initiativantrag-22-1.html')).rows.find((r) => r.id === 197984)!
     const vorgang = parseWienVorgang(page('ergdt-197984.html'), 197984)
     const open = wienAntragOf(row, vorgang, { number: 22, start: '2025-06-10', end: null }, new Map())
     expect(open).toMatchObject({ state: 'open', stateLabel: 'Zugewiesen zu: LTA Soziales, Gesundheit u. Sport', stateDate: '2026-01-13', clubs: ['ÖVP'] })
     const ended = wienAntragOf(row, vorgang, { number: 22, start: '2025-06-10', end: '2030-06-01' }, new Map())
-    expect(ended).toMatchObject({ state: 'ended', stateDate: '2030-06-01' })
+    // That it ended with the period is read nowhere: never `ended`, never the period's last day.
+    expect(ended).toMatchObject({ state: 'unknown', stateLabel: 'Zugewiesen zu: LTA Soziales, Gesundheit u. Sport', stateDate: '' })
+  })
+
+  it('passes an Erledigung to the page only as a vote word in the form read', () => {
+    expect(erledigungLabel('abgelehnt')).toBe('abgelehnt')
+    expect(erledigungLabel('einstimmig angenommen')).toBe('einstimmig angenommen')
+    expect(erledigungLabel('abgelehnt; Zustimmung FPÖ und GRÜNE')).toBe('')
+    expect(erledigungLabel('miterledigt mit Antrag des Abg. X')).toBe('')
   })
 })
 
