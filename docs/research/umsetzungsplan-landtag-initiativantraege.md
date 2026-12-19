@@ -1,11 +1,17 @@
 # Umsetzungsplan: Initiativanträge in den Landtagen
 
-**Stand 18.12.2026.** Plan zu `landtag-initiativantraege.md`, nach den
+**Stand 19.12.2026.** Plan zu `landtag-initiativantraege.md`, nach den
 Entscheidungen des Maintainers vom 18.12.2026: **1A** (gebaut), **2A** (alle
 lesbaren Register), **3A** (Anträge wie die Dokumente des Parlaments als
 freie Werke; gezeigt werden Titel, Nummer, Datum, Stand und Klubs, der Text
 nur gelesen, um zu messen), **4A** (die Messung, wie viel Text ein Antrag
 nach der Einbringung gewinnt, in jedem Land mit Leser).
+
+Nutzungsbedingungen (Entscheidung des Maintainers, 19.12.2026): Die
+Bedingungen Niederösterreichs und Wiens verlangen für die Weiterverwendung
+eine Zustimmung, Salzburg und das Land Steiermark behalten sich Rechte vor.
+Die Leser gehen nach 3A ohne vorherige Anfrage in Betrieb; die Landtage
+Niederösterreichs und Wiens werden danach um ihre Zustimmung gebeten.
 
 ## Stand des Baus
 
@@ -22,7 +28,7 @@ nach der Einbringung gewinnt, in jedem Land mit Leser).
 | Wien | gebaut (`98403c8f`): 22. Wahlperiode 23, alle mit Gesetzesentwurf; Ausgang über den zweiten Datensatz unter derselben Aktenzahl |
 | Kärnten | gelesen 18.12.2026, kein Leser: ohne vorherige Anfrage erlaubt (Maintainer, `foundations.md`), aber das PDF der 42. Sitzung führt 14 Anträge „betreffend …", keinen mit einem Gesetzesentwurf, ohne Nummer und ohne Weg; ältere Listen verlinkt weder die Seite der Sitzungen noch die der Protokolle. Ein „Nicht im Monitor"-Satz statt Zeilen |
 | Tirol | nicht gebaut: der Landtag erlaubt keinen automatisierten Zugriff (15.12.2026) |
-| 4A Messung | gebaut (`61246a9b`, `pnpm corpus:land-antrag-fuellung`), gelaufen für den Zeitraum ab 24.10.2024: Niederösterreich, Oberösterreich, Salzburg, Wien verglichen (70 Paare); keine Einfügung, die eine Regel wäre, jede gelesene war ein Lesefehler; Niederösterreich eingebracht → beschlossen 0 von 19. Burgenland und Steiermark nach Leserkorrektur (`67d20c3d`) noch zu messen, Vorarlberg wartet auf die Entscheidung zum Host `agi-imc.de` |
+| 4A Messung | gebaut (`61246a9b`, `pnpm corpus:land-antrag-fuellung`), gelaufen für den Zeitraum ab 24.10.2024: Niederösterreich, Oberösterreich, Salzburg, Wien verglichen (70 Paare); keine Einfügung, die eine Regel wäre, jede gelesene war ein Lesefehler; Niederösterreich eingebracht → beschlossen 0 von 19. Burgenland und Steiermark gemessen am 19.12.2026, nach drei Leserkorrekturen, die die Messung fand (`e41df9f0` leerer Schritt einer Zeitleiste, `27cb38c2` Lesen endet am Zeitraum, alte Seitenform als „Nicht lesbar“; `39e882a9` der Text eines steirischen Antrags über seinen Dateinamen). Burgenland: 16 Anträge, 10 mit Gesetz verbunden, 8 verglichen; keiner mit 5 oder mehr eingefügten Einheiten, die drei kleineren von Hand gelesen: Nummerierung, ein aktualisiertes Zitat, ein Zuordnungsfehler; eingebracht → beschlossen 0 Einfügungen in 7. Steiermark (mit dem Word-Leser aus `main`): 18 Anträge, 12 verbunden, 9 verglichen; **zwei Anträge gewannen echte Regeln**, am eingebrachten Text von Hand geprüft: EZ 814/1 → LGBl. Nr. 99/2025 (18 Einheiten eingebracht, 14 eingefügt, ein viertes Gesetz neu: Korridorpension § 143a, Gehaltsobergrenze § 183 Abs. 2a, keine Erhöhung der Ruhebezüge im ersten Halbjahr 2026, Distriktsärzte), EZ 535/1 → LGBl. Nr. 70/2025 (Geschäftsordnung: 12 eingebracht, 5 eingefügt, darunter Redezeit je Klub bei der Budgetrede und § 57 Abs. 7). Wo eingefügt wurde, Ausschuss oder Plenum, sagt die Messung nicht: der Bericht des Ausschusses wird nicht gelesen. Vorarlberg wartet auf die Entscheidung zum Host `agi-imc.de` |
 
 ## 0. Gemeinsamer Teil
 
