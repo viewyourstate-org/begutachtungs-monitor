@@ -95,6 +95,12 @@ const STMK_ROUTE_RE = /\b(RV|IA)\s+EZ\s+(\d+\/\d+)/
  * Initiativanträge, and a law without one is not therefore a Vorlage.
  */
 export function routeOf(land: LandCode, meta: LgblLawMeta): LandLawRoute | null {
+  const route = routeKindOf(land, meta)
+  // The committee report and the period RIS names, keys to a Landtag motion (19.12.2026, `LandAntrag.joinKeys`).
+  return route && (meta.ausschuss || meta.periode) ? { ...route, report: meta.ausschuss, period: meta.periode } : route
+}
+
+function routeKindOf(land: LandCode, meta: LgblLawMeta): LandLawRoute | null {
   if (meta.vorlage || meta.vorlageUrl) {
     // Kärnten's link (eight laws of 2023) is the year's list of Vorlagen, not this one: not offered, and the page says why.
     if (land === 'ktn') return { kind: 'vorlage', number: wienLabel(meta.vorlage), url: null, ...(meta.vorlageUrl ? { withheld: 'jahresliste' as const } : {}) }

@@ -18,6 +18,8 @@ export interface AntragFetchInit {
   method?: 'GET' | 'POST'
   /** JSON-encoded where it is an object. */
   body?: unknown
+  /** Sent form-encoded instead of `body` (Burgenland's page turn, 19.12.2026). */
+  form?: URLSearchParams
   accept?: string
 }
 
@@ -43,6 +45,30 @@ export interface LandAntragReader {
    * `date` the Kundmachung, ISO, '' where unknown.
    */
   idOfRoute(route: LandLawRoute, law: { decidedAt: string; date: string }): string | null
+  /**
+   * Keys the route names that a motion carries in `LandAntrag.joinKeys`
+   * (19.12.2026): where RIS's number is not the motion's own but another
+   * item's of the same procedure (Burgenland's committee report). The
+   * service ties a law to the one motion that shares a key, never to two.
+   */
+  routeKeys?(route: LandLawRoute, law: { decidedAt: string; date: string }): string[]
+}
+
+/**
+ * The span asked for lies where the reader does not follow the register
+ * (a period before its views, 19.12.2026): „Nicht im Monitor", never
+ * „Gerade nicht abrufbar". The service maps it to `notFollowed`.
+ */
+export class LandAntragNotFollowedError extends Error {
+  constructor(readonly land: LandCode, readonly reason: string) {
+    super(`${land}: ${reason}`)
+    this.name = 'LandAntragNotFollowedError'
+  }
+}
+
+/** A key both sides build alike: lower case, the period as its Roman numeral alone. */
+export function joinKeyOf(kind: string, period: string, number: string): string {
+  return `${kind}:${period.replace(/\.?\s*(?:GP)?\s*$/i, '').trim().toLowerCase()}:${number.trim().toLowerCase()}`
 }
 
 /**

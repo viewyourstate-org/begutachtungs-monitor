@@ -63,7 +63,7 @@ import { safeExternalUrl } from '#shared/utils/safeExternalUrl'
 import { decodeEntities } from '../../parliament/htmlText'
 import { LandEntryError, LandSourceError } from '../gate'
 import { attr, hiddenInputs, pageForms } from '../session'
-import { antragIdOf, clubsOf, isLawMotionTitle, type AntragFetch, type AntragFetchInit, type LandAntragReader } from './common'
+import { antragIdOf, clubsOf, isLawMotionTitle, joinKeyOf, LandAntragNotFollowedError, type AntragFetch, type AntragFetchInit, type LandAntragReader } from './common'
 
 export const BGLD_LANDTAG_ORIGIN = 'https://ltmobil.bgld-landtag.at'
 const BASE = `${BGLD_LANDTAG_ORIGIN}/vorlagen.nsf`
@@ -302,6 +302,8 @@ export function parseBgldItem(html: string, row: BgldRow, period: string): BgldI
       lgbl: null,
       textUrl: filed?.links[0]?.url ?? null,
       decidedTextUrl: decided?.links[0]?.url ?? null,
+      // The committee report's Beilage, the key RIS names (19.12.2026, `routeKeys`).
+      ...(report ? { joinKeys: [joinKeyOf('report', period, report)] } : {}),
     },
     report,
   }
@@ -334,7 +336,7 @@ export const bgldAntragReader: LandAntragReader = {
   land: 'bgld',
   async read(fetch, span) {
     const periods = BGLD_PERIODS.filter((p) => overlaps(p, span))
-    if (!periods.length) throw new LandSourceError('bgld', `Keine gelesene Periode im Zeitraum ab ${span.from}`)
+    if (!periods.length) throw new LandAntragNotFollowedError('bgld', `die Anträge im Landtag vor der XXII. Gesetzgebungsperiode`)
     const out: LandAntrag[] = []
     for (const p of periods) {
       const rows = (await readBgldView(fetch, p.view)).filter((r) => bgldLawTitle(r.betreff) !== null)
@@ -345,11 +347,14 @@ export const bgldAntragReader: LandAntragReader = {
   /*
    * RIS's number for Burgenland is the motion's Beilage, which no page of
    * the register shows (see the head of this file): nothing ties it to a
-   * motion without guessing. The Ausschussbericht's Beilage would
-   * (`BgldItem.report`, `bgldIdOfReport`), once the contract hands it over.
+   * motion by its own number. The committee report's Beilage does, which
+   * RIS names beside the period (`routeKeys`, the motion's `joinKeys`).
    */
-  idOfRoute(_route: LandLawRoute) {
+  idOfRoute() {
     return null
+  },
+  routeKeys(route: LandLawRoute) {
+    return route.report && route.period ? [joinKeyOf('report', route.period, route.report)] : []
   },
 }
 

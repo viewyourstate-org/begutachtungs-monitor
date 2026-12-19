@@ -16,3 +16,19 @@ describe('the Landtag motions\' shared rules (19.12.2026)', () => {
     expect(clubsOf([])).toBeNull()
   })
 })
+
+describe('the join keys (19.12.2026)', () => {
+  it('builds one key from either side, whatever the period\'s spelling', async () => {
+    const { joinKeyOf } = await import('../server/utils/laender/antraege/common')
+    expect(joinKeyOf('report', 'XXII. GP', '2770')).toBe(joinKeyOf('report', 'XXII.', '2770'))
+    expect(joinKeyOf('report', 'XXII.', '2770')).toBe('report:xxii:2770')
+  })
+  it('lets Burgenland\'s law meet its motion by the committee report RIS names', async () => {
+    const { bgldAntragReader } = await import('../server/utils/laender/antraege/burgenland')
+    const { routeOf } = await import('../server/utils/laender/landLaws')
+    const meta = { kurztitel: null, beschluss: null, periode: 'XXII.', vorlage: null, vorlageUrl: null, antrag: '2755', antragUrl: null, ausschuss: '2770', ausschussUrl: null, materialien: null, materialienUrl: null }
+    const route = routeOf('bgld', meta)!
+    expect(route).toMatchObject({ kind: 'antrag', number: '2755', report: '2770', period: 'XXII.' })
+    expect(bgldAntragReader.routeKeys!(route, { decidedAt: '', date: '' })).toEqual(['report:xxii:2770'])
+  })
+})

@@ -114,6 +114,7 @@ describe('Burgenland\'s Landtag motions (19.12.2026)', () => {
       lgbl: null,
       textUrl: `${file}Zahl%2022%20-%202004%20IA%20betr.%20Gesetz%20%C3%BCber%20Nationalpark%20Neusiedler%20See-Seewinkel%20(Vert.).pdf`,
       decidedTextUrl: `${file}Zahl%2022%20-%202004%20IA%20betr.%20Gesetz%20%C3%BCber%20Nationalpark%20Neusiedler%20See-Seewinkel%20(fertig).pdf`,
+      joinKeys: ['report:xxii:2770'],
     })
     expect(report).toBe('2770')
   })

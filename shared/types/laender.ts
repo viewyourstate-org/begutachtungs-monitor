@@ -705,6 +705,10 @@ export interface LandLawRoute {
    * Steiermark's search in the Landtag's archive. Absent where RIS gives none.
    */
   withheld?: 'jahresliste' | 'suche'
+  /** The committee report's number RIS names („2770"), where it names one (19.12.2026): a key to the motion (`LandAntrag.joinKeys`). */
+  report?: string | null
+  /** The Landtag period RIS names („XXII."), where it names one (19.12.2026). */
+  period?: string | null
 }
 
 /** A Landtag document RIS links, with the label it gives. */
@@ -861,6 +865,12 @@ export interface LandAntrag {
   textUrl: string | null
   /** The text the Landtag passed, where the register links it, for the measurement only. */
   decidedTextUrl: string | null
+  /**
+   * Keys a law's RIS route may name for this motion beyond its `id`
+   * (19.12.2026, `LandAntragReader.routeKeys`): Burgenland's committee
+   * report, „report:xxii:2770". Absent where the reader has none.
+   */
+  joinKeys?: string[]
 }
 
 /** One Land's motions, or why there are none (`LandSourceState`'s words). */
