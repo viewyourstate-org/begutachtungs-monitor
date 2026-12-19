@@ -18,6 +18,15 @@ import type { LandAntraegeResponse, LandAntrag, LandCode } from './laender'
 export interface LandAntragJoin {
   law: { year: number; number: number }
   draftId: string | null
+  /**
+   * How the motion was tied to the law (19.12.2026, `join.ts`): `route`,
+   * the motion RIS's route of the law names (`idOfRoute`); `key`, a key
+   * the route names that exactly one motion carries (Burgenland's
+   * committee report, `routeKeys`); `register`, the Landesgesetzblatt the
+   * register itself names for the motion. The first two are the monitor's
+   * tie, the third the register's own.
+   */
+  by: 'route' | 'key' | 'register'
 }
 
 /** Payload of /api/laender/antraege. */

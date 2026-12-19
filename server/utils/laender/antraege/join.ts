@@ -10,7 +10,9 @@
  * carries a key the route names (`routeKeys`, `LandAntragRead.joinKeys`:
  * Burgenland's committee report, 19.12.2026), never where two carry it;
  * and the Landesgesetzblatt the register names for the motion
- * (`LandAntrag.lgbl`).
+ * (`LandAntrag.lgbl`). Each join says which tied it (`LandAntragJoin.by`:
+ * `route`, `key`, `register`), so a page can say whether the register or
+ * the monitor made the tie.
  * One law per motion, the first; a law the route ties to one motion is not
  * tied to a second by the register's number. Only a law RIS holds (`laws`):
  * a motion tied to a Landesgesetzblatt RIS does not list yet would lead
@@ -48,11 +50,11 @@ export function joinMotionsToLaws(
   const ids = new Set(motions.map((m) => m.id))
   const out: Record<string, LandAntragJoin> = {}
   const taken = new Set<string>()
-  const tie = (id: string, law: { year: number; number: number }) => {
+  const tie = (id: string, law: { year: number; number: number }, by: LandAntragJoin['by']) => {
     const key = lawKey(law)
     if (out[id] || taken.has(key)) return
     taken.add(key)
-    out[id] = { law: { year: law.year, number: law.number }, draftId: draftOfLaw?.get(key) ?? null }
+    out[id] = { law: { year: law.year, number: law.number }, draftId: draftOfLaw?.get(key) ?? null, by }
   }
   /* Which motions carry each key: a key two motions carry ties neither. */
   const byKey = new Map<string, string[]>()
@@ -62,13 +64,13 @@ export function joinMotionsToLaws(
     const dates = { decidedAt: law.decidedAt ?? '', date: law.date }
     const id = reader.idOfRoute(law.route, dates)
     if (id && ids.has(id)) {
-      tie(id, law)
+      tie(id, law, 'route')
       continue
     }
     const keyed = new Set((reader.routeKeys?.(law.route, dates) ?? []).flatMap((k) => byKey.get(k) ?? []))
-    if (keyed.size === 1) tie([...keyed][0]!, law)
+    if (keyed.size === 1) tie([...keyed][0]!, law, 'key')
   }
   const known = new Set(laws.map(lawKey))
-  for (const m of motions) if (m.lgbl && known.has(lawKey(m.lgbl))) tie(m.id, m.lgbl)
+  for (const m of motions) if (m.lgbl && known.has(lawKey(m.lgbl))) tie(m.id, m.lgbl, 'register')
   return out
 }

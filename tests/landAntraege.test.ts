@@ -81,9 +81,10 @@ const landLaw = (number: number, over: Partial<LandLaw> = {}): LandLaw => ({
 describe('joinMotionsToLaws — a motion and the law it became, on the server', () => {
   it('ties by the route RIS names, through the reader, and by the register\'s Landesgesetzblatt', async () => {
     const { items: motions } = await STUB.read({ text: async () => '' }, { id: 19, from: '2024-12-18', to: null })
-    expect(joinMotionsToLaws(STUB, motions, [LAW_57, LAW_58], null)).toEqual({ '1409-1': { law: { year: 2026, number: 57 }, draftId: null } })
+    expect(joinMotionsToLaws(STUB, motions, [LAW_57, LAW_58], null)).toEqual({ '1409-1': { law: { year: 2026, number: 57 }, draftId: null, by: 'route' } })
     const named = motion('9', { lgbl: { number: 58, year: 2026 } })
-    expect(joinMotionsToLaws(STUB, [named], [LAW_58], null)['9']?.law).toEqual({ year: 2026, number: 58 })
+    // The register's own Landesgesetzblatt: its tie, not the monitor's.
+    expect(joinMotionsToLaws(STUB, [named], [LAW_58], null)['9']).toEqual({ law: { year: 2026, number: 58 }, draftId: null, by: 'register' })
   })
   it('ties nothing to a law RIS does not hold, and no law to two motions', () => {
     expect(joinMotionsToLaws(STUB, [motion('9', { lgbl: { number: 99, year: 2026 } })], [LAW_57], null)).toEqual({})
@@ -94,7 +95,7 @@ describe('joinMotionsToLaws — a motion and the law it became, on the server', 
     const keyed: LandAntragReader = { ...STUB, idOfRoute: () => null, routeKeys: (route) => (route.report ? [`report:xxii:${route.report}`] : []) }
     const law: JoinLaw = { ...LAW_57, route: { kind: 'antrag', number: '99', url: null, report: '2770', period: 'XXII.' } }
     const one = motion('a', { joinKeys: ['report:xxii:2770'] })
-    expect(joinMotionsToLaws(keyed, [one, motion('b')], [law], null)['a']?.law).toEqual({ year: 2026, number: 57 })
+    expect(joinMotionsToLaws(keyed, [one, motion('b')], [law], null)['a']).toEqual({ law: { year: 2026, number: 57 }, draftId: null, by: 'key' })
     expect(joinMotionsToLaws(keyed, [one, motion('c', { joinKeys: ['report:xxii:2770'] })], [law], null)).toEqual({})
   })
   it('names the draft where the law is a draft\'s of the register', () => {
@@ -103,7 +104,7 @@ describe('joinMotionsToLaws — a motion and the law it became, on the server', 
 })
 
 describe('joinLandAntraege — one row per item on the list', () => {
-  const joins: Record<'stmk', Record<string, LandAntragJoin>> = { stmk: { '1409-1': { law: { year: 2026, number: 57 }, draftId: null } } }
+  const joins: Record<'stmk', Record<string, LandAntragJoin>> = { stmk: { '1409-1': { law: { year: 2026, number: 57 }, draftId: null, by: 'route' } } }
   it('makes a motion that became a law its law\'s row, and no row of its own', () => {
     const j = joinLandAntraege([OPEN, PROMULGATED], joins, [landLaw(57)])
     expect(j.antragOfLaw.get(landLawRowKey('stmk', { year: 2026, number: 57 }))).toBe(PROMULGATED)
@@ -116,7 +117,7 @@ describe('joinLandAntraege — one row per item on the list', () => {
     expect(landAntragRowKey(OPEN, null)).toBe('landantrag-stmk-1784-1')
   })
   it('leaves a motion whose law is a draft\'s to that draft\'s row', () => {
-    const j = joinLandAntraege([PROMULGATED], { stmk: { '1409-1': { law: { year: 2026, number: 57 }, draftId: 'stmk-123' } } }, [landLaw(57)])
+    const j = joinLandAntraege([PROMULGATED], { stmk: { '1409-1': { law: { year: 2026, number: 57 }, draftId: 'stmk-123', by: 'route' } } }, [landLaw(57)])
     expect(j.own).toEqual([])
     expect(j.antragOfLaw.size).toBe(0)
   })
@@ -170,7 +171,7 @@ describe('the row and the state', () => {
     expect(view.to).toBe(landAntragPath('stmk', '1784-1'))
     expect(view.state).toMatchObject({ label: 'Im Landtag in Behandlung', detail: 'eingebracht am 10.03.2026', actionable: false })
     expect(landAntragStateDe(motion('1', { state: 'unknown', stateLabel: 'ruhend' })).detail).toBe('Stand laut Landtag: „ruhend“')
-    expect(landAntragStateDe(PROMULGATED, { law: { year: 2026, number: 57 }, draftId: null }).detail).toBe('LGBl. Nr. 57/2026')
+    expect(landAntragStateDe(PROMULGATED, { law: { year: 2026, number: 57 }, draftId: null, by: 'route' }).detail).toBe('LGBl. Nr. 57/2026')
     // The committee's report, with its day, never a claim about the plenary.
     expect(landAntragStateDe(motion('1', { state: 'committee', stateDate: '2026-11-12' }))).toEqual({ label: 'Ausschussbericht', detail: 'vom 12.11.2026' })
     // No Klub named: the row says nothing of Klubs.
@@ -246,8 +247,8 @@ describe('the endpoint and the page', () => {
   })
   it('moves a motion that became a law to its law\'s page, or its draft\'s, with a 301', () => {
     expect(landAntragMovedTo('stmk', null)).toBeNull()
-    expect(landAntragMovedTo('stmk', { law: { year: 2026, number: 57 }, draftId: null })).toBe('/entwuerfe/steiermark/lgbl/2026/57')
-    expect(landAntragMovedTo('stmk', { law: { year: 2026, number: 57 }, draftId: 'stmk-0815' })).toBe('/entwuerfe/steiermark/0815')
+    expect(landAntragMovedTo('stmk', { law: { year: 2026, number: 57 }, draftId: null, by: 'route' })).toBe('/entwuerfe/steiermark/lgbl/2026/57')
+    expect(landAntragMovedTo('stmk', { law: { year: 2026, number: 57 }, draftId: 'stmk-0815', by: 'route' })).toBe('/entwuerfe/steiermark/0815')
     const page = readFileSync(new URL('../app/components/land/LandAntragPage.vue', import.meta.url), 'utf8')
     expect(page).toMatch(/navigateTo\(data\.value\.movedTo, \{ redirectCode: 301/)
     expect(page).toContain('statusCode: 404')

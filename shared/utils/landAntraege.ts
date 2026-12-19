@@ -71,7 +71,7 @@ export function landLawRowKey(land: LandCode, law: { year: number; number: numbe
 }
 
 /** A motion's own row's key: its law's where it became one, so nothing jumps when the laws arrive. */
-export function landAntragRowKey(a: Pick<LandAntrag, 'land' | 'id'>, join: LandAntragJoin | null | undefined): string {
+export function landAntragRowKey(a: Pick<LandAntrag, 'land' | 'id'>, join: Pick<LandAntragJoin, 'law' | 'draftId'> | null | undefined): string {
   return join ? landLawRowKey(a.land, join.law) : `landantrag-${a.land}-${a.id}`
 }
 

@@ -95,7 +95,7 @@ describe('a Land\'s source from its reads', () => {
 })
 
 describe('a Land\'s answer with its joins', () => {
-  const law: LandAntragJoin = { law: { year: 2025, number: 3 }, draftId: null }
+  const law: LandAntragJoin = { law: { year: 2025, number: 3 }, draftId: null, by: 'route' }
   const outcome = () => sourceOfOutcome('bgld', { from: '2024-01-01', to: null }, answered([PERIOD]), null)
   it('hands on only the joins of the motions in the window', () => {
     const out = withJoins(outcome(), { '22-2004': law, '22-1498': law }, true)

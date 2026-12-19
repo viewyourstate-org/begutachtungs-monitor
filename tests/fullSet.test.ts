@@ -271,9 +271,9 @@ describe('a list of the Länder: every control only narrows, one row per item (1
   /* Open, rejected, two promulgated whose laws are rows (2: no route in RIS; 4: „ohne Begutachtung"), one promulgated whose law is a draft's, one whose law is not in the answer. */
   const MOTIONS = [motion('a', 'open'), motion('b', 'rejected'), motion('c', 'promulgated'), motion('d', 'promulgated'), motion('e', 'promulgated'), motion('f', 'decided')]
   const JOINS = { stmk: {
-    c: { law: { year: 2026, number: 2 }, draftId: null },
-    d: { law: { year: 2026, number: 4 }, draftId: null },
-    e: { law: { year: 2026, number: 9 }, draftId: 'stmk-9' },
+    c: { law: { year: 2026, number: 2 }, draftId: null, by: 'route' as const },
+    d: { law: { year: 2026, number: 4 }, draftId: null, by: 'route' as const },
+    e: { law: { year: 2026, number: 9 }, draftId: 'stmk-9', by: 'route' as const },
   } }
   const LAND_DRAFTS: RisConsultationKind[] = ['gesetz', 'verordnung']
 
