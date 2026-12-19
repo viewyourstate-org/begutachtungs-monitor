@@ -188,15 +188,33 @@ function onRead(event: Event) {
         >
           <!-- Running text, not flex items: as items, a name that wraps left
              the `#` on a line of its own under it (390 px, „Z 50 → Z 57",
-             19.12.2026); in the text flow it follows the last word, and the
-             pill after it. -->
-          <span v-if="$slots.name" class="font-semibold text-ink"><slot name="name" /></span>
-          <!-- `relative`: above the button's stretched `::after`, which takes
-             a click on the name; the name itself stays under it. -->
-          <span v-if="anchor" class="relative -mx-1 inline-flex h-5 items-center">
-            <AnchorLink :anchor="anchor" :aria-label="UNIT_LINK_DE.label(subject)" class="-my-2 min-h-target min-w-11 items-center pointer-fine:min-w-9" />
-          </span>
-          <span v-if="pillShown" class="ml-1" :class="[PILL_CLASS, BADGE_CLASS[badge!]]">{{ badgeLabel }}</span>
+             19.12.2026); in the text flow it follows the last word. -->
+          <!-- U+2060, the word joiner, ends the name, and the `#` follows with
+               no white space between the tags: no line break between the
+               name's last word and its `#`, which a name that filled its line
+               left alone on the next one („§ 12 Recht auf Verbleib im
+               Bundesgebiet" at 390 px). A space there is a break of its own,
+               which the joiner cannot hold, and so is a box: the `#` is inline
+               text, its target its padding, which widens the hit area and not
+               the line (44 × 44 for a finger, 36 × 36 for a mouse, as the
+               boxes beside it). `relative` on the `#`: above the
+               button's stretched `::after`, which takes a click on the name;
+               the name itself stays under it. -->
+          <span v-if="$slots.name" class="font-semibold text-ink"><slot name="name" />{{ anchor ? '⁠' : '' }}</span><span v-if="anchor" class="relative"><AnchorLink :anchor="anchor" :aria-label="UNIT_LINK_DE.label(subject)" class="inline! px-3 py-3 pointer-fine:px-2.5 pointer-fine:py-2" /></span>
+          <!-- The closed pill always on a line of its own under the title
+               (maintainer, 19.12.2026): in the title's line it read as part
+               of the name, and where it fitted or not decided which line it
+               took. A block inside the inline name breaks the line. And on
+               the very pixel where the open § shows it, so it does not move
+               when the § is toggled (maintainer, the same day): `DiffBody`'s
+               pill stands past its gutter (2 px rule, 12 px padding), 10 px
+               left of the designation, and 1 px higher than a block under
+               the title; measured equal open and closed at 390 and 1280 px,
+               the § comparison and a Land's. In the Textgegenüberstellung
+               the open § may start with the Begründung's fold instead, and
+               there its rows' pills stand lower. -->
+          <span v-if="pillShown" class="mt-[3px] -ml-2.5 block"><span :class="[PILL_CLASS, BADGE_CLASS[badge!]]">{{ badgeLabel }}</span></span>
+          <span v-if="pillShown" class="mt-[3px] -ml-2.5 block"><span :class="[PILL_CLASS, BADGE_CLASS[badge!]]">{{ badgeLabel }}</span></span>
         </span>
       </span>
       <span class="relative col-start-4 row-start-1 flex h-5 items-center gap-x-3 pl-3">
