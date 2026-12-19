@@ -7,10 +7,12 @@
  * Verordnungsentwürfe together, `draftRows`, `compareRowsByFrist`),
  * „Regierungsvorlage" and „Parlament" (the first rows of the list's two
  * Parliament tabs under „Stellungnahme möglich", `parlamentTabPreview`);
- * „Anliegen unterstützen", three open ones in the list's own order; and
- * „Was aus den Entwürfen wurde", the two lists that stood under „Was daraus
- * wurde" on the homepage until 10.12.2026: „Zuletzt Gesetz geworden", the
- * newest Kundmachungen, and „Wo am meisten mitgeredet wurde", the period's
+ * „Anliegen unterstützen", three open ones in the list's own order;
+ * „Zuletzt Gesetz geworden" (its own section since 19.12.2026), every new
+ * law whichever way it came, the first rows of the list's tab
+ * „Bundesgesetzblatt" under „Gesetze" (`bundEnactedPreview`), and under
+ * them the Initiativanträge decided and not yet promulgated; and „Was aus
+ * den Entwürfen wurde" with „Wo am meisten mitgeredet wurde", the period's
  * drafts by Stellungnahmen with their outcomes. Words and rules:
  * `app/utils/levelPages.ts`.
  *
@@ -21,19 +23,21 @@
 import type {
   AnliegenListResponse,
   AntraegeResponse,
-  DashboardEnacted,
   DashboardOutcomes,
   DashboardPayload,
   DashboardSecondRound,
   DraftsResponse,
+  FederalLawsOfPeriod,
   RisConsultation,
   RisConsultationsResponse,
 } from '#shared/types'
+import type { Ref } from 'vue'
 import { compareRowsByFrist, draftRows } from '#shared/utils/draftOrder'
+import { previousGp } from '#shared/utils/gp'
 import { SITE_LEVEL_LABEL_DE } from '#shared/utils/levelPaths'
 import { useLateFetch } from '~/composables/useLateFetch'
 import { halfState } from '~/utils/draftFilters'
-import { viewOfOutcome, viewOfRow, type EntryView } from '~/utils/entryView'
+import { viewOfRow, type EntryView } from '~/utils/entryView'
 import {
   BUND_BLOCKS_DE,
   LEVEL_BUDGET_MS,
@@ -41,14 +45,16 @@ import {
   LEVEL_PREVIEW_ROWS,
   PARLAMENT_TAB_VIEW,
   anliegenPreview,
+  bgblDraftsOf,
+  bgblLawsOf,
   bundDashboardPreviewOf,
-  bundEnactedBoxState,
+  bundDecidedRows,
   bundEnactedEmptyDe,
   bundEnactedHref,
   bundEnactedLineDe,
+  bundEnactedPreview,
   bundOpenBoxState,
   bundOpenTotal,
-  enactedPreviewOf,
   meAtTabOf,
   openAntraegeOf,
   openMotionsPreview,
@@ -63,11 +69,14 @@ import {
   risPreviewOf,
   stellungTopicsOf,
   vorlagenAtTabsOf,
+  type BgblDrafts,
+  type BgblLaws,
   type BundDashboardPreview,
   type LevelPreview,
   type MeAtTab,
   type OpenAntraege,
   type OpenPreview,
+  type PageSource,
   type ParlamentSources,
   type ParlamentTab,
   type VorlagenAtTabs,
@@ -82,7 +91,6 @@ const PARLAMENT_TABS: readonly ParlamentTab[] = ['rv', 'parlament']
 const ANLIEGEN = BUND_BLOCKS_DE.anliegen
 const ENACTED = BUND_BLOCKS_DE.enacted
 const RANKED = BUND_BLOCKS_DE.ranked
-const OUTCOMES = BUND_BLOCKS_DE.outcomes
 
 usePageSeo({ title: DE.searchTitle, description: DE.description })
 
@@ -129,12 +137,26 @@ const anliegen = useLateFetch<LevelPreview<EntryView>, AnliegenListResponse>('/a
   key: 'level-bund',
   transform: anliegenPreview,
 })
-/* The newest Kundmachungen: the period and the rows shown. */
-const enacted = useLateFetch<DashboardEnacted>('/api/dashboard/enacted', () => ({}), {
-  timeout: LEVEL_BUDGET_MS['/api/dashboard/enacted'],
-  key: 'level-bund',
-  transform: enactedPreviewOf,
-})
+/* „Zuletzt Gesetz geworden" (19.12.2026): the sources of the list's tab
+ * „Bundesgesetzblatt" under „Gesetze", of a period (`null`: the running
+ * one, as the list asks): the Ministerialentwürfe at the station and the
+ * laws no draft's row holds. The Anträge are the request above. */
+const gazetteDrafts = (gp: () => string | null, wanted?: Ref<boolean>) =>
+  useLateFetch<BgblDrafts, DraftsResponse>('/api/drafts', () => ({ station: 'bgbl', ...(gp() ? { gp: gp() } : {}) }), {
+    timeout: LEVEL_BUDGET_MS['/api/drafts'],
+    key: 'level-bund',
+    transform: bgblDraftsOf,
+    wanted,
+  })
+const gazetteLaws = (gp: () => string | null, wanted?: Ref<boolean>) =>
+  useLateFetch<BgblLaws, FederalLawsOfPeriod>('/api/bundesgesetze', () => (gp() ? { gp: gp() } : {}), {
+    timeout: LEVEL_BUDGET_MS['/api/bundesgesetze'],
+    key: 'level-bund',
+    transform: bgblLawsOf,
+    wanted,
+  })
+const enactedDrafts = gazetteDrafts(() => null)
+const enactedLaws = gazetteLaws(() => null)
 /* The ranking's outcomes: an upstream fan-out of its own, so the rows
  * stand without their chips while it is on its way. */
 const outcomes = useLateFetch<DashboardOutcomes>('/api/dashboard/outcomes', () => ({}), {
@@ -207,14 +229,40 @@ const anliegenShown = computed(() => anliegenAnswer.value?.rows ?? [])
 const anliegenBox = computed(() => previewBoxState(anliegenState.value, anliegen.data.value, ANLIEGEN))
 const anliegenTotal = computed(() => previewTotal(anliegenState.value, anliegen.data.value))
 
-/* WHAT BECAME OF THE DRAFTS. Each block carries its own period, and each
- * falls back to the period before on its own condition (`isFallbackGp`);
- * the running one is the dashboard's. */
+/* ZULETZT GESETZ GEWORDEN and WHAT BECAME OF THE DRAFTS. Each block
+ * carries its own period, and each falls back to the period before on its
+ * own condition (`isFallbackGp`); the running one is the dashboard's. */
 const currentGp = computed(() => ministerial.data.value?.gp ?? null)
-const enactedGp = computed(() => enacted.data.value?.gp ?? null)
-const enactedState = computed(() => halfState(true, enacted.data.value, enacted.error.value))
-const enactedShown = computed(() => (enacted.data.value?.items ?? []).map(viewOfOutcome))
-const enactedBox = computed(() => bundEnactedBoxState(enactedState.value, enactedShown.value.length > 0))
+function source<T>(f: { data: { value: T | null | undefined }; error: { value: unknown } }): PageSource<T> {
+  return { state: halfState(true, f.data.value, f.error.value), data: f.data.value ?? null }
+}
+const enactedRunning = computed(() => bundEnactedPreview({ drafts: source(enactedDrafts), laws: source(enactedLaws), antraege: source(antraege) }))
+/* The fallback: the running period answered and holds no law yet, so the
+ * period before is asked, its own three sources (a new period promulgates
+ * nothing for months, `getRecentlyEnacted`). */
+const fallbackGp = computed(() => (enactedRunning.value.empty && enactedRunning.value.gp ? previousGp(enactedRunning.value.gp) : null))
+const fallbackWanted = computed(() => fallbackGp.value !== null)
+const fallbackDrafts = gazetteDrafts(() => fallbackGp.value, fallbackWanted)
+const fallbackLaws = gazetteLaws(() => fallbackGp.value, fallbackWanted)
+const fallbackAntraege = useLateFetch<OpenAntraege, AntraegeResponse>('/api/antraege', () => (fallbackGp.value ? { gp: fallbackGp.value } : {}), {
+  timeout: LEVEL_BUDGET_MS['/api/antraege'],
+  key: 'level-bund',
+  transform: openAntraegeOf,
+  wanted: fallbackWanted,
+})
+const enactedFallback = computed(() => (fallbackWanted.value
+  ? bundEnactedPreview({ drafts: source(fallbackDrafts), laws: source(fallbackLaws), antraege: source(fallbackAntraege) })
+  : null))
+/* The period before holds none either: the running period's „keine". */
+const enacted = computed(() => (enactedFallback.value && !enactedFallback.value.empty ? enactedFallback.value : enactedRunning.value))
+const enactedGp = computed(() => enacted.value.gp ?? currentGp.value)
+/* The decided Anträge of the running period, whatever the block falls back to. */
+const decidedShown = computed(() => bundDecidedRows(source(antraege), [meRv, meParlament].flatMap((me) => me.data.value?.topics.named ?? [])))
+function retryEnacted() {
+  for (const f of fallbackWanted.value ? [fallbackDrafts, fallbackLaws, fallbackAntraege] : [enactedDrafts, enactedLaws, antraege]) {
+    if (f.error.value) f.refresh()
+  }
+}
 
 /* The ranking: its rows come with the dashboard, their outcomes on their
  * own; a row whose outcome is not read carries no chip. */
@@ -390,60 +438,80 @@ const rankedStands = computed(() => meState.value !== 'ready' || rankedShown.val
       </EntryList>
     </section>
 
-    <!-- „Was aus den Entwürfen wurde" (11.12.2026): the follow-up on the
-         drafts, its subject named since the Anliegen stand between it and
-         „Stellung nehmen"; its two lists as h3. -->
-    <section :aria-labelledby="OUTCOMES.id" class="mt-12">
-      <h2 :id="OUTCOMES.id" class="section-heading">
-        {{ OUTCOMES.heading }}
-      </h2>
-
-      <!-- „Zuletzt Gesetz geworden": the end of the chain, participation that
-           arrived somewhere. The link without a number: the block shows the
-           newest, a number would be that of all of them. -->
-      <div class="mt-6">
-        <ListHeader :id="ENACTED.id" :to="bundEnactedHref(enactedGp, currentGp)" :noun="ENACTED.noun" :level="3">
-          {{ ENACTED.heading }}
-        </ListHeader>
-        <p class="mt-1 text-sm text-ink-secondary">
-          {{ bundEnactedLineDe(enactedGp, currentGp) }}
-        </p>
-        <EntryList :entries="enactedShown" :state="enactedBox" :heading-level="4" class="mt-3" @retry="enacted.refresh()">
-          <!-- Nothing promulgated is a fact about the period; an answer that
-               failed is said by the box's state (`bundEnactedBoxState`). -->
-          <template #empty>
-            <p v-if="enacted.data.value" class="p-4 text-sm text-ink-muted">
+    <!-- „Zuletzt Gesetz geworden" (19.12.2026, maintainer's decision): a
+         section of its own, every new law whichever way it came, the first
+         rows of the list's tab „Bundesgesetzblatt" under „Gesetze"
+         (`bundEnactedPreview`). After the Anliegen, where a reader can take
+         part, and before „Was aus den Entwürfen wurde": what changes after
+         every plenary week stands above what spans the whole period. The
+         link without a number: the block shows the newest, a number would
+         be that of all of them. -->
+    <section :aria-labelledby="ENACTED.id" class="mt-12">
+      <ListHeader :id="ENACTED.id" :to="bundEnactedHref(enactedGp, currentGp)" :noun="ENACTED.noun">
+        {{ ENACTED.heading }}
+      </ListHeader>
+      <p class="mt-1 text-sm text-ink-secondary">
+        {{ bundEnactedLineDe(enactedGp, currentGp) }}
+      </p>
+      <EntryList :entries="enacted.rows" :state="enacted.box" lead="Gesetz" :heading-level="3" class="mt-4" @retry="retryEnacted()">
+        <!-- A source that failed beside the others' rows, a period whose
+             laws are not whole: the list's gap sentences, in the box's head
+             while rows stand; without rows they take the rows' place. -->
+        <template v-if="enacted.rows.length && enacted.notes.length" #header>
+          <GapNote v-for="n in enacted.notes" :key="n" :text="n" class="text-sm text-ink-muted" />
+        </template>
+        <!-- Nothing promulgated is a fact about the period, said only where
+             every source answered whole (`empty`). -->
+        <template #empty>
+          <div class="p-4 text-sm text-ink-muted">
+            <p v-if="enacted.empty">
               {{ bundEnactedEmptyDe(enactedGp) }}
             </p>
-          </template>
-        </EntryList>
-      </div>
+            <GapNote v-for="n in enacted.notes" :key="n" :text="n" />
+          </div>
+        </template>
+      </EntryList>
 
-      <!-- „Wo am meisten mitgeredet wurde": ordered by participation, never by
-           outcome; the outcome beside the count on every closed row is what
-           keeps it from being a leaderboard. -->
-      <div v-if="rankedStands" class="mt-6">
-        <ListHeader
-          :id="RANKED.id"
-          :to="rankedHref(ranked?.gp, currentGp)"
-          :noun="RANKED.noun"
-          :total="rankedBox ? undefined : ranked?.total"
-          :visible="rankedShown.length"
-          :level="3"
-        >
-          {{ RANKED.heading }}
-        </ListHeader>
+      <!-- „Im Nationalrat beschlossen, noch nicht kundgemacht" (19.12.2026):
+           the decided Initiativanträge, each with its line; left out where
+           there is none and while the Anträge are on their way. No link:
+           no filter of the list holds this set alone. -->
+      <div v-if="decidedShown.length" class="mt-8">
+        <h3 :id="ENACTED.decided.id" class="text-lg font-semibold text-ink">
+          {{ ENACTED.decided.heading }}
+        </h3>
         <p class="mt-1 text-sm text-ink-secondary">
-          {{ rankedLineDe(ranked?.gp, currentGp) }}
+          {{ ENACTED.decided.order }}
         </p>
-        <EntryList :entries="rankedShown" :state="rankedBox" ordered :heading-level="4" class="mt-3" @retry="ministerial.refresh()">
-          <!-- The outcomes on their way or failed: the rows stand without
-               their chips meanwhile, said in the box's head. -->
-          <template v-if="outcomesLine" #header>
-            <GapNote :text="outcomesLine" class="text-sm text-ink-muted" />
-          </template>
-        </EntryList>
+        <EntryList :entries="decidedShown" lead="Antrag" :heading-level="4" class="mt-3" />
       </div>
+    </section>
+
+    <!-- „Wo am meisten mitgeredet wurde": ordered by participation, never by
+         outcome; the outcome beside the count on every closed row is what
+         keeps it from being a leaderboard. A section of its own since
+         19.12.2026: „Zuletzt Gesetz geworden" left „Was aus den Entwürfen
+         wurde", and a heading over one list is decoration (`ui.md`). -->
+    <section v-if="rankedStands" :aria-labelledby="RANKED.id" class="mt-12">
+      <ListHeader
+        :id="RANKED.id"
+        :to="rankedHref(ranked?.gp, currentGp)"
+        :noun="RANKED.noun"
+        :total="rankedBox ? undefined : ranked?.total"
+        :visible="rankedShown.length"
+      >
+        {{ RANKED.heading }}
+      </ListHeader>
+      <p class="mt-1 text-sm text-ink-secondary">
+        {{ rankedLineDe(ranked?.gp, currentGp) }}
+      </p>
+      <EntryList :entries="rankedShown" :state="rankedBox" ordered :heading-level="3" class="mt-3" @retry="ministerial.refresh()">
+        <!-- The outcomes on their way or failed: the rows stand without
+             their chips meanwhile, said in the box's head. -->
+        <template v-if="outcomesLine" #header>
+          <GapNote :text="outcomesLine" class="text-sm text-ink-muted" />
+        </template>
+      </EntryList>
     </section>
   </div>
 </template>

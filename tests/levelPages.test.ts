@@ -4,6 +4,7 @@ import { LAENDER_COUNT_GAP_DE } from '../app/utils/draftListCopy'
 import type {
   AnliegenListResponse,
   AnliegenRow,
+  AntragRow,
   DraftSummary,
   EciOpenRow,
   EuBuergerinitiativenResponse,
@@ -11,6 +12,8 @@ import type {
   EuOpenInitiative,
   EuUmsetzungResponse,
   EuUmsetzungRow,
+  FederalLaw,
+  FederalLawsOfPeriod,
   LaenderResponse,
   LandCode,
   LandSourceState,
@@ -54,7 +57,6 @@ import {
   bundOpenBoxState,
   bundOpenTotal,
   eciPreview,
-  enactedPreviewOf,
   fensterPreview,
   isFallbackGp,
   laenderEnactedEmptyDe,
@@ -78,7 +80,15 @@ import {
   vorlagenAtTabsOf,
   rankedHref,
   rankedLineDe,
-  bundEnactedBoxState,
+  bgblDraftsOf,
+  bgblLawsOf,
+  bundDecidedRows,
+  bundEnactedPreview,
+  openAntraegeOf,
+  type BgblDrafts,
+  type BgblLaws,
+  type OpenAntraege,
+  type PageSource,
   rankedBoxState,
   rankedOutcomesLine,
   rankedRowsView,
@@ -154,8 +164,8 @@ describe('the pages\' words', () => {
       ['Anliegen unterstützen', EU_ANLIEGEN_PATH],
       [EU_PAGE_TITLE_DE, EU_COUNTRY_PATH],
     ])
-    expect([BUND_BLOCKS_DE.stellung.heading, BUND_BLOCKS_DE.drafts.heading, BUND_BLOCKS_DE.anliegen.heading, BUND_BLOCKS_DE.outcomes.heading, LAENDER_BLOCKS_DE.drafts.heading])
-      .toEqual(['Stellung nehmen', 'Begutachtung', 'Anliegen unterstützen', 'Was aus den Entwürfen wurde', 'Stellung nehmen'])
+    expect([BUND_BLOCKS_DE.stellung.heading, BUND_BLOCKS_DE.drafts.heading, BUND_BLOCKS_DE.anliegen.heading, BUND_BLOCKS_DE.enacted.heading, BUND_BLOCKS_DE.ranked.heading, LAENDER_BLOCKS_DE.drafts.heading])
+      .toEqual(['Stellung nehmen', 'Begutachtung', 'Anliegen unterstützen', 'Zuletzt Gesetz geworden', 'Wo am meisten mitgeredet wurde', 'Stellung nehmen'])
     expect(BUND_BLOCKS_DE.anliegen.to).toBe(BUND_ANLIEGEN_PATH)
   })
 
@@ -326,8 +336,11 @@ describe('the three pages', () => {
   const page = (level: string) => readFileSync(`app/pages/${level}/index.vue`, 'utf8')
 
   /* Lists inside a block (11.12.2026), on `/bund` only: the three stations
-   * of „Stellung nehmen" and the two lists of „Was aus den Entwürfen
-   * wurde", each an h3 by `ListHeader` with its rows h4. */
+   * and „Offene Anträge" of „Stellung nehmen", „Wo am meisten mitgeredet
+   * wurde" in „Was aus den Entwürfen wurde" until 19.12.2026, each an h3 by
+   * `ListHeader` with its rows h4 (since then a section of its own); and since 19.12.2026 „Im Nationalrat beschlossen,
+   * noch nicht kundgemacht" in „Zuletzt Gesetz geworden", an h3 without a
+   * link, its rows h4. */
   it('open with the level\'s word as H1 and keep the outline: h1, the blocks\' h2, the rows\' h3', () => {
     for (const level of ['eu', 'bund', 'laender'] as const) {
       const source = page(level)
@@ -335,10 +348,12 @@ describe('the three pages', () => {
       expect(source, level).not.toMatch(/<h[456]\b/)
       expect(source, level).not.toMatch(/heading-level="5"/)
       const nested = [...source.matchAll(/heading-level="4"/g)].length
-      const subHeadings = [...source.matchAll(/:level="3"/g)].length
-      // Five since 17.12.2026: „Offene Anträge" in „Stellung nehmen".
-      expect(nested, level).toBe(level === 'bund' ? 5 : 0)
-      expect(subHeadings, level).toBe(level === 'bund' ? 5 : 0)
+      const subHeadings = [...source.matchAll(/:level="3"|<h3 /g)].length
+      // Five since 17.12.2026: „Offene Anträge" in „Stellung nehmen". Four
+      // since 19.12.2026: „Wo am meisten mitgeredet wurde" is a section of
+      // its own, its rows h3, and „Im Nationalrat beschlossen …" came in.
+      expect(nested, level).toBe(level === 'bund' ? 4 : 0)
+      expect(subHeadings, level).toBe(level === 'bund' ? 4 : 0)
     }
   })
 
@@ -400,24 +415,23 @@ describe('the Bund\'s „Zuletzt Gesetz geworden" and „Wo am meisten mitgerede
   })
 
   it('link the Bundesgesetzblatt and the ranking, the period only during a fallback', () => {
-    expect(bundEnactedHref('XXVIII', 'XXVIII')).toBe(`${BUND_DRAFTS_PATH}?station=bgbl`)
-    expect(bundEnactedHref('XXVII', 'XXVIII')).toBe(`${BUND_DRAFTS_PATH}?station=bgbl&gp=XXVII`)
+    expect(bundEnactedHref('XXVIII', 'XXVIII')).toBe(`${BUND_DRAFTS_PATH}?station=bgbl&norm=gesetz`)
+    expect(bundEnactedHref('XXVII', 'XXVIII')).toBe(`${BUND_DRAFTS_PATH}?station=bgbl&norm=gesetz&gp=XXVII`)
     expect(rankedHref('XXVIII', 'XXVIII')).toBe(`${BUND_DRAFTS_PATH}?norm=gesetz&begutachtung=mit&sort=stellungnahmen`)
     expect(rankedHref('XXVII', 'XXVIII')).toBe(`${BUND_DRAFTS_PATH}?norm=gesetz&begutachtung=mit&sort=stellungnahmen&gp=XXVII`)
   })
 
   it('keep their sentences, the fallback\'s in place of the ordinary one', () => {
-    expect(bundEnactedLineDe('XXVIII', 'XXVIII')).toBe('Die jüngsten Kundmachungen im Bundesgesetzblatt aus der XXVIII. Gesetzgebungsperiode – und die Begutachtung, aus der sie hervorgegangen sind. Der Nationalrat beschließt in Blöcken: zwischen zwei Plenarwochen ändert sich hier nichts.')
-    expect(bundEnactedLineDe('XXVII', 'XXVIII')).toBe('Aus der XXVIII. Gesetzgebungsperiode ist noch kein Entwurf kundgemacht. Hier stehen deshalb die jüngsten Kundmachungen im Bundesgesetzblatt aus der XXVII. Gesetzgebungsperiode – und die Begutachtung, aus der sie hervorgegangen sind.')
-    expect(bundEnactedEmptyDe('XXVIII')).toBe('Aus der XXVIII. Gesetzgebungsperiode ist bisher kein Entwurf im Bundesgesetzblatt kundgemacht worden.')
+    expect(bundEnactedLineDe('XXVIII', 'XXVIII')).toBe('Die jüngsten Gesetze im Bundesgesetzblatt aus der XXVIII. Gesetzgebungsperiode, gleich auf welchem Weg sie in den Nationalrat kamen: aus einer Begutachtung, als Regierungsvorlage oder als Antrag. Der Nationalrat beschließt in Blöcken: zwischen zwei Plenarwochen ändert sich hier nichts.')
+    expect(bundEnactedLineDe('XXVII', 'XXVIII')).toBe('Aus der XXVIII. Gesetzgebungsperiode ist noch kein Gesetz kundgemacht. Hier stehen deshalb die jüngsten Gesetze im Bundesgesetzblatt aus der XXVII. Gesetzgebungsperiode, gleich auf welchem Weg sie in den Nationalrat kamen: aus einer Begutachtung, als Regierungsvorlage oder als Antrag.')
+    expect(bundEnactedEmptyDe('XXVIII')).toBe('Aus der XXVIII. Gesetzgebungsperiode ist bisher kein Gesetz im Bundesgesetzblatt kundgemacht worden.')
     const from = formatDateDe(gpWindow('XXVIII')!.from)
     expect(rankedLineDe('XXVIII', 'XXVIII')).toBe(`Die Entwürfe mit den meisten Stellungnahmen der XXVIII. Gesetzgebungsperiode (seit ${from}) – offene und abgeschlossene – und daneben, was aus ihnen geworden ist.`)
     expect(rankedLineDe('XXVII', 'XXVIII')).toMatch(/^Die XXVIII\. Gesetzgebungsperiode hat dafür noch zu wenige Begutachtungen\. Hier stehen deshalb die Entwürfe mit den meisten Stellungnahmen der XXVII\. Gesetzgebungsperiode/)
   })
 
-  it('keep three rows of each, the period of the newest laws with them', () => {
-    const items = [1, 2, 3, 4, 5].map((inr) => ({ ...draftSummary({ inr }), rvCitation: null, bgblNumber: null }))
-    expect(enactedPreviewOf({ gp: 'XXVIII', items })).toEqual({ gp: 'XXVIII', items: items.slice(0, LEVEL_PREVIEW_ROWS) })
+  it('keep three rows of the ranking', () => {
+    const items = [1, 2, 3, 4, 5].map((inr) => draftSummary({ inr }))
     expect(rankedRowsView(items, null)).toHaveLength(LEVEL_PREVIEW_ROWS)
   })
 
@@ -436,13 +450,124 @@ describe('the Bund\'s „Zuletzt Gesetz geworden" and „Wo am meisten mitgerede
     expect(rankedBoxState('failed')).toEqual({ failed: { text: `${GAP_LEAD_DE.unavailable}: die Entwürfe mit den meisten Stellungnahmen.` } })
     expect(rankedBoxState('ready')).toBeNull()
   })
+})
 
-  it('give „Zuletzt Gesetz geworden" its failure in the rows\' place, with the way to ask again (11.12.2026)', () => {
-    expect(bundEnactedBoxState('failed', false)).toEqual({ failed: { text: `${GAP_LEAD_DE.unavailable}: die Kundmachungen.` } })
-    expect(bundEnactedBoxState('loading', false)).toEqual({ loading: BUND_BLOCKS_DE.enacted.loading })
-    expect(bundEnactedBoxState('ready', false)).toBeNull()
-    // Rows that came stand, whatever the state.
-    expect(bundEnactedBoxState('failed', true)).toBeNull()
+describe('„Zuletzt Gesetz geworden": every new law of the Bund (19.12.2026)', () => {
+  const gazette = (n: number) => `Bundesgesetzblatt I Nr. ${n}/2026`
+  /** A Ministerialentwurf whose law is promulgated; `motion` the Initiativantrag its text came as. */
+  const meAt = (inr: number, n: number, motion?: string): DraftSummary =>
+    draftSummary({ inr, citation: `${inr}/ME`, chain: { station: 'bgbl', bgblNumber: gazette(n), ...(motion ? { motionCitation: motion, motionRoute: 'antrag' } : {}) } as DraftSummary['chain'] })
+  const law = (n: number, item: Partial<FederalLaw['item']> = {}): FederalLaw => ({
+    bgblNumber: `BGBl. I Nr. ${n}/2026`,
+    bgblDate: '2026-12-01',
+    item: { kind: 'rv', gp: 'XXVIII', inr: 500 + n, citation: `${500 + n} d.B.`, parliamentUrl: '', ...item } as FederalLaw['item'],
+    title: `Gesetz ${n}`,
+    decidedAt: null,
+    consultation: 'none',
+    committee: null,
+  } as FederalLaw)
+  const antrag = (inr: number, over: Partial<AntragRow> = {}): AntragRow => ({
+    gp: 'XXVIII', inr, citation: `${inr}/A`, title: `Antrag ${inr}`, moverClubs: [], date: '2026-11-18',
+    parliamentUrl: '', state: 'promulgated', bgbl: null, mergedWith: null, statementCount: 0, statementCountState: 'ok', ...over,
+  } as AntragRow)
+  const ready = <T>(data: T): PageSource<T> => ({ state: 'ready', data })
+  const loading: PageSource<never> = { state: 'loading', data: null }
+  const failed: PageSource<never> = { state: 'failed', data: null }
+  const drafts = (items: DraftSummary[], stationsAvailable = true): BgblDrafts => bgblDraftsOf({ gp: 'XXVIII', items, stationsAvailable })
+  const laws = (withoutDraft: FederalLaw[], over: Partial<FederalLawsOfPeriod> = {}): BgblLaws =>
+    bgblLawsOf({ gp: 'XXVIII', available: true, gap: null, coversFrom: '2024-01-01', withoutDraft: withoutDraft as FederalLawsOfPeriod['withoutDraft'], others: [], ...over })
+  const anträge = (items: AntragRow[], over: Partial<OpenAntraege> = {}): OpenAntraege =>
+    ({ ...openAntraegeOf({ gp: 'XXVIII', items, bgblUnread: false } as unknown as Parameters<typeof openAntraegeOf>[0]), ...over })
+  const titles = (p: { rows: { title: string }[] }) => p.rows.map((r) => r.title)
+
+  it('merges drafts, laws and Anträge by the Bundesgesetzblatt\'s number, the newest first', () => {
+    const p = bundEnactedPreview({
+      drafts: ready(drafts([meAt(1, 90), meAt(2, 104)])),
+      laws: ready(laws([law(100), law(95), law(80)])),
+      antraege: ready(anträge([])),
+    })
+    expect(p.box).toBeNull()
+    expect(titles(p)).toEqual(['Umsatzsteuergesetz, Änderung', 'Gesetz 100', 'Gesetz 95'])
+    expect(p.rows.map((r) => r.key)).toEqual(['me-XXVIII-2', 'law-BGBl. I Nr. 100/2026', 'law-BGBl. I Nr. 95/2026'])
+    expect(p.notes).toEqual([])
+    expect(p.empty).toBe(false)
+    expect(p.gp).toBe('XXVIII')
+  })
+
+  it('makes a law that came as an Initiativantrag its Antrag\'s row, in place, under the same key', () => {
+    const viaAntrag = law(104, { kind: 'antrag', inr: 1163, citation: '1163/A' })
+    const before = bundEnactedPreview({ drafts: ready(drafts([])), laws: ready(laws([viaAntrag, law(90)])), antraege: loading })
+    expect(before.rows.map((r) => r.key)).toEqual(['antrag-XXVIII-1163', 'law-BGBl. I Nr. 90/2026'])
+    expect(before.rows[0]!.title).toBe('Gesetz 104')
+    const after = bundEnactedPreview({
+      drafts: ready(drafts([])),
+      laws: ready(laws([viaAntrag, law(90)])),
+      antraege: ready(anträge([antrag(1163, { bgbl: { number: gazette(104), date: '2026-12-02' } })])),
+    })
+    expect(after.rows.map((r) => r.key)).toEqual(['antrag-XXVIII-1163', 'law-BGBl. I Nr. 90/2026'])
+    expect(after.rows[0]!.title).toBe('Antrag 1163')
+  })
+
+  it('holds one row per item, never two', () => {
+    // 123/ME's text came as 1162/A: the Antrag is the draft's row, and a law with the draft's Kundmachung is no row of its own.
+    const p = bundEnactedPreview({
+      drafts: ready(drafts([meAt(123, 106, '1162/A')])),
+      laws: ready(laws([law(106), law(104, { kind: 'antrag', inr: 1163, citation: '1163/A' })])),
+      antraege: ready(anträge([
+        antrag(1162, { bgbl: { number: gazette(106), date: '2026-12-03' } }),
+        antrag(1163, { bgbl: { number: gazette(104), date: '2026-12-02' } }),
+      ])),
+    })
+    expect(p.rows.map((r) => r.key)).toEqual(['me-XXVIII-123', 'antrag-XXVIII-1163'])
+    expect(new Set(p.rows.map((r) => r.key)).size).toBe(p.rows.length)
+  })
+
+  it('waits for the drafts and the laws, not for the Anträge', () => {
+    expect(bundEnactedPreview({ drafts: loading, laws: ready(laws([law(1)])), antraege: ready(anträge([])) }).box).toEqual({ loading: BUND_BLOCKS_DE.enacted.loading })
+    expect(bundEnactedPreview({ drafts: ready(drafts([])), laws: loading, antraege: ready(anträge([])) }).rows).toEqual([])
+    expect(titles(bundEnactedPreview({ drafts: ready(drafts([])), laws: ready(laws([law(1)])), antraege: loading }))).toEqual(['Gesetz 1'])
+  })
+
+  it('says each source that failed beside the others\' rows, and the failure in the rows\' place where all did', () => {
+    const lawsOnly = bundEnactedPreview({ drafts: failed, laws: ready(laws([law(1)])), antraege: failed })
+    expect(titles(lawsOnly)).toEqual(['Gesetz 1'])
+    expect(lawsOnly.notes).toEqual([
+      `${GAP_LEAD_DE.unavailable}: die Ministerialentwürfe, die Gesetz wurden.`,
+      `${GAP_LEAD_DE.unavailable}: die Initiativanträge.`,
+    ])
+    expect(bundEnactedPreview({ drafts: failed, laws: failed, antraege: failed }).box).toEqual({ failed: { text: `${GAP_LEAD_DE.unavailable}: die Gesetze im Bundesgesetzblatt.` } })
+    // Drafts the server could not place at their stations are no Kundmachungen: said, never shown.
+    const unplaced = bundEnactedPreview({ drafts: ready(drafts([meAt(1, 90)], false)), laws: ready(laws([])), antraege: ready(anträge([])) })
+    expect(unplaced.rows).toEqual([])
+    expect(unplaced.notes).toEqual([`${GAP_LEAD_DE.unavailable}: die Ministerialentwürfe, die Gesetz wurden.`])
+    expect(unplaced.empty).toBe(false)
+  })
+
+  it('says a period whose laws are not available, never „keine"', () => {
+    const p = bundEnactedPreview({ drafts: ready(drafts([])), laws: ready(laws([], { available: false, gap: 'unread' })), antraege: ready(anträge([])) })
+    expect(p.notes).toEqual([`${GAP_LEAD_DE.unavailable}: die Gesetze des Bundes ohne Entwurf.`])
+    expect(p.empty).toBe(false)
+    expect(bundEnactedPreview({ drafts: ready(drafts([])), laws: ready(laws([])), antraege: ready(anträge([])) }).empty).toBe(true)
+  })
+
+  it('keeps of each source only what the first rows can need', () => {
+    const many = Array.from({ length: 20 }, (_, i) => law(i + 1))
+    expect(laws(many).first.map((l) => l.bgblNumber)).toEqual([20, 19, 18, 17, 16, 15].map((n) => `BGBl. I Nr. ${n}/2026`))
+    expect(drafts([meAt(1, 5), meAt(2, 9), meAt(3, 7), meAt(4, 1)]).first.map((d) => d.inr)).toEqual([2, 3, 1])
+  })
+
+  it('shows the decided Initiativanträge under their own heading, the newest Einlangen first, and none where there is none', () => {
+    const a = anträge([
+      antrag(1, { state: 'decided', date: '2026-10-14' }),
+      antrag(2, { state: 'decided', date: '2026-11-18' }),
+      antrag(3, { state: 'open', date: '2026-12-01' }),
+      antrag(4, { state: 'decided', date: '2026-11-18' }),
+    ])
+    expect(bundDecidedRows(ready(a)).map((r) => r.key)).toEqual(['antrag-XXVIII-4', 'antrag-XXVIII-2', 'antrag-XXVIII-1'])
+    expect(bundDecidedRows(ready(a), ['2/A']).map((r) => r.key)).toEqual(['antrag-XXVIII-4', 'antrag-XXVIII-1'])
+    expect(bundDecidedRows(ready(anträge([antrag(3, { state: 'open' })])))).toEqual([])
+    expect(bundDecidedRows(loading)).toEqual([])
+    expect(bundDecidedRows(failed)).toEqual([])
   })
 })
 

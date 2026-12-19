@@ -16,9 +16,11 @@
  * laws and the drafts with the most Stellungnahmen on `/bund`, the Länder's
  * newest laws on `/laender`, with the words and rules they had on the
  * homepage, whose two chapters by level they leave (`app/utils/home.ts`).
- * On `/bund` they stand under „Was aus den Entwürfen wurde" since
- * 11.12.2026, after „Stellung nehmen" and „Anliegen unterstützen"
- * (`BUND_BLOCKS_DE`).
+ * On `/bund` they stood under „Was aus den Entwürfen wurde" from
+ * 11.12.2026, after „Stellung nehmen" and „Anliegen unterstützen"; since
+ * 19.12.2026 „Zuletzt Gesetz geworden" is a section of its own before it,
+ * every new Bund law whichever way it came (`bundEnactedPreview`,
+ * `BUND_BLOCKS_DE`).
  *
  * THE RULES OF A PREVIEW were the homepage's boxes and doors: the loading
  * words in the rows' place, a failure as a gap sentence, a true empty in
@@ -33,8 +35,8 @@
  * A preview keeps its rows and its count only (`useLateFetch`'s
  * `transform`): of a source whose rows merge with another's, its own first
  * rows (`firstRowsOf`). So the page's payload carries no whole list, save
- * one: the open Initiativanträge, whose rows on `/bund` depend on another
- * request (`OpenAntraege`).
+ * one: the open and the decided Initiativanträge, whose rows on `/bund`
+ * depend on another request (`OpenAntraege`).
  *
  * All German copy of the three pages stands here; the names of pages come
  * from their registries (`LEVEL_PAGE_NAME_DE`, `EU_PAGE_TITLE_DE`), never
@@ -47,13 +49,14 @@ import type {
   AntraegeResponse,
   AntragRow,
   ClosedOutcome,
-  DashboardEnacted,
   DashboardPayload,
   DashboardSecondRound,
   DashboardLaender,
   DraftsResponse,
   DraftSummary,
   EuBuergerinitiativenResponse,
+  FederalLaw,
+  FederalLawsOfPeriod,
   EuFensterResponse,
   EuUmsetzungResponse,
   LaenderResponse,
@@ -64,7 +67,8 @@ import type {
   RisConsultation,
   RisConsultationsResponse,
 } from '#shared/types'
-import { antragRow, compareRowsByFrist, compareRowsForStations, draftRows, landRow, meRow, risRow, vorlageRow, type DraftListRow } from '#shared/utils/draftOrder'
+import { bgblOrderKey } from '#shared/utils/citations'
+import { antragRow, compareRowsByFrist, compareRowsForStations, draftRows, isLandLaw, landRow, lawRow, meRow, risRow, vorlageRow, type DraftListRow } from '#shared/utils/draftOrder'
 import { GAZETTE_NAME, draftStationLabel } from '#shared/utils/draftStations'
 import { EU_MEMBER_STATE_NAME_DE, EU_PAGE_TITLE_DE } from '#shared/utils/eu'
 import { countLabelDe, formatDateDe } from '#shared/utils/format'
@@ -92,7 +96,20 @@ import {
   sortAnliegenRows,
 } from './anliegenView'
 import { anliegenDoorAnswer, doorFailedDe, eciDoorAnswer, fensterDoorAnswer, type DoorAnswer } from './doors'
-import { ALL_ARTS, VON_KIND_PARAM, antraegeAtStations, antragGapNotes, openVorlagenAtStations, viewAdmitsMinisterialentwurf, type ArtView, type HalfState } from './draftFilters'
+import {
+  ALL_ARTS,
+  VON_KIND_PARAM,
+  antraegeAtStations,
+  antragGapNotes,
+  antragJoinKey,
+  federalLawsOf,
+  joinAntragLaws,
+  lawsReachNoteDe,
+  openVorlagenAtStations,
+  viewAdmitsMinisterialentwurf,
+  type ArtView,
+  type HalfState,
+} from './draftFilters'
 import { viewOfDraft, viewOfRow, type EntryView } from './entryView'
 import { EU_ECI_LIST_DE, euEciListView, sortEciRows, type EuEciRowView } from './euEciList'
 import { EU_FENSTER_DE, euFensterView, sortFensterRows, type EuFensterRowView } from './euFenster'
@@ -132,8 +149,12 @@ export const LEVEL_BUDGET_MS = {
   /* Lists and records together, up to 20 s on the server's side. */
   '/api/anliegen': 30000,
   /* The end of the chain is half of what the monitor promises, and a cold
-   * cache must not silence it. */
+   * cache must not silence it. `/api/dashboard/enacted` gives `/laender`
+   * its period; `/bund` reads its newest laws from the list's own sources
+   * since 19.12.2026: `/api/drafts` at the Bundesgesetzblatt (the entry
+   * above, keyed by path) and the laws no draft's row holds. */
   '/api/dashboard/enacted': 10000,
+  '/api/bundesgesetze': 10000,
   '/api/dashboard/outcomes': 10000,
   /* A cached cut of the Länder's lists, 0.5 s warm. */
   '/api/dashboard/laender': 4000,
@@ -231,8 +252,13 @@ const OPEN_BEGUTACHTUNG_QUERY = '?status=open&station=begutachtung'
 /** Under the open drafts' words for none open, the Bund's and the Länder's. */
 const OPEN_EMPTY_NEXT_DE = 'Neue Entwürfe erscheinen hier, sobald sie zur Begutachtung aufliegen.'
 
-/** What the link of „Zuletzt Gesetz geworden" is „Alle …" of: the list's tab it opens, by its name (`GAZETTE_NAME`). */
-const ENACTED_NOUN_DE = { bund: `Entwürfe im ${GAZETTE_NAME.bund}`, land: `Entwürfe im ${GAZETTE_NAME.land}` } as const
+/**
+ * What the link of „Zuletzt Gesetz geworden" is „Alle …" of: the list's tab
+ * it opens, by its name (`GAZETTE_NAME`). The Bund's are laws since
+ * 19.12.2026, as the block's rows (`bundEnactedPreview`); the Länder's
+ * block still shows drafts.
+ */
+const ENACTED_NOUN_DE = { bund: `Gesetze im ${GAZETTE_NAME.bund}`, land: `Entwürfe im ${GAZETTE_NAME.land}` } as const
 
 /**
  * The link to the whole list: „Alle Entwürfe". In the level page's head
@@ -315,12 +341,13 @@ export const PARLAMENT_TAB_VIEW: Record<'rv' | 'parlament', ArtView> = {
 }
 
 /**
- * The Bund's three blocks, in the page's order (11.12.2026): „Stellung
- * nehmen" with its three stations (the open drafts in Begutachtung, then
- * the list's two Parliament tabs), „Anliegen unterstützen", and „Was aus
- * den Entwürfen wurde" with the newest laws and the drafts with the most
- * Stellungnahmen. Where a reader can take part comes first; the follow-up
- * names its subject, since the Anliegen stand between it and the drafts.
+ * The Bund's blocks, in the page's order: „Stellung nehmen" with its three
+ * stations (the open drafts in Begutachtung, then the list's two
+ * Parliament tabs) and „Offene Anträge", „Anliegen unterstützen",
+ * „Zuletzt Gesetz geworden" (every new law, 19.12.2026), and „Was aus den
+ * Entwürfen wurde" with the drafts with the most Stellungnahmen. Where a
+ * reader can take part comes first; what changes after every plenary week
+ * stands above what spans the whole period.
  */
 export const BUND_BLOCKS_DE = {
   /**
@@ -456,30 +483,46 @@ export const BUND_BLOCKS_DE = {
     subject: 'Die offenen Anliegen',
     columns: ANLIEGEN_LIST_DE.columns,
   },
-  /**
-   * „Was aus den Entwürfen wurde" (11.12.2026): the two lists that stood
-   * under „Was daraus wurde" on the homepage until 10.12.2026, as
-   * sub-headings. Its subject named, not „daraus": the Anliegen stand
-   * between it and „Stellung nehmen". Both lists hold Ministerialentwürfe
-   * only, so the heading claims no more than they show.
+  /*
+   * „Was aus den Entwürfen wurde" (11.12. to 19.12.2026) is gone: it held
+   * „Wo am meisten mitgeredet wurde" and „Zuletzt Gesetz geworden", and once
+   * the second holds laws without a draft too and stands on its own, a
+   * heading over the one list left was decoration (`docs/decisions/ui.md`).
    */
-  outcomes: {
-    id: 'bund-was-aus-den-entwuerfen-wurde',
-    heading: 'Was aus den Entwürfen wurde',
-  },
   /**
-   * „Zuletzt Gesetz geworden": the newest Kundmachungen in the
-   * Bundesgesetzblatt and the Begutachtung each came from. The heading's
-   * link carries no number: the block shows the newest, and a number would
-   * be that of all of them (`bundEnactedHref`, `bundEnactedLineDe`).
+   * „Zuletzt Gesetz geworden" (19.12.2026, maintainer's decision): every
+   * new Bund law, whichever way it came, the first rows of the Bund's list
+   * under „Bundesgesetzblatt" and „Gesetze" (`bundEnactedPreview`). Until
+   * then only the Ministerialentwürfe whose law was promulgated
+   * (`/api/dashboard/enacted`), under „Was aus den Entwürfen wurde": every
+   * law without a draft was missing. The heading's link carries no number:
+   * the block shows the newest, and a number would be that of all of them
+   * (`bundEnactedHref`, `bundEnactedLineDe`).
    */
   enacted: {
     id: 'bund-kundgemacht',
     heading: 'Zuletzt Gesetz geworden',
     noun: ENACTED_NOUN_DE.bund,
-    loading: 'Kundmachungen werden geladen …',
-    /** After the lead word, where the answer failed. */
-    failedObject: 'die Kundmachungen.',
+    loading: 'Gesetze werden geladen …',
+    /** After the lead word, where every source failed. */
+    failedObject: 'die Gesetze im Bundesgesetzblatt.',
+    /** After the lead word, a source that failed while the others brought rows. */
+    failedSource: {
+      drafts: 'die Ministerialentwürfe, die Gesetz wurden.',
+      laws: 'die Gesetze des Bundes ohne Entwurf.',
+      antraege: 'die Initiativanträge.',
+    },
+    /**
+     * The Initiativanträge the Nationalrat decided whose law is not
+     * promulgated yet (`bundDecidedRows`): under the rows, ordered by their
+     * Einlangen, since the answer carries no day of the decision; the
+     * sentence says that order.
+     */
+    decided: {
+      id: 'bund-beschlossen',
+      heading: 'Im Nationalrat beschlossen, noch nicht kundgemacht',
+      order: 'Nach dem Tag der Einbringung geordnet.',
+    },
   },
   /**
    * „Wo am meisten mitgeredet wurde": the period's drafts by Stellungnahmen,
@@ -798,11 +841,32 @@ export function vorlagenAtTabsOf(r: Pick<DashboardSecondRound, 'items' | 'unread
  * notes on them (`antragGapNotes`). Not cut to the first rows: which of
  * them the tab lists depends on the Ministerialentwürfe beside them
  * (`MeTopics.named`), another request, which may answer later.
+ *
+ * Since 19.12.2026 also what „Zuletzt Gesetz geworden" reads of the same
+ * answer, so `/api/antraege` is asked once: the promulgated ones, the
+ * newest Kundmachungen first and cut with a margin (`ENACTED_KEPT`), whose
+ * rows stand for their laws; every decided one, the rows under „Im
+ * Nationalrat beschlossen, noch nicht kundgemacht"; and whether their
+ * Kundmachungen could be read (`bgblUnread`).
  */
-export interface OpenAntraege { gp: string; items: AntragRow[]; notes: string[] }
+export interface OpenAntraege {
+  gp: string
+  items: AntragRow[]
+  notes: string[]
+  promulgated: AntragRow[]
+  decided: AntragRow[]
+  bgblUnread: boolean
+}
 
 export function openAntraegeOf(r: AntraegeResponse): OpenAntraege {
-  return { gp: r.gp, items: r.items.filter((a) => a.state === 'open'), notes: antragGapNotes(r) }
+  return {
+    gp: r.gp,
+    items: r.items.filter((a) => a.state === 'open'),
+    notes: antragGapNotes(r),
+    promulgated: newestInGazette(r.items.filter((a) => a.state === 'promulgated'), (a) => a.bgbl?.number, ENACTED_KEPT),
+    decided: r.items.filter((a) => a.state === 'decided'),
+    bgblUnread: !!r.bgblUnread,
+  }
 }
 
 /** One source of `/bund`, as the page holds it: its state and what the transform kept. */
@@ -1001,25 +1065,32 @@ export function isFallbackGp(blockGp: string | null | undefined, currentGp: stri
 }
 
 /**
- * The newest laws' link: the Bund's list at the Bundesgesetzblatt; during
- * the fallback with the period spelled in, because the list defaults to the
- * running one and would answer the link with an empty list.
+ * The newest laws' link: the Bund's list at the Bundesgesetzblatt under
+ * „Gesetze" (19.12.2026), the set the block's rows are the first of
+ * (`bundEnactedPreview`); during the fallback with the period spelled in,
+ * because the list defaults to the running one and would answer the link
+ * with an empty list.
  */
 export function bundEnactedHref(enactedGp: string | null | undefined, currentGp: string | null | undefined): string {
-  return `${BUND_DRAFTS_PATH}?station=bgbl${isFallbackGp(enactedGp, currentGp) ? `&gp=${enactedGp}` : ''}`
+  return `${BUND_DRAFTS_PATH}?station=bgbl&norm=gesetz${isFallbackGp(enactedGp, currentGp) ? `&gp=${enactedGp}` : ''}`
 }
+
+/** What the rows are since 19.12.2026: every law, whichever way it came. */
+const ENACTED_WAYS_DE = 'gleich auf welchem Weg sie in den Nationalrat kamen: aus einer Begutachtung, als Regierungsvorlage oder als Antrag'
 
 /**
  * The sentence under „Zuletzt Gesetz geworden". The Blöcke sentence
  * explains why nothing moves here for weeks, and during a fallback it is
  * the wrong explanation: then the list stands still because its period is
  * over. So the fallback replaces it — one reason per state, the true one.
+ * Until 19.12.2026 it promised „die Begutachtung, aus der sie
+ * hervorgegangen sind": the rows were the drafts' only.
  */
 export function bundEnactedLineDe(enactedGp: string | null | undefined, currentGp: string | null | undefined): string {
   if (isFallbackGp(enactedGp, currentGp)) {
-    return `Aus der ${currentGp}. Gesetzgebungsperiode ist noch kein Entwurf kundgemacht. Hier stehen deshalb die jüngsten Kundmachungen im Bundesgesetzblatt aus der ${enactedGp}. Gesetzgebungsperiode – und die Begutachtung, aus der sie hervorgegangen sind.`
+    return `Aus der ${currentGp}. Gesetzgebungsperiode ist noch kein Gesetz kundgemacht. Hier stehen deshalb die jüngsten Gesetze im Bundesgesetzblatt aus der ${enactedGp}. Gesetzgebungsperiode, ${ENACTED_WAYS_DE}.`
   }
-  return `Die jüngsten Kundmachungen im Bundesgesetzblatt aus der ${enactedGp ? `${enactedGp}. ` : ''}Gesetzgebungsperiode – und die Begutachtung, aus der sie hervorgegangen sind. Der Nationalrat beschließt in Blöcken: zwischen zwei Plenarwochen ändert sich hier nichts.`
+  return `Die jüngsten Gesetze im Bundesgesetzblatt aus der ${enactedGp ? `${enactedGp}. ` : ''}Gesetzgebungsperiode, ${ENACTED_WAYS_DE}. Der Nationalrat beschließt in Blöcken: zwischen zwei Plenarwochen ändert sich hier nichts.`
 }
 
 /**
@@ -1028,12 +1099,203 @@ export function bundEnactedLineDe(enactedGp: string | null | undefined, currentG
  * point at nothing the reader can see.
  */
 export function bundEnactedEmptyDe(enactedGp: string | null | undefined): string {
-  return `Aus der ${enactedGp ? `${enactedGp}. ` : ''}Gesetzgebungsperiode ist bisher kein Entwurf im Bundesgesetzblatt kundgemacht worden.`
+  return `Aus der ${enactedGp ? `${enactedGp}. ` : ''}Gesetzgebungsperiode ist bisher kein Gesetz im Bundesgesetzblatt kundgemacht worden.`
 }
 
-/** What the page keeps of `/api/dashboard/enacted`: its period and the rows it shows. */
-export function enactedPreviewOf(r: DashboardEnacted): DashboardEnacted {
-  return { gp: r.gp, items: r.items.slice(0, LEVEL_PREVIEW_ROWS) }
+/* ------------------------------------------------------------------ */
+/* Zuletzt Gesetz geworden: every new law of the Bund                  */
+/* ------------------------------------------------------------------ */
+
+/** The view the block's rows are the list's under: „Gesetze", nothing else chosen. */
+export const ENACTED_VIEW: ArtView = { ...ALL_ARTS, norm: 'gesetz' }
+
+/**
+ * How many items of a source a page keeps for the block: twice the rows
+ * shown. A law falls out where a draft's row holds its Kundmachung, an
+ * Antrag where a draft's row names it (`antraegeAtStations`), so up to one
+ * per row shown may drop; the margin keeps the first rows of the merge
+ * among the kept ones. The drafts' rows never drop, their first rows
+ * suffice.
+ */
+const ENACTED_KEPT = 2 * LEVEL_PREVIEW_ROWS
+
+/** `bgblOrderKey` of a number, the newest first; one it cannot read last. */
+function compareGazette(a: string | null | undefined, b: string | null | undefined): number {
+  const x = bgblOrderKey(a)
+  const y = bgblOrderKey(b)
+  if (x === null || y === null) return x === null ? (y === null ? 0 : 1) : -1
+  return y - x
+}
+
+/** The items with the newest Kundmachungen, at most `n`, in that order. */
+function newestInGazette<T>(items: readonly T[], number: (item: T) => string | null | undefined, n: number): T[] {
+  return [...items].sort((a, b) => compareGazette(number(a), number(b))).slice(0, n)
+}
+
+/** The Kundmachung a row of the block carries. */
+function rowGazetteNumber(row: DraftListRow): string | null {
+  if (row.kind === 'me') return row.draft.chain?.bgblNumber ?? null
+  if (row.kind === 'law') return isLandLaw(row.law) ? null : row.law.bgblNumber
+  if (row.kind === 'antrag') return row.antrag.bgbl?.number ?? row.law?.bgblNumber ?? null
+  return null
+}
+
+/**
+ * What `/bund` keeps of the Ministerialentwürfe at the Bundesgesetzblatt
+ * (`/api/drafts?station=bgbl`, every status): those the list shows under
+ * „Gesetze" (`viewAdmitsMinisterialentwurf`), the newest Kundmachungen
+ * first; the Initiativanträge every one of them names (2/ME → 416/A),
+ * which are that draft's row; and whether the server could place the
+ * drafts at their stations at all (`stationsAvailable`): without that it
+ * did not filter by the station, and the rows are no Kundmachungen.
+ */
+export interface BgblDrafts { gp: string; placed: boolean; first: DraftSummary[]; named: string[] }
+
+export function bgblDraftsOf(r: Pick<DraftsResponse, 'gp' | 'items' | 'stationsAvailable'>): BgblDrafts {
+  const atGazette = r.items.filter((d) => d.chain?.station === 'bgbl')
+  return {
+    gp: r.gp,
+    placed: r.stationsAvailable,
+    first: r.stationsAvailable
+      ? newestInGazette(atGazette.filter((d) => viewAdmitsMinisterialentwurf(ENACTED_VIEW, d)), (d) => d.chain?.bgblNumber, LEVEL_PREVIEW_ROWS)
+      : [],
+    named: atGazette.map(antragRouteCitation).filter((c): c is string => c !== null),
+  }
+}
+
+/**
+ * What `/bund` keeps of `/api/bundesgesetze`: the laws no draft's row holds,
+ * as the list shows them under „Gesetze" (`federalLawsOf`), the newest
+ * first and cut with a margin (`ENACTED_KEPT`); and the list's sentences on
+ * a period whose laws are not available or not whole (`lawsReachNoteDe`,
+ * and the list's „Gerade nicht abrufbar" for an answer not read).
+ */
+export interface BgblLaws { gp: string; first: FederalLaw[]; notes: string[] }
+
+export function bgblLawsOf(r: FederalLawsOfPeriod): BgblLaws {
+  const DE = BUND_BLOCKS_DE.enacted
+  const notes = [
+    ...(!r.available && (r.gap === 'unread' || r.gap === 'pending') ? [gapDe('unavailable', DE.failedSource.laws)] : []),
+    ...(!r.available && r.gap === 'unlinked'
+      ? [gapDe('outOfScope', 'die Gesetze dieser Gesetzgebungsperiode ohne Entwurf; für sie ist nicht erfasst, welche Gesetze auf einen Ministerialentwurf zurückgehen.')]
+      : []),
+    ...[lawsReachNoteDe(r)].filter((n): n is string => n !== null),
+  ]
+  return {
+    gp: r.gp,
+    first: r.available ? newestInGazette(federalLawsOf(r, ENACTED_VIEW), (l) => l.bgblNumber, ENACTED_KEPT) : [],
+    notes,
+  }
+}
+
+/**
+ * The block's rows, the gap sentences beside them, and whether every source
+ * answered and none holds a law (`empty`: the page then falls back to the
+ * period before, or says none). `gp` is the period the drafts and laws
+ * answered for.
+ */
+export interface BundEnactedPreview {
+  box: ListBoxStatus
+  rows: EntryView[]
+  notes: string[]
+  empty: boolean
+  gp: string | null
+}
+
+/**
+ * „Zuletzt Gesetz geworden" (19.12.2026, maintainer's decision): the first
+ * `LEVEL_PREVIEW_ROWS` rows the Bund's list holds under „Bundesgesetzblatt"
+ * and „Gesetze" with nothing else chosen (`bundEnactedHref`), by the list's
+ * own steps: the Ministerialentwürfe there (`bgblDraftsOf`), the laws no
+ * draft's row holds (`bgblLawsOf`), and each law that came as an
+ * Initiativantrag as its Antrag's row, the law's class as its note
+ * (`joinAntragLaws`, `antragRow`) — the promulgated Anträge no draft's row
+ * names (`antraegeAtStations`). One row per item: a law whose Kundmachung a
+ * draft's row carries is no row of its own, nor an Antrag a draft names.
+ *
+ * Ordered by the Bundesgesetzblatt's number, the newest first, as the
+ * block was since 18.09.2026 (`bgblOrderKey`, `enactedOrder.ts`): the
+ * sequence the Bundesgesetzblatt itself publishes in. Which law shows is
+ * never a judgement. The list's own default order is another one („Nach
+ * Stand"); its first rows under that order are the same laws, give or take
+ * one promulgated on the same day.
+ *
+ * Rows wait for the drafts and the laws: one of them on its way may hold
+ * the first row. The Anträge may come later; until then a law that came as
+ * one stands as the law, under the Antrag's key (`federalLawRowKey`), and
+ * turns into the Antrag's row in place. A source that failed is one gap
+ * sentence beside the others' rows; with none, the failure takes the
+ * rows' place.
+ */
+export function bundEnactedPreview(s: {
+  drafts: PageSource<BgblDrafts>
+  laws: PageSource<BgblLaws>
+  antraege: PageSource<OpenAntraege>
+}): BundEnactedPreview {
+  const DE = BUND_BLOCKS_DE.enacted
+  const waiting = [s.drafts.state, s.laws.state].some((st) => st === 'loading' || st === 'off')
+  if (waiting) return { box: { loading: DE.loading }, rows: [], notes: [], empty: false, gp: null }
+  const drafts = s.drafts.state === 'ready' && s.drafts.data?.placed ? s.drafts.data : null
+  const laws = s.laws.state === 'ready' ? s.laws.data : null
+  const gp = laws?.gp ?? (s.drafts.state === 'ready' ? s.drafts.data?.gp : null) ?? null
+  /* The Anträge of the same period only, as the list reads them for the period in view. */
+  const antraege = s.antraege.state === 'ready' && s.antraege.data && s.antraege.data.gp === gp ? s.antraege.data : null
+  const named = new Set(drafts?.named ?? [])
+  const promulgated = antraege ? antraegeAtStations(antraege.promulgated, ['bgbl'], 'all', []).filter((a) => !named.has(a.citation)) : null
+  const join = joinAntragLaws(promulgated, laws?.first ?? null)
+  const meRows = (drafts?.first ?? []).map(meRow)
+  /* A Kundmachung a draft's row carries is that row's (`bgblOrderKey`: the two sources spell the number differently). */
+  const held = new Set(meRows.map((r) => bgblOrderKey(rowGazetteNumber(r))).filter((k): k is number => k !== null))
+  const notHeld = (row: DraftListRow) => {
+    const k = bgblOrderKey(rowGazetteNumber(row))
+    return k === null || !held.has(k)
+  }
+  const rows = [
+    ...meRows,
+    ...(laws?.first ?? []).filter((l) => !join.represented.has(l.bgblNumber)).map(lawRow).filter(notHeld),
+    ...(promulgated ?? []).map((a) => antragRow(a, join.lawOf.get(antragJoinKey(a)))).filter(notHeld),
+  ].sort((a, b) => compareGazette(rowGazetteNumber(a), rowGazetteNumber(b)) || a.key.localeCompare(b.key))
+  const failed = [
+    ...(s.drafts.state === 'failed' || (s.drafts.state === 'ready' && !s.drafts.data?.placed) ? [DE.failedSource.drafts] : []),
+    ...(s.laws.state === 'failed' ? [DE.failedSource.laws] : []),
+    ...(s.antraege.state === 'failed' ? [DE.failedSource.antraege] : []),
+  ]
+  if (!rows.length && s.drafts.state === 'failed' && s.laws.state === 'failed') {
+    return { box: { failed: { text: gapDe('unavailable', DE.failedObject) } }, rows: [], notes: [], empty: false, gp }
+  }
+  const notes = [
+    ...failed.map((object) => gapDe('unavailable', object)),
+    ...(laws?.notes ?? []),
+    ...(antraege?.bgblUnread ? [gapDe('unavailable', 'ob ein Initiativantrag kundgemacht ist.')] : []),
+  ]
+  return {
+    box: null,
+    rows: rows.slice(0, LEVEL_PREVIEW_ROWS).map(viewOfRow),
+    notes,
+    empty: !rows.length && !notes.length,
+    gp,
+  }
+}
+
+/**
+ * „Im Nationalrat beschlossen, noch nicht kundgemacht" (19.12.2026): every
+ * Initiativantrag of the period the Nationalrat decided whose law is not
+ * promulgated yet, each its row with its line (`viewOfAntrag`), the newest
+ * Einlangen first: the answer carries no day of the decision, and the
+ * page says which order it is. One a draft's row names is that draft's
+ * (`named`, `antraegeAtStations`). Only Initiativanträge: a committee's
+ * motion is a row only while open or once promulgated, so the list holds
+ * none in between. Empty while the Anträge are on their way or failed (the
+ * block's notes say a failure), and where none is decided: a heading over
+ * nothing is noise.
+ */
+export function bundDecidedRows(antraege: PageSource<OpenAntraege>, named: readonly string[] = []): EntryView[] {
+  if (antraege.state !== 'ready' || !antraege.data) return []
+  const skip = new Set(named)
+  return antraege.data.decided
+    .filter((a) => !skip.has(a.citation))
+    .sort((a, b) => b.date.localeCompare(a.date) || b.inr - a.inr)
+    .map((a) => viewOfRow(antragRow(a)))
 }
 
 /**
@@ -1064,18 +1326,6 @@ export function rankedLineDe(rankedGp: string | null | undefined, currentGp: str
  * the dashboard's answer, so the box waits and fails with it, and asks it
  * again. Until then the block was left out meanwhile, without a word.
  */
-/**
- * The box of „Zuletzt Gesetz geworden" on `/bund`: its loading words while
- * no row has come, its failure in the rows' place with the way to ask
- * again, as every other box of the page (`docs/decisions/ui.md`, „Where a
- * list says what it lacks"). Rows that came stand whatever the state.
- */
-export function bundEnactedBoxState(enacted: HalfState, hasRows: boolean): ListBoxStatus {
-  if (hasRows) return null
-  if (enacted === 'failed') return { failed: { text: gapDe('unavailable', BUND_BLOCKS_DE.enacted.failedObject) } }
-  return enacted === 'loading' ? { loading: BUND_BLOCKS_DE.enacted.loading } : null
-}
-
 export function rankedBoxState(dashboard: HalfState): ListBoxStatus {
   if (dashboard === 'failed') return { failed: { text: doorFailedDe(BUND_BLOCKS_DE.ranked) } }
   return dashboard === 'loading' ? { loading: BUND_BLOCKS_DE.ranked.loading } : null

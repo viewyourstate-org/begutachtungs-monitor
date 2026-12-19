@@ -63,7 +63,7 @@ describe('stellungTopicsOf', () => {
     gp: 'XXVIII', inr: Number.parseInt(citation, 10), citation, title: 't', date: '2026-12-01', parliamentUrl: '', state: 'open',
     bgbl: null, mergedWith: null, statementCount: 0, statementCountState: 'ok', moverClubs: ['ÖVP'], ...(topics ? { topics } : {}),
   })
-  const antraege = (items: AntragRow[]): OpenAntraege => ({ gp: 'XXVIII', items, notes: [] })
+  const antraege = (items: AntragRow[]): OpenAntraege => ({ gp: 'XXVIII', items, notes: [], promulgated: [], decided: [], bgblUnread: false })
   const ready = <T>(data: T) => ({ state: 'ready' as const, data })
 
   it('counts a draft open at two stations once, and leaves out an Antrag a draft names', () => {

@@ -685,7 +685,7 @@ the reasoning in full stands in that component's header comment.
   unterstützen" (the Citizens' Initiatives in the list's order), then
   „EU-Recht in Österreich" (the directives whose deadline ends next,
   without the Commission's own, as the list opens); until then that one
-  stood first and the others as „Vorhaben" and „Anliegen". `/bund`, three blocks (11.12.2026,
+  stood first and the others as „Vorhaben" and „Anliegen". `/bund`, three blocks (11.12.2026; four since 19.12.2026,
   maintainer's decision): „Stellung nehmen" with its stations in the
   order a law goes, the block's link „Alle mit „Stellungnahme möglich"“
   to the list's tab „Alle" under that filter, every station at once, and
@@ -696,20 +696,24 @@ the reasoning in full stands in that component's header comment.
   next), „Regierungsvorlage" and „Parlament" (the first rows of those
   tabs; one `DoorRow` „Stellung nehmen im Parlament" until then); „Anliegen
   unterstützen" (three open ones in the list's order), named by what a
-  reader does, as „Stellung nehmen" is; „Was aus den Entwürfen wurde"
-  with „Zuletzt Gesetz geworden" and „Wo am meisten mitgeredet wurde",
-  which stood under „Was daraus wurde" on the homepage until 10.12.2026.
-  Where a reader can take part comes first. The third block names its
-  subject, not „daraus": the Anliegen stand between it and the drafts,
-  and both its lists hold Ministerialentwürfe only. Not „Mitreden" for
+  reader does, as „Stellung nehmen" is; „Zuletzt Gesetz geworden", its
+  own section since 19.12.2026 (maintainer's decision; every new law,
+  whichever way it came, `docs/decisions/lists.md`), before „Wo am meisten
+  mitgeredet wurde", also a section of its own since that day: what
+  changes after every plenary week stands above what spans the whole
+  period. Both stood under „Was daraus wurde" on the homepage until
+  10.12.2026, and under „Was aus den Entwürfen wurde" from 11.12. to
+  19.12.2026, when the newest laws came to hold laws without a draft; a
+  heading over the one list left would have been decoration. Where a
+  reader can take part comes first. Not „Mitreden" for
   the first block: it would take in the Anliegen, a way of their own
   (`/wege`), and clash with „Wo am meisten mitgeredet wurde"; and not the
   stations as blocks of their own, which named one task twice. The whole
   list, „Alle Entwürfe", stands in the
   page's head, above the link to `/wege`: it spans every block, and at
   the end of „Stellung nehmen" it led to closed drafts the block is not
-  about; in „Was aus den Entwürfen wurde" it would stand beside the
-  ranking's „Alle … Ministerialentwürfe", nearly the same list.
+  about; beside the ranking it would stand next to its „Alle …
+  Ministerialentwürfe", nearly the same list.
   `/laender`: in the page's head the whole list, the way to `/wege` and
   the choice „Land", the chips of the Länder's lists
   (`LandChoiceLinks`, none marked), then „Stellung nehmen", the open

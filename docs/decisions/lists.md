@@ -346,10 +346,36 @@ filters and spans, the homepage and the site search. What an entry holds, and th
   (`transform`), so the page's payload carries no list.
 - **What became of the drafts stands on the levels' pages** (10.12.2026;
   until then „Was daraus wurde" on the homepage). `/bund` ends with
-  „Was aus den Entwürfen wurde" (11.12.2026, `docs/decisions/ui.md`):
-  „Zuletzt Gesetz geworden", the newest Kundmachungen in the
-  Bundesgesetzblatt with the Begutachtung each came from, then „Wo am
-  meisten mitgeredet wurde", the period's drafts by Stellungnahmen, each
+  „Zuletzt Gesetz geworden" and „Wo am meisten mitgeredet wurde"
+  (`docs/decisions/ui.md`). „Zuletzt Gesetz geworden" is every new Bund
+  law, whichever way it came (19.12.2026, maintainer's decision): the
+  first three rows the Bund's list holds under „Bundesgesetzblatt" and
+  „Gesetze" with nothing else chosen (`?station=bgbl&norm=gesetz`), built
+  by the list's own steps (`bundEnactedPreview`): the Ministerialentwürfe
+  at the station, the laws no draft's row holds (`/api/bundesgesetze`), and
+  a law that came as an Initiativantrag as its Antrag's row with the law's
+  class (`joinAntragLaws`), one row per item. Until then it showed only
+  the Ministerialentwürfe whose law was promulgated
+  (`/api/dashboard/enacted`, which `/laender` still reads for its period),
+  and so left out every law without a draft: from an Initiativantrag,
+  from a Regierungsvorlage without a draft, from a committee's motion —
+  and even a draft whose text came as an Initiativantrag (123/ME →
+  1162/A). The order stays the Bundesgesetzblatt's number, the newest
+  first (`bgblOrderKey`), not the list's „Nach Stand": the sequence the
+  Bundesgesetzblatt publishes in, so which law shows is never a
+  judgement. Its rows wait for the drafts and the laws; a law that came
+  as an Antrag turns into the Antrag's row in place, under the same key,
+  when the Anträge arrive; a source that failed is one gap sentence
+  beside the others' rows. Under the rows „Im Nationalrat beschlossen,
+  noch nicht kundgemacht": every decided Initiativantrag of the period,
+  each with its line „Gesetzestext seit der Einbringung", ordered by its
+  Einlangen and saying so, because the answer carries no day of the
+  decision; left out where there is none, and only Initiativanträge,
+  since a committee's motion is a row only while open or once
+  promulgated. It is a section of its own, no longer under „Was aus den
+  Entwürfen wurde", since most of its rows are no draft's. „Was aus den
+  Entwürfen wurde" keeps „Wo am meisten mitgeredet wurde", the period's
+  drafts by Stellungnahmen, each
   with what became of it (ordered by participation, never by outcome; the
   outcomes come late and a row whose Gegenstand was not read carries no
   chip). What changes after every plenary week stands above what spans the
