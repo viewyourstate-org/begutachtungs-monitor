@@ -30,6 +30,7 @@ import { previousGp } from '#shared/utils/gp'
 import { getCurrentGp, getDraftsForGp, getGegenstand, getVorlagenForGp, reconcileActive } from './drafts'
 import { getBgblIssueDate } from '../ris/bgblService'
 import { withinBudget } from '../http/budget'
+import { getFederalLaws } from '../ris/skippedLawsService'
 
 /**
  * How many finished Vorlagen are opened before the order is applied.
@@ -153,6 +154,16 @@ async function enactedOf(gp: string): Promise<ClosedOutcome[]> {
   )
 }
 
+/** Whether the period has a federal law no draft's row holds (`getFederalLaws`); a source that failed answers no. */
+async function hasLawWithoutDraft(gp: string): Promise<boolean> {
+  try {
+    const laws = await getFederalLaws(gp)
+    return laws.available && laws.withoutDraft.length + laws.others.length > 0
+  } catch {
+    return false
+  }
+}
+
 /**
  * The section as the page gets it: the newest Kundmachungen, and the period
  * they came out of.
@@ -180,6 +191,13 @@ export async function getRecentlyEnacted(): Promise<{ gp: string; items: ClosedO
   const gp = await getCurrentGp()
   const items = await enactedOf(gp)
   if (items.length) return { gp, items }
+  // Any law of the running period keeps the section in it, whichever way
+  // it came (19.12.2026, branch review): `/bund` falls back only where no
+  // law came out of a draft, without one or as an Initiativantrag
+  // (`bundEnactedPreview`), and `/laender` reads its window from this
+  // answer; with the old condition, a law that came as an Antrag kept
+  // `/bund` in the new period while `/laender` showed the old one.
+  if (await hasLawWithoutDraft(gp)) return { gp, items }
 
   const prev = previousGp(gp)
   if (!prev) return { gp, items }

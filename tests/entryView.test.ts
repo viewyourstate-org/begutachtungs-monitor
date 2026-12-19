@@ -24,7 +24,6 @@ import {
   viewOfDraft,
   viewOfLand,
   viewOfLaw,
-  viewOfOutcome,
   viewOfRis,
   viewOfRow,
   viewOfVorlage,
@@ -84,6 +83,9 @@ function vorlage(overrides: Partial<OpenVorlage> = {}): OpenVorlage {
     ...overrides,
   }
 }
+
+/** A closed draft with its outcome, as the enacted rows were drawn (`viewOfDraft`). */
+const outcomeView = (o: ClosedOutcome) => viewOfDraft(o, o)
 
 describe('Zone 3 — Stellungnahmen', () => {
   it('gives a Ministerialentwurf its count, and 0 is a real count', () => {
@@ -179,7 +181,7 @@ describe('Zone 4 — Stand', () => {
   /* A status reached is evidenced by its citation, not by the deadline's end
    * — two facts in one slot was the old conflation. */
   it('pins a reached station with its citation', () => {
-    expect(viewOfOutcome({
+    expect(outcomeView({
       ...draft(),
       rvCitation: '594 d.B.',
       bgblNumber: 'Bundesgesetzblatt I Nr. 37/2026',
@@ -189,7 +191,7 @@ describe('Zone 4 — Stand', () => {
       actionable: false,
     })
 
-    expect(viewOfOutcome({
+    expect(outcomeView({
       ...draft(),
       rvCitation: '594 d.B.',
       bgblNumber: null,
@@ -264,7 +266,7 @@ describe('Zone 4 — Stand', () => {
   /* Here the deadline's end is the statement: the time that has passed IS
    * the finding, and „bisher" holds it as a status rather than a verdict. */
   it('dates the no-Vorlage state by the Frist that ended', () => {
-    expect(viewOfOutcome({ ...draft(), rvCitation: null, bgblNumber: null } as ClosedOutcome).state)
+    expect(outcomeView({ ...draft(), rvCitation: null, bgblNumber: null } as ClosedOutcome).state)
       .toMatchObject({
         label: 'Bisher keine Regierungsvorlage',
         detail: 'Frist endete am 31.08.2025',
@@ -276,7 +278,7 @@ describe('Zone 4 — Stand', () => {
   it('says „In 298 d.B. genannt" where another draft\'s Vorlage names the draft', () => {
     const chain = { station: 'begutachtung' as const, rvCitation: null, rvDate: null, bgblNumber: null, filingOpen: false, namedInRvCitation: '298 d.B.' }
     expect(viewOfDraft(draft({ chain })).state).toMatchObject({ label: 'In 298 d.B. genannt', detail: 'Frist endete am 31.08.2025', actionable: false })
-    expect(viewOfOutcome({ ...draft(), rvCitation: null, bgblNumber: null, namedInRvCitation: '298 d.B.' } as ClosedOutcome).state)
+    expect(outcomeView({ ...draft(), rvCitation: null, bgblNumber: null, namedInRvCitation: '298 d.B.' } as ClosedOutcome).state)
       .toMatchObject({ label: 'In 298 d.B. genannt' })
   })
 
@@ -664,7 +666,7 @@ describe('The „Neu" mark', () => {
   })
 
   it('marks the homepage’s enacted row by its Kundmachung', () => {
-    expect(viewOfOutcome({
+    expect(outcomeView({
       ...draft(),
       rvCitation: '594 d.B.',
       bgblNumber: 'Bundesgesetzblatt I Nr. 69/2026',
@@ -803,7 +805,7 @@ describe('viewOfLaw — a law without a Begutachtung', () => {
   it('states the Kundmachung the way an enacted draft does', () => {
     expect(viewOfLaw(law()).state).toEqual({ label: 'Kundgemacht', detail: 'BGBl. I Nr. 14/2026', day: '31.03.2026', tone: 'inactive', actionable: false })
     // The same words as a Ministerialentwurf at the station Bundesgesetzblatt.
-    expect(viewOfLaw(law()).state).toEqual(viewOfOutcome({ ...draft(), rvCitation: '1 d.B.', bgblNumber: 'Bundesgesetzblatt I Nr. 14/2026', bgblDate: law().bgblDate } as ClosedOutcome).state)
+    expect(viewOfLaw(law()).state).toEqual(outcomeView({ ...draft(), rvCitation: '1 d.B.', bgblNumber: 'Bundesgesetzblatt I Nr. 14/2026', bgblDate: law().bgblDate } as ClosedOutcome).state)
   })
 
   it('counts nothing, and claims neither „nicht gezählt" nor „nicht abrufbar"', () => {

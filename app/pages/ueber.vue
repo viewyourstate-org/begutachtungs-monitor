@@ -3,7 +3,7 @@ import { isSiteFeedbackOn } from '#shared/utils/siteFeedback'
 import { REPORT_LABEL_DE } from '~/utils/contact'
 import { PAGE_NAME_DE } from '#shared/utils/pageNames'
 import { PUBLISHER } from '~/utils/publisher'
-import { BUND_DRAFTS_PATH } from '#shared/utils/levelPaths'
+import { BUND_DRAFTS_PATH, LEVEL_PAGE_NAME_DE } from '#shared/utils/levelPaths'
 
 usePageSeo({
   title: PAGE_NAME_DE['/ueber'],
@@ -223,8 +223,9 @@ const contact = useContact()
         wo die Quelle es nicht nennt, die Textvergleiche, die Zählungen
         auf der Seite
         <NuxtLink to="/zahlen" class="link-inline">Begutachtung im Bund in Zahlen</NuxtLink>
-        und was ein Initiativantrag nach seiner Einbringung gewann, in der
-        <NuxtLink :to="BUND_DRAFTS_PATH" class="link-inline">Liste des Bundes</NuxtLink>.
+        und wie sich der Gesetzestext eines Initiativantrags seit seiner
+        Einbringung geändert hat, in der Liste
+        <NuxtLink :to="BUND_DRAFTS_PATH" class="link-inline">{{ LEVEL_PAGE_NAME_DE[BUND_DRAFTS_PATH] }}</NuxtLink>.
         Unter jedem
         solchen Abschnitt steht, was vom Monitor stammt, und „Methode“ öffnet
         dort, wie es entsteht. Eine fehlende

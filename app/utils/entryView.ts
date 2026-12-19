@@ -624,11 +624,6 @@ export function viewOfDraft(
   }
 }
 
-/** The homepage's two accountability sections ship rows of this shape. */
-export function viewOfOutcome(outcome: ClosedOutcome): EntryView {
-  return viewOfDraft(outcome, outcome)
-}
-
 /**
  * Verordnungsentwurf and the other records without a Gegenstand at
  * Parliament.

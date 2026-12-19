@@ -150,7 +150,8 @@ export const LEVEL_BUDGET_MS = {
   '/api/anliegen': 30000,
   /* The end of the chain is half of what the monitor promises, and a cold
    * cache must not silence it. `/api/dashboard/enacted` gives `/laender`
-   * its period; `/bund` reads its newest laws from the list's own sources
+   * its period, by `/bund`'s rule (any law of the running period keeps it,
+   * `getRecentlyEnacted`); `/bund` reads its newest laws from the list's own sources
    * since 19.12.2026: `/api/drafts` at the Bundesgesetzblatt (the entry
    * above, keyed by path) and the laws no draft's row holds. */
   '/api/dashboard/enacted': 10000,
