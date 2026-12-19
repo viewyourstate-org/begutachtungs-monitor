@@ -46,7 +46,7 @@ async function committeesOfRoutes(gp: string, chains: Record<number, DraftChain>
     const inr = Number.parseInt(citation, 10)
     if (!Number.isFinite(inr)) return [citation, null] as const
     const detail = await withinBudget(getGegenstand(gp, 'I', inr), budgetMs)
-    return [citation, detail ? committeeOfDescription((detail.content as { description?: string | null } | null)?.description) : null] as const
+    return [citation, detail ? committeeOfDescription(detail.content?.description) : null] as const
   }))
   return new Map(read)
 }
@@ -76,7 +76,15 @@ export default defineEventHandler(async (event): Promise<DraftsResponse> => {
    * one another. Without it no row carries `topics` and a `thema` filter is
    * not applied (`topicsAvailable`). */
   const topicsMap = readTopicsMap(gp, STATION_MAP_BUDGET_MS)
-  const [{ items: ownItems }, carried, chains, markers, named, routesReach, antraege] = await Promise.all([
+  const chainsRead = withinBudget(getStationMapForGp(gp), STATION_MAP_BUDGET_MS)
+  /* THE COMMITTEE OF A COMMITTEE'S ROUTE (18.12.2026): the motion's own
+   * record, the leaf cache the laws' build and the motion's page read, for
+   * the few drafts whose chain names one (129/ME → 684 d.B.), under the
+   * map's brake; a record not read in time leaves the name null. Started as
+   * soon as the chains are there, beside the other reads (review,
+   * 19.12.2026: awaited after them, a cold record added its budget). */
+  const committeesRead = chainsRead.then((c) => committeesOfRoutes(gp, c, STATION_MAP_BUDGET_MS))
+  const [{ items: ownItems }, carried, chains, markers, named, routesReach, antraege, committeeOf] = await Promise.all([
     getDraftsForGp(gp),
     /* CARRY-OVER, und nur wenn der Aufruf KEINE Periode genannt hat.
      * `?gp=XXVII` ist eine Frage nach einer Periode und wird
@@ -100,7 +108,7 @@ export default defineEventHandler(async (event): Promise<DraftsResponse> => {
      * and fills the cache, the next request has it.
      * Same construction as `RIS_JOIN_BUDGET_MS`
      * in `parliament/draftDetail.ts`. */
-    withinBudget(getStationMapForGp(gp), STATION_MAP_BUDGET_MS),
+    chainsRead,
     /* THE EU MAP, the same construction: enrichment
      * under the same brake, read from the store the prewarm built. With it,
      * every row of the period carries `eu` — its marker, or null for a draft
@@ -126,13 +134,9 @@ export default defineEventHandler(async (event): Promise<DraftsResponse> => {
      * List 101's Anträge, the read `/api/antraege` makes, cached, under the
      * map's brake; past it the Klubs are unknown (null), never guessed. */
     withinBudget(getAntraegeForGp(gp), STATION_MAP_BUDGET_MS),
+    committeesRead,
   ])
   const clubsOf = motionClubsByCitation(antraege)
-  /* THE COMMITTEE OF A COMMITTEE'S ROUTE (18.12.2026): the motion's own
-   * record, the leaf cache the laws' build and the motion's page read, for
-   * the few drafts whose chain names one (129/ME → 684 d.B.), under the
-   * map's brake; a record not read in time leaves the name null. */
-  const committeeOf = await committeesOfRoutes(gp, chains, STATION_MAP_BUDGET_MS)
 
   /* Folded before anything counts or filters: a draft two ressorts sent
    * jointly stands in list 81 twice, and the list showed it twice and

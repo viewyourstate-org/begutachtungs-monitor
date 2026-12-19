@@ -13,6 +13,8 @@
   (docs/decisions.md, „A method text is the credit line in full sentences").
 -->
 <script setup lang="ts">
+// Used only in the template: imported explicitly (`tests/templateImports.test.ts`).
+import { antragPathSpanDe } from '~/utils/draftFilters'
 import type { LandCode } from '#shared/types'
 
 const props = defineProps<{
@@ -68,8 +70,8 @@ const salzburgListed = computed(() => props.laender.includes('sbg'))
         jeder Initiativantrag, dessen Text auf keinen Entwurf in Begutachtung
         zurückgeht, auch offen, abgelehnt oder zurückgezogen; einer, der
         Gesetz wurde, nach der Einordnung seines Gesetzes. Ob ein Antrag auf
-        einen Entwurf zurückgeht, hat der Monitor für die XXVI. bis XXVIII.
-        GP erfasst; in einer anderen Periode stehen unter „Ohne Entwurf“ nur
+        einen Entwurf zurückgeht, hat der Monitor für {{ antragPathSpanDe() }}
+        erfasst; in einer anderen Periode stehen unter „Ohne Entwurf“ nur
         die Anträge, die Gesetz wurden.
       </dd>
     </div>

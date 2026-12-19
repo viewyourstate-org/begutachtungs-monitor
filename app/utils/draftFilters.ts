@@ -1362,7 +1362,7 @@ export function routeButtonLabelDe(weg: readonly RouteFilter[], level: StationLe
 
 /* The periods the route table covers, in words: „die XXVI. bis XXVIII. GP"
  * — from the table, so a period measured later widens the sentence. */
-function antragPathSpanDe(): string {
+export function antragPathSpanDe(): string {
   const gps = [...ANTRAG_PATH_GPS].sort((a, b) => (romanToInt(a) ?? 0) - (romanToInt(b) ?? 0))
   const nums = gps.map((gp) => romanToInt(gp) ?? 0)
   const contiguous = nums.every((n, i) => i === 0 || n === nums[i - 1]! + 1)
