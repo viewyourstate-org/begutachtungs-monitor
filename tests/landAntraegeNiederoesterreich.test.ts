@@ -14,6 +14,7 @@ import {
   noeAntragReader,
   noeIaSearchUrl,
   noePeriodsOverlapping,
+  noeStateOf,
   parseNoeMotionPage,
   parseNoePeriods,
   parseNoeSearchPage,
@@ -135,6 +136,12 @@ describe('Niederösterreich: a motion from its history', () => {
 
   it('a motion settled by a committee\'s own motion has ended, in the register\'s words', () => {
     expect(motion(589)).toMatchObject({ state: 'ended', stateLabel: 'erledigt durch Ltg.-589-1/XX-2024', stateDate: '2024-12-12', committee: 'Bau-Ausschuss' })
+  })
+
+  it('calls a motion the committee sat on open: a sitting is no report', () => {
+    // 1108 as it stood before the plenary: Einbringung, Zuweisung, Behandlung im Ausschuss.
+    const page = parseNoeMotionPage(fixture('item-xx-1108.html'))
+    expect(noeStateOf({ status: 'Offen', steps: page.steps.slice(0, 3) })).toEqual({ state: 'open', stateLabel: 'Behandlung im Ausschuss Bau-Ausschuss', stateDate: '2026-11-12' })
   })
 
   it('names no Klub and no deputy: the register names deputies only', () => {

@@ -298,8 +298,11 @@ export function noeStateOf(page: Pick<NoeMotionPage, 'status' | 'steps'>): { sta
   }
   const last = [...steps].reverse().find((s) => /^(?:Behandlung im Ausschuss|Zuweisung an|Einbringung)\b/.test(s.heading))
   if (!last) return { state: 'unknown', stateLabel: steps.at(-1)!.heading, stateDate: steps.at(-1)!.date }
+  // „Behandlung im Ausschuss" is the committee's sitting, no report: the
+  // register names no report step, so the motion is open (`committee`
+  // claims the report, `LandAntragState`).
   return {
-    state: last.heading.startsWith('Behandlung im Ausschuss') ? 'committee' : 'open',
+    state: 'open',
     stateLabel: last.heading,
     stateDate: last.date || last.sessionDate,
   }
