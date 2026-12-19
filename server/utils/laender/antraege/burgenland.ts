@@ -273,6 +273,9 @@ export interface BgldItem {
  */
 export function parseBgldItem(html: string, row: BgldRow, period: string): BgldItem {
   const url = bgldItemUrl(row.unid)
+  // Older items (22 - 859 of 2021) answer with a script that sends the browser on to the register's
+  // old page form, which this reader does not read (19.12.2026): the register's item, our gap.
+  if (/document\.location\.replace\('Vorlage\.xsp\?action=openDocument/.test(html)) throw new LandEntryError('bgld', `Gegenstand ${row.number} nur in der alten Seitenform`)
   if (!/<title>BGLD Timeline<\/title>/.test(html)) throw new LandSourceError('bgld', `Seite eines Gegenstands erwartet: ${row.number}`)
   const heading = text(/<h1>([\s\S]*?)<\/h1>/.exec(html)?.[1] ?? '')
   if (heading !== `Vorlage ${row.number}`) throw new LandEntryError('bgld', `Gegenstand ${row.number} zeigt „${heading}"`)
@@ -322,22 +325,50 @@ function overlaps(p: { from: string; to: string | null }, span: { from: string; 
   return (p.to === null || p.to >= span.from) && (span.to === null || p.from <= span.to)
 }
 
-/** Every motion row of one period's view, page by page. */
-export async function readBgldView(fetch: AntragFetch, view: string): Promise<BgldRow[]> {
+/** One period's view, page by page, each page's motion rows as it is read. */
+export async function* bgldViewPages(fetch: AntragFetch, view: string): AsyncGenerator<BgldRow[]> {
   const first = bgldViewUrl(view)
   let html = await fetch.text(first)
-  const rows = parseBgldView(html)
   const sessionId = bgldSessionId(html)
   if (!sessionId) throw new LandSourceError('bgld', `Ansicht ohne Sitzung: ${view}`)
+  yield parseBgldView(html)
   for (let page = 1; page < MAX_PAGES; page++) {
     const next = bgldAntragNextPage(html, first, sessionId)
-    if (!next) return rows
+    if (!next) return
     html = await fetch.text(next.url, next.init)
-    rows.push(...parseBgldView(html))
     // A postback the server did not take answers with the first page again: never counted twice.
     if (bgldPageNumber(html) !== page + 1) throw new LandSourceError('bgld', `Seite ${page + 1} von ${view} nicht erreicht`)
+    yield parseBgldView(html)
   }
   throw new LandSourceError('bgld', `Mehr als ${MAX_PAGES} Seiten: ${view}`)
+}
+
+/** Every motion row of one period's view. */
+export async function readBgldView(fetch: AntragFetch, view: string): Promise<BgldRow[]> {
+  const rows: BgldRow[] = []
+  for await (const page of bgldViewPages(fetch, view)) rows.push(...page)
+  return rows
+}
+
+/**
+ * One period's law motions within the span. The view lists the newest
+ * number first, and a number is given on arrival, so the first law motion
+ * brought in before the span ends the read, pages and items alike
+ * (19.12.2026): GP XXII runs back to 2020, and its items of 2021 and
+ * earlier are on the register's old page form (`parseBgldItem`). One
+ * brought in after the span's end is read and left out.
+ */
+async function readPeriod(fetch: AntragFetch, p: (typeof BGLD_PERIODS)[number], span: { from: string; to: string | null }): Promise<LandAntrag[]> {
+  const out: LandAntrag[] = []
+  for await (const page of bgldViewPages(fetch, p.view)) {
+    for (const row of page) {
+      if (bgldLawTitle(row.betreff) === null) continue
+      const { antrag } = parseBgldItem(await fetch.text(bgldItemUrl(row.unid)), row, p.name)
+      if (antrag.date && antrag.date < span.from) return out
+      if (!(span.to && antrag.date > span.to)) out.push(antrag)
+    }
+  }
+  return out
 }
 
 export const bgldAntragReader: LandAntragReader = {
@@ -346,10 +377,7 @@ export const bgldAntragReader: LandAntragReader = {
     const periods = BGLD_PERIODS.filter((p) => overlaps(p, span))
     if (!periods.length) throw new LandAntragNotFollowedError('bgld', `die Anträge im Landtag vor der XXII. Gesetzgebungsperiode`)
     const out: LandAntrag[] = []
-    for (const p of periods) {
-      const rows = (await readBgldView(fetch, p.view)).filter((r) => bgldLawTitle(r.betreff) !== null)
-      for (const row of rows) out.push(parseBgldItem(await fetch.text(bgldItemUrl(row.unid)), row, p.name).antrag)
-    }
+    for (const p of periods) out.push(...(await readPeriod(fetch, p, span)))
     return out
   },
   /*

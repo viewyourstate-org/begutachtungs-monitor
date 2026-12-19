@@ -130,6 +130,22 @@ describe('Burgenland\'s Landtag motions (19.12.2026)', () => {
     expect(() => parseBgldItem(untitled, row, 'XXII')).toThrow(LandEntryError)
   })
 
+  it('ends the read at the first law motion brought in before the span, pages and items alike', async () => {
+    const log: string[] = []
+    const motions = await bgldAntragReader.read(fixtureFetch(log), { from: '2025-06-01', to: '2026-06-30' })
+    // 2100-0109 (15.05.2025) is read and ends it; the pages after its own are never asked for.
+    expect(log.at(-1)).toBe(bgldItemUrl(XXIII_ROWS.find((r) => r.number === '2100-0109')!.unid))
+    expect(log.length).toBeLessThan(14 + 13)
+    // 2100-0679 and -0678 (19.11.2026) lie after the span's end: read, left out.
+    expect(motions.map((m) => m.number)).toEqual(LAW_NUMBERS.filter((n) => !['2100-0679', '2100-0678', '2100-0109'].includes(n)))
+  })
+
+  it('says an item on the register\'s old page form is not read, never that the register failed', () => {
+    const row: BgldRow = { number: '22 - 859', kind: 'Selbständiger Antrag', betreff: '', unid: '237EFC1B28973F7BC12587AC002C3B31' }
+    expect(() => parseBgldItem(item('22 - 859'), row, 'XXII')).toThrow(LandEntryError)
+    expect(() => parseBgldItem(item('22 - 859'), row, 'XXII')).toThrow(/alten Seitenform/)
+  })
+
   it('skips the empty step the register prints in 22 - 1498, and reads the rest', () => {
     const row: BgldRow = { number: '22 - 1498', kind: 'Selbständiger Antrag', betreff: '', unid: '8DEE7F84E03D1FD9C12589DD00270F4E' }
     const { antrag, report } = parseBgldItem(item('22 - 1498'), row, 'XXII')
@@ -148,7 +164,7 @@ describe('Burgenland\'s Landtag motions (19.12.2026)', () => {
 
   it('reads GP XXIII whole: 14 pages, then only the 13 law motions\' items, with their states', async () => {
     const log: string[] = []
-    const motions = await bgldAntragReader.read(fixtureFetch(log), { from: '2025-06-01', to: null })
+    const motions = await bgldAntragReader.read(fixtureFetch(log), { from: '2025-04-01', to: null })
     expect(log).toHaveLength(14 + 13)
     expect(motions.map((m) => m.number)).toEqual(LAW_NUMBERS)
     const by = (n: string) => motions.find((m) => m.number === n)!
