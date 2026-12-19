@@ -80,6 +80,11 @@ const SELECTED_BAR = 'shadow-[inset_3px_0_0_var(--color-ink)]'
  * air, as scroll margin on every row and link of the matrix — focus and
  * `#weg-…` never land under the header. */
 const ROW_SCROLL = '[&_a]:scroll-mt-20 [&_tr]:scroll-mt-20'
+/* Under a subgroup's heading, which sticks under the header (19.12.2026),
+ * the heading's height on top. */
+const ROW_SCROLL_UNDER_HEAD = '[&_a]:scroll-mt-32 [&_tr]:scroll-mt-32'
+/* The rails' rows under a heading stuck to the window's top. */
+const RAIL_SCROLL_UNDER_HEAD = 'scroll-mt-16 [&_a]:scroll-mt-16'
 /* The station columns (16.11.2026): ONE width for every station of every
  * matrix. Each matrix has five stations and their boxes stand one under
  * the other in one column, so with equal columns (`table-fixed`) every
@@ -128,6 +133,20 @@ onMounted(() => {
   formObserver.observe(box)
 })
 onBeforeUnmount(() => formObserver?.disconnect())
+
+/* The header's height, measured, for the subgroups' headings that stick
+ * under it (`DatenlageMatrix`'s idiom). */
+const thead = useTemplateRef<HTMLTableSectionElement>('thead')
+const headHeight = ref(0)
+let headObserver: ResizeObserver | undefined
+onMounted(() => {
+  const measure = () => { headHeight.value = thead.value?.getBoundingClientRect().height ?? 0 }
+  measure()
+  if (!thead.value || typeof ResizeObserver === 'undefined') return
+  headObserver = new ResizeObserver(measure)
+  headObserver.observe(thead.value)
+})
+onBeforeUnmount(() => headObserver?.disconnect())
 </script>
 
 <template>
@@ -144,7 +163,7 @@ onBeforeUnmount(() => formObserver?.disconnect())
       </caption>
       <!-- STICKY to the window, not the card: `ListBox` clips its corners
            with `overflow: clip`, which is no scroll container. -->
-      <thead>
+      <thead ref="thead">
         <tr>
           <th scope="col" :class="HEAD_CELL" class="pl-4 pr-4 text-left text-ink-secondary">
             {{ matrix.pathColumn }}
@@ -169,9 +188,9 @@ onBeforeUnmount(() => formObserver?.disconnect())
       <!-- Every link and every row keeps the header's height above it when
            the page scrolls it into view: WCAG 2.2 2.4.11, focus not hidden
            under the sticky row. -->
-      <tbody v-for="block in matrix.blocks" :key="block.key" :class="ROW_SCROLL">
+      <tbody v-for="block in matrix.blocks" :key="block.key" :class="block.label ? ROW_SCROLL_UNDER_HEAD : ROW_SCROLL">
         <tr v-if="block.label">
-          <th :colspan="matrix.stations.length + 1" scope="rowgroup" :class="[SUBGROUP_HEAD, 'text-left']">
+          <th :colspan="matrix.stations.length + 1" scope="rowgroup" :class="[SUBGROUP_HEAD, 'border-t-0 text-left']" :style="{ top: `${headHeight}px` }">
             {{ block.label }}
           </th>
         </tr>
@@ -232,23 +251,23 @@ onBeforeUnmount(() => formObserver?.disconnect())
     </table>
 
     <!-- Below it: one rail per path, under the same subgroups. No column
-         header here, so nothing sticks. -->
+         header here: the subgroups' headings stick to the window's top. -->
     <div class="@[50rem]:hidden">
       <template v-for="block in matrix.blocks" :key="block.key">
-        <component :is="`h${blockHeading}`" v-if="block.label" :class="SUBGROUP_HEAD">
+        <component :is="`h${blockHeading}`" v-if="block.label" :class="SUBGROUP_HEAD" class="top-0 -mt-px">
           {{ block.label }}
         </component>
         <ul class="divide-y divide-hairline border-b border-hairline last:border-b-0">
           <!-- The row's anchor while the rails are the form shown
-               (`railsShown`); nothing sticks above the rails, so the
-               page's scroll margin is enough. -->
+               (`railsShown`); under a heading the margin keeps the stuck
+               heading's height free. -->
           <li
             v-for="row in block.rows"
             :id="railsShown ? wegRowAnchor(row.id) : undefined"
             :key="row.id"
             :aria-current="selected === row.id ? 'true' : undefined"
-            class="scroll-mt-6 px-4 py-4"
-            :class="selected === row.id && SELECTED_BAR"
+            class="px-4 py-4"
+            :class="[block.label ? RAIL_SCROLL_UNDER_HEAD : 'scroll-mt-6', selected === row.id && SELECTED_BAR]"
           >
             <p class="text-sm">
               <NuxtLink

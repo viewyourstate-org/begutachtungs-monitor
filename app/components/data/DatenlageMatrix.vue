@@ -59,6 +59,7 @@ import { DATENLAGE_SOURCE_PARAM, DATENLAGE_STEP_PARAM } from '#shared/utils/date
 import { datenlageCellLabel, datenlageCellMark, datenlageCellRest } from '#shared/utils/datenlageCell'
 import { datenlageAbsentHeaderId, datenlagePanelId, type DatenlageSheet, type DatenlageSheetStep } from '#shared/utils/datenlageSheet'
 import { DATENLAGE_HEAD_SCROLL, DATENLAGE_ROW_SCROLL, datenlageToggleTo } from '~/utils/datenlageMatrix'
+import { SUBGROUP_HEAD_TYPE } from '~/utils/subgroupHead'
 import { TABLE, TABLE_HEAD, TABLE_NAME_COL, TABLE_NAME_LINE, TABLE_ROW_STRETCH } from '~/utils/table'
 
 const props = defineProps<{
@@ -145,10 +146,12 @@ const BAND_HEAD = 'bg-selected-on-surface'
  * for the two halves of the ring). */
 const STRETCH = `${TABLE_ROW_STRETCH} after:rounded-lg`
 
-/* A bar of the sheet, the levels' and before them the phases'. Its padding
- * and bottom hairline are set where it is drawn: a bar with a note
- * (`group.note`) hands both to the note's row, so the two read as one band. */
-const BAR = 'block bg-page px-4 text-left text-[0.8125rem] font-semibold text-ink @[44rem]:table-cell'
+/* A bar of the sheet, the levels' and before them the phases': the one
+ * look of an in-between heading, sticking under the head (`SUBGROUP_HEAD`,
+ * 19.12.2026). Its padding and bottom hairline are set where it is drawn: a
+ * bar with a note (`group.note`) hands both to the note's row, so the two
+ * read as one band. */
+const BAR = `block ${SUBGROUP_HEAD_TYPE} top-(--datenlage-head) text-left @[44rem]:table-cell`
 
 /* The sticky head's height, measured, for the rows' and panels' scroll
  * margin (`DATENLAGE_ROW_SCROLL`): a fixed margin left half-cut marks of
@@ -256,7 +259,7 @@ onBeforeUnmount(() => headObserver?.disconnect())
 
       <tbody v-for="(group, gi) in groups" :key="group.key" class="block @[44rem]:table-row-group">
         <tr class="block @[44rem]:table-row">
-          <th :colspan="span" scope="rowgroup" :class="[BAR, group.note ? 'pt-1.5 pb-0.5' : 'border-b border-hairline py-1.5', gi > 0 && 'border-t border-hairline']">
+          <th :colspan="span" scope="rowgroup" :class="[BAR, group.note ? 'pt-4 pb-0.5' : 'border-b border-hairline pt-4 pb-2', gi > 0 && 'border-t border-hairline']">
             {{ group.label }}<span v-if="group.of" class="font-normal"> · {{ group.of }}</span>
           </th>
         </tr>
@@ -266,7 +269,7 @@ onBeforeUnmount(() => headObserver?.disconnect())
              bar's hairline. A note that is a gap sentence sets its lead
              word apart (`GapNote`; any other note renders as it is). -->
         <tr v-if="group.note" class="block @[44rem]:table-row">
-          <td :colspan="span" class="block border-b border-hairline bg-page px-4 pb-1.5 text-[0.8125rem] leading-snug text-ink-secondary @[44rem]:table-cell">
+          <td :colspan="span" class="block border-b border-hairline bg-surface px-4 pb-2 text-[0.8125rem] leading-snug text-ink-secondary @[44rem]:table-cell">
             <GapNote :text="group.note" as="span" />
           </td>
         </tr>

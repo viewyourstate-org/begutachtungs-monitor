@@ -30,14 +30,15 @@ export const DATENLAGE_HEAD_SCROLL = 'scroll-mt-16'
 /**
  * A row's scroll margin is the sticky head's own height, measured by the
  * sheet (`--datenlage-head`), so a row followed by its address (`#tirol`)
- * lands with its top edge at the head's bottom edge. The head's height
+ * lands with its top edge under the bar that sticks below the head
+ * (`SUBGROUP_HEAD`, 3rem, 19.12.2026). The head's height
  * differs by sheet and width; without JavaScript the fixed fallback stays.
  */
-export const DATENLAGE_ROW_SCROLL = 'scroll-mt-[var(--datenlage-head,4rem)]'
+export const DATENLAGE_ROW_SCROLL = 'scroll-mt-[calc(var(--datenlage-head,4rem)+3rem)]'
 
 /**
  * The same margin for what takes keyboard focus under the head: the links
  * and folds of an opened row or step. The browser scrolls a focused element
  * into view by its own margin, not its row's.
  */
-export const DATENLAGE_FOCUS_SCROLL = '[&_a]:scroll-mt-[var(--datenlage-head,4rem)] [&_summary]:scroll-mt-[var(--datenlage-head,4rem)]'
+export const DATENLAGE_FOCUS_SCROLL = '[&_a]:scroll-mt-[calc(var(--datenlage-head,4rem)+3rem)] [&_summary]:scroll-mt-[calc(var(--datenlage-head,4rem)+3rem)]'

@@ -1,14 +1,21 @@
 /**
  * The heading of a group of rows inside a box (19.12.2026, maintainer: one
- * look for every in-between heading). Used on `/wege` (`WegMatrix`: the
- * matrix's subgroups, „Gesetz aus einem Entwurf eines Ministeriums") and
- * in the lists (`EntryList`: the groups under „Meiste Stellungnahmen").
+ * look for every in-between heading, white, and sticky). Used on `/wege`
+ * (`WegMatrix`: „Gesetz aus einem Entwurf eines Ministeriums"), in the
+ * lists (`EntryList`: the groups under „Meiste Stellungnahmen") and on
+ * `/datenlage` (`DatenlageMatrix`: the levels' bars).
  *
- * On the frame's grey, a step below the rows' white, so the band reads as
- * the start of what follows and not as one more row; sentence case in the
- * rows' face, so it is not mistaken for the column header's small capitals
- * above it. `ink-secondary` on `frame` is 7.55:1 (AAA). Hairlines above
- * and below, so the band stays closed where it sticks over a row. A caller
- * adds `text-left` in a table and its own `sticky`.
+ * On the rows' white, sentence case in the rows' face and the secondary
+ * ink, so it is not mistaken for the column header's small capitals; air
+ * above it and hairlines above and below set it off from the rows. Opaque,
+ * because it sticks: under the box's sticky column header where there is
+ * one, else at the window's top, until the next group's heading covers it.
+ * The caller sets `top` (the header's measured height) and adds
+ * `text-left` in a table.
+ *
+ * `SUBGROUP_HEAD_TYPE` is the look without the band's lines and padding,
+ * for a bar that sets them itself (`DatenlageMatrix`, whose bar and note
+ * read as one band).
  */
-export const SUBGROUP_HEAD = 'border-y border-hairline bg-frame px-4 py-2 font-sans text-sm font-medium text-ink-secondary'
+export const SUBGROUP_HEAD_TYPE = 'sticky z-[5] bg-surface px-4 font-sans text-sm font-medium text-ink-secondary'
+export const SUBGROUP_HEAD = `${SUBGROUP_HEAD_TYPE} border-y border-hairline pt-4 pb-2`

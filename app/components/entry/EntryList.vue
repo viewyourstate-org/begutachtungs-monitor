@@ -222,7 +222,7 @@ onBeforeUnmount(() => headObserver?.disconnect())
         :is="ordered ? 'ol' : 'ul'"
         v-else
         class="stale-fade divide-y divide-hairline"
-        :style="grouped ? { '--column-head': `${headHeight}px`, '--group-head': '2.75rem' } : undefined"
+        :style="grouped ? { '--column-head': `${headHeight}px`, '--group-head': '3rem' } : undefined"
         :data-stale="stale || undefined"
         :aria-busy="stale || undefined"
       >
@@ -235,7 +235,7 @@ onBeforeUnmount(() => headObserver?.disconnect())
                keep their keys and the paging counts rows; the one look of
                an in-between heading (`SUBGROUP_HEAD`), stuck under the
                column header until the next group's pushes it out. -->
-          <li v-if="entry.groupStart" :class="SUBGROUP_HEAD" class="sticky top-(--column-head) z-[5] -my-px">
+          <li v-if="entry.groupStart" :class="SUBGROUP_HEAD" class="top-(--column-head) -my-px">
             {{ entry.groupStart }}
           </li>
           <li :data-entry-key="entry.key">
