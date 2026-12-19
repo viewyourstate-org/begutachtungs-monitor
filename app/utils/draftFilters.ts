@@ -659,7 +659,7 @@ export function moversApplyTo(v: ArtView): boolean {
   return isLawNorm(v.norm) && v.begutachtung !== 'unzugeordnet' && v.weg.includes('klubs')
 }
 
-/** The address's parameter of „Text nach der Einbringung": `?nachher=neu`. */
+/** The address's parameter of „Gesetzestext seit der Einbringung": `?nachher=neu`. */
 export const AFTER_MOVING_PARAM = 'nachher'
 
 /** `?nachher=`: one of the three values, anything else none. */
@@ -669,7 +669,7 @@ export function parseAfterMoving(v: unknown): AfterMovingFilter {
 }
 
 /**
- * Whether „Text nach der Einbringung" can narrow the view (18.12.2026,
+ * Whether „Gesetzestext seit der Einbringung" can narrow the view (18.12.2026,
  * maintainer's decision): only an Initiativantrag's row carries the fact,
  * so the select stands where such rows can — every Antrag where
  * `antragRowsOf` holds, and under „Ohne Entwurf" those no draft's row names
@@ -1334,7 +1334,7 @@ export interface FacetsStanding {
   /** The route chips that stand, in their order; none: the group is not drawn. */
   weg: readonly RouteFilter[]
   movers: boolean
-  /** „Text nach der Einbringung": the Bund's list, where Antrag rows can stand (`afterMovingApplyTo`). */
+  /** „Gesetzestext seit der Einbringung": the Bund's list, where Antrag rows can stand (`afterMovingApplyTo`). */
   afterMoving: boolean
 }
 
@@ -1565,7 +1565,7 @@ export interface DraftFilterValues extends DraftQueryFilters {
    */
   eingebracht: MoverFilter
   /**
-   * „Text nach der Einbringung" (18.12.2026, `app/utils/afterMoving.ts`):
+   * „Gesetzestext seit der Einbringung" (18.12.2026, `app/utils/afterMoving.ts`):
    * '' for every row, or what became of an Initiativantrag's text after it
    * was moved (`?nachher=`). Only an Antrag's row carries it, so a value
    * leaves no other row (`afterMovingAdmitsRow`); it stands only where

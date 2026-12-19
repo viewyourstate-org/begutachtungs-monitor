@@ -79,7 +79,7 @@ export interface DraftFilters {
   thema: Ref<string[]>
   /** The Klub set (`?eingebracht=`, 17.12.2026), the value of the kind „Klubs": filtered on the page, never sent (`coherentMovers`). */
   eingebracht: Ref<string>
-  /** „Text nach der Einbringung" (`?nachher=`, 18.12.2026): filtered on the page, never sent (`coherentAfterMoving`). */
+  /** „Gesetzestext seit der Einbringung" (`?nachher=`, 18.12.2026): filtered on the page, never sent (`coherentAfterMoving`). */
   nachher: Ref<AfterMovingFilter>
   query: ComputedRef<ReturnType<typeof draftApiQuery>>
   /**
@@ -214,7 +214,7 @@ export function useDraftFilters(sources: {
   watch([norm, begutachtung, weg], ([n, b, w]) => {
     const kept = coherentMovers(eingebracht.value, { norm: n, begutachtung: b, weg: w })
     if (kept !== eingebracht.value) eingebracht.value = kept
-    // „Text nach der Einbringung" where no Antrag row can stand any more (`coherentAfterMoving`).
+    // „Gesetzestext seit der Einbringung" where no Antrag row can stand any more (`coherentAfterMoving`).
     const keptAfter = coherentAfterMoving(nachher.value, { norm: n, begutachtung: b, weg: w })
     if (keptAfter !== nachher.value) nachher.value = keptAfter
   })

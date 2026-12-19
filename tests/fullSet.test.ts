@@ -133,7 +133,7 @@ function keysOf(v: ArtView, status: Status, movers: string, anträgeThere = true
   const appliedMovers = moversApplyTo(v) ? movers : ''
   const o = { represented: join.represented, anträgeStand, movers: appliedMovers, ministry }
   const closed = status !== 'open'
-  /* „Text nach der Einbringung" on the Bund's list, where it stands: a row of
+  /* „Gesetzestext seit der Einbringung" on the Bund's list, where it stands: a row of
    * any other kind lacks the fact and goes (`afterMovingAdmitsRow`). */
   const afterMoving = facetsStanding({ bund: true, chosen: v }).afterMoving ? coherentAfterMoving(nachher, v) : ''
   const other = (kind: Exclude<DraftListRow['kind'], 'antrag'>) => afterMovingAdmitsRow(afterMoving, { kind } as DraftListRow)
@@ -164,7 +164,7 @@ const valuesOf = (v: ArtView) => ({
   ministries: v.weg.includes('ministerien') || !v.weg.length ? ['', 'BMF', 'BMJ'] : [''],
   movers: v.weg.includes('klubs') ? ['', 'NEOS,ÖVP,SPÖ', 'FPÖ'] : [''],
 })
-/* „Text nach der Einbringung": every value in every view; where it does not stand it drops (`coherentAfterMoving`). */
+/* „Gesetzestext seit der Einbringung": every value in every view; where it does not stand it drops (`coherentAfterMoving`). */
 const AFTER_MOVING_VALUES: AfterMovingFilter[] = ['', 'neu', 'geaendert', 'unveraendert']
 
 describe('every control only narrows (18.12.2026)', () => {
@@ -369,7 +369,7 @@ describe('a list of the Länder: every control only narrows, one row per item (1
   })
 })
 
-describe('„Text nach der Einbringung" leaves only the Initiativanträge whose fact answers it (18.12.2026)', () => {
+describe('„Gesetzestext seit der Einbringung" leaves only the Initiativanträge whose fact answers it (18.12.2026)', () => {
   it('keeps under „mit neuen Bestimmungen" only the Antrag with new units: no draft, Vorlage, law or treaty', () => {
     expect(keysOf(ALL_ARTS, 'all', '', true, '', 'known', 'neu')).toEqual(['antrag-XXVIII-10'])
     expect(keysOf(ALL_ARTS, 'all', '', true, '', 'known', 'geaendert')).toEqual(['antrag-XXVIII-11'])

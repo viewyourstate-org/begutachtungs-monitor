@@ -225,7 +225,7 @@ and copy everywhere. What an entry holds, and the other areas:
   draft. The measure stays in the corpus script (details: `ownChangeShare`
   in `shared/utils/changeShare.ts`).
   **One exception, an Initiativantrag's row in the list** (maintainer,
-  18.12.2026; `lists.md`, „Text nach der Einbringung"): the counts of the
+  18.12.2026; `lists.md`, „Gesetzestext seit der Einbringung"): the counts of the
   whole way from the Antrag as moved to its latest text, in the legend's
   own words („neu", „geändert", „redaktionell", „entfallen"), because a
   list is where an Antrag filled after it was moved can be found at all.

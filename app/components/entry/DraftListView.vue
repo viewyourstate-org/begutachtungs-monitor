@@ -263,7 +263,7 @@ function showEveryHit(): void {
   begutachtung.value = ''
   weg.value = []
   ministry.value = ''
-  // A full-text hit is a draft's, which „Text nach der Einbringung" leaves out.
+  // A full-text hit is a draft's, which „Gesetzestext seit der Einbringung" leaves out.
   nachher.value = ''
 }
 
@@ -284,7 +284,7 @@ function chooseMovers(value: string): void {
   eingebracht.value = value
 }
 
-/* „Text nach der Einbringung" (18.12.2026): the select hands back a string. */
+/* „Gesetzestext seit der Einbringung" (18.12.2026): the select hands back a string. */
 function chooseAfterMoving(value: string): void {
   nachher.value = parseAfterMoving(value)
 }
@@ -401,7 +401,7 @@ function chooseSort(key: string) {
 /* The rows for the filters as they stand, and what the list says about
  * them (`useDraftList`, 17.11.2026): shared with the site search, so its
  * counts are this list's. */
-/* The two sides the count „Nach der Einbringung" reads: each with its own
+/* The two sides the count „Gesetzestext seit der Einbringung" reads: each with its own
  * licence (`docs/decisions/comparison.md`, „Each side of a comparison
  * carries its own licence credit"). */
 const AFTER_MOVING_SOURCES = [parliamentDocumentSource('Gesetzestexte des Antrags, des Ausschusses und des Nationalrates', 'antrag'), risSource('Bundesgesetzblatt')]
@@ -559,7 +559,7 @@ const kindsButton = computed(() => facetControls.value.weg.length > 1)
 const ministrySelectStands = computed(() => bund.value && !ohneApplied.value && norm.value !== 'staatsvertrag' &&
   (kindsButton.value ? weg.value.includes('ministerien') : true))
 const klubSelectStands = computed(() => standing.value.movers && weg.value.includes('klubs'))
-/* „Text nach der Einbringung" (18.12.2026, maintainer's decision): a fact of
+/* „Gesetzestext seit der Einbringung" (18.12.2026, maintainer's decision): a fact of
  * an Initiativantrag's row alone, so drawn only where such rows can stand
  * (`facetsStanding`); its options each say the question
  * (`AFTER_MOVING_DE.select`), „alle" first, which narrows nothing. */
@@ -1048,10 +1048,10 @@ const statementsSortNote = computed(() => {
               <div v-if="!(ministrySelectStands && klubSelectStands)" class="hidden md:block md:min-w-44 md:flex-1" aria-hidden="true" />
               <div class="hidden md:block md:min-w-44 md:flex-1" aria-hidden="true" />
             </div>
-            <!-- „Text nach der Einbringung" (18.12.2026, maintainer's
+            <!-- „Gesetzestext seit der Einbringung" (18.12.2026, maintainer's
                  decision): after „Eingebracht von", whose Initiativanträge
                  it asks; flush with „Zeitraum", as wide as its longest
-                 option says itself („… mit neuen Bestimmungen"), never cut:
+                 option says itself („Gesetzestext seit der Einbringung: unverändert"), never cut:
                  the fixed column of „Zeitraum" cut it to „mit neu…". Only
                  where Antrag rows can stand (`standing.afterMoving`); a
                  value leaves every other row out. -->
@@ -1337,7 +1337,7 @@ const statementsSortNote = computed(() => {
          (`SectionCredits` with no sources and nothing marked). Right under
          the list it belongs to, above the full-text block. -->
     <!-- Since 18.12.2026 a row of the Bund's Anträge may carry a count of
-         ours, „Nach der Einbringung" (`afterMovingLineDe`): then the line
+         ours, „Gesetzestext seit der Einbringung" (`afterMovingLineDe`): then the line
          names its two sources — the texts at Parliament's stations, free
          works, and the Kundmachung in RIS, CC BY 4.0 — and the count as the
          monitor's, with the day it was counted, as `/zahlen` dates its

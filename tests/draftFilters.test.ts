@@ -132,13 +132,13 @@ describe('draftFiltersFromQuery', () => {
       thema: ['Bildung', 'Klima, Umwelt und Energie'],
       // Under „Ohne Entwurf" too since 18.12.2026: the laws that came as an Antrag are their Anträge' rows.
       eingebracht: 'GRÜNE,ÖVP',
-      // Under „Ohne Entwurf" with „Klubs" ticked the Antrag rows stand, and so does „Text nach der Einbringung".
+      // Under „Ohne Entwurf" with „Klubs" ticked the Antrag rows stand, and so does „Gesetzestext seit der Einbringung".
       nachher: 'neu',
     })
     expect(draftFiltersFromQuery({ wer: 'klubs', eingebracht: 'ÖVP,GRÜNE' }).eingebracht).toBe('GRÜNE,ÖVP')
   })
 
-  it('reads „Text nach der Einbringung" only where Antrag rows can stand (18.12.2026)', () => {
+  it('reads „Gesetzestext seit der Einbringung" only where Antrag rows can stand (18.12.2026)', () => {
     for (const nachher of ['neu', 'geaendert', 'unveraendert'] as const) {
       expect(draftFiltersFromQuery({ nachher }).nachher, nachher).toBe(nachher)
     }
@@ -270,7 +270,7 @@ describe('the round trip', () => {
     expect(draftUrlQuery({ ...empty, sort: 'frist', status: 'all' })).toEqual({})
     // Turned round is the one direction that is not the default.
     expect(draftUrlQuery({ ...empty, reversed: true })).toEqual({ reverse: '1' })
-    // „Text nach der Einbringung": „alle" is absent, a value is `nachher=`, and one that cannot stand is not written.
+    // „Gesetzestext seit der Einbringung": „alle" is absent, a value is `nachher=`, and one that cannot stand is not written.
     expect(draftUrlQuery({ ...empty, nachher: 'neu' })).toEqual({ nachher: 'neu' })
     expect(draftUrlQuery({ ...empty, begutachtung: 'mit', nachher: 'neu' })).toEqual({ begutachtung: 'mit' })
   })
@@ -423,13 +423,13 @@ describe('activeFilterChips', () => {
     ])
   })
 
-  it('states „Text nach der Einbringung" after „Eingebracht von", in the panel\'s order (18.12.2026)', () => {
+  it('states „Gesetzestext seit der Einbringung" after „Eingebracht von", in the panel\'s order (18.12.2026)', () => {
     expect(activeFilterChips({ ...empty, weg: ['klubs'], eingebracht: 'GRÜNE,ÖVP', nachher: 'neu' })).toEqual([
       { key: 'eingebracht', label: 'Eingebracht von: GRÜNE und ÖVP' },
-      { key: 'nachher', label: 'Nach der Einbringung: neue Bestimmungen' },
+      { key: 'nachher', label: 'Gesetzestext seit der Einbringung: mit neuen Bestimmungen' },
     ])
-    expect(activeFilterChips({ ...empty, nachher: 'geaendert' })).toEqual([{ key: 'nachher', label: 'Nach der Einbringung: geändert, nichts neu' }])
-    expect(activeFilterChips({ ...empty, nachher: 'unveraendert' })).toEqual([{ key: 'nachher', label: 'Nach der Einbringung: unverändert' }])
+    expect(activeFilterChips({ ...empty, nachher: 'geaendert' })).toEqual([{ key: 'nachher', label: 'Gesetzestext seit der Einbringung: nur geändert' }])
+    expect(activeFilterChips({ ...empty, nachher: 'unveraendert' })).toEqual([{ key: 'nachher', label: 'Gesetzestext seit der Einbringung: unverändert' }])
   })
 
   it('states no topic: its own button, always in view, says what is chosen (03.12.2026)', () => {
@@ -834,7 +834,7 @@ describe('„Art", „Entwurf" and the route (18.12.2026)', () => {
       const ia = V({ weg: ['klubs'] })
       expect(coherentStanding(ia, 'NEOS,ÖVP,SPÖ', facetsStanding({ bund: true, chosen: ia })).movers).toBe('NEOS,ÖVP,SPÖ')
     })
-    it('draw „Text nach der Einbringung" only on the Bund\'s list where Antrag rows can stand (18.12.2026)', () => {
+    it('draw „Gesetzestext seit der Einbringung" only on the Bund\'s list where Antrag rows can stand (18.12.2026)', () => {
       const bundStanding = (chosen: ArtView) => facetsStanding({ bund: true, chosen }).afterMoving
       expect(bundStanding(ALL_ARTS)).toBe(true)
       expect(bundStanding(V({ norm: 'gesetz' }))).toBe(true)

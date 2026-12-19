@@ -855,7 +855,7 @@ filters and spans, the homepage and the site search. What an entry holds, and th
   - `tests/fullSet.test.ts` holds the Länder too: every view's rows are a
     subset of the default view's, and no item has two rows.
 
-## „Text nach der Einbringung"
+## „Gesetzestext seit der Einbringung"
 
 - **An Initiativantrag's row says what became of its text after it was
   moved, and one select finds the rows by it** (maintainer, 18.12.2026;
@@ -874,9 +874,9 @@ filters and spans, the homepage and the site search. What an entry holds, and th
     (`isNovelleUnits`: „Änderungsanweisungen", else „Paragraphen"). One
     function decides it from the comparisons (`afterMovingOf`), for the
     file and for the script's own summary.
-  - **The row.** A line of its own under zone 2: „Nach der Einbringung: 3 →
+  - **The row.** A line of its own under zone 2: „Gesetzestext seit der Einbringung: 3 →
     123 Änderungsanweisungen; 121 neu (120 im Ausschuss, 1 im Nationalrat),
-    2 geändert, 1 entfallen", or „Nach der Einbringung unverändert: 4
+    2 geändert, 1 entfallen", or „Gesetzestext seit der Einbringung unverändert: 4
     Änderungsanweisungen". Only on a decided or promulgated Antrag. No mark,
     no colour, and never the word „Trägerrakete" as a label: the Methode
     quotes it as the Parliament's own (the RLW's Fachdossier on GP XXVII,
@@ -886,8 +886,11 @@ filters and spans, the homepage and the site search. What an entry holds, and th
     names it"). An Antrag decided without a changed text published and not
     yet promulgated says nothing about its text (`framing.md`, „Text
     unverändert beschlossen" needs a text list).
-  - **The select** „Text nach der Einbringung: alle · mit neuen
-    Bestimmungen · geändert, nichts neu · unverändert" (`?nachher=neu`,
+  - **The select** „Gesetzestext seit der Einbringung: alle · mit neuen
+    Bestimmungen · nur geändert · unverändert" (maintainer, 19.12.2026:
+    „Text nach der Einbringung" did not say which text, „ergänzt" read
+    too close to „geändert", and „neu" is the comparison's own pill), in
+    the row's own words, so the select and the line name one thing alike (`?nachher=neu`,
     `geaendert`, `unveraendert`), one control for one question. A value
     holds only Initiativantrag rows (a law that came as one is its
     Antrag's row); every other row lacks the property. „Mit neuen

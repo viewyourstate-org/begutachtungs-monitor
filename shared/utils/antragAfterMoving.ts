@@ -1,6 +1,6 @@
 /**
  * What became of an Initiativantrag's text after it was moved (18.12.2026,
- * maintainer's decision; `docs/decisions/lists.md`, „Nach der Einbringung").
+ * maintainer's decision; `docs/decisions/lists.md`, „Gesetzestext seit der Einbringung").
  *
  * THE FACT. The Antrag's text as moved („Gesetzestext (Arbeitsdokument
  * ParlDion)") against the latest text of it Parliament or RIS holds — the
@@ -143,7 +143,7 @@ export function afterMovingOf(
   }
 }
 
-/** The values of the list's select „Text nach der Einbringung" (`?nachher=`). */
+/** The values of the list's select „Gesetzestext seit der Einbringung" (`?nachher=`). */
 export type AfterMovingFilter = '' | 'neu' | 'geaendert' | 'unveraendert'
 
 /**

@@ -15,7 +15,7 @@
  *
  * `--write` puts the period's decided and promulgated Anträge into
  * `shared/data/antrag-nach-einbringung.json`, the file the list's rows read
- * („Nach der Einbringung", `shared/utils/antragAfterMoving.ts`): the fact
+ * („Gesetzestext seit der Einbringung", `shared/utils/antragAfterMoving.ts`): the fact
  * per Antrag as `afterMovingOf` decides it from this script's comparisons,
  * the one rule for the file and the summary below. An Antrag whose
  * comparison failed for want of a source is left out, and the run says so;

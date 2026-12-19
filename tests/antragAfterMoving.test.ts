@@ -80,9 +80,9 @@ describe('afterMovingClassOf', () => {
 describe('the row line', () => {
   it('says the numbers in the comparison\'s words', () => {
     const f = { kind: 'compared' as const, to: 'bgbl' as const, unitsMoved: 3, unitsNow: 123, inserted: 121, changed: 2, editorial: 0, removed: 1, lawsDropped: 0, lawsAdded: 0, insertedBy: { ausschuss: 120, plenum: 1 }, unit: 'anweisung' as const }
-    expect(afterMovingLineDe(f)).toBe('Nach der Einbringung: 3 → 123 Änderungsanweisungen; 121 neu (120 im Ausschuss, 1 im Nationalrat), 2 geändert, 1 entfallen')
-    expect(afterMovingLineDe({ ...f, inserted: 8, insertedBy: { ausschuss: 8, plenum: 0 }, changed: 0, removed: 0, unitsNow: 9, unitsMoved: 1 })).toBe('Nach der Einbringung: 1 → 9 Änderungsanweisungen; 8 neu im Ausschuss')
-    expect(afterMovingLineDe({ ...f, inserted: 0, changed: 0, removed: 0, unitsNow: 1, unit: 'paragraph' })).toBe('Nach der Einbringung unverändert: 1 Paragraph')
+    expect(afterMovingLineDe(f)).toBe('Gesetzestext seit der Einbringung: 3 → 123 Änderungsanweisungen; 121 neu (120 im Ausschuss, 1 im Nationalrat), 2 geändert, 1 entfallen')
+    expect(afterMovingLineDe({ ...f, inserted: 8, insertedBy: { ausschuss: 8, plenum: 0 }, changed: 0, removed: 0, unitsNow: 9, unitsMoved: 1 })).toBe('Gesetzestext seit der Einbringung: 1 → 9 Änderungsanweisungen; 8 neu im Ausschuss')
+    expect(afterMovingLineDe({ ...f, inserted: 0, changed: 0, removed: 0, unitsNow: 1, unit: 'paragraph' })).toBe('Gesetzestext seit der Einbringung unverändert: 1 Paragraph')
   })
   it('says nothing about the text where there is no later one', () => {
     expect(afterMovingLineDe({ kind: 'noLaterText' })).toBeNull()
@@ -102,12 +102,12 @@ describe('afterMovingGapNotes', () => {
         { state: 'open' },
       ],
     })).toEqual([
-      'Nicht im Monitor: bei 1 beschlossenen Initiativantrag, was nach der Einbringung am Text geändert wurde: gezählt ist bis zum 18.12.2026. Die Seite jedes Antrags vergleicht die Texte.',
-      'Nicht im Monitor: bei 1 beschlossenen Initiativantrag der Vergleich nach der Einbringung. Die Seite jedes Antrags nennt den Grund.',
+      'Nicht im Monitor: bei 1 beschlossenen Initiativantrag, was seit der Einbringung am Gesetzestext geändert wurde: gezählt ist bis zum 18.12.2026. Die Seite jedes Antrags vergleicht die Texte.',
+      'Nicht im Monitor: bei 1 beschlossenen Initiativantrag der Vergleich des Gesetzestexts seit der Einbringung. Die Seite jedes Antrags nennt den Grund.',
     ])
   })
   it('names a period the file does not hold', () => {
-    expect(afterMovingGapNotes({ gp: 'XXV', afterMovingMeasured: null, items: [{ state: 'decided', afterMoving: null }] })[0]).toMatch(/^Nicht im Monitor: was nach der Einbringung am Text der Initiativanträge der XXV\. GP/)
+    expect(afterMovingGapNotes({ gp: 'XXV', afterMovingMeasured: null, items: [{ state: 'decided', afterMoving: null }] })[0]).toMatch(/^Nicht im Monitor: was seit der Einbringung am Gesetzestext der Initiativanträge der XXV\. GP/)
   })
 })
 

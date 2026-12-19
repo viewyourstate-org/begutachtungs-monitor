@@ -1,5 +1,5 @@
 /**
- * The committed file of „Nach der Einbringung" (`shared/data/antrag-nach-einbringung.json`,
+ * The committed file of „Gesetzestext seit der Einbringung" (`shared/data/antrag-nach-einbringung.json`,
  * written by `pnpm corpus:antrag-fuellung -- --gp <GP> --write`), read on the
  * server only: `/api/antraege` puts each Antrag's entry on its row. No page
  * imports it, so it never travels to the browser whole

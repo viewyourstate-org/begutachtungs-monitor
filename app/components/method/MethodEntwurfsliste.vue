@@ -101,12 +101,12 @@ const salzburgListed = computed(() => props.laender.includes('sbg'))
         Ausschuss; für ihn verzeichnet das Parlament keine Klubs.
       </dd>
     </div>
-    <!-- „Text nach der Einbringung" (18.12.2026, maintainer's decision;
+    <!-- „Gesetzestext seit der Einbringung" (18.12.2026, maintainer's decision;
          `app/utils/afterMoving.ts`): what is compared, what a count cannot
          tell, why there is no threshold, and the word „Trägerrakete" only
          as the Parliament's own, with its source. -->
     <div v-if="bund">
-      <dt>„Text nach der Einbringung“: was Ausschuss und Nationalrat am Text eines Initiativantrags geändert haben</dt>
+      <dt>„Gesetzestext seit der Einbringung“: was Ausschuss und Nationalrat am Gesetzestext eines Initiativantrags geändert haben</dt>
       <dd>
         Bei einem beschlossenen oder kundgemachten Initiativantrag vergleicht
         der Monitor den Gesetzestext, wie der Antrag eingebracht wurde, mit dem
@@ -120,8 +120,8 @@ const salzburgListed = computed(() => props.laender.includes('sbg'))
         neu sind. „Neu“ heißt: Diese Anweisung stand nicht
         im Antrag. Ob sie eine neue Regel bringt oder etwas Formales wie ein
         Zitat oder das Inkrafttreten, sagt die Zahl nicht; das zeigt der Text.
-        „Mit neuen Bestimmungen“ nimmt jeden Antrag mit mindestens einer neuen
-        Anweisung. Eine Schwelle setzt der Monitor nicht, denn einen Maßstab
+        „Mit neuen Bestimmungen“ heißt: mindestens eine neue Anweisung, „nur geändert“:
+        keine neue, aber eine geänderte oder entfallene. Eine Schwelle setzt der Monitor nicht, denn einen Maßstab
         eines offiziellen Gremiums dafür kennt er nicht; die Zahlen stehen in
         jeder Zeile. Der Rechts-, Legislativ- und Wissenschaftliche Dienst des
         Parlaments nennt kurze Anträge, die erst im Ausschuss ihren Inhalt

@@ -2,7 +2,7 @@
  * The words for what became of an Initiativantrag's text after it was moved
  * (18.12.2026, maintainer's decision; the fact and its file:
  * `shared/utils/antragAfterMoving.ts`, the rule: `docs/decisions/lists.md`,
- * „Nach der Einbringung").
+ * „Gesetzestext seit der Einbringung").
  *
  * In the comparison's own words: its pills („neu", „geändert",
  * „redaktionell", „entfallen", `badgeLabels`) and its noun for a unit
@@ -24,20 +24,20 @@ import { periodsSpanDe } from './periodSpan'
 
 export const AFTER_MOVING_DE = {
   /** The row's lead, and the select's question. */
-  lead: 'Nach der Einbringung',
-  label: 'Text nach der Einbringung',
+  lead: 'Gesetzestext seit der Einbringung',
+  label: 'Gesetzestext seit der Einbringung',
   /** The select's own texts, each saying its question (`FACETS_DE.begutachtung.select`'s grammar). */
   select: {
-    '': 'Text nach der Einbringung: alle',
-    neu: 'Text nach der Einbringung: mit neuen Bestimmungen',
-    geaendert: 'Text nach der Einbringung: geändert, nichts neu',
-    unveraendert: 'Text nach der Einbringung: unverändert',
+    '': 'Gesetzestext seit der Einbringung: alle',
+    neu: 'Gesetzestext seit der Einbringung: mit neuen Bestimmungen',
+    geaendert: 'Gesetzestext seit der Einbringung: nur geändert',
+    unveraendert: 'Gesetzestext seit der Einbringung: unverändert',
   } satisfies Record<AfterMovingFilter, string>,
   /** The value named as a chip or in running text. */
   chip: {
-    neu: 'Nach der Einbringung: neue Bestimmungen',
-    geaendert: 'Nach der Einbringung: geändert, nichts neu',
-    unveraendert: 'Nach der Einbringung: unverändert',
+    neu: 'Gesetzestext seit der Einbringung: mit neuen Bestimmungen',
+    geaendert: 'Gesetzestext seit der Einbringung: nur geändert',
+    unveraendert: 'Gesetzestext seit der Einbringung: unverändert',
   } satisfies Record<Exclude<AfterMovingFilter, ''>, string>,
 } as const
 
@@ -55,9 +55,9 @@ function insertedDe(f: Extract<AfterMoving, { kind: 'compared' }>): string {
 }
 
 /**
- * The row's line: „Nach der Einbringung: 3 → 123 Änderungsanweisungen; 121
+ * The row's line: „Gesetzestext seit der Einbringung: 3 → 123 Änderungsanweisungen; 121
  * neu (120 im Ausschuss, 1 im Nationalrat), 2 geändert, 1 entfallen" — or
- * „Nach der Einbringung unverändert: 4 Änderungsanweisungen". Null where
+ * „Gesetzestext seit der Einbringung unverändert: 4 Änderungsanweisungen". Null where
  * the fact is no comparison: with no later text the row says nothing about
  * the text (`framing.md`, „Text unverändert beschlossen" needs a text list),
  * and a gap is counted once for the list (`afterMovingGapNotes`).
@@ -98,18 +98,18 @@ export function afterMovingGapNotes(
   const decided = a.items.filter((r) => r.state === 'decided' || r.state === 'promulgated')
   if (!decided.length) return []
   if (!a.afterMovingMeasured) {
-    return [gapDe('outOfScope', `was nach der Einbringung am Text der Initiativanträge der ${a.gp}. GP geändert wurde. Gezählt ist das für ${AFTER_MOVING_PERIODS_DE}; die Seite jedes Antrags vergleicht die Texte.`)]
+    return [gapDe('outOfScope', `was seit der Einbringung am Gesetzestext der Initiativanträge der ${a.gp}. GP geändert wurde. Gezählt ist das für ${AFTER_MOVING_PERIODS_DE}; die Seite jedes Antrags vergleicht die Texte.`)]
   }
   const notes: string[] = []
   const late = decided.filter((r) => r.afterMoving === null).length
-  if (late) notes.push(gapDe('outOfScope', `bei ${countLabelDe(late, 'beschlossenen Initiativantrag', 'beschlossenen Initiativanträgen')}, was nach der Einbringung am Text geändert wurde: gezählt ist bis zum ${formatDateDe(a.afterMovingMeasured)}. Die Seite jedes Antrags vergleicht die Texte.`))
+  if (late) notes.push(gapDe('outOfScope', `bei ${countLabelDe(late, 'beschlossenen Initiativantrag', 'beschlossenen Initiativanträgen')}, was seit der Einbringung am Gesetzestext geändert wurde: gezählt ist bis zum ${formatDateDe(a.afterMovingMeasured)}. Die Seite jedes Antrags vergleicht die Texte.`))
   const byKind = new Map<GapKind, number>()
   for (const r of decided) {
     if (r.afterMoving?.kind !== 'gap') continue
     const kind = splitGap(r.afterMoving.reason)?.kind ?? 'unreadable'
     byKind.set(kind, (byKind.get(kind) ?? 0) + 1)
   }
-  for (const [kind, n] of byKind) notes.push(gapDe(kind, `bei ${countLabelDe(n, 'beschlossenen Initiativantrag', 'beschlossenen Initiativanträgen')} der Vergleich nach der Einbringung. Die Seite jedes Antrags nennt den Grund.`))
+  for (const [kind, n] of byKind) notes.push(gapDe(kind, `bei ${countLabelDe(n, 'beschlossenen Initiativantrag', 'beschlossenen Initiativanträgen')} der Vergleich des Gesetzestexts seit der Einbringung. Die Seite jedes Antrags nennt den Grund.`))
   return notes
 }
 
