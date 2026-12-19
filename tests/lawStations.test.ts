@@ -16,6 +16,7 @@ import {
   lawStationOf,
   lawStationPairQuestion,
   meTextTitleRank,
+  unlistedSubjectDe,
 } from '../shared/utils/lawStations'
 
 /**
@@ -208,7 +209,12 @@ describe('missingStationReason', () => {
     expect(missingStationReason('bgbl', true, null, null, false, null, 'diesem Antrag')).toBe(MISSING_STATION_REASON.bgbl)
     expect(textVersionsListed({ statements: { documents: null } })).toBe(false)
     expect(textVersionsListed({})).toBe(false)
+    expect(textVersionsListed({ statements: { documents: [] } })).toBe(true)
     expect(textVersionsListed({ statements: { documents: [{ title: 'Gesetzestext (Arbeitsdokument ParlDion)', documents: [] }] } })).toBe(true)
+    // Only the measured kinds; the others keep the plain sentence.
+    expect(unlistedSubjectDe('initiativantrag')).toBe('diesem Antrag')
+    expect(unlistedSubjectDe('regierungsvorlage')).toBe('dieser Regierungsvorlage')
+    for (const kind of ['ausschussantrag', 'bundesratsantrag', 'staatsvertrag'] as const) expect(unlistedSubjectDe(kind)).toBeNull()
   })
 
   it('leaves every other station as the table has it', () => {

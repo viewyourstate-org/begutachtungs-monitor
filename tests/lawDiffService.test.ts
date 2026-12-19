@@ -260,10 +260,12 @@ describe('one text parses into no § (19.11.2026)', () => {
  */
 describe('an Antrag whose record lists no versions of its text', () => {
   const ANTRAG_HTML = 'https://www.parlament.gv.at/dokument/XXVII/A/7/antrag.html'
-  const antragRecord = (statements: unknown) => ({
+  const antragRecord = (statements: unknown, promulgated = true) => ({
     content: {
       documents: [{ title: 'Gesetzestext (Arbeitsdokument ParlDion)', documents: [{ link: ANTRAG_HTML, type: 'HTML' }] }],
+      doktyp: 'A',
       statements,
+      ...(promulgated ? { status: { bgbllinks: [{ title: 'BGBl. I Nr. 5/2026', link: BGBL_PAGE }] } } : {}),
     },
   })
   const UNLISTED = 'Nicht veröffentlicht: Die Fassungen des Gesetzestexts nach Ausschuss und Nationalrat führt das Parlament zu diesem Antrag nicht. Ob der Ausschuss den Text geändert hat, steht in seinem Bericht.'
@@ -273,6 +275,12 @@ describe('an Antrag whose record lists no versions of its text', () => {
     const root = { gp: 'XXVII', ityp: 'A' as const, inr: 7 }
     expect((await getRootLawDiff(root, 'antrag', 'ausschuss')).unavailableReason).toBe(UNLISTED)
     expect((await getRootLawDiff(root, 'antrag', 'plenum')).unavailableReason).toBe(UNLISTED)
+  })
+
+  it('says nothing of the list before the law is promulgated', async () => {
+    rv = antragRecord(null, false) as never
+    const reason = (await getRootLawDiff({ gp: 'XXVII', ityp: 'A', inr: 9 }, 'antrag', 'ausschuss')).unavailableReason
+    expect(reason).toBe('Der Ausschuss hat keine geänderte Fassung des Gesetzestexts veröffentlicht.')
   })
 
   it('keeps the plain sentence where the list is there and names no committee\'s text', async () => {

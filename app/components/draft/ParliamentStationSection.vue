@@ -89,6 +89,14 @@ const standFacts = computed<Fact[]>(() => [
   ...(props.enactment.rvRecordUnread ? [{ key: 'verlauf', title: 'Verlauf' }] : []),
 ])
 
+/* The gap where the record lists no versions, after the Nationalrat's
+ * Beschluss only: before it, a list not yet there says nothing. */
+const unlistedNote = computed(() => {
+  if (!props.versionsUnlisted) return null
+  const outcome = parliamentOutcome(props.draft)
+  return outcome === 'decided' || outcome === 'amended' ? unlistedVersionsDe(props.versionsUnlisted) : null
+})
+
 /* One sub-section per step that happened and has something to say
  * (08.12.2026, maintainer; `parliamentParts`): „Erste Lesung", „Im
  * Ausschuss", „Im Nationalrat", „Im Bundesrat". Each in one order: its
@@ -96,14 +104,6 @@ const standFacts = computed<Fact[]>(() => [
  * it changed, its articles. The articles placed at no step close the record
  * under „Weitere Meldungen". An item not debated yet has no debate and no
  * sentence about it: no gap. */
-/* The gap where the record lists no versions, after the Nationalrat's
- * Beschluss only: before it, a list not yet there says nothing. */
-const unlistedNote = computed(() => {
-  if (!props.versionsUnlisted) return null
-  const outcome = parliamentOutcome(props.draft)
-  return outcome === 'decided' || outcome === 'amended' || outcome === 'unchanged' ? unlistedVersionsDe(props.versionsUnlisted) : null
-})
-
 const view = computed(() => parliamentParts(props.enactment, {
   parliamentTexts: props.parliamentTexts,
   showDiff: props.showDiff,

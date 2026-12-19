@@ -190,10 +190,13 @@ const noComparison = computed(() => NO_COMPARISON_DE[itemKind.value] ?? null)
  * „Gesetzesantrag des Bundesrates" —, where its station's („Regierungsvorlage")
  * would be false (`firstTextNameOf`). */
 const firstText = computed(() => firstTextNameOf({ itemKind: itemKind.value, variant: data.value?.variant }))
-/* The record lists no versions of the text (19.12.2026): „Im Parlament"
- * names the gap (`versionsUnlisted`); an older payload without the field
- * counts as listed. */
-const versionsUnlisted = computed(() => (data.value?.textVersionsListed === false ? unlistedSubjectDe(ityp.value, firstText.value) : null))
+/* The record lists no versions of the text (`enactment.amendedIn` null,
+ * read, 19.12.2026): „Im Parlament" names the gap where a committee report
+ * exists to point to (`versionsUnlisted`), for the measured kinds. */
+const versionsUnlisted = computed(() => {
+  const e = data.value?.enactment
+  return e && e.amendedIn === null && !e.rvRecordUnread && e.committeeReport ? unlistedSubjectDe(data.value?.itemKind) : null
+})
 
 const kindWord = computed(() => kindCopy.value.word)
 

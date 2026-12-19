@@ -1012,7 +1012,9 @@ const PARLIAMENT_LAW_STATIONS: readonly LawStationId[] = ['ausschuss', 'plenum']
  * hat keine geänderte Fassung … veröffentlicht" stood there as a fact.
  */
 export function textVersionsListed(content: { statements?: { documents?: RawDocumentGroup[] | null } | null }): boolean {
-  return (content.statements?.documents?.length ?? 0) > 0
+  // The same reading as `amendedStationsOf` (null: no list), so the
+  // comparison and the page's `enactment.amendedIn` never disagree.
+  return Array.isArray(content.statements?.documents)
 }
 
 /**

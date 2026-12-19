@@ -509,7 +509,14 @@ export function unlistedVersionsDe(subject: string): string {
   return gapDe('notPublished', `Die Fassungen des Gesetzestexts nach Ausschuss und Nationalrat führt das Parlament zu ${subject} nicht. Ob der Ausschuss den Text geändert hat, steht in seinem Bericht.`)
 }
 
-/** The item as that sentence names it: „diesem Antrag", „diesem Ausschussantrag", „dieser Regierungsvorlage". */
-export function unlistedSubjectDe(ityp: 'I' | 'A', first: Pick<FirstTextName, 'label'> | null): string {
-  return ityp === 'A' ? 'diesem Antrag' : first ? `diesem ${first.label}` : 'dieser Regierungsvorlage'
+/**
+ * The item as that sentence names it, for the kinds it was measured on:
+ * an Initiativantrag (408 of 903 GP-XXVII records without the list) and a
+ * Regierungsvorlage (306 of GP XXVII, 14.11.2026). Null for every other
+ * kind (branch review, 19.12.2026): a committee's motion has no committee
+ * after it, a treaty's text is not changed, a Bundesrat motion is not
+ * measured — they keep the plain sentence.
+ */
+export function unlistedSubjectDe(kind: ProcedureItemKind | null | undefined): string | null {
+  return kind === 'initiativantrag' ? 'diesem Antrag' : kind === 'regierungsvorlage' ? 'dieser Regierungsvorlage' : null
 }

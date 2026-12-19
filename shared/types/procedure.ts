@@ -153,13 +153,6 @@ export interface VorlageDetail {
   documents: DraftDocument[]
   /** Parliament's later versions — Ausschuss- and Plenarfassung. */
   textEvolution: DraftDocument[]
-  /**
-   * Whether the item's record lists the versions of its text at all
-   * (`textVersionsListed`, 19.12.2026): false on 408 of 903 GP-XXVII
-   * Anträge, where „Im Parlament" says the source's gap
-   * (`unlistedVersionsDe`). Absent in an older payload: read as listed.
-   */
-  textVersionsListed?: boolean
   /** The procedure from the item's own record, read as a Vorlage's is
    *  (`enactmentOfItem`); `rvCitation`/`rvUrl` name the item itself. */
   enactment: EnactmentInfo
