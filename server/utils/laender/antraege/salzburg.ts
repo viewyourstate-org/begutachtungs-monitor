@@ -358,18 +358,19 @@ async function readPeriod(fetch: AntragFetch, form: LpiForm, period: number, can
 
 export const sbgAntragReader: LandAntragReader = {
   land: 'sbg',
-  async read(fetch, span) {
+  floor: 16,
+  // The service asks one period at a time (the calendar's number is the
+  // LPI's `periode`), so no walk through the form's periods is needed.
+  async read(fetch, period) {
     const form = parseLpiForm(await fetch.text(SBG_LPI_FORM))
-    const out: LandAntragRead[] = []
-    for (const period of form.periods) {
-      const candidates = await listAll(fetch, form, { periode: period, titel: SBG_TITLE_FILTER })
-      const earliest = candidates.reduce<string | null>((min, r) => (min === null || r.date < min ? r.date : min), null)
-      // A period that begins after the span holds none of its motions.
-      if (!(span.to && earliest && earliest > span.to)) out.push(...(await readPeriod(fetch, form, period, candidates)))
-      // The span reaches no further back than this period's first motion.
-      if (earliest && earliest <= span.from) break
-    }
-    return out
+    if (!form.periods.includes(period.id)) throw new LandSourceError('sbg', `LPI: Suchformular ohne die ${period.id}. Gesetzgebungsperiode`)
+    const candidates = await listAll(fetch, form, { periode: period.id, titel: SBG_TITLE_FILTER })
+    return { items: await readPeriod(fetch, form, period.id, candidates), completeFrom: null }
+  },
+  /* „17-4-335": the period leads, then session and number. */
+  periodsOfId(id) {
+    const m = /^(\d+)-\d+-\d+$/.exec(id)
+    return m ? [Number(m[1])] : []
   },
   idOfRoute(route) {
     return sbgIdOfRoute(route)

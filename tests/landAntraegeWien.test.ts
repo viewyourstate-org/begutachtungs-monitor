@@ -8,7 +8,6 @@ import {
   parseInfodatOptions,
   parseInfodatResults,
   parseWienVorgang,
-  periodsOverlapping,
   erledigungLabel,
   stateOfErledigung,
   wAntragReader,
@@ -44,7 +43,7 @@ function fixtureFetch(override: (url: string) => string | null = () => null): An
 }
 
 /** Period 22 only: period 21 closed on 2025-06-10. */
-const SPAN_22 = { from: '2025-06-11', to: null }
+const SPAN_22 = { id: 22, from: '2025-06-10', to: null }
 
 describe('Wien: Infodat\'s form and lists', () => {
   it('reads the Landtag\'s periods and the Vorgangstypen from the form, not from code', () => {
@@ -53,9 +52,6 @@ describe('Wien: Infodat\'s form and lists', () => {
     expect(o.periods[1]).toEqual({ number: 21, start: '2020-11-24', end: '2025-06-10' })
     expect(o.types.get('Initiativantrag')).toBe(1516)
     expect(o.types.get('Gesetzesentwurf (Erläuterungen und LGBl)')).toBe(1506)
-    expect(periodsOverlapping(o.periods, SPAN_22).map((p) => p.number)).toEqual([22])
-    expect(periodsOverlapping(o.periods, { from: '2024-10-24', to: null }).map((p) => p.number)).toEqual([22, 21])
-    expect(periodsOverlapping(o.periods, { from: '2019-10-23', to: '2024-10-23' }).map((p) => p.number)).toEqual([21, 20])
   })
 
   it('reads a result page\'s rows and its stated count from the page\'s payload', () => {
@@ -138,9 +134,14 @@ describe('Wien: what became of a motion', () => {
 })
 
 describe('Wien: the reader over period 22', () => {
+  it('follows from period 21, and a motion\'s id names no period', () => {
+    expect(wAntragReader.floor).toBe(21)
+    expect(wAntragReader.periodsOfId!('202279')).toBeNull()
+  })
+
   it('reads every Initiativantrag with its outcome, at one page per motion', async () => {
     const fetch = fixtureFetch()
-    const rows = await wAntragReader.read(fetch, SPAN_22)
+    const rows = (await wAntragReader.read(fetch, SPAN_22)).items
     // suche + 2 + 2 list pages + 23 motions.
     expect(fetch.asked).toHaveLength(28)
     expect(rows).toHaveLength(23)
@@ -171,7 +172,7 @@ describe('Wien: the reader over period 22', () => {
   })
 
   it('lets no deputy\'s name reach any field', async () => {
-    const rows = await wAntragReader.read(fixtureFetch(), SPAN_22)
+    const rows = (await wAntragReader.read(fixtureFetch(), SPAN_22)).items
     const out = JSON.stringify(rows)
     const names = new Set<string>()
     for (const file of readdirSync(DIR).filter((f) => f.startsWith('ergdt-'))) {

@@ -4,7 +4,7 @@
  * through the REST interface the monitor reads the Begutachtungen through
  * (`../steiermark.ts`), at its pace.
  *
- * WHAT IS READ, per Landtag period the span overlaps (`STMK_PERIODS`: XIX.,
+ * WHAT IS READ, per Landtag period the service asks for (`STMK_PERIODS`: XIX.,
  * XVIII., XVII. GP):
  * - the search with `type` SELBSTAENDIGER_ANTRAG, whole (no `pageSize`, as
  *   for the Begutachtungen): per row `uuid`, `subject`, `ez`, `oz`, the first
@@ -69,6 +69,7 @@
  * Pure over its fetch (`./common.ts`); free of Nitro globals.
  */
 import type { LandAntragState, LandLawRoute } from '#shared/types'
+import { romanToInt } from '#shared/utils/gp'
 import { LAND_PERIODS, type LandPeriod, type LandPeriodCalendars } from '#shared/utils/periodCalendar'
 import { landDate } from '../draftKind'
 import { LandEntryError, LandSourceError } from '../gate'
@@ -273,22 +274,9 @@ export function stmkAntragOf(row: StmkAntragRow, detail: StmkAntragDetail, steps
 
 /* ------------------------------ periods ------------------------------ */
 
-const ROMAN: Record<string, number> = { XVII: 17, XVIII: 18, XIX: 19 }
-
-/** A period read (`STMK_PERIODS`) with its days from the Landtag calendar; null where the calendar lacks it. */
-function windowOf(period: StmkPeriod, calendars: LandPeriodCalendars): { start: string; end: string | null } | null {
-  const all = calendars.stmk ?? []
-  const i = all.findIndex((p) => p.id === ROMAN[period.gp])
-  if (i < 0) return null
-  return { start: all[i]!.start, end: all[i + 1]?.start ?? null }
-}
-
-/** The periods read whose days overlap the span. */
-export function stmkPeriodsOverlapping(span: { from: string; to: string | null }, calendars: LandPeriodCalendars = LAND_PERIODS): StmkPeriod[] {
-  return STMK_PERIODS.filter((p) => {
-    const w = windowOf(p, calendars)
-    return w !== null && (span.to === null || w.start <= span.to) && (w.end === null || w.end > span.from)
-  })
+/** A PALLAST period (`STMK_PERIODS`) by the calendar's number (`LAND_PERIODS.stmk`); undefined where PALLAST has none. */
+export function stmkPeriodOf(id: number): StmkPeriod | undefined {
+  return STMK_PERIODS.find((p) => romanToInt(p.gp) === id)
 }
 
 /** The Landtag period a day falls in; null before the calendar. */
@@ -325,7 +313,7 @@ export function stmkIdOfRoute(route: LandLawRoute, law: { decidedAt: string; dat
     const p = periodAt(law.date, calendars)
     if (p && (Date.parse(law.date) - Date.parse(p.start)) / DAY_MS > STMK_KUNDMACHUNG_MARGIN_DAYS) landPeriod = p
   }
-  const period = landPeriod ? STMK_PERIODS.find((p) => ROMAN[p.gp] === landPeriod.id) : undefined
+  const period = landPeriod ? stmkPeriodOf(landPeriod.id) : undefined
   return period ? stmkAntragId(period, Number(m[1]), Number(m[2])) : null
 }
 
@@ -340,7 +328,7 @@ async function jsonOf(fetch: AntragFetch, url: string, body?: unknown): Promise<
   }
 }
 
-/** One period's motions that carry a draft law. */
+/** One period's motions that carry a draft law; `from` is the period's first day. */
 async function readPeriod(fetch: AntragFetch, period: StmkPeriod, from: string): Promise<LandAntragRead[]> {
   const rows = parseStmkAntragRows(await jsonOf(fetch, stmkSearchUrl(period), stmkAntragSearchBody(STMK_ANTRAG_TYPE)), period)
   // Only the current period's pending motions can be told open or reported from these (`stmkAntragStateOf`).
@@ -353,10 +341,10 @@ async function readPeriod(fetch: AntragFetch, period: StmkPeriod, from: string):
   const known = new Set(rows.flatMap((r) => (r.fraction ? [r.fraction] : [])))
   const out: LandAntragRead[] = []
   // One at a time: at PALLAST's pace a second request in flight only waits.
-  // The search answers newest first (`TS_SUBMIT`, reversed), so the first
-  // motion brought in before the span ends the read (19.12.2026): a span
-  // that touches a closed period's end no longer opens that period's every
-  // candidate, some 120 requests at PALLAST's pace for the XVIII.
+  // The search answers newest first (`TS_SUBMIT`, reversed), so a motion
+  // dated before the period's first day would end the read; the service
+  // asks for whole periods and caches each (`antraegeService.ts`), so the
+  // XVIII.'s some 120 candidates are opened once a week, not per span.
   for (const row of rows.filter((r) => isStmkLawCandidate(r.title))) {
     const detail = parseStmkAntrag(await jsonOf(fetch, stmkDetailUrl(row.ref, period)), row, known)
     if (detail.date && detail.date < from) break
@@ -367,10 +355,16 @@ async function readPeriod(fetch: AntragFetch, period: StmkPeriod, from: string):
 
 export const stmkAntragReader: LandAntragReader = {
   land: 'stmk',
-  async read(fetch, span) {
-    const out: LandAntragRead[] = []
-    for (const period of stmkPeriodsOverlapping(span)) out.push(...(await readPeriod(fetch, period, span.from)))
-    return out
+  floor: 17,
+  async read(fetch, period) {
+    const p = stmkPeriodOf(period.id)
+    if (!p) throw new LandSourceError('stmk', `PALLAST führt die ${period.id}. Gesetzgebungsperiode nicht`)
+    return { items: await readPeriod(fetch, p, period.from), completeFrom: null }
+  },
+  /* „xix-1784-1": the period's numeral leads. */
+  periodsOfId(id) {
+    const n = romanToInt(/^([ivxl]+)-/.exec(id)?.[1]?.toUpperCase() ?? '')
+    return n === null ? [] : [n]
   },
   idOfRoute: (route, law) => stmkIdOfRoute(route, law),
 }

@@ -59,12 +59,13 @@
  * Deliberately free of Nitro globals.
  */
 import type { LandAntragState, LandLawRoute, LandProcedureStep } from '#shared/types'
+import { romanToInt } from '#shared/utils/gp'
 import { safeExternalUrl } from '#shared/utils/safeExternalUrl'
 import { decodeEntities, stripHtmlToText } from '../../parliament/htmlText'
 import { landDate } from '../draftKind'
 import { LandEntryError, LandSourceError } from '../gate'
 import { ooeBeilagePdf, ooeLandtagOf, parseOoeDetail } from '../oberoesterreich'
-import { antragIdOf, isLawMotionTitle, isoDay, type AntragFetch, type LandAntragRead, type LandAntragReader } from './common'
+import { antragIdOf, antragPeriodsOfYear, isLawMotionTitle, isoDay, type AntragFetch, type LandAntragRead, type LandAntragReader } from './common'
 
 const LIS = 'https://www2.land-oberoesterreich.gv.at/internetltgbeilagen/'
 const LIS_HOST = new URL(LIS).host
@@ -336,23 +337,19 @@ export function ooeRecordState(steps: readonly LandProcedureStep[]): OoeAntragSt
   }
 }
 
-function overlaps(p: OoePeriod, span: { from: string; to: string | null }): boolean {
-  return (span.to === null || p.from <= span.to) && (p.to === null || p.to >= span.from)
-}
-
 export const ooeAntragReader: LandAntragReader = {
   land: 'ooe',
+  floor: 29,
 
-  async read(fetch: AntragFetch, span) {
+  async read(fetch: AntragFetch, asked) {
     // The start page opens the session, and opens it anew after a motion's page ended the search.
-    const periods = parseOoeLisStart(await fetch.text(OOE_LIS_START)).filter((p) => overlaps(p, span))
+    const period = parseOoeLisStart(await fetch.text(OOE_LIS_START)).find((p) => romanToInt(p.gp) === asked.id)
+    if (!period) throw new LandSourceError('ooe', `Landtagsmaterialien ohne die ${asked.id}. Gesetzgebungsperiode`)
     const rows: (OoeListRow & { period: OoePeriod; title: string })[] = []
-    for (const period of periods) {
-      for (const year of period.years) {
-        for (const row of parseOoeAntragList(await fetch.text(ooeAntragListUrl(period.gp, year)), { gp: period.gp, year })) {
-          const title = ooeLawTitle(row.subject)
-          if (title) rows.push({ ...row, period, title })
-        }
+    for (const year of period.years) {
+      for (const row of parseOoeAntragList(await fetch.text(ooeAntragListUrl(period.gp, year)), { gp: period.gp, year })) {
+        const title = ooeLawTitle(row.subject)
+        if (title) rows.push({ ...row, period, title })
       }
     }
     // Only after every list: a motion's page ends the search in this session.
@@ -394,7 +391,13 @@ export const ooeAntragReader: LandAntragReader = {
         decidedTextUrl: null,
       })
     }
-    return out
+    return { items: out, completeFrom: null }
+  },
+
+  /* „986-2024": number and Beilagenjahr; the year places it in one period, or two in a year of elections. */
+  periodsOfId(id) {
+    const year = /^\d+-(\d{4})$/.exec(id)?.[1]
+    return year ? antragPeriodsOfYear('ooe', Number(year)) : []
   },
 
   /**

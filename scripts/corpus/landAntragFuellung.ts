@@ -223,6 +223,7 @@ const { sbgAntragReader } = await import('../../server/utils/laender/antraege/sa
 const { stmkAntragReader } = await import('../../server/utils/laender/antraege/steiermark')
 const { vbgAntragReader } = await import('../../server/utils/laender/antraege/vorarlberg')
 const { wAntragReader } = await import('../../server/utils/laender/antraege/wien')
+const { antragPeriodsIn } = await import('../../server/utils/laender/antraege/common')
 const { LandSession } = await import('../../server/utils/laender/session')
 const { lawAsDraftDetail } = await import('../../server/utils/laender/landLawsService')
 const { textSources } = await import('../../server/utils/laender/texts/stations')
@@ -462,7 +463,9 @@ async function runLand(land: ReadLand): Promise<LandRun> {
   log(`${land}: Register lesen …`)
   reading.set(land, 0)
   try {
-    r.motions = await READERS[land].read(fetchFor(land), { from: von, to: null })
+    // The reader reads whole Landtag periods, those of its calendar from `von` on, as the server asks them.
+    r.motions = []
+    for (const period of antragPeriodsIn(land, READERS[land].floor, { from: von, to: null }).periods) r.motions.push(...(await READERS[land].read(fetchFor(land), period)).items)
   } catch (err) {
     r.error = `${(err as Error)?.name ?? 'Error'}: ${errText(err)}`
     log(`${land}: Register nicht gelesen — ${r.error}`)

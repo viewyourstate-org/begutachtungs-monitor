@@ -868,10 +868,15 @@ export interface LandAntrag {
   lgbl: { number: number; year: number } | null
 }
 
-/** One Land's motions, or why there are none (`LandSourceState`'s words). */
+/**
+ * One Land's motions, or why there are none (`LandSourceState`'s words).
+ * `pending`: the register's read did not answer within the list's budget
+ * and goes on filling the cache, so a later request finds it; `unavailable`
+ * is a read that failed.
+ */
 export interface LandAntraegeSource {
   land: LandCode
-  state: 'ok' | 'unavailable' | 'unreadable' | 'notFollowed'
+  state: 'ok' | 'pending' | 'unavailable' | 'unreadable' | 'notFollowed'
   items: LandAntrag[]
 }
 

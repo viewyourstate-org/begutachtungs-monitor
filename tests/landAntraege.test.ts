@@ -55,7 +55,8 @@ const OPEN = motion('1784-1')
 const PROMULGATED = motion('1409-1', { state: 'promulgated', stateLabel: 'kundgemacht', stateDate: '2026-06-30', clubs: ['FPÖ', 'ÖVP'] })
 const STUB: LandAntragReader = {
   land: 'stmk',
-  read: async () => [OPEN, PROMULGATED],
+  floor: 19,
+  read: async () => ({ items: [OPEN, PROMULGATED], completeFrom: null }),
   idOfRoute: (route: LandLawRoute) => (route.number === 'EZ 1409/1' ? '1409-1' : null),
 }
 const LAW_57: JoinLaw = { year: 2026, number: 57, route: { kind: 'antrag', number: 'EZ 1409/1', url: null }, decidedAt: '2026-06-10', date: '2026-06-30' }
@@ -79,7 +80,7 @@ const landLaw = (number: number, over: Partial<LandLaw> = {}): LandLaw => ({
 
 describe('joinMotionsToLaws — a motion and the law it became, on the server', () => {
   it('ties by the route RIS names, through the reader, and by the register\'s Landesgesetzblatt', async () => {
-    const motions = await STUB.read({ text: async () => '' }, { from: '2025-01-01', to: null })
+    const { items: motions } = await STUB.read({ text: async () => '' }, { id: 19, from: '2024-12-18', to: null })
     expect(joinMotionsToLaws(STUB, motions, [LAW_57, LAW_58], null)).toEqual({ '1409-1': { law: { year: 2026, number: 57 }, draftId: null } })
     const named = motion('9', { lgbl: { number: 58, year: 2026 } })
     expect(joinMotionsToLaws(STUB, [named], [LAW_58], null)['9']?.law).toEqual({ year: 2026, number: 58 })
@@ -202,8 +203,26 @@ describe('what the list says of the motions', () => {
       'Nicht lesbar: Initiativanträge im Landtag Vorarlberg.',
     ])
     expect(landAntraegeGapNotesDe({ sbg: 'ok' })).toEqual([])
-    expect(landAntraegeGapNotesDe({ bgld: 'notFollowed' }, { bgld: 'die Anträge im Landtag vor der XXII. Gesetzgebungsperiode' }))
-      .toEqual(['Nicht im Monitor: die Anträge im Landtag vor der XXII. Gesetzgebungsperiode (Burgenland).'])
+  })
+  it('says what an answer does not show of the span, from data, whatever the Land\'s state', () => {
+    const before = { kind: 'beforeFloor' as const, from: '2020-02-17' }
+    expect(landAntraegeGapNotesDe({ bgld: 'notFollowed' }, { bgld: [before] })).toEqual([
+      'Nicht im Monitor: Initiativanträge im Landtag Burgenland, eingebracht vor dem 17.02.2020, dem Beginn der ersten Landtagsperiode, die der Monitor liest.',
+    ])
+    expect(landAntraegeGapNotesDe({ bgld: 'ok', vbg: 'ok' }, { bgld: [{ kind: 'olderForm', from: '2022-02-04' }], vbg: [before] })).toEqual([
+      'Nicht im Monitor: Initiativanträge im Landtag Burgenland, eingebracht vor dem 04.02.2022. Das Register zeigt sie nur in einer älteren Seitenform, die der Monitor nicht liest.',
+      'Nicht im Monitor: Initiativanträge im Landtag Vorarlberg, eingebracht vor dem 17.02.2020, dem Beginn der ersten Landtagsperiode, die der Monitor liest.',
+    ])
+    expect(landAntraegeGapNotesDe({ stmk: 'ok', w: 'ok' }, { stmk: [{ kind: 'joinsUnread' }], w: [{ kind: 'joinsUnread' }] })).toEqual([
+      'Gerade nicht abrufbar: welche Initiativanträge in den Landtagen Steiermark und Wien Gesetz wurden.',
+    ])
+  })
+  it('says a read still on its way in the list\'s words, not as a gap', () => {
+    expect(landAntraegeGapNotesDe({ bgld: 'pending' })).toEqual(['Die Initiativanträge im Landtag Burgenland werden noch geladen.'])
+    expect(landAntraegeGapNotesDe({ bgld: 'pending', w: 'pending', stmk: 'unavailable' })).toEqual([
+      'Gerade nicht abrufbar: Initiativanträge im Landtag Steiermark.',
+      'Die Initiativanträge in den Landtagen Burgenland und Wien werden noch geladen.',
+    ])
   })
   it('says under „Ohne Entwurf" why the motions that are no law are missing, where a Land\'s motions are read', () => {
     expect(landAntragOhneGapDe({ ...ALL_ARTS, begutachtung: 'ohne' }, ['stmk'])).toMatch(/^Nicht im Monitor: ob hinter einem Initiativantrag im Landtag ein Entwurf des Landes stand; unter „Ohne Entwurf“/)

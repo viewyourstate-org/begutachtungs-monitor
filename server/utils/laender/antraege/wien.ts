@@ -54,7 +54,8 @@
  * name never leaves `antragstellerClubs`.
  *
  * COST, cold: 1 (`suche`) + per period ⌈motions/20⌉ + ⌈Gesetzesentwürfe/20⌉
- * list pages + 1 page per motion. Period 22 on 19.12.2026: 1 + 2 + 2 + 23.
+ * list pages (a closed period's Gesetzesentwürfe and the next one's) + 1 page per
+ * motion. Period 22 on 19.12.2026: 1 + 2 + 2 + 23.
  *
  * THE GATE. A page without the form's options or the result payload is not
  * Infodat's (`LandSourceError`); a list whose rows do not reach its stated
@@ -224,11 +225,6 @@ export function parseInfodatOptions(html: string): InfodatOptions {
   }
   periods.sort((a, b) => b.number - a.number)
   return { periods, types }
-}
-
-/** The periods that overlap the span, newest first. */
-export function periodsOverlapping(periods: readonly InfodatPeriod[], span: { from: string; to: string | null }): InfodatPeriod[] {
-  return periods.filter((p) => (span.to === null || p.start <= span.to) && (p.end === null || p.end >= span.from))
 }
 
 /* ------------------------------------------------------------------ *
@@ -534,26 +530,27 @@ export function wienIdOfRoute(route: LandLawRoute): string | null {
 
 export const wAntragReader: LandAntragReader = {
   land: 'w',
-  async read(fetch, span) {
+  floor: 21,
+  async read(fetch, asked) {
     const options = parseInfodatOptions(await fetch.text(`${INFODAT}/suche`))
     const iaType = options.types.get(TYPE_INITIATIVANTRAG)!
     const geType = options.types.get(TYPE_GESETZESENTWURF)!
-    const periods = periodsOverlapping(options.periods, span)
-    const lists: { period: InfodatPeriod; rows: InfodatRow[] }[] = []
+    const period = options.periods.find((p) => p.number === asked.id)
+    if (!period) throw new LandSourceError('w', `Infodat-Suche ohne die ${asked.id}. Wahlperiode`)
+    const rows = (await readList(fetch, period.number, TYPE_INITIATIVANTRAG, iaType)).filter(isWienLawMotion)
+    // The Gesetzesentwurf may stand in the next period, where the law was passed after the change.
+    const next = options.periods.find((p) => p.number === period.number + 1)
     const entwuerfe: InfodatRow[] = []
-    for (const period of periods) {
-      lists.push({ period, rows: (await readList(fetch, period.number, TYPE_INITIATIVANTRAG, iaType)).filter(isWienLawMotion) })
-      entwuerfe.push(...(await readList(fetch, period.number, TYPE_GESETZESENTWURF, geType)))
-    }
+    for (const p of next ? [period, next] : [period]) entwuerfe.push(...(await readList(fetch, p.number, TYPE_GESETZESENTWURF, geType)))
     const outcomes = gesetzesentwurfStates(entwuerfe)
-    const out: LandAntragRead[] = []
-    for (const { period, rows } of lists) {
-      for (const row of rows) {
-        const page = parseWienVorgang(await fetch.text(vorgangUrl(row.id)), row.id)
-        out.push(wienAntragOf(row, page, period, outcomes))
-      }
+    const items: LandAntragRead[] = []
+    for (const row of rows) {
+      const page = parseWienVorgang(await fetch.text(vorgangUrl(row.id)), row.id)
+      items.push(wienAntragOf(row, page, period, outcomes))
     }
-    return out
+    return { items, completeFrom: null }
   },
+  // A `detvid` names no period: a motion's page looks in every period followed.
+  periodsOfId: () => null,
   idOfRoute: (route) => wienIdOfRoute(route),
 }

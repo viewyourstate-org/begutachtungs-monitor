@@ -38,7 +38,9 @@
  * about 38 pages (2.033 Zahlen at 30 rows for some 57 of them) and its law
  * motions' items; some 125 requests, at one per host every few seconds
  * about ten minutes. GP XXII is closed: its list and every item in a final
- * state no longer change.
+ * state no longer change. A period is read whole (the service caches it
+ * per period), GP XXII down to the first item the register shows only in
+ * its old page form (`readPeriod`, `completeFrom`).
  *
  * THE JOIN TO RIS (`idOfRoute`): RIS names Burgenland's route by the
  * motion's Beilage („Initiativantrag: 2755"), which the register shows
@@ -56,26 +58,27 @@
  * link, or an item without a dated step, is an entry that cannot be read.
  *
  * NOT READ: the periods before GP XXII (their views list by Betreff, not
- * read); the Landesgesetzblatt (the register names none).
+ * read; `floor`); GP XXII's items on the old page form; the
+ * Landesgesetzblatt (the register names none).
  */
 import type { LandAntragState, LandLawRoute } from '#shared/types'
 import { safeExternalUrl } from '#shared/utils/safeExternalUrl'
 import { decodeEntities } from '../../parliament/htmlText'
 import { LandEntryError, LandSourceError } from '../gate'
 import { attr, hiddenInputs, pageForms } from '../session'
-import { antragIdOf, clubsOf, htmlText as text, isLawMotionTitle, joinKeyOf, LandAntragNotFollowedError, type AntragFetch, type AntragFetchInit, type LandAntragRead, type LandAntragReader } from './common'
+import { antragIdOf, clubsOf, htmlText as text, isLawMotionTitle, joinKeyOf, type AntragFetch, type AntragFetchInit, type AntragPeriod, type AntragPeriodRead, type LandAntragRead, type LandAntragReader } from './common'
 
 export const BGLD_LANDTAG_ORIGIN = 'https://ltmobil.bgld-landtag.at'
 const BASE = `${BGLD_LANDTAG_ORIGIN}/vorlagen.nsf`
 
 /**
- * The periods the register has a view „nach Zahl" for. The bounds only pick
- * the views a span needs and are generous: from the election day to past the
- * next period's first sitting.
+ * The periods the register has a view „nach Zahl" for, by the calendar's
+ * number (`LAND_PERIODS.bgld`), with the shape of a motion's id in each
+ * („22-2004", „2100-0679").
  */
-export const BGLD_PERIODS: readonly { name: string; view: string; from: string; to: string | null }[] = [
-  { name: 'XXII', view: 'VorlZahl_GPXXII.xsp', from: '2020-01-26', to: '2025-03-31' },
-  { name: 'XXIII', view: 'VorlZahl_GPXXIII.xsp', from: '2025-01-19', to: null },
+export const BGLD_PERIODS: readonly { id: number; name: string; view: string; idRe: RegExp }[] = [
+  { id: 22, name: 'XXII', view: 'VorlZahl_GPXXII.xsp', idRe: /^22-\d{1,4}$/ },
+  { id: 23, name: 'XXIII', view: 'VorlZahl_GPXXIII.xsp', idRe: /^\d{4}-\d{4}$/ },
 ]
 
 /** „22 - 2004" (GP XXII), „2100-0679" (GP XXIII). */
@@ -294,11 +297,19 @@ export interface BgldItem {
  * not the register's item, `LandEntryError` where it is another item's or
  * has no dated step.
  */
+/**
+ * Whether an item's page is the stub that sends the browser on to the
+ * register's old page form (22 - 859 of 2021, 19.12.2026), which this
+ * reader does not read.
+ */
+export function isBgldOldPageForm(html: string): boolean {
+  return /document\.location\.replace\('Vorlage\.xsp\?action=openDocument/.test(html)
+}
+
 export function parseBgldItem(html: string, row: BgldRow, period: string): BgldItem {
   const url = bgldItemUrl(row.unid)
-  // Older items (22 - 859 of 2021) answer with a script that sends the browser on to the register's
-  // old page form, which this reader does not read (19.12.2026): the register's item, our gap.
-  if (/document\.location\.replace\('Vorlage\.xsp\?action=openDocument/.test(html)) throw new LandEntryError('bgld', `Gegenstand ${row.number} nur in der alten Seitenform`)
+  // The register's item, our gap: a period's read stops before it (`readPeriod`).
+  if (isBgldOldPageForm(html)) throw new LandEntryError('bgld', `Gegenstand ${row.number} nur in der alten Seitenform`)
   if (!/<title>BGLD Timeline<\/title>/.test(html)) throw new LandSourceError('bgld', `Seite eines Gegenstands erwartet: ${row.number}`)
   const heading = text(/<h1>([\s\S]*?)<\/h1>/.exec(html)?.[1] ?? '')
   if (heading !== `Vorlage ${row.number}`) throw new LandEntryError('bgld', `Gegenstand ${row.number} zeigt „${heading}"`)
@@ -343,11 +354,6 @@ export function parseBgldItem(html: string, row: BgldRow, period: string): BgldI
   }
 }
 
-/** Whether a period's bounds overlap the span (ISO days, `null` open-ended). */
-function overlaps(p: { from: string; to: string | null }, span: { from: string; to: string | null }): boolean {
-  return (p.to === null || p.to >= span.from) && (span.to === null || p.from <= span.to)
-}
-
 /** One period's view, page by page, each page's motion rows as it is read. */
 export async function* bgldViewPages(fetch: AntragFetch, view: string): AsyncGenerator<BgldRow[]> {
   const first = bgldViewUrl(view)
@@ -373,35 +379,52 @@ export async function readBgldView(fetch: AntragFetch, view: string): Promise<Bg
   return rows
 }
 
+/** The day after an ISO day. */
+function dayAfter(iso: string): string {
+  const d = new Date(`${iso}T12:00:00Z`)
+  d.setUTCDate(d.getUTCDate() + 1)
+  return d.toISOString().slice(0, 10)
+}
+
 /**
- * One period's law motions within the span. The view lists the newest
- * number first, and a number is given on arrival, so the first law motion
- * brought in before the span ends the read, pages and items alike
- * (19.12.2026): GP XXII runs back to 2020, and its items of 2021 and
- * earlier are on the register's old page form (`parseBgldItem`). One
- * brought in after the span's end is read and left out.
+ * One period's law motions, whole, or down to the register's old page
+ * form. The view lists the newest number first, and a number is given on
+ * arrival, so the first item answered by the old form's stub
+ * (`isBgldOldPageForm`; GP XXII's items of 2021 and earlier, 19.12.2026)
+ * ends the read, pages and items alike: what follows is older. The read
+ * then says from which day it is whole (`completeFrom`): the day after the
+ * oldest motion read, since one more of that day may stand behind the
+ * stub. A running period answering the stub before any motion is read
+ * cannot say that, and is an entry not read.
  */
-async function readPeriod(fetch: AntragFetch, p: (typeof BGLD_PERIODS)[number], span: { from: string; to: string | null }): Promise<LandAntragRead[]> {
-  const out: LandAntragRead[] = []
+async function readPeriod(fetch: AntragFetch, p: (typeof BGLD_PERIODS)[number], period: AntragPeriod): Promise<AntragPeriodRead> {
+  const items: LandAntragRead[] = []
   for await (const page of bgldViewPages(fetch, p.view)) {
     for (const row of page) {
       if (bgldLawTitle(row.betreff) === null) continue
-      const { antrag } = parseBgldItem(await fetch.text(bgldItemUrl(row.unid)), row, p.name)
-      if (antrag.date && antrag.date < span.from) return out
-      if (!(span.to && antrag.date > span.to)) out.push(antrag)
+      const html = await fetch.text(bgldItemUrl(row.unid))
+      if (isBgldOldPageForm(html)) {
+        const oldest = items.map((a) => a.date).filter(Boolean).sort()[0] ?? null
+        const after = oldest ?? period.to
+        if (!after) throw new LandEntryError('bgld', `Gegenstand ${row.number} nur in der alten Seitenform`)
+        return { items, completeFrom: dayAfter(after) }
+      }
+      items.push(parseBgldItem(html, row, p.name).antrag)
     }
   }
-  return out
+  return { items, completeFrom: null }
 }
 
 export const bgldAntragReader: LandAntragReader = {
   land: 'bgld',
-  async read(fetch, span) {
-    const periods = BGLD_PERIODS.filter((p) => overlaps(p, span))
-    if (!periods.length) throw new LandAntragNotFollowedError('bgld', `die Anträge im Landtag vor der XXII. Gesetzgebungsperiode`)
-    const out: LandAntragRead[] = []
-    for (const p of periods) out.push(...(await readPeriod(fetch, p, span)))
-    return out
+  floor: 22,
+  async read(fetch, period) {
+    const p = BGLD_PERIODS.find((v) => v.id === period.id)
+    if (!p) throw new LandSourceError('bgld', `keine Ansicht für die ${period.id}. Gesetzgebungsperiode`)
+    return readPeriod(fetch, p, period)
+  },
+  periodsOfId(id) {
+    return BGLD_PERIODS.filter((p) => p.idRe.test(id)).map((p) => p.id)
   },
   /*
    * RIS's number for Burgenland is the motion's Beilage, which no page of

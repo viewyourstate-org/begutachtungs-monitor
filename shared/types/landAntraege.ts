@@ -29,13 +29,30 @@ export interface LandAntraegeListResponse extends LandAntraegeResponse {
   /** Per Land, the motions of `sources` that became a law, by motion id. */
   joins: Partial<Record<LandCode, Record<string, LandAntragJoin>>>
   /**
-   * Per Land whose source is `notFollowed` because its reader does not
-   * follow the span (`LandAntragNotFollowedError`), what is not followed,
-   * as the rest of a „Nicht im Monitor" sentence („die Anträge im Landtag
-   * vor der XXII. Gesetzgebungsperiode").
+   * Per Land, what the answer does not show of the span and why, as data
+   * (`LandAntraegeReason`); the sentences are built in
+   * `shared/utils/landAntraege.ts` (`landAntraegeGapNotesDe`). A Land's
+   * source may be `ok` and still carry one: the span reaches before the
+   * periods the monitor follows.
    */
-  reasons?: Partial<Record<LandCode, string>>
+  reasons?: Partial<Record<LandCode, LandAntraegeReason[]>>
 }
+
+/**
+ * Why a Land's motions of the span are not all shown (19.12.2026):
+ *
+ * - `beforeFloor`: the span reaches before the first Landtag period the
+ *   monitor follows, which begins on `from` (its reader's `floor`);
+ * - `olderForm`: the register shows the motions brought in before `from`
+ *   only in an older page form, which the monitor does not read
+ *   (Burgenland's XXII. period);
+ * - `joinsUnread`: RIS's Landesgesetzblatt index could not be read, so
+ *   which motions became law is not known for this answer.
+ */
+export type LandAntraegeReason =
+  | { kind: 'beforeFloor'; from: string }
+  | { kind: 'olderForm'; from: string }
+  | { kind: 'joinsUnread' }
 
 /** Payload of /api/laender/:land/antrag/:id — a motion's page. */
 export interface LandAntragDetail {
@@ -44,4 +61,6 @@ export interface LandAntragDetail {
   movedTo: string | null
   /** The law it became, where joined (for the facts frame while the page has not moved yet). */
   join: LandAntragJoin | null
+  /** RIS's Landesgesetzblatt index could not be read: whether the motion became law is not known (`join` null). */
+  joinsUnread?: true
 }

@@ -13,7 +13,6 @@ import {
   noeAntragOf,
   noeAntragReader,
   noeIaSearchUrl,
-  noePeriodsOverlapping,
   noeStateOf,
   parseNoeMotionPage,
   parseNoePeriods,
@@ -34,13 +33,11 @@ describe('Niederösterreich: the register\'s search line', () => {
     expect(noeIaSearchUrl(20, 2)).not.toMatch(/tx_parliament|cHash|[?&]id=/)
   })
 
-  it('reads the periods from the form and picks those the span overlaps', () => {
+  it('reads the periods from the form', () => {
     const periods = parseNoePeriods(listPages[0]!)
     expect(periods[0]).toEqual({ gp: 20, label: 'XX. GP', from: '2023-03-23', to: null })
     expect(periods.find((p) => p.gp === 19)).toEqual({ gp: 19, label: 'XIX. GP', from: '2018-03-22', to: '2023-03-23' })
     expect(periods).toHaveLength(20)
-    expect(noePeriodsOverlapping(periods, { from: '2024-01-01', to: null }).map((p) => p.gp)).toEqual([20])
-    expect(noePeriodsOverlapping(periods, { from: '2019-10-24', to: '2024-10-23' }).map((p) => p.gp)).toEqual([19, 20])
   })
 })
 
@@ -155,6 +152,7 @@ describe('Niederösterreich: a motion from its history', () => {
 })
 
 describe('Niederösterreich: the reader', () => {
+  const XX = { id: 20, from: '2023-03-23', to: null }
   /**
    * The list pages are the real ones; a motion without a saved page is
    * answered by 1108's page with its number swapped, so this walks the
@@ -183,7 +181,8 @@ describe('Niederösterreich: the reader', () => {
 
   it('reads one period: its eleven pages and one page per law motion', async () => {
     const fetch = fixtureFetch()
-    const items = await noeAntragReader.read(fetch, { from: '2024-01-01', to: null })
+    const { items, completeFrom } = await noeAntragReader.read(fetch, XX)
+    expect(completeFrom).toBeNull()
     expect(items).toHaveLength(70)
     expect(fetch.urls).toHaveLength(11 + 70)
     expect(new Set(items.map((i) => i.id)).size).toBe(70)
@@ -191,16 +190,19 @@ describe('Niederösterreich: the reader', () => {
     expect(items.find((i) => i.id === 'xx-798')?.state).toBe('promulgated')
   })
 
-  it('a span into the XIX. GP asks that period too', async () => {
+  it('asks the period it is asked for, by the register\'s own number, and places an id by its numeral', async () => {
     const fetch = fixtureFetch()
-    await noeAntragReader.read(fetch, { from: '2022-01-01', to: '2023-12-31' })
-    expect(fetch.urls[0]).toBe(noeIaSearchUrl(20))
-    expect(fetch.urls[1]).toBe(noeIaSearchUrl(19))
+    // The empty page of another period: the form names no XXI., so it is not the register's search for it.
+    await expect(noeAntragReader.read(fetch, { id: 21, from: '2028-03-23', to: null })).rejects.toBeInstanceOf(LandSourceError)
+    expect(fetch.urls).toEqual([noeIaSearchUrl(21)])
+    expect(noeAntragReader.floor).toBe(20)
+    expect(noeAntragReader.periodsOfId!('xx-1108')).toEqual([20])
+    expect(noeAntragReader.periodsOfId!('1108')).toEqual([])
   })
 
   it('throws, never returns an empty list, where the first page is not the list', async () => {
     const fetch: AntragFetch = { text: async () => fixture('erweiterte-suche.html') }
-    await expect(noeAntragReader.read(fetch, { from: '2024-01-01', to: null })).rejects.toBeInstanceOf(LandSourceError)
+    await expect(noeAntragReader.read(fetch, XX)).rejects.toBeInstanceOf(LandSourceError)
   })
 
   it('ties no RIS route to a motion: RIS names none for Niederösterreich', () => {

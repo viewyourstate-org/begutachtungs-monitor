@@ -13,7 +13,6 @@ import {
   stmkAntragStateOf,
   stmkClubsOf,
   stmkIdOfRoute,
-  stmkPeriodsOverlapping,
   stmkProposalCarriesLaw,
   type StmkAntragRow,
   type StmkSteps,
@@ -149,11 +148,14 @@ describe('Steiermark\'s motions: the state', () => {
 })
 
 describe('Steiermark\'s motions: the reader', () => {
-  it('reads the periods the span overlaps', () => {
-    expect(stmkPeriodsOverlapping({ from: '2025-01-01', to: null }).map((p) => p.gp)).toEqual(['XIX'])
-    expect(stmkPeriodsOverlapping({ from: '2024-01-01', to: '2024-12-31' }).map((p) => p.gp)).toEqual(['XIX', 'XVIII'])
-    expect(stmkPeriodsOverlapping({ from: '2010-01-01', to: null }).map((p) => p.gp)).toEqual(['XIX', 'XVIII', 'XVII'])
-    expect(stmkPeriodsOverlapping({ from: '2010-01-01', to: '2015-06-15' })).toEqual([])
+  const P19 = { id: 19, from: '2024-12-18', to: null }
+  it('follows from the XVII. period, refuses one PALLAST has not, and places an id by its numeral', async () => {
+    expect(stmkAntragReader.floor).toBe(17)
+    expect(stmkAntragReader.periodsOfId!('xix-1784-1')).toEqual([19])
+    expect(stmkAntragReader.periodsOfId!('xvii-2822-1')).toEqual([17])
+    expect(stmkAntragReader.periodsOfId!('1784-1')).toEqual([])
+    const none = { text: async () => { throw new Error('asked') } }
+    await expect(stmkAntragReader.read(none, { id: 16, from: '2010-10-21', to: '2015-06-15' })).rejects.toThrow(LandSourceError)
   })
   it('asks the search, the Berichte, the Beschlüsse and each candidate\'s answer, and keeps those that carry a draft law', async () => {
     const all = fixture('suche-antraege-xix-2026-12-19.json') as { uuid: string; ez: number; subject: string }[]
@@ -174,7 +176,8 @@ describe('Steiermark\'s motions: the reader', () => {
         return JSON.stringify(recorded.get(ref))
       },
     }
-    const got = await stmkAntragReader.read(fetch, { from: '2025-01-01', to: null })
+    const { items: got, completeFrom } = await stmkAntragReader.read(fetch, P19)
+    expect(completeFrom).toBeNull()
     expect(asked.slice(0, 3)).toEqual([STMK_ANTRAG_TYPE, 'BERICHT', 'BESCHLUSS'])
     expect(asked).toHaveLength(3 + 5)
     expect(got.map((a) => [a.number, a.state, a.clubs])).toEqual([
@@ -186,7 +189,7 @@ describe('Steiermark\'s motions: the reader', () => {
   })
   it('refuses an answer that is no JSON as not the register\'s', async () => {
     const fetch = { text: async () => '<html>Request Rejected</html>' }
-    await expect(stmkAntragReader.read(fetch, { from: '2025-01-01', to: null })).rejects.toThrow(LandSourceError)
+    await expect(stmkAntragReader.read(fetch, P19)).rejects.toThrow(LandSourceError)
   })
 })
 

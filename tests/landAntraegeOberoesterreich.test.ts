@@ -172,9 +172,11 @@ describe('Oberösterreich: the reader', () => {
     },
   })
 
-  it('reads the law motions of the periods the span overlaps, lists before pages', async () => {
+  const XXIX = { id: 29, from: '2021-10-23', to: null }
+  it('reads the law motions of the period it is asked for, lists before pages', async () => {
     const asked: string[] = []
-    const items = await ooeAntragReader.read(fetchOf(asked), { from: '2022-01-01', to: null })
+    const { items, completeFrom } = await ooeAntragReader.read(fetchOf(asked), XXIX)
+    expect(completeFrom).toBeNull()
     expect(asked[0]).toBe(OOE_LIS_START)
     const firstPage = asked.findIndex((u) => u.includes('Anzeige'))
     expect(asked.slice(1, firstPage).every((u) => u.includes('Suche.jsp'))).toBe(true)
@@ -209,15 +211,20 @@ describe('Oberösterreich: the reader', () => {
     // No deputy: the record's „Einbringer" is never read, and the page names none.
     expect(JSON.stringify(items)).not.toMatch(/LAbg|Klubob|Einbringer/)
   })
-  it('reads nothing of a period the span does not touch, and no list at all for a span before the register', async () => {
+  it('asks no list for a period the form does not offer, and places an id by its year', async () => {
     const asked: string[] = []
-    await expect(ooeAntragReader.read(fetchOf(asked), { from: '1990-01-01', to: '1996-12-31' })).resolves.toEqual([])
+    await expect(ooeAntragReader.read(fetchOf(asked), { id: 31, from: '2033-10-23', to: null })).rejects.toThrow(LandSourceError)
     expect(asked).toEqual([OOE_LIS_START])
+    expect(ooeAntragReader.floor).toBe(29)
+    expect(ooeAntragReader.periodsOfId!('986-2024')).toEqual([29])
+    // A year of elections stands in two periods.
+    expect(ooeAntragReader.periodsOfId!('92-2021')).toEqual([29, 28])
+    expect(ooeAntragReader.periodsOfId!('xix-1-1')).toEqual([])
   })
   it('fails as „nicht abrufbar" when a list is not the list', async () => {
     pages.set(ooeAntragListUrl('XXIX', 2023), fixture('fehlerseite'))
     try {
-      await expect(ooeAntragReader.read(fetchOf([]), { from: '2022-01-01', to: null })).rejects.toThrow(LandSourceError)
+      await expect(ooeAntragReader.read(fetchOf([]), XXIX)).rejects.toThrow(LandSourceError)
     } finally {
       pages.set(ooeAntragListUrl('XXIX', 2023), trimmed(fixture('ia-xxix-2023')))
     }

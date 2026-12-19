@@ -61,14 +61,6 @@ import { antragIdOf, htmlText as text, type AntragFetch, type LandAntragRead, ty
 
 export const NOE_LANDTAG_ORIGIN = 'https://noe-landtag.gv.at'
 
-/**
- * The newest period the reader knows; the first page it asks. Every list
- * page names all periods in its form (`parseNoePeriods`), so a newer one
- * is found there and read too: the number is a starting point, not a
- * limit.
- */
-export const NOE_LATEST_KNOWN_GP = 20
-
 /** The register's search line for the motions of one period, as its own page links: `?q=typ%3AIA%20AND%20gp%3A20&seite=2`. */
 export function noeIaSearchUrl(gp: number, page = 1): string {
   const q = `${NOE_LANDTAG_ORIGIN}/gegenstaende?q=${encodeURIComponent(`typ:IA AND gp:${gp}`)}`
@@ -115,13 +107,6 @@ export function parseNoePeriods(html: string): NoePeriod[] {
     out.push({ gp, label: `${m[4]}. GP`, from, to })
   }
   return out
-}
-
-/** The periods that overlap the span, oldest first. */
-export function noePeriodsOverlapping(periods: readonly NoePeriod[], span: { from: string; to: string | null }): NoePeriod[] {
-  return periods
-    .filter((p) => (span.to === null || p.from <= span.to) && (p.to === null || p.to >= span.from))
-    .sort((a, b) => a.gp - b.gp)
 }
 
 export interface NoeSearchRow {
@@ -363,19 +348,24 @@ async function readPeriodRows(fetch: AntragFetch, gp: number, first?: NoeSearchP
 
 export const noeAntragReader: LandAntragReader = {
   land: 'noe',
-  async read(fetch, span) {
-    const start = parseNoeSearchPage(await fetch.text(noeIaSearchUrl(NOE_LATEST_KNOWN_GP)))
-    if (!start.periods.some((p) => p.gp === NOE_LATEST_KNOWN_GP)) {
+  floor: 20,
+  // The register's period number is the calendar's (`gp:20`); the first
+  // page's form must offer it, or the page is not the register's search.
+  async read(fetch, period) {
+    const start = parseNoeSearchPage(await fetch.text(noeIaSearchUrl(period.id)))
+    if (!start.periods.some((p) => p.gp === period.id)) {
       throw new LandSourceError('noe', 'Auswahl der Gesetzgebungsperioden fehlt')
     }
-    const out: LandAntragRead[] = []
-    for (const period of noePeriodsOverlapping(start.periods, span)) {
-      const rows = await readPeriodRows(fetch, period.gp, period.gp === NOE_LATEST_KNOWN_GP ? start : undefined)
-      for (const row of rows.filter((r) => r.lawDraft)) {
-        out.push(noeAntragOf(row, parseNoeMotionPage(await fetch.text(`${NOE_LANDTAG_ORIGIN}${row.path}`))))
-      }
+    const items: LandAntragRead[] = []
+    for (const row of (await readPeriodRows(fetch, period.id, start)).filter((r) => r.lawDraft)) {
+      items.push(noeAntragOf(row, parseNoeMotionPage(await fetch.text(`${NOE_LANDTAG_ORIGIN}${row.path}`))))
     }
-    return out
+    return { items, completeFrom: null }
+  },
+  /* „xx-1108": the period's numeral leads. */
+  periodsOfId(id) {
+    const n = /^([ivxl]+)-\d+$/.exec(id)?.[1]
+    return n ? [romanValue(n.toUpperCase())] : []
   },
   // RIS names no route for Niederösterreich (`routeOf` returns null): a law
   // reaches its motion only through the `lgbl` the history names.

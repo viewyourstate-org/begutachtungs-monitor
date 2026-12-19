@@ -10,8 +10,8 @@
  *
  * 1. the form (`frmSearch?OpenForm`): its list of Landtag periods, each
  *    label with its dates („32. Landtagsperiode (6. November 2024 -
- *    5. November 2029)"). The periods that overlap the span are read.
- * 2. per period the search the form builds for the type „Selbstständiger
+ *    5. November 2029)"). The one period the service asks for is read.
+ * 2. for that period the search the form builds for the type „Selbstständiger
  *    Antrag", 100 rows a page as the form asks („Insgesamt gefunden: 242
  *    Dokumente"). A row: year, title, type, session, Beilagennummer.
  * 3. per row that carries a draft law, the motion's page
@@ -50,6 +50,7 @@
  * Deliberately free of Nitro globals: the fetch is handed in (`common.ts`).
  */
 import type { LandAntragState, LandLawRoute } from '#shared/types'
+import { LAND_PERIODS, landPeriodWindow, landPeriodsOf, type LandPeriodCalendars } from '#shared/utils/periodCalendar'
 import { safeExternalUrl } from '#shared/utils/safeExternalUrl'
 import { decodeEntities } from '../../parliament/htmlText'
 import { landDate } from '../draftKind'
@@ -122,11 +123,6 @@ export function parseVbgPeriods(html: string): VbgPeriod[] {
   }
   if (!out.length) throw new LandSourceError('vbg', 'Suchformular ohne Landtagsperiode')
   return out
-}
-
-/** The periods that overlap the span (`to` null: open-ended). */
-export function vbgPeriodsOf(periods: readonly VbgPeriod[], span: { from: string; to: string | null }): VbgPeriod[] {
-  return periods.filter((p) => p.to >= span.from && (span.to === null || p.from <= span.to))
 }
 
 /** The search the form builds for one period's motions, newest first, from row `start` on. */
@@ -333,15 +329,14 @@ export function parseVbgEntry(html: string, url: string): LandAntragRead {
 }
 
 /**
- * The periods `idOfRoute` knows, as the form names them (19.12.2026; a test
- * holds them against the saved form). A law decided outside them is not
- * tied: its row and the motion's stand apart, nothing is guessed.
+ * The periods `idOfRoute` knows: the Landtag calendar's (`LAND_PERIODS.vbg`,
+ * a test holds them against the saved form), the running one open-ended. A
+ * law decided outside them is not tied: its row and the motion's stand
+ * apart, nothing is guessed.
  */
-export const VBG_KNOWN_PERIODS: readonly Pick<VbgPeriod, 'number' | 'from' | 'to'>[] = [
-  { number: 32, from: '2024-11-06', to: '2029-11-05' },
-  { number: 31, from: '2019-11-06', to: '2024-11-05' },
-  { number: 30, from: '2014-10-15', to: '2019-11-05' },
-]
+export function vbgKnownPeriods(calendars: LandPeriodCalendars = LAND_PERIODS): { number: number; from: string; to: string | null }[] {
+  return landPeriodsOf('vbg', calendars).map((p) => ({ number: p.id, ...landPeriodWindow('vbg', p.id, calendars)! }))
+}
 
 /**
  * RIS's „Antrag" field („134/2025", `routeOf`) → the motion's id. The
@@ -352,7 +347,7 @@ export const VBG_KNOWN_PERIODS: readonly Pick<VbgPeriod, 'number' | 'from' | 'to
  * lies after the Beschluss (RIS's „139/2024" for a law decided on
  * 15.11.2023, the Landtag's 139/2023), or no known period holds both.
  */
-export function vbgIdOfRoute(route: LandLawRoute, law: { decidedAt: string; date: string }): string | null {
+export function vbgIdOfRoute(route: LandLawRoute, law: { decidedAt: string; date: string }, calendars: LandPeriodCalendars = LAND_PERIODS): string | null {
   if (route.kind !== 'antrag' || !route.number) return null
   const m = /^(\d+)\/(\d{4})$/.exec(route.number.trim())
   if (!m) return null
@@ -362,7 +357,7 @@ export function vbgIdOfRoute(route: LandLawRoute, law: { decidedAt: string; date
   if (!/^\d{4}-\d{2}-\d{2}$/.test(anchor) || year > Number(anchor.slice(0, 4))) return null
   const yearStart = `${year}-01-01`
   // The Kundmachung may follow the Beschluss into the next period: without the Beschluss, only where one period spans the number's year to it.
-  const holding = VBG_KNOWN_PERIODS.filter((p) => p.from <= anchor && anchor <= p.to && (law.decidedAt !== '' || p.from <= yearStart))
+  const holding = vbgKnownPeriods(calendars).filter((p) => p.from <= anchor && (p.to === null || anchor <= p.to) && (law.decidedAt !== '' || p.from <= yearStart))
   if (holding.length !== 1) return null
   const p = holding[0]!
   // The motion came in within the period: its year cannot lie before the period's.
@@ -372,24 +367,29 @@ export function vbgIdOfRoute(route: LandLawRoute, law: { decidedAt: string; date
 
 export const vbgAntragReader: LandAntragReader = {
   land: 'vbg',
-  async read(fetch: AntragFetch, span) {
-    const periods = vbgPeriodsOf(parseVbgPeriods(await fetch.text(VBG_LIS_FORM)), span)
+  floor: 31,
+  async read(fetch: AntragFetch, asked) {
+    const period = parseVbgPeriods(await fetch.text(VBG_LIS_FORM)).find((p) => p.number === asked.id)
+    if (!period) throw new LandSourceError('vbg', `Suchformular ohne die ${asked.id}. Landtagsperiode`)
     const rows: VbgListRow[] = []
-    for (const period of periods) {
-      let total = Infinity
-      for (let page = 0, start = 1; start <= total; page++, start += PAGE_SIZE) {
-        if (page >= MAX_PAGES) throw new LandEntryError('vbg', `Trefferliste der ${period.number}. Periode endet nicht`)
-        const list = parseVbgAntragList(await fetch.text(vbgSearchUrl(period, start)), start)
-        total = list.total
-        rows.push(...list.rows)
-      }
+    let total = Infinity
+    for (let page = 0, start = 1; start <= total; page++, start += PAGE_SIZE) {
+      if (page >= MAX_PAGES) throw new LandEntryError('vbg', `Trefferliste der ${period.number}. Periode endet nicht`)
+      const list = parseVbgAntragList(await fetch.text(vbgSearchUrl(period, start)), start)
+      total = list.total
+      rows.push(...list.rows)
     }
     const out = new Map<string, LandAntragRead>()
     for (const row of vbgLawRows(rows)) {
       const antrag = parseVbgEntry(await fetch.text(row.url), row.url)
       out.set(antrag.id, antrag)
     }
-    return [...out.values()].sort((a, b) => b.date.localeCompare(a.date) || a.id.localeCompare(b.id))
+    return { items: [...out.values()].sort((a, b) => b.date.localeCompare(a.date) || a.id.localeCompare(b.id)), completeFrom: null }
   },
-  idOfRoute: vbgIdOfRoute,
+  /* „32-134-2025": the period leads. */
+  periodsOfId(id) {
+    const m = /^(\d+)-\d+-\d{4}$/.exec(id)
+    return m ? [Number(m[1])] : []
+  },
+  idOfRoute: (route, law) => vbgIdOfRoute(route, law),
 }

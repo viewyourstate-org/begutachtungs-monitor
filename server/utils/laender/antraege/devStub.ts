@@ -15,7 +15,7 @@
  */
 import { readFileSync } from 'node:fs'
 import type { LandCode } from '#shared/types'
-import type { LandAntragRead, LandAntragReader } from './common'
+import { spansOverlap, type LandAntragRead, type LandAntragReader } from './common'
 
 interface StubLand {
   items: LandAntragRead[]
@@ -29,7 +29,12 @@ export function devStubReaders(path: string | undefined): Partial<Record<LandCod
   for (const land of Object.keys(read()) as LandCode[]) {
     out[land] = {
       land,
-      read: async () => read()[land]?.items ?? [],
+      floor: 0,
+      // Each motion in the period its day falls in; an undated one in the running period.
+      read: async (_fetch, period) => ({
+        items: (read()[land]?.items ?? []).filter((a) => (a.date ? spansOverlap(period, { from: a.date, to: a.date }) : period.to === null)),
+        completeFrom: null,
+      }),
       idOfRoute: (route) => (route.number ? read()[land]?.routes?.[route.number] ?? null : null),
     }
   }

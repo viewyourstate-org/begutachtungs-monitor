@@ -9,12 +9,10 @@ import {
   SBG_TITLE_FILTER,
   committeeOf,
   isSbgLawMotion,
-  lpiSearchUrl,
   parseLpiForm,
   parseLpiList,
   sbgAntragReader,
   subjectOf,
-  type LpiQuery,
 } from '../server/utils/laender/antraege/salzburg'
 
 const DIR = new URL('./fixtures/landtag-antraege/sbg/', import.meta.url)
@@ -41,9 +39,18 @@ function recorded(): AntragFetch & { asked: string[] } {
   }
 }
 
-async function readSpan(from: string, to: string | null = null) {
+const P17 = { id: 17, from: '2023-06-14', to: null }
+const P16 = { id: 16, from: '2018-06-13', to: '2023-06-13' }
+
+/** The periods read one after the other, as the service asks them, each with its own requests. */
+async function readPeriods(...periods: (typeof P17 | typeof P16)[]) {
   const fetch = recorded()
-  const items = await sbgAntragReader.read(fetch, { from, to })
+  const items: LandAntrag[] = []
+  for (const p of periods) {
+    const read = await sbgAntragReader.read(fetch, p)
+    expect(read.completeFrom).toBeNull()
+    items.push(...read.items)
+  }
   return { items, asked: fetch.asked, byId: new Map<string, LandAntrag>(items.map((i) => [i.id, i])) }
 }
 
@@ -85,7 +92,7 @@ describe('Salzburg Landtag motions: the gate', () => {
         return url === SBG_LPI_FORM ? page('form.html') : page('p17-capped.html')
       },
     }
-    await expect(sbgAntragReader.read(capped, { from: '2025-01-01', to: null })).rejects.toThrow(LandEntryError)
+    await expect(sbgAntragReader.read(capped, P17)).rejects.toThrow(LandEntryError)
     expect(new URL(asked[2]!).searchParams.get('session')).toBe('1')
   })
 })
@@ -125,7 +132,7 @@ describe('Salzburg Landtag motions: which carry a draft law', () => {
 })
 
 describe('Salzburg Landtag motions: the running period', async () => {
-  const { items, asked, byId } = await readSpan('2023-07-05')
+  const { items, asked, byId } = await readPeriods(P17)
 
   it('reads the 17th period from list pages alone: form, two lists, three Fraktionen', () => {
     expect(asked).toHaveLength(6)
@@ -181,10 +188,10 @@ describe('Salzburg Landtag motions: the running period', async () => {
 })
 
 describe('Salzburg Landtag motions: an ended period', async () => {
-  const { items, asked, byId } = await readSpan('2019-01-01')
+  const { items, asked, byId } = await readPeriods(P17, P16)
 
-  it('reads back to the period whose first motion the span reaches, and no further', () => {
-    expect(asked).toHaveLength(21)
+  it('reads each period asked for and no other: the 16th once more from the form, two lists, 13 Fraktionen', () => {
+    expect(asked).toHaveLength(6 + 16)
     expect(asked.some((u) => /periode=15/.test(u))).toBe(false)
     expect(items.filter((i) => i.period === '16. GP')).toHaveLength(58)
   })
@@ -200,10 +207,13 @@ describe('Salzburg Landtag motions: an ended period', async () => {
     expect(items.some((i) => i.period === '16. GP' && i.state === 'open')).toBe(false)
   })
 
-  it('asks a period\'s lists only where the span reaches into it', async () => {
-    const { asked: before } = await readSpan('2018-06-13', '2018-12-31')
-    const p17 = before.filter((u) => /periode=17/.test(u))
-    expect(p17).toEqual([lpiSearchUrl({ periode: 17, titel: SBG_TITLE_FILTER } satisfies LpiQuery)])
+  it('asks only the period it is asked for, refuses one the form does not offer, and places an id by its period', async () => {
+    const { asked: only16 } = await readPeriods(P16)
+    expect(only16.some((u) => /periode=17/.test(u))).toBe(false)
+    await expect(sbgAntragReader.read(recorded(), { id: 18, from: '2028-06-14', to: null })).rejects.toThrow(LandSourceError)
+    expect(sbgAntragReader.floor).toBe(16)
+    expect(sbgAntragReader.periodsOfId!('17-4-109')).toEqual([17])
+    expect(sbgAntragReader.periodsOfId!('xix-1-1')).toEqual([])
   })
 })
 
@@ -224,7 +234,7 @@ describe('Salzburg Landtag motions: the join from RIS\'s route', () => {
   })
 
   it('lands on a motion the reader holds', async () => {
-    const { byId } = await readSpan('2019-01-01')
+    const { byId } = await readPeriods(P17, P16)
     for (const [url, title] of [
       ['https://www.salzburg.gv.at/00201lpi/17Gesetzgebungsperiode/4Session/109.pdf', 'Änderung des Raumordnungsgesetzes 2009'],
       ['https://www.salzburg.gv.at/00201lpi/17Gesetzgebungsperiode/5Session/093.pdf', 'Gesetz, mit dem das Salzburger Tourismusgesetz 2003 geändert wird'],

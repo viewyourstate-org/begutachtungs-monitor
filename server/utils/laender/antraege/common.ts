@@ -13,6 +13,7 @@
  * Deliberately free of Nitro globals.
  */
 import type { LandAntrag, LandCode, LandLawRoute } from '#shared/types'
+import { LAND_PERIODS, landPeriodWindow, landPeriodsOf, type LandPeriodCalendars } from '#shared/utils/periodCalendar'
 import { decodeEntities } from '../../parliament/htmlText'
 import { landDate } from '../draftKind'
 
@@ -54,14 +55,50 @@ export function publicAntrag({ textUrl: _text, decidedTextUrl: _decided, joinKey
   return antrag
 }
 
+/**
+ * One Landtag period as the service asks a reader for it: the calendar's
+ * number and days (`LAND_PERIODS`, `landPeriodWindow`), `to` null while it
+ * runs. A reader finds the same period in its register by the number.
+ */
+export interface AntragPeriod {
+  id: number
+  from: string
+  to: string | null
+}
+
+/** What a reader read of one period. */
+export interface AntragPeriodRead {
+  items: LandAntragRead[]
+  /**
+   * Null where the period was read whole. Else the day from which it was:
+   * the motions brought in before it stand in the register only in a form
+   * the reader does not read (Burgenland's older page form, 19.12.2026),
+   * ISO. The service says so for a window that reaches before it.
+   */
+  completeFrom: string | null
+}
+
 export interface LandAntragReader {
   land: LandCode
   /**
-   * Every motion that carries a draft law the register holds for the
-   * Landtag periods that overlap the span (`from` and `to` ISO days,
-   * `to` null for open-ended). The service cuts by `date`.
+   * The first Landtag period the reader follows, by the calendar's number:
+   * the earliest its fixtures and tests cover. The service asks no period
+   * before it and says „Nicht im Monitor" for a window that reaches there.
    */
-  read(fetch: AntragFetch, span: { from: string; to: string | null }): Promise<LandAntragRead[]>
+  floor: number
+  /**
+   * Every motion that carries a draft law the register holds for one
+   * Landtag period, whole (`completeFrom` where it could not be). The
+   * service cuts by `date`. Throws `LandSourceError` where the register
+   * does not offer the period.
+   */
+  read(fetch: AntragFetch, period: AntragPeriod): Promise<AntragPeriodRead>
+  /**
+   * The calendar's periods a motion's id can belong to, by its shape (a
+   * period or a year in it), so that a motion's page reads no other; null
+   * where the id names none (Wien's `detvid`): then every period followed.
+   */
+  periodsOfId?(id: string): number[] | null
   /**
    * The motion's `id` a law's RIS route names (`LandLawRoute`, `routeOf`),
    * or null where the route cannot be tied to one without guessing. The
@@ -80,16 +117,40 @@ export interface LandAntragReader {
   routeKeys?(route: LandLawRoute, law: { decidedAt: string; date: string }): string[]
 }
 
+/** Whether two spans of days overlap, both ends inclusive, `to` null open-ended: the one boundary of the motions' reads. */
+export function spansOverlap(a: { from: string; to: string | null }, b: { from: string; to: string | null }): boolean {
+  return (a.to === null || a.to >= b.from) && (b.to === null || a.from <= b.to)
+}
+
+/** A period of the Land's calendar as a reader is asked for it; null where the calendar does not hold it. */
+export function antragPeriod(land: LandCode, id: number, calendars: LandPeriodCalendars = LAND_PERIODS): AntragPeriod | null {
+  const w = landPeriodWindow(land, id, calendars)
+  return w ? { id, ...w } : null
+}
+
 /**
- * The span asked for lies where the reader does not follow the register
- * (a period before its views, 19.12.2026): „Nicht im Monitor", never
- * „Gerade nicht abrufbar". The service maps it to `notFollowed`.
+ * The Landtag periods a window overlaps that a reader follows (from its
+ * `floor`), newest first, and `floorFrom`: the floor period's first day
+ * where the window reaches before it (else null), the day before which the
+ * monitor does not follow the Land's motions.
  */
-export class LandAntragNotFollowedError extends Error {
-  constructor(readonly land: LandCode, readonly reason: string) {
-    super(`${land}: ${reason}`)
-    this.name = 'LandAntragNotFollowedError'
-  }
+export function antragPeriodsIn(
+  land: LandCode,
+  floor: number,
+  window: { from: string; to: string | null },
+  calendars: LandPeriodCalendars = LAND_PERIODS,
+): { periods: AntragPeriod[]; floorFrom: string | null } {
+  const periods = landPeriodsOf(land, calendars)
+    .filter((p) => p.id >= floor)
+    .map((p) => antragPeriod(land, p.id, calendars)!)
+    .filter((p) => spansOverlap(p, window))
+  const first = antragPeriod(land, floor, calendars)
+  return { periods, floorFrom: first && window.from < first.from ? first.from : null }
+}
+
+/** The calendar's periods that overlap a calendar year: where a number that carries only its year may stand. */
+export function antragPeriodsOfYear(land: LandCode, year: number, calendars: LandPeriodCalendars = LAND_PERIODS): number[] {
+  return antragPeriodsIn(land, 0, { from: `${year}-01-01`, to: `${year}-12-31` }, calendars).periods.map((p) => p.id)
 }
 
 /** A key both sides build alike: lower case, the period as its Roman numeral alone. */

@@ -12,7 +12,6 @@ import { describe, expect, it } from 'vitest'
 import type { LandLawRoute } from '../shared/types'
 import { safeExternalUrl } from '../shared/utils/safeExternalUrl'
 import {
-  VBG_KNOWN_PERIODS,
   VBG_LIS_FORM,
   isVbgLawRow,
   parseVbgEntry,
@@ -21,8 +20,8 @@ import {
   vbgAntragReader,
   vbgDay,
   vbgIdOfRoute,
+  vbgKnownPeriods,
   vbgLawRows,
-  vbgPeriodsOf,
   vbgSearchUrl,
   type VbgListRow,
 } from '../server/utils/laender/antraege/vorarlberg'
@@ -52,14 +51,22 @@ describe('Vorarlberg: the form and its periods', () => {
     expect(periods.find((p) => p.number === 29)).toMatchObject({ from: '2009-10-01', to: '2014-09-30' })
   })
 
-  it('keeps the periods idOfRoute knows as the form names them', () => {
-    for (const known of VBG_KNOWN_PERIODS) expect(periods.find((p) => p.number === known.number)).toMatchObject(known)
+  it('takes the periods idOfRoute knows from the calendar, which agrees with the form back to the 30th', () => {
+    const known = vbgKnownPeriods()
+    expect(known.map((p) => p.number).slice(0, 3)).toEqual([32, 31, 30])
+    for (const k of known.filter((p) => p.number >= 30)) {
+      const form = periods.find((p) => p.number === k.number)!
+      expect(form.from).toBe(k.from)
+      // The running period is open-ended in the calendar; the form names the end of the term.
+      if (k.to !== null) expect(form.to).toBe(k.to)
+    }
+    expect(known[0]!.to).toBeNull()
   })
 
-  it('reads the periods that overlap the span', () => {
-    expect(vbgPeriodsOf(periods, { from: '2019-10-24', to: '2024-10-23' }).map((p) => p.number)).toEqual([31, 30])
-    expect(vbgPeriodsOf(periods, { from: '2024-10-24', to: null }).map((p) => p.number)).toEqual([32, 31])
-    expect(vbgPeriodsOf(periods, { from: '2024-11-06', to: null }).map((p) => p.number)).toEqual([32])
+  it('follows from the 31st period and places an id by its period', () => {
+    expect(vbgAntragReader.floor).toBe(31)
+    expect(vbgAntragReader.periodsOfId!('32-134-2025')).toEqual([32])
+    expect(vbgAntragReader.periodsOfId!('134-2025')).toEqual([])
   })
 
   it('builds the search the form builds', () => {
@@ -243,7 +250,8 @@ describe('Vorarlberg: the reader', () => {
 
   it('reads every law motion of the 32nd period: the form, three list pages, a page per motion', async () => {
     const fetch = fakeFetch()
-    const items = await vbgAntragReader.read(fetch, { from: '2024-11-06', to: null })
+    const { items, completeFrom } = await vbgAntragReader.read(fetch, { id: 32, from: '2024-11-06', to: null })
+    expect(completeFrom).toBeNull()
     expect(fetch.asked).toHaveLength(1 + 3 + 13)
     expect(items).toHaveLength(13)
     expect(new Set(items.map((a) => a.id)).size).toBe(13)
@@ -276,7 +284,9 @@ describe('Vorarlberg: idOfRoute', () => {
     expect(vbgIdOfRoute(route('520', 'vorlage'), { decidedAt: '2024-01-01', date: '' })).toBeNull()
     expect(vbgIdOfRoute(route(null), { decidedAt: '2024-01-01', date: '' })).toBeNull()
     expect(vbgIdOfRoute(route('EZ 1409/1'), { decidedAt: '2024-01-01', date: '' })).toBeNull()
-    expect(vbgIdOfRoute(route('5/2030'), { decidedAt: '2030-03-01', date: '' })).toBeNull()
+    // A law decided after the running period: the calendar's next period, once entered, names it.
+    const calendar = { vbg: [{ id: 32, label: 'XXXII. Landtag', start: '2024-11-06' }, { id: 33, label: 'XXXIII. Landtag', start: '2029-11-06' }] }
+    expect(vbgIdOfRoute(route('5/2030'), { decidedAt: '2030-03-01', date: '' }, calendar)).toBe('33-5-2030')
     expect(vbgIdOfRoute(route('5/2024'), { decidedAt: '', date: '' })).toBeNull()
   })
 

@@ -27,10 +27,15 @@ const xxiii = (n: number) => page(`vorlagen-gpxxiii-p${String(n).padStart(2, '0'
 const item = (number: string) => page(`item-${number.replace(' - ', '-')}.html`)
 
 const XXIII_ROWS: BgldRow[] = Array.from({ length: 14 }, (_, i) => parseBgldView(xxiii(i + 1))).flat()
+const XXIII = { id: 23, from: '2025-02-06', to: null }
 const LAW_NUMBERS = ['2100-0679', '2100-0678', '2100-0530', '2100-0497', '2100-0360', '2100-0359', '2100-0356', '2100-0327', '2100-0307', '2100-0271', '2100-0270', '2100-0247', '2100-0109']
 
-/** The register as the fixtures hold it: GP XXIII's 14 pages by postback with the session in the URL, its items by address. */
-function fixtureFetch(log: string[]): AntragFetch {
+/**
+ * The register as the fixtures hold it: GP XXIII's 14 pages by postback with
+ * the session in the URL, its items by address; `oldForm` the numbers whose
+ * item answers with the stub of the old page form (22 - 859's).
+ */
+function fixtureFetch(log: string[], oldForm: readonly string[] = []): AntragFetch {
   let shown = 0
   const sid = bgldSessionId(xxiii(1))!
   return {
@@ -47,7 +52,7 @@ function fixtureFetch(log: string[]): AntragFetch {
         return xxiii(shown)
       }
       const row = XXIII_ROWS.find((r) => bgldItemUrl(r.unid) === url)
-      if (row) return item(row.number)
+      if (row) return oldForm.includes(row.number) ? item('22 - 859') : item(row.number)
       throw new Error(`not in the fixtures: ${url}`)
     },
   }
@@ -132,14 +137,26 @@ describe('Burgenland\'s Landtag motions (19.12.2026)', () => {
     expect(() => parseBgldItem(untitled, row, 'XXII')).toThrow(LandEntryError)
   })
 
-  it('ends the read at the first law motion brought in before the span, pages and items alike', async () => {
+  it('ends a period\'s read at the first item on the old page form, and says from which day it read whole', async () => {
     const log: string[] = []
-    const motions = await bgldAntragReader.read(fixtureFetch(log), { from: '2025-06-01', to: '2026-06-30' })
-    // 2100-0109 (15.05.2025) is read and ends it; the pages after its own are never asked for.
-    expect(log.at(-1)).toBe(bgldItemUrl(XXIII_ROWS.find((r) => r.number === '2100-0109')!.unid))
+    // As GP XXII's items of 2021 and earlier: 2100-0307's item answers with the old form's stub.
+    const { items, completeFrom } = await bgldAntragReader.read(fixtureFetch(log, ['2100-0307']), XXIII)
+    expect(log.at(-1)).toBe(bgldItemUrl(XXIII_ROWS.find((r) => r.number === '2100-0307')!.unid))
     expect(log.length).toBeLessThan(14 + 13)
-    // 2100-0679 and -0678 (19.11.2026) lie after the span's end: read, left out.
-    expect(motions.map((m) => m.number)).toEqual(LAW_NUMBERS.filter((n) => !['2100-0679', '2100-0678', '2100-0109'].includes(n)))
+    expect(items.map((m) => m.number)).toEqual(LAW_NUMBERS.slice(0, LAW_NUMBERS.indexOf('2100-0307')))
+    // The day after the oldest motion read: one more of that day may stand behind the stub.
+    const oldest = items.map((m) => m.date).sort()[0]!
+    expect(completeFrom).toBe(new Date(Date.parse(`${oldest}T12:00:00Z`) + 86_400_000).toISOString().slice(0, 10))
+    // A closed period whose first item is on the old form is read whole from the day after its end; a running one cannot say.
+    expect((await bgldAntragReader.read(fixtureFetch([], ['2100-0679']), { ...XXIII, to: '2030-01-31' })).completeFrom).toBe('2030-02-01')
+    await expect(bgldAntragReader.read(fixtureFetch([], ['2100-0679']), XXIII)).rejects.toThrow(LandEntryError)
+  })
+
+  it('follows from GP XXII and places an id in the period its shape names', () => {
+    expect(bgldAntragReader.floor).toBe(22)
+    expect(bgldAntragReader.periodsOfId!('22-2004')).toEqual([22])
+    expect(bgldAntragReader.periodsOfId!('2100-0679')).toEqual([23])
+    expect(bgldAntragReader.periodsOfId!('xix-1784-1')).toEqual([])
   })
 
   it('dates a reported motion by the report, also once the plenary treated it, and says no report it did not read', () => {
@@ -186,7 +203,8 @@ describe('Burgenland\'s Landtag motions (19.12.2026)', () => {
 
   it('reads GP XXIII whole: 14 pages, then only the 13 law motions\' items, with their states', async () => {
     const log: string[] = []
-    const motions = await bgldAntragReader.read(fixtureFetch(log), { from: '2025-04-01', to: null })
+    const { items: motions, completeFrom } = await bgldAntragReader.read(fixtureFetch(log), XXIII)
+    expect(completeFrom).toBeNull()
     expect(log).toHaveLength(14 + 13)
     expect(motions.map((m) => m.number)).toEqual(LAW_NUMBERS)
     const by = (n: string) => motions.find((m) => m.number === n)!
