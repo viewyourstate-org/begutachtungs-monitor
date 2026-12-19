@@ -367,10 +367,15 @@ filters and spans, the homepage and the site search. What an entry holds, and th
   as an Antrag turns into the Antrag's row in place, under the same key,
   when the Anträge arrive; a source that failed is one gap sentence
   beside the others' rows. Under the rows „Im Nationalrat beschlossen,
-  noch nicht kundgemacht": every decided Initiativantrag of the period,
+  noch nicht kundgemacht": the decided Initiativanträge of the period,
   each with its line „Gesetzestext seit der Einbringung", ordered by its
   Einlangen and saying so, because the answer carries no day of the
-  decision; left out where there is none, and only Initiativanträge,
+  decision. The first three, as every preview (maintainer, 19.12.2026);
+  where there are more, the line says how many, that these are the last
+  moved, and that all stand in the list under „Parlament" among the
+  open, rejected and withdrawn (`decidedLineDe`): no view of the list
+  holds this set alone, so the link promises the tab, not the set. Left
+  out where there is none, and only Initiativanträge,
   since a committee's motion is a row only while open or once
   promulgated. It is a section of its own, no longer under „Was aus den
   Entwürfen wurde", since most of its rows are no draft's. „Was aus den

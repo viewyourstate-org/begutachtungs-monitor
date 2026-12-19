@@ -522,6 +522,8 @@ export const BUND_BLOCKS_DE = {
       id: 'bund-beschlossen',
       heading: 'Im Nationalrat beschlossen, noch nicht kundgemacht',
       order: 'Nach dem Tag der Einbringung geordnet.',
+      /** The tab where every one of them stands, among the open, rejected and withdrawn (`decidedLineDe`). */
+      tab: { label: 'Parlament', href: `${BUND_DRAFTS_PATH}?station=parlament&${VON_KIND_PARAM}=klubs` },
     },
   },
   /**
@@ -1289,13 +1291,34 @@ export function bundEnactedPreview(s: {
  * block's notes say a failure), and where none is decided: a heading over
  * nothing is noise.
  */
-export function bundDecidedRows(antraege: PageSource<OpenAntraege>, named: readonly string[] = []): EntryView[] {
-  if (antraege.state !== 'ready' || !antraege.data) return []
+export function bundDecidedRows(antraege: PageSource<OpenAntraege>, named: readonly string[] = []): { rows: EntryView[]; total: number } {
+  if (antraege.state !== 'ready' || !antraege.data) return { rows: [], total: 0 }
   const skip = new Set(named)
-  return antraege.data.decided
+  const all = antraege.data.decided
     .filter((a) => !skip.has(a.citation))
     .sort((a, b) => b.date.localeCompare(a.date) || b.inr - a.inr)
-    .map((a) => viewOfRow(antragRow(a)))
+  // The block's three, as every preview on the page (maintainer,
+  // 19.12.2026); the line says how many there are and where the rest stand.
+  return { rows: all.slice(0, LEVEL_PREVIEW_ROWS).map((a) => viewOfRow(antragRow(a))), total: all.length }
+}
+
+const SMALL_NUMBER_DE: Readonly<Record<number, string>> = { 2: 'zwei', 3: 'drei', 4: 'vier', 5: 'fünf' }
+
+/**
+ * The line under „Im Nationalrat beschlossen, noch nicht kundgemacht"
+ * (19.12.2026): the order where all are shown; where only the first are,
+ * how many there are, which these are, and where every one stands — the
+ * list's tab „Parlament" under „Klubs", among the open, rejected and
+ * withdrawn, since no view of the list holds this set alone. `before` and
+ * `after` frame the tab's name, which the page links.
+ */
+export function decidedLineDe(total: number, shown: number): { before: string; after: string } | { text: string } {
+  if (total <= shown) return { text: BUND_BLOCKS_DE.enacted.decided.order }
+  const these = shown === 1 ? 'der zuletzt eingebrachte' : `die ${SMALL_NUMBER_DE[shown] ?? shown} zuletzt eingebrachten`
+  return {
+    before: `${total} Initiativanträge sind beschlossen und noch nicht kundgemacht; hier ${these}. Alle stehen in der Liste unter „`,
+    after: '“, zwischen den offenen und abgelehnten.',
+  }
 }
 
 /**

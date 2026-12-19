@@ -80,6 +80,7 @@ import {
   vorlagenAtTabsOf,
   rankedHref,
   rankedLineDe,
+  decidedLineDe,
   bgblDraftsOf,
   bgblLawsOf,
   bundDecidedRows,
@@ -563,11 +564,14 @@ describe('„Zuletzt Gesetz geworden": every new law of the Bund (19.12.2026)', 
       antrag(3, { state: 'open', date: '2026-12-01' }),
       antrag(4, { state: 'decided', date: '2026-11-18' }),
     ])
-    expect(bundDecidedRows(ready(a)).map((r) => r.key)).toEqual(['antrag-XXVIII-4', 'antrag-XXVIII-2', 'antrag-XXVIII-1'])
-    expect(bundDecidedRows(ready(a), ['2/A']).map((r) => r.key)).toEqual(['antrag-XXVIII-4', 'antrag-XXVIII-1'])
-    expect(bundDecidedRows(ready(anträge([antrag(3, { state: 'open' })])))).toEqual([])
-    expect(bundDecidedRows(loading)).toEqual([])
-    expect(bundDecidedRows(failed)).toEqual([])
+    expect(bundDecidedRows(ready(a)).rows.map((r) => r.key)).toEqual(['antrag-XXVIII-4', 'antrag-XXVIII-2', 'antrag-XXVIII-1'])
+    expect(bundDecidedRows(ready(a), ['2/A']).rows.map((r) => r.key)).toEqual(['antrag-XXVIII-4', 'antrag-XXVIII-1'])
+    expect(bundDecidedRows(ready(anträge([antrag(3, { state: 'open' })]))).rows).toEqual([])
+    expect(bundDecidedRows(loading).rows).toEqual([])
+    expect(bundDecidedRows(failed).rows).toEqual([])
+    expect(decidedLineDe(3, 3)).toEqual({ text: 'Nach dem Tag der Einbringung geordnet.' })
+    const cut = decidedLineDe(11, 3)
+    expect('before' in cut && `${cut.before}Parlament${cut.after}`).toBe('11 Initiativanträge sind beschlossen und noch nicht kundgemacht; hier die drei zuletzt eingebrachten. Alle stehen in der Liste unter „Parlament“, zwischen den offenen und abgelehnten.')
   })
 })
 
