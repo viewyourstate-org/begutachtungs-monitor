@@ -10,7 +10,7 @@
  * BY LEVEL, TOP DOWN (10.12.2026), as the header orders the site: the EU,
  * the Bund, the Länder (`SITE_LEVELS`). Each level is a heading of its own
  * and its lists stand under it (`SEARCH_LEVELS`), so a list keeps its own
- * name — „Entwürfe und Gesetze" under „Bund" and again under „Länder" —
+ * name — „Entwürfe, Anträge und Gesetze" under „Bund" and again under „Länder" —
  * and the level says whose it is. There is no choice of sources on this
  * page any more: the Bund's drafts and the Länder's are two lists, as they
  * are two pages, and the EU's acts count with every source, as `/eu-recht` does.
@@ -73,7 +73,7 @@ export const SEARCH_DE = {
   /** The link under a group's rows, into the list with the term set. */
   allIn: (n: number, list: string) => (n > SEARCH_HITS_SHOWN ? `Alle ${formatNumberDe(n)} in ${list}` : `In ${list} ansehen`),
   drafts: {
-    heading: 'Entwürfe und Gesetze',
+    heading: 'Entwürfe, Anträge und Gesetze',
   },
   /**
    * The Bund's drafts' second answer (11.12.2026): the documents of the
@@ -89,7 +89,7 @@ export const SEARCH_DE = {
     loaded: 'Die Suche im Text der Entwürfe und Regierungsvorlagen ist abgeschlossen.',
     /** A `GapNote` sentence after its lead word. */
     failed: 'die Suche im Text der Entwürfe und Regierungsvorlagen im RIS. Die Treffer oben sind davon nicht betroffen.',
-    allAbove: 'Alle Treffer im Text stehen schon oben unter „Entwürfe und Gesetze“, jeder mit seiner Fundstelle.',
+    allAbove: 'Alle Treffer im Text stehen schon oben unter „Entwürfe, Anträge und Gesetze“, jeder mit seiner Fundstelle.',
     /** Followed by a link to RIS's own search, as on the list. */
     none: (q: string, corpus: string) => `„${q}“ kommt in den Dokumenten ${corpus} nicht vor. Frühere Perioden bis 2004 durchsucht das`,
     noneLink: 'RIS selbst',

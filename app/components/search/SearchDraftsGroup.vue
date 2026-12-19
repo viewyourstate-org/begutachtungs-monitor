@@ -1,6 +1,6 @@
 <script setup lang="ts">
 /**
- * „Entwürfe und Gesetze" on `/suche`, once under „Bund" and once under
+ * „Entwürfe, Anträge und Gesetze" on `/suche`, once under „Bund" and once under
  * „Länder" (10.12.2026): a draft list's own rows for its page with `?q=…`
  * — its filters read from this page's address, which they leave alone
  * (`syncUrl: false`), its rows from `useDraftList` with the list's fixed
@@ -82,10 +82,10 @@ const headingId = `suche-${props.group.id}`
 /* The list's box states, as its page has them: loading until the lead
  * half answered, and while a late part may still bring the first row. */
 const listState = computed<ListBoxStatus>(() => {
-  if (nothingReadable.value && !entries.value.length) return { failed: { text: gapLabelDe('Entwürfe', 'unavailable'), description: 'Die Quelle hat nicht geantwortet.' } }
+  if (nothingReadable.value && !entries.value.length) return { failed: { text: gapLabelDe('Einträge', 'unavailable'), description: 'Die Quelle hat nicht geantwortet.' } }
   if (gateData.value && (entries.value.length || !listPending.value)) return null
-  if (gateData.value || gateStatus.value === 'pending' || gateStatus.value === 'idle') return { loading: 'Entwürfe werden geladen …' }
-  return { failed: { text: gapLabelDe('Entwürfe', 'unavailable'), description: 'Die Quelle hat nicht geantwortet.' } }
+  if (gateData.value || gateStatus.value === 'pending' || gateStatus.value === 'idle') return { loading: 'Einträge werden geladen …' }
+  return { failed: { text: gapLabelDe('Einträge', 'unavailable'), description: 'Die Quelle hat nicht geantwortet.' } }
 })
 const hits = computed(() => entries.value.slice(0, SEARCH_HITS_SHOWN).map(hitOfEntry))
 const listLink = computed(() => searchGroupLink(props.group, props.query))

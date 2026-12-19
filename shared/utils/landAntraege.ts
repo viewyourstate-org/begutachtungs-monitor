@@ -30,7 +30,8 @@ export const LAND_ANTRAEGE_FOLLOWED: readonly LandCode[] = ['bgld', 'noe', 'ooe'
  * Tirol's Landtag lets no program read its Landtagsevidenz (15.12.2026).
  */
 export const LAND_ANTRAEGE_NOT_FOLLOWED_DE: Readonly<Partial<Record<LandCode, string>>> = {
-  ktn: 'Seine Sitzungslisten führen Anträge ohne Nummer und ohne ihren weiteren Weg, und die am 18.12.2026 gelesene keinen, der einen Gesetzesentwurf trägt.',
+  // Read 18.12.2026: one session's list, no motion carrying a draft law on it. The day stays here, not on the page.
+  ktn: 'Seine Sitzungslisten führen Anträge ohne Nummer und ohne ihren weiteren Weg.',
   t: 'Der Landtag lässt seine Landtagsevidenz nicht von Programmen lesen.',
 }
 

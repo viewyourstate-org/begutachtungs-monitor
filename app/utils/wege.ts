@@ -677,18 +677,22 @@ export const WEGE: readonly Weg[] = [
    * § 40, these are open to the public (B „Jede Landesbürgerin und jeder
    * Landesbürger", K and St „jede Person", O Landesbürger; memo,
    * „Begutachtung"). Kundgemacht: Art. 97 Abs. 1 B-VG.
-   * Followed only from its end: the law it becomes is a row of
-   * `landesgesetz-ohne-entwurf`; the motion before the Kundmachung and a
-   * committee's Begutachtung of it the monitor does not read. */
+   * Followed since 19.12.2026 in seven Landtage: a motion of members that
+   * carries a draft law is a row of the Länder's lists under „Eingebracht
+   * von: Klubs" with a page of its own (`server/utils/laender/antraege/`),
+   * and the law it becomes carries its facts. Not in Kärnten and Tirol
+   * (`LAND_ANTRAEGE_NOT_FOLLOWED_DE`). A committee's Begutachtung of it the
+   * monitor does not read. Until then only the law was followed („nur das
+   * Gesetz daraus"). */
   {
     id: 'landtag-antrag',
     level: 'land',
     label: 'Antrag im Landtag',
-    note: 'Ausschussbegutachtung in Bgld., Ktn., OÖ, Stmk.',
+    note: 'Ausschussbegutachtung in Bgld., Ktn., OÖ, Stmk.; im Monitor ohne Ktn. und Tirol',
     noteLink: null,
-    notFollowed: 'nur das Gesetz daraus',
+    notFollowed: null,
     cells: row(['entfaellt', 'stellungnahme-teils', 'entfaellt', 'durch', 'durch']),
-    href: null,
+    href: `${LAENDER_DRAFTS_PATH}?wer=klubs`,
   },
   /* A Land's Volksbegehren, in all nine (B Art. 30, K Art. 31 Abs. 2, N
    * Art. 26, S Art. 21 Abs. 2, St Art. 69, T Art. 37, V Art. 33 Abs. 4, W
