@@ -103,9 +103,6 @@ export const STATEMENTS_UNIT_DE = {
   nationalrat: { one: 'Stellungnahme an den Nationalrat', many: 'Stellungnahmen an den Nationalrat' },
 } as const
 
-/** The word under a Vorlage's or an Antrag's count on the desktop's row. */
-export const STATEMENTS_QUALIFIER_DE = 'an den Nationalrat'
-
 /**
  * The groups „Meiste Stellungnahmen" ranks in (19.12.2026, maintainer;
  * `compareRowsByStatements`), each headed where it starts in the list
@@ -142,12 +139,9 @@ export type Participation =
   /**
    * `one`, `many`: the unit where a list counts a part of them
    * (`viewOfEarlyRow`), beside its own `countColumn`, or whose count it is
-   * (`STATEMENTS_UNIT_DE`). `qualifier`: a word under the number on the
-   * desktop's row, where the unit stays for a screen reader — „an den
-   * Nationalrat" on a Vorlage's and an Antrag's row, whose count is not the
-   * Begutachtung's (19.12.2026).
+   * (`STATEMENTS_UNIT_DE`).
    */
-  | { kind: 'count'; count: number; one?: string; many?: string; qualifier?: string }
+  | { kind: 'count'; count: number; one?: string; many?: string }
   | { kind: 'unpublished' }
   | { kind: 'unavailable' }
   /**
@@ -772,7 +766,7 @@ export function viewOfVorlage(v: OpenVorlage): EntryView {
       : stationNewLabel('rv', v.date || null),
     topics: v.topics ?? [],
     participation:
-      v.statementCount === null ? { kind: 'unavailable' } : { kind: 'count', count: v.statementCount, ...STATEMENTS_UNIT_DE.nationalrat, qualifier: STATEMENTS_QUALIFIER_DE },
+      v.statementCount === null ? { kind: 'unavailable' } : { kind: 'count', count: v.statementCount, ...STATEMENTS_UNIT_DE.nationalrat },
     state: openVorlageState(v.date || null, kind !== 'regierungsvorlage'),
   }
 }
@@ -1049,7 +1043,7 @@ export function viewOfAntrag(a: AntragRow, law?: FederalLaw | null): EntryView {
 
 /** Zone 3 of an Antrag's row: its count, or why there is none. */
 function antragParticipation(a: AntragRow): Participation {
-  if (a.statementCount !== null) return { kind: 'count', count: a.statementCount, ...STATEMENTS_UNIT_DE.nationalrat, qualifier: STATEMENTS_QUALIFIER_DE }
+  if (a.statementCount !== null) return { kind: 'count', count: a.statementCount, ...STATEMENTS_UNIT_DE.nationalrat }
   return a.statementCountState === 'tooMany' ? { kind: 'unasked' } : { kind: 'unavailable' }
 }
 

@@ -369,12 +369,13 @@ filters and spans, the homepage and the site search. What an entry holds, and th
   beside the others' rows. Under the rows „Im Nationalrat beschlossen,
   noch nicht kundgemacht": the decided Initiativanträge of the period,
   each with its line „Gesetzestext seit der Einbringung", ordered by its
-  Einlangen and saying so, because the answer carries no day of the
-  decision. The first three, as every preview (maintainer, 19.12.2026);
-  where there are more, the line says how many, that these are the last
-  moved, and that all stand in the list under „Parlament" among the
-  open, rejected and withdrawn (`decidedLineDe`): no view of the list
-  holds this set alone, so the link promises the tab, not the set. Left
+  Einlangen, because the answer carries no day of the decision. The
+  first three, as every preview (maintainer, 19.12.2026), and no
+  sentence under the heading: its link „Alle Anträge unter „Parlament“"
+  is the Parliament stations' idiom, with no number, since all stand
+  there among the open, rejected and withdrawn and no view of the list
+  holds this set alone. A sentence naming the total and the tab was
+  over-explaining (maintainer, 19.12.2026). Left
   out where there is none, and only Initiativanträge,
   since a committee's motion is a row only while open or once
   promulgated. It is a section of its own, no longer under „Was aus den

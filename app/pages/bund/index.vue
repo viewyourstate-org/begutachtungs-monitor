@@ -63,7 +63,6 @@ import {
   previewTotal,
   rankedHref,
   rankedLineDe,
-  decidedLineDe,
   rankedBoxState,
   rankedOutcomesLine,
   rankedRowsView,
@@ -260,7 +259,6 @@ const enactedGp = computed(() => enacted.value.gp ?? currentGp.value)
 /* The decided Anträge of the running period, whatever the block falls back to. */
 const decided = computed(() => bundDecidedRows(source(antraege), [meRv, meParlament].flatMap((me) => me.data.value?.topics.named ?? [])))
 const decidedShown = computed(() => decided.value.rows)
-const decidedLine = computed(() => decidedLineDe(decided.value.total, decidedShown.value.length))
 function retryEnacted() {
   for (const f of fallbackWanted.value ? [fallbackDrafts, fallbackLaws, fallbackAntraege] : [enactedDrafts, enactedLaws, antraege]) {
     if (f.error.value) f.refresh()
@@ -478,17 +476,12 @@ const rankedStands = computed(() => meState.value !== 'ready' || rankedShown.val
       <!-- „Im Nationalrat beschlossen, noch nicht kundgemacht" (19.12.2026):
            the decided Initiativanträge, each with its line; left out where
            there is none and while the Anträge are on their way. The first
-           three, as every preview; the line names the total and the tab
-           where all stand, among others, since no view holds this set
-           alone (`decidedLineDe`). -->
+           three, as every preview; the heading's link leads to the tab
+           where all stand, among others, so it names no number. -->
       <div v-if="decidedShown.length" class="mt-8">
-        <h3 :id="ENACTED.decided.id" class="text-lg font-semibold text-ink">
+        <ListHeader :id="ENACTED.decided.id" :to="ENACTED.decided.to" :noun="ENACTED.decided.noun" :level="3">
           {{ ENACTED.decided.heading }}
-        </h3>
-        <p class="mt-1 text-sm text-ink-secondary">
-          <template v-if="'text' in decidedLine">{{ decidedLine.text }}</template>
-          <template v-else>{{ decidedLine.before }}<NuxtLink :to="ENACTED.decided.tab.href" class="link-inline">{{ ENACTED.decided.tab.label }}</NuxtLink>{{ decidedLine.after }}</template>
-        </p>
+        </ListHeader>
         <EntryList :entries="decidedShown" lead="Antrag" :heading-level="4" class="mt-3" />
       </div>
     </section>

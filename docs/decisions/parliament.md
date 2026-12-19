@@ -503,9 +503,9 @@ areas: `docs/decisions.md`.
   across both — two procedures whose numbers say different things.
   Every count says whose it is (`STATEMENTS_UNIT_DE`: „Stellungnahmen in
   der Begutachtung", „… an den Nationalrat", visible on the phone's card,
-  read aloud on the desktop's row; on the desktop a Vorlage's and an
-  Antrag's count carries „an den Nationalrat" under it, a draft's stays
-  bare as the default meaning). Under „Meiste Stellungnahmen" each group
+  read aloud on the desktop's row; no word under the desktop's number:
+  „an den Nationalrat" stood there for a day and went, the group's
+  heading says it, maintainer 19.12.2026). Under „Meiste Stellungnahmen" each group
   is headed where it starts — „Stellungnahmen in der Begutachtung", „…
   an den Nationalrat", „Ohne gezählte Stellungnahmen"
   (`withStatementGroups`) — so the order explains itself; the two notes

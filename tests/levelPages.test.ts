@@ -80,7 +80,6 @@ import {
   vorlagenAtTabsOf,
   rankedHref,
   rankedLineDe,
-  decidedLineDe,
   bgblDraftsOf,
   bgblLawsOf,
   bundDecidedRows,
@@ -569,9 +568,7 @@ describe('„Zuletzt Gesetz geworden": every new law of the Bund (19.12.2026)', 
     expect(bundDecidedRows(ready(anträge([antrag(3, { state: 'open' })]))).rows).toEqual([])
     expect(bundDecidedRows(loading).rows).toEqual([])
     expect(bundDecidedRows(failed).rows).toEqual([])
-    expect(decidedLineDe(3, 3)).toEqual({ text: 'Nach dem Tag der Einbringung geordnet.' })
-    const cut = decidedLineDe(11, 3)
-    expect('before' in cut && `${cut.before}Parlament${cut.after}`).toBe('11 Initiativanträge sind beschlossen und noch nicht kundgemacht; hier die drei zuletzt eingebrachten. Alle stehen in der Liste unter „Parlament“, zwischen den offenen und abgelehnten.')
+    expect(BUND_BLOCKS_DE.enacted.decided.noun).toBe('Anträge unter „Parlament“')
   })
 })
 

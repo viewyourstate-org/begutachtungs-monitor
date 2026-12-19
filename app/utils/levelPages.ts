@@ -514,16 +514,17 @@ export const BUND_BLOCKS_DE = {
     },
     /**
      * The Initiativanträge the Nationalrat decided whose law is not
-     * promulgated yet (`bundDecidedRows`): under the rows, ordered by their
-     * Einlangen, since the answer carries no day of the decision; the
-     * sentence says that order.
+     * promulgated yet (`bundDecidedRows`): under the rows, the three last
+     * moved. Its link, as the Parliament stations' (19.12.2026, maintainer:
+     * a sentence naming the total and the tab was over-explaining): the
+     * list's tab where every one stands, among the open, rejected and
+     * withdrawn, so no number, since no view holds this set alone.
      */
     decided: {
       id: 'bund-beschlossen',
       heading: 'Im Nationalrat beschlossen, noch nicht kundgemacht',
-      order: 'Nach dem Tag der Einbringung geordnet.',
-      /** The tab where every one of them stands, among the open, rejected and withdrawn (`decidedLineDe`). */
-      tab: { label: 'Parlament', href: `${BUND_DRAFTS_PATH}?station=parlament&${VON_KIND_PARAM}=klubs` },
+      to: `${BUND_DRAFTS_PATH}?station=parlament&${VON_KIND_PARAM}=klubs`,
+      noun: `Anträge unter „${draftStationLabel('parlament', 'bund')}“`,
     },
   },
   /**
@@ -1298,27 +1299,8 @@ export function bundDecidedRows(antraege: PageSource<OpenAntraege>, named: reado
     .filter((a) => !skip.has(a.citation))
     .sort((a, b) => b.date.localeCompare(a.date) || b.inr - a.inr)
   // The block's three, as every preview on the page (maintainer,
-  // 19.12.2026); the line says how many there are and where the rest stand.
+  // 19.12.2026); the heading's link leads to the tab where all stand.
   return { rows: all.slice(0, LEVEL_PREVIEW_ROWS).map((a) => viewOfRow(antragRow(a))), total: all.length }
-}
-
-const SMALL_NUMBER_DE: Readonly<Record<number, string>> = { 2: 'zwei', 3: 'drei', 4: 'vier', 5: 'fünf' }
-
-/**
- * The line under „Im Nationalrat beschlossen, noch nicht kundgemacht"
- * (19.12.2026): the order where all are shown; where only the first are,
- * how many there are, which these are, and where every one stands — the
- * list's tab „Parlament" under „Klubs", among the open, rejected and
- * withdrawn, since no view of the list holds this set alone. `before` and
- * `after` frame the tab's name, which the page links.
- */
-export function decidedLineDe(total: number, shown: number): { before: string; after: string } | { text: string } {
-  if (total <= shown) return { text: BUND_BLOCKS_DE.enacted.decided.order }
-  const these = shown === 1 ? 'der zuletzt eingebrachte' : `die ${SMALL_NUMBER_DE[shown] ?? shown} zuletzt eingebrachten`
-  return {
-    before: `${total} Initiativanträge sind beschlossen und noch nicht kundgemacht; hier ${these}. Alle stehen in der Liste unter „`,
-    after: '“, zwischen den offenen und abgelehnten.',
-  }
 }
 
 /**
