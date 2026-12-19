@@ -225,23 +225,56 @@ export function bgldSteps(html: string, pageUrl: string): BgldStep[] {
 }
 
 /**
+ * The Klubs of Burgenland's Landtag in the XXII. and XXIII. period, as the
+ * register writes them (the items' links to the Klubs, 19.12.2026): the
+ * only names a vote's label may carry (`bgldVoteLabel`).
+ */
+export const BGLD_KLUBS: ReadonlySet<string> = new Set(['FPÖ', 'GRÜNE', 'SPÖ', 'ÖVP'])
+
+const VOTE_RE = /^((?:einstimmig |mehrheitlich )?(angenommen|abgelehnt))\b(.*)$/i
+const VOTE_KLUBS_RE = /^:\s*(.+?)\s+gegen\s+(.+)$/
+
+/**
+ * A Beschluss's result → its outcome and the label the page may carry
+ * (`laender.md`, „A Landtag's vote stands in the record's words"): only
+ * the forms read pass. A vote word („angenommen", „mehrheitlich
+ * abgelehnt"), and after it „: SPÖ; GRÜNE gegen FPÖ; ÖVP" only where every
+ * name is a Klub (`BGLD_KLUBS`); anything else after the vote word is
+ * dropped, never shown. Null where the result opens with no vote word.
+ */
+export function bgldVoteLabel(result: string): { state: 'decided' | 'rejected'; label: string } | null {
+  const m = VOTE_RE.exec(result.replace(/\s+/g, ' ').trim())
+  if (!m) return null
+  const state = m[2]!.toLowerCase() === 'angenommen' ? 'decided' : 'rejected'
+  const klubs = VOTE_KLUBS_RE.exec(m[3]!.trim())
+  const known = (list: string) => list.split(/;\s*/).every((k) => BGLD_KLUBS.has(k.trim()))
+  return { state, label: klubs && known(klubs[1]!) && known(klubs[2]!) ? `${m[1]}: ${klubs[1]} gegen ${klubs[2]}` : m[1]! }
+}
+
+/**
  * A motion's state from the last step of its timeline, in the register's
  * words. „Vertagungsgrund: …" is the committee adjourning; „Zuweisung an
- * Landtag" the committee's report; a Beschluss says „angenommen" or
- * „abgelehnt". A step the reader does not know is `unknown`, never guessed.
+ * Landtag" the committee's report, which dates `committee` also where the
+ * plenary's treatment („Behandlung im Landtag") followed without a
+ * Beschluss yet; without the report's step such a motion is `open`. A
+ * Beschluss says „angenommen" or „abgelehnt" (`bgldVoteLabel`), anything
+ * else is `unknown` with the step's name alone. A step the reader does not
+ * know is `unknown`, never guessed.
  */
 export function bgldState(steps: readonly BgldStep[]): { state: LandAntragState; stateLabel: string; stateDate: string } {
   const last = steps[steps.length - 1]
   if (!last) return { state: 'unknown', stateLabel: '', stateDate: '' }
-  const at = (state: LandAntragState, stateLabel = last.title) => ({ state, stateLabel, stateDate: last.date })
+  const at = (state: LandAntragState, stateLabel = last.title, stateDate = last.date) => ({ state, stateLabel, stateDate })
   if (/^Beschluss\b/.test(last.title)) {
-    const result = last.bold ?? /Abstimmungsergebnis: ([^()]+?)(?: \(|$)/.exec(last.text)?.[1]?.trim() ?? last.title
-    if (/^(?:einstimmig |mehrheitlich )?angenommen\b/i.test(result)) return at('decided', result)
-    if (/^(?:einstimmig |mehrheitlich )?abgelehnt\b/i.test(result)) return at('rejected', result)
-    return at('unknown', result)
+    const result = last.bold ?? /Abstimmungsergebnis: ([^()]+?)(?: \(|$)/.exec(last.text)?.[1]?.trim() ?? ''
+    const vote = bgldVoteLabel(result)
+    return vote ? at(vote.state, vote.label) : at('unknown', 'Beschluss')
   }
   if (/zurückgezogen|^Zurückziehung\b/i.test(last.title)) return at('withdrawn')
-  if (/^(?:Zuweisung an Landtag|Behandlung im Landtag)\b/.test(last.title)) return at('committee')
+  if (/^(?:Zuweisung an Landtag|Behandlung im Landtag)\b/.test(last.title)) {
+    const report = [...steps].reverse().find((s) => /^Zuweisung an Landtag\b/.test(s.title))
+    return report ? at('committee', report.title, report.date) : at('open')
+  }
   if (/^(?:Einbringung|Zuweisung an Ausschuss|Behandlung im Ausschuss|Vertagungsgrund)\b/.test(last.title)) return at('open')
   return at('unknown')
 }

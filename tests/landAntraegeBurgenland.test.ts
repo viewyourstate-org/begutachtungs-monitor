@@ -8,7 +8,10 @@ import {
   bgldLawTitle,
   bgldAntragNextPage,
   bgldSessionId,
+  bgldState,
+  bgldSteps,
   bgldViewUrl,
+  bgldVoteLabel,
   parseBgldItem,
   parseBgldView,
   type BgldRow,
@@ -137,6 +140,26 @@ describe('Burgenland\'s Landtag motions (19.12.2026)', () => {
     expect(log.length).toBeLessThan(14 + 13)
     // 2100-0679 and -0678 (19.11.2026) lie after the span's end: read, left out.
     expect(motions.map((m) => m.number)).toEqual(LAW_NUMBERS.filter((n) => !['2100-0679', '2100-0678', '2100-0109'].includes(n)))
+  })
+
+  it('dates a reported motion by the report, also once the plenary treated it, and says no report it did not read', () => {
+    // 2100-0359 as it stood before its Beschluss: Zuweisung an Landtag, then Behandlung im Landtag.
+    const steps = bgldSteps(item('2100-0359'), bgldItemUrl('0'.repeat(32))).slice(0, -1)
+    expect(steps.at(-1)!.title).toBe('Behandlung im Landtag')
+    const report = steps.find((s) => s.title === 'Zuweisung an Landtag')!
+    expect(bgldState(steps)).toEqual({ state: 'committee', stateLabel: 'Zuweisung an Landtag', stateDate: report.date })
+    expect(report.date).not.toBe(steps.at(-1)!.date)
+    // Without the report's step the plenary's treatment proves no report.
+    expect(bgldState(steps.filter((s) => s !== report))).toMatchObject({ state: 'open', stateLabel: 'Behandlung im Landtag' })
+  })
+
+  it('passes a vote only in the forms read: a vote word, and Klubs only where every name is one', () => {
+    expect(bgldVoteLabel('angenommen')).toEqual({ state: 'decided', label: 'angenommen' })
+    expect(bgldVoteLabel('Mehrheitlich abgelehnt: SPÖ; GRÜNE gegen FPÖ; ÖVP')).toEqual({ state: 'rejected', label: 'Mehrheitlich abgelehnt: SPÖ; GRÜNE gegen FPÖ; ÖVP' })
+    expect(bgldVoteLabel('Mehrheitlich abgelehnt: SPÖ; Abg. Muster gegen FPÖ')).toEqual({ state: 'rejected', label: 'Mehrheitlich abgelehnt' })
+    expect(bgldVoteLabel('Antrag auf Rückverweisung an den Ausschuss')).toBeNull()
+    const beschluss = { date: '2026-01-01', title: 'Beschluss', text: '', links: [], bold: 'vertagt auf Antrag des Abg. Muster' }
+    expect(bgldState([beschluss])).toEqual({ state: 'unknown', stateLabel: 'Beschluss', stateDate: '2026-01-01' })
   })
 
   it('says an item on the register\'s old page form is not read, never that the register failed', () => {
