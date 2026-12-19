@@ -214,7 +214,6 @@ function onRead(event: Event) {
                the open § may start with the Begründung's fold instead, and
                there its rows' pills stand lower. -->
           <span v-if="pillShown" class="mt-[3px] -ml-2.5 block"><span :class="[PILL_CLASS, BADGE_CLASS[badge!]]">{{ badgeLabel }}</span></span>
-          <span v-if="pillShown" class="mt-[3px] -ml-2.5 block"><span :class="[PILL_CLASS, BADGE_CLASS[badge!]]">{{ badgeLabel }}</span></span>
         </span>
       </span>
       <span class="relative col-start-4 row-start-1 flex h-5 items-center gap-x-3 pl-3">
