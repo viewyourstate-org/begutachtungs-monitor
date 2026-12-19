@@ -57,7 +57,7 @@ import type { LandAntrag, LandAntragState } from '#shared/types'
 import { decodeEntities } from '../../parliament/htmlText'
 import { landDate } from '../draftKind'
 import { LandEntryError, LandSourceError } from '../gate'
-import { antragIdOf, type AntragFetch, type LandAntragReader } from './common'
+import { antragIdOf, htmlText as text, type AntragFetch, type LandAntragReader } from './common'
 
 export const NOE_LANDTAG_ORIGIN = 'https://noe-landtag.gv.at'
 
@@ -73,10 +73,6 @@ export const NOE_LATEST_KNOWN_GP = 20
 export function noeIaSearchUrl(gp: number, page = 1): string {
   const q = `${NOE_LANDTAG_ORIGIN}/gegenstaende?q=${encodeURIComponent(`typ:IA AND gp:${gp}`)}`
   return page > 1 ? `${q}&seite=${page}` : q
-}
-
-function text(html: string): string {
-  return decodeEntities(html.replace(/<[^>]*>/g, ' ')).replace(/\s+/g, ' ').trim()
 }
 
 const ROMAN: Record<string, number> = { I: 1, V: 5, X: 10, L: 50 }

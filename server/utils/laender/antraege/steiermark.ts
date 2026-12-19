@@ -70,12 +70,11 @@
  */
 import type { LandAntrag, LandAntragState, LandLawRoute } from '#shared/types'
 import { LAND_PERIODS, type LandPeriod, type LandPeriodCalendars } from '#shared/utils/periodCalendar'
-import { decodeEntities } from '../../parliament/htmlText'
 import { landDate } from '../draftKind'
 import { LandEntryError, LandSourceError } from '../gate'
 import { documentLink } from '../session'
 import { STMK_PERIODS, stmkDetailUrl, stmkDraftUrl, stmkSearchUrl, type StmkPeriod } from '../steiermark'
-import { antragIdOf, clubsOf, isLawMotionTitle, type AntragFetch, type LandAntragReader } from './common'
+import { antragIdOf, clubsOf, htmlText, isLawMotionTitle, type AntragFetch, type LandAntragReader } from './common'
 
 export const STMK_ANTRAG_TYPE = 'SELBSTAENDIGER_ANTRAG'
 export type StmkStepType = 'BERICHT' | 'BESCHLUSS'
@@ -156,7 +155,7 @@ export function isStmkLawCandidate(title: string): boolean {
 
 /** A motion's proposal (`attachmentProposal`, HTML) as text. */
 function proposalText(html: unknown): string {
-  return typeof html === 'string' ? clean(decodeEntities(html.replace(/<[^>]+>/g, ' '))) : ''
+  return typeof html === 'string' ? htmlText(html) : ''
 }
 
 /**

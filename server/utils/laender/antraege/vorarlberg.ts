@@ -54,7 +54,7 @@ import { safeExternalUrl } from '#shared/utils/safeExternalUrl'
 import { decodeEntities } from '../../parliament/htmlText'
 import { landDate } from '../draftKind'
 import { LandEntryError, LandSourceError } from '../gate'
-import { antragIdOf, clubsOf, isLawMotionTitle, type AntragFetch, type LandAntragReader } from './common'
+import { antragIdOf, clubsOf, htmlText as text, isLawMotionTitle, type AntragFetch, type LandAntragReader } from './common'
 
 const ORIGIN = 'https://suche.vorarlberg.at'
 export const VBG_LIS = `${ORIGIN}/VLR/vlr_gov.nsf`
@@ -149,10 +149,6 @@ export interface VbgListPage {
   /** „Insgesamt gefunden: 242 Dokumente". */
   total: number
   rows: VbgListRow[]
-}
-
-function text(html: string): string {
-  return decodeEntities(html.replace(/<[^>]*>/g, ' ')).replace(/\s+/g, ' ').trim()
 }
 
 const ROW_RE =

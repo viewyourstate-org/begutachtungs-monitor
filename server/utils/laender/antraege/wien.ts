@@ -66,7 +66,7 @@ import type { LandAntrag, LandAntragState, LandLawRoute } from '#shared/types'
 import { safeExternalUrl } from '#shared/utils/safeExternalUrl'
 import { decodeEntities } from '../../parliament/htmlText'
 import { LandEntryError, LandSourceError } from '../gate'
-import { antragIdOf, clubsOf, isLawMotionTitle, type AntragFetch, type LandAntragReader } from './common'
+import { antragIdOf, clubsOf, htmlText, isLawMotionTitle, isoDay, type AntragFetch, type LandAntragReader } from './common'
 
 export const INFODAT = 'https://www.wien.gv.at/infodat'
 
@@ -328,7 +328,7 @@ export function outcomeOfGesetzesentwurf(row: Pick<InfodatRow, 'subject' | 'sess
     return {
       state: 'promulgated',
       stateLabel: p[1]!,
-      stateDate: isoOf(p[4]!, p[5]!, p[6]!) ?? '',
+      stateDate: isoDay(p[4]!, p[5]!, p[6]!) ?? '',
       lgbl: { number: Number(p[2]), year: Number(p[3]) },
     }
   }
@@ -369,17 +369,11 @@ export interface WienVorgang {
 }
 
 function text(html: string): string {
-  return clean(decodeEntities(html.replace(/<!--[\s\S]*?-->/g, '').replace(/<[^>]*>/g, ' ')))
+  return htmlText(html.replace(/<!--[\s\S]*?-->/g, ''))
 }
 
 function clean(s: string): string {
   return s.replace(/\s+/g, ' ').trim()
-}
-
-function isoOf(d: string, m: string, y: string): string | null {
-  const iso = `${y}-${m.padStart(2, '0')}-${d.padStart(2, '0')}`
-  const date = new Date(`${iso}T00:00:00Z`)
-  return !Number.isNaN(date.getTime()) && date.toISOString().startsWith(iso) ? iso : null
 }
 
 /** The HTML after `<h2 …>heading</h2>` up to the next heading or section. */
@@ -439,7 +433,7 @@ export function parseWienVorgang(html: string, detvid: number): WienVorgang {
     type,
     subject: text(subjectHtml),
     session: session ? clean(decodeEntities(session)) : null,
-    sessionDate: sd ? (isoOf(sd[1]!, sd[2]!, sd[3]!) ?? '') : '',
+    sessionDate: sd ? (isoDay(sd[1]!, sd[2]!, sd[3]!) ?? '') : '',
     textUrl: link ? safeExternalUrl(decodeEntities(link[1]!)) : null,
     clubs: antragstellerClubs(html),
     committee: committees.length ? committees.join('; ') : null,

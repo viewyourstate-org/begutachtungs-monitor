@@ -70,9 +70,8 @@
  * Pure but for `sbgAntragReader.read`, which is handed its fetch.
  */
 import type { LandAntrag, LandAntragState, LandLawRoute } from '#shared/types'
-import { decodeEntities } from '../../parliament/htmlText'
 import { LandEntryError, LandSourceError } from '../gate'
-import { antragIdOf, clubsOf, isLawMotionTitle, type AntragFetch, type LandAntragReader } from './common'
+import { antragIdOf, clubsOf, htmlText as text, isLawMotionTitle, isoDay, type AntragFetch, type LandAntragReader } from './common'
 
 const LPI = 'https://service.salzburg.gv.at/lpi/'
 
@@ -125,10 +124,6 @@ export interface LpiForm {
   fraktionen: LpiFraktion[]
 }
 
-function text(html: string): string {
-  return decodeEntities(html.replace(/<[^>]*>/g, ' ')).replace(/\s+/g, ' ').trim()
-}
-
 function optionsOf(html: string, name: string): { value: string; label: string }[] | null {
   const select = new RegExp(`<select[^>]*\\bname="${name}"[^>]*>([\\s\\S]*?)</select>`).exec(html)
   if (!select) return null
@@ -179,15 +174,9 @@ const BEILAGE_RE = /Beilagennummer:\s*(\d+)\s*</
 const VIEW_RE = /href="viewExtern\?id=(\d+)"/
 const PDF_RE = /href="https?:\/\/(www\.salzburg\.gv\.at\/00201lpi\/[^"]+?\.pdf)"/i
 
-function isoOf(d: string, m: string, y: string): string | null {
-  const iso = `${y}-${m.padStart(2, '0')}-${d.padStart(2, '0')}`
-  const date = new Date(`${iso}T00:00:00Z`)
-  return !Number.isNaN(date.getTime()) && date.toISOString().startsWith(iso) ? iso : null
-}
-
 function itemOf(block: string): LpiItem | null {
   const date = DATE_RE.exec(block)
-  const iso = date ? isoOf(date[1]!, date[2]!, date[3]!) : null
+  const iso = date ? isoDay(date[1]!, date[2]!, date[3]!) : null
   const id = VIEW_RE.exec(block)?.[1]
   const title = TITLE_RE.exec(block)
   const beilage = BEILAGE_RE.exec(block)?.[1]

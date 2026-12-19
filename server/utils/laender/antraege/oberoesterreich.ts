@@ -60,10 +60,11 @@
  */
 import type { LandAntrag, LandAntragState, LandLawRoute, LandProcedureStep } from '#shared/types'
 import { safeExternalUrl } from '#shared/utils/safeExternalUrl'
-import { decodeEntities } from '../../parliament/htmlText'
+import { decodeEntities, stripHtmlToText } from '../../parliament/htmlText'
+import { landDate } from '../draftKind'
 import { LandEntryError, LandSourceError } from '../gate'
 import { ooeBeilagePdf, ooeLandtagOf, parseOoeDetail } from '../oberoesterreich'
-import { antragIdOf, isLawMotionTitle, type AntragFetch, type LandAntragReader } from './common'
+import { antragIdOf, isLawMotionTitle, isoDay, type AntragFetch, type LandAntragReader } from './common'
 
 const LIS = 'https://www2.land-oberoesterreich.gv.at/internetltgbeilagen/'
 const LIS_HOST = new URL(LIS).host
@@ -100,32 +101,18 @@ export function ooeAntragPageUrl(gp: string, jahr: string, nummer: string): stri
   return `${LIS}InternetLtgBeilagenAnzeige.jsp?jahr=${jahr}&nummer=${nummer}&gp=${gp}`
 }
 
-const MONTHS: Record<string, string> = {
-  jänner: '01', januar: '01', februar: '02', märz: '03', april: '04', mai: '05', juni: '06',
-  juli: '07', august: '08', september: '09', oktober: '10', november: '11', dezember: '12',
-}
+const text = stripHtmlToText
 
-function text(html: string): string {
-  return decodeEntities(html.replace(/<[^>]*>/g, ' ')).replace(/\s+/g, ' ').replace(/\(\s+/g, '(').replace(/\s+\)/g, ')').trim()
-}
-
-function isoOf(d: string, m: string, y: string): string | null {
-  const iso = `${y}-${m.padStart(2, '0')}-${d.padStart(2, '0')}`
-  const date = new Date(`${iso}T00:00:00Z`)
-  return !Number.isNaN(date.getTime()) && date.toISOString().startsWith(iso) ? iso : null
-}
-
-/** „23. Oktober 2021" → `2021-10-23`. */
+/** „23. Oktober 2021" within a text → `2021-10-23`. */
 function isoOfLong(s: string): string | null {
   const m = /(\d{1,2})\.\s*([A-Za-zÄÖÜäöü]+)\s+(\d{4})/.exec(s)
-  const month = m ? MONTHS[m[2]!.toLowerCase()] : undefined
-  return m && month ? isoOf(m[1]!, month, m[3]!) : null
+  return m ? landDate(`${m[1]}. ${m[2]} ${m[3]}`) : null
 }
 
-/** „14.11.2024" → `2024-11-14`. */
+/** „14.11.2024" within a text → `2024-11-14`. */
 function isoOfDotted(s: string): string | null {
   const m = /(\d{1,2})\.(\d{1,2})\.(\d{4})/.exec(s)
-  return m ? isoOf(m[1]!, m[2]!, m[3]!) : null
+  return m ? isoDay(m[1]!, m[2]!, m[3]!) : null
 }
 
 function selectBody(html: string, name: string): string | null {

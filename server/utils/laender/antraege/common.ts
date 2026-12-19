@@ -13,6 +13,8 @@
  * Deliberately free of Nitro globals.
  */
 import type { LandAntrag, LandCode, LandLawRoute } from '#shared/types'
+import { decodeEntities } from '../../parliament/htmlText'
+import { landDate } from '../draftKind'
 
 export interface AntragFetchInit {
   method?: 'GET' | 'POST'
@@ -89,6 +91,16 @@ export function isLawMotionTitle(title: string): boolean {
 /** A register's key → an `id`: lower case, every run of other signs one hyphen. */
 export function antragIdOf(...parts: (string | number)[]): string {
   return parts.join('-').toLowerCase().normalize('NFKD').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '')
+}
+
+/** A stretch of a register's HTML as one line of text: tags dropped, entities decoded, every run of space one. */
+export function htmlText(html: string): string {
+  return decodeEntities(html.replace(/<[^>]*>/g, ' ')).replace(/\s+/g, ' ').trim()
+}
+
+/** A day the page writes in parts (day, month, year) → ISO; null where there is no such day (`landDate`). */
+export function isoDay(d: string, m: string, y: string): string | null {
+  return landDate(`${d}.${m}.${y}`)
 }
 
 /** The Klubs as a register names them, deduplicated, in German collation; null for none. */

@@ -63,7 +63,7 @@ import { safeExternalUrl } from '#shared/utils/safeExternalUrl'
 import { decodeEntities } from '../../parliament/htmlText'
 import { LandEntryError, LandSourceError } from '../gate'
 import { attr, hiddenInputs, pageForms } from '../session'
-import { antragIdOf, clubsOf, isLawMotionTitle, joinKeyOf, LandAntragNotFollowedError, type AntragFetch, type AntragFetchInit, type LandAntragReader } from './common'
+import { antragIdOf, clubsOf, htmlText as text, isLawMotionTitle, joinKeyOf, LandAntragNotFollowedError, type AntragFetch, type AntragFetchInit, type LandAntragReader } from './common'
 
 export const BGLD_LANDTAG_ORIGIN = 'https://ltmobil.bgld-landtag.at'
 const BASE = `${BGLD_LANDTAG_ORIGIN}/vorlagen.nsf`
@@ -87,10 +87,6 @@ const MOTION_KINDS = /^(?:Klubvorlagen|selbständige Anträge von Ldt-Abgeordnet
 
 /** A view's pages at most, against a pager that never ends (GP XXII has about 38). */
 const MAX_PAGES = 80
-
-function text(html: string): string {
-  return decodeEntities(html.replace(/<[^>]*>/g, ' ')).replace(/\s+/g, ' ').trim()
-}
 
 export function bgldViewUrl(view: string): string {
   return `${BASE}/${view}`
