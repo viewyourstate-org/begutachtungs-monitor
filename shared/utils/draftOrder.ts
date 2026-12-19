@@ -405,11 +405,13 @@ export function rowStationDay(row: DraftListRow, station: DraftStation): string 
     }
     // No day of reaching the Regierungsvorlage or Parliament in their
     // sources: they keep their list key (`rowOrderKey`), the Kundmachung
-    // once promulgated, else the Einlangen, the day their row shows.
+    // once promulgated, else the Einlangen, the day their row shows. A
+    // Landtag motion likewise, as the Bund's Antrag (19.12.2026).
     case 'law':
     case 'antrag':
     case 'treaty':
     case 'vorlage':
+    case 'landAntrag':
       return rowOrderKey(row).startedAt
   }
 }
