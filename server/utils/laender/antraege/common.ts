@@ -37,9 +37,12 @@ export interface LandAntragReader {
   /**
    * The motion's `id` a law's RIS route names (`LandLawRoute`, `routeOf`),
    * or null where the route cannot be tied to one without guessing. The
-   * join of a motion to the law it became (`antraegeService.ts`).
+   * join of a motion to the law it became (`antraegeService.ts`). The law's
+   * dates are given because a route may name a number that restarts each
+   * period (Steiermark's „EZ 1409/1"): `decidedAt` the Landtag's Beschluss,
+   * `date` the Kundmachung, ISO, '' where unknown.
    */
-  idOfRoute(route: LandLawRoute): string | null
+  idOfRoute(route: LandLawRoute, law: { decidedAt: string; date: string }): string | null
 }
 
 /**
