@@ -728,6 +728,13 @@ const searchPlaceholder = computed(() => {
   return `${rowNounDe(visibleKinds.value, 'nom')[1]} durchsuchen …`
 })
 
+/* The first column's heading names the rows as the search field does
+ * (19.12.2026, maintainer): „Antrag" over the Anträge of the tab
+ * „Parlament", „Eintrag" over a mix; „Entwurf" while the rows come. */
+const leadColumn = computed(() =>
+  !gateData.value || listPending.value || (nothingReadable.value && !entries.value.length) ? 'Entwurf' : rowNounDe(visibleKinds.value, 'nom')[0],
+)
+
 /* Selects are TokenSelect (native <select> in token styling with the
  * page-wide chevron) — see that component for why not USelect. */
 </script>
@@ -764,6 +771,7 @@ const searchPlaceholder = computed(() => {
     </h2>
     <EntryList
       :entries="shownEntries"
+      :lead="leadColumn"
       class="mt-6"
       :sortable="sortColumns"
       :count-column="countsStatements ? undefined : null"

@@ -55,9 +55,9 @@ const props = defineProps<{
    */
   ordered?: boolean
   /**
-   * The first column's heading. „Entwurf" everywhere except where the rows
-   * are not drafts: the „Zweite Runde" section lists Regierungsvorlagen, and
-   * a header calling them „Entwurf" would be the one place where the scaffold
+   * The first column's heading. „Entwurf" unless the rows are something
+   * else: the caller names them (`/bund`'s previews; the lists by their
+   * rows' kind, `rowNounDe`, 19.12.2026), so the scaffold never
    * contradicts the content.
    */
   lead?: string

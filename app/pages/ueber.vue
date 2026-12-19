@@ -3,6 +3,7 @@ import { isSiteFeedbackOn } from '#shared/utils/siteFeedback'
 import { REPORT_LABEL_DE } from '~/utils/contact'
 import { PAGE_NAME_DE } from '#shared/utils/pageNames'
 import { PUBLISHER } from '~/utils/publisher'
+import { BUND_DRAFTS_PATH } from '#shared/utils/levelPaths'
 
 usePageSeo({
   title: PAGE_NAME_DE['/ueber'],
@@ -219,9 +220,11 @@ const contact = useContact()
         Regierungsvorlage oder welcher Antrag und welche Kundmachung zu
         einem Entwurf gehören und zu welchem Landesgesetz ein Antrag im
         Landtag führte,
-        wo die Quelle es nicht nennt, die Textvergleiche und die Zählungen
+        wo die Quelle es nicht nennt, die Textvergleiche, die Zählungen
         auf der Seite
-        <NuxtLink to="/zahlen" class="link-inline">Begutachtung im Bund in Zahlen</NuxtLink>.
+        <NuxtLink to="/zahlen" class="link-inline">Begutachtung im Bund in Zahlen</NuxtLink>
+        und was ein Initiativantrag nach seiner Einbringung gewann, in der
+        <NuxtLink :to="BUND_DRAFTS_PATH" class="link-inline">Liste des Bundes</NuxtLink>.
         Unter jedem
         solchen Abschnitt steht, was vom Monitor stammt, und „Methode“ öffnet
         dort, wie es entsteht. Eine fehlende
