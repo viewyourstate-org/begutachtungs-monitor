@@ -5,10 +5,14 @@
  * its site's pace, cached per Land and span, joined to the laws the
  * motions became (`join.ts`).
  *
- * PACE. Every request of every reader goes through the fetch it is handed
- * here: the allowlist on every hop (`upstreamHostsOnly`), one request per
- * host every `ANTRAG_GAP_MS` at most (`SitePacer`), and after a 403 none
- * to that host for two hours, kept on disk (`pauseFile`). Steiermark's
+ * PACE. Every request of every motions reader goes through the fetch it
+ * is handed here: the allowlist on every hop (`upstreamHostsOnly`), one
+ * motions request per host every `ANTRAG_GAP_MS` at most (`SitePacer`),
+ * and after a 403 none to that host for two hours, kept on disk
+ * (`pauseFile`). The pace holds for the motions only: the drafts' readers
+ * on the same hosts (Oberösterreich's LIS, `www.wien.gv.at`) use no pacer,
+ * and the upstream client limits how many requests are in flight per
+ * host, not how they are spaced (`upstream/fetch.ts`, `HOST_CONCURRENCY`). Steiermark's
  * PALLAST shares the pacer of its Begutachtungen (`STMK_PACER`, one
  * request every ten seconds), so the two reads never add up to more than
  * the operator asked for. One read per Land at a time (`oneAtATime`): a
