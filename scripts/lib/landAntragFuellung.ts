@@ -114,6 +114,29 @@ export function reasonKey(reason: string): string {
   return reason.replace(/„[^“"]*[“"]/g, '„…“').replace(/https?:\/\/\S+/g, '<url>').replace(/\d+/g, 'n').slice(0, 200)
 }
 
+/**
+ * Vorarlberg's motion text, for this measurement only (maintainer,
+ * 19.12.2026): the LIS links each motion's PDF on its maker's host, which
+ * also serves other customers' databases, so the server's list of hosts
+ * (`UPSTREAM_HOSTS`) does not take it and the reader gives no `textUrl`.
+ * The script follows the link the motion's own page carries
+ * (`OpenPDF("…")`), and only over https to `agi-imc.de` under `/VLR/`,
+ * Vorarlberg's Landtag's database there; anything else is null. Whether
+ * the page was read live in this run (Vorarlberg's condition) is the
+ * caller's check.
+ */
+export function vbgFiledPdfOf(html: string): string | null {
+  const raw = /OpenPDF\("([^"]+)"\)/.exec(html)?.[1]
+  if (!raw) return null
+  let url: URL
+  try {
+    url = new URL(raw.replace(/&amp;/g, '&'))
+  } catch {
+    return null
+  }
+  return url.protocol === 'https:' && url.hostname === 'agi-imc.de' && !url.port && url.pathname.startsWith('/VLR/') ? url.href : null
+}
+
 /* ------------------------------- traffic ------------------------------- */
 
 /** The hosts of each Land's register and documents, for the budget of a cold read. */
@@ -123,7 +146,7 @@ export const LAND_HOSTS: Readonly<Partial<Record<LandCode, readonly string[]>>> 
   ooe: ['www2.land-oberoesterreich.gv.at'],
   sbg: ['service.salzburg.gv.at', 'www.salzburg.gv.at'],
   stmk: ['pallast2.stmk.gv.at'],
-  vbg: ['suche.vorarlberg.at', 'agi-imc.de', 'www.agi-imc.de'],
+  vbg: ['suche.vorarlberg.at', 'agi-imc.de'],
   w: ['www.wien.gv.at'],
 }
 

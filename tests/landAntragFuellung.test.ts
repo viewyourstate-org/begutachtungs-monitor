@@ -1,7 +1,8 @@
+import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 import type { LandAntrag, LandLaw, LandLawRoute } from '../shared/types'
 import {
-  fillMarks, landOfHost, median, paceMsOf, pickSamples, rawKeyOf, reasonKey, spanOf, tieMotions, uniqueLaws,
+  fillMarks, landOfHost, median, paceMsOf, pickSamples, rawKeyOf, reasonKey, spanOf, tieMotions, uniqueLaws, vbgFiledPdfOf,
 } from '../scripts/lib/landAntragFuellung'
 
 /**
@@ -124,5 +125,25 @@ describe('traffic and reasons', () => {
   it('groups a reason without its numbers, names and addresses', () => {
     expect(reasonKey('In „Initiativantrag 12/2025“ fand der Monitor keinen Gesetzestext')).toBe(reasonKey('In „Initiativantrag 99/2026“ fand der Monitor keinen Gesetzestext'))
     expect(reasonKey('nicht gelesen: https://a.invalid/1.pdf HTTP 404')).toBe('nicht gelesen: <url> HTTP n')
+  })
+})
+
+describe('vbgFiledPdfOf: Vorarlberg\'s motion text, for the measurement only', () => {
+  it('takes the PDF the recorded page links on agi-imc.de under /VLR/', () => {
+    const html = readFileSync('tests/fixtures/landtag-antraege/vbg/59CCD809DCD6B751C125875F004C5063.html', 'utf8')
+    const url = vbgFiledPdfOf(html)!
+    expect(new URL(url).hostname).toBe('agi-imc.de')
+    expect(new URL(url).pathname).toMatch(/^\/VLR\/vlr_gov\.nsf\/0\/59CCD809DCD6B751C125875F004C5063\/\$FILE\/.+\.pdf$/)
+  })
+
+  it('refuses every other host, path, scheme or port', () => {
+    const page = (href: string) => `<a href=javascript:OpenPDF("${href}")>PDF</a>`
+    expect(vbgFiledPdfOf(page('https://www.agi-imc.de/VLR/a.pdf'))).toBeNull()
+    expect(vbgFiledPdfOf(page('https://agi-imc.de/OTHER/a.pdf'))).toBeNull()
+    expect(vbgFiledPdfOf(page('https://agi-imc.de/VLR/../OTHER/a.pdf'))).toBeNull()
+    expect(vbgFiledPdfOf(page('http://agi-imc.de/VLR/a.pdf'))).toBeNull()
+    expect(vbgFiledPdfOf(page('https://agi-imc.de:8443/VLR/a.pdf'))).toBeNull()
+    expect(vbgFiledPdfOf(page('https://agi-imc.de.example/VLR/a.pdf'))).toBeNull()
+    expect(vbgFiledPdfOf('<p>kein PDF</p>')).toBeNull()
   })
 })

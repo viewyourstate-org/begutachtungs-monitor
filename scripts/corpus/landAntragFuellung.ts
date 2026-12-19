@@ -44,6 +44,10 @@
  * (default 150) is stopped and said so. Vorarlberg's documents are fetched
  * only where the motion's page was read live in the same run
  * (`foundations.md`, Vorarlberg's condition); a cached one is read from disk.
+ * Vorarlberg's motion texts stand on the LIS maker's host, which the
+ * server's hosts do not take: this script alone follows the PDF link of the
+ * motion's page there, over https to `agi-imc.de` under `/VLR/` and nothing
+ * else (`vbgFiledPdfOf`, maintainer 19.12.2026), through the wrapper above.
  *
  * WHAT IT CANNOT TELL. A count of inserted units says nothing about whether
  * an insertion is a new rule or a technical one (memo 5.8); `proben/` holds
@@ -60,7 +64,7 @@ import { todayIso } from '../../shared/utils/format'
 import { getText, scriptUserAgent } from '../lib/http'
 import { argPair } from '../lib/args'
 import {
-  fillMarks, LAND_HOSTS, landOfHost, median, paceMsOf, pickSamples, rawKeyOf, reasonKey, spanOf, tieMotions, uniqueLaws, type Tie,
+  fillMarks, LAND_HOSTS, landOfHost, median, paceMsOf, pickSamples, rawKeyOf, reasonKey, spanOf, tieMotions, uniqueLaws, vbgFiledPdfOf, type Tie,
 } from '../lib/landAntragFuellung'
 
 const SCRIPT = 'corpus/landAntragFuellung'
@@ -222,7 +226,7 @@ const { wAntragReader } = await import('../../server/utils/laender/antraege/wien
 const { LandSession } = await import('../../server/utils/laender/session')
 const { lawAsDraftDetail } = await import('../../server/utils/laender/landLawsService')
 const { textSources } = await import('../../server/utils/laender/texts/stations')
-const { plenumSource } = await import('../../server/utils/laender/texts/read')
+const { pagesOfBytes, pdfSource, plenumSource } = await import('../../server/utils/laender/texts/read')
 const { compareReadTexts, withAnnexesUnread } = await import('../../server/utils/laender/landLawDiffService')
 const { fetchLgblIndex } = await import('../../server/utils/laender/lgblIndex')
 const { routeOf } = await import('../../server/utils/laender/landLaws')
@@ -344,12 +348,31 @@ interface Row {
   filedNote: string | null
 }
 
+/** The motion page as this run read it, from disk: the reader fetched it through the wrapper above. */
+async function vbgFiledPdf(m: LandAntrag): Promise<string | null> {
+  try {
+    return vbgFiledPdfOf(await readFile(join(RAW, new URL(m.url).host, `${rawKeyOf('GET', m.url, '')}.bin`), 'utf8'))
+  } catch {
+    return null
+  }
+}
+
+/** A document's pages through the wrapper above (paced, kept, 403 respected), not the server's upstream fetch. */
+async function scriptPages(url: string): Promise<string[]> {
+  const res = await fetch(url)
+  if (!res.ok) throw new Error(`HTTP ${res.status} für ${url}`)
+  return pagesOfBytes(new Uint8Array(await res.arrayBuffer()))
+}
+
 async function measure(land: ReadLand, m: LandAntrag, ties: Tie[]): Promise<Row> {
   const row: Row = { land, m, span: spanOf(m, von), pairs: [], passed: null, filedNote: null }
   if (!ties.length) return row
-  if (!m.textUrl) {
+  // Vorarlberg: the PDF its page links on agi-imc.de, for this measurement only (`vbgFiledPdfOf`).
+  const vbgPdf = land === 'vbg' && !m.textUrl ? await vbgFiledPdf(m) : null
+  const filedUrl = m.textUrl ?? vbgPdf
+  if (!filedUrl) {
     row.filedNote = land === 'vbg'
-      ? 'kein Text des Antrags: der Leser gibt keine Adresse (agi-imc.de steht nicht in UPSTREAM_HOSTS)'
+      ? 'kein Text des Antrags: die Seite des Antrags verlinkt kein PDF unter agi-imc.de/VLR/'
       : 'kein Text des Antrags im Register (textUrl null)'
     for (const t of ties) row.pairs.push({ law: t.law, tie: t.by, lgbl: { kind: 'not', reason: row.filedNote } })
     return row
@@ -358,7 +381,7 @@ async function measure(land: ReadLand, m: LandAntrag, ties: Tie[]): Promise<Row>
   if (land === 'vbg' && !liveUrls.has(m.url)) {
     const reason = 'Vorarlbergs Bedingung: die Seite des Antrags kam in diesem Lauf aus dem Zwischenspeicher, das Dokument wird nicht abgerufen'
     try {
-      await readFile(join(RAW, new URL(m.textUrl).host, `${rawKeyOf('GET', m.textUrl, '')}.json`))
+      await readFile(join(RAW, new URL(filedUrl).host, `${rawKeyOf('GET', filedUrl, '')}.json`))
     } catch {
       for (const t of ties) row.pairs.push({ law: t.law, tie: t.by, lgbl: { kind: 'not', reason } })
       return row
@@ -377,11 +400,11 @@ async function measure(land: ReadLand, m: LandAntrag, ties: Tie[]): Promise<Row>
       procedureFrom: 'ris',
       periode: t.law.route?.period ?? null,
       comparisons: [['antrag', 'lgbl']],
-      firstText: { station: 'antrag', label: `Initiativantrag ${m.number}`, url: m.textUrl },
+      firstText: { station: 'antrag', label: `Initiativantrag ${m.number}`, url: filedUrl },
       text: null,
     }
     const sources = textSources(land, lawAsDraftDetail(detail))
-    const a = sources.antrag
+    const a = sources.antrag ?? (vbgPdf ? pdfSource(`Initiativantrag ${m.number}`, vbgPdf, 'Vorarlberger Landtag', scriptPages) : undefined)
     const b = sources.lgbl
     if (!a || !b) {
       row.pairs.push({ law: t.law, tie: t.by, lgbl: { kind: 'not', reason: !a ? 'Adresse des Antragstexts nicht auf der Liste der Quellen (safeExternalUrl)' : 'keine Kundmachung' } })
