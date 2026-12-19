@@ -37,10 +37,20 @@ import { firstQueryValue } from '#shared/utils/queryParams'
 export const MOVERS_PARAM = 'eingebracht'
 
 /**
- * The select's value: '' for every mover, else one recorded set of Klubs,
- * its names in German collation joined by a comma („GRÜNE,ÖVP").
+ * The select's value: '' for every mover, `MOVERS_NONE` for the Anträge
+ * whose record names no Klub, else one recorded set of Klubs, its names in
+ * German collation joined by a comma („GRÜNE,ÖVP").
  */
 export type MoverFilter = string
+
+/**
+ * The value „Kein Klub genannt" (`?eingebracht=ohne`, maintainer,
+ * 19.12.2026): the Initiativanträge whose Betreff names no Klub (one in GP
+ * XXVI, 934/A). Until then they stood under no value but „Alle Klubs", and
+ * a sentence said so; now they have an option of their own, offered while
+ * one stands in the period.
+ */
+export const MOVERS_NONE = 'ohne'
 
 /** A set's value in the address: its Klubs, sorted, joined by a comma. */
 export function moverSetValue(klubs: readonly string[]): MoverFilter {
@@ -50,6 +60,7 @@ export function moverSetValue(klubs: readonly string[]): MoverFilter {
 /** The address's value read back: a set of known Klubs (sorted), or '' for anything else. */
 export function parseMoverFilter(v: unknown): MoverFilter {
   const raw = (firstQueryValue(v) ?? '').trim()
+  if (raw === MOVERS_NONE) return MOVERS_NONE
   const klubs = raw.split(',').map((k) => k.trim()).filter(Boolean)
   return klubs.length && klubs.every((k) => KLUB_NAMES.has(k)) ? moverSetValue(klubs) : ''
 }
@@ -57,27 +68,37 @@ export function parseMoverFilter(v: unknown): MoverFilter {
 /**
  * An Initiativantrag under a value: exactly the recorded set. A part of it
  * does not count, nor does a set with other Klubs beside them. An Antrag
- * whose Klubs could not be read stands under no value but ''.
+ * whose record names no Klub stands under '' and `MOVERS_NONE`; an answer
+ * from before the field (no key) under '' alone.
  */
 export function moverAdmitsAntrag(f: MoverFilter, a: Pick<AntragRow, 'moverClubs'>): boolean {
   if (!f) return true
+  if (f === MOVERS_NONE) return a.moverClubs === null || a.moverClubs?.length === 0
   return !!a.moverClubs?.length && moverSetValue(a.moverClubs) === f
 }
 
 /** The words of the select and of what it says. */
 export const MOVER_FILTER_DE = {
-  /** The select's name, for a screen reader (`<label>`), and the chip's lead. */
-  label: 'Eingebracht von',
+  /**
+   * The select's name, for a screen reader (`<label>`), and the chip's lead:
+   * „Klubs", as the Ministerium's select is „Ministerium" (maintainer,
+   * 19.12.2026). „Eingebracht von" names the tick boxes above it; both under
+   * one name were announced alike.
+   */
+  label: 'Klubs',
   /** The option that narrows nothing. */
   all: 'Alle Klubs',
+  /** The option for the Anträge whose record names no Klub (`MOVERS_NONE`). */
+  none: 'Kein Klub genannt',
 } as const
 
 /** A value's label, as its option and its chip say it: its Klubs. */
 export function moverLabelDe(f: MoverFilter): string {
+  if (f === MOVERS_NONE) return MOVER_FILTER_DE.none
   return f ? klubsDe(f.split(',')) : MOVER_FILTER_DE.all
 }
 
-/** The chip of the closed panel: „Eingebracht von: GRÜNE und ÖVP". */
+/** The chip of the closed panel: „Klubs: GRÜNE und ÖVP". */
 export function moverChipDe(f: MoverFilter): string {
   return `${MOVER_FILTER_DE.label}: ${moverLabelDe(f)}`
 }
@@ -89,15 +110,17 @@ export interface MoverSelectOption {
 
 /**
  * The select's options: „alle", then every set the period's Anträge record,
- * by name in German collation. The sets come from the Anträge as they
- * arrive; the chosen value stands even before them, so a link never lands on
- * a blank select (the Ministerien's rule).
+ * by name in German collation, and „Kein Klub genannt" last while an Antrag
+ * of the period names none (`unnamed`). The sets come from the Anträge as
+ * they arrive; the chosen value stands even before them, so a link never
+ * lands on a blank select (the Ministerien's rule).
  */
-export function moverSelectFor(o: { chosen: MoverFilter; sets: readonly (readonly string[])[] }): MoverSelectOption[] {
+export function moverSelectFor(o: { chosen: MoverFilter; sets: readonly (readonly string[])[]; unnamed?: boolean }): MoverSelectOption[] {
   const sets = new Set(o.sets.filter((s) => s.length).map(moverSetValue))
-  if (o.chosen) sets.add(o.chosen)
+  if (o.chosen && o.chosen !== MOVERS_NONE) sets.add(o.chosen)
   const bySet = [...sets].sort((a, b) => klubsDe(a.split(',')).localeCompare(klubsDe(b.split(',')), 'de'))
-  return ['', ...bySet].map((value) => ({ value, label: moverLabelDe(value) }))
+  const none = o.unnamed || o.chosen === MOVERS_NONE ? [MOVERS_NONE] : []
+  return ['', ...bySet, ...none].map((value) => ({ value, label: moverLabelDe(value) }))
 }
 
 /** An Initiativantrag's row: its movers' Klubs by their act, or nothing where they could not be read (`antragMoversGapDe`). */
@@ -113,14 +136,15 @@ export function committeeMoverDe(v: Pick<OpenVorlage, 'kind' | 'committee'>): st
 
 /**
  * The Anträge of the period whose Betreff names no Klubs (`clubsOfBetreff`
- * null): their rows name no mover, and they stand under no option of
- * „Eingebracht von". Said once, never left to silence. None in GP XXVIII
- * (183 of 183 named, measured 17.12.2026 over the cached records of
- * 14.11.2026; `docs/decisions/lists.md`).
+ * null): their rows name no mover, and of the Klub select's values they
+ * stand under „Kein Klub genannt" alone. Said once, never left to silence,
+ * where the select stands. None in GP XXVIII (183 of 183 named, measured
+ * 17.12.2026 over the cached records of 14.11.2026;
+ * `docs/decisions/lists.md`).
  */
 export function antragMoversGapDe(items: readonly Partial<Pick<AntragRow, 'moverClubs'>>[]): string | null {
   // An answer from before the field (no key) is not counted as unread.
   const n = items.filter((a) => a.moverClubs === null || a.moverClubs?.length === 0).length
   if (!n) return null
-  return gapDe('unreadable', `bei ${countLabelDe(n, 'Initiativantrag', 'Initiativanträgen')}, welche Klubs ${n === 1 ? 'ihn' : 'sie'} eingebracht haben; ${n === 1 ? 'er steht' : 'sie stehen'} unter keiner Auswahl von „${MOVER_FILTER_DE.label}“.`)
+  return gapDe('unreadable', `bei ${countLabelDe(n, 'Initiativantrag', 'Initiativanträgen')}, welche Klubs ${n === 1 ? 'ihn' : 'sie'} eingebracht haben; ${n === 1 ? 'er steht' : 'sie stehen'} unter „${MOVER_FILTER_DE.none}“.`)
 }

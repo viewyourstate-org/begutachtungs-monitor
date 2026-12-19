@@ -28,10 +28,11 @@
  * reach it without Nuxt's aliases; auto-imported in `app/` and imported
  * there as `#shared/utils/searchHaystack`.
  */
-import type { AntragRow, DraftSummary, FederalLaw, RisConsultation, TreatyRow } from '../types'
+import type { AntragRow, DraftSummary, FederalLaw, LandAntrag, LandAntragJoin, RisConsultation, TreatyRow } from '../types'
 import { aliasHaystack } from './draftAliases'
 import { bgblShort } from './format'
 import { committeeMovedByDe } from './clubs'
+import { landAntragStateDe } from './landAntraege'
 import { motionRouteNoteDe } from './motionPath'
 import { MAX_LIST_QUERY_CHARS, MAX_LIST_QUERY_TERMS } from './queryParams'
 import { matchesQuery, queryReadings } from './textMatch'
@@ -87,6 +88,18 @@ export function draftHaystack(item: DraftSearchFields): string {
  */
 export function antragHaystack(a: Pick<AntragRow, 'title' | 'citation' | 'state' | 'bgbl' | 'topics'>): string {
   return `${a.title} ${a.citation}${topicsHaystack(a.topics)}${a.state === 'promulgated' ? printedBgbl(a.bgbl?.number) : ''}`
+}
+
+/**
+ * A Landtag Initiativantrag's row (19.12.2026, `landAntragRow`): title,
+ * the register's number, the Klubs it names, and what its state prints
+ * beside the word — the Landesgesetzblatt once it became law („LGBl. Nr.
+ * 57/2026", `landAntragStateDe`), so „57/2026" finds it as a Bund row is
+ * found by its Kundmachung (`printedBgbl`).
+ */
+export function landAntragHaystack(a: Pick<LandAntrag, 'title' | 'number' | 'clubs' | 'state' | 'stateLabel' | 'stateDate' | 'date' | 'lgbl'>, join?: LandAntragJoin | null): string {
+  const detail = landAntragStateDe(a, join).detail
+  return `${a.title} ${a.number} ${(a.clubs ?? []).join(' ')}${detail ? ` ${detail}` : ''}`
 }
 
 /**

@@ -12,7 +12,8 @@
  * clause, never on its own.
  */
 import { describe, expect, it } from 'vitest'
-import { ministryToken, ministryTokens, stripMinistryMentions } from '../shared/utils/searchHaystack'
+import { landAntragHaystack, ministryToken, ministryTokens, stripMinistryMentions } from '../shared/utils/searchHaystack'
+import { matchesQuery } from '../shared/utils/textMatch'
 
 const BMLUK = 'Bundesministerium für Land- und Forstwirtschaft, Klima- und Umweltschutz, Regionen und Wasserwirtschaft'
 const BMF = 'Bundesministerium für Finanzen'
@@ -113,5 +114,15 @@ describe('stripMinistryMentions', () => {
   it('kommt mit leerem Text und leerer Liste zurecht', () => {
     expect(stripMinistryMentions('', tokens)).toBe('')
     expect(stripMinistryMentions('Klimagesetz', [])).toBe('Klimagesetz')
+  })
+})
+
+describe('landAntragHaystack (19.12.2026)', () => {
+  const a = { title: 'Gesetz, mit dem das Kulturförderungsgesetz geändert wird', number: '2100-0497', clubs: ['SPÖ'], state: 'promulgated' as const, stateLabel: '', stateDate: '2026-07-10', date: '2026-05-21', lgbl: { number: 57, year: 2026 } }
+  it('reads what the row prints: title, number, Klubs and the Landesgesetzblatt', () => {
+    for (const q of ['Kulturförderungsgesetz', '2100-0497', 'SPÖ', '57/2026']) expect(matchesQuery(landAntragHaystack(a), q)).toBe(true)
+  })
+  it('names no Landesgesetzblatt the row does not print', () => {
+    expect(matchesQuery(landAntragHaystack({ ...a, state: 'open', lgbl: null }), '57/2026')).toBe(false)
   })
 })

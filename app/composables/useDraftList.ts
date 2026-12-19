@@ -102,8 +102,8 @@ import { antragRouteCitation } from '#shared/utils/motionPath'
 import { LAND_ANTRAEGE_FOLLOWED, joinLandAntraege, landAntraegeGapNotesDe, landAntragRowKey, type LandAntraegeState } from '#shared/utils/landAntraege'
 import { landAntraegeShownIn, landAntraegeWanted, landAntragOhneGapDe, landAntragStandsIn, landLawFacetsOf } from '~/utils/landAntraege'
 import { matchesQuery } from '#shared/utils/textMatch'
-import { antragMoversGapDe, moverAdmitsAntrag, moverSelectFor } from '~/utils/movers'
-import { antragHaystack, federalLawHaystack, openVorlageHaystack, treatyHaystack } from '#shared/utils/searchHaystack'
+import { antragMoversGapDe, moverAdmitsAntrag, moverSelectFor, MOVERS_NONE } from '~/utils/movers'
+import { antragHaystack, federalLawHaystack, landAntragHaystack, openVorlageHaystack, treatyHaystack } from '#shared/utils/searchHaystack'
 import { TOPIC_NONE, topicMatches } from '#shared/utils/topics'
 import { TOPIC_DE, TOPIC_SCOPE_DE, topicMenuOf, topicScopeApplies, topicUnknownDe, topicUntaggedDe } from '~/utils/topics'
 import type { DraftFilters } from '~/composables/useDraftFilters'
@@ -707,13 +707,16 @@ export function useDraftList(filters: DraftFilters, sources: {
     bund.value && eingebracht.value && moversApplyTo(appliedView.value) ? eingebracht.value : '')
   /* The options: every set the period's Anträge record (all of them, before
    * any filter: the menu is the period's, as the topics'), as they arrive. */
+  const periodAntraege = computed(() => antraegeData.value && (!selectedGp.value || selectedGp.value === antraegeData.value.gp) ? antraegeData.value.items : [])
   const moverOptions = computed(() => moverSelectFor({
     chosen: eingebracht.value,
     sets: [
-      ...(antraegeData.value && (!selectedGp.value || selectedGp.value === antraegeData.value.gp) ? antraegeData.value.items : []).map((a) => a.moverClubs ?? []),
+      ...periodAntraege.value.map((a) => a.moverClubs ?? []),
       // The Anträge a draft's row stands for (18.12.2026): their Klubs are a set too.
       ...(meData.value?.items ?? []).map((d) => (antragRouteCitation(d) !== null ? d.chain?.motionClubs ?? [] : [])),
     ],
+    // „Kein Klub genannt" while an Antrag of the period names none (19.12.2026).
+    unnamed: periodAntraege.value.some((a) => moverAdmitsAntrag(MOVERS_NONE, a)),
   }))
   /* Which draft halves the applied view shows rows of (`draftRowsOf`): with a
    * route ticked the Ministerialentwürfe alone, those whose row names it
@@ -1059,8 +1062,9 @@ export function useDraftList(filters: DraftFilters, sources: {
       ? undefined
       : antraegeError.value ? 'failed' as const : antraegePending.value ? 'pending' as const : antragItems.value.filter((a) => !lawOfAntrag(a)).length)
   /* Where they did not come whole: one sentence per gap (`antragGapNotes`).
-   * And where „Eingebracht von" can be chosen, the Anträge whose Klubs were
-   * not read (`antragMoversGapDe`): only here, where the select stands, and
+   * And where the Klub select stands („Klubs" ticked under „Eingebracht
+   * von"), the Anträge whose Klubs were not read (`antragMoversGapDe`): only
+   * there, and
    * counted over the rows the view holds under every other filter — those
    * a value of the select would leave out. The Ministerialentwürfe whose
    * text came as an Initiativantrag count with them (18.12.2026): they
@@ -1072,7 +1076,7 @@ export function useDraftList(filters: DraftFilters, sources: {
     .map(() => ({ moverClubs: null })))
   const antragNotes = computed(() => {
     const anträge = antraegeInView.value ? underThema(antragItemsUnmovedAt(stations.value, meNamingAntraege.value)) : []
-    const unread = bund.value && standing.value.movers ? antragMoversGapDe([...anträge, ...meMoversUnread.value]) : null
+    const unread = bund.value && standing.value.movers && appliedView.value.weg.includes('klubs') ? antragMoversGapDe([...anträge, ...meMoversUnread.value]) : null
     /* Under „Ohne Entwurf", where the Anträge that are no law cannot be
      * proven without a draft (18.12.2026). */
     const ohne = antraegeInView.value && antragRowsKind.value === 'ohne'
@@ -1148,7 +1152,7 @@ export function useDraftList(filters: DraftFilters, sources: {
     if (!data) return []
     return landAntragJoin.value.own
       .filter((a) => landAntragStandsIn(appliedView.value, a, landAntragStatusOk(st)))
-      .filter((a) => matchesQuery(`${a.title} ${a.number} ${(a.clubs ?? []).join(' ')}`, qDebounced.value))
+      .filter((a) => matchesQuery(landAntragHaystack(a, data.joins[a.land]?.[a.id]), qDebounced.value))
       .filter((a) => inSpan(landAntragRow(a, data.joins[a.land]?.[a.id])))
   }
   const landAntragItems = computed(() => landAntragItemsAt(stations.value))

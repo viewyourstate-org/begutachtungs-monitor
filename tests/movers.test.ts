@@ -14,6 +14,7 @@ import {
   committeeMoverDe,
   moverAdmitsAntrag,
   moverChipDe,
+  MOVERS_NONE,
   moverSelectFor,
   moverSetValue,
   MOVER_FILTER_DE,
@@ -146,7 +147,7 @@ describe('what a row says', () => {
 
   it('says once how many Anträge name no Klubs, and nothing for an answer from before the field', () => {
     expect(antragMoversGapDe([{ moverClubs: null }, { moverClubs: ['ÖVP'] }]))
-      .toBe('Nicht lesbar: bei 1 Initiativantrag, welche Klubs ihn eingebracht haben; er steht unter keiner Auswahl von „Eingebracht von“.')
+      .toBe('Nicht lesbar: bei 1 Initiativantrag, welche Klubs ihn eingebracht haben; er steht unter „Kein Klub genannt“.')
     expect(antragMoversGapDe([{ moverClubs: null }, { moverClubs: [] }])).toMatch(/^Nicht lesbar: bei 2 Initiativanträgen, welche Klubs sie eingebracht haben; sie stehen/)
     expect(antragMoversGapDe([{}, { moverClubs: ['ÖVP'] }])).toBeNull()
     // Not among the Anträge's general notes, which `/bund`'s previews show
@@ -158,12 +159,12 @@ describe('what a row says', () => {
 describe('the closed panel\'s chips of „Eingebracht von" (18.12.2026)', () => {
   it('shows a kind with a value by the value\'s chip, the kinds without one in one chip with the lead', () => {
     expect(activeFilterChips({ status: 'all', gp: '', ministry: '', weg: ['klubs'], eingebracht: 'GRÜNE,ÖVP' }))
-      .toEqual([{ key: 'eingebracht', label: 'Eingebracht von: GRÜNE und ÖVP' }])
+      .toEqual([{ key: 'eingebracht', label: 'Klubs: GRÜNE und ÖVP' }])
     expect(activeFilterChips({ status: 'all', gp: '', ministry: 'BMF', weg: ['ministerien', 'klubs', 'ausschuesse'], eingebracht: '' }))
       .toEqual([{ key: 'weg', label: 'Eingebracht von: Klubs und Ausschüsse' }, { key: 'ministry', label: 'BMF' }])
     expect(activeFilterChips({ status: 'all', gp: '', ministry: '', weg: ['klubs'], eingebracht: '' }))
       .toEqual([{ key: 'weg', label: 'Eingebracht von: Klubs' }])
-    expect(moverChipDe('NEOS,ÖVP,SPÖ')).toBe('Eingebracht von: NEOS, ÖVP und SPÖ')
+    expect(moverChipDe('NEOS,ÖVP,SPÖ')).toBe('Klubs: NEOS, ÖVP und SPÖ')
     expect(MOVER_FILTER_DE.all).toBe('Alle Klubs')
   })
 })
@@ -240,5 +241,24 @@ describe('what the list searches under „Eingebracht von"', () => {
     expect(fullTextAppliesTo({ ...base, eu: 'umsetzung' })).toBe(false)
     expect(fullTextAppliesTo({ ...base, gp: '' })).toBe(false)
     expect(fullTextAppliesTo({ ...base, bund: false })).toBe(false)
+  })
+})
+
+describe('„Kein Klub genannt" (19.12.2026)', () => {
+  it('reads ?eingebracht=ohne and admits exactly the Anträge whose record names no Klub', () => {
+    expect(parseMoverFilter('ohne')).toBe(MOVERS_NONE)
+    expect(moverAdmitsAntrag(MOVERS_NONE, { moverClubs: null })).toBe(true)
+    expect(moverAdmitsAntrag(MOVERS_NONE, { moverClubs: [] })).toBe(true)
+    expect(moverAdmitsAntrag(MOVERS_NONE, { moverClubs: ['ÖVP'] })).toBe(false)
+    // An answer from before the field is no Antrag without a Klub.
+    expect(moverAdmitsAntrag(MOVERS_NONE, {} as { moverClubs: null })).toBe(false)
+    expect(moverAdmitsAntrag('ÖVP', { moverClubs: null })).toBe(false)
+  })
+
+  it('offers the option last, only while an Antrag names none or a link chose it', () => {
+    expect(moverSelectFor({ chosen: '', sets: [['ÖVP']] }).map((o) => o.label)).toEqual(['Alle Klubs', 'ÖVP'])
+    expect(moverSelectFor({ chosen: '', sets: [['ÖVP']], unnamed: true }).map((o) => o.label)).toEqual(['Alle Klubs', 'ÖVP', 'Kein Klub genannt'])
+    expect(moverSelectFor({ chosen: MOVERS_NONE, sets: [] }).map((o) => o.value)).toEqual(['', MOVERS_NONE])
+    expect(moverChipDe(MOVERS_NONE)).toBe('Klubs: Kein Klub genannt')
   })
 })

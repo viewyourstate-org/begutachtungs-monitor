@@ -697,9 +697,19 @@ filters and spans, the homepage and the site search. What an entry holds, and th
     (`moversNoteDe`, German collation). Measured 17.12.2026 against the
     records' „Eingebracht von" (`moverClubsOf`), over the caches of
     14.11.2026: the same set on 183 of 183 Anträge of GP XXVIII and 895 of
-    895 of XXVII. An Antrag whose Betreff names no Klubs stands under no
-    set; one „Nicht lesbar" sentence counts it (`antragMoversGapDe`), on
-    the Bund's list only. A committee's motion names its committee as its
+    895 of XXVII. An Antrag whose Betreff names no Klubs stands under its
+    own value of the Klub select, „Kein Klub genannt" (`?eingebracht=ohne`,
+    `MOVERS_NONE`; maintainer, 19.12.2026), the last option, offered while
+    such an Antrag stands in the period (934/A XXVI); one „Nicht lesbar"
+    sentence counts them where the Klub select stands, „Klubs" ticked, on
+    the Bund's list only: „… er steht unter „Kein Klub genannt“." Until
+    then such an Antrag stood under no set and the sentence said „unter
+    keiner Auswahl von „Eingebracht von“", untrue once „Klubs" ticked held
+    every Initiativantrag (branch review, 19.12.2026). The select is named
+    „Klubs" (its `<label>` and its chip, „Klubs: GRÜNE und ÖVP"), as the
+    Ministerium's is „Ministerium": with „Eingebracht von" the tick boxes
+    above it and the select were announced alike (maintainer,
+    19.12.2026). A committee's motion names its committee as its
     record does, „eingebracht vom Verfassungsausschuss", else „eingebracht
     von einem Ausschuss", never a Klub: Parliament records none for it
     (755 d.B. wrote „des Ausschuss für Verkehr und Mobilität", read as
@@ -1162,8 +1172,11 @@ filters and spans, the homepage and the site search. What an entry holds, and th
   header (EU, Bund, Länder), and its lists under it, each under its own
   name: the Commission's windows on `/eu/vorhaben`, the three lists of
   `/eu-recht` and the Citizens' Initiatives on
-  `/eu/anliegen`; the Bund's Entwürfe und Gesetze and its Anliegen; the
-  Länder's Entwürfe und Gesetze. Each group shows its list's own count and
+  `/eu/anliegen`; the Bund's „Entwürfe, Anträge und Gesetze" and its
+  Anliegen; the Länder's „Entwürfe, Anträge und Gesetze" (maintainer,
+  19.12.2026: „Entwürfe und Gesetze" until then, while the groups held
+  Initiativanträge, Staatsverträge and Vorlagen and counted „Einträge").
+  Each group shows its list's own count and
   first rows and links into the list with the term set. No ranking across
   groups, no total. Rule and words: `app/utils/siteSearch.ts`.
   - **A group's rows come from its list's own code,** so the counts are the
