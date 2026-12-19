@@ -19,7 +19,8 @@ import {
   type StmkSteps,
 } from '../server/utils/laender/antraege/steiermark'
 import { LandEntryError, LandSourceError } from '../server/utils/laender/gate'
-import { STMK_PERIODS, stmkDetailUrl, stmkSearchUrl } from '../server/utils/laender/steiermark'
+import { STMK_PERIODS, stmkDetailUrl, stmkSearchUrl, stmkUnlabelledAttachment } from '../server/utils/laender/steiermark'
+import { documentLinkParts } from '../server/utils/laender/session'
 
 /*
  * Fixtures: PALLAST's REST answers of 19.12.2026, each asked once
@@ -210,5 +211,17 @@ describe('Steiermark\'s motions: idOfRoute', () => {
     expect(stmkIdOfRoute(route('EZ 1409/1'), { decidedAt: '', date: '' })).toBeNull()
     // Before the XVII. period: not read.
     expect(stmkIdOfRoute(route('EZ 2100/1'), { decidedAt: '2013-05-14', date: '2013-06-01' })).toBeNull()
+  })
+})
+
+describe('Steiermark\'s motions: the text\'s door', () => {
+  it('finds a Beilage that has no label by the file name the motion\'s link carries', () => {
+    const json = JSON.parse(readFileSync('tests/fixtures/landtag-antraege/stmk/antrag-xix-1784-1-2026-12-19.json', 'utf8')) as Record<string, unknown>
+    const label = documentLinkParts('https://pallast2.stmk.gv.at/pallast-p/pub/document?ref=ca589780-5b5e-4300-b229-4fa3cb924dda#dok=Gesetzestext_StKSAG.docx')!.label
+    expect(stmkUnlabelledAttachment(json, label)).toMatchObject({ uuid: 'd4590fcb-3c58-484b-aeb7-447b97b2584d', label: 'Gesetzestext_StKSAG.docx' })
+    expect(stmkUnlabelledAttachment(json, 'Gesetzestext')).toBeUndefined()
+    // A labelled Beilage is found by its label only, as before.
+    const labelled = { attachments: [{ uuid: 'u', label: 'Erläuterungen', filename: 'Gesetzestext_StKSAG.docx' }] }
+    expect(stmkUnlabelledAttachment(labelled, 'Gesetzestext_StKSAG.docx')).toBeUndefined()
   })
 })

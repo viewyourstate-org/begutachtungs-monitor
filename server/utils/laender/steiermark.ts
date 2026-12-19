@@ -318,6 +318,22 @@ function attachmentsOf(json: Record<string, unknown>): StmkAttachment[] {
   })
 }
 
+/**
+ * A Beilage without a label, by its file name: a Landtag motion's Beilagen
+ * carry a `filename` and no `label` (19.12.2026, every Beilage of the 18 motions read),
+ * and the motion reader names its text by the file
+ * (`antraege/steiermark.ts`, `textFileOf`). Only for the door: a draft's
+ * documents stay those with a label.
+ */
+export function stmkUnlabelledAttachment(json: Record<string, unknown>, name: string): StmkAttachment | undefined {
+  const list = Array.isArray(json.attachments) ? json.attachments : []
+  for (const a of list) {
+    if (!isRecord(a) || typeof a.uuid !== 'string' || (typeof a.label === 'string' && clean(a.label))) continue
+    if (typeof a.filename === 'string' && clean(a.filename) === name) return { uuid: a.uuid, label: name, mimeType: typeof a.mimeType === 'string' ? a.mimeType : null }
+  }
+  return undefined
+}
+
 /** A draft's answer → the draft, its documents and its Stellungnahmen; null for a Landtag document that is no Begutachtung. */
 export function parseStmkDraft(json: unknown, ref: string, period: StmkPeriod = CURRENT): StmkDraft | null {
   if (!isRecord(json)) throw new LandSourceError('stmk', `Begutachtung ohne Daten: ${ref}`)
@@ -409,7 +425,7 @@ export async function stmkDocumentBytes(url: string): Promise<Uint8Array> {
   if (!parts) throw new Error('Steiermark: keine Dokumentadresse')
   if (STATEMENT_RE.test(parts.label)) throw new Error('Steiermark: eine Stellungnahme wird nicht gelesen')
   const draft = await stmkJson(stmkDetailUrl(parts.ref, parts.period))
-  const attachment = isRecord(draft) ? attachmentsOf(draft).find((a) => a.label === parts.label) : undefined
+  const attachment = isRecord(draft) ? attachmentsOf(draft).find((a) => a.label === parts.label) ?? stmkUnlabelledAttachment(draft, parts.label) : undefined
   if (!attachment) throw new Error(`Dokument „${parts.label}" nicht bei der Begutachtung`)
   const { bytes, mimeType } = stmkAttachmentBytes(await stmkJson(stmkAttachmentUrl(parts.ref, attachment.uuid, parts.period), undefined, ATTACHMENT_POLICY))
   if (!stmkReadableBeilage(bytes, mimeType)) throw new Error(`Dokument „${parts.label}" ist weder PDF noch Word-Dokument (${mimeType ?? '?'})`)
