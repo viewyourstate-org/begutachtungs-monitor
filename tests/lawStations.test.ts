@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import type { LawStationId } from '../shared/types'
-import { MISSING_STATION_REASON, missingStationReason, textVersionsListed } from '../server/utils/diff/stationDocuments'
+import { MISSING_STATION_REASON, missingStationReason } from '../server/utils/diff/stationDocuments'
+import { textVersionsListed } from '../server/utils/parliament/detailJson'
 import {
   DEFAULT_LAW_STATION_PAIR,
   LAW_STATION_LABEL,

@@ -10,7 +10,7 @@ import type { BundesratMotionVariant, DraftDocument, EnactmentInfo, ProcedureIte
 import { gpHasEnded } from '../../../shared/utils/gp'
 import { itemPath, parliamentItemUrl, rootCitation } from '../../../shared/utils/procedureRoot'
 import { CLUB_NAMES } from '../../../shared/utils/clubs'
-import { mapDocuments, mapTextEvolution, readCommitteeConsultation, type RawDocumentGroup, type RawPhase } from './detailJson'
+import { mapDocuments, mapTextEvolution, readCommitteeConsultation, textVersionsListed, type RawDocumentGroup, type RawPhase } from './detailJson'
 import { groupVersionsByStation } from './draftDetailAssembly'
 import { parliamentPathname } from '../../../shared/utils/safeExternalUrl'
 import { absolutizeUrl, stripHtmlToText } from './htmlText'
@@ -382,6 +382,7 @@ export function assembleVorlageDetail(input: VorlageDetailInputs): VorlageDetail
     textEvolution: groupVersionsByStation(
       mapTextEvolution(content.statements?.documents).filter((v) => v.stationId === 'ausschuss' || v.stationId === 'plenum'),
     ),
+    textVersionsListed: textVersionsListed(content),
     enactment,
     // The item's own record outranks the list: a committee consultation is a
     // Begutachtung, so „ohne Begutachtung" is never said beside it.

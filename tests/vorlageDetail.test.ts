@@ -219,6 +219,16 @@ describe('assembleVorlageDetail', () => {
     expect(d.textEvolution).toEqual([])
     expect(d.documents.map((x) => x.title)).toEqual(['Gesetzestext', 'Erläuterungen', 'Vorblatt und WFA', 'Textgegenüberstellung'])
   })
+  // 7/A XXVII and every GP-XXVII Antrag up to 1614/A (19.12.2026): the
+  // record lists no versions of the text, which a list without a committee's
+  // text must not be read as.
+  it('says whether the record lists the text\'s versions at all', () => {
+    expect(detail('XXVIII-A-372', 'A', 372).textVersionsListed).toBe(true)
+    expect(detail('XXVIII-I-589', 'I', 589).textVersionsListed).toBe(true)
+    const unlisted = assembleVorlageDetail({ root: { gp: 'XXVII', ityp: 'A', inr: 7 }, content: { ...record('XXVIII-A-372'), statements: null }, enactment: enactment(), currentGp: 'XXVIII', withoutBegutachtung: true })
+    expect(unlisted.textVersionsListed).toBe(false)
+    expect(unlisted.textEvolution).toEqual([])
+  })
 })
 
 describe('vorlageStations', () => {

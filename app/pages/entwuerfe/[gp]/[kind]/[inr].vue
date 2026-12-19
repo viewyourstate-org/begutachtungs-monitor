@@ -8,7 +8,7 @@ import { STATEMENT_QUOTE_SOURCE, statementQuoteFor } from '~/utils/statementQuot
 import type { PageDoor } from '~/utils/pageDoors'
 import { allRoutesLink, lastParliamentStation, parliamentTexts, vorlageStations, vorlageStatusDe, SECOND_ROUND_CLAUSE } from '~/utils/spine'
 import { citeLineDe } from '#shared/utils/citations'
-import { firstTextNameOf, parliamentComparisonAnchor } from '#shared/utils/lawStations'
+import { firstTextNameOf, parliamentComparisonAnchor, unlistedSubjectDe } from '#shared/utils/lawStations'
 import { parliamentStepAnchor } from '~/utils/parliamentParts'
 import { GP_RE, parseInr } from '#shared/utils/gp'
 import { carriesDraft } from '#shared/utils/motionPath'
@@ -190,6 +190,10 @@ const noComparison = computed(() => NO_COMPARISON_DE[itemKind.value] ?? null)
  * „Gesetzesantrag des Bundesrates" —, where its station's („Regierungsvorlage")
  * would be false (`firstTextNameOf`). */
 const firstText = computed(() => firstTextNameOf({ itemKind: itemKind.value, variant: data.value?.variant }))
+/* The record lists no versions of the text (19.12.2026): „Im Parlament"
+ * names the gap (`versionsUnlisted`); an older payload without the field
+ * counts as listed. */
+const versionsUnlisted = computed(() => (data.value?.textVersionsListed === false ? unlistedSubjectDe(ityp.value, firstText.value) : null))
 
 const kindWord = computed(() => kindCopy.value.word)
 
@@ -404,6 +408,7 @@ useSeoMeta({
         :origin="parliamentOptions.origin"
         :first-text="firstText"
         :doors-inline="!kindCopy.section"
+        :versions-unlisted="versionsUnlisted"
       >
         <template v-if="!kindCopy.section" #item>
           <ItemOwnBlocks

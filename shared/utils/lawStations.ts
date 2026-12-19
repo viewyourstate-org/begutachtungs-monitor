@@ -13,6 +13,7 @@
  * component read one vocabulary.
  */
 import type { BundesratMotionVariant, LawStationId, ProcedureItemKind } from '../types'
+import { gapDe } from './gaps'
 
 /**
  * Procedural order. A comparison always runs from an earlier station to a
@@ -495,4 +496,20 @@ export function lawStationPairQuestion(from: LawStationId, to: LawStationId, fir
     PAIR_QUESTIONS[`${from}>${to}`] ??
     `Was sich zwischen ${LAW_STATION_LABEL[from]} und ${LAW_STATION_LABEL[to]} geändert hat`
   )
+}
+
+/**
+ * Where a Vorlage's or an Antrag's record lists no versions of its text
+ * (`textVersionsListed` in `server/utils/diff/stationDocuments.ts`,
+ * 19.12.2026, maintainer's wording): the source's gap, with where the
+ * answer stands. One sentence for the comparison's committee and plenary
+ * station and for „Im Parlament" on the item's page.
+ */
+export function unlistedVersionsDe(subject: string): string {
+  return gapDe('notPublished', `Die Fassungen des Gesetzestexts nach Ausschuss und Nationalrat führt das Parlament zu ${subject} nicht. Ob der Ausschuss den Text geändert hat, steht in seinem Bericht.`)
+}
+
+/** The item as that sentence names it: „diesem Antrag", „diesem Ausschussantrag", „dieser Regierungsvorlage". */
+export function unlistedSubjectDe(ityp: 'I' | 'A', first: Pick<FirstTextName, 'label'> | null): string {
+  return ityp === 'A' ? 'diesem Antrag' : first ? `diesem ${first.label}` : 'dieser Regierungsvorlage'
 }

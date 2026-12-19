@@ -251,6 +251,15 @@ and copy everywhere. What an entry holds, and the other areas:
   plenary still says „im Nationalrat geändert" („im Plenum geändert" until
   08.12.2026, `docs/decisions/ui.md`). Details: `amendedStations` in
   `app/utils/spine.ts`.
+  Where an Antrag's or a Vorlage's own record lists no versions of its
+  text at all (`textVersionsListed`; 408 of 903 GP-XXVII Anträge, every
+  one up to 1614/A), „Im Parlament" says so once the Nationalrat decided,
+  and the comparison answers the same for the committee's and the
+  plenary's station, instead of „keine geänderte Fassung veröffentlicht":
+  „Nicht veröffentlicht: Die Fassungen des Gesetzestexts nach Ausschuss
+  und Nationalrat führt das Parlament zu diesem Antrag nicht. Ob der
+  Ausschuss den Text geändert hat, steht in seinem Bericht."
+  (`unlistedVersionsDe`, maintainer, 19.12.2026).
 - **„Noch nicht kundgemacht" needs one of two signals:** Parliament's own
   „Keine Kundmachung" stage, or no promulgation within the window after the
   final decision (`PROMULGATION_WINDOW_DAYS`); no count at all while an

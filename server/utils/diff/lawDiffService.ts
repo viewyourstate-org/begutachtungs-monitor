@@ -36,13 +36,13 @@ import type { LawDiffResponse, LawStationId, LawStationOption, ProcedureRoot, Tr
 import { bgblShort } from '#shared/utils/format'
 import { gapDe } from '#shared/utils/gaps'
 import { meRoot, rootKey } from '#shared/utils/procedureRoot'
-import { LAW_STATION_ORDER, firstTextNameOf, lawStationGenitiveDe, lawStationLabelOf } from '#shared/utils/lawStations'
+import { LAW_STATION_ORDER, firstTextNameOf, lawStationGenitiveDe, lawStationLabelOf, unlistedSubjectDe } from '#shared/utils/lawStations'
 import { summarizeDiff } from './lawDiff'
 import { compareStationPair, cutsToDraft } from './stationPair'
-import { findLawStations, missingStationReason, motionTextOf, textVersionsListed } from './stationDocuments'
+import { findLawStations, missingStationReason, motionTextOf } from './stationDocuments'
 import { parseLawUnits, parseLawUnitsFromRis, type LawUnit } from '../lawtext/lawUnits'
 import { bgblViaObjection } from '../parliament/bundesratObjection'
-import { bundlesOtherDrafts, extractBgblLink, otherBundledDrafts, findComparisonRvLink, findLastRvLink, findRvLinks, parseStages } from '../parliament/detailJson'
+import { bundlesOtherDrafts, extractBgblLink, otherBundledDrafts, findComparisonRvLink, findLastRvLink, findRvLinks, parseStages, textVersionsListed } from '../parliament/detailJson'
 import { getGegenstand } from '../parliament/drafts'
 import { bundesratVariantOf, pageKindOf, treatyKindOf } from '../parliament/vorlageDetailAssembly'
 import { getRisMapForGp } from '../ris/begutCorpus'
@@ -100,9 +100,7 @@ const readLawDiff = defineCachedFunction(
     // (`textVersionsListed`, 19.12.2026). Measured on the Anträge's records
     // only; a draft's record keeps the plain sentence until its own list is
     // measured.
-    const unlistedSubject = isMe || textVersionsListed(content)
-      ? null
-      : root.ityp === 'A' ? 'diesem Antrag' : first ? `diesem ${first.label}` : 'dieser Regierungsvorlage'
+    const unlistedSubject = isMe || textVersionsListed(content) ? null : unlistedSubjectDe(root.ityp as 'I' | 'A', first)
 
     // The draft's fallback: Parliament serves a PDF for about a fifth of the
     // GP-XXVII drafts (77 of 353, scripts/corpus/stationen.ts), and the RIS

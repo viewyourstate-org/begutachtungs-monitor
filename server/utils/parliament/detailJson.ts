@@ -1001,6 +1001,21 @@ export function extractBgblLink(
 const PARLIAMENT_LAW_STATIONS: readonly LawStationId[] = ['ausschuss', 'plenum']
 
 /**
+ * Whether a Vorlage's or an Antrag's record lists its text's versions at
+ * all (`statements.documents`, 19.12.2026). The list opens with the item's
+ * own text, so a record that has one is never empty; where it is missing,
+ * nothing can be said of the committee's or the plenary's version. Measured
+ * on the Anträge's records of 18./19.12.2026: missing on 408 of 903 GP-XXVII
+ * Anträge (every one up to 1614/A, some up to 2086/A), on 2 of 298 in GP
+ * XXVI and on 5 of 203 in GP XXVIII; on 232 of the GP-XXVII ones the law in
+ * the Bundesgesetzblatt differs from the Antrag. The sentence „Der Ausschuss
+ * hat keine geänderte Fassung … veröffentlicht" stood there as a fact.
+ */
+export function textVersionsListed(content: { statements?: { documents?: RawDocumentGroup[] | null } | null }): boolean {
+  return (content.statements?.documents?.length ?? 0) > 0
+}
+
+/**
  * The parliamentary stations at which a **Regierungsvorlage** published a
  * changed text, read from its OWN document list.
  *

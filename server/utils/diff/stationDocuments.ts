@@ -7,7 +7,7 @@
  */
 import type { DraftDocument, LawStationId, ProcedureItemType, TreatyKind } from '#shared/types'
 import { gapDe } from '#shared/utils/gaps'
-import { meTextTitleRank, type FirstTextName } from '#shared/utils/lawStations'
+import { meTextTitleRank, unlistedVersionsDe, type FirstTextName } from '#shared/utils/lawStations'
 import { mapDocuments, mapTextEvolution, type RawDocumentGroup } from '../parliament/detailJson'
 
 /**
@@ -184,30 +184,6 @@ export const MOTION_TEXT_NOT_COMPARED_DE = gapDe(
   'outOfScope',
   'ein Vergleich des Gesetzesantrags Paragraph für Paragraph. Sein Text steht nur im Antrag, der auch die Begründung enthalten kann.',
 )
-
-/**
- * Whether a Vorlage's or an Antrag's record lists its text's versions at
- * all (`statements.documents`, 19.12.2026). The list opens with the item's
- * own text, so a record that has one is never empty; where it is missing,
- * nothing can be said of the committee's or the plenary's version. Measured
- * on the Anträge's records of 18./19.12.2026: missing on 408 of 903 GP-XXVII
- * Anträge (every one up to 1614/A, some up to 2086/A), on 2 of 298 in GP
- * XXVI and on 5 of 203 in GP XXVIII; on 232 of the GP-XXVII ones the law in
- * the Bundesgesetzblatt differs from the Antrag. The sentence „Der Ausschuss
- * hat keine geänderte Fassung … veröffentlicht" stood there as a fact.
- */
-export function textVersionsListed(content: { statements?: { documents?: RawDocumentGroup[] | null } | null }): boolean {
-  return (content.statements?.documents?.length ?? 0) > 0
-}
-
-/**
- * Where the record lists no versions (`textVersionsListed`), the committee's
- * and the plenary's station say so instead of denying a changed text: the
- * source's gap, with where the answer stands.
- */
-export function unlistedVersionsDe(subject: string): string {
-  return gapDe('notPublished', `Die Fassungen des Gesetzestexts nach Ausschuss und Nationalrat führt das Parlament zu ${subject} nicht. Ob der Ausschuss den Text geändert hat, steht in seinem Bericht.`)
-}
 
 /**
  * The reason for an absent station, given what the stage record says.
