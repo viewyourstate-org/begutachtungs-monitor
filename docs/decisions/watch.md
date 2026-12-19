@@ -140,6 +140,8 @@ the others are the sweep's reading, each with the place to confirm it.
 | `landLawChanges.ts`, `landLaws.ts` | RIS's Kundmachungsorgan text; Salzburg's Vorlage heading „Ergebnis(se) des Begutachtungsverfahrens" | Loud: not compared, counted by reason | Nothing | `laender.md`, „A Land law's changed laws come from RIS's consolidated Landesrecht" |
 | `laender/texts/salzburgLandtag.ts` `checkedVote` | A split vote in a committee report holds vote words, Klubs and, after „Abg. ohne Fraktionszugehörigkeit", names only | Safe: any other shape reads „Mehrstimmig" alone | Nothing | `laender.md`, the vote entry |
 | `laender/tirol.ts` `tirolDecisionText` | A committee decision names its rapporteur in „… zum/zur Berichterstatter(in) bestellt" | Safe: a person named in another form cuts the decision after its verb | Nothing | `laender.md`, the vote entry |
+| `laender/antraege/*.ts`, the Landtag motions (19.12.2026) | Each register's list and a motion's page as read on 19.12.2026: Burgenland's Domino views and timelines, Niederösterreich's GET search `typ:IA` with its „Gesetzesentwurf" mark and Historie, Oberösterreich's year lists and `InternetLtgBeilagenAnzeige.jsp`, Salzburg's LPI lists (cut at 500 rows, said), PALLAST's search for the selbständigen Antrag, Vorarlberg's LIS „Status" and „LGBI-Nr.", Wien's Infodat payload and its second record under the same Aktenzahl | Loud for a page that is not the list (`LandSourceError`) and an unreadable entry (`LandEntryError`), said per Land. Silent: a changed law mark or title form drops motions from the rows (the filters under-claim); a renamed state word reads as `unknown`, verbatim | Nothing | `docs/research/umsetzungsplan-landtag-initiativantraege.md` |
+| `laender/landLaws.ts` `routeOf`'s `report` and `period`; the readers' `idOfRoute`, `routeKeys` | RIS's `Ausschussbericht`, `Gesetzgebungsperiode` and `Initiativantrag` fields keep their meaning; Steiermark's and Vorarlberg's numbers restart per period (the readers' period tables) | Safe: a key that ties nothing leaves the law row alone, never a wrong motion; a period beyond the tables ties nothing | Nothing | the same plan |
 
 ## The EU
 
@@ -175,3 +177,6 @@ or a sentence in its area file saying why none.
    new scheme reads as zero statements.
 7. **The Land readers of PDFs** (Textgegenüberstellung, Erläuterungen,
    draft text) between harness rounds.
+8. **The Landtag motion readers** (19.12.2026): seven registers' list
+   forms, none probed by the Uptime run; a changed form reads as a gap
+   sentence at best, a changed law mark as fewer rows.
