@@ -485,6 +485,14 @@ export function compareRowsByStatements(
   const ca = rankedStatementCount(a)
   const cb = rankedStatementCount(b)
   if (ca !== null && cb !== null) {
+    // Two groups, never one order across them (19.12.2026, maintainer): a
+    // draft counts the Stellungnahmen of its Begutachtung, an open Vorlage
+    // and an Initiativantrag those to the Nationalrat — two procedures whose
+    // numbers say different things. The drafts first, then the others, each
+    // by its own count; reversed turns each group, not the groups.
+    const ga = a.kind === 'me' ? 0 : 1
+    const gb = b.kind === 'me' ? 0 : 1
+    if (ga !== gb) return ga - gb
     // Reversed: fewest first; the rows nobody counts stay a block behind.
     const byCount = cb - ca
     if (byCount) return reversed ? -byCount : byCount

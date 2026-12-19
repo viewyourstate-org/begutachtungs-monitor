@@ -426,8 +426,8 @@ describe('the Bund\'s „Zuletzt Gesetz geworden" and „Wo am meisten mitgerede
     expect(bundEnactedLineDe('XXVII', 'XXVIII')).toBe('Aus der XXVIII. Gesetzgebungsperiode ist noch kein Gesetz kundgemacht. Hier stehen deshalb die jüngsten Gesetze im Bundesgesetzblatt aus der XXVII. Gesetzgebungsperiode, gleich auf welchem Weg sie in den Nationalrat kamen: aus einer Begutachtung, als Regierungsvorlage oder als Antrag.')
     expect(bundEnactedEmptyDe('XXVIII')).toBe('Aus der XXVIII. Gesetzgebungsperiode ist bisher kein Gesetz im Bundesgesetzblatt kundgemacht worden.')
     const from = formatDateDe(gpWindow('XXVIII')!.from)
-    expect(rankedLineDe('XXVIII', 'XXVIII')).toBe(`Die Entwürfe mit den meisten Stellungnahmen der XXVIII. Gesetzgebungsperiode (seit ${from}) – offene und abgeschlossene – und daneben, was aus ihnen geworden ist.`)
-    expect(rankedLineDe('XXVII', 'XXVIII')).toMatch(/^Die XXVIII\. Gesetzgebungsperiode hat dafür noch zu wenige Begutachtungen\. Hier stehen deshalb die Entwürfe mit den meisten Stellungnahmen der XXVII\. Gesetzgebungsperiode/)
+    expect(rankedLineDe('XXVIII', 'XXVIII')).toBe(`Die Entwürfe der XXVIII. Gesetzgebungsperiode (seit ${from}) mit den meisten Stellungnahmen in der Begutachtung – offene und abgeschlossene – und daneben, was aus ihnen geworden ist.`)
+    expect(rankedLineDe('XXVII', 'XXVIII')).toMatch(/^Die XXVIII\. Gesetzgebungsperiode hat dafür noch zu wenige Begutachtungen\. Hier stehen deshalb die Entwürfe der XXVII\. Gesetzgebungsperiode \(seit [\d.]+\) mit den meisten Stellungnahmen in der Begutachtung/)
   })
 
   it('keep three rows of the ranking', () => {

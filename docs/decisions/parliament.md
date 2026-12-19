@@ -496,7 +496,17 @@ areas: `docs/decisions.md`.
   (`readWholeList142`, its retry included); it runs beside the records
   `/api/antraege` reads, not before them, within 8 s. The sort „Meiste Stellungnahmen" ranks every row with a count,
   the Ministerialentwürfe, the open Vorlagen and the Anträge
-  (`rankedStatementCount`).
+  (`rankedStatementCount`), **in two groups since 19.12.2026**
+  (maintainer's decision; `compareRowsByStatements`): the drafts by the
+  Stellungnahmen of their Begutachtung first, then the Vorlagen and
+  Anträge by their Stellungnahmen to the Nationalrat, never one order
+  across both — two procedures whose numbers say different things.
+  Every count says whose it is (`STATEMENTS_UNIT_DE`: „Stellungnahmen in
+  der Begutachtung", „… an den Nationalrat", visible on the phone's card,
+  read aloud on the desktop's row), and where a list shows both kinds a
+  line above it says so (`STATEMENTS_WHOSE_DE`); the column header is a
+  sort button and holds no note. „Wo am meisten mitgeredet wurde" says
+  „in der Begutachtung" in its sentence (`rankedLineDe`).
 - **Every Initiativantrag is a row of the Bund's default list, in every
   state** (`/api/antraege`, 18.12.2026, maintainer's decision; under an
   option of its own from 14.11.2026, the open ones also under

@@ -90,6 +90,30 @@ import { antragMoversDe, committeeMoverDe } from './movers'
  * property of the kind, not a missing value. `unavailable` is the temporary
  * one: we asked and could not read it.
  */
+/**
+ * Whose Stellungnahmen a row counts (19.12.2026, maintainer): a draft's are
+ * those of its Begutachtung, an open Vorlage's and an Initiativantrag's
+ * those to the Nationalrat (§ 23b GOG-NR, Parliament's list 142). One column
+ * holds both, so each count says which it is — in words on the phone's card,
+ * to a screen reader on the desktop's row, where the column header names
+ * only „Stellungnahmen".
+ */
+export const STATEMENTS_UNIT_DE = {
+  begutachtung: { one: 'Stellungnahme in der Begutachtung', many: 'Stellungnahmen in der Begutachtung' },
+  nationalrat: { one: 'Stellungnahme an den Nationalrat', many: 'Stellungnahmen an den Nationalrat' },
+} as const
+
+/**
+ * The line above a list whose rows count both (19.12.2026): which count is
+ * whose, and under „Meiste Stellungnahmen" the two groups' order
+ * (`compareRowsByStatements`). Only where both kinds carry a count in the
+ * rows shown; a list of drafts alone needs no word.
+ */
+export const STATEMENTS_WHOSE_DE = {
+  mixed: 'Stellungnahmen: bei einem Entwurf die in der Begutachtung, bei einer Vorlage oder einem Antrag die an den Nationalrat.',
+  sorted: 'Zuerst die Entwürfe nach ihren Stellungnahmen in der Begutachtung, dann Vorlagen und Anträge nach ihren Stellungnahmen an den Nationalrat; die Zahlen der beiden werden nicht gegeneinander gereiht.',
+} as const
+
 export type Participation =
   /** `one`, `many`: the unit where a list counts a part of them (`viewOfEarlyRow`), beside its own `countColumn`. */
   | { kind: 'count'; count: number; one?: string; many?: string }
@@ -564,7 +588,7 @@ export function viewOfDraft(
     note: route ?? openFristNote(draftFristStart(draft), draft.deadline, draft.active),
     eu: euLeadOf(draft.eu),
     newLabel: draftNewLabel(draft, outcome),
-    participation: { kind: 'count', count: draft.statementCount },
+    participation: { kind: 'count', count: draft.statementCount, ...STATEMENTS_UNIT_DE.begutachtung },
     state,
   }
 }
@@ -712,7 +736,7 @@ export function viewOfVorlage(v: OpenVorlage): EntryView {
       : stationNewLabel('rv', v.date || null),
     topics: v.topics ?? [],
     participation:
-      v.statementCount === null ? { kind: 'unavailable' } : { kind: 'count', count: v.statementCount },
+      v.statementCount === null ? { kind: 'unavailable' } : { kind: 'count', count: v.statementCount, ...STATEMENTS_UNIT_DE.nationalrat },
     state: openVorlageState(v.date || null, kind !== 'regierungsvorlage'),
   }
 }
@@ -989,7 +1013,7 @@ export function viewOfAntrag(a: AntragRow, law?: FederalLaw | null): EntryView {
 
 /** Zone 3 of an Antrag's row: its count, or why there is none. */
 function antragParticipation(a: AntragRow): Participation {
-  if (a.statementCount !== null) return { kind: 'count', count: a.statementCount }
+  if (a.statementCount !== null) return { kind: 'count', count: a.statementCount, ...STATEMENTS_UNIT_DE.nationalrat }
   return a.statementCountState === 'tooMany' ? { kind: 'unasked' } : { kind: 'unavailable' }
 }
 

@@ -29,6 +29,7 @@ import {
 } from '~/utils/draftFilters'
 import { MOVER_FILTER_DE } from '~/utils/movers'
 import { AFTER_MOVING_DE } from '~/utils/afterMoving'
+import { STATEMENTS_WHOSE_DE } from '~/utils/entryView'
 import { cutKeeping } from '~/utils/pagedList'
 import { fullTextComplete } from '~/utils/fullTextHits'
 import { MAX_LIST_QUERY_CHARS } from '#shared/utils/queryParams'
@@ -736,6 +737,16 @@ const searchPlaceholder = computed(() => {
  * Keyed to the rows, not to the Art since 23.10.2026 — „Gesetzesentwürfe"
  * holds unranked rows too (the RIS half's, the Länder's), and a list of
  * nothing but counted rows needs no caveat. */
+/* Whose Stellungnahmen the counts are, where the rows count both kinds
+ * (19.12.2026, `STATEMENTS_WHOSE_DE`): a draft's Begutachtung and a
+ * Vorlage's or an Antrag's to the Nationalrat stand in one column. */
+const statementsWhoseNote = computed(() => {
+  const counted = rows.value.filter((row) => rankedStatementCount(row) !== null)
+  const both = counted.some((row) => row.kind === 'me') && counted.some((row) => row.kind === 'vorlage' || row.kind === 'antrag')
+  if (!both) return null
+  return sort.value === 'stellungnahmen' ? STATEMENTS_WHOSE_DE.sorted : STATEMENTS_WHOSE_DE.mixed
+})
+
 const statementsSortNote = computed(() => {
   if (sort.value !== 'stellungnahmen' || rows.value.every((row) => rankedStatementCount(row) !== null)) return null
   return rows.value.some((row) => rankedStatementCount(row) !== null)
@@ -1254,6 +1265,9 @@ const statementsSortNote = computed(() => {
                before the rows are. -->
         <p v-if="statementsSortNote" class="text-sm text-ink-muted">
           {{ statementsSortNote }}
+        </p>
+        <p v-if="statementsWhoseNote" class="text-sm text-ink-muted">
+          {{ statementsWhoseNote }}
         </p>
         <!-- THE SEARCH'S LIMIT, at the place where it affects somebody: under
                these filters ONLY the title was searched, because the full text

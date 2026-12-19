@@ -1318,7 +1318,10 @@ export function rankedLineDe(rankedGp: string | null | undefined, currentGp: str
   const lead = isFallbackGp(rankedGp, currentGp)
     ? `Die ${currentGp}. Gesetzgebungsperiode hat dafür noch zu wenige Begutachtungen. Hier stehen deshalb die Entwürfe`
     : 'Die Entwürfe'
-  return `${lead} mit den meisten Stellungnahmen der ${rankedGp ? `${rankedGp}. ` : ''}Gesetzgebungsperiode${from ? ` (seit ${formatDateDe(from)})` : ''} – offene und abgeschlossene – und daneben, was aus ihnen geworden ist.`
+  // „in der Begutachtung" (19.12.2026, maintainer): the count is the
+  // Begutachtung's, never the Stellungnahmen to the Nationalrat on the
+  // Vorlage that followed.
+  return `${lead} der ${rankedGp ? `${rankedGp}. ` : ''}Gesetzgebungsperiode${from ? ` (seit ${formatDateDe(from)})` : ''} mit den meisten Stellungnahmen in der Begutachtung – offene und abgeschlossene – und daneben, was aus ihnen geworden ist.`
 }
 
 /**

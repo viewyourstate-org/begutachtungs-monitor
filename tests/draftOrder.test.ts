@@ -302,7 +302,7 @@ describe('rowOrderKey', () => {
 describe('compareRowsByStatements', () => {
   const sorted = (rows: DraftListRow[]) => [...rows].sort(compareRowsByStatements).map((r) => r.key)
 
-  it('ranks an Initiativantrag by its count among the drafts, and one without a count behind them (15.12.2026)', () => {
+  it('ranks the drafts and the Anträge in two groups, each by its own count, and one without a count behind them (19.12.2026)', () => {
     const antrag = (inr: number, statementCount: number | null): DraftListRow => ({
       kind: 'antrag',
       key: `antrag-${inr}`,
@@ -311,7 +311,9 @@ describe('compareRowsByStatements', () => {
         state: 'open', bgbl: null, mergedWith: null, statementCount, statementCountState: statementCount === null ? 'failed' : 'ok', moverClubs: null,
       },
     })
-    expect(sorted([meRow(1, 6), antrag(372, 466), antrag(9, null), meRow(2, 19)])).toEqual(['antrag-372', 'me-XXVIII-2', 'me-XXVIII-1', 'antrag-9'])
+    // 466 Stellungnahmen to the Nationalrat do not outrank 19 in a
+    // Begutachtung: two procedures, two groups (maintainer, 19.12.2026).
+    expect(sorted([meRow(1, 6), antrag(372, 466), antrag(9, null), meRow(2, 19), antrag(5, 30)])).toEqual(['me-XXVIII-2', 'me-XXVIII-1', 'antrag-372', 'antrag-5', 'antrag-9'])
   })
 
   it('breaks a tie of drafts and Anträge in one order, whatever order the rows came in', () => {

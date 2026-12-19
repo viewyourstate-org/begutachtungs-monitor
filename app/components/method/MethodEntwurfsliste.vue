@@ -101,6 +101,23 @@ const salzburgListed = computed(() => props.laender.includes('sbg'))
         Ausschuss; für ihn verzeichnet das Parlament keine Klubs.
       </dd>
     </div>
+    <!-- Whose Stellungnahmen a count is (19.12.2026, maintainer): one
+         column holds the Begutachtung's and those to the Nationalrat,
+         and the sort keeps them apart. The Bund's rows only. -->
+    <div v-if="bund">
+      <dt>„Stellungnahmen“: in der Begutachtung oder an den Nationalrat</dt>
+      <dd>
+        Bei einem Ministerialentwurf zählt die Liste die Stellungnahmen in
+        seiner Begutachtung, bei einer offenen Regierungsvorlage, einem
+        Ausschussantrag oder einem Initiativantrag die Stellungnahmen an den
+        Nationalrat. Stellungnahmen, die nach der Begutachtung zur
+        Regierungsvorlage eines Entwurfs eingehen, zählt die Zeile des
+        Entwurfs nicht. „Meiste Stellungnahmen“ reiht zuerst die Entwürfe,
+        dann die Vorlagen und Anträge, jede Gruppe nach ihrer eigenen Zahl:
+        Die beiden Zahlen stammen aus zwei Verfahren und werden nicht
+        gegeneinander gereiht.
+      </dd>
+    </div>
     <!-- „Gesetzestext seit der Einbringung" (18.12.2026, maintainer's decision;
          `app/utils/afterMoving.ts`): what is compared, what a count cannot
          tell, why there is no threshold, and the word „Trägerrakete" only
