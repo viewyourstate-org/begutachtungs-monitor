@@ -96,7 +96,7 @@ const STMK_ROUTE_RE = /\b(RV|IA)\s+EZ\s+(\d+\/\d+)/
  */
 export function routeOf(land: LandCode, meta: LgblLawMeta): LandLawRoute | null {
   const route = routeKindOf(land, meta)
-  // The committee report and the period RIS names, keys to a Landtag motion (19.12.2026, `LandAntrag.joinKeys`).
+  // The committee report and the period RIS names, keys to a Landtag motion (19.12.2026, `LandAntragRead.joinKeys`).
   return route && (meta.ausschuss || meta.periode) ? { ...route, report: meta.ausschuss, period: meta.periode } : route
 }
 

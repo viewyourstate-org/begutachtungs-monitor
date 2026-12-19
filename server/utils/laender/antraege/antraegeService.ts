@@ -32,7 +32,7 @@
  * five seconds each) answers „Gerade nicht abrufbar" for that Land and
  * goes on filling the cache, as Steiermark's cold drafts do (`stmkDrafts`).
  */
-import type { LandAntrag, LandAntragDetail, LandAntragJoin, LandAntraegeListResponse, LandAntraegeSource, LandCode } from '#shared/types'
+import type { LandAntragDetail, LandAntragJoin, LandAntraegeListResponse, LandAntraegeSource, LandCode } from '#shared/types'
 import { LAND_CODES } from '#shared/utils/laender'
 import { landAntraegeInWindow, landAntragMovedTo } from '#shared/utils/landAntraege'
 import { landPeriodWindow, landPeriodsOf, type DateWindow } from '#shared/utils/periodCalendar'
@@ -50,7 +50,7 @@ import { pauseFile } from '../pauseFile'
 import { LandSession, SitePacer } from '../session'
 import { landJoins } from '../sources'
 import { STMK_ORIGIN, STMK_PACER } from '../steiermark'
-import { type AntragFetch, type AntragFetchInit, type LandAntragReader, LandAntragNotFollowedError } from './common'
+import { type AntragFetch, type AntragFetchInit, type LandAntragRead, type LandAntragReader, LandAntragNotFollowedError, publicAntrag } from './common'
 import { devStubReaders } from './devStub'
 import { LAND_ANTRAG_READERS } from './index'
 import { joinMotionsToLaws, type JoinLaw } from './join'
@@ -162,7 +162,7 @@ function oneAtATime<T>(land: LandCode, read: () => Promise<T>): Promise<T> {
   return next
 }
 
-async function readMotions(land: LandCode, from: string, to: string): Promise<LandAntrag[]> {
+async function readMotions(land: LandCode, from: string, to: string): Promise<LandAntragRead[]> {
   const reader = readers()[land]
   if (!reader) throw new LandAntragNotFollowedError(land, 'die Anträge in diesem Landtag')
   return oneAtATime(land, () => reader.read(COOKIE_LANDS.has(land) ? sessionFetch() : pacedFetch, { from, to: to || null }))
@@ -175,7 +175,7 @@ const readRunning = defineCachedFunction(readMotions, { name: 'land-antraege', b
 /** The same for a span that ended: its motions are finished, held a week. */
 const readEnded = defineCachedFunction(readMotions, { name: 'land-antraege-beendet', base: DERIVED_CACHE, getKey: spanKey, ...staleWithin(SETTLED_TTL_S, SETTLED_STALE_S) })
 
-function readCached(land: LandCode, window: DateWindow): Promise<LandAntrag[]> {
+function readCached(land: LandCode, window: DateWindow): Promise<LandAntragRead[]> {
   const to = window.to ?? ''
   return to && to < todayIso() ? readEnded(land, window.from, to) : readRunning(land, window.from, to)
 }
@@ -196,7 +196,7 @@ async function joinLawsOf(land: LandCode): Promise<JoinLaw[]> {
 }
 
 /** The motions' joins to their laws (`join.ts`), by motion id. */
-async function joinsOf(land: LandCode, reader: LandAntragReader, motions: readonly LandAntrag[]): Promise<Record<string, LandAntragJoin>> {
+async function joinsOf(land: LandCode, reader: LandAntragReader, motions: readonly LandAntragRead[]): Promise<Record<string, LandAntragJoin>> {
   if (!motions.length) return {}
   const [laws, drafts] = await Promise.all([joinLawsOf(land), withinBudget(landJoins(land), JOIN_DRAFTS_BUDGET_MS)])
   return joinMotionsToLaws(reader, motions, laws, drafts?.joins ?? null)
@@ -215,7 +215,7 @@ async function readLand(land: LandCode, window: DateWindow): Promise<{ source: L
     return { source: { land, state: landSourceStateOf({ status: 'rejected', reason: read.error }) === 'unreadable' ? 'unreadable' : 'unavailable', items: [] }, joins: {} }
   }
   const items = landAntraegeInWindow(read.value, window)
-  return { source: { land, state: 'ok', items }, joins: await joinsOf(land, reader, items) }
+  return { source: { land, state: 'ok', items: items.map(publicAntrag) }, joins: await joinsOf(land, reader, items) }
 }
 
 /** Every Land's motions for a span (`/api/laender/antraege`), each Land on its own: one failing takes only its rows. */
@@ -259,7 +259,7 @@ export async function readLandAntragPage(land: LandCode, id: string, fallback: D
     if (!antrag) continue
     // Joined among all the span's motions: a key ties a law only to the one motion that carries it.
     const join = (await joinsOf(land, reader, read.value))[antrag.id] ?? null
-    return { antrag, join, movedTo: landAntragMovedTo(land, join) }
+    return { antrag: publicAntrag(antrag), join, movedTo: landAntragMovedTo(land, join) }
   }
   return null
 }

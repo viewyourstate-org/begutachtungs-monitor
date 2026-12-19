@@ -49,12 +49,12 @@
  *
  * Deliberately free of Nitro globals: the fetch is handed in (`common.ts`).
  */
-import type { LandAntrag, LandAntragState, LandLawRoute } from '#shared/types'
+import type { LandAntragState, LandLawRoute } from '#shared/types'
 import { safeExternalUrl } from '#shared/utils/safeExternalUrl'
 import { decodeEntities } from '../../parliament/htmlText'
 import { landDate } from '../draftKind'
 import { LandEntryError, LandSourceError } from '../gate'
-import { antragIdOf, clubsOf, htmlText as text, isLawMotionTitle, type AntragFetch, type LandAntragReader } from './common'
+import { antragIdOf, clubsOf, htmlText as text, isLawMotionTitle, type AntragFetch, type LandAntragRead, type LandAntragReader } from './common'
 
 const ORIGIN = 'https://suche.vorarlberg.at'
 export const VBG_LIS = `${ORIGIN}/VLR/vlr_gov.nsf`
@@ -247,7 +247,7 @@ function committeeName(dative: string): string {
  * (`LandSourceError`); one with it whose number, period, day of arrival or
  * steps cannot be read is `LandEntryError`.
  */
-export function parseVbgEntry(html: string, url: string): LandAntrag {
+export function parseVbgEntry(html: string, url: string): LandAntragRead {
   const head = /<font face=arial size=4><b>([\s\S]*?)<\/b><\/font>(?:<font face=arial size=4><b>([\s\S]*?)<\/b><\/font>)?/.exec(html)
   if (!head) throw new LandSourceError('vbg', `Keine Seite eines Gegenstands: ${url}`)
   const title = text(head[1]!)
@@ -384,7 +384,7 @@ export const vbgAntragReader: LandAntragReader = {
         rows.push(...list.rows)
       }
     }
-    const out = new Map<string, LandAntrag>()
+    const out = new Map<string, LandAntragRead>()
     for (const row of vbgLawRows(rows)) {
       const antrag = parseVbgEntry(await fetch.text(row.url), row.url)
       out.set(antrag.id, antrag)

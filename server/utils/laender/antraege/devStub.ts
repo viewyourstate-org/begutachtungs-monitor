@@ -14,11 +14,11 @@
  * request leaves the process.
  */
 import { readFileSync } from 'node:fs'
-import type { LandAntrag, LandCode } from '#shared/types'
-import type { LandAntragReader } from './common'
+import type { LandCode } from '#shared/types'
+import type { LandAntragRead, LandAntragReader } from './common'
 
 interface StubLand {
-  items: LandAntrag[]
+  items: LandAntragRead[]
   routes?: Record<string, string>
 }
 

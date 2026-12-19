@@ -30,6 +30,30 @@ export interface AntragFetch {
   text(url: string, init?: AntragFetchInit): Promise<string>
 }
 
+/**
+ * A motion as a reader returns it: what the lists and the page are handed
+ * (`LandAntrag`), and what only the server and the measurement use. The
+ * service hands on the `LandAntrag` alone (`publicAntrag`), so no reader's
+ * working fields reach a client.
+ */
+export interface LandAntragRead extends LandAntrag {
+  /** The motion's text as filed (PDF, DOCX), for the measurement only, never shown. */
+  textUrl: string | null
+  /** The text the Landtag passed, where the register links it, for the measurement only. */
+  decidedTextUrl: string | null
+  /**
+   * Keys a law's RIS route may name for this motion beyond its `id`
+   * (19.12.2026, `LandAntragReader.routeKeys`): Burgenland's committee
+   * report, „report:xxii:2770". Absent where the reader has none.
+   */
+  joinKeys?: string[]
+}
+
+/** The motion as the lists and its page are handed it: the reader's working fields left out. */
+export function publicAntrag({ textUrl: _text, decidedTextUrl: _decided, joinKeys: _keys, ...antrag }: LandAntragRead): LandAntrag {
+  return antrag
+}
+
 export interface LandAntragReader {
   land: LandCode
   /**
@@ -37,7 +61,7 @@ export interface LandAntragReader {
    * Landtag periods that overlap the span (`from` and `to` ISO days,
    * `to` null for open-ended). The service cuts by `date`.
    */
-  read(fetch: AntragFetch, span: { from: string; to: string | null }): Promise<LandAntrag[]>
+  read(fetch: AntragFetch, span: { from: string; to: string | null }): Promise<LandAntragRead[]>
   /**
    * The motion's `id` a law's RIS route names (`LandLawRoute`, `routeOf`),
    * or null where the route cannot be tied to one without guessing. The
@@ -48,7 +72,7 @@ export interface LandAntragReader {
    */
   idOfRoute(route: LandLawRoute, law: { decidedAt: string; date: string }): string | null
   /**
-   * Keys the route names that a motion carries in `LandAntrag.joinKeys`
+   * Keys the route names that a motion carries in `LandAntragRead.joinKeys`
    * (19.12.2026): where RIS's number is not the motion's own but another
    * item's of the same procedure (Burgenland's committee report). The
    * service ties a law to the one motion that shares a key, never to two.

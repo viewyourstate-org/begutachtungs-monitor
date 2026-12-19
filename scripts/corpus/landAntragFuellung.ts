@@ -59,7 +59,7 @@
  */
 import { mkdir, readFile, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
-import type { LandAntrag, LandCode, LandLaw, LandLawDiffResponse, LandLawDetail, LawDiffUnit } from '../../shared/types'
+import type { LandCode, LandLaw, LandLawDiffResponse, LandLawDetail, LawDiffUnit } from '../../shared/types'
 import { todayIso } from '../../shared/utils/format'
 import { getText, scriptUserAgent } from '../lib/http'
 import { argPair } from '../lib/args'
@@ -232,6 +232,7 @@ const { fetchLgblIndex } = await import('../../server/utils/laender/lgblIndex')
 const { routeOf } = await import('../../server/utils/laender/landLaws')
 type AntragFetch = import('../../server/utils/laender/antraege/common').AntragFetch
 type LandAntragReader = import('../../server/utils/laender/antraege/common').LandAntragReader
+type LandAntragRead = import('../../server/utils/laender/antraege/common').LandAntragRead
 type ReadText = import('../../server/utils/laender/texts/read').ReadText
 
 const READERS: Record<ReadLand, LandAntragReader> = {
@@ -340,7 +341,7 @@ interface Pair { law: LandLaw; tie: Tie['by']; lgbl: Outcome }
 
 interface Row {
   land: ReadLand
-  m: LandAntrag
+  m: LandAntragRead
   span: 'in' | 'before' | 'undated'
   pairs: Pair[]
   /** Filed → the text the Landtag passed, where the register links it. */
@@ -349,7 +350,7 @@ interface Row {
 }
 
 /** The motion page as this run read it, from disk: the reader fetched it through the wrapper above. */
-async function vbgFiledPdf(m: LandAntrag): Promise<string | null> {
+async function vbgFiledPdf(m: LandAntragRead): Promise<string | null> {
   try {
     return vbgFiledPdfOf(await readFile(join(RAW, new URL(m.url).host, `${rawKeyOf('GET', m.url, '')}.bin`), 'utf8'))
   } catch {
@@ -364,7 +365,7 @@ async function scriptPages(url: string): Promise<string[]> {
   return pagesOfBytes(new Uint8Array(await res.arrayBuffer()))
 }
 
-async function measure(land: ReadLand, m: LandAntrag, ties: Tie[]): Promise<Row> {
+async function measure(land: ReadLand, m: LandAntragRead, ties: Tie[]): Promise<Row> {
   const row: Row = { land, m, span: spanOf(m, von), pairs: [], passed: null, filedNote: null }
   if (!ties.length) return row
   // Vorarlberg: the PDF its page links on agi-imc.de, for this measurement only (`vbgFiledPdfOf`).
@@ -447,7 +448,7 @@ async function measure(land: ReadLand, m: LandAntrag, ties: Tie[]): Promise<Row>
 interface LandRun {
   land: ReadLand
   error: string | null
-  motions: LandAntrag[]
+  motions: LandAntragRead[]
   rows: Row[]
   antragLaws: LandLaw[]
   untied: LandLaw[]

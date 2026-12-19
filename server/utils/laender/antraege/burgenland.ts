@@ -46,7 +46,7 @@
  * Ausschussbericht's Beilage: RIS „Ausschussbericht: 2770", the item „ab
  * 2770 (zahl 22 - 2004).pdf" (`BgldItem.report`). So `idOfRoute`
  * answers null and the join goes by that number: the motion carries it as
- * a key (`LandAntrag.joinKeys`), the route names it (`routeKeys`).
+ * a key (`LandAntragRead.joinKeys`), the route names it (`routeKeys`).
  * Measured on GP XXIII, 7 of 9 laws RIS routes to a motion tie to one; the
  * other two are a Regierungsvorlage RIS calls an Antrag and a report number
  * that differs.
@@ -58,12 +58,12 @@
  * NOT READ: the periods before GP XXII (their views list by Betreff, not
  * read); the Landesgesetzblatt (the register names none).
  */
-import type { LandAntrag, LandAntragState, LandLawRoute } from '#shared/types'
+import type { LandAntragState, LandLawRoute } from '#shared/types'
 import { safeExternalUrl } from '#shared/utils/safeExternalUrl'
 import { decodeEntities } from '../../parliament/htmlText'
 import { LandEntryError, LandSourceError } from '../gate'
 import { attr, hiddenInputs, pageForms } from '../session'
-import { antragIdOf, clubsOf, htmlText as text, isLawMotionTitle, joinKeyOf, LandAntragNotFollowedError, type AntragFetch, type AntragFetchInit, type LandAntragReader } from './common'
+import { antragIdOf, clubsOf, htmlText as text, isLawMotionTitle, joinKeyOf, LandAntragNotFollowedError, type AntragFetch, type AntragFetchInit, type LandAntragRead, type LandAntragReader } from './common'
 
 export const BGLD_LANDTAG_ORIGIN = 'https://ltmobil.bgld-landtag.at'
 const BASE = `${BGLD_LANDTAG_ORIGIN}/vorlagen.nsf`
@@ -280,7 +280,7 @@ export function bgldState(steps: readonly BgldStep[]): { state: LandAntragState;
 }
 
 export interface BgldItem {
-  antrag: LandAntrag
+  antrag: LandAntragRead
   /**
    * The Beilage of the Ausschussbericht, as its file names it („ab 2770
    * (zahl 22 - 2004).pdf" → „2770"); null before the committee reported.
@@ -381,8 +381,8 @@ export async function readBgldView(fetch: AntragFetch, view: string): Promise<Bg
  * earlier are on the register's old page form (`parseBgldItem`). One
  * brought in after the span's end is read and left out.
  */
-async function readPeriod(fetch: AntragFetch, p: (typeof BGLD_PERIODS)[number], span: { from: string; to: string | null }): Promise<LandAntrag[]> {
-  const out: LandAntrag[] = []
+async function readPeriod(fetch: AntragFetch, p: (typeof BGLD_PERIODS)[number], span: { from: string; to: string | null }): Promise<LandAntragRead[]> {
+  const out: LandAntragRead[] = []
   for await (const page of bgldViewPages(fetch, p.view)) {
     for (const row of page) {
       if (bgldLawTitle(row.betreff) === null) continue
@@ -399,7 +399,7 @@ export const bgldAntragReader: LandAntragReader = {
   async read(fetch, span) {
     const periods = BGLD_PERIODS.filter((p) => overlaps(p, span))
     if (!periods.length) throw new LandAntragNotFollowedError('bgld', `die Anträge im Landtag vor der XXII. Gesetzgebungsperiode`)
-    const out: LandAntrag[] = []
+    const out: LandAntragRead[] = []
     for (const p of periods) out.push(...(await readPeriod(fetch, p, span)))
     return out
   },

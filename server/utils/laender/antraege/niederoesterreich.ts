@@ -53,11 +53,11 @@
  *
  * Deliberately free of Nitro globals.
  */
-import type { LandAntrag, LandAntragState } from '#shared/types'
+import type { LandAntragState } from '#shared/types'
 import { decodeEntities } from '../../parliament/htmlText'
 import { landDate } from '../draftKind'
 import { LandEntryError, LandSourceError } from '../gate'
-import { antragIdOf, htmlText as text, type AntragFetch, type LandAntragReader } from './common'
+import { antragIdOf, htmlText as text, type AntragFetch, type LandAntragRead, type LandAntragReader } from './common'
 
 export const NOE_LANDTAG_ORIGIN = 'https://noe-landtag.gv.at'
 
@@ -318,7 +318,7 @@ export function noeCommitteeOf(steps: readonly NoeStep[]): string | null {
 }
 
 /** A row of the list and its page → the motion. */
-export function noeAntragOf(row: NoeSearchRow, page: NoeMotionPage): LandAntrag {
+export function noeAntragOf(row: NoeSearchRow, page: NoeMotionPage): LandAntragRead {
   if (page.number !== row.number) {
     throw new LandEntryError('noe', `Seite ${row.path} nennt ${page.number}, die Liste ${row.number}`)
   }
@@ -368,7 +368,7 @@ export const noeAntragReader: LandAntragReader = {
     if (!start.periods.some((p) => p.gp === NOE_LATEST_KNOWN_GP)) {
       throw new LandSourceError('noe', 'Auswahl der Gesetzgebungsperioden fehlt')
     }
-    const out: LandAntrag[] = []
+    const out: LandAntragRead[] = []
     for (const period of noePeriodsOverlapping(start.periods, span)) {
       const rows = await readPeriodRows(fetch, period.gp, period.gp === NOE_LATEST_KNOWN_GP ? start : undefined)
       for (const row of rows.filter((r) => r.lawDraft)) {

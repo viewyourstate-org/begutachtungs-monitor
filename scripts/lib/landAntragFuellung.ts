@@ -6,8 +6,8 @@
  * code the script imports; nothing here judges a text.
  */
 import { createHash } from 'node:crypto'
-import type { LandAntrag, LandCode, LandLaw } from '../../shared/types'
-import type { LandAntragReader } from '../../server/utils/laender/antraege/common'
+import type { LandCode, LandLaw } from '../../shared/types'
+import type { LandAntragRead, LandAntragReader } from '../../server/utils/laender/antraege/common'
 
 /* ------------------------------- the tie ------------------------------- */
 
@@ -33,7 +33,7 @@ export interface TieResult {
  * names for exactly one motion. Signals that disagree tie nothing — a law
  * is never tied to two motions.
  */
-export function tieMotions(motions: readonly LandAntrag[], laws: readonly LandLaw[], reader: Pick<LandAntragReader, 'idOfRoute' | 'routeKeys'>): TieResult {
+export function tieMotions(motions: readonly LandAntragRead[], laws: readonly LandLaw[], reader: Pick<LandAntragReader, 'idOfRoute' | 'routeKeys'>): TieResult {
   const byId = new Map(motions.map((m) => [m.id, m]))
   const ties = new Map<string, Tie[]>()
   const conflicts: TieResult['conflicts'] = []
@@ -72,7 +72,7 @@ export function uniqueLaws(laws: readonly LandLaw[]): LandLaw[] {
 }
 
 /** Whether a motion lies in the span: brought in on or after `from`; `undated` where the register gives no day. */
-export function spanOf(m: Pick<LandAntrag, 'date'>, from: string): 'in' | 'before' | 'undated' {
+export function spanOf(m: Pick<LandAntragRead, 'date'>, from: string): 'in' | 'before' | 'undated' {
   if (!m.date) return 'undated'
   return m.date >= from ? 'in' : 'before'
 }

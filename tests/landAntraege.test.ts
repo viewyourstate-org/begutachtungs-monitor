@@ -29,9 +29,9 @@ import { landAntraegeShownIn, landAntraegeWanted, landAntragOhneGapDe, landAntra
 import { viewOfLandAntrag, viewOfLandLaw } from '../app/utils/entryView'
 import { joinMotionsToLaws, type JoinLaw } from '../server/utils/laender/antraege/join'
 import { LAND_ANTRAG_READERS } from '../server/utils/laender/antraege/index'
-import type { LandAntragReader } from '../server/utils/laender/antraege/common'
+import { publicAntrag, type LandAntragRead, type LandAntragReader } from '../server/utils/laender/antraege/common'
 
-const motion = (id: string, over: Partial<LandAntrag> = {}): LandAntrag => ({
+const motion = (id: string, over: Partial<LandAntragRead> = {}): LandAntragRead => ({
   land: 'stmk',
   id,
   number: `EZ ${id}`,
@@ -232,6 +232,17 @@ describe('the endpoint and the page', () => {
     const page = readFileSync(new URL('../app/components/land/LandAntragPage.vue', import.meta.url), 'utf8')
     expect(page).toMatch(/navigateTo\(data\.value\.movedTo, \{ redirectCode: 301/)
     expect(page).toContain('statusCode: 404')
+  })
+})
+
+describe('what a client is handed', () => {
+  it('leaves the reader\'s working fields out of the motion the lists and the page get', () => {
+    const read: LandAntragRead = motion('1', { textUrl: 'https://example.org/a.pdf', decidedTextUrl: 'https://example.org/b.pdf', joinKeys: ['report:xix:1'] })
+    const shown: LandAntrag = publicAntrag(read)
+    expect(Object.keys(shown)).not.toEqual(expect.arrayContaining(['textUrl']))
+    expect(shown).not.toHaveProperty('decidedTextUrl')
+    expect(shown).not.toHaveProperty('joinKeys')
+    expect(shown).toMatchObject({ id: '1', title: read.title, state: read.state })
   })
 })
 

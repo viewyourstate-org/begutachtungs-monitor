@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
-import type { LandAntrag, LandLaw, LandLawRoute } from '../shared/types'
+import type { LandLaw, LandLawRoute } from '../shared/types'
+import type { LandAntragRead } from '../server/utils/laender/antraege/common'
 import {
   fillMarks, landOfHost, median, paceMsOf, pickSamples, rawKeyOf, reasonKey, spanOf, tieMotions, uniqueLaws, vbgFiledPdfOf,
 } from '../scripts/lib/landAntragFuellung'
@@ -10,7 +11,7 @@ import {
  * a motion to its law, never by title and never to two; the fill's
  * thresholds as `antragFuellung.ts` counts them; the samples a person reads.
  */
-const motion = (id: string, extra: Partial<LandAntrag> = {}): LandAntrag => ({
+const motion = (id: string, extra: Partial<LandAntragRead> = {}): LandAntragRead => ({
   land: 'bgld', id, number: id, period: 'XXIII. GP', title: `Gesetz ${id}`, date: '2025-03-01', clubs: null,
   state: 'promulgated', stateLabel: '', stateDate: '', committee: null, url: `https://example.invalid/${id}`,
   lgbl: null, textUrl: null, decidedTextUrl: null, ...extra,

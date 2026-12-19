@@ -69,9 +69,9 @@
  *
  * Pure but for `sbgAntragReader.read`, which is handed its fetch.
  */
-import type { LandAntrag, LandAntragState, LandLawRoute } from '#shared/types'
+import type { LandAntragState, LandLawRoute } from '#shared/types'
 import { LandEntryError, LandSourceError } from '../gate'
-import { antragIdOf, clubsOf, htmlText as text, isLawMotionTitle, isoDay, type AntragFetch, type LandAntragReader } from './common'
+import { antragIdOf, clubsOf, htmlText as text, isLawMotionTitle, isoDay, type AntragFetch, type LandAntragRead, type LandAntragReader } from './common'
 
 const LPI = 'https://service.salzburg.gv.at/lpi/'
 
@@ -273,7 +273,7 @@ const NOT_A_KLUB = /^(?:Mehrere Abgeordnete|Keine Angaben)$/
  * A law motion's row, its Klubs still unset. `LandEntryError` where the
  * row lacks its subject or its PDF, or the PDF is of another period.
  */
-export function motionOf(row: LpiRow, period: number, running: boolean): LandAntrag {
+export function motionOf(row: LpiRow, period: number, running: boolean): LandAntragRead {
   const title = subjectOf(row.title)
   const key = row.pdf ? lpiKeyOf(row.pdf) : null
   if (!title) throw new LandEntryError('sbg', `LPI: Antrag ${row.id} ohne Gegenstand`)
@@ -323,7 +323,7 @@ function fraktionOrder(fraktionen: readonly LpiFraktion[]): LpiFraktion[] {
 }
 
 /** One period's law motions with their Klubs. */
-async function readPeriod(fetch: AntragFetch, form: LpiForm, period: number, candidates: readonly LpiRow[]): Promise<LandAntrag[]> {
+async function readPeriod(fetch: AntragFetch, form: LpiForm, period: number, candidates: readonly LpiRow[]): Promise<LandAntragRead[]> {
   const running = period === form.periods[0]
   const hits = await listAll(fetch, form, { periode: period, text: SBG_LAW_CLAUSE })
   const hitIds = new Set(hits.map((r) => r.id))
@@ -360,7 +360,7 @@ export const sbgAntragReader: LandAntragReader = {
   land: 'sbg',
   async read(fetch, span) {
     const form = parseLpiForm(await fetch.text(SBG_LPI_FORM))
-    const out: LandAntrag[] = []
+    const out: LandAntragRead[] = []
     for (const period of form.periods) {
       const candidates = await listAll(fetch, form, { periode: period, titel: SBG_TITLE_FILTER })
       const earliest = candidates.reduce<string | null>((min, r) => (min === null || r.date < min ? r.date : min), null)

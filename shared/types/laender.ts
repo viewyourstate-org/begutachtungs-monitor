@@ -866,16 +866,6 @@ export interface LandAntrag {
   url: string
   /** The Landesgesetzblatt the register names for it; null where it names none. */
   lgbl: { number: number; year: number } | null
-  /** The motion's text as filed (PDF, DOCX), for the measurement only, never shown. */
-  textUrl: string | null
-  /** The text the Landtag passed, where the register links it, for the measurement only. */
-  decidedTextUrl: string | null
-  /**
-   * Keys a law's RIS route may name for this motion beyond its `id`
-   * (19.12.2026, `LandAntragReader.routeKeys`): Burgenland's committee
-   * report, „report:xxii:2770". Absent where the reader has none.
-   */
-  joinKeys?: string[]
 }
 
 /** One Land's motions, or why there are none (`LandSourceState`'s words). */

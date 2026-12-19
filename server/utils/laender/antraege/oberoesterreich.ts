@@ -58,13 +58,13 @@
  *
  * Deliberately free of Nitro globals.
  */
-import type { LandAntrag, LandAntragState, LandLawRoute, LandProcedureStep } from '#shared/types'
+import type { LandAntragState, LandLawRoute, LandProcedureStep } from '#shared/types'
 import { safeExternalUrl } from '#shared/utils/safeExternalUrl'
 import { decodeEntities, stripHtmlToText } from '../../parliament/htmlText'
 import { landDate } from '../draftKind'
 import { LandEntryError, LandSourceError } from '../gate'
 import { ooeBeilagePdf, ooeLandtagOf, parseOoeDetail } from '../oberoesterreich'
-import { antragIdOf, isLawMotionTitle, isoDay, type AntragFetch, type LandAntragReader } from './common'
+import { antragIdOf, isLawMotionTitle, isoDay, type AntragFetch, type LandAntragRead, type LandAntragReader } from './common'
 
 const LIS = 'https://www2.land-oberoesterreich.gv.at/internetltgbeilagen/'
 const LIS_HOST = new URL(LIS).host
@@ -356,7 +356,7 @@ export const ooeAntragReader: LandAntragReader = {
       }
     }
     // Only after every list: a motion's page ends the search in this session.
-    const out: LandAntrag[] = []
+    const out: LandAntragRead[] = []
     for (const row of rows) {
       const url = ooeAntragPageUrl(row.period.gp, row.jahr, row.nummer)
       const page = parseOoeAntragPage(await fetch.text(url), url, row)
@@ -367,7 +367,7 @@ export const ooeAntragReader: LandAntragReader = {
         ? ooeOutcomeState(page.outcome)
         : { state: 'open', stateLabel: 'Eingang in der Sitzung des Oö. Landtags', stateDate: page.date }
       let committee: string | null = null
-      let lgbl: LandAntrag['lgbl'] = null
+      let lgbl: LandAntragRead['lgbl'] = null
       if (page.recordUrl) {
         const record = parseOoeDetail(await fetch.text(page.recordUrl))
         if (!record) throw new LandEntryError('ooe', `Initiativantrag ${row.nummer}/${row.jahr}: Verfahren nicht geladen`)

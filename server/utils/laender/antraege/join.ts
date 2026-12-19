@@ -7,7 +7,7 @@
  * Three ties, in this order: the motion RIS's route of a law names
  * (`LandLawRoute`, read through the reader's `idOfRoute` with the law's
  * dates, for numbers that restart each period); the one motion that
- * carries a key the route names (`routeKeys`, `LandAntrag.joinKeys`:
+ * carries a key the route names (`routeKeys`, `LandAntragRead.joinKeys`:
  * Burgenland's committee report, 19.12.2026), never where two carry it;
  * and the Landesgesetzblatt the register names for the motion
  * (`LandAntrag.lgbl`).
@@ -19,8 +19,8 @@
  * Pure: the service hands it the Land's laws and the register's joins of
  * drafts to laws (`landJoins`).
  */
-import type { LandAntrag, LandAntragJoin, LandLawRoute } from '#shared/types'
-import type { LandAntragReader } from './common'
+import type { LandAntragJoin, LandLawRoute } from '#shared/types'
+import type { LandAntragRead, LandAntragReader } from './common'
 
 /** A law as the join needs it (`landLawOf`'s fields). */
 export interface JoinLaw {
@@ -41,7 +41,7 @@ const lawKey = (l: { year: number; number: number }) => `${l.number}/${l.year}`
  */
 export function joinMotionsToLaws(
   reader: Pick<LandAntragReader, 'idOfRoute' | 'routeKeys'>,
-  motions: readonly Pick<LandAntrag, 'id' | 'lgbl' | 'joinKeys'>[],
+  motions: readonly Pick<LandAntragRead, 'id' | 'lgbl' | 'joinKeys'>[],
   laws: readonly JoinLaw[],
   draftOfLaw: ReadonlyMap<string, string> | null,
 ): Record<string, LandAntragJoin> {

@@ -64,11 +64,11 @@
  *
  * Deliberately free of Nitro globals.
  */
-import type { LandAntrag, LandAntragState, LandLawRoute } from '#shared/types'
+import type { LandAntragState, LandLawRoute } from '#shared/types'
 import { safeExternalUrl } from '#shared/utils/safeExternalUrl'
 import { decodeEntities } from '../../parliament/htmlText'
 import { LandEntryError, LandSourceError } from '../gate'
-import { antragIdOf, clubsOf, htmlText, isLawMotionTitle, isoDay, type AntragFetch, type LandAntragReader } from './common'
+import { antragIdOf, clubsOf, htmlText, isLawMotionTitle, isoDay, type AntragFetch, type LandAntragRead, type LandAntragReader } from './common'
 
 export const INFODAT = 'https://www.wien.gv.at/infodat'
 
@@ -488,7 +488,7 @@ function ownOutcome(page: WienVorgang, period: InfodatPeriod, date: string): Wie
 }
 
 /** A motion's row from its list row, its own page, its period and the Gesetzesentwürfe read. */
-export function wienAntragOf(row: InfodatRow, page: WienVorgang, period: InfodatPeriod, outcomes: ReadonlyMap<string, WienOutcome>): LandAntrag {
+export function wienAntragOf(row: InfodatRow, page: WienVorgang, period: InfodatPeriod, outcomes: ReadonlyMap<string, WienOutcome>): LandAntragRead {
   if (page.aktenzahl !== row.aktenzahl) {
     throw new LandEntryError('w', `Vorgang ${row.id}: Aktenzahl ${page.aktenzahl}, in der Liste ${row.aktenzahl}`)
   }
@@ -546,7 +546,7 @@ export const wAntragReader: LandAntragReader = {
       entwuerfe.push(...(await readList(fetch, period.number, TYPE_GESETZESENTWURF, geType)))
     }
     const outcomes = gesetzesentwurfStates(entwuerfe)
-    const out: LandAntrag[] = []
+    const out: LandAntragRead[] = []
     for (const { period, rows } of lists) {
       for (const row of rows) {
         const page = parseWienVorgang(await fetch.text(vorgangUrl(row.id)), row.id)

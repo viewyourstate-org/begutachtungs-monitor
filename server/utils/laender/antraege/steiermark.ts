@@ -68,13 +68,13 @@
  *
  * Pure over its fetch (`./common.ts`); free of Nitro globals.
  */
-import type { LandAntrag, LandAntragState, LandLawRoute } from '#shared/types'
+import type { LandAntragState, LandLawRoute } from '#shared/types'
 import { LAND_PERIODS, type LandPeriod, type LandPeriodCalendars } from '#shared/utils/periodCalendar'
 import { landDate } from '../draftKind'
 import { LandEntryError, LandSourceError } from '../gate'
 import { documentLink } from '../session'
 import { STMK_PERIODS, stmkDetailUrl, stmkDraftUrl, stmkSearchUrl, type StmkPeriod } from '../steiermark'
-import { antragIdOf, clubsOf, htmlText, isLawMotionTitle, type AntragFetch, type LandAntragReader } from './common'
+import { antragIdOf, clubsOf, htmlText, isLawMotionTitle, type AntragFetch, type LandAntragRead, type LandAntragReader } from './common'
 
 export const STMK_ANTRAG_TYPE = 'SELBSTAENDIGER_ANTRAG'
 export type StmkStepType = 'BERICHT' | 'BESCHLUSS'
@@ -252,7 +252,7 @@ export function stmkAntragId(period: StmkPeriod, ez: number, oz: number): string
 }
 
 /** One motion as the list shows it. */
-export function stmkAntragOf(row: StmkAntragRow, detail: StmkAntragDetail, steps: StmkSteps | null, period: StmkPeriod): LandAntrag {
+export function stmkAntragOf(row: StmkAntragRow, detail: StmkAntragDetail, steps: StmkSteps | null, period: StmkPeriod): LandAntragRead {
   const url = stmkDraftUrl(row.ref, period)
   return {
     land: 'stmk',
@@ -341,7 +341,7 @@ async function jsonOf(fetch: AntragFetch, url: string, body?: unknown): Promise<
 }
 
 /** One period's motions that carry a draft law. */
-async function readPeriod(fetch: AntragFetch, period: StmkPeriod, from: string): Promise<LandAntrag[]> {
+async function readPeriod(fetch: AntragFetch, period: StmkPeriod, from: string): Promise<LandAntragRead[]> {
   const rows = parseStmkAntragRows(await jsonOf(fetch, stmkSearchUrl(period), stmkAntragSearchBody(STMK_ANTRAG_TYPE)), period)
   // Only the current period's pending motions can be told open or reported from these (`stmkAntragStateOf`).
   const steps: StmkSteps | null = period.key
@@ -351,7 +351,7 @@ async function readPeriod(fetch: AntragFetch, period: StmkPeriod, from: string):
         beschluesse: parseStmkStepRows(await jsonOf(fetch, stmkSearchUrl(period), stmkAntragSearchBody('BESCHLUSS')), 'BESCHLUSS', period),
       }
   const known = new Set(rows.flatMap((r) => (r.fraction ? [r.fraction] : [])))
-  const out: LandAntrag[] = []
+  const out: LandAntragRead[] = []
   // One at a time: at PALLAST's pace a second request in flight only waits.
   // The search answers newest first (`TS_SUBMIT`, reversed), so the first
   // motion brought in before the span ends the read (19.12.2026): a span
@@ -368,7 +368,7 @@ async function readPeriod(fetch: AntragFetch, period: StmkPeriod, from: string):
 export const stmkAntragReader: LandAntragReader = {
   land: 'stmk',
   async read(fetch, span) {
-    const out: LandAntrag[] = []
+    const out: LandAntragRead[] = []
     for (const period of stmkPeriodsOverlapping(span)) out.push(...(await readPeriod(fetch, period, span.from)))
     return out
   },
