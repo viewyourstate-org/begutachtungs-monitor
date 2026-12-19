@@ -254,6 +254,23 @@ an entry holds, and the other areas: `docs/decisions.md`.
   scanned pages; in a scanned statement the recognised text runs out of
   order, so its date, file number and the petition's number are readable
   and its body is not.
+- **A Landtag's register of motions is read as the Landtag's material, a
+  free work, for what a row shows** (maintainer, decision 3A of 18.12.2026;
+  `server/utils/laender/antraege/`, `docs/research/landtag-initiativantraege.md`).
+  From the registers of Burgenland, Niederösterreich, Oberösterreich,
+  Salzburg, Steiermark, Vorarlberg and Wien the monitor shows of a motion
+  that carries a draft law its title, number, dates, state, committee and
+  the Klubs the register names, never a deputy's name, and links the
+  register's entry. The motion's text is read only to measure what it
+  gained before the Kundmachung (decision 4A), by a script, never by the
+  site. No register states a licence. The terms differ: Niederösterreich
+  and Wien ask for consent to reuse, Salzburg and the Land Steiermark
+  reserve rights. The readers went live under 3A without asking first,
+  and the Landtage of Niederösterreich and Wien are asked for their consent
+  afterwards (maintainer, 19.12.2026). Whether a motion of deputies is an
+  official work is not settled („Open questions"). Kärnten's lists are
+  read without asking (`foundations.md`); Tirol's Landtagsevidenz is not
+  read.
 - **The site sets no cookie and keeps nothing in the browser**
   (10.12.2026; the house rule `no-cookie`; `/datenschutz` says so). The
   one cookie until then,
@@ -633,3 +650,8 @@ an entry holds, and the other areas: `docs/decisions.md`.
   programs, is a reservation under § 42h Abs. 6 UrhG for any document on
   that host that is not a free work; Salzburg's too, should its file
   answer excluding programs (`foundations.md`).
+  One more since 18.12.2026: whether a Landtag motion of deputies, and a
+  register's entry about it, is an official work under § 7 Abs. 1 UrhG;
+  the motions' readers rest on it (entry „A Landtag's register of
+  motions …"), and the consent Niederösterreich and Wien ask for is
+  requested beside it.

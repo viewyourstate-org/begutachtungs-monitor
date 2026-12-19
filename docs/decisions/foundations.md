@@ -235,6 +235,10 @@ holds, and the other areas: `docs/decisions.md`.
   time, for example 30 days. A file that does not answer states no
   reservation; should it answer excluding programs, the question in
   `legal.md` applies there too. It is asked again before the Land is.
+  Asked again on 19.12.2026, before the Landtag's register of motions on
+  the same host was read (the LPI, `laender/antraege/salzburg.ts`): 503
+  still, once through `scripts/lib/http.ts`. The LPI falls under the same
+  rule.
   A third reader, found on 05.12.2026: Vorarlberg's (`vorarlberg.ts`). The
   `robots.txt` of `vorarlberg.at` („version 3.4 29.09.2026") excludes
   `/documents/` for every program and sets `Crawl-delay: 1`; the page of
