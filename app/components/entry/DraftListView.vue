@@ -393,6 +393,7 @@ function chooseSort(key: string) {
 const list = useDraftList(filters, { bund, laender: chosenLaender })
 const {
   antragNotes,
+  landAntragNotes,
   appliedMovers,
   moverOptions,
   appliedView,
@@ -1140,6 +1141,9 @@ const statementsSortNote = computed(() => {
         <GapNote v-if="ohneUnreadNote" kind="unavailable" :text="ohneUnreadNote" class="text-sm text-ink-muted" />
         <GapNote v-if="routeUnknownNote" :text="routeUnknownNote" class="text-sm text-ink-muted" />
         <GapNote v-for="note in antragNotes" :key="note" :text="note" class="text-sm text-ink-muted" />
+        <!-- The Landtag motions (19.12.2026): each chosen Land whose motions
+             are not read or did not answer, once (`landAntraegeGapNotesDe`). -->
+        <GapNote v-for="note in landAntragNotes" :key="note" :text="note" class="text-sm text-ink-muted" />
         <GapNote v-for="note in treatyNotes" :key="note" :text="note" class="text-sm text-ink-muted" />
         <GapNote v-if="withoutDraftGap" :text="withoutDraftGap" class="text-sm text-ink-muted" />
         <!-- The applying Länder the list does not hold in full, each linked

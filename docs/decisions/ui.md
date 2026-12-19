@@ -367,6 +367,22 @@ the reasoning in full stands in that component's header comment.
   section of its own on either side, as a motion on the Bund's page stands
   under „Im Parlament": its row „Eingebracht" stays under „Im Landtag", and
   its rail row is plain text.
+- **A Landtag motion's page is the smallest detail page** (19.12.2026,
+  `LandAntragPage`, `/entwuerfe/<land>/antrag/<id>` beside the Land's draft
+  and law pages; one thin route per Land whose motions are followed). The
+  skeleton and nothing more: the header with the title, „Initiativantrag
+  EZ 1784/1 · Landtag Steiermark · eingebracht von KPÖ" (no Klub said where
+  the register names none), „Im Landtag ansehen" and „Zitieren"; the state
+  card with only the stations that happened, „Landtag" and, once
+  promulgated, „Landesgesetzblatt"; one chapter „Im Landtag" with the facts
+  frame (Eingebracht, Klubs, Ausschuss, Stand in the register's words with
+  its day, the Landesgesetzblatt linked to the law's page) and the credit
+  line naming the Landtag and its register's page. No text of the motion
+  (decision 3A: shown are title, number, dates, state and Klubs). A motion
+  that became a law answers 301 to the law's page, or its draft's where
+  the law is a draft's; an id the register does not hold in the running or
+  the previous Landtag period is a 404, a register that does not answer
+  within the page's budget a 503 the page offers to retry.
 - **A dated record is folded at a chapter's end on the sheet a list stands
   on** (06.12.2026, `DatedRecord`): „Alle Schritte im Landtag", an EU
   procedure's steps, a Member State's notified measures. One frame: a row

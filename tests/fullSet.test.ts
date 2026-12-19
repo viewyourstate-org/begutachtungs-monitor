@@ -7,7 +7,7 @@
  * (`antragStandsIn`, `bundLawStandsIn`, `viewAdmits…`).
  */
 import { describe, expect, it } from 'vitest'
-import type { AntragRow, AntragState, DraftSummary, FederalLaw, OpenVorlage, RisConsultationKind } from '../shared/types'
+import type { AntragRow, AntragState, DraftSummary, FederalLaw, LandAntrag, LandLaw, OpenVorlage, RisConsultationKind } from '../shared/types'
 import {
   type ArtView,
   type RouteFilter,
@@ -25,9 +25,12 @@ import {
   moversApplyTo,
   treatyRowsOf,
   viewAdmitsDraft,
+  viewAdmitsLandLaw,
   viewAdmitsMinisterialentwurf,
   viewAdmitsOpenVorlage,
 } from '../app/utils/draftFilters'
+import { landAntragStandsIn, landLawFacetsOf } from '../app/utils/landAntraege'
+import { joinLandAntraege, landAntragRowKey, landLawRowKey } from '../shared/utils/landAntraege'
 import { moverAdmitsAntrag } from '../app/utils/movers'
 import { antragRowKey, federalLawRowKey } from '../shared/utils/draftOrder'
 
@@ -246,5 +249,82 @@ describe('antragDraftsKnownOf and its gap sentence (18.12.2026)', () => {
     expect(antragOhneGapDe('unknown', { ...o, draftsFailed: true })).toMatch(/^Gerade nicht abrufbar: welche Initiativanträge/)
     expect(antragOhneGapDe('unknown', o)).toBeNull()
     expect(antragOhneGapDe('known', o)).toBeNull()
+  })
+})
+
+/*
+ * The Länder lists hold the full set too (19.12.2026): the Land's drafts,
+ * its laws, and the Landtag motions that carry a draft law, in every
+ * state. One row per item: a motion that became a law is its law's row
+ * (`joinLandAntraege`), never a row beside it.
+ */
+describe('a list of the Länder: every control only narrows, one row per item (19.12.2026)', () => {
+  const landLaw = (number: number, begutachtung: LandLaw['begutachtung'], route: LandLaw['route'], registerCovers: boolean | null): LandLaw =>
+    ({ land: 'stmk', nr: `LGBl. Nr. ${number}/2026`, year: 2026, number, begutachtung, route, registerCovers }) as unknown as LandLaw
+  const LAND_LAWS = [
+    landLaw(1, { kind: 'none' }, { kind: 'antrag', number: '1', url: null }, true),
+    landLaw(2, { kind: 'silent', reason: 'unsupported' }, null, true),
+    landLaw(3, { kind: 'silent', reason: 'unsupported' }, { kind: 'vorlage', number: '3', url: null }, false),
+    landLaw(4, { kind: 'none' }, null, null),
+  ]
+  const motion = (id: string, state: LandAntrag['state']): LandAntrag => ({ land: 'stmk', id, state, clubs: ['KPÖ'] }) as unknown as LandAntrag
+  /* Open, rejected, two promulgated whose laws are rows (2: no route in RIS; 4: „ohne Begutachtung"), one promulgated whose law is a draft's, one whose law is not in the answer. */
+  const MOTIONS = [motion('a', 'open'), motion('b', 'rejected'), motion('c', 'promulgated'), motion('d', 'promulgated'), motion('e', 'promulgated'), motion('f', 'decided')]
+  const JOINS = { stmk: {
+    c: { law: { year: 2026, number: 2 }, draftId: null },
+    d: { law: { year: 2026, number: 4 }, draftId: null },
+    e: { law: { year: 2026, number: 9 }, draftId: 'stmk-9' },
+  } }
+  const LAND_DRAFTS: RisConsultationKind[] = ['gesetz', 'verordnung']
+
+  function landKeysOf(v: ArtView, status: Status, lawsThere = true): string[] {
+    const join = joinLandAntraege(MOTIONS, JOINS, lawsThere ? LAND_LAWS : null)
+    const closed = status !== 'open'
+    const o = { status, stations: [], eu: false }
+    return [
+      ...LAND_DRAFTS.filter((k) => viewAdmitsDraft(v, k)).map((k) => `land-${k}`),
+      ...(closed && lawsThere
+        ? LAND_LAWS.filter((l) => viewAdmitsLandLaw(v, landLawFacetsOf(l, join.antragOfLaw.get(landLawRowKey(l.land, l))))).map((l) => landLawRowKey(l.land, l))
+        : []),
+      ...join.own.filter((a) => landAntragStandsIn(v, a, o)).map((a) => landAntragRowKey(a, JOINS.stmk[a.id as keyof typeof JOINS.stmk])),
+    ]
+  }
+  const LAND_VIEWS: ArtView[] = (['', 'gesetz', 'verordnung'] as const).flatMap((norm) =>
+    (['', 'mit', 'ohne', 'unzugeordnet'] as const).flatMap((begutachtung) =>
+      WEGS.filter((w) => !w.includes('ausschuesse')).map((weg) => coherentView({ norm, begutachtung, weg }))))
+
+  it('holds in the default view every motion that is no law, in every state, and the laws carrying the others', () => {
+    const keys = landKeysOf(ALL_ARTS, 'all')
+    expect(keys).toEqual(expect.arrayContaining(['landantrag-stmk-a', 'landantrag-stmk-b', 'landantrag-stmk-f', 'law-stmk-2026-2', 'law-stmk-2026-4']))
+    // A motion whose law is a draft's is that draft's row.
+    expect(keys.some((k) => k.endsWith('-9'))).toBe(false)
+  })
+
+  it('gives every view a subset of the default view\'s rows, with and without the laws\' answer', () => {
+    for (const status of ['all', 'open', 'closed'] as const) {
+      for (const there of [true, false]) {
+        const all = new Set(landKeysOf(ALL_ARTS, status, there))
+        for (const v of LAND_VIEWS) {
+          for (const key of landKeysOf(v, status, there)) expect(all.has(key), `${JSON.stringify(v)} ${status} ${there}: ${key}`).toBe(true)
+        }
+      }
+    }
+  })
+
+  it('never shows two rows of one item, and a motion keeps its law\'s key while the laws are on their way', () => {
+    for (const v of LAND_VIEWS) {
+      for (const there of [true, false]) {
+        const keys = landKeysOf(v, 'all', there)
+        expect(new Set(keys).size, JSON.stringify(v)).toBe(keys.length)
+      }
+    }
+    expect(landKeysOf(ALL_ARTS, 'all', false)).toContain('law-stmk-2026-2')
+  })
+
+  it('puts the motions under „Klubs" and never under „Landesregierung", and under „Ohne Entwurf" only those that are laws', () => {
+    expect(landKeysOf({ ...ALL_ARTS, weg: ['ministerien'] }, 'all').filter((k) => k.startsWith('landantrag-'))).toEqual([])
+    expect(landKeysOf({ ...ALL_ARTS, weg: ['klubs'] }, 'all')).toEqual(['law-stmk-2026-1', 'law-stmk-2026-2', 'law-stmk-2026-4', 'landantrag-stmk-a', 'landantrag-stmk-b', 'landantrag-stmk-f'])
+    expect(landKeysOf({ ...ALL_ARTS, begutachtung: 'ohne' }, 'all')).toEqual(['law-stmk-2026-1', 'law-stmk-2026-4'])
+    expect(landKeysOf({ ...ALL_ARTS, begutachtung: 'ohne' }, 'open')).toEqual([])
   })
 })

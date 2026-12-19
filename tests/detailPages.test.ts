@@ -33,7 +33,7 @@ const detailRoutes = (): string[] =>
     .sort()
 
 /** Components a thin route renders that stand on the skeleton themselves. */
-const SKELETON_COMPONENTS = ['LandDraftPage', 'LandLawPage'] as const
+const SKELETON_COMPONENTS = ['LandDraftPage', 'LandLawPage', 'LandAntragPage'] as const
 
 const read = (path: string) => readFileSync(path, 'utf8')
 

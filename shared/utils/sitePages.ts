@@ -49,6 +49,7 @@ import { anliegenRootOf } from './anliegen'
 import { euActCelex, euInitiativeId } from './eu'
 import { GP_RE, parseInr } from './gp'
 import { LAND_SLUG } from './laender'
+import { LAND_ANTRAEGE_FOLLOWED } from './landAntraege'
 import { WEGE_PATH } from './levelPaths'
 import { movedPageSuccessor } from './movedPages'
 import { itypOfKind } from './procedureRoot'
@@ -60,6 +61,9 @@ const matches = (re: RegExp): Check => (segment) => re.test(segment)
 /** A year and a number of a Gesetzblatt, as the pages of a law validate them. */
 const isGazetteYear = matches(/^(?:19|20)\d{2}$/)
 const isGazetteNumber = matches(/^[1-9]\d{0,3}$/)
+
+/** A Landtag motion's id (`antragIdOf`), as its page validates it: lower case, digits and single hyphens, 80 at most. */
+const isLandAntragId: Check = (segment) => segment.length <= 80 && /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(segment)
 
 const isGp: Check = (segment) => GP_RE.test(segment.toUpperCase())
 const isInr: Check = (segment) => parseInr(segment) !== null
@@ -124,6 +128,8 @@ const SHAPES: PageShape[] = [
     return [
       { template: `/entwuerfe/${LAND_SLUG[land]}/[id]`, params: number ? each(matches(number)) : null },
       { template: `/entwuerfe/${LAND_SLUG[land]}/lgbl/[year]/[nr]`, params: each(isGazetteYear, isGazetteNumber) },
+      // A Landtag motion's page (19.12.2026), for the Länder whose motions are followed.
+      ...(LAND_ANTRAEGE_FOLLOWED.includes(land) ? [{ template: `/entwuerfe/${LAND_SLUG[land]}/antrag/[id]`, params: each(isLandAntragId) }] : []),
     ]
   }),
   { template: '/eu-recht/[kind]/[year]/[number]', params: ([kind, year, number]) => euActCelex(kind!, year!, number!) !== null },

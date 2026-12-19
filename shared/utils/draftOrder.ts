@@ -11,7 +11,8 @@
  * Pure module: no Nuxt auto-imports, so the server list, the client merge
  * and vitest all run the same function.
  */
-import type { AntragRow, DraftChain, DraftStation, DraftSummary, FederalLaw, LandConsultation, LandLaw, OpenVorlage, RisConsultation, TreatyRow } from '../types'
+import type { AntragRow, DraftChain, DraftStation, DraftSummary, FederalLaw, LandAntrag, LandAntragJoin, LandConsultation, LandLaw, OpenVorlage, RisConsultation, TreatyRow } from '../types'
+import { landAntragRowKey, landLawRowKey } from './landAntraege'
 
 /**
  * What ordering needs from a row, and nothing else.
@@ -176,7 +177,7 @@ export type DraftListRow =
   /* A law without a Begutachtungsentwurf in the list: the Bund's without a
      Ministerialentwurf, or a Land's without a draft in its
      register — one row kind, told apart by `isLandLaw`. */
-  | { kind: 'law'; key: string; law: FederalLaw | LandLaw }
+  | { kind: 'law'; key: string; law: FederalLaw | LandLaw; antrag?: LandAntrag }
   /* An Initiativantrag (`/api/antraege`), whatever its state — a row of
      the Bund's default list since 18.12.2026. Where it became a law the
      laws' answer classes (`/api/bundesgesetze`), `law` is that law: one row
@@ -185,6 +186,12 @@ export type DraftListRow =
   /* A treaty's Vorlage (`/api/staatsvertraege`), whatever its state — a
      row of the Bund's default list since 18.12.2026. */
   | { kind: 'treaty'; key: string; treaty: TreatyRow }
+  /* A Landtag's Initiativantrag that carries a draft law (19.12.2026,
+     `/api/laender/antraege`), a row of the Länder lists where it is no
+     law's row: a motion that became a law is that law's row (`law` with
+     `antrag`, `joinLandAntraege`). `join` where the server tied it to its
+     law, which then keys the row. */
+  | { kind: 'landAntrag'; key: string; antrag: LandAntrag; join: LandAntragJoin | null }
 
 /**
  * What the list's order asks of a row, whichever kind it is.
@@ -218,6 +225,12 @@ export function rowOrderKey(row: DraftListRow): OrderedDraft {
   }
   /* A treaty takes no Stellungnahmen, so never active: by its Kundmachung
    * once promulgated, as a law; else by its Einlangen. */
+  /* A Landtag's motion as the Bund's Antrag: by its Einlangen, a
+   * promulgated one by the day its state rests on. */
+  if (row.kind === 'landAntrag') {
+    const a = row.antrag
+    return { active: false, deadline: null, startedAt: (a.state === 'promulgated' ? a.stateDate || a.date : a.date) || null, title: a.title }
+  }
   if (row.kind === 'treaty') {
     const t = row.treaty
     return { active: false, deadline: null, startedAt: t.bgbl?.date ?? (t.date || null), title: t.title }
@@ -276,8 +289,14 @@ export function federalLawRowKey(law: Pick<FederalLaw, 'bgblNumber' | 'item'>): 
   return law.item.kind === 'antrag' ? antragRowKey(law.item) : `law-${law.bgblNumber}`
 }
 
-export function lawRow(law: FederalLaw | LandLaw): DraftListRow {
-  return { kind: 'law', key: isLandLaw(law) ? `law-${law.land}-${law.year}-${law.number}` : federalLawRowKey(law), law }
+/** A law's row; a Land's law that came as a Landtag motion carries it (`antrag`, `joinLandAntraege`). */
+export function lawRow(law: FederalLaw | LandLaw, antrag?: LandAntrag | null): DraftListRow {
+  return { kind: 'law', key: isLandLaw(law) ? landLawRowKey(law.land, law) : federalLawRowKey(law), law, ...(antrag ? { antrag } : {}) }
+}
+
+/** A Landtag motion's own row, keyed by its law where it became one (`landAntragRowKey`). */
+export function landAntragRow(antrag: LandAntrag, join?: LandAntragJoin | null): DraftListRow {
+  return { kind: 'landAntrag', key: landAntragRowKey(antrag, join), antrag, join: join ?? null }
 }
 
 /**
@@ -344,7 +363,7 @@ export function draftRows(
   laender: readonly LandConsultation[] = [],
   laws: readonly (FederalLaw | LandLaw)[] = [],
 ): DraftListRow[] {
-  return [...me.map(meRow), ...ris.map(risRow), ...vorlagen.map(vorlageRow), ...laender.map(landRow), ...laws.map(lawRow)]
+  return [...me.map(meRow), ...ris.map(risRow), ...vorlagen.map(vorlageRow), ...laender.map(landRow), ...laws.map((l) => lawRow(l))]
 }
 
 /** The date a chain reached its current station — one per station, by source.

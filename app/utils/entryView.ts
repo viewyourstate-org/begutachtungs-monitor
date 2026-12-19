@@ -45,6 +45,8 @@ import type {
   DraftChain,
   DraftStation,
   DraftSummary,
+  LandAntrag,
+  LandAntragJoin,
   LandConsultation,
   LandLaw,
   FederalLaw,
@@ -65,6 +67,8 @@ import { finalDecisionOf, objectionUnresolved, promulgationState } from '#shared
 import { motionRouteNoteDe } from '#shared/utils/motionPath'
 import { RIS_KIND_LABEL } from '#shared/utils/risConsultations'
 import { LAND_NAME, landDraftPath, landLawName, landLawPath, landPublisherDe, landShortTitle } from '#shared/utils/laender'
+import { LAND_ANTRAG_DE, landAntragPath, landAntragRowKey, landAntragStateDe } from '#shared/utils/landAntraege'
+import { moversNoteDe } from '#shared/utils/clubs'
 import { euLeadOf } from './euRecht'
 import { namedInRvShortDe } from './outcomes'
 import { itemKindOfLawItem, itemPath } from '#shared/utils/procedureRoot'
@@ -876,7 +880,7 @@ export function viewOfLaw(law: FederalLaw): EntryView {
  * its Landtag that the list could ask for. Zone 4 as the Bund's law:
  * „Kundgemacht" over the Fundstelle. The target is the law's own page.
  */
-export function viewOfLandLaw(law: LandLaw): EntryView {
+export function viewOfLandLaw(law: LandLaw, antrag?: LandAntrag | null): EntryView {
   const name = LAND_NAME[law.land]
   return {
     key: `law-${law.land}-${law.year}-${law.number}`,
@@ -890,7 +894,13 @@ export function viewOfLandLaw(law: LandLaw): EntryView {
     coMinistries: [],
     aliases: [],
     topics: [],
-    note: law.begutachtung.kind === 'none' ? 'ohne Begutachtung' : law.route?.kind === 'antrag' ? 'Initiativantrag' : null,
+    /* A law that came as a Landtag motion the monitor reads (19.12.2026,
+     * `joinLandAntraege`) names it with its number and its Klubs, as the
+     * Bund's law row names the Antrag it came as. */
+    note: law.begutachtung.kind === 'none'
+      ? 'ohne Begutachtung'
+      : antrag ? `${LAND_ANTRAG_DE.one} ${antrag.number}` : law.route?.kind === 'antrag' ? 'Initiativantrag' : null,
+    ...(antrag ? { movers: moversNoteDe(antrag.clubs ?? []) } : {}),
     eu: null,
     newLabel: stationNewLabel('bgbl', law.date, 'land'),
     participation: { kind: 'unasked' },
@@ -1014,11 +1024,49 @@ export function viewOfTreaty(t: TreatyRow): EntryView {
   }
 }
 
+/**
+ * A Landtag's Initiativantrag that carries a draft law (19.12.2026), a
+ * row of the Länder lists where it is no law's row (`joinLandAntraege`).
+ * Zone 2: „Initiativantrag" and the Landtag's own number, the Landtag
+ * where a draft names its Land, and who brought it in by the Klubs the
+ * register names („eingebracht von FPÖ", never a deputy, `legal.md`).
+ * Zone 3 empty (`unasked`): a list of the Länder counts no Stellungnahmen.
+ * Zone 4 never loud: no Landtag takes Stellungnahmen on a motion
+ * (`landAntragStandsIn`); its state in the row grammar of the Bund's
+ * Anträge (`landAntragStateDe`). The target is its page under the Land.
+ */
+export function viewOfLandAntrag(a: LandAntrag, join?: LandAntragJoin | null): EntryView {
+  const name = LAND_NAME[a.land]
+  const state = landAntragStateDe(a, join)
+  return {
+    key: landAntragRowKey(a, join),
+    to: landAntragPath(a.land, a.id),
+    href: null,
+    title: a.title,
+    titleFull: a.title,
+    kindLabel: LAND_ANTRAG_DE.one,
+    citation: a.number,
+    ministry: { code: name, name: `Landtag ${name}` },
+    coMinistries: [],
+    movers: moversNoteDe(a.clubs ?? []),
+    aliases: [],
+    topics: [],
+    note: null,
+    eu: null,
+    newLabel: a.state === 'open' && isWithinNewWindow(a.date || null)
+      ? `Neu: ${LAND_ANTRAG_DE.one}`
+      : a.state === 'promulgated' ? stationNewLabel('bgbl', a.stateDate || null, 'land') : null,
+    participation: { kind: 'unasked' },
+    state: { ...state, tone: 'inactive', actionable: false },
+  }
+}
+
 export function viewOfRow(row: DraftListRow): EntryView {
   if (row.kind === 'me') return viewOfDraft(row.draft)
   if (row.kind === 'ris') return viewOfRis(row.item)
   if (row.kind === 'land') return viewOfLand(row.item)
-  if (row.kind === 'law') return isLandLaw(row.law) ? viewOfLandLaw(row.law) : viewOfLaw(row.law)
+  if (row.kind === 'law') return isLandLaw(row.law) ? viewOfLandLaw(row.law, row.antrag) : viewOfLaw(row.law)
+  if (row.kind === 'landAntrag') return viewOfLandAntrag(row.antrag, row.join)
   if (row.kind === 'antrag') return viewOfAntrag(row.antrag, row.law)
   if (row.kind === 'treaty') return viewOfTreaty(row.treaty)
   return viewOfVorlage(row.vorlage)

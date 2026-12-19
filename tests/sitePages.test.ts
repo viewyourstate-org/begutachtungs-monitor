@@ -53,8 +53,8 @@ describe('the list of pages', () => {
         found++
       }
     }
-    // Eight Länder with a draft number, nine Landesgesetzblätter and the Bundesgesetzblatt with two each.
-    expect(found).toBe(8 + 9 * 2 + 2)
+    // Eight Länder with a draft number, nine Landesgesetzblätter and the Bundesgesetzblatt with two each, and the seven Landtage whose motions are followed (19.12.2026).
+    expect(found).toBe(8 + 9 * 2 + 2 + 7)
   })
 })
 

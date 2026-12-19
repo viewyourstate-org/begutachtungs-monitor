@@ -576,11 +576,14 @@ filters and spans, the homepage and the site search. What an entry holds, and th
   `docs/research/landtag-initiativantraege.md`; until then only under
   „Ohne Entwurf" for Salzburg), the button holds „Landesregierung" (the
   Land's drafts and the laws that came as a Regierungsvorlage) and „Klubs"
-  (the laws that came as an Antrag), by the route RIS names
-  (`LAND_ROUTE_IN_RIS`). „Klubs" stands disabled under „Mit Entwurf" („bei
+  (the laws that came as an Antrag, and since 19.12.2026 the Landtag's
+  Initiativanträge and the laws they became, entry „A Landtag's
+  Initiativantrag …" below), by the route RIS names
+  (`LAND_ROUTE_IN_RIS`) or the motion the law came as. „Klubs" stands disabled under „Mit Entwurf" („bei
   Entwürfen der Länder nicht erfasst") and where no chosen Land's RIS
-  records name a route („im RIS nicht angegeben"); the
-  laws whose route RIS does not name stand under neither kind and one
+  records name a route and none's motions are followed
+  (`LAND_ANTRAEGE_FOLLOWED`; „im RIS nicht angegeben"); the
+  laws whose route neither RIS nor a motion names stand under neither kind and one
   „Nicht im Monitor" sentence counts them per Land (`routeUnknownNoteDe`).
   The two words (maintainer,
   18.12.2026: a Land has no Ministerien; `routeOptionsDe` by the list's
@@ -765,6 +768,76 @@ filters and spans, the homepage and the site search. What an entry holds, and th
     that motion's rows. Its note: „Initiativanträge und Anträge der
     Ausschüsse, zu denen jetzt eine Stellungnahme möglich ist. …". Measured
     that day: 1 Ausschussantrag and 103 Initiativanträge.
+- **A Landtag's Initiativantrag that carries a draft law is a row of the
+  Länder lists, in every state; one that became a law is its law's row**
+  (19.12.2026, decisions 1A to 4A of 18.12.2026,
+  `docs/research/umsetzungsplan-landtag-initiativantraege.md`;
+  `/api/laender/antraege`, `joinLandAntraege`, `landAntragStandsIn`,
+  `app/utils/landAntraege.ts`). The readers, one per Land, are in
+  `server/utils/laender/antraege/`; the list asks for the motions late, on
+  the client, for the chosen Länder and the Länder half's span, cut by the
+  day each was brought in.
+  - **Where a motion stands.** Under a law norm, „Entwurf: mit und ohne"
+    and „Eingebracht von" all or with „Klubs" ticked, never under
+    „Landesregierung" alone: the kind is the route, so a motion whose
+    register names persons only (Niederösterreich, Oberösterreich) or
+    „Mehrere Abgeordnete" (Salzburg) stands under „Klubs" too and says
+    nothing of Klubs. At the station „Landtag" until promulgated, then
+    „Landesgesetzblatt" (`landAntragStationOf`). Under „Nicht möglich",
+    never under „Stellungnahme möglich": no Landtag takes Stellungnahmen
+    on a motion as the Nationalrat does under § 23b GOG-NR; in Burgenland,
+    Kärnten, Oberösterreich and Steiermark a committee may send one into
+    Begutachtung, which a Land's list then holds as a draft
+    (`docs/research/wege-zu-einer-rechtsnorm.md`, „Begutachtung"; the
+    Methode says it). Not under „Setzt EU-Recht um": it carries no EU
+    fact. Under „Ohne Entwurf" and „Ohne zugeordneten Entwurf" a motion
+    that is no law stands nowhere, since whether a Land's draft stood
+    behind it is not read; one „Nicht im Monitor" sentence says so there
+    (`landAntragOhneGapDe`). Not under „Mit Entwurf" either.
+  - **One row per item.** A motion that became a law is the row of that
+    law, which carries the motion's number as its note („Initiativantrag
+    EZ 1409/1") and its Klubs („eingebracht von FPÖ und ÖVP"), and stands
+    under „Klubs" by it where RIS names no route (`landLawFacetsOf`); the
+    law is no row of its own beside it. One whose law is a draft's of the
+    register is that draft's row. The tie is made on the server, where the
+    readers run: the motion RIS's route names (`idOfRoute`, with the law's
+    dates), the one motion that carries a key the route names
+    (`routeKeys`, `joinKeys`; two carrying it tie neither), or the
+    Landesgesetzblatt the register names, and only to a law RIS holds;
+    never by title (`server/utils/laender/antraege/join.ts`). Rows never
+    wait for the laws: while they are on their way a promulgated motion
+    stands as its own row under its law's key (`landAntragRowKey`), so it
+    becomes the law's row without a jump. The Bund's rule is the mirror
+    image (`joinAntragLaws`: the Antrag's row carries the law): a Land's
+    law has a page of its own with the Landtag's procedure, a motion's
+    page is the smallest one, so the law's row is the one that stays.
+  - **What a row says.** „Initiativantrag" and the Landtag's own number,
+    „Landtag Steiermark" where a draft names its Land, the Klubs the
+    register names, never a deputy (`legal.md`), and the state in the row
+    grammar of the Bund's Anträge (`landAntragStateDe`): „Im Landtag in
+    Behandlung", „Ausschussbericht vom 12.11.2026" (the state `committee`
+    claims the report, never the plenary), „Im Landtag beschlossen",
+    „Im Landtag abgelehnt", „Zurückgezogen", „Im Landtag erledigt",
+    „Kundgemacht" with its LGBl., and where the reader does not know the
+    register's word „Im Landtag eingebracht" with that word verbatim. It
+    leads to its page (`landAntragPath`, „Every law gets a page").
+  - **The count line** counts them as „Initiativanträge", the Bund's word
+    and the hint under „Klubs" on a Land's list, in a term of their own;
+    a motion that became a law is counted as its law. On their way they
+    are said with the Länder they will bring („die Initiativanträge des
+    Landes Steiermark werden noch geladen"), never as a zero.
+  - **What is missing is said, each Land once** (`landAntraegeGapNotesDe`):
+    Kärnten („Nicht im Monitor", its lists hold no motion with a draft
+    law, read 18.12.2026) and Tirol (its Landtag lets no program read the
+    Landtagsevidenz, 15.12.2026), each with its reason; a span a reader
+    does not follow with the reader's own words
+    (`LandAntragNotFollowedError`); a Land of `LAND_ANTRAEGE_FOLLOWED`
+    whose reader is not in yet; a register that did not answer within the
+    list's eight seconds or at all („Gerade nicht abrufbar", the read goes
+    on and fills the cache) or answered and could not be read („Nicht
+    lesbar"). Only where motion rows can stand.
+  - `tests/fullSet.test.ts` holds the Länder too: every view's rows are a
+    subset of the default view's, and no item has two rows.
 
 ## The span select
 

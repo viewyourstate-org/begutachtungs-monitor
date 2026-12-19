@@ -1,0 +1,246 @@
+/**
+ * The Landtag motions on the Länder lists (19.12.2026,
+ * `docs/research/umsetzungsplan-landtag-initiativantraege.md`, section 0),
+ * driven by a stub reader with two motions: one open, one promulgated and
+ * tied to its law by the route RIS names. The join, the views a motion
+ * stands under, the gap sentences, the endpoint's cut and the page's 301.
+ */
+import { readFileSync } from 'node:fs'
+import { describe, expect, it } from 'vitest'
+import type { LandAntrag, LandAntragJoin, LandLaw, LandLawRoute } from '../shared/types'
+import { LAND_CODES } from '../shared/utils/laender'
+import {
+  LAND_ANTRAEGE_FOLLOWED,
+  LAND_ANTRAEGE_NOT_FOLLOWED_DE,
+  joinLandAntraege,
+  landAntraegeGapNotesDe,
+  landAntraegeInWindow,
+  landAntragMovedTo,
+  landAntragPath,
+  landAntragRowKey,
+  landAntragStateDe,
+  landAntragStationOf,
+  landLawRowKey,
+  landsOfQuery,
+} from '../shared/utils/landAntraege'
+import { landAntragRow, lawRow, rowDay } from '../shared/utils/draftOrder'
+import { ALL_ARTS, type ArtView, draftCountLabel, viewAdmitsLandLaw } from '../app/utils/draftFilters'
+import { landAntraegeShownIn, landAntraegeWanted, landAntragOhneGapDe, landAntragStandsIn, landLawFacetsOf } from '../app/utils/landAntraege'
+import { viewOfLandAntrag, viewOfLandLaw } from '../app/utils/entryView'
+import { joinMotionsToLaws, type JoinLaw } from '../server/utils/laender/antraege/join'
+import { LAND_ANTRAG_READERS, LAND_ANTRAEGE_NOT_FOLLOWED } from '../server/utils/laender/antraege/index'
+import type { LandAntragReader } from '../server/utils/laender/antraege/common'
+
+const motion = (id: string, over: Partial<LandAntrag> = {}): LandAntrag => ({
+  land: 'stmk',
+  id,
+  number: `EZ ${id}`,
+  period: 'XIX. GP',
+  title: `Gesetz, mit dem das Gesetz ${id} geändert wird`,
+  date: '2026-03-10',
+  clubs: ['KPÖ'],
+  state: 'open',
+  stateLabel: 'Zuweisung an Ausschuss',
+  stateDate: '2026-03-12',
+  committee: 'Ausschuss für Verfassung',
+  url: `https://pallast2.stmk.gv.at/antrag/${id}`,
+  lgbl: null,
+  textUrl: null,
+  decidedTextUrl: null,
+  ...over,
+})
+
+/* The stub: an open motion and one promulgated, which RIS's route „EZ 1409/1" names. */
+const OPEN = motion('1784-1')
+const PROMULGATED = motion('1409-1', { state: 'promulgated', stateLabel: 'kundgemacht', stateDate: '2026-06-30', clubs: ['FPÖ', 'ÖVP'] })
+const STUB: LandAntragReader = {
+  land: 'stmk',
+  read: async () => [OPEN, PROMULGATED],
+  idOfRoute: (route: LandLawRoute) => (route.number === 'EZ 1409/1' ? '1409-1' : null),
+}
+const LAW_57: JoinLaw = { year: 2026, number: 57, route: { kind: 'antrag', number: 'EZ 1409/1', url: null }, decidedAt: '2026-06-10', date: '2026-06-30' }
+const LAW_58: JoinLaw = { year: 2026, number: 58, route: { kind: 'vorlage', number: '12', url: null }, decidedAt: null, date: '2026-07-01' }
+const landLaw = (number: number, over: Partial<LandLaw> = {}): LandLaw => ({
+  land: 'stmk',
+  nr: `LGBl. Nr. ${number}/2026`,
+  year: 2026,
+  number,
+  typ: 'Landesgesetz',
+  title: `Gesetz Nr. ${number}`,
+  shortTitle: null,
+  date: '2026-06-30',
+  decidedAt: '2026-06-10',
+  url: null,
+  route: null,
+  begutachtung: { kind: 'silent', reason: 'unsupported' },
+  registerCovers: true,
+  ...over,
+})
+
+describe('joinMotionsToLaws — a motion and the law it became, on the server', () => {
+  it('ties by the route RIS names, through the reader, and by the register\'s Landesgesetzblatt', async () => {
+    const motions = await STUB.read({ text: async () => '' }, { from: '2025-01-01', to: null })
+    expect(joinMotionsToLaws(STUB, motions, [LAW_57, LAW_58], null)).toEqual({ '1409-1': { law: { year: 2026, number: 57 }, draftId: null } })
+    const named = motion('9', { lgbl: { number: 58, year: 2026 } })
+    expect(joinMotionsToLaws(STUB, [named], [LAW_58], null)['9']?.law).toEqual({ year: 2026, number: 58 })
+  })
+  it('ties nothing to a law RIS does not hold, and no law to two motions', () => {
+    expect(joinMotionsToLaws(STUB, [motion('9', { lgbl: { number: 99, year: 2026 } })], [LAW_57], null)).toEqual({})
+    const second = motion('10', { lgbl: { number: 57, year: 2026 } })
+    expect(Object.keys(joinMotionsToLaws(STUB, [PROMULGATED, second], [LAW_57], null))).toEqual(['1409-1'])
+  })
+  it('ties by a key the route names only where exactly one motion carries it', () => {
+    const keyed: LandAntragReader = { ...STUB, idOfRoute: () => null, routeKeys: (route) => (route.report ? [`report:xxii:${route.report}`] : []) }
+    const law: JoinLaw = { ...LAW_57, route: { kind: 'antrag', number: '99', url: null, report: '2770', period: 'XXII.' } }
+    const one = motion('a', { joinKeys: ['report:xxii:2770'] })
+    expect(joinMotionsToLaws(keyed, [one, motion('b')], [law], null)['a']?.law).toEqual({ year: 2026, number: 57 })
+    expect(joinMotionsToLaws(keyed, [one, motion('c', { joinKeys: ['report:xxii:2770'] })], [law], null)).toEqual({})
+  })
+  it('names the draft where the law is a draft\'s of the register', () => {
+    expect(joinMotionsToLaws(STUB, [PROMULGATED], [LAW_57], new Map([['57/2026', 'stmk-123']]))['1409-1']?.draftId).toBe('stmk-123')
+  })
+})
+
+describe('joinLandAntraege — one row per item on the list', () => {
+  const joins: Record<'stmk', Record<string, LandAntragJoin>> = { stmk: { '1409-1': { law: { year: 2026, number: 57 }, draftId: null } } }
+  it('makes a motion that became a law its law\'s row, and no row of its own', () => {
+    const j = joinLandAntraege([OPEN, PROMULGATED], joins, [landLaw(57)])
+    expect(j.antragOfLaw.get(landLawRowKey('stmk', { year: 2026, number: 57 }))).toBe(PROMULGATED)
+    expect(j.own).toEqual([OPEN])
+  })
+  it('keeps it a row of its own under its law\'s key while the laws are on their way, so nothing jumps', () => {
+    const j = joinLandAntraege([OPEN, PROMULGATED], joins, null)
+    expect(j.own).toEqual([OPEN, PROMULGATED])
+    expect(landAntragRow(PROMULGATED, joins.stmk['1409-1']).key).toBe(lawRow(landLaw(57)).key)
+    expect(landAntragRowKey(OPEN, null)).toBe('landantrag-stmk-1784-1')
+  })
+  it('leaves a motion whose law is a draft\'s to that draft\'s row', () => {
+    const j = joinLandAntraege([PROMULGATED], { stmk: { '1409-1': { law: { year: 2026, number: 57 }, draftId: 'stmk-123' } } }, [landLaw(57)])
+    expect(j.own).toEqual([])
+    expect(j.antragOfLaw.size).toBe(0)
+  })
+})
+
+describe('the views a motion stands under', () => {
+  const o = { status: 'all' as const, stations: [], eu: false }
+  const v = (over: Partial<ArtView>): ArtView => ({ ...ALL_ARTS, ...over })
+  it('stands with nothing chosen, under „Gesetze", „Entwurf: mit und ohne" and „Eingebracht von: Klubs"', () => {
+    for (const view of [ALL_ARTS, v({ norm: 'gesetz' }), v({ weg: ['klubs'] }), v({ weg: ['ministerien', 'klubs'] })]) expect(landAntragStandsIn(view, OPEN, o), JSON.stringify(view)).toBe(true)
+  })
+  it('never under „Landesregierung", „Mit" or „Ohne Entwurf", a norm that is no law, or „Stellungnahme möglich"', () => {
+    for (const view of [v({ weg: ['ministerien'] }), v({ begutachtung: 'mit' }), v({ begutachtung: 'ohne' }), v({ begutachtung: 'unzugeordnet' }), v({ norm: 'verordnung' })]) {
+      expect(landAntragStandsIn(view, OPEN, o), JSON.stringify(view)).toBe(false)
+    }
+    expect(landAntragStandsIn(ALL_ARTS, OPEN, { ...o, status: 'open' })).toBe(false)
+    expect(landAntragStandsIn(ALL_ARTS, OPEN, { ...o, status: 'closed' })).toBe(true)
+    expect(landAntragStandsIn(ALL_ARTS, OPEN, { ...o, eu: true })).toBe(false)
+  })
+  it('stands at „Landtag" until promulgated, then at the Landesgesetzblatt', () => {
+    expect(landAntragStationOf('decided')).toBe('parlament')
+    expect(landAntragStationOf('promulgated')).toBe('bgbl')
+    expect(landAntragStandsIn(ALL_ARTS, OPEN, { ...o, stations: ['parlament'] })).toBe(true)
+    expect(landAntragStandsIn(ALL_ARTS, OPEN, { ...o, stations: ['bgbl'] })).toBe(false)
+    expect(landAntragStandsIn(ALL_ARTS, PROMULGATED, { ...o, stations: ['bgbl'] })).toBe(true)
+  })
+  it('puts the law a motion became under „Klubs" where RIS names no route', () => {
+    const law = landLaw(57)
+    expect(viewAdmitsLandLaw(v({ weg: ['klubs'] }), law)).toBe(false)
+    expect(viewAdmitsLandLaw(v({ weg: ['klubs'] }), landLawFacetsOf(law, PROMULGATED))).toBe(true)
+    expect(viewAdmitsLandLaw(v({ weg: ['ministerien'] }), landLawFacetsOf(law, PROMULGATED))).toBe(false)
+    // RIS's own route stays what the facets read.
+    const vorlage = landLaw(58, { route: { kind: 'vorlage', number: '12', url: null } })
+    expect(landLawFacetsOf(vorlage, PROMULGATED)).toBe(vorlage)
+  })
+  it('is wanted where a motion or its law\'s row can stand', () => {
+    expect(landAntraegeWanted(ALL_ARTS)).toBe(true)
+    expect(landAntraegeWanted(v({ begutachtung: 'ohne' }))).toBe(true)
+    expect(landAntraegeWanted(v({ begutachtung: 'mit' }))).toBe(false)
+    expect(landAntraegeWanted(v({ weg: ['ministerien'] }))).toBe(false)
+    expect(landAntraegeShownIn(ALL_ARTS, { ...o, stations: ['begutachtung'] })).toBe(false)
+  })
+})
+
+describe('the row and the state', () => {
+  it('says number, Klubs and the state in the house\'s row grammar, never a deputy', () => {
+    const view = viewOfLandAntrag(OPEN)
+    expect(view.kindLabel).toBe('Initiativantrag')
+    expect(view.citation).toBe('EZ 1784-1')
+    expect(view.movers).toBe('eingebracht von KPÖ')
+    expect(view.to).toBe(landAntragPath('stmk', '1784-1'))
+    expect(view.state).toMatchObject({ label: 'Im Landtag in Behandlung', detail: 'eingebracht am 10.03.2026', actionable: false })
+    expect(landAntragStateDe(motion('1', { state: 'unknown', stateLabel: 'ruhend' })).detail).toBe('Stand laut Landtag: „ruhend“')
+    expect(landAntragStateDe(PROMULGATED, { law: { year: 2026, number: 57 }, draftId: null }).detail).toBe('LGBl. Nr. 57/2026')
+    // The committee's report, with its day, never a claim about the plenary.
+    expect(landAntragStateDe(motion('1', { state: 'committee', stateDate: '2026-11-12' }))).toEqual({ label: 'Ausschussbericht', detail: 'vom 12.11.2026' })
+    // No Klub named: the row says nothing of Klubs.
+    expect(viewOfLandAntrag(motion('2', { clubs: null })).movers).toBeNull()
+  })
+  it('lets the law row carry the motion\'s number and Klubs', () => {
+    const view = viewOfLandLaw(landLaw(57), PROMULGATED)
+    expect(view.note).toBe('Initiativantrag EZ 1409-1')
+    expect(view.movers).toBe('eingebracht von FPÖ und ÖVP')
+  })
+  it('dates a motion by its Einbringung, a promulgated one by its state\'s day', () => {
+    expect(rowDay(landAntragRow(OPEN))).toBe('2026-03-10')
+    expect(rowDay(landAntragRow(PROMULGATED))).toBe('2026-06-30')
+  })
+  it('counts them under „Initiativanträge", in its own term, said while on their way', () => {
+    const base = { me: null, vorlagen: [] as [], ris: null, laterStationsOnly: false }
+    expect(draftCountLabel({ ...base, landAntraege: 2 })).toBe('2 Initiativanträge')
+    expect(draftCountLabel({ ...base, landAntraege: { pending: ['stmk'] } })).toBe('Die Initiativanträge des Landes Steiermark werden noch geladen')
+    expect(draftCountLabel({ ...base, landAntraege: 'failed' })).toBe('Die Initiativanträge der Landtage sind gerade nicht abrufbar')
+  })
+})
+
+describe('what the list says of the motions', () => {
+  it('names each Land once, by whose gap it is', () => {
+    expect(landAntraegeGapNotesDe({ ktn: 'notFollowed', t: 'notFollowed', bgld: 'notFollowed', w: 'notFollowed', stmk: 'unavailable', vbg: 'unreadable', sbg: 'ok' })).toEqual([
+      `Nicht im Monitor: Initiativanträge im Landtag Kärnten. ${LAND_ANTRAEGE_NOT_FOLLOWED_DE.ktn}`,
+      `Nicht im Monitor: Initiativanträge im Landtag Tirol. ${LAND_ANTRAEGE_NOT_FOLLOWED_DE.t}`,
+      'Nicht im Monitor: Initiativanträge in den Landtagen Burgenland und Wien.',
+      'Gerade nicht abrufbar: Initiativanträge im Landtag Steiermark.',
+      'Nicht lesbar: Initiativanträge im Landtag Vorarlberg.',
+    ])
+    expect(landAntraegeGapNotesDe({ sbg: 'ok' })).toEqual([])
+    expect(landAntraegeGapNotesDe({ bgld: 'notFollowed' }, { bgld: 'die Anträge im Landtag vor der XXII. Gesetzgebungsperiode' }))
+      .toEqual(['Nicht im Monitor: die Anträge im Landtag vor der XXII. Gesetzgebungsperiode (Burgenland).'])
+  })
+  it('says under „Ohne Entwurf" why the motions that are no law are missing, where a Land\'s motions are read', () => {
+    expect(landAntragOhneGapDe({ ...ALL_ARTS, begutachtung: 'ohne' }, ['stmk'])).toMatch(/^Nicht im Monitor: ob hinter einem Initiativantrag im Landtag ein Entwurf des Landes stand; unter „Ohne Entwurf“/)
+    expect(landAntragOhneGapDe({ ...ALL_ARTS, begutachtung: 'unzugeordnet' }, ['stmk'])).toContain('„Ohne zugeordneten Entwurf“')
+    expect(landAntragOhneGapDe({ ...ALL_ARTS, begutachtung: 'ohne' }, [])).toBeNull()
+    expect(landAntragOhneGapDe(ALL_ARTS, ['stmk'])).toBeNull()
+  })
+})
+
+describe('the endpoint and the page', () => {
+  it('cuts a reader\'s periods to the span by the day of Einbringung, keeping an undated motion', () => {
+    const items = [motion('a', { date: '2024-12-31' }), motion('b', { date: '2025-01-01' }), motion('c', { date: '' })]
+    expect(landAntraegeInWindow(items, { from: '2025-01-01', to: null }).map((a) => a.id)).toEqual(['b', 'c'])
+    expect(landAntraegeInWindow(items, { from: '2020-01-01', to: '2024-12-31' }).map((a) => a.id)).toEqual(['a', 'c'])
+  })
+  it('reads `?land=` as one, repeated or comma-separated, every Land without it, and refuses an unknown code', () => {
+    expect(landsOfQuery(undefined)).toEqual([...LAND_CODES])
+    expect(landsOfQuery('w,stmk')).toEqual(['stmk', 'w'])
+    expect(landsOfQuery(['sbg', 'bgld'])).toEqual(['bgld', 'sbg'])
+    expect(landsOfQuery('xx')).toBeNull()
+  })
+  it('moves a motion that became a law to its law\'s page, or its draft\'s, with a 301', () => {
+    expect(landAntragMovedTo('stmk', null)).toBeNull()
+    expect(landAntragMovedTo('stmk', { law: { year: 2026, number: 57 }, draftId: null })).toBe('/entwuerfe/steiermark/lgbl/2026/57')
+    expect(landAntragMovedTo('stmk', { law: { year: 2026, number: 57 }, draftId: 'stmk-0815' })).toBe('/entwuerfe/steiermark/0815')
+    const page = readFileSync(new URL('../app/components/land/LandAntragPage.vue', import.meta.url), 'utf8')
+    expect(page).toMatch(/navigateTo\(data\.value\.movedTo, \{ redirectCode: 301/)
+    expect(page).toContain('statusCode: 404')
+  })
+})
+
+describe('the registry', () => {
+  it('reads only the Länder that are followed, and every Land is followed or not, with its reason', () => {
+    for (const land of Object.keys(LAND_ANTRAG_READERS)) expect(LAND_ANTRAEGE_FOLLOWED).toContain(land)
+    const notFollowed = Object.keys(LAND_ANTRAEGE_NOT_FOLLOWED)
+    expect(notFollowed.sort()).toEqual(['ktn', 't'])
+    expect(LAND_ANTRAEGE_FOLLOWED.filter((l) => notFollowed.includes(l))).toEqual([])
+    expect([...LAND_ANTRAEGE_FOLLOWED, ...notFollowed].sort()).toEqual([...LAND_CODES].sort())
+  })
+})

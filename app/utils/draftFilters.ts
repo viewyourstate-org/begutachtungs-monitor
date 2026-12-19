@@ -275,6 +275,8 @@ const ANTRAEGE_FAILED = 'die Initiativanträge sind gerade nicht abrufbar'
 /* The treaties of „Staatsverträge" (`/api/staatsvertraege`), likewise. */
 const TREATIES_PENDING = 'die Staatsverträge werden noch geladen'
 const TREATIES_FAILED = 'die Staatsverträge sind gerade nicht abrufbar'
+/* The Landtag motions of a list of the Länder (`/api/laender/antraege`), their request failed as a whole. */
+const LAND_ANTRAEGE_FAILED = 'die Initiativanträge der Landtage sind gerade nicht abrufbar'
 
 /* The open Regierungsvorlagen without a draft (14.11.2026): on their way in
  * the laws' register, failed in the RIS half's — the count line's place for a
@@ -1972,6 +1974,14 @@ export function draftCountLabel(c: {
    *  while on their way, `failed` where the fetch failed — said, never
    *  counted. Undefined under every other option. */
   antraege?: number | 'pending' | 'failed'
+  /**
+   * The Landtag motions that stand as rows of their own on a list of the
+   * Länder (19.12.2026, `landAntragStandsIn`): counted as „Initiativanträge",
+   * the Bund's word, never added to the drafts or the laws (a motion that
+   * became a law is counted as its law); `{ pending }` with the Länder
+   * they will bring, `failed` where the request failed as a whole.
+   */
+  landAntraege?: number | { pending: readonly LandCode[] } | 'failed'
   /** The treaties under „Staatsverträge", in the same three shapes. */
   treaties?: number | 'pending' | 'failed'
 }): string {
@@ -2052,17 +2062,19 @@ export function draftCountLabel(c: {
   /* A term of their own, never added to the drafts: an Initiativantrag is
    * no draft in Begutachtung (14.11.2026). */
   if (typeof c.antraege === 'number' && c.antraege > 0) parts.push(countLabelDe(c.antraege, 'Initiativantrag', 'Initiativanträge'))
+  if (typeof c.landAntraege === 'number' && c.landAntraege > 0) parts.push(countLabelDe(c.landAntraege, 'Initiativantrag', 'Initiativanträge'))
   if (typeof c.treaties === 'number' && c.treaties > 0) parts.push(countLabelDe(c.treaties, 'Staatsvertrag', 'Staatsverträge'))
   /* Something was asked for and nothing came: one zero, in the Art's noun. */
-  const asked = c.me !== null || ris !== null || (c.laender !== null && c.laender !== undefined) || c.laws !== undefined || c.landLaws !== undefined || c.antraege !== undefined || c.treaties !== undefined
+  const asked = c.me !== null || ris !== null || (c.laender !== null && c.laender !== undefined) || c.laws !== undefined || c.landLaws !== undefined || c.antraege !== undefined || c.landAntraege !== undefined || c.treaties !== undefined
   /* No zero while a half is on its way (12.11.2026): „0 Entwürfe" is a
    * claim about the whole list, and the late half may falsify it a second
    * later. The pending term then stands alone. */
-  const pending = ris === 'pending' || !!laenderPending || lawsPending || !!landLawsPending || c.vorlagen === 'pending' || c.antraege === 'pending' || c.treaties === 'pending'
+  const landAntraegePending = typeof c.landAntraege === 'object' ? c.landAntraege.pending : null
+  const pending = ris === 'pending' || !!laenderPending || lawsPending || !!landLawsPending || c.vorlagen === 'pending' || c.antraege === 'pending' || c.treaties === 'pending' || !!landAntraegePending
   /* Nor beside a part that failed (18.12.2026): „0 Anträge · die
    * Initiativanträge sind gerade nicht abrufbar" would claim a zero of what
    * nobody could read; the failure then stands alone. */
-  const failedPart = ris === 'failed' || c.vorlagen === 'failed' || c.antraege === 'failed' || c.treaties === 'failed'
+  const failedPart = ris === 'failed' || c.vorlagen === 'failed' || c.antraege === 'failed' || c.treaties === 'failed' || c.landAntraege === 'failed'
   if (!parts.length && asked && !pending && !failedPart) parts.push(emptyTermOf(view))
   const counted = parts.length
   /* `failed` only reaches this line while another source is asked for too.
@@ -2074,6 +2086,7 @@ export function draftCountLabel(c: {
   else if (Array.isArray(c.vorlagen) && c.vorlagenUnread) parts.push(vorlagenUnreadTerm(c.vorlagenUnread))
   if (c.antraege === 'failed') parts.push(ANTRAEGE_FAILED)
   if (c.treaties === 'failed') parts.push(TREATIES_FAILED)
+  if (c.landAntraege === 'failed') parts.push(LAND_ANTRAEGE_FAILED)
   /* `pending` likewise, in the same place and register (12.11.2026): the
    * counts before it are those of the rows already in the list, and this
    * term says the sum is not complete yet — the reader tells „noch geladen"
@@ -2086,6 +2099,7 @@ export function draftCountLabel(c: {
   if (lawsPending) parts.push(LAWS_PENDING)
   if (c.antraege === 'pending') parts.push(ANTRAEGE_PENDING)
   if (c.treaties === 'pending') parts.push(TREATIES_PENDING)
+  if (landAntraegePending) parts.push(`${laenderFailedTerm(landAntraegePending, 'Initiativanträge')} werden noch geladen`)
   if (laenderPending) parts.push(laenderPendingTerm(laenderPending, together ? 'Entwürfe und Gesetze' : 'Entwürfe'))
   if (landLawsPending && !together) parts.push(laenderPendingTerm(landLawsPending, 'Gesetze'))
   const label = parts.join(' · ')

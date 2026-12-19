@@ -21,7 +21,9 @@ import type {
   DashboardSecondRound,
   DraftStation,
   DraftSummary,
+  LandAntraegeListResponse,
   LandCode,
+  LandLaw,
   LandLawsResponse,
   FederalLawsOfPeriod,
   RisConsultation,
@@ -31,6 +33,7 @@ import { LAND_CODES, LAND_ROUTE_IN_RIS, landStationsReason } from '#shared/utils
 import { inDateWindow, landtagValue } from '#shared/utils/periodCalendar'
 import {
   antragRow,
+  landAntragRow,
   treatyRow,
   compareRowsForStations,
   compareRowsByStatements,
@@ -96,6 +99,8 @@ import {
   withoutDraftRowsOf,
 } from '~/utils/draftFilters'
 import { antragRouteCitation } from '#shared/utils/motionPath'
+import { LAND_ANTRAEGE_FOLLOWED, joinLandAntraege, landAntraegeGapNotesDe, landAntragRowKey, type LandAntraegeState } from '#shared/utils/landAntraege'
+import { landAntraegeShownIn, landAntraegeWanted, landAntragOhneGapDe, landAntragStandsIn, landLawFacetsOf } from '~/utils/landAntraege'
 import { matchesQuery } from '#shared/utils/textMatch'
 import { antragMoversGapDe, moverAdmitsAntrag, moverSelectFor } from '~/utils/movers'
 import { antragHaystack, federalLawHaystack, openVorlageHaystack, treatyHaystack } from '#shared/utils/searchHaystack'
@@ -305,7 +310,7 @@ export function useDraftList(filters: DraftFilters, sources: {
     if (kept.movers !== eingebracht.value) eingebracht.value = kept.movers
   }, { immediate: true })
   /* What the sources alone say about the three facets — before any answer. */
-  const facetSources = computed<FacetSources>(() => ({ bund: bund.value, landsApply: landsApply.value, ohneLandsApply: ohneLandsApply.value, routeLandsApply: applyingLaender.value.some((land) => LAND_ROUTE_IN_RIS.includes(land)) }))
+  const facetSources = computed<FacetSources>(() => ({ bund: bund.value, landsApply: landsApply.value, ohneLandsApply: ohneLandsApply.value, routeLandsApply: applyingLaender.value.some((land) => LAND_ROUTE_IN_RIS.includes(land) || LAND_ANTRAEGE_FOLLOWED.includes(land)) }))
   /* The view the sources leave applied: a value they rule out steps back
    * (`appliedView` further down adds the answers' reasons). */
   const viewBySources = computed<ArtView>(() => appliedViewOf(chosenView.value, (b) => facetReasonsFor(facetSources.value, {}, b), bund.value ? 'bund' : 'land').view)
@@ -373,6 +378,25 @@ export function useDraftList(filters: DraftFilters, sources: {
   })
 
   /**
+   * The Landtag motions that carry a draft law (19.12.2026,
+   * `/api/laender/antraege`): rows of the Länder lists, and the facts of
+   * the law rows they became. Fetched like the Länder's laws, on the
+   * client and lazily, for the chosen Länder only (each Land's register is
+   * paced, and a Land's own list asks its own) and the Länder half's span.
+   * Wanted where a motion or a law row carrying one can stand
+   * (`landAntraegeWanted`).
+   */
+  const landAntraegeOn = computed(() => !bund.value && chosenLaender.value.length > 0 && landAntraegeWanted(viewBySources.value))
+  const landAntraegeQuery = computed(() => ({ ...laenderSpan.value, land: chosenLaender.value.join(',') }))
+  const landAntraegeFetch = useFetch<LandAntraegeListResponse>('/api/laender/antraege', {
+    key: () => fetchKey('antraege-laender', landAntraegeOn.value, '/api/laender/antraege', landAntraegeQuery.value),
+    query: landAntraegeQuery,
+    lazy: true,
+    server: false,
+    enabled: landAntraegeOn,
+  })
+
+  /**
    * Every Initiativantrag of the period in view, with its state — rows of
    * the default list since 18.12.2026 (`antragRowsOf`; until then only under
    * their own option, decision 1 of 14.11.2026, and the open ones under
@@ -415,6 +439,7 @@ export function useDraftList(filters: DraftFilters, sources: {
   const { data: landLawsData, error: landLawsError, refresh: refreshLandLaws } = landLawsFetch
   const { data: antraegeData, error: antraegeError } = antraegeFetch
   const { data: treatiesData, error: treatiesError } = treatiesFetch
+  const { data: landAntraegeData, error: landAntraegeError } = landAntraegeFetch
 
   /**
    * `gap: 'pending'`: after a cold start the station maps are still being
@@ -809,11 +834,18 @@ export function useDraftList(filters: DraftFilters, sources: {
     const applying = applyingLaenderAt(st)
     return data.items
       .filter((l) => applying.includes(l.land))
-      .filter((l) => matchesQuery(`${l.title} ${l.shortTitle ?? ''} ${l.nr}`, qDebounced.value))
+      .filter((l) => {
+        const a = antragOfLandLaw(l)
+        return matchesQuery(`${l.title} ${l.shortTitle ?? ''} ${l.nr}${a ? ` ${a.number} ${(a.clubs ?? []).join(' ')}` : ''}`, qDebounced.value)
+      })
       .filter((l) => inSpan(lawRow(l)))
   }
   const landLawsOfView = computed(() => landLawsOfViewAt(stations.value))
-  const landLawRowsAt = (st: readonly DraftStation[]) => landLawsOfViewAt(st).filter((l) => viewAdmitsLandLaw(appliedView.value, l))
+  /* A law that came as a Landtag motion carries it (19.12.2026,
+   * `joinLandAntraege`), and the facets read its route by it where RIS
+   * names none (`landLawFacetsOf`). */
+  const antragOfLandLaw = (l: Pick<LandLaw, 'land' | 'year' | 'number'>) => landAntragJoin.value.antragOfLaw.get(landAntragRowKey({ land: l.land, id: '' }, { law: l, draftId: null })) ?? null
+  const landLawRowsAt = (st: readonly DraftStation[]) => landLawsOfViewAt(st).filter((l) => viewAdmitsLandLaw(appliedView.value, landLawFacetsOf(l, antragOfLandLaw(l))))
   const landLawRows = computed(() => landLawRowsAt(stations.value))
   /* Under „Landesgesetze ohne zugeordneten Entwurf": the laws left out because
    * their Land's register does not reach back far enough to rule a draft out —
@@ -828,7 +860,7 @@ export function useDraftList(filters: DraftFilters, sources: {
   const beyondReachNote = computed(() => registerReachNote(landLawsBeyondReach.value))
   /* Under a kind of „Eingebracht von" (18.12.2026): the laws whose route RIS
    * does not name, counted per Land and said (`routeUnknownNoteDe`). */
-  const routeUnknownNote = computed(() => (bund.value ? null : routeUnknownNoteDe(routeUnknownCounts(appliedView.value, landLawsOfView.value))))
+  const routeUnknownNote = computed(() => (bund.value ? null : routeUnknownNoteDe(routeUnknownCounts(appliedView.value, landLawsOfView.value.map((l) => landLawFacetsOf(l, antragOfLandLaw(l)))))))
   /* Under „Ohne Entwurf": the laws whose „ohne Begutachtung" could not be read
    * (`ohneUnreadCounts`), said instead of dropped — not for a Land still „noch
    * geladen" (`landLawsPending`), whose wait already says the rows are short. */
@@ -1081,6 +1113,67 @@ export function useDraftList(filters: DraftFilters, sources: {
     eu: Boolean(eu.value),
   }))
 
+  /**
+   * The Landtag motions (19.12.2026, `docs/decisions/lists.md`, „A
+   * Landtag's Initiativantrag is a row of the Länder lists"). One row per
+   * item: a motion that became a law is its law's row (`landLawRowsAt`
+   * carries it), one whose law is a draft's is that draft's row; the rest
+   * are rows of their own where the view admits them (`landAntragStandsIn`).
+   */
+  /* The answer for the span in view only, as the laws' (`landLawsOfViewAt`). */
+  const landAntraegeOfSpan = computed(() => {
+    const data = landAntraegeData.value
+    if (!landAntraegeOn.value || !data || landAntraegeError.value) return null
+    const asked = laenderSpan.value.landtag
+    if (asked ? data.landtag !== asked : data.landtag || (selectedGp.value && selectedGp.value !== data.gp)) return null
+    return data
+  })
+  /* The laws of the span, whatever the view: a motion whose law is among
+   * them is that law's row in every view, so it never stands beside it. */
+  const landLawsOfSpan = computed(() => {
+    const data = landLawsData.value
+    if (!data) return null
+    const asked = laenderSpan.value.landtag
+    if (asked ? data.landtag !== asked : data.landtag || (selectedGp.value && selectedGp.value !== data.gp)) return null
+    return data.items
+  })
+  const landAntragJoin = computed(() => {
+    const data = landAntraegeOfSpan.value
+    const motions = data ? data.sources.filter((s) => chosenLaender.value.includes(s.land)).flatMap((s) => s.items) : []
+    return joinLandAntraege(motions, data?.joins ?? {}, landLawsOfSpan.value)
+  })
+  const landAntragStatusOk = (st: readonly DraftStation[]) => ({ status: statusFilter.value, stations: st, eu: Boolean(eu.value) })
+  function landAntragItemsAt(st: readonly DraftStation[]) {
+    const data = landAntraegeOfSpan.value
+    if (!data) return []
+    return landAntragJoin.value.own
+      .filter((a) => landAntragStandsIn(appliedView.value, a, landAntragStatusOk(st)))
+      .filter((a) => matchesQuery(`${a.title} ${a.number} ${(a.clubs ?? []).join(' ')}`, qDebounced.value))
+      .filter((a) => inSpan(landAntragRow(a, data.joins[a.land]?.[a.id])))
+  }
+  const landAntragItems = computed(() => landAntragItemsAt(stations.value))
+  /* Whether motion rows can stand in the view: their count's term and their gap sentences stand only there. */
+  const landAntraegeInView = computed(() => landAntraegeOn.value && appliedView.value.begutachtung === '' && landAntraegeShownIn(appliedView.value, landAntragStatusOk(stations.value)))
+  const landAntraegePending = computed(() => landAntraegeInView.value && !landAntraegeError.value && !landAntraegeOfSpan.value)
+  const landAntraegeForCount = computed(() =>
+    !landAntraegeInView.value
+      ? undefined
+      : landAntraegeError.value ? 'failed' as const : landAntraegePending.value ? { pending: chosenLaender.value } : landAntragItems.value.length)
+  /* What the list says of them (`landAntraegeGapNotesDe`): each chosen
+   * Land whose motions are not read, not followed or did not answer, once;
+   * under „Ohne Entwurf" and „Ohne zugeordneten Entwurf" why the motions
+   * that are no law stand under neither (`landAntragOhneGapDe`). */
+  const landAntragNotes = computed(() => {
+    const data = landAntraegeOfSpan.value
+    if (!data) return []
+    const states: Partial<Record<LandCode, LandAntraegeState>> = {}
+    for (const s of data.sources) if (chosenLaender.value.includes(s.land)) states[s.land] = s.state
+    const read = chosenLaender.value.filter((l) => states[l] === 'ok')
+    const ohne = landAntragOhneGapDe(appliedView.value, read)
+    if (ohne) return [ohne]
+    return landAntraegeInView.value ? landAntraegeGapNotesDe(states, data.reasons) : []
+  })
+
   const latePending = computed<string[]>(() => [
     /* Under „als Initiativantrag" the RIS and Länder halves bring no row
      * (`halvesShown`): not waited for. */
@@ -1090,6 +1183,7 @@ export function useDraftList(filters: DraftFilters, sources: {
     ...(vorlagenPending.value ? ['vorlagen'] : []),
     ...(antraegePending.value ? ['antraege'] : []),
     ...(treatiesPending.value ? ['treaties'] : []),
+    ...(landAntraegePending.value ? ['landAntraege'] : []),
   ])
 
   /* A half that this `art` excludes was never fetched, and `meData`/`risData`
@@ -1100,8 +1194,12 @@ export function useDraftList(filters: DraftFilters, sources: {
    * answered for that set (`me`, `ris`; their station filters upstream).
    * Unordered: the caller sorts. */
   function rowsAt(st: readonly DraftStation[], me: readonly DraftSummary[], ris: readonly RisConsultation[]): DraftListRow[] {
-    const laws = [...lawRowsAt(st), ...landLawRowsAt(st)]
-    const antraege = antragItemsAt(st, meNamingAntraege.value).map((a) => antragRow(a, lawOfAntrag(a)))
+    const laws = lawRowsAt(st)
+    const antraege = [
+      ...antragItemsAt(st, meNamingAntraege.value).map((a) => antragRow(a, lawOfAntrag(a))),
+      ...landLawRowsAt(st).map((l) => lawRow(l, antragOfLandLaw(l))),
+      ...landAntragItemsAt(st).map((a) => landAntragRow(a, landAntraegeOfSpan.value?.joins[a.land]?.[a.id])),
+    ]
     return ohneApplied.value
       ? [...draftRows([], [], openVorlagenAt(st), [], laws), ...antraege]
       : [...draftRows(me, ris, openVorlagenAt(st), landItemsAt(st), laws), ...antraege, ...treatyItemsAt(st).map(treatyRow)]
@@ -1132,7 +1230,7 @@ export function useDraftList(filters: DraftFilters, sources: {
    * and the phone's count line say one number and one word. */
   const visibleKinds = computed<RowKinds>(() => ({
     drafts: ohneApplied.value ? 0 : meTotal.value + risTotal.value + landItems.value.length,
-    motions: openVorlagen.value.filter((v) => v.kind !== 'regierungsvorlage').length + antragItems.value.length,
+    motions: openVorlagen.value.filter((v) => v.kind !== 'regierungsvorlage').length + antragItems.value.length + landAntragItems.value.length,
     vorlagen: openVorlagen.value.filter((v) => v.kind === 'regierungsvorlage').length,
     treaties: ohneApplied.value ? 0 : treatyItems.value.length,
     laws: lawRows.value.length + landLawRows.value.length,
@@ -1334,6 +1432,7 @@ export function useDraftList(filters: DraftFilters, sources: {
             : antragLawsForCount.value.length ? antragLawsForCount.value : undefined,
         landLaws: landLawsPending.value.length ? { pending: landLawsPending.value } : landLawsInView.value && landLawsData.value ? landLawRows.value : undefined,
         antraege: antraegeForCount.value,
+        landAntraege: landAntraegeForCount.value,
         treaties: treatiesForCount.value,
       }) || (landUnavailable.value ?? ''),
   )
@@ -1344,11 +1443,12 @@ export function useDraftList(filters: DraftFilters, sources: {
   const countSummary = computed(() => countLineSummary(countLabel.value, visibleKinds.value, listPending.value))
 
   /** Every fetch settled — on the server, the late ones at their deadline at most. */
-  const ready: Promise<void> = Promise.all([halves.ready, secondRoundFetch, lawsFetch, landLawsFetch, antraegeFetch, treatiesFetch]).then(() => {})
+  const ready: Promise<void> = Promise.all([halves.ready, secondRoundFetch, lawsFetch, landLawsFetch, antraegeFetch, treatiesFetch, landAntraegeFetch]).then(() => {})
 
   return {
     ready,
     antragNotes,
+    landAntragNotes,
     appliedMovers,
     moverOptions,
     appliedView,

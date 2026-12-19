@@ -111,8 +111,37 @@ const salzburgListed = computed(() => props.laender.includes('sbg'))
         nennt das RIS es nicht, für Wien nur bei Anträgen, für Oberösterreich
         seit 2024 nicht; solche Gesetze stehen unter keiner der beiden
         Auswahlen. Ob der Text eines Entwurfs des Landes als Antrag in den
-        Landtag kam, erfasst der Monitor nicht. Anträge, die noch im Landtag
-        liegen oder abgelehnt wurden, stehen noch nicht in der Liste.
+        Landtag kam, erfasst der Monitor nicht. Unter „Klubs“ stehen außerdem
+        die Initiativanträge im Landtag, die einen Gesetzesentwurf tragen, in
+        jedem Stand; ein Antrag, der Gesetz wurde, steht als sein Gesetz.
+      </dd>
+    </div>
+    <!-- The Landtag motions (19.12.2026, `landAntragStandsIn`,
+         `joinLandAntraege`): what is shown of them, where they stand and
+         where not, and why not under „Stellungnahme möglich"
+         (`docs/research/wege-zu-einer-rechtsnorm.md`, „Begutachtung"). -->
+    <div v-if="laenderListed">
+      <dt>Initiativanträge im Landtag</dt>
+      <dd>
+        Der Monitor liest aus dem Register des Landtags die Anträge von
+        Abgeordneten, die einen Gesetzesentwurf tragen: Nummer, Titel, Tag
+        der Einbringung, Stand und die Klubs, wie das Register sie nennt,
+        keine Abgeordneten. Den Text eines Antrags zeigt er nicht. Ein Antrag
+        steht bis zur Kundmachung unter „Landtag“, danach unter
+        „Landesgesetzblatt“. Ein Antrag, der Gesetz wurde, ist die Zeile
+        seines Gesetzes; verbunden wird er über die Nummer, die das RIS beim
+        Gesetz nennt, oder über die Nummer im Landesgesetzblatt, die das
+        Register beim Antrag nennt, nie über den Titel. Unter „Ohne Entwurf“
+        und „Ohne zugeordneten Entwurf“ stehen nur Anträge, die Gesetz
+        wurden: Ob hinter einem anderen ein Entwurf des Landes stand, liest
+        der Monitor nicht. Unter „Stellungnahme möglich“ steht kein Antrag:
+        Ein Recht, zu einem Antrag im Landtag Stellung zu nehmen, wie § 23b
+        GOG-NR es im Nationalrat gibt, regelt keine Landesverfassung. In
+        Burgenland, Kärnten, Oberösterreich und der Steiermark kann der
+        Ausschuss einen Antrag in Begutachtung schicken; der Monitor zeigt
+        sie, wo das Land sie unter seinen Begutachtungen führt. Die Anträge
+        im Kärntner und im Tiroler Landtag liest der Monitor nicht; die Liste
+        sagt, warum.
       </dd>
     </div>
     <div>
@@ -120,7 +149,8 @@ const salzburgListed = computed(() => props.laender.includes('sbg'))
       <dd>
         <template v-if="laenderListed">
           Ein Entwurf eines Landes steht in dem Zeitraum, in dem seine
-          Begutachtung begann, ein Landesgesetz in dem seiner Kundmachung<template v-if="bund">;
+          Begutachtung begann, ein Landesgesetz in dem seiner Kundmachung,
+          ein Initiativantrag im Landtag in dem seiner Einbringung<template v-if="bund">;
             beim Bund zählt die Gesetzgebungsperiode, der das Parlament oder das RIS
             einen Entwurf oder ein Gesetz zuordnet</template>.
         </template>
@@ -136,7 +166,9 @@ const salzburgListed = computed(() => props.laender.includes('sbg'))
       <dt>„Eigener Zeitraum“ zählt ab dem Beginn der Begutachtung</dt>
       <dd>
         Für jeden Entwurf zählt der Tag, an dem seine Begutachtung begann, für
-        ein Gesetz ohne Entwurf der Tag seiner Kundmachung. Wann ein Entwurf
+        ein Gesetz ohne Entwurf der Tag seiner Kundmachung<template v-if="laenderListed">,
+          für einen Initiativantrag im Landtag der Tag seiner Einbringung, nach
+          der Kundmachung deren Tag</template>. Wann ein Entwurf
         online ging, kennt der Monitor nicht: Meist ist es derselbe
         Tag<template v-if="laenderListed">, ein Land kann einen Entwurf aber auch später
           einstellen</template>.
