@@ -96,8 +96,9 @@ export function antragAfterMovingAdmits(value: AfterMovingFilter, a: Pick<Antrag
  * it is — the period not counted, decided after the file's day, or the
  * comparison itself refused (by the lead word of the service's own
  * reason). An Antrag decided without a changed text published and not yet
- * promulgated is no gap: there is no later text yet, and the count line
- * says how many such stand outside every value.
+ * promulgated is no gap: there is no later text yet. It stands under no
+ * value without a note (maintainer, 19.12.2026: the notes above the rows
+ * stay few); the Methode says so (`MethodAfterMoving`).
  */
 export function afterMovingGapNotes(
   a: Pick<AntraegeResponse, 'gp' | 'afterMovingMeasured'> & { items: readonly Pick<AntragRow, 'state' | 'afterMoving'>[] } | null | undefined,

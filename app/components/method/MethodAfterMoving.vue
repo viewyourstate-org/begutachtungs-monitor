@@ -47,9 +47,10 @@ defineProps<{
       <template v-if="list">
         Unter keiner Auswahl steht ein Antrag, dessen Texte sich nicht
         vergleichen ließen, etwa weil einer nur als PDF vorliegt; die Liste
-        sagt, wie viele das sind. Ebenso ein Antrag, der beschlossen und noch
+        sagt, wie viele das sind. Auch ein Antrag, der beschlossen und noch
         nicht kundgemacht ist und zu dem kein geänderter Text veröffentlicht
-        wurde: Ob sein Text unverändert blieb, belegt erst die Kundmachung.
+        wurde, steht unter keiner Auswahl: Ob sein Text unverändert blieb,
+        belegt erst die Kundmachung.
       </template>
     </dd>
   </div>
