@@ -16,7 +16,7 @@ import {
   VBG_LIS_FORM,
   isVbgLawRow,
   parseVbgEntry,
-  parseVbgList,
+  parseVbgAntragList,
   parseVbgPeriods,
   vbgAntragReader,
   vbgDay,
@@ -35,7 +35,7 @@ const entry = (unid: string) => parseVbgEntry(read(`${unid}.html`), entryUrl(uni
 
 const PAGES = { 31: [1, 101, 201, 301, 401], 32: [1, 101, 201] } as const
 function rowsOf(period: 31 | 32): VbgListRow[] {
-  return PAGES[period].flatMap((start) => parseVbgList(read(`list-${period}-${start}.html`), start).rows)
+  return PAGES[period].flatMap((start) => parseVbgAntragList(read(`list-${period}-${start}.html`), start).rows)
 }
 
 /** The Bezügegesetz motion of 2025: passed, LGBl 70/2025. */
@@ -79,26 +79,26 @@ describe('Vorarlberg: the gate', () => {
   })
 
   it('takes a page that is not the list for the source unreachable', () => {
-    const fn = () => parseVbgList('<html><body>Service Unavailable</body></html>')
+    const fn = () => parseVbgAntragList('<html><body>Service Unavailable</body></html>')
     expect(fn).toThrow(LandSourceError)
     expect(fn).not.toThrow(LandEntryError)
   })
 
   it('counts each list page against the count the LIS names', () => {
-    expect(parseVbgList(read('list-32-1.html')).total).toBe(242)
+    expect(parseVbgAntragList(read('list-32-1.html')).total).toBe(242)
     expect(rowsOf(32)).toHaveLength(242)
     expect(rowsOf(31)).toHaveLength(448)
     // A row the reader cannot read is one row short of the page.
     const html = read('list-32-201.html')
     const broken = html.replace(/<tr><td valign=top class=regfont><b>2026<\/b><\/td><td valign=top class=regfont><a href=/, '<tr><td valign=top class=regfont><b>2026</b></td><td valign=top class=regfont><a class=x href=')
-    expect(() => parseVbgList(broken, 201)).toThrow(LandEntryError)
+    expect(() => parseVbgAntragList(broken, 201)).toThrow(LandEntryError)
     // A page cut short: fewer rows than the count promises.
-    expect(() => parseVbgList(html, 101)).toThrow(LandEntryError)
+    expect(() => parseVbgAntragList(html, 101)).toThrow(LandEntryError)
   })
 
   it('returns no rows only where the LIS says it found none', () => {
-    expect(parseVbgList(read('list-empty.html'))).toEqual({ total: 0, rows: [] })
-    expect(() => parseVbgList(read('list-empty.html').replace('Keine Dokumente gefunden', ''))).toThrow(LandEntryError)
+    expect(parseVbgAntragList(read('list-empty.html'))).toEqual({ total: 0, rows: [] })
+    expect(() => parseVbgAntragList(read('list-empty.html').replace('Keine Dokumente gefunden', ''))).toThrow(LandEntryError)
   })
 
   it('takes a motion\'s page it cannot read for unreadable, and one that is no motion\'s page for unreachable', () => {

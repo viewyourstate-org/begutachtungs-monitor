@@ -157,7 +157,7 @@ export interface NoeSearchPage {
  * the first motions of the XX. GP, by Ausschuss „Ltg.-262/A-3/22-2023",
  * „Ltg.-14/A-2-2023".
  */
-export const NOE_NUMBER_RE = /^Ltg\.-\d+\/[A-Z0-9][A-Z0-9/-]*-\d{4}$/
+export const NOE_ANTRAG_NUMBER_RE = /^Ltg\.-\d+\/[A-Z0-9][A-Z0-9/-]*-\d{4}$/
 
 const NO_RESULT = 'Zu Ihrer Anfrage wurden leider keine Ergebnisse gefunden.'
 
@@ -187,7 +187,7 @@ export function parseNoeSearchPage(html: string): NoeSearchPage {
     const number = /<span title="Geschäftszahl">[\s\S]*?<\/span>([^<]+)<\/span>/.exec(block)?.[1]?.trim()
     const kuerzel = /<span title="Kürzel: ([^"]+)">/.exec(block)?.[1]
     const period = /<span aria-label="\d+\. Gesetzgebungsperiode"[^>]*>([IVXL]+\. GP)<\/span>/.exec(block)?.[1]
-    if (!path || !title || !number || !period || kuerzel !== 'IA' || !NOE_NUMBER_RE.test(number)) {
+    if (!path || !title || !number || !period || kuerzel !== 'IA' || !NOE_ANTRAG_NUMBER_RE.test(number)) {
       throw new LandEntryError('noe', `Treffer nicht lesbar: ${text(block).slice(0, 80)}`)
     }
     rows.push({

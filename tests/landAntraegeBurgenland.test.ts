@@ -7,7 +7,7 @@ import {
   bgldIdOfReport,
   bgldItemUrl,
   bgldLawTitle,
-  bgldNextPage,
+  bgldAntragNextPage,
   bgldSessionId,
   bgldViewUrl,
   parseBgldItem,
@@ -71,11 +71,11 @@ describe('Burgenland\'s Landtag motions (19.12.2026)', () => {
   it('turns the page by the numbered pager link, the session in the URL', () => {
     const sid = bgldSessionId(xxii(1))
     expect(sid).toMatch(/^[0-9A-F]{40}$/)
-    const next = bgldNextPage(xxii(1), bgldViewUrl('VorlZahl_GPXXII.xsp'), sid!)
+    const next = bgldAntragNextPage(xxii(1), bgldViewUrl('VorlZahl_GPXXII.xsp'), sid!)
     expect(next?.url).toBe(`${bgldViewUrl('VorlZahl_GPXXII.xsp')}?SessionID=${sid}`)
     expect(next?.init.form.get('$$xspsubmitid')).toBe('view:_id1:viewPanel1:pager1__Group__lnk__1')
     expect(next?.init.form.get('$$viewid')).toBeTruthy()
-    expect(bgldNextPage(xxiii(14), bgldViewUrl('VorlZahl_GPXXIII.xsp'), sid!)).toBeNull()
+    expect(bgldAntragNextPage(xxiii(14), bgldViewUrl('VorlZahl_GPXXIII.xsp'), sid!)).toBeNull()
   })
 
   it('keeps only the motions that carry a draft law, by the Betreff', () => {

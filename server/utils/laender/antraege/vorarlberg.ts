@@ -166,7 +166,7 @@ const ENTRY_PATH_RE = /^\/VLR\/vlr_gov\.nsf\/0\/[0-9A-F]{32}\?OpenDocument$/
  * page shorter than its count says, or a count of zero the page does not
  * state in words, is `LandEntryError`.
  */
-export function parseVbgList(html: string, start = 1): VbgListPage {
+export function parseVbgAntragList(html: string, start = 1): VbgListPage {
   const count = /Insgesamt gefunden: (?:<\/b>)?\s*(\d+)/.exec(html)
   if (!count || !html.includes('fd_TypeOfDocumentTX')) throw new LandSourceError('vbg', 'Trefferliste des LIS ohne Abfrage oder Zahl')
   const total = Number(count[1])
@@ -383,7 +383,7 @@ export const vbgAntragReader: LandAntragReader = {
       let total = Infinity
       for (let page = 0, start = 1; start <= total; page++, start += PAGE_SIZE) {
         if (page >= MAX_PAGES) throw new LandEntryError('vbg', `Trefferliste der ${period.number}. Periode endet nicht`)
-        const list = parseVbgList(await fetch.text(vbgSearchUrl(period, start)), start)
+        const list = parseVbgAntragList(await fetch.text(vbgSearchUrl(period, start)), start)
         total = list.total
         rows.push(...list.rows)
       }

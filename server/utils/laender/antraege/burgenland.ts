@@ -150,7 +150,7 @@ export function bgldSessionId(html: string): string | null {
  * pager's numbered link to the page after the current one, sent with the
  * form's hidden fields, to the form's action with the session in the URL.
  */
-export function bgldNextPage(html: string, pageUrl: string, sessionId: string): { url: string; init: BgldFetchInit } | null {
+export function bgldAntragNextPage(html: string, pageUrl: string, sessionId: string): { url: string; init: BgldFetchInit } | null {
   const current = Number(/class="[^"]*xspCurrentItem[^"]*">(\d+)</.exec(html)?.[1] ?? 0)
   const next = [...html.matchAll(/<a\b[^>]*\sid="([^"]*pager1__Group__lnk__\d+)"[^>]*>/g)].find((m) => attr(m[0], 'title') === `Zu Seite ${current + 1}`)
   if (!current || !next) return null
@@ -322,7 +322,7 @@ export async function readBgldView(fetch: AntragFetch, view: string): Promise<Bg
   const sessionId = bgldSessionId(html)
   if (!sessionId) throw new LandSourceError('bgld', `Ansicht ohne Sitzung: ${view}`)
   for (let page = 1; page < MAX_PAGES; page++) {
-    const next = bgldNextPage(html, first, sessionId)
+    const next = bgldAntragNextPage(html, first, sessionId)
     if (!next) return rows
     html = await fetch.text(next.url, next.init)
     rows.push(...parseBgldView(html))
