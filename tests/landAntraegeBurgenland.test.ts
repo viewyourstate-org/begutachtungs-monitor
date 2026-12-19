@@ -1,0 +1,175 @@
+import { readFileSync } from 'node:fs'
+import { resolve } from 'node:path'
+import { describe, expect, it } from 'vitest'
+import type { AntragFetch, AntragFetchInit } from '../server/utils/laender/antraege/common'
+import {
+  bgldAntragReader,
+  bgldIdOfReport,
+  bgldItemUrl,
+  bgldLawTitle,
+  bgldNextPage,
+  bgldSessionId,
+  bgldViewUrl,
+  parseBgldItem,
+  parseBgldView,
+  type BgldFetchInit,
+  type BgldRow,
+} from '../server/utils/laender/antraege/burgenland'
+import { LandEntryError, LandSourceError } from '../server/utils/laender/gate'
+
+/* Saved 19.12.2026, each fetched once through scripts/lib/http.ts or the session's client (harness/landtag-antraege-bgld). */
+const DIR = resolve(__dirname, 'fixtures/landtag-antraege/bgld')
+const page = (name: string) => readFileSync(resolve(DIR, name), 'utf8')
+const xxii = (n: number) => page(`vorlagen-gpxxii-p${String(n).padStart(2, '0')}.html`)
+const xxiii = (n: number) => page(`vorlagen-gpxxiii-p${String(n).padStart(2, '0')}.html`)
+const item = (number: string) => page(`item-${number.replace(' - ', '-')}.html`)
+
+const XXIII_ROWS: BgldRow[] = Array.from({ length: 14 }, (_, i) => parseBgldView(xxiii(i + 1))).flat()
+const LAW_NUMBERS = ['2100-0679', '2100-0678', '2100-0530', '2100-0497', '2100-0360', '2100-0359', '2100-0356', '2100-0327', '2100-0307', '2100-0271', '2100-0270', '2100-0247', '2100-0109']
+
+/** The register as the fixtures hold it: GP XXIII's 14 pages by postback with the session in the URL, its items by address. */
+function fixtureFetch(log: string[]): AntragFetch {
+  let shown = 0
+  const sid = bgldSessionId(xxiii(1))!
+  return {
+    async text(url: string, init?: AntragFetchInit) {
+      log.push(url)
+      if (url === bgldViewUrl('VorlZahl_GPXXIII.xsp') && !init) {
+        shown = 1
+        return xxiii(1)
+      }
+      if (url === `${bgldViewUrl('VorlZahl_GPXXIII.xsp')}?SessionID=${sid}`) {
+        const form = (init as BgldFetchInit | undefined)?.form
+        if (init?.method !== 'POST' || !form?.get('$$xspsubmitid')?.includes('pager1__Group__lnk__')) throw new Error(`no postback: ${url}`)
+        shown++
+        return xxiii(shown)
+      }
+      const row = XXIII_ROWS.find((r) => bgldItemUrl(r.unid) === url)
+      if (row) return item(row.number)
+      throw new Error(`not in the fixtures: ${url}`)
+    },
+  }
+}
+
+describe('Burgenland\'s Landtag motions (19.12.2026)', () => {
+  it('reads a view\'s motion rows and skips the empty document atop GP XXII', () => {
+    const rows = parseBgldView(xxii(1))
+    expect(rows).toHaveLength(14)
+    expect(rows.every((r) => r.kind === 'Klubvorlagen')).toBe(true)
+    expect(rows.find((r) => r.number === '22 - 2004')?.unid).toBe('9194236EAC28ADD6C1258BD5002FD60C')
+    expect(parseBgldView(xxii(2)).length).toBeGreaterThan(0)
+  })
+
+  it('throws LandSourceError where the page is not the view, LandEntryError where a motion\'s row cannot be read', () => {
+    expect(() => parseBgldView(item('22 - 2004'))).toThrow(LandSourceError)
+    expect(() => parseBgldView('<html><body>Wartungsarbeiten</body></html>')).not.toThrow(LandEntryError)
+    expect(() => parseBgldView('<html><body>Wartungsarbeiten</body></html>')).toThrow(LandSourceError)
+    const broken = xxii(1).replace("<a href='/vorlagen.nsf/displayagt?OpenAgent&documentId=9194236EAC28ADD6C1258BD5002FD60C'>", '<a>')
+    expect(() => parseBgldView(broken)).toThrow(LandEntryError)
+  })
+
+  it('turns the page by the numbered pager link, the session in the URL', () => {
+    const sid = bgldSessionId(xxii(1))
+    expect(sid).toMatch(/^[0-9A-F]{40}$/)
+    const next = bgldNextPage(xxii(1), bgldViewUrl('VorlZahl_GPXXII.xsp'), sid!)
+    expect(next?.url).toBe(`${bgldViewUrl('VorlZahl_GPXXII.xsp')}?SessionID=${sid}`)
+    expect(next?.init.form.get('$$xspsubmitid')).toBe('view:_id1:viewPanel1:pager1__Group__lnk__1')
+    expect(next?.init.form.get('$$viewid')).toBeTruthy()
+    expect(bgldNextPage(xxiii(14), bgldViewUrl('VorlZahl_GPXXIII.xsp'), sid!)).toBeNull()
+  })
+
+  it('keeps only the motions that carry a draft law, by the Betreff', () => {
+    expect(XXIII_ROWS).toHaveLength(288)
+    expect(XXIII_ROWS.filter((r) => bgldLawTitle(r.betreff)).map((r) => r.number)).toEqual(LAW_NUMBERS)
+    expect(bgldLawTitle('Initiativantrag der Landtagsabgeordneten A, B, Kolleginnen und Kollegen betreffend die Erlassung eines Gesetzes vom ………… mit dem das Burgenländische Kulturförderungsbeitragsgesetz 2024 geändert wird')).toBe(
+      'Gesetz, mit dem das Burgenländische Kulturförderungsbeitragsgesetz 2024 geändert wird',
+    )
+    expect(bgldLawTitle('Initiativantrag der Landtagsabgeordneten A, Kolleginnen und Kollegen betreffend die Erlassung eines Gesetzes zur Sicherung der Stabilität des öffentlichen Haushaltes')).toBe(
+      'Gesetz zur Sicherung der Stabilität des öffentlichen Haushaltes',
+    )
+    expect(bgldLawTitle('Selbständiger Antrag der Landtagsabgeordneten A, Kolleginnen und Kollegen betreffend die Erlassung eines Landesverfassungsgesetzes, mit dem das Landes-Verfassungsgesetz geändert wird')).toBe(
+      'Landesverfassungsgesetz, mit dem das Landes-Verfassungsgesetz geändert wird',
+    )
+    expect(bgldLawTitle('Selbständiger Antrag der Landtagsabgeordneten A auf Fassung einer Entschließung betreffend „Umsetzung eines Verbotsgesetzes für den politischen Islam"')).toBeNull()
+    expect(bgldLawTitle('Dringlichkeitsantrag der Landtagsabgeordneten A auf Fassung einer Entschließung betreffend Novellierung des Baugesetzes')).toBeNull()
+  })
+
+  it('reads a passed motion: Klubs, committee, state, both texts, the report\'s Beilage', () => {
+    const row = parseBgldView(xxii(1)).find((r) => r.number === '22 - 2004')!
+    const { antrag, report } = parseBgldItem(item('22 - 2004'), row, 'XXII')
+    const file = 'https://ltmobil.bgld-landtag.at/vorlagen.nsf/0/9194236EAC28ADD6C1258BD5002FD60C/$File/'
+    expect(antrag).toEqual({
+      land: 'bgld',
+      id: '22-2004',
+      number: '22 - 2004',
+      period: 'XXII. GP',
+      title: 'Gesetz, mit dem das Gesetz über den Nationalpark Neusiedler See -Seewinkel geändert wird',
+      date: '2024-11-14',
+      clubs: ['SPÖ'],
+      state: 'decided',
+      stateLabel: 'angenommen',
+      stateDate: '2024-12-12',
+      committee: 'Rechtsausschuss + Finanz-, Budget- und Haushaltsausschuss',
+      url: 'https://ltmobil.bgld-landtag.at/vorlagen.nsf/displayagt?OpenAgent&documentId=9194236EAC28ADD6C1258BD5002FD60C',
+      lgbl: null,
+      textUrl: `${file}Zahl%2022%20-%202004%20IA%20betr.%20Gesetz%20%C3%BCber%20Nationalpark%20Neusiedler%20See-Seewinkel%20(Vert.).pdf`,
+      decidedTextUrl: `${file}Zahl%2022%20-%202004%20IA%20betr.%20Gesetz%20%C3%BCber%20Nationalpark%20Neusiedler%20See-Seewinkel%20(fertig).pdf`,
+    })
+    expect(report).toBe('2770')
+  })
+
+  it('throws LandSourceError for a page that is no item, LandEntryError for another item or one without a timeline', () => {
+    const row = parseBgldView(xxii(1)).find((r) => r.number === '22 - 2004')!
+    expect(() => parseBgldItem(xxii(1), row, 'XXII')).toThrow(LandSourceError)
+    expect(() => parseBgldItem(xxii(1), row, 'XXII')).not.toThrow(LandEntryError)
+    expect(() => parseBgldItem(item('2100-0679'), row, 'XXII')).toThrow(LandEntryError)
+    const bare = item('22 - 2004').replace(/<div class="timeline__event__date">/g, '<div>')
+    expect(() => parseBgldItem(bare, row, 'XXII')).toThrow(LandEntryError)
+  })
+
+  it('reads GP XXIII whole: 14 pages, then only the 13 law motions\' items, with their states', async () => {
+    const log: string[] = []
+    const motions = await bgldAntragReader.read(fixtureFetch(log), { from: '2025-06-01', to: null })
+    expect(log).toHaveLength(14 + 13)
+    expect(motions.map((m) => m.number)).toEqual(LAW_NUMBERS)
+    const by = (n: string) => motions.find((m) => m.number === n)!
+    expect(by('2100-0679')).toMatchObject({ state: 'decided', stateLabel: 'angenommen', stateDate: '2026-12-17', clubs: ['GRÜNE', 'SPÖ'], decidedTextUrl: null })
+    expect(by('2100-0247')).toMatchObject({ state: 'rejected', stateLabel: 'abgelehnt', stateDate: '2025-10-16', clubs: ['FPÖ'], committee: 'Rechtsausschuss', decidedTextUrl: null })
+    expect(by('2100-0530')).toMatchObject({
+      state: 'open',
+      stateLabel: 'Vertagungsgrund: die nächsten Verfassungsverhandlungen abwarten',
+      stateDate: '2026-09-09',
+      clubs: ['ÖVP'],
+      title: 'Landesverfassungsgesetz, mit dem das Landes-Verfassungsgesetz über die Verfassung des Burgenlandes geändert wird',
+    })
+    // A step names no committee where it was not assigned first: the committee's sitting does.
+    expect(by('2100-0327').committee).toBe('Rechtsausschuss')
+    expect(by('2100-0497').title).toBe('Gesetz, mit dem das Burgenländische Kulturförderungsbeitragsgesetz 2024 geändert wird')
+    const counts = motions.reduce<Record<string, number>>((acc, m) => ({ ...acc, [m.state]: (acc[m.state] ?? 0) + 1 }), {})
+    expect(counts).toEqual({ decided: 10, rejected: 1, open: 2 })
+    // Never a deputy: neither the movers of the Betreff nor a deputy's link among the Klubs.
+    const all = JSON.stringify(motions)
+    for (const word of ['Landtagsabgeordnete', 'Kolleginnen', 'Fürst', 'Paul-Kientzl', 'Molnár']) expect(all).not.toContain(word)
+  })
+
+  it('names no motion for a RIS route under the present contract; the report\'s Beilage would tie 7 of 9', () => {
+    expect(bgldAntragReader.idOfRoute({ kind: 'antrag', number: '2755', url: null }, { decidedAt: '2024-12-12', date: '2024-12-19' })).toBeNull()
+    const items = LAW_NUMBERS.map((n) => parseBgldItem(item(n), XXIII_ROWS.find((r) => r.number === n)!, 'XXIII'))
+    // RIS LgblAuth, 19.12.2026: Gesetzgebungsperiode, Initiativantrag, Ausschussbericht.
+    const ris: [lgbl: string, ia: string, ab: string, id: string | null][] = [
+      ['61/2026', '0716', '0746', '2100-0497'],
+      ['16/2026', '0512', '0540', '2100-0360'],
+      ['15/2026', '0511', '0539', '2100-0359'],
+      // A Regierungsvorlage in the register (2100-0350), an Antrag in RIS: no motion's report.
+      ['14/2026', '0490', '0533', null],
+      ['2/2026', '0408', '0422', '2100-0307'],
+      // The item names „ab 0465": RIS's number differs, and nothing is guessed.
+      ['108/2025', '0430', '0473', null],
+      ['97/2025', '0335', '0364', '2100-0271'],
+      ['78/2025', '0334', '0363', '2100-0270'],
+      ['53/2025', '0109', '0183', '2100-0109'],
+    ]
+    for (const [, , ab, id] of ris) expect(bgldIdOfReport(items, 'XXIII.', ab)).toBe(id)
+    expect(bgldIdOfReport(items, 'XXII.', '0746')).toBeNull()
+  })
+})
