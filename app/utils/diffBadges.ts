@@ -106,8 +106,24 @@ export interface DiffBadgeCount {
  *  the law header and the § (02.10.2026). */
 export const UNCHECKED_PILL = 'inline-flex items-center rounded-full bg-page px-2 py-0.5 text-xs font-medium tabular-nums text-ink-muted outline-[1.5px] outline-dotted -outline-offset-[1.5px] outline-ink-muted/70'
 
+/** „nicht gezeigt" — a gap, so dashed, the convention for something left
+ *  out (02.10.2026). Here since 19.12.2026, when a closed § withheld whole
+ *  (`DiffUnitFold`) took the group header's pill (`DiffGroup`). */
+export const WITHHELD_PILL = 'inline-flex items-center rounded-full border border-dashed border-ink-muted/60 px-2 py-0.5 text-xs font-medium tabular-nums text-ink-muted'
+
 /**
- * „N von M gelesen" in a group's header (19.12.2026, `DiffGroup`): the
+ * The words of the check's pill at a § (19.12.2026): the open § prints them
+ * beside its change, the closed § beside its change pill (`DiffUnitFold`),
+ * so a closed row does not fall silent about its check.
+ */
+export const CHECK_PILL_DE = {
+  unchecked: 'nicht geprüft',
+  unconfirmed: 'nicht bestätigt',
+  withheld: 'nicht gezeigt',
+} as const
+
+/**
+ * „N von M als gelesen markiert" in a group's header (19.12.2026, `DiffGroup`): the
  * reader's own marks counted, no change and no state of the check. The
  * quiet ring of „unverändert", because nothing is missing and nothing is
  * asked of the reader; it stands apart from the counts at the row's end,

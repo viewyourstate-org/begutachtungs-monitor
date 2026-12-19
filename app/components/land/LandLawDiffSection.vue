@@ -10,7 +10,7 @@ import { landStationPairQuestion } from '#shared/utils/lawStations'
 import { LAND_STATION_AS_LAW, LAND_TEXT_IN, LAND_TEXT_LABEL, landComparisonAnchor } from '#shared/utils/landTextStations'
 import { UNTITLED_TEXT_DE } from '#shared/utils/risConsultations'
 import { displayId, extraHeading, renumberedFrom, unitName } from '#shared/utils/unitName'
-import { BADGE_CLASS, type DiffBadge, PILL_CLASS, UNCHECKED_PILL, badgeCounts, badgeLabels } from '~/utils/diffBadges'
+import { BADGE_CLASS, CHECK_PILL_DE, type DiffBadge, PILL_CLASS, UNCHECKED_PILL, badgeCounts, badgeLabels } from '~/utils/diffBadges'
 import { IN_FORCE_MARK, moveTargets, reachesGroups, renumberedNote, withheldGroups, withheldMatches, type Reach } from '~/utils/landWithheld'
 import { annexDroppedPagesNote } from '~/utils/annexNotes'
 import { landReasoningGapNote, reasoningGapNote } from '~/utils/reasoningNotes'
@@ -19,8 +19,7 @@ import { unitList } from '~/utils/lesefassung'
 import { citeLineDe, dividedText, landTextCiteDe, lawUnitCiteDe } from '#shared/utils/citations'
 import { NO_WORD_DIFF_DE, readsSideBySide, splitSegments } from '~/utils/diffSides'
 import { unitLayoutNotes } from '~/utils/layoutNotes'
-import { readFingerprint } from '~/utils/readMarks'
-import { unitAnchorIds } from '~/utils/unitAnchors'
+import { lawUnitIndex, type ComparisonUnit } from '~/utils/comparisonUnits'
 import { landUncheckedMarks, landUncheckedNote } from '~/utils/landUnchecked'
 import ListBox from '~/components/ui/ListBox.vue'
 import LandRepealedLaws from '~/components/land/LandRepealedLaws.vue'
@@ -211,53 +210,24 @@ function badgeOf(u: LawDiffUnit): DiffBadge {
 }
 
 const { query, hiddenKinds, folding, toggleGroup, openGroup, groupOpen, showAll, limitFor } = useDiffFilters()
-/* The fold and „Gelesen" at each changed unit, as at the Bund's (`useUnitFolds`, `DiffUnitFold`). */
-const folds = useUnitFolds(folding)
-
 const units = computed(() => (data.value?.available ? data.value.units : []))
 
-/* Each unit's id, the target of its `#` link, as at the Bund's
-   (`LawDiffSection`, `unitAnchors.ts`); a link to one loads, opens and
-   finds it (`useUnitAnchors`). Asked at once only for such a link: the
+/* Each unit's id, the target of its `#` link, and its fingerprint, which a
+   „Gelesen" mark is keyed by, as at the Bund's (`useComparisonUnits`,
+   `lawUnitIndex`): the Land's draft and the pair, the unit, and both its
+   texts. Per response over every unit, so neither the search nor the cut
+   changes one. A link to a unit asks for the comparison at once; the
    section otherwise waits for the reader to near it. */
-const unitAnchors = computed(() => {
-  const ids = unitAnchorIds(anchor, units.value.map((u) => ({ group: u.article ?? '', unit: displayId(u.id) })))
-  return new Map(units.value.map((u, i) => [u, ids[i]!]))
-})
-useUnitAnchors({
+const { unitOf, printsOf } = useComparisonUnits({
   anchor,
-  targets: () => new Map([...unitAnchors.value].map(([u, id]) => [id, { group: u.article ?? '', foldKey: diffUnitKey(u) }])),
+  index: () => lawUnitIndex(units.value, anchor, ['land', props.land, props.number, props.from, props.to]),
+  folding,
   load: () => {
     if (status.value === 'idle') void execute()
   },
   openGroup,
   showAll,
-  reveal: folds.reveal,
 })
-
-/* What a „Gelesen" mark is keyed by, as at the Bund's (`LawDiffSection`,
-   `app/utils/readMarks.ts`): the Land's draft and the pair, the unit, and
-   both its texts. Per response over every unit, so neither the search nor
-   the cut changes it; the group's count takes the changes alone, as the
-   default view folds them. */
-const unitPrints = computed(() => {
-  const out = new Map<LawDiffUnit, string>()
-  for (const u of units.value) out.set(u, readFingerprint(['land', props.land, props.number, props.from, props.to, diffUnitKey(u), u.fromText, u.toText]))
-  return out
-})
-const readPrintsByGroup = computed(() => {
-  const out = new Map<string, string[]>()
-  for (const [u, fp] of unitPrints.value) {
-    if (badgeOf(u) === 'unchanged') continue
-    const key = u.article ?? ''
-    out.set(key, [...(out.get(key) ?? []), fp])
-  }
-  return out
-})
-function readOf(article: string): { read: number; total: number } {
-  const fps = readPrintsByGroup.value.get(article) ?? []
-  return { read: folds.readCount(fps), total: fps.length }
-}
 const haystacks = computed(() =>
   units.value.map((u) => [u.id, u.fromId, u.heading, u.article, u.fromText, u.toText].filter(Boolean).join('\n').toLowerCase()))
 const searched = computed(() => {
@@ -277,7 +247,7 @@ interface UnitView { unit: LawDiffUnit; label: string | null }
    reason): the template asked for the Begründung up to five times a row, on
    every keystroke of the search. */
 type Block =
-  | ({ kind: 'unit'; from: LawDiffSegment[]; to: LawDiffSegment[]; split: boolean; reasoning: ReasoningDiffEntry | null; gap: string | null; reasons: ReturnType<typeof reasonsFor>; cite: { text: string; subject: string } | null; unchecked: boolean; uncheckedNote: string | null; fingerprint: string; subject: string } & UnitView)
+  | ({ kind: 'unit'; from: LawDiffSegment[]; to: LawDiffSegment[]; split: boolean; reasoning: ReasoningDiffEntry | null; gap: string | null; reasons: ReturnType<typeof reasonsFor>; cite: { text: string; subject: string } | null; unchecked: boolean; uncheckedNote: string | null; fold: ComparisonUnit | null; subject: string } & UnitView)
   | { kind: 'context'; units: UnitView[] }
 
 const viewOf = (u: LawDiffUnit): UnitView => ({ unit: u, label: unitName(u, null, diffUnitKey(u)) ?? extraHeading(u) })
@@ -424,7 +394,7 @@ const groups = computed(() => {
       blocks.push({
         kind: 'unit',
         ...view,
-        fingerprint: unitPrints.value.get(u) ?? '',
+        fold: unitOf(u) ?? null,
         subject: [displayId(u.id), view.label].filter(Boolean).join(' '),
         ...splitSegments(u.segments, u.fromText, u.toText),
         split: readsSideBySide(u.segments),
@@ -522,8 +492,7 @@ const hasUnits = computed(() => units.value.length > 0)
           :unchecked-note="g.uncheckedNote"
           :open="groupOpen(g.article)"
           :more="g.hidden"
-          :read="readOf(g.article).read"
-          :read-total="readOf(g.article).total"
+          :read-prints="printsOf(g.article)"
           @toggle="toggleGroup(g.article)"
           @more="showAll(g.article)"
         >
@@ -566,12 +535,13 @@ const hasUnits = computed(() => units.value.length > 0)
             </details>
             <DiffUnitFold
               v-else
-              :fold-key="diffUnitKey(b.unit)"
-              :fingerprint="b.fingerprint"
+              :fold-key="b.fold?.foldKey ?? diffUnitKey(b.unit)"
+              :fingerprint="b.fold?.fingerprint ?? null"
               :subject="b.subject"
-              :anchor="unitAnchors.get(b.unit)"
+              :anchor="b.fold?.id"
               :badge="badgeOf(b.unit)"
               :badge-label="BADGE_LABEL[badgeOf(b.unit)]"
+              :check="b.unchecked ? CHECK_PILL_DE.unchecked : null"
             >
               <template #designation>
                 <!-- A § the later text numbers otherwise says so where its number

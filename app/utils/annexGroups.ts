@@ -505,6 +505,22 @@ export function annexParaBadge(p: AnnexPara): DiffBadge | null {
 }
 
 /**
+ * The check's pill a § carries at a row (`annexParas`: „nicht geprüft" or
+ * „nicht bestätigt", one per § at most), for its closed row
+ * (`DiffUnitFold`, 19.12.2026): closed, the row would otherwise fall silent
+ * about a check its open body states. A row without a § that carries
+ * „nicht geprüft" counts as well.
+ */
+export function annexParaCheck(p: AnnexPara): 'unchecked' | 'unconfirmed' | null {
+  for (const b of p.blocks) {
+    if (b.kind !== 'row') continue
+    if (b.unchecked) return 'unchecked'
+    if (b.unconfirmed) return 'unconfirmed'
+  }
+  return null
+}
+
+/**
  * Where everything the page knows about a § goes — ONE pass over the whole
  * annex, before any search or legend (26.10.2026).
  *

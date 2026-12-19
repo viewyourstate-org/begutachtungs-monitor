@@ -10,11 +10,21 @@
  * pass, since it may not stand in the page yet.
  *
  * `readerActed` says whether the reader has done anything since the page
- * loaded, for a target that arrives after the plugin's window has closed:
+ * loaded (or was reached within the app, below), for a target that arrives after the plugin's window has closed:
  * the § of a cold comparison, which can take longer than ten seconds to read
  * (two documents fetched and parsed on a cold cache). Once the reader has
  * scrolled, no late arrival moves them. The plugin starts the listening
  * (`trackReaderInput`) as the app starts.
+ *
+ * `navigatedInApp` says whether the reader has come to this page by a
+ * navigation within the app (a link, Back or Forward between its pages)
+ * rather than by loading it. The plugin marks it from the router
+ * (`markNavigatedInApp`), and the mark starts `readerActed` afresh: the
+ * press on the link came before the new page, and a § that a link from
+ * another page names is held in view as on a first load (`useUnitAnchors`).
+ * Scrolled to once instead, it was left 2,314 px below the window's top on
+ * 74/ME XXVIII, the sections above it loading after the glide (measured
+ * 19.12.2026).
  */
 export const SETTLE_MS = 10_000
 export const USER_INPUT = ['wheel', 'touchstart', 'keydown', 'pointerdown'] as const
@@ -34,6 +44,19 @@ export function trackReaderInput(): void {
 
 export function readerActed(): boolean {
   return acted
+}
+
+let navigated = false
+
+export function markNavigatedInApp(): void {
+  navigated = true
+  acted = false
+  tracking = false
+  trackReaderInput()
+}
+
+export function navigatedInApp(): boolean {
+  return navigated
 }
 
 /**

@@ -33,10 +33,10 @@
  */
 
 /** Between the section's anchor, the law and the unit. */
-export const UNIT_ANCHOR_SEP = '--'
+const UNIT_ANCHOR_SEP = '--'
 
 /** A law's name in an id, at most; cut at a word. */
-export const GROUP_SLUG_MAX = 48
+const GROUP_SLUG_MAX = 48
 
 /** The rows before a law's first §, which have no designation. */
 const LEAD_SLUG = 'eingang'
@@ -70,6 +70,14 @@ export function anchorSlug(text: string, max = Number.POSITIVE_INFINITY): string
     s = (end > 0 ? cut.slice(0, end) : s.slice(0, max)).replace(/-+$/, '')
   }
   return s
+}
+
+/** Where a § id leads within its section (`useUnitAnchors`). */
+export interface UnitAnchorTarget {
+  /** The group's key, as `useDiffFilters` opens it. */
+  group: string
+  /** The § as `useUnitFolds` folds it. */
+  foldKey: string
 }
 
 /** One unit as the id sees it: its law (the group's key) and its designation as printed. */

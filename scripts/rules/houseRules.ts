@@ -245,7 +245,8 @@ export const HOUSE_RULES: readonly HouseRule[] = [
   {
     id: 'no-cookie',
     // Browser storage too: /datenschutz says the site sets no cookie and
-    // keeps nothing in the browser. Until 10.12.2026 the one exception was
+    // keeps nothing in the browser but the reader's own „Gelesen" marks.
+    // Until 10.12.2026 the one exception was
     // `quellen`, the homepage's choice of Länder, which went with its chips.
     // Since 19.12.2026 the one exception is the „Gelesen" marks at the §§
     // of a comparison (maintainer's decision), in exactly one file.
@@ -259,7 +260,7 @@ export const HOUSE_RULES: readonly HouseRule[] = [
       },
     ],
     enforced: true,
-    why: 'The site sets no cookie and keeps nothing in the browser; anything changes /datenschutz (CLAUDE.md, „Legal").',
+    why: 'The site sets no cookie and keeps nothing in the browser but the reader\'s own „Gelesen" marks; anything changes /datenschutz (CLAUDE.md, „Legal").',
   },
   {
     id: 'nothing-from-private',

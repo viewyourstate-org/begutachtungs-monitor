@@ -47,7 +47,8 @@
  * (`hashAnchor`).
  */
 import { hashAnchor } from '~/utils/hashAnchor'
-import { holdInView, trackReaderInput } from '~/utils/anchorHold'
+import { START_LOCATION } from 'vue-router'
+import { holdInView, markNavigatedInApp, trackReaderInput } from '~/utils/anchorHold'
 
 const DEEP_LINK = '[data-deep-link]'
 
@@ -68,6 +69,12 @@ export default defineNuxtPlugin((nuxtApp) => {
   // From the start, so a target that arrives after the hold's window knows
   // whether the reader has moved since (`anchorHold.ts`).
   trackReaderInput()
+  // Every navigation after the first load: a § a later address names is
+  // scrolled to once, not held (`useUnitAnchors`). Marked before the new
+  // page's components are set up, which happens on render.
+  nuxtApp.$router.afterEach((_to, from) => {
+    if (from !== START_LOCATION) markNavigatedInApp()
+  })
   // Once: the first load is the only one the browser scrolled for itself.
   let done = false
   nuxtApp.hook('app:suspense:resolve', () => {

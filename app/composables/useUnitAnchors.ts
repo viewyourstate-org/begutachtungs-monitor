@@ -23,18 +23,21 @@
  * that is already there; a § that is not yet scrolls itself into view once
  * it is.
  *
+ * A page reached by a navigation within the app (a link to a § from
+ * another page, Back or Forward between pages; `navigatedInApp`) claims
+ * its hash when the section mounts, as the first load does, and holds the §
+ * in view by the same rule: the router looked for it when the page
+ * rendered, before the comparison was there, and the sections above it
+ * still load. Not where Back or Forward puts a position back
+ * (`isRestoringScroll`): the § opens, the position stays. Until 19.12.2026
+ * only the first load claimed it, and such a link opened nothing.
+ *
  * `targets`: each § id of the whole response with its group and fold key,
  * empty until the answer is there.
  */
-import { holdInView, readerActed } from '~/utils/anchorHold'
-import { unitAnchorOf } from '~/utils/unitAnchors'
-
-export interface UnitAnchorTarget {
-  /** The group's key, as `useDiffFilters` opens it. */
-  group: string
-  /** The § as `useUnitFolds` folds it. */
-  foldKey: string
-}
+import { holdInView, navigatedInApp, readerActed } from '~/utils/anchorHold'
+import { isRestoringScroll } from '~/utils/scrollRestore'
+import { unitAnchorOf, type UnitAnchorTarget } from '~/utils/unitAnchors'
 
 export interface UnitAnchorOptions {
   /** The section's own anchor, which begins each of its § ids. */
@@ -52,8 +55,9 @@ type Scroll = 'hold' | 'once' | null
 export function useUnitAnchors(o: UnitAnchorOptions): void {
   if (import.meta.server) return
   const route = useRoute()
-  // Set up while the server's page is hydrated: this is the first load.
-  const firstLoad = useNuxtApp().isHydrating === true
+  // Set up while the server's page is hydrated, or before any navigation
+  // within the app (a section that mounts after hydration): the first load.
+  const firstLoad = useNuxtApp().isHydrating === true || !navigatedInApp()
 
   let pending: { id: string; scroll: Scroll } | null = null
 
@@ -87,7 +91,8 @@ export function useUnitAnchors(o: UnitAnchorOptions): void {
   }
 
   onMounted(() => {
-    if (!firstLoad || !route.hash) return
+    if (!route.hash) return
+    if (!firstLoad) return claim(route.hash, isRestoringScroll() ? null : 'hold')
     const navigation = performance.getEntriesByType?.('navigation')[0] as PerformanceNavigationTiming | undefined
     claim(route.hash, navigation?.type === 'back_forward' ? null : 'hold')
   })

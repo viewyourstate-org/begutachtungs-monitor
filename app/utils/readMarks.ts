@@ -37,7 +37,8 @@
  * mount (never on the server, never during hydration: the server renders
  * every § open and unread, `DiffUnitFold`), written on every change. A
  * write first reads what is stored, so a second tab's marks are not
- * overwritten by this tab's older copy.
+ * overwritten by this tab's older copy — unless a write was refused, after
+ * which this tab's memory is the fuller copy and the base.
  *
  * The German words of the control stand here too (`READ_MARKS_DE`), so a
  * second language replaces this table and nothing in the templates.
@@ -56,8 +57,12 @@ export const READ_MARKS_DE = {
   label: 'Gelesen',
   /** Read after the label, so the checkbox's name says which unit: „Gelesen, § 6 Erweiterte Gefahrenerforschung". */
   subject: (subject: string) => `, ${subject}`,
-  /** The group header's count. */
-  count: (read: number, total: number) => `${read} von ${total} gelesen`,
+  /**
+   * The group header's count. „als gelesen markiert", not „gelesen"
+   * (maintainer, 19.12.2026): on these pages „gelesen" also says that the
+   * monitor read a text, and the bare count could read as its coverage.
+   */
+  count: (read: number, total: number) => `${read} von ${total} als gelesen markiert`,
 } as const
 
 /**
@@ -88,7 +93,7 @@ export function readFingerprint(parts: readonly (string | null | undefined)[]): 
   return cyrb53(parts.map((p) => p ?? '').join('\u0000'))
 }
 
-export function todayDay(now = Date.now()): number {
+function todayDay(now = Date.now()): number {
   return Math.floor(now / DAY_MS)
 }
 
@@ -157,11 +162,22 @@ export function createReadMarkStore(storage: () => Storage | null = browserStora
     }
   }
 
+  /*
+   * Whether the last write was refused (full, or a browser that reads and
+   * will not write). From then on memory holds marks storage lacks, so a
+   * change builds on memory, not on what is stored: on the stored map every
+   * tick dropped the ticks before it. A write that succeeds again stores
+   * the whole of memory and ends it.
+   */
+  let writeFailed = false
+
   function write(next: ReadonlyMap<string, number>): void {
     try {
       storage()?.setItem(READ_MARKS_KEY, JSON.stringify(Object.fromEntries(next)))
+      writeFailed = false
     } catch {
       // Full or refused: the marks stay in memory for this page.
+      writeFailed = true
     }
   }
 
@@ -179,8 +195,9 @@ export function createReadMarkStore(storage: () => Storage | null = browserStora
       return loaded.value && marks.value.has(fp)
     },
     set(fp, isRead) {
-      // What another tab stored since, with this one change on top.
-      const base = read() ?? marks.value
+      // What another tab stored since, with this one change on top; once a
+      // write was refused, this tab's memory (`writeFailed`).
+      const base = (writeFailed ? null : read()) ?? marks.value
       const next = withReadMark(base, fp, isRead ? today() : null)
       marks.value = next
       write(next)

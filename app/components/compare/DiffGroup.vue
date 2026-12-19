@@ -30,8 +30,7 @@
  * the Stellungnahmen. Where an open group starts is marked by the bold law
  * name, the chevron and the hairline under the header.
  */
-import { BADGE_CLASS, PILL_CLASS, READ_PILL, UNCHECKED_PILL, type DiffBadgeCount } from '~/utils/diffBadges'
-import { READ_MARKS_DE } from '~/utils/readMarks'
+import { BADGE_CLASS, PILL_CLASS, UNCHECKED_PILL, WITHHELD_PILL, type DiffBadgeCount } from '~/utils/diffBadges'
 
 const props = defineProps<{
   /** The law or Artikel this group collects; empty where the annex names none. */
@@ -59,13 +58,12 @@ const props = defineProps<{
    */
   tag?: string
   /**
-   * The reader's „Gelesen" marks among the group's §§ (19.12.2026,
-   * `DiffUnitFold`): `read` of `readTotal`, every § the group holds,
-   * those behind „weitere anzeigen" included. Said only where one is
-   * read. Not a control and no definition: the words say it.
+   * The fingerprints of the §§ the group folds, for the reader's „Gelesen"
+   * marks among them (19.12.2026, `DiffUnitFold`): every § the group holds,
+   * those behind „weitere anzeigen" included. Counted by `ReadCount`, not
+   * here, so a tick re-renders the count and not the group or its section.
    */
-  read?: number
-  readTotal?: number
+  readPrints?: readonly string[]
 }>()
 
 const emit = defineEmits<{
@@ -230,10 +228,7 @@ async function showMore(event: MouseEvent) {
              for something left out; its cause stands at the § itself. „nicht
              geprüft" is shown but unverified — the quiet outline of
              „unverändert", because nothing is missing. -->
-        <span
-          v-if="withheld"
-          class="inline-flex items-center rounded-full border border-dashed border-ink-muted/60 px-2 py-0.5 text-xs font-medium tabular-nums text-ink-muted"
-        >
+        <span v-if="withheld" :class="WITHHELD_PILL">
           {{ withheld }} nicht gezeigt
         </span>
         <span v-if="unchecked" :class="UNCHECKED_PILL">
@@ -246,9 +241,8 @@ async function showMore(event: MouseEvent) {
         </span>
         <!-- The reader's own progress, not the comparison's: at the row's
              end, apart from the counts (19.12.2026). -->
-        <span v-if="read && readTotal" class="ml-auto" :class="READ_PILL">
-          {{ READ_MARKS_DE.count(read, readTotal) }}
-        </span>
+        <ReadCount v-if="readPrints?.length" :prints="readPrints" class="ml-auto" />
+
       </span>
     </button>
 

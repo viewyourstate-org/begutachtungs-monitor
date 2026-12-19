@@ -32,9 +32,7 @@ import { layoutNotes, unitLayoutNotes } from '~/utils/layoutNotes'
 import { displayId, extraHeading, renumberedFrom, unitName } from '#shared/utils/unitName'
 import { droppedLawsNote, mergedLawsNote, outsideDraftNote } from '~/utils/lawPackage'
 import { lawDiffCredits } from '~/utils/lawDiffCredits'
-import { readFingerprint } from '~/utils/readMarks'
-import { unitAnchorIds } from '~/utils/unitAnchors'
-import type { UnitAnchorTarget } from '~/composables/useUnitAnchors'
+import { lawUnitIndex, type ComparisonUnit } from '~/utils/comparisonUnits'
 import { reasoningComparisonNote, reasoningGapNote } from '~/utils/reasoningNotes'
 import {
   LEGACY_PARLIAMENT_ANCHOR,
@@ -337,64 +335,27 @@ function badgeOf(u: LawDiffUnit): DiffBadge {
  * total the per-law pills do not.
  */
 const { query, hiddenKinds, folding, toggleGroup, openGroup, groupOpen, showAll, limitFor } = useDiffFilters()
-/* The fold and „Gelesen" at each changed unit (`useUnitFolds`, `DiffUnitFold`). */
-const folds = useUnitFolds(folding)
-
 /**
- * What a „Gelesen" mark is keyed by (`app/utils/readMarks.ts`): this
- * comparison — the draft, or the page's own API base, and the pair — the
- * unit, and both texts it shows, so a mark lapses when the text does.
- * Per response, over every unit, so neither the search nor the cut of a
- * long group changes a unit's fingerprint.
+ * Each unit's id, the target of its `#` link, its fingerprint, which a
+ * „Gelesen" mark is keyed by, and the §§ a group's header counts
+ * (`useComparisonUnits`, `lawUnitIndex`): per response over every unit, so
+ * neither the search nor the cut of a long group changes one. A mark is
+ * keyed by this comparison — the draft, or the page's own API base, and
+ * the pair — the unit, and both texts it shows, so it lapses when the text
+ * does. A link to a unit loads, opens and finds it (`useUnitAnchors`).
  */
-const unitPrints = computed(() => {
-  const out = new Map<LawDiffUnit, string>()
-  if (!data.value?.available) return out
-  const comparison = ['lawdiff', props.apiBase ?? '', props.gp, String(props.inr), pair.from, pair.to]
-  for (const u of data.value.units) out.set(u, readFingerprint([...comparison, diffUnitKey(u), u.fromText, u.toText]))
-  return out
-})
-
-/**
- * Each unit's id, the target of its `#` link (`unitAnchors.ts`): this
- * section's anchor, the law, the unit as printed. Per response over every
- * unit, as the fingerprints, so neither the search nor the cut changes one.
- */
-const unitAnchors = computed(() => {
-  const out = new Map<LawDiffUnit, string>()
-  const units = data.value?.available ? data.value.units : []
-  const ids = unitAnchorIds(anchorId, units.map((u) => ({ group: u.article ?? '', unit: displayId(u.id) })))
-  units.forEach((u, i) => out.set(u, ids[i]!))
-  return out
-})
-/* A link to one of them loads, opens and finds it (`useUnitAnchors`). */
-useUnitAnchors({
+const { unitOf, printsOf } = useComparisonUnits({
   anchor: anchorId,
-  targets: () => {
-    const out = new Map<string, UnitAnchorTarget>()
-    for (const [u, id] of unitAnchors.value) out.set(id, { group: u.article ?? '', foldKey: diffUnitKey(u) })
-    return out
-  },
+  index: () => lawUnitIndex(
+    data.value?.available ? data.value.units : [],
+    anchorId,
+    ['lawdiff', props.apiBase ?? '', props.gp, String(props.inr), pair.from, pair.to],
+  ),
+  folding,
   load: enable,
   openGroup,
   showAll,
-  reveal: folds.reveal,
 })
-
-/** The §§ a group folds, per law: every change, as the default view shows them (`DiffGroup`'s „N von M gelesen"). */
-const readPrintsByGroup = computed(() => {
-  const out = new Map<string, string[]>()
-  for (const [u, fp] of unitPrints.value) {
-    if (badgeOf(u) === 'unchanged') continue
-    const key = u.article ?? ''
-    out.set(key, [...(out.get(key) ?? []), fp])
-  }
-  return out
-})
-function readOf(article: string): { read: number; total: number } {
-  const fps = readPrintsByGroup.value.get(article) ?? []
-  return { read: folds.readCount(fps), total: fps.length }
-}
 
 /**
  * The identity of a rendered block, for `v-for`.
@@ -509,7 +470,7 @@ interface UnitView {
 
 type Block =
   /** `split`: this unit reads better as two columns (`readsSideBySide`). */
-  | ({ kind: 'unit'; from: LawDiffSegment[]; to: LawDiffSegment[]; split: boolean; reasoning: ReasoningDiffEntry | null; gap: string | null; cite: { text: string; subject: string } | null; fingerprint: string; subject: string } & UnitView)
+  | ({ kind: 'unit'; from: LawDiffSegment[]; to: LawDiffSegment[]; split: boolean; reasoning: ReasoningDiffEntry | null; gap: string | null; cite: { text: string; subject: string } | null; fold: ComparisonUnit | null; subject: string } & UnitView)
   | { kind: 'context'; units: UnitView[] }
 
 function viewOf(u: LawDiffUnit): UnitView {
@@ -549,7 +510,7 @@ function blocksOf(units: readonly LawDiffUnit[], article: string): { blocks: Blo
       reasoning: reasoningOf(u),
       gap: gapOf(u),
       cite: unitCite(u),
-      fingerprint: unitPrints.value.get(u) ?? '',
+      fold: unitOf(u) ?? null,
       subject: [displayId(u.id), view.label || view.extra].filter(Boolean).join(' '),
     })
     shown++
@@ -687,8 +648,7 @@ const objectionNote = computed(() => (props.changedAfterObjection ? OBJECTION_ST
               :badges="badgeCounts(g.counts, BADGE_LABEL)"
               :open="groupOpen(g.article)"
               :more="g.hidden"
-              :read="readOf(g.article).read"
-              :read-total="readOf(g.article).total"
+              :read-prints="printsOf(g.article)"
               @toggle="toggleGroup(g.article)"
               @more="showAll(g.article)"
             >
@@ -719,10 +679,10 @@ const objectionNote = computed(() => (props.changedAfterObjection ? OBJECTION_ST
 
                 <DiffUnitFold
                   v-else
-                  :fold-key="diffUnitKey(b.unit)"
-                  :fingerprint="b.fingerprint"
+                  :fold-key="b.fold?.foldKey ?? diffUnitKey(b.unit)"
+                  :fingerprint="b.fold?.fingerprint ?? null"
                   :subject="b.subject"
-                  :anchor="unitAnchors.get(b.unit)"
+                  :anchor="b.fold?.id"
                   :badge="badgeOf(b.unit)"
                   :badge-label="BADGE_LABEL[badgeOf(b.unit)]"
                 >

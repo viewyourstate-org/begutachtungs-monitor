@@ -141,4 +141,15 @@ describe('createReadMarkStore', () => {
       expect(store.has('a')).toBe(false)
     }
   })
+
+  it('keeps every tick where storage reads but refuses to write', () => {
+    const storage = memoryStorage({ [READ_MARKS_KEY]: '{"stored":8}' }, { failWrite: true })
+    const store = createReadMarkStore(() => storage, () => 9)
+    store.load()
+    store.set('a', true)
+    store.set('b', true)
+    expect(store.has('a')).toBe(true)
+    expect(store.has('b')).toBe(true)
+    expect(store.has('stored')).toBe(true)
+  })
 })

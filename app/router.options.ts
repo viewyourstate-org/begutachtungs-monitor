@@ -30,6 +30,7 @@ import { START_LOCATION, type RouteLocationNormalized } from 'vue-router'
 import { isChangingPage } from '#app/components/utils'
 import { hashAnchor } from '~/utils/hashAnchor'
 import { RESTORE_MS, markScrollRestore } from '~/utils/scrollRestore'
+import { USER_INPUT } from '~/utils/anchorHold'
 
 /**
  * Back and Forward land where the reader left: once the page has grown back
@@ -58,9 +59,10 @@ import { RESTORE_MS, markScrollRestore } from '~/utils/scrollRestore'
  * Five seconds, enough for a cold cache's one to four, was the first choice
  * and too long (22.10.2026). A page still too short when the window closes
  * scrolls as far as it reaches, the nearest point to where the reader was.
- * (`RESTORE_MS` lives in `scrollRestore.ts`, which the popstate mark shares.)
+ * (`RESTORE_MS` lives in `scrollRestore.ts`, which the popstate mark shares;
+ * the inputs that end the hold, `USER_INPUT`, in `anchorHold.ts`, whose
+ * holds end on the same.)
  */
-const USER_INPUT = ['wheel', 'touchstart', 'keydown', 'pointerdown'] as const
 
 function restorePosition({ left, top }: { left: number; top: number }, isCurrent: () => boolean): void {
   const root = document.documentElement

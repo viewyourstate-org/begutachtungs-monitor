@@ -29,7 +29,12 @@
  * CLOSED, the row still says something: the designation, the name, the
  * change's pill as `DiffBody` prints it, and the box. So a list of closed
  * §§ still shows where the changes are. Open, the pill stands where it
- * always stood, in the body.
+ * always stood, in the body. Beside it the check's pill the body prints
+ * („nicht geprüft", „nicht bestätigt": `check`), and for a § withheld
+ * whole, which prints no change, the group header's „nicht gezeigt"
+ * (`withheld`): a closed row must not fall silent about what the open one
+ * says it could not show or check (CLAUDE.md, 19.12.2026, the branch's
+ * review; until then the closed row showed the change's pill alone).
  *
  * THE HEADER ON A NARROW ROW (19.12.2026, maintainer): the controls keep
  * line 1 — chevron, designation, `#`, then „Zitieren" and „Gelesen" at the
@@ -55,7 +60,13 @@
  * THE NAME OUTSIDE THE BUTTON, and still part of it. The `#` link stands
  * between designation and name, and nothing interactive may stand inside a
  * button, so the button holds chevron and designation, and its accessible
- * name is both and the name (`aria-labelledby`). Its target is the whole
+ * name is the designation, the name's own text and, while closed, the
+ * pills (`aria-labelledby`): „§ 6 Erweiterte Gefahrenerforschung geändert".
+ * Not the name's whole line, which holds the `#` link („Link zu § 6 …")
+ * and read the § twice. Whether a name or a designation is there is asked
+ * in the render (`hasSlot`), never in a computed: slots are not reactive
+ * in a production build, and a name that comes later (the § comparison's
+ * names arrive by a lazy request, `paraTitles`) stayed unseen. Its target is the whole
  * header: the button's `::after` covers it, the stretched-link idiom
  * (`DoorRow`, `EuRail`), so a press on the name folds the § with no script
  * and no second control; the `#` and the controls stand above it
@@ -82,17 +93,17 @@
  * and unread — the marks are the reader's browser's, read after mount — so
  * the first client render matches and the read §§ close a moment later.
  */
-import { BADGE_CLASS, PILL_CLASS, type DiffBadge } from '~/utils/diffBadges'
+import { BADGE_CLASS, CHECK_PILL_DE, PILL_CLASS, UNCHECKED_PILL, WITHHELD_PILL, type DiffBadge } from '~/utils/diffBadges'
 import { READ_MARKS_DE } from '~/utils/readMarks'
 import { UNIT_LINK_DE } from '~/utils/unitAnchors'
-import { UNIT_FOLDS } from '~/composables/useUnitFolds'
+import { injectUnitFolds } from '~/composables/useUnitFolds'
 
 const props = withDefaults(
   defineProps<{
     /** The unit within its section, for the transient fold. */
     foldKey: string
-    /** The unit as shown, with its text, for the mark (`readFingerprint`). */
-    fingerprint: string
+    /** The unit as shown, with its text, for the mark (`readFingerprint`); null, no box: the § is not known to the index (`comparisonUnits.ts`). */
+    fingerprint: string | null
     /** What the unit is called, for the checkbox's and the link's accessible names: „§ 6 Erweiterte Gefahrenerforschung". */
     subject: string
     /** The row's id, which its `#` link names (`unitAnchorIds`); none, no link. */
@@ -100,25 +111,36 @@ const props = withDefaults(
     /** The pill the closed row shows; none where the § prints no change of its own. */
     badge?: DiffBadge | null
     badgeLabel?: string
+    /** The words of the check's pill the open body prints at the § („nicht geprüft"), for the closed row; none where it prints none. */
+    check?: string | null
+    /** Withheld whole (no change shown): the closed row says „nicht gezeigt" where a change's pill would stand. */
+    withheld?: boolean
     as?: 'div' | 'section'
   }>(),
-  { badge: null, badgeLabel: '', as: 'div', anchor: null },
+  { badge: null, badgeLabel: '', check: null, withheld: false, as: 'div', anchor: null },
 )
 
-const folds = inject(UNIT_FOLDS)!
+const folds = injectUnitFolds('DiffUnitFold')
 const slots = useSlots()
 const bodyId = useId()
 const designationId = useId()
-const nameId = useId()
+const nameTextId = useId()
+const pillsId = useId()
 
 const open = computed(() => folds.isOpen(props.foldKey, props.fingerprint))
 const read = computed(() => folds.isRead(props.fingerprint))
-/** Line 2 on a narrow row: the name, and the pill while closed. */
-const pillShown = computed(() => !open.value && !!props.badge)
-const nameLine = computed(() => !!slots.name || pillShown.value)
-const labelledBy = computed(() => [slots.designation && designationId, nameLine.value && nameId].filter(Boolean).join(' ') || undefined)
+/** The closed row's pills: the change's or „nicht gezeigt", and the check's. */
+const pillShown = computed(() => !open.value && (!!props.badge || props.withheld || !!props.check))
+
+/* Asked in the render, never cached: see „THE NAME OUTSIDE THE BUTTON". */
+const hasSlot = (name: 'designation' | 'name') => !!slots[name]
+/** Line 2 on a narrow row: the name, and the pills while closed. */
+const nameLine = () => hasSlot('name') || pillShown.value
+const labelledBy = () =>
+  [hasSlot('designation') && designationId, hasSlot('name') && nameTextId, pillShown.value && pillsId].filter(Boolean).join(' ') || undefined
 
 function onRead(event: Event) {
+  if (props.fingerprint === null) return
   folds.setRead(props.foldKey, props.fingerprint, (event.target as HTMLInputElement).checked)
 }
 </script>
@@ -155,7 +177,7 @@ function onRead(event: Event) {
           class="focus-ring-off col-start-1 row-start-1 -my-3 flex min-w-0 @[36rem]/unit:-ml-6 @[36rem]/unit:inline-flex @[36rem]/unit:align-top items-start gap-2 py-3 text-left pointer-fine:-my-2 pointer-fine:py-2 after:absolute after:-inset-x-2 after:-inset-y-3 after:rounded hover:after:bg-hover focus-visible:after:outline-2 focus-visible:after:outline-offset-2 focus-visible:after:outline-accent pointer-fine:after:-inset-y-2"
           :aria-expanded="open"
           :aria-controls="bodyId"
-          :aria-labelledby="labelledBy"
+          :aria-labelledby="labelledBy()"
           @click="folds.toggle(foldKey, fingerprint)"
         >
           <UIcon
@@ -164,16 +186,19 @@ function onRead(event: Event) {
             :class="{ 'rotate-180': open }"
             aria-hidden="true"
           />
-          <span v-if="$slots.designation" :id="designationId" class="min-w-0 font-semibold text-ink"><slot name="designation" /></span>
+          <span v-if="hasSlot('designation')" :id="designationId" class="min-w-0 font-semibold text-ink"><slot name="designation" /></span>
         </button>
         <!-- The `#` stands after the name, as at a chapter head
            (`SectionHeading`); only a unit without a name keeps it here,
-           after its designation. After the designation on every row, the
+           after its designation, open and closed alike: where it stands
+           follows the name, never the closed pill's line, which took it
+           into line 2 when „Z 10 → Z 11" closed (maintainer, 19.12.2026).
+           After the designation on every row, the
            slot it keeps while hidden left a gap of 30 px between „§ 19a"
            and its name on a wide row (maintainer, 19.12.2026). `-mx-1`: the
            target overhangs into the gaps on either side, so the slot is 8 px
            narrower than its target. -->
-        <span v-if="anchor && !nameLine" class="relative col-start-2 row-start-1 -mx-1 flex h-5 items-center @[36rem]/unit:inline-flex @[36rem]/unit:align-top">
+        <span v-if="anchor && !hasSlot('name')" class="relative col-start-2 row-start-1 -mx-1 flex h-5 items-center @[36rem]/unit:inline-flex @[36rem]/unit:align-top">
           <AnchorLink :anchor="anchor" :aria-label="UNIT_LINK_DE.label(subject)" class="-my-2 min-h-target min-w-11 items-center pointer-fine:min-w-9" />
         </span>
         <!-- `pl-6`: past the chevron (16 px and its 8 px gap), under the
@@ -182,8 +207,7 @@ function onRead(event: Event) {
            widened the `#`'s column and broke the designation („Z 50 → Z"
            over „57"); so it asks for no width and takes the row's. -->
         <span
-          v-if="nameLine"
-          :id="nameId"
+          v-if="nameLine()"
           class="col-span-full row-start-2 block w-0 min-w-full pl-6 @[36rem]/unit:ml-1.5 @[36rem]/unit:inline @[36rem]/unit:w-auto @[36rem]/unit:min-w-0 @[36rem]/unit:pl-0"
         >
           <!-- Running text, not flex items: as items, a name that wraps left
@@ -199,8 +223,9 @@ function onRead(event: Event) {
                the line (44 × 44 for a finger, 36 × 36 for a mouse, as the
                boxes beside it). `relative` on the `#`: above the
                button's stretched `::after`, which takes a click on the name;
-               the name itself stays under it. -->
-          <span v-if="$slots.name" class="font-semibold text-ink"><slot name="name" />{{ anchor ? '⁠' : '' }}</span><span v-if="anchor" class="relative"><AnchorLink :anchor="anchor" :aria-label="UNIT_LINK_DE.label(subject)" class="inline! px-3 py-3 pointer-fine:px-2.5 pointer-fine:py-2" /></span>
+               the name itself stays under it. The name's own text has its
+               id inside, without the joiner, for the button's name. -->
+          <span v-if="hasSlot('name')" class="font-semibold text-ink"><span :id="nameTextId"><slot name="name" /></span>{{ anchor ? '⁠' : '' }}</span><span v-if="anchor && hasSlot('name')" class="relative"><AnchorLink :anchor="anchor" :aria-label="UNIT_LINK_DE.label(subject)" class="inline! px-3 py-3 pointer-fine:px-2.5 pointer-fine:py-2" /></span>
           <!-- The closed pill always on a line of its own under the title
                (maintainer, 19.12.2026): in the title's line it read as part
                of the name, and where it fitted or not decided which line it
@@ -212,8 +237,18 @@ function onRead(event: Event) {
                the title; measured equal open and closed at 390 and 1280 px,
                the § comparison and a Land's. In the Textgegenüberstellung
                the open § may start with the Begründung's fold instead, and
-               there its rows' pills stand lower. -->
-          <span v-if="pillShown" class="mt-[3px] -ml-2.5 block"><span :class="[PILL_CLASS, BADGE_CLASS[badge!]]">{{ badgeLabel }}</span></span>
+               there its rows' pills stand lower. The check's pill follows
+               as in the body (`ml-1.5`, `DiffBody`'s `pill-after`), and
+               „nicht gezeigt" takes the change pill's place where the §
+               shows none. `mt-0.75` is the 3 px. On a narrow row without
+               a name the pills are line 2 alone, under the grid's 4 px
+               gap, and stood 4 px below the open pill (40 against 36 at
+               390 px); there `-mt-px` puts them on its pixel. -->
+          <span v-if="pillShown" :id="pillsId" class="-ml-2.5 block" :class="hasSlot('name') ? 'mt-0.75' : '-mt-px @[36rem]/unit:mt-0.75'">
+            <span v-if="badge" :class="[PILL_CLASS, BADGE_CLASS[badge]]">{{ badgeLabel }}</span>
+            <span v-else-if="withheld" :class="WITHHELD_PILL">{{ CHECK_PILL_DE.withheld }}</span>
+            <span v-if="check" :class="[UNCHECKED_PILL, (badge || withheld) && 'ml-1.5']">{{ check }}</span>
+          </span>
         </span>
       </span>
       <span class="relative col-start-4 row-start-1 flex h-5 items-center gap-x-3 pl-3">
@@ -223,10 +258,10 @@ function onRead(event: Event) {
              `DiffToolbar`). Ink, never blue: selection is ink. The input is
              visually hidden and keeps its semantics; its focus ring is drawn
              on the label, which is the visible control. -->
-        <label class="-mr-2 -my-2 flex min-h-target cursor-pointer items-center gap-1 rounded px-2 text-xs font-medium text-ink-secondary hover:bg-hover has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-accent">
-          <input type="checkbox" class="sr-only" :checked="read" @change="onRead">
+        <label v-if="fingerprint !== null" class="-mr-2 -my-2 flex min-h-target cursor-pointer items-center gap-1 rounded px-2 text-xs font-medium text-ink-secondary hover:bg-hover has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-accent">
+          <input type="checkbox" class="sr-only" :aria-label="READ_MARKS_DE.label + READ_MARKS_DE.subject(subject)" :checked="read" @change="onRead">
           <UIcon :name="read ? 'i-lucide-square-check' : 'i-lucide-square'" class="size-4 shrink-0 text-ink" aria-hidden="true" />
-          {{ READ_MARKS_DE.label }}<span class="sr-only">{{ READ_MARKS_DE.subject(subject) }}</span>
+          {{ READ_MARKS_DE.label }}
         </label>
       </span>
     </div>

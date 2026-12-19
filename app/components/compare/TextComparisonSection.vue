@@ -18,11 +18,9 @@
 import type { AnnexWithheldCause, RisConsultationKind, ConsolidatedTextResponse, EnactedLawsResponse, EnactedParagraph, TextComparisonResponse, TextComparisonRow } from '#shared/types'
 import { UNTITLED_TEXT_DE } from '#shared/utils/risConsultations'
 import { mixedPublishers, parliamentDocumentSource, PUBLISHER_NAME_DE, risSource, type SourceEntry } from '#shared/utils/provenance'
-import { UNCHECKED_PILL, badgeCounts, badgeLabels } from '~/utils/diffBadges'
-import { annexBadge, annexParaBadge, annexParaText, annexParas, groupAnnexRows, placeAtParagraphs, type AnnexPara, type PlacedLesefassung } from '~/utils/annexGroups'
-import { readFingerprint } from '~/utils/readMarks'
-import { unitAnchorIds } from '~/utils/unitAnchors'
-import type { UnitAnchorTarget } from '~/composables/useUnitAnchors'
+import { CHECK_PILL_DE, UNCHECKED_PILL, badgeCounts, badgeLabels } from '~/utils/diffBadges'
+import { annexBadge, annexParaBadge, annexParaCheck, annexParas, groupAnnexRows, placeAtParagraphs, type AnnexPara, type PlacedLesefassung } from '~/utils/annexGroups'
+import { annexFoldKey, annexUnitIndex } from '~/utils/comparisonUnits'
 import { enactedHaystack, newLawGroups } from '~/utils/newLawGroups'
 import { layoutNotes } from '~/utils/layoutNotes'
 import { annexParagraphCiteDe, citeLineDe } from '#shared/utils/citations'
@@ -233,8 +231,6 @@ function noticeTakesLesefassung(p: AnnexPara, cause: AnnexWithheldCause | null):
  * way through. The diff section at least lets its pills lead the way.
  */
 const { query, hiddenKinds, folding, toggleGroup, openGroup, groupOpen, showAll, limitFor } = useDiffFilters()
-/* The fold and „Gelesen" at each § (`useUnitFolds`, `DiffUnitFold`). */
-const folds = useUnitFolds(folding)
 
 /**
  * Both columns, the designation and the law are searchable — as one
@@ -288,72 +284,28 @@ const groups = computed(() => grouped.value.groups)
 const kindCounts = computed(() => grouped.value.kindCounts)
 
 /**
- * What a „Gelesen" mark is keyed by (`app/utils/readMarks.ts`): this
+ * Each §'s id, the target of its `#` link, its fingerprint, which a
+ * „Gelesen" mark is keyed by, and its fold key (`useComparisonUnits`,
+ * `annexUnitIndex`): one pass over the whole annex, unsearched and uncut,
+ * so neither the search nor „weitere anzeigen" changes one, and the
+ * group's count takes the §§ behind the cut too. A mark is keyed by this
  * draft's annex (its API address names the draft, not the host), the law,
- * the §, and the text the § shows (`annexParaText`), so a mark lapses when
- * the text does. Built once per response over the whole annex, unsearched
- * and uncut, so neither the search nor „weitere anzeigen" changes a §'s
- * fingerprint, and the group's count takes the §§ behind the cut too.
- * A § that recurs in a law is keyed „§ 5.#2" (`AnnexPara.key`); while a
- * search hides the first, the second takes the plain key and, until the
- * search ends, the first one's mark.
+ * the §, and the text the § shows (`annexParaText`), so it lapses when the
+ * text does. A printed block finds its § by its first row
+ * (`AnnexPara.rows`), never by its `key`, which a search renumbers. A link
+ * to a § loads the annex, opens its law and finds it (`useUnitAnchors`).
  */
-const paraPrints = computed(() => {
-  const byPara = new Map<string, string>()
-  const byGroup = new Map<string, string[]>()
-  if (!data.value?.available) return { byPara, byGroup }
-  const all = groupAnnexRows(data.value.rows, { matches: null, hidden: [] })
-  for (const g of all.groups) {
-    const fps: string[] = []
-    for (const p of annexParas(g, { limit: Number.POSITIVE_INFINITY, folding: true, placed: placed.value.byRow }).paras) {
-      const fp = readFingerprint(['annex', base.value, g.key, p.key, ...annexParaText(p)])
-      byPara.set(paraFoldKey(g.key, p.key), fp)
-      fps.push(fp)
-    }
-    byGroup.set(g.key, fps)
-  }
-  return { byPara, byGroup }
-})
-/**
- * Each §'s id, the target of its `#` link (`unitAnchors.ts`): the
- * sub-section's anchor, the law, the § as the annex prints it. Over the
- * whole annex like the fingerprints, and found for a printed block by its
- * rows (`AnnexPara.rows`), since a search can change a block's `key`: so
- * the id stays through a search and „weitere anzeigen".
- */
-const paraAnchors = computed(() => {
-  const byRow = new Map<TextComparisonRow, string>()
-  const targets = new Map<string, UnitAnchorTarget>()
-  if (!data.value?.available) return { byRow, targets }
-  const all = groupAnnexRows(data.value.rows, { matches: null, hidden: [] }).groups
-    .flatMap((g) => annexParas(g, { limit: Number.POSITIVE_INFINITY, folding: true, placed: placed.value.byRow }).paras.map((p) => ({ g, p })))
-  const ids = unitAnchorIds(props.anchor, all.map(({ g, p }) => ({ group: g.key, unit: p.gld ?? '' })))
-  all.forEach(({ g, p }, i) => {
-    const id = ids[i]!
-    for (const row of p.rows) byRow.set(row, id)
-    targets.set(id, { group: g.key, foldKey: paraFoldKey(g.key, p.key) })
-  })
-  return { byRow, targets }
-})
-/* A link to one loads the annex, opens its law and finds it (`useUnitAnchors`). */
-useUnitAnchors({
+const { unitOf, printsOf } = useComparisonUnits({
   anchor: props.anchor,
-  targets: () => paraAnchors.value.targets,
+  index: () => annexUnitIndex(data.value?.available ? data.value.rows : [], props.anchor, ['annex', base.value]),
+  folding,
   load: () => {
     if (status.value === 'idle') void execute()
   },
   openGroup,
   showAll,
-  reveal: folds.reveal,
 })
 
-function paraFoldKey(group: string, para: string): string {
-  return `${group}\u0000${para}`
-}
-function readOf(group: string): { read: number; total: number } {
-  const fps = paraPrints.value.byGroup.get(group) ?? []
-  return { read: folds.readCount(fps), total: fps.length }
-}
 /** What the § is called, for the checkbox's name; the lead rows by our words. */
 function paraSubject(p: AnnexPara): string {
   return [p.gld, p.heading].filter(Boolean).join(' ') || annexLeadRowsDe(p.unit)
@@ -361,13 +313,32 @@ function paraSubject(p: AnnexPara): string {
 
 /**
  * One block per Paragraph, its Absätze beneath it (`annexParas`). Each
- * carries its „Zitieren" and closed pill computed: one call per §, not
- * several, since the blocks re-render on every keystroke of the search.
+ * carries its „Zitieren", its closed pills and its § in the index
+ * computed: one call per §, not several, since the blocks re-render on
+ * every keystroke of the search. A block the index does not hold (none
+ * known) folds, with no box and no `#`: a shared key or mark would be
+ * another §'s.
  */
 const renderedGroups = computed(() =>
   groups.value.map((g) => {
     const { paras, hidden } = annexParas(g, { limit: limitFor(g.key), folding: folding.value, placed: placed.value.byRow })
-    return { ...g, hidden, paras: paras.map((p) => ({ ...p, cite: paraCite(g, p), badge: annexParaBadge(p) })) }
+    return {
+      ...g,
+      hidden,
+      paras: paras.map((p) => {
+        const badge = annexParaBadge(p)
+        const check = annexParaCheck(p)
+        return {
+          ...p,
+          cite: paraCite(g, p),
+          badge,
+          check: check && CHECK_PILL_DE[check],
+          // Withheld whole: the closed row says so, as the group's header does.
+          withheld: !badge && p.blocks.some((b) => b.kind === 'withheld'),
+          fold: (p.rows[0] && unitOf(p.rows[0])) ?? null,
+        }
+      }),
+    }
   }),
 )
 
@@ -571,8 +542,7 @@ function withheldReason(cause: AnnexWithheldCause | null, unit: UnitKind): strin
           :unchecked-note="annexUncheckedNote([...g.uncheckedReasons], g.uncheckedWithoutReason)"
           :open="groupOpen(g.key)"
           :more="g.hidden"
-          :read="readOf(g.key).read"
-          :read-total="readOf(g.key).total"
+          :read-prints="printsOf(g.key)"
           @toggle="toggleGroup(g.key)"
           @more="showAll(g.key)"
         >
@@ -582,12 +552,14 @@ function withheldReason(cause: AnnexWithheldCause | null, unit: UnitKind): strin
             v-for="p in g.paras"
             :key="p.key"
             as="section"
-            :fold-key="paraFoldKey(g.key, p.key)"
-            :fingerprint="paraPrints.byPara.get(paraFoldKey(g.key, p.key)) ?? ''"
+            :fold-key="p.fold?.foldKey ?? annexFoldKey(g.key, p.key)"
+            :fingerprint="p.fold?.fingerprint ?? null"
             :subject="paraSubject(p)"
-            :anchor="p.rows[0] && paraAnchors.byRow.get(p.rows[0])"
+            :anchor="p.fold?.id"
             :badge="p.badge"
             :badge-label="p.badge ? BADGE_LABEL[p.badge] : ''"
+            :check="p.check"
+            :withheld="p.withheld"
           >
             <!-- The paragraph as law prints it: designation and title on one
                  line, once, above its Absätze — and no rule between the two,

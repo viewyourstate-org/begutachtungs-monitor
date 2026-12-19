@@ -77,7 +77,8 @@ Why the tool exists and why it should work: `docs/why-this-tool.md`.
   checked and stated** on `/quellen`.
 - **No third-party resources at runtime:** no web fonts, CDN, analytics
   service or third-party cookie. The site sets no cookie of its own either
-  and keeps nothing in the reader's browser (`pnpm check:rules`,
+  and keeps nothing in the reader's browser but the reader's own
+  „Gelesen" marks (`app/utils/readMarks.ts`; `pnpm check:rules`,
   `no-cookie`). Page views are counted, visitors are not.
 - **Every code change, wherever it is made, is held against the legal
   pages:** `/impressum`, `/datenschutz`, `/quellen` and `/ueber`. If it could

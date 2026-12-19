@@ -889,7 +889,36 @@ the reasoning in full stands in that component's header comment.
   rest it was too dominant beside every chapter head, at body size an
   afterthought, and a lighter grey would break the 7:1 text contrast. A
   plain link, no copy button. It stands beside the h2, not inside it, so
-  the section's name stays the heading's text.
+  the section's name stays the heading's text. The same link
+  (`AnchorLink`) stands at every § of a comparison since 19.12.2026, after
+  its name (next entry).
+- **Every § of a comparison folds, can be marked „Gelesen" and has its
+  own address** (maintainer, 19.12.2026; `DiffUnitFold`, `useUnitFolds`,
+  `app/utils/readMarks.ts`, `app/utils/unitAnchors.ts`,
+  `useUnitAnchors`), in the § comparison, the Textgegenüberstellung and a
+  Land's alike, GitHub's review as the model. Two controls, because they
+  answer two questions: the header folds the § for this visit only, and
+  the box „Gelesen" closes it and is kept in the reader's browser, so a
+  long draft can be read over several visits. Closing a § that does not
+  concern the reader must not claim it was read; a read § starts closed,
+  and opening it keeps the mark. The mark is keyed by the comparison, the
+  unit and the text both sides show: where a later version changes the
+  words, the § opens again as unread. Ink, never blue: selection is ink.
+  A closed § keeps its title and, on a line of its own under it, its
+  change pill and its check's pill on the pixel where the open § shows
+  them, so toggling moves nothing. The law's header counts „N von M
+  gelesen". The body of a closed § stays in the page as
+  `hidden="until-found"`, so find-in-page reaches it; a `<details>` was
+  rejected because a `<summary>` can hold neither the box nor
+  „Zitieren". From a row of 36rem the title is one running text whose
+  wrapped lines start under the designation; narrower, the name takes a
+  line of its own under it. The `#` after the name links the § as
+  `<section anchor>--<law>--<unit>` (the law left out where a comparison
+  has one), stable across a search and „weitere anzeigen"; a link loads
+  the comparison, opens the law and the § (a read one too) and holds it
+  in view. Rejected: remembering the header's fold as well (a skipped §
+  would come back looking read), a third labelled button for the link
+  (no room on a phone).
 - **A link that takes the reader somewhere is medium weight; a link that
   is the content keeps its surroundings' weight** (11.12.2026, `link-nav`
   beside `link-quiet`). Back links, „Alle … →", „Fristen abonnieren", the
@@ -1831,8 +1860,8 @@ the reasoning in full stands in that component's header comment.
   (`SiteFeedbackPanel`, both). The focus lands on the heading, not on the field: on a phone a
   focused field brings the keyboard over „Senden" and the foot. The typed text stays in memory while the page is open,
   so a reader can close the dialog, look and come back; it is never
-  written to the browser's storage (`/datenschutz`: nothing is kept
-  there).
+  written to the browser's storage (`/datenschutz`: only the reader's
+  own „Gelesen" marks are kept there).
 - **The contact address is configuration**
   (`runtimeConfig.public.contactEmail`, `useContact`), as the site's
   address is: no page writes it out.
