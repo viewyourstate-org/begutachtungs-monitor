@@ -214,7 +214,13 @@ function stepLinks(html: string, pageUrl: string): BgldStep['links'] {
   return out
 }
 
-/** The item's timeline, in the page's order. */
+/**
+ * The item's timeline, in the page's order. A step the register leaves
+ * empty — no title, no description — is no step: item 22 - 1498 prints one
+ * between the committee and its report, its icon „-" and its `<h2>` never
+ * closed (19.12.2026). A step with text but no title or day stays, and
+ * `parseBgldItem` refuses it.
+ */
 export function bgldSteps(html: string, pageUrl: string): BgldStep[] {
   return html
     .split(/<div class="timeline__event__date">/)
@@ -225,6 +231,7 @@ export function bgldSteps(html: string, pageUrl: string): BgldStep[] {
       const desc = /timeline__event__description['"]>([\s\S]*)$/.exec(part)?.[1] ?? ''
       return { date, title, text: text(desc), links: stepLinks(desc, pageUrl), bold: text(/<b>([\s\S]*?)<\/b>/.exec(desc)?.[1] ?? '') || null }
     })
+    .filter((s) => s.title || s.text)
 }
 
 /**

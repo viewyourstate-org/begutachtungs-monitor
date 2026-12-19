@@ -126,6 +126,24 @@ describe('Burgenland\'s Landtag motions (19.12.2026)', () => {
     expect(() => parseBgldItem(item('2100-0679'), row, 'XXII')).toThrow(LandEntryError)
     const bare = item('22 - 2004').replace(/<div class="timeline__event__date">/g, '<div>')
     expect(() => parseBgldItem(bare, row, 'XXII')).toThrow(LandEntryError)
+    const untitled = item('22 - 2004').replace('<h2>Einbringung</h2>', '<h2></h2>')
+    expect(() => parseBgldItem(untitled, row, 'XXII')).toThrow(LandEntryError)
+  })
+
+  it('skips the empty step the register prints in 22 - 1498, and reads the rest', () => {
+    const row: BgldRow = { number: '22 - 1498', kind: 'Selbständiger Antrag', betreff: '', unid: '8DEE7F84E03D1FD9C12589DD00270F4E' }
+    const { antrag, report } = parseBgldItem(item('22 - 1498'), row, 'XXII')
+    expect(antrag).toMatchObject({
+      id: '22-1498',
+      title: 'Gesetz, mit dem das Burgenländische Fischereigesetz 2022 geändert wird',
+      date: '2023-06-29',
+      clubs: ['SPÖ'],
+      state: 'decided',
+      stateLabel: 'angenommen',
+      stateDate: '2023-09-21',
+      committee: 'Rechtsausschuss + Agrarausschuss',
+    })
+    expect(report).toBe('2076')
   })
 
   it('reads GP XXIII whole: 14 pages, then only the 13 law motions\' items, with their states', async () => {
