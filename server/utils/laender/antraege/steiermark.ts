@@ -342,7 +342,7 @@ async function jsonOf(fetch: AntragFetch, url: string, body?: unknown): Promise<
 }
 
 /** One period's motions that carry a draft law. */
-async function readPeriod(fetch: AntragFetch, period: StmkPeriod): Promise<LandAntrag[]> {
+async function readPeriod(fetch: AntragFetch, period: StmkPeriod, from: string): Promise<LandAntrag[]> {
   const rows = parseStmkAntragRows(await jsonOf(fetch, stmkSearchUrl(period), stmkAntragSearchBody(STMK_ANTRAG_TYPE)), period)
   // Only the current period's pending motions can be told open or reported from these (`stmkAntragStateOf`).
   const steps: StmkSteps | null = period.key
@@ -354,8 +354,13 @@ async function readPeriod(fetch: AntragFetch, period: StmkPeriod): Promise<LandA
   const known = new Set(rows.flatMap((r) => (r.fraction ? [r.fraction] : [])))
   const out: LandAntrag[] = []
   // One at a time: at PALLAST's pace a second request in flight only waits.
+  // The search answers newest first (`TS_SUBMIT`, reversed), so the first
+  // motion brought in before the span ends the read (19.12.2026): a span
+  // that touches a closed period's end no longer opens that period's every
+  // candidate, some 120 requests at PALLAST's pace for the XVIII.
   for (const row of rows.filter((r) => isStmkLawCandidate(r.title))) {
     const detail = parseStmkAntrag(await jsonOf(fetch, stmkDetailUrl(row.ref, period)), row, known)
+    if (detail.date && detail.date < from) break
     if (isLawMotionTitle(row.title) || detail.carriesLaw) out.push(stmkAntragOf(row, detail, steps, period))
   }
   return out
@@ -365,7 +370,7 @@ export const stmkAntragReader: LandAntragReader = {
   land: 'stmk',
   async read(fetch, span) {
     const out: LandAntrag[] = []
-    for (const period of stmkPeriodsOverlapping(span)) out.push(...(await readPeriod(fetch, period)))
+    for (const period of stmkPeriodsOverlapping(span)) out.push(...(await readPeriod(fetch, period, span.from)))
     return out
   },
   idOfRoute: (route, law) => stmkIdOfRoute(route, law),

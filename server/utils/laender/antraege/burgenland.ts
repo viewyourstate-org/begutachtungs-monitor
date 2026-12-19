@@ -85,7 +85,8 @@ export interface BgldFetchInit extends AntragFetchInit {
 }
 
 /** „22 - 2004" (GP XXII), „2100-0679" (GP XXIII). */
-const NUMBER_RE = /^(?:\d{2} - \d{4}|\d{4}-\d{4})$/
+// „22 - 992": the XXII. period's numbers below 1000 have three digits (19.12.2026, found by the measurement).
+const NUMBER_RE = /^(?:\d{2} - \d{1,4}|\d{4}-\d{4})$/
 
 /** The Vorlagenarten that hold motions of the Klubs and of deputies. */
 const MOTION_KINDS = /^(?:Klubvorlagen|selbständige Anträge von Ldt-Abgeordneten)$/
