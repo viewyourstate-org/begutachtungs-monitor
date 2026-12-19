@@ -37,7 +37,7 @@ import { type UpstreamPolicy, UpstreamHttpError, upstreamText } from '../../upst
 import { DERIVED_CACHE } from '../../cache/base'
 import { staleWithin } from '../../cache/stale'
 import { LIST_STALE_S, SETTLED_STALE_S, SETTLED_TTL_S, UPSTREAM_LIST_TTL_S } from '../../cache/ttl'
-import { withinBudget } from '../../http/budget'
+import { settleWithinBudget, withinBudget } from '../../http/budget'
 import { landSourceStateOf } from '../gate'
 import { fetchLgblIndex } from '../lgblIndex'
 import { isLawEntry, lgblParts, routeOf } from '../landLaws'
@@ -176,14 +176,6 @@ function readCached(land: LandCode, window: DateWindow): Promise<LandAntrag[]> {
   return to && to < todayIso() ? readEnded(land, window.from, to) : readRunning(land, window.from, to)
 }
 
-type Outcome<T> = { state: 'ok'; value: T } | { state: 'failed'; error: unknown } | { state: 'pending' }
-
-/** The read's outcome after at most `ms`, its error kept for its state; the read goes on behind it. */
-async function settle<T>(promise: Promise<T>, ms: number): Promise<Outcome<T>> {
-  const settled = promise.then((value): Outcome<T> => ({ state: 'ok', value }), (error: unknown): Outcome<T> => ({ state: 'failed', error }))
-  return (await withinBudget(settled, ms)) ?? { state: 'pending' }
-}
-
 /** The Land's laws in RIS as the join needs them; empty where the index could not be read (then nothing is joined). */
 async function joinLawsOf(land: LandCode): Promise<JoinLaw[]> {
   const index = await fetchLgblIndex(land).catch((err: unknown) => {
@@ -210,7 +202,7 @@ async function joinsOf(land: LandCode, reader: LandAntragReader, motions: readon
 async function readLand(land: LandCode, window: DateWindow): Promise<{ source: LandAntraegeSource; joins: Record<string, LandAntragJoin>; reason?: string }> {
   const reader = readers()[land]
   if (!reader) return { source: { land, state: 'notFollowed', items: [] }, joins: {} }
-  const read = await settle(readCached(land, window), ANTRAEGE_BUDGET_MS)
+  const read = await settleWithinBudget(readCached(land, window), ANTRAEGE_BUDGET_MS)
   if (read.state === 'pending') return { source: { land, state: 'unavailable', items: [] }, joins: {} }
   if (read.state === 'failed') {
     // A span the reader does not follow: „Nicht im Monitor", with its reason.
@@ -256,9 +248,9 @@ export async function readLandAntragPage(land: LandCode, id: string, fallback: D
   const reader = readers()[land]
   if (!reader) return null
   for (const window of pageSpans(land, fallback)) {
-    const read = await settle(readCached(land, window), PAGE_BUDGET_MS)
+    const read = await settleWithinBudget(readCached(land, window), PAGE_BUDGET_MS)
     if (read.state === 'failed' && read.error instanceof LandAntragNotFollowedError) continue
-    if (read.state !== 'ok') throw createError({ statusCode: 503, statusMessage: 'Anträge des Landtags gerade nicht abrufbar' })
+    if (read.state !== 'answered') throw createError({ statusCode: 503, statusMessage: 'Anträge des Landtags gerade nicht abrufbar' })
     const antrag = read.value.find((a) => a.id === id)
     if (!antrag) continue
     // Joined among all the span's motions: a key ties a law only to the one motion that carries it.

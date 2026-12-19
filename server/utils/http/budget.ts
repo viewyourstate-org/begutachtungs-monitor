@@ -54,8 +54,8 @@ export async function answerWithinBudget<T>(promise: Promise<T>, ms: number): Pr
   return (await withinBudget(promise.then((value) => ({ answered: true as const, value })), ms)) ?? { answered: false }
 }
 
-/** What `settleWithinBudget` saw: an answer, a rejection, or neither yet. */
-export type Settled<T> = { state: 'answered'; value: T } | { state: 'failed' } | { state: 'pending' }
+/** What `settleWithinBudget` saw: an answer, a rejection with its error, or neither yet. */
+export type Settled<T> = { state: 'answered'; value: T } | { state: 'failed'; error: unknown } | { state: 'pending' }
 
 /**
  * `answerWithinBudget` for a caller to whom „not yet" and „failed" are NOT
@@ -63,12 +63,15 @@ export type Settled<T> = { state: 'answered'; value: T } | { state: 'failed' } |
  * keeps an answer that waited for a station map still being built for
  * seconds, and one whose map failed for ten minutes
  * (`skippedLawsService.ts`). Both of the other helpers fold a rejection
- * into „no answer in time". The promise runs on and fills its cache.
+ * into „no answer in time". The promise runs on and fills its cache. A
+ * rejection keeps its error, for a caller that tells its kinds apart (the
+ * Landtag motions: „Nicht lesbar" or „Gerade nicht abrufbar",
+ * `antraegeService.ts`).
  */
 export async function settleWithinBudget<T>(promise: Promise<T>, ms: number): Promise<Settled<T>> {
   const settled = promise.then(
     (value): Settled<T> => ({ state: 'answered', value }),
-    (): Settled<T> => ({ state: 'failed' }),
+    (error: unknown): Settled<T> => ({ state: 'failed', error }),
   )
   return (await withinBudget(settled, ms)) ?? { state: 'pending' }
 }

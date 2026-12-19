@@ -57,6 +57,6 @@ describe('settleWithinBudget', () => {
 
   it('tells a promise still running from one that failed', async () => {
     await expect(settleWithinBudget(later('map', 5_000), 20)).resolves.toEqual({ state: 'pending' })
-    await expect(settleWithinBudget(Promise.reject(new Error('502')), 200)).resolves.toEqual({ state: 'failed' })
+    await expect(settleWithinBudget(Promise.reject(new Error('502')), 200)).resolves.toEqual({ state: 'failed', error: new Error('502') })
   })
 })
