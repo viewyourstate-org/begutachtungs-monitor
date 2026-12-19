@@ -4,7 +4,6 @@ import { describe, expect, it } from 'vitest'
 import type { AntragFetch, AntragFetchInit } from '../server/utils/laender/antraege/common'
 import {
   bgldAntragReader,
-  bgldIdOfReport,
   bgldItemUrl,
   bgldLawTitle,
   bgldAntragNextPage,
@@ -12,10 +11,10 @@ import {
   bgldViewUrl,
   parseBgldItem,
   parseBgldView,
-  type BgldFetchInit,
   type BgldRow,
 } from '../server/utils/laender/antraege/burgenland'
 import { LandEntryError, LandSourceError } from '../server/utils/laender/gate'
+import { joinMotionsToLaws, type JoinLaw } from '../server/utils/laender/antraege/join'
 
 /* Saved 19.12.2026, each fetched once through scripts/lib/http.ts or the session's client (harness/landtag-antraege-bgld). */
 const DIR = resolve(__dirname, 'fixtures/landtag-antraege/bgld')
@@ -39,7 +38,7 @@ function fixtureFetch(log: string[]): AntragFetch {
         return xxiii(1)
       }
       if (url === `${bgldViewUrl('VorlZahl_GPXXIII.xsp')}?SessionID=${sid}`) {
-        const form = (init as BgldFetchInit | undefined)?.form
+        const form = init?.form
         if (init?.method !== 'POST' || !form?.get('$$xspsubmitid')?.includes('pager1__Group__lnk__')) throw new Error(`no postback: ${url}`)
         shown++
         return xxiii(shown)
@@ -73,8 +72,8 @@ describe('Burgenland\'s Landtag motions (19.12.2026)', () => {
     expect(sid).toMatch(/^[0-9A-F]{40}$/)
     const next = bgldAntragNextPage(xxii(1), bgldViewUrl('VorlZahl_GPXXII.xsp'), sid!)
     expect(next?.url).toBe(`${bgldViewUrl('VorlZahl_GPXXII.xsp')}?SessionID=${sid}`)
-    expect(next?.init.form.get('$$xspsubmitid')).toBe('view:_id1:viewPanel1:pager1__Group__lnk__1')
-    expect(next?.init.form.get('$$viewid')).toBeTruthy()
+    expect(next?.init.form?.get('$$xspsubmitid')).toBe('view:_id1:viewPanel1:pager1__Group__lnk__1')
+    expect(next?.init.form?.get('$$viewid')).toBeTruthy()
     expect(bgldAntragNextPage(xxiii(14), bgldViewUrl('VorlZahl_GPXXIII.xsp'), sid!)).toBeNull()
   })
 
@@ -187,7 +186,7 @@ describe('Burgenland\'s Landtag motions (19.12.2026)', () => {
     for (const word of ['Landtagsabgeordnete', 'Kolleginnen', 'Fürst', 'Paul-Kientzl', 'Molnár']) expect(all).not.toContain(word)
   })
 
-  it('names no motion for a RIS route under the present contract; the report\'s Beilage would tie 7 of 9', () => {
+  it('names no motion by RIS\'s own number; the report\'s Beilage ties 7 of 9 through the join keys', () => {
     expect(bgldAntragReader.idOfRoute({ kind: 'antrag', number: '2755', url: null }, { decidedAt: '2024-12-12', date: '2024-12-19' })).toBeNull()
     const items = LAW_NUMBERS.map((n) => parseBgldItem(item(n), XXIII_ROWS.find((r) => r.number === n)!, 'XXIII'))
     // RIS LgblAuth, 19.12.2026: Gesetzgebungsperiode, Initiativantrag, Ausschussbericht.
@@ -204,7 +203,16 @@ describe('Burgenland\'s Landtag motions (19.12.2026)', () => {
       ['78/2025', '0334', '0363', '2100-0270'],
       ['53/2025', '0109', '0183', '2100-0109'],
     ]
-    for (const [, , ab, id] of ris) expect(bgldIdOfReport(items, 'XXIII.', ab)).toBe(id)
-    expect(bgldIdOfReport(items, 'XXII.', '0746')).toBeNull()
+    const law = ([lgbl, ia, ab]: (typeof ris)[number], period = 'XXIII.'): JoinLaw => {
+      const [number, year] = lgbl.split('/').map(Number) as [number, number]
+      return { year, number, route: { kind: 'antrag', number: ia, url: null, report: ab, period }, decidedAt: null, date: `${year}-01-01` }
+    }
+    const joins = joinMotionsToLaws(bgldAntragReader, items.map((i) => i.antrag), ris.map((r) => law(r)), null)
+    for (const r of ris) {
+      const tied = Object.entries(joins).find(([, j]) => `${j.law.number}/${j.law.year}` === r[0])?.[0] ?? null
+      expect(tied).toBe(r[3] === null ? null : r[3].replace(/\s+/g, '').toLowerCase())
+    }
+    // The same report number in another period ties nothing.
+    expect(joinMotionsToLaws(bgldAntragReader, items.map((i) => i.antrag), [law(ris[0]!, 'XXII.')], null)).toEqual({})
   })
 })

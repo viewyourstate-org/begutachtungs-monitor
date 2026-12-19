@@ -28,7 +28,7 @@ import { ALL_ARTS, type ArtView, draftCountLabel, viewAdmitsLandLaw } from '../a
 import { landAntraegeShownIn, landAntraegeWanted, landAntragOhneGapDe, landAntragStandsIn, landLawFacetsOf } from '../app/utils/landAntraege'
 import { viewOfLandAntrag, viewOfLandLaw } from '../app/utils/entryView'
 import { joinMotionsToLaws, type JoinLaw } from '../server/utils/laender/antraege/join'
-import { LAND_ANTRAG_READERS, LAND_ANTRAEGE_NOT_FOLLOWED } from '../server/utils/laender/antraege/index'
+import { LAND_ANTRAG_READERS } from '../server/utils/laender/antraege/index'
 import type { LandAntragReader } from '../server/utils/laender/antraege/common'
 
 const motion = (id: string, over: Partial<LandAntrag> = {}): LandAntrag => ({
@@ -238,7 +238,7 @@ describe('the endpoint and the page', () => {
 describe('the registry', () => {
   it('reads only the Länder that are followed, and every Land is followed or not, with its reason', () => {
     for (const land of Object.keys(LAND_ANTRAG_READERS)) expect(LAND_ANTRAEGE_FOLLOWED).toContain(land)
-    const notFollowed = Object.keys(LAND_ANTRAEGE_NOT_FOLLOWED)
+    const notFollowed = Object.keys(LAND_ANTRAEGE_NOT_FOLLOWED_DE)
     expect(notFollowed.sort()).toEqual(['ktn', 't'])
     expect(LAND_ANTRAEGE_FOLLOWED.filter((l) => notFollowed.includes(l))).toEqual([])
     expect([...LAND_ANTRAEGE_FOLLOWED, ...notFollowed].sort()).toEqual([...LAND_CODES].sort())

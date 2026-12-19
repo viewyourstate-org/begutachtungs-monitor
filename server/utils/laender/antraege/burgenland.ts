@@ -31,9 +31,8 @@
  * (as Burgenland's drafts, `../burgenland.ts`). The session rides in the
  * URL, `?SessionID=` as the page names it for a client without cookies
  * (measured 19.12.2026: a postback without the cookie turned GP XXII to
- * page 2), so the fetch keeps no cookie. It must send the form
- * form-encoded: `BgldFetchInit.form`, which `AntragFetchInit` does not
- * carry yet.
+ * page 2), so the fetch keeps no cookie. It sends the form form-encoded
+ * (`AntragFetchInit.form`).
  *
  * COST OF A COLD READ (19.12.2026): GP XXIII 14 pages and 13 items, GP XXII
  * about 38 pages (2.033 Zahlen at 30 rows for some 57 of them) and its law
@@ -45,11 +44,12 @@
  * motion's Beilage („Initiativantrag: 2755"), which the register shows
  * nowhere but inside the Ausschussbericht's PDF. What both name is the
  * Ausschussbericht's Beilage: RIS „Ausschussbericht: 2770", the item „ab
- * 2770 (zahl 22 - 2004).pdf" (`BgldItem.report`). The contract hands
- * `idOfRoute` neither that number nor the read motions, so it answers null
- * until it does; measured with that number on GP XXIII, 7 of 9 laws RIS
- * routes to a motion tie to one, the other two are a Regierungsvorlage RIS
- * calls an Antrag and a report number that differs.
+ * 2770 (zahl 22 - 2004).pdf" (`BgldItem.report`). So `idOfRoute`
+ * answers null and the join goes by that number: the motion carries it as
+ * a key (`LandAntrag.joinKeys`), the route names it (`routeKeys`).
+ * Measured on GP XXIII, 7 of 9 laws RIS routes to a motion tie to one; the
+ * other two are a Regierungsvorlage RIS calls an Antrag and a report number
+ * that differs.
  *
  * THE GATE: a view must carry its heading and its three columns, an item
  * its „BGLD Timeline" and „Vorlage <Zahl>"; a motion's row without Zahl or
@@ -77,12 +77,6 @@ export const BGLD_PERIODS: readonly { name: string; view: string; from: string; 
   { name: 'XXII', view: 'VorlZahl_GPXXII.xsp', from: '2020-01-26', to: '2025-03-31' },
   { name: 'XXIII', view: 'VorlZahl_GPXXIII.xsp', from: '2025-01-19', to: null },
 ]
-
-/** A page turn sends the form form-encoded; the server's fetch must honour `form` (a gap in `AntragFetchInit`). */
-export interface BgldFetchInit extends AntragFetchInit {
-  method: 'POST'
-  form: URLSearchParams
-}
 
 /** „22 - 2004" (GP XXII), „2100-0679" (GP XXIII). */
 // „22 - 992": the XXII. period's numbers below 1000 have three digits (19.12.2026, found by the measurement).
@@ -151,7 +145,7 @@ export function bgldSessionId(html: string): string | null {
  * pager's numbered link to the page after the current one, sent with the
  * form's hidden fields, to the form's action with the session in the URL.
  */
-export function bgldAntragNextPage(html: string, pageUrl: string, sessionId: string): { url: string; init: BgldFetchInit } | null {
+export function bgldAntragNextPage(html: string, pageUrl: string, sessionId: string): { url: string; init: AntragFetchInit } | null {
   const current = Number(/class="[^"]*xspCurrentItem[^"]*">(\d+)</.exec(html)?.[1] ?? 0)
   const next = [...html.matchAll(/<a\b[^>]*\sid="([^"]*pager1__Group__lnk__\d+)"[^>]*>/g)].find((m) => attr(m[0], 'title') === `Zu Seite ${current + 1}`)
   if (!current || !next) return null
@@ -392,15 +386,4 @@ export const bgldAntragReader: LandAntragReader = {
   routeKeys(route: LandLawRoute) {
     return route.report && route.period ? [joinKeyOf('report', route.period, route.report)] : []
   },
-}
-
-/**
- * The join the contract does not offer yet: RIS's Ausschussbericht number
- * and the Landtag period it names („XXII.") → the motion whose item names
- * that report, from the items read. Null where none or more than one does.
- */
-export function bgldIdOfReport(items: readonly BgldItem[], period: string, report: string): string | null {
-  const p = period.replace(/\.?\s*(?:GP)?$/, '')
-  const hits = items.filter((i) => i.report === report && i.antrag.period === `${p}. GP`)
-  return hits.length === 1 ? hits[0]!.antrag.id : null
 }
