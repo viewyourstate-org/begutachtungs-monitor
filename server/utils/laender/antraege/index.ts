@@ -15,9 +15,24 @@
 import type { LandCode } from '#shared/types'
 import { LAND_ANTRAEGE_NOT_FOLLOWED_DE } from '#shared/utils/landAntraege'
 import type { LandAntragReader } from './common'
+import { bgldAntragReader } from './burgenland'
+import { noeAntragReader } from './niederoesterreich'
+import { ooeAntragReader } from './oberoesterreich'
+import { sbgAntragReader } from './salzburg'
+import { stmkAntragReader } from './steiermark'
+import { vbgAntragReader } from './vorarlberg'
+import { wAntragReader } from './wien'
 
 /** The readers. Each is added here with its fixture and tests (plan, section 0, „Je Land mit Leser"). */
-export const LAND_ANTRAG_READERS: Partial<Record<LandCode, LandAntragReader>> = {}
+export const LAND_ANTRAG_READERS: Partial<Record<LandCode, LandAntragReader>> = {
+  bgld: bgldAntragReader,
+  noe: noeAntragReader,
+  ooe: ooeAntragReader,
+  sbg: sbgAntragReader,
+  stmk: stmkAntragReader,
+  vbg: vbgAntragReader,
+  w: wAntragReader,
+}
 
 /**
  * The Länder whose motions the monitor does not follow, with the reason
