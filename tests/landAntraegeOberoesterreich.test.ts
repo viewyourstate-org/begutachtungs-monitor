@@ -129,6 +129,16 @@ describe('Oberösterreich: a motion\'s page and its state', () => {
     expect(state('verfahren-601-2023')).toEqual({ state: 'rejected', stateLabel: 'Gesetzesantrag im Ausschuss abgelehnt', stateDate: '2023-09-21', lgbl: null })
     expect(state('verfahren-690-2023')).toMatchObject({ state: 'rejected', stateDate: '2023-11-22' })
   })
+  it('takes a Zusatzantrag\'s outcome for its own, never the motion\'s', () => {
+    // 1225/2025's record up to „Antrag angenommen", and a Zusatzantrag turned down after it.
+    const steps = parseOoeDetail(fixture('verfahren-1225-2025'))!.procedure
+    const passed = steps.findIndex((s) => /^Antrag angenommen\b/.test(s.label))
+    expect(passed).toBeGreaterThan(0)
+    const record = [...steps.slice(0, passed + 1), { label: 'Zusatzantrag abgelehnt', date: steps[passed]!.date, url: null }]
+    expect(ooeRecordState(record)).toMatchObject({ state: 'decided', stateLabel: steps[passed]!.label })
+    const amended = [...steps.slice(0, passed), { label: 'Abänderungsantrag zurückgezogen', date: steps[passed]!.date, url: null }, steps[passed]!]
+    expect(ooeRecordState(amended).state).toBe('decided')
+  })
   it('says what it does not know instead of guessing', () => {
     const step = (label: string, date = '2026-01-01') => ({ label, date, url: null })
     expect(ooeRecordState([step('Einlangen Initiativantrag Beilage 1/2026'), step('Zuweisung an Verfassungsausschuss')]).state).toBe('open')

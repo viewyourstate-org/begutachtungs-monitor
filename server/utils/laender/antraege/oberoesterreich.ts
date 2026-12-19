@@ -287,8 +287,14 @@ export function ooeOutcomeState(outcome: string): OoeAntragState {
   return { state, stateLabel: outcome, stateDate }
 }
 
-/** How far each step of the record carries a motion; `neutral` keeps what came before. */
+/**
+ * How far each step of the record carries a motion; `neutral` keeps what
+ * came before. The neutral steps are asked first: an Abänderungs- or
+ * Zusatzantrag has an outcome of its own („Zusatzantrag abgelehnt"), which
+ * is not the motion's.
+ */
 const STEP_STATES: [RegExp, LandAntragState | 'neutral'][] = [
+  [/^(?:Eingang in der|Auf Tagesordnung|Verhandlungsgegenstand|Einsetzung eines Unterausschusses|Abänderungsantrag|Zusatzantrag)\b/, 'neutral'],
   [/Kundmachung im Landesgesetzblatt/, 'promulgated'],
   [/^Antrag angenommen\b/, 'decided'],
   [/\babgelehnt\b/, 'rejected'],
@@ -296,7 +302,6 @@ const STEP_STATES: [RegExp, LandAntragState | 'neutral'][] = [
   [/\bmiterledigt\b/, 'ended'],
   [/^Ausschussbericht\b/, 'committee'],
   [/^(?:Einlangen Initiativantrag|Zuweisung an)\b/, 'open'],
-  [/^(?:Eingang in der|Auf Tagesordnung|Verhandlungsgegenstand|Einsetzung eines Unterausschusses|Abänderungsantrag|Zusatzantrag)\b/, 'neutral'],
 ]
 
 const RANK: Record<LandAntragState, number> = { unknown: 0, open: 1, committee: 2, decided: 3, rejected: 3, withdrawn: 3, ended: 3, promulgated: 4 }
