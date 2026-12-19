@@ -825,7 +825,12 @@ export interface LandLawDetail {
 export type LandAntragState =
   /** Brought in, not yet assigned or assigned and not yet reported. */
   | 'open'
-  /** The committee reported; the plenary has not decided. */
+  /**
+   * The committee reported, and no decision of the plenary was read: it
+   * may be pending or taken (Salzburg's and Oberösterreich's lists prove
+   * the report only). Never „noch im Ausschuss" on the page: the row says
+   * the report with its day, the weakest state the evidence carries.
+   */
   | 'committee'
   /** The plenary passed it; no Landesgesetzblatt known yet. */
   | 'decided'
