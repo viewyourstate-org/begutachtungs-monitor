@@ -58,6 +58,8 @@ export interface HttpOptions {
   method?: 'GET' | 'POST'
   /** JSON-encoded, and it sets the Content-Type. */
   body?: unknown
+  /** Sent form-encoded instead of `body` (a Domino pager's postback, `corpus/landAntragFuellung`). */
+  form?: URLSearchParams
   accept?: string
   /**
    * The error thrown once every attempt failed, for a caller that says what
@@ -78,6 +80,7 @@ function policyOf(opts: HttpOptions, accept?: string): UpstreamPolicy {
     retryOnHttpError: opts.retryOnHttpError,
     method: opts.method,
     body: opts.body,
+    form: opts.form,
     accept: opts.accept ?? accept,
     userAgent: scriptUserAgent(opts.script),
     // No ceiling: the server's `DEFAULT_MAX_BYTES` guards a 384 MB process,
