@@ -1,0 +1,85 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN">
+<html>
+<head>
+<meta name="robots" content="noindex">
+
+<script language="JavaScript" type="text/javascript">
+<!-- 
+function zuruck(){	urlQuery = document.forms[0].Query_String.value;	servername = document.forms[0].host.value;	dbpath = document.forms[0].dbname.value.split('; ')[1].replace('\\','/');	url4Zuruck = 'https://' + servername + '/' + dbpath + '/alldocs?' + urlQuery;	//alert(url4Zuruck);	this.location.href = url4Zuruck;}//Clicking Title in alldocs View:function getRow(element){	var rowStart = element.parentNode.parentNode.rowIndex; //First row is "1"!	var col = element.parentNode.cellIndex; //Hidden column with unids	//var unid = $("#tab").find("tr:eq(" + row + ")").find("td:eq(" + col + ")").text();	var col_Array = [];	col_Array = $('#tab td:nth-child(' + col +')').map(function(){       	return $(this).text();  	})  	  	//col_Array is NOT an array!  	  	var convertedArray = [];  	//First row has rowIndex "0"!	for(i=0; i<col_Array.length; i++){		convertedArray.push(col_Array[i]);		//console.log("col_Array(" + i  + ") = " + col_Array[i]);	}	localStorage.setItem('unids', JSON.stringify(convertedArray));		//console.log("rowStart = " + rowStart);	setCookie('rowStart', rowStart);	//console.log("rowNavigate = " + "-1");	setCookie('rowNavigate', -1, 0, "/");}function setCookie(name, value, expires, path, domain, secure){    document.cookie= name + "=" + escape(value) +        ((expires) ? "; expires=" + expires.toGMTString() : "") +        ((path) ? "; path=" + path : "") +        ((domain) ? "; domain=" + domain : "") +        ((secure) ? "; secure" : "");}
+// -->
+</script>
+
+<script language="JavaScript" type="text/javascript">
+<!-- 
+document._domino_target = "_self";
+function _doClick(v, o, t, h) {
+  var form = document._DominoForm;
+  if (form.onsubmit) {
+     var retVal = form.onsubmit();
+     if (typeof retVal == "boolean" && retVal == false)
+       return false;
+  }
+  var target = document._domino_target;
+  if (o.href != null) {
+    if (o.target != null)
+       target = o.target;
+  } else {
+    if (t != null)
+      target = t;
+  }
+  form.target = target;
+  form.__Click.value = v;
+  if (h != null)
+    form.action += h;
+  form.submit();
+  return false;
+}
+// -->
+</script>
+</head>
+<body text="#000000" bgcolor="#FFFFFF" onload="//!!! - Uncaught TypeError: document.body.all is undefined- !!! 2021-10-05:/*var tableElements = document.body.all.tags(&quot;table&quot;);var table = tableElements[tableElements.length-1];var headlength=rowlength=&quot;&quot;;heads = table.getElementsByTagName(&quot;th&quot;) ;headlength=heads.length;	// If the view is categorized , use this line, else comment it//headlength=headlength-1;		for( i = 0; i &lt;headlength; i++)  heads[i].bgColor = '#D2D2D2';       rows = table.getElementsByTagName(&quot;tr&quot;) ;for( i = 0; i &lt; rows.length; i++){if(i % 2){// If the view is not categorized , use this line		celllength=rows[i].cells.length;	// If the view is categorized , use this line			//celllength=rows[i].cells.length-1;		 	for (var c = 0; c &lt; celllength; c++)  rows[i].cells[c].bgColor = '#F4F4F4';}       elserows[i].bgColor='';}*/">
+
+<form method="post" action="/VLR/vlr_gov.nsf/alldocs_byDateDSC?SearchView&amp;Start=1&amp;Count=100&amp;Query=FIELD%20fd_TypeOfDocumentTX%20Contains%20%22Selbstst%C3%A4ndiger%20Antrag%22%20AND%20FIELD%20fd_YearNU%20%3D%201948&amp;SearchMax=0&amp;SearchWV=FALSE&amp;SearchOrder=4&amp;Seq=1&amp;SearchFuzzy=FALSE" name="_DominoForm">
+<input type="hidden" name="__Click" value="0"><meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css">
+<script src="https://ajax.googleapis.com/ajax/libs/jquery/3.5.1/jquery.min.js"></script>
+<style type="text/css">
+	.regfont {font-family: Arial, Helvetica, sans-serif;font-size: 10pt;font-style: normal;}
+	.regfontc {font-family: Arial, Helvetica, sans-serif;font-size: 8.5pt;font-style: normal;color: #FF0000}
+	hr {color: #3399CCFF0000;}
+	.rfont{font-family:Arial;font-size:9pt;}
+	.rowf{font-family:Arial;font-size:9pt;}
+	a:link      { color:#000000;text-decoration:none;}
+	a:visited { color:#000000;text-decoration:none;}
+	a:hover  { color:blue;text-decoration:none;}
+	a:active  { color:#000000;text-decoration:none;}
+</style>
+<body leftmargin="0" topmargin="0" marginwidth="0" marginheight="0">
+<table width="98%" border="0" cellspacing="0" cellpadding="0" >
+  <tr bgcolor="white"><td><span class=regfont><font color="grey" size="1"><b>Query</b> :     FIELD fd_TypeOfDocumentTX Contains "Selbstständiger Antrag" AND FIELD fd_YearNU = 1948 </font></span></td></tr>
+</table><br><table width="90%" border="0" cellspacing="0" cellpadding="0">
+	<tr><td width=16><i class='fa fa-search' style='font-size:20px;padding-right:4px;padding-left:10px;''></i><a style='font-size:8pt;text-decoration:underline;' href='https://suche.vorarlberg.at/VLR/vlr_gov.nsf' target='_top' onclick='location.reload();'><b>Suche</b></a></td></tr>
+	<tr><td align="right" class=regfont><b>Insgesamt gefunden: </b>0  Dokumente  
+<map name="n45BA.$Body.0.C1E">
+<area shape="rect" coords="0,0,18,12" id="DefaultHotspot9_1_1_1" href="" onclick="return _doClick('C125709E003156D9.085413255c039d14c1257ca1003cb69c/$Body/0.C94', this, null)" alt=""></map>
+<img src="/VLR/vlr_gov.nsf/085413255c039d14c1257ca1003cb69c/$Body/0.B62?OpenElement&amp;FieldElemFormat=gif" width="18" height="12" usemap="#n45BA.$Body.0.C1E" border="0"><font size="2" face="Arial"> </font><font size="2" color="#FF0000" face="Arial">1</font><font size="2" face="Arial"> </font>bis <font size="2" color="#FF0000" face="Arial">0</font><font size="2" face="Arial"> </font>
+<map name="n45BA.$Body.0.1110">
+<area shape="rect" coords="0,0,17,12" id="DefaultHotspot10_1_1_1" href="" onclick="return _doClick('C125709E003156D9.085413255c039d14c1257ca1003cb69c/$Body/0.1186', this, null)" alt=""></map>
+<img src="/VLR/vlr_gov.nsf/085413255c039d14c1257ca1003cb69c/$Body/0.1056?OpenElement&amp;FieldElemFormat=gif" width="17" height="12" usemap="#n45BA.$Body.0.1110" border="0"></td></tr></table>
+<table width="90%" border="0" cellpadding="2" cellspacing="2" class="rfont">
+
+<div align=center><b><span class=regfontc>Keine Dokumente gefunden</span></b></div>
+
+<p><font size="2">
+<input name="Query_String" value="SearchView&amp;SearchMax=0&amp;Count=100&amp;Start=1&amp;SearchWV=FALSE&amp;SearchFuzzy=FALSE&amp;SearchOrder=4&amp;Query=FIELD%20fd_TypeOfDocumentTX%20Contains%20%22Selbstst%C3%A4ndiger%20Antrag%22%20AND%20FIELD%20fd_YearNU%20=%201948" style="display:none"></font><font size="2">
+<input name="host" value="suche.vorarlberg.at" style="display:none"></font><font size="2">
+<input name="dbname" value="; VLR/vlr_gov.nsf" style="display:none"></font><font size="2">
+<input name="Query" value="FIELD fd_TypeOfDocumentTX Contains &quot;Selbstständiger Antrag&quot; AND FIELD fd_YearNU = 1948" style="display:none"></font><font size="2">
+<input name="SearchOrder" value="4" style="display:none"></font><font size="2">
+<input name="Start" value="1" style="display:none"></font><font size="2">
+<input name="SearchWV" value="0" style="display:none"></font><font size="2">
+<input name="Hits" value="0" style="display:none"></font><font size="2">
+<input name="Count" value="100" style="display:none"></font><font size="2">
+<input name="SearchFuzzy" value="0" style="display:none"></font></form>
+</body>
+</html>
