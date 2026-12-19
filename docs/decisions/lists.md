@@ -839,13 +839,19 @@ filters and spans, the homepage and the site search. What an entry holds, and th
   - **What is missing is said, each Land once** (`landAntraegeGapNotesDe`):
     Kärnten („Nicht im Monitor", its lists hold no motion with a draft
     law, read 18.12.2026) and Tirol (its Landtag lets no program read the
-    Landtagsevidenz, 15.12.2026), each with its reason; a span a reader
-    does not follow with the reader's own words
-    (`LandAntragNotFollowedError`); a Land of `LAND_ANTRAEGE_FOLLOWED`
-    whose reader is not in yet; a register that did not answer within the
-    list's eight seconds or at all („Gerade nicht abrufbar", the read goes
-    on and fills the cache) or answered and could not be read („Nicht
-    lesbar"). Only where motion rows can stand.
+    Landtagsevidenz, 15.12.2026), each with its reason; a span before the
+    first Landtag period a reader follows (its `floor`), and Burgenland's
+    motions before the day its register shows them in the page form the
+    reader reads, both „Nicht im Monitor" with the day; a Land of
+    `LAND_ANTRAEGE_FOLLOWED` whose reader is not in yet; a register still
+    being read past the list's eight seconds („… werden noch geladen",
+    state `pending`; the list asks again as for the Länder's laws, and
+    after the last try says it as a failure), one that did not answer
+    („Gerade nicht abrufbar") or answered and could not be read („Nicht
+    lesbar"); RIS's index of Landesgesetzblätter not read („Gerade nicht
+    abrufbar: welche Initiativanträge … Gesetz wurden"), never a silent
+    empty join (branch review, 19.12.2026). Only where motion rows can
+    stand.
   - `tests/fullSet.test.ts` holds the Länder too: every view's rows are a
     subset of the default view's, and no item has two rows.
 

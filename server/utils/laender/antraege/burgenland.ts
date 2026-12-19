@@ -278,7 +278,9 @@ export function bgldState(steps: readonly BgldStep[]): { state: LandAntragState;
     const report = [...steps].reverse().find((s) => /^Zuweisung an Landtag\b/.test(s.title))
     return report ? at('committee', report.title, report.date) : at('open')
   }
-  if (/^(?:Einbringung|Zuweisung an Ausschuss|Behandlung im Ausschuss|Vertagungsgrund)\b/.test(last.title)) return at('open')
+  // The reason after „Vertagungsgrund:" is the committee's free text: only the step's word passes (review, 19.12.2026).
+  if (/^Vertagungsgrund\b/.test(last.title)) return at('open', 'Im Ausschuss vertagt')
+  if (/^(?:Einbringung|Zuweisung an Ausschuss|Behandlung im Ausschuss)\b/.test(last.title)) return at('open')
   return at('unknown')
 }
 

@@ -9,7 +9,7 @@ import { draftStationLabel } from '#shared/utils/draftStations'
 import { moversNoteDe } from '#shared/utils/clubs'
 import { citeLineDe } from '#shared/utils/citations'
 import { formatDateDe } from '#shared/utils/format'
-import { LAND_ANTRAG_NO_KLUB_DE } from '~/utils/landAntraege'
+import { LAND_ANTRAG_JOINS_UNREAD_DE, LAND_ANTRAG_NO_KLUB_DE } from '~/utils/landAntraege'
 import { risSource } from '#shared/utils/provenance'
 
 /**
@@ -60,6 +60,9 @@ const state = computed(() => (antrag.value ? landAntragStateDe(antrag.value, dat
 const joinedLaw = computed(() => data.value?.join?.law ?? null)
 const lgbl = computed(() => joinedLaw.value ?? antrag.value?.lgbl ?? null)
 const credits = computed(() => (joinedLaw.value ? [risSource('Landesgesetzblatt')] : []))
+/* The tie is the monitor's where RIS names the motion or its report; the register's where it names the Landesgesetzblatt itself. */
+const tieBy = computed(() => data.value?.join?.by ?? null)
+const ownTie = computed(() => tieBy.value === 'route' || tieBy.value === 'key')
 const movers = computed(() => moversNoteDe(antrag.value?.clubs ?? []))
 const identity = computed(() => (antrag.value ? `${LAND_ANTRAG_DE.one} ${antrag.value.number}` : LAND_ANTRAG_DE.one))
 
@@ -90,7 +93,10 @@ const facts = computed<Fact[]>(() => {
     { key: 'klubs', title: 'Klubs', text: a.clubs?.length ? a.clubs.join(', ') : LAND_ANTRAG_NO_KLUB_DE },
     { key: 'ausschuss', title: 'Ausschuss', text: a.committee ?? 'Das Register nennt keinen Ausschuss.' },
     { key: 'stand', title: 'Stand', text: stand },
-    ...(lgbl.value ? [{ key: 'lgbl', title: draftStationLabel('bgbl', 'land') }] : []),
+    ...(lgbl.value
+      ? [{ key: 'lgbl', title: draftStationLabel('bgbl', 'land') }]
+      // RIS's index did not answer: whether the motion became a law is not known just now (`joinsUnread`).
+      : data.value?.joinsUnread ? [{ key: 'lgbl', title: draftStationLabel('bgbl', 'land'), text: LAND_ANTRAG_JOINS_UNREAD_DE }] : []),
   ]
 })
 
@@ -147,9 +153,12 @@ useSeoMeta({
               <template v-else>{{ lgblCitationDe(lgbl) }}</template>
             </template>
           </FactList>
-          <SectionCredits :sources="credits" :marked="false">
+          <SectionCredits :sources="credits" :marked="false" :own="ownTie ? 'Zuordnung' : undefined">
             <span>Quelle: Landtag {{ landName }}</span>
             <ExternalLink :href="detail.antrag.url" class="link-muted">Antrag im Register des Landtags</ExternalLink>
+            <template #method>
+              <MethodLandAntrag :by="tieBy" />
+            </template>
           </SectionCredits>
         </div>
       </DetailSection>

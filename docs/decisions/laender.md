@@ -214,6 +214,49 @@ What an entry holds, and the other areas: `docs/decisions.md`.
   Tirol list „Regierungsvorlage, Erläuterungen" in the draft's record. An
   answer that rests on a failed read of the draft's PDF is served and not
   kept (`onlyComplete`), as the Bund's is.
+- **A Landtag's motions are read once per Landtag period, and every
+  window cuts from those reads** (branch review, 19.12.2026;
+  `server/utils/laender/antraege/antraegeService.ts`, `outcome.ts`). Until
+  then each span asked was a cache key of its own, held 30 minutes, and
+  each refresh read every period it touched with every motion page: 70 to
+  95 requests per Land per half hour (Vorarlberg 72 on 19.12.2026, 50 of
+  them for motions before the span). Now a reader reads one period
+  (`AntragPeriod` from `LAND_PERIODS`) and the service keeps it per Land
+  and period: the running period fresh three hours, then stale up to six
+  while it refreshes (motions move at the pace of the Landtag's sittings);
+  a closed period a week, stale to two. A read that fails is held 30
+  minutes per Land and period and asks nothing meanwhile; a 403 keeps the
+  pacer's own two hours. Each reader names the first period it follows
+  (`floor`: Burgenland XXII, Niederösterreich XX, Oberösterreich XXIX,
+  Salzburg 16, Steiermark XVII, Vorarlberg 31, Wien 21); a window before
+  it asks nothing and says „Nicht im Monitor" with that period's first
+  day. Burgenland's XXII is read down to the first item on the register's
+  old page form, a stub that sends a browser on (22 - 859 of 2021), and
+  the answer says from which day the period is whole. A read past the
+  list's eight seconds is `pending`, not `unavailable`: the list asks
+  again. Where RIS's index of Landesgesetzblätter does not answer, the
+  answer says so and joins nothing, never silently; where the drafts'
+  join misses its three seconds, the motions tied to a law stay out of
+  that answer rather than stand beside the draft's row. The list and a
+  motion's page join over the same whole period. A motion's page reads
+  only the periods its id names (Wien's names none, so both of its
+  followed periods) and answers 404 where none holds it, 503 while a read
+  is on its way or did not answer, 502 („nicht lesbar") where a register
+  answered and could not be read. A new Landtag period is read only once
+  it stands in `LAND_PERIODS`; until then its motions are missing, said
+  by nothing (`watch.md`).
+- **A motion's state passes only in the forms read** (branch review,
+  19.12.2026), as a Landtag's vote does (next entries): Burgenland's
+  Beschluss as a vote word, with Klubs only from `BGLD_KLUBS`, else
+  „Beschluss" alone; its committee report dated by „Zuweisung an
+  Landtag", not by the plenary's later step; an adjournment as „Im
+  Ausschuss vertagt", never the committee's reason. Niederösterreich's
+  „Behandlung im Ausschuss" is open, no report. Oberösterreich's
+  Abänderungs- and Zusatzantrag steps set no outcome of the motion. Wien's
+  Erledigung passes only as a vote word, and a motion of a closed period
+  without one is `unknown` with the register's last word, never „erledigt"
+  at the period's end; Wien reads the next period's Gesetzesentwürfe for a
+  period it reads, where a motion's outcome can stand.
 - **Landtag motions name the party only where the committee report does;**
   the members who move them are not named: a motion is a group's act
   (§12.61; since 08.12.2026 the rule for every Landtag document is `legal.md`,

@@ -212,7 +212,7 @@ describe('Burgenland\'s Landtag motions (19.12.2026)', () => {
     expect(by('2100-0247')).toMatchObject({ state: 'rejected', stateLabel: 'abgelehnt', stateDate: '2025-10-16', clubs: ['FPÖ'], committee: 'Rechtsausschuss', decidedTextUrl: null })
     expect(by('2100-0530')).toMatchObject({
       state: 'open',
-      stateLabel: 'Vertagungsgrund: die nächsten Verfassungsverhandlungen abwarten',
+      stateLabel: 'Im Ausschuss vertagt',
       stateDate: '2026-09-09',
       clubs: ['ÖVP'],
       title: 'Landesverfassungsgesetz, mit dem das Landes-Verfassungsgesetz über die Verfassung des Burgenlandes geändert wird',

@@ -12,6 +12,9 @@ import { gapDe } from '#shared/utils/gaps'
 import { LAND_ANTRAG_DE, landAntragStationOf } from '#shared/utils/landAntraege'
 import { type ArtView, FACETS_DE, isLawNorm } from './draftFilters'
 
+/** A motion page's row „Landesgesetzblatt" while RIS's index did not answer (`LandAntragDetail.joinsUnread`). */
+export const LAND_ANTRAG_JOINS_UNREAD_DE = gapDe('unavailable', 'ob und zu welchem Landesgesetz der Antrag wurde.')
+
 /**
  * A motion page's row „Klubs" where the register names deputies and no Klub
  * (Niederösterreich and Oberösterreich always, others at times): the row says

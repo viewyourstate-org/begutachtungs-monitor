@@ -439,7 +439,7 @@ export function useDraftList(filters: DraftFilters, sources: {
   const { data: landLawsData, error: landLawsError, refresh: refreshLandLaws } = landLawsFetch
   const { data: antraegeData, error: antraegeError } = antraegeFetch
   const { data: treatiesData, error: treatiesError } = treatiesFetch
-  const { data: landAntraegeData, error: landAntraegeError } = landAntraegeFetch
+  const { data: landAntraegeData, error: landAntraegeError, refresh: refreshLandAntraege } = landAntraegeFetch
 
   /**
    * `gap: 'pending'`: after a cold start the station maps are still being
@@ -497,6 +497,22 @@ export function useDraftList(filters: DraftFilters, sources: {
   })
   watch(laenderSpan, () => { landLawsRetries = 0 })
   onUnmounted(() => clearTimeout(landLawsTimer))
+
+  /* A Landtag's register read past the server's budget answers `pending`
+     and goes on filling the cache (review, 19.12.2026): asked again a
+     bounded number of times, as the Länder's laws are, while the list says
+     the motions are still being loaded. A failure (`unavailable`) is not
+     asked again. */
+  const landAntraegeRetries = ref(0)
+  let landAntraegeTimer: ReturnType<typeof setTimeout> | undefined
+  watch(landAntraegeData, (answer) => {
+    clearTimeout(landAntraegeTimer)
+    if (!answer?.sources.some((s) => s.state === 'pending') || landAntraegeRetries.value >= LAWS_RETRIES) return
+    landAntraegeRetries.value++
+    landAntraegeTimer = setTimeout(() => void refreshLandAntraege(), LAWS_RETRY_MS)
+  })
+  watch(landAntraegeQuery, () => { landAntraegeRetries.value = 0 })
+  onUnmounted(() => clearTimeout(landAntraegeTimer))
 
   /**
    * Where the EU map could not be read, per side, while „Setzt EU-Recht um" is
@@ -1171,7 +1187,9 @@ export function useDraftList(filters: DraftFilters, sources: {
     const data = landAntraegeOfSpan.value
     if (!data) return []
     const states: Partial<Record<LandCode, LandAntraegeState>> = {}
-    for (const s of data.sources) if (chosenLaender.value.includes(s.land)) states[s.land] = s.state
+    // Still `pending` after the last retry: said as a failure from then on, never „noch geladen" for good.
+    const retrying = landAntraegeRetries.value < LAWS_RETRIES
+    for (const s of data.sources) if (chosenLaender.value.includes(s.land)) states[s.land] = s.state === 'pending' && !retrying ? 'unavailable' : s.state
     const read = chosenLaender.value.filter((l) => states[l] === 'ok')
     const ohne = landAntragOhneGapDe(appliedView.value, read)
     if (ohne) return [ohne]

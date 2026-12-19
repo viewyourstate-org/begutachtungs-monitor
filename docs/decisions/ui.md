@@ -380,8 +380,13 @@ the reasoning in full stands in that component's header comment.
   frame (Eingebracht, Klubs, Ausschuss, Stand in the register's words with
   its day, the Landesgesetzblatt linked to the law's page where RIS holds
   the law, else the register's number as text, since the law's page would
-  answer 404) and the credit line naming the Landtag and its register's page,
-  and RIS where the Landesgesetzblatt is the law RIS holds. No text of the motion
+  answer 404, or „Gerade nicht abrufbar" in that row while RIS's index does
+  not answer) and the credit line naming the Landtag and its register's
+  page, and RIS where the Landesgesetzblatt is the law RIS holds; where the
+  monitor made the tie (RIS names the motion or its committee's report,
+  `LandAntragJoin.by`), the line claims „Zuordnung" and its „Methode"
+  (`MethodLandAntrag`) says how, and where the register names the
+  Landesgesetzblatt itself it claims nothing (branch review, 19.12.2026). No text of the motion
   (decision 3A: shown are title, number, dates, state and Klubs). A motion
   that became a law answers 301 to the law's page, or its draft's where
   the law is a draft's; an id the register does not hold in the running or
