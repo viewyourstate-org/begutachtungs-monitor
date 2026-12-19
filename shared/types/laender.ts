@@ -810,3 +810,66 @@ export interface LandLawDetail {
   /** The law text as promulgated, grouped by Artikel where it has them; null where RIS's XML could not be read. */
   text: { article: string | null; units: { id: string; heading: string | null; text: string }[] }[] | null
 }
+
+/**
+ * A member's motion in a Landtag that carries a draft law (19.12.2026,
+ * `docs/research/umsetzungsplan-landtag-initiativantraege.md`): what a
+ * Land's register says of it, never a deputy's name (`docs/decisions/legal.md`).
+ * Decision 3A: shown are title, number, dates, state and Klubs; the
+ * motion's text is read only to measure it.
+ */
+export type LandAntragState =
+  /** Brought in, not yet assigned or assigned and not yet reported. */
+  | 'open'
+  /** The committee reported; the plenary has not decided. */
+  | 'committee'
+  /** The plenary passed it; no Landesgesetzblatt known yet. */
+  | 'decided'
+  | 'rejected'
+  | 'withdrawn'
+  /** Ended with the period, or „miterledigt" with another item. */
+  | 'ended'
+  | 'promulgated'
+  /** The register gives a state the reader does not know: shown as such, never guessed. */
+  | 'unknown'
+
+export interface LandAntrag {
+  land: LandCode
+  /** The register's own key, URL-safe and stable (`[a-z0-9-]`): „22-2004", „xix-1784-1". The page's address. */
+  id: string
+  /** As the Landtag writes it: „22 - 2004", „EZ 1784/1", „Ltg.-1145/XX-2026", „Beilage 134/2025". */
+  number: string
+  /** The Landtag's period as the register names it: „XXII. GP", „XIX. GP", „17. GP". */
+  period: string
+  title: string
+  /** Einbringung, ISO; '' where the register gives none. */
+  date: string
+  /** The Klubs as the register names them, in German collation; null where it names none. Never a deputy. */
+  clubs: string[] | null
+  state: LandAntragState
+  /** The register's word for the state, verbatim („angenommen", „Zuweisung an Ausschuss"), for the page. */
+  stateLabel: string
+  /** Day of the step the state rests on, ISO; '' where undated. */
+  stateDate: string
+  /** The committee it was assigned to, as named; null where none is named. */
+  committee: string | null
+  /** The register's page for the motion. */
+  url: string
+  /** The Landesgesetzblatt the register names for it; null where it names none. */
+  lgbl: { number: number; year: number } | null
+  /** The motion's text as filed (PDF, DOCX), for the measurement only, never shown. */
+  textUrl: string | null
+  /** The text the Landtag passed, where the register links it, for the measurement only. */
+  decidedTextUrl: string | null
+}
+
+/** One Land's motions, or why there are none (`LandSourceState`'s words). */
+export interface LandAntraegeSource {
+  land: LandCode
+  state: 'ok' | 'unavailable' | 'unreadable' | 'notFollowed'
+  items: LandAntrag[]
+}
+
+export interface LandAntraegeResponse {
+  sources: LandAntraegeSource[]
+}

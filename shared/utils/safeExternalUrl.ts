@@ -81,6 +81,12 @@ export const UPSTREAM_HOSTS: ReadonlySet<string> = new Set([
   'www.noe.gv.at',
   'pallast2.stmk.gv.at',
   'vorarlberg.at',
+  // The Landtage's registers of motions (19.12.2026,
+  // `server/utils/laender/antraege/`): Burgenland's Domino views,
+  // Niederösterreich's Verhandlungsgegenstände, Vorarlberg's LIS.
+  'ltmobil.bgld-landtag.at',
+  'noe-landtag.gv.at',
+  'suche.vorarlberg.at',
   'publications.europa.eu',
   // The Commission's portal „Ihre Meinung zählt" (15.11.2026): the search by
   // COM number and one initiative, paced (`server/utils/eu/portalService.ts`).

@@ -1,0 +1,69 @@
+/**
+ * What every Landtag's reader of motions shares (19.12.2026,
+ * `docs/research/umsetzungsplan-landtag-initiativantraege.md`).
+ *
+ * A reader is pure over its pages: it is handed a fetch (`AntragFetch`),
+ * so its tests run on the copies saved under
+ * `tests/fixtures/landtag-antraege/<land>/` and the server hands it the
+ * paced upstream client (`antraegeService.ts`). It throws `LandSourceError`
+ * where the page is not the register's list, `LandEntryError` where it is
+ * and an entry on it cannot be read (`../gate`), never returns an empty
+ * list without proof that the register holds none.
+ *
+ * Deliberately free of Nitro globals.
+ */
+import type { LandAntrag, LandCode, LandLawRoute } from '#shared/types'
+
+export interface AntragFetchInit {
+  method?: 'GET' | 'POST'
+  /** JSON-encoded where it is an object. */
+  body?: unknown
+  accept?: string
+}
+
+/** The one way a reader asks its Land: text for HTML and JSON, bytes for a document. */
+export interface AntragFetch {
+  text(url: string, init?: AntragFetchInit): Promise<string>
+}
+
+export interface LandAntragReader {
+  land: LandCode
+  /**
+   * Every motion that carries a draft law the register holds for the
+   * Landtag periods that overlap the span (`from` and `to` ISO days,
+   * `to` null for open-ended). The service cuts by `date`.
+   */
+  read(fetch: AntragFetch, span: { from: string; to: string | null }): Promise<LandAntrag[]>
+  /**
+   * The motion's `id` a law's RIS route names (`LandLawRoute`, `routeOf`),
+   * or null where the route cannot be tied to one without guessing. The
+   * join of a motion to the law it became (`antraegeService.ts`).
+   */
+  idOfRoute(route: LandLawRoute): string | null
+}
+
+/**
+ * Whether a motion's title says it carries a draft law (19.12.2026): a
+ * title that opens with the law („Gesetz, mit dem …", „Landesgesetz über
+ * …", „… Gesetz vom …") or names a law as what is changed or enacted. A
+ * reader whose register flags law motions itself uses that flag first;
+ * this is the fallback, and it under-claims: a motion „betreffend
+ * Novellierung des … Gesetzes" asks the Landesregierung to act and is no
+ * draft law.
+ */
+export function isLawMotionTitle(title: string): boolean {
+  const t = title.replace(/\s+/g, ' ').trim()
+  if (/^(?:Entwurf (?:eines|einer) )?(?:Landes(?:verfassungs)?gesetz|Gesetz|Verfassungsgesetz)\b/i.test(t)) return true
+  return /\b(?:Gesetz|Landesgesetz|Landesverfassungsgesetz)(?:es)?,? (?:vom [^,]{0,40},? )?(?:mit dem|über|zur|betreffend die Änderung)\b/.test(t) && !/^(?:Antrag|Resolution|Entschließung)\b/i.test(t)
+}
+
+/** A register's key → an `id`: lower case, every run of other signs one hyphen. */
+export function antragIdOf(...parts: (string | number)[]): string {
+  return parts.join('-').toLowerCase().normalize('NFKD').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '')
+}
+
+/** The Klubs as a register names them, deduplicated, in German collation; null for none. */
+export function clubsOf(names: readonly string[]): string[] | null {
+  const out = [...new Set(names.map((n) => n.trim()).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'de'))
+  return out.length ? out : null
+}
