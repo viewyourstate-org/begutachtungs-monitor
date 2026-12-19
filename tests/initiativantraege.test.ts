@@ -142,8 +142,8 @@ describe('viewOfAntrag — a row under „Alle Initiativanträge"', () => {
     expect(v.kindLabel).toBe('Initiativantrag')
   })
   it('counts its Stellungnahmen, and says why where it cannot (15.12.2026)', () => {
-    expect(viewOfAntrag(antrag({ statementCount: 466 })).participation).toEqual({ kind: 'count', count: 466, one: 'Stellungnahme an den Nationalrat', many: 'Stellungnahmen an den Nationalrat' })
-    expect(viewOfAntrag(antrag({ statementCount: 0 })).participation).toEqual({ kind: 'count', count: 0, one: 'Stellungnahme an den Nationalrat', many: 'Stellungnahmen an den Nationalrat' })
+    expect(viewOfAntrag(antrag({ statementCount: 466 })).participation).toEqual({ kind: 'count', count: 466, one: 'Stellungnahme an den Nationalrat', many: 'Stellungnahmen an den Nationalrat', qualifier: 'an den Nationalrat' })
+    expect(viewOfAntrag(antrag({ statementCount: 0 })).participation).toEqual({ kind: 'count', count: 0, one: 'Stellungnahme an den Nationalrat', many: 'Stellungnahmen an den Nationalrat', qualifier: 'an den Nationalrat' })
     // A period too large for one read: the cell claims nothing, the list says why once.
     expect(viewOfAntrag(antrag({ statementCount: null, statementCountState: 'tooMany' })).participation).toEqual({ kind: 'unasked' })
     // A read that failed is never a 0.

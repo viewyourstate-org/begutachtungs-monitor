@@ -204,14 +204,24 @@ const columns = computed(() => !props.entries.length || props.entries.some((e) =
         <!-- `data-entry-key`: the row a caller finds again after rows sorted
              in above it, to hold the reader's place (`/entwuerfe`,
              12.11.2026). -->
-        <li v-for="entry in entries" :key="entry.key" :data-entry-key="entry.key">
-          <EntryItem :entry="entry" :query="query" :heading-level="headingLevel" :no-count="countColumn === null">
-            <template v-if="$slots.evidence" #evidence>
-              <slot name="evidence" :entry="entry" />
-            </template>
-          </EntryItem>
-          <slot name="below" :entry="entry" />
-        </li>
+        <template v-for="entry in entries" :key="entry.key">
+          <!-- A group's heading where the order has groups (19.12.2026,
+               `withStatementGroups`): a list item of its own, so the rows
+               keep their keys and the paging counts rows; small and muted
+               like the column header, whose question it answers for the
+               rows below it. -->
+          <li v-if="entry.groupStart" class="bg-page px-4 pt-4 pb-2 text-xs font-medium uppercase tracking-wide text-ink-muted">
+            {{ entry.groupStart }}
+          </li>
+          <li :data-entry-key="entry.key">
+            <EntryItem :entry="entry" :query="query" :heading-level="headingLevel" :no-count="countColumn === null">
+              <template v-if="$slots.evidence" #evidence>
+                <slot name="evidence" :entry="entry" />
+              </template>
+            </EntryItem>
+            <slot name="below" :entry="entry" />
+          </li>
+        </template>
       </component>
     </ListBoxState>
     <!-- The rows under the list, inside the sheet as a `ListBox`'s foot

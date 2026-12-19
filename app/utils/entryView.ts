@@ -60,7 +60,7 @@ import type {
 } from '#shared/types'
 import { aliasesFor } from '#shared/utils/draftAliases'
 import { draftFristStart } from '#shared/utils/fristStart'
-import { antragRowKey, chainStationDate, federalLawRowKey, isLandLaw, searchVorlageKey, type DraftListRow } from '#shared/utils/draftOrder'
+import { antragRowKey, chainStationDate, federalLawRowKey, isLandLaw, rankedStatementCount, searchVorlageKey, type DraftListRow } from '#shared/utils/draftOrder'
 import { draftStationLabel, type StationLevel } from '#shared/utils/draftStations'
 import { type DeadlineTone, deadlineTone, fristLevelDe, isNewArrival, isWithinNewWindow } from './deadlines'
 import { bgblShort, formatDateDe, formatDateWeekdayDe, fristEndedDe, fristLabel, todayIso } from '#shared/utils/format'
@@ -103,20 +103,51 @@ export const STATEMENTS_UNIT_DE = {
   nationalrat: { one: 'Stellungnahme an den Nationalrat', many: 'Stellungnahmen an den Nationalrat' },
 } as const
 
+/** The word under a Vorlage's or an Antrag's count on the desktop's row. */
+export const STATEMENTS_QUALIFIER_DE = 'an den Nationalrat'
+
 /**
- * The line above a list whose rows count both (19.12.2026): which count is
- * whose, and under „Meiste Stellungnahmen" the two groups' order
- * (`compareRowsByStatements`). Only where both kinds carry a count in the
- * rows shown; a list of drafts alone needs no word.
+ * The groups „Meiste Stellungnahmen" ranks in (19.12.2026, maintainer;
+ * `compareRowsByStatements`), each headed where it starts in the list
+ * (`withStatementGroups`), so the order explains itself: the drafts by the
+ * Stellungnahmen of their Begutachtung, the Vorlagen and Anträge by those
+ * to the Nationalrat, and the rows nobody counts, which are not ranked at 0.
  */
-export const STATEMENTS_WHOSE_DE = {
-  mixed: 'Stellungnahmen: bei einem Entwurf die in der Begutachtung, bei einer Vorlage oder einem Antrag die an den Nationalrat.',
-  sorted: 'Zuerst die Entwürfe nach ihren Stellungnahmen in der Begutachtung, dann Vorlagen und Anträge nach ihren Stellungnahmen an den Nationalrat; die Zahlen der beiden werden nicht gegeneinander gereiht.',
-} as const
+export type StatementGroup = 'begutachtung' | 'nationalrat' | 'ohne'
+export const STATEMENT_GROUP_DE: Readonly<Record<StatementGroup, string>> = {
+  begutachtung: 'Stellungnahmen in der Begutachtung',
+  nationalrat: 'Stellungnahmen an den Nationalrat',
+  ohne: 'Ohne gezählte Stellungnahmen',
+}
+
+export function statementGroupOf(row: DraftListRow): StatementGroup {
+  if (rankedStatementCount(row) === null) return 'ohne'
+  return row.kind === 'me' ? 'begutachtung' : 'nationalrat'
+}
+
+/**
+ * The rows' views with each group's heading at the row it starts. Only
+ * where the headings say something: more than one group, or the one group
+ * is the unranked one (then the order is the Frist's, and the heading says
+ * why). A list of drafts alone gets none.
+ */
+export function withStatementGroups(rows: readonly DraftListRow[], views: readonly EntryView[]): EntryView[] {
+  const groups = rows.map(statementGroupOf)
+  const distinct = new Set(groups)
+  if (distinct.size < 2 && !distinct.has('ohne')) return [...views]
+  return views.map((v, i) => (i === 0 || groups[i] !== groups[i - 1] ? { ...v, groupStart: STATEMENT_GROUP_DE[groups[i]!] } : v))
+}
 
 export type Participation =
-  /** `one`, `many`: the unit where a list counts a part of them (`viewOfEarlyRow`), beside its own `countColumn`. */
-  | { kind: 'count'; count: number; one?: string; many?: string }
+  /**
+   * `one`, `many`: the unit where a list counts a part of them
+   * (`viewOfEarlyRow`), beside its own `countColumn`, or whose count it is
+   * (`STATEMENTS_UNIT_DE`). `qualifier`: a word under the number on the
+   * desktop's row, where the unit stays for a screen reader — „an den
+   * Nationalrat" on a Vorlage's and an Antrag's row, whose count is not the
+   * Begutachtung's (19.12.2026).
+   */
+  | { kind: 'count'; count: number; one?: string; many?: string; qualifier?: string }
   | { kind: 'unpublished' }
   | { kind: 'unavailable' }
   /**
@@ -261,6 +292,11 @@ export interface EntryView {
    * where no comparison was counted.
    */
   afterMoving?: string | null
+  /**
+   * A group's heading drawn before this row (`withStatementGroups`): where
+   * the list orders by „Meiste Stellungnahmen", the row a group starts at.
+   */
+  groupStart?: string
   /** The column before the Stellungnahmen, where the list has one (`SecondCount`). */
   secondCount?: SecondCount
   state: EntryState
@@ -736,7 +772,7 @@ export function viewOfVorlage(v: OpenVorlage): EntryView {
       : stationNewLabel('rv', v.date || null),
     topics: v.topics ?? [],
     participation:
-      v.statementCount === null ? { kind: 'unavailable' } : { kind: 'count', count: v.statementCount, ...STATEMENTS_UNIT_DE.nationalrat },
+      v.statementCount === null ? { kind: 'unavailable' } : { kind: 'count', count: v.statementCount, ...STATEMENTS_UNIT_DE.nationalrat, qualifier: STATEMENTS_QUALIFIER_DE },
     state: openVorlageState(v.date || null, kind !== 'regierungsvorlage'),
   }
 }
@@ -1013,7 +1049,7 @@ export function viewOfAntrag(a: AntragRow, law?: FederalLaw | null): EntryView {
 
 /** Zone 3 of an Antrag's row: its count, or why there is none. */
 function antragParticipation(a: AntragRow): Participation {
-  if (a.statementCount !== null) return { kind: 'count', count: a.statementCount, ...STATEMENTS_UNIT_DE.nationalrat }
+  if (a.statementCount !== null) return { kind: 'count', count: a.statementCount, ...STATEMENTS_UNIT_DE.nationalrat, qualifier: STATEMENTS_QUALIFIER_DE }
   return a.statementCountState === 'tooMany' ? { kind: 'unasked' } : { kind: 'unavailable' }
 }
 

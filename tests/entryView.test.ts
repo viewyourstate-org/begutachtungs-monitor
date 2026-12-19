@@ -114,6 +114,7 @@ describe('Zone 3 — Stellungnahmen', () => {
       count: 0,
       one: 'Stellungnahme an den Nationalrat',
       many: 'Stellungnahmen an den Nationalrat',
+      qualifier: 'an den Nationalrat',
     })
   })
 })

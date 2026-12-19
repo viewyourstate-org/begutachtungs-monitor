@@ -47,7 +47,7 @@ import {
   vorlageRow,
 } from '#shared/utils/draftOrder'
 import { noSourceReadable } from '~/utils/readableSources'
-import { viewOfRow } from '~/utils/entryView'
+import { viewOfRow, withStatementGroups } from '~/utils/entryView'
 import {
   type ArtView,
   type FacetAnswers,
@@ -1285,7 +1285,12 @@ export function useDraftList(filters: DraftFilters, sources: {
    * falls onto the four zones. Both used to live in two components per kind,
    * which is why the same number could stand in six places in one list.
    */
-  const entries = computed(() => rows.value.map(viewOfRow))
+  // Under „Meiste Stellungnahmen" each group headed where it starts
+  // (19.12.2026, `withStatementGroups`): the order explains itself.
+  const entries = computed(() => {
+    const views = rows.value.map(viewOfRow)
+    return sort.value === 'stellungnahmen' ? withStatementGroups(rows.value, views) : views
+  })
 
   /* Both are 0 for a half that was not fetched, so the sum is what stands in
    * the list — the search placeholder may name it (never the count line,

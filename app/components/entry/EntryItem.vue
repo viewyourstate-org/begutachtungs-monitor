@@ -392,6 +392,11 @@ const externalHost = computed(() => {
           <span class="font-normal text-ink-secondary md:sr-only">{{
             entry.participation.count === 1 ? (entry.participation.one ?? 'Stellungnahme') : (entry.participation.many ?? 'Stellungnahmen')
           }}</span>
+          <!-- Whose count it is, where it is not the Begutachtung's
+               (19.12.2026): on the desktop's row, where the unit above is
+               for a screen reader only; the phone's card says it in the
+               unit already. Hidden from a screen reader, which hears the unit. -->
+          <span v-if="entry.participation.qualifier" class="hidden text-xs font-normal text-ink-muted md:block" aria-hidden="true">{{ entry.participation.qualifier }}</span>
         </p>
         <!-- No digit, on purpose. These records carry no count and never
              will: Stellungnahmen go to the Ministerium, Parliament never

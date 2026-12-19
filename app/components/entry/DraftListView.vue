@@ -5,7 +5,6 @@ import { LAND_NAME } from '#shared/utils/laender'
 import { earliestSpanDay, landtagParts, landtagValue, orderedRange, weekStartOf } from '#shared/utils/periodCalendar'
 import { formatDateDe, formatNumberDe, todayIso } from '#shared/utils/format'
 import { parliamentDocumentSource, risSource } from '#shared/utils/provenance'
-import { rankedStatementCount } from '#shared/utils/draftOrder'
 import {
   type RouteFilter,
   FACETS_DE,
@@ -29,7 +28,6 @@ import {
 } from '~/utils/draftFilters'
 import { MOVER_FILTER_DE } from '~/utils/movers'
 import { AFTER_MOVING_DE } from '~/utils/afterMoving'
-import { STATEMENTS_WHOSE_DE } from '~/utils/entryView'
 import { cutKeeping } from '~/utils/pagedList'
 import { fullTextComplete } from '~/utils/fullTextHits'
 import { MAX_LIST_QUERY_CHARS } from '#shared/utils/queryParams'
@@ -446,7 +444,6 @@ const {
   bundGpInView,
   refreshing,
   retry,
-  rows,
   selectedGp,
   stationConflict,
   stationsUnavailable,
@@ -729,29 +726,6 @@ const searchPlaceholder = computed(() => {
    * right below says it and stays while the reader types. „Einträge
    * durchsuchen …", „Anträge durchsuchen …" (`rowNounDe`). */
   return `${rowNounDe(visibleKinds.value, 'nom')[1]} durchsuchen …`
-})
-
-/* What „Meiste Stellungnahmen" does with the rows it cannot rank: a
- * Ministerialentwurf, an open Vorlage and an Initiativantrag carry a count
- * in this list (`rankedStatementCount`, the last two since 15.12.2026).
- * Keyed to the rows, not to the Art since 23.10.2026 — „Gesetzesentwürfe"
- * holds unranked rows too (the RIS half's, the Länder's), and a list of
- * nothing but counted rows needs no caveat. */
-/* Whose Stellungnahmen the counts are, where the rows count both kinds
- * (19.12.2026, `STATEMENTS_WHOSE_DE`): a draft's Begutachtung and a
- * Vorlage's or an Antrag's to the Nationalrat stand in one column. */
-const statementsWhoseNote = computed(() => {
-  const counted = rows.value.filter((row) => rankedStatementCount(row) !== null)
-  const both = counted.some((row) => row.kind === 'me') && counted.some((row) => row.kind === 'vorlage' || row.kind === 'antrag')
-  if (!both) return null
-  return sort.value === 'stellungnahmen' ? STATEMENTS_WHOSE_DE.sorted : STATEMENTS_WHOSE_DE.mixed
-})
-
-const statementsSortNote = computed(() => {
-  if (sort.value !== 'stellungnahmen' || rows.value.every((row) => rankedStatementCount(row) !== null)) return null
-  return rows.value.some((row) => rankedStatementCount(row) !== null)
-    ? 'Gereiht sind nur die Zeilen mit gezählten Stellungnahmen; die übrigen stehen am Ende.'
-    : 'Diese Zeilen sind nach Stand geordnet: Für keine von ihnen nennt die Liste gezählte Stellungnahmen.'
 })
 
 /* Selects are TokenSelect (native <select> in token styling with the
@@ -1259,15 +1233,6 @@ const statementsSortNote = computed(() => {
             @click="stations = []"
           >alle Stationen</button>
           zeigen wieder Zeilen.
-        </p>
-        <!-- What the sort order does with the half it cannot sort — above the
-               list, not below it: a caveat on what the order claims has to be read
-               before the rows are. -->
-        <p v-if="statementsSortNote" class="text-sm text-ink-muted">
-          {{ statementsSortNote }}
-        </p>
-        <p v-if="statementsWhoseNote" class="text-sm text-ink-muted">
-          {{ statementsWhoseNote }}
         </p>
         <!-- THE SEARCH'S LIMIT, at the place where it affects somebody: under
                these filters ONLY the title was searched, because the full text
