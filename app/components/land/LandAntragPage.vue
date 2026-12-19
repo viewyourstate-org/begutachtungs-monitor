@@ -9,6 +9,8 @@ import { draftStationLabel } from '#shared/utils/draftStations'
 import { moversNoteDe } from '#shared/utils/clubs'
 import { citeLineDe } from '#shared/utils/citations'
 import { formatDateDe } from '#shared/utils/format'
+import { LAND_ANTRAG_NO_KLUB_DE } from '~/utils/landAntraege'
+import { risSource } from '#shared/utils/provenance'
 
 /**
  * A Landtag's Initiativantrag that carries a draft law (19.12.2026), behind
@@ -52,7 +54,12 @@ watch(() => data.value?.movedTo, (path) => {
 
 const antrag = computed(() => data.value?.antrag ?? null)
 const state = computed(() => (antrag.value ? landAntragStateDe(antrag.value, data.value?.join) : null))
-const lgbl = computed(() => data.value?.join?.law ?? antrag.value?.lgbl ?? null)
+/* The Landesgesetzblatt: the law RIS holds, which has a page (the join's), else
+   the number the register names, as text — RIS may not list it yet, and its
+   page would answer 404 (review, 19.12.2026). */
+const joinedLaw = computed(() => data.value?.join?.law ?? null)
+const lgbl = computed(() => joinedLaw.value ?? antrag.value?.lgbl ?? null)
+const credits = computed(() => (joinedLaw.value ? [risSource('Landesgesetzblatt')] : []))
 const movers = computed(() => moversNoteDe(antrag.value?.clubs ?? []))
 const identity = computed(() => (antrag.value ? `${LAND_ANTRAG_DE.one} ${antrag.value.number}` : LAND_ANTRAG_DE.one))
 
@@ -79,8 +86,8 @@ const facts = computed<Fact[]>(() => {
   const stand = a.stateLabel ? `${a.stateLabel}${a.stateDate ? `, ${formatDateDe(a.stateDate)}` : ''}` : (state.value?.label ?? '')
   return [
     { key: 'eingebracht', title: 'Eingebracht', text: a.date ? `am ${formatDateDe(a.date)}, ${a.period}` : a.period },
-    // Where the register names no Klub (persons only, or „Mehrere Abgeordnete"), nothing is said of Klubs.
-    ...(a.clubs?.length ? [{ key: 'klubs', title: 'Klubs', text: a.clubs.join(', ') }] : []),
+    // Where the register names no Klub (persons only, or „Mehrere Abgeordnete"), the row says why (maintainer, 19.12.2026).
+    { key: 'klubs', title: 'Klubs', text: a.clubs?.length ? a.clubs.join(', ') : LAND_ANTRAG_NO_KLUB_DE },
     { key: 'ausschuss', title: 'Ausschuss', text: a.committee ?? 'Das Register nennt keinen Ausschuss.' },
     { key: 'stand', title: 'Stand', text: stand },
     ...(lgbl.value ? [{ key: 'lgbl', title: draftStationLabel('bgbl', 'land') }] : []),
@@ -136,10 +143,11 @@ useSeoMeta({
         <div>
           <FactList :facts="facts">
             <template v-if="lgbl" #value-lgbl>
-              <NuxtLink :to="landLawPath(land, lgbl)" class="link-inline">{{ lgblCitationDe(lgbl) }}</NuxtLink>
+              <NuxtLink v-if="joinedLaw" :to="landLawPath(land, joinedLaw)" class="link-inline">{{ lgblCitationDe(joinedLaw) }}</NuxtLink>
+              <template v-else>{{ lgblCitationDe(lgbl) }}</template>
             </template>
           </FactList>
-          <SectionCredits :sources="[]" :marked="false">
+          <SectionCredits :sources="credits" :marked="false">
             <span>Quelle: Landtag {{ landName }}</span>
             <ExternalLink :href="detail.antrag.url" class="link-muted">Antrag im Register des Landtags</ExternalLink>
           </SectionCredits>

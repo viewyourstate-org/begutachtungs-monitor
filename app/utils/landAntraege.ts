@@ -13,6 +13,13 @@ import { LAND_ANTRAG_DE, landAntragStationOf } from '#shared/utils/landAntraege'
 import { type ArtView, FACETS_DE, isLawNorm } from './draftFilters'
 
 /**
+ * A motion page's row „Klubs" where the register names deputies and no Klub
+ * (Niederösterreich and Oberösterreich always, others at times): the row says
+ * why it holds no Klub (maintainer, 19.12.2026; silent until then).
+ */
+export const LAND_ANTRAG_NO_KLUB_DE = gapDe('outOfScope', 'Das Register nennt Abgeordnete, keinen Klub; Abgeordnete nennt der Monitor nicht.')
+
+/**
  * Whether a view wants the motions' answer: where a motion's row can stand
  * (`landAntragStandsIn`), and under „Ohne Entwurf" and „Ohne zugeordneten
  * Entwurf", where the law rows that came as a motion carry its facts and

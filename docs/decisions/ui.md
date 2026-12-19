@@ -371,13 +371,17 @@ the reasoning in full stands in that component's header comment.
   `LandAntragPage`, `/entwuerfe/<land>/antrag/<id>` beside the Land's draft
   and law pages; one thin route per Land whose motions are followed). The
   skeleton and nothing more: the header with the title, „Initiativantrag
-  EZ 1784/1 · Landtag Steiermark · eingebracht von KPÖ" (no Klub said where
-  the register names none), „Im Landtag ansehen" and „Zitieren"; the state
+  EZ 1784/1 · Landtag Steiermark · eingebracht von KPÖ" (no Klub in the
+  header where the register names none; the row „Klubs" then says why,
+  „Nicht im Monitor: Das Register nennt Abgeordnete, keinen Klub;
+  Abgeordnete nennt der Monitor nicht.", maintainer, 19.12.2026), „Im Landtag ansehen" and „Zitieren"; the state
   card with only the stations that happened, „Landtag" and, once
   promulgated, „Landesgesetzblatt"; one chapter „Im Landtag" with the facts
   frame (Eingebracht, Klubs, Ausschuss, Stand in the register's words with
-  its day, the Landesgesetzblatt linked to the law's page) and the credit
-  line naming the Landtag and its register's page. No text of the motion
+  its day, the Landesgesetzblatt linked to the law's page where RIS holds
+  the law, else the register's number as text, since the law's page would
+  answer 404) and the credit line naming the Landtag and its register's page,
+  and RIS where the Landesgesetzblatt is the law RIS holds. No text of the motion
   (decision 3A: shown are title, number, dates, state and Klubs). A motion
   that became a law answers 301 to the law's page, or its draft's where
   the law is a draft's; an id the register does not hold in the running or
