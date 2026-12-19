@@ -289,7 +289,10 @@ const siteFeedback = isSiteFeedbackOn(useRuntimeConfig().public.siteFeedback)
         und Entwurfstexte aus dem Parlament und dem RIS werden zusätzlich
         bis zu 30 Tage auf dem Server zwischengespeichert; Stellungnahmen
         sind nicht darunter. Dokumente der Länder, die der Monitor liest,
-        hält der Server bis zu einem Tag im Arbeitsspeicher. Vom Landtag
+        hält der Server bis zu einem Tag im Arbeitsspeicher. Was er aus den
+        Antragsregistern der Landtage liest (Nummer, Titel, Daten, Stand,
+        Ausschuss, Klubs, keine Namen), hält er bis zu sechs Stunden, für
+        abgeschlossene Landtagsperioden bis zu zwei Wochen. Vom Landtag
         Steiermark bleiben als Datei auf dem Server: aus abgeschlossenen
         Perioden Titel, Daten, Geschäftszahlen und Dokumentnamen der
         Entwürfe, Regierungsvorlagen und Landtagsbeschlüsse; aus der
@@ -391,7 +394,8 @@ const siteFeedback = isSiteFeedbackOn(useRuntimeConfig().public.siteFeedback)
           class="link-inline"
         >parlament.gv.at</ExternalLink>), von den Seiten der Länder
         Burgenland, Kärnten, Salzburg, Tirol und Wien, der Landtage
-        Oberösterreich und Steiermark und vom Portal „Ihre Meinung zählt“
+        Burgenland, Niederösterreich, Oberösterreich, Salzburg, Steiermark,
+        Vorarlberg und Wien und vom Portal „Ihre Meinung zählt“
         der Europäischen Kommission; die Adressen stehen unter
         <NuxtLink to="/quellen" class="link-inline">Quellen und Lizenzen</NuxtLink>.
       </p>

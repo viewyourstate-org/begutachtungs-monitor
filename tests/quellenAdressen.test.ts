@@ -80,8 +80,9 @@ describe('the sources\' own pages on /datenlage', () => {
       sources.forEach((s, i) => expect(s, `${land} ${i}`).toBe(expected[i]))
       expect(landAddressList(land), land).toEqual(sources)
     }
-    // Oberösterreich, Salzburg and Tirol have their Landtag's system too, Tirol its Verordnungen.
-    expect(LAND_CODES.filter((l) => landAddressList(l).length > 1)).toEqual(['ooe', 'sbg', 't'])
+    // Every Land but Kärnten and Steiermark has its Landtag's system too (since 19.12.2026 the
+    // registers of motions; Steiermark's is PALLAST, its list), Tirol its Verordnungen.
+    expect(LAND_CODES.filter((l) => landAddressList(l).length > 1)).toEqual(['bgld', 'noe', 'ooe', 'sbg', 't', 'vbg', 'w'])
   })
 
   it('gives the EU\'s row the portal and EUR-Lex, and the Citizens\' Initiative its register, the same objects', () => {

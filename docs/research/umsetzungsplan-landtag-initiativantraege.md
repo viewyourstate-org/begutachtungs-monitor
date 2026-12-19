@@ -11,7 +11,8 @@ Nutzungsbedingungen (Entscheidung des Maintainers, 19.12.2026): Die
 Bedingungen Niederösterreichs und Wiens verlangen für die Weiterverwendung
 eine Zustimmung, Salzburg und das Land Steiermark behalten sich Rechte vor.
 Die Leser gehen nach 3A ohne vorherige Anfrage in Betrieb; die Landtage
-Niederösterreichs und Wiens werden danach um ihre Zustimmung gebeten.
+Niederösterreichs, Wiens, Salzburgs und der Steiermark werden danach um
+ihre Zustimmung gebeten. `/quellen` nennt die Anfrage nicht.
 
 ## Stand des Baus
 

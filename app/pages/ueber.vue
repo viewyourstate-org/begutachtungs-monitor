@@ -217,7 +217,8 @@ const contact = useContact()
       <p>
         Was der Monitor selbst ableitet, sagt er dazu: welche
         Regierungsvorlage oder welcher Antrag und welche Kundmachung zu
-        einem Entwurf gehören,
+        einem Entwurf gehören und zu welchem Landesgesetz ein Antrag im
+        Landtag führte,
         wo die Quelle es nicht nennt, die Textvergleiche und die Zählungen
         auf der Seite
         <NuxtLink to="/zahlen" class="link-inline">Begutachtung im Bund in Zahlen</NuxtLink>.

@@ -64,11 +64,24 @@ export const BUND_ADDRESSES = {
 /** The Bund's addresses in a row's order: the order of the Bund's summary in `shared/utils/datenlage.ts`. */
 export const BUND_ADDRESS_LIST: readonly SourceAddress[] = [BUND_ADDRESSES.ris, BUND_ADDRESSES.parlament]
 
-/** Each Land's addresses, as `/quellen` names them (moved there from `app/pages/quellen.vue`, 05.12.2026). */
+/**
+ * Each Land's addresses, as `/quellen` names them (moved there from
+ * `app/pages/quellen.vue`, 05.12.2026). Since 19.12.2026 a Land whose
+ * Landtag's motions the monitor reads names that register as its
+ * `landtag` (`server/utils/laender/antraege/`, the addresses
+ * `docs/research/landtagsregister.md` records); Steiermark's register is
+ * PALLAST, its `drafts`.
+ */
 export const LAND_ADDRESSES = {
-  bgld: { drafts: { label: 'apps.bgld.gv.at', href: 'https://apps.bgld.gv.at/web/landesrecht.nsf/begutachtungen_aktuell.xsp' } },
+  bgld: {
+    drafts: { label: 'apps.bgld.gv.at', href: 'https://apps.bgld.gv.at/web/landesrecht.nsf/begutachtungen_aktuell.xsp' },
+    landtag: { label: 'Parlamentarische Materialien des Landtags', href: 'https://www.bgld-landtag.at/parlamentarische-materialien/' },
+  },
   ktn: { drafts: { label: 'ktn.gv.at', href: 'https://www.ktn.gv.at/Verwaltung/Amt-der-Kaerntner-Landesregierung/Verfassungsdienst/Landesgesetzgebung/akt%5fBeg%5fLG' } },
-  noe: { drafts: { label: 'noe.gv.at', href: 'https://www.noe.gv.at/noe/Kontakt-Landesverwaltung/Buergerbegutachtung.html' } },
+  noe: {
+    drafts: { label: 'noe.gv.at', href: 'https://www.noe.gv.at/noe/Kontakt-Landesverwaltung/Buergerbegutachtung.html' },
+    landtag: { label: 'Verhandlungsgegenstände des Landtags', href: 'https://noe-landtag.gv.at/gegenstaende' },
+  },
   ooe: {
     drafts: { label: 'land-oberoesterreich.gv.at', href: 'https://www.land-oberoesterreich.gv.at/35987.htm' },
     landtag: { label: 'Landtagsinformationssystem', href: 'https://www2.land-oberoesterreich.gv.at/internetltgbeilagen/Start.jsp' },
@@ -84,8 +97,14 @@ export const LAND_ADDRESSES = {
     landtag: { label: 'Landtagsevidenz', href: 'https://lte.tirol.gv.at/public/index.xhtml' },
     verordnungen: { label: 'Informationsregister auf data.gv.at', href: 'https://www.data.gv.at/datasets?query=%22Verordnungsbegutachtungen+Tirol%22' },
   },
-  vbg: { drafts: { label: 'vorarlberg.at', href: 'https://vorarlberg.at/-/aktuelle-begutachtungsverfahren' } },
-  w: { drafts: { label: 'wien.gv.at', href: 'https://www.wien.gv.at/recht/landesgesetze-entwuerfe' } },
+  vbg: {
+    drafts: { label: 'vorarlberg.at', href: 'https://vorarlberg.at/-/aktuelle-begutachtungsverfahren' },
+    landtag: { label: 'Landtagsinformationssystem', href: 'https://vorarlberg.at/web/landtag/lis' },
+  },
+  w: {
+    drafts: { label: 'wien.gv.at', href: 'https://www.wien.gv.at/recht/landesgesetze-entwuerfe' },
+    landtag: { label: 'Infodat', href: 'https://www.wien.gv.at/infodat/' },
+  },
 } as const satisfies Record<LandCode, LandAddresses>
 
 /** A Land's addresses in a row's order: its list of drafts, its Landtag's system, its Verordnungen. */

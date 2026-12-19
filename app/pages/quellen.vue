@@ -101,6 +101,7 @@ import { DATEN_BACK_DE, DATEN_TITLE_DE } from '#shared/utils/daten'
 import type { LandCode } from '#shared/types'
 import { LAND_CODES, LAND_NAME } from '#shared/utils/laender'
 import { EU_ADDRESSES, LAND_ADDRESSES, type LandAddresses, type SourceAddress } from '#shared/utils/quellenAdressen'
+import { LAND_ANTRAEGE_NOT_FOLLOWED_DE } from '#shared/utils/landAntraege'
 import { isLinkOnlyUrl } from '#shared/utils/safeExternalUrl'
 
 usePageSeo({
@@ -156,6 +157,21 @@ const OOE = {
   landtag: LAND_ADDRESSES.ooe.landtag,
 }
 const WIEN = LAND_ADDRESSES.w.drafts
+const WIEN_LANDTAG = LAND_ADDRESSES.w.landtag
+
+/**
+ * The Landtage whose registers of motions the monitor reads (19.12.2026,
+ * `docs/decisions/legal.md`, „A Landtag's register of motions is read as
+ * the Landtag's material"): every Land but those `LAND_ANTRAEGE_NOT_FOLLOWED_DE`
+ * names, each linked to its register, Steiermark's being PALLAST. No
+ * register states a licence, so the entry claims none.
+ */
+const ANTRAG_REGISTERS: { name: string; href: string }[] = LAND_CODES
+  .filter((land) => !LAND_ANTRAEGE_NOT_FOLLOWED_DE[land])
+  .map((land) => {
+    const { drafts, landtag }: LandAddresses = LAND_ADDRESSES[land]
+    return { name: LAND_NAME[land], href: (landtag ?? drafts).href }
+  })
 const TIROL_VERORDNUNGEN = LAND_ADDRESSES.t.verordnungen
 </script>
 
@@ -280,8 +296,9 @@ const TIROL_VERORDNUNGEN = LAND_ADDRESSES.t.verordnungen
       <p>
         Von den Seiten der Länder und Landtage zeigt der Monitor Titel und
         Frist der Entwürfe, die Schritte im Landtag samt den Abstimmungen,
-        wo die Quelle sie nennt, und die Namen der
-        Organisationen, die Stellung genommen haben, in Oberösterreich auch
+        wo die Quelle sie nennt, von den Initiativanträgen in den Landtagen
+        Titel, Nummer, Daten, Stand, Ausschuss und die Klubs, die sie
+        eingebracht haben, und die Namen der Organisationen, die Stellung genommen haben, in Oberösterreich auch
         die Kurzinformation des Landes. Aus Entwurf, Erläuterungen,
         Textgegenüberstellung, Vorlage, Ausschussbericht und dem Text, den
         der Landtag beschlossen hat, zeigt er Stellen im Wortlaut, jeweils
@@ -296,9 +313,13 @@ const TIROL_VERORDNUNGEN = LAND_ADDRESSES.t.verordnungen
           <dd>
             <ExternalLink :href="CC_BY" class="link-inline">CC BY 4.0</ExternalLink>
             für die Seiten auf
-            <ExternalLink :href="WIEN.href" class="link-inline">{{ WIEN.label }}</ExternalLink>.
-            Ob das auch für die verlinkten Entwürfe und Stellungnahmen gilt,
-            sagen die Seiten nicht.
+            <ExternalLink :href="WIEN.href" class="link-inline">{{ WIEN.label }}</ExternalLink>,
+            die das angeben. Ob das auch für die verlinkten Entwürfe und
+            Stellungnahmen gilt, sagen die Seiten nicht. Die Anträge des
+            Landtags liest der Monitor aus
+            <ExternalLink :href="WIEN_LANDTAG.href" class="link-inline">{{ WIEN_LANDTAG.label }}</ExternalLink>;
+            dort steht kein Hinweis auf eine Lizenz (siehe
+            <a href="#landtag-antraege" class="link-inline">„Anträge in den Landtagen“</a>).
           </dd>
         </div>
         <div id="tirol-verordnungen">
@@ -324,6 +345,22 @@ const TIROL_VERORDNUNGEN = LAND_ADDRESSES.t.verordnungen
             ist. Ob das auch für das
             <ExternalLink :href="OOE.landtag.href" class="link-inline">{{ OOE.landtag.label }}</ExternalLink>
             gilt, sagen die Bedingungen nicht.
+          </dd>
+        </div>
+        <div id="landtag-antraege">
+          <dt>Anträge in den Landtagen</dt>
+          <dd>
+            Aus den Registern der Landtage von
+            <template v-for="(land, i) in ANTRAG_REGISTERS" :key="land.name"><template v-if="i">{{ i === ANTRAG_REGISTERS.length - 1 ? ' und ' : ', ' }}</template><ExternalLink :href="land.href" class="link-inline">{{ land.name }}</ExternalLink></template>
+            zeigt der Monitor zu jedem Antrag von Abgeordneten, der einen
+            Gesetzesentwurf trägt, Titel, Nummer, Daten, Stand, Ausschuss und
+            die Klubs, wo das Register sie nennt, mit Link auf den Antrag im
+            Register. Abgeordnete nennt er nicht, den Text eines Antrags zeigt
+            er nicht. Eine Lizenz weist keines der Register aus. Kärnten
+            veröffentlicht seine Anträge nur als Liste je Sitzung ohne
+            Gesetzesentwurf, Tirol erlaubt Programmen den Zugriff auf seine
+            Landtagsevidenz nicht; aus diesen beiden Ländern zeigt der Monitor
+            keine Anträge.
           </dd>
         </div>
         <div id="laender-ohne-lizenz">

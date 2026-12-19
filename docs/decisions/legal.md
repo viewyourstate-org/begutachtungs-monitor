@@ -266,8 +266,10 @@ an entry holds, and the other areas: `docs/decisions.md`.
   site. No register states a licence. The terms differ: Niederösterreich
   and Wien ask for consent to reuse, Salzburg and the Land Steiermark
   reserve rights. The readers went live under 3A without asking first,
-  and the Landtage of Niederösterreich and Wien are asked for their consent
-  afterwards (maintainer, 19.12.2026). Whether a motion of deputies is an
+  and the Landtage of Niederösterreich, Wien, Salzburg and Steiermark are
+  asked for their consent afterwards (maintainer, 19.12.2026). `/quellen`
+  says that no register states a licence and does not mention the
+  request (maintainer, 19.12.2026). Whether a motion of deputies is an
   official work is not settled („Open questions"). Kärnten's lists are
   read without asking (`foundations.md`); Tirol's Landtagsevidenz is not
   read.
@@ -653,5 +655,5 @@ an entry holds, and the other areas: `docs/decisions.md`.
   One more since 18.12.2026: whether a Landtag motion of deputies, and a
   register's entry about it, is an official work under § 7 Abs. 1 UrhG;
   the motions' readers rest on it (entry „A Landtag's register of
-  motions …"), and the consent Niederösterreich and Wien ask for is
-  requested beside it.
+  motions …"), and consent is requested beside it from the four Landtage
+  whose terms ask for it or reserve rights.
