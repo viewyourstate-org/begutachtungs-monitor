@@ -1,0 +1,1857 @@
+<!-- LPI page, cut to what the reader reads; the movers' names replaced (README.md) -->
+<html lang="de"><body>
+<h2>Parlamentarische Materialien</h2>
+				<hr />
+			</div>
+		</div>
+		<div class="row search-container m-0">
+			<form id="form" class="main-search-container w-100" action="/lpi/searchExtern" method="get">
+				<div class="form-row">
+					<div class="form-group col-12 col-md-4">
+						<div class="input-group">
+							<input id="datepicker_from" name="datumVon" title="Einschränkung der Suche für den Zeitraum ab" placeholder="Datum von" type="text" class="form-control" value=""/>
+							<span
+								class="input-group-append"
+								onClick="() => console.log(); $('#datepicker_from').focus(); "
+							>
+								<span class="input-group-text">
+									<i class="far fa-calendar" aria-hidden="true"> </i>
+								</span>
+							</span>
+						</div>
+					</div>
+					<div class="form-group col-12 col-md-4">
+						<div class="input-group">
+							<input id="datepicker_to" name="datumBis" title="Einschränkung der Suche für den Zeitraum bis" placeholder="Datum bis" type="text" class="form-control" value=""/>
+							<span
+								class="input-group-text"
+								onClick="() => console.log(); $('#datepicker_to').focus(); "
+							>
+								<i class="far fa-calendar" aria-hidden="true"> </i>
+							</span>
+						</div>
+					</div>
+				</div>
+				<div class="form-row">
+					<div class="form-group col-12 col-md-4">
+						<select id="artId" name="artId" title="Einschränkung der Suche auf eine Dokument-Art (Beilagenart)" class="form-control">
+							<option value=""> - Dokumentart - </option>
+							<option value="1">Anfrage</option><option value="2">Ausschussbericht</option><option value="3">Regierungsvorlage</option><option value="4">Sitzungsprotokolle</option><option value="5">Dringlicher Antrag</option><option value="6">Dringliche Anfrage</option><option value="7">Bericht der Landesregierung</option><option value="8">Anfragebeantwortung</option><option value="10" selected="selected">Antrag</option><option value="11">Mündliche Anfrage</option><option value="12">Entschließungsbericht</option><option value="13">index</option>
+						</select>
+					</div>
+					<div class="form-group col-12 col-md-4">
+						<select id="fraktionId" name="fraktionId" title="Einschränkung der Suche auf eine Fraktion" class="form-control">
+							<option value=""> - Fraktion - </option>
+							<option value="7">Keine Angaben</option><option value="2">ÖVP</option><option value="3">FPÖ</option><option value="1">SPÖ</option><option value="25">KPÖ PLUS</option><option value="4">Die Grünen</option><option value="6" selected="selected">Mehrere Abgeordnete</option><option value="22">NEOS</option><option value="20">FPS</option><option value="21">FWS</option><option value="5">Bürgerliste</option><option value="8">Team Stronach</option>
+						</select>
+					</div>
+				</div>
+				<div class="form-row">
+					<div class="form-group col-12 col-md-4">
+						<select id="periode" name="periode" title="Einschränkung der Suche auf eine Gesetzgebungsperiode" class="form-control">
+							<option value="">- Gesetzgebungsperiode -</option>
+							<option value="17">17</option><option value="16" selected="selected">16</option><option value="15">15</option><option value="14">14</option><option value="13">13</option><option value="12">12</option><option value="11">11</option>
+						</select>
+					</div>
+					<div class="form-group col-12 col-md-4">
+						<select id="session" name="session" title="Einschränkung der Suche auf eine Session" class="form-control">
+							<option value="">- Session -</option>
+							<option value="6">6</option><option value="5">5</option><option value="4">4</option><option value="3">3</option><option value="2">2</option><option value="1">1</option>
+						</select>
+					</div>
+					<div class="form-group col-12 col-md-4">
+						<input id="beilage" name="beilage" title="Einschränkung der Suche auf eine Beilagennummer bzw. einen Teil der Beilagennummer" placeholder="Beilagennummer" type="text" class="form-control" value=""/>
+					</div>
+				</div>
+                <div class="form-row">
+                    <div class="form-group col-12 ">
+                        <input id="titel" name="titel" title="Einschränkung der Suche auf einen Titel bzw. einen Teil des Titels" placeholder="Suche in Titel" class="form-control" type="text" value=""/>
+				    </div>
+                </div>
+				<div class="form-row">
+                    <div class="form-group col-12 ">
+                        <input id="text" name="text" title="Stichwort für eine Volltextsuche über den Anhang (Text)" placeholder="Suche in Text" class="form-control" type="text" value="Landtag hat beschlossen"/>
+                    </div>
+                </div>				
+				<div class="form-row justify-content-end">
+					<button
+						class="col-xs-12 col-sm-6 col-md-2 btn btn-sbg"
+						type="submit"
+						name="search"
+					>
+						Jetzt Suchen
+					</button>
+				</div>
+			</form>
+<p class="h4">Suchergebnisse</p>
+    </div>
+  </div>  
+  <div class="row">
+    <div class="col-12">  
+    <table aria-label="Tabelle von Suchergebnisse" id="mySearchTable" class="table table-bordered table-striped no-footer">
+      <thead>
+        <tr>
+          <th scope="col">Meldungen</th>
+        </tr>
+      </thead>
+      <tbody>
+<tr>
+	<td>
+		<div class="row align-items-stretch pr-2 mb-2">
+			<div class="col-12 col-md">
+				<strong
+					>Meldung </strong
+				>
+				vom 15.03.2023
+			</div>
+		</div>
+<div class="row ml-0">
+	<div class="col-12">
+		<p class="h6">Antrag der Abg. Max Muster und Maria Muster betreffend ein Gesetz über eine Stromkostenunterstützung im Land Salzburg (Salzburger Stromkostenunterstützungsgesetz – S.SKUG)</p>
+		<p>Beilagennummer: 284</p>
+	</div>
+	<a
+		class="col-12 col-sm-6 col-lg"
+		href="viewExtern?id=37333"
+	>
+		<i class="fas fa-file-alt" aria-hidden="true"></i> Meldung Anschauen
+	</a>
+		<a class="col-12 col-sm-6 col-lg" href="http://www.salzburg.gv.at/00201lpi/16Gesetzgebungsperiode/6Session/284.pdf">
+			<i class="fas fa-file-pdf" aria-hidden="true"></i> Pdf-Dokument
+		</a>
+		<a class="col-12 col-sm-6 col-lg" href="http://sbgltg.kavedo.com/local.html?d=15_03_2023&i=124" target="_blank"><img src="http://sbgltg.kavedo.com/css/play.png">
+			<i class="fas fa-film" aria-hidden="true"></i> Video-Archiv
+		</a>
+</div>
+			<div class="row">
+				<div class="col mt-3">
+					<em
+						><strong
+							>Referenz Meldung </strong
+						>
+						vom 15.03.2023</em
+					>
+				</div>
+			</div>
+<div class="row ml-0">
+	<div class="col-12">
+		<p class="h6">Bericht des Verfassungs- und Verwaltungsausschusses zum Antrag der Abg. Max Muster und Maria Muster (Nr. 284 der Beilagen) betreffend ein Gesetz über eine Stromkostenunterstützung im Land Salzburg (Salzburger Stromkostenunterstützungsgesetz – S.SKUG)</p>
+		<p>Beilagennummer: 299</p>
+	</div>
+	<a
+		class="col-12 col-sm-6 col-lg"
+		href="viewExtern?id=37386"
+	>
+		<i class="fas fa-file-alt" aria-hidden="true"></i> Meldung Anschauen
+	</a>
+		<a class="col-12 col-sm-6 col-lg" href="http://www.salzburg.gv.at/00201lpi/16Gesetzgebungsperiode/6Session/299.pdf">
+			<i class="fas fa-file-pdf" aria-hidden="true"></i> Pdf-Dokument
+		</a>
+</div>
+	</td>
+</tr>
+<tr>
+	<td>
+		<div class="row align-items-stretch pr-2 mb-2">
+			<div class="col-12 col-md">
+				<strong
+					>Meldung </strong
+				>
+				vom 15.03.2023
+			</div>
+		</div>
+<div class="row ml-0">
+	<div class="col-12">
+		<p class="h6">Antrag der Abg. Max Muster und Maria Muster betreffend ein Gesetz, mit dem das Salzburger Kinderbildungs- und -betreuungsgesetz 2019 – S.KBBG geändert wird</p>
+		<p>Beilagennummer: 283</p>
+	</div>
+	<a
+		class="col-12 col-sm-6 col-lg"
+		href="viewExtern?id=37332"
+	>
+		<i class="fas fa-file-alt" aria-hidden="true"></i> Meldung Anschauen
+	</a>
+		<a class="col-12 col-sm-6 col-lg" href="http://www.salzburg.gv.at/00201lpi/16Gesetzgebungsperiode/6Session/283.pdf">
+			<i class="fas fa-file-pdf" aria-hidden="true"></i> Pdf-Dokument
+		</a>
+		<a class="col-12 col-sm-6 col-lg" href="http://sbgltg.kavedo.com/local.html?d=15_03_2023&i=130" target="_blank"><img src="http://sbgltg.kavedo.com/css/play.png">
+			<i class="fas fa-film" aria-hidden="true"></i> Video-Archiv
+		</a>
+</div>
+			<div class="row">
+				<div class="col mt-3">
+					<em
+						><strong
+							>Referenz Meldung </strong
+						>
+						vom 15.03.2023</em
+					>
+				</div>
+			</div>
+<div class="row ml-0">
+	<div class="col-12">
+		<p class="h6">Bericht des Verfassungs- und Verwaltungsausschusses zum Antrag der Abg. Max Muster und Maria Muster (Nr. 283 der Beilagen) betreffend ein Gesetz, mit dem das Salzburger Kinderbildungs- und -betreuungsgesetz 2019 – S.KBBG geändert wird</p>
+		<p>Beilagennummer: 300</p>
+	</div>
+	<a
+		class="col-12 col-sm-6 col-lg"
+		href="viewExtern?id=37389"
+	>
+		<i class="fas fa-file-alt" aria-hidden="true"></i> Meldung Anschauen
+	</a>
+		<a class="col-12 col-sm-6 col-lg" href="http://www.salzburg.gv.at/00201lpi/16Gesetzgebungsperiode/6Session/300.pdf">
+			<i class="fas fa-file-pdf" aria-hidden="true"></i> Pdf-Dokument
+		</a>
+</div>
+	</td>
+</tr>
+<tr>
+	<td>
+		<div class="row align-items-stretch pr-2 mb-2">
+			<div class="col-12 col-md">
+				<strong
+					>Meldung </strong
+				>
+				vom 14.12.2022
+			</div>
+		</div>
+<div class="row ml-0">
+	<div class="col-12">
+		<p class="h6">Antrag der Abg. Max Muster und Maria Muster betreffend ein Gesetz, mit dem das Salzburger Landes-Beamtengesetz 1987, das Landes-Vertragsbedienstetengesetz 2000, das Landesbediensteten-Gehaltsgesetz, das Magistrats-Bedienstetengesetz und das Gemeinde-Vertragsbedienstetengesetz 2001 geändert werden</p>
+		<p>Beilagennummer: 152</p>
+	</div>
+	<a
+		class="col-12 col-sm-6 col-lg"
+		href="viewExtern?id=37091"
+	>
+		<i class="fas fa-file-alt" aria-hidden="true"></i> Meldung Anschauen
+	</a>
+		<a class="col-12 col-sm-6 col-lg" href="http://www.salzburg.gv.at/00201lpi/16Gesetzgebungsperiode/6Session/152.pdf">
+			<i class="fas fa-file-pdf" aria-hidden="true"></i> Pdf-Dokument
+		</a>
+		<a class="col-12 col-sm-6 col-lg" href="http://sbgltg.kavedo.com/local.html?d=14_12_2022&i=91" target="_blank"><img src="http://sbgltg.kavedo.com/css/play.png">
+			<i class="fas fa-film" aria-hidden="true"></i> Video-Archiv
+		</a>
+</div>
+			<div class="row">
+				<div class="col mt-3">
+					<em
+						><strong
+							>Referenz Meldung </strong
+						>
+						vom 14.12.2022</em
+					>
+				</div>
+			</div>
+<div class="row ml-0">
+	<div class="col-12">
+		<p class="h6">Bericht des Verfassungs- und Verwaltungsausschusses zum Antrag der Abg. Max Muster und Maria Muster (Nr. 152 der Beilagen) betreffend ein Gesetz, mit dem das Salzburger Landes-Beamtengesetz 1987, das Landes-Vertragsbedienstetengesetz 2000, das Landesbediensteten-Gehaltsgesetz, das Magistrats-Bedienstetengesetz und das Gemeinde-Vertragsbedienstetengesetz 2001 geändert werden</p>
+		<p>Beilagennummer: 186</p>
+	</div>
+	<a
+		class="col-12 col-sm-6 col-lg"
+		href="viewExtern?id=37166"
+	>
+		<i class="fas fa-file-alt" aria-hidden="true"></i> Meldung Anschauen
+	</a>
+		<a class="col-12 col-sm-6 col-lg" href="http://www.salzburg.gv.at/00201lpi/16Gesetzgebungsperiode/6Session/186.pdf">
+			<i class="fas fa-file-pdf" aria-hidden="true"></i> Pdf-Dokument
+		</a>
+</div>
+	</td>
+</tr>
+<tr>
+	<td>
+		<div class="row align-items-stretch pr-2 mb-2">
+			<div class="col-12 col-md">
+				<strong
+					>Meldung </strong
+				>
+				vom 23.03.2022
+			</div>
+		</div>
+<div class="row ml-0">
+	<div class="col-12">
+		<p class="h6">Antrag der Abg. Max Muster und Maria Muster betreffend die Änderung des Salzburger Grundversorgungsgesetzes
+</p>
+		<p>Beilagennummer: 308</p>
+	</div>
+	<a
+		class="col-12 col-sm-6 col-lg"
+		href="viewExtern?id=36165"
+	>
+		<i class="fas fa-file-alt" aria-hidden="true"></i> Meldung Anschauen
+	</a>
+		<a class="col-12 col-sm-6 col-lg" href="http://www.salzburg.gv.at/00201lpi/16Gesetzgebungsperiode/5Session/308.pdf">
+			<i class="fas fa-file-pdf" aria-hidden="true"></i> Pdf-Dokument
+		</a>
+		<a class="col-12 col-sm-6 col-lg" href="http://sbgltg.kavedo.com/local.html?d=23_03_2022&i=96" target="_blank"><img src="http://sbgltg.kavedo.com/css/play.png">
+			<i class="fas fa-film" aria-hidden="true"></i> Video-Archiv
+		</a>
+</div>
+			<div class="row">
+				<div class="col mt-3">
+					<em
+						><strong
+							>Referenz Meldung </strong
+						>
+						vom 23.03.2022</em
+					>
+				</div>
+			</div>
+<div class="row ml-0">
+	<div class="col-12">
+		<p class="h6">Bericht des Verfassungs- und Verwaltungsausschusses zum Antrag der Abg. Max Muster und Maria Muster (Nr. 308 der Beilagen) betreffend die Änderung des Salzburger Grundversorgungsgesetzes
+</p>
+		<p>Beilagennummer: 346</p>
+	</div>
+	<a
+		class="col-12 col-sm-6 col-lg"
+		href="viewExtern?id=36262"
+	>
+		<i class="fas fa-file-alt" aria-hidden="true"></i> Meldung Anschauen
+	</a>
+		<a class="col-12 col-sm-6 col-lg" href="http://www.salzburg.gv.at/00201lpi/16Gesetzgebungsperiode/5Session/346.pdf">
+			<i class="fas fa-file-pdf" aria-hidden="true"></i> Pdf-Dokument
+		</a>
+</div>
+	</td>
+</tr>
+<tr>
+	<td>
+		<div class="row align-items-stretch pr-2 mb-2">
+			<div class="col-12 col-md">
+				<strong
+					>Meldung </strong
+				>
+				vom 23.03.2022
+			</div>
+		</div>
+<div class="row ml-0">
+	<div class="col-12">
+		<p class="h6">Antrag der Abg. Max Muster und Maria Muster betreffend ein Gesetz, mit dem das Salzburger Parkgebührengesetz geändert wird
+</p>
+		<p>Beilagennummer: 307</p>
+	</div>
+	<a
+		class="col-12 col-sm-6 col-lg"
+		href="viewExtern?id=36170"
+	>
+		<i class="fas fa-file-alt" aria-hidden="true"></i> Meldung Anschauen
+	</a>
+		<a class="col-12 col-sm-6 col-lg" href="http://www.salzburg.gv.at/00201lpi/16Gesetzgebungsperiode/5Session/307.pdf">
+			<i class="fas fa-file-pdf" aria-hidden="true"></i> Pdf-Dokument
+		</a>
+</div>
+			<div class="row">
+				<div class="col mt-3">
+					<em
+						><strong
+							>Referenz Meldung </strong
+						>
+						vom 23.03.2022</em
+					>
+				</div>
+			</div>
+<div class="row ml-0">
+	<div class="col-12">
+		<p class="h6">Bericht des Verfassungs- und Verwaltungsausschusses zum Antrag der Abg. Max Muster und Maria Muster (Nr. 307 der Beilagen) betreffend ein Gesetz, mit dem das Salzburger Parkgebührengesetz geändert wird
+</p>
+		<p>Beilagennummer: 342</p>
+	</div>
+	<a
+		class="col-12 col-sm-6 col-lg"
+		href="viewExtern?id=36258"
+	>
+		<i class="fas fa-file-alt" aria-hidden="true"></i> Meldung Anschauen
+	</a>
+		<a class="col-12 col-sm-6 col-lg" href="http://www.salzburg.gv.at/00201lpi/16Gesetzgebungsperiode/5Session/342.pdf">
+			<i class="fas fa-file-pdf" aria-hidden="true"></i> Pdf-Dokument
+		</a>
+</div>
+	</td>
+</tr>
+<tr>
+	<td>
+		<div class="row align-items-stretch pr-2 mb-2">
+			<div class="col-12 col-md">
+				<strong
+					>Meldung </strong
+				>
+				vom 23.03.2022
+			</div>
+		</div>
+<div class="row ml-0">
+	<div class="col-12">
+		<p class="h6">Antrag der Abg. Max Muster und Maria Muster betreffend ein Gesetz, mit dem das Gemeinde-Vertragsbedienstetengesetz 2001 geändert wird
+</p>
+		<p>Beilagennummer: 306</p>
+	</div>
+	<a
+		class="col-12 col-sm-6 col-lg"
+		href="viewExtern?id=36169"
+	>
+		<i class="fas fa-file-alt" aria-hidden="true"></i> Meldung Anschauen
+	</a>
+		<a class="col-12 col-sm-6 col-lg" href="http://www.salzburg.gv.at/00201lpi/16Gesetzgebungsperiode/5Session/306.pdf">
+			<i class="fas fa-file-pdf" aria-hidden="true"></i> Pdf-Dokument
+		</a>
+		<a class="col-12 col-sm-6 col-lg" href="http://sbgltg.kavedo.com/local.html?d=23_03_2022&i=74" target="_blank"><img src="http://sbgltg.kavedo.com/css/play.png">
+			<i class="fas fa-film" aria-hidden="true"></i> Video-Archiv
+		</a>
+</div>
+			<div class="row">
+				<div class="col mt-3">
+					<em
+						><strong
+							>Referenz Meldung </strong
+						>
+						vom 23.03.2022</em
+					>
+				</div>
+			</div>
+<div class="row ml-0">
+	<div class="col-12">
+		<p class="h6">Bericht des Verfassungs- und Verwaltungsausschusses zum Antrag der Abg. Max Muster und Maria Muster (Nr. 306 der Beilagen) betreffend ein Gesetz, mit dem das Gemeinde-Vertragsbedienstetengesetz 2001 geändert wird
+</p>
+		<p>Beilagennummer: 343</p>
+	</div>
+	<a
+		class="col-12 col-sm-6 col-lg"
+		href="viewExtern?id=36259"
+	>
+		<i class="fas fa-file-alt" aria-hidden="true"></i> Meldung Anschauen
+	</a>
+		<a class="col-12 col-sm-6 col-lg" href="http://www.salzburg.gv.at/00201lpi/16Gesetzgebungsperiode/5Session/343.pdf">
+			<i class="fas fa-file-pdf" aria-hidden="true"></i> Pdf-Dokument
+		</a>
+</div>
+	</td>
+</tr>
+<tr>
+	<td>
+		<div class="row align-items-stretch pr-2 mb-2">
+			<div class="col-12 col-md">
+				<strong
+					>Meldung </strong
+				>
+				vom 23.03.2022
+			</div>
+		</div>
+<div class="row ml-0">
+	<div class="col-12">
+		<p class="h6">Antrag der Abg. Max Muster und Maria Muster betreffend ein Gesetz, mit dem das Salzburger Nächtigungsabgabengesetz und das Salzburger Tourismusgesetz 2003 geändert werden
+</p>
+		<p>Beilagennummer: 305</p>
+	</div>
+	<a
+		class="col-12 col-sm-6 col-lg"
+		href="viewExtern?id=36168"
+	>
+		<i class="fas fa-file-alt" aria-hidden="true"></i> Meldung Anschauen
+	</a>
+		<a class="col-12 col-sm-6 col-lg" href="http://www.salzburg.gv.at/00201lpi/16Gesetzgebungsperiode/5Session/305.pdf">
+			<i class="fas fa-file-pdf" aria-hidden="true"></i> Pdf-Dokument
+		</a>
+		<a class="col-12 col-sm-6 col-lg" href="http://sbgltg.kavedo.com/local.html?d=23_03_2022&i=81" target="_blank"><img src="http://sbgltg.kavedo.com/css/play.png">
+			<i class="fas fa-film" aria-hidden="true"></i> Video-Archiv
+		</a>
+</div>
+			<div class="row">
+				<div class="col mt-3">
+					<em
+						><strong
+							>Referenz Meldung </strong
+						>
+						vom 23.03.2022</em
+					>
+				</div>
+			</div>
+<div class="row ml-0">
+	<div class="col-12">
+		<p class="h6">Bericht des Verfassungs- und Verwaltungsausschusses zum Antrag der Abg. Max Muster und Maria Muster (Nr. 305 der Beilagen) betreffend ein Gesetz, mit dem das Salzburger Nächtigungsabgabengesetz und das Salzburger Tourismusgesetz 2003 geändert werden
+</p>
+		<p>Beilagennummer: 344</p>
+	</div>
+	<a
+		class="col-12 col-sm-6 col-lg"
+		href="viewExtern?id=36260"
+	>
+		<i class="fas fa-file-alt" aria-hidden="true"></i> Meldung Anschauen
+	</a>
+		<a class="col-12 col-sm-6 col-lg" href="http://www.salzburg.gv.at/00201lpi/16Gesetzgebungsperiode/5Session/344.pdf">
+			<i class="fas fa-file-pdf" aria-hidden="true"></i> Pdf-Dokument
+		</a>
+</div>
+	</td>
+</tr>
+<tr>
+	<td>
+		<div class="row align-items-stretch pr-2 mb-2">
+			<div class="col-12 col-md">
+				<strong
+					>Meldung </strong
+				>
+				vom 23.03.2022
+			</div>
+		</div>
+<div class="row ml-0">
+	<div class="col-12">
+		<p class="h6">Antrag der Abg. Max Muster und Maria Muster betreffend ein Gesetz, mit dem befristete Sonderbestimmungen zum Bau- und Raumordnungsrecht für die Unterbringung von hilfs- und schutzbedürftigen Fremden erlassen werden (Flüchtlingsunterkünftegesetz 2022- FUG 2022)
+</p>
+		<p>Beilagennummer: 304</p>
+	</div>
+	<a
+		class="col-12 col-sm-6 col-lg"
+		href="viewExtern?id=36167"
+	>
+		<i class="fas fa-file-alt" aria-hidden="true"></i> Meldung Anschauen
+	</a>
+		<a class="col-12 col-sm-6 col-lg" href="http://www.salzburg.gv.at/00201lpi/16Gesetzgebungsperiode/5Session/304.pdf">
+			<i class="fas fa-file-pdf" aria-hidden="true"></i> Pdf-Dokument
+		</a>
+		<a class="col-12 col-sm-6 col-lg" href="http://sbgltg.kavedo.com/local.html?d=23_03_2022&i=87" target="_blank"><img src="http://sbgltg.kavedo.com/css/play.png">
+			<i class="fas fa-film" aria-hidden="true"></i> Video-Archiv
+		</a>
+</div>
+			<div class="row">
+				<div class="col mt-3">
+					<em
+						><strong
+							>Referenz Meldung </strong
+						>
+						vom 23.03.2022</em
+					>
+				</div>
+			</div>
+<div class="row ml-0">
+	<div class="col-12">
+		<p class="h6">Bericht des Verfassungs- und Verwaltungsausschusses zum Antrag der Abg. Max Muster und Maria Muster (Nr. 304 der Beilagen) betreffend ein Gesetz, mit dem befristete Sonderbestimmungen zum Bau- und Raumordnungsrecht für die Unterbringung von hilfs- und schutzbedürftigen Fremden erlassen werden (Flüchtlingsunterkünftegesetz 2022- FUG 2022)
+</p>
+		<p>Beilagennummer: 345</p>
+	</div>
+	<a
+		class="col-12 col-sm-6 col-lg"
+		href="viewExtern?id=36261"
+	>
+		<i class="fas fa-file-alt" aria-hidden="true"></i> Meldung Anschauen
+	</a>
+		<a class="col-12 col-sm-6 col-lg" href="http://www.salzburg.gv.at/00201lpi/16Gesetzgebungsperiode/5Session/345.pdf">
+			<i class="fas fa-file-pdf" aria-hidden="true"></i> Pdf-Dokument
+		</a>
+</div>
+	</td>
+</tr>
+<tr>
+	<td>
+		<div class="row align-items-stretch pr-2 mb-2">
+			<div class="col-12 col-md">
+				<strong
+					>Meldung </strong
+				>
+				vom 07.10.2020
+			</div>
+		</div>
+<div class="row ml-0">
+	<div class="col-12">
+		<p class="h6">Antrag der Abg. Max Muster und Maria Muster betreffend ein Gesetz, mit dem die Salzburger Gemeindeordnung 2019 geändert wird
+</p>
+		<p>Beilagennummer: 034</p>
+	</div>
+	<a
+		class="col-12 col-sm-6 col-lg"
+		href="viewExtern?id=34447"
+	>
+		<i class="fas fa-file-alt" aria-hidden="true"></i> Meldung Anschauen
+	</a>
+		<a class="col-12 col-sm-6 col-lg" href="http://www.salzburg.gv.at/00201lpi/16Gesetzgebungsperiode/4Session/034.pdf">
+			<i class="fas fa-file-pdf" aria-hidden="true"></i> Pdf-Dokument
+		</a>
+		<a class="col-12 col-sm-6 col-lg" href="http://sbgltg.kavedo.com/local.html?d=07_10_2020&i=81" target="_blank"><img src="http://sbgltg.kavedo.com/css/play.png">
+			<i class="fas fa-film" aria-hidden="true"></i> Video-Archiv
+		</a>
+</div>
+			<div class="row">
+				<div class="col mt-3">
+					<em
+						><strong
+							>Referenz Meldung </strong
+						>
+						vom 07.10.2020</em
+					>
+				</div>
+			</div>
+<div class="row ml-0">
+	<div class="col-12">
+		<p class="h6">Bericht des Verfassungs- und Verwaltungsausschusses zum Antrag der Abg. Max Muster und Maria Muster (Nr. 34 der Beilagen) betreffend ein Gesetz, mit dem die Salzburger Gemeindeordnung 2019 geändert wird
+</p>
+		<p>Beilagennummer: 063</p>
+	</div>
+	<a
+		class="col-12 col-sm-6 col-lg"
+		href="viewExtern?id=34529"
+	>
+		<i class="fas fa-file-alt" aria-hidden="true"></i> Meldung Anschauen
+	</a>
+		<a class="col-12 col-sm-6 col-lg" href="http://www.salzburg.gv.at/00201lpi/16Gesetzgebungsperiode/4Session/063.pdf">
+			<i class="fas fa-file-pdf" aria-hidden="true"></i> Pdf-Dokument
+		</a>
+</div>
+	</td>
+</tr>
+<tr>
+	<td>
+		<div class="row align-items-stretch pr-2 mb-2">
+			<div class="col-12 col-md">
+				<strong
+					>Meldung </strong
+				>
+				vom 07.10.2020
+			</div>
+		</div>
+<div class="row ml-0">
+	<div class="col-12">
+		<p class="h6">Antrag der Abg. Max Muster und Maria Muster betreffend ein Gesetz, mit dem das Salzburger Nächtigungsabgabgengesetz geändert wird
+</p>
+		<p>Beilagennummer: 033</p>
+	</div>
+	<a
+		class="col-12 col-sm-6 col-lg"
+		href="viewExtern?id=34446"
+	>
+		<i class="fas fa-file-alt" aria-hidden="true"></i> Meldung Anschauen
+	</a>
+		<a class="col-12 col-sm-6 col-lg" href="http://www.salzburg.gv.at/00201lpi/16Gesetzgebungsperiode/4Session/033.pdf">
+			<i class="fas fa-file-pdf" aria-hidden="true"></i> Pdf-Dokument
+		</a>
+		<a class="col-12 col-sm-6 col-lg" href="http://sbgltg.kavedo.com/local.html?d=07_10_2020&i=76" target="_blank"><img src="http://sbgltg.kavedo.com/css/play.png">
+			<i class="fas fa-film" aria-hidden="true"></i> Video-Archiv
+		</a>
+</div>
+			<div class="row">
+				<div class="col mt-3">
+					<em
+						><strong
+							>Referenz Meldung </strong
+						>
+						vom 07.10.2020</em
+					>
+				</div>
+			</div>
+<div class="row ml-0">
+	<div class="col-12">
+		<p class="h6">Bericht des Verfassungs- und Verwaltungsausschusses zum Antrag der Abg. Max Muster und Maria Muster (Nr. 33 der Beilagen) betreffend ein Gesetz, mit dem das Salzburger Nächtigungsabgabengesetz geändert wird
+</p>
+		<p>Beilagennummer: 062</p>
+	</div>
+	<a
+		class="col-12 col-sm-6 col-lg"
+		href="viewExtern?id=34534"
+	>
+		<i class="fas fa-file-alt" aria-hidden="true"></i> Meldung Anschauen
+	</a>
+		<a class="col-12 col-sm-6 col-lg" href="http://www.salzburg.gv.at/00201lpi/16Gesetzgebungsperiode/4Session/062.pdf">
+			<i class="fas fa-file-pdf" aria-hidden="true"></i> Pdf-Dokument
+		</a>
+</div>
+	</td>
+</tr>
+<tr>
+	<td>
+		<div class="row align-items-stretch pr-2 mb-2">
+			<div class="col-12 col-md">
+				<strong
+					>Meldung </strong
+				>
+				vom 07.10.2020
+			</div>
+		</div>
+<div class="row ml-0">
+	<div class="col-12">
+		<p class="h6">Antrag der Abg. Max Muster und Maria Muster betreffend ein Verfassungsgesetz, mit dem das Salzburger Stadtrecht 1966 geändert wird
+</p>
+		<p>Beilagennummer: 032</p>
+	</div>
+	<a
+		class="col-12 col-sm-6 col-lg"
+		href="viewExtern?id=34445"
+	>
+		<i class="fas fa-file-alt" aria-hidden="true"></i> Meldung Anschauen
+	</a>
+		<a class="col-12 col-sm-6 col-lg" href="http://www.salzburg.gv.at/00201lpi/16Gesetzgebungsperiode/4Session/032.pdf">
+			<i class="fas fa-file-pdf" aria-hidden="true"></i> Pdf-Dokument
+		</a>
+		<a class="col-12 col-sm-6 col-lg" href="http://sbgltg.kavedo.com/local.html?d=07_10_2020&i=68" target="_blank"><img src="http://sbgltg.kavedo.com/css/play.png">
+			<i class="fas fa-film" aria-hidden="true"></i> Video-Archiv
+		</a>
+</div>
+			<div class="row">
+				<div class="col mt-3">
+					<em
+						><strong
+							>Referenz Meldung </strong
+						>
+						vom 07.10.2020</em
+					>
+				</div>
+			</div>
+<div class="row ml-0">
+	<div class="col-12">
+		<p class="h6">Bericht des Verfassungs- und Verwaltungsausschusses zum Antrag der Abg. Max Muster und Maria Muster (Nr. 32 der Beilagen) betreffend ein Verfassungsgesetz, mit dem das Salzburger Stadtrecht 1966 geändert wird
+</p>
+		<p>Beilagennummer: 061</p>
+	</div>
+	<a
+		class="col-12 col-sm-6 col-lg"
+		href="viewExtern?id=34528"
+	>
+		<i class="fas fa-file-alt" aria-hidden="true"></i> Meldung Anschauen
+	</a>
+		<a class="col-12 col-sm-6 col-lg" href="http://www.salzburg.gv.at/00201lpi/16Gesetzgebungsperiode/4Session/061.pdf">
+			<i class="fas fa-file-pdf" aria-hidden="true"></i> Pdf-Dokument
+		</a>
+</div>
+	</td>
+</tr>
+<tr>
+	<td>
+		<div class="row align-items-stretch pr-2 mb-2">
+			<div class="col-12 col-md">
+				<strong
+					>Meldung </strong
+				>
+				vom 07.10.2020
+			</div>
+		</div>
+<div class="row ml-0">
+	<div class="col-12">
+		<p class="h6">Antrag der Abg. Max Muster und Maria Muster betreffend ein Gesetz, mit dem das Salzburger Mindestsicherungsgesetz geändert wird
+</p>
+		<p>Beilagennummer: 031</p>
+	</div>
+	<a
+		class="col-12 col-sm-6 col-lg"
+		href="viewExtern?id=34444"
+	>
+		<i class="fas fa-file-alt" aria-hidden="true"></i> Meldung Anschauen
+	</a>
+		<a class="col-12 col-sm-6 col-lg" href="http://www.salzburg.gv.at/00201lpi/16Gesetzgebungsperiode/4Session/031.pdf">
+			<i class="fas fa-file-pdf" aria-hidden="true"></i> Pdf-Dokument
+		</a>
+		<a class="col-12 col-sm-6 col-lg" href="http://sbgltg.kavedo.com/local.html?d=07_10_2020&i=64" target="_blank"><img src="http://sbgltg.kavedo.com/css/play.png">
+			<i class="fas fa-film" aria-hidden="true"></i> Video-Archiv
+		</a>
+</div>
+			<div class="row">
+				<div class="col mt-3">
+					<em
+						><strong
+							>Referenz Meldung </strong
+						>
+						vom 07.10.2020</em
+					>
+				</div>
+			</div>
+<div class="row ml-0">
+	<div class="col-12">
+		<p class="h6">Bericht des Verfassungs- und Verwaltungsausschusses zum Antrag der Abg. Max Muster und Maria Muster (Nr. 31 der Beilagen) betreffend ein Gesetz, mit dem das Salzburger Mindestsicherungsgesetz geändert wird
+</p>
+		<p>Beilagennummer: 060</p>
+	</div>
+	<a
+		class="col-12 col-sm-6 col-lg"
+		href="viewExtern?id=34527"
+	>
+		<i class="fas fa-file-alt" aria-hidden="true"></i> Meldung Anschauen
+	</a>
+		<a class="col-12 col-sm-6 col-lg" href="http://www.salzburg.gv.at/00201lpi/16Gesetzgebungsperiode/4Session/060.pdf">
+			<i class="fas fa-file-pdf" aria-hidden="true"></i> Pdf-Dokument
+		</a>
+</div>
+	</td>
+</tr>
+<tr>
+	<td>
+		<div class="row align-items-stretch pr-2 mb-2">
+			<div class="col-12 col-md">
+				<strong
+					>Meldung </strong
+				>
+				vom 27.05.2020
+			</div>
+		</div>
+<div class="row ml-0">
+	<div class="col-12">
+		<p class="h6">Antrag der Abg. Max Muster und Maria Muster betreffend ein Gesetz, mit dem das Salzburger Tourismusgesetz 2003 geändert wird
+</p>
+		<p>Beilagennummer: 396</p>
+	</div>
+	<a
+		class="col-12 col-sm-6 col-lg"
+		href="viewExtern?id=34110"
+	>
+		<i class="fas fa-file-alt" aria-hidden="true"></i> Meldung Anschauen
+	</a>
+		<a class="col-12 col-sm-6 col-lg" href="http://www.salzburg.gv.at/00201lpi/16Gesetzgebungsperiode/3Session/396.pdf">
+			<i class="fas fa-file-pdf" aria-hidden="true"></i> Pdf-Dokument
+		</a>
+		<a class="col-12 col-sm-6 col-lg" href="http://sbgltg.kavedo.com/local.html?d=27_05_2020&i=101" target="_blank"><img src="http://sbgltg.kavedo.com/css/play.png">
+			<i class="fas fa-film" aria-hidden="true"></i> Video-Archiv
+		</a>
+</div>
+			<div class="row">
+				<div class="col mt-3">
+					<em
+						><strong
+							>Referenz Meldung </strong
+						>
+						vom 27.05.2020</em
+					>
+				</div>
+			</div>
+<div class="row ml-0">
+	<div class="col-12">
+		<p class="h6">Bericht des Verfassungs- und Verwaltungsausschusses zum Antrag der Abg. Max Muster und Maria Muster (Nr. 396 der Beilagen) betreffend ein Gesetz, mit dem das Salzburger Tourismusgesetz 2003 geändert wird
+</p>
+		<p>Beilagennummer: 437</p>
+	</div>
+	<a
+		class="col-12 col-sm-6 col-lg"
+		href="viewExtern?id=34191"
+	>
+		<i class="fas fa-file-alt" aria-hidden="true"></i> Meldung Anschauen
+	</a>
+		<a class="col-12 col-sm-6 col-lg" href="http://www.salzburg.gv.at/00201lpi/16Gesetzgebungsperiode/3Session/437.pdf">
+			<i class="fas fa-file-pdf" aria-hidden="true"></i> Pdf-Dokument
+		</a>
+</div>
+	</td>
+</tr>
+<tr>
+	<td>
+		<div class="row align-items-stretch pr-2 mb-2">
+			<div class="col-12 col-md">
+				<strong
+					>Meldung </strong
+				>
+				vom 01.04.2020
+			</div>
+		</div>
+<div class="row ml-0">
+	<div class="col-12">
+		<p class="h6">Antrag der Abg. Max Muster und Maria Muster betreffend eine Änderung des Salzburger Wohnbauförderungsgesetz 2015
+</p>
+		<p>Beilagennummer: 350</p>
+	</div>
+	<a
+		class="col-12 col-sm-6 col-lg"
+		href="viewExtern?id=34044"
+	>
+		<i class="fas fa-file-alt" aria-hidden="true"></i> Meldung Anschauen
+	</a>
+		<a class="col-12 col-sm-6 col-lg" href="http://www.salzburg.gv.at/00201lpi/16Gesetzgebungsperiode/3Session/350.pdf">
+			<i class="fas fa-file-pdf" aria-hidden="true"></i> Pdf-Dokument
+		</a>
+		<a class="col-12 col-sm-6 col-lg" href="http://sbgltg.kavedo.com/local.html?d=01_04_2020&i=118" target="_blank"><img src="http://sbgltg.kavedo.com/css/play.png">
+			<i class="fas fa-film" aria-hidden="true"></i> Video-Archiv
+		</a>
+</div>
+			<div class="row">
+				<div class="col mt-3">
+					<em
+						><strong
+							>Referenz Meldung </strong
+						>
+						vom 01.04.2020</em
+					>
+				</div>
+			</div>
+<div class="row ml-0">
+	<div class="col-12">
+		<p class="h6">Bericht des Verfassungs- und Verwaltungsausschusses zum Antrag der Abg. Max Muster und Maria Muster (Nr. 350 der Beilagen) betreffend eine Änderung des Salzburger Wohnbauförderungsgesetz 2015 </p>
+		<p>Beilagennummer: 363</p>
+	</div>
+	<a
+		class="col-12 col-sm-6 col-lg"
+		href="viewExtern?id=34057"
+	>
+		<i class="fas fa-file-alt" aria-hidden="true"></i> Meldung Anschauen
+	</a>
+		<a class="col-12 col-sm-6 col-lg" href="http://www.salzburg.gv.at/00201lpi/16Gesetzgebungsperiode/3Session/363.pdf">
+			<i class="fas fa-file-pdf" aria-hidden="true"></i> Pdf-Dokument
+		</a>
+</div>
+	</td>
+</tr>
+<tr>
+	<td>
+		<div class="row align-items-stretch pr-2 mb-2">
+			<div class="col-12 col-md">
+				<strong
+					>Meldung </strong
+				>
+				vom 01.04.2020
+			</div>
+		</div>
+<div class="row ml-0">
+	<div class="col-12">
+		<p class="h6">Antrag der Abg. Max Muster und Maria Muster betreffend einer Änderung des Salzburger Gleichbehandlungsgesetzes
+</p>
+		<p>Beilagennummer: 349</p>
+	</div>
+	<a
+		class="col-12 col-sm-6 col-lg"
+		href="viewExtern?id=34043"
+	>
+		<i class="fas fa-file-alt" aria-hidden="true"></i> Meldung Anschauen
+	</a>
+		<a class="col-12 col-sm-6 col-lg" href="http://www.salzburg.gv.at/00201lpi/16Gesetzgebungsperiode/3Session/349.pdf">
+			<i class="fas fa-file-pdf" aria-hidden="true"></i> Pdf-Dokument
+		</a>
+		<a class="col-12 col-sm-6 col-lg" href="http://sbgltg.kavedo.com/local.html?d=01_04_2020&i=114" target="_blank"><img src="http://sbgltg.kavedo.com/css/play.png">
+			<i class="fas fa-film" aria-hidden="true"></i> Video-Archiv
+		</a>
+</div>
+			<div class="row">
+				<div class="col mt-3">
+					<em
+						><strong
+							>Referenz Meldung </strong
+						>
+						vom 01.04.2020</em
+					>
+				</div>
+			</div>
+<div class="row ml-0">
+	<div class="col-12">
+		<p class="h6">Bericht des Verfassungs- und Verwaltungsausschusses zum Antrag der Abg. Max Muster und Maria Muster (Nr. 349 der Beilagen) betreffend einer Änderung des Salzburger Gleichbehandlungsgesetzes
+</p>
+		<p>Beilagennummer: 362</p>
+	</div>
+	<a
+		class="col-12 col-sm-6 col-lg"
+		href="viewExtern?id=34056"
+	>
+		<i class="fas fa-file-alt" aria-hidden="true"></i> Meldung Anschauen
+	</a>
+		<a class="col-12 col-sm-6 col-lg" href="http://www.salzburg.gv.at/00201lpi/16Gesetzgebungsperiode/3Session/362.pdf">
+			<i class="fas fa-file-pdf" aria-hidden="true"></i> Pdf-Dokument
+		</a>
+</div>
+	</td>
+</tr>
+<tr>
+	<td>
+		<div class="row align-items-stretch pr-2 mb-2">
+			<div class="col-12 col-md">
+				<strong
+					>Meldung </strong
+				>
+				vom 01.04.2020
+			</div>
+		</div>
+<div class="row ml-0">
+	<div class="col-12">
+		<p class="h6">Antrag der Abg. Max Muster und Maria Muster betreffend einer Änderung des Salzburger Kinderbildungs- und -betreuungsgesetzes 2019
+</p>
+		<p>Beilagennummer: 348</p>
+	</div>
+	<a
+		class="col-12 col-sm-6 col-lg"
+		href="viewExtern?id=34042"
+	>
+		<i class="fas fa-file-alt" aria-hidden="true"></i> Meldung Anschauen
+	</a>
+		<a class="col-12 col-sm-6 col-lg" href="http://www.salzburg.gv.at/00201lpi/16Gesetzgebungsperiode/3Session/348.pdf">
+			<i class="fas fa-file-pdf" aria-hidden="true"></i> Pdf-Dokument
+		</a>
+		<a class="col-12 col-sm-6 col-lg" href="http://sbgltg.kavedo.com/local.html?d=01_04_2020&i=104" target="_blank"><img src="http://sbgltg.kavedo.com/css/play.png">
+			<i class="fas fa-film" aria-hidden="true"></i> Video-Archiv
+		</a>
+</div>
+			<div class="row">
+				<div class="col mt-3">
+					<em
+						><strong
+							>Referenz Meldung </strong
+						>
+						vom 01.04.2020</em
+					>
+				</div>
+			</div>
+<div class="row ml-0">
+	<div class="col-12">
+		<p class="h6">Bericht des Verfassungs- und Verwaltungsausschusses der Abg. Max Muster und Maria Muster (Nr. 348 der Beilagen) betreffend einer Änderung des Salzburger Kinderbildungs- und -betreuungsgesetzes 2019
+</p>
+		<p>Beilagennummer: 361</p>
+	</div>
+	<a
+		class="col-12 col-sm-6 col-lg"
+		href="viewExtern?id=34055"
+	>
+		<i class="fas fa-file-alt" aria-hidden="true"></i> Meldung Anschauen
+	</a>
+		<a class="col-12 col-sm-6 col-lg" href="http://www.salzburg.gv.at/00201lpi/16Gesetzgebungsperiode/3Session/361.pdf">
+			<i class="fas fa-file-pdf" aria-hidden="true"></i> Pdf-Dokument
+		</a>
+</div>
+	</td>
+</tr>
+<tr>
+	<td>
+		<div class="row align-items-stretch pr-2 mb-2">
+			<div class="col-12 col-md">
+				<strong
+					>Meldung </strong
+				>
+				vom 01.04.2020
+			</div>
+		</div>
+<div class="row ml-0">
+	<div class="col-12">
+		<p class="h6">Antrag der Abg. Max Muster und Maria Muster betreffend der Bestimmung des Inkrafttretens der Änderungen des Salzburger Mindestsicherungsgesetzes
+</p>
+		<p>Beilagennummer: 347</p>
+	</div>
+	<a
+		class="col-12 col-sm-6 col-lg"
+		href="viewExtern?id=34041"
+	>
+		<i class="fas fa-file-alt" aria-hidden="true"></i> Meldung Anschauen
+	</a>
+		<a class="col-12 col-sm-6 col-lg" href="http://www.salzburg.gv.at/00201lpi/16Gesetzgebungsperiode/3Session/347.pdf">
+			<i class="fas fa-file-pdf" aria-hidden="true"></i> Pdf-Dokument
+		</a>
+		<a class="col-12 col-sm-6 col-lg" href="http://sbgltg.kavedo.com/local.html?d=01_04_2020&i=101" target="_blank"><img src="http://sbgltg.kavedo.com/css/play.png">
+			<i class="fas fa-film" aria-hidden="true"></i> Video-Archiv
+		</a>
+</div>
+			<div class="row">
+				<div class="col mt-3">
+					<em
+						><strong
+							>Referenz Meldung </strong
+						>
+						vom 01.04.2020</em
+					>
+				</div>
+			</div>
+<div class="row ml-0">
+	<div class="col-12">
+		<p class="h6">Bericht des Verfassungs- und Verwaltungsausschusses zum Antrag der Abg. Max Muster und Maria Muster (Nr. 347 der Beilagen) betreffend der Bestimmung des Inkrafttretens der Änderungen des Salzburger Mindestsicherungsgesetzes
+</p>
+		<p>Beilagennummer: 360</p>
+	</div>
+	<a
+		class="col-12 col-sm-6 col-lg"
+		href="viewExtern?id=34101"
+	>
+		<i class="fas fa-file-alt" aria-hidden="true"></i> Meldung Anschauen
+	</a>
+		<a class="col-12 col-sm-6 col-lg" href="http://www.salzburg.gv.at/00201lpi/16Gesetzgebungsperiode/3Session/360.pdf">
+			<i class="fas fa-file-pdf" aria-hidden="true"></i> Pdf-Dokument
+		</a>
+</div>
+	</td>
+</tr>
+<tr>
+	<td>
+		<div class="row align-items-stretch pr-2 mb-2">
+			<div class="col-12 col-md">
+				<strong
+					>Meldung </strong
+				>
+				vom 01.04.2020
+			</div>
+		</div>
+<div class="row ml-0">
+	<div class="col-12">
+		<p class="h6">Antrag der Abg. Max Muster und Maria Muster betreffend einer Änderung des Salzburger Pflegegesetzes
+</p>
+		<p>Beilagennummer: 346</p>
+	</div>
+	<a
+		class="col-12 col-sm-6 col-lg"
+		href="viewExtern?id=34040"
+	>
+		<i class="fas fa-file-alt" aria-hidden="true"></i> Meldung Anschauen
+	</a>
+		<a class="col-12 col-sm-6 col-lg" href="http://www.salzburg.gv.at/00201lpi/16Gesetzgebungsperiode/3Session/346.pdf">
+			<i class="fas fa-file-pdf" aria-hidden="true"></i> Pdf-Dokument
+		</a>
+		<a class="col-12 col-sm-6 col-lg" href="http://sbgltg.kavedo.com/local.html?d=01_04_2020&i=98" target="_blank"><img src="http://sbgltg.kavedo.com/css/play.png">
+			<i class="fas fa-film" aria-hidden="true"></i> Video-Archiv
+		</a>
+</div>
+			<div class="row">
+				<div class="col mt-3">
+					<em
+						><strong
+							>Referenz Meldung </strong
+						>
+						vom 01.04.2020</em
+					>
+				</div>
+			</div>
+<div class="row ml-0">
+	<div class="col-12">
+		<p class="h6">Bericht des Verfassungs- und Verwaltungsausschusses zum Antrag der Abg. Max Muster und Maria Muster (Nr. 346 der Beilagen) betreffend ein Gesetz, mit dem das Salzburger Pflegegesetz geändert wird
+</p>
+		<p>Beilagennummer: 359</p>
+	</div>
+	<a
+		class="col-12 col-sm-6 col-lg"
+		href="viewExtern?id=34053"
+	>
+		<i class="fas fa-file-alt" aria-hidden="true"></i> Meldung Anschauen
+	</a>
+		<a class="col-12 col-sm-6 col-lg" href="http://www.salzburg.gv.at/00201lpi/16Gesetzgebungsperiode/3Session/359.pdf">
+			<i class="fas fa-file-pdf" aria-hidden="true"></i> Pdf-Dokument
+		</a>
+</div>
+	</td>
+</tr>
+<tr>
+	<td>
+		<div class="row align-items-stretch pr-2 mb-2">
+			<div class="col-12 col-md">
+				<strong
+					>Meldung </strong
+				>
+				vom 01.04.2020
+			</div>
+		</div>
+<div class="row ml-0">
+	<div class="col-12">
+		<p class="h6">Antrag der Abg. Max Muster und Maria Muster betreffend ein Gesetz, mit dem das Salzburger Tourismusgesetz 2003 geändert wird
+</p>
+		<p>Beilagennummer: 345</p>
+	</div>
+	<a
+		class="col-12 col-sm-6 col-lg"
+		href="viewExtern?id=34039"
+	>
+		<i class="fas fa-file-alt" aria-hidden="true"></i> Meldung Anschauen
+	</a>
+		<a class="col-12 col-sm-6 col-lg" href="http://www.salzburg.gv.at/00201lpi/16Gesetzgebungsperiode/3Session/345.pdf">
+			<i class="fas fa-file-pdf" aria-hidden="true"></i> Pdf-Dokument
+		</a>
+		<a class="col-12 col-sm-6 col-lg" href="http://sbgltg.kavedo.com/local.html?d=01_04_2020&i=95" target="_blank"><img src="http://sbgltg.kavedo.com/css/play.png">
+			<i class="fas fa-film" aria-hidden="true"></i> Video-Archiv
+		</a>
+</div>
+			<div class="row">
+				<div class="col mt-3">
+					<em
+						><strong
+							>Referenz Meldung </strong
+						>
+						vom 01.04.2020</em
+					>
+				</div>
+			</div>
+<div class="row ml-0">
+	<div class="col-12">
+		<p class="h6">Bericht des Verfassungs- und Verwaltungsausschusses zum Antrag der Abg. Max Muster und Maria Muster (Nr. 345 der Beilagen) betreffend ein Gesetz, mit dem das Salzburger Tourismusgesetz 2003 geändert wird
+</p>
+		<p>Beilagennummer: 358</p>
+	</div>
+	<a
+		class="col-12 col-sm-6 col-lg"
+		href="viewExtern?id=34052"
+	>
+		<i class="fas fa-file-alt" aria-hidden="true"></i> Meldung Anschauen
+	</a>
+		<a class="col-12 col-sm-6 col-lg" href="http://www.salzburg.gv.at/00201lpi/16Gesetzgebungsperiode/3Session/358.pdf">
+			<i class="fas fa-file-pdf" aria-hidden="true"></i> Pdf-Dokument
+		</a>
+</div>
+	</td>
+</tr>
+<tr>
+	<td>
+		<div class="row align-items-stretch pr-2 mb-2">
+			<div class="col-12 col-md">
+				<strong
+					>Meldung </strong
+				>
+				vom 01.04.2020
+			</div>
+		</div>
+<div class="row ml-0">
+	<div class="col-12">
+		<p class="h6">Antrag der Abg. Max Muster und Maria Muster betreffend ein Gesetz, mit dem das Salzburger Naturschutzgesetz 1999 geändert wird
+</p>
+		<p>Beilagennummer: 344</p>
+	</div>
+	<a
+		class="col-12 col-sm-6 col-lg"
+		href="viewExtern?id=34038"
+	>
+		<i class="fas fa-file-alt" aria-hidden="true"></i> Meldung Anschauen
+	</a>
+		<a class="col-12 col-sm-6 col-lg" href="http://www.salzburg.gv.at/00201lpi/16Gesetzgebungsperiode/3Session/344.pdf">
+			<i class="fas fa-file-pdf" aria-hidden="true"></i> Pdf-Dokument
+		</a>
+		<a class="col-12 col-sm-6 col-lg" href="http://sbgltg.kavedo.com/local.html?d=01_04_2020&i=93" target="_blank"><img src="http://sbgltg.kavedo.com/css/play.png">
+			<i class="fas fa-film" aria-hidden="true"></i> Video-Archiv
+		</a>
+</div>
+			<div class="row">
+				<div class="col mt-3">
+					<em
+						><strong
+							>Referenz Meldung </strong
+						>
+						vom 01.04.2020</em
+					>
+				</div>
+			</div>
+<div class="row ml-0">
+	<div class="col-12">
+		<p class="h6">Bericht des Verfassungs- und Verwaltungsausschusses zum Antrag der Abg. Max Muster und Maria Muster (Nr. 344 der Beilagen) betreffend ein Gesetz, mit dem das Salzburger Naturschutzgesetz 1999 geändert wird
+</p>
+		<p>Beilagennummer: 357</p>
+	</div>
+	<a
+		class="col-12 col-sm-6 col-lg"
+		href="viewExtern?id=34051"
+	>
+		<i class="fas fa-file-alt" aria-hidden="true"></i> Meldung Anschauen
+	</a>
+		<a class="col-12 col-sm-6 col-lg" href="http://www.salzburg.gv.at/00201lpi/16Gesetzgebungsperiode/3Session/357.pdf">
+			<i class="fas fa-file-pdf" aria-hidden="true"></i> Pdf-Dokument
+		</a>
+</div>
+	</td>
+</tr>
+<tr>
+	<td>
+		<div class="row align-items-stretch pr-2 mb-2">
+			<div class="col-12 col-md">
+				<strong
+					>Meldung </strong
+				>
+				vom 01.04.2020
+			</div>
+		</div>
+<div class="row ml-0">
+	<div class="col-12">
+		<p class="h6">Antrag der Abg. Max Muster und Maria Muster betreffend ein Gesetz, mit dem das Salzburger Landwirtschaftliche Schulgesetz 2018 geändert wird
+</p>
+		<p>Beilagennummer: 343</p>
+	</div>
+	<a
+		class="col-12 col-sm-6 col-lg"
+		href="viewExtern?id=34037"
+	>
+		<i class="fas fa-file-alt" aria-hidden="true"></i> Meldung Anschauen
+	</a>
+		<a class="col-12 col-sm-6 col-lg" href="http://www.salzburg.gv.at/00201lpi/16Gesetzgebungsperiode/3Session/343.pdf">
+			<i class="fas fa-file-pdf" aria-hidden="true"></i> Pdf-Dokument
+		</a>
+		<a class="col-12 col-sm-6 col-lg" href="http://sbgltg.kavedo.com/local.html?d=01_04_2020&i=90" target="_blank"><img src="http://sbgltg.kavedo.com/css/play.png">
+			<i class="fas fa-film" aria-hidden="true"></i> Video-Archiv
+		</a>
+</div>
+			<div class="row">
+				<div class="col mt-3">
+					<em
+						><strong
+							>Referenz Meldung </strong
+						>
+						vom 01.04.2020</em
+					>
+				</div>
+			</div>
+<div class="row ml-0">
+	<div class="col-12">
+		<p class="h6">Bericht des Verfassungs- und Verwaltungsausschusses zum Antrag der Abg. Max Muster und Maria Muster (Nr. 343 der Beilagen) betreffend ein Gesetz, mit dem das Salzburger Landwirtschaftliche Schulgesetz 2018 geändert wird
+</p>
+		<p>Beilagennummer: 356</p>
+	</div>
+	<a
+		class="col-12 col-sm-6 col-lg"
+		href="viewExtern?id=34050"
+	>
+		<i class="fas fa-file-alt" aria-hidden="true"></i> Meldung Anschauen
+	</a>
+		<a class="col-12 col-sm-6 col-lg" href="http://www.salzburg.gv.at/00201lpi/16Gesetzgebungsperiode/3Session/356.pdf">
+			<i class="fas fa-file-pdf" aria-hidden="true"></i> Pdf-Dokument
+		</a>
+</div>
+	</td>
+</tr>
+<tr>
+	<td>
+		<div class="row align-items-stretch pr-2 mb-2">
+			<div class="col-12 col-md">
+				<strong
+					>Meldung </strong
+				>
+				vom 01.04.2020
+			</div>
+		</div>
+<div class="row ml-0">
+	<div class="col-12">
+		<p class="h6">Antrag der Abg. Max Muster und Maria Muster betreffend ein Gesetz, mit dem das Salzburger Krankenanstaltengesetz 2000 geändert wird
+</p>
+		<p>Beilagennummer: 342</p>
+	</div>
+	<a
+		class="col-12 col-sm-6 col-lg"
+		href="viewExtern?id=34036"
+	>
+		<i class="fas fa-file-alt" aria-hidden="true"></i> Meldung Anschauen
+	</a>
+		<a class="col-12 col-sm-6 col-lg" href="http://www.salzburg.gv.at/00201lpi/16Gesetzgebungsperiode/3Session/342.pdf">
+			<i class="fas fa-file-pdf" aria-hidden="true"></i> Pdf-Dokument
+		</a>
+		<a class="col-12 col-sm-6 col-lg" href="http://sbgltg.kavedo.com/local.html?d=01_04_2020&i=85" target="_blank"><img src="http://sbgltg.kavedo.com/css/play.png">
+			<i class="fas fa-film" aria-hidden="true"></i> Video-Archiv
+		</a>
+</div>
+			<div class="row">
+				<div class="col mt-3">
+					<em
+						><strong
+							>Referenz Meldung </strong
+						>
+						vom 01.04.2020</em
+					>
+				</div>
+			</div>
+<div class="row ml-0">
+	<div class="col-12">
+		<p class="h6">Bericht des Verfassungs- und Verwaltungsausschusses zum Antrag der Abg. Max Muster und Maria Muster (Nr. 342 der Beilagen) betreffend ein Gesetz, mit dem das Salzburger Krankenanstaltengesetz 2000 geändert wird
+</p>
+		<p>Beilagennummer: 355</p>
+	</div>
+	<a
+		class="col-12 col-sm-6 col-lg"
+		href="viewExtern?id=34091"
+	>
+		<i class="fas fa-file-alt" aria-hidden="true"></i> Meldung Anschauen
+	</a>
+		<a class="col-12 col-sm-6 col-lg" href="http://www.salzburg.gv.at/00201lpi/16Gesetzgebungsperiode/3Session/355.pdf">
+			<i class="fas fa-file-pdf" aria-hidden="true"></i> Pdf-Dokument
+		</a>
+</div>
+	</td>
+</tr>
+<tr>
+	<td>
+		<div class="row align-items-stretch pr-2 mb-2">
+			<div class="col-12 col-md">
+				<strong
+					>Meldung </strong
+				>
+				vom 01.04.2020
+			</div>
+		</div>
+<div class="row ml-0">
+	<div class="col-12">
+		<p class="h6">Antrag der Abg. Max Muster und Maria Muster betreffend ein Gesetz, mit dem das Salzburger Landes-Beamtengesetz 1987, das Landes-Vertragsbedienstetengesetz 2000, das Landesbediensteten-Gehaltsgesetz, das Magistrats-Bedienstetengesetz, das Salzburger Gemeindebeamtengesetz 1968, das Gemeinde-Vertragsbedienstetengesetz 2001 und das Gemeinde-Personalvertretungsgesetz geändert werden
+</p>
+		<p>Beilagennummer: 341</p>
+	</div>
+	<a
+		class="col-12 col-sm-6 col-lg"
+		href="viewExtern?id=34035"
+	>
+		<i class="fas fa-file-alt" aria-hidden="true"></i> Meldung Anschauen
+	</a>
+		<a class="col-12 col-sm-6 col-lg" href="http://www.salzburg.gv.at/00201lpi/16Gesetzgebungsperiode/3Session/341.pdf">
+			<i class="fas fa-file-pdf" aria-hidden="true"></i> Pdf-Dokument
+		</a>
+		<a class="col-12 col-sm-6 col-lg" href="http://sbgltg.kavedo.com/local.html?d=01_04_2020&i=36" target="_blank"><img src="http://sbgltg.kavedo.com/css/play.png">
+			<i class="fas fa-film" aria-hidden="true"></i> Video-Archiv
+		</a>
+</div>
+			<div class="row">
+				<div class="col mt-3">
+					<em
+						><strong
+							>Referenz Meldung </strong
+						>
+						vom 01.04.2020</em
+					>
+				</div>
+			</div>
+<div class="row ml-0">
+	<div class="col-12">
+		<p class="h6">Bericht des Verfassungs- und Verwaltungsausschusses zum Antrag der Abg. Max Muster und Maria Muster (Nr. 341 der Beilagen) betreffend ein Gesetz, mit dem das Salzburger Landes-Beamtengesetz 1987, das Landes-Vertragsbedienstetengesetz 2000, ua geändert werden
+</p>
+		<p>Beilagennummer: 354</p>
+	</div>
+	<a
+		class="col-12 col-sm-6 col-lg"
+		href="viewExtern?id=34048"
+	>
+		<i class="fas fa-file-alt" aria-hidden="true"></i> Meldung Anschauen
+	</a>
+		<a class="col-12 col-sm-6 col-lg" href="http://www.salzburg.gv.at/00201lpi/16Gesetzgebungsperiode/3Session/354.pdf">
+			<i class="fas fa-file-pdf" aria-hidden="true"></i> Pdf-Dokument
+		</a>
+</div>
+	</td>
+</tr>
+<tr>
+	<td>
+		<div class="row align-items-stretch pr-2 mb-2">
+			<div class="col-12 col-md">
+				<strong
+					>Meldung </strong
+				>
+				vom 01.04.2020
+			</div>
+		</div>
+<div class="row ml-0">
+	<div class="col-12">
+		<p class="h6">Antrag der Abg. Max Muster und Maria Muster betreffend ein Landesverfassungsgesetz, mit dem das Salzburger Stadtrecht 1966 geändert wird
+</p>
+		<p>Beilagennummer: 340</p>
+	</div>
+	<a
+		class="col-12 col-sm-6 col-lg"
+		href="viewExtern?id=34034"
+	>
+		<i class="fas fa-file-alt" aria-hidden="true"></i> Meldung Anschauen
+	</a>
+		<a class="col-12 col-sm-6 col-lg" href="http://www.salzburg.gv.at/00201lpi/16Gesetzgebungsperiode/3Session/340.pdf">
+			<i class="fas fa-file-pdf" aria-hidden="true"></i> Pdf-Dokument
+		</a>
+		<a class="col-12 col-sm-6 col-lg" href="http://sbgltg.kavedo.com/local.html?d=01_04_2020&i=34" target="_blank"><img src="http://sbgltg.kavedo.com/css/play.png">
+			<i class="fas fa-film" aria-hidden="true"></i> Video-Archiv
+		</a>
+</div>
+			<div class="row">
+				<div class="col mt-3">
+					<em
+						><strong
+							>Referenz Meldung </strong
+						>
+						vom 01.04.2020</em
+					>
+				</div>
+			</div>
+<div class="row ml-0">
+	<div class="col-12">
+		<p class="h6">Bericht des Verfassungs- und Verwaltungsausschusses zum Antrag der Abg. Max Muster und Maria Muster (Nr. 340 der Beilagen) betreffend ein Landesverfassungsgesetz, mit dem das Salzburger Stadtrecht 1966 geändert wird
+</p>
+		<p>Beilagennummer: 353</p>
+	</div>
+	<a
+		class="col-12 col-sm-6 col-lg"
+		href="viewExtern?id=34047"
+	>
+		<i class="fas fa-file-alt" aria-hidden="true"></i> Meldung Anschauen
+	</a>
+		<a class="col-12 col-sm-6 col-lg" href="http://www.salzburg.gv.at/00201lpi/16Gesetzgebungsperiode/3Session/353.pdf">
+			<i class="fas fa-file-pdf" aria-hidden="true"></i> Pdf-Dokument
+		</a>
+</div>
+	</td>
+</tr>
+<tr>
+	<td>
+		<div class="row align-items-stretch pr-2 mb-2">
+			<div class="col-12 col-md">
+				<strong
+					>Meldung </strong
+				>
+				vom 01.04.2020
+			</div>
+		</div>
+<div class="row ml-0">
+	<div class="col-12">
+		<p class="h6">Antrag der Abg. Max Muster und Maria Muster betreffend ein Gesetz, mit dem die Salzburger Gemeindeordnung 2019 geändert wird
+</p>
+		<p>Beilagennummer: 339</p>
+	</div>
+	<a
+		class="col-12 col-sm-6 col-lg"
+		href="viewExtern?id=34033"
+	>
+		<i class="fas fa-file-alt" aria-hidden="true"></i> Meldung Anschauen
+	</a>
+		<a class="col-12 col-sm-6 col-lg" href="http://www.salzburg.gv.at/00201lpi/16Gesetzgebungsperiode/3Session/339.pdf">
+			<i class="fas fa-file-pdf" aria-hidden="true"></i> Pdf-Dokument
+		</a>
+		<a class="col-12 col-sm-6 col-lg" href="http://sbgltg.kavedo.com/local.html?d=01_04_2020&i=28" target="_blank"><img src="http://sbgltg.kavedo.com/css/play.png">
+			<i class="fas fa-film" aria-hidden="true"></i> Video-Archiv
+		</a>
+</div>
+			<div class="row">
+				<div class="col mt-3">
+					<em
+						><strong
+							>Referenz Meldung </strong
+						>
+						vom 01.04.2020</em
+					>
+				</div>
+			</div>
+<div class="row ml-0">
+	<div class="col-12">
+		<p class="h6">Bericht des Verfassungs- und Verwaltungsausschusses zum Antrag der Abg. Max Muster und Maria Muster (Nr. 339 der Beilagen) betreffend ein Gesetz, mit dem die Salzburger Gemeindeordnung 2019 geändert wird
+</p>
+		<p>Beilagennummer: 352</p>
+	</div>
+	<a
+		class="col-12 col-sm-6 col-lg"
+		href="viewExtern?id=34046"
+	>
+		<i class="fas fa-file-alt" aria-hidden="true"></i> Meldung Anschauen
+	</a>
+		<a class="col-12 col-sm-6 col-lg" href="http://www.salzburg.gv.at/00201lpi/16Gesetzgebungsperiode/3Session/352.pdf">
+			<i class="fas fa-file-pdf" aria-hidden="true"></i> Pdf-Dokument
+		</a>
+</div>
+	</td>
+</tr>
+<tr>
+	<td>
+		<div class="row align-items-stretch pr-2 mb-2">
+			<div class="col-12 col-md">
+				<strong
+					>Meldung </strong
+				>
+				vom 04.03.2020
+			</div>
+		</div>
+<div class="row ml-0">
+	<div class="col-12">
+		<p class="h6">Antrag der Abg. Max Muster und Maria Muster betreffend ein Gesetz, mit dem das Salzburger Nächtigungsabgabengesetz geändert wird
+</p>
+		<p>Beilagennummer: 303</p>
+	</div>
+	<a
+		class="col-12 col-sm-6 col-lg"
+		href="viewExtern?id=33951"
+	>
+		<i class="fas fa-file-alt" aria-hidden="true"></i> Meldung Anschauen
+	</a>
+		<a class="col-12 col-sm-6 col-lg" href="http://www.salzburg.gv.at/00201lpi/16Gesetzgebungsperiode/3Session/303.pdf">
+			<i class="fas fa-file-pdf" aria-hidden="true"></i> Pdf-Dokument
+		</a>
+		<a class="col-12 col-sm-6 col-lg" href="http://sbgltg.kavedo.com/local.html?d=04_03_2020&i=76" target="_blank"><img src="http://sbgltg.kavedo.com/css/play.png">
+			<i class="fas fa-film" aria-hidden="true"></i> Video-Archiv
+		</a>
+</div>
+			<div class="row">
+				<div class="col mt-3">
+					<em
+						><strong
+							>Referenz Meldung </strong
+						>
+						vom 04.03.2020</em
+					>
+				</div>
+			</div>
+<div class="row ml-0">
+	<div class="col-12">
+		<p class="h6">Bericht des Verfassungs- und Verwaltungsausschusses zum Antrag der Abg. Max Muster und Maria Muster (Nr. 303 der Beilagen) betreffend ein Gesetz, mit dem das Salzburger Nächtigungsabgabengesetz geändert wird
+</p>
+		<p>Beilagennummer: 327</p>
+	</div>
+	<a
+		class="col-12 col-sm-6 col-lg"
+		href="viewExtern?id=34019"
+	>
+		<i class="fas fa-file-alt" aria-hidden="true"></i> Meldung Anschauen
+	</a>
+		<a class="col-12 col-sm-6 col-lg" href="http://www.salzburg.gv.at/00201lpi/16Gesetzgebungsperiode/3Session/327.pdf">
+			<i class="fas fa-file-pdf" aria-hidden="true"></i> Pdf-Dokument
+		</a>
+</div>
+	</td>
+</tr>
+<tr>
+	<td>
+		<div class="row align-items-stretch pr-2 mb-2">
+			<div class="col-12 col-md">
+				<strong
+					>Meldung </strong
+				>
+				vom 04.03.2020
+			</div>
+		</div>
+<div class="row ml-0">
+	<div class="col-12">
+		<p class="h6">Antrag der Abg. Max Muster und Maria Muster betreffend ein Gesetz, mit dem das Salzburger Bezügegesetz 1992 geändert wird
+</p>
+		<p>Beilagennummer: 302</p>
+	</div>
+	<a
+		class="col-12 col-sm-6 col-lg"
+		href="viewExtern?id=33950"
+	>
+		<i class="fas fa-file-alt" aria-hidden="true"></i> Meldung Anschauen
+	</a>
+		<a class="col-12 col-sm-6 col-lg" href="http://www.salzburg.gv.at/00201lpi/16Gesetzgebungsperiode/3Session/302.pdf">
+			<i class="fas fa-file-pdf" aria-hidden="true"></i> Pdf-Dokument
+		</a>
+		<a class="col-12 col-sm-6 col-lg" href="http://sbgltg.kavedo.com/local.html?d=04_03_2020&i=72" target="_blank"><img src="http://sbgltg.kavedo.com/css/play.png">
+			<i class="fas fa-film" aria-hidden="true"></i> Video-Archiv
+		</a>
+</div>
+			<div class="row">
+				<div class="col mt-3">
+					<em
+						><strong
+							>Referenz Meldung </strong
+						>
+						vom 04.03.2020</em
+					>
+				</div>
+			</div>
+<div class="row ml-0">
+	<div class="col-12">
+		<p class="h6">Bericht des Verfassungs- und Verwaltungsausschusses zum Antrag der Abg. Max Muster und Maria Muster (Nr. 302 der Beilagen) betreffend ein Gesetz, mit dem das Salzburger Bezügegesetz 1992 geändert wird
+</p>
+		<p>Beilagennummer: 326</p>
+	</div>
+	<a
+		class="col-12 col-sm-6 col-lg"
+		href="viewExtern?id=34018"
+	>
+		<i class="fas fa-file-alt" aria-hidden="true"></i> Meldung Anschauen
+	</a>
+		<a class="col-12 col-sm-6 col-lg" href="http://www.salzburg.gv.at/00201lpi/16Gesetzgebungsperiode/3Session/326.pdf">
+			<i class="fas fa-file-pdf" aria-hidden="true"></i> Pdf-Dokument
+		</a>
+</div>
+	</td>
+</tr>
+<tr>
+	<td>
+		<div class="row align-items-stretch pr-2 mb-2">
+			<div class="col-12 col-md">
+				<strong
+					>Meldung </strong
+				>
+				vom 11.12.2019
+			</div>
+		</div>
+<div class="row ml-0">
+	<div class="col-12">
+		<p class="h6">Antrag der Abg. Max Muster und Maria Muster betreffend ein Gesetz, mit dem das Salzburger Raumordnungsgesetz 2009 geändert wird
+</p>
+		<p>Beilagennummer: 177</p>
+	</div>
+	<a
+		class="col-12 col-sm-6 col-lg"
+		href="viewExtern?id=33708"
+	>
+		<i class="fas fa-file-alt" aria-hidden="true"></i> Meldung Anschauen
+	</a>
+		<a class="col-12 col-sm-6 col-lg" href="http://www.salzburg.gv.at/00201lpi/16Gesetzgebungsperiode/3Session/177.pdf">
+			<i class="fas fa-file-pdf" aria-hidden="true"></i> Pdf-Dokument
+		</a>
+		<a class="col-12 col-sm-6 col-lg" href="http://sbgltg.kavedo.com/local.html?d=11_12_2019&i=72" target="_blank"><img src="http://sbgltg.kavedo.com/css/play.png">
+			<i class="fas fa-film" aria-hidden="true"></i> Video-Archiv
+		</a>
+</div>
+			<div class="row">
+				<div class="col mt-3">
+					<em
+						><strong
+							>Referenz Meldung </strong
+						>
+						vom 11.12.2019</em
+					>
+				</div>
+			</div>
+<div class="row ml-0">
+	<div class="col-12">
+		<p class="h6">Bericht des Verfassungs- und Verwaltungsausschusses zum Antrag der Abg. Max Muster und Maria Muster (Nr. 177 der Beilagen) betreffend ein Gesetz, mit dem das Salzburger Raumordnungsgesetz 2009 geändert wird
+</p>
+		<p>Beilagennummer: 208</p>
+	</div>
+	<a
+		class="col-12 col-sm-6 col-lg"
+		href="viewExtern?id=33785"
+	>
+		<i class="fas fa-file-alt" aria-hidden="true"></i> Meldung Anschauen
+	</a>
+		<a class="col-12 col-sm-6 col-lg" href="http://www.salzburg.gv.at/00201lpi/16Gesetzgebungsperiode/3Session/208.pdf">
+			<i class="fas fa-file-pdf" aria-hidden="true"></i> Pdf-Dokument
+		</a>
+</div>
+	</td>
+</tr>
+<tr>
+	<td>
+		<div class="row align-items-stretch pr-2 mb-2">
+			<div class="col-12 col-md">
+				<strong
+					>Meldung </strong
+				>
+				vom 03.07.2019
+			</div>
+		</div>
+<div class="row ml-0">
+	<div class="col-12">
+		<p class="h6">Antrag der Abg. Max Muster und Maria Muster betreffend ein Gesetz, mit dem das Landtags-Geschäftsordnungsgesetz geändert wird
+</p>
+		<p>Beilagennummer: 448</p>
+	</div>
+	<a
+		class="col-12 col-sm-6 col-lg"
+		href="viewExtern?id=33291"
+	>
+		<i class="fas fa-file-alt" aria-hidden="true"></i> Meldung Anschauen
+	</a>
+		<a class="col-12 col-sm-6 col-lg" href="http://www.salzburg.gv.at/00201lpi/16Gesetzgebungsperiode/2Session/448.pdf">
+			<i class="fas fa-file-pdf" aria-hidden="true"></i> Pdf-Dokument
+		</a>
+		<a class="col-12 col-sm-6 col-lg" href="http://sbgltg.kavedo.com/local.html?d=03_07_2019&i=133" target="_blank"><img src="http://sbgltg.kavedo.com/css/play.png">
+			<i class="fas fa-film" aria-hidden="true"></i> Video-Archiv
+		</a>
+</div>
+			<div class="row">
+				<div class="col mt-3">
+					<em
+						><strong
+							>Referenz Meldung </strong
+						>
+						vom 03.07.2019</em
+					>
+				</div>
+			</div>
+<div class="row ml-0">
+	<div class="col-12">
+		<p class="h6">Bericht des Verfassungs- und Verwaltungsausschusses zum Antrag der Abg. Max Muster und Maria Muster (Nr. 448 der Beilagen) betreffend ein Gesetz, mit dem das Landtags-Geschäftsordnungsgesetz geändert wird
+</p>
+		<p>Beilagennummer: 485</p>
+	</div>
+	<a
+		class="col-12 col-sm-6 col-lg"
+		href="viewExtern?id=33355"
+	>
+		<i class="fas fa-file-alt" aria-hidden="true"></i> Meldung Anschauen
+	</a>
+		<a class="col-12 col-sm-6 col-lg" href="http://www.salzburg.gv.at/00201lpi/16Gesetzgebungsperiode/2Session/485.pdf">
+			<i class="fas fa-file-pdf" aria-hidden="true"></i> Pdf-Dokument
+		</a>
+</div>
+	</td>
+</tr>
+<tr>
+	<td>
+		<div class="row align-items-stretch pr-2 mb-2">
+			<div class="col-12 col-md">
+				<strong
+					>Meldung </strong
+				>
+				vom 13.03.2019
+			</div>
+		</div>
+<div class="row ml-0">
+	<div class="col-12">
+		<p class="h6">Antrag der Abg. Max Muster und Maria Muster betreffend ein Gesetz, mit dem das Salzburger Landes-Beamtengesetz 1987, das Landes-Vertragsbedienstetengesetz 2000, das Magistrats-Bedienstetengesetz, das Salzburger Gemeindebeamtengesetz 1968, das Gemeinde-Vertragsbedienstetengesetz 2001 und die Salzburger Landarbeitsordnung 1995 geändert werden
+</p>
+		<p>Beilagennummer: 260</p>
+	</div>
+	<a
+		class="col-12 col-sm-6 col-lg"
+		href="viewExtern?id=32841"
+	>
+		<i class="fas fa-file-alt" aria-hidden="true"></i> Meldung Anschauen
+	</a>
+		<a class="col-12 col-sm-6 col-lg" href="http://www.salzburg.gv.at/00201lpi/16Gesetzgebungsperiode/2Session/260.pdf">
+			<i class="fas fa-file-pdf" aria-hidden="true"></i> Pdf-Dokument
+		</a>
+		<a class="col-12 col-sm-6 col-lg" href="http://sbgltg.kavedo.com/local.html?d=13_03_2019&i=69" target="_blank"><img src="http://sbgltg.kavedo.com/css/play.png">
+			<i class="fas fa-film" aria-hidden="true"></i> Video-Archiv
+		</a>
+</div>
+			<div class="row">
+				<div class="col mt-3">
+					<em
+						><strong
+							>Referenz Meldung </strong
+						>
+						vom 13.03.2019</em
+					>
+				</div>
+			</div>
+<div class="row ml-0">
+	<div class="col-12">
+		<p class="h6">Bericht des Verfassungs- und Verwaltungsausschusses zum Antrag der Abg. Max Muster und Maria Muster (Nr. 260 der Beilagen) betreffend ein Gesetz, mit dem das Salzburger Landes-Beamtengesetz 1987, das Landes-Vertragsbedienstetengesetz 2000, das Magistrats-Bedienstetengesetz, das Salzburger Gemeindebeamtengesetz 1968, das Gemeinde-Vertragsbedienstetengesetz 2001 und die Salzburger Landarbeitsordnung 1995 geändert werden
+</p>
+		<p>Beilagennummer: 279</p>
+	</div>
+	<a
+		class="col-12 col-sm-6 col-lg"
+		href="viewExtern?id=32910"
+	>
+		<i class="fas fa-file-alt" aria-hidden="true"></i> Meldung Anschauen
+	</a>
+		<a class="col-12 col-sm-6 col-lg" href="http://www.salzburg.gv.at/00201lpi/16Gesetzgebungsperiode/2Session/279.pdf">
+			<i class="fas fa-file-pdf" aria-hidden="true"></i> Pdf-Dokument
+		</a>
+</div>
+	</td>
+</tr>
+<tr>
+	<td>
+		<div class="row align-items-stretch pr-2 mb-2">
+			<div class="col-12 col-md">
+				<strong
+					>Meldung </strong
+				>
+				vom 13.03.2019
+			</div>
+		</div>
+<div class="row ml-0">
+	<div class="col-12">
+		<p class="h6">Antrag der Abg. Max Muster und Maria Muster betreffend ein Gesetz, mit dem Begleitmaßnahmen für den Austritt des Vereinigten Königreichs Großbritannien und Nordirland aus der Europäischen Union erlassen werden (Sbg. Brexit-Begleitgesetz)
+</p>
+		<p>Beilagennummer: 259</p>
+	</div>
+	<a
+		class="col-12 col-sm-6 col-lg"
+		href="viewExtern?id=32840"
+	>
+		<i class="fas fa-file-alt" aria-hidden="true"></i> Meldung Anschauen
+	</a>
+		<a class="col-12 col-sm-6 col-lg" href="http://www.salzburg.gv.at/00201lpi/16Gesetzgebungsperiode/2Session/259.pdf">
+			<i class="fas fa-file-pdf" aria-hidden="true"></i> Pdf-Dokument
+		</a>
+		<a class="col-12 col-sm-6 col-lg" href="http://sbgltg.kavedo.com/local.html?d=13_03_2019&i=66" target="_blank"><img src="http://sbgltg.kavedo.com/css/play.png">
+			<i class="fas fa-film" aria-hidden="true"></i> Video-Archiv
+		</a>
+</div>
+			<div class="row">
+				<div class="col mt-3">
+					<em
+						><strong
+							>Referenz Meldung </strong
+						>
+						vom 13.03.2019</em
+					>
+				</div>
+			</div>
+<div class="row ml-0">
+	<div class="col-12">
+		<p class="h6">Bericht des Verfassungs- und Verwaltungsausschusses zum Antrag der Abg. Max Muster und Maria Muster (Nr. 259 der Beilagen) betreffend ein Gesetz, mit dem Begleitmaßnahmen für den Austritt des Vereinigten Königreichs Großbritannien und Nordirland aus der Europäischen Union erlassen werden (Sbg. Brexit-Begleitgesetz)
+</p>
+		<p>Beilagennummer: 278</p>
+	</div>
+	<a
+		class="col-12 col-sm-6 col-lg"
+		href="viewExtern?id=32909"
+	>
+		<i class="fas fa-file-alt" aria-hidden="true"></i> Meldung Anschauen
+	</a>
+		<a class="col-12 col-sm-6 col-lg" href="http://www.salzburg.gv.at/00201lpi/16Gesetzgebungsperiode/2Session/278.pdf">
+			<i class="fas fa-file-pdf" aria-hidden="true"></i> Pdf-Dokument
+		</a>
+</div>
+	</td>
+</tr>
+      </tbody>
+    </table>
+</body></html>

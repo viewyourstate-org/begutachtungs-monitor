@@ -1,0 +1,188 @@
+<!-- LPI page, cut to what the reader reads; the movers' names replaced (README.md) -->
+<html lang="de"><body>
+<h2>Parlamentarische Materialien</h2>
+				<hr />
+			</div>
+		</div>
+				<div class="row">
+					<div class="col-12">
+						<div class="alert alert-warning">
+							Die Such-Ergebnisse wurden aus technischen Gründen auf 500 beschränkt. <br> Bitte schränken Sie die Suche über die möglichen Parameter ggf. weiter ein.
+						</div>
+					</div>
+				</div>
+		<div class="row search-container m-0">
+			<form id="form" class="main-search-container w-100" action="/lpi/searchExtern" method="get">
+				<div class="form-row">
+					<div class="form-group col-12 col-md-4">
+						<div class="input-group">
+							<input id="datepicker_from" name="datumVon" title="Einschränkung der Suche für den Zeitraum ab" placeholder="Datum von" type="text" class="form-control" value=""/>
+							<span
+								class="input-group-append"
+								onClick="() => console.log(); $('#datepicker_from').focus(); "
+							>
+								<span class="input-group-text">
+									<i class="far fa-calendar" aria-hidden="true"> </i>
+								</span>
+							</span>
+						</div>
+					</div>
+					<div class="form-group col-12 col-md-4">
+						<div class="input-group">
+							<input id="datepicker_to" name="datumBis" title="Einschränkung der Suche für den Zeitraum bis" placeholder="Datum bis" type="text" class="form-control" value=""/>
+							<span
+								class="input-group-text"
+								onClick="() => console.log(); $('#datepicker_to').focus(); "
+							>
+								<i class="far fa-calendar" aria-hidden="true"> </i>
+							</span>
+						</div>
+					</div>
+				</div>
+				<div class="form-row">
+					<div class="form-group col-12 col-md-4">
+						<select id="artId" name="artId" title="Einschränkung der Suche auf eine Dokument-Art (Beilagenart)" class="form-control">
+							<option value=""> - Dokumentart - </option>
+							<option value="1">Anfrage</option><option value="2">Ausschussbericht</option><option value="3">Regierungsvorlage</option><option value="4">Sitzungsprotokolle</option><option value="5">Dringlicher Antrag</option><option value="6">Dringliche Anfrage</option><option value="7">Bericht der Landesregierung</option><option value="8">Anfragebeantwortung</option><option value="10" selected="selected">Antrag</option><option value="11">Mündliche Anfrage</option><option value="12">Entschließungsbericht</option><option value="13">index</option>
+						</select>
+					</div>
+					<div class="form-group col-12 col-md-4">
+						<select id="fraktionId" name="fraktionId" title="Einschränkung der Suche auf eine Fraktion" class="form-control">
+							<option value=""> - Fraktion - </option>
+							<option value="7">Keine Angaben</option><option value="2">ÖVP</option><option value="3">FPÖ</option><option value="1">SPÖ</option><option value="25">KPÖ PLUS</option><option value="4">Die Grünen</option><option value="6">Mehrere Abgeordnete</option><option value="22">NEOS</option><option value="20">FPS</option><option value="21">FWS</option><option value="5">Bürgerliste</option><option value="8">Team Stronach</option>
+						</select>
+					</div>
+				</div>
+				<div class="form-row">
+					<div class="form-group col-12 col-md-4">
+						<select id="periode" name="periode" title="Einschränkung der Suche auf eine Gesetzgebungsperiode" class="form-control">
+							<option value="">- Gesetzgebungsperiode -</option>
+							<option value="17" selected="selected">17</option><option value="16">16</option><option value="15">15</option><option value="14">14</option><option value="13">13</option><option value="12">12</option><option value="11">11</option>
+						</select>
+					</div>
+					<div class="form-group col-12 col-md-4">
+						<select id="session" name="session" title="Einschränkung der Suche auf eine Session" class="form-control">
+							<option value="">- Session -</option>
+							<option value="6">6</option><option value="5">5</option><option value="4">4</option><option value="3">3</option><option value="2">2</option><option value="1">1</option>
+						</select>
+					</div>
+					<div class="form-group col-12 col-md-4">
+						<input id="beilage" name="beilage" title="Einschränkung der Suche auf eine Beilagennummer bzw. einen Teil der Beilagennummer" placeholder="Beilagennummer" type="text" class="form-control" value=""/>
+					</div>
+				</div>
+                <div class="form-row">
+                    <div class="form-group col-12 ">
+                        <input id="titel" name="titel" title="Einschränkung der Suche auf einen Titel bzw. einen Teil des Titels" placeholder="Suche in Titel" class="form-control" type="text" value=""/>
+				    </div>
+                </div>
+				<div class="form-row">
+                    <div class="form-group col-12 ">
+                        <input id="text" name="text" title="Stichwort für eine Volltextsuche über den Anhang (Text)" placeholder="Suche in Text" class="form-control" type="text" value=""/>
+                    </div>
+                </div>				
+				<div class="form-row justify-content-end">
+					<button
+						class="col-xs-12 col-sm-6 col-md-2 btn btn-sbg"
+						type="submit"
+						name="search"
+					>
+						Jetzt Suchen
+					</button>
+				</div>
+			</form>
+<p class="h4">Suchergebnisse</p>
+    </div>
+  </div>  
+  <div class="row">
+    <div class="col-12">  
+    <table aria-label="Tabelle von Suchergebnisse" id="mySearchTable" class="table table-bordered table-striped no-footer">
+      <thead>
+        <tr>
+          <th scope="col">Meldungen</th>
+        </tr>
+      </thead>
+      <tbody>
+<tr>
+	<td>
+		<div class="row align-items-stretch pr-2 mb-2">
+			<div class="col-12 col-md">
+				<strong
+					>Meldung </strong
+				>
+				vom 16.12.2026
+			</div>
+		</div>
+<div class="row ml-0">
+	<div class="col-12">
+		<p class="h6">Antrag der Abg. Max Muster und Maria Muster betreffend Wahrnehmung der Aufsichtsfunktion des Landes gegenüber der Landwirtschaftskammer Salzburg und die Kontrolle der Verwendung von Landesmitteln</p>
+		<p>Beilagennummer: 207</p>
+	</div>
+	<a
+		class="col-12 col-sm-6 col-lg"
+		href="viewExtern?id=41973"
+	>
+		<i class="fas fa-file-alt" aria-hidden="true"></i> Meldung Anschauen
+	</a>
+		<a class="col-12 col-sm-6 col-lg" href="http://www.salzburg.gv.at/00201lpi/17Gesetzgebungsperiode/5Session/207.pdf">
+			<i class="fas fa-file-pdf" aria-hidden="true"></i> Pdf-Dokument
+		</a>
+</div>
+	</td>
+</tr>
+<tr>
+	<td>
+		<div class="row align-items-stretch pr-2 mb-2">
+			<div class="col-12 col-md">
+				<strong
+					>Meldung </strong
+				>
+				vom 16.12.2026
+			</div>
+		</div>
+<div class="row ml-0">
+	<div class="col-12">
+		<p class="h6">Antrag der Abg. Max Muster und Maria Muster betreffend verpflichtende öffentliche Ausschreibung von Führungspositionen der ersten Führungsebene in der Salzburger Landesverwaltung</p>
+		<p>Beilagennummer: 206</p>
+	</div>
+	<a
+		class="col-12 col-sm-6 col-lg"
+		href="viewExtern?id=41972"
+	>
+		<i class="fas fa-file-alt" aria-hidden="true"></i> Meldung Anschauen
+	</a>
+		<a class="col-12 col-sm-6 col-lg" href="http://www.salzburg.gv.at/00201lpi/17Gesetzgebungsperiode/5Session/206.pdf">
+			<i class="fas fa-file-pdf" aria-hidden="true"></i> Pdf-Dokument
+		</a>
+</div>
+	</td>
+</tr>
+<tr>
+	<td>
+		<div class="row align-items-stretch pr-2 mb-2">
+			<div class="col-12 col-md">
+				<strong
+					>Meldung </strong
+				>
+				vom 16.12.2026
+			</div>
+		</div>
+<div class="row ml-0">
+	<div class="col-12">
+		<p class="h6">Antrag der Abg. Max Muster und Maria Muster betreffend öffentliche Aufträge an integrative und sozialökonomische Betriebe</p>
+		<p>Beilagennummer: 205</p>
+	</div>
+	<a
+		class="col-12 col-sm-6 col-lg"
+		href="viewExtern?id=41971"
+	>
+		<i class="fas fa-file-alt" aria-hidden="true"></i> Meldung Anschauen
+	</a>
+		<a class="col-12 col-sm-6 col-lg" href="http://www.salzburg.gv.at/00201lpi/17Gesetzgebungsperiode/5Session/205.pdf">
+			<i class="fas fa-file-pdf" aria-hidden="true"></i> Pdf-Dokument
+		</a>
+</div>
+	</td>
+</tr>
+      </tbody>
+    </table>
+</body></html>
