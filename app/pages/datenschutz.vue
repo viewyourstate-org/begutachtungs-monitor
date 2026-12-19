@@ -35,12 +35,14 @@
  *     address, no user agent, no cookie is stored. Files under the
  *     StateDirectory, deploy/infrastructure.md; published whole on
  *     /zugriffe;
- *   - no cookie and no browser storage (10.12.2026): the one cookie until
- *     then, `quellen`, went with the homepage's Länder chips that set it
- *     (22.10.2026 to 10.12.2026). The house rule `no-cookie`
+ *   - no cookie, and in the browser only the reader's own „Gelesen" marks
+ *     (19.12.2026, maintainer; `app/utils/readMarks.ts`). No browser
+ *     storage from 10.12.2026 until then: the one cookie, `quellen`, went
+ *     with the homepage's Länder chips that set it (22.10.2026 to
+ *     10.12.2026). The house rule `no-cookie`
  *     (scripts/rules/houseRules.ts) fails on useCookie, setCookie,
- *     document.cookie, a Set-Cookie header and any browser storage, so the
- *     sentence cannot turn untrue unnoticed;
+ *     document.cookie, a Set-Cookie header and any browser storage outside
+ *     that one file, so the sentence cannot turn untrue unnoticed;
  *   - „Feedback zum Monitor" (30.11.2026), shown only where the feature is
  *     on (`siteFeedback`): what an entry carries and what it never carries,
  *     shared/utils/siteFeedback.ts and server/utils/siteFeedback/; the days
@@ -171,7 +173,7 @@ const siteFeedback = isSiteFeedbackOn(useRuntimeConfig().public.siteFeedback)
 
     <ProseSection id="does-not-happen" heading="Was nicht passiert">
       <ul>
-        <li>Kein Cookie und keine Speicherung im Browser.</li>
+        <li>Kein Cookie. Im Browser bleibt nur, was Sie selbst als „Gelesen“ markieren.</li>
         <li>
           Kein Tracking, keine Analytik-Dienste, keine Profilbildung, keine
           automatisierte Entscheidungsfindung.

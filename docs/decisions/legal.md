@@ -273,8 +273,12 @@ an entry holds, and the other areas: `docs/decisions.md`.
   official work is not settled („Open questions"). Kärnten's lists are
   read without asking (`foundations.md`); Tirol's Landtagsevidenz is not
   read.
-- **The site sets no cookie and keeps nothing in the browser**
-  (10.12.2026; the house rule `no-cookie`; `/datenschutz` says so). The
+- **The site sets no cookie and keeps nothing in the browser but the
+  reader's own „Gelesen" marks** (10.12.2026; the marks since 19.12.2026,
+  maintainer: storage the reader sets for a function they chose is no
+  concern; `app/utils/readMarks.ts`, the one exception to the house rule
+  `no-cookie`; `/datenschutz` says so in one line, without a section or a
+  legal basis, maintainer: no overexplaining). The
   one cookie until then,
   `quellen`, remembered the Länder a reader had ticked in the homepage's
   boxes; it went with those boxes, when the homepage's lists moved to the

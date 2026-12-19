@@ -11,7 +11,8 @@ import { isSiteFeedbackOn } from '#shared/utils/siteFeedback'
  * the page again and reopen it with the text still there; the layout stays
  * mounted across client-side navigation, so it survives that too. It is
  * written nowhere else, no localStorage, sessionStorage, cookie or
- * IndexedDB: `/datenschutz` says the site keeps nothing in the browser.
+ * IndexedDB: `/datenschutz` says the site keeps nothing in the browser
+ * but the reader's own „Gelesen" marks.
  * A reload ends it, and a sent entry clears it.
  */
 export interface SiteFeedbackContext {
