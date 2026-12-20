@@ -123,7 +123,9 @@ const CC_BY = 'https://creativecommons.org/licenses/by/4.0/deed.de'
  * and published Stellungnahmen shown, and that no consent is needed, because
  * the exception of its Impressum for official, free information covers
  * them. The entry gives the Land's position, not a licence and not a
- * consent, which the Land did not grant but called unnecessary). Tirol's
+ * consent, which the Land did not grant but called unnecessary, and names
+ * the Landtag's pages, which the answer does not reach: they left the list
+ * of the Länder without a licence with the Land, 20.12.2026). Tirol's
  * Verordnungsentwürfe have an entry of their own too (`TIROL_VERORDNUNGEN`);
  * its list and its Landtag stand among the others. A Land's place is
  * stated, never derived: the typecheck holds the map complete, so a new
@@ -179,6 +181,7 @@ const ANTRAG_REGISTERS: { name: string; href: string }[] = LAND_CODES
     return { name: LAND_NAME[land], href: (landtag ?? drafts).href }
   })
 const BGLD = LAND_ADDRESSES.bgld.drafts
+const BGLD_LANDTAG = LAND_ADDRESSES.bgld.landtag
 const TIROL_VERORDNUNGEN = LAND_ADDRESSES.t.verordnungen
 </script>
 
@@ -379,7 +382,10 @@ const TIROL_VERORDNUNGEN = LAND_ADDRESSES.t.verordnungen
             Stellungnahmen hat das Land keine Bedenken. Eine Zustimmung hält
             es nicht für nötig, weil es die Entwürfe als öffentlich
             verfügbare, kostenlose Informationen ansieht (auf Anfrage,
-            15.12.2026).
+            15.12.2026). Für die Seiten des Landtags
+            (<ExternalLink :href="BGLD_LANDTAG.href" class="link-inline">{{ BGLD_LANDTAG.label }}</ExternalLink>)
+            gilt die Antwort nicht; dort steht kein Hinweis auf eine Lizenz (siehe
+            <a href="#landtag-antraege" class="link-inline">„Anträge in den Landtagen“</a>).
           </dd>
         </div>
         <div id="laender-ohne-lizenz">
