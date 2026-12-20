@@ -188,6 +188,7 @@ import {
 } from '#shared/utils/bedingungenStationen'
 import { gpYearsShortDe } from '#shared/utils/gp'
 import { BUND_DRAFTS_PATH, WEGE_PATH } from '#shared/utils/levelPaths'
+import { SUBGROUP_HEAD } from '~/utils/subgroupHead'
 
 usePageSeo({
   title: DATEN_TITLE_DE.zahlen,
@@ -468,6 +469,14 @@ const wegePeriods = WEGE_NUTZUNG.periods
  */
 const spanPieces = (gp: string): string[] => (gpYearsShortDe(gp) ?? '').replace(/([– ])/g, '$1\n').split('\n')
 const wegeGroups = wegeNutzungGroups()
+/* The groups' headings: the one look of an in-between heading
+ * (`SUBGROUP_HEAD`, 19.12.2026), sticking under the table's head, whose
+ * height is measured (it wraps differently by width), until the next
+ * group's heading covers it. The rows' 12 px side padding, not the
+ * look's 16, so the heading's words stand over the rows' names. The rows
+ * hold no link or other focusable part, so no scroll margin is needed. */
+const wegeHead = ref<HTMLElement | null>(null)
+const wegeHeadHeight = useElementHeight(wegeHead)
 const wegeUnreadable = wegeNutzungUnreadableDe()
 const wegeColumns = (row: WegeNutzungRow): ChartColumn[] =>
   row.columns.map((c) => ({ label: c.label, part: c.perYear, count: formatNumberDe(c.count), figure: c.figure, tone: c.inPart ? 'dashed' : 'dark' }))
@@ -986,7 +995,7 @@ const shareFigures = (m: (typeof allMinistries)[number]) => [
       </template>
       <ChartFigure :caption="wegeNutzungCaptionDe()">
         <TableFrame class="text-sm">
-          <div :class="[WEGE_GRID, MINISTRY_HEAD]" aria-hidden="true">
+          <div ref="wegeHead" :class="[WEGE_GRID, MINISTRY_HEAD]" aria-hidden="true">
             <span class="hidden lg:block">{{ WEGE_NUTZUNG_NAME_HEAD_DE }}</span>
             <span class="grid text-center" :style="columnsStyle(wegePeriods.length)">
               <span v-for="p in wegePeriods" :key="p.gp" class="flex flex-col whitespace-nowrap">
@@ -995,8 +1004,8 @@ const shareFigures = (m: (typeof allMinistries)[number]) => [
               </span>
             </span>
           </div>
-          <section v-for="g in wegeGroups" :key="g.key" :aria-labelledby="`wege-${g.key}`">
-            <h3 :id="`wege-${g.key}`" class="border-b border-hairline bg-frame px-3 py-2 text-sm font-semibold text-ink">{{ g.label }}</h3>
+          <section v-for="(g, gi) in wegeGroups" :key="g.key" :aria-labelledby="`wege-${g.key}`">
+            <h3 :id="`wege-${g.key}`" :class="[SUBGROUP_HEAD, 'px-3!', gi === 0 && 'border-t-0']" :style="{ top: `${wegeHeadHeight}px` }">{{ g.label }}</h3>
             <ul role="list" class="divide-y divide-hairline">
               <li v-for="row in g.rows" :key="row.kind" :class="[WEGE_GRID, 'gap-y-2 px-3 py-3']">
                 <span>
