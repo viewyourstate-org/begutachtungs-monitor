@@ -699,6 +699,24 @@ export function afterMovingAdmitsRow(value: AfterMovingFilter, row: DraftListRow
   return row.kind === 'antrag' && antragAfterMovingAdmits(value, row.antrag)
 }
 
+/** A kind of the list's rows (`DraftListRow`). */
+export type ListRowKind = DraftListRow['kind']
+/* Every kind, as a record so that a kind added to `DraftListRow` must be named here. */
+const ROW_KIND: Record<ListRowKind, true> = { me: true, ris: true, vorlage: true, land: true, law: true, antrag: true, treaty: true, landAntrag: true }
+const EVERY_ROW_KIND: ReadonlySet<ListRowKind> = new Set(Object.keys(ROW_KIND) as ListRowKind[])
+const ANTRAG_ROWS: ReadonlySet<ListRowKind> = new Set<ListRowKind>(['antrag'])
+
+/**
+ * The kinds of row the chosen values leave standing at all, asked once by
+ * every source of the list (`useDraftList`): a kind outside the set is not
+ * fetched for, waited for, counted or noted. Under a value of „Gesetzestext
+ * seit der Einbringung" the Initiativanträge alone (`afterMovingAdmitsRow`);
+ * otherwise every kind, each source's own view rules deciding the rest.
+ */
+export function rowKindsStanding(afterMoving: AfterMovingFilter): ReadonlySet<ListRowKind> {
+  return afterMoving ? ANTRAG_ROWS : EVERY_ROW_KIND
+}
+
 /**
  * An enacted law of the Bund no draft's row holds, by the item it came as.
  * `withoutDraft` („ohne Begutachtung", Ausschussbegutachtung) under

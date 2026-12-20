@@ -52,6 +52,7 @@ import {
   routeUnknownNoteDe,
   coherentStanding,
   facetsStanding,
+  rowKindsStanding,
   routesOfMinisterialentwurf,
   sameDraftFilters,
   spanOptionsFor,
@@ -833,6 +834,10 @@ describe('„Art", „Entwurf" and the route (18.12.2026)', () => {
       expect(coherentStanding(mit, 'NEOS,ÖVP,SPÖ', facetsStanding({ bund: true, chosen: mit })).movers).toBe('NEOS,ÖVP,SPÖ')
       const ia = V({ weg: ['klubs'] })
       expect(coherentStanding(ia, 'NEOS,ÖVP,SPÖ', facetsStanding({ bund: true, chosen: ia })).movers).toBe('NEOS,ÖVP,SPÖ')
+    })
+    it('leave standing under a value of „Gesetzestext seit der Einbringung" the Antrag rows alone, as the row rule does (`rowKindsStanding`)', () => {
+      expect([...rowKindsStanding('')].sort()).toEqual(['antrag', 'land', 'landAntrag', 'law', 'me', 'ris', 'treaty', 'vorlage'])
+      for (const value of ['neu', 'geaendert', 'unveraendert'] as const) expect([...rowKindsStanding(value)], value).toEqual(['antrag'])
     })
     it('draw „Gesetzestext seit der Einbringung" only on the Bund\'s list where Antrag rows can stand (18.12.2026)', () => {
       const bundStanding = (chosen: ArtView) => facetsStanding({ bund: true, chosen }).afterMoving
