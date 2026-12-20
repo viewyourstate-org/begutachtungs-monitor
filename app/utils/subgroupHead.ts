@@ -2,8 +2,10 @@
  * The heading of a group of rows inside a box (19.12.2026, maintainer: one
  * look for every in-between heading, white, and sticky). Used on `/wege`
  * (`WegMatrix`: „Gesetz aus einem Entwurf eines Ministeriums"), in the
- * lists (`EntryList`: the groups under „Meiste Stellungnahmen") and on
- * `/datenlage` (`DatenlageMatrix`: the levels' bars).
+ * lists (`EntryList`: the groups under „Meiste Stellungnahmen"), on
+ * `/datenlage` (`DatenlageMatrix`: the levels' bars) and on `/zahlen`
+ * (the groups of „Wie oft welcher Weg genutzt wird", 20.12.2026: a copy
+ * of the old grey band in the page had escaped the change of 19.12.).
  *
  * On the rows' white, sentence case in the rows' face and the secondary
  * ink, so it is not mistaken for the column header's small capitals; air

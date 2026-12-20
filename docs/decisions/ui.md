@@ -494,7 +494,15 @@ the reasoning in full stands in that component's header comment.
   past the first screen, figures nobody named are no use. The tables of the
   pages through `app/utils/table.ts`, the lists through `ColumnHeader`, the
   Wege through `WegMatrix`; a law's table in a comparison sticks under its
-  group's stuck header (`--sticky-top`, `DiffGroup` → `EnactedTable`). A
+  group's stuck header (`--sticky-top`, `DiffGroup` → `EnactedTable`).
+  **A heading between groups of rows takes one look and sticks too**
+  (maintainer, 19.12.2026; `SUBGROUP_HEAD`, `app/utils/subgroupHead.ts`):
+  white, in the rows' face and the secondary ink, hairlines above and
+  below; under the box's sticky head where there is one, its height
+  measured (`useElementHeight`), else at the window's top, until the next
+  heading covers it. A page never writes the look by hand: `/zahlen`'s
+  „Wie oft welcher Weg genutzt wird" kept a copy of the old grey band and
+  missed the change until 20.12.2026. A
   head cannot stick inside a box that scrolls sideways, so a table fits its
   column wherever it can (a stacked form below a breakpoint, breaking
   words); only a law's table wider than the column scrolls in its own box,

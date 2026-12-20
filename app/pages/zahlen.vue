@@ -472,7 +472,10 @@ const wegeGroups = wegeNutzungGroups()
 /* The groups' headings: the one look of an in-between heading
  * (`SUBGROUP_HEAD`, 19.12.2026), sticking under the table's head, whose
  * height is measured (it wraps differently by width), until the next
- * group's heading covers it. The rows' 12 px side padding, not the
+ * group's heading covers it, one pixel higher so a stuck heading's top
+ * hairline covers the head's bottom one instead of doubling it (the first
+ * group's has none: in flow it stands right under the head). The rows'
+ * 12 px side padding, not the
  * look's 16, so the heading's words stand over the rows' names. The rows
  * hold no link or other focusable part, so no scroll margin is needed. */
 const wegeHead = ref<HTMLElement | null>(null)
@@ -1005,7 +1008,7 @@ const shareFigures = (m: (typeof allMinistries)[number]) => [
             </span>
           </div>
           <section v-for="(g, gi) in wegeGroups" :key="g.key" :aria-labelledby="`wege-${g.key}`">
-            <h3 :id="`wege-${g.key}`" :class="[SUBGROUP_HEAD, 'px-3!', gi === 0 && 'border-t-0']" :style="{ top: `${wegeHeadHeight}px` }">{{ g.label }}</h3>
+            <h3 :id="`wege-${g.key}`" :class="[SUBGROUP_HEAD, 'px-3!', gi === 0 && 'border-t-0']" :style="{ top: `${Math.max(wegeHeadHeight - 1, 0)}px` }">{{ g.label }}</h3>
             <ul role="list" class="divide-y divide-hairline">
               <li v-for="row in g.rows" :key="row.kind" :class="[WEGE_GRID, 'gap-y-2 px-3 py-3']">
                 <span>
