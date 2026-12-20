@@ -3,7 +3,7 @@ import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import { FULL_FRIST_DAYS } from '../app/utils/deadlines'
 import { daysDe, spanInDays, weeksDe } from '../shared/utils/format'
-import { KLUB_NAMES, klubsDe, moversNoteDe } from '../shared/utils/clubs'
+import { KLUB_NAMES, deputiesBylineDe, klubsDe, moversNoteDe } from '../shared/utils/clubs'
 import { BEDINGUNGEN_MASSSTAB } from '../shared/utils/massstab'
 import {
   ACCOUNT_CLASS_DE,
@@ -1061,6 +1061,10 @@ describe('the sentences of the laws one by one', () => {
   it('names the Klubs of a law by their act, and none for a row without them', () => {
     expect(moversNoteDe(['NEOS', 'ÖVP', 'SPÖ'])).toBe('eingebracht von NEOS, ÖVP und SPÖ')
     expect(moversNoteDe([])).toBeNull()
+    // A motion's byline, the Bund's and a Landtag's in one wording (20.12.2026).
+    expect(deputiesBylineDe(['ÖVP'])).toBe('Eingebracht von Abgeordneten von ÖVP')
+    expect(deputiesBylineDe(['NEOS', 'ÖVP', 'SPÖ'])).toBe('Eingebracht von Abgeordneten von NEOS, ÖVP und SPÖ')
+    expect(deputiesBylineDe(null)).toBe('Eingebracht von Abgeordneten')
     // The table's two lists each have a name for a screen reader.
     expect([MOVERS_DE.listLabel, MOVERS_DE.otherListLabel]).toEqual(['Gesetze aus Anträgen, nach den Antragstellern, nach dem Namen geordnet', 'Gesetze aus Anträgen ohne Klubs'])
   })

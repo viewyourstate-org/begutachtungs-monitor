@@ -14,7 +14,7 @@ import { gapDe } from '#shared/utils/gaps'
 import type { BundesratMotionVariant, FilingClosedReason, ProcedureItemKind, RelatedItem, TreatyKind, VorlageDetail } from '#shared/types'
 import { beilageCitationDe, buaCitationDe, rvCitationDe } from '#shared/utils/citations'
 import { carriesDraft, sharePercentDe } from '#shared/utils/motionPath'
-import { committeeMovedByDe } from '#shared/utils/clubs'
+import { committeeMovedByDe, deputiesBylineDe } from '#shared/utils/clubs'
 import { listDe } from './geltendeFassung'
 import type { CarriedDraftsView, LinkedSentence } from './entwurfFrame'
 
@@ -151,12 +151,7 @@ export function itemBylineDe(d: Pick<VorlageDetail, 'itemKind' | 'ministry' | 'm
         ? 'Eingebracht vom Bundesrat'
         : 'Eingebracht aus dem Bundesrat'
   }
-  if (d.itemKind === 'initiativantrag') {
-    const clubs = d.moverClubs
-    if (!clubs?.length) return 'Eingebracht von Abgeordneten'
-    const list = clubs.length < 2 ? clubs[0] : `${clubs.slice(0, -1).join(', ')} und ${clubs.at(-1)}`
-    return `Eingebracht von Abgeordneten von ${list}`
-  }
+  if (d.itemKind === 'initiativantrag') return deputiesBylineDe(d.moverClubs)
   // A Regierungsvorlage — and a treaty's Vorlage, which Parliament types
   // „Regierungsvorlage: Staatsvertrag" and a member of the government
   // submits (119, 388 d.B. XXVIII).

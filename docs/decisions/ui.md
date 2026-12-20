@@ -367,18 +367,30 @@ the reasoning in full stands in that component's header comment.
   section of its own on either side, as a motion on the Bund's page stands
   under „Im Parlament": its row „Eingebracht" stays under „Im Landtag", and
   its rail row is plain text.
-- **A Landtag motion's page is the smallest detail page** (19.12.2026,
-  `LandAntragPage`, `/entwuerfe/<land>/antrag/<id>` beside the Land's draft
-  and law pages; one thin route per Land whose motions are followed). The
-  skeleton and nothing more: the header with the title, „Initiativantrag
-  EZ 1784/1 · Landtag Steiermark · eingebracht von KPÖ" (no Klub in the
-  header where the register names none; the row „Klubs" then says why,
+- **A Landtag motion's page is the smallest detail page, laid out as the
+  Bund's Antrag page** (19.12.2026, aligned 20.12.2026 at the maintainer's
+  wish that it look like the other drafts; `LandAntragPage`,
+  `/entwuerfe/<land>/antrag/<id>` beside the Land's draft and law pages;
+  one thin route per Land whose motions are followed). The header as on
+  the Bund's Antrag: „Initiativantrag EZ 1784/1 · Landtag Steiermark",
+  „Im Landtag ansehen" and „Zitieren"; the short name as the heading where
+  the title ends with one and the whole title under it, as on a Land's
+  draft; who brought it in on a line of its own, „Eingebracht von
+  Abgeordneten von KPÖ" (`deputiesBylineDe`, the Bund Antrag's wording),
+  and no such line where the register names no Klub, since the motion may
+  then be a committee's; the row „Klubs" then says why,
   „Nicht im Monitor: Das Register nennt Abgeordnete, keinen Klub;
-  Abgeordnete nennt der Monitor nicht.", maintainer, 19.12.2026), „Im Landtag ansehen" and „Zitieren"; the state
-  card with only the stations that happened, „Landtag" and, once
-  promulgated, „Landesgesetzblatt"; one chapter „Im Landtag" with the facts
-  frame (Eingebracht, Klubs, Ausschuss, Stand in the register's words with
-  its day, the Landesgesetzblatt linked to the law's page where RIS holds
+  Abgeordnete nennt der Monitor nicht." (maintainer, 19.12.2026). The state
+  card with the whole path, as on the Bund's motion (until 20.12.2026 only
+  the stations that happened): „Begutachtung" pale, „nicht feststellbar",
+  because the monitor does not know whether a draft of the Land preceded
+  the motion; „Regierungsvorlage" pale, „keine · Initiativantrag im
+  Landtag"; „Landtag" with the motion's day and the register's state on a
+  line of its own; „Landesgesetzblatt" once promulgated, ahead while the
+  motion is open or passed, pale where the Landtag ended it. One chapter
+  „Im Landtag" with the facts frame in the order of a Land draft's „Im
+  Landtag" (Stand in the register's words with its day, Eingebracht,
+  Klubs, Im Ausschuss, the Landesgesetzblatt linked to the law's page where RIS holds
   the law, else the register's number as text, since the law's page would
   answer 404, or „Gerade nicht abrufbar" in that row while RIS's index does
   not answer) and the credit line naming the Landtag and its register's

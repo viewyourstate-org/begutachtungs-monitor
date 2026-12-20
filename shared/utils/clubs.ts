@@ -126,6 +126,17 @@ export function klubsDe(klubs: readonly string[]): string {
 }
 
 /**
+ * Who moved a motion of deputies, as its detail page's byline under the
+ * title: „Eingebracht von Abgeordneten von NEOS, ÖVP und SPÖ" — a Bund
+ * Antrag (`itemBylineDe`) and a Landtag's motion (`LandAntragPage`, 20.12.2026)
+ * in one wording. Without Klubs „Eingebracht von Abgeordneten". Never a
+ * deputy's name (`docs/decisions/legal.md`).
+ */
+export function deputiesBylineDe(klubs: readonly string[] | null | undefined): string {
+  return klubs?.length ? `Eingebracht von Abgeordneten von ${klubsDe(klubs)}` : 'Eingebracht von Abgeordneten'
+}
+
+/**
  * A group's Klubs by their act: „eingebracht von NEOS, ÖVP und SPÖ"
  * (`/zahlen`'s fold of laws, 06.12.2026; an Initiativantrag's row on the
  * Bund's list, 17.12.2026). A bare name read as who passed the law. Null

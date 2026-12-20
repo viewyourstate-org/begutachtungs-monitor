@@ -263,8 +263,12 @@ const rows = computed(() => props.stations.map((s, i) => {
       />
       <!-- One column, at every width: name, then what happened, then the
            question this station lets you answer. Neither link needs an
-           sr-only purpose — their text IS the name of what they lead to. -->
-      <div class="min-w-0 text-sm">
+           sr-only purpose — their text IS the name of what they lead to.
+           `flex-1`: the column takes the row's width. Sized to its
+           content, Chrome measured a line with a hanging indent too
+           narrow and broke „Ausschussbericht vom / 16.12.2026" at
+           1280 px, on a row without a wide link (20.12.2026). -->
+      <div class="min-w-0 flex-1 text-sm">
         <p :class="row.nameClass">
           <a v-if="row.href" :href="row.href" :class="STATION">{{ row.name }}</a>
           <template v-else>{{ row.name }}</template>
