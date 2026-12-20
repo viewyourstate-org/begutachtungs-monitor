@@ -425,7 +425,7 @@ describe('activeFilterChips', () => {
 
   it('states „Gesetzestext seit der Einbringung" after „Eingebracht von", in the panel\'s order (18.12.2026)', () => {
     expect(activeFilterChips({ ...empty, weg: ['klubs'], eingebracht: 'GRÜNE,ÖVP', nachher: 'neu' })).toEqual([
-      { key: 'eingebracht', label: 'Eingebracht von: GRÜNE und ÖVP' },
+      { key: 'eingebracht', label: 'Klubs: GRÜNE und ÖVP' },
       { key: 'nachher', label: 'Gesetzestext seit der Einbringung: mit neuen Bestimmungen' },
     ])
     expect(activeFilterChips({ ...empty, nachher: 'geaendert' })).toEqual([{ key: 'nachher', label: 'Gesetzestext seit der Einbringung: nur geändert' }])

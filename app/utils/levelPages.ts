@@ -1259,7 +1259,7 @@ export function bundEnactedPreview(s: {
   }
   const rows = [
     ...meRows,
-    ...(laws?.first ?? []).filter((l) => !join.represented.has(l.bgblNumber)).map(lawRow).filter(notHeld),
+    ...(laws?.first ?? []).filter((l) => !join.represented.has(l.bgblNumber)).map((l) => lawRow(l)).filter(notHeld),
     ...(promulgated ?? []).map((a) => antragRow(a, join.lawOf.get(antragJoinKey(a)))).filter(notHeld),
   ].sort((a, b) => compareGazette(rowGazetteNumber(a), rowGazetteNumber(b)) || a.key.localeCompare(b.key))
   const failed = [
