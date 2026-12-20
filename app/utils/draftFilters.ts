@@ -695,8 +695,8 @@ export function coherentAfterMoving(value: AfterMovingFilter, v: ArtView): After
  * holds no comparison for, which `afterMovingGapNotes` counts instead.
  */
 export function afterMovingAdmitsRow(value: AfterMovingFilter, row: DraftListRow): boolean {
-  if (!value) return true
-  return row.kind === 'antrag' && antragAfterMovingAdmits(value, row.antrag)
+  if (!rowKindsStanding(value).has(row.kind)) return false
+  return !value || (row.kind === 'antrag' && antragAfterMovingAdmits(value, row.antrag))
 }
 
 /** A kind of the list's rows (`DraftListRow`). */
@@ -707,11 +707,15 @@ const EVERY_ROW_KIND: ReadonlySet<ListRowKind> = new Set(Object.keys(ROW_KIND) a
 const ANTRAG_ROWS: ReadonlySet<ListRowKind> = new Set<ListRowKind>(['antrag'])
 
 /**
- * The kinds of row the chosen values leave standing at all, asked once by
- * every source of the list (`useDraftList`): a kind outside the set is not
- * fetched for, waited for, counted or noted. Under a value of „Gesetzestext
- * seit der Einbringung" the Initiativanträge alone (`afterMovingAdmitsRow`);
+ * The kinds of row the chosen values leave standing at all: under a value
+ * of „Gesetzestext seit der Einbringung" the Initiativanträge alone,
  * otherwise every kind, each source's own view rules deciding the rest.
+ * The one place the kind is decided: the row rule reads it
+ * (`afterMovingAdmitsRow`), and so does every source of rows in
+ * `useDraftList` before its own view rules, so a kind outside the set
+ * brings no row, count or note. Its data may still be asked for where
+ * another kind needs it: the drafts name the Anträge their rows stand for
+ * (`meNamingAntraege`).
  */
 export function rowKindsStanding(afterMoving: AfterMovingFilter): ReadonlySet<ListRowKind> {
   return afterMoving ? ANTRAG_ROWS : EVERY_ROW_KIND

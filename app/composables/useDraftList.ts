@@ -740,8 +740,8 @@ export function useDraftList(filters: DraftFilters, sources: {
   const appliedAfterMoving = computed(() =>
     bund.value && nachher.value && !eu.value && afterMovingApplyTo(appliedView.value) ? nachher.value : '')
   /* The kinds of row the chosen values leave standing at all
-   * (`rowKindsStanding`): each source below asks it before its own view
-   * rules, so a value that admits one kind needs no word in each. */
+   * (`rowKindsStanding`): each source of rows below asks it before its own
+   * view rules, so a value that admits one kind needs no word in each. */
   const rowKinds = computed(() => rowKindsStanding(appliedAfterMoving.value))
   const kindStands = (kind: ListRowKind) => rowKinds.value.has(kind)
   /* The options: every set the period's Anträge record (all of them, before
@@ -1034,7 +1034,7 @@ export function useDraftList(filters: DraftFilters, sources: {
     return v.begutachtung === 'ohne' && viewAdmitsBundLaw(v, 'antrag') ? 'ohne' : null
   })
   /* Not under a Ministerium alone: it implies „Ministerien", and the Anträge stand only where „Klubs" is ticked too (`antragRowsOf`). */
-  const antraegeInView = computed(() => antraegeWanted.value && antragRowsKind.value !== null && !eu.value)
+  const antraegeInView = computed(() => antraegeWanted.value && antragRowsKind.value !== null && !eu.value && kindStands('antrag'))
   /* The Anträge of the period, as an answer for the view's period: what the join reads. */
   const antraegeOfPeriod = computed(() => {
     const data = antraegeData.value
@@ -1169,7 +1169,8 @@ export function useDraftList(filters: DraftFilters, sources: {
   /* The Bund's items without a draft between their open window and their law
    * (16.11.2026, `withoutDraftGapDe`): no source of the list holds them, so
    * the tabs they would stand under say so instead of showing nothing. Only
-   * where their kinds can stand (`rowKindsStanding`): a Vorlage's or a law's. */
+   * where their kinds can stand (`rowKindsStanding`): a Vorlage's or a law's.
+   * The sentence names both; today they stand or fall together. */
   const withoutDraftGap = computed(() => {
     if (!kindStands('vorlage') && !kindStands('law')) return null
     return withoutDraftGapDe({
@@ -1214,7 +1215,7 @@ export function useDraftList(filters: DraftFilters, sources: {
   const landAntragStatusOk = (st: readonly DraftStation[]) => ({ status: statusFilter.value, stations: st, eu: Boolean(eu.value) })
   function landAntragItemsAt(st: readonly DraftStation[]) {
     const data = landAntraegeOfSpan.value
-    if (!data) return []
+    if (!data || !kindStands('landAntrag')) return []
     return landAntragJoin.value.own
       .filter((a) => landAntragStandsIn(appliedView.value, a, landAntragStatusOk(st)))
       .filter((a) => matchesQuery(landAntragHaystack(a, data.joins[a.land]?.[a.id]), qDebounced.value))
@@ -1222,7 +1223,7 @@ export function useDraftList(filters: DraftFilters, sources: {
   }
   const landAntragItems = computed(() => landAntragItemsAt(stations.value))
   /* Whether motion rows can stand in the view: their count's term and their gap sentences stand only there. */
-  const landAntraegeInView = computed(() => landAntraegeOn.value && appliedView.value.begutachtung === '' && landAntraegeShownIn(appliedView.value, landAntragStatusOk(stations.value)))
+  const landAntraegeInView = computed(() => landAntraegeOn.value && kindStands('landAntrag') && appliedView.value.begutachtung === '' && landAntraegeShownIn(appliedView.value, landAntragStatusOk(stations.value)))
   const landAntraegePending = computed(() => landAntraegeInView.value && !landAntraegeError.value && !landAntraegeOfSpan.value)
   const landAntraegeForCount = computed(() =>
     !landAntraegeInView.value
@@ -1247,10 +1248,11 @@ export function useDraftList(filters: DraftFilters, sources: {
 
   const latePending = computed<string[]>(() => [
     /* Under „als Initiativantrag" the RIS and Länder halves bring no row
-     * (`halvesShown`): not waited for. Under „Gesetzestext seit der Einbringung"
-     * the drafts are, though none is a row: they name the Anträge that are
-     * their rows (`meNamingAntraege`), which must not stand meanwhile. */
-    ...pendingHalves.value.filter((half) => ohneApplied.value || halvesShown.value[half] || (half === 'me' && !!appliedAfterMoving.value)),
+     * (`halvesShown`): not waited for. Where the Anträge stand and the
+     * drafts do not (`rowKindsStanding`), the drafts are, though none is a
+     * row: they name the Anträge that are their rows (`meNamingAntraege`),
+     * which must not stand meanwhile. */
+    ...pendingHalves.value.filter((half) => ohneApplied.value || halvesShown.value[half] || (half === 'me' && kindStands('antrag') && !kindStands('me'))),
     ...(lawsPending.value ? ['laws'] : []),
     ...(landLawsPending.value.length ? ['landLaws'] : []),
     ...(vorlagenPending.value ? ['vorlagen'] : []),
