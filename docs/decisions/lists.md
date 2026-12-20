@@ -375,8 +375,18 @@ filters and spans, the homepage and the site search. What an entry holds, and th
   is the Parliament stations' idiom, with no number, since all stand
   there among the open, rejected and withdrawn and no view of the list
   holds this set alone. A sentence naming the total and the tab was
-  over-explaining (maintainer, 19.12.2026). Left
-  out where there is none, and only Initiativanträge,
+  over-explaining (maintainer, 19.12.2026). Under its rows one more
+  link, „Anträge, deren Gesetzestext seit der Einbringung neue
+  Bestimmungen bekam →" (maintainer, 20.12.2026;
+  `BUND_BLOCKS_DE.enacted.decided.newProvisions`): the list under
+  „Eingebracht von: Klubs" and „mit neuen Bestimmungen"
+  (`wer=klubs&nachher=neu`), every Antrag of the period, decided or
+  promulgated, whose text gained a unit after it was moved. A set
+  wider than the block's, so a link of its own under the rows and not
+  the heading's, without a number, in the select's words. Not under
+  „Offene Anträge": an open Antrag carries no such line, and that block
+  is about taking part now. Measured that day: 31 Anträge, GP XXVIII.
+  Left out where there is none, and only Initiativanträge,
   since a committee's motion is a row only while open or once
   promulgated. It is a section of its own, no longer under „Was aus den
   Entwürfen wurde", since most of its rows are no draft's; that section

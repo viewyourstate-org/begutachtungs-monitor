@@ -497,6 +497,12 @@ const rankedStands = computed(() => meState.value !== 'ready' || rankedShown.val
           {{ ENACTED.decided.heading }}
         </ListHeader>
         <EntryList :entries="decidedShown" lead="Antrag" :heading-level="4" class="mt-3" />
+        <!-- The list by the rows' line (20.12.2026): every Antrag of the
+             period, decided or promulgated, with new provisions since it
+             was moved; a set wider than the block's, so its own link. -->
+        <p class="mt-3 text-sm">
+          <NuxtLink :to="ENACTED.decided.newProvisions.to" class="inline-flex min-h-target items-center link-nav">{{ ENACTED.decided.newProvisions.label }} →</NuxtLink>
+        </p>
         <!-- The line's credit and Methode, as under the list (branch
              review, 19.12.2026: CLAUDE.md, credit at the content), where a
              shown row carries a count. -->
