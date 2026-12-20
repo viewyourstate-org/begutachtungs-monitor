@@ -889,11 +889,12 @@ filters and spans, the homepage and the site search. What an entry holds, and th
   - **What is missing is said, each Land once** (`landAntraegeGapNotesDe`):
     Kärnten („Nicht im Monitor", its lists hold no motion with a draft
     law, read 18.12.2026) and Tirol (its Landtag lets no program read the
-    Landtagsevidenz, 15.12.2026), each with its reason; a span before the
+    Landtagsevidenz, 15.12.2026), each with its reason, in one sentence
+    with the followed Länder whose reader is not in yet (20.12.2026: two
+    sentences of one gap read as clutter under the list); a span before the
     first Landtag period a reader follows (its `floor`), and Burgenland's
     motions before the day its register shows them in the page form the
-    reader reads, both „Nicht im Monitor" with the day; a Land of
-    `LAND_ANTRAEGE_FOLLOWED` whose reader is not in yet; a register still
+    reader reads, both „Nicht im Monitor" with the day; a register still
     being read past the list's eight seconds („… werden noch geladen",
     state `pending`; the list asks again as for the Länder's laws, and
     after the last try says it as a failure), one that did not answer

@@ -2350,7 +2350,7 @@ export function routeUnknownNoteDe(counts: Partial<Record<LandCode, number>>): s
   const lands = LAND_CODES.filter((land) => (counts[land] ?? 0) > 0)
   if (!lands.length) return null
   const n = lands.reduce((sum, land) => sum + counts[land]!, 0)
-  return gapDe('outOfScope', `ob ${countLabelDe(n, 'Landesgesetz', 'Landesgesetze')} ${landGenitiveDe(lands)} als Regierungsvorlage oder als Antrag in den Landtag ${n === 1 ? 'kam' : 'kamen'}; das RIS nennt es nicht. ${n === 1 ? 'Es steht' : 'Sie stehen'} deshalb unter keiner Auswahl von „Eingebracht von“.`)
+  return gapDe('outOfScope', `wer ${countLabelDe(n, 'Landesgesetz', 'Landesgesetze')} ${landGenitiveDe(lands)} in den Landtag einbrachte; das RIS nennt es nicht. ${n === 1 ? 'Es steht' : 'Sie stehen'} deshalb unter keiner Auswahl von „Eingebracht von“.`)
 }
 
 /** One piece of the coverage line: plain text, or a Land linked to its opened row on /datenlage. */

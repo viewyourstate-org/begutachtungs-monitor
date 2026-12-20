@@ -28,11 +28,13 @@ export const LAND_ANTRAEGE_FOLLOWED: readonly LandCode[] = ['bgld', 'noe', 'ooe'
  * rest of a „Nicht im Monitor" sentence (`landAntraegeGapNotesDe`):
  * Kärnten's lists hold no motion with a draft law (read 18.12.2026),
  * Tirol's Landtag lets no program read its Landtagsevidenz (15.12.2026).
+ * Each reason names its Land, so all of them follow one sentence
+ * (20.12.2026: two sentences of the same gap read as clutter).
  */
 export const LAND_ANTRAEGE_NOT_FOLLOWED_DE: Readonly<Partial<Record<LandCode, string>>> = {
   // Read 18.12.2026: one session's list, no motion carrying a draft law on it. The day stays here, not on the page.
-  ktn: 'Seine Sitzungslisten führen Anträge ohne Nummer und ohne ihren weiteren Weg.',
-  t: 'Der Landtag lässt seine Landtagsevidenz nicht von Programmen lesen.',
+  ktn: 'Kärntens Sitzungslisten führen Anträge ohne Nummer und ohne ihren weiteren Weg.',
+  t: 'Tirols Landtag lässt seine Landtagsevidenz nicht von Programmen lesen.',
 }
 
 /** The words (19.12.2026): the house's word for a member's motion, as the Bund's rows and the hint under „Klubs" say it. */
@@ -205,12 +207,12 @@ export function landAntraegeReasonDe(land: LandCode, reason: LandAntraegeReason)
 
 /**
  * The gap sentences of the motions (19.12.2026), each Land named once per
- * sentence, in `LAND_CODES` order: a Land not followed with its reason, one
- * sentence each — Kärnten's and Tirol's (`LAND_ANTRAEGE_NOT_FOLLOWED_DE`);
- * then each Land's reasons the answer gives (`reasons`: the span reaches
- * before the periods followed, or before the day a register's older page
- * form begins), whatever its state; the Länder followed without a reader
- * yet in one; those whose register did not answer in one; those whose
+ * sentence, in `LAND_CODES` order: the Länder not followed in one, the
+ * reasons of those that have one after it — Kärnten's and Tirol's
+ * (`LAND_ANTRAEGE_NOT_FOLLOWED_DE`), with the Länder followed without a
+ * reader yet; then each Land's reasons the answer gives (`reasons`: the
+ * span reaches before the periods followed, or before the day a register's
+ * older page form begins), whatever its state; those whose register did not answer in one; those whose
  * register answered and could not be read in one; those whose laws in RIS
  * could not be read in one (which of their motions became law). Last, not a
  * gap, the Länder whose read is still on its way, in the list's words.
@@ -221,16 +223,14 @@ export function landAntraegeGapNotesDe(
 ): string[] {
   const of = (s: LandAntraegeState) => LAND_CODES.filter((l) => states[l] === s)
   const notes: string[] = []
-  const reasoned = of('notFollowed').filter((l) => LAND_ANTRAEGE_NOT_FOLLOWED_DE[l])
   const said = (l: LandCode) => (reasons[l] ?? []).map((r) => landAntraegeReasonDe(l, r)).filter((s): s is string => s !== null)
-  const plain = of('notFollowed').filter((l) => !LAND_ANTRAEGE_NOT_FOLLOWED_DE[l] && !said(l).length)
+  const notFollowed = of('notFollowed').filter((l) => LAND_ANTRAEGE_NOT_FOLLOWED_DE[l] || !said(l).length)
   const joinsUnread = LAND_CODES.filter((l) => reasons[l]?.some((r) => r.kind === 'joinsUnread'))
   const say = (kind: GapKind, lands: readonly LandCode[], rest = '') => {
     if (lands.length) notes.push(gapDe(kind, `${LAND_ANTRAG_DE.many} ${landtageDe(lands)}.${rest ? ` ${rest}` : ''}`))
   }
-  for (const l of reasoned) say('outOfScope', [l], LAND_ANTRAEGE_NOT_FOLLOWED_DE[l])
+  say('outOfScope', notFollowed, notFollowed.map((l) => LAND_ANTRAEGE_NOT_FOLLOWED_DE[l]).filter(Boolean).join(' '))
   for (const l of LAND_CODES) if (states[l] !== undefined) notes.push(...said(l))
-  say('outOfScope', plain)
   say('unavailable', of('unavailable'))
   say('unreadable', of('unreadable'))
   if (joinsUnread.length) notes.push(gapDe('unavailable', `welche ${LAND_ANTRAG_DE.many} ${landtageDe(joinsUnread)} Gesetz wurden.`))

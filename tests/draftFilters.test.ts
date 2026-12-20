@@ -1492,7 +1492,7 @@ describe('the Länder laws whose route RIS does not name (18.12.2026)', () => {
     expect(routeUnknownCounts({ ...ALL_ARTS, weg: ['klubs'] }, laws)).toEqual({ noe: 2, w: 1 })
   })
   it('says it once, as the monitor\'s scope, never as an empty result', () => {
-    expect(routeUnknownNoteDe({ noe: 2, w: 1 })).toBe('Nicht im Monitor: ob 3 Landesgesetze der Länder Niederösterreich und Wien als Regierungsvorlage oder als Antrag in den Landtag kamen; das RIS nennt es nicht. Sie stehen deshalb unter keiner Auswahl von „Eingebracht von“.')
+    expect(routeUnknownNoteDe({ noe: 2, w: 1 })).toBe('Nicht im Monitor: wer 3 Landesgesetze der Länder Niederösterreich und Wien in den Landtag einbrachte; das RIS nennt es nicht. Sie stehen deshalb unter keiner Auswahl von „Eingebracht von“.')
     expect(routeUnknownNoteDe({})).toBeNull()
   })
 })
