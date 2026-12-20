@@ -1581,7 +1581,9 @@ the reasoning in full stands in that component's header comment.
   count line or the notes (maintainer, 20.12.2026: until then it stood
   there in words and took no stripe, a sentence for a wait of seconds); a
   screen reader hears it from a hidden line beside the count. The Bund's
-  page outside its list keeps its words.
+  page outside its list keeps its words, and so does the Länder's retry
+  after „Erneut versuchen" (`LaenderFailedNote`): the reader pressed it,
+  and the line holds the focus.
 - **A list's count line is its total and its word; the breakdown opens under it** (18.12.2026, maintainer's decision; `countLineSummary` in `app/utils/draftFilters.ts`, `DraftListView`). Two or more terms stand as „463 Einträge" or „400 Entwürfe" in a `Disclosure` that opens to the full line, at every width (on a phone only, past two terms, since 25.11.2026); one term stands as it is. A line that says a part failed, or a pending list, stands in full: a bare total never passes for the whole list. The search field says no number („Einträge durchsuchen …"): the line right below says it and stays while the reader types. `/suche` states the same total and word per group.
 - **A list's notes state, they do not explain** (14.11.2026). Above the
   rows stands only what is true of the list right now and differs from what
@@ -1713,8 +1715,9 @@ the reasoning in full stands in that component's header comment.
   drafts).
 - **Where a list says what it lacks: three places, one meaning each**
   (maintainer, 10.12.2026). In the box's head (`ListBox`'s `header`): what
-  the rows that stand do not hold, a half or a Land that failed or is on
-  its way, a list the source cut, a Land the monitor does not follow that
+  the rows that stand do not hold, a half or a Land that failed or (outside
+  the lists of drafts, which show it by the stripe) is on its way, a list
+  the source cut, a Land the monitor does not follow that
   far; first what failed just now, then what the monitor never holds. In
   the rows' place: why no rows stand, the loading line, the failure with
   the way to ask again, or the gap that forbids „keine offen"

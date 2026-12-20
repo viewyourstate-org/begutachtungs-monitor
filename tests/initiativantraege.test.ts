@@ -25,7 +25,7 @@ import {
   antragStationOf,
   type ArtView,
   ALL_ARTS,
-  draftCountLabel,
+  draftCountLineDe,
   draftFiltersFromQuery,
   draftRowsOf,
   draftUrlQuery,
@@ -215,10 +215,10 @@ describe('the chip „Initiativantrag" (the option „Alle Initiativanträge" un
   })
   it('counts them in a term of their own, and says a gap instead of a zero', () => {
     const base = { me: 6, vorlagen: [], ris: null, laterStationsOnly: false, view: IA }
-    expect(draftCountLabel({ ...base, antraege: 177 })).toBe('6 Gesetzesentwürfe · 177 Initiativanträge')
-    expect(draftCountLabel({ ...base, me: 0, antraege: 'pending' })).toBe('Die Initiativanträge werden noch geladen')
-    expect(draftCountLabel({ ...base, antraege: 'failed' })).toBe('6 Gesetzesentwürfe · die Initiativanträge sind gerade nicht abrufbar')
-    expect(draftCountLabel({ ...base, me: 0, antraege: 0 })).toBe('0 Initiativanträge')
+    expect(draftCountLineDe({ ...base, antraege: 177 }).shown).toBe('6 Gesetzesentwürfe · 177 Initiativanträge')
+    expect(draftCountLineDe({ ...base, me: 0, antraege: 'pending' })).toEqual({ shown: '', pending: 'Die Initiativanträge werden noch geladen.' })
+    expect(draftCountLineDe({ ...base, antraege: 'failed' }).shown).toBe('6 Gesetzesentwürfe · die Initiativanträge sind gerade nicht abrufbar')
+    expect(draftCountLineDe({ ...base, me: 0, antraege: 0 }).shown).toBe('0 Initiativanträge')
   })
   it('states each gap in a sentence of its own', () => {
     expect(antragGapNotes({ bgblUnread: false, items: [{ state: 'open' }] })).toEqual([])

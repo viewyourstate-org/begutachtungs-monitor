@@ -21,7 +21,7 @@ import {
   coherentView,
   countLabelHasGap,
   draftApiQuery,
-  draftCountLabel,
+  draftCountLineDe,
   draftFiltersFromQuery,
   draftKindArt,
   draftUrlQuery,
@@ -448,24 +448,24 @@ describe('activeFilterChips', () => {
 })
 
 describe('countLabelHasGap', () => {
-  it('finds a half on its way or failed, and nothing in a plain breakdown', () => {
+  it('finds a failed half, and nothing in a plain breakdown or beside a half on its way (no term of the shown line)', () => {
     const counts = { me: 3, vorlagen: [], laterStationsOnly: false } as const
-    expect(countLabelHasGap(draftCountLabel({ ...counts, ris: { gesetz: 1, verordnung: 2 } }))).toBe(false)
-    expect(countLabelHasGap(draftCountLabel({ ...counts, ris: 'pending' }))).toBe(true)
-    expect(countLabelHasGap(draftCountLabel({ ...counts, ris: 'failed' }))).toBe(true)
-    expect(countLabelHasGap(draftCountLabel({ ...counts, ris: null, laender: { pending: ['t'] } }))).toBe(true)
-    expect(countLabelHasGap(draftCountLabel({ ...counts, ris: null, vorlagen: 'failed' }))).toBe(true)
-    expect(countLabelHasGap(draftCountLabel({ ...counts, ris: null, vorlagenUnread: 1 }))).toBe(true)
-    expect(countLabelHasGap(draftCountLabel({ ...counts, ris: null, vorlagenUnread: 0 }))).toBe(false)
+    expect(countLabelHasGap(draftCountLineDe({ ...counts, ris: { gesetz: 1, verordnung: 2 } }).shown)).toBe(false)
+    expect(countLabelHasGap(draftCountLineDe({ ...counts, ris: 'pending' }).shown)).toBe(false)
+    expect(countLabelHasGap(draftCountLineDe({ ...counts, ris: 'failed' }).shown)).toBe(true)
+    expect(countLabelHasGap(draftCountLineDe({ ...counts, ris: null, laender: { pending: ['t'] } }).shown)).toBe(false)
+    expect(countLabelHasGap(draftCountLineDe({ ...counts, ris: null, vorlagen: 'failed' }).shown)).toBe(true)
+    expect(countLabelHasGap(draftCountLineDe({ ...counts, ris: null, vorlagenUnread: 1 }).shown)).toBe(true)
+    expect(countLabelHasGap(draftCountLineDe({ ...counts, ris: null, vorlagenUnread: 0 }).shown)).toBe(false)
   })
 
   /* Vorlagen whose record did not answer (05.12.2026): said, never counted. */
   it('says how many Vorlagen are not readable just now, after the counts', () => {
     const counts = { me: 3, vorlagen: [], ris: null, laterStationsOnly: false } as const
-    expect(draftCountLabel({ ...counts, vorlagenUnread: 2 })).toMatch(/^3 Gesetzesentwürfe · 2 Vorlagen sind gerade nicht abrufbar$/)
-    expect(draftCountLabel({ ...counts, vorlagenUnread: 1 })).toMatch(/^3 Gesetzesentwürfe · 1 Vorlage ist gerade nicht abrufbar$/)
+    expect(draftCountLineDe({ ...counts, vorlagenUnread: 2 }).shown).toMatch(/^3 Gesetzesentwürfe · 2 Vorlagen sind gerade nicht abrufbar$/)
+    expect(draftCountLineDe({ ...counts, vorlagenUnread: 1 }).shown).toMatch(/^3 Gesetzesentwürfe · 1 Vorlage ist gerade nicht abrufbar$/)
     // A failed fetch says the whole is missing; the count of the unread then has nothing to add.
-    expect(draftCountLabel({ ...counts, vorlagen: 'failed', vorlagenUnread: 2 })).not.toMatch(/2 Vorlagen/)
+    expect(draftCountLineDe({ ...counts, vorlagen: 'failed', vorlagenUnread: 2 }).shown).not.toMatch(/2 Vorlagen/)
   })
 })
 
@@ -474,63 +474,63 @@ describe('countLabelHasGap', () => {
  * A headline „336 Entwürfe" would put the
  * Stellungnahmen figures of a third of the rows over all of them.
  */
-describe('draftCountLabel', () => {
+describe('draftCountLineDe', () => {
   // GP XXVIII on 23.10.2026: 148 Ministerialentwürfe, the RIS half 4 + 206.
   const ris = { gesetz: 4, verordnung: 206 }
   const both = { me: 148, vorlagen: [], ris, laterStationsOnly: false }
 
   it('counts by kind, the Ministerialentwürfe among the law drafts', () => {
-    const label = draftCountLabel(both)
+    const label = draftCountLineDe(both).shown
     expect(label).toBe('152 Gesetzesentwürfe · 206 Verordnungsentwürfe')
     expect(label).not.toContain('358')
     expect(label).not.toContain('weitere')
   })
 
   it('sums the Länder into the same kinds', () => {
-    expect(draftCountLabel({ ...both, laender: { gesetz: 100, verordnung: 182 } })).toBe(
+    expect(draftCountLineDe({ ...both, laender: { gesetz: 100, verordnung: 182 } }).shown).toBe(
       '252 Gesetzesentwürfe · 388 Verordnungsentwürfe',
     )
-    expect(draftCountLabel({ me: null, vorlagen: [], ris: null, laterStationsOnly: false, laender: { gesetz: 36 } })).toBe(
+    expect(draftCountLineDe({ me: null, vorlagen: [], ris: null, laterStationsOnly: false, laender: { gesetz: 36 } }).shown).toBe(
       '36 Gesetzesentwürfe',
     )
   })
 
   it('names only the kinds that are in the list', () => {
-    expect(draftCountLabel({ ...both, ris: null })).toBe('148 Gesetzesentwürfe')
-    expect(draftCountLabel({ ...both, me: null, ris: { verordnung: 206 }, view: { ...ALL_ARTS, norm: 'verordnung' } })).toBe('206 Verordnungsentwürfe')
+    expect(draftCountLineDe({ ...both, ris: null }).shown).toBe('148 Gesetzesentwürfe')
+    expect(draftCountLineDe({ ...both, me: null, ris: { verordnung: 206 }, view: { ...ALL_ARTS, norm: 'verordnung' } }).shown).toBe('206 Verordnungsentwürfe')
   })
 
   it('names a record of kind „unbestimmt" only where there is one', () => {
-    expect(draftCountLabel({ ...both, ris: { ...ris, unbestimmt: 1 } })).toBe(
+    expect(draftCountLineDe({ ...both, ris: { ...ris, unbestimmt: 1 } }).shown).toBe(
       '152 Gesetzesentwürfe · 206 Verordnungsentwürfe · 1 anderer Entwurf',
     )
   })
 
   it('uses the singular per kind', () => {
-    expect(draftCountLabel({ me: 0, vorlagen: [], ris: { gesetz: 1, verordnung: 1 }, laterStationsOnly: false })).toBe(
+    expect(draftCountLineDe({ me: 0, vorlagen: [], ris: { gesetz: 1, verordnung: 1 }, laterStationsOnly: false }).shown).toBe(
       '1 Gesetzesentwurf · 1 Verordnungsentwurf',
     )
   })
 
   it('says an empty list once, by the Art it stands under', () => {
-    expect(draftCountLabel({ ...both, me: 0, ris: {} })).toBe('0 Entwürfe')
-    expect(draftCountLabel({ ...both, me: 0, ris: {}, view: { norm: 'gesetz', begutachtung: 'mit', weg: [] } })).toBe('0 Gesetzesentwürfe')
-    expect(draftCountLabel({ ...both, me: null, ris: {}, view: { ...ALL_ARTS, norm: 'verordnung' } })).toBe('0 Verordnungsentwürfe')
-    expect(draftCountLabel({ ...both, me: null, ris: null, laender: {} })).toBe('0 Entwürfe')
+    expect(draftCountLineDe({ ...both, me: 0, ris: {} }).shown).toBe('0 Entwürfe')
+    expect(draftCountLineDe({ ...both, me: 0, ris: {}, view: { norm: 'gesetz', begutachtung: 'mit', weg: [] } }).shown).toBe('0 Gesetzesentwürfe')
+    expect(draftCountLineDe({ ...both, me: null, ris: {}, view: { ...ALL_ARTS, norm: 'verordnung' } }).shown).toBe('0 Verordnungsentwürfe')
+    expect(draftCountLineDe({ ...both, me: null, ris: null, laender: {} }).shown).toBe('0 Entwürfe')
   })
 
   it('says nothing where nothing is asked for', () => {
-    expect(draftCountLabel({ ...both, me: null, ris: null })).toBe('')
+    expect(draftCountLineDe({ ...both, me: null, ris: null }).shown).toBe('')
   })
 
   it('says the RIS half failed rather than counting it as zero, by what it would have brought', () => {
-    expect(draftCountLabel({ ...both, ris: 'failed' })).toBe(
+    expect(draftCountLineDe({ ...both, ris: 'failed' }).shown).toBe(
       '148 Gesetzesentwürfe · die Verordnungs- und einzelne Gesetzesentwürfe des Bundes sind gerade nicht abrufbar',
     )
-    expect(draftCountLabel({ ...both, ris: 'failed', view: { norm: 'gesetz', begutachtung: 'mit', weg: [] } })).toBe(
+    expect(draftCountLineDe({ ...both, ris: 'failed', view: { norm: 'gesetz', begutachtung: 'mit', weg: [] } }).shown).toBe(
       '148 Gesetzesentwürfe · einzelne Gesetzesentwürfe des Bundes sind gerade nicht abrufbar',
     )
-    expect(draftCountLabel({ ...both, me: null, ris: 'failed', view: { ...ALL_ARTS, norm: 'verordnung' }, laender: { verordnung: 12 } })).toBe(
+    expect(draftCountLineDe({ ...both, me: null, ris: 'failed', view: { ...ALL_ARTS, norm: 'verordnung' }, laender: { verordnung: 12 } }).shown).toBe(
       '12 Verordnungsentwürfe · die Verordnungsentwürfe des Bundes sind gerade nicht abrufbar',
     )
   })
@@ -539,22 +539,16 @@ describe('draftCountLabel', () => {
    * way. The count must say so rather than count the missing half as 0 —
    * and it must read differently from a failure. */
   it('says a half on its way in the failure register, never as a count', () => {
-    expect(draftCountLabel({ ...both, ris: 'pending' })).toBe(
-      '148 Gesetzesentwürfe · die Verordnungs- und einzelne Gesetzesentwürfe des Bundes werden noch geladen',
-    )
-    expect(draftCountLabel({ ...both, ris: 'pending', view: { ...ALL_ARTS, norm: 'verordnung' }, me: null })).toBe(
-      'Die Verordnungsentwürfe des Bundes werden noch geladen',
-    )
-    expect(draftCountLabel({ ...both, laender: { pending: ['sbg'] } })).toBe(
-      '152 Gesetzesentwürfe · 206 Verordnungsentwürfe · die Entwürfe des Landes Salzburg werden noch geladen',
-    )
-    expect(draftCountLabel({ ...both, laender: { pending: ['w'] } })).toContain('die Entwürfe Wiens werden noch geladen')
-    expect(draftCountLabel({ ...both, laender: { pending: ['sbg', 'w'] } })).toContain('die Entwürfe der Länder werden noch geladen')
+    expect(draftCountLineDe({ ...both, ris: 'pending' })).toEqual({ shown: '148 Gesetzesentwürfe', pending: 'Die Verordnungs- und einzelne Gesetzesentwürfe des Bundes werden noch geladen.' })
+    expect(draftCountLineDe({ ...both, ris: 'pending', view: { ...ALL_ARTS, norm: 'verordnung' }, me: null })).toEqual({ shown: '', pending: 'Die Verordnungsentwürfe des Bundes werden noch geladen.' })
+    expect(draftCountLineDe({ ...both, laender: { pending: ['sbg'] } })).toEqual({ shown: '152 Gesetzesentwürfe · 206 Verordnungsentwürfe', pending: 'Die Entwürfe des Landes Salzburg werden noch geladen.' })
+    expect(draftCountLineDe({ ...both, laender: { pending: ['w'] } }).pending).toContain('Die Entwürfe Wiens werden noch geladen')
+    expect(draftCountLineDe({ ...both, laender: { pending: ['sbg', 'w'] } }).pending).toContain('Die Entwürfe der Länder werden noch geladen')
   })
 
   it('tells „noch geladen" from „nicht abrufbar"', () => {
-    const pending = draftCountLabel({ ...both, ris: 'pending' })
-    const failed = draftCountLabel({ ...both, ris: 'failed' })
+    const pending = draftCountLineDe({ ...both, ris: 'pending' }).shown
+    const failed = draftCountLineDe({ ...both, ris: 'failed' }).shown
     expect(pending).not.toBe(failed)
     expect(pending).not.toContain('nicht abrufbar')
     expect(failed).not.toContain('geladen')
@@ -563,12 +557,10 @@ describe('draftCountLabel', () => {
   it('states no zero while a half is on its way', () => {
     /* The Bund's rows filtered to none, the Länder still loading: „0
      * Entwürfe" would be falsified a moment later. */
-    expect(draftCountLabel({ ...both, me: 0, ris: {}, laender: { pending: ['sbg'] } })).toBe(
-      'Die Entwürfe des Landes Salzburg werden noch geladen',
-    )
-    expect(draftCountLabel({ ...both, me: 0, ris: 'pending' })).not.toMatch(/^0 /)
+    expect(draftCountLineDe({ ...both, me: 0, ris: {}, laender: { pending: ['sbg'] } })).toEqual({ shown: '', pending: 'Die Entwürfe des Landes Salzburg werden noch geladen.' })
+    expect(draftCountLineDe({ ...both, me: 0, ris: 'pending' }).shown).not.toMatch(/^0 /)
     // Without anything pending, the zero stands as before.
-    expect(draftCountLabel({ ...both, me: 0, ris: {}, laender: {} })).toBe('0 Entwürfe')
+    expect(draftCountLineDe({ ...both, me: 0, ris: {}, laender: {} }).shown).toBe('0 Entwürfe')
   })
 
   /* 14.11.2026: under „Ohne Entwurf" the line said „0 Entwürfe" while the
@@ -576,65 +568,45 @@ describe('draftCountLabel', () => {
    * none found". */
   it('says the laws on their way as such, never as a zero or a partial total', () => {
     const ohne = { me: null, vorlagen: [], ris: null, laterStationsOnly: false } as const
-    expect(draftCountLabel({ ...ohne, laws: 'pending' })).toBe('Die Gesetze des Bundes ohne Entwurf werden noch geladen')
+    expect(draftCountLineDe({ ...ohne, laws: 'pending' })).toEqual({ shown: '', pending: 'Die Gesetze des Bundes ohne Entwurf werden noch geladen.' })
     // The Vorlagen already there are counted, the laws named as coming.
-    expect(draftCountLabel({ ...ohne, vorlagen: [{ consultation: { kind: 'none' } }], laws: 'pending' })).toBe(
-      '1 Regierungsvorlage ohne Begutachtung · die Gesetze des Bundes ohne Entwurf werden noch geladen',
-    )
-    expect(draftCountLabel({ ...ohne, laws: 'pending', view: { norm: '', begutachtung: 'ohne', weg: ['klubs'] } })).not.toMatch(/^0 /)
-    expect(draftCountLabel({ ...ohne, laws: [], landLaws: { pending: ['sbg'] } })).toBe(
-      'Die Gesetze des Landes Salzburg werden noch geladen',
-    )
-    expect(draftCountLabel({ ...ohne, laws: 'pending', landLaws: { pending: ['sbg'] } })).toBe(
-      'Die Gesetze des Bundes ohne Entwurf werden noch geladen · die Gesetze des Landes Salzburg werden noch geladen',
-    )
+    expect(draftCountLineDe({ ...ohne, vorlagen: [{ consultation: { kind: 'none' } }], laws: 'pending' })).toEqual({ shown: '1 Regierungsvorlage ohne Begutachtung', pending: 'Die Gesetze des Bundes ohne Entwurf werden noch geladen.' })
+    expect(draftCountLineDe({ ...ohne, laws: 'pending', view: { norm: '', begutachtung: 'ohne', weg: ['klubs'] } }).shown).not.toMatch(/^0 /)
+    expect(draftCountLineDe({ ...ohne, laws: [], landLaws: { pending: ['sbg'] } })).toEqual({ shown: '', pending: 'Die Gesetze des Landes Salzburg werden noch geladen.' })
+    expect(draftCountLineDe({ ...ohne, laws: 'pending', landLaws: { pending: ['sbg'] } })).toEqual({ shown: '', pending: 'Die Gesetze des Bundes ohne Entwurf werden noch geladen. Die Gesetze des Landes Salzburg werden noch geladen.' })
     // Once they came and are none, the zero stands.
-    expect(draftCountLabel({ ...ohne, laws: [] })).toBe('0 Entwürfe')
+    expect(draftCountLineDe({ ...ohne, laws: [] }).shown).toBe('0 Entwürfe')
   })
 
   /* 14.11.2026: the open Vorlagen come lazily too, and the line stood
    * without them for a moment — under „Ohne Entwurf" as a total. */
   it('says the open Vorlagen on their way or failed, never as a zero or a partial total', () => {
     const ohne = { me: null, ris: null, laterStationsOnly: false } as const
-    expect(draftCountLabel({ ...ohne, vorlagen: 'pending', laws: [] })).toBe('Die Regierungsvorlagen ohne Entwurf werden noch geladen')
-    expect(draftCountLabel({ ...ohne, vorlagen: 'pending', laws: [{ consultation: 'none' }] })).toBe(
-      '1 Gesetz ohne Begutachtung · die Regierungsvorlagen ohne Entwurf werden noch geladen',
-    )
-    expect(draftCountLabel({ ...ohne, vorlagen: 'pending', laws: 'pending' })).toBe(
-      'Die Regierungsvorlagen ohne Entwurf werden noch geladen · die Gesetze des Bundes ohne Entwurf werden noch geladen',
-    )
+    expect(draftCountLineDe({ ...ohne, vorlagen: 'pending', laws: [] })).toEqual({ shown: '', pending: 'Die Regierungsvorlagen ohne Entwurf werden noch geladen.' })
+    expect(draftCountLineDe({ ...ohne, vorlagen: 'pending', laws: [{ consultation: 'none' }] })).toEqual({ shown: '1 Gesetz ohne Begutachtung', pending: 'Die Regierungsvorlagen ohne Entwurf werden noch geladen.' })
+    expect(draftCountLineDe({ ...ohne, vorlagen: 'pending', laws: 'pending' })).toEqual({ shown: '', pending: 'Die Regierungsvorlagen ohne Entwurf werden noch geladen. Die Gesetze des Bundes ohne Entwurf werden noch geladen.' })
     // Failed: said in the count line's place for a source that could not be read.
-    expect(draftCountLabel({ ...ohne, vorlagen: 'failed', laws: [{ consultation: 'none' }] })).toBe(
+    expect(draftCountLineDe({ ...ohne, vorlagen: 'failed', laws: [{ consultation: 'none' }] }).shown).toBe(
       '1 Gesetz ohne Begutachtung · die Regierungsvorlagen ohne Entwurf sind gerade nicht abrufbar',
     )
-    expect(draftCountLabel({ ...both, vorlagen: 'pending' })).toBe(
-      '152 Gesetzesentwürfe · 206 Verordnungsentwürfe · die Regierungsvorlagen ohne Entwurf werden noch geladen',
-    )
-    expect(draftCountLabel({ ...both, me: 0, ris: {}, vorlagen: 'pending' })).not.toMatch(/^0 /)
-    expect(draftCountLabel({ ...both, vorlagen: 'failed' })).toBe(
+    expect(draftCountLineDe({ ...both, vorlagen: 'pending' })).toEqual({ shown: '152 Gesetzesentwürfe · 206 Verordnungsentwürfe', pending: 'Die Regierungsvorlagen ohne Entwurf werden noch geladen.' })
+    expect(draftCountLineDe({ ...both, me: 0, ris: {}, vorlagen: 'pending' }).shown).not.toMatch(/^0 /)
+    expect(draftCountLineDe({ ...both, vorlagen: 'failed' }).shown).toBe(
       '152 Gesetzesentwürfe · 206 Verordnungsentwürfe · die Regierungsvorlagen ohne Entwurf sind gerade nicht abrufbar',
     )
   })
 
   it('names the laws on their way in the default list beside the drafts already counted', () => {
-    expect(draftCountLabel({ ...both, laws: 'pending' })).toBe(
-      '152 Gesetzesentwürfe · 206 Verordnungsentwürfe · die Gesetze des Bundes ohne Entwurf werden noch geladen',
-    )
-    expect(draftCountLabel({ ...both, laender: { gesetz: 3 }, landLaws: { pending: ['w'] } })).toBe(
-      '155 Gesetzesentwürfe · 206 Verordnungsentwürfe · die Gesetze Wiens werden noch geladen',
-    )
+    expect(draftCountLineDe({ ...both, laws: 'pending' })).toEqual({ shown: '152 Gesetzesentwürfe · 206 Verordnungsentwürfe', pending: 'Die Gesetze des Bundes ohne Entwurf werden noch geladen.' })
+    expect(draftCountLineDe({ ...both, laender: { gesetz: 3 }, landLaws: { pending: ['w'] } })).toEqual({ shown: '155 Gesetzesentwürfe · 206 Verordnungsentwürfe', pending: 'Die Gesetze Wiens werden noch geladen.' })
     // A Land whose drafts and laws are both coming is named once.
-    expect(draftCountLabel({ ...both, laender: { pending: ['sbg'] }, landLaws: { pending: ['sbg'] } })).toBe(
-      '152 Gesetzesentwürfe · 206 Verordnungsentwürfe · die Entwürfe und Gesetze des Landes Salzburg werden noch geladen',
-    )
-    expect(draftCountLabel({ ...both, laender: { pending: ['sbg', 'w'] }, landLaws: { pending: ['sbg'] } })).toBe(
-      '152 Gesetzesentwürfe · 206 Verordnungsentwürfe · die Entwürfe der Länder werden noch geladen · die Gesetze des Landes Salzburg werden noch geladen',
-    )
+    expect(draftCountLineDe({ ...both, laender: { pending: ['sbg'] }, landLaws: { pending: ['sbg'] } })).toEqual({ shown: '152 Gesetzesentwürfe · 206 Verordnungsentwürfe', pending: 'Die Entwürfe und Gesetze des Landes Salzburg werden noch geladen.' })
+    expect(draftCountLineDe({ ...both, laender: { pending: ['sbg', 'w'] }, landLaws: { pending: ['sbg'] } })).toEqual({ shown: '152 Gesetzesentwürfe · 206 Verordnungsentwürfe', pending: 'Die Entwürfe der Länder werden noch geladen. Die Gesetze des Landes Salzburg werden noch geladen.' })
   })
 
   it('counts the Regierungsvorlagen as a term of their own', () => {
     const none = { consultation: { kind: 'none' as const } }
-    expect(draftCountLabel({ ...both, vorlagen: [none, none] })).toBe(
+    expect(draftCountLineDe({ ...both, vorlagen: [none, none] }).shown).toBe(
       '152 Gesetzesentwürfe · 206 Verordnungsentwürfe · 2 Regierungsvorlagen ohne Begutachtung',
     )
   })
@@ -642,26 +614,26 @@ describe('draftCountLabel', () => {
   it('counts the laws without a Begutachtung as a term of their own, never added up', () => {
     const none = { consultation: { kind: 'none' as const } }
     const laws = (n: number, consultation: 'none' | 'committee' = 'none') => Array.from({ length: n }, () => ({ consultation }))
-    expect(draftCountLabel({ me: null, vorlagen: [none], ris: null, laterStationsOnly: false, laws: laws(80) })).toBe(
+    expect(draftCountLineDe({ me: null, vorlagen: [none], ris: null, laterStationsOnly: false, laws: laws(80) }).shown).toBe(
       '1 Regierungsvorlage ohne Begutachtung · 80 Gesetze ohne Begutachtung',
     )
-    expect(draftCountLabel({ me: null, vorlagen: [], ris: null, laterStationsOnly: false, laws: laws(1) })).toBe('1 Gesetz ohne Begutachtung')
+    expect(draftCountLineDe({ me: null, vorlagen: [], ris: null, laterStationsOnly: false, laws: laws(1) }).shown).toBe('1 Gesetz ohne Begutachtung')
     // None in view: one zero, not a missing line.
-    expect(draftCountLabel({ me: null, vorlagen: [], ris: null, laterStationsOnly: false, laws: [] })).toBe('0 Entwürfe')
+    expect(draftCountLineDe({ me: null, vorlagen: [], ris: null, laterStationsOnly: false, laws: [] }).shown).toBe('0 Entwürfe')
     // Absent while the chip is off: the line is what it was.
-    expect(draftCountLabel(both)).toBe('152 Gesetzesentwürfe · 206 Verordnungsentwürfe')
+    expect(draftCountLineDe(both).shown).toBe('152 Gesetzesentwürfe · 206 Verordnungsentwürfe')
   })
 
   it('counts an Ausschussbegutachtung in a term of its own, never added to „ohne Begutachtung" (10.11.2026)', () => {
     const laws = [...Array.from({ length: 59 }, () => ({ consultation: 'none' as const })), ...Array.from({ length: 8 }, () => ({ consultation: 'committee' as const }))]
-    expect(draftCountLabel({ me: null, vorlagen: [], ris: null, laterStationsOnly: false, laws })).toBe(
+    expect(draftCountLineDe({ me: null, vorlagen: [], ris: null, laterStationsOnly: false, laws }).shown).toBe(
       '59 Gesetze ohne Begutachtung · 8 Gesetze mit Ausschussbegutachtung',
     )
-    expect(draftCountLabel({ me: null, vorlagen: [], ris: null, laterStationsOnly: false, laws: [{ consultation: 'committee' }] })).toBe(
+    expect(draftCountLineDe({ me: null, vorlagen: [], ris: null, laterStationsOnly: false, laws: [{ consultation: 'committee' }] }).shown).toBe(
       '1 Gesetz mit Ausschussbegutachtung',
     )
     expect(
-      draftCountLabel({ me: null, vorlagen: [{ consultation: { kind: 'none' } }, { consultation: { kind: 'committee' } }], ris: null, laterStationsOnly: false, laws: [] }),
+      draftCountLineDe({ me: null, vorlagen: [{ consultation: { kind: 'none' } }, { consultation: { kind: 'committee' } }], ris: null, laterStationsOnly: false, laws: [] }).shown,
     ).toBe('1 Regierungsvorlage ohne Begutachtung · 1 Regierungsvorlage mit Ausschussbegutachtung')
   })
 
@@ -686,24 +658,24 @@ describe('draftCountLabel', () => {
       { consultation: 'exempt' as const },
       ...Array.from({ length: 2 }, () => ({ consultation: 'unknown' as const })),
     ]
-    expect(draftCountLabel({ me: null, vorlagen: [], ris: null, laterStationsOnly: false, laws })).toBe(
+    expect(draftCountLineDe({ me: null, vorlagen: [], ris: null, laterStationsOnly: false, laws }).shown).toBe(
       '3 Gesetze ohne Begutachtung · 1 Gesetz im Budgetverfahren · 2 Gesetze, Begutachtung nicht feststellbar',
     )
   })
 
   it('claims „ohne Begutachtung" only where every Vorlage is checked', () => {
     const vorlagen = [{ consultation: { kind: 'none' as const } }, { consultation: { kind: 'unknown' as const } }]
-    expect(draftCountLabel({ ...both, ris: null, vorlagen })).toBe('148 Gesetzesentwürfe · 2 Regierungsvorlagen')
+    expect(draftCountLineDe({ ...both, ris: null, vorlagen }).shown).toBe('148 Gesetzesentwürfe · 2 Regierungsvorlagen')
   })
 
   it('leaves the RIS half out under a station it cannot reach — not as rows, not as failed', () => {
-    expect(draftCountLabel({ ...both, laterStationsOnly: true })).toBe('148 Gesetzesentwürfe')
-    expect(draftCountLabel({ ...both, ris: 'failed', laterStationsOnly: true })).toBe('148 Gesetzesentwürfe')
-    expect(draftCountLabel({ ...both, laterStationsOnly: true, laender: { gesetz: 3 } })).toBe('151 Gesetzesentwürfe')
+    expect(draftCountLineDe({ ...both, laterStationsOnly: true }).shown).toBe('148 Gesetzesentwürfe')
+    expect(draftCountLineDe({ ...both, ris: 'failed', laterStationsOnly: true }).shown).toBe('148 Gesetzesentwürfe')
+    expect(draftCountLineDe({ ...both, laterStationsOnly: true, laender: { gesetz: 3 } }).shown).toBe('151 Gesetzesentwürfe')
   })
 
   it('uses the singular at one', () => {
-    expect(draftCountLabel({ me: 1, vorlagen: [{ consultation: { kind: 'none' } }], ris: null, laterStationsOnly: false })).toBe(
+    expect(draftCountLineDe({ me: 1, vorlagen: [{ consultation: { kind: 'none' } }], ris: null, laterStationsOnly: false }).shown).toBe(
       '1 Gesetzesentwurf · 1 Regierungsvorlage ohne Begutachtung',
     )
   })
@@ -997,16 +969,16 @@ describe('„Art", „Entwurf" and the route (18.12.2026)', () => {
       expect(viewAdmitsOpenVorlage(u, 'none')).toBe(false)
     })
     it('counts an open committee\'s motion as what it is, never as a Regierungsvorlage', () => {
-      const line = draftCountLabel({
+      const line = draftCountLineDe({
         me: null,
         vorlagen: [{ kind: 'ausschussantrag', consultation: { kind: 'unknown' } }, { kind: 'regierungsvorlage', consultation: { kind: 'none' } }],
         ris: null,
         laterStationsOnly: false,
-      })
+      }).shown
       expect(line).toBe('1 Regierungsvorlage ohne Begutachtung · 1 Ausschussantrag')
     })
     it('says an empty list in the noun of what the view holds', () => {
-      const zero = (view: ArtView) => draftCountLabel({ me: 0, vorlagen: [], ris: null, laterStationsOnly: false, view })
+      const zero = (view: ArtView) => draftCountLineDe({ me: 0, vorlagen: [], ris: null, laterStationsOnly: false, view }).shown
       expect(zero(ALL_ARTS)).toBe('0 Entwürfe')
       expect(zero(V({ begutachtung: 'mit' }))).toBe('0 Entwürfe')
       expect(zero(V({ norm: 'gesetz', begutachtung: 'mit' }))).toBe('0 Gesetzesentwürfe')

@@ -16,8 +16,9 @@
  * too, which ignores `lazy`. The Länder half carries a 30 s budget for a
  * cold read (Salzburg's register), so a reader with a Land chosen could
  * look at a skeleton for up to 30 s, and a shared link's HTML waited as
- * long. Now the rows that are there stand, and a half on its way is said
- * in the count line, in the register of a failed one (`draftCountLabel`).
+ * long. Now the rows that are there stand, and a half on its way runs the
+ * stripe over them, said to a screen reader beside the count line
+ * (`draftCountLineDe`, 20.12.2026; in the count line until then).
  * The RIS and Länder halves race a server deadline (`useLateFetch`, which
  * was this file's `useLateHalf` until the homepage needed it too); the
  * Ministerialentwürfe do not — they carry the page.
@@ -153,9 +154,9 @@ export function useDraftHalves(filters: {
    * drawn from one half would reorder under the reader and count „0" of the
    * other meantime. Revised because the wait it bought was measured at up to
    * 30 s (a cold Länder read): the gate follows the lead half only. The
-   * other two arguments are answered where they arise — the count line says
-   * which half is still on its way instead of counting it as 0
-   * (`draftCountLabel`), and the rows sorting in keep the reader's cut and
+   * other two arguments are answered where they arise — the stripe and the
+   * hidden line say a half is still on its way instead of counting it as 0
+   * (`draftCountLineDe`), and the rows sorting in keep the reader's cut and
    * scroll position (`/entwuerfe`, `cutKeeping`). Once per page load: a
    * filter that refetches keeps the rows standing, as before.
    */

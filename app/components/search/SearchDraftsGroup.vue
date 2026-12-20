@@ -96,11 +96,13 @@ const listLink = computed(() => searchGroupLink(props.group, props.query))
     <h3 :id="headingId" class="font-semibold text-ink">{{ group.heading }}</h3>
     <ListBox class="mt-2">
       <template #header>
-        <p v-if="gateData && countLabel" class="text-sm text-ink-muted" aria-live="polite">
-          {{ countSummary ?? countLabel }}
-        </p>
-        <!-- What is still on its way: the stripe shows it, this says it (20.12.2026). -->
-        <p v-if="gateData && countPending" class="sr-only">{{ countPending }}</p>
+        <!-- One live region for both: the count, and what is still on its way (hidden, the stripe shows it; 20.12.2026). -->
+        <div class="text-sm text-ink-muted" aria-live="polite">
+          <p v-if="gateData && countLabel">
+            {{ countSummary ?? countLabel }}
+          </p>
+          <p v-if="gateData && countPending" class="sr-only">{{ countPending }}</p>
+        </div>
         <GapNote v-if="lawsUnreadable" kind="unavailable" text="die Gesetze des Bundes ohne Entwurf." class="text-sm text-ink-muted" />
         <template v-if="sources.laender.length">
           <GapNote

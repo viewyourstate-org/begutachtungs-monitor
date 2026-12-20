@@ -413,7 +413,7 @@ export const BUND_BLOCKS_DE = {
    * them Initiativanträge), while the 34 under „Regierungsvorlage" stood
    * behind the list's pointer to the other tab. No number in
    * either link: the list's count line splits the set by kind
-   * (`draftCountLabel`). Since 18.12.2026 „Parlament" is narrowed to the
+   * (`draftCountLineDe`). Since 18.12.2026 „Parlament" is narrowed to the
    * route „Regierungsvorlage" (`PARLAMENT_TAB_VIEW`): its three rows were
    * the same Anträge „Offene Anträge" shows below.
    */

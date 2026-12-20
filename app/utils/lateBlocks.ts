@@ -26,7 +26,7 @@ export function settledCount(total: number, states: readonly HalfState[]): numbe
  * The sentence about a block that is missing: „… werden noch geladen."
  * or „… sind gerade nicht abrufbar." — the failure in the page's existing
  * words (`Die Kundmachungen des Bundes sind gerade nicht abrufbar.`), the
- * pending state in `/entwuerfe`'s (`draftCountLabel`). Null where the block
+ * pending state in the words of the lists' hidden line (`draftCountLineDe`). Null where the block
  * is there or not asked for.
  *
  * @param subject The sentence's subject, with its comma where it is a clause

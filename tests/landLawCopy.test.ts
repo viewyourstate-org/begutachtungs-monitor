@@ -74,9 +74,9 @@ describe('landLawTerm (12.12.2026)', () => {
 
 describe('the count line for Land laws (second round)', () => {
   it('counts covered and uncovered laws apart, never added', async () => {
-    const { draftCountLabel } = await import('../app/utils/draftFilters')
+    const { draftCountLineDe } = await import('../app/utils/draftFilters')
     const silent = { kind: 'silent', reason: 'unsupported' } as const
-    expect(draftCountLabel({
+    expect(draftCountLineDe({
       me: null, vorlagen: [], ris: null, laterStationsOnly: false,
       landLaws: [
         { begutachtung: { kind: 'none' }, registerCovers: true },
@@ -84,7 +84,7 @@ describe('the count line for Land laws (second round)', () => {
         { begutachtung: silent, registerCovers: false },
         { begutachtung: silent, registerCovers: false },
       ],
-    })).toBe('1 Gesetz ohne Begutachtung · 1 Landesgesetz ohne zugeordneten Entwurf · 2 Landesgesetze')
+    }).shown).toBe('1 Gesetz ohne Begutachtung · 1 Landesgesetz ohne zugeordneten Entwurf · 2 Landesgesetze')
   })
 })
 

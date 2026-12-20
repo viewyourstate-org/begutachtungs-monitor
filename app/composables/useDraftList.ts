@@ -472,7 +472,7 @@ export function useDraftList(filters: DraftFilters, sources: {
     const retryPending = laws?.gap === 'pending' && lawsRetries < LAWS_RETRIES
     const retryUnread = laws?.gap === 'unread' && lawsUnreadRetries < LAWS_UNREAD_RETRIES
     /* Both count as on their way (15.11.2026): the options of „Ohne Entwurf"
-       stay enabled (`bundLawsRetrying`) and the list says „noch geladen" —
+       stay enabled (`bundLawsRetrying`) and the list counts them on their way —
        only the answer after the last retry says „nicht abrufbar". */
     lawsRetrying.value = retryPending || retryUnread
     if (retryPending) {
@@ -490,8 +490,8 @@ export function useDraftList(filters: DraftFilters, sources: {
      (`LandLawSource.statements: 'pending'`): asked again as the Bund's laws
      are, a bounded number of times. While a retry is due the statements count
      as on their way (15.11.2026, `landLawsRetrying`): the options of „Ohne
-     Entwurf" stay enabled and the Land's laws are said „noch geladen" under
-     them (`landLawsPending`), as the Bund's are. */
+     Entwurf" stay enabled and the Land's laws count as on their way
+     (`landLawsPending`), as the Bund's do. */
   let landLawsRetries = 0
   let landLawsTimer: ReturnType<typeof setTimeout> | undefined
   const landLawsRetrying = ref(false)
@@ -973,7 +973,7 @@ export function useDraftList(filters: DraftFilters, sources: {
    */
   const vorlagenPending = computed(() => vorlagenInView.value && !secondRoundError.value && !secondRound.value)
   const vorlagenFailed = computed(() => vorlagenInView.value && !!secondRoundError.value)
-  /* What the count line is given for them (`draftCountLabel`). */
+  /* What the count line is given for them (`draftCountLineDe`). */
   const vorlagenForCount = computed(() =>
     vorlagenPending.value ? 'pending' as const : vorlagenFailed.value ? 'failed' as const : openVorlagen.value)
   /* The Vorlagen whose record did not answer (05.12.2026), wherever the view
@@ -1109,7 +1109,7 @@ export function useDraftList(filters: DraftFilters, sources: {
    * (18.12.2026), so the count line's law terms keep their numbers and keep
    * agreeing with `/zahlen`; the rest under „Initiativanträge". */
   const antragLawsForCount = computed(() => antragItems.value.map(lawOfAntrag).filter((l): l is FederalLaw => l !== null))
-  /* What the count line is given for them (`draftCountLabel`). */
+  /* What the count line is given for them (`draftCountLineDe`). */
   const antraegeForCount = computed(() =>
     !antraegeInView.value
       ? undefined
@@ -1226,6 +1226,15 @@ export function useDraftList(filters: DraftFilters, sources: {
   /* Whether motion rows can stand in the view: their count's term and their gap sentences stand only there. */
   const landAntraegeInView = computed(() => landAntraegeOn.value && kindStands('landAntrag') && appliedView.value.begutachtung === '' && landAntraegeShownIn(appliedView.value, landAntragStatusOk(stations.value)))
   const landAntraegePending = computed(() => landAntraegeInView.value && !landAntraegeError.value && !landAntraegeOfSpan.value)
+  /* The chosen Länder whose register answered `pending` and is asked again
+   * (`landAntraegeRetries`): on their way beside the motions already read,
+   * under the stripe and in the hidden line; after the last try a failure
+   * (`landAntragNotes`). */
+  const landAntraegeRetrying = computed<LandCode[]>(() => {
+    const data = landAntraegeOfSpan.value
+    if (!data || !landAntraegeInView.value || landAntraegeRetries.value >= LAWS_RETRIES) return []
+    return chosenLaender.value.filter((land) => data.sources.some((s) => s.land === land && s.state === 'pending'))
+  })
   const landAntraegeForCount = computed(() =>
     !landAntraegeInView.value
       ? undefined
@@ -1238,7 +1247,7 @@ export function useDraftList(filters: DraftFilters, sources: {
     const data = landAntraegeOfSpan.value
     if (!data) return []
     const states: Partial<Record<LandCode, LandAntraegeState>> = {}
-    // Still `pending` after the last retry: said as a failure from then on, never „noch geladen" for good.
+    // Still `pending` after the last retry: said as a failure from then on, never on its way for good (`landAntraegeRetrying`).
     const retrying = landAntraegeRetries.value < LAWS_RETRIES
     for (const s of data.sources) if (chosenLaender.value.includes(s.land)) states[s.land] = s.state === 'pending' && !retrying ? 'unavailable' : s.state
     const read = chosenLaender.value.filter((l) => states[l] === 'ok')
@@ -1259,7 +1268,7 @@ export function useDraftList(filters: DraftFilters, sources: {
     ...(vorlagenPending.value ? ['vorlagen'] : []),
     ...(antraegePending.value ? ['antraege'] : []),
     ...(treatiesPending.value ? ['treaties'] : []),
-    ...(landAntraegePending.value ? ['landAntraege'] : []),
+    ...(landAntraegePending.value || landAntraegeRetrying.value.length ? ['landAntraege'] : []),
   ])
 
   /* A half that this `art` excludes was never fetched, and `meData`/`risData`
@@ -1304,7 +1313,7 @@ export function useDraftList(filters: DraftFilters, sources: {
 
   /* Both are 0 for a half that was not fetched, so the sum is what stands in
    * the list — the search placeholder may name it (never the count line,
-   * `draftCountLabel`). Counted after the search (12.11.2026): the endpoints'
+   * `draftCountLineDe`). Counted after the search (12.11.2026): the endpoints'
    * `total` no longer knows the term. */
   const meTotal = computed(() => meOfView.value.length)
   const risTotal = computed(() => risOfView.value.length)
@@ -1465,7 +1474,7 @@ export function useDraftList(filters: DraftFilters, sources: {
     return counts
   }
 
-  /* The rows by kind, summed over the sources (`draftCountLabel`). A half
+  /* The rows by kind, summed over the sources (`draftCountLineDe`). A half
    * still on its way is said as such (12.11.2026), never counted: a number
    * that grows a moment later was false in the moment it stood. */
   /* The Länder whose laws the view counts: under „Ohne zugeordneten
@@ -1501,12 +1510,12 @@ export function useDraftList(filters: DraftFilters, sources: {
           laender: !landsApply.value || !halvesShown.value.laender
             ? null
             : pendingHalves.value.includes('laender') ? { pending: applyingLaender.value } : countByKind(landItems.value),
-          /* The laws as the Länder half: on their way they are said, never
-         * counted (14.11.2026); an answer without rows (`available: false`)
-         * stays out of the line, the chip names its reason. */
+          /* The laws as the Länder half: on their way never counted
+           * (14.11.2026); an answer without rows (`available: false`)
+           * stays out of the line, the chip names its reason. */
           /* The laws its Anträge' rows stand for are counted as laws, in the
-         * view where the laws themselves are not (under a topic): a term
-         * never grows by narrowing. */
+           * view where the laws themselves are not (under a topic): a term
+           * never grows by narrowing. */
           laws: lawsPending.value
             ? 'pending'
             : lawsInView.value && lawsData.value?.available
@@ -1515,6 +1524,7 @@ export function useDraftList(filters: DraftFilters, sources: {
           landLaws: landLawsPending.value.length ? { pending: landLawsPending.value } : landLawsInView.value && landLawsData.value ? landLawRows.value : undefined,
           antraege: antraegeForCount.value,
           landAntraege: landAntraegeForCount.value,
+          landAntraegeRetrying: landAntraegeRetrying.value,
           treaties: treatiesForCount.value,
         }),
   )

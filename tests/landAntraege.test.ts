@@ -24,7 +24,7 @@ import {
   landsOfQuery,
 } from '../shared/utils/landAntraege'
 import { landAntragRow, lawRow, rowDay } from '../shared/utils/draftOrder'
-import { ALL_ARTS, type ArtView, draftCountLabel, draftCountLineDe, viewAdmitsLandLaw } from '../app/utils/draftFilters'
+import { ALL_ARTS, type ArtView, draftCountLineDe, viewAdmitsLandLaw } from '../app/utils/draftFilters'
 import { landAntraegeShownIn, landAntraegeWanted, landAntragOhneGapDe, landAntragStandsIn, landAntragStations, landLawFacetsOf } from '../app/utils/landAntraege'
 import { viewOfLandAntrag, viewOfLandLaw } from '../app/utils/entryView'
 import { joinMotionsToLaws, type JoinLaw } from '../server/utils/laender/antraege/join'
@@ -188,9 +188,9 @@ describe('the row and the state', () => {
   })
   it('counts them under „Initiativanträge", in its own term, said while on their way', () => {
     const base = { me: null, vorlagen: [] as [], ris: null, laterStationsOnly: false }
-    expect(draftCountLabel({ ...base, landAntraege: 2 })).toBe('2 Initiativanträge')
-    expect(draftCountLabel({ ...base, landAntraege: { pending: ['stmk'] } })).toBe('Die Initiativanträge des Landes Steiermark werden noch geladen')
-    expect(draftCountLabel({ ...base, landAntraege: 'failed' })).toBe('Die Initiativanträge der Landtage sind gerade nicht abrufbar')
+    expect(draftCountLineDe({ ...base, landAntraege: 2 }).shown).toBe('2 Initiativanträge')
+    expect(draftCountLineDe({ ...base, landAntraege: { pending: ['stmk'] } })).toEqual({ shown: '', pending: 'Die Initiativanträge des Landes Steiermark werden noch geladen.' })
+    expect(draftCountLineDe({ ...base, landAntraege: 'failed' }).shown).toBe('Die Initiativanträge der Landtage sind gerade nicht abrufbar')
   })
   it('shows no term for what is on its way: the stripe does, a hidden line says it', () => {
     const base = { me: null, vorlagen: [] as [], ris: null, laterStationsOnly: false }
@@ -201,13 +201,19 @@ describe('the row and the state', () => {
     expect(draftCountLineDe({ ...base, landAntraege: { pending: ['stmk'] } })).toEqual({ shown: '', pending: 'Die Initiativanträge des Landes Steiermark werden noch geladen.' })
     expect(draftCountLineDe({ ...base, landAntraege: 'failed', treaties: 'pending' }).shown).toBe('Die Initiativanträge der Landtage sind gerade nicht abrufbar')
     expect(draftCountLineDe({ ...base, landAntraege: 3 })).toEqual({ shown: '3 Initiativanträge', pending: '' })
+    // A register asked again beside the motions read: counted as read, the rest on its way, never a zero.
+    expect(draftCountLineDe({ ...base, landAntraege: 3, landAntraegeRetrying: ['stmk'] })).toEqual({ shown: '3 Initiativanträge', pending: 'Die Initiativanträge des Landes Steiermark werden noch geladen.' })
+    expect(draftCountLineDe({ ...base, landAntraege: 0, landAntraegeRetrying: ['stmk'] }).shown).toBe('')
+    // Each pending part a sentence: the line is heard, not seen.
+    expect(draftCountLineDe({ ...base, laws: 'pending', treaties: 'pending' }).pending).toBe('Die Gesetze des Bundes ohne Entwurf werden noch geladen. Die Staatsverträge werden noch geladen.')
   })
 })
 
 describe('what the list says of the motions', () => {
   it('names each Land once, by whose gap it is', () => {
     expect(landAntraegeGapNotesDe({ ktn: 'notFollowed', t: 'notFollowed', bgld: 'notFollowed', w: 'notFollowed', stmk: 'unavailable', vbg: 'unreadable', sbg: 'ok' })).toEqual([
-      'Nicht im Monitor: Initiativanträge in den Landtagen Burgenland, Kärnten, Tirol und Wien. Kärntens Sitzungslisten führen Anträge ohne Nummer und ohne ihren weiteren Weg. Tirols Landtag lässt seine Landtagsevidenz nicht von Programmen lesen.',
+      'Nicht im Monitor: Initiativanträge in den Landtagen Kärnten und Tirol. Kärntens Sitzungslisten führen Anträge ohne Nummer und ohne ihren weiteren Weg. Tirols Landtag lässt seine Landtagsevidenz nicht von Programmen lesen.',
+      'Nicht im Monitor: Initiativanträge in den Landtagen Burgenland und Wien.',
       'Gerade nicht abrufbar: Initiativanträge im Landtag Steiermark.',
       'Nicht lesbar: Initiativanträge im Landtag Vorarlberg.',
     ])

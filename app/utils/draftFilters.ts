@@ -235,9 +235,10 @@ const RIS_FAILED: Record<NormFilter, string> = {
   staatsvertrag: 'die Verordnungs- und einzelne Gesetzesentwürfe des Bundes sind gerade nicht abrufbar',
 }
 
-/* The same half still on its way (12.11.2026): the failure's register, so
- * „noch geladen" and „nicht abrufbar" stand in the same place and differ
- * only in what they say (`HalfState`). */
+/* The same half still on its way (12.11.2026): the failure's register.
+ * On a list of drafts since 20.12.2026 only the hidden line beside the
+ * count says it (`draftCountLineDe`); the homepage says it aloud
+ * (`pendingHalvesLine`). */
 const RIS_PENDING: Record<NormFilter, string> = {
   '': 'die Verordnungs- und einzelne Gesetzesentwürfe des Bundes werden noch geladen',
   gesetz: 'einzelne Gesetzesentwürfe des Bundes werden noch geladen',
@@ -332,13 +333,14 @@ export function rowTotal(k: RowKinds): number {
 }
 
 /**
- * Whether a count line says that part of the list is missing — on its way
- * or failed (the terms above). Such a line never folds, at any width
- * (`countLineSummary`; on a phone only from 25.11.2026): a gap is said
- * where the count stands, not one press away.
+ * Whether a count line says that part of the list failed (the terms
+ * above). Such a line never folds, at any width (`countLineSummary`; on a
+ * phone only from 25.11.2026): a gap is said where the count stands, not
+ * one press away. A part on its way is no term of the shown line since
+ * 20.12.2026 (`draftCountLineDe`); the list's `pending` keeps it unfolded.
  */
 export function countLabelHasGap(label: string): boolean {
-  return / werden noch geladen| (?:sind|ist) gerade nicht abrufbar/i.test(label)
+  return / (?:sind|ist) gerade nicht abrufbar/i.test(label)
 }
 
 /**
@@ -368,9 +370,9 @@ function sameLands(a: readonly LandCode[], b: readonly LandCode[]): boolean {
  * The count line's pending terms as a line of their own (12.11.2026): the
  * homepage has no count line, and its open list stands with the
  * Ministerialentwürfe while the RIS half or the chosen Länder are still on
- * their way. Same words as `/entwuerfe`, so „noch geladen" reads the same
- * on both pages and stays apart from „gerade nicht abrufbar". Null when
- * nothing is pending.
+ * their way. The words of the list's hidden line (`draftCountLineDe`),
+ * said aloud here, where no stripe runs over the rows. Null when nothing
+ * is pending.
  */
 export function pendingHalvesLine(ris: boolean, laender: readonly LandCode[] | null, norm: NormFilter = ''): string | null {
   const parts = [ris ? RIS_PENDING[norm] : null, laender?.length ? laenderPendingTerm(laender) : null]
@@ -873,7 +875,7 @@ const LAND_ROUTE: Record<NonNullable<LandLaw['route']>['kind'], RouteFilter> = {
  * under `unzugeordnet` every law the count line calls so — „ohne
  * Begutachtung", or the register reaches back far enough (`registerCovers`)
  * — never the plain „Landesgesetz" before its reach, for which a draft may
- * have existed (`draftCountLabel`). A ticked route by the route RIS states.
+ * have existed (`draftCountLineDe`). A ticked route by the route RIS states.
  */
 export function viewAdmitsLandLaw(
   v: ArtView,
@@ -1172,7 +1174,7 @@ export interface FacetAnswers {
   bundLawsFailed?: boolean
   /** The Bund's laws answered `pending` or `unread` and the page will ask
    *  again (15.11.2026): still unknown, so „Ohne Entwurf" stays enabled — and
-   *  the list says „noch geladen" under it. Only the last answer of the
+   *  the list counts them as on its way (stripe, hidden line). Only the last answer of the
    *  retries decides. */
   bundLawsRetrying?: boolean
   sbgLaws?: Pick<LandLawSource, 'state' | 'statements'> | null
@@ -2011,19 +2013,7 @@ export function activeFilterChips(
   return out
 }
 
-/**
- * The count line: the rows of the list by KIND — law, Verordnung — summed
- * over every source, since 24.10.2026. It speaks the Art filter's words,
- * the axis right above it; where a row comes from is the source chips'
- * question and each row's own line.
- *
- * Until then it counted by source: „148 Ministerialentwürfe · 4 weitere
- * Gesetzesentwürfe · 206 Verordnungsentwürfe · 282 Entwürfe aus den
- * Ländern" — the Bund split by data half and kind, the Länder by neither,
- * and „weitere" asked the reader to know where Parliament's data ends. The
- * sum pools no figure only one half carries (the Stellungnahmen), and a count of law drafts is a
- * count of law drafts wherever they were published.
- */
+/** What the count line is given: each part of the list, counted, failed or on its way. */
 export type DraftCountInput = {
   /** Ministerialentwürfe — law drafts all (148 of 148 in GP XXVIII); null
    *  where the half is not asked for. */
@@ -2074,17 +2064,26 @@ export type DraftCountInput = {
    * they will bring, `failed` where the request failed as a whole.
    */
   landAntraege?: number | { pending: readonly LandCode[] } | 'failed'
+  /** The Länder whose register is asked again beside the motions counted: on their way, never a zero. */
+  landAntraegeRetrying?: readonly LandCode[]
   /** The treaties under „Staatsverträge", in the same three shapes. */
   treaties?: number | 'pending' | 'failed'
 }
 
-export function draftCountLabel(c: DraftCountInput): string {
-  const { counted, failed, pending } = draftCountTerms(c)
-  return countLineDe([...counted, ...failed, ...pending], counted.length > 0)
-}
-
 /**
- * The count line as the list shows it (20.12.2026, maintainer): what is
+ * The count line: the rows of the list by KIND — law, Verordnung — summed
+ * over every source, since 24.10.2026. It speaks the Art filter's words,
+ * the axis right above it; where a row comes from is the source chips'
+ * question and each row's own line.
+ *
+ * Until then it counted by source: „148 Ministerialentwürfe · 4 weitere
+ * Gesetzesentwürfe · 206 Verordnungsentwürfe · 282 Entwürfe aus den
+ * Ländern" — the Bund split by data half and kind, the Länder by neither,
+ * and „weitere" asked the reader to know where Parliament's data ends. The
+ * sum pools no figure only one half carries (the Stellungnahmen), and a count of law drafts is a
+ * count of law drafts wherever they were published.
+ *
+ * As the list shows it (20.12.2026, maintainer): what is
  * counted and what failed, in words; what is still on its way is no term
  * of the line but the stripe over the rows (`LoadingStripe`) and, for a
  * screen reader, `pending` in a sentence of its own. Each is '' where
@@ -2092,7 +2091,8 @@ export function draftCountLabel(c: DraftCountInput): string {
  */
 export function draftCountLineDe(c: DraftCountInput): { shown: string; pending: string } {
   const { counted, failed, pending } = draftCountTerms(c)
-  return { shown: countLineDe([...counted, ...failed], counted.length > 0), pending: pending.length ? `${countLineDe(pending, false)}.` : '' }
+  // Each pending term a sentence of its own: the hidden line is heard, and „·" is no word.
+  return { shown: countLineDe([...counted, ...failed], counted.length > 0), pending: pending.map((term) => `${term.charAt(0).toUpperCase()}${term.slice(1)}.`).join(' ') }
 }
 
 /** Terms joined; nothing counted before them, the first opens the line as a sentence. */
@@ -2187,30 +2187,30 @@ function draftCountTerms(c: DraftCountInput): { counted: string[]; failed: strin
   /* No zero while a half is on its way (12.11.2026): „0 Entwürfe" is a
    * claim about the whole list, and the late half may falsify it a second
    * later. The pending term then stands alone. */
-  const landAntraegePending = typeof c.landAntraege === 'object' ? c.landAntraege.pending : null
+  const landAntraegePending = typeof c.landAntraege === 'object' ? c.landAntraege.pending : c.landAntraegeRetrying?.length ? c.landAntraegeRetrying : null
   const pending = ris === 'pending' || !!laenderPending || lawsPending || !!landLawsPending || c.vorlagen === 'pending' || c.antraege === 'pending' || c.treaties === 'pending' || !!landAntraegePending
   /* Nor beside a part that failed (18.12.2026): „0 Anträge · die
    * Initiativanträge sind gerade nicht abrufbar" would claim a zero of what
    * nobody could read; the failure then stands alone. */
   const failedPart = ris === 'failed' || c.vorlagen === 'failed' || c.antraege === 'failed' || c.treaties === 'failed' || c.landAntraege === 'failed'
   if (!parts.length && asked && !pending && !failedPart) parts.push(emptyTermOf(view))
-  const counted = [...parts]
-  parts.length = 0
+  const counted = parts
+  const failed: string[] = []
   /* `failed` only reaches this line while another source is asked for too.
    * Where the RIS half carries the page alone, its failure is the page's
    * failure and the gate says so. The sum stands without it, and this term
    * says it is short. */
-  if (ris === 'failed') parts.push(RIS_FAILED[view.norm])
-  if (c.vorlagen === 'failed') parts.push(VORLAGEN_FAILED)
-  else if (Array.isArray(c.vorlagen) && c.vorlagenUnread) parts.push(vorlagenUnreadTerm(c.vorlagenUnread))
-  if (c.antraege === 'failed') parts.push(ANTRAEGE_FAILED)
-  if (c.treaties === 'failed') parts.push(TREATIES_FAILED)
-  if (c.landAntraege === 'failed') parts.push(LAND_ANTRAEGE_FAILED)
+  if (ris === 'failed') failed.push(RIS_FAILED[view.norm])
+  if (c.vorlagen === 'failed') failed.push(VORLAGEN_FAILED)
+  else if (Array.isArray(c.vorlagen) && c.vorlagenUnread) failed.push(vorlagenUnreadTerm(c.vorlagenUnread))
+  if (c.antraege === 'failed') failed.push(ANTRAEGE_FAILED)
+  if (c.treaties === 'failed') failed.push(TREATIES_FAILED)
+  if (c.landAntraege === 'failed') failed.push(LAND_ANTRAEGE_FAILED)
   const pendingTerms: string[] = []
-  /* `pending` likewise, in the same place and register (12.11.2026): the
-   * counts before it are those of the rows already in the list, and this
-   * term says the sum is not complete yet — the reader tells „noch geladen"
-   * from „nicht abrufbar" by the words. */
+  /* `pending` in the failure's register (12.11.2026): the counts are
+   * those of the rows already in the list, and these terms say the sum is
+   * not complete yet. Not shown since 20.12.2026: the stripe does, and the
+   * hidden line says them (`draftCountLineDe`). */
   if (ris === 'pending') pendingTerms.push(RIS_PENDING[view.norm])
   /* The laws likewise (14.11.2026). A Land whose drafts and laws are both
    * on their way is named once, with both nouns. */
@@ -2222,7 +2222,7 @@ function draftCountTerms(c: DraftCountInput): { counted: string[]; failed: strin
   if (landAntraegePending) pendingTerms.push(`${laenderFailedTerm(landAntraegePending, 'Initiativanträge')} werden noch geladen`)
   if (laenderPending) pendingTerms.push(laenderPendingTerm(laenderPending, together ? 'Entwürfe und Gesetze' : 'Entwürfe'))
   if (landLawsPending && !together) pendingTerms.push(laenderPendingTerm(landLawsPending, 'Gesetze'))
-  return { counted, failed: parts, pending: pendingTerms }
+  return { counted, failed, pending: pendingTerms }
 }
 
 /* ------------------------------------------------------------------ *
@@ -2322,7 +2322,7 @@ export function registerReachNote(counts: Partial<Record<LandCode, number>>): st
  * Under „Alle ohne Entwurf" and its two items: the laws left out because
  * the document that would say „ohne Begutachtung" could not be read
  * (15.11.2026) — `silent` with `unread`, or `pending` once the page stopped
- * asking again (while it still asks, the Land is „noch geladen",
+ * asking again (while it still asks, the Land is on its way,
  * `landLawsPending`). Until then such a law fell out of the rows without a
  * word, and the list looked complete. Counted per Land, only where the
  * option would take the law if it said „ohne Begutachtung" — its route

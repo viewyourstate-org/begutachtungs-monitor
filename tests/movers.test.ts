@@ -20,7 +20,7 @@ import {
   MOVER_FILTER_DE,
   parseMoverFilter,
 } from '../app/utils/movers'
-import { ALL_ARTS, activeFilterChips, antragGapNotes, draftCountLabel, draftFiltersFromQuery, draftUrlQuery, fullTextAppliesTo, viewAdmitsOpenVorlage } from '../app/utils/draftFilters'
+import { ALL_ARTS, activeFilterChips, antragGapNotes, draftCountLineDe, draftFiltersFromQuery, draftUrlQuery, fullTextAppliesTo, viewAdmitsOpenVorlage } from '../app/utils/draftFilters'
 import { BUND_BLOCKS_DE, LEVEL_PREVIEW_ROWS, meAtTabOf, openMotionsPreview, vorlagenAtTabsOf } from '../app/utils/levelPages'
 import { draftSummary } from './helpers/builders'
 import { viewOfAntrag } from '../app/utils/entryView'
@@ -174,11 +174,11 @@ describe('the count line under Klubs and Ausschüsse', () => {
   const base = { me: 0, ris: null, laterStationsOnly: false, view }
   const bua = { kind: 'ausschussantrag' as const, consultation: { kind: 'none' as const } }
   it('counts each kind in its own term, never added up, and no zero while a part is on its way (one line with every view, 18.12.2026)', () => {
-    expect(draftCountLabel({ ...base, vorlagen: [bua], antraege: 8 })).toBe('1 Ausschussantrag ohne Begutachtung · 8 Initiativanträge')
-    expect(draftCountLabel({ ...base, vorlagen: [], antraege: 0 })).toBe('0 Anträge')
-    expect(draftCountLabel({ ...base, vorlagen: 'pending', antraege: 3 })).toBe('3 Initiativanträge · die Regierungsvorlagen ohne Entwurf werden noch geladen')
-    expect(draftCountLabel({ ...base, vorlagen: [], antraege: 'failed' })).toBe('Die Initiativanträge sind gerade nicht abrufbar')
-    expect(draftCountLabel({ ...base, view: { ...ALL_ARTS, weg: ['ausschuesse'] }, vorlagen: [], antraege: undefined })).toBe('0 Ausschussanträge')
+    expect(draftCountLineDe({ ...base, vorlagen: [bua], antraege: 8 }).shown).toBe('1 Ausschussantrag ohne Begutachtung · 8 Initiativanträge')
+    expect(draftCountLineDe({ ...base, vorlagen: [], antraege: 0 }).shown).toBe('0 Anträge')
+    expect(draftCountLineDe({ ...base, vorlagen: 'pending', antraege: 3 })).toEqual({ shown: '3 Initiativanträge', pending: 'Die Regierungsvorlagen ohne Entwurf werden noch geladen.' })
+    expect(draftCountLineDe({ ...base, vorlagen: [], antraege: 'failed' }).shown).toBe('Die Initiativanträge sind gerade nicht abrufbar')
+    expect(draftCountLineDe({ ...base, view: { ...ALL_ARTS, weg: ['ausschuesse'] }, vorlagen: [], antraege: undefined }).shown).toBe('0 Ausschussanträge')
   })
 })
 
