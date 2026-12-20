@@ -8,7 +8,7 @@ import { STATEMENT_QUOTE_SOURCE, statementQuoteFor } from '~/utils/statementQuot
 import type { PageDoor } from '~/utils/pageDoors'
 import { allRoutesLink, lastParliamentStation, parliamentTexts, vorlageStations, vorlageStatusDe, SECOND_ROUND_CLAUSE } from '~/utils/spine'
 import { citeLineDe } from '#shared/utils/citations'
-import { firstTextNameOf, parliamentComparisonAnchor, unlistedSubjectDe } from '#shared/utils/lawStations'
+import { firstTextNameOf, itemVersionsUnlisted, parliamentComparisonAnchor } from '#shared/utils/lawStations'
 import { parliamentStepAnchor } from '~/utils/parliamentParts'
 import { GP_RE, parseInr } from '#shared/utils/gp'
 import { carriesDraft } from '#shared/utils/motionPath'
@@ -190,13 +190,10 @@ const noComparison = computed(() => NO_COMPARISON_DE[itemKind.value] ?? null)
  * „Gesetzesantrag des Bundesrates" —, where its station's („Regierungsvorlage")
  * would be false (`firstTextNameOf`). */
 const firstText = computed(() => firstTextNameOf({ itemKind: itemKind.value, variant: data.value?.variant }))
-/* The record lists no versions of the text (`enactment.amendedIn` null,
- * read, 19.12.2026): „Im Parlament" names the gap where a committee report
- * exists to point to (`versionsUnlisted`), for the measured kinds. */
-const versionsUnlisted = computed(() => {
-  const e = data.value?.enactment
-  return e && e.amendedIn === null && !e.rvRecordUnread && e.committeeReport ? unlistedSubjectDe(data.value?.itemKind) : null
-})
+/* The record lists no versions of the text (19.12.2026,
+ * `itemVersionsUnlisted`): „Im Parlament" names the gap where a committee
+ * report exists to point to, for the measured kinds. */
+const versionsUnlisted = computed(() => itemVersionsUnlisted(data.value?.enactment, data.value?.itemKind))
 
 const kindWord = computed(() => kindCopy.value.word)
 

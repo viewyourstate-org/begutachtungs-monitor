@@ -12,7 +12,7 @@
  * Pure module: no Nuxt auto-imports, so both the server resolver and the
  * component read one vocabulary.
  */
-import type { BundesratMotionVariant, LawStationId, ProcedureItemKind } from '../types'
+import type { BundesratMotionVariant, EnactmentInfo, LawStationId, ProcedureItemKind } from '../types'
 import { gapDe } from './gaps'
 
 /**
@@ -499,14 +499,21 @@ export function lawStationPairQuestion(from: LawStationId, to: LawStationId, fir
 }
 
 /**
+ * The item as the unlisted-versions gap names it, with its preposition:
+ * on the item's own page and comparison, and on its draft's page. A union,
+ * so a caller cannot drop the preposition the sentence leaves to it.
+ */
+export type UnlistedSubject = 'zu diesem Antrag' | 'zu dieser Regierungsvorlage' | 'zur Regierungsvorlage'
+
+/**
  * Where a Vorlage's or an Antrag's record lists no versions of its text
  * (`textVersionsListed` in `server/utils/diff/stationDocuments.ts`,
  * 19.12.2026, maintainer's wording): the source's gap, with where the
  * answer stands. One sentence for the comparison's committee and plenary
- * station and for „Im Parlament" on the item's page.
+ * station and for „Im Parlament" on the item's page and on its draft's.
  */
-export function unlistedVersionsDe(subject: string): string {
-  return gapDe('notPublished', `Die Fassungen des Gesetzestexts nach Ausschuss und Nationalrat führt das Parlament zu ${subject} nicht. Ob der Ausschuss den Text geändert hat, steht in seinem Bericht.`)
+export function unlistedVersionsDe(subject: UnlistedSubject): string {
+  return gapDe('notPublished', `Die Fassungen des Gesetzestexts nach Ausschuss und Nationalrat führt das Parlament ${subject} nicht. Ob der Ausschuss den Text geändert hat, steht in seinem Bericht.`)
 }
 
 /**
@@ -517,6 +524,41 @@ export function unlistedVersionsDe(subject: string): string {
  * after it, a treaty's text is not changed, a Bundesrat motion is not
  * measured — they keep the plain sentence.
  */
-export function unlistedSubjectDe(kind: ProcedureItemKind | null | undefined): string | null {
-  return kind === 'initiativantrag' ? 'diesem Antrag' : kind === 'regierungsvorlage' ? 'dieser Regierungsvorlage' : null
+export function unlistedSubjectDe(kind: ProcedureItemKind | null | undefined): UnlistedSubject | null {
+  return kind === 'initiativantrag' ? 'zu diesem Antrag' : kind === 'regierungsvorlage' ? 'zu dieser Regierungsvorlage' : null
+}
+
+/** What the page reads of its Vorlage's record for the gap. */
+type UnlistedEvidence = Pick<EnactmentInfo, 'amendedIn' | 'rvRecordUnread' | 'committeeReport'>
+
+/**
+ * „Im Parlament" on a Vorlage's or an Antrag's page names the gap where
+ * the record was read, carries no list (`amendedIn` null) and a committee
+ * report exists to point to, for the measured kinds (19.12.2026).
+ */
+export function itemVersionsUnlisted(e: UnlistedEvidence | null | undefined, kind: ProcedureItemKind | null | undefined): UnlistedSubject | null {
+  return e && e.amendedIn === null && !e.rvRecordUnread && e.committeeReport ? unlistedSubjectDe(kind) : null
+}
+
+/**
+ * The same on a Ministerialentwurf's page, „zur Regierungsvorlage"
+ * (20.12.2026). Measured on the cached GP XXVI–XXVIII records: 111 drafts
+ * have a Vorlage whose record lists no versions (15 of GP XXVI, 96 of
+ * XXVII, none of XXVIII), and the draft's own record carries a list in
+ * each. In 41 that list names the committee's or the plenary's text, which
+ * the page shows: the sentence stands only where it names neither
+ * (`parliamentTexts` empty), 70 drafts, 67 after the exclusions below.
+ * And only where the draft has one Vorlage: the draft's list
+ * mirrors one Vorlage's documents, `enactment` is the last one
+ * (`amendedStations` in `app/utils/spine.ts`), so with several the list
+ * cannot speak for it (21/ME XXVII, 234 and 235 d.B.; branch review). Not
+ * for a treaty's Vorlage, whose text is not changed (79 and 97/ME XXVI,
+ * Art.-15a-Vereinbarungen), as on its own page (`unlistedSubjectDe`).
+ */
+export function draftVersionsUnlisted(
+  e: (UnlistedEvidence & Pick<EnactmentInfo, 'furtherRv' | 'treaty'>) | null | undefined,
+  parliamentTexts: readonly LawStationId[],
+): UnlistedSubject | null {
+  if (!e || e.treaty || e.furtherRv.length || parliamentTexts.length) return null
+  return e.amendedIn === null && !e.rvRecordUnread && e.committeeReport ? 'zur Regierungsvorlage' : null
 }

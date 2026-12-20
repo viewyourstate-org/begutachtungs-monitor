@@ -2,7 +2,7 @@
 import { SECTION_ID } from '~/utils/detailPage'
 import type { DraftDetail, EnactmentInfo, LawStationId } from '#shared/types'
 import type { Fact } from '~/components/ui/FactList.vue'
-import { LAW_STATION_LABEL, lawStationOf, unlistedVersionsDe, type FirstTextName } from '#shared/utils/lawStations'
+import { LAW_STATION_LABEL, lawStationOf, unlistedVersionsDe, type FirstTextName, type UnlistedSubject } from '#shared/utils/lawStations'
 import { beilageCitationDe, blgNrDe, buaCitationDe, citeLineDe, rvCitationDe } from '#shared/utils/citations'
 import { PARLIAMENT_RECORD_DE, placedByMonitor, recordSources } from '~/utils/parliamentRecord'
 import { PARLIAMENT_PARTS_DE, parliamentParts, type ParliamentPart } from '~/utils/parliamentParts'
@@ -64,10 +64,10 @@ const props = defineProps<{
   doorsInline?: boolean
   /**
    * Where the item's record lists no versions of its text (19.12.2026): the
-   * item as the gap names it („diesem Antrag", `unlistedSubjectDe`); null
-   * or absent where it lists them, and on a draft's page.
+   * item as the gap names it, with its preposition (`itemVersionsUnlisted`,
+   * `draftVersionsUnlisted`); null or absent where it lists them.
    */
-  versionsUnlisted?: string | null
+  versionsUnlisted?: UnlistedSubject | null
 }>()
 
 /* A Miterledigung (14.11.2026): the row „Stand" with the item it joined

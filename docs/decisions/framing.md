@@ -281,6 +281,16 @@ and copy everywhere. What an entry holds, and the other areas:
   und Nationalrat führt das Parlament zu diesem Antrag nicht. Ob der
   Ausschuss den Text geändert hat, steht in seinem Bericht."
   (`unlistedVersionsDe`, maintainer, 19.12.2026).
+  A Ministerialentwurf's page says it „zur Regierungsvorlage" where its
+  Vorlage's record lists none and the draft's own list names no
+  committee or plenary text either (20.12.2026). The draft's record
+  carries a list wherever its Vorlage's lacks one (111 of 111, GP XXVI
+  and XXVII); in 41 that list names a later text, and the page shows it
+  instead. Of the other 70 the sentence leaves out 21/ME XXVII, whose two
+  Vorlagen the draft's one list cannot speak for, and 79 and 97/ME XXVI,
+  Art.-15a-Vereinbarungen, whose text is not changed
+  (`draftVersionsUnlisted`); 67 say it. The comparison of a draft keeps the plain
+  sentence: it is offered only for the stations the draft's list names.
 - **„Noch nicht kundgemacht" needs one of two signals:** Parliament's own
   „Keine Kundmachung" stage, or no promulgation within the window after the
   final decision (`PROMULGATION_WINDOW_DAYS`); no count at all while an

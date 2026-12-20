@@ -17,6 +17,9 @@ import {
   lawStationPairQuestion,
   meTextTitleRank,
   unlistedSubjectDe,
+  unlistedVersionsDe,
+  draftVersionsUnlisted,
+  itemVersionsUnlisted,
 } from '../shared/utils/lawStations'
 
 /**
@@ -201,20 +204,42 @@ describe('missingStationReason', () => {
   // committee's sentence denied a changed text nobody had looked for.
   it('claims no committee\'s or plenary\'s text where the record lists no versions', () => {
     for (const id of ['ausschuss', 'plenum'] as const) {
-      expect(missingStationReason(id, true, null, null, false, null, 'diesem Antrag')).toBe(
+      expect(missingStationReason(id, true, null, null, false, null, 'zu diesem Antrag')).toBe(
         'Nicht veröffentlicht: Die Fassungen des Gesetzestexts nach Ausschuss und Nationalrat führt das Parlament zu diesem Antrag nicht. Ob der Ausschuss den Text geändert hat, steht in seinem Bericht.',
       )
       expect(missingStationReason(id, true)).toBe(MISSING_STATION_REASON[id])
     }
-    expect(missingStationReason('bgbl', true, null, null, false, null, 'diesem Antrag')).toBe(MISSING_STATION_REASON.bgbl)
+    expect(missingStationReason('bgbl', true, null, null, false, null, 'zu diesem Antrag')).toBe(MISSING_STATION_REASON.bgbl)
     expect(textVersionsListed({ statements: { documents: null } })).toBe(false)
     expect(textVersionsListed({})).toBe(false)
     expect(textVersionsListed({ statements: { documents: [] } })).toBe(true)
     expect(textVersionsListed({ statements: { documents: [{ title: 'Gesetzestext (Arbeitsdokument ParlDion)', documents: [] }] } })).toBe(true)
     // Only the measured kinds; the others keep the plain sentence.
-    expect(unlistedSubjectDe('initiativantrag')).toBe('diesem Antrag')
-    expect(unlistedSubjectDe('regierungsvorlage')).toBe('dieser Regierungsvorlage')
+    expect(unlistedSubjectDe('initiativantrag')).toBe('zu diesem Antrag')
+    expect(unlistedSubjectDe('regierungsvorlage')).toBe('zu dieser Regierungsvorlage')
+    expect(unlistedVersionsDe('zur Regierungsvorlage')).toBe('Nicht veröffentlicht: Die Fassungen des Gesetzestexts nach Ausschuss und Nationalrat führt das Parlament zur Regierungsvorlage nicht. Ob der Ausschuss den Text geändert hat, steht in seinem Bericht.')
     for (const kind of ['ausschussantrag', 'bundesratsantrag', 'staatsvertrag'] as const) expect(unlistedSubjectDe(kind)).toBeNull()
+  })
+
+  it('names the gap on a page only with the evidence: no list, the record read, a committee report (19./20.12.2026)', () => {
+    const report = { label: '450 d.B.', url: 'https://www.parlament.gv.at/gegenstand/XXVII/I/450' }
+    const e = { amendedIn: null, rvRecordUnread: false, committeeReport: report, furtherRv: [] }
+    expect(itemVersionsUnlisted(e, 'initiativantrag')).toBe('zu diesem Antrag')
+    expect(itemVersionsUnlisted(e, 'ausschussantrag')).toBeNull()
+    expect(itemVersionsUnlisted({ ...e, amendedIn: [] }, 'initiativantrag')).toBeNull()
+    expect(itemVersionsUnlisted({ ...e, rvRecordUnread: true }, 'initiativantrag')).toBeNull()
+    expect(itemVersionsUnlisted({ ...e, committeeReport: null }, 'initiativantrag')).toBeNull()
+    expect(itemVersionsUnlisted(null, 'initiativantrag')).toBeNull()
+    // A draft's page (10/ME XXVII → 409 d.B.): only where its own list names no later text either.
+    expect(draftVersionsUnlisted(e, [])).toBe('zur Regierungsvorlage')
+    expect(draftVersionsUnlisted(e, ['ausschuss'])).toBeNull()
+    expect(draftVersionsUnlisted({ ...e, amendedIn: ['plenum'] }, [])).toBeNull()
+    expect(draftVersionsUnlisted({ ...e, rvRecordUnread: true }, [])).toBeNull()
+    expect(draftVersionsUnlisted({ ...e, committeeReport: null }, [])).toBeNull()
+    // Two Vorlagen (21/ME XXVII): the draft's one list cannot speak for the last.
+    expect(draftVersionsUnlisted({ ...e, furtherRv: [report] }, [])).toBeNull()
+    // A treaty's Vorlage (79/ME XXVI, an Art.-15a-Vereinbarung): its text is not changed.
+    expect(draftVersionsUnlisted({ ...e, treaty: 'vereinbarung-15a' }, [])).toBeNull()
   })
 
   it('leaves every other station as the table has it', () => {

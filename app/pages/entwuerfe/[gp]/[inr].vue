@@ -6,7 +6,7 @@ import type { ComparisonId, StationContext, StationId } from '~/utils/spine'
 import type { Fact } from '~/components/ui/FactList.vue'
 import { fristMedianDays, fristRowFact } from '~/utils/deadlines'
 import { draftFristStart } from '#shared/utils/fristStart'
-import { parliamentComparisonAnchor } from '#shared/utils/lawStations'
+import { draftVersionsUnlisted, parliamentComparisonAnchor } from '#shared/utils/lawStations'
 import { parliamentStepAnchor } from '~/utils/parliamentParts'
 import { STATEMENT_QUOTE_BEGUTACHTUNG, STATEMENT_QUOTE_PARLAMENT, STATEMENT_QUOTE_SOURCE } from '~/utils/statementQuote'
 import type { PageDoor } from '~/utils/pageDoors'
@@ -276,6 +276,10 @@ const parliamentTextList = computed(() => (data.value ? parliamentTexts(data.val
  * it, and so does the rail's anchor, which must see the sub-sections the
  * page draws (`parliamentStepAnchor`). */
 const parliamentOptions = computed(() => ({ parliamentTexts: parliamentTextList.value, showDiff: Boolean(parliamentStation.value) }))
+/* The Vorlage's record lists no versions of the text and the draft's own
+ * list names none either (20.12.2026, `draftVersionsUnlisted`): „Im
+ * Parlament" names the gap, as on the Vorlage's own page. */
+const versionsUnlisted = computed(() => draftVersionsUnlisted(data.value?.enactment, parliamentTextList.value))
 const comparisonAnchors = computed<Partial<Record<ComparisonId, string>>>(() => ({
   vorschlag: amendedLaws.value?.createsNewLaw ? '#gesetzestext' : '#gegenueberstellung',
   ...(data.value?.enactment ? { begutachtung: '#textvergleich' } : {}),
@@ -747,6 +751,7 @@ const ministryLinks = computed(() => {
         :enactment="sections.parlament"
         :show-diff="parliamentOptions.showDiff"
         :parliament-texts="parliamentOptions.parliamentTexts"
+        :versions-unlisted="versionsUnlisted"
       />
 
       <!-- A treaty's or an Art.-15a-Vereinbarung's Kundmachung is a

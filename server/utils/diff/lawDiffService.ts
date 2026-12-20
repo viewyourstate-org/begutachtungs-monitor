@@ -263,8 +263,11 @@ const readLawDiff = defineCachedFunction(
     // (`textVersionsListed`, 19.12.2026): the source's gap instead of „keine
     // geänderte Fassung", for the measured kinds (`unlistedSubjectDe`) and
     // once the law is promulgated — before, a list not yet there is no
-    // evidence either way. A draft's record keeps the plain sentence until
-    // its own list is measured.
+    // evidence either way. A draft's record keeps the plain sentence: it
+    // carries a list of its own wherever its Vorlage's lacks one (111 of 111,
+    // 20.12.2026), and its page offers only the stations that list names;
+    // the page says the gap under „Im Parlament" instead
+    // (`draftVersionsUnlisted`).
     // The item the page is of, for the gap sentences that name it: none on a draft's page.
     const itemKind = isMe ? null : pageKindOf(root.ityp === 'A' ? 'A' : 'I', content.doktyp)
     const unlistedSubject = itemKind && promulgatedAs !== null && !textVersionsListed(content)

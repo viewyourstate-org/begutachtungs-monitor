@@ -7,7 +7,7 @@
  */
 import type { DraftDocument, LawStationId, ProcedureItemKind, ProcedureItemType, TreatyKind } from '#shared/types'
 import { gapDe } from '#shared/utils/gaps'
-import { meTextTitleRank, unlistedVersionsDe, type FirstTextName } from '#shared/utils/lawStations'
+import { meTextTitleRank, unlistedVersionsDe, type FirstTextName, type UnlistedSubject } from '#shared/utils/lawStations'
 import { mapDocuments, mapTextEvolution, type RawDocumentGroup } from '../parliament/detailJson'
 
 /**
@@ -227,11 +227,11 @@ export function missingStationReason(
   /** The linked Vorlage is a treaty's (`treatyKindOf`). */
   treaty: TreatyKind | null = null,
   /**
-   * The item as the gap names it („diesem Antrag") where its own record
+   * The item as the gap names it („zu diesem Antrag") where its own record
    * lists no versions of its text (`textVersionsListed`); null where it
    * does, or on a draft's record.
    */
-  unlistedSubject: string | null = null,
+  unlistedSubject: UnlistedSubject | null = null,
   /** The item the page is of; null for a Ministerialentwurf, whose sentence says „Entwurf". */
   itemKind: ProcedureItemKind | null = null,
 ): string {
