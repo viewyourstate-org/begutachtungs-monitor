@@ -25,7 +25,7 @@ import {
 } from '../shared/utils/landAntraege'
 import { landAntragRow, lawRow, rowDay } from '../shared/utils/draftOrder'
 import { ALL_ARTS, type ArtView, draftCountLabel, viewAdmitsLandLaw } from '../app/utils/draftFilters'
-import { landAntraegeShownIn, landAntraegeWanted, landAntragOhneGapDe, landAntragStandsIn, landLawFacetsOf } from '../app/utils/landAntraege'
+import { landAntraegeShownIn, landAntraegeWanted, landAntragOhneGapDe, landAntragStandsIn, landAntragStations, landLawFacetsOf } from '../app/utils/landAntraege'
 import { viewOfLandAntrag, viewOfLandLaw } from '../app/utils/entryView'
 import { joinMotionsToLaws, type JoinLaw } from '../server/utils/laender/antraege/join'
 import { LAND_ANTRAG_READERS } from '../server/utils/laender/antraege/index'
@@ -252,6 +252,36 @@ describe('the endpoint and the page', () => {
     const page = readFileSync(new URL('../app/components/land/LandAntragPage.vue', import.meta.url), 'utf8')
     expect(page).toMatch(/navigateTo\(data\.value\.movedTo, \{ redirectCode: 301/)
     expect(page).toContain('statusCode: 404')
+  })
+})
+
+describe('the page\'s rail', () => {
+  const rail = (over: Partial<LandAntragRead>, join: LandAntragJoin | null = null) =>
+    landAntragStations(motion('1', over), join).map((s) => ({ id: s.id, state: s.state, lines: s.factLines ?? (s.facts.length ? [s.facts] : []) }))
+
+  it('draws the whole path of an open motion, as on the Bund\'s, with the Landesgesetzblatt ahead', () => {
+    expect(rail({ state: 'committee', stateDate: '2026-03-20' })).toEqual([
+      { id: 'begutachtung', state: 'never', lines: [['nicht feststellbar', 'ob der Antrag begutachtet wurde, ist hier nicht belegt']] },
+      { id: 'rv', state: 'never', lines: [['keine', 'Initiativantrag im Landtag']] },
+      { id: 'parlament', state: 'current', lines: [['Initiativantrag', '10.03.2026'], ['Ausschussbericht vom 20.03.2026']] },
+      { id: 'bgbl', state: 'open', lines: [['ausstehend']] },
+    ])
+    expect(rail({ state: 'decided', stateDate: '2026-04-01' }).at(-1)).toEqual({ id: 'bgbl', state: 'open', lines: [['ausstehend']] })
+  })
+  it('draws no Landesgesetzblatt where the motion cannot or may not get there, and never claims it was missed', () => {
+    for (const state of ['rejected', 'withdrawn', 'ended', 'unknown'] as const) {
+      expect(rail({ state }).map((s) => s.id)).toEqual(['begutachtung', 'rv', 'parlament'])
+    }
+    expect(rail({ state: 'rejected' }).at(-1)!.state).toBe('done')
+    expect(rail({ state: 'unknown' }).at(-1)!.state).toBe('current')
+  })
+  it('does not repeat the motion\'s day for a state the register does not name', () => {
+    expect(rail({ state: 'unknown', stateLabel: '', stateDate: '' }).at(-1)!.lines).toEqual([['Initiativantrag', '10.03.2026']])
+    expect(rail({ state: 'unknown', stateLabel: 'Erledigt' }).at(-1)!.lines).toEqual([['Initiativantrag', '10.03.2026'], ['Stand laut Landtag: „Erledigt“']])
+  })
+  it('names the Landesgesetzblatt of a promulgated motion, or its day where no number is known', () => {
+    expect(rail({ state: 'promulgated' }, { law: { year: 2026, number: 57 }, draftId: null, by: 'route' }).at(-1)).toEqual({ id: 'bgbl', state: 'done', lines: [['LGBl. Nr. 57/2026']] })
+    expect(rail({ state: 'promulgated', stateDate: '2026-05-02' }).at(-1)).toEqual({ id: 'bgbl', state: 'done', lines: [['am 02.05.2026']] })
   })
 })
 

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import type { LandAntrag, LandAntragDetail, LandCode } from '#shared/types'
+import type { LandAntragDetail, LandCode } from '#shared/types'
 import type { Fact } from '~/components/ui/FactList.vue'
 import type { Station } from '~/utils/spine'
 import { landBackDe } from '#shared/utils/levelPaths'
@@ -9,9 +9,8 @@ import { draftStationLabel } from '#shared/utils/draftStations'
 import { deputiesBylineDe } from '#shared/utils/clubs'
 import { citeLineDe } from '#shared/utils/citations'
 import { formatDateDe } from '#shared/utils/format'
-import { LAND_ANTRAG_JOINS_UNREAD_DE, LAND_ANTRAG_NO_KLUB_DE } from '~/utils/landAntraege'
+import { LAND_ANTRAG_JOINS_UNREAD_DE, LAND_ANTRAG_NO_KLUB_DE, landAntragStations } from '~/utils/landAntraege'
 import { risSource } from '#shared/utils/provenance'
-import { begutachtungStation } from '~/utils/spine'
 
 /**
  * A Landtag's Initiativantrag that carries a draft law (19.12.2026), behind
@@ -77,31 +76,8 @@ const byline = computed(() => (antrag.value?.clubs?.length ? deputiesBylineDe(an
 const shortTitle = computed(() => (antrag.value ? landShortTitle(antrag.value.title) : null))
 const identity = computed(() => (antrag.value ? `${LAND_ANTRAG_DE.one} ${antrag.value.number}` : LAND_ANTRAG_DE.one))
 
-/* The rail: the whole path, as on the Bund's motion (20.12.2026; until
-   then only the stations that happened). The Begutachtung pale: the
-   monitor does not know whether a draft of the Land preceded the motion
-   (one that did would have moved the page to the draft's). The
-   Regierungsvorlage pale with its reason: the law came in as a motion.
-   The Landtag with the motion's day, then the register's state on a line
-   of its own; the Landesgesetzblatt once promulgated, still ahead while
-   the motion is open or passed, never where the Landtag ended it. */
-const ENDED: ReadonlySet<LandAntrag['state']> = new Set(['rejected', 'withdrawn', 'ended'])
-const stations = computed<Station[]>(() => {
-  const a = antrag.value
-  if (!a || !state.value) return []
-  const promulgated = a.state === 'promulgated'
-  const ended = ENDED.has(a.state)
-  const { label, detail } = state.value
-  /* The state with its day where line 2 dates it („Ausschussbericht vom 12.11.2026"), the register's word where it is unknown. */
-  const now = promulgated ? null : a.state === 'unknown' ? detail ?? label : detail && /^(?:am|vom) /.test(detail) ? `${label} ${detail}` : label
-  const arrival = [LAND_ANTRAG_DE.one, a.date ? formatDateDe(a.date) : null].filter((f): f is string => !!f)
-  return [
-    begutachtungStation(['nicht feststellbar', 'ob ein Entwurf des Landes vorausging, ist hier nicht belegt'], 'unknown'),
-    { id: 'rv', name: draftStationLabel('rv'), state: 'never', facts: ['keine', LAND_ANTRAG_DE.page], comparison: null, trail: 'not-walked' },
-    { id: 'parlament', name: draftStationLabel('parlament', 'land'), state: promulgated || ended ? 'done' : 'current', facts: [], factLines: [arrival, ...(now ? [[now]] : [])], comparison: null },
-    { id: 'bgbl', name: draftStationLabel('bgbl', 'land'), state: promulgated ? 'done' : ended ? 'never' : 'open', facts: promulgated && lgbl.value ? [lgblCitationDe(lgbl.value)] : [], comparison: null },
-  ]
-})
+/* The rail: the whole path, as on the Bund's motion (`landAntragStations`). */
+const stations = computed<Station[]>(() => (antrag.value ? landAntragStations(antrag.value, data.value?.join ?? null) : []))
 
 /* The facts frame: what the register says of the motion, each where it says it. */
 const facts = computed<Fact[]>(() => {
@@ -123,7 +99,7 @@ const facts = computed<Fact[]>(() => {
 })
 
 useSeoMeta({
-  title: () => (antrag.value ? `${antrag.value.title} (${identity.value}, Landtag ${landName.value})` : LAND_ANTRAG_DE.page),
+  title: () => (antrag.value ? `${shortTitle.value ?? antrag.value.title} (${identity.value}, Landtag ${landName.value})` : LAND_ANTRAG_DE.page),
   description: () => (antrag.value ? `${LAND_ANTRAG_DE.one} ${antrag.value.number} im Landtag ${landName.value}: wer ihn eingebracht hat und wo er steht.` : undefined),
 })
 </script>

@@ -382,12 +382,17 @@ the reasoning in full stands in that component's header comment.
   „Nicht im Monitor: Das Register nennt Abgeordnete, keinen Klub;
   Abgeordnete nennt der Monitor nicht." (maintainer, 19.12.2026). The state
   card with the whole path, as on the Bund's motion (until 20.12.2026 only
-  the stations that happened): „Begutachtung" pale, „nicht feststellbar",
-  because the monitor does not know whether a draft of the Land preceded
-  the motion; „Regierungsvorlage" pale, „keine · Initiativantrag im
+  the stations that happened): „Begutachtung" pale, „nicht feststellbar · ob der
+  Antrag begutachtet wurde, ist hier nicht belegt", since neither a draft
+  of the Land before it nor a Begutachtung of the motion itself is
+  followed (maintainer, 20.12.2026); „Regierungsvorlage" pale, „keine · Initiativantrag im
   Landtag"; „Landtag" with the motion's day and the register's state on a
-  line of its own; „Landesgesetzblatt" once promulgated, ahead while the
-  motion is open or passed, pale where the Landtag ended it. One chapter
+  line of its own; „Landesgesetzblatt" with its number (else its day) once
+  promulgated, „ausstehend" while the motion is open, in committee or
+  passed (maintainer, 20.12.2026), and no row where the Landtag rejected
+  it, it was withdrawn or dealt with together with another item, or the
+  register's state is unknown: the row would claim what the evidence does
+  not carry (branch review, 20.12.2026). One chapter
   „Im Landtag" with the facts frame in the order of a Land draft's „Im
   Landtag" (Stand in the register's words with its day, Eingebracht,
   Klubs, Im Ausschuss, the Landesgesetzblatt linked to the law's page where RIS holds
