@@ -385,7 +385,13 @@ filters and spans, the homepage and the site search. What an entry holds, and th
   wider than the block's, so a link of its own under the rows and not
   the heading's, without a number, in the select's words. Not under
   „Offene Anträge": an open Antrag carries no such line, and that block
-  is about taking part now. Only where the period's count exists
+  is about taking part now. One value alone, and still in the balance
+  of „Nachverfolgung" (`framing.md`; maintainer, 20.12.2026, in the
+  branch's review): the link names a fact of the procedure in the
+  comparison's own words, the list behind it offers „nur geändert" and
+  „unverändert" in the same select, the rows above it show unchanged
+  Anträge too, and finding an Antrag filled after it was moved is why
+  the row's line exists. Only where the period's count exists
   (`afterMovingMeasured`): before the script has run for a new period
   the list behind it holds no row. Measured that day: 31 Anträge, GP
   XXVIII. The block is left out where there is none, and only Initiativanträge,
