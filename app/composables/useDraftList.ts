@@ -96,7 +96,8 @@ import {
   lawsReachNoteDe,
   registerReachNote,
   type SortKey,
-  draftCountLabel,
+  draftCountLineDe,
+  type DraftCountInput,
   searchBundHalves,
   withoutDraftRequests,
   withoutDraftGapDe,
@@ -1474,9 +1475,9 @@ export function useDraftList(filters: DraftFilters, sources: {
   /* Each kind in its own term, never added up — the Anträge and the
    * committees' motions under „Eingebracht von" too (18.12.2026; a count
    * line of their own until then). */
-  const rowsCountLabel = computed(() =>
+  const rowsCountInput = computed<DraftCountInput>(() =>
     ohneApplied.value
-      ? draftCountLabel({
+      ? ({
           me: null,
           vorlagen: vorlagenForCount.value,
           vorlagenUnread: vorlagenUnread.value,
@@ -1488,37 +1489,43 @@ export function useDraftList(filters: DraftFilters, sources: {
           laws: !bund.value || unzugeordnet.value ? undefined : lawsPending.value ? 'pending' : [...lawRows.value, ...antragLawsForCount.value],
           landLaws: !landLawsCounted.value ? undefined : landLawsPending.value.length ? { pending: landLawsPending.value } : landLawRows.value,
         })
-      : draftCountLabel({
-        me: wantsMe.value && halvesShown.value.me ? meTotal.value : null,
-        vorlagen: vorlagenForCount.value,
-        vorlagenUnread: vorlagenUnread.value,
-        ris: !wantsRis.value || !halvesShown.value.ris
-          ? null
-          : risError.value ? 'failed' : pendingHalves.value.includes('ris') ? 'pending' : countByKind(risOfView.value),
-        laterStationsOnly: laterStationsOnly.value,
-        view: appliedView.value,
-        laender: !landsApply.value || !halvesShown.value.laender
-          ? null
-          : pendingHalves.value.includes('laender') ? { pending: applyingLaender.value } : countByKind(landItems.value),
-        /* The laws as the Länder half: on their way they are said, never
+      : ({
+          me: wantsMe.value && halvesShown.value.me ? meTotal.value : null,
+          vorlagen: vorlagenForCount.value,
+          vorlagenUnread: vorlagenUnread.value,
+          ris: !wantsRis.value || !halvesShown.value.ris
+            ? null
+            : risError.value ? 'failed' : pendingHalves.value.includes('ris') ? 'pending' : countByKind(risOfView.value),
+          laterStationsOnly: laterStationsOnly.value,
+          view: appliedView.value,
+          laender: !landsApply.value || !halvesShown.value.laender
+            ? null
+            : pendingHalves.value.includes('laender') ? { pending: applyingLaender.value } : countByKind(landItems.value),
+          /* The laws as the Länder half: on their way they are said, never
          * counted (14.11.2026); an answer without rows (`available: false`)
          * stays out of the line, the chip names its reason. */
-        /* The laws its Anträge' rows stand for are counted as laws, in the
+          /* The laws its Anträge' rows stand for are counted as laws, in the
          * view where the laws themselves are not (under a topic): a term
          * never grows by narrowing. */
-        laws: lawsPending.value
-          ? 'pending'
-          : lawsInView.value && lawsData.value?.available
-            ? [...lawRows.value, ...antragLawsForCount.value]
-            : antragLawsForCount.value.length ? antragLawsForCount.value : undefined,
-        landLaws: landLawsPending.value.length ? { pending: landLawsPending.value } : landLawsInView.value && landLawsData.value ? landLawRows.value : undefined,
-        antraege: antraegeForCount.value,
-        landAntraege: landAntraegeForCount.value,
-        treaties: treatiesForCount.value,
-      }) || (landUnavailable.value ?? ''),
+          laws: lawsPending.value
+            ? 'pending'
+            : lawsInView.value && lawsData.value?.available
+              ? [...lawRows.value, ...antragLawsForCount.value]
+              : antragLawsForCount.value.length ? antragLawsForCount.value : undefined,
+          landLaws: landLawsPending.value.length ? { pending: landLawsPending.value } : landLawsInView.value && landLawsData.value ? landLawRows.value : undefined,
+          antraege: antraegeForCount.value,
+          landAntraege: landAntraegeForCount.value,
+          treaties: treatiesForCount.value,
+        }),
   )
+  /* What is on its way is no term of the line (20.12.2026, maintainer): the
+   * stripe runs over the rows (`listPending`), and `countPending` says it
+   * to a screen reader. With nothing at all to say, the Länder's failure. */
+  const countLine = computed(() => draftCountLineDe(rowsCountInput.value))
+  const rowsCountLabel = computed(() => countLine.value.shown || (!countLine.value.pending && !ohneApplied.value ? landUnavailable.value ?? '' : ''))
   /* No „0 Entwürfe" for sources nobody could ask (`nothingReadable`): the list's failed state says it. */
   const countLabel = computed(() => (nothingReadable.value && !entries.value.length ? '' : rowsCountLabel.value))
+  const countPending = computed(() => (nothingReadable.value && !entries.value.length ? '' : countLine.value.pending))
   /* The line folded to its total and word, or null where it stands whole
    * (`countLineSummary`, 18.12.2026): the list and `/suche` read this one. */
   const countSummary = computed(() => countLineSummary(countLabel.value, visibleKinds.value, listPending.value))
@@ -1547,6 +1554,7 @@ export function useDraftList(filters: DraftFilters, sources: {
     carriedOverFrom,
     chainUnlinkedPeriod,
     countLabel,
+    countPending,
     countSummary,
     entries,
     euUnavailable,

@@ -214,8 +214,9 @@ export function landAntraegeReasonDe(land: LandCode, reason: LandAntraegeReason)
  * span reaches before the periods followed, or before the day a register's
  * older page form begins), whatever its state; those whose register did not answer in one; those whose
  * register answered and could not be read in one; those whose laws in RIS
- * could not be read in one (which of their motions became law). Last, not a
- * gap, the Länder whose read is still on its way, in the list's words.
+ * could not be read in one (which of their motions became law). A read
+ * still on its way is no gap and no sentence: the list's stripe shows it
+ * (20.12.2026, maintainer).
  */
 export function landAntraegeGapNotesDe(
   states: Partial<Record<LandCode, LandAntraegeState>>,
@@ -234,7 +235,5 @@ export function landAntraegeGapNotesDe(
   say('unavailable', of('unavailable'))
   say('unreadable', of('unreadable'))
   if (joinsUnread.length) notes.push(gapDe('unavailable', `welche ${LAND_ANTRAG_DE.many} ${landtageDe(joinsUnread)} Gesetz wurden.`))
-  const pending = of('pending')
-  if (pending.length) notes.push(`Die ${LAND_ANTRAG_DE.many} ${landtageDe(pending)} werden noch geladen.`)
   return notes
 }

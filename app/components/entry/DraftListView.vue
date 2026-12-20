@@ -424,6 +424,7 @@ const {
   carriedOverFrom,
   chainUnlinkedPeriod,
   countLabel,
+  countPending,
   countSummary,
   entries,
   euUnavailable,
@@ -778,6 +779,7 @@ const leadColumn = computed(() =>
       :reversed="reversed"
       :query="qDebounced"
       :stale="refreshing"
+      :busy="listPending"
       :state="listState"
       @update:sort="chooseSort"
       @retry="retry()"
@@ -1135,8 +1137,12 @@ const leadColumn = computed(() =>
                 {{ countLabel }}
               </p>
             </Disclosure>
-            <p v-else>
+            <p v-else-if="countLabel">
               {{ countLabel }}
+            </p>
+            <!-- What is still on its way: the stripe over the rows shows it, this says it (20.12.2026). -->
+            <p v-if="countPending" class="sr-only">
+              {{ countPending }}
             </p>
           </template>
         </div>

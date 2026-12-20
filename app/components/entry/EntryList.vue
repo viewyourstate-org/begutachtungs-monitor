@@ -103,6 +103,13 @@ const props = defineProps<{
    */
   stale?: boolean
   /**
+   * A part of the list is still on its way beside the rows that stand
+   * (20.12.2026, maintainer): the stripe runs over them, unfaded, for they
+   * are right, only not all yet. No words in the count line or the notes;
+   * the caller says it to a screen reader.
+   */
+  busy?: boolean
+  /**
    * The rows on their way or failed to come (16.11.2026, `ListBoxState`):
    * the loading line or the failure in the rows' place, under the box's
    * controls and column header, which stand meanwhile. Null once there is
@@ -202,7 +209,7 @@ const headHeight = useElementHeight(head)
          that says something else there. -->
     <!-- `stale`: the stripe at the rows' top edge runs over the rows that
          stand, the same stripe as while no rows stand yet (`LoadingStripe`). -->
-    <ListBoxState :state="state ?? null" :loaded="loaded" :no-retry="noRetry" :stale="stale" @retry="$emit('retry')">
+    <ListBoxState :state="state ?? null" :loaded="loaded" :no-retry="noRetry" :stale="stale || busy" @retry="$emit('retry')">
       <slot v-if="$slots.state" name="state" />
       <!-- No rows: the list's own empty state, in the sheet's grammar (a
            name, the fact under it) instead of a card in the card. -->

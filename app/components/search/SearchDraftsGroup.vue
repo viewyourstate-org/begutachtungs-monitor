@@ -53,7 +53,7 @@ const laender = ref<LandCode[]>([...props.sources.laender])
 const filters = useDraftFilters({ bund, laender }, { syncUrl: false })
 const list = useDraftList(filters, { bund, laender })
 const { qDebounced } = filters
-const { countLabel, countSummary, entries, gateData, gateStatus, listPending, lawsUnreadable, listedUnreadableLaender, unreadableLandLaws, nothingReadable, retry } = list
+const { countLabel, countPending, countSummary, entries, gateData, gateStatus, listPending, lawsUnreadable, listedUnreadableLaender, unreadableLandLaws, nothingReadable, retry } = list
 await list.ready
 
 /* The full text, the Bund's alone (`bund`): the Bund's period the list
@@ -99,6 +99,8 @@ const listLink = computed(() => searchGroupLink(props.group, props.query))
         <p v-if="gateData && countLabel" class="text-sm text-ink-muted" aria-live="polite">
           {{ countSummary ?? countLabel }}
         </p>
+        <!-- What is still on its way: the stripe shows it, this says it (20.12.2026). -->
+        <p v-if="gateData && countPending" class="sr-only">{{ countPending }}</p>
         <GapNote v-if="lawsUnreadable" kind="unavailable" text="die Gesetze des Bundes ohne Entwurf." class="text-sm text-ink-muted" />
         <template v-if="sources.laender.length">
           <GapNote
@@ -111,7 +113,7 @@ const listLink = computed(() => searchGroupLink(props.group, props.query))
           <GapNote v-for="s in listedUnreadableLaender" :key="s.land" :kind="s.state" :text="`${LAND_NAME[s.land]}.`" class="text-sm text-ink-muted" />
         </template>
       </template>
-      <ListBoxState :state="listState" @retry="retry()">
+      <ListBoxState :state="listState" :stale="listPending && hits.length > 0" @retry="retry()">
         <ListBoxNotice v-if="!hits.length" role="status" :title="SEARCH_DE.noMatch(query)" />
         <SearchHitList v-else :hits="hits" :query="query" :heading-level="4">
           <template #evidence="{ hit }">

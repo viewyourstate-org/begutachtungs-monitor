@@ -24,7 +24,7 @@ import {
   landsOfQuery,
 } from '../shared/utils/landAntraege'
 import { landAntragRow, lawRow, rowDay } from '../shared/utils/draftOrder'
-import { ALL_ARTS, type ArtView, draftCountLabel, viewAdmitsLandLaw } from '../app/utils/draftFilters'
+import { ALL_ARTS, type ArtView, draftCountLabel, draftCountLineDe, viewAdmitsLandLaw } from '../app/utils/draftFilters'
 import { landAntraegeShownIn, landAntraegeWanted, landAntragOhneGapDe, landAntragStandsIn, landAntragStations, landLawFacetsOf } from '../app/utils/landAntraege'
 import { viewOfLandAntrag, viewOfLandLaw } from '../app/utils/entryView'
 import { joinMotionsToLaws, type JoinLaw } from '../server/utils/laender/antraege/join'
@@ -192,6 +192,16 @@ describe('the row and the state', () => {
     expect(draftCountLabel({ ...base, landAntraege: { pending: ['stmk'] } })).toBe('Die Initiativanträge des Landes Steiermark werden noch geladen')
     expect(draftCountLabel({ ...base, landAntraege: 'failed' })).toBe('Die Initiativanträge der Landtage sind gerade nicht abrufbar')
   })
+  it('shows no term for what is on its way: the stripe does, a hidden line says it', () => {
+    const base = { me: null, vorlagen: [] as [], ris: null, laterStationsOnly: false }
+    expect(draftCountLineDe({ ...base, landAntraege: { pending: ['stmk'] }, treaties: 2 })).toEqual({
+      shown: '2 Staatsverträge',
+      pending: 'Die Initiativanträge des Landes Steiermark werden noch geladen.',
+    })
+    expect(draftCountLineDe({ ...base, landAntraege: { pending: ['stmk'] } })).toEqual({ shown: '', pending: 'Die Initiativanträge des Landes Steiermark werden noch geladen.' })
+    expect(draftCountLineDe({ ...base, landAntraege: 'failed', treaties: 'pending' }).shown).toBe('Die Initiativanträge der Landtage sind gerade nicht abrufbar')
+    expect(draftCountLineDe({ ...base, landAntraege: 3 })).toEqual({ shown: '3 Initiativanträge', pending: '' })
+  })
 })
 
 describe('what the list says of the motions', () => {
@@ -216,11 +226,10 @@ describe('what the list says of the motions', () => {
       'Gerade nicht abrufbar: welche Initiativanträge in den Landtagen Steiermark und Wien Gesetz wurden.',
     ])
   })
-  it('says a read still on its way in the list\'s words, not as a gap', () => {
-    expect(landAntraegeGapNotesDe({ bgld: 'pending' })).toEqual(['Die Initiativanträge im Landtag Burgenland werden noch geladen.'])
+  it('says no sentence of a read still on its way: the stripe shows it', () => {
+    expect(landAntraegeGapNotesDe({ bgld: 'pending' })).toEqual([])
     expect(landAntraegeGapNotesDe({ bgld: 'pending', w: 'pending', stmk: 'unavailable' })).toEqual([
       'Gerade nicht abrufbar: Initiativanträge im Landtag Steiermark.',
-      'Die Initiativanträge in den Landtagen Burgenland und Wien werden noch geladen.',
     ])
   })
   it('says under „Ohne Entwurf" why the motions that are no law are missing, where a Land\'s motions are read', () => {

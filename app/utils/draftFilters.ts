@@ -2024,7 +2024,7 @@ export function activeFilterChips(
  * sum pools no figure only one half carries (the Stellungnahmen), and a count of law drafts is a
  * count of law drafts wherever they were published.
  */
-export function draftCountLabel(c: {
+export type DraftCountInput = {
   /** Ministerialentwürfe — law drafts all (148 of 148 in GP XXVIII); null
    *  where the half is not asked for. */
   me: number | null
@@ -2076,7 +2076,33 @@ export function draftCountLabel(c: {
   landAntraege?: number | { pending: readonly LandCode[] } | 'failed'
   /** The treaties under „Staatsverträge", in the same three shapes. */
   treaties?: number | 'pending' | 'failed'
-}): string {
+}
+
+export function draftCountLabel(c: DraftCountInput): string {
+  const { counted, failed, pending } = draftCountTerms(c)
+  return countLineDe([...counted, ...failed, ...pending], counted.length > 0)
+}
+
+/**
+ * The count line as the list shows it (20.12.2026, maintainer): what is
+ * counted and what failed, in words; what is still on its way is no term
+ * of the line but the stripe over the rows (`LoadingStripe`) and, for a
+ * screen reader, `pending` in a sentence of its own. Each is '' where
+ * there is nothing to say.
+ */
+export function draftCountLineDe(c: DraftCountInput): { shown: string; pending: string } {
+  const { counted, failed, pending } = draftCountTerms(c)
+  return { shown: countLineDe([...counted, ...failed], counted.length > 0), pending: pending.length ? `${countLineDe(pending, false)}.` : '' }
+}
+
+/** Terms joined; nothing counted before them, the first opens the line as a sentence. */
+function countLineDe(parts: readonly string[], counted: boolean): string {
+  const label = parts.join(' · ')
+  return counted ? label : label.charAt(0).toUpperCase() + label.slice(1)
+}
+
+/** The count line's terms in three groups: counted, failed, on their way. */
+function draftCountTerms(c: DraftCountInput): { counted: string[]; failed: string[]; pending: string[] } {
   const view = c.view ?? ALL_ARTS
   /* Under a station filter the RIS half does not count — neither as rows
    * nor as „gerade nicht abrufbar". Both would answer a question nobody
@@ -2168,7 +2194,8 @@ export function draftCountLabel(c: {
    * nobody could read; the failure then stands alone. */
   const failedPart = ris === 'failed' || c.vorlagen === 'failed' || c.antraege === 'failed' || c.treaties === 'failed' || c.landAntraege === 'failed'
   if (!parts.length && asked && !pending && !failedPart) parts.push(emptyTermOf(view))
-  const counted = parts.length
+  const counted = [...parts]
+  parts.length = 0
   /* `failed` only reaches this line while another source is asked for too.
    * Where the RIS half carries the page alone, its failure is the page's
    * failure and the gate says so. The sum stands without it, and this term
@@ -2179,24 +2206,23 @@ export function draftCountLabel(c: {
   if (c.antraege === 'failed') parts.push(ANTRAEGE_FAILED)
   if (c.treaties === 'failed') parts.push(TREATIES_FAILED)
   if (c.landAntraege === 'failed') parts.push(LAND_ANTRAEGE_FAILED)
+  const pendingTerms: string[] = []
   /* `pending` likewise, in the same place and register (12.11.2026): the
    * counts before it are those of the rows already in the list, and this
    * term says the sum is not complete yet — the reader tells „noch geladen"
    * from „nicht abrufbar" by the words. */
-  if (ris === 'pending') parts.push(RIS_PENDING[view.norm])
+  if (ris === 'pending') pendingTerms.push(RIS_PENDING[view.norm])
   /* The laws likewise (14.11.2026). A Land whose drafts and laws are both
    * on their way is named once, with both nouns. */
   const together = laenderPending && landLawsPending && sameLands(laenderPending, landLawsPending)
-  if (c.vorlagen === 'pending') parts.push(VORLAGEN_PENDING)
-  if (lawsPending) parts.push(LAWS_PENDING)
-  if (c.antraege === 'pending') parts.push(ANTRAEGE_PENDING)
-  if (c.treaties === 'pending') parts.push(TREATIES_PENDING)
-  if (landAntraegePending) parts.push(`${laenderFailedTerm(landAntraegePending, 'Initiativanträge')} werden noch geladen`)
-  if (laenderPending) parts.push(laenderPendingTerm(laenderPending, together ? 'Entwürfe und Gesetze' : 'Entwürfe'))
-  if (landLawsPending && !together) parts.push(laenderPendingTerm(landLawsPending, 'Gesetze'))
-  const label = parts.join(' · ')
-  /* Nothing counted before it: the term opens the line, as a sentence. */
-  return counted ? label : label.charAt(0).toUpperCase() + label.slice(1)
+  if (c.vorlagen === 'pending') pendingTerms.push(VORLAGEN_PENDING)
+  if (lawsPending) pendingTerms.push(LAWS_PENDING)
+  if (c.antraege === 'pending') pendingTerms.push(ANTRAEGE_PENDING)
+  if (c.treaties === 'pending') pendingTerms.push(TREATIES_PENDING)
+  if (landAntraegePending) pendingTerms.push(`${laenderFailedTerm(landAntraegePending, 'Initiativanträge')} werden noch geladen`)
+  if (laenderPending) pendingTerms.push(laenderPendingTerm(laenderPending, together ? 'Entwürfe und Gesetze' : 'Entwürfe'))
+  if (landLawsPending && !together) pendingTerms.push(laenderPendingTerm(landLawsPending, 'Gesetze'))
+  return { counted, failed: parts, pending: pendingTerms }
 }
 
 /* ------------------------------------------------------------------ *

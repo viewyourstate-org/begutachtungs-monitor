@@ -884,8 +884,8 @@ filters and spans, the homepage and the site search. What an entry holds, and th
   - **The count line** counts them as „Initiativanträge", the Bund's word
     and the hint under „Klubs" on a Land's list, in a term of their own;
     a motion that became a law is counted as its law. On their way they
-    are said with the Länder they will bring („die Initiativanträge des
-    Landes Steiermark werden noch geladen"), never as a zero.
+    are never a zero: the stripe runs over the rows (20.12.2026), and a
+    hidden line names the Länder they will bring for a screen reader.
   - **What is missing is said, each Land once** (`landAntraegeGapNotesDe`):
     Kärnten („Nicht im Monitor", its lists hold no motion with a draft
     law, read 18.12.2026) and Tirol (its Landtag lets no program read the
@@ -895,9 +895,9 @@ filters and spans, the homepage and the site search. What an entry holds, and th
     first Landtag period a reader follows (its `floor`), and Burgenland's
     motions before the day its register shows them in the page form the
     reader reads, both „Nicht im Monitor" with the day; a register still
-    being read past the list's eight seconds („… werden noch geladen",
-    state `pending`; the list asks again as for the Länder's laws, and
-    after the last try says it as a failure), one that did not answer
+    being read past the list's eight seconds (state `pending`) gets no
+    sentence, only the stripe; the list asks again as for the Länder's
+    laws, and after the last try says it as a failure; one that did not answer
     („Gerade nicht abrufbar") or answered and could not be read („Nicht
     lesbar"); RIS's index of Landesgesetzblätter not read („Gerade nicht
     abrufbar: welche Initiativanträge … Gesetz wurden"), never a silent
