@@ -14,7 +14,10 @@
  * had two — „Alle Entwürfe →" beside the heading and „Alle 13 offenen
  * Entwürfe ansehen →" under the list — pointing at the same URL, while two
  * other sections had none. Two links to one place is not twice the way out;
- * it is a reader checking whether they differ.
+ * it is a reader checking whether they differ. The rule is one link to the
+ * section's own set: a link to a different, wider set stands under the rows
+ * as a paragraph of its own (`/bund`'s decided Anträge,
+ * `BUND_BLOCKS_DE.enacted.decided.newProvisions`, 20.12.2026).
  *
  * WHERE THE LINK POINTS is the other half of the rule: the filter that
  * produces this same list, uncut. Not a related page, not the parent list —

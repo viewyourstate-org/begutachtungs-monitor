@@ -385,8 +385,10 @@ filters and spans, the homepage and the site search. What an entry holds, and th
   wider than the block's, so a link of its own under the rows and not
   the heading's, without a number, in the select's words. Not under
   „Offene Anträge": an open Antrag carries no such line, and that block
-  is about taking part now. Measured that day: 31 Anträge, GP XXVIII.
-  Left out where there is none, and only Initiativanträge,
+  is about taking part now. Only where the period's count exists
+  (`afterMovingMeasured`): before the script has run for a new period
+  the list behind it holds no row. Measured that day: 31 Anträge, GP
+  XXVIII. The block is left out where there is none, and only Initiativanträge,
   since a committee's motion is a row only while open or once
   promulgated. It is a section of its own, no longer under „Was aus den
   Entwürfen wurde", since most of its rows are no draft's; that section

@@ -35,7 +35,7 @@ import {
   SITE_LEVELS,
 } from '../shared/utils/levelPaths'
 import { anliegenOpenCount } from '../app/utils/anliegenView'
-import { openVorlagenAtStations, viewAdmitsMinisterialentwurf } from '../app/utils/draftFilters'
+import { draftFiltersFromQuery, openVorlagenAtStations, viewAdmitsMinisterialentwurf } from '../app/utils/draftFilters'
 import { landChoiceAnswerOf } from '../app/utils/landChoice'
 import { euFensterView } from '../app/utils/euFenster'
 import { euUmsetzungRunningCount, euUmsetzungView } from '../app/utils/euUmsetzung'
@@ -569,6 +569,15 @@ describe('„Zuletzt Gesetz geworden": every new law of the Bund (19.12.2026)', 
     expect(bundDecidedRows(loading).rows).toEqual([])
     expect(bundDecidedRows(failed).rows).toEqual([])
     expect(BUND_BLOCKS_DE.enacted.decided.noun).toBe('Anträge unter „Parlament“')
+  })
+
+  it('links the Anträge with new provisions to a view the list keeps as written', () => {
+    const { to } = BUND_BLOCKS_DE.enacted.decided.newProvisions
+    const query = Object.fromEntries(new URL(to, 'http://x').searchParams)
+    const filters = draftFiltersFromQuery(query)
+    expect(filters.nachher).toBe('neu')
+    expect(filters.weg).toEqual(['klubs'])
+    expect(filters.status).toBe('all')
   })
 })
 
