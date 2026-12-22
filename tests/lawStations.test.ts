@@ -328,4 +328,11 @@ describe('the pair of draft and Initiativantrag', () => {
   it('asks what changed, never what was taken over', () => {
     expect(lawStationPairQuestion('me', 'antrag')).toBe('Was sich vom Entwurf bis zum Initiativantrag geändert hat')
   })
+
+  it('leads the draft into the Antrag, the parliamentary steps from it, and the whole way from the draft', () => {
+    expect(lawDiffSteps('rv', [], 'me', 'antrag')).toEqual([{ from: 'me', to: 'antrag' }])
+    expect(lawDiffSteps('rv', [])).toEqual([{ from: 'me', to: 'rv' }])
+    expect(lawDiffSteps('ausschuss', ['ausschuss', 'plenum'], 'antrag')).toEqual([{ from: 'antrag', to: 'ausschuss' }])
+    expect(lawDiffSteps('bgbl', ['ausschuss'], 'me')).toEqual([{ from: 'me', to: 'bgbl' }])
+  })
 })

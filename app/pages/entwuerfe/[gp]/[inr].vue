@@ -224,13 +224,24 @@ const motion = computed(() => {
   const d = data.value
   const record = d && !d.enactment ? d.motionRecord ?? null : null
   if (!d?.motionPath || !record) return null
-  const inr = d.motionPath.motion.inr
+  /* An Initiativantrag stands on the draft's own root (22.12.2026,
+   * `draftMotion.ts`): the comparisons run through the draft's endpoint,
+   * the parliamentary steps from the Antrag, the whole way from the draft
+   * (`entwurf → antrag → … → bgbl`). A committee's motion is read through
+   * its own page's endpoint, as that page draws it. */
+  const own = record.kind === 'initiativantrag'
+  const options = itemStationOptions({ itemKind: record.kind, enactment: record.enactment, textEvolution: record.textEvolution })
+  const inr = own ? d.inr : d.motionPath.motion.inr
   return {
     enactment: record.enactment,
-    /* What the station sections read of the item: the motion's, under its own number. */
+    /* What the station sections read of the item: the motion's record, under the root's number. */
     facts: { gp: d.gp, inr, enactment: record.enactment, textEvolution: record.textEvolution },
-    apiBase: vorlageApiBase(d.gp, itypOfItemKind(record.kind), inr),
-    options: itemStationOptions({ itemKind: record.kind, enactment: record.enactment, textEvolution: record.textEvolution }),
+    apiBase: own ? undefined : vorlageApiBase(d.gp, itypOfItemKind(record.kind), d.motionPath.motion.inr),
+    options,
+    /* Where the whole way under „Im Bundesgesetzblatt" starts. */
+    bgblOrigin: own ? 'me' as const : options.origin,
+    /* The step into the Antrag stands under „Die Regierungsvorlage". */
+    comparesDraft: own,
   }
 })
 
@@ -317,7 +328,7 @@ const versionsUnlisted = computed(() =>
   motion.value ? motion.value.options.versionsUnlisted : draftVersionsUnlisted(data.value?.enactment, parliamentTextList.value))
 const comparisonAnchors = computed<Partial<Record<ComparisonId, string>>>(() => ({
   vorschlag: amendedLaws.value?.createsNewLaw ? '#gesetzestext' : '#gegenueberstellung',
-  ...(data.value?.enactment ? { begutachtung: '#textvergleich' } : {}),
+  ...(data.value?.enactment || motion.value?.comparesDraft ? { begutachtung: '#textvergleich' } : {}),
   ...(parliamentOptions.value.showDiff
     ? { parlament: parliamentComparisonAnchor(parliamentTextList.value) ?? undefined }
     : {}),
@@ -805,7 +816,7 @@ const ministryLinks = computed(() => {
         :inr="motion?.facts.inr ?? data.inr"
         :parliament-texts="parliamentTextList"
         :api-base="motion?.apiBase"
-        :origin="motion?.options.origin"
+        :origin="motion?.bgblOrigin"
         :first-text="motion?.options.firstText"
         :comparison-gap="motion ? motion.options.comparisonGap : sections.bgbl.treaty ? treatyComparisonGapDe(sections.bgbl.treaty) : null"
       >

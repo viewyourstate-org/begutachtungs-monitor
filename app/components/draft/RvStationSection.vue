@@ -272,6 +272,20 @@ const sources = computed(() =>
       :inr="draft.inr"
       deferred
     />
+    <!-- Where the draft's text came as a motion that carries it whole
+         (22.12.2026, `motionRecord`): the same step, into the motion — what
+         is different between the two texts, never what the Antrag „took
+         over" or why. The pair is ours, found by wording, and its credit
+         line says so. A committee's motion answers with the sentence why
+         it is not compared (`COMMITTEE_MOTION_NOT_COMPARED_DE`). -->
+    <LawDiffSection
+      v-else-if="draft.motionRecord && draft.motionPath"
+      :gp="draft.gp"
+      :inr="draft.inr"
+      entry="antrag"
+      :pairing="{ path: draft.motionPath, also: draft.motionAlsoCarries }"
+      deferred
+    />
     <!-- The second window for input: what was filed on the Vorlage itself,
          through the same panel as the Begutachtung's. Client-side
          data, so the block appears once it is there and says nothing

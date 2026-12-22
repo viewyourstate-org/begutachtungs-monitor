@@ -22,7 +22,7 @@
  * `bis` reads it, the others show their defaults, so a shared link still
  * opens one comparison.
  */
-import type { LawDiffSegment, LawDiffUnit, LawStationId, ReasoningDiffEntry } from '#shared/types'
+import type { LawDiffSegment, LawDiffUnit, LawStationId, MotionPath, ReasoningDiffEntry } from '#shared/types'
 import { diffUnitKey } from '#shared/utils/diffKey'
 import { countLabelDe, formatDateDe } from '#shared/utils/format'
 import { isNovelleUnits } from '#shared/utils/changeShare'
@@ -66,6 +66,14 @@ const props = defineProps<{
    *  without a Begutachtung (10.11.2026); a draft's by default. */
   apiBase?: string
   origin?: 'me' | 'rv' | 'antrag'
+  /** The text the Nationalrat got from the draft: its Regierungsvorlage by
+   *  default, or the Initiativantrag that carried it whole (22.12.2026,
+   *  `lawDiffSteps`) — the step „Die Regierungsvorlage" shows. */
+  entry?: 'rv' | 'antrag'
+  /** The pair of draft and Antrag is the monitor's, found by wording
+   *  (22.12.2026): the credit line says „Zuordnung: Begutachtungs-Monitor",
+   *  and „Methode" says how it was matched (`MethodAntragZuordnung`). */
+  pairing?: { path: MotionPath; also?: { gp: string; inr: number }[] } | null
   /** The first text's own name on the page of a committee's or the
    *  Bundesrat's motion (`firstTextNameOf`, 14.11.2026): its station is
    *  `rv`, its name is not „Regierungsvorlage". */
@@ -110,6 +118,7 @@ const {
   deferred: props.deferred,
   apiBase: props.apiBase,
   origin: props.origin,
+  entry: props.entry,
 })
 
 const root = useTemplateRef<HTMLElement>('root')
@@ -825,7 +834,7 @@ const objectionNote = computed(() => (props.changedAfterObjection ? OBJECTION_ST
              RIS" over two documents left open which came from where, and
              „Parlament (Dokumente: freie Werke)" under ME→RV read as covering
              the draft too. -->
-        <SectionCredits :sources="credits.sources">
+        <SectionCredits :sources="credits.sources" :own="pairing ? 'Zuordnung' : undefined">
           <!-- Grouped by version since 30.09.2026: „Entwurf: Text ·
                Erläuterungen" instead of four links each carrying its version's
                name. The links are there for the reader. -->
@@ -840,6 +849,7 @@ const objectionNote = computed(() => (props.changedAfterObjection ? OBJECTION_ST
           <span v-if="namedCount">Paragraphenüberschriften{{ paraTitlesTag }}<template v-if="paraTitlesAsOf">: Stand {{ paraTitlesAsOf }}</template></span>
           <template #method>
             <MethodVergleich />
+            <MethodAntragZuordnung v-if="pairing" :path="pairing.path" :also="pairing.also" />
           </template>
         </SectionCredits>
       </template>

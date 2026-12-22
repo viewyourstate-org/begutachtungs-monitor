@@ -1533,9 +1533,13 @@ export function stations(d: DraftDetail, ctx: StationContext = {}, today: string
                     'bisher keine',
                     d.handoff?.date ? `seit ${formatDateDe(d.handoff.date)} beim Ministerium` : null,
                   ),
+      // The step into an Initiativantrag that carried the draft (22.12.2026):
+      // its comparison stands in this station's section too.
       comparison: e
         ? { id: 'begutachtung', question: 'Was sich nach der Begutachtung geändert hat' }
-        : null,
+        : viaMotion && d.motionRecord?.kind === 'initiativantrag'
+          ? { id: 'begutachtung', question: lawStationPairQuestion('me', 'antrag') }
+          : null,
     },
     /* A draft another Vorlage names ends its bar here (14.11.2026): drawn
      * hollow, Parlament and Bundesgesetzblatt read as still ahead of THIS

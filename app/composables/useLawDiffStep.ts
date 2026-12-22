@@ -46,9 +46,11 @@ export function useLawDiffStep(options: {
   apiBase?: string
   /** The procedure's first text (`lawDiffSteps`): the draft by default. */
   origin?: 'me' | 'rv' | 'antrag'
+  /** The text the Nationalrat got from the draft (`lawDiffSteps`): its Vorlage by default, or the Initiativantrag that carried it. */
+  entry?: 'rv' | 'antrag'
 }) {
   const scope: LawDiffScope = options.scope ?? 'rv'
-  const steps: LawStationPair[] = lawDiffSteps(scope, options.parliamentTexts ?? [], options.origin)
+  const steps: LawStationPair[] = lawDiffSteps(scope, options.parliamentTexts ?? [], options.origin, options.entry)
   /** The pair this instance shows when the URL names none of its own. */
   const scopeDefault: LawStationPair = steps[0] ?? { from: 'me', to: 'rv' }
 

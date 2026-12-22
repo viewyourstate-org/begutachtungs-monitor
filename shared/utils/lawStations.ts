@@ -384,8 +384,16 @@ export function lawDiffSteps(
   scope: LawDiffScope,
   parliamentTexts: readonly LawStationId[],
   origin: 'me' | 'rv' | 'antrag' = 'me',
+  /**
+   * The text the Nationalrat got from a draft (22.12.2026): its
+   * Regierungsvorlage, or the Initiativantrag that carried the draft whole
+   * (`MotionRecord`). The draft's step under „Die Regierungsvorlage" leads
+   * into it; the parliamentary steps start at the Antrag when `origin` says
+   * so. The whole way still runs from `origin`.
+   */
+  entry: 'rv' | 'antrag' = 'rv',
 ): LawStationPair[] {
-  if (scope === 'rv') return origin === 'me' ? [{ from: 'me', to: 'rv' }] : []
+  if (scope === 'rv') return origin === 'me' ? [{ from: 'me', to: entry }] : []
   if (scope === 'bgbl') return [{ from: origin, to: 'bgbl' }]
   const start: LawStationId = origin === 'antrag' ? 'antrag' : 'rv'
   const ausschuss = parliamentTexts.includes('ausschuss')

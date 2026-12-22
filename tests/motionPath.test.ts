@@ -164,6 +164,13 @@ describe('the spine with the motion\'s record', () => {
     expect(rows({ motionRecord: record() }).parlament?.comparison).toBeNull()
   })
 
+  /* The step into the Antrag stands in „Die Regierungsvorlage" (22.12.2026). */
+  it('links the comparison of draft and Initiativantrag from the Regierungsvorlage\'s row, not a committee\'s motion\'s', () => {
+    expect(rows({ motionRecord: record() }).rv?.comparison).toEqual({ id: 'begutachtung', question: 'Was sich vom Entwurf bis zum Initiativantrag geändert hat' })
+    expect(rows({ motionRecord: { ...record(), kind: 'ausschussantrag' } }).rv?.comparison).toBeNull()
+    expect(rows({ motionRecord: null }).rv?.comparison).toBeNull()
+  })
+
   it('keeps the route\'s two facts without the record, and moves nothing on a partial match', () => {
     expect(stationLines(rows({ motionRecord: null }).parlament!)).toEqual([['Initiativantrag 1065/A', '20.11.2020']])
     const partial = rows({ motionPath: { ...PATH, draftShare: 0.1 }, motionRecord: record() })
