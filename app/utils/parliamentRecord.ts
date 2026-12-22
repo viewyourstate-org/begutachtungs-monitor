@@ -19,6 +19,7 @@ import type { CorrespondenceArticle, DebateSpeech, ParliamentDebate, ParliamentS
 import { BUNDESRAT_LAND_NAMES, CLUB_NAMES, WITHOUT_KLUB_CODE, WITHOUT_KLUB_LETTER } from '#shared/utils/clubs'
 import { formatDateDe } from '#shared/utils/format'
 import type { SourceEntry } from '#shared/utils/provenance'
+import type { ParliamentItem } from './spine'
 
 /** How many articles a step shows: the newest; the rest are a link to the item's page at Parliament. */
 export const ARTICLES_SHOWN = 3
@@ -46,11 +47,12 @@ export const PARLIAMENT_RECORD_DE = {
   creditCorrespondence: 'Parlamentskorrespondenz',
   creditProtocols: 'Stenographische Protokolle',
   /**
-   * The gap under „Stand" where the Vorlage's record could not be read
+   * The gap under „Stand" where the item's record could not be read
    * (`EnactmentInfo.rvRecordUnread`), after the lead word „Gerade nicht
-   * abrufbar" (`GapNote` kind `unavailable`).
+   * abrufbar" (`GapNote` kind `unavailable`): the item named by its kind
+   * (`recordSubjectDe`), as `unlistedVersionsDe` names it.
    */
-  recordUnread: 'der Verlauf des Parlaments zu dieser Vorlage; Debatten, Meldungen und Anhörung fehlen deshalb.',
+  recordUnread: (subject: RecordSubject): string => `der Verlauf des Parlaments ${subject}; Debatten, Meldungen und Anhörung fehlen deshalb.`,
   /** The name cell of a speech whose cell failed the member-page check (`speakerOf`). */
   nameNotTaken: 'Name nicht übernommen',
   /** What the credit line claims as the monitor's own where it placed an
@@ -67,6 +69,20 @@ export const PARLIAMENT_RECORD_DE = {
     volksbegehren: 'dem Einlangen',
   },
 } as const
+
+/** The item as the gap of an unread record names it (`PARLIAMENT_RECORD_DE.recordUnread`). */
+export type RecordSubject = 'zu dieser Vorlage' | 'zu diesem Antrag'
+
+/**
+ * A Regierungsvorlage — a treaty's too — is „diese Vorlage"; every motion
+ * is „dieser Antrag" (22.12.2026): an Initiativantrag, a committee's
+ * motion, the Bundesrat's. A draft's page whose text a motion carried
+ * reads the motion's record, and „zu dieser Vorlage" named a Vorlage the
+ * page says there was none of.
+ */
+export function recordSubjectDe(item: ParliamentItem = 'rv'): RecordSubject {
+  return item === 'rv' ? 'zu dieser Vorlage' : 'zu diesem Antrag'
+}
 
 /** „Debatte am 14.10.2021 in der 127. Sitzung" — what a debate is, before its count or its pages. */
 export function debateLeadDe(d: Pick<ParliamentDebate, 'date' | 'sitting'>): string {

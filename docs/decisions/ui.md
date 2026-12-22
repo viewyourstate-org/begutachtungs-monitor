@@ -238,7 +238,9 @@ the reasoning in full stands in that component's header comment.
   a row „Verlauf" beside „Stand" says why the rest is missing (12.12.2026;
   a sentence under the frame until then): „Gerade nicht
   abrufbar: der Verlauf des Parlaments zu dieser Vorlage; Debatten,
-  Meldungen und Anhörung fehlen deshalb."
+  Meldungen und Anhörung fehlen deshalb." A motion's record — on its own
+  page and on the page of a draft it carried — says „zu diesem Antrag"
+  (22.12.2026, `recordSubjectDe`).
   The credit line (in „Im Parlament" one, under the whole section) names
   „Parlamentskorrespondenz" and „Stenographische Protokolle" beside the
   „Verlauf" (the speech lists stand on the history page, under it), claims

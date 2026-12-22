@@ -4,7 +4,7 @@ import type { DraftDetail, EnactmentInfo, LawStationId } from '#shared/types'
 import type { Fact } from '~/components/ui/FactList.vue'
 import { LAW_STATION_LABEL, lawStationOf, unlistedVersionsDe, type FirstTextName, type UnlistedSubject } from '#shared/utils/lawStations'
 import { beilageCitationDe, blgNrDe, buaCitationDe, citeLineDe, rvCitationDe } from '#shared/utils/citations'
-import { PARLIAMENT_RECORD_DE, placedByMonitor, recordSources } from '~/utils/parliamentRecord'
+import { PARLIAMENT_RECORD_DE, placedByMonitor, recordSources, recordSubjectDe } from '~/utils/parliamentRecord'
 import { PARLIAMENT_PARTS_DE, parliamentParts, type ParliamentPart } from '~/utils/parliamentParts'
 import { committeeHearingShown } from '~/utils/committeeHearing'
 import { PARLIAMENT_HISTORY_SOURCES, mergedStandDe, parliamentOutcome, parliamentStandDe, type ParliamentFacts, type ParliamentItem } from '~/utils/spine'
@@ -188,7 +188,7 @@ const documents = computed(() =>
       <!-- The Vorlage's record could not be read just now: what Parliament
            did after its arrival is missing for that reason, said once. -->
       <template v-if="enactment.rvRecordUnread" #value-verlauf>
-        <GapNote kind="unavailable" :text="PARLIAMENT_RECORD_DE.recordUnread" />
+        <GapNote kind="unavailable" :text="PARLIAMENT_RECORD_DE.recordUnread(recordSubjectDe(item))" />
       </template>
     </FactList>
     <!-- No list of the text's versions on the item's record (19.12.2026):

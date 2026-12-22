@@ -30,6 +30,7 @@ import {
   speakerAffiliationDe,
   speakerNameCellDe,
   PARLIAMENT_RECORD_DE,
+  recordSubjectDe,
   speechCountDe,
 } from '../app/utils/parliamentRecord'
 
@@ -103,9 +104,13 @@ describe('a debate in words', () => {
     expect(speakerNameCellDe({ name: null, personUrl: null })).toEqual({ text: 'Name nicht übernommen', href: null })
   })
 
-  // The Vorlage's record not read: one gap under „Stand", in the lead word's convention.
-  it('words the gap of a Vorlage whose record could not be read', () => {
-    expect(gapDe('unavailable', PARLIAMENT_RECORD_DE.recordUnread)).toBe('Gerade nicht abrufbar: der Verlauf des Parlaments zu dieser Vorlage; Debatten, Meldungen und Anhörung fehlen deshalb.')
+  // The item's record not read: one gap under „Stand", in the lead word's convention, the item by its kind.
+  it('words the gap of a Vorlage or a motion whose record could not be read', () => {
+    expect(gapDe('unavailable', PARLIAMENT_RECORD_DE.recordUnread(recordSubjectDe()))).toBe('Gerade nicht abrufbar: der Verlauf des Parlaments zu dieser Vorlage; Debatten, Meldungen und Anhörung fehlen deshalb.')
+    expect(recordSubjectDe('rv')).toBe('zu dieser Vorlage')
+    for (const item of ['antrag', 'ausschussantrag', 'bundesratsantrag'] as const) {
+      expect(gapDe('unavailable', PARLIAMENT_RECORD_DE.recordUnread(recordSubjectDe(item)))).toBe('Gerade nicht abrufbar: der Verlauf des Parlaments zu diesem Antrag; Debatten, Meldungen und Anhörung fehlen deshalb.')
+    }
   })
 
   // The Bundesrat's „OF": a member without a Klub is said so, not left blank.
