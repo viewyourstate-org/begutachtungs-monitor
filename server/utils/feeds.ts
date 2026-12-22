@@ -53,7 +53,7 @@ function risPageUrl(siteUrl: string, item: RisConsultation): string {
  * UIDs must survive a domain move or product rename, otherwise every
  * subscriber gets 132 duplicate events after the switch. Treat as opaque.
  */
-const FEED_UID_DOMAIN = 'begutachtungs-monitor.at'
+export const FEED_UID_DOMAIN = 'begutachtungs-monitor.at'
 
 /**
  * ONE identity per Entwurf, in both feeds: the RSS guid and the ICS UID are
@@ -88,7 +88,7 @@ const landFeedUid = (item: LandConsultation) => `land-${item.id}@${FEED_UID_DOMA
  * for "what is in Begutachtung", and answering that with only Parliament's
  * half is the very claim this work exists to correct.
  */
-interface FeedEntry {
+export interface FeedEntry {
   uid: string
   url: string
   /** Leading text of the RSS title, before the Frist suffix. */
@@ -120,9 +120,9 @@ interface FeedEntry {
 }
 
 /** What an RSS item needs of an entry; a calendar's fields only where there is a Frist. */
-type RssEntry = Omit<FeedEntry, 'calendarSummary' | 'calendarDescription'>
+export type RssEntry = Omit<FeedEntry, 'calendarSummary' | 'calendarDescription'>
 
-function draftEntry(siteUrl: string, item: DraftSummary): FeedEntry {
+export function draftEntry(siteUrl: string, item: DraftSummary): FeedEntry {
   // Every Ressort that sent it, in the fold's order: a jointly issued Entwurf
   // stands in list 81 once per Ressort, and naming only the lead made the
   // sender of 302/ME a function of upstream's row order
@@ -176,7 +176,7 @@ function risEntry(siteUrl: string, item: RisConsultation): FeedEntry {
   }
 }
 
-function landEntry(siteUrl: string, item: LandConsultation): FeedEntry {
+export function landEntry(siteUrl: string, item: LandConsultation): FeedEntry {
   const kind = RIS_KIND_LABEL[item.kind]
   const land = `Land ${LAND_NAME[item.land]}`
   // Where it goes is on the draft's page: an address per office in Wien, a
@@ -207,7 +207,7 @@ function landEntry(siteUrl: string, item: LandConsultation): FeedEntry {
  * period and number, in a namespace of its own, and the description names no
  * statement count (frozen in guid-keyed readers, as on a draft).
  */
-function vorlageEntry(siteUrl: string, gp: string, v: OpenVorlage): RssEntry {
+export function vorlageEntry(siteUrl: string, gp: string, v: OpenVorlage): RssEntry {
   const own = vorlageOfParliamentUrl(v.parliamentUrl)
   const c = v.consultation
   // The page the start page's row links (`viewOfVorlage`).
@@ -284,7 +284,7 @@ export function bodyEtag(body: string): string {
 // RSS 2.0
 // ---------------------------------------------------------------------------
 
-const RSS_MAX_ITEMS = 50
+export const RSS_MAX_ITEMS = 50
 
 /**
  * Characters that are illegal in XML 1.0 even when escaped (plus lone
@@ -396,17 +396,26 @@ export function buildVorlagenRssFeed(siteUrl: string, gp: string, items: readonl
   }, shown.map((v) => vorlageEntry(siteUrl, gp, v)))
 }
 
-function renderRss(
-  siteUrl: string,
-  channel: { title: string; description: string; selfUrl: string },
-  all: readonly RssEntry[],
-): string {
+/**
+ * The entries a feed holds, in its order: newest `sortDate` first, then
+ * `tieBreak`. The cap holds the feed's size, never a running Frist:
+ * Burgenland's drafts have no start date, and three of its four open ones
+ * fell behind the 50 (23.11.2026). The list's feed reads it to say what
+ * the cap cut.
+ */
+export function rssEntriesKept<E extends RssEntry>(all: readonly E[]): E[] {
   const ordered = [...all]
     .sort((a, b) => b.sortDate.localeCompare(a.sortDate) || b.tieBreak.localeCompare(a.tieBreak))
-  // The cap holds the feed's size, never a running Frist: Burgenland's drafts
-  // have no start date, and three of its four open ones fell behind the 50
-  // (23.11.2026).
-  const sorted = ordered.filter((entry, i) => i < RSS_MAX_ITEMS || entry.running)
+  return ordered.filter((entry, i) => i < RSS_MAX_ITEMS || entry.running)
+}
+
+/** An RSS document; the channel's `link` is the site's start page unless given (the list's feed links its list). */
+export function renderRss(
+  siteUrl: string,
+  channel: { title: string; description: string; selfUrl: string; link?: string },
+  all: readonly RssEntry[],
+): string {
+  const sorted = rssEntriesKept(all)
 
   const entries = sorted.map((entry) => {
     // Deadline into the TITLE: list views of most readers show titles
@@ -439,7 +448,7 @@ function renderRss(
     '<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">',
     '  <channel>',
     `    <title>${escapeXml(channel.title)}</title>`,
-    `    <link>${escapeXml(siteUrl)}</link>`,
+    `    <link>${escapeXml(channel.link ?? siteUrl)}</link>`,
     `    <description>${escapeXml(channel.description)}</description>`,
     '    <language>de-at</language>',
     `    <atom:link href="${escapeXml(channel.selfUrl)}" rel="self" type="application/rss+xml"/>`,

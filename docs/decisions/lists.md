@@ -344,10 +344,12 @@ filters and spans, the homepage and the site search. What an entry holds, and th
   has debated would leave one feed and arrive in the other as new while
   its window runs on. Without `art` both, for its subscribers; the page
   no longer offers it. No calendar: no Frist is published. Rejected: a
-  builder that chooses sources before it shows links. The feeds are one
-  per source, never mixed, so it would only filter a list that fits a
-  screen; it pays only if feeds could be combined, which is the
-  maintainer's decision. The Bund's list and a Land's list
+  builder that chooses sources before it shows links. Since 22.12.2026
+  the maintainer has decided that a feed may follow a list's filters: the
+  list itself is that builder, its feed is exactly its rows
+  (`/feed.xml?liste=…`, `docs/decisions/foundations.md`, „A list of
+  drafts has a feed of exactly its rows"), so no second place chooses
+  sources. The Bund's list and a Land's list
   carry their source's three links in one line, nothing to open, under a
   label that names the source in the title's words („Fristen des Landes
   Burgenland abonnieren", „Fristen des Bundes abonnieren"; „Fristen

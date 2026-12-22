@@ -25,6 +25,7 @@ import type { ZugriffeAbo, ZugriffePayload } from '#shared/types'
 import { ANLIEGEN_SECTION_DE } from '#shared/utils/anliegen'
 import { gapDe } from '#shared/utils/gaps'
 import { LAND_NAME } from '#shared/utils/laender'
+import { listFeedListeOf, listFeedNameDe } from '#shared/utils/draftList/listFeed'
 import { DATEN_BACK_DE, DATEN_TITLE_DE } from '#shared/utils/daten'
 import { formatDateDe, formatDateTimeDe, formatDateWeekdayDe, formatNumberDe } from '#shared/utils/format'
 import { BUND_PATH, EU_PATH, EU_VORHABEN_PATH, LAENDER_PATH, WEGE_PATH } from '#shared/utils/levelPaths'
@@ -78,6 +79,11 @@ function aboName(row: ZugriffeAbo): string {
     if (row.quelle === 'parlament') {
       if (row.teil === 'regierungsvorlagen' || row.teil === 'antraege') return `Parlament, ${SUBSCRIBE_DE[row.teil]}`
       return 'Parlament'
+    }
+    // A list's feed (22.12.2026), its filters summed under its list's name.
+    if (row.quelle === 'liste') {
+      const liste = listFeedListeOf(row.teil)
+      return liste ? `Liste „${listFeedNameDe(liste)}“` : 'Liste'
     }
     return LAND_NAME[row.quelle as keyof typeof LAND_NAME] ?? row.quelle
   })()

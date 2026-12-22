@@ -17,6 +17,10 @@
  * (23.11.2026) is the items taking Stellungnahmen in Parliament; with
  * `&art=regierungsvorlagen` or `&art=antraege` one half of them
  * (11.12.2026, `VORLAGEN_FEED_PARTS`).
+ *
+ * `?liste=bund|laender|<Land>` with a list's query (22.12.2026) is that
+ * list's feed, exactly its rows (`server/utils/lists/listFeed.ts`); it
+ * takes none of the parameters above.
  */
 import { dedupeDraftList } from '../utils/parliament/draftList'
 import { VORLAGEN_FEED_PARTS, type VorlagenFeedPart } from '../utils/feeds'
@@ -25,6 +29,11 @@ import { RESSORT_RE, scopeToRessort } from '../utils/ressortScope'
 import { merkeAbo } from '../utils/zaehlung/abos'
 
 export default defineEventHandler(async (event) => {
+  if (getQuery(event).liste !== undefined) {
+    // Loaded here: the source feeds need none of the list's nine answers.
+    const { listFeedResponse } = await import('../utils/lists/listFeed')
+    return listFeedResponse(event)
+  }
   const siteUrl = useRuntimeConfig(event).public.siteUrl
   const source = feedSourceOf(event)
   // `?ressort=` scopes the Bund's feed alone, and is refused, not dropped,

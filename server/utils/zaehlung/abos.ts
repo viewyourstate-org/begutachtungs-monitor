@@ -23,6 +23,7 @@
  */
 import type { H3Event } from 'h3'
 import type { LandCode } from '#shared/types'
+import type { ListFeedListe } from '#shared/utils/draftList/listFeed'
 import type { VorlagenFeedPart } from '../feeds'
 
 export type AboArt = 'feed' | 'kalender'
@@ -34,6 +35,12 @@ export type AboQuelle =
   | { quelle: 'bund'; ressort?: { code: string; bekannt: boolean } }
   | { quelle: 'parlament'; art?: VorlagenFeedPart }
   | { quelle: LandCode }
+  /* A list's feed (`?liste=`, 22.12.2026) by its list alone: its filters
+   * are not part of the key, so the keys stay a closed set of eleven. */
+  | { quelle: 'liste'; liste: ListFeedListe }
+
+/** The key's start for a list's feed: its subscriber counts are not kept (`abonnentenGelten`). */
+export const LISTEN_FEED_PREFIX = 'feed:liste/'
 
 export function aboSchluessel(art: AboArt, abo: AboQuelle): string {
   if (abo.quelle === 'bund') {
@@ -41,12 +48,23 @@ export function aboSchluessel(art: AboArt, abo: AboQuelle): string {
     return `${art}:bund/${abo.ressort.bekannt ? abo.ressort.code.toUpperCase() : ANDERES_MINISTERIUM}`
   }
   if (abo.quelle === 'parlament') return abo.art ? `${art}:parlament/${abo.art}` : `${art}:parlament`
+  if (abo.quelle === 'liste') return `${art}:liste/${abo.liste}`
   return `${art}:${abo.quelle}`
 }
 
 /** Called by the route once it has checked the address, before it answers. */
 export function merkeAbo(event: H3Event, art: AboArt, abo: AboQuelle): void {
   event.context.zaehlAbo = aboSchluessel(art, abo)
+}
+
+/**
+ * Whether a feed service's subscriber count is kept for a key. Not for a
+ * list's feed: every filter is an address of its own, and a service states
+ * its subscribers per address, so a median per day under the one key of
+ * the list would mix the counts of different subscriptions.
+ */
+export function abonnentenGelten(key: string): boolean {
+  return !key.startsWith(LISTEN_FEED_PREFIX)
 }
 
 /** The key the route set, or null for any other request. */

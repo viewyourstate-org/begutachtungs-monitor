@@ -158,7 +158,7 @@ export const HOUSE_RULES: readonly HouseRule[] = [
     pattern: /begutachtungs-monitor\.at|viewyourstate\.org/,
     files: SOURCE,
     except: [
-      { path: 'server/utils/feeds.ts', line: /^const FEED_UID_DOMAIN = /, why: 'Frozen on purpose: the feeds\' UIDs must survive a domain move, or every subscriber gets each event twice.' },
+      { path: 'server/utils/feeds.ts', line: /^export const FEED_UID_DOMAIN = /, why: 'Frozen on purpose: the feeds\' UIDs must survive a domain move, or every subscriber gets each event twice.' },
       { path: 'server/utils/upstream/fetch.ts', line: /^export const USER_AGENT = /, why: 'The user agent, one identity toward the upstream sources (decided 22.09.2026).' },
     ],
     enforced: true,

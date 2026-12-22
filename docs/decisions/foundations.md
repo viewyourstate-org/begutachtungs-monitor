@@ -348,6 +348,60 @@ holds, and the other areas: `docs/decisions.md`.
   the gap in the channel description; a reader keeps what it has seen. Its
   calendar answers 503, because the app would delete every event missing
   from a shorter answer.
+- **A list of drafts has a feed of exactly its rows** (maintainer,
+  22.12.2026; `/feed.xml?liste=bund|laender|<Land>&<the list's query>`,
+  `shared/utils/draftList/listFeed.ts`, `server/utils/lists/listFeed.ts`,
+  `server/utils/listFeedRss.ts`). The Bund's list, the Länder's and each
+  Land's; not the EU's lists and no Anliegen, and RSS only: a calendar
+  could only mark a Frist, which the sources' calendars already hold. The
+  address is the list's own query as the page writes it (`draftUrlQuery`),
+  without its order, which a feed does not keep; `listFeedQuery` writes it
+  and the route reads exactly that back (`listFiltersOfQuery`, the page's
+  reading). `quelle`, `ressort` or `art` beside `liste` is a 404, so one
+  address is one feed. The rows are the page's: the same nine answers
+  through the endpoints' own functions (`listDataFor`), the same write-back,
+  the same search. An exception to „one source per subscription": the
+  reader chose the filters, so what arrives is what the list would show.
+  - **Only a list whose span runs to today has a feed** (maintainer,
+    22.12.2026): no period chosen, the running Bund period
+    (`getCurrentGp`), the running Landtag period of a Land's own list
+    (`runningLandPeriod`), or a span of the reader's own without an end or
+    ending today. Anything else is a 404. An old period never gets a new
+    row, and every subscription keeps its period's answers in the server's
+    memory; a cold old period costs some 650 upstream requests on its first
+    read. The address leaves the running span unnamed (no `gp`, `landtag` or
+    `bis` that only names today's), so a subscription outlives a
+    Periodenwechsel and the next day.
+  - **guid** is the row's key (`me-…`, `ris-…`, `land-…`, `antrag-…`,
+    `law-…`, `staatsvertrag-…`, `landantrag-…`), so a draft carries the guid
+    of the source feeds. An open Vorlage keeps the Parliament feed's
+    (`vorlage-<gp>-<inr>`), not its row key (`rv-<citation>`). The link is
+    the page the row links (`rowPathOf`).
+  - **pubDate** is the day the item appeared: a draft's Einlangen or
+    Begutachtung start, a Vorlage's, Antrag's or treaty's Einlangen, a law's
+    Kundmachung. Under a station tab it is the day the row reached that
+    station (`rowStationDay`); „Begutachtung" dates no step, so there it
+    stays the day it appeared. Never `landDraftDate`, and no day, no
+    pubDate. Newest first, the cap of 50 as in every feed, a running Frist
+    never cut; where the cap cuts, the channel says „die 50 neuesten von N"
+    with the list's address.
+  - **The description of an item states only what does not change**: who
+    sent or moved it, its Frist, under a station tab the station and its
+    day. Not the RIS filing note or „Stellungnahme möglich", which end with
+    the window; a guid-keyed reader keeps the first text it saw.
+  - **What the list cannot show stands in the channel's description**,
+    every gap sentence of the page in its order and what the count line
+    says failed (`draftCountFailedDe`), without the page's own buttons
+    („erneut versuchen"). Where the half that carries the page failed (the
+    page then shows its failure and no row) or every source failed with no
+    row, the feed answers 503, and a reader keeps what it has. Every source
+    answered and no row: a valid empty feed whose description says what it
+    follows.
+  - **Counted per list, never per filter** (`feed:liste/<list>`,
+    `merkeAbo`): the filters would make the keys an open set. A feed
+    service's subscriber count is not kept for these keys
+    (`abonnentenGelten`): it states subscribers per address, and every
+    filter is an address of its own.
 
 ## Operations
 

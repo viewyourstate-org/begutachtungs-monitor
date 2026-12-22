@@ -17,7 +17,7 @@
  * `NUXT_ZAEHLUNG_FLUSH_S` shortens the write interval for a test run.
  */
 import { clientKeyFromForwardedFor, isInProcessRequest, normalisedPath } from '../utils/http/rateLimit'
-import { gemerktesAbo } from '../utils/zaehlung/abos'
+import { abonnentenGelten, gemerktesAbo } from '../utils/zaehlung/abos'
 import { abonnentenLautDienst, programmArt } from '../utils/zaehlung/bots'
 import { herkunftHost, siteHosts } from '../utils/zaehlung/herkunft'
 import { klassifiziere } from '../utils/zaehlung/klassen'
@@ -61,7 +61,7 @@ export default defineNitroPlugin((nitroApp) => {
       programm,
       herkunft: programm ? null : herkunftHost(getRequestHeader(event, 'referer'), ownHosts),
       abo,
-      abonnenten: abo ? abonnentenLautDienst(userAgent) : null,
+      abonnenten: abo && abonnentenGelten(abo) ? abonnentenLautDienst(userAgent) : null,
     })
   })
 
