@@ -74,6 +74,8 @@ import { upstreamBytes, type UpstreamPolicy } from '../upstream/fetch'
 import { decodeHtml } from '../upstream/decodeHtml'
 import { storageKeyOf } from '../cache/key'
 import { mapParticipationRow, type ParticipationRow } from './list143'
+import { assignArticles } from './correspondence'
+import { ARTICLE_SECTIONS_BUDGET_MS, articlesWithSections } from './articleSectionsService'
 
 /**
  * Detail reads at a time — the committee reads' limit, as for the Anträge.
@@ -394,9 +396,12 @@ export async function getAnliegenDetail(root: AnliegenRoot, currentGp: string | 
   // The committees' reports, read for a hearing beside list 143 (08.12.2026).
   const course = readAnliegenCourse(content, root.kind)
   const hearings = hearingsOf(root, course, Math.min(HEARING_BUDGET_MS, Math.max(0, deadline - Date.now())))
+  // The articles' section headings (22.12.2026), beside list 143; an article
+  // not read in time keeps its title alone.
+  const articlesRead = articlesWithSections(assignArticles(content), Math.min(ARTICLE_SECTIONS_BUDGET_MS, Math.max(0, deadline - Date.now())))
   // List 143 failed or not in time: the counts stay unread, never 0.
-  const [participation, beilage, read] = await Promise.all([countsRead, beilageRead, hearings])
-  const assembled = assembleAnliegenDetail(root, content, countsOf(participation ? participationRowOf(participation, root) : null), course)
+  const [participation, beilage, read, articles] = await Promise.all([countsRead, beilageRead, hearings, articlesRead])
+  const assembled = { ...assembleAnliegenDetail(root, content, countsOf(participation ? participationRowOf(participation, root) : null), course), articles }
   const detail = { ...(read ? { ...assembled, hearings: read } : assembled), ...predatesFilingOf(root, content) }
   if (!beilage) return detail
   const { reading, url } = beilage

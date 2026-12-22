@@ -8,7 +8,8 @@
  * dated record (`DatedRecord`), its title beside it as a quotation in „…",
  * linked to the article's section about this item. The title is
  * Parliament's, and can be about another item the same article covers; the
- * section's „Methode" says so. More than `ARTICLES_SHOWN`: the newest, and
+ * heading of the section about this one stands under it where it was read
+ * (22.12.2026, „Abschnitt: „…“"), and the section's „Methode" says so. More than `ARTICLES_SHOWN`: the newest, and
  * a link to the item's page at Parliament for the rest.
  *
  * The label is the caller's: an h4 in „Im Parlament", a row's title on an
@@ -43,6 +44,7 @@ const view = computed(() => articlesViewOf(props.articles))
     >
       <template #row="{ row }">
         <ExternalLink :href="row.url" class="link-quiet">„{{ row.title }}“</ExternalLink>
+        <span v-if="row.section" class="block text-ink-muted">{{ PARLIAMENT_RECORD_DE.sectionLead }} „{{ row.section }}“</span>
       </template>
     </DatedRows>
     <ExternalLink v-if="view.more" :href="moreHref" class="link-nav tap-target">{{ PARLIAMENT_RECORD_DE.articlesMore(view.more) }}</ExternalLink>

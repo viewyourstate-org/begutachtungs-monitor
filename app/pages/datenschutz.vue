@@ -370,8 +370,8 @@ const siteFeedback = isSiteFeedbackOn(useRuntimeConfig().public.siteFeedback)
           liest er beim Abruf und speichert ihn nicht.
         </li>
         <li>
-          Titel der Parlamentskorrespondenz zitiert der Monitor unverändert;
-          sie können Personen nennen, über die das Parlament berichtet, auch
+          Titel der Parlamentskorrespondenz und die Überschriften ihrer
+          Abschnitte zitiert der Monitor unverändert; sie können Personen nennen, über die das Parlament berichtet, auch
           solche ohne öffentliches Amt.
         </li>
         <li>

@@ -15,7 +15,8 @@
         Datum und Titel, wie das Parlament sie schreibt; der Titel als Zitat.
         Eine Meldung behandelt oft mehrere Gegenstände, und ihr Titel kann von
         einem anderen sprechen. Der Link führt zu ihrem Abschnitt über diesen
-        Gegenstand. An einem Schritt stehen die neuesten {{ ARTICLES_SHOWN }}; alle
+        Gegenstand; hat der Abschnitt eine eigene Überschrift, steht sie unter
+        dem Titel, außer der Titel sagt schon dasselbe. An einem Schritt stehen die neuesten {{ ARTICLES_SHOWN }}; alle
         stehen auf der Seite des Gegenstands beim Parlament.
       </dd>
     </div>

@@ -33,6 +33,12 @@ export const PARLIAMENT_RECORD_DE = {
   unplacedTitle: 'Weitere Meldungen',
   /** The link to the item's page at Parliament, for the articles not shown. */
   articlesMore: (n: number): string => (n === 1 ? 'Eine weitere Meldung beim Parlament' : `${n} weitere Meldungen beim Parlament`),
+  /**
+   * Before the heading of an article's section about this item, under its
+   * title (22.12.2026, `CorrespondenceArticle.section`): „Abschnitt: „Nach
+   * 32 Jahren: Neue rechtliche Grundlagen für MTD-Berufe“".
+   */
+  sectionLead: 'Abschnitt:',
   video: 'Video',
   /** The heads of a debate's table (`SpeechList`, 08.12.2026). */
   headSpeaker: 'Name',

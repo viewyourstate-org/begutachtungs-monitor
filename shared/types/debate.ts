@@ -37,7 +37,8 @@ export type DebateStep = Extract<ParliamentStep, 'erste-lesung-nr' | 'plenum-nr'
 /**
  * One article of the Parlamentskorrespondenz that links this item: its day,
  * its title as Parliament wrote it (a quotation on the page; it can be about
- * another item the same article covers), and the link to the article's
+ * another item the same article covers), its section's heading where it
+ * was read, and the link to the article's
  * section about this item (the anchor kept).
  */
 export interface CorrespondenceArticle {
@@ -58,6 +59,14 @@ export interface CorrespondenceArticle {
    * day (`assignArticles`), null where it stands unplaced.
    */
   placedBy: 'parlament' | 'monitor' | null
+  /**
+   * The heading of the article's section about this item, as Parliament
+   * wrote it (22.12.2026, `articleSections.ts`): the title names the
+   * article's first item, the heading this one's. Absent where the section
+   * has none, the title already says it, or the article was not read in
+   * time.
+   */
+  section?: string
 }
 
 /** A page of the Stenographisches Protokoll, linked with its anchor. */

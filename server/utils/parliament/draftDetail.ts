@@ -58,6 +58,7 @@ import { takenUpWithin } from './takenUpService'
 import { ROUTES_BUDGET_MS, routePathsWithin, type RoutePaths } from './routePathsService'
 import { readDebates } from './debates'
 import { assignArticles } from './correspondence'
+import { articlesWithSections } from './articleSectionsService'
 
 /**
  * How long a page waits for the RIS join before rendering without it.
@@ -349,6 +350,10 @@ export async function enactmentOfItem(
     // (08.12.2026), read beside the lookups below; it never throws.
     const committeeReport = findCommitteeReport(phase)
     const hearing = committeeHearingOf(committeeReport?.url)
+    // The Parlamentskorrespondenz's articles, each with its section's
+    // heading where the article is read in time (22.12.2026), read beside
+    // the lookups below; it never throws.
+    const articles = articlesWithSections(assignArticles(rv.content))
     const [successor, objection] = await Promise.all([
       successorOf(enactment.notPromulgated),
       readBundesratObjection(item, phase, currentGp, RIS_JOIN_BUDGET_MS),
@@ -432,10 +437,10 @@ export async function enactmentOfItem(
     // too, in a sentence we do not print; this is the record behind it.
     enactment.vote = parseVote(rv.content?.vote)
     // The debates in plenary and the Parlamentskorrespondenz's articles
-    // (08.12.2026), from the same payload: no request of their own, and
-    // about the same Vorlage as everything above.
+    // (08.12.2026), from the same payload, about the same Vorlage as
+    // everything above.
     enactment.debates = readDebates(phase)
-    enactment.articles = assignArticles(rv.content)
+    enactment.articles = await articles
     // The second window for input, from the same payload as the BGBl
     // link — no request of its own. Only while the VORLAGE's GP runs, by
     // the same function the station map asks: judged by the draft's GP, a
