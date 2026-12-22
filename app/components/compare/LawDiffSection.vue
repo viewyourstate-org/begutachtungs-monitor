@@ -68,7 +68,8 @@ const props = defineProps<{
   origin?: 'me' | 'rv' | 'antrag'
   /** The text the Nationalrat got from the draft: its Regierungsvorlage by
    *  default, or the Initiativantrag that carried it whole (22.12.2026,
-   *  `lawDiffSteps`) — the step „Die Regierungsvorlage" shows. */
+   *  `lawDiffSteps`) — the step „Die Regierungsvorlage" shows, and on every
+   *  step the reason the laws sentences give (`lawPackage.ts`). */
   entry?: 'rv' | 'antrag'
   /** The pair of draft and Antrag is the monitor's, found by wording
    *  (22.12.2026): the credit line says „Zuordnung: Begutachtungs-Monitor",
@@ -581,6 +582,7 @@ const mergedNote = computed(() =>
     data.value?.largerAct ?? null,
     data.value?.otherDrafts?.length ? { others: data.value.otherDrafts, gp: props.gp, byWording: data.value.bundledByWording } : null,
     first,
+    props.entry,
   ),
 )
 /**
@@ -603,7 +605,7 @@ const outsideNote = computed(() =>
     : outsideDraftNote(data.value.lawsOutsideDraft, data.value.largerAct, data.value.bundledByWording),
 )
 const droppedNote = computed(() =>
-  droppedLawsNote(data.value?.lawsOnlyInFrom ?? [], pair.from, pair.to, first),
+  droppedLawsNote(data.value?.lawsOnlyInFrom ?? [], pair.from, pair.to, first, props.entry),
 )
 /**
  * After the Bundesrat's Einspruch the Nationalrat adopted a changed text

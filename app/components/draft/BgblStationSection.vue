@@ -38,6 +38,11 @@ const props = defineProps<{
   /** The first text of the procedure, where the whole-way comparison starts
    *  (`lawDiffSteps`): the draft by default. */
   origin?: 'me' | 'rv' | 'antrag'
+  /** The text the Nationalrat got from the draft: an Initiativantrag that
+   *  carried it whole (22.12.2026), or its Regierungsvorlage by default —
+   *  so no sentence of a pair from the draft names a Vorlage there was
+   *  none of (`LawDiffSection`'s `entry`). */
+  entry?: 'rv' | 'antrag'
   /** The first text's own name for the comparison, on the page of a
    *  committee's or the Bundesrat's motion (`firstTextNameOf`). */
   firstText?: FirstTextName | null
@@ -168,6 +173,7 @@ function bgblCite(number: string | null, risUrl: string | null): string | null {
       :parliament-texts="parliamentTexts"
       :api-base="apiBase"
       :origin="origin"
+      :entry="entry"
       :first-text="firstText"
       deferred
     />

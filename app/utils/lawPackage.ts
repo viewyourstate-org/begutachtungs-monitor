@@ -62,6 +62,20 @@ const actPhrase = (act: NonNullable<LargerAct>) =>
 
 type DraftRef = { gp: string; inr: number }
 
+/**
+ * The text the Nationalrat got from the draft (`LawDiffSection`'s
+ * `entry`): its Regierungsvorlage, or the Initiativantrag that carried it
+ * whole (22.12.2026). On the Antrag's route no sentence from the draft may
+ * name a Regierungsvorlage — the page says there was none.
+ */
+export type DraftEntry = 'rv' | 'antrag'
+
+/** Is a pair from the draft one on the Antrag's route — the step into the Antrag, or any pair past it? */
+const fromDraftViaAntrag = (from: LawStationId, to: LawStationId, entry: DraftEntry) =>
+  from === 'me' && (to === 'antrag' || entry === 'antrag')
+
+const COMPARED_BOTH = 'verglichen wird deshalb, was in beiden Texten steht.'
+
 /** „45/ME", „6/ME (XXVII. GP)" where the draft is of another period. */
 const draftCitation = (d: DraftRef, gp: string) => (d.gp === gp ? `${d.inr}/ME` : `${d.inr}/ME (${d.gp}. GP)`)
 
@@ -95,37 +109,48 @@ export function mergedLawsNote(
   act: LargerAct = null,
   bundled: { others: readonly DraftRef[]; gp: string; byWording?: boolean } | null = null,
   first: FirstTextName | null = null,
+  entry: DraftEntry = 'rv',
 ): string | null {
   if (!laws.length) return null
   const clause =
     laws.length === 1
       ? `ein weiteres Gesetz, das ${inThis(from, first)} nicht vorkommt`
       : `${laws.length} weitere Gesetze, die ${inThis(from, first)} nicht vorkommen`
-  // The second sentence explains the mechanism, and the mechanism differs by
-  // pair: a Regierungsvorlage bundles several Ministerialentwürfe, while a
-  // committee merges and splits Vorlagen already before parliament. Only the
-  // part that is true of the pair at hand is said.
-  //
-  // And where the act is known to bundle this draft with others, the
-  // mechanism is not a guess: the sentence names the act — or, short of the
-  // Kundmachung, the drafts the Vorlage absorbed.
-  //
-  // An Initiativantrag that carries other drafts too (22.12.2026): the
-  // bundle is the monitor's reading of the wording, which no record of
-  // Parliament's states, so the sentence says „dem Wortlaut nach" and names
-  // no Vorlage.
-  const why = act
-    ? `Der Entwurf wurde ${actPhrase(act)}; verglichen wird deshalb, was in beiden Texten steht.`
-    : from === 'me' && bundled?.others.length && bundled.byWording
-      ? `Der Antrag enthält dem Wortlaut nach diesen Entwurf zusammen ${bundledWith(bundled.others, bundled.gp)}; verglichen wird deshalb, was in beiden Texten steht.`
-      : from === 'me' && bundled?.others.length
-        ? `Die Regierungsvorlage fasst diesen Entwurf ${bundledWith(bundled.others, bundled.gp)} zusammen; verglichen wird deshalb, was in beiden Texten steht.`
-        : from === 'me' && to === 'rv'
-          ? 'Eine Regierungsvorlage fasst häufig mehrere Ministerialentwürfe zusammen; verglichen wird deshalb, was in beiden Texten steht.'
-          : from === 'me' && to === 'antrag'
-            ? 'Ein Antrag kann mehr ändern als ein Entwurf; verglichen wird deshalb, was in beiden Texten steht.'
-            : 'Im Parlament werden Vorlagen zusammengefasst und geteilt; verglichen wird deshalb, was in beiden Texten steht.'
-  return `${subject(to, first)} ändert ${clause}: ${formatLawList(laws)}. ${why}`
+  return `${subject(to, first)} ändert ${clause}: ${formatLawList(laws)}. ${mergedLawsReason(from, to, act, bundled, entry)}`
+}
+
+/**
+ * Why the later text carries laws the earlier one does not (`mergedLawsNote`).
+ *
+ * The mechanism differs by
+ * pair: a Regierungsvorlage bundles several Ministerialentwürfe, while a
+ * committee merges and splits Vorlagen already before parliament. Only the
+ * part that is true of the pair at hand is said.
+ *
+ * And where the act is known to bundle this draft with others, the
+ * mechanism is not a guess: the sentence names the act — or, short of the
+ * Kundmachung, the drafts the Vorlage absorbed.
+ *
+ * An Initiativantrag that carries other drafts too (22.12.2026): the
+ * bundle is the monitor's reading of the wording, which no record of
+ * Parliament's states, so the sentence says „dem Wortlaut nach" and names
+ * no Vorlage — nor does any pair from the draft on the Antrag's route
+ * (`entry`), where the page says there was no Vorlage.
+ */
+function mergedLawsReason(
+  from: LawStationId,
+  to: LawStationId,
+  act: LargerAct,
+  bundled: { others: readonly DraftRef[]; gp: string; byWording?: boolean } | null,
+  entry: DraftEntry,
+): string {
+  if (act) return `Der Entwurf wurde ${actPhrase(act)}; ${COMPARED_BOTH}`
+  const others = from === 'me' && bundled?.others.length ? bundled : null
+  if (others?.byWording) return `Der Antrag enthält dem Wortlaut nach diesen Entwurf zusammen ${bundledWith(others.others, others.gp)}; ${COMPARED_BOTH}`
+  if (others) return `Die Regierungsvorlage fasst diesen Entwurf ${bundledWith(others.others, others.gp)} zusammen; ${COMPARED_BOTH}`
+  if (from === 'me' && to === 'rv') return `Eine Regierungsvorlage fasst häufig mehrere Ministerialentwürfe zusammen; ${COMPARED_BOTH}`
+  if (fromDraftViaAntrag(from, to, entry)) return `Ein Antrag kann mehr ändern als ein Entwurf; ${COMPARED_BOTH}`
+  return `Im Parlament werden Vorlagen zusammengefasst und geteilt; ${COMPARED_BOTH}`
 }
 
 /** Laws the earlier text carried and the later one does not. */
@@ -134,20 +159,22 @@ export function droppedLawsNote(
   from: LawStationId,
   to: LawStationId,
   first: FirstTextName | null = null,
+  entry: DraftEntry = 'rv',
 ): string | null {
   if (!laws.length) return null
   const one = laws.length === 1
   const clause = one
     ? `ein Gesetz, das ${inThis(to, first)} nicht vorkommt`
     : `${laws.length} Gesetze, die ${inThis(to, first)} nicht vorkommen`
-  const why =
-    from === 'me' && to === 'antrag'
-      // The Antrag's route (22.12.2026): no Regierungsvorlage to name.
-      ? `Ein Entwurf kann in mehrere Anträge oder Vorlagen münden — möglicherweise ${one ? 'steht es' : 'stehen sie'} in einem anderen Text.`
-      : from === 'me'
-        ? `Ein Entwurf kann in mehrere Regierungsvorlagen münden — möglicherweise ${one ? 'steht es' : 'stehen sie'} in einer anderen.`
-        : `Der Text kann im Parlament geteilt worden sein — möglicherweise ${one ? 'steht es' : 'stehen sie'} in einer anderen Vorlage.`
-  return `${subject(from, first)} ändert ${clause}: ${formatLawList(laws)}. ${why}`
+  return `${subject(from, first)} ändert ${clause}: ${formatLawList(laws)}. ${droppedLawsReason(from, to, one ? 'steht es' : 'stehen sie', entry)}`
+}
+
+/** Where a law the later text lacks may have gone (`droppedLawsNote`); `verb` agrees with the number. */
+function droppedLawsReason(from: LawStationId, to: LawStationId, verb: string, entry: DraftEntry): string {
+  // The Antrag's route (22.12.2026): no Regierungsvorlage to name.
+  if (fromDraftViaAntrag(from, to, entry)) return `Ein Entwurf kann in mehrere Anträge oder Vorlagen münden — möglicherweise ${verb} in einem anderen Text.`
+  if (from === 'me') return `Ein Entwurf kann in mehrere Regierungsvorlagen münden — möglicherweise ${verb} in einer anderen.`
+  return `Der Text kann im Parlament geteilt worden sein — möglicherweise ${verb} in einer anderen Vorlage.`
 }
 
 /**

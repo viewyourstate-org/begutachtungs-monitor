@@ -149,6 +149,17 @@ describe('the sentences on the Antrag\'s route', () => {
     expect(mergedLawsNote([law('A-Gesetz')], 'me', 'antrag')).toMatch(/Ein Antrag kann mehr ändern als ein Entwurf/)
     expect(droppedLawsNote([law('A-Gesetz')], 'me', 'antrag')).toBe('Der Entwurf ändert ein Gesetz, das in dieser Antragsfassung nicht vorkommt: A-Gesetz. Ein Entwurf kann in mehrere Anträge oder Vorlagen münden — möglicherweise steht es in einem anderen Text.')
   })
+  /* „Im Parlament" and „Im Bundesgesetzblatt" of such a draft compare from
+   * the draft too (`entry`): the page says there was no Regierungsvorlage. */
+  it('names no Vorlage on any pair from the draft past the Antrag', () => {
+    for (const to of ['ausschuss', 'plenum', 'bgbl'] as const) {
+      expect(droppedLawsNote([law('A-Gesetz'), law('B-Gesetz')], 'me', to, null, 'antrag')).toMatch(/Ein Entwurf kann in mehrere Anträge oder Vorlagen münden — möglicherweise stehen sie in einem anderen Text\.$/)
+      expect(mergedLawsNote([law('A-Gesetz')], 'me', to, null, null, null, 'antrag')).toMatch(/Ein Antrag kann mehr ändern als ein Entwurf; verglichen wird deshalb, was in beiden Texten steht\.$/)
+    }
+    // The Vorlage's route keeps its sentences.
+    expect(droppedLawsNote([law('A-Gesetz')], 'me', 'bgbl')).toMatch(/in mehrere Regierungsvorlagen münden/)
+    expect(mergedLawsNote([law('A-Gesetz')], 'me', 'ausschuss')).toMatch(/^.*Im Parlament werden Vorlagen zusammengefasst und geteilt/)
+  })
   it('opens the later pairs\' cut with the Antrag, not a Vorlage', () => {
     expect(outsideDraftNote([law('B-Gesetz')], null, true)).toBe('Der Antrag enthält dem Wortlaut nach diesen Entwurf zusammen mit anderen Ministerialentwürfen. Verglichen und gezählt wird nur, was zu diesem Entwurf gehört; nicht verglichen ist ein weiteres Gesetz: B-Gesetz.')
     expect(outsideDraftNote([], null)).toMatch(/^Die Regierungsvorlage fasst/)

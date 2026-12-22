@@ -242,6 +242,9 @@ const motion = computed(() => {
     bgblOrigin: own ? 'me' as const : options.origin,
     /* The step into the Antrag stands under „Die Regierungsvorlage". */
     comparesDraft: own,
+    /* The text the Nationalrat got from the draft, for the sentences of a
+     * pair from the draft further on: no Vorlage to name (`lawPackage.ts`). */
+    entry: own ? 'antrag' as const : undefined,
   }
 })
 
@@ -802,6 +805,7 @@ const ministryLinks = computed(() => {
         :parliament-texts="parliamentOptions.parliamentTexts"
         :api-base="motion?.apiBase"
         :origin="motion?.options.origin"
+        :entry="motion?.entry"
         :first-text="motion?.options.firstText"
         :versions-unlisted="versionsUnlisted"
       />
@@ -817,6 +821,7 @@ const ministryLinks = computed(() => {
         :parliament-texts="parliamentTextList"
         :api-base="motion?.apiBase"
         :origin="motion?.bgblOrigin"
+        :entry="motion?.entry"
         :first-text="motion?.options.firstText"
         :comparison-gap="motion ? motion.options.comparisonGap : sections.bgbl.treaty ? treatyComparisonGapDe(sections.bgbl.treaty) : null"
       >
