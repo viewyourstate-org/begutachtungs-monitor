@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { type RowKinds, countLineSummary, draftCountLineDe } from '../app/utils/draftFilters'
+import { draftCountFailedDe } from '../shared/utils/draftList/countLine'
+import { ALL_ARTS } from '../shared/utils/draftList/view'
 
 const none: RowKinds = { drafts: 0, motions: 0, vorlagen: 0, treaties: 0, laws: 0 }
 const base = { vorlagen: [], laterStationsOnly: false } as const
@@ -45,5 +47,30 @@ describe('countLineSummary', () => {
     const whole = draftCountLineDe({ ...base, me: 3, ris: null, antraege: 9 }).shown
     expect(countLineSummary(whole, kinds, false)).toBe('12 Einträge')
     expect(countLineSummary(whole, kinds, true)).toBeNull()
+  })
+})
+
+/* The count line's failures outside the line (22.12.2026): the filtered
+ * feed's description carries them as freestanding gap sentences, so each
+ * opens with its lead word, in the words the line's term uses. */
+describe('draftCountFailedDe', () => {
+  it('says each failed part as a gap sentence, the line keeping its terms', () => {
+    const failedAll = { ...base, me: 3, ris: 'failed', vorlagen: 'failed', antraege: 'failed', treaties: 'failed', landAntraege: 'failed' } as const
+    expect(draftCountFailedDe(failedAll)).toEqual([
+      'Gerade nicht abrufbar: die Verordnungs- und einzelne Gesetzesentwürfe des Bundes.',
+      'Gerade nicht abrufbar: die Regierungsvorlagen ohne Entwurf.',
+      'Gerade nicht abrufbar: die Initiativanträge.',
+      'Gerade nicht abrufbar: die Staatsverträge.',
+      'Gerade nicht abrufbar: die Initiativanträge der Landtage.',
+    ])
+    expect(draftCountLineDe(failedAll).shown).toBe('3 Gesetzesentwürfe · die Verordnungs- und einzelne Gesetzesentwürfe des Bundes sind gerade nicht abrufbar · die Regierungsvorlagen ohne Entwurf sind gerade nicht abrufbar · die Initiativanträge sind gerade nicht abrufbar · die Staatsverträge sind gerade nicht abrufbar · die Initiativanträge der Landtage sind gerade nicht abrufbar')
+    const norm = (norm: 'gesetz' | 'verordnung' | 'andere') => draftCountFailedDe({ ...base, me: 3, ris: 'failed', view: { ...ALL_ARTS, norm } })
+    expect(norm('gesetz')).toEqual(['Gerade nicht abrufbar: einzelne Gesetzesentwürfe des Bundes.'])
+    expect(norm('verordnung')).toEqual(['Gerade nicht abrufbar: die Verordnungsentwürfe des Bundes.'])
+    expect(norm('andere')).toEqual(['Gerade nicht abrufbar: die anderen Entwürfe des Bundes.'])
+    expect(draftCountFailedDe({ ...base, me: 3, ris: null, vorlagen: [], vorlagenUnread: 1 })).toEqual(['Gerade nicht abrufbar: 1 Vorlage.'])
+    expect(draftCountFailedDe({ ...base, me: 3, ris: null, vorlagen: [], vorlagenUnread: 4 })).toEqual(['Gerade nicht abrufbar: 4 Vorlagen.'])
+    expect(draftCountLineDe({ ...base, me: 3, ris: null, vorlagen: [], vorlagenUnread: 1 }).shown).toBe('3 Gesetzesentwürfe · 1 Vorlage ist gerade nicht abrufbar')
+    expect(draftCountFailedDe({ ...base, me: 3, ris: null })).toEqual([])
   })
 })

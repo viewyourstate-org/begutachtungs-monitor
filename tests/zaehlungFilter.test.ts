@@ -23,7 +23,7 @@ describe('filterZaehlSchluessel', () => {
   it('names each set value once, under the list, the Länder folded', () => {
     // As the route reads an address: `listFiltersOfQuery`, which also names the kinds only a value ticked.
     const f = listFiltersOfQuery({
-      status: 'open', station: 'rv', norm: 'gesetz', wer: 'klubs', thema: ['Bildung', 'ohne'], ministry: 'bmj',
+      status: 'open', station: 'rv', norm: 'gesetz', wer: ['klubs', 'ausschuesse'], thema: ['Bildung', 'ohne'], ministry: 'bmj',
       eingebracht: 'ÖVP,GRÜNE', nachher: 'neu', eu: 'umsetzung', gp: 'XXVII', q: 'Klimaschutz Mustermann',
     }, { bund: true, laender: [] })
     expect(filterZaehlSchluessel('bund', f, VOCAB)).toEqual([
@@ -38,7 +38,7 @@ describe('filterZaehlSchluessel', () => {
       'bund|status=open',
       'bund|thema=Bildung',
       'bund|thema=ohne',
-      'bund|wer=klubs',
+      'bund|wer=ausschuesse',
     ])
     expect(filterZaehlSchluessel('sbg', listFiltersOfQuery({ landtag: 'SBG-17', begutachtung: 'mit', ministry: 'BMJ' }, { bund: false, laender: ['sbg'] }), VOCAB)).toEqual(['laender|begutachtung=mit', 'laender|landtag=sbg-17'])
     expect(filterZaehlSchluessel('laender', draftFiltersFromQuery({}), VOCAB)).toEqual([])
@@ -53,6 +53,16 @@ describe('filterZaehlSchluessel', () => {
     const f = { ...draftFiltersFromQuery({ ministry: 'BMF' }), impliedKinds: ['ministerien' as const] }
     expect(f.weg).toEqual(['ministerien'])
     expect(filterZaehlSchluessel('bund', f, VOCAB)).toEqual(['bund|ministry=BMF'])
+  })
+
+  it('counts a written-out kind beside its value under the value alone, as the chips show it', () => {
+    // The address /abonnieren and the page's write-back produce: the kind written out, nothing implied.
+    const ministry = draftFiltersFromQuery({ wer: 'ministerien', ministry: 'BMJ' })
+    expect(filterZaehlSchluessel('bund', ministry, VOCAB)).toEqual(['bund|ministry=BMJ'])
+    const klubs = draftFiltersFromQuery({ wer: ['klubs', 'ausschuesse'], eingebracht: 'SPÖ' })
+    expect(filterZaehlSchluessel('bund', klubs, VOCAB)).toEqual(['bund|eingebracht=SPÖ', 'bund|wer=ausschuesse'])
+    // A kind without its value is still a choice of its own.
+    expect(filterZaehlSchluessel('bund', draftFiltersFromQuery({ wer: 'ministerien' }), VOCAB)).toEqual(['bund|wer=ministerien'])
   })
 
   it('writes `andere` for a topic, ministry or Klub set the list does not name, and a period the calendars do not hold not at all', () => {

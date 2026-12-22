@@ -32,18 +32,15 @@
  * guard of the day file is this function, not its callers.
  */
 import type { H3Event } from 'h3'
-import type { LandCode } from '#shared/types'
 import { DRAFT_STATION_ORDER } from '#shared/utils/draftStations'
 import { type MoverFilter, moverSelectFor } from '#shared/utils/draftList/movers'
+import type { ListFeedListe } from '#shared/utils/draftList/listFeed'
 import type { ListRowsData, ListRowsFilters } from '#shared/utils/draftList/rows'
 import { ROUTES } from '#shared/utils/draftList/view'
 import { GP_STARTS, intToRoman, isPlausibleGp, romanToInt } from '#shared/utils/gp'
 import { antragRouteCitation } from '#shared/utils/motionPath'
 import { LAND_PERIODS, type LandPeriodCalendars, parseLandtag } from '#shared/utils/periodCalendar'
 import { TOPIC_NONE } from '#shared/utils/topics'
-
-/** The list a filtered feed follows, as the route names it. */
-export type FilterListe = 'bund' | 'laender' | LandCode
 
 /** A value outside the vocabulary. */
 export const ANDERER_WERT = 'andere'
@@ -86,7 +83,7 @@ function gpWert(gp: string): string | null {
  * The keys one fetch counts under, each once, sorted. Pure, so a test can
  * throw any filter values at it.
  */
-export function filterZaehlSchluessel(liste: FilterListe, f: Partial<ListRowsFilters>, vocab: FilterVokabular): string[] {
+export function filterZaehlSchluessel(liste: ListFeedListe, f: Partial<ListRowsFilters>, vocab: FilterVokabular): string[] {
   const art = liste === 'bund' ? 'bund' : 'laender'
   const keys = new Set<string>()
   const add = (param: string, wert: string) => keys.add(`${art}|${param}=${wert}`)
@@ -96,9 +93,12 @@ export function filterZaehlSchluessel(liste: FilterListe, f: Partial<ListRowsFil
   for (const s of f.stations ?? []) if (inSet(STATIONS, s)) add('station', s)
   if (inSet(NORM, f.norm)) add('norm', f.norm)
   if (inSet(BEGUTACHTUNG, f.begutachtung)) add('begutachtung', f.begutachtung)
-  // The kinds the reader ticked: one a Ministerium or a Klub set only implied is that value's, not a choice of its own.
+  /* The kinds the reader ticked, as `activeFilterChips` shows them: a kind
+   * that carries its value (a Ministerium, a Klub set) counts as that
+   * value, whether the address wrote the kind out or the value implied it. */
   const implied = new Set<string>(f.impliedKinds ?? [])
-  for (const k of f.weg ?? []) if (inSet(WEGE, k) && !implied.has(k)) add('wer', k)
+  const carriesValue = (k: string) => (k === 'ministerien' && !!f.ministry) || (k === 'klubs' && !!f.eingebracht)
+  for (const k of f.weg ?? []) if (inSet(WEGE, k) && !implied.has(k) && !carriesValue(k)) add('wer', k)
   if (inSet(NACHHER, f.nachher)) add('nachher', f.nachher)
   if (f.eu === 'umsetzung') add('eu', 'umsetzung')
   for (const t of f.thema ?? []) add('thema', t === TOPIC_NONE ? TOPIC_NONE : inSet(vocab.themen, t) ? t : ANDERER_WERT)
@@ -164,7 +164,7 @@ export function filterVokabularOf(data: Partial<ListRowsData>, kalender?: LandPe
  * answers: the settled filters (`listDataFor(...).filters`) and the
  * vocabulary of its answers (`filterVokabularOf(listData.data)`).
  */
-export function merkeFilter(event: H3Event, liste: FilterListe, filters: Partial<ListRowsFilters>, vocab: FilterVokabular): void {
+export function merkeFilter(event: H3Event, liste: ListFeedListe, filters: Partial<ListRowsFilters>, vocab: FilterVokabular): void {
   event.context.zaehlFilter = filterZaehlSchluessel(liste, filters, vocab)
 }
 

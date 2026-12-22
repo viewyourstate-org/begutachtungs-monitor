@@ -196,7 +196,7 @@ export interface ListFeedInput {
   level: StationLevel
   rows: readonly DraftListRow[]
   gaps: readonly ListGap[]
-  /** What the count line says failed, each a sentence (`draftCountFailedDe`). */
+  /** What the count line says failed, each a gap sentence with its lead word (`draftCountFailedDe`). */
   countFailed: readonly string[]
 }
 

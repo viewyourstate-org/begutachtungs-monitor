@@ -89,8 +89,15 @@ export function listFeedRunsToday(
  * The filters with the running span written as no span: the running
  * period and an end not before today say what no span says, and a feed
  * that names them would end at the next Periodenwechsel or the next day.
+ * The feed's address is written from this, and so is its title.
  */
-function withOpenSpan(liste: ListFeedListe, f: DraftFilterValues, currentGp: string, today: string, calendars: LandPeriodCalendars): DraftFilterValues {
+export function withOpenSpan<F extends DraftFilterValues>(
+  liste: ListFeedListe,
+  f: F,
+  currentGp: string,
+  today: string,
+  calendars: LandPeriodCalendars = LAND_PERIODS,
+): F {
   if (f.von) return f.bis && f.bis >= today ? { ...f, bis: '' } : f
   return listFeedRunsToday(liste, f, currentGp, today, calendars) ? { ...f, gp: '', landtag: '' } : f
 }

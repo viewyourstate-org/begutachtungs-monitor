@@ -15,7 +15,7 @@
  *   source answered and no row: a valid empty feed.
  */
 import type { H3Event } from 'h3'
-import { listFeedFilterLabelsDe, listFeedListPath, listFeedListeOf, listFeedNameDe, listFeedQuery, listFeedSourcesOf, queryStringOf, LIST_FEED_PARAM } from '#shared/utils/draftList/listFeed'
+import { listFeedFilterLabelsDe, listFeedListPath, listFeedListeOf, listFeedNameDe, listFeedQuery, listFeedSourcesOf, queryStringOf, withOpenSpan, LIST_FEED_PARAM } from '#shared/utils/draftList/listFeed'
 import { draftCountFailedDe } from '#shared/utils/draftList/countLine'
 import { listNotesOf } from '#shared/utils/draftList/listNotes'
 import { listFiltersOfQuery } from '#shared/utils/draftList/pageFilters'
@@ -36,11 +36,6 @@ function ministryNameOf(code: string, data: Awaited<ReturnType<typeof listDataFo
 
 /** The parameters of the source feeds, which a list's feed does not take. */
 const SOURCE_FEED_PARAMS = ['quelle', 'ressort', 'art'] as const
-
-function feedQueryWithoutListe(q: Record<string, string | string[]>): Record<string, string | string[]> {
-  const { [LIST_FEED_PARAM]: _liste, ...rest } = q
-  return rest
-}
 
 export async function listFeedResponse(event: H3Event): Promise<string> {
   const query = getQuery(event)
@@ -78,8 +73,10 @@ export async function listFeedResponse(event: H3Event): Promise<string> {
   const body = buildListRssFeed({
     siteUrl,
     name: listFeedNameDe(liste),
-    // The filters as the feed's own address names them: the running span unnamed.
-    labels: listFeedFilterLabelsDe(liste, listFiltersOfQuery(feedQueryWithoutListe(feedQuery), sources), undefined, ministryNameOf(settled.ministry, data)),
+    /* The filters the rows were read with (a write-back may have dropped
+     * one the address named), the running span unnamed as the address
+     * leaves it. */
+    labels: listFeedFilterLabelsDe(liste, withOpenSpan(liste, settled, currentGp, today), undefined, ministryNameOf(settled.ministry, data)),
     selfPath: `/feed.xml${queryStringOf(feedQuery)}`,
     listPath: listFeedListPath(liste, feedQuery),
     gp: list.selectedGp || currentGp,

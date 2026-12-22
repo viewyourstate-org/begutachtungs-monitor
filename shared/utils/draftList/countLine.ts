@@ -5,6 +5,7 @@
  */
 import type { AntragKind, LandCode, OpenVorlage, RisConsultationKind } from '../../types'
 import { countLabelDe } from '../format'
+import { gapDe } from '../gaps'
 import { type DraftCountInput, emptyTermOf, laenderFailedTerm, laenderPendingTerm, RIS_PENDING } from './notes'
 import { ALL_ARTS, type NormFilter } from './view'
 
@@ -20,15 +21,18 @@ const KIND_ORDER: readonly RisConsultationKind[] = ['gesetz', 'verordnung', 'unb
 
 /* The RIS half's failure, named by what it would have brought: the Bund's
  * Verordnungsentwürfe and the few law drafts that never reached
- * Parliament. By the norm: the only facet the RIS half's rows answer. */
+ * Parliament. By the norm: the only facet the RIS half's rows answer.
+ * Each failed part by its subject alone: the count line says it as a term
+ * („… sind gerade nicht abrufbar"), the feed as a gap sentence
+ * („Gerade nicht abrufbar: …."), both from these words. */
 const RIS_FAILED: Record<NormFilter, string> = {
-  '': 'die Verordnungs- und einzelne Gesetzesentwürfe des Bundes sind gerade nicht abrufbar',
-  gesetz: 'einzelne Gesetzesentwürfe des Bundes sind gerade nicht abrufbar',
-  verordnung: 'die Verordnungsentwürfe des Bundes sind gerade nicht abrufbar',
-  andere: 'die anderen Entwürfe des Bundes sind gerade nicht abrufbar',
-  // Under „Staatsverträge" the RIS half counts nothing; the sentence of
-  // „Alle Arten" stands in should it ever be asked.
-  staatsvertrag: 'die Verordnungs- und einzelne Gesetzesentwürfe des Bundes sind gerade nicht abrufbar',
+  '': 'die Verordnungs- und einzelne Gesetzesentwürfe des Bundes',
+  gesetz: 'einzelne Gesetzesentwürfe des Bundes',
+  verordnung: 'die Verordnungsentwürfe des Bundes',
+  andere: 'die anderen Entwürfe des Bundes',
+  // Under „Staatsverträge" the RIS half counts nothing; the words of
+  // „Alle Arten" stand in should they ever be asked.
+  staatsvertrag: 'die Verordnungs- und einzelne Gesetzesentwürfe des Bundes',
 }
 
 /* The laws without a draft on their way (14.11.2026): the same register,
@@ -43,18 +47,27 @@ function antraegeNounDe(kinds: readonly AntragKind[] | undefined): string {
 }
 /* The treaties of „Staatsverträge" (`/api/staatsvertraege`), likewise. */
 const TREATIES_PENDING = 'die Staatsverträge werden noch geladen'
-const TREATIES_FAILED = 'die Staatsverträge sind gerade nicht abrufbar'
+const TREATIES_FAILED = 'die Staatsverträge'
 /* The Landtag motions of a list of the Länder (`/api/laender/antraege`), their request failed as a whole. */
-const LAND_ANTRAEGE_FAILED = 'die Initiativanträge der Landtage sind gerade nicht abrufbar'
+const LAND_ANTRAEGE_FAILED = 'die Initiativanträge der Landtage'
 
 /* The open Regierungsvorlagen without a draft (14.11.2026): on their way in
  * the laws' register, failed in the RIS half's — the count line's place for a
  * source that could not be read. */
 const VORLAGEN_PENDING = 'die Regierungsvorlagen ohne Entwurf werden noch geladen'
-const VORLAGEN_FAILED = 'die Regierungsvorlagen ohne Entwurf sind gerade nicht abrufbar'
+const VORLAGEN_FAILED = 'die Regierungsvorlagen ohne Entwurf'
 /* Vorlagen whose own record did not answer (05.12.2026): the fetch came,
  * but whether their form is open is unknown for these. */
-const vorlagenUnreadTerm = (n: number) => `${countLabelDe(n, 'Vorlage', 'Vorlagen')} ${n === 1 ? 'ist' : 'sind'} gerade nicht abrufbar`
+const vorlagenUnread = (n: number): FailedPart => ({ subject: countLabelDe(n, 'Vorlage', 'Vorlagen'), one: n === 1 })
+
+/** A part of the list that failed: its subject, and whether it is one (the verb's number). */
+interface FailedPart {
+  subject: string
+  one?: boolean
+}
+
+/** A failed part as the count line's term: „die Staatsverträge sind gerade nicht abrufbar". */
+const failedTermOf = (p: FailedPart) => `${p.subject} ${p.one ? 'ist' : 'sind'} gerade nicht abrufbar`
 
 function sameLands(a: readonly LandCode[], b: readonly LandCode[]): boolean {
   return a.length === b.length && a.every((land) => b.includes(land))
@@ -80,7 +93,8 @@ function sameLands(a: readonly LandCode[], b: readonly LandCode[]): boolean {
  * there is nothing to say.
  */
 export function draftCountLineDe(c: DraftCountInput): { shown: string; pending: string } {
-  const { counted, failed, pending } = draftCountTerms(c)
+  const { counted, failedParts, pending } = draftCountParts(c)
+  const failed = failedParts.map(failedTermOf)
   // Each pending term a sentence of its own: the hidden line is heard, and „·" is no word.
   return { shown: countLineDe([...counted, ...failed], counted.length > 0), pending: pending.map((term) => `${term.charAt(0).toUpperCase()}${term.slice(1)}.`).join(' ') }
 }
@@ -91,8 +105,8 @@ function countLineDe(parts: readonly string[], counted: boolean): string {
   return counted ? label : label.charAt(0).toUpperCase() + label.slice(1)
 }
 
-/** The count line's terms in three groups: counted, failed, on their way. */
-export function draftCountTerms(c: DraftCountInput): { counted: string[]; failed: string[]; pending: string[] } {
+/** The count line's terms in three groups: counted, failed (by subject, `FailedPart`), on their way. */
+function draftCountParts(c: DraftCountInput): { counted: string[]; failedParts: FailedPart[]; pending: string[] } {
   const view = c.view ?? ALL_ARTS
   /* Under a station filter the RIS half does not count — neither as rows
    * nor as „gerade nicht abrufbar". Both would answer a question nobody
@@ -188,17 +202,17 @@ export function draftCountTerms(c: DraftCountInput): { counted: string[]; failed
   const failedPart = ris === 'failed' || c.vorlagen === 'failed' || c.antraege === 'failed' || c.treaties === 'failed' || c.landAntraege === 'failed'
   if (!parts.length && asked && !pending && !failedPart) parts.push(emptyTermOf(view))
   const counted = parts
-  const failed: string[] = []
+  const failed: FailedPart[] = []
   /* `failed` only reaches this line while another source is asked for too.
    * Where the RIS half carries the page alone, its failure is the page's
    * failure and the gate says so. The sum stands without it, and this term
    * says it is short. */
-  if (ris === 'failed') failed.push(RIS_FAILED[view.norm])
-  if (c.vorlagen === 'failed') failed.push(VORLAGEN_FAILED)
-  else if (Array.isArray(c.vorlagen) && c.vorlagenUnread) failed.push(vorlagenUnreadTerm(c.vorlagenUnread))
-  if (c.antraege === 'failed') failed.push(`${antraegeNounDe(c.antraegeKinds)} sind gerade nicht abrufbar`)
-  if (c.treaties === 'failed') failed.push(TREATIES_FAILED)
-  if (c.landAntraege === 'failed') failed.push(LAND_ANTRAEGE_FAILED)
+  if (ris === 'failed') failed.push({ subject: RIS_FAILED[view.norm] })
+  if (c.vorlagen === 'failed') failed.push({ subject: VORLAGEN_FAILED })
+  else if (Array.isArray(c.vorlagen) && c.vorlagenUnread) failed.push(vorlagenUnread(c.vorlagenUnread))
+  if (c.antraege === 'failed') failed.push({ subject: antraegeNounDe(c.antraegeKinds) })
+  if (c.treaties === 'failed') failed.push({ subject: TREATIES_FAILED })
+  if (c.landAntraege === 'failed') failed.push({ subject: LAND_ANTRAEGE_FAILED })
   const pendingTerms: string[] = []
   /* `pending` in the failure's register (12.11.2026): the counts are
    * those of the rows already in the list, and these terms say the sum is
@@ -215,14 +229,16 @@ export function draftCountTerms(c: DraftCountInput): { counted: string[]; failed
   if (landAntraegePending) pendingTerms.push(`${laenderFailedTerm(landAntraegePending, 'Initiativanträge')} werden noch geladen`)
   if (laenderPending) pendingTerms.push(laenderPendingTerm(laenderPending, together ? 'Entwürfe und Gesetze' : 'Entwürfe'))
   if (landLawsPending && !together) pendingTerms.push(laenderPendingTerm(landLawsPending, 'Gesetze'))
-  return { counted, failed, pending: pendingTerms }
+  return { counted, failedParts: failed, pending: pendingTerms }
 }
 
 /**
- * The parts of a list the count line says failed, each a sentence: the
- * filtered feed's description carries them as the page's line does
- * (22.12.2026).
+ * The parts of a list the count line says failed, each a gap sentence
+ * with its lead word, in the line's words: „Gerade nicht abrufbar: die
+ * Initiativanträge." The filtered feed's description carries them
+ * (22.12.2026); outside the line they stand alone, so they open as every
+ * gap sentence does (`docs/decisions/ui.md`).
  */
 export function draftCountFailedDe(c: DraftCountInput): string[] {
-  return draftCountTerms(c).failed.map((term) => `${term.charAt(0).toUpperCase()}${term.slice(1)}.`)
+  return draftCountParts(c).failedParts.map((p) => gapDe('unavailable', `${p.subject}.`))
 }

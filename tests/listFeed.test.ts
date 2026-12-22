@@ -173,7 +173,8 @@ describe('the channel', () => {
 
   it('says what the list cannot show in its description: the count line\'s failures and the gap sentences', async () => {
     const ris = channelOf((await feed({ liste: 'bund' }, oracleAnswers('risFailed'))).body, 'description')
-    expect(ris).toContain('Die Verordnungs- und einzelne Gesetzesentwürfe des Bundes sind gerade nicht abrufbar.')
+    expect(ris).toContain('Gerade nicht abrufbar: die Verordnungs- und einzelne Gesetzesentwürfe des Bundes.')
+    expect(ris).not.toContain('sind gerade nicht abrufbar')
     const laws = channelOf((await feed({ liste: 'sbg', begutachtung: 'ohne' }, oracleAnswers('lawsFailed'))).body, 'description')
     expect(laws).toContain('„Ohne Entwurf“: gerade nicht abrufbar; die Liste ist deshalb nicht danach gefiltert.')
     const notes = channelOf((await feed({ liste: 'laender' })).body, 'description')
@@ -190,6 +191,12 @@ describe('the channel', () => {
   it('names a chosen ministry by its name in the title, as the old ministry feed did', async () => {
     const { body } = await feed({ liste: 'bund', wer: 'ministerien', ministry: 'BMJ' })
     expect(channelOf(body, 'title')).toBe('Begutachtungs-Monitor – Entwürfe des Bundes – Bundesministerium für Justiz')
+  })
+
+  it('names the filters the rows were read with, not one the list dropped', async () => {
+    // „Ohne Entwurf" drops the ministry (the write-back); the title must not name what the rows are not narrowed to.
+    const { body } = await feed({ liste: 'bund', begutachtung: 'ohne', ministry: 'BMJ' })
+    expect(channelOf(body, 'title')).toBe('Begutachtungs-Monitor – Entwürfe des Bundes – Ohne Entwurf')
   })
 
   it('is a valid empty feed where every source answered and no row stands', async () => {
@@ -212,6 +219,11 @@ describe('the channel', () => {
     expect(keys).toContain('laender|begutachtung=ohne')
     expect(keys).toContain('laender|q=gesetzt')
     expect(keys.join(' ')).not.toContain('Jagd')
+  })
+
+  it('counts a ministry the address names beside its kind under the ministry alone', async () => {
+    const { event: e } = await feed({ liste: 'bund', wer: 'ministerien', ministry: 'BMJ' })
+    expect(e.context?.zaehlFilter).toEqual(['bund|ministry=BMJ'])
   })
 
   it('counts no filter value where the list answered 503', async () => {
