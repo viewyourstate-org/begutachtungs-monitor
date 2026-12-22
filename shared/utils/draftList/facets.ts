@@ -7,7 +7,7 @@
  * Pure and shared, so the server's feed reads a list as the page does
  * (`app/composables/useDraftList.ts`).
  */
-import type { AntragKind, AntragRow, AntragState, BegutSearchEntry, DraftChain, DraftsResponse, DraftStation, DraftStatus, DraftSummary, FederalLaw, FederalLawsGap, FederalLawsOfPeriod, LandLawSource, OpenVorlage, RisConsultation, RisConsultationKind, RisConsultationsResponse, TreatyState } from '../../types'
+import type { AntragRow, AntragState, BegutSearchEntry, DraftChain, DraftsResponse, DraftStation, DraftStatus, DraftSummary, FederalLaw, FederalLawsGap, FederalLawsOfPeriod, LandLawSource, OpenVorlage, RisConsultation, RisConsultationKind, RisConsultationsResponse, TreatyState } from '../../types'
 import type { AfterMovingFilter } from '../antragAfterMoving'
 import { antragKindOfLaw, antragRowKey, type DraftListRow } from '../draftOrder'
 import { draftMinistryCodes, type StationLevel } from '../draftStations'
