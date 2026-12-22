@@ -123,7 +123,7 @@ describe('listFeedUrlOf', () => {
 })
 
 describe('feedFiltersBeyondCalendar', () => {
-  const listOffer = (query: Record<string, string>, sources = BUND) =>
+  const listOffer = (query: Record<string, string>, sources: Parameters<typeof listFeedOfferOf>[1] = BUND) =>
     listFeedOfferOf(listFiltersOfQuery(query, sources), sources, TODAY)
 
   it('is false without a filter, and on every Land\'s whole list', () => {

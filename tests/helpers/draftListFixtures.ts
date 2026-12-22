@@ -403,6 +403,7 @@ function antraegeAnswer(query: Record<string, unknown>, state: DataState): Antra
     coversFrom: '2024-10-24',
     statementCounts: state === 'degraded' ? 'failed' : 'ok',
     afterMovingMeasured: '2026-12-18',
+    committeeMotionsUnread: false,
   }
 }
 
