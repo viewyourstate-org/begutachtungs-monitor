@@ -110,9 +110,21 @@ export function withImpliedKinds(v: ArtView, values: { ministry: string; eingebr
  * names itself (`wer=`, an old `art=`) stays.
  */
 export function kindsWithoutBundValues(weg: readonly RouteFilter[], query: Record<string, unknown>): RouteFilter[] {
+  const implied = kindsOnlyImplied(query)
+  return weg.filter((k) => !implied.includes(k))
+}
+
+/**
+ * The kinds an address ticks only through a value (`withImpliedKinds`):
+ * „Ministerien" for `ministry=`, „Klubs" for `eingebracht=`, each where the
+ * address does not name the kind itself (`wer=`, an old `art=`). A filter
+ * that drops the value drops such a kind with it (`kindsWithoutBundValues`,
+ * `coherentFilters`); a named kind stays.
+ */
+export function kindsOnlyImplied(query: Record<string, unknown>): RouteFilter[] {
   const named = viewOfQuery(query)
   const implied = withImpliedKinds(named, { ministry: firstQueryValue(query.ministry) ?? '', eingebracht: parseMoverFilter(query[MOVERS_PARAM]) })
-  return weg.filter((k) => named.weg.includes(k) || !implied.weg.includes(k))
+  return implied.weg.filter((k) => !named.weg.includes(k))
 }
 
 /* The old select's options (until 18.12.2026), by the pair `art` +

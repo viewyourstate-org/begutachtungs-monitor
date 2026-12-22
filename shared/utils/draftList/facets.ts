@@ -670,9 +670,16 @@ export function isWithoutDraft(begutachtung: BegutachtungFilter): boolean {
  * open Vorlagen without a draft carry one, and the laws without a draft
  * that stand under none step back with their „Nicht im Monitor" sentence
  * (`TOPIC_SCOPE_DE`), as everywhere else.
+ *
+ * With the Ministerium goes the kind „Ministerien" where only it ticked the
+ * kind (`impliedKinds`, 22.12.2026): `?begutachtung=ohne&ministry=BMF` is
+ * „Ohne Entwurf", not „Ohne Entwurf" narrowed to „Ministerien" without a
+ * word. A kind the address names (`wer=ministerien`) stays.
  */
-export function coherentFilters<T extends { ministry: string }>(f: T, applies: boolean): T {
-  return { ...f, ministry: applies ? '' : f.ministry }
+export function coherentFilters<T extends { ministry: string; weg?: RouteFilter[]; impliedKinds?: readonly RouteFilter[] }>(f: T, applies: boolean): T {
+  if (!applies || !f.ministry) return f
+  const weg = f.weg && f.impliedKinds?.includes('ministerien') ? f.weg.filter((k) => k !== 'ministerien') : f.weg
+  return { ...f, ministry: '', ...(weg ? { weg } : {}) }
 }
 
 /** The instrument kind the draft halves are asked for (`/api/ris-drafts?art=`),

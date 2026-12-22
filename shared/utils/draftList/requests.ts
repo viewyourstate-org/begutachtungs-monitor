@@ -23,13 +23,23 @@ import { appliedViewOf, coherentFilters, draftKindArt, type FacetSources, facetR
 import { type DraftFilterValues, draftApiQuery } from './filters'
 import { landAntraegeWanted } from './landAntraege'
 import { TOPIC_DE } from './topics'
-import { type ArtView, coherentView, isLawNorm } from './view'
+import { type ArtView, coherentView, isLawNorm, type RouteFilter } from './view'
 
 /** The filter values the requests depend on, as the page holds them. */
 export type ListRequestFilters = Pick<
   DraftFilterValues,
   'status' | 'stations' | 'gp' | 'landtag' | 'von' | 'bis' | 'ministry' | 'eu' | 'norm' | 'begutachtung' | 'weg' | 'thema'
->
+> & {
+  /**
+   * The kinds of `weg` the address ticked only through a value
+   * (`kindsOnlyImplied` over the address, 22.12.2026): where „Ohne
+   * Entwurf" drops the Ministerium, „Ministerien" goes with it if it is
+   * among them (`coherentFilters`). Not part of the parsed filters: the
+   * write-back names the kind, so only the address a list arrived with
+   * tells it; the page keeps it from there (`useDraftFilters`).
+   */
+  impliedKinds?: readonly RouteFilter[]
+}
 
 /** Where a list's rows come from: fixed by its page (`DraftListView`). */
 export interface ListSources {
@@ -41,10 +51,10 @@ export interface ListSources {
  * The one decision that waits for an answer. „Ohne Entwurf" (or „Ohne
  * zugeordneten Entwurf") APPLIES only once the laws' answer says it can
  * (`appliedViewOf` with the answers), and while it applies no Ministerium
- * stands (`coherentFilters`). On the page a watch drops the Ministerium
- * from the state when that answer arrives, so the RIS half is first asked
- * with it and then without; the page passes nothing here, its state already
- * says it. A caller that holds the final answers passes `true` and gets the
+ * stands, nor the kind „Ministerien" it only implied (`coherentFilters`).
+ * On the page a watch drops both from the state when that answer arrives,
+ * so the RIS half is first asked with the Ministerium and then without; the
+ * page passes nothing here, its state already says it. A caller that holds the final answers passes `true` and gets the
  * requests the page settles on.
  */
 export interface ListRequestAnswers {

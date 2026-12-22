@@ -50,6 +50,7 @@ export function useListRequests(filters: DraftFilters, sources: { bund: Ref<bool
     begutachtung: filters.begutachtung.value,
     weg: filters.weg.value,
     thema: filters.thema.value,
+    impliedKinds: filters.impliedKinds.value,
   }, { bund: sources.bund.value, laender: sources.laender.value }))
 
   const request = <K extends keyof ListRequestSet>(name: K) => ({

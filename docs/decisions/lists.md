@@ -665,7 +665,15 @@ filters and spans, the homepage and the site search. What an entry holds, and th
   address, „Landesregierung" without a word why, and the list lost its
   motions and the laws no Vorlage carried (8 of the oracle's 19 rows). A
   kind the address names itself, by `wer=` or an old `art=`, stays. The
-  old `art=` links map to one kind each (`viewOfOldAddress`).
+  same where „Ohne Entwurf" drops the Ministerium on the Bund's list
+  (`coherentFilters`, 22.12.2026): „Ministerien" goes with it where only
+  the Ministerium ticked it, so `/bund/entwuerfe?begutachtung=ohne&ministry=BMF`
+  holds the oracle's 13 rows under „Ohne Entwurf", not 2. That drop waits
+  for the laws' answer, which comes after the write-back has named the
+  kind in the address, so which kinds a value only implied is read from
+  the address the list arrived with (`kindsOnlyImplied`, `impliedKinds`),
+  and `listRequestsOf` takes it as an input. The old `art=` links map to
+  one kind each (`viewOfOldAddress`).
   The button stands where more than one kind can hold a row; under a norm
   that is no law none, and the ministries' select stands alone where its
   values apply (not among the treaties). No Ministerium under „Ohne

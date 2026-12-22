@@ -25,6 +25,7 @@ import {
   draftCountLineDe,
   draftFiltersFromQuery,
   kindsWithoutBundValues,
+  kindsOnlyImplied,
   draftKindArt,
   draftUrlQuery,
   facetControlsFor,
@@ -1246,6 +1247,18 @@ describe('the Ministerium under „Ohne Entwurf" (10.11.2026)', () => {
   it('keeps the topic, which the Vorlagen without a draft carry (15.12.2026; dropped from 03.12.)', () => {
     expect(coherentFilters({ ministry: 'BMF', thema: ['Bildung', 'ohne'] }, true)).toEqual({ ministry: '', thema: ['Bildung', 'ohne'] })
     expect(coherentFilters(f, true)).not.toHaveProperty('thema')
+  })
+  it('takes the kind „Ministerien" with it where only the Ministerium ticked it, never a named one (22.12.2026)', () => {
+    const parsed = (query: Record<string, string | string[]>) => ({ ...draftFiltersFromQuery(query), impliedKinds: kindsOnlyImplied(query) })
+    const settled = (query: Record<string, string | string[]>) => coherentFilters(parsed(query), true)
+    // `/bund/entwuerfe?begutachtung=ohne&ministry=BMF` is „Ohne Entwurf", not narrowed to „Ministerien".
+    expect(settled({ begutachtung: 'ohne', ministry: 'BMF' })).toMatchObject({ ministry: '', weg: [] })
+    expect(settled({ begutachtung: 'ohne', wer: 'klubs', ministry: 'BMF' })).toMatchObject({ ministry: '', weg: ['klubs'] })
+    // A kind the address names stays.
+    expect(settled({ begutachtung: 'ohne', wer: 'ministerien', ministry: 'BMF' })).toMatchObject({ ministry: '', weg: ['ministerien'] })
+    // Where it does not apply, or no Ministerium is set, nothing moves.
+    expect(coherentFilters(parsed({ begutachtung: 'ohne', ministry: 'BMF' }), false)).toMatchObject({ ministry: 'BMF', weg: ['ministerien'] })
+    expect(coherentFilters({ ministry: '', weg: ['ministerien' as const], impliedKinds: ['ministerien' as const] }, true).weg).toEqual(['ministerien'])
   })
 })
 

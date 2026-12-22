@@ -23,6 +23,7 @@ import {
   coherentMovers,
   draftApiQuery,
   draftFiltersFromQuery,
+  kindsOnlyImplied,
   draftUrlQuery,
   isLawNorm,
   sameDraftFilters,
@@ -76,6 +77,13 @@ export interface DraftFilters {
   begutachtung: Ref<BegutachtungFilter>
   /** The kinds of „Eingebracht von" ticked (`?wer=` repeated, 18.12.2026), in `ROUTES`' order. */
   weg: Ref<RouteFilter[]>
+  /**
+   * The kinds of `weg` the arrival's address ticked only through a value
+   * (`kindsOnlyImplied`, 22.12.2026): read from the address the page
+   * arrived with, since the write-back names the kind. A kind leaves it once
+   * it leaves `weg`; dropping the value drops such a kind (`coherentFilters`).
+   */
+  impliedKinds: Ref<RouteFilter[]>
   /** `?thema=A&thema=B` (03.12.2026, several): labels and `ohne`, in the menu's order; empty for none — filtered on the page, never sent (`DraftFilterValues.thema`). */
   thema: Ref<string[]>
   /** The Klub set (`?eingebracht=`, 17.12.2026), the value of the kind „Klubs": filtered on the page, never sent (`coherentMovers`). */
@@ -150,6 +158,10 @@ export function useDraftFilters(sources: {
   const eu = ref<EuFilter>(initial.eu)
   const begutachtung = ref<BegutachtungFilter>(initial.begutachtung)
   const weg = ref<RouteFilter[]>(initial.weg)
+  const impliedKinds = ref<RouteFilter[]>(kindsOnlyImplied(route.query))
+  watch(weg, (w) => {
+    if (impliedKinds.value.some((k) => !w.includes(k))) impliedKinds.value = impliedKinds.value.filter((k) => w.includes(k))
+  })
   const thema = ref<string[]>(initial.thema)
   const eingebracht = ref<string>(initial.eingebracht)
   const nachher = ref<AfterMovingFilter>(initial.nachher)
@@ -293,6 +305,7 @@ export function useDraftFilters(sources: {
     statusFilter.value = next.status
     norm.value = next.norm
     weg.value = next.weg
+    impliedKinds.value = kindsOnlyImplied(routeQuery)
     gp.value = next.gp
     landtag.value = next.landtag
     von.value = next.von
@@ -315,6 +328,7 @@ export function useDraftFilters(sources: {
     statusFilter,
     norm,
     weg,
+    impliedKinds,
     gp,
     landtag,
     von,

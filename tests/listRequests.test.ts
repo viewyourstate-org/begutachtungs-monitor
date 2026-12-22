@@ -5,7 +5,7 @@
  * records every request the list makes.
  */
 import { describe, expect, it } from 'vitest'
-import { draftFiltersFromQuery } from '../shared/utils/draftList/filters'
+import { draftFiltersFromQuery, kindsOnlyImplied } from '../shared/utils/draftList/filters'
 import { appliedSpanOf, landUnavailableOf, listRequestsOf, listSpanOf } from '../shared/utils/draftList/requests'
 import { TOPIC_DE } from '../shared/utils/draftList/topics'
 import { coherentSpan, customSpanOf, periodViewFor } from '../shared/utils/periodCalendar'
@@ -64,6 +64,21 @@ describe('listRequestsOf — the Bund', () => {
     expect(listRequestsOf(f, BUND).ris.query.ministry).toBe('BMF')
     expect(listRequestsOf(f, BUND, { withoutDraftApplies: true }).ris.query.ministry).toBeUndefined()
     expect(listRequestsOf(f, BUND, { withoutDraftApplies: true }).basis.apiQuery.ministry).toBeUndefined()
+  })
+
+  it('drops the kind „Ministerien" the Ministerium only implied with it, as the page settles (22.12.2026)', () => {
+    const withImplied = (query: Record<string, string | string[]>) => ({ ...filtersOf(query), impliedKinds: kindsOnlyImplied(query) })
+    const implied = withImplied({ begutachtung: 'ohne', ministry: 'BMF' })
+    expect(listRequestsOf(implied, BUND).basis.chosenView.weg).toEqual(['ministerien'])
+    expect(listRequestsOf(implied, BUND, { withoutDraftApplies: true }).basis.chosenView.weg).toEqual([])
+    // The page's state once its watch dropped both asks the same.
+    const page = { ...implied, ministry: '', weg: [], impliedKinds: [] }
+    expect(listRequestsOf(page, BUND)).toEqual(listRequestsOf(implied, BUND, { withoutDraftApplies: true }))
+    // Without the address's word on which kinds are implied, nothing beyond the Ministerium moves.
+    expect(listRequestsOf(filtersOf({ begutachtung: 'ohne', ministry: 'BMF' }), BUND, { withoutDraftApplies: true }).basis.chosenView.weg).toEqual(['ministerien'])
+    // A kind the address names stays.
+    const named = withImplied({ begutachtung: 'ohne', wer: 'ministerien', ministry: 'BMF' })
+    expect(listRequestsOf(named, BUND, { withoutDraftApplies: true }).basis.chosenView.weg).toEqual(['ministerien'])
   })
 
   it('asks for the treaties under „Staatsverträge", and both draft halves without `art`', () => {

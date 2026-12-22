@@ -14304,37 +14304,43 @@
    "(dropped) /api/ris-drafts {\"ministry\":\"BMF\",\"status\":\"all\"}"
   ],
   "rows": [
+   "vorlage:rv-850 d.B.",
+   "antrag:antrag-XXVIII-1301",
    "vorlage:rv-830 d.B.",
-   "law:law-BGBl. I Nr. 100/2026"
+   "law:law-BGBl. I Nr. 103/2026",
+   "antrag:antrag-XXVIII-1300",
+   "law:law-BGBl. I Nr. 102/2026",
+   "vorlage:rv-31/BR",
+   "antrag:antrag-XXVIII-1305",
+   "antrag:antrag-XXVIII-1200 +law",
+   "law:law-BGBl. I Nr. 100/2026",
+   "antrag:antrag-XXVIII-1303",
+   "antrag:antrag-XXVIII-1302",
+   "antrag:antrag-XXVIII-1304"
   ],
   "said": {
-   "withoutDraftGap": "Nicht im Monitor: Regierungsvorlagen des Bundes ohne Entwurf, die weder für Stellungnahmen offen noch kundgemacht sind.",
-   "countLabel": "1 Regierungsvorlage ohne Begutachtung · 1 Gesetz ohne Begutachtung",
-   "countSummary": "2 Einträge",
+   "countLabel": "1 Regierungsvorlage ohne Begutachtung · 1 Ausschussantrag mit Ausschussbegutachtung · 3 Gesetze ohne Begutachtung · 1 Gesetz mit Ausschussbegutachtung · 6 Initiativanträge",
    "visibleKinds": {
     "drafts": 0,
-    "motions": 0,
+    "motions": 9,
     "vorlagen": 1,
     "treaties": 0,
-    "laws": 1
+    "laws": 3
    },
    "gateStatus": "success",
+   "afterMovingAsOf": "2026-12-18",
    "bundGpInView": "XXVIII",
    "selectedGp": "XXVIII",
    "othersInView": true,
    "chosenView": {
     "norm": "",
     "begutachtung": "ohne",
-    "weg": [
-     "ministerien"
-    ]
+    "weg": []
    },
    "appliedView": {
     "norm": "",
     "begutachtung": "ohne",
-    "weg": [
-     "ministerien"
-    ]
+    "weg": []
    },
    "standing": {
     "level": "bund",
@@ -14345,16 +14351,16 @@
      "ausschuesse"
     ],
     "movers": true,
-    "afterMoving": false
+    "afterMoving": true
    }
   },
   "writeBack": {
    "filters": {
-    "ministry": ""
+    "ministry": "",
+    "weg": []
    },
    "address": {
-    "begutachtung": "ohne",
-    "wer": "ministerien"
+    "begutachtung": "ohne"
    }
   }
  },

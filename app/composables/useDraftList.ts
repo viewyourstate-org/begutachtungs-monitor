@@ -121,7 +121,7 @@ export function useDraftList(filters: DraftFilters, sources: {
   laender: Ref<LandCode[]>
 }) {
   const { bund, laender: chosenLaender } = sources
-  const { statusFilter, periodView, span, customSpan, laenderSpan, ministry, qDebounced, sort, reversed, stations, eu, begutachtung, weg, thema, eingebracht, nachher, urlQueryWith } = filters
+  const { statusFilter, periodView, span, customSpan, laenderSpan, ministry, qDebounced, sort, reversed, stations, eu, begutachtung, weg, impliedKinds, thema, eingebracht, nachher, urlQueryWith } = filters
 
   /**
    * A span of the reader's own (`?von=&bis=`, 18.11.2026) cuts every row set
@@ -793,9 +793,12 @@ export function useDraftList(filters: DraftFilters, sources: {
 
   /* While „Ohne Entwurf" applies, no Ministerium (`coherentFilters`): one
    * chosen before, or carried by a link, is dropped — from the state, and so
-   * from the URL. */
+   * from the URL —, and with it the kind „Ministerien" where only it ticked
+   * the kind (`impliedKinds`, 22.12.2026). */
   watch([ohneApplied, ministry], ([applies]) => {
-    ministry.value = coherentFilters({ ministry: ministry.value }, applies).ministry
+    const kept = coherentFilters({ ministry: ministry.value, weg: weg.value, impliedKinds: impliedKinds.value }, applies)
+    if (kept.weg.length !== weg.value.length) weg.value = kept.weg
+    ministry.value = kept.ministry
   }, { immediate: true })
   /* A Ministerium is the value of „Ministerien" (18.12.2026): unticking the
    * kind where it stands drops it, from the state and the address. */
