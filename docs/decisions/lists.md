@@ -755,8 +755,8 @@ filters and spans, the homepage and the site search. What an entry holds, and th
   The route's reasons follow the value of „Entwurf" that applies: under
   „Mit Entwurf" a chip filters Ministerialentwürfe by their route, so the
   Initiativantrag carries the route table's periods, the Ausschussantrag
-  the running period, both the chains and the live match („wird gerade
-  eingelesen" while `routesCheckedThrough` names a day), and the
+  the running period, both the chains and the live match („gerade nicht
+  abrufbar" while `routesCheckedThrough` names a day), and the
   Regierungsvorlage the chains alone. On a list of the Länder a Land's law
   carries its route only as RIS states it, which Salzburg and Oberösterreich
   (to 2024) link, Burgenland and Vorarlberg number, Wien gives for an
@@ -772,7 +772,10 @@ filters and spans, the homepage and the site search. What an entry holds, and th
   after the page's last retry is said as „gerade nicht abrufbar", in the
   note and in the option (`settledGap`, 22.12.2026): nothing comes without
   a reload, and the note promised „gleich verfügbar" beside a list that
-  said the laws were not to be had. A Land's law whose „ohne Begutachtung"
+  said the laws were not to be had. The same for the routes under „Mit
+  Entwurf" while the live match runs (`routeRowsReason`, 22.12.2026): the
+  list does not ask the drafts again for it, so „Klubs" and „Ausschüsse"
+  say „gerade nicht abrufbar", and no longer „wird gerade eingelesen". A Land's law whose „ohne Begutachtung"
   could not be read is counted per Land in one „Gerade nicht abrufbar"
   sentence
   (`ohneUnreadCounts`). Under „Mit Entwurf" and the norms that are no law

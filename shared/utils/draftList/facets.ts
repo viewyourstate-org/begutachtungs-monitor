@@ -447,10 +447,12 @@ export interface FacetAnswers {
 
 /* The two motion routes of a draft: rows that came without the chain that
  * names the route, or chains built before the live match finished — then a
- * row may lack its route for a while (04.12.2026), never an empty list. */
+ * row may lack its route for a while (04.12.2026), never an empty list.
+ * Both said „gerade nicht abrufbar" (22.12.2026): the list does not ask the
+ * drafts again while the match runs, so „wird gerade eingelesen – gleich
+ * verfügbar" promised what only a reload brings (`settledGap`'s rule). */
 function routeRowsReason(a: FacetAnswers, gapText: GapText): string | null {
-  if (a.chainsMissing) return gapText('unread')
-  return a.routesUnfinished ? gapText('pending') : null
+  return a.chainsMissing || a.routesUnfinished ? gapText('unread') : null
 }
 
 /* The Initiativantrag under „Mit Entwurf": a period the route table does not cover, else as both. */

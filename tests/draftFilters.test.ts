@@ -1080,9 +1080,13 @@ describe('„Art", „Entwurf" and the route (18.12.2026)', () => {
       expect(reasons(bundOnly, { gp: 'XXVIII', currentGp: 'XXVIII' }, 'mit').weg.ausschuesse).toBeNull()
       expect(reasons(bundOnly, { gp: 'XXVII', currentGp: 'XXVIII' }, 'mit').weg.ausschuesse).toBe(COMMITTEE_ROUTE_UNAVAILABLE)
       const unfinished = { gp: 'XXVIII', currentGp: 'XXVIII', routesUnfinished: true }
-      expect(reasons(bundOnly, unfinished, 'mit').weg.ausschuesse).toBe('Die Daten werden gerade eingelesen – gleich verfügbar')
-      expect(reasons(bundOnly, unfinished, 'mit').weg.klubs).toBe('Die Daten werden gerade eingelesen – gleich verfügbar')
-      expect(facetOptionReasonsFor(bundOnly, unfinished, 'mit').weg.ausschuesse).toBe('wird gerade eingelesen')
+      // The match still running: the list does not ask again, so no promise (22.12.2026).
+      expect(reasons(bundOnly, unfinished, 'mit').weg.ausschuesse).toBe(GAP_LEAD_DE.unavailable)
+      expect(reasons(bundOnly, unfinished, 'mit').weg.klubs).toBe(GAP_LEAD_DE.unavailable)
+      expect(facetOptionReasonsFor(bundOnly, unfinished, 'mit').weg.ausschuesse).toBe('gerade nicht abrufbar')
+      expect(facetOptionReasonsFor(bundOnly, unfinished, 'mit').weg.klubs).toBe('gerade nicht abrufbar')
+      expect(appliedViewOf({ norm: '', begutachtung: 'mit', weg: ['klubs'] }, (b) => reasons(bundOnly, unfinished, b)).notes)
+        .toEqual(['„Klubs“: gerade nicht abrufbar; die Liste ist deshalb nicht danach gefiltert.'])
       // „Ministerien" holds every draft, whatever its route: no reason (18.12.2026).
       expect(reasons(bundOnly, unfinished, 'mit').weg.ministerien).toBeUndefined()
       expect(reasons(bundOnly, { chainsMissing: true }, 'mit').weg.ministerien).toBeUndefined()
