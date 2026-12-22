@@ -40,6 +40,13 @@ export interface Tagesstand {
    */
   abonnenten: Record<string, number[]>
   /**
+   * The fetches of a filtered list's feed again, once per filter value they
+   * carried (`filterZaehlSchluessel`, 22.12.2026): a fetch with three values
+   * counts under three keys, so the map does not add up to the fetches.
+   * Null in a day file written before.
+   */
+  filter: Record<string, Zaehler> | null
+  /**
    * The `bots` requests again, by the kind of program its user agent claims
    * (`programmArt`, 15.12.2026): a key of `shared/utils/programme.ts`. Null
    * in a day file written before: those days hold the program total alone.
@@ -68,7 +75,7 @@ export function istTag(tag: string): boolean {
 }
 
 export function leererTag(tag: string): Tagesstand {
-  return { tag, seiten: {}, laender: {}, abos: {}, abonnenten: {}, programme: {}, herkunft: {}, stand: null }
+  return { tag, seiten: {}, laender: {}, abos: {}, abonnenten: {}, filter: {}, programme: {}, herkunft: {}, stand: null }
 }
 
 export interface Erfassung extends Treffer {
@@ -80,6 +87,8 @@ export interface Erfassung extends Treffer {
   abo?: string | null
   /** What a feed service stated about its subscribers, or null; read only with `abo`. */
   abonnenten?: AbonnentenLautDienst | null
+  /** The filter values of a filtered list's feed (`filterZaehlSchluessel`), or null. */
+  filter?: readonly string[] | null
 }
 
 /**
@@ -128,6 +137,11 @@ export function erfasse(stand: Tagesstand, e: Erfassung): void {
     add(stand.abos, e.abo, z)
     if (e.abonnenten) addAbonnenten(stand.abonnenten, `${e.abo}@${e.abonnenten.dienst}`, [e.abonnenten.anzahl])
   }
+  // No cap: the route names the keys from closed sets (`filter.ts`).
+  if (e.filter?.length) {
+    stand.filter ??= {}
+    for (const key of new Set(e.filter)) add(stand.filter, key, z)
+  }
   // No cap either: the keys come from the closed lists of `shared/utils/programme.ts`.
   if (e.programm) {
     stand.programme ??= {}
@@ -154,6 +168,13 @@ export function verbinde(a: Tagesstand, b: Tagesstand): Tagesstand {
     const abos: Record<string, Zaehler> = {}
     for (const src of [a.abos, b.abos]) for (const [k, z] of Object.entries(src ?? {})) add(abos, k, z)
     out.abos = abos
+  }
+  // The same for the split by filter value.
+  if (a.filter === null && b.filter === null) out.filter = null
+  else {
+    const filter: Record<string, Zaehler> = {}
+    for (const src of [a.filter, b.filter]) for (const [k, z] of Object.entries(src ?? {})) add(filter, k, z)
+    out.filter = filter
   }
   // The same for the split by program.
   if (a.programme === null && b.programme === null) out.programme = null
@@ -238,11 +259,14 @@ export function lies(text: string): Tagesstand | null {
   if (!seiten || !laender || (!nichtAufgeteilt && !abos)) return null
   const abonnenten = angabenMap(r.abonnenten)
   if (!abonnenten) return null
+  const filterNichtAufgeteilt = r.filter === undefined || r.filter === null
+  const filter = filterNichtAufgeteilt ? null : zaehlerMap(r.filter)
+  if (!filterNichtAufgeteilt && !filter) return null
   const herkunft = zahlMap(r.herkunft)
   if (!herkunft) return null
   const programmeNichtAufgeteilt = r.programme === undefined || r.programme === null
   const programme = programmeNichtAufgeteilt ? null : zahlMap(r.programme)
   if (!programmeNichtAufgeteilt && !programme) return null
   const stand = typeof r.stand === 'string' ? r.stand : null
-  return { tag: r.tag, seiten, laender, abos, abonnenten, programme, herkunft, stand }
+  return { tag: r.tag, seiten, laender, abos, abonnenten, filter, programme, herkunft, stand }
 }

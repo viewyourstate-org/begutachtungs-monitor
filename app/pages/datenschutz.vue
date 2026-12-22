@@ -143,7 +143,11 @@ const siteFeedback = isSiteFeedbackOn(useRuntimeConfig().public.siteFeedback)
         ohne Pfad, also etwa <code>www.parlament.gv.at</code>, nicht die
         Unterseite. Abrufe des RSS-Feeds und des Fristen-Kalenders zählt er
         zusätzlich je Quelle, die das Abonnement verfolgt – etwa den Bund, ein
-        Ministerium oder ein Land. Gespeichert werden dabei keine IP-Adresse, kein Cookie,
+        Ministerium oder ein Land. Bei Feeds einer gefilterten Liste zählt er
+        außerdem, wie oft jeder gewählte Filterwert abgerufen wurde – etwa
+        „Stellungnahme möglich“ oder ein Thema –, nie die Zusammenstellung
+        eines Abrufs; von einem Suchbegriff nur, dass einer gesetzt war, nie
+        seine Wörter. Gespeichert werden dabei keine IP-Adresse, kein Cookie,
         keine Gerätemerkmale und keine Kennung, und zu keinem Aufruf ein
         Zeitpunkt genauer als der Tag. Zu jedem Tag steht nur, wann seine
         Zahlen zuletzt geschrieben wurden. Einzelne Besuche lassen sich aus

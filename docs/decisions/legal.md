@@ -326,6 +326,22 @@ an entry holds, and the other areas: `docs/decisions.md`.
   median takes one of them. Rejected: reading a subscriber count from the
   fetches themselves (distinct addresses or apps), which needs exactly the
   per-request identity the count refuses.
+- **A filtered list's feed is counted per filter value too** (22.12.2026,
+  maintainer; `server/utils/zaehlung/filter.ts`). The route names the keys
+  after it has read the list, from the filters the list settled on: one
+  key per set value, `<liste>|<param>=<wert>`, each counted once per
+  fetch, never the combination of a fetch, which would multiply the keys
+  and could single out one subscription. The Länder's lists fold into
+  `laender`. Every value comes from a closed set: the parsers' values;
+  a topic label, a ministry's code (the `?ressort=` rule) or a Klub set
+  only where the list's answers name it, else `andere`; a period the
+  calendars hold; a span of the reader's own only as `zeitraum=eigen`;
+  the search term only as `q=gesetzt`, never its words. The Klub sets are
+  stored per set and shown on `/zugriffe` only as one row, „Klubs
+  gewählt": a row per set would be a figure per Klub without an official
+  yardstick (`framing.md`). `/zugriffe` says the figures are fetches, not
+  people, and `/datenschutz#zaehlung` says what is kept. Rejected: counting
+  the combinations, and keeping the search term's words.
 - **Program requests are counted by kind of program too** (15.12.2026,
   maintainer; `programmArt` in `server/utils/zaehlung/bots.ts`, the lists
   in `shared/utils/programme.ts`). The user agent is matched against fixed

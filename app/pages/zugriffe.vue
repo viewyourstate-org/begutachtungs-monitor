@@ -21,15 +21,21 @@
  * `HERKUNFT_MINDESTENS` visits, now summed over the longer window; kept
  * at five on purpose, to be raised once a private page shows up.
  */
-import type { ZugriffeAbo, ZugriffePayload } from '#shared/types'
+import type { ZugriffeAbo, ZugriffeFilter, ZugriffePayload } from '#shared/types'
 import { ANLIEGEN_SECTION_DE } from '#shared/utils/anliegen'
 import { gapDe } from '#shared/utils/gaps'
 import { LAND_NAME } from '#shared/utils/laender'
 import { listFeedListeOf, listFeedNameDe } from '#shared/utils/draftList/listFeed'
 import { DATEN_BACK_DE, DATEN_TITLE_DE } from '#shared/utils/daten'
+import { AFTER_MOVING_DE } from '#shared/utils/draftList/afterMoving'
+import { FACETS_DE } from '#shared/utils/draftList/filters'
+import { MOVER_FILTER_DE } from '#shared/utils/draftList/movers'
+import { TOPIC_DE } from '#shared/utils/draftList/topics'
+import { DRAFT_STATION_LABEL } from '#shared/utils/draftStations'
 import { formatDateDe, formatDateTimeDe, formatDateWeekdayDe, formatNumberDe } from '#shared/utils/format'
 import { BUND_PATH, EU_PATH, EU_VORHABEN_PATH, LAENDER_PATH, WEGE_PATH } from '#shared/utils/levelPaths'
 import { PAGE_NAME_DE } from '#shared/utils/pageNames'
+import { LAND_PERIODS, landPeriodChipDe, landtagParts } from '#shared/utils/periodCalendar'
 import { programmNameDe } from '#shared/utils/programme'
 import { SUBSCRIBE_DE } from '~/utils/subscribe'
 import { TABLE, TABLE_BODY, TABLE_HEAD, TABLE_HEAD_CELL, TD, TH } from '~/utils/table'
@@ -59,6 +65,7 @@ const nachSeite = usePagedList(() => data.value?.nachSeite ?? [], SEITEN_STEP, [
 const nachAbo = usePagedList(() => data.value?.nachAbo ?? [], SEITEN_STEP, [])
 const nachQuelle = usePagedList(() => data.value?.nachQuelle.zeilen ?? [], SEITEN_STEP, [])
 const nachProgramm = usePagedList(() => data.value?.nachProgramm.zeilen ?? [], SEITEN_STEP, [])
+const nachFilter = usePagedList(() => data.value?.nachFilter.zeilen ?? [], SEITEN_STEP, [])
 
 /**
  * A subscription's name in „Welche Abonnements abgerufen werden"
@@ -88,6 +95,43 @@ function aboName(row: ZugriffeAbo): string {
     return LAND_NAME[row.quelle as keyof typeof LAND_NAME] ?? row.quelle
   })()
   return `${ABO_ART_NAME[row.art]}: ${wessen}`
+}
+
+/**
+ * A filter value's name in „Wonach Feeds filtern" (22.12.2026): in the
+ * words of the list's own chips and controls, so a reader recognises the
+ * filter. The values come from closed sets (`server/utils/zaehlung/filter.ts`);
+ * one this release has no name for stands as its parameter and value.
+ */
+const FILTER_LISTE_NAME: Record<ZugriffeFilter['liste'], string> = { bund: 'Bund', laender: 'Länder' }
+
+function filterName(row: ZugriffeFilter): string {
+  const { param, wert } = row
+  const art = row.liste === 'bund' ? 'bund' : 'land'
+  const of = <T extends string>(map: Partial<Record<T, string>>, v: string) => map[v as T]
+  const name = ((): string | undefined => {
+    switch (param) {
+      case 'status': return wert === 'open' ? 'Stellungnahme möglich' : wert === 'closed' ? 'Stellungnahme nicht möglich' : undefined
+      case 'station': return of(DRAFT_STATION_LABEL, wert) && `Station: ${of(DRAFT_STATION_LABEL, wert)}`
+      case 'norm': return of(FACETS_DE.norm.options, wert) && `${FACETS_DE.norm.label}: ${of(FACETS_DE.norm.options, wert)}`
+      case 'begutachtung': return wert ? of(FACETS_DE.begutachtung.options, wert) : undefined
+      case 'wer': return of(FACETS_DE.weg.options[art], wert) && `${FACETS_DE.weg.label}: ${of(FACETS_DE.weg.options[art], wert)}`
+      case 'nachher': return of(AFTER_MOVING_DE.chip, wert)
+      case 'eu': return wert === 'umsetzung' ? 'Setzt EU-Recht um' : undefined
+      case 'thema': return wert === 'ohne' ? TOPIC_DE.none : wert === 'andere' ? 'unbekanntes Thema' : `Thema: ${wert}`
+      case 'ministry': return wert === 'andere' ? 'unbekanntes Ministerium' : `Ministerium: ${row.ministerium ?? wert}`
+      case 'eingebracht': return `${MOVER_FILTER_DE.label} gewählt`
+      case 'gp': return `Zeitraum: GP ${wert}`
+      case 'landtag': {
+        const parts = landtagParts(wert)
+        const period = parts ? LAND_PERIODS[parts.land]?.find((p) => p.id === parts.id) : undefined
+        return parts && period ? `Zeitraum: ${landPeriodChipDe(parts.land, period)}` : undefined
+      }
+      case 'zeitraum': return 'Eigener Zeitraum'
+      case 'q': return 'Suchbegriff'
+    }
+  })()
+  return name ?? `${param}=${wert}`
 }
 
 const MINISTERIEN_GAP = gapDe('unavailable', 'die Namen der Ministerien. Ihre Feeds und Kalender stehen deshalb mit der Abkürzung des Ministeriums da.')
@@ -367,6 +411,65 @@ const KLASSE_ENTFALLEN = new Set(['so-funktionierts', 'eu-wege'])
                 :step="SEITEN_STEP"
                 @more="nachQuelle.more()"
                 @all="nachQuelle.all()"
+              />
+            </TableFrame>
+          </template>
+        </ProseSection>
+
+        <!--
+          A filtered list's feed by filter value (22.12.2026, maintainer):
+          each value on its own, never a fetch's combination; the Klub sets
+          as one row, summed by the server (`nachFilter`).
+        -->
+        <ProseSection v-if="stats.seit" id="filter" heading="Wonach Feeds filtern">
+          <p v-if="!stats.nachFilter.seit">
+            Je Filterwert erscheinen die Abrufe der Feeds gefilterter Listen
+            hier ab dem ersten vollen Tag.
+          </p>
+          <template v-else>
+            <p>
+              Gezählt seit {{ formatDateDe(stats.nachFilter.seit) }}: wie oft
+              der Feed einer gefilterten Liste mit einem Filterwert abgerufen
+              wurde, jeder Wert für sich. Ein Abruf mit zwei Filtern zählt bei
+              beiden; die Zusammenstellung eines Abrufs wird nicht gezählt.
+            </p>
+            <p>
+              Jeder Abruf zählt, und ein Feedreader fragt mehrmals am Tag nach:
+              Die Zahlen sind Abrufe, keine Personen. Von einem Suchbegriff
+              zählt nur, dass einer gesetzt war, und bei den Klubs nur, dass
+              welche gewählt waren, nicht welche.
+            </p>
+            <p v-if="!stats.nachFilter.zeilen.length">
+              Seither wurde kein Feed einer gefilterten Liste abgerufen.
+            </p>
+            <TableFrame v-else class="mt-6">
+              <table :class="TABLE">
+                <caption class="sr-only">
+                  Abrufe von Feeds gefilterter Listen je Filterwert seit {{ formatDateDe(stats.nachFilter.seit) }}
+                </caption>
+                <thead :class="TABLE_HEAD" class="text-left">
+                  <tr>
+                    <th scope="col" :class="[TH, TABLE_HEAD_CELL]">Filterwert</th>
+                    <th scope="col" :class="[TH, TABLE_HEAD_CELL]">Liste</th>
+                    <th scope="col" :class="[TH, TABLE_HEAD_CELL]" class="text-right">Abrufe</th>
+                    <th scope="col" :class="[TH, TABLE_HEAD_CELL]" class="text-right">Pro&shy;gramme</th>
+                  </tr>
+                </thead>
+                <tbody :class="TABLE_BODY" class="text-ink">
+                  <tr v-for="row in nachFilter.shown.value" :key="`${row.liste}|${row.param}=${row.wert}`">
+                    <th scope="row" :class="TD" class="text-left font-normal">{{ filterName(row) }}</th>
+                    <td :class="TD">{{ FILTER_LISTE_NAME[row.liste] }}</td>
+                    <td :class="TD" class="text-right">{{ formatNumberDe(row.aufrufe) }}</td>
+                    <td :class="TD" class="text-right text-ink-muted">{{ formatNumberDe(row.bots) }}</td>
+                  </tr>
+                </tbody>
+              </table>
+              <ListMore
+                :visible="nachFilter.visible.value"
+                :total="stats.nachFilter.zeilen.length"
+                :step="SEITEN_STEP"
+                @more="nachFilter.more()"
+                @all="nachFilter.all()"
               />
             </TableFrame>
           </template>

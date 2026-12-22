@@ -2,11 +2,12 @@
  * The public summary of the day files (`/api/zugriffe`),
  * pure so a test can hold it to its sums.
  */
-import type { ZugriffeAbo, ZugriffeLand, ZugriffeNachProgramm, ZugriffeNachQuelle, ZugriffePayload, ZugriffeProgramm, ZugriffeSeite, ZugriffeTag } from '#shared/types'
+import type { ZugriffeAbo, ZugriffeFilter, ZugriffeLand, ZugriffeNachFilter, ZugriffeNachProgramm, ZugriffeNachQuelle, ZugriffePayload, ZugriffeProgramm, ZugriffeSeite, ZugriffeTag } from '#shared/types'
 import { LAND_CODES } from '#shared/utils/laender'
 import { istProgrammAnbieter, istProgrammArt } from '#shared/utils/programme'
 import { KLASSEN, KLASSE_VORHER, type Klasse } from './klassen'
 import { ANDERES_MINISTERIUM } from './abos'
+import { ANDERER_WERT, filterSchluesselTeile, GESETZT } from './filter'
 import { ANDERE, angabeDesTages, utcTag, type Tagesstand } from './tag'
 
 export const ZUGRIFFE_HERKUNFT = 20
@@ -113,6 +114,44 @@ function nachQuelle(
     .filter((r) => r.aufrufe + r.bots > 0 || r.abonnenten !== null)
     .sort((a, b) => b.aufrufe - a.aufrufe || b.bots - a.bots || (b.abonnenten ?? 0) - (a.abonnenten ?? 0))
   return { seit: split[0]?.tag ?? null, zeilen, ministerienLesbar: ministerien !== null }
+}
+
+/**
+ * The filtered lists' feeds by filter value (22.12.2026). Only days whose
+ * file holds the split count, and the first of them is left out when
+ * counting ran before it, as for the subscriptions (`nachQuelle`).
+ *
+ * THE KLUB SETS ARE SUMMED INTO ONE ROW, `eingebracht=gesetzt`, here and
+ * not in the page: the day file keeps each set, the public figure says
+ * only that one was chosen. A row per set would be a figure per Klub
+ * without an official yardstick, read as their ranking
+ * (`docs/decisions/framing.md`; maintainer, 22.12.2026).
+ */
+export function nachFilter(
+  days: readonly Tagesstand[],
+  oldest: Tagesstand | undefined,
+  ministerien: ReadonlyMap<string, string> | null,
+): ZugriffeNachFilter {
+  const split = days.filter((d) => d.filter !== null).sort((a, b) => a.tag.localeCompare(b.tag))
+  if (oldest !== undefined && oldest.filter === null) split.shift()
+  const rows = new Map<string, ZugriffeFilter>()
+  for (const d of split) for (const [key, z] of Object.entries(d.filter!)) {
+    const teile = filterSchluesselTeile(key)
+    if (!teile) continue
+    const wert = teile.param === 'eingebracht' ? GESETZT : teile.wert
+    const id = `${teile.liste}|${teile.param}=${wert}`
+    let r = rows.get(id)
+    if (!r) {
+      const ministerium = teile.param === 'ministry' && wert !== ANDERER_WERT ? (ministerien?.get(wert) ?? null) : null
+      rows.set(id, (r = { liste: teile.liste, param: teile.param, wert, ministerium, aufrufe: 0, bots: 0 }))
+    }
+    r.aufrufe += z.aufrufe
+    r.bots += z.bots
+  }
+  const zeilen = [...rows.values()]
+    .filter((r) => r.aufrufe + r.bots > 0)
+    .sort((a, b) => b.aufrufe - a.aufrufe || b.bots - a.bots || a.liste.localeCompare(b.liste) || a.param.localeCompare(b.param) || a.wert.localeCompare(b.wert, 'de'))
+  return { seit: split[0]?.tag ?? null, zeilen }
 }
 
 /** The buckets: a row of what could not be told apart, last whatever its count, as `sonstige` in `rangiere`. */
@@ -241,5 +280,5 @@ export function fasseZusammen(
     .map(([host, aufrufe]) => ({ host, aufrufe }))
 
   const stand = [...byTag.values()].map((d) => d.stand).filter((s): s is string => s !== null).sort().at(-1) ?? null
-  return { seit, gesamt, tage, nachSeite, nachAbo, nachQuelle: nachQuelle([...byTag.values()], oldest, today, ministerien), nachProgramm: nachProgramm([...byTag.values()]), herkunft, stand }
+  return { seit, gesamt, tage, nachSeite, nachAbo, nachQuelle: nachQuelle([...byTag.values()], oldest, today, ministerien), nachFilter: nachFilter([...byTag.values()], oldest, ministerien), nachProgramm: nachProgramm([...byTag.values()]), herkunft, stand }
 }

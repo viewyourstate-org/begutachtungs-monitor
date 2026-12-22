@@ -3,7 +3,7 @@
  * no address, no user agent, no cookie, no
  * log line — one number per kind of page grows, and the referring host's
  * or, for a program, its kind's; for the feed and the calendar also the
- * subscription's.
+ * subscription's, and for a filtered list's feed each filter value's.
  * The rules are in `server/utils/zaehlung/`; this file only wires them to
  * the response and to the clock.
  *
@@ -19,6 +19,7 @@
 import { clientKeyFromForwardedFor, isInProcessRequest, normalisedPath } from '../utils/http/rateLimit'
 import { abonnentenGelten, gemerktesAbo } from '../utils/zaehlung/abos'
 import { abonnentenLautDienst, programmArt } from '../utils/zaehlung/bots'
+import { gemerkteFilter } from '../utils/zaehlung/filter'
 import { herkunftHost, siteHosts } from '../utils/zaehlung/herkunft'
 import { klassifiziere } from '../utils/zaehlung/klassen'
 import { createZaehlung, zaehlVerzeichnis } from '../utils/zaehlung/speicher'
@@ -62,6 +63,8 @@ export default defineNitroPlugin((nitroApp) => {
       herkunft: programm ? null : herkunftHost(getRequestHeader(event, 'referer'), ownHosts),
       abo,
       abonnenten: abo && abonnentenGelten(abo) ? abonnentenLautDienst(userAgent) : null,
+      // A filtered list's feed once more per filter value (`filter.ts`).
+      filter: gemerkteFilter(event),
     })
   })
 
