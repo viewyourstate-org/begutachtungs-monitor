@@ -41,13 +41,12 @@ import { summarizeDiff } from './lawDiff'
 import { compareStationPair, cutsToDraft } from './stationPair'
 import { missingStationReason, motionTextOf } from './stationDocuments'
 import { parseLawUnits, parseLawUnitsFromRis, type LawUnit } from '../lawtext/lawUnits'
-import { bgblViaObjection } from '../parliament/bundesratObjection'
-import { bundlesOtherDrafts, extractBgblLink, otherBundledDrafts, findLastRvLink, findRvLinks, parseStages, textVersionsListed } from '../parliament/detailJson'
+import { bundlesOtherDrafts, otherBundledDrafts, findLastRvLink, findRvLinks, parseStages, textVersionsListed } from '../parliament/detailJson'
 import { getGegenstand } from '../parliament/drafts'
 import { bundesratVariantOf, pageKindOf, treatyKindOf } from '../parliament/vorlageDetailAssembly'
 import { getRisMapForGp } from '../ris/begutCorpus'
-import { findBgblIForItem, getBgblDocument } from '../ris/bgblService'
-import { risBgblQueryOf } from '../ris/bgblRisKey'
+import { getBgblDocument } from '../ris/bgblService'
+import { kundmachungOfItem } from './kundmachungOfItem'
 import { DERIVED_CACHE } from '../cache/base'
 import { onlyComplete, type Gathered } from '../cache/gathered'
 import { DERIVED_ANALYSIS_TTL_S } from '../cache/ttl'
@@ -173,38 +172,18 @@ const readLawDiff = defineCachedFunction(
       const rv = rvLink ? await getGegenstand(rvLink.gp, 'I', rvLink.inr) : motionDetail ?? detail
       bundled = !isMe ? false : viaMotion ? viaMotion.alsoCarries.length > 0 : bundlesOtherDrafts(rv.content?.preconst, gp, inr)
       otherDrafts = !isMe ? [] : viaMotion ? viaMotion.alsoCarries : otherBundledDrafts(rv.content?.preconst, gp, inr)
-      // Where the Bundesrat objected, Parliament links the Kundmachung on the
-      // Einspruch's own item, not on the law (14.11.2026,
-      // `bgblViaObjection`): after a Beharrungsbeschluss it is the text the
-      // Nationalrat decided, after a changed decision the changed text — the
-      // whole way from the first text to the law either way.
-      // A failed read of the Einspruch is handled like the document's below.
-      let nummer = extractBgblLink(rv.content?.status?.bgbllinks)?.number ?? null
+      // Parliament's link, else the Bundesrat's Einspruch, else RIS by the
+      // item's exact key, RIS's key overriding a link to another law
+      // (`kundmachungOfItem`, the one search the measurement runs too,
+      // `pnpm harness:bgbl-reach`). A step that did not answer is handled
+      // like the document's below.
       const item: ProcedureRoot = rvLink ? { gp: rvLink.gp, ityp: 'I', inr: rvLink.inr } : motionItem ?? root
-      if (!nummer) {
-        try {
-          nummer = (await bgblViaObjection(item, rv.content?.phase))?.number ?? null
-        } catch (err) {
-          if (from === 'bgbl' || to === 'bgbl') throw err
-          complete = false
-        }
+      const reached = await kundmachungOfItem(item, rv.content, rvLink?.date ?? null)
+      if (reached.failed) {
+        if (from === 'bgbl' || to === 'bgbl') throw reached.failed
+        complete = false
       }
-      // Neither names one: RIS by the item's exact key (22.12.2026,
-      // `risBgblQueryOf`), as the item's page does. Until then the station
-      // was absent and the page said „bisher nicht kundgemacht" of a law RIS
-      // holds (368 and 441 d.B. XXVII, 676 d.B. XXVI). A record that names
-      // the item is its Kundmachung, so this finds that law or none. A
-      // treaty's Vorlage is compared with no law text. A failed lookup is
-      // handled like the document's below.
-      const query = !nummer && complete && !treatyKindOf(rv.content) ? risBgblQueryOf(item, rvLink?.date ?? null, rv.content) : null
-      if (query) {
-        try {
-          nummer = (await findBgblIForItem(query.gp, query.item, query.from))?.number ?? null
-        } catch (err) {
-          if (from === 'bgbl' || to === 'bgbl') throw err
-          complete = false
-        }
-      }
+      let nummer = reached.number
       // A motion that carries the draft whole: where neither its record,
       // an Einspruch nor RIS's key names a Kundmachung, the one the route
       // proved — RIS's record of the law names the motion

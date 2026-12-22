@@ -26,6 +26,7 @@
     "harness:stmk-chain": "vite-node -c vitest.config.ts scripts/harness/stmkChain.ts --",
     "harness:sbg-vorlage": "vite-node -c vitest.config.ts scripts/harness/sbgVorlageShare.ts --",
     "harness:units": "vite-node -c vitest.config.ts scripts/harness/units.ts --",
+    "harness:bgbl-reach": "vite-node -c vitest.config.ts scripts/harness/bgblReach.ts --",
     "audit:classifier": "vite-node scripts/audit/classifier.ts --",
     "audit:para-title": "vite-node scripts/audit/paraTitle.ts --",
     "corpus:verordnungen": "vite-node scripts/corpus/verordnungen.ts --",

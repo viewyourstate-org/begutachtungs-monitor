@@ -82,6 +82,7 @@ from there, so the script stays the single source.
    | Annex reading (PDF/XML) | `harness:annex`, `harness:fault-injection` (both paths, `--xml`) |
    | Comparison engine, consolidated reading | `harness:kons -- --seit=2024-10-24 --cache --oracle --entwurf`; it covers Bundesgesetze only, so a Verordnung or a Land law is proven over the cached RIS documents instead |
    | Stations and their badges | `station.ts` against `stationBaseline.json` |
+   | Which law an item reaches (the station „Bundesgesetzblatt", by route; motions too) | `harness:bgbl-reach -- --out <file>`, after the change `--vergleich <file>` |
    | Länder | `harness:land-guard`, `landStations.ts --cached-only` |
    | Kärnten's §§ composed from the instructions | `ktnWording.ts --oracle` (cached only; `--ris` asks RIS for what the cache lacks, paced) |
    | What the page shows per § | `accounting.ts`, which needs a running server |
@@ -114,10 +115,14 @@ from there, so the script stays the single source.
      `git merge --ff-only <base>`.
    - Bring branches together one at a time on an integration branch, and
      run the full checks after each one. Cross-branch breaks show up there.
-5. **Close** with a full Mode A round. Update `/datenlage`, `/genauigkeit` and
-   the area file in `docs/decisions/` where a rule outlives the fix. Ask before landing on
-   main. After the push, take the annex-drift baseline as the `ship` skill
-   describes.
+5. **Close** with a full Mode A round, unless the instruments show that
+   nothing the round measures moved: then say which run proved it, and
+   that `/genauigkeit` stands. A change that only adds a route to a law
+   for items no draft reaches is such a case (22.12.2026: the RIS fallback
+   moved four committee's motions and no draft). Update `/datenlage`,
+   `/genauigkeit` and the area file in `docs/decisions/` where a rule
+   outlives the fix. Ask before landing on main. After the push, take the
+   annex-drift baseline as the `ship` skill describes.
 
 ### Before a fix ships
 

@@ -44,7 +44,8 @@ new law's text on its draft page. What an entry holds, and the other areas:
   refused pair (`refused`) instead of skipping it.
 - **The station „Bundesgesetzblatt" falls back to RIS's key where
   Parliament links no law** (maintainer's decision, 22.12.2026;
-  `risBgblQueryOf` in `server/utils/ris/bgblRisKey.ts`, `lawDiffService`).
+  `risBgblQueryOf` in `server/utils/ris/bgblRisKey.ts`; the three steps in
+  `kundmachungOfItem`, which the comparison and `harness:bgbl-reach` share).
   Parliament's link first (`status.bgbllinks`), then the Bundesrat's
   Einspruch (`bgblViaObjection`), then RIS by the item's exact key, the
   query the item's page asks too (`enactmentOfItem`): a Vorlage's

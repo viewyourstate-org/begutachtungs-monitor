@@ -37,6 +37,13 @@ skill. What an entry holds, and the other areas: `docs/decisions.md`.
   (`getParliamentHtml`).
 - **Print the requested corpus beside the corpus actually reached;** a shrunk
   corpus looks like a full one (§12.12).
+- **A population is drawn by the filters of the path measured, not of a
+  module beside it** (22.12.2026). The first count of which items the
+  comparison's RIS fallback reaches borrowed the law list's filter
+  (`isLawOfPeriod`, „Bundesgesetz" only), which the comparison does not
+  have, and missed 676 d.B. (XXVI), whose law is a Bundesverfassungsgesetz;
+  the count looked complete. `harness:bgbl-reach` takes every Teil-I
+  record of the period for that reason.
 - **An engine change is measured over the corpus the published figures
   stand on,** as `scripts/harness/round.sh` runs the bench (`kons.ts --seit`,
   every Bundesgesetz of the period), never over a shorter run (18.11.2026):
@@ -188,6 +195,15 @@ skill. What an entry holds, and the other areas: `docs/decisions.md`.
   symmetry, null comparison and mutations, outside the counters, the
   baseline and what `genauigkeit.ts` reads, so the Vorlagen' figures do not
   move with them. A breach or a missed mutation there fails the run.
+- **Which law an item reaches is held by `scripts/harness/bgblReach.ts`**
+  (22.12.2026, `pnpm harness:bgbl-reach`): every item RIS names on a
+  Teil-I record of a period, through `kundmachungOfItem`, the search the
+  comparison runs, with the route that named its law. `station.ts` and the
+  bench start from drafts and cannot see a motion that carries none; a change to the search
+  is measured with this one, before and after (`--out`, `--vergleich`),
+  and every item that moved is read. Its first run found Parliament
+  linking an unrelated law for four items of GP XXVII (`abweichend`,
+  1698, 3654 and 4068/A, 1041 d.B.), which the comparison follows.
 - **The § comparison is held to faults** (20.11.2026,
   `scripts/lib/stationMutations.ts`, `station.ts --mutationen`): a change
   of substance set into a unit may never come out „unverändert",
