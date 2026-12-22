@@ -8,10 +8,10 @@
  * the page would not, or the other way round, fails here.
  *
  * What the page does between the address and the list is done here by the
- * same shared steps: the span the calendar offers (`coherentSpan`,
- * `customSpanOf`), the kinds only a value ticked (`kindsOnlyImplied`), the
- * wish „Stellungnahme möglich" (`applyWish`), the Bund's controls on a list
- * of the Länder (`dropBundOnly`), and what the list writes back (`coherent`),
+ * same shared call: the filters it settles on for the address it arrived
+ * with (`listFiltersOfQuery`: the span the calendar offers, the wish
+ * „Stellungnahme möglich", the Bund's controls on a list of the Länder, the
+ * kinds only a value ticked), then what the list writes back (`coherent`),
  * applied until nothing is left. The list's gap sentences likewise
  * (`listNotesOf`): the feed says the words, lead words and places the page
  * shows (the oracle's `gaps`).
@@ -21,10 +21,9 @@ import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest'
 import type { LandCode } from '../shared/types'
 import { splitGap } from '../shared/utils/gaps'
 import { LAND_CODES } from '../shared/utils/laender'
-import { coherentSpan, customSpanOf, periodViewFor } from '../shared/utils/periodCalendar'
-import { type DraftFilterValues, draftFiltersFromQuery, kindsOnlyImplied } from '../shared/utils/draftList/filters'
+import type { DraftFilterValues } from '../shared/utils/draftList/filters'
 import type { RouteFilter } from '../shared/utils/draftList/view'
-import { applyWish, dropBundOnly } from '../shared/utils/draftList/pageFilters'
+import { impliedKindsIn, listFiltersOfQuery } from '../shared/utils/draftList/pageFilters'
 import { type ListRequestSet, listRequestsOf } from '../shared/utils/draftList/requests'
 import { type ListAnswer, type ListRowsData, listRowsOf } from '../shared/utils/draftList/rows'
 import { listNotesOf } from '../shared/utils/draftList/listNotes'
@@ -73,17 +72,10 @@ function caseOf(id: string): { list: string; data: DataState; query: Record<stri
 /** The rows the feed's path gives for an address, and the filters it settled on. */
 function feedRows(list: string, data: DataState, query: Record<string, string | string[]>) {
   const sources = LISTS[list]!
-  /* As `useDraftFilters` reads the address. */
-  const parsed = draftFiltersFromQuery(query)
-  const range = customSpanOf(parsed.von, parsed.bis) ? { von: parsed.von, bis: parsed.bis } : { von: '', bis: '' }
-  let f: DraftFilterValues = { ...parsed, ...coherentSpan(parsed, periodViewFor(sources.bund, sources.laender)), ...range }
-  let impliedKinds: RouteFilter[] = kindsOnlyImplied(query)
-  /* As `DraftListView` steps in before the list reads them. */
-  f = { ...f, status: applyWish(f.status, f.status === 'open', f.stations) }
-  f = { ...f, ...dropBundOnly(f, sources.bund, query) }
+  /* As the page reads the address and settles it on arrival. */
+  let { impliedKinds, ...f }: { impliedKinds: RouteFilter[] } & DraftFilterValues = listFiltersOfQuery(query, sources)
   for (let round = 0; round < 10; round++) {
-    if (f.weg.length) impliedKinds = impliedKinds.filter((k) => f.weg.includes(k))
-    else impliedKinds = []
+    impliedKinds = impliedKindsIn(impliedKinds, f.weg)
     const filters = { ...f, impliedKinds }
     const requests = listRequestsOf(filters, sources)
     const lead = requests.drafts.wanted ? URLS.drafts : requests.ris.wanted ? URLS.ris : requests.laender.wanted ? URLS.laender : null

@@ -7,8 +7,11 @@
  * page keeps the reasons' copy and the reader's wish.
  */
 import type { DraftStation, DraftStatus } from '../../types'
+import { type LandPeriodCalendars, LAND_PERIODS, type PeriodView, coherentSpan, customSpanOf, periodViewFor } from '../periodCalendar'
 import { listLevelOf, listSortKeys } from './facets'
-import { type DraftFilterValues, kindsWithoutBundValues } from './filters'
+import { type DraftFilterValues, draftFiltersFromQuery, kindsOnlyImplied, kindsWithoutBundValues } from './filters'
+import type { ListSources } from './requests'
+import type { RouteFilter } from './view'
 
 /**
  * The stations where no row can take a Stellungnahme, so „Stellungnahme
@@ -68,4 +71,43 @@ export function dropBundOnly(f: BundOnlyFilters, bund: boolean, query: Record<st
     patch.reversed = false
   }
   return patch
+}
+
+/**
+ * An address's filters with the span the calendar in view offers: a `gp`
+ * or `landtag` it does not offer falls to its running span
+ * (`coherentSpan`), and a span of the reader's own it cannot place is
+ * dropped (`customSpanOf`). What `useDraftFilters` reads an address as.
+ */
+export function spanFiltersOfQuery(query: Record<string, unknown>, view: PeriodView): DraftFilterValues {
+  const f = draftFiltersFromQuery(query)
+  const range = customSpanOf(f.von, f.bis) ? { von: f.von, bis: f.bis } : { von: '', bis: '' }
+  return { ...f, ...coherentSpan(f, view), ...range }
+}
+
+/** The kinds only a value ticked (`kindsOnlyImplied`) that are still ticked. */
+export function impliedKindsIn(implied: readonly RouteFilter[], weg: readonly RouteFilter[]): RouteFilter[] {
+  return implied.filter((k) => weg.includes(k))
+}
+
+/**
+ * The filters a list settles on for an address it arrives with, before it
+ * asks a source (22.12.2026): the address read against the calendar of the
+ * list's sources (`spanFiltersOfQuery`), the wish „Stellungnahme möglich"
+ * applied (`applyWish`), the Bund's controls dropped on a list without the
+ * Bund (`dropBundOnly`), and the kinds only a value ticked, as far as they
+ * are still ticked. The page runs these steps on arrival
+ * (`DraftListView`), and the filtered feed calls this to read an address as
+ * the page does. What the list then writes back (`listRowsOf`'s
+ * `coherent`) waits for the answers and is not part of it.
+ */
+export function listFiltersOfQuery(
+  query: Record<string, unknown>,
+  sources: ListSources,
+  calendars: LandPeriodCalendars = LAND_PERIODS,
+): DraftFilterValues & { impliedKinds: RouteFilter[] } {
+  let f = spanFiltersOfQuery(query, periodViewFor(sources.bund, sources.laender, calendars))
+  f = { ...f, status: applyWish(f.status, f.status === 'open', f.stations) }
+  f = { ...f, ...dropBundOnly(f, sources.bund, query) }
+  return { ...f, impliedKinds: impliedKindsIn(kindsOnlyImplied(query), f.weg) }
 }

@@ -28,9 +28,9 @@ import { afterAll, describe, expect, it, vi } from 'vitest'
 import { LAND_CODES } from '../shared/utils/laender'
 import { DRAFT_STATION_ORDER } from '../shared/utils/draftStations'
 import type { DraftStation, DraftStatus, LandCode } from '../shared/types'
-import type { SortKey } from '../shared/utils/draftList/filters'
+import type { ListSources } from '../shared/utils/draftList/requests'
 import type { RouteFilter } from '../shared/utils/draftList/view'
-import { applyWish, dropBundOnly, openUnavailableAt } from '../shared/utils/draftList/pageFilters'
+import { applyWish, listFiltersOfQuery, openUnavailableAt } from '../shared/utils/draftList/pageFilters'
 import { type DataState, DATA_STATES, answerOf } from './helpers/draftListFixtures'
 
 const FROZEN = new URL('./fixtures/draftListOracle.json', import.meta.url)
@@ -279,28 +279,28 @@ async function settle(): Promise<void> {
 
 /**
  * What `DraftListView` does to the filters between `useDraftFilters` and
- * `useDraftList`, by the page's own shared steps (`pageFilters.ts`):
- * `applyWish` (no „Stellungnahme möglich" under a tab where none can be
- * filed) on every change of the tab, and `dropBundOnly` (a list without the
- * Bund drops „Ministerium", „Themen", „Eingebracht von" with the kind each
- * only implied, and the order by Stellungnahmen) once. The feed calls the
- * same two, so the page and the feed cannot part here.
+ * `useDraftList`, by the page's own shared steps (`pageFilters.ts`): once,
+ * the filters it settles on for the address it arrived with
+ * (`listFiltersOfQuery`: the wish „Stellungnahme möglich" applied, and on a
+ * list without the Bund „Ministerium", „Themen", „Eingebracht von" with the
+ * kind each only implied and the order by Stellungnahmen dropped); then
+ * `applyWish` on every change of the tab. The feed calls the same, so the
+ * page and the feed cannot part here.
  */
-function pageSteps(filters: Record<string, unknown>, bund: boolean): void {
+function pageSteps(filters: Record<string, unknown>, sources: ListSources): void {
   const f = filters as Record<string, Ref<unknown>>
   const wantsOpen = f.statusFilter!.value === 'open'
   watch(() => openUnavailableAt(f.stations!.value as DraftStation[]), () => {
     f.statusFilter!.value = applyWish(f.statusFilter!.value as DraftStatus, wantsOpen, f.stations!.value as DraftStation[])
   }, { immediate: true })
-  const patch = dropBundOnly({
-    weg: f.weg!.value as RouteFilter[],
-    ministry: f.ministry!.value as string,
-    thema: f.thema!.value as string[],
-    eingebracht: f.eingebracht!.value as string,
-    sort: f.sort!.value as SortKey,
-    reversed: f.reversed!.value as boolean,
-  }, bund, world.route.query)
-  for (const [key, value] of Object.entries(patch)) f[key]!.value = value
+  const settled = listFiltersOfQuery(world.route.query, sources)
+  f.statusFilter!.value = settled.status
+  if (settled.weg.length !== (f.weg!.value as RouteFilter[]).length) f.weg!.value = settled.weg
+  f.ministry!.value = settled.ministry
+  if (settled.thema.length !== (f.thema!.value as string[]).length) f.thema!.value = settled.thema
+  f.eingebracht!.value = settled.eingebracht
+  f.sort!.value = settled.sort
+  f.reversed!.value = settled.reversed
 }
 
 const FILTER_KEYS = ['statusFilter', 'norm', 'gp', 'landtag', 'von', 'bis', 'ministry', 'q', 'qDebounced', 'sort', 'reversed', 'stations', 'eu', 'begutachtung', 'weg', 'thema', 'eingebracht', 'nachher'] as const
@@ -345,7 +345,7 @@ async function run(c: Case): Promise<Frozen> {
       const filters = useDraftFilters(sources)
       /* What the address says, before anything writes back. */
       const initial = Object.fromEntries(FILTER_KEYS.map((k) => [k, plain(filters[k])]))
-      pageSteps(filters, sources.bund.value)
+      pageSteps(filters, { bund: sources.bund.value, laender: sources.laender.value })
       return { filters, initial, list: useDraftList(filters, sources) }
     })!
     for (const fn of world.mounted) fn()

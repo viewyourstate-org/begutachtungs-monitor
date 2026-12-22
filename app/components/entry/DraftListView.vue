@@ -26,7 +26,7 @@ import {
   SPAN_CLEARED,
   stationTabsFor,
 } from '~/utils/draftFilters'
-import { applyWish as wishedStatus, dropBundOnly as withoutBundOnly, openUnavailableAt, type OpenUnavailableStation } from '#shared/utils/draftList/pageFilters'
+import { applyWish as wishedStatus, listFiltersOfQuery, openUnavailableAt, type OpenUnavailableStation } from '#shared/utils/draftList/pageFilters'
 import { MOVER_FILTER_DE } from '~/utils/movers'
 import { AFTER_MOVING_DE, AFTER_MOVING_SOURCES } from '~/utils/afterMoving'
 import { cutKeeping } from '~/utils/pagedList'
@@ -296,24 +296,27 @@ function chooseAfterMoving(value: string): void {
  * says. The tick stayed across the header's „Entwürfe" until 22.10.2026. */
 onNavigate(() => {
   wantsOpen.value = statusFilter.value === 'open'
-  applyWish()
-  dropBundOnly()
+  settleArrival()
 })
 
-/* „Ministerium", „Themen", „Eingebracht von" and the order by
- * Stellungnahmen are the Bund's (10.12.2026): a list without the Bund reads
- * a link that names one without it, and the write-back takes it out of the
- * address (`dropBundOnly` in `shared/utils/draftList/pageFilters.ts`). */
-function dropBundOnly(): void {
-  const patch = withoutBundOnly({ weg: weg.value, ministry: ministry.value, thema: thema.value, eingebracht: eingebracht.value, sort: sort.value, reversed: reversed.value }, props.bund, pageRoute.query)
-  if (patch.weg) weg.value = patch.weg
-  if (patch.ministry !== undefined) ministry.value = patch.ministry
-  if (patch.thema) thema.value = patch.thema
-  if (patch.eingebracht !== undefined) eingebracht.value = patch.eingebracht
-  if (patch.sort) sort.value = patch.sort
-  if (patch.reversed !== undefined) reversed.value = patch.reversed
+/* What the list settles on for the address it arrived with, before it
+ * asks a source (`listFiltersOfQuery` in
+ * `shared/utils/draftList/pageFilters.ts`, which the filtered feed calls
+ * too): the wish applied, and on a list without the Bund „Ministerium",
+ * „Themen", „Eingebracht von" and the order by Stellungnahmen dropped
+ * (10.12.2026), with the kind only they ticked; the write-back takes them
+ * out of the address. */
+function settleArrival(): void {
+  const settled = listFiltersOfQuery(pageRoute.query, { bund: props.bund, laender: chosenLaender.value })
+  statusFilter.value = settled.status
+  if (settled.weg.length !== weg.value.length) weg.value = settled.weg
+  ministry.value = settled.ministry
+  if (settled.thema.length !== thema.value.length) thema.value = settled.thema
+  eingebracht.value = settled.eingebracht
+  sort.value = settled.sort
+  reversed.value = settled.reversed
 }
-dropBundOnly()
+settleArrival()
 
 /**
  * The rarer filters — Art, period, Ressort — behind one disclosure, at every

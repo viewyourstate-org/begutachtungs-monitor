@@ -22,15 +22,15 @@ import {
   coherentAfterMoving,
   coherentMovers,
   draftApiQuery,
-  draftFiltersFromQuery,
   kindsOnlyImplied,
   draftUrlQuery,
   isLawNorm,
   sameDraftFilters,
   VON_KIND_PARAM,
 } from '~/utils/draftFilters'
-import { type CustomSpan, type PeriodView, coherentSpan, customSpanOf, laenderSpanQuery, periodViewFor } from '#shared/utils/periodCalendar'
+import { type CustomSpan, type PeriodView, customSpanOf, laenderSpanQuery, periodViewFor } from '#shared/utils/periodCalendar'
 import { appliedSpanOf } from '#shared/utils/draftList/requests'
+import { impliedKindsIn, spanFiltersOfQuery } from '#shared/utils/draftList/pageFilters'
 
 export interface DraftFilters {
   statusFilter: Ref<DraftStatus>
@@ -127,11 +127,7 @@ export function useDraftFilters(sources: {
    * running span of the calendar in view instead (`coherentSpan`). */
   /* A span of the reader's own the calendar cannot place (wholly before it)
    * is dropped like a period the sources do not offer. */
-  const fromQuery = (routeQuery: Record<string, unknown>): DraftFilterValues => {
-    const f = draftFiltersFromQuery(routeQuery)
-    const range = customSpanOf(f.von, f.bis) ? { von: f.von, bis: f.bis } : { von: '', bis: '' }
-    return { ...f, ...coherentSpan(f, periodView.value), ...range }
-  }
+  const fromQuery = (routeQuery: Record<string, unknown>): DraftFilterValues => spanFiltersOfQuery(routeQuery, periodView.value)
 
   // Filter state, initialized from the URL so links are shareable.
   const initial = fromQuery(route.query)
@@ -158,9 +154,9 @@ export function useDraftFilters(sources: {
   const eu = ref<EuFilter>(initial.eu)
   const begutachtung = ref<BegutachtungFilter>(initial.begutachtung)
   const weg = ref<RouteFilter[]>(initial.weg)
-  const impliedKinds = ref<RouteFilter[]>(kindsOnlyImplied(route.query))
+  const impliedKinds = ref<RouteFilter[]>(impliedKindsIn(kindsOnlyImplied(route.query), initial.weg))
   watch(weg, (w) => {
-    if (impliedKinds.value.some((k) => !w.includes(k))) impliedKinds.value = impliedKinds.value.filter((k) => w.includes(k))
+    if (impliedKinds.value.some((k) => !w.includes(k))) impliedKinds.value = impliedKindsIn(impliedKinds.value, w)
   })
   const thema = ref<string[]>(initial.thema)
   const eingebracht = ref<string>(initial.eingebracht)
@@ -305,7 +301,7 @@ export function useDraftFilters(sources: {
     statusFilter.value = next.status
     norm.value = next.norm
     weg.value = next.weg
-    impliedKinds.value = kindsOnlyImplied(routeQuery)
+    impliedKinds.value = impliedKindsIn(kindsOnlyImplied(routeQuery), next.weg)
     gp.value = next.gp
     landtag.value = next.landtag
     von.value = next.von
