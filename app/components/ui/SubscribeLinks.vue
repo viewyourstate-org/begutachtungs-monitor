@@ -11,15 +11,19 @@
  *   three lines, a line per source with every kind in it). The calendar's
  *   line: its two links, of the chosen ministry where one is chosen
  *   (`ministry`, the moment somebody decides „dieses Ministerium verfolge
- *   ich"), else of the source. The feed's line: one link, the list as it
- *   stands (`feed`, `listFeedOfferOf`) where filters are set, else the
- *   source's own feed; then „Andere Quellen und Erklärung" to `/abonnieren`.
+ *   ich"), else of the source. The feed's line, built as the calendar's (a
+ *   label, then the link „RSS-Feed"; maintainer, 22.12.2026): the list as
+ *   it stands (`feed`, `listFeedOfferOf`) where filters are set, „Diese
+ *   gefilterte Liste abonnieren", else the source's own feed, „Entwürfe des
+ *   Bundes abonnieren"; then „Andere Quellen und Erklärung" to `/abonnieren`.
  *   Each link follows what the list shows, so a reader never chooses
  *   between two feeds of nearly the same rows.
  * - no `source` (the home page, `/laender/alle`): one link to `/abonnieren`.
  *   Several sources times three links do not fit a line, and the page says
  *   what a reader who has never subscribed to anything needs to know.
- *   `/laender/alle` adds its whole list's feed under it (`feed.whole`).
+ *   `/laender/alle` adds its list's feed line under it, „Diese Liste
+ *   abonnieren" (`feed.whole`), or the filtered list's, and its link lands
+ *   on the Länder's section (`anchor`).
  * Before 11.12.2026, one fold with all eleven sources stood on every page:
  * its summary read as „Weiterlesen", black, and opened onto 33 links. A
  * fold of this page's links was weighed again on 22.12.2026 and rejected:
@@ -52,11 +56,19 @@ const calendarUrls = computed(() =>
 )
 const selectionFeedUrl = computed(() => (props.feed?.kind === 'link' ? listFeedUrlOf(props.feed.query) : null))
 const closed = computed(() => props.feed?.kind === 'closed')
-/* The feed's line on a source's list: the selection's feed, or the source's own without a filter. */
-const feedLink = computed(() => {
-  if (!props.source || closed.value) return null
-  if (selectionFeedUrl.value) return { href: selectionFeedUrl.value, label: SUBSCRIBE_DE.listFeed }
-  return { href: feedUrlsOf(siteUrl, props.source).feedUrl, label: subscribeFeedLabelDe(props.source) }
+/*
+ * The feed's line, a label and one link „RSS-Feed", as the calendar's line
+ * is (maintainer, 22.12.2026): the selection's feed where filters are set,
+ * else on a source's list the source's own, on `/laender/alle` the whole
+ * list's. None where the span has ended, and none on the home page.
+ */
+const feedLine = computed(() => {
+  if (closed.value) return null
+  if (props.feed?.kind === 'link' && selectionFeedUrl.value) {
+    return { href: selectionFeedUrl.value, label: props.feed.whole ? SUBSCRIBE_DE.listFeedWhole : SUBSCRIBE_DE.listFeed }
+  }
+  if (props.source) return { href: feedUrlsOf(siteUrl, props.source).feedUrl, label: subscribeFeedLabelDe(props.source) }
+  return null
 })
 </script>
 
@@ -93,12 +105,15 @@ const feedLink = computed(() => {
           <a :href="calendarUrls.webcalUrl" class="inline-flex min-h-target items-center link-inline">{{ SUBSCRIBE_DE.apple }}</a>
           <ExternalLink :href="calendarUrls.googleCalUrl" class="inline-flex min-h-target items-center link-inline">{{ SUBSCRIBE_DE.google }}</ExternalLink>
         </p>
-        <!-- The feed's line: its link says the whole of it, so it needs no label. -->
+        <!-- The feed's line: its label says what it follows, its link how. -->
         <span class="flex min-h-target items-center self-start">
           <UIcon name="i-lucide-rss" class="size-4 shrink-0 text-ink-muted" aria-hidden="true" />
         </span>
         <p class="flex flex-wrap items-center gap-x-4">
-          <ExternalLink v-if="feedLink" :href="feedLink.href" class="inline-flex min-h-target items-center link-inline">{{ feedLink.label }}</ExternalLink>
+          <template v-if="feedLine">
+            <span class="inline-flex min-h-target items-center font-medium text-ink">{{ feedLine.label }}:</span>
+            <ExternalLink :href="feedLine.href" class="inline-flex min-h-target items-center link-inline">{{ SUBSCRIBE_DE.feedLink }}</ExternalLink>
+          </template>
           <!-- No link where nothing new can arrive, and no silence either. -->
           <span v-else class="py-2 text-ink-muted">{{ SUBSCRIBE_DE.listFeedClosed }}</span>
           <NuxtLink
@@ -119,9 +134,12 @@ const feedLink = computed(() => {
     </NuxtLink>
     <!-- `/laender/alle`: its whole list's feed, or the selection's, under the link to the page. -->
     <template v-if="!source">
-      <p v-if="selectionFeedUrl" class="flex items-center gap-2 text-sm">
-        <UIcon name="i-lucide-rss" class="size-4 shrink-0 text-ink-muted" aria-hidden="true" />
-        <ExternalLink :href="selectionFeedUrl" class="inline-flex min-h-target items-center link-inline">{{ feed?.kind === 'link' && feed.whole ? SUBSCRIBE_DE.listFeedWhole : SUBSCRIBE_DE.listFeed }}</ExternalLink>
+      <p v-if="feedLine" class="flex flex-wrap items-center gap-x-4 text-sm">
+        <span class="inline-flex min-h-target items-center gap-2 font-medium text-ink">
+          <UIcon name="i-lucide-rss" class="size-4 shrink-0 text-ink-muted" aria-hidden="true" />
+          {{ feedLine.label }}:
+        </span>
+        <ExternalLink :href="feedLine.href" class="inline-flex min-h-target items-center link-inline">{{ SUBSCRIBE_DE.feedLink }}</ExternalLink>
       </p>
       <p v-else-if="closed" class="flex items-start gap-2 text-sm text-ink-muted">
         <UIcon name="i-lucide-rss" class="mt-0.5 size-4 shrink-0" aria-hidden="true" />

@@ -362,28 +362,33 @@ filters and spans, the homepage and the site search. What an entry holds, and th
   words; „Fristen abonnieren" alone, over the Land chooser, could read as
   every Land or the chosen one), „Fristen dieses Ministeriums abonnieren"
   while a ministry is chosen (its name would break the line on a phone;
-  the filter names it), then the two calendar links. The feed's line: one
-  link that follows the list, „Diese Auswahl als RSS-Feed abonnieren" with
-  filters set (`/feed.xml?liste=`, `listFeedOfferOf`), else the source's
-  own feed („RSS-Feed des Bundes abonnieren"; not „Diese Liste": measured
-  22.12.2026, the source's feed holds other entries in another order, and
-  its subscribers keep it), then „Andere Quellen und Erklärung" to the
-  source's anchor. The selection's feed only while the list's span runs
+  the filter names it), then the two calendar links. The feed's line is
+  built the same way, a label and one link „RSS-Feed" (maintainer,
+  22.12.2026), and follows the list: „Diese gefilterte Liste abonnieren"
+  with filters set (`/feed.xml?liste=`, `listFeedOfferOf`; not „Auswahl",
+  read as a choice still to make, nor „Ansicht", which would take in the
+  order the feed does not keep), else the source's own feed („Entwürfe des
+  Bundes abonnieren": the feed brings entries, the calendar deadlines; not
+  „Diese Liste": measured 22.12.2026, the source's feed holds other
+  entries in another order, and its subscribers keep it), then „Andere
+  Quellen und Erklärung" to the source's anchor. The selection's feed only while the list's span runs
   to today (no period chosen, the running one, or a span of the reader's
   own without an end before today), since a closed span gains nothing
   new. Where it has ended, one plain sentence in the link's place, no
-  gap's lead word: „Diese Auswahl gibt es nicht als Feed: In einem
+  gap's lead word: „Diese gefilterte Liste gibt es nicht als Feed: In einem
   abgeschlossenen Zeitraum kommt nichts Neues hinzu." (maintainer,
   22.12.2026: „Für einen abgeschlossenen Zeitraum gibt es keinen Feed"
   stood under a working RSS link and read as if that link had none). The
   order alone is no filter. The home page and `/laender/alle`, which show
-  several sources, carry one blue link to the page; `/laender/alle` has
-  no source feed, so under that link it offers „Diese Liste als
-  RSS-Feed abonnieren" without a filter and the selection's link with one
+  several sources, carry one blue link to the page, `/laender/alle`'s to
+  its Länder's section (`#laender`; maintainer, 22.12.2026: from the
+  Länder a reader expects the Länder); `/laender/alle` has no source feed,
+  so under that link its feed line reads „Diese Liste abonnieren:
+  RSS-Feed" without a filter and the filtered list's with one
   (maintainer, 22.12.2026). In the head,
   not under the count line, where subscribing stood until 02.10.2026
   (`DraftListView`). `/suche` offers none; `/abonnieren` says it in
-  „Eine Auswahl als Feed". Rejected: the fold of all eleven sources on every page (until
+  „Eine gefilterte Liste als Feed". Rejected: the fold of all eleven sources on every page (until
   11.12.2026). Its summary was black text behind a chevron and read as
   „Weiterlesen", not as something to do, and it opened onto 33 links with
   the page's own source sorted first. Rejected again on 22.12.2026: a

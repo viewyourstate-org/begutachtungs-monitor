@@ -40,13 +40,14 @@ export function subscribeLineLabelDe(source: SourceCode, ministry?: string): str
 }
 
 /**
- * The feed line's link on a list without a filter: the source's own feed
- * (`/feed.xml`, `?quelle=`), named like the calendar line above it. Not
- * „Diese Liste": the source's feed is not the list's rows (22.12.2026,
- * measured: other entries, another order).
+ * The feed line's label on a list without a filter: the source's own feed
+ * (`/feed.xml`, `?quelle=`), in the words of the calendar line above it.
+ * „Entwürfe", not „Fristen": the feed brings new entries, the calendar
+ * deadlines. Not „Diese Liste": the source's feed is not the list's rows
+ * (22.12.2026, measured: other entries, another order).
  */
 export function subscribeFeedLabelDe(source: SourceCode): string {
-  return source === 'bund' ? 'RSS-Feed des Bundes abonnieren' : `RSS-Feed des Landes ${SOURCE_NAME[source]} abonnieren`
+  return source === 'bund' ? 'Entwürfe des Bundes abonnieren' : `Entwürfe des Landes ${SOURCE_NAME[source]} abonnieren`
 }
 
 export const SUBSCRIBE_DE = {
@@ -61,10 +62,17 @@ export const SUBSCRIBE_DE = {
   /** The two feeds of Parliament's open items, by what an item is (`VORLAGEN_FEED_PARTS`). */
   regierungsvorlagen: 'Regierungsvorlagen',
   antraege: 'Anträge der Ausschüsse und im Bundesrat',
-  /** In a filtered list's page head (`SubscribeLinks`): its feed, filters and all (`listFeedOfferOf`). */
-  listFeed: 'Diese Auswahl als RSS-Feed abonnieren',
+  /**
+   * The feed line's label in a filtered list's page head (`SubscribeLinks`):
+   * its feed, filters and all (`listFeedOfferOf`). „Gefilterte Liste", not
+   * „Auswahl" (read as a choice still to make) nor „Ansicht" (which would
+   * take in the order, and the feed keeps its own; maintainer, 22.12.2026).
+   */
+  listFeed: 'Diese gefilterte Liste abonnieren',
   /** `/laender/alle` without a filter: the whole list's feed (`listFeedOfferOf`'s `whole`). */
-  listFeedWhole: 'Diese Liste als RSS-Feed abonnieren',
+  listFeedWhole: 'Diese Liste abonnieren',
+  /** The feed line's one link, after its label, as the calendar line's links follow theirs. */
+  feedLink: 'RSS-Feed',
   /** In its place where the list's span has ended: nothing new would arrive. */
-  listFeedClosed: 'Diese Auswahl gibt es nicht als Feed: In einem abgeschlossenen Zeitraum kommt nichts Neues hinzu.',
+  listFeedClosed: 'Diese gefilterte Liste gibt es nicht als Feed: In einem abgeschlossenen Zeitraum kommt nichts Neues hinzu.',
 } as const

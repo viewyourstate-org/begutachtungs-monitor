@@ -177,7 +177,7 @@ const MINISTRY_GAP = gapDe(
          (`SubscribeLinks`, `listFeedOfferOf`), so this says where and when. -->
     <section id="auswahl" aria-labelledby="abo-auswahl" class="mt-8 scroll-mt-24">
       <h2 id="abo-auswahl" class="card-heading">
-        Eine Auswahl als Feed
+        Eine gefilterte Liste als Feed
       </h2>
       <p class="mt-1 text-sm text-ink-secondary">
         Jede Liste der Entwürfe lässt sich auch so abonnieren, wie sie
@@ -185,7 +185,7 @@ const MINISTRY_GAP = gapDe(
         <NuxtLink :to="BUND_DRAFTS_PATH" class="link-inline">Liste der Entwürfe des Bundes</NuxtLink>
         oder nur Verordnungen auf der
         <NuxtLink :to="LAENDER_DRAFTS_PATH" class="link-inline">Liste der Entwürfe der Länder</NuxtLink>.
-        Sind Filter gesetzt, steht oben auf der Liste „{{ SUBSCRIBE_DE.listFeed }}“.
+        Sind Filter gesetzt, steht oben auf der Liste „{{ SUBSCRIBE_DE.listFeed }}: {{ SUBSCRIBE_DE.feedLink }}“.
         Das gibt es nur für eine Liste, die bis heute reicht: In einem
         abgeschlossenen Zeitraum kommt nichts Neues hinzu. Die Sortierung
         der Liste gilt im Feed nicht. Er zeigt die {{ RSS_MAX_ITEMS }} neuesten Einträge, den
