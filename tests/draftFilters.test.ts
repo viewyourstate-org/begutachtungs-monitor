@@ -142,6 +142,20 @@ describe('draftFiltersFromQuery', () => {
     expect(draftFiltersFromQuery({ wer: 'klubs', eingebracht: 'ÖVP,GRÜNE' }).eingebracht).toBe('GRÜNE,ÖVP')
   })
 
+  it('ticks „Klubs" for a Klub set only where the set can apply (22.12.2026)', () => {
+    // „Ohne zugeordneten Entwurf" drops the set, and the kind goes with it: not „Klubs" without a word.
+    const unz = draftFiltersFromQuery({ begutachtung: 'unzugeordnet', eingebracht: 'NEOS,ÖVP,SPÖ' })
+    expect([unz.weg, unz.eingebracht]).toEqual([[], ''])
+    expect(kindsOnlyImplied({ begutachtung: 'unzugeordnet', eingebracht: 'NEOS,ÖVP,SPÖ' })).toEqual([])
+    // A kind the address names stays.
+    expect(draftFiltersFromQuery({ begutachtung: 'unzugeordnet', wer: 'klubs', eingebracht: 'NEOS,ÖVP,SPÖ' }).weg).toEqual(['klubs'])
+    // The Ministerium beside it still ticks its kind.
+    expect(draftFiltersFromQuery({ begutachtung: 'unzugeordnet', ministry: 'BMF', eingebracht: 'FPÖ' }).weg).toEqual(['ministerien'])
+    // Wherever the set applies it ticks „Klubs", as before.
+    expect(draftFiltersFromQuery({ begutachtung: 'ohne', eingebracht: 'FPÖ' }).weg).toEqual(['klubs'])
+    expect(draftFiltersFromQuery({ begutachtung: 'mit', eingebracht: 'FPÖ' }).weg).toEqual(['klubs'])
+  })
+
   it('drops with the Bund values the kind each only implied, on a list without the Bund (22.12.2026)', () => {
     const kept = (query: Record<string, unknown>) => kindsWithoutBundValues(draftFiltersFromQuery(query).weg, query)
     // `/laender/alle?ministry=BMF` is the whole list, not „Landesregierung" alone.

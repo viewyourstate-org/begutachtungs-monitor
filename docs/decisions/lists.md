@@ -672,8 +672,13 @@ filters and spans, the homepage and the site search. What an entry holds, and th
   for the laws' answer, which comes after the write-back has named the
   kind in the address, so which kinds a value only implied is read from
   the address the list arrived with (`kindsOnlyImplied`, `impliedKinds`),
-  and `listRequestsOf` takes it as an input. The old `art=` links map to
-  one kind each (`viewOfOldAddress`).
+  and `listRequestsOf` takes it as an input. A Klub set ticks „Klubs"
+  only where it can apply (`withImpliedKinds` by `moversApplyTo`,
+  22.12.2026): on the Bund's list `begutachtung=unzugeordnet` drops the
+  set as the address is read, and the kind it ticked stood alone, written
+  back as `wer=klubs` (two of the oracle's cases: 1 row of „Ausschüsse"
+  lost beside it in one, the list narrowed to „Klubs" in the other). The
+  old `art=` links map to one kind each (`viewOfOldAddress`).
   The button stands where more than one kind can hold a row; under a norm
   that is no law none, and the ministries' select stands alone where its
   values apply (not among the treaties). No Ministerium under „Ohne

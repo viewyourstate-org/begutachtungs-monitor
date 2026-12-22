@@ -14309,7 +14309,7 @@
    "vorlage:rv-830 d.B.",
    "law:law-BGBl. I Nr. 103/2026",
    "antrag:antrag-XXVIII-1300",
-   "law:law-BGBl. I Nr. 102/2026",
+   "antrag:ausschussantrag-XXVIII-750 +law",
    "vorlage:rv-31/BR",
    "antrag:antrag-XXVIII-1305",
    "antrag:antrag-XXVIII-1200 +law",
@@ -14322,10 +14322,10 @@
    "countLabel": "1 Regierungsvorlage ohne Begutachtung · 1 Ausschussantrag mit Ausschussbegutachtung · 3 Gesetze ohne Begutachtung · 1 Gesetz mit Ausschussbegutachtung · 6 Initiativanträge",
    "visibleKinds": {
     "drafts": 0,
-    "motions": 9,
+    "motions": 10,
     "vorlagen": 1,
     "treaties": 0,
-    "laws": 3
+    "laws": 2
    },
    "gateStatus": "success",
    "afterMovingAsOf": "2026-12-18",
@@ -18392,15 +18392,17 @@
   "requests": [
    "/api/antraege {\"gp\":\"XXVIII\"}",
    "/api/bundesgesetze {\"gp\":\"XXVIII\"}",
+   "/api/dashboard/zweite-runde {}",
    "/api/drafts {\"gp\":\"XXVIII\",\"status\":\"open\"}",
-   "/api/ris-drafts {\"gp\":\"XXVIII\",\"status\":\"open\"}"
+   "/api/ris-drafts {\"gp\":\"XXVIII\",\"status\":\"open\"}",
+   "/api/staatsvertraege {\"gp\":\"XXVIII\"}"
   ],
   "rows": [],
   "said": {
    "facetNotes": [
     "„Ohne zugeordneten Entwurf“: nur für Gesetze der Länder; die Liste ist deshalb nicht danach gefiltert."
    ],
-   "countLabel": "0 Initiativanträge",
+   "countLabel": "0 Entwürfe",
    "visibleKinds": {
     "drafts": 0,
     "motions": 0,
@@ -18415,16 +18417,12 @@
    "chosenView": {
     "norm": "",
     "begutachtung": "unzugeordnet",
-    "weg": [
-     "klubs"
-    ]
+    "weg": []
    },
    "appliedView": {
     "norm": "",
     "begutachtung": "",
-    "weg": [
-     "klubs"
-    ]
+    "weg": []
    },
    "standing": {
     "level": "bund",
@@ -18442,7 +18440,6 @@
    "address": {
     "status": "open",
     "begutachtung": "unzugeordnet",
-    "wer": "klubs",
     "von": "2026-09-01",
     "bis": "2026-12-15",
     "q": "1200/A"
@@ -18592,18 +18589,16 @@
    "/api/drafts {\"status\":\"closed\"}",
    "/api/ris-drafts {\"status\":\"closed\"}"
   ],
-  "rows": [
-   "me:me-XXVIII-2"
-  ],
+  "rows": [],
   "said": {
    "facetNotes": [
     "„Ohne zugeordneten Entwurf“: nur für Gesetze der Länder; die Liste ist deshalb nicht danach gefiltert."
    ],
    "topicScopeNote": "Nicht im Monitor: ein Thema bei Verordnungsentwürfen, Entwürfen der Länder, Staatsverträgen und Gesetzen ohne Entwurf, die nicht aus einem Initiativantrag hervorgingen. Der Monitor zeigt es nur bei Ministerialentwürfen, Vorlagen und Initiativanträgen, so wie es das Parlament vergibt.",
-   "topicUnknownNote": "Gerade nicht abrufbar: das Thema von 4 Einträgen; sie stehen deshalb nicht in der Liste.",
-   "countLabel": "1 Gesetzesentwurf",
+   "topicUnknownNote": "Gerade nicht abrufbar: das Thema eines Eintrags; er steht deshalb nicht in der Liste.",
+   "countLabel": "0 Ausschussanträge",
    "visibleKinds": {
-    "drafts": 1,
+    "drafts": 0,
     "motions": 0,
     "vorlagen": 0,
     "treaties": 0,
@@ -18618,7 +18613,6 @@
     "norm": "",
     "begutachtung": "unzugeordnet",
     "weg": [
-     "klubs",
      "ausschuesse"
     ]
    },
@@ -18626,7 +18620,6 @@
     "norm": "",
     "begutachtung": "",
     "weg": [
-     "klubs",
      "ausschuesse"
     ]
    },
@@ -18657,10 +18650,7 @@
    "address": {
     "status": "closed",
     "begutachtung": "unzugeordnet",
-    "wer": [
-     "klubs",
-     "ausschuesse"
-    ],
+    "wer": "ausschuesse",
     "thema": [
      "Gesundheit und Ernährung",
      "Soziales"

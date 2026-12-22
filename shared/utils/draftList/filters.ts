@@ -20,7 +20,7 @@ import { BIS_PARAM, LAND_PERIODS, type LandPeriodCalendars, orderedRange, parseL
 import { firstQueryValue } from '../queryParams'
 import { type MoverFilter, MOVERS_PARAM, parseMoverFilter } from './movers'
 import { topicsFromQuery } from './topics'
-import { ALL_ARTS, type ArtView, type BegutachtungFilter, coherentAfterMoving, coherentMovers, coherentView, isLawNorm, type NormFilter, type RouteFilter, ROUTES, UNZUGEORDNET_VIEW } from './view'
+import { ALL_ARTS, type ArtView, type BegutachtungFilter, coherentAfterMoving, coherentMovers, coherentView, isLawNorm, moversApplyTo, type NormFilter, type RouteFilter, ROUTES, UNZUGEORDNET_VIEW } from './view'
 
 /**
  * The address's parameter for the kinds, repeated (`?wer=klubs&wer=ausschuesse`).
@@ -95,10 +95,20 @@ export const FACETS_DE = {
  * „Ministerien", a Klub set one of „Klubs". An address that carries only
  * the value gets its kind written in, so the many links with `?ministry=`
  * keep their rows.
+ *
+ * A Klub set implies its kind only where it can apply (`moversApplyTo`,
+ * 22.12.2026): under „Ohne zugeordneten Entwurf" the set drops as the
+ * address is read (`coherentMovers`), and the kind it ticked went on
+ * standing alone: `/bund/entwuerfe?begutachtung=unzugeordnet&eingebracht=…`
+ * was narrowed to „Klubs" and rewritten as `wer=klubs`, with nothing on
+ * the page saying why. An implied kind goes with the value that implied
+ * it, as on a list of the Länder (`kindsWithoutBundValues`) and under
+ * „Ohne Entwurf" (`coherentFilters`); a kind the address names stays.
  */
 export function withImpliedKinds(v: ArtView, values: { ministry: string; eingebracht: string }): ArtView {
   if (!isLawNorm(v.norm)) return v
-  const add: RouteFilter[] = [...(values.ministry ? ['ministerien' as const] : []), ...(values.eingebracht ? ['klubs' as const] : [])]
+  const klubs = Boolean(values.eingebracht) && moversApplyTo({ ...v, weg: [...v.weg, 'klubs'] })
+  const add: RouteFilter[] = [...(values.ministry ? ['ministerien' as const] : []), ...(klubs ? ['klubs' as const] : [])]
   return add.every((k) => v.weg.includes(k)) ? v : coherentView({ ...v, weg: [...v.weg, ...add] })
 }
 
