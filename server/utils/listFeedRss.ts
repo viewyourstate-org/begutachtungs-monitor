@@ -22,6 +22,7 @@
 import type { AntragRow, DraftStation, FederalLaw, LandAntrag, LandLaw, OpenVorlage, RisConsultation, TreatyRow } from '../../shared/types'
 import { committeeMovedByDe, moversNoteDe } from '../../shared/utils/clubs'
 import { type DraftListRow, isLandLaw, landDraftDate, rowOrderKey, rowPathOf, rowStationDay } from '../../shared/utils/draftOrder'
+import { antragMoversDe } from '../../shared/utils/draftList/movers'
 import { listGapOf, type ListGap } from '../../shared/utils/draftList/notes'
 import { LIST_FEED_DE } from '../../shared/utils/draftList/listFeed'
 import { draftStationLabel, type StationLevel } from '../../shared/utils/draftStations'
@@ -84,10 +85,11 @@ function vorlageItem(siteUrl: string, gp: string, v: OpenVorlage): Pick<RssEntry
   }
 }
 
+/* Its own kind, as the row names it: a committee's motion by its word and its committee (main, 22.12.2026; `viewOfAntrag`). */
 function antragItem(a: AntragRow): Pick<RssEntry, 'title' | 'meta' | 'deadline'> {
   return {
-    title: `${itemCopyDe({ itemKind: 'initiativantrag' }).word} ${a.citation}: ${a.title}`,
-    meta: metaOf(moversNoteDe(a.moverClubs ?? []), a.date && `eingebracht am ${formatDateDe(a.date)}`),
+    title: `${itemCopyDe({ itemKind: a.kind }).word} ${a.citation}: ${a.title}`,
+    meta: metaOf(antragMoversDe(a), a.date && `eingebracht am ${formatDateDe(a.date)}`),
     deadline: null,
   }
 }

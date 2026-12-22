@@ -131,6 +131,13 @@ describe('the rows', () => {
     expect(items(body).every((i) => /<link>https:\/\/example\.test\/|<link>https:\/\/www\.parlament\.gv\.at\//.test(i))).toBe(true)
   })
 
+  it('names a committee\'s motion as the row does: its kind and its committee', async () => {
+    const { body } = await feed({ liste: 'bund' })
+    const item = items(body).find((i) => i.includes('750 d.B.'))!
+    expect(item).toContain('<title>Ausschussantrag 750 d.B.: Parteiengesetz, Änderung</title>')
+    expect(item).toContain('eingebracht vom Verfassungsausschuss')
+  })
+
   it('dates an item under a station tab by the day it reached that station', async () => {
     for (const [liste, station] of [['bund', 'bgbl'], ['bund', 'parlament'], ['laender', 'bgbl']] as [ListFeedListe, DraftStation][]) {
       const rows = await pageRows(liste, { station })
