@@ -103,11 +103,19 @@ export interface AntragRow {
   /**
    * What became of its text after it was moved (18.12.2026,
    * `shared/utils/antragAfterMoving.ts`): on a decided or promulgated
-   * Antrag the period's file entry, null where the file holds none for it
-   * (decided after the file's day, or the period not in the file); absent
-   * on every other state, which has no later text to speak of.
+   * Antrag the period's file entry, or since 22.12.2026, where the file
+   * holds none for it in a period it counts, the live count
+   * (`antragAfterMovingLive.ts`); null where there is neither (the period
+   * not in the file, or the live count not in time or a source failed);
+   * absent on every other state, which has no later text to speak of.
    */
   afterMoving?: AfterMoving | null
+  /**
+   * The day (ISO) of the live count `afterMoving` came from; absent where
+   * it is the file's, which `afterMovingMeasured` dates. The credit line
+   * under the rows takes the newest day (`afterMovingAsOf`).
+   */
+  afterMovingCountedOn?: string
 }
 
 /**
@@ -148,6 +156,11 @@ export interface AntraegeResponse {
   committeeMotionsUnread: boolean
   /** How the rows' `statementCount` was read (15.12.2026). */
   statementCounts: AntragStatementCountState
-  /** The day the period's file of `afterMoving` was written (ISO), null where the file holds no such period. */
+  /**
+   * The day the period's file of `afterMoving` was written (ISO), null
+   * where the file holds no such period: then nothing of the period is
+   * counted, live neither. Where it is set, a decided row without a fact is
+   * one whose live count did not come this time (`afterMovingGapNotes`).
+   */
   afterMovingMeasured: string | null
 }

@@ -19,8 +19,10 @@
  * `shared/data/antrag-nach-einbringung.json` and committed (maintainer,
  * 18.12.2026): a cold period is some 500 requests to Parliament and RIS,
  * too many for a request, and a closed period's numbers never move. An
- * Antrag decided after the file's day has no entry; the list says so
- * (`afterMovingGapNotes`), and its own page compares live.
+ * Antrag decided or promulgated after the file's day has no entry; since
+ * 22.12.2026 `/api/antraege` counts it live with the script's own code
+ * (`server/utils/parliament/antragAfterMovingLive.ts`), and where that
+ * count did not come in time the list says so (`afterMovingGapNotes`).
  *
  * WHAT IT CANNOT TELL. A count of new units says nothing about whether an
  * insertion is a new rule or a technical one

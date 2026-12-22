@@ -51,8 +51,10 @@ defineProps<{
       Zeile. Der Rechts-, Legislativ- und Wissenschaftliche Dienst des
       Parlaments nennt kurze Anträge, die erst im Ausschuss ihren Inhalt
       bekommen, „Trägerraketen“ (<ExternalLink :href="TRAEGERRAKETEN_SOURCE.href" class="link-inline">{{ TRAEGERRAKETEN_SOURCE.label }}</ExternalLink>).
-      Gezählt ist für {{ AFTER_MOVING_PERIODS_DE }}, bis zum Tag der letzten
-      Zählung; die Seite jedes Antrags vergleicht die Texte jederzeit.
+      Gezählt ist für {{ AFTER_MOVING_PERIODS_DE }}. Wurde ein Antrag nach
+      der letzten gespeicherten Zählung beschlossen oder kundgemacht, zählt
+      der Monitor ihn beim Aufruf. Die Seite jedes Antrags vergleicht die
+      Texte jederzeit.
       <template v-if="list">
         Unter keiner Auswahl steht ein Antrag, dessen Texte sich nicht
         vergleichen ließen, etwa weil einer nur als PDF vorliegt; die Liste

@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { AFTER_MOVING_PERIODS, afterMovingClassOf, afterMovingOf, type AfterMovingOutcome } from '../shared/utils/antragAfterMoving'
 import { ANTRAG_AFTER_MOVING, afterMovingEntryFor } from '../server/utils/parliament/antragAfterMovingFile'
-import { AFTER_MOVING_PERIODS_DE, afterMovingGapNotes, afterMovingLineDe } from '../app/utils/afterMoving'
+import { AFTER_MOVING_PERIODS_DE, afterMovingAsOfDay, afterMovingGapNotes, afterMovingLineDe } from '../app/utils/afterMoving'
 import { periodsSpanDe } from '../app/utils/periodSpan'
 
 const absent = (reason = 'Der Ausschuss hat keine geänderte Fassung des Gesetzestexts veröffentlicht.'): AfterMovingOutcome => ({ kind: 'absent', reason })
@@ -116,12 +116,35 @@ describe('afterMovingGapNotes', () => {
         { state: 'open' },
       ],
     })).toEqual([
-      'Nicht im Monitor: bei 1 beschlossenen Antrag, was seit der Einbringung am Gesetzestext geändert wurde: gezählt ist bis zum 18.12.2026. Die Seite jedes Antrags vergleicht die Texte.',
+      'Gerade nicht abrufbar: bei 1 beschlossenen Antrag, was seit der Einbringung am Gesetzestext geändert wurde. Die Seite jedes Antrags vergleicht die Texte.',
       'Nicht im Monitor: bei 1 beschlossenen Antrag der Vergleich des Gesetzestexts seit der Einbringung. Die Seite jedes Antrags nennt den Grund.',
     ])
   })
+  it('says nothing of a row the live count gave a fact', () => {
+    expect(afterMovingGapNotes({
+      gp: 'XXVIII',
+      afterMovingMeasured: '2026-12-18',
+      items: [{ state: 'decided', afterMoving: { kind: 'noLaterText' } }, { state: 'promulgated', afterMoving: { kind: 'gap', reason: 'Nicht lesbar: Die Artikel ließen sich nicht paaren.' } }],
+    })).toEqual(['Nicht lesbar: bei 1 beschlossenen Antrag der Vergleich des Gesetzestexts seit der Einbringung. Die Seite jedes Antrags nennt den Grund.'])
+    expect(afterMovingGapNotes({ gp: 'XXVIII', afterMovingMeasured: '2026-12-18', items: [{ state: 'decided', afterMoving: null }, { state: 'promulgated', afterMoving: null }] })).toEqual([
+      'Gerade nicht abrufbar: bei 2 beschlossenen Anträgen, was seit der Einbringung am Gesetzestext geändert wurde. Die Seite jedes Antrags vergleicht die Texte.',
+    ])
+  })
+
   it('names a period the file does not hold', () => {
     expect(afterMovingGapNotes({ gp: 'XXV', afterMovingMeasured: null, items: [{ state: 'decided', afterMoving: null }] })[0]).toMatch(/^Nicht im Monitor: was seit der Einbringung am Gesetzestext der Anträge der XXV\. GP/)
+  })
+})
+
+describe('afterMovingAsOfDay', () => {
+  const fact = afterMovingOf({ ausschuss: absent(), plenum: absent(), bgbl: compared({ total: 2, inserted: 1 }) }, null)
+  it('dates the credit by the newest count among the rows: the file\'s, or a live count\'s own', () => {
+    expect(afterMovingAsOfDay('2026-12-18', [{ afterMoving: fact }])).toBe('2026-12-18')
+    expect(afterMovingAsOfDay('2026-12-18', [{ afterMoving: fact }, { afterMoving: fact, afterMovingCountedOn: '2026-12-22' }])).toBe('2026-12-22')
+  })
+  it('gives no day where no row carries a comparison', () => {
+    expect(afterMovingAsOfDay('2026-12-18', [{ afterMoving: null }, { afterMoving: { kind: 'noLaterText' } }])).toBeNull()
+    expect(afterMovingAsOfDay('2026-12-18', [])).toBeNull()
   })
 })
 

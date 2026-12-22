@@ -112,6 +112,7 @@ import {
   type HalfState,
 } from './draftFilters'
 import { viewOfDraft, viewOfRow, type EntryView } from './entryView'
+import { afterMovingAsOfDay, afterMovingGapNotes } from './afterMoving'
 import { EU_ECI_LIST_DE, euEciListView, sortEciRows, type EuEciRowView } from './euEciList'
 import { EU_FENSTER_DE, euFensterView, sortFensterRows, type EuFensterRowView } from './euFenster'
 import { EU_UMSETZUNG_DE, euUmsetzungRunningCount, euUmsetzungTabRows, euUmsetzungView, sortUmsetzungRows, type EuUmsetzungRowView } from './euUmsetzung'
@@ -1319,20 +1320,31 @@ export function bundEnactedPreview(s: {
  * their way or failed (the block's notes say a failure), and where none is
  * decided: a heading over nothing is noise. Where the period's item list
  * was not read, the committee's motions are missing, and the block says so
- * (`notes`), with or without rows (code review, 22.12.2026).
+ * (`notes`), with or without rows (code review, 22.12.2026). The notes
+ * also say why a shown row has no line, in the list's words
+ * (`afterMovingGapNotes`; maintainer, 22.12.2026: the newest rows are the
+ * ones counted live, and a count that did not come is never silent).
  */
-export function bundDecidedRows(antraege: PageSource<OpenAntraege>, named: readonly string[] = []): { rows: EntryView[]; total: number; notes: string[] } {
-  if (antraege.state !== 'ready' || !antraege.data) return { rows: [], total: 0, notes: [] }
+export function bundDecidedRows(antraege: PageSource<OpenAntraege>, named: readonly string[] = []): { rows: EntryView[]; total: number; asOf: string | null; notes: string[] } {
+  if (antraege.state !== 'ready' || !antraege.data) return { rows: [], total: 0, asOf: null, notes: [] }
   const skip = new Set(named)
   const all = antraege.data.decided
     .filter((a) => !skip.has(a.citation))
     .sort((a, b) => b.date.localeCompare(a.date) || b.inr - a.inr)
   // The block's three, as every preview on the page (maintainer,
   // 19.12.2026); the heading's link leads to the tab where all stand.
+  const shown = all.slice(0, LEVEL_PREVIEW_ROWS)
+  // The count's day for the credit, where a shown row carries the line:
+  // the file's, or a live count's own (`afterMovingAsOfDay`).
+  const { gp, afterMovingMeasured } = antraege.data
   return {
-    rows: all.slice(0, LEVEL_PREVIEW_ROWS).map((a) => viewOfRow(antragRow(a))),
+    rows: shown.map((a) => viewOfRow(antragRow(a))),
     total: all.length,
-    notes: antraege.data.committeeMotionsUnread ? [COMMITTEE_MOTIONS_UNREAD] : [],
+    asOf: afterMovingAsOfDay(afterMovingMeasured, shown),
+    notes: [
+      ...(antraege.data.committeeMotionsUnread ? [COMMITTEE_MOTIONS_UNREAD] : []),
+      ...afterMovingGapNotes({ gp, afterMovingMeasured, items: shown }),
+    ],
   }
 }
 

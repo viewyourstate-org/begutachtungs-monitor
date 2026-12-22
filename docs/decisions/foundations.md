@@ -351,6 +351,11 @@ holds, and the other areas: `docs/decisions.md`.
 
 ## Operations
 
+- **What has to be run again by hand stands in `docs/routines.md`**
+  (maintainer, 22.12.2026). A committed data file, or a script that
+  writes one, gets its row there in the same change. The files with no
+  rhythm of their own are run together in a quarterly data round, at the
+  end of March, June, September and December.
 - **The deploy waits for the prewarm.** A restart empties every memory cache, so
   warming before it is pointless; `✔ deployed` means the next visitor finds a
   warm server. A failed prewarm does not fail the deploy.

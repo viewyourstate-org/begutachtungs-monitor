@@ -19,7 +19,7 @@
 import type { AntraegeResponse, AntragRow } from '#shared/types'
 import type { AfterMoving, AfterMovingFilter } from '#shared/utils/antragAfterMoving'
 import { AFTER_MOVING_PERIODS, afterMovingClassOf } from '#shared/utils/antragAfterMoving'
-import { countLabelDe, formatDateDe } from '#shared/utils/format'
+import { countLabelDe } from '#shared/utils/format'
 import { gapDe, splitGap, type GapKind } from '#shared/utils/gaps'
 import { parliamentDocumentSource, risSource } from '#shared/utils/provenance'
 import { periodsSpanDe } from './periodSpan'
@@ -86,14 +86,17 @@ export function antragAfterMovingAdmits(value: AfterMovingFilter, a: Pick<Antrag
 /**
  * What the select cannot place, once for the list, where a value is chosen
  * (under „alle" nothing is narrowed by it): the decided or promulgated
- * Anträge the file holds no comparison for. Each in the words of whose gap
- * it is — the period not counted, decided after the file's day, or the
- * comparison itself refused (by the lead word of the service's own
- * reason). An Antrag decided without a changed text published and not yet
- * promulgated is no gap: there is no later text yet. It stands under no
- * value without a note (maintainer, 19.12.2026: the notes above the rows
- * stay few); the Methode says so (`MethodAfterMoving`). „Antrag" since
- * 22.12.2026: the committee's motions carry the line too.
+ * Anträge without a comparison. Each in the words of whose gap it is —
+ * the period not counted; decided after the file's day and its live count
+ * not in this answer (not in time, or a source failed: „Gerade nicht
+ * abrufbar", since 22.12.2026, when such an Antrag began to be counted
+ * live); or the comparison itself refused (by the lead word of the
+ * service's own reason). An Antrag decided without a changed text
+ * published and not yet promulgated is no gap: there is no later text
+ * yet. It stands under no value without a note (maintainer, 19.12.2026:
+ * the notes above the rows stay few); the Methode says so
+ * (`MethodAfterMoving`). „Antrag" since 22.12.2026: the committee's
+ * motions carry the line too.
  */
 export function afterMovingGapNotes(
   a: Pick<AntraegeResponse, 'gp' | 'afterMovingMeasured'> & { items: readonly Pick<AntragRow, 'state' | 'afterMoving'>[] } | null | undefined,
@@ -105,8 +108,8 @@ export function afterMovingGapNotes(
     return [gapDe('outOfScope', `was seit der Einbringung am Gesetzestext der Anträge der ${a.gp}. GP geändert wurde. Gezählt ist das für ${AFTER_MOVING_PERIODS_DE}; die Seite jedes Antrags vergleicht die Texte.`)]
   }
   const notes: string[] = []
-  const late = decided.filter((r) => r.afterMoving === null).length
-  if (late) notes.push(gapDe('outOfScope', `bei ${countLabelDe(late, 'beschlossenen Antrag', 'beschlossenen Anträgen')}, was seit der Einbringung am Gesetzestext geändert wurde: gezählt ist bis zum ${formatDateDe(a.afterMovingMeasured)}. Die Seite jedes Antrags vergleicht die Texte.`))
+  const pending = decided.filter((r) => r.afterMoving === null).length
+  if (pending) notes.push(gapDe('unavailable', `bei ${countLabelDe(pending, 'beschlossenen Antrag', 'beschlossenen Anträgen')}, was seit der Einbringung am Gesetzestext geändert wurde. Die Seite jedes Antrags vergleicht die Texte.`))
   const byKind = new Map<GapKind, number>()
   for (const r of decided) {
     if (r.afterMoving?.kind !== 'gap') continue
@@ -115,6 +118,25 @@ export function afterMovingGapNotes(
   }
   for (const [kind, n] of byKind) notes.push(gapDe(kind, `bei ${countLabelDe(n, 'beschlossenen Antrag', 'beschlossenen Anträgen')} der Vergleich des Gesetzestexts seit der Einbringung. Die Seite jedes Antrags nennt den Grund.`))
   return notes
+}
+
+/**
+ * The day the credit line under rows with the line names (`SectionCredits`'s
+ * „Stand"): the newest count among the rows that carry a comparison — the
+ * file's day (`measured`), or a live count's own (`afterMovingCountedOn`,
+ * 22.12.2026). Null where no row carries one: then no credit for the count.
+ */
+export function afterMovingAsOfDay(
+  measured: string | null | undefined,
+  rows: readonly Pick<AntragRow, 'afterMoving' | 'afterMovingCountedOn'>[],
+): string | null {
+  let day: string | null = null
+  for (const r of rows) {
+    if (r.afterMoving?.kind !== 'compared') continue
+    const d = r.afterMovingCountedOn ?? measured ?? null
+    if (d && (!day || d > day)) day = d
+  }
+  return day
 }
 
 /**

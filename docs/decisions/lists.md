@@ -1031,10 +1031,44 @@ filters and spans, the homepage and the site search. What an entry holds, and th
     by a test). Measured that day: one cold Antrag (372/A
     XXVIII) is 6 requests; a cold GP XXVIII some 500 (203 records, 225
     Parliament documents, 69 Kundmachungen, 25 MB); the comparisons
-    themselves 3 s for all 202 Anträge with the documents on disk. An
-    Antrag decided after the file's day has no entry, and the list says so
-    under a value; its page compares live. A run whose source failed for an
-    Antrag leaves it out and says so.
+    themselves 3 s for all 202 Anträge with the documents on disk. A run
+    whose source failed for an Antrag leaves it out and says so.
+  - **The file for the past, live for the rest** (maintainer, 22.12.2026).
+    Until then an Antrag decided after the file's day had no line until
+    the next run and deploy, and the list said „gezählt ist bis zum …".
+    Now `/api/antraege` counts a decided or promulgated Antrag of either
+    kind the file holds nothing for, an Initiativantrag or a committee's
+    motion, each against its own kind's run, with the script's own code (`measureAfterMoving`,
+    `server/utils/parliament/antragAfterMovingLive.ts`; the outcome and the
+    fact in `antragAfterMovingOutcome.ts`, one rule for both). The cold
+    period stays in the file: its 500 requests are still too many for a
+    request. What is counted live is the few Anträge since the file's day,
+    a handful of requests each, most of whose documents the server already
+    fetches for the Antrag's page. Only for a kind the period's file holds
+    a run of (the file decides, not `AFTER_MOVING_PERIODS`, the browser's
+    copy of its list). A committee's motion is moved as its own text, with
+    no committee step after it, and a promulgated one whose record links no
+    text of the law is a gap, as in the script (`measureAfterMoving`). Two at a time, waited for until 6 s after the records are in
+    and never past 24 s since the request began (`LIVE_BUDGET_MS`,
+    `LIVE_DEADLINE_MS`, inside the page's 30 s; branch review, 22.12.2026:
+    a second 6 s after the records' 20 s could pass it); what does not come
+    in time goes on into the cache (`antrag-after-moving-live`, derived, a
+    day like `law-diff` beneath it, keyed by the Antrag and its
+    Kundmachung so a later one is recounted). No count is shown where a
+    source failed, nor where RIS names the Kundmachung and the comparison
+    has none yet (Parliament's record not linked, or `law-diff` still
+    holding the day before): that count would stop at the Plenarfassung of
+    a promulgated law (`liveFactOf`). Either is kept 5 minutes, so a
+    failing source is not asked on every view (`keepIncompleteFor`). A row
+    without its count this time stands under no value, and the list says
+    „Gerade nicht abrufbar: bei N beschlossenen Anträgen, was seit
+    der Einbringung am Gesetzestext geändert wurde." The „Beschlossen"
+    block on `/bund` says it too, for its three rows, in its box's head
+    (maintainer, 22.12.2026: its newest rows are the ones counted live,
+    and a missing line is never silent). The row carries the
+    live count's day (`afterMovingCountedOn`), and the credit's „Stand" is
+    the newest count among the rows (`afterMovingAsOfDay`). A run of the
+    script still keeps that share small.
   - **Measured 18.12.2026, GP XXVIII, through `/api/antraege`**: 195
     Antrag rows, 73 of them decided or promulgated (the file holds 80; the
     list leaves out the seven a draft's row names, 416/A among them). Of
@@ -1064,8 +1098,10 @@ filters and spans, the homepage and the site search. What an entry holds, and th
     Wahlrechtsänderungsgesetz 2023 (132 → 307, 189 new), 3734/A, the
     Dienstrechts-Novelle 2023 (10 → 193), 1663/A, the
     Medizinproduktegesetz (2 → 96 Paragraphen).
-  - **Rejected:** the comparison per request (some 500 upstream requests
-    for the first view of one period, on a 320 MB heap; rows never wait),
+  - **Rejected:** the comparison per request for a whole period (some 500
+    upstream requests for the first view of one period, on a 320 MB heap;
+    rows never wait; 22.12.2026 only the Anträge since the file's day are
+    counted per request, above),
     a cached server answer warmed in the background (a job and a cold
     build to run, for freshness the Antrag's page already gives), an order
     by units inserted (a sort by outcome), a cut-off at 5 new units (a

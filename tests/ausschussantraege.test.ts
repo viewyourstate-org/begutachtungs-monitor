@@ -164,7 +164,9 @@ describe('the count line and the gap sentences', () => {
 
 describe('/bund\'s block of decided motions', () => {
   const answer = (decided: AntragRow[], committeeMotionsUnread: boolean): OpenAntraege => ({
-    gp: 'XXVIII', items: [], notes: [], promulgated: [], decided, bgblUnread: false, committeeMotionsUnread, afterMovingMeasured: null,
+    // A counted period: what the block says of a row without its line is
+    // `afterMovingGapNotes`'s (antragAfterMoving.test.ts, levelPages.test.ts).
+    gp: 'XXVIII', items: [], notes: [], promulgated: [], decided, bgblUnread: false, committeeMotionsUnread, afterMovingMeasured: '2026-12-18',
   })
 
   it('holds both kinds, the newest Einlangen first', () => {

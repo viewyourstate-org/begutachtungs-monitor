@@ -571,6 +571,17 @@ describe('„Zuletzt Gesetz geworden": every new law of the Bund (19.12.2026)', 
     expect(BUND_BLOCKS_DE.enacted.decided.noun).toBe('Anträge unter „Parlament“')
   })
 
+  it('says why a shown decided row has no line, and says nothing where every row has one', () => {
+    const counted = { kind: 'compared', to: 'plenum', unitsMoved: 2, unitsNow: 5, inserted: 3, changed: 0, editorial: 0, removed: 0, lawsDropped: 0, lawsAdded: 0, insertedBy: { ausschuss: 3, plenum: 0 }, unit: 'anweisung' } as const
+    const a = (second: AntragRow['afterMoving']) => anträge([
+      antrag(1, { state: 'decided', date: '2026-12-01', afterMoving: counted }),
+      antrag(2, { state: 'decided', date: '2026-12-02', afterMoving: second }),
+    ], { afterMovingMeasured: '2026-12-18' })
+    expect(bundDecidedRows(ready(a(counted))).notes).toEqual([])
+    expect(bundDecidedRows(ready(a(null))).notes).toEqual(['Gerade nicht abrufbar: bei 1 beschlossenen Antrag, was seit der Einbringung am Gesetzestext geändert wurde. Die Seite jedes Antrags vergleicht die Texte.'])
+    expect(bundDecidedRows(loading).notes).toEqual([])
+  })
+
   it('links the Anträge with new provisions to a view the list keeps as written', () => {
     const { to } = BUND_BLOCKS_DE.enacted.decided.newProvisions
     const params = new URL(to, 'http://x').searchParams

@@ -10,7 +10,10 @@
  * pages), and one detail JSON per Antrag whose row cannot answer
  * (`needsReading`) through the leaf cache `gegenstand` — about 100 for
  * GP XXVIII (its Anträge still in the house), about 80 for XXVII (the
- * erledigten ones whose vote did not carry).
+ * erledigten ones whose vote did not carry). And „Gesetzestext seit der
+ * Einbringung" for a decided Antrag of either kind the period's file holds
+ * nothing for, counted live (`antragAfterMovingLive.ts`, 22.12.2026): the
+ * few decided or promulgated since the file's day.
  *
  * NO CACHE OF ITS OWN, as `zweite-runde` has none: the answer is a join of
  * cached reads, cheap to compute again, and a derived copy would be one more
@@ -22,7 +25,8 @@
  * run on into the leaf cache, so the next request has them. The Jahrgänge
  * failing makes no row `promulgated` and says so (`bgblUnread`).
  */
-import type { AntraegeResponse, DraftChain } from '#shared/types'
+import type { AntraegeResponse, AntragKind, DraftChain } from '#shared/types'
+import type { AntragListRow } from './list101'
 import { gpHasEnded, periodAgainstSource } from '#shared/utils/gp'
 import { todayIso } from '#shared/utils/format'
 import { withinBudget } from '../http/budget'
@@ -33,6 +37,8 @@ import type { BgblRecord } from '../ris/bgblJoin'
 import { BGBL_AUTH_FROM, yearsOfPeriod } from '../ris/skippedLaws'
 import { ANTRAG_AFTER_MOVING, afterMovingEntryFor } from './antragAfterMovingFile'
 import { afterMovingMeasuredOf } from '#shared/utils/antragAfterMoving'
+import { countAfterMovingLive } from './antragAfterMovingLive'
+import type { LiveAfterMoving } from './antragAfterMovingOutcome'
 import { getAntragStatementCounts, type AntragStatementCounts } from './antragStatementCounts'
 import { antragRowOf, classifyAntrag, committeeMotionsOf, compareAntragRows, needsReading, readAntragDetail, type AntragReading } from './antraege'
 import { getAntraegeForGp, getCurrentGp, getGegenstand, getItemsForGp } from './drafts'
@@ -47,6 +53,20 @@ const READ_BUDGET_MS = 20_000
 const STATION_MAP_BUDGET_MS = 2_500
 /** How long it waits for the period's count of Stellungnahmen (one read of list 142, `getAntragStatementCounts`). */
 const COUNTS_BUDGET_MS = 8_000
+/**
+ * „Gesetzestext seit der Einbringung" counted live (22.12.2026,
+ * `antragAfterMovingLive.ts`), for the decided Anträge the file holds
+ * nothing for: two at a time, since each is three or four comparisons one
+ * after the other, each several documents. The wait ends 6 s after the
+ * records are in, and never later than 24 s after the request began, so
+ * that the lists, the records and the count stay inside the page's 30 s
+ * for `/api/antraege` (`LEVEL_BUDGET_MS`; branch review, 22.12.2026: a
+ * second 6 s after the records' 20 s could pass it). What is not counted
+ * in time goes on into the cache for the next request.
+ */
+const LIVE_CONCURRENCY = 2
+const LIVE_BUDGET_MS = 6_000
+const LIVE_DEADLINE_MS = 24_000
 
 /**
  * The Anträge a Ministerialentwurf's row names as the route its text took
@@ -77,6 +97,7 @@ export function carriedAntraege(chains: Readonly<Record<number, Pick<DraftChain,
 }
 
 export async function getAntraege(gp: string): Promise<AntraegeResponse> {
+  const started = Date.now()
   // The count enriches the rows; it must not be able to take them away, nor
   // hold up the readings below: started first, its budget running from
   // here, awaited only once the records are in (15.12.2026).
@@ -105,6 +126,27 @@ export async function getAntraege(gp: string): Promise<AntraegeResponse> {
   const motions = (periodItems ?? []).filter((row) => row.doktyp === 'BUA' && !carried.has(row.citation))
   const motionBgblOf = new Map(motions.map((row) => [row.inr, records ? pickBgblIForItem(records, gp, { ityp: 'I', inr: row.inr, committeeMotion: true }) : null]))
 
+  // „Gesetzestext seit der Einbringung" where the period's file holds
+  // nothing for a decided Antrag of either kind: counted live, as it
+  // arrives within its budget. The Initiativanträge whose state needs no
+  // record start now, beside the records; the ones a record shows decided,
+  // and every committee's motion (each is read), once read. Only for a
+  // kind the period's file holds a run of: the file itself says so (a
+  // period never counted is some 500 requests, `lists.md`).
+  type Live = { kind: AntragKind; row: Pick<AntragListRow, 'inr' | 'status' | 'voteCarried'>; bgbl: { nummer: string; datum: string } | null }
+  const liveKey = (kind: AntragKind, inr: number) => `${kind}-${inr}`
+  const live = new Map<string, LiveAfterMoving>()
+  const countLive = (list: Live[]) => mapWithConcurrency(list, LIVE_CONCURRENCY, async ({ kind, row, bgbl }) => {
+    const found = await countAfterMovingLive(gp, kind, row.inr, bgbl?.nummer ?? null).catch(() => null)
+    if (found) live.set(liveKey(kind, row.inr), found)
+  })
+  const wantsLive = ({ kind, row, bgbl }: Live, reading: AntragReading | undefined): boolean => {
+    if (ANTRAG_AFTER_MOVING[gp]?.[kind] === undefined) return false
+    const state = classifyAntrag(row, { running, promulgated: bgbl !== null, reading })
+    return (state === 'decided' || state === 'promulgated') && afterMovingEntryFor(gp, kind, row.inr, bgbl?.datum ?? null) === null
+  }
+  const ownLive = (row: (typeof own)[number]): Live => ({ kind: 'initiativantrag', row, bgbl: bgblOf.get(row.inr) ?? null })
+
   // The records, as they arrive: what came within the budget counts, the
   // rest goes on into the leaf cache. Every committee's motion's record,
   // which names its committee, through the same pool and budget.
@@ -114,6 +156,8 @@ export async function getAntraege(gp: string): Promise<AntraegeResponse> {
     ...own.filter((row) => needsReading(row, running, bgblOf.get(row.inr) !== null)).map((row) => ({ ityp: 'A' as const, row })),
     ...motions.map((row) => ({ ityp: 'I' as const, row })),
   ]
+  const unread = new Set(toRead.map((t) => t.row))
+  const liveSoon = countLive(own.filter((row) => !unread.has(row)).map(ownLive).filter((t) => wantsLive(t, undefined)))
   await withinBudget(
     mapWithConcurrency(toRead, READ_CONCURRENCY, async ({ ityp, row }) => {
       try {
@@ -126,6 +170,15 @@ export async function getAntraege(gp: string): Promise<AntraegeResponse> {
     }),
     READ_BUDGET_MS,
   )
+  const liveLater = [
+    ...own.filter((row) => readings.has(row.inr)).map(ownLive).filter((t) => wantsLive(t, readings.get(t.row.inr))),
+    // Every motion, read or not: list 101 alone can show one decided
+    // (`committeeMotionsOf` reads its state the same way).
+    ...motions.map((row): Live => ({ kind: 'ausschussantrag', row, bgbl: motionBgblOf.get(row.inr) ?? null }))
+      .filter((t) => wantsLive(t, motionReadings.get(t.row.inr))),
+  ]
+  const liveLeft = Math.min(LIVE_BUDGET_MS, started + LIVE_DEADLINE_MS - Date.now())
+  await withinBudget(Promise.all([liveSoon, countLive(liveLater)]), Math.max(0, liveLeft))
 
   const counted = await countedSoon
   const countState = !counted ? 'failed' as const : counted.tooMany ? 'tooMany' as const : 'ok' as const
@@ -136,7 +189,8 @@ export async function getAntraege(gp: string): Promise<AntraegeResponse> {
       const state = classifyAntrag(row, { running, promulgated: bgbl !== null, reading })
       const view = antragRowOf(row, state, bgbl, reading, { count: statementCountOf(counted, row.inr), state: countState })
       // What became of the text after it was moved: the committed file's
-      // entry, never computed here (a cold period is some 500 requests).
+      // entry for the past (a cold period is some 500 requests); the live
+      // count fills in below where it holds none.
       return state === 'decided' || state === 'promulgated' ? { ...view, afterMoving: afterMovingEntryFor(gp, 'initiativantrag', row.inr, bgbl?.datum ?? null) } : view
     })
     .concat(committeeMotionsOf(motions, {
@@ -145,6 +199,14 @@ export async function getAntraege(gp: string): Promise<AntraegeResponse> {
       readings: motionReadings,
       afterMovingOf: (inr, promulgatedOn) => afterMovingEntryFor(gp, 'ausschussantrag', inr, promulgatedOn),
     }))
+    // A decided row the file holds nothing for: the live count where it
+    // came within its budget, dated by its day. Null otherwise: the list
+    // says it was not counted this time (`afterMovingGapNotes`).
+    .map((row) => {
+      if (row.afterMoving !== null) return row
+      const fresh = live.get(liveKey(row.kind, row.inr))
+      return fresh ? { ...row, afterMoving: fresh.fact, afterMovingCountedOn: fresh.on } : row
+    })
     .sort(compareAntragRows)
   // A period that ended before the Bundesgesetzblatt in RIS begins was
   // never read: no failure, and the list says it in its own words

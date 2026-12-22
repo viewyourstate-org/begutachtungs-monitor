@@ -47,7 +47,10 @@
  *    file per key) is read from there and not asked again.
  *  - `createError`: an `Error` carrying the status, as h3's does.
  * The comparison's own cache (`law-diff`) is memoised for the run only, so
- * every run computes with the code as it stands.
+ * every run computes with the code as it stands. The steps per Antrag and
+ * the fact are `measureAfterMoving`
+ * (`server/utils/parliament/antragAfterMovingLive.ts`), which `/api/antraege`
+ * runs live for an Antrag decided after the file's day: one code for both.
  *
  * Units as moved: the Antrag's own text („Gesetzestext (Arbeitsdokument
  * ParlDion)", `findLawStations(…, 'A')`) through the service's reader
@@ -79,9 +82,8 @@
  */
 import { mkdir, readFile, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
-import type { AntragState, LawDiffResponse, LawDiffUnit, LawStationId, ProcedureRoot } from '../../shared/types'
+import type { AntragState, LawStationId, ProcedureRoot } from '../../shared/types'
 import { gpHasEnded, gpOfDay } from '../../shared/utils/gp'
-import { gapDe } from '../../shared/utils/gaps'
 import { todayIso } from '../../shared/utils/format'
 import { carriesDraft } from '../../shared/utils/motionPath'
 import { ANTRAG_PATHS } from '../../shared/utils/antragPathTable'
@@ -94,7 +96,8 @@ import { PARLIAMENT, getJson, scriptUserAgent } from '../lib/http'
 import { cachedJson } from '../lib/diskCache'
 import { fetchBgblRecords } from '../lib/corpus'
 import { argFlag, argPair } from '../lib/args'
-import { AFTER_MOVING_PERIODS, afterMovingOf, type AfterMoving, type AfterMovingOutcome, type AfterMovingPeriod } from '../../shared/utils/antragAfterMoving'
+import { AFTER_MOVING_PERIODS, type AfterMoving, type AfterMovingPeriod } from '../../shared/utils/antragAfterMoving'
+import { AFTER_MOVING_LATER, type StationOutcome } from '../../server/utils/parliament/antragAfterMovingOutcome'
 
 const SCRIPT = 'corpus/antragFuellung'
 const CACHE = join('.cache', 'antrag-fuellung')
@@ -196,10 +199,10 @@ for (const mod of [await import('../../server/utils/cache/base'), await import('
 }
 /* eslint-enable @typescript-eslint/no-explicit-any */
 
-const { getRootLawDiff } = await import('../../server/utils/diff/lawDiffService')
 const { getGegenstand } = await import('../../server/utils/parliament/drafts')
 const { findLawStations } = await import('../../server/utils/diff/stationDocuments')
 const { fetchDocument } = await import('../../server/utils/upstream/fetchDocument')
+const { measureAfterMoving } = await import('../../server/utils/parliament/antragAfterMovingLive')
 
 // ---------------------------------------------------------------------------
 // The period's Anträge and their states
@@ -231,72 +234,12 @@ const carried = new Set(Object.values(ANTRAG_PATHS[gp] ?? {}).filter((p) => carr
 // One Antrag through getRootLawDiff
 // ---------------------------------------------------------------------------
 
-type Stats = LawDiffResponse['stats']
-type Outcome =
-  | {
-    kind: 'compared'
-    stats: Stats
-    lawsOnlyInTo: number
-    lawsOnlyInToUnits: number
-    lawsOnlyInFrom: number
-    lawsOnlyInFromUnits: number
-    addedLaws: number
-    unitIds: string[]
-    /** Units on the left that took part (total − inserted) plus the laws only the left carries. */
-    fromUnits: number
-    /** Units on the right (total − removed). */
-    toUnits: number
-    inserted: LawDiffUnit[]
-  }
-  /** The station does not exist: no changed text published, not promulgated, … */
-  | { kind: 'absent'; reason: string }
-  /** The station exists, its text is no comparable document (PDF only). */
-  | { kind: 'pdf'; reason: string }
-  /** Both texts read, the comparison refused them (no §, no pair). */
-  | { kind: 'unreadable'; reason: string }
-  /** The call threw: a source did not answer. */
-  | { kind: 'error'; reason: string }
+// The comparisons and the fact are the server's own (`measureAfterMoving`,
+// `server/utils/parliament/antragAfterMovingLive.ts`): the list counts the
+// Anträge decided after the file's day live with the same code.
+type Outcome = StationOutcome
 
-async function compare(root: ProcedureRoot, from: LawStationId, to: LawStationId): Promise<Outcome> {
-  let r: LawDiffResponse
-  try {
-    r = await getRootLawDiff(root, from, to)
-  } catch (err) {
-    return { kind: 'error', reason: String((err as Error)?.message ?? err).slice(0, 200) }
-  }
-  if (r.available) {
-    const s = r.stats
-    return {
-      kind: 'compared',
-      stats: s,
-      lawsOnlyInTo: r.lawsOnlyInTo.length,
-      lawsOnlyInToUnits: r.lawsOnlyInTo.reduce((n, e) => n + e.units, 0),
-      lawsOnlyInFrom: r.lawsOnlyInFrom.length,
-      lawsOnlyInFromUnits: r.lawsOnlyInFrom.reduce((n, e) => n + e.units, 0),
-      addedLaws: r.addedLaws.length,
-      unitIds: r.units.map((u) => u.id),
-      fromUnits: s.total - s.inserted + r.lawsOnlyInFrom.reduce((n, e) => n + e.units, 0),
-      toUnits: s.total - s.removed,
-      inserted: r.units.filter((u) => u.change === 'inserted'),
-    }
-  }
-  const reason = r.unavailableReason ?? '?'
-  const station = (id: LawStationId) => r.stations.find((s) => s.id === id)
-  if (!station(to)) return { kind: 'absent', reason }
-  // The Antrag's own text missing beside a later one: a comparison the
-  // service could not make, in its own sentence — never „no later text".
-  if (!station(from)) return { kind: 'unreadable', reason }
-  if (!station(to)!.comparable || !station(from)!.comparable) return { kind: 'pdf', reason }
-  return { kind: 'unreadable', reason }
-}
-
-/** The script's outcome in the shape `afterMovingOf` reads. */
-function toShared(o: Outcome): AfterMovingOutcome {
-  if (o.kind !== 'compared') return o
-  return { kind: 'compared', stats: o.stats, lawsOnlyInFrom: { laws: o.lawsOnlyInFrom, units: o.lawsOnlyInFromUnits }, lawsOnlyInTo: o.lawsOnlyInTo, unitIds: o.unitIds }
-}
-
-const LATER = ['ausschuss', 'plenum', 'bgbl'] as const
+const LATER = AFTER_MOVING_LATER
 type Later = (typeof LATER)[number]
 type Origin = 'Ausschuss' | 'Plenum' | 'beide' | 'keine' | 'nur BGBl'
 
@@ -368,25 +311,14 @@ async function measure(list: AntragListRow): Promise<Row> {
     }
   }
 
-  // A committee's motion is the committee's text: no step of a committee
-  // after it, so that station is absent by construction, never compared.
-  for (const to of LATER) row.at[to] = committee && to === 'ausschuss' ? { kind: 'absent', reason: 'Der Ausschussantrag ist der Text des Ausschusses.' } : await compare(root, FROM, to)
-  const { ausschuss, plenum, bgbl: law } = row.at
-  if (ausschuss.kind === 'compared' && plenum.kind !== 'absent') row.committeeToPlenary = await compare(root, 'ausschuss', 'plenum')
-
-  // The one rule for the file and the summary (`afterMovingOf`).
-  row.fact = afterMovingOf(
-    { ausschuss: toShared(ausschuss), plenum: toShared(plenum), bgbl: toShared(law) },
-    row.committeeToPlenary && toShared(row.committeeToPlenary),
-  )
-  // RIS names a Kundmachung while the item's record links no text of it
-  // (22.12.2026: 368 and 441 d.B. XXVII, 676 d.B. XXVI): „no later text"
-  // would be false of a promulgated motion, so it is written as a gap,
-  // never dropped in silence. „Nicht lesbar": a record that links no
-  // document proves no absence (`ui.md`, the four lead words).
-  if (row.fact?.kind === 'noLaterText' && row.state === 'promulgated') {
-    row.fact = { kind: 'gap', reason: gapDe('unreadable', 'der Text der Kundmachung; der Datensatz des Parlaments verknüpft ihn bei diesem Antrag nicht.') }
-  }
+  // The one rule for the file, the summary and the list's live count
+  // (`measureAfterMoving`, `afterMovingOf`): for a committee's motion its
+  // own text against the later ones, and a promulgated one whose record
+  // links no text of the law a gap, never „no later text".
+  const measured = await measureAfterMoving(root, row.state === 'promulgated')
+  row.at = measured.at
+  row.committeeToPlenary = measured.committeeToPlenary
+  row.fact = measured.fact
   const f = row.fact
   if (f?.kind === 'compared') {
     row.committeeInserted = f.insertedBy.ausschuss

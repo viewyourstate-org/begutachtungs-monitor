@@ -271,11 +271,11 @@ const enactedGp = computed(() => enacted.value.gp ?? currentGp.value)
 /* The decided Anträge of the running period, whatever the block falls back to. */
 const decided = computed(() => bundDecidedRows(source(antraege), [...(meRv.data.value?.topics.named ?? []), ...(namedAtParlament.data.value ?? [])]))
 const decidedShown = computed(() => decided.value.rows)
-/* The count's day, where a shown row carries the line (`afterMovingLineDe`). */
 /* The link to the Anträge with new provisions, only where the period's count exists:
  * before the script has run for a new period its list holds no row (branch review, 20.12.2026). */
 const newProvisionsCounted = computed(() => !!antraege.data.value?.afterMovingMeasured)
-const decidedAsOf = computed(() => decidedShown.value.some((v) => v.afterMoving) ? antraege.data.value?.afterMovingMeasured ?? null : null)
+/* The count's day, where a shown row carries the line (`afterMovingLineDe`): the file's, or a live count's (`bundDecidedRows`). */
+const decidedAsOf = computed(() => decided.value.asOf)
 function retryEnacted() {
   for (const f of fallbackWanted.value ? [fallbackDrafts, fallbackLaws, fallbackAntraege] : [enactedDrafts, enactedLaws, antraege]) {
     if (f.error.value) f.refresh()
@@ -501,7 +501,9 @@ const rankedStands = computed(() => meState.value !== 'ready' || rankedShown.val
           {{ ENACTED.decided.heading }}
         </ListHeader>
         <EntryList v-if="decidedShown.length" :entries="decidedShown" lead="Antrag" :heading-level="4" class="mt-3" />
-        <!-- The committee's motions missing where the item list was not read (22.12.2026). -->
+        <!-- The committee's motions missing where the item list was not read
+             (22.12.2026), and why a shown row has no line, in the list's
+             words (22.12.2026). -->
         <GapNote v-for="n in decided.notes" :key="n" :text="n" class="mt-3 text-sm text-ink-muted" />
         <!-- The list by the rows' line (20.12.2026): every Antrag of the
              period, decided or promulgated, with new provisions since it

@@ -109,7 +109,7 @@ import { LAND_ANTRAEGE_FOLLOWED, joinLandAntraege, landAntraegeGapNotesDe, landA
 import { landAntraegeShownIn, landAntraegeWanted, landAntragOhneGapDe, landAntragStandsIn, landLawFacetsOf } from '~/utils/landAntraege'
 import { matchesQuery } from '#shared/utils/textMatch'
 import { antragMoversGapDe, moverAdmitsAntrag, moverSelectFor, MOVERS_NONE } from '~/utils/movers'
-import { afterMovingGapNotes, antragAfterMovingAdmits } from '~/utils/afterMoving'
+import { afterMovingAsOfDay, afterMovingGapNotes, antragAfterMovingAdmits } from '~/utils/afterMoving'
 import { antragHaystack, federalLawHaystack, landAntragHaystack, openVorlageHaystack, treatyHaystack } from '#shared/utils/searchHaystack'
 import { TOPIC_NONE, topicMatches } from '#shared/utils/topics'
 import { TOPIC_DE, TOPIC_SCOPE_DE, topicMenuOf, topicScopeApplies, topicUnknownDe, topicUntaggedDe } from '~/utils/topics'
@@ -1052,10 +1052,11 @@ export function useDraftList(filters: DraftFilters, sources: {
   })
   /* The day the Anträge' „Gesetzestext seit der Einbringung" lines were counted, where
    * the list shows Antrag rows that carry one: the list's credit line then
-   * names the count as ours and dates it (18.12.2026, `SectionCredits`). */
+   * names the count as ours and dates it (18.12.2026, `SectionCredits`) —
+   * the newest count, a live one's day where a row's came live (22.12.2026). */
   const afterMovingAsOf = computed(() => {
     const data = antraegeInView.value ? antraegeOfPeriod.value : null
-    return data?.afterMovingMeasured && data.items.some((a) => a.afterMoving?.kind === 'compared') ? data.afterMovingMeasured : null
+    return data ? afterMovingAsOfDay(data.afterMovingMeasured, data.items) : null
   })
   /* The drafts whose rows name an Antrag (`antraegeAtStations`): the
    * period's, before any search, topic or set of „Eingebracht von"

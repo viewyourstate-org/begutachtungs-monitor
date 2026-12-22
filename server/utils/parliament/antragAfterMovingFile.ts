@@ -16,8 +16,8 @@ export const ANTRAG_AFTER_MOVING: Readonly<Record<string, AfterMovingPeriod | un
  * after the file's day (branch review, 19.12.2026). The run then saw an
  * earlier state — no later text, a count that stopped at the
  * Plenarfassung, a gap of a station since passed — and the entry would
- * keep saying it; without one the list says the Antrag is not counted yet
- * (`afterMovingGapNotes`) until the next run.
+ * keep saying it; without one the Antrag is counted live
+ * (`antragAfterMovingLive.ts`, 22.12.2026).
  */
 export function afterMovingEntryFor(gp: string, kind: AntragKind, inr: number, promulgatedOn: string | null): AfterMoving | null {
   // Each kind its own run (22.12.2026): a d.B. number and an Antrag's number are different items.
