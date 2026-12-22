@@ -16,6 +16,7 @@ import { LAND_CODES } from '#shared/utils/laender'
 import { LAENDER_DRAFTS_PATH, landListNameDe, levelBackDe } from '#shared/utils/levelPaths'
 import { PAGE_NAME_DE } from '#shared/utils/pageNames'
 import { LAENDER_ANLIEGEN_GAP_DE, LAENDER_COUNT_GAP_DE, LAENDER_LIST_DE, landListLedeDe } from '~/utils/draftListCopy'
+import { SUBSCRIBE_LAENDER_ANCHOR } from '~/utils/subscribe'
 
 const props = defineProps<{
   /** The page's Land, null for every Land's list. */
@@ -44,7 +45,7 @@ const lede = computed(() => (props.land ? landListLedeDe(props.land) : LAENDER_L
           </p>
           <div class="mt-2">
             <!-- A Land's list: its own calendar and feed; every Land's: the way to `/abonnieren`. -->
-            <SubscribeLinks :source="land ?? undefined" :feed="feed" />
+            <SubscribeLinks :source="land ?? undefined" :feed="feed" :anchor="SUBSCRIBE_LAENDER_ANCHOR" />
           </div>
         </header>
         <LandChoice :current="land" :carried="carried" class="mt-6" />

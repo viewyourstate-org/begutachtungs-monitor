@@ -41,6 +41,8 @@ const props = defineProps<{
   source?: SourceCode
   ministry?: string
   feed?: ListFeedOffer
+  /** The section of `/abonnieren` the page link lands on, where the page is of one level (`/laender/alle`). */
+  anchor?: string
 }>()
 
 const { siteUrl } = useRuntimeConfig().public
@@ -109,7 +111,7 @@ const feedLink = computed(() => {
     <!-- Blue and standalone: subscribing is something to do (`docs/decisions/ui.md`, two hues). -->
     <NuxtLink
       v-else
-      :to="SUBSCRIBE_PATH"
+      :to="anchor ? { path: SUBSCRIBE_PATH, hash: `#${anchor}` } : SUBSCRIBE_PATH"
       class="inline-flex min-h-target items-center gap-2 text-sm link-nav"
     >
       <UIcon name="i-lucide-calendar-plus" class="size-4 shrink-0" aria-hidden="true" />

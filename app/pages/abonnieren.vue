@@ -41,7 +41,7 @@ import { feedUrlsOf } from '~/composables/useFeedUrls'
 import { useLateFetch } from '~/composables/useLateFetch'
 import { halfState } from '~/utils/draftFilters'
 import { blockStateLine } from '~/utils/lateBlocks'
-import { SUBSCRIBE_DE, subscribeAnchorOf } from '~/utils/subscribe'
+import { SUBSCRIBE_DE, SUBSCRIBE_LAENDER_ANCHOR, subscribeAnchorOf } from '~/utils/subscribe'
 import GapNote from '~/components/ui/GapNote.vue'
 import SubscribeRow from '~/components/ui/SubscribeRow.vue'
 
@@ -154,7 +154,8 @@ const MINISTRY_GAP = gapDe(
       </ul>
     </section>
 
-    <section aria-labelledby="abo-laender" class="mt-8">
+    <!-- `#laender`: where the Länder's lists send a reader (`SUBSCRIBE_LAENDER_ANCHOR`). -->
+    <section :id="SUBSCRIBE_LAENDER_ANCHOR" aria-labelledby="abo-laender" class="mt-8 scroll-mt-24">
       <h2 id="abo-laender" class="card-heading">
         Länder
       </h2>

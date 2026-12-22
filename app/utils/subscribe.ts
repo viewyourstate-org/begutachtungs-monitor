@@ -13,6 +13,13 @@ import { LAND_SLUG, SOURCE_NAME, type SourceCode } from '#shared/utils/laender'
 
 export const SUBSCRIBE_PATH = '/abonnieren'
 
+/**
+ * The Länder's section on `/abonnieren`: where `/laender/alle` sends its
+ * link (22.12.2026, maintainer: from the Länder's list a reader expects the
+ * Länder, not the page's top). The home page, of every level, keeps the top.
+ */
+export const SUBSCRIBE_LAENDER_ANCHOR = 'laender'
+
 /** A source's section on `/abonnieren`: the Land's slug, as its list's address has it. */
 export function subscribeAnchorOf(source: SourceCode): string {
   return source === 'bund' ? 'bund' : LAND_SLUG[source]
