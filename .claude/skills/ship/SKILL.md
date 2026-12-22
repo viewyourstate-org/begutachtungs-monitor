@@ -179,8 +179,8 @@ after it.
   Does it make following a law easier? Yes: better text comparisons,
   better data and so a fuller account of a law, a new list, filter or
   page, a reworked view. No: a bug fix, a refactor under the surface,
-  tooling, tests, docs, skills, a wording nobody would miss. In doubt,
-  no entry.
+  tooling, tests, docs, skills, a wording nobody would miss, and the list
+  of changes itself (22.12.2026, maintainer). In doubt, no entry.
 - **One exception:** a branch that does what a concern on `/feedback`
   asked gets an entry even when it is a fix, and names the concern in
   `concerns`. Look through the concerns under „Vorgemerkt"

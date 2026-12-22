@@ -1888,7 +1888,7 @@ the reasoning in full stands in that component's header comment.
   a law easier? Better text comparisons, better data and so a fuller
   account of a law, a new list, filter or page, a reworked view: yes. A
   bug fix, a refactor under the surface, tooling, tests, docs, a change to
-  wording nobody would miss: no. One exception: a branch that does what a
+  wording nobody would miss, the list of changes itself: no. One exception: a branch that does what a
   concern asked gets its entry even when it is a fix, for otherwise the
   concern could never become „Umgesetzt" and the reader who wrote would
   never see the answer. The entry is not written by hand: the session
