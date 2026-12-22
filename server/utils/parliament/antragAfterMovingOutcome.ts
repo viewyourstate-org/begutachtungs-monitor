@@ -99,14 +99,21 @@ export function afterMovingFromOutcomes(
 }
 
 /**
- * The fact a live count may show: none where the measurement gave none (a
- * source failed), and none where RIS names the Kundmachung (`promulgation`)
- * while the comparison found no BGBl station: the count would stop at the
- * Plenarfassung of a promulgated law (branch review, 22.12.2026).
+ * The fact a live count may show, and whether it may be kept for the day:
+ * none where the measurement gave none (a source failed). Where RIS names
+ * the Kundmachung (`promulgation`) while the comparison found no BGBl
+ * station (Parliament's record not linked, or `law-diff` still holding
+ * the day before), a count would stop at the Plenarfassung of a
+ * promulgated law: none is shown (branch review, 22.12.2026). The gap
+ * `measureAfterMoving` writes there instead of „no later text" is shown
+ * as the script writes it. Neither is kept for the day, so the next count
+ * after a short while finds the law once the comparison has it.
  */
-export function liveFactOf(fact: AfterMoving | null, bgbl: StationOutcome, promulgation: string | null): AfterMoving | null {
-  if (!fact) return null
-  return promulgation !== null && bgbl.kind === 'absent' ? null : fact
+export function liveFactOf(fact: AfterMoving | null, bgbl: StationOutcome, promulgation: string | null): { fact: AfterMoving | null; settled: boolean } {
+  const lagging = promulgation !== null && bgbl.kind === 'absent'
+  if (!fact) return { fact: null, settled: false }
+  if (lagging && fact.kind === 'compared') return { fact: null, settled: false }
+  return { fact, settled: !lagging }
 }
 
 /** A live count, and the day it was made: the list's credit dates the count by it. */

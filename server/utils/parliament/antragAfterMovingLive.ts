@@ -92,7 +92,7 @@ const readAfterMovingLive = defineCachedFunction(
   async (gp: string, kind: AntragKind, inr: number, promulgation: string | null): Promise<Gathered<LiveAfterMoving | null>> => {
     const { at, fact } = await measureAfterMoving(afterMovingRootOf(gp, kind, inr), promulgation !== null)
     const counted = liveFactOf(fact, at.bgbl, promulgation)
-    return { value: counted ? { fact: counted, on: todayIso() } : null, complete: counted !== null }
+    return { value: counted.fact ? { fact: counted.fact, on: todayIso() } : null, complete: counted.settled }
   },
   {
     name: 'antrag-after-moving-live',

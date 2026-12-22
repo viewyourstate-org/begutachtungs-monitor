@@ -168,4 +168,11 @@ describe('the live count\'s cache', () => {
     expect(await countAfterMovingLive('XXVIII', 'initiativantrag', 900, null)).toMatchObject({ fact: { kind: 'compared', to: 'plenum' } })
     expect(await countAfterMovingLive('XXVIII', 'initiativantrag', 900, 'BGBl. I Nr. 12/2026')).toBeNull()
   })
+
+  it('shows the gap of a promulgated Antrag whose record links no later text, as the script writes it, without keeping it for the day', async () => {
+    const absent = { reason: 'Kein späterer Text.', stations: STATIONS.filter((st) => st.id === 'antrag') }
+    for (const to of ['ausschuss', 'plenum', 'bgbl'] as const) diffs.set(`antrag>${to}`, diff('antrag', to, absent))
+    const live = await countAfterMovingLive('XXVII', 'initiativantrag', 900, 'BGBl. I Nr. 7/2025')
+    expect(live).toMatchObject({ fact: { kind: 'gap', reason: expect.stringMatching(/^Nicht lesbar: der Text der Kundmachung/) } })
+  })
 })

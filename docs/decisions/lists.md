@@ -1058,8 +1058,10 @@ filters and spans, the homepage and the site search. What an entry holds, and th
     source failed, nor where RIS names the Kundmachung and the comparison
     has none yet (Parliament's record not linked, or `law-diff` still
     holding the day before): that count would stop at the Plenarfassung of
-    a promulgated law (`liveFactOf`). Either is kept 5 minutes, so a
-    failing source is not asked on every view (`keepIncompleteFor`). A row
+    a promulgated law (`liveFactOf`); the „Nicht lesbar" gap the script
+    writes there is shown as it writes it. None of these is kept longer
+    than 5 minutes, so a failing source is not asked on every view and a
+    lagging one is counted again soon (`keepIncompleteFor`). A row
     without its count this time stands under no value, and the list says
     „Gerade nicht abrufbar: bei N beschlossenen Anträgen, was seit
     der Einbringung am Gesetzestext geändert wurde." The „Beschlossen"
