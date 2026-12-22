@@ -925,10 +925,20 @@ filters and spans, the homepage and the site search. What an entry holds, and th
     (`isNovelleUnits`: „Änderungsanweisungen", else „Paragraphen"). One
     function decides it from the comparisons (`afterMovingOf`), for the
     file and for the script's own summary.
-  - **The row.** A line of its own under zone 2: „Gesetzestext seit der Einbringung: 3 →
-    123 Änderungsanweisungen; 121 neu (120 im Ausschuss, 1 im Nationalrat),
-    2 geändert, 1 entfallen", or „Gesetzestext seit der Einbringung unverändert: 4
-    Änderungsanweisungen". Only on a decided or promulgated Antrag. No mark,
+  - **The row.** A line of its own under zone 2: „Änderungsanweisungen
+    seit der Einbringung: 3 → 123, 121 neu", „…: 28 → 27" where no unit
+    came in, or „…: 4, unverändert" (the select's class); „Paragraphen"
+    where the comparison counts those. The count and the new units only
+    (maintainer, 22.12.2026: the rows read easier). „geändert",
+    „redaktionell", „entfallen", the laws dropped or added and the step
+    that inserted a unit are the comparison's on the Antrag's page. „neu"
+    stays because the arrow is the net: units in and out cancel, and in
+    96 of the 273 Anträge with new units the arrow shows fewer than came
+    in (6 → 6 with 6 new and 4 dropped; measured on
+    `antrag-nach-einbringung.json`, 22.12.2026). „unverändert" stays apart
+    from „4 → 4", which may be four rewritten units. The select keeps
+    „Gesetzestext seit der Einbringung" as its question: the row names
+    what it counts, the select what it asks. Only on a decided or promulgated Antrag. No mark,
     no colour, and never the word „Trägerrakete" as a label: the Methode
     quotes it as the Parliament's own (the RLW's Fachdossier on GP XXVII,
     `docs/research/begutachtung-uebersprungen.md`, 4b), with its source.
@@ -940,8 +950,8 @@ filters and spans, the homepage and the site search. What an entry holds, and th
   - **The select** „Gesetzestext seit der Einbringung: alle · mit neuen
     Bestimmungen · nur geändert · unverändert" (maintainer, 19.12.2026:
     „Text nach der Einbringung" did not say which text, „ergänzt" read
-    too close to „geändert", and „neu" is the comparison's own pill), in
-    the row's own words, so the select and the line name one thing alike (`?nachher=neu`,
+    too close to „geändert", and „neu" is the comparison's own pill), its
+    values in the row's words „neu" and „unverändert" (`?nachher=neu`,
     `geaendert`, `unveraendert`), one control for one question. A value
     holds only Initiativantrag rows (a law that came as one is its
     Antrag's row); every other row lacks the property. „Mit neuen

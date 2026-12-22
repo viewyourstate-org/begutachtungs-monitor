@@ -9,11 +9,11 @@
  * (`unitNoun` in `LawDiffSection`: a Novelle's „Änderungsanweisungen", else
  * „Paragraphen"). A fact of the procedure, never a verdict: no mark, no
  * colour, no word on whether the insertion was a new rule or a technical
- * one, which the count cannot tell (memo, 5.8). Where the committee and
- * the Nationalrat put the new units is said, because the comparison on the
- * page says it per step; who moved them is not (the committee's report names
- * persons, not Klubs; `framing.md`, „A Klub is named where the source
- * names it").
+ * one, which the count cannot tell (memo, 5.8). The row names the count
+ * and the new units only (22.12.2026); the steps and the other pills are
+ * the comparison's on the page. Who moved the units is never said (the
+ * committee's report names persons, not Klubs; `framing.md`, „A Klub is
+ * named where the source names it").
  */
 import type { AntraegeResponse, AntragRow } from '#shared/types'
 import type { AfterMoving, AfterMovingFilter } from '#shared/utils/antragAfterMoving'
@@ -34,54 +34,38 @@ const SELECT = {
 const { '': _all, ...CHIP } = SELECT
 
 export const AFTER_MOVING_DE = {
-  /** The row's lead, and the select's question. */
+  /** The select's question. */
   label: LABEL,
   select: SELECT,
   /** A chosen value named as a chip or in running text: the select's text. */
   chip: CHIP satisfies Record<Exclude<AfterMovingFilter, ''>, string>,
 } as const
 
-function unitsDe(n: number, unit: 'anweisung' | 'paragraph'): string {
-  return unit === 'anweisung' ? countLabelDe(n, 'Änderungsanweisung', 'Änderungsanweisungen') : countLabelDe(n, 'Paragraph', 'Paragraphen')
+/** The row's lead: the comparison's own noun for a unit (22.12.2026). */
+function leadDe(unit: 'anweisung' | 'paragraph'): string {
+  return `${unit === 'anweisung' ? 'Änderungsanweisungen' : 'Paragraphen'} seit der Einbringung`
 }
 
 /**
- * „121 neu (120 im Ausschuss, 1 im Nationalrat)", „8 neu im Ausschuss", or
- * „4 neu" alone. Each step's number is what that step's own comparison
- * inserted, and they need not add up to the whole way: a unit inserted in
- * the committee and dropped later, one the Kundmachung carries beyond the
- * Plenarfassung (2180/A XXVII: 4 new, 3 in the Nationalrat; 3776/A XXVII:
- * 6 new, 2 and 6 by step). The steps are named only where they account for
- * exactly the whole, so the parts never contradict the sum (branch review,
- * 19.12.2026); the page's comparison shows each step.
- */
-function insertedDe(f: Extract<AfterMoving, { kind: 'compared' }>): string {
-  const { ausschuss, plenum } = f.insertedBy
-  if (ausschuss + plenum !== f.inserted) return `${f.inserted} neu`
-  if (ausschuss && plenum) return `${f.inserted} neu (${ausschuss} im Ausschuss, ${plenum} im Nationalrat)`
-  return `${f.inserted} neu ${ausschuss ? 'im Ausschuss' : 'im Nationalrat'}`
-}
-
-/**
- * The row's line: „Gesetzestext seit der Einbringung: 3 → 123 Änderungsanweisungen; 121
- * neu (120 im Ausschuss, 1 im Nationalrat), 2 geändert, 1 entfallen" — or
- * „Gesetzestext seit der Einbringung unverändert: 4 Änderungsanweisungen". Null where
- * the fact is no comparison: with no later text the row says nothing about
- * the text (`framing.md`, „Text unverändert beschlossen" needs a text list),
- * and a gap is counted once for the list (`afterMovingGapNotes`).
+ * The row's line (maintainer, 22.12.2026): „Änderungsanweisungen seit der
+ * Einbringung: 28 → 27, 6 neu", „…: 28 → 27" where nothing came in, or
+ * „…: 4, unverändert". The count and the new units only, so the rows stay
+ * short; what was changed, editorial or dropped, and at which step, the
+ * comparison on the Antrag's page shows. „neu" stays because the arrow is
+ * the net: units that came in and units that went out cancel (6 → 6 with 6
+ * new and 4 dropped), and finding an Antrag filled after it was moved is
+ * why the line exists. „unverändert" (the select's class, so row and
+ * select never disagree) stays apart from „4 → 4", which may be four
+ * rewritten units. Null where the fact is no comparison: with no
+ * later text the row says nothing about the text (`framing.md`, „Text
+ * unverändert beschlossen" needs a text list), and a gap is counted once
+ * for the list (`afterMovingGapNotes`).
  */
 export function afterMovingLineDe(f: AfterMoving | null | undefined): string | null {
   if (!f || f.kind !== 'compared') return null
-  const parts = [
-    f.inserted ? insertedDe(f) : null,
-    f.changed ? `${f.changed} geändert` : null,
-    f.editorial ? `${f.editorial} redaktionell` : null,
-    f.removed ? `${f.removed} entfallen` : null,
-    f.lawsDropped ? `${countLabelDe(f.lawsDropped, 'Gesetz', 'Gesetze')} des Antrags nicht mehr enthalten` : null,
-    f.lawsAdded ? `${countLabelDe(f.lawsAdded, 'Gesetz', 'Gesetze')} hinzugekommen` : null,
-  ].filter(Boolean)
-  if (!parts.length) return `${AFTER_MOVING_DE.label} unverändert: ${unitsDe(f.unitsNow, f.unit)}`
-  return `${AFTER_MOVING_DE.label}: ${f.unitsMoved} → ${unitsDe(f.unitsNow, f.unit)}; ${parts.join(', ')}`
+  if (afterMovingClassOf(f) === 'unveraendert') return `${leadDe(f.unit)}: ${f.unitsNow}, unverändert`
+  /* No break at the arrow: on a phone „3 →" ended a line and „58" began the next. */
+  return `${leadDe(f.unit)}: ${f.unitsMoved}\u00A0→\u00A0${f.unitsNow}${f.inserted ? `, ${f.inserted} neu` : ''}`
 }
 
 /** Whether an Antrag's row stands under the chosen value; every row under „alle". */

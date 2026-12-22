@@ -78,17 +78,20 @@ describe('afterMovingClassOf', () => {
 })
 
 describe('the row line', () => {
-  it('says the numbers in the comparison\'s words', () => {
+  it('says the count and the new units, in the comparison\'s noun', () => {
     const f = { kind: 'compared' as const, to: 'bgbl' as const, unitsMoved: 3, unitsNow: 123, inserted: 121, changed: 2, editorial: 0, removed: 1, lawsDropped: 0, lawsAdded: 0, insertedBy: { ausschuss: 120, plenum: 1 }, unit: 'anweisung' as const }
-    expect(afterMovingLineDe(f)).toBe('Gesetzestext seit der Einbringung: 3 → 123 Änderungsanweisungen; 121 neu (120 im Ausschuss, 1 im Nationalrat), 2 geändert, 1 entfallen')
-    expect(afterMovingLineDe({ ...f, inserted: 8, insertedBy: { ausschuss: 8, plenum: 0 }, changed: 0, removed: 0, unitsNow: 9, unitsMoved: 1 })).toBe('Gesetzestext seit der Einbringung: 1 → 9 Änderungsanweisungen; 8 neu im Ausschuss')
-    expect(afterMovingLineDe({ ...f, inserted: 0, changed: 0, removed: 0, unitsNow: 1, unit: 'paragraph' })).toBe('Gesetzestext seit der Einbringung unverändert: 1 Paragraph')
+    expect(afterMovingLineDe(f)).toBe('Änderungsanweisungen seit der Einbringung: 3\u00A0→\u00A0123, 121 neu')
+    expect(afterMovingLineDe({ ...f, unit: 'paragraph' })).toBe('Paragraphen seit der Einbringung: 3\u00A0→\u00A0123, 121 neu')
   })
-  it('names the steps only where they add up to the new units (2180/A, 3776/A XXVII)', () => {
-    const f = { kind: 'compared' as const, to: 'bgbl' as const, unitsMoved: 2, unitsNow: 6, inserted: 4, changed: 0, editorial: 0, removed: 0, lawsDropped: 0, lawsAdded: 0, insertedBy: { ausschuss: 0, plenum: 3 }, unit: 'anweisung' as const }
-    expect(afterMovingLineDe(f)).toBe('Gesetzestext seit der Einbringung: 2 → 6 Änderungsanweisungen; 4 neu')
-    expect(afterMovingLineDe({ ...f, inserted: 6, insertedBy: { ausschuss: 2, plenum: 6 } })).toMatch(/; 6 neu$/)
-    expect(afterMovingLineDe({ ...f, insertedBy: { ausschuss: 0, plenum: 0 } })).toBe('Gesetzestext seit der Einbringung: 2 → 6 Änderungsanweisungen; 4 neu')
+  it('names new units the arrow hides (units in and out cancel)', () => {
+    const f = { kind: 'compared' as const, to: 'bgbl' as const, unitsMoved: 6, unitsNow: 6, inserted: 6, changed: 0, editorial: 0, removed: 4, lawsDropped: 0, lawsAdded: 0, insertedBy: { ausschuss: 6, plenum: 0 }, unit: 'anweisung' as const }
+    expect(afterMovingLineDe(f)).toBe('Änderungsanweisungen seit der Einbringung: 6\u00A0→\u00A06, 6 neu')
+  })
+  it('keeps a changed text with no new unit apart from an unchanged one', () => {
+    const f = { kind: 'compared' as const, to: 'bgbl' as const, unitsMoved: 28, unitsNow: 27, inserted: 0, changed: 0, editorial: 1, removed: 1, lawsDropped: 0, lawsAdded: 0, insertedBy: { ausschuss: 0, plenum: 0 }, unit: 'anweisung' as const }
+    expect(afterMovingLineDe(f)).toBe('Änderungsanweisungen seit der Einbringung: 28\u00A0→\u00A027')
+    expect(afterMovingLineDe({ ...f, unitsMoved: 4, unitsNow: 4, removed: 0, editorial: 0, changed: 4 })).toBe('Änderungsanweisungen seit der Einbringung: 4\u00A0→\u00A04')
+    expect(afterMovingLineDe({ ...f, unitsMoved: 1, unitsNow: 1, removed: 0, editorial: 0, unit: 'paragraph' })).toBe('Paragraphen seit der Einbringung: 1, unverändert')
   })
   it('says nothing about the text where there is no later one', () => {
     expect(afterMovingLineDe({ kind: 'noLaterText' })).toBeNull()

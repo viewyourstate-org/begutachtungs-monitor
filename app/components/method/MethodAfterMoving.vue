@@ -24,12 +24,13 @@ defineProps<{
       der Monitor den Gesetzestext, wie der Antrag eingebracht wurde, mit dem
       letzten Text, den es dazu gibt: dem Bundesgesetzblatt, sonst dem Text,
       den der Nationalrat beschlossen hat, sonst dem des Ausschusses. Gezählt
-      wird wie im Vergleich auf der Seite des Antrags, jede
-      Änderungsanweisung oder jeder Paragraph als „neu“, „geändert“,
-      „redaktionell“ oder „entfallen“, und bei den neuen, ob sie im Ausschuss
-      oder im Nationalrat dazukamen, wo das Parlament die Fassungen des
-      Ausschusses und des Nationalrates führt und die beiden Schritte
-      zusammen genau die neuen ergeben; sonst steht nur, wie viele neu sind.
+      wird wie im Vergleich auf der Seite des Antrags. Die Zeile nennt, wie
+      viele Änderungsanweisungen oder Paragraphen der Antrag hatte und wie
+      viele es jetzt sind, und wie viele davon neu sind; „unverändert“, wo
+      keine neu, geändert oder entfallen ist. Neue und entfallene können
+      sich aufheben, darum steht die Zahl der neuen eigens. Was geändert
+      wurde oder entfallen ist, und ob im Ausschuss oder im Nationalrat,
+      zeigt der Vergleich auf der Seite des Antrags.
       „Neu“ heißt: Diese Anweisung stand nicht im Antrag. Ob sie eine neue
       Regel bringt oder etwas Formales wie ein Zitat oder das Inkrafttreten,
       sagt die Zahl nicht; das zeigt der Text.

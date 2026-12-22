@@ -281,8 +281,8 @@ const externalHost = computed(() => {
       <!-- What became of an Initiativantrag's text after it was moved
            (18.12.2026, `afterMovingLineDe`): a line of its own under the
            Kennung, not a token in it — it is no part of who and what the
-           row is, and at „3 → 123 Änderungsanweisungen; 121 neu (…)" it
-           would push the topics apart. Muted like zone 2, no colour and no
+           row is, and at „Änderungsanweisungen seit der Einbringung: 3 → 123,
+           121 neu" it would push the topics apart. Muted like zone 2, no colour and no
            mark: a fact of the procedure, in the comparison's words. -->
       <p v-if="entry.afterMoving" class="text-sm text-ink-secondary">{{ entry.afterMoving }}</p>
 
