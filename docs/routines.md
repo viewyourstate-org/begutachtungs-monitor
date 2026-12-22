@@ -24,7 +24,9 @@ for f in $(git ls-files shared/data data | grep '\.json$'); do
 |---|---|---|---|
 | Feedback round | skill `feedback-round` | `shared/data/site-feedback-entries.json`, `site-feedback-groups.json` | End of each month; „Letzte Auswertung" on `/feedback` is older than last month (`docs/decisions/ui.md`) |
 
-## Quarterly data round (proposed 22.12.2026, not yet decided)
+## Quarterly data round
+
+At the end of March, June, September and December (decided 22.12.2026).
 
 One sitting for the files that have no rhythm of their own, so there is one
 date to remember instead of ten. Each shows its own „Stand" or says what it
