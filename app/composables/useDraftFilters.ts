@@ -2,7 +2,7 @@
  * The corpus list's filter state: read from the URL, written back to it, and
  * turned into the query both list endpoints are asked with.
  *
- * The parsing and serialising half is `app/utils/draftFilters.ts`, where it
+ * The parsing and serialising half is `shared/utils/draftList/filters.ts`, where it
  * is tested. What is left here is the reactivity — which refs there are, when
  * the search term settles, when the URL is rewritten, and when a navigation
  * rewrites the state.

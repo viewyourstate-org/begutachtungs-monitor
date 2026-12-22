@@ -236,7 +236,7 @@ export interface EntryView {
   /**
    * Zone 2, where a draft names its Ministerium: who brought a motion in,
    * by the act („eingebracht von NEOS, ÖVP und SPÖ", „eingebracht vom
-   * Verfassungsausschuss"; 17.12.2026, `app/utils/movers.ts`). Only on an
+   * Verfassungsausschuss"; 17.12.2026, `shared/utils/draftList/movers.ts`). Only on an
    * Initiativantrag's and an open committee's motion's row; absent or null
    * everywhere else, and on an Antrag whose Klubs could not be read (the
    * list says so once, `antragMoversGapDe`).

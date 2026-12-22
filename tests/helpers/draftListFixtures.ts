@@ -356,6 +356,7 @@ const compared = (inserted: number, changed: number): AfterMoving => ({
   kind: 'compared', to: 'bgbl', unitsMoved: 4, unitsNow: 4 + inserted, inserted, changed, editorial: 0, removed: 0, lawsDropped: 0, lawsAdded: 0, insertedBy: { ausschuss: inserted, plenum: 0 }, unit: 'paragraph',
 })
 const antrag = (gp: string, inr: number, over: Partial<AntragRow>): AntragRow => ({
+  kind: 'initiativantrag',
   gp,
   inr,
   citation: `${inr}/A`,
@@ -381,6 +382,8 @@ const ANTRAEGE: Record<string, AntragRow[]> = {
     antrag('XXVIII', 1302, { title: 'Mietrechtsgesetz, Änderung', moverClubs: null, date: '2026-04-15', state: 'rejected', topics: ['Wohnen'] }),
     antrag('XXVIII', 1303, { title: 'Gebührengesetz, Änderung (ÖVP, SPÖ, NEOS)', date: '2026-10-01', state: 'decided', afterMoving: compared(0, 0) }),
     antrag('XXVIII', 1304, { title: 'Schulunterrichtsgesetz, Änderung (GRÜNE)', moverClubs: ['GRÜNE'], date: '2026-03-10', state: 'withdrawn', topics: ['Bildung'] }),
+    /* A committee's motion, a row in every state since 22.12.2026 (main), joined to its law above. */
+    antrag('XXVIII', 750, { kind: 'ausschussantrag', citation: '750 d.B.', title: 'Parteiengesetz, Änderung', moverClubs: null, committee: 'Verfassungsausschuss', parliamentUrl: 'https://www.parlament.gv.at/gegenstand/XXVIII/I/750', date: '2026-09-15', state: 'promulgated', bgbl: { number: 'BGBl. I Nr. 102/2026', date: '2026-11-20' }, afterMoving: compared(2, 0) }),
     antrag('XXVIII', 1305, { title: 'Glücksspielgesetz, Änderung (ÖVP, SPÖ)', moverClubs: ['ÖVP', 'SPÖ'], date: '2026-11-05', state: 'decided', afterMoving: { kind: 'noLaterText' } }),
   ],
   XXVII: [

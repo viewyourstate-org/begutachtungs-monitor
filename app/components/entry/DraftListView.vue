@@ -134,9 +134,10 @@ const OPEN_UNAVAILABLE: Partial<Record<DraftStation, string>> = {
 
 /* „Art", „Entwurf" and the route (18.12.2026, one control per question;
  * one select „Art" of fourteen options until then) and the nouns they share
- * with the count line live in `app/utils/draftFilters.ts` (`FACETS_DE`,
- * `KIND_TERM`). Their options are built further down, where the answers
- * that decide which can be offered are read (`facetControls`). */
+ * with the count line live in `shared/utils/draftList/filters.ts`
+ * (`FACETS_DE`) and `app/utils/draftFilters.ts` (`KIND_TERM`). Their
+ * options are built further down, where the answers that decide which can
+ * be offered are read (`facetControls`). */
 
 /**
  * Two orders, and each of them answers a question this page is actually
@@ -185,7 +186,7 @@ const sortOptions = computed(() => SORT_OPTIONS.filter((o) => sortKeys.value.inc
 const countsStatements = computed(() => listCountsStatements(level.value))
 
 /* Filter state, URL binding and the query for both endpoints:
- * `useDraftFilters`, with the pure half in `app/utils/draftFilters.ts`. */
+ * `useDraftFilters`, with the pure half in `shared/utils/draftList/filters.ts`. */
 const filters = useDraftFilters({ bund, laender: chosenLaender })
 const { statusFilter, norm, gp, landtag, von, bis, customSpan, periodView, span, laenderSpan, ministry, thema, eingebracht, nachher, q, qDebounced, sort, reversed, stations, eu, begutachtung, weg, query, urlQueryWith, onNavigate } = filters
 /* What a link to this list over other sources keeps (10.12.2026): every

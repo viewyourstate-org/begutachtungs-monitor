@@ -11,7 +11,7 @@ import { BUND_DRAFTS_PATH } from '../shared/utils/levelPaths'
  * predicate for the endpoint, the list and the homepage (`topicMatches`),
  * the address that carries the choice, the endpoint's rule when the map
  * that carries the topics is missing, and what the list says about what a
- * topic cannot hold (`app/utils/topics.ts`).
+ * topic cannot hold (`shared/utils/draftList/topics.ts`).
  */
 
 describe('topicMatches', () => {

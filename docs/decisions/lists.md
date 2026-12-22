@@ -9,6 +9,7 @@ paths:
   - "app/components/land/LandChoice.vue"
   - "app/components/ui/{SpanSelect,SpanCutNote,DateRangeButton}.vue"
   - "shared/utils/{searchHaystack,periodCalendar,draftOrder,queryParams,topics,levelPaths}.ts"
+  - "shared/utils/draftList/**"
   - "server/utils/parliament/{topics,topicsService}.ts"
   - "server/api/suche.get.ts"
   - "server/utils/search/**"
@@ -515,8 +516,9 @@ filters and spans, the homepage and the site search. What an entry holds, and th
 - **Three questions, three controls: „Art", „Entwurf" and „Eingebracht
   von"** (the third the route „Eingebracht als" until 18.12.2026, next entry
   but one)
-  (18.12.2026, maintainer's decision; `ArtView`, `FACETS_DE`,
-  `facetControlsFor` in `app/utils/draftFilters.ts`). „Art" (`?norm=`) is
+  (18.12.2026, maintainer's decision; `ArtView` and `FACETS_DE` in
+  `shared/utils/draftList/filters.ts`, `facetControlsFor` in
+  `app/utils/draftFilters.ts`). „Art" (`?norm=`) is
   the kind of norm a row is about: „Alle Arten", „Gesetze", „Verordnungen",
   „Staatsverträge", „Andere" (the RIS kind `unbestimmt`, offered only while
   the view holds one or it is chosen). „Entwurf" (`?begutachtung=`) is
@@ -778,7 +780,7 @@ filters and spans, the homepage and the site search. What an entry holds, and th
 
 - **A motion's row names who brought it in, as Parliament records it; the
   Bund's list filters the Initiativanträge by it** (17.12.2026,
-  maintainer's decision; Klubs only since 18.12.2026; `app/utils/movers.ts`).
+  maintainer's decision; Klubs only since 18.12.2026; `shared/utils/draftList/movers.ts`).
   - **What a row says.** An Initiativantrag names its movers by the set of
     Klubs list 101 appends to its Betreff („ORF-Gesetz, Änderung (ÖVP,
     SPÖ, NEOS)", `clubsOfBetreff`, `AntragRow.moverClubs`), as `/zahlen`'s
@@ -872,7 +874,7 @@ filters and spans, the homepage and the site search. What an entry holds, and th
   (19.12.2026, decisions 1A to 4A of 18.12.2026,
   `docs/research/umsetzungsplan-landtag-initiativantraege.md`;
   `/api/laender/antraege`, `joinLandAntraege`, `landAntragStandsIn`,
-  `app/utils/landAntraege.ts`). The readers, one per Land, are in
+  `shared/utils/draftList/landAntraege.ts`). The readers, one per Land, are in
   `server/utils/laender/antraege/`; the list asks for the motions late, on
   the client, for the chosen Länder and the Länder half's span, cut by the
   day each was brought in.
@@ -949,7 +951,7 @@ filters and spans, the homepage and the site search. What an entry holds, and th
 
 - **An Initiativantrag's row says what became of its text after it was
   moved, and one select finds the rows by it** (maintainer, 18.12.2026;
-  `shared/utils/antragAfterMoving.ts`, `app/utils/afterMoving.ts`,
+  `shared/utils/antragAfterMoving.ts`, `shared/utils/draftList/afterMoving.ts`,
   `MethodEntwurfsliste`). A committee's motion's row too since 22.12.2026
   (`--ausschuss`): its text as moved is the committee's (the station `rv`
   of its record, „Ausschussantrag"), so only the Nationalrat's step and

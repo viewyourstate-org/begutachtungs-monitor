@@ -20,7 +20,12 @@
  * PURE, so tests/geltendeFassung.test.ts can hold the three apart.
  */
 import type { BgblLawsResponse } from '#shared/types'
+import { listDe } from '#shared/utils/draftList/listDe'
 import { risSource, type SourceEntry } from '#shared/utils/provenance'
+
+// Moved to `shared/utils/draftList/` so the server reads a list as the page
+// does; re-exported here so the importers stay as they are.
+export { listDe } from '#shared/utils/draftList/listDe'
 
 /** A row of `FactList` (its `Fact`, structurally — utils import no component). */
 export interface FassungFact {
@@ -52,12 +57,6 @@ export function fassungFacts(fassung: BgblLawsResponse | null | undefined, noun:
     out.push({ key: 'aufgehoben', title: 'Aufgehoben', text: `${listDe(repealed.map((law) => law.title))}.` })
   }
   return out
-}
-
-/** „A", „A und B", „A, B und C" — a German enumeration. */
-export function listDe(items: readonly string[]): string {
-  if (items.length <= 1) return items[0] ?? ''
-  return `${items.slice(0, -1).join(', ')} und ${items.at(-1)}`
 }
 
 /** What stands before the `i`-th of `n` items of such an enumeration, where each is markup of its own (a link): „", „, " or „ und ". */

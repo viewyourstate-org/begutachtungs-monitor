@@ -717,7 +717,7 @@ export function useDraftList(filters: DraftFilters, sources: {
 
   /**
    * „Eingebracht von" (17.12.2026, Klubs only since 18.12.2026,
-   * `app/utils/movers.ts`): a property of the route „Initiativantrag" — it
+   * `shared/utils/draftList/movers.ts`): a property of the route „Initiativantrag" — it
    * narrows the Initiativanträge to one recorded set of Klubs and leaves the
    * rows of other ticked routes as they are (a committee's motion records no
    * Klub). Choosing a set ticks the route; unticking the route clears the set
@@ -731,7 +731,7 @@ export function useDraftList(filters: DraftFilters, sources: {
   const appliedMovers = computed(() =>
     bund.value && eingebracht.value && moversApplyTo(appliedView.value) ? eingebracht.value : '')
   /**
-   * „Gesetzestext seit der Einbringung" (18.12.2026, `app/utils/afterMoving.ts`): a
+   * „Gesetzestext seit der Einbringung" (18.12.2026, `shared/utils/draftList/afterMoving.ts`): a
    * fact of an Initiativantrag's row alone, so a value leaves the Anträge
    * whose fact answers it and no row of another kind — each kind's step
    * below returns none, so the count line, the tabs and the notes count

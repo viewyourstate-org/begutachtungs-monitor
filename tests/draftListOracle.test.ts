@@ -27,6 +27,7 @@ import { computed, effectScope, nextTick, reactive, ref, shallowRef, toValue, wa
 import { afterAll, describe, expect, it, vi } from 'vitest'
 import { LAND_CODES } from '../shared/utils/laender'
 import { DRAFT_STATION_ORDER } from '../shared/utils/draftStations'
+import { antragRowKey } from '../shared/utils/draftOrder'
 import type { DraftStation, LandCode } from '../shared/types'
 import { listLevelOf, listSortKeys } from '../app/utils/draftFilters'
 import { type DataState, DATA_STATES, answerOf } from './helpers/draftListFixtures'
@@ -90,6 +91,8 @@ vi.stubGlobal('toValue', toValue)
 vi.stubGlobal('nextTick', nextTick)
 vi.stubGlobal('onMounted', (fn: () => void) => world.mounted.push(fn))
 vi.stubGlobal('onUnmounted', (fn: () => void) => world.unmounted.push(fn))
+/* A shared helper the composable takes from Nuxt's auto-imports, not by an import line. */
+vi.stubGlobal('antragRowKey', antragRowKey)
 vi.stubGlobal('useRoute', () => world.route)
 vi.stubGlobal('useRouter', () => ({ replace: (to: { query: Record<string, unknown> }) => { world.replaced.push(to.query) } }))
 vi.stubGlobal('useFetch', (url: string, opts: { query?: unknown; enabled?: unknown }) =>

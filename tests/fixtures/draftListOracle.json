@@ -20,7 +20,7 @@
    "vorlage:rv-830 d.B.",
    "law:law-BGBl. I Nr. 103/2026",
    "antrag:antrag-XXVIII-1300",
-   "law:law-BGBl. I Nr. 102/2026",
+   "antrag:ausschussantrag-XXVIII-750 +law",
    "vorlage:rv-31/BR",
    "treaty:staatsvertrag-XXVIII-810",
    "antrag:antrag-XXVIII-1305",
@@ -48,10 +48,10 @@
    "countLabel": "10 Gesetzesentwürfe · 3 Verordnungsentwürfe · 1 anderer Entwurf · 2 Regierungsvorlagen · 1 Ausschussantrag mit Ausschussbegutachtung · 3 Gesetze ohne Begutachtung · 1 Gesetz mit Ausschussbegutachtung · 1 Gesetz im Budgetverfahren · 1 Gesetz, Begutachtung nicht feststellbar · 6 Initiativanträge · 3 Staatsverträge",
    "visibleKinds": {
     "drafts": 14,
-    "motions": 10,
+    "motions": 11,
     "vorlagen": 2,
     "treaties": 3,
-    "laws": 4
+    "laws": 3
    },
    "gateStatus": "success",
    "afterMovingAsOf": "2026-12-18",
@@ -154,7 +154,7 @@
   "rows": [
    "law:law-BGBl. I Nr. 104/2026",
    "law:law-BGBl. I Nr. 103/2026",
-   "law:law-BGBl. I Nr. 102/2026",
+   "antrag:ausschussantrag-XXVIII-750 +law",
    "treaty:staatsvertrag-XXVIII-810",
    "antrag:antrag-XXVIII-1305",
    "antrag:antrag-XXVIII-1200 +law",
@@ -180,10 +180,10 @@
    "countSummary": "22 Einträge",
    "visibleKinds": {
     "drafts": 9,
-    "motions": 6,
+    "motions": 7,
     "vorlagen": 0,
     "treaties": 3,
-    "laws": 4
+    "laws": 3
    },
    "gateStatus": "success",
    "afterMovingAsOf": "2026-12-18",
@@ -358,7 +358,7 @@
    "antrag:antrag-XXVIII-1304"
   ],
   "said": {
-   "withoutDraftGap": "Nicht im Monitor: Regierungsvorlagen des Bundes ohne Entwurf, Ausschussanträge und Gesetzesanträge aus dem Bundesrat, die weder für Stellungnahmen offen noch kundgemacht sind.",
+   "withoutDraftGap": "Nicht im Monitor: Regierungsvorlagen des Bundes ohne Entwurf und Gesetzesanträge aus dem Bundesrat, die weder für Stellungnahmen offen noch kundgemacht sind.",
    "countLabel": "1 Gesetzesentwurf · 1 Regierungsvorlage · 1 Ausschussantrag mit Ausschussbegutachtung · 6 Initiativanträge · 1 Staatsvertrag",
    "visibleKinds": {
     "drafts": 1,
@@ -417,7 +417,7 @@
    "law:law-BGBl. I Nr. 104/2026",
    "law:law-BGBl. I Nr. 103/2026",
    "ris:ris-BEGUT_V2",
-   "law:law-BGBl. I Nr. 102/2026",
+   "antrag:ausschussantrag-XXVIII-750 +law",
    "antrag:antrag-XXVIII-1200 +law",
    "law:law-BGBl. I Nr. 100/2026",
    "antrag:antrag-XXVIII-1210 +law",
@@ -432,10 +432,10 @@
    "countSummary": "12 Einträge",
    "visibleKinds": {
     "drafts": 5,
-    "motions": 2,
+    "motions": 3,
     "vorlagen": 0,
     "treaties": 1,
-    "laws": 4
+    "laws": 3
    },
    "gateStatus": "success",
    "afterMovingAsOf": "2026-12-18",
@@ -488,7 +488,7 @@
    "vorlage:rv-830 d.B.",
    "law:law-BGBl. I Nr. 103/2026",
    "antrag:antrag-XXVIII-1300",
-   "law:law-BGBl. I Nr. 102/2026",
+   "antrag:ausschussantrag-XXVIII-750 +law",
    "vorlage:rv-31/BR",
    "antrag:antrag-XXVIII-1305",
    "antrag:antrag-XXVIII-1200 +law",
@@ -510,10 +510,10 @@
    "countLabel": "10 Gesetzesentwürfe · 2 Regierungsvorlagen · 1 Ausschussantrag mit Ausschussbegutachtung · 3 Gesetze ohne Begutachtung · 1 Gesetz mit Ausschussbegutachtung · 1 Gesetz im Budgetverfahren · 1 Gesetz, Begutachtung nicht feststellbar · 6 Initiativanträge",
    "visibleKinds": {
     "drafts": 10,
-    "motions": 10,
+    "motions": 11,
     "vorlagen": 2,
     "treaties": 0,
-    "laws": 4
+    "laws": 3
    },
    "gateStatus": "success",
    "afterMovingAsOf": "2026-12-18",
@@ -747,7 +747,7 @@
    "vorlage:rv-830 d.B.",
    "law:law-BGBl. I Nr. 103/2026",
    "antrag:antrag-XXVIII-1300",
-   "law:law-BGBl. I Nr. 102/2026",
+   "antrag:ausschussantrag-XXVIII-750 +law",
    "vorlage:rv-31/BR",
    "antrag:antrag-XXVIII-1305",
    "antrag:antrag-XXVIII-1200 +law",
@@ -760,10 +760,10 @@
    "countLabel": "1 Regierungsvorlage ohne Begutachtung · 1 Ausschussantrag mit Ausschussbegutachtung · 3 Gesetze ohne Begutachtung · 1 Gesetz mit Ausschussbegutachtung · 6 Initiativanträge",
    "visibleKinds": {
     "drafts": 0,
-    "motions": 9,
+    "motions": 10,
     "vorlagen": 1,
     "treaties": 0,
-    "laws": 3
+    "laws": 2
    },
    "gateStatus": "success",
    "afterMovingAsOf": "2026-12-18",
@@ -815,7 +815,7 @@
    "vorlage:rv-830 d.B.",
    "law:law-BGBl. I Nr. 103/2026",
    "antrag:antrag-XXVIII-1300",
-   "law:law-BGBl. I Nr. 102/2026",
+   "antrag:ausschussantrag-XXVIII-750 +law",
    "vorlage:rv-31/BR",
    "treaty:staatsvertrag-XXVIII-810",
    "antrag:antrag-XXVIII-1305",
@@ -846,10 +846,10 @@
    "countLabel": "10 Gesetzesentwürfe · 3 Verordnungsentwürfe · 1 anderer Entwurf · 2 Regierungsvorlagen · 1 Ausschussantrag mit Ausschussbegutachtung · 3 Gesetze ohne Begutachtung · 1 Gesetz mit Ausschussbegutachtung · 1 Gesetz im Budgetverfahren · 1 Gesetz, Begutachtung nicht feststellbar · 6 Initiativanträge · 3 Staatsverträge",
    "visibleKinds": {
     "drafts": 14,
-    "motions": 10,
+    "motions": 11,
     "vorlagen": 2,
     "treaties": 3,
-    "laws": 4
+    "laws": 3
    },
    "gateStatus": "success",
    "afterMovingAsOf": "2026-12-18",
@@ -1031,21 +1031,21 @@
   ],
   "rows": [
    "vorlage:rv-850 d.B.",
-   "law:law-BGBl. I Nr. 102/2026",
+   "antrag:ausschussantrag-XXVIII-750 +law",
    "me:me-XXVIII-42"
   ],
   "said": {
-   "withoutDraftGap": "Nicht im Monitor: Ausschussanträge, die weder für Stellungnahmen offen noch kundgemacht sind.",
    "countLabel": "1 Gesetzesentwurf · 1 Ausschussantrag mit Ausschussbegutachtung · 1 Gesetz mit Ausschussbegutachtung",
    "countSummary": "3 Einträge",
    "visibleKinds": {
     "drafts": 1,
-    "motions": 1,
+    "motions": 2,
     "vorlagen": 0,
     "treaties": 0,
-    "laws": 1
+    "laws": 0
    },
    "gateStatus": "success",
+   "afterMovingAsOf": "2026-12-18",
    "bundGpInView": "XXVIII",
    "selectedGp": "XXVIII",
    "othersInView": true,
@@ -1072,7 +1072,7 @@
      "ausschuesse"
     ],
     "movers": true,
-    "afterMoving": false
+    "afterMoving": true
    }
   },
   "writeBack": {}
@@ -1179,7 +1179,7 @@
    "vorlage:rv-850 d.B.",
    "antrag:antrag-XXVIII-1301",
    "antrag:antrag-XXVIII-1300",
-   "law:law-BGBl. I Nr. 102/2026",
+   "antrag:ausschussantrag-XXVIII-750 +law",
    "antrag:antrag-XXVIII-1305",
    "antrag:antrag-XXVIII-1200 +law",
    "antrag:antrag-XXVIII-1303",
@@ -1194,15 +1194,14 @@
    "antragNotes": [
     "Nicht lesbar: bei 1 Initiativantrag, welche Klubs ihn eingebracht haben; er steht unter „Kein Klub genannt“."
    ],
-   "withoutDraftGap": "Nicht im Monitor: Ausschussanträge, die weder für Stellungnahmen offen noch kundgemacht sind.",
    "countLabel": "3 Gesetzesentwürfe · 1 Ausschussantrag mit Ausschussbegutachtung · 1 Gesetz ohne Begutachtung · 1 Gesetz mit Ausschussbegutachtung · 1 Gesetz, Begutachtung nicht feststellbar · 6 Initiativanträge",
    "countSummary": "13 Einträge",
    "visibleKinds": {
     "drafts": 3,
-    "motions": 9,
+    "motions": 10,
     "vorlagen": 0,
     "treaties": 0,
-    "laws": 1
+    "laws": 0
    },
    "gateStatus": "success",
    "afterMovingAsOf": "2026-12-18",
@@ -1259,7 +1258,7 @@
    "antrag:antrag-XXVIII-1301",
    "vorlage:rv-830 d.B.",
    "antrag:antrag-XXVIII-1300",
-   "law:law-BGBl. I Nr. 102/2026",
+   "antrag:ausschussantrag-XXVIII-750 +law",
    "treaty:staatsvertrag-XXVIII-810",
    "antrag:antrag-XXVIII-1305",
    "antrag:antrag-XXVIII-1200 +law",
@@ -1285,16 +1284,16 @@
    "antragNotes": [
     "Nicht lesbar: bei 1 Initiativantrag, welche Klubs ihn eingebracht haben; er steht unter „Kein Klub genannt“."
    ],
-   "withoutDraftGap": "Nicht im Monitor: Regierungsvorlagen des Bundes ohne Entwurf und Ausschussanträge, die weder für Stellungnahmen offen noch kundgemacht sind.",
+   "withoutDraftGap": "Nicht im Monitor: Regierungsvorlagen des Bundes ohne Entwurf, die weder für Stellungnahmen offen noch kundgemacht sind.",
    "carriedOverFrom": "XXVII",
    "countLabel": "10 Gesetzesentwürfe · 3 Verordnungsentwürfe · 1 anderer Entwurf · 2 Regierungsvorlagen · 1 Ausschussantrag mit Ausschussbegutachtung · 2 Gesetze ohne Begutachtung · 1 Gesetz mit Ausschussbegutachtung · 1 Gesetz im Budgetverfahren · 1 Gesetz, Begutachtung nicht feststellbar · 6 Initiativanträge · 3 Staatsverträge",
    "countSummary": "31 Einträge",
    "visibleKinds": {
     "drafts": 14,
-    "motions": 9,
+    "motions": 10,
     "vorlagen": 2,
     "treaties": 3,
-    "laws": 3
+    "laws": 2
    },
    "gateStatus": "success",
    "afterMovingAsOf": "2026-12-18",
@@ -1548,7 +1547,7 @@
      }
     }
    },
-   "topicUnknownNote": "Gerade nicht abrufbar: das Thema von 5 Einträgen; sie stehen deshalb nicht in der Liste.",
+   "topicUnknownNote": "Gerade nicht abrufbar: das Thema von 6 Einträgen; sie stehen deshalb nicht in der Liste.",
    "countLabel": "2 Gesetzesentwürfe",
    "visibleKinds": {
     "drafts": 2,
@@ -1621,7 +1620,7 @@
      }
     }
    },
-   "topicUnknownNote": "Gerade nicht abrufbar: das Thema von 5 Einträgen; sie stehen deshalb nicht in der Liste.",
+   "topicUnknownNote": "Gerade nicht abrufbar: das Thema von 6 Einträgen; sie stehen deshalb nicht in der Liste.",
    "countLabel": "2 Gesetzesentwürfe · 1 Regierungsvorlage ohne Begutachtung",
    "countSummary": "3 Einträge",
    "visibleKinds": {
@@ -1687,7 +1686,7 @@
   ],
   "said": {
    "topicScopeNote": "Nicht im Monitor: ein Thema bei Verordnungsentwürfen, Entwürfen der Länder, Staatsverträgen und Gesetzen ohne Entwurf, die nicht aus einem Initiativantrag hervorgingen. Der Monitor zeigt es nur bei Ministerialentwürfen, Vorlagen und Initiativanträgen, so wie es das Parlament vergibt.",
-   "topicUnknownNote": "Gerade nicht abrufbar: das Thema von 5 Einträgen; sie stehen deshalb nicht in der Liste.",
+   "topicUnknownNote": "Gerade nicht abrufbar: das Thema von 6 Einträgen; sie stehen deshalb nicht in der Liste.",
    "countLabel": "1 Gesetzesentwurf · 1 Ausschussantrag mit Ausschussbegutachtung · 1 Initiativantrag",
    "countSummary": "3 Einträge",
    "visibleKinds": {
@@ -1936,13 +1935,15 @@
    "/api/staatsvertraege {}"
   ],
   "rows": [
+   "antrag:ausschussantrag-XXVIII-750 +law",
    "antrag:antrag-XXVIII-1200 +law"
   ],
   "said": {
-   "countLabel": "1 Gesetz ohne Begutachtung",
+   "countLabel": "1 Gesetz ohne Begutachtung · 1 Gesetz mit Ausschussbegutachtung",
+   "countSummary": "2 Anträge",
    "visibleKinds": {
     "drafts": 0,
-    "motions": 1,
+    "motions": 2,
     "vorlagen": 0,
     "treaties": 0,
     "laws": 0
@@ -2099,7 +2100,7 @@
    "vorlage:rv-830 d.B.",
    "law:law-BGBl. I Nr. 103/2026",
    "antrag:antrag-XXVIII-1300",
-   "law:law-BGBl. I Nr. 102/2026",
+   "antrag:ausschussantrag-XXVIII-750 +law",
    "vorlage:rv-31/BR",
    "antrag:antrag-XXVIII-1305",
    "antrag:antrag-XXVIII-1200 +law",
@@ -2121,10 +2122,10 @@
    "countLabel": "9 Gesetzesentwürfe · 1 Verordnungsentwurf · 2 Regierungsvorlagen · 1 Ausschussantrag mit Ausschussbegutachtung · 3 Gesetze ohne Begutachtung · 1 Gesetz mit Ausschussbegutachtung · 1 Gesetz im Budgetverfahren · 1 Gesetz, Begutachtung nicht feststellbar · 6 Initiativanträge",
    "visibleKinds": {
     "drafts": 10,
-    "motions": 10,
+    "motions": 11,
     "vorlagen": 2,
     "treaties": 0,
-    "laws": 4
+    "laws": 3
    },
    "gateStatus": "success",
    "afterMovingAsOf": "2026-12-18",
@@ -2329,7 +2330,7 @@
    "vorlage:rv-830 d.B.",
    "law:law-BGBl. I Nr. 103/2026",
    "antrag:antrag-XXVIII-1300",
-   "law:law-BGBl. I Nr. 102/2026",
+   "antrag:ausschussantrag-XXVIII-750 +law",
    "vorlage:rv-31/BR",
    "treaty:staatsvertrag-XXVIII-810",
    "antrag:antrag-XXVIII-1305",
@@ -2344,10 +2345,10 @@
    "countLabel": "3 Gesetzesentwürfe · 2 Verordnungsentwürfe · 2 Regierungsvorlagen · 1 Ausschussantrag mit Ausschussbegutachtung · 3 Gesetze ohne Begutachtung · 1 Gesetz mit Ausschussbegutachtung · 1 Gesetz im Budgetverfahren · 1 Gesetz, Begutachtung nicht feststellbar · 4 Initiativanträge · 1 Staatsvertrag",
    "visibleKinds": {
     "drafts": 5,
-    "motions": 8,
+    "motions": 9,
     "vorlagen": 2,
     "treaties": 1,
-    "laws": 4
+    "laws": 3
    },
    "gateStatus": "success",
    "afterMovingAsOf": "2026-12-18",
@@ -2398,7 +2399,7 @@
    "vorlage:rv-830 d.B.",
    "law:law-BGBl. I Nr. 103/2026",
    "antrag:antrag-XXVIII-1300",
-   "law:law-BGBl. I Nr. 102/2026",
+   "antrag:ausschussantrag-XXVIII-750 +law",
    "vorlage:rv-31/BR",
    "treaty:staatsvertrag-XXVIII-810",
    "antrag:antrag-XXVIII-1305",
@@ -2408,10 +2409,10 @@
    "countLabel": "3 Gesetzesentwürfe · 1 Verordnungsentwurf · 1 Regierungsvorlage ohne Begutachtung · 1 Ausschussantrag mit Ausschussbegutachtung · 2 Gesetze ohne Begutachtung · 1 Gesetz mit Ausschussbegutachtung · 1 Gesetz im Budgetverfahren · 3 Initiativanträge · 1 Staatsvertrag",
    "visibleKinds": {
     "drafts": 4,
-    "motions": 6,
+    "motions": 7,
     "vorlagen": 1,
     "treaties": 1,
-    "laws": 3
+    "laws": 2
    },
    "gateStatus": "success",
    "afterMovingAsOf": "2026-12-18",
@@ -2463,7 +2464,7 @@
    "vorlage:rv-830 d.B.",
    "law:law-BGBl. I Nr. 103/2026",
    "antrag:antrag-XXVIII-1300",
-   "law:law-BGBl. I Nr. 102/2026",
+   "antrag:ausschussantrag-XXVIII-750 +law",
    "vorlage:rv-31/BR",
    "treaty:staatsvertrag-XXVIII-810",
    "antrag:antrag-XXVIII-1305",
@@ -2491,10 +2492,10 @@
    "countLabel": "10 Gesetzesentwürfe · 3 Verordnungsentwürfe · 1 anderer Entwurf · 2 Regierungsvorlagen · 1 Ausschussantrag mit Ausschussbegutachtung · 3 Gesetze ohne Begutachtung · 1 Gesetz mit Ausschussbegutachtung · 1 Gesetz im Budgetverfahren · 1 Gesetz, Begutachtung nicht feststellbar · 6 Initiativanträge · 3 Staatsverträge",
    "visibleKinds": {
     "drafts": 14,
-    "motions": 10,
+    "motions": 11,
     "vorlagen": 2,
     "treaties": 3,
-    "laws": 4
+    "laws": 3
    },
    "gateStatus": "success",
    "afterMovingAsOf": "2026-12-18",
@@ -2550,6 +2551,7 @@
    "antrag:antrag-XXVIII-1300",
    "vorlage:rv-850 d.B.",
    "antrag:antrag-XXVIII-1301",
+   "antrag:ausschussantrag-XXVIII-750 +law",
    "antrag:antrag-XXVIII-1305",
    "antrag:antrag-XXVIII-1200 +law",
    "vorlage:rv-815 d.B.",
@@ -2561,7 +2563,6 @@
    "ris:ris-BEGUT_G1",
    "law:law-BGBl. I Nr. 104/2026",
    "law:law-BGBl. I Nr. 103/2026",
-   "law:law-BGBl. I Nr. 102/2026",
    "vorlage:rv-31/BR",
    "treaty:staatsvertrag-XXVIII-810",
    "law:law-BGBl. I Nr. 100/2026",
@@ -2576,10 +2577,10 @@
    "countLabel": "10 Gesetzesentwürfe · 3 Verordnungsentwürfe · 1 anderer Entwurf · 2 Regierungsvorlagen · 1 Ausschussantrag mit Ausschussbegutachtung · 3 Gesetze ohne Begutachtung · 1 Gesetz mit Ausschussbegutachtung · 1 Gesetz im Budgetverfahren · 1 Gesetz, Begutachtung nicht feststellbar · 6 Initiativanträge · 3 Staatsverträge",
    "visibleKinds": {
     "drafts": 14,
-    "motions": 10,
+    "motions": 11,
     "vorlagen": 2,
     "treaties": 3,
-    "laws": 4
+    "laws": 3
    },
    "gateStatus": "success",
    "afterMovingAsOf": "2026-12-18",
@@ -2631,7 +2632,7 @@
    "vorlage:rv-830 d.B.",
    "law:law-BGBl. I Nr. 103/2026",
    "antrag:antrag-XXVIII-1300",
-   "law:law-BGBl. I Nr. 102/2026",
+   "antrag:ausschussantrag-XXVIII-750 +law",
    "vorlage:rv-31/BR",
    "treaty:staatsvertrag-XXVIII-810",
    "antrag:antrag-XXVIII-1305",
@@ -2659,10 +2660,10 @@
    "countLabel": "10 Gesetzesentwürfe · 3 Verordnungsentwürfe · 1 anderer Entwurf · 2 Regierungsvorlagen · 1 Ausschussantrag mit Ausschussbegutachtung · 3 Gesetze ohne Begutachtung · 1 Gesetz mit Ausschussbegutachtung · 1 Gesetz im Budgetverfahren · 1 Gesetz, Begutachtung nicht feststellbar · 6 Initiativanträge · 3 Staatsverträge",
    "visibleKinds": {
     "drafts": 14,
-    "motions": 10,
+    "motions": 11,
     "vorlagen": 2,
     "treaties": 3,
-    "laws": 4
+    "laws": 3
    },
    "gateStatus": "success",
    "afterMovingAsOf": "2026-12-18",
@@ -7848,7 +7849,7 @@
    "law:law-BGBl. I Nr. 104/2026",
    "law:law-BGBl. I Nr. 103/2026",
    "ris:ris-BEGUT_V2",
-   "law:law-BGBl. I Nr. 102/2026",
+   "antrag:ausschussantrag-XXVIII-750 +law",
    "antrag:antrag-XXVIII-1200 +law",
    "law:law-BGBl. I Nr. 100/2026",
    "antrag:antrag-XXVIII-1210 +law",
@@ -7863,10 +7864,10 @@
    "countSummary": "12 Einträge",
    "visibleKinds": {
     "drafts": 5,
-    "motions": 2,
+    "motions": 3,
     "vorlagen": 0,
     "treaties": 1,
-    "laws": 4
+    "laws": 3
    },
    "gateStatus": "success",
    "afterMovingAsOf": "2026-12-18",
@@ -7983,7 +7984,7 @@
    "vorlage:rv-830 d.B.",
    "law:law-BGBl. I Nr. 103/2026",
    "antrag:antrag-XXVIII-1300",
-   "law:law-BGBl. I Nr. 102/2026",
+   "antrag:ausschussantrag-XXVIII-750 +law",
    "vorlage:rv-31/BR",
    "treaty:staatsvertrag-XXVIII-810",
    "antrag:antrag-XXVIII-1305",
@@ -8008,10 +8009,10 @@
    "countLabel": "9 Gesetzesentwürfe · 2 Regierungsvorlagen · 1 Ausschussantrag mit Ausschussbegutachtung · 3 Gesetze ohne Begutachtung · 1 Gesetz mit Ausschussbegutachtung · 1 Gesetz im Budgetverfahren · 1 Gesetz, Begutachtung nicht feststellbar · 6 Initiativanträge · 3 Staatsverträge · die Verordnungs- und einzelne Gesetzesentwürfe des Bundes sind gerade nicht abrufbar",
    "visibleKinds": {
     "drafts": 9,
-    "motions": 10,
+    "motions": 11,
     "vorlagen": 2,
     "treaties": 3,
-    "laws": 4
+    "laws": 3
    },
    "gateStatus": "success",
    "afterMovingAsOf": "2026-12-18",
@@ -8055,7 +8056,7 @@
    "vorlage:rv-830 d.B.",
    "law:law-BGBl. I Nr. 103/2026",
    "antrag:antrag-XXVIII-1300",
-   "law:law-BGBl. I Nr. 102/2026",
+   "antrag:ausschussantrag-XXVIII-750 +law",
    "vorlage:rv-31/BR",
    "antrag:antrag-XXVIII-1305",
    "antrag:antrag-XXVIII-1200 +law",
@@ -8068,10 +8069,10 @@
    "countLabel": "1 Regierungsvorlage ohne Begutachtung · 1 Ausschussantrag mit Ausschussbegutachtung · 3 Gesetze ohne Begutachtung · 1 Gesetz mit Ausschussbegutachtung · 6 Initiativanträge",
    "visibleKinds": {
     "drafts": 0,
-    "motions": 9,
+    "motions": 10,
     "vorlagen": 1,
     "treaties": 0,
-    "laws": 3
+    "laws": 2
    },
    "gateStatus": "success",
    "afterMovingAsOf": "2026-12-18",
@@ -8113,7 +8114,7 @@
   "rows": [
    "law:law-BGBl. I Nr. 104/2026",
    "law:law-BGBl. I Nr. 103/2026",
-   "law:law-BGBl. I Nr. 102/2026",
+   "antrag:ausschussantrag-XXVIII-750 +law",
    "antrag:antrag-XXVIII-1200 +law",
    "law:law-BGBl. I Nr. 100/2026",
    "antrag:antrag-XXVIII-1210 +law",
@@ -8127,10 +8128,10 @@
    "countLabel": "4 Gesetzesentwürfe · 3 Gesetze ohne Begutachtung · 1 Gesetz mit Ausschussbegutachtung · 1 Gesetz im Budgetverfahren · 1 Gesetz, Begutachtung nicht feststellbar · 1 Staatsvertrag · die Verordnungs- und einzelne Gesetzesentwürfe des Bundes sind gerade nicht abrufbar",
    "visibleKinds": {
     "drafts": 4,
-    "motions": 2,
+    "motions": 3,
     "vorlagen": 0,
     "treaties": 1,
-    "laws": 4
+    "laws": 3
    },
    "gateStatus": "success",
    "afterMovingAsOf": "2026-12-18",
@@ -8305,6 +8306,7 @@
    "antrag:antrag-XXVIII-1301",
    "vorlage:rv-830 d.B.",
    "antrag:antrag-XXVIII-1300",
+   "antrag:ausschussantrag-XXVIII-750",
    "vorlage:rv-31/BR",
    "treaty:staatsvertrag-XXVIII-810",
    "antrag:antrag-XXVIII-1305",
@@ -8329,10 +8331,10 @@
   "said": {
    "lawsUnreadable": true,
    "carriedOverFrom": "XXVII",
-   "countLabel": "10 Gesetzesentwürfe · 3 Verordnungsentwürfe · 1 anderer Entwurf · 2 Regierungsvorlagen · 1 Ausschussantrag mit Ausschussbegutachtung · 8 Initiativanträge · 3 Staatsverträge",
+   "countLabel": "10 Gesetzesentwürfe · 3 Verordnungsentwürfe · 1 anderer Entwurf · 2 Regierungsvorlagen · 1 Ausschussantrag · 1 Ausschussantrag mit Ausschussbegutachtung · 8 Initiativanträge · 3 Staatsverträge",
    "visibleKinds": {
     "drafts": 14,
-    "motions": 10,
+    "motions": 11,
     "vorlagen": 2,
     "treaties": 3,
     "laws": 0
@@ -8384,6 +8386,7 @@
    "antrag:antrag-XXVIII-1301",
    "vorlage:rv-830 d.B.",
    "antrag:antrag-XXVIII-1300",
+   "antrag:ausschussantrag-XXVIII-750",
    "vorlage:rv-31/BR",
    "antrag:antrag-XXVIII-1305",
    "antrag:antrag-XXVIII-1200",
@@ -8408,10 +8411,10 @@
    ],
    "lawsUnreadable": true,
    "carriedOverFrom": "XXVII",
-   "countLabel": "10 Gesetzesentwürfe · 3 Verordnungsentwürfe · 1 anderer Entwurf · 2 Regierungsvorlagen · 1 Ausschussantrag mit Ausschussbegutachtung · 8 Initiativanträge",
+   "countLabel": "10 Gesetzesentwürfe · 3 Verordnungsentwürfe · 1 anderer Entwurf · 2 Regierungsvorlagen · 1 Ausschussantrag · 1 Ausschussantrag mit Ausschussbegutachtung · 8 Initiativanträge",
    "visibleKinds": {
     "drafts": 14,
-    "motions": 10,
+    "motions": 11,
     "vorlagen": 2,
     "treaties": 0,
     "laws": 0
@@ -8456,6 +8459,7 @@
   ],
   "rows": [
    "ris:ris-BEGUT_V2",
+   "antrag:ausschussantrag-XXVIII-750",
    "antrag:antrag-XXVIII-1200",
    "antrag:antrag-XXVIII-1210",
    "me:me-XXVIII-123",
@@ -8466,11 +8470,11 @@
   ],
   "said": {
    "lawsUnreadable": true,
-   "countLabel": "4 Gesetzesentwürfe · 1 Verordnungsentwurf · 2 Initiativanträge · 1 Staatsvertrag",
-   "countSummary": "8 Einträge",
+   "countLabel": "4 Gesetzesentwürfe · 1 Verordnungsentwurf · 1 Ausschussantrag · 2 Initiativanträge · 1 Staatsvertrag",
+   "countSummary": "9 Einträge",
    "visibleKinds": {
     "drafts": 5,
-    "motions": 2,
+    "motions": 3,
     "vorlagen": 0,
     "treaties": 1,
     "laws": 0
@@ -8653,7 +8657,7 @@
    "vorlage:rv-830 d.B.",
    "law:law-BGBl. I Nr. 103/2026",
    "antrag:antrag-XXVIII-1300",
-   "law:law-BGBl. I Nr. 102/2026",
+   "antrag:ausschussantrag-XXVIII-750 +law",
    "vorlage:rv-31/BR",
    "treaty:staatsvertrag-XXVIII-810",
    "antrag:antrag-XXVIII-1305",
@@ -8681,10 +8685,10 @@
    "countLabel": "10 Gesetzesentwürfe · 3 Verordnungsentwürfe · 1 anderer Entwurf · 2 Regierungsvorlagen · 1 Ausschussantrag mit Ausschussbegutachtung · 3 Gesetze ohne Begutachtung · 1 Gesetz mit Ausschussbegutachtung · 1 Gesetz im Budgetverfahren · 1 Gesetz, Begutachtung nicht feststellbar · 6 Initiativanträge · 3 Staatsverträge",
    "visibleKinds": {
     "drafts": 14,
-    "motions": 10,
+    "motions": 11,
     "vorlagen": 2,
     "treaties": 3,
-    "laws": 4
+    "laws": 3
    },
    "gateStatus": "success",
    "afterMovingAsOf": "2026-12-18",
@@ -8729,7 +8733,7 @@
    "vorlage:rv-830 d.B.",
    "law:law-BGBl. I Nr. 103/2026",
    "antrag:antrag-XXVIII-1300",
-   "law:law-BGBl. I Nr. 102/2026",
+   "antrag:ausschussantrag-XXVIII-750 +law",
    "vorlage:rv-31/BR",
    "antrag:antrag-XXVIII-1305",
    "antrag:antrag-XXVIII-1200 +law",
@@ -8742,10 +8746,10 @@
    "countLabel": "1 Regierungsvorlage ohne Begutachtung · 1 Ausschussantrag mit Ausschussbegutachtung · 3 Gesetze ohne Begutachtung · 1 Gesetz mit Ausschussbegutachtung · 6 Initiativanträge",
    "visibleKinds": {
     "drafts": 0,
-    "motions": 9,
+    "motions": 10,
     "vorlagen": 1,
     "treaties": 0,
-    "laws": 3
+    "laws": 2
    },
    "gateStatus": "success",
    "afterMovingAsOf": "2026-12-18",
@@ -8789,7 +8793,7 @@
    "law:law-BGBl. I Nr. 104/2026",
    "law:law-BGBl. I Nr. 103/2026",
    "ris:ris-BEGUT_V2",
-   "law:law-BGBl. I Nr. 102/2026",
+   "antrag:ausschussantrag-XXVIII-750 +law",
    "antrag:antrag-XXVIII-1200 +law",
    "law:law-BGBl. I Nr. 100/2026",
    "antrag:antrag-XXVIII-1210 +law",
@@ -8804,10 +8808,10 @@
    "countSummary": "12 Einträge",
    "visibleKinds": {
     "drafts": 5,
-    "motions": 2,
+    "motions": 3,
     "vorlagen": 0,
     "treaties": 1,
-    "laws": 4
+    "laws": 3
    },
    "gateStatus": "success",
    "afterMovingAsOf": "2026-12-18",
@@ -8986,7 +8990,7 @@
    "vorlage:rv-830 d.B.",
    "law:law-BGBl. I Nr. 103/2026",
    "antrag:antrag-XXVIII-1300",
-   "law:law-BGBl. I Nr. 102/2026",
+   "antrag:ausschussantrag-XXVIII-750 +law",
    "vorlage:rv-31/BR",
    "treaty:staatsvertrag-XXVIII-810",
    "antrag:antrag-XXVIII-1305",
@@ -9014,10 +9018,10 @@
    "countLabel": "10 Gesetzesentwürfe · 3 Verordnungsentwürfe · 1 anderer Entwurf · 2 Regierungsvorlagen · 1 Ausschussantrag mit Ausschussbegutachtung · 3 Gesetze ohne Begutachtung · 1 Gesetz mit Ausschussbegutachtung · 1 Gesetz im Budgetverfahren · 1 Gesetz, Begutachtung nicht feststellbar · 6 Initiativanträge · 3 Staatsverträge",
    "visibleKinds": {
     "drafts": 14,
-    "motions": 10,
+    "motions": 11,
     "vorlagen": 2,
     "treaties": 3,
-    "laws": 4
+    "laws": 3
    },
    "gateStatus": "success",
    "afterMovingAsOf": "2026-12-18",
@@ -9062,7 +9066,7 @@
    "vorlage:rv-830 d.B.",
    "law:law-BGBl. I Nr. 103/2026",
    "antrag:antrag-XXVIII-1300",
-   "law:law-BGBl. I Nr. 102/2026",
+   "antrag:ausschussantrag-XXVIII-750 +law",
    "vorlage:rv-31/BR",
    "antrag:antrag-XXVIII-1305",
    "antrag:antrag-XXVIII-1200 +law",
@@ -9075,10 +9079,10 @@
    "countLabel": "1 Regierungsvorlage ohne Begutachtung · 1 Ausschussantrag mit Ausschussbegutachtung · 3 Gesetze ohne Begutachtung · 1 Gesetz mit Ausschussbegutachtung · 6 Initiativanträge",
    "visibleKinds": {
     "drafts": 0,
-    "motions": 9,
+    "motions": 10,
     "vorlagen": 1,
     "treaties": 0,
-    "laws": 3
+    "laws": 2
    },
    "gateStatus": "success",
    "afterMovingAsOf": "2026-12-18",
@@ -9122,7 +9126,7 @@
    "law:law-BGBl. I Nr. 104/2026",
    "law:law-BGBl. I Nr. 103/2026",
    "ris:ris-BEGUT_V2",
-   "law:law-BGBl. I Nr. 102/2026",
+   "antrag:ausschussantrag-XXVIII-750 +law",
    "antrag:antrag-XXVIII-1200 +law",
    "law:law-BGBl. I Nr. 100/2026",
    "antrag:antrag-XXVIII-1210 +law",
@@ -9137,10 +9141,10 @@
    "countSummary": "12 Einträge",
    "visibleKinds": {
     "drafts": 5,
-    "motions": 2,
+    "motions": 3,
     "vorlagen": 0,
     "treaties": 1,
-    "laws": 4
+    "laws": 3
    },
    "gateStatus": "success",
    "afterMovingAsOf": "2026-12-18",
@@ -9321,7 +9325,7 @@
   "said": {
    "carriedOverFrom": "XXVII",
    "countLabel": "9 Gesetzesentwürfe",
-   "countPending": "Die Verordnungs- und einzelne Gesetzesentwürfe des Bundes werden noch geladen. Die Regierungsvorlagen ohne Entwurf werden noch geladen. Die Gesetze des Bundes ohne Entwurf werden noch geladen. Die Initiativanträge werden noch geladen. Die Staatsverträge werden noch geladen.",
+   "countPending": "Die Verordnungs- und einzelne Gesetzesentwürfe des Bundes werden noch geladen. Die Regierungsvorlagen ohne Entwurf werden noch geladen. Die Gesetze des Bundes ohne Entwurf werden noch geladen. Die Initiativ- und Ausschussanträge werden noch geladen. Die Staatsverträge werden noch geladen.",
    "visibleKinds": {
     "drafts": 9,
     "motions": 0,
@@ -9374,7 +9378,7 @@
   ],
   "rows": [],
   "said": {
-   "countPending": "Die Regierungsvorlagen ohne Entwurf werden noch geladen. Die Gesetze des Bundes ohne Entwurf werden noch geladen. Die Initiativanträge werden noch geladen.",
+   "countPending": "Die Regierungsvorlagen ohne Entwurf werden noch geladen. Die Gesetze des Bundes ohne Entwurf werden noch geladen. Die Initiativ- und Ausschussanträge werden noch geladen.",
    "visibleKinds": {
     "drafts": 0,
     "motions": 0,
@@ -9433,7 +9437,7 @@
   ],
   "said": {
    "countLabel": "4 Gesetzesentwürfe",
-   "countPending": "Die Verordnungs- und einzelne Gesetzesentwürfe des Bundes werden noch geladen. Die Gesetze des Bundes ohne Entwurf werden noch geladen. Die Initiativanträge werden noch geladen. Die Staatsverträge werden noch geladen.",
+   "countPending": "Die Verordnungs- und einzelne Gesetzesentwürfe des Bundes werden noch geladen. Die Gesetze des Bundes ohne Entwurf werden noch geladen. Die Initiativ- und Ausschussanträge werden noch geladen. Die Staatsverträge werden noch geladen.",
    "visibleKinds": {
     "drafts": 4,
     "motions": 0,
@@ -9496,7 +9500,7 @@
   "said": {
    "carriedOverFrom": "XXVII",
    "countLabel": "3 Gesetzesentwürfe",
-   "countPending": "Die Verordnungs- und einzelne Gesetzesentwürfe des Bundes werden noch geladen. Die Regierungsvorlagen ohne Entwurf werden noch geladen. Die Initiativanträge werden noch geladen. Die Staatsverträge werden noch geladen.",
+   "countPending": "Die Verordnungs- und einzelne Gesetzesentwürfe des Bundes werden noch geladen. Die Regierungsvorlagen ohne Entwurf werden noch geladen. Die Initiativ- und Ausschussanträge werden noch geladen. Die Staatsverträge werden noch geladen.",
    "visibleKinds": {
     "drafts": 3,
     "motions": 0,
@@ -9614,6 +9618,7 @@
    "antrag:antrag-XXVIII-1301",
    "vorlage:rv-830 d.B.",
    "antrag:antrag-XXVIII-1300",
+   "antrag:ausschussantrag-XXVIII-750",
    "vorlage:rv-31/BR",
    "treaty:staatsvertrag-XXVIII-810",
    "antrag:antrag-XXVIII-1305",
@@ -9639,7 +9644,7 @@
   ],
   "said": {
    "antragNotes": [
-    "Gerade nicht abrufbar: ob ein Initiativantrag kundgemacht ist.",
+    "Gerade nicht abrufbar: ob ein Antrag kundgemacht ist.",
     "Gerade nicht abrufbar: wie viele Stellungnahmen zu den Initiativanträgen eingelangt sind."
    ],
    "treatyNotes": [
@@ -9647,10 +9652,10 @@
    ],
    "lawsUnreadable": true,
    "carriedOverFrom": "XXVII",
-   "countLabel": "10 Gesetzesentwürfe · 3 Verordnungsentwürfe · 1 anderer Entwurf · 2 Regierungsvorlagen · 1 Ausschussantrag mit Ausschussbegutachtung · 10 Initiativanträge · 3 Staatsverträge · 2 Vorlagen sind gerade nicht abrufbar",
+   "countLabel": "10 Gesetzesentwürfe · 3 Verordnungsentwürfe · 1 anderer Entwurf · 2 Regierungsvorlagen · 1 Ausschussantrag · 1 Ausschussantrag mit Ausschussbegutachtung · 10 Initiativanträge · 3 Staatsverträge · 2 Vorlagen sind gerade nicht abrufbar",
    "visibleKinds": {
     "drafts": 14,
-    "motions": 12,
+    "motions": 13,
     "vorlagen": 2,
     "treaties": 3,
     "laws": 0
@@ -9702,6 +9707,7 @@
    "antrag:antrag-XXVIII-1301",
    "vorlage:rv-830 d.B.",
    "antrag:antrag-XXVIII-1300",
+   "antrag:ausschussantrag-XXVIII-750",
    "vorlage:rv-31/BR",
    "antrag:antrag-XXVIII-1305",
    "antrag:antrag-XXVIII-1200",
@@ -9727,15 +9733,15 @@
     "„Ohne Entwurf“: gerade nicht abrufbar; die Liste ist deshalb nicht danach gefiltert."
    ],
    "antragNotes": [
-    "Gerade nicht abrufbar: ob ein Initiativantrag kundgemacht ist.",
+    "Gerade nicht abrufbar: ob ein Antrag kundgemacht ist.",
     "Gerade nicht abrufbar: wie viele Stellungnahmen zu den Initiativanträgen eingelangt sind."
    ],
    "lawsUnreadable": true,
    "carriedOverFrom": "XXVII",
-   "countLabel": "10 Gesetzesentwürfe · 3 Verordnungsentwürfe · 1 anderer Entwurf · 2 Regierungsvorlagen · 1 Ausschussantrag mit Ausschussbegutachtung · 10 Initiativanträge · 2 Vorlagen sind gerade nicht abrufbar",
+   "countLabel": "10 Gesetzesentwürfe · 3 Verordnungsentwürfe · 1 anderer Entwurf · 2 Regierungsvorlagen · 1 Ausschussantrag · 1 Ausschussantrag mit Ausschussbegutachtung · 10 Initiativanträge · 2 Vorlagen sind gerade nicht abrufbar",
    "visibleKinds": {
     "drafts": 14,
-    "motions": 12,
+    "motions": 13,
     "vorlagen": 2,
     "treaties": 0,
     "laws": 0
@@ -9780,6 +9786,7 @@
   ],
   "rows": [
    "ris:ris-BEGUT_V2",
+   "antrag:ausschussantrag-XXVIII-750",
    "antrag:antrag-XXVIII-1200",
    "antrag:antrag-XXVIII-1210",
    "antrag:antrag-XXVIII-1162",
@@ -9794,7 +9801,7 @@
   ],
   "said": {
    "antragNotes": [
-    "Gerade nicht abrufbar: ob ein Initiativantrag kundgemacht ist.",
+    "Gerade nicht abrufbar: ob ein Antrag kundgemacht ist.",
     "Gerade nicht abrufbar: wie viele Stellungnahmen zu den Initiativanträgen eingelangt sind."
    ],
    "treatyNotes": [
@@ -9802,11 +9809,11 @@
    ],
    "lawsUnreadable": true,
    "stationsUnavailable": true,
-   "countLabel": "6 Gesetzesentwürfe · 1 Verordnungsentwurf · 4 Initiativanträge · 1 Staatsvertrag",
-   "countSummary": "12 Einträge",
+   "countLabel": "6 Gesetzesentwürfe · 1 Verordnungsentwurf · 1 Ausschussantrag · 4 Initiativanträge · 1 Staatsvertrag",
+   "countSummary": "13 Einträge",
    "visibleKinds": {
     "drafts": 7,
-    "motions": 4,
+    "motions": 5,
     "vorlagen": 0,
     "treaties": 1,
     "laws": 0
@@ -9867,7 +9874,7 @@
   ],
   "said": {
    "antragNotes": [
-    "Gerade nicht abrufbar: ob ein Initiativantrag kundgemacht ist.",
+    "Gerade nicht abrufbar: ob ein Antrag kundgemacht ist.",
     "Gerade nicht abrufbar: wie viele Stellungnahmen zu den Initiativanträgen eingelangt sind."
    ],
    "treatyNotes": [
@@ -9931,7 +9938,7 @@
   ],
   "said": {
    "antragNotes": [
-    "Gerade nicht abrufbar: ob ein Initiativantrag kundgemacht ist.",
+    "Gerade nicht abrufbar: ob ein Antrag kundgemacht ist.",
     "Gerade nicht abrufbar: wie viele Stellungnahmen zu den Initiativanträgen eingelangt sind.",
     "Nicht lesbar: bei 1 Initiativantrag, welche Klubs ihn eingebracht haben; er steht unter „Kein Klub genannt“."
    ],
@@ -14193,7 +14200,7 @@
    "law:law-BGBl. I Nr. 104/2026",
    "law:law-BGBl. I Nr. 103/2026",
    "ris:ris-BEGUT_V2",
-   "law:law-BGBl. I Nr. 102/2026",
+   "antrag:ausschussantrag-XXVIII-750 +law",
    "antrag:antrag-XXVIII-1200 +law",
    "law:law-BGBl. I Nr. 100/2026",
    "antrag:antrag-XXVIII-1210 +law",
@@ -14208,10 +14215,10 @@
    "countSummary": "12 Einträge",
    "visibleKinds": {
     "drafts": 5,
-    "motions": 2,
+    "motions": 3,
     "vorlagen": 0,
     "treaties": 1,
-    "laws": 4
+    "laws": 3
    },
    "gateStatus": "success",
    "afterMovingAsOf": "2026-12-18",
@@ -14339,7 +14346,7 @@
      }
     }
    },
-   "topicUnknownNote": "Gerade nicht abrufbar: das Thema von 2 Einträgen; sie stehen deshalb nicht in der Liste.",
+   "topicUnknownNote": "Gerade nicht abrufbar: das Thema von 3 Einträgen; sie stehen deshalb nicht in der Liste.",
    "countLabel": "1 Regierungsvorlage ohne Begutachtung",
    "visibleKinds": {
     "drafts": 0,
@@ -14747,7 +14754,7 @@
   ],
   "said": {
    "topicScopeNote": "Nicht im Monitor: ein Thema bei Verordnungsentwürfen, Entwürfen der Länder, Staatsverträgen und Gesetzen ohne Entwurf, die nicht aus einem Initiativantrag hervorgingen. Der Monitor zeigt es nur bei Ministerialentwürfen, Vorlagen und Initiativanträgen, so wie es das Parlament vergibt.",
-   "topicUnknownNote": "Gerade nicht abrufbar: das Thema von 5 Einträgen; sie stehen deshalb nicht in der Liste.",
+   "topicUnknownNote": "Gerade nicht abrufbar: das Thema von 6 Einträgen; sie stehen deshalb nicht in der Liste.",
    "countLabel": "1 Gesetzesentwurf · 1 Ausschussantrag mit Ausschussbegutachtung · 1 Initiativantrag",
    "countSummary": "3 Einträge",
    "visibleKinds": {
@@ -17097,7 +17104,7 @@
   ],
   "rows": [],
   "said": {
-   "countPending": "Die Initiativanträge werden noch geladen.",
+   "countPending": "Die Initiativ- und Ausschussanträge werden noch geladen.",
    "visibleKinds": {
     "drafts": 0,
     "motions": 0,
@@ -18099,7 +18106,8 @@
     "weg": [
      "ministerien"
     ],
-    "thema": []
+    "thema": [],
+    "nachher": ""
    },
    "address": {
     "station": "parlament",
@@ -18585,9 +18593,8 @@
    "facetNotes": [
     "„Ohne zugeordneten Entwurf“: nur für Gesetze der Länder; die Liste ist deshalb nicht danach gefiltert."
    ],
-   "withoutDraftGap": "Nicht im Monitor: Ausschussanträge, die weder für Stellungnahmen offen noch kundgemacht sind.",
    "topicScopeNote": "Nicht im Monitor: ein Thema bei Verordnungsentwürfen, Entwürfen der Länder, Staatsverträgen und Gesetzen ohne Entwurf, die nicht aus einem Initiativantrag hervorgingen. Der Monitor zeigt es nur bei Ministerialentwürfen, Vorlagen und Initiativanträgen, so wie es das Parlament vergibt.",
-   "topicUnknownNote": "Gerade nicht abrufbar: das Thema von 3 Einträgen; sie stehen deshalb nicht in der Liste.",
+   "topicUnknownNote": "Gerade nicht abrufbar: das Thema von 4 Einträgen; sie stehen deshalb nicht in der Liste.",
    "countLabel": "1 Gesetzesentwurf",
    "visibleKinds": {
     "drafts": 1,
@@ -19263,16 +19270,18 @@
    "/api/ris-drafts {\"art\":\"gesetz\",\"status\":\"closed\"}"
   ],
   "rows": [
+   "antrag:ausschussantrag-XXVIII-750 +law",
    "antrag:antrag-XXVIII-1200 +law"
   ],
   "said": {
    "antragNotes": [
     "Nicht lesbar: bei 1 Initiativantrag, welche Klubs ihn eingebracht haben; er steht unter „Kein Klub genannt“."
    ],
-   "countLabel": "1 Gesetz ohne Begutachtung",
+   "countLabel": "1 Gesetz ohne Begutachtung · 1 Gesetz mit Ausschussbegutachtung",
+   "countSummary": "2 Anträge",
    "visibleKinds": {
     "drafts": 0,
-    "motions": 1,
+    "motions": 2,
     "vorlagen": 0,
     "treaties": 0,
     "laws": 0
@@ -20056,6 +20065,7 @@
     "laws": 0
    },
    "gateStatus": "success",
+   "afterMovingAsOf": "2026-12-18",
    "bundGpInView": "XXVIII",
    "selectedGp": "XXVIII",
    "chosenView": {
@@ -20081,7 +20091,7 @@
      "ausschuesse"
     ],
     "movers": true,
-    "afterMoving": false
+    "afterMoving": true
    }
   },
   "writeBack": {}
@@ -20691,13 +20701,13 @@
    "antrag:antrag-XXVIII-1300",
    "vorlage:rv-850 d.B.",
    "antrag:antrag-XXVIII-1301",
+   "antrag:ausschussantrag-XXVIII-750 +law",
    "antrag:antrag-XXVIII-1305",
    "antrag:antrag-XXVIII-1200 +law",
    "antrag:antrag-XXVIII-1303",
    "antrag:antrag-XXVIII-1210 +law",
    "antrag:antrag-XXVIII-1302",
-   "antrag:antrag-XXVIII-1304",
-   "law:law-BGBl. I Nr. 102/2026"
+   "antrag:antrag-XXVIII-1304"
   ],
   "said": {
    "facetNotes": [
@@ -20707,10 +20717,10 @@
    "countSummary": "13 Einträge",
    "visibleKinds": {
     "drafts": 3,
-    "motions": 9,
+    "motions": 10,
     "vorlagen": 0,
     "treaties": 0,
-    "laws": 1
+    "laws": 0
    },
    "gateStatus": "success",
    "afterMovingAsOf": "2026-12-18",

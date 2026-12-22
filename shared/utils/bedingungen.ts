@@ -338,7 +338,7 @@ export function percentLabelDe(count: number, whole: number, percent: number): s
 /**
  * The Bund's list (`BUND_PATH`) filtered to one ministry's Gesetzesentwürfe of the
  * period, open and closed: the query the list reads (`draftFiltersFromQuery`
- * in `app/utils/draftFilters.ts`: `art`, `gp`, and `ministry` as the code;
+ * in `shared/utils/draftList/filters.ts`: `art`, `gp`, and `ministry` as the code;
  * status „all" is its default and stays out of the address). Gesetzesentwürfe
  * only (29.11.2026): without `art` the list held the ministry's
  * Verordnungsentwürfe too, and „27 Entwürfe" led to 61 rows. It still holds

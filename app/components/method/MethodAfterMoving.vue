@@ -1,7 +1,7 @@
 <!--
   „Gesetzestext seit der Einbringung" (18.12.2026, maintainer's decision;
   a committee's motion's too since 22.12.2026;
-  `app/utils/afterMoving.ts`): what is compared, what a count cannot tell,
+  `shared/utils/draftList/afterMoving.ts`): what is compared, what a count cannot tell,
   why there is no threshold, and the word „Trägerrakete" only as the
   Parliament's own, with its source. One entry of a `<dl>`: in the list's
   Methode (`MethodEntwurfsliste`, with the select's sentences, `list`) and
