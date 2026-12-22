@@ -41,7 +41,8 @@ export interface ResolvedKundmachung {
   landtag: { procedure: LandProcedureStep[]; landtag: LandLandtag | null } | null
 }
 
-const lawText = (draft: ReadText) => (draft.units?.length ? draft.units.map((u) => `${u.heading ?? ''} ${u.text}`).join(' ') : draft.text)
+/** A read text's law units, headings and text, else the whole text: what the Vorlage oracle scores. */
+export const lawText = (draft: Pick<ReadText, 'units' | 'text'>) => (draft.units?.length ? draft.units.map((u) => `${u.heading ?? ''} ${u.text}`).join(' ') : draft.text)
 
 type Decision = Pick<ResolvedKundmachung, 'record' | 'certainBy'>
 
@@ -81,7 +82,7 @@ const REFUTED_BELOW = VORLAGE_CONTAINED / 2
  * then held an hour, not a week, and refutes nothing (`cache/gathered.ts`):
  * a Vorlage that timed out holds none of the draft.
  */
-interface Reads { complete: boolean }
+export interface Reads { complete: boolean }
 function soft<T>(reads: Reads, read: Promise<T>, empty: T): Promise<T> {
   return read.catch(() => {
     reads.complete = false
@@ -109,18 +110,31 @@ async function resolveVerordnung(land: LandCode, startedAt: string, titleNr: str
   return winner ? { record: winner, certainBy: 'wortlaut' } : null
 }
 
-async function resolveGesetz(land: LandCode, startedAt: string, titleNr: string, unique: boolean, draft: ReadText, reads: Reads): Promise<Decision | 'widerlegt' | null> {
+/**
+ * A Gesetz's candidates: the title search's find, and every Landesgesetzblatt
+ * after the draft that names the same last amendment of the law; of them
+ * those with a Regierungsvorlage, at most `MAX_CANDIDATES`. Null where RIS
+ * holds no record of the find. Exported for the harness
+ * (`scripts/harness/sbgVorlageShare.ts`), which scores the same candidates.
+ */
+export async function gesetzCandidates(land: LandCode, startedAt: string, titleNr: string, draftText: string, reads: Reads): Promise<{ title: LgblRecord; withVorlage: LgblRecord[] } | null> {
   const title = await lgblRecord(land, titleNr)
   if (!title) return null
   const candidates = new Map<string, LgblRecord>([[title.nr, title]])
-  for (const [stamm, last] of lastAmendments(draft.text)) {
+  for (const [stamm, last] of lastAmendments(draftText)) {
     for (const rec of await soft(reads, lgblFullText(land, last), [])) {
       if (candidates.has(rec.nr) || rec.nr.endsWith(` ${last}`) || !rec.xmlUrl || (rec.datum ?? '') < startedAt) continue
       const text = await soft(reads, upstreamText(rec.xmlUrl, TEXT_POLICY), '')
       if (lastAmendments(text.replace(/<[^>]+>/g, ' ')).get(stamm) === last) candidates.set(rec.nr, rec)
     }
   }
-  const withVorlage = [...candidates.values()].filter((r) => r.vorlageUrl).slice(0, MAX_CANDIDATES)
+  return { title, withVorlage: [...candidates.values()].filter((r) => r.vorlageUrl).slice(0, MAX_CANDIDATES) }
+}
+
+async function resolveGesetz(land: LandCode, startedAt: string, titleNr: string, unique: boolean, draft: ReadText, reads: Reads): Promise<Decision | 'widerlegt' | null> {
+  const found = await gesetzCandidates(land, startedAt, titleNr, draft.text, reads)
+  if (!found) return null
+  const { title, withVorlage } = found
   const own = shingles(lawText(draft))
   if (withVorlage.length && own.size >= MIN_SHINGLES) {
     const scored = await Promise.all(withVorlage.map(async (record) => {

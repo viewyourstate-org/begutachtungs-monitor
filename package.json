@@ -24,6 +24,7 @@
     "harness:memory": "bash scripts/harness/memory/run.sh",
     "harness:land-guard": "vite-node -c vitest.config.ts scripts/harness/landGuard.ts --",
     "harness:stmk-chain": "vite-node -c vitest.config.ts scripts/harness/stmkChain.ts --",
+    "harness:sbg-vorlage": "vite-node -c vitest.config.ts scripts/harness/sbgVorlageShare.ts --",
     "harness:units": "vite-node -c vitest.config.ts scripts/harness/units.ts --",
     "audit:classifier": "vite-node scripts/audit/classifier.ts --",
     "audit:para-title": "vite-node scripts/audit/paraTitle.ts --",
