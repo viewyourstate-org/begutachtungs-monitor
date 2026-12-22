@@ -5,8 +5,9 @@
  */
 import { describe, expect, it } from 'vitest'
 import { draftFiltersFromQuery } from '../shared/utils/draftList/filters'
-import { feedListeOf, listFeedOfferOf } from '../shared/utils/draftList/feedOffer'
-import { GP_STARTS, intToRoman, romanToInt } from '../shared/utils/gp'
+import { feedListeOf, listFeedOfferOf, ministryFeedPathOf, runningGpOf } from '../shared/utils/draftList/feedOffer'
+import { listFiltersOfQuery } from '../shared/utils/draftList/pageFilters'
+import { GP_STARTS, gpOfDay, intToRoman, romanToInt } from '../shared/utils/gp'
 import { LAND_CODES } from '../shared/utils/laender'
 import { landPeriodsOf, landtagValue } from '../shared/utils/periodCalendar'
 import { listFeedUrlOf } from '../app/composables/useFeedUrls'
@@ -67,6 +68,38 @@ describe('listFeedOfferOf', () => {
     expect(offer({ von: '2026-11-02' }).kind).toBe('link')
     expect(offer({ von: '2026-11-02', bis: TODAY }).kind).toBe('link')
     expect(offer({ von: '2026-11-02', bis: '2026-11-30' })).toEqual({ kind: 'closed' })
+  })
+})
+
+describe('runningGpOf', () => {
+  const calendarGp = gpOfDay(TODAY)!
+  const ahead = intToRoman(romanToInt(calendarGp)! + 1)
+
+  it('takes the period the answers name first', () => {
+    expect(runningGpOf([calendarGp, OLD_GP], '', TODAY)).toBe(calendarGp)
+    expect(runningGpOf([calendarGp, OLD_GP], OLD_GP, TODAY)).toBe(calendarGp)
+    // The server knows a newer period than the calendar, and the reader did not ask for it.
+    expect(runningGpOf([ahead, calendarGp], calendarGp, TODAY)).toBe(ahead)
+    expect(runningGpOf([ahead, calendarGp], '', TODAY)).toBe(ahead)
+  })
+
+  it('never takes a requested period one ahead, which the answers only appended, for the running one', () => {
+    // `/bund/entwuerfe?gp=<one ahead>`: the answers append it, sorted first.
+    expect(runningGpOf([ahead, calendarGp, OLD_GP], ahead, TODAY)).toBe(calendarGp)
+    expect(listFeedOfferOf(draftFiltersFromQuery({ gp: ahead, thema: 'Bildung' }), { ...BUND, currentGp: runningGpOf([ahead, calendarGp], ahead, TODAY) }, TODAY))
+      .toEqual({ kind: 'closed' })
+  })
+
+  it('is undefined before the first answer, so the calendar stands in', () => {
+    expect(runningGpOf([], RUNNING_GP, TODAY)).toBeUndefined()
+  })
+})
+
+describe('ministryFeedPathOf', () => {
+  it('is the link the Bund\'s list offers under the ministry', () => {
+    const offer = listFeedOfferOf(listFiltersOfQuery({ ministry: 'BMJ' }, BUND), BUND, TODAY)
+    expect(offer.kind).toBe('link')
+    expect(ministryFeedPathOf('BMJ', TODAY)).toBe(listFeedUrlOf((offer as { query: Record<string, string | string[]> }).query))
   })
 })
 

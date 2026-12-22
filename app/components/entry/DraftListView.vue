@@ -14,7 +14,6 @@ import {
   rowNounDe,
   type FilterChipKey,
   type SortKey,
-  type DraftFilterValues,
   activeFilterChips,
   spanOptionsFor,
   CUSTOM_SPAN_OPTION,
@@ -33,8 +32,9 @@ import { cutKeeping } from '~/utils/pagedList'
 import { fullTextComplete } from '~/utils/fullTextHits'
 import { MAX_LIST_QUERY_CHARS } from '#shared/utils/queryParams'
 import { gapLabelDe } from '#shared/utils/gaps'
+import type { ListGapPatch } from '#shared/utils/draftList/notes'
 import { DRAFT_LIST_DE } from '~/utils/draftListCopy'
-import { type ListFeedOffer, listFeedOfferOf } from '#shared/utils/draftList/feedOffer'
+import { type ListFeedOffer, listFeedOfferOf, runningGpOf } from '#shared/utils/draftList/feedOffer'
 import { topicChipsFor } from '~/utils/topics'
 import type { ListBoxStatus } from '~/utils/listState'
 import MethodEntwurfsliste from '~/components/method/MethodEntwurfsliste.vue'
@@ -452,9 +452,13 @@ await list.ready
 
 /* The list's own feed with its filters (22.12.2026), for the subscribe
  * links in the head: the running period is the one the server named first
- * (`availableGps`), never one written here. */
-const feed = computed(() =>
-  listFeedOfferOf(filters.values.value, { bund: props.bund, laender: props.laender, currentGp: availableGps.value[0] }, todayIso()))
+ * (`availableGps`), never one written here, and never a requested period
+ * the answers only appended (`runningGpOf`). */
+const feed = computed(() => {
+  const today = todayIso()
+  const currentGp = runningGpOf(availableGps.value, filters.values.value.gp, today)
+  return listFeedOfferOf(filters.values.value, { bund: props.bund, laender: props.laender, currentGp }, today)
+})
 
 /* While the RIS half is still on its way, a Ressort only it knows would
  * stand as a blank select (12.11.2026): the chosen one stands as its code
@@ -526,8 +530,8 @@ const gapsAt = computed(() => ({
 }))
 /* A sentence's button sets the filters it names in place: „alle
  * Stationen" under „Verordnungen" with a station they cannot reach. */
-function applyGapPatch(patch: Partial<DraftFilterValues>): void {
-  if (patch.stations) stations.value = [...patch.stations]
+function applyGapPatch(patch: ListGapPatch): void {
+  stations.value = [...patch.stations]
 }
 /* The three facets' options and chips in the state the list is in
  * (`facetControlsFor`): a value that cannot apply stands disabled with its

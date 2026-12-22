@@ -557,17 +557,21 @@ export function routeUnknownNoteDe(counts: Partial<Record<LandCode, number>>): s
  * (`listNotesOf`). The page renders each through `ListGapNote`.
  * ------------------------------------------------------------------ */
 
+/** What a sentence's button sets in place: the stations, the one filter a button sets so far („alle Stationen"). */
+export type ListGapPatch = Pick<DraftFilterValues, 'stations'>
+
 /**
  * Where a part of a sentence leads: a page (`href`, the Land's own list
  * outside the site with `external`), the same list under other filters
- * (`query`, a patch of the filters; a `button` that sets them in place),
- * or the Länder asked again (`action`). `regular` keeps a link at the
- * sentence's weight (the coverage line's Länder), every other link is
- * medium.
+ * (`query`, a patch of the filters), a `button` that sets filters in place
+ * (`ListGapPatch`), or the Länder asked again (`action`). `regular` keeps
+ * a link at the sentence's weight (the coverage line's Länder), every
+ * other link is medium.
  */
 export type ListGapLink =
   | { href: string; external?: boolean; regular?: boolean }
-  | { query: Partial<DraftFilterValues>; button?: boolean }
+  | { query: Partial<DraftFilterValues>; button?: false }
+  | { query: ListGapPatch; button: true }
   | { action: 'retryLaender' }
 
 /** A piece of a sentence after its lead word: words, words set in medium weight, or words that are a link. */
@@ -637,14 +641,21 @@ export function unreadStageDe(n: number): string {
  * A span of the reader's own over a Periodenwechsel (18.11.2026,
  * `customSpanOf`): the part in the later period is shown, the part before
  * named and one press away — never dropped in silence. Shared by every list
- * with a „Zeitraum" (`SpanCutNote`); `link` is where the part before opens.
+ * with a „Zeitraum" (`SpanCutNote`): the words before the link, the link's
+ * own words (the part before, `cut`) and the words after it.
  */
+export function spanCutWordsDe(span: CustomSpan & { cut: DateWindow }): { before: string; cut: string; after: string } {
+  return {
+    before: `ein Zeitraum über den Beginn einer Gesetzgebungsperiode hinweg. Die Liste zeigt ihn ab ${formatDateDe(span.window.from)}, dem Beginn der ${span.gp}. GP; davor: `,
+    cut: windowDatesDe(span.cut),
+    after: '.',
+  }
+}
+
+/** The same words as a list's gap parts (`listNotesOf`), the part before linked to `link`. */
 export function spanCutParts(span: CustomSpan & { cut: DateWindow }, link: ListGapLink): ListGapPart[] {
-  return [
-    { text: `ein Zeitraum über den Beginn einer Gesetzgebungsperiode hinweg. Die Liste zeigt ihn ab ${formatDateDe(span.window.from)}, dem Beginn der ${span.gp}. GP; davor: ` },
-    { text: windowDatesDe(span.cut), link },
-    { text: '.' },
-  ]
+  const words = spanCutWordsDe(span)
+  return [{ text: words.before }, { text: words.cut, link }, { text: words.after }]
 }
 
 /** Rows of the period before whose Frist still runs (`carriedOverFrom`): no gap, a fact the period select does not say. */

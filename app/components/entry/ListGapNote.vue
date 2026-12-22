@@ -14,21 +14,23 @@
  */
 import type { LocationQueryRaw, RouteLocationRaw } from 'vue-router'
 import type { DraftFilterValues } from '#shared/utils/draftList/filters'
-import type { ListGap } from '#shared/utils/draftList/notes'
+import type { ListGap, ListGapPatch } from '#shared/utils/draftList/notes'
+// Used only in the template, through `<component :is>`: imported by hand (`tests/templateImports.test.ts`).
+import GapNote from '~/components/ui/GapNote.vue'
 
 const props = defineProps<{
   gap: ListGap
   /** The address of the same list with `patch` applied (`urlQueryWith`). */
   queryOf: (patch: Partial<DraftFilterValues>) => LocationQueryRaw
 }>()
-const emit = defineEmits<{ patch: [Partial<DraftFilterValues>] }>()
+const emit = defineEmits<{ patch: [ListGapPatch] }>()
 
 type Piece =
   | { as: 'text'; text: string }
   | { as: 'strong'; text: string }
   | { as: 'external'; text: string; href: string }
   | { as: 'page'; text: string; to: RouteLocationRaw; medium: boolean }
-  | { as: 'button'; text: string; patch: Partial<DraftFilterValues> }
+  | { as: 'button'; text: string; patch: ListGapPatch }
 
 /* Each part by what it is, so the template stays flat. */
 const pieces = computed<Piece[]>(() => props.gap.parts.map((p): Piece => {
@@ -42,7 +44,8 @@ const strongClass = computed(() => (props.gap.kind ? 'font-medium' : 'font-mediu
 </script>
 
 <template>
-  <GapNote v-if="gap.kind" :kind="gap.kind">
+  <!-- With a lead word through `GapNote`, without one a plain line: one loop for both. -->
+  <component :is="gap.kind ? GapNote : 'p'" v-bind="gap.kind ? { kind: gap.kind } : {}">
     <template v-for="(p, i) in pieces" :key="i">
       <span v-if="p.as === 'strong'" :class="strongClass">{{ p.text }}</span>
       <ExternalLink v-else-if="p.as === 'external'" :href="p.href" class="link-inline font-medium">{{ p.text }}</ExternalLink>
@@ -50,14 +53,5 @@ const strongClass = computed(() => (props.gap.kind ? 'font-medium' : 'font-mediu
       <button v-else-if="p.as === 'button'" type="button" class="tap-target link-inline font-medium" @click="emit('patch', p.patch)">{{ p.text }}</button>
       <template v-else>{{ p.text }}</template>
     </template>
-  </GapNote>
-  <p v-else>
-    <template v-for="(p, i) in pieces" :key="i">
-      <span v-if="p.as === 'strong'" :class="strongClass">{{ p.text }}</span>
-      <ExternalLink v-else-if="p.as === 'external'" :href="p.href" class="link-inline font-medium">{{ p.text }}</ExternalLink>
-      <NuxtLink v-else-if="p.as === 'page'" :to="p.to" class="link-inline" :class="p.medium && 'font-medium'">{{ p.text }}</NuxtLink>
-      <button v-else-if="p.as === 'button'" type="button" class="tap-target link-inline font-medium" @click="emit('patch', p.patch)">{{ p.text }}</button>
-      <template v-else>{{ p.text }}</template>
-    </template>
-  </p>
+  </component>
 </template>

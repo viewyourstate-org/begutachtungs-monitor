@@ -1,7 +1,7 @@
 /**
- * What a list of drafts offers under its count line to follow the list as
- * it stands (22.12.2026): its filtered feed, a sentence that there is none,
- * or nothing.
+ * What a list of drafts offers in its page head (`SubscribeLinks`) to
+ * follow the list as it stands (22.12.2026): its filtered feed, a sentence
+ * that there is none, or nothing.
  *
  * - No filter set: nothing. The source's own line in the page's head
  *   („Fristen des Bundes abonnieren: … RSS") is that list's feed already,
@@ -17,7 +17,7 @@
  * leaves it out, so `?gp=<running>` alone offers nothing either.
  */
 import type { LandCode } from '../../types'
-import { gpOfDay } from '../gp'
+import { gpOfDay, romanToInt } from '../gp'
 import type { DraftFilterValues } from './filters'
 import { type ListFeedListe, LIST_FEED_PARAM, listFeedPathFor, listFeedQuery, listFeedSourcesOf } from './listFeed'
 import { listFiltersOfQuery } from './pageFilters'
@@ -31,6 +31,24 @@ export type ListFeedOffer =
 export function feedListeOf(sources: { bund: boolean; laender: readonly LandCode[] }): ListFeedListe {
   if (sources.bund) return 'bund'
   return sources.laender.length === 1 ? sources.laender[0]! : 'laender'
+}
+
+/**
+ * The running Bund period as a list's answers name it: the first of
+ * `availableGps` (newest first). Except where that is the period the
+ * reader asked for and it lies past the calendar's period of today: the
+ * answers append a requested period one ahead (`isPlausibleGp`), and it is
+ * not the running one for that; the calendar's period stands then.
+ * Undefined before the first answer.
+ */
+export function runningGpOf(availableGps: readonly string[], requestedGp: string, today: string): string | undefined {
+  const first = availableGps[0]
+  if (!first) return undefined
+  const calendar = gpOfDay(today)
+  const firstN = romanToInt(first)
+  const calendarN = calendar ? romanToInt(calendar) : null
+  if (calendar && first === requestedGp && firstN !== null && calendarN !== null && firstN > calendarN) return calendar
+  return first
 }
 
 /**
@@ -57,5 +75,8 @@ export function listFeedOfferOf(
 export function ministryFeedPathOf(code: string, today: string): string {
   const sources = listFeedSourcesOf('bund')
   const filters = listFiltersOfQuery({ ministry: code }, sources)
-  return listFeedPathFor('bund', filters, gpOfDay(today) ?? '', today) ?? '/feed.xml'
+  const path = listFeedPathFor('bund', filters, gpOfDay(today) ?? '', today)
+  // The Bund's list with no span always runs to today: a null here is a bug, not a list without a feed.
+  if (!path) throw new Error(`ministryFeedPathOf: no feed for ministry ${code}`)
+  return path
 }
