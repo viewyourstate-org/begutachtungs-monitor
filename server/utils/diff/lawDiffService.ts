@@ -39,10 +39,10 @@ import { meRoot, rootKey } from '#shared/utils/procedureRoot'
 import { LAW_STATION_ORDER, firstTextNameOf, lawStationGenitiveDe, lawStationLabelOf, unlistedSubjectDe } from '#shared/utils/lawStations'
 import { summarizeDiff } from './lawDiff'
 import { compareStationPair, cutsToDraft } from './stationPair'
-import { findLawStations, missingStationReason, motionTextOf } from './stationDocuments'
+import { missingStationReason, motionTextOf } from './stationDocuments'
 import { parseLawUnits, parseLawUnitsFromRis, type LawUnit } from '../lawtext/lawUnits'
 import { bgblViaObjection } from '../parliament/bundesratObjection'
-import { bundlesOtherDrafts, extractBgblLink, otherBundledDrafts, findComparisonRvLink, findLastRvLink, findRvLinks, parseStages, textVersionsListed } from '../parliament/detailJson'
+import { bundlesOtherDrafts, extractBgblLink, otherBundledDrafts, findLastRvLink, findRvLinks, parseStages, textVersionsListed } from '../parliament/detailJson'
 import { getGegenstand } from '../parliament/drafts'
 import { bundesratVariantOf, pageKindOf, treatyKindOf } from '../parliament/vorlageDetailAssembly'
 import { getRisMapForGp } from '../ris/begutCorpus'
@@ -52,19 +52,8 @@ import { DERIVED_CACHE } from '../cache/base'
 import { onlyComplete, type Gathered } from '../cache/gathered'
 import { DERIVED_ANALYSIS_TTL_S } from '../cache/ttl'
 import { fetchDocument } from '../upstream/fetchDocument'
-import { draftMotionOf, motionKeyOf, type DraftMotion } from './draftMotion'
-
-/**
- * Why a draft carried whole by a committee's motion shows no comparison
- * with it (22.12.2026): on a draft's root the committee's text would stand
- * at the Regierungsvorlage's station, under the Vorlage's rules for the
- * laws it adds, and no such pair has been measured. Our choice, for every
- * such draft; the motion's own page compares its text onwards.
- */
-export const COMMITTEE_MOTION_NOT_COMPARED_DE = gapDe(
-  'outOfScope',
-  'ein Vergleich des Entwurfs mit einem Ausschussantrag Paragraph für Paragraph. Der Monitor vergleicht einen Entwurf bisher nur mit einem Initiativantrag, der ihn enthält; wie der Ausschussantrag weiter geändert wurde, steht auf seiner Seite.',
-)
+import { lawStationsOf, motionKeyOf, type DraftMotion } from './draftMotion'
+import { COMMITTEE_MOTION_NOT_COMPARED_DE, motionComparedOnDraftRoot } from '#shared/utils/motionPath'
 
 /**
  * The draft's own law text as units, for cutting a later pair to its laws —
@@ -114,7 +103,9 @@ const readLawDiff = defineCachedFunction(
     const isMe = root.ityp === 'ME'
     const detail = await getGegenstand(gp, root.ityp, inr)
     const content = detail.content ?? {}
-    const found = findLawStations(content, root.ityp)
+    // The stations' documents, the motion's where it stands in for the
+    // Vorlage (`lawStationsOf`, shared with the § names).
+    const { found, rvLink, viaMotion, motionItem, motionDetail } = await lawStationsOf(root, content, motion)
     // The first text's own name where the item is no Regierungsvorlage but
     // stands at its station — a committee's motion, a motion of the
     // Bundesrat (`firstTextNameOf`, 14.11.2026): every label and sentence
@@ -167,36 +158,13 @@ const readLawDiff = defineCachedFunction(
     // False where the Kundmachung's lookup failed and this pair could do
     // without it — the answer is then served and not stored.
     let complete = true
-    // The Kundmachung of the Vorlage whose text this comparison reads, not
-    // of the latest one: a split draft has one per Vorlage.
-    const rvText = found.get('rv')
-    const rvLink = isMe ? findComparisonRvLink(parseStages(content.stages), rvText?.html ?? rvText?.fallbackUrl) : null
     /*
      * A draft without a Vorlage whose text a motion carried whole
-     * (22.12.2026): the motion's record stands where the Vorlage's would —
-     * an Initiativantrag's ParlDion text is the `antrag` station, its
-     * versions are Parliament's, its `status.bgbllinks` the Kundmachung. The
-     * draft's own record lists no later station of its own then; what it
-     * lists is dropped, so no text of two items is mixed. A committee's
-     * motion lends only its Kundmachung (`COMMITTEE_MOTION_NOT_COMPARED_DE`).
-     * The bundle is the other drafts the motion carries by wording, never
-     * Parliament's `preconst` (`bundledByWording`).
+     * (22.12.2026, `lawStationsOf`): the motion's record is the Vorlage's
+     * half of this root, its `status.bgbllinks` the Kundmachung. The bundle
+     * is the other drafts the motion carries by wording, never Parliament's
+     * `preconst` (`bundledByWording`).
      */
-    const viaMotion = isMe && !rvLink ? motion : null
-    const motionItem: ProcedureRoot | null = viaMotion ? { gp, ityp: viaMotion.kind === 'ausschussantrag' ? 'I' : 'A', inr: viaMotion.inr } : null
-    let motionDetail: Awaited<ReturnType<typeof getGegenstand>> | null = null
-    if (motionItem) {
-      // No catch, as for the Vorlage's record below.
-      motionDetail = await getGegenstand(motionItem.gp, motionItem.ityp, motionItem.inr)
-      for (const id of ['rv', 'ausschuss', 'plenum'] as const) found.delete(id)
-      if (motionItem.ityp === 'A') {
-        const own = findLawStations(motionDetail.content ?? {}, 'A')
-        for (const id of ['antrag', 'ausschuss', 'plenum'] as const) {
-          const station = own.get(id)
-          if (station) found.set(id, station)
-        }
-      }
-    }
     if (rvLink || !isMe || motionItem) {
       // No catch: the record decides `bundled`, and with it what this
       // comparison counts (`scopeToDraft`, `keepAddedLaws`) and whether the
@@ -237,6 +205,13 @@ const readLawDiff = defineCachedFunction(
           complete = false
         }
       }
+      // A motion that carries the draft whole: where neither its record,
+      // an Einspruch nor RIS's key names a Kundmachung, the one the route
+      // proved — RIS's record of the law names the motion
+      // (`routePathsService.ts`), and the draft's page shows it under „Im
+      // Bundesgesetzblatt" (`motionRecordOf`). Without it the comparison
+      // said „nicht kundgemacht" under that very Kundmachung.
+      if (!nummer && viaMotion) nummer = viaMotion.path.motion.bgblNumber
       promulgatedAs = nummer ? bgblShort(nummer) : null
       let doc: Awaited<ReturnType<typeof getBgblDocument>> = null
       if (nummer) {
@@ -341,7 +316,8 @@ const readLawDiff = defineCachedFunction(
     const unlistedSubject = itemKind && promulgatedAs !== null && !textVersionsListed(content)
       ? unlistedSubjectDe(itemKind)
       : null
-    if (viaMotion?.kind === 'ausschussantrag' && (from === 'antrag' || to === 'antrag')) return answer(COMMITTEE_MOTION_NOT_COMPARED_DE)
+    // A guard: the draft's page asks for no such pair (`RvStationSection`), and its endpoint refuses `antrag` there.
+    if (viaMotion && !motionComparedOnDraftRoot(viaMotion.kind) && (from === 'antrag' || to === 'antrag')) return answer(COMMITTEE_MOTION_NOT_COMPARED_DE)
     for (const id of [to, from]) {
       if (!found.has(id)) return answer(missingStationReason(id, rvLinked, promulgatedAs, first, first?.kind === 'bundesratsantrag' && motionTextOf(content) !== null, rvTreaty, unlistedSubject, itemKind))
     }
@@ -469,8 +445,15 @@ const readLawDiff = defineCachedFunction(
  * derived caches that read it use `units` and `available`, which an answer
  * without the Kundmachung carries in full.
  */
-export async function getLawDiff(gp: string, inr: number, from: LawStationId, to: LawStationId): Promise<LawDiffResponse> {
-  return (await readLawDiff(meRoot(gp, inr), from, to, await draftMotionOf(gp, inr))).value
+export async function getLawDiff(
+  gp: string,
+  inr: number,
+  from: LawStationId,
+  to: LawStationId,
+  /** The motion that carries the draft whole, as the request resolved it once (`readDraftLawStationPair`); null for none. */
+  motion: DraftMotion | null,
+): Promise<LawDiffResponse> {
+  return (await readLawDiff(meRoot(gp, inr), from, to, motion)).value
 }
 
 /** The same for any root — a Vorlage or Antrag without a Begutachtung. */

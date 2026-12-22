@@ -118,7 +118,8 @@ const compareMeToRv = defineCachedFunction(
       return empty(gp, inr, gapDe('unreadable', 'Die Erläuterungen dieses Entwurfs sind weder nach Ziffern noch nach Paragraphen gegliedert; ein Vergleich an der Änderung ginge daneben.'), sources)
     }
 
-    const diff = await getLawDiff(gp, inr, 'me', 'rv')
+    // A draft with a Vorlage (`rv` above) has no motion in its place (`draftMotionOf`).
+    const diff = await getLawDiff(gp, inr, 'me', 'rv', null)
     if (!diff.available) return empty(gp, inr, null, sources)
 
     const { units, entries, stats, gaps } = compareReasoning(diff.units, meParsed, rvParsed)

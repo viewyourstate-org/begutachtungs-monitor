@@ -23,9 +23,9 @@ import { clearNitroCache, nitroCacheKeys, nitroCachedFunction } from './helpers/
 
 vi.stubGlobal('defineCachedFunction', nitroCachedFunction)
 
-vi.mock('../server/utils/parliament/drafts', () => ({ getGegenstand: vi.fn(), getDraftsForGp: vi.fn() }))
-// The motion behind a draft (22.12.2026, `draftMotionOf`): none here.
-vi.mock('../server/utils/diff/draftMotion', () => ({ draftMotionOf: vi.fn(async () => null), motionKeyOf: () => '' }))
+vi.mock('../server/utils/parliament/drafts', () => ({ getGegenstand: vi.fn(), getDraftsForGp: vi.fn(), requireDraft: vi.fn() }))
+// The routes behind a draft's motion (22.12.2026): passed in by each test, so never read.
+vi.mock('../server/utils/parliament/routePathsService', () => ({ routePathsWithin: vi.fn(), ROUTES_BUDGET_MS: 0 }))
 vi.mock('../server/utils/diff/lawDiffService', () => ({ getLawDiff: vi.fn() }))
 vi.mock('../server/utils/ris/begutCorpus', () => ({ getRisMapForGp: vi.fn() }))
 vi.mock('../server/utils/upstream/fetchDocument', () => ({ fetchDocument: vi.fn() }))
@@ -120,7 +120,7 @@ const stored = () => nitroCacheKeys().filter((k) => k.startsWith('para-titles:')
 
 describe('every read answers', () => {
   it('names both §§ and keeps the answer', async () => {
-    const out = await getParagraphTitles('XXVIII', 1, 'me', 'rv')
+    const out = await getParagraphTitles('XXVIII', 1, 'me', 'rv', null)
     expect(out.titles).toEqual({ [KEY_5]: 'Sofortlotterien', [KEY_7]: 'Ausspielungen' })
     expect(out.paragraphs).toEqual({ [KEY_5]: '§ 5', [KEY_7]: '§ 7' })
     expect(stored()).toEqual(['para-titles:XXVIII-1-me-rv'])
@@ -130,12 +130,12 @@ describe('every read answers', () => {
 describe('one § document does not arrive', () => {
   it('the other name still goes out, the answer is not stored, and the next request names both', async () => {
     unreachable.add('NOR_7')
-    const during = await getParagraphTitles('XXVIII', 1, 'me', 'rv')
+    const during = await getParagraphTitles('XXVIII', 1, 'me', 'rv', null)
     expect(during.titles).toEqual({ [KEY_5]: 'Sofortlotterien' })
     expect(stored()).toEqual([])
 
     unreachable.clear()
-    const after = await getParagraphTitles('XXVIII', 1, 'me', 'rv')
+    const after = await getParagraphTitles('XXVIII', 1, 'me', 'rv', null)
     expect(after.titles[KEY_7]).toBe('Ausspielungen')
     expect(stored()).toEqual(['para-titles:XXVIII-1-me-rv'])
   })
@@ -144,22 +144,50 @@ describe('one § document does not arrive', () => {
 describe('a read the whole lookup stands on does not arrive — it throws, nothing nameless is kept', () => {
   it('the list row with the reference date', async () => {
     getDraftsForGp.mockImplementationOnce(timeout)
-    await expect(getParagraphTitles('XXVIII', 1, 'me', 'rv')).rejects.toThrow('timeout')
+    await expect(getParagraphTitles('XXVIII', 1, 'me', 'rv', null)).rejects.toThrow('timeout')
     expect(stored()).toEqual([])
-    expect((await getParagraphTitles('XXVIII', 1, 'me', 'rv')).titles[KEY_5]).toBe('Sofortlotterien')
+    expect((await getParagraphTitles('XXVIII', 1, 'me', 'rv', null)).titles[KEY_5]).toBe('Sofortlotterien')
   })
 
   it('the comparison whose units are named', async () => {
     getLawDiff.mockImplementationOnce(timeout)
-    await expect(getParagraphTitles('XXVIII', 1, 'me', 'rv')).rejects.toThrow('timeout')
+    await expect(getParagraphTitles('XXVIII', 1, 'me', 'rv', null)).rejects.toThrow('timeout')
     expect(stored()).toEqual([])
-    expect((await getParagraphTitles('XXVIII', 1, 'me', 'rv')).titles[KEY_5]).toBe('Sofortlotterien')
+    expect((await getParagraphTitles('XXVIII', 1, 'me', 'rv', null)).titles[KEY_5]).toBe('Sofortlotterien')
   })
 
   it('the RIS map, where the draft\'s clause stands only in RIS', async () => {
     getRisMapForGp.mockImplementationOnce(timeout)
-    await expect(getParagraphTitles('XXVIII', 1, 'me', 'rv')).rejects.toThrow('timeout')
+    await expect(getParagraphTitles('XXVIII', 1, 'me', 'rv', null)).rejects.toThrow('timeout')
     expect(stored()).toEqual([])
-    expect((await getParagraphTitles('XXVIII', 1, 'me', 'rv')).titles[KEY_5]).toBe('Sofortlotterien')
+    expect((await getParagraphTitles('XXVIII', 1, 'me', 'rv', null)).titles[KEY_5]).toBe('Sofortlotterien')
+  })
+})
+
+/*
+ * A draft an Initiativantrag carries whole (22.12.2026): the clauses come
+ * from the texts the comparison reads (`lawStationsOf`) — the Antrag's, not
+ * the draft's own record, which has no `antrag` station and whose later
+ * versions the comparison drops. In a bundle the draft's Artikel 1 is the
+ * Antrag's Artikel 3.
+ */
+describe('a draft an Initiativantrag carries whole', () => {
+  const ANTRAG_HTML = 'https://www.parlament.gv.at/dokument/XXVIII/A/50/antrag.html'
+  const motion = {
+    kind: 'initiativantrag' as const,
+    inr: 50,
+    path: { motion: { citation: '50/A', inr: 50, title: 'Testgesetz', einlangen: '2026-02-10', bgblNumber: 'Bundesgesetzblatt I Nr. 5/2026' }, draftShare: 0.9, motionShare: 0.9, duringFrist: false },
+    alsoCarries: [],
+  }
+
+  it('reads the Antrag\'s Promulgationsklausel, and keys the answer by the motion', async () => {
+    getGegenstand.mockImplementation((async (_gp: string, ityp: string) => ityp === 'A'
+      ? { content: { documents: [{ title: 'Gesetzestext (Arbeitsdokument ParlDion)', documents: [{ link: ANTRAG_HTML, type: 'HTML' }] }] } }
+      : ME_DETAIL) as never)
+    await getParagraphTitles('XXVIII', 1, 'me', 'antrag', motion)
+    expect(getLawDiff).toHaveBeenCalledWith('XXVIII', 1, 'me', 'antrag', motion)
+    expect(fetchDocument).toHaveBeenCalledWith(ANTRAG_HTML)
+    expect(fetchDocument).not.toHaveBeenCalledWith(RV_HTML)
+    expect(stored()).toEqual(['para-titles:XXVIII-1-me-antrag-A50'])
   })
 })

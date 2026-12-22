@@ -36,8 +36,7 @@
 import type { LawStationId, ParagraphTitlesResponse, ProcedureRoot } from '#shared/types'
 import { meRoot, rootKey } from '#shared/utils/procedureRoot'
 import { getLawDiff, getRootLawDiff } from './lawDiffService'
-import { draftMotionOf, motionKeyOf } from './draftMotion'
-import { findLawStations } from './stationDocuments'
+import { lawStationsOf, motionKeyOf, type DraftMotion } from './draftMotion'
 import { fetchDocument } from '../upstream/fetchDocument'
 import type { TextBlock } from '../lawtext/lawUnits'
 import { parseParliamentHtml } from '../lawtext/parliamentHtml'
@@ -97,15 +96,21 @@ async function fetchHeading(ref: KonsParagraphRef): Promise<string | null> {
  * two parliamentary versions the draft's clause is the wrong reference, and
  * where the pair renumbers an Artikel the later text is the one whose
  * numbering the units carry.
+ *
+ * The stations' documents exactly as the comparison reads them
+ * (`lawStationsOf`): for a draft a motion carries whole, the Antrag's text
+ * and Parliament's versions of it, never the draft's own record's — in a
+ * bundle the draft's Artikel 1 is the Antrag's Artikel 3.
  */
 async function clauseBlocks(
   root: ProcedureRoot,
   detail: Awaited<ReturnType<typeof getGegenstand>>,
   from: LawStationId,
   to: LawStationId,
+  motion: DraftMotion | null,
 ): Promise<TextBlock[][]> {
   const { gp, inr } = root
-  const stations = findLawStations(detail.content ?? {}, root.ityp)
+  const { found: stations } = await lawStationsOf(root, detail.content ?? {}, motion)
   const out: TextBlock[][] = []
   for (const id of [from, to]) {
     const html = stations.get(id)?.html
@@ -126,9 +131,8 @@ async function clauseBlocks(
 
 /** The names of one pair — cached, and stored only when complete (`getParagraphTitles`). */
 const readParagraphTitles = defineCachedFunction(
-  // `motionKey` only keys the cache (`motionKeyOf`): the comparison below resolves the motion itself.
-  // eslint-disable-next-line @typescript-eslint/no-unused-vars
-  async (root: ProcedureRoot, from: LawStationId, to: LawStationId, motionKey: string = ''): Promise<Gathered<ParagraphTitlesResponse>> => {
+  // `motion`: the one that carries a draft whole (`draftMotionOf`), for the comparison and its clauses; null elsewhere.
+  async (root: ProcedureRoot, from: LawStationId, to: LawStationId, motion: DraftMotion | null = null): Promise<Gathered<ParagraphTitlesResponse>> => {
     const { gp, inr } = root
     const detail = await getGegenstand(gp, root.ityp, inr)
     // The reference date is the draft's Einlangen — the law as the draft
@@ -141,7 +145,7 @@ const readParagraphTitles = defineCachedFunction(
 
     // Throws only where the comparison itself could not be made; every
     // „not comparable" is an answer with `available: false` (`lawDiffService`).
-    const diff = root.ityp === 'ME' ? await getLawDiff(gp, inr, from, to) : await getRootLawDiff(root, from, to)
+    const diff = root.ityp === 'ME' ? await getLawDiff(gp, inr, from, to, motion) : await getRootLawDiff(root, from, to)
     // The addressed Paragraph stands in the instruction itself and hangs on
     // no resolution. It therefore goes out even where RIS owes the name — the
     // display puts it in front of the name, because „Z 2" is the number of
@@ -159,7 +163,7 @@ const readParagraphTitles = defineCachedFunction(
     // station wins where both name an Artikel, because the diff's articles
     // are the later side's.
     const clauses = new Map<string | null, ReturnType<typeof promulgationByArticle> extends Map<infer _K, infer V> ? V : never>()
-    for (const blocks of await clauseBlocks(root, detail, from, to)) {
+    for (const blocks of await clauseBlocks(root, detail, from, to, motion)) {
       for (const [article, bgbl] of promulgationByArticle(blocks)) clauses.set(article, bgbl)
     }
     if (clauses.size === 0) return empty
@@ -226,7 +230,7 @@ const readParagraphTitles = defineCachedFunction(
     // be exactly the wrong name this module refuses to produce.
     // `rootKey` keeps a draft's key what it always was.
     // A draft a motion carries adds the motion (22.12.2026), as the comparison's key does.
-    getKey: (root: ProcedureRoot, from: LawStationId, to: LawStationId, motionKey: string = '') => `${rootKey(root)}-${from}-${to}${motionKey}`,
+    getKey: (root: ProcedureRoot, from: LawStationId, to: LawStationId, motion: DraftMotion | null = null) => `${rootKey(root)}-${from}-${to}${motionKeyOf(motion)}`,
     maxAge: DERIVED_ANALYSIS_TTL_S,
     swr: false,
     validate: onlyComplete,
@@ -234,8 +238,15 @@ const readParagraphTitles = defineCachedFunction(
 )
 
 /** The § names of one pair, for the route — the cached half above, unwrapped. */
-export async function getParagraphTitles(gp: string, inr: number, from: LawStationId, to: LawStationId): Promise<ParagraphTitlesResponse> {
-  return (await readParagraphTitles(meRoot(gp, inr), from, to, motionKeyOf(await draftMotionOf(gp, inr)))).value
+export async function getParagraphTitles(
+  gp: string,
+  inr: number,
+  from: LawStationId,
+  to: LawStationId,
+  /** As the request resolved it once (`readDraftLawStationPair`). */
+  motion: DraftMotion | null,
+): Promise<ParagraphTitlesResponse> {
+  return (await readParagraphTitles(meRoot(gp, inr), from, to, motion)).value
 }
 
 /** The same for any root — a Vorlage or Antrag without a Begutachtung. */

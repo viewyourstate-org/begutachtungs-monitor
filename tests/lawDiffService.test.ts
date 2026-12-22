@@ -1,5 +1,8 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import type { H3Event } from 'h3'
+import type { LawStationId } from '../shared/types'
 import { clearNitroCache, nitroCacheKeys, nitroCachedFunction } from './helpers/nitroCache'
+import type { FakeEvent } from './helpers/nitroGlobals'
 
 /**
  * The § comparison when an upstream read fails
@@ -33,7 +36,7 @@ vi.stubGlobal('defineCachedFunction', nitroCachedFunction)
 
 vi.mock('../server/utils/parliament/drafts', () => ({ getGegenstand: vi.fn(), requireDraft: vi.fn() }))
 // The motion routes (22.12.2026, `draftMotion.ts`): none, unless a test names one.
-vi.mock('../server/utils/parliament/routePathsService', () => ({ routePathsWithin: vi.fn() }))
+vi.mock('../server/utils/parliament/routePathsService', () => ({ routePathsWithin: vi.fn(), ROUTES_BUDGET_MS: 0 }))
 vi.mock('../server/utils/ris/begutCorpus', () => ({ getRisMapForGp: vi.fn() }))
 vi.mock('../server/utils/ris/bgblService', () => ({ getBgblDocument: vi.fn(), findBgblIForItem: vi.fn(async () => null) }))
 vi.mock('../server/utils/upstream/fetchDocument', () => ({ fetchDocument: vi.fn() }))
@@ -47,11 +50,14 @@ vi.mock('../server/utils/parliament/bundesratObjection', async (importOriginal) 
 
 const { getGegenstand, requireDraft } = vi.mocked(await import('../server/utils/parliament/drafts'))
 const { routePathsWithin } = vi.mocked(await import('../server/utils/parliament/routePathsService'))
-const { draftLawScope } = await import('../server/utils/diff/draftMotion')
+const { draftMotionOf, motionBgblNumberOf, readDraftLawStationPair } = await import('../server/utils/diff/draftMotion')
 const { getRisMapForGp } = vi.mocked(await import('../server/utils/ris/begutCorpus'))
 const { getBgblDocument, findBgblIForItem } = vi.mocked(await import('../server/utils/ris/bgblService'))
 const { fetchDocument } = vi.mocked(await import('../server/utils/upstream/fetchDocument'))
-const { COMMITTEE_MOTION_NOT_COMPARED_DE, getLawDiff, getRootLawDiff } = await import('../server/utils/diff/lawDiffService')
+const { getLawDiff: getLawDiffOf, getRootLawDiff } = await import('../server/utils/diff/lawDiffService')
+const { COMMITTEE_MOTION_NOT_COMPARED_DE } = await import('../shared/utils/motionPath')
+/** A draft's comparison as its endpoint asks for it: the motion resolved first (`readDraftLawStationPair`). */
+const getLawDiff = async (gp: string, inr: number, from: LawStationId, to: LawStationId) => getLawDiffOf(gp, inr, from, to, await draftMotionOf(gp, inr))
 
 // ---------------------------------------------------------------------------
 // 1/ME XXVIII → 10 d.B. → BGBl. I Nr. 5/2026
@@ -415,6 +421,18 @@ describe('a draft an Initiativantrag carries whole', () => {
     expect((await getLawDiff('XXVIII', 1, 'antrag', 'ausschuss')).available).toBe(true)
   })
 
+  /* Neither the Antrag's record, an Einspruch nor RIS's key names the
+   * Kundmachung: the route proved it (RIS's record of the law names the
+   * motion), and the page shows it — never „nicht kundgemacht" under it. */
+  it('compares with the Kundmachung the route proved where nothing else names it', async () => {
+    antrag = { content: { ...antragDetail().content, status: { bgbllinks: [] } } }
+    const d = await getLawDiff('XXVIII', 1, 'me', 'bgbl')
+    expect(d.unavailableReason ?? '').not.toMatch(/kundgemacht/)
+    expect(stationIds(d)).toContain('bgbl')
+    expect(d.toDocument?.url).toBe(BGBL_PAGE)
+    expect(getBgblDocument).toHaveBeenCalledWith('Bundesgesetzblatt I Nr. 5/2026')
+  })
+
   it('keys its pairs by the motion, so a pair read before the motion was known is never served', async () => {
     await getLawDiff('XXVIII', 1, 'me', 'bgbl')
     expect(stored()).toEqual([expect.stringMatching(/XXVIII-1-me-bgbl-A50$/)])
@@ -449,20 +467,61 @@ describe('a draft an Initiativantrag carries whole', () => {
   })
 })
 
-/* The draft endpoints accept `antrag` only for such a draft (`draftLawScope`). */
-describe('draftLawScope', () => {
-  it('asks for no motion where the request names no `antrag`', async () => {
-    const scope = await draftLawScope('XXVIII', 1, ['me', 'rv'])
-    expect(scope.stations).not.toContain('antrag')
-    expect(routePathsWithin).not.toHaveBeenCalled()
+/* The draft endpoints accept `antrag` only for such a draft, and resolve its motion once (`readDraftLawStationPair`). */
+describe('readDraftLawStationPair', () => {
+  const event = (von: string, bis: string) => ({ __params: {}, __query: { von, bis } }) satisfies FakeEvent as unknown as H3Event
+  const stationsOf = async (von: string, bis: string) => readDraftLawStationPair(event(von, bis), 'XXVIII', 1)
+
+  it('reads no list row and no record for a draft the complete routes name no motion for', async () => {
+    expect(await stationsOf('me', 'rv')).toEqual({ from: 'me', to: 'rv', motion: null })
+    expect(requireDraft).not.toHaveBeenCalled()
+    expect(getGegenstand).not.toHaveBeenCalled()
   })
 
   it('accepts `antrag` for a draft an Initiativantrag carries whole, and for no other', async () => {
     me = meWithoutRv()
-    expect((await draftLawScope('XXVIII', 1, ['me', 'antrag'])).stations).not.toContain('antrag')
+    await expect(stationsOf('me', 'antrag')).rejects.toMatchObject({ statusCode: 400 })
     routePathsWithin.mockResolvedValue(routes({ 1: motionPath(0.9) }) as never)
-    expect((await draftLawScope('XXVIII', 1, ['me', 'antrag'])).stations).toContain('antrag')
+    expect(await stationsOf('me', 'antrag')).toMatchObject({ from: 'me', to: 'antrag', motion: { kind: 'initiativantrag', inr: 50 } })
     me = meDetail()
-    expect((await draftLawScope('XXVIII', 1, ['me', 'antrag'])).stations).not.toContain('antrag')
+    await expect(stationsOf('me', 'antrag')).rejects.toMatchObject({ statusCode: 400 })
+  })
+
+  /* A committee's motion is not compared on the draft's root (`motionComparedOnDraftRoot`). */
+  it('refuses `antrag` for a draft a committee\'s motion carries, and still hands the motion on', async () => {
+    me = meWithoutRv()
+    routePathsWithin.mockResolvedValue(routes({ 1: motionPath(0.9, 'ausschussantrag') }) as never)
+    await expect(stationsOf('me', 'antrag')).rejects.toMatchObject({ statusCode: 400 })
+    expect((await stationsOf('me', 'bgbl')).motion).toMatchObject({ kind: 'ausschussantrag', inr: 60 })
+  })
+
+  /* Past its budget the routes are the table with its reach: a closed draft
+   * without a Vorlage they name nothing for may have a motion yet. „None"
+   * would refuse `antrag` with a 400 and cache the pair without the motion. */
+  it('says „not available right now" where incomplete routes cannot prove a draft has no motion', async () => {
+    me = meWithoutRv()
+    routePathsWithin.mockResolvedValue({ ...routes({}), checkedThrough: '2026-01-01' } as never)
+    await expect(stationsOf('me', 'antrag')).rejects.toMatchObject({ statusCode: 503 })
+    await expect(getLawDiff('XXVIII', 1, 'me', 'bgbl')).rejects.toMatchObject({ statusCode: 503 })
+    expect(stored()).toEqual([])
+    // A draft with a Vorlage, or one still in its Frist, needs no proof.
+    me = meDetail()
+    expect((await stationsOf('me', 'rv')).motion).toBeNull()
+    me = meWithoutRv()
+    requireDraft.mockResolvedValue({ active: true } as never)
+    expect((await stationsOf('me', 'rv')).motion).toBeNull()
+  })
+})
+
+/* The Kundmachung „Geltende Fassung" lists the laws of (`geltende-fassung.get.ts`). */
+describe('motionBgblNumberOf', () => {
+  it('takes the motion\'s own link, and the route\'s where its record names none or does not answer', async () => {
+    me = meWithoutRv()
+    antrag = antragDetail()
+    routePathsWithin.mockResolvedValue(routes({ 1: motionPath(0.9) }) as never)
+    const motion = (await draftMotionOf('XXVIII', 1))!
+    expect(await motionBgblNumberOf('XXVIII', motion)).toMatch(/5\/2026/)
+    antrag = { content: { ...antragDetail().content, status: { bgbllinks: [] } } }
+    expect(await motionBgblNumberOf('XXVIII', motion)).toBe('Bundesgesetzblatt I Nr. 5/2026')
   })
 })

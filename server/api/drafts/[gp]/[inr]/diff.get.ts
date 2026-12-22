@@ -10,14 +10,12 @@
  * answer about the same two texts.
  */
 import type { LawDiffResponse } from '#shared/types'
-import { firstQueryValue } from '#shared/utils/queryParams'
-import { readLawStationPair, validateGpInrParams } from '../../../../utils/http/params'
-import { draftLawScope } from '../../../../utils/diff/draftMotion'
+import { validateGpInrParams } from '../../../../utils/http/params'
+import { readDraftLawStationPair } from '../../../../utils/diff/draftMotion'
 
 export default defineEventHandler(async (event): Promise<LawDiffResponse> => {
   const { gp, inr } = validateGpInrParams(event)
-  // `antrag` only for a draft a motion carries whole (22.12.2026, `draftLawScope`).
-  const query = getQuery(event)
-  const { from, to } = readLawStationPair(event, await draftLawScope(gp, inr, [firstQueryValue(query.von), firstQueryValue(query.bis)]))
-  return getLawDiff(gp, inr, from, to)
+  // `antrag` only for a draft an Initiativantrag carries whole; the motion resolved once (22.12.2026, `readDraftLawStationPair`).
+  const { from, to, motion } = await readDraftLawStationPair(event, gp, inr)
+  return getLawDiff(gp, inr, from, to, motion)
 })
