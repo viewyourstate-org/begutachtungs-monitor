@@ -10,14 +10,16 @@ export default defineConfig({
     setupFiles: ['tests/helpers/nitroGlobals.ts', 'tests/helpers/noNetwork.ts'],
   },
   resolve: {
-    // Nuxt's aliases, for the two places that are worth importing across
-    // them. `#shared`: request parsing is the Nitro boundary, so `params.ts`
-    // cannot be cut pure the way the rest of `server/utils` is. `~` (the
-    // app directory, as in Nuxt 4): the draft list's oracle
+    // Nuxt's aliases, so a module under test imports as it does in the
+    // app. `#shared`: many server modules import `#shared/…` as Nitro
+    // resolves it (`params.ts`, the list feed's route and its counters in
+    // `server/utils/lists/` and `server/utils/zaehlung/`, the Länder's
+    // readers), and the suite runs them as they are. `~` (the app
+    // directory, as in Nuxt 4): the draft list's oracle
     // (`tests/draftListOracle.test.ts`) runs the app's composables
     // themselves, which import `~/utils/…` and `~/composables/…`, with the
-    // Nuxt auto-imports stubbed. Nothing else in the suite uses either — a
-    // new pure module still gets relative imports.
+    // Nuxt auto-imports stubbed. A module marked PURE keeps its relative
+    // imports, so it runs outside both.
     alias: {
       '#shared': fileURLToPath(new URL('./shared', import.meta.url)),
       '~': fileURLToPath(new URL('./app', import.meta.url)),

@@ -1,7 +1,7 @@
 /**
  * The closed panel's chips of a list of drafts (moved from
  * `app/utils/draftFilters.ts`, 22.12.2026), so the filtered feed names a
- * list's filters in the page's words (`listFeedTitleDe`).
+ * list's filters in the page's words (`listFeedFilterLabelsDe`).
  */
 import type { AfterMovingFilter } from '../antragAfterMoving'
 import type { StationLevel } from '../draftStations'

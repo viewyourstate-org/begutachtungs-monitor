@@ -31,8 +31,13 @@
  *     a closed list (`programmArt`, 15.12.2026), the referrer's host; for the
  *     feed and the calendar the subscription (server/utils/zaehlung/abos.ts)
  *     and the subscribers a listed feed service states in its user agent
- *     (`abonnentenLautDienst`, server/utils/zaehlung/bots.ts); no
- *     address, no user agent, no cookie is stored. Files under the
+ *     (`abonnentenLautDienst`, server/utils/zaehlung/bots.ts), never for a
+ *     list's feed (`abonnentenGelten`, abos.ts: every filter is an address
+ *     of its own); a list's feed also by each filter value on its own from
+ *     a closed set, never the combination (22.12.2026,
+ *     `filterZaehlSchluessel`, server/utils/zaehlung/filter.ts), the search
+ *     term only as `gesetzt`; no address, no user agent, no cookie is
+ *     stored. Files under the
  *     StateDirectory, deploy/infrastructure.md; published whole on
  *     /zugriffe;
  *   - no cookie, and in the browser only the reader's own „Gelesen" marks

@@ -369,9 +369,12 @@ holds, and the other areas: `docs/decisions.md`.
     ending today. Anything else is a 404. An old period never gets a new
     row, and every subscription keeps its period's answers in the server's
     memory; a cold old period costs some 650 upstream requests on its first
-    read. The address leaves the running span unnamed (no `gp`, `landtag` or
-    `bis` that only names today's), so a subscription outlives a
-    Periodenwechsel and the next day.
+    read. A Länder list's feed keeps the running period's Landtag motions
+    (`land-antraege-periode`) refreshed at their TTL (3 h) as long as a
+    reader polls it: about eight register reads a day per Land, within the
+    per-host pace. The address leaves the running span unnamed (no `gp`,
+    `landtag` or `bis` that only names today's), so a subscription outlives
+    a Periodenwechsel and the next day.
   - **guid** is the row's key (`me-…`, `ris-…`, `land-…`, `antrag-…`,
     `law-…`, `staatsvertrag-…`, `landantrag-…`), so a draft carries the guid
     of the source feeds. An open Vorlage keeps the Parliament feed's
@@ -397,11 +400,14 @@ holds, and the other areas: `docs/decisions.md`.
     row, the feed answers 503, and a reader keeps what it has. Every source
     answered and no row: a valid empty feed whose description says what it
     follows.
-  - **Counted per list, never per filter** (`feed:liste/<list>`,
-    `merkeAbo`): the filters would make the keys an open set. A feed
-    service's subscriber count is not kept for these keys
-    (`abonnentenGelten`): it states subscribers per address, and every
-    filter is an address of its own.
+  - **Counted per list and per filter value, never per address or
+    combination**: per list (`feed:liste/<list>`, `merkeAbo`), and each
+    filter value on its own from a closed set (`filterZaehlSchluessel`;
+    legal.md, „A filtered list's feed is counted per filter value too").
+    The addresses would make the keys an open set, and a combination could
+    single out one subscription. A feed service's subscriber count is not
+    kept for these keys (`abonnentenGelten`): it states subscribers per
+    address, and every filter is an address of its own.
 
 ## Operations
 

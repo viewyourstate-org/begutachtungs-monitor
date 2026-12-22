@@ -8,9 +8,9 @@
  *
  * What stays with the page: the requests themselves, their keys, timers
  * and retries, the menus, the count line's words, the adapter onto the
- * list's anatomy and the pager. The notes above the rows stay with the
- * composable for now (step 4b of the filtered feed) and read the
- * intermediates this function returns.
+ * list's anatomy and the pager. The notes above the rows are
+ * `listNotesOf`'s (`listNotes.ts`), which reads the intermediates this
+ * function returns.
  *
  * No clock: every row set and the order depend on the filters and the
  * answers alone (the current period is the newest the answers offer,
@@ -126,7 +126,7 @@ function countByKind(items: readonly { kind: RisConsultationKind }[]): Partial<R
 /**
  * The rows of a list and what it decided on the way. The page reads
  * `rows`, `countInput`, `visibleKinds` and `coherent`; the rest are the
- * intermediates its notes read (step 4b moves those notes here).
+ * intermediates the notes read (`listNotesOf`, `listNotes.ts`).
  */
 export function listRowsOf(filters: ListRowsFilters, sources: ListSources, data: ListRowsData) {
   const { bund, laender: chosenLaender } = sources
