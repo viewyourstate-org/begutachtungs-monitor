@@ -32,7 +32,8 @@ import { LAND_ANTRAG_DE } from '../../shared/utils/landAntraege'
 import { itemKindOfLawItem } from '../../shared/utils/procedureRoot'
 import { RIS_KIND_LABEL } from '../../shared/utils/risConsultations'
 import { lawMoversDe } from '../../shared/utils/searchHaystack'
-import { draftEntry, FEED_UID_DOMAIN, landEntry, renderRss, RSS_MAX_ITEMS, rssEntriesKept, type RssEntry, vorlageEntry } from './feeds'
+import { RSS_MAX_ITEMS } from '../../shared/utils/feedCap'
+import { draftEntry, FEED_UID_DOMAIN, landEntry, renderRss, rssEntriesKept, type RssEntry, vorlageEntry } from './feeds'
 
 /** The facts of a row's description, empty ones dropped. */
 const metaOf = (...facts: (string | null | undefined | false)[]): string => facts.filter(Boolean).join(' · ')

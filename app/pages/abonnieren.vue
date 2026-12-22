@@ -33,6 +33,7 @@
  */
 import { LAND_CODES, SOURCE_NAME, type SourceCode } from '#shared/utils/laender'
 import { gapDe } from '#shared/utils/gaps'
+import { RSS_MAX_ITEMS } from '#shared/utils/feedCap'
 import { BUND_DRAFTS_PATH, LAENDER_DRAFTS_PATH } from '#shared/utils/levelPaths'
 import { PAGE_NAME_DE } from '#shared/utils/pageNames'
 import type { SubscribeMinistry } from '#shared/utils/subscribeMinistries'
@@ -186,7 +187,7 @@ const MINISTRY_GAP = gapDe(
         Sind Filter gesetzt, steht oben auf der Liste „{{ SUBSCRIBE_DE.listFeed }}“.
         Das gibt es nur für eine Liste, die bis heute reicht: In einem
         abgeschlossenen Zeitraum kommt nichts Neues hinzu. Die Sortierung
-        der Liste gilt im Feed nicht. Er zeigt die 50 neuesten Einträge, den
+        der Liste gilt im Feed nicht. Er zeigt die {{ RSS_MAX_ITEMS }} neuesten Einträge, den
         neuesten zuerst; ein Entwurf mit laufender Frist fällt dabei nie heraus.
       </p>
     </section>

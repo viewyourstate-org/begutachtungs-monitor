@@ -373,7 +373,8 @@ const KLASSE_ENTFALLEN = new Set(['so-funktionierts', 'eu-wege'])
               und zählen deshalb als Programme. Manche nennen dabei die Zahl
               ihrer Abonnenten. Die letzte Spalte zählt die jüngste Angabe jedes
               Dienstes aus den letzten sieben Tagen zusammen; prüfen lässt sie
-              sich nicht.
+              sich nicht. Bei den Feeds einer Liste wird sie nicht gespeichert;
+              dort steht ein Strich.
             </p>
             <GapNote v-if="!stats.nachQuelle.ministerienLesbar" :text="MINISTERIEN_GAP" class="mt-2 text-sm" />
             <p v-if="!stats.nachQuelle.zeilen.length">
@@ -400,7 +401,8 @@ const KLASSE_ENTFALLEN = new Set(['so-funktionierts', 'eu-wege'])
                     <td :class="TD" class="text-right text-ink-muted">{{ formatNumberDe(row.bots) }}</td>
                     <td :class="TD" class="text-right">
                       <template v-if="row.abonnenten !== null">{{ formatNumberDe(row.abonnenten) }}</template>
-                      <template v-else><span aria-hidden="true">–</span><span class="sr-only">keine Angabe</span></template>
+                      <!-- A list's feed (`feed:liste/…`) keeps no subscriber figure (`abonnentenGelten`): every filter is an address of its own. -->
+                      <template v-else><span aria-hidden="true">–</span><span class="sr-only">{{ row.art === 'feed' && row.quelle === 'liste' ? 'nicht gespeichert' : 'keine Angabe' }}</span></template>
                     </td>
                   </tr>
                 </tbody>

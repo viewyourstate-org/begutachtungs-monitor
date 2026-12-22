@@ -11,6 +11,7 @@
  * also what make the routes' ETag/304 handling effective.
  */
 import type { DraftSummary, LandCode, LandConsultation, OpenVorlage, RisConsultation } from '../../shared/types'
+import { RSS_MAX_ITEMS } from '../../shared/utils/feedCap'
 import { formatDateDe } from '../../shared/utils/format'
 import { RIS_KIND_LABEL, risFilingNote } from '../../shared/utils/risConsultations'
 import { LAND_CODES, LAND_NAME, landDraftPath } from '../../shared/utils/laender'
@@ -284,7 +285,7 @@ export function bodyEtag(body: string): string {
 // RSS 2.0
 // ---------------------------------------------------------------------------
 
-export const RSS_MAX_ITEMS = 50
+// The cap, `RSS_MAX_ITEMS`, stands in shared/utils/feedCap.ts, so /abonnieren prints it.
 
 /**
  * Characters that are illegal in XML 1.0 even when escaped (plus lone
