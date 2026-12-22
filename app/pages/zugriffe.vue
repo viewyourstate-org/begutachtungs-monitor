@@ -437,9 +437,10 @@ const KLASSE_ENTFALLEN = new Set(['so-funktionierts', 'eu-wege'])
             </p>
             <p>
               Jeder Abruf zählt, und ein Feedreader fragt mehrmals am Tag nach:
-              Die Zahlen sind Abrufe, keine Personen. Von einem Suchbegriff
-              zählt nur, dass einer gesetzt war, und bei den Klubs nur, dass
-              welche gewählt waren, nicht welche.
+              Die Zahlen sind Abrufe, keine Personen. Bei den Klubs zeigt diese
+              Seite nur, dass welche gewählt waren, nicht welche; was gespeichert
+              wird, steht unter
+              <NuxtLink to="/datenschutz#zaehlung" class="link-inline">Datenschutz</NuxtLink>.
             </p>
             <p v-if="!stats.nachFilter.zeilen.length">
               Seither wurde kein Feed einer gefilterten Liste abgerufen.
