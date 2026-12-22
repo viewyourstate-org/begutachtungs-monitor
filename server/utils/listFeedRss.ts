@@ -7,8 +7,9 @@
  *   they carry in the source feeds (`me-…`, `ris-…`, `land-…`). An open
  *   Vorlage keeps the Parliament feed's (`vorlage-<gp>-<inr>`), not its row
  *   key (`rv-<citation>`): one item, one identity in every feed. A
- *   committee's motion keeps that guid once decided (`ausschussantrag-…`
- *   is its row key only), as an Initiativantrag keeps its own from open to
+ *   committee's motion keeps that guid once decided, as its own row and as
+ *   its law's row while the Anträge are not in (`ausschussantrag-…` is the
+ *   row key only), as an Initiativantrag keeps its own from open to
  *   decided: a reader shows it once, not again as a new item (22.12.2026).
  * - **pubDate:** the day the item appeared (Einlangen, the Begutachtung's
  *   start, a law's Kundmachung); under a station tab the day the row
@@ -24,7 +25,7 @@
  */
 import type { AntragRow, DraftStation, FederalLaw, LandAntrag, LandLaw, OpenVorlage, RisConsultation, TreatyRow } from '../../shared/types'
 import { committeeMovedByDe, moversNoteDe } from '../../shared/utils/clubs'
-import { type DraftListRow, isLandLaw, landDraftDate, rowOrderKey, rowPathOf, rowStationDay } from '../../shared/utils/draftOrder'
+import { antragKindOfLaw, type DraftListRow, isLandLaw, landDraftDate, rowOrderKey, rowPathOf, rowStationDay } from '../../shared/utils/draftOrder'
 import { antragMoversDe } from '../../shared/utils/draftList/movers'
 import { listGapOf, type ListGap } from '../../shared/utils/draftList/notes'
 import { LIST_FEED_DE } from '../../shared/utils/draftList/listFeed'
@@ -210,6 +211,8 @@ export interface ListFeedInput {
 export function listRowUid(row: DraftListRow, vorlageUid?: string): string {
   if (row.kind === 'vorlage' && vorlageUid) return vorlageUid
   if (row.kind === 'antrag' && row.antrag.kind === 'ausschussantrag') return vorlageFeedUid(row.antrag.gp, row.antrag.inr)
+  // The same motion's law, standing as its own row while the Anträge are not in (`federalLawRowKey`).
+  if (row.kind === 'law' && !isLandLaw(row.law) && antragKindOfLaw(row.law) === 'ausschussantrag') return vorlageFeedUid(row.law.item.gp, row.law.item.inr)
   return `${row.key}@${FEED_UID_DOMAIN}`
 }
 

@@ -21,6 +21,7 @@ import { listNotesOf } from '#shared/utils/draftList/listNotes'
 import { listFiltersOfQuery } from '#shared/utils/draftList/pageFilters'
 import { listLevelOf } from '#shared/utils/draftList/facets'
 import { todayIso } from '#shared/utils/format'
+import { withinListSearchCaps } from '#shared/utils/searchHaystack'
 import { buildListRssFeed } from '../listFeedRss'
 import { merkeAbo } from '../zaehlung/abos'
 import { filterVokabularOf, merkeFilter } from '../zaehlung/filter'
@@ -48,6 +49,8 @@ export async function listFeedResponse(event: H3Event): Promise<string> {
   const sources = listFeedSourcesOf(liste)
   const { [LIST_FEED_PARAM]: _liste, ...listQuery } = query
   const filters = listFiltersOfQuery(listQuery, sources)
+  // `/api/drafts`' caps on the search (`readListSearch`): every poll runs it over the period's rows.
+  if (filters.q && !withinListSearchCaps(filters.q)) throw createError({ statusCode: 400, statusMessage: 'Die Suche ist zu lang' })
   const currentGp = await getCurrentGp()
   const today = todayIso()
   const feedQuery = listFeedQuery(liste, filters, currentGp, today)

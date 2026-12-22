@@ -7,20 +7,20 @@
  */
 import { join } from 'node:path'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import type { DraftStation, LandCode } from '../shared/types'
+import type { DraftStation, FederalLaw, LandCode, OpenVorlage } from '../shared/types'
 import { firstQueryValue } from '../shared/utils/queryParams'
 import { rowOrderKey, rowStationDay, type DraftListRow } from '../shared/utils/draftOrder'
 import { LIST_FEED_PARAM, listFeedListeOf, listFeedQuery, listFeedSourcesOf, queryStringOf, type ListFeedListe } from '../shared/utils/draftList/listFeed'
 import { listFiltersOfQuery } from '../shared/utils/draftList/pageFilters'
 import { buildRssFeed, buildVorlagenRssFeed, FEED_UID_DOMAIN, vorlageEntry } from '../server/utils/feeds'
 import { RSS_MAX_ITEMS } from '../shared/utils/feedCap'
-import { buildListRssFeed, feedGapText, rowFeedDay } from '../server/utils/listFeedRss'
+import { buildListRssFeed, feedGapText, listRowUid, rowFeedDay } from '../server/utils/listFeedRss'
 import { type ListAnswerFunctions, listDataFor } from '../server/utils/lists/listData'
 import { abonnentenGelten, aboSchluessel } from '../server/utils/zaehlung/abos'
 import { listGapOf } from '../shared/utils/draftList/notes'
 import { oracleAnswers } from './helpers/draftListFixtures'
 import { draftSummary } from './helpers/builders'
-import { meRow } from '../shared/utils/draftOrder'
+import { lawRow, meRow } from '../shared/utils/draftOrder'
 import type { FakeEvent } from './helpers/nitroGlobals'
 
 const SITE = 'https://example.test'
@@ -145,11 +145,20 @@ describe('the rows', () => {
   it('keeps a committee\'s motion under the guid it had while open, so a reader shows it once', async () => {
     const { body } = await feed({ liste: 'bund' })
     const item = items(body).find((i) => i.includes('750 d.B.'))!
+    // Only the fields `vorlageEntry` reads for the guid; the oracle's fixture holds no open committee's motion.
     const open = vorlageEntry(SITE, GP, {
       kind: 'ausschussantrag', citation: '750 d.B.', title: 'Parteiengesetz, Änderung',
       parliamentUrl: 'https://www.parlament.gv.at/gegenstand/XXVIII/I/750', consultation: { kind: 'committee' },
-    } as never)
+    } as Pick<OpenVorlage, 'kind' | 'citation' | 'title' | 'parliamentUrl' | 'consultation'> as OpenVorlage)
     expect(guidsOf(`<item>${item}`)).toEqual([open.uid])
+    // Its law, standing as a row of its own while the Anträge are not in, carries the same guid.
+    const law = { bgblNumber: 'BGBl. I Nr. 1/2027', item: { kind: 'ausschussantrag', gp: 'XXVIII', inr: 750 } } as Pick<FederalLaw, 'bgblNumber' | 'item'> as FederalLaw
+    expect(listRowUid(lawRow(law))).toBe(open.uid)
+  })
+
+  it('refuses a search beyond the list endpoints\' caps, as /api/drafts does', async () => {
+    expect(await feedError({ liste: 'bund', q: 'x'.repeat(1001) })).toBe(400)
+    expect(await feedError({ liste: 'bund', q: Array.from({ length: 101 }, (_, i) => `w${i}`).join(' ') })).toBe(400)
   })
 
   it('dates an item under a station tab by the day it reached that station', async () => {

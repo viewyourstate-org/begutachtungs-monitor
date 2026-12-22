@@ -204,7 +204,7 @@ export function landEntry(siteUrl: string, item: LandConsultation): FeedEntry {
 
 /**
  * An item of Parliament's in the feeds' namespace, by period and number. A
- * committee's motion keeps it once decided (`listRowEntry`): its number is
+ * committee's motion keeps it once decided (`listRowUid`): its number is
  * its Ausschussbericht's, open or decided.
  */
 export function vorlageFeedUid(gp: string, inr: number | string): string {

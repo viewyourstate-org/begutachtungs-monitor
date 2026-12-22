@@ -378,8 +378,13 @@ holds, and the other areas: `docs/decisions.md`.
   - **guid** is the row's key (`me-…`, `ris-…`, `land-…`, `antrag-…`,
     `law-…`, `staatsvertrag-…`, `landantrag-…`), so a draft carries the guid
     of the source feeds. An open Vorlage keeps the Parliament feed's
-    (`vorlage-<gp>-<inr>`), not its row key (`rv-<citation>`). The link is
-    the page the row links (`rowPathOf`).
+    (`vorlage-<gp>-<inr>`), not its row key (`rv-<citation>`). A committee's
+    motion keeps that guid once decided, as its own row and as its law's
+    (row key `ausschussantrag-<GP>-<n>`; 22.12.2026, `listRowUid`), as an
+    Initiativantrag keeps `antrag-…` from open to decided: a reader shows
+    it once. The link is the page the row links (`rowPathOf`). A search
+    beyond the endpoints' caps (`withinListSearchCaps`) is a 400, as at
+    `/api/drafts`.
   - **pubDate** is the day the item appeared: a draft's Einlangen or
     Begutachtung start, a Vorlage's, Antrag's or treaty's Einlangen, a law's
     Kundmachung. Under a station tab it is the day the row reached that
