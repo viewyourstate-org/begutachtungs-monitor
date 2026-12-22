@@ -142,8 +142,9 @@ const siteFeedback = isSiteFeedbackOn(useRuntimeConfig().public.siteFeedback)
         welcher Domain ein Besuch kam – die Adresse der verweisenden Seite
         ohne Pfad, also etwa <code>www.parlament.gv.at</code>, nicht die
         Unterseite. Abrufe des RSS-Feeds und des Fristen-Kalenders zählt er
-        zusätzlich je Quelle, die das Abonnement verfolgt – etwa den Bund, ein
-        Ministerium oder ein Land. Bei Feeds einer gefilterten Liste zählt er
+        zusätzlich je Quelle oder Liste, die das Abonnement verfolgt – etwa den
+        Bund, ein Ministerium, ein Land oder die Liste „Entwürfe des Bundes“.
+        Bei Feeds einer gefilterten Liste zählt er
         außerdem, wie oft jeder gewählte Filterwert abgerufen wurde – etwa
         „Stellungnahme möglich“ oder ein Thema –, nie die Zusammenstellung
         eines Abrufs; von einem Suchbegriff nur, dass einer gesetzt war, nie
@@ -162,7 +163,8 @@ const siteFeedback = isSiteFeedbackOn(useRuntimeConfig().public.siteFeedback)
         dafür gelesen, aber nicht gespeichert, nur Art und Anbieter aus einer
         festen Liste. Manche Feeddienste wie Feedly nennen in dieser
         Angabe, wie viele bei ihnen den Feed abonniert haben; diese Zahl wird je
-        Dienst, Abonnement und Tag gespeichert, die Angabe selbst nicht.
+        Dienst, Abonnement und Tag gespeichert, die Angabe selbst nicht. Bei
+        den Feeds einer Liste wird auch die Zahl nicht gespeichert.
       </p>
       <p>
         Die Zahlen sind öffentlich unter
