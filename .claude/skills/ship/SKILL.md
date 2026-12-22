@@ -29,7 +29,7 @@ needs no word from the maintainer; each of the others needs its own:
 **"Ship" is the go-ahead for commit, review, merge and clean-up** in one
 run, without stopping between them (maintainer, 04.12.2026): commit the
 branch's work, run `branch-review` if the newest commit carries no review
-note, write the branch's change entry if it earns one (step 4a), merge
+note (the branch's change entry, step 4a, is written before it), merge
 into `main` locally, then remove the merged branch and its worktree. It never pushes `main` and never deploys; both wait for
 „deploy", which pushes and then deploys.
 It still stops at a red check, a foreign commit on `main`, a refused branch
@@ -169,7 +169,10 @@ monitor (`shared/data/site-changes.json`; the rule in full:
 `docs/decisions/ui.md`, „Was sich geändert hat"). Nobody writes it by
 hand: before every merge into `main`, decide from the branch's diff and
 commits (`git log main..<branch>`, `git diff main...<branch> --stat`)
-whether the branch earns an entry, and if it does, write it.
+whether the branch earns an entry, and if it does, write it. It is part
+of the branch's work: written and committed **before `branch-review`
+runs**, so the review reads its wording and its note lands on a commit
+after it.
 
 - **The test is a reader's:** would a citizen, an NGO, or someone in a
   Ministerium or a Landtag notice this in the UI and want to know it?
@@ -194,7 +197,7 @@ whether the branch earns an entry, and if it does, write it.
   follows it with „Geändert auf der Seite „…“.", so the text does not
   name the page again.
 - Commit it on the branch as a commit of its own (`Change entry: …`),
-  after the review and before the merge, and run
+  before the review, and run
   `pnpm vitest run tests/siteFeedbackRounds.test.ts`.
 - **Name it in the report**, with its wording, or say in one line that
   the branch earns none and why. It is published with the deploy, so the
@@ -278,6 +281,15 @@ session, no file under `private/`.
 The runbook is `deploy/README.md`. The host is in `deploy/infrastructure.md`.
 
 Before you start:
+
+- **Show the change entries that go live.** `git diff
+  <live revision>..main -- shared/data/site-changes.json` (the live
+  revision from `deploy/live.sh revision`): name every added or changed
+  entry with its wording, page and concerns. They were written by a
+  session, and `/ueber` says a person read every text, so each one has
+  been read by the maintainer before the deploy. If he has not seen one,
+  stop and show it (`docs/decisions/legal.md`, „A person reads every
+  text").
 
 - **No harness may be running against a server.** Check your own background
   tasks and subagents. A build stalls the dev server and kills a running

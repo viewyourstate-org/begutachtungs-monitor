@@ -189,7 +189,7 @@ export interface SiteFeedbackGroupView {
  * change at most; should two name it, the check says so and the older one
  * counts here.
  */
-export function siteChangeOfConcern(changes: SiteChangesFile): Map<string, SiteChange> {
+function siteChangeOfConcern(changes: SiteChangesFile): Map<string, SiteChange> {
   const byConcern = new Map<string, SiteChange>()
   for (const change of [...changes.changes].sort(byDayAsc)) {
     for (const id of change.concerns ?? []) if (!byConcern.has(id)) byConcern.set(id, change)
@@ -471,6 +471,13 @@ export function siteFeedbackProblems(
 
   /* Changes (22.12.2026) */
   const knownGroups = new Set(groupsFile.groups.map((g) => g.id))
+  // The month a concern's first entry was written in: a change before it
+  // did not come from the concern, however well it serves it.
+  const firstMonthOf = new Map<string, string>()
+  for (const g of groupsFile.groups) {
+    const months = (Array.isArray(g.entries) ? g.entries : []).map((id) => entryMonth.get(id)).filter((m): m is string => isMonthId(m))
+    if (months.length) firstMonthOf.set(g.id, months.sort()[0]!)
+  }
   const changeIds = new Set<string>()
   const changeOfGroup = new Map<string, string>()
   for (const [i, c] of changesFile.changes.entries()) {
@@ -488,6 +495,10 @@ export function siteFeedbackProblems(
       if (seen.has(id)) say(`${at}: names concern ${id} twice`)
       seen.add(id)
       if (!knownGroups.has(id)) say(`${at}: names concern ${id}, which no concern carries`)
+      const first = firstMonthOf.get(id)
+      if (first && isDay(c.day) && monthOfDay(c.day) < first) {
+        say(`${at}: names concern ${id}, whose first entry came in ${first}, after the change (${c.day}): it did not come from the concern; answer it offen with a sentence on what the site offers`)
+      }
       const other = changeOfGroup.get(id)
       if (other && other !== c.id) say(`${at}: concern ${id} is answered by change ${other} too: a concern stands in one change, the one that did what it asked`)
       else changeOfGroup.set(id, c.id)

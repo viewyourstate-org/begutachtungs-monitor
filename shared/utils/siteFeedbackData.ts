@@ -13,9 +13,9 @@
  * `shared/data/site-feedback-groups.json`: written in the round at the end
  * of each month (`.claude/skills/feedback-round`). An AI service orders the
  * rewrites into concerns and drafts what became of each; someone from the
- * Verein reads the draft before it is committed. Since 01.12.2026 a commit
- * that does what a concern asked may also set its answer to `umgesetzt`,
- * on any day; `offen` and `nicht-geplant` are still set in a round.
+ * Verein reads the draft before it is committed. `umgesetzt` is never
+ * written here: a change in `site-changes.json` that names the concern
+ * sets it (22.12.2026).
  *
  * `shared/data/site-changes.json` (22.12.2026): what changed on the
  * monitor, with the concerns a change answered (`SiteChange`).
@@ -137,22 +137,23 @@ export interface SiteFeedbackGroup {
 /**
  * One change to the monitor (22.12.2026, the maintainer), in
  * `shared/data/site-changes.json`, shown under „Was sich geändert hat" on
- * `/feedback`. Written in the monthly round, or in the commit that makes
- * the change. Not a copy of the commit log: one or two sentences a reader
+ * `/feedback`. Written when its branch ships (skill `ship`, step 4a); a
+ * round only adds a concern it answered. Not a copy of the commit log: one or two sentences a reader
  * can follow, for what a reader would notice.
  *
  * A change that names concerns is what made them „Umgesetzt"; one that
  * names none is a change the monitor made on its own. It names a concern
  * only when it did what the concern asked: a step part of the way stands
- * without one, and the concern stays where it is. The page calls it a
- * change („Änderung"), never an improvement: a fix, a removal or a source
- * that went away are changes too, and „improvement" would be the
- * monitor's verdict on its own work.
+ * without one, and the concern stays where it is. A change made before
+ * any of the concern's entries came in did not come from it, and names
+ * it not. The page calls it a change („Änderung"), never an improvement:
+ * a removal or a source that went away is a change too, and
+ * „improvement" would be the monitor's verdict on its own work.
  */
 export interface SiteChange {
   /** A short slug, stable once published. */
   id: string
-  /** The day it went live or was committed, `YYYY-MM-DD`; the page shows its month. */
+  /** The day its branch was merged, `YYYY-MM-DD`; the page shows its month. */
   day: string
   /** What changed, in one or two sentences, past tense. */
   text: string

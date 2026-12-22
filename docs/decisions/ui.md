@@ -1893,8 +1893,9 @@ the reasoning in full stands in that component's header comment.
   concern could never become „Umgesetzt" and the reader who wrote would
   never see the answer. The entry is not written by hand: the session
   that ships the branch writes it from the branch's diff and commits, and
-  names it in its report; it goes public only with the deploy, so the
-  maintainer reads it before saying „deploy". It is one or two
+  is written before the branch's review, so the review reads it; it goes
+  public only with the deploy, and `ship` lists every entry that would go
+  live before it deploys, so the maintainer has read each one. It is one or two
   sentences in the past tense, „Geändert auf der Seite „…“." with the
   page, the month only, and „Aus dem Feedback" with the titles of the
   concerns it answered. It names a concern only when it did what the

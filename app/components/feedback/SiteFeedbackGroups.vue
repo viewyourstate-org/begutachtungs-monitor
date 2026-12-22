@@ -29,6 +29,7 @@
  */
 import { SITE_FEEDBACK_FIGURES_DE, SITE_FEEDBACK_LIST_DE, SITE_FEEDBACK_STATUS_DE, monthLabelDe, siteFeedbackShowsExpired } from '~/utils/siteFeedbackPage'
 import { TABLE, TABLE_BODY, TABLE_HEAD, TABLE_HEAD_CELL, TD, TH } from '~/utils/table'
+import type { LocationQueryRaw } from 'vue-router'
 import type { SiteFeedbackStatus } from '#shared/utils/siteFeedbackData'
 import { siteFeedbackAnswerMonths, siteFeedbackInMonth, type SiteFeedbackView } from '#shared/utils/siteFeedbackRounds'
 import { formatNumberDe } from '#shared/utils/format'
@@ -59,10 +60,10 @@ const status = computed<SiteFeedbackStatus>(() => {
 /* The tab goes along with a chosen month even where it is the opening one: a link keeps its list when a later round changes which that is. The list of changes above keeps its own key (22.12.2026). */
 function setQuery(next: { status?: SiteFeedbackStatus; month?: string }) {
   const { monat: _month, ...rest } = route.query
-  const query: Record<string, unknown> = { ...rest, stand: next.status ?? status.value }
+  const query: LocationQueryRaw = { ...rest, stand: next.status ?? status.value }
   const m = next.month ?? month.value
   if (m) query.monat = m
-  navigateTo({ path: route.path, query: query as typeof route.query }, { replace: true })
+  navigateTo({ path: route.path, query }, { replace: true })
 }
 const statusModel = computed<SiteFeedbackStatus>({ get: () => status.value, set: (v) => setQuery({ status: v }) })
 const monthModel = computed<string>({ get: () => month.value, set: (v) => setQuery({ month: v }) })

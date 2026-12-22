@@ -21,7 +21,8 @@
  *     ministries;
  *   - „Über das Projekt" (29.11.2026) — the project page, whose header label
  *     gave way to „Daten" (`AppHeader`);
- *   - „Feedback zum Monitor" (01.12.2026), only where the feature is on —
+ *   - „Feedback und Änderungen" (01.12.2026; „Feedback zum Monitor" until
+ *     22.12.2026), only where the feature is on —
  *     the way to write to the monitor that is there on every page: without
  *     script, on a page too short to scroll, and while the floating button
  *     is still hidden (it appears only once the reader has scrolled). A

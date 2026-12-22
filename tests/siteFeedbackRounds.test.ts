@@ -398,6 +398,12 @@ describe('siteFeedbackProblems', () => {
     finds((_, __, c) => { c.changes[0]!.concerns = ['abkuerzung-me', 'abkuerzung-me'] }, /names concern abkuerzung-me twice/)
   })
 
+  it('refuses a change that shipped before the concern\'s first entry came in', () => {
+    // abkuerzung-me's first entry is of August 2026.
+    finds((_, __, c) => { c.changes[0]!.day = '2026-07-31' }, /names concern abkuerzung-me, whose first entry came in 2026-08, after the change \(2026-07-31\)/)
+    expect(problemsAfter((_, __, c) => { c.changes[0]!.day = '2026-08-01' })).toEqual([])
+  })
+
   it('lets one change answer a concern, and only one', () => {
     finds((_, __, c) => { c.changes[1]!.concerns = ['abkuerzung-me'] }, /concern abkuerzung-me is answered by change abkuerzung-me-erklaert too/)
     // One change may answer several concerns.

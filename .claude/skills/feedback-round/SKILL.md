@@ -136,7 +136,10 @@ fact, and a fact needs proof. Without proof, the weaker answer.
   `git log --since=<last round>`, the changes in `site-changes.json` and
   the page itself answer that. If a change already shipped did what the
   concern asked, add the concern's id to that change's `concerns` and
-  take `status`, `reason` and `since` out of the concern. If what did it
+  take `status`, `reason` and `since` out of the concern. A change that
+  shipped before the concern's first entry came in did not come from it:
+  the concern stays `offen`, with one sentence on what the site offers
+  (the check refuses the link). If what did it
   has no change (a fix that shipped without one), the concern stays
   `offen` and the handover names it: the maintainer decides whether it
   gets an entry. The round writes no change of its own. A
