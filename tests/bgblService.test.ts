@@ -495,6 +495,7 @@ describe('die Kundmachung einer Regierungsvorlage', () => {
       number: 'Bundesgesetzblatt I Nr. 69/2026',
       datum: '2026-07-29',
       url: 'https://www.ris.bka.gv.at/Dokument.wxe?Abfrage=BgblAuth&Dokumentnummer=BGBLA_2026_I_69',
+      named: ['Bundesgesetzblatt I Nr. 69/2026'],
     })
     expect(viaCache).toContain('bgbl-teil1-jahrgang-laufend')
   })

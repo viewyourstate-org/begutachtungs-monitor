@@ -65,6 +65,23 @@ new law's text on its draft page. What an entry holds, and the other areas:
   moves. Until then those four pages said „bisher nicht als Gesetz
   kundgemacht" of a law RIS holds, and 644 d.B.'s count stopped at the
   Nationalrat's text.
+- **RIS's key overrides a link Parliament sets to another law**
+  (maintainer's decision, 22.12.2026; `kundmachungOfItem`). After a
+  Beschluss RIS is asked even where Parliament's link or the Einspruch
+  named a law. Where RIS names the item only on other laws, the earliest
+  of them is compared; where RIS names the linked law too, names none, or
+  does not answer, the link stands: only a record naming the item on
+  another law disproves it. Found by `pnpm harness:bgbl-reach`: three
+  Initiativanträge of XXVII had Parliament's link on an unrelated law
+  (3654/A on the AVRAG instead of the Nachtschwerarbeitsgesetz, 4068/A
+  on the HBB-Gesetz instead of the Mineralölsteuergesetz, 1698/A on the
+  Medizinproduktegesetz instead of the ABGB), and the count of the
+  list „mit neuen Bestimmungen" said „3 neu" and „19 neu, 6 entfallen" of
+  Anträge that passed unchanged. Before and after over every item RIS
+  names (1,372): exactly those three move. A treaty's Vorlage is not
+  checked (1041 d.B. XXVII keeps Parliament's link), since the comparison
+  reads no treaty text. The item's own page and the station map still
+  show Parliament's link as Parliament sets it.
 - **A first text that is no Regierungsvorlage is named by its kind
   wherever a comparison names it** (14.11.2026, `firstTextNameOf` in
   `shared/utils/lawStations.ts`): a committee's motion and a motion of the

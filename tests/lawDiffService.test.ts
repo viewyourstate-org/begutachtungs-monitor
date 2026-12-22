@@ -366,7 +366,7 @@ describe('a committee\'s motion whose record links no Kundmachung', () => {
 
   it('reads the law RIS files under its report', async () => {
     rv = record({ number: 5, bgbllinks: [] }) as never
-    findBgblIForItem.mockResolvedValueOnce({ number: 'Bundesgesetzblatt I Nr. 111/2020', datum: '2020-10-02', url: BGBL_PAGE })
+    findBgblIForItem.mockResolvedValueOnce({ number: 'Bundesgesetzblatt I Nr. 111/2020', datum: '2020-10-02', url: BGBL_PAGE, named: ['Bundesgesetzblatt I Nr. 111/2020'] })
     const diff = await getRootLawDiff(root, 'rv', 'bgbl')
     expect(diff.stations.map((s) => s.id)).toContain('bgbl')
     expect(diff.unavailableReason ?? null).not.toBe('Dieser Ausschussantrag ist bisher nicht als Gesetz kundgemacht worden.')
@@ -391,10 +391,38 @@ describe('a committee\'s motion whose record links no Kundmachung', () => {
     await expect(getRootLawDiff({ ...root, inr: 371 }, 'rv', 'bgbl')).rejects.toThrow()
   })
 
-  it('takes Parliament\'s link first and asks RIS nothing', async () => {
-    rv = record({ number: 5, bgbllinks: [{ title: 'BGBl. I Nr. 5/2026', link: BGBL_PAGE }] }) as never
+  /*
+   * Parliament's link held against RIS (22.12.2026): 3654/A XXVII links
+   * the AVRAG (BGBl. I Nr. 162/2022) while RIS names the Antrag on the
+   * Nachtschwerarbeitsgesetz (162/2023), and the comparison counted the
+   * AVRAG's §§ as „neu".
+   */
+  const linked = () => record({ number: 5, bgbllinks: [{ title: 'BGBl. I Nr. 5/2026', link: BGBL_PAGE }] }) as never
+  const risNames = (...named: string[]) => findBgblIForItem.mockResolvedValueOnce({ number: named[0]!, datum: '2026-01-10', url: BGBL_PAGE, named })
+
+  it('keeps Parliament\'s link where RIS names the item on that law too', async () => {
+    rv = linked()
+    risNames('Bundesgesetzblatt I Nr. 4/2026', 'Bundesgesetzblatt I Nr. 5/2026')
     await getRootLawDiff({ ...root, inr: 372 }, 'rv', 'bgbl')
-    expect(findBgblIForItem).not.toHaveBeenCalled()
+    expect(getBgblDocument).toHaveBeenCalledWith('BGBl. I Nr. 5/2026')
+  })
+
+  it('reads RIS\'s law where RIS names the item on other laws only', async () => {
+    rv = linked()
+    risNames('Bundesgesetzblatt I Nr. 9/2026')
+    await getRootLawDiff({ ...root, inr: 373 }, 'rv', 'bgbl')
+    expect(getBgblDocument).toHaveBeenCalledWith('Bundesgesetzblatt I Nr. 9/2026')
+    expect(getBgblDocument).not.toHaveBeenCalledWith('BGBl. I Nr. 5/2026')
+  })
+
+  it('keeps Parliament\'s link where RIS names nothing or does not answer', async () => {
+    rv = linked()
+    await getRootLawDiff({ ...root, inr: 374 }, 'rv', 'bgbl')
+    expect(getBgblDocument).toHaveBeenLastCalledWith('BGBl. I Nr. 5/2026')
+    findBgblIForItem.mockImplementationOnce(timeout)
+    await getRootLawDiff({ ...root, inr: 375 }, 'rv', 'bgbl')
+    expect(getBgblDocument).toHaveBeenLastCalledWith('BGBl. I Nr. 5/2026')
+    expect(findBgblIForItem).toHaveBeenCalledTimes(2)
   })
 })
 

@@ -73,13 +73,26 @@ export function pickBgblIForItem(
   gp: string,
   item: { ityp: 'I' | 'A'; inr: number; committeeMotion?: boolean },
 ): BgblRecord | null {
-  let first: BgblRecord | null = null
-  for (const r of records) {
-    const named = item.ityp === 'A' ? r.initiativantraege : item.committeeMotion ? committeeMotionsOfRecord(r) : r.regierungsvorlagen
-    if (r.teil !== 'Teil1' || r.gp !== gp || !named.includes(item.inr)) continue
-    if (!first || r.datum < first.datum) first = r
-  }
-  return first
+  return bgblIRecordsOfItem(records, gp, item)[0] ?? null
+}
+
+/**
+ * Every Teil-I record that names the item by the same key, earliest first
+ * (22.12.2026). One Beschluss can be promulgated in more than one issue,
+ * so a law Parliament links is held against all of them, not only the
+ * earliest (`kundmachungOfItem`).
+ */
+export function bgblIRecordsOfItem(
+  records: readonly BgblRecord[],
+  gp: string,
+  item: { ityp: 'I' | 'A'; inr: number; committeeMotion?: boolean },
+): BgblRecord[] {
+  return records
+    .filter((r) => {
+      const named = item.ityp === 'A' ? r.initiativantraege : item.committeeMotion ? committeeMotionsOfRecord(r) : r.regierungsvorlagen
+      return r.teil === 'Teil1' && r.gp === gp && named.includes(item.inr)
+    })
+    .sort((a, b) => (a.datum < b.datum ? -1 : a.datum > b.datum ? 1 : 0))
 }
 
 /**

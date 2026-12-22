@@ -17,7 +17,7 @@
  */
 import type { BgblOutcome, RisConsultation } from '#shared/types'
 import { bgblRecordOf, bgblVerdict, bgblVerdictState, isRunningYear, type BgblJoinDraft, type BgblRecord, type BgblVerdict } from './bgblJoin'
-import { pickBgblForTreaty, pickBgblIForItem } from './bgblVorlage'
+import { bgblIRecordsOfItem, pickBgblForTreaty } from './bgblVorlage'
 import { DERIVED_CACHE, DOCUMENT_CACHE } from '../cache/base'
 import { BGBL_RUNNING_STALE_S, PUBLISHED_DOCUMENT_TTL_S } from '../cache/ttl'
 import { staleWithin } from '../cache/stale'
@@ -381,19 +381,22 @@ export async function findBgblIForItem(
   gp: string,
   item: { ityp: 'I' | 'A'; inr: number; committeeMotion?: boolean },
   from: string,
-): Promise<{ number: string; datum: string; url: string } | null> {
+): Promise<{ number: string; datum: string; url: string; named: string[] } | null> {
   const first = Number(from.slice(0, 4))
   const now = currentYear()
   if (!Number.isFinite(first) || first > now) return null
   const years: number[] = []
   for (let y = first; y <= now; y++) years.push(y)
   const records = (await Promise.all(years.map((y) => getBgblTeil1Year(y)))).flat()
-  const hit = pickBgblIForItem(records, gp, item)
+  const all = bgblIRecordsOfItem(records, gp, item)
+  const hit = all[0]
   if (!hit) return null
   return {
     number: bgblLong(hit.nummer),
     datum: hit.datum,
     url: `https://www.ris.bka.gv.at/Dokument.wxe?Abfrage=BgblAuth&Dokumentnummer=${encodeURIComponent(hit.id)}`,
+    // Every issue that names the item, earliest first (`bgblIRecordsOfItem`).
+    named: all.map((r) => bgblLong(r.nummer)),
   }
 }
 

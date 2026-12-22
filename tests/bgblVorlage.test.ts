@@ -117,3 +117,16 @@ describe('pickBgblIForVorlage', () => {
     expect(pickBgblIForVorlage([later, earlier], 'XXVIII', 525)?.nummer).toBe('BGBl. I Nr. 69/2026')
   })
 })
+
+describe('bgblIRecordsOfItem', () => {
+  const rec = (nummer: string, datum: string, initiativantraege: number[]) =>
+    ({ id: nummer, nummer, datum, teil: 'Teil1', gp: 'XXVII', regierungsvorlagen: [], initiativantraege, ausschussberichte: [] }) as never
+  it('lists every Teil-I record naming the item, earliest first, and pickBgblIForItem takes the first', async () => {
+    const { bgblIRecordsOfItem, pickBgblIForItem } = await import('../server/utils/ris/bgblVorlage')
+    const records = [rec('BGBl. I Nr. 122/2021', '2021-07-02', [1698]), rec('BGBl. I Nr. 121/2021', '2021-07-01', [1698]), rec('BGBl. I Nr. 7/2021', '2021-01-05', [1])]
+    const all = bgblIRecordsOfItem(records, 'XXVII', { ityp: 'A', inr: 1698 }).map((r) => r.nummer)
+    expect(all).toEqual(['BGBl. I Nr. 121/2021', 'BGBl. I Nr. 122/2021'])
+    expect(pickBgblIForItem(records, 'XXVII', { ityp: 'A', inr: 1698 })?.nummer).toBe('BGBl. I Nr. 121/2021')
+    expect(bgblIRecordsOfItem(records, 'XXVI', { ityp: 'A', inr: 1698 })).toEqual([])
+  })
+})

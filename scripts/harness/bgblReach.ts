@@ -22,7 +22,8 @@
  * its Kundmachung through `kundmachungOfItem`, the one search the
  * comparison runs (Parliament's link, the Bundesrat's Einspruch, RIS by the
  * item's key). A verdict per item:
- *  - `parlament`, `einspruch`, `ris`: the route that named its law;
+ *  - `parlament`, `einspruch`, `ris`: the route that named its law; a
+ *    `ris` that set a link aside carries it in `overrode` („statt …");
  *  - `abweichend`: a route named a law that none of the records naming
  *    the item is (to read: a Parliament link to another law, or RIS
  *    keying the item on a record of another law);
@@ -49,8 +50,8 @@
  * XXVIII; the RIS route reached exactly four, all committee's motions, the
  * Einspruch six Initiativanträge; four items `abweichend`, Parliament
  * linking an unrelated law (1698, 3654 and 4068/A XXVII, 1041 d.B. XXVII:
- * „Mineralölsteuergesetz" linked to the „HBB-Gesetz"), open as a decision
- * of the maintainer's.
+ * „Mineralölsteuergesetz" linked to the „HBB-Gesetz"). Since then RIS's
+ * key overrides such a link (`kundmachungOfItem`).
  */
 import { readFileSync, writeFileSync } from 'node:fs'
 import type { ProcedureRoot } from '../../shared/types'
@@ -131,6 +132,8 @@ interface Row {
   /** The reached law's short title where the period's records hold it, for reading an `abweichend`. */
   reachedTitle: string | null
   verdict: Verdict
+  /** The law Parliament's link or the Einspruch named, set aside because RIS names the item on another. */
+  overrode: string | null
 }
 
 const rows: Row[] = []
@@ -156,7 +159,7 @@ for (const gp of periods) {
     const latest = laws.map((l) => l.datum).sort().at(-1)!
     itemFreshFrom.set(`${gp}-${ityp}-${inr}`, new Date(Date.parse(latest) + 86_400_000))
     const root: ProcedureRoot = { gp, ityp, inr }
-    const row: Row = { gp, ityp, inr, doktyp: '?', law: laws.map((l) => l.nummer).join(' + '), lawTitle: titleOf(laws[0]!), reached: null, reachedTitle: null, verdict: 'nicht-gelesen' }
+    const row: Row = { gp, ityp, inr, doktyp: '?', law: laws.map((l) => l.nummer).join(' + '), lawTitle: titleOf(laws[0]!), reached: null, reachedTitle: null, verdict: 'nicht-gelesen', overrode: null }
     rows.push(row)
     let content
     try {
@@ -167,6 +170,7 @@ for (const gp of periods) {
     row.doktyp = String(content?.doktyp ?? '?')
     const reached = await kundmachungOfItem(root, content, null)
     row.reached = reached.number
+    row.overrode = reached.overrode ?? null
     const reachedRecord = reached.number ? records.find((r) => bgblShort(r.nummer) === bgblShort(reached.number!)) : undefined
     row.reachedTitle = reachedRecord ? titleOf(reachedRecord) : null
     if (reached.failed) row.verdict = 'fehlgeschlagen'
@@ -194,7 +198,7 @@ console.log(`bgbl-reach · ${today.toISOString().slice(0, 10)} · ${rows.length}
 for (const [key, t] of [...tally].sort()) console.log(`  ${key.padEnd(14)} ${[...t].map(([v, n]) => `${v} ${n}`).join(' · ')}`)
 const notable = rows.filter((r) => r.verdict !== 'parlament' && r.verdict !== 'nicht-gefragt')
 console.log(`\nNicht über den Link des Parlaments (${notable.length}):`)
-for (const r of notable) console.log(`  ${r.gp} ${r.ityp}/${r.inr} ${r.doktyp.padEnd(4)} ${r.verdict.padEnd(14)} RIS ${r.law}${r.verdict === 'abweichend' ? ` „${r.lawTitle}" · gefunden ${r.reached} „${r.reachedTitle ?? 'nicht in den Kundmachungen der Periode'}"` : ''}`)
+for (const r of notable) console.log(`  ${r.gp} ${r.ityp}/${r.inr} ${r.doktyp.padEnd(4)} ${r.verdict.padEnd(14)} RIS ${r.law}${r.verdict === 'abweichend' ? ` „${r.lawTitle}" · gefunden ${r.reached} „${r.reachedTitle ?? 'nicht in den Kundmachungen der Periode'}"` : ''}${r.overrode ? ` · statt ${r.overrode}` : ''}`)
 
 if (earlier) {
   const before = new Map((JSON.parse(readFileSync(earlier, 'utf8')) as Row[]).map((r) => [`${r.gp}-${r.ityp}-${r.inr}`, r]))

@@ -203,7 +203,8 @@ skill. What an entry holds, and the other areas: `docs/decisions.md`.
   is measured with this one, before and after (`--out`, `--vergleich`),
   and every item that moved is read. Its first run found Parliament
   linking an unrelated law for four items of GP XXVII (`abweichend`,
-  1698, 3654 and 4068/A, 1041 d.B.), which the comparison follows.
+  1698, 3654 and 4068/A, 1041 d.B.), which the comparison followed until
+  RIS's key overrode such a link (`comparison.md`).
 - **The § comparison is held to faults** (20.11.2026,
   `scripts/lib/stationMutations.ts`, `station.ts --mutationen`): a change
   of substance set into a unit may never come out „unverändert",
