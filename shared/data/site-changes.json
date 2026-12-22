@@ -3,7 +3,7 @@
     {
       "id": "gefilterte-liste-als-feed",
       "day": "2026-12-22",
-      "text": "Gefilterte Listen der Entwürfe des Bundes und der Länder bekamen einen eigenen RSS-Feed, sofern ihr Zeitraum bis heute reicht. Er bringt die zuletzt hinzugekommenen Einträge der Liste; der Link steht oben auf ihr.",
+      "text": "Gefilterte Listen der Entwürfe des Bundes und der Länder bekamen einen eigenen RSS-Feed, sofern ihr Zeitraum bis heute reicht. Er bringt die zuletzt hinzugekommenen Einträge der Liste. Der Link dazu erscheint über der Liste, sobald ein Filter gesetzt ist.",
       "where": "/bund/entwuerfe"
     }
   ]
