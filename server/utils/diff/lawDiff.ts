@@ -588,7 +588,13 @@ function toUnit(change: LawUnitChange, from: LawUnit | null, to: LawUnit | null,
     ...(from?.article && to && from.article !== to.article ? { fromArticle: from.article } : {}),
     id: ref.id,
     fromId: from?.id ?? null,
-    heading: to?.heading ?? from?.heading ?? null,
+    // The later text's own heading, or none (22.12.2026): never the earlier
+    // text's lent to it. Where a Vorlage made a § heading the title of its
+    // Abschnitt (XXVI 76/ME § 75 „Verfahren", `43UeberschrG2`) or sets it in
+    // a class that is no § heading (XXVII 4095/A § 1, `31InhaltSpalte`), its
+    // § has none, and the card named it with the draft's words. A removed
+    // unit keeps its own, the earlier one's.
+    heading: to ? to.heading : from?.heading ?? null,
     quotedHeading: quotedHeadingOf(to) ?? quotedHeadingOf(from),
     change,
     editorial: change === 'changed' && isEditorialChange(diff?.segments ?? null, { renumbered }),

@@ -92,12 +92,18 @@ new law's text on its draft page. What an entry holds, and the other areas:
   the sentences say the bundle is read off the wording
   (`bundledByWording`), never that Parliament links the drafts. A
   committee's motion is not compared with the draft
-  (`COMMITTEE_MOTION_NOT_COMPARED_DE`). **The page does not show these
-  pairs yet:** `station.ts`'s first run over the 42 drafts held every
-  mutation but broke the heading invariant at XXVII 343/ME on each pair
-  from the draft (§§ 1, 25, 54), the class XXVI 76/ME breaks on the
-  Vorlage's route. The page waits until that is fixed and the section
-  `motions` runs clean.
+  (`COMMITTEE_MOTION_NOT_COMPARED_DE`).
+- **A unit carries the later text's own heading, or none** (22.12.2026,
+  `toUnit` in `server/utils/diff/lawDiff.ts`); a removed unit its own. The
+  earlier text's heading is never lent to it: where a Vorlage made a §
+  heading the title of its Abschnitt (XXVI 76/ME § 75, XXVII 4095/A §§ 25
+  and 54, `43UeberschrG2`), set it as a group heading (XXVII 141/ME's
+  Vorlage, `41UeberschrG1`), took it as the Artikel's title (XXVII 104/ME)
+  or styled it as a line of the contents (4095/A § 1, `31InhaltSpalte`),
+  its § has no heading, and the card named it with the draft's words.
+  Chosen over showing the earlier heading marked as such: the comparison
+  shows only what the text it shows says. The § is then named from RIS's
+  titles where they resolve, otherwise by its number.
 - **Later-station comparisons are cut to the draft's own laws only where
   Parliament's `preconst` says the Regierungsvorlage bundles other drafts,**
   never by package size (§12.33, §12.40).

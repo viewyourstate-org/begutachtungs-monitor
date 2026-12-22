@@ -105,10 +105,15 @@ describe('landPairChecks — the Bund\'s checks over a Land pair (20.11.2026)', 
     expect(checks(lgbl, lgbl)).toEqual({ breaches: [], symmetry: [] })
   })
 
-  it('names a unit that carries the earlier side\'s heading where the later side has none', () => {
+  /* Since 22.12.2026 the engine gives a unit the later side's heading only
+   * (`toUnit`): it no longer lends the earlier one, and the check still
+   * names a unit that carries one. */
+  it('shows a unit under the later side\'s heading where it has none, and names one that carries the earlier side\'s', () => {
     expect(lgbl[0]!.heading).toBeNull()
     expect(lgbl[0]!.text.startsWith(`${first} § 120 Abs 1`)).toBe(true)
-    expect(checks(pdf, lgbl).breaches.map((b) => b.kind)).toEqual(['überschrift'])
+    expect(checks(pdf, lgbl).breaches).toEqual([])
+    const lent = diffLandDraft(pdf, lgbl).map((u) => ({ ...u, heading: first }))
+    expect(landPairChecks({ from: pdf, to: lgbl, served: lent, before: lent, back: diffLandDraft(lgbl, pdf), compared: comparedText }).breaches.map((b) => b.kind)).toEqual(['überschrift'])
   })
 
   it('names a run that does not read the two texts, and a pair only one direction makes', () => {

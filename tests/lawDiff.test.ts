@@ -1117,3 +1117,29 @@ describe('a long § past the word diff ceiling (19.11.2026)', () => {
     expect(diffAtSamePlace(from, to)[0]!.segments).toBeNull()
   })
 })
+
+/*
+ * A § the later text gives no heading of its own (22.12.2026): its unit
+ * carries none, never the earlier text's. The markup is the real one: XXVI
+ * 76/ME titles § 75 „Verfahren" (`45UeberschrPara`), its Vorlage 329 d.B.
+ * makes the same words the title of „Abschnitt I" (`43UeberschrG2`).
+ */
+describe('a heading only the earlier text gives its §', () => {
+  const doc = (title: string) => `<html><body><p class=11Titel>Bundesgesetz über die Versorgung</p>
+    <p class=41UeberschrG1>DRITTER TEIL</p><p class=42UeberschrG1->Abschnitt&nbsp;I</p>${title}
+    <p class=51Abs><span class=991GldSymbol>&sect;&nbsp;75.</span> (1) Hinsichtlich des Verfahrens gilt der Siebente Teil des ASVG.</p></body></html>`
+  const draft = parseLawUnits(doc('<p class=45UeberschrPara>Verfahren</p>'))
+  const vorlage = parseLawUnits(doc('<p class=43UeberschrG2>Verfahren</p>'))
+
+  it('reads the Vorlage\'s § without a heading, the draft\'s with one', () => {
+    expect(draft.find((u) => u.id === '§75')?.heading).toBe('Verfahren')
+    expect(vorlage.find((u) => u.id === '§75')?.heading).toBeNull()
+  })
+
+  it('shows the Vorlage\'s unit under its own heading — none — and a removed unit under its own', () => {
+    const forward = diffLawPackage(draft, vorlage).units.find((u) => u.id === '§75')
+    expect(forward).toMatchObject({ change: 'unchanged', heading: null })
+    expect(diffLawPackage(vorlage, draft).units.find((u) => u.id === '§75')?.heading).toBe('Verfahren')
+    expect(diffLawPackage(draft, []).units.find((u) => u.id === '§75')).toMatchObject({ change: 'removed', heading: 'Verfahren' })
+  })
+})
