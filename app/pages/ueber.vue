@@ -223,7 +223,7 @@ const contact = useContact()
         wo die Quelle es nicht nennt, die Textvergleiche, die Zählungen
         auf der Seite
         <NuxtLink to="/zahlen" class="link-inline">Begutachtung im Bund in Zahlen</NuxtLink>
-        und wie sich der Gesetzestext eines Initiativantrags seit seiner
+        und wie sich der Gesetzestext eines Antrags seit seiner
         Einbringung geändert hat, in der Liste
         <NuxtLink :to="BUND_DRAFTS_PATH" class="link-inline">{{ LEVEL_PAGE_NAME_DE[BUND_DRAFTS_PATH] }}</NuxtLink>.
         Unter jedem

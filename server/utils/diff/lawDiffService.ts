@@ -46,7 +46,8 @@ import { bundlesOtherDrafts, extractBgblLink, otherBundledDrafts, findComparison
 import { getGegenstand } from '../parliament/drafts'
 import { bundesratVariantOf, pageKindOf, treatyKindOf } from '../parliament/vorlageDetailAssembly'
 import { getRisMapForGp } from '../ris/begutCorpus'
-import { getBgblDocument } from '../ris/bgblService'
+import { findBgblIForItem, getBgblDocument } from '../ris/bgblService'
+import { risBgblQueryOf } from '../ris/bgblRisKey'
 import { DERIVED_CACHE } from '../cache/base'
 import { onlyComplete, type Gathered } from '../cache/gathered'
 import { DERIVED_ANALYSIS_TTL_S } from '../cache/ttl'
@@ -161,10 +162,26 @@ const readLawDiff = defineCachedFunction(
       // whole way from the first text to the law either way.
       // A failed read of the Einspruch is handled like the document's below.
       let nummer = extractBgblLink(rv.content?.status?.bgbllinks)?.number ?? null
+      const item: ProcedureRoot = rvLink ? { gp: rvLink.gp, ityp: 'I', inr: rvLink.inr } : root
       if (!nummer) {
         try {
-          const item: ProcedureRoot = rvLink ? { gp: rvLink.gp, ityp: 'I', inr: rvLink.inr } : root
           nummer = (await bgblViaObjection(item, rv.content?.phase))?.number ?? null
+        } catch (err) {
+          if (from === 'bgbl' || to === 'bgbl') throw err
+          complete = false
+        }
+      }
+      // Neither names one: RIS by the item's exact key (22.12.2026,
+      // `risBgblQueryOf`), as the item's page does. Until then the station
+      // was absent and the page said „bisher nicht kundgemacht" of a law RIS
+      // holds (368 and 441 d.B. XXVII, 676 d.B. XXVI). A record that names
+      // the item is its Kundmachung, so this finds that law or none. A
+      // treaty's Vorlage is compared with no law text. A failed lookup is
+      // handled like the document's below.
+      const query = !nummer && complete && !treatyKindOf(rv.content) ? risBgblQueryOf(item, rvLink?.date ?? null, rv.content) : null
+      if (query) {
+        try {
+          nummer = (await findBgblIForItem(query.gp, query.item, query.from))?.number ?? null
         } catch (err) {
           if (from === 'bgbl' || to === 'bgbl') throw err
           complete = false

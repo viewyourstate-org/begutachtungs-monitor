@@ -1382,12 +1382,29 @@
     },
     "644": {
      "kind": "compared",
-     "to": "plenum",
+     "to": "bgbl",
      "unitsMoved": 356,
-     "unitsNow": 356,
+     "unitsNow": 243,
      "inserted": 0,
-     "changed": 18,
-     "editorial": 0,
+     "changed": 16,
+     "editorial": 20,
+     "removed": 0,
+     "lawsDropped": 2,
+     "lawsAdded": 2,
+     "insertedBy": {
+      "ausschuss": 0,
+      "plenum": 0
+     },
+     "unit": "anweisung"
+    },
+    "676": {
+     "kind": "compared",
+     "to": "bgbl",
+     "unitsMoved": 2,
+     "unitsNow": 2,
+     "inserted": 0,
+     "changed": 0,
+     "editorial": 1,
      "removed": 0,
      "lawsDropped": 0,
      "lawsAdded": 0,
@@ -1395,11 +1412,7 @@
       "ausschuss": 0,
       "plenum": 0
      },
-     "unit": "paragraph"
-    },
-    "676": {
-     "kind": "gap",
-     "reason": "Nicht lesbar: der Text der Kundmachung; der Datensatz des Parlaments verknüpft ihn bei diesem Antrag nicht."
+     "unit": "anweisung"
     },
     "677": {
      "kind": "compared",
@@ -9811,8 +9824,21 @@
      "unit": "anweisung"
     },
     "368": {
-     "kind": "gap",
-     "reason": "Nicht lesbar: der Text der Kundmachung; der Datensatz des Parlaments verknüpft ihn bei diesem Antrag nicht."
+     "kind": "compared",
+     "to": "bgbl",
+     "unitsMoved": 1,
+     "unitsNow": 1,
+     "inserted": 0,
+     "changed": 0,
+     "editorial": 0,
+     "removed": 0,
+     "lawsDropped": 0,
+     "lawsAdded": 0,
+     "insertedBy": {
+      "ausschuss": 0,
+      "plenum": 0
+     },
+     "unit": "anweisung"
     },
     "371": {
      "kind": "compared",
@@ -9832,8 +9858,21 @@
      "unit": "anweisung"
     },
     "441": {
-     "kind": "gap",
-     "reason": "Nicht lesbar: der Text der Kundmachung; der Datensatz des Parlaments verknüpft ihn bei diesem Antrag nicht."
+     "kind": "compared",
+     "to": "bgbl",
+     "unitsMoved": 4,
+     "unitsNow": 4,
+     "inserted": 0,
+     "changed": 0,
+     "editorial": 0,
+     "removed": 0,
+     "lawsDropped": 0,
+     "lawsAdded": 0,
+     "insertedBy": {
+      "ausschuss": 0,
+      "plenum": 0
+     },
+     "unit": "paragraph"
     },
     "513": {
      "kind": "compared",

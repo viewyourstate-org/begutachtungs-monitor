@@ -33,7 +33,7 @@ vi.stubGlobal('defineCachedFunction', nitroCachedFunction)
 
 vi.mock('../server/utils/parliament/drafts', () => ({ getGegenstand: vi.fn() }))
 vi.mock('../server/utils/ris/begutCorpus', () => ({ getRisMapForGp: vi.fn() }))
-vi.mock('../server/utils/ris/bgblService', () => ({ getBgblDocument: vi.fn() }))
+vi.mock('../server/utils/ris/bgblService', () => ({ getBgblDocument: vi.fn(), findBgblIForItem: vi.fn(async () => null) }))
 vi.mock('../server/utils/upstream/fetchDocument', () => ({ fetchDocument: vi.fn() }))
 // No objection of the Bundesrat (15.11.2026): the real lookup fetched
 // Parliament's EBR list over the network, 0.6 s online and a timeout on a
@@ -45,7 +45,7 @@ vi.mock('../server/utils/parliament/bundesratObjection', async (importOriginal) 
 
 const { getGegenstand } = vi.mocked(await import('../server/utils/parliament/drafts'))
 const { getRisMapForGp } = vi.mocked(await import('../server/utils/ris/begutCorpus'))
-const { getBgblDocument } = vi.mocked(await import('../server/utils/ris/bgblService'))
+const { getBgblDocument, findBgblIForItem } = vi.mocked(await import('../server/utils/ris/bgblService'))
 const { fetchDocument } = vi.mocked(await import('../server/utils/upstream/fetchDocument'))
 const { getLawDiff, getRootLawDiff } = await import('../server/utils/diff/lawDiffService')
 
@@ -287,5 +287,58 @@ describe('an Antrag whose record lists no versions of its text', () => {
     rv = antragRecord({ documents: [{ title: 'Gesetzestext (Arbeitsdokument ParlDion)', documents: [{ link: ANTRAG_HTML, type: 'HTML' }] }] }) as never
     const reason = (await getRootLawDiff({ gp: 'XXVII', ityp: 'A', inr: 8 }, 'antrag', 'ausschuss')).unavailableReason
     expect(reason).toBe('Der Ausschuss hat keine geänderte Fassung des Gesetzestexts veröffentlicht.')
+  })
+})
+
+/*
+ * A law RIS names while the item's record at Parliament links none
+ * (22.12.2026; 368 d.B. XXVII: BGBl. I Nr. 111/2020): the comparison asks
+ * RIS by the item's exact key, as the item's page does, instead of saying
+ * „bisher nicht kundgemacht" of a law.
+ */
+describe('a committee\'s motion whose record links no Kundmachung', () => {
+  const BUA_HTML = 'https://www.parlament.gv.at/dokument/XXVII/I/368/bua.html'
+  const record = (status: Record<string, unknown>) => ({
+    content: {
+      doktyp: 'BUA',
+      einlangen: '2020-09-21T00:00:00',
+      documents: [{ title: 'Gesetzestext', documents: [{ link: BUA_HTML, type: 'HTML' }] }],
+      statements: { documents: [{ title: 'Gesetzestext', documents: [{ link: BUA_HTML, type: 'HTML' }] }] },
+      status,
+    },
+  })
+  const root = { gp: 'XXVII', ityp: 'I' as const, inr: 368 }
+
+  it('reads the law RIS files under its report', async () => {
+    rv = record({ number: 5, bgbllinks: [] }) as never
+    findBgblIForItem.mockResolvedValueOnce({ number: 'Bundesgesetzblatt I Nr. 111/2020', datum: '2020-10-02', url: BGBL_PAGE })
+    const diff = await getRootLawDiff(root, 'rv', 'bgbl')
+    expect(diff.stations.map((s) => s.id)).toContain('bgbl')
+    expect(diff.unavailableReason ?? null).not.toBe('Dieser Ausschussantrag ist bisher nicht als Gesetz kundgemacht worden.')
+    expect(findBgblIForItem).toHaveBeenCalledWith('XXVII', { ityp: 'I', inr: 368, committeeMotion: true }, '2020-09-21')
+    expect(getBgblDocument).toHaveBeenCalledWith('Bundesgesetzblatt I Nr. 111/2020')
+  })
+
+  it('asks nothing before a Beschluss, and says „bisher nicht kundgemacht" where RIS names none', async () => {
+    rv = record({ number: 2, bgbllinks: [] }) as never
+    const open = await getRootLawDiff({ ...root, inr: 369 }, 'rv', 'bgbl')
+    expect(findBgblIForItem).not.toHaveBeenCalled()
+    expect(open.unavailableReason).toBe('Dieser Ausschussantrag ist bisher nicht als Gesetz kundgemacht worden.')
+    rv = record({ number: 5, bgbllinks: [] }) as never
+    const none = await getRootLawDiff({ ...root, inr: 370 }, 'rv', 'bgbl')
+    expect(findBgblIForItem).toHaveBeenCalledTimes(1)
+    expect(none.unavailableReason).toBe('Dieser Ausschussantrag ist bisher nicht als Gesetz kundgemacht worden.')
+  })
+
+  it('throws where RIS does not answer, for the pair against the law, never „bisher nicht kundgemacht"', async () => {
+    rv = record({ number: 5, bgbllinks: [] }) as never
+    findBgblIForItem.mockImplementationOnce(timeout)
+    await expect(getRootLawDiff({ ...root, inr: 371 }, 'rv', 'bgbl')).rejects.toThrow()
+  })
+
+  it('takes Parliament\'s link first and asks RIS nothing', async () => {
+    rv = record({ number: 5, bgbllinks: [{ title: 'BGBl. I Nr. 5/2026', link: BGBL_PAGE }] }) as never
+    await getRootLawDiff({ ...root, inr: 372 }, 'rv', 'bgbl')
+    expect(findBgblIForItem).not.toHaveBeenCalled()
   })
 })

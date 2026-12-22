@@ -955,19 +955,16 @@ filters and spans, the homepage and the site search. What an entry holds, and th
   of its record, „Ausschussantrag"), so only the Nationalrat's step and
   the Bundesgesetzblatt can add to it. GP XXVIII that day: 22 decided or
   promulgated, 19 compared, 3 decided without a changed text, 2 with new
-  units, both in plenary (817 d.B.: 10 → 23, 16 neu); GP XXVII 84, 82
-  compared, 13 with new units; GP XXVI 14, 13 compared, 2 with new units.
-  Three promulgated motions (368 and 441 d.B. XXVII, 676 d.B. XXVI) are
-  written as a gap („Nicht lesbar"), not as „no later text": RIS names
-  their Kundmachung, but their record at Parliament links no text of it,
-  and the comparison reads the Kundmachung only through that link; „no
-  later text" would be false of a law. Their pages asked RIS by the
-  Vorlage's key, which RIS never fills for a committee's motion, and so
-  named no law either; since that day the page asks by the report, as the
-  list does (one join, `pickBgblIForItem` with `committeeMotion`). Whether
-  the comparison should fall back to RIS's key where Parliament links no
-  text is the maintainer's decision: it changes the engine for every kind
-  of item and needs a harness round.
+  units, both in plenary (817 d.B.: 10 → 23, 16 neu); GP XXVII 84, all
+  compared, 13 with new units; GP XXVI 14, all compared, 2 with new units.
+  Four of them (644 and 676 d.B. XXVI, 368 and 441 d.B. XXVII) have a
+  Kundmachung RIS names and their record at Parliament does not link; the
+  comparison reads it through RIS's key since that day (`comparison.md`,
+  „The station „Bundesgesetzblatt" falls back to RIS's key"), and their
+  pages name it, by the one join (`pickBgblIForItem` with
+  `committeeMotion`). Should a promulgated motion still come without a
+  later text, the script writes a gap („Nicht lesbar"), never „no later
+  text", which would be false of a law.
   - **The fact.** The Antrag's text as moved against the latest text there
     is — the Kundmachung, else the Plenarfassung, else the Ausschussfassung
     —, counted by `summarizeDiff` through `getRootLawDiff`, the function the

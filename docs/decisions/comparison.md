@@ -42,6 +42,28 @@ new law's text on its draft page. What an entry holds, and the other areas:
   which texts of two stations are compared, and when a pair is refused, is
   decided once, for the route and for `station.ts`. The harness counts a
   refused pair (`refused`) instead of skipping it.
+- **The station „Bundesgesetzblatt" falls back to RIS's key where
+  Parliament links no law** (maintainer's decision, 22.12.2026;
+  `risBgblQueryOf` in `server/utils/ris/bgblRisKey.ts`, `lawDiffService`).
+  Parliament's link first (`status.bgbllinks`), then the Bundesrat's
+  Einspruch (`bgblViaObjection`), then RIS by the item's exact key, the
+  query the item's page asks too (`enactmentOfItem`): a Vorlage's
+  `Regierungsvorlage`, an Antrag's `Initiativantrag`, a committee's own
+  motion's report (`committeeMotionsOfRecord`). Only after a Beschluss or
+  a status that means one; a treaty's Vorlage never. A record that names
+  the item is its Kundmachung, so the lookup finds that law or none; a
+  lookup that fails is handled like the document's (the pair against the
+  law throws, every other pair is served and not stored). Measured that
+  day over every item RIS names on a Teil-I record of GP XXVI to XXVIII
+  (1,367 items, Parliament's records read after the law's day; a scratch
+  run through the production functions): the station appears for exactly
+  four, all committee's motions, 644 and 676 d.B. (XXVI), 368 and 441 d.B.
+  (XXVII); six Initiativanträge without a link (84, 437, 440, 481, 484,
+  1105/A XXVII) had it already through the Einspruch, and every
+  Regierungsvorlage with a Beschluss is linked, so no draft's comparison
+  moves. Until then those four pages said „bisher nicht als Gesetz
+  kundgemacht" of a law RIS holds, and 644 d.B.'s count stopped at the
+  Nationalrat's text.
 - **A first text that is no Regierungsvorlage is named by its kind
   wherever a comparison names it** (14.11.2026, `firstTextNameOf` in
   `shared/utils/lawStations.ts`): a committee's motion and a motion of the

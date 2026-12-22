@@ -46,6 +46,7 @@ import { bundesratDecisionOf, objectionBlocksPromulgation, readBundesratObjectio
 import { findRelatedDrafts } from './related'
 import { stripHtmlToText } from './htmlText'
 import { RIS_JOIN_BUDGET_MS, answerWithinBudget, withinBudget, type Budgeted } from '../http/budget'
+import { risBgblQueryOf } from '../ris/bgblRisKey'
 import { amendmentMoverClubsOf, amendmentOfUrl, treatyKindOf } from './vorlageDetailAssembly'
 import { resolveTreatyBgbl } from './staatsvertraege'
 import { resolveMergedInto } from './mergedInto'
@@ -114,35 +115,26 @@ const NAMED_IN_RV_BUDGET_MS = 2_000
 const ROUTES_BUDGET_MS = 2_000
 
 /**
- * The Kundmachung of a Vorlage or Antrag whose record at Parliament carries
+ * The Kundmachung of a Vorlage or motion whose record at Parliament carries
  * no link — from RIS, by the exact key of period and item
- * (`findBgblIForItem`: `Regierungsvorlage` or `Initiativantrag`, 03.10.2026
- * and 14.11.2026) — or null.
- *
- * Asked only where a Kundmachung can exist: a „Beschluss im Nationalrat" in
- * the record, or a status that means one (`5`, `4`). Enrichment like the
- * RIS join above, so the same budget: past it, or on any failure, the
- * fields stay what Parliament said. (Nitro auto-import from ./ris, for the
- * reason given at `getRisMapForGp` below.)
+ * (`risBgblQueryOf`, shared with the comparison since 22.12.2026) — or null.
+ * Enrichment like the RIS join above, so the same budget: past it, or on
+ * any failure, the fields stay what Parliament said. (Nitro auto-import
+ * from ./ris, for the reason given at `getRisMapForGp` below.)
  */
 async function bgblFromRis(
   item: Pick<ProcedureRoot, 'gp' | 'ityp' | 'inr'>,
   date: string | null,
   content: { doktyp?: string | null; phase?: RawPhase[] | null; status?: { number?: unknown } | null } | null | undefined,
 ): Promise<{ number: string; url: string } | null> {
-  if (item.ityp !== 'I' && item.ityp !== 'A') return null
-  const decidedAt = findHouseDecisionDate(content?.phase)
-  const status = content?.status?.number == null ? null : String(content.status.number)
-  if (!decidedAt && status !== STATUS_FINISHED && status !== STATUS_AT_BUNDESRAT) return null
-  const from = decidedAt ?? date
-  if (!from) return null
+  const query = risBgblQueryOf(item, date, content)
+  if (!query) return null
   // A treaty's Vorlage (`RVS`, 14.11.2026): BGBl. III or I by the same key
   // (`findBgblForTreaty`); a law's: Teil I.
   if (item.ityp === 'I' && treatyKindOf(content)) {
-    return withinBudget(findBgblForTreaty(item.gp, item.inr, from), RIS_JOIN_BUDGET_MS)
+    return withinBudget(findBgblForTreaty(item.gp, item.inr, query.from), RIS_JOIN_BUDGET_MS)
   }
-  // A committee's own motion by its report, the key RIS files it under (22.12.2026).
-  return withinBudget(findBgblIForItem(item.gp, { ityp: item.ityp, inr: item.inr, committeeMotion: content?.doktyp === 'BUA' }, from), RIS_JOIN_BUDGET_MS)
+  return withinBudget(findBgblIForItem(query.gp, query.item, query.from), RIS_JOIN_BUDGET_MS)
 }
 
 /**
