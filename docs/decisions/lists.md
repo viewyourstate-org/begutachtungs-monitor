@@ -657,7 +657,15 @@ filters and spans, the homepage and the site search. What an entry holds, and th
   without its kind reads as „Ministerien" ticked and `eingebracht=` as
   „Klubs", and the address is rewritten with the kind
   (`withImpliedKinds`), so every existing `?ministry=` link keeps its
-  rows. The old `art=` links map to one kind each (`viewOfOldAddress`).
+  rows. A list of the Länder drops the Ministerium and the Klub set
+  (`dropBundOnly`), and with each the kind it only implied
+  (`kindsWithoutBundValues`, 22.12.2026): `/laender/alle?ministry=BMF`
+  is the whole list, as a filter the list cannot apply is dropped, never
+  applied hidden. Until then the kind stayed ticked and in the rewritten
+  address, „Landesregierung" without a word why, and the list lost its
+  motions and the laws no Vorlage carried (8 of the oracle's 19 rows). A
+  kind the address names itself, by `wer=` or an old `art=`, stays. The
+  old `art=` links map to one kind each (`viewOfOldAddress`).
   The button stands where more than one kind can hold a row; under a norm
   that is no law none, and the ministries' select stands alone where its
   values apply (not among the treaties). No Ministerium under „Ohne

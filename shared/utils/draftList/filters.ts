@@ -102,6 +102,19 @@ export function withImpliedKinds(v: ArtView, values: { ministry: string; eingebr
   return add.every((k) => v.weg.includes(k)) ? v : coherentView({ ...v, weg: [...v.weg, ...add] })
 }
 
+/**
+ * The kinds a list without the Bund keeps (22.12.2026, `dropBundOnly`):
+ * it drops the Ministerium and the Klub set, and with them the kind each
+ * only implied (`withImpliedKinds`), so `/laender/alle?ministry=BMF` is
+ * the whole list, not „Landesregierung" with no note. A kind the address
+ * names itself (`wer=`, an old `art=`) stays.
+ */
+export function kindsWithoutBundValues(weg: readonly RouteFilter[], query: Record<string, unknown>): RouteFilter[] {
+  const named = viewOfQuery(query)
+  const implied = withImpliedKinds(named, { ministry: firstQueryValue(query.ministry) ?? '', eingebracht: parseMoverFilter(query[MOVERS_PARAM]) })
+  return weg.filter((k) => named.weg.includes(k) || !implied.weg.includes(k))
+}
+
 /* The old select's options (until 18.12.2026), by the pair `art` +
  * `begutachtung` they were written as, and the view each meant. */
 type OldOption = '' | 'mit' | 'gesetz' | 'als-antrag' | 'als-ausschussantrag' | 'verordnung' | 'andere' | 'ohne' | 'ohne-vorlage' | 'ohne-antrag' | 'ohne-ausschussantrag' | 'ohne-landesgesetz' | 'initiativantraege' | 'staatsvertraege'

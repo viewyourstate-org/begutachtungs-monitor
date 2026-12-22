@@ -30,7 +30,7 @@ import { gpOfferedIn, gpSpanDatesDe, LAND_PERIODS, type LandPeriodCalendars, lan
 
 // Moved to `shared/utils/draftList/` so the server reads a list as the page
 // does; re-exported here so the importers stay as they are.
-export { VON_KIND_PARAM, FACETS_DE, withImpliedKinds, viewOfOldAddress, AFTER_MOVING_PARAM, parseAfterMoving, viewOfQuery, draftFiltersFromQuery, draftApiQuery, draftUrlQuery, SPAN_CLEARED, sameDraftFilters } from '#shared/utils/draftList/filters'
+export { VON_KIND_PARAM, FACETS_DE, withImpliedKinds, kindsWithoutBundValues, viewOfOldAddress, AFTER_MOVING_PARAM, parseAfterMoving, viewOfQuery, draftFiltersFromQuery, draftApiQuery, draftUrlQuery, SPAN_CLEARED, sameDraftFilters } from '#shared/utils/draftList/filters'
 export type { SortKey, EuFilter, DraftQueryFilters, DraftFilterValues } from '#shared/utils/draftList/filters'
 export { ROUTES, ALL_ARTS, UNZUGEORDNET_VIEW, isLawNorm, coherentView, sameView, kindsAdmit, viewAdmitsOpenVorlage, antragRowsOf, ANTRAG_KINDS, antragOhneRowsOf, moversApplyTo, afterMovingApplyTo, coherentAfterMoving, viewAdmitsBundLaw, viewAdmitsLandLaw, coherentMovers } from '#shared/utils/draftList/view'
 export type { NormFilter, BegutachtungFilter, RouteFilter, ArtView } from '#shared/utils/draftList/view'

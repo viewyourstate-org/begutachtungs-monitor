@@ -23,6 +23,7 @@ import {
   draftApiQuery,
   draftCountLineDe,
   draftFiltersFromQuery,
+  kindsWithoutBundValues,
   draftKindArt,
   draftUrlQuery,
   facetControlsFor,
@@ -137,6 +138,22 @@ describe('draftFiltersFromQuery', () => {
       nachher: 'neu',
     })
     expect(draftFiltersFromQuery({ wer: 'klubs', eingebracht: 'ÖVP,GRÜNE' }).eingebracht).toBe('GRÜNE,ÖVP')
+  })
+
+  it('drops with the Bund values the kind each only implied, on a list without the Bund (22.12.2026)', () => {
+    const kept = (query: Record<string, unknown>) => kindsWithoutBundValues(draftFiltersFromQuery(query).weg, query)
+    // `/laender/alle?ministry=BMF` is the whole list, not „Landesregierung" alone.
+    expect(kept({ ministry: 'BMF' })).toEqual([])
+    expect(kept({ eingebracht: 'FPÖ' })).toEqual([])
+    expect(kept({ ministry: 'BMF', eingebracht: 'FPÖ' })).toEqual([])
+    // A kind the address names stays, by `wer=` or by an old `art=`.
+    expect(kept({ wer: 'ministerien', ministry: 'BMF' })).toEqual(['ministerien'])
+    expect(kept({ wer: ['ministerien', 'klubs'], ministry: 'BMF', eingebracht: 'FPÖ' })).toEqual(['ministerien', 'klubs'])
+    expect(kept({ wer: 'klubs', ministry: 'BMF' })).toEqual(['klubs'])
+    expect(kept({ art: 'vorlage', begutachtung: 'ohne', ministry: 'BMF' })).toEqual(['ministerien'])
+    // Nothing implied, nothing dropped.
+    expect(kept({ wer: 'ausschuesse' })).toEqual(['ausschuesse'])
+    expect(kept({})).toEqual([])
   })
 
   it('reads „Gesetzestext seit der Einbringung" only where Antrag rows can stand (18.12.2026)', () => {

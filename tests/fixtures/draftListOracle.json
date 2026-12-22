@@ -3756,40 +3756,40 @@
  "sbg ok ministry=BMF": {
   "requests": [
    "/api/laender {\"landtag\":\"sbg-17\",\"status\":\"all\"}",
+   "/api/laender/antraege {\"land\":\"sbg\",\"landtag\":\"sbg-17\"}",
    "/api/laender/gesetze {\"landtag\":\"sbg-17\"}"
   ],
   "rows": [
    "land:land-sbg-1",
    "law:law-sbg-2026-103",
+   "landAntrag:landantrag-sbg-510",
+   "law:law-sbg-2026-90 +antrag",
    "law:law-sbg-2026-77",
    "land:land-sbg-2",
-   "land:land-sbg-3"
+   "law:law-sbg-2026-50",
+   "land:land-sbg-3",
+   "law:law-sbg-2024-10"
   ],
   "said": {
-   "routeUnknownNote": "Nicht im Monitor: wer 2 Landesgesetze des Landes Salzburg in den Landtag einbrachte; das RIS nennt es nicht. Sie stehen deshalb unter keiner Auswahl von „Eingebracht von“.",
-   "countLabel": "2 Gesetzesentwürfe · 1 Verordnungsentwurf · 1 Gesetz ohne Begutachtung · 1 Landesgesetz ohne zugeordneten Entwurf",
-   "countSummary": "5 Einträge",
+   "countLabel": "2 Gesetzesentwürfe · 1 Verordnungsentwurf · 3 Gesetze ohne Begutachtung · 2 Landesgesetze ohne zugeordneten Entwurf · 1 Initiativantrag",
+   "countSummary": "9 Einträge",
    "visibleKinds": {
     "drafts": 3,
-    "motions": 0,
+    "motions": 1,
     "vorlagen": 0,
     "treaties": 0,
-    "laws": 2
+    "laws": 5
    },
    "gateStatus": "success",
    "chosenView": {
     "norm": "",
     "begutachtung": "",
-    "weg": [
-     "ministerien"
-    ]
+    "weg": []
    },
    "appliedView": {
     "norm": "",
     "begutachtung": "",
-    "weg": [
-     "ministerien"
-    ]
+    "weg": []
    },
    "standing": {
     "level": "land",
@@ -3807,50 +3807,49 @@
   },
   "writeBack": {
    "filters": {
-    "ministry": ""
+    "ministry": "",
+    "weg": []
    },
-   "address": {
-    "wer": "ministerien"
-   }
+   "address": {}
   }
  },
  "sbg ok ministry=BMJ": {
   "requests": [
    "/api/laender {\"landtag\":\"sbg-17\",\"status\":\"all\"}",
+   "/api/laender/antraege {\"land\":\"sbg\",\"landtag\":\"sbg-17\"}",
    "/api/laender/gesetze {\"landtag\":\"sbg-17\"}"
   ],
   "rows": [
    "land:land-sbg-1",
    "law:law-sbg-2026-103",
+   "landAntrag:landantrag-sbg-510",
+   "law:law-sbg-2026-90 +antrag",
    "law:law-sbg-2026-77",
    "land:land-sbg-2",
-   "land:land-sbg-3"
+   "law:law-sbg-2026-50",
+   "land:land-sbg-3",
+   "law:law-sbg-2024-10"
   ],
   "said": {
-   "routeUnknownNote": "Nicht im Monitor: wer 2 Landesgesetze des Landes Salzburg in den Landtag einbrachte; das RIS nennt es nicht. Sie stehen deshalb unter keiner Auswahl von „Eingebracht von“.",
-   "countLabel": "2 Gesetzesentwürfe · 1 Verordnungsentwurf · 1 Gesetz ohne Begutachtung · 1 Landesgesetz ohne zugeordneten Entwurf",
-   "countSummary": "5 Einträge",
+   "countLabel": "2 Gesetzesentwürfe · 1 Verordnungsentwurf · 3 Gesetze ohne Begutachtung · 2 Landesgesetze ohne zugeordneten Entwurf · 1 Initiativantrag",
+   "countSummary": "9 Einträge",
    "visibleKinds": {
     "drafts": 3,
-    "motions": 0,
+    "motions": 1,
     "vorlagen": 0,
     "treaties": 0,
-    "laws": 2
+    "laws": 5
    },
    "gateStatus": "success",
    "chosenView": {
     "norm": "",
     "begutachtung": "",
-    "weg": [
-     "ministerien"
-    ]
+    "weg": []
    },
    "appliedView": {
     "norm": "",
     "begutachtung": "",
-    "weg": [
-     "ministerien"
-    ]
+    "weg": []
    },
    "standing": {
     "level": "land",
@@ -3868,11 +3867,10 @@
   },
   "writeBack": {
    "filters": {
-    "ministry": ""
+    "ministry": "",
+    "weg": []
    },
-   "address": {
-    "wer": "ministerien"
-   }
+   "address": {}
   }
  },
  "sbg ok eu=umsetzung": {
@@ -4104,34 +4102,36 @@
    "/api/laender/gesetze {\"landtag\":\"sbg-17\"}"
   ],
   "rows": [
+   "land:land-sbg-1",
+   "law:law-sbg-2026-103",
    "landAntrag:landantrag-sbg-510",
-   "law:law-sbg-2026-90 +antrag"
+   "law:law-sbg-2026-90 +antrag",
+   "law:law-sbg-2026-77",
+   "land:land-sbg-2",
+   "law:law-sbg-2026-50",
+   "land:land-sbg-3",
+   "law:law-sbg-2024-10"
   ],
   "said": {
-   "routeUnknownNote": "Nicht im Monitor: wer 2 Landesgesetze des Landes Salzburg in den Landtag einbrachte; das RIS nennt es nicht. Sie stehen deshalb unter keiner Auswahl von „Eingebracht von“.",
-   "countLabel": "1 Gesetz ohne Begutachtung · 1 Initiativantrag",
-   "countSummary": "2 Einträge",
+   "countLabel": "2 Gesetzesentwürfe · 1 Verordnungsentwurf · 3 Gesetze ohne Begutachtung · 2 Landesgesetze ohne zugeordneten Entwurf · 1 Initiativantrag",
+   "countSummary": "9 Einträge",
    "visibleKinds": {
-    "drafts": 0,
+    "drafts": 3,
     "motions": 1,
     "vorlagen": 0,
     "treaties": 0,
-    "laws": 1
+    "laws": 5
    },
    "gateStatus": "success",
    "chosenView": {
     "norm": "",
     "begutachtung": "",
-    "weg": [
-     "klubs"
-    ]
+    "weg": []
    },
    "appliedView": {
     "norm": "",
     "begutachtung": "",
-    "weg": [
-     "klubs"
-    ]
+    "weg": []
    },
    "standing": {
     "level": "land",
@@ -4149,11 +4149,10 @@
   },
   "writeBack": {
    "filters": {
+    "weg": [],
     "eingebracht": ""
    },
-   "address": {
-    "wer": "klubs"
-   }
+   "address": {}
   }
  },
  "sbg ok eingebracht=FP%C3%96": {
@@ -4163,34 +4162,36 @@
    "/api/laender/gesetze {\"landtag\":\"sbg-17\"}"
   ],
   "rows": [
+   "land:land-sbg-1",
+   "law:law-sbg-2026-103",
    "landAntrag:landantrag-sbg-510",
-   "law:law-sbg-2026-90 +antrag"
+   "law:law-sbg-2026-90 +antrag",
+   "law:law-sbg-2026-77",
+   "land:land-sbg-2",
+   "law:law-sbg-2026-50",
+   "land:land-sbg-3",
+   "law:law-sbg-2024-10"
   ],
   "said": {
-   "routeUnknownNote": "Nicht im Monitor: wer 2 Landesgesetze des Landes Salzburg in den Landtag einbrachte; das RIS nennt es nicht. Sie stehen deshalb unter keiner Auswahl von „Eingebracht von“.",
-   "countLabel": "1 Gesetz ohne Begutachtung · 1 Initiativantrag",
-   "countSummary": "2 Einträge",
+   "countLabel": "2 Gesetzesentwürfe · 1 Verordnungsentwurf · 3 Gesetze ohne Begutachtung · 2 Landesgesetze ohne zugeordneten Entwurf · 1 Initiativantrag",
+   "countSummary": "9 Einträge",
    "visibleKinds": {
-    "drafts": 0,
+    "drafts": 3,
     "motions": 1,
     "vorlagen": 0,
     "treaties": 0,
-    "laws": 1
+    "laws": 5
    },
    "gateStatus": "success",
    "chosenView": {
     "norm": "",
     "begutachtung": "",
-    "weg": [
-     "klubs"
-    ]
+    "weg": []
    },
    "appliedView": {
     "norm": "",
     "begutachtung": "",
-    "weg": [
-     "klubs"
-    ]
+    "weg": []
    },
    "standing": {
     "level": "land",
@@ -4208,11 +4209,10 @@
   },
   "writeBack": {
    "filters": {
+    "weg": [],
     "eingebracht": ""
    },
-   "address": {
-    "wer": "klubs"
-   }
+   "address": {}
   }
  },
  "sbg ok eingebracht=ohne": {
@@ -4222,34 +4222,36 @@
    "/api/laender/gesetze {\"landtag\":\"sbg-17\"}"
   ],
   "rows": [
+   "land:land-sbg-1",
+   "law:law-sbg-2026-103",
    "landAntrag:landantrag-sbg-510",
-   "law:law-sbg-2026-90 +antrag"
+   "law:law-sbg-2026-90 +antrag",
+   "law:law-sbg-2026-77",
+   "land:land-sbg-2",
+   "law:law-sbg-2026-50",
+   "land:land-sbg-3",
+   "law:law-sbg-2024-10"
   ],
   "said": {
-   "routeUnknownNote": "Nicht im Monitor: wer 2 Landesgesetze des Landes Salzburg in den Landtag einbrachte; das RIS nennt es nicht. Sie stehen deshalb unter keiner Auswahl von „Eingebracht von“.",
-   "countLabel": "1 Gesetz ohne Begutachtung · 1 Initiativantrag",
-   "countSummary": "2 Einträge",
+   "countLabel": "2 Gesetzesentwürfe · 1 Verordnungsentwurf · 3 Gesetze ohne Begutachtung · 2 Landesgesetze ohne zugeordneten Entwurf · 1 Initiativantrag",
+   "countSummary": "9 Einträge",
    "visibleKinds": {
-    "drafts": 0,
+    "drafts": 3,
     "motions": 1,
     "vorlagen": 0,
     "treaties": 0,
-    "laws": 1
+    "laws": 5
    },
    "gateStatus": "success",
    "chosenView": {
     "norm": "",
     "begutachtung": "",
-    "weg": [
-     "klubs"
-    ]
+    "weg": []
    },
    "appliedView": {
     "norm": "",
     "begutachtung": "",
-    "weg": [
-     "klubs"
-    ]
+    "weg": []
    },
    "standing": {
     "level": "land",
@@ -4267,11 +4269,10 @@
   },
   "writeBack": {
    "filters": {
+    "weg": [],
     "eingebracht": ""
    },
-   "address": {
-    "wer": "klubs"
-   }
+   "address": {}
   }
  },
  "sbg ok nachher=neu": {
@@ -6309,6 +6310,7 @@
  "laender ok ministry=BMF": {
   "requests": [
    "/api/laender {\"status\":\"all\"}",
+   "/api/laender/antraege {\"land\":\"bgld,ktn,noe,ooe,sbg,stmk,t,vbg,w\"}",
    "/api/laender/gesetze {}"
   ],
   "rows": [
@@ -6316,40 +6318,46 @@
    "land:land-sbg-1",
    "land:land-ooe-1",
    "law:law-sbg-2026-103",
+   "landAntrag:landantrag-sbg-510",
+   "law:law-sbg-2026-90 +antrag",
    "law:law-stmk-2026-70",
+   "landAntrag:landantrag-stmk-2201",
    "law:law-sbg-2026-77",
    "land:land-sbg-2",
+   "law:law-w-2026-40",
    "land:land-stmk-1",
+   "landAntrag:landantrag-w-1409",
+   "law:law-sbg-2026-50",
    "land:land-w-2",
+   "landAntrag:landantrag-w-1410",
+   "law:law-noe-2026-20",
    "land:land-sbg-3",
    "land:land-t-1"
   ],
   "said": {
-   "routeUnknownNote": "Nicht im Monitor: wer 2 Landesgesetze der Länder Niederösterreich und Salzburg in den Landtag einbrachte; das RIS nennt es nicht. Sie stehen deshalb unter keiner Auswahl von „Eingebracht von“.",
-   "countLabel": "6 Gesetzesentwürfe · 2 Verordnungsentwürfe · 1 Gesetz ohne Begutachtung · 2 Landesgesetze ohne zugeordneten Entwurf",
-   "countSummary": "11 Einträge",
+   "landAntragNotes": [
+    "Nicht im Monitor: Initiativanträge in den Landtagen Kärnten und Tirol. Kärntens Sitzungslisten führen Anträge ohne Nummer und ohne ihren weiteren Weg. Tirols Landtag lässt seine Landtagsevidenz nicht von Programmen lesen."
+   ],
+   "countLabel": "6 Gesetzesentwürfe · 2 Verordnungsentwürfe · 2 Gesetze ohne Begutachtung · 3 Landesgesetze ohne zugeordneten Entwurf · 2 Landesgesetze · 4 Initiativanträge",
+   "countSummary": "19 Einträge",
    "visibleKinds": {
     "drafts": 8,
-    "motions": 0,
+    "motions": 4,
     "vorlagen": 0,
     "treaties": 0,
-    "laws": 3
+    "laws": 7
    },
    "gateStatus": "success",
    "selectedGp": "XXVIII",
    "chosenView": {
     "norm": "",
     "begutachtung": "",
-    "weg": [
-     "ministerien"
-    ]
+    "weg": []
    },
    "appliedView": {
     "norm": "",
     "begutachtung": "",
-    "weg": [
-     "ministerien"
-    ]
+    "weg": []
    },
    "standing": {
     "level": "land",
@@ -6375,16 +6383,16 @@
   },
   "writeBack": {
    "filters": {
-    "ministry": ""
+    "ministry": "",
+    "weg": []
    },
-   "address": {
-    "wer": "ministerien"
-   }
+   "address": {}
   }
  },
  "laender ok ministry=BMJ": {
   "requests": [
    "/api/laender {\"status\":\"all\"}",
+   "/api/laender/antraege {\"land\":\"bgld,ktn,noe,ooe,sbg,stmk,t,vbg,w\"}",
    "/api/laender/gesetze {}"
   ],
   "rows": [
@@ -6392,40 +6400,46 @@
    "land:land-sbg-1",
    "land:land-ooe-1",
    "law:law-sbg-2026-103",
+   "landAntrag:landantrag-sbg-510",
+   "law:law-sbg-2026-90 +antrag",
    "law:law-stmk-2026-70",
+   "landAntrag:landantrag-stmk-2201",
    "law:law-sbg-2026-77",
    "land:land-sbg-2",
+   "law:law-w-2026-40",
    "land:land-stmk-1",
+   "landAntrag:landantrag-w-1409",
+   "law:law-sbg-2026-50",
    "land:land-w-2",
+   "landAntrag:landantrag-w-1410",
+   "law:law-noe-2026-20",
    "land:land-sbg-3",
    "land:land-t-1"
   ],
   "said": {
-   "routeUnknownNote": "Nicht im Monitor: wer 2 Landesgesetze der Länder Niederösterreich und Salzburg in den Landtag einbrachte; das RIS nennt es nicht. Sie stehen deshalb unter keiner Auswahl von „Eingebracht von“.",
-   "countLabel": "6 Gesetzesentwürfe · 2 Verordnungsentwürfe · 1 Gesetz ohne Begutachtung · 2 Landesgesetze ohne zugeordneten Entwurf",
-   "countSummary": "11 Einträge",
+   "landAntragNotes": [
+    "Nicht im Monitor: Initiativanträge in den Landtagen Kärnten und Tirol. Kärntens Sitzungslisten führen Anträge ohne Nummer und ohne ihren weiteren Weg. Tirols Landtag lässt seine Landtagsevidenz nicht von Programmen lesen."
+   ],
+   "countLabel": "6 Gesetzesentwürfe · 2 Verordnungsentwürfe · 2 Gesetze ohne Begutachtung · 3 Landesgesetze ohne zugeordneten Entwurf · 2 Landesgesetze · 4 Initiativanträge",
+   "countSummary": "19 Einträge",
    "visibleKinds": {
     "drafts": 8,
-    "motions": 0,
+    "motions": 4,
     "vorlagen": 0,
     "treaties": 0,
-    "laws": 3
+    "laws": 7
    },
    "gateStatus": "success",
    "selectedGp": "XXVIII",
    "chosenView": {
     "norm": "",
     "begutachtung": "",
-    "weg": [
-     "ministerien"
-    ]
+    "weg": []
    },
    "appliedView": {
     "norm": "",
     "begutachtung": "",
-    "weg": [
-     "ministerien"
-    ]
+    "weg": []
    },
    "standing": {
     "level": "land",
@@ -6451,11 +6465,10 @@
   },
   "writeBack": {
    "filters": {
-    "ministry": ""
+    "ministry": "",
+    "weg": []
    },
-   "address": {
-    "wer": "ministerien"
-   }
+   "address": {}
   }
  },
  "laender ok eu=umsetzung": {
@@ -6763,42 +6776,50 @@
    "/api/laender/gesetze {}"
   ],
   "rows": [
+   "land:land-w-1",
+   "land:land-sbg-1",
+   "land:land-ooe-1",
+   "law:law-sbg-2026-103",
    "landAntrag:landantrag-sbg-510",
    "law:law-sbg-2026-90 +antrag",
+   "law:law-stmk-2026-70",
    "landAntrag:landantrag-stmk-2201",
+   "law:law-sbg-2026-77",
+   "land:land-sbg-2",
    "law:law-w-2026-40",
+   "land:land-stmk-1",
    "landAntrag:landantrag-w-1409",
-   "landAntrag:landantrag-w-1410"
+   "law:law-sbg-2026-50",
+   "land:land-w-2",
+   "landAntrag:landantrag-w-1410",
+   "law:law-noe-2026-20",
+   "land:land-sbg-3",
+   "land:land-t-1"
   ],
   "said": {
    "landAntragNotes": [
     "Nicht im Monitor: Initiativanträge in den Landtagen Kärnten und Tirol. Kärntens Sitzungslisten führen Anträge ohne Nummer und ohne ihren weiteren Weg. Tirols Landtag lässt seine Landtagsevidenz nicht von Programmen lesen."
    ],
-   "routeUnknownNote": "Nicht im Monitor: wer 2 Landesgesetze der Länder Niederösterreich und Salzburg in den Landtag einbrachte; das RIS nennt es nicht. Sie stehen deshalb unter keiner Auswahl von „Eingebracht von“.",
-   "countLabel": "1 Gesetz ohne Begutachtung · 1 Landesgesetz · 4 Initiativanträge",
-   "countSummary": "6 Einträge",
+   "countLabel": "6 Gesetzesentwürfe · 2 Verordnungsentwürfe · 2 Gesetze ohne Begutachtung · 3 Landesgesetze ohne zugeordneten Entwurf · 2 Landesgesetze · 4 Initiativanträge",
+   "countSummary": "19 Einträge",
    "visibleKinds": {
-    "drafts": 0,
+    "drafts": 8,
     "motions": 4,
     "vorlagen": 0,
     "treaties": 0,
-    "laws": 2
+    "laws": 7
    },
    "gateStatus": "success",
    "selectedGp": "XXVIII",
    "chosenView": {
     "norm": "",
     "begutachtung": "",
-    "weg": [
-     "klubs"
-    ]
+    "weg": []
    },
    "appliedView": {
     "norm": "",
     "begutachtung": "",
-    "weg": [
-     "klubs"
-    ]
+    "weg": []
    },
    "standing": {
     "level": "land",
@@ -6824,11 +6845,10 @@
   },
   "writeBack": {
    "filters": {
+    "weg": [],
     "eingebracht": ""
    },
-   "address": {
-    "wer": "klubs"
-   }
+   "address": {}
   }
  },
  "laender ok eingebracht=FP%C3%96": {
@@ -6838,42 +6858,50 @@
    "/api/laender/gesetze {}"
   ],
   "rows": [
+   "land:land-w-1",
+   "land:land-sbg-1",
+   "land:land-ooe-1",
+   "law:law-sbg-2026-103",
    "landAntrag:landantrag-sbg-510",
    "law:law-sbg-2026-90 +antrag",
+   "law:law-stmk-2026-70",
    "landAntrag:landantrag-stmk-2201",
+   "law:law-sbg-2026-77",
+   "land:land-sbg-2",
    "law:law-w-2026-40",
+   "land:land-stmk-1",
    "landAntrag:landantrag-w-1409",
-   "landAntrag:landantrag-w-1410"
+   "law:law-sbg-2026-50",
+   "land:land-w-2",
+   "landAntrag:landantrag-w-1410",
+   "law:law-noe-2026-20",
+   "land:land-sbg-3",
+   "land:land-t-1"
   ],
   "said": {
    "landAntragNotes": [
     "Nicht im Monitor: Initiativanträge in den Landtagen Kärnten und Tirol. Kärntens Sitzungslisten führen Anträge ohne Nummer und ohne ihren weiteren Weg. Tirols Landtag lässt seine Landtagsevidenz nicht von Programmen lesen."
    ],
-   "routeUnknownNote": "Nicht im Monitor: wer 2 Landesgesetze der Länder Niederösterreich und Salzburg in den Landtag einbrachte; das RIS nennt es nicht. Sie stehen deshalb unter keiner Auswahl von „Eingebracht von“.",
-   "countLabel": "1 Gesetz ohne Begutachtung · 1 Landesgesetz · 4 Initiativanträge",
-   "countSummary": "6 Einträge",
+   "countLabel": "6 Gesetzesentwürfe · 2 Verordnungsentwürfe · 2 Gesetze ohne Begutachtung · 3 Landesgesetze ohne zugeordneten Entwurf · 2 Landesgesetze · 4 Initiativanträge",
+   "countSummary": "19 Einträge",
    "visibleKinds": {
-    "drafts": 0,
+    "drafts": 8,
     "motions": 4,
     "vorlagen": 0,
     "treaties": 0,
-    "laws": 2
+    "laws": 7
    },
    "gateStatus": "success",
    "selectedGp": "XXVIII",
    "chosenView": {
     "norm": "",
     "begutachtung": "",
-    "weg": [
-     "klubs"
-    ]
+    "weg": []
    },
    "appliedView": {
     "norm": "",
     "begutachtung": "",
-    "weg": [
-     "klubs"
-    ]
+    "weg": []
    },
    "standing": {
     "level": "land",
@@ -6899,11 +6927,10 @@
   },
   "writeBack": {
    "filters": {
+    "weg": [],
     "eingebracht": ""
    },
-   "address": {
-    "wer": "klubs"
-   }
+   "address": {}
   }
  },
  "laender ok eingebracht=ohne": {
@@ -6913,42 +6940,50 @@
    "/api/laender/gesetze {}"
   ],
   "rows": [
+   "land:land-w-1",
+   "land:land-sbg-1",
+   "land:land-ooe-1",
+   "law:law-sbg-2026-103",
    "landAntrag:landantrag-sbg-510",
    "law:law-sbg-2026-90 +antrag",
+   "law:law-stmk-2026-70",
    "landAntrag:landantrag-stmk-2201",
+   "law:law-sbg-2026-77",
+   "land:land-sbg-2",
    "law:law-w-2026-40",
+   "land:land-stmk-1",
    "landAntrag:landantrag-w-1409",
-   "landAntrag:landantrag-w-1410"
+   "law:law-sbg-2026-50",
+   "land:land-w-2",
+   "landAntrag:landantrag-w-1410",
+   "law:law-noe-2026-20",
+   "land:land-sbg-3",
+   "land:land-t-1"
   ],
   "said": {
    "landAntragNotes": [
     "Nicht im Monitor: Initiativanträge in den Landtagen Kärnten und Tirol. Kärntens Sitzungslisten führen Anträge ohne Nummer und ohne ihren weiteren Weg. Tirols Landtag lässt seine Landtagsevidenz nicht von Programmen lesen."
    ],
-   "routeUnknownNote": "Nicht im Monitor: wer 2 Landesgesetze der Länder Niederösterreich und Salzburg in den Landtag einbrachte; das RIS nennt es nicht. Sie stehen deshalb unter keiner Auswahl von „Eingebracht von“.",
-   "countLabel": "1 Gesetz ohne Begutachtung · 1 Landesgesetz · 4 Initiativanträge",
-   "countSummary": "6 Einträge",
+   "countLabel": "6 Gesetzesentwürfe · 2 Verordnungsentwürfe · 2 Gesetze ohne Begutachtung · 3 Landesgesetze ohne zugeordneten Entwurf · 2 Landesgesetze · 4 Initiativanträge",
+   "countSummary": "19 Einträge",
    "visibleKinds": {
-    "drafts": 0,
+    "drafts": 8,
     "motions": 4,
     "vorlagen": 0,
     "treaties": 0,
-    "laws": 2
+    "laws": 7
    },
    "gateStatus": "success",
    "selectedGp": "XXVIII",
    "chosenView": {
     "norm": "",
     "begutachtung": "",
-    "weg": [
-     "klubs"
-    ]
+    "weg": []
    },
    "appliedView": {
     "norm": "",
     "begutachtung": "",
-    "weg": [
-     "klubs"
-    ]
+    "weg": []
    },
    "standing": {
     "level": "land",
@@ -6974,11 +7009,10 @@
   },
   "writeBack": {
    "filters": {
+    "weg": [],
     "eingebracht": ""
    },
-   "address": {
-    "wer": "klubs"
-   }
+   "address": {}
   }
  },
  "laender ok nachher=neu": {
@@ -15132,35 +15166,37 @@
  "sbg ok begutachtung=ohne&ministry=BMF": {
   "requests": [
    "/api/laender {\"landtag\":\"sbg-17\",\"status\":\"all\"}",
+   "/api/laender/antraege {\"land\":\"sbg\",\"landtag\":\"sbg-17\"}",
    "/api/laender/gesetze {\"landtag\":\"sbg-17\"}"
   ],
   "rows": [
-   "law:law-sbg-2026-77"
+   "law:law-sbg-2026-90 +antrag",
+   "law:law-sbg-2026-77",
+   "law:law-sbg-2024-10"
   ],
   "said": {
-   "routeUnknownNote": "Nicht im Monitor: wer 1 Landesgesetz des Landes Salzburg in den Landtag einbrachte; das RIS nennt es nicht. Es steht deshalb unter keiner Auswahl von „Eingebracht von“.",
-   "countLabel": "1 Gesetz ohne Begutachtung",
+   "landAntragNotes": [
+    "Nicht im Monitor: ob hinter einem Initiativantrag im Landtag ein Entwurf des Landes stand; unter „Ohne Entwurf“ stehen deshalb nur die Initiativanträge, die Gesetz wurden."
+   ],
+   "ohneUnreadNote": "ob 1 Landesgesetz des Landes Salzburg ohne Begutachtung entstand. Es steht deshalb hier nicht.",
+   "countLabel": "3 Gesetze ohne Begutachtung",
    "visibleKinds": {
     "drafts": 0,
     "motions": 0,
     "vorlagen": 0,
     "treaties": 0,
-    "laws": 1
+    "laws": 3
    },
    "gateStatus": "success",
    "chosenView": {
     "norm": "",
     "begutachtung": "ohne",
-    "weg": [
-     "ministerien"
-    ]
+    "weg": []
    },
    "appliedView": {
     "norm": "",
     "begutachtung": "ohne",
-    "weg": [
-     "ministerien"
-    ]
+    "weg": []
    },
    "standing": {
     "level": "land",
@@ -15178,11 +15214,11 @@
   },
   "writeBack": {
    "filters": {
-    "ministry": ""
+    "ministry": "",
+    "weg": []
    },
    "address": {
-    "begutachtung": "ohne",
-    "wer": "ministerien"
+    "begutachtung": "ohne"
    }
   }
  },
@@ -15938,12 +15974,17 @@
  "laender ok begutachtung=ohne&ministry=BMF": {
   "requests": [
    "/api/laender {\"status\":\"all\"}",
+   "/api/laender/antraege {\"land\":\"bgld,ktn,noe,ooe,sbg,stmk,t,vbg,w\"}",
    "/api/laender/gesetze {}"
   ],
   "rows": [
+   "law:law-sbg-2026-90 +antrag",
    "law:law-sbg-2026-77"
   ],
   "said": {
+   "landAntragNotes": [
+    "Nicht im Monitor: ob hinter einem Initiativantrag im Landtag ein Entwurf des Landes stand; unter „Ohne Entwurf“ stehen deshalb nur die Initiativanträge, die Gesetz wurden."
+   ],
    "ohneSilentLaender": [
     "bgld",
     "ktn",
@@ -15955,29 +15996,26 @@
     "w"
    ],
    "ohneSilentNote": "Nicht veröffentlicht: ob ein Landesgesetz ohne Entwurf entstand, für die Länder Burgenland, Kärnten, Niederösterreich, Oberösterreich, Steiermark, Tirol, Vorarlberg und Wien. Ihre Landesgesetze stehen hier nicht.",
-   "countLabel": "1 Gesetz ohne Begutachtung",
+   "ohneUnreadNote": "ob 1 Landesgesetz des Landes Salzburg ohne Begutachtung entstand. Es steht deshalb hier nicht.",
+   "countLabel": "2 Gesetze ohne Begutachtung",
    "visibleKinds": {
     "drafts": 0,
     "motions": 0,
     "vorlagen": 0,
     "treaties": 0,
-    "laws": 1
+    "laws": 2
    },
    "gateStatus": "success",
    "selectedGp": "XXVIII",
    "chosenView": {
     "norm": "",
     "begutachtung": "ohne",
-    "weg": [
-     "ministerien"
-    ]
+    "weg": []
    },
    "appliedView": {
     "norm": "",
     "begutachtung": "ohne",
-    "weg": [
-     "ministerien"
-    ]
+    "weg": []
    },
    "standing": {
     "level": "land",
@@ -16003,11 +16041,11 @@
   },
   "writeBack": {
    "filters": {
-    "ministry": ""
+    "ministry": "",
+    "weg": []
    },
    "address": {
-    "begutachtung": "ohne",
-    "wer": "ministerien"
+    "begutachtung": "ohne"
    }
   }
  },
@@ -16946,42 +16984,38 @@
  "sbg ok wer=ministerien&station=bgbl&ministry=BMF&thema=ohne&eingebracht=FP%C3%96&q=Salzburger&gp=XXVII&reversed=1": {
   "requests": [
    "/api/laender {\"landtag\":\"sbg-17\",\"status\":\"all\"}",
-   "/api/laender/antraege {\"land\":\"sbg\",\"landtag\":\"sbg-17\"}",
    "/api/laender/gesetze {\"landtag\":\"sbg-17\"}"
   ],
   "rows": [
    "law:law-sbg-2026-103",
    "land:land-sbg-2",
-   "law:law-sbg-2026-90 +antrag",
    "law:law-sbg-2026-77"
   ],
   "said": {
    "routeUnknownNote": "Nicht im Monitor: wer 2 Landesgesetze des Landes Salzburg in den Landtag einbrachte; das RIS nennt es nicht. Sie stehen deshalb unter keiner Auswahl von „Eingebracht von“.",
    "unreadStageCount": 1,
-   "countLabel": "1 Verordnungsentwurf · 2 Gesetze ohne Begutachtung · 1 Landesgesetz ohne zugeordneten Entwurf",
-   "countSummary": "4 Einträge",
+   "countLabel": "1 Verordnungsentwurf · 1 Gesetz ohne Begutachtung · 1 Landesgesetz ohne zugeordneten Entwurf",
+   "countSummary": "3 Einträge",
    "visibleKinds": {
     "drafts": 1,
     "motions": 0,
     "vorlagen": 0,
     "treaties": 0,
-    "laws": 3
+    "laws": 2
    },
    "gateStatus": "success",
    "chosenView": {
     "norm": "",
     "begutachtung": "",
     "weg": [
-     "ministerien",
-     "klubs"
+     "ministerien"
     ]
    },
    "appliedView": {
     "norm": "",
     "begutachtung": "",
     "weg": [
-     "ministerien",
-     "klubs"
+     "ministerien"
     ]
    },
    "standing": {
@@ -17005,15 +17039,15 @@
   "writeBack": {
    "filters": {
     "ministry": "",
+    "weg": [
+     "ministerien"
+    ],
     "thema": [],
     "eingebracht": ""
    },
    "address": {
     "station": "bgbl",
-    "wer": [
-     "ministerien",
-     "klubs"
-    ],
+    "wer": "ministerien",
     "q": "Salzburger"
    }
   }
@@ -17024,13 +17058,10 @@
    "/api/laender/antraege {\"land\":\"bgld,ktn,noe,ooe,sbg,stmk,t,vbg,w\"}",
    "/api/laender/gesetze {}"
   ],
-  "rows": [
-   "land:land-sbg-1"
-  ],
+  "rows": [],
   "said": {
-   "countLabel": "1 Gesetzesentwurf",
    "visibleKinds": {
-    "drafts": 1,
+    "drafts": 0,
     "motions": 0,
     "vorlagen": 0,
     "treaties": 0,
@@ -17042,7 +17073,6 @@
     "norm": "",
     "begutachtung": "",
     "weg": [
-     "ministerien",
      "klubs"
     ]
    },
@@ -17050,7 +17080,6 @@
     "norm": "",
     "begutachtung": "",
     "weg": [
-     "ministerien",
      "klubs"
     ]
    },
@@ -17080,15 +17109,15 @@
    "filters": {
     "ministry": "",
     "sort": "frist",
+    "weg": [
+     "klubs"
+    ],
     "thema": [],
     "eingebracht": "",
     "nachher": ""
    },
    "address": {
-    "wer": [
-     "ministerien",
-     "klubs"
-    ],
+    "wer": "klubs",
     "q": "Salzburger",
     "eu": "umsetzung"
    }
@@ -17418,9 +17447,6 @@
   ],
   "rows": [],
   "said": {
-   "facetNotes": [
-    "„Klubs“: bei Entwürfen der Länder nicht erfasst; die Liste ist deshalb nicht danach gefiltert."
-   ],
    "countLabel": "0 Gesetzesentwürfe",
    "visibleKinds": {
     "drafts": 0,
@@ -17435,8 +17461,7 @@
     "norm": "",
     "begutachtung": "mit",
     "weg": [
-     "ministerien",
-     "klubs"
+     "ministerien"
     ]
    },
    "appliedView": {
@@ -17472,6 +17497,9 @@
   },
   "writeBack": {
    "filters": {
+    "weg": [
+     "ministerien"
+    ],
     "thema": [],
     "eingebracht": ""
    },
@@ -17479,10 +17507,7 @@
     "status": "open",
     "station": "rv",
     "begutachtung": "mit",
-    "wer": [
-     "ministerien",
-     "klubs"
-    ],
+    "wer": "ministerien",
     "eu": "umsetzung"
    }
   }
@@ -17549,7 +17574,7 @@
   ],
   "rows": [],
   "said": {
-   "countLabel": "0 Gesetzesentwürfe",
+   "countLabel": "0 Entwürfe",
    "visibleKinds": {
     "drafts": 0,
     "motions": 0,
@@ -17562,16 +17587,12 @@
    "chosenView": {
     "norm": "",
     "begutachtung": "mit",
-    "weg": [
-     "ministerien"
-    ]
+    "weg": []
    },
    "appliedView": {
     "norm": "",
     "begutachtung": "mit",
-    "weg": [
-     "ministerien"
-    ]
+    "weg": []
    },
    "standing": {
     "level": "land",
@@ -17594,14 +17615,11 @@
   "writeBack": {
    "filters": {
     "ministry": "",
-    "weg": [
-     "ministerien"
-    ]
+    "weg": []
    },
    "address": {
     "station": "bgbl",
     "begutachtung": "mit",
-    "wer": "ministerien",
     "landtag": "sbg-16",
     "q": "Salzburger",
     "eu": "umsetzung"
@@ -17860,7 +17878,7 @@
     "w"
    ],
    "ohneSilentNote": "Nicht veröffentlicht: ob ein Landesgesetz ohne Entwurf entstand, für die Länder Burgenland, Kärnten, Niederösterreich, Oberösterreich, Steiermark, Tirol, Vorarlberg und Wien. Ihre Landesgesetze stehen hier nicht.",
-   "countLabel": "0 Initiativanträge",
+   "countLabel": "0 Entwürfe",
    "visibleKinds": {
     "drafts": 0,
     "motions": 0,
@@ -17873,16 +17891,12 @@
    "chosenView": {
     "norm": "",
     "begutachtung": "ohne",
-    "weg": [
-     "klubs"
-    ]
+    "weg": []
    },
    "appliedView": {
     "norm": "",
     "begutachtung": "ohne",
-    "weg": [
-     "klubs"
-    ]
+    "weg": []
    },
    "standing": {
     "level": "land",
@@ -17908,12 +17922,12 @@
   },
   "writeBack": {
    "filters": {
+    "weg": [],
     "thema": [],
     "eingebracht": ""
    },
    "address": {
     "begutachtung": "ohne",
-    "wer": "klubs",
     "von": "2026-09-01",
     "bis": "2026-12-15",
     "q": "gesetz",
@@ -18044,6 +18058,7 @@
  "laender ok begutachtung=ohne&wer=ausschuesse&station=parlament&ministry=BMF&eu=umsetzung&thema=Gesundheit+und+Ern%C3%A4hrung&thema=Soziales&nachher=unveraendert&q=gesetz&gp=XXVII": {
   "requests": [
    "/api/laender {\"gp\":\"XXVII\",\"status\":\"all\"}",
+   "/api/laender/antraege {\"gp\":\"XXVII\",\"land\":\"bgld,ktn,noe,ooe,sbg,stmk,t,vbg,w\"}",
    "/api/laender/gesetze {\"gp\":\"XXVII\"}"
   ],
   "rows": [],
@@ -18065,16 +18080,12 @@
    "chosenView": {
     "norm": "",
     "begutachtung": "ohne",
-    "weg": [
-     "ministerien"
-    ]
+    "weg": []
    },
    "appliedView": {
     "norm": "",
     "begutachtung": "",
-    "weg": [
-     "ministerien"
-    ]
+    "weg": []
    },
    "standing": {
     "level": "land",
@@ -18103,16 +18114,13 @@
   "writeBack": {
    "filters": {
     "ministry": "",
-    "weg": [
-     "ministerien"
-    ],
+    "weg": [],
     "thema": [],
     "nachher": ""
    },
    "address": {
     "station": "parlament",
     "begutachtung": "ohne",
-    "wer": "ministerien",
     "gp": "XXVII",
     "q": "gesetz",
     "eu": "umsetzung"
@@ -18214,7 +18222,7 @@
    "landAntragNotes": [
     "Nicht im Monitor: ob hinter einem Initiativantrag im Landtag ein Entwurf des Landes stand; unter „Ohne Entwurf“ stehen deshalb nur die Initiativanträge, die Gesetz wurden."
    ],
-   "countLabel": "0 Entwürfe",
+   "countLabel": "0 Initiativanträge",
    "visibleKinds": {
     "drafts": 0,
     "motions": 0,
@@ -18227,7 +18235,6 @@
     "norm": "",
     "begutachtung": "ohne",
     "weg": [
-     "ministerien",
      "klubs"
     ]
    },
@@ -18235,7 +18242,6 @@
     "norm": "",
     "begutachtung": "ohne",
     "weg": [
-     "ministerien",
      "klubs"
     ]
    },
@@ -18257,7 +18263,6 @@
    "filters": {
     "ministry": "",
     "weg": [
-     "ministerien",
      "klubs"
     ],
     "nachher": ""
@@ -18265,10 +18270,7 @@
    "address": {
     "status": "open",
     "begutachtung": "ohne",
-    "wer": [
-     "ministerien",
-     "klubs"
-    ],
+    "wer": "klubs",
     "q": "Salzburger",
     "eu": "umsetzung"
    }
@@ -18525,7 +18527,6 @@
     "norm": "",
     "begutachtung": "unzugeordnet",
     "weg": [
-     "ministerien",
      "klubs"
     ]
    },
@@ -18533,7 +18534,6 @@
     "norm": "",
     "begutachtung": "unzugeordnet",
     "weg": [
-     "ministerien",
      "klubs"
     ]
    },
@@ -18564,15 +18564,15 @@
   "writeBack": {
    "filters": {
     "ministry": "",
+    "weg": [
+     "klubs"
+    ],
     "thema": []
    },
    "address": {
     "station": "parlament",
     "begutachtung": "unzugeordnet",
-    "wer": [
-     "ministerien",
-     "klubs"
-    ],
+    "wer": "klubs",
     "gp": "XXVII",
     "q": "Salzburger"
    }
@@ -18755,7 +18755,6 @@
     "norm": "",
     "begutachtung": "unzugeordnet",
     "weg": [
-     "ministerien",
      "klubs"
     ]
    },
@@ -18763,7 +18762,6 @@
     "norm": "",
     "begutachtung": "unzugeordnet",
     "weg": [
-     "ministerien",
      "klubs"
     ]
    },
@@ -18795,17 +18793,13 @@
    "filters": {
     "ministry": "",
     "weg": [
-     "ministerien",
      "klubs"
     ]
    },
    "address": {
     "station": "rv",
     "begutachtung": "unzugeordnet",
-    "wer": [
-     "ministerien",
-     "klubs"
-    ]
+    "wer": "klubs"
    }
   }
  },
@@ -18902,9 +18896,6 @@
   ],
   "rows": [],
   "said": {
-   "facetNotes": [
-    "„Klubs“: im RIS nicht angegeben; die Liste ist deshalb nicht danach gefiltert."
-   ],
    "countLabel": "0 Entwürfe",
    "visibleKinds": {
     "drafts": 0,
@@ -18919,9 +18910,7 @@
    "chosenView": {
     "norm": "gesetz",
     "begutachtung": "",
-    "weg": [
-     "klubs"
-    ]
+    "weg": []
    },
    "appliedView": {
     "norm": "gesetz",
@@ -18950,12 +18939,12 @@
   },
   "writeBack": {
    "filters": {
+    "weg": [],
     "eingebracht": ""
    },
    "address": {
     "station": "parlament",
     "norm": "gesetz",
-    "wer": "klubs",
     "von": "2026-11-01",
     "q": "gesetz"
    }
@@ -19131,6 +19120,7 @@
   ],
   "rows": [],
   "said": {
+   "countLabel": "0 Entwürfe",
    "visibleKinds": {
     "drafts": 0,
     "motions": 0,
@@ -19144,16 +19134,12 @@
    "chosenView": {
     "norm": "gesetz",
     "begutachtung": "",
-    "weg": [
-     "klubs"
-    ]
+    "weg": []
    },
    "appliedView": {
     "norm": "gesetz",
     "begutachtung": "",
-    "weg": [
-     "klubs"
-    ]
+    "weg": []
    },
    "standing": {
     "level": "land",
@@ -19171,16 +19157,13 @@
   },
   "writeBack": {
    "filters": {
-    "weg": [
-     "klubs"
-    ],
+    "weg": [],
     "thema": [],
     "eingebracht": ""
    },
    "address": {
     "status": "open",
     "norm": "gesetz",
-    "wer": "klubs",
     "von": "2026-11-01",
     "q": "1200/A",
     "eu": "umsetzung"
@@ -19522,16 +19505,13 @@
     "norm": "gesetz",
     "begutachtung": "mit",
     "weg": [
-     "ministerien",
      "klubs"
     ]
    },
    "appliedView": {
     "norm": "gesetz",
     "begutachtung": "mit",
-    "weg": [
-     "ministerien"
-    ]
+    "weg": []
    },
    "standing": {
     "level": "land",
@@ -19549,16 +19529,16 @@
   },
   "writeBack": {
    "filters": {
-    "ministry": ""
+    "ministry": "",
+    "weg": [
+     "klubs"
+    ]
    },
    "address": {
     "status": "closed",
     "norm": "gesetz",
     "begutachtung": "mit",
-    "wer": [
-     "ministerien",
-     "klubs"
-    ],
+    "wer": "klubs",
     "von": "2026-09-01",
     "bis": "2026-12-15",
     "eu": "umsetzung"
@@ -19908,15 +19888,11 @@
  "sbg risFailed norm=gesetz&begutachtung=ohne&wer=ministerien&status=open&eingebracht=FP%C3%96&nachher=unveraendert&gp=XXVII&sort=stellungnahmen": {
   "requests": [
    "/api/laender {\"landtag\":\"sbg-17\",\"status\":\"open\"}",
-   "/api/laender/antraege {\"land\":\"sbg\",\"landtag\":\"sbg-17\"}",
    "/api/laender/gesetze {\"landtag\":\"sbg-17\"}"
   ],
   "rows": [],
   "said": {
-   "landAntragNotes": [
-    "Nicht im Monitor: ob hinter einem Initiativantrag im Landtag ein Entwurf des Landes stand; unter „Ohne Entwurf“ stehen deshalb nur die Initiativanträge, die Gesetz wurden."
-   ],
-   "countLabel": "0 Entwürfe",
+   "countLabel": "0 Regierungsvorlagen",
    "visibleKinds": {
     "drafts": 0,
     "motions": 0,
@@ -19929,16 +19905,14 @@
     "norm": "gesetz",
     "begutachtung": "ohne",
     "weg": [
-     "ministerien",
-     "klubs"
+     "ministerien"
     ]
    },
    "appliedView": {
     "norm": "gesetz",
     "begutachtung": "ohne",
     "weg": [
-     "ministerien",
-     "klubs"
+     "ministerien"
     ]
    },
    "standing": {
@@ -19958,6 +19932,9 @@
   "writeBack": {
    "filters": {
     "sort": "frist",
+    "weg": [
+     "ministerien"
+    ],
     "eingebracht": "",
     "nachher": ""
    },
@@ -19965,10 +19942,7 @@
     "status": "open",
     "norm": "gesetz",
     "begutachtung": "ohne",
-    "wer": [
-     "ministerien",
-     "klubs"
-    ]
+    "wer": "ministerien"
    }
   }
  },

@@ -29,7 +29,7 @@ import { LAND_CODES } from '../shared/utils/laender'
 import { DRAFT_STATION_ORDER } from '../shared/utils/draftStations'
 import { antragRowKey } from '../shared/utils/draftOrder'
 import type { DraftStation, LandCode } from '../shared/types'
-import { listLevelOf, listSortKeys } from '../app/utils/draftFilters'
+import { kindsWithoutBundValues, listLevelOf, listSortKeys } from '../app/utils/draftFilters'
 import { type DataState, DATA_STATES, answerOf } from './helpers/draftListFixtures'
 
 const FROZEN = new URL('./fixtures/draftListOracle.json', import.meta.url)
@@ -283,9 +283,10 @@ async function settle(): Promise<void> {
  * `useDraftList`, mirrored here because it decides what the page shows for
  * an address: `applyWish` (no „Stellungnahme möglich" under a tab where
  * none can be filed, `OPEN_UNAVAILABLE`) and `dropBundOnly` (a list without
- * the Bund drops „Ministerium", „Themen", „Eingebracht von" and the order
- * by Stellungnahmen). The step that moves the rows to `shared/` has to
- * take these with them, or the feed and the page part here.
+ * the Bund drops „Ministerium", „Themen", „Eingebracht von" with the kind
+ * each only implied, and the order by Stellungnahmen). The step that
+ * moves the rows to `shared/` has to take these with them, or the feed
+ * and the page part here.
  */
 function pageSteps(filters: Record<string, unknown>, bund: boolean): void {
   const f = filters as Record<string, Ref<unknown>>
@@ -300,6 +301,8 @@ function pageSteps(filters: Record<string, unknown>, bund: boolean): void {
     f.statusFilter!.value = wantsOpen && !openUnavailable.value ? 'open' : 'all'
   }, { immediate: true })
   if (bund) return
+  const kept = kindsWithoutBundValues(f.weg!.value as never, world.route.query)
+  if (kept.length !== (f.weg!.value as unknown[]).length) f.weg!.value = kept
   if (f.ministry!.value) f.ministry!.value = ''
   if ((f.thema!.value as string[]).length) f.thema!.value = []
   if (f.eingebracht!.value) f.eingebracht!.value = ''

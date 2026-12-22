@@ -25,6 +25,7 @@ import {
   parseAfterMoving,
   SPAN_CLEARED,
   stationTabsFor,
+  kindsWithoutBundValues,
 } from '~/utils/draftFilters'
 import { MOVER_FILTER_DE } from '~/utils/movers'
 import { AFTER_MOVING_DE, AFTER_MOVING_SOURCES } from '~/utils/afterMoving'
@@ -187,6 +188,7 @@ const countsStatements = computed(() => listCountsStatements(level.value))
 
 /* Filter state, URL binding and the query for both endpoints:
  * `useDraftFilters`, with the pure half in `shared/utils/draftList/filters.ts`. */
+const pageRoute = useRoute()
 const filters = useDraftFilters({ bund, laender: chosenLaender })
 const { statusFilter, norm, gp, landtag, von, bis, customSpan, periodView, span, laenderSpan, ministry, thema, eingebracht, nachher, q, qDebounced, sort, reversed, stations, eu, begutachtung, weg, query, urlQueryWith, onNavigate } = filters
 /* What a link to this list over other sources keeps (10.12.2026): every
@@ -304,6 +306,10 @@ onNavigate(() => {
  * it out of the address: a filter the page cannot show must not narrow it. */
 function dropBundOnly(): void {
   if (props.bund) return
+  // The kind only the Ministerium or the Klub set implied goes with it
+  // (`kindsWithoutBundValues`); a kind the address names stays.
+  const kept = kindsWithoutBundValues(weg.value, pageRoute.query)
+  if (kept.length !== weg.value.length) weg.value = kept
   if (ministry.value) ministry.value = ''
   if (thema.value.length) thema.value = []
   // „Eingebracht von" too (17.12.2026): the Länder record no movers here.
