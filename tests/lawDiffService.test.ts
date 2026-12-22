@@ -415,14 +415,19 @@ describe('a committee\'s motion whose record links no Kundmachung', () => {
     expect(getBgblDocument).not.toHaveBeenCalledWith('BGBl. I Nr. 5/2026')
   })
 
-  it('keeps Parliament\'s link where RIS names nothing or does not answer', async () => {
+  it('keeps Parliament\'s link where RIS names nothing, and stores that', async () => {
     rv = linked()
     await getRootLawDiff({ ...root, inr: 374 }, 'rv', 'bgbl')
     expect(getBgblDocument).toHaveBeenLastCalledWith('BGBl. I Nr. 5/2026')
+    expect(stored()).toHaveLength(1)
+  })
+
+  it('compares Parliament\'s link where RIS does not answer the check, and does not store it', async () => {
+    rv = linked()
     findBgblIForItem.mockImplementationOnce(timeout)
     await getRootLawDiff({ ...root, inr: 375 }, 'rv', 'bgbl')
     expect(getBgblDocument).toHaveBeenLastCalledWith('BGBl. I Nr. 5/2026')
-    expect(findBgblIForItem).toHaveBeenCalledTimes(2)
+    expect(stored()).toEqual([])
   })
 })
 

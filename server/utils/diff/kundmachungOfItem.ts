@@ -4,7 +4,8 @@
  * and the measurement of it (`pnpm harness:bgbl-reach`), one function for
  * both (22.12.2026).
  *
- * In this order, each only where the one before named none:
+ * Steps 1 and 2 each only where the one before named none; step 3 after
+ * every Beschluss, to find a law or to check the one named (below):
  *  1. Parliament's own link on the item (`status.bgbllinks`);
  *  2. the Bundesrat's Einspruch, whose item carries the link after a
  *     Beharrungsbeschluss or a changed decision (`bgblViaObjection`,
@@ -37,7 +38,7 @@ import { extractBgblLink, type RawPhase } from '../parliament/detailJson'
 import { treatyKindOf } from '../parliament/vorlageDetailAssembly'
 import { findBgblIForItem } from '../ris/bgblService'
 import { risBgblQueryOf } from '../ris/bgblRisKey'
-import { bgblShort } from '#shared/utils/format'
+import { bgblShortDe } from '#shared/utils/citations'
 
 export type KundmachungRoute = 'parlament' | 'einspruch' | 'ris'
 
@@ -52,6 +53,8 @@ export interface KundmachungOfItem {
   askedRis: boolean
   /** The law Parliament's link or the Einspruch named, set aside because RIS names the item on another. */
   overrode?: string
+  /** A law was named, and RIS did not answer the check of it: served, never stored. */
+  unchecked?: true
 }
 
 type ItemContent = Parameters<typeof risBgblQueryOf>[2] & Parameters<typeof treatyKindOf>[0] & {
@@ -77,12 +80,19 @@ export async function kundmachungOfItem(item: ProcedureRoot, content: ItemConten
   try {
     ris = await findBgblIForItem(query.gp, query.item, query.from)
   } catch (err) {
-    // A check that did not answer disproves nothing: the named law stands.
-    return named ? { ...named, failed: null, askedRis: true } : { number: null, via: null, failed: err, askedRis: true }
+    // A check that did not answer disproves nothing: the named law stands,
+    // unchecked, so the caller does not keep it.
+    return named ? { ...named, failed: null, askedRis: true, unchecked: true } : { number: null, via: null, failed: err, askedRis: true }
   }
   if (named) {
-    const disproved = ris && !ris.named.some((n) => bgblShort(n) === bgblShort(named.number))
-    return disproved ? { number: ris!.number, via: 'ris', failed: null, askedRis: true, overrode: named.number } : { ...named, failed: null, askedRis: true }
+    // Compared by Teil, number and year, whatever spelling each side
+    // writes („BGBl. I Nr. 5/2026", „Bundesgesetzblatt I Nr. 5/2026"); a
+    // link that reads as no number is not disproved.
+    const linked = bgblShortDe(named.number)
+    if (ris && linked && !ris.named.some((n) => bgblShortDe(n) === linked)) {
+      return { number: ris.number, via: 'ris', failed: null, askedRis: true, overrode: named.number }
+    }
+    return { ...named, failed: null, askedRis: true }
   }
   return { number: ris?.number ?? null, via: ris ? 'ris' : null, failed: null, askedRis: true }
 }

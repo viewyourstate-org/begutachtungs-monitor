@@ -31,6 +31,8 @@
  *    „bisher nicht kundgemacht" of it;
  *  - `nicht-gefragt`: no Beschluss in the record, so no step asks RIS (a
  *    Vorlage whose text came by another way, a report RIS keys alone);
+ *  - `ungeprüft`: a route named a law and RIS did not answer the check of
+ *    it (under `--nur-cache`, a search the cache lacks);
  *  - `fehlgeschlagen`, `nicht-gelesen`: a lookup or the record did not
  *    answer; no claim either way.
  *
@@ -49,9 +51,11 @@
  * „Bundesgesetzblatt" falls back to RIS's key"): 1,372 items of GP XXVI to
  * XXVIII; the RIS route reached exactly four, all committee's motions, the
  * Einspruch six Initiativanträge; four items `abweichend`, Parliament
- * linking an unrelated law (1698, 3654 and 4068/A XXVII, 1041 d.B. XXVII:
- * „Mineralölsteuergesetz" linked to the „HBB-Gesetz"). Since then RIS's
- * key overrides such a link (`kundmachungOfItem`).
+ * linking an unrelated law (1698, 3654 and 4068/A XXVII, the last the
+ * „Mineralölsteuergesetz" linked to the „HBB-Gesetz"; and 1041 d.B.
+ * XXVII, a treaty, which the comparison reads no text of). Since then
+ * RIS's key overrides such a link for the three Anträge
+ * (`kundmachungOfItem`).
  */
 import { readFileSync, writeFileSync } from 'node:fs'
 import type { ProcedureRoot } from '../../shared/types'
@@ -119,7 +123,7 @@ const { kundmachungOfItem } = await import('../../server/utils/diff/kundmachungO
 // The population and the verdicts
 // ---------------------------------------------------------------------------
 
-type Verdict = 'parlament' | 'einspruch' | 'ris' | 'abweichend' | 'keine' | 'nicht-gefragt' | 'fehlgeschlagen' | 'nicht-gelesen'
+type Verdict = 'parlament' | 'einspruch' | 'ris' | 'abweichend' | 'keine' | 'nicht-gefragt' | 'ungeprüft' | 'fehlgeschlagen' | 'nicht-gelesen'
 interface Row {
   gp: string
   ityp: 'I' | 'A'
@@ -174,6 +178,7 @@ for (const gp of periods) {
     const reachedRecord = reached.number ? records.find((r) => bgblShort(r.nummer) === bgblShort(reached.number!)) : undefined
     row.reachedTitle = reachedRecord ? titleOf(reachedRecord) : null
     if (reached.failed) row.verdict = 'fehlgeschlagen'
+    else if (reached.unchecked) row.verdict = 'ungeprüft'
     else if (!reached.via) row.verdict = reached.askedRis ? 'keine' : 'nicht-gefragt'
     else row.verdict = laws.some((l) => bgblShort(l.nummer) === bgblShort(reached.number!)) ? reached.via : 'abweichend'
   }

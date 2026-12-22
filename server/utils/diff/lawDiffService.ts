@@ -135,10 +135,10 @@ const readLawDiff = defineCachedFunction(
      * The kundgemachte Fassung — the one station that does not live at
      * Parliament.
      *
-     * The way there is a lookup, not a search: the Regierungsvorlage carries
-     * the Fundstelle as structured data (`status.bgbllinks`), and RIS returns
-     * exactly one record for that citation. A Vorlage without a Fundstelle,
-     * or a citation RIS has no readable record for, leaves the station absent
+     * Which Kundmachung it is, `kundmachungOfItem` decides: Parliament's
+     * Fundstelle (`status.bgbllinks`), the Einspruch's, or RIS by the item's
+     * key, which also checks a Fundstelle. An item without one, or a
+     * citation RIS has no readable record for, leaves the station absent
      * — an answer. A lookup that FAILS is not one (see the header): the pair
      * that compares against the Kundmachung throws; every other pair goes
      * out without the station and is not stored, because the comparison of
@@ -183,6 +183,9 @@ const readLawDiff = defineCachedFunction(
         if (from === 'bgbl' || to === 'bgbl') throw reached.failed
         complete = false
       }
+      // A link RIS could not check is compared, not kept: a check later
+      // may set it aside.
+      if (reached.unchecked) complete = false
       let nummer = reached.number
       // A motion that carries the draft whole: where neither its record,
       // an Einspruch nor RIS's key names a Kundmachung, the one the route

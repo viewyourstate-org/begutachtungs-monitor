@@ -1,5 +1,6 @@
 /**
- * Which law of RIS to ask for an item of Parliament that links none: the
+ * Which law of RIS to ask for an item of Parliament, where it links none
+ * and to check a link it sets (`kundmachungOfItem`): the
  * query by the exact key of period and item (`findBgblIForItem`), shared by
  * the item's page (`enactmentOfItem`) and the comparison's station
  * „Bundesgesetzblatt" (`lawDiffService`, 22.12.2026).
@@ -13,8 +14,8 @@
  * The key is the item's kind's: a Vorlage's (`Regierungsvorlage`), an
  * Antrag's (`Initiativantrag`), a committee's own motion's by its report
  * (`committeeMotion`, `committeeMotionsOfRecord`). A record that names the
- * item is its Kundmachung, so the lookup cannot name another law; it can
- * only find none. Not for a treaty's Vorlage, whose Kundmachung is in Teil
+ * item is its Kundmachung, so the lookup names that law or none, and a
+ * link of Parliament's to another law is set aside. Not for a treaty's Vorlage, whose Kundmachung is in Teil
  * III or I by another key (`findBgblForTreaty`).
  */
 import { STATUS_AT_BUNDESRAT, STATUS_FINISHED } from '../../../shared/utils/draftStations'
