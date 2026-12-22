@@ -26,6 +26,8 @@ import { withoutMainPoints } from '~/utils/kurzinfo'
 import { leadLinkNameDe, summaryLead } from '~/utils/summaryLead'
 import { wegFor, wegHref } from '~/utils/wege'
 import { treatyComparisonGapDe } from '~/utils/itemKind'
+import { itemStationOptions } from '~/utils/itemStations'
+import { itypOfItemKind, vorlageApiBase } from '#shared/utils/procedureRoot'
 import { draftTookAntragRoute, draftTookCommitteeRoute } from '#shared/utils/motionPath'
 import { ministryLinkFor } from '~/components/draft/MinistryLinks.vue'
 import { aliasesFor } from '#shared/utils/draftAliases'
@@ -209,6 +211,29 @@ const doors = computed<PageDoor[]>(() => {
   return list
 })
 
+/* The motion that carried the draft's text whole, where there is no Vorlage
+ * (22.12.2026, `MotionRecord`): „Im Parlament" and „Im Bundesgesetzblatt"
+ * follow it exactly as its own page draws them — its record, its API for
+ * the comparisons, its first text (`itemStationOptions`) —, and „Die
+ * Regierungsvorlage" above keeps saying that there was none and which
+ * motion it was. The motion enters at „Parlament" (routes.md). Its
+ * Stellungnahmen and its own text stay on its page. Null for a partial
+ * match, which stays a link under „Stand"; the server sends a record only
+ * where the motion carries the draft (`motionRecordOf`). */
+const motion = computed(() => {
+  const d = data.value
+  const record = d && !d.enactment ? d.motionRecord ?? null : null
+  if (!d?.motionPath || !record) return null
+  const inr = d.motionPath.motion.inr
+  return {
+    enactment: record.enactment,
+    /* What the station sections read of the item: the motion's, under its own number. */
+    facts: { gp: d.gp, inr, enactment: record.enactment, textEvolution: record.textEvolution },
+    apiBase: vorlageApiBase(d.gp, itypOfItemKind(record.kind), inr),
+    options: itemStationOptions({ itemKind: record.kind, enactment: record.enactment, textEvolution: record.textEvolution }),
+  }
+})
+
 /* Which station sections render after the Begutachtung — each one's `v-if`,
  * named ONCE (04.10.2026). The template and the bar's anchors below read
  * the same entries; until then the anchors copied every section's condition
@@ -218,7 +243,8 @@ const doors = computed<PageDoor[]>(() => {
 /* A step not reached gets no section (`docs/decisions.md`, „The detail
  * pages"): each entry is null until its station has happened. */
 const sections = computed(() => {
-  const e = data.value?.enactment ?? null
+  // The Vorlage's, or the motion's that carried the draft (`motion`).
+  const e = data.value?.enactment ?? motion.value?.enactment ?? null
   return {
     rv: rvView.value.showOutcome,
     parlament: e,
@@ -241,7 +267,7 @@ const stationAnchors = computed<Partial<Record<StationId, string>>>(() => {
     begutachtung: `#${SECTION_ID.begutachtung}`,
     ...(s.rv ? { rv: `#${SECTION_ID.rv}` } : {}),
     // To the sub-section of the step the row names, else the section (08.12.2026, `parliamentStepAnchor`).
-    ...(s.parlament ? { parlament: parliamentStepAnchor(data.value, parliamentOptions.value) } : {}),
+    ...(s.parlament && parliamentFacts.value ? { parlament: parliamentStepAnchor(parliamentFacts.value, parliamentOptions.value) } : {}),
     ...(s.bgbl ? { bgbl: `#${SECTION_ID.bgbl}` } : {}),
   }
 })
@@ -268,22 +294,31 @@ const stationList = computed(() => (data.value ? stations(data.value, stationCon
  * station's steps stand now (`lawDiffSteps`): to the first step's comparison
  * since 08.12.2026, when each step got its own in its sub-section — the
  * committee's where there is one (`parliamentComparisonAnchor`). */
+/* What „Im Parlament" reads: the draft, whose `enactment` is its Vorlage,
+ * or the motion that carried it (`motion`). */
+const parliamentFacts = computed(() => motion.value?.facts ?? data.value)
 const parliamentStation = computed(() =>
-  data.value ? lastParliamentStation(data.value) : null,
+  parliamentFacts.value ? lastParliamentStation(parliamentFacts.value) : null,
 )
-const parliamentTextList = computed(() => (data.value ? parliamentTexts(data.value) : []))
+const parliamentTextList = computed(() => (parliamentFacts.value ? parliamentTexts(parliamentFacts.value) : []))
 /* What „Im Parlament" draws its sub-sections from, once: the section reads
  * it, and so does the rail's anchor, which must see the sub-sections the
- * page draws (`parliamentStepAnchor`). */
-const parliamentOptions = computed(() => ({ parliamentTexts: parliamentTextList.value, showDiff: Boolean(parliamentStation.value) }))
+ * page draws (`parliamentStepAnchor`). A motion's comparisons start at its
+ * own text (`origin`), as on its page. */
+const parliamentOptions = computed(() =>
+  motion.value
+    ? { parliamentTexts: parliamentTextList.value, showDiff: motion.value.options.showDiff, origin: motion.value.options.origin }
+    : { parliamentTexts: parliamentTextList.value, showDiff: Boolean(parliamentStation.value) })
 /* The Vorlage's record lists no versions of the text and the draft's own
  * list names none either (20.12.2026, `draftVersionsUnlisted`): „Im
- * Parlament" names the gap, as on the Vorlage's own page. */
-const versionsUnlisted = computed(() => draftVersionsUnlisted(data.value?.enactment, parliamentTextList.value))
+ * Parlament" names the gap, as on the Vorlage's own page; for a motion as
+ * on the motion's page. */
+const versionsUnlisted = computed(() =>
+  motion.value ? motion.value.options.versionsUnlisted : draftVersionsUnlisted(data.value?.enactment, parliamentTextList.value))
 const comparisonAnchors = computed<Partial<Record<ComparisonId, string>>>(() => ({
   vorschlag: amendedLaws.value?.createsNewLaw ? '#gesetzestext' : '#gegenueberstellung',
   ...(data.value?.enactment ? { begutachtung: '#textvergleich' } : {}),
-  ...(parliamentStation.value
+  ...(parliamentOptions.value.showDiff
     ? { parlament: parliamentComparisonAnchor(parliamentTextList.value) ?? undefined }
     : {}),
 }))
@@ -745,12 +780,18 @@ const ministryLinks = computed(() => {
         :filing-open="windows.vorlage"
       />
 
+      <!-- A Vorlage's, with the draft's own defaults; or the motion's that
+           carried the draft (`motion`), as its own page draws it. -->
       <ParliamentStationSection
         v-if="sections.parlament"
-        :draft="data"
+        :draft="motion?.facts ?? data"
         :enactment="sections.parlament"
+        :item="motion?.options.item"
         :show-diff="parliamentOptions.showDiff"
         :parliament-texts="parliamentOptions.parliamentTexts"
+        :api-base="motion?.apiBase"
+        :origin="motion?.options.origin"
+        :first-text="motion?.options.firstText"
         :versions-unlisted="versionsUnlisted"
       />
 
@@ -761,9 +802,12 @@ const ministryLinks = computed(() => {
         v-if="sections.bgbl"
         :enactment="sections.bgbl"
         :gp="data.gp"
-        :inr="data.inr"
+        :inr="motion?.facts.inr ?? data.inr"
         :parliament-texts="parliamentTextList"
-        :comparison-gap="sections.bgbl.treaty ? treatyComparisonGapDe(sections.bgbl.treaty) : null"
+        :api-base="motion?.apiBase"
+        :origin="motion?.options.origin"
+        :first-text="motion?.options.firstText"
+        :comparison-gap="motion ? motion.options.comparisonGap : sections.bgbl.treaty ? treatyComparisonGapDe(sections.bgbl.treaty) : null"
       >
         <BgblLaenderBlock v-if="bundesrechtLine" :line="bundesrechtLine" />
       </BgblStationSection>

@@ -6,15 +6,16 @@ import type { AmendedLawsResponse, RvStatementsResponse, VorlageDetail } from '#
 import type { ComparisonId, StationId } from '~/utils/spine'
 import { STATEMENT_QUOTE_SOURCE, statementQuoteFor } from '~/utils/statementQuote'
 import type { PageDoor } from '~/utils/pageDoors'
-import { allRoutesLink, lastParliamentStation, parliamentTexts, vorlageStations, vorlageStatusDe, SECOND_ROUND_CLAUSE } from '~/utils/spine'
+import { allRoutesLink, vorlageStations, vorlageStatusDe, SECOND_ROUND_CLAUSE } from '~/utils/spine'
 import { citeLineDe } from '#shared/utils/citations'
-import { firstTextNameOf, itemVersionsUnlisted, parliamentComparisonAnchor } from '#shared/utils/lawStations'
+import { parliamentComparisonAnchor } from '#shared/utils/lawStations'
+import { itemStationOptions } from '~/utils/itemStations'
 import { parliamentStepAnchor } from '~/utils/parliamentParts'
 import { GP_RE, parseInr } from '#shared/utils/gp'
 import { carriesDraft } from '#shared/utils/motionPath'
 import { itemKindOfSegment, itemPath, itypOfKind, segmentOfItemKind, vorlageApiBase } from '#shared/utils/procedureRoot'
 import { NOT_FOLLOWED_DE, notFollowedOf, type NotFollowed } from '~/utils/notFollowed'
-import { NO_COMPARISON_DE, carriedDraftsDe, itemBylineDe, itemCiteAsDe, itemCopyDe, noRvReasonDe } from '~/utils/itemKind'
+import { carriedDraftsDe, itemBylineDe, itemCiteAsDe, itemCopyDe, noRvReasonDe } from '~/utils/itemKind'
 
 /**
  * The page of a law that came to the Nationalrat without a Begutachtung — a
@@ -78,7 +79,6 @@ const vorlageWeg = computed(() => {
     : null
   return id ? wegHref(id) : WEGE_PATH
 })
-const isAntrag = computed(() => ityp.value === 'A')
 /** What the item is, from its record — the route's segment until it arrives. */
 const itemKind = computed(() => data.value?.itemKind ?? itemKindOfSegment(String(route.params.kind ?? '')) ?? 'regierungsvorlage')
 /** Its words, a third of the Bundesrat's members told from the Bundesrat (`itemCopyDe`). */
@@ -90,14 +90,17 @@ const doorQuote = computed(() => statementQuoteFor(itemKind.value))
 const isCommitteeMotion = computed(() => itemKind.value === 'ausschussantrag')
 /** A motion of the Bundesrat (`GABR`, `GABR13`; 14.11.2026). */
 const isBundesratMotion = computed(() => itemKind.value === 'bundesratsantrag')
+/* What „Im Parlament" and „Im Bundesgesetzblatt" are drawn with
+ * (`itemStationOptions`, 22.12.2026): the same for this motion on the page
+ * of a draft it carries. */
+const stationOptions = computed(() => itemStationOptions({
+  itemKind: itemKind.value,
+  variant: data.value?.variant,
+  enactment: data.value?.enactment,
+  textEvolution: data.value?.textEvolution ?? [],
+}))
 /** Whose text „Im Parlament" and the Stellungnahmen speak of. */
-const parliamentItem = computed(() =>
-  isCommitteeMotion.value
-    ? 'ausschussantrag' as const
-    : isBundesratMotion.value
-      ? 'bundesratsantrag' as const
-      : isAntrag.value ? 'antrag' as const : 'rv' as const,
-)
+const parliamentItem = computed(() => stationOptions.value.item)
 /* The term under the rail (`TERMS`): the committee's own consultation, the
  * budget procedure (10.12.2026), or „ohne Begutachtung" on the list's
  * evidence — the facts `vorlageStations` states; none where the rail says
@@ -185,15 +188,15 @@ const { data: amendedLaws } = await useFetch<AmendedLawsResponse>(() => `${url.v
  * d.B. XXVII). */
 const showsAnnex = computed(() => !isCommitteeMotion.value && !isBundesratMotion.value && !isTreaty.value && !amendedLaws.value?.createsNewLaw)
 /* Why a kind shows no text comparison, where it shows none (`NO_COMPARISON_DE`). */
-const noComparison = computed(() => NO_COMPARISON_DE[itemKind.value] ?? null)
+const noComparison = computed(() => stationOptions.value.comparisonGap)
 /* The first text's own name in every comparison on the page — „Ausschussantrag",
  * „Gesetzesantrag des Bundesrates" —, where its station's („Regierungsvorlage")
  * would be false (`firstTextNameOf`). */
-const firstText = computed(() => firstTextNameOf({ itemKind: itemKind.value, variant: data.value?.variant }))
+const firstText = computed(() => stationOptions.value.firstText)
 /* The record lists no versions of the text (19.12.2026,
  * `itemVersionsUnlisted`): „Im Parlament" names the gap where a committee
  * report exists to point to, for the measured kinds. */
-const versionsUnlisted = computed(() => itemVersionsUnlisted(data.value?.enactment, data.value?.itemKind))
+const versionsUnlisted = computed(() => stationOptions.value.versionsUnlisted)
 
 const kindWord = computed(() => kindCopy.value.word)
 
@@ -207,22 +210,21 @@ const stationList = computed(() =>
       })
     : [],
 )
-const parliamentTextList = computed(() => (data.value ? parliamentTexts(data.value) : []))
-const parliamentStation = computed(() => (data.value ? lastParliamentStation(data.value) : null))
+const parliamentTextList = computed(() => stationOptions.value.parliamentTexts)
 /* The procedure's first text, where every comparison on this page starts. */
-const origin = computed(() => (isAntrag.value ? 'antrag' as const : 'rv' as const))
+const origin = computed(() => stationOptions.value.origin)
 /* What „Im Parlament" draws its sub-sections from, once: the section reads
  * it, and so does the rail's anchor, which must see the sub-sections the
  * page draws (`parliamentStepAnchor`). */
 const parliamentOptions = computed(() => ({
   parliamentTexts: parliamentTextList.value,
-  showDiff: Boolean(parliamentStation.value) && !noComparison.value,
+  showDiff: stationOptions.value.showDiff,
   origin: origin.value,
 }))
 const comparisonAnchors = computed<Partial<Record<ComparisonId, string>>>(() => ({
   ...(showsAnnex.value ? { vorschlag: '#gegenueberstellung' } : {}),
   // The first step's comparison, in its sub-section of „Im Parlament" (`parliamentComparisonAnchor`, 08.12.2026).
-  ...(parliamentStation.value && !noComparison.value ? { parlament: parliamentComparisonAnchor(parliamentTextList.value) ?? undefined } : {}),
+  ...(parliamentOptions.value.showDiff ? { parlament: parliamentComparisonAnchor(parliamentTextList.value) ?? undefined } : {}),
 }))
 
 /* Which station sections render — the bar's anchors read the same. */

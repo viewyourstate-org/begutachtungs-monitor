@@ -21,6 +21,9 @@ import type {
   DraftDocument,
   DraftSummary,
   EnactmentInfo,
+  MotionPath,
+  MotionRecord,
+  MotionRoute,
   RelatedDraft,
   NamedInRv,
   RisMapRow,
@@ -94,9 +97,53 @@ export interface DraftDetailInputs {
   takenUp?: TakenUp | null
   /** The period's motion routes (`routePathsService.ts`); null where not asked — a draft with a Vorlage. */
   routes?: Pick<RoutePaths, 'paths' | 'checkedThrough' | 'unreadable'> | null
+  /**
+   * The record of the motion the routes name for this draft, read as the
+   * motion's page reads it (`enactmentOfItem`), with the record's text list
+   * (`content`, null where it could not be read); null where not asked — a
+   * draft with a Vorlage, a running Frist, a partial or no match. Kept only
+   * where the assembled `motionPath` carries the draft (`motionRecordOf`).
+   */
+  motionRead?: MotionRead | null
   /** The issue day of the motion's Kundmachung (`getBgblIssueDate`), for the
    *  rail's Bundesgesetzblatt row; null where not asked or not read in time. */
   motionBgblDate?: string | null
+}
+
+/** What the server read of the motion that carries a draft (`DraftDetailInputs.motionRead`). */
+export interface MotionRead {
+  kind: MotionRoute
+  enactment: EnactmentInfo
+  /** The motion's record, as much as the text list needs; null where it could not be read. */
+  content: Pick<DraftDetailContent, 'statements'> | null
+}
+
+/**
+ * The motion's record on the draft's page (22.12.2026, `MotionRecord`), or
+ * null. Only where the draft took the motion's route whole: no Vorlage, the
+ * Frist over, and the motion carries the draft (`carriesDraft`) — the same
+ * condition under which the rail moves the draft's stations
+ * (`stations()`). A partial match stays a link under „Stand".
+ *
+ * Where the motion's record could not be read, or named no Kundmachung that
+ * could be read in time, the Kundmachung the route proved stands: RIS's
+ * record of the law names the motion (`routePathsService.ts`), so the
+ * number is RIS's, only its link is missing. „Im Parlament" says the record
+ * is not readable (`rvRecordUnread`); the Bundesgesetzblatt does not go
+ * silent over it.
+ */
+export function motionRecordOf(
+  read: MotionRead | null | undefined,
+  motionPath: MotionPath | null,
+  draft: { active: boolean; hasEnactment: boolean },
+): MotionRecord | null {
+  if (!read || draft.active || draft.hasEnactment || !carriesDraft(motionPath)) return null
+  if ((motionPath.route ?? 'initiativantrag') !== read.kind) return null
+  const e = read.enactment
+  const enactment: EnactmentInfo = e.bgblNumber || e.successor?.bgblNumber
+    ? e
+    : { ...e, bgblNumber: motionPath.motion.bgblNumber, bgblRisUrl: null, bgblDate: motionPath.motion.bgblDate ?? null }
+  return { kind: read.kind, enactment, textEvolution: itemTextEvolution(read.content) }
 }
 
 export function assembleDraftDetail(input: DraftDetailInputs): DraftDetail {
@@ -200,6 +247,7 @@ export function assembleDraftDetail(input: DraftDetailInputs): DraftDetail {
         },
     enactment,
     motionPath,
+    motionRecord: motionRecordOf(input.motionRead, motionPath, { active: summary.active, hasEnactment: Boolean(enactment) }),
     motionAlsoCarries,
     motionCheckedThrough: enactment ? null : (input.routes?.checkedThrough ?? null),
     motionUnreadable: !enactment && Boolean(input.routes?.unreadable.drafts.has(summary.inr)),
@@ -221,4 +269,17 @@ export function groupVersionsByStation(versions: readonly { station: string; url
     doc.formats.push({ type: v.url.toLowerCase().endsWith('.html') ? 'html' : 'pdf', url: v.url })
   }
   return out
+}
+
+/**
+ * Parliament's own versions of an item's text after the item itself — the
+ * committee's and the plenary's —, one document per station. The page of a
+ * Vorlage or motion reads its record so (`assembleVorlageDetail`), and so
+ * does a draft's page for the motion that carries it (`motionRecordOf`):
+ * the list opens with the item's text, which its page shows elsewhere.
+ */
+export function itemTextEvolution(content: Pick<DraftDetailContent, 'statements'> | null | undefined): DraftDocument[] {
+  return groupVersionsByStation(
+    mapTextEvolution(content?.statements?.documents).filter((v) => v.stationId === 'ausschuss' || v.stationId === 'plenum'),
+  )
 }

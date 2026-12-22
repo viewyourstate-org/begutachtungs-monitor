@@ -434,6 +434,30 @@ export interface MotionPath {
   route?: 'ausschussantrag'
 }
 
+/**
+ * The record of the motion that carries a draft whole (`carriesDraft`), read
+ * as the motion's own page reads it (22.12.2026): the draft's page follows
+ * the motion into „Im Parlament" and „Im Bundesgesetzblatt" with it, as it
+ * follows a Regierungsvorlage with `DraftDetail.enactment`.
+ */
+export interface MotionRecord {
+  /** Which motion: an Initiativantrag (item `A`) or the committee's own
+   *  motion (item `I`, its Ausschussbericht) — `MotionPath.route`. */
+  kind: MotionRoute
+  /**
+   * The motion's half of the outcome, from its own record (`enactmentOfItem`,
+   * the motion's page's reading). `rvRecordUnread` where that record could
+   * not be read just now; the Kundmachung then stands as the route proved it
+   * (`MotionPath.motion.bgblNumber`, RIS's record of the law), without RIS's
+   * link.
+   */
+  enactment: EnactmentInfo
+  /** Parliament's versions of the motion's text after it (committee,
+   *  plenary), one document per station, as on the motion's page; empty
+   *  where none, or where the record could not be read. */
+  textEvolution: DraftDocument[]
+}
+
 /** A TraceLink that knows which station of the process it belongs to. */
 export interface TextVersion extends TraceLink {
   /** Upstream's own wording: "Regierungsvorlage", "Geändert im Ausschuss", … */
@@ -894,6 +918,12 @@ export interface DraftDetail extends Omit<DraftSummary, 'statementCount'> {
       promulgated motion (`routePathsService.ts`); null otherwise, and
       always null beside an `enactment`. */
   motionPath: MotionPath | null
+  /** The record of the motion that carries this draft whole (`MotionRecord`,
+      22.12.2026): only where `motionPath` carries the draft
+      (`carriesDraft`), the Frist is over and there is no `enactment`; null
+      otherwise, and for a partial match.
+      Absent in an older payload: read as null. */
+  motionRecord?: MotionRecord | null
   /** The other consulted drafts the same motion carries whole, by number
       (05.12.2026, `draftsCarriedBy`, `carriesDraft`): 970/A XXVI carries 155,
       158 and 159/ME, so 158/ME's page names 155 and 159/ME. Empty where it

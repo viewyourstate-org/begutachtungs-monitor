@@ -360,3 +360,54 @@ describe('assembleDraftDetail — the other drafts the same motion carries (05.1
     expect(of(158, { 155: path(0.94), 158: path(0.95) }, { enactment: enactment() })).toEqual([])
   })
 })
+
+/* The record of the motion that carries a draft whole (22.12.2026,
+ * `motionRecordOf`): the page follows it into „Im Parlament" and „Im
+ * Bundesgesetzblatt" only where the rail moves the draft's stations. */
+describe('assembleDraftDetail — the motion\'s record (22.12.2026)', () => {
+  const motion = { citation: '2173/A', inr: 2173, title: 'Muster-Gesetz', einlangen: '2022-01-20', bgblNumber: 'Bundesgesetzblatt I Nr. 22/2022' }
+  const path = (draftShare: number, route?: 'ausschussantrag') => ({ motion, draftShare, motionShare: 0.9, duringFrist: false, ...(route ? { route } : {}) })
+  const routes = (p: ReturnType<typeof path>) => ({
+    paths: { 164: p },
+    checkedThrough: null,
+    unreadable: { drafts: new Set<number>(), motions: { initiativantrag: new Set<number>(), ausschussantrag: new Set<number>() } },
+  })
+  const versions = {
+    statements: {
+      documents: [
+        { title: 'Gesetzestext (Arbeitsdokument ParlDion)', documents: [{ link: '/dokument/XXVII/A/2173/a.pdf', type: 'PDF' }] },
+        { title: 'Geändert im Ausschuss', documents: [{ link: '/dokument/XXVII/I/1300/b.pdf', type: 'PDF' }] },
+      ],
+    },
+  }
+  const read = (over: Partial<EnactmentInfo> = {}, content: object | null = versions) => ({
+    kind: 'initiativantrag' as const,
+    enactment: enactment({ rvCitation: '2173/A', rvUrl: 'https://www.parlament.gv.at/gegenstand/XXVII/A/2173', bgblNumber: 'Bundesgesetzblatt I Nr. 22/2022', bgblRisUrl: 'https://www.ris.bka.gv.at/x', ...over }),
+    content,
+  })
+  const of = (over: Partial<DraftDetailInputs>) =>
+    assembleDraftDetail(inputs({ gp: 'XXVII', summary: draftSummary({ gp: 'XXVII', inr: 164, active: false }), routes: routes(path(0.9)), ...over })).motionRecord
+
+  it('keeps the motion\'s record with Parliament\'s versions after its own text, as its page lists them', () => {
+    const r = of({ motionRead: read() })
+    expect(r?.kind).toBe('initiativantrag')
+    expect(r?.enactment.bgblRisUrl).toBe('https://www.ris.bka.gv.at/x')
+    expect(r?.textEvolution.map((d) => d.title)).toEqual(['Geändert im Ausschuss'])
+  })
+
+  it('has none for a partial match, beside a Vorlage, while the Frist runs, or for a motion of the other kind', () => {
+    expect(of({ routes: routes(path(0.25)), motionRead: read() })).toBeNull()
+    expect(of({ enactment: enactment(), motionRead: read() })).toBeNull()
+    expect(assembleDraftDetail(inputs({ gp: 'XXVII', summary: draftSummary({ gp: 'XXVII', inr: 164, active: true }), routes: routes(path(0.9)), motionRead: read() })).motionRecord).toBeNull()
+    expect(of({ routes: routes(path(0.9, 'ausschussantrag')), motionRead: read() })).toBeNull()
+    expect(of({})).toBeNull()
+  })
+
+  /* A record not readable just now: „Im Parlament" says so, and the
+   * Kundmachung the route proved (RIS's record of the law) still stands. */
+  it('keeps the route\'s Kundmachung, without RIS\'s link, where the record could not be read', () => {
+    const r = of({ motionRead: read({ rvRecordUnread: true, bgblNumber: null, bgblRisUrl: null }, null), motionBgblDate: '2022-03-01' })
+    expect(r?.enactment).toMatchObject({ rvRecordUnread: true, bgblNumber: 'Bundesgesetzblatt I Nr. 22/2022', bgblRisUrl: null, bgblDate: '2022-03-01' })
+    expect(r?.textEvolution).toEqual([])
+  })
+})

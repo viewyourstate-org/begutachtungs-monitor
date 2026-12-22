@@ -46,7 +46,12 @@ not yet followed, or the EU cycle, starts there.
   reason („keine · Antrag eines Ausschusses", `noRvReasonDe`), and the
   motion enters at „Parlament", its kind and Einlangen the station's first
   fact — on its page, in the list and on `/wege` alike (16.11.2026,
-  maintainer's decision). The Bundesrat's objection and a Volksabstimmung
+  maintainer's decision). The page of a draft a motion carries whole
+  (`carriesDraft`) follows the motion from there as the motion's page
+  does: its rail's Parlament and Bundesgesetzblatt rows and its sections
+  „Im Parlament" and „Im Bundesgesetzblatt" read the motion's record
+  (`MotionRecord`, `itemStationOptions`, 22.12.2026); a partial match
+  stays a link to the motion's page. The Bundesrat's objection and a Volksabstimmung
   are events inside a station. Whatever does not fit is a different object
   and gets a rail of its own on a page of its own — an EU act under
   `/eu-recht/…`, a Petition, Bürgerinitiative or Volksbegehren under

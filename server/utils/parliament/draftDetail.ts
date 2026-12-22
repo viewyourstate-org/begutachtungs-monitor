@@ -6,6 +6,7 @@ import type {
   DraftDetail,
   DraftSummary,
   EnactmentInfo,
+  MotionRoute,
   NoPromulgation,
   ProcedureRoot,
   RelatedDraft,
@@ -33,7 +34,8 @@ import {
   type RawPhase,
   type RvLink,
 } from './detailJson'
-import { assembleDraftDetail } from './draftDetailAssembly'
+import { assembleDraftDetail, type DraftDetailContent, type MotionRead } from './draftDetailAssembly'
+import { itypOfItemKind, parliamentItemUrl, rootCitation } from '#shared/utils/procedureRoot'
 import {
   getCurrentGp,
   getDraftsForGp,
@@ -529,13 +531,23 @@ export async function getDraftDetail(
     const path = r?.paths[summary.inr]
     return path ? withinBudget(getBgblIssueDate(path.motion.bgblNumber), BGBL_DATE_BUDGET_MS) : null
   })
-  const [enactment, related, namedIndex, takenUp, routes, motionBgblDate] = await Promise.all([
+  // The record of the motion that carries the draft whole (22.12.2026), so
+  // the page follows it into „Im Parlament" and „Im Bundesgesetzblatt" as
+  // it follows a Vorlage: read beside the rest once the routes are there.
+  const motionReadP = summary.active
+    ? Promise.resolve(null)
+    : routesP.then((r) => {
+        const path = r?.paths[summary.inr]
+        return carriesDraft(path) ? readMotion(gp, path.route ?? 'initiativantrag', path.motion.inr, path.motion.einlangen, currentGp) : null
+      })
+  const [enactment, related, namedIndex, takenUp, routes, motionBgblDate, motionRead] = await Promise.all([
     enactmentOf(rvLinks, currentGp),
     findRelated(summary, currentGp, rvLinks.length > 0, routesP),
     rvLinks.length > 0 || summary.active ? Promise.resolve(null) : namedInRvWithin(gp, NAMED_IN_RV_BUDGET_MS),
     takenUpWithin(rvLinks.at(-1)),
     routesP,
     motionDayP,
+    motionReadP,
   ])
 
   // Everything is here; what the page says out of it is
@@ -555,7 +567,28 @@ export async function getDraftDetail(
     takenUp,
     routes,
     motionBgblDate,
+    motionRead,
   })
+}
+
+/**
+ * The record of a motion that carries a draft, read with the same arguments
+ * its own page reads it with (`getVorlageDetail`): its citation as the page
+ * labels it, Parliament's address of the item, its Einlangen. Through the
+ * Gegenstand leaf cache, which the motion's page shares, and
+ * `enactmentOfItem`'s budgets; no source the motion's page does not read.
+ *
+ * Never throws: a record that cannot be read leaves `rvRecordUnread` on the
+ * enactment and no text list, and the page says so (`motionRecordOf`).
+ */
+async function readMotion(gp: string, kind: MotionRoute, inr: number, einlangen: string, currentGp: string): Promise<MotionRead> {
+  const root: ProcedureRoot = { gp, ityp: itypOfItemKind(kind), inr }
+  const content = await getGegenstand(root.gp, root.ityp, root.inr)
+    .then((d) => (d.content ?? {}) as DraftDetailContent & { einlangen?: string | null })
+    .catch(() => null)
+  const date = content?.einlangen ? content.einlangen.slice(0, 10) : einlangen.slice(0, 10)
+  const enactment = await enactmentOfItem(root, { label: rootCitation(root), url: parliamentItemUrl(root), date }, [], currentGp)
+  return { kind, enactment, content: enactment.rvRecordUnread ? null : content }
 }
 
 /** The period before `gp` that `findRelated` searches — none before the

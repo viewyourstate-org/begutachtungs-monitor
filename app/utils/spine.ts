@@ -42,7 +42,7 @@
  * the values are handed in rather than guessed or fetched here.
  */
 import { GAP_LEAD_DE, gapLabelDe } from '#shared/utils/gaps'
-import type { BgblOutcome, BundesratDecisionKind, BundesratObjection, DraftDetail, EnactmentInfo, LandChainGap, LandCode, LandConsultation, LandLaw, LandProcedureStep, LandTextStation, LawStationId, PlenaryAmendments, RecordedVote, RisConsultation, VorlageDetail } from '#shared/types'
+import type { BgblOutcome, BundesratDecisionKind, BundesratObjection, DraftDetail, EnactmentInfo, LandChainGap, LandCode, LandConsultation, LandLaw, LandProcedureStep, LandTextStation, LawStationId, MotionPath, MotionRecord, PlenaryAmendments, RecordedVote, RisConsultation, VorlageDetail } from '#shared/types'
 import { carriesDraft, routeWordDe } from '#shared/utils/motionPath'
 import { isMiterledigt, mergedDe, mergedWithCitation } from '#shared/utils/miterledigung'
 import { bgblShort, formatDateDe, formatNumberDe, fristEndedDe, spanInDays, todayIso } from '#shared/utils/format'
@@ -1542,8 +1542,22 @@ export function stations(d: DraftDetail, ctx: StationContext = {}, today: string
      * draft, while the Vorlage that carries it went on without it — its
      * stations are the linked draft's, and the Regierungsvorlage section
      * says where they stand. */
-    ...(named ? [] : laterStations(d, today)),
+    ...(named ? [] : viaMotion && d.motionRecord ? motionStations(d, viaMotion, d.motionRecord, today) : laterStations(d, today)),
   ]
+}
+
+/**
+ * The Parlament and Bundesgesetzblatt stations of a draft whose text a
+ * motion carried whole, once the motion's record is there (22.12.2026,
+ * `MotionRecord`): read from that record as the motion's own page reads
+ * it, so the rows say what „Im Parlament" and „Im Bundesgesetzblatt" below
+ * say — the motion's arrival first, then each step, the Kundmachung with
+ * its day. Without the record (an older payload) the rows keep the route's
+ * two facts (`laterStations`).
+ */
+function motionStations(d: DraftDetail, path: MotionPath, record: MotionRecord, today: string): [Station, Station] {
+  const later = laterStations({ enactment: record.enactment, textEvolution: record.textEvolution, gpEnded: d.gpEnded, active: false, motionPath: null }, today)
+  return motionEntersParliament(later, [`${routeWordDe(path)} ${path.motion.citation}`, formatDateDe(path.motion.einlangen)])
 }
 
 /**
@@ -1695,14 +1709,29 @@ function vorlageItemStations(d: VorlageDetail, ctx: VorlageStationContext, today
   // its arrival; then the house's record, a line per step (08.12.2026).
   // The station was reached the day the motion arrived, so a motion that
   // lapsed with its period is `done` there („GP beendet"), not `never`.
-  const [parlament, bgbl] = later
+  const [parlament, bgbl] = motionEntersParliament(later, kept(itemCopyDe(d).word, arrival, changes, count))
   return [
     { id: 'rv', name: 'Regierungsvorlage', state: 'never', facts: ['keine', noRv], comparison: null, trail: 'not-walked' },
+    { ...parlament, ...(own ? { arrivalComparison: own } : {}) },
+    bgbl,
+  ]
+}
+
+/**
+ * A motion's Parlament and Bundesgesetzblatt stations (16.11.2026): the
+ * motion enters at „Parlament", its arrival the station's first line, then
+ * the house's record a line per step. The station was reached the day the
+ * motion arrived, so a motion that lapsed with its period is `done` there
+ * („GP beendet"), not `never`. On the motion's own page
+ * (`vorlageItemStations`) and, since 22.12.2026, on the page of a draft the
+ * motion carries whole (`stations()`, `MotionRecord`), so both say the same.
+ */
+function motionEntersParliament([parlament, bgbl]: [Station, Station], arrival: string[]): [Station, Station] {
+  return [
     {
       ...parlament,
       state: parlament.state === 'never' || parlament.state === 'open' ? 'done' : parlament.state,
-      ...lined([kept(itemCopyDe(d).word, arrival, changes, count), ...stationLines(parlament)]),
-      ...(own ? { arrivalComparison: own } : {}),
+      ...lined([arrival, ...stationLines(parlament)]),
     },
     bgbl,
   ]

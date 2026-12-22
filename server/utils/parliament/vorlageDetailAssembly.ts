@@ -10,8 +10,8 @@ import type { BundesratMotionVariant, DraftDocument, EnactmentInfo, ProcedureIte
 import { gpHasEnded } from '../../../shared/utils/gp'
 import { itemPath, parliamentItemUrl, rootCitation } from '../../../shared/utils/procedureRoot'
 import { CLUB_NAMES } from '../../../shared/utils/clubs'
-import { mapDocuments, mapTextEvolution, readCommitteeConsultation, type RawDocumentGroup, type RawPhase } from './detailJson'
-import { groupVersionsByStation } from './draftDetailAssembly'
+import { mapDocuments, readCommitteeConsultation, type RawDocumentGroup, type RawPhase } from './detailJson'
+import { itemTextEvolution } from './draftDetailAssembly'
 import { parliamentPathname } from '../../../shared/utils/safeExternalUrl'
 import { absolutizeUrl, stripHtmlToText } from './htmlText'
 
@@ -381,10 +381,8 @@ export function assembleVorlageDetail(input: VorlageDetailInputs): VorlageDetail
     moverClubs: kind === 'initiativantrag' ? moverClubsOf(content.names, content.vote) : null,
     documents,
     // Parliament's own versions only: the list opens with the item's text,
-    // which `documents` already carries.
-    textEvolution: groupVersionsByStation(
-      mapTextEvolution(content.statements?.documents).filter((v) => v.stationId === 'ausschuss' || v.stationId === 'plenum'),
-    ),
+    // which `documents` already carries (`itemTextEvolution`).
+    textEvolution: itemTextEvolution(content),
     enactment,
     // The item's own record outranks the list: a committee consultation is a
     // Begutachtung, so „ohne Begutachtung" is never said beside it.

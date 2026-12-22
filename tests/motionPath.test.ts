@@ -9,10 +9,10 @@
  * through it.
  */
 import { describe, expect, it } from 'vitest'
-import type { MotionPath, DraftDetail, DraftSummary } from '../shared/types'
+import type { MotionPath, MotionRecord, DraftDetail, DraftSummary, EnactmentInfo } from '../shared/types'
 import { ANTRAG_PATHS } from '../shared/utils/antragPathTable'
 import { CARRIES_DRAFT_SHARE, antragPathFor, motionPagePath, motionUrl, carriesDraft, draftTookAntragRoute } from '../shared/utils/motionPath'
-import { procedureStatusDe, stationFacts, stations } from '../app/utils/spine'
+import { procedureStatusDe, stationFacts, stationLines, stations } from '../app/utils/spine'
 import { viewOfDraft } from '../app/utils/entryView'
 import { draftSummary } from './helpers/builders'
 
@@ -113,6 +113,62 @@ describe('the spine on the Antrag route', () => {
     const rows = Object.fromEntries(stations(detail({ motionPath: { ...PATH, draftShare: 0.1 } })).map((s) => [s.id, s]))
     expect(rows.rv).toMatchObject({ state: 'never', facts: ['keine – GP beendet'] })
     expect(rows.bgbl).toMatchObject({ state: 'never', facts: [] })
+  })
+})
+
+/* The motion's record on the draft's page (22.12.2026, `MotionRecord`): the
+ * rows read it as the motion's own page does, so they say what „Im
+ * Parlament" and „Im Bundesgesetzblatt" below them say. */
+describe('the spine with the motion\'s record', () => {
+  const record = (over: Partial<EnactmentInfo> = {}): MotionRecord => ({
+    kind: 'initiativantrag',
+    textEvolution: [],
+    enactment: {
+      rvCitation: '1065/A',
+      rvUrl: 'https://www.parlament.gv.at/gegenstand/XXVII/A/1065',
+      rvTextUrl: null,
+      rvDate: '2020-11-20',
+      furtherRv: [],
+      bgblNumber: 'Bundesgesetzblatt I Nr. 19/2021',
+      bgblRisUrl: null,
+      bgblDate: '2021-01-08',
+      amendedIn: [],
+      committeeReport: null,
+      plenaryAmendments: null,
+      houseStatus: '5',
+      houseStatusText: null,
+      decidedAt: '2020-12-10',
+      vote: null,
+      filingOpen: false,
+      rvGpEnded: true,
+      notPromulgated: null,
+      successor: null,
+      ...over,
+    },
+  })
+  const rows = (over: Partial<DraftDetail>) => Object.fromEntries(stations(detail(over)).map((s) => [s.id, s]))
+
+  it('opens „Parlament" with the motion\'s arrival, then the house\'s steps from its record', () => {
+    const r = rows({ motionRecord: record() })
+    expect(r.rv).toMatchObject({ state: 'never', facts: ['keine – als Initiativantrag eingebracht'] })
+    expect(r.parlament).toMatchObject({ state: 'done' })
+    expect(stationLines(r.parlament!)[0]).toEqual(['Initiativantrag 1065/A', '20.11.2020'])
+    expect(stationLines(r.parlament!).slice(1).flat().join(' ')).toMatch(/^im Nationalrat unverändert beschlossen am 10\.12\.2020/)
+    expect(r.bgbl).toMatchObject({ state: 'done', facts: ['BGBl. I Nr. 19/2021', '08.01.2021'] })
+  })
+
+  it('links the comparison where Parliament changed the motion\'s text', () => {
+    const changed = record({ amendedIn: ['ausschuss'] })
+    changed.textEvolution = [{ title: 'Geändert im Ausschuss', formats: [{ type: 'html', url: 'https://www.parlament.gv.at/a.html' }] }]
+    expect(rows({ motionRecord: changed }).parlament?.comparison).toMatchObject({ id: 'parlament' })
+    expect(rows({ motionRecord: record() }).parlament?.comparison).toBeNull()
+  })
+
+  it('keeps the route\'s two facts without the record, and moves nothing on a partial match', () => {
+    expect(stationLines(rows({ motionRecord: null }).parlament!)).toEqual([['Initiativantrag 1065/A', '20.11.2020']])
+    const partial = rows({ motionPath: { ...PATH, draftShare: 0.1 }, motionRecord: record() })
+    expect(partial.parlament).toMatchObject({ state: 'never' })
+    expect(partial.bgbl).toMatchObject({ state: 'never', facts: [] })
   })
 })
 
