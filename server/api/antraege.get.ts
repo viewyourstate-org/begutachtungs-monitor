@@ -13,11 +13,6 @@
  * `?gp=` accepts `aktuell` (the default), `vorperiode` or a period code.
  */
 import type { AntraegeResponse } from '#shared/types'
-import { gpFromParam, readGpQuery, requirePlausibleGp } from '../utils/http/params'
-import { getAntraege } from '../utils/parliament/antraegeService'
+import { antraegeAnswer } from '../utils/lists/periodAnswers'
 
-export default defineEventHandler(async (event): Promise<AntraegeResponse> => {
-  const currentGp = await getCurrentGp()
-  const gp = requirePlausibleGp(gpFromParam(readGpQuery(event), currentGp), currentGp)
-  return getAntraege(gp)
-})
+export default defineEventHandler((event): Promise<AntraegeResponse> => antraegeAnswer(getQuery(event)))

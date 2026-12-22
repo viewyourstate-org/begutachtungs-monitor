@@ -116,7 +116,18 @@ export function readLandtagQuery(
   event: H3Event,
   calendars: LandPeriodCalendars = LAND_PERIODS,
 ): { land: LandCode; id: number; value: string; window: DateWindow } | null {
-  const query = getQuery(event)
+  return landtagQueryOf(getQuery(event), calendars)
+}
+
+/**
+ * `readLandtagQuery` on a query already read (22.12.2026): the same checks
+ * and the same 400 and 404, for a caller that holds the query the page sends
+ * rather than a request (the filtered feed, `server/utils/lists/listData.ts`).
+ */
+export function landtagQueryOf(
+  query: Record<string, unknown>,
+  calendars: LandPeriodCalendars = LAND_PERIODS,
+): { land: LandCode; id: number; value: string; window: DateWindow } | null {
   const raw = firstQueryValue(query.landtag)
   if (raw === undefined || raw === '') return null
   if (firstQueryValue(query.gp)) {
@@ -240,7 +251,12 @@ export function readGpParam(
  * means the running period.
  */
 export function readGpQuery(event: H3Event): string | null | typeof PREVIOUS_PERIOD {
-  return parseGpWord(firstQueryValue(getQuery(event).gp) ?? 'aktuell')
+  return gpWordOf(getQuery(event))
+}
+
+/** `readGpQuery` on a query already read (22.12.2026), for the filtered feed. */
+export function gpWordOf(query: Record<string, unknown>): string | null | typeof PREVIOUS_PERIOD {
+  return parseGpWord(firstQueryValue(query.gp) ?? 'aktuell')
 }
 
 /** `aktuell` → null, `vorperiode` → `PREVIOUS_PERIOD`, a period code as itself — else 400. */
@@ -320,8 +336,16 @@ export interface ListQuery {
  * does the kind of instrument vary.
  */
 export function readListQuery(event: H3Event): ListQuery {
-  const query = getQuery(event)
+  return listQueryOf(getQuery(event))
+}
 
+/**
+ * `readListQuery` on a query already read (22.12.2026): the same
+ * vocabulary and the same 400s, for a caller that holds the query the page
+ * sends rather than a request (the filtered feed,
+ * `server/utils/lists/listData.ts`), so both read one query alike.
+ */
+export function listQueryOf(query: Record<string, unknown>): ListQuery {
   const gp = firstQueryValue(query.gp)?.toUpperCase()
   if (gp !== undefined && !GP_RE.test(gp)) {
     throw createError({ statusCode: 400, statusMessage: INVALID_GP })

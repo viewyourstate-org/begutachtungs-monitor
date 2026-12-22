@@ -36,7 +36,7 @@ import type { DashboardSecondRound, OpenVorlage } from '#shared/types'
 import { budgetExemptReason } from '#shared/utils/budgetExempt'
 import { stationFor } from '#shared/utils/draftStations'
 import { isFilingOpen, readCommitteeConsultation } from './detailJson'
-import { getDraftsForGp, getGegenstand, getItemsForGp } from './drafts'
+import { getCurrentGp, getDraftsForGp, getGegenstand, getItemsForGp } from './drafts'
 import { findPrecedingDraft } from './precedingDraft'
 import { bundesratVariantOf, committeeOfDescription } from './vorlageDetailAssembly'
 import { getStatementsForRv } from './statements'
@@ -209,4 +209,13 @@ export async function getOpenVorlagen(gp: string): Promise<DashboardSecondRound>
     .sort((a, b) => b.date.localeCompare(a.date) || b.citation.localeCompare(a.citation))
 
   return { gp, items, unread }
+}
+
+/**
+ * The answer of `/api/dashboard/zweite-runde` (22.12.2026): the running
+ * period's open items, for the handler and the filtered feed
+ * (`lists/answers.ts`) alike.
+ */
+export async function vorlagenAnswer(): Promise<DashboardSecondRound> {
+  return getOpenVorlagen(await getCurrentGp())
 }

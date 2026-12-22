@@ -8,11 +8,6 @@
  * `?gp=` accepts `aktuell` (the default), `vorperiode` or a period code.
  */
 import type { StaatsvertraegeResponse } from '#shared/types'
-import { gpFromParam, readGpQuery, requirePlausibleGp } from '../utils/http/params'
-import { getStaatsvertraege } from '../utils/parliament/staatsvertraegeService'
+import { treatiesAnswer } from '../utils/lists/periodAnswers'
 
-export default defineEventHandler(async (event): Promise<StaatsvertraegeResponse> => {
-  const currentGp = await getCurrentGp()
-  const gp = requirePlausibleGp(gpFromParam(readGpQuery(event), currentGp), currentGp)
-  return getStaatsvertraege(gp)
-})
+export default defineEventHandler((event): Promise<StaatsvertraegeResponse> => treatiesAnswer(getQuery(event)))

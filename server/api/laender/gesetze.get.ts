@@ -12,16 +12,6 @@
  * carries `landtag` and an empty `gp`.
  */
 import type { LandLawsResponse } from '#shared/types'
-import { gpWindow } from '#shared/utils/gp'
-import { firstQueryValue } from '#shared/utils/queryParams'
-import { readLandLaws } from '../../utils/laender/landLawsService'
-import { readLandtagQuery, requirePlausibleGp } from '../../utils/http/params'
-import { getCurrentGp } from '../../utils/parliament/drafts'
+import { landLawsAnswer } from '../../utils/lists/landAnswers'
 
-export default defineEventHandler(async (event): Promise<LandLawsResponse> => {
-  const landtag = readLandtagQuery(event)
-  if (landtag) return { ...(await readLandLaws('', landtag.window)), landtag: landtag.value }
-  const currentGp = await getCurrentGp()
-  const gp = requirePlausibleGp(firstQueryValue(getQuery(event).gp) || currentGp, currentGp)
-  return readLandLaws(gp, gpWindow(gp))
-})
+export default defineEventHandler((event): Promise<LandLawsResponse> => landLawsAnswer(getQuery(event)))

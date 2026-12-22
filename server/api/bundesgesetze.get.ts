@@ -15,11 +15,6 @@
  * `?gp=` accepts `aktuell` (the default), `vorperiode` or a period code.
  */
 import type { FederalLawsOfPeriod } from '#shared/types'
-import { gpFromParam, readGpQuery, requirePlausibleGp } from '../utils/http/params'
-import { getFederalLaws } from '../utils/ris/skippedLawsService'
+import { bundLawsAnswer } from '../utils/lists/periodAnswers'
 
-export default defineEventHandler(async (event): Promise<FederalLawsOfPeriod> => {
-  const currentGp = await getCurrentGp()
-  const gp = requirePlausibleGp(gpFromParam(readGpQuery(event), currentGp), currentGp)
-  return getFederalLaws(gp)
-})
+export default defineEventHandler((event): Promise<FederalLawsOfPeriod> => bundLawsAnswer(getQuery(event)))
