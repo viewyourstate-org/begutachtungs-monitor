@@ -21,7 +21,7 @@
  * `HERKUNFT_MINDESTENS` visits, now summed over the longer window; kept
  * at five on purpose, to be raised once a private page shows up.
  */
-import type { ZugriffeAbo, ZugriffeFilter, ZugriffePayload } from '#shared/types'
+import type { DraftStation, ZugriffeAbo, ZugriffeFilter, ZugriffePayload } from '#shared/types'
 import { ANLIEGEN_SECTION_DE } from '#shared/utils/anliegen'
 import { gapDe } from '#shared/utils/gaps'
 import { LAND_NAME } from '#shared/utils/laender'
@@ -29,9 +29,8 @@ import { listFeedListeOf, listFeedNameDe } from '#shared/utils/draftList/listFee
 import { DATEN_BACK_DE, DATEN_TITLE_DE } from '#shared/utils/daten'
 import { AFTER_MOVING_DE } from '#shared/utils/draftList/afterMoving'
 import { FACETS_DE } from '#shared/utils/draftList/filters'
-import { MOVER_FILTER_DE } from '#shared/utils/draftList/movers'
 import { TOPIC_DE } from '#shared/utils/draftList/topics'
-import { DRAFT_STATION_LABEL } from '#shared/utils/draftStations'
+import { DRAFT_STATION_LABEL, draftStationLabel } from '#shared/utils/draftStations'
 import { formatDateDe, formatDateTimeDe, formatDateWeekdayDe, formatNumberDe } from '#shared/utils/format'
 import { BUND_PATH, EU_PATH, EU_VORHABEN_PATH, LAENDER_PATH, WEGE_PATH } from '#shared/utils/levelPaths'
 import { PAGE_NAME_DE } from '#shared/utils/pageNames'
@@ -112,7 +111,7 @@ function filterName(row: ZugriffeFilter): string {
   const name = ((): string | undefined => {
     switch (param) {
       case 'status': return wert === 'open' ? 'Stellungnahme möglich' : wert === 'closed' ? 'Stellungnahme nicht möglich' : undefined
-      case 'station': return of(DRAFT_STATION_LABEL, wert) && `Station: ${of(DRAFT_STATION_LABEL, wert)}`
+      case 'station': return of(DRAFT_STATION_LABEL, wert) && `Station: ${draftStationLabel(wert as DraftStation, art)}`
       case 'norm': return of(FACETS_DE.norm.options, wert) && `${FACETS_DE.norm.label}: ${of(FACETS_DE.norm.options, wert)}`
       case 'begutachtung': return wert ? of(FACETS_DE.begutachtung.options, wert) : undefined
       case 'wer': return of(FACETS_DE.weg.options[art], wert) && `${FACETS_DE.weg.label}: ${of(FACETS_DE.weg.options[art], wert)}`
@@ -120,7 +119,8 @@ function filterName(row: ZugriffeFilter): string {
       case 'eu': return wert === 'umsetzung' ? 'Setzt EU-Recht um' : undefined
       case 'thema': return wert === 'ohne' ? TOPIC_DE.none : wert === 'andere' ? 'unbekanntes Thema' : `Thema: ${wert}`
       case 'ministry': return wert === 'andere' ? 'unbekanntes Ministerium' : `Ministerium: ${row.ministerium ?? wert}`
-      case 'eingebracht': return `${MOVER_FILTER_DE.label} gewählt`
+      // Which Klubs is stored, never shown: a row per set would be a figure per Klub (`framing.md`).
+      case 'eingebracht': return `${FACETS_DE.weg.label}: bestimmte Klubs`
       case 'gp': return `Zeitraum: GP ${wert}`
       case 'landtag': {
         const parts = landtagParts(wert)

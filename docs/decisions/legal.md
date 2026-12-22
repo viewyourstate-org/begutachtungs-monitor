@@ -337,8 +337,8 @@ an entry holds, and the other areas: `docs/decisions.md`.
   only where the list's answers name it, else `andere`; a period the
   calendars hold; a span of the reader's own only as `zeitraum=eigen`;
   the search term only as `q=gesetzt`, never its words. The Klub sets are
-  stored per set and shown on `/zugriffe` only as one row, „Klubs
-  gewählt": a row per set would be a figure per Klub without an official
+  stored per set and shown on `/zugriffe` only as one row, „Eingebracht
+  von: bestimmte Klubs": a row per set would be a figure per Klub without an official
   yardstick (`framing.md`). `/zugriffe` says the figures are fetches, not
   people, and `/datenschutz#zaehlung` says what is kept. Rejected: counting
   the combinations, and keeping the search term's words.
