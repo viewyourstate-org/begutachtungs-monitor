@@ -42,4 +42,8 @@ export const SUBSCRIBE_DE = {
   /** The two feeds of Parliament's open items, by what an item is (`VORLAGEN_FEED_PARTS`). */
   regierungsvorlagen: 'Regierungsvorlagen',
   antraege: 'Anträge der Ausschüsse und im Bundesrat',
+  /** Under a filtered list's count line: its feed, filters and all (`listFeedOfferOf`). */
+  listFeed: 'Diese Auswahl als RSS-Feed abonnieren',
+  /** In its place where the list's span has ended: nothing new would arrive. */
+  listFeedClosed: 'Für einen abgeschlossenen Zeitraum gibt es keinen Feed – es kommt nichts Neues hinzu.',
 } as const

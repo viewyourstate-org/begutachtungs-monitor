@@ -21,3 +21,13 @@ export function feedUrlsOf(siteUrl: string, source: SourceCode, ministry?: strin
   const feedUrl = `/feed.xml${query}`
   return { icsUrl, webcalUrl, googleCalUrl, icsDisplayUrl, feedUrl }
 }
+
+/**
+ * The feed of a list as it stands (`listFeedOfferOf`): `/feed.xml` with the
+ * list and its filters, a repeated parameter (`thema`, `wer`) repeated. The
+ * same relative address as a source's feed above.
+ */
+export function listFeedUrlOf(query: Record<string, string | string[]>): string {
+  const pairs = Object.entries(query).flatMap(([key, value]) => (Array.isArray(value) ? value : [value]).map((v) => `${encodeURIComponent(key)}=${encodeURIComponent(v)}`))
+  return `/feed.xml?${pairs.join('&')}`
+}

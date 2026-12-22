@@ -91,6 +91,8 @@ export interface DraftFilters {
   /** „Gesetzestext seit der Einbringung" (`?nachher=`, 18.12.2026): filtered on the page, never sent (`coherentAfterMoving`). */
   nachher: Ref<AfterMovingFilter>
   query: ComputedRef<ReturnType<typeof draftApiQuery>>
+  /** The filters as the address carries them, the settled search term among them: what the list's feed takes (`listFeedOfferOf`). */
+  values: ComputedRef<DraftFilterValues>
   /**
    * The URL query of the filters as they stand, with `patch` applied — what
    * the page's own write-back puts in the address, so a link built with it
@@ -232,6 +234,8 @@ export function useDraftFilters(sources: {
    * address names them (10.12.2026), so an old link's `?quellen=` is not
    * written back; it is read where the old address is sent on
    * (`listPathOfSources`). */
+  const values = computed(current)
+
   function urlQueryWith(patch: Partial<DraftFilterValues>): LocationQueryRaw {
     return draftUrlQuery({ ...current(), ...patch })
   }
@@ -345,6 +349,7 @@ export function useDraftFilters(sources: {
     eingebracht,
     nachher,
     query,
+    values,
     urlQueryWith,
     onNavigate: (handler) => {
       navigateHandlers.push(handler)

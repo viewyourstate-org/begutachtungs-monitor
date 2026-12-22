@@ -18,20 +18,31 @@
  * `ministry` adds that Ministerium's own calendar and feed in a second line
  * under the Bund's: the filter is the moment somebody decides „dieses
  * Ministerium verfolge ich".
+ *
+ * `feed` adds the list's own feed as it stands (22.12.2026,
+ * `listFeedOfferOf`): with filters set, a last line with one link that
+ * carries them, or, where the list's span has ended, the sentence that
+ * there is none. Here and not under the count line: subscribing belongs to
+ * the page's head (02.10.2026, `DraftListView`), outside every live
+ * region. The link's text says the whole of it, so it stands without its
+ * line's label.
  */
 import type { SourceCode } from '#shared/utils/laender'
-import { feedUrlsOf } from '~/composables/useFeedUrls'
+import type { ListFeedOffer } from '#shared/utils/draftList/feedOffer'
+import { feedUrlsOf, listFeedUrlOf } from '~/composables/useFeedUrls'
 import { SUBSCRIBE_DE, SUBSCRIBE_PATH, subscribeAnchorOf, subscribeLineLabelDe } from '~/utils/subscribe'
 
 const props = defineProps<{
   source?: SourceCode
   ministry?: string
+  feed?: ListFeedOffer
 }>()
 
 const { siteUrl } = useRuntimeConfig().public
 const urls = computed(() => (props.source ? feedUrlsOf(siteUrl, props.source) : null))
 /* The chosen ministry's own calendar and feed (11.12.2026; before, its feed alone). */
 const ministryUrls = computed(() => (props.source === 'bund' && props.ministry ? feedUrlsOf(siteUrl, 'bund', props.ministry) : null))
+const selectionFeedUrl = computed(() => (props.feed?.kind === 'link' ? listFeedUrlOf(props.feed.query) : null))
 </script>
 
 <template>
@@ -88,5 +99,14 @@ const ministryUrls = computed(() => (props.source === 'bund' && props.ministry ?
       <UIcon name="i-lucide-calendar-plus" class="size-4 shrink-0" aria-hidden="true" />
       {{ SUBSCRIBE_DE.link }}
     </NuxtLink>
+    <!-- The selection's feed, last and indented like the ministry's line
+         (under either form: a Land's line or the link to the page). -->
+    <p v-if="selectionFeedUrl" class="flex flex-wrap items-center pl-6 text-sm">
+      <ExternalLink :href="selectionFeedUrl" class="inline-flex min-h-target items-center link-inline">{{ SUBSCRIBE_DE.listFeed }}</ExternalLink>
+    </p>
+    <!-- No link where nothing new can arrive, and no silence either. -->
+    <p v-else-if="feed?.kind === 'closed'" class="pl-6 text-sm text-ink-muted">
+      {{ SUBSCRIBE_DE.listFeedClosed }}
+    </p>
   </div>
 </template>

@@ -357,7 +357,19 @@ filters and spans, the homepage and the site search. What an entry holds, and th
   the chosen one), and „Andere Quellen und Erklärung" to the source's
   anchor; the home page and
   `/laender/alle`, which show several sources, carry one blue link to the
-  page. Rejected: the fold of all eleven sources on every page (until
+  page. With filters set, the head carries one more line under them
+  (22.12.2026, `listFeedOfferOf`, `SubscribeLinks`' `feed`): „Diese
+  Auswahl als RSS-Feed abonnieren", the list's feed with its filters
+  (`/feed.xml?liste=`), indented like the ministry's line; only while the
+  list's span runs to today (no period chosen, the running one, or a span
+  of the reader's own without an end before today), since a closed span
+  gains nothing new. Where it has ended, one plain sentence in its place,
+  no gap's lead word: „Für einen abgeschlossenen Zeitraum gibt es keinen
+  Feed – es kommt nichts Neues hinzu." No filter, no line: the source's
+  own RSS is that list's feed; the order alone is no filter. In the head,
+  not under the count line, where subscribing stood until 02.10.2026
+  (`DraftListView`). `/suche` offers none; `/abonnieren` says it in
+  „Eine Auswahl als Feed". Rejected: the fold of all eleven sources on every page (until
   11.12.2026). Its summary was black text behind a chevron and read as
   „Weiterlesen", not as something to do, and it opened onto 33 links with
   the page's own source sorted first.

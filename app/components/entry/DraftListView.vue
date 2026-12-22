@@ -34,6 +34,7 @@ import { fullTextComplete } from '~/utils/fullTextHits'
 import { MAX_LIST_QUERY_CHARS } from '#shared/utils/queryParams'
 import { gapLabelDe } from '#shared/utils/gaps'
 import { DRAFT_LIST_DE } from '~/utils/draftListCopy'
+import { type ListFeedOffer, listFeedOfferOf } from '#shared/utils/draftList/feedOffer'
 import { topicChipsFor } from '~/utils/topics'
 import type { ListBoxStatus } from '~/utils/listState'
 import MethodEntwurfsliste from '~/components/method/MethodEntwurfsliste.vue'
@@ -57,7 +58,10 @@ import MethodEntwurfsliste from '~/components/method/MethodEntwurfsliste.vue'
  * which gets the list's `ministry`: choosing a Ministerium is the moment
  * somebody decides to follow it, and its feed joins the subscribe links.
  * And `carried`: the Länder's lists draw the choice „Land" there, whose
- * links keep the reader's filters but not the span.
+ * links keep the reader's filters but not the span. And `feed`, the list's
+ * feed as it stands (`listFeedOfferOf`, 22.12.2026): with filters set, the
+ * subscribe links offer that selection's feed, or say that a closed span
+ * has none.
  *
  * Every Begutachtung of a period, in ONE list — Ministerialentwürfe and the
  * Begutachtungen Parliament has no Gegenstand for.
@@ -85,9 +89,10 @@ defineSlots<{
    * The page's head: title, lede, subscribe links — with the list's
    * Ministerium for its feed, and `carried`, the list's filters without its
    * span (`SPAN_CLEARED`): the query a link to the same list over other
-   * sources carries (the choice „Land", `LandChoice`).
+   * sources carries (the choice „Land", `LandChoice`). And `feed`, what the
+   * subscribe links offer for the list as it stands (`listFeedOfferOf`).
    */
-  head?: (props: { ministry: string; carried: LocationQueryRaw }) => unknown
+  head?: (props: { ministry: string; carried: LocationQueryRaw; feed: ListFeedOffer }) => unknown
 }>()
 
 /**
@@ -445,6 +450,12 @@ const {
 } = list
 await list.ready
 
+/* The list's own feed with its filters (22.12.2026), for the subscribe
+ * links in the head: the running period is the one the server named first
+ * (`availableGps`), never one written here. */
+const feed = computed(() =>
+  listFeedOfferOf(filters.values.value, { bund: props.bund, laender: props.laender, currentGp: availableGps.value[0] }, todayIso()))
+
 /* While the RIS half is still on its way, a Ressort only it knows would
  * stand as a blank select (12.11.2026): the chosen one stands as its code
  * meanwhile — the period menu's rule (`gpOptions`). */
@@ -732,7 +743,7 @@ const leadColumn = computed(() =>
          follows the Ressort filter — choosing one is the moment somebody
          decides „dieses Ressort verfolge ich" — and stays outside every live
          region, so a screen reader does not read it out on each keystroke. -->
-    <slot name="head" :ministry="ministry" :carried="carried" />
+    <slot name="head" :ministry="ministry" :carried="carried" :feed="feed" />
 
     <!-- NO FetchGate around the list since 23.10.2026: the box, its controls
          and its column header stand while the rows load, and the loading and

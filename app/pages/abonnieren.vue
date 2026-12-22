@@ -24,12 +24,14 @@
  * stands: it touches no other endpoint.
  *
  * Each row carries its anchor (`subscribeAnchorOf`), so the line on a list
- * leads to its own source. What is counted when a calendar or reader
+ * leads to its own source. After the sources, a paragraph on the feed of a
+ * filtered list (22.12.2026): its link stands on the list itself, so
+ * nothing here to click but the lists. What is counted when a calendar or reader
  * fetches an address stands on `/datenschutz#feeds`, not here.
  */
 import { LAND_CODES, SOURCE_NAME, type SourceCode } from '#shared/utils/laender'
 import { gapDe } from '#shared/utils/gaps'
-import { BUND_DRAFTS_PATH } from '#shared/utils/levelPaths'
+import { BUND_DRAFTS_PATH, LAENDER_DRAFTS_PATH } from '#shared/utils/levelPaths'
 import { PAGE_NAME_DE } from '#shared/utils/pageNames'
 import type { SubscribeMinistry } from '#shared/utils/subscribeMinistries'
 import { feedUrlsOf } from '~/composables/useFeedUrls'
@@ -162,6 +164,26 @@ const MINISTRY_GAP = gapDe(
           {{ row.name }}
         </SubscribeRow>
       </ul>
+    </section>
+
+    <!-- A filtered list's feed (22.12.2026): its link stands on the list
+         (`SubscribeLinks`, `listFeedOfferOf`), so this says where and when. -->
+    <section id="auswahl" aria-labelledby="abo-auswahl" class="mt-8 scroll-mt-24">
+      <h2 id="abo-auswahl" class="card-heading">
+        Eine Auswahl als Feed
+      </h2>
+      <p class="mt-1 text-sm text-ink-secondary">
+        Jede Liste der Entwürfe lässt sich auch so abonnieren, wie sie
+        gefiltert ist, etwa nur ein Thema auf der
+        <NuxtLink :to="BUND_DRAFTS_PATH" class="link-inline">Liste der Entwürfe des Bundes</NuxtLink>
+        oder nur Verordnungen auf der
+        <NuxtLink :to="LAENDER_DRAFTS_PATH" class="link-inline">Liste der Entwürfe der Länder</NuxtLink>.
+        Sind Filter gesetzt, steht oben auf der Liste „{{ SUBSCRIBE_DE.listFeed }}“.
+        Das gibt es nur für eine Liste, die bis heute reicht: In einem
+        abgeschlossenen Zeitraum kommt nichts Neues hinzu. Die Sortierung
+        der Liste gilt im Feed nicht. Er zeigt die 50 neuesten Einträge, den
+        neuesten zuerst; ein Entwurf mit laufender Frist fällt dabei nie heraus.
+      </p>
     </section>
 
     <ProseSection id="wie" heading="Was die Links tun">

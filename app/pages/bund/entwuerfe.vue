@@ -44,7 +44,7 @@ const NO_LAENDER: readonly LandCode[] = []
 <template>
   <div class="mx-auto w-full max-w-4xl">
     <DraftListView :bund="true" :laender="NO_LAENDER">
-      <template #head="{ ministry }">
+      <template #head="{ ministry, feed }">
         <!-- Back to the level's page (10.12.2026), which names the Bund's other pages. -->
         <BackLink :to="BACK.to" :label="BACK.label" />
         <header>
@@ -55,7 +55,7 @@ const NO_LAENDER: readonly LandCode[] = []
             {{ BUND_LIST_DE.lede }}
           </p>
           <div class="mt-2">
-            <SubscribeLinks source="bund" :ministry="ministry" />
+            <SubscribeLinks source="bund" :ministry="ministry" :feed="feed" />
           </div>
         </header>
       </template>

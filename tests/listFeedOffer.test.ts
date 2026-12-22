@@ -1,0 +1,86 @@
+/**
+ * What a list of drafts offers to follow it as it stands (`listFeedOfferOf`,
+ * 22.12.2026): nothing while no filter is set, the filtered feed while its
+ * span runs to today, a sentence instead where the span has ended.
+ */
+import { describe, expect, it } from 'vitest'
+import { draftFiltersFromQuery } from '../shared/utils/draftList/filters'
+import { feedListeOf, listFeedOfferOf } from '../shared/utils/draftList/feedOffer'
+import { GP_STARTS, intToRoman, romanToInt } from '../shared/utils/gp'
+import { LAND_CODES } from '../shared/utils/laender'
+import { landPeriodsOf, landtagValue } from '../shared/utils/periodCalendar'
+import { listFeedUrlOf } from '../app/composables/useFeedUrls'
+
+const TODAY = '2026-12-22'
+const BUND = { bund: true, laender: [] }
+const SBG = { bund: false, laender: ['sbg' as const] }
+const ALLE = { bund: false, laender: LAND_CODES }
+
+/* The calendar's own periods, never one written here. */
+const gps = Object.keys(GP_STARTS).sort((a, b) => romanToInt(a)! - romanToInt(b)!)
+const RUNNING_GP = gps.at(-1)!
+const OLD_GP = gps.at(-2)!
+const [runningSbg, oldSbg] = landPeriodsOf('sbg')
+
+const offer = (query: Record<string, unknown>, sources: Parameters<typeof listFeedOfferOf>[1] = BUND) =>
+  listFeedOfferOf(draftFiltersFromQuery(query), sources, TODAY)
+
+describe('listFeedOfferOf', () => {
+  it('offers nothing while no filter is set: the source line is that feed already', () => {
+    expect(offer({})).toEqual({ kind: 'none' })
+    expect(offer({}, SBG)).toEqual({ kind: 'none' })
+    expect(offer({}, ALLE)).toEqual({ kind: 'none' })
+  })
+
+  it('takes the order for no filter', () => {
+    expect(offer({ sort: 'stellungnahmen', reverse: '1' })).toEqual({ kind: 'none' })
+  })
+
+  it('carries the filters and the list, without the order', () => {
+    expect(offer({ thema: 'Bildung', status: 'open', sort: 'stellungnahmen' })).toEqual({
+      kind: 'link',
+      query: { liste: 'bund', status: 'open', thema: 'Bildung' },
+    })
+    expect(offer({ begutachtung: 'ohne' }, SBG)).toEqual({ kind: 'link', query: { liste: 'sbg', begutachtung: 'ohne' } })
+    expect(offer({ status: 'open' }, ALLE)).toEqual({ kind: 'link', query: { liste: 'laender', status: 'open' } })
+  })
+
+  it('offers the running Bund period, and a sentence for one that has ended', () => {
+    expect(offer({ gp: RUNNING_GP, thema: 'Bildung' }).kind).toBe('link')
+    expect(offer({ gp: OLD_GP, thema: 'Bildung' })).toEqual({ kind: 'closed' })
+    expect(offer({ gp: OLD_GP })).toEqual({ kind: 'closed' })
+  })
+
+  it('reads the running period from the list when the server names a newer one than the calendar', () => {
+    const newer = intToRoman(romanToInt(RUNNING_GP)! + 1)
+    const filters = draftFiltersFromQuery({ gp: RUNNING_GP, status: 'open' })
+    expect(listFeedOfferOf(filters, { ...BUND, currentGp: newer }, TODAY)).toEqual({ kind: 'closed' })
+    expect(listFeedOfferOf(filters, { ...BUND, currentGp: RUNNING_GP }, TODAY).kind).toBe('link')
+  })
+
+  it('offers a Land\'s running Landtag period, not an older one', () => {
+    expect(offer({ landtag: landtagValue('sbg', runningSbg!.id), status: 'open' }, SBG).kind).toBe('link')
+    expect(offer({ landtag: landtagValue('sbg', oldSbg!.id), status: 'open' }, SBG)).toEqual({ kind: 'closed' })
+  })
+
+  it('offers a span of the reader\'s own that runs to today, not one that ended', () => {
+    expect(offer({ von: '2026-11-02' }).kind).toBe('link')
+    expect(offer({ von: '2026-11-02', bis: TODAY }).kind).toBe('link')
+    expect(offer({ von: '2026-11-02', bis: '2026-11-30' })).toEqual({ kind: 'closed' })
+  })
+})
+
+describe('feedListeOf', () => {
+  it('names the Bund, one Land, or every Land', () => {
+    expect(feedListeOf(BUND)).toBe('bund')
+    expect(feedListeOf(SBG)).toBe('sbg')
+    expect(feedListeOf(ALLE)).toBe('laender')
+  })
+})
+
+describe('listFeedUrlOf', () => {
+  it('repeats a parameter with several values and encodes each', () => {
+    expect(listFeedUrlOf({ liste: 'bund', thema: ['Bildung', 'Arbeit & Soziales'], status: 'open' }))
+      .toBe('/feed.xml?liste=bund&thema=Bildung&thema=Arbeit%20%26%20Soziales&status=open')
+  })
+})

@@ -33,7 +33,7 @@ const lede = computed(() => (props.land ? landListLedeDe(props.land) : LAENDER_L
 <template>
   <div class="mx-auto w-full max-w-4xl">
     <DraftListView :bund="false" :laender="laender">
-      <template #head="{ carried }">
+      <template #head="{ carried, feed }">
         <BackLink :to="BACK.to" :label="BACK.label" />
         <header>
           <h1 class="page-title">
@@ -44,7 +44,7 @@ const lede = computed(() => (props.land ? landListLedeDe(props.land) : LAENDER_L
           </p>
           <div class="mt-2">
             <!-- A Land's list: its own calendar and feed; every Land's: the way to `/abonnieren`. -->
-            <SubscribeLinks :source="land ?? undefined" />
+            <SubscribeLinks :source="land ?? undefined" :feed="feed" />
           </div>
         </header>
         <LandChoice :current="land" :carried="carried" class="mt-6" />
