@@ -12,11 +12,14 @@
  * `customSpanOf`), the kinds only a value ticked (`kindsOnlyImplied`), the
  * wish „Stellungnahme möglich" (`applyWish`), the Bund's controls on a list
  * of the Länder (`dropBundOnly`), and what the list writes back (`coherent`),
- * applied until nothing is left.
+ * applied until nothing is left. The list's gap sentences likewise
+ * (`listNotesOf`): the feed says the words, lead words and places the page
+ * shows (the oracle's `gaps`).
  */
 import { readFileSync } from 'node:fs'
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest'
 import type { LandCode } from '../shared/types'
+import { splitGap } from '../shared/utils/gaps'
 import { LAND_CODES } from '../shared/utils/laender'
 import { coherentSpan, customSpanOf, periodViewFor } from '../shared/utils/periodCalendar'
 import { type DraftFilterValues, draftFiltersFromQuery, kindsOnlyImplied } from '../shared/utils/draftList/filters'
@@ -24,6 +27,7 @@ import type { RouteFilter } from '../shared/utils/draftList/view'
 import { applyWish, dropBundOnly } from '../shared/utils/draftList/pageFilters'
 import { type ListRequestSet, listRequestsOf } from '../shared/utils/draftList/requests'
 import { type ListAnswer, type ListRowsData, listRowsOf } from '../shared/utils/draftList/rows'
+import { listNotesOf } from '../shared/utils/draftList/listNotes'
 import { answerOf, type DataState } from './helpers/draftListFixtures'
 
 /** „Today" of the oracle: the span's open end reads it as the address is read. */
@@ -89,7 +93,7 @@ function feedRows(list: string, data: DataState, query: Record<string, string | 
       return [name, a.kind === 'data' ? { state: 'ok', value: structuredClone(a.data) } : a.kind === 'error' ? { state: 'failed' } : { state: 'loading' }]
     })) as unknown as ListRowsData
     const result = listRowsOf(filters, sources, answers)
-    if (!Object.keys(result.coherent).length) return { result, filters: f }
+    if (!Object.keys(result.coherent).length) return { result, notes: listNotesOf(result, filters, sources, answers), filters: f }
     f = { ...f, ...result.coherent }
   }
   throw new Error('the filters did not settle within 10 rounds')
@@ -111,6 +115,30 @@ describe('listRowsOf — the feed\'s path gives the page\'s rows', () => {
     const { result } = feedRows(list, data, query)
     expect(result.rows.map(rowIdOf)).toEqual(frozen[id]!.rows)
     expect(result.visibleKinds).toEqual(frozen[id]!.said.visibleKinds ?? { drafts: 0, motions: 0, vorlagen: 0, treaties: 0, laws: 0 })
+  })
+})
+
+describe('listNotesOf — the feed\'s path says the page\'s gap sentences', () => {
+  beforeAll(() => {
+    vi.useFakeTimers({ toFake: ['Date'] })
+    vi.setSystemTime(NOW)
+  })
+  afterAll(() => vi.useRealTimers())
+
+  /* Every sentence, its lead word, its parts and its place, in the page's
+   * order: what `useDraftList` exposes as `gaps` and the oracle froze. */
+  it.each(Object.keys(frozen).map((id) => [id]))('%s', (id) => {
+    const { list, data, query } = caseOf(id)
+    const { notes } = feedRows(list, data, query)
+    expect(JSON.parse(JSON.stringify(notes.gaps))).toEqual(frozen[id]!.said.gaps ?? [])
+  })
+
+  it('opens every sentence the page sets with a lead word with that word', () => {
+    const all = Object.keys(frozen).flatMap((id) => {
+      const { list, data, query } = caseOf(id)
+      return feedRows(list, data, query).notes.gaps
+    })
+    for (const g of all) if (g.kind) expect(splitGap(g.text)?.kind).toBe(g.kind)
   })
 })
 

@@ -1,9 +1,8 @@
 <script setup lang="ts">
 import type { LocationQueryRaw } from 'vue-router'
 import type { DraftStation, LandCode } from '#shared/types'
-import { LAND_NAME } from '#shared/utils/laender'
 import { earliestSpanDay, landtagParts, landtagValue, orderedRange, weekStartOf } from '#shared/utils/periodCalendar'
-import { formatDateDe, formatNumberDe, todayIso } from '#shared/utils/format'
+import { formatDateDe, todayIso } from '#shared/utils/format'
 import { risSource } from '#shared/utils/provenance'
 import {
   type RouteFilter,
@@ -15,6 +14,7 @@ import {
   rowNounDe,
   type FilterChipKey,
   type SortKey,
+  type DraftFilterValues,
   activeFilterChips,
   spanOptionsFor,
   CUSTOM_SPAN_OPTION,
@@ -34,7 +34,7 @@ import { fullTextComplete } from '~/utils/fullTextHits'
 import { MAX_LIST_QUERY_CHARS } from '#shared/utils/queryParams'
 import { gapLabelDe } from '#shared/utils/gaps'
 import { DRAFT_LIST_DE } from '~/utils/draftListCopy'
-import { TOPIC_DE, topicChipsFor } from '~/utils/topics'
+import { topicChipsFor } from '~/utils/topics'
 import type { ListBoxStatus } from '~/utils/listState'
 import MethodEntwurfsliste from '~/components/method/MethodEntwurfsliste.vue'
 
@@ -406,8 +406,6 @@ function chooseSort(key: string) {
 const list = useDraftList(filters, { bund, laender: chosenLaender })
 const {
   afterMovingAsOf,
-  antragNotes,
-  landAntragNotes,
   appliedMovers,
   moverOptions,
   appliedView,
@@ -415,52 +413,32 @@ const {
   standing,
   applyingLaender,
   facetAnswers,
-  facetNotes,
   facetSources,
-  availableGps,
-  beyondReachNote,
-  routeUnknownNote,
-  carriedOverFrom,
+  gaps,
   chainUnlinkedPeriod,
+  availableGps,
   countLabel,
   countPending,
   countSummary,
   entries,
-  euUnavailable,
   gateData,
   gateStatus,
-  laenderData,
   landsApply,
   latePending,
-  lawsReachNote,
-  lawsUnreadable,
   listPending,
   ministriesFetched,
   ohneApplied,
-  ohneSilentNote,
-  ohneUnreadNote,
   othersInView,
   bundGpInView,
   refreshing,
   retry,
   selectedGp,
   stationConflict,
-  stationsUnavailable,
   topicMenu,
-  topicScopeNote,
-  topicsUnavailable,
-  topicUnknownNote,
-  topicUntaggedNote,
-  treatyNotes,
-  unreadStageCount,
   nothingReadable,
-  laenderFailed,
   laenderRetrying,
-  listedUnreadableLaender,
   retryLaender,
-  unreadableLandLaws,
   visibleKinds,
-  withoutDraftGap,
 } = list
 await list.ready
 
@@ -525,13 +503,18 @@ function setSpan(span: { von: string; bis: string }): void {
   von.value = next.von
   bis.value = next.bis
 }
-/* The part of the span before the period it is shown in (`CustomSpan.cut`):
- * named and linked, never dropped in silence (`SpanCutNote`). */
-const spanCut = computed(() => {
-  const c = customSpan.value
-  if (!c?.cut) return null
-  return { span: { ...c, cut: c.cut }, to: { query: urlQueryWith({ von: c.cut.from, bis: c.cut.to ?? '' }) } }
-})
+/* The list's gap sentences by where they stand (`ListGapPlace`): over the
+ * controls, under them, above the rows. */
+const gapsAt = computed(() => ({
+  sources: gaps.value.filter((g) => g.place === 'sources'),
+  span: gaps.value.filter((g) => g.place === 'span'),
+  notes: gaps.value.filter((g) => g.place === 'notes'),
+}))
+/* A sentence's button sets the filters it names in place: „alle
+ * Stationen" under „Verordnungen" with a station they cannot reach. */
+function applyGapPatch(patch: Partial<DraftFilterValues>): void {
+  if (patch.stations) stations.value = [...patch.stations]
+}
 /* The three facets' options and chips in the state the list is in
  * (`facetControlsFor`): a value that cannot apply stands disabled with its
  * short reason; the route's reasons follow the value of „Entwurf" that
@@ -807,28 +790,20 @@ const leadColumn = computed(() =>
       <template #header>
         <!-- No source chips since 10.12.2026: the page is the source (the
              Bund's list, the Länder's, one Land's). -->
-        <GapNote v-if="lawsUnreadable" kind="unavailable" text="die Gesetze des Bundes ohne Entwurf." class="text-sm text-ink-muted" />
-        <p v-if="lawsReachNote" class="text-sm text-ink-muted">
-          {{ lawsReachNote }}
-        </p>
-        <GapNote
-          v-for="s in unreadableLandLaws"
-          :key="`gesetze-${s.land}`"
-          kind="unavailable"
-          :text="'die Gesetze ' + (s.land === 'w' ? 'Wiens' : 'des Landes ' + LAND_NAME[s.land]) + ' ohne zugeordneten Entwurf.'"
-          class="text-sm text-ink-muted"
-        />
-        <LaenderFailedNote
-          v-if="laenderFailed"
-          :laender="applyingLaender"
-          :retrying="laenderRetrying"
-          class="text-sm text-ink-muted"
-          @retry="retryLaender()"
-        />
-        <GapNote v-for="s in listedUnreadableLaender" :key="s.land" :kind="s.state" class="text-sm text-ink-muted">
-          {{ LAND_NAME[s.land] }}<template v-if="s.listUrl"> –
-            <ExternalLink :href="s.listUrl" class="link-inline font-medium">beim Land nachsehen</ExternalLink></template>.
-        </GapNote>
+        <!-- What a source did not give, the gaps over the controls
+             (`listNotesOf`, `place: 'sources'`): the Bund's laws, their
+             reach, a Land's laws, the Länder's request as a whole, a Land
+             an answer named unreadable. -->
+        <template v-for="g in gapsAt.sources" :key="g.id">
+          <LaenderFailedNote
+            v-if="g.id === 'laenderFailed'"
+            :laender="applyingLaender"
+            :retrying="laenderRetrying"
+            class="text-sm text-ink-muted"
+            @retry="retryLaender()"
+          />
+          <ListGapNote v-else :gap="g" :query-of="urlQueryWith" class="text-sm text-ink-muted" @patch="applyGapPatch" />
+        </template>
         <div class="flex flex-wrap items-center gap-2">
           <!-- The topics (03.12.2026, `TopicChips`): a tick box per topic
                behind one button that says what is chosen, in this row
@@ -1058,15 +1033,11 @@ const leadColumn = computed(() =>
             </div>
           </div>
         </div>
-        <!-- A span over a Periodenwechsel shows its part in the later period
-             (`customSpanOf`); the part before is named and one press away. -->
-        <SpanCutNote v-if="spanCut" :span="spanCut.span" :to="spanCut.to" class="text-sm text-ink-muted" />
-        <GapNote
-          v-if="unreadStageCount"
-          kind="unavailable"
-          :text="`der weitere Weg bei ${formatNumberDe(unreadStageCount)} Länder-${unreadStageCount === 1 ? 'Entwurf' : 'Entwürfen'}; nach Station sind sie hier nicht eingeordnet.`"
-          class="text-sm text-ink-muted"
-        />
+        <!-- What the span and the station tabs cannot hold (`place: 'span'`):
+             the part of a span of the reader's own before its period
+             (`customSpanOf`), named and one press away; the Länder's drafts
+             whose further way could not be read. -->
+        <ListGapNote v-for="g in gapsAt.span" :key="g.id" :gap="g" :query-of="urlQueryWith" class="text-sm text-ink-muted" @patch="applyGapPatch" />
         <!-- What the closed panel holds, each removable in one press —
              on a phone; from `md` up the selects state it themselves,
              and only the status chip of an old link stands here. -->
@@ -1156,96 +1127,24 @@ const leadColumn = computed(() =>
              Begutachtung" rests on (Bund, Salzburg) went that day: to the
              Vorlage's and the Landesgesetz's pages (`TERMS`), the Budgetgesetze
              to the Methode. -->
-        <!-- A value of „Art", „Entwurf" or the route a link asked for that
-             cannot apply here: one note each (`appliedViewOf`). -->
-        <p v-for="note in facetNotes" :key="note" class="text-sm text-ink-muted">
-          {{ note }}
-        </p>
-        <p v-if="carriedOverFrom" class="text-sm text-ink-muted">
-          Darunter Entwürfe der {{ carriedOverFrom }}. Gesetzgebungsperiode, deren
-          Begutachtungsfrist noch läuft.
-        </p>
-        <!-- The chosen Länder that cannot answer the question, by name:
-             their laws are gone from the rows, and a gap never reads as an
-             empty result (`ohneSilentLaender`, `landLawsBeyondReach`). -->
-        <GapNote v-if="ohneSilentNote" :text="ohneSilentNote" class="text-sm text-ink-muted" />
-        <p v-if="beyondReachNote" class="text-sm text-ink-muted">
-          {{ beyondReachNote }}
-        </p>
-        <GapNote v-if="ohneUnreadNote" kind="unavailable" :text="ohneUnreadNote" class="text-sm text-ink-muted" />
-        <GapNote v-if="routeUnknownNote" :text="routeUnknownNote" class="text-sm text-ink-muted" />
-        <GapNote v-for="note in antragNotes" :key="note" :text="note" class="text-sm text-ink-muted" />
-        <!-- The Landtag motions (19.12.2026): each chosen Land whose motions
-             are not read or did not answer, once (`landAntraegeGapNotesDe`). -->
-        <GapNote v-for="note in landAntragNotes" :key="note" :text="note" class="text-sm text-ink-muted" />
-        <GapNote v-for="note in treatyNotes" :key="note" :text="note" class="text-sm text-ink-muted" />
-        <GapNote v-if="withoutDraftGap" :text="withoutDraftGap" class="text-sm text-ink-muted" />
-        <!-- The applying Länder the list does not hold in full, each linked
-             to its opened row on /datenlage (`LandCoverageNote`, the homepage's
-             too), Kärnten's undated drafts by their live count. -->
-        <LandCoverageNote :lands="applyingLaender" :undated-ktn="laenderData?.undated?.ktn" />
-        <!-- Like the sort caveat below it: a statement about what the list is
-               NOT doing stands above the rows — read afterwards it is
-               worthless. -->
-        <GapNote v-if="stationsUnavailable" kind="unavailable" class="text-sm text-ink-muted">
-          <template v-if="stations.length">wo die Entwürfe stehen; die Liste ist <span class="font-medium">nicht</span>
-            nach Station gefiltert.</template><template v-else>wo die Entwürfe
-            stehen.</template><template v-if="statusFilter === 'closed'">
-            „Nicht möglich“ heißt hier nur: Frist abgelaufen – zu einzelnen
-            Regierungsvorlagen ist im Nationalrat noch eine Stellungnahme möglich.</template>
-        </GapNote>
-        <!-- The EU map's gap, in the stations' register and place: the list
-             stands unfiltered and says so (`euUnavailable`). -->
-        <GapNote v-if="euUnavailable" kind="unavailable" class="text-sm text-ink-muted">
-          welche Entwürfe<template v-if="euUnavailable === 'bund'"> des Bundes</template><template
-            v-else-if="euUnavailable === 'laender'"
-          > der Länder</template> EU-Recht umsetzen;
-          <template v-if="euUnavailable === 'alle'">die Liste ist <span class="font-medium">nicht</span> danach gefiltert.</template><template
-            v-else
-          >sie stehen <span class="font-medium">ungefiltert</span> in der Liste.</template>
-        </GapNote>
-        <!-- What a topic cannot hold (03.12.2026, `useDraftList`), one
-             sentence per gap: the untagged drafts in view with the way to
-             them, the drafts whose topics could not be read, the map that
-             carries the topics, and the kinds that stand under none. -->
-        <GapNote v-if="topicUntaggedNote" kind="notPublished" class="text-sm text-ink-muted">
-          {{ topicUntaggedNote.text }}
-          <NuxtLink :to="topicUntaggedNote.to" class="link-inline font-medium">{{ TOPIC_DE.untaggedLink }}</NuxtLink>
-        </GapNote>
-        <GapNote v-if="topicUnknownNote" :text="topicUnknownNote" class="text-sm text-ink-muted" />
-        <GapNote v-if="topicsUnavailable" kind="unavailable" class="text-sm text-ink-muted">
-          {{ TOPIC_DE.unavailable.before }}<span class="font-medium">{{ TOPIC_DE.unavailable.strong }}</span>{{ TOPIC_DE.unavailable.after }}
-        </GapNote>
-        <GapNote v-if="topicScopeNote" :text="topicScopeNote" class="text-sm text-ink-muted" />
-        <!-- The gap is named rather than passed off as a finding: without this
-               sentence a list without stations would read as if nothing had ever
-               become of any of these drafts. -->
-        <p v-if="chainUnlinkedPeriod" class="text-sm text-ink-muted">
-          Für diese Gesetzgebungsperiode ist nicht erfasst, welche
-          Regierungsvorlage auf welchen Entwurf folgte, die Zeilen zeigen deshalb
-          keine Station – dass es keine Regierungsvorlagen gab, folgt daraus
-          <span class="font-medium text-ink">nicht</span>.<template v-if="stations.length">
-            Nach Station ist die Liste <span class="font-medium text-ink">nicht</span>
-            gefiltert.</template>
-        </p>
-        <!-- Only for the combination that leaves NO row: „Verordnungsentwürfe"
-             with a station they cannot reach. The tabs no longer offer it
-             (unavailable, with this reason), so only an old link lands
-             here, and an empty list must say why.
-             The sentence that stood under the later stations at every Art
-             („Verordnungsentwürfe stehen hier nicht …") went on 03.10.2026:
-             the unavailable tabs carry it, and the count line names only
-             the kinds that are in the list. -->
-        <p v-else-if="stationConflict" class="text-sm text-ink-muted">
-          <span class="font-medium text-ink">Verordnungsentwürfe erreichen diese
-            Station nicht</span> – „Alle Arten" oder
-          <button
-            type="button"
-            class="tap-target link-inline font-medium"
-            @click="stations = []"
-          >alle Stationen</button>
-          zeigen wieder Zeilen.
-        </p>
+        <!-- The gaps above the rows (`listNotesOf`, `place: 'notes'`), one
+             sentence each and in this order: a value a link asked for that
+             cannot apply here (`appliedViewOf`); rows of the period before;
+             the chosen Länder that cannot answer the question, by name
+             (their laws are gone from the rows, and a gap never reads as an
+             empty result); the Anträge, the Landtag motions, the treaties
+             and the items between their open window and their law; the
+             Länder the list does not hold in full, each linked to its row on
+             /datenlage; the station map and the EU map not at hand (the
+             list stands unfiltered and says so — a statement about what the
+             list is NOT doing stands above the rows, read afterwards it is
+             worthless); what a topic cannot hold; and, for a list that would
+             otherwise stand without a word, a period that does not link its
+             drafts to Vorlagen (a list without stations must not read as if
+             nothing had become of them) or „Verordnungen" with a station
+             they cannot reach (the combination itself is empty; the tabs no
+             longer offer it, so only an old link lands here). -->
+        <ListGapNote v-for="g in gapsAt.notes" :key="g.id" :gap="g" :query-of="urlQueryWith" class="text-sm text-ink-muted" @patch="applyGapPatch" />
         <!-- THE SEARCH'S LIMIT, at the place where it affects somebody: under
                these filters ONLY the title was searched, because the full text
                knows only the Bund's documents of one period

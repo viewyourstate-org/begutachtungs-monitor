@@ -56,3 +56,8 @@ export function splitGap(text: string | null | undefined): { kind: GapKind; lead
   }
   return null
 }
+
+/** The words for asking again in place, after a gap sentence's dash
+ *  („Gerade nicht abrufbar: die Entwürfe der Länder – erneut versuchen.",
+ *  `LaenderFailedNote`, `LIST_STATE_DE.retryInline`, `listNotesOf`). */
+export const RETRY_INLINE_DE = 'erneut versuchen'

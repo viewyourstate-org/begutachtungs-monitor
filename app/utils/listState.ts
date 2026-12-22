@@ -9,7 +9,7 @@
  * the controls whose content is known without the data stand at once; the
  * loading line and the failure stand inside the box where the rows will be.
  */
-import { GAP_LEAD_DE } from '#shared/utils/gaps'
+import { GAP_LEAD_DE, RETRY_INLINE_DE } from '#shared/utils/gaps'
 
 export const LIST_STATE_DE = {
   /** The polite live region, once, when rows arrived after a loading line. */
@@ -20,7 +20,7 @@ export const LIST_STATE_DE = {
   /** The same inside a gap sentence, after its dash (`LaenderFailedNote`): the
    * box's words for asking again in place. „noch einmal versuchen" is the RIS
    * line's link, which opens the list instead. */
-  retryInline: 'erneut versuchen',
+  retryInline: RETRY_INLINE_DE,
 } as const
 
 /** The failure a list box shows in its rows' place: a label (object first) or a gap sentence, and what to add under it. */

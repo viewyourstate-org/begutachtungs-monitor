@@ -13,19 +13,18 @@
 import type { AntragKind, LandCode, OpenVorlage, RisConsultationKind } from '#shared/types'
 import type { AfterMovingFilter } from '#shared/utils/antragAfterMoving'
 import { DATENLAGE_SOURCES } from '#shared/utils/datenlage'
-import { datenlageSourceHref } from '#shared/utils/datenlageAddress'
 import { datenlageCellDerived, datenlageCellMark, type DatenlageMark } from '#shared/utils/datenlageCell'
 import { AFTER_MOVING_DE } from '#shared/utils/draftList/afterMoving'
 import { type FacetReasons, type FacetsStanding, listSortKeys, rowTotal } from '#shared/utils/draftList/facets'
 import { type DraftFilterValues, FACETS_DE } from '#shared/utils/draftList/filters'
 import { moverChipDe, type MoverFilter } from '#shared/utils/draftList/movers'
+import { coverageParts, type CoverageNotePart, listCoverageParts } from '#shared/utils/draftList/coverage'
 import { countLabelHasGap, type DraftCountInput, emptyTermOf, laenderFailedTerm, laenderPendingTerm, RIS_PENDING, routeButtonLabelDe, routeOptionsDe, type RowKinds, rowNounDe } from '#shared/utils/draftList/notes'
 import { ALL_ARTS, type ArtView, type BegutachtungFilter, type NormFilter, type RouteFilter } from '#shared/utils/draftList/view'
 import { DRAFT_STATION_ORDER, draftStationLabel, type StationLevel } from '#shared/utils/draftStations'
-import { countLabelDe, formatNumberDe } from '#shared/utils/format'
+import { countLabelDe } from '#shared/utils/format'
 import { gpSpanLabelDe, gpWindow } from '#shared/utils/gp'
-import { LAND_NAME } from '#shared/utils/laender'
-import { type CoverageRow, LAND_COVERAGE } from '#shared/utils/laenderCoverage'
+import type { CoverageRow } from '#shared/utils/laenderCoverage'
 import { gpOfferedIn, gpSpanDatesDe, LAND_PERIODS, type LandPeriodCalendars, landPeriodChipDe, landPeriodSpanLabelDe, landtagParts, landtagValue, type PeriodView, windowDatesDe } from '#shared/utils/periodCalendar'
 
 // Moved to `shared/utils/draftList/` so the server reads a list as the page
@@ -40,6 +39,7 @@ export type { ListRowKind, FacetSources, FacetAnswers, FacetReasons, FacetsStand
 export type { RowKinds, AntragDraftsKnown, DraftCountInput } from '#shared/utils/draftList/notes'
 export { halfState, lateHalves, unionGps } from '#shared/utils/draftList/halves'
 export type { HalfState } from '#shared/utils/draftList/halves'
+export type { CoverageNotePart } from '#shared/utils/draftList/coverage'
 
 /* The count line's terms, one per kind and in the Art filter's words. A
  * kind that counts none stays out; „andere" is the RIS kind `unbestimmt`,
@@ -487,9 +487,6 @@ function draftCountTerms(c: DraftCountInput): { counted: string[]; failed: strin
   return { counted, failed, pending: pendingTerms }
 }
 
-/** One piece of the coverage line: plain text, or a Land linked to its opened row on /datenlage. */
-export type CoverageNotePart = { text: string; href?: string }
-
 /**
  * What each homepage list holds of the Länder (14.11.2026): the steps of
  * /datenlage (`DATENLAGE_SOURCES`) a Land's row needs to reach that list,
@@ -549,16 +546,8 @@ export function landsIncompleteFor(lands: readonly LandCode[], list: HomeListSco
  */
 export type CoverageNoteScope = 'list' | HomeListScope
 export function landCoverageNote(lands: readonly LandCode[], undatedKtn?: number, where: CoverageNoteScope = 'list'): CoverageNotePart[] | null {
-  const incomplete = where === 'list' ? lands.filter((land) => !LAND_COVERAGE[land].complete) : landsIncompleteFor(lands, where)
+  if (where === 'list') return listCoverageParts(lands, undatedKtn)
+  const incomplete = landsIncompleteFor(lands, where)
   if (!incomplete.length) return null
-  const parts: CoverageNotePart[] = [{ text: where === 'list' ? 'Nicht vollständig in der Liste: ' : 'Nicht vollständig in dieser Liste: ' }]
-  incomplete.forEach((land, i) => {
-    if (i > 0) parts.push({ text: i === incomplete.length - 1 ? ' und ' : ', ' })
-    parts.push({ text: LAND_NAME[land], href: datenlageSourceHref(land) })
-    if (where === 'list' && land === 'ktn' && undatedKtn) {
-      parts.push({ text: ` (${formatNumberDe(undatedKtn)} ${undatedKtn === 1 ? 'Entwurf ohne Datum steht' : 'Entwürfe ohne Datum stehen'} in keinem Zeitraum)` })
-    }
-  })
-  parts.push({ text: '.' })
-  return parts
+  return coverageParts(incomplete, 'Nicht vollständig in dieser Liste: ')
 }

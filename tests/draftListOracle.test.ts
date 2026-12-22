@@ -309,12 +309,13 @@ const FILTER_KEYS = ['statusFilter', 'norm', 'gp', 'landtag', 'von', 'bis', 'min
 const plain = (v: unknown): unknown => JSON.parse(JSON.stringify(toValue(v) ?? null))
 const isEmpty = (v: unknown) => v === null || v === false || v === '' || v === 0 || (Array.isArray(v) && !v.length) || (typeof v === 'object' && v !== null && !Array.isArray(v) && !Object.keys(v).length)
 
-/* What the composable says above, beside and under the rows: every note, gap
- * and count it returns. The menus and the facet state ride along, since the
+/* What the composable says above, beside and under the rows: every gap
+ * sentence (`gaps`, one ordered list since 22.12.2026, `listNotesOf`), the
+ * states beside them and every count it returns. The menus and the facet state ride along, since the
  * notes are read against them. */
 const SAID = [
-  'facetNotes', 'antragNotes', 'landAntragNotes', 'treatyNotes', 'withoutDraftGap', 'topicScopeNote', 'topicUntaggedNote', 'topicUnknownNote', 'topicsUnavailable',
-  'beyondReachNote', 'landLawsBeyondReach', 'routeUnknownNote', 'ohneSilentLaender', 'ohneSilentNote', 'ohneUnreadNote', 'lawsReachNote', 'lawsUnreadable',
+  'gaps', 'topicsUnavailable',
+  'landLawsBeyondReach', 'ohneSilentLaender', 'lawsUnreadable',
   'euUnavailable', 'stationConflict', 'stationsUnavailable', 'chainUnlinkedPeriod', 'carriedOverFrom', 'unreadStageCount',
   'nothingReadable', 'laenderFailed', 'listedUnreadableLaender', 'unreadableLaender', 'unreadableLandLaws',
   'countLabel', 'countPending', 'countSummary', 'visibleKinds', 'latePending', 'listPending', 'gateStatus',

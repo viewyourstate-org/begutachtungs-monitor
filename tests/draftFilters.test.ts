@@ -1220,8 +1220,8 @@ describe('the list\'s Land notes (14.11.2026)', () => {
     // Not where every law is a row, nor under the register's value.
     for (const v of [ALL_ARTS, { ...ALL_ARTS, norm: 'gesetz' as const, begutachtung: 'mit' as const }, UNZUGEORDNET_VIEW]) expect(ohneUnreadCounts(v, laws)).toEqual({})
     expect(ohneUnreadNoteDe({})).toBeNull()
-    expect(ohneUnreadNoteDe({ sbg: 1 })).toBe('ob 1 Landesgesetz des Landes Salzburg ohne Begutachtung entstand. Es steht deshalb hier nicht.')
-    expect(ohneUnreadNoteDe({ sbg: 3 })).toBe('ob 3 Landesgesetze des Landes Salzburg ohne Begutachtung entstanden. Sie stehen deshalb hier nicht.')
+    expect(ohneUnreadNoteDe({ sbg: 1 })).toBe('Gerade nicht abrufbar: ob 1 Landesgesetz des Landes Salzburg ohne Begutachtung entstand. Es steht deshalb hier nicht.')
+    expect(ohneUnreadNoteDe({ sbg: 3 })).toBe('Gerade nicht abrufbar: ob 3 Landesgesetze des Landes Salzburg ohne Begutachtung entstanden. Sie stehen deshalb hier nicht.')
   })
   it('says the incomplete Länder in one line, linked to their blocks — and nothing with only complete ones', () => {
     expect(landCoverageNote(['bgld', 'sbg'])).toBeNull()
