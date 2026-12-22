@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { GP_STARTS, intToRoman, romanToInt } from '../shared/utils/gp'
 import { LAND_CODES } from '../shared/utils/laender'
+import { GAP_LEAD_DE } from '../shared/utils/gaps'
 import { datenlageSourceHref } from '../shared/utils/datenlageAddress'
 import { type LandPeriodCalendars, periodViewFor } from '../shared/utils/periodCalendar'
 import {
@@ -1039,23 +1040,34 @@ describe('„Art", „Entwurf" and the route (18.12.2026)', () => {
       expect(reasons(sbgOnly, { sbgLaws: { state: 'ok', statements: 'complete' } }).begutachtung.ohne).toBeNull()
       expect(reasons(sbgOnly, { sbgLaws: { state: 'unavailable' } }).begutachtung.ohne).toBe(begutachtungGapReason('unread'))
       expect(reasons(sbgOnly, { landLawsFailed: true }).begutachtung.ohne).toBe(begutachtungGapReason('unread'))
-      expect(reasons(sbgOnly, { sbgLaws: { state: 'ok', statements: 'pending' } }).begutachtung.ohne).toBe(begutachtungGapReason('pending'))
+      // Not asked again: said as what the count line says (22.12.2026).
+      expect(reasons(sbgOnly, { sbgLaws: { state: 'ok', statements: 'pending' } }).begutachtung.ohne).toBe(begutachtungGapReason('unread'))
     })
     it('keeps it enabled while the page will ask again, and lets the last answer decide (15.11.2026)', () => {
       for (const gap of ['pending', 'unread'] as const) {
         expect(reasons(bundOnly, { bundLaws: { available: false, gap }, bundLawsRetrying: true }).begutachtung.ohne, gap).toBeNull()
-        expect(reasons(bundOnly, { bundLaws: { available: false, gap }, bundLawsRetrying: false }).begutachtung.ohne, gap).toBe(begutachtungGapReason(gap))
+        // The last answer: `pending` after the last retry is no promise any more (22.12.2026).
+        expect(reasons(bundOnly, { bundLaws: { available: false, gap }, bundLawsRetrying: false }).begutachtung.ohne, gap).toBe(begutachtungGapReason('unread'))
       }
+      expect(reasons(sbgOnly, { sbgLaws: { state: 'ok', statements: 'pending' }, sbgLawsRetrying: false }).begutachtung.ohne).toBe(begutachtungGapReason('unread'))
       expect(reasons(sbgOnly, { sbgLaws: { state: 'ok', statements: 'pending' }, sbgLawsRetrying: true }).begutachtung.ohne).toBeNull()
       expect(reasons(sbgOnly, { sbgLaws: { state: 'unavailable' }, sbgLawsRetrying: true }).begutachtung.ohne).toBe(begutachtungGapReason('unread'))
       expect(reasons(bundOnly, { bundLawsFailed: true, bundLawsRetrying: true }).begutachtung.ohne).toBe(begutachtungGapReason('unread'))
+    })
+    it('says „gerade nicht abrufbar" once the retries ran out, never „gleich verfügbar" (22.12.2026)', () => {
+      const note = (a: Parameters<typeof facetReasonsFor>[1], s = bundOnly) =>
+        facetUnavailableNote(FACETS_DE.begutachtung.options.ohne, reasons(s, a).begutachtung.ohne!)
+      const said = '„Ohne Entwurf“: gerade nicht abrufbar; die Liste ist deshalb nicht danach gefiltert.'
+      expect(note({ bundLaws: { available: false, gap: 'pending' }, bundLawsRetrying: false })).toBe(said)
+      expect(note({ sbgLaws: { state: 'ok', statements: 'pending' }, sbgLawsRetrying: false }, sbgOnly)).toBe(said)
+      expect(begutachtungGapReason('unread')).toBe(GAP_LEAD_DE.unavailable)
     })
     it('words the same reasons short for the option labels', () => {
       const short = (a: Parameters<typeof facetOptionReasonsFor>[1]) => facetOptionReasonsFor(bundOnly, a, '').begutachtung.ohne
       expect(short({ bundLawsFailed: true })).toBe('gerade nicht abrufbar')
       expect(short({ bundLaws: { available: false, gap: 'unlinked' } })).toBe('für diese GP nicht erfasst')
       expect(short({ bundLaws: { available: false, gap: 'beforeSource', coversFrom: '2004-01-01' } })).toBe('erst ab 2004 prüfbar')
-      expect(short({ bundLaws: { available: false, gap: 'pending' } })).toBe('wird gerade eingelesen')
+      expect(short({ bundLaws: { available: false, gap: 'pending' } })).toBe('gerade nicht abrufbar')
       expect(begutachtungGapShort('beforeSource')).toBe('für diese GP nicht prüfbar')
     })
     it('gives the route under „Mit Entwurf" the reasons of a draft\'s route: the table\'s periods, the chains, the live match', () => {

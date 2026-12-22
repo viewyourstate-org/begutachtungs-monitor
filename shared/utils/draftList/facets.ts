@@ -507,6 +507,12 @@ export function facetOptionReasonsFor(s: FacetSources, a: FacetAnswers, begutach
   return facetReasonsWith(s, a, begutachtung, begutachtungGapShort)
 }
 
+/* An answer still `pending` once the page stopped asking again (22.12.2026):
+ * nothing comes without a reload, so the reason says what the count line
+ * says, „gerade nicht abrufbar", and no longer „gleich verfügbar". While
+ * the page will ask again the value has no reason at all. */
+const settledGap = (gap: FederalLawsGap | null | undefined): FederalLawsGap | null | undefined => (gap === 'pending' ? 'unread' : gap)
+
 function facetReasonsWith(s: FacetSources, a: FacetAnswers, begutachtung: BegutachtungFilter, gapText: GapText): FacetReasons {
   const R = FACETS_DE.reasons
   let ohne: string | null
@@ -514,11 +520,11 @@ function facetReasonsWith(s: FacetSources, a: FacetAnswers, begutachtung: Beguta
   else if (s.bund) {
     ohne = a.bundLawsFailed
       ? gapText('unread')
-      : a.bundLaws?.available === false && !a.bundLawsRetrying ? gapText(a.bundLaws.gap, a.bundLaws.coversFrom) : null
+      : a.bundLaws?.available === false && !a.bundLawsRetrying ? gapText(settledGap(a.bundLaws.gap), a.bundLaws.coversFrom) : null
   } else if (a.landLawsFailed || a.sbgLaws?.state === 'unavailable') {
     ohne = gapText('unread')
   } else {
-    ohne = a.sbgLaws?.statements === 'pending' && !a.sbgLawsRetrying ? gapText('pending') : null
+    ohne = a.sbgLaws?.statements === 'pending' && !a.sbgLawsRetrying ? gapText(settledGap('pending')) : null
   }
   const weg: FacetReasons['weg'] = s.bund
     ? begutachtung === 'mit'

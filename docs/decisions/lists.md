@@ -760,8 +760,13 @@ filters and spans, the homepage and the site search. What an entry holds, and th
   on the first render, server-side too; what only an answer can tell is
   asked for under every view and stays enabled until the answer says
   otherwise — unknown is not unavailable, nor is an answer the page will
-  ask again for. A Land's law whose „ohne Begutachtung" could not be read
-  is counted per Land in one „Gerade nicht abrufbar" sentence
+  ask again for. An answer still „wird gerade eingelesen" (`pending`)
+  after the page's last retry is said as „gerade nicht abrufbar", in the
+  note and in the option (`settledGap`, 22.12.2026): nothing comes without
+  a reload, and the note promised „gleich verfügbar" beside a list that
+  said the laws were not to be had. A Land's law whose „ohne Begutachtung"
+  could not be read is counted per Land in one „Gerade nicht abrufbar"
+  sentence
   (`ohneUnreadCounts`). Under „Mit Entwurf" and the norms that are no law
   those answers are never shown, counted or announced, and the open
   Vorlagen, which decide nothing, are not fetched (`withoutDraftRequests`).

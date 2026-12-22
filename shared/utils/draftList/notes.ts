@@ -8,7 +8,7 @@
 import type { AntraegeResponse, AntragKind, AntragRow, DraftStation, DraftStatus, FederalLawsGap, FederalLawsOfPeriod, LandCode, LandLaw, StaatsvertraegeResponse } from '../../types'
 import type { StationLevel } from '../draftStations'
 import { countLabelDe, formatDateDe } from '../format'
-import { gapDe } from '../gaps'
+import { GAP_LEAD_DE, gapDe } from '../gaps'
 import { periodAgainstSource } from '../gp'
 import { LAND_CODES, LAND_NAME } from '../laender'
 import { ANTRAG_PATH_GPS } from '../motionPath'
@@ -349,7 +349,7 @@ const BEFORE_SOURCE_CLAIM = 'Für diese Gesetzgebungsperiode lässt sich nicht p
  *  `beforeSource` names where the source begins when the answer says it. */
 const BEGUTACHTUNG_GAP_REASON: Record<FederalLawsGap, (coversFrom: string | undefined) => string> = {
   unlinked: () => 'Für diese Gesetzgebungsperiode ist nicht erfasst, welche Gesetze auf einen Ministerialentwurf zurückgehen',
-  unread: () => 'Gerade nicht abrufbar',
+  unread: () => GAP_LEAD_DE.unavailable,
   pending: () => 'Die Daten werden gerade eingelesen – gleich verfügbar',
   beforeSource: (coversFrom) => (coversFrom ? `${bgblReachDe(coversFrom)}. ${BEFORE_SOURCE_CLAIM}` : BEFORE_SOURCE_CLAIM),
 }
