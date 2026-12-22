@@ -48,7 +48,7 @@ import { bundesratDecisionOf, objectionBlocksPromulgation, readBundesratObjectio
 import { findRelatedDrafts } from './related'
 import { stripHtmlToText } from './htmlText'
 import { RIS_JOIN_BUDGET_MS, answerWithinBudget, withinBudget, type Budgeted } from '../http/budget'
-import { risBgblQueryOf } from '../ris/bgblRisKey'
+import { risBgblQueryOf, risSetsAsideLink } from '../ris/bgblRisKey'
 import { amendmentMoverClubsOf, amendmentOfUrl, treatyKindOf } from './vorlageDetailAssembly'
 import { resolveTreatyBgbl } from './staatsvertraege'
 import { resolveMergedInto } from './mergedInto'
@@ -126,7 +126,7 @@ async function bgblFromRis(
   item: Pick<ProcedureRoot, 'gp' | 'ityp' | 'inr'>,
   date: string | null,
   content: { doktyp?: string | null; phase?: RawPhase[] | null; status?: { number?: unknown } | null } | null | undefined,
-): Promise<{ number: string; url: string } | null> {
+): Promise<{ number: string; url: string; named?: readonly string[] } | null> {
   const query = risBgblQueryOf(item, date, content)
   if (!query) return null
   // A treaty's Vorlage (`RVS`, 14.11.2026): BGBl. III or I by the same key
@@ -135,6 +135,25 @@ async function bgblFromRis(
     return withinBudget(findBgblForTreaty(item.gp, item.inr, query.from), RIS_JOIN_BUDGET_MS)
   }
   return withinBudget(findBgblIForItem(query.gp, query.item, query.from), RIS_JOIN_BUDGET_MS)
+}
+
+/**
+ * A Kundmachung Parliament's link or the Einspruch named, held against RIS
+ * by the item's key (22.12.2026, `risSetsAsideLink`, the comparison's rule
+ * too): where RIS names the item only on other laws, RIS's earliest stands,
+ * and the link set aside is kept for the page to name. Within the page's
+ * budget; past it, or where RIS names nothing, the named law stands. Not
+ * for a treaty, whose rule runs the other way round (`resolveTreatyBgbl`).
+ */
+async function checkedAgainstRis<T extends { number: string | null; url: string }>(
+  named: T,
+  item: Pick<ProcedureRoot, 'gp' | 'ityp' | 'inr'>,
+  date: string | null,
+  content: Parameters<typeof bgblFromRis>[2] & Parameters<typeof treatyKindOf>[0],
+): Promise<{ bgbl: T | { number: string; url: string }; setAside: string | null }> {
+  if (!named.number || treatyKindOf(content)) return { bgbl: named, setAside: null }
+  const ris = await bgblFromRis(item, date, content)
+  return ris && risSetsAsideLink(named.number, ris) ? { bgbl: ris, setAside: named.number } : { bgbl: named, setAside: null }
 }
 
 /**
@@ -199,7 +218,9 @@ export async function getDraftOutcome(
   let bgblNumber: string | null = null
   try {
     const rv = await getGegenstand(rvLink.gp, 'I', rvLink.inr)
-    bgblNumber = extractBgblLink(rv.content?.status?.bgbllinks)?.number ?? null
+    const rvItem = { gp: rvLink.gp, ityp: 'I' as const, inr: rvLink.inr }
+    const linked = extractBgblLink(rv.content?.status?.bgbllinks)
+    bgblNumber = linked ? (await checkedAgainstRis(linked, rvItem, rvLink.date, rv.content)).bgbl.number : null
     // No link at Parliament: where the record says the Beschluss was not
     // promulgated, the Kundmachung of the successor it names (the same
     // route the station map takes); otherwise RIS, where one can exist.
@@ -208,11 +229,12 @@ export async function getDraftOutcome(
     else if (!bgblNumber) {
       // An Einspruch of the Bundesrat: Parliament links the Kundmachung on
       // the Einspruch's own item; none can come while it stands undecided.
-      const objection = await readBundesratObjection({ gp: rvLink.gp, ityp: 'I', inr: rvLink.inr }, rv.content?.phase, null, RIS_JOIN_BUDGET_MS)
-      bgblNumber = objection?.bgbl?.number ??
-        (objectionBlocksPromulgation(objection?.objection)
+      const objection = await readBundesratObjection(rvItem, rv.content?.phase, null, RIS_JOIN_BUDGET_MS)
+      bgblNumber = objection?.bgbl
+        ? (await checkedAgainstRis(objection.bgbl, rvItem, rvLink.date, rv.content)).bgbl.number
+        : objectionBlocksPromulgation(objection?.objection)
           ? null
-          : (await bgblFromRis({ gp: rvLink.gp, ityp: 'I', inr: rvLink.inr }, rvLink.date, rv.content))?.number ?? null)
+          : (await bgblFromRis(rvItem, rvLink.date, rv.content))?.number ?? null
     }
   } catch {
     // RV enrichment is optional: the RV citation alone is still an answer.
@@ -347,13 +369,19 @@ export async function enactmentOfItem(
     const link = extractBgblLink(rv.content?.status?.bgbllinks)
     const treatyRis = enactment.treaty ? await treatyBgblFromRis(item, rvLink.date, rv.content) : null
     if (treatyRis && !treatyRis.answered) enactment.bgblUnread = true
+    // A law: Parliament's link or the Einspruch's, held against RIS's key
+    // (`checkedAgainstRis`), so the page names the law its comparison
+    // reads; without either, RIS by the key.
+    const named = link ?? objection?.bgbl ?? null
+    const checked = !enactment.treaty && named ? await checkedAgainstRis(named, item, rvLink.date, rv.content) : null
+    if (checked?.setAside) enactment.bgblLinkSetAside = checked.setAside
     const bgbl = enactment.treaty
       ? treatyRis && !treatyRis.answered ? null : resolveTreatyBgbl(treatyRis?.value ?? null, link)
-      : link ??
-        objection?.bgbl ??
-        (enactment.notPromulgated || objectionBlocksPromulgation(objection?.objection)
+      : checked
+        ? checked.bgbl
+        : enactment.notPromulgated || objectionBlocksPromulgation(objection?.objection)
           ? null
-          : await bgblFromRis(item, rvLink.date, rv.content))
+          : await bgblFromRis(item, rvLink.date, rv.content)
     if (bgbl) {
       enactment.bgblNumber = bgbl.number
       enactment.bgblRisUrl = bgbl.url

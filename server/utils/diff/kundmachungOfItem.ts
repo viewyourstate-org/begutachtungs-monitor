@@ -37,8 +37,7 @@ import { bgblViaObjection } from '../parliament/bundesratObjection'
 import { extractBgblLink, type RawPhase } from '../parliament/detailJson'
 import { treatyKindOf } from '../parliament/vorlageDetailAssembly'
 import { findBgblIForItem } from '../ris/bgblService'
-import { risBgblQueryOf } from '../ris/bgblRisKey'
-import { bgblShortDe } from '#shared/utils/citations'
+import { risBgblQueryOf, risSetsAsideLink } from '../ris/bgblRisKey'
 
 export type KundmachungRoute = 'parlament' | 'einspruch' | 'ris'
 
@@ -85,13 +84,7 @@ export async function kundmachungOfItem(item: ProcedureRoot, content: ItemConten
     return named ? { ...named, failed: null, askedRis: true, unchecked: true } : { number: null, via: null, failed: err, askedRis: true }
   }
   if (named) {
-    // Compared by Teil, number and year, whatever spelling each side
-    // writes („BGBl. I Nr. 5/2026", „Bundesgesetzblatt I Nr. 5/2026"); a
-    // link that reads as no number is not disproved.
-    const linked = bgblShortDe(named.number)
-    if (ris && linked && !ris.named.some((n) => bgblShortDe(n) === linked)) {
-      return { number: ris.number, via: 'ris', failed: null, askedRis: true, overrode: named.number }
-    }
+    if (ris && risSetsAsideLink(named.number, ris)) return { number: ris.number, via: 'ris', failed: null, askedRis: true, overrode: named.number }
     return { ...named, failed: null, askedRis: true }
   }
   return { number: ris?.number ?? null, via: ris ? 'ris' : null, failed: null, askedRis: true }

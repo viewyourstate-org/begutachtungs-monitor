@@ -826,6 +826,13 @@ export interface EnactmentInfo {
    */
   bgblUnread?: boolean
   /**
+   * The Kundmachung Parliament's link (or the Einspruch's) named, set
+   * aside because RIS names the item only on other laws (22.12.2026,
+   * `risSetsAsideLink`): `bgblNumber` is then RIS's, and the page names
+   * both. Absent: no link was set aside.
+   */
+  bgblLinkSetAside?: string
+  /**
    * The Vorlage's own record could not be read just now (08.12.2026): the
    * enrichment behind it failed (`enactmentOfItem`), so its later dates,
    * vote, debates, articles and the committee's hearing are missing for a

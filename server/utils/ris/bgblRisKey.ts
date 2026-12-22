@@ -18,6 +18,7 @@
  * link of Parliament's to another law is set aside. Not for a treaty's Vorlage, whose Kundmachung is in Teil
  * III or I by another key (`findBgblForTreaty`).
  */
+import { bgblShortDe } from '../../../shared/utils/citations'
 import { STATUS_AT_BUNDESRAT, STATUS_FINISHED } from '../../../shared/utils/draftStations'
 import { findHouseDecisionDate, type RawPhase } from '../parliament/detailJson'
 
@@ -41,4 +42,21 @@ export function risBgblQueryOf(
   const from = decidedAt ?? date ?? arrived
   if (!from) return null
   return { gp: item.gp, item: { ityp: item.ityp, inr: item.inr, committeeMotion: content?.doktyp === 'BUA' }, from }
+}
+
+/**
+ * Whether RIS sets aside a Kundmachung Parliament's link or the Einspruch
+ * named (22.12.2026): RIS names the item by its key, and only on other
+ * laws. The one rule for the comparison (`kundmachungOfItem`), the item's
+ * and the draft's page (`draftDetail.ts`) and „Geltende Fassung". Held by
+ * Teil, number and year, whatever spelling each side writes; a link that
+ * reads as no number, and a RIS answer without the item's issues (none,
+ * or a treaty's lookup), disprove nothing. 3654/A XXVII: Parliament links
+ * BGBl. I Nr. 162/2022 (AVRAG), RIS names the Antrag on 162/2023
+ * (Nachtschwerarbeitsgesetz).
+ */
+export function risSetsAsideLink(linked: string, ris: { named?: readonly string[] } | null | undefined): boolean {
+  const key = bgblShortDe(linked)
+  if (!key || !ris?.named?.length) return false
+  return !ris.named.some((n) => bgblShortDe(n) === key)
 }

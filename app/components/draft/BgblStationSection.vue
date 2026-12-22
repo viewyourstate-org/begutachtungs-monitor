@@ -3,7 +3,7 @@ import { SECTION_ID } from '~/utils/detailPage'
 import type { BgblLawsResponse, EnactmentInfo, LawStationId, MotionPath } from '#shared/types'
 import type { FirstTextName } from '#shared/utils/lawStations'
 import type { Fact } from '~/components/ui/FactList.vue'
-import { bgblEliUrl, bgblShortDe, citeLineDe } from '#shared/utils/citations'
+import { bgblEliUrl, bgblLinkSetAsideDe, bgblShortDe, citeLineDe } from '#shared/utils/citations'
 import { formatDateDe } from '#shared/utils/format'
 import { fassungFacts, fassungSources } from '~/utils/geltendeFassung'
 import { parliamentDocumentSource } from '#shared/utils/provenance'
@@ -145,6 +145,11 @@ function bgblCite(number: string | null, risUrl: string | null): string | null {
               subject="Das Bundesgesetzblatt"
             />
           </p>
+          <!-- RIS's key against Parliament's link (`bgblLinkSetAside`): both
+               sources named, so the law the comparison reads is explained. -->
+          <p v-if="enactment.bgblNumber && enactment.bgblLinkSetAside" class="mt-1 text-sm text-ink-secondary">
+            {{ bgblLinkSetAsideDe(enactment.bgblLinkSetAside, enactment.bgblNumber) }}
+          </p>
         </template>
         <!-- Only with laws to list. A slot passed at all wins over the
              fact's text (`FactList`), so after a fresh Kundmachung, when
@@ -169,9 +174,9 @@ function bgblCite(number: string | null, risUrl: string | null): string | null {
          be answered in full (`lawDiffSteps`, 01.10.2026). The steps and
          who took them stand in the sections above. Deferred, as the
          parliament's. -->
-    <!-- Only for the Vorlage's own Kundmachung. The comparison reads
-         the number off the Vorlage's record itself (`lawDiffService`),
-         and a successor Antrag is a text of its own: holding the
+    <!-- Only for the Vorlage's own Kundmachung. The comparison finds
+         it by the same rule as this section (`kundmachungOfItem`,
+         `risSetsAsideLink`), and a successor Antrag is a text of its own: holding the
          Vorlage against it would compare two different bills. -->
     <!-- What the Länder made of it, where the draft's Grundsatzgesetz
          names it as its origin: the page's own block for it,

@@ -80,8 +80,16 @@ new law's text on its draft page. What an entry holds, and the other areas:
   Anträge that passed unchanged. Before and after over every item RIS
   names (1,372): exactly those three move. A treaty's Vorlage is not
   checked (1041 d.B. XXVII keeps Parliament's link), since the comparison
-  reads no treaty text. The item's own page and the station map still
-  show Parliament's link as Parliament sets it.
+  reads no treaty text. One rule for every place that names the law
+  (`risSetsAsideLink` in `bgblRisKey.ts`, maintainer's decision the same
+  day): the comparison, the item's and the draft's „Im Bundesgesetzblatt"
+  (`draftDetail.ts`, within the page's RIS budget) and „Geltende Fassung"
+  (the item's endpoint calls `kundmachungOfItem` itself). Where a link is
+  set aside, the page names both: „Das Parlament verknüpft hier … Das RIS
+  führt den Gesetzesbeschluss unter …; der Monitor folgt dem RIS." The
+  station map of the lists still reads Parliament's link; no Vorlage of
+  GP XXVI to XXVIII is set aside (`harness:bgbl-reach`) and none of the
+  three Anträge carries a draft, so no list row differs.
 - **A first text that is no Regierungsvorlage is named by its kind
   wherever a comparison names it** (14.11.2026, `firstTextNameOf` in
   `shared/utils/lawStations.ts`): a committee's motion and a motion of the

@@ -299,6 +299,15 @@ export function bgblShortDe(number: string): string | null {
 }
 
 /**
+ * The sentence under a Kundmachung the monitor took from RIS against
+ * Parliament's link (22.12.2026, `EnactmentInfo.bgblLinkSetAside`): both
+ * sources named, and which one the page follows.
+ */
+export function bgblLinkSetAsideDe(setAside: string, shown: string): string {
+  return `Das Parlament verknüpft hier ${bgblShortDe(setAside) ?? setAside}. Das RIS führt den Gesetzesbeschluss unter ${bgblShortDe(shown) ?? shown}; der Monitor folgt dem RIS.`
+}
+
+/**
  * The ELI address of a Bundesgesetzblatt — the European Legislation
  * Identifier RIS resolves to the authentic document
  * (`/eli/bgbl/I/2026/69` → BGBLA_2026_I_69, checked 21.10.2026). Stable by
