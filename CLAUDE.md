@@ -3,7 +3,8 @@
 Rules, measurements and rejected alternatives: one file per area in
 `docs/decisions/` (index `docs/decisions.md`); `.claude/rules/` loads an
 area's file when its code is read. Research memos: `docs/research/`.
-Procedures: skills in `.claude/skills/`.
+Procedures: skills in `.claude/skills/`. What has to be run again from
+time to time, and when: `docs/routines.md`.
 
 ## What this is
 
