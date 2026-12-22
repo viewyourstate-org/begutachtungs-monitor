@@ -105,7 +105,7 @@ const selectionFeedUrl = computed(() => (props.feed?.kind === 'link' ? listFeedU
     <!-- The selection's feed, last and indented like the ministry's line
          (under either form: a Land's line or the link to the page). -->
     <p v-if="selectionFeedUrl" class="flex flex-wrap items-center pl-6 text-sm">
-      <ExternalLink :href="selectionFeedUrl" class="inline-flex min-h-target items-center link-inline">{{ SUBSCRIBE_DE.listFeed }}</ExternalLink>
+      <ExternalLink :href="selectionFeedUrl" class="inline-flex min-h-target items-center link-inline">{{ feed?.kind === 'link' && feed.whole ? SUBSCRIBE_DE.listFeedWhole : SUBSCRIBE_DE.listFeed }}</ExternalLink>
     </p>
     <!-- No link where nothing new can arrive, and no silence either. -->
     <p v-else-if="feed?.kind === 'closed'" class="pl-6 text-sm text-ink-muted">

@@ -369,9 +369,15 @@ filters and spans, the homepage and the site search. What an entry holds, and th
   list's span runs to today (no period chosen, the running one, or a span
   of the reader's own without an end before today), since a closed span
   gains nothing new. Where it has ended, one plain sentence in its place,
-  no gap's lead word: „Für einen abgeschlossenen Zeitraum gibt es keinen
-  Feed – es kommt nichts Neues hinzu." No filter, no line: the source's
-  own RSS is that list's feed; the order alone is no filter. In the head,
+  no gap's lead word: „Diese Auswahl gibt es nicht als Feed: In einem
+  abgeschlossenen Zeitraum kommt nichts Neues hinzu." (maintainer,
+  22.12.2026: „Für einen abgeschlossenen Zeitraum gibt es keinen Feed"
+  stood under a working RSS link and read as if that link had none). No
+  filter, no line on the Bund's and a Land's list: the source's RSS
+  stands there, and a second would make a reader choose; the order alone
+  is no filter. `/laender/alle` has no source line, so without a filter
+  it offers „Diese Liste als RSS-Feed abonnieren" (maintainer,
+  22.12.2026). In the head,
   not under the count line, where subscribing stood until 02.10.2026
   (`DraftListView`). `/suche` offers none; `/abonnieren` says it in
   „Eine Auswahl als Feed". Rejected: the fold of all eleven sources on every page (until

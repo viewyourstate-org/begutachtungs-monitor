@@ -27,10 +27,14 @@ const offer = (query: Record<string, unknown>, sources: Parameters<typeof listFe
   listFeedOfferOf(draftFiltersFromQuery(query), sources, TODAY)
 
 describe('listFeedOfferOf', () => {
-  it('offers nothing while no filter is set: the source line is that feed already', () => {
+  it('offers nothing while no filter is set where a source line stands', () => {
     expect(offer({})).toEqual({ kind: 'none' })
     expect(offer({}, SBG)).toEqual({ kind: 'none' })
-    expect(offer({}, ALLE)).toEqual({ kind: 'none' })
+  })
+
+  it('offers every Land\'s whole list without a filter: it has no source line', () => {
+    expect(offer({}, ALLE)).toEqual({ kind: 'link', query: { liste: 'laender' }, whole: true })
+    expect(offer({ status: 'open' }, ALLE)).toEqual({ kind: 'link', query: { liste: 'laender', status: 'open' } })
   })
 
   it('takes the order for no filter', () => {

@@ -24,7 +24,8 @@ import { listFiltersOfQuery } from './pageFilters'
 
 export type ListFeedOffer =
   | { kind: 'none' }
-  | { kind: 'link'; query: Record<string, string | string[]> }
+  /** `whole`: the list without a filter, offered where no source line stands (`/laender/alle`). */
+  | { kind: 'link'; query: Record<string, string | string[]>; whole?: boolean }
   | { kind: 'closed' }
 
 /** Which list a set of sources is, in the feed's words: the Bund's, one Land's, or every Land's. */
@@ -63,7 +64,12 @@ export function listFeedOfferOf(
 ): ListFeedOffer {
   const query = listFeedQuery(feedListeOf(sources), filters, sources.currentGp ?? gpOfDay(today) ?? '', today)
   if (!query) return { kind: 'closed' }
-  return Object.keys(query).every((key) => key === LIST_FEED_PARAM) ? { kind: 'none' } : { kind: 'link', query }
+  if (Object.keys(query).some((key) => key !== LIST_FEED_PARAM)) return { kind: 'link', query }
+  /* Every Land's list has no source line of its own, so without a filter it
+   * would offer no RSS at all (maintainer, 22.12.2026). The Bund's and a
+   * Land's list keep their source's RSS alone there: two RSS links side by
+   * side would make a reader choose. */
+  return query[LIST_FEED_PARAM] === 'laender' ? { kind: 'link', query, whole: true } : { kind: 'none' }
 }
 
 /**

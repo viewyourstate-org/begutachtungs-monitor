@@ -44,6 +44,8 @@ export const SUBSCRIBE_DE = {
   antraege: 'Anträge der Ausschüsse und im Bundesrat',
   /** In a filtered list's page head (`SubscribeLinks`): its feed, filters and all (`listFeedOfferOf`). */
   listFeed: 'Diese Auswahl als RSS-Feed abonnieren',
+  /** `/laender/alle` without a filter: the whole list's feed (`listFeedOfferOf`'s `whole`). */
+  listFeedWhole: 'Diese Liste als RSS-Feed abonnieren',
   /** In its place where the list's span has ended: nothing new would arrive. */
-  listFeedClosed: 'Für einen abgeschlossenen Zeitraum gibt es keinen Feed – es kommt nichts Neues hinzu.',
+  listFeedClosed: 'Diese Auswahl gibt es nicht als Feed: In einem abgeschlossenen Zeitraum kommt nichts Neues hinzu.',
 } as const
