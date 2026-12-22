@@ -267,7 +267,15 @@ the reasoning in full stands in that component's header comment.
   five stations stay five", `docs/decisions/routes.md`). A station may show
   one line per step inside it (Parlament, `Station.factLines`), which is no
   new row of the rail: no dot, no segment, one link. On the rail a fact
-  never links (`SpineRail`).
+  never links (`SpineRail`). One exception, the Begutachtung station of an
+  item whose Begutachtung happened on another page (22.12.2026,
+  maintainer's decision): a motion that keeps its own page links each
+  draft it carries whole to that draft's „Begutachtung" („Ministerialentwürfe
+  155/ME, 158/ME und 159/ME", `vorlageBegutachtung`), and a committee's
+  motion links the item it relates to (`relatedFollowUpDe`,
+  `relatedConsultedDe`). That line is the station's only fact, so nothing
+  is named twice; the links leave the page, because what they name is not
+  on it.
 - **The Parlament row lists the steps** (maintainer, 08.12.2026;
   `parliamentStepsDe` and `parliamentLinesDe` in `app/utils/spine.ts`,
   `parliamentStepAnchor` in `app/utils/parliamentParts.ts`). „Parlament"

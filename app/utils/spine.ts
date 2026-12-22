@@ -119,9 +119,11 @@ export interface Station {
   /**
    * What followed the station on another page of the site, as one detail
    * line — the Bundesgesetzblatt station's „In 3 Entwürfen der Länder
-   * ausgeführt →". `links` are in-page, between `before` and `after`, read
-   * as a German enumeration („A, B und C"; several since 22.12.2026: the
-   * drafts a motion carries whole); empty where the line is a plain fact.
+   * ausgeführt →". `links` stand between `before` and `after`, read as a
+   * German enumeration („A, B und C"); empty where the line is a plain
+   * fact. In-page, except on a motion's Begutachtung station, which links
+   * the drafts it carries whole or the item a committee's motion relates to
+   * (22.12.2026, docs/decisions/ui.md, „Five stations").
    */
   followUp?: LinkedSentence
   /**

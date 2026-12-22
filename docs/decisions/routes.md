@@ -62,17 +62,20 @@ not yet followed, or the EU cycle, starts there.
   that carry a draft whole, measured over the table of 05.12.2026 and
   pinned in `tests/motionPath.test.ts`. The draft's page takes over what
   only the Antrag's page showed: the Klubs that moved it and Parliament's
-  link in the row „Antrag", the laws it changes beyond the draft (by RIS
-  Gesetzesnummer), „Dokumente zum Antrag" and „Stellungnahmen zum Antrag"
-  under „Im Parlament", with the id `stellungnahmen`, so an old anchor
-  lands there. The Antrag's „Nicht lesbar … keine Textgegenüberstellung"
+  link in the row „Antrag", „Dokumente zum Antrag" and „Stellungnahmen zum
+  Antrag" under „Im Parlament", with the id `stellungnahmen`, so an old
+  anchor lands there. The laws the Antrag changes beyond the draft are not
+  said a second time: the comparison under „Die Regierungsvorlage" names
+  them (`mergedLawsNote`; a row of its own beside it was dropped in the
+  review, maintainer's decision). The Antrag's „Nicht lesbar … keine Textgegenüberstellung"
   goes: the draft's comparison runs through the Antrag. The pair is ours,
   by wording, so the 301 of a pair in the committed table is kept by
   browsers one day (`MOTION_REDIRECT_MAX_AGE_S`), and a pair only the live
   match found is a 302 until the table holds it. A bundle (970/A XXVI,
   2586/A XXVII), a motion mostly of other laws (983/A XXVI: 0,39) and a
   committee's motion keep their page; its rail links each draft it carries
-  whole to that draft's Begutachtung. Links to a motion found another way
+  whole to that draft's Begutachtung (the exception in
+  `docs/decisions/ui.md`, „Five stations"). Links to a motion found another way
   (a Miterledigung, an Einspruch's law, a committee motion's parent) go
   through `motionItemPagePath`, so none points at an address that only
   redirects. Whatever does not fit is a different object

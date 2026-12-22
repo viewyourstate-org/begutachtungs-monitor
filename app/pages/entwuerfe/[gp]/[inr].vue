@@ -26,7 +26,6 @@ import { withoutMainPoints } from '~/utils/kurzinfo'
 import { leadLinkNameDe, summaryLead } from '~/utils/summaryLead'
 import { wegFor, wegHref } from '~/utils/wege'
 import { itemCiteAsDe, treatyComparisonGapDe } from '~/utils/itemKind'
-import { lawsBeyondDraft } from '~/utils/soleMotion'
 import { itemStationOptions } from '~/utils/itemStations'
 import { itypOfItemKind, vorlageApiBase } from '#shared/utils/procedureRoot'
 import { draftTookAntragRoute, draftTookCommitteeRoute, motionComparedOnDraftRoot } from '#shared/utils/motionPath'
@@ -126,7 +125,7 @@ const hasVorlage = computed(() => Boolean(data.value?.enactment))
  * cold cache (13 s for a Sammelgesetz naming forty). Client-side, so the
  * page renders at its usual speed and the head of the timeline fills in —
  * exactly as the comparisons do. */
-const { data: amendedLaws, error: amendedLawsError } = await useFetch<AmendedLawsResponse>(
+const { data: amendedLaws } = await useFetch<AmendedLawsResponse>(
   () => `${url.value}/geltendesrecht`,
   { lazy: true, server: false },
 )
@@ -143,9 +142,11 @@ const { data: rvStatements } = await useFetch<RvStatementsResponse>(
 )
 
 /* An Antrag that is this one draft (22.12.2026, `MotionRecord.sole`): its
- * page leads here, so its Stellungnahmen and the laws it changes beyond the
- * draft are read here, client-side like the Vorlage's above, through its
- * own endpoints. Null and not asked for any other draft. */
+ * page leads here, so its Stellungnahmen are read here, client-side like the
+ * Vorlage's above, through its own endpoint. The laws it changes beyond the
+ * draft need no request of their own: the comparison under „Die
+ * Regierungsvorlage" names them (`mergedLawsNote`). Null and not asked for
+ * any other draft. */
 const sole = computed(() => {
   const d = data.value
   const record = d && !d.enactment ? d.motionRecord ?? null : null
@@ -161,14 +162,6 @@ const { data: soleStatements, error: soleStatementsError } = await useFetch<RvSt
   () => `${sole.value?.apiBase ?? ''}/stellungnahmen`,
   { lazy: true, server: false, enabled: hasSole, watch: [hasSole] },
 )
-const { data: soleLaws, error: soleLawsError } = await useFetch<AmendedLawsResponse>(
-  () => `${sole.value?.apiBase ?? ''}/geltendesrecht`,
-  { lazy: true, server: false, enabled: hasSole, watch: [hasSole] },
-)
-// A request that failed says so (`LAWS_BEYOND_UNAVAILABLE_DE`): no line would read as „nothing beyond the draft".
-const lawsBeyond = computed(() => (sole.value
-  ? lawsBeyondDraft(amendedLaws.value, soleLaws.value, Boolean(amendedLawsError.value || soleLawsError.value))
-  : null))
 
 /* The Regierungsvorlage station, in both outcomes: whether it renders, its
  * frame's rows, and what explains them (`rvStationView`). */
@@ -826,7 +819,6 @@ const ministryLinks = computed(() => {
         :view="rvView"
         :rv-statements="rvStatements"
         :filing-open="windows.vorlage"
-        :laws-beyond="lawsBeyond"
       />
 
       <!-- A Vorlage's, with the draft's own defaults; or the motion's that

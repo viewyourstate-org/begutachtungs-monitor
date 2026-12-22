@@ -58,9 +58,12 @@
  * A FACT NEVER LINKS (06.11.2026). A link stands on a line of its own with
  * its arrow, and it jumps to a section of this page, never to another page
  * („In 3 Entwürfen der Länder ausgeführt →" lands in „Ausführung durch die
- * Länder", `BgblLaenderBlock`; `Station.followUp`). The one link out is a
+ * Länder", `BgblLaenderBlock`; `Station.followUp`). The links out are a
  * station whose record exists only at the source, a Verordnung's
- * Kundmachung in RIS (`Station.source`).
+ * Kundmachung in RIS (`Station.source`), and a motion's Begutachtung, which
+ * happened on the pages of the drafts it carries or of the item it relates
+ * to (`Station.followUp`, 22.12.2026; docs/decisions/ui.md, „Five
+ * stations").
  *
  * Deliberately NOT a summary of the substance, and it fetches nothing: an
  * earlier version fired all three comparison requests on mount, one of
