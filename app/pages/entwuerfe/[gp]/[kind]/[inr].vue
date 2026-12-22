@@ -150,7 +150,7 @@ watch(error, (e) => {
  * found is a 302 until the table holds it. The query goes along, as to the
  * canonical address below; the anchor the server never sees stays the browser's:
  * `#stellungnahmen` names the Antrag's Stellungnahmen on the draft's page
- * too (`SoleMotionBlocks`). */
+ * too (`ItemStatements`). */
 if (data.value?.draftPath) {
   const redirect = draftRedirectOf(data.value.draftPathMatch)
   if (import.meta.server && redirect.cacheControl) useResponseHeader('cache-control').value = redirect.cacheControl
@@ -177,7 +177,7 @@ watch(canonicalPath, (path) => {
 
 /* The Stellungnahmen to the Nationalrat — client-side, like the draft
  * page's Vorlage block: list 142 must not sit in the SSR path. */
-const { data: statements } = await useFetch<RvStatementsResponse>(() => `${url.value}/stellungnahmen`, {
+const { data: statements, error: statementsError } = await useFetch<RvStatementsResponse>(() => `${url.value}/stellungnahmen`, {
   lazy: true,
   server: false,
   // Parliament takes none on a treaty's Vorlage (`ItemFiling`): not asked.
@@ -408,6 +408,7 @@ useSeoMeta({
           :carried="carried"
           :shows-annex="showsAnnex"
           :statements="statements"
+          :statements-failed="Boolean(statementsError)"
           :filing-open="filingOpen"
           :statements-item="parliamentItem"
         />
@@ -436,6 +437,7 @@ useSeoMeta({
             :carried="carried"
             :shows-annex="showsAnnex"
             :statements="statements"
+            :statements-failed="Boolean(statementsError)"
             :filing-open="filingOpen"
             :statements-item="parliamentItem"
             named-documents

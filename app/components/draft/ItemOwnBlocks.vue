@@ -2,7 +2,7 @@
 import type { AmendedLawsResponse, RvStatementsResponse, VorlageDetail } from '#shared/types'
 import type { ItemKindCopy } from '~/utils/itemKind'
 import type { CarriedDraftsView } from '~/utils/entwurfFrame'
-import { filingClosedDe, filingClosedSourceDe } from '~/utils/itemKind'
+import { filingClosedDe, filingClosedSourceDe, statementsUnavailableDe } from '~/utils/itemKind'
 
 /**
  * What a Vorlage, an Antrag or a motion brings itself, on its own page
@@ -39,6 +39,8 @@ defineProps<{
   showsAnnex: boolean
   /** Client-side, absent until loaded. */
   statements: RvStatementsResponse | null | undefined
+  /** The request for them failed: said, never an empty block (`ItemStatements`). */
+  statementsFailed: boolean
   filingOpen: boolean
   /** Whose Stellungnahmen (`RvStatements`). */
   statementsItem: 'rv' | 'antrag' | 'ausschussantrag' | 'bundesratsantrag'
@@ -67,18 +69,12 @@ defineProps<{
   <PageSubsection v-if="item.itemKind === 'regierungsvorlage'" id="erlaeuterungen" heading="Was das Ministerium begründet">
     <ExplanationsSection :gp="item.gp" :inr="item.inr" :api-base="apiBase" />
   </PageSubsection>
-  <FoldSection
-    v-if="item.documents.length"
+  <ItemDocuments
+    :documents="item.documents"
     :heading="namedDocuments ? `Dokumente ${copy.zum} (${item.documents.length})` : `Dokumente (${item.documents.length})`"
-  >
-    <div class="pb-2">
-      <DocumentList
-        :documents="item.documents"
-        :cite-as="citeAs"
-        :author="copy.author"
-      />
-    </div>
-  </FoldSection>
+    :cite-as="citeAs"
+    :author="copy.author"
+  />
 
   <!-- Where Parliament takes no Stellungnahmen on the kind (a treaty's
        Vorlage, `ItemFiling`): one sentence and its source in place of the
@@ -90,16 +86,13 @@ defineProps<{
     {{ filingClosedDe(item.filing.reason, item.treatyKind) }}
     <ExternalLink :href="item.parliamentUrl" class="link-muted">{{ filingClosedSourceDe(item.citation) }}</ExternalLink>
   </p>
-  <!-- Client-side data: the block appears once it is there and says nothing
-       while it is not — an empty heading would read as „none". Its own
-       heading names the item („Stellungnahmen zum Antrag", `RvStatements`). -->
-  <div v-else-if="statements" id="stellungnahmen" class="scroll-mt-6">
-    <RvStatements
-      :data="statements"
-      :filing-open="filingOpen"
-      :item="statementsItem"
-    />
-  </div>
+  <ItemStatements
+    v-else
+    :statements="statements"
+    :filing-open="filingOpen"
+    :item="statementsItem"
+    :failed-text="statementsFailed ? statementsUnavailableDe(copy) : null"
+  />
   <!-- The door's short card right under the Stellungnahmen, where one
        decides to file, whether or not the list has loaded: on a motion's
        page, whose „Im Parlament" goes on with the comparison and the
