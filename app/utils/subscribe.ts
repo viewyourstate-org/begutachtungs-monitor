@@ -1,5 +1,7 @@
 /**
- * The words and anchors of „Fristen abonnieren" (11.12.2026): the page
+ * The words and anchors of „Kalender und Feeds abonnieren" (11.12.2026;
+ * „Fristen abonnieren" until 22.12.2026, when the feeds came to bring a
+ * list's entries, not deadlines alone): the page
  * `/abonnieren` and the line a list carries (`SubscribeLinks`).
  *
  * One page holds every subscription and says what each link does; a list
@@ -10,6 +12,7 @@
  * that read as „Weiterlesen".
  */
 import { LAND_SLUG, SOURCE_NAME, type SourceCode } from '#shared/utils/laender'
+import { PAGE_NAME_DE } from '#shared/utils/pageNames'
 
 export const SUBSCRIBE_PATH = '/abonnieren'
 
@@ -52,9 +55,9 @@ export function subscribeFeedLabelDe(source: SourceCode): string {
 
 export const SUBSCRIBE_DE = {
   /** The link on a page of several sources. */
-  link: 'Fristen abonnieren: Kalender oder RSS',
+  link: PAGE_NAME_DE[SUBSCRIBE_PATH],
   /** After the line's links: the page with the other sources and what each link does. */
-  more: 'Andere Quellen und Erklärung',
+  more: 'Weitere Kalender und Feeds',
   apple: 'Apple/Outlook-Kalender',
   google: 'Google-Kalender',
   rss: 'RSS',

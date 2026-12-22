@@ -15,7 +15,8 @@
  *   label, then the link „RSS-Feed"; maintainer, 22.12.2026): the list as
  *   it stands (`feed`, `listFeedOfferOf`) where filters are set, „Diese
  *   gefilterte Liste abonnieren", else the source's own feed, „Entwürfe des
- *   Bundes abonnieren"; then „Andere Quellen und Erklärung" to `/abonnieren`.
+ *   Bundes abonnieren". A third, quiet line „Weitere Kalender und Feeds"
+ *   leads to `/abonnieren`: it belongs to neither kind.
  *   Each link follows what the list shows, so a reader never chooses
  *   between two feeds of nearly the same rows.
  * - no `source` (the home page, `/laender/alle`): one link to `/abonnieren`.
@@ -79,7 +80,7 @@ const feedLine = computed(() => {
          and not the server (a hydration mismatch). -->
     <!-- Links set apart by a gap, not a dot (29.11.2026): the underline
          already marks where a link ends (`docs/decisions/ui.md`); the last,
-         „Andere Quellen und Erklärung →", is quiet and keeps the row's regular
+         „Weitere Kalender und Feeds →", is quiet and keeps the row's regular
          weight, set apart by the gap and its arrow (11.12.2026). The
          targets are layout, not `tap-target` (29.11.2026): its negative
          margins let a wrapped line's targets cover the lower half of the
@@ -116,11 +117,13 @@ const feedLine = computed(() => {
           </template>
           <!-- No link where nothing new can arrive, and no silence either. -->
           <span v-else class="py-2 text-ink-muted">{{ SUBSCRIBE_DE.listFeedClosed }}</span>
-          <NuxtLink
-            :to="{ path: SUBSCRIBE_PATH, hash: `#${subscribeAnchorOf(source)}` }"
-            class="inline-flex min-h-target items-center link-quiet"
-          >{{ SUBSCRIBE_DE.more }} →</NuxtLink>
         </p>
+        <!-- The way to every other subscription, in the column of the
+             lines' words: it belongs to neither kind. -->
+        <NuxtLink
+          :to="{ path: SUBSCRIBE_PATH, hash: `#${subscribeAnchorOf(source)}` }"
+          class="col-start-2 inline-flex min-h-target items-center justify-self-start link-quiet"
+        >{{ SUBSCRIBE_DE.more }} →</NuxtLink>
       </div>
     </template>
     <!-- Blue and standalone: subscribing is something to do (`docs/decisions/ui.md`, two hues). -->

@@ -491,7 +491,7 @@
 
 /*
  * The navigation link: the standalone link that takes the reader somewhere
- * at the page's level — a back link, „Alle … →", „Fristen abonnieren", a
+ * at the page's level — a back link, „Alle … →", „Kalender und Feeds abonnieren", a
  * way on alone in its paragraph. `link-quiet` in medium weight, named once
  * (11.12.2026): the weight was written out beside `link-quiet` at some
  * thirty call sites, and two links on the homepage had missed it.

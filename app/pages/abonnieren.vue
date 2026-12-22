@@ -1,6 +1,6 @@
 <script setup lang="ts">
 /**
- * „Fristen abonnieren" (11.12.2026): every subscription the monitor offers,
+ * „Kalender und Feeds abonnieren" („Fristen abonnieren" from 11. to 22.12.2026): every subscription the monitor offers,
  * and what each kind of link does. Until then the links stood in a fold on
  * every list and the explanation on `/ueber` („Abonnieren"), which now
  * points here: each fact on one page.

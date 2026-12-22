@@ -292,7 +292,7 @@ filters and spans, the homepage and the site search. What an entry holds, and th
   may take part; the search, at the height and with the corners of every
   field of the site (below `sm` its button the search's sign alone, named
   „Suchen"; a pill was tried the same day and dropped),
-  and under it, visible and centred, „Fristen abonnieren"
+  and under it, visible and centred, „Kalender und Feeds abonnieren"
   (`SubscribeLinks`, a link to `/abonnieren` since 11.12.2026, see
   below); a tile per level, EU,
   Bund, Länder in the header's order, three columns from `md`; under them
@@ -370,8 +370,13 @@ filters and spans, the homepage and the site search. What an entry holds, and th
   order the feed does not keep), else the source's own feed („Entwürfe des
   Bundes abonnieren": the feed brings entries, the calendar deadlines; not
   „Diese Liste": measured 22.12.2026, the source's feed holds other
-  entries in another order, and its subscribers keep it), then „Andere
-  Quellen und Erklärung" to the source's anchor. The selection's feed only while the list's span runs
+  entries in another order, and its subscribers keep it). A third, quiet
+  line „Weitere Kalender und Feeds →" leads to the source's anchor on
+  `/abonnieren`, „Kalender und Feeds abonnieren" („Fristen abonnieren"
+  until 22.12.2026; maintainer: the feeds bring entries, not deadlines
+  alone); a line of its own, since it belongs to neither kind, and visible
+  like the others (a fold weighed a third time that day and left: the
+  filtered list's feed belongs in sight when a reader has just filtered). The selection's feed only while the list's span runs
   to today (no period chosen, the running one, or a span of the reader's
   own without an end before today), since a closed span gains nothing
   new. Where it has ended, one plain sentence in the link's place, no

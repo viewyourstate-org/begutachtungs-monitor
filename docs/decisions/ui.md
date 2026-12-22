@@ -965,7 +965,7 @@ the reasoning in full stands in that component's header comment.
   (no room on a phone).
 - **A link that takes the reader somewhere is medium weight; a link that
   is the content keeps its surroundings' weight** (11.12.2026, `link-nav`
-  beside `link-quiet`). Back links, „Alle … →", „Fristen abonnieren", the
+  beside `link-quiet`). Back links, „Alle … →", „Kalender und Feeds abonnieren", the
   homepage's links to /wege and /zahlen, a way on alone in its paragraph
   („Zum Grundsatzgesetz … →", „Derselbe Entwurf im RIS", the error
   page's) and a document opened from a row's own column (PDF, HTML, a
@@ -985,8 +985,9 @@ the reasoning in full stands in that component's header comment.
   of the Datenlage panels and the ways on at the foot of an opened row
   on /rechtslage, both one `LinkRow`; `link-nav-apparatus` refuses
   `link-nav` in their files. The same holds for a link that closes a row of regular
-  actions: „Andere Quellen und Erklärung →" after a list's feed link
-  keeps its weight, while the same component's lone „Fristen abonnieren" is
+  actions: „Weitere Kalender und Feeds →" under a list's subscribe lines
+  keeps their weight, while the same component's lone „Kalender und Feeds
+  abonnieren" is
   `link-nav`.
   Underlined for now, each for its own reason: a document or citation
   that is a fact's value (Materialien, the source of a quote, a
