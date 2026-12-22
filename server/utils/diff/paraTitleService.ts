@@ -36,6 +36,7 @@
 import type { LawStationId, ParagraphTitlesResponse, ProcedureRoot } from '#shared/types'
 import { meRoot, rootKey } from '#shared/utils/procedureRoot'
 import { getLawDiff, getRootLawDiff } from './lawDiffService'
+import { draftMotionOf, motionKeyOf } from './draftMotion'
 import { findLawStations } from './stationDocuments'
 import { fetchDocument } from '../upstream/fetchDocument'
 import type { TextBlock } from '../lawtext/lawUnits'
@@ -125,7 +126,9 @@ async function clauseBlocks(
 
 /** The names of one pair — cached, and stored only when complete (`getParagraphTitles`). */
 const readParagraphTitles = defineCachedFunction(
-  async (root: ProcedureRoot, from: LawStationId, to: LawStationId): Promise<Gathered<ParagraphTitlesResponse>> => {
+  // `motionKey` only keys the cache (`motionKeyOf`): the comparison below resolves the motion itself.
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
+  async (root: ProcedureRoot, from: LawStationId, to: LawStationId, motionKey: string = ''): Promise<Gathered<ParagraphTitlesResponse>> => {
     const { gp, inr } = root
     const detail = await getGegenstand(gp, root.ityp, inr)
     // The reference date is the draft's Einlangen — the law as the draft
@@ -222,7 +225,8 @@ const readParagraphTitles = defineCachedFunction(
     // different § there, and a § name carried over from another pair would
     // be exactly the wrong name this module refuses to produce.
     // `rootKey` keeps a draft's key what it always was.
-    getKey: (root: ProcedureRoot, from: LawStationId, to: LawStationId) => `${rootKey(root)}-${from}-${to}`,
+    // A draft a motion carries adds the motion (22.12.2026), as the comparison's key does.
+    getKey: (root: ProcedureRoot, from: LawStationId, to: LawStationId, motionKey: string = '') => `${rootKey(root)}-${from}-${to}${motionKey}`,
     maxAge: DERIVED_ANALYSIS_TTL_S,
     swr: false,
     validate: onlyComplete,
@@ -231,7 +235,7 @@ const readParagraphTitles = defineCachedFunction(
 
 /** The § names of one pair, for the route — the cached half above, unwrapped. */
 export async function getParagraphTitles(gp: string, inr: number, from: LawStationId, to: LawStationId): Promise<ParagraphTitlesResponse> {
-  return (await readParagraphTitles(meRoot(gp, inr), from, to)).value
+  return (await readParagraphTitles(meRoot(gp, inr), from, to, motionKeyOf(await draftMotionOf(gp, inr)))).value
 }
 
 /** The same for any root — a Vorlage or Antrag without a Begutachtung. */

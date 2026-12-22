@@ -321,3 +321,11 @@ describe('lawDiffScopeOf and lawDiffSteps', () => {
     expect(parliamentComparisonAnchor([])).toBeNull()
   })
 })
+
+/* The question of a draft's comparison with the Initiativantrag that
+ * carried it (22.12.2026), as the draft endpoint answers it. */
+describe('the pair of draft and Initiativantrag', () => {
+  it('asks what changed, never what was taken over', () => {
+    expect(lawStationPairQuestion('me', 'antrag')).toBe('Was sich vom Entwurf bis zum Initiativantrag geändert hat')
+  })
+})

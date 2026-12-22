@@ -570,7 +570,7 @@ const mergedNote = computed(() =>
     pair.from,
     pair.to,
     data.value?.largerAct ?? null,
-    data.value?.otherDrafts?.length ? { others: data.value.otherDrafts, gp: props.gp } : null,
+    data.value?.otherDrafts?.length ? { others: data.value.otherDrafts, gp: props.gp, byWording: data.value.bundledByWording } : null,
     first,
   ),
 )
@@ -591,7 +591,7 @@ const droppedLaws = computed(() => new Set((data.value?.droppedLaws ?? []).map((
 const outsideNote = computed(() =>
   pair.from === 'me' || !data.value?.bundledWithOtherDrafts
     ? null
-    : outsideDraftNote(data.value.lawsOutsideDraft, data.value.largerAct),
+    : outsideDraftNote(data.value.lawsOutsideDraft, data.value.largerAct, data.value.bundledByWording),
 )
 const droppedNote = computed(() =>
   droppedLawsNote(data.value?.lawsOnlyInFrom ?? [], pair.from, pair.to, first),

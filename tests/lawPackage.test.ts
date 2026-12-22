@@ -135,3 +135,22 @@ describe('the merged note names the drafts the record names (03.10.2026)', () =>
     expect(mergedLawsNote(laws('A'), 'rv', 'ausschuss', null, { others: [{ gp: 'XXVIII', inr: 45 }], gp: 'XXVIII' })).not.toContain('45/ME')
   })
 })
+
+/* An Initiativantrag that carries the draft (22.12.2026): no sentence may
+ * name a Regierungsvorlage, and a bundle found by wording is said as ours. */
+describe('the sentences on the Antrag\'s route', () => {
+  const law = (article: string) => ({ article, units: 3 })
+  it('says the Antrag holds the other drafts by its wording, never that a Vorlage bundles them', () => {
+    const note = mergedLawsNote([law('Gewaltschutzgesetz')], 'me', 'antrag', null, { others: [{ gp: 'XXVI', inr: 155 }, { gp: 'XXVI', inr: 158 }], gp: 'XXVI', byWording: true })
+    expect(note).toBe('Die Antragsfassung ändert ein weiteres Gesetz, das in diesem Entwurf nicht vorkommt: Gewaltschutzgesetz. Der Antrag enthält dem Wortlaut nach diesen Entwurf zusammen mit 2 anderen Ministerialentwürfen (155/ME und 158/ME); verglichen wird deshalb, was in beiden Texten steht.')
+    expect(note).not.toMatch(/Regierungsvorlage/)
+  })
+  it('names no Vorlage where the Antrag stands alone', () => {
+    expect(mergedLawsNote([law('A-Gesetz')], 'me', 'antrag')).toMatch(/Ein Antrag kann mehr ändern als ein Entwurf/)
+    expect(droppedLawsNote([law('A-Gesetz')], 'me', 'antrag')).toBe('Der Entwurf ändert ein Gesetz, das in dieser Antragsfassung nicht vorkommt: A-Gesetz. Ein Entwurf kann in mehrere Anträge oder Vorlagen münden — möglicherweise steht es in einem anderen Text.')
+  })
+  it('opens the later pairs\' cut with the Antrag, not a Vorlage', () => {
+    expect(outsideDraftNote([law('B-Gesetz')], null, true)).toBe('Der Antrag enthält dem Wortlaut nach diesen Entwurf zusammen mit anderen Ministerialentwürfen. Verglichen und gezählt wird nur, was zu diesem Entwurf gehört; nicht verglichen ist ein weiteres Gesetz: B-Gesetz.')
+    expect(outsideDraftNote([], null)).toMatch(/^Die Regierungsvorlage fasst/)
+  })
+})

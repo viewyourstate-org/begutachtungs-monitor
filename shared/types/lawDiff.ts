@@ -431,6 +431,15 @@ export interface LawDiffResponse {
   /** The other Ministerialentwürfe that Vorlage bundles, from the same record; empty unless `bundledWithOtherDrafts`. */
   otherDrafts: { gp: string; inr: number }[]
   /**
+   * The bundle is the monitor's own finding, not Parliament's (22.12.2026):
+   * the draft's text came as an Initiativantrag that carries other drafts
+   * whole too, matched by wording (`MotionPath`, `motionAlsoCarries`). No
+   * record of Parliament links the drafts, so no sentence may say it does
+   * (`mergedLawsNote`, `outsideDraftNote`). Absent or false: Parliament's
+   * `preconst`, or nothing bundled.
+   */
+  bundledByWording?: boolean
+  /**
    * The act the draft was kundgemacht in, where the pair ends at the
    * Bundesgesetzblatt and the Vorlage bundles other drafts: the draft is then
    * one part of it, and the page says which act. Null otherwise.

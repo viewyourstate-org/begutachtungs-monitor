@@ -457,6 +457,10 @@ const PAIR_QUESTIONS: Readonly<Record<string, string>> = {
   'me>bgbl': 'Was sich vom Entwurf bis zum kundgemachten Gesetz geändert hat',
   'rv>bgbl': 'Was sich von der Regierungsvorlage bis zum Gesetz geändert hat',
   'ausschuss>bgbl': 'Was sich nach dem Ausschuss bis zum Gesetz geändert hat',
+  // A draft whose text came as an Initiativantrag (22.12.2026): the step
+  // between the two first texts, temporal like the Vorlage's — what is
+  // different, never what the Antrag „took over".
+  'me>antrag': 'Was sich vom Entwurf bis zum Initiativantrag geändert hat',
   'antrag>ausschuss': 'Was der Ausschuss am Antrag geändert hat',
   'antrag>plenum': 'Was das Parlament am Antrag geändert hat',
   'antrag>bgbl': 'Was sich vom Antrag bis zum Gesetz geändert hat',

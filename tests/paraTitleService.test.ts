@@ -24,6 +24,8 @@ import { clearNitroCache, nitroCacheKeys, nitroCachedFunction } from './helpers/
 vi.stubGlobal('defineCachedFunction', nitroCachedFunction)
 
 vi.mock('../server/utils/parliament/drafts', () => ({ getGegenstand: vi.fn(), getDraftsForGp: vi.fn() }))
+// The motion behind a draft (22.12.2026, `draftMotionOf`): none here.
+vi.mock('../server/utils/diff/draftMotion', () => ({ draftMotionOf: vi.fn(async () => null), motionKeyOf: () => '' }))
 vi.mock('../server/utils/diff/lawDiffService', () => ({ getLawDiff: vi.fn() }))
 vi.mock('../server/utils/ris/begutCorpus', () => ({ getRisMapForGp: vi.fn() }))
 vi.mock('../server/utils/upstream/fetchDocument', () => ({ fetchDocument: vi.fn() }))

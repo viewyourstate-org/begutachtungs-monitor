@@ -93,7 +93,7 @@ export function mergedLawsNote(
   from: LawStationId,
   to: LawStationId,
   act: LargerAct = null,
-  bundled: { others: readonly DraftRef[]; gp: string } | null = null,
+  bundled: { others: readonly DraftRef[]; gp: string; byWording?: boolean } | null = null,
   first: FirstTextName | null = null,
 ): string | null {
   if (!laws.length) return null
@@ -109,13 +109,22 @@ export function mergedLawsNote(
   // And where the act is known to bundle this draft with others, the
   // mechanism is not a guess: the sentence names the act — or, short of the
   // Kundmachung, the drafts the Vorlage absorbed.
+  //
+  // An Initiativantrag that carries other drafts too (22.12.2026): the
+  // bundle is the monitor's reading of the wording, which no record of
+  // Parliament's states, so the sentence says „dem Wortlaut nach" and names
+  // no Vorlage.
   const why = act
     ? `Der Entwurf wurde ${actPhrase(act)}; verglichen wird deshalb, was in beiden Texten steht.`
-    : from === 'me' && bundled?.others.length
-      ? `Die Regierungsvorlage fasst diesen Entwurf ${bundledWith(bundled.others, bundled.gp)} zusammen; verglichen wird deshalb, was in beiden Texten steht.`
-      : from === 'me' && to === 'rv'
-        ? 'Eine Regierungsvorlage fasst häufig mehrere Ministerialentwürfe zusammen; verglichen wird deshalb, was in beiden Texten steht.'
-        : 'Im Parlament werden Vorlagen zusammengefasst und geteilt; verglichen wird deshalb, was in beiden Texten steht.'
+    : from === 'me' && bundled?.others.length && bundled.byWording
+      ? `Der Antrag enthält dem Wortlaut nach diesen Entwurf zusammen ${bundledWith(bundled.others, bundled.gp)}; verglichen wird deshalb, was in beiden Texten steht.`
+      : from === 'me' && bundled?.others.length
+        ? `Die Regierungsvorlage fasst diesen Entwurf ${bundledWith(bundled.others, bundled.gp)} zusammen; verglichen wird deshalb, was in beiden Texten steht.`
+        : from === 'me' && to === 'rv'
+          ? 'Eine Regierungsvorlage fasst häufig mehrere Ministerialentwürfe zusammen; verglichen wird deshalb, was in beiden Texten steht.'
+          : from === 'me' && to === 'antrag'
+            ? 'Ein Antrag kann mehr ändern als ein Entwurf; verglichen wird deshalb, was in beiden Texten steht.'
+            : 'Im Parlament werden Vorlagen zusammengefasst und geteilt; verglichen wird deshalb, was in beiden Texten steht.'
   return `${subject(to, first)} ändert ${clause}: ${formatLawList(laws)}. ${why}`
 }
 
@@ -132,9 +141,12 @@ export function droppedLawsNote(
     ? `ein Gesetz, das ${inThis(to, first)} nicht vorkommt`
     : `${laws.length} Gesetze, die ${inThis(to, first)} nicht vorkommen`
   const why =
-    from === 'me'
-      ? `Ein Entwurf kann in mehrere Regierungsvorlagen münden — möglicherweise ${one ? 'steht es' : 'stehen sie'} in einer anderen.`
-      : `Der Text kann im Parlament geteilt worden sein — möglicherweise ${one ? 'steht es' : 'stehen sie'} in einer anderen Vorlage.`
+    from === 'me' && to === 'antrag'
+      // The Antrag's route (22.12.2026): no Regierungsvorlage to name.
+      ? `Ein Entwurf kann in mehrere Anträge oder Vorlagen münden — möglicherweise ${one ? 'steht es' : 'stehen sie'} in einem anderen Text.`
+      : from === 'me'
+        ? `Ein Entwurf kann in mehrere Regierungsvorlagen münden — möglicherweise ${one ? 'steht es' : 'stehen sie'} in einer anderen.`
+        : `Der Text kann im Parlament geteilt worden sein — möglicherweise ${one ? 'steht es' : 'stehen sie'} in einer anderen Vorlage.`
   return `${subject(from, first)} ändert ${clause}: ${formatLawList(laws)}. ${why}`
 }
 
@@ -152,9 +164,16 @@ export function droppedLawsNote(
  * Framing rule: what the texts contain, never a
  * verdict on a draft that went into a larger act.
  */
-export function outsideDraftNote(laws: readonly LawPackageEntry[], act: LargerAct): string {
+export function outsideDraftNote(
+  laws: readonly LawPackageEntry[],
+  act: LargerAct,
+  /** The bundle is an Initiativantrag's, read off the wording (`LawDiffResponse.bundledByWording`, 22.12.2026). */
+  byWording = false,
+): string {
   const kundgemacht = act ? `, und er wurde ${actPhrase(act)}` : ''
-  const lead = `Die Regierungsvorlage fasst diesen Entwurf mit anderen Ministerialentwürfen zusammen${kundgemacht}.`
+  const lead = byWording
+    ? `Der Antrag enthält dem Wortlaut nach diesen Entwurf zusammen mit anderen Ministerialentwürfen${kundgemacht}.`
+    : `Die Regierungsvorlage fasst diesen Entwurf mit anderen Ministerialentwürfen zusammen${kundgemacht}.`
   // Nothing cut: the draft's text unreadable, or its laws the whole text
   // (two drafts amending one law). Then the counts are the text's, and the
   // sentence has to say so rather than let them pass for the draft's.

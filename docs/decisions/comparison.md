@@ -83,6 +83,21 @@ new law's text on its draft page. What an entry holds, and the other areas:
   (`OBJECTION_STEPS_NOTE_DE`; over the one comparison of both steps until
   08.12.2026, when each step got its own, `docs/decisions/ui.md`); the
   whole-way comparison reads the promulgated text.
+- **A draft an Initiativantrag carries whole compares on its own root**
+  (22.12.2026, `draftMotion.ts`, `lawDiffService.ts`): Entwurf →
+  Antragsfassung → Ausschuss → Plenum → Bundesgesetzblatt, the Antrag's
+  record standing where the Vorlage's would, and `antrag` accepted by the
+  draft endpoints for such a draft only. Where the Antrag carries other
+  drafts whole too, the later pairs are cut as for a bundling Vorlage, and
+  the sentences say the bundle is read off the wording
+  (`bundledByWording`), never that Parliament links the drafts. A
+  committee's motion is not compared with the draft
+  (`COMMITTEE_MOTION_NOT_COMPARED_DE`). **The page does not show these
+  pairs yet:** `station.ts`'s first run over the 42 drafts held every
+  mutation but broke the heading invariant at XXVII 343/ME on each pair
+  from the draft (§§ 1, 25, 54), the class XXVI 76/ME breaks on the
+  Vorlage's route. The page waits until that is fixed and the section
+  `motions` runs clean.
 - **Later-station comparisons are cut to the draft's own laws only where
   Parliament's `preconst` says the Regierungsvorlage bundles other drafts,**
   never by package size (§12.33, §12.40).
