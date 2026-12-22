@@ -1,3 +1,10 @@
 {
-  "changes": []
+  "changes": [
+    {
+      "id": "gefilterte-liste-als-feed",
+      "day": "2026-12-22",
+      "text": "Jede gefilterte Liste der Entwürfe des Bundes und der Länder bekam einen eigenen RSS-Feed, der genau die Einträge dieser Liste bringt. Er steht oben auf der Liste, gleich unter dem Kalender.",
+      "where": "/abonnieren"
+    }
+  ]
 }
