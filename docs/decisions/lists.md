@@ -362,7 +362,13 @@ filters and spans, the homepage and the site search. What an entry holds, and th
   words; „Fristen abonnieren" alone, over the Land chooser, could read as
   every Land or the chosen one), „Fristen dieses Ministeriums abonnieren"
   while a ministry is chosen (its name would break the line on a phone;
-  the filter names it), then the two calendar links. The feed's line is
+  the filter names it), then the two calendar links. With a filter set
+  the line opens with „Alle" („Alle Fristen des Landes Salzburg
+  abonnieren"): the calendar does not follow the filters, the feed below
+  does, and a plain „Fristen abonnieren" over „Diese gefilterte Liste
+  abonnieren" would read as a filtered calendar (maintainer, 22.12.2026;
+  asked whether both lines should simply read „Fristen abonnieren" and
+  „Gefilterte Liste abonnieren"). The feed's line is
   built the same way, a label and one link „RSS-Feed" (maintainer,
   22.12.2026), and follows the list: „Diese gefilterte Liste abonnieren"
   with filters set (`/feed.xml?liste=`, `listFeedOfferOf`; not „Auswahl",

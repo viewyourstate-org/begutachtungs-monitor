@@ -71,6 +71,21 @@ export function listFeedOfferOf(
   return query[LIST_FEED_PARAM] === 'laender' ? { kind: 'link', query, whole: true } : { kind: 'none' }
 }
 
+/** The feed's keys a ministry's calendar follows too (`/kalender.ics?ressort=`): its drafts are the ministry's. */
+const MINISTRY_CALENDAR_KEYS = new Set(['wer', 'ministry'])
+
+/**
+ * Whether the list carries a filter its calendar does not follow, so the
+ * calendar's line says „Alle Fristen …" against the filtered list's feed
+ * (22.12.2026, maintainer). A closed span counts (the calendar runs on); a
+ * ministry alone does not (its calendar holds the same drafts).
+ */
+export function feedFiltersBeyondCalendar(offer: ListFeedOffer, ministry?: string): boolean {
+  if (offer.kind === 'closed') return true
+  if (offer.kind === 'none' || offer.whole) return false
+  return Object.keys(offer.query).some((key) => key !== LIST_FEED_PARAM && !(ministry && MINISTRY_CALENDAR_KEYS.has(key)))
+}
+
 /**
  * One ministry's feed: the Bund's list filtered to it, exactly the link the
  * list offers under „Ministerien" (maintainer, 22.12.2026). The old

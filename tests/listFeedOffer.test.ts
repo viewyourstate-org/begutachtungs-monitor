@@ -5,7 +5,7 @@
  */
 import { describe, expect, it } from 'vitest'
 import { draftFiltersFromQuery } from '../shared/utils/draftList/filters'
-import { feedListeOf, listFeedOfferOf, ministryFeedPathOf, runningGpOf } from '../shared/utils/draftList/feedOffer'
+import { feedFiltersBeyondCalendar, feedListeOf, listFeedOfferOf, ministryFeedPathOf, runningGpOf } from '../shared/utils/draftList/feedOffer'
 import { listFiltersOfQuery } from '../shared/utils/draftList/pageFilters'
 import { GP_STARTS, gpOfDay, intToRoman, romanToInt } from '../shared/utils/gp'
 import { LAND_CODES } from '../shared/utils/laender'
@@ -119,5 +119,26 @@ describe('listFeedUrlOf', () => {
   it('repeats a parameter with several values and encodes each', () => {
     expect(listFeedUrlOf({ liste: 'bund', thema: ['Bildung', 'Arbeit & Soziales'], status: 'open' }))
       .toBe('/feed.xml?liste=bund&thema=Bildung&thema=Arbeit+%26+Soziales&status=open')
+  })
+})
+
+describe('feedFiltersBeyondCalendar', () => {
+  const listOffer = (query: Record<string, string>, sources = BUND) =>
+    listFeedOfferOf(listFiltersOfQuery(query, sources), sources, TODAY)
+
+  it('is false without a filter, and on every Land\'s whole list', () => {
+    expect(feedFiltersBeyondCalendar(listOffer({}))).toBe(false)
+    expect(feedFiltersBeyondCalendar(listOffer({}, SBG))).toBe(false)
+    expect(feedFiltersBeyondCalendar(listOffer({}, ALLE))).toBe(false)
+  })
+
+  it('is true for a filter the calendar does not follow, and for a closed span', () => {
+    expect(feedFiltersBeyondCalendar(listOffer({ status: 'open' }, SBG))).toBe(true)
+    expect(feedFiltersBeyondCalendar(listOffer({ gp: OLD_GP }))).toBe(true)
+  })
+
+  it('is false for a ministry alone, whose calendar holds the same drafts, and true with a filter beside it', () => {
+    expect(feedFiltersBeyondCalendar(listOffer({ ministry: 'BMJ' }), 'BMJ')).toBe(false)
+    expect(feedFiltersBeyondCalendar(listOffer({ ministry: 'BMJ', thema: 'Bildung' }), 'BMJ')).toBe(true)
   })
 })

@@ -38,7 +38,7 @@
  * it and is offered nowhere.
  */
 import type { SourceCode } from '#shared/utils/laender'
-import type { ListFeedOffer } from '#shared/utils/draftList/feedOffer'
+import { feedFiltersBeyondCalendar, type ListFeedOffer } from '#shared/utils/draftList/feedOffer'
 import { feedUrlsOf, listFeedUrlOf } from '~/composables/useFeedUrls'
 import { SUBSCRIBE_DE, SUBSCRIBE_PATH, subscribeAnchorOf, subscribeFeedLabelDe, subscribeLineLabelDe } from '~/utils/subscribe'
 
@@ -57,6 +57,8 @@ const calendarUrls = computed(() =>
 )
 const selectionFeedUrl = computed(() => (props.feed?.kind === 'link' ? listFeedUrlOf(props.feed.query) : null))
 const closed = computed(() => props.feed?.kind === 'closed')
+/* A filter the calendar does not follow: its line opens with „Alle" (`subscribeLineLabelDe`). */
+const filtered = computed(() => (props.feed ? feedFiltersBeyondCalendar(props.feed, props.ministry || undefined) : false))
 /*
  * The feed's line, a label and one link „RSS-Feed", as the calendar's line
  * is (maintainer, 22.12.2026): the selection's feed where filters are set,
@@ -97,7 +99,7 @@ const feedLine = computed(() => {
           <UIcon name="i-lucide-calendar-plus" class="size-4 shrink-0 text-ink-muted" aria-hidden="true" />
         </span>
         <p class="flex flex-wrap items-center gap-x-4">
-          <span class="inline-flex min-h-target items-center font-medium text-ink">{{ subscribeLineLabelDe(source, ministry || undefined) }}:</span>
+          <span class="inline-flex min-h-target items-center font-medium text-ink">{{ subscribeLineLabelDe(source, ministry || undefined, filtered) }}:</span>
           <!-- A plain <a>, not ExternalLink: `webcal://` opens no page. The
              operating system hands it to Apple Calendar or Outlook and the tab
              stays here, so `_blank` would only leave an empty tab behind

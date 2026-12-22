@@ -36,10 +36,17 @@ export function subscribeAnchorOf(source: SourceCode): string {
  * chosen one). A ministry chosen on the Bund's list: its calendar, not
  * named (a ministry's name would break the line on a phone; the filter
  * right below names it).
+ *
+ * `filtered`: the list carries a filter the calendar does not follow, so
+ * the line opens with „Alle" against the feed line's „Diese gefilterte
+ * Liste" below it (22.12.2026, maintainer). Without it a plain „Fristen
+ * abonnieren" over a filtered feed would read as a filtered calendar.
  */
-export function subscribeLineLabelDe(source: SourceCode, ministry?: string): string {
-  if (source === 'bund') return ministry ? 'Fristen dieses Ministeriums abonnieren' : 'Fristen des Bundes abonnieren'
-  return `Fristen des Landes ${SOURCE_NAME[source]} abonnieren`
+export function subscribeLineLabelDe(source: SourceCode, ministry?: string, filtered = false): string {
+  const scope = source === 'bund'
+    ? (ministry ? 'dieses Ministeriums' : 'des Bundes')
+    : `des Landes ${SOURCE_NAME[source]}`
+  return `${filtered ? 'Alle Fristen' : 'Fristen'} ${scope} abonnieren`
 }
 
 /**
