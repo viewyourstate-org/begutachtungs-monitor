@@ -3,8 +3,8 @@
  * `/abonnieren` and the line a list carries (`SubscribeLinks`).
  *
  * One page holds every subscription and says what each link does; a list
- * whose source is one carries that source's three links in one line and
- * a link to the page, and a page that shows several sources (the home
+ * whose source is one carries two lines, its calendar and its feed, each
+ * following what the list shows (22.12.2026), and a link to the page, and a page that shows several sources (the home
  * page, `/laender/alle`) carries the link alone. Until 11.12.2026 every
  * page carried a fold with all eleven sources, 33 links behind one line
  * that read as „Weiterlesen".
@@ -19,13 +19,27 @@ export function subscribeAnchorOf(source: SourceCode): string {
 }
 
 /**
- * The label of a list's line: the source by the words of the page's title
- * („Entwürfe des Landes Burgenland"), so the line says by itself that it
- * subscribes to this source only (11.12.2026: „Fristen abonnieren" alone,
- * over the Land chooser, could read as every Land or the chosen one).
+ * The label of a list's calendar line: the source by the words of the
+ * page's title („Entwürfe des Landes Burgenland"), so the line says by
+ * itself that it subscribes to this source only (11.12.2026: „Fristen
+ * abonnieren" alone, over the Land chooser, could read as every Land or the
+ * chosen one). A ministry chosen on the Bund's list: its calendar, not
+ * named (a ministry's name would break the line on a phone; the filter
+ * right below names it).
  */
-export function subscribeLineLabelDe(source: SourceCode): string {
-  return source === 'bund' ? 'Fristen des Bundes abonnieren' : `Fristen des Landes ${SOURCE_NAME[source]} abonnieren`
+export function subscribeLineLabelDe(source: SourceCode, ministry?: string): string {
+  if (source === 'bund') return ministry ? 'Fristen dieses Ministeriums abonnieren' : 'Fristen des Bundes abonnieren'
+  return `Fristen des Landes ${SOURCE_NAME[source]} abonnieren`
+}
+
+/**
+ * The feed line's link on a list without a filter: the source's own feed
+ * (`/feed.xml`, `?quelle=`), named like the calendar line above it. Not
+ * „Diese Liste": the source's feed is not the list's rows (22.12.2026,
+ * measured: other entries, another order).
+ */
+export function subscribeFeedLabelDe(source: SourceCode): string {
+  return source === 'bund' ? 'RSS-Feed des Bundes abonnieren' : `RSS-Feed des Landes ${SOURCE_NAME[source]} abonnieren`
 }
 
 export const SUBSCRIBE_DE = {
@@ -36,8 +50,6 @@ export const SUBSCRIBE_DE = {
   apple: 'Apple/Outlook-Kalender',
   google: 'Google-Kalender',
   rss: 'RSS',
-  /** The second line on the Bund's list while a ministry is chosen. */
-  ministryLine: 'Nur dieses Ministerium',
   parlamentName: 'Im Parlament',
   /** The two feeds of Parliament's open items, by what an item is (`VORLAGEN_FEED_PARTS`). */
   regierungsvorlagen: 'Regierungsvorlagen',

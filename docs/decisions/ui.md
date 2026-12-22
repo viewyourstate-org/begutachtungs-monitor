@@ -985,8 +985,8 @@ the reasoning in full stands in that component's header comment.
   of the Datenlage panels and the ways on at the foot of an opened row
   on /rechtslage, both one `LinkRow`; `link-nav-apparatus` refuses
   `link-nav` in their files. The same holds for a link that closes a row of regular
-  actions: „Alle Möglichkeiten →" after Apple, Google and RSS keeps
-  their weight, while the same component's lone „Fristen abonnieren" is
+  actions: „Andere Quellen und Erklärung →" after a list's feed link
+  keeps its weight, while the same component's lone „Fristen abonnieren" is
   `link-nav`.
   Underlined for now, each for its own reason: a document or citation
   that is a fact's value (Materialien, the source of a quote, a

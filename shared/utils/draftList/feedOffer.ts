@@ -3,9 +3,9 @@
  * follow the list as it stands (22.12.2026): its filtered feed, a sentence
  * that there is none, or nothing.
  *
- * - No filter set: nothing. The source's own line in the page's head
- *   („Fristen des Bundes abonnieren: … RSS") is that list's feed already,
- *   and a second link to the same rows would only make a reader choose.
+ * - No filter set: nothing. The feed's line in the page's head carries
+ *   the source's own feed there („RSS-Feed des Bundes abonnieren",
+ *   `SubscribeLinks`), which its subscribers have; one feed link a line.
  * - Filters set, the span running to today: one link with the filters
  *   (`listFeedQuery`, the query the route reads back).
  * - Filters set, the span closed (an old period, a span of the reader's
@@ -67,8 +67,7 @@ export function listFeedOfferOf(
   if (Object.keys(query).some((key) => key !== LIST_FEED_PARAM)) return { kind: 'link', query }
   /* Every Land's list has no source line of its own, so without a filter it
    * would offer no RSS at all (maintainer, 22.12.2026). The Bund's and a
-   * Land's list keep their source's RSS alone there: two RSS links side by
-   * side would make a reader choose. */
+   * Land's list carry their source's feed in that place. */
   return query[LIST_FEED_PARAM] === 'laender' ? { kind: 'link', query, whole: true } : { kind: 'none' }
 }
 

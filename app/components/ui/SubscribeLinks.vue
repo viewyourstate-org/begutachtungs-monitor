@@ -6,34 +6,36 @@
  * mixed).
  *
  * Two forms, by what the page shows (11.12.2026, `app/utils/subscribe.ts`):
- * - `source` given (the Bund's list, a Land's list): that source's links in
- *   one line, its label naming the source, nothing to open, and a link to `/abonnieren` for the others
- *   and for what each link does.
+ * - `source` given (the Bund's list, a Land's list): two lines, by kind,
+ *   not by source (22.12.2026, maintainer: the links had grown to seven in
+ *   three lines, a line per source with every kind in it). The calendar's
+ *   line: its two links, of the chosen ministry where one is chosen
+ *   (`ministry`, the moment somebody decides „dieses Ministerium verfolge
+ *   ich"), else of the source. The feed's line: one link, the list as it
+ *   stands (`feed`, `listFeedOfferOf`) where filters are set, else the
+ *   source's own feed; then „Andere Quellen und Erklärung" to `/abonnieren`.
+ *   Each link follows what the list shows, so a reader never chooses
+ *   between two feeds of nearly the same rows.
  * - no `source` (the home page, `/laender/alle`): one link to `/abonnieren`.
  *   Several sources times three links do not fit a line, and the page says
  *   what a reader who has never subscribed to anything needs to know.
- * Before, one fold with all eleven sources stood on every page: its
- * summary read as „Weiterlesen", black, and opened onto 33 links.
+ *   `/laender/alle` adds its whole list's feed under it (`feed.whole`).
+ * Before 11.12.2026, one fold with all eleven sources stood on every page:
+ * its summary read as „Weiterlesen", black, and opened onto 33 links. A
+ * fold of this page's links was weighed again on 22.12.2026 and rejected:
+ * it hides the selection's feed in the moment a reader has just filtered.
  *
- * `ministry` adds that Ministerium's own calendar in a second line under
- * the Bund's: the filter is the moment somebody decides „dieses
- * Ministerium verfolge ich". Its feed is the selection's link below
- * (22.12.2026, maintainer: one ministry, one feed, exactly the list); the
- * line carried `/feed.xml?ressort=` until then, which still answers for
- * those subscribed to it and is offered nowhere.
- *
- * `feed` adds the list's own feed as it stands (22.12.2026,
- * `listFeedOfferOf`): with filters set, a last line with one link that
- * carries them, or, where the list's span has ended, the sentence that
- * there is none. Here and not under the count line: subscribing belongs to
- * the page's head (02.10.2026, `DraftListView`), outside every live
- * region. The link's text says the whole of it, so it stands without its
- * line's label.
+ * Where the list's span has ended, the feed's line says there is none
+ * (`feed.kind === 'closed'`): nothing new would arrive. In the page's head,
+ * not under the count line: subscribing belongs to the head (02.10.2026,
+ * `DraftListView`), outside every live region. `/feed.xml?ressort=`, the
+ * ministry's feed until 22.12.2026, still answers for those subscribed to
+ * it and is offered nowhere.
  */
 import type { SourceCode } from '#shared/utils/laender'
 import type { ListFeedOffer } from '#shared/utils/draftList/feedOffer'
 import { feedUrlsOf, listFeedUrlOf } from '~/composables/useFeedUrls'
-import { SUBSCRIBE_DE, SUBSCRIBE_PATH, subscribeAnchorOf, subscribeLineLabelDe } from '~/utils/subscribe'
+import { SUBSCRIBE_DE, SUBSCRIBE_PATH, subscribeAnchorOf, subscribeFeedLabelDe, subscribeLineLabelDe } from '~/utils/subscribe'
 
 const props = defineProps<{
   source?: SourceCode
@@ -42,10 +44,18 @@ const props = defineProps<{
 }>()
 
 const { siteUrl } = useRuntimeConfig().public
-const urls = computed(() => (props.source ? feedUrlsOf(siteUrl, props.source) : null))
-/* The chosen ministry's own calendar (11.12.2026; its feed is the selection's since 22.12.2026). */
-const ministryUrls = computed(() => (props.source === 'bund' && props.ministry ? feedUrlsOf(siteUrl, 'bund', props.ministry) : null))
+/* The calendar: the chosen ministry's on the Bund's list (11.12.2026), else the source's. */
+const calendarUrls = computed(() =>
+  props.source ? feedUrlsOf(siteUrl, props.source, props.source === 'bund' ? props.ministry || undefined : undefined) : null,
+)
 const selectionFeedUrl = computed(() => (props.feed?.kind === 'link' ? listFeedUrlOf(props.feed.query) : null))
+const closed = computed(() => props.feed?.kind === 'closed')
+/* The feed's line on a source's list: the selection's feed, or the source's own without a filter. */
+const feedLink = computed(() => {
+  if (!props.source || closed.value) return null
+  if (selectionFeedUrl.value) return { href: selectionFeedUrl.value, label: SUBSCRIBE_DE.listFeed }
+  return { href: feedUrlsOf(siteUrl, props.source).feedUrl, label: subscribeFeedLabelDe(props.source) }
+})
 </script>
 
 <template>
@@ -55,43 +65,46 @@ const selectionFeedUrl = computed(() => (props.feed?.kind === 'link' ? listFeedU
          and not the server (a hydration mismatch). -->
     <!-- Links set apart by a gap, not a dot (29.11.2026): the underline
          already marks where a link ends (`docs/decisions/ui.md`); the last,
-         „Alle Möglichkeiten →", is quiet and keeps the row's regular
+         „Andere Quellen und Erklärung →", is quiet and keeps the row's regular
          weight, set apart by the gap and its arrow (11.12.2026). The
          targets are layout, not `tap-target` (29.11.2026): its negative
          margins let a wrapped line's targets cover the lower half of the
          line above and take its clicks. -->
-    <!-- The list's form in one <template>: the ministry's line inside it,
-         so the `v-else` below answers this condition and not the ministry's
-         (11.12.2026: placed between them, it showed the home page's link
-         under the Bund's line whenever no ministry was chosen). -->
-    <template v-if="source && urls">
-      <p class="flex flex-wrap items-center gap-x-4 text-sm">
-        <span class="inline-flex min-h-target items-center gap-2 font-medium text-ink">
+    <!-- The list's form in one <template>, both lines inside it, so the
+         `v-else` below answers this condition and not the second line's
+         (11.12.2026: a line placed between them showed the home page's
+         link under the Bund's line). -->
+    <template v-if="source && calendarUrls">
+      <!-- Two columns, the icon and the line (22.12.2026): a line that
+           wraps on a phone stays under its words, not under its icon. -->
+      <div class="grid grid-cols-[auto_1fr] gap-x-2 text-sm">
+        <span class="flex min-h-target items-center self-start">
           <UIcon name="i-lucide-calendar-plus" class="size-4 shrink-0 text-ink-muted" aria-hidden="true" />
-          {{ subscribeLineLabelDe(source) }}:
         </span>
-        <!-- A plain <a>, not ExternalLink: `webcal://` opens no page. The
-           operating system hands it to Apple Calendar or Outlook and the tab
-           stays here, so `_blank` would only leave an empty tab behind
-           (Chrome), and „neues Fenster" and the ↗ would announce a window
-           that never opens. Google and RSS are pages. -->
-        <a :href="urls.webcalUrl" class="inline-flex min-h-target items-center link-inline">{{ SUBSCRIBE_DE.apple }}</a>
-        <ExternalLink :href="urls.googleCalUrl" class="inline-flex min-h-target items-center link-inline">{{ SUBSCRIBE_DE.google }}</ExternalLink>
-        <ExternalLink :href="urls.feedUrl" class="inline-flex min-h-target items-center link-inline">{{ SUBSCRIBE_DE.rss }}</ExternalLink>
-        <NuxtLink
-          :to="{ path: SUBSCRIBE_PATH, hash: `#${subscribeAnchorOf(source)}` }"
-          class="inline-flex min-h-target items-center link-quiet"
-        >{{ SUBSCRIBE_DE.more }} →</NuxtLink>
-      </p>
-      <!-- Its own line under the Bund's, with the calendar's two links: the
-         filter is the moment somebody decides „dieses Ministerium verfolge
-         ich", and one more link at the line's end did not say which. No
-         RSS here: the selection's link below is the ministry's feed. -->
-      <p v-if="ministryUrls" class="flex flex-wrap items-center gap-x-4 text-sm">
-        <span class="inline-flex min-h-target items-center pl-6 font-medium text-ink">{{ SUBSCRIBE_DE.ministryLine }}:</span>
-        <a :href="ministryUrls.webcalUrl" class="inline-flex min-h-target items-center link-inline">{{ SUBSCRIBE_DE.apple }}</a>
-        <ExternalLink :href="ministryUrls.googleCalUrl" class="inline-flex min-h-target items-center link-inline">{{ SUBSCRIBE_DE.google }}</ExternalLink>
-      </p>
+        <p class="flex flex-wrap items-center gap-x-4">
+          <span class="inline-flex min-h-target items-center font-medium text-ink">{{ subscribeLineLabelDe(source, ministry || undefined) }}:</span>
+          <!-- A plain <a>, not ExternalLink: `webcal://` opens no page. The
+             operating system hands it to Apple Calendar or Outlook and the tab
+             stays here, so `_blank` would only leave an empty tab behind
+             (Chrome), and „neues Fenster" and the ↗ would announce a window
+             that never opens. Google and RSS are pages. -->
+          <a :href="calendarUrls.webcalUrl" class="inline-flex min-h-target items-center link-inline">{{ SUBSCRIBE_DE.apple }}</a>
+          <ExternalLink :href="calendarUrls.googleCalUrl" class="inline-flex min-h-target items-center link-inline">{{ SUBSCRIBE_DE.google }}</ExternalLink>
+        </p>
+        <!-- The feed's line: its link says the whole of it, so it needs no label. -->
+        <span class="flex min-h-target items-center self-start">
+          <UIcon name="i-lucide-rss" class="size-4 shrink-0 text-ink-muted" aria-hidden="true" />
+        </span>
+        <p class="flex flex-wrap items-center gap-x-4">
+          <ExternalLink v-if="feedLink" :href="feedLink.href" class="inline-flex min-h-target items-center link-inline">{{ feedLink.label }}</ExternalLink>
+          <!-- No link where nothing new can arrive, and no silence either. -->
+          <span v-else class="py-2 text-ink-muted">{{ SUBSCRIBE_DE.listFeedClosed }}</span>
+          <NuxtLink
+            :to="{ path: SUBSCRIBE_PATH, hash: `#${subscribeAnchorOf(source)}` }"
+            class="inline-flex min-h-target items-center link-quiet"
+          >{{ SUBSCRIBE_DE.more }} →</NuxtLink>
+        </p>
+      </div>
     </template>
     <!-- Blue and standalone: subscribing is something to do (`docs/decisions/ui.md`, two hues). -->
     <NuxtLink
@@ -102,14 +115,16 @@ const selectionFeedUrl = computed(() => (props.feed?.kind === 'link' ? listFeedU
       <UIcon name="i-lucide-calendar-plus" class="size-4 shrink-0" aria-hidden="true" />
       {{ SUBSCRIBE_DE.link }}
     </NuxtLink>
-    <!-- The selection's feed, last and indented like the ministry's line
-         (under either form: a Land's line or the link to the page). -->
-    <p v-if="selectionFeedUrl" class="flex flex-wrap items-center pl-6 text-sm">
-      <ExternalLink :href="selectionFeedUrl" class="inline-flex min-h-target items-center link-inline">{{ feed?.kind === 'link' && feed.whole ? SUBSCRIBE_DE.listFeedWhole : SUBSCRIBE_DE.listFeed }}</ExternalLink>
-    </p>
-    <!-- No link where nothing new can arrive, and no silence either. -->
-    <p v-else-if="feed?.kind === 'closed'" class="pl-6 text-sm text-ink-muted">
-      {{ SUBSCRIBE_DE.listFeedClosed }}
-    </p>
+    <!-- `/laender/alle`: its whole list's feed, or the selection's, under the link to the page. -->
+    <template v-if="!source">
+      <p v-if="selectionFeedUrl" class="flex items-center gap-2 text-sm">
+        <UIcon name="i-lucide-rss" class="size-4 shrink-0 text-ink-muted" aria-hidden="true" />
+        <ExternalLink :href="selectionFeedUrl" class="inline-flex min-h-target items-center link-inline">{{ feed?.kind === 'link' && feed.whole ? SUBSCRIBE_DE.listFeedWhole : SUBSCRIBE_DE.listFeed }}</ExternalLink>
+      </p>
+      <p v-else-if="closed" class="flex items-start gap-2 text-sm text-ink-muted">
+        <UIcon name="i-lucide-rss" class="mt-0.5 size-4 shrink-0" aria-hidden="true" />
+        {{ SUBSCRIBE_DE.listFeedClosed }}
+      </p>
+    </template>
   </div>
 </template>

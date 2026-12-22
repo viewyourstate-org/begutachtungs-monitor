@@ -339,9 +339,9 @@ filters and spans, the homepage and the site search. What an entry holds, and th
   (`?ressort=`, one rule in `server/utils/ressortScope.ts`) and a feed,
   which since 22.12.2026 is the Bund's list filtered to it
   (`ministryFeedPathOf`; maintainer: one ministry, one feed, exactly the
-  list). The Bund's list, a ministry chosen, carries the calendar in a
-  second line and the feed as the selection's link, so it shows one RSS
-  link, not two. `/feed.xml?ressort=` answers as before for those
+  list). The Bund's list, a ministry chosen, carries its calendar in the
+  calendar's line and its feed as the selection's link, one RSS link.
+  `/feed.xml?ressort=` answers as before for those
   subscribed to it; no page offers it any more.
   Parliament's open items have two feeds, by what an item is, never by
   where it stands (`?quelle=parlament&art=regierungsvorlagen|antraege`,
@@ -354,36 +354,42 @@ filters and spans, the homepage and the site search. What an entry holds, and th
   list itself is that builder, its feed is exactly its rows
   (`/feed.xml?liste=…`, `docs/decisions/foundations.md`, „A list of
   drafts has a feed of exactly its rows"), so no second place chooses
-  sources. The Bund's list and a Land's list
-  carry their source's three links in one line, nothing to open, under a
-  label that names the source in the title's words („Fristen des Landes
-  Burgenland abonnieren", „Fristen des Bundes abonnieren"; „Fristen
-  abonnieren" alone, over the Land chooser, could read as every Land or
-  the chosen one), and „Andere Quellen und Erklärung" to the source's
-  anchor; the home page and
-  `/laender/alle`, which show several sources, carry one blue link to the
-  page. With filters set, the head carries one more line under them
-  (22.12.2026, `listFeedOfferOf`, `SubscribeLinks`' `feed`): „Diese
-  Auswahl als RSS-Feed abonnieren", the list's feed with its filters
-  (`/feed.xml?liste=`), indented like the ministry's line; only while the
-  list's span runs to today (no period chosen, the running one, or a span
-  of the reader's own without an end before today), since a closed span
-  gains nothing new. Where it has ended, one plain sentence in its place,
-  no gap's lead word: „Diese Auswahl gibt es nicht als Feed: In einem
+  sources. The Bund's list and a Land's list carry two lines, by kind
+  and not by source, nothing to open (22.12.2026, maintainer: with a line
+  per source plus a ministry's and a selection's line, the head had grown
+  to seven links in three lines). The calendar's line: „Fristen des Bundes
+  abonnieren", „Fristen des Landes Burgenland abonnieren" (the title's
+  words; „Fristen abonnieren" alone, over the Land chooser, could read as
+  every Land or the chosen one), „Fristen dieses Ministeriums abonnieren"
+  while a ministry is chosen (its name would break the line on a phone;
+  the filter names it), then the two calendar links. The feed's line: one
+  link that follows the list, „Diese Auswahl als RSS-Feed abonnieren" with
+  filters set (`/feed.xml?liste=`, `listFeedOfferOf`), else the source's
+  own feed („RSS-Feed des Bundes abonnieren"; not „Diese Liste": measured
+  22.12.2026, the source's feed holds other entries in another order, and
+  its subscribers keep it), then „Andere Quellen und Erklärung" to the
+  source's anchor. The selection's feed only while the list's span runs
+  to today (no period chosen, the running one, or a span of the reader's
+  own without an end before today), since a closed span gains nothing
+  new. Where it has ended, one plain sentence in the link's place, no
+  gap's lead word: „Diese Auswahl gibt es nicht als Feed: In einem
   abgeschlossenen Zeitraum kommt nichts Neues hinzu." (maintainer,
   22.12.2026: „Für einen abgeschlossenen Zeitraum gibt es keinen Feed"
-  stood under a working RSS link and read as if that link had none). No
-  filter, no line on the Bund's and a Land's list: the source's RSS
-  stands there, and a second would make a reader choose; the order alone
-  is no filter. `/laender/alle` has no source line, so without a filter
-  it offers „Diese Liste als RSS-Feed abonnieren" (maintainer,
-  22.12.2026). In the head,
+  stood under a working RSS link and read as if that link had none). The
+  order alone is no filter. The home page and `/laender/alle`, which show
+  several sources, carry one blue link to the page; `/laender/alle` has
+  no source feed, so under that link it offers „Diese Liste als
+  RSS-Feed abonnieren" without a filter and the selection's link with one
+  (maintainer, 22.12.2026). In the head,
   not under the count line, where subscribing stood until 02.10.2026
   (`DraftListView`). `/suche` offers none; `/abonnieren` says it in
   „Eine Auswahl als Feed". Rejected: the fold of all eleven sources on every page (until
   11.12.2026). Its summary was black text behind a chevron and read as
   „Weiterlesen", not as something to do, and it opened onto 33 links with
-  the page's own source sorted first.
+  the page's own source sorted first. Rejected again on 22.12.2026: a
+  fold of only the page's own links. It hides the selection's feed in the
+  moment a reader has just filtered, and the trouble was the number of
+  links, not that they showed.
 - **A level's tile states the number its page states, by the same
   function** (`homeEuStatus`, `homeBundStatus`, `homeLaenderStatus`). The
   EU's is `fensterPreview`'s total, which „Alle N offenen Fristen" on `/eu`
