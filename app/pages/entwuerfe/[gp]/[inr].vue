@@ -25,7 +25,7 @@ import { originTokens, withOrigin } from '~/utils/origin'
 import { withoutMainPoints } from '~/utils/kurzinfo'
 import { leadLinkNameDe, summaryLead } from '~/utils/summaryLead'
 import { wegFor, wegHref } from '~/utils/wege'
-import { ITEM_KIND_DE, itemCiteAsDe, statementsUnavailableDe, treatyComparisonGapDe } from '~/utils/itemKind'
+import { ITEM_KIND_DE, itemCiteAsDe, treatyComparisonGapDe } from '~/utils/itemKind'
 import { itemStationOptions } from '~/utils/itemStations'
 import { itypOfItemKind, vorlageApiBase } from '#shared/utils/procedureRoot'
 import { draftTookAntragRoute, draftTookCommitteeRoute, motionComparedOnDraftRoot } from '#shared/utils/motionPath'
@@ -162,9 +162,8 @@ const { data: soleStatements, error: soleStatementsError } = await useFetch<RvSt
   () => `${sole.value?.apiBase ?? ''}/stellungnahmen`,
   { lazy: true, server: false, enabled: hasSole, watch: [hasSole] },
 )
-/* The Antrag's words for its two blocks (`ItemDocuments`, `ItemStatements`). */
+/* The Antrag's words for its documents (`ItemDocuments`). */
 const SOLE_COPY = ITEM_KIND_DE.initiativantrag
-const soleStatementsFailed = computed(() => (soleStatementsError.value ? statementsUnavailableDe(SOLE_COPY) : null))
 
 /* The Regierungsvorlage station, in both outcomes: whether it renders, its
  * frame's rows, and what explains them (`rvStationView`). */
@@ -859,7 +858,7 @@ const ministryLinks = computed(() => {
             :statements="soleStatements"
             :filing-open="Boolean(motion?.enactment.filingOpen)"
             item="antrag"
-            :failed-text="soleStatementsFailed"
+            :failed="Boolean(soleStatementsError)"
           />
         </template>
       </ParliamentStationSection>

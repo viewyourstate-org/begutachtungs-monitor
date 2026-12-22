@@ -4,26 +4,13 @@ import PageSubsection from '~/components/ui/PageSubsection.vue'
 import { countLabelDe, formatDateDe } from '#shared/utils/format'
 import type { SourceEntry } from '#shared/utils/provenance'
 import { PREDATES_FILING_DE, SECOND_ROUND_CLAUSE } from '~/utils/spine'
+import { STATEMENTS_NOUN_DE, type StatementsItem } from '~/utils/statementsItem'
 
 /* `keine-lizenz`, not the station's freie Werke: the RV page excludes
  * „sämtliche Informationen zu Stellungnahmen" from free use and licensing
  * alike (read 30.09.2026) — the one part of a parliamentary station the
  * documents rule does not cover. */
 const STATEMENTS_SOURCES: SourceEntry[] = [{ what: 'Stellungnahmen zur Regierungsvorlage', publisher: 'parlament', terms: 'keine-lizenz' }]
-
-type StatementsItem = 'rv' | 'antrag' | 'ausschussantrag' | 'bundesratsantrag' | 'petition' | 'buergerinitiative' | 'volksbegehren' | 'petition-bundesrat'
-
-/** „Stellungnahmen zum Antrag": the heading's, the link's and the credit's noun per item. */
-const STATEMENTS_NOUN_DE: Readonly<Record<StatementsItem, string>> = {
-  rv: 'zur Regierungsvorlage',
-  antrag: 'zum Antrag',
-  ausschussantrag: 'zum Ausschussantrag',
-  bundesratsantrag: 'zum Gesetzesantrag',
-  petition: 'zur Petition',
-  buergerinitiative: 'zur Bürgerinitiative',
-  volksbegehren: 'zum Volksbegehren',
-  'petition-bundesrat': 'zur Petition',
-}
 
 /**
  * The Stellungnahmen filed on the Regierungsvorlage itself.

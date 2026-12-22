@@ -348,12 +348,3 @@ export function alsoCarriedDe(motionTitle: string, others: readonly { gp: string
 
 /** The facts of the Begutachtung station where no draft stands whole in the Antrag (`carriedDraftsDe`). */
 export const CARRIED_PART_FACTS_DE: readonly string[] = ['nicht feststellbar', 'für den Antrag als Ganzes']
-
-/**
- * The gap where an item's Stellungnahmen at the Nationalrat could not be
- * asked (`ItemStatements`): „Gerade nicht abrufbar: die Stellungnahmen zum
- * Antrag." in the item's words.
- */
-export function statementsUnavailableDe(copy: Pick<ItemKindCopy, 'zum'>): string {
-  return gapDe('unavailable', `die Stellungnahmen ${copy.zum}.`)
-}

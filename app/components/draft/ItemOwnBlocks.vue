@@ -2,7 +2,7 @@
 import type { AmendedLawsResponse, RvStatementsResponse, VorlageDetail } from '#shared/types'
 import type { ItemKindCopy } from '~/utils/itemKind'
 import type { CarriedDraftsView } from '~/utils/entwurfFrame'
-import { filingClosedDe, filingClosedSourceDe, statementsUnavailableDe } from '~/utils/itemKind'
+import { filingClosedDe, filingClosedSourceDe } from '~/utils/itemKind'
 
 /**
  * What a Vorlage, an Antrag or a motion brings itself, on its own page
@@ -91,7 +91,7 @@ defineProps<{
     :statements="statements"
     :filing-open="filingOpen"
     :item="statementsItem"
-    :failed-text="statementsFailed ? statementsUnavailableDe(copy) : null"
+    :failed="statementsFailed"
   />
   <!-- The door's short card right under the Stellungnahmen, where one
        decides to file, whether or not the list has loaded: on a motion's
