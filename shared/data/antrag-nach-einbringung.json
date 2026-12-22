@@ -1504,7 +1504,7 @@
  },
  "XXVII": {
   "initiativantrag": {
-   "measured": "2026-12-19",
+   "measured": "2026-12-22",
    "entries": {
     "7": {
      "kind": "compared",
@@ -4120,8 +4120,21 @@
      "unit": "anweisung"
     },
     "1698": {
-     "kind": "gap",
-     "reason": "Nicht lesbar: Die Artikel der beiden Texte ließen sich keinem gemeinsamen Gesetz zuordnen. Ein Vergleich Paragraph für Paragraph würde deshalb jede Bestimmung als entfallen und als neu zeigen."
+     "kind": "compared",
+     "to": "bgbl",
+     "unitsMoved": 5,
+     "unitsNow": 5,
+     "inserted": 0,
+     "changed": 0,
+     "editorial": 1,
+     "removed": 0,
+     "lawsDropped": 0,
+     "lawsAdded": 0,
+     "insertedBy": {
+      "ausschuss": 0,
+      "plenum": 0
+     },
+     "unit": "anweisung"
     },
     "1699": {
      "kind": "compared",
@@ -8003,11 +8016,11 @@
      "kind": "compared",
      "to": "bgbl",
      "unitsMoved": 1,
-     "unitsNow": 3,
-     "inserted": 3,
+     "unitsNow": 1,
+     "inserted": 0,
      "changed": 0,
      "editorial": 0,
-     "removed": 1,
+     "removed": 0,
      "lawsDropped": 0,
      "lawsAdded": 0,
      "insertedBy": {
@@ -9091,18 +9104,18 @@
      "kind": "compared",
      "to": "bgbl",
      "unitsMoved": 6,
-     "unitsNow": 19,
-     "inserted": 19,
+     "unitsNow": 6,
+     "inserted": 0,
      "changed": 0,
-     "editorial": 0,
-     "removed": 6,
+     "editorial": 1,
+     "removed": 0,
      "lawsDropped": 0,
      "lawsAdded": 0,
      "insertedBy": {
       "ausschuss": 0,
       "plenum": 0
      },
-     "unit": "paragraph"
+     "unit": "anweisung"
     },
     "4070": {
      "kind": "compared",
