@@ -429,13 +429,13 @@ describe('assembleDraftDetail — the motion\'s record (22.12.2026)', () => {
   it('brings the Antrag\'s own things only where the Antrag is this one draft', () => {
     const own = { parliamentUrl: 'https://www.parlament.gv.at/gegenstand/XXVII/A/2173', moverClubs: ['ÖVP', 'GRÜNE'], documents: [] }
     const withOwn = { ...read(), own }
-    expect(of({ motionRead: withOwn })?.folded).toEqual(own)
+    expect(of({ motionRead: withOwn })?.sole).toEqual(own)
     // Another draft in the same motion, even in part: a bundle keeps its page.
     const bundle = { ...routes(path(0.9)), paths: { 164: path(0.9), 165: path(0.3) } }
-    expect(of({ routes: bundle, motionRead: withOwn })?.folded).toBeNull()
+    expect(of({ routes: bundle, motionRead: withOwn })?.sole).toBeNull()
     // Most of the motion is other law (983/A XXVI: 0,39).
     const mostlyOther = { ...routes(path(0.9)), paths: { 164: { ...path(0.9), motionShare: 0.39 } } }
-    expect(of({ routes: mostlyOther, motionRead: withOwn })?.folded).toBeNull()
+    expect(of({ routes: mostlyOther, motionRead: withOwn })?.sole).toBeNull()
     // A record that could not be read brings nothing (and its page stays).
     expect(motionReadOf('initiativantrag', withOwn.enactment, null, own).own).toBeNull()
   })

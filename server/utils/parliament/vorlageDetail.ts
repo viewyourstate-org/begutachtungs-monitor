@@ -152,7 +152,7 @@ export async function getVorlageDetail(root: VorlageRoot): Promise<VorlageDetail
   // The motion routes of the page's period, beside the other reads.
   const motionRoute: MotionRoute | null = itemKind === 'initiativantrag' || itemKind === 'ausschussantrag' ? itemKind : null
   const routesP = motionRoute ? routePathsWithin(root.gp, ROUTES_BUDGET_MS) : Promise.resolve(null)
-  const [evidence, relatedItems, routes] = await Promise.all([
+  const [evidence, relatedItems, routes, soleDraft] = await Promise.all([
     named ? false : evidenceOfNoBegutachtung(root, itemKind, content, Boolean(enactment.bgblNumber)),
     // Only a committee's motion links what it relates to (its parent); the
     // other kinds name nothing on the page yet, so no record is read. A
@@ -162,12 +162,13 @@ export async function getVorlageDetail(root: VorlageRoot): Promise<VorlageDetail
           draftCarriedBy(gp === root.gp && own ? own.paths : (ANTRAG_PATHS[gp] ?? {}), gp, 'initiativantrag', inr)))
       : Promise.resolve(relatedItemsOf(content.reference)),
     routesP,
+    // An Antrag that is one draft leads to its page; asked once the routes are there, beside the rest.
+    routesP.then((r) => (r && motionRoute ? soleDraftPageOf(root, motionRoute, r) : null)),
   ])
   /* The drafts whose text this motion carries (04.12.2026; several since
    * 05.12.2026): the motion routes, read on the server, so the page says
    * what each draft's page says. */
   const carriedDrafts = routes && motionRoute ? draftsCarriedBy(routes.paths, root.gp, motionRoute, root.inr) : []
-  const motionDraft = routes && motionRoute ? await motionDraftPageOf(root, motionRoute, routes) : null
   // A parent this page names as consulted outranks the list: the station
   // says so, and „ohne Begutachtung" beside it would contradict it — the
   // list's own rule (`related-consulted`), read off the parent's record here.
@@ -178,7 +179,7 @@ export async function getVorlageDetail(root: VorlageRoot): Promise<VorlageDetail
   const ityp = itemKind === 'initiativantrag' ? 'A' as const : 'I' as const
   const budgetProcedure = lawItemKindOf(itemKind) !== null &&
     budgetExemptReason(root.gp, [{ ityp, inr: root.inr }], [(content.title ?? '').trim()]) !== null
-  return assembleVorlageDetail({ root, itemKind, content, enactment, currentGp, withoutBegutachtung, budgetProcedure, relatedItems, carriedDrafts, motionDraft })
+  return assembleVorlageDetail({ root, itemKind, content, enactment, currentGp, withoutBegutachtung, budgetProcedure, relatedItems, carriedDrafts, soleDraft })
 }
 
 /**
@@ -195,7 +196,7 @@ export async function getVorlageDetail(root: VorlageRoot): Promise<VorlageDetail
  * redirect may be a 301; `live` where only the running period's live match
  * does (`draftPathMatch`).
  */
-async function motionDraftPageOf(
+async function soleDraftPageOf(
   root: VorlageRoot,
   route: MotionRoute,
   routes: RoutePaths,
@@ -203,7 +204,7 @@ async function motionDraftPageOf(
   const sole = soleCarriedDraft(routes.paths, root.gp, route, root.inr)
   if (!sole) return null
   try {
-    const followed = await draftMotionOf(sole.gp, sole.inr)
+    const followed = await draftMotionOf(sole.gp, sole.inr, routes)
     if (!followed || followed.kind !== route || followed.inr !== root.inr) return null
   } catch {
     return null

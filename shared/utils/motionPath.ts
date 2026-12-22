@@ -276,6 +276,17 @@ export function soleCarriedDraft(
 export const MOTION_REDIRECT_MAX_AGE_S = 86_400
 
 /**
+ * The redirect from an item's page to its draft's (`VorlageDetail.draftPath`),
+ * by how the pair was found (`draftPathMatch`): Parliament's own record a
+ * 301 for good; a pair of the measured table a 301 that browsers keep a day
+ * (`MOTION_REDIRECT_MAX_AGE_S`); a pair only the live match found a 302.
+ */
+export function draftRedirectOf(match: 'measured' | 'live' | null | undefined): { code: 301 | 302; cacheControl: string | null } {
+  if (match === 'live') return { code: 302, cacheControl: null }
+  return { code: 301, cacheControl: match === 'measured' ? `max-age=${MOTION_REDIRECT_MAX_AGE_S}` : null }
+}
+
+/**
  * The page a link to a motion leads to: the draft's where the motion is that
  * one draft (`soleCarriedDraft` over the measured table, whose pairs are the
  * permanent redirects), the motion's own otherwise. For the places that link

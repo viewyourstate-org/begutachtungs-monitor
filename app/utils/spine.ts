@@ -1618,25 +1618,21 @@ function vorlageBegutachtung(d: VorlageDetail): Station {
   // own text is the stronger evidence; several drafts since 05.12.2026): the
   // Begutachtung as reached for the drafts the Antrag carries whole;
   // „nicht feststellbar" where only parts of drafts stand in it — the rest
-  // may be text nobody consulted. The short fact only: the sentence naming
-  // the drafts is the frame's row (`entwurfFrameView`), and it stood here a
-  // second time until 14.11.2026.
-  //
-  // Each draft linked to its Begutachtung (22.12.2026): the motion keeps its
-  // own page where it is not one draft (`soleCarriedDraft`: a bundle, a
-  // motion mostly of other laws, a committee's motion), and the rail is
-  // where its reader asks what became of the consultation. The line names
-  // them, so the station's own fact line stays empty rather than naming
-  // them twice.
+  // may be text nobody consulted. The sentence naming the drafts is the
+  // frame's row (`entwurfFrameView`); the station names them by number
+  // alone, each linked to its draft's Begutachtung (22.12.2026): a motion
+  // keeps its own page only where it is not one draft (`soleCarriedDraft`:
+  // a bundle, a motion mostly of other laws, a committee's motion), and the
+  // rail is where its reader asks what became of the consultation. The
+  // linked line is the station's only fact, so the drafts are named once.
   const carried = carriedDraftsDe(d)
   if (carried) {
     if (!carried.whole.length) return begutachtungStation([...CARRIED_PART_FACTS_DE], 'unknown')
-    const whole = (d.carriedDrafts ?? []).filter((x) => carriesDraft(x.path))
     return {
       ...begutachtungStation([], 'walked'),
       followUp: {
-        before: `${draftNounDe(whole.length)} `,
-        links: whole.map((x) => ({ href: `/entwuerfe/${x.gp}/${x.inr}#${SECTION_ID.begutachtung}`, label: `${x.inr}/ME` })),
+        before: `${draftNounDe(carried.whole.length)} `,
+        links: carried.wholeDrafts.map((x) => ({ href: `${x.path}#${SECTION_ID.begutachtung}`, label: x.citation })),
         after: '',
       },
     }

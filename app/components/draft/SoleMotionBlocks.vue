@@ -1,10 +1,11 @@
 <script setup lang="ts">
-import type { FoldedMotion, RvStatementsResponse } from '#shared/types'
+import type { SoleMotion, RvStatementsResponse } from '#shared/types'
 import { ITEM_KIND_DE } from '~/utils/itemKind'
+import { STATEMENTS_UNAVAILABLE_DE } from '~/utils/soleMotion'
 
 /**
  * An Initiativantrag that is the draft's one motion (22.12.2026,
- * `MotionRecord.folded`), in the draft's „Im Parlament": its documents and
+ * `MotionRecord.sole`), in the draft's „Im Parlament": its documents and
  * the Stellungnahmen filed on it — the two blocks its own page showed there
  * (`ItemOwnBlocks`), which now leads here. Where the motion enters, after
  * the state and before what Parliament did to it, as on that page.
@@ -18,11 +19,13 @@ import { ITEM_KIND_DE } from '~/utils/itemKind'
  * No root element, as `ItemOwnBlocks`: the blocks join the section body.
  */
 defineProps<{
-  motion: FoldedMotion
+  motion: SoleMotion
   /** Footnote citation of the Antrag („Antrag 4095/A XXVII. GP", `itemCiteAsDe`). */
   citeAs: string
   /** Client-side, absent until loaded. */
   statements: RvStatementsResponse | null | undefined
+  /** The request for them failed: said, never an empty block (`STATEMENTS_UNAVAILABLE_DE`). */
+  statementsFailed: boolean
   filingOpen: boolean
 }>()
 
@@ -41,4 +44,5 @@ const copy = ITEM_KIND_DE.initiativantrag
   <div v-if="statements" id="stellungnahmen" class="scroll-mt-6">
     <RvStatements :data="statements" :filing-open="filingOpen" item="antrag" />
   </div>
+  <GapNote v-else-if="statementsFailed" :text="STATEMENTS_UNAVAILABLE_DE" class="text-sm" />
 </template>

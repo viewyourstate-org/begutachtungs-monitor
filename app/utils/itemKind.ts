@@ -256,13 +256,19 @@ export function draftNounDe(n: number): string {
  * draft whole (`soleCarriedDraft`) has no page of its own to say this on:
  * its address leads to the draft's (22.12.2026).
  */
-export function carriedDraftsDe(d: Pick<VorlageDetail, 'itemKind' | 'carriedDrafts'>): { whole: string[]; view: CarriedDraftsView } | null {
+export function carriedDraftsDe(d: Pick<VorlageDetail, 'itemKind' | 'carriedDrafts'>): {
+  whole: string[]
+  /** The same drafts with their pages, for the rail's links (`vorlageBegutachtung`). */
+  wholeDrafts: { citation: string; path: string }[]
+  view: CarriedDraftsView
+} | null {
   if (d.itemKind !== 'initiativantrag' && d.itemKind !== 'ausschussantrag') return null
   const drafts = d.carriedDrafts ?? []
   if (!drafts.length) return null
   const cite = (draft: { inr: number }) => `${draft.inr}/ME`
+  const pathOf = (draft: { gp: string; inr: number }) => `/entwuerfe/${draft.gp}/${draft.inr}`
   const linksOf = (group: typeof drafts, label: (citation: string) => string) =>
-    group.map((draft) => ({ href: `/entwuerfe/${draft.gp}/${draft.inr}`, label: label(cite(draft)) }))
+    group.map((draft) => ({ href: pathOf(draft), label: label(cite(draft)) }))
   const whole = drafts.filter((draft) => carriesDraft(draft.path))
   const part = drafts.filter((draft) => !carriesDraft(draft.path))
   const sentences: LinkedSentence[] = []
@@ -280,6 +286,7 @@ export function carriedDraftsDe(d: Pick<VorlageDetail, 'itemKind' | 'carriedDraf
   }
   return {
     whole: whole.map(cite),
+    wholeDrafts: whole.map((draft) => ({ citation: cite(draft), path: pathOf(draft) })),
     view: {
       noun: draftNounDe(drafts.length),
       sentences,

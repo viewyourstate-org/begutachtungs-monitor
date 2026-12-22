@@ -26,7 +26,7 @@ import { carriesDraft, draftsCarriedBy, motionComparedOnDraftRoot, wholeCarrying
 import { itypOfItemKind } from '#shared/utils/procedureRoot'
 import { extractBgblLink, findComparisonRvLink, findRvLinks, parseStages } from '../parliament/detailJson'
 import { getGegenstand, requireDraft } from '../parliament/drafts'
-import { ROUTES_BUDGET_MS, routePathsWithin } from '../parliament/routePathsService'
+import { ROUTES_BUDGET_MS, routePathsWithin, type RoutePaths } from '../parliament/routePathsService'
 import { readLawStationPair } from '../http/params'
 import { findLawStations } from './stationDocuments'
 
@@ -56,8 +56,13 @@ export interface DraftMotion {
  * abrufbar" instead, and nothing is stored. A draft list or record that
  * does not answer is not caught either, as for the comparison's other reads.
  */
-export async function draftMotionOf(gp: string, inr: number): Promise<DraftMotion | null> {
-  const routes = await routePathsWithin(gp, ROUTES_BUDGET_MS)
+export async function draftMotionOf(
+  gp: string,
+  inr: number,
+  /** The period's routes where the caller has read them already (`motionDraftPageOf`), so they are not read twice. */
+  given?: RoutePaths,
+): Promise<DraftMotion | null> {
+  const routes = given ?? await routePathsWithin(gp, ROUTES_BUDGET_MS)
   const named = routes.paths[inr]
   const proved = routes.checkedThrough === null
   if (!carriesDraft(named) && proved) return null

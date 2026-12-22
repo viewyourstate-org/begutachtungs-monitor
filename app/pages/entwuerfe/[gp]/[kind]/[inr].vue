@@ -12,7 +12,7 @@ import { parliamentComparisonAnchor } from '#shared/utils/lawStations'
 import { itemStationOptions } from '~/utils/itemStations'
 import { parliamentStepAnchor } from '~/utils/parliamentParts'
 import { GP_RE, parseInr } from '#shared/utils/gp'
-import { MOTION_REDIRECT_MAX_AGE_S, carriesDraft } from '#shared/utils/motionPath'
+import { carriesDraft, draftRedirectOf } from '#shared/utils/motionPath'
 import { itemKindOfSegment, itemPath, itypOfKind, segmentOfItemKind, vorlageApiBase } from '#shared/utils/procedureRoot'
 import { NOT_FOLLOWED_DE, notFollowedOf, type NotFollowed } from '~/utils/notFollowed'
 import { carriedDraftsDe, itemBylineDe, itemCiteAsDe, itemCopyDe, noRvReasonDe } from '~/utils/itemKind'
@@ -150,11 +150,11 @@ watch(error, (e) => {
  * found is a 302 until the table holds it. The query goes along, as to the
  * canonical address below; the anchor the server never sees stays the browser's:
  * `#stellungnahmen` names the Antrag's Stellungnahmen on the draft's page
- * too (`CarriedMotionBlocks`). */
+ * too (`SoleMotionBlocks`). */
 if (data.value?.draftPath) {
-  const match = data.value.draftPathMatch ?? null
-  if (import.meta.server && match === 'measured') useResponseHeader('cache-control').value = `max-age=${MOTION_REDIRECT_MAX_AGE_S}`
-  await navigateTo({ path: data.value.draftPath, query: route.query }, { redirectCode: match === 'live' ? 302 : 301, replace: true })
+  const redirect = draftRedirectOf(data.value.draftPathMatch)
+  if (import.meta.server && redirect.cacheControl) useResponseHeader('cache-control').value = redirect.cacheControl
+  await navigateTo({ path: data.value.draftPath, query: route.query }, { redirectCode: redirect.code, replace: true })
 }
 watch(() => data.value?.draftPath, (path) => {
   if (path) navigateTo({ path, query: route.query, hash: route.hash }, { replace: true })

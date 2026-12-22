@@ -11,7 +11,7 @@
 import { describe, expect, it } from 'vitest'
 import type { MotionPath, MotionRecord, DraftDetail, DraftSummary, EnactmentInfo } from '../shared/types'
 import { ANTRAG_PATHS } from '../shared/utils/antragPathTable'
-import { CARRIES_DRAFT_SHARE, MOTION_IS_DRAFT_SHARE, motionItemPagePath, soleCarriedDraft, antragPathFor, motionComparedOnDraftRoot, motionPagePath, carriesDraft, draftTookAntragRoute, wholeCarryingPath } from '../shared/utils/motionPath'
+import { CARRIES_DRAFT_SHARE, MOTION_IS_DRAFT_SHARE, draftRedirectOf, motionItemPagePath, soleCarriedDraft, antragPathFor, motionComparedOnDraftRoot, motionPagePath, carriesDraft, draftTookAntragRoute, wholeCarryingPath } from '../shared/utils/motionPath'
 import { procedureStatusDe, stationFacts, stationLines, stations } from '../app/utils/spine'
 import { viewOfDraft } from '../app/utils/entryView'
 import { draftSummary } from './helpers/builders'
@@ -266,6 +266,11 @@ describe('soleCarriedDraft — the Anträge whose page leads to their draft\'s',
   it('never a committee\'s motion, which the draft\'s root does not compare', () => {
     const path = { motion: { citation: '684 d.B.', inr: 684, title: 'x', einlangen: '2026-11-05', bgblNumber: 'Bundesgesetzblatt I Nr. 108/2026' }, draftShare: 0.9, motionShare: 0.9, duringFrist: false, route: 'ausschussantrag' as const }
     expect(soleCarriedDraft({ 129: path }, 'XXVIII', 'ausschussantrag', 684)).toBeNull()
+  })
+  it('redirects for good on Parliament\'s record, for a day on a measured pair, for now on a live one', () => {
+    expect(draftRedirectOf(null)).toEqual({ code: 301, cacheControl: null })
+    expect(draftRedirectOf('measured')).toEqual({ code: 301, cacheControl: 'max-age=86400' })
+    expect(draftRedirectOf('live')).toEqual({ code: 302, cacheControl: null })
   })
   it('links a motion found some other way to the page it lives on', () => {
     expect(motionItemPagePath('XXVII', 4095)).toBe('/entwuerfe/XXVII/343')

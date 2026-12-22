@@ -345,8 +345,8 @@ export interface VorlageDetailInputs {
   budgetProcedure?: boolean
   /** A motion's page: the drafts whose text it carries (`draftsCarriedBy` over the motion routes); absent or empty elsewhere. */
   carriedDrafts?: VorlageDetail['carriedDrafts']
-  /** An Initiativantrag that is one draft and leads to its page (`soleCarriedDraft`, `motionDraftPageOf`); absent or null elsewhere. */
-  motionDraft?: { gp: string; inr: number; match: 'measured' | 'live' } | null
+  /** An Initiativantrag that is one draft and leads to its page (`soleCarriedDraft`, `soleDraftPageOf`); absent or null elsewhere. */
+  soleDraft?: { gp: string; inr: number; match: 'measured' | 'live' } | null
 }
 
 export function assembleVorlageDetail(input: VorlageDetailInputs): VorlageDetail {
@@ -398,7 +398,7 @@ export function assembleVorlageDetail(input: VorlageDetailInputs): VorlageDetail
     gpEnded: gpHasEnded(root.gp, currentGp),
     draftPath: draft
       ? `/entwuerfe/${draft.gp}/${draft.inr}`
-      : input.motionDraft ? `/entwuerfe/${input.motionDraft.gp}/${input.motionDraft.inr}` : null,
-    draftPathMatch: !draft && input.motionDraft ? input.motionDraft.match : null,
+      : input.soleDraft ? `/entwuerfe/${input.soleDraft.gp}/${input.soleDraft.inr}` : null,
+    draftPathMatch: !draft && input.soleDraft ? input.soleDraft.match : null,
   }
 }

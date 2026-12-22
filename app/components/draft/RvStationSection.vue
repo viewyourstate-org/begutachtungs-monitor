@@ -6,13 +6,14 @@ import type { RvStationView } from '~/utils/outcomes'
 import { COMMITTEE_MOTION_NOT_COMPARED_DE, motionComparedOnDraftRoot, motionPagePath, routeWordDe } from '#shared/utils/motionPath'
 import { formatDateDe } from '#shared/utils/format'
 import { moversNoteDe } from '#shared/utils/clubs'
-import { lawsBeyondLeadDe, type LawsBeyondDraft } from '~/utils/foldedMotion'
+import { lawsBeyondLeadDe, type LawsBeyondDraft } from '~/utils/soleMotion'
 import {
   namedInRvSourceDe,
   relatedGpSuffixDe,
 } from '~/utils/outcomes'
 import { CHECK_DE, checkLinkDe } from '#shared/utils/bedingungen'
-import { parliamentDocumentSource } from '#shared/utils/provenance'
+import { parliamentDocumentSource, risSource } from '#shared/utils/provenance'
+import { listSeparatorDe } from '~/utils/geltendeFassung'
 import { PARLIAMENT_HISTORY_SOURCES } from '~/utils/spine'
 import { TERMS } from '~/utils/terms'
 import { blgNrDe, citeLineDe } from '#shared/utils/citations'
@@ -38,16 +39,16 @@ const props = defineProps<{
   rvStatements: RvStatementsResponse | null | undefined
   /** Parliament takes Stellungnahmen on the Vorlage (for `RvStatements`; the door itself is the page's `PageDoor`). */
   filingOpen: boolean
-  /** An Antrag that is this draft (`MotionRecord.folded`): the laws it changes beyond the draft, client-side, null while loading or where none. */
+  /** An Antrag that is this draft (`MotionRecord.sole`): the laws it changes beyond the draft, client-side, null while loading or where none. */
   lawsBeyond?: LawsBeyondDraft | null
 }>()
 
-/* An Antrag that is this one draft (22.12.2026, `MotionRecord.folded`): its
+/* An Antrag that is this one draft (22.12.2026, `MotionRecord.sole`): its
  * page leads here, so the row links Parliament's page of it — the monitor's
  * would lead back — and says who moved it, as its byline did and the list's
  * row does (`moversNoteDe`). */
-const folded = computed(() => props.draft.motionRecord?.folded ?? null)
-const foldedMovers = computed(() => (folded.value?.moverClubs ? moversNoteDe(folded.value.moverClubs) : null))
+const sole = computed(() => props.draft.motionRecord?.sole ?? null)
+const soleMovers = computed(() => (sole.value?.moverClubs ? moversNoteDe(sole.value.moverClubs) : null))
 
 /* The Vorlage as a footnote cites it (21.10.2026): „RV 525 BlgNR 28. GP" —
  * the period read off the Vorlage's own address, which may lie after the
@@ -117,11 +118,19 @@ const verdictNotes = computed(() => !props.draft.enactment && !props.draft.activ
 /* An Antrag route the frame names (04.12.2026): the match read both
  * Gesetzestexte from Parliament (`routePathsService.ts`), so the line that
  * names the „Zuordnung" ours names them too, each under its own terms. */
+/* The laws an Antrag changes beyond the draft are RIS's names and links
+ * (22.12.2026, `lawsBeyondDraft`): credited where they stand, as the frame
+ * credits the draft's own (`fassungSources`). */
 const sources = computed(() =>
   props.view.named || props.view.takenUp?.own
     ? [...PARLIAMENT_HISTORY_SOURCES, parliamentDocumentSource('Erläuterungen', 'rv')]
     : props.view.viaMotion
-      ? [...PARLIAMENT_HISTORY_SOURCES, parliamentDocumentSource('Gesetzestext des Entwurfs', 'me'), parliamentDocumentSource('Gesetzestext des Antrags', 'antrag')]
+      ? [
+          ...PARLIAMENT_HISTORY_SOURCES,
+          parliamentDocumentSource('Gesetzestext des Entwurfs', 'me'),
+          parliamentDocumentSource('Gesetzestext des Antrags', 'antrag'),
+          ...(props.lawsBeyond?.kind === 'laws' ? [risSource('Geltende Fassung')] : []),
+        ]
       : PARLIAMENT_HISTORY_SOURCES,
 )
 </script>
@@ -188,15 +197,14 @@ const sources = computed(() =>
                  Its day of Einlangen, as the Vorlage's row gives its day: the
                  Kundmachung stands in „Im Bundesgesetzblatt", which follows
                  a motion that carries the draft whole (22.12.2026). -->
-            <ExternalLink v-if="folded" :href="folded.parliamentUrl" class="link-inline">{{ routeWordDe(draft.motionPath) }} {{ draft.motionPath.motion.citation }}</ExternalLink>
-            <NuxtLink v-else :to="motionPagePath(draft.gp, draft.motionPath)" class="link-inline">{{ routeWordDe(draft.motionPath) }} {{ draft.motionPath.motion.citation }}</NuxtLink><template v-if="draft.motionPath.motion.einlangen">, am {{ formatDateDe(draft.motionPath.motion.einlangen) }}</template><template v-if="foldedMovers">, {{ foldedMovers }}</template>
+            <ExternalLink v-if="sole" :href="sole.parliamentUrl" class="link-inline">{{ routeWordDe(draft.motionPath) }} {{ draft.motionPath.motion.citation }}</ExternalLink>
+            <NuxtLink v-else :to="motionPagePath(draft.gp, draft.motionPath)" class="link-inline">{{ routeWordDe(draft.motionPath) }} {{ draft.motionPath.motion.citation }}</NuxtLink><template v-if="draft.motionPath.motion.einlangen">, am {{ formatDateDe(draft.motionPath.motion.einlangen) }}</template><template v-if="soleMovers">, {{ soleMovers }}</template>
           </p>
           <!-- What the Antrag changes beyond the draft (22.12.2026): its
                own page listed its laws; here only those the draft does not
                change, once both lists have arrived (`lawsBeyondDraft`). -->
           <p v-if="lawsBeyond?.kind === 'laws'" class="mt-0.5 text-ink-secondary">
-            {{ lawsBeyondLeadDe(lawsBeyond.laws.length) }}
-            <template v-for="(law, i) in lawsBeyond.laws" :key="law.risUrl ?? law.title">{{ i === 0 ? ' ' : i === lawsBeyond.laws.length - 1 ? ' und ' : ', ' }}<ExternalLink v-if="law.risUrl" :href="law.risUrl" class="link-inline">{{ law.title }}</ExternalLink><span v-else>{{ law.title }}</span></template>
+            {{ `${lawsBeyondLeadDe(lawsBeyond.laws.length)} ` }}<template v-for="(law, i) in lawsBeyond.laws" :key="law.risUrl ?? law.title">{{ listSeparatorDe(i, lawsBeyond.laws.length) }}<ExternalLink v-if="law.risUrl" :href="law.risUrl" class="link-inline">{{ law.title }}</ExternalLink><span v-else>{{ law.title }}</span></template>
           </p>
           <GapNote v-else-if="lawsBeyond?.kind === 'gap'" :text="lawsBeyond.text" class="mt-0.5" />
         </template>

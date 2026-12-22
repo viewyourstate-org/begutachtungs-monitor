@@ -26,7 +26,7 @@ import { withoutMainPoints } from '~/utils/kurzinfo'
 import { leadLinkNameDe, summaryLead } from '~/utils/summaryLead'
 import { wegFor, wegHref } from '~/utils/wege'
 import { itemCiteAsDe, treatyComparisonGapDe } from '~/utils/itemKind'
-import { lawsBeyondDraft } from '~/utils/foldedMotion'
+import { lawsBeyondDraft } from '~/utils/soleMotion'
 import { itemStationOptions } from '~/utils/itemStations'
 import { itypOfItemKind, vorlageApiBase } from '#shared/utils/procedureRoot'
 import { draftTookAntragRoute, draftTookCommitteeRoute, motionComparedOnDraftRoot } from '#shared/utils/motionPath'
@@ -126,7 +126,7 @@ const hasVorlage = computed(() => Boolean(data.value?.enactment))
  * cold cache (13 s for a Sammelgesetz naming forty). Client-side, so the
  * page renders at its usual speed and the head of the timeline fills in —
  * exactly as the comparisons do. */
-const { data: amendedLaws } = await useFetch<AmendedLawsResponse>(
+const { data: amendedLaws, error: amendedLawsError } = await useFetch<AmendedLawsResponse>(
   () => `${url.value}/geltendesrecht`,
   { lazy: true, server: false },
 )
@@ -142,30 +142,33 @@ const { data: rvStatements } = await useFetch<RvStatementsResponse>(
   { lazy: true, server: false, enabled: hasVorlage, watch: [hasVorlage] },
 )
 
-/* An Antrag that is this one draft (22.12.2026, `MotionRecord.folded`): its
+/* An Antrag that is this one draft (22.12.2026, `MotionRecord.sole`): its
  * page leads here, so its Stellungnahmen and the laws it changes beyond the
  * draft are read here, client-side like the Vorlage's above, through its
  * own endpoints. Null and not asked for any other draft. */
-const folded = computed(() => {
+const sole = computed(() => {
   const d = data.value
   const record = d && !d.enactment ? d.motionRecord ?? null : null
-  if (!d?.motionPath || !record?.folded) return null
+  if (!d?.motionPath || !record?.sole) return null
   return {
-    motion: record.folded,
+    motion: record.sole,
     apiBase: vorlageApiBase(d.gp, 'A', d.motionPath.motion.inr),
     citeAs: itemCiteAsDe({ itemKind: 'initiativantrag', citation: d.motionPath.motion.citation, gp: d.gp }),
   }
 })
-const hasFolded = computed(() => folded.value !== null)
-const { data: foldedStatements } = await useFetch<RvStatementsResponse>(
-  () => `${folded.value?.apiBase ?? ''}/stellungnahmen`,
-  { lazy: true, server: false, enabled: hasFolded, watch: [hasFolded] },
+const hasSole = computed(() => sole.value !== null)
+const { data: soleStatements, error: soleStatementsError } = await useFetch<RvStatementsResponse>(
+  () => `${sole.value?.apiBase ?? ''}/stellungnahmen`,
+  { lazy: true, server: false, enabled: hasSole, watch: [hasSole] },
 )
-const { data: foldedLaws } = await useFetch<AmendedLawsResponse>(
-  () => `${folded.value?.apiBase ?? ''}/geltendesrecht`,
-  { lazy: true, server: false, enabled: hasFolded, watch: [hasFolded] },
+const { data: soleLaws, error: soleLawsError } = await useFetch<AmendedLawsResponse>(
+  () => `${sole.value?.apiBase ?? ''}/geltendesrecht`,
+  { lazy: true, server: false, enabled: hasSole, watch: [hasSole] },
 )
-const lawsBeyond = computed(() => (folded.value ? lawsBeyondDraft(amendedLaws.value, foldedLaws.value) : null))
+// A request that failed says so (`LAWS_BEYOND_UNAVAILABLE_DE`): no line would read as „nothing beyond the draft".
+const lawsBeyond = computed(() => (sole.value
+  ? lawsBeyondDraft(amendedLaws.value, soleLaws.value, Boolean(amendedLawsError.value || soleLawsError.value))
+  : null))
 
 /* The Regierungsvorlage station, in both outcomes: whether it renders, its
  * frame's rows, and what explains them (`rvStationView`). */
@@ -244,7 +247,7 @@ const doors = computed<PageDoor[]>(() => {
  * Regierungsvorlage" above keeps saying that there was none and which
  * motion it was. The motion enters at „Parlament" (routes.md). Its
  * Stellungnahmen and documents stay on its page — unless it is this one
- * draft, whose page leads here and brings them along (`folded`). Null for a partial
+ * draft, whose page leads here and brings them along (`sole`). Null for a partial
  * match, which stays a link under „Stand"; the server sends a record only
  * where the motion carries the draft (`motionRecordOf`). */
 const motion = computed(() => {
@@ -842,12 +845,13 @@ const ministryLinks = computed(() => {
         :versions-unlisted="versionsUnlisted"
       >
         <!-- An Antrag that is this one draft: its documents and
-             Stellungnahmen, which its own page showed here (`folded`). -->
-        <template v-if="folded" #item>
-          <FoldedMotionBlocks
-            :motion="folded.motion"
-            :cite-as="folded.citeAs"
-            :statements="foldedStatements"
+             Stellungnahmen, which its own page showed here (`sole`). -->
+        <template v-if="sole" #item>
+          <SoleMotionBlocks
+            :motion="sole.motion"
+            :cite-as="sole.citeAs"
+            :statements="soleStatements"
+            :statements-failed="Boolean(soleStatementsError)"
             :filing-open="Boolean(motion?.enactment.filingOpen)"
           />
         </template>

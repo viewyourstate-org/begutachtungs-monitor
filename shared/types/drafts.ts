@@ -464,11 +464,11 @@ export interface MotionRecord {
    * read (then its page stays too: `getVorlageDetail` asks the same record).
    * Absent in an older payload: read as null.
    */
-  folded?: FoldedMotion | null
+  sole?: SoleMotion | null
 }
 
-/** What an Initiativantrag that is one draft brings to the draft's page (`MotionRecord.folded`). */
-export interface FoldedMotion {
+/** What an Initiativantrag that is one draft brings to the draft's page (`MotionRecord.sole`). */
+export interface SoleMotion {
   /** Parliament's page of the Antrag; the draft's page links it where it linked the Antrag's own. */
   parliamentUrl: string
   /** The Klubs of its movers, as its byline named them (`moverClubsOf`); null where one cannot be named. */

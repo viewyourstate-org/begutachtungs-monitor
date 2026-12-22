@@ -417,12 +417,12 @@ describe('a Miterledigung is neither a decision nor a lapse (14.11.2026)', () =>
 })
 
 /* An Antrag that is one draft leads to the draft's page (22.12.2026,
- * `motionDraftPageOf`): the status follows how the pair was found. */
+ * `soleDraftPageOf`): the status follows how the pair was found. */
 describe('the address of an Antrag that is one draft', () => {
   const base = { root: { gp: 'XXVIII', ityp: 'A' as const, inr: 372 }, content: record('XXVIII-A-372'), enactment: enactment(), currentGp: 'XXVIII', withoutBegutachtung: false }
   it('leads to the draft, permanently for a pair of the measured table, for now for one of the live match', () => {
-    expect(assembleVorlageDetail({ ...base, motionDraft: { gp: 'XXVIII', inr: 42, match: 'measured' } })).toMatchObject({ draftPath: '/entwuerfe/XXVIII/42', draftPathMatch: 'measured' })
-    expect(assembleVorlageDetail({ ...base, motionDraft: { gp: 'XXVIII', inr: 42, match: 'live' } })).toMatchObject({ draftPath: '/entwuerfe/XXVIII/42', draftPathMatch: 'live' })
+    expect(assembleVorlageDetail({ ...base, soleDraft: { gp: 'XXVIII', inr: 42, match: 'measured' } })).toMatchObject({ draftPath: '/entwuerfe/XXVIII/42', draftPathMatch: 'measured' })
+    expect(assembleVorlageDetail({ ...base, soleDraft: { gp: 'XXVIII', inr: 42, match: 'live' } })).toMatchObject({ draftPath: '/entwuerfe/XXVIII/42', draftPathMatch: 'live' })
     expect(assembleVorlageDetail(base)).toMatchObject({ draftPath: null, draftPathMatch: null })
   })
 })

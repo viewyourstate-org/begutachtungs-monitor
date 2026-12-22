@@ -4,7 +4,7 @@
  */
 import { describe, expect, it } from 'vitest'
 import type { AmendedLaw, AmendedLawsResponse } from '../shared/types'
-import { LAWS_BEYOND_UNREAD_DE, lawsBeyondDraft, lawsBeyondLeadDe } from '../app/utils/foldedMotion'
+import { LAWS_BEYOND_UNAVAILABLE_DE, LAWS_BEYOND_UNREAD_DE, STATEMENTS_UNAVAILABLE_DE, lawsBeyondDraft, lawsBeyondLeadDe } from '../app/utils/soleMotion'
 
 const law = (title: string, nr: string | null): AmendedLaw => ({
   title,
@@ -22,14 +22,25 @@ describe('lawsBeyondDraft', () => {
     expect(lawsBeyondDraft(draft, motion)).toEqual({ kind: 'laws', laws: motion.laws })
     // A law titled differently is the same law by its number.
     expect(lawsBeyondDraft(answer([law('ABC-Gesetz', '1')]), answer([law('ABC-Gesetz 2021', '1')]))).toBeNull()
-    // Without a number, by title.
-    expect(lawsBeyondDraft(answer([law('UGB', null)]), answer([law('UGB', null), law('Bankwesengesetz', '2')]))).toEqual({ kind: 'laws', laws: [law('Bankwesengesetz', '2')] })
   })
-  it('says nothing while a list loads, and says why where one could not be read', () => {
+  it('claims no absence where RIS resolved a law on one side only, or on neither', () => {
+    // 984/A XXVI: 147/ME names the Normverbrauchsabgabegesetz by its Artikel title.
+    const resolvedOnOneSide = lawsBeyondDraft(
+      answer([law('Änderung des Normverbrauchsabgabegesetzes 1991', null)]),
+      answer([law('Normverbrauchsabgabegesetz', '10004637'), law('GSVG', '10008422')]),
+    )
+    expect(resolvedOnOneSide).toEqual({ kind: 'gap', text: LAWS_BEYOND_UNREAD_DE })
+    expect(lawsBeyondDraft(answer([law('X', '1')]), answer([law('Änderung des X', null)]))).toEqual({ kind: 'gap', text: LAWS_BEYOND_UNREAD_DE })
+    expect(lawsBeyondDraft(answer([law('UGB', null)]), answer([law('UGB', null)]))).toEqual({ kind: 'gap', text: LAWS_BEYOND_UNREAD_DE })
+  })
+  it('says nothing while a list loads, and says why where one could not be read or asked', () => {
     expect(lawsBeyondDraft(null, answer([]))).toBeNull()
     expect(lawsBeyondDraft(answer([]), undefined)).toBeNull()
     expect(lawsBeyondDraft(answer([], { unread: 'no-text' }), answer([law('A', '1')]))).toEqual({ kind: 'gap', text: LAWS_BEYOND_UNREAD_DE })
     expect(LAWS_BEYOND_UNREAD_DE).toBe('Nicht lesbar: welche Gesetze der Antrag über den Entwurf hinaus ändert.')
+    expect(lawsBeyondDraft(null, null, true)).toEqual({ kind: 'gap', text: LAWS_BEYOND_UNAVAILABLE_DE })
+    expect(LAWS_BEYOND_UNAVAILABLE_DE).toBe('Gerade nicht abrufbar: welche Gesetze der Antrag über den Entwurf hinaus ändert.')
+    expect(STATEMENTS_UNAVAILABLE_DE).toBe('Gerade nicht abrufbar: die Stellungnahmen zum Antrag.')
   })
   it('leads with the count', () => {
     expect(lawsBeyondLeadDe(1)).toBe('Ändert außerdem ein Gesetz, das der Entwurf nicht ändert:')
