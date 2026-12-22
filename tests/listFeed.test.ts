@@ -73,8 +73,12 @@ const pubDateOf = (item: string) => /<pubDate>([^<]+)<\/pubDate>/.exec(item)?.[1
 const channelOf = (rss: string, tag: string) => new RegExp(`<channel>[\\s\\S]*?<${tag}>([^<]*)</${tag}>`).exec(rss)![1]!
 const rfc = (day: string) => new Date(`${day}T00:00:00Z`).toUTCString()
 
-/** The guid a row's item carries: its key, an open Vorlage the Parliament feed's. */
-const guidOf = (row: DraftListRow) => (row.kind === 'vorlage' ? vorlageEntry(SITE, GP, row.vorlage).uid : `${row.key}@${FEED_UID_DOMAIN}`)
+/** The guid a row's item carries: its key; an open Vorlage the Parliament feed's, and a committee's motion its open Vorlage's. */
+const guidOf = (row: DraftListRow) => row.kind === 'vorlage'
+  ? vorlageEntry(SITE, GP, row.vorlage).uid
+  : row.kind === 'antrag' && row.antrag.kind === 'ausschussantrag'
+    ? `vorlage-${row.antrag.gp}-${row.antrag.inr}@${FEED_UID_DOMAIN}`
+    : `${row.key}@${FEED_UID_DOMAIN}`
 
 beforeEach(() => {
   vi.useFakeTimers({ toFake: ['Date'] })
@@ -136,6 +140,16 @@ describe('the rows', () => {
     const item = items(body).find((i) => i.includes('750 d.B.'))!
     expect(item).toContain('<title>Ausschussantrag 750 d.B.: Parteiengesetz, Änderung</title>')
     expect(item).toContain('eingebracht vom Verfassungsausschuss')
+  })
+
+  it('keeps a committee\'s motion under the guid it had while open, so a reader shows it once', async () => {
+    const { body } = await feed({ liste: 'bund' })
+    const item = items(body).find((i) => i.includes('750 d.B.'))!
+    const open = vorlageEntry(SITE, GP, {
+      kind: 'ausschussantrag', citation: '750 d.B.', title: 'Parteiengesetz, Änderung',
+      parliamentUrl: 'https://www.parlament.gv.at/gegenstand/XXVIII/I/750', consultation: { kind: 'committee' },
+    } as never)
+    expect(guidsOf(`<item>${item}`)).toEqual([open.uid])
   })
 
   it('dates an item under a station tab by the day it reached that station', async () => {

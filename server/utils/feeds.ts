@@ -203,6 +203,15 @@ export function landEntry(siteUrl: string, item: LandConsultation): FeedEntry {
 }
 
 /**
+ * An item of Parliament's in the feeds' namespace, by period and number. A
+ * committee's motion keeps it once decided (`listRowEntry`): its number is
+ * its Ausschussbericht's, open or decided.
+ */
+export function vorlageFeedUid(gp: string, inr: number | string): string {
+  return `vorlage-${gp}-${inr}@${FEED_UID_DOMAIN}`
+}
+
+/**
  * An item taking Stellungnahmen in Parliament (`?quelle=parlament`,
  * 23.11.2026). RSS only: it publishes no Frist. The identity comes from
  * period and number, in a namespace of its own, and the description names no
@@ -214,7 +223,7 @@ export function vorlageEntry(siteUrl: string, gp: string, v: OpenVorlage): RssEn
   // The page the start page's row links (`viewOfVorlage`).
   const path = c.kind === 'draft' ? `/entwuerfe/${c.gp}/${c.inr}` : own ? itemPath(own.gp, v.kind, own.inr) : null
   return {
-    uid: `vorlage-${own?.gp ?? gp}-${own?.inr ?? encodeURIComponent(v.citation)}@${FEED_UID_DOMAIN}`,
+    uid: vorlageFeedUid(own?.gp ?? gp, own?.inr ?? encodeURIComponent(v.citation)),
     url: path ? `${siteUrl}${path}` : v.parliamentUrl,
     title: `${openVorlageWordDe(v)} ${v.citation}: ${v.title}`,
     meta: [

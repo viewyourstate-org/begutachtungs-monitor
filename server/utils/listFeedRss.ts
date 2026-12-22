@@ -6,7 +6,10 @@
  *   so a Ministerialentwurf, a RIS record and a Land's draft carry the guid
  *   they carry in the source feeds (`me-…`, `ris-…`, `land-…`). An open
  *   Vorlage keeps the Parliament feed's (`vorlage-<gp>-<inr>`), not its row
- *   key (`rv-<citation>`): one item, one identity in every feed.
+ *   key (`rv-<citation>`): one item, one identity in every feed. A
+ *   committee's motion keeps that guid once decided (`ausschussantrag-…`
+ *   is its row key only), as an Initiativantrag keeps its own from open to
+ *   decided: a reader shows it once, not again as a new item (22.12.2026).
  * - **pubDate:** the day the item appeared (Einlangen, the Begutachtung's
  *   start, a law's Kundmachung); under a station tab the day the row
  *   reached that station (`rowStationDay`), and under „Begutachtung", which
@@ -34,7 +37,7 @@ import { itemKindOfLawItem } from '../../shared/utils/procedureRoot'
 import { RIS_KIND_LABEL } from '../../shared/utils/risConsultations'
 import { lawMoversDe } from '../../shared/utils/searchHaystack'
 import { RSS_MAX_ITEMS } from '../../shared/utils/feedCap'
-import { draftEntry, FEED_UID_DOMAIN, landEntry, renderRss, rssEntriesKept, type RssEntry, vorlageEntry } from './feeds'
+import { draftEntry, FEED_UID_DOMAIN, landEntry, renderRss, rssEntriesKept, type RssEntry, vorlageEntry, vorlageFeedUid } from './feeds'
 
 /** The facts of a row's description, empty ones dropped. */
 const metaOf = (...facts: (string | null | undefined | false)[]): string => facts.filter(Boolean).join(' · ')
@@ -153,7 +156,7 @@ export function listRowEntry(siteUrl: string, gp: string, row: DraftListRow, sta
     ? `${draftStationLabel(station, level)}${day ? ` (${formatDateDe(day)})` : ''}`
     : null
   return {
-    uid: row.kind === 'vorlage' && base.uid ? base.uid : `${row.key}@${FEED_UID_DOMAIN}`,
+    uid: listRowUid(row, base.uid),
     // The page the list's row links; a Vorlage without one keeps Parliament's (`vorlageEntry`).
     url: path ? `${siteUrl}${path}` : base.url ?? siteUrl,
     title: base.title,
@@ -201,6 +204,13 @@ export interface ListFeedInput {
   gaps: readonly ListGap[]
   /** What the count line says failed, each a gap sentence with its lead word (`draftCountFailedDe`). */
   countFailed: readonly string[]
+}
+
+/** A row's guid (module header, „guid"). */
+export function listRowUid(row: DraftListRow, vorlageUid?: string): string {
+  if (row.kind === 'vorlage' && vorlageUid) return vorlageUid
+  if (row.kind === 'antrag' && row.antrag.kind === 'ausschussantrag') return vorlageFeedUid(row.antrag.gp, row.antrag.inr)
+  return `${row.key}@${FEED_UID_DOMAIN}`
 }
 
 /**
