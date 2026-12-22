@@ -5,7 +5,7 @@
  *
  * Pure and shared, so the server's feed says what the page says.
  */
-import type { AntraegeResponse, AntragKind, AntragRow, DraftStation, DraftStatus, FederalLawsGap, FederalLawsOfPeriod, LandCode, LandLaw, StaatsvertraegeResponse } from '../../types'
+import type { AntraegeResponse, AntragKind, AntragRow, DraftStation, DraftStatus, FederalLaw, FederalLawsGap, FederalLawsOfPeriod, LandCode, LandLaw, OpenVorlage, RisConsultationKind, StaatsvertraegeResponse } from '../../types'
 import type { StationLevel } from '../draftStations'
 import { countLabelDe, formatDateDe } from '../format'
 import { GAP_LEAD_DE, gapDe } from '../gaps'
@@ -17,6 +17,71 @@ import { FACETS_DE } from './filters'
 import { listDe } from './listDe'
 import { periodsSpanDe } from './periodSpan'
 import { type ArtView, type NormFilter, type RouteFilter, ROUTES, viewAdmitsLandLaw, viewAdmitsOpenVorlage } from './view'
+
+/** What the count line is given: each part of the list, counted, failed or on its way. */
+export type DraftCountInput = {
+  /** Ministerialentwürfe — law drafts all (148 of 148 in GP XXVIII); null
+   *  where the half is not asked for. */
+  me: number | null
+  /** The Regierungsvorlagen without a draft that stand in the list;
+   *  `pending` while they are on their way and the view would show them,
+   *  `failed` where their fetch failed (14.11.2026) — said, never counted. */
+  vorlagen: readonly (Pick<OpenVorlage, 'consultation'> & Partial<Pick<OpenVorlage, 'kind'>>)[] | 'pending' | 'failed'
+  /** The Vorlagen whose record could not be read (`DashboardSecondRound.unread`)
+   *  where the view shows Vorlagen — said, never counted. */
+  vorlagenUnread?: number
+  /** The enacted federal laws that stand in the list as laws — those
+   *  without a Ministerialentwurf and, under „Alle Arten", the budget
+   *  procedure's and the „nicht feststellbar" ones (10.12.2026) — each with
+   *  its class (`consultation`); `pending` while they are on their way
+   *  (14.11.2026) — they come lazily, and an empty list before the answer
+   *  would count as „none found". */
+  laws?: readonly Pick<FederalLaw, 'consultation'>[] | 'pending'
+  /**
+   * The Länder's laws without a draft in the register that stand in the list: those that say „ohne Begutachtung" (Salzburg) join the Bund's
+   * term — the same claim, wherever the law was made —, the rest are counted
+   * as what they are, laws without an assigned draft, claiming nothing.
+   * `{ pending }`, with the Länder they will bring, while they are on their
+   * way (14.11.2026), as the Länder's drafts are.
+   */
+  landLaws?: readonly Pick<LandLaw, 'begutachtung' | 'registerCovers'>[] | { pending: readonly LandCode[] }
+  /** The RIS half, counted per kind; `failed`, `pending` while it is on its
+   *  way beside rows already shown (12.11.2026), or null where it is not
+   *  asked for. */
+  ris: Partial<Record<RisConsultationKind, number>> | 'failed' | 'pending' | null
+  /** The view that applies: what an empty list or a failed half says. */
+  view?: ArtView
+  /** Only stations selected that a record without a Gegenstand cannot reach. */
+  laterStationsOnly: boolean
+  /** The chosen Länder's rows in the list, per kind; null where none is
+   *  chosen or the view cannot carry them (`LandChips`); `{ pending }`, with
+   *  the Länder it will bring, while their half is on its way (12.11.2026). */
+  laender?: Partial<Record<RisConsultationKind, number>> | { pending: readonly LandCode[] } | null
+  /** The Initiativanträge in the list under „Alle Initiativanträge"; `pending`
+   *  while on their way, `failed` where the fetch failed — said, never
+   *  counted. Undefined under every other option. */
+  antraege?: number | 'pending' | 'failed'
+  /**
+   * The committee's motions of the same answer that stand as rows
+   * (22.12.2026): no longer open, and no law the count holds. Their own
+   * term, joined to the open ones' plain term where that is plain too.
+   */
+  ausschussantraege?: number
+  /** Which kinds of `/api/antraege` the view holds, for the words of `pending` and `failed`; Initiativanträge where unsaid. */
+  antraegeKinds?: readonly AntragKind[]
+  /**
+   * The Landtag motions that stand as rows of their own on a list of the
+   * Länder (19.12.2026, `landAntragStandsIn`): counted as „Initiativanträge",
+   * the Bund's word, never added to the drafts or the laws (a motion that
+   * became a law is counted as its law); `{ pending }` with the Länder
+   * they will bring, `failed` where the request failed as a whole.
+   */
+  landAntraege?: number | { pending: readonly LandCode[] } | 'failed'
+  /** The Länder whose register is asked again beside the motions counted: on their way, never a zero. */
+  landAntraegeRetrying?: readonly LandCode[]
+  /** The treaties under „Staatsverträge", in the same three shapes. */
+  treaties?: number | 'pending' | 'failed'
+}
 
 /** The kinds of rows the search field and the phone's count line name (`rowNounDe`). */
 export interface RowKinds {

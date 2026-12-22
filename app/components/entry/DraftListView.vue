@@ -25,8 +25,8 @@ import {
   parseAfterMoving,
   SPAN_CLEARED,
   stationTabsFor,
-  kindsWithoutBundValues,
 } from '~/utils/draftFilters'
+import { applyWish as wishedStatus, dropBundOnly as withoutBundOnly, openUnavailableAt, type OpenUnavailableStation } from '#shared/utils/draftList/pageFilters'
 import { MOVER_FILTER_DE } from '~/utils/movers'
 import { AFTER_MOVING_DE, AFTER_MOVING_SOURCES } from '~/utils/afterMoving'
 import { cutKeeping } from '~/utils/pagedList'
@@ -128,8 +128,8 @@ defineSlots<{
  * and the measurement „Parlament + open is 0" only held because those
  * Vorlagen were wrongly at „Regierungsvorlage".
  */
-/** Why the chip is unavailable at a station, where it is. */
-const OPEN_UNAVAILABLE: Partial<Record<DraftStation, string>> = {
+/** Why the chip is unavailable at a station, where it is (the stations: `OPEN_UNAVAILABLE_STATIONS`). */
+const OPEN_UNAVAILABLE: Record<OpenUnavailableStation, string> = {
   bgbl: 'Nach der Kundmachung ist keine Stellungnahme mehr möglich',
 }
 
@@ -221,9 +221,10 @@ const stationTab = computed<string>({
 
 /** Why no row of the chosen station can take a Stellungnahme — null where
  *  some can (and under several stations or none). */
-const openUnavailable = computed(() =>
-  stations.value.length === 1 ? (OPEN_UNAVAILABLE[stations.value[0]!] ?? null) : null,
-)
+const openUnavailable = computed(() => {
+  const station = openUnavailableAt(stations.value)
+  return station ? OPEN_UNAVAILABLE[station] : null
+})
 
 /**
  * What the reader chose, apart from what is applied (03.10.2026).
@@ -246,11 +247,10 @@ function toggleOpen(): void {
   statusFilter.value = wantsOpen.value ? 'open' : 'all'
 }
 
-/* The wish applied wherever the chip is available. An old `?status=closed`
- * link is its own state (its chip clears it); the stations leave it alone. */
+/* The wish applied wherever the chip is available (`applyWish` in
+ * `shared/utils/draftList/pageFilters.ts`, so the feed applies it alike). */
 function applyWish(): void {
-  if (statusFilter.value === 'closed') return
-  statusFilter.value = wantsOpen.value && !openUnavailable.value ? 'open' : 'all'
+  statusFilter.value = wishedStatus(statusFilter.value, wantsOpen.value, stations.value)
 }
 watch(openUnavailable, applyWish, { immediate: true })
 
@@ -300,26 +300,18 @@ onNavigate(() => {
   dropBundOnly()
 })
 
-/* „Ministerium" and „Themen" are the Bund's (a Land's draft carries
- * neither), so a list without the Bund has no such controls (10.12.2026).
- * A link that names one anyway is read without it, and the write-back takes
- * it out of the address: a filter the page cannot show must not narrow it. */
+/* „Ministerium", „Themen", „Eingebracht von" and the order by
+ * Stellungnahmen are the Bund's (10.12.2026): a list without the Bund reads
+ * a link that names one without it, and the write-back takes it out of the
+ * address (`dropBundOnly` in `shared/utils/draftList/pageFilters.ts`). */
 function dropBundOnly(): void {
-  if (props.bund) return
-  // The kind only the Ministerium or the Klub set implied goes with it
-  // (`kindsWithoutBundValues`); a kind the address names stays.
-  const kept = kindsWithoutBundValues(weg.value, pageRoute.query)
-  if (kept.length !== weg.value.length) weg.value = kept
-  if (ministry.value) ministry.value = ''
-  if (thema.value.length) thema.value = []
-  // „Eingebracht von" too (17.12.2026): the Länder record no movers here.
-  if (eingebracht.value) eingebracht.value = ''
-  // The order by Stellungnahmen too (`listSortKeys`): an old link that
-  // names it opens the list by Frist.
-  if (!sortKeys.value.includes(sort.value)) {
-    sort.value = 'frist'
-    reversed.value = false
-  }
+  const patch = withoutBundOnly({ weg: weg.value, ministry: ministry.value, thema: thema.value, eingebracht: eingebracht.value, sort: sort.value, reversed: reversed.value }, props.bund, pageRoute.query)
+  if (patch.weg) weg.value = patch.weg
+  if (patch.ministry !== undefined) ministry.value = patch.ministry
+  if (patch.thema) thema.value = patch.thema
+  if (patch.eingebracht !== undefined) eingebracht.value = patch.eingebracht
+  if (patch.sort) sort.value = patch.sort
+  if (patch.reversed !== undefined) reversed.value = patch.reversed
 }
 dropBundOnly()
 

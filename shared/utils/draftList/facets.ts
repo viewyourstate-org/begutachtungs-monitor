@@ -14,7 +14,7 @@ import { draftMinistryCodes, type StationLevel } from '../draftStations'
 import { antragPathsCover, antragRouteCitation, committeeRouteCitation, motionRouteCitation } from '../motionPath'
 import { searchDrafts, searchRis } from '../searchHaystack'
 import { antragAfterMovingAdmits } from './afterMoving'
-import { FACETS_DE } from './filters'
+import { FACETS_DE, type SortKey } from './filters'
 import type { MoverFilter } from './movers'
 import { ANTRAG_ROUTE_UNAVAILABLE, type AntragDraftsKnown, begutachtungGapReason, begutachtungGapShort, COMMITTEE_ROUTE_UNAVAILABLE, routeOptionsDe, type RowKinds } from './notes'
 import { afterMovingApplyTo, ALL_ARTS, antragOhneRowsOf, antragRowsOf, type ArtView, type BegutachtungFilter, coherentAfterMoving, coherentMovers, coherentView, draftsStand, isLawNorm, kindsAdmit, type NormFilter, type RouteFilter, ROUTES, sameView, viewAdmitsBundLaw, viewAdmitsOpenVorlage } from './view'
@@ -699,4 +699,18 @@ export function draftKindArt(norm: NormFilter): '' | RisConsultationKind {
  */
 export function listLevelOf(bund: boolean): StationLevel {
   return bund ? 'bund' : 'land'
+}
+
+/**
+ * The orders a list offers (10.12.2026): a list of Länder only has no
+ * order by Stellungnahmen, and no column of them. No Land counts them in
+ * public, so every row said „nicht gezählt" under a header that asked
+ * „wie viele", 494 times on the list of all nine, and the column could be
+ * sorted. While the one list held the Bund too the column was the
+ * Ministerialentwürfe's; a Länder list says the fact once, as its page's
+ * closing line (`LAENDER_COUNT_GAP_DE`). A list that holds the Bund keeps
+ * both orders.
+ */
+export function listSortKeys(level: StationLevel): readonly SortKey[] {
+  return level === 'land' ? ['frist'] : ['frist', 'stellungnahmen']
 }

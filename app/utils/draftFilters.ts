@@ -10,20 +10,20 @@
  * (`notes.ts`) are in `shared/utils/draftList/`, so the server reads a
  * list as the page does.
  */
-import type { AntragKind, FederalLaw, LandCode, LandLaw, OpenVorlage, RisConsultationKind } from '#shared/types'
+import type { AntragKind, LandCode, OpenVorlage, RisConsultationKind } from '#shared/types'
 import type { AfterMovingFilter } from '#shared/utils/antragAfterMoving'
 import { DATENLAGE_SOURCES } from '#shared/utils/datenlage'
 import { datenlageSourceHref } from '#shared/utils/datenlageAddress'
 import { datenlageCellDerived, datenlageCellMark, type DatenlageMark } from '#shared/utils/datenlageCell'
 import { AFTER_MOVING_DE } from '#shared/utils/draftList/afterMoving'
-import { type FacetReasons, type FacetsStanding, rowTotal } from '#shared/utils/draftList/facets'
-import { type DraftFilterValues, FACETS_DE, type SortKey } from '#shared/utils/draftList/filters'
+import { type FacetReasons, type FacetsStanding, listSortKeys, rowTotal } from '#shared/utils/draftList/facets'
+import { type DraftFilterValues, FACETS_DE } from '#shared/utils/draftList/filters'
 import { moverChipDe, type MoverFilter } from '#shared/utils/draftList/movers'
-import { countLabelHasGap, emptyTermOf, laenderFailedTerm, laenderPendingTerm, RIS_PENDING, routeButtonLabelDe, routeOptionsDe, type RowKinds, rowNounDe } from '#shared/utils/draftList/notes'
+import { countLabelHasGap, type DraftCountInput, emptyTermOf, laenderFailedTerm, laenderPendingTerm, RIS_PENDING, routeButtonLabelDe, routeOptionsDe, type RowKinds, rowNounDe } from '#shared/utils/draftList/notes'
 import { ALL_ARTS, type ArtView, type BegutachtungFilter, type NormFilter, type RouteFilter } from '#shared/utils/draftList/view'
 import { DRAFT_STATION_ORDER, draftStationLabel, type StationLevel } from '#shared/utils/draftStations'
 import { countLabelDe, formatNumberDe } from '#shared/utils/format'
-import { gpSpanLabelDe, gpWindow, romanToInt } from '#shared/utils/gp'
+import { gpSpanLabelDe, gpWindow } from '#shared/utils/gp'
 import { LAND_NAME } from '#shared/utils/laender'
 import { type CoverageRow, LAND_COVERAGE } from '#shared/utils/laenderCoverage'
 import { gpOfferedIn, gpSpanDatesDe, LAND_PERIODS, type LandPeriodCalendars, landPeriodChipDe, landPeriodSpanLabelDe, landtagParts, landtagValue, type PeriodView, windowDatesDe } from '#shared/utils/periodCalendar'
@@ -35,9 +35,11 @@ export type { SortKey, EuFilter, DraftQueryFilters, DraftFilterValues } from '#s
 export { ROUTES, ALL_ARTS, UNZUGEORDNET_VIEW, isLawNorm, coherentView, sameView, kindsAdmit, viewAdmitsOpenVorlage, antragRowsOf, ANTRAG_KINDS, antragOhneRowsOf, moversApplyTo, afterMovingApplyTo, coherentAfterMoving, viewAdmitsBundLaw, viewAdmitsLandLaw, coherentMovers } from '#shared/utils/draftList/view'
 export type { NormFilter, BegutachtungFilter, RouteFilter, ArtView } from '#shared/utils/draftList/view'
 export { routeOptionsDe, emptyTermOf, oneLandGenitiveDe, laenderFailedTerm, rowNounDe, countLabelHasGap, pendingHalvesLine, antragOhneGapDe, treatyGapNotes, antragGapNotes, COMMITTEE_MOTIONS_UNREAD, withoutDraftGapDe, routeButtonLabelDe, antragPathSpanDe, ANTRAG_ROUTE_UNAVAILABLE, COMMITTEE_ROUTE_UNAVAILABLE, begutachtungGapReason, begutachtungGapShort, lawsReachNoteDe, ohneSilentNoteDe, registerReachNote, ohneUnreadCounts, ohneUnreadNoteDe, routeUnknownCounts, routeUnknownNoteDe } from '#shared/utils/draftList/notes'
-export { rowTotal, searchBundHalves, viewAdmitsDraft, routesOfMinisterialentwurf, viewAdmitsMinisterialentwurf, afterMovingAdmitsRow, rowKindsStanding, joinAntragLaws, antragDraftsKnownOf, antragStandsIn, bundLawStandsIn, federalLawsOf, treatyRowsOf, draftRowsOf, fullTextAdmitsView, fullTextAppliesTo, viewAdmitsSearchHit, treatyStationOf, openVorlageStationOf, antragStationOf, openVorlagenAtStations, antraegeAtStations, withoutDraftRowsOf, facetReasonsFor, facetOptionReasonsFor, facetUnavailableNote, appliedViewOf, facetsStanding, coherentStanding, withoutDraftRequests, isWithoutDraft, coherentFilters, draftKindArt, listLevelOf } from '#shared/utils/draftList/facets'
+export { rowTotal, searchBundHalves, viewAdmitsDraft, routesOfMinisterialentwurf, viewAdmitsMinisterialentwurf, afterMovingAdmitsRow, rowKindsStanding, joinAntragLaws, antragDraftsKnownOf, antragStandsIn, bundLawStandsIn, federalLawsOf, treatyRowsOf, draftRowsOf, fullTextAdmitsView, fullTextAppliesTo, viewAdmitsSearchHit, treatyStationOf, openVorlageStationOf, antragStationOf, openVorlagenAtStations, antraegeAtStations, withoutDraftRowsOf, facetReasonsFor, facetOptionReasonsFor, facetUnavailableNote, appliedViewOf, facetsStanding, coherentStanding, withoutDraftRequests, isWithoutDraft, coherentFilters, draftKindArt, listLevelOf, listSortKeys } from '#shared/utils/draftList/facets'
 export type { ListRowKind, FacetSources, FacetAnswers, FacetReasons, FacetsStanding } from '#shared/utils/draftList/facets'
-export type { RowKinds, AntragDraftsKnown } from '#shared/utils/draftList/notes'
+export type { RowKinds, AntragDraftsKnown, DraftCountInput } from '#shared/utils/draftList/notes'
+export { halfState, lateHalves, unionGps } from '#shared/utils/draftList/halves'
+export type { HalfState } from '#shared/utils/draftList/halves'
 
 /* The count line's terms, one per kind and in the Art filter's words. A
  * kind that counts none stays out; „andere" is the RIS kind `unbestimmt`,
@@ -110,35 +112,6 @@ function sameLands(a: readonly LandCode[], b: readonly LandCode[]): boolean {
   return a.length === b.length && a.every((land) => b.includes(land))
 }
 
-/**
- * Where one half of `/entwuerfe` stands (12.11.2026): not asked for, on its
- * way, there, or failed.
- *
- * `loading` covers two cases the page treats alike: the first answer is
- * still out, and the server's render passed its deadline without it — the
- * payload then carries `null`, so the browser starts in the same state the
- * server rendered (`useDraftHalves`). An error wins over stale data: a half
- * that failed is said to have failed, never counted from an older answer.
- */
-export type HalfState = 'off' | 'loading' | 'ready' | 'failed'
-
-export function halfState(wanted: boolean, data: unknown, error: unknown): HalfState {
-  if (!wanted) return 'off'
-  if (error) return 'failed'
-  return data ? 'ready' : 'loading'
-}
-
-/**
- * The halves the list is still waiting for while it already shows rows:
- * every half on its way except the one that carries the page, whose wait
- * is the list's own loading state.
- */
-/* `NoInfer`: the halves are the keys of `states`, never only the lead's
- * literal — inferred from `lead`, a literal `{ me, ris }` failed the check. */
-export function lateHalves<H extends string>(lead: NoInfer<H>, states: Record<H, HalfState>): H[] {
-  return (Object.keys(states) as H[]).filter((half) => half !== lead && states[half] === 'loading')
-}
-
 export interface FacetOption<V extends string> {
   value: V
   label: string
@@ -203,20 +176,6 @@ const VERORDNUNG_NO_STATION: Record<StationLevel, string> = {
   land: 'Verordnungsentwürfe kommen nicht in den Landtag',
 }
 
-/**
- * The orders a list offers (10.12.2026): a list of Länder only has no
- * order by Stellungnahmen, and no column of them. No Land counts them in
- * public, so every row said „nicht gezählt" under a header that asked
- * „wie viele", 494 times on the list of all nine, and the column could be
- * sorted. While the one list held the Bund too the column was the
- * Ministerialentwürfe's; a Länder list says the fact once, as its page's
- * closing line (`LAENDER_COUNT_GAP_DE`). A list that holds the Bund keeps
- * both orders.
- */
-export function listSortKeys(level: StationLevel): readonly SortKey[] {
-  return level === 'land' ? ['frist'] : ['frist', 'stellungnahmen']
-}
-
 /** Whether a list draws the column „Stellungnahmen": wherever it can be ordered by it (`listSortKeys`). */
 export function listCountsStatements(level: StationLevel): boolean {
   return listSortKeys(level).includes('stellungnahmen')
@@ -249,22 +208,6 @@ export function stationTabsFor(norm: NormFilter, level: StationLevel): StationTa
       return { value: value as string, label: draftStationLabel(value, level), disabled: noVorlage, reason: noVorlage ? VERORDNUNG_NO_STATION[level] : undefined }
     }),
   ]
-}
-
-/**
- * Both halves know the periods and the ressorts; the union is the menu — the
- * union of the halves that are ASKED FOR (the caller passes nothing for a
- * half it did not fetch). Under an Art filter the menu therefore names the
- * Ressorts of the half on the page: a Ressort that could only empty the list
- * is not a choice.
- *
- * Newest period first, by the NUMBER the Roman code stands for — comparing
- * the strings would put XXVIII before XXX, and the table reaches far enough
- * that this stops being hypothetical.
- */
-export function unionGps(...halves: (readonly string[] | undefined)[]): string[] {
-  const all = new Set(halves.flatMap((h) => h ?? []))
-  return [...all].sort((a, b) => (romanToInt(b) ?? 0) - (romanToInt(a) ?? 0))
 }
 
 /**
@@ -384,71 +327,6 @@ export function activeFilterChips(
   // After „Eingebracht von", as its select stands in the panel (18.12.2026).
   if (f.nachher) out.push({ key: 'nachher', label: AFTER_MOVING_DE.chip[f.nachher] })
   return out
-}
-
-/** What the count line is given: each part of the list, counted, failed or on its way. */
-export type DraftCountInput = {
-  /** Ministerialentwürfe — law drafts all (148 of 148 in GP XXVIII); null
-   *  where the half is not asked for. */
-  me: number | null
-  /** The Regierungsvorlagen without a draft that stand in the list;
-   *  `pending` while they are on their way and the view would show them,
-   *  `failed` where their fetch failed (14.11.2026) — said, never counted. */
-  vorlagen: readonly (Pick<OpenVorlage, 'consultation'> & Partial<Pick<OpenVorlage, 'kind'>>)[] | 'pending' | 'failed'
-  /** The Vorlagen whose record could not be read (`DashboardSecondRound.unread`)
-   *  where the view shows Vorlagen — said, never counted. */
-  vorlagenUnread?: number
-  /** The enacted federal laws that stand in the list as laws — those
-   *  without a Ministerialentwurf and, under „Alle Arten", the budget
-   *  procedure's and the „nicht feststellbar" ones (10.12.2026) — each with
-   *  its class (`consultation`); `pending` while they are on their way
-   *  (14.11.2026) — they come lazily, and an empty list before the answer
-   *  would count as „none found". */
-  laws?: readonly Pick<FederalLaw, 'consultation'>[] | 'pending'
-  /**
-   * The Länder's laws without a draft in the register that stand in the list: those that say „ohne Begutachtung" (Salzburg) join the Bund's
-   * term — the same claim, wherever the law was made —, the rest are counted
-   * as what they are, laws without an assigned draft, claiming nothing.
-   * `{ pending }`, with the Länder they will bring, while they are on their
-   * way (14.11.2026), as the Länder's drafts are.
-   */
-  landLaws?: readonly Pick<LandLaw, 'begutachtung' | 'registerCovers'>[] | { pending: readonly LandCode[] }
-  /** The RIS half, counted per kind; `failed`, `pending` while it is on its
-   *  way beside rows already shown (12.11.2026), or null where it is not
-   *  asked for. */
-  ris: Partial<Record<RisConsultationKind, number>> | 'failed' | 'pending' | null
-  /** The view that applies: what an empty list or a failed half says. */
-  view?: ArtView
-  /** Only stations selected that a record without a Gegenstand cannot reach. */
-  laterStationsOnly: boolean
-  /** The chosen Länder's rows in the list, per kind; null where none is
-   *  chosen or the view cannot carry them (`LandChips`); `{ pending }`, with
-   *  the Länder it will bring, while their half is on its way (12.11.2026). */
-  laender?: Partial<Record<RisConsultationKind, number>> | { pending: readonly LandCode[] } | null
-  /** The Initiativanträge in the list under „Alle Initiativanträge"; `pending`
-   *  while on their way, `failed` where the fetch failed — said, never
-   *  counted. Undefined under every other option. */
-  antraege?: number | 'pending' | 'failed'
-  /**
-   * The committee's motions of the same answer that stand as rows
-   * (22.12.2026): no longer open, and no law the count holds. Their own
-   * term, joined to the open ones' plain term where that is plain too.
-   */
-  ausschussantraege?: number
-  /** Which kinds of `/api/antraege` the view holds, for the words of `pending` and `failed`; Initiativanträge where unsaid. */
-  antraegeKinds?: readonly AntragKind[]
-  /**
-   * The Landtag motions that stand as rows of their own on a list of the
-   * Länder (19.12.2026, `landAntragStandsIn`): counted as „Initiativanträge",
-   * the Bund's word, never added to the drafts or the laws (a motion that
-   * became a law is counted as its law); `{ pending }` with the Länder
-   * they will bring, `failed` where the request failed as a whole.
-   */
-  landAntraege?: number | { pending: readonly LandCode[] } | 'failed'
-  /** The Länder whose register is asked again beside the motions counted: on their way, never a zero. */
-  landAntraegeRetrying?: readonly LandCode[]
-  /** The treaties under „Staatsverträge", in the same three shapes. */
-  treaties?: number | 'pending' | 'failed'
 }
 
 /**

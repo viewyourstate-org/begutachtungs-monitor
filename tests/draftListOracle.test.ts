@@ -27,9 +27,10 @@ import { computed, effectScope, nextTick, reactive, ref, shallowRef, toValue, wa
 import { afterAll, describe, expect, it, vi } from 'vitest'
 import { LAND_CODES } from '../shared/utils/laender'
 import { DRAFT_STATION_ORDER } from '../shared/utils/draftStations'
-import { antragRowKey } from '../shared/utils/draftOrder'
-import type { DraftStation, LandCode } from '../shared/types'
-import { kindsWithoutBundValues, listLevelOf, listSortKeys } from '../app/utils/draftFilters'
+import type { DraftStation, DraftStatus, LandCode } from '../shared/types'
+import type { SortKey } from '../shared/utils/draftList/filters'
+import type { RouteFilter } from '../shared/utils/draftList/view'
+import { applyWish, dropBundOnly, openUnavailableAt } from '../shared/utils/draftList/pageFilters'
 import { type DataState, DATA_STATES, answerOf } from './helpers/draftListFixtures'
 
 const FROZEN = new URL('./fixtures/draftListOracle.json', import.meta.url)
@@ -91,8 +92,6 @@ vi.stubGlobal('toValue', toValue)
 vi.stubGlobal('nextTick', nextTick)
 vi.stubGlobal('onMounted', (fn: () => void) => world.mounted.push(fn))
 vi.stubGlobal('onUnmounted', (fn: () => void) => world.unmounted.push(fn))
-/* A shared helper the composable takes from Nuxt's auto-imports, not by an import line. */
-vi.stubGlobal('antragRowKey', antragRowKey)
 vi.stubGlobal('useRoute', () => world.route)
 vi.stubGlobal('useRouter', () => ({ replace: (to: { query: Record<string, unknown> }) => { world.replaced.push(to.query) } }))
 vi.stubGlobal('useFetch', (url: string, opts: { query?: unknown; enabled?: unknown }) =>
@@ -280,36 +279,28 @@ async function settle(): Promise<void> {
 
 /**
  * What `DraftListView` does to the filters between `useDraftFilters` and
- * `useDraftList`, mirrored here because it decides what the page shows for
- * an address: `applyWish` (no „Stellungnahme möglich" under a tab where
- * none can be filed, `OPEN_UNAVAILABLE`) and `dropBundOnly` (a list without
- * the Bund drops „Ministerium", „Themen", „Eingebracht von" with the kind
- * each only implied, and the order by Stellungnahmen). The step that
- * moves the rows to `shared/` has to take these with them, or the feed
- * and the page part here.
+ * `useDraftList`, by the page's own shared steps (`pageFilters.ts`):
+ * `applyWish` (no „Stellungnahme möglich" under a tab where none can be
+ * filed) on every change of the tab, and `dropBundOnly` (a list without the
+ * Bund drops „Ministerium", „Themen", „Eingebracht von" with the kind each
+ * only implied, and the order by Stellungnahmen) once. The feed calls the
+ * same two, so the page and the feed cannot part here.
  */
 function pageSteps(filters: Record<string, unknown>, bund: boolean): void {
   const f = filters as Record<string, Ref<unknown>>
-  const OPEN_UNAVAILABLE: readonly DraftStation[] = ['bgbl']
   const wantsOpen = f.statusFilter!.value === 'open'
-  const openUnavailable = computed(() => {
-    const st = f.stations!.value as DraftStation[]
-    return st.length === 1 && OPEN_UNAVAILABLE.includes(st[0]!)
-  })
-  watch(openUnavailable, () => {
-    if (f.statusFilter!.value === 'closed') return
-    f.statusFilter!.value = wantsOpen && !openUnavailable.value ? 'open' : 'all'
+  watch(() => openUnavailableAt(f.stations!.value as DraftStation[]), () => {
+    f.statusFilter!.value = applyWish(f.statusFilter!.value as DraftStatus, wantsOpen, f.stations!.value as DraftStation[])
   }, { immediate: true })
-  if (bund) return
-  const kept = kindsWithoutBundValues(f.weg!.value as never, world.route.query)
-  if (kept.length !== (f.weg!.value as unknown[]).length) f.weg!.value = kept
-  if (f.ministry!.value) f.ministry!.value = ''
-  if ((f.thema!.value as string[]).length) f.thema!.value = []
-  if (f.eingebracht!.value) f.eingebracht!.value = ''
-  if (!listSortKeys(listLevelOf(bund)).includes(f.sort!.value as 'frist')) {
-    f.sort!.value = 'frist'
-    f.reversed!.value = false
-  }
+  const patch = dropBundOnly({
+    weg: f.weg!.value as RouteFilter[],
+    ministry: f.ministry!.value as string,
+    thema: f.thema!.value as string[],
+    eingebracht: f.eingebracht!.value as string,
+    sort: f.sort!.value as SortKey,
+    reversed: f.reversed!.value as boolean,
+  }, bund, world.route.query)
+  for (const [key, value] of Object.entries(patch)) f[key]!.value = value
 }
 
 const FILTER_KEYS = ['statusFilter', 'norm', 'gp', 'landtag', 'von', 'bis', 'ministry', 'q', 'qDebounced', 'sort', 'reversed', 'stations', 'eu', 'begutachtung', 'weg', 'thema', 'eingebracht', 'nachher'] as const
