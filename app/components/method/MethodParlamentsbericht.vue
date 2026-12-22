@@ -16,7 +16,8 @@
         Eine Meldung behandelt oft mehrere Gegenstände, und ihr Titel kann von
         einem anderen sprechen. Der Link führt zu ihrem Abschnitt über diesen
         Gegenstand; hat der Abschnitt eine eigene Überschrift, steht sie unter
-        dem Titel, außer der Titel sagt schon dasselbe. An einem Schritt stehen die neuesten {{ ARTICLES_SHOWN }}; alle
+        dem Titel, außer der Titel sagt schon dasselbe oder die Meldung ließ sich
+        gerade nicht lesen. An einem Schritt stehen die neuesten {{ ARTICLES_SHOWN }}; alle
         stehen auf der Seite des Gegenstands beim Parlament.
       </dd>
     </div>
@@ -62,7 +63,8 @@
 </template>
 
 <script setup lang="ts">
-import { ARTICLES_SHOWN, PARLIAMENT_RECORD_DE } from '~/utils/parliamentRecord'
+import { ARTICLES_SHOWN } from '#shared/utils/articlesShown'
+import { PARLIAMENT_RECORD_DE } from '~/utils/parliamentRecord'
 
 defineProps<{
   /** Articles of the Parlamentskorrespondenz are shown. */

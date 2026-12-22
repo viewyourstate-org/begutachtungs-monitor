@@ -63,6 +63,7 @@ import type {
   AnliegenStatementRequest,
   AnliegenSubjectCommittee,
   AnliegenTransmission,
+  CorrespondenceArticle,
 } from '../../../shared/types'
 import {
   BUNDESRAT_PETITION_CITATION_RE,
@@ -1122,13 +1123,15 @@ export function endedWithPeriod(course: Pick<AnliegenCourse, 'end'>, itemGp: str
  * record that was not reduced before still lets no private name through:
  * only the presenters, a member's name only beside their page. `course`
  * where the caller has read it already (`getAnliegenDetail`, for the
- * reports it reads for a hearing), so it is read once.
+ * reports it reads for a hearing), so it is read once; `articles` where the
+ * caller has read their section headings (`articlesWithSections`).
  */
 export function assembleAnliegenDetail(
   root: AnliegenRoot,
   content: AnliegenContent,
   counts: AnliegenCounts,
   course: AnliegenCourse = readAnliegenCourse(content, root.kind),
+  articles: CorrespondenceArticle[] = assignArticles(content),
 ): AnliegenDetail {
   return {
     root,
@@ -1146,7 +1149,7 @@ export function assembleAnliegenDetail(
     // whether the record was reduced or not, so an unreduced one names no
     // speaker without a member's page either.
     debates: readDebates(content.phase),
-    articles: assignArticles(content),
+    articles,
   }
 }
 

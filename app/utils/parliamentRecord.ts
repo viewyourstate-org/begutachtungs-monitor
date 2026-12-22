@@ -17,12 +17,10 @@
  */
 import type { CorrespondenceArticle, DebateSpeech, ParliamentDebate, ParliamentStep, ProtocolPage } from '#shared/types'
 import { BUNDESRAT_LAND_NAMES, CLUB_NAMES, WITHOUT_KLUB_CODE, WITHOUT_KLUB_LETTER } from '#shared/utils/clubs'
+import { ARTICLES_SHOWN, newestArticles } from '#shared/utils/articlesShown'
 import { formatDateDe } from '#shared/utils/format'
 import type { SourceEntry } from '#shared/utils/provenance'
 import type { ParliamentItem } from './spine'
-
-/** How many articles a step shows: the newest; the rest are a link to the item's page at Parliament. */
-export const ARTICLES_SHOWN = 3
 
 export const PARLIAMENT_RECORD_DE = {
   /** The label over a step's articles: in „Im Parlament" the h4 under the
@@ -35,8 +33,8 @@ export const PARLIAMENT_RECORD_DE = {
   articlesMore: (n: number): string => (n === 1 ? 'Eine weitere Meldung beim Parlament' : `${n} weitere Meldungen beim Parlament`),
   /**
    * Before the heading of an article's section about this item, under its
-   * title (22.12.2026, `CorrespondenceArticle.section`): „Abschnitt: „Nach
-   * 32 Jahren: Neue rechtliche Grundlagen für MTD-Berufe“".
+   * title (22.12.2026, `CorrespondenceArticle.section`), as in
+   * Abschnitt: „Nach 32 Jahren: Neue rechtliche Grundlagen für MTD-Berufe“.
    */
   sectionLead: 'Abschnitt:',
   video: 'Video',
@@ -236,14 +234,9 @@ export interface ArticlesView {
   more: number
 }
 
-/** Newest first by day; an undated article counts as the oldest. Stable for one day. */
+/** The view of a step's articles (`newestArticles`). */
 export function articlesViewOf(articles: readonly CorrespondenceArticle[]): ArticlesView {
-  const indexed = articles.map((a, i) => ({ a, i }))
-  const newest = [...indexed]
-    .sort((x, y) => (y.a.date ?? '').localeCompare(x.a.date ?? '') || y.i - x.i)
-    .slice(0, ARTICLES_SHOWN)
-    .sort((x, y) => (x.a.date ?? '').localeCompare(y.a.date ?? '') || x.i - y.i)
-  return { shown: newest.map((x) => x.a), more: Math.max(0, articles.length - ARTICLES_SHOWN) }
+  return { shown: newestArticles(articles), more: Math.max(0, articles.length - ARTICLES_SHOWN) }
 }
 
 /**

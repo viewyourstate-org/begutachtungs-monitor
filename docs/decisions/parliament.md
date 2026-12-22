@@ -285,7 +285,8 @@ areas: `docs/decisions.md`.
   the record the server already reads** (08.12.2026,
   `docs/research/debatte-um-entwuerfe.md` §7, decisions A1 and B2;
   `server/utils/parliament/debates.ts`, `correspondence.ts`). No request of
-  their own: `enactmentOfItem` reads both off the Vorlage's or Antrag's
+  their own (but each article's section heading, next entry):
+  `enactmentOfItem` reads both off the Vorlage's or Antrag's
   record into `EnactmentInfo.debates` and `.articles`, so they reach a
   Ministerialentwurf's page through its Vorlage and every Vorlage, Antrag,
   motion and treaty; the Anliegen read them off their own record
@@ -326,6 +327,25 @@ areas: `docs/decisions.md`.
   Stenographische Protokolle free works, the history page (speech lists)
   CC BY 4.0; the Mediathek's videos have no open licence and are linked
   only. Nothing is counted per person or per Klub.
+- **An article shows the heading of its section about the item**
+  (maintainer, 22.12.2026; `articleSections.ts`, `articleSectionsService.ts`).
+  An article that covers several items is titled after the first, so on
+  343/ME XXVII the MTD law's step listed „Nationalrat: Verschärfung des
+  Qualzuchtverbots …", Parliament's placing right and the link leading to
+  the MTD section. The server reads each article's page once and keeps
+  the heading after each item anchor (`<a id="XXVII_A_04095"></a><h2>…`;
+  tested on PK 790/2024 as recorded), never the page: 57 KB on average,
+  headings at most 737 bytes, in the derived cache for a week
+  (`pk-abschnitte`). All at once within 1.5 s per detail page, ten times
+  what an article took (0.11–0.15 s); what is late or fails keeps its
+  title alone and comes on the next view. A draft's, Vorlage's or motion's
+  page reads only the newest three of each step, the ones a part can show
+  (`newestOfEachStep`; budget laws carry up to 55 articles); an Anliegen
+  all of its own, as its page splits the committee's step by day. Left out
+  where the title holds four of five of the heading's words
+  (`REPEATS_TITLE_SHARE`). Sample of 22.12.2026: 42 of 63 articles of 15
+  drafts have a heading after the anchor; after the repeat rule 42 of 67
+  links over 16 drafts show one. No list reads them.
 
 - **Whether the committee heard Auskunftspersonen is read from its
   report's prose, yes or no** (08.12.2026,

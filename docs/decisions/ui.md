@@ -246,7 +246,12 @@ the reasoning in full stands in that component's header comment.
   „Verlauf" (the speech lists stand on the history page, under it), claims
   „Zuordnung" where the monitor placed an article, and its „Methode"
   (`MethodParlamentsbericht`) says that an article can cover several
-  items and the link leads to the part about this one. The videos are
+  items and the link leads to the part about this one. Under an
+  article's title, the heading of that part where it says more than the
+  title: „Abschnitt: „Nach 32 Jahren: Neue rechtliche Grundlagen für
+  MTD-Berufe““ (22.12.2026, `PARLIAMENT_RECORD_DE.sectionLead`; the data
+  in `parliament.md`). Under the title and never in its place, because a
+  heading can be a sub-heading („Weitere Eckpunkte des Gesetzes: …"). The videos are
   linked, never a source of the page. The Länder's and the EU's pages
   have no such fields.
 - **A door quotes the receiving institution only where its sentence was

@@ -10,8 +10,10 @@
  * list 142 is not; a restart reads an article again when its page is next
  * viewed.
  *
- * Detail pages only: one item's articles, one to ten, all at once within
- * `ARTICLE_SECTIONS_BUDGET_MS`. No list reads them.
+ * Detail pages only, all at once within `ARTICLE_SECTIONS_BUDGET_MS`: of an
+ * item's articles (most four or five, the budget laws up to 55, local
+ * cache of 22.12.2026) the newest of each step (`newestOfEachStep`), of an
+ * Anliegen's all. No list reads them.
  */
 import type { CorrespondenceArticle } from '#shared/types'
 import { upstreamText, type UpstreamPolicy } from '../upstream/fetch'
@@ -47,10 +49,10 @@ export const getArticleSections = defineCachedFunction(
   { name: 'pk-abschnitte', base: DERIVED_CACHE, getKey: (page: string) => storageKeyOf(page), maxAge: SETTLED_TTL_S, swr: false },
 )
 
-/** The articles with their section's heading where it was read in time and says more than the title. */
+/** The articles with their section's heading where it was read in time and says more than the title; with `toRead`, of those only. */
 export function articlesWithSections(
   articles: readonly CorrespondenceArticle[],
-  budgetMs: number = ARTICLE_SECTIONS_BUDGET_MS,
+  { budgetMs = ARTICLE_SECTIONS_BUDGET_MS, toRead = null }: { budgetMs?: number; toRead?: ReadonlySet<CorrespondenceArticle> | null } = {},
 ): Promise<CorrespondenceArticle[]> {
-  return withSections(articles, (page) => getArticleSections(page), budgetMs)
+  return withSections(articles, (page) => getArticleSections(page), budgetMs, toRead)
 }

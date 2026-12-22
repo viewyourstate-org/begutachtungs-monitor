@@ -485,6 +485,9 @@ memo `docs/research/wege-ausserhalb-der-stationen.md`.
   there and read as the last step's). Over the 1,181 cached records with a Verlauf: 911 with a
   debate (983 in the Nationalrat's plenary, 14 first readings, 9 in the
   Bundesrat), 1,114 with articles, 81 of 4,006 articles at no step.
+  Each article's section heading is read as on a draft's page, all of
+  an Anliegen's articles (22.12.2026, `parliament.md`, „An article shows
+  the heading of its section").
 - **Whether a committee heard Auskunftspersonen, at the committee's step**
   (08.12.2026; the rule and what is kept in `parliament.md`, the form in
   `ui.md`). Read by the service, not the reader (`AnliegenDetail.hearings`,

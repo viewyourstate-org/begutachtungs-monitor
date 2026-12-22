@@ -11,8 +11,8 @@ import type { CorrespondenceArticle, ParliamentDebate } from '../shared/types'
 import { assignArticles } from '../server/utils/parliament/correspondence'
 import { readDebates } from '../server/utils/parliament/debates'
 import type { RawVerlaufPhase } from '../server/utils/parliament/phases'
+import { ARTICLES_SHOWN } from '../shared/utils/articlesShown'
 import {
-  ARTICLES_SHOWN,
   articlesViewOf,
   debateFoldHeadingDe,
   dayRangeDe,

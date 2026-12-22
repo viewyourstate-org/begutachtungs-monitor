@@ -58,6 +58,7 @@ import { takenUpWithin } from './takenUpService'
 import { ROUTES_BUDGET_MS, routePathsWithin, type RoutePaths } from './routePathsService'
 import { readDebates } from './debates'
 import { assignArticles } from './correspondence'
+import { newestOfEachStep } from './articleSections'
 import { articlesWithSections } from './articleSectionsService'
 
 /**
@@ -353,7 +354,8 @@ export async function enactmentOfItem(
     // The Parlamentskorrespondenz's articles, each with its section's
     // heading where the article is read in time (22.12.2026), read beside
     // the lookups below; it never throws.
-    const articles = articlesWithSections(assignArticles(rv.content))
+    const placed = assignArticles(rv.content)
+    const articles = articlesWithSections(placed, { toRead: newestOfEachStep(placed) })
     const [successor, objection] = await Promise.all([
       successorOf(enactment.notPromulgated),
       readBundesratObjection(item, phase, currentGp, RIS_JOIN_BUDGET_MS),

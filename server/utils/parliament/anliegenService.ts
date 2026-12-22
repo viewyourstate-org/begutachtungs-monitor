@@ -397,11 +397,12 @@ export async function getAnliegenDetail(root: AnliegenRoot, currentGp: string | 
   const course = readAnliegenCourse(content, root.kind)
   const hearings = hearingsOf(root, course, Math.min(HEARING_BUDGET_MS, Math.max(0, deadline - Date.now())))
   // The articles' section headings (22.12.2026), beside list 143; an article
-  // not read in time keeps its title alone.
-  const articlesRead = articlesWithSections(assignArticles(content), Math.min(ARTICLE_SECTIONS_BUDGET_MS, Math.max(0, deadline - Date.now())))
+  // not read in time keeps its title alone. All of them: the page splits the
+  // committee's step by day, so the newest of each step would not cover it.
+  const articlesRead = articlesWithSections(assignArticles(content), { budgetMs: Math.min(ARTICLE_SECTIONS_BUDGET_MS, Math.max(0, deadline - Date.now())) })
   // List 143 failed or not in time: the counts stay unread, never 0.
   const [participation, beilage, read, articles] = await Promise.all([countsRead, beilageRead, hearings, articlesRead])
-  const assembled = { ...assembleAnliegenDetail(root, content, countsOf(participation ? participationRowOf(participation, root) : null), course), articles }
+  const assembled = assembleAnliegenDetail(root, content, countsOf(participation ? participationRowOf(participation, root) : null), course, articles)
   const detail = { ...(read ? { ...assembled, hearings: read } : assembled), ...predatesFilingOf(root, content) }
   if (!beilage) return detail
   const { reading, url } = beilage

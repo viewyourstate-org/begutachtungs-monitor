@@ -31,6 +31,7 @@
  * (`articleSectionsService.ts`).
  */
 import type { CorrespondenceArticle } from '../../../shared/types'
+import { newestArticles } from '../../../shared/utils/articlesShown'
 import { withinBudget } from '../http/budget'
 import { stripHtmlToText } from './htmlText'
 
@@ -88,20 +89,42 @@ export function sectionToShow(title: string, heading: string | null | undefined)
 }
 
 /**
+ * The articles a draft's, Vorlage's or motion's page can show: the newest
+ * of each step (`newestArticles`). Each part of „Im Parlament" joins whole
+ * steps (`parliamentPartOf`), so a part's newest are among its steps'
+ * newest; the others stay a link to Parliament and need no heading. Not
+ * for an Anliegen, whose page splits the committee's step by day
+ * (`anliegenView`).
+ */
+export function newestOfEachStep(articles: readonly CorrespondenceArticle[]): Set<CorrespondenceArticle> {
+  const byStep = new Map<string | null, CorrespondenceArticle[]>()
+  for (const a of articles) {
+    const group = byStep.get(a.step)
+    if (group) group.push(a)
+    else byStep.set(a.step, [a])
+  }
+  return new Set([...byStep.values()].flatMap(newestArticles))
+}
+
+/**
  * The articles with their section's heading, each page read once and all
- * at once, each within `budgetMs`. A page not read in time keeps filling
- * the cache behind it for the next request (`withinBudget`).
+ * at once, each within `budgetMs`; with `toRead`, only those articles. A
+ * page not read in time keeps filling the cache behind it for the next
+ * request (`withinBudget`).
  */
 export async function withSections(
   articles: readonly CorrespondenceArticle[],
   read: (page: string) => Promise<Record<string, string>>,
   budgetMs: number,
+  toRead: ReadonlySet<CorrespondenceArticle> | null = null,
 ): Promise<CorrespondenceArticle[]> {
-  if (!articles.length) return []
-  const pages = [...new Set(articles.map((a) => articlePageOf(a.url)).filter((p) => p.anchor).map((p) => p.page))]
+  const wanted = toRead ? articles.filter((a) => toRead.has(a)) : articles
+  const pages = [...new Set(wanted.map((a) => articlePageOf(a.url)).filter((p) => p.anchor).map((p) => p.page))]
+  if (!pages.length) return [...articles]
   const answers = await Promise.all(pages.map((p) => withinBudget(read(p), budgetMs)))
   const headings = new Map(pages.map((p, i) => [p, answers[i]] as const))
   return articles.map((a) => {
+    if (toRead && !toRead.has(a)) return a
     const { page, anchor } = articlePageOf(a.url)
     const section = sectionToShow(a.title, anchor ? headings.get(page)?.[anchor] : null)
     return section ? { ...a, section } : a

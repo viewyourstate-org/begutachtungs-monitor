@@ -235,7 +235,8 @@ const TIROL_VERORDNUNGEN = LAND_ADDRESSES.t.verordnungen
             nach dem Parlament „inklusive Text“. Der Monitor zeigt Datum und
             Titel der Meldungen über einen Gegenstand an dem Schritt, über
             den sie berichten, verlinkt den Abschnitt der Meldung zu diesem
-            Gegenstand und zeigt seine Überschrift.
+            Gegenstand und zeigt seine Überschrift, wo er eine hat und sie mehr
+            sagt als der Titel.
           </dd>
         </div>
         <div id="parlament-protokolle">

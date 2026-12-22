@@ -1,41 +1,41 @@
+import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
-import type { CorrespondenceArticle } from '../shared/types'
-import { articlePageOf, sectionHeadingsOf, sectionToShow, withSections } from '../server/utils/parliament/articleSections'
+import type { CorrespondenceArticle, ParliamentStep } from '../shared/types'
+import { articlePageOf, newestOfEachStep, sectionHeadingsOf, sectionToShow, withSections } from '../server/utils/parliament/articleSections'
 
 /**
- * The shape of PK 790/2024 (04.07.2024), the Nationalrat's article that
- * covers the Tierschutz amendment first and the MTD law (4095/A XXVII)
- * after it: each item's anchor an empty `<a id>`, its heading right after;
- * the page carries itself once more as escaped JSON.
+ * PK 790/2024 (04.07.2024) as Parliament serves it, cut to the article and
+ * the page's escaped copy of itself (`tests/fixtures/README.md`): the
+ * Nationalrat's article that covers the Tierschutz amendment (4117/A
+ * XXVII) first and the MTD law (4095/A) after it.
  */
-const PK0790 = `
-<h1>Nationalrat: Verschärfung des Qualzuchtverbots bei Heimtieren und Sachkundenachweise für die Haltung von Hunden und exotischen Tieren</h1>
-<a id="XXVII_NRSITZ_00272"></a><p>Wien (PK) – …</p>
-<a id="XXVII_A_04117"></a><p>Mit einer Novelle zum Tierschutzgesetz …</p>
-<p>… Würfe Katzenwelpen abgegeben werden.</p><a id="XXVII_A_04095"></a><h2>Nach 32 Jahren: Neue rechtliche Grundlagen f&uuml;r MTD-Berufe </h2><p>Mit dem vorliegenden <a href="/gegenstand/XXVII/A/4095">Gesetzesentwurf</a> …</p>
-<a id="XXVII_A_04118"></a>
-<h2 class="x">Neue Aufgaben für das <em>Bundesamt</em> für Verbrauchergesundheit</h2>
-<script>window.__DATA__ = "\\u003Ca id=\\"XXVII_A_04117\\">\\u003C/a>\\u003Ch2>Escaped copy\\u003C/h2>"</script>
-`
+const PK0790 = readFileSync(new URL('./fixtures/pk/pk0790-2024.html', import.meta.url), 'utf8')
 
 const BASE = 'https://www.parlament.gv.at/aktuelles/pk/jahr_2024/pk0790'
 
-function article(url: string, title: string): CorrespondenceArticle {
-  return { date: '2024-07-04', title, url, step: 'plenum-nr', placedBy: 'parlament' }
+function article(url: string, title: string, step: ParliamentStep | null = 'plenum-nr', date = '2024-07-04'): CorrespondenceArticle {
+  return { date, title, url, step, placedBy: 'parlament' }
 }
 
 describe('sectionHeadingsOf', () => {
-  it('reads the heading right after each item anchor, entities decoded, tags stripped', () => {
+  it('reads the heading right after each item anchor of the recorded page, entities decoded', () => {
     expect(sectionHeadingsOf(PK0790)).toEqual({
+      // The anchor stands once more further down, before a sub-heading of its section.
+      XXVII_A_04117: 'Weitere Eckpunkte des Gesetzes: Kommission, Tierquälerei und Hundeausbildung',
       XXVII_A_04095: 'Nach 32 Jahren: Neue rechtliche Grundlagen für MTD-Berufe',
-      XXVII_A_04118: 'Neue Aufgaben für das Bundesamt für Verbrauchergesundheit',
     })
   })
 
   it('takes no heading for an anchor followed by running text, nor from the escaped copy', () => {
+    expect(PK0790).toContain('\\u003Ca id=\\"XXVII_A_04095\\">')
     const headings = sectionHeadingsOf(PK0790)
-    expect(headings.XXVII_A_04117).toBeUndefined()
+    expect(headings.XXVII_A_04118).toBeUndefined()
     expect(headings.XXVII_NRSITZ_00272).toBeUndefined()
+  })
+
+  it('takes a heading with attributes and inline tags, and the first of two anchors', () => {
+    const html = '<a id="XXVII_A_00002"></a>\n<h3 class="x">Neue Aufgaben für das <em>Bundesamt</em></h3><a id="XXVII_A_00002"></a><h2>Später</h2>'
+    expect(sectionHeadingsOf(html)).toEqual({ XXVII_A_00002: 'Neue Aufgaben für das Bundesamt' })
   })
 
   it('refuses a "heading" too long to be one', () => {
@@ -71,6 +71,17 @@ describe('sectionToShow', () => {
   })
 })
 
+describe('newestOfEachStep', () => {
+  it('keeps the newest three of each step, and the articles at no step apart', () => {
+    const days = ['2024-01-01', '2024-01-02', '2024-01-03', '2024-01-04']
+    const committee = days.map((d) => article(`${BASE}#a${d}`, d, 'ausschuss-nr', d))
+    const plenary = [article(`${BASE}#p`, 'p', 'plenum-nr')]
+    const unplaced = [article(`${BASE}#u`, 'u', null)]
+    const kept = newestOfEachStep([...committee, ...plenary, ...unplaced])
+    expect([...kept].map((a) => a.title)).toEqual(['2024-01-02', '2024-01-03', '2024-01-04', 'p', 'u'])
+  })
+})
+
 describe('withSections', () => {
   const title = 'Nationalrat: Verschärfung des Qualzuchtverbots bei Heimtieren und Sachkundenachweise für die Haltung von Hunden und exotischen Tieren'
 
@@ -88,9 +99,23 @@ describe('withSections', () => {
     expect(reads).toEqual([BASE])
     expect(out.map((a) => a.section)).toEqual([
       'Nach 32 Jahren: Neue rechtliche Grundlagen für MTD-Berufe',
-      'Neue Aufgaben für das Bundesamt für Verbrauchergesundheit',
       undefined,
+      'Weitere Eckpunkte des Gesetzes: Kommission, Tierquälerei und Hundeausbildung',
     ])
+  })
+
+  it('reads only the articles it is given to read, and leaves the others as they are', async () => {
+    const reads: string[] = []
+    const read = async (page: string) => {
+      reads.push(page)
+      return sectionHeadingsOf(PK0790)
+    }
+    const shown = article(`${BASE}#XXVII_A_04095`, title)
+    const other = article('https://www.parlament.gv.at/aktuelles/pk/jahr_2024/pk0001#XXVII_A_04095', title)
+    const out = await withSections([shown, other], read, 1_000, new Set([shown]))
+    expect(reads).toEqual([BASE])
+    expect(out[0]!.section).toBe('Nach 32 Jahren: Neue rechtliche Grundlagen für MTD-Berufe')
+    expect(out[1]).toBe(other)
   })
 
   it('keeps the title alone where the read fails or is late', async () => {

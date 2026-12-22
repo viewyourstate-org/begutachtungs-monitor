@@ -172,6 +172,12 @@ an entry holds, and the other areas: `docs/decisions.md`.
   quoted title can make them untrue. Rejected: a
   name detector over the titles (it would hide Parliament's wording, and
   its misses would read as a promise kept).
+  The headings of an article's sections, shown under its title since
+  22.12.2026 (`parliament.md`), follow the same rule (maintainer,
+  22.12.2026): the same reporting, quoted unchanged, and
+  `/datenschutz#names` names them beside the titles. That holds on an
+  Anliegen too, where a heading could name the Erstunterzeichner of a
+  Bürgerinitiative as a title already could.
 - **List 142's institution flag can withhold a name but never publish one on
   its own.** It records how the submitter registered and also marks persons
   and law firms under a lawyer's name (§12.14). `P` hides a name, `I` alone
