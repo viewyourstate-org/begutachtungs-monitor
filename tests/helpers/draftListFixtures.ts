@@ -39,6 +39,8 @@ import { inDateWindow, landPeriodWindow, landtagParts } from '../../shared/utils
 import { topicCounts } from '../../shared/utils/topics'
 import { filterDraftList } from '../../server/utils/parliament/draftList'
 import { filterRisConsultations, risStationWants } from '../../server/utils/ris/risList'
+import type { ListRequestSet } from '../../shared/utils/draftList/requests'
+import type { ListAnswerFunctions } from '../../server/utils/lists/listData'
 import { draftSummary, risConsultation } from './builders'
 
 /** What the sources answer in one case of the oracle. */
@@ -452,4 +454,31 @@ export function answerOf(url: string, query: Record<string, unknown>, state: Dat
   } as Record<string, () => unknown>)[url]
   if (!data) throw new Error(`draftListFixtures: no answer for ${url}`)
   return { kind: 'data', data: data() }
+}
+
+/** The URL of each of the list's nine requests, by its name in `listRequestsOf`. */
+export const LIST_REQUEST_URLS: Record<keyof ListRequestSet, string> = {
+  drafts: '/api/drafts',
+  ris: '/api/ris-drafts',
+  laender: '/api/laender',
+  vorlagen: '/api/dashboard/zweite-runde',
+  bundLaws: '/api/bundesgesetze',
+  landLaws: '/api/laender/gesetze',
+  landAntraege: '/api/laender/antraege',
+  antraege: '/api/antraege',
+  treaties: '/api/staatsvertraege',
+}
+
+/**
+ * The endpoints' functions as `listDataFor` takes them (`LIST_ANSWERS`),
+ * answered by this fake server in `state`: an error rejects, a pending
+ * answer never settles (the budget then fails it).
+ */
+export function oracleAnswers(state: DataState): ListAnswerFunctions {
+  return Object.fromEntries((Object.keys(LIST_REQUEST_URLS) as (keyof ListRequestSet)[]).map((name) => [name, (query: Record<string, unknown>) => {
+    const a = answerOf(LIST_REQUEST_URLS[name], JSON.parse(JSON.stringify(query)) as Record<string, unknown>, state, null)
+    if (a.kind === 'data') return Promise.resolve(structuredClone(a.data))
+    if (a.kind === 'error') return Promise.reject(new Error('upstream'))
+    return new Promise(() => {})
+  }])) as unknown as ListAnswerFunctions
 }

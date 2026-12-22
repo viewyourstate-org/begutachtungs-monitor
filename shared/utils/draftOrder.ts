@@ -12,7 +12,10 @@
  * and vitest all run the same function.
  */
 import type { AntragKind, AntragRow, DraftChain, DraftStation, DraftSummary, FederalLaw, LandAntrag, LandAntragJoin, LandConsultation, LandLaw, OpenVorlage, RisConsultation, TreatyRow } from '../types'
-import { landAntragRowKey, landLawRowKey } from './landAntraege'
+import { landAntragPath, landAntragRowKey, landLawRowKey } from './landAntraege'
+import { landDraftPath, landLawPath } from './laender'
+import { itemKindOfLawItem, itemPath } from './procedureRoot'
+import { vorlageOfParliamentUrl } from './secondRound'
 
 /**
  * What ordering needs from a row, and nothing else.
@@ -312,6 +315,55 @@ export function lawRow(law: FederalLaw | LandLaw, antrag?: LandAntrag | null): D
 /** A Landtag motion's own row, keyed by its law where it became one (`landAntragRowKey`). */
 export function landAntragRow(antrag: LandAntrag, join?: LandAntragJoin | null): DraftListRow {
   return { kind: 'landAntrag', key: landAntragRowKey(antrag, join), antrag, join: join ?? null }
+}
+
+/**
+ * The page of a federal law's row: the item it came to the Nationalrat as
+ * (since 10.11.2026). One function for the list's row (`lawRowIdentity`),
+ * `/zahlen`'s rows and the filtered feed (`rowPathOf`).
+ */
+export function federalLawPath(item: Pick<FederalLaw['item'], 'kind' | 'gp' | 'inr'>): string {
+  return itemPath(item.gp, itemKindOfLawItem(item.kind), item.inr)
+}
+
+/**
+ * The page of an open Vorlage's row: its draft's where it came from one,
+ * else its own (since 10.11.2026), or null where Parliament's address names
+ * no item the monitor has a page for; the row then links Parliament.
+ */
+export function openVorlagePath(v: Pick<OpenVorlage, 'consultation' | 'parliamentUrl' | 'kind'>): string | null {
+  const c = v.consultation
+  if (c.kind === 'draft') return `/entwuerfe/${c.gp}/${c.inr}`
+  const own = vorlageOfParliamentUrl(v.parliamentUrl)
+  return own ? itemPath(own.gp, v.kind, own.inr) : null
+}
+
+/**
+ * The monitor's page a row leads to (22.12.2026), the address the list's
+ * row links (`entryView.ts` builds its `to` from it) and the filtered feed
+ * prints as an item's link, so the two cannot drift. Null only for an open
+ * Vorlage without a page of ours (`openVorlagePath`).
+ */
+export function rowPathOf(row: DraftListRow): string | null {
+  switch (row.kind) {
+    case 'me':
+      return `/entwuerfe/${row.draft.gp}/${row.draft.inr}`
+    case 'ris':
+      return `/entwuerfe/${row.item.id}`
+    case 'land':
+      return landDraftPath(row.item.land, row.item.id)
+    case 'vorlage':
+      return openVorlagePath(row.vorlage)
+    case 'law':
+      return isLandLaw(row.law) ? landLawPath(row.law.land, row.law) : federalLawPath(row.law.item)
+    case 'antrag':
+      // Its own kind's page: a committee's motion's since 22.12.2026.
+      return itemPath(row.antrag.gp, row.antrag.kind, row.antrag.inr)
+    case 'treaty':
+      return itemPath(row.treaty.gp, 'staatsvertrag', row.treaty.inr)
+    case 'landAntrag':
+      return landAntragPath(row.antrag.land, row.antrag.id)
+  }
 }
 
 /**

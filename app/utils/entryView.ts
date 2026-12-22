@@ -60,15 +60,15 @@ import type {
 } from '#shared/types'
 import { aliasesFor } from '#shared/utils/draftAliases'
 import { draftFristStart } from '#shared/utils/fristStart'
-import { antragRowKey, chainStationDate, federalLawRowKey, isLandLaw, rankedStatementCount, searchVorlageKey, type DraftListRow } from '#shared/utils/draftOrder'
+import { antragRow, antragRowKey, chainStationDate, federalLawPath, federalLawRowKey, isLandLaw, landAntragRow, landRow, lawRow, meRow, rankedStatementCount, risRow, rowPathOf, searchVorlageKey, treatyRow, vorlageRow, type DraftListRow } from '#shared/utils/draftOrder'
 import { draftStationLabel, type StationLevel } from '#shared/utils/draftStations'
 import { type DeadlineTone, deadlineTone, fristLevelDe, isNewArrival, isWithinNewWindow } from './deadlines'
 import { bgblShort, formatDateDe, formatDateWeekdayDe, fristEndedDe, fristLabel, todayIso } from '#shared/utils/format'
 import { finalDecisionOf, objectionUnresolved, promulgationState } from '#shared/utils/promulgation'
 import { motionRouteNoteDe } from '#shared/utils/motionPath'
 import { RIS_KIND_LABEL } from '#shared/utils/risConsultations'
-import { LAND_NAME, landDraftPath, landLawName, landLawPath, landPublisherDe, landShortTitle } from '#shared/utils/laender'
-import { LAND_ANTRAG_DE, landAntragPath, landAntragRowKey, landAntragStateDe } from '#shared/utils/landAntraege'
+import { LAND_NAME, landLawName, landPublisherDe, landShortTitle } from '#shared/utils/laender'
+import { LAND_ANTRAG_DE, landAntragRowKey, landAntragStateDe } from '#shared/utils/landAntraege'
 import { moversNoteDe } from '#shared/utils/clubs'
 import { euLeadOf } from './euRecht'
 import { namedInRvShortDe } from './outcomes'
@@ -594,7 +594,7 @@ export function viewOfDraft(
 
   return {
     key: `me-${draft.gp}-${draft.inr}`,
-    to: `/entwuerfe/${draft.gp}/${draft.inr}`,
+    to: rowPathOf(meRow(draft)),
     href: null,
     title: draft.title,
     titleFull: draft.title,
@@ -648,7 +648,7 @@ export function viewOfDraft(
 export function viewOfRis(c: RisConsultation): EntryView {
   return {
     key: `ris-${c.id}`,
-    to: `/entwuerfe/${c.id}`,
+    to: rowPathOf(risRow(c)),
     href: null,
     title: c.title,
     titleFull: c.longTitle ?? c.title,
@@ -746,7 +746,7 @@ export function viewOfVorlage(v: OpenVorlage): EntryView {
   const word = identity.kindLabel
   return {
     key: `rv-${v.citation}`,
-    to: c.kind === 'draft' ? `/entwuerfe/${c.gp}/${c.inr}` : own ? itemPath(own.gp, kind, own.inr) : null,
+    to: rowPathOf(vorlageRow(v)),
     href: c.kind === 'draft' || own ? null : v.parliamentUrl,
     ...identity,
     ministry: null,
@@ -813,7 +813,7 @@ export function viewOfLand(c: LandConsultation): EntryView {
     key: `land-${c.id}`,
     // The monitor's page since the register is read (22.10.2026): it lives
     // on after the Frist, so a shared row does not die with it.
-    to: landDraftPath(c.land, c.id),
+    to: rowPathOf(landRow(c)),
     href: null,
     title: landShortTitle(c.title) ?? c.title,
     titleFull: c.title,
@@ -870,7 +870,7 @@ export function lawRowIdentity(law: {
   const itemKind = itemKindOfLawItem(law.item.kind)
   return {
     // Our page of the item since 10.11.2026.
-    to: itemPath(law.item.gp, itemKind, law.item.inr),
+    to: federalLawPath(law.item),
     href: null,
     title: law.title,
     titleFull: law.title,
@@ -943,7 +943,7 @@ export function viewOfLandLaw(law: LandLaw, antrag?: LandAntrag | null): EntryVi
   const name = LAND_NAME[law.land]
   return {
     key: `law-${law.land}-${law.year}-${law.number}`,
-    to: landLawPath(law.land, law),
+    to: rowPathOf(lawRow(law, antrag)),
     href: null,
     title: landLawName(law),
     titleFull: law.title,
@@ -1008,7 +1008,7 @@ export function viewOfAntrag(a: AntragRow, law?: FederalLaw | null): EntryView {
   const word = ITEM_KIND_DE[a.kind].word
   return {
     key: antragRowKey(a),
-    to: itemPath(a.gp, a.kind, a.inr),
+    to: rowPathOf(antragRow(a, law)),
     href: null,
     title: a.title,
     titleFull: a.title,
@@ -1068,7 +1068,7 @@ export function viewOfTreaty(t: TreatyRow): EntryView {
   const kindLabel = itemCopyDe({ itemKind: 'staatsvertrag', treatyKind: t.treatyKind }).word
   return {
     key: `staatsvertrag-${t.gp}-${t.inr}`,
-    to: itemPath(t.gp, 'staatsvertrag', t.inr),
+    to: rowPathOf(treatyRow(t)),
     href: null,
     title: t.title,
     titleFull: t.title,
@@ -1104,7 +1104,7 @@ export function viewOfLandAntrag(a: LandAntrag, join?: LandAntragJoin | null): E
   const state = landAntragStateDe(a, join)
   return {
     key: landAntragRowKey(a, join),
-    to: landAntragPath(a.land, a.id),
+    to: rowPathOf(landAntragRow(a, join)),
     href: null,
     title: a.title,
     titleFull: a.title,
