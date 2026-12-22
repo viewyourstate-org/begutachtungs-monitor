@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import type { MotionPath } from '#shared/types'
-import { motionUrl, carriesDraft, routeWordDe, sharePercentDe } from '#shared/utils/motionPath'
+import { motionPagePath, carriesDraft, routeWordDe, sharePercentDe } from '#shared/utils/motionPath'
 import { bgblShort, formatDateDe } from '#shared/utils/format'
 
 /**
@@ -29,7 +29,8 @@ const props = defineProps<{
 }>()
 
 const partial = computed(() => !carriesDraft(props.path))
-const url = computed(() => motionUrl(props.gp, props.path))
+/* The motion's page in the monitor (22.12.2026), which carries Parliament's link itself. */
+const to = computed(() => motionPagePath(props.gp, props.path))
 </script>
 
 <template>
@@ -37,7 +38,7 @@ const url = computed(() => motionUrl(props.gp, props.path))
     <template v-if="partial">
       <p class="text-sm text-ink">
         Ein Teil dieses Gesetzestexts kam als
-        <ExternalLink :href="url" class="link-inline">{{ routeWordDe(path) }} {{ path.motion.citation }}</ExternalLink>
+        <NuxtLink :to="to" class="link-inline">{{ routeWordDe(path) }} {{ path.motion.citation }}</NuxtLink>
         ins Parlament und ist kundgemacht: {{ bgblShort(path.motion.bgblNumber) }}<template v-if="path.motion.bgblDate">, {{ formatDateDe(path.motion.bgblDate) }}</template>.
       </p>
       <p class="text-sm text-ink-secondary">

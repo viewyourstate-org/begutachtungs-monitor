@@ -37,6 +37,7 @@
 import type { MotionPath, DraftChain, MotionRoute } from '../types'
 import { ANTRAG_PATHS, ANTRAG_PATHS_MEASURED } from './antragPathTable'
 import { committeeMovedByDe, moversNoteDe } from './clubs'
+import { itemPath } from './procedureRoot'
 
 /** From this share of the draft's own Gesetzestext on, the draft took the Antrag route. */
 export const CARRIES_DRAFT_SHARE = 0.5
@@ -195,6 +196,17 @@ export function draftCarriedBy(
 export function motionUrl(gp: string, path: MotionPath): string {
   // A committee's motion is filed under its Ausschussbericht, item `I`.
   return `https://www.parlament.gv.at/gegenstand/${gp}/${path.route === 'ausschussantrag' ? 'I' : 'A'}/${path.motion.inr}`
+}
+
+/**
+ * The motion's page in the monitor (`/entwuerfe/<GP>/antrag/<nr>`, a
+ * committee's under `/ausschussantrag/<nr>` by its Ausschussbericht), which
+ * the draft's page links instead of Parliament's (22.12.2026): it follows
+ * the motion through the Nationalrat and carries Parliament's link itself.
+ * Same period as the draft, as `motionUrl`.
+ */
+export function motionPagePath(gp: string, path: MotionPath): string {
+  return itemPath(gp, path.route ?? 'initiativantrag', path.motion.inr)
 }
 
 /** „81 %" — whole percent, the precision the shingle measure supports. */

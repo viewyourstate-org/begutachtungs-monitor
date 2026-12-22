@@ -11,7 +11,7 @@
 import { describe, expect, it } from 'vitest'
 import type { MotionPath, DraftDetail, DraftSummary } from '../shared/types'
 import { ANTRAG_PATHS } from '../shared/utils/antragPathTable'
-import { CARRIES_DRAFT_SHARE, antragPathFor, motionUrl, carriesDraft, draftTookAntragRoute } from '../shared/utils/motionPath'
+import { CARRIES_DRAFT_SHARE, antragPathFor, motionPagePath, motionUrl, carriesDraft, draftTookAntragRoute } from '../shared/utils/motionPath'
 import { procedureStatusDe, stationFacts, stations } from '../app/utils/spine'
 import { viewOfDraft } from '../app/utils/entryView'
 import { draftSummary } from './helpers/builders'
@@ -49,6 +49,14 @@ describe('the table', () => {
     expect(antragPathFor('XXVIII', 69)).toBeNull()
     expect(antragPathFor('XVI', 1)).toBeNull()
     expect(motionUrl('XXVII', antragPathFor('XXVII', 69)!)).toBe('https://www.parlament.gv.at/gegenstand/XXVII/A/1065')
+    expect(motionPagePath('XXVII', antragPathFor('XXVII', 69)!)).toBe('/entwuerfe/XXVII/antrag/1065')
+  })
+
+  /* A committee's motion has its page under its Ausschussbericht, as
+   * Parliament files it (`motionUrl`'s item `I`). */
+  it('links a committee\'s motion to its own page', () => {
+    const committee: MotionPath = { ...antragPathFor('XXVII', 69)!, route: 'ausschussantrag', motion: { ...antragPathFor('XXVII', 69)!.motion, citation: '684 d.B.', inr: 684 } }
+    expect(motionPagePath('XXVIII', committee)).toBe('/entwuerfe/XXVIII/ausschussantrag/684')
   })
 
   /* XXVIII/6/ME: the Antrag's 570 words sit in the draft, but they are 3 %

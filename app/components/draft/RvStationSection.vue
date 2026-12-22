@@ -3,7 +3,7 @@ import { SECTION_ID } from '~/utils/detailPage'
 import { comparisonValuesClaimDe, type OwnClaim } from '#shared/utils/sectionClaims'
 import type { DraftDetail, RvStatementsResponse } from '#shared/types'
 import type { RvStationView } from '~/utils/outcomes'
-import { motionUrl, routeWordDe } from '#shared/utils/motionPath'
+import { motionPagePath, routeWordDe } from '#shared/utils/motionPath'
 import { bgblShort, formatDateDe } from '#shared/utils/format'
 import {
   namedInRvSourceDe,
@@ -173,7 +173,8 @@ const sources = computed(() =>
         </template>
         <template v-if="draft.motionPath && view.viaMotion" #value-antrag>
           <p>
-            <ExternalLink :href="motionUrl(draft.gp, draft.motionPath)" class="link-inline">{{ routeWordDe(draft.motionPath) }} {{ draft.motionPath.motion.citation }}</ExternalLink>,
+            <!-- The motion's page in the monitor (22.12.2026), which carries Parliament's link itself. -->
+            <NuxtLink :to="motionPagePath(draft.gp, draft.motionPath)" class="link-inline">{{ routeWordDe(draft.motionPath) }} {{ draft.motionPath.motion.citation }}</NuxtLink>,
             kundgemacht: {{ bgblShort(draft.motionPath.motion.bgblNumber) }}<template v-if="draft.motionPath.motion.bgblDate">, {{ formatDateDe(draft.motionPath.motion.bgblDate) }}</template>
           </p>
         </template>
