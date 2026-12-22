@@ -15,6 +15,7 @@
  */
 import type { MergedInto } from '../../../shared/types'
 import type { MergedRef } from '../../../shared/utils/miterledigung'
+import { motionItemPagePath } from '../../../shared/utils/motionPath'
 import { itemPath } from '../../../shared/utils/procedureRoot'
 import { parliamentPathname } from '../../../shared/utils/safeExternalUrl'
 import { absolutizeUrl, stripHtmlToText } from './htmlText'
@@ -44,12 +45,14 @@ export function mainItemOfReport(reference: MergedContent['reference']): { gp: s
 }
 
 /** Our page of an item, from its record: a Vorlage that names its draft
- *  lives on the draft's page; any other followed item on its own. */
+ *  lives on the draft's page, and so does an Antrag that is one draft
+ *  (`motionItemPagePath`); any other followed item on its own. */
 function pageOf(gp: string, ityp: string, inr: number, content: MergedContent): Pick<MergedInto, 'kind' | 'path'> {
   const kind = ityp === 'I' || ityp === 'A' ? pageKindOf(ityp, content.doktyp) : null
   if (!kind) return { kind: null, path: null }
   const draft = kind === 'regierungsvorlage' ? draftOfPreconst(content.preconst) : null
-  return { kind, path: draft ? `/entwuerfe/${draft.gp}/${draft.inr}` : itemPath(gp, kind, inr) }
+  if (draft) return { kind, path: `/entwuerfe/${draft.gp}/${draft.inr}` }
+  return { kind, path: kind === 'initiativantrag' ? motionItemPagePath(gp, inr) : itemPath(gp, kind, inr) }
 }
 
 /**

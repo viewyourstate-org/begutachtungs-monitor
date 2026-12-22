@@ -72,6 +72,7 @@
 import type { ComparisonId, Station, StationId } from '~/utils/spine'
 import { markedStation, railSpeech } from '~/utils/spine'
 import { RAIL_STATION_LINK } from '~/utils/railLink'
+import { listSeparatorDe } from '~/utils/geltendeFassung'
 
 const props = defineProps<{
   stations: Station[]
@@ -308,7 +309,7 @@ const rows = computed(() => props.stations.map((s, i) => {
         <!-- What followed the station elsewhere on the site, above
              the overlay like the question, in the same link style. -->
         <p v-if="row.followUp" class="relative z-10 mt-1 leading-snug text-ink-secondary">
-          {{ row.followUp.before }}<NuxtLink v-if="row.followUp.link" :to="row.followUp.link.href" :class="LINK">{{ row.followUp.link.label }}</NuxtLink>{{ row.followUp.after }}
+          {{ row.followUp.before }}<template v-for="(link, i) in row.followUp.links" :key="link.href">{{ listSeparatorDe(i, row.followUp.links.length) }}<NuxtLink :to="link.href" :class="LINK">{{ link.label }}</NuxtLink></template>{{ row.followUp.after }}
         </p>
         <p v-if="row.announce" class="sr-only">{{ row.announce }}</p>
         <p v-if="row.trailWord" class="sr-only">{{ row.trailWord }}</p>

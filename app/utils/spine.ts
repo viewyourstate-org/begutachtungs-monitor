@@ -57,6 +57,8 @@ import { draftFristStart } from '#shared/utils/fristStart'
 import { fristLevelDe, fristPlainDe, fristRangeDe } from './deadlines'
 import type { ParliamentStepKey } from './parliamentRecord'
 import { listDe } from './geltendeFassung'
+import type { LinkedSentence } from './entwurfFrame'
+import { SECTION_ID } from './detailPage'
 import { landLawBegutachtungFacts } from './landLaw'
 import { motionRouteFactDe, namedInRvFactDe, namedInRvShortDe } from './outcomes'
 import { CARRIED_PART_FACTS_DE, ITEM_KIND_DE, RELATED_CONSULTED_FACTS_DE, carriedDraftsDe, draftNounDe, itemCopyDe, noRvReasonDe, relatedConsultedDe, relatedFollowUpDe } from './itemKind'
@@ -117,11 +119,11 @@ export interface Station {
   /**
    * What followed the station on another page of the site, as one detail
    * line — the Bundesgesetzblatt station's „In 3 Entwürfen der Länder
-   * ausgeführt →". `link` is in-page, between
-   * `before` and `after`, and only where the line is a link line of its own
-   * (with its arrow); null where it is a plain fact.
+   * ausgeführt →". `links` are in-page, between `before` and `after`, read
+   * as a German enumeration („A, B und C"; several since 22.12.2026: the
+   * drafts a motion carries whole); empty where the line is a plain fact.
    */
-  followUp?: { before: string; link: { href: string; label: string } | null; after: string }
+  followUp?: LinkedSentence
   /**
    * Only on the Begutachtung station of a law without a draft: whether the
    * procedure did not pass a Begutachtung (`not-walked`, a known „ohne
@@ -1619,11 +1621,25 @@ function vorlageBegutachtung(d: VorlageDetail): Station {
   // may be text nobody consulted. The short fact only: the sentence naming
   // the drafts is the frame's row (`entwurfFrameView`), and it stood here a
   // second time until 14.11.2026.
+  //
+  // Each draft linked to its Begutachtung (22.12.2026): the motion keeps its
+  // own page where it is not one draft (`soleCarriedDraft`: a bundle, a
+  // motion mostly of other laws, a committee's motion), and the rail is
+  // where its reader asks what became of the consultation. The line names
+  // them, so the station's own fact line stays empty rather than naming
+  // them twice.
   const carried = carriedDraftsDe(d)
   if (carried) {
-    return carried.whole.length
-      ? begutachtungStation([`${draftNounDe(carried.whole.length)} ${listDe(carried.whole)}`], 'walked')
-      : begutachtungStation([...CARRIED_PART_FACTS_DE], 'unknown')
+    if (!carried.whole.length) return begutachtungStation([...CARRIED_PART_FACTS_DE], 'unknown')
+    const whole = (d.carriedDrafts ?? []).filter((x) => carriesDraft(x.path))
+    return {
+      ...begutachtungStation([], 'walked'),
+      followUp: {
+        before: `${draftNounDe(whole.length)} `,
+        links: whole.map((x) => ({ href: `/entwuerfe/${x.gp}/${x.inr}#${SECTION_ID.begutachtung}`, label: `${x.inr}/ME` })),
+        after: '',
+      },
+    }
   }
   // A committee's motion whose parent went through a Begutachtung
   // (`relatedConsultedDe`, 14.11.2026): the station says that, linking the

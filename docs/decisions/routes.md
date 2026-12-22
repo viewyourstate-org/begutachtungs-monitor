@@ -52,7 +52,30 @@ not yet followed, or the EU cycle, starts there.
   „Im Parlament" and „Im Bundesgesetzblatt" read the motion's record
   (`MotionRecord`, `itemStationOptions`, 22.12.2026); a partial match
   stays a link to the motion's page. The Bundesrat's objection and a Volksabstimmung
-  are events inside a station. Whatever does not fit is a different object
+  are events inside a station.
+- **One law's path, one page** (22.12.2026, maintainer's decision). A
+  Regierungsvorlage whose record names its draft 301s to the draft's page;
+  so does an Initiativantrag that is one draft (`soleCarriedDraft`): it
+  carries exactly that draft whole, the draft is at least half of it
+  (`MOTION_IS_DRAFT_SHARE`), no other draft stands in it even in part, and
+  the draft's page follows it (`wholeCarryingPath`). 36 of the 39 Anträge
+  that carry a draft whole, measured over the table of 05.12.2026 and
+  pinned in `tests/motionPath.test.ts`. The draft's page takes over what
+  only the Antrag's page showed: the Klubs that moved it and Parliament's
+  link in the row „Antrag", the laws it changes beyond the draft (by RIS
+  Gesetzesnummer), „Dokumente zum Antrag" and „Stellungnahmen zum Antrag"
+  under „Im Parlament", with the id `stellungnahmen`, so an old anchor
+  lands there. The Antrag's „Nicht lesbar … keine Textgegenüberstellung"
+  goes: the draft's comparison runs through the Antrag. The pair is ours,
+  by wording, so the 301 of a pair in the committed table is kept by
+  browsers one day (`MOTION_REDIRECT_MAX_AGE_S`), and a pair only the live
+  match found is a 302 until the table holds it. A bundle (970/A XXVI,
+  2586/A XXVII), a motion mostly of other laws (983/A XXVI: 0,39) and a
+  committee's motion keep their page; its rail links each draft it carries
+  whole to that draft's Begutachtung. Links to a motion found another way
+  (a Miterledigung, an Einspruch's law, a committee motion's parent) go
+  through `motionItemPagePath`, so none points at an address that only
+  redirects. Whatever does not fit is a different object
   and gets a rail of its own on a page of its own — an EU act under
   `/eu-recht/…`, a Petition, Bürgerinitiative or Volksbegehren under
   `/anliegen/…` (`docs/decisions/anliegen.md`). No sixth station.

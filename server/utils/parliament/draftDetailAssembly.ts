@@ -21,6 +21,7 @@ import type {
   DraftDocument,
   DraftSummary,
   EnactmentInfo,
+  FoldedMotion,
   MotionPath,
   MotionRecord,
   MotionRoute,
@@ -33,7 +34,7 @@ import type {
 } from '../../../shared/types'
 import { chainCoverageOf } from '../../../shared/utils/draftStations'
 import { mayBeNamed } from './namedInRv'
-import { carriesDraft, draftsCarriedBy, wholeCarryingPath } from '../../../shared/utils/motionPath'
+import { carriesDraft, draftsCarriedBy, soleCarriedDraft, wholeCarryingPath } from '../../../shared/utils/motionPath'
 import { gpEndedOn, gpHasEnded } from '../../../shared/utils/gp'
 import {
   findHandoff,
@@ -116,6 +117,8 @@ export interface MotionRead {
   enactment: EnactmentInfo
   /** The motion's record, as much as the text list needs; null where it could not be read. */
   content: Pick<DraftDetailContent, 'statements'> | null
+  /** What only the Antrag's own page showed (`FoldedMotion`), read off the same record; null where it could not be read or for a committee's motion. */
+  own?: FoldedMotion | null
 }
 
 /**
@@ -126,9 +129,14 @@ export interface MotionRead {
  * empty list of versions and said nothing; now „Im Parlament" says the
  * record is not readable (`rvRecordUnread`), as where both failed.
  */
-export function motionReadOf(kind: MotionRoute, enactment: EnactmentInfo, content: Pick<DraftDetailContent, 'statements'> | null): MotionRead {
+export function motionReadOf(
+  kind: MotionRoute,
+  enactment: EnactmentInfo,
+  content: Pick<DraftDetailContent, 'statements'> | null,
+  own: FoldedMotion | null = null,
+): MotionRead {
   const unread = content === null || Boolean(enactment.rvRecordUnread)
-  return { kind, enactment: unread ? { ...enactment, rvRecordUnread: true } : enactment, content: unread ? null : content }
+  return { kind, enactment: unread ? { ...enactment, rvRecordUnread: true } : enactment, content: unread ? null : content, own: unread ? null : own }
 }
 
 /**
@@ -149,7 +157,9 @@ export function motionReadOf(kind: MotionRoute, enactment: EnactmentInfo, conten
 export function motionRecordOf(
   read: MotionRead | null | undefined,
   motionPath: MotionPath | null,
-  draft: { active: boolean; hasEnactment: boolean },
+  draft: { gp: string; inr: number; active: boolean; hasEnactment: boolean },
+  /** The period's motion routes the path was read off (`DraftDetailInputs.routes`), for `soleCarriedDraft`. */
+  paths: Readonly<Record<number, MotionPath>> = {},
 ): MotionRecord | null {
   // The page's and the comparison's one condition (`wholeCarryingPath`); a Vorlage's enactment is its stage record's link.
   const path = wholeCarryingPath({ active: draft.active, rvLinked: draft.hasEnactment, path: motionPath })
@@ -158,7 +168,12 @@ export function motionRecordOf(
   const enactment: EnactmentInfo = e.bgblNumber || e.successor?.bgblNumber
     ? e
     : { ...e, bgblNumber: path.motion.bgblNumber, bgblRisUrl: null, bgblDate: path.motion.bgblDate ?? null }
-  return { kind: read.kind, enactment, textEvolution: itemTextEvolution(read.content) }
+  // The Antrag's page leads here where the motion is this one draft
+  // (`soleCarriedDraft`; the motion's side of `getVorlageDetail`), so its
+  // own things stand here instead.
+  const sole = soleCarriedDraft(paths, draft.gp, read.kind, path.motion.inr)
+  const folded = sole?.inr === draft.inr ? read.own ?? null : null
+  return { kind: read.kind, enactment, textEvolution: itemTextEvolution(read.content), folded }
 }
 
 export function assembleDraftDetail(input: DraftDetailInputs): DraftDetail {
@@ -262,7 +277,7 @@ export function assembleDraftDetail(input: DraftDetailInputs): DraftDetail {
         },
     enactment,
     motionPath,
-    motionRecord: motionRecordOf(input.motionRead, motionPath, { active: summary.active, hasEnactment: Boolean(enactment) }),
+    motionRecord: motionRecordOf(input.motionRead, motionPath, { gp, inr: summary.inr, active: summary.active, hasEnactment: Boolean(enactment) }, input.routes?.paths),
     motionAlsoCarries,
     motionCheckedThrough: enactment ? null : (input.routes?.checkedThrough ?? null),
     motionUnreadable: !enactment && Boolean(input.routes?.unreadable.drafts.has(summary.inr)),

@@ -7,7 +7,7 @@
  * Deliberately uncached, like `getDraftDetail`: composition over leaf caches.
  */
 import type { MotionRoute, NotFollowedData, ProcedureItemKind, ProcedureRoot, VorlageDetail } from '#shared/types'
-import { draftCarriedBy, draftsCarriedBy } from '#shared/utils/motionPath'
+import { draftCarriedBy, draftsCarriedBy, motionItemPagePath, soleCarriedDraft } from '#shared/utils/motionPath'
 import { ANTRAG_PATHS } from '#shared/utils/antragPathTable'
 import { budgetExemptReason } from '#shared/utils/budgetExempt'
 import { itemPath, lawItemKindOf, parliamentItemUrl, rootCitation, vorlagePath } from '#shared/utils/procedureRoot'
@@ -16,7 +16,8 @@ import { getFederalLaws } from '../ris/skippedLawsService'
 import { enactmentOfItem } from './draftDetail'
 import { getCurrentGp, getDraftsForGp, getGegenstand } from './drafts'
 import { findPrecedingDraft } from './precedingDraft'
-import { ROUTES_BUDGET_MS, routePathsWithin } from './routePathsService'
+import { ROUTES_BUDGET_MS, routePathsWithin, type RoutePaths } from './routePathsService'
+import { draftMotionOf } from '../diff/draftMotion'
 import { assembleVorlageDetail, draftOfPreconst, pageKindOf, relatedItemsOf, relatedWithPages, type VorlageContent } from './vorlageDetailAssembly'
 import { EBR_DOKTYP, findBundesratObjection, lawOfEbr, type EbrContent } from './detailJson'
 import { VOLKSBEGEHREN_FIRST_GP, anliegenPath } from '#shared/utils/anliegen'
@@ -96,7 +97,8 @@ async function lawPathOfEbr(root: VorlageRoot, content: EbrContent): Promise<str
   const back = findBundesratObjection(lawContent?.phase)?.ebr
   if (back && (back.gp !== root.gp || back.inr !== root.inr)) return null
   const draft = lawKind === 'regierungsvorlage' ? draftOfPreconst(lawContent?.preconst) : null
-  return draft ? `/entwuerfe/${draft.gp}/${draft.inr}` : itemPath(law.gp, lawKind, law.inr)
+  if (draft) return `/entwuerfe/${draft.gp}/${draft.inr}`
+  return lawKind === 'initiativantrag' ? motionItemPagePath(law.gp, law.inr) : itemPath(law.gp, lawKind, law.inr)
 }
 
 /**
@@ -165,6 +167,7 @@ export async function getVorlageDetail(root: VorlageRoot): Promise<VorlageDetail
    * 05.12.2026): the motion routes, read on the server, so the page says
    * what each draft's page says. */
   const carriedDrafts = routes && motionRoute ? draftsCarriedBy(routes.paths, root.gp, motionRoute, root.inr) : []
+  const motionDraft = routes && motionRoute ? await motionDraftPageOf(root, motionRoute, routes) : null
   // A parent this page names as consulted outranks the list: the station
   // says so, and „ohne Begutachtung" beside it would contradict it — the
   // list's own rule (`related-consulted`), read off the parent's record here.
@@ -175,5 +178,36 @@ export async function getVorlageDetail(root: VorlageRoot): Promise<VorlageDetail
   const ityp = itemKind === 'initiativantrag' ? 'A' as const : 'I' as const
   const budgetProcedure = lawItemKindOf(itemKind) !== null &&
     budgetExemptReason(root.gp, [{ ityp, inr: root.inr }], [(content.title ?? '').trim()]) !== null
-  return assembleVorlageDetail({ root, itemKind, content, enactment, currentGp, withoutBegutachtung, budgetProcedure, relatedItems, carriedDrafts })
+  return assembleVorlageDetail({ root, itemKind, content, enactment, currentGp, withoutBegutachtung, budgetProcedure, relatedItems, carriedDrafts, motionDraft })
+}
+
+/**
+ * The draft an Initiativantrag leads to (22.12.2026, docs/decisions/routes.md
+ * „One law's path, one page"), or null. The motion's half is
+ * `soleCarriedDraft` over the period's routes; the draft's half is the
+ * draft's page's own condition — the Frist over, no Regierungsvorlage in its
+ * stage record, this motion carrying it whole —, asked through the
+ * comparison's reading of it (`draftMotionOf`), so the page this leads to
+ * is one that follows the motion. Whatever cannot be read leads nowhere:
+ * the motion's page stays, as it was until then.
+ *
+ * `measured` where the committed table names the same single draft, so the
+ * redirect may be a 301; `live` where only the running period's live match
+ * does (`draftPathMatch`).
+ */
+async function motionDraftPageOf(
+  root: VorlageRoot,
+  route: MotionRoute,
+  routes: RoutePaths,
+): Promise<{ gp: string; inr: number; match: 'measured' | 'live' } | null> {
+  const sole = soleCarriedDraft(routes.paths, root.gp, route, root.inr)
+  if (!sole) return null
+  try {
+    const followed = await draftMotionOf(sole.gp, sole.inr)
+    if (!followed || followed.kind !== route || followed.inr !== root.inr) return null
+  } catch {
+    return null
+  }
+  const measured = soleCarriedDraft(ANTRAG_PATHS[root.gp] ?? {}, root.gp, route, root.inr)?.inr === sole.inr
+  return { gp: sole.gp, inr: sole.inr, match: measured ? 'measured' : 'live' }
 }

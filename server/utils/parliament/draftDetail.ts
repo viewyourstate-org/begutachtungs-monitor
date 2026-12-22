@@ -29,6 +29,7 @@ import {
   findRvLinks,
   isVorlageFilingOpen,
   isVorlageGpEnded,
+  mapDocuments,
   parseStages,
   parseVote,
   type RawPhase,
@@ -49,7 +50,7 @@ import { findRelatedDrafts } from './related'
 import { stripHtmlToText } from './htmlText'
 import { RIS_JOIN_BUDGET_MS, answerWithinBudget, withinBudget, type Budgeted } from '../http/budget'
 import { risBgblQueryOf, risSetsAsideLink } from '../ris/bgblRisKey'
-import { amendmentMoverClubsOf, amendmentOfUrl, treatyKindOf } from './vorlageDetailAssembly'
+import { amendmentMoverClubsOf, amendmentOfUrl, moverClubsOf, treatyKindOf, type VorlageContent } from './vorlageDetailAssembly'
 import { resolveTreatyBgbl } from './staatsvertraege'
 import { resolveMergedInto } from './mergedInto'
 import { committeeHearingOf } from './committeeHearingService'
@@ -610,11 +611,16 @@ export async function getDraftDetail(
 async function readMotion(gp: string, kind: MotionRoute, inr: number, einlangen: string, currentGp: string): Promise<MotionRead> {
   const root: ProcedureRoot = { gp, ityp: itypOfItemKind(kind), inr }
   const content = await getGegenstand(root.gp, root.ityp, root.inr)
-    .then((d) => (d.content ?? {}) as DraftDetailContent & { einlangen?: string | null })
+    .then((d) => (d.content ?? {}) as DraftDetailContent & Pick<VorlageContent, 'einlangen' | 'vote'>)
     .catch(() => null)
   const date = content?.einlangen ? content.einlangen.slice(0, 10) : einlangen.slice(0, 10)
   const enactment = await enactmentOfItem(root, { label: rootCitation(root), url: parliamentItemUrl(root), date }, [], currentGp)
-  return motionReadOf(kind, enactment, content)
+  // What the Antrag's own page showed, read as that page reads it
+  // (`assembleVorlageDetail`), for where the page leads to the draft's.
+  const own = content && kind === 'initiativantrag'
+    ? { parliamentUrl: parliamentItemUrl(root), moverClubs: moverClubsOf(content.names, content.vote), documents: mapDocuments(content.documents) }
+    : null
+  return motionReadOf(kind, enactment, content, own)
 }
 
 /** The period before `gp` that `findRelated` searches — none before the

@@ -155,7 +155,7 @@ describe('a committee’s motion (BUA, 14.11.2026)', () => {
     const related = [{ gp: 'XXVIII', ityp: 'A', inr: 14, citation: '14/A', title: null, kind: 'initiativantrag' as const, path: '/entwuerfe/XXVIII/antrag/14', consultedDraft: null }]
     const [begutachtung, item] = vorlageStations(bua('XXVIII-I-14', 14, { relatedItems: related }))
     expect(begutachtung).toMatchObject({ state: 'never', trail: 'unknown', facts: ['nicht feststellbar', 'ob ein Ministerialentwurf vorausging, ist hier nicht belegt'] })
-    expect(begutachtung!.followUp).toEqual({ before: 'Bezug zu ', link: { href: '/entwuerfe/XXVIII/antrag/14', label: 'Initiativantrag 14/A →' }, after: '' })
+    expect(begutachtung!.followUp).toEqual({ before: 'Bezug zu ', links: [{ href: '/entwuerfe/XXVIII/antrag/14', label: 'Initiativantrag 14/A →' }], after: '' })
     // A motion has no third station (16.11.2026): pale, with its reason.
     expect(item).toMatchObject({ id: 'rv', name: 'Regierungsvorlage', state: 'never', trail: 'not-walked', facts: ['keine', 'Antrag eines Ausschusses'] })
     expect(stationFacts(vorlageStations(bua('XXVIII-I-14', 14))[2]!)[0]).toBe('Ausschussantrag')
@@ -171,7 +171,7 @@ describe('a committee’s motion (BUA, 14.11.2026)', () => {
     const related = [{ gp: 'XXVIII', ityp: 'A', inr: 14, citation: '14/A', title: null, kind: 'initiativantrag' as const, path: '/entwuerfe/XXVIII/antrag/14', consultedDraft: null }]
     const [begutachtung] = vorlageStations(bua('XXVIII-I-14', 14, { relatedItems: related, withoutBegutachtung: true }))
     expect(begutachtung).toMatchObject({ state: 'never', trail: 'not-walked', facts: ['ohne Begutachtung', 'kein Ministerialentwurf'] })
-    expect(begutachtung!.followUp?.link?.href).toBe('/entwuerfe/XXVIII/antrag/14')
+    expect(begutachtung!.followUp?.links[0]?.href).toBe('/entwuerfe/XXVIII/antrag/14')
   })
   it('names a consulted parent and links its draft — never „nicht belegt", never „ohne Begutachtung"', () => {
     // 365 d.B. → 312 d.B., whose record names XXVIII/32/ME.
@@ -182,7 +182,7 @@ describe('a committee’s motion (BUA, 14.11.2026)', () => {
       expect(begutachtung).toMatchObject({ state: 'never', trail: 'unknown', facts: ['nicht feststellbar', 'für den Text des Ausschusses'] })
       expect(begutachtung!.followUp).toEqual({
         before: 'Der Ausschussantrag bezieht sich auf die Regierungsvorlage 312 d.B., deren ',
-        link: { href: '/entwuerfe/XXVIII/32', label: 'Ministerialentwurf' },
+        links: [{ href: '/entwuerfe/XXVIII/32', label: 'Ministerialentwurf' }],
         after: ' in Begutachtung war.',
       })
       expect(JSON.stringify(begutachtung)).not.toContain('nicht belegt')
@@ -190,8 +190,8 @@ describe('a committee’s motion (BUA, 14.11.2026)', () => {
     // An Antrag that carries a consulted draft's text.
     const antrag = { gp: 'XXVIII', ityp: 'A', inr: 72, citation: '72/A', title: null, kind: 'initiativantrag' as const, path: '/entwuerfe/XXVIII/antrag/72', consultedDraft: { gp: 'XXVIII', inr: 6, path: '/entwuerfe/XXVIII/6' } }
     const line = vorlageStations(bua('XXVIII-I-14', 14, { relatedItems: [antrag] }))[0]!.followUp!
-    expect(`${line.before}${line.link!.label}${line.after}`).toBe('Der Ausschussantrag bezieht sich auf den Initiativantrag 72/A, in dem Text eines begutachteten Ministerialentwurfs steht.')
-    expect(line.link!.href).toBe('/entwuerfe/XXVIII/6')
+    expect(`${line.before}${line.links[0]!.label}${line.after}`).toBe('Der Ausschussantrag bezieht sich auf den Initiativantrag 72/A, in dem Text eines begutachteten Ministerialentwurfs steht.')
+    expect(line.links[0]!.href).toBe('/entwuerfe/XXVIII/6')
   })
   it('says nothing about a Regierungsvorlage in „Im Parlament"', () => {
     const d = bua('XXVIII-I-365', 365, { enactment: enactment({ rvCitation: '365 d.B.', bgblNumber: null, houseStatus: '3', houseStatusText: null, amendedIn: [] }) })

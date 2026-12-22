@@ -206,10 +206,10 @@ export function treatyComparisonGapDe(treaty: TreatyKind): string {
  * „Bezug zu"), where the monitor has a page for it — the first such item;
  * null where none has one. Parliament's own word, no claim beyond it.
  */
-export function relatedFollowUpDe(items: readonly RelatedItem[]): { before: string; link: { href: string; label: string }; after: string } | null {
+export function relatedFollowUpDe(items: readonly RelatedItem[]): LinkedSentence | null {
   const parent = items.find((i) => i.path && i.kind)
   if (!parent?.path || !parent.kind) return null
-  return { before: 'Bezug zu ', link: { href: parent.path, label: `${ITEM_KIND_DE[parent.kind].word} ${parent.citation} →` }, after: '' }
+  return { before: 'Bezug zu ', links: [{ href: parent.path, label: `${ITEM_KIND_DE[parent.kind].word} ${parent.citation} →` }], after: '' }
 }
 
 /**
@@ -221,13 +221,13 @@ export function relatedFollowUpDe(items: readonly RelatedItem[]): { before: stri
  * text: the committee may have rewritten it, and nobody here compared them.
  * Null where no parent names a consulted draft.
  */
-export function relatedConsultedDe(items: readonly RelatedItem[]): { before: string; link: { href: string; label: string }; after: string } | null {
+export function relatedConsultedDe(items: readonly RelatedItem[]): LinkedSentence | null {
   const parent = items.find((i) => i.consultedDraft && (i.kind === 'regierungsvorlage' || i.kind === 'initiativantrag'))
   if (!parent?.consultedDraft) return null
   const href = parent.consultedDraft.path
   return parent.kind === 'regierungsvorlage'
-    ? { before: `Der Ausschussantrag bezieht sich auf die Regierungsvorlage ${parent.citation}, deren `, link: { href, label: 'Ministerialentwurf' }, after: ' in Begutachtung war.' }
-    : { before: `Der Ausschussantrag bezieht sich auf den Initiativantrag ${parent.citation}, in dem Text eines begutachteten `, link: { href, label: 'Ministerialentwurfs' }, after: ' steht.' }
+    ? { before: `Der Ausschussantrag bezieht sich auf die Regierungsvorlage ${parent.citation}, deren `, links: [{ href, label: 'Ministerialentwurf' }], after: ' in Begutachtung war.' }
+    : { before: `Der Ausschussantrag bezieht sich auf den Initiativantrag ${parent.citation}, in dem Text eines begutachteten `, links: [{ href, label: 'Ministerialentwurfs' }], after: ' steht.' }
 }
 
 /** The facts of the Begutachtung station beside `relatedConsultedDe`: what
@@ -252,7 +252,9 @@ export function draftNounDe(n: number): string {
  * no draft stands in it whole, the station stays „nicht feststellbar": the
  * rest of the Antrag may be text nobody consulted. No redirect — a partial
  * match would send the reader to a different bill. Null where the table
- * names no draft, which claims nothing either way.
+ * names no draft, which claims nothing either way. An Antrag that is one
+ * draft whole (`soleCarriedDraft`) has no page of its own to say this on:
+ * its address leads to the draft's (22.12.2026).
  */
 export function carriedDraftsDe(d: Pick<VorlageDetail, 'itemKind' | 'carriedDrafts'>): { whole: string[]; view: CarriedDraftsView } | null {
   if (d.itemKind !== 'initiativantrag' && d.itemKind !== 'ausschussantrag') return null

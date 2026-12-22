@@ -229,6 +229,66 @@ export function draftCarriedBy(
 }
 
 /**
+ * From this share of the motion's own Gesetzestext on, the motion is mostly
+ * the draft (`MotionPath.motionShare`, 22.12.2026). The same 0,5 as
+ * `CARRIES_DRAFT_SHARE`, from the other side: 983/A XXVI holds all of
+ * 132/ME (0,96) but is to 61 % other laws of an Abgabenänderungsgesetz
+ * (0,39), the lowest of the measured whole pairs; the next is 0,62.
+ */
+export const MOTION_IS_DRAFT_SHARE = 0.5
+
+/**
+ * The one draft an Initiativantrag is, or null (22.12.2026, docs/decisions/
+ * routes.md „One law's path, one page"): the motion carries exactly this
+ * draft whole (`carriesDraft`), the draft is most of the motion
+ * (`MOTION_IS_DRAFT_SHARE`), and no other draft is in it, not even in part.
+ * Then the motion's page leads to the draft's, which follows the motion
+ * into „Im Parlament" and „Im Bundesgesetzblatt" anyway (`MotionRecord`),
+ * as a Regierungsvorlage that names its draft does. A bundle (970/A XXVI,
+ * 2586/A XXVII), a motion mostly of other laws (983/A XXVI) and a
+ * committee's motion, which the draft's root does not compare
+ * (`motionComparedOnDraftRoot`), keep their own page.
+ *
+ * Read off one period's routes, as `draftsCarriedBy`. The draft's half of
+ * the condition — Frist over, no Regierungsvorlage (`wholeCarryingPath`) —
+ * is the draft's record's: the motion's page asks it before it leads there
+ * (`getVorlageDetail`), the draft's page holds it already (`motionRecordOf`).
+ */
+export function soleCarriedDraft(
+  paths: Readonly<Record<number, MotionPath>>,
+  gp: string,
+  route: MotionRoute,
+  motionInr: number,
+): { gp: string; inr: number; path: MotionPath } | null {
+  if (!motionComparedOnDraftRoot(route)) return null
+  const drafts = draftsCarriedBy(paths, gp, route, motionInr)
+  const only = drafts.length === 1 ? drafts[0]! : null
+  return only && carriesDraft(only.path) && only.path.motionShare >= MOTION_IS_DRAFT_SHARE ? only : null
+}
+
+/**
+ * How long a browser keeps the 301 from such a motion's page to its draft's
+ * (22.12.2026, `VorlageDetail.draftPathMatch`): one day. A pair is ours, by
+ * wording; should a new measurement drop it, the motion's page is back for
+ * every reader within a day, not never, as a bare 301 would let a browser
+ * keep it.
+ */
+export const MOTION_REDIRECT_MAX_AGE_S = 86_400
+
+/**
+ * The page a link to a motion leads to: the draft's where the motion is that
+ * one draft (`soleCarriedDraft` over the measured table, whose pairs are the
+ * permanent redirects), the motion's own otherwise. For the places that link
+ * a motion they found some other way — a Miterledigung, an Einspruch's law,
+ * a committee motion's parent —, so no link of ours points at an address
+ * that only redirects.
+ */
+export function motionItemPagePath(gp: string, inr: number): string {
+  const draft = soleCarriedDraft(ANTRAG_PATHS[gp] ?? {}, gp, 'initiativantrag', inr)
+  return draft ? `/entwuerfe/${draft.gp}/${draft.inr}` : itemPath(gp, 'initiativantrag', inr)
+}
+
+/**
  * The motion's page in the monitor (`/entwuerfe/<GP>/antrag/<nr>`, a
  * committee's under `/ausschussantrag/<nr>` by its Ausschussbericht), which
  * the draft's page links instead of Parliament's (22.12.2026): it follows

@@ -12,7 +12,7 @@ import { parliamentComparisonAnchor } from '#shared/utils/lawStations'
 import { itemStationOptions } from '~/utils/itemStations'
 import { parliamentStepAnchor } from '~/utils/parliamentParts'
 import { GP_RE, parseInr } from '#shared/utils/gp'
-import { carriesDraft } from '#shared/utils/motionPath'
+import { MOTION_REDIRECT_MAX_AGE_S, carriesDraft } from '#shared/utils/motionPath'
 import { itemKindOfSegment, itemPath, itypOfKind, segmentOfItemKind, vorlageApiBase } from '#shared/utils/procedureRoot'
 import { NOT_FOLLOWED_DE, notFollowedOf, type NotFollowed } from '~/utils/notFollowed'
 import { carriedDraftsDe, itemBylineDe, itemCiteAsDe, itemCopyDe, noRvReasonDe } from '~/utils/itemKind'
@@ -140,10 +140,24 @@ watch(error, (e) => {
 /* A Vorlage whose record names its Ministerialentwurf belongs to that
  * draft's page, which tells the Vorlage's story from the Begutachtung on —
  * a permanent redirect, so the item has one address. On the server before
- * anything renders; after a client-side click once the record arrives. */
-if (data.value?.draftPath) await navigateTo(data.value.draftPath, { redirectCode: 301, replace: true })
+ * anything renders; after a client-side click once the record arrives.
+ *
+ * So does an Initiativantrag that is one draft (22.12.2026,
+ * `soleCarriedDraft`), with two differences, because that pair is ours, found
+ * by wording, not Parliament's record (`draftPathMatch`): a pair of the
+ * measured table is a 301 that browsers keep one day, so that a pair a later
+ * measurement drops gets its page back within it; a pair only the live match
+ * found is a 302 until the table holds it. The query goes along, as to the
+ * canonical address below; the anchor the server never sees stays the browser's:
+ * `#stellungnahmen` names the Antrag's Stellungnahmen on the draft's page
+ * too (`CarriedMotionBlocks`). */
+if (data.value?.draftPath) {
+  const match = data.value.draftPathMatch ?? null
+  if (import.meta.server && match === 'measured') useResponseHeader('cache-control').value = `max-age=${MOTION_REDIRECT_MAX_AGE_S}`
+  await navigateTo({ path: data.value.draftPath, query: route.query }, { redirectCode: match === 'live' ? 302 : 301, replace: true })
+}
 watch(() => data.value?.draftPath, (path) => {
-  if (path) navigateTo(path, { replace: true })
+  if (path) navigateTo({ path, query: route.query, hash: route.hash }, { replace: true })
 })
 
 /* The address names the kind: a committee's motion under `/vorlage/`, or a

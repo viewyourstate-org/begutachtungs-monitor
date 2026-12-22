@@ -10,6 +10,7 @@ import type { BundesratMotionVariant, DraftDocument, EnactmentInfo, ProcedureIte
 import { gpHasEnded } from '../../../shared/utils/gp'
 import { itemPath, parliamentItemUrl, rootCitation } from '../../../shared/utils/procedureRoot'
 import { CLUB_NAMES } from '../../../shared/utils/clubs'
+import { motionItemPagePath } from '../../../shared/utils/motionPath'
 import { mapDocuments, readCommitteeConsultation, type RawDocumentGroup, type RawPhase } from './detailJson'
 import { itemTextEvolution } from './draftDetailAssembly'
 import { parliamentPathname } from '../../../shared/utils/safeExternalUrl'
@@ -189,7 +190,10 @@ export async function relatedWithPages(
       resolved.push({
         ...item,
         kind,
-        path: draft ? `/entwuerfe/${draft.gp}/${draft.inr}` : kind ? itemPath(item.gp, kind, item.inr) : null,
+        // An Antrag that is one draft lives on the draft's page (`motionItemPagePath`).
+        path: draft
+          ? `/entwuerfe/${draft.gp}/${draft.inr}`
+          : kind === 'initiativantrag' ? motionItemPagePath(item.gp, item.inr) : kind ? itemPath(item.gp, kind, item.inr) : null,
         consultedDraft: consulted ? { gp: consulted.gp, inr: consulted.inr, path: `/entwuerfe/${consulted.gp}/${consulted.inr}` } : null,
       })
     } catch {
@@ -341,6 +345,8 @@ export interface VorlageDetailInputs {
   budgetProcedure?: boolean
   /** A motion's page: the drafts whose text it carries (`draftsCarriedBy` over the motion routes); absent or empty elsewhere. */
   carriedDrafts?: VorlageDetail['carriedDrafts']
+  /** An Initiativantrag that is one draft and leads to its page (`soleCarriedDraft`, `motionDraftPageOf`); absent or null elsewhere. */
+  motionDraft?: { gp: string; inr: number; match: 'measured' | 'live' } | null
 }
 
 export function assembleVorlageDetail(input: VorlageDetailInputs): VorlageDetail {
@@ -390,6 +396,9 @@ export function assembleVorlageDetail(input: VorlageDetailInputs): VorlageDetail
     budgetProcedure: input.budgetProcedure ?? false,
     committeeConsultation,
     gpEnded: gpHasEnded(root.gp, currentGp),
-    draftPath: draft ? `/entwuerfe/${draft.gp}/${draft.inr}` : null,
+    draftPath: draft
+      ? `/entwuerfe/${draft.gp}/${draft.inr}`
+      : input.motionDraft ? `/entwuerfe/${input.motionDraft.gp}/${input.motionDraft.inr}` : null,
+    draftPathMatch: !draft && input.motionDraft ? input.motionDraft.match : null,
   }
 }

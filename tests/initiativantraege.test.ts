@@ -43,6 +43,12 @@ const draftsOfTable = (gp: string, inr: number) => draftsCarriedBy(ANTRAG_PATHS[
 const text = (l: { before: string; links: { label: string }[]; after: string }) => `${l.before}${l.links.map((k, i) => `${listSeparatorDe(i, l.links.length)}${k.label}`).join('')}${l.after}`
 /** The frame row as it reads: its sentences, one after the other. */
 const row = (d: Parameters<typeof carriedDraftsDe>[0]) => carriedDraftsDe(d)!.view.sentences.map(text).join(' ')
+/** The rail's Begutachtung station of a motion: its state, the line that names the drafts it carries whole, and where each links. */
+const railDrafts = (d: Parameters<typeof vorlageStations>[0]) => {
+  const station = vorlageStations(d)[0]!
+  const line = station.followUp
+  return { state: station.state, text: line ? text(line) : null, hrefs: line?.links.map((l) => l.href) ?? [] }
+}
 
 describe('readAntragOutcome — Parliament’s prose, read for the end it names', () => {
   it('tells a rejection from a withdrawal and a Miterledigung (GP XXVII, read 14.11.2026)', () => {
@@ -297,7 +303,7 @@ describe('an Antrag that carries a consulted draft’s text (decision 9)', () =>
     expect(both.whole).toEqual(['198/ME', '200/ME'])
     expect(row(antragDetail('XXVII', 2586))).toBe('Dieser Antrag enthält die Texte der Ministerialentwürfe 198/ME und 200/ME, die begutachtet wurden.')
     expect(both.view.sentences[0]!.links.map((l) => l.href)).toEqual(['/entwuerfe/XXVII/198', '/entwuerfe/XXVII/200'])
-    expect(vorlageStations(antragDetail('XXVII', 2586))[0]).toMatchObject({ state: 'done', facts: ['Ministerialentwürfe 198/ME und 200/ME'] })
+    expect(railDrafts(antragDetail('XXVII', 2586))).toEqual({ state: 'done', text: 'Ministerialentwürfe 198/ME und 200/ME', hrefs: ['/entwuerfe/XXVII/198#begutachtung', '/entwuerfe/XXVII/200#begutachtung'] })
     expect(entwurfFrameView({ carried: both.view }).facts[0]).toEqual({ key: 'begutachtet', title: 'Ministerialentwürfe' })
     const credits = entwurfFrameCredits({ carried: both.view }, entwurfFrameView({ carried: both.view }))
     expect(credits.items).toContain('Ministerialentwürfe über den Wortlaut zugeordnet, das Parlament verweist nicht darauf')
@@ -313,7 +319,7 @@ describe('an Antrag that carries a consulted draft’s text (decision 9)', () =>
     const mixed = { ...d, carriedDrafts: d.carriedDrafts!.map((x, i) => (i ? partOf(x) : x)) }
     expect(carriedDraftsDe(mixed)!.whole).toEqual(['198/ME'])
     expect(row(mixed)).toBe('Dieser Antrag enthält den Text des Ministerialentwurfs 198/ME, der begutachtet wurde. Ein Teil dieses Antrags steht wörtlich im Ministerialentwurf 200/ME.')
-    expect(vorlageStations(mixed)[0]).toMatchObject({ state: 'done', facts: ['Ministerialentwurf 198/ME'] })
+    expect(railDrafts(mixed)).toEqual({ state: 'done', text: 'Ministerialentwurf 198/ME', hrefs: ['/entwuerfe/XXVII/198#begutachtung'] })
     const parts = { ...d, carriedDrafts: d.carriedDrafts!.map(partOf) }
     expect(row(parts)).toBe('Teile dieses Antrags stehen wörtlich in den Ministerialentwürfen 198/ME und 200/ME.')
     expect(vorlageStations(parts)[0]).toMatchObject({ trail: 'unknown', facts: ['nicht feststellbar', 'für den Antrag als Ganzes'] })
@@ -348,14 +354,15 @@ describe('an Antrag that carries a consulted draft’s text (decision 9)', () =>
     // The motion's own text outranks its parent: 684 d.B. relates to
     // 1162/A, which carries 123/ME, and carries 129/ME itself.
     const parent = { gp: 'XXVIII', ityp: 'A' as const, inr: 1162, citation: '1162/A', title: 'Qualitäts-Journalismus-Förderungs-Gesetz, Änderung', kind: 'initiativantrag' as const, path: '/entwuerfe/XXVIII/initiativantrag/1162', consultedDraft: { gp: 'XXVIII', inr: 123, path: '/entwuerfe/XXVIII/123' } }
-    expect(vorlageStations({ ...committee, relatedItems: [parent] })[0]).toMatchObject({ state: 'done', facts: ['Ministerialentwurf 129/ME'] })
+    expect(railDrafts({ ...committee, relatedItems: [parent] })).toEqual({ state: 'done', text: 'Ministerialentwurf 129/ME', hrefs: ['/entwuerfe/XXVIII/129#begutachtung'] })
   })
   it('shows the draft’s Begutachtung as reached only where the Antrag carries the draft', () => {
-    expect(vorlageStations(antragDetail('XXVII', 2173))[0]).toMatchObject({ state: 'done', facts: ['Ministerialentwurf 164/ME'] })
+    expect(railDrafts(antragDetail('XXVII', 2173))).toEqual({ state: 'done', text: 'Ministerialentwurf 164/ME', hrefs: ['/entwuerfe/XXVII/164#begutachtung'] })
     expect(vorlageStations(antragDetail('XXVIII', 72))[0]).toMatchObject({ state: 'never', trail: 'unknown', facts: ['nicht feststellbar', 'für den Antrag als Ganzes'] })
-    // The sentence naming the draft is the frame's row, once — not the station's follow-up too.
+    // The sentence naming the draft is the frame's row, once: the station
+    // links each draft by its number alone (22.12.2026), and a part names none.
     expect(vorlageStations(antragDetail('XXVIII', 72))[0]!.followUp).toBeUndefined()
-    expect(vorlageStations(antragDetail('XXVII', 2173))[0]!.followUp).toBeUndefined()
+    expect(vorlageStations(antragDetail('XXVII', 2173))[0]!.facts).toEqual([])
   })
   it('opens the frame with the row, and credits the match by wording', () => {
     const carried = carriedDraftsDe(antragDetail('XXVII', 2173))!.view
@@ -406,5 +413,16 @@ describe('a Miterledigung is neither a decision nor a lapse (14.11.2026)', () =>
     expect(readAntragDetail({ statementsstate: '0', status: { description: COMMITTEE } })).toEqual({ filingOpen: false, outcome: 'merged', mergedWith: '1637 d.B.' })
     expect(viewOfAntrag(antrag({ state: 'merged', mergedWith: '1637 d.B.' })).state.label).toBe('Mit 1637 d.B. miterledigt')
     expect(viewOfAntrag(antrag({ state: 'merged', mergedWith: null })).state.label).toBe('Miterledigt')
+  })
+})
+
+/* An Antrag that is one draft leads to the draft's page (22.12.2026,
+ * `motionDraftPageOf`): the status follows how the pair was found. */
+describe('the address of an Antrag that is one draft', () => {
+  const base = { root: { gp: 'XXVIII', ityp: 'A' as const, inr: 372 }, content: record('XXVIII-A-372'), enactment: enactment(), currentGp: 'XXVIII', withoutBegutachtung: false }
+  it('leads to the draft, permanently for a pair of the measured table, for now for one of the live match', () => {
+    expect(assembleVorlageDetail({ ...base, motionDraft: { gp: 'XXVIII', inr: 42, match: 'measured' } })).toMatchObject({ draftPath: '/entwuerfe/XXVIII/42', draftPathMatch: 'measured' })
+    expect(assembleVorlageDetail({ ...base, motionDraft: { gp: 'XXVIII', inr: 42, match: 'live' } })).toMatchObject({ draftPath: '/entwuerfe/XXVIII/42', draftPathMatch: 'live' })
+    expect(assembleVorlageDetail(base)).toMatchObject({ draftPath: null, draftPathMatch: null })
   })
 })

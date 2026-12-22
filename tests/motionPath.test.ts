@@ -11,7 +11,7 @@
 import { describe, expect, it } from 'vitest'
 import type { MotionPath, MotionRecord, DraftDetail, DraftSummary, EnactmentInfo } from '../shared/types'
 import { ANTRAG_PATHS } from '../shared/utils/antragPathTable'
-import { CARRIES_DRAFT_SHARE, antragPathFor, motionComparedOnDraftRoot, motionPagePath, carriesDraft, draftTookAntragRoute, wholeCarryingPath } from '../shared/utils/motionPath'
+import { CARRIES_DRAFT_SHARE, MOTION_IS_DRAFT_SHARE, motionItemPagePath, soleCarriedDraft, antragPathFor, motionComparedOnDraftRoot, motionPagePath, carriesDraft, draftTookAntragRoute, wholeCarryingPath } from '../shared/utils/motionPath'
 import { procedureStatusDe, stationFacts, stationLines, stations } from '../app/utils/spine'
 import { viewOfDraft } from '../app/utils/entryView'
 import { draftSummary } from './helpers/builders'
@@ -229,5 +229,47 @@ describe('draftTookAntragRoute (the page\'s side of the list option, 14.11.2026)
     expect(draftTookAntragRoute({ active: false, motionPath: null, enactment: enacted(null, 'BGBl. I Nr. 65/2025') })).toBe(true)
     expect(draftTookAntragRoute({ active: false, motionPath: null, enactment: enacted(null, null) })).toBe(false)
     expect(draftTookAntragRoute({ active: false, motionPath: null, enactment: enacted('BGBl. I Nr. 1/2025', undefined) })).toBe(false)
+  })
+})
+
+/* One law's path, one page (22.12.2026, docs/decisions/routes.md): an
+ * Initiativantrag that is one draft leads to the draft's page. The list is
+ * pinned, so a re-measured table that adds or drops one shows in review —
+ * each is a 301 that browsers keep a day (`MOTION_REDIRECT_MAX_AGE_S`). */
+describe('soleCarriedDraft — the Anträge whose page leads to their draft\'s', () => {
+  const sole = (gp: string) => {
+    const rows = ANTRAG_PATHS[gp] ?? {}
+    const motions = [...new Set(Object.values(rows).map((p) => p.motion.inr))].sort((a, b) => a - b)
+    return motions.flatMap((m) => {
+      const d = soleCarriedDraft(rows, gp, 'initiativantrag', m)
+      return d ? [`${m}/A→${d.inr}/ME`] : []
+    })
+  }
+  it('are these 36 of the measured table', () => {
+    expect(sole('XXVI')).toEqual(['387/A→68/ME', '871/A→138/ME', '887/A→136/ME', '907/A→140/ME', '910/A→130/ME', '984/A→147/ME', '985/A→135/ME'])
+    expect(sole('XXVII')).toEqual([
+      '1065/A→69/ME', '1289/A→87/ME', '2173/A→164/ME', '2224/A→173/ME', '2653/A→208/ME', '2654/A→206/ME', '2655/A→204/ME', '2656/A→205/ME',
+      '2893/A→214/ME', '3087/A→210/ME', '3292/A→233/ME', '3293/A→228/ME', '3865/A→298/ME', '3868/A→301/ME', '3975/A→311/ME', '4095/A→343/ME',
+      '4113/A→334/ME', '4114/A→324/ME', '4117/A→315/ME', '4118/A→320/ME', '4119/A→321/ME', '4124/A→319/ME', '4132/A→342/ME',
+    ])
+    expect(sole('XXVIII')).toEqual(['460/A→42/ME', '763/A→91/ME', '764/A→90/ME', '917/A→106/ME', '952/A→105/ME', '1162/A→123/ME'])
+  })
+  it('keeps a bundle, a motion mostly of other laws and a partial match on their own page', () => {
+    expect(soleCarriedDraft(ANTRAG_PATHS.XXVI!, 'XXVI', 'initiativantrag', 970)).toBeNull()
+    expect(soleCarriedDraft(ANTRAG_PATHS.XXVII!, 'XXVII', 'initiativantrag', 2586)).toBeNull()
+    // 983/A carries all of 132/ME, but is to 61 % other laws.
+    expect(ANTRAG_PATHS.XXVI![132]!.motionShare).toBeLessThan(MOTION_IS_DRAFT_SHARE)
+    expect(soleCarriedDraft(ANTRAG_PATHS.XXVI!, 'XXVI', 'initiativantrag', 983)).toBeNull()
+    // 72/A XXVIII holds only a part of 6/ME.
+    expect(soleCarriedDraft(ANTRAG_PATHS.XXVIII!, 'XXVIII', 'initiativantrag', 72)).toBeNull()
+  })
+  it('never a committee\'s motion, which the draft\'s root does not compare', () => {
+    const path = { motion: { citation: '684 d.B.', inr: 684, title: 'x', einlangen: '2026-11-05', bgblNumber: 'Bundesgesetzblatt I Nr. 108/2026' }, draftShare: 0.9, motionShare: 0.9, duringFrist: false, route: 'ausschussantrag' as const }
+    expect(soleCarriedDraft({ 129: path }, 'XXVIII', 'ausschussantrag', 684)).toBeNull()
+  })
+  it('links a motion found some other way to the page it lives on', () => {
+    expect(motionItemPagePath('XXVII', 4095)).toBe('/entwuerfe/XXVII/343')
+    expect(motionItemPagePath('XXVI', 970)).toBe('/entwuerfe/XXVI/antrag/970')
+    expect(motionItemPagePath('XXVIII', 372)).toBe('/entwuerfe/XXVIII/antrag/372')
   })
 })

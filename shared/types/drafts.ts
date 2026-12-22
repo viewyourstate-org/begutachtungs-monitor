@@ -456,6 +456,25 @@ export interface MotionRecord {
    *  plenary), one document per station, as on the motion's page; empty
    *  where none, or where the record could not be read. */
   textEvolution: DraftDocument[]
+  /**
+   * The Antrag's own, where its page leads here because it is this one draft
+   * (22.12.2026, `soleCarriedDraft`): what only its page showed until then.
+   * Null where the motion keeps its own page — a bundle, a motion mostly of
+   * other laws, a committee's motion —, and where its record could not be
+   * read (then its page stays too: `getVorlageDetail` asks the same record).
+   * Absent in an older payload: read as null.
+   */
+  folded?: FoldedMotion | null
+}
+
+/** What an Initiativantrag that is one draft brings to the draft's page (`MotionRecord.folded`). */
+export interface FoldedMotion {
+  /** Parliament's page of the Antrag; the draft's page links it where it linked the Antrag's own. */
+  parliamentUrl: string
+  /** The Klubs of its movers, as its byline named them (`moverClubsOf`); null where one cannot be named. */
+  moverClubs: string[] | null
+  /** Its documents: the original, the electronic text, Parliament's working copies. */
+  documents: DraftDocument[]
 }
 
 /** A TraceLink that knows which station of the process it belongs to. */

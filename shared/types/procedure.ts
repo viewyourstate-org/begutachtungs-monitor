@@ -182,9 +182,20 @@ export interface VorlageDetail {
   committeeConsultation: CommitteeConsultation | null
   /** The item's Gesetzgebungsperiode is over. */
   gpEnded: boolean
-  /** A Vorlage whose record names its Ministerialentwurf (`preconst`): the
-   *  draft's page, which tells this Vorlage's story — the page redirects. */
+  /** A Vorlage whose record names its Ministerialentwurf (`preconst`), or an
+   *  Initiativantrag that is one draft (`soleCarriedDraft`, 22.12.2026): the
+   *  draft's page, which tells this item's story — the page redirects. */
   draftPath: string | null
+  /**
+   * How `draftPath` was found, for the redirect's status (22.12.2026):
+   * `measured` — an Antrag's pair of the committed table (`ANTRAG_PATHS`),
+   * a 301 that browsers keep a day, so a pair a later measurement drops
+   * comes back within one; `live` — a pair only the running period's live
+   * match found, a 302 until the table holds it; null — Parliament's own
+   * record names the draft, a 301 for good, or no `draftPath`.
+   * Absent in an older payload: read as null.
+   */
+  draftPathMatch?: 'measured' | 'live' | null
 }
 
 /**

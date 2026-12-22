@@ -52,15 +52,15 @@ describe('the origin at the Entwurf station', () => {
 describe('the Bundesgesetzblatt station\'s line on a Ministerialentwurf', () => {
   const station = (id: Station['id']): Station => ({ id, name: id, state: 'done', facts: [], comparison: null })
   it('counts drafts, never Länder, as a link at the station', () => {
-    expect(bundesrechtFollowUp({ path: '/bundesrecht/2025/44', drafts: 3, lands: ['ktn', 'ooe', 'stmk'], fristClause: null, citation: 'BGBl. I Nr. 44/2025', rows: [] })).toEqual({ before: '', link: { href: LAENDER_BLOCK_ANCHOR, label: 'In 3 Entwürfen der Länder ausgeführt →' }, after: '' })
-    expect(bundesrechtFollowUp({ path: '/p', drafts: 1, lands: ['w'], fristClause: null, citation: 'c', rows: [] })?.link?.label).toBe('In einem Entwurf der Länder ausgeführt →')
+    expect(bundesrechtFollowUp({ path: '/bundesrecht/2025/44', drafts: 3, lands: ['ktn', 'ooe', 'stmk'], fristClause: null, citation: 'BGBl. I Nr. 44/2025', rows: [] })).toEqual({ before: '', links: [{ href: LAENDER_BLOCK_ANCHOR, label: 'In 3 Entwürfen der Länder ausgeführt →' }], after: '' })
+    expect(bundesrechtFollowUp({ path: '/p', drafts: 1, lands: ['w'], fristClause: null, citation: 'c', rows: [] })?.links[0]?.label).toBe('In einem Entwurf der Länder ausgeführt →')
   })
 
   it('says „noch kein Entwurf" and the Frist span as a plain fact — no link, no zero', () => {
     const v = bundesrechtFollowUp({ path: '/p', drafts: 0, lands: [], citation: 'c', rows: [], fristClause: 'Die Ausführungsgesetze der Länder sind binnen sechs Monaten nach Inkrafttreten der Grundsatzbestimmungen gemäß Absatz 8, zu erlassen.' })
-    expect(v).toEqual({ before: 'Ausführung durch die Länder: noch kein Entwurf · Frist: binnen sechs Monaten nach Inkrafttreten der Grundsatzbestimmungen', link: null, after: '' })
+    expect(v).toEqual({ before: 'Ausführung durch die Länder: noch kein Entwurf · Frist: binnen sechs Monaten nach Inkrafttreten der Grundsatzbestimmungen', links: [], after: '' })
     expect(JSON.stringify(v)).not.toMatch(/\b0\b/)
-    expect(bundesrechtFollowUp({ path: '/p', drafts: 0, lands: [], fristClause: null, citation: 'c', rows: [] })).toEqual({ before: 'Ausführung durch die Länder: noch kein Entwurf', link: null, after: '' })
+    expect(bundesrechtFollowUp({ path: '/p', drafts: 0, lands: [], fristClause: null, citation: 'c', rows: [] })).toEqual({ before: 'Ausführung durch die Länder: noch kein Entwurf', links: [], after: '' })
   })
 
   it('puts it at the Bundesgesetzblatt and nowhere without an answer', () => {

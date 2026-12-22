@@ -25,7 +25,8 @@ import { originTokens, withOrigin } from '~/utils/origin'
 import { withoutMainPoints } from '~/utils/kurzinfo'
 import { leadLinkNameDe, summaryLead } from '~/utils/summaryLead'
 import { wegFor, wegHref } from '~/utils/wege'
-import { treatyComparisonGapDe } from '~/utils/itemKind'
+import { itemCiteAsDe, treatyComparisonGapDe } from '~/utils/itemKind'
+import { lawsBeyondDraft } from '~/utils/foldedMotion'
 import { itemStationOptions } from '~/utils/itemStations'
 import { itypOfItemKind, vorlageApiBase } from '#shared/utils/procedureRoot'
 import { draftTookAntragRoute, draftTookCommitteeRoute, motionComparedOnDraftRoot } from '#shared/utils/motionPath'
@@ -141,6 +142,31 @@ const { data: rvStatements } = await useFetch<RvStatementsResponse>(
   { lazy: true, server: false, enabled: hasVorlage, watch: [hasVorlage] },
 )
 
+/* An Antrag that is this one draft (22.12.2026, `MotionRecord.folded`): its
+ * page leads here, so its Stellungnahmen and the laws it changes beyond the
+ * draft are read here, client-side like the Vorlage's above, through its
+ * own endpoints. Null and not asked for any other draft. */
+const folded = computed(() => {
+  const d = data.value
+  const record = d && !d.enactment ? d.motionRecord ?? null : null
+  if (!d?.motionPath || !record?.folded) return null
+  return {
+    motion: record.folded,
+    apiBase: vorlageApiBase(d.gp, 'A', d.motionPath.motion.inr),
+    citeAs: itemCiteAsDe({ itemKind: 'initiativantrag', citation: d.motionPath.motion.citation, gp: d.gp }),
+  }
+})
+const hasFolded = computed(() => folded.value !== null)
+const { data: foldedStatements } = await useFetch<RvStatementsResponse>(
+  () => `${folded.value?.apiBase ?? ''}/stellungnahmen`,
+  { lazy: true, server: false, enabled: hasFolded, watch: [hasFolded] },
+)
+const { data: foldedLaws } = await useFetch<AmendedLawsResponse>(
+  () => `${folded.value?.apiBase ?? ''}/geltendesrecht`,
+  { lazy: true, server: false, enabled: hasFolded, watch: [hasFolded] },
+)
+const lawsBeyond = computed(() => (folded.value ? lawsBeyondDraft(amendedLaws.value, foldedLaws.value) : null))
+
 /* The Regierungsvorlage station, in both outcomes: whether it renders, its
  * frame's rows, and what explains them (`rvStationView`). */
 const rvView = computed(() => rvStationView(data.value))
@@ -217,7 +243,8 @@ const doors = computed<PageDoor[]>(() => {
  * the comparisons, its first text (`itemStationOptions`) —, and „Die
  * Regierungsvorlage" above keeps saying that there was none and which
  * motion it was. The motion enters at „Parlament" (routes.md). Its
- * Stellungnahmen and its own text stay on its page. Null for a partial
+ * Stellungnahmen and documents stay on its page — unless it is this one
+ * draft, whose page leads here and brings them along (`folded`). Null for a partial
  * match, which stays a link under „Stand"; the server sends a record only
  * where the motion carries the draft (`motionRecordOf`). */
 const motion = computed(() => {
@@ -796,6 +823,7 @@ const ministryLinks = computed(() => {
         :view="rvView"
         :rv-statements="rvStatements"
         :filing-open="windows.vorlage"
+        :laws-beyond="lawsBeyond"
       />
 
       <!-- A Vorlage's, with the draft's own defaults; or the motion's that
@@ -812,7 +840,18 @@ const ministryLinks = computed(() => {
         :entry="motion?.entry"
         :first-text="motion?.options.firstText"
         :versions-unlisted="versionsUnlisted"
-      />
+      >
+        <!-- An Antrag that is this one draft: its documents and
+             Stellungnahmen, which its own page showed here (`folded`). -->
+        <template v-if="folded" #item>
+          <FoldedMotionBlocks
+            :motion="folded.motion"
+            :cite-as="folded.citeAs"
+            :statements="foldedStatements"
+            :filing-open="Boolean(motion?.enactment.filingOpen)"
+          />
+        </template>
+      </ParliamentStationSection>
 
       <!-- A treaty's or an Art.-15a-Vereinbarung's Kundmachung is a
            Vertragstext, which the whole-way comparison cannot read: one
