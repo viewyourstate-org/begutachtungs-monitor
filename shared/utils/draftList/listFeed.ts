@@ -145,12 +145,15 @@ export function listFeedListPath(liste: ListFeedListe, query: Record<string, str
 /**
  * The list's filters by name, in the page's words: the wish „Stellungnahme
  * möglich", the station tab, the closed panel's chips (`activeFilterChips`),
- * the topics and the search term.
+ * the topics and the search term. A ministry stands by its name where the
+ * answers know it (`ministryName`): the chip's code is enough beside the
+ * select that names it, a feed's title stands alone in a reader.
  */
 export function listFeedFilterLabelsDe(
   liste: ListFeedListe,
   f: DraftFilterValues,
   calendars: LandPeriodCalendars = LAND_PERIODS,
+  ministryName?: string,
 ): string[] {
   const sources = listFeedSourcesOf(liste)
   const level = listLevelOf(sources.bund)
@@ -159,7 +162,7 @@ export function listFeedFilterLabelsDe(
   return [
     ...(f.status === 'open' ? [LIST_FEED_DE.open] : []),
     ...(station ? [draftStationLabel(station, level)] : []),
-    ...activeFilterChips({ ...f, level }, view, calendars).map((c) => c.label),
+    ...activeFilterChips({ ...f, level }, view, calendars).map((c) => (c.key === 'ministry' && ministryName ? ministryName : c.label)),
     ...f.thema.map((t) => (t === TOPIC_NONE ? TOPIC_DE.none : t)),
     ...(f.q ? [LIST_FEED_DE.search(f.q)] : []),
   ]

@@ -27,6 +27,13 @@ import { filterVokabularOf, merkeFilter } from '../zaehlung/filter'
 import { LIST_ANSWERS } from './answers'
 import { listDataFor } from './listData'
 
+/** A ministry's name as the list's answers give it, for the channel's title. */
+function ministryNameOf(code: string, data: Awaited<ReturnType<typeof listDataFor>>['data']): string | undefined {
+  if (!code) return undefined
+  const ministries = [data.drafts, data.ris].flatMap((a) => (a?.state === 'ok' ? a.value.ministries : []))
+  return ministries.find((m) => m.code.toUpperCase() === code.toUpperCase())?.name || undefined
+}
+
 /** The parameters of the source feeds, which a list's feed does not take. */
 const SOURCE_FEED_PARAMS = ['quelle', 'ressort', 'art'] as const
 
@@ -72,7 +79,7 @@ export async function listFeedResponse(event: H3Event): Promise<string> {
     siteUrl,
     name: listFeedNameDe(liste),
     // The filters as the feed's own address names them: the running span unnamed.
-    labels: listFeedFilterLabelsDe(liste, listFiltersOfQuery(feedQueryWithoutListe(feedQuery), sources)),
+    labels: listFeedFilterLabelsDe(liste, listFiltersOfQuery(feedQueryWithoutListe(feedQuery), sources), undefined, ministryNameOf(settled.ministry, data)),
     selfPath: `/feed.xml${queryStringOf(feedQuery)}`,
     listPath: listFeedListPath(liste, feedQuery),
     gp: list.selectedGp || currentGp,

@@ -187,6 +187,11 @@ describe('the channel', () => {
     expect(feedGapText(linked)).toBe('Nicht veröffentlicht: Für 7 Einträge hat das Parlament noch kein Thema vergeben. Noch ohne Thema ansehen.')
   })
 
+  it('names a chosen ministry by its name in the title, as the old ministry feed did', async () => {
+    const { body } = await feed({ liste: 'bund', wer: 'ministerien', ministry: 'BMJ' })
+    expect(channelOf(body, 'title')).toBe('Begutachtungs-Monitor – Entwürfe des Bundes – Bundesministerium für Justiz')
+  })
+
   it('is a valid empty feed where every source answered and no row stands', async () => {
     const { body } = await feed({ liste: 'bund', q: 'zzzqqqxxx' })
     expect(items(body)).toEqual([])
