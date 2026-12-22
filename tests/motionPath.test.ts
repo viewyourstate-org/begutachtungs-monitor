@@ -11,7 +11,7 @@
 import { describe, expect, it } from 'vitest'
 import type { MotionPath, MotionRecord, DraftDetail, DraftSummary, EnactmentInfo } from '../shared/types'
 import { ANTRAG_PATHS } from '../shared/utils/antragPathTable'
-import { CARRIES_DRAFT_SHARE, antragPathFor, motionPagePath, carriesDraft, draftTookAntragRoute } from '../shared/utils/motionPath'
+import { CARRIES_DRAFT_SHARE, antragPathFor, motionComparedOnDraftRoot, motionPagePath, carriesDraft, draftTookAntragRoute, wholeCarryingPath } from '../shared/utils/motionPath'
 import { procedureStatusDe, stationFacts, stationLines, stations } from '../app/utils/spine'
 import { viewOfDraft } from '../app/utils/entryView'
 import { draftSummary } from './helpers/builders'
@@ -64,6 +64,22 @@ describe('the table', () => {
     expect(carriesDraft(antragPathFor('XXVIII', 6))).toBe(false)
     expect(carriesDraft(antragPathFor('XXVII', 69))).toBe(true)
     expect(carriesDraft(null)).toBe(false)
+  })
+
+  /* One condition for the draft's page and its comparison (22.12.2026). */
+  it('follows a motion only for a closed draft without a Vorlage that it carries whole', () => {
+    const path = antragPathFor('XXVII', 69)!
+    expect(wholeCarryingPath({ active: false, rvLinked: false, path })).toBe(path)
+    expect(wholeCarryingPath({ active: true, rvLinked: false, path })).toBeNull()
+    expect(wholeCarryingPath({ active: false, rvLinked: true, path })).toBeNull()
+    expect(wholeCarryingPath({ active: false, rvLinked: false, path: antragPathFor('XXVIII', 6) })).toBeNull()
+  })
+
+  /* One rule for the page, the rail and the endpoint: only an Initiativantrag stands on the draft's root. */
+  it('compares only an Initiativantrag on the draft\'s root', () => {
+    expect(motionComparedOnDraftRoot('initiativantrag')).toBe(true)
+    expect(motionComparedOnDraftRoot('ausschussantrag')).toBe(false)
+    expect(motionComparedOnDraftRoot(null)).toBe(false)
   })
 })
 

@@ -28,7 +28,7 @@ import { wegFor, wegHref } from '~/utils/wege'
 import { treatyComparisonGapDe } from '~/utils/itemKind'
 import { itemStationOptions } from '~/utils/itemStations'
 import { itypOfItemKind, vorlageApiBase } from '#shared/utils/procedureRoot'
-import { draftTookAntragRoute, draftTookCommitteeRoute } from '#shared/utils/motionPath'
+import { draftTookAntragRoute, draftTookCommitteeRoute, motionComparedOnDraftRoot } from '#shared/utils/motionPath'
 import { ministryLinkFor } from '~/components/draft/MinistryLinks.vue'
 import { aliasesFor } from '#shared/utils/draftAliases'
 import { citeLineDe, draftCitationDe } from '#shared/utils/citations'
@@ -229,7 +229,7 @@ const motion = computed(() => {
    * the parliamentary steps from the Antrag, the whole way from the draft
    * (`entwurf → antrag → … → bgbl`). A committee's motion is read through
    * its own page's endpoint, as that page draws it. */
-  const own = record.kind === 'initiativantrag'
+  const own = motionComparedOnDraftRoot(record.kind)
   const options = itemStationOptions({ itemKind: record.kind, enactment: record.enactment, textEvolution: record.textEvolution })
   const inr = own ? d.inr : d.motionPath.motion.inr
   return {

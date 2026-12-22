@@ -43,7 +43,7 @@
  */
 import { GAP_LEAD_DE, gapLabelDe } from '#shared/utils/gaps'
 import type { BgblOutcome, BundesratDecisionKind, BundesratObjection, DraftDetail, EnactmentInfo, LandChainGap, LandCode, LandConsultation, LandLaw, LandProcedureStep, LandTextStation, LawStationId, MotionPath, MotionRecord, PlenaryAmendments, RecordedVote, RisConsultation, VorlageDetail } from '#shared/types'
-import { carriesDraft, routeWordDe } from '#shared/utils/motionPath'
+import { carriesDraft, motionComparedOnDraftRoot, routeWordDe } from '#shared/utils/motionPath'
 import { isMiterledigt, mergedDe, mergedWithCitation } from '#shared/utils/miterledigung'
 import { bgblShort, formatDateDe, formatNumberDe, fristEndedDe, spanInDays, todayIso } from '#shared/utils/format'
 import { finalDecisionOf, objectionUnresolved, promulgationState } from '#shared/utils/promulgation'
@@ -1537,7 +1537,7 @@ export function stations(d: DraftDetail, ctx: StationContext = {}, today: string
       // its comparison stands in this station's section too.
       comparison: e
         ? { id: 'begutachtung', question: 'Was sich nach der Begutachtung geändert hat' }
-        : viaMotion && d.motionRecord?.kind === 'initiativantrag'
+        : viaMotion && motionComparedOnDraftRoot(d.motionRecord?.kind)
           ? { id: 'begutachtung', question: lawStationPairQuestion('me', 'antrag') }
           : null,
     },

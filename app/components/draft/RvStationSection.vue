@@ -3,7 +3,7 @@ import { SECTION_ID } from '~/utils/detailPage'
 import { comparisonValuesClaimDe, type OwnClaim } from '#shared/utils/sectionClaims'
 import type { DraftDetail, RvStatementsResponse } from '#shared/types'
 import type { RvStationView } from '~/utils/outcomes'
-import { motionPagePath, routeWordDe } from '#shared/utils/motionPath'
+import { COMMITTEE_MOTION_NOT_COMPARED_DE, motionComparedOnDraftRoot, motionPagePath, routeWordDe } from '#shared/utils/motionPath'
 import { formatDateDe } from '#shared/utils/format'
 import {
   namedInRvSourceDe,
@@ -278,15 +278,21 @@ const sources = computed(() =>
          (22.12.2026, `motionRecord`): the same step, into the motion — what
          is different between the two texts, never what the Antrag „took
          over" or why. The pair is ours, found by wording, and its credit
-         line says so. A committee's motion answers with the sentence why
-         it is not compared (`COMMITTEE_MOTION_NOT_COMPARED_DE`). -->
+         line says so. Only an Initiativantrag: a committee's motion is
+         not compared on the draft's root, and the sentence why stands in
+         its place (`motionComparedOnDraftRoot`). -->
     <LawDiffSection
-      v-else-if="draft.motionRecord && draft.motionPath"
+      v-else-if="draft.motionRecord && draft.motionPath && motionComparedOnDraftRoot(draft.motionRecord.kind)"
       :gp="draft.gp"
       :inr="draft.inr"
       entry="antrag"
       :pairing="{ path: draft.motionPath, also: draft.motionAlsoCarries }"
       deferred
+    />
+    <GapNote
+      v-else-if="draft.motionRecord && draft.motionPath"
+      :text="COMMITTEE_MOTION_NOT_COMPARED_DE"
+      class="text-sm text-ink-secondary"
     />
     <!-- The second window for input: what was filed on the Vorlage itself,
          through the same panel as the Begutachtung's. Client-side
