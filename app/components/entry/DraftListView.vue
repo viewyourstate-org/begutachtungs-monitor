@@ -1329,7 +1329,7 @@ const leadColumn = computed(() =>
          (`SectionCredits` with no sources and nothing marked). Right under
          the list it belongs to, above the full-text block. -->
     <!-- Since 18.12.2026 a row of the Bund's Anträge may carry a count of
-         ours, „Gesetzestext seit der Einbringung" (`afterMovingLineDe`): then the line
+         ours (`afterMovingLineDe`): then the line
          names its two sources — the texts at Parliament's stations, free
          works, and the Kundmachung in RIS, CC BY 4.0 — and the count as the
          monitor's, with the day it was counted, as `/zahlen` dates its

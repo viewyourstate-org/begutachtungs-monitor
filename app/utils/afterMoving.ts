@@ -4,16 +4,16 @@
  * `shared/utils/antragAfterMoving.ts`, the rule: `docs/decisions/lists.md`,
  * „Gesetzestext seit der Einbringung").
  *
- * In the comparison's own words: its pills („neu", „geändert",
- * „redaktionell", „entfallen", `badgeLabels`) and its noun for a unit
- * (`unitNoun` in `LawDiffSection`: a Novelle's „Änderungsanweisungen", else
+ * In the comparison's own words: its pill „neu", the select's „geändert"
+ * and „unverändert", and its noun for a unit (`unitNoun` in
+ * `LawDiffSection`: a Novelle's „Änderungsanweisungen", else
  * „Paragraphen"). A fact of the procedure, never a verdict: no mark, no
  * colour, no word on whether the insertion was a new rule or a technical
- * one, which the count cannot tell (memo, 5.8). The row names the count
- * and the new units only (22.12.2026); the steps and the other pills are
- * the comparison's on the page. Who moved the units is never said (the
- * committee's report names persons, not Klubs; `framing.md`, „A Klub is
- * named where the source names it").
+ * one, which the count cannot tell (memo, 5.8). The row is short
+ * (22.12.2026); the steps and the other pills are the comparison's on the
+ * page. Who moved the units is never said (the committee's report names
+ * persons, not Klubs; `framing.md`, „A Klub is named where the source
+ * names it").
  */
 import type { AntraegeResponse, AntragRow } from '#shared/types'
 import type { AfterMoving, AfterMovingFilter } from '#shared/utils/antragAfterMoving'
@@ -42,30 +42,39 @@ export const AFTER_MOVING_DE = {
 } as const
 
 /** The row's lead: the comparison's own noun for a unit (22.12.2026). */
-function leadDe(unit: 'anweisung' | 'paragraph'): string {
+function unitsLeadDe(unit: 'anweisung' | 'paragraph'): string {
   return `${unit === 'anweisung' ? 'Änderungsanweisungen' : 'Paragraphen'} seit der Einbringung`
 }
 
 /**
- * The row's line (maintainer, 22.12.2026): „Änderungsanweisungen seit der
- * Einbringung: 28 → 27, 6 neu", „…: 28 → 27" where nothing came in, or
- * „…: 4, unverändert". The count and the new units only, so the rows stay
- * short; what was changed, editorial or dropped, and at which step, the
- * comparison on the Antrag's page shows. „neu" stays because the arrow is
- * the net: units that came in and units that went out cancel (6 → 6 with 6
- * new and 4 dropped), and finding an Antrag filled after it was moved is
- * why the line exists. „unverändert" (the select's class, so row and
- * select never disagree) stays apart from „4 → 4", which may be four
- * rewritten units. Null where the fact is no comparison: with no
- * later text the row says nothing about the text (`framing.md`, „Text
- * unverändert beschlossen" needs a text list), and a gap is counted once
- * for the list (`afterMovingGapNotes`).
+ * The row's line (maintainer, 22.12.2026): the count before and after and
+ * the select's class in its word — „Änderungsanweisungen seit der
+ * Einbringung: 3 → 123, 121 neu", „…: 28 → 28, geändert", „…: 4,
+ * unverändert" —, so row and select never disagree, plus „1 Gesetz
+ * hinzugekommen" where the later text carries a law the Antrag did not:
+ * its units are not compared and so not in the second number, which
+ * alone would read as a shrinking text (537/A XXVII: 10 → 4). What was
+ * changed, editorial or dropped, and at which step, the comparison on the
+ * Antrag's page shows. „neu" is counted because the arrow is the net:
+ * units in and out cancel (6 → 6 with 6 new and 4 dropped), and finding
+ * an Antrag filled after it was moved is why the line exists. Null where
+ * the fact is no comparison: with no later text the row says nothing
+ * about the text (`framing.md`, „Text unverändert beschlossen" needs a
+ * text list), and a gap is counted once for the list
+ * (`afterMovingGapNotes`).
  */
 export function afterMovingLineDe(f: AfterMoving | null | undefined): string | null {
   if (!f || f.kind !== 'compared') return null
-  if (afterMovingClassOf(f) === 'unveraendert') return `${leadDe(f.unit)}: ${f.unitsNow}, unverändert`
-  /* No break at the arrow: on a phone „3 →" ended a line and „58" began the next. */
-  return `${leadDe(f.unit)}: ${f.unitsMoved}\u00A0→\u00A0${f.unitsNow}${f.inserted ? `, ${f.inserted} neu` : ''}`
+  const lead = `${unitsLeadDe(f.unit)}: `
+  /* No break inside a figure and its word, nor at the arrow: on a phone „3 →" ended a line and „58" began the next. */
+  const nb = (n: number, word: string): string => `${n}\u00A0${word}`
+  const cls = afterMovingClassOf(f)
+  if (cls === 'unveraendert') return `${lead}${f.unitsNow},\u00A0unverändert`
+  const parts = [
+    cls === 'neu' ? nb(f.inserted, 'neu') : 'geändert',
+    f.lawsAdded ? `${countLabelDe(f.lawsAdded, 'Gesetz', 'Gesetze')} hinzugekommen` : null,
+  ].filter(Boolean)
+  return `${lead}${f.unitsMoved}\u00A0→\u00A0${f.unitsNow}, ${parts.join(', ')}`
 }
 
 /** Whether an Antrag's row stands under the chosen value; every row under „alle". */

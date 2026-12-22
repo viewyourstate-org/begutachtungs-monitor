@@ -26,17 +26,22 @@ defineProps<{
       den der Nationalrat beschlossen hat, sonst dem des Ausschusses. Gezählt
       wird wie im Vergleich auf der Seite des Antrags. Die Zeile nennt, wie
       viele Änderungsanweisungen oder Paragraphen der Antrag hatte und wie
-      viele es jetzt sind, und wie viele davon neu sind; „unverändert“, wo
-      keine neu, geändert oder entfallen ist. Neue und entfallene können
-      sich aufheben, darum steht die Zahl der neuen eigens. Was geändert
-      wurde oder entfallen ist, und ob im Ausschuss oder im Nationalrat,
-      zeigt der Vergleich auf der Seite des Antrags.
+      viele es jetzt sind, und dann, wie viele davon neu sind; sonst
+      „geändert“, wo eine geändert, redaktionell geändert oder entfallen ist
+      oder ein ganzes Gesetz wegfiel, und „unverändert“, wo nichts davon
+      geschah. Neue und entfallene können sich aufheben, darum steht die
+      Zahl der neuen eigens. Trägt der spätere Text ein Gesetz, das nicht im
+      Antrag stand, nennt die Zeile es; seine Anweisungen sind in der
+      zweiten Zahl nicht mitgezählt. Was im Einzelnen geändert wurde oder
+      entfallen ist, und ob im Ausschuss oder im Nationalrat, zeigt der
+      Vergleich auf der Seite des Antrags.
       „Neu“ heißt: Diese Anweisung stand nicht im Antrag. Ob sie eine neue
       Regel bringt oder etwas Formales wie ein Zitat oder das Inkrafttreten,
       sagt die Zahl nicht; das zeigt der Text.
       <template v-if="list">
         „Mit neuen Bestimmungen“ heißt: mindestens eine neue Anweisung, „nur
-        geändert“: keine neue, aber eine geänderte oder entfallene.
+        geändert“: keine neue, aber eine geänderte, redaktionell geänderte
+        oder entfallene, oder ein Gesetz, das wegfiel oder dazukam.
       </template>
       Eine Schwelle setzt der Monitor nicht, denn einen Maßstab eines
       offiziellen Gremiums dafür kennt er nicht; die Zahlen stehen in jeder

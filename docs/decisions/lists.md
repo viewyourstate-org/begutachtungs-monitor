@@ -925,20 +925,24 @@ filters and spans, the homepage and the site search. What an entry holds, and th
     (`isNovelleUnits`: „Änderungsanweisungen", else „Paragraphen"). One
     function decides it from the comparisons (`afterMovingOf`), for the
     file and for the script's own summary.
-  - **The row.** A line of its own under zone 2: „Änderungsanweisungen
-    seit der Einbringung: 3 → 123, 121 neu", „…: 28 → 27" where no unit
-    came in, or „…: 4, unverändert" (the select's class); „Paragraphen"
-    where the comparison counts those. The count and the new units only
+  - **The row.** A line of its own under zone 2: the count before and
+    after, then the select's class in its word: „Änderungsanweisungen
+    seit der Einbringung: 3 → 123, 121 neu", „…: 28 → 28, geändert",
+    „…: 4, unverändert"; „Paragraphen" where the comparison counts those
     (maintainer, 22.12.2026: the rows read easier). „geändert",
-    „redaktionell", „entfallen", the laws dropped or added and the step
+    „redaktionell", „entfallen" by number, the laws dropped and the step
     that inserted a unit are the comparison's on the Antrag's page. „neu"
-    stays because the arrow is the net: units in and out cancel, and in
-    96 of the 273 Anträge with new units the arrow shows fewer than came
-    in (6 → 6 with 6 new and 4 dropped; measured on
-    `antrag-nach-einbringung.json`, 22.12.2026). „unverändert" stays apart
-    from „4 → 4", which may be four rewritten units. The select keeps
-    „Gesetzestext seit der Einbringung" as its question: the row names
-    what it counts, the select what it asks. Only on a decided or promulgated Antrag. No mark,
+    is counted because the arrow is the net: units in and out cancel, and
+    in 96 of the 273 Anträge with new units the arrow shows fewer than
+    came in (6 → 6 with 6 new and 4 dropped). „geändert" stands because
+    277 of the 288 changed Anträge without a new unit keep their count,
+    and a bare „28 → 28" read as standstill (branch review, 22.12.2026;
+    both measured on `antrag-nach-einbringung.json` that day). A law
+    only the later text carries is named, „1 Gesetz hinzugekommen": its
+    units are not compared and so not in the second number, which alone
+    read as a shrinking text (537/A XXVII: 10 → 4; 4 Anträge). The select
+    keeps „Gesetzestext seit der Einbringung" as its question: the row
+    names what it counts, the select what it asks. Only on a decided or promulgated Antrag. No mark,
     no colour, and never the word „Trägerrakete" as a label: the Methode
     quotes it as the Parliament's own (the RLW's Fachdossier on GP XXVII,
     `docs/research/begutachtung-uebersprungen.md`, 4b), with its source.
@@ -951,7 +955,7 @@ filters and spans, the homepage and the site search. What an entry holds, and th
     Bestimmungen · nur geändert · unverändert" (maintainer, 19.12.2026:
     „Text nach der Einbringung" did not say which text, „ergänzt" read
     too close to „geändert", and „neu" is the comparison's own pill), its
-    values in the row's words „neu" and „unverändert" (`?nachher=neu`,
+    values in the row's words „neu", „geändert" and „unverändert" (`?nachher=neu`,
     `geaendert`, `unveraendert`), one control for one question. A value
     holds only Initiativantrag rows (a law that came as one is its
     Antrag's row); every other row lacks the property. „Mit neuen
@@ -1001,7 +1005,7 @@ filters and spans, the homepage and the site search. What an entry holds, and th
     23 with a new unit (15 with 5 or more, 11 doubled), 35 changed, 6
     unchanged, 3 „Nicht lesbar" (499/A, 850/A, 924/A). In XXVII 77 of the
     203 name no step: Parliament's record lists no committee's or plenary
-    text for them, so the row says how many are new and not where
+    text for them, so even the page's comparison names no step
     (`insertedBy` 0 and 0). The largest there: 3002/A, the
     Wahlrechtsänderungsgesetz 2023 (132 → 307, 189 new), 3734/A, the
     Dienstrechts-Novelle 2023 (10 → 193), 1663/A, the

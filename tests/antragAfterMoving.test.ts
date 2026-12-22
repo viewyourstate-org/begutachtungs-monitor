@@ -78,20 +78,25 @@ describe('afterMovingClassOf', () => {
 })
 
 describe('the row line', () => {
+  const base = { kind: 'compared' as const, to: 'bgbl' as const, unitsMoved: 3, unitsNow: 123, inserted: 121, changed: 2, editorial: 0, removed: 1, lawsDropped: 0, lawsAdded: 0, insertedBy: { ausschuss: 120, plenum: 1 }, unit: 'anweisung' as const }
+  const unchanged = { ...base, unitsMoved: 4, unitsNow: 4, inserted: 0, changed: 0, removed: 0, insertedBy: { ausschuss: 0, plenum: 0 } }
   it('says the count and the new units, in the comparison\'s noun', () => {
-    const f = { kind: 'compared' as const, to: 'bgbl' as const, unitsMoved: 3, unitsNow: 123, inserted: 121, changed: 2, editorial: 0, removed: 1, lawsDropped: 0, lawsAdded: 0, insertedBy: { ausschuss: 120, plenum: 1 }, unit: 'anweisung' as const }
-    expect(afterMovingLineDe(f)).toBe('Änderungsanweisungen seit der Einbringung: 3\u00A0→\u00A0123, 121 neu')
-    expect(afterMovingLineDe({ ...f, unit: 'paragraph' })).toBe('Paragraphen seit der Einbringung: 3\u00A0→\u00A0123, 121 neu')
+    expect(afterMovingLineDe(base)).toBe('Änderungsanweisungen seit der Einbringung: 3\u00A0→\u00A0123, 121\u00A0neu')
+    expect(afterMovingLineDe({ ...base, unit: 'paragraph' })).toBe('Paragraphen seit der Einbringung: 3\u00A0→\u00A0123, 121\u00A0neu')
   })
   it('names new units the arrow hides (units in and out cancel)', () => {
-    const f = { kind: 'compared' as const, to: 'bgbl' as const, unitsMoved: 6, unitsNow: 6, inserted: 6, changed: 0, editorial: 0, removed: 4, lawsDropped: 0, lawsAdded: 0, insertedBy: { ausschuss: 6, plenum: 0 }, unit: 'anweisung' as const }
-    expect(afterMovingLineDe(f)).toBe('Änderungsanweisungen seit der Einbringung: 6\u00A0→\u00A06, 6 neu')
+    expect(afterMovingLineDe({ ...base, unitsMoved: 6, unitsNow: 6, inserted: 6, changed: 0, removed: 4 })).toBe('Änderungsanweisungen seit der Einbringung: 6\u00A0→\u00A06, 6\u00A0neu')
   })
-  it('keeps a changed text with no new unit apart from an unchanged one', () => {
-    const f = { kind: 'compared' as const, to: 'bgbl' as const, unitsMoved: 28, unitsNow: 27, inserted: 0, changed: 0, editorial: 1, removed: 1, lawsDropped: 0, lawsAdded: 0, insertedBy: { ausschuss: 0, plenum: 0 }, unit: 'anweisung' as const }
-    expect(afterMovingLineDe(f)).toBe('Änderungsanweisungen seit der Einbringung: 28\u00A0→\u00A027')
-    expect(afterMovingLineDe({ ...f, unitsMoved: 4, unitsNow: 4, removed: 0, editorial: 0, changed: 4 })).toBe('Änderungsanweisungen seit der Einbringung: 4\u00A0→\u00A04')
-    expect(afterMovingLineDe({ ...f, unitsMoved: 1, unitsNow: 1, removed: 0, editorial: 0, unit: 'paragraph' })).toBe('Paragraphen seit der Einbringung: 1, unverändert')
+  it('says the select\'s class: „geändert" apart from „unverändert", whatever changed', () => {
+    expect(afterMovingLineDe({ ...unchanged, unitsMoved: 28, unitsNow: 27, editorial: 1, removed: 1 })).toBe('Änderungsanweisungen seit der Einbringung: 28\u00A0→\u00A027, geändert')
+    expect(afterMovingLineDe({ ...unchanged, changed: 4 })).toBe('Änderungsanweisungen seit der Einbringung: 4\u00A0→\u00A04, geändert')
+    expect(afterMovingLineDe({ ...unchanged, editorial: 1 })).toMatch(/, geändert$/)
+    expect(afterMovingLineDe({ ...unchanged, lawsDropped: 1 })).toMatch(/, geändert$/)
+    expect(afterMovingLineDe({ ...unchanged, unitsMoved: 1, unitsNow: 1, unit: 'paragraph' })).toBe('Paragraphen seit der Einbringung: 1,\u00A0unverändert')
+  })
+  it('names a law only the later text carries, whose units the second number leaves out (537/A XXVII)', () => {
+    expect(afterMovingLineDe({ ...unchanged, unitsMoved: 10, unitsNow: 4, removed: 6, lawsAdded: 1 })).toBe('Änderungsanweisungen seit der Einbringung: 10\u00A0→\u00A04, geändert, 1 Gesetz hinzugekommen')
+    expect(afterMovingLineDe({ ...base, unitsMoved: 5, unitsNow: 17, inserted: 12, lawsAdded: 2 })).toBe('Änderungsanweisungen seit der Einbringung: 5\u00A0→\u00A017, 12\u00A0neu, 2 Gesetze hinzugekommen')
   })
   it('says nothing about the text where there is no later one', () => {
     expect(afterMovingLineDe({ kind: 'noLaterText' })).toBeNull()
