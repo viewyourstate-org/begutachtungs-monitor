@@ -180,7 +180,9 @@ export const LIST_FEED_DE = {
   /** The channel's title: the site, the list, its filters. */
   title: (name: string, labels: readonly string[]) => `Begutachtungs-Monitor – ${name}${labels.length ? ` – ${labels.join(' · ')}` : ''}`,
   /** The channel's first sentence. */
-  lead: (name: string) => `Die Einträge der Liste „${name}“ mit den gewählten Filtern, die zuletzt hinzugekommenen zuerst.`,
+  lead: (name: string, filtered: boolean) => `Die Einträge der Liste „${name}“${filtered ? ' mit den gewählten Filtern' : ''}, die zuletzt hinzugekommenen zuerst.`,
+  /** The channel's last sentence: where the sources and their licences stand (maintainer, 22.12.2026). */
+  credit: (siteUrl: string) => `Quellen und Lizenzen: ${siteUrl}/quellen`,
   /** „Stellungnahme möglich", the wish's chip. */
   open: 'Stellungnahme möglich',
   /** The search term, as a label. */

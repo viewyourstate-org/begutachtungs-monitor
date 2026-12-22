@@ -206,7 +206,9 @@ export interface ListFeedInput {
  * running Frist; the channel names the list and its filters, and its
  * description says what the cap cut and every gap sentence of the page, in
  * the page's order: over the controls, under them, the count line's
- * failures, over the rows.
+ * failures, over the rows; last where the sources and their licences
+ * stand (`/quellen`). The motions of the Landtage ride along as the page's
+ * rows do (maintainer, 22.12.2026).
  */
 export function buildListRssFeed(input: ListFeedInput): string {
   const { siteUrl } = input
@@ -218,8 +220,8 @@ export function buildListRssFeed(input: ListFeedInput): string {
     : null
   const above = input.gaps.filter((g) => g.place !== 'notes').map(feedGapText)
   const notes = input.gaps.filter((g) => g.place === 'notes').map(feedGapText)
-  // The cut last: it ends in the list's address, which no sentence should follow.
-  const description = [LIST_FEED_DE.lead(input.name), ...above, ...input.countFailed, ...notes, cut].filter(Boolean).join(' ')
+  // The cut and the credit last: each ends in an address, which no sentence should follow.
+  const description = [LIST_FEED_DE.lead(input.name, input.labels.length > 0), ...above, ...input.countFailed, ...notes, cut, LIST_FEED_DE.credit(siteUrl)].filter(Boolean).join(' ')
   return renderRss(siteUrl, {
     title: LIST_FEED_DE.title(input.name, input.labels),
     description,

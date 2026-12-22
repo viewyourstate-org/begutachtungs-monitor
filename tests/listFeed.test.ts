@@ -204,6 +204,7 @@ describe('the channel', () => {
     const { body } = await feed({ liste: 'bund', q: 'zzzqqqxxx' })
     expect(items(body)).toEqual([])
     expect(channelOf(body, 'description')).toContain('Die Einträge der Liste „Entwürfe des Bundes“')
+    expect(channelOf(body, 'description')).toMatch(/Quellen und Lizenzen: \S+\/quellen$/)
   })
 
   it('counts the fetch under its list, without subscriber counts', async () => {
