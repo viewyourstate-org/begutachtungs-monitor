@@ -22,7 +22,7 @@ for f in $(git ls-files shared/data data | grep '\.json$'); do
 
 | Routine | How | Writes | Due when |
 |---|---|---|---|
-| Feedback round | skill `feedback-round` | `shared/data/site-feedback-entries.json`, `site-feedback-groups.json` | End of each month; „Letzte Auswertung" on `/feedback` is older than last month (`docs/decisions/ui.md`) |
+| Feedback round | skill `feedback-round` | `shared/data/site-feedback-entries.json`, `site-feedback-groups.json`, and in `site-changes.json` only the concerns a change answered | End of each month; „Letzte Auswertung" on `/feedback` is older than last month (`docs/decisions/ui.md`) |
 
 ## Quarterly data round
 

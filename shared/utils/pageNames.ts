@@ -81,7 +81,9 @@ export const PAGE_NAME_DE = {
   '/ueber': 'Über das Projekt',
   '/impressum': 'Impressum',
   '/datenschutz': 'Datenschutz',
-  '/feedback': 'Feedback zum Monitor',
+  // „Feedback zum Monitor" until 22.12.2026: since then the page also lists
+  // what changed. The form keeps the old name (`SITE_FEEDBACK_DE.name`).
+  '/feedback': 'Feedback und Änderungen',
 } as const satisfies Readonly<Record<string, string>>
 
 /** The search titles that differ from the page's name. */

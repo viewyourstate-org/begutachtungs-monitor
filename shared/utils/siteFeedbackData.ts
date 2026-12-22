@@ -1,7 +1,7 @@
 /**
- * What `/feedback` publishes (30.11.2026): the shape of its two data files.
+ * What `/feedback` publishes (30.11.2026): the shape of its data files.
  * The reader of an entry never sees its wording here, only a rewrite, and
- * the two files have one writer each.
+ * the two files of feedback have one writer each.
  *
  * `shared/data/site-feedback-entries.json`: written by the reading app
  * (`scripts/feedback/`), which someone from the Verein starts from a plain
@@ -17,7 +17,10 @@
  * that does what a concern asked may also set its answer to `umgesetzt`,
  * on any day; `offen` and `nicht-geplant` are still set in a round.
  *
- * Both lie in the public repository, so a rewrite is published the moment
+ * `shared/data/site-changes.json` (22.12.2026): what changed on the
+ * monitor, with the concerns a change answered (`SiteChange`).
+ *
+ * All lie in the public repository, so a rewrite is published the moment
  * it is pushed and cannot be taken back out of the history. That is why
  * the reading app asks for a decision per entry, and why the round reads
  * a month's new rewrites once more before they are pushed.
@@ -69,9 +72,11 @@ export interface SiteFeedbackEntriesFile {
  * What became of a concern. Three answers and no fourth (01.12.2026, the
  * maintainer); the array is also the order the page shows them in.
  *
- * - `umgesetzt` („Umgesetzt"): done, and `where` leads to the place on the
- *   site. A record: written once, dated, and not checked again, because it
- *   says what was done on that day and stays true of that day.
+ * - `umgesetzt` („Umgesetzt"): done. Never written on the concern: a
+ *   concern is `umgesetzt` exactly when a change in `site-changes.json`
+ *   names it (22.12.2026, the maintainer), and the card takes its
+ *   sentence, its page and its month from that change. A record: written
+ *   once, dated, and not checked again.
  * - `offen` („Vorgemerkt"): read and on the list; nothing decided yet, so
  *   as a rule it carries no `reason` (02.12.2026, the maintainer).
  * - `nicht-geplant` („Derzeit nicht geplant"): decided against for now,
@@ -86,6 +91,11 @@ export const SITE_FEEDBACK_STATUSES = ['umgesetzt', 'offen', 'nicht-geplant'] as
 
 export type SiteFeedbackStatus = typeof SITE_FEEDBACK_STATUSES[number]
 
+/** The answers a round writes on a concern; `umgesetzt` follows from a change. */
+export const SITE_FEEDBACK_SET_STATUSES = ['offen', 'nicht-geplant'] as const
+
+export type SiteFeedbackSetStatus = typeof SITE_FEEDBACK_SET_STATUSES[number]
+
 /** One concern: entries that ask for the same thing. */
 export interface SiteFeedbackGroup {
   /** A short slug, stable across rounds. */
@@ -94,33 +104,66 @@ export interface SiteFeedbackGroup {
   title: string
   /** The concern in one or two sentences, in the monitor's words. */
   summary: string
-  status: SiteFeedbackStatus
   /**
-   * The answer's sentence, one or two. Required for `umgesetzt` (what was
-   * done) and `nicht-geplant` (why not). Optional for `offen` (02.12.2026,
-   * the maintainer): under „Vorgemerkt" nothing has become of the concern
-   * yet, and the „Offen ist, ob …" sentence required until then made the
-   * round invent open questions nobody had decided. An `offen` one says
-   * only what the site already offers that serves the need (the feed for
-   * someone who asks to be notified); never an open question, never a
-   * promise.
+   * The answer a round set. Absent, together with `reason` and `since`,
+   * once a change names the concern: then it is `umgesetzt`, and the
+   * change says what was done, where and when (22.12.2026). One source
+   * for the fact, so the card and the list of changes cannot disagree.
+   */
+  status?: SiteFeedbackSetStatus
+  /**
+   * The answer's sentence, one or two. Required for `nicht-geplant` (why
+   * not). Optional for `offen` (02.12.2026, the maintainer): under
+   * „Vorgemerkt" nothing has become of the concern yet, and the „Offen
+   * ist, ob …" sentence required until then made the round invent open
+   * questions nobody had decided. An `offen` one says only what the site
+   * already offers that serves the need (the feed for someone who asks to
+   * be notified); never an open question, never a promise.
    */
   reason?: string
-  /** For `umgesetzt`: a path on this site where the change shows. */
-  where?: string
   /**
    * The day this answer was set, `YYYY-MM-DD`; the page shows only its
-   * month. An `offen` or `nicht-geplant` answer is set in a round, so it is
-   * never later than the last round; an `umgesetzt` answer may be set on
-   * any day up to today, in the commit that does what the concern asked.
+   * month. Set in a round, so never later than the last round.
    *
    * When an answer changes, the new one replaces it in place and `since`
    * becomes the day of the new answer (01.12.2026, the maintainer). Neither
    * the file nor the page keeps the old one; the repository's history does.
    */
-  since: string
+  since?: string
   /** Ids of the entries it gathers; an entry stands in one group. */
   entries: string[]
+}
+
+/**
+ * One change to the monitor (22.12.2026, the maintainer), in
+ * `shared/data/site-changes.json`, shown under „Was sich geändert hat" on
+ * `/feedback`. Written in the monthly round, or in the commit that makes
+ * the change. Not a copy of the commit log: one or two sentences a reader
+ * can follow, for what a reader would notice.
+ *
+ * A change that names concerns is what made them „Umgesetzt"; one that
+ * names none is a change the monitor made on its own. It names a concern
+ * only when it did what the concern asked: a step part of the way stands
+ * without one, and the concern stays where it is. The page calls it a
+ * change („Änderung"), never an improvement: a fix, a removal or a source
+ * that went away are changes too, and „improvement" would be the
+ * monitor's verdict on its own work.
+ */
+export interface SiteChange {
+  /** A short slug, stable once published. */
+  id: string
+  /** The day it went live or was committed, `YYYY-MM-DD`; the page shows its month. */
+  day: string
+  /** What changed, in one or two sentences, past tense. */
+  text: string
+  /** A path on this site where the change shows. */
+  where: string
+  /** Ids of the concerns it did what they asked; each concern in one change at most. */
+  concerns?: string[]
+}
+
+export interface SiteChangesFile {
+  changes: SiteChange[]
 }
 
 /** One published round. */

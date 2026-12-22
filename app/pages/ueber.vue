@@ -334,7 +334,7 @@ const contact = useContact()
           class="link-inline"
         >GitHub-Issue</ExternalLink>.
         Was aus dem Feedback wird, steht auf der Seite
-        <NuxtLink to="/feedback" class="link-inline">„Feedback zum Monitor“</NuxtLink>.
+        <NuxtLink to="/feedback" class="link-inline">„Feedback und Änderungen“</NuxtLink>.
         Wo der Monitor selbst vergleicht, zählt oder einordnet, steht unter
         dem Abschnitt „{{ REPORT_LABEL_DE }}“; das öffnet dasselbe Feld und
         trägt Seite und Abschnitt gleich ein.

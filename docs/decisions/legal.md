@@ -51,7 +51,8 @@ an entry holds, and the other areas: `docs/decisions.md`.
   source publishes and nothing about what the law requires. `/daten`
   (29.11.2026): the header's way to the pages about the data, one line each,
   and no fact of its own. `/feedback` (30.11.2026): what readers wrote to
-  the monitor, as rewrites, and what became of it; what is stored and for
+  the monitor, as rewrites, and what became of it, and since 22.12.2026
+  what changed on the monitor; what is stored and for
   how long stands on `/datenschutz#feedback`, and `/feedback` links there.
   `/ueber`: what the monitor is, its limits, how to subscribe and support.
   The others link there instead of repeating it: a fact stated in two

@@ -258,7 +258,7 @@ const siteFeedback = isSiteFeedbackOn(useRuntimeConfig().public.siteFeedback)
         Monats ordnet ein KI-Dienst (Anthropic, USA) die Neufassungen zu
         Anliegen und entwirft, was aus ihnen geworden ist; das erscheint auf
         der Seite
-        <NuxtLink to="/feedback" class="link-inline">„Feedback zum Monitor“</NuxtLink>,
+        <NuxtLink to="/feedback" class="link-inline">„Feedback und Änderungen“</NuxtLink>,
         nachdem jemand aus dem Verein es gelesen hat. Rechtsgrundlage ist
         Art 6 Abs 1 lit f DSGVO (berechtigtes Interesse an der Verbesserung
         des Monitors).

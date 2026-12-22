@@ -29,8 +29,8 @@ needs no word from the maintainer; each of the others needs its own:
 **"Ship" is the go-ahead for commit, review, merge and clean-up** in one
 run, without stopping between them (maintainer, 04.12.2026): commit the
 branch's work, run `branch-review` if the newest commit carries no review
-note, merge into `main` locally, then remove the merged branch and its
-worktree. It never pushes `main` and never deploys; both wait for
+note, write the branch's change entry if it earns one (step 4a), merge
+into `main` locally, then remove the merged branch and its worktree. It never pushes `main` and never deploys; both wait for
 „deploy", which pushes and then deploys.
 It still stops at a red check, a foreign commit on `main`, a refused branch
 switch, and at the review's decisions, which are the maintainer's.
@@ -161,6 +161,45 @@ A rule that outlives the change goes into its area file in `docs/decisions/`
 - Afterwards, say what you left unstaged and whose it is.
 - If the commit carries the fixes of a finished `branch-review`, mark it as
   reviewed, as that skill's step 5 says.
+
+## 4a. The change entry
+
+`/feedback` lists under „Was sich geändert hat" what changed on the
+monitor (`shared/data/site-changes.json`; the rule in full:
+`docs/decisions/ui.md`, „Was sich geändert hat"). Nobody writes it by
+hand: before every merge into `main`, decide from the branch's diff and
+commits (`git log main..<branch>`, `git diff main...<branch> --stat`)
+whether the branch earns an entry, and if it does, write it.
+
+- **The test is a reader's:** would a citizen, an NGO, or someone in a
+  Ministerium or a Landtag notice this in the UI and want to know it?
+  Does it make following a law easier? Yes: better text comparisons,
+  better data and so a fuller account of a law, a new list, filter or
+  page, a reworked view. No: a bug fix, a refactor under the surface,
+  tooling, tests, docs, skills, a wording nobody would miss. In doubt,
+  no entry.
+- **One exception:** a branch that does what a concern on `/feedback`
+  asked gets an entry even when it is a fix, and names the concern in
+  `concerns`. Look through the concerns under „Vorgemerkt"
+  (`shared/data/site-feedback-groups.json`) for one the branch answers.
+  It names a concern only when it did what the concern asked; then take
+  `status`, `reason` and `since` out of that concern, for the change is
+  now its answer. Part of the way names none.
+- **At most one entry per branch.** `id` a short slug, `day` from
+  `date +%F` on the day of the merge, `where` the page a reader sees it
+  on (a path, checked by `tests/siteFeedbackRounds.test.ts`), `text` one
+  or two plain German sentences in the past tense, from a reader's side:
+  what they can do or see now, not what the code does. No „jetzt",
+  „neu" or „besser", no praise, no promise, no internal name. The page
+  follows it with „Geändert auf der Seite „…“.", so the text does not
+  name the page again.
+- Commit it on the branch as a commit of its own (`Change entry: …`),
+  after the review and before the merge, and run
+  `pnpm vitest run tests/siteFeedbackRounds.test.ts`.
+- **Name it in the report**, with its wording, or say in one line that
+  the branch earns none and why. It is published with the deploy, so the
+  maintainer reads it before saying „deploy"; a correction is one more
+  commit on `main` before the push.
 
 ## 5. Merge into main (local)
 

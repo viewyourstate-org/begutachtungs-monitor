@@ -33,6 +33,10 @@
  * it; the repository's history keeps what stood. What the card showed
  * before and why it went: `docs/decisions/ui.md`, „Rejected alternatives".
  *
+ * An `umgesetzt` answer comes from the change that named the concern
+ * (22.12.2026): its sentence, its page and its month are the change's,
+ * the same words „Was sich geändert hat" shows above.
+ *
  * An `umgesetzt` answer is a record written once, so it says in the past
  * where it was done, in the same paragraph as its sentence: „Umgesetzt auf
  * der Seite „Entwürfe“." Until then a present-tense „Zu sehen auf …" stood
@@ -51,18 +55,17 @@ defineProps<{ concern: SiteFeedbackGroupView }>()
       <h3 :id="`anliegen-${concern.group.id}`" class="card-heading">
         {{ concern.group.title }}
       </h3>
-      <p class="shrink-0 text-sm text-ink-muted">{{ dayMonthLabelDe(concern.group.since) }}</p>
+      <p class="shrink-0 text-sm text-ink-muted">{{ dayMonthLabelDe(concern.since) }}</p>
     </div>
     <p class="mt-1 text-sm leading-relaxed text-ink-secondary">{{ concern.group.summary }}</p>
-    <dl v-if="SITE_FEEDBACK_ANSWER_HEADING_DE[concern.group.status]" class="mt-3 text-sm leading-relaxed">
-      <dt class="font-semibold text-ink">{{ SITE_FEEDBACK_ANSWER_HEADING_DE[concern.group.status] }}</dt>
-      <dd class="mt-0.5 text-ink">
-        {{ concern.group.reason }}
-        <template v-if="concern.group.status === 'umgesetzt' && concern.group.where">
-          {{ SITE_FEEDBACK_DONE_ON_DE }}
-          <NuxtLink :to="concern.group.where" class="link-inline [overflow-wrap:anywhere]">{{ pageNameDe(concern.group.where) }}</NuxtLink>.
-        </template>
+    <dl v-if="SITE_FEEDBACK_ANSWER_HEADING_DE[concern.status]" class="mt-3 text-sm leading-relaxed">
+      <dt class="font-semibold text-ink">{{ SITE_FEEDBACK_ANSWER_HEADING_DE[concern.status] }}</dt>
+      <dd v-if="concern.change" class="mt-0.5 text-ink">
+        {{ concern.change.text }}
+        {{ SITE_FEEDBACK_DONE_ON_DE }}
+        <NuxtLink :to="concern.change.where" class="link-inline [overflow-wrap:anywhere]">{{ pageNameDe(concern.change.where) }}</NuxtLink>.
       </dd>
+      <dd v-else class="mt-0.5 text-ink">{{ concern.group.reason }}</dd>
     </dl>
     <!-- „Vorgemerkt": no headline; at most one plain sentence on what the site already offers. -->
     <p v-else-if="concern.group.reason" class="mt-3 text-sm leading-relaxed text-ink">{{ concern.group.reason }}</p>

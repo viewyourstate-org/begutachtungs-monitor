@@ -1,5 +1,5 @@
 /**
- * `/feedback` (30.11.2026): what the page makes of its two data files, and
+ * `/feedback` (30.11.2026): what the page makes of its data files, and
  * the check that holds every round to the shape the page relies on. Pure:
  * no Vue, no I/O, no clock. The files and today's date come in as
  * arguments, so a test can pin both.
@@ -24,7 +24,10 @@
  * same way under every answer.
  */
 import {
+  SITE_FEEDBACK_SET_STATUSES,
   SITE_FEEDBACK_STATUSES,
+  type SiteChange,
+  type SiteChangesFile,
   type SiteFeedbackEntriesFile,
   type SiteFeedbackEntry,
   type SiteFeedbackGroup,
@@ -42,7 +45,7 @@ const MONTH_RE = /^(\d{4})-(\d{2})$/
 const DAY_RE = /^(\d{4})-(\d{2})-(\d{2})$/
 /** `f-2026-12-007`: the month, then a running number of at least three digits. */
 const ENTRY_ID_RE = /^f-(\d{4}-\d{2})-\d{3,}$/
-/** A concern's slug: lowercase words joined by single hyphens. */
+/** A concern's or a change's slug: lowercase words joined by single hyphens. */
 const GROUP_ID_RE = /^[a-z0-9]+(?:-[a-z0-9]+)*$/
 
 /** Whether `s` is a month `YYYY-MM` with a month from 01 to 12. */
@@ -169,10 +172,44 @@ function byMonthDesc(a: SiteFeedbackEntry, b: SiteFeedbackEntry): number {
   return b.month.localeCompare(a.month) || a.id.localeCompare(b.id)
 }
 
-/** A concern with its rewrites looked up, newest first. */
+/** A concern with its answer worked out and its rewrites looked up, newest first. */
 export interface SiteFeedbackGroupView {
   group: SiteFeedbackGroup
+  /** `umgesetzt` where a change names the concern, else the answer a round set. */
+  status: SiteFeedbackStatus
+  /** The day of that answer: the change's, or the round's. */
+  since: string
+  /** The change that did what the concern asked; only under `umgesetzt`. */
+  change?: SiteChange
   entries: SiteFeedbackEntry[]
+}
+
+/**
+ * Which change answered which concern (22.12.2026). A concern stands in one
+ * change at most; should two name it, the check says so and the older one
+ * counts here.
+ */
+export function siteChangeOfConcern(changes: SiteChangesFile): Map<string, SiteChange> {
+  const byConcern = new Map<string, SiteChange>()
+  for (const change of [...changes.changes].sort(byDayAsc)) {
+    for (const id of change.concerns ?? []) if (!byConcern.has(id)) byConcern.set(id, change)
+  }
+  return byConcern
+}
+
+function byDayAsc(a: SiteChange, b: SiteChange): number {
+  return a.day.localeCompare(b.day) || a.id.localeCompare(b.id)
+}
+
+/**
+ * A concern's answer as the page shows it: a change that names it makes it
+ * `umgesetzt`, with the change's day; otherwise the answer and day a round
+ * wrote. A concern with neither is a fault the check names; the page shows
+ * it under „Vorgemerkt" rather than drop it.
+ */
+function answerOf(group: SiteFeedbackGroup, change: SiteChange | undefined): { status: SiteFeedbackStatus; since: string } {
+  if (change) return { status: 'umgesetzt', since: change.day }
+  return { status: group.status ?? 'offen', since: group.since ?? '' }
 }
 
 /** The concerns of one status, possibly none. */
@@ -192,20 +229,27 @@ export interface SiteFeedbackStatusBlock {
 export function siteFeedbackByStatus(
   entries: SiteFeedbackEntriesFile,
   groups: SiteFeedbackGroupsFile,
+  changes: SiteChangesFile,
 ): SiteFeedbackStatusBlock[] {
   const byId = new Map(entries.entries.map((e) => [e.id, e]))
+  const changeOf = siteChangeOfConcern(changes)
+  const views: SiteFeedbackGroupView[] = groups.groups.map((group) => {
+    const change = changeOf.get(group.id)
+    return {
+      group,
+      ...answerOf(group, change),
+      ...(change ? { change } : {}),
+      entries: group.entries
+        .map((id) => byId.get(id))
+        .filter((e): e is SiteFeedbackEntry => e !== undefined)
+        .sort(byMonthDesc),
+    }
+  })
   return SITE_FEEDBACK_STATUSES.map((status) => ({
     status,
-    groups: groups.groups
-      .filter((g) => g.status === status)
-      .sort((a, b) => b.since.localeCompare(a.since) || a.id.localeCompare(b.id))
-      .map((group) => ({
-        group,
-        entries: group.entries
-          .map((id) => byId.get(id))
-          .filter((e): e is SiteFeedbackEntry => e !== undefined)
-          .sort(byMonthDesc),
-      })),
+    groups: views
+      .filter((v) => v.status === status)
+      .sort((a, b) => b.since.localeCompare(a.since) || a.group.id.localeCompare(b.group.id)),
   }))
 }
 
@@ -215,7 +259,7 @@ export function siteFeedbackByStatus(
  * same from tab to tab.
  */
 export function siteFeedbackAnswerMonths(blocks: readonly SiteFeedbackStatusBlock[]): SiteFeedbackMonthId[] {
-  const months = new Set(blocks.flatMap((b) => b.groups.map((v) => monthOfDay(v.group.since))))
+  const months = new Set(blocks.flatMap((b) => b.groups.map((v) => monthOfDay(v.since))))
   return [...months].sort((a, b) => b.localeCompare(a))
 }
 
@@ -224,7 +268,7 @@ export function siteFeedbackInMonth(
   blocks: readonly SiteFeedbackStatusBlock[],
   month: SiteFeedbackMonthId | '',
 ): SiteFeedbackStatusBlock[] {
-  return blocks.map((b) => ({ ...b, groups: b.groups.filter((v) => !month || monthOfDay(v.group.since) === month) }))
+  return blocks.map((b) => ({ ...b, groups: b.groups.filter((v) => !month || monthOfDay(v.since) === month) }))
 }
 
 /** Rewrites of one month, as a concern's fold shows them. */
@@ -251,13 +295,40 @@ export function siteFeedbackEntriesByMonth(entries: readonly SiteFeedbackEntry[]
 }
 
 /* ------------------------------------------------------------------ */
-/* The whole section                                                    */
+/* Changes                                                              */
+/* ------------------------------------------------------------------ */
+
+/** A change with the concerns it answered looked up. */
+export interface SiteChangeView {
+  change: SiteChange
+  /** Empty for a change the monitor made on its own. */
+  concerns: SiteFeedbackGroup[]
+}
+
+/**
+ * The changes newest first, the id breaking a tie so the order never
+ * flickers (22.12.2026). A concern id no concern carries is left out here
+ * and named by the check.
+ */
+export function siteChangesList(changes: SiteChangesFile, groups: SiteFeedbackGroupsFile): SiteChangeView[] {
+  const byId = new Map(groups.groups.map((g) => [g.id, g]))
+  return [...changes.changes]
+    .sort((a, b) => b.day.localeCompare(a.day) || a.id.localeCompare(b.id))
+    .map((change) => ({
+      change,
+      concerns: (change.concerns ?? []).map((id) => byId.get(id)).filter((g): g is SiteFeedbackGroup => g !== undefined),
+    }))
+}
+
+/* ------------------------------------------------------------------ */
+/* The whole page                                                       */
 /* ------------------------------------------------------------------ */
 
 export interface SiteFeedbackView {
   state: SiteFeedbackState
   rounds: SiteFeedbackRoundFigures[]
   byStatus: SiteFeedbackStatusBlock[]
+  changes: SiteChangeView[]
   /**
    * No concern and no round: the section says so in a sentence. Rewrites no
    * concern gathers yet do not count, for the page does not show them
@@ -269,14 +340,16 @@ export interface SiteFeedbackView {
 export function siteFeedbackView(
   entries: SiteFeedbackEntriesFile,
   groups: SiteFeedbackGroupsFile,
+  changes: SiteChangesFile,
   today: string,
 ): SiteFeedbackView {
   const rounds = siteFeedbackRoundFigures(entries, groups)
-  const byStatus = siteFeedbackByStatus(entries, groups)
+  const byStatus = siteFeedbackByStatus(entries, groups, changes)
   return {
     state: siteFeedbackState(groups, today),
     rounds,
     byStatus,
+    changes: siteChangesList(changes, groups),
     empty: !rounds.length && !byStatus.some((b) => b.groups.length),
   }
 }
@@ -304,13 +377,14 @@ const isPath = (s: unknown): s is string => typeof s === 'string' && s.startsWit
 export const SITE_FEEDBACK_ROUND_EARLY_DAYS = 7
 
 /**
- * Everything wrong with the two files, in plain English, one problem per
+ * Everything wrong with the three files, in plain English, one problem per
  * line; empty when they are sound. `today` is the Vienna calendar day
- * (`todayIso`): no date in either file may lie after it.
+ * (`todayIso`): no date in any file may lie after it.
  */
 export function siteFeedbackProblems(
   entriesFile: SiteFeedbackEntriesFile,
   groupsFile: SiteFeedbackGroupsFile,
+  changesFile: SiteChangesFile,
   today: string,
 ): string[] {
   const problems: string[] = []
@@ -395,6 +469,31 @@ export function siteFeedbackProblems(
   // page names the month of the last round, so a reader sees how old it is.
   const lastRound = siteFeedbackLastRound(groupsFile)
 
+  /* Changes (22.12.2026) */
+  const knownGroups = new Set(groupsFile.groups.map((g) => g.id))
+  const changeIds = new Set<string>()
+  const changeOfGroup = new Map<string, string>()
+  for (const [i, c] of changesFile.changes.entries()) {
+    const at = `change ${typeof c.id === 'string' && c.id ? c.id : `#${i}`}`
+    if (typeof c.id !== 'string' || !GROUP_ID_RE.test(c.id)) say(`${at}: id is not a lowercase slug`)
+    if (changeIds.has(c.id)) say(`${at}: id occurs more than once`)
+    changeIds.add(c.id)
+    if (!isDay(c.day)) say(`${at}: day "${c.day}" is not a real date YYYY-MM-DD`)
+    else if (c.day > today) say(`${at}: day ${c.day} is later than today (${today})`)
+    if (!isText(c.text)) say(`${at}: text is empty`)
+    if (!isPath(c.where)) say(`${at}: where is not a plain path on this site (one leading /, no backslash, whitespace or control character)`)
+    if (c.concerns !== undefined && !Array.isArray(c.concerns)) say(`${at}: concerns is not a list`)
+    const seen = new Set<string>()
+    for (const id of Array.isArray(c.concerns) ? c.concerns : []) {
+      if (seen.has(id)) say(`${at}: names concern ${id} twice`)
+      seen.add(id)
+      if (!knownGroups.has(id)) say(`${at}: names concern ${id}, which no concern carries`)
+      const other = changeOfGroup.get(id)
+      if (other && other !== c.id) say(`${at}: concern ${id} is answered by change ${other} too: a concern stands in one change, the one that did what it asked`)
+      else changeOfGroup.set(id, c.id)
+    }
+  }
+
   /* Groups */
   const groupIds = new Set<string>()
   const groupOfEntry = new Map<string, string>()
@@ -406,31 +505,35 @@ export function siteFeedbackProblems(
     groupIds.add(g.id)
     if (!isText(g.title)) say(`${at}: title is empty`)
     if (!isText(g.summary)) say(`${at}: summary is empty`)
-    // An `offen` answer may come without a sentence (02.12.2026); the
-    // other two need theirs: what was done, or why not.
-    if (g.status === 'offen') {
-      if (g.reason !== undefined && !isText(g.reason)) say(`${at}: reason is present but empty`)
-    } else if (!isText(g.reason)) say(`${at}: reason is empty`)
-    if (!(SITE_FEEDBACK_STATUSES as readonly string[]).includes(g.status)) {
-      say(`${at}: status "${g.status}" is not one of ${SITE_FEEDBACK_STATUSES.join(', ')}`)
-    }
-    if (g.status === 'umgesetzt' && !isPath(g.where)) {
-      say(`${at}: umgesetzt needs a where that is a plain path on this site (one leading /, no backslash, whitespace or control character)`)
-    }
-    if (g.status !== 'umgesetzt' && g.where !== undefined) {
-      say(`${at}: where is set, but only umgesetzt shows it (status ${g.status})`)
-    }
-    if (!isDay(g.since)) say(`${at}: since "${g.since}" is not a real date YYYY-MM-DD`)
-    else if (g.since > today) say(`${at}: since ${g.since} is later than today (${today})`)
-
-    // An `offen` or `nicht-geplant` answer is set in a round, so it is not
-    // later than the last one; an `umgesetzt` answer may travel with the
-    // commit that does what the concern asked, on any day up to today
-    // (01.12.2026). Since a changed answer replaces the old one, the file
-    // can no longer tell a first answer from a changed one: the status is
-    // what decides.
-    if (g.status !== 'umgesetzt' && lastRound && isDay(lastRound.published) && isDay(g.since) && g.since > lastRound.published) {
-      say(`${at}: its ${g.status} answer (${g.since}) is later than the last round (${lastRound.published}): only an umgesetzt answer may come without a round`)
+    // `where` went to the change on 22.12.2026; a file written before
+    // would still carry it.
+    if ((g as { where?: unknown }).where !== undefined) say(`${at}: where is set, but a concern carries none: the change that answered it says where`)
+    const answeredBy = changeOfGroup.get(g.id)
+    if (answeredBy) {
+      // Answered by a change: the change says what, where and when, and
+      // the concern carries no answer of its own that could contradict it.
+      for (const key of ['status', 'reason', 'since'] as const) {
+        if (g[key] !== undefined) say(`${at}: change ${answeredBy} answers it, so it carries no ${key}: take it out`)
+      }
+    } else {
+      if ((g.status as string | undefined) === 'umgesetzt') {
+        say(`${at}: umgesetzt is not written on a concern: name the concern in the change that did what it asked (site-changes.json)`)
+      } else if (!(SITE_FEEDBACK_SET_STATUSES as readonly (string | undefined)[]).includes(g.status)) {
+        say(`${at}: status "${g.status}" is not one of ${SITE_FEEDBACK_SET_STATUSES.join(', ')}, and no change answers it`)
+      }
+      // An `offen` answer may come without a sentence (02.12.2026); a
+      // `nicht-geplant` one needs its why.
+      if (g.status === 'nicht-geplant') {
+        if (!isText(g.reason)) say(`${at}: reason is empty`)
+      } else if (g.reason !== undefined && !isText(g.reason)) say(`${at}: reason is present but empty`)
+      if (!isDay(g.since)) say(`${at}: since "${g.since}" is not a real date YYYY-MM-DD`)
+      else if (g.since > today) say(`${at}: since ${g.since} is later than today (${today})`)
+      // An `offen` or `nicht-geplant` answer is set in a round, so it is
+      // not later than the last one. `umgesetzt` travels with the change,
+      // on any day up to today (01.12.2026).
+      if (lastRound && isDay(lastRound.published) && isDay(g.since) && g.since > lastRound.published) {
+        say(`${at}: its ${g.status} answer (${g.since}) is later than the last round (${lastRound.published}): only a change may answer a concern without a round`)
+      }
     }
     if (!Array.isArray(g.entries) || !g.entries.length) say(`${at}: gathers no entry`)
     const seen = new Set<string>()

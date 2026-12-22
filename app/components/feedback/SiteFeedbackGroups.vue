@@ -56,12 +56,13 @@ const status = computed<SiteFeedbackStatus>(() => {
   return (blocks.find((b) => b.status === asked) ?? blocks.find((b) => b.groups.length > 0) ?? blocks[0]!).status
 })
 
-/* The tab goes along with a chosen month even where it is the opening one: a link keeps its list when a later round changes which that is. */
+/* The tab goes along with a chosen month even where it is the opening one: a link keeps its list when a later round changes which that is. The list of changes above keeps its own key (22.12.2026). */
 function setQuery(next: { status?: SiteFeedbackStatus; month?: string }) {
-  const query: Record<string, string> = { stand: next.status ?? status.value }
+  const { monat: _month, ...rest } = route.query
+  const query: Record<string, unknown> = { ...rest, stand: next.status ?? status.value }
   const m = next.month ?? month.value
   if (m) query.monat = m
-  navigateTo({ path: route.path, query }, { replace: true })
+  navigateTo({ path: route.path, query: query as typeof route.query }, { replace: true })
 }
 const statusModel = computed<SiteFeedbackStatus>({ get: () => status.value, set: (v) => setQuery({ status: v }) })
 const monthModel = computed<string>({ get: () => month.value, set: (v) => setQuery({ month: v }) })

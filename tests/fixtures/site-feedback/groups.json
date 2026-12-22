@@ -10,10 +10,6 @@
       "id": "abkuerzung-me",
       "title": "Die Abkürzung „ME“ wird nicht erklärt",
       "summary": "Neben der Nummer eines Entwurfs steht „ME“, und die Seite sagt nicht, wofür es steht.",
-      "status": "umgesetzt",
-      "reason": "Die Abkürzung öffnet ihre Erklärung an Ort und Stelle.",
-      "where": "/entwuerfe",
-      "since": "2026-10-31",
       "entries": ["f-2026-08-001", "f-2026-09-002", "f-2026-10-001"]
     },
     {

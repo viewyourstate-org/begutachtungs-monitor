@@ -1849,7 +1849,11 @@ the reasoning in full stands in that component's header comment.
   says what exists, never an open question and never a promise.
   „Umgesetzt" is a record, written once and
   never re-checked, so its sentence is followed, in the same paragraph, by
-  „Umgesetzt auf der Seite „Entwürfe des Bundes“.", the page's name the link. When an
+  „Umgesetzt auf der Seite „Entwürfe des Bundes“.", the page's name the link.
+  Since 22.12.2026 (maintainer) „Umgesetzt" is never written on a concern:
+  a concern is „Umgesetzt" exactly when a change of „Was sich geändert
+  hat" names it, and the card's sentence, page and month are that
+  change's (next entry but one). When an
   answer changes, the new one replaces it and `since` becomes its day;
   neither the page nor the data keeps the old one (the repository's
   history does). Behind the fold the
@@ -1857,8 +1861,8 @@ the reasoning in full stands in that component's header comment.
   the page each was written on and the section it came from („Fehler
   melden") are kept in the data (`page`, `claim`) and not shown.
   An answer may
-  travel with the fix: a commit that does what a concern asked may set
-  „umgesetzt" in that same commit, on any day; „Vorgemerkt" and „Derzeit
+  travel with the fix: the branch that does what a concern asked names it
+  in its change when it ships, on any day; „Vorgemerkt" and „Derzeit
   nicht geplant" are set in a monthly round
   (`.claude/skills/feedback-round`). Above the list one line names the
   month of the last round and nothing else: „Letzte Auswertung: Oktober
@@ -1874,12 +1878,41 @@ the reasoning in full stands in that component's header comment.
   carry its answer. The page opens on the first answer that has a concern.
   On a phone the tabs wrap instead of folding into a select, so standstill
   stays as visible as change.
+- **„Was sich geändert hat": what a reader would notice, one entry per
+  shipped branch at most** (22.12.2026, maintainer;
+  `shared/data/site-changes.json`, `SiteChanges`, skill `ship`). On
+  `/feedback`, right under the form, so whoever writes sees next what
+  becomes of what is written; the concerns follow. The rule for an entry
+  is a reader's: would a citizen, an NGO, or someone in a Ministerium or a
+  Landtag notice it in the UI and want to know it, does it make following
+  a law easier? Better text comparisons, better data and so a fuller
+  account of a law, a new list, filter or page, a reworked view: yes. A
+  bug fix, a refactor under the surface, tooling, tests, docs, a change to
+  wording nobody would miss: no. One exception: a branch that does what a
+  concern asked gets its entry even when it is a fix, for otherwise the
+  concern could never become „Umgesetzt" and the reader who wrote would
+  never see the answer. The entry is not written by hand: the session
+  that ships the branch writes it from the branch's diff and commits, and
+  names it in its report; it goes public only with the deploy, so the
+  maintainer reads it before saying „deploy". It is one or two
+  sentences in the past tense, „Geändert auf der Seite „…“." with the
+  page, the month only, and „Aus dem Feedback" with the titles of the
+  concerns it answered. It names a concern only when it did what the
+  concern asked; a step part of the way names none. „Änderung", never
+  „Verbesserung": a removal or a source that went away is a change too,
+  and the better word would be the monitor's verdict on its own work. Two
+  tabs, „Alle" and „Aus dem Feedback": a row says where it came from, so
+  „Alle" mixes nothing. What is still open stays where it was, under
+  „Vorgemerkt" in the concerns: in a list of changes it would read as a
+  promise.
 - **It is called „Feedback zum Monitor", never „Rückmeldung"**
   (30.11.2026). On the EU pages „Rückmeldung" is what a reader gives the
   Commission; a button with that word beside that list would read as a
   door into lawmaking. The field's label still asks by name („unklar,
   falsch oder fehlt"), for the reason „Feedback" was kept
-  out of the footer's invitation: alone it addresses nobody.
+  out of the footer's invitation: alone it addresses nobody. The form
+  keeps that name; the page `/feedback`, which since 22.12.2026 also lists
+  the changes, is „Feedback und Änderungen", in the footer too.
 - **One fixed button, neutral, with words** (30.11.2026, maintainer;
   `SiteFeedbackButton`). The only element of the site that stays in view.
   Surface, ink and a hairline, never blue: it is a note to the monitor,

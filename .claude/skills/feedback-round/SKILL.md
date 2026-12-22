@@ -17,6 +17,11 @@ writer (`shared/utils/siteFeedbackData.ts` has the shapes and the reasons):
 - `shared/data/site-feedback-groups.json`: the concerns, what became of
   them, and the rounds. Written in this round.
 
+A third file stands on the same page: `shared/data/site-changes.json`,
+what changed on the monitor, written when a branch ships (skill `ship`,
+step 4a). The round writes no change; it only adds a concern to the
+change that answered it (section 3).
+
 The rules behind it: `docs/decisions/legal.md`, „Feedback to the monitor is
 read once and published only as a rewrite" and the entry after it.
 
@@ -106,13 +111,13 @@ Three answers, no fourth (01.12.2026). `geplant` is gone: it was the only
 status that is a promise and the only one without proof. Each answer is a
 fact, and a fact needs proof. Without proof, the weaker answer.
 
-- **`umgesetzt`** (shown as „Umgesetzt") is a record: written once. Only
-  with the place on the site that shows it, looked at in the browser or
-  with `curl`, and the commit that did it. `where` is that path. „Should
-  be fixed by now" is `offen`. `reason` says what was done, as it was on
-  that day: no „jetzt", „inzwischen" or „bald", and no promise. It is not
-  edited afterwards, and the round never checks an `umgesetzt` concern
-  again.
+- **`umgesetzt`** (shown as „Umgesetzt") is never written on a concern
+  (22.12.2026). A concern is `umgesetzt` exactly when a change in
+  `shared/data/site-changes.json` names it in `concerns`; the card shows
+  that change's sentence, page and month. The change is written when its
+  branch ships (skill `ship`, step 4a). „Should be fixed by now" is
+  `offen`. It is a record: not edited afterwards, and the round never
+  checks an `umgesetzt` concern again.
 - **`offen`** (shown as „Vorgemerkt"): read and on the list, nothing
   decided. The honest default. It carries no `reason`; the card is head,
   description and fold. One exception: where the site already offers
@@ -128,16 +133,22 @@ fact, and a fact needs proof. Without proof, the weaker answer.
   e-mail alerts, but the feed and the calendar.
 - `offen` and `nicht-geplant` are the living part of the page. **Go
   through every `offen` concern**: has it been done since the last round?
-  `git log --since=<last round>` and the page itself answer that. A
+  `git log --since=<last round>`, the changes in `site-changes.json` and
+  the page itself answer that. If a change already shipped did what the
+  concern asked, add the concern's id to that change's `concerns` and
+  take `status`, `reason` and `since` out of the concern. If what did it
+  has no change (a fix that shipped without one), the concern stays
+  `offen` and the handover names it: the maintainer decides whether it
+  gets an entry. The round writes no change of its own. A
   `nicht-geplant` one changes only on the maintainer's word in this
   session, never taken from `private/`.
 - **When an answer changes**, the new answer replaces the old one in
   place, and `since` becomes the day it was set. Nothing in the file keeps
   the old one; git does.
-- **An answer may travel with the fix.** A commit that does what a concern
-  asked may set `umgesetzt` in that same commit, on any day of the month,
-  replacing the answer that stood. `offen` and `nicht-geplant` are set in
-  a round. The round catches what was missed.
+- **An answer may travel with the fix.** The branch that does what a
+  concern asked names it in its change when it ships, on any day of the
+  month (skill `ship`, step 4a). `offen` and `nicht-geplant` are set in a
+  round. The round catches what was missed.
 - `reason`, where a concern carries one, states what was done, what was
   decided or what already exists. No thanks, no praise, no blame, and no
   promise.
@@ -163,10 +174,11 @@ fact, and a fact needs proof. Without proof, the weaker answer.
   touched afterwards.
 - `pnpm vitest run tests/siteFeedbackRounds.test.ts`: it holds the real
   files against the rules (every entry in at most one concern, every
-  `umgesetzt` and `nicht-geplant` answer with its reason, an `offen` one's
-  sentence not empty where it has one, an `offen` or `nicht-geplant`
-  answer not after the last round, an `umgesetzt` one on any day up to
-  today, no date after today).
+  concern in at most one change, a concern a change answers with no
+  answer of its own, every `nicht-geplant` answer with its reason, an
+  `offen` one's sentence not empty where it has one, an `offen` or
+  `nicht-geplant` answer not after the last round, a change on any day up
+  to today, no date after today).
 - Look at `/feedback` on a preview server (skill `ui-handoff`).
 
 ## 5. Hand over, then ship

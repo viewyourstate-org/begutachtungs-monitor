@@ -64,6 +64,27 @@ export const SITE_FEEDBACK_STATUS_DE: Readonly<Record<SiteFeedbackStatus, string
 export const SITE_FEEDBACK_DONE_ON_DE = 'Umgesetzt auf der Seite'
 
 /**
+ * „Was sich geändert hat" (22.12.2026, the maintainer): the changes to the
+ * monitor, newest first, above the concerns. „Änderung", never
+ * „Verbesserung": a fix or a removal is a change too, and the better word
+ * would be the monitor praising itself. „Geändert auf der Seite …" says in
+ * the past where, as „Umgesetzt auf der Seite …" does at a concern: a
+ * record, never re-checked. Two tabs, „Alle" and „Aus dem Feedback": both
+ * hold changes, and a row says itself where it came from, so unlike the
+ * concerns' tabs an „Alle" mixes nothing.
+ */
+export const SITE_CHANGES_DE = {
+  heading: 'Was sich geändert hat',
+  doneOn: 'Geändert auf der Seite',
+  fromFeedback: 'Aus dem Feedback',
+  tabs: 'Welche Änderungen',
+  all: 'Alle',
+  none: 'Noch ist keine Änderung eingetragen.',
+  emptyFromFeedback: 'Noch keine Änderung aus dem Feedback',
+  shown: (n: number) => `${formatNumberDe(n)} ${n === 1 ? 'Änderung' : 'Änderungen'}`,
+} as const
+
+/**
  * The list's controls (01.12.2026): the tabs' axis, the month select and
  * the notice of a tab with nothing to show. The month is the card's, the
  * one its answer was given in.

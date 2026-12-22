@@ -25,7 +25,6 @@ import {
   type SiteFeedbackRequest,
 } from '#shared/utils/siteFeedback'
 import { formatNumberDe } from '#shared/utils/format'
-import { PAGE_NAME_DE } from '#shared/utils/pageNames'
 
 /** The page the button leads to without JavaScript, and that lists what came in. */
 export const SITE_FEEDBACK_PATH = '/feedback'
@@ -35,8 +34,11 @@ export const SITE_FEEDBACK_PATH = '/feedback'
  * the link's words, `…After`; the address is configuration (`useContact`).
  */
 export const SITE_FEEDBACK_DE = {
-  /** The button's name, and the dialog's heading. */
-  name: PAGE_NAME_DE['/feedback'],
+  /**
+   * The button's name, and the dialog's heading: the form's name, which
+   * the page carried too until it began to list the changes (22.12.2026).
+   */
+  name: 'Feedback zum Monitor',
   /** What the button shows below `sm`; contained in its name (WCAG 2.5.3). */
   short: 'Feedback',
   close: 'Schließen',

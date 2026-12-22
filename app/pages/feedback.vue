@@ -1,7 +1,10 @@
 <script setup lang="ts">
 /**
- * „Feedback zum Monitor" (30.11.2026): what readers write to the monitor,
- * as rewrites and never the originals, and what became of it. The form
+ * „Feedback und Änderungen" (30.11.2026; „Feedback zum Monitor" until
+ * 22.12.2026): what readers write to the monitor, as rewrites and never
+ * the originals, and what became of it, and since 22.12.2026 what changed
+ * on the monitor (`SiteChanges`), right under the form: whoever writes
+ * sees next what happens to what is written. The form
  * (`SiteFeedbackPanel`) stands here too, for a reader who comes by link
  * rather than through the button on every page.
  *
@@ -15,7 +18,7 @@
  * page links there: on this site each fact stands on one page. Nobody is
  * named.
  *
- * THE DATA. Two files in the public repository
+ * THE DATA. Three files in the public repository
  * (`shared/utils/siteFeedbackData.ts`), read at build time like
  * `/genauigkeit`'s record; `siteFeedbackView` makes the section of them,
  * and `tests/siteFeedbackRounds.test.ts` checks every round before it
@@ -32,12 +35,13 @@
  */
 import entriesData from '#shared/data/site-feedback-entries.json'
 import groupsData from '#shared/data/site-feedback-groups.json'
-import type { SiteFeedbackEntriesFile, SiteFeedbackGroupsFile } from '#shared/utils/siteFeedbackData'
+import changesData from '#shared/data/site-changes.json'
+import type { SiteChangesFile, SiteFeedbackEntriesFile, SiteFeedbackGroupsFile } from '#shared/utils/siteFeedbackData'
 import { siteFeedbackView } from '#shared/utils/siteFeedbackRounds'
 import { isSiteFeedbackOn } from '#shared/utils/siteFeedback'
 import { todayIso } from '#shared/utils/format'
 import { PAGE_NAME_DE } from '#shared/utils/pageNames'
-import { siteFeedbackStateDe } from '~/utils/siteFeedbackPage'
+import { SITE_CHANGES_DE, siteFeedbackStateDe } from '~/utils/siteFeedbackPage'
 
 if (!isSiteFeedbackOn(useRuntimeConfig().public.siteFeedback)) {
   throw createError({ statusCode: 404, statusMessage: 'Seite nicht gefunden', fatal: true })
@@ -46,7 +50,7 @@ if (!isSiteFeedbackOn(useRuntimeConfig().public.siteFeedback)) {
 usePageSeo({
   title: PAGE_NAME_DE['/feedback'],
   description:
-    'Was dem Begutachtungs-Monitor geschrieben wird, in eigenen Worten neu gefasst, und was daraus geworden ist: was umgesetzt wird, was nicht, und warum.',
+    'Was sich am Begutachtungs-Monitor geändert hat, was ihm geschrieben wird, in eigenen Worten neu gefasst, und was daraus geworden ist: was umgesetzt wird, was nicht, und warum.',
 })
 
 const contact = useContact()
@@ -57,8 +61,9 @@ const contact = useContact()
    these very files (01.12.2026). */
 const ENTRIES = entriesData as SiteFeedbackEntriesFile
 const GROUPS = groupsData as SiteFeedbackGroupsFile
+const CHANGES = changesData as SiteChangesFile
 const today = useState('site-feedback-today', () => todayIso())
-const view = siteFeedbackView(ENTRIES, GROUPS, today.value)
+const view = siteFeedbackView(ENTRIES, GROUPS, CHANGES, today.value)
 </script>
 
 <template>
@@ -67,9 +72,9 @@ const view = siteFeedbackView(ENTRIES, GROUPS, today.value)
       {{ PAGE_NAME_DE['/feedback'] }}
     </h1>
     <p class="mt-3 leading-relaxed text-ink-secondary">
-      Hier steht, was dem Monitor geschrieben wird, in eigenen Worten neu
-      gefasst, und was daraus geworden ist: was umgesetzt wird, was nicht,
-      und warum.
+      Hier steht, was sich am Monitor geändert hat, was ihm geschrieben
+      wird, in eigenen Worten neu gefasst, und was daraus geworden ist: was
+      umgesetzt wird, was nicht, und warum.
     </p>
 
     <ProseSection id="schreiben" heading="Feedback schreiben" first>
@@ -87,6 +92,12 @@ const view = siteFeedbackView(ENTRIES, GROUPS, today.value)
           </p>
         </template>
       </ClientOnly>
+    </ProseSection>
+
+    <ProseSection id="aenderungen" :heading="SITE_CHANGES_DE.heading">
+      <!-- Empty, one sentence, a direct child so `prose-flow` spaces it. -->
+      <p v-if="!view.changes.length">{{ SITE_CHANGES_DE.none }}</p>
+      <SiteChanges v-else :changes="view.changes" />
     </ProseSection>
 
     <ProseSection id="anliegen" heading="Was eingegangen ist und was daraus wurde">
