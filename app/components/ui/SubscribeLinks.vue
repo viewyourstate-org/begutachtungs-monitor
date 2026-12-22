@@ -17,8 +17,10 @@
  *   gefilterte Liste abonnieren", else the source's own feed, „Entwürfe des
  *   Bundes abonnieren". A third, quiet line „Weitere Kalender und Feeds"
  *   leads to `/abonnieren`: it belongs to neither kind.
- *   Each link follows what the list shows, so a reader never chooses
- *   between two feeds of nearly the same rows.
+ *   The feed's link follows what the list shows, so a reader never
+ *   chooses between two feeds of nearly the same rows; the calendar's
+ *   follows the source or the chosen ministry and opens with „Alle"
+ *   where the list is narrower (`feedFiltersBeyondCalendar`).
  * - no `source` (the home page, `/laender/alle`): one link to `/abonnieren`.
  *   Several sources times three links do not fit a line, and the page says
  *   what a reader who has never subscribed to anything needs to know.

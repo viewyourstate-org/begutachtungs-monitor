@@ -368,7 +368,10 @@ filters and spans, the homepage and the site search. What an entry holds, and th
   does, and a plain „Fristen abonnieren" over „Diese gefilterte Liste
   abonnieren" would read as a filtered calendar (maintainer, 22.12.2026;
   asked whether both lines should simply read „Fristen abonnieren" and
-  „Gefilterte Liste abonnieren"). The feed's line is
+  „Gefilterte Liste abonnieren"). Not for a ministry alone: its calendar
+  holds the drafts its feed does, so the line stays „Fristen dieses
+  Ministeriums abonnieren"; with a second kind beside „Ministerien" or any
+  other filter it says „Alle" again (`feedFiltersBeyondCalendar`). The feed's line is
   built the same way, a label and one link „RSS-Feed" (maintainer,
   22.12.2026), and follows the list: „Diese gefilterte Liste abonnieren"
   with filters set (`/feed.xml?liste=`, `listFeedOfferOf`; not „Auswahl",

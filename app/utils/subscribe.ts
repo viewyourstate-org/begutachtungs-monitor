@@ -5,9 +5,10 @@
  * `/abonnieren` and the line a list carries (`SubscribeLinks`).
  *
  * One page holds every subscription and says what each link does; a list
- * whose source is one carries two lines, its calendar and its feed, each
- * following what the list shows (22.12.2026), and a link to the page, and a page that shows several sources (the home
- * page, `/laender/alle`) carries the link alone. Until 11.12.2026 every
+ * whose source is one carries two lines, its calendar and its feed
+ * (22.12.2026), and a link to the page; a page that shows several sources
+ * (the home page, `/laender/alle`) carries the link, and `/laender/alle`
+ * its list's feed line under it. Until 11.12.2026 every
  * page carried a fold with all eleven sources, 33 links behind one line
  * that read as „Weiterlesen".
  */

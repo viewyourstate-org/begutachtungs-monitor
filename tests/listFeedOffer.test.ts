@@ -125,6 +125,7 @@ describe('listFeedUrlOf', () => {
 describe('feedFiltersBeyondCalendar', () => {
   const listOffer = (query: Record<string, string>, sources: Parameters<typeof listFeedOfferOf>[1] = BUND) =>
     listFeedOfferOf(listFiltersOfQuery(query, sources), sources, TODAY)
+  const listOfferOf = (query: Record<string, string | string[]>) => listFeedOfferOf(listFiltersOfQuery(query, BUND), BUND, TODAY)
 
   it('is false without a filter, and on every Land\'s whole list', () => {
     expect(feedFiltersBeyondCalendar(listOffer({}))).toBe(false)
@@ -140,5 +141,8 @@ describe('feedFiltersBeyondCalendar', () => {
   it('is false for a ministry alone, whose calendar holds the same drafts, and true with a filter beside it', () => {
     expect(feedFiltersBeyondCalendar(listOffer({ ministry: 'BMJ' }), 'BMJ')).toBe(false)
     expect(feedFiltersBeyondCalendar(listOffer({ ministry: 'BMJ', thema: 'Bildung' }), 'BMJ')).toBe(true)
+    // A second kind beside „Ministerien" brings rows the ministry's calendar does not hold.
+    expect(feedFiltersBeyondCalendar(listOfferOf({ ministry: 'BMJ', wer: ['ministerien', 'klubs'] }), 'BMJ')).toBe(true)
+    expect(feedFiltersBeyondCalendar(listOfferOf({ ministry: 'BMJ', wer: ['ministerien', 'ausschuesse'] }), 'BMJ')).toBe(true)
   })
 })

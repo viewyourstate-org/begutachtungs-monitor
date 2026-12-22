@@ -4,7 +4,7 @@
  * that there is none, or nothing.
  *
  * - No filter set: nothing. The feed's line in the page's head carries
- *   the source's own feed there („RSS-Feed des Bundes abonnieren",
+ *   the source's own feed there („Entwürfe des Bundes abonnieren",
  *   `SubscribeLinks`), which its subscribers have; one feed link a line.
  * - Filters set, the span running to today: one link with the filters
  *   (`listFeedQuery`, the query the route reads back).
@@ -71,8 +71,19 @@ export function listFeedOfferOf(
   return query[LIST_FEED_PARAM] === 'laender' ? { kind: 'link', query, whole: true } : { kind: 'none' }
 }
 
-/** The feed's keys a ministry's calendar follows too (`/kalender.ics?ressort=`): its drafts are the ministry's. */
-const MINISTRY_CALENDAR_KEYS = new Set(['wer', 'ministry'])
+/**
+ * Whether a feed key is one a ministry's calendar follows too
+ * (`/kalender.ics?ressort=`): the ministry itself, and „Eingebracht von"
+ * while it holds „Ministerien" alone, the kind `ministry=` implies. A
+ * second kind beside it (`wer=ministerien&wer=klubs`) brings rows the
+ * ministry's calendar does not hold.
+ */
+function ministryCalendarFollows(key: string, value: string | string[] | undefined): boolean {
+  if (key === 'ministry') return true
+  if (key !== 'wer') return false
+  const kinds = Array.isArray(value) ? value : [value]
+  return kinds.length === 1 && kinds[0] === 'ministerien'
+}
 
 /**
  * Whether the list carries a filter its calendar does not follow, so the
@@ -83,7 +94,7 @@ const MINISTRY_CALENDAR_KEYS = new Set(['wer', 'ministry'])
 export function feedFiltersBeyondCalendar(offer: ListFeedOffer, ministry?: string): boolean {
   if (offer.kind === 'closed') return true
   if (offer.kind === 'none' || offer.whole) return false
-  return Object.keys(offer.query).some((key) => key !== LIST_FEED_PARAM && !(ministry && MINISTRY_CALENDAR_KEYS.has(key)))
+  return Object.entries(offer.query).some(([key, value]) => key !== LIST_FEED_PARAM && !(ministry && ministryCalendarFollows(key, value)))
 }
 
 /**
