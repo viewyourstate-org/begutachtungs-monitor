@@ -335,9 +335,14 @@ filters and spans, the homepage and the site search. What an entry holds, and th
   The ministries are those that sent a draft within the last twelve months
   (`shared/utils/subscribeMinistries.ts`): the period's list still names
   the ministries of the government before, whose feeds stay empty, and no
-  list of current ministries is kept. A ministry has a calendar and a feed
-  (`?ressort=` on both, one rule in `server/utils/ressortScope.ts`); the
-  Bund's list, a ministry chosen, carries them in a second line.
+  list of current ministries is kept. A ministry has a calendar
+  (`?ressort=`, one rule in `server/utils/ressortScope.ts`) and a feed,
+  which since 22.12.2026 is the Bund's list filtered to it
+  (`ministryFeedPathOf`; maintainer: one ministry, one feed, exactly the
+  list). The Bund's list, a ministry chosen, carries the calendar in a
+  second line and the feed as the selection's link, so it shows one RSS
+  link, not two. `/feed.xml?ressort=` answers as before for those
+  subscribed to it; no page offers it any more.
   Parliament's open items have two feeds, by what an item is, never by
   where it stands (`?quelle=parlament&art=regierungsvorlagen|antraege`,
   `VORLAGEN_FEED_PARTS`): split by `/bund`'s tabs, a Vorlage the plenary

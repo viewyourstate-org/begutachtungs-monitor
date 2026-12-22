@@ -81,6 +81,6 @@ describe('feedListeOf', () => {
 describe('listFeedUrlOf', () => {
   it('repeats a parameter with several values and encodes each', () => {
     expect(listFeedUrlOf({ liste: 'bund', thema: ['Bildung', 'Arbeit & Soziales'], status: 'open' }))
-      .toBe('/feed.xml?liste=bund&thema=Bildung&thema=Arbeit%20%26%20Soziales&status=open')
+      .toBe('/feed.xml?liste=bund&thema=Bildung&thema=Arbeit+%26+Soziales&status=open')
   })
 })

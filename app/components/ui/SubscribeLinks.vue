@@ -15,9 +15,12 @@
  * Before, one fold with all eleven sources stood on every page: its
  * summary read as „Weiterlesen", black, and opened onto 33 links.
  *
- * `ministry` adds that Ministerium's own calendar and feed in a second line
- * under the Bund's: the filter is the moment somebody decides „dieses
- * Ministerium verfolge ich".
+ * `ministry` adds that Ministerium's own calendar in a second line under
+ * the Bund's: the filter is the moment somebody decides „dieses
+ * Ministerium verfolge ich". Its feed is the selection's link below
+ * (22.12.2026, maintainer: one ministry, one feed, exactly the list); the
+ * line carried `/feed.xml?ressort=` until then, which still answers for
+ * those subscribed to it and is offered nowhere.
  *
  * `feed` adds the list's own feed as it stands (22.12.2026,
  * `listFeedOfferOf`): with filters set, a last line with one link that
@@ -40,7 +43,7 @@ const props = defineProps<{
 
 const { siteUrl } = useRuntimeConfig().public
 const urls = computed(() => (props.source ? feedUrlsOf(siteUrl, props.source) : null))
-/* The chosen ministry's own calendar and feed (11.12.2026; before, its feed alone). */
+/* The chosen ministry's own calendar (11.12.2026; its feed is the selection's since 22.12.2026). */
 const ministryUrls = computed(() => (props.source === 'bund' && props.ministry ? feedUrlsOf(siteUrl, 'bund', props.ministry) : null))
 const selectionFeedUrl = computed(() => (props.feed?.kind === 'link' ? listFeedUrlOf(props.feed.query) : null))
 </script>
@@ -80,14 +83,14 @@ const selectionFeedUrl = computed(() => (props.feed?.kind === 'link' ? listFeedU
           class="inline-flex min-h-target items-center link-quiet"
         >{{ SUBSCRIBE_DE.more }} →</NuxtLink>
       </p>
-      <!-- Its own line under the Bund's, with the same three links: the
+      <!-- Its own line under the Bund's, with the calendar's two links: the
          filter is the moment somebody decides „dieses Ministerium verfolge
-         ich", and one more link at the line's end did not say which. -->
+         ich", and one more link at the line's end did not say which. No
+         RSS here: the selection's link below is the ministry's feed. -->
       <p v-if="ministryUrls" class="flex flex-wrap items-center gap-x-4 text-sm">
         <span class="inline-flex min-h-target items-center pl-6 font-medium text-ink">{{ SUBSCRIBE_DE.ministryLine }}:</span>
         <a :href="ministryUrls.webcalUrl" class="inline-flex min-h-target items-center link-inline">{{ SUBSCRIBE_DE.apple }}</a>
         <ExternalLink :href="ministryUrls.googleCalUrl" class="inline-flex min-h-target items-center link-inline">{{ SUBSCRIBE_DE.google }}</ExternalLink>
-        <ExternalLink :href="ministryUrls.feedUrl" class="inline-flex min-h-target items-center link-inline">{{ SUBSCRIBE_DE.rss }}</ExternalLink>
       </p>
     </template>
     <!-- Blue and standalone: subscribing is something to do (`docs/decisions/ui.md`, two hues). -->

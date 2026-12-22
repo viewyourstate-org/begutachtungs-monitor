@@ -16,8 +16,10 @@
  * The ministries are the ones that sent a draft within the last twelve
  * months (`subscribeMinistries`): the period's list still names ministries
  * of the government before, whose feeds stay empty. Each has a calendar
- * and a feed (`?ressort=`, 11.12.2026; the calendar learned the scope the
- * feed had). The list comes late (`useLateFetch`, 11.12.2026): the server
+ * (`?ressort=`, 11.12.2026) and a feed, which since 22.12.2026 is the
+ * Bund's list filtered to the ministry (`ministryFeedPathOf`; maintainer:
+ * one ministry, one feed, exactly the list). `/feed.xml?ressort=` still
+ * answers for those subscribed to it, and no page offers it. The list comes late (`useLateFetch`, 11.12.2026): the server
  * waits two seconds at most for it, and meanwhile the group says it is on
  * its way. Should it not load, the group says so and where the
  * subscriptions still are, and the rest of the page
@@ -102,7 +104,10 @@ const MINISTRY_GAP = gapDe(
         Ministerien
       </h2>
       <p class="mt-1 text-sm text-ink-secondary">
-        Nur die Entwürfe eines Ministeriums. Genannt sind die Ministerien, die
+        Nur die Entwürfe eines Ministeriums. Der Kalender trägt die Fristen
+        seiner Begutachtungen ein; der RSS-Feed bringt alles, was die Liste
+        der Entwürfe des Bundes zeigt, wenn dort dieses Ministerium gewählt
+        ist. Genannt sind die Ministerien, die
         in den letzten zwölf Monaten einen Entwurf in Begutachtung geschickt
         haben; die Abos jedes anderen gibt es über den Filter „Ministerien“
         auf der
