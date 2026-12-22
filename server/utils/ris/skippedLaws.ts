@@ -53,6 +53,7 @@ import { budgetExemptReason } from '../../../shared/utils/budgetExempt'
 import { GP_STARTS, gpEndedOn, periodAgainstSource } from '../../../shared/utils/gp'
 import { findPrecedingDraft } from '../parliament/precedingDraft'
 import type { BgblRecord } from './bgblJoin'
+import { committeeMotionsOfRecord } from './bgblVorlage'
 
 /**
  * The first day the authentic Bundesgesetzblatt in RIS (`BgblAuth`) holds.
@@ -340,7 +341,7 @@ function consultedVia(r: BgblRecord, gp: string, idx: ConsultedIndex): 'vorlage'
   if (r.initiativantraege.length && key && idx.antragBgbl.has(key)) return 'antrag'
   // The committee's own motion that carries a draft's text (04.12.2026,
   // 129/ME XXVIII → 684 d.B.): only for a law RIS keys by the report alone.
-  if (!r.regierungsvorlagen.length && !r.initiativantraege.length && r.ausschussberichte?.some((inr) => idx.ausschussOfPeriod.has(inr))) return 'ausschussantrag'
+  if (committeeMotionsOfRecord(r).some((inr) => idx.ausschussOfPeriod.has(inr))) return 'ausschussantrag'
   return null
 }
 
@@ -633,11 +634,11 @@ export function lawRowsOf(
     if (c.kind === 'exempt') other(record, c, 'exempt')
     if (c.kind === 'unknown' && c.reason !== 'unchecked') other(record, c, 'unknown')
     if (c.kind !== 'none' && c.kind !== 'committee') continue
-    const committeeOnly = !record.regierungsvorlagen.length && !record.initiativantraege.length && Boolean(record.ausschussberichte?.length)
+    const committeeOnly = committeeMotionsOfRecord(record).length > 0
     /* A law whose motion's Gesetzestext cannot be read for good says
      * nothing either, for good. */
     const motionUnreadable = record.initiativantraege.some((inr) => routes.unreadable.motions.initiativantrag.has(inr)) ||
-      (committeeOnly && (record.ausschussberichte ?? []).some((inr) => routes.unreadable.motions.ausschussantrag.has(inr)))
+      committeeMotionsOfRecord(record).some((inr) => routes.unreadable.motions.ausschussantrag.has(inr))
     if (motionUnreadable) {
       other(record, c, 'unknown')
       continue

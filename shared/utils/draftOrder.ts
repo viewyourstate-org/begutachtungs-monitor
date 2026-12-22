@@ -266,7 +266,7 @@ export function vorlageRow(vorlage: OpenVorlage): DraftListRow {
  * when the second answer arrives. A committee's motion under its own prefix
  * (22.12.2026): „745 d.B." and „745/A" are different items.
  */
-export function antragRowKey(item: { gp: string; inr: number; kind?: AntragKind }): string {
+export function antragRowKey(item: { gp: string; inr: number; kind: AntragKind }): string {
   return `${item.kind === 'ausschussantrag' ? 'ausschussantrag' : 'antrag'}-${item.gp}-${item.inr}`
 }
 

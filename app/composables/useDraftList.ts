@@ -61,7 +61,6 @@ import {
   ANTRAG_KINDS,
   antragOhneRowsOf,
   antragRowsOf,
-  antragJoinKey,
   antragStandsIn,
   antragDraftsKnownOf,
   antragOhneGapDe,
@@ -1039,13 +1038,10 @@ export function useDraftList(filters: DraftFilters, sources: {
     const of = (kind: AntragKind) => (antragRowsOf(v, kind) ? 'all' as const : antragOhneRowsOf(v, kind) ? 'ohne' as const : null)
     return { initiativantrag: of('initiativantrag'), ausschussantrag: of('ausschussantrag') }
   })
-  /* The kinds the view holds, for the count line's words while they load or fail. */
-  const antraegeKinds = computed(() => {
-    const k = antragRowsKind.value
-    return k.initiativantrag && k.ausschussantrag ? 'beide' as const : k.ausschussantrag ? 'ausschuss' as const : 'initiativ' as const
-  })
+  /* The kinds the view holds: the count line's words while they load or fail, and the notes' kinds. */
+  const antraegeKinds = computed(() => ANTRAG_KINDS.filter((kind) => antragRowsKind.value[kind] !== null))
   /* Not under a Ministerium alone: it implies „Ministerien", and the Anträge stand only where „Klubs" or „Ausschüsse" is ticked too (`antragRowsOf`). */
-  const antraegeInView = computed(() => antraegeWanted.value && ANTRAG_KINDS.some((kind) => antragRowsKind.value[kind] !== null) && !eu.value && kindStands('antrag'))
+  const antraegeInView = computed(() => antraegeWanted.value && antraegeKinds.value.length > 0 && !eu.value && kindStands('antrag'))
   /* The second round's items, where they are the period's: the committee's motions there are its rows (`antraegeAtStations`). */
   const secondRoundOfPeriod = (gp: string) => (secondRound.value?.gp === gp ? secondRound.value.items : [])
   /* The Anträge of the period, as an answer for the view's period: what the join reads. */
@@ -1087,7 +1083,7 @@ export function useDraftList(filters: DraftFilters, sources: {
   }))
   /* The Antrag rows stand for their laws: their answer is there and the view holds them. */
   const antragRowsStand = computed(() => antraegeInView.value && antraegeOfPeriod.value !== null)
-  const lawOfAntrag = (a: AntragRow) => antragJoin.value.lawOf.get(antragJoinKey(a)) ?? null
+  const lawOfAntrag = (a: AntragRow) => antragJoin.value.lawOf.get(antragRowKey(a)) ?? null
   /* For a given station set and the Ministerialentwürfe standing beside them
    * there (`me`), whose rows may already name an Antrag (16.11.2026, `rowsAt`).
    * `me` is the set BEFORE the topic cuts it (15.12.2026): an Antrag a draft
@@ -1141,7 +1137,7 @@ export function useDraftList(filters: DraftFilters, sources: {
   const meMoversUnread = computed(() => underTopic((kindStands('me') ? searched.value.me ?? [] : [])
     .filter((d) => antragRouteCitation(d) !== null && !d.chain?.motionClubs?.length)
     .filter((d) => viewAdmitsMinisterialentwurf(appliedView.value, d) && inSpan(meRow(d))), !topicsMissing.value)
-    .map(() => ({ moverClubs: null })))
+    .map(() => ({ kind: 'initiativantrag' as const, moverClubs: null })))
   const antragNotes = computed(() => {
     const anträge = antraegeInView.value ? underThema(antragItemsUnmovedAt(stations.value, meNamingAntraege.value)) : []
     const unread = bund.value && standing.value.movers && appliedView.value.weg.includes('klubs') ? antragMoversGapDe([...anträge, ...meMoversUnread.value]) : null
@@ -1159,7 +1155,12 @@ export function useDraftList(filters: DraftFilters, sources: {
     const afterMoving = antraegeInView.value && appliedAfterMoving.value && period
       ? afterMovingGapNotes({ gp: period.gp, afterMovingMeasured: period.afterMovingMeasured, items: anträge.filter((a) => moverAdmitsAntrag(appliedMovers.value, a)) })
       : []
-    return [...(antraegeInView.value ? antragGapNotes(antraegeData.value) : []), ...(ohne ? [ohne] : []), ...(unread ? [unread] : []), ...afterMoving]
+    /* Of the kinds the view holds, over the rows it can hold (`antragGapNotes`). */
+    const data = antraegeData.value
+    const gaps = antraegeInView.value && data
+      ? antragGapNotes({ ...data, items: antraegeAtStations(data.items, [], 'all', meNamingAntraege.value, secondRoundOfPeriod(data.gp)) }, antraegeKinds.value)
+      : []
+    return [...gaps, ...(ohne ? [ohne] : []), ...(unread ? [unread] : []), ...afterMoving]
   })
 
   /* The treaties (in the default list and under „Staatsverträge"), under the other controls as far as

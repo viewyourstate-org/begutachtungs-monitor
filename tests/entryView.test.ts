@@ -548,8 +548,8 @@ describe('Zone 2 — Kennung', () => {
 
     // An Antrag and a treaty only once promulgated; a law row always (it is one).
     const bgbl = { number: 'BGBl. I Nr. 14/2026', date: '2026-03-31' }
-    expect(matchesQuery(antragHaystack({ title: 'ASVG', citation: '667/A', state: 'promulgated', bgbl }), '14/2026')).toBe(true)
-    expect(matchesQuery(antragHaystack({ title: 'ASVG', citation: '667/A', state: 'decided', bgbl }), '14/2026')).toBe(false)
+    expect(matchesQuery(antragHaystack({ kind: 'initiativantrag', title: 'ASVG', citation: '667/A', state: 'promulgated', bgbl }), '14/2026')).toBe(true)
+    expect(matchesQuery(antragHaystack({ kind: 'initiativantrag', title: 'ASVG', citation: '667/A', state: 'decided', bgbl }), '14/2026')).toBe(false)
     expect(matchesQuery(treatyHaystack({ title: 'Abkommen', citation: '300 d.B.', state: 'promulgated', bgbl: { ...bgbl, number: 'BGBl. III Nr. 9/2026' } }), 'bgbl. iii nr. 9/2026')).toBe(true)
     expect(matchesQuery(treatyHaystack({ title: 'Abkommen', citation: '300 d.B.', state: 'promulgated', bgbl: null }), '9/2026')).toBe(false)
     expect(matchesQuery(federalLawHaystack(law({ bgblNumber: 'BGBl. I Nr. 22/2026' })), 'BGBl. I Nr. 22/2026')).toBe(true)

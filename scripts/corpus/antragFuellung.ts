@@ -19,9 +19,9 @@
  * committee's („Ausschussantrag", the station `rv` of their record), so
  * the steps are the Nationalrat's and the Bundesgesetzblatt's, never a
  * committee's. Their law is the Kundmachung that names them as the
- * Ausschussbericht (`pickBgblIForCommitteeMotion`). With `--write` they go
- * into the period's `ausschussantraege`, dated by `ausschussMeasured`; the
- * Initiativanträge' entries and day stay as they are.
+ * Ausschussbericht (`pickBgblIForItem`, `committeeMotion`). With `--write` they go
+ * into the period's run `ausschussantrag`, with its own day; the
+ * Initiativanträge' run (`initiativantrag`) stays as it is, and the reverse.
  *
  * `--write` puts the period's decided and promulgated Anträge into
  * `shared/data/antrag-nach-einbringung.json`, the file the list's rows read
@@ -87,7 +87,7 @@ import { carriesDraft } from '../../shared/utils/motionPath'
 import { ANTRAG_PATHS } from '../../shared/utils/antragPathTable'
 import { classifyAntrag, readAntragDetail } from '../../server/utils/parliament/antraege'
 import { foreignDoktype, mapAntragRow, mapItemRow, type AntragListRow } from '../../server/utils/parliament/list101'
-import { pickBgblIForCommitteeMotion, pickBgblIForItem } from '../../server/utils/ris/bgblVorlage'
+import { pickBgblIForItem } from '../../server/utils/ris/bgblVorlage'
 import { yearsOfPeriod } from '../../server/utils/ris/skippedLaws'
 import { parseLawUnits } from '../../server/utils/lawtext/lawUnits'
 import { PARLIAMENT, getJson, scriptUserAgent } from '../lib/http'
@@ -352,7 +352,7 @@ async function measure(list: AntragListRow): Promise<Row> {
     row.movedNote = `Datensatz nicht gelesen: ${String((err as Error)?.message ?? err).slice(0, 120)}`
     return row
   }
-  const bgbl = committee ? pickBgblIForCommitteeMotion(records, gp, list.inr) : pickBgblIForItem(records, gp, { ityp: 'A', inr: list.inr })
+  const bgbl = pickBgblIForItem(records, gp, { ityp: ITYP, inr: list.inr, committeeMotion: committee })
   row.state = classifyAntrag(list, { running, promulgated: bgbl !== null, reading: readAntragDetail(content) })
 
   // The text as moved, as the service reads it.
@@ -381,10 +381,11 @@ async function measure(list: AntragListRow): Promise<Row> {
   )
   // RIS names a Kundmachung while the item's record links no text of it
   // (22.12.2026: 368 and 441 d.B. XXVII, 676 d.B. XXVI): „no later text"
-  // would be false of a promulgated motion, so it is written as a gap and
-  // counted under „Nicht im Monitor", never dropped in silence.
+  // would be false of a promulgated motion, so it is written as a gap,
+  // never dropped in silence. „Nicht lesbar": a record that links no
+  // document proves no absence (`ui.md`, the four lead words).
   if (row.fact?.kind === 'noLaterText' && row.state === 'promulgated') {
-    row.fact = { kind: 'gap', reason: gapDe('outOfScope', 'der Text der Kundmachung: Das Parlament verknüpft ihn bei diesem Antrag nicht.') }
+    row.fact = { kind: 'gap', reason: gapDe('unreadable', 'der Text der Kundmachung; der Datensatz des Parlaments verknüpft ihn bei diesem Antrag nicht.') }
   }
   const f = row.fact
   if (f?.kind === 'compared') {
@@ -604,22 +605,12 @@ if (write) {
   // whether it was decided is not known, so it is named among the failed
   // rather than left out in silence.
   const failed = [...decided.filter((r) => r.fact === null), ...rows.filter((r) => r.state === 'unread')]
-  const antraege: Record<string, AfterMoving> = {}
-  for (const r of decided) if (r.fact) antraege[String(r.inr)] = r.fact
-  if (committee) {
-    // The committee's motions beside the period's Initiativanträge, which keep their entries and their day.
-    const period = all[gp]
-    if (!period) {
-      console.error(`GP ${gp} hält noch keine Initiativanträge: zuerst ohne --ausschuss schreiben.`)
-      process.exit(1)
-    }
-    all[gp] = { ...period, ausschussMeasured: today, ausschussantraege: antraege }
-  } else {
-    // A run of the Initiativanträge keeps the committee's motions and their day.
-    all[gp] = { ...all[gp], measured: today, antraege }
-  }
+  const entries: Record<string, AfterMoving> = {}
+  for (const r of decided) if (r.fact) entries[String(r.inr)] = r.fact
+  // This kind's run of the period; the other kind keeps its entries and its day.
+  all[gp] = { ...all[gp], [committee ? 'ausschussantrag' : 'initiativantrag']: { measured: today, entries } }
   const ordered = Object.fromEntries(Object.keys(all).sort((a, b) => a.localeCompare(b)).map((k) => [k, all[k]]))
   await writeFile(file, JSON.stringify(ordered, null, 1) + '\n')
   if (!AFTER_MOVING_PERIODS.includes(gp)) console.error(`GP ${gp} fehlt in AFTER_MOVING_PERIODS (shared/utils/antragAfterMoving.ts): dort eintragen, sonst nennt die Methode sie nicht.`)
-  console.error(`${file}: GP ${gp}, ${Object.keys(antraege).length} ${committee ? 'Ausschussanträge' : 'Anträge'} geschrieben${failed.length ? `; nicht geschrieben, weil eine Quelle nicht antwortete: ${failed.map((r) => r.citation).join(', ')} — noch einmal laufen lassen` : ''}`)
+  console.error(`${file}: GP ${gp}, ${Object.keys(entries).length} ${committee ? 'Ausschussanträge' : 'Anträge'} geschrieben${failed.length ? `; nicht geschrieben, weil eine Quelle nicht antwortete: ${failed.map((r) => r.citation).join(', ')} — noch einmal laufen lassen` : ''}`)
 }

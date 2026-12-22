@@ -955,12 +955,12 @@ describe('„Art", „Entwurf" and the route (18.12.2026)', () => {
       expect(viewAdmitsMinisterialentwurf(aa, { active: false, chain: { rvCitation: null, motionCitation: '684 d.B.', motionRoute: 'ausschussantrag' } })).toBe(true)
       expect(viewAdmitsMinisterialentwurf(aa, { active: false, chain: { rvCitation: '5 d.B.' } })).toBe(false)
       expect(viewAdmitsDraft(aa, 'gesetz')).toBe(false)
-      expect(antragRowsOf(aa)).toBe(false)
+      expect(antragRowsOf(aa, 'initiativantrag')).toBe(false)
       expect(treatyRowsOf(aa)).toBe(false)
     })
     it('two routes mean either: the union of the two views', () => {
       const both = V({ weg: ['klubs', 'ausschuesse'] })
-      expect(antragRowsOf(both)).toBe(true)
+      expect(antragRowsOf(both, 'initiativantrag')).toBe(true)
       expect(viewAdmitsOpenVorlage(both, 'unknown', 'ausschussantrag')).toBe(true)
       expect(viewAdmitsBundLaw(both, 'ausschussantrag')).toBe(true)
       // The law an Initiativantrag became is admitted; its row is the Antrag's (`joinAntragLaws`).

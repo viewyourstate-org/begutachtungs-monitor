@@ -263,7 +263,7 @@ filters and spans, the homepage and the site search. What an entry holds, and th
   held Initiativanträge alone and did not say so, under a heading that
   read as every law in that state. Measured that day, GP XXVIII: 23
   committee's motions in list 101, 17 promulgated (RIS names each as the
-  Ausschussbericht of its law, `pickBgblIForCommitteeMotion`), 5 decided
+  Ausschussbericht of its law, `pickBgblIForItem` with `committeeMotion`, `committeeMotionsOfRecord`), 5 decided
   and not yet kundgemacht (745, 755, 760, 817 and 822 d.B.), 1 sent back
   to its committee and open (365 d.B.); list 101's third-reading column
   (`ItemRow.voteCarried`) is filled for them as for an Antrag. The rows
@@ -429,9 +429,10 @@ filters and spans, the homepage and the site search. What an entry holds, and th
   while open or once promulgated; since then the decided committee's
   motions stand in it too, and both links tick „Klubs" and „Ausschüsse"
   (`wer=klubs&wer=ausschuesse`). The committee's motions' line comes from
-  the same script's `--ausschuss` run, dated apart in the file
-  (`ausschussMeasured`; the list's credit names the earlier of the two
-  days, `afterMovingMeasuredOf`), and measures only the Nationalrat's and
+  the same script's `--ausschuss` run, a run of its own in the file (each
+  period holds one run per kind of motion with its own day,
+  `AfterMovingPeriod`; the list's credit names the earliest day,
+  `afterMovingMeasuredOf`), and measures only the Nationalrat's and
   the Bundesgesetzblatt's steps: the motion is the committee's text.
   It is a section of its own, no longer under „Was aus den
   Entwürfen wurde", since most of its rows are no draft's; that section
@@ -957,11 +958,16 @@ filters and spans, the homepage and the site search. What an entry holds, and th
   units, both in plenary (817 d.B.: 10 → 23, 16 neu); GP XXVII 84, 82
   compared, 13 with new units; GP XXVI 14, 13 compared, 2 with new units.
   Three promulgated motions (368 and 441 d.B. XXVII, 676 d.B. XXVI) are
-  written as a gap, not as „no later text": RIS names their Kundmachung,
-  but their record at Parliament links no text of it, so the comparison
-  finds none; „no later text" would be false of a law. Their own pages
-  still say „bisher nicht als Gesetz kundgemacht" from the same record,
-  a fault older than this rule and not mended with it.
+  written as a gap („Nicht lesbar"), not as „no later text": RIS names
+  their Kundmachung, but their record at Parliament links no text of it,
+  and the comparison reads the Kundmachung only through that link; „no
+  later text" would be false of a law. Their pages asked RIS by the
+  Vorlage's key, which RIS never fills for a committee's motion, and so
+  named no law either; since that day the page asks by the report, as the
+  list does (one join, `pickBgblIForItem` with `committeeMotion`). Whether
+  the comparison should fall back to RIS's key where Parliament links no
+  text is the maintainer's decision: it changes the engine for every kind
+  of item and needs a harness round.
   - **The fact.** The Antrag's text as moved against the latest text there
     is — the Kundmachung, else the Plenarfassung, else the Ausschussfassung
     —, counted by `summarizeDiff` through `getRootLawDiff`, the function the

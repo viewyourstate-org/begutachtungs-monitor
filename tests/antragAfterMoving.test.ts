@@ -127,12 +127,27 @@ describe('afterMovingGapNotes', () => {
 
 describe('afterMovingEntryFor', () => {
   it('drops an entry the run made before the Antrag was promulgated', () => {
-    const [inr] = Object.keys(ANTRAG_AFTER_MOVING.XXVIII!.antraege)
-    const measured = ANTRAG_AFTER_MOVING.XXVIII!.measured
-    expect(afterMovingEntryFor('XXVIII', Number(inr), null)).not.toBeNull()
-    expect(afterMovingEntryFor('XXVIII', Number(inr), measured)).not.toBeNull()
-    expect(afterMovingEntryFor('XXVIII', Number(inr), '2099-01-01')).toBeNull()
-    expect(afterMovingEntryFor('XXV', 1, null)).toBeNull()
+    const run = ANTRAG_AFTER_MOVING.XXVIII!.initiativantrag!
+    const [inr] = Object.keys(run.entries)
+    expect(afterMovingEntryFor('XXVIII', 'initiativantrag', Number(inr), null)).not.toBeNull()
+    expect(afterMovingEntryFor('XXVIII', 'initiativantrag', Number(inr), run.measured)).not.toBeNull()
+    expect(afterMovingEntryFor('XXVIII', 'initiativantrag', Number(inr), '2099-01-01')).toBeNull()
+    expect(afterMovingEntryFor('XXV', 'initiativantrag', 1, null)).toBeNull()
+  })
+
+  it('reads a committee\'s motion from its own run, by its own day, never an Antrag of the same number (22.12.2026)', () => {
+    const periods = ANTRAG_AFTER_MOVING.XXVIII!
+    const motions = periods.ausschussantrag!
+    const antraege = periods.initiativantrag!
+    // 817 d.B.: 10 → 23, 16 new in plenary (`--ausschuss`, 22.12.2026).
+    expect(afterMovingEntryFor('XXVIII', 'ausschussantrag', 817, null)).toMatchObject({ kind: 'compared', inserted: 16 })
+    // A number both kinds hold names two items: each reads its own entry.
+    const both = Object.keys(motions.entries).find((inr) => inr in antraege.entries)
+    if (both) expect(afterMovingEntryFor('XXVIII', 'ausschussantrag', Number(both), null)).toBe(motions.entries[both])
+    // Promulgated after the motions' run, but not after the Antrag's: the motions' day decides.
+    const day = (d: string, n: number) => new Date(Date.parse(d) + n * 86_400_000).toISOString().slice(0, 10)
+    expect(afterMovingEntryFor('XXVIII', 'ausschussantrag', 817, day(motions.measured, 1))).toBeNull()
+    expect(afterMovingEntryFor('XXVIII', 'ausschussantrag', 817, motions.measured)).not.toBeNull()
   })
 })
 
@@ -146,11 +161,16 @@ describe('the file', () => {
   })
   it('keeps every entry whole: what the later text holds beside the new units came from the text as moved', () => {
     for (const [gp, period] of Object.entries(ANTRAG_AFTER_MOVING)) {
-      expect(period!.measured, gp).toMatch(/^\d{4}-\d{2}-\d{2}$/)
-      for (const [inr, f] of Object.entries(period!.antraege)) {
-        if (f.kind !== 'compared') continue
-        expect(f.unitsNow - f.inserted, `${inr}/A ${gp}`).toBeLessThanOrEqual(f.unitsMoved)
-        expect(f.changed + f.editorial + f.removed, `${inr}/A ${gp}`).toBeLessThanOrEqual(f.unitsMoved)
+      expect(period!.initiativantrag, gp).toBeDefined()
+      for (const [kind, run] of Object.entries(period!)) {
+        expect(run.measured, `${gp} ${kind}`).toMatch(/^\d{4}-\d{2}-\d{2}$/)
+        for (const [inr, f] of Object.entries(run.entries)) {
+          if (f.kind !== 'compared') continue
+          expect(f.unitsNow - f.inserted, `${inr} ${kind} ${gp}`).toBeLessThanOrEqual(f.unitsMoved)
+          expect(f.changed + f.editorial + f.removed, `${inr} ${kind} ${gp}`).toBeLessThanOrEqual(f.unitsMoved)
+          // A committee's motion is the committee's text: nothing new can come from a committee after it.
+          if (kind === 'ausschussantrag') expect(f.insertedBy.ausschuss, `${inr} d.B. ${gp}`).toBe(0)
+        }
       }
     }
   })

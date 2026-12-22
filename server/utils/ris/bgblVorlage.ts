@@ -39,47 +39,44 @@ export function pickBgblIForVorlage(
 }
 
 /**
- * The same exact join for an item of either kind (14.11.2026): a Vorlage by
+ * The d.B. numbers a record names as a committee's own motion (`BUA`,
+ * „Bericht und Antrag"): its Ausschussberichte, and only where it names no
+ * Regierungsvorlage and no Initiativantrag. RIS keys such a law by the
+ * report alone (BGBl. I Nr. 156/2024 ⇒ 14 d.B.); on every other law the
+ * field is the committee's report on the Vorlage or Antrag. Which number is
+ * a `BUA`, list 101 says. The one rule for the list of laws
+ * (`skippedLaws.ts`), a motion's row (`/api/antraege`) and its page
+ * (`findBgblIForItem`), so the three name the same item for a law
+ * (22.12.2026; measured that day, GP XXVI–XXVIII: no record of a committee's
+ * motion names a Vorlage or an Antrag too).
+ */
+export function committeeMotionsOfRecord(r: Pick<BgblRecord, 'regierungsvorlagen' | 'initiativantraege' | 'ausschussberichte'>): readonly number[] {
+  return r.regierungsvorlagen.length || r.initiativantraege.length ? [] : r.ausschussberichte ?? []
+}
+
+/**
+ * The same exact join for an item of each kind (14.11.2026): a Vorlage by
  * `BgblAuth.Regierungsvorlage`, a selbständiger Antrag by
  * `BgblAuth.Initiativantrag` („84/A" — RIS names it on BGBl. I Nr. 11/2020,
  * whose own link at Parliament sits on the Bundesrat's Einspruch, 20 d.B.,
- * not on the Antrag; read 14.11.2026 on BGBl. I Nr. 11, 41 and 158/2020).
- * Never a title, never a number of the other kind: Vorlage 84 and Antrag 84
- * of one period are different bills.
+ * not on the Antrag; read 14.11.2026 on BGBl. I Nr. 11, 41 and 158/2020),
+ * and since 22.12.2026 a committee's own motion (`committeeMotion`, an
+ * item `I` whose `DOKTYP` is `BUA`) by its report (`committeeMotionsOfRecord`).
+ * Until then a committee's motion was asked by the Vorlage's key, which RIS
+ * never fills for it: its page found no law wherever Parliament's record
+ * linked none (368 and 441 d.B. XXVII, 676 d.B. XXVI). Never a title,
+ * never a number of the other kind: Vorlage 84 and Antrag 84 of one period
+ * are different bills.
  */
 export function pickBgblIForItem(
   records: readonly BgblRecord[],
   gp: string,
-  item: { ityp: 'I' | 'A'; inr: number },
+  item: { ityp: 'I' | 'A'; inr: number; committeeMotion?: boolean },
 ): BgblRecord | null {
   let first: BgblRecord | null = null
   for (const r of records) {
-    const named = item.ityp === 'I' ? r.regierungsvorlagen : r.initiativantraege
+    const named = item.ityp === 'A' ? r.initiativantraege : item.committeeMotion ? committeeMotionsOfRecord(r) : r.regierungsvorlagen
     if (r.teil !== 'Teil1' || r.gp !== gp || !named.includes(item.inr)) continue
-    if (!first || r.datum < first.datum) first = r
-  }
-  return first
-}
-
-/**
- * The Kundmachung of a committee's own motion (`BUA`, 22.12.2026), or null:
- * the Teil-I record that names its d.B. number as the Nationalrat's
- * Ausschussbericht (`BgblRecord.ausschussberichte`), the only field RIS
- * fills for such a law (BGBl. I Nr. 156/2024 ⇒ 14 d.B.). Exact, because a
- * d.B. number is one item of the period and list 101 says it is this
- * motion; on any other law the field names the report on a Vorlage or an
- * Antrag, another d.B. number. Measured 22.12.2026: 17 of GP XXVIII's 23
- * motions found, the five decided last not yet, the one sent back none.
- * The earliest issue wins, as for every item.
- */
-export function pickBgblIForCommitteeMotion(
-  records: readonly BgblRecord[],
-  gp: string,
-  inr: number,
-): BgblRecord | null {
-  let first: BgblRecord | null = null
-  for (const r of records) {
-    if (r.teil !== 'Teil1' || r.gp !== gp || !r.ausschussberichte.includes(inr)) continue
     if (!first || r.datum < first.datum) first = r
   }
   return first

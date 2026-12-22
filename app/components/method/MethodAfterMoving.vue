@@ -22,8 +22,8 @@ defineProps<{
     <dt>„Gesetzestext seit der Einbringung“: was Ausschuss und Nationalrat am Gesetzestext eines Antrags geändert haben</dt>
     <dd>
       Bei einem beschlossenen oder kundgemachten Initiativantrag oder
-      Ausschussantrag vergleicht der Monitor den Gesetzestext, wie der Antrag eingebracht wurde, mit dem
-      letzten Text, den es dazu gibt: dem Bundesgesetzblatt, sonst dem Text,
+      Ausschussantrag vergleicht der Monitor den Gesetzestext, wie der
+      Antrag eingebracht wurde, mit dem letzten Text, den es dazu gibt: dem Bundesgesetzblatt, sonst dem Text,
       den der Nationalrat beschlossen hat, sonst dem des Ausschusses. Gezählt
       wird wie im Vergleich auf der Seite des Antrags. Die Zeile nennt, wie
       viele Änderungsanweisungen oder Paragraphen der Antrag hatte und wie

@@ -6,16 +6,16 @@
  */
 import { describe, expect, it } from 'vitest'
 import type { AntragRow, DraftSummary, OpenVorlage } from '../shared/types'
-import { committeeMotionRowOf, classifyAntrag } from '../server/utils/parliament/antraege'
+import { committeeMotionRowOf, committeeMotionsOf, classifyAntrag } from '../server/utils/parliament/antraege'
 import { mapItemRow } from '../server/utils/parliament/list101'
-import { pickBgblIForCommitteeMotion } from '../server/utils/ris/bgblVorlage'
+import { committeeMotionsOfRecord, pickBgblIForItem } from '../server/utils/ris/bgblVorlage'
 import type { BgblRecord } from '../server/utils/ris/bgblJoin'
 import { afterMovingMeasuredOf } from '../shared/utils/antragAfterMoving'
 import { ALL_ARTS, antragGapNotes, antragRowsOf, antragStandsIn, antraegeAtStations, draftCountLineDe, type ArtView } from '../app/utils/draftFilters'
 import { antragMoversDe, antragMoversGapDe, moverAdmitsAntrag, MOVERS_NONE } from '../app/utils/movers'
 import { viewOfAntrag } from '../app/utils/entryView'
 import { antragHaystack } from '../shared/utils/searchHaystack'
-import { BUND_BLOCKS_DE } from '../app/utils/levelPages'
+import { BUND_BLOCKS_DE, bundDecidedRows, type OpenAntraege } from '../app/utils/levelPages'
 
 const motion = (inr: number, over: Partial<AntragRow> = {}): AntragRow => ({
   kind: 'ausschussantrag', gp: 'XXVIII', inr, citation: `${inr} d.B.`, title: `Ausschussantrag ${inr}`, moverClubs: null,
@@ -39,10 +39,16 @@ describe('the law of a committee\'s motion', () => {
       record({ nummer: 'BGBl. I Nr. 80/2026', datum: '2026-08-01', ausschussberichte: [554] }),
       record({ nummer: 'BGBl. I Nr. 5/2026', ausschussberichte: [9], regierungsvorlagen: [12] }),
     ]
-    expect(pickBgblIForCommitteeMotion(records, 'XXVIII', 554)?.nummer).toBe('BGBl. I Nr. 70/2026')
-    expect(pickBgblIForCommitteeMotion(records, 'XXVIII', 755)).toBeNull()
+    const motion = (inr: number) => ({ ityp: 'I' as const, inr, committeeMotion: true })
+    expect(pickBgblIForItem(records, 'XXVIII', motion(554))?.nummer).toBe('BGBl. I Nr. 70/2026')
+    expect(pickBgblIForItem(records, 'XXVIII', motion(755))).toBeNull()
+    // Asked as a Vorlage, the motion's number finds nothing: RIS never files a committee's motion there.
+    expect(pickBgblIForItem(records, 'XXVIII', { ityp: 'I', inr: 554 })).toBeNull()
+    // A record that names a Vorlage files its report on that Vorlage, never a motion of the committee.
+    expect(pickBgblIForItem(records, 'XXVIII', motion(9))).toBeNull()
+    expect(committeeMotionsOfRecord(records[2]!)).toEqual([])
     // Another period, another Teil: no law of this motion.
-    expect(pickBgblIForCommitteeMotion([record({ gp: 'XXVII', ausschussberichte: [554] }), record({ teil: 'Teil2', ausschussberichte: [554] } as never)], 'XXVIII', 554)).toBeNull()
+    expect(pickBgblIForItem([record({ gp: 'XXVII', ausschussberichte: [554] }), record({ teil: 'Teil2', ausschussberichte: [554] } as never)], 'XXVIII', motion(554))).toBeNull()
   })
 })
 
@@ -62,6 +68,27 @@ describe('a committee\'s motion as a row of the answer', () => {
     const r = committeeMotionRowOf(row, 'decided', null, undefined, 'Finanzausschuss')
     expect(r).toMatchObject({ kind: 'ausschussantrag', citation: '745 d.B.', moverClubs: null, committee: 'Finanzausschuss', statementCount: null, statementCountState: 'unasked', bgbl: null })
     expect(committeeMotionRowOf(row, 'decided', null, undefined, null)).not.toHaveProperty('committee')
+  })
+
+  it('leaves an open one to the second round, keeps one unread at the weakest state, and gives a decided one its line', () => {
+    const inHouse = { ...row, inr: 365, citation: '365 d.B.', status: '3', voteCarried: false }
+    const reading = (filingOpen: boolean) => ({ filingOpen, outcome: null, mergedWith: null, committee: 'Wirtschaftsausschuss' })
+    const line = { kind: 'noLaterText' } as const
+    const rows = (readings: [number, ReturnType<typeof reading>][]) => committeeMotionsOf([row, inHouse], {
+      running: true,
+      bgblOf: new Map(),
+      readings: new Map(readings),
+      afterMovingOf: (inr) => (inr === 745 ? line : null),
+    })
+    // Open by its own record: the second round's row, not this answer's.
+    expect(rows([[365, reading(true)]]).map((r) => r.citation)).toEqual(['745 d.B.'])
+    // Its record not read in time: „in Behandlung", never dropped.
+    expect(rows([]).map((r) => [r.citation, r.state])).toEqual([['745 d.B.', 'decided'], ['365 d.B.', 'pending-unverified']])
+    // Read and closed: in the house, with its committee.
+    expect(rows([[365, reading(false)]])[1]).toMatchObject({ state: 'pending', committee: 'Wirtschaftsausschuss' })
+    // Only a decided or promulgated one carries the line.
+    expect(rows([])[0]!.afterMoving).toBe(line)
+    expect(rows([])[1]).not.toHaveProperty('afterMoving')
   })
 })
 
@@ -113,28 +140,45 @@ describe('the count line and the gap sentences', () => {
 
   it('names the kinds the view holds while they load or fail', () => {
     const base = { me: null, ris: null, laterStationsOnly: false, vorlagen: [] } as const
-    expect(draftCountLineDe({ ...base, antraege: 'failed', antraegeKinds: 'beide' }).shown).toMatch(/die Initiativ- und Ausschussanträge sind gerade nicht abrufbar/i)
-    expect(draftCountLineDe({ ...base, antraege: 'pending', antraegeKinds: 'ausschuss' }).pending).toMatch(/die Ausschussanträge werden noch geladen/i)
+    expect(draftCountLineDe({ ...base, antraege: 'failed', antraegeKinds: ['initiativantrag', 'ausschussantrag'] }).shown).toMatch(/die Initiativ- und Ausschussanträge sind gerade nicht abrufbar/i)
+    expect(draftCountLineDe({ ...base, antraege: 'pending', antraegeKinds: ['ausschussantrag'] }).pending).toMatch(/die Ausschussanträge werden noch geladen/i)
   })
 
   it('says each kind\'s unread flag in its own word, and an item list that failed', () => {
-    expect(antragGapNotes({ bgblUnread: false, items: [{ state: 'pending-unverified', kind: 'initiativantrag' }, { state: 'pending-unverified', kind: 'ausschussantrag' }] })).toEqual([
+    expect(antragGapNotes({ bgblUnread: false, items: [{ state: 'pending-unverified', kind: 'initiativantrag' }, { state: 'pending-unverified', kind: 'ausschussantrag' }] }, ['initiativantrag', 'ausschussantrag'])).toEqual([
       'Gerade nicht abrufbar: ob eine Stellungnahme möglich ist, bei 1 Initiativantrag und 1 Ausschussantrag.',
     ])
-    expect(antragGapNotes({ bgblUnread: false, committeeMotionsUnread: true, items: [] })).toEqual([
+    expect(antragGapNotes({ bgblUnread: false, committeeMotionsUnread: true, items: [] }, ['ausschussantrag'])).toEqual([
       'Gerade nicht abrufbar: die Ausschussanträge, zu denen keine Stellungnahme mehr möglich ist.',
     ])
   })
 
-  it('dates the count by the earlier of the two runs', () => {
-    expect(afterMovingMeasuredOf({ measured: '2026-12-18', ausschussMeasured: '2026-12-22' })).toBe('2026-12-18')
-    expect(afterMovingMeasuredOf({ measured: '2026-12-22', ausschussMeasured: '2026-12-18' })).toBe('2026-12-18')
-    expect(afterMovingMeasuredOf({ measured: '2026-12-18' })).toBe('2026-12-18')
+  it('dates the count by the earliest of the period\'s runs', () => {
+    const run = (measured: string) => ({ measured, entries: {} })
+    expect(afterMovingMeasuredOf({ initiativantrag: run('2026-12-18'), ausschussantrag: run('2026-12-22') })).toBe('2026-12-18')
+    expect(afterMovingMeasuredOf({ initiativantrag: run('2026-12-22'), ausschussantrag: run('2026-12-18') })).toBe('2026-12-18')
+    expect(afterMovingMeasuredOf({ initiativantrag: run('2026-12-18') })).toBe('2026-12-18')
     expect(afterMovingMeasuredOf(undefined)).toBeNull()
   })
 })
 
 describe('/bund\'s block of decided motions', () => {
+  const answer = (decided: AntragRow[], committeeMotionsUnread: boolean): OpenAntraege => ({
+    gp: 'XXVIII', items: [], notes: [], promulgated: [], decided, bgblUnread: false, committeeMotionsUnread, afterMovingMeasured: null,
+  })
+
+  it('holds both kinds, the newest Einlangen first', () => {
+    const rows = bundDecidedRows({ state: 'ready', data: answer([antrag(1203, { date: '2026-11-18' }), motion(817, { date: '2026-12-07' })], false) })
+    expect(rows.rows.map((r) => r.citation)).toEqual(['817 d.B.', '1203/A'])
+    expect(rows.notes).toEqual([])
+  })
+
+  it('says the committee\'s motions are missing where the item list was not read, rows or not', () => {
+    const note = 'Gerade nicht abrufbar: die Ausschussanträge, zu denen keine Stellungnahme mehr möglich ist.'
+    expect(bundDecidedRows({ state: 'ready', data: answer([antrag(1203)], true) }).notes).toEqual([note])
+    expect(bundDecidedRows({ state: 'ready', data: answer([], true) })).toMatchObject({ rows: [], notes: [note] })
+  })
+
   it('links the list with both kinds of motion ticked', () => {
     expect(BUND_BLOCKS_DE.enacted.decided.to).toContain('wer=klubs&wer=ausschuesse')
     expect(BUND_BLOCKS_DE.enacted.decided.newProvisions.to).toContain('wer=klubs&wer=ausschuesse')

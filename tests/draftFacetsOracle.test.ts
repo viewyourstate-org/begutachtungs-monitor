@@ -16,6 +16,7 @@ import { describe, expect, it } from 'vitest'
 import type { BegutSearchEntry, DraftStation, FederalLaw, LandLaw, OpenVorlage, RisConsultationKind } from '../shared/types'
 import {
   type ArtView,
+  antragOhneRowsOf,
   antragRowsOf,
   draftFiltersFromQuery,
   draftRowsOf,
@@ -119,7 +120,9 @@ function answersOf(query: Record<string, string>): Record<string, string> {
     bundLaw: bits([...WITHOUT_DRAFT, ...OTHERS].map((l) => lawsShown.has(l.bgblNumber))),
     landLaw: bits(LAND_LAWS.map((l) => viewAdmitsLandLaw(choice, l))),
     // The status no longer decides it (18.12.2026): one answer per status, kept so the frozen cells compare.
-    antraege: bits(STATUSES.map(() => antragRowsOf(choice))),
+    antraege: bits(STATUSES.map(() => antragRowsOf(choice, 'initiativantrag'))),
+    // The committee's motions as rows (22.12.2026): with „Entwurf" all, and under „Ohne Entwurf".
+    ausschussantraege: bits([antragRowsOf(choice, 'ausschussantrag'), antragOhneRowsOf(choice, 'ausschussantrag')]),
     treaties: bits([treatyRowsOf(choice)]),
     halves: bits([halves.me, halves.ris, halves.laender]),
     withoutDraft: bits([without.vorlagen, without.bundLaws, without.landLaws]),
@@ -428,6 +431,18 @@ const ALLOWED: Record<string, Record<string, string>> = {
   'Ausschussanträge ohne Entwurf': { gap: '-|-|-|-|-' },
 }
 
+/*
+ * The committee's motions as rows of `/api/antraege` (22.12.2026), a cell
+ * the old options never had: as rows with „Entwurf" all (`antragRowsOf`),
+ * and under „Ohne Entwurf" by the drafts' proof (`antragOhneRowsOf`).
+ * Every other option holds none ('00').
+ */
+const COMMITTEE_ROWS: Record<string, string> = {
+  'Alle Arten': '10',
+  'Alle ohne Entwurf': '01',
+  'Ausschussanträge ohne Entwurf': '01',
+}
+
 describe('the oracle of the old select „Art"', () => {
   it('holds a fixture of every row kind', () => {
     expect(Object.keys(OLD_OPTIONS)).toHaveLength(15)
@@ -435,7 +450,7 @@ describe('the oracle of the old select „Art"', () => {
   })
   for (const [option, query] of Object.entries(OLD_OPTIONS)) {
     it(`answers for „${option}“ exactly as frozen`, () => {
-      expect(answersOf(query)).toEqual({ ...ORACLE[option], ...ALLOWED[option] })
+      expect(answersOf(query)).toEqual({ ...ORACLE[option], ...ALLOWED[option], ausschussantraege: COMMITTEE_ROWS[option] ?? '00' })
     })
   }
 })

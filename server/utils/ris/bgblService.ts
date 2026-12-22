@@ -379,7 +379,7 @@ export function findBgblIForVorlage(
  */
 export async function findBgblIForItem(
   gp: string,
-  item: { ityp: 'I' | 'A'; inr: number },
+  item: { ityp: 'I' | 'A'; inr: number; committeeMotion?: boolean },
   from: string,
 ): Promise<{ number: string; datum: string; url: string } | null> {
   const first = Number(from.slice(0, 4))

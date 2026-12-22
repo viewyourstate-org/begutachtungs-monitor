@@ -126,12 +126,12 @@ function antrag(overrides: Partial<AntragRow> = {}): AntragRow {
 describe('viewOfAntrag — a row under „Alle Initiativanträge"', () => {
   it('is loud only on its own flag, and dates itself by the Einlangen', () => {
     expect(viewOfAntrag(antrag()).state).toEqual({ label: 'Stellungnahme möglich', detail: 'eingebracht am 15.10.2025', tone: 'neutral', actionable: true })
-    expect(viewOfAntrag(antrag({ state: 'pending-unverified' })).state).toMatchObject({ label: 'Im Nationalrat in Behandlung', actionable: false })
+    expect(viewOfAntrag(antrag({ state: 'pending-unverified', kind: 'initiativantrag' as const })).state).toMatchObject({ label: 'Im Nationalrat in Behandlung', actionable: false })
   })
   it('names each end in one label', () => {
-    expect(viewOfAntrag(antrag({ state: 'rejected' })).state.label).toBe('Im Nationalrat abgelehnt')
-    expect(viewOfAntrag(antrag({ state: 'lapsed' })).state.label).toBe('Ohne Beschluss – Gesetzgebungsperiode beendet')
-    expect(viewOfAntrag(antrag({ state: 'merged' })).state.label).toBe('Miterledigt')
+    expect(viewOfAntrag(antrag({ state: 'rejected', kind: 'initiativantrag' as const })).state.label).toBe('Im Nationalrat abgelehnt')
+    expect(viewOfAntrag(antrag({ state: 'lapsed', kind: 'initiativantrag' as const })).state.label).toBe('Ohne Beschluss – Gesetzgebungsperiode beendet')
+    expect(viewOfAntrag(antrag({ state: 'merged', kind: 'initiativantrag' as const })).state.label).toBe('Miterledigt')
     expect(viewOfAntrag(antrag({ state: 'promulgated', bgbl: { number: 'Bundesgesetzblatt I Nr. 6/2025', date: '2025-03-01' } })).state).toMatchObject({ label: 'Kundgemacht', detail: 'BGBl. I Nr. 6/2025', day: '01.03.2025' })
   })
   it('never says „ohne Begutachtung", names no club and links its own page', () => {
@@ -176,15 +176,15 @@ describe('the chip „Initiativantrag" (the option „Alle Initiativanträge" un
     expect(draftUrlQuery(draftFiltersFromQuery({ art: 'initiativantraege', begutachtung: 'mit' }))).toEqual({ begutachtung: 'mit' })
   })
   it('stands in the default list in every state, and under the chip (18.12.2026: the full set)', () => {
-    expect(antragRowsOf(ALL_ARTS)).toBe(true)
-    expect(antragRowsOf(IA)).toBe(true)
-    expect(antragRowsOf({ ...ALL_ARTS, norm: 'gesetz' })).toBe(true)
+    expect(antragRowsOf(ALL_ARTS, 'initiativantrag')).toBe(true)
+    expect(antragRowsOf(IA, 'initiativantrag')).toBe(true)
+    expect(antragRowsOf({ ...ALL_ARTS, norm: 'gesetz' }, 'initiativantrag')).toBe(true)
     // Never beside „Entwurf": under „Ohne Entwurf" only as its law (`joinAntragLaws`), under „Mit Entwurf" none.
-    expect(antragRowsOf({ ...IA, begutachtung: 'mit' })).toBe(false)
-    expect(antragRowsOf({ ...ALL_ARTS, begutachtung: 'ohne' })).toBe(false)
+    expect(antragRowsOf({ ...IA, begutachtung: 'mit' }, 'initiativantrag')).toBe(false)
+    expect(antragRowsOf({ ...ALL_ARTS, begutachtung: 'ohne' }, 'initiativantrag')).toBe(false)
     // Another route ticked alone holds none; a norm that is no law none.
-    expect(antragRowsOf({ ...ALL_ARTS, weg: ['ausschuesse'] })).toBe(false)
-    expect(antragRowsOf({ ...ALL_ARTS, norm: 'verordnung' })).toBe(false)
+    expect(antragRowsOf({ ...ALL_ARTS, weg: ['ausschuesse'] }, 'initiativantrag')).toBe(false)
+    expect(antragRowsOf({ ...ALL_ARTS, norm: 'verordnung' }, 'initiativantrag')).toBe(false)
   })
   it('holds the Antrag rows and the drafts whose row names their Antrag — nothing else', () => {
     expect(draftRowsOf(IA)).toEqual({ me: true, ris: false, laender: false })
@@ -221,30 +221,30 @@ describe('the chip „Initiativantrag" (the option „Alle Initiativanträge" un
     expect(draftCountLineDe({ ...base, me: 0, antraege: 0 }).shown).toBe('0 Initiativanträge')
   })
   it('states each gap in a sentence of its own', () => {
-    expect(antragGapNotes({ bgblUnread: false, items: [{ state: 'open' }] })).toEqual([])
-    expect(antragGapNotes({ bgblUnread: true, items: [{ state: 'pending-unverified' }, { state: 'pending-unverified' }] })).toEqual([
+    expect(antragGapNotes({ bgblUnread: false, items: [{ state: 'open', kind: 'initiativantrag' as const }] }, ['initiativantrag'])).toEqual([])
+    expect(antragGapNotes({ bgblUnread: true, items: [{ state: 'pending-unverified', kind: 'initiativantrag' as const }, { state: 'pending-unverified', kind: 'initiativantrag' as const }] }, ['initiativantrag'])).toEqual([
       'Gerade nicht abrufbar: ob ein Antrag kundgemacht ist.',
       'Gerade nicht abrufbar: ob eine Stellungnahme möglich ist, bei 2 Initiativanträgen.',
     ])
   })
   it('says once why the rows carry no count of Stellungnahmen (15.12.2026)', () => {
-    expect(antragGapNotes({ bgblUnread: false, statementCounts: 'ok', items: [{ state: 'open' }] })).toEqual([])
-    expect(antragGapNotes({ bgblUnread: false, statementCounts: 'failed', items: [{ state: 'open' }] })).toEqual([
+    expect(antragGapNotes({ bgblUnread: false, statementCounts: 'ok', items: [{ state: 'open', kind: 'initiativantrag' as const }] }, ['initiativantrag'])).toEqual([])
+    expect(antragGapNotes({ bgblUnread: false, statementCounts: 'failed', items: [{ state: 'open', kind: 'initiativantrag' as const }] }, ['initiativantrag'])).toEqual([
       'Gerade nicht abrufbar: wie viele Stellungnahmen zu den Initiativanträgen eingelangt sind.',
     ])
-    expect(antragGapNotes({ bgblUnread: false, statementCounts: 'tooMany', items: [{ state: 'decided' }] })).toEqual([
+    expect(antragGapNotes({ bgblUnread: false, statementCounts: 'tooMany', items: [{ state: 'decided', kind: 'initiativantrag' as const }] }, ['initiativantrag'])).toEqual([
       'Nicht im Monitor: die Zahl der Stellungnahmen je Initiativantrag in dieser Gesetzgebungsperiode; es sind zu viele für eine Abfrage. Die Seite jedes Antrags nennt sie.',
     ])
   })
   it('says a period before the Bundesgesetzblatt in RIS cannot be checked — never „gerade"', () => {
     const coversFrom = '2004-01-01'
-    expect(antragGapNotes({ gp: 'XXI', coversFrom, bgblUnread: false, items: [{ state: 'decided' }] })).toEqual([
+    expect(antragGapNotes({ gp: 'XXI', coversFrom, bgblUnread: false, items: [{ state: 'decided', kind: 'initiativantrag' as const }] }, ['initiativantrag'])).toEqual([
       'Nicht veröffentlicht: Das Bundesgesetzblatt dieser Gesetzgebungsperiode steht nicht im RIS; ob der Antrag kundgemacht wurde, lässt sich deshalb nicht prüfen.',
     ])
-    expect(antragGapNotes({ gp: 'XXII', coversFrom, bgblUnread: false, items: [] })).toEqual([
+    expect(antragGapNotes({ gp: 'XXII', coversFrom, bgblUnread: false, items: [] }, ['initiativantrag'])).toEqual([
       'Nicht veröffentlicht: Das Bundesgesetzblatt steht im RIS erst ab 2004; ob ein Initiativantrag vor dem 01.01.2004 kundgemacht wurde, lässt sich deshalb nicht prüfen.',
     ])
-    expect(antragGapNotes({ gp: 'XXIII', coversFrom, bgblUnread: false, items: [] })).toEqual([])
+    expect(antragGapNotes({ gp: 'XXIII', coversFrom, bgblUnread: false, items: [] }, ['initiativantrag'])).toEqual([])
   })
 })
 

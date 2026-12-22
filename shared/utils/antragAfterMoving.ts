@@ -27,6 +27,7 @@
  * (`docs/research/abaenderungsantraege-ohne-begutachtung.md`, 5.8); the row
  * gives the numbers and the comparison on the page the text.
  */
+import type { AntragKind } from '../types'
 import { isNovelleUnits } from './changeShare'
 
 /** The stations after the Antrag, in their order. */
@@ -91,29 +92,30 @@ export type AfterMoving =
  */
 export const AFTER_MOVING_PERIODS: readonly string[] = ['XXVI', 'XXVII', 'XXVIII']
 
-/**
- * The file: per period the day of the run and the facts by the Antrag's
- * number; since 22.12.2026 the committee's motions' apart, by their d.B.
- * number, with the day of their own run (`--ausschuss`; absent in a period
- * not counted for them). Two days, because the two runs are two: counting
- * the Initiativanträge again only to date the motions alike would be a
- * thousand requests to Parliament for figures three days old.
- */
-export interface AfterMovingPeriod {
+/** One kind's run of a period: its day and the facts by the motion's number. */
+export interface AfterMovingRun {
   measured: string
-  antraege: Readonly<Record<string, AfterMoving>>
-  ausschussMeasured?: string
-  ausschussantraege?: Readonly<Record<string, AfterMoving>>
+  entries: Readonly<Record<string, AfterMoving>>
 }
 
 /**
- * The day the period's count runs through for every row it holds: the
- * earlier of the two runs' days (22.12.2026), so a credit line or a gap
- * sentence never dates a count later than one of its rows was taken.
+ * The file: per period one run per kind of motion (22.12.2026), the
+ * Initiativanträge by their number („497" for 497/A), the committee's
+ * motions by their d.B. number (`--ausschuss`), each with the day of its
+ * own run: counting one kind again only to date both alike would be a
+ * thousand requests to Parliament for figures days old. A kind not counted
+ * for a period is absent.
  */
-export function afterMovingMeasuredOf(period: Pick<AfterMovingPeriod, 'measured' | 'ausschussMeasured'> | undefined): string | null {
-  if (!period) return null
-  return period.ausschussMeasured && period.ausschussMeasured < period.measured ? period.ausschussMeasured : period.measured
+export type AfterMovingPeriod = Partial<Record<AntragKind, AfterMovingRun>>
+
+/**
+ * The day the period's count runs through for every row it holds: the
+ * earliest of its runs' days, so a credit line or a gap sentence never
+ * dates a count later than one of its rows was taken.
+ */
+export function afterMovingMeasuredOf(period: AfterMovingPeriod | undefined): string | null {
+  const days = Object.values(period ?? {}).map((run) => run.measured).sort()
+  return days[0] ?? null
 }
 
 /**

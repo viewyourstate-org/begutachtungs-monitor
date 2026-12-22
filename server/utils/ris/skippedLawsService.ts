@@ -38,6 +38,7 @@ import { getStationMapForGp } from '../parliament/stationMap'
 import { getBgblTeil1Year } from './bgblService'
 import { BGBL_AUTH_FROM, classifySkippedLaws, isLawOfPeriod, lawRowsOf, mentionDocuments, mentionsBegutachtung, refineByCommittee, refineByMention, yearsOfPeriod, type AusschussantragItem, type CarryingItem, type ParliamentItem } from './skippedLaws'
 import type { BgblRecord } from './bgblJoin'
+import { committeeMotionsOfRecord } from './bgblVorlage'
 import { committeeOfDescription, parentConsulted, relatedItemsOf, type VorlageContent } from '../parliament/vorlageDetailAssembly'
 import { mapDocuments, readCommitteeConsultation } from '../parliament/detailJson'
 import { stripHtmlToText } from '../parliament/htmlText'
@@ -120,8 +121,8 @@ const itypOf = (item: CarryingItem): 'I' | 'A' => (item.kind === 'antrag' ? 'A' 
 async function ausschussantraegeOf(gp: string, rows: readonly { inr: number; citation: string; title: string; date: string }[], records: readonly BgblRecord[]) {
   const named = new Set<number>()
   for (const r of records) {
-    if (!isLawOfPeriod(r, gp) || r.regierungsvorlagen.length || r.initiativantraege.length) continue
-    for (const inr of r.ausschussberichte) named.add(inr)
+    if (!isLawOfPeriod(r, gp)) continue
+    for (const inr of committeeMotionsOfRecord(r)) named.add(inr)
   }
   const carried = rows.filter((row) => named.has(row.inr))
   return settleWithinBudget(

@@ -141,7 +141,8 @@ async function bgblFromRis(
   if (item.ityp === 'I' && treatyKindOf(content)) {
     return withinBudget(findBgblForTreaty(item.gp, item.inr, from), RIS_JOIN_BUDGET_MS)
   }
-  return withinBudget(findBgblIForItem(item.gp, { ityp: item.ityp, inr: item.inr }, from), RIS_JOIN_BUDGET_MS)
+  // A committee's own motion by its report, the key RIS files it under (22.12.2026).
+  return withinBudget(findBgblIForItem(item.gp, { ityp: item.ityp, inr: item.inr, committeeMotion: content?.doktyp === 'BUA' }, from), RIS_JOIN_BUDGET_MS)
 }
 
 /**

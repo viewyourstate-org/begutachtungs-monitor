@@ -15,7 +15,6 @@ import {
   ROUTES,
   afterMovingAdmitsRow,
   antraegeAtStations,
-  antragJoinKey,
   coherentView,
   antragStandsIn,
   antragDraftsKnownOf,
@@ -62,9 +61,9 @@ describe('joinAntragLaws — one row per Initiativantrag', () => {
   const laws = [law('antrag', 'none', 1), law('antrag', 'unknown', 2), law('rv', 'none', 3), { ...law('antrag', 'exempt', 1), bgblNumber: 'BGBl. I Nr. 99/2026' } as FederalLaw]
   it('gives an Antrag the law it became, and takes that law out of the law rows', () => {
     const j = joinAntragLaws([antrag(1, 'promulgated'), antrag(2, 'promulgated'), antrag(4, 'open')], laws)
-    expect(j.lawOf.get(antragJoinKey(antrag(1, 'promulgated')))?.bgblNumber).toBe('BGBl. I Nr. 1/2026')
-    expect(j.lawOf.get(antragJoinKey(antrag(2, 'promulgated')))?.consultation).toBe('unknown')
-    expect(j.lawOf.has(antragJoinKey(antrag(4, 'open')))).toBe(false)
+    expect(j.lawOf.get(antragRowKey(antrag(1, 'promulgated')))?.bgblNumber).toBe('BGBl. I Nr. 1/2026')
+    expect(j.lawOf.get(antragRowKey(antrag(2, 'promulgated')))?.consultation).toBe('unknown')
+    expect(j.lawOf.has(antragRowKey(antrag(4, 'open')))).toBe(false)
     expect([...j.represented]).toEqual(['BGBl. I Nr. 1/2026', 'BGBl. I Nr. 2/2026'])
     // A second law of one Antrag stays a law row rather than vanish from the count.
     expect(j.represented.has(laws[3]!.bgblNumber)).toBe(false)
@@ -73,8 +72,8 @@ describe('joinAntragLaws — one row per Initiativantrag', () => {
     const motion = { ...antrag(1, 'promulgated', null), kind: 'ausschussantrag', citation: '1 d.B.' } as AntragRow
     const committeeLaw = { ...law('ausschussantrag', 'committee', 1), bgblNumber: 'BGBl. I Nr. 50/2026' } as FederalLaw
     const j = joinAntragLaws([antrag(1, 'promulgated'), motion], [...laws, committeeLaw])
-    expect(j.lawOf.get(antragJoinKey(motion))?.bgblNumber).toBe('BGBl. I Nr. 50/2026')
-    expect(j.lawOf.get(antragJoinKey(antrag(1, 'promulgated')))?.bgblNumber).toBe('BGBl. I Nr. 1/2026')
+    expect(j.lawOf.get(antragRowKey(motion))?.bgblNumber).toBe('BGBl. I Nr. 50/2026')
+    expect(j.lawOf.get(antragRowKey(antrag(1, 'promulgated')))?.bgblNumber).toBe('BGBl. I Nr. 1/2026')
     expect(federalLawRowKey(committeeLaw)).toBe(antragRowKey(motion))
     expect(antragRowKey(motion)).not.toBe(antragRowKey(antrag(1, 'promulgated')))
   })
@@ -138,7 +137,7 @@ function keysOf(v: ArtView, status: Status, movers: string, anträgeThere = true
   // Kept out by the period's drafts, never by those in view (`meNamingAntraege`).
   const items = antraegeAtStations(ANSWER, [], 'all', ME as unknown as DraftSummary[])
   const join = joinAntragLaws(anträgeThere ? items : null, [...WITHOUT_DRAFT, ...OTHERS])
-  const anträgeStand = anträgeThere && (items.some((a) => antragStandsIn(v, a, join.lawOf.get(antragJoinKey(a)), draftsKnown)))
+  const anträgeStand = anträgeThere && (items.some((a) => antragStandsIn(v, a, join.lawOf.get(antragRowKey(a)), draftsKnown)))
   const appliedMovers = moversApplyTo(v) ? movers : ''
   const o = { represented: join.represented, anträgeStand, movers: appliedMovers, ministry }
   const closed = status !== 'open'
@@ -155,9 +154,9 @@ function keysOf(v: ArtView, status: Status, movers: string, anträgeThere = true
     ...(anträgeThere
       ? items
           .filter((a) => status === 'all' || (status === 'open') === (a.state === 'open'))
-          .filter((a) => antragStandsIn(v, a, join.lawOf.get(antragJoinKey(a)), draftsKnown))
+          .filter((a) => antragStandsIn(v, a, join.lawOf.get(antragRowKey(a)), draftsKnown))
           .filter((a) => moverAdmitsAntrag(appliedMovers, a))
-          .filter((a) => afterMovingAdmitsRow(afterMoving, antragRow(a, join.lawOf.get(antragJoinKey(a)))))
+          .filter((a) => afterMovingAdmitsRow(afterMoving, antragRow(a, join.lawOf.get(antragRowKey(a)))))
           .map(antragRowKey)
       : []),
     ...(closed && treatyRowsOf(v) && !ministry && other('treaty') ? TREATIES.map((t) => `staatsvertrag-${t}`) : []),

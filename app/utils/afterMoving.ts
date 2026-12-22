@@ -1,8 +1,9 @@
 /**
- * The words for what became of an Initiativantrag's text after it was moved
- * — and a committee's motion's since 22.12.2026 — (18.12.2026, maintainer's decision; the fact and its file:
- * `shared/utils/antragAfterMoving.ts`, the rule: `docs/decisions/lists.md`,
- * „Gesetzestext seit der Einbringung").
+ * The words for what became of a motion's text after it was moved: an
+ * Initiativantrag's (18.12.2026, maintainer's decision), a committee's own
+ * motion's since 22.12.2026. The fact and its file:
+ * `shared/utils/antragAfterMoving.ts`; the rule: `docs/decisions/lists.md`,
+ * „Gesetzestext seit der Einbringung".
  *
  * In the comparison's own words: its pill „neu", the select's „geändert"
  * and „unverändert", and its noun for a unit (`unitNoun` in

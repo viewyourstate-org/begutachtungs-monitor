@@ -146,13 +146,13 @@ describe('what a row says', () => {
   })
 
   it('says once how many Anträge name no Klubs, and nothing for an answer from before the field', () => {
-    expect(antragMoversGapDe([{ moverClubs: null }, { moverClubs: ['ÖVP'] }]))
+    expect(antragMoversGapDe([{ kind: 'initiativantrag' as const, moverClubs: null }, { kind: 'initiativantrag' as const, moverClubs: ['ÖVP'] }]))
       .toBe('Nicht lesbar: bei 1 Initiativantrag, welche Klubs ihn eingebracht haben; er steht unter „Kein Klub genannt“.')
-    expect(antragMoversGapDe([{ moverClubs: null }, { moverClubs: [] }])).toMatch(/^Nicht lesbar: bei 2 Initiativanträgen, welche Klubs sie eingebracht haben; sie stehen/)
-    expect(antragMoversGapDe([{}, { moverClubs: ['ÖVP'] }])).toBeNull()
+    expect(antragMoversGapDe([{ kind: 'initiativantrag' as const, moverClubs: null }, { kind: 'initiativantrag' as const, moverClubs: [] }])).toMatch(/^Nicht lesbar: bei 2 Initiativanträgen, welche Klubs sie eingebracht haben; sie stehen/)
+    expect(antragMoversGapDe([{ kind: 'initiativantrag' as const }, { kind: 'initiativantrag' as const, moverClubs: ['ÖVP'] }])).toBeNull()
     // Not among the Anträge's general notes, which `/bund`'s previews show
     // too, where no select „Eingebracht von" stands: the Bund's list adds it.
-    expect(antragGapNotes({ bgblUnread: false, items: [{ state: 'open', moverClubs: null } as AntragRow] })).toEqual([])
+    expect(antragGapNotes({ bgblUnread: false, items: [{ state: 'open', kind: 'initiativantrag', moverClubs: null } as AntragRow] }, ['initiativantrag'])).toEqual([])
   })
 })
 
@@ -186,7 +186,7 @@ describe('/bund: „Offene Anträge" (18.12.2026)', () => {
   const ready = <T>(data: T) => ({ state: 'ready' as const, data })
   const sources = (antraege: AntragRow[], vorlagen: OpenVorlage[], me: DraftSummary[] = []) => ({
     vorlagen: ready(vorlagenAtTabsOf({ items: vorlagen, unread: 0 })),
-    antraege: ready({ gp: 'XXVIII', items: antraege, notes: [], promulgated: [], decided: [], bgblUnread: false, afterMovingMeasured: null }),
+    antraege: ready({ gp: 'XXVIII', items: antraege, notes: [], promulgated: [], decided: [], bgblUnread: false, committeeMotionsUnread: false, afterMovingMeasured: null }),
     me: [ready(meAtTabOf({ items: me, topicsAvailable: true })), ready(meAtTabOf({ items: [], topicsAvailable: true }))],
   })
 
@@ -247,12 +247,12 @@ describe('what the list searches under „Eingebracht von"', () => {
 describe('„Kein Klub genannt" (19.12.2026)', () => {
   it('reads ?eingebracht=ohne and admits exactly the Anträge whose record names no Klub', () => {
     expect(parseMoverFilter('ohne')).toBe(MOVERS_NONE)
-    expect(moverAdmitsAntrag(MOVERS_NONE, { moverClubs: null })).toBe(true)
-    expect(moverAdmitsAntrag(MOVERS_NONE, { moverClubs: [] })).toBe(true)
-    expect(moverAdmitsAntrag(MOVERS_NONE, { moverClubs: ['ÖVP'] })).toBe(false)
+    expect(moverAdmitsAntrag(MOVERS_NONE, { kind: 'initiativantrag' as const, moverClubs: null })).toBe(true)
+    expect(moverAdmitsAntrag(MOVERS_NONE, { kind: 'initiativantrag' as const, moverClubs: [] })).toBe(true)
+    expect(moverAdmitsAntrag(MOVERS_NONE, { kind: 'initiativantrag' as const, moverClubs: ['ÖVP'] })).toBe(false)
     // An answer from before the field is no Antrag without a Klub.
-    expect(moverAdmitsAntrag(MOVERS_NONE, {} as { moverClubs: null })).toBe(false)
-    expect(moverAdmitsAntrag('ÖVP', { moverClubs: null })).toBe(false)
+    expect(moverAdmitsAntrag(MOVERS_NONE, { kind: 'initiativantrag' } as { kind: 'initiativantrag'; moverClubs: null })).toBe(false)
+    expect(moverAdmitsAntrag('ÖVP', { kind: 'initiativantrag' as const, moverClubs: null })).toBe(false)
   })
 
   it('offers the option last, only while an Antrag names none or a link chose it', () => {

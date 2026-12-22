@@ -19,12 +19,10 @@ export const ANTRAG_AFTER_MOVING: Readonly<Record<string, AfterMovingPeriod | un
  * keep saying it; without one the list says the Antrag is not counted yet
  * (`afterMovingGapNotes`) until the next run.
  */
-export function afterMovingEntryFor(gp: string, inr: number, promulgatedOn: string | null, kind: AntragKind = 'initiativantrag'): AfterMoving | null {
-  const period = ANTRAG_AFTER_MOVING[gp]
-  // A committee's motion under its own key (22.12.2026): its d.B. number
-  // and an Antrag's number are different items.
-  const entry = (kind === 'ausschussantrag' ? period?.ausschussantraege : period?.antraege)?.[String(inr)]
-  if (!period || !entry) return null
-  const measured = kind === 'ausschussantrag' ? period.ausschussMeasured ?? period.measured : period.measured
-  return promulgatedOn && promulgatedOn > measured ? null : entry
+export function afterMovingEntryFor(gp: string, kind: AntragKind, inr: number, promulgatedOn: string | null): AfterMoving | null {
+  // Each kind its own run (22.12.2026): a d.B. number and an Antrag's number are different items.
+  const run = ANTRAG_AFTER_MOVING[gp]?.[kind]
+  const entry = run?.entries[String(inr)]
+  if (!run || !entry) return null
+  return promulgatedOn && promulgatedOn > run.measured ? null : entry
 }

@@ -275,10 +275,10 @@ export function laenderFailedTerm(lands: readonly LandCode[], what = 'Entwürfe'
 const LAWS_PENDING = 'die Gesetze des Bundes ohne Entwurf werden noch geladen'
 
 /* The motions of `/api/antraege`, on their way or failed, in the same register, by the kinds the view holds (22.12.2026). */
-const ANTRAEGE_NOUN: Record<'initiativ' | 'ausschuss' | 'beide', string> = {
-  initiativ: 'die Initiativanträge',
-  ausschuss: 'die Ausschussanträge',
-  beide: 'die Initiativ- und Ausschussanträge',
+function antraegeNounDe(kinds: readonly AntragKind[] | undefined): string {
+  const committee = kinds?.includes('ausschussantrag') ?? false
+  const members = !kinds || kinds.includes('initiativantrag')
+  return committee && members ? 'die Initiativ- und Ausschussanträge' : committee ? 'die Ausschussanträge' : 'die Initiativanträge'
 }
 /* The treaties of „Staatsverträge" (`/api/staatsvertraege`), likewise. */
 const TREATIES_PENDING = 'die Staatsverträge werden noch geladen'
@@ -556,7 +556,7 @@ export function kindsAdmit(
   if (!v.weg.length) return !kinds.includes('ministerien') || ministryOk
   return v.weg.some((k) => kinds.includes(k) &&
     (k !== 'ministerien' || ministryOk) &&
-    (k !== 'klubs' || moverAdmitsAntrag(values.movers ?? '', { moverClubs: row.clubs ? [...row.clubs] : null })))
+    (k !== 'klubs' || moverAdmitsAntrag(values.movers ?? '', { kind: 'initiativantrag', moverClubs: row.clubs ? [...row.clubs] : null })))
 }
 
 /**
@@ -637,7 +637,9 @@ const LAW_ITEM_ROUTE: Record<LawWithoutBegutachtung['item']['kind'], RouteFilter
 }
 
 /**
- * Whether a view shows every Initiativantrag of `/api/antraege` as a row
+ * Whether a view shows every motion of a kind of `/api/antraege` as a row
+ * — the Initiativanträge under „Klubs", since 22.12.2026 the committee's
+ * motions under „Ausschüsse" (`ANTRAG_ROUTE`) —
  * (18.12.2026, maintainer's decision: with nothing chosen the Bund's list
  * holds everything it can hold, and every control only narrows): a law
  * norm, „Entwurf" all, and no route ticked or „Initiativantrag" among them.
@@ -649,7 +651,7 @@ const LAW_ITEM_ROUTE: Record<LawWithoutBegutachtung['item']['kind'], RouteFilter
  * as a row of its own: an Antrag that carries a draft's text is that
  * draft's row (`antraegeAtStations`).
  */
-export function antragRowsOf(v: ArtView, kind: AntragKind = 'initiativantrag'): boolean {
+export function antragRowsOf(v: ArtView, kind: AntragKind): boolean {
   if (!isLawNorm(v.norm) || v.begutachtung !== '') return false
   return !v.weg.length || v.weg.includes(ANTRAG_ROUTE[kind])
 }
@@ -667,13 +669,8 @@ const ANTRAG_LAW_ITEM: Record<AntragKind, LawWithoutBegutachtung['item']['kind']
 /** The motions of `/api/antraege`, each kind once. */
 export const ANTRAG_KINDS: readonly AntragKind[] = ['initiativantrag', 'ausschussantrag']
 
-/** Whether a view holds any motion of `/api/antraege` as a row (`antragRowsOf`), of either kind. */
-export function anyAntragRowsOf(v: ArtView): boolean {
-  return ANTRAG_KINDS.some((kind) => antragRowsOf(v, kind))
-}
-
 /** Whether a view holds a kind's motions under „Ohne Entwurf" (`antragStandsIn`): where its laws stand. */
-export function antragOhneRowsOf(v: ArtView, kind: AntragKind = 'initiativantrag'): boolean {
+export function antragOhneRowsOf(v: ArtView, kind: AntragKind): boolean {
   return v.begutachtung === 'ohne' && viewAdmitsBundLaw(v, ANTRAG_LAW_ITEM[kind])
 }
 
@@ -786,22 +783,18 @@ export function joinAntragLaws(
   const lawOf = new Map<string, FederalLaw>()
   const represented = new Set<string>()
   if (!antraege || !laws) return { lawOf, represented }
-  const anträge = new Set(antraege.map(antragJoinKey))
+  // Keyed as the rows are (`antragRowKey`), which tells the two kinds apart.
+  const anträge = new Set(antraege.map(antragRowKey))
   for (const law of laws) {
     // A committee's motion and its law since 22.12.2026, as an Initiativantrag and its.
     const kind = antragKindOfLaw(law)
     if (!kind) continue
-    const key = antragJoinKey({ ...law.item, kind })
+    const key = antragRowKey({ ...law.item, kind })
     if (!anträge.has(key) || lawOf.has(key)) continue
     lawOf.set(key, law)
     represented.add(law.bgblNumber)
   }
   return { lawOf, represented }
-}
-
-/** The key `joinAntragLaws` files an Antrag under: its row's (`antragRowKey`), which tells the two kinds apart. */
-export function antragJoinKey(a: Pick<AntragRow, 'gp' | 'inr' | 'kind'>): string {
-  return antragRowKey(a)
 }
 
 /**
@@ -1097,14 +1090,25 @@ function antragStraddlesSourceDe(coversFrom: string): string {
 }
 
 /**
- * The list's one note on the Initiativanträge, where they did not all come
- * whole (14.11.2026): the Kundmachungen unread, or the flag of some still in
- * the house not read in time — then those rows say „in Behandlung" and
- * nothing about a Stellungnahme. Two gaps, two sentences. Empty where none.
+ * The list's one note on the motions, where they did not all come whole
+ * (14.11.2026): the Kundmachungen unread, or the flag of some still in the
+ * house not read in time — then those rows say „in Behandlung" and nothing
+ * about a Stellungnahme. Two gaps, two sentences. Empty where none.
+ *
+ * Of the kinds the view holds only (`kinds`, 22.12.2026), and of the rows it
+ * holds: `items` after the motions a draft's row or the second round stands
+ * for are taken out (`antraegeAtStations`). A note on Ausschussanträge under
+ * „Klubs" alone, or on one the second round shows open, would speak of rows
+ * the reader cannot see.
  */
-export function antragGapNotes(a: Pick<AntraegeResponse, 'bgblUnread'> & Partial<Pick<AntraegeResponse, 'gp' | 'coversFrom' | 'statementCounts' | 'committeeMotionsUnread'>> & { items: readonly (Pick<AntragRow, 'state'> & Partial<Pick<AntragRow, 'kind'>>)[] } | null | undefined): string[] {
+export function antragGapNotes(
+  a: Pick<AntraegeResponse, 'bgblUnread'> & Partial<Pick<AntraegeResponse, 'gp' | 'coversFrom' | 'statementCounts' | 'committeeMotionsUnread'>> & { items: readonly Pick<AntragRow, 'state' | 'kind'>[] } | null | undefined,
+  kinds: readonly AntragKind[],
+): string[] {
   if (!a) return []
-  const unverified = a.items.filter((i) => i.state === 'pending-unverified')
+  const items = a.items.filter((i) => kinds.includes(i.kind))
+  const initiativ = kinds.includes('initiativantrag') && items.some((i) => i.kind === 'initiativantrag')
+  const unverified = items.filter((i) => i.state === 'pending-unverified')
   // Each kind in its own word (22.12.2026); a committee's motion is no Initiativantrag.
   const unverifiedDe = listDe([
     ...countedOfKind(unverified, 'initiativantrag', 'Initiativantrag', 'Initiativanträgen'),
@@ -1121,22 +1125,23 @@ export function antragGapNotes(a: Pick<AntraegeResponse, 'bgblUnread'> & Partial
     ...(unverified.length ? [gapDe('unavailable', `ob eine Stellungnahme möglich ist, bei ${unverifiedDe}.`)] : []),
     /* The period's item list failed (22.12.2026): the committee's motions
      * that are no longer open are missing as a whole. */
-    ...(a.committeeMotionsUnread ? [COMMITTEE_MOTIONS_UNREAD] : []),
-    /* The Stellungnahmen per Antrag (15.12.2026, `getAntragStatementCounts`):
-     * a read that failed, or a period too large for one read — then each
-     * Antrag's own page counts them. */
-    ...(a.statementCounts === 'failed' && a.items.length ? [ANTRAG_COUNTS_FAILED] : []),
-    ...(a.statementCounts === 'tooMany' && a.items.length ? [ANTRAG_COUNTS_TOO_MANY] : []),
+    ...(a.committeeMotionsUnread && kinds.includes('ausschussantrag') ? [COMMITTEE_MOTIONS_UNREAD] : []),
+    /* The Stellungnahmen per Initiativantrag (15.12.2026,
+     * `getAntragStatementCounts`): a read that failed, or a period too large
+     * for one read — then each Antrag's own page counts them. */
+    ...(a.statementCounts === 'failed' && initiativ ? [ANTRAG_COUNTS_FAILED] : []),
+    ...(a.statementCounts === 'tooMany' && initiativ ? [ANTRAG_COUNTS_TOO_MANY] : []),
   ]
 }
 
 /** „1 Initiativantrag", or nothing where the kind has none (`antragGapNotes`). */
-function countedOfKind(items: readonly Partial<Pick<AntragRow, 'kind'>>[], kind: AntragKind, one: string, many: string): string[] {
-  const n = items.filter((i) => (i.kind ?? 'initiativantrag') === kind).length
+function countedOfKind(items: readonly Pick<AntragRow, 'kind'>[], kind: AntragKind, one: string, many: string): string[] {
+  const n = items.filter((i) => i.kind === kind).length
   return n ? [countLabelDe(n, one, many)] : []
 }
 
-const COMMITTEE_MOTIONS_UNREAD = gapDe('unavailable', 'die Ausschussanträge, zu denen keine Stellungnahme mehr möglich ist.')
+/** The period's item list unread (22.12.2026): every committee's motion that is no longer open is missing. */
+export const COMMITTEE_MOTIONS_UNREAD = gapDe('unavailable', 'die Ausschussanträge, zu denen keine Stellungnahme mehr möglich ist.')
 const ANTRAG_COUNTS_FAILED = gapDe('unavailable', 'wie viele Stellungnahmen zu den Initiativanträgen eingelangt sind.')
 const ANTRAG_COUNTS_TOO_MANY = gapDe('outOfScope', 'die Zahl der Stellungnahmen je Initiativantrag in dieser Gesetzgebungsperiode; es sind zu viele für eine Abfrage. Die Seite jedes Antrags nennt sie.')
 
@@ -2117,7 +2122,7 @@ export type DraftCountInput = {
    */
   ausschussantraege?: number
   /** Which kinds of `/api/antraege` the view holds, for the words of `pending` and `failed`; Initiativanträge where unsaid. */
-  antraegeKinds?: 'initiativ' | 'ausschuss' | 'beide'
+  antraegeKinds?: readonly AntragKind[]
   /**
    * The Landtag motions that stand as rows of their own on a list of the
    * Länder (19.12.2026, `landAntragStandsIn`): counted as „Initiativanträge",
@@ -2268,7 +2273,7 @@ function draftCountTerms(c: DraftCountInput): { counted: string[]; failed: strin
   if (ris === 'failed') failed.push(RIS_FAILED[view.norm])
   if (c.vorlagen === 'failed') failed.push(VORLAGEN_FAILED)
   else if (Array.isArray(c.vorlagen) && c.vorlagenUnread) failed.push(vorlagenUnreadTerm(c.vorlagenUnread))
-  if (c.antraege === 'failed') failed.push(`${ANTRAEGE_NOUN[c.antraegeKinds ?? 'initiativ']} sind gerade nicht abrufbar`)
+  if (c.antraege === 'failed') failed.push(`${antraegeNounDe(c.antraegeKinds)} sind gerade nicht abrufbar`)
   if (c.treaties === 'failed') failed.push(TREATIES_FAILED)
   if (c.landAntraege === 'failed') failed.push(LAND_ANTRAEGE_FAILED)
   const pendingTerms: string[] = []
@@ -2282,7 +2287,7 @@ function draftCountTerms(c: DraftCountInput): { counted: string[]; failed: strin
   const together = laenderPending && landLawsPending && sameLands(laenderPending, landLawsPending)
   if (c.vorlagen === 'pending') pendingTerms.push(VORLAGEN_PENDING)
   if (lawsPending) pendingTerms.push(LAWS_PENDING)
-  if (c.antraege === 'pending') pendingTerms.push(`${ANTRAEGE_NOUN[c.antraegeKinds ?? 'initiativ']} werden noch geladen`)
+  if (c.antraege === 'pending') pendingTerms.push(`${antraegeNounDe(c.antraegeKinds)} werden noch geladen`)
   if (c.treaties === 'pending') pendingTerms.push(TREATIES_PENDING)
   if (landAntraegePending) pendingTerms.push(`${laenderFailedTerm(landAntraegePending, 'Initiativanträge')} werden noch geladen`)
   if (laenderPending) pendingTerms.push(laenderPendingTerm(laenderPending, together ? 'Entwürfe und Gesetze' : 'Entwürfe'))

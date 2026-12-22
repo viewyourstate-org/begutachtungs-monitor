@@ -491,15 +491,18 @@ const rankedStands = computed(() => meState.value !== 'ready' || rankedShown.val
       </EntryList>
 
       <!-- „Im Nationalrat beschlossen, noch nicht kundgemacht" (19.12.2026):
-           the decided Initiativanträge, each with its line; left out where
+           the decided motions (Initiativanträge, and committee's motions
+           since 22.12.2026), each with its line; left out where
            there is none and while the Anträge are on their way. The first
            three, as every preview; the heading's link leads to the tab
            where all stand, among others, so it names no number. -->
-      <div v-if="decidedShown.length" class="mt-8">
+      <div v-if="decidedShown.length || decided.notes.length" class="mt-8">
         <ListHeader :id="ENACTED.decided.id" :to="ENACTED.decided.to" :noun="ENACTED.decided.noun" :level="3">
           {{ ENACTED.decided.heading }}
         </ListHeader>
-        <EntryList :entries="decidedShown" lead="Antrag" :heading-level="4" class="mt-3" />
+        <EntryList v-if="decidedShown.length" :entries="decidedShown" lead="Antrag" :heading-level="4" class="mt-3" />
+        <!-- The committee's motions missing where the item list was not read (22.12.2026). -->
+        <GapNote v-for="n in decided.notes" :key="n" :text="n" class="mt-3 text-sm text-ink-muted" />
         <!-- The list by the rows' line (20.12.2026): every Antrag of the
              period, decided or promulgated, with new provisions since it
              was moved; a set wider than the block's, so its own link. -->

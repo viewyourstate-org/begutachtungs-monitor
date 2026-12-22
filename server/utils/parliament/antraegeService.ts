@@ -22,21 +22,20 @@
  * run on into the leaf cache, so the next request has them. The Jahrgänge
  * failing makes no row `promulgated` and says so (`bgblUnread`).
  */
-import type { AntraegeResponse, AntragRow, DraftChain } from '#shared/types'
+import type { AntraegeResponse, DraftChain } from '#shared/types'
 import { gpHasEnded, periodAgainstSource } from '#shared/utils/gp'
 import { todayIso } from '#shared/utils/format'
 import { withinBudget } from '../http/budget'
 import { mapWithConcurrency } from '../pool'
-import { pickBgblIForCommitteeMotion, pickBgblIForItem } from '../ris/bgblVorlage'
+import { pickBgblIForItem } from '../ris/bgblVorlage'
 import { getBgblTeil1Year } from '../ris/bgblService'
 import type { BgblRecord } from '../ris/bgblJoin'
 import { BGBL_AUTH_FROM, yearsOfPeriod } from '../ris/skippedLaws'
 import { ANTRAG_AFTER_MOVING, afterMovingEntryFor } from './antragAfterMovingFile'
 import { afterMovingMeasuredOf } from '#shared/utils/antragAfterMoving'
 import { getAntragStatementCounts, type AntragStatementCounts } from './antragStatementCounts'
-import { antragRowOf, classifyAntrag, committeeMotionRowOf, compareAntragRows, needsReading, readAntragDetail, type AntragReading } from './antraege'
+import { antragRowOf, classifyAntrag, committeeMotionsOf, compareAntragRows, needsReading, readAntragDetail, type AntragReading } from './antraege'
 import { getAntraegeForGp, getCurrentGp, getGegenstand, getItemsForGp } from './drafts'
-import type { ItemRow } from './list101'
 import { committeeOfDescription } from './vorlageDetailAssembly'
 import { getStationMapForGp } from './stationMap'
 
@@ -104,7 +103,7 @@ export async function getAntraege(gp: string): Promise<AntraegeResponse> {
   const bgblOf = new Map(own.map((row) => [row.inr, records ? pickBgblIForItem(records, gp, { ityp: 'A', inr: row.inr }) : null]))
 
   const motions = (periodItems ?? []).filter((row) => row.doktyp === 'BUA' && !carried.has(row.citation))
-  const motionBgblOf = new Map(motions.map((row) => [row.inr, records ? pickBgblIForCommitteeMotion(records, gp, row.inr) : null]))
+  const motionBgblOf = new Map(motions.map((row) => [row.inr, records ? pickBgblIForItem(records, gp, { ityp: 'I', inr: row.inr, committeeMotion: true }) : null]))
 
   // The records, as they arrive: what came within the budget counts, the
   // rest goes on into the leaf cache. Every committee's motion's record,
@@ -138,9 +137,14 @@ export async function getAntraege(gp: string): Promise<AntraegeResponse> {
       const view = antragRowOf(row, state, bgbl, reading, { count: statementCountOf(counted, row.inr), state: countState })
       // What became of the text after it was moved: the committed file's
       // entry, never computed here (a cold period is some 500 requests).
-      return state === 'decided' || state === 'promulgated' ? { ...view, afterMoving: afterMovingEntryFor(gp, row.inr, bgbl?.datum ?? null) } : view
+      return state === 'decided' || state === 'promulgated' ? { ...view, afterMoving: afterMovingEntryFor(gp, 'initiativantrag', row.inr, bgbl?.datum ?? null) } : view
     })
-    .concat(committeeMotionsOf(motions, { running, motionBgblOf, motionReadings }))
+    .concat(committeeMotionsOf(motions, {
+      running,
+      bgblOf: motionBgblOf,
+      readings: motionReadings,
+      afterMovingOf: (inr, promulgatedOn) => afterMovingEntryFor(gp, 'ausschussantrag', inr, promulgatedOn),
+    }))
     .sort(compareAntragRows)
   // A period that ended before the Bundesgesetzblatt in RIS begins was
   // never read: no failure, and the list says it in its own words
@@ -156,29 +160,6 @@ export async function getAntraege(gp: string): Promise<AntraegeResponse> {
     statementCounts: countState,
     afterMovingMeasured: afterMovingMeasuredOf(ANTRAG_AFTER_MOVING[gp]),
   }
-}
-
-/**
- * The committee's motions as rows (22.12.2026), by the rule of the
- * Initiativanträge (`classifyAntrag`); the vote is the row's
- * (`ItemRow.voteCarried`). An open one stays out: it is the second round's
- * row (`getOpenVorlagen`), which carries its count and its Begutachtung,
- * and the list would hold it twice. One whose record did not arrive stays
- * in at the weakest state its row carries (`pending-unverified`, „in
- * Behandlung"); the page drops it where the second round lists it.
- */
-function committeeMotionsOf(
-  motions: readonly ItemRow[],
-  o: { running: boolean; motionBgblOf: ReadonlyMap<number, BgblRecord | null>; motionReadings: ReadonlyMap<number, AntragReading & { committee: string | null }> },
-): AntragRow[] {
-  return motions.flatMap((row) => {
-    const bgbl = o.motionBgblOf.get(row.inr) ?? null
-    const reading = o.motionReadings.get(row.inr)
-    const state = classifyAntrag(row, { running: o.running, promulgated: bgbl !== null, reading })
-    if (state === 'open') return []
-    const view = committeeMotionRowOf(row, state, bgbl, reading, reading?.committee ?? null)
-    return [state === 'decided' || state === 'promulgated' ? { ...view, afterMoving: afterMovingEntryFor(row.gp, row.inr, bgbl?.datum ?? null, 'ausschussantrag') } : view]
-  })
 }
 
 /** An Antrag's count from the period's: 0 where the read holds none for it, null where there is no count. */

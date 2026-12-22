@@ -1,6 +1,7 @@
 /**
  * GET /api/antraege?gp= → AntraegeResponse: every Initiativantrag on a
- * Bundesgesetz of a period with where it stands — rows of the Bund's list
+ * Bundesgesetz of a period, and since 22.12.2026 every committee's own
+ * motion no longer open for Stellungnahmen (`AntragRow.kind`), with where it stands — rows of the Bund's list
  * by default since 18.12.2026 (decision 1 of 14.11.2026 had them under an
  * option of their own). The Anträge a draft's row names as the route its
  * text took are rows of that draft and stay out (`carriedAntraege`).

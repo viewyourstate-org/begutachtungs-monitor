@@ -31,7 +31,8 @@ import { bgblLong } from '../../../shared/utils/format'
 import { isMiterledigt, mergedWithOf } from '../../../shared/utils/miterledigung'
 import { isFilingOpen } from './detailJson'
 import { stripHtmlToText } from './htmlText'
-import type { AntragListRow, VorlageRow } from './list101'
+import type { AfterMoving } from '../../../shared/utils/antragAfterMoving'
+import type { AntragListRow, ItemRow, VorlageRow } from './list101'
 
 /** List 101's `Status` while the Nationalrat or the Bundesrat still has the item (`STATUS_IN_PROCEDURE`). */
 export const ANTRAG_STATUS_IN_HOUSE: ReadonlySet<string> = new Set(['1', '2', '3', '4'])
@@ -135,7 +136,7 @@ export function antragRowOf(
  * A committee's own motion as a row (22.12.2026): its state by the same
  * rule as an Initiativantrag's (`classifyAntrag`, over list 101's vote and
  * the record), its law by the Kundmachung that names it as its
- * Ausschussbericht (`pickBgblIForCommitteeMotion`), its mover by its
+ * Ausschussbericht (`pickBgblIForItem`, `committeeMotion`), its mover by its
  * record's description (`committeeOfDescription`). No Klubs and no count:
  * no Klub moves it, and the period's count reads the Anträge alone
  * (`AntragStatementCountState`, `unasked`).
@@ -164,6 +165,36 @@ export function committeeMotionRowOf(
     statementCount: null,
     statementCountState: 'unasked',
   }
+}
+
+/**
+ * The committee's motions as rows (22.12.2026), by the rule of the
+ * Initiativanträge (`classifyAntrag`); the vote is the row's
+ * (`ItemRow.voteCarried`). An open one stays out: it is the second round's
+ * row (`getOpenVorlagen`), which carries its count and its Begutachtung,
+ * and the list would hold it twice. One whose record did not arrive stays
+ * in at the weakest state its row carries (`pending-unverified`, „in
+ * Behandlung"); the page drops it where the second round lists it. A
+ * decided or promulgated one carries its line „Gesetzestext seit der
+ * Einbringung" (`afterMovingOf`, the committed file's entry).
+ */
+export function committeeMotionsOf(
+  motions: readonly ItemRow[],
+  o: {
+    running: boolean
+    bgblOf: ReadonlyMap<number, { nummer: string; datum: string } | null>
+    readings: ReadonlyMap<number, AntragReading & { committee: string | null }>
+    afterMovingOf: (inr: number, promulgatedOn: string | null) => AfterMoving | null
+  },
+): AntragRow[] {
+  return motions.flatMap((row) => {
+    const bgbl = o.bgblOf.get(row.inr) ?? null
+    const reading = o.readings.get(row.inr)
+    const state = classifyAntrag(row, { running: o.running, promulgated: bgbl !== null, reading })
+    if (state === 'open') return []
+    const view = committeeMotionRowOf(row, state, bgbl, reading, reading?.committee ?? null)
+    return [state === 'decided' || state === 'promulgated' ? { ...view, afterMoving: o.afterMovingOf(row.inr, bgbl?.datum ?? null) } : view]
+  })
 }
 
 /** How far up the list a state stands: where one can take part first (decision of 14.11.2026). */

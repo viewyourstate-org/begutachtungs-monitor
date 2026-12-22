@@ -88,7 +88,7 @@ export function draftHaystack(item: DraftSearchFields): string {
  * committee's motion's row (22.12.2026) its committee as printed, as its
  * open row's (`openVorlageHaystack`).
  */
-export function antragHaystack(a: Pick<AntragRow, 'title' | 'citation' | 'state' | 'bgbl' | 'topics'> & Partial<Pick<AntragRow, 'kind' | 'committee'>>): string {
+export function antragHaystack(a: Pick<AntragRow, 'title' | 'citation' | 'state' | 'bgbl' | 'topics' | 'kind'> & Partial<Pick<AntragRow, 'committee'>>): string {
   const by = a.kind === 'ausschussantrag' ? ` ${committeeMovedByDe(a.committee)}` : ''
   return `${a.title} ${a.citation}${topicsHaystack(a.topics)}${by}${a.state === 'promulgated' ? printedBgbl(a.bgbl?.number) : ''}`
 }

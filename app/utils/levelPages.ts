@@ -68,7 +68,7 @@ import type {
   RisConsultationsResponse,
 } from '#shared/types'
 import { bgblOrderKey } from '#shared/utils/citations'
-import { antragRow, compareRowsByFrist, compareRowsForStations, draftRows, isLandLaw, landRow, lawRow, meRow, risRow, vorlageRow, type DraftListRow } from '#shared/utils/draftOrder'
+import { antragRow, antragRowKey, compareRowsByFrist, compareRowsForStations, draftRows, isLandLaw, landRow, lawRow, meRow, risRow, vorlageRow, type DraftListRow } from '#shared/utils/draftOrder'
 import { GAZETTE_NAME, draftStationLabel } from '#shared/utils/draftStations'
 import { EU_MEMBER_STATE_NAME_DE, EU_PAGE_TITLE_DE } from '#shared/utils/eu'
 import { countLabelDe, formatDateDe } from '#shared/utils/format'
@@ -102,7 +102,7 @@ import {
   VON_KIND_PARAM,
   antraegeAtStations,
   antragGapNotes,
-  antragJoinKey,
+  COMMITTEE_MOTIONS_UNREAD,
   federalLawsOf,
   joinAntragLaws,
   lawsReachNoteDe,
@@ -857,8 +857,9 @@ export function vorlagenAtTabsOf(r: Pick<DashboardSecondRound, 'items' | 'unread
 }
 
 /**
- * What `/bund` keeps of the Initiativanträge: the open ones and the list's
- * notes on them (`antragGapNotes`). Not cut to the first rows: which of
+ * What `/bund` keeps of `/api/antraege`: the open Initiativanträge and the
+ * list's notes on them (`antragGapNotes`); a committee's motion is never
+ * open here, the second round holds it. Not cut to the first rows: which of
  * them the tab lists depends on the Ministerialentwürfe beside them
  * (`MeTopics.named`), another request, which may answer later.
  *
@@ -876,6 +877,8 @@ export interface OpenAntraege {
   promulgated: AntragRow[]
   decided: AntragRow[]
   bgblUnread: boolean
+  /** The period's item list was not read: the decided committee's motions are missing (`bundDecidedRows`). */
+  committeeMotionsUnread: boolean
   /** The day of the count behind the decided rows' line (`afterMovingMeasured`), for its credit. */
   afterMovingMeasured: string | null
 }
@@ -884,7 +887,10 @@ export function openAntraegeOf(r: AntraegeResponse): OpenAntraege {
   return {
     gp: r.gp,
     items: r.items.filter((a) => a.state === 'open'),
-    notes: antragGapNotes(r),
+    /* „Offene Anträge" holds the open Initiativanträge of this answer; an
+     * open committee's motion is the second round's row, with its notes. */
+    notes: antragGapNotes(r, ['initiativantrag']),
+    committeeMotionsUnread: !!r.committeeMotionsUnread,
     promulgated: newestInGazette(r.items.filter((a) => a.state === 'promulgated'), (a) => a.bgbl?.number, ENACTED_KEPT),
     decided: r.items.filter((a) => a.state === 'decided'),
     bgblUnread: !!r.bgblUnread,
@@ -1276,7 +1282,7 @@ export function bundEnactedPreview(s: {
   const rows = [
     ...meRows,
     ...(laws?.first ?? []).filter((l) => !join.represented.has(l.bgblNumber)).map((l) => lawRow(l)).filter(notHeld),
-    ...(promulgated ?? []).map((a) => antragRow(a, join.lawOf.get(antragJoinKey(a)))).filter(notHeld),
+    ...(promulgated ?? []).map((a) => antragRow(a, join.lawOf.get(antragRowKey(a)))).filter(notHeld),
   ].sort((a, b) => compareGazette(rowGazetteNumber(a), rowGazetteNumber(b)) || a.key.localeCompare(b.key))
   const failed = [
     ...(s.drafts.state === 'failed' || (s.drafts.state === 'ready' && !s.drafts.data?.placed) ? [DE.failedSource.drafts] : []),
@@ -1311,17 +1317,23 @@ export function bundEnactedPreview(s: {
  * motion was a row only while open or once promulgated, and the block held
  * Initiativanträge alone without saying so. Empty while the Anträge are on
  * their way or failed (the block's notes say a failure), and where none is
- * decided: a heading over nothing is noise.
+ * decided: a heading over nothing is noise. Where the period's item list
+ * was not read, the committee's motions are missing, and the block says so
+ * (`notes`), with or without rows (code review, 22.12.2026).
  */
-export function bundDecidedRows(antraege: PageSource<OpenAntraege>, named: readonly string[] = []): { rows: EntryView[]; total: number } {
-  if (antraege.state !== 'ready' || !antraege.data) return { rows: [], total: 0 }
+export function bundDecidedRows(antraege: PageSource<OpenAntraege>, named: readonly string[] = []): { rows: EntryView[]; total: number; notes: string[] } {
+  if (antraege.state !== 'ready' || !antraege.data) return { rows: [], total: 0, notes: [] }
   const skip = new Set(named)
   const all = antraege.data.decided
     .filter((a) => !skip.has(a.citation))
     .sort((a, b) => b.date.localeCompare(a.date) || b.inr - a.inr)
   // The block's three, as every preview on the page (maintainer,
   // 19.12.2026); the heading's link leads to the tab where all stand.
-  return { rows: all.slice(0, LEVEL_PREVIEW_ROWS).map((a) => viewOfRow(antragRow(a))), total: all.length }
+  return {
+    rows: all.slice(0, LEVEL_PREVIEW_ROWS).map((a) => viewOfRow(antragRow(a))),
+    total: all.length,
+    notes: antraege.data.committeeMotionsUnread ? [COMMITTEE_MOTIONS_UNREAD] : [],
+  }
 }
 
 /**
