@@ -16,7 +16,7 @@ import { getFederalLaws } from '../ris/skippedLawsService'
 import { enactmentOfItem } from './draftDetail'
 import { getCurrentGp, getDraftsForGp, getGegenstand } from './drafts'
 import { findPrecedingDraft } from './precedingDraft'
-import { routePathsWithin } from './routePathsService'
+import { ROUTES_BUDGET_MS, routePathsWithin } from './routePathsService'
 import { assembleVorlageDetail, draftOfPreconst, pageKindOf, relatedItemsOf, relatedWithPages, type VorlageContent } from './vorlageDetailAssembly'
 import { EBR_DOKTYP, findBundesratObjection, lawOfEbr, type EbrContent } from './detailJson'
 import { VOLKSBEGEHREN_FIRST_GP, anliegenPath } from '#shared/utils/anliegen'
@@ -134,9 +134,6 @@ async function evidenceOfNoBegutachtung(
   if (!drafts) return false
   return findPrecedingDraft({ title, date: content.einlangen ?? null }, drafts.items) === null
 }
-
-/** The motion routes on a motion's page (`routePathsWithin`); past it the measured table answers. */
-const ROUTES_BUDGET_MS = 2_000
 
 export async function getVorlageDetail(root: VorlageRoot): Promise<VorlageDetail> {
   const [content, currentGp] = await Promise.all([requireVorlageItem(root), getCurrentGp()])

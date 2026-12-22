@@ -37,6 +37,7 @@
 import type { MotionPath, DraftChain, MotionRoute } from '../types'
 import { ANTRAG_PATHS, ANTRAG_PATHS_MEASURED } from './antragPathTable'
 import { committeeMovedByDe, moversNoteDe } from './clubs'
+import { gapDe } from './gaps'
 import { itemPath } from './procedureRoot'
 
 /** From this share of the draft's own Gesetzestext on, the draft took the Antrag route. */
@@ -155,6 +156,41 @@ export function draftTookCommitteeRoute(d: {
 export function carriesDraft(path: MotionPath | null | undefined): path is MotionPath {
   return Boolean(path && path.draftShare >= CARRIES_DRAFT_SHARE)
 }
+
+/**
+ * The motion a draft's page follows into „Im Parlament" and „Im
+ * Bundesgesetzblatt" (22.12.2026, `MotionRecord`), or null: the Frist
+ * over, no Regierungsvorlage in the draft's stage record, and a motion
+ * that carries the draft (`carriesDraft`). One condition for the page
+ * (`getDraftDetail`, `motionRecordOf`) and the comparison's endpoints
+ * (`draftMotionOf`), so the two never disagree about which draft has one.
+ */
+export function wholeCarryingPath(d: { active: boolean; rvLinked: boolean; path: MotionPath | null | undefined }): MotionPath | null {
+  return !d.active && !d.rvLinked && carriesDraft(d.path) ? d.path : null
+}
+
+/**
+ * Is the motion compared with the draft on the draft's own root
+ * (22.12.2026)? An Initiativantrag is: its text is the `antrag` station,
+ * the whole way from the draft. A committee's motion is not — its text
+ * would stand at the Regierungsvorlage's station, under the Vorlage's
+ * rules, and no such pair has been measured (`COMMITTEE_MOTION_NOT_COMPARED_DE`).
+ */
+export function motionComparedOnDraftRoot(kind: MotionRoute | null | undefined): boolean {
+  return kind === 'initiativantrag'
+}
+
+/**
+ * Why a draft carried whole by a committee's motion shows no comparison
+ * with it (22.12.2026, `motionComparedOnDraftRoot`). Our choice, for every
+ * such draft; the motion's own page compares its text onwards. Said by
+ * the draft's page in place of the comparison, and by the comparison's
+ * endpoint where a request names the pair anyway.
+ */
+export const COMMITTEE_MOTION_NOT_COMPARED_DE = gapDe(
+  'outOfScope',
+  'ein Vergleich des Entwurfs mit einem Ausschussantrag Paragraph für Paragraph. Der Monitor vergleicht einen Entwurf bisher nur mit einem Initiativantrag, der ihn enthält; wie der Ausschussantrag weiter geändert wurde, steht auf seiner Seite.',
+)
 
 /**
  * The other direction (decision 9 of 14.11.2026; the committee's motion

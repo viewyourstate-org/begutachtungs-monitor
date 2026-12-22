@@ -33,7 +33,7 @@ import type {
 } from '../../../shared/types'
 import { chainCoverageOf } from '../../../shared/utils/draftStations'
 import { mayBeNamed } from './namedInRv'
-import { carriesDraft, draftsCarriedBy } from '../../../shared/utils/motionPath'
+import { carriesDraft, draftsCarriedBy, wholeCarryingPath } from '../../../shared/utils/motionPath'
 import { gpEndedOn, gpHasEnded } from '../../../shared/utils/gp'
 import {
   findHandoff,
@@ -119,11 +119,25 @@ export interface MotionRead {
 }
 
 /**
+ * What the server read of the motion, put together (`readMotion`): a record
+ * whose read failed is unread for the text list too. The list of
+ * Parliament's versions comes from the record read here, the enactment
+ * from its own read — where only the first failed, the page showed an
+ * empty list of versions and said nothing; now „Im Parlament" says the
+ * record is not readable (`rvRecordUnread`), as where both failed.
+ */
+export function motionReadOf(kind: MotionRoute, enactment: EnactmentInfo, content: Pick<DraftDetailContent, 'statements'> | null): MotionRead {
+  const unread = content === null || Boolean(enactment.rvRecordUnread)
+  return { kind, enactment: unread ? { ...enactment, rvRecordUnread: true } : enactment, content: unread ? null : content }
+}
+
+/**
  * The motion's record on the draft's page (22.12.2026, `MotionRecord`), or
  * null. Only where the draft took the motion's route whole: no Vorlage, the
- * Frist over, and the motion carries the draft (`carriesDraft`) — the same
- * condition under which the rail moves the draft's stations
- * (`stations()`). A partial match stays a link under „Stand".
+ * Frist over, and the motion carries the draft (`wholeCarryingPath`, the
+ * comparison's condition too) — the same condition under which the rail
+ * moves the draft's stations (`stations()`). A partial match stays a link
+ * under „Stand".
  *
  * Where the motion's record could not be read, or named no Kundmachung that
  * could be read in time, the Kundmachung the route proved stands: RIS's
@@ -137,12 +151,13 @@ export function motionRecordOf(
   motionPath: MotionPath | null,
   draft: { active: boolean; hasEnactment: boolean },
 ): MotionRecord | null {
-  if (!read || draft.active || draft.hasEnactment || !carriesDraft(motionPath)) return null
-  if ((motionPath.route ?? 'initiativantrag') !== read.kind) return null
+  // The page's and the comparison's one condition (`wholeCarryingPath`); a Vorlage's enactment is its stage record's link.
+  const path = wholeCarryingPath({ active: draft.active, rvLinked: draft.hasEnactment, path: motionPath })
+  if (!read || !path || (path.route ?? 'initiativantrag') !== read.kind) return null
   const e = read.enactment
   const enactment: EnactmentInfo = e.bgblNumber || e.successor?.bgblNumber
     ? e
-    : { ...e, bgblNumber: motionPath.motion.bgblNumber, bgblRisUrl: null, bgblDate: motionPath.motion.bgblDate ?? null }
+    : { ...e, bgblNumber: path.motion.bgblNumber, bgblRisUrl: null, bgblDate: path.motion.bgblDate ?? null }
   return { kind: read.kind, enactment, textEvolution: itemTextEvolution(read.content) }
 }
 

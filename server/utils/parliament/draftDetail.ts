@@ -11,7 +11,7 @@ import type {
   ProcedureRoot,
   RelatedDraft,
 } from '#shared/types'
-import { carriesDraft } from '#shared/utils/motionPath'
+import { carriesDraft, wholeCarryingPath } from '#shared/utils/motionPath'
 import { STATUS_AT_BUNDESRAT, STATUS_FINISHED } from '#shared/utils/draftStations'
 import { gpHasEnded, intToRoman, romanToInt } from '#shared/utils/gp'
 import { mergedWithOf, mergedWithRefOf } from '#shared/utils/miterledigung'
@@ -34,7 +34,7 @@ import {
   type RawPhase,
   type RvLink,
 } from './detailJson'
-import { assembleDraftDetail, type DraftDetailContent, type MotionRead } from './draftDetailAssembly'
+import { assembleDraftDetail, motionReadOf, type DraftDetailContent, type MotionRead } from './draftDetailAssembly'
 import { itypOfItemKind, parliamentItemUrl, rootCitation } from '#shared/utils/procedureRoot'
 import {
   getCurrentGp,
@@ -54,7 +54,7 @@ import { resolveTreatyBgbl } from './staatsvertraege'
 import { resolveMergedInto } from './mergedInto'
 import { committeeHearingOf } from './committeeHearingService'
 import { takenUpWithin } from './takenUpService'
-import { routePathsWithin, type RoutePaths } from './routePathsService'
+import { ROUTES_BUDGET_MS, routePathsWithin, type RoutePaths } from './routePathsService'
 import { readDebates } from './debates'
 import { assignArticles } from './correspondence'
 
@@ -113,8 +113,6 @@ const BGBL_DATE_BUDGET_MS = 2_000
  * what it showed before the index existed, and the build fills the cache.
  */
 const NAMED_IN_RV_BUDGET_MS = 2_000
-/** The motion routes (`routePathsWithin`): past it the measured table answers, with its day. */
-const ROUTES_BUDGET_MS = 2_000
 
 /**
  * The Kundmachung of a Vorlage or motion whose record at Parliament carries
@@ -534,12 +532,11 @@ export async function getDraftDetail(
   // The record of the motion that carries the draft whole (22.12.2026), so
   // the page follows it into „Im Parlament" and „Im Bundesgesetzblatt" as
   // it follows a Vorlage: read beside the rest once the routes are there.
-  const motionReadP = summary.active
-    ? Promise.resolve(null)
-    : routesP.then((r) => {
-        const path = r?.paths[summary.inr]
-        return carriesDraft(path) ? readMotion(gp, path.route ?? 'initiativantrag', path.motion.inr, path.motion.einlangen, currentGp) : null
-      })
+  // The condition is the comparison's too (`wholeCarryingPath`, `draftMotionOf`).
+  const motionReadP = routesP.then((r) => {
+    const path = wholeCarryingPath({ active: summary.active, rvLinked: rvLinks.length > 0, path: r?.paths[summary.inr] })
+    return path ? readMotion(gp, path.route ?? 'initiativantrag', path.motion.inr, path.motion.einlangen, currentGp) : null
+  })
   const [enactment, related, namedIndex, takenUp, routes, motionBgblDate, motionRead] = await Promise.all([
     enactmentOf(rvLinks, currentGp),
     findRelated(summary, currentGp, rvLinks.length > 0, routesP),
@@ -579,7 +576,8 @@ export async function getDraftDetail(
  * `enactmentOfItem`'s budgets; no source the motion's page does not read.
  *
  * Never throws: a record that cannot be read leaves `rvRecordUnread` on the
- * enactment and no text list, and the page says so (`motionRecordOf`).
+ * enactment and no text list, and the page says so (`motionReadOf`,
+ * `motionRecordOf`).
  */
 async function readMotion(gp: string, kind: MotionRoute, inr: number, einlangen: string, currentGp: string): Promise<MotionRead> {
   const root: ProcedureRoot = { gp, ityp: itypOfItemKind(kind), inr }
@@ -588,7 +586,7 @@ async function readMotion(gp: string, kind: MotionRoute, inr: number, einlangen:
     .catch(() => null)
   const date = content?.einlangen ? content.einlangen.slice(0, 10) : einlangen.slice(0, 10)
   const enactment = await enactmentOfItem(root, { label: rootCitation(root), url: parliamentItemUrl(root), date }, [], currentGp)
-  return { kind, enactment, content: enactment.rvRecordUnread ? null : content }
+  return motionReadOf(kind, enactment, content)
 }
 
 /** The period before `gp` that `findRelated` searches — none before the

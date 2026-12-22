@@ -317,6 +317,14 @@ export async function getRoutePaths(gp: string): Promise<RoutePaths> {
 }
 
 /**
+ * How long a page — a draft's, a motion's — and the draft's comparison
+ * wait for the routes (`routePathsWithin`); past it the measured table
+ * answers with its reach. One budget, so the page and the endpoints its
+ * sections call see the same routes.
+ */
+export const ROUTES_BUDGET_MS = 2_000
+
+/**
  * The same within a budget, for a caller that must answer (a station map,
  * a page): past it the table answers with its reach, and the match goes on
  * into the cache for the next request.

@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import {
   assembleDraftDetail,
+  motionReadOf,
   type DraftDetailInputs,
 } from '../server/utils/parliament/draftDetailAssembly'
 import type { EnactmentInfo, RisMapRow, StatementMeta } from '../shared/types'
@@ -409,5 +410,16 @@ describe('assembleDraftDetail — the motion\'s record (22.12.2026)', () => {
     const r = of({ motionRead: read({ rvRecordUnread: true, bgblNumber: null, bgblRisUrl: null }, null), motionBgblDate: '2022-03-01' })
     expect(r?.enactment).toMatchObject({ rvRecordUnread: true, bgblNumber: 'Bundesgesetzblatt I Nr. 22/2022', bgblRisUrl: null, bgblDate: '2022-03-01' })
     expect(r?.textEvolution).toEqual([])
+  })
+
+  /* The record read for the text list failed and the enactment's own read
+   * did not: no empty list of versions without a word (`motionReadOf`). */
+  it('calls the record unread where the read for its text list failed, whatever the enactment\'s own read did', () => {
+    const own = read()
+    const m = motionReadOf('initiativantrag', own.enactment, null)
+    expect(m.enactment.rvRecordUnread).toBe(true)
+    expect(m.content).toBeNull()
+    expect(motionReadOf('initiativantrag', own.enactment, versions).enactment.rvRecordUnread).toBeFalsy()
+    expect(motionReadOf('initiativantrag', { ...own.enactment, rvRecordUnread: true }, versions).content).toBeNull()
   })
 })
