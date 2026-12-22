@@ -192,18 +192,12 @@ export function draftCarriedBy(
   return draftsCarriedBy(paths, gp, route, motionInr)[0] ?? null
 }
 
-/** The Antrag's page at Parliament. */
-export function motionUrl(gp: string, path: MotionPath): string {
-  // A committee's motion is filed under its Ausschussbericht, item `I`.
-  return `https://www.parlament.gv.at/gegenstand/${gp}/${path.route === 'ausschussantrag' ? 'I' : 'A'}/${path.motion.inr}`
-}
-
 /**
  * The motion's page in the monitor (`/entwuerfe/<GP>/antrag/<nr>`, a
  * committee's under `/ausschussantrag/<nr>` by its Ausschussbericht), which
  * the draft's page links instead of Parliament's (22.12.2026): it follows
  * the motion through the Nationalrat and carries Parliament's link itself.
- * Same period as the draft, as `motionUrl`.
+ * Same period as the draft.
  */
 export function motionPagePath(gp: string, path: MotionPath): string {
   return itemPath(gp, path.route ?? 'initiativantrag', path.motion.inr)

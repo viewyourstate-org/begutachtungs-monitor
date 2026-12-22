@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { FLOOR_SHARE, SHARED_PASSAGE, gesetzestextLink, longestSharedPassage, plainLawText, sharedShingles, sharesOf, shingleSequence, shinglesOf, withoutAmendmentFrame } from '../server/utils/lawtext/textMatch'
 import { matchRoutes, type RouteDraft, type RouteMotion } from '../server/utils/parliament/routeMatch'
-import { antragRouteCitation, motionUrl, committeeRouteCitation, draftTookAntragRoute, routeWordDe } from '../shared/utils/motionPath'
+import { antragRouteCitation, committeeRouteCitation, draftTookAntragRoute, routeWordDe } from '../shared/utils/motionPath'
 import type { MotionPath } from '../shared/types'
 import type { MeAntragReport } from '../scripts/lib/skippedReport'
 
@@ -217,11 +217,9 @@ describe('the motion routes (routeMatch)', () => {
 describe('the route in words', () => {
   const committee = { motion: { inr: 684 }, route: 'ausschussantrag' } as unknown as MotionPath
   const antrag = { motion: { inr: 1162 }, draftShare: 0.83 } as unknown as MotionPath
-  it('names the route and links its item', () => {
+  it('names the route', () => {
     expect(routeWordDe(antrag)).toBe('Initiativantrag')
     expect(routeWordDe(committee)).toBe('Ausschussantrag')
-    expect(motionUrl('XXVIII', antrag)).toBe('https://www.parlament.gv.at/gegenstand/XXVIII/A/1162')
-    expect(motionUrl('XXVIII', committee)).toBe('https://www.parlament.gv.at/gegenstand/XXVIII/I/684')
   })
   it('keeps the option „als Initiativantrag eingebracht" to Initiativanträge', () => {
     const row = (motionRoute?: 'ausschussantrag') => ({ active: false, chain: { motionCitation: motionRoute ? '684 d.B.' : '1162/A', ...(motionRoute ? { motionRoute } : {}) } })
