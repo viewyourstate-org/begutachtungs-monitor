@@ -7,29 +7,18 @@
  * Pure and shared, so the server's feed reads a list as the page does
  * (`app/composables/useDraftList.ts`).
  */
-import type { AntragKind, AntragRow, AntragState, BegutSearchEntry, DraftChain, DraftsResponse, DraftStation, DraftStatus, DraftSummary, FederalLaw, FederalLawsGap, FederalLawsOfPeriod, LandLaw, LandLawSource, LawWithoutBegutachtung, OpenVorlage, RisConsultation, RisConsultationKind, RisConsultationsResponse, TreatyState } from '../../types'
+import type { AntragKind, AntragRow, AntragState, BegutSearchEntry, DraftChain, DraftsResponse, DraftStation, DraftStatus, DraftSummary, FederalLaw, FederalLawsGap, FederalLawsOfPeriod, LandLawSource, OpenVorlage, RisConsultation, RisConsultationKind, RisConsultationsResponse, TreatyState } from '../../types'
 import type { AfterMovingFilter } from '../antragAfterMoving'
 import { antragKindOfLaw, antragRowKey, type DraftListRow } from '../draftOrder'
 import { draftMinistryCodes, type StationLevel } from '../draftStations'
 import { antragPathsCover, antragRouteCitation, committeeRouteCitation, motionRouteCitation } from '../motionPath'
 import { searchDrafts, searchRis } from '../searchHaystack'
 import { antragAfterMovingAdmits } from './afterMoving'
-import { ALL_ARTS, type ArtView, type BegutachtungFilter, FACETS_DE, type NormFilter, type RouteFilter, ROUTES } from './filters'
-import { moverAdmitsAntrag, type MoverFilter } from './movers'
-import { ANTRAG_ROUTE_UNAVAILABLE, begutachtungGapReason, begutachtungGapShort, COMMITTEE_ROUTE_UNAVAILABLE, routeOptionsDe } from './notes'
+import { FACETS_DE } from './filters'
+import type { MoverFilter } from './movers'
+import { ANTRAG_ROUTE_UNAVAILABLE, type AntragDraftsKnown, begutachtungGapReason, begutachtungGapShort, COMMITTEE_ROUTE_UNAVAILABLE, routeOptionsDe, type RowKinds } from './notes'
+import { afterMovingApplyTo, ALL_ARTS, antragOhneRowsOf, antragRowsOf, type ArtView, type BegutachtungFilter, coherentAfterMoving, coherentMovers, coherentView, draftsStand, isLawNorm, kindsAdmit, type NormFilter, type RouteFilter, ROUTES, sameView, viewAdmitsBundLaw, viewAdmitsOpenVorlage } from './view'
 
-/** The kinds of rows the search field and the phone's count line name (`rowNounDe`). */
-export interface RowKinds {
-  drafts: number
-  /** Initiativ-, Ausschuss- and Bundesrat motions. */
-  motions: number
-  /** Regierungsvorlagen without a draft. */
-  vorlagen: number
-  treaties: number
-  laws: number
-}
-
-/** The rows' total, every kind, laws included: the one number beside `rowNounDe`'s word. */
 export function rowTotal(k: RowKinds): number {
   return k.drafts + k.motions + k.vorlagen + k.treaties + k.laws
 }
@@ -69,61 +58,10 @@ export function searchBundHalves(
 }
 
 /* ------------------------------------------------------------------ *
- * The three facets: coherence, the old addresses, the row predicates
+ * The row predicates that need more than the view: the view's own ones
+ * and its coherence rules are in `view.ts`, which `filters.ts` and
+ * `notes.ts` import without importing this module
  * ------------------------------------------------------------------ */
-
-/** A norm whose rows can be laws: the only ones „Entwurf" and the route ask anything of. */
-export function isLawNorm(norm: NormFilter): boolean {
-  return norm === '' || norm === 'gesetz'
-}
-
-/**
- * The view as the state may hold it: under a norm that is no law
- * („Verordnungen", „Andere", „Staatsverträge") „Entwurf" and the route
- * stand disabled and their values drop — a control that does not stand
- * drops its value, from the list and the address, so it cannot cut the rows
- * unseen. The routes in their order, repeats dropped.
- */
-export function coherentView(v: ArtView): ArtView {
-  if (!isLawNorm(v.norm)) return { norm: v.norm, begutachtung: '', weg: [] }
-  return { norm: v.norm, begutachtung: v.begutachtung, weg: ROUTES.filter((r) => v.weg.includes(r)) }
-}
-
-export function sameView(a: ArtView, b: ArtView): boolean {
-  return a.norm === b.norm && a.begutachtung === b.begutachtung && a.weg.length === b.weg.length && a.weg.every((r, i) => b.weg[i] === r)
-}
-
-/* Which rows each view admits — the page asks these for every row kind, so
- * a view's rows are exactly what its controls say (tests/draftFilters,
- * tests/draftFacetsOracle). */
-
-/** „Entwurf" holds drafts: all, or `mit`. */
-const draftsStand = (v: ArtView) => v.begutachtung === '' || v.begutachtung === 'mit'
-/** „Entwurf" holds rows without a draft: all, or `ohne`. */
-const withoutDraftStand = (v: ArtView) => v.begutachtung === '' || v.begutachtung === 'ohne'
-
-/**
- * Whether a row of the given kinds stands under the ticked kinds, each
- * narrowed by its own value (18.12.2026): with kinds ticked, a row stands
- * where one of its kinds is ticked and that kind's value admits it — a
- * Ministerium the row carries, a Klub set its Antrag's movers are; with
- * none ticked every row stands, a Ministerium still narrowing the
- * ministries' rows (under a norm that is no law the kinds are not drawn).
- * A row of no kind (a Gesetzesantrag des Bundesrates) stands only with
- * none ticked.
- */
-export function kindsAdmit(
-  v: Pick<ArtView, 'weg'>,
-  kinds: readonly RouteFilter[],
-  row: { ministries?: readonly string[] | null; clubs?: readonly string[] | null },
-  values: { ministry?: string; movers?: string } = {},
-): boolean {
-  const ministryOk = !values.ministry || (row.ministries ?? []).includes(values.ministry.toUpperCase())
-  if (!v.weg.length) return !kinds.includes('ministerien') || ministryOk
-  return v.weg.some((k) => kinds.includes(k) &&
-    (k !== 'ministerien' || ministryOk) &&
-    (k !== 'klubs' || moverAdmitsAntrag(values.movers ?? '', { kind: 'initiativantrag', moverClubs: row.clubs ? [...row.clubs] : null })))
-}
 
 /**
  * A RIS record or a Land's draft, by its kind: a ministry's or a
@@ -167,107 +105,6 @@ export function viewAdmitsMinisterialentwurf(v: ArtView, d: MeRoutes, movers = '
   return kindsAdmit(v, routesOfMinisterialentwurf(d), { ministries, clubs: d.chain?.motionClubs ?? null }, { ministry, movers })
 }
 
-/* The kind an open item of the second round is; a Bundesrat motion has none. */
-const VORLAGE_ROUTE: Record<OpenVorlage['kind'], RouteFilter | null> = {
-  regierungsvorlage: 'ministerien',
-  ausschussantrag: 'ausschuesse',
-  bundesratsantrag: null,
-}
-
-/**
- * An open item of the second round — a Regierungsvorlage, a committee's or
- * the Bundesrat's motion (`kind`) — by what is known of a draft before it:
- * under `ohne` only the rows that carry one of its two notes (`none`,
- * `committee`), otherwise every row that is no draft's (a draft's Vorlage
- * is that draft's row). It carries no Ministerium, so a chosen one leaves
- * a Regierungsvorlage out. A Bundesrat motion stands only with no kind ticked.
- */
-export function viewAdmitsOpenVorlage(
-  v: ArtView,
-  consultation: OpenVorlage['consultation']['kind'],
-  kind: OpenVorlage['kind'] = 'regierungsvorlage',
-  ministry = '',
-): boolean {
-  if (!isLawNorm(v.norm) || !withoutDraftStand(v)) return false
-  const route = VORLAGE_ROUTE[kind]
-  if (!kindsAdmit(v, route ? [route] : [], {}, { ministry })) return false
-  return v.begutachtung === 'ohne' ? consultation === 'none' || consultation === 'committee' : consultation !== 'draft'
-}
-
-/* The kind a law's item is; a Bundesrat motion has none. */
-const LAW_ITEM_ROUTE: Record<LawWithoutBegutachtung['item']['kind'], RouteFilter | null> = {
-  rv: 'ministerien',
-  antrag: 'klubs',
-  ausschussantrag: 'ausschuesse',
-  bundesratsantrag: null,
-}
-
-/**
- * Whether a view shows every motion of a kind of `/api/antraege` as a row
- * — the Initiativanträge under „Klubs", since 22.12.2026 the committee's
- * motions under „Ausschüsse" (`ANTRAG_ROUTE`) —
- * (18.12.2026, maintainer's decision: with nothing chosen the Bund's list
- * holds everything it can hold, and every control only narrows): a law
- * norm, „Entwurf" all, and no route ticked or „Initiativantrag" among them.
- * In every state; the status filter narrows them as every row. This
- * reverses decision 1 of 14.11.2026 (the Anträge only under their own
- * option) and the rule of 16.11.2026 (in the default list only under
- * „Stellungnahme möglich"). Under „Ohne Entwurf" every Antrag no draft's
- * row names, in every state (`antragStandsIn`); under „Mit Entwurf" none
- * as a row of its own: an Antrag that carries a draft's text is that
- * draft's row (`antraegeAtStations`).
- */
-export function antragRowsOf(v: ArtView, kind: AntragKind): boolean {
-  if (!isLawNorm(v.norm) || v.begutachtung !== '') return false
-  return !v.weg.length || v.weg.includes(ANTRAG_ROUTE[kind])
-}
-
-/**
- * The route a motion of `/api/antraege` stands under (22.12.2026): an
- * Initiativantrag under „Klubs", a committee's motion under „Ausschüsse",
- * as its open row and its law do (`VORLAGE_ROUTE`, `LAW_ITEM_ROUTE`).
- */
-const ANTRAG_ROUTE: Record<AntragKind, RouteFilter> = { initiativantrag: 'klubs', ausschussantrag: 'ausschuesse' }
-
-/** The kind a law's item carries for a motion of `/api/antraege`. */
-const ANTRAG_LAW_ITEM: Record<AntragKind, LawWithoutBegutachtung['item']['kind']> = { initiativantrag: 'antrag', ausschussantrag: 'ausschussantrag' }
-
-/** The motions of `/api/antraege`, each kind once. */
-export const ANTRAG_KINDS: readonly AntragKind[] = ['initiativantrag', 'ausschussantrag']
-
-/** Whether a view holds a kind's motions under „Ohne Entwurf" (`antragStandsIn`): where its laws stand. */
-export function antragOhneRowsOf(v: ArtView, kind: AntragKind): boolean {
-  return v.begutachtung === 'ohne' && viewAdmitsBundLaw(v, ANTRAG_LAW_ITEM[kind])
-}
-
-/**
- * Whether a Klub set can narrow the view: „Klubs" is ticked and rows carry
- * Klubs — with „Entwurf" all, under „Ohne Entwurf", where the laws that came
- * as an Antrag stand as their Anträge' rows, and under „Mit Entwurf", where
- * a draft whose text came as an Antrag carries its Klubs (18.12.2026).
- */
-export function moversApplyTo(v: ArtView): boolean {
-  return isLawNorm(v.norm) && v.begutachtung !== 'unzugeordnet' && v.weg.includes('klubs')
-}
-
-/**
- * Whether „Gesetzestext seit der Einbringung" can narrow the view (18.12.2026,
- * maintainer's decision): only an Initiativantrag's row carries the fact,
- * so the select stands where such rows can — every Antrag where
- * `antragRowsOf` holds, and under „Ohne Entwurf" those no draft's row names
- * (`antragStandsIn`). Not under „Mit Entwurf": an Antrag that carries a
- * draft's text is that draft's row there, and a draft's row has no such
- * fact. Unlike the Klub set it ticks no kind: it is no value of one.
- */
-export function afterMovingApplyTo(v: ArtView): boolean {
-  return ANTRAG_KINDS.some((kind) => antragRowsOf(v, kind) || antragOhneRowsOf(v, kind))
-}
-
-/** The value where it can narrow the view (`afterMovingApplyTo`); else it drops. */
-export function coherentAfterMoving(value: AfterMovingFilter, v: ArtView): AfterMovingFilter {
-  return afterMovingApplyTo(v) ? value : ''
-}
-
 /**
  * Whether a row stands under the chosen value: under „alle" every row, under
  * a value only an Initiativantrag's row whose fact answers it — one that
@@ -304,24 +141,6 @@ export function rowKindsStanding(afterMoving: AfterMovingFilter): ReadonlySet<Li
 }
 
 /**
- * An enacted law of the Bund no draft's row holds, by the item it came as.
- * `withoutDraft` („ohne Begutachtung", Ausschussbegutachtung) under
- * „Entwurf" all or `ohne`; `others` (budget procedure, „nicht
- * feststellbar") under all only, never under `ohne`, whose claim they do
- * not carry. A law that came as an Initiativantrag is admitted here like
- * any other; which row stands for it — the Antrag's, carrying the law's
- * class, or the law's while the Anträge are not there — is
- * `joinAntragLaws`' (18.12.2026).
- */
-export function viewAdmitsBundLaw(v: ArtView, kind: LawWithoutBegutachtung['item']['kind'], set: 'withoutDraft' | 'others' = 'withoutDraft', ministry = ''): boolean {
-  if (!isLawNorm(v.norm) || !withoutDraftStand(v)) return false
-  if (set === 'others' && v.begutachtung === 'ohne') return false
-  // A law carries no Ministerium: a chosen one leaves the Regierungsvorlage's laws out.
-  const route = LAW_ITEM_ROUTE[kind]
-  return kindsAdmit(v, route ? [route] : [], {}, { ministry })
-}
-
-/**
  * One row per Initiativantrag (18.12.2026): the Anträge and the laws they
  * became, joined on the Antrag's period and number. An Antrag whose law the
  * laws' answer holds carries that law (`lawOf`), and its row says the law's
@@ -353,16 +172,6 @@ export function joinAntragLaws(
   }
   return { lawOf, represented }
 }
-
-/**
- * Whether the period's drafts tell which Initiativanträge carry a draft's
- * text (18.12.2026): `known` where the route table covers the period and
- * the drafts came with their chains, matched to the end; `uncovered` for a
- * period the table does not reach; `unknown` while the drafts are on their
- * way, failed, came without chains or were matched before the live match
- * finished. Only `known` proves of an Antrag that no draft stands behind it.
- */
-export type AntragDraftsKnown = 'known' | 'uncovered' | 'unknown'
 
 export function antragDraftsKnownOf(o: { gp: string; drafts: 'ready' | 'other'; chainsMissing: boolean; routesUnfinished: boolean }): AntragDraftsKnown {
   if (o.gp && !antragPathsCover(o.gp)) return 'uncovered'
@@ -424,33 +233,6 @@ export function federalLawsOf(laws: Pick<FederalLawsOfPeriod, 'withoutDraft' | '
     ...laws.withoutDraft.filter((l) => viewAdmitsBundLaw(v, l.item.kind)),
     ...laws.others.filter((l) => viewAdmitsBundLaw(v, l.item.kind, 'others')),
   ]
-}
-
-/* A Land's law's route as RIS states it. */
-const LAND_ROUTE: Record<NonNullable<LandLaw['route']>['kind'], RouteFilter> = {
-  vorlage: 'ministerien',
-  antrag: 'klubs',
-}
-
-/**
- * A Land's law without a draft joined to it. Under „Entwurf" all every
- * law; under `ohne` only the evidenced „ohne Begutachtung" (Salzburg);
- * under `unzugeordnet` every law the count line calls so — „ohne
- * Begutachtung", or the register reaches back far enough (`registerCovers`)
- * — never the plain „Landesgesetz" before its reach, for which a draft may
- * have existed (`draftCountLineDe`). A ticked route by the route RIS states.
- */
-export function viewAdmitsLandLaw(
-  v: ArtView,
-  law: Pick<LandLaw, 'begutachtung' | 'registerCovers'> & { route: Pick<NonNullable<LandLaw['route']>, 'kind'> | null },
-): boolean {
-  if (!isLawNorm(v.norm)) return false
-  const none = law.begutachtung.kind === 'none'
-  const byDraft = v.begutachtung === ''
-    ? true
-    : v.begutachtung === 'ohne' ? none : v.begutachtung === 'unzugeordnet' ? none || law.registerCovers === true : false
-  if (!byDraft) return false
-  return !v.weg.length || (!!law.route && v.weg.includes(LAND_ROUTE[law.route.kind]))
 }
 
 /**
@@ -892,15 +674,6 @@ export function coherentFilters<T extends { ministry: string }>(f: T, applies: b
 export function draftKindArt(norm: NormFilter): '' | RisConsultationKind {
   if (norm === 'andere') return 'unbestimmt'
   return norm === 'gesetz' || norm === 'verordnung' ? norm : ''
-}
-
-/**
- * A Klub set is the value of the kind „Klubs", and stands only where it can
- * narrow rows: „Klubs" ticked, a law norm, not „Ohne zugeordneten Entwurf"
- * (`moversApplyTo`); else it drops.
- */
-export function coherentMovers(movers: MoverFilter, v: ArtView): MoverFilter {
-  return moversApplyTo(v) ? movers : ''
 }
 
 /**

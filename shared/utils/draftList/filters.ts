@@ -18,65 +18,9 @@ import { DRAFT_STATION_ORDER } from '../draftStations'
 import { GP_STARTS, intToRoman, isPlausibleGp, romanToInt } from '../gp'
 import { BIS_PARAM, LAND_PERIODS, type LandPeriodCalendars, orderedRange, parseLandtag, VON_PARAM } from '../periodCalendar'
 import { firstQueryValue } from '../queryParams'
-import { coherentAfterMoving, coherentMovers, coherentView, isLawNorm } from './facets'
 import { type MoverFilter, MOVERS_PARAM, parseMoverFilter } from './movers'
 import { topicsFromQuery } from './topics'
-
-/**
- * THREE QUESTIONS, THREE CONTROLS (18.12.2026, maintainer's decision).
- *
- * Until then one select „Art" held 14 options in three groups: a table
- * flattened into a list, crossing whether a draft went through a
- * Begutachtung (mit / ohne Entwurf) with how the text reached the
- * Nationalrat (Regierungsvorlage, Initiativantrag, Ausschussantrag) and
- * with the kind of norm. „Initiativantrag" stood in three options with
- * three row sets. Now each question has one control, and every value can
- * be chosen in the list itself:
- *
- *  - „Art" (`norm`): what kind of norm a row is about — Gesetze,
- *    Verordnungen, Staatsverträge, Andere (the RIS kind `unbestimmt`);
- *  - „Entwurf" (`begutachtung`): whether a draft went through a
- *    Begutachtung — mit, ohne, and on a list with a Land „ohne zugeordneten
- *    Entwurf";
- *  - the route (`weg`, tick chips, several meaning OR, none narrowing
- *    nothing): as what the text was brought into the Nationalrat.
- *
- * A row stands iff every chosen facet matches it, and a row that lacks a
- * property does not match a chosen value of it (`viewAdmits…`, one
- * predicate per row kind, written on the three facets directly). With
- * nothing chosen the list holds exactly what „Alle Arten" held.
- *
- * Every old address (`?art=…`, the pair with `begutachtung=ohne`) is
- * translated by one function to the view it meant (`viewOfOldAddress`),
- * and the page rewrites the address; `tests/draftFacetsOracle.test.ts`
- * holds the old options' answers and the new predicates to them.
- */
-export type NormFilter = '' | 'gesetz' | 'verordnung' | 'staatsvertrag' | 'andere'
-
-/**
- * „Entwurf": `mit` the rows that are drafts, `ohne` the procedures for
- * which a draft's absence is evidenced (the Bund's, Salzburg's „ohne
- * Begutachtung"), `unzugeordnet` the Länder's laws no draft of their
- * register is joined to where the register reaches back far enough — which
- * claims no absence of a Begutachtung, so it is a value of its own and no
- * part of `ohne`.
- */
-export type BegutachtungFilter = '' | 'mit' | 'ohne' | 'unzugeordnet'
-
-/**
- * „Eingebracht von" (maintainer's decision 18.12.2026): who brought a text
- * in — the government's side (`ministerien`: every draft, an open
- * Regierungsvorlage without a draft, a law that came as one, a treaty),
- * the Klubs (`klubs`: what is or came as an Initiativantrag) or a committee
- * (`ausschuesse`: what is or came as a committee's own motion). Tick boxes,
- * several mean OR, none narrows nothing. A draft whose text later came as a
- * motion stands under two kinds. Kept under the field name `weg`, its
- * predecessor's (the route a text took, „Eingebracht als").
- */
-export type RouteFilter = 'ministerien' | 'klubs' | 'ausschuesse'
-
-/** The kinds in the order the tick boxes stand and the address names them (`wer=`). */
-export const ROUTES: readonly RouteFilter[] = ['ministerien', 'klubs', 'ausschuesse']
+import { ALL_ARTS, type ArtView, type BegutachtungFilter, coherentAfterMoving, coherentMovers, coherentView, isLawNorm, type NormFilter, type RouteFilter, ROUTES, UNZUGEORDNET_VIEW } from './view'
 
 /**
  * The address's parameter for the kinds, repeated (`?wer=klubs&wer=ausschuesse`).
@@ -85,19 +29,6 @@ export const ROUTES: readonly RouteFilter[] = ['ministerien', 'klubs', 'ausschue
  * kind would make a shared link ambiguous.
  */
 export const VON_KIND_PARAM = 'wer'
-
-/** The three facets, as one value: what kind of rows the list holds. */
-export interface ArtView {
-  norm: NormFilter
-  begutachtung: BegutachtungFilter
-  weg: readonly RouteFilter[]
-}
-
-/** Nothing chosen: the default list. */
-export const ALL_ARTS: ArtView = { norm: '', begutachtung: '', weg: [] }
-
-/** The view that holds the Länder's laws without an assigned draft (`landLaw.ts` asks it too). */
-export const UNZUGEORDNET_VIEW: ArtView = { norm: '', begutachtung: 'unzugeordnet', weg: [] }
 
 /** The words of the three controls (copy, kept out of the logic). */
 export const FACETS_DE = {

@@ -4,7 +4,8 @@
  * station tabs, the span options, the chips of the active filters and the
  * Länder coverage note.
  *
- * The URL contract (`shared/utils/draftList/filters.ts`), which rows a
+ * The URL contract (`shared/utils/draftList/filters.ts`), the view and its
+ * own predicates (`view.ts`), which rows a
  * filter state admits (`facets.ts`) and the gap sentences under it
  * (`notes.ts`) are in `shared/utils/draftList/`, so the server reads a
  * list as the page does.
@@ -15,10 +16,11 @@ import { DATENLAGE_SOURCES } from '#shared/utils/datenlage'
 import { datenlageSourceHref } from '#shared/utils/datenlageAddress'
 import { datenlageCellDerived, datenlageCellMark, type DatenlageMark } from '#shared/utils/datenlageCell'
 import { AFTER_MOVING_DE } from '#shared/utils/draftList/afterMoving'
-import { type FacetReasons, type FacetsStanding, type RowKinds, rowTotal } from '#shared/utils/draftList/facets'
-import { ALL_ARTS, type ArtView, type BegutachtungFilter, type DraftFilterValues, FACETS_DE, type NormFilter, type RouteFilter, type SortKey } from '#shared/utils/draftList/filters'
+import { type FacetReasons, type FacetsStanding, rowTotal } from '#shared/utils/draftList/facets'
+import { type DraftFilterValues, FACETS_DE, type SortKey } from '#shared/utils/draftList/filters'
 import { moverChipDe, type MoverFilter } from '#shared/utils/draftList/movers'
-import { countLabelHasGap, emptyTermOf, laenderFailedTerm, laenderPendingTerm, RIS_PENDING, routeButtonLabelDe, routeOptionsDe, rowNounDe } from '#shared/utils/draftList/notes'
+import { countLabelHasGap, emptyTermOf, laenderFailedTerm, laenderPendingTerm, RIS_PENDING, routeButtonLabelDe, routeOptionsDe, type RowKinds, rowNounDe } from '#shared/utils/draftList/notes'
+import { ALL_ARTS, type ArtView, type BegutachtungFilter, type NormFilter, type RouteFilter } from '#shared/utils/draftList/view'
 import { DRAFT_STATION_ORDER, draftStationLabel, type StationLevel } from '#shared/utils/draftStations'
 import { countLabelDe, formatNumberDe } from '#shared/utils/format'
 import { gpSpanLabelDe, gpWindow, romanToInt } from '#shared/utils/gp'
@@ -28,11 +30,14 @@ import { gpOfferedIn, gpSpanDatesDe, LAND_PERIODS, type LandPeriodCalendars, lan
 
 // Moved to `shared/utils/draftList/` so the server reads a list as the page
 // does; re-exported here so the importers stay as they are.
-export { ROUTES, VON_KIND_PARAM, ALL_ARTS, UNZUGEORDNET_VIEW, FACETS_DE, withImpliedKinds, viewOfOldAddress, AFTER_MOVING_PARAM, parseAfterMoving, viewOfQuery, draftFiltersFromQuery, draftApiQuery, draftUrlQuery, SPAN_CLEARED, sameDraftFilters } from '#shared/utils/draftList/filters'
-export type { NormFilter, BegutachtungFilter, RouteFilter, ArtView, SortKey, EuFilter, DraftQueryFilters, DraftFilterValues } from '#shared/utils/draftList/filters'
+export { VON_KIND_PARAM, FACETS_DE, withImpliedKinds, viewOfOldAddress, AFTER_MOVING_PARAM, parseAfterMoving, viewOfQuery, draftFiltersFromQuery, draftApiQuery, draftUrlQuery, SPAN_CLEARED, sameDraftFilters } from '#shared/utils/draftList/filters'
+export type { SortKey, EuFilter, DraftQueryFilters, DraftFilterValues } from '#shared/utils/draftList/filters'
+export { ROUTES, ALL_ARTS, UNZUGEORDNET_VIEW, isLawNorm, coherentView, sameView, kindsAdmit, viewAdmitsOpenVorlage, antragRowsOf, ANTRAG_KINDS, antragOhneRowsOf, moversApplyTo, afterMovingApplyTo, coherentAfterMoving, viewAdmitsBundLaw, viewAdmitsLandLaw, coherentMovers } from '#shared/utils/draftList/view'
+export type { NormFilter, BegutachtungFilter, RouteFilter, ArtView } from '#shared/utils/draftList/view'
 export { routeOptionsDe, emptyTermOf, oneLandGenitiveDe, laenderFailedTerm, rowNounDe, countLabelHasGap, pendingHalvesLine, antragOhneGapDe, treatyGapNotes, antragGapNotes, COMMITTEE_MOTIONS_UNREAD, withoutDraftGapDe, routeButtonLabelDe, antragPathSpanDe, ANTRAG_ROUTE_UNAVAILABLE, COMMITTEE_ROUTE_UNAVAILABLE, begutachtungGapReason, begutachtungGapShort, lawsReachNoteDe, ohneSilentNoteDe, registerReachNote, ohneUnreadCounts, ohneUnreadNoteDe, routeUnknownCounts, routeUnknownNoteDe } from '#shared/utils/draftList/notes'
-export { rowTotal, searchBundHalves, isLawNorm, coherentView, sameView, kindsAdmit, viewAdmitsDraft, routesOfMinisterialentwurf, viewAdmitsMinisterialentwurf, viewAdmitsOpenVorlage, antragRowsOf, moversApplyTo, afterMovingApplyTo, coherentAfterMoving, afterMovingAdmitsRow, rowKindsStanding, viewAdmitsBundLaw, joinAntragLaws, ANTRAG_KINDS, antragOhneRowsOf, antragDraftsKnownOf, antragStandsIn, bundLawStandsIn, federalLawsOf, viewAdmitsLandLaw, treatyRowsOf, draftRowsOf, fullTextAdmitsView, fullTextAppliesTo, viewAdmitsSearchHit, treatyStationOf, openVorlageStationOf, antragStationOf, openVorlagenAtStations, antraegeAtStations, withoutDraftRowsOf, facetReasonsFor, facetOptionReasonsFor, facetUnavailableNote, appliedViewOf, facetsStanding, coherentStanding, withoutDraftRequests, isWithoutDraft, coherentFilters, draftKindArt, coherentMovers, listLevelOf } from '#shared/utils/draftList/facets'
-export type { RowKinds, ListRowKind, AntragDraftsKnown, FacetSources, FacetAnswers, FacetReasons, FacetsStanding } from '#shared/utils/draftList/facets'
+export { rowTotal, searchBundHalves, viewAdmitsDraft, routesOfMinisterialentwurf, viewAdmitsMinisterialentwurf, afterMovingAdmitsRow, rowKindsStanding, joinAntragLaws, antragDraftsKnownOf, antragStandsIn, bundLawStandsIn, federalLawsOf, treatyRowsOf, draftRowsOf, fullTextAdmitsView, fullTextAppliesTo, viewAdmitsSearchHit, treatyStationOf, openVorlageStationOf, antragStationOf, openVorlagenAtStations, antraegeAtStations, withoutDraftRowsOf, facetReasonsFor, facetOptionReasonsFor, facetUnavailableNote, appliedViewOf, facetsStanding, coherentStanding, withoutDraftRequests, isWithoutDraft, coherentFilters, draftKindArt, listLevelOf } from '#shared/utils/draftList/facets'
+export type { ListRowKind, FacetSources, FacetAnswers, FacetReasons, FacetsStanding } from '#shared/utils/draftList/facets'
+export type { RowKinds, AntragDraftsKnown } from '#shared/utils/draftList/notes'
 
 /* The count line's terms, one per kind and in the Art filter's words. A
  * kind that counts none stays out; „andere" is the RIS kind `unbestimmt`,

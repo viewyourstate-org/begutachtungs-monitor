@@ -12,7 +12,7 @@
  * awaits `ready` once, so nothing is built after an `await` outside the
  * component's scope.
  */
-import type { Ref } from 'vue'
+import type { ComputedRef, Ref } from 'vue'
 import type {
   AntraegeResponse,
   AntragKind,
@@ -30,7 +30,8 @@ import type {
   RisConsultation,
   RisConsultationKind,
 } from '#shared/types'
-import { LAND_CODES, LAND_ROUTE_IN_RIS, landStationsReason } from '#shared/utils/laender'
+import { LAND_CODES } from '#shared/utils/laender'
+import { landUnavailableOf, OHNE_LANDS } from '#shared/utils/draftList/requests'
 import { inDateWindow, landtagValue } from '#shared/utils/periodCalendar'
 import {
   antragRow,
@@ -79,9 +80,7 @@ import {
   treatyGapNotes,
   treatyRowsOf,
   treatyStationOf,
-  coherentView,
   facetReasonsFor,
-  isLawNorm,
   isWithoutDraft,
   viewAdmitsDraft,
   viewAdmitsLandLaw,
@@ -100,13 +99,12 @@ import {
   draftCountLineDe,
   type DraftCountInput,
   searchBundHalves,
-  withoutDraftRequests,
   withoutDraftGapDe,
   withoutDraftRowsOf,
 } from '~/utils/draftFilters'
 import { antragRouteCitation } from '#shared/utils/motionPath'
-import { LAND_ANTRAEGE_FOLLOWED, joinLandAntraege, landAntraegeGapNotesDe, landAntragRowKey, type LandAntraegeState } from '#shared/utils/landAntraege'
-import { landAntraegeShownIn, landAntraegeWanted, landAntragOhneGapDe, landAntragStandsIn, landLawFacetsOf } from '~/utils/landAntraege'
+import { joinLandAntraege, landAntraegeGapNotesDe, landAntragRowKey, type LandAntraegeState } from '#shared/utils/landAntraege'
+import { landAntraegeShownIn, landAntragOhneGapDe, landAntragStandsIn, landLawFacetsOf } from '~/utils/landAntraege'
 import { matchesQuery } from '#shared/utils/textMatch'
 import { antragMoversGapDe, moverAdmitsAntrag, moverSelectFor, MOVERS_NONE } from '~/utils/movers'
 import { afterMovingAsOfDay, afterMovingGapNotes, antragAfterMovingAdmits } from '~/utils/afterMoving'
@@ -114,6 +112,7 @@ import { antragHaystack, federalLawHaystack, landAntragHaystack, openVorlageHays
 import { TOPIC_NONE, topicMatches } from '#shared/utils/topics'
 import { TOPIC_DE, TOPIC_SCOPE_DE, topicMenuOf, topicScopeApplies, topicUnknownDe, topicUntaggedDe } from '~/utils/topics'
 import type { DraftFilters } from '~/composables/useDraftFilters'
+import { useListRequests } from '~/composables/useListRequests'
 import { fetchKey } from '~/utils/fetchKey'
 
 export function useDraftList(filters: DraftFilters, sources: {
@@ -122,7 +121,7 @@ export function useDraftList(filters: DraftFilters, sources: {
   laender: Ref<LandCode[]>
 }) {
   const { bund, laender: chosenLaender } = sources
-  const { statusFilter, norm, periodView, span, customSpan, laenderSpan, ministry, qDebounced, sort, reversed, stations, eu, begutachtung, weg, thema, eingebracht, nachher, urlQueryWith } = filters
+  const { statusFilter, periodView, span, customSpan, laenderSpan, ministry, qDebounced, sort, reversed, stations, eu, begutachtung, weg, thema, eingebracht, nachher, urlQueryWith } = filters
 
   /**
    * A span of the reader's own (`?von=&bis=`, 18.11.2026) cuts every row set
@@ -150,11 +149,15 @@ export function useDraftList(filters: DraftFilters, sources: {
     stellungnahmen: (a, b, reversed) => compareRowsByStatements(a, b, reversed, listOrder.value),
   }
 
+  /* What the list asks its sources for (`listRequestsOf`, 22.12.2026): the
+   * halves and the late answers below read it, so the filtered feed asks
+   * what the page asks. */
+  const listRequests = useListRequests(filters, sources)
   /* The three facets as the reader chose them (18.12.2026): „Art", „Entwurf"
    * and the route, held coherent (`coherentView`). What filters is
    * `appliedView` further down, where the answers that decide each value's
    * availability are read. */
-  const chosenView = computed<ArtView>(() => coherentView({ norm: norm.value, begutachtung: begutachtung.value, weg: weg.value }))
+  const chosenView = listRequests.basis.chosenView
 
   /**
    * Where the rows come from (22.10.2026; fixed by the page since
@@ -173,26 +176,24 @@ export function useDraftList(filters: DraftFilters, sources: {
   /* The stations each Land is followed to: `LAND_FOLLOWED_STATIONS`. For a
    * given station set (`st`, the tab's by default): the pointer to the other
    * Parliament tab asks for that tab's (16.11.2026, `rowsAt`). */
+  /* A Ministerium or a topic, while the Bund is a source, keeps a Land's
+   * draft out too (`landUnavailableOf`). */
   function landUnavailableFor(land: LandCode, st: readonly DraftStation[] = stations.value): string | null {
-    const byStation = landStationsReason(land, st)
-    if (byStation) return byStation
-    if (bund.value && ministry.value) return 'Länder-Entwürfe haben kein Ministerium'
-    /* A topic is Parliament's, given to a Ministerialentwurf: a Land's draft
-     * stands under none (03.12.2026), the Ministerium's rule. */
-    if (bund.value && thema.value.length) return TOPIC_DE.laenderReason
-    return null
+    return landUnavailableOf(land, { bund: bund.value, ministry: ministry.value, thema: thema.value, stations: st })
   }
   const applyingLaenderAt = (st: readonly DraftStation[]) => chosenLaender.value.filter((land) => !landUnavailableFor(land, st))
-  const applyingLaender = computed(() => applyingLaenderAt(stations.value))
+  const applyingLaender = listRequests.basis.applyingLaender
   /* The reason the count line gives when no chosen source applies at all. */
   const landUnavailable = computed(() => (chosenLaender.value.length ? landUnavailableFor(chosenLaender.value[0]!) : null))
-  const landsApply = computed(() => applyingLaender.value.length > 0)
+  /* What the sources alone say about the three facets — before any answer. */
+  const facetSources: ComputedRef<FacetSources> = listRequests.basis.facetSources
+  const landsApply = computed(() => facetSources.value.landsApply)
   const sourceUnavailable = computed(() =>
     Object.fromEntries(LAND_CODES.map((land) => [land, landUnavailableFor(land)])))
 
   /* The halves the sources and `art` ask for, the gate over them, the period
    * and Ressort menus: `useDraftHalves`. */
-  const halves = useDraftHalves({ ...filters, bund, wantsLaender: landsApply })
+  const halves = useDraftHalves({ gp: filters.gp, span, requests: listRequests })
   const {
     wantsMe,
     wantsRis,
@@ -299,9 +300,8 @@ export function useDraftList(filters: DraftFilters, sources: {
    * result is the normal case, and what may be missing must not hold the first
    * paint. Started before the halves are awaited, so the three overlap.
    */
-  /* The Länder whose sources carry the statement „ohne Begutachtung" per law: Salzburg. */
-  const OHNE_LANDS: readonly LandCode[] = ['sbg']
-  const ohneLandsApply = computed(() => applyingLaender.value.some((land) => OHNE_LANDS.includes(land)))
+  /* The Länder whose sources carry the statement „ohne Begutachtung" per law: Salzburg (`OHNE_LANDS`). */
+  const ohneLandsApply = computed(() => facetSources.value.ohneLandsApply)
   /* Which controls stand (18.12.2026, `facetsStanding`): one that cannot
    * apply to the view's rows is not drawn, and its value drops — from the
    * state, and so from the address — as „Ohne Entwurf" drops the
@@ -317,18 +317,14 @@ export function useDraftList(filters: DraftFilters, sources: {
     if (kept.movers !== eingebracht.value) eingebracht.value = kept.movers
     if (kept.afterMoving !== nachher.value) nachher.value = kept.afterMoving
   }, { immediate: true })
-  /* What the sources alone say about the three facets — before any answer. */
-  const facetSources = computed<FacetSources>(() => ({ bund: bund.value, landsApply: landsApply.value, ohneLandsApply: ohneLandsApply.value, routeLandsApply: applyingLaender.value.some((land) => LAND_ROUTE_IN_RIS.includes(land) || LAND_ANTRAEGE_FOLLOWED.includes(land)) }))
-  /* The view the sources leave applied: a value they rule out steps back
-   * (`appliedView` further down adds the answers' reasons). */
-  const viewBySources = computed<ArtView>(() => appliedViewOf(chosenView.value, (b) => facetReasonsFor(facetSources.value, {}, b), bund.value ? 'bund' : 'land').view)
-  /* Which of the three late answers this view asks for (`withoutDraftRequests`):
+  /* Which of the late answers this view asks for, by the view the sources
+   * leave applied (`listRequestsOf`; `appliedView` further down adds the
+   * answers' reasons). The three without a draft (`withoutDraftRequests`):
    * the rows the view shows, and under every view the answers that decide
    * whether „Ohne Entwurf" can be offered, so that is known before it is
    * chosen. The open Vorlagen decide nothing and are asked only where they
    * are rows. */
-  const requests = computed(() => withoutDraftRequests(viewBySources.value, facetSources.value))
-  const vorlagenWanted = computed(() => requests.value.vorlagen)
+  const vorlagenWanted = listRequests.vorlagen.wanted
   /* Each late request below is keyed by whether it is wanted (`fetchKey`,
    * 10.12.2026): a list that does not want it — the Bund's list for the
    * Länder's laws, the other instance on the site search — must not hold the
@@ -356,8 +352,8 @@ export function useDraftList(filters: DraftFilters, sources: {
    * every option while the Bund is a source: the same answer decides whether
    * „Ohne Entwurf" can be offered (`facetReasonsFor`).
    */
-  const lawsWanted = computed(() => requests.value.bundLaws)
-  const lawsQuery = computed(() => ({ gp: span.value.gp || undefined }))
+  const lawsWanted = listRequests.bundLaws.wanted
+  const lawsQuery = listRequests.bundLaws.query
   const lawsFetch = useFetch<FederalLawsOfPeriod>('/api/bundesgesetze', {
     key: () => fetchKey('gesetze-bund', lawsWanted.value, '/api/bundesgesetze', lawsQuery.value),
     query: lawsQuery,
@@ -376,10 +372,11 @@ export function useDraftList(filters: DraftFilters, sources: {
    * Under the draft options only where Salzburg alone decides whether „Ohne
    * Entwurf" can be offered (`withoutDraftRequests`).
    */
-  const landLawsWanted = computed(() => requests.value.landLaws)
+  const landLawsWanted = listRequests.landLaws.wanted
+  const landLawsQuery = listRequests.landLaws.query
   const landLawsFetch = useFetch<LandLawsResponse>('/api/laender/gesetze', {
-    key: () => fetchKey('gesetze-laender', landLawsWanted.value, '/api/laender/gesetze', laenderSpan.value),
-    query: laenderSpan,
+    key: () => fetchKey('gesetze-laender', landLawsWanted.value, '/api/laender/gesetze', landLawsQuery.value),
+    query: landLawsQuery,
     lazy: true,
     server: false,
     enabled: landLawsWanted,
@@ -394,8 +391,8 @@ export function useDraftList(filters: DraftFilters, sources: {
    * Wanted where a motion or a law row carrying one can stand
    * (`landAntraegeWanted`).
    */
-  const landAntraegeOn = computed(() => !bund.value && chosenLaender.value.length > 0 && landAntraegeWanted(viewBySources.value))
-  const landAntraegeQuery = computed(() => ({ ...laenderSpan.value, land: chosenLaender.value.join(',') }))
+  const landAntraegeOn = listRequests.landAntraege.wanted
+  const landAntraegeQuery = listRequests.landAntraege.query
   const landAntraegeFetch = useFetch<LandAntraegeListResponse>('/api/laender/antraege', {
     key: () => fetchKey('antraege-laender', landAntraegeOn.value, '/api/laender/antraege', landAntraegeQuery.value),
     query: landAntraegeQuery,
@@ -415,9 +412,8 @@ export function useDraftList(filters: DraftFilters, sources: {
    * and under „Ohne Entwurf", where the laws that came as an Antrag stand as
    * their Anträge' rows (`joinAntragLaws`); the select „Eingebracht von"
    * takes its options from the same answer. */
-  const antraegeWanted = computed(() => bund.value && isLawNorm(viewBySources.value.norm) &&
-    (viewBySources.value.begutachtung === '' || viewBySources.value.begutachtung === 'ohne'))
-  const antraegeQuery = computed(() => ({ gp: span.value.gp || undefined }))
+  const antraegeWanted = listRequests.antraege.wanted
+  const antraegeQuery = listRequests.antraege.query
   const antraegeFetch = useFetch<AntraegeResponse>('/api/antraege', {
     key: () => fetchKey('antraege', antraegeWanted.value, '/api/antraege', antraegeQuery.value),
     query: antraegeQuery,
@@ -432,8 +428,8 @@ export function useDraftList(filters: DraftFilters, sources: {
    * own option until then, decision 3 of 14.11.2026). List rows and cached Jahrgänge, no
    * detail records (`/api/staatsvertraege`).
    */
-  const treatiesWanted = computed(() => bund.value && treatyRowsOf(viewBySources.value))
-  const treatiesQuery = computed(() => ({ gp: span.value.gp || undefined }))
+  const treatiesWanted = listRequests.treaties.wanted
+  const treatiesQuery = listRequests.treaties.query
   const treatiesFetch = useFetch<StaatsvertraegeResponse>('/api/staatsvertraege', {
     key: () => fetchKey('staatsvertraege', treatiesWanted.value, '/api/staatsvertraege', treatiesQuery.value),
     query: treatiesQuery,

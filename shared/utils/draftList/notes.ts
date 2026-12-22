@@ -13,10 +13,31 @@ import { periodAgainstSource } from '../gp'
 import { LAND_CODES, LAND_NAME } from '../laender'
 import { ANTRAG_PATH_GPS } from '../motionPath'
 import { choiceButtonLabelDe } from './choiceChips'
-import { type AntragDraftsKnown, type RowKinds, viewAdmitsLandLaw, viewAdmitsOpenVorlage } from './facets'
-import { type ArtView, FACETS_DE, type NormFilter, type RouteFilter, ROUTES } from './filters'
+import { FACETS_DE } from './filters'
 import { listDe } from './listDe'
 import { periodsSpanDe } from './periodSpan'
+import { type ArtView, type NormFilter, type RouteFilter, ROUTES, viewAdmitsLandLaw, viewAdmitsOpenVorlage } from './view'
+
+/** The kinds of rows the search field and the phone's count line name (`rowNounDe`). */
+export interface RowKinds {
+  drafts: number
+  /** Initiativ-, Ausschuss- and Bundesrat motions. */
+  motions: number
+  /** Regierungsvorlagen without a draft. */
+  vorlagen: number
+  treaties: number
+  laws: number
+}
+
+/**
+ * Whether the period's drafts tell which Initiativanträge carry a draft's
+ * text (18.12.2026): `known` where the route table covers the period and
+ * the drafts came with their chains, matched to the end; `uncovered` for a
+ * period the table does not reach; `unknown` while the drafts are on their
+ * way, failed, came without chains or were matched before the live match
+ * finished. Only `known` proves of an Antrag that no draft stands behind it.
+ */
+export type AntragDraftsKnown = 'known' | 'uncovered' | 'unknown'
 
 /** The kinds of „Eingebracht von" in a list's words (18.12.2026). */
 export function routeOptionsDe(level: StationLevel): Record<RouteFilter, string> {

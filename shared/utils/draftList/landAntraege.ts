@@ -10,8 +10,8 @@
 import type { DraftStation, DraftStatus, LandAntrag, LandCode, LandLaw } from '../../types'
 import { gapDe } from '../gaps'
 import { LAND_ANTRAG_DE, landAntragStationOf } from '../landAntraege'
-import { isLawNorm } from './facets'
-import { type ArtView, FACETS_DE } from './filters'
+import { FACETS_DE } from './filters'
+import { type ArtView, isLawNorm } from './view'
 
 /** A motion page's row „Landesgesetzblatt" while RIS's index did not answer (`LandAntragDetail.joinsUnread`). */
 export const LAND_ANTRAG_JOINS_UNREAD_DE = gapDe('unavailable', 'ob und zu welchem Landesgesetz der Antrag wurde.')

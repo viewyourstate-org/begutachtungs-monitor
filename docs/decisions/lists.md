@@ -516,7 +516,8 @@ filters and spans, the homepage and the site search. What an entry holds, and th
 - **Three questions, three controls: „Art", „Entwurf" and „Eingebracht
   von"** (the third the route „Eingebracht als" until 18.12.2026, next entry
   but one)
-  (18.12.2026, maintainer's decision; `ArtView` and `FACETS_DE` in
+  (18.12.2026, maintainer's decision; `ArtView` in
+  `shared/utils/draftList/view.ts`, `FACETS_DE` in
   `shared/utils/draftList/filters.ts`, `facetControlsFor` in
   `app/utils/draftFilters.ts`). „Art" (`?norm=`) is
   the kind of norm a row is about: „Alle Arten", „Gesetze", „Verordnungen",

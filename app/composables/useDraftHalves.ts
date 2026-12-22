@@ -25,28 +25,20 @@
  */
 import type { Ref } from 'vue'
 import type { DraftsResponse, LaenderResponse, RisConsultationsResponse } from '#shared/types'
-import type { NormFilter, RouteFilter } from '~/utils/draftFilters'
-import { draftKindArt, halfState, lateHalves, unionGps, unionMinistries } from '~/utils/draftFilters'
+import { halfState, lateHalves, unionGps, unionMinistries } from '~/utils/draftFilters'
 import type { DraftFilters } from '~/composables/useDraftFilters'
 import { useLateFetch } from '~/composables/useLateFetch'
+import type { ListRequestRefs } from '~/composables/useListRequests'
 import { fetchKey } from '~/utils/fetchKey'
 
 export function useDraftHalves(filters: {
-  norm: Ref<NormFilter>
-  /** The kinds of „Eingebracht von" ticked (18.12.2026). */
-  weg: Ref<readonly RouteFilter[]>
   gp: Ref<string>
   /** The span that applies (`useDraftFilters`). */
   span: DraftFilters['span']
-  /** What the Länder half is asked for — a GP or a Land's own period. */
-  laenderSpan: DraftFilters['laenderSpan']
-  query: DraftFilters['query']
-  /** The Bund is among the list's sources (22.10.2026; fixed by the page, `DraftListView`). */
-  bund: Ref<boolean>
-  /** A chosen Land can join this view (the page decides, `landUnavailable`). */
-  wantsLaender: Ref<boolean>
+  /** The list's requests (`useListRequests`): which halves, with which query. */
+  requests: Pick<ListRequestRefs, 'drafts' | 'ris' | 'laender'>
 }) {
-  const { norm, weg, gp, span, laenderSpan, query, bund, wantsLaender } = filters
+  const { gp, span, requests } = filters
 
   /**
    * WHICH HALVES THE NORM ASKS FOR — the filter decides the REQUEST, not
@@ -68,11 +60,12 @@ export function useDraftHalves(filters: {
   /* By the norm alone (18.12.2026): „Entwurf" and the route are no
    * instrument kind, and the halves read them as „Alle Arten"
    * (`draftKindArt`). „Andere" (`unbestimmt`, 14.11.2026) are the RIS half's
-   * alone: a Ministerialentwurf is a law draft. */
-  const kindArt = computed(() => draftKindArt(norm.value))
-  const wantsMe = computed(() => bund.value && (kindArt.value === '' || kindArt.value === 'gesetz'))
-  const wantsRis = computed(() => bund.value)
-  const risQuery = computed(() => (kindArt.value ? { ...query.value, art: kindArt.value } : query.value))
+   * alone: a Ministerialentwurf is a law draft. Decided, with every query
+   * below, by `listRequestsOf` (`shared/utils/draftList/requests.ts`), so
+   * the filtered feed asks what the page asks. */
+  const wantsMe = requests.drafts.wanted
+  const wantsRis = requests.ris.wanted
+  const wantsLaender = requests.laender.wanted
 
   /* `enabled` keeps the request from being made at all, on the server too, so
    * a filtered list ships only the half it renders. The key carries the
@@ -86,8 +79,7 @@ export function useDraftHalves(filters: {
    * (18.12.2026): beside „Klubs" or „Ausschüsse" a draft of another
    * Ministerium whose text came as a motion stands too, so the drafts are
    * asked for without it and the page narrows them (`kindsAdmit`). */
-  const meQuery = computed(() =>
-    weg.value.some((k) => k !== 'ministerien') ? { ...query.value, ministry: undefined } : query.value)
+  const meQuery = requests.drafts.query
   const draftsFetch = useFetch<DraftsResponse>('/api/drafts', {
     key: () => fetchKey('entwuerfe', wantsMe.value, '/api/drafts', meQuery.value),
     query: meQuery,
@@ -113,7 +105,7 @@ export function useDraftHalves(filters: {
    */
   const risFetch = useLateFetch<RisConsultationsResponse>(
     '/api/ris-drafts',
-    () => risQuery.value,
+    () => requests.ris.query.value,
     { timeout: 8000, wanted: wantsRis },
   )
 
@@ -128,7 +120,7 @@ export function useDraftHalves(filters: {
    * Land's own period (`?landtag=`), the key following either. */
   const laenderFetch = useLateFetch<LaenderResponse>(
     '/api/laender',
-    () => ({ ...laenderSpan.value, status: query.value.status }),
+    () => requests.laender.query.value,
     { timeout: 30000, wanted: wantsLaender },
   )
 

@@ -29,6 +29,7 @@ import {
   VON_KIND_PARAM,
 } from '~/utils/draftFilters'
 import { type CustomSpan, type PeriodView, coherentSpan, customSpanOf, laenderSpanQuery, periodViewFor } from '#shared/utils/periodCalendar'
+import { appliedSpanOf } from '#shared/utils/draftList/requests'
 
 export interface DraftFilters {
   statusFilter: Ref<DraftStatus>
@@ -133,10 +134,9 @@ export function useDraftFilters(sources: {
   const von = ref(initial.von)
   const bis = ref(initial.bis)
   const customSpan = computed(() => customSpanOf(von.value, bis.value))
-  const span = computed(() =>
-    customSpan.value
-      ? { gp: customSpan.value.gp, landtag: '' }
-      : coherentSpan({ gp: gp.value, landtag: landtag.value }, periodView.value))
+  /* The rule `listRequestsOf` fetches by (`appliedSpanOf`), so the page and
+   * the feed hold one span. */
+  const span = computed(() => appliedSpanOf({ gp: gp.value, landtag: landtag.value }, customSpan.value, periodView.value))
   const laenderSpan = computed(() => laenderSpanQuery(span.value, periodView.value))
   const ministry = ref(initial.ministry)
   const q = ref(initial.q)
