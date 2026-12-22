@@ -4,7 +4,7 @@ import { comparisonValuesClaimDe, type OwnClaim } from '#shared/utils/sectionCla
 import type { DraftDetail, RvStatementsResponse } from '#shared/types'
 import type { RvStationView } from '~/utils/outcomes'
 import { motionPagePath, routeWordDe } from '#shared/utils/motionPath'
-import { bgblShort, formatDateDe } from '#shared/utils/format'
+import { formatDateDe } from '#shared/utils/format'
 import {
   namedInRvSourceDe,
   relatedGpSuffixDe,
@@ -173,9 +173,11 @@ const sources = computed(() =>
         </template>
         <template v-if="draft.motionPath && view.viaMotion" #value-antrag>
           <p>
-            <!-- The motion's page in the monitor (22.12.2026), which carries Parliament's link itself. -->
-            <NuxtLink :to="motionPagePath(draft.gp, draft.motionPath)" class="link-inline">{{ routeWordDe(draft.motionPath) }} {{ draft.motionPath.motion.citation }}</NuxtLink>,
-            kundgemacht: {{ bgblShort(draft.motionPath.motion.bgblNumber) }}<template v-if="draft.motionPath.motion.bgblDate">, {{ formatDateDe(draft.motionPath.motion.bgblDate) }}</template>
+            <!-- The motion's page in the monitor (22.12.2026), which carries Parliament's link itself.
+                 Its day of Einlangen, as the Vorlage's row gives its day: the
+                 Kundmachung stands in „Im Bundesgesetzblatt", which follows
+                 a motion that carries the draft whole (22.12.2026). -->
+            <NuxtLink :to="motionPagePath(draft.gp, draft.motionPath)" class="link-inline">{{ routeWordDe(draft.motionPath) }} {{ draft.motionPath.motion.citation }}</NuxtLink><template v-if="draft.motionPath.motion.einlangen">, am {{ formatDateDe(draft.motionPath.motion.einlangen) }}</template>
           </p>
         </template>
         <!-- The win side of the same mechanism: the draft that finds a
