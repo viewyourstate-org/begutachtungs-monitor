@@ -245,6 +245,10 @@ const motion = computed(() => {
     /* The text the Nationalrat got from the draft, for the sentences of a
      * pair from the draft further on: no Vorlage to name (`lawPackage.ts`). */
     entry: own ? 'antrag' as const : undefined,
+    /* The pair of draft and Initiativantrag is ours, found by wording: „Im
+     * Bundesgesetzblatt" credits it, as „Die Regierungsvorlage" does. A
+     * committee's motion is drawn as its own page draws it. */
+    pairing: own ? { path: d.motionPath, also: d.motionAlsoCarries } : null,
   }
 })
 
@@ -823,6 +827,7 @@ const ministryLinks = computed(() => {
         :origin="motion?.bgblOrigin"
         :entry="motion?.entry"
         :first-text="motion?.options.firstText"
+        :pairing="motion?.pairing"
         :comparison-gap="motion ? motion.options.comparisonGap : sections.bgbl.treaty ? treatyComparisonGapDe(sections.bgbl.treaty) : null"
       >
         <BgblLaenderBlock v-if="bundesrechtLine" :line="bundesrechtLine" />

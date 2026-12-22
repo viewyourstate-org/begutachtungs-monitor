@@ -1,11 +1,12 @@
 <script setup lang="ts">
 import { SECTION_ID } from '~/utils/detailPage'
-import type { BgblLawsResponse, EnactmentInfo, LawStationId } from '#shared/types'
+import type { BgblLawsResponse, EnactmentInfo, LawStationId, MotionPath } from '#shared/types'
 import type { FirstTextName } from '#shared/utils/lawStations'
 import type { Fact } from '~/components/ui/FactList.vue'
 import { bgblEliUrl, bgblShortDe, citeLineDe } from '#shared/utils/citations'
 import { formatDateDe } from '#shared/utils/format'
 import { fassungFacts, fassungSources } from '~/utils/geltendeFassung'
+import { parliamentDocumentSource } from '#shared/utils/provenance'
 
 /**
  * „Im Bundesgesetzblatt" of the draft page (04.10.2026, out of the page).
@@ -51,6 +52,12 @@ const props = defineProps<{
    *  § comparison does not read (`NO_COMPARISON_DE`,
    *  `treatyComparisonGapDe`). */
   comparisonGap?: string | null
+  /** The Initiativantrag that carried the draft whole, matched by wording
+   *  (22.12.2026): the Kundmachung here is the Antrag's, so the pair is
+   *  ours — „Zuordnung: Begutachtungs-Monitor" with its „Methode", as
+   *  under „Die Regierungsvorlage" (`MethodAntragZuordnung`). Null on every
+   *  other page. */
+  pairing?: { path: MotionPath; also?: { gp: string; inr: number }[] } | null
 }>()
 
 const base = computed(() => props.apiBase ?? `/api/drafts/${props.gp}/${props.inr}`)
@@ -87,7 +94,12 @@ const FASSUNG_NOUN = 'Gesetze'
  * consolidated yet — the same three cases on the Verordnung's section
  * (`app/utils/geltendeFassung.ts`). */
 const facts = computed<Fact[]>(() => [{ key: 'kundmachung', title: 'Kundgemacht' }, ...fassungFacts(fassung.value, FASSUNG_NOUN)])
-const credits = computed(() => fassungSources(fassung.value))
+/* With a pairing, the two texts the match read, each under its own terms,
+ * as the line under „Die Regierungsvorlage" names them. */
+const credits = computed(() => [
+  ...fassungSources(fassung.value),
+  ...(props.pairing ? [parliamentDocumentSource('Gesetzestext des Entwurfs', 'me'), parliamentDocumentSource('Gesetzestext des Antrags', 'antrag')] : []),
+])
 
 function bgblCite(number: string | null, risUrl: string | null): string | null {
   if (!number) return null
@@ -145,8 +157,11 @@ function bgblCite(number: string | null, risUrl: string | null): string | null {
       <!-- Which version the links open is provenance: the credit line under
            the frame, as under „Geltendes Recht" on the draft. Today's, so the
            change this BGBl made is in it — and every one after it. -->
-      <SectionCredits v-if="credits.length" :sources="credits" :marked="false">
+      <SectionCredits v-if="credits.length" :sources="credits" :marked="false" :own="pairing ? 'Zuordnung' : undefined">
         <span v-if="fassung?.laws.length">Verlinkt in der heute geltenden Fassung</span>
+        <template v-if="pairing" #method>
+          <MethodAntragZuordnung :path="pairing.path" :also="pairing.also" />
+        </template>
       </SectionCredits>
     </div>
     <!-- The one comparison that is no step: the whole way from the draft
@@ -175,6 +190,7 @@ function bgblCite(number: string | null, risUrl: string | null): string | null {
       :origin="origin"
       :entry="entry"
       :first-text="firstText"
+      :pairing="pairing"
       deferred
     />
   </DetailSection>
