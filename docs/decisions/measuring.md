@@ -183,6 +183,11 @@ skill. What an entry holds, and the other areas: `docs/decisions.md`.
   comparisons that is not editorial carries its reason in
   `scripts/harness/stationBaseline.json`. A residue there is a line to
   explain or fix, never an accepted one.
+- **The drafts an Initiativantrag carries whole are measured apart**
+  (22.12.2026, `station.ts`, section `motions`): the same pairs, invariants,
+  symmetry, null comparison and mutations, outside the counters, the
+  baseline and what `genauigkeit.ts` reads, so the Vorlagen' figures do not
+  move with them. A breach or a missed mutation there fails the run.
 - **The § comparison is held to faults** (20.11.2026,
   `scripts/lib/stationMutations.ts`, `station.ts --mutationen`): a change
   of substance set into a unit may never come out „unverändert",

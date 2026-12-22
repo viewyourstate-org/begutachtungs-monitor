@@ -83,6 +83,19 @@
  * per document above a few words, the largest with their lost runs; a
  * census, read by hand, not failed.
  *
+ * The drafts whose text an Initiativantrag carried whole (22.12.2026,
+ * `motions` in the record): for each period, every draft the measured table
+ * names (`ANTRAG_PATHS`, `carriesDraft`) and whose record links no
+ * Regierungsvorlage, read as the server reads such a draft's root
+ * (`draftMotion.ts`, `lawDiffService.ts`): the draft's text, the Antrag's
+ * ParlDion text, Parliament's versions and the Kundmachung from the
+ * Antrag's record, cut to the draft's laws where the Antrag carries other
+ * drafts too. The same pairs, invariants, symmetry, null comparison 1 and
+ * mutations, in a section of their own: the record's counters, the baseline
+ * and what `genauigkeit.ts` reads stay the Vorlagen's. A breach or a missed
+ * mutation there fails the run too. The running period's live match is not
+ * read here; the section says so.
+ *
  * `--mutationen` (20.11.2026): fault injection for what the comparison
  * forgives. Every distinct unit of every later text (Vorlage, Ausschuss,
  * Plenum, Kundmachung) is compared through `diffLawUnits` against itself with
@@ -95,6 +108,8 @@
 import { readFileSync, writeFileSync } from 'node:fs'
 import type { LawStationId } from '../../shared/types'
 import { LAW_STATION_ORDER, isLawStationPair } from '../../shared/utils/lawStations'
+import { ANTRAG_PATHS } from '../../shared/utils/antragPathTable'
+import { carriesDraft, draftsCarriedBy } from '../../shared/utils/motionPath'
 import { EBR_DOKTYP, bundlesOtherDrafts, extractBgblLink, findBundesratObjection, findComparisonRvLink, findRvLinks, lawOfEbr, parseStages } from '../../server/utils/parliament/detailJson'
 import { mapDraftRow } from '../../server/utils/parliament/list81'
 import { dedupeMeRows, joinRisToMe, toMeListRows } from '../../server/utils/ris/risJoin'
@@ -422,6 +437,99 @@ interface Record_ extends Partial<HarnessStamp>, Partial<CorpusReach> {
   }
 }
 
+/** What one draft adds to a record: the counters `measure` fills. */
+type Tally = Pick<Record_, 'drafts' | 'pairs' | 'breaches' | 'symmetry' | 'commencementLeftOut' | 'refused' | 'viaObjection' | 'ceiling' | 'residues' | 'nullUnits' | 'nullUnread' | 'verdicts' | 'mutations'>
+
+/**
+ * The drafts whose text an Initiativantrag carried whole (22.12.2026), in a
+ * section of their own (`motions`): `genauigkeit.ts` reads none of it, and
+ * the record's own counters, the baseline and the published figures stay
+ * those of the drafts with a Regierungsvorlage. The pairs are the draft
+ * page's on such a draft — Entwurf → Antragsfassung → Ausschuss → Plenum →
+ * Bundesgesetzblatt — through the same `compareStationPair`.
+ *
+ * Which drafts: the measured table, as the server reads it for an ended
+ * period (`getRoutePaths`); for the running one the server adds the live
+ * match on top, which this run does not see (`source`).
+ */
+interface MotionSection extends Tally {
+  source: string
+  /** Drafts the table names as carried whole by an Initiativantrag. */
+  requested: number
+  /** Of those, loaded and without a Regierungsvorlage, as the server takes them. */
+  reached: number
+  unreached: { id: string; cause: string }[]
+  /** Reached drafts whose Antrag carries other drafts whole too (`bundledByWording`). */
+  bundled: number
+}
+
+/** The Initiativantrag that carries the draft whole, as `draftMotionOf` finds it in the table, or null. */
+function motionOf(inr: number): { inr: number; alsoCarries: number[] } | null {
+  const paths = ANTRAG_PATHS[gp] ?? {}
+  const path = paths[inr]
+  if (!carriesDraft(path) || (path.route ?? 'initiativantrag') !== 'initiativantrag') return null
+  const also = draftsCarriedBy(paths, gp, 'initiativantrag', path.motion.inr).filter((x) => x.inr !== inr && carriesDraft(x.path)).map((x) => x.inr)
+  return { inr: path.motion.inr, alsoCarries: also }
+}
+
+/**
+ * One such draft as `lawDiffService` reads it (22.12.2026): the draft's own
+ * text from its record (RIS XML where Parliament has a PDF only), the
+ * Antrag's ParlDion text and Parliament's versions from the Antrag's record,
+ * the Kundmachung from the Antrag's `status.bgbllinks` or its Einspruch.
+ * Null where the draft's record links a Regierungsvorlage after all: then
+ * the server follows the Vorlage.
+ */
+async function loadMotionDraft(inr: number, motion: { inr: number; alsoCarries: number[] }): Promise<Draft | null> {
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  const content: any = (await getJson<any>(`${PARLIAMENT}/gegenstand/${gp}/ME/${inr}?json=True`))?.content ?? {}
+  if (findRvLinks(parseStages(content.stages)).length) return null
+  const found = findLawStations(content, 'ME')
+  const stations = new Map<LawStationId, LawUnit[]>()
+  const present = new Set<LawStationId>()
+  const meHtml = found.get('me')?.html
+  if (found.has('me')) present.add('me')
+  if (meHtml) stations.set('me', await readUnits(`${inr}/ME me`, meHtml, 'html'))
+  else if (found.has('me')) {
+    const xml = await risXmlOf(inr)
+    if (xml) stations.set('me', await readUnits(`${inr}/ME me (RIS)`, xml, 'xml'))
+  }
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  const antrag: any = (await getJson<any>(`${PARLIAMENT}/gegenstand/${gp}/A/${motion.inr}?json=True`))?.content ?? {}
+  const own = findLawStations(antrag, 'A')
+  for (const id of ['antrag', 'ausschuss', 'plenum'] as const) {
+    if (!own.has(id)) continue
+    present.add(id)
+    const html = own.get(id)?.html
+    if (html) stations.set(id, await readUnits(`${motion.inr}/A ${id}`, html, 'html'))
+  }
+  const draft: Draft = { label: `${inr}/ME`, stations, present, rvNames: new Set(), viaObjection: false, meFromRis: null, bundled: motion.alsoCarries.length > 0, rvCount: 0 }
+  let nummer = extractBgblLink(antrag.status?.bgbllinks)?.number ?? null
+  if (!nummer) {
+    nummer = await bgblViaObjectionOf(antrag, { gp, ityp: 'A', inr: motion.inr })
+    draft.viaObjection = nummer !== null
+  }
+  await addKundmachung(draft, nummer)
+  return draft
+}
+
+async function measureMotionDraft(id: string, inr: number, motion: { inr: number; alsoCarries: number[] }): Promise<void> {
+  let d: Draft | null
+  try {
+    d = await loadMotionDraft(inr, motion)
+  } catch (err) {
+    motions.unreached.push({ id, cause: String(err).slice(0, 200) })
+    return
+  }
+  if (!d) {
+    motions.unreached.push({ id, cause: 'Regierungsvorlage verlinkt' })
+    return
+  }
+  motions.reached++
+  if (d.bundled) motions.bundled++
+  measure(d, motions, motionUnits, MOTION_LATER_TEXTS, laterUnits)
+}
+
 /** What the run walks: the drafts of list 81, or the laws without a draft. */
 interface Target {
   id: string
@@ -481,7 +589,22 @@ const listWindow = withoutDraft ? undefined : windowOfList()
 const record: Record_ = { gp, ...(population ? { population } : {}), ...(listWindow ? { window: listWindow } : {}), drafts: 0, pairs: 0, breaches: [], symmetry: [], commencementLeftOut: 0, refused: [], withoutRv: 0, viaObjection: 0, ceiling: [], residues: [], nullUnits: { 'parlament-bgbl': 0, 'html-xml': 0 }, nullUnread: [], verdicts: {} }
 /** With `--mutationen`: every distinct unit of a later text, by its text, with where it stands. */
 const laterUnits = new Map<string, { unit: LawUnit; where: string }>()
+/** The texts after the draft whose units `--mutationen` mutates. */
+const LATER_TEXTS: readonly LawStationId[] = ['rv', 'ausschuss', 'plenum', 'bgbl']
+/** The same for a draft an Initiativantrag carries: the Antrag is its later text. */
+const MOTION_LATER_TEXTS: readonly LawStationId[] = ['antrag', 'ausschuss', 'plenum', 'bgbl']
+const motions: MotionSection = {
+  source: 'shared/utils/antragPathTable.ts (ANTRAG_PATHS)',
+  requested: 0,
+  reached: 0,
+  unreached: [],
+  bundled: 0,
+  drafts: 0, pairs: 0, breaches: [], symmetry: [], commencementLeftOut: 0, refused: [], viaObjection: 0, ceiling: [], residues: [], nullUnits: { 'parlament-bgbl': 0, 'html-xml': 0 }, nullUnread: [], verdicts: {},
+}
+/** With `--mutationen`: the units only the motion drafts bring (the Antrag's above all). */
+const motionUnits = new Map<string, { unit: LawUnit; where: string }>()
 const requested = targets.filter((x) => !only.size || only.has(x.inr))
+motions.requested = withoutDraft ? 0 : requested.filter((x) => motionOf(x.inr)).length
 for (const target of requested) {
   let d: Draft | null
   try {
@@ -489,51 +612,67 @@ for (const target of requested) {
   } catch (err) {
     console.log(`  ${target.id}: nicht geladen — ${String(err).slice(0, 160)}`)
     unreached.push({ id: target.id, cause: String(err).slice(0, 200) })
+    if (!withoutDraft && motionOf(target.inr)) motions.unreached.push({ id: target.id, cause: String(err).slice(0, 200) })
     continue
   }
   if (!d) {
     record.withoutRv!++
+    // A draft whose text an Initiativantrag carried whole (22.12.2026):
+    // measured apart, into `motions` (see `measureMotionDraft`).
+    const motion = withoutDraft ? null : motionOf(target.inr)
+    if (motion) await measureMotionDraft(target.id, target.inr, motion)
     continue
   }
-  record.drafts++
-  if (d.viaObjection) record.viaObjection!++
+  // The table names a motion, and the draft's record links a Vorlage: the server follows the Vorlage.
+  if (!withoutDraft && motionOf(target.inr)) motions.unreached.push({ id: target.id, cause: 'Regierungsvorlage verlinkt' })
+  measure(d, record, laterUnits)
+}
+
+/**
+ * One draft's pairs, its null comparisons and, with `--mutationen`, its
+ * later texts' units, into `rec` — the run's record, or its `motions`
+ * section. `skip`: units another tally already mutates.
+ */
+function measure(d: Draft, rec: Tally, units: Map<string, { unit: LawUnit; where: string }>, later: readonly LawStationId[] = LATER_TEXTS, skip?: Map<string, unknown>): void {
+  rec.drafts++
+  if (d.viaObjection) rec.viaObjection!++
   if (mutate) {
-    for (const id of ['rv', 'ausschuss', 'plenum', 'bgbl'] as const) {
-      for (const unit of d.stations.get(id) ?? []) if (!laterUnits.has(unit.text)) laterUnits.set(unit.text, { unit, where: `${d.label} ${id} ${(unit.article ?? '—').slice(0, 50)} · ${unit.id}` })
+    for (const id of later) {
+      for (const unit of d.stations.get(id) ?? []) if (!units.has(unit.text) && !skip?.has(unit.text)) units.set(unit.text, { unit, where: `${d.label} ${id} ${(unit.article ?? '—').slice(0, 50)} · ${unit.id}` })
     }
   }
-  process.stderr.write(`\r${record.drafts} ${withoutDraft ? 'Gesetze' : 'Entwürfe'} · ${d.label}   `)
+  process.stderr.write(`\r${rec.drafts} ${withoutDraft ? 'Gesetze' : 'Entwürfe'} · ${d.label}   `)
   for (const from of ORDER) {
     for (const to of ORDER) {
       if (!isLawStationPair(from, to) || !d.present.has(from) || !d.present.has(to)) continue
       const pair = `${d.label} ${from}>${to}`
       if (!d.stations.has(from) || !d.stations.has(to)) {
-        record.refused!.push({ pair, cause: 'nur PDF' })
+        rec.refused!.push({ pair, cause: 'nur PDF' })
         continue
       }
       const started = performance.now()
       const compared = comparePair(d, from, to)
       slow.push({ pair, ms: performance.now() - started })
       if (compared.refused) {
-        record.refused!.push({ pair, cause: compared.refused })
+        rec.refused!.push({ pair, cause: compared.refused })
         continue
       }
       const { from: f, to: t, options, diff } = compared
-      record.pairs++
+      rec.pairs++
       const whole = completeness(f, t, diff, isCommencementArticle)
-      record.commencementLeftOut += whole.commencementLeftOut.reduce((n, c) => n + c.units, 0)
-      for (const b of [...reconstructionBreaches(diff.units), ...whole.breaches, ...headingBreaches(t, diff)]) record.breaches.push({ ...b, pair })
+      rec.commencementLeftOut += whole.commencementLeftOut.reduce((n, c) => n + c.units, 0)
+      for (const b of [...reconstructionBreaches(diff.units), ...whole.breaches, ...headingBreaches(t, diff)]) rec.breaches.push({ ...b, pair })
       const back = diffLawPackage(t, f, { keepAddedLaws: options.keepDroppedLaws, keepDroppedLaws: options.keepAddedLaws, beyondCeiling: true })
-      for (const b of symmetryBreaches(diff, back)) record.symmetry.push({ ...b, pair })
+      for (const b of symmetryBreaches(diff, back)) rec.symmetry.push({ ...b, pair })
       for (const u of diff.units) {
         if (u.change === 'changed') {
           const key = `${pair} ${(u.article ?? '—').slice(0, 50)} · ${u.fromId}→${u.id}`
-          record.verdicts[key] = !u.segments ? 'ohne Wortdiff' : u.editorial ? 'redaktionell' : 'geändert'
+          rec.verdicts[key] = !u.segments ? 'ohne Wortdiff' : u.editorial ? 'redaktionell' : 'geändert'
           piecesOf.set(key, residuesOf([u])[0]!.pieces)
-          if (show && key.includes(show)) console.log(`\n   ${record.verdicts[key]}: ${key}\n${piecesOf.get(key)!.map((p) => `        ${p}`).join('\n')}`)
+          if (show && key.includes(show)) console.log(`\n   ${rec.verdicts[key]}: ${key}\n${piecesOf.get(key)!.map((p) => `        ${p}`).join('\n')}`)
         }
         if (u.change === 'changed' && !u.segments) {
-          record.ceiling.push({ pair, unit: `${(u.article ?? '—').slice(0, 50)} · ${u.fromId}→${u.id}`, fromWords: compareWords(u.fromText ?? '').length, toWords: compareWords(u.toText ?? '').length })
+          rec.ceiling.push({ pair, unit: `${(u.article ?? '—').slice(0, 50)} · ${u.fromId}→${u.id}`, fromWords: compareWords(u.fromText ?? '').length, toWords: compareWords(u.toText ?? '').length })
         }
       }
     }
@@ -545,22 +684,22 @@ for (const target of requested) {
   // (24.11.2026, see `liveRecords`).
   const named = new Set([...d.present, ...d.rvNames])
   const last = (['plenum', 'ausschuss', 'rv', 'antrag'] as const).find((id) => named.has(id))
-  if (last && d.stations.get('bgbl')?.length && !d.stations.get(last)?.length) record.nullUnread!.push(`${d.label} ${last}`)
+  if (last && d.stations.get('bgbl')?.length && !d.stations.get(last)?.length) rec.nullUnread!.push(`${d.label} ${last}`)
   else if (last && d.stations.get('bgbl')?.length) {
     const compared = comparePair(d, last, 'bgbl')
     if (!compared.refused) {
-      record.nullUnits!['parlament-bgbl'] += compared.diff.units.length
-      for (const residue of residuesOf(compared.diff.units)) record.residues.push({ kind: 'parlament-bgbl', pair: `${d.label} ${last}>bgbl`, residue })
+      rec.nullUnits!['parlament-bgbl'] += compared.diff.units.length
+      for (const residue of residuesOf(compared.diff.units)) rec.residues.push({ kind: 'parlament-bgbl', pair: `${d.label} ${last}>bgbl`, residue })
     }
   }
   // Null comparison 2: one draft, two readers.
   const html = d.stations.get('me')
   if (html?.length && d.meFromRis?.length) {
     const diff = diffLawPackage(html, d.meFromRis, { beyondCeiling: true })
-    if (diff.unpaired) record.residues.push({ kind: 'html-xml', pair: `${d.label} html>xml`, residue: { unit: '(ganzer Text)', change: 'changed', editorial: false, pieces: ['kein Artikel gepaart'], ceiling: false } })
+    if (diff.unpaired) rec.residues.push({ kind: 'html-xml', pair: `${d.label} html>xml`, residue: { unit: '(ganzer Text)', change: 'changed', editorial: false, pieces: ['kein Artikel gepaart'], ceiling: false } })
     else {
-      record.nullUnits!['html-xml'] += diff.units.length
-      for (const residue of residuesOf(diff.units)) record.residues.push({ kind: 'html-xml', pair: `${d.label} html>xml`, residue })
+      rec.nullUnits!['html-xml'] += diff.units.length
+      for (const residue of residuesOf(diff.units)) rec.residues.push({ kind: 'html-xml', pair: `${d.label} html>xml`, residue })
     }
   }
 }
@@ -615,12 +754,13 @@ if (zensus) {
   }
 }
 
-if (mutate) {
+/** `--mutationen` over one set of units: per class how the comparison answered a fault, and the misses. */
+function mutationTable(units: Map<string, { unit: LawUnit; where: string }>): NonNullable<Record_['mutations']> {
   const empty = (): { tried: number } & Record<MutationOutcome, number> => ({ tried: 0, änderung: 0, redaktionell: 0, unverändert: 0, unsichtbar: 0, ungepaart: 0 })
-  const result: NonNullable<Record_['mutations']> = { units: laterUnits.size, classes: Object.fromEntries(MUTATION_KINDS.map((k) => [k, empty()])) as NonNullable<Record_['mutations']>['classes'], misses: [] }
+  const result: NonNullable<Record_['mutations']> = { units: units.size, classes: Object.fromEntries(MUTATION_KINDS.map((k) => [k, empty()])) as NonNullable<Record_['mutations']>['classes'], misses: [] }
   let done = 0
-  for (const { unit, where } of laterUnits.values()) {
-    if (++done % 500 === 0) process.stderr.write(`\rMutationen: ${done}/${laterUnits.size} Einheiten   `)
+  for (const { unit, where } of units.values()) {
+    if (++done % 500 === 0) process.stderr.write(`\rMutationen: ${done}/${units.size} Einheiten   `)
     for (const m of mutations(unit.text)) {
       const outcome = mutationOutcome(diffLawUnits([unit], [{ ...unit, text: m.text }], { beyondCeiling: true }))
       const tally = result.classes[m.kind]
@@ -630,8 +770,11 @@ if (mutate) {
     }
   }
   process.stderr.write('\n')
-  record.mutations = result
-  console.log(`\n── 5. Mutationen über ${result.units} Einheiten der späteren Texte: versucht · Änderung · redaktionell · unverändert · ohne Markierung · ungepaart`)
+  return result
+}
+
+function printMutations(title: string, result: NonNullable<Record_['mutations']>): void {
+  console.log(`\n── ${title} über ${result.units} Einheiten: versucht · Änderung · redaktionell · unverändert · ohne Markierung · ungepaart`)
   for (const k of MUTATION_KINDS) {
     const c = result.classes[k]
     console.log(`   ${MUTATION_LABELS[k].padEnd(40)} ${[c.tried, c.änderung, c.redaktionell, c.unverändert, c.unsichtbar, c.ungepaart].map((n) => String(n).padStart(6)).join(' ')}`)
@@ -639,16 +782,52 @@ if (mutate) {
   for (const miss of result.misses.slice(0, 60)) console.log(`   ✗ ${MUTATION_LABELS[miss.kind]} → ${miss.outcome}: ${miss.unit} „${miss.before}" → „${miss.after}"`)
 }
 
+if (mutate) {
+  record.mutations = mutationTable(laterUnits)
+  printMutations('5. Mutationen der späteren Texte', record.mutations)
+}
+
+/*
+ * The drafts an Initiativantrag carried whole (22.12.2026), apart: the same
+ * invariants, symmetry and null comparison, their own refusals, and the
+ * units only they bring mutated. They fail the run as the others do.
+ */
+if (!withoutDraft) {
+  console.log(`\n── 6. Entwürfe, die ein Initiativantrag ganz enthält (${motions.source}; ohne den Live-Abgleich der laufenden Periode): ${motions.reached} von ${motions.requested} erreicht, ${motions.bundled} mit weiteren Entwürfen im selben Antrag, ${motions.pairs} Stationspaare verglichen, ${motions.refused!.length} abgelehnt`)
+  for (const u of motions.unreached) console.log(`   nicht erreicht: ${u.id} — ${u.cause}`)
+  const byCause = new Map<string, string[]>()
+  for (const r of motions.refused!) byCause.set(r.cause, [...(byCause.get(r.cause) ?? []), r.pair])
+  for (const [cause, pairs] of byCause) console.log(`   abgelehnt (${cause}): ${pairs.length} — ${pairs.join(' · ')}`)
+  console.log(`   Invarianten (müssen 0 sein): ${motions.breaches.length}`)
+  for (const b of motions.breaches.slice(0, 60)) console.log(`   ✗ ${b.kind} ${b.pair} ${b.unit} — ${b.detail}`)
+  console.log(`   Symmetrie: ${motions.symmetry.length} Paare nur in einer Richtung`)
+  for (const b of motions.symmetry.slice(0, 60)) console.log(`   · ${b.pair} ${b.unit} — ${b.detail}`)
+  const rest = motions.residues.filter((r) => r.kind === 'parlament-bgbl')
+  console.log(`   Nullvergleich letzte parlamentarische Fassung → Kundmachung: ${rest.length} Reste in ${motions.nullUnits!['parlament-bgbl']} Einheiten, davon ${rest.filter((r) => !r.residue.editorial).length} nicht redaktionell`)
+  for (const r of rest) {
+    if (r.residue.editorial) continue
+    console.log(`   ${residueLine(r)}`)
+    for (const p of r.residue.pieces.slice(0, 6)) console.log(`        ${p}`)
+  }
+  const meAntrag = Object.entries(motions.verdicts).filter(([k]) => / me>antrag /.test(k))
+  console.log(`   Entwurf → Antragsfassung: ${meAntrag.length} geänderte Einheiten (${meAntrag.filter(([, v]) => v === 'geändert').length} geändert, ${meAntrag.filter(([, v]) => v === 'redaktionell').length} redaktionell, ${meAntrag.filter(([, v]) => v === 'ohne Wortdiff').length} ohne Wortdiff)`)
+  if (mutate) {
+    motions.mutations = mutationTable(motionUnits)
+    printMutations('6b. Mutationen der Texte, die nur diese Entwürfe bringen', motions.mutations)
+  }
+}
+
 if (jsonPath) {
   // The drafts of the list asked for and loaded: a draft that reached no
   // Regierungsvorlage is loaded and not compared, one that threw is not loaded.
-  writeFileSync(jsonPath, `${JSON.stringify({ ...harnessStamp(), ...corpusReach(requested.length, unreached), ...record }, null, 1)}\n`)
+  writeFileSync(jsonPath, `${JSON.stringify({ ...harnessStamp(), ...corpusReach(requested.length, unreached), ...record, ...(withoutDraft ? {} : { motions }) }, null, 1)}\n`)
   console.log(`\nBericht geschrieben: ${jsonPath}`)
 }
 
 // A run that compared nothing measured nothing, and must not pass as clean.
 if (record.pairs === 0) console.log('\n✗ kein Stationspaar verglichen')
-let failed = record.pairs === 0 || record.breaches.length > 0 || (record.mutations?.misses.length ?? 0) > 0
+let failed = record.pairs === 0 || record.breaches.length > 0 || (record.mutations?.misses.length ?? 0) > 0 ||
+  motions.breaches.length > 0 || (motions.mutations?.misses.length ?? 0) > 0
 if (baselinePath) {
   const before = JSON.parse(readFileSync(baselinePath, 'utf8')) as Record_
   // The badges first: a verdict that moved, in either direction, is a line to
