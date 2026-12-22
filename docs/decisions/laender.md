@@ -809,7 +809,7 @@ What an entry holds, and the other areas: `docs/decisions.md`.
 | Landtag votes read | Oberösterreich 81 of 81 Beschlüsse (64 name the Klubs, 17 say „mehrstimmig" alone); Salzburg 53 of 54 reports (22 name the Klubs, 29 „einstimmig"; 7 named deputies without a Klub, now withheld); Tirol's committee 22 of 22 decisions written out, its plenary 0 of 20; Kärnten 0 of 35 Beschlüsse; Steiermark (17.12.2026) 2 of 2 recorded Beschlüsse (EZ 363/3 „einstimmig", EZ 1409/6 two parts by Klub), the rest unmeasured | the caches (86 Oberösterreich records, 54 Salzburg reports, 26 Tirol Gesetzesvorlagen, Kärnten's pages of 2021 and 2026) · 05.12.2026 |
 | Salzburg „ohne Begutachtung" | 41 of 452 laws, all Initiativanträge | GP XXV–XXVIII · 10.11.2026 |
 | Salzburg Vorlagen joined by title that carry the heading | 264 of 264 | laws since 2016 · 10.11.2026 |
-| Salzburg: how much of a draft its Regierungsvorlage holds (`containedIn`, five-word runs, law text against law text) | median 0.95, lower quarter 0.92; 23 of 45 at ≥ 0.95, 37 at ≥ 0.90, 4 at 0.80–0.90, 3 at 0.60–0.80, 1 below (Teilhabegesetz, sbg-31514: 0.38). The other way, how much of the Vorlage was in the draft: median 0.92, lowest 0.17 (sbg-31514) and 0.36 (sbg-33388, the whole draft kept and much added). Against the whole Vorlage PDF, as `resolveGesetz` scores: the right Vorlage 0.61–0.96 (median 0.87), every other candidate 0.00–0.08 (8 in 6 drafts) | the 45 cached drafts of GP XXVIII with a Vorlage, from the cache, the production readers · 22.12.2026 |
+| Salzburg: how much of a draft its Regierungsvorlage holds (`containedIn`, five-word runs, law text against law text) | median 0.95, lower quarter 0.92; 23 of 45 at ≥ 0.95, 37 at ≥ 0.90, 4 at 0.80–0.90, 3 at 0.60–0.80, 1 below (Teilhabegesetz, sbg-31514: 0.38). The other way, how much of the Vorlage was in the draft: median 0.92, lowest 0.17 (sbg-31514) and 0.36 (sbg-33388, the whole draft kept and much added). Against the whole Vorlage PDF, as `resolveGesetz` scores: the right Vorlage 0.61–0.96 (median 0.87), every other candidate 0.00–0.08 (8 in 6 drafts) | the 45 cached drafts of GP XXVIII with a Vorlage, production readers · 22.12.2026 |
 | Land laws with ≥ 1 law at its geltende Fassung in RIS | 98.0 % of amending laws (2,720 of 2,776), 97.5 % of all | all nine Länder since 2016 · 10.11.2026 |
 | First text → Kundmachung comparison shown | Salzburg Initiativantrag 87 of 103, Oberösterreich Beilage 181 of 201 | since 2016 · 10.11.2026 |
 | Kärnten Textgegenüberstellung, §§ an instruction below a whole Absatz touches, composed by the engine | 838 shown (before: none, 1,197 withheld as `wording`), 419 still withheld as `wording`; of the 838 held against every RIS version of the § after the one the left column prints: 467 equal to one word for word, 57 with every change of ours in one, 148 differing, 90 with no later version, 76 not measurable (§ or law not found). Every differing § read by hand (155, among them five since refused): eight were ours and are now refused (above); the others differ where the Landtag or a later law changed the wording, where the draft prints a typo or placeholder that RIS does not carry, or where RIS keeps a repealed unit as „(entfällt)"; `scripts/harness/ktnWording.ts --oracle`, cached only | 121 cached Textgegenüberstellungen, 2011–2026; RIS titles matched with a bracketed abbreviation („(K-LSG 2002)") too · 13.12.2026 |
@@ -859,8 +859,10 @@ What an entry holds, and the other areas: `docs/decisions.md`.
   (`landDraftUnits`) instead of the whole PDF in `resolveGesetz`. It
   raises the right Vorlage's share (median 0.87 → 0.95) but nothing
   needed raising: every other candidate holds at most 0.08 either way, so
-  the runner-up margin never bites. And it loses the one reworked draft
-  near the threshold: the Teilhabegesetz (sbg-31514) falls from 0.61 to
-  0.38, because its Vorlage rewrote the law text and only the rest of the
-  PDF still carries the draft's wording. The other 44 drafts get the same
-  Landesgesetzblatt either way (22.12.2026).
+  the runner-up margin never bites. And it loses the one draft only the
+  whole PDF holds above the threshold: the Teilhabegesetz (sbg-31514)
+  falls from 0.61 to 0.38, because its Vorlage rewrote the law text and
+  only the rest of the PDF still carries the draft's wording. Above
+  `REFUTED_BELOW` it would not be refuted, only left undecided, its law no
+  longer found. The other 44 drafts get the same Landesgesetzblatt either
+  way (22.12.2026).
