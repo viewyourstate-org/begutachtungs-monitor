@@ -180,7 +180,7 @@ Work on a local branch (`ship` skill, step 0).
 
 ## 4. Hand over
 
-Report in English and in plain words, in this order:
+Report in German and in plain words, in this order:
 
 1. The source, since when it could not be read, and the cause in one
    sentence.

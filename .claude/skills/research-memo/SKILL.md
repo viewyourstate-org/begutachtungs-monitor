@@ -85,7 +85,7 @@ told us something "auf Anfrage, <Datum>", without naming who.
 
 ## 6. Stop and report
 
-Report in English: the recommendation first, then the decisions, numbered,
+Report in German: the recommendation first, then the decisions, numbered,
 so the maintainer can answer "1. A 2. B". Do not build.
 
 ## 7. After the decisions
