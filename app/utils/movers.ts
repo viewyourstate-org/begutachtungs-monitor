@@ -69,10 +69,13 @@ export function parseMoverFilter(v: unknown): MoverFilter {
  * An Initiativantrag under a value: exactly the recorded set. A part of it
  * does not count, nor does a set with other Klubs beside them. An Antrag
  * whose record names no Klub stands under '' and `MOVERS_NONE`; an answer
- * from before the field (no key) under '' alone.
+ * from before the field (no key) under '' alone. A committee's motion
+ * (22.12.2026) under every value: the set is a value of „Klubs", and the
+ * motion stands by „Ausschüsse" (`antragRowsOf`), which the set does not
+ * narrow, as a Ministerium does not narrow the Klubs' rows.
  */
-export function moverAdmitsAntrag(f: MoverFilter, a: Pick<AntragRow, 'moverClubs'>): boolean {
-  if (!f) return true
+export function moverAdmitsAntrag(f: MoverFilter, a: Pick<AntragRow, 'moverClubs'> & Partial<Pick<AntragRow, 'kind'>>): boolean {
+  if (!f || a.kind === 'ausschussantrag') return true
   if (f === MOVERS_NONE) return a.moverClubs === null || a.moverClubs?.length === 0
   return !!a.moverClubs?.length && moverSetValue(a.moverClubs) === f
 }
@@ -124,7 +127,9 @@ export function moverSelectFor(o: { chosen: MoverFilter; sets: readonly (readonl
 }
 
 /** An Initiativantrag's row: its movers' Klubs by their act, or nothing where they could not be read (`antragMoversGapDe`). */
-export function antragMoversDe(a: Pick<AntragRow, 'moverClubs'>): string | null {
+export function antragMoversDe(a: Pick<AntragRow, 'moverClubs'> & Partial<Pick<AntragRow, 'kind' | 'committee'>>): string | null {
+  // A committee's motion names its committee, as its open row and its law's do (22.12.2026).
+  if (a.kind === 'ausschussantrag') return committeeMovedByDe(a.committee)
   return a.moverClubs?.length ? moversNoteDe(a.moverClubs) : null
 }
 
@@ -142,9 +147,10 @@ export function committeeMoverDe(v: Pick<OpenVorlage, 'kind' | 'committee'>): st
  * 17.12.2026 over the cached records of 14.11.2026;
  * `docs/decisions/lists.md`).
  */
-export function antragMoversGapDe(items: readonly Partial<Pick<AntragRow, 'moverClubs'>>[]): string | null {
-  // An answer from before the field (no key) is not counted as unread.
-  const n = items.filter((a) => a.moverClubs === null || a.moverClubs?.length === 0).length
+export function antragMoversGapDe(items: readonly Partial<Pick<AntragRow, 'moverClubs' | 'kind'>>[]): string | null {
+  // An answer from before the field (no key) is not counted as unread; a
+  // committee's motion has no Klubs to read (22.12.2026).
+  const n = items.filter((a) => a.kind !== 'ausschussantrag' && (a.moverClubs === null || a.moverClubs?.length === 0)).length
   if (!n) return null
   return gapDe('unreadable', `bei ${countLabelDe(n, 'Initiativantrag', 'Initiativanträgen')}, welche Klubs ${n === 1 ? 'ihn' : 'sie'} eingebracht haben; ${n === 1 ? 'er steht' : 'sie stehen'} unter „${MOVER_FILTER_DE.none}“.`)
 }

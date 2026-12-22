@@ -60,7 +60,7 @@ describe('stellungTopicsOf', () => {
   const me = (rows: MeTopics['rows'], named: string[] = [], available = true): MeTopics => ({ available, rows, named })
   const vorlagen = (topicRows: VorlagenAtTabs['topicRows'], unread = 0): VorlagenAtTabs => ({ tabs: { rv: [], parlament: [] }, unread, topicRows, committees: [] })
   const antrag = (citation: string, topics?: string[]): AntragRow => ({
-    gp: 'XXVIII', inr: Number.parseInt(citation, 10), citation, title: 't', date: '2026-12-01', parliamentUrl: '', state: 'open',
+    kind: 'initiativantrag', gp: 'XXVIII', inr: Number.parseInt(citation, 10), citation, title: 't', date: '2026-12-01', parliamentUrl: '', state: 'open',
     bgbl: null, mergedWith: null, statementCount: 0, statementCountState: 'ok', moverClubs: ['ÖVP'], ...(topics ? { topics } : {}),
   })
   const antraege = (items: AntragRow[]): OpenAntraege => ({ gp: 'XXVIII', items, notes: [], promulgated: [], decided: [], bgblUnread: false, afterMovingMeasured: null })

@@ -467,7 +467,7 @@ describe('„Zuletzt Gesetz geworden": every new law of the Bund (19.12.2026)', 
     committee: null,
   } as FederalLaw)
   const antrag = (inr: number, over: Partial<AntragRow> = {}): AntragRow => ({
-    gp: 'XXVIII', inr, citation: `${inr}/A`, title: `Antrag ${inr}`, moverClubs: [], date: '2026-11-18',
+    kind: 'initiativantrag', gp: 'XXVIII', inr, citation: `${inr}/A`, title: `Antrag ${inr}`, moverClubs: [], date: '2026-11-18',
     parliamentUrl: '', state: 'promulgated', bgbl: null, mergedWith: null, statementCount: 0, statementCountState: 'ok', ...over,
   } as AntragRow)
   const ready = <T>(data: T): PageSource<T> => ({ state: 'ready', data })
@@ -573,10 +573,12 @@ describe('„Zuletzt Gesetz geworden": every new law of the Bund (19.12.2026)', 
 
   it('links the Anträge with new provisions to a view the list keeps as written', () => {
     const { to } = BUND_BLOCKS_DE.enacted.decided.newProvisions
-    const query = Object.fromEntries(new URL(to, 'http://x').searchParams)
+    const params = new URL(to, 'http://x').searchParams
+    const query = Object.fromEntries([...params.keys()].map((k) => [k, params.getAll(k).length > 1 ? params.getAll(k) : params.get(k)]))
     const filters = draftFiltersFromQuery(query)
     expect(filters.nachher).toBe('neu')
-    expect(filters.weg).toEqual(['klubs'])
+    // Both kinds of motion carry the line since 22.12.2026.
+    expect(filters.weg).toEqual(['klubs', 'ausschuesse'])
     expect(filters.status).toBe('all')
   })
 })

@@ -152,7 +152,8 @@ export const getDraftsForGp = defineCachedFunction(
  * position.
  *
  * Derived, because `mapItemRow` is ours; the cache entry `vorlagen-gp` held
- * the Vorlagen alone until this day.
+ * the Vorlagen alone until this day. `v3` since 22.12.2026, when the row
+ * took the third-reading vote (`ItemRow.voteCarried`).
  */
 export const getItemsForGp = defineCachedFunction(
   async (gp: string): Promise<ItemRow[]> => {
@@ -166,7 +167,7 @@ export const getItemsForGp = defineCachedFunction(
     }
     return rows.map(mapItemRow)
   },
-  { name: 'items-gp-v2', base: DERIVED_CACHE, getKey: (gp: string) => gp, ...staleWithin(UPSTREAM_LIST_TTL_S, LIST_STALE_S) },
+  { name: 'items-gp-v3', base: DERIVED_CACHE, getKey: (gp: string) => gp, ...staleWithin(UPSTREAM_LIST_TTL_S, LIST_STALE_S) },
 )
 
 /**

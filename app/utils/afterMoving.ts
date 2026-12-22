@@ -1,6 +1,6 @@
 /**
  * The words for what became of an Initiativantrag's text after it was moved
- * (18.12.2026, maintainer's decision; the fact and its file:
+ * — and a committee's motion's since 22.12.2026 — (18.12.2026, maintainer's decision; the fact and its file:
  * `shared/utils/antragAfterMoving.ts`, the rule: `docs/decisions/lists.md`,
  * „Gesetzestext seit der Einbringung").
  *
@@ -91,7 +91,8 @@ export function antragAfterMovingAdmits(value: AfterMovingFilter, a: Pick<Antrag
  * reason). An Antrag decided without a changed text published and not yet
  * promulgated is no gap: there is no later text yet. It stands under no
  * value without a note (maintainer, 19.12.2026: the notes above the rows
- * stay few); the Methode says so (`MethodAfterMoving`).
+ * stay few); the Methode says so (`MethodAfterMoving`). „Antrag" since
+ * 22.12.2026: the committee's motions carry the line too.
  */
 export function afterMovingGapNotes(
   a: Pick<AntraegeResponse, 'gp' | 'afterMovingMeasured'> & { items: readonly Pick<AntragRow, 'state' | 'afterMoving'>[] } | null | undefined,
@@ -100,18 +101,18 @@ export function afterMovingGapNotes(
   const decided = a.items.filter((r) => r.state === 'decided' || r.state === 'promulgated')
   if (!decided.length) return []
   if (!a.afterMovingMeasured) {
-    return [gapDe('outOfScope', `was seit der Einbringung am Gesetzestext der Initiativanträge der ${a.gp}. GP geändert wurde. Gezählt ist das für ${AFTER_MOVING_PERIODS_DE}; die Seite jedes Antrags vergleicht die Texte.`)]
+    return [gapDe('outOfScope', `was seit der Einbringung am Gesetzestext der Anträge der ${a.gp}. GP geändert wurde. Gezählt ist das für ${AFTER_MOVING_PERIODS_DE}; die Seite jedes Antrags vergleicht die Texte.`)]
   }
   const notes: string[] = []
   const late = decided.filter((r) => r.afterMoving === null).length
-  if (late) notes.push(gapDe('outOfScope', `bei ${countLabelDe(late, 'beschlossenen Initiativantrag', 'beschlossenen Initiativanträgen')}, was seit der Einbringung am Gesetzestext geändert wurde: gezählt ist bis zum ${formatDateDe(a.afterMovingMeasured)}. Die Seite jedes Antrags vergleicht die Texte.`))
+  if (late) notes.push(gapDe('outOfScope', `bei ${countLabelDe(late, 'beschlossenen Antrag', 'beschlossenen Anträgen')}, was seit der Einbringung am Gesetzestext geändert wurde: gezählt ist bis zum ${formatDateDe(a.afterMovingMeasured)}. Die Seite jedes Antrags vergleicht die Texte.`))
   const byKind = new Map<GapKind, number>()
   for (const r of decided) {
     if (r.afterMoving?.kind !== 'gap') continue
     const kind = splitGap(r.afterMoving.reason)?.kind ?? 'unreadable'
     byKind.set(kind, (byKind.get(kind) ?? 0) + 1)
   }
-  for (const [kind, n] of byKind) notes.push(gapDe(kind, `bei ${countLabelDe(n, 'beschlossenen Initiativantrag', 'beschlossenen Initiativanträgen')} der Vergleich des Gesetzestexts seit der Einbringung. Die Seite jedes Antrags nennt den Grund.`))
+  for (const [kind, n] of byKind) notes.push(gapDe(kind, `bei ${countLabelDe(n, 'beschlossenen Antrag', 'beschlossenen Anträgen')} der Vergleich des Gesetzestexts seit der Einbringung. Die Seite jedes Antrags nennt den Grund.`))
   return notes
 }
 

@@ -1003,13 +1003,16 @@ const ANTRAG_STATE_DE: Record<Exclude<AntragState, 'promulgated'>, string> = {
  */
 export function viewOfAntrag(a: AntragRow, law?: FederalLaw | null): EntryView {
   const filed = a.date ? `eingebracht am ${formatDateDe(a.date)}` : null
+  // A committee's motion (22.12.2026) is its own kind: its page, its word,
+  // its committee as the mover (`antragMoversDe`).
+  const word = ITEM_KIND_DE[a.kind].word
   return {
     key: antragRowKey(a),
-    to: itemPath(a.gp, 'initiativantrag', a.inr),
+    to: itemPath(a.gp, a.kind, a.inr),
     href: null,
     title: a.title,
     titleFull: a.title,
-    kindLabel: ITEM_KIND_DE.initiativantrag.word,
+    kindLabel: word,
     citation: a.citation,
     ministry: null,
     coMinistries: [],
@@ -1024,7 +1027,7 @@ export function viewOfAntrag(a: AntragRow, law?: FederalLaw | null): EntryView {
     eu: null,
     newLabel: a.state === 'promulgated' && a.bgbl
       ? stationNewLabel('bgbl', a.bgbl.date)
-      : a.state === 'open' && isWithinNewWindow(a.date || null) ? `Neu: ${ITEM_KIND_DE.initiativantrag.word}` : null,
+      : a.state === 'open' && isWithinNewWindow(a.date || null) ? `Neu: ${word}` : null,
     participation: antragParticipation(a),
     state: a.state === 'promulgated' && a.bgbl
       ? outcomeState({ rvCitation: null, bgblNumber: a.bgbl.number, bgblDate: a.bgbl.date }, null)
@@ -1040,7 +1043,8 @@ export function viewOfAntrag(a: AntragRow, law?: FederalLaw | null): EntryView {
 /** Zone 3 of an Antrag's row: its count, or why there is none. */
 function antragParticipation(a: AntragRow): Participation {
   if (a.statementCount !== null) return { kind: 'count', count: a.statementCount, whose: STATEMENTS_WHOSE_DE.nationalrat }
-  return a.statementCountState === 'tooMany' ? { kind: 'unasked' } : { kind: 'unavailable' }
+  // A committee's motion's count is not asked (22.12.2026), as a period too large for one read: an empty cell, never a gap.
+  return a.statementCountState === 'tooMany' || a.statementCountState === 'unasked' ? { kind: 'unasked' } : { kind: 'unavailable' }
 }
 
 /** A treaty's state as its row says it (14.11.2026) — „ausstehend" while

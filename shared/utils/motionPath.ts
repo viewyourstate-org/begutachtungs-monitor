@@ -79,6 +79,16 @@ export function committeeRouteCitation(d: { active: boolean; chain?: Pick<DraftC
 }
 
 /**
+ * The motion of `/api/antraege` a list row names as the route its text
+ * took, of either kind (22.12.2026): „1162/A" or „684 d.B.". Such a motion
+ * is that draft's row, never one of its own; Parliament's citations keep
+ * the two kinds apart, so one set of them serves both.
+ */
+export function motionRouteCitation(d: { active: boolean; chain?: Pick<DraftChain, 'motionCitation' | 'motionRoute'> | null }): string | null {
+  return antragRouteCitation(d) ?? committeeRouteCitation(d)
+}
+
+/**
  * The token a Ministerialentwurf's list row prints for the motion its text
  * came as („als Initiativantrag 1162/A", „als Ausschussantrag 684 d.B."),
  * or null. An Initiativantrag adds who moved it, in the house's phrase for

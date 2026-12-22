@@ -148,11 +148,13 @@ describe('draftFiltersFromQuery', () => {
     expect(draftFiltersFromQuery({ nachher: ['geaendert', 'neu'] }).nachher).toBe('geaendert')
     // It ticks no kind: it is no value of one.
     expect(draftFiltersFromQuery({ nachher: 'neu' }).weg).toEqual([])
-    // Where no Antrag row can stand it drops: „Mit Entwurf", a norm that is no law, a route without „Klubs", a Ministerium.
+    // Where no Antrag row can stand it drops: „Mit Entwurf", a norm that is no law, a route without „Klubs" or „Ausschüsse", a Ministerium.
     expect(draftFiltersFromQuery({ nachher: 'neu', begutachtung: 'mit' }).nachher).toBe('')
     expect(draftFiltersFromQuery({ nachher: 'neu', begutachtung: 'unzugeordnet' }).nachher).toBe('')
     expect(draftFiltersFromQuery({ nachher: 'neu', norm: 'verordnung' }).nachher).toBe('')
-    expect(draftFiltersFromQuery({ nachher: 'neu', wer: 'ausschuesse' }).nachher).toBe('')
+    expect(draftFiltersFromQuery({ nachher: 'neu', wer: 'ministerien' }).nachher).toBe('')
+    // A committee's motion carries the line too (22.12.2026).
+    expect(draftFiltersFromQuery({ nachher: 'neu', wer: 'ausschuesse' }).nachher).toBe('neu')
     expect(draftFiltersFromQuery({ nachher: 'neu', ministry: 'BMF' }).nachher).toBe('')
     expect(draftFiltersFromQuery({ nachher: 'neu', norm: 'gesetz', wer: ['klubs', 'ausschuesse'] }).nachher).toBe('neu')
     expect(draftFiltersFromQuery({ nachher: 'unveraendert', begutachtung: 'ohne', wer: 'klubs' }).nachher).toBe('unveraendert')
@@ -822,7 +824,10 @@ describe('„Art", „Entwurf" and the route (18.12.2026)', () => {
       // „Mit Entwurf": an Antrag that carries a draft's text is that draft's row.
       expect(bundStanding(V({ begutachtung: 'mit' }))).toBe(false)
       expect(bundStanding(V({ begutachtung: 'unzugeordnet' }))).toBe(false)
-      expect(bundStanding(V({ weg: ['ministerien', 'ausschuesse'] }))).toBe(false)
+      // A committee's motion carries the line too (22.12.2026).
+      expect(bundStanding(V({ weg: ['ministerien', 'ausschuesse'] }))).toBe(true)
+      expect(bundStanding(V({ begutachtung: 'ohne', weg: ['ausschuesse'] }))).toBe(true)
+      expect(bundStanding(V({ weg: ['ministerien'] }))).toBe(false)
       expect(bundStanding(V({ begutachtung: 'ohne', weg: ['ministerien'] }))).toBe(false)
       for (const norm of ['verordnung', 'andere', 'staatsvertrag'] as const) expect(bundStanding(V({ norm })), norm).toBe(false)
       // Never on a list of the Länder.
@@ -1375,9 +1380,9 @@ describe('withoutDraftGapDe — the rows without a draft between their window an
   const view = (o: Partial<Parameters<typeof withoutDraftGapDe>[0]> = {}) =>
     withoutDraftGapDe({ bund: true, status: 'all', stations: ['parlament'], view: ALL_ARTS, ministry: '', eu: false, ...o })
 
-  it('names the three kinds under „Parlament / Landtag", in one line', () => {
+  it('names the two kinds under „Parlament / Landtag", in one line; an Ausschussantrag stands in every state since 22.12.2026', () => {
     expect(view()).toBe(
-      'Nicht im Monitor: Regierungsvorlagen des Bundes ohne Entwurf, Ausschussanträge und Gesetzesanträge aus dem Bundesrat, die weder für Stellungnahmen offen noch kundgemacht sind.',
+      'Nicht im Monitor: Regierungsvorlagen des Bundes ohne Entwurf und Gesetzesanträge aus dem Bundesrat, die weder für Stellungnahmen offen noch kundgemacht sind.',
     )
     expect(view({ status: 'closed', stations: ['rv', 'parlament'] })).toBe(view())
     expect(view({ view: viewOfOldAddress(undefined, 'ohne') })).toBe(view())
@@ -1388,18 +1393,18 @@ describe('withoutDraftGapDe — the rows without a draft between their window an
   it('narrows to the route ticked', () => {
     const route = (weg: ArtView['weg'], begutachtung: ArtView['begutachtung'] = 'ohne') => ({ view: { ...ALL_ARTS, begutachtung, weg } })
     expect(view(route(['ministerien']))).toMatch(/^Nicht im Monitor: Regierungsvorlagen des Bundes ohne Entwurf, die weder/)
-    expect(view(route(['ausschuesse']))).toMatch(/^Nicht im Monitor: Ausschussanträge, die weder/)
+    expect(view(route(['ausschuesse']))).toBeNull()
     expect(view({ ...route(['ausschuesse']), stations: ['rv'] })).toBeNull()
   })
-  it('stands under „Alle" too where a ticked route claims every Regierungsvorlage or every Ausschussantrag (18.12.2026)', () => {
+  it('stands under „Alle" too where a ticked route claims every Regierungsvorlage (18.12.2026)', () => {
     const route = (weg: ArtView['weg'], begutachtung: ArtView['begutachtung'] = '') => ({ view: { ...ALL_ARTS, begutachtung, weg }, stations: [] })
-    expect(view(route(['ausschuesse']))).toBe('Nicht im Monitor: Ausschussanträge, die weder für Stellungnahmen offen noch kundgemacht sind.')
-    expect(view(route(['ministerien', 'ausschuesse'], 'ohne'))).toBe('Nicht im Monitor: Regierungsvorlagen des Bundes ohne Entwurf und Ausschussanträge, die weder für Stellungnahmen offen noch kundgemacht sind.')
-    expect(view(route(['klubs', 'ausschuesse']))).toMatch(/^Nicht im Monitor: Ausschussanträge, die weder/)
-    // Not where the claim is a draft's route, nor for the Initiativanträge, which stand in every state.
-    expect(view(route(['ausschuesse'], 'mit'))).toBeNull()
+    expect(view(route(['ministerien'], 'ohne'))).toBe('Nicht im Monitor: Regierungsvorlagen des Bundes ohne Entwurf, die weder für Stellungnahmen offen noch kundgemacht sind.')
+    expect(view(route(['ministerien', 'ausschuesse'], 'ohne'))).toBe(view(route(['ministerien'], 'ohne')))
+    // Not where the claim is a draft's route, nor for the motions, which stand in every state (an Ausschussantrag since 22.12.2026).
+    expect(view(route(['ausschuesse']))).toBeNull()
+    expect(view(route(['klubs', 'ausschuesse']))).toBeNull()
     expect(view(route(['klubs']))).toBeNull()
-    expect(view({ ...route(['ausschuesse']), status: 'open' })).toBeNull()
+    expect(view({ ...route(['ministerien'], 'ohne'), status: 'open' })).toBeNull()
   })
   it('stands nowhere rows are complete or cannot be of these kinds', () => {
     expect(view({ status: 'open' })).toBeNull()

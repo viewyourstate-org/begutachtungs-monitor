@@ -91,10 +91,29 @@ export type AfterMoving =
  */
 export const AFTER_MOVING_PERIODS: readonly string[] = ['XXVI', 'XXVII', 'XXVIII']
 
-/** The file: per period the day of the run and the facts by the Antrag's number. */
+/**
+ * The file: per period the day of the run and the facts by the Antrag's
+ * number; since 22.12.2026 the committee's motions' apart, by their d.B.
+ * number, with the day of their own run (`--ausschuss`; absent in a period
+ * not counted for them). Two days, because the two runs are two: counting
+ * the Initiativanträge again only to date the motions alike would be a
+ * thousand requests to Parliament for figures three days old.
+ */
 export interface AfterMovingPeriod {
   measured: string
   antraege: Readonly<Record<string, AfterMoving>>
+  ausschussMeasured?: string
+  ausschussantraege?: Readonly<Record<string, AfterMoving>>
+}
+
+/**
+ * The day the period's count runs through for every row it holds: the
+ * earlier of the two runs' days (22.12.2026), so a credit line or a gap
+ * sentence never dates a count later than one of its rows was taken.
+ */
+export function afterMovingMeasuredOf(period: Pick<AfterMovingPeriod, 'measured' | 'ausschussMeasured'> | undefined): string | null {
+  if (!period) return null
+  return period.ausschussMeasured && period.ausschussMeasured < period.measured ? period.ausschussMeasured : period.measured
 }
 
 /**

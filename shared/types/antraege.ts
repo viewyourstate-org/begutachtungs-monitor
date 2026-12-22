@@ -3,7 +3,12 @@ import type { AfterMoving } from '../utils/antragAfterMoving'
 /**
  * Every selbständiger Antrag on a Bundesgesetz of one period (list 101,
  * `ITYP A`, `ART A`) — the rows of the list's option „Alle Initiativanträge"
- * (`/api/antraege`, decision 1 of 14.11.2026).
+ * (`/api/antraege`, decision 1 of 14.11.2026) — and since 22.12.2026 every
+ * committee's own motion (`ITYP I`, `DOKTYP BUA`, „Ausschussantrag") once
+ * no Stellungnahme is possible on it (`kind`). An open one is the second
+ * round's row (`/api/dashboard/zweite-runde`), as before; until this day
+ * a committee's motion was a row only while open and once promulgated, as
+ * its law, and nowhere while decided and not yet kundgemacht.
  *
  * A procedural state per row, and since 17.12.2026 who moved it, by the
  * Klubs Parliament records for the movers (`moverClubs`, maintainer's
@@ -45,10 +50,18 @@ export type AntragState =
   | 'lapsed'
   | 'ended'
 
+/**
+ * Which motion a row is (22.12.2026): an Initiativantrag of members, moved
+ * by Klubs, or a committee's own motion, moved by the committee. Parliament
+ * numbers them apart („497/A", „745 d.B."), so every key carries the kind.
+ */
+export type AntragKind = 'initiativantrag' | 'ausschussantrag'
+
 export interface AntragRow {
+  kind: AntragKind
   gp: string
   inr: number
-  /** „497/A". */
+  /** „497/A", „745 d.B.". */
   citation: string
   /** Parliament's short title, the movers' clubs taken off (`mapAntragRow`). */
   title: string
@@ -57,8 +70,17 @@ export interface AntragRow {
    * ÖVP, SPÖ"), read off the suffix list 101 appends to the Betreff
    * (`clubsOfBetreff`, 17.12.2026). Null where the Betreff carries none:
    * the row then names no Klub and the Bund's list says why (`antragMoversGapDe`).
+   * Always null on a committee's motion, which no Klub moves.
    */
   moverClubs: string[] | null
+  /**
+   * The committee that moved a committee's motion, in Parliament's own name
+   * for it („Verfassungsausschuss", `committeeOfDescription`), as a law row
+   * from such a motion names it (`LawWithoutBegutachtung.item.committee`).
+   * Absent on an Initiativantrag and where the record did not say or was
+   * not read: the row then says „von einem Ausschuss".
+   */
+  committee?: string
   /** Einlangen, ISO; '' where upstream has none. */
   date: string
   parliamentUrl: string
@@ -92,9 +114,12 @@ export interface AntragRow {
  * How the period's Stellungnahmen were counted (15.12.2026): `ok` every row
  * carries its number; `failed` the read did not answer, `tooMany` the period
  * holds more than one read can take (GP XXVII). The rows then carry none,
- * and the list says why (`antragGapNotes`).
+ * and the list says why (`antragGapNotes`). `unasked` on a committee's
+ * motion (22.12.2026): the period's read counts the Anträge (`ITYP A`)
+ * alone, and the list does not ask per motion, as it did not for the law
+ * such a motion became; the cell stays empty, which claims nothing.
  */
-export type AntragStatementCountState = 'ok' | 'failed' | 'tooMany'
+export type AntragStatementCountState = 'ok' | 'failed' | 'tooMany' | 'unasked'
 
 export interface AntraegeResponse {
   gp: string
@@ -116,6 +141,11 @@ export interface AntraegeResponse {
    * other words than „gerade nicht abrufbar".
    */
   coversFrom: string
+  /**
+   * The period's item list could not be read (22.12.2026): no committee's
+   * motion is a row. The list says so; the Initiativanträge stand as ever.
+   */
+  committeeMotionsUnread: boolean
   /** How the rows' `statementCount` was read (15.12.2026). */
   statementCounts: AntragStatementCountState
   /** The day the period's file of `afterMoving` was written (ISO), null where the file holds no such period. */

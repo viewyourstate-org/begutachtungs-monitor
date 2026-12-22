@@ -31,7 +31,7 @@ import { bgblLong } from '../../../shared/utils/format'
 import { isMiterledigt, mergedWithOf } from '../../../shared/utils/miterledigung'
 import { isFilingOpen } from './detailJson'
 import { stripHtmlToText } from './htmlText'
-import type { AntragListRow } from './list101'
+import type { AntragListRow, VorlageRow } from './list101'
 
 /** List 101's `Status` while the Nationalrat or the Bundesrat still has the item (`STATUS_IN_PROCEDURE`). */
 export const ANTRAG_STATUS_IN_HOUSE: ReadonlySet<string> = new Set(['1', '2', '3', '4'])
@@ -114,6 +114,7 @@ export function antragRowOf(
   counted: { count: number | null; state: AntragStatementCountState },
 ): AntragRow {
   return {
+    kind: 'initiativantrag',
     gp: row.gp,
     inr: row.inr,
     citation: row.citation,
@@ -127,6 +128,41 @@ export function antragRowOf(
     ...(row.topics ? { topics: row.topics } : {}),
     statementCount: counted.count,
     statementCountState: counted.state,
+  }
+}
+
+/**
+ * A committee's own motion as a row (22.12.2026): its state by the same
+ * rule as an Initiativantrag's (`classifyAntrag`, over list 101's vote and
+ * the record), its law by the Kundmachung that names it as its
+ * Ausschussbericht (`pickBgblIForCommitteeMotion`), its mover by its
+ * record's description (`committeeOfDescription`). No Klubs and no count:
+ * no Klub moves it, and the period's count reads the Anträge alone
+ * (`AntragStatementCountState`, `unasked`).
+ */
+export function committeeMotionRowOf(
+  row: VorlageRow,
+  state: AntragState,
+  bgbl: { nummer: string; datum: string } | null,
+  reading: AntragReading | undefined,
+  committee: string | null,
+): AntragRow {
+  return {
+    kind: 'ausschussantrag',
+    gp: row.gp,
+    inr: row.inr,
+    citation: row.citation,
+    title: row.title,
+    moverClubs: null,
+    ...(committee ? { committee } : {}),
+    date: row.date,
+    parliamentUrl: row.parliamentUrl,
+    state,
+    bgbl: state === 'promulgated' && bgbl ? { number: bgblLong(bgbl.nummer), date: bgbl.datum } : null,
+    mergedWith: state === 'merged' ? reading?.mergedWith ?? null : null,
+    ...(row.topics ? { topics: row.topics } : {}),
+    statementCount: null,
+    statementCountState: 'unasked',
   }
 }
 

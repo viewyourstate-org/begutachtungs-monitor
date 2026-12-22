@@ -84,10 +84,13 @@ export function draftHaystack(item: DraftSearchFields): string {
 /**
  * An Initiativantrag's row (`viewOfAntrag`): title and citation, its
  * topics as the row prints them (15.12.2026), and its Kundmachung once its
- * law is promulgated, as the row's state prints it (10.12.2026).
+ * law is promulgated, as the row's state prints it (10.12.2026). A
+ * committee's motion's row (22.12.2026) its committee as printed, as its
+ * open row's (`openVorlageHaystack`).
  */
-export function antragHaystack(a: Pick<AntragRow, 'title' | 'citation' | 'state' | 'bgbl' | 'topics'>): string {
-  return `${a.title} ${a.citation}${topicsHaystack(a.topics)}${a.state === 'promulgated' ? printedBgbl(a.bgbl?.number) : ''}`
+export function antragHaystack(a: Pick<AntragRow, 'title' | 'citation' | 'state' | 'bgbl' | 'topics'> & Partial<Pick<AntragRow, 'kind' | 'committee'>>): string {
+  const by = a.kind === 'ausschussantrag' ? ` ${committeeMovedByDe(a.committee)}` : ''
+  return `${a.title} ${a.citation}${topicsHaystack(a.topics)}${by}${a.state === 'promulgated' ? printedBgbl(a.bgbl?.number) : ''}`
 }
 
 /**

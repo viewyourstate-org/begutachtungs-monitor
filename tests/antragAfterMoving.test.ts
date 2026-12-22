@@ -116,12 +116,12 @@ describe('afterMovingGapNotes', () => {
         { state: 'open' },
       ],
     })).toEqual([
-      'Nicht im Monitor: bei 1 beschlossenen Initiativantrag, was seit der Einbringung am Gesetzestext geändert wurde: gezählt ist bis zum 18.12.2026. Die Seite jedes Antrags vergleicht die Texte.',
-      'Nicht im Monitor: bei 1 beschlossenen Initiativantrag der Vergleich des Gesetzestexts seit der Einbringung. Die Seite jedes Antrags nennt den Grund.',
+      'Nicht im Monitor: bei 1 beschlossenen Antrag, was seit der Einbringung am Gesetzestext geändert wurde: gezählt ist bis zum 18.12.2026. Die Seite jedes Antrags vergleicht die Texte.',
+      'Nicht im Monitor: bei 1 beschlossenen Antrag der Vergleich des Gesetzestexts seit der Einbringung. Die Seite jedes Antrags nennt den Grund.',
     ])
   })
   it('names a period the file does not hold', () => {
-    expect(afterMovingGapNotes({ gp: 'XXV', afterMovingMeasured: null, items: [{ state: 'decided', afterMoving: null }] })[0]).toMatch(/^Nicht im Monitor: was seit der Einbringung am Gesetzestext der Initiativanträge der XXV\. GP/)
+    expect(afterMovingGapNotes({ gp: 'XXV', afterMovingMeasured: null, items: [{ state: 'decided', afterMoving: null }] })[0]).toMatch(/^Nicht im Monitor: was seit der Einbringung am Gesetzestext der Anträge der XXV\. GP/)
   })
 })
 

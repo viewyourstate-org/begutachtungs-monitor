@@ -35,7 +35,7 @@ import type { Ref } from 'vue'
 import { compareRowsByFrist, draftRows } from '#shared/utils/draftOrder'
 import { formatDateDe } from '#shared/utils/format'
 import { previousGp } from '#shared/utils/gp'
-import { antragRouteCitation } from '#shared/utils/motionPath'
+import { motionRouteCitation } from '#shared/utils/motionPath'
 import { SITE_LEVEL_LABEL_DE } from '#shared/utils/levelPaths'
 import { useLateFetch } from '~/composables/useLateFetch'
 import { AFTER_MOVING_SOURCES } from '~/utils/afterMoving'
@@ -131,7 +131,7 @@ const meParlament = meAt('parlament')
 const namedAtParlament = useLateFetch<string[], DraftsResponse>('/api/drafts', () => ({ status: 'all', station: 'parlament' }), {
   timeout: LEVEL_BUDGET_MS['/api/drafts'],
   key: 'level-bund',
-  transform: (r) => r.items.map(antragRouteCitation).filter((c): c is string => c !== null),
+  transform: (r) => r.items.map(motionRouteCitation).filter((c): c is string => c !== null),
 })
 const secondRound = useLateFetch<VorlagenAtTabs, DashboardSecondRound>('/api/dashboard/zweite-runde', () => ({}), {
   timeout: LEVEL_BUDGET_MS['/api/dashboard/zweite-runde'],

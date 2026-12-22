@@ -399,7 +399,12 @@ const ALLOWED: Record<string, Record<string, string>> = {
   /* The default view holds the full set (18.12.2026, maintainer's decision):
    * every Initiativantrag in every state and every treaty, no longer only
    * under their own option or „Stellungnahme möglich". */
-  'Alle Arten': { antraege: '111', treaties: '1' },
+  /* An Ausschussantrag is a row in every state since 22.12.2026
+   * (`/api/antraege`), so the sentence on the items between their window
+   * and their law no longer names it (`withoutDraftGapDe`): the „A" left
+   * every gap cell. */
+  'Alle Arten': { antraege: '111', treaties: '1', gap: '-|-|V|VB|-' },
+  'Alle ohne Entwurf': { gap: '-|-|V|VB|-' },
   /* „Alle Initiativanträge" was the Bund's alone (`artUnavailableBySources`:
    * disabled without the Bund), so no list ever asked it of a Land's law.
    * The route „Initiativantrag" is asked of a Land's law by the route RIS
@@ -420,7 +425,7 @@ const ALLOWED: Record<string, Record<string, string>> = {
    * stands under the tab „Alle" too (18.12.2026): otherwise a part would
    * read as the whole. */
   'Regierungsvorlagen ohne Entwurf': { gap: 'V|-|V|V|-' },
-  'Ausschussanträge ohne Entwurf': { gap: 'A|-|-|A|-' },
+  'Ausschussanträge ohne Entwurf': { gap: '-|-|-|-|-' },
 }
 
 describe('the oracle of the old select „Art"', () => {

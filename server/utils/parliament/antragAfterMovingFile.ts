@@ -6,6 +6,7 @@
  * (`AFTER_MOVING_PERIODS` in `shared/utils/antragAfterMoving.ts`).
  */
 import afterMovingFile from '../../../shared/data/antrag-nach-einbringung.json'
+import type { AntragKind } from '#shared/types'
 import type { AfterMoving, AfterMovingPeriod } from '#shared/utils/antragAfterMoving'
 
 export const ANTRAG_AFTER_MOVING: Readonly<Record<string, AfterMovingPeriod | undefined>> = afterMovingFile as Record<string, AfterMovingPeriod>
@@ -18,9 +19,12 @@ export const ANTRAG_AFTER_MOVING: Readonly<Record<string, AfterMovingPeriod | un
  * keep saying it; without one the list says the Antrag is not counted yet
  * (`afterMovingGapNotes`) until the next run.
  */
-export function afterMovingEntryFor(gp: string, inr: number, promulgatedOn: string | null): AfterMoving | null {
+export function afterMovingEntryFor(gp: string, inr: number, promulgatedOn: string | null, kind: AntragKind = 'initiativantrag'): AfterMoving | null {
   const period = ANTRAG_AFTER_MOVING[gp]
-  const entry = period?.antraege[String(inr)]
+  // A committee's motion under its own key (22.12.2026): its d.B. number
+  // and an Antrag's number are different items.
+  const entry = (kind === 'ausschussantrag' ? period?.ausschussantraege : period?.antraege)?.[String(inr)]
   if (!period || !entry) return null
-  return promulgatedOn && promulgatedOn > period.measured ? null : entry
+  const measured = kind === 'ausschussantrag' ? period.ausschussMeasured ?? period.measured : period.measured
+  return promulgatedOn && promulgatedOn > measured ? null : entry
 }

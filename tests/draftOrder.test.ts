@@ -307,7 +307,7 @@ describe('compareRowsByStatements', () => {
       kind: 'antrag',
       key: `antrag-${inr}`,
       antrag: {
-        gp: 'XXVIII', inr, citation: `${inr}/A`, title: `Antrag ${inr}`, date: '2026-09-01', parliamentUrl: '',
+        kind: 'initiativantrag', gp: 'XXVIII', inr, citation: `${inr}/A`, title: `Antrag ${inr}`, date: '2026-09-01', parliamentUrl: '',
         state: 'open', bgbl: null, mergedWith: null, statementCount, statementCountState: statementCount === null ? 'failed' : 'ok', moverClubs: null,
       },
     })
@@ -323,7 +323,7 @@ describe('compareRowsByStatements', () => {
       kind: 'antrag',
       key: `antrag-${inr}`,
       antrag: {
-        gp: 'XXVIII', inr, citation: `${inr}/A`, title: `Antrag ${inr}`, date, parliamentUrl: '',
+        kind: 'initiativantrag', gp: 'XXVIII', inr, citation: `${inr}/A`, title: `Antrag ${inr}`, date, parliamentUrl: '',
         state: 'open', bgbl: null, mergedWith: null, statementCount: 0, statementCountState: 'ok', moverClubs: null,
       },
     })

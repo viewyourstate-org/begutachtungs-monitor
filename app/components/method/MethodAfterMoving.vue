@@ -1,5 +1,6 @@
 <!--
   „Gesetzestext seit der Einbringung" (18.12.2026, maintainer's decision;
+  a committee's motion's too since 22.12.2026;
   `app/utils/afterMoving.ts`): what is compared, what a count cannot tell,
   why there is no threshold, and the word „Trägerrakete" only as the
   Parliament's own, with its source. One entry of a `<dl>`: in the list's
@@ -18,10 +19,10 @@ defineProps<{
 
 <template>
   <div>
-    <dt>„Gesetzestext seit der Einbringung“: was Ausschuss und Nationalrat am Gesetzestext eines Initiativantrags geändert haben</dt>
+    <dt>„Gesetzestext seit der Einbringung“: was Ausschuss und Nationalrat am Gesetzestext eines Antrags geändert haben</dt>
     <dd>
-      Bei einem beschlossenen oder kundgemachten Initiativantrag vergleicht
-      der Monitor den Gesetzestext, wie der Antrag eingebracht wurde, mit dem
+      Bei einem beschlossenen oder kundgemachten Initiativantrag oder
+      Ausschussantrag vergleicht der Monitor den Gesetzestext, wie der Antrag eingebracht wurde, mit dem
       letzten Text, den es dazu gibt: dem Bundesgesetzblatt, sonst dem Text,
       den der Nationalrat beschlossen hat, sonst dem des Ausschusses. Gezählt
       wird wie im Vergleich auf der Seite des Antrags. Die Zeile nennt, wie
@@ -37,7 +38,9 @@ defineProps<{
       Vergleich auf der Seite des Antrags.
       „Neu“ heißt: Diese Anweisung stand nicht im Antrag. Ob sie eine neue
       Regel bringt oder etwas Formales wie ein Zitat oder das Inkrafttreten,
-      sagt die Zahl nicht; das zeigt der Text.
+      sagt die Zahl nicht; das zeigt der Text. Ein Ausschussantrag ist
+      schon der Text des Ausschusses: Was bei ihm neu ist, kam im
+      Nationalrat oder erst mit dem Bundesgesetzblatt dazu.
       <template v-if="list">
         „Mit neuen Bestimmungen“ heißt: mindestens eine neue Anweisung, „nur
         geändert“: keine neue, aber eine geänderte, redaktionell geänderte

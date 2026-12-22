@@ -11,7 +11,7 @@
  * Pure module: no Nuxt auto-imports, so the server list, the client merge
  * and vitest all run the same function.
  */
-import type { AntragRow, DraftChain, DraftStation, DraftSummary, FederalLaw, LandAntrag, LandAntragJoin, LandConsultation, LandLaw, OpenVorlage, RisConsultation, TreatyRow } from '../types'
+import type { AntragKind, AntragRow, DraftChain, DraftStation, DraftSummary, FederalLaw, LandAntrag, LandAntragJoin, LandConsultation, LandLaw, OpenVorlage, RisConsultation, TreatyRow } from '../types'
 import { landAntragRowKey, landLawRowKey } from './landAntraege'
 
 /**
@@ -261,9 +261,22 @@ export function vorlageRow(vorlage: OpenVorlage): DraftListRow {
   return { kind: 'vorlage', key: searchVorlageKey(vorlage), vorlage }
 }
 
-/** An Antrag's row key — the law it became keeps it, so the row does not jump when the second answer arrives. */
-export function antragRowKey(item: { gp: string; inr: number }): string {
-  return `antrag-${item.gp}-${item.inr}`
+/**
+ * An Antrag's row key — the law it became keeps it, so the row does not jump
+ * when the second answer arrives. A committee's motion under its own prefix
+ * (22.12.2026): „745 d.B." and „745/A" are different items.
+ */
+export function antragRowKey(item: { gp: string; inr: number; kind?: AntragKind }): string {
+  return `${item.kind === 'ausschussantrag' ? 'ausschussantrag' : 'antrag'}-${item.gp}-${item.inr}`
+}
+
+/**
+ * The motion a law came as, as an Antrag row's kind (22.12.2026), or null
+ * where it came as no motion of `/api/antraege` (a Regierungsvorlage, a
+ * motion of the Bundesrat).
+ */
+export function antragKindOfLaw(law: Pick<FederalLaw, 'item'>): AntragKind | null {
+  return law.item.kind === 'antrag' ? 'initiativantrag' : law.item.kind === 'ausschussantrag' ? 'ausschussantrag' : null
 }
 
 export function antragRow(antrag: AntragRow, law?: FederalLaw | null): DraftListRow {
@@ -281,12 +294,14 @@ export function isLandLaw(law: FederalLaw | LandLaw): law is LandLaw {
 
 /**
  * A federal law's row key: by the Kundmachung, one law, one row — and a law
- * that came as an Initiativantrag by the Antrag's key (18.12.2026): its
- * row stands as the law's only while the Anträge are on their way, and
- * becomes the Antrag's without a jump (`joinAntragLaws`).
+ * that came as an Initiativantrag by the Antrag's key (18.12.2026), one
+ * that came as a committee's motion by the motion's (22.12.2026): its row
+ * stands as the law's only while the Anträge are on their way, and becomes
+ * the motion's without a jump (`joinAntragLaws`).
  */
 export function federalLawRowKey(law: Pick<FederalLaw, 'bgblNumber' | 'item'>): string {
-  return law.item.kind === 'antrag' ? antragRowKey(law.item) : `law-${law.bgblNumber}`
+  const kind = antragKindOfLaw(law)
+  return kind ? antragRowKey({ ...law.item, kind }) : `law-${law.bgblNumber}`
 }
 
 /** A law's row; a Land's law that came as a Landtag motion carries it (`antrag`, `joinLandAntraege`). */

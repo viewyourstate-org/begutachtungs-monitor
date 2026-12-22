@@ -41,7 +41,7 @@ import type { AfterMoving, AfterMovingFilter } from '../shared/utils/antragAfter
 const law = (kind: FederalLaw['item']['kind'], consultation: FederalLaw['consultation'], inr: number): FederalLaw =>
   ({ bgblNumber: `BGBl. I Nr. ${inr}/2026`, consultation, item: { kind, gp: 'XXVIII', inr } }) as unknown as FederalLaw
 const antrag = (inr: number, state: AntragState, moverClubs: string[] | null = ['NEOS', 'ÖVP', 'SPÖ'], afterMoving?: AfterMoving | null): AntragRow =>
-  ({ gp: 'XXVIII', inr, citation: `${inr}/A`, state, moverClubs, ...(afterMoving !== undefined ? { afterMoving } : {}) }) as unknown as AntragRow
+  ({ kind: 'initiativantrag', gp: 'XXVIII', inr, citation: `${inr}/A`, state, moverClubs, ...(afterMoving !== undefined ? { afterMoving } : {}) }) as unknown as AntragRow
 /* What became of an Antrag's text after it was moved: new units, changed only, or none. */
 const compared = (o: { inserted?: number; changed?: number } = {}): AfterMoving => ({
   kind: 'compared',
@@ -62,12 +62,21 @@ describe('joinAntragLaws — one row per Initiativantrag', () => {
   const laws = [law('antrag', 'none', 1), law('antrag', 'unknown', 2), law('rv', 'none', 3), { ...law('antrag', 'exempt', 1), bgblNumber: 'BGBl. I Nr. 99/2026' } as FederalLaw]
   it('gives an Antrag the law it became, and takes that law out of the law rows', () => {
     const j = joinAntragLaws([antrag(1, 'promulgated'), antrag(2, 'promulgated'), antrag(4, 'open')], laws)
-    expect(j.lawOf.get('XXVIII-1')?.bgblNumber).toBe('BGBl. I Nr. 1/2026')
-    expect(j.lawOf.get('XXVIII-2')?.consultation).toBe('unknown')
-    expect(j.lawOf.has('XXVIII-4')).toBe(false)
+    expect(j.lawOf.get(antragJoinKey(antrag(1, 'promulgated')))?.bgblNumber).toBe('BGBl. I Nr. 1/2026')
+    expect(j.lawOf.get(antragJoinKey(antrag(2, 'promulgated')))?.consultation).toBe('unknown')
+    expect(j.lawOf.has(antragJoinKey(antrag(4, 'open')))).toBe(false)
     expect([...j.represented]).toEqual(['BGBl. I Nr. 1/2026', 'BGBl. I Nr. 2/2026'])
     // A second law of one Antrag stays a law row rather than vanish from the count.
     expect(j.represented.has(laws[3]!.bgblNumber)).toBe(false)
+  })
+  it('joins a committee\'s motion to its own law, never to an Antrag of the same number (22.12.2026)', () => {
+    const motion = { ...antrag(1, 'promulgated', null), kind: 'ausschussantrag', citation: '1 d.B.' } as AntragRow
+    const committeeLaw = { ...law('ausschussantrag', 'committee', 1), bgblNumber: 'BGBl. I Nr. 50/2026' } as FederalLaw
+    const j = joinAntragLaws([antrag(1, 'promulgated'), motion], [...laws, committeeLaw])
+    expect(j.lawOf.get(antragJoinKey(motion))?.bgblNumber).toBe('BGBl. I Nr. 50/2026')
+    expect(j.lawOf.get(antragJoinKey(antrag(1, 'promulgated')))?.bgblNumber).toBe('BGBl. I Nr. 1/2026')
+    expect(federalLawRowKey(committeeLaw)).toBe(antragRowKey(motion))
+    expect(antragRowKey(motion)).not.toBe(antragRowKey(antrag(1, 'promulgated')))
   })
   it('joins nothing while either answer is missing: the law stands as its own row, under the Antrag\'s key', () => {
     expect(joinAntragLaws(null, laws).represented.size).toBe(0)
@@ -253,8 +262,8 @@ describe('„Entwurf" asks every Initiativantrag whether a draft stands behind i
   })
 
   it('leaves out a promulgated Antrag whose law the answer does not hold', () => {
-    expect(antragStandsIn(ohne, { state: 'promulgated' }, null, 'known')).toBe(false)
-    expect(antragStandsIn(ohne, { state: 'decided' }, null, 'known')).toBe(true)
+    expect(antragStandsIn(ohne, { state: 'promulgated', kind: 'initiativantrag' }, null, 'known')).toBe(false)
+    expect(antragStandsIn(ohne, { state: 'decided', kind: 'initiativantrag' }, null, 'known')).toBe(true)
   })
 })
 

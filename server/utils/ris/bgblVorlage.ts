@@ -62,6 +62,30 @@ export function pickBgblIForItem(
 }
 
 /**
+ * The Kundmachung of a committee's own motion (`BUA`, 22.12.2026), or null:
+ * the Teil-I record that names its d.B. number as the Nationalrat's
+ * Ausschussbericht (`BgblRecord.ausschussberichte`), the only field RIS
+ * fills for such a law (BGBl. I Nr. 156/2024 ⇒ 14 d.B.). Exact, because a
+ * d.B. number is one item of the period and list 101 says it is this
+ * motion; on any other law the field names the report on a Vorlage or an
+ * Antrag, another d.B. number. Measured 22.12.2026: 17 of GP XXVIII's 23
+ * motions found, the five decided last not yet, the one sent back none.
+ * The earliest issue wins, as for every item.
+ */
+export function pickBgblIForCommitteeMotion(
+  records: readonly BgblRecord[],
+  gp: string,
+  inr: number,
+): BgblRecord | null {
+  let first: BgblRecord | null = null
+  for (const r of records) {
+    if (r.teil !== 'Teil1' || r.gp !== gp || !r.ausschussberichte.includes(inr)) continue
+    if (!first || r.datum < first.datum) first = r
+  }
+  return first
+}
+
+/**
  * The Kundmachung of a treaty's Vorlage (`RVS`, 14.11.2026), or null — the
  * same exact key as a law's: `Gesetzgebungsperiode` and
  * `Regierungsvorlage.item`, which RIS writes on Teil III records too

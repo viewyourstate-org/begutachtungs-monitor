@@ -85,7 +85,7 @@ import {
   LEVEL_SECTION_NAME_DE,
   type SiteLevel,
 } from '#shared/utils/levelPaths'
-import { antragRouteCitation } from '#shared/utils/motionPath'
+import { motionRouteCitation } from '#shared/utils/motionPath'
 import { WEGE_NAME_STEM_DE } from '#shared/utils/pageNames'
 import {
   ANLIEGEN_LIST_DE,
@@ -515,17 +515,18 @@ export const BUND_BLOCKS_DE = {
       antraege: 'die Initiativanträge.',
     },
     /**
-     * The Initiativanträge the Nationalrat decided whose law is not
-     * promulgated yet (`bundDecidedRows`): under the rows, the three last
-     * moved. Its link, as the Parliament stations' (19.12.2026, maintainer:
-     * a sentence naming the total and the tab was over-explaining): the
-     * list's tab where every one stands, among the open, rejected and
-     * withdrawn, so no number, since no view holds this set alone.
+     * The motions the Nationalrat decided whose law is not promulgated yet
+     * (`bundDecidedRows`): the Initiativanträge, and since 22.12.2026 the
+     * committee's motions; under the rows, the three last moved. Its link,
+     * as the Parliament stations' (19.12.2026, maintainer: a sentence
+     * naming the total and the tab was over-explaining): the list's tab
+     * where every one stands, among the open, rejected and withdrawn, so no
+     * number, since no view holds this set alone.
      */
     decided: {
       id: 'bund-beschlossen',
       heading: 'Im Nationalrat beschlossen, noch nicht kundgemacht',
-      to: `${BUND_DRAFTS_PATH}?station=parlament&${VON_KIND_PARAM}=klubs`,
+      to: `${BUND_DRAFTS_PATH}?station=parlament&${VON_KIND_PARAM}=klubs&${VON_KIND_PARAM}=ausschuesse`,
       noun: `Anträge unter „${draftStationLabel('parlament', 'bund')}“`,
       /**
        * A second way out under the rows (maintainer, 20.12.2026): the list
@@ -537,7 +538,7 @@ export const BUND_BLOCKS_DE = {
        * select's words, never „Trägerrakete" (`lists.md`).
        */
       newProvisions: {
-        to: `${BUND_DRAFTS_PATH}?${VON_KIND_PARAM}=klubs&${AFTER_MOVING_PARAM}=neu`,
+        to: `${BUND_DRAFTS_PATH}?${VON_KIND_PARAM}=klubs&${VON_KIND_PARAM}=ausschuesse&${AFTER_MOVING_PARAM}=neu`,
         label: 'Anträge, deren Gesetzestext seit der Einbringung neue Bestimmungen bekam',
       },
     },
@@ -774,7 +775,7 @@ function meTopicsOf(items: readonly DraftSummary[], available: boolean): MeTopic
   return {
     available,
     rows: items.map((d) => ({ key: `me-${d.gp}-${d.inr}`, ...(d.topics ? { topics: d.topics } : {}) })),
-    named: items.map(antragRouteCitation).filter((c): c is string => c !== null),
+    named: items.map(motionRouteCitation).filter((c): c is string => c !== null),
   }
 }
 
@@ -805,8 +806,9 @@ export type ParlamentTab = keyof typeof BUND_BLOCKS_DE.parlament.tabs
 /**
  * What `/bund` keeps of the Ministerialentwürfe the server placed at a tab
  * (`/api/drafts?status=open&station=…`): their first rows, and the
- * Initiativanträge the rows of all of them name (`antragRouteCitation`,
- * 2/ME → 416/A), which the tab does not list twice.
+ * motions the rows of all of them name (`motionRouteCitation`, 2/ME →
+ * 416/A; a committee's motion too since 22.12.2026), which the tab does
+ * not list twice.
  */
 export interface MeAtTab {
   items: DraftSummary[]
@@ -1049,7 +1051,7 @@ export function openMotionsPreview(s: {
   const antraege = s.antraege.state === 'ready' ? s.antraege.data : null
   /* A draft open at both tabs is one row. */
   const me = [...new Map(s.me.flatMap((m) => (m.state === 'ready' && m.data ? m.data.motionRoute : [])).map((d) => [`${d.gp}-${d.inr}`, d])).values()]
-  const named = new Set(me.map(antragRouteCitation).filter((c): c is string => c !== null))
+  const named = new Set(me.map(motionRouteCitation).filter((c): c is string => c !== null))
   const rows = [
     ...draftRows(me, [], vorlagen?.committees ?? []),
     ...antraegeAtStations(antraege?.items ?? [], [], 'open', []).filter((a) => !named.has(a.citation)).map((a) => antragRow(a)),
@@ -1180,7 +1182,7 @@ export function bgblDraftsOf(r: Pick<DraftsResponse, 'gp' | 'items' | 'stationsA
     first: r.stationsAvailable
       ? newestInGazette(atGazette.filter((d) => viewAdmitsMinisterialentwurf(ENACTED_VIEW, d)), (d) => d.chain?.bgblNumber, LEVEL_PREVIEW_ROWS)
       : [],
-    named: atGazette.map(antragRouteCitation).filter((c): c is string => c !== null),
+    named: atGazette.map(motionRouteCitation).filter((c): c is string => c !== null),
   }
 }
 
@@ -1287,7 +1289,7 @@ export function bundEnactedPreview(s: {
   const notes = [
     ...failed.map((object) => gapDe('unavailable', object)),
     ...(laws?.notes ?? []),
-    ...(antraege?.bgblUnread ? [gapDe('unavailable', 'ob ein Initiativantrag kundgemacht ist.')] : []),
+    ...(antraege?.bgblUnread ? [gapDe('unavailable', 'ob ein Antrag kundgemacht ist.')] : []),
   ]
   return {
     box: null,
@@ -1300,15 +1302,16 @@ export function bundEnactedPreview(s: {
 
 /**
  * „Im Nationalrat beschlossen, noch nicht kundgemacht" (19.12.2026): every
- * Initiativantrag of the period the Nationalrat decided whose law is not
+ * motion of the period the Nationalrat decided whose law is not
  * promulgated yet, each its row with its line (`viewOfAntrag`), the newest
  * Einlangen first: the answer carries no day of the decision, and the
  * page says which order it is. One a draft's row names is that draft's
- * (`named`, `antraegeAtStations`). Only Initiativanträge: a committee's
- * motion is a row only while open or once promulgated, so the list holds
- * none in between. Empty while the Anträge are on their way or failed (the
- * block's notes say a failure), and where none is decided: a heading over
- * nothing is noise.
+ * (`named`, `antraegeAtStations`). The Initiativanträge, and since
+ * 22.12.2026 the committee's motions (`/api/antraege`): until then such a
+ * motion was a row only while open or once promulgated, and the block held
+ * Initiativanträge alone without saying so. Empty while the Anträge are on
+ * their way or failed (the block's notes say a failure), and where none is
+ * decided: a heading over nothing is noise.
  */
 export function bundDecidedRows(antraege: PageSource<OpenAntraege>, named: readonly string[] = []): { rows: EntryView[]; total: number } {
   if (antraege.state !== 'ready' || !antraege.data) return { rows: [], total: 0 }

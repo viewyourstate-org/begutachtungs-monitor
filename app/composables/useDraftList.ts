@@ -15,6 +15,7 @@
 import type { Ref } from 'vue'
 import type {
   AntraegeResponse,
+  AntragKind,
   AntragRow,
   FederalLaw,
   StaatsvertraegeResponse,
@@ -57,6 +58,8 @@ import {
   coherentStanding,
   facetsStanding,
   antragGapNotes,
+  ANTRAG_KINDS,
+  antragOhneRowsOf,
   antragRowsOf,
   antragJoinKey,
   antragStandsIn,
@@ -64,7 +67,6 @@ import {
   antragOhneGapDe,
   bundLawStandsIn,
   joinAntragLaws,
-  viewAdmitsBundLaw,
   moversApplyTo,
   afterMovingAdmitsRow,
   afterMovingApplyTo,
@@ -755,8 +757,9 @@ export function useDraftList(filters: DraftFilters, sources: {
       // The Anträge a draft's row stands for (18.12.2026): their Klubs are a set too.
       ...(meData.value?.items ?? []).map((d) => (antragRouteCitation(d) !== null ? d.chain?.motionClubs ?? [] : [])),
     ],
-    // „Kein Klub genannt" while an Antrag of the period names none (19.12.2026).
-    unnamed: periodAntraege.value.some((a) => moverAdmitsAntrag(MOVERS_NONE, a)),
+    // „Kein Klub genannt" while an Initiativantrag of the period names none
+    // (19.12.2026); a committee's motion names none by its nature.
+    unnamed: periodAntraege.value.some((a) => a.kind === 'initiativantrag' && moverAdmitsAntrag(MOVERS_NONE, a)),
   }))
   /* Which draft halves the applied view shows rows of (`draftRowsOf`): with a
    * route ticked the Ministerialentwürfe alone, those whose row names it
@@ -1029,13 +1032,22 @@ export function useDraftList(filters: DraftFilters, sources: {
    * or in every other state where the drafts prove it (`antragStandsIn`,
    * 18.12.2026).
    */
-  const antragRowsKind = computed<'all' | 'ohne' | null>(() => {
+  /* Per kind since 22.12.2026: the Initiativanträge by „Klubs", the
+   * committee's motions by „Ausschüsse" (`antragRowsOf`). */
+  const antragRowsKind = computed<Record<AntragKind, 'all' | 'ohne' | null>>(() => {
     const v = appliedView.value
-    if (antragRowsOf(v)) return 'all'
-    return v.begutachtung === 'ohne' && viewAdmitsBundLaw(v, 'antrag') ? 'ohne' : null
+    const of = (kind: AntragKind) => (antragRowsOf(v, kind) ? 'all' as const : antragOhneRowsOf(v, kind) ? 'ohne' as const : null)
+    return { initiativantrag: of('initiativantrag'), ausschussantrag: of('ausschussantrag') }
   })
-  /* Not under a Ministerium alone: it implies „Ministerien", and the Anträge stand only where „Klubs" is ticked too (`antragRowsOf`). */
-  const antraegeInView = computed(() => antraegeWanted.value && antragRowsKind.value !== null && !eu.value && kindStands('antrag'))
+  /* The kinds the view holds, for the count line's words while they load or fail. */
+  const antraegeKinds = computed(() => {
+    const k = antragRowsKind.value
+    return k.initiativantrag && k.ausschussantrag ? 'beide' as const : k.ausschussantrag ? 'ausschuss' as const : 'initiativ' as const
+  })
+  /* Not under a Ministerium alone: it implies „Ministerien", and the Anträge stand only where „Klubs" or „Ausschüsse" is ticked too (`antragRowsOf`). */
+  const antraegeInView = computed(() => antraegeWanted.value && ANTRAG_KINDS.some((kind) => antragRowsKind.value[kind] !== null) && !eu.value && kindStands('antrag'))
+  /* The second round's items, where they are the period's: the committee's motions there are its rows (`antraegeAtStations`). */
+  const secondRoundOfPeriod = (gp: string) => (secondRound.value?.gp === gp ? secondRound.value.items : [])
   /* The Anträge of the period, as an answer for the view's period: what the join reads. */
   const antraegeOfPeriod = computed(() => {
     const data = antraegeData.value
@@ -1085,7 +1097,7 @@ export function useDraftList(filters: DraftFilters, sources: {
   function antragItemsUnmovedAt(st: readonly DraftStation[], me: readonly DraftSummary[]) {
     const data = antraegeOfPeriod.value
     if (!antraegeInView.value || !data) return []
-    return antraegeAtStations(data.items, st, statusFilter.value, me)
+    return antraegeAtStations(data.items, st, statusFilter.value, me, secondRoundOfPeriod(data.gp))
       .filter((a) => antragStandsIn(appliedView.value, a, lawOfAntrag(a), antragDraftsKnown.value))
       .filter((a) => {
         const law = lawOfAntrag(a)
@@ -1113,7 +1125,10 @@ export function useDraftList(filters: DraftFilters, sources: {
   const antraegeForCount = computed(() =>
     !antraegeInView.value
       ? undefined
-      : antraegeError.value ? 'failed' as const : antraegePending.value ? 'pending' as const : antragItems.value.filter((a) => !lawOfAntrag(a)).length)
+      : antraegeError.value ? 'failed' as const : antraegePending.value ? 'pending' as const : antragItems.value.filter((a) => a.kind === 'initiativantrag' && !lawOfAntrag(a)).length)
+  /* The committee's motions apart (22.12.2026): a term of their own, beside the open ones'. */
+  const ausschussantraegeForCount = computed(() =>
+    typeof antraegeForCount.value === 'number' ? antragItems.value.filter((a) => a.kind === 'ausschussantrag' && !lawOfAntrag(a)).length : undefined)
   /* Where they did not come whole: one sentence per gap (`antragGapNotes`).
    * And where the Klub select stands („Klubs" ticked under „Eingebracht
    * von"), the Anträge whose Klubs were not read (`antragMoversGapDe`): only
@@ -1132,7 +1147,7 @@ export function useDraftList(filters: DraftFilters, sources: {
     const unread = bund.value && standing.value.movers && appliedView.value.weg.includes('klubs') ? antragMoversGapDe([...anträge, ...meMoversUnread.value]) : null
     /* Under „Ohne Entwurf", where the Anträge that are no law cannot be
      * proven without a draft (18.12.2026). */
-    const ohne = antraegeInView.value && antragRowsKind.value === 'ohne'
+    const ohne = antraegeInView.value && ANTRAG_KINDS.some((kind) => antragRowsKind.value[kind] === 'ohne')
       ? antragOhneGapDe(antragDraftsKnown.value, { gp: facetAnswers.value.gp ?? '', draftsFailed: halfStates.value.me === 'failed' || !!facetAnswers.value.chainsMissing, routesUnfinished: !!facetAnswers.value.routesUnfinished })
       : null
     /* Under a value of „Gesetzestext seit der Einbringung", the decided Anträge the
@@ -1492,6 +1507,8 @@ export function useDraftList(filters: DraftFilters, sources: {
           vorlagenUnread: vorlagenUnread.value,
           /* The Anträge that are no law, rows under „Ohne Entwurf" since 18.12.2026. */
           antraege: antraegeForCount.value,
+          ausschussantraege: ausschussantraegeForCount.value,
+          antraegeKinds: antraegeKinds.value,
           ris: null,
           laterStationsOnly: false,
           view: appliedView.value,
@@ -1523,6 +1540,8 @@ export function useDraftList(filters: DraftFilters, sources: {
               : antragLawsForCount.value.length ? antragLawsForCount.value : undefined,
           landLaws: landLawsPending.value.length ? { pending: landLawsPending.value } : landLawsInView.value && landLawsData.value ? landLawRows.value : undefined,
           antraege: antraegeForCount.value,
+          ausschussantraege: ausschussantraegeForCount.value,
+          antraegeKinds: antraegeKinds.value,
           landAntraege: landAntraegeForCount.value,
           landAntraegeRetrying: landAntraegeRetrying.value,
           treaties: treatiesForCount.value,

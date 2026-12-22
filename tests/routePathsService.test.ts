@@ -210,8 +210,8 @@ describe('the Anträge a draft row stands for (`carriedAntraege`)', () => {
     expect(carriedAntraege({})).toEqual(new Set())
     expect(carriedAntraege(null)).toEqual(new Set())
   })
-  it('takes out a stated successor too (2/ME → 416/A), and never a committee’s motion (18.12.2026)', () => {
+  it('takes out a stated successor too (2/ME → 416/A), and a committee’s motion since it is a row of the answer (22.12.2026)', () => {
     expect(carriedAntraege({ 2: { motionCitation: '416/A' } }).has('416/A')).toBe(true)
-    expect(carriedAntraege({ 7: { motionCitation: '684 d.B.', motionRoute: 'ausschussantrag' } }).size).toBe(0)
+    expect(carriedAntraege({ 7: { motionCitation: '684 d.B.', motionRoute: 'ausschussantrag' } })).toEqual(new Set(['684 d.B.']))
   })
 })

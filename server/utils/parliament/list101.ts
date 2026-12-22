@@ -93,6 +93,13 @@ export interface ItemRow extends VorlageRow {
    *  Art.-15a-Vereinbarung among the treaties (`DOKTYP` „RVS", whose others
    *  read „RVS"; 2 of 26 in GP XXVIII, 24 of 105 in XXVII). '' where empty. */
   vhg: string
+  /**
+   * Whether the third reading carried (column 31, as on an Antrag's row,
+   * `AntragListRow.voteCarried`). Read for a committee's motion
+   * (22.12.2026, `/api/antraege`): 22 of GP XXVIII's 23 carried `1`, the
+   * one sent back to its committee none. False where the column is empty.
+   */
+  voteCarried: boolean
 }
 
 /** Column 17 of list 101: `VHG` (`ItemRow.vhg`). */
@@ -115,7 +122,7 @@ export function foreignDoktype(rows: readonly unknown[], allowed: readonly strin
 
 /** One row of the item list; call only on rows `foreignDoktype` passed. */
 export function mapItemRow(row: unknown[]): ItemRow {
-  return { ...mapVorlageRow(row), doktyp: row[DOKTYP_COLUMN] as ItemDoktyp, vhg: asString(row[VHG_COLUMN]) }
+  return { ...mapVorlageRow(row), doktyp: row[DOKTYP_COLUMN] as ItemDoktyp, vhg: asString(row[VHG_COLUMN]), voteCarried: votedFor(row) }
 }
 
 /**
@@ -168,13 +175,18 @@ export function mapAntragRow(row: unknown[]): AntragListRow {
     ...v,
     title: withoutClubs(v.title),
     parliamentUrl: absolutizeUrl(asString(row[14])) ?? `${PARLIAMENT_BASE}/gegenstand/${v.gp}/A/${v.inr}`,
-    voteCarried: row[VOTE_COLUMN] === '1' || row[VOTE_COLUMN] === 1,
+    voteCarried: votedFor(row),
     moverClubs: clubsOfBetreff(v.title),
   }
 }
 
 /** Column 31 of list 101: the third-reading vote, `1` where it carried (`docs/api-exploration.md` §101). */
 export const VOTE_COLUMN = 31
+
+/** Whether a row's third reading carried (`VOTE_COLUMN`). */
+function votedFor(row: unknown[]): boolean {
+  return row[VOTE_COLUMN] === '1' || row[VOTE_COLUMN] === 1
+}
 
 /**
  * An Antrag row: the Vorlage row, whether its third reading carried

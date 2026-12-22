@@ -120,7 +120,7 @@ describe('the Antrag row of list 101', () => {
 })
 
 function antrag(overrides: Partial<AntragRow> = {}): AntragRow {
-  return { gp: 'XXVIII', inr: 497, citation: '497/A', title: 'Fortpflanzungsmedizingesetz, Änderung', date: '2025-10-15', parliamentUrl: 'https://www.parlament.gv.at/gegenstand/XXVIII/A/497', state: 'open', bgbl: null, mergedWith: null, statementCount: 0, statementCountState: 'ok', moverClubs: ['GRÜNE'], ...overrides }
+  return { kind: 'initiativantrag', gp: 'XXVIII', inr: 497, citation: '497/A', title: 'Fortpflanzungsmedizingesetz, Änderung', date: '2025-10-15', parliamentUrl: 'https://www.parlament.gv.at/gegenstand/XXVIII/A/497', state: 'open', bgbl: null, mergedWith: null, statementCount: 0, statementCountState: 'ok', moverClubs: ['GRÜNE'], ...overrides }
 }
 
 describe('viewOfAntrag — a row under „Alle Initiativanträge"', () => {
@@ -223,7 +223,7 @@ describe('the chip „Initiativantrag" (the option „Alle Initiativanträge" un
   it('states each gap in a sentence of its own', () => {
     expect(antragGapNotes({ bgblUnread: false, items: [{ state: 'open' }] })).toEqual([])
     expect(antragGapNotes({ bgblUnread: true, items: [{ state: 'pending-unverified' }, { state: 'pending-unverified' }] })).toEqual([
-      'Gerade nicht abrufbar: ob ein Initiativantrag kundgemacht ist.',
+      'Gerade nicht abrufbar: ob ein Antrag kundgemacht ist.',
       'Gerade nicht abrufbar: ob eine Stellungnahme möglich ist, bei 2 Initiativanträgen.',
     ])
   })

@@ -247,12 +247,41 @@ filters and spans, the homepage and the site search. What an entry holds, and th
   rows, every Vorlage and motion in Parliament among them.
 - **Between the open window and the law, rows without a draft are named,
   not dropped** (`withoutDraftGapDe`, 16.11.2026). A Regierungsvorlage
-  without a draft, an Ausschussantrag and a Gesetzesantrag aus dem
-  Bundesrat are no row of any source there (beschlossen, abgelehnt,
-  verfallen); on the Bund's list, under „Regierungsvorlage" and „Parlament" without
-  „Stellungnahme möglich" one „Nicht im Monitor" sentence names them in one
-  line. The states it means and where the Initiativanträge stand are the
-  list's „Methode" (`MethodEntwurfsliste`).
+  without a draft and a Gesetzesantrag aus dem Bundesrat are no row of
+  any source there (beschlossen, abgelehnt, verfallen); on the Bund's
+  list, under „Regierungsvorlage" and „Parlament" without „Stellungnahme
+  möglich" one „Nicht im Monitor" sentence names them in one line. The
+  states it means and where the motions stand are the list's „Methode"
+  (`MethodEntwurfsliste`). An Ausschussantrag was among them until
+  22.12.2026 (next entry).
+- **A committee's motion is a row in every state, as an Initiativantrag
+  is** (maintainer's decision, 22.12.2026; `/api/antraege`,
+  `committeeMotionsOf`, `AntragRow.kind`). Until that day it was a row
+  only while a Stellungnahme was possible (the second round) and once its
+  law was kundgemacht (as that law's row), and nowhere in between; the
+  block „Im Nationalrat beschlossen, noch nicht kundgemacht" on `/bund`
+  held Initiativanträge alone and did not say so, under a heading that
+  read as every law in that state. Measured that day, GP XXVIII: 23
+  committee's motions in list 101, 17 promulgated (RIS names each as the
+  Ausschussbericht of its law, `pickBgblIForCommitteeMotion`), 5 decided
+  and not yet kundgemacht (745, 755, 760, 817 and 822 d.B.), 1 sent back
+  to its committee and open (365 d.B.); list 101's third-reading column
+  (`ItemRow.voteCarried`) is filled for them as for an Antrag. The rows
+  are the Initiativanträge' in shape: the state by `classifyAntrag`, the
+  route „Ausschüsse" (`antragRowsOf(v, kind)`), the committee as mover
+  („eingebracht vom …ausschuss", `antragMoversDe`), the law joined as an
+  Antrag's (`joinAntragLaws`, keys `ausschussantrag-<GP>-<n>`, so 745 d.B.
+  and 745/A never meet), the 17 promulgated ones as the motion's row
+  with its law's class instead of a bare law row. An open one stays the
+  second round's row, which carries its count and its Ausschussbegutachtung;
+  the answer leaves it out, and the list drops one whose record was not
+  read where the second round lists it (`antraegeAtStations`, `open`). Its
+  Stellungnahmen are not counted on the row (`unasked`, as on the law row
+  before): the period's read is `ITYP A`, and one per motion was not
+  worth its requests yet. The alternative, only the decided ones as rows
+  of their own and the laws left as law rows, was offered and not taken:
+  two row shapes for one kind of motion, and the line „Gesetzestext seit
+  der Einbringung" in two places.
 - **The homepage is search first: a tile per level and one quiet line**
   (maintainer, 11.12.2026, variant „H"; `app/pages/index.vue`,
   `app/utils/home.ts`). Top down, in one centred column and nothing else:
@@ -367,7 +396,8 @@ filters and spans, the homepage and the site search. What an entry holds, and th
   as an Antrag turns into the Antrag's row in place, under the same key,
   when the Anträge arrive; a source that failed is one gap sentence
   beside the others' rows. Under the rows „Im Nationalrat beschlossen,
-  noch nicht kundgemacht": the decided Initiativanträge of the period,
+  noch nicht kundgemacht": the decided motions of the period
+  (Initiativanträge, and committee's motions since 22.12.2026),
   each with its line „Gesetzestext seit der Einbringung", ordered by its
   Einlangen, because the answer carries no day of the decision. The
   first three, as every preview (maintainer, 19.12.2026), and no
@@ -394,9 +424,16 @@ filters and spans, the homepage and the site search. What an entry holds, and th
   the row's line exists. Only where the period's count exists
   (`afterMovingMeasured`): before the script has run for a new period
   the list behind it holds no row. Measured that day: 31 Anträge, GP
-  XXVIII. The block is left out where there is none, and only Initiativanträge,
-  since a committee's motion is a row only while open or once
-  promulgated. It is a section of its own, no longer under „Was aus den
+  XXVIII. The block is left out where there is none. Until 22.12.2026 it
+  held Initiativanträge only, since a committee's motion was a row only
+  while open or once promulgated; since then the decided committee's
+  motions stand in it too, and both links tick „Klubs" and „Ausschüsse"
+  (`wer=klubs&wer=ausschuesse`). The committee's motions' line comes from
+  the same script's `--ausschuss` run, dated apart in the file
+  (`ausschussMeasured`; the list's credit names the earlier of the two
+  days, `afterMovingMeasuredOf`), and measures only the Nationalrat's and
+  the Bundesgesetzblatt's steps: the motion is the committee's text.
+  It is a section of its own, no longer under „Was aus den
   Entwürfen wurde", since most of its rows are no draft's; that section
   went the same day, and „Wo am meisten mitgeredet wurde" is a section
   of its own (`ui.md`), the period's drafts by Stellungnahmen, each
@@ -716,8 +753,9 @@ filters and spans, the homepage and the site search. What an entry holds, and th
   (`ohneUnreadCounts`). Under „Mit Entwurf" and the norms that are no law
   those answers are never shown, counted or announced, and the open
   Vorlagen, which decide nothing, are not fetched (`withoutDraftRequests`).
-- **A ticked route that claims every Regierungsvorlage or every
-  Ausschussantrag says what it lacks under „Alle" too** (18.12.2026,
+- **A ticked route that claims every Regierungsvorlage says what it lacks
+  under „Alle" too** (18.12.2026; the Ausschussantrag too until 22.12.2026,
+  when it became a row in every state,
   `withoutDraftGapDe`): those without a draft are rows only while a
   Stellungnahme is possible and once their law is kundgemacht, so where
   their chip is ticked outside „Mit Entwurf" and „Stellungnahme möglich"
@@ -911,7 +949,19 @@ filters and spans, the homepage and the site search. What an entry holds, and th
 - **An Initiativantrag's row says what became of its text after it was
   moved, and one select finds the rows by it** (maintainer, 18.12.2026;
   `shared/utils/antragAfterMoving.ts`, `app/utils/afterMoving.ts`,
-  `MethodEntwurfsliste`).
+  `MethodEntwurfsliste`). A committee's motion's row too since 22.12.2026
+  (`--ausschuss`): its text as moved is the committee's (the station `rv`
+  of its record, „Ausschussantrag"), so only the Nationalrat's step and
+  the Bundesgesetzblatt can add to it. GP XXVIII that day: 22 decided or
+  promulgated, 19 compared, 3 decided without a changed text, 2 with new
+  units, both in plenary (817 d.B.: 10 → 23, 16 neu); GP XXVII 84, 82
+  compared, 13 with new units; GP XXVI 14, 13 compared, 2 with new units.
+  Three promulgated motions (368 and 441 d.B. XXVII, 676 d.B. XXVI) are
+  written as a gap, not as „no later text": RIS names their Kundmachung,
+  but their record at Parliament links no text of it, so the comparison
+  finds none; „no later text" would be false of a law. Their own pages
+  still say „bisher nicht als Gesetz kundgemacht" from the same record,
+  a fault older than this rule and not mended with it.
   - **The fact.** The Antrag's text as moved against the latest text there
     is — the Kundmachung, else the Plenarfassung, else the Ausschussfassung
     —, counted by `summarizeDiff` through `getRootLawDiff`, the function the
@@ -957,8 +1007,9 @@ filters and spans, the homepage and the site search. What an entry holds, and th
     too close to „geändert", and „neu" is the comparison's own pill), its
     values in the row's words „neu", „geändert" and „unverändert" (`?nachher=neu`,
     `geaendert`, `unveraendert`), one control for one question. A value
-    holds only Initiativantrag rows (a law that came as one is its
-    Antrag's row); every other row lacks the property. „Mit neuen
+    holds only motion rows, Initiativanträge and since 22.12.2026
+    committee's motions (a law that came as one is its motion's row);
+    every other row lacks the property. „Mit neuen
     Bestimmungen" is at least one new unit: no threshold of our own, since
     no official body set a yardstick for how much may be added (memo
     `abaenderungsantraege-ohne-begutachtung.md`, 5.9), and the numbers

@@ -25,9 +25,9 @@ import { LAND_ANTRAEGE_NOT_FOLLOWED_DE } from '#shared/utils/landAntraege'
 const DEFINITION_DE = 'Ein Entwurf schlägt vor, ein Gesetz, eine Verordnung oder einen anderen Rechtstext neu zu schaffen oder zu ändern.'
 
 export const BUND_LIST_DE = {
-  lede: `${DEFINITION_DE} Meist kommt er von einem Ministerium. Alle Entwürfe des Bundes eines Zeitraums – in Begutachtung und abgeschlossen, Gesetzes- wie Verordnungsentwürfe –, die Initiativanträge und Staatsverträge im Nationalrat und die Bundesgesetze, zu denen kein Entwurf in Begutachtung bekannt ist.`,
+  lede: `${DEFINITION_DE} Meist kommt er von einem Ministerium. Alle Entwürfe des Bundes eines Zeitraums – in Begutachtung und abgeschlossen, Gesetzes- wie Verordnungsentwürfe –, die Initiativ- und Ausschussanträge und Staatsverträge im Nationalrat und die Bundesgesetze, zu denen kein Entwurf in Begutachtung bekannt ist.`,
   description:
-    'Alle Gesetzes- und Verordnungsentwürfe des Bundes, in Begutachtung und abgeschlossen, die Initiativanträge und Staatsverträge im Nationalrat und die Bundesgesetze, zu denen kein Entwurf in Begutachtung bekannt ist – filterbar nach Station, Zeitraum, Ministerium, wer es eingebracht hat, und EU-Bezug.',
+    'Alle Gesetzes- und Verordnungsentwürfe des Bundes, in Begutachtung und abgeschlossen, die Initiativ- und Ausschussanträge und Staatsverträge im Nationalrat und die Bundesgesetze, zu denen kein Entwurf in Begutachtung bekannt ist – filterbar nach Station, Zeitraum, Ministerium, wer es eingebracht hat, und EU-Bezug.',
 } as const
 
 export const LAENDER_LIST_DE = {

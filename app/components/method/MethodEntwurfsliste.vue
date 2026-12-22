@@ -59,17 +59,17 @@ const salzburgListed = computed(() => props.laender.includes('sbg'))
     <div v-if="bund">
       <dt>Vorlagen und Anträge ohne Entwurf stehen nicht in jedem Stand in der Liste</dt>
       <dd>
-        Regierungsvorlagen des Bundes ohne Entwurf, Ausschussanträge und
-        Gesetzesanträge aus dem Bundesrat stehen in der Liste, solange eine
-        Stellungnahme zu ihnen möglich ist, und wieder, sobald ihr Gesetz
-        kundgemacht ist. Dazwischen fehlen sie: beschlossen und noch nicht
-        kundgemacht, abgelehnt, zurückgezogen, miterledigt oder mit der
-        Gesetzgebungsperiode verfallen. Initiativanträge und Staatsverträge
-        stehen in jedem Stand in der Liste; ein Initiativantrag, der Gesetz
-        wurde, in einer Zeile mit seinem Gesetz. Unter „Ohne Entwurf“ steht
-        jeder Initiativantrag, dessen Text auf keinen Entwurf in Begutachtung
-        zurückgeht, auch offen, abgelehnt oder zurückgezogen; einer, der
-        Gesetz wurde, nach der Einordnung seines Gesetzes. Ob ein Antrag auf
+        Regierungsvorlagen des Bundes ohne Entwurf und Gesetzesanträge aus
+        dem Bundesrat stehen in der Liste, solange eine Stellungnahme zu
+        ihnen möglich ist, und wieder, sobald ihr Gesetz kundgemacht ist.
+        Dazwischen fehlen sie: beschlossen und noch nicht kundgemacht,
+        abgelehnt, zurückgezogen, miterledigt oder mit der
+        Gesetzgebungsperiode verfallen. Initiativanträge, Ausschussanträge
+        und Staatsverträge stehen in jedem Stand in der Liste; ein Antrag,
+        der Gesetz wurde, in einer Zeile mit seinem Gesetz. Unter „Ohne
+        Entwurf“ steht jeder Antrag, dessen Text auf keinen Entwurf in
+        Begutachtung zurückgeht, auch offen, abgelehnt oder zurückgezogen;
+        einer, der Gesetz wurde, nach der Einordnung seines Gesetzes. Ob ein Antrag auf
         einen Entwurf zurückgeht, hat der Monitor für {{ antragPathSpanDe() }}
         erfasst; in einer anderen Periode stehen unter „Ohne Entwurf“ nur
         die Anträge, die Gesetz wurden.
@@ -108,8 +108,10 @@ const salzburgListed = computed(() => props.laender.includes('sbg'))
       <dd>
         Bei einem Ministerialentwurf zählt die Liste die Stellungnahmen in
         seiner Begutachtung, bei einer offenen Regierungsvorlage, einem
-        Ausschussantrag oder einem Initiativantrag die Stellungnahmen an den
-        Nationalrat. Stellungnahmen, die nach der Begutachtung zur
+        offenen Ausschussantrag oder einem Initiativantrag die Stellungnahmen
+        an den Nationalrat. Bei einem Ausschussantrag, zu dem keine
+        Stellungnahme mehr möglich ist, bleibt die Spalte leer; seine Seite
+        nennt sie. Stellungnahmen, die nach der Begutachtung zur
         Regierungsvorlage eines Entwurfs eingehen, zählt die Zeile des
         Entwurfs nicht. „Meiste Stellungnahmen“ reiht zuerst die Entwürfe,
         dann die Vorlagen und Anträge, jede Gruppe nach ihrer eigenen Zahl:
