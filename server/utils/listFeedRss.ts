@@ -164,17 +164,20 @@ export function listRowEntry(siteUrl: string, gp: string, row: DraftListRow, sta
   }
 }
 
-/** A gap sentence without the page's own actions („– erneut versuchen"): a feed has no button. */
+/**
+ * A gap sentence without the page's own actions („– erneut versuchen"): a
+ * feed has no button. A sentence that ends in a link's words („Noch ohne
+ * Thema ansehen") gets its full stop, so the next one does not run on.
+ */
 export function feedGapText(gap: ListGap): string {
-  const parts = gap.parts.filter((p) => !(p.link && 'action' in p.link))
-  if (parts.length === gap.parts.length) return gap.text
-  const kept = parts.map((p) => ({ ...p }))
-  const last = kept.at(-1)
-  if (last && /^[.;]$/.test(last.text.trim()) && kept.length > 1) {
-    const before = kept[kept.length - 2]!
-    before.text = before.text.replace(/\s*–\s*$/, '')
+  const parts = gap.parts.filter((p) => !(p.link && 'action' in p.link)).map((p) => ({ ...p }))
+  if (parts.length < gap.parts.length) {
+    const last = parts.at(-1)
+    const before = parts.at(-2)
+    if (last && before && /^[.;]$/.test(last.text.trim())) before.text = before.text.replace(/\s*–\s*$/, '')
   }
-  return listGapOf(gap.id, gap.place, gap.kind, kept).text
+  const text = (parts.length < gap.parts.length ? listGapOf(gap.id, gap.place, gap.kind, parts) : gap).text.trim()
+  return /[.!?…:]$/.test(text) ? text : `${text}.`
 }
 
 export interface ListFeedInput {
@@ -214,7 +217,8 @@ export function buildListRssFeed(input: ListFeedInput): string {
     : null
   const above = input.gaps.filter((g) => g.place !== 'notes').map(feedGapText)
   const notes = input.gaps.filter((g) => g.place === 'notes').map(feedGapText)
-  const description = [LIST_FEED_DE.lead(input.name), cut, ...above, ...input.countFailed, ...notes].filter(Boolean).join(' ')
+  // The cut last: it ends in the list's address, which no sentence should follow.
+  const description = [LIST_FEED_DE.lead(input.name), ...above, ...input.countFailed, ...notes, cut].filter(Boolean).join(' ')
   return renderRss(siteUrl, {
     title: LIST_FEED_DE.title(input.name, input.labels),
     description,

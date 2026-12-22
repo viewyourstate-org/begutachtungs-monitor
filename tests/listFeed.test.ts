@@ -183,6 +183,8 @@ describe('the channel', () => {
   it('drops the page\'s own actions from a gap sentence', () => {
     const gap = listGapOf('laenderFailed', 'sources', 'unavailable', ['die Entwürfe der Länder – ', { text: 'erneut versuchen', link: { action: 'retryLaender' } }, '.'])
     expect(feedGapText(gap)).toBe('Gerade nicht abrufbar: die Entwürfe der Länder.')
+    const linked = listGapOf('topicUntagged', 'notes', 'notPublished', ['Für 7 Einträge hat das Parlament noch kein Thema vergeben. ', { text: 'Noch ohne Thema ansehen', link: { query: { thema: ['ohne'] } } }])
+    expect(feedGapText(linked)).toBe('Nicht veröffentlicht: Für 7 Einträge hat das Parlament noch kein Thema vergeben. Noch ohne Thema ansehen.')
   })
 
   it('is a valid empty feed where every source answered and no row stands', async () => {
