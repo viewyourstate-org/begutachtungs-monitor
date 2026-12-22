@@ -23,6 +23,7 @@ import { listLevelOf } from '#shared/utils/draftList/facets'
 import { todayIso } from '#shared/utils/format'
 import { buildListRssFeed } from '../listFeedRss'
 import { merkeAbo } from '../zaehlung/abos'
+import { filterVokabularOf, merkeFilter } from '../zaehlung/filter'
 import { LIST_ANSWERS } from './answers'
 import { listDataFor } from './listData'
 
@@ -60,6 +61,10 @@ export async function listFeedResponse(event: H3Event): Promise<string> {
   if (lead?.state === 'failed' || allFailed) {
     throw createError({ statusCode: 503, statusMessage: 'Die Quellen der Liste sind gerade nicht abrufbar' })
   }
+  /* Each filter value once more (`filter.ts`), from the filters the list
+   * settled on and named against what its answers hold. After the 503: a
+   * failed answer has no vocabulary, and every topic would read „andere". */
+  merkeFilter(event, liste, settled, filterVokabularOf(data))
   const { gaps } = listNotesOf(list, settled, sources, data)
 
   const siteUrl = useRuntimeConfig(event).public.siteUrl

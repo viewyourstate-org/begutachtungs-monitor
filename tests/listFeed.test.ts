@@ -200,6 +200,21 @@ describe('the channel', () => {
     expect(abonnentenGelten('feed:liste/bund')).toBe(false)
     expect(abonnentenGelten('feed:bund/BMJ')).toBe(true)
   })
+
+  it('counts each filter value of the list, never the words of a search', async () => {
+    const { event: e } = await feed({ liste: 'sbg', begutachtung: 'ohne', q: 'Jagdgesetz' })
+    const keys = e.context?.zaehlFilter as string[]
+    expect(keys).toContain('laender|begutachtung=ohne')
+    expect(keys).toContain('laender|q=gesetzt')
+    expect(keys.join(' ')).not.toContain('Jagd')
+  })
+
+  it('counts no filter value where the list answered 503', async () => {
+    answers.current = oracleAnswers('laenderFailed')
+    const e = event({ liste: 'sbg', begutachtung: 'ohne' })
+    await expect((await feedHandler())(e)).rejects.toMatchObject({ statusCode: 503 })
+    expect(e.context?.zaehlFilter).toBeUndefined()
+  })
 })
 
 describe('what has no feed', () => {
