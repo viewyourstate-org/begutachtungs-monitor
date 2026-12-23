@@ -33,12 +33,23 @@
  * them), the post, the servlet. A Stellungnahme's label names its submitter, so its link is
  * numbered instead (`tirolStatementUrl`) — none is read through it.
  *
- * THE GATE. The list is held to its heading, every entry to a Landtag link
- * and a Frist, and the entries read to the Fristen the page states: one in a
+ * THE GATE. The list is held to its heading, every entry to a title and a
+ * Frist, and the entries read to the Fristen the page states: one in a
  * markup the reader does not know is never dropped from a list that reads
  * (29.11.2026). The Landtag's page is held to its „Allgemein" block with a GZ.
  * A page that fails is refused (`LandSourceError`), and Tirol reads as
  * „nicht abrufbar", never as „keine Begutachtung offen".
+ *
+ * AN ENTRY WITHOUT ITS LANDTAG LINK (23.12.2026). The link gives the number
+ * a Tirol draft is carried under, its id and its page. On 22.12.2026 an
+ * entry stood on the list without one (the Sozialbetreuungsberufegesetz,
+ * Fassung of that day), the first in the 51 daily lists the server keeps;
+ * read as a failure, it took all of Tirol offline, its Verordnungen too.
+ * Such an entry, its title and Frist read, is now named apart
+ * (`withoutNumber`): no row, a sentence beside the Land's rows, until the
+ * list gives the number (maintainer, 23.12.2026). A Landtag link without a
+ * number still fails, and so does a list on which no entry has its link: a
+ * new markup, not a late number.
  *
  * NOTHING READS THE LANDTAG'S PAGES SINCE 15.12.2026. The Tiroler Landtag
  * does not allow programs to read its Landtagsevidenz
@@ -50,7 +61,7 @@
  * hold the generic readers to Tirol's fixtures and for the day the Landtag
  * allows it.
  */
-import type { LandConsultation, LandDocument, LandLandtag, LandProcedureStep, LandStage, LandStatement } from '#shared/types'
+import type { LandConsultation, LandDocument, LandEntryWithoutNumber, LandLandtag, LandProcedureStep, LandStage, LandStatement } from '#shared/types'
 import { lgblEliUrl } from '#shared/utils/citations'
 import { safeExternalUrl } from '#shared/utils/safeExternalUrl'
 import { decodeEntities } from '../parliament/htmlText'
@@ -114,52 +125,64 @@ export function tirolFilingEmail(html: string): string | null {
   return /Stellungnahmen können direkt an\s*<a href="mailto:([^"]+)"/.exec(html)?.[1]?.trim() ?? null
 }
 
+/** What Tirol's list gives: its drafts, and the entries it names without their Landtag number (see the module's head). */
+export interface TirolList {
+  drafts: LandConsultation[]
+  withoutNumber: LandEntryWithoutNumber[]
+}
+
 /**
  * The list → every entry on it, running or not. The start is the entry's
  * „Fassung" — the day the draft was sent out; the Landtag files it a day
  * later (Einbringerdatum).
  */
-export function parseTirolList(html: string): LandConsultation[] {
+export function parseTirolList(html: string): TirolList {
   if (!/<h1>\s*Gesetzentwürfe in Begutachtung\s*<\/h1>/.test(html)) throw new LandSourceError('t', 'Liste ohne ihre Überschrift')
-  const out: LandConsultation[] = []
+  const drafts: LandConsultation[] = []
+  const withoutNumber: LandEntryWithoutNumber[] = []
   for (const [, item] of html.matchAll(/<h3[^>]*>([\s\S]*?)<\/h3>/g)) {
     if (!/risLink\.xhtml|Begutachtungsfrist/.test(item!)) continue
     const record = [...item!.matchAll(/<a href="([^"]+)"/g)].map((m) => decodeEntities(m[1]!)).find((href) => /risLink\.xhtml/.test(href))
-    const gn = /[?&]gn=(\d+)/.exec(record ?? '')?.[1]
-    const gj = /[?&]gj=(20\d{2})/.exec(record ?? '')?.[1]
     // Lines, not links: title and dates stand in two links or share one.
     const lines = item!.split(/<br\s*\/?>/).map(text)
     const at = lines.findIndex((l) => /Begutachtungsfrist/.test(l))
     const dates = lines[at] ?? ''
     const title = lines.slice(0, Math.max(0, at)).join(' ').trim()
     const deadline = longDate(/Begutachtungsfrist:?\s*(.+)$/.exec(dates)?.[1])
-    if (!gn || !gj || !title || !deadline) {
-      throw new LandEntryError('t', `Eintrag „${title.slice(0, 40)}" ohne ${!gn || !gj ? 'Landtagsnummer' : 'Frist'}`)
+    if (!title || !deadline) throw new LandEntryError('t', `Eintrag „${title.slice(0, 40)}" ohne ${title ? 'Frist' : 'Titel'}`)
+    const startedAt = longDate(/Fassung:?\s*(.+?)\s*-\s*Begutachtungsfrist/.exec(dates)?.[1])
+    if (!record) {
+      withoutNumber.push({ title, startedAt, deadline })
+      continue
     }
-    const url = tirolRecordUrl(gj, gn)
-    out.push({
+    const gn = /[?&]gn=(\d+)/.exec(record)?.[1]
+    const gj = /[?&]gj=(20\d{2})/.exec(record)?.[1]
+    if (!gn || !gj) throw new LandEntryError('t', `Eintrag „${title.slice(0, 40)}" ohne Landtagsnummer in seinem Link`)
+    drafts.push({
       id: `t-${gj}-${gn}`,
       land: 't',
       kind: /^Verordnung\b/.test(title) ? 'verordnung' : 'gesetz',
       title,
-      startedAt: longDate(/Fassung:?\s*(.+?)\s*-\s*Begutachtungsfrist/.exec(dates)?.[1]),
+      startedAt,
       deadline,
-      url,
+      url: tirolRecordUrl(gj, gn),
       documents: [],
       active: false,
     })
   }
+  const read = drafts.length + withoutNumber.length
   const stated = html.match(/Begutachtungsfrist/g)?.length ?? 0
-  if (out.length && stated !== out.length) throw new LandEntryError('t', `Liste nennt ${stated} Fristen, gelesen sind ${out.length}`)
-  if (!out.length) {
+  if (read && stated !== read) throw new LandEntryError('t', `Liste nennt ${stated} Fristen, gelesen sind ${read}`)
+  if (!read) {
     /* No running Gesetzentwurf is an answer (23.11.2026): the heading stands
      * with nothing under it, and that read as a failure took Tirol's
      * Verordnungen offline too. Only with no trace of an entry on the page:
      * entries in a new markup must still fail, never read as „none". */
-    if (/<h2[^>]*>\s*Laufende Begutachtungsverfahren\s*<\/h2>/.test(html) && !/risLink\.xhtml|Begutachtungsfrist/.test(html)) return []
+    if (/<h2[^>]*>\s*Laufende Begutachtungsverfahren\s*<\/h2>/.test(html) && !/risLink\.xhtml|Begutachtungsfrist/.test(html)) return { drafts, withoutNumber }
     throw new LandEntryError('t', 'Liste ohne Eintrag')
   }
-  return out
+  if (!drafts.length) throw new LandEntryError('t', 'kein Eintrag mit Landtagsnummer')
+  return { drafts, withoutNumber }
 }
 
 export interface TirolRecord {

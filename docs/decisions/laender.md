@@ -68,6 +68,34 @@ What an entry holds, and the other areas: `docs/decisions.md`.
   the reader skipped it before. Measured before: in the 37 daily lists of
   the server's archive (02.11. to 09.12.2026) none of the three was ever
   empty, so the honest empty page is a test's, not a sample's.
+- **An entry a Land's list names without the number a draft is carried
+  under is named beside the Land's rows, not read as a failure**
+  (23.12.2026, the maintainer's decision; `LandSourceState.withoutNumber`,
+  `shared/utils/landWithoutNumber.ts`). Tirol's list gives a draft's
+  Landtag number as its link into the Landtagsevidenz. On 22.12.2026 an
+  entry stood there without one, the first in the 51 daily lists the
+  server keeps; as a `LandEntryError` it took all of Tirol offline, its
+  Verordnungen too. Such an entry, its title and Frist read, has no row
+  and no page, since its id and address are the number, but the Land
+  reads, and the entry is named wherever the Land's rows or its number
+  stand: over a list's controls and in the list's feed by title and Frist
+  („Nicht im Monitor: „…“, Frist bis 25.01.2027. Die Liste des Landes
+  Tirol nennt für diesen Entwurf noch keine Nummer des Landtags, und erst
+  mit ihr nimmt ihn der Monitor auf – beim Land nachsehen."), under the
+  choice „Land" and on the homepage in short, and in the description of
+  the Land's own feed; each by the drafts' rules of window and tab
+  (`readLaenderInWindow`). „Nicht im Monitor": carrying a Tirol draft
+  under its number is our rule for every such entry, and „Nicht
+  veröffentlicht" would claim a number that may well stand in the
+  Landtagsevidenz. A link without a number still fails, and so does a list
+  on which no entry has its link: a new markup, not a late number. The
+  state reads `ok`, so the Uptime probe opens no issue; the calendar names
+  nothing (an ICS file carries no sentence), and its Frist is missing
+  there until the number comes. Rejected: a provisional page keyed by
+  title and Fassung (a second id scheme for a rare case, an address that
+  changes and a feed item seen twice once the number comes, and no
+  document to link), and waiting for the Land (all of Tirol „Nicht
+  lesbar" meanwhile).
 - **Precision before coverage.** A § of a Land's Textgegenüberstellung is
   shown only where RIS confirms its current wording on the document's date
   (≥ 0.98 word match) or the § is new; the rest is withheld and counted

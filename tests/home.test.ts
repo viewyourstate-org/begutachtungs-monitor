@@ -12,7 +12,7 @@ import {
   homeLaenderStatus,
   homeTopicRedirect,
 } from '../app/utils/home'
-import { BUND_RIS_GAP_DE, bundOpenTotal, laenderOpenTotal, previewTotal, type LaenderOpenCount, type LevelCount } from '../app/utils/levelPages'
+import { BUND_RIS_GAP_DE, bundOpenTotal, laenderOpenCountOf, laenderOpenTotal, previewTotal, type LaenderOpenCount, type LevelCount } from '../app/utils/levelPages'
 import { SITE_NAV } from '../app/utils/siteNav'
 
 /* The homepage (11.12.2026, „H"): search first, a tile per level, one
@@ -95,7 +95,7 @@ describe('the Bund\'s tile', () => {
 })
 
 describe('the Länder\'s tile', () => {
-  const ok = (open: number, unread: LaenderOpenCount['unread'] = []): LaenderOpenCount => ({ open, unread })
+  const ok = (open: number, unread: LaenderOpenCount['unread'] = [], withoutNumber: LaenderOpenCount['withoutNumber'] = []): LaenderOpenCount => ({ open, unread, withoutNumber })
 
   it('states the number of „Alle N offenen Entwürfe" on /laender, once answered', () => {
     expect(homeLaenderStatus('ready', ok(25))).toEqual({ kind: 'answered', text: '25 Entwürfe in Begutachtung', notes: [], open: true })
@@ -112,6 +112,14 @@ describe('the Länder\'s tile', () => {
       notes: [`${GAP_LEAD_DE.unavailable}: Salzburg.`, `${GAP_LEAD_DE.unreadable}: Kärnten.`],
       open: true,
     })
+  })
+
+  it('names the running entries a Land\'s list gives without their number, which the number leaves out (23.12.2026)', () => {
+    expect(homeLaenderStatus('ready', ok(20, [], [{ land: 't', n: 1 }]))).toMatchObject({ text: '20 Entwürfe in Begutachtung', notes: [`${GAP_LEAD_DE.outOfScope}: ein Entwurf in Tirol ohne Nummer des Landtags.`] })
+    expect(homeLaenderStatus('ready', ok(20, [], [{ land: 't', n: 2 }]))).toMatchObject({ notes: [`${GAP_LEAD_DE.outOfScope}: 2 Entwürfe in Tirol ohne Nummer des Landtags.`] })
+    const entry = { title: 'Gesetz', startedAt: '2026-12-22', deadline: '2027-01-25' }
+    const count = laenderOpenCountOf({ items: [], sources: [{ land: 't', state: 'ok', listUrl: '', withoutNumber: [entry] }, { land: 'w', state: 'ok', listUrl: '' }] })
+    expect(count.withoutNumber).toEqual([{ land: 't', n: 1 }])
   })
 
   it('says none in words true for what was read, and a failure where no Land could be read', () => {

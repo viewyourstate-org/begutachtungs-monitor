@@ -18,7 +18,7 @@
  */
 import { readFileSync } from 'node:fs'
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest'
-import type { LandCode } from '../shared/types'
+import type { LandCode, LandSourceState } from '../shared/types'
 import { splitGap } from '../shared/utils/gaps'
 import { LAND_CODES } from '../shared/utils/laender'
 import type { DraftFilterValues } from '../shared/utils/draftList/filters'
@@ -69,8 +69,8 @@ function caseOf(id: string): { list: string; data: DataState; query: Record<stri
   return { list, data, query }
 }
 
-/** The rows the feed's path gives for an address, and the filters it settled on. */
-function feedRows(list: string, data: DataState, query: Record<string, string | string[]>) {
+/** The rows the feed's path gives for an address, and the filters it settled on; `patch` changes the answers before they are read. */
+function feedRows(list: string, data: DataState, query: Record<string, string | string[]>, patch?: (answers: ListRowsData) => void) {
   const sources = LISTS[list]!
   /* As the page reads the address and settles it on arrival. */
   let { impliedKinds, ...f }: { impliedKinds: RouteFilter[] } & DraftFilterValues = listFiltersOfQuery(query, sources)
@@ -84,6 +84,7 @@ function feedRows(list: string, data: DataState, query: Record<string, string | 
       const a = answerOf(URLS[name], sentQuery(requests[name].query as Record<string, unknown>), data, lead)
       return [name, a.kind === 'data' ? { state: 'ok', value: structuredClone(a.data) } : a.kind === 'error' ? { state: 'failed' } : { state: 'loading' }]
     })) as unknown as ListRowsData
+    patch?.(answers)
     const result = listRowsOf(filters, sources, answers)
     if (!Object.keys(result.coherent).length) return { result, notes: listNotesOf(result, filters, sources, answers), filters: f }
     f = { ...f, ...result.coherent }
@@ -123,6 +124,25 @@ describe('listNotesOf — the feed\'s path says the page\'s gap sentences', () =
     const { list, data, query } = caseOf(id)
     const { notes } = feedRows(list, data, query)
     expect(JSON.parse(JSON.stringify(notes.gaps))).toEqual(frozen[id]!.said.gaps ?? [])
+  })
+
+  /* 23.12.2026: Tirol's list named a running draft without its Landtag
+   * number; it has no row, so the list names it, by title and Frist. */
+  it('names an entry a Land\'s list gives without its number, with the way to the Land\'s list', () => {
+    const entry = { title: 'Gesetz, mit dem das Tiroler Sozialbetreuungsberufegesetz geändert wird', startedAt: '2026-12-22', deadline: '2027-01-25' }
+    const withEntry = (answers: ListRowsData) => {
+      const laender = answers.laender as { state: 'ok'; value: { sources: LandSourceState[] } }
+      Object.assign(laender.value.sources.find((s) => s.land === 't')!, { withoutNumber: [entry] })
+    }
+    const gaps = feedRows('laender', 'ok', {}, withEntry).notes.gaps.filter((g) => g.id === 'land-t-ohne-nummer')
+    expect(gaps).toEqual([expect.objectContaining({
+      kind: 'outOfScope',
+      place: 'sources',
+      text: 'Nicht im Monitor: „Gesetz, mit dem das Tiroler Sozialbetreuungsberufegesetz geändert wird“, Frist bis 25.01.2027. Die Liste des Landes Tirol nennt für diesen Entwurf noch keine Nummer des Landtags, und erst mit ihr nimmt ihn der Monitor auf – beim Land nachsehen.',
+    })])
+    expect(gaps[0]!.parts.at(-2)).toEqual({ text: 'beim Land nachsehen', link: { href: 'https://www.example.invalid/t', external: true } })
+    // Salzburg's own list does not ask for Tirol, and names nothing of it.
+    expect(feedRows('sbg', 'ok', {}, withEntry).notes.gaps.some((g) => g.id === 'land-t-ohne-nummer')).toBe(false)
   })
 
   it('opens every sentence the page sets with a lead word with that word', () => {

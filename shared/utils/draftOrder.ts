@@ -374,7 +374,7 @@ export function rowPathOf(row: DraftListRow): string | null {
  * The server places the rows in a Bund period by it (`readLaenderInWindow`),
  * the list in a span of the reader's own (`rowDay`).
  */
-export function landDraftDate(d: LandConsultation): string | null {
+export function landDraftDate(d: Pick<LandConsultation, 'startedAt' | 'deadline' | 'placedAt'>): string | null {
   return d.startedAt ?? d.deadline ?? d.placedAt ?? null
 }
 
@@ -382,10 +382,11 @@ export function landDraftDate(d: LandConsultation): string | null {
  * Whether a Land's draft belongs to a window. With `keepRunning` (a Land's
  * feed and calendar, 23.11.2026) a draft whose Frist still runs belongs
  * whatever its date: a Nationalrat election ends the Bund's period, and no
- * Land's Frist ends with it.
+ * Land's Frist ends with it. An entry its list names without a number is
+ * placed by the same rule (`readLaenderInWindow`).
  */
 export function landDraftInWindow(
-  d: LandConsultation,
+  d: Pick<LandConsultation, 'active' | 'startedAt' | 'deadline' | 'placedAt'>,
   window: { from: string; to: string | null },
   keepRunning = false,
 ): boolean {

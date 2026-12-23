@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs'
 import { describe, expect, it, vi } from 'vitest'
 import { isTirolDocumentUrl, parseTirolList, parseTirolRecord, parseTirolVoSearch, tirolCommitteeVote, tirolDecisionText, tirolDocumentUrl, tirolFilingEmail, tirolRecordUrl, tirolStatementUrl, tirolVoOf } from '../server/utils/laender/tirol'
-import { LandSourceError } from '../server/utils/laender/gate'
+import { LandEntryError, LandSourceError } from '../server/utils/laender/gate'
 import { draftCandidates } from '../server/utils/laender/texts/read'
 import { LAND_COMMITTEE_TEXT } from '../shared/utils/laender'
 
@@ -11,6 +11,7 @@ vi.mock('../server/utils/laender/lgblIndex', () => ({ lgblXmlUrl: vi.fn() }))
 const fixture = (name: string) => readFileSync(new URL(`./fixtures/laender/${name}`, import.meta.url), 'utf8')
 const LIST = fixture('tirol-liste-2026-10-23.html')
 const LIST_ONE_LINK = fixture('tirol-liste-2026-11-29.html')
+const LIST_WITHOUT_NUMBER = fixture('tirol-liste-2026-12-23.html')
 const BEGUTACHTUNG = fixture('tirol-landtag-2026-722-2026-10-23.html')
 const VORLAGE = fixture('tirol-landtag-2026-573-2026-10-23.html')
 const KUNDGEMACHT = fixture('tirol-landtag-2026-135-2026-10-23.html')
@@ -19,7 +20,8 @@ const MIT_BERICHT = fixture('tirol-landtag-2026-396-2026-10-23.html')
 
 describe('Tirol — the list, as served on 23.10.2026', () => {
   it('reads every entry with its Landtag number, Fassung and Frist', () => {
-    const drafts = parseTirolList(LIST)
+    const { drafts, withoutNumber } = parseTirolList(LIST)
+    expect(withoutNumber).toEqual([])
     expect(drafts).toHaveLength(10)
     expect(drafts[0]).toMatchObject({
       id: 't-2026-734',
@@ -35,7 +37,7 @@ describe('Tirol — the list, as served on 23.10.2026', () => {
    * list item. The page read as „Liste ohne Eintrag", and Tirol as „gerade
    * nicht abrufbar" while a Begutachtung ran. */
   it('reads an entry whose title and dates share one link, outside any list item', () => {
-    expect(parseTirolList(LIST_ONE_LINK)).toEqual([expect.objectContaining({
+    expect(parseTirolList(LIST_ONE_LINK).drafts).toEqual([expect.objectContaining({
       id: 't-2026-841',
       kind: 'gesetz',
       title: 'Gesetz, mit dem das Tiroler Sportförderungsgesetz 2006 geändert wird',
@@ -49,8 +51,8 @@ describe('Tirol — the list, as served on 23.10.2026', () => {
   it('reads both shapes on one page, and refuses a page that states a Frist it could not read', () => {
     const entry = /<h3>[\s\S]*?<\/h3>/.exec(LIST_ONE_LINK)![0]
     const mixed = LIST.replace('<ul class="item-listing square">', `${entry}<ul class="item-listing square">`)
-    expect(parseTirolList(mixed).map((d) => d.id)).toEqual(expect.arrayContaining(['t-2026-841', 't-2026-734']))
-    expect(parseTirolList(mixed)).toHaveLength(11)
+    expect(parseTirolList(mixed).drafts.map((d) => d.id)).toEqual(expect.arrayContaining(['t-2026-841', 't-2026-734']))
+    expect(parseTirolList(mixed).drafts).toHaveLength(11)
     // The same entry in a shape nobody has seen: never dropped from a list that reads.
     const unknown = LIST.replace('<ul class="item-listing square">', `${entry.replace(/h3>/g, 'h4>')}<ul class="item-listing square">`)
     expect(() => parseTirolList(unknown)).toThrow(LandSourceError)
@@ -63,7 +65,7 @@ describe('Tirol — the list, as served on 23.10.2026', () => {
   const HEAD = '<h1>Gesetzentwürfe in Begutachtung</h1><header><h2 class="">\n Laufende Begutachtungsverfahren\n </h2></header>'
 
   it('reads the heading with nothing under it as no running draft (23.11.2026)', () => {
-    expect(parseTirolList(`<html>${HEAD}</div></html>`)).toEqual([])
+    expect(parseTirolList(`<html>${HEAD}</div></html>`)).toEqual({ drafts: [], withoutNumber: [] })
   })
 
   it('refuses an empty read while the page still shows traces of entries', () => {
@@ -72,6 +74,43 @@ describe('Tirol — the list, as served on 23.10.2026', () => {
 
   it('refuses a page without entries and without that heading', () => {
     expect(() => parseTirolList('<html><h1>Gesetzentwürfe in Begutachtung</h1></html>')).toThrow(LandSourceError)
+  })
+})
+
+/* 23.12.2026: an entry stood on the list without its link into the
+ * Landtagsevidenz, which gives the number a Tirol draft is carried under,
+ * and all of Tirol read as „Nicht lesbar", its Verordnungen too. Expected
+ * values read off the page by eye. */
+describe('Tirol — an entry without its Landtag number, as served on 23.12.2026', () => {
+  it('reads the numbered entries as drafts and names the other apart, with its title, Fassung and Frist', () => {
+    const { drafts, withoutNumber } = parseTirolList(LIST_WITHOUT_NUMBER)
+    expect(drafts.map((d) => [d.id, d.title, d.startedAt, d.deadline])).toEqual([
+      ['t-2026-981', 'Gesetz, mit dem das Tiroler Archivgesetz geändert wird', '2026-12-17', '2027-01-25'],
+      ['t-2026-841', 'Gesetz, mit dem das Tiroler Sportförderungsgesetz 2006 geändert wird', '2026-11-25', '2027-01-10'],
+    ])
+    expect(withoutNumber).toEqual([{
+      title: 'Gesetz, mit dem das Tiroler Sozialbetreuungsberufegesetz geändert wird',
+      startedAt: '2026-12-22',
+      deadline: '2027-01-25',
+    }])
+    expect(tirolFilingEmail(LIST_WITHOUT_NUMBER)).toBe('verfassungsdienst@tirol.gv.at')
+  })
+
+  it('refuses a list on which no entry has its Landtag link: a new markup, not a late number', () => {
+    const noLinks = LIST_WITHOUT_NUMBER.replace(/<a href="https:\/\/lte\.tirol\.gv\.at[^"]*"[^>]*>/g, '').replace(/<\/a><\/h3>/g, '</h3>')
+    expect(noLinks).not.toContain('risLink')
+    expect(() => parseTirolList(noLinks)).toThrow(LandEntryError)
+  })
+
+  it('refuses a Landtag link without its number, and an entry without its title or Frist', () => {
+    expect(() => parseTirolList(LIST_WITHOUT_NUMBER.replace('gn=981&amp;', ''))).toThrow(LandEntryError)
+    expect(() => parseTirolList(LIST_WITHOUT_NUMBER.replace('Begutachtungsfrist: 25. Jänner 2027</h3>', 'Begutachtungsfrist: Ende Jänner</h3>'))).toThrow(LandEntryError)
+    expect(() => parseTirolList(LIST_WITHOUT_NUMBER.replace('<h3>Gesetz, mit dem das Tiroler Sozialbetreuungsberufegesetz geändert wird<br>', '<h3>'))).toThrow(LandEntryError)
+  })
+
+  it('holds the entry without a number to the Fristen the page states', () => {
+    const extra = LIST_WITHOUT_NUMBER.replace('</div>\n</body>', '<p>Begutachtungsfrist: 1. Februar 2027</p></div>\n</body>')
+    expect(() => parseTirolList(extra)).toThrow(LandEntryError)
   })
 })
 

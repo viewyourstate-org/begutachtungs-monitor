@@ -1429,15 +1429,25 @@ export function unreadLandSources(lands: readonly LandCode[], sources: readonly 
 
 /**
  * What the Länder's open drafts come to, of the answer of `/api/laender`:
- * the rows the box is cut from (`draftRows` holds one row per item) and the
- * Länder that could not be read. The heading's link on `/laender` and the
+ * the rows the box is cut from (`draftRows` holds one row per item), the
+ * Länder that could not be read, and per Land the running entries its list
+ * names without the number a draft is carried under, which no row and so
+ * no count holds (23.12.2026). The heading's link on `/laender` and the
  * homepage's row state this one number, and only once the answer came
  * (`laenderOpenTotal`).
  */
-export interface LaenderOpenCount { open: number; unread: UnreadLandSource[] }
+export interface LaenderOpenCount {
+  open: number
+  unread: UnreadLandSource[]
+  withoutNumber: { land: LandCode; n: number }[]
+}
 
 export function laenderOpenCountOf(r: Pick<LaenderResponse, 'items' | 'sources'>): LaenderOpenCount {
-  return { open: r.items.length, unread: unreadLandSources(LAND_CODES, r.sources) }
+  return {
+    open: r.items.length,
+    unread: unreadLandSources(LAND_CODES, r.sources),
+    withoutNumber: r.sources.flatMap((s) => (s.state === 'ok' && s.withoutNumber?.length ? [{ land: s.land, n: s.withoutNumber.length }] : [])),
+  }
 }
 
 /**

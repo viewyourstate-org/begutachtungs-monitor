@@ -187,6 +187,27 @@ export interface LandSourceState {
   state: 'ok' | 'unavailable' | 'unreadable'
   /** The Land's own list, for „dort nachsehen". */
   listUrl: string
+  /**
+   * The entries the Land's list names without the number the monitor
+   * carries a draft under, among what was asked (23.12.2026): on the
+   * running list those still running, on a period's list those of its
+   * window and tab. Only where `state` is `ok`; absent where there are none.
+   */
+  withoutNumber?: LandEntryWithoutNumber[]
+}
+
+/**
+ * An entry a Land's list names, readable but for the number the monitor
+ * carries a draft under — Tirol's Landtag number, which its list gives as
+ * a link into the Landtagsevidenz (23.12.2026: an entry stood there without
+ * it). It has no row and no page; the lists, the choice „Land" and the
+ * homepage name it in a sentence (`shared/utils/landWithoutNumber.ts`).
+ */
+export interface LandEntryWithoutNumber {
+  title: string
+  /** As a draft's: the entry's „Fassung" (`LandConsultation.startedAt`). */
+  startedAt: string | null
+  deadline: string
 }
 
 /**

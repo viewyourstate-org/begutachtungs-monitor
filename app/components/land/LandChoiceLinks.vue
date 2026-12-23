@@ -22,7 +22,7 @@ import type { LocationQueryRaw } from 'vue-router'
 import type { LandCode } from '#shared/types'
 import { LAND_CODES } from '#shared/utils/laender'
 import type { HalfState } from '~/utils/draftFilters'
-import { LAND_CHOICE_DE, landChoiceLinks, landOpenRows, unreadLaender, type LandChoiceAnswer } from '~/utils/landChoice'
+import { LAND_CHOICE_DE, landChoiceLinks, landOpenRows, landsWithoutNumber, unreadLaender, type LandChoiceAnswer } from '~/utils/landChoice'
 
 const props = defineProps<{
   /** The page's Land, null on `/laender/alle`. */
@@ -42,6 +42,7 @@ defineEmits<{ retry: [] }>()
 const rows = computed(() => landOpenRows(props.state, props.answer))
 const links = computed(() => landChoiceLinks(rows.value, props.current, props.carried, props.overview))
 const unread = computed(() => unreadLaender(rows.value))
+const withoutNumber = computed(() => landsWithoutNumber(props.state, props.answer))
 </script>
 
 <template>
@@ -71,6 +72,12 @@ const unread = computed(() => unreadLaender(rows.value))
         </p>
         <GapNote v-for="s in unread" :key="s.land" :kind="s.gap">
           {{ LAND_CHOICE_DE.gapObject(s.land) }}<template v-if="s.listUrl"> –
+            <ExternalLink :href="s.listUrl" class="link-inline font-medium">{{ LAND_CHOICE_DE.lookUp }}</ExternalLink></template>.
+        </GapNote>
+        <!-- A running entry the Land's list names without the number a
+             draft is carried under: not in the Land's number (23.12.2026). -->
+        <GapNote v-for="s in withoutNumber" :key="`${s.land}-ohne-nummer`" kind="outOfScope">
+          {{ s.text }}<template v-if="s.listUrl"> –
             <ExternalLink :href="s.listUrl" class="link-inline font-medium">{{ LAND_CHOICE_DE.lookUp }}</ExternalLink></template>.
         </GapNote>
       </template>

@@ -25,7 +25,10 @@
  * choice names it with the way to the Land's own list where the answer
  * gives one. While the request is on its way, or where it failed as a
  * whole, no link carries a number: without an answer no Land's state is
- * known, and the line under the choice says once what happened.
+ * known, and the line under the choice says once what happened. A running
+ * entry a Land's list names without the number a draft is carried under is
+ * not in its number either, and a sentence under the choice says so
+ * (`landsWithoutNumber`, 23.12.2026).
  *
  * Pure module: `tests/landChoice.test.ts`.
  */
@@ -34,6 +37,7 @@ import type { LaenderResponse, LandCode, LandSourceState } from '#shared/types'
 import { countLabelDe } from '#shared/utils/format'
 import { gapLabelDe } from '#shared/utils/gaps'
 import { LAND_CODES, LAND_NAME } from '#shared/utils/laender'
+import { withoutNumberChoiceDe } from '#shared/utils/landWithoutNumber'
 import { LAENDER_DRAFTS_PATH, landListPath } from '#shared/utils/levelPaths'
 import type { ChipLink } from './chipLinks'
 import type { HalfState } from './draftFilters'
@@ -182,4 +186,17 @@ function spokenOf(status: LandOpenStatus): string | null {
 /** The Länder that were not read, for the gap sentences under the choice. */
 export function unreadLaender(rows: readonly LandOpenRow[]): { land: LandCode; gap: 'unavailable' | 'unreadable'; listUrl: string | null }[] {
   return rows.flatMap((r) => (r.status.kind === 'gap' ? [{ land: r.land, gap: r.status.gap, listUrl: r.status.listUrl }] : []))
+}
+
+/**
+ * The Länder that read and whose list names running entries without the
+ * number a draft is carried under (`LandSourceState.withoutNumber`): their
+ * number leaves them out, and the sentence under the choice says how many.
+ * None while the answer is on its way or failed as a whole.
+ */
+export function landsWithoutNumber(state: HalfState, answer: LandChoiceAnswer | null | undefined): { land: LandCode; text: string; listUrl: string | null }[] {
+  if (state !== 'ready' || !answer) return []
+  return answer.sources.flatMap((s) => (s.state === 'ok' && s.withoutNumber?.length
+    ? [{ land: s.land, text: withoutNumberChoiceDe(s.land, s.withoutNumber.length), listUrl: s.listUrl || null }]
+    : []))
 }

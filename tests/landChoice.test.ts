@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import type { LaenderResponse, LandCode, LandSourceState } from '../shared/types'
 import { LAND_CODES } from '../shared/utils/laender'
 import { draftFiltersFromQuery, draftUrlQuery, SPAN_CLEARED } from '../app/utils/draftFilters'
-import { LAND_CHOICE_DE, landChoiceAnswerOf, landChoiceLinks, landOpenRows, openDraftsDe, unreadLaender, type LandChoiceAnswer } from '../app/utils/landChoice'
+import { LAND_CHOICE_DE, landChoiceAnswerOf, landChoiceLinks, landOpenRows, landsWithoutNumber, openDraftsDe, unreadLaender, type LandChoiceAnswer } from '../app/utils/landChoice'
 
 /** An answer of `/api/laender` without parameters, as the choice keeps it: the running drafts by Land, every source as given or ok. */
 function answer(open: Partial<Record<LandCode, number>>, states: Partial<Record<LandCode, LandSourceState['state']>> = {}): LandChoiceAnswer {
@@ -112,6 +112,24 @@ describe('landChoiceLinks', () => {
       { land: 'noe', gap: 'unreadable', listUrl: 'https://land.example/noe' },
     ])
     expect(LAND_CHOICE_DE.gapObject('ktn')).toBe('die Entwürfe in Begutachtung in Kärnten')
+  })
+
+  /* 23.12.2026: a running entry Tirol's list named without its Landtag number is in no number, and the line under the choice says so. */
+  it('says how many running entries a Land\'s number leaves out for want of their number', () => {
+    const entry = { title: 'Gesetz', startedAt: '2026-12-22', deadline: '2027-01-25' }
+    const withEntries = (n: number): LandChoiceAnswer => {
+      const a = answer({ t: 2 })
+      return { ...a, sources: a.sources.map((s) => (s.land === 't' ? { ...s, withoutNumber: Array.from({ length: n }, () => entry) } : s)) }
+    }
+    expect(linkOf(landChoiceLinks(landOpenRows('ready', withEntries(1)), null, {}), 't').count).toBe(2)
+    expect(landsWithoutNumber('ready', withEntries(1))).toEqual([{
+      land: 't',
+      text: 'ein laufender Entwurf in Tirol, für den die Liste des Landes noch keine Nummer des Landtags nennt',
+      listUrl: 'https://land.example/t',
+    }])
+    expect(landsWithoutNumber('ready', withEntries(2))[0]!.text).toBe('2 laufende Entwürfe in Tirol, für die die Liste des Landes noch keine Nummer des Landtags nennt')
+    expect(landsWithoutNumber('ready', answer({ t: 2 }))).toEqual([])
+    expect(landsWithoutNumber('loading', withEntries(1))).toEqual([])
   })
 
   it('carries no number anywhere before the answer, after a failure, or where no Land answered', () => {

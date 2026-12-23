@@ -17,6 +17,7 @@ import type {
   LandConsultation,
   LandDraftDetail,
   LandDraftKind,
+  LandEntryWithoutNumber,
   LandSourceState,
   LaenderResponse,
   LandStatement,
@@ -222,6 +223,13 @@ interface LandReader {
    * that tab reads `all`.
    */
   open?: () => Promise<LandConsultation[]>
+  /**
+   * The entries the Land's list names without the number a draft is
+   * carried under (Tirol, 23.12.2026): no row, a sentence beside the rows
+   * (`LandSourceState.withoutNumber`). Read beside every list read, from the
+   * same cached page; a Land without it has none.
+   */
+  withoutNumber?: () => Promise<LandEntryWithoutNumber[]>
   /** One draft by the Land's number; null when unknown (404). */
   detail: (number: string) => Promise<LandDraftRecord | null>
   /**
@@ -731,10 +739,14 @@ async function tirolVerordnungen(read: (url: string) => Promise<string> = fetchL
   return all.map(tirolVoOf).filter((v): v is TirolVoDraft => v !== null)
 }
 
+/** Tirol's list of Gesetzentwürfe: its drafts, and the entries it names without their Landtag number. */
+const tirolList = async () => parseTirolList(await fetchLandPage(TIROL_LIST))
+
 const tirol: LandReader = {
   listUrl: TIROL_LIST,
   // Its Verordnungen have no Frist, so none of them is running (`fristUnknown`).
-  current: async () => parseTirolList(await fetchLandPage(TIROL_LIST)),
+  current: async () => (await tirolList()).drafts,
+  withoutNumber: async () => (await tirolList()).withoutNumber,
   /* The list is everything the Land still lists — weeks back, no archive.
    * No station from the Landtag's record since 15.12.2026: the Landtag does
    * not let programs read its Landtagsevidenz (`tirol.ts`). Without a stage
@@ -742,11 +754,8 @@ const tirol: LandReader = {
    * (`withLgblSearch`, `matchLgbl`), which joins a closed draft to its
    * Landesgesetzblatt from RIS. */
   all: async () => {
-    const [gesetze, verordnungen] = await Promise.all([
-      fetchLandPage(TIROL_LIST).then(parseTirolList),
-      tirolVerordnungen(),
-    ])
-    return [...gesetze, ...verordnungen.map((v) => v.draft)]
+    const [gesetze, verordnungen] = await Promise.all([tirolList(), tirolVerordnungen()])
+    return [...gesetze.drafts, ...verordnungen.map((v) => v.draft)]
   },
   detail: async (number) => {
     if (TIROL_VO_NUMBER_RE.test(number)) {
@@ -774,7 +783,7 @@ const tirol: LandReader = {
      * lists is not known here any more: a 410 that says why, as for
      * Vorarlberg and Wien. */
     const listHtml = await fetchLandPage(TIROL_LIST)
-    const listed = parseTirolList(listHtml).find((d) => d.id === `t-${number}`)
+    const listed = parseTirolList(listHtml).drafts.find((d) => d.id === `t-${number}`)
     if (!listed) throw gone('Auf der Liste des Landes Tirol steht unter dieser Nummer kein Entwurf (mehr), und die Landtagsevidenz lässt der Tiroler Landtag Programme nicht lesen.')
     return {
       draft: withLandActiveOn([listed])[0]!,
@@ -1376,18 +1385,41 @@ export interface LaenderRead {
   undated?: LaenderResponse['undated']
 }
 
+interface LandRowsRead {
+  rows: LandConsultation[]
+  withoutNumber: LandEntryWithoutNumber[]
+}
+
+/**
+ * One Land's rows for a list, and the entries its list names without a
+ * number (`LandReader.withoutNumber`), read together: both come from the
+ * same cached page, and a failure of either fails the Land.
+ */
+async function readLandRows(land: LandCode, rows: (reader: LandReader) => Promise<LandConsultation[]>): Promise<LandRowsRead> {
+  const reader = READERS[land]
+  const [read, withoutNumber] = await Promise.all([rows(reader), reader.withoutNumber?.() ?? []])
+  return { rows: read, withoutNumber }
+}
+
+/** A Land's state after its read: the entries without a number only where it read, and only those of what was asked (`keep`). */
+function landSourceOf(land: LandCode, result: PromiseSettledResult<LandRowsRead>, keep: (entry: LandEntryWithoutNumber) => boolean): LandSourceState {
+  if (result.status === 'rejected') console.warn(`[laender] ${land} nicht abrufbar:`, result.reason instanceof Error ? result.reason.message : result.reason)
+  const withoutNumber = result.status === 'fulfilled' ? result.value.withoutNumber.filter(keep) : []
+  return { land, state: landSourceStateOf(result), listUrl: READERS[land].listUrl, ...(withoutNumber.length ? { withoutNumber } : {}) }
+}
+
 /**
  * Every Land the monitor reads. Only RUNNING Begutachtungen leave here:
  * Wien and Oberösterreich keep expired entries on their lists.
  */
 export async function readLaender(): Promise<LaenderRead> {
-  const results = await Promise.allSettled(LAND_CODES.map((land) => READERS[land].current()))
+  const today = todayIso()
+  const results = await Promise.allSettled(LAND_CODES.map((land) => readLandRows(land, (reader) => reader.current())))
   const items: LandConsultation[] = []
   const sources: LandSourceState[] = LAND_CODES.map((land, i) => {
     const result = results[i]!
-    if (result.status === 'fulfilled') items.push(...result.value)
-    else console.warn(`[laender] ${land} nicht abrufbar:`, result.reason instanceof Error ? result.reason.message : result.reason)
-    return { land, state: landSourceStateOf(result), listUrl: READERS[land].listUrl }
+    if (result.status === 'fulfilled') items.push(...result.value.rows)
+    return landSourceOf(land, result, (entry) => entry.deadline >= today)
   })
   return {
     items: withLandActiveOn(items).filter((item) => item.active),
@@ -1414,17 +1446,22 @@ export async function readLaenderInWindow(
   /** Keep a draft whose Frist still runs, whatever its date (`landDraftInWindow`). */
   keepRunning = false,
 ): Promise<Required<LaenderRead>> {
-  const results = await Promise.allSettled(lands.map(async (land) => {
-    const reader = READERS[land]
+  const results = await Promise.allSettled(lands.map((land) => readLandRows(land, async (reader) => {
     const rows = await withLgblSearch(land, withLandActiveOn(await (status === 'open' && reader.open ? reader.open() : reader.all())))
     return reader.listStages ? reader.listStages(rows) : rows
-  }))
+  })))
+  /* An entry without a number by the drafts' own rules: in the window by its
+   * date, in the tab by its Frist. */
+  const today = todayIso()
+  const keep = (entry: LandEntryWithoutNumber) => {
+    const active = entry.deadline >= today
+    return landDraftInWindow({ ...entry, active }, window, keepRunning) && (status === 'all' || (status === 'open') === active)
+  }
   const items: LandConsultation[] = []
   const sources: LandSourceState[] = lands.map((land, i) => {
     const result = results[i]!
-    if (result.status === 'fulfilled') items.push(...result.value)
-    else console.warn(`[laender] ${land} nicht abrufbar:`, result.reason instanceof Error ? result.reason.message : result.reason)
-    return { land, state: landSourceStateOf(result), listUrl: READERS[land].listUrl }
+    if (result.status === 'fulfilled') items.push(...result.value.rows)
+    return landSourceOf(land, result, keep)
   })
   const inWindow = await withListVerdicts(
     withLandActiveOn(items).filter((d) => landDraftInWindow(d, window, keepRunning)),
