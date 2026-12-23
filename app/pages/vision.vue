@@ -70,21 +70,20 @@ const TUEREN = [
       <span class="mb-2 block text-[0.6em] text-ink-secondary">{{ TITLE }}</span>
       {{ VISION_DE.spruch[0] }} <span class="sm:block">{{ VISION_DE.spruch[1] }}</span>
     </h1>
-    <!-- The goal in the reading size, and beside it the page's sections: ten
-         of them, so a list down the side from `lg` and two columns before. -->
-    <div class="mt-6 grid gap-x-12 gap-y-8 lg:grid-cols-[minmax(0,1fr)_15rem]">
-      <div class="leading-relaxed text-ink-secondary">
-        <p class="text-lg leading-relaxed text-ink sm:text-xl sm:leading-relaxed">{{ VISION_DE.lead[0] }}</p>
-        <p class="mt-5">{{ VISION_DE.lead[1] }}</p>
-      </div>
-      <nav :aria-label="VISION_DE.abschnitte" class="text-sm">
-        <ul role="list" class="grid grid-cols-2 gap-x-6 lg:grid-cols-1">
-          <li v-for="a in VISION_ABSCHNITTE" :key="a.id" class="border-t border-hairline">
-            <a :href="`#${a.id}`" class="flex min-h-target items-center py-1 link-quiet">{{ a.kurz }}</a>
-          </li>
-        </ul>
-      </nav>
+    <!-- The goal in the reading size over the whole column, and under it the
+         page's sections in two columns at every width (maintainer,
+         23.12.2026), read down the first and then the second. -->
+    <div class="mt-6 leading-relaxed text-ink-secondary">
+      <p class="text-lg leading-relaxed text-ink sm:text-xl sm:leading-relaxed">{{ VISION_DE.lead[0] }}</p>
+      <p class="mt-5">{{ VISION_DE.lead[1] }}</p>
     </div>
+    <nav :aria-label="VISION_DE.abschnitte" class="mt-8 text-sm">
+      <ul role="list" class="columns-2 gap-x-6">
+        <li v-for="a in VISION_ABSCHNITTE" :key="a.id" class="break-inside-avoid border-t border-hairline">
+          <a :href="`#${a.id}`" class="flex min-h-target items-center py-1 link-quiet">{{ a.kurz }}</a>
+        </li>
+      </ul>
+    </nav>
 
     <ProseSection id="ebenen" :heading="VISION_EBENEN_DE.heading" first>
       <p>{{ VISION_EBENEN_DE.lead }}</p>
