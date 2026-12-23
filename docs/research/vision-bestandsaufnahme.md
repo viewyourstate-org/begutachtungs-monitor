@@ -419,6 +419,7 @@ der EU, die Österreich nicht ändern kann.
 | Mehr als die Hälfte der Entwürfe hatte höchstens vier Wochen | 97 von 165, `shared/data/bedingungen.json` |
 | 264 von 264 Salzburger Regierungsvorlagen mit dem Ergebnis der Begutachtung | `docs/decisions/laender.md`, „Measured figures“; nur Vorlagen, die der Monitor einem Entwurf zuordnen konnte |
 | 4.639 Entwürfe des Bundes im RIS | Anwendung `Begut` des RIS, 23.12.2026, Gesetze und Verordnungen |
+| Entwürfe und Regierungsvorlagen des Bundes im RIS seit 2004 | Anwendungen `Begut` und `RegV` des RIS, 23.12.2026, jeweils die ältesten Einträge gelesen: Die ersten Entwürfe gingen im Dezember 2003 in Begutachtung, der älteste Beschluss einer Vorlage ist vom 11.03.2003, dicht werden beide ab Anfang 2004 |
 | 50 Staaten durchgesehen, feste Stufen in sieben | `mitreden-formate-europa.md`; zwei weitere Staaten kennen sie nur aus zweiter Hand und stehen nicht auf der Seite |
 | rund 5.000 Bundesvorschriften erfasst, rund 2.450 sollten außer Kraft treten | Regierungsvorlage 192 d.B. (XXVI. GP) zum Zweiten Bundesrechtsbereinigungsgesetz |
 

@@ -209,7 +209,7 @@ const VISION_FUNDE: readonly { heading: string; funde: readonly VisionFund[] }[]
 
 export const VISION_WARUM_DE = {
   heading: 'Warum man den Weg heute nur mühsam verfolgen kann',
-  lead: 'Der Begutachtungs-Monitor zeigt, dass es geht. Er zeigt auch, was es dafür braucht: für jedes Land ein eigenes Leseprogramm und Handarbeit, sobald eine Website umgebaut wird. Von den Ländern stehen ausschließlich die fertigen Gesetze gleich aufgebaut an einem Ort: im RIS, dem Rechtsinformationssystem des Bundes. Der Bund stellt dort auch seine Entwürfe und Regierungsvorlagen ein.',
+  lead: 'Der Begutachtungs-Monitor zeigt, dass es geht. Er zeigt auch, was es dafür braucht: für jedes Land ein eigenes Leseprogramm und Handarbeit, sobald eine Website umgebaut wird. Von den Ländern stehen ausschließlich die fertigen Gesetze gleich aufgebaut an einem Ort: im RIS, dem Rechtsinformationssystem des Bundes. Der Bund veröffentlicht dort auch seine Entwürfe und Regierungsvorlagen.',
   ziel: 'Ziel',
   gruppen: VISION_FUNDE,
 } as const
@@ -467,17 +467,20 @@ export const VISION_SCHWER_DE = {
 
 export const VISION_RIS_DE = {
   heading: 'Das RIS: Mit fertigen Gesetzen geht es schon',
-  absaetze: [
-    'Die fertigen Gesetze von Bund und allen neun Ländern stehen im RIS: an einem Ort, in derselben Datenstruktur, über eine Schnittstelle abrufbar, mit fester Adresse und offener Lizenz.',
-    'Die Bundesverfassung sagt dazu nur, dass die Länder es dürfen. Jedes der neun hat es selbst beschlossen, in einem eigenen Gesetz.',
-    'Was davor kommt, fehlt dort von den Ländern. Entwürfe und Regierungsvorlagen stellt nur der Bund ein, seit 2004, als Text in Paragraphen. Im Ziel stehen dort auch die der Länder.',
-    'Der Bund kann dabei auch von den Ländern lernen, etwa von Salzburg: Dort hat jede Regierungsvorlage, die wir einem Entwurf zuordnen konnten, einen Abschnitt zum Ergebnis der Begutachtung. Und das Landesgesetzblatt verlinkt Vorlage und Ausschussbericht, das Bundesgesetzblatt nennt nur ihre Nummern.',
+  /** Over the figure: what works, and that no Land had to. */
+  fertig: [
+    'Ist ein Gesetz fertig, steht es im RIS, dem Rechtsinformationssystem des Bundes. Das gilt für die Gesetze des Bundes und aller neun Länder. Alle haben dort dieselbe Datenstruktur, eine feste Adresse und eine offene Lizenz, und Programme können sie über eine Schnittstelle abrufen.',
+    'Kein Land musste da mitmachen. Die Bundesverfassung erlaubt es nur, und jedes der neun hat es selbst beschlossen, in einem eigenen Gesetz.',
   ],
+  /** Under it: what is missing, the goal, and what the Bund could take over. */
+  davor: 'Entwürfe und Regierungsvorlagen findet man im RIS bisher nur vom Bund, und das schon seit 2004. Bei den Ländern muss man sie auf den Seiten jedes einzelnen Landes suchen, und überall sind sie anders aufgebaut.',
+  ziel: { name: 'Ziel', text: 'Auch die Länder veröffentlichen ihre Entwürfe und Regierungsvorlagen im RIS. Dann findet man ein Gesetz dort schon, solange man noch mitreden kann, und nicht erst, wenn es fertig ist.' },
+  bund: 'Auch der Bund kann sich etwas abschauen: Das Salzburger Landesgesetzblatt verlinkt die Regierungsvorlage und den Ausschussbericht. Das Bundesgesetzblatt nennt nur ihre Nummern.',
   bild: {
     caption: 'Wer was ins RIS stellt',
     bund: 'Bund',
     laender: 'neun Länder',
-    gesetzblatt: { name: 'Gesetzblatt', wer: 'alle zehn' },
+    fertig: { name: 'Fertige Gesetze', wer: 'alle zehn' },
     davor: { name: 'Entwürfe und Vorlagen', wer: 'nur der Bund' },
   },
 } as const
