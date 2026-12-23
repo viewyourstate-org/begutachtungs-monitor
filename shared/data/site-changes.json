@@ -1,6 +1,12 @@
 {
   "changes": [
     {
+      "id": "vision-fuer-die-gesetzgebung",
+      "day": "2026-12-23",
+      "text": "Eine Übersicht zeigt, was der Bund und die Länder zu einem Gesetzesentwurf veröffentlichen, was fehlt und wer es ändern kann. Sie steht an der Stelle der Datenlage und ist von der Startseite aus erreichbar.",
+      "where": "/vision"
+    },
+    {
       "id": "gefilterte-liste-als-feed",
       "day": "2026-12-22",
       "text": "Gefilterte Listen der Entwürfe des Bundes und der Länder bekamen einen eigenen RSS-Feed, sofern ihr Zeitraum bis heute reicht. Er bringt die zuletzt hinzugekommenen Einträge der Liste. Der Link dazu erscheint über der Liste, sobald ein Filter gesetzt ist.",
