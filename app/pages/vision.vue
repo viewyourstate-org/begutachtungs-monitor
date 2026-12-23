@@ -7,7 +7,7 @@
  *
  * THE ONE PAGE THAT STATES A GOAL. Everywhere else the monitor counts
  * against a yardstick an official body set; here it says what it aims at,
- * in its own voice, and says so in its second sentence. It names no date, no
+ * in its own voice, and is called a vision for it. It names no date, no
  * steps and no Land as the bad example, and ranks nothing. The exception and
  * its edge: `docs/decisions/framing.md`, „One page states a goal".
  *
@@ -75,8 +75,7 @@ const TUEREN = [
     <div class="mt-6 grid gap-x-12 gap-y-8 lg:grid-cols-[minmax(0,1fr)_15rem]">
       <div class="leading-relaxed text-ink-secondary">
         <p class="text-lg leading-relaxed text-ink sm:text-xl sm:leading-relaxed">{{ VISION_DE.lead[0] }}</p>
-        <p class="mt-5 font-medium text-ink">{{ VISION_DE.wessen }}</p>
-        <p class="mt-2">{{ VISION_DE.lead[1] }}</p>
+        <p class="mt-5">{{ VISION_DE.lead[1] }}</p>
       </div>
       <nav :aria-label="VISION_DE.abschnitte" class="text-sm">
         <ul role="list" class="grid grid-cols-2 gap-x-6 lg:grid-cols-1">

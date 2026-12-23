@@ -4,6 +4,7 @@ import { BEDINGUNGEN } from '../shared/utils/bedingungen'
 import { BEDINGUNGEN_GESETZE } from '../shared/utils/bedingungenGesetze'
 import { GAP_LEAD_DE } from '../shared/utils/gaps'
 import { LAND_CODES, LAND_NAME, LAND_SLUG } from '../shared/utils/laender'
+import { PAGE_NAME_DE } from '../shared/utils/pageNames'
 import { VISION_PATH, visionSourceHref } from '../shared/utils/visionAddress'
 import {
   VISION_AENDERUNGEN,
@@ -198,7 +199,9 @@ describe('the page\'s rules for its words', () => {
   const all = texts.join('\n')
 
   it('is a goal and no plan: no step, no date to reach it, no demand on someone', () => {
-    expect(TEXTE.VISION_DE.wessen).toBe('Das ist die Vision des Begutachtungs-Monitors. Sie zeigt ein Ziel, keinen mit jemandem vereinbarten Plan.')
+    expect(PAGE_NAME_DE[VISION_PATH]).toContain('Vision')
+    expect(TEXTE.VISION_DE.lead[0]).toContain('sollte')
+    expect(TEXTE.VISION_SCHWER_DE.anknuepfen.text).toContain('hat noch niemand zugesagt')
     expect(all).not.toMatch(/Schritt|Fahrplan|Etappe|Roadmap/)
     expect(all).not.toMatch(/fordern|muss endlich|verlangen wir/)
   })

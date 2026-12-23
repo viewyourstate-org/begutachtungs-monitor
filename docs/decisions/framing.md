@@ -126,9 +126,12 @@ and copy everywhere. What an entry holds, and the other areas:
   stand because a tool that has read all ten publishers knows what is
   missing, and saying so once and openly is more honest than letting it
   show through in gap sentences. Its edge:
-  **it is marked as the monitor's own**, in the page's first lines („Das ist
-  die Vision des Begutachtungs-Monitors. Sie zeigt ein Ziel, keinen mit
-  jemandem vereinbarten Plan."), with no date and no steps. **It asks the
+  **it reads as a goal, not as a plan someone agreed on**: the page is
+  called a vision, its first sentence says „sollte", and „Woran man
+  anknüpfen kann" says that nobody has agreed to it yet, with no date and no
+  steps. Two sentences under the title that said whose vision it is and that
+  it is no agreed plan went the same day (maintainer): the name says the
+  one, that section the other. **It asks the
   Bund as it asks the Länder**, with who decides and who already does it, so
   every gap stands beside an example. **It ranks nothing**: per gap how many
   of the ten, never per Land how many gaps; no Land is the bad example.

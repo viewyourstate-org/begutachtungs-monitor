@@ -34,9 +34,9 @@ table. What an entry holds, and the other areas: `docs/decisions.md`.
 - **It is found from the homepage** (`lists.md`, „The homepage is search
   first") and stands in the list of `/daten` where „Datenlage der Quellen"
   stood. It is called „Vision", not „Fahrplan" or „Zielbild": it names no
-  steps and no date, because nobody agreed on any, and the page says so in
-  its first lines. The framing exception it needs, and its edge:
-  `framing.md`, „One page states a goal".
+  steps and no date, because nobody agreed on any, and the page says so
+  under „Woran man anknüpfen kann". The framing exception it needs, and its
+  edge: `framing.md`, „One page states a goal".
 - **„Handlungsfähig bleibt, wer sich koordinieren kann" is the page's large
   line** (maintainer, 23.12.2026), under the page's name and in one h1 with
   it. The name stays, small: the doors and the window's title use it, and

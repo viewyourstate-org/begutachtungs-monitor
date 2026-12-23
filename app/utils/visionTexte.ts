@@ -5,9 +5,9 @@
  * `visionBestand.ts`.
  *
  * A GOAL IN THE MONITOR'S OWN VOICE, on this page alone
- * (`docs/decisions/framing.md`, „One page states a goal"), and marked as
- * such at the top: a vision, no plan agreed with anyone. No date, no steps,
- * no Land named as the bad example.
+ * (`docs/decisions/framing.md`, „One page states a goal"): a vision by its
+ * name, and „Woran man anknüpfen kann" says that nobody has agreed to it. No
+ * date, no steps, no Land named as the bad example.
  *
  * WORDS: a point on a law's way is a „Station", never a „Schritt", which
  * would read as a plan's step; „Datenstruktur", never „Form" or „Schema";
@@ -37,11 +37,9 @@ export const VISION_DE = {
   spruch: ['Handlungsfähig bleibt,', 'wer sich koordinieren kann'],
   description: 'Wie ein Gesetz in Österreich entsteht, warum man seinen Weg so schwer verfolgen kann und was Bund und Länder dafür veröffentlichen müssten: die Vision des Begutachtungs-Monitors, mit einem Gesetz aus Salzburg als Beispiel.',
   lead: [
-    'Vom ersten Entwurf bis zum Gesetzblatt sollte jede und jeder nachsehen können, was mit einem Gesetz geschieht, wo man mitreden kann und was aus den Stellungnahmen wurde. Beim Bund und in jedem Land. Heute gelingt das nur mit viel Mühe.',
+    'Vom ersten Entwurf bis zum Gesetzblatt sollte jede und jeder nachsehen können, was mit einem Gesetz geschieht, wo man mitreden kann und was aus den Stellungnahmen wurde. Beim Bund und in jedem Land. So wüssten auch die zehn Gesetzgeber voneinander und könnten sich abstimmen. Heute gelingt das nur mit viel Mühe.',
     'Diese Seite zeigt, wie ein Gesetz entsteht, warum man seinen Weg so schwer verfolgen kann und was es dafür bräuchte. Am Ende steht ein Gesetz aus Salzburg, Station für Station, und wer dort was ändern kann.',
   ],
-  /** Whose goal it is, said before anything of it. */
-  wessen: 'Das ist die Vision des Begutachtungs-Monitors. Sie zeigt ein Ziel, keinen mit jemandem vereinbarten Plan.',
   abschnitte: 'Abschnitte dieser Seite',
 } as const
 
