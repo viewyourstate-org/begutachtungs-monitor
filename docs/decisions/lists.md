@@ -1345,6 +1345,16 @@ filters and spans, the homepage and the site search. What an entry holds, and th
   `/api/drafts?thema=` filters the same way for every other caller. The
   menu is taken over the whole period before any filter, as the
   Ministerium's. One predicate everywhere, several topics included.
+- **The page filters „Setzt EU-Recht um" itself too** (23.12.2026;
+  `implementsEuLaw`, the predicate of `?eu=`): asked with the filter, the
+  Bund's endpoints dropped the drafts nobody could read with those that
+  are no EU matter, and the list could not say so. It now names how many
+  of the drafts the other controls leave are not known, Bund and Länder in
+  one sentence (`euUnread`, `euUnreadDe`; what counts as read:
+  `docs/decisions/eu.md`, D1), and the filter costs no request. The
+  filtered feed's rows come the same way. `eu` and `thema` start the list
+  at its first 50 rows again, as every filter does (`usePagedList`); the
+  topic had not since the page filters it.
 - **The homepage filtered its open list in place, and its count was the
   list's** (03.12.2026 to 10.12.2026, when the box left the homepage; an old
   `/?thema=` link lands on the list with its topics). The Bund's open list carries the button „Themen"

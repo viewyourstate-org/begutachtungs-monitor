@@ -348,14 +348,13 @@ describe('draftApiQuery', () => {
       station: undefined,
       gp: undefined,
       ministry: undefined,
-      eu: undefined,
     })
   })
 
   it('joins the stations and passes the rest through', () => {
     expect(
-      draftApiQuery({ status: 'open', stations: ['rv', 'bgbl'], gp: 'XXVIII', ministry: 'BMF', eu: 'umsetzung' }),
-    ).toEqual({ status: 'open', station: 'rv,bgbl', gp: 'XXVIII', ministry: 'BMF', eu: 'umsetzung' })
+      draftApiQuery({ status: 'open', stations: ['rv', 'bgbl'], gp: 'XXVIII', ministry: 'BMF' }),
+    ).toEqual({ status: 'open', station: 'rv,bgbl', gp: 'XXVIII', ministry: 'BMF' })
   })
 
   /* The page searches the halves itself since 12.11.2026 (`searchBundHalves`):
@@ -363,6 +362,13 @@ describe('draftApiQuery', () => {
   it('never carries the search term', () => {
     const searching: DraftFilterValues = { ...empty, q: 'klima' }
     expect(draftApiQuery(searching)).not.toHaveProperty('q')
+  })
+
+  /* Since 23.12.2026: the page counts the drafts nobody can place under
+   * „Setzt EU-Recht um", so it needs the rows the endpoint would drop. */
+  it('never carries „Setzt EU-Recht um"', () => {
+    const implementing: DraftFilterValues = { ...empty, eu: 'umsetzung' }
+    expect(draftApiQuery(implementing)).not.toHaveProperty('eu')
   })
 })
 

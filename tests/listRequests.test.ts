@@ -104,10 +104,12 @@ describe('listRequestsOf — the Bund', () => {
     expect(r.drafts.query.gp).toBe('XXVIII')
   })
 
-  it('passes status, station and EU to both draft halves', () => {
-    const r = listRequestsOf(filtersOf({ status: 'open', station: 'begutachtung', eu: 'umsetzung' }), BUND)
-    expect(r.drafts.query).toMatchObject({ status: 'open', station: 'begutachtung', eu: 'umsetzung' })
-    expect(r.ris.query).toMatchObject({ status: 'open', station: 'begutachtung', eu: 'umsetzung' })
+  it('passes status and station to both draft halves, and asks the same under „Setzt EU-Recht um"', () => {
+    const r = listRequestsOf(filtersOf({ status: 'open', station: 'begutachtung' }), BUND)
+    expect(r.drafts.query).toMatchObject({ status: 'open', station: 'begutachtung' })
+    expect(r.ris.query).toMatchObject({ status: 'open', station: 'begutachtung' })
+    const eu = listRequestsOf(filtersOf({ status: 'open', station: 'begutachtung', eu: 'umsetzung' }), BUND)
+    expect([eu.drafts.query, eu.ris.query]).toEqual([r.drafts.query, r.ris.query])
   })
 })
 

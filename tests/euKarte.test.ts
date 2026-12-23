@@ -5,6 +5,7 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import type { BgblOutcome, DraftChain, DraftSummary, EuActView, EuMarker, EuRechtResponse, LandConsultation } from '../shared/types'
 import { EU_BASE_PATH, euActCelex, euActPath, euPath } from '../shared/utils/eu'
 import { gpOfDay } from '../shared/utils/gp'
+import { VORBLATT_SILENT_DE } from '../server/utils/eu/vorblatt'
 import { OPEN_DRAFT_MAX_AGE_MS, fingerprintOf, isFresh } from '../server/utils/cache/factStore'
 import {
   STORE_VERSION,
@@ -277,6 +278,7 @@ describe('assembling the map', () => {
     [meKey('XXVIII', 81)]: fact('umsetzung', [act('32024L1069', { isNew: false })]),
     [meKey('XXVIII', 90)]: fact(null),
     [meKey('XXVIII', 91)]: fact(null, [], false),
+    [meKey('XXVIII', 92)]: { ...fact(null, [], false), unavailableReason: VORBLATT_SILENT_DE },
     [risKey('BEGUT_R1')]: fact('flankierend-vo', [act('32022R2554', { kind: 'verordnung', label: 'Verordnung (EU) 2022/2554', transposition: null })]),
     [landKey('ooe', '2026-16120')]: fact('umsetzung', [act('32024L1069', { isNew: null, adopted: null })]),
     [landKey('sbg', '35442')]: fact('ueber-umsetzung', [L1069]),
@@ -284,7 +286,7 @@ describe('assembling the map', () => {
     // A stored fact whose draft is no longer listed: not in the map.
     [meKey('XXVIII', 999)]: fact('umsetzung', [L1069]),
   }, { incomplete: ['stmk'] })
-  const me = [147, 81, 90, 91, 100].map((inr) => meDraft({ inr, arrivedAt: `2026-0${(inr % 9) + 1}-01`, deadline: '2026-10-01' }))
+  const me = [147, 81, 90, 91, 92, 100].map((inr) => meDraft({ inr, arrivedAt: `2026-0${(inr % 9) + 1}-01`, deadline: '2026-10-01' }))
   const map = assembleEuMap(inputs({
     store,
     me,
@@ -303,11 +305,16 @@ describe('assembling the map', () => {
     expect(map.drafts.map((d) => d.key).sort()).toEqual([
       'land:ktn-1-2026-1', 'land:ooe-2026-16120', 'land:sbg-35442', 'me:XXVIII-147', 'me:XXVIII-81', 'ris:BEGUT_R1',
     ])
-    // Read, nothing: null. Not read at all (listed, no stored fact): no entry.
-    expect(markersOf(map).get(meKey('XXVIII', 90))).toBeNull()
-    expect(markersOf(map).get(meKey('XXVIII', 91))).toBeNull()
-    expect(markersOf(map).has(meKey('XXVIII', 100))).toBe(false)
     expect(markersOf(map).get(landKey('sbg', '35442'))).toBe('ueber-umsetzung')
+  })
+
+  it('tells a draft that was read and says nothing from one nobody could read', () => {
+    // Read, no EU matter; and a Vorblatt that was read and does not say it: null.
+    expect(markersOf(map).get(meKey('XXVIII', 90))).toBeNull()
+    expect(markersOf(map).get(meKey('XXVIII', 92))).toBeNull()
+    // Asked, and no document could be read; and listed without a stored fact: no entry.
+    expect(markersOf(map).has(meKey('XXVIII', 91))).toBe(false)
+    expect(markersOf(map).has(meKey('XXVIII', 100))).toBe(false)
   })
 
   it('joins the lists for path, citation, kind, dates and stand', () => {

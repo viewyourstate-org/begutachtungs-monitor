@@ -55,6 +55,9 @@ const AFTER_EU = /(?:\b[IVX]+\.\s*|\b\d+\.\s*)?Auswirkungen\s+auf\s+die\s+versch
 /** The WFA tool's page footer and header lines, dropped before the lines are joined — here and in `wfa/wirkungsdimensionen.ts`. */
 export const PAGE_NOISE = /^\s*(?:\d+\s+von\s+\d+|Seite\s+\d+(?:\s+von\s+\d+)?|www\.ris\.bka\.gv\.at.*)\s*$/i
 
+/** Why a Bund draft has no EU fact although its Vorblatt was read: the Vorblatt does not say. An answer, as a Land's silent Erläuterungen are (`factWasRead`). */
+export const VORBLATT_SILENT_DE = 'Das Vorblatt dieses Entwurfs nennt sein Verhältnis zum Unionsrecht nicht.'
+
 export type VorblattClass =
   /** „Das Vorhaben dient der Umsetzung einer EU-Richtlinie" */
   | 'umsetzung'

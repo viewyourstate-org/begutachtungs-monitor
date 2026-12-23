@@ -24,6 +24,7 @@ import type {
   EuListRow,
   EuMarker,
   EuPublisher,
+  EuRechtResponse,
   EuRelatedAct,
   EuStand,
   LandCode,
@@ -37,6 +38,7 @@ import { draftFristStart } from '../../../shared/utils/fristStart'
 import { withinBudget } from '../http/budget'
 import { LAND_CODES, landDraftPath } from '../../../shared/utils/laender'
 import { landKey, meKey, risKey, type EuStoreFile } from './euMapStore'
+import { VORBLATT_SILENT_DE } from './vorblatt'
 
 /** One act as one draft names it — the D4 verdict and the base flag are the draft's own. */
 export interface EuMapAct {
@@ -59,10 +61,11 @@ export interface EuMap {
   /** Every act a draft of the map names, by CELEX. */
   acts: Record<string, EuActHead>
   /**
-   * Every key the store holds a fact for — with or without a marker. The
-   * lists tell by it „read, no EU matter" (`eu: null`) from „not read"
-   * (no `eu` at all): a draft whose fact failed or came back partial is
-   * not in here, and must not pass as one that was read.
+   * Every key whose stored fact rests on a document read (`factWasRead`) —
+   * with or without a marker. The lists tell by it „read, no EU matter"
+   * (`eu: null`) from „not read" (no `eu` at all): a draft whose fact
+   * failed, came back partial or found nothing to read is not in here, and
+   * must not pass as one that was read.
    */
   read: string[]
   /**
@@ -136,9 +139,21 @@ export function standOfLand(stage: LandStage | null | 'unknown' | undefined, tod
 }
 
 /**
+ * Whether a stored fact answers for its draft: a document was read that
+ * would say it if the draft carried out EU law. Until 23.12.2026 every
+ * stored fact counted, „no document to read" among them, so a draft nobody
+ * could read stood in the lists as one that is no EU matter: 35 of 814 in
+ * the store of 23.11.2026. A Vorblatt that was read and does not say it is
+ * an answer, as a Land's silent Erläuterungen are.
+ */
+export function factWasRead(fact: Pick<EuRechtResponse, 'available' | 'unavailableReason'>): boolean {
+  return fact.available || fact.unavailableReason === VORBLATT_SILENT_DE
+}
+
+/**
  * The map: every listed draft whose stored fact is available and carries a
- * marker. A draft without a stored fact is simply absent; the lists still
- * say „read, nothing" for it (`markerOf`).
+ * marker. A draft without one is simply absent; whether it was read says
+ * `read`.
  */
 export function assembleEuMap(inputs: EuMapInputs): EuMap {
   const { store, today } = inputs
@@ -218,7 +233,7 @@ export function assembleEuMap(inputs: EuMapInputs): EuMap {
     builtAt: store.builtAt ?? today,
     drafts,
     acts,
-    read: Object.keys(store.entries),
+    read: Object.entries(store.entries).filter(([, e]) => factWasRead(e.fact)).map(([key]) => key),
     incomplete: (['bund', ...LAND_CODES] as EuPublisher[]).filter((p) => incomplete.has(p)),
   }
 }
@@ -241,8 +256,9 @@ export function landNumberOf(id: string): string {
 /**
  * The lists' `eu` per key: the marker of every draft in the map, `null` for
  * every other draft whose fact was read (no EU matter, or nothing said),
- * and no entry at all for a draft the build did not read — the lists then
- * leave `eu` off that row rather than claim a reading nobody made.
+ * and no entry at all for a draft the build did not read, or found nothing
+ * to read of — the lists then leave `eu` off that row rather than claim a
+ * reading nobody made, and count it under „Setzt EU-Recht um".
  */
 export function markersOf(map: EuMap): Map<string, EuMarker | null> {
   const out = new Map<string, EuMarker | null>(map.read.map((key) => [key, null]))

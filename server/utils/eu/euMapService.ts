@@ -16,8 +16,9 @@
  * A FAILURE IS NOT AN ANSWER. A draft whose fact threw, or came
  * back incomplete (`Gathered.complete`), is not stored; its publisher is
  * named `incomplete` on every page the map feeds, until a build reads it.
- * An `available: false` fact IS an answer — no Vorblatt, no EU matter — and
- * is stored like any other.
+ * An `available: false` fact (no Vorblatt to read) is stored like any
+ * other, for asking again would find the same; the map does not call its
+ * draft read (`factWasRead`).
  *
  * MEMORY STAYS FLAT: the builder holds keys, counters and the store's
  * small facts. PDFs and page texts live inside the services, which read

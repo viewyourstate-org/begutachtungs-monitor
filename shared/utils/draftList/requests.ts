@@ -28,7 +28,7 @@ import { type ArtView, coherentView, isLawNorm, type RouteFilter } from './view'
 /** The filter values the requests depend on, as the page holds them. */
 export type ListRequestFilters = Pick<
   DraftFilterValues,
-  'status' | 'stations' | 'gp' | 'landtag' | 'von' | 'bis' | 'ministry' | 'eu' | 'norm' | 'begutachtung' | 'weg' | 'thema'
+  'status' | 'stations' | 'gp' | 'landtag' | 'von' | 'bis' | 'ministry' | 'norm' | 'begutachtung' | 'weg' | 'thema'
 > & {
   /**
    * The kinds of `weg` the address ticked only through a value
@@ -191,7 +191,7 @@ export function listRequestsOf(filters: ListRequestFilters, sources: ListSources
   const f = coherentFilters(filters, Boolean(answers.withoutDraftApplies))
   const spans = listSpanOf(f, sources)
   const { span, laenderSpan } = spans
-  const apiQuery = draftApiQuery({ status: f.status, stations: f.stations, gp: span.gp, ministry: f.ministry, eu: f.eu })
+  const apiQuery = draftApiQuery({ status: f.status, stations: f.stations, gp: span.gp, ministry: f.ministry })
 
   const chosenView = coherentView({ norm: f.norm, begutachtung: f.begutachtung, weg: f.weg })
   const applyingLaender = laender.filter((land) => !landUnavailableOf(land, { bund, ministry: f.ministry, thema: f.thema, stations: f.stations }))

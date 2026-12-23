@@ -59,8 +59,9 @@ export interface DraftSummary {
    * What the draft's EU fact says, for the list's token and its filter: the
    * marker where the Vorblatt
    * gives one, null where the draft was read and is no EU matter or says
-   * nothing. ABSENT means the map was not consulted — never „kein
-   * EU-Bezug"; the response says so (`euAvailable`).
+   * nothing. ABSENT means the map was not consulted (the response says so,
+   * `euAvailable`) or holds no reading of this draft (`EuMap.read`) —
+   * never „kein EU-Bezug".
    */
   eu?: EuMarker | null
   /**

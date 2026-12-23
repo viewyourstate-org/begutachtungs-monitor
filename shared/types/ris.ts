@@ -158,7 +158,7 @@ export interface RisConsultation {
    * `state: 'keine'` and stands inside the object.
    */
   outcome: BgblOutcome | null
-  /** The EU fact's marker, as on `DraftSummary.eu`; absent where the map was not consulted. */
+  /** The EU fact's marker, as on `DraftSummary.eu`; absent where the map was not consulted or holds no reading of the draft. */
   eu?: EuMarker | null
 }
 

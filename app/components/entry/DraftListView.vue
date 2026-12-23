@@ -619,7 +619,7 @@ const {
   shown: shownEntries,
   more: showMore,
   all: showAll,
-} = usePagedList(entries, LIST_PAGE_SIZE, [query, laenderSpan, qDebounced, norm, begutachtung, weg, eingebracht, nachher, sort, reversed])
+} = usePagedList(entries, LIST_PAGE_SIZE, [query, laenderSpan, qDebounced, norm, begutachtung, weg, eu, thema, eingebracht, nachher, sort, reversed])
 
 /**
  * A late half's rows sort in (12.11.2026) — once per page load, between

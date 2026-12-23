@@ -180,14 +180,13 @@ export function useDraftFilters(sources: {
    * they decide which halves the page asks at all, and the page watches
    * them for that. And `qDebounced` since 12.11.2026, for `sort`'s reason: the
    * page searches the halves itself (`searchBundHalves`), so a term is no
-   * request. */
+   * request; `eu` since 23.12.2026 (`draftApiQuery`). */
   const query = computed(() =>
     draftApiQuery({
       status: statusFilter.value,
       stations: stations.value,
       gp: span.value.gp,
       ministry: ministry.value,
-      eu: eu.value,
     }),
   )
 

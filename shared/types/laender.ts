@@ -119,7 +119,7 @@ export interface LandConsultation {
   lgblSearch?: 'nicht-gefunden' | 'vor-ris' | 'nicht-abrufbar' | 'widerlegt'
   /** With `lgblSearch: 'widerlegt'`: what the search had found, „LGBl. Nr. 30/2026". */
   lgblRefuted?: string
-  /** The EU fact's marker, as on `DraftSummary.eu`; absent where the map was not consulted. */
+  /** The EU fact's marker, as on `DraftSummary.eu`; absent where the map was not consulted or holds no reading of the draft. */
   eu?: EuMarker | null
 }
 

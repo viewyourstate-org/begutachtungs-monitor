@@ -28,7 +28,7 @@
  */
 import type { EuActView, EuRechtResponse, ExplanationsResponse, TraceLink } from '#shared/types'
 import { parseEuActCitations, baseActsOf, uniqueActs, type EuAct } from './actCitations'
-import { classifyVorblatt, hasTextLayer, isVorblattDocument, linesOfPages, type VorblattClass } from './vorblatt'
+import { classifyVorblatt, hasTextLayer, isVorblattDocument, linesOfPages, VORBLATT_SILENT_DE, type VorblattClass } from './vorblatt'
 import { isHintParagraph, readBundLaw, readExplanationsEuSignal, readingOfWindows, type LawWindow } from './umsetzungshinweis'
 import { deadlineOf } from './cellar'
 import { transpositionOf } from './cellarService'
@@ -370,7 +370,7 @@ async function assemble(docs: DraftDocuments): Promise<Gathered<EuRechtResponse>
     }
     if (!explanations) {
       return { value: empty(readable.length
-        ? 'Das Vorblatt dieses Entwurfs nennt sein Verhältnis zum Unionsrecht nicht.'
+        ? VORBLATT_SILENT_DE
         : 'Zu diesem Entwurf ist kein lesbares Vorblatt veröffentlicht.', start), complete }
     }
   }
