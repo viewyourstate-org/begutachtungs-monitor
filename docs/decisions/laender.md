@@ -106,10 +106,10 @@ What an entry holds, and the other areas: `docs/decisions.md`.
   `/laender` says the failure (`laenderOpenBoxWithoutRows`). „Nicht im
   Monitor": carrying a Tirol draft under its number is our rule for every
   such entry, and „Nicht veröffentlicht" would claim a number that may
-  well stand in the Landtagsevidenz. Only an entry with no link at all is named so: a
-  link that leads elsewhere, a Landtag link without a number, or a link
-  whose address the reader cannot read (`linksIn`) still fails, as a new
-  markup, not a late number. A Landtag link outside the entries is no sign
+  well stand in the Landtagsevidenz. Only an entry with no link at all, in
+  it or around it (`hasNoLink`), is named so: a link that leads elsewhere,
+  a Landtag link without a number, or a link whose address the reader
+  cannot read still fails, as a new markup, not a late number. A Landtag link outside the entries is no sign
   of one: the list of 23.10.2026 holds one under „aktuelle Fassung". A
   list whose entries all lack their link reads too: Tirol's list held one entry on 17 of 23 days
   in December 2026, and failing a list with no numbered entry would take

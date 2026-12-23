@@ -24,17 +24,18 @@ The code names the EU rules D1 to D7; this is where they are defined
 
 - **D1. The EU fact appears only as a positive finding** (transposes,
   accompanies, goes beyond). A statement on every draft would be noise.
-  **What was not read is said once, where it is asked for** (23.12.2026):
-  a draft no document says it of (no legible Vorblatt, Erläuterungen that
-  are a scan, Tirol's Landtagsevidenz, a draft newer than the last build)
-  carries no `eu` at all, and the list says of how many under „Setzt
-  EU-Recht um" (`euUnreadDe`), not at each row. Read is a draft whose
-  stored fact rests on a document (`factWasRead`); a Vorblatt that was read
-  and does not say it counts as read, like a Land's silent Erläuterungen.
-  Until then every stored fact counted as read, the one that found nothing
-  to read included: in the store of 23.11.2026, 35 of 814 drafts (19 of
-  the Bund, 16 of the Länder) passed for no EU matter, and under the
-  filter they were missing without a word.
+  **What is not known is said once, where it is asked for** (23.12.2026):
+  a draft no document read says it of (no legible Vorblatt, or one without
+  the words on EU law its form asks for; Erläuterungen that are a scan;
+  Tirol's Landtagsevidenz; a draft newer than the last build) carries no
+  `eu` at all, and the list says of how many under „Setzt EU-Recht um"
+  (`euUnknownDe`), not at each row. Known is what the stored fact itself
+  calls `available`; a Land's Erläuterungen that were read and say nothing
+  of the EU are, for they are no form with a line left out. Until then
+  every stored fact counted as known: in the store of 23.11.2026, 42 of
+  814 drafts (26 of the Bund, 16 of the Länder) passed for no EU matter,
+  and under the filter they were missing without a word. A draft carried
+  over from the period before has its mark from that period's map.
 - **D2. With contradicting Vorblätter** it appears only where all agree or
   the law text names the act.
 - **D3. Deadlines only for directives.** Of several dates the latest is the

@@ -694,11 +694,12 @@ export function euUnavailableParts(side: 'alle' | 'bund' | 'laender'): ListGapPa
 
 /**
  * Under „Setzt EU-Recht um": the drafts the other filters leave but the
- * monitor cannot place, as no document that says it was read. One reason
- * for all of them, true of each: none could be read (a scan, no Vorblatt,
- * Tirol's Landtagsevidenz), or none has been yet (a draft of today).
+ * monitor does not know it of. One reason for all of them, true of each: no
+ * document it read says it, as the Vorblatt does not, none could be read (a
+ * scan, no Vorblatt, Tirol's Landtagsevidenz), or none has been yet (a
+ * draft of today).
  */
-export function euUnreadDe(n: number): string {
+export function euUnknownDe(n: number): string {
   const one = n === 1
   return `bei ${countLabelDe(n, 'Entwurf', 'Entwürfen')}, ob ${one ? 'er EU-Recht umsetzt' : 'sie EU-Recht umsetzen'}. Der Monitor hat kein Dokument gelesen, das es sagt; ${one ? 'er steht' : 'sie stehen'} deshalb nicht in der Liste.`
 }

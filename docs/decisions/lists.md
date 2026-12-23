@@ -1347,14 +1347,17 @@ filters and spans, the homepage and the site search. What an entry holds, and th
   Ministerium's. One predicate everywhere, several topics included.
 - **The page filters „Setzt EU-Recht um" itself too** (23.12.2026;
   `implementsEuLaw`, the predicate of `?eu=`): asked with the filter, the
-  Bund's endpoints dropped the drafts nobody could read with those that
-  are no EU matter, and the list could not say so. It now names how many
-  of the drafts the other controls leave are not known, Bund and Länder in
-  one sentence (`euUnread`, `euUnreadDe`; what counts as read:
-  `docs/decisions/eu.md`, D1), and the filter costs no request. The
-  filtered feed's rows come the same way. `eu` and `thema` start the list
-  at its first 50 rows again, as every filter does (`usePagedList`); the
-  topic had not since the page filters it.
+  Bund's endpoints dropped the drafts it is not known of with those that
+  are no EU matter, and the list could not say so. It now says of how many
+  of the drafts the other controls leave it is not known, Bund and Länder
+  in one sentence (`euUnknown`, `euUnknownDe`; what counts as known:
+  `docs/decisions/eu.md`, D1), once every half the view shows is there, so
+  the number does not grow under the reader. Ticking the filter costs no
+  request; an address opened with it carries the whole period's rows, as
+  the list without it does (about 250 KB more JSON before compression,
+  GP XXVIII). The filtered feed's rows come the same way. Every filter
+  starts the list at its first 50 rows again (`usePagedList` on the
+  filters' `values`); the topic had not since the page filters it.
 - **The homepage filtered its open list in place, and its count was the
   list's** (03.12.2026 to 10.12.2026, when the box left the homepage; an old
   `/?thema=` link lands on the list with its topics). The Bund's open list carries the button „Themen"

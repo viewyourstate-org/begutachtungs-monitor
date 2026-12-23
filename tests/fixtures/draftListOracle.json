@@ -1732,12 +1732,12 @@
   "said": {
    "gaps": [
     {
-     "id": "euUnread",
+     "id": "euUnknown",
      "kind": "outOfScope",
-     "text": "Nicht im Monitor: bei 3 Entwürfen, ob sie EU-Recht umsetzen. Der Monitor hat kein Dokument gelesen, das es sagt; sie stehen deshalb nicht in der Liste.",
+     "text": "Nicht im Monitor: bei 2 Entwürfen, ob sie EU-Recht umsetzen. Der Monitor hat kein Dokument gelesen, das es sagt; sie stehen deshalb nicht in der Liste.",
      "parts": [
       {
-       "text": "bei 3 Entwürfen, ob sie EU-Recht umsetzen. Der Monitor hat kein Dokument gelesen, das es sagt; sie stehen deshalb nicht in der Liste."
+       "text": "bei 2 Entwürfen, ob sie EU-Recht umsetzen. Der Monitor hat kein Dokument gelesen, das es sagt; sie stehen deshalb nicht in der Liste."
       }
      ],
      "place": "notes"
@@ -23126,12 +23126,12 @@
   "said": {
    "gaps": [
     {
-     "id": "euUnread",
+     "id": "euUnknown",
      "kind": "outOfScope",
-     "text": "Nicht im Monitor: bei 3 Entwürfen, ob sie EU-Recht umsetzen. Der Monitor hat kein Dokument gelesen, das es sagt; sie stehen deshalb nicht in der Liste.",
+     "text": "Nicht im Monitor: bei 2 Entwürfen, ob sie EU-Recht umsetzen. Der Monitor hat kein Dokument gelesen, das es sagt; sie stehen deshalb nicht in der Liste.",
      "parts": [
       {
-       "text": "bei 3 Entwürfen, ob sie EU-Recht umsetzen. Der Monitor hat kein Dokument gelesen, das es sagt; sie stehen deshalb nicht in der Liste."
+       "text": "bei 2 Entwürfen, ob sie EU-Recht umsetzen. Der Monitor hat kein Dokument gelesen, das es sagt; sie stehen deshalb nicht in der Liste."
       }
      ],
      "place": "notes"

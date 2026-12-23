@@ -195,7 +195,7 @@ const countsStatements = computed(() => listCountsStatements(level.value))
  * `useDraftFilters`, with the pure half in `shared/utils/draftList/filters.ts`. */
 const pageRoute = useRoute()
 const filters = useDraftFilters({ bund, laender: chosenLaender })
-const { statusFilter, norm, gp, landtag, von, bis, customSpan, periodView, span, laenderSpan, ministry, thema, eingebracht, nachher, q, qDebounced, sort, reversed, stations, eu, begutachtung, weg, query, urlQueryWith, onNavigate } = filters
+const { statusFilter, norm, gp, landtag, von, bis, customSpan, periodView, span, laenderSpan, ministry, thema, eingebracht, nachher, q, qDebounced, sort, reversed, stations, eu, begutachtung, weg, urlQueryWith, onNavigate } = filters
 /* What a link to this list over other sources keeps (10.12.2026): every
  * filter but the span, which belongs to this list's calendar. */
 const carried = computed(() => urlQueryWith(SPAN_CLEARED))
@@ -206,8 +206,8 @@ const { choose: chooseColumn, selectValue: sortSelect } = useReversibleSort(sort
  * „Setzt EU-Recht um": the drafts
  * whose EU fact leads with those words. A chip beside „Stellungnahme
  * möglich", off by default, available under every station and Art — a
- * Verordnung implements directives too. The Bund's halves filter upstream
- * (`eu` in `query`), the Länder's rows here (`landItems`).
+ * Verordnung implements directives too. The rows are cut here, the Bund's
+ * and the Länder's (`listRowsOf`).
  */
 function toggleEu(): void {
   eu.value = eu.value ? '' : 'umsetzung'
@@ -607,8 +607,9 @@ const listState = computed<ListBoxStatus>(() => {
  * Cut under a search query too, since 12.11.2026. It stood uncut there,
  * the rule of the Stellungnahmen lists — whoever searches gets the whole
  * result — and so typing „S", „St", „Str" put hundreds of rows on the page
- * per settled step. A query is a new first page like any other filter
- * (`qDebounced`, beside `query`, which no longer carries it); the full-text block's „stehen schon in der Liste
+ * per settled step. Any filter starts a new first page (`values`, the
+ * search term settled among them; until 23.12.2026 a list of them kept by
+ * hand, which lacked the topic); the full-text block's „stehen schon in der Liste
  * oben" is checked against every matching row, not the cut, so it holds for
  * a row behind „Weitere" as well (`splitByListed`). Not in the URL, like the
  * panel's count: a link shares the filter, not how far somebody scrolled.
@@ -619,7 +620,7 @@ const {
   shown: shownEntries,
   more: showMore,
   all: showAll,
-} = usePagedList(entries, LIST_PAGE_SIZE, [query, laenderSpan, qDebounced, norm, begutachtung, weg, eu, thema, eingebracht, nachher, sort, reversed])
+} = usePagedList(entries, LIST_PAGE_SIZE, [filters.values, laenderSpan])
 
 /**
  * A late half's rows sort in (12.11.2026) — once per page load, between

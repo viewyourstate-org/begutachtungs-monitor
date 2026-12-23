@@ -224,12 +224,12 @@ describe('listNotesOf — „Setzt EU-Recht um" says of how many drafts it is no
   })
   afterAll(() => vi.useRealTimers())
 
-  /** Every row whose title holds one of `words`, as the endpoints send a draft nobody could read: without `eu`. */
-  function unreadBeing(...words: string[]) {
+  /** Every row whose title holds one of `words`, as the endpoints send a draft it is not known of: without `eu`. */
+  function unknownBeing(...words: string[]) {
     return (answers: ListRowsData) => {
       for (const half of [answers.drafts, answers.ris, answers.laender]) {
         if (half.state !== 'ok') continue
-        /* The fixture's draft carried over from the period before has no mark either: marked as read here, so a case counts only its own. */
+        /* Two of the fixture's drafts have no mark either: given one here, so a case counts only its own. */
         for (const item of half.value.items as { title: string; eu?: unknown }[]) {
           if (item.eu === undefined) item.eu = null
           if (words.some((w) => item.title.includes(w))) delete item.eu
@@ -237,39 +237,49 @@ describe('listNotesOf — „Setzt EU-Recht um" says of how many drafts it is no
       }
     }
   }
-  const saidOf = (r: ReturnType<typeof feedRows>) => r.notes.gaps.find((g) => g.id === 'euUnread')?.text ?? null
+  const saidOf = (r: ReturnType<typeof feedRows>) => r.notes.gaps.find((g) => g.id === 'euUnknown')?.text ?? null
   const titlesOf = (r: ReturnType<typeof feedRows>) => JSON.stringify(r.result.rows)
 
-  it('counts a Bund draft and a RIS record nobody could read, and lists neither', () => {
-    const r = feedRows('bund', 'ok', { eu: 'umsetzung' }, unreadBeing('Klimaschutzgesetz', 'Gerichtsgebührenverordnung'))
+  it('counts a Bund draft and a RIS record it is not known of, and lists neither', () => {
+    const r = feedRows('bund', 'ok', { eu: 'umsetzung' }, unknownBeing('Klimaschutzgesetz', 'Gerichtsgebührenverordnung'))
     expect(saidOf(r)).toBe('Nicht im Monitor: bei 2 Entwürfen, ob sie EU-Recht umsetzen. Der Monitor hat kein Dokument gelesen, das es sagt; sie stehen deshalb nicht in der Liste.')
     expect(titlesOf(r)).not.toContain('Klimaschutzgesetz')
     expect(titlesOf(r)).toContain('Pflegefondsgesetz')
   })
 
   it('counts a Land\'s draft, in the singular for one', () => {
-    const r = feedRows('laender', 'ok', { eu: 'umsetzung' }, unreadBeing('Wiener Klimagesetz'))
+    const r = feedRows('laender', 'ok', { eu: 'umsetzung' }, unknownBeing('Wiener Klimagesetz'))
     expect(saidOf(r)).toBe('Nicht im Monitor: bei 1 Entwurf, ob er EU-Recht umsetzt. Der Monitor hat kein Dokument gelesen, das es sagt; er steht deshalb nicht in der Liste.')
     expect(titlesOf(r)).not.toContain('Wiener Klimagesetz')
   })
 
   it('says nothing of a draft that was read and is no EU matter', () => {
-    expect(saidOf(feedRows('bund', 'ok', { eu: 'umsetzung' }, unreadBeing()))).toBeNull()
-    expect(saidOf(feedRows('laender', 'ok', { eu: 'umsetzung' }, unreadBeing()))).toBeNull()
+    expect(saidOf(feedRows('bund', 'ok', { eu: 'umsetzung' }, unknownBeing()))).toBeNull()
+    expect(saidOf(feedRows('laender', 'ok', { eu: 'umsetzung' }, unknownBeing()))).toBeNull()
   })
 
   it('counts only what every other control leaves', () => {
-    const unread = unreadBeing('Klimaschutzgesetz', 'Gerichtsgebührenverordnung')
-    const said = (query: Record<string, string>) => saidOf(feedRows('bund', 'ok', { eu: 'umsetzung', ...query }, unread))
+    const unknown = unknownBeing('Klimaschutzgesetz', 'Gerichtsgebührenverordnung')
+    const said = (query: Record<string, string>) => saidOf(feedRows('bund', 'ok', { eu: 'umsetzung', ...query }, unknown))
     expect(said({ q: 'Klimaschutz' })).toContain('bei 1 Entwurf,')
     expect(said({ q: 'Pflegefonds' })).toBeNull()
     expect(said({ norm: 'verordnung' })).toContain('bei 1 Entwurf,')
     expect(said({ thema: 'Verkehr', norm: 'gesetz' })).toBeNull()
-    expect(saidOf(feedRows('laender', 'ok', { eu: 'umsetzung', q: 'Raumordnung' }, unreadBeing('Wiener Klimagesetz')))).toBeNull()
+    expect(saidOf(feedRows('laender', 'ok', { eu: 'umsetzung', q: 'Raumordnung' }, unknownBeing('Wiener Klimagesetz')))).toBeNull()
+  })
+
+  it('waits for a half that is on its way, so the number does not grow under the reader', () => {
+    const risLate = (answers: ListRowsData) => {
+      unknownBeing('Klimaschutzgesetz')(answers)
+      Object.assign(answers, { ris: { state: 'loading' } })
+    }
+    expect(saidOf(feedRows('bund', 'ok', { eu: 'umsetzung' }, risLate))).toBeNull()
+    // A half the view does not show is not waited for.
+    expect(saidOf(feedRows('bund', 'ok', { eu: 'umsetzung', thema: 'ohne', norm: 'gesetz' }, risLate))).toContain('bei 1 Entwurf,')
   })
 
   it('says nothing without the filter, and nothing where the map is missing and every row stands', () => {
-    expect(saidOf(feedRows('bund', 'ok', {}, unreadBeing('Klimaschutzgesetz')))).toBeNull()
+    expect(saidOf(feedRows('bund', 'ok', {}, unknownBeing('Klimaschutzgesetz')))).toBeNull()
     const degraded = feedRows('bund', 'degraded', { eu: 'umsetzung' })
     expect(saidOf(degraded)).toBeNull()
     expect(degraded.notes.gaps.map((g) => g.id)).toContain('euUnavailable')

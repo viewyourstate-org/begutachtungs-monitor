@@ -244,15 +244,15 @@ export function listRowsOf(filters: ListRowsFilters, sources: ListSources, data:
   /**
    * „Setzt EU-Recht um", per answer (23.12.2026: filtered HERE, by the
    * endpoints' predicate, `implementsEuLaw`): the rows that do, and apart
-   * the rows nobody can say it of — no document that says it was read, or
-   * none yet (`EuMap.read`), so the row carries no mark. Those do not stand
+   * the rows it is not known of — no document read says it, or none was
+   * read yet (`EuMap.read`), so the row carries no mark. Those do not stand
    * in the list, but the note counts them under every other control
-   * (`euUnread`). Without the filter, or without the map (`mapRead`: the
+   * (`euUnknown`). Without the filter, or without the map (`mapRead`: the
    * note says so), every row stands and none is counted.
    */
-  function underEu<T extends { eu?: EuMarker | null }>(items: readonly T[], mapRead: boolean): { standing: T[]; unread: T[] } {
-    if (!eu || !mapRead) return { standing: [...items], unread: [] }
-    return { standing: items.filter((i) => implementsEuLaw(i.eu)), unread: items.filter((i) => i.eu === undefined) }
+  function underEu<T extends { eu?: EuMarker | null }>(items: readonly T[], mapRead: boolean): { standing: T[]; unknown: T[] } {
+    if (!eu || !mapRead) return { standing: [...items], unknown: [] }
+    return { standing: items.filter((i) => implementsEuLaw(i.eu)), unknown: items.filter((i) => i.eu === undefined) }
   }
   const meUnderEu = underEu(meData?.items ?? [], meData?.euAvailable !== false)
   const risUnderEu = underEu(risData?.items ?? [], risData?.euAvailable !== false)
@@ -400,12 +400,14 @@ export function listRowsOf(filters: ListRowsFilters, sources: ListSources, data:
   }
   const landItems = landItemsAt(stations)
 
-  /* How many drafts would stand under every other control, but nobody can
-   * say whether they carry out EU law (`underEu`): the note's number. */
-  const euUnread = (() => {
-    if (!eu) return 0
-    const bundUnread = searchedOf(meUnderEu.unread, risUnderEu.unread)
-    return underTopic(meInView(bundUnread.me), !topicsMissing).length + risInView(bundUnread.ris).length + landUnderEuAt(stations).unread.length
+  /* Of how many drafts that would stand under every other control it is not
+   * known whether they carry out EU law (`underEu`): the note's number. None
+   * while a half the view shows is on its way: a number that grows a moment
+   * later was false in the moment it stood. */
+  const euUnknown = (() => {
+    if (!eu || pendingHalves.some((half) => halvesShown[half])) return 0
+    const bund = searchedOf(meUnderEu.unknown, risUnderEu.unknown)
+    return underTopic(meInView(bund.me), !topicsMissing).length + risInView(bund.ris).length + landUnderEuAt(stations).unknown.length
   })()
 
   /* The entries a Land's list names without the Landtag's number
@@ -943,7 +945,7 @@ export function listRowsOf(filters: ListRowsFilters, sources: ListSources, data:
     meOfView,
     risOfView,
     landItems,
-    euUnread,
+    euUnknown,
     landEntriesWithoutNumber,
     vorlagenInView,
     openVorlagenBeforeTopic,

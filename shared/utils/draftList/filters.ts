@@ -403,7 +403,7 @@ export function draftFiltersFromQuery(
  * 12.11.2026: the page searches the halves itself (`searchBundHalves`), so
  * a new term costs no request and the rows do not fade while it is typed.
  * And without „Setzt EU-Recht um" since 23.12.2026: the page needs the rows
- * nobody can answer it for, to count them (`listRowsOf`, `euUnread`).
+ * nobody can answer it for, to count them (`listRowsOf`, `euUnknown`).
  * The endpoints still take both for every other caller.
  */
 export function draftApiQuery(f: Omit<DraftQueryFilters, 'q' | 'eu'>): {

@@ -243,7 +243,7 @@ export function useDraftFilters(sources: {
     router.replace({ query: urlQueryWith({}) })
   }
   /* The refs, not `query`: the URL carries every filter the reader set
-   * (`current`), and `query` only the five the endpoints are asked with. */
+   * (`current`), and `query` only those the endpoints are asked with. */
   const rawQuery = computed(() =>
     JSON.stringify([statusFilter.value, stations.value, gp.value, landtag.value, von.value, bis.value, ministry.value, eu.value]))
   watch([rawQuery, qDebounced, norm, sort, reversed, begutachtung, weg, thema, eingebracht, nachher], writeUrl)

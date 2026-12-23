@@ -121,11 +121,10 @@ export async function draftsAnswer(rawQuery: Record<string, unknown>): Promise<D
     /* THE EU MAP, the same construction: enrichment
      * under the same brake, read from the store the prewarm built. With it,
      * every row of the period carries `eu` — its marker, or null for a draft
-     * read and no EU matter; a draft the build could not read carries none
+     * read and no EU matter; a draft it is not known of carries none
      * (`markersOf`). Without the map no row carries `eu` and `?eu=` filters
      * nothing; the response says so (`euAvailable`). A carried-over row of
-     * the period before is not in this map and gets no `eu`, as it gets no
-     * chain. */
+     * the period before has its mark from that period's map (below). */
     euMarkersForList(gp),
     /* THE „GENANNT" INDEX (`parliament/namedInRvIndex.ts`), the same
      * construction once more: which closed drafts without a Vorlage another
@@ -189,9 +188,12 @@ export async function draftsAnswer(rawQuery: Record<string, unknown>): Promise<D
     ? rows.map((item) => (item.gp === gp ? { ...item, chain: withMotionCommittee(withMotionClubs(namedChain(item, chains[item.inr], named), clubsOf), committeeOf) } : item))
     : rows
 
+  /* Each row's EU mark from its own period's map, like its topics: without
+   * it a carried-over row would count as one nobody knows it of. */
+  const carriedMarkers = markers && carried[0] ? await euMarkersForList(carried[0].gp) : null
   const items = markers
     ? withChains.map((item) => {
-        const eu = item.gp === gp ? markers.get(meKey(item.gp, item.inr)) : undefined
+        const eu = (item.gp === gp ? markers : carriedMarkers)?.get(meKey(item.gp, item.inr))
         return eu === undefined ? item : { ...item, eu }
       })
     : withChains
