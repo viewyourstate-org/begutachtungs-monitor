@@ -14,27 +14,29 @@ paths:
 
 `/vision` says why one data structure for the whole way of a law matters,
 `/vision/luecken` what the Bund and the nine Länder publish today,
-`/vision/aufgaben` who could change what. What the monitor itself
+`/vision/aenderungen` who could change what. What the monitor itself
 reads of the sources is kept inside the repository and shown nowhere as a
 table. What an entry holds, and the other areas: `docs/decisions.md`.
 
 ## The page
 
 - **Three parts, a question each** (24.12.2026): „Worum es geht" (`/vision`:
-  what it is about and why it pays), „Was noch fehlt" (`/vision/luecken`: the
-  seven questions, the overview, one law from Salzburg), „Wer was ändern
-  kann" (`/vision/aufgaben`: the tasks, the thirteen changes, worries, what
-  has been decided). On one page it was 17,800 px at a desktop and 29,800 on
-  a phone, for three readers who each need a part: a layperson the first, a
-  Land the second, whoever is to do something the third. The third is the
-  link one sends to a ministry, so it stands on its own: it links back for
-  the why and for the gaps instead of repeating them. One frame for all
-  three (`VisionRahmen`): the part's name in the h1 under „Vision für die
-  Gesetzgebung", the three parts as one row of cells, the way on at the end,
-  and only the sources that part rests on (`VISION_QUELLEN`). The row of
-  parts took the place of the list of sections at the top. The parts are
-  numbered nowhere: they are no steps. „Weiter" goes ahead only, since the
-  row leads back.
+  what it is about and why it pays), „Was noch fehlt" (`/vision/luecken`:
+  the seven questions, the overview, one law from Salzburg), „Wer was ändern
+  kann" (`/vision/aenderungen`: the RIS as the shared place, the thirteen
+  changes, worries, what has been decided). On one page it was 17,800 px at
+  a desktop and 29,800 on a phone, for three readers who each need a part: a
+  layperson the first, a Land the second, whoever is to do something the
+  third. The third is the link one sends to a ministry, so it stands on its
+  own: it links back for the why and for the gaps instead of repeating them.
+  One frame for all three (`VisionRahmen`): the part's name in the h1 under
+  „Vision für die Gesetzgebung", the three parts as one row of cells, the
+  way on at the end, and only the sources that part rests on
+  (`VISION_QUELLEN`). The row of parts took the place of the list of
+  sections at the top; it numbers the three, which says how much there is to
+  read. „Weiter" goes ahead only, since the row leads back. Every way on, to
+  the next part, to the places to take part and to us, is one door
+  (`VisionTuer`).
 - **`/vision` took the place of `/datenlage`** (maintainer, 23.12.2026). The
   old page answered two questions in one mark: what a source publishes and
   what the monitor reads of it. The second is work of ours not done yet, and
@@ -62,8 +64,8 @@ table. What an entry holds, and the other areas: `docs/decisions.md`.
   sentence says anyway and the homepage's door still does.
 - **The opening is the goal, the trouble, and the proof that it works**
   (maintainer, 23.12.2026): the finished laws of all ten stand in the RIS
-  because each Land decided so itself, and most changes of the example are
-  one institution's own decision.
+  because each Land decided so itself. How many changes one institution
+  decides alone stands on the third part, where they can be read.
 - **The Bund and the nine Länder first, the example last.** What holds for
   all ten stands in `visionTexte.ts` and `visionBestand.ts`; what belongs to
   one Land in `visionBeispiel.ts` and `visionAenderungen.ts`. A second Land
@@ -71,6 +73,11 @@ table. What an entry holds, and the other areas: `docs/decisions.md`.
   Not built for one: a chooser with a single entry promises what is not
   there. Salzburg is the example because its whole way could be read, not
   because it lacks most; the page says what it does well.
+- **A mark means one thing on all three parts** (24.12.2026; `VisionMark`):
+  ink is there, grey is there in part, dotted is missing, struck through is
+  closed to programs. A row of ten (`VisionZehn`) says how many of the ten,
+  in the same marks. Until then „Was am häufigsten fehlt" filled in what
+  was missing, a table above it what was there.
 - **No ranking, no sum** (`framing.md`). The overview's rows keep the order
   of `LAND_CODES`, the Bund first; „Was am häufigsten fehlt" counts per gap
   how many of the ten have it, never per Land how many gaps. Offered and not
@@ -96,19 +103,20 @@ table. What an entry holds, and the other areas: `docs/decisions.md`.
   the Frist. A page that is linked and answers with an error is a fault of
   the site, not a gap: Oberösterreich keeps its name with one such page in
   94, and the evidence says so. **A register closed to programs is neither a
-  gap nor a closed one:** its cell in the meter is struck through. Left empty, „8 von 10" read as two that have it, where one
-  was Tirol and nobody could look.
+  gap nor a closed one:** its mark is struck through. Left empty, „8 von 10"
+  read as two that have it, where one was Tirol and nobody could look.
 - **What is laborious is said for two sides, three findings each**
   (maintainer, 23.12.2026; `VisionWarum`): who lives with laws and who makes
   them, under the same two headings as „Eine gemeinsame Datenstruktur nützt
-  allen" (`VISION_WER_DE`), so trouble and gain answer each other. The page is meant to win over the ones who would
-  publish, and three findings from a reader's side alone did not say what it
-  costs them. A finding belongs to the side whose work it is: the 140
-  reports to the EU are an administration's, the 105 Vorlagen that say
-  nothing about the Begutachtung are a trouble of who wrote a Stellungnahme.
-  A figure stands in a part once. „10
-  von 24" names no Land, because the official list names none, and says
-  „auch Sache der Länder", since a ministry is responsible for each as well.
+  allen" (`VISION_WER_DE`), so trouble and gain answer each other. The page
+  is meant to win over the ones who would publish, and three findings from a
+  reader's side alone did not say what it costs them. A finding belongs to
+  the side whose work it is: the 140 reports to the EU are an
+  administration's, the 105 Vorlagen that say nothing about the Begutachtung
+  are a trouble of who wrote a Stellungnahme. A figure stands in a part
+  once. „10 von 24" names no Land, because the official list names none, and
+  says „auch Sache der Länder", since a ministry is responsible for each as
+  well.
 - **An answer is published, a proven gap, or closed to programs, and each has
   its evidence** (`docs/research/vision-bestandsaufnahme.md`, one row per
   answer; `tests/vision.test.ts` holds the page against it). One proven gap
@@ -183,11 +191,12 @@ table. What an entry holds, and the other areas: `docs/decisions.md`.
   small picture and links to the other. One page would put a goal into the
   header's „Wege", where everything else is a statement of fact.
 - **A change is a bar over the stations it takes effect on, and its line
-  opens it** (maintainer, 23.12.2026; `VisionStrecken`). A bar fills whole
-  columns, so one station and two stand in proportion; drawn from station
-  to station, a change at one of them was a dot. The thirteen cards below
-  the figure went: each named its change a second time, on a phone 5,950 px
-  of it. `?aenderung=7` opens one, and „Nr. 13" in a text links there.
+  opens it** (maintainer, 23.12.2026; `VisionStrecken`; what a line says:
+  below, „Who can do what"). A bar fills whole columns, so one station and
+  two stand in proportion; drawn from station to station, a change at one of
+  them was a dot. The thirteen cards below the figure went: each named its
+  change a second time, on a phone 5,950 px of it. `?aenderung=7` opens one,
+  and „Nr. 13" in a text links there.
 - **Text stands on the page's ground, a sheet holds rows or one figure.**
   Six sheets of running text one after the other hid the figures between
   them. A figure of its own has the site's form for one (`StatTiles`): serif,
@@ -196,36 +205,38 @@ table. What an entry holds, and the other areas: `docs/decisions.md`.
   once**, under „Alle Fragen" (`VisionStelleDetail`): Tirol's closed register
   said one sentence up to six times per station.
 
-## Who can do what (`/vision/aufgaben`)
+## Who can do what (`/vision/aenderungen`)
 
 - **Few forms, each used again** (maintainer, 23.12.2026: after the overview
   every section was „something new, a new structure I have to learn").
   Eleven kinds of figure, list and card became five: the pair of pictures,
   a table of who and what, the bars, lines that open, a time line. A new
   section here takes one of them or replaces one.
-- **The tasks are the page's answer, by who has the system in hand**
-  (`VISION_AUFGABEN`). Who runs a system puts a standard in place, who
-  writes fills in its fields: „a Ministerium makes ELI‑DL" is wrong, and a
-  reader from the RIS sees it at once. So the groups go by what each does on
-  the way (writes the draft, takes in Stellungnahmen, decides, runs the RIS,
-  agrees), one line per task with its standard, who does it already and the
-  change that says it in full. Who takes in Stellungnahmen is a group of its
-  own because the Landtag does it in some Länder and the Landesregierung in
-  others. Names under „Schon heute" come from the inventory (`geloest`)
-  wherever it holds the answer; what they do only in part is said with them.
-- **Every task points at a change and carries only standards that change
-  has** (`tests/vision.test.ts`), so the short table and the long one cannot
-  drift apart.
-- **„Gemeinsame Regel" stands where no standard exists** (24.12.2026): for
-  where one writes to, for a Stellungnahme's consent, for the answer to a
+- **One list says who does what, and it is the figure** (24.12.2026;
+  `VISION_INSTITUTIONEN`). A line holds the number, what to do as an action
+  („Das Ergebnis jeder Abstimmung eintragen"), who does it already, the bar
+  and the standard; opened, seven rows in a fixed order. For a day a table
+  of twelve tasks stood above it, by who runs which system: it said the same
+  thirteen things a second time in other words, and a reader had to match
+  the two. The groups are the institutions of Salzburg, each with who does
+  the same at the Bund, or a Ministerium does not find itself.
+- **Who does it already comes from the inventory** (`geloest`) wherever that
+  holds the answer; what they do only in part is said with them („in eigener
+  Datenstruktur"). „Noch niemand" stands where we found none.
+- **Who runs a system puts a standard in place, who writes fills in its
+  fields.** „A Ministerium makes ELI‑DL" is wrong, and a reader from the RIS
+  sees it at once; what each has to do stands in the opened line.
+- **„Neue Regel" stands where no standard exists** (24.12.2026): for where
+  one writes to, for a Stellungnahme's consent, for the answer to a
   suggestion. ELI‑DL has a frame and no field for any of the three, so its
-  name alone would promise what a reader would not find.
-- **How far a change reaches is counted strictly.** „One institution alone"
-  holds only if nobody else has to give anything: the field for the
-  Richtlinie's address on the Landtag's side (Nr. 7) needs the
-  Landesregierung, so it is an arrangement and the count is eight of
-  thirteen. „Hangs on no other change" is narrower still (Nr. 4, 6 and 9).
-  Both are computed (`visionZahl`, `VISION_UNABHAENGIG`).
+  name alone would promise what a reader would not find. The line under the
+  figure says who sets it (Nr. 13).
+- **How far a change reaches is counted by who decides.** „One institution
+  alone" holds only if nobody else has to give anything: the enacted text
+  (Nr. 7) is put together by the office that promulgates it, so publishing
+  it is an arrangement and the count is eight of thirteen. „Works at once"
+  is narrower still, the changes that hang on no other (Nr. 4, 6 and 9).
+  Both are computed (`visionZahlDe`, `VISION_UNABHAENGIG`).
 - **Ten worries, one line each** (`VISION_EINWAENDE_DE`): the answer is
   readable closed, and what it rests on opens. Losing control comes first,
   the Bund has a question of its own („Ist der Bund nicht schon am Ziel?"),
@@ -236,11 +247,13 @@ table. What an entry holds, and the other areas: `docs/decisions.md`.
 - **What else a Land's own Landtag writes about being late is left out**, as
   is any figure that needs a table to be read: the page wins nobody over by
   a quote against them.
-- **Replaced on 24.12.2026** (all in `git show 8d94922f:app/utils/visionTexte.ts` and `visionAenderungen.ts`):
-  who gives and who gets what, a list per institution; the table of places a
-  law stands in; „Was es schwer macht", four cards; the RIS as a section of
-  its own; the list of the example's gaps under its table, which the table
-  says itself; clearing out old law (the figures 5,000 and 2,450), another
+- **Replaced on 24.12.2026** (in `git show
+  8d94922f:app/utils/visionTexte.ts` and `visionAenderungen.ts`; the table
+  of tasks in `git show 58864ef3:app/utils/visionZiel.ts`): who gives and
+  who gets what, a list per institution; the table of places a law stands
+  in; „Was es schwer macht", four cards; the RIS as a section of its own;
+  the list of the example's gaps under its table, which the table says
+  itself; clearing out old law (the figures 5,000 and 2,450), another
   subject; the six-week Regelfrist of 2013, a rule on time and not on data.
 
 ## What the monitor does not read is ours to close

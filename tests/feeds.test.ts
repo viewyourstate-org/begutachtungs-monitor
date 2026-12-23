@@ -149,7 +149,7 @@ describe('buildSitemap', () => {
     const xml = buildSitemap(SITE, [draft()])
     expect(xml).toContain(`<loc>${SITE}</loc>`)
     expect(xml).toContain(`<loc>${SITE}/wege</loc>`)
-    for (const part of ['/vision', '/vision/luecken', '/vision/aufgaben']) expect(xml).toContain(`<loc>${SITE}${part}</loc>`)
+    for (const part of ['/vision', '/vision/luecken', '/vision/aenderungen']) expect(xml).toContain(`<loc>${SITE}${part}</loc>`)
     expect(xml).toContain(`<loc>${SITE}/genauigkeit</loc>`)
     expect(xml).toContain(`<loc>${SITE}/zahlen</loc>`)
     expect(xml).toContain(`<loc>${SITE}/rechtslage</loc>`)

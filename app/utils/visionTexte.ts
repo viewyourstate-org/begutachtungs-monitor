@@ -1,5 +1,5 @@
 /**
- * The words of the vision (`/vision`, `/vision/luecken`, `/vision/aufgaben`)
+ * The words of the vision (`/vision`, `/vision/luecken`, `/vision/aenderungen`)
  * that hold for all ten who make laws, the Bund and the nine Länder, up to
  * the overview of all ten; the names of its three parts, and what stands at
  * their ends (23.12.2026). Whom it helps and who does what stands in
@@ -25,8 +25,8 @@
 import type { LawDiffSegment } from '#shared/types'
 import { BEDINGUNGEN, periodDe } from '#shared/utils/bedingungen'
 import { VISION_PART_NAME_DE } from '#shared/utils/daten'
-import { VISION_GAPS_PATH, VISION_PATH, VISION_TASKS_PATH } from '#shared/utils/visionAddress'
-import { VISION_ANTWORT_STUFEN, visionZahlDe } from './visionAenderungen'
+import { VISION_GAPS_PATH, VISION_PATH, VISION_CHANGES_PATH } from '#shared/utils/visionAddress'
+import { grossDe, VISION_ANTWORT_STUFEN, visionZahlDe } from './visionAenderungen'
 import type { VisionFrage } from './visionBestand'
 import { VISION_STELLEN, visionLuecken } from './visionBestand'
 
@@ -35,7 +35,7 @@ export interface VisionLinkText { before: string; link: { label: string; href: s
 
 const { accounts } = BEDINGUNGEN
 /** „keine im Ganzen, 12 bei einzelnen Bestimmungen", 105 „sagt dazu nichts": three classes of the hand reading; the one between them only mentions the Begutachtung. */
-const [IM_GANZEN, EINZELNE, , NICHTS_DAZU] = accounts.classes as [number, number, number, number]
+const [IM_GANZEN, EINZELNE, NUR_ERWAEHNT, NICHTS_DAZU] = accounts.classes as [number, number, number, number]
 
 export const VISION_DE = {
   /** The h1's large line, under the page's name (`PAGE_NAME_DE`), cut where it breaks on a wide window. */
@@ -46,7 +46,7 @@ export const VISION_DE = {
     // The proof after the problem: it works for the finished laws, and what
     // is left is mostly one institution's own decision. „Ein großer Teil":
     // the Bund's drafts and Vorlagen are in the RIS already.
-    `Bei den fertigen Gesetzen geht das schon: Bund und Länder stellen sie in dasselbe öffentliche Verzeichnis, das RIS. Jedes Land hat das selbst beschlossen. Jetzt fehlt noch ein großer Teil des Weges davor. Und vieles davon braucht keine Einigung aller zehn: Im Beispiel Salzburg entscheidet über ${visionZahlDe('selbst')} von ${visionZahlDe()} Änderungen eine einzige Institution.`,
+    'Bei den fertigen Gesetzen geht das schon: Bund und Länder veröffentlichen sie an einem gemeinsamen Ort, dem RIS. Jedes Land hat das selbst beschlossen. Jetzt fehlt noch ein großer Teil des Weges davor. Vieles davon kann eine Institution allein ändern, etwa ein Landtag oder eine Landesregierung.',
   ],
 } as const
 
@@ -60,24 +60,25 @@ export type VisionTeil = keyof typeof VISION_PART_NAME_DE
  * Three parts, each a page with one question (maintainer's idea,
  * 24.12.2026): what it is about, what is missing, who can change what. A
  * Ministerium or a Landtag gets the third as a link of its own. `text` says
- * under the name what stands there (`VisionTeile`); `lead` opens the second
- * and the third for who comes there first.
+ * under the name what stands there (`VisionTeile`), `tuer` the same on the
+ * door at the end of the part before; `lead` opens the second and the third
+ * for who comes there first.
  */
-export const VISION_TEILE: readonly { key: VisionTeil; path: string; name: string; text: string }[] = [
+export const VISION_TEILE: readonly { key: VisionTeil; path: string; name: string; text: string; tuer?: string }[] = [
   { key: 'worum', path: VISION_PATH, name: VISION_PART_NAME_DE.worum, text: 'Wie ein Gesetz entsteht, warum man seinen Weg so schwer verfolgen kann und wem es hilft, wenn das einfacher wird.' },
-  { key: 'luecken', path: VISION_GAPS_PATH, name: VISION_PART_NAME_DE.luecken, text: 'Was jede Station sagen sollte, was Bund und Länder heute veröffentlichen, und wie es bei einem Gesetz aus Salzburg war.' },
-  { key: 'aufgaben', path: VISION_TASKS_PATH, name: VISION_PART_NAME_DE.aufgaben, text: 'Welche Institution welche Aufgabe übernehmen kann, mit welchem Standard, und was dagegen spricht.' },
+  { key: 'luecken', path: VISION_GAPS_PATH, name: VISION_PART_NAME_DE.luecken, text: 'Was jede Station sagen sollte, was Bund und Länder heute veröffentlichen, und wie es bei einem Gesetz aus Salzburg war.', tuer: 'Sieben Fragen, zehn Stellen und ein Gesetz aus Salzburg.' },
+  { key: 'aendern', path: VISION_CHANGES_PATH, name: VISION_PART_NAME_DE.aendern, text: 'Welche Institution was tun kann, mit welchem Standard, und Antworten auf Einwände.', tuer: `${grossDe(visionZahlDe())} Änderungen, und wer sie machen kann.` },
 ]
 export const VISION_TEILE_DE = {
   nav: 'Die drei Teile der Vision',
   weiter: 'Weiter',
   luecken: {
     description: 'Sieben Fragen, die jede Station eines Gesetzes beantworten sollte, was Bund und Länder heute dazu veröffentlichen und was fehlt, mit einem Gesetz aus Salzburg als Beispiel.',
-    lead: 'Wer ein Gesetz verfolgen will, stellt an jeder Station dieselben Fragen. Die fertigen Gesetze von Bund und Ländern findet man an einem Ort, im RIS, dem Rechtsinformationssystem des Bundes. Auf dem Weg dorthin fehlt fast überall noch eine Antwort.',
+    lead: 'Vom Entwurf bis zum Gesetzblatt geht ein Gesetz durch mehrere Stationen. Wer es verfolgen will, stellt an jeder dieselben Fragen. Was der Bund und die neun Länder heute darauf antworten, haben wir nachgesehen, und dazu ein Gesetz aus Salzburg von Anfang bis Ende verfolgt.',
   },
-  aufgaben: {
+  aendern: {
     description: 'Was Ministerien, Landesregierungen, Landtage und das Bundeskanzleramt tun können, damit man den Weg jedes Gesetzes verfolgen kann, mit welchem Standard, und Antworten auf Fragen und Einwände.',
-    lead: 'Vom Entwurf bis zum Gesetzblatt sollte man den Weg jedes Gesetzes verfolgen können. Das meiste dafür gibt es schon: ein gemeinsames Verzeichnis, das RIS, und offene Standards. Beides auch vor dem Gesetzblatt zu verwenden, kann niemand für alle beschließen. Aber jede Institution kann bei sich anfangen.',
+    lead: ['Vom Entwurf bis zum Gesetzblatt sollte man den Weg jedes Gesetzes verfolgen können, beim Bund und in jedem Land. Das meiste dafür gibt es schon: das RIS als gemeinsamen Ort und offene Standards. Niemand muss warten, bis alle so weit sind. Jede Institution kann bei sich anfangen.', 'Wer mitmacht, hat selbst etwas davon: Eine Abfrage zeigt, was die anderen neun vorbereiten, jede Angabe wird nur einmal erfasst, und was veröffentlicht ist, muss niemand auf Anfrage heraussuchen.'],
   },
 } as const
 
@@ -189,7 +190,7 @@ const VISION_FUNDE: readonly { heading: string; funde: readonly VisionFund[] }[]
         zahl: String(visionLuecken('vorlage', 'zusammenhang')),
         von: `von ${VISION_STELLEN.length}`,
         text: 'Stellen verweisen in der Regierungsvorlage nicht immer auf den Entwurf und die Stellungnahmen dazu.',
-        mehr: 'Wer wissen will, was aus den Stellungnahmen wurde, muss die Vorlage dann selbst suchen, meist über den Titel, im Verzeichnis des Parlaments oder des Landtags. Das ist die öffentliche Suche, in der alle Vorlagen, Berichte und Protokolle stehen.',
+        mehr: 'Wer wissen will, was aus den Stellungnahmen wurde, muss die Vorlage dann selbst suchen, meist über den Titel, im Register des Parlaments oder des Landtags. Das ist die öffentliche Suche, in der alle Vorlagen, Berichte und Protokolle stehen.',
         ziel: 'Jede Station verweist auf die davor, sobald sie erscheint, und der Entwurf bleibt auffindbar.',
       },
       {
@@ -197,7 +198,7 @@ const VISION_FUNDE: readonly { heading: string; funde: readonly VisionFund[] }[]
         zahl: String(NICHTS_DAZU),
         von: `von ${accounts.vorlagen}`,
         text: 'Regierungsvorlagen des Bundes sagen nichts darüber, was sie aus der Begutachtung übernommen haben.',
-        mehr: `2017 bat der Nationalrat die Bundesregierung einstimmig um diese Angabe (Entschließung 200/E). Von den ${accounts.vorlagen} Vorlagen der ${periodDe()}, die aus einem begutachteten Entwurf entstanden, sagen es ${EINZELNE} bei einzelnen Bestimmungen, ${IM_GANZEN === 0 ? 'keine' : IM_GANZEN} im Ganzen.`,
+        mehr: `2017 bat der Nationalrat die Bundesregierung um diese Angabe, alle Klubs stimmten dafür (Entschließung 200/E). Von den ${accounts.vorlagen} Vorlagen der ${periodDe()}, die aus einem begutachteten Entwurf entstanden, sagen es ${EINZELNE} bei einzelnen Bestimmungen, ${IM_GANZEN === 0 ? 'keine' : IM_GANZEN} im Ganzen. ${NUR_ERWAEHNT} erwähnen die Begutachtung nur.`,
         ziel: 'Jede Vorlage sagt, was aus jeder Anregung wurde, auch wenn sie ihr nicht folgt.',
       },
     ],
@@ -243,7 +244,7 @@ const VISION_FUNDE: readonly { heading: string; funde: readonly VisionFund[] }[]
 
 export const VISION_WARUM_DE = {
   heading: 'Warum man den Weg heute nur mühsam verfolgen kann',
-  lead: 'Der Begutachtungs-Monitor zeigt, dass es geht. Er zeigt auch, was es dafür braucht: für jedes Land ein eigenes Leseprogramm und Handarbeit, sobald eine Website umgebaut wird. Von den Ländern stehen ausschließlich die fertigen Gesetze gleich aufgebaut an einem Ort: im RIS, dem Rechtsinformationssystem des Bundes. Der Bund veröffentlicht dort auch seine Entwürfe und Regierungsvorlagen.',
+  lead: 'Der Begutachtungs-Monitor zeigt, dass es geht, und was es heute dafür braucht: für jedes Land ein eigenes Leseprogramm und Handarbeit, sobald eine Website umgebaut wird. An einem Ort und gleich aufgebaut stehen von den Ländern nur die fertigen Gesetze, im RIS, dem Rechtsinformationssystem des Bundes. Der Bund veröffentlicht dort auch seine Entwürfe und Regierungsvorlagen.',
   ziel: 'Ziel',
   gruppen: VISION_FUNDE,
 } as const
@@ -254,11 +255,12 @@ export const VISION_WARUM_DE = {
 
 export const VISION_FRAGEN_DE = {
   heading: 'Sieben Fragen pro Station',
-  lead: 'Damit man den Weg eines Gesetzes verfolgen kann, sollte jede Station dieselben sieben Fragen beantworten: als aufbereitete Daten, die Programme über eine Schnittstelle, also einen eigenen Zugang, direkt abrufen können. Beim Bund und in allen Ländern sollten sie dieselbe Datenstruktur haben, also dieselben Angaben in derselben Ordnung. Gibt es an einer Station etwas nicht, sagt sie das ausdrücklich. Für fünf Fragen gibt es schon offene Standards. Die EU verwendet sie selbst, manche erst zum Teil.',
+  lead: 'An jeder Station sollte man Antworten auf dieselben sieben Fragen finden, beim Bund und in jedem Land in derselben Datenstruktur, also dieselben Angaben in derselben Ordnung. Dann kann sie nicht nur ein Mensch lesen, sondern auch ein Programm abrufen. Gibt es an einer Station etwas nicht, sagt sie das ausdrücklich. Für fünf der sieben Fragen gibt es schon offene Standards. Die EU verwendet sie selbst, manche erst zum Teil.',
   frage: 'Was die Station sagt',
   beispiel: 'Beispiel',
   standard: 'Offener Standard',
   ziel: 'Ziel',
+  aenderung: 'Änderung',
   fuss: 'Die Beispiele gehören zum Salzburger Gesetz weiter unten, mit zwei Ausnahmen: Der Paragraph ist erfunden, und die vier Stufen der Antwort sind ein Ziel.',
 } as const
 
@@ -308,7 +310,7 @@ export const VISION_FRAGE_DE: Readonly<Record<VisionFrage, { text: string; beisp
     dazu: 'internationaler Standard für Gesetzestexte. Das RIS gliedert Gesetze und die Entwürfe des Bundes schon in eigener Form.',
   },
   zusammenhang: {
-    text: 'Jede Station verweist auf die davor, das Gesetz auch auf die Gesetze anderer Ebenen, die es umsetzt oder ausführt. Zurück und nicht nach vorne, weil die Adresse der nächsten Station noch niemand kennt. Den Weg nach vorne kann ein Programm daraus ableiten. Dazu nennen alle Stationen dieselbe Nummer, die die erste vergibt.',
+    text: 'Jede Station verweist auf die davor, das Gesetz auch auf die Gesetze anderer Ebenen, die es umsetzt oder ausführt. Alle Stationen tragen dieselbe Nummer. So findet ein Programm auch den Weg nach vorne.',
     beispiel: ['verweist auf: Entwurf, Richtlinie (EU) 2023/2413'],
     standard: 'vorhanden',
     standardName: 'ELI und ELI‑DL',
@@ -320,7 +322,7 @@ export const VISION_FRAGE_DE: Readonly<Record<VisionFrage, { text: string; beisp
     standard: 'fehlt',
     standardName: 'Standard fehlt',
     dazu: 'Auch anderswo in Europa fanden wir keinen gemeinsamen.',
-    ziel: { text: 'Bund und Länder legen gemeinsam fest, welche Angaben zu Frist, Stellungnahme und Antwort Pflicht sind, auf der Grundlage von ELI‑DL. Welche das sind, steht unter', aenderung: 13 },
+    ziel: { text: 'Bund und Länder legen gemeinsam fest, welche Angaben zu Frist, Stellungnahme und Antwort Pflicht sind, auf der Grundlage von ELI‑DL. Welche das sind, zeigt', aenderung: 13 },
   },
   lizenz: {
     text: 'Eine Lizenz bei den Daten sagt, ob man sie kopieren, auswerten und weitergeben darf, etwa für eine Zeitung, eine Forschungsarbeit oder ein Werkzeug wie diesen Monitor.',
@@ -405,7 +407,8 @@ export const VISION_SCHLUSS_DE = {
     bund: 'Begutachtungen des Bundes',
     laender: 'Begutachtungen der Länder',
   },
-  fragen: { before: 'Wer in einem Ministerium, einem Land oder einem Landtag arbeitet und Fragen zu dieser Seite hat: Der Monitor beantwortet sie gern, die Adresse steht unter ', link: { label: 'Kontakt', href: '/ueber#contact' }, after: '.' } satisfies VisionLinkText,
+  /** The door at the end of the last part, for who works at one of the institutions. */
+  fragen: { to: '/ueber#contact', label: 'Fragen zu einer Änderung', text: 'Der Monitor beantwortet sie gern: Ministerien, Landesregierungen, Landtagen, dem Parlament und dem Bundeskanzleramt.' },
   quellen: 'Quellen',
 } as const
 
@@ -413,7 +416,7 @@ export const VISION_SCHLUSS_DE = {
 export type VisionQuelle = readonly (string | { label: string; href: string })[]
 
 /** What the Bund and the Länder publish: the reading the first two parts rest on. */
-const QUELLE_BESTAND: VisionQuelle = ['Was Bund und Länder veröffentlichen, hat der Begutachtungs-Monitor am 23.12.2026 an ihren Seiten und Registern und an früheren Lesungen geprüft.']
+const QUELLE_BESTAND: VisionQuelle = ['Was Bund und Länder veröffentlichen, hat der Begutachtungs-Monitor am 23. und 24.12.2026 an ihren Seiten und Registern und an früheren Lesungen geprüft.']
 
 export const VISION_QUELLEN: Readonly<Record<VisionTeil, readonly VisionQuelle[]>> = {
   worum: [
@@ -430,11 +433,14 @@ export const VISION_QUELLEN: Readonly<Record<VisionTeil, readonly VisionQuelle[]
       { label: 'Richtlinie (EU) 2024/1499', href: '/eu-recht/richtlinie/2024/1499' },
       ' sind gezählt am 23.12.2026.',
     ],
+    ['Dass die Länder ihr Gesetzblatt im RIS veröffentlichen, stellt ihnen die Verfassung frei: Art. 15 Abs. 7 B‑VG, bis 31.01.2019 Art. 101a. Beschlossen hat es jedes Land im Gesetz über sein Landesgesetzblatt.'],
   ],
   luecken: [
     [
       ...QUELLE_BESTAND,
-      ' Wie viele Regierungsvorlagen des Bundes etwas zur Begutachtung sagen, steht unter ',
+      ' Lizenzen stehen beim Text selbst oder am Eintrag auf ',
+      { label: 'data.gv.at', href: 'https://www.data.gv.at' },
+      '. Wie viele Regierungsvorlagen des Bundes etwas zur Begutachtung sagen, steht unter ',
       { label: 'Begutachtung im Bund in Zahlen', href: '/zahlen' },
       '.',
     ],
@@ -451,21 +457,25 @@ export const VISION_QUELLEN: Readonly<Record<VisionTeil, readonly VisionQuelle[]
     ],
     ['Nach einem Standard für das Mitreden haben wir an diesem Tag in 50 Staaten Europas gesucht, nicht überall gleich gründlich: Manche Websites sperren Programme, einige Parlamente fehlen.'],
   ],
-  aufgaben: [
+  aendern: [
     [
       'Wer etwas schon heute so macht, steht bei der Änderung. Die Einträge auf ',
       { label: 'data.gv.at', href: 'https://www.data.gv.at' },
       ', die Entwürfe des Bundes und die Angaben zu EU‑Richtlinien im RIS und die Angaben zur Schweiz bei ',
       { label: 'Fedlex', href: 'https://www.fedlex.admin.ch' },
-      ', ihrem Rechtsportal, sind abgefragt am 23.12.2026, die Meldungen zur Richtlinie (EU) 2023/2413 am 22.12.2026 bei EUR‑Lex, © Europäische Union. Feste Stufen für die Antwort auf eine Anregung fanden wir in Estland, Kosovo, Kroatien, Lettland, Serbien, der Slowakei und Tschechien.',
+      ', ihrem Rechtsportal, sind abgefragt am 23.12.2026, die Meldungen zur Richtlinie (EU) 2023/2413 am 22.12.2026 bei EUR‑Lex, © Europäische Union. Nach Standards und Vorbildern für das Mitreden haben wir am 23.12.2026 in 50 Staaten Europas gesucht, nicht überall gleich gründlich. Feste Stufen für die Antwort auf eine Anregung fanden wir in Estland, Kosovo, Kroatien, Lettland, Serbien, der Slowakei und Tschechien.',
     ],
     [
-      'In Salzburg steht in der Geschäftseinteilung des Amtes der Landesregierung, wer wofür zuständig ist. Die Regeln des Landtags stehen im Landtags-Geschäftsordnungsgesetz, die Weiterverwendung im Gesetz über Dokumentenweiterverwendung, Datenschutz, Landesstatistik und Geodateninfrastruktur (DDSG-Gesetz).',
+      'In Salzburg stehen die Regeln des Landtags im Landtags-Geschäftsordnungsgesetz, die Weiterverwendung im Gesetz über Dokumentenweiterverwendung, Datenschutz, Landesstatistik und Geodateninfrastruktur (DDSG-Gesetz). Die Regierungsvorlagen des Bundes sind gezählt unter ',
+      { label: 'Begutachtung im Bund in Zahlen', href: '/zahlen' },
+      '.',
     ],
     [
-      'Die Rechtsgrundlagen stehen im RIS: Art. 22a und 97 B‑VG, Art. 15 Abs. 7 B‑VG (Gesetzblätter der Länder im RIS, bis 31.01.2019 Art. 101a), die Gesetze der neun Länder über ihr Landesgesetzblatt, das Informationsfreiheitsgesetz (§§ 4 und 5), das Bundesgesetzblattgesetz (§§ 6 und 13), und die Vereinbarung über einen Konsultationsmechanismus (BGBl. I Nr. 35/1999). E-Recht beschreibt das ',
+      'Die Rechtsgrundlagen stehen im RIS: Art. 22a, 30 Abs. 7 und 97 B‑VG, Art. 15 Abs. 7 B‑VG (Gesetzblätter der Länder im RIS, bis 31.01.2019 Art. 101a), die Gesetze der neun Länder über ihr Landesgesetzblatt, das Informationsfreiheitsgesetz (§§ 4 und 5), das Geschäftsordnungsgesetz des Nationalrates (§ 14 Abs. 8), das Bundesgesetzblattgesetz (§§ 6 und 13), und die Vereinbarung über einen Konsultationsmechanismus (BGBl. I Nr. 35/1999). E-Recht (Beschluss der Bundesregierung vom 06.06.2001) beschreibt das ',
       { label: 'Bundeskanzleramt', href: 'https://www.bundeskanzleramt.gv.at/agenda/verfassung/legistik/e-recht-legistische-richtlinien.html' },
-      ', den Ausbau des RIS das Regierungsprogramm 2025 bis 2029 (S. 136), ELI beschreiben die Schlussfolgerungen des Rates im Amtsblatt C 325 vom 26.10.2012.',
+      ', den Ausbau des RIS das Regierungsprogramm 2025 bis 2029 (S. 136), die Entschließung des Nationalrats das ',
+      { label: 'Parlament', href: 'https://www.parlament.gv.at/gegenstand/XXV/E/200' },
+      ', ELI beschreiben die Schlussfolgerungen des Rates im Amtsblatt C 325 vom 26.10.2012.',
     ],
   ],
 }

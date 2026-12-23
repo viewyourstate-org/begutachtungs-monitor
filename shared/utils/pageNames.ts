@@ -47,7 +47,7 @@ import {
   SITE_LEVEL_LABEL_DE,
   WEGE_PATH,
 } from './levelPaths'
-import { VISION_GAPS_PATH, VISION_PATH, VISION_TASKS_PATH } from './visionAddress'
+import { VISION_GAPS_PATH, VISION_PATH, VISION_CHANGES_PATH } from './visionAddress'
 
 /**
  * The name of the page of ways (10.12.2026: one page for the EU, the Bund
@@ -75,7 +75,7 @@ export const PAGE_NAME_DE = {
   '/quellen': DATEN_TITLE_DE.quellen,
   [VISION_PATH]: DATEN_TITLE_DE.vision,
   [VISION_GAPS_PATH]: `Vision: ${VISION_PART_NAME_DE.luecken}`,
-  [VISION_TASKS_PATH]: `Vision: ${VISION_PART_NAME_DE.aufgaben}`,
+  [VISION_CHANGES_PATH]: `Vision: ${VISION_PART_NAME_DE.aendern}`,
   '/genauigkeit': DATEN_TITLE_DE.genauigkeit,
   '/rechtslage': DATEN_TITLE_DE.rechtslage,
   '/zugriffe': DATEN_TITLE_DE.zugriffe,

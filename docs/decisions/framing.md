@@ -120,7 +120,7 @@ and copy everywhere. What an entry holds, and the other areas:
   chose, one set at a time, and no page sets one set's count beside
   another's or ranks them.
 - **One place states a goal, and it is the vision** (maintainer, 23.12.2026;
-  `/vision` and, since 24.12.2026, its parts `/luecken` and `/aufgaben`).
+  `/vision` and, since 24.12.2026, its parts `/luecken` and `/aenderungen`).
   Everywhere else the rules here hold unchanged: no demand of our own, no
   yardstick we made. The vision is a yardstick we made: seven questions
   every station of a law should answer, and who could change what. It may
@@ -130,10 +130,10 @@ and copy everywhere. What an entry holds, and the other areas:
   **it reads as a goal, not as a plan someone agreed on**: every part is
   headed „Vision für die Gesetzgebung", its first sentence says „sollte",
   and „Der Weg dorthin hat schon begonnen" says that nobody has agreed to
-  it yet, with no date and no steps. The tasks of the third part say who
-  *can* do what, never who must. Two sentences under the title that said whose vision it is and that
-  it is no agreed plan went the same day (maintainer): the name says the
-  one, that section the other. **It asks the
+  it yet, with no date and no steps. The changes of the third part say who
+  *can* do what, never who must. Two sentences under the title that said
+  whose vision it is and that it is no agreed plan went the same day
+  (maintainer): the name says the one, that section the other. **It asks the
   Bund as it asks the Länder**, with who decides and who already does it, so
   every gap stands beside an example. **It ranks nothing**: per gap how many
   of the ten, never per Land how many gaps; no Land is the bad example.

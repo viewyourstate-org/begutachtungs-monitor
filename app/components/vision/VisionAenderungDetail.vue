@@ -1,9 +1,9 @@
 <script setup lang="ts">
 /**
  * What an opened line of „Wer was ändern kann" says (`VisionStrecken`): the
- * change today and in the goal, who does it already, what it needs, and its
- * place, format, course and legal basis. A „Nr. 10" in the text leads to
- * that change (`VisionText`).
+ * change today and in the goal, who does it already, what it needs, its
+ * format, course and legal basis, the same seven for every change. A
+ * „Nr. 10" in the text leads to that change (`VisionText`).
  */
 import { VISION_AENDERN_DE as DE, VISION_BRAUCHT_DE, type VisionAenderung } from '~/utils/visionAenderungen'
 
@@ -14,9 +14,8 @@ const zeilen = computed((): { was: string; text: readonly { lead?: string; text:
   return [
     { was: DE.felder.heute, text: [{ text: a.heute }] },
     { was: DE.felder.ziel, text: [{ lead: a.ort, text: a.neu }] },
-    { was: DE.felder.vorbild, text: [{ text: a.schon }] },
+    { was: DE.felder.schon, text: [{ text: a.schon }] },
     { was: DE.felder.braucht, text: [{ text: VISION_BRAUCHT_DE[a.braucht] }, ...(a.dazu ? [{ text: a.dazu }] : [])] },
-    { was: DE.felder.ort, text: [{ text: a.wo }] },
     { was: DE.felder.format, text: typeof a.format === 'string' ? [{ text: a.format }] : a.format },
     { was: DE.felder.ablauf, text: [{ text: a.ablauf }] },
     { was: DE.felder.grundlage, text: [{ text: a.grundlage }] },

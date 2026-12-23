@@ -6,11 +6,12 @@ import { todayIso } from '../shared/utils/format'
 import { GAP_LEAD_DE } from '../shared/utils/gaps'
 import { LAND_CODES, LAND_NAME, LAND_SLUG } from '../shared/utils/laender'
 import { PAGE_NAME_DE } from '../shared/utils/pageNames'
-import { VISION_GAPS_PATH, VISION_PATH, VISION_TASKS_PATH, visionSourceHref } from '../shared/utils/visionAddress'
+import { VISION_GAPS_PATH, VISION_PATH, VISION_CHANGES_PATH, visionSourceHref } from '../shared/utils/visionAddress'
 import {
   VISION_AENDERUNGEN,
   VISION_INSTITUTIONEN,
   VISION_NICHT_HIER,
+  VISION_AENDERN_DE,
   VISION_UNABHAENGIG,
   VISION_WEG_STATIONEN,
   visionAenderungId,
@@ -172,7 +173,7 @@ describe('the example and what would have to change', () => {
     expect(visionTeile('als Daten zusammen mit Nr. 1 und 13').filter((t) => t.nr).map((t) => t.nr)).toEqual([1, 13])
     expect(visionTeile('Vorlage Nr. 467').some((t) => t.nr)).toBe(false)
     // The link opens the change from any of the three parts.
-    expect(visionAenderungTo(7)).toEqual({ path: VISION_TASKS_PATH, query: { aenderung: '7' }, hash: '#aenderung-7' })
+    expect(visionAenderungTo(7)).toEqual({ path: VISION_CHANGES_PATH, query: { aenderung: '7' }, hash: '#aenderung-7' })
     // Every text comes back whole.
     for (const a of VISION_AENDERUNGEN) expect(visionTeile(a.schon).map((t) => t.text).join('')).toBe(a.schon)
   })
@@ -193,22 +194,25 @@ describe('the example and what would have to change', () => {
     expect(own(1).filter((a) => a.braucht === 'entscheidung')).toHaveLength(4)
   })
 
-  it('has a full change for every task, with the same standard, and describes each standard once', () => {
-    const tasks = ZIEL.VISION_AUFGABEN.flatMap((g) => g.aufgaben)
-    for (const t of tasks) {
-      const change = VISION_AENDERUNGEN.find((a) => a.nr === t.nr)
-      expect(change, t.was).toBeDefined()
-      for (const s of t.standards) expect(change!.standards, t.was).toContain(s)
-    }
-    // „gemeinsame Regel" is the one that does not exist yet, and has no description to link.
-    const named = new Set([...tasks, ...VISION_AENDERUNGEN].flatMap((a) => a.standards))
-    named.delete('gemeinsame Regel')
+  it('describes each standard the changes name once, and no other', () => {
+    // „neue Regel" is the one that does not exist yet, and has no description to link.
+    const named = new Set(VISION_AENDERUNGEN.flatMap((a) => a.standards))
+    named.delete('neue Regel')
     expect(ZIEL.VISION_STANDARDS_DE.liste.map((s) => s.name).sort()).toEqual([...named].sort())
+  })
+
+  it('names as „Schon heute" at a change who has closed its gap in the inventory', () => {
+    const geloest = (station: string, frage: string) => VISION_HAEUFIG.find((h) => h.station === station && h.frage === frage)!.geloest.map((l) => l.name)
+    const kurz = (nr: number) => VISION_AENDERUNGEN.find((a) => a.nr === nr)!.kurz
+    for (const name of [...geloest('vorlage', 'zusammenhang'), ...geloest('vorlage', 'mitreden')]) expect(kurz(2)).toContain(name)
+    for (const name of geloest('parlament', 'text')) expect(kurz(7)).toContain(name)
+    for (const name of geloest('parlament', 'mitreden')) expect(kurz(8)).toContain(name)
   })
 
   it('calls a change independent only where its words name no other and its standard exists', () => {
     expect(VISION_UNABHAENGIG.map((a) => a.nr)).toEqual([4, 6, 9])
-    for (const a of VISION_UNABHAENGIG) expect(a.standards, a.titel).not.toContain('gemeinsame Regel')
+    expect(visionTeile(VISION_AENDERN_DE.lead).filter((t) => t.nr).map((t) => t.nr)).toEqual([4, 6, 9])
+    for (const a of VISION_UNABHAENGIG) expect(a.standards, a.titel).not.toContain('neue Regel')
   })
 
   it('places every change on the law\'s way', () => {
@@ -222,13 +226,13 @@ describe('the example and what would have to change', () => {
 })
 
 describe('the figures in the texts', () => {
-  const { accounts, frist, laws } = BEDINGUNGEN
+  const { accounts, frist } = BEDINGUNGEN
 
   it('hold for the record they come from', () => {
     const upTo28 = Object.entries(frist.byDay).filter(([days]) => Number(days) <= 28).reduce((n, [, count]) => n + count, 0)
     expect(upTo28 * 2, '„Mehr als die Hälfte der Entwürfe hatte höchstens vier"').toBeGreaterThan(frist.drafts)
     expect(VISION_BESTAND.bund.stationen.vorlage.mitreden[1]).toContain(`${accounts.classes[3]} von ${accounts.vorlagen} Vorlagen`)
-    expect(JSON.stringify(ZIEL.VISION_EINWAENDE_DE)).toContain(`Bei ${laws.unknown} von ${laws.total} Bundesgesetzen`)
+    expect(JSON.stringify(ZIEL.VISION_EINWAENDE_DE)).toContain(`den ${accounts.vorlagen} Regierungsvorlagen dieser Gesetzgebungsperiode, die aus einem begutachteten Entwurf entstanden, sagen ${accounts.classes[3]} nichts`)
   })
 
   it('of the six findings stand three for each side, each with its evidence', () => {
@@ -277,8 +281,7 @@ describe('the page\'s rules for its words', () => {
   it('is a goal and no plan: no step, no date to reach it, no demand on someone', () => {
     expect(PAGE_NAME_DE[VISION_PATH]).toContain('Vision')
     expect(TEXTE.VISION_DE.lead[0]).toContain('sollte')
-    expect(TEXTE.VISION_DE.lead[1]).toContain('acht von dreizehn Änderungen')
-    expect(ZIEL.VISION_BEGONNEN_DE.lead).toContain('hat noch niemand zugesagt')
+    expect(ZIEL.VISION_BEGONNEN_DE.lead).toContain('Eine Zusage')
     expect(all).not.toMatch(/Schritt|Fahrplan|Etappe|Roadmap/)
     expect(all).not.toMatch(/fordern|muss endlich|verlangen wir/)
   })
@@ -297,7 +300,7 @@ describe('the page\'s rules for its words', () => {
 
 describe('the three parts', () => {
   it('are pages of the site, each by the name the links between them use', () => {
-    expect(TEXTE.VISION_TEILE.map((t) => t.path)).toEqual([VISION_PATH, VISION_GAPS_PATH, VISION_TASKS_PATH])
+    expect(TEXTE.VISION_TEILE.map((t) => t.path)).toEqual([VISION_PATH, VISION_GAPS_PATH, VISION_CHANGES_PATH])
     for (const { path, name } of TEXTE.VISION_TEILE.slice(1)) expect(PAGE_NAME_DE[path as keyof typeof PAGE_NAME_DE]).toBe(`Vision: ${name}`)
   })
 

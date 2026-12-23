@@ -1,9 +1,9 @@
 # Bestandsaufnahme zur Vision: Was Bund und Länder zu einem Gesetz veröffentlichen
 
 **Stand 24.12.2026.** Die Belege zur Vision (`/vision`, `/vision/luecken`,
-`/vision/aufgaben`): zu jeder Antwort der Übersicht, zum Beispiel aus
-Salzburg, zu den dreizehn Änderungen und den Aufgaben und zu den Zahlen im
-Text. Nur Gesetze, keine Verordnungen.
+`/vision/aenderungen`): zu jeder Antwort der Übersicht, zum Beispiel aus
+Salzburg, zu den dreizehn Änderungen, zu den Beschlüssen auf der Zeitleiste
+und zu den Zahlen im Text. Nur Gesetze, keine Verordnungen.
 
 ## 1. Frage und Maßstab
 
@@ -400,8 +400,9 @@ listet auch auf, welche Anregungen aufgenommen wurden.
 
 ## 5. Die Änderungen
 
-Die Seite nennt je Änderung selbst Ort, Format, Ablauf und Grundlage. Hier steht, worauf sich das stützt. Gelesen heißt: im RIS am
-23.12.2026. Es ist unsere Lesart, keine Rechtsauskunft.
+Die Seite nennt je Änderung selbst Ziel, Format, Ablauf und Grundlage. Hier
+steht, worauf sich das stützt. Gelesen heißt: im RIS am 23.12.2026. Es ist
+unsere Lesart, keine Rechtsauskunft.
 
 | Aussage | Beleg |
 |---|---|
@@ -412,14 +413,28 @@ Die Seite nennt je Änderung selbst Ort, Format, Ablauf und Grundlage. Hier steh
 | Eine Begutachtung ist in Salzburg nirgends geregelt, das Amt kann sie selbst ordnen (Nr. 1, 2) | Volltextsuche im Salzburger Landesrecht; ein interner Erlass wäre dort nicht zu finden |
 | Der Landtag veröffentlicht, was er behandelt (Nr. 5, 7) | § 30 Abs. 5 Landtags-Geschäftsordnungsgesetz, gelesen |
 | Jede Partei im Landtag bekommt den Entwurf mit der Aussendung | § 55 Abs. 7 Landtags-Geschäftsordnungsgesetz, gelesen |
-| Die Informationsfreiheit verpflichtet Landtage nicht (Nr. 9), Nationalrat und Bundesrat schon | §§ 4 und 5 Informationsfreiheitsgesetz, Art. 22a und Art. 30 Abs. 7 B-VG (BGBl. I Nr. 5/2024), gelesen am 23.12.2026 |
-| Die Nummer der Richtlinie im Register braucht zwei (Nr. 7) | Der Landtag weiß sie nur, wenn die Landesregierung sie mit der Vorlage angibt. Darum „braucht Absprache“ und nicht „eine Institution allein“. |
+| Die Informationsfreiheit verpflichtet Landtage nicht (Nr. 9) | §§ 4 und 5 Informationsfreiheitsgesetz, Art. 22a und Art. 30 Abs. 7 B-VG (BGBl. I Nr. 5/2024), gelesen am 23.12.2026 |
+| Die Verwaltung veröffentlicht mit Lizenz und über data.gv.at, das Parlament auf seiner Website | dieselben Stellen für die Verwaltung; für Nationalrat und Bundesrat § 14 Abs. 8 Geschäftsordnungsgesetz des Nationalrats, gelesen am 24.12.2026: Dort stehen weder Lizenz noch data.gv.at |
+| Den beschlossenen Text zu veröffentlichen braucht zwei (Nr. 7) | Bei LGBl. Nr. 53/2025 beschloss der Landtag die Vorlage mit einer Änderung; den ganzen Text stellt erst das Amt zusammen, das ihn kundmacht. Darum „vereinbaren zwei miteinander“ und nicht „eine Institution allein“. |
 | Bund und Länder schicken einander ihre Entwürfe seit 1999 | Vereinbarung über einen Konsultationsmechanismus, BGBl. I Nr. 35/1999, Art. 1, gelesen. Dass ein Land seine Entwürfe auch den anderen acht schickt, steht dort nicht. |
 | Auf data.gv.at ist die Lizenz Pflichtangabe (Nr. 9) | § 5 Informationsfreiheitsgesetz und DCAT-AP AT 2.1, gelesen |
 | ELI-DL überlässt den Staaten die Arten von Fristen und Stellungnahmen (Nr. 13) | Vokabular ELI-DL, Version 3, gelesen: keine eigene Klasse für eine Begutachtung |
 | Wer ELI-DL weiter pflegt, ist offen | Seite von ELI-DL auf Interoperable Europe, gelesen am 23.12.2026: Fassung 3 vom 10.11.2023, die Seite als archiviert gekennzeichnet, niemand als Betreuung genannt |
 | Entwürfe des Bundes stehen im RIS ohne feste Adresse und ohne gemeinsame Nummer mit dem Parlament | Einträge der Anwendungen `Begut` und `RegV` des RIS (`docs/api-exploration.md`); der Monitor ordnet beide über Titel, Ministerium und Datum zu (`server/utils/ris/risJoin.ts`) |
 | Stufen der Antwort, Nummer des Verfahrens, kein gemeinsames Format (Nr. 2, 12, 13) | `mitreden-formate-europa.md`, Abschnitte 5.1, 5.4 und 2 |
+
+Die Beschlüsse unter „Der Weg dorthin hat schon begonnen“ und die Beispiele
+aus anderen Staaten:
+
+| Aussage | Beleg |
+|---|---|
+| Konsultationsmechanismus, 1999: mindestens vier Wochen für die Antwort | BGBl. I Nr. 35/1999, Art. 1, gelesen |
+| E-Recht, 2001: durchgehend elektronischer Weg vom Entwurf bis zur Kundmachung | Seite des Bundeskanzleramts zum Projekt, gelesen am 24.12.2026: Beschluss der Bundesregierung vom 06.06.2001 |
+| ELI, 2012: der Rat der EU regt feste Adressen an | Schlussfolgerungen des Rates, ABl. C 325 vom 26.10.2012; die Adressen im RIS gelten nur für kundgemachtes Recht, nicht für Entwürfe |
+| Entschließung 200/E, 2017: alle Klubs dafür | `docs/decisions/framing.md`, Tabelle der Maßstäbe; verlangt ist eine kurze Begründung, welchen Anregungen die Vorlage folgt |
+| Regierungsprogramm 2025: das RIS „als zentrale Plattform für Veröffentlichungen von Bund, Ländern und Gemeinden“ | Text des Programms, gelesen am 24.12.2026; Entwürfe nennt die Stelle nicht |
+| Jedes Land hat selbst beschlossen, sein Landesgesetzblatt im RIS kundzumachen | Art. 15 Abs. 7 B-VG (bis 31.01.2019 Art. 101a) lässt es zu und schreibt es nicht vor; die Regel steht je Land in seinem eigenen Gesetz |
+| Die Schweiz gibt neue Gesetze in Akoma Ntoso aus | Mitteilung der Bundeskanzlei zu Fedlex, gelesen am 24.12.2026: seit 11.08.2022 |
 
 Jede Lücke des Beispiels hat eine Änderung, die sie schließt, und keine
 Änderung ist ohne Lücke; das prüft der Test. Ausgenommen ist nur die Station

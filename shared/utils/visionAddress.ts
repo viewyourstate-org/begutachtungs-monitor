@@ -15,7 +15,7 @@ export const VISION_PATH = '/vision'
 /** The second: what every station should say, and what the ten and one law say today. `/datenlage`, whose question it took over, answers with a 301 to it (`nuxt.config.ts`). */
 export const VISION_GAPS_PATH = '/vision/luecken'
 /** The third: who can change what, with which standard. */
-export const VISION_TASKS_PATH = '/vision/aufgaben'
+export const VISION_CHANGES_PATH = '/vision/aenderungen'
 
 /**
  * On the second part, `?quelle=tirol` opens a publisher's row in the

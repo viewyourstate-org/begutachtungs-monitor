@@ -4,7 +4,7 @@
  * 24.12.2026, each a page with one question: here what it is about, how a
  * law comes about, why its way is hard to follow and whom it helps if that
  * gets easier; on `/vision/luecken` what every station should say and what
- * is missing today; on `/vision/aufgaben` who can change what.
+ * is missing today; on `/vision/aenderungen` who can change what.
  *
  * THE ONE PLACE THAT STATES A GOAL. Everywhere else the monitor counts
  * against a yardstick an official body set; here it says what it aims at,
@@ -78,18 +78,13 @@ const TUEREN = [
       <VisionNutzen />
     </ProseSection>
 
-    <!-- What a reader can do today: two doors, as the homepage's tiles. -->
+    <!-- What a reader can do today, set apart from the way on. -->
     <template #schluss>
-      <section aria-labelledby="mitreden-heading" class="mt-12">
+      <section aria-labelledby="mitreden-heading" class="mt-14 border-t border-hairline pt-8">
         <h2 id="mitreden-heading" class="text-xl font-semibold text-ink">{{ VISION_SCHLUSS_DE.mitreden.heading }}</h2>
         <p class="mt-1.5 leading-relaxed text-ink-secondary">{{ VISION_SCHLUSS_DE.mitreden.text }}</p>
         <ul role="list" class="mt-4 grid gap-3 sm:grid-cols-2">
-          <li v-for="t in TUEREN" :key="t.to" class="group relative flex items-center justify-between gap-3 rounded-2xl border border-hairline bg-surface p-5 hover:border-hover-edge hover:bg-hover-on-surface has-[a:focus-visible]:border-hover-edge">
-            <h3 class="text-lg font-semibold">
-              <NuxtLink :to="t.to" class="link-quiet after:absolute after:inset-0 after:rounded-2xl group-hover:underline group-hover:decoration-2">{{ t.label }}</NuxtLink>
-            </h3>
-            <UIcon name="i-lucide-arrow-right" class="size-5 shrink-0 text-link" aria-hidden="true" />
-          </li>
+          <li v-for="t in TUEREN" :key="t.to"><VisionTuer :to="t.to" :label="t.label" /></li>
         </ul>
       </section>
     </template>

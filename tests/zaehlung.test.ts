@@ -53,7 +53,7 @@ describe('klassifiziere', () => {
     expect(k('/eu-recht/wege')?.klasse).not.toBe('eu-wege')
     expect(k('/vision')).toEqual({ klasse: 'vision' })
     expect(k('/vision/luecken')).toEqual({ klasse: 'vision-luecken' })
-    expect(k('/vision/aufgaben')).toEqual({ klasse: 'vision-aufgaben' })
+    expect(k('/vision/aenderungen')).toEqual({ klasse: 'vision-aenderungen' })
     // A 301 since 23.12.2026; its class stays for the days before.
     expect(k('/datenlage')?.klasse).not.toBe('datenlage')
     expect(k('/genauigkeit')).toEqual({ klasse: 'genauigkeit' })

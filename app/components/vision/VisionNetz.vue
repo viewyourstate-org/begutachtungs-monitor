@@ -43,7 +43,7 @@ const BILDER = [
   <div class="mt-6 grid divide-y divide-hairline rounded-xl border border-hairline bg-surface sm:grid-cols-2 sm:divide-x sm:divide-y-0">
     <div v-for="b in BILDER" :key="b.key" class="px-5 pt-4 pb-5">
       <h3 class="card-heading">{{ b.name }}</h3>
-      <div class="relative mx-auto my-5 max-w-104 text-xs leading-tight text-ink-secondary" aria-hidden="true">
+      <div class="relative mx-auto my-5 max-w-100 text-xs leading-tight text-ink-secondary" aria-hidden="true">
         <svg :viewBox="`0 0 ${BOX.width} ${BOX.height}`" class="block w-full" focusable="false">
           <template v-if="b.key === 'heute'">
             <line v-for="{ a, b: z } in PAARE" :key="`${a.key}-${z.key}`" :x1="a.x" :y1="a.y" :x2="z.x" :y2="z.y" class="stroke-fill-mid" stroke-width="0.8" />

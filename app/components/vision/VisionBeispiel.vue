@@ -51,7 +51,7 @@ const offen = computed(() => visionOpenAt(route.query[VISION_QUESTION_PARAM], Ob
         <h3 class="card-heading">{{ DE.tabelle }}</h3>
         <p class="mt-1 text-sm leading-relaxed text-ink-secondary">{{ DE.erklaerung }}</p>
         <ListTabs v-model="ansicht" :options="ANSICHTEN" :group-label="FORM.ansicht" class="mt-2" />
-        <VisionLegende :eintraege="legende" class="mt-3" />
+        <VisionLegende :eintraege="legende" :strich="ansicht === 'heute' ? FORM.betrifftNicht : undefined" class="mt-3" />
       </div>
       <VisionMatrix :caption="`${FORM.caption}, ${ansicht === 'heute' ? 'heute' : 'im Ziel'}`" :namen="FORM.frage" :spalten="VISION_BEISPIEL_STATIONEN" :zeilen="zeilen" :param="VISION_QUESTION_PARAM" :offen="offen" breit>
         <template #panel="{ zeile, spalte }">

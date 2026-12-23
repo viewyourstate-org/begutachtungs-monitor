@@ -159,7 +159,7 @@ const ROUTES: Route[] = [
   { path: '/genauigkeit', title: DATEN_TITLE_DE.genauigkeit },
   { path: '/vision', title: PAGE_NAME_DE['/vision'] },
   { path: '/vision/luecken', title: PAGE_NAME_DE['/vision/luecken'] },
-  { path: '/vision/aufgaben', title: PAGE_NAME_DE['/vision/aufgaben'] },
+  { path: '/vision/aenderungen', title: PAGE_NAME_DE['/vision/aenderungen'] },
   { path: '/feed.xml', marker: '<rss' },
   { path: '/kalender.ics', marker: 'BEGIN:VCALENDAR' },
   { path: '/sitemap.xml', marker: '<urlset' },

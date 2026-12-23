@@ -119,7 +119,7 @@ export const VISION_BEISPIEL_DE = {
     'Dabei macht Salzburg vieles gut: Es zeigt alle Entwürfe seit 2004, veröffentlicht die Stellungnahmen, soweit es darf, und beschreibt in der Regierungsvorlage, was die Begutachtung ergab.',
   ],
   tabelle: 'In welcher Form?',
-  erklaerung: 'In der Übersicht oben zählte, ob es eine Antwort gibt. Hier zählt auch die Form. Aufbereitet heißt: immer gleich aufgebaut und über eine Schnittstelle abrufbar. Aus einem PDF oder einer Website muss man die Angaben erst herauslesen. Jedes Zeichen lässt sich öffnen und zeigt heute, das Ziel und wer es ändern kann.',
+  erklaerung: 'In der Übersicht oben zählte, ob es eine Antwort gibt. Hier zählt, ob ein Programm sie lesen kann. Aufbereitet heißt: immer gleich aufgebaut und direkt abrufbar. Aus einem PDF oder einer Website muss man die Angaben erst herauslesen. Jedes Zeichen lässt sich öffnen und zeigt heute, das Ziel und wer es ändern kann.',
   /** What the law is called and what it carries out: under the table, whose head has its dates and numbers. */
   name: 'Das Gesetz heißt „1. Salzburger Erneuerbaren Ausbaugesetz“. Es setzt EU-Richtlinien zu erneuerbarer Energie und Energieeffizienz um, darunter die Richtlinie (EU) 2023/2413.',
   notiz: {

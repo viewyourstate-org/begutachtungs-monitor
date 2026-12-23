@@ -38,15 +38,14 @@ const zeilen: VisionZeile<VisionStelle>[] = VISION_STELLEN.map(({ key, name }) =
   }
 })
 
-/* A gap's cells: who has it, who has closed it, and struck through who nobody could look at. */
-type Cell = boolean | 'closed'
-const cells = (h: (typeof VISION_HAEUFIG)[number]): Cell[] => [
-  ...Array.from({ length: h.stellen }, () => true),
-  ...h.geloest.map(() => false),
-  ...h.gesperrt.map((): Cell => 'closed'),
+/* A gap's ten: who has it, who has closed it, and struck through who nobody could look at. */
+const marks = (h: (typeof VISION_HAEUFIG)[number]): VisionMarkKind[] => [
+  ...Array.from({ length: h.stellen }, () => 'fehlt' as const),
+  ...h.geloest.map(() => 'ja' as const),
+  ...h.gesperrt.map(() => 'gesperrt' as const),
 ]
 const namenDe = (stellen: readonly { name: string }[]) => listDe(stellen.map((s) => s.name))
-/* The struck cell is the table's own sign. Who it is stands once over the lines, for a screen reader in each. */
+/* Who the struck one is stands once over the lines, for a screen reader in each. */
 const gesperrt = VISION_STELLEN.filter(({ key }) => VISION_HAEUFIG.some((h) => h.gesperrt.some((s) => s.key === key)))
 const LEGENDE_HAEUFIG = [{ mark: 'gesperrt' as const, label: `${namenDe(gesperrt)}: ${DE.antwort.gesperrt}` }]
 
@@ -75,7 +74,7 @@ const offen = computed(() => visionOpenAt(route.query[VISION_SOURCE_PARAM], zeil
     <p class="mt-1 text-sm text-ink-secondary">{{ DE.haeufigText }}</p>
     <VisionLegende v-if="gesperrt.length" :eintraege="LEGENDE_HAEUFIG" class="mt-2" />
     <ul role="list" class="mt-3 divide-y divide-hairline">
-      <li v-for="h in VISION_HAEUFIG" :key="h.text" class="grid items-center gap-x-8 gap-y-2 py-3.5 sm:grid-cols-[minmax(0,1fr)_19rem]">
+      <li v-for="h in VISION_HAEUFIG" :key="h.text" class="grid items-center gap-x-8 gap-y-2 py-3.5 sm:grid-cols-[minmax(0,1fr)_22.5rem]">
         <div>
           <p class="text-ink">{{ h.text }}</p>
           <p class="mt-1 text-sm leading-relaxed text-ink-secondary">
@@ -83,7 +82,7 @@ const offen = computed(() => visionOpenAt(route.query[VISION_SOURCE_PARAM], zeil
           </p>
         </div>
         <div class="flex items-center gap-4">
-          <UnitMeter :cells="cells(h)" class="grow" />
+          <VisionZehn :marks="marks(h)" class="grow" />
           <span class="w-18 shrink-0 text-ink tabular-nums"><span class="font-semibold">{{ h.stellen }}</span> von {{ VISION_STELLEN.length }}</span>
         </div>
       </li>

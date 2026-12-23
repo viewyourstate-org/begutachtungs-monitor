@@ -29,7 +29,7 @@ import {
 } from '../../shared/utils/levelPaths'
 import { landDraftDate } from '../../shared/utils/draftOrder'
 import { withoutNumberCalendarDe } from '../../shared/utils/landWithoutNumber'
-import { VISION_GAPS_PATH, VISION_PATH, VISION_TASKS_PATH } from '../../shared/utils/visionAddress'
+import { VISION_GAPS_PATH, VISION_PATH, VISION_CHANGES_PATH } from '../../shared/utils/visionAddress'
 import { itemPath } from '../../shared/utils/procedureRoot'
 import { SECOND_ROUND_CLAUSE, openVorlageWordDe, vorlageOfParliamentUrl } from '../../shared/utils/secondRound'
 
@@ -590,7 +590,7 @@ export function buildSitemap(
     `${siteUrl}/wege`,
     `${siteUrl}${VISION_PATH}`,
     `${siteUrl}${VISION_GAPS_PATH}`,
-    `${siteUrl}${VISION_TASKS_PATH}`,
+    `${siteUrl}${VISION_CHANGES_PATH}`,
     `${siteUrl}/genauigkeit`,
     `${siteUrl}/zahlen`,
     `${siteUrl}/rechtslage`,

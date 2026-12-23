@@ -183,7 +183,7 @@ const KLASSE_NAME: Record<string, string> = {
   // Counted since 23.12.2026, the day the page was made; its second and third part since the day after.
   vision: PAGE_NAME_DE['/vision'],
   'vision-luecken': PAGE_NAME_DE['/vision/luecken'],
-  'vision-aufgaben': PAGE_NAME_DE['/vision/aufgaben'],
+  'vision-aenderungen': PAGE_NAME_DE['/vision/aenderungen'],
   // A page until 23.12.2026, whose place the vision took; its counts stay,
   // the row stands in the lighter gray.
   datenlage: 'Datenlage der Quellen',

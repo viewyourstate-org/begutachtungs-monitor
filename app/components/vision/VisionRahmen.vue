@@ -31,16 +31,7 @@ const weiter = VISION_TEILE[at + 1]
 
     <slot />
 
-    <!-- The next part, as a door of the homepage's kind: the whole sheet is the link. -->
-    <div v-if="weiter" class="group relative mt-14 flex items-center justify-between gap-5 rounded-2xl border border-hairline bg-surface p-5 hover:border-hover-edge hover:bg-hover-on-surface has-[a:focus-visible]:border-hover-edge">
-      <div>
-        <p class="text-lg font-semibold">
-          <NuxtLink :to="weiter.path" class="link-quiet after:absolute after:inset-0 after:rounded-2xl group-hover:underline group-hover:decoration-2">{{ DE.weiter }}: {{ weiter.name }}</NuxtLink>
-        </p>
-        <p class="mt-1 leading-relaxed text-ink-secondary">{{ weiter.text }}</p>
-      </div>
-      <UIcon name="i-lucide-arrow-right" class="size-5 shrink-0 text-link" aria-hidden="true" />
-    </div>
+    <VisionTuer v-if="weiter" :to="weiter.path" :label="`${DE.weiter}: ${weiter.name}`" :text="weiter.tuer" class="mt-14" />
 
     <slot name="schluss" />
 

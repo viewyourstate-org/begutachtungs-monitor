@@ -1180,7 +1180,7 @@ the reasoning in full stands in that component's header comment.
   defined by the components itself"). The shades, the row and column
   types and the column grid stand in `app/utils/chart.ts`; the charts in
   `app/components/chart/` (`StackChart` = `StackBar` + `StackLegend`,
-  `HistogramChart`, `MeterBar`, `MeterColumns`, `UnitMeter`, `StackSwatch`,
+  `HistogramChart`, `MeterBar`, `MeterColumns`, `StackSwatch`,
   `ChartFigure`);
   the section and its boxes in `app/components/data/`. A chapter of
   figures is a `DataSection`, in one order: heading, what a term means,

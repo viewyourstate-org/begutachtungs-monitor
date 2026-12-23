@@ -49,7 +49,7 @@ export const DATEN_TITLE_DE = {
 export const VISION_PART_NAME_DE = {
   worum: 'Worum es geht',
   luecken: 'Was noch fehlt',
-  aufgaben: 'Wer was ändern kann',
+  aendern: 'Wer was ändern kann',
 } as const
 
 export interface DatenPage {
