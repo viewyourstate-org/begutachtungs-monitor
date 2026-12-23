@@ -110,11 +110,6 @@ export const VISION_WEGE_DE = {
   },
   mehr: { before: 'Alle Wege, auch die der EU und der Volksbegehren, stehen unter ', after: '.' },
   zahl: 'Wie viele Bundesgesetze hatten eine Begutachtung?',
-  /** The gap of the sources, named: what no source says is a gap too. */
-  zahlText: `Die ${laws.unknown} nicht feststellbaren sind selbst eine Lücke: Ob es eine Begutachtung gab, sagt bei ihnen keine Quelle.`,
-  // docs/research/landtag-initiativantraege.md, 5.1: 42 + 29 + 69 + 45 + 48 + 77, a lower bound
-  // (laws the monitor ties to no draft), where RIS names the way: six Länder.
-  laender: 'Auch in den Ländern kommen viele Gesetze aus Anträgen: von 2019 bis 2024 mindestens 310, gezählt in den sechs Ländern, bei denen das RIS den Weg nennt.',
 } as const
 
 /* ------------------------------------------------------------------ */

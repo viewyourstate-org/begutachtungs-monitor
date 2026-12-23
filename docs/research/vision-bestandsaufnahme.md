@@ -415,7 +415,6 @@ der EU, die Österreich nicht ändern kann.
 | 105 von 119 Regierungsvorlagen sagen nicht, was sie übernommen haben; 12 bei einzelnen Bestimmungen, 2 nach einer anderen Begutachtung, keine im Ganzen | `/zahlen` (`shared/data/bedingungen.json`) |
 | Bundesgesetze der XXVIII. Gesetzgebungsperiode nach ihrem Weg | `/zahlen` |
 | Mehr als die Hälfte der Entwürfe hatte höchstens vier Wochen | 97 von 165, `shared/data/bedingungen.json` |
-| mindestens 310 Landesgesetze aus Anträgen, 2019 bis 2024, in sechs Ländern | `landtag-initiativantraege.md`, Abschnitt 5.1; eine Untergrenze: Gesetze, die der Monitor einem Entwurf zuordnet, sind nicht nach ihrem Weg gezählt |
 | 264 von 264 Salzburger Regierungsvorlagen mit dem Ergebnis der Begutachtung | `docs/decisions/laender.md`, „Measured figures“; nur Vorlagen, die der Monitor einem Entwurf zuordnen konnte |
 | 4.639 Entwürfe des Bundes im RIS | Anwendung `Begut` des RIS, 23.12.2026, Gesetze und Verordnungen |
 | 50 Staaten durchgesehen, feste Stufen in sieben | `mitreden-formate-europa.md`; zwei weitere Staaten kennen sie nur aus zweiter Hand und stehen nicht auf der Seite |

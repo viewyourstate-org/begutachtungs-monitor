@@ -160,7 +160,7 @@ export const TERMS = {
   'bedingungen-nicht-feststellbar': {
     label: 'Was „nicht feststellbar“ heißt',
     definition:
-      'Ob dem Gesetz ein Ministerialentwurf in Begutachtung vorausging, lässt sich aus den Quellen nicht belegen: etwa weil ein Antrag nur einen Teil eines Entwurfs trägt, ein Entwurf mit ähnlichem Titel in Begutachtung war oder das Parlament zu dem Gesetz keinen Gegenstand führt. Der Monitor zählt es dann weder als mit noch als ohne Begutachtung.',
+      'Ob dem Gesetz ein Ministerialentwurf in Begutachtung vorausging, lässt sich aus den Quellen nicht belegen: etwa weil ein Antrag nur einen Teil eines Entwurfs trägt, ein Entwurf mit ähnlichem Titel in Begutachtung war oder das Parlament zu dem Gesetz keinen Gegenstand führt. Offen bleibt es auch, wenn ein Ausschuss das Gesetz selbst beantragt hat und sich sein Antrag auf einen begutachteten Gesetzesvorschlag bezieht: Der Bezug allein belegt nicht, dass der Ausschuss dessen Text übernommen hat. Der Monitor zählt das Gesetz dann weder als mit noch als ohne Begutachtung.',
   },
   /*
    * The speeches of a debate in plenary (`DebateList`, 08.12.2026): the

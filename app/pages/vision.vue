@@ -105,11 +105,9 @@ const TUEREN = [
         <ChartFigure :caption="lawsWholeDe()">
           <StackChart :rows="laws" />
         </ChartFigure>
-        <p class="mt-4 leading-relaxed text-ink-secondary">{{ VISION_WEGE_DE.zahlText }}</p>
         <SectionCredits :sources="LAW_STACK_SOURCES" :marked="false" own="Zuordnung" :as-of="formatDateDe(BEDINGUNGEN.laws.readOn)">
           <SourceItems :sources="LAW_STACK_SOURCES" />
         </SectionCredits>
-        <p class="mt-6 leading-relaxed text-ink-secondary">{{ VISION_WEGE_DE.laender }}</p>
       </div>
     </ProseSection>
 
