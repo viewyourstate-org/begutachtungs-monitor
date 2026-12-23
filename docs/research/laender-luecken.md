@@ -60,7 +60,7 @@ sind, steht das dabei.
 | Was ändert der Entwurf? (Textgegenüberstellung) | ✓ 73 von 90 Gesetzesentwürfen haben eine; 1.302 §§ bestätigt + 239 neu, 212 zurückgehalten | ✓ 151 seit Mitte 2014 (von 357 Gesetzesentwürfen); 1.377 §§ gezeigt, 829 zurückgehalten | ✓ steht in der Entwurfs-PDF; beide aktuellen Entwürfe vollständig | ✓ seit 23.10. abends: rechts stehen **Novellierungsanordnungen**, nicht die neue Fassung; gezeigt wird ein § nur, wo die Novelle ihn oder einen ganzen Absatz neu fasst, einfügt oder streicht. 121 von 138 Entwürfen haben eine; 69 mit Vergleich, 320 §§ gezeigt (16 „entfallen", jedes mit „§ X entfällt" im Entwurf), 162 zurückgehalten (RIS-Abgleich am Monatsersten, den die TGÜ nennt; 59 % der Anordnungen sind feiner als ein Absatz und bleiben draußen) | ✓ seit 23.10. abends: **ein** Text mit Unter-/Durchstreichung in Farbe wie OÖ, zweispaltig im Zeitungssatz; 10 TGÜs (der Landtag führt Begutachtungen erst seit 2026), 10 mit Vergleich, 554 §§ gezeigt (15 „entfallen", alle im Entwurf so verfügt), 52 zurückgehalten (RIS-Abgleich am Tag der „Fassung vom …" des Entwurfs) |
 | Was das Land begründet (allg. Teil)         | ✓ 89 von 90 | ✓ 119 von 120 (ab 2018) | ✓ | ✓ eigenes Dokument (2 von 2 geprüft) | ✓ eigenes Dokument (2 von 2 geprüft) |
 | Begründung am §                             | ✓ 88 % der geänderten §§ | ✓ 65 % | ✓ | teils (Schulgesetz 3, Rettungsdienstgesetz 0) — nicht gemessen | ✓ (22 bzw. 16 Einträge) — nicht gemessen |
-| Entwurf → Regierungsvorlage                 | ✓ (Landtag nennt sie) | ✓ über RIS-Verknüpfung, erst nach der Kundmachung | ✗ — Entwurf ist dann gelöscht | ✓ über die Geschäftszahl: 108 von 135 Entwürfen seit 2021 (Akt + Stück, s. u.) | ✓ Landtag führt Entwurf und Vorlage unter **derselben Zahl** |
+| Entwurf → Regierungsvorlage                 | ✓ (Landtag nennt sie) | ✓ über RIS-Verknüpfung, erst nach der Kundmachung; einzelne Vorlagen nennen die Adresse der Stellungnahmen zum Entwurf (nicht gelesen) | ✗ — Entwurf ist dann gelöscht | ✓ über die Geschäftszahl: 108 von 135 Entwürfen seit 2021 (Akt + Stück, s. u.) | ✓ Landtag führt Entwurf und Vorlage unter **derselben Zahl** |
 | Vorlage → Ausschuss                         | ✓ | ✗ Ausschussbericht trägt keinen Text → Vorlage → Gesetz statt dessen | ✗ | ✗ nicht erhoben, ob es einen Ausschusstext gibt (der Monitor liest nur die Seiten des Verfassungsdienstes) → Vorlage → Gesetz | ✗ nicht gelesen: Der Landtag führt „Bericht und Antrag“ bei 38 von 52 Regierungsvorlagen und „Gesetz nach Beschlussfassung im Landtag“ bei 20 (nachgezählt 15.11.2026 an den Seiten im Cache); ein gelesener Bericht enthält keinen Gesetzestext (`tirol-beschlusstext.md`) → Vorlage → Gesetz |
 | Begründungsvergleich                        | ✓ | ✓ wo beide Teile §-Erläuterungen haben | ✗ | teils (Schulgesetz: 3 §§ verglichen) | teils (Vorlage-Erläuterungen gelesen, beim TGADG 0 §§ zugeordnet) |
 | Landtagsbeschluss                           | ✓ mit Abstimmung | ✓ aus dem Bericht | ✗ | ✓ Datum der Sitzung, **ohne Abstimmung**; 98 von 135 | ✓ Datum; Abstimmung nur in den Ausschusszeilen |
@@ -91,6 +91,12 @@ verknüpft (374 seit 2015) — verlässlich, aber erst nach der Kundmachung, nur
 wo es eine Regierungsvorlage gibt (Gesetze aus einem Antrag im Landtag
 fallen heraus: 22 allein in 2022 und 2024), und mit Aufwand, den eine Zeile
 im Register erspart. Die Titelsuche allein irrt rund zwei Mal in hundert.
+
+Nachgetragen am 23.12.2026: In der Gegenrichtung gibt es den Verweis in
+Salzburg vereinzelt. Sechs gespeicherte Regierungsvorlagen der XVII. GP
+nennen die Adresse der Stellungnahmen, und die trägt die Nummer des
+Entwurfs (`datenlage-pruefung.md`, „Nachprüfung 23.12.2026"). Der Monitor
+liest sie nicht.
 
 **Ziel:** Der Registereintrag eines Begutachtungsentwurfs nennt, was aus ihm
 wurde — Nummer der Regierungsvorlage bzw. Beilage, später das

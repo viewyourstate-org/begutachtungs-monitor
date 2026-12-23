@@ -506,7 +506,13 @@ const LAND_STATE: Record<LandCode, Record<CoverageRow, StateAndText>> = {
     frist: ['partial', 'solange sie läuft; bei abgeschlossenen nur noch der Beginn'],
     // Read 14.12.2026: neither lists nor register name a Vorlage or an LGBl; RIS's LgblAuth
     // names the Vorlage (Nr. 5/2026: Beilage 97), only once promulgated.
-    way: ['derived', 'erst nach der Kundmachung, über das RIS'],
+    // „Teilweise" since 23.12.2026: a few Vorlagen name the address of the draft's
+    // Stellungnahmen (`salzburg.ts`, `…/pub/get/attachments/<the draft's number>`) in their
+    // chapter on the Begutachtung, before the Kundmachung: in the XVII. GP six of the Vorlagen
+    // held in the cache (datenlage-pruefung.md, „Nachprüfung 23.12.2026"). The monitor does not
+    // read it and finds the Vorlage itself, so `derived` stands beside it as at Burgenland's
+    // Kundmachung.
+    way: ['partialNone', 'nur einzelne Regierungsvorlagen nennen die Adresse der Stellungnahmen zum Entwurf; der Monitor findet die Vorlage erst nach der Kundmachung, über das RIS', 'derived'],
     // Read 14.12.2026: no link to a Kundmachung in lists or register; decided from the text
     // (`resolveGesetz`, `resolveVerordnung`).
     kundmachung: ['derived', 'Suche im Landesgesetzblatt, aus dem Text entschieden'],

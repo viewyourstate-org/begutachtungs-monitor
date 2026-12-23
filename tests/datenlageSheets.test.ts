@@ -219,7 +219,9 @@ describe('the legend and the fold of each sheet', () => {
     // (the Vorlage carries the Begutachtung's Geschäftszahl), Texte „partialNone" became
     // „published" (Vorlage and Beschluss carry the law text in Word, read). Its vote, read from the
     // Beschluss's head (17.12.2026): one „publishedNone" became „published".
-    expect(counts(DATENLAGE_DRAFT_SHEET)).toEqual({ published: 34, partial: 25, none: 13, publishedNone: 10, derived: 8, publishedPart: 5, partialNone: 10, closed: 5 })
+    // Salzburg's Weg (23.12.2026): a few Vorlagen name the address of the draft's
+    // Stellungnahmen, unread; one „derived" became „partialNone".
+    expect(counts(DATENLAGE_DRAFT_SHEET)).toEqual({ published: 34, partial: 25, none: 13, publishedNone: 10, derived: 7, publishedPart: 5, partialNone: 11, closed: 5 })
     // 11.12.2026: a limit by the monitor's own rule reads whole, a gap of the source moves to
     // the fill; „liest einen Teil“ and „liest es nicht“ name only work not done yet.
     expect(counts(DATENLAGE_EU_SHEET)).toEqual({ published: 3, partial: 3, publishedPart: 1, publishedNone: 1 })

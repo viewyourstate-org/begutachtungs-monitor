@@ -219,6 +219,9 @@ describe('datenlage', () => {
     expect(cell('bgld', 'tgu')).toEqual({ source: 'partial', monitor: 'none', text: 'selten beigelegt' })
     expect(`${datenlageCellLabel(cell('bgld', 'tgu'))}${datenlageCellRest(cell('bgld', 'tgu'))}`).toBe('teilweise veröffentlicht, der Monitor liest es nicht: selten beigelegt')
     expect(cell('sbg', 'frist').text).toMatch(/^solange sie läuft;/)
+    // 23.12.2026: a few Vorlagen name the address of the draft's Stellungnahmen, so the tie is
+    // published in part; the monitor finds the Vorlage itself, after the Kundmachung.
+    expect(cell('sbg', 'way')).toEqual({ source: 'partial', monitor: 'none', derived: true, text: 'nur einzelne Regierungsvorlagen nennen die Adresse der Stellungnahmen zum Entwurf; der Monitor findet die Vorlage erst nach der Kundmachung, über das RIS' })
   })
 
   it('never calls Vorarlberg\'s closed drafts, way or Stellungnahmen the Land\'s gap (14.11.2026)', () => {
