@@ -359,9 +359,9 @@ export const VISION_UEBERBLICK_DE = {
   antwort: { ja: 'beantwortet', fehlt: 'fehlt', gesperrt: 'für Programme gesperrt' },
   lizenz: { ja: 'mit freier Lizenz', teils: 'nur für einen Teil oder unklar', fehlt: 'nicht angegeben' },
   gesetzblatt: 'Wie bei allen zehn im RIS: an einem Ort, in derselben Datenstruktur, über eine Schnittstelle abrufbar, mit fester Adresse und offener Lizenz.',
-  fuss: 'Gesetze, keine Verordnungen. Wo wir nur ein oder zwei Fälle gelesen haben, steht es dabei.',
+  fuss: 'Gesetze, keine Verordnungen. Fehlt eine Antwort auch nur bei einem Gesetz, zählt sie als Lücke. Wo wir nur ein oder zwei Fälle gelesen haben, steht es dabei.',
   /** The day the inventory was read, as the credit line prints it. */
-  asOf: '23.12.2026',
+  asOf: '24.12.2026',
   haeufig: 'Was am häufigsten fehlt',
   haeufigText: 'Bei so vielen der zehn Stellen fanden wir die Lücke. Jede davon ist anderswo schon geschlossen.',
   /** Under a gap: who has closed it. */

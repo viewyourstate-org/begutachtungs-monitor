@@ -320,7 +320,9 @@ Register des Landtags sagt die Antwort nichts.
 ## Niederösterreich
 
 **Register:** ja, „Verhandlungsgegenstände",
-`https://noe-landtag.gv.at/gegenstaende`, seit der I. GP (1921). Zwei Wege:
+`https://noe-landtag.gv.at/gegenstaende`, seit der I. GP (1921) nach der
+Auswahl der Seite (Nachtrag 24.12.2026: Zur I. bis III. GP findet die Suche
+nichts, zur IV. GP, 1945 bis 1949, 41 Einträge). Zwei Wege:
 das Formular (ein POST mit Feldern `tx_parliament_businesscases[…]`) und die
 Suchzeile mit Operatoren als GET, `?q=typ%3AIA` — die Hilfe der erweiterten
 Suche (`/gegenstaende/erweiterte-suche`) verlinkt selbst solche Adressen.

@@ -1,7 +1,7 @@
 /**
  * The overview of `/vision`: what the Bund and the nine Länder publish
  * about a draft of a law, station by station, held against the page's seven
- * questions (23.12.2026). Laws only, no Verordnungen; the question is
+ * questions (24.12.2026). Laws only, no Verordnungen; the question is
  * whether the answer is published at all, as data, as a document or on a
  * page. Whether the monitor reads it is not asked here
  * (`docs/decisions/vision.md`).
@@ -15,9 +15,10 @@
  * „alles veröffentlicht"; one proven gap makes it „teilweise"; nothing
  * answered is „fehlt"; no gap proven, but an answer only where programs are
  * turned away, is „gesperrt". The licence counts for itself and never for a
- * station. A gap is proven or it is no gap: an answer nobody found a
- * counterexample to is an answer, and where it was read on one or two cases
- * the words say so.
+ * station. A gap is proven or it is no gap, and one law without the answer
+ * proves it, however many have it; the words then say that it is few. An
+ * answer held in every case that was read. Its evidence names how many those
+ * were, and where they were one or two the words say so.
  *
  * NO RANKING. The rows stand in the order of `LAND_CODES`, no row is
  * summed, and no Land is named as the bad example (`docs/decisions/framing.md`).
@@ -79,8 +80,8 @@ export const VISION_BESTAND: Readonly<Record<VisionStelle, VisionBestand>> = {
         dokumente: ['ja', 'Beim Parlament, fast immer auch im RIS.'],
         auffindbar: ['ja', 'Im RIS seit etwa 2004.'],
         ereignis: ['ja', 'Ministerium, Titel und Beginn.'],
-        text: ['ja', 'Gesetzestext und Erläuterungen.'],
-        zusammenhang: ['ja', 'Das Vorblatt nennt das EU-Recht, das umgesetzt wird.'],
+        text: ['ja', 'Gesetzestext, fast immer mit Erläuterungen.'],
+        zusammenhang: ['fehlt', 'Das Vorblatt sagt fast immer, ob EU-Recht umgesetzt wird. Welche Richtlinie es ist, steht nicht bei jedem Entwurf.'],
       },
       begutachtung: {
         auffindbar: ['ja', 'Frist und Stellungnahmen bleiben beim Entwurf.'],
@@ -123,16 +124,16 @@ export const VISION_BESTAND: Readonly<Record<VisionStelle, VisionBestand>> = {
         mitreden: ['ja', 'Adresse und Frist auf der Website des Landes, Stellungnahmen nach Fristende.'],
       },
       vorlage: {
-        dokumente: ['ja', 'Als PDF im Register des Landtags (an einer Vorlage gelesen).'],
-        auffindbar: ['ja', 'Im Register des Landtags, nach Gesetzgebungsperioden (ältere Vorlagen nicht geöffnet).'],
+        dokumente: ['ja', 'Als PDF im Register des Landtags.'],
+        auffindbar: ['ja', 'Im Register des Landtags aufgelistet, seit 2005 nach Gesetzgebungsperioden.'],
         ereignis: ['ja', 'Ein Verlauf mit Tagen.'],
-        text: ['ja', 'Als PDF (an einer Vorlage gelesen).'],
+        text: ['ja', 'Als PDF, mit Erläuterungen.'],
         zusammenhang: ['fehlt', 'Kein Verweis auf den Entwurf.'],
-        mitreden: ['fehlt', 'Die Vorlage, die wir gelesen haben, erwähnt die Begutachtung nicht.'],
+        mitreden: ['fehlt', 'Keine der 14 Vorlagen, die wir gelesen haben, erwähnt die Begutachtung.'],
       },
       parlament: {
         dokumente: ['ja', 'Ausschussbericht und Wortprotokoll.'],
-        auffindbar: ['ja', 'Im Register des Landtags, nach Gesetzgebungsperioden (ältere Einträge nicht geöffnet).'],
+        auffindbar: ['ja', 'Im Register des Landtags aufgelistet, seit 2005 nach Gesetzgebungsperioden.'],
         ereignis: ['ja', 'Tag und Abstimmung nach Klubs.'],
         text: ['fehlt', 'Bei manchen Beschlüssen fehlt der beschlossene Text.'],
         zusammenhang: ['ja', 'Vorlage, Ausschuss und Beschluss stehen auf einer Seite.'],
@@ -144,10 +145,10 @@ export const VISION_BESTAND: Readonly<Record<VisionStelle, VisionBestand>> = {
   ktn: {
     stationen: {
       entwurf: {
-        dokumente: ['ja', 'Auf der Website des Landes, mit Erläuterungen.'],
+        dokumente: ['ja', 'Auf der Website des Landes, fast immer mit Erläuterungen.'],
         auffindbar: ['ja', 'Seit 2021, nach Jahren.'],
         ereignis: ['fehlt', 'Der Beginn fehlt.'],
-        text: ['ja', 'Als PDF, mit Textgegenüberstellung.'],
+        text: ['ja', 'Als PDF, meist mit Textgegenüberstellung.'],
         zusammenhang: ['ja', 'Die Erläuterungen nennen das EU-Recht, das umgesetzt wird.'],
       },
       begutachtung: {
@@ -160,9 +161,9 @@ export const VISION_BESTAND: Readonly<Record<VisionStelle, VisionBestand>> = {
         dokumente: ['ja', 'Auf der Website des Landes.'],
         auffindbar: ['ja', 'Nach Jahren, wie die Entwürfe.'],
         ereignis: ['ja', 'Tag der Regierungssitzung.'],
-        text: ['ja', 'Als PDF, mit Textgegenüberstellung.'],
+        text: ['ja', 'Als PDF, meist mit Textgegenüberstellung.'],
         zusammenhang: ['fehlt', 'Die Vorlage selbst nennt den Entwurf nicht. Auf data.gv.at stehen beide seit September 2025 oft in einem Eintrag.'],
-        mitreden: ['fehlt', 'Die zwei Vorlagen, die wir gelesen haben, sagen nicht, was aus den Stellungnahmen wurde.'],
+        mitreden: ['fehlt', 'Von drei Vorlagen, die wir gelesen haben, sagt eine zu einer einzelnen Bestimmung, was die Begutachtung ergab. Zwei sagen dazu nichts.'],
       },
       parlament: {
         dokumente: ['gesperrt', 'Die Protokolle stehen auf Seiten, die Programme nicht lesen dürfen.'],
@@ -178,11 +179,11 @@ export const VISION_BESTAND: Readonly<Record<VisionStelle, VisionBestand>> = {
   noe: {
     stationen: {
       entwurf: {
-        dokumente: ['ja', 'Auf der Website des Landes, solange die Frist läuft.'],
+        dokumente: ['ja', 'Auf der Website des Landes, solange die Frist läuft (an zwei Gesetzen gelesen).'],
         auffindbar: ['fehlt', 'Mit dem Ende der Frist geht der Entwurf vom Netz. Oft steht er später wieder bei der Vorlage, in einer „Synopse“.'],
         ereignis: ['fehlt', 'Der Beginn fehlt.'],
         text: ['ja', 'Als PDF.'],
-        zusammenhang: ['ja', 'Ein eigener Abschnitt nennt das EU-Recht, das umgesetzt wird.'],
+        zusammenhang: ['ja', 'Der Gesetzestext nennt das EU-Recht, das umgesetzt wird.'],
       },
       begutachtung: {
         auffindbar: ['fehlt', 'Die Frist verschwindet mit dem Entwurf.'],
@@ -192,7 +193,7 @@ export const VISION_BESTAND: Readonly<Record<VisionStelle, VisionBestand>> = {
       },
       vorlage: {
         dokumente: ['ja', 'Im Register des Landtags.'],
-        auffindbar: ['ja', 'Im Register des Landtags, seit 1921.'],
+        auffindbar: ['ja', 'Im Register des Landtags, mindestens seit 1954.'],
         ereignis: ['ja', 'Ein Verlauf mit Tagen.'],
         text: ['ja', 'Als PDF.'],
         zusammenhang: ['fehlt', 'Meist liegt eine „Synopse“ bei, doch nicht jede enthält den Entwurf: Bei der Novelle der Bauordnung von 2025 stehen darin nur die Stellungnahmen.'],
@@ -200,7 +201,7 @@ export const VISION_BESTAND: Readonly<Record<VisionStelle, VisionBestand>> = {
       },
       parlament: {
         dokumente: ['ja', 'Ausschussantrag, Beschluss und Sitzungsbericht.'],
-        auffindbar: ['ja', 'Im Register des Landtags, seit 1921.'],
+        auffindbar: ['ja', 'Im Register des Landtags, mindestens seit 1954.'],
         ereignis: ['ja', 'Tag und Abstimmung nach Klubs.'],
         text: ['ja', 'Der beschlossene Text als PDF.'],
         zusammenhang: ['ja', 'Vorlage, Ausschuss, Beschluss und Gesetzblatt stehen auf einer Seite.'],
@@ -236,8 +237,8 @@ export const VISION_BESTAND: Readonly<Record<VisionStelle, VisionBestand>> = {
         dokumente: ['ja', 'Ausschussbericht und Wortprotokoll.'],
         auffindbar: ['ja', 'Seit 2020, wie die Entwürfe.'],
         ereignis: ['ja', 'Tag und Abstimmung, meist nach Klubs.'],
-        text: ['ja', 'Der Ausschussbericht enthält den Gesetzestext.'],
-        zusammenhang: ['ja', 'Alle Stationen stehen auf einer Seite, auch das Gesetzblatt.'],
+        text: ['fehlt', 'Der Ausschussbericht enthält den Gesetzestext. Ändert der Landtag ihn danach noch, zeigt erst das Gesetzblatt den beschlossenen Text.'],
+        zusammenhang: ['fehlt', 'Alle Stationen stehen auf einer Seite, auch das Gesetzblatt. Bei einem von zwölf Gesetzen fehlt dort der Ausschussbericht.'],
         mitreden: ['fehlt', AEUSSERN],
       },
     },
@@ -249,7 +250,7 @@ export const VISION_BESTAND: Readonly<Record<VisionStelle, VisionBestand>> = {
         dokumente: ['ja', 'Auf der Website des Landes.'],
         auffindbar: ['ja', 'Seit 2004.'],
         ereignis: ['ja', 'Titel und Beginn.'],
-        text: ['ja', 'Als PDF, oft mit Textgegenüberstellung.'],
+        text: ['ja', 'Als PDF, teils mit Textgegenüberstellung.'],
         zusammenhang: ['ja', 'Ein eigener Abschnitt nennt das EU-Recht, das umgesetzt wird.'],
       },
       begutachtung: {
@@ -260,18 +261,18 @@ export const VISION_BESTAND: Readonly<Record<VisionStelle, VisionBestand>> = {
       },
       vorlage: {
         dokumente: ['ja', 'Im Register des Landtags, mit Text und PDF.'],
-        auffindbar: ['ja', 'Im Register des Landtags, seit Mai 1994.'],
-        ereignis: ['fehlt', 'Der Tag des Einlangens fehlt.'],
+        auffindbar: ['ja', 'Im Register des Landtags, nach dessen Angabe seit Mai 1994.'],
+        ereignis: ['fehlt', 'Das Register nennt einen Tag, sagt aber nicht, wofür er steht. Bei rund der Hälfte der Vorlagen ist es der Tag des Ausschussberichts.'],
         text: ['ja', 'Voller Text im Register, dazu das PDF.'],
         zusammenhang: ['fehlt', 'Nur einzelne Vorlagen nennen die Adresse der Stellungnahmen zum Entwurf.'],
         mitreden: ['ja', 'Ein eigener Abschnitt beschreibt das Ergebnis der Begutachtung.'],
       },
       parlament: {
         dokumente: ['ja', 'Ausschussbericht und Sitzungsprotokoll.'],
-        auffindbar: ['ja', 'Im Register des Landtags, seit Mai 1994.'],
-        ereignis: ['ja', 'Tag und Abstimmung nach Klubs.'],
+        auffindbar: ['ja', 'Im Register des Landtags, nach dessen Angabe seit Mai 1994.'],
+        ereignis: ['ja', 'Tag und Abstimmung, meist nach Klubs.'],
         text: ['fehlt', 'Der Ausschussbericht enthält nur seine Änderungen. Den beschlossenen Text zeigt erst das Gesetzblatt.'],
-        zusammenhang: ['ja', 'Vorlage und Ausschussbericht verweisen aufeinander.'],
+        zusammenhang: ['ja', 'Der Ausschussbericht nennt die Nummer der Vorlage.'],
         mitreden: ['fehlt', AEUSSERN],
       },
     },
@@ -281,7 +282,7 @@ export const VISION_BESTAND: Readonly<Record<VisionStelle, VisionBestand>> = {
     stationen: {
       entwurf: {
         dokumente: ['ja', 'Im Verzeichnis des Landtags und auf der Website des Landes.'],
-        auffindbar: ['ja', 'Seit November 2000.'],
+        auffindbar: ['ja', 'Nach Angabe des Landes seit November 2000.'],
         ereignis: ['ja', 'Beginn und Ende der Frist.'],
         text: ['ja', 'Als PDF.'],
         zusammenhang: ['ja', 'Die Folgenabschätzung nennt das EU-Recht, das umgesetzt wird.'],
@@ -298,13 +299,13 @@ export const VISION_BESTAND: Readonly<Record<VisionStelle, VisionBestand>> = {
         ereignis: ['ja', 'Tag der Einbringung.'],
         text: ['ja', 'Als Word-Dokument.'],
         zusammenhang: ['fehlt', 'Entwurf und Vorlage nennen einander nicht.'],
-        mitreden: ['fehlt', 'Die Vorlage, die wir gelesen haben, erwähnt die Stellungnahmen nicht.'],
+        mitreden: ['fehlt', 'Von zehn Vorlagen, zu denen es Stellungnahmen gab, geht eine auf einen Einwand ein. Neun erwähnen die Begutachtung nicht.'],
       },
       parlament: {
         dokumente: ['ja', 'Ausschussbericht, Beschluss und Stenographisches Protokoll.'],
         auffindbar: ['ja', 'Im Verzeichnis des Landtags, mindestens seit Juni 2015.'],
         ereignis: ['ja', 'Tag und Abstimmung nach Klubs.'],
-        text: ['ja', 'Der beschlossene Text als Word-Dokument.'],
+        text: ['fehlt', 'Dem Beschluss liegt der beschlossene Text bei. Bei einem von 17 Beschlüssen, die wir gelesen haben, fehlt er.'],
         zusammenhang: ['ja', 'Vorlage, Bericht und Beschluss tragen dieselbe Nummer.'],
         mitreden: ['fehlt', AEUSSERN],
       },
@@ -362,15 +363,15 @@ export const VISION_BESTAND: Readonly<Record<VisionStelle, VisionBestand>> = {
       },
       vorlage: {
         dokumente: ['ja', 'Auf der Seite des Vorhabens.'],
-        auffindbar: ['ja', 'Im Informationssystem des Landtags, ab 1948.'],
-        ereignis: ['ja', 'Eingelangt, zugewiesen, behandelt, je mit Tag.'],
+        auffindbar: ['ja', 'Im Informationssystem des Landtags, nach Jahren.'],
+        ereignis: ['ja', 'Eingelangt, zugewiesen, behandelt, je mit Tag (an einer Vorlage gelesen).'],
         text: ['ja', 'Als PDF.'],
         zusammenhang: ['ja', 'Entwurf und Vorlage stehen auf derselben Seite.'],
-        mitreden: ['fehlt', 'Die zwei Vorlagen, die wir gelesen haben, erwähnen die Stellungnahmen nicht.'],
+        mitreden: ['fehlt', 'Von zehn Vorlagen, zu denen es Stellungnahmen gab, sagt eine, was die Begutachtung ergab. Neun erwähnen sie nicht.'],
       },
       parlament: {
         dokumente: ['fehlt', 'Kein Ausschussbericht zu Gesetzen. Die Protokolle reichen im Informationssystem bis Juni 2023.'],
-        auffindbar: ['ja', 'Im Informationssystem des Landtags, ab 1948.'],
+        auffindbar: ['ja', 'Im Informationssystem des Landtags, nach Jahren.'],
         ereignis: ['fehlt', 'Der Tag und „Angenommen“ stehen da, die Abstimmung nicht.'],
         text: ['ja', 'Der beschlossene Text als PDF.'],
         zusammenhang: ['ja', 'Vorlage, Beschluss und Gesetzblatt stehen auf der Seite des Vorhabens.'],
@@ -398,14 +399,14 @@ export const VISION_BESTAND: Readonly<Record<VisionStelle, VisionBestand>> = {
         dokumente: ['ja', 'In der Infodat, dem Verzeichnis der Stadt, als PDF.'],
         auffindbar: ['ja', 'In der Infodat, seit 1973.'],
         ereignis: ['fehlt', 'Der Tag der Einbringung fehlt.'],
-        text: ['ja', 'Als PDF, mit Textgegenüberstellung.'],
+        text: ['ja', 'Als PDF, fast immer mit Textgegenüberstellung.'],
         zusammenhang: ['fehlt', 'Kein Verweis auf den Entwurf.'],
-        mitreden: ['fehlt', 'Die Vorlage, die wir gelesen haben, erwähnt die Begutachtung nicht.'],
+        mitreden: ['fehlt', 'Keine der acht Vorlagen, die wir gelesen haben, erwähnt die Begutachtung.'],
       },
       parlament: {
         dokumente: ['fehlt', 'Die Protokolle sind da, ein Ausschussbericht fehlt.'],
         auffindbar: ['ja', 'In der Infodat, seit 1973.'],
-        ereignis: ['ja', 'Tag und Abstimmung nach Klubs (an zwei Gesetzen gelesen).'],
+        ereignis: ['ja', 'Tag und Abstimmung nach Klubs.'],
         text: ['fehlt', 'Den beschlossenen Text zeigt erst das Gesetzblatt.'],
         zusammenhang: ['ja', 'Der Eintrag nennt Nummer und Tag des Gesetzblatts.'],
         mitreden: ['fehlt', AEUSSERN],
@@ -454,6 +455,7 @@ const HAEUFIG: readonly { text: string; station: VisionStation; frage: VisionFra
   { text: 'Was aus den Stellungnahmen wurde, steht nicht in jeder Regierungsvorlage.', station: 'vorlage', frage: 'mitreden' },
   { text: 'Im Parlament oder Landtag steht nicht, ob man sich noch äußern kann.', station: 'parlament', frage: 'mitreden' },
   { text: 'Nicht jede Regierungsvorlage verweist auf ihren Entwurf.', station: 'vorlage', frage: 'zusammenhang' },
+  { text: 'Nicht zu jedem Gesetz ist der beschlossene Text schon vor dem Gesetzblatt zu finden.', station: 'parlament', frage: 'text' },
   { text: 'Das Ende der Frist oder der ganze Entwurf ist später nicht mehr zu finden.', station: 'begutachtung', frage: 'auffindbar' },
   { text: 'Der Beginn der Frist fehlt.', station: 'begutachtung', frage: 'ereignis' },
 ]
