@@ -73,6 +73,8 @@ export interface PageDoor {
   station?: string | null
   /** The Frist's calendar file, offered on the full card while it runs. */
   icsHref?: string | null
+  /** The calendar button's words where the date is no Frist (the workshop's); it then stands without a `deadline`. */
+  icsLabel?: string
   /** One plain sentence under the heading. */
   note?: string | null
   /** A gap sentence under the heading (`GapNote`), where the source names no address to go to. */

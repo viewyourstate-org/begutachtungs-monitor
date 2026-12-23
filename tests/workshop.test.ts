@@ -1,14 +1,14 @@
 import { describe, expect, it } from 'vitest'
 import { buildWorkshopIcs } from '../server/utils/workshopIcs'
-import { WORKSHOP, upcomingWorkshop, workshopBannerDe, workshopRoom, workshopSpanDe, workshopStage, type Workshop } from '../shared/utils/workshop'
+import { isSafeLinkHref } from '../shared/utils/safeExternalUrl'
+import { WORKSHOP, upcomingWorkshop, workshopBannerDe, workshopSpanDe, workshopStage, type Workshop } from '../shared/utils/workshop'
 
 /** A fixed workshop, so the tests outlive the one on the site. */
 const W: Workshop = {
   start: '2027-02-22T19:00:00+01:00',
   end: '2027-02-22T20:30:00+01:00',
   announcedFrom: '2027-01-07',
-  registerFrom: '2027-02-08',
-  roomUrl: 'https://video.example/raum',
+  room: { url: 'https://video.example/raum', provider: 'Beispiel', privacyUrl: 'https://video.example/datenschutz' },
 }
 const at = (iso: string) => new Date(iso)
 
@@ -16,9 +16,7 @@ describe('workshopStage', () => {
   it.each([
     ['2027-01-06T23:59:00+01:00', null],
     ['2027-01-07T00:00:00+01:00', 'save'],
-    ['2027-02-07T23:59:00+01:00', 'save'],
-    ['2027-02-08T00:00:00+01:00', 'register'],
-    ['2027-02-21T23:59:00+01:00', 'register'],
+    ['2027-02-21T23:59:00+01:00', 'save'],
     ['2027-02-22T00:00:00+01:00', 'today'],
     ['2027-02-22T20:29:00+01:00', 'today'],
     ['2027-02-22T20:30:00+01:00', null],
@@ -33,22 +31,9 @@ describe('workshopStage', () => {
   })
 })
 
-describe('workshopRoom', () => {
-  it('names the room on the day only', () => {
-    expect(workshopRoom(at('2027-02-21T19:00:00+01:00'), W)).toBeNull()
-    expect(workshopRoom(at('2027-02-22T09:00:00+01:00'), W)).toBe('https://video.example/raum')
-    expect(workshopRoom(at('2027-02-22T21:00:00+01:00'), W)).toBeNull()
-  })
-
-  it('names none on the day while none is set', () => {
-    expect(workshopRoom(at('2027-02-22T09:00:00+01:00'), { ...W, roomUrl: null })).toBeNull()
-  })
-})
-
 describe('the words', () => {
   it('gives each stage its sentence and its link', () => {
     expect(workshopBannerDe('save', W)).toEqual({ text: 'Save the date: Online-Feedback-Workshop am Montag, 22.\u00a0Februar, 19:00\u00a0Uhr', link: 'Mehr dazu' })
-    expect(workshopBannerDe('register', W)).toEqual({ text: 'Online-Feedback-Workshop am Montag, 22.\u00a0Februar, 19:00\u00a0Uhr', link: 'Jetzt anmelden' })
     expect(workshopBannerDe('today', W)).toEqual({ text: 'Heute um 19:00\u00a0Uhr: Online-Feedback-Workshop', link: 'Teilnehmen' })
     expect(workshopSpanDe(W)).toBe('19:00\u2060–\u206020:30\u00a0Uhr')
   })
@@ -57,13 +42,22 @@ describe('the words', () => {
 describe('the workshop on the site', () => {
   it('has its days in order, and starts and ends at the hour its offset says in Vienna', () => {
     if (!WORKSHOP) return
-    const { start, end, announcedFrom, registerFrom } = WORKSHOP
+    const { start, end, announcedFrom } = WORKSHOP
     const day = start.slice(0, 10)
-    expect(announcedFrom < registerFrom && registerFrom < day).toBe(true)
+    expect(announcedFrom < day).toBe(true)
     expect(Date.parse(start)).toBeLessThan(Date.parse(end))
     expect(end.slice(0, 10)).toBe(day)
     const vienna = new Intl.DateTimeFormat('de-AT', { hour: '2-digit', minute: '2-digit', timeZone: 'Europe/Vienna' })
     for (const iso of [start, end]) expect(vienna.format(new Date(iso))).toBe(iso.slice(11, 16))
+  })
+})
+
+describe('the room', () => {
+  it('is the link for taking part, never the one that moderates or manages it', () => {
+    if (!WORKSHOP) return
+    // Freifunk München: `/reserve/h/…` moderates, `/reserve/#k=…` manages, `/reserve/s/…` takes part.
+    expect(WORKSHOP.room.url).not.toMatch(/\/reserve\/(?:h\/|#)/)
+    expect(isSafeLinkHref(WORKSHOP.room.url)).toBe(true)
   })
 })
 

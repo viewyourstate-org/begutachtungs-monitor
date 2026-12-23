@@ -1958,19 +1958,21 @@ the reasoning in full stands in that component's header comment.
   own „Gelesen" marks are kept there).
 - **A workshop is announced in one line under the header, and the line
   runs by itself** (23.12.2026; `shared/utils/workshop.ts`,
-  `WorkshopBanner`, `/workshop`). It asks to save the date, then to
-  register, on the day itself to come, and is gone afterwards: the days
-  stand in one record, so nobody has to deploy on the evening.
+  `WorkshopBanner`, `/workshop`). It asks to save the date, on the day
+  itself to come, and is gone afterwards: the days stand in one record, so
+  nobody has to deploy on the evening.
   - It cannot be closed: remembering that would store something in the
     reader's browser. So it stays quiet: the page's surface, one line, blue
     only on its link, and not shown on `/workshop` itself.
-  - The room is a link on `/workshop`, shown on the day in the place of the
-    registration, so whoever follows the banner sees it first, and never a
-    redirect: a redirect would connect a reader's device to the video
-    service because they opened a page of this site, against
-    `/datenschutz`.
-  - Registering is an optional mail; a form or a list of names would be
-    personal data to store and to run.
+  - Nobody registers (maintainer, 23.12.2026): how many come is no figure
+    the evening depends on, and a mail or a form would be a step for them
+    and personal data for us.
+  - The room is a button on `/workshop`, in the door card (the page's one
+    thing to do) beside the calendar's, and never a redirect: a redirect
+    would connect a reader's device to the video service because they
+    opened a page of this site, against `/datenschutz`. It shows weeks
+    ahead, so the room is a reserved one whose moderation hangs on a link
+    of its own; in an ordinary Jitsi room the first to enter moderates.
   - `/workshop` stays for the next workshop and says when none is planned.
     An announcement is no change of the monitor, so it gets no entry under
     „Was sich geändert hat".

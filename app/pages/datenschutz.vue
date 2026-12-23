@@ -78,7 +78,6 @@
 import { isSiteFeedbackOn, SITE_FEEDBACK_KEEP_DAYS } from '#shared/utils/siteFeedback'
 import { REPORT_LABEL_DE } from '~/utils/contact'
 import { PAGE_NAME_DE } from '#shared/utils/pageNames'
-import { WORKSHOP_PATH } from '#shared/utils/workshop'
 
 usePageSeo({
   title: PAGE_NAME_DE['/datenschutz'],
@@ -231,12 +230,6 @@ const siteFeedback = isSiteFeedbackOn(useRuntimeConfig().public.siteFeedback)
         Art 6 Abs 1 lit f DSGVO (berechtigtes Interesse an der Beantwortung
         von Anfragen). Die Nachrichten werden gelöscht, sobald sie nicht
         mehr gebraucht werden, spätestens nach zwei Jahren.
-      </p>
-      <p>
-        Eine <NuxtLink :to="WORKSHOP_PATH" class="link-inline">Anmeldung zu einem Workshop</NuxtLink>
-        per E-Mail wird nur für dessen Planung verwendet und nach dem
-        Workshop gelöscht. Rechtsgrundlage ist Art 6 Abs 1 lit f DSGVO
-        (berechtigtes Interesse an der Planung).
       </p>
       <p>
         Die Adresse ist eine reine Weiterleitung ohne eigenes Postfach; sie

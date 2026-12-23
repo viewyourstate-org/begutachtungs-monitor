@@ -1,8 +1,8 @@
 /**
  * The next workshop as an iCalendar file with one event
  * (`server/routes/workshop.ics.get.ts`). The place is this site's page, not
- * the video room: the page carries the room's link on the day, and stays
- * right if the room changes after the file was saved.
+ * the video room: the page carries the room's link, and stays right if the
+ * room changes after the file was saved.
  */
 import { WORKSHOP_NAME_DE, WORKSHOP_PATH, type Workshop } from '#shared/utils/workshop'
 import { FEED_UID_DOMAIN, escapeIcsText, foldIcsLine } from './feeds'
@@ -26,7 +26,7 @@ export function buildWorkshopIcs(siteUrl: string, workshop: Workshop): string {
     `DTEND:${icsUtc(workshop.end)}`,
     `SUMMARY:${escapeIcsText(`${WORKSHOP_NAME_DE} zum Begutachtungs-Monitor`)}`,
     `LOCATION:${escapeIcsText(page)}`,
-    `DESCRIPTION:${escapeIcsText(`Online. Der Link zum Videoraum steht am Tag des Workshops auf ${page}`)}`,
+    `DESCRIPTION:${escapeIcsText(`Online, ohne Anmeldung. Der Link zum Videoraum steht auf ${page}`)}`,
     `URL:${page}`,
     'END:VEVENT',
     'END:VCALENDAR',
