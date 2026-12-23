@@ -48,28 +48,34 @@ const facts: Fact[] = workshop
         keines.
       </p>
       <FactList :facts="facts" class="mt-6" />
-      <ProseSection id="anmelden" heading="Anmelden" first>
+      <!-- On the day the banner says „Teilnehmen": the room comes first, and
+           a mail that helps with the planning is no longer asked for. -->
+      <ProseSection v-if="room" id="videoraum" heading="Zum Videoraum" first>
         <p>
-          Eine kurze E-Mail an
-          <a :href="contact.mailtoWith(`Anmeldung: Workshop am ${day}`)" class="link-inline">{{ contact.email }}</a>
-          genügt. Sie hilft beim Planen; wer sich nicht anmeldet, kann
-          trotzdem kommen. Was mit der E-Mail geschieht, steht unter
-          <NuxtLink to="/datenschutz#mail" class="link-inline">Datenschutz</NuxtLink>.
-        </p>
-        <p>
-          <a :href="WORKSHOP_ICS_PATH" class="link-inline">Termin in den Kalender übernehmen</a>
-        </p>
-      </ProseSection>
-      <ProseSection id="videoraum" heading="Zum Videoraum">
-        <p v-if="room">
           <ExternalLink :href="room" class="link-inline">Videoraum öffnen</ExternalLink>.
           Der Raum läuft bei einem anderen Anbieter; dort gelten dessen
           Bestimmungen.
         </p>
-        <p v-else>
-          Der Link zum Videoraum steht am Tag des Workshops auf dieser Seite.
-        </p>
       </ProseSection>
+      <template v-else>
+        <ProseSection id="anmelden" heading="Anmelden" first>
+          <p>
+            Eine kurze E-Mail an
+            <a :href="contact.mailtoWith(`Anmeldung: Workshop am ${day}`)" class="link-inline">{{ contact.email }}</a>
+            genügt. Sie hilft beim Planen; wer sich nicht anmeldet, kann
+            trotzdem kommen. Was mit der E-Mail geschieht, steht unter
+            <NuxtLink to="/datenschutz#mail" class="link-inline">Datenschutz</NuxtLink>.
+          </p>
+          <p>
+            <a :href="WORKSHOP_ICS_PATH" class="link-inline">Termin in den Kalender übernehmen</a>
+          </p>
+        </ProseSection>
+        <ProseSection id="videoraum" heading="Zum Videoraum">
+          <p>
+            Der Link zum Videoraum steht am Tag des Workshops auf dieser Seite.
+          </p>
+        </ProseSection>
+      </template>
     </template>
     <template v-else>
       <p class="mt-3 leading-relaxed text-ink-secondary">

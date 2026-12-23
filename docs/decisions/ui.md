@@ -1964,7 +1964,8 @@ the reasoning in full stands in that component's header comment.
   - It cannot be closed: remembering that would store something in the
     reader's browser. So it stays quiet: the page's surface, one line, blue
     only on its link, and not shown on `/workshop` itself.
-  - The room is a link on `/workshop`, shown on the day, and never a
+  - The room is a link on `/workshop`, shown on the day in the place of the
+    registration, so whoever follows the banner sees it first, and never a
     redirect: a redirect would connect a reader's device to the video
     service because they opened a page of this site, against
     `/datenschutz`.
