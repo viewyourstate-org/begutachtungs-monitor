@@ -47,6 +47,7 @@ import {
   SITE_LEVEL_LABEL_DE,
   WEGE_PATH,
 } from './levelPaths'
+import { WORKSHOP_NAME_DE } from './workshop'
 
 /**
  * The name of the page of ways (10.12.2026: one page for the EU, the Bund
@@ -78,6 +79,7 @@ export const PAGE_NAME_DE = {
   '/zugriffe': DATEN_TITLE_DE.zugriffe,
   '/suche': 'Suche',
   '/abonnieren': 'Kalender und Feeds abonnieren',
+  '/workshop': WORKSHOP_NAME_DE,
   '/ueber': 'Über das Projekt',
   '/impressum': 'Impressum',
   '/datenschutz': 'Datenschutz',

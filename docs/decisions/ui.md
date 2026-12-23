@@ -1956,6 +1956,23 @@ the reasoning in full stands in that component's header comment.
   so a reader can close the dialog, look and come back; it is never
   written to the browser's storage (`/datenschutz`: only the reader's
   own „Gelesen" marks are kept there).
+- **A workshop is announced in one line under the header, and the line
+  runs by itself** (23.12.2026; `shared/utils/workshop.ts`,
+  `WorkshopBanner`, `/workshop`). It asks to save the date, then to
+  register, on the day itself to come, and is gone afterwards: the days
+  stand in one record, so nobody has to deploy on the evening.
+  - It cannot be closed: remembering that would store something in the
+    reader's browser. So it stays quiet: the page's surface, one line, blue
+    only on its link, and not shown on `/workshop` itself.
+  - The room is a link on `/workshop`, shown on the day, and never a
+    redirect: a redirect would connect a reader's device to the video
+    service because they opened a page of this site, against
+    `/datenschutz`.
+  - Registering is an optional mail; a form or a list of names would be
+    personal data to store and to run.
+  - `/workshop` stays for the next workshop and says when none is planned.
+    An announcement is no change of the monitor, so it gets no entry under
+    „Was sich geändert hat".
 - **The contact address is configuration**
   (`runtimeConfig.public.contactEmail`, `useContact`), as the site's
   address is: no page writes it out.

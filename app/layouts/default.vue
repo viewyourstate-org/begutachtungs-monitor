@@ -16,6 +16,7 @@ provideSiteFeedback()
       Zum Inhalt springen
     </a>
     <AppHeader />
+    <WorkshopBanner />
     <!-- The layout owns page padding; pages only set their own max width. -->
     <main id="main" class="page-frame flex-1 py-8 sm:py-12">
       <slot />
