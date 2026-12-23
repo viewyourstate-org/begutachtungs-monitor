@@ -77,9 +77,11 @@ const CELL = [
   'focus-ring-off focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-accent',
 ].join(' ')
 /* Open, the cell is framed in ink: selection is ink. A clear border would
- * show in forced colours, so there it takes the ground's. */
+ * show in forced colours, so there it takes the ground's. Under a finger
+ * there is no hover to say that a mark opens, so there every cell has a
+ * faint frame. */
 const CELL_OPEN = 'border-ink'
-const CELL_SHUT = 'border-transparent forced-colors:border-[Canvas]'
+const CELL_SHUT = 'border-transparent pointer-coarse:border pointer-coarse:border-hairline forced-colors:border-[Canvas]'
 </script>
 
 <template>
@@ -152,7 +154,7 @@ const CELL_SHUT = 'border-transparent forced-colors:border-[Canvas]'
               :class="[
                 edgeAt(i),
                 zi > 0 && '@[44rem]:border-t @[44rem]:border-t-hairline',
-                'block p-0 @max-[44rem]:pb-2 @[44rem]:table-cell @[44rem]:h-11 @[44rem]:p-0.5 @[44rem]:align-middle',
+                'block p-0 @max-[44rem]:px-0.5 @max-[44rem]:pb-2 @[44rem]:table-cell @[44rem]:h-11 @[44rem]:p-0.5 @[44rem]:align-middle',
               ]"
             >
               <NuxtLink

@@ -1137,7 +1137,10 @@ the reasoning in full stands in that component's header comment.
   (`?quelle=tirol.vorlage`, `?quelle=tirol`; `visionMarks.ts`), so they work
   without JavaScript and can be sent; the open cell is framed in ink, one
   answer stands open at a time, and the line just clicked stays under the
-  pointer when the one above it closes (`useStayPut`). Over the stations'
+  pointer when the one above it closes (`useStayPut`). Under a finger, where
+  no hover says that a mark opens, each cell has a faint frame. Not taken up:
+  one cell open from the start to show it; its words would stand between the
+  rows, and the ten side by side are what the table is for. Over the stations'
   names runs the law's way, a dot per station on one line
   (`VisionWegPunkt`), so the table reads as the way it follows; a column
   that is no station has none. One markup at every width, restyled by the

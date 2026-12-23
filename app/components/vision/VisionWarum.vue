@@ -25,8 +25,9 @@ const FUNDE = [DE.orte, DE.weg, DE.richtlinie]
         <div class="text-ink-secondary">
           <p v-if="typeof f.mehr === 'string'">{{ f.mehr }}</p>
           <p v-else>{{ f.mehr.before }}<ExternalLink :href="f.mehr.link.href" class="link-inline">{{ f.mehr.link.label }}</ExternalLink>{{ f.mehr.after }}</p>
-          <ul v-if="'schreibweisen' in f" role="list" class="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-ink">
-            <li v-for="s in f.schreibweisen" :key="s" class="whitespace-nowrap">{{ s }}</li>
+          <!-- One under the other: that no two are written alike shows only where they start on one line. -->
+          <ul v-if="'schreibweisen' in f" role="list" class="mt-2 border-l-2 border-hairline-on-frame pl-3 text-ink">
+            <li v-for="s in f.schreibweisen" :key="s">{{ s }}</li>
           </ul>
         </div>
         <p class="text-ink md:border-l md:border-hairline md:pl-8"><span class="font-semibold">{{ DE.ziel }}:</span> {{ f.ziel }}</p>

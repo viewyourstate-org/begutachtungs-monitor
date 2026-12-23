@@ -19,11 +19,11 @@ const ROW = 'grid grid-cols-[minmax(0,1fr)_5.5rem] items-center gap-x-4 sm:grid-
   <div>
     <p v-for="a in DE.absaetze.slice(0, 2)" :key="a" class="mt-3 leading-relaxed text-ink-secondary">{{ a }}</p>
     <ChartFigure :caption="DE.bild.caption">
-      <!-- Whose cell is whose: the first the Bund's, the nine after it the Länder's. -->
+      <!-- Whose cell is whose: the first the Bund's, the nine after it the Länder's; on a phone a cell is narrower than „Bund". -->
       <div :class="ROW" aria-hidden="true">
         <div class="grid grid-cols-10 gap-x-1 text-xs font-medium text-ink-secondary sm:col-start-2">
           <span class="whitespace-nowrap">{{ DE.bild.bund }}</span>
-          <span class="col-span-9 ml-1 flex items-center gap-2 whitespace-nowrap">{{ DE.bild.laender }}<span class="h-px grow bg-hairline" /></span>
+          <span class="col-span-8 col-start-3 flex items-center sm:col-span-9 sm:col-start-2 sm:ml-1 gap-2 whitespace-nowrap">{{ DE.bild.laender }}<span class="h-px grow bg-hairline" /></span>
         </div>
       </div>
       <ul role="list" class="mt-1.5 space-y-4 sm:space-y-3">
