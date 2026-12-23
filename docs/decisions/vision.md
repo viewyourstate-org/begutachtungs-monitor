@@ -95,6 +95,13 @@ table. What an entry holds, and the other areas: `docs/decisions.md`.
   state and no address, because it changes the picture and not what the page
   holds. An opened row says both at once, so nothing is missing without
   JavaScript.
+- **The ten that make laws share one sheet, with one arrow in and one out**
+  (maintainer, 23.12.2026; `VisionEbenen`). With a sheet each for the Bund
+  and the Länder, the sentence on how one level's law reaches the next stood
+  beside the right one of two arrows and spoke of both; on a phone the one
+  arrow led to the Bund alone. A forked arrow was rejected: the sentence
+  would stand at one branch again, and two lines that meet mean something
+  else in the next figure.
 - **The two ways into the parliament stand side by side and meet there**
   (maintainer, 23.12.2026; `VisionWege`). Their rows are shared, so the
   Antrag stands level with the Regierungsvorlage, and the way over members

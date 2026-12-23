@@ -55,10 +55,11 @@ export const VISION_EBENEN_DE = {
   heading: 'Zehn Stellen machen in Österreich Gesetze',
   lead: 'Der Bund und die neun Länder. Die EU gibt Richtlinien vor, die Gemeinden führen Gesetze aus.',
   eu: { name: 'EU', was: 'Verordnungen und Richtlinien', wer: 'Europäisches Parlament und Rat, etwa die Datenschutz-Grundverordnung' },
-  euZuBund: 'Eine Verordnung der EU gilt direkt. Eine Richtlinie muss erst in ein Gesetz übernommen werden, vom Bund oder vom Land, je nachdem, wer zuständig ist.',
+  euZuZehn: 'Eine Verordnung der EU gilt direkt. Eine Richtlinie muss erst in ein Gesetz übernommen werden, vom Bund oder vom Land, je nachdem, wer zuständig ist.',
+  zehn: { name: 'Bund und Länder', was: 'Gesetze', wer: 'Beide regeln je ihre eigenen Bereiche. In wenigen gibt der Bund die Grundsätze vor und das Land regelt die Einzelheiten, etwa bei den Krankenanstalten.' },
   bund: { name: 'Bund', was: 'Bundesgesetze', wer: 'Nationalrat und Bundesrat, etwa Strafrecht, Mietrecht, Pensionen' },
   laender: { name: 'Länder', was: 'Landesgesetze', wer: 'der Landtag, etwa Bauordnung, Naturschutz, Kindergarten' },
-  bundZuGemeinde: 'Bund und Länder regeln je ihre eigenen Bereiche. In wenigen gibt der Bund die Grundsätze vor und das Land regelt die Einzelheiten, etwa bei den Krankenanstalten. Die Gemeinden führen diese Gesetze aus und erlassen dazu Verordnungen.',
+  zehnZuGemeinde: 'Die Gemeinden führen diese Gesetze aus und erlassen dazu Verordnungen.',
   gemeinde: { name: 'Gemeinde', was: 'Verordnungen, keine Gesetze', wer: 'der Gemeinderat, etwa der Flächenwidmungsplan' },
 } as const
 
