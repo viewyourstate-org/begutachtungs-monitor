@@ -360,12 +360,12 @@ export function visionTeile(text: string): { text: string; nr?: number }[] {
 }
 
 const ZAHL_DE = ['null', 'eine', 'zwei', 'drei', 'vier', 'fünf', 'sechs', 'sieben', 'acht', 'neun', 'zehn', 'elf', 'zwölf', 'dreizehn', 'vierzehn', 'fünfzehn']
-/** How many changes an institution can make by itself, or all of a kind, in words. */
-export function visionZahlDe(braucht?: VisionBraucht, institution?: string): string {
+/** How many changes there are, in words: all, those that need one thing or take one, two or all ten, and of one institution. */
+export function visionZahlDe(welche?: VisionBraucht | VisionWerMit, institution?: string): string {
   const n = VISION_INSTITUTIONEN
     .filter((i) => !institution || i.name === institution)
     .flatMap((i) => i.aenderungen)
-    .filter((a) => !braucht || a.braucht === braucht).length
+    .filter((a) => !welche || a.braucht === welche || VISION_WER_MIT[a.braucht] === welche).length
   return ZAHL_DE[n]!
 }
 const gross = (t: string) => t.charAt(0).toUpperCase() + t.slice(1)

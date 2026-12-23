@@ -22,6 +22,7 @@
  */
 import type { LawDiffSegment } from '#shared/types'
 import { BEDINGUNGEN, periodDe } from '#shared/utils/bedingungen'
+import { visionZahlDe } from './visionAenderungen'
 import type { VisionFrage } from './visionBestand'
 import { VISION_STELLEN, visionLuecken } from './visionBestand'
 
@@ -38,7 +39,10 @@ export const VISION_DE = {
   description: 'Wie ein Gesetz in Österreich entsteht, warum man seinen Weg so schwer verfolgen kann und was Bund und Länder dafür veröffentlichen müssten: die Vision des Begutachtungs-Monitors, mit einem Gesetz aus Salzburg als Beispiel.',
   lead: [
     'Vom ersten Entwurf bis zum Gesetzblatt sollte jede und jeder nachsehen können, was mit einem Gesetz geschieht, wo man mitreden kann und was aus den Stellungnahmen wurde. Beim Bund und in jedem Land. So wüssten auch die zehn Gesetzgeber voneinander und könnten sich abstimmen. Heute gelingt das nur mit viel Mühe.',
-    'Diese Seite zeigt, wie ein Gesetz entsteht, warum man seinen Weg so schwer verfolgen kann und was es dafür bräuchte. Am Ende steht ein Gesetz aus Salzburg, Station für Station, und wer dort was ändern kann.',
+    // The proof after the problem: it works for the finished laws, and what
+    // is left is mostly one institution's own decision. „Ein großer Teil":
+    // the Bund's drafts and Vorlagen are in the RIS already.
+    `Bei den fertigen Gesetzen geht das schon: Bund und Länder stellen sie in dasselbe öffentliche Verzeichnis, das RIS. Jedes Land hat das selbst beschlossen. Jetzt fehlt noch ein großer Teil des Weges davor. Und vieles davon braucht keine Einigung aller zehn: Im Beispiel Salzburg kann die zuständige Institution ${visionZahlDe('selbst')} von ${visionZahlDe()} Änderungen allein beschließen.`,
   ],
   abschnitte: 'Abschnitte dieser Seite',
 } as const

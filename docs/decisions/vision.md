@@ -45,6 +45,11 @@ table. What an entry holds, and the other areas: `docs/decisions.md`.
   sentence says anyway and the homepage's door still does. It stood over the
   answer to the worry of losing control; that part is headed „Selbst
   entscheiden, gemeinsam veröffentlichen", so no heading is there twice.
+- **The opening is the goal, the trouble, and the proof that it works**
+  (maintainer, 23.12.2026): the finished laws of all ten stand in the RIS
+  because each Land decided so itself, and most changes of the example are
+  one institution's own decision. A paragraph that said what the page holds
+  stood there; the list of its sections beside it does that.
 - **The Bund and the nine Länder first, the example last.** What holds for
   all ten stands in `visionTexte.ts` and `visionBestand.ts`; what belongs to
   one Land in `visionBeispiel.ts` and `visionAenderungen.ts`. A second Land
