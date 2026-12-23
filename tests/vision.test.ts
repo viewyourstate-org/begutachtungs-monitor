@@ -2,6 +2,7 @@ import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 import { BEDINGUNGEN } from '../shared/utils/bedingungen'
 import { BEDINGUNGEN_GESETZE } from '../shared/utils/bedingungenGesetze'
+import { todayIso } from '../shared/utils/format'
 import { GAP_LEAD_DE } from '../shared/utils/gaps'
 import { LAND_CODES, LAND_NAME, LAND_SLUG } from '../shared/utils/laender'
 import { PAGE_NAME_DE } from '../shared/utils/pageNames'
@@ -85,6 +86,14 @@ describe('the inventory of the ten', () => {
     expect(text).toContain(`${all.length} Prüfungen, keine offen: ${n('ja')} ja, ${n('ja, an ein bis zwei Fällen gelesen')} ja an ein bis zwei Fällen, ${n('Lücke belegt')} Lücken, ${n('für Programme gesperrt')} gesperrt.`)
   })
 
+  it('names in the evidence of every given answer how many cases it rests on', () => {
+    for (const a of answers.filter((a) => a.stand === 'ja')) {
+      // Days and years are no count.
+      const beleg = a.row!.beleg.replace(/\b\d\d\.\d\d\.\d{4}\b|\b(19|20)\d\d\b/g, '')
+      expect(beleg, `${a.name}, ${a.station}, ${a.frage}`).toMatch(/\d/)
+    }
+  })
+
   it('says in the words where an answer was read on one or two cases only', () => {
     const thin = answers.filter((a) => a.row!.stand.startsWith('ja, an ein'))
     expect(thin.length).toBeGreaterThan(0)
@@ -102,18 +111,20 @@ describe('the inventory of the ten', () => {
         if (stand === 'fehlt') expect([...states]).toEqual(['fehlt'])
       }
     }
-    expect(visionStand('bund', 'entwurf')).toBe('ja')
+    expect(visionStand('sbg', 'entwurf')).toBe('ja')
+    // Two of 155 drafts say they carry out a directive and name none.
+    expect(visionStand('bund', 'entwurf')).toBe('teils')
     expect(visionStand('t', 'vorlage')).toBe('gesperrt')
     expect(visionStand('sbg', 'vorlage')).toBe('teils')
   })
 
   it('counts per gap how many of the ten have it, most first, and names no Land that has it', () => {
-    expect(VISION_HAEUFIG.map((h) => h.stellen)).toEqual([8, 8, 7, 5, 4])
+    expect(VISION_HAEUFIG.map((h) => h.stellen)).toEqual([8, 8, 7, 6, 5, 4])
     expect(visionLuecken('vorlage', 'zusammenhang')).toBe(7)
     for (const h of VISION_HAEUFIG) for (const land of Object.values(LAND_NAME)) expect(h.text).not.toContain(land)
     // No gap that more of the ten have is left out of the list.
     const all = VISION_STATIONEN.flatMap((s) => VISION_BETRIFFT[s].map((f) => visionLuecken(s, f)))
-    expect(all.filter((n) => n > 4)).toHaveLength(4)
+    expect(all.filter((n) => n > 4)).toHaveLength(5)
   })
 
   it('names under a gap everyone proven to have closed it, nobody read on one or two cases only, and apart who is closed to programs', () => {
@@ -125,7 +136,7 @@ describe('the inventory of the ten', () => {
       // „Jede davon ist anderswo schon geschlossen."
       expect(h.geloest.length, h.text).toBeGreaterThan(0)
     }
-    expect(VISION_HAEUFIG.map((h) => h.geloest.length)).toEqual([1, 1, 2, 4, 6])
+    expect(VISION_HAEUFIG.map((h) => h.geloest.length)).toEqual([1, 1, 2, 3, 4, 6])
     expect(TEXTE.VISION_UEBERBLICK_DE.haeufigText).toContain('Jede davon ist anderswo schon geschlossen.')
   })
 
@@ -234,7 +245,8 @@ describe('the figures in the texts', () => {
 
   it('show the day of the reading, no later one', () => {
     const [d, m, y] = TEXTE.VISION_UEBERBLICK_DE.asOf.split('.')
-    expect(new Date(`${y}-${m}-${d}`).getTime()).toBeLessThanOrEqual(Date.now())
+    // By the calendar in Vienna: after midnight there it is still yesterday in UTC.
+    expect(`${y}-${m}-${d}` <= todayIso()).toBe(true)
   })
 })
 

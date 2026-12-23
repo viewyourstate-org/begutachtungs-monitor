@@ -1,6 +1,6 @@
 # Bestandsaufnahme zur Vision: Was Bund und Länder zu einem Gesetz veröffentlichen
 
-**Stand 23.12.2026.** Die Belege zur Seite `/vision`: zu jeder Antwort der
+**Stand 24.12.2026.** Die Belege zur Seite `/vision`: zu jeder Antwort der
 Übersicht, zum Beispiel aus Salzburg, zu den dreizehn Änderungen und zu den
 Zahlen im Text. Nur Gesetze, keine Verordnungen.
 
@@ -14,11 +14,16 @@ wurde nicht eigens geprüft.
 
 Vier Ergebnisse je Prüfung:
 
-- **ja:** beantwortet, kein Gegenbeispiel gefunden.
+- **ja:** beantwortet in jedem gelesenen Fall. Wie viele das waren, steht im
+  Beleg.
 - **ja, an ein bis zwei Fällen gelesen:** beantwortet, aber auf schmaler
   Grundlage. Auf der Seite steht es dabei.
-- **Lücke belegt:** Mindestens ein Fall zeigt, dass die Antwort fehlt. „Nicht
-  gefunden“ allein ist keine Lücke.
+- **Lücke belegt:** Mindestens ein Fall zeigt, dass die Antwort fehlt, auch
+  wenn viele andere sie haben; dann sagen die Worte, dass es einzelne sind.
+  „Nicht gefunden“ allein ist keine Lücke, eine Fehlerseite der Website auch
+  nicht, und auch nicht eine fehlende Beilage: Gibt es Erläuterungen oder eine
+  Textgegenüberstellung nur bei einem Teil der Entwürfe, sagen die Worte
+  „fast immer“, „meist“ oder „teils“.
 - **für Programme gesperrt:** steht nur dort, wo Programme nicht lesen
   dürfen. Ob die Antwort dort steht, bleibt offen.
 
@@ -29,8 +34,8 @@ Die Lizenz zählt für sich und nie für eine Station. Die Regel im Code:
 `visionStand` in `app/utils/visionBestand.ts`. `tests/vision.test.ts`
 vergleicht jede Zeile unten mit der Antwort auf der Seite.
 
-250 Prüfungen, keine offen: 138 ja, 4 ja an ein bis zwei
-Fällen, 87 Lücken, 21 gesperrt.
+250 Prüfungen, keine offen: 136 ja, 2 ja an ein bis zwei Fällen, 91 Lücken,
+21 gesperrt.
 
 ## 2. Wo gesucht wurde
 
@@ -52,6 +57,17 @@ Stelle etwas über ein Gesetz veröffentlichen kann:
 - **Tirol:** Die Landtagsevidenz schließt Programme mit ihrer `robots.txt`
   aus und wurde nicht gelesen. Ebenso die Protokolle des Kärntner Landtags.
 
+**Die Zahlen in den Belegen** stammen aus zwei Durchgängen. Gezählt ist, was
+der Monitor gespeichert hat: der Bund und Salzburg ganz, die Entwürfe von
+Burgenland, Kärnten, Oberösterreich und der Steiermark („Zählung vom
+14.12.2026“; „Messung vom 04.11.2026“ ist die zum EU-Recht,
+`pnpm corpus:eu-laender`). Einmal gelesen, mit Pausen und nach den Regeln
+jeder Website, sind am 23. und 24.12.2026 Vorlagen und Beschlüsse aus
+verschiedenen Jahren: rund 35 Seiten und Dokumente beim Burgenland, 45 bei
+der Steiermark, je 28 bei Vorarlberg und Wien, 27 bei Niederösterreich, 13
+bei Oberösterreich. Kärntens Vorlagen kamen über die Schnittstelle des
+Monitors.
+
 Kürzel unten: `datenlage.ts` ist die interne Übersicht des Monitors über
 seine Quellen (`shared/utils/datenlage.ts`), `burgenland.ts`, `kaernten.ts`
 und `stmkLandtag.ts` sind Leseprogramme unter `server/utils/laender`,
@@ -65,29 +81,29 @@ Monitor beim Abruf anlegt.
 
 | Station | Frage | Stand | Beleg |
 |---|---|---|---|
-| Entwurf | Wo finde ich die Dokumente? | ja | Entwurf mit Erläuterungen beim Parlament, fast immer auch im RIS (`datenlage.ts`) |
-| Entwurf | Bleibt alles auffindbar? | ja | im RIS seit etwa 2004, beim Parlament je Gesetzgebungsperiode (`datenlage.ts`) |
-| Entwurf | Was ist an der Station passiert? | ja | Ministerium, Titel und Beginn (`datenlage.ts`) |
-| Entwurf | Was steht im Text? | ja | Gesetzestext und Erläuterungen (`datenlage.ts`) |
-| Entwurf | Womit hängt die Station zusammen? | ja | EU-Bezug im Vorblatt (`datenlage.ts`) |
+| Entwurf | Wo finde ich die Dokumente? | ja | Gesetzestext beim Parlament bei allen 488 gezählten Entwürfen der XXVII. und XXVIII. GP, 473 davon auch im RIS (eigener Speicher, 24.12.2026) |
+| Entwurf | Bleibt alles auffindbar? | ja | im RIS seit etwa 2004 (Abschnitt 6); beim Parlament alle 488 gezählten Entwürfe der XXVII. und XXVIII. GP |
+| Entwurf | Was ist an der Station passiert? | ja | Beginn bei allen 165 Entwürfen der XXVIII. GP (`framing.md`, „Measured figures“), dazu Ministerium und Titel |
+| Entwurf | Was steht im Text? | ja | Gesetzestext bei allen 488 gezählten Entwürfen, Erläuterungen bei 483; ohne ein Dokument dieses Namens sind 14/ME, 55/ME, 85/ME und 88/ME (XXVII. GP) und 28/ME (XXVIII. GP) |
+| Entwurf | Womit hängt die Station zusammen? | Lücke belegt | 147 von 155 Entwürfen der XXVIII. GP haben im Vorblatt einen Abschnitt zum EU-Recht (`pnpm corpus:eu`, 24.12.2026); den Rechtsakt nennt meist erst der Gesetzestext. 33/ME (2025) sagt „Das Vorhaben dient der Umsetzung einer EU-Richtlinie“, 136/ME (2026) „flankierende Regelungen zu einer Richtlinie“; welche, steht weder im Vorblatt noch im Gesetzestext, in den Erläuterungen oder im Begleitschreiben |
 | Entwurf | Darf ich die Daten weiterverwenden? | Lücke belegt | im RIS CC BY 4.0; ein Entwurf der laufenden Periode (60/ME) steht nicht im RIS, in der XXVII. GP waren es 12 von 350, und für die Begutachtungsdaten des Parlaments gibt es keine Lizenz (`/quellen`) |
-| Begutachtung | Bleibt alles auffindbar? | ja | Frist und Stellungnahmen bleiben beim Entwurf (`datenlage.ts`) |
+| Begutachtung | Bleibt alles auffindbar? | ja | Beginn und Ende bei allen 165 Entwürfen der XXVIII. GP, auch bei den abgeschlossenen (`framing.md`); die Stellungnahmen bleiben beim Entwurf |
 | Begutachtung | Was ist an der Station passiert? | ja | Beginn und Ende bei allen 165 Entwürfen der XXVIII. GP (`framing.md`, „Measured figures“) |
-| Begutachtung | Womit hängt die Station zusammen? | ja | Frist und Stellungnahmen stehen beim Entwurf (`datenlage.ts`) |
-| Begutachtung | Wie kann ich mitreden? | ja | Formular, Frist und Stellungnahmen beim Parlament (`datenlage.ts`) |
+| Begutachtung | Womit hängt die Station zusammen? | ja | Frist und Stellungnahmen stehen auf der Seite des Entwurfs, bei allen 482 gespeicherten Seiten der XXVII. und XXVIII. GP |
+| Begutachtung | Wie kann ich mitreden? | ja | Formular, Frist und Stellungnahmen auf der Seite des Entwurfs, dieselben 482 Seiten (`datenlage.ts`) |
 | Begutachtung | Darf ich die Daten weiterverwenden? | Lücke belegt | das Parlament nimmt alles zu Stellungnahmen von der freien Nutzung aus (`/quellen`) |
-| Regierungsvorlage | Wo finde ich die Dokumente? | ja | beim Parlament und im RIS (`datenlage.ts`) |
-| Regierungsvorlage | Bleibt alles auffindbar? | ja | beim Parlament je Gesetzgebungsperiode |
-| Regierungsvorlage | Was ist an der Station passiert? | ja | Einlangen mit Tag |
-| Regierungsvorlage | Was steht im Text? | ja | Gesetzestext und Erläuterungen (`datenlage.ts`) |
+| Regierungsvorlage | Wo finde ich die Dokumente? | ja | Dokumente bei allen 585 gespeicherten Vorlagen der XXVI. bis XXVIII. GP (24.12.2026); im RIS seit 2004 (Abschnitt 6) |
+| Regierungsvorlage | Bleibt alles auffindbar? | ja | beim Parlament je Gesetzgebungsperiode, dieselben 585 Vorlagen |
+| Regierungsvorlage | Was ist an der Station passiert? | ja | Tag des Einlangens bei allen 585 Vorlagen |
+| Regierungsvorlage | Was steht im Text? | ja | Gesetzestext und Erläuterungen bei allen 582 Vorlagen zu Gesetzen; die übrigen drei sind Staatsverträge |
 | Regierungsvorlage | Womit hängt die Station zusammen? | Lücke belegt | ein Entwurf, der als Antrag weitergeht, trägt keinen Verweis; bei zusammengeführten Entwürfen fehlt er manchmal (`datenlage.ts`) |
 | Regierungsvorlage | Wie kann ich mitreden? | Lücke belegt | 105 von 119 Vorlagen der XXVIII. GP sagen nicht, was sie aus der Begutachtung übernommen haben (`framing.md`, Bedingung 1) |
 | Regierungsvorlage | Darf ich die Daten weiterverwenden? | ja | Listen CC BY 4.0, Dokumente freie Werke; Stellungnahmen ausgenommen (`/quellen`) |
-| Parlament | Wo finde ich die Dokumente? | ja | Ausschussbericht, Beschluss und Stenographisches Protokoll |
-| Parlament | Bleibt alles auffindbar? | ja | beim Parlament je Gesetzgebungsperiode |
-| Parlament | Was ist an der Station passiert? | ja | dritte Lesung und Bundesrat nach Klubs; die Abstimmung im Ausschuss steht im Ausschussbericht (474 von 474 gespeicherten Berichten zu einer Vorlage, 22.12.2026) |
+| Parlament | Wo finde ich die Dokumente? | ja | Ausschussbericht und Stenographisches Protokoll bei allen 546 Vorlagen der XXVI. bis XXVIII. GP, über die in dritter Lesung abgestimmt wurde |
+| Parlament | Bleibt alles auffindbar? | ja | beim Parlament je Gesetzgebungsperiode, dieselben 546 Vorlagen |
+| Parlament | Was ist an der Station passiert? | ja | Tag und Abstimmung in dritter Lesung bei allen 546 Vorlagen; die Abstimmung im Ausschuss steht im Ausschussbericht (474 von 474 gespeicherten Berichten zu einer Vorlage, 22.12.2026) |
 | Parlament | Was steht im Text? | Lücke belegt | bei 67 Entwürfen der XXVI. und XXVII. GP führt das Parlament die Fassungen nach Ausschuss und Nationalrat nicht (`framing.md`, „Text unverändert beschlossen“) |
-| Parlament | Womit hängt die Station zusammen? | ja | die Geschichtsseite der Vorlage trägt alle Schritte |
+| Parlament | Womit hängt die Station zusammen? | ja | die Geschichtsseite der Vorlage trägt alle Schritte, dieselben 546 Vorlagen |
 | Parlament | Wie kann ich mitreden? | ja | Stellungnahme bis zum Ende des parlamentarischen Verfahrens, § 23b GOG-NR, eigenes Formular |
 | Parlament | Darf ich die Daten weiterverwenden? | ja | Listen CC BY 4.0, Dokumente freie Werke; Stellungnahmen ausgenommen (`/quellen`) |
 
@@ -95,59 +111,59 @@ Monitor beim Abruf anlegt.
 
 | Station | Frage | Stand | Beleg |
 |---|---|---|---|
-| Entwurf | Wo finde ich die Dokumente? | ja | Entwurf und Erläuterungen im Archiv des Landes (`datenlage.ts`) |
-| Entwurf | Bleibt alles auffindbar? | ja | seit 2007 (`datenlage.ts`) |
+| Entwurf | Wo finde ich die Dokumente? | ja | Entwurf mit Erläuterungen bei allen 241 Gesetzesentwürfen seit 2018 (Zählung vom 14.12.2026, `shared/data/datenlage.json`) |
+| Entwurf | Bleibt alles auffindbar? | ja | das Archiv des Landes reicht bis 2007 (`datenlage.ts`); 241 Gesetzesentwürfe seit 2018 gezählt |
 | Entwurf | Was ist an der Station passiert? | Lücke belegt | kein Beginn: 585 von 585 Einträgen ohne (`datenlage.ts`, Zählung 03.12.2026) |
-| Entwurf | Was steht im Text? | ja | PDF (`datenlage.ts`) |
-| Entwurf | Womit hängt die Station zusammen? | ja | EU-Bezug im Vorblatt (`datenlage.ts`) |
+| Entwurf | Was steht im Text? | ja | PDF bei allen 241 Gesetzesentwürfen (dieselbe Zählung) |
+| Entwurf | Womit hängt die Station zusammen? | ja | eigener Abschnitt bei 38 von 39 Gesetzesentwürfen seit Oktober 2024; alle 6, die EU-Recht umsetzen, nennen es dort (Messung vom 04.11.2026) |
 | Entwurf | Darf ich die Daten weiterverwenden? | Lücke belegt | keine Lizenz ausgewiesen; das Land hat auf Anfrage keine Bedenken gegen Link und Darstellung (`landtagsregister.md`); auf data.gv.at 2 Gesetzesentwürfe mit CC BY 4.0 (gelesen 23.12.2026) |
 | Begutachtung | Bleibt alles auffindbar? | ja | Fristende bei allen 241 abgeschlossenen Gesetzesentwürfen seit 2018 (Zählung vom 14.12.2026, `shared/data/datenlage.json`), die Stellungnahmen im Archiv (`datenlage.ts`) |
 | Begutachtung | Was ist an der Station passiert? | Lücke belegt | nur das Ende der Frist, nie der Beginn |
-| Begutachtung | Womit hängt die Station zusammen? | ja | die Stellungnahmen stehen beim Entwurf |
-| Begutachtung | Wie kann ich mitreden? | ja | Adresse auf der Seite „Bürgerbegutachtungen“ des Landes, Stellungnahmen nach Fristende (`burgenland.ts`) |
+| Begutachtung | Womit hängt die Station zusammen? | ja | die Stellungnahmen stehen beim Entwurf, bei allen 12 gelesenen Gesetzesentwürfen von 2020 bis 2026 (Schnittstelle des Monitors, 24.12.2026) |
+| Begutachtung | Wie kann ich mitreden? | ja | Adresse auf der Seite „Bürgerbegutachtungen“ des Landes, Stellungnahmen nach Fristende (`burgenland.ts`), bei allen 12 gelesenen |
 | Begutachtung | Darf ich die Daten weiterverwenden? | Lücke belegt | keine Lizenz ausgewiesen; auf data.gv.at 2 Gesetzesentwürfe mit CC BY 4.0 (gelesen 23.12.2026) |
-| Regierungsvorlage | Wo finde ich die Dokumente? | ja, an ein bis zwei Fällen gelesen | Vorlage als PDF im Register des Landtags, an einer Vorlage gelesen (22 - 1992, `datenlage-pruefung.md`) |
-| Regierungsvorlage | Bleibt alles auffindbar? | ja, an ein bis zwei Fällen gelesen | Register je Periode ab der XIX. GP; ältere Vorlagen nicht geöffnet (`landtagsregister.md`) |
-| Regierungsvorlage | Was ist an der Station passiert? | ja | Zeitleiste mit Tag je Schritt (eine Vorlage, 16 Anträge gespeichert) |
-| Regierungsvorlage | Was steht im Text? | ja, an ein bis zwei Fällen gelesen | PDF, an einer Vorlage gelesen (22 - 1992) |
-| Regierungsvorlage | Womit hängt die Station zusammen? | Lücke belegt | weder die Seite noch die Vorlage nennt die Begutachtung (22 - 1992); das Archiv des Landes nennt die Vorlage bei keinem von 30 Entwürfen (`datenlage-pruefung.md`) |
-| Regierungsvorlage | Wie kann ich mitreden? | Lücke belegt | die eine ganz gelesene Vorlage nennt die Begutachtung nicht, obwohl das Gesetz die Stellungnahmen „im Anhang“ vorsieht (22 - 1992) |
+| Regierungsvorlage | Wo finde ich die Dokumente? | ja | PDF im Register des Landtags bei allen 14 gelesenen Vorlagen der XXII. und XXIII. GP, 2024 bis 2026 (23.12.2026) |
+| Regierungsvorlage | Bleibt alles auffindbar? | ja | Listen der XIX. bis XXIII. GP geöffnet, jede führt Vorlagen; einzeln geöffnet sind 14 der XXII. und XXIII. GP. Eine ältere über das Formular der Seite zu öffnen ergab einen Fehler (HTTP 500, 24.12.2026) |
+| Regierungsvorlage | Was ist an der Station passiert? | ja | Zeitleiste mit Tag je Schritt bei allen 14 gelesenen Vorlagen |
+| Regierungsvorlage | Was steht im Text? | ja | PDF mit Gesetzestext und Erläuterungen bei allen 14 gelesenen Vorlagen |
+| Regierungsvorlage | Womit hängt die Station zusammen? | Lücke belegt | keine der 14 gelesenen Vorlagen und keine ihrer Seiten nennt den Entwurf; das Archiv des Landes nennt die Vorlage bei keinem von 30 Entwürfen (`datenlage-pruefung.md`) |
+| Regierungsvorlage | Wie kann ich mitreden? | Lücke belegt | keine der 14 gelesenen Vorlagen erwähnt die Begutachtung, obwohl das Gesetz die Stellungnahmen „im Anhang“ vorsieht. Zu 7 davon gibt es einen Entwurf mit demselben Titel und veröffentlichten Stellungnahmen (22 - 1944, 22 - 1991, 22 - 1992, 22 - 1995, 2100-0030, 2100-0261, 2100-0526) |
 | Regierungsvorlage | Darf ich die Daten weiterverwenden? | Lücke belegt | der Landtag nennt keine Bedingungen (`landtagsregister.md`); auf data.gv.at 2 Gesetzesentwürfe mit CC BY 4.0 (gelesen 23.12.2026) |
-| Parlament | Wo finde ich die Dokumente? | ja | Ausschussbericht und Wortprotokoll; der beschlossene Text zählt bei „Was steht im Text?“ |
-| Parlament | Bleibt alles auffindbar? | ja, an ein bis zwei Fällen gelesen | Wortprotokolle je Periode seit der XIX. GP (`landtagsperioden.md`); ältere Gegenstände nicht geöffnet |
-| Parlament | Was ist an der Station passiert? | ja | Beschluss mit Tag und Abstimmung nach Klubs bei 13 von 13 entschiedenen Anträgen (gespeichert 19.12.2026) |
-| Parlament | Was steht im Text? | Lücke belegt | beschlossener Text bei 8 von 10 angenommenen Anträgen, die älter als eine Woche sind |
-| Parlament | Womit hängt die Station zusammen? | ja | Vorlage, Ausschuss und Beschluss auf einer Seite |
-| Parlament | Wie kann ich mitreden? | Lücke belegt | kein Eintrag sagt, ob man sich noch äußern kann (16 gespeicherte Gegenstände, 23.12.2026) |
+| Parlament | Wo finde ich die Dokumente? | ja | Ausschussbericht bei 13 von 13 am 23.12.2026 gelesenen Vorlagen, Wortprotokolle je Periode; der beschlossene Text zählt bei „Was steht im Text?“ |
+| Parlament | Bleibt alles auffindbar? | ja | dieselben fünf Listen der XIX. bis XXIII. GP, einzeln geöffnet 14 Vorlagen; Wortprotokolle je Periode seit der XIX. GP (`landtagsperioden.md`) |
+| Parlament | Was ist an der Station passiert? | ja | Beschluss mit Tag und Abstimmung nach Klubs bei 12 von 12 beschlossenen Vorlagen und 13 von 13 entschiedenen Anträgen (23.12.2026) |
+| Parlament | Was steht im Text? | Lücke belegt | beschlossener Text bei 11 von 12 beschlossenen Vorlagen und 8 von 10 angenommenen Anträgen, die älter als eine Woche sind; beim Weinbaugesetz (2100-0343) liegt nur ein „Abänderer im Landtag“ bei |
+| Parlament | Womit hängt die Station zusammen? | ja | Vorlage, Ausschuss und Beschluss auf einer Seite, bei allen 14 gelesenen Vorlagen |
+| Parlament | Wie kann ich mitreden? | Lücke belegt | kein Eintrag sagt, ob man sich noch äußern kann (16 gespeicherte Anträge, 14 Vorlagen, 23.12.2026) |
 | Parlament | Darf ich die Daten weiterverwenden? | Lücke belegt | der Landtag nennt keine Bedingungen (`landtagsregister.md`); auf data.gv.at 2 Gesetzesentwürfe mit CC BY 4.0 (gelesen 23.12.2026) |
 
 ### Kärnten
 
 | Station | Frage | Stand | Beleg |
 |---|---|---|---|
-| Entwurf | Wo finde ich die Dokumente? | ja | Entwurf, Erläuterungen, Textgegenüberstellung auf den Seiten des Verfassungsdienstes (`kaernten.ts`) |
-| Entwurf | Bleibt alles auffindbar? | ja | seit 2021 je Jahr (`datenlage.ts`) |
+| Entwurf | Wo finde ich die Dokumente? | ja | Dokumente bei allen 125 Gesetzesentwürfen seit 2021, Erläuterungen bei 123 (Schnittstelle des Monitors, 23.12.2026) |
+| Entwurf | Bleibt alles auffindbar? | ja | alle 125 Gesetzesentwürfe seit 2021, je Jahr |
 | Entwurf | Was ist an der Station passiert? | Lücke belegt | kein Beginn (`datenlage.ts`) |
-| Entwurf | Was steht im Text? | ja | PDF (`kaernten.ts`) |
-| Entwurf | Womit hängt die Station zusammen? | ja | EU-Bezug, meist im Fließtext (`datenlage.ts`) |
+| Entwurf | Was steht im Text? | ja | PDF bei allen 125 Gesetzesentwürfen, Textgegenüberstellung bei 109 |
+| Entwurf | Womit hängt die Station zusammen? | ja | in den Erläuterungen, meist im Fließtext: 7 von 7 Gesetzesentwürfen seit Oktober 2024, die EU-Recht umsetzen, nennen es (Messung vom 04.11.2026) |
 | Entwurf | Darf ich die Daten weiterverwenden? | Lücke belegt | Weiterverwendung nur mit schriftlicher Genehmigung (`landtagsregister.md`); auf data.gv.at 38 Gesetze seit 17.09.2025 mit CC BY 4.0 (gelesen 23.12.2026) |
-| Begutachtung | Bleibt alles auffindbar? | Lücke belegt | das Ende der Frist verschwindet, sobald sie abgelaufen ist (Archiv ab 2022 ohne Datum, `datenlage.ts`) |
+| Begutachtung | Bleibt alles auffindbar? | Lücke belegt | bei 100 von 123 abgeschlossenen Gesetzesentwürfen steht kein Ende der Frist mehr (Zählung vom 14.12.2026, `shared/data/datenlage.json`) |
 | Begutachtung | Was ist an der Station passiert? | Lücke belegt | nur das Ende der Frist, und nur solange sie läuft |
-| Begutachtung | Womit hängt die Station zusammen? | ja | die Stellungnahmen stehen beim Entwurf im Archiv |
-| Begutachtung | Wie kann ich mitreden? | ja | Adresse und Regel auf der Seite, Stellungnahmen nach Fristende (gespeicherte Seite vom 23.10.2026) |
+| Begutachtung | Womit hängt die Station zusammen? | ja | die Stellungnahmen stehen beim Entwurf im Archiv, bei 12 von 14 gelesenen Gesetzesentwürfen; bei den übrigen zwei nennt die Seite keine (23.12.2026) |
+| Begutachtung | Wie kann ich mitreden? | ja | Adresse und Regel auf der Seite (gespeicherte Seite vom 23.10.2026), Stellungnahmen nach Fristende bei 12 von 14 gelesenen |
 | Begutachtung | Darf ich die Daten weiterverwenden? | Lücke belegt | Weiterverwendung nur mit schriftlicher Genehmigung; auf data.gv.at 38 Gesetze seit 17.09.2025 mit CC BY 4.0 (gelesen 23.12.2026) |
-| Regierungsvorlage | Wo finde ich die Dokumente? | ja | Seite „Regierungsvorlagen“ je Jahr (`kaernten.ts`) |
-| Regierungsvorlage | Bleibt alles auffindbar? | ja | je Jahr, wie der Entwurf |
-| Regierungsvorlage | Was ist an der Station passiert? | ja | unter der Regierungssitzung mit ihrem Tag (`kaernten.ts`) |
-| Regierungsvorlage | Was steht im Text? | ja | Gesetz, Erläuterungen, Textgegenüberstellung als PDF (`kaernten.ts`) |
+| Regierungsvorlage | Wo finde ich die Dokumente? | ja | Seite „Regierungsvorlagen“ je Jahr; die Vorlage bei allen 14 gelesenen Gesetzen von 2021 bis 2026 (23.12.2026) |
+| Regierungsvorlage | Bleibt alles auffindbar? | ja | je Jahr, wie der Entwurf; dieselben 14 |
+| Regierungsvorlage | Was ist an der Station passiert? | ja | unter der Regierungssitzung mit ihrem Tag, bei allen 14 gelesenen |
+| Regierungsvorlage | Was steht im Text? | ja | Gesetz und Erläuterungen als PDF bei allen 14 gelesenen Vorlagen, Textgegenüberstellung bei 11 |
 | Regierungsvorlage | Womit hängt die Station zusammen? | Lücke belegt | kein Verweis auf den Entwurf in der Vorlage; die Geschäftszahl im Dateinamen verbindet sie (`datenlage.ts`); auf data.gv.at nennen 22 von 38 Einträgen Begutachtung und Regierungsvorlage zusammen (data.gv.at, 23.12.2026, Links nicht geöffnet) |
-| Regierungsvorlage | Wie kann ich mitreden? | Lücke belegt | 2 von 2 gelesenen Erläuterungen: LG-11829/2023-52 (12 Stellungnahmen) nennt die Begutachtung nicht, 113253/2025-73 zitiert nur eine Kostenangabe (23.12.2026) |
+| Regierungsvorlage | Wie kann ich mitreden? | Lücke belegt | 3 gelesene Erläuterungen (23.12.2026): 88406/2026 (Raumordnungsgesetz) sagt bei einer Bestimmung, dass sie „als Ergebnis des Begutachtungsverfahrens“ ergänzt wurde; LG-11829/2023-52 (12 Stellungnahmen) nennt die Begutachtung nicht, 113253/2025-73 zitiert nur eine Kostenangabe |
 | Regierungsvorlage | Darf ich die Daten weiterverwenden? | Lücke belegt | Weiterverwendung nur mit schriftlicher Genehmigung; auf data.gv.at 38 Gesetze seit 17.09.2025 mit CC BY 4.0 (gelesen 23.12.2026) |
 | Parlament | Wo finde ich die Dokumente? | für Programme gesperrt | Gesetzesbeschluss als PDF; die Protokolle stehen auf Seiten, die Programme ausschließen; auf den gelesenen Seiten kein Ausschussbericht |
-| Parlament | Bleibt alles auffindbar? | ja | Beschlüsse je Jahr seit 2021 (`kaernten.ts`) |
+| Parlament | Bleibt alles auffindbar? | ja | Beschlüsse je Jahr seit 2021; 13 von 13 beschlossenen der 14 gelesenen Gesetze |
 | Parlament | Was ist an der Station passiert? | für Programme gesperrt | der Tag steht da, die Abstimmung nicht (35 von 35 Beschlüssen); ob die Protokolle sie nennen, darf ein Programm nicht nachsehen |
-| Parlament | Was steht im Text? | ja | Gesetzesbeschluss als PDF (`kaernten.ts`) |
-| Parlament | Womit hängt die Station zusammen? | ja | jeder Beschluss verlinkt seine Vorlage (`kaernten.ts`) |
+| Parlament | Was steht im Text? | ja | Gesetzesbeschluss als PDF bei 13 von 13 gelesenen Beschlüssen (23.12.2026) |
+| Parlament | Womit hängt die Station zusammen? | ja | jeder Beschluss verlinkt seine Vorlage, bei 13 von 13 gelesenen |
 | Parlament | Wie kann ich mitreden? | Lücke belegt | die Seiten der Vorlagen und Beschlüsse sagen nichts dazu, ein Register gibt es nicht (23.12.2026) |
 | Parlament | Darf ich die Daten weiterverwenden? | Lücke belegt | Weiterverwendung nur mit schriftlicher Genehmigung; auf data.gv.at 38 Gesetze seit 17.09.2025 mit CC BY 4.0 (gelesen 23.12.2026) |
 
@@ -155,89 +171,89 @@ Monitor beim Abruf anlegt.
 
 | Station | Frage | Stand | Beleg |
 |---|---|---|---|
-| Entwurf | Wo finde ich die Dokumente? | ja | auf der Seite des Landes, solange die Frist läuft (`datenlage.ts`) |
+| Entwurf | Wo finde ich die Dokumente? | ja, an ein bis zwei Fällen gelesen | auf der Seite des Landes, solange die Frist läuft: 2 von 2 Gesetzesentwürfen vom Herbst 2026, in derselben Form wie 8 Verordnungen (Messung vom 04.11.2026) |
 | Entwurf | Bleibt alles auffindbar? | Lücke belegt | der Entwurf verschwindet mit Fristende (`datenlage.ts`); 6 von 8 gelesenen „Synopsen“ enthalten ihn später wieder |
 | Entwurf | Was ist an der Station passiert? | Lücke belegt | kein Beginn (`datenlage.ts`) |
-| Entwurf | Was steht im Text? | ja | PDF (`datenlage.ts`) |
-| Entwurf | Womit hängt die Station zusammen? | ja | EU-Bezug unter eigener Überschrift (`datenlage.ts`) |
+| Entwurf | Was steht im Text? | ja | PDF bei 8 von 8 gelesenen Gesetzesentwürfen: 2 vom Herbst 2026 (Messung vom 04.11.2026), 6 in den „Synopsen“ des Landtags (23.12.2026) |
+| Entwurf | Womit hängt die Station zusammen? | ja | alle 4 gelesenen Gesetzesentwürfe, die eine Richtlinie umsetzen, nennen sie im Gesetzestext (Ltg.-582, 992, 1056 und 1187, gelesen in den „Synopsen“ des Landtags); der Abschnitt „EU-Konformität“ sagt nur, ob etwas widerspricht |
 | Entwurf | Darf ich die Daten weiterverwenden? | Lücke belegt | „ausnahmslos“ nur mit schriftlicher Genehmigung (`landtagsregister.md`) |
 | Begutachtung | Bleibt alles auffindbar? | Lücke belegt | die Frist verschwindet mit dem Entwurf |
 | Begutachtung | Was ist an der Station passiert? | Lücke belegt | nur das Ende der Frist |
 | Begutachtung | Womit hängt die Station zusammen? | Lücke belegt | beim Entwurf kein Verweis; Entwurf und Stellungnahmen stehen später zusammen in der „Synopse“ der Vorlage (6 von 8 gelesenen) |
-| Begutachtung | Wie kann ich mitreden? | ja | Adresse und Fristende auf der Seite (gespeicherte Seite vom 30.10.2026), Stellungnahmen beim Landtag |
+| Begutachtung | Wie kann ich mitreden? | ja | Adresse und Fristende auf der Seite (gespeicherte Seite vom 30.10.2026); Stellungnahmen beim Landtag, in der „Synopse“ bei 33 von 38 Vorlagen der XX. GP |
 | Begutachtung | Darf ich die Daten weiterverwenden? | Lücke belegt | „ausnahmslos“ nur mit schriftlicher Genehmigung |
-| Regierungsvorlage | Wo finde ich die Dokumente? | ja | Register des Landtags, dauerhafte Adresse je Gegenstand (`landtagsregister.md`) |
-| Regierungsvorlage | Bleibt alles auffindbar? | ja | Register seit 1921 (`landtagsregister.md`) |
-| Regierungsvorlage | Was ist an der Station passiert? | ja | „Historie“ mit Tag je Schritt (2 Vorlagen gelesen, 9 Anträge gespeichert) |
-| Regierungsvorlage | Was steht im Text? | ja | „Gesetzesentwurf“ als PDF (dieselben) |
+| Regierungsvorlage | Wo finde ich die Dokumente? | ja | Register des Landtags, dauerhafte Adresse je Gegenstand; alle 38 Regierungsvorlagen der XX. GP mit Gesetzesentwurf (23.12.2026) |
+| Regierungsvorlage | Bleibt alles auffindbar? | ja | Register des Landtags: Vorlage V-610 von 1954 geöffnet, mit allen Dokumenten. Es beginnt mit der IV. GP (1945 bis 1949, 41 Einträge); zur I. bis III. GP findet die Suche nichts (23.12.2026) |
+| Regierungsvorlage | Was ist an der Station passiert? | ja | „Historie“ mit Tag je Schritt bei allen 38 Regierungsvorlagen der XX. GP |
+| Regierungsvorlage | Was steht im Text? | ja | „Gesetzesentwurf“ als PDF bei allen 38 |
 | Regierungsvorlage | Womit hängt die Station zusammen? | Lücke belegt | alle 38 Regierungsvorlagen der XX. GP mit Gesetzesentwurf gelesen (23.12.2026): Bei 33 liegt eine „Synopse“, bei 5 keine, 3 davon sagen, dass von einer Begutachtung abgesehen wurde. Von 8 geöffneten „Synopsen“ enthalten 6 den ausgesendeten Entwurf (Ltg.-102, 582, 841, 992, 1056, 1187), 2 nur Stellungnahmen (Ltg.-618/XX-2025, 12. Novelle der NÖ Bauordnung 2014; Ltg.-387/XX-2024). Auch der Motivenbericht dieser beiden nennt weder den Entwurf noch seine Adresse |
 | Regierungsvorlage | Wie kann ich mitreden? | Lücke belegt | die „Synopse“ gibt die Stellungnahmen wieder; was daraus wurde, sagt sie bei Ltg.-1056 („Den Empfehlungen wurde nachgekommen“) und Ltg.-841, bei Ltg.-102, 387 und 992 nicht |
 | Regierungsvorlage | Darf ich die Daten weiterverwenden? | Lücke belegt | „ausnahmslos“ nur mit schriftlicher Genehmigung, auch beim Landtag (`landtagsregister.md`) |
-| Parlament | Wo finde ich die Dokumente? | ja | Ausschussantrag und Gesetzesbeschluss beim Gegenstand, Sitzungsbericht als PDF auf der Seite der Sitzung (23.10.2025) |
-| Parlament | Bleibt alles auffindbar? | ja | Register seit 1921, dauerhafte Adressen (`landtagsregister.md`) |
-| Parlament | Was ist an der Station passiert? | ja | Tag am Gegenstand, Abstimmung nach Klubs auf der Seite der Sitzung (2 Gesetze gelesen, `landtagsregister.md`) |
-| Parlament | Was steht im Text? | ja | „Gesetzesbeschluss“ als PDF bei allen 3 gespeicherten Anträgen, die Gesetz wurden |
-| Parlament | Womit hängt die Station zusammen? | ja | Vorlage, Ausschuss, Beschluss und Landesgesetzblatt auf einer Seite |
-| Parlament | Wie kann ich mitreden? | Lücke belegt | kein Eintrag sagt, ob man sich noch äußern kann (rund 9 Gegenstände und 2 Vorlagen); er nennt aber das Ende der Einspruchsfrist der Landesbürger und Gemeinden mit Tag |
+| Parlament | Wo finde ich die Dokumente? | ja | Ausschussantrag und Gesetzesbeschluss bei allen 37 beschlossenen Vorlagen der XX. GP; Sitzungsbericht als PDF auf der Seite der Sitzung (23.12.2026) |
+| Parlament | Bleibt alles auffindbar? | ja | dasselbe Register: Gesetzesbeschluss zu V-610 von 1954 geöffnet, dauerhafte Adressen |
+| Parlament | Was ist an der Station passiert? | ja | Tag am Gegenstand, Abstimmung auf der Seite der Sitzung, einstimmig oder nach Klubs: bei 23 von 23 Gesetzen aus neun Sitzungen von 2023 bis 2026 (23.12.2026) |
+| Parlament | Was steht im Text? | ja | „Gesetzesbeschluss“ als PDF bei allen 37 beschlossenen Vorlagen der XX. GP |
+| Parlament | Womit hängt die Station zusammen? | ja | Vorlage, Ausschuss und Beschluss auf einer Seite bei allen 37, das Landesgesetzblatt bei 35; die anderen zwei wurden erst im November und Dezember 2026 beschlossen |
+| Parlament | Wie kann ich mitreden? | Lücke belegt | kein Eintrag sagt, ob man sich noch äußern kann (rund 9 Anträge, 38 Vorlagen); er nennt aber das Ende der Einspruchsfrist der Landesbürger und Gemeinden mit Tag |
 | Parlament | Darf ich die Daten weiterverwenden? | Lücke belegt | „ausnahmslos“ nur mit schriftlicher Genehmigung |
 
 ### Oberösterreich
 
 | Station | Frage | Stand | Beleg |
 |---|---|---|---|
-| Entwurf | Wo finde ich die Dokumente? | ja | im System des Landtags, vom Land verlinkt (`datenlage.ts`) |
-| Entwurf | Bleibt alles auffindbar? | ja | seit 2020 (`datenlage.ts`) |
-| Entwurf | Was ist an der Station passiert? | ja | Beginn und Ende (`datenlage.ts`) |
-| Entwurf | Was steht im Text? | ja | PDF (`datenlage.ts`) |
-| Entwurf | Womit hängt die Station zusammen? | ja | EU-Bezug in Abschnitt V und je Bestimmung (`datenlage.ts`) |
+| Entwurf | Wo finde ich die Dokumente? | ja | im System des Landtags, vom Land verlinkt: Entwurf bei allen 12 gelesenen Gesetzen von 2020 bis 2026 (24.12.2026) |
+| Entwurf | Bleibt alles auffindbar? | ja | 95 Gesetzesentwürfe seit 2020 (Schnittstelle des Monitors, 23.12.2026) |
+| Entwurf | Was ist an der Station passiert? | ja | Beginn und Ende bei 93 von 94 Gesetzesentwürfen (Zählung vom 14.12.2026, `shared/data/datenlage.json`); beim 94. lädt die Seite nicht (siehe Begutachtung) |
+| Entwurf | Was steht im Text? | ja | PDF bei allen 12 gelesenen Gesetzen |
+| Entwurf | Womit hängt die Station zusammen? | ja | eigener Abschnitt V bei 26 von 30 Gesetzesentwürfen seit Oktober 2024; alle 7, die eine Richtlinie umsetzen, nennen sie (Messung vom 04.11.2026) |
 | Entwurf | Darf ich die Daten weiterverwenden? | Lücke belegt | das Land erlaubt die Weiterverwendung seiner Seiten mit Quelle; ob das System des Landtags dazugehört, sagt es nicht (`landtagsregister.md`) |
 | Begutachtung | Bleibt alles auffindbar? | ja | Fristende bei allen 91 abgeschlossenen Gesetzesentwürfen seit 2020 (Zählung vom 14.12.2026, `shared/data/datenlage.json`), die Stellungnahmen auf derselben Seite. Bei einem, der Oö. Umweltschutzgesetz-Novelle 2021 (2021/16032), meldet die verlinkte Seite des Landtags „FEHLER: Informationen zur Landtagsbeilage konnten nicht geladen werden“, am 14. und am 23.12.2026: ein Fehler der Website, darum keine Lücke |
 | Begutachtung | Was ist an der Station passiert? | ja | Beginn und Ende bei 93 von 94 Gesetzesentwürfen (dieselbe Zählung); beim 94. lädt die Seite nicht (siehe oben) |
-| Begutachtung | Womit hängt die Station zusammen? | ja | alles auf der Seite des Entwurfs |
-| Begutachtung | Wie kann ich mitreden? | ja | „Stellungnahme abgeben“ beim Entwurf, Stellungnahmen ab der Vorlage (gespeicherte Seite vom 22.10.2026) |
+| Begutachtung | Womit hängt die Station zusammen? | ja | Frist und Stellungnahmen auf der Seite des Entwurfs, bei allen 12 gelesenen Gesetzen |
+| Begutachtung | Wie kann ich mitreden? | ja | die Liste des Landes nennt den Link „Stellungnahme abgeben“ am Ende jedes Gesetzesentwurfs (gespeicherte Seite vom 22.10.2026), Stellungnahmen ab der Vorlage bei allen 12 gelesenen Gesetzen |
 | Begutachtung | Darf ich die Daten weiterverwenden? | Lücke belegt | wie beim Entwurf: nicht gesagt, ob die Erlaubnis gilt |
-| Regierungsvorlage | Wo finde ich die Dokumente? | ja | beim Entwurf im System des Landtags (`datenlage.ts`) |
-| Regierungsvorlage | Bleibt alles auffindbar? | ja | wie der Entwurf |
-| Regierungsvorlage | Was ist an der Station passiert? | ja | Einlangen mit Tag |
-| Regierungsvorlage | Was steht im Text? | ja | PDF (`datenlage.ts`) |
+| Regierungsvorlage | Wo finde ich die Dokumente? | ja | beim Entwurf im System des Landtags, bei allen 12 gelesenen Gesetzen |
+| Regierungsvorlage | Bleibt alles auffindbar? | ja | wie der Entwurf, dieselben 12 Gesetze seit 2020 |
+| Regierungsvorlage | Was ist an der Station passiert? | ja | „Einlangen“ mit Tag bei allen 12 gelesenen Gesetzen |
+| Regierungsvorlage | Was steht im Text? | ja | PDF bei allen 12 gelesenen Gesetzen |
 | Regierungsvorlage | Womit hängt die Station zusammen? | ja | Entwurf und Vorlage auf derselben Seite, 88 der 91 abgeschlossenen sind schon so weit (dieselbe Zählung; `datenlage.ts`) |
 | Regierungsvorlage | Wie kann ich mitreden? | Lücke belegt | 16 von 25 gespeicherten Vorlagen nennen weder Begutachtung noch Stellungnahmen, auch Beilage 1191/2025 nicht, zu deren Entwurf 13 Stellungnahmen veröffentlicht sind (23.12.2026) |
 | Regierungsvorlage | Darf ich die Daten weiterverwenden? | Lücke belegt | wie beim Entwurf: nicht gesagt, ob die Erlaubnis gilt |
-| Parlament | Wo finde ich die Dokumente? | ja | Ausschussbericht und Wortprotokolle verlinkt |
-| Parlament | Bleibt alles auffindbar? | ja | wie der Entwurf |
+| Parlament | Wo finde ich die Dokumente? | ja | Ausschussbericht und Wortprotokolle bei 11 von 12 gelesenen Gesetzen auf ihrer Seite; beim zwölften (LGBl. Nr. 59/2025) steht der Bericht bei den Beilagen des Landtags (1171/2025) |
+| Parlament | Bleibt alles auffindbar? | ja | wie der Entwurf, dieselben 12 Gesetze seit 2020 |
 | Parlament | Was ist an der Station passiert? | ja | Abstimmung bei 81 von 81 Beschlüssen, 17 davon nur „mehrstimmig“ (`laender.md`, „Measured figures“) |
-| Parlament | Was steht im Text? | ja | der Ausschussbericht trägt den Gesetzestext (`datenlage.ts`) |
-| Parlament | Womit hängt die Station zusammen? | ja | alles auf einer Seite, mit dem Landesgesetzblatt |
-| Parlament | Wie kann ich mitreden? | Lücke belegt | kein Eintrag sagt, ob man sich noch äußern kann (6 Anträge, 2 Vorlagen) |
+| Parlament | Was steht im Text? | Lücke belegt | der Ausschussbericht trägt den Gesetzestext (`datenlage.ts`). Bei 2 von 12 gelesenen Gesetzen hat der Landtag ihn danach noch geändert (LGBl. Nr. 56/2023 und 79/2024); dort stehen Bericht und Abänderungsantrag, kein beschlossener Text |
+| Parlament | Womit hängt die Station zusammen? | Lücke belegt | alles auf einer Seite, mit dem Landesgesetzblatt, bei 11 von 12 gelesenen Gesetzen. Bei LGBl. Nr. 59/2025 fehlen Ausschuss und Bericht, den das RIS nennt (Beilage 1171/2025); dessen eigene Seite verweist nicht auf das Gesetz (24.12.2026) |
+| Parlament | Wie kann ich mitreden? | Lücke belegt | kein Eintrag sagt, ob man sich noch äußern kann (6 Anträge, 12 Vorlagen) |
 | Parlament | Darf ich die Daten weiterverwenden? | Lücke belegt | wie beim Entwurf: nicht gesagt, ob die Erlaubnis gilt |
 
 ### Salzburg
 
 | Station | Frage | Stand | Beleg |
 |---|---|---|---|
-| Entwurf | Wo finde ich die Dokumente? | ja | Datei auf der Seite des Landes, dazu eine Textgegenüberstellung |
-| Entwurf | Bleibt alles auffindbar? | ja | alle Entwürfe seit 2004 (`datenlage.ts`) |
-| Entwurf | Was ist an der Station passiert? | ja | Titel und Beginn in der Liste des Landes |
-| Entwurf | Was steht im Text? | ja | PDF |
-| Entwurf | Womit hängt die Station zusammen? | ja | nennt die Richtlinie im Gesetzestext und in den Erläuterungen (Entwurf 32025, S. 3 und 10) |
+| Entwurf | Wo finde ich die Dokumente? | ja | Entwurf auf der Seite des Landes bei allen 239 Gesetzesentwürfen seit 2017 (Zählung vom 14.12.2026, `shared/data/datenlage.json`) |
+| Entwurf | Bleibt alles auffindbar? | ja | alle Entwürfe seit 2004 (`datenlage.ts`), 239 Gesetzesentwürfe seit 2017 gezählt |
+| Entwurf | Was ist an der Station passiert? | ja | Titel und Beginn bei allen 239 Gesetzesentwürfen (dieselbe Zählung) |
+| Entwurf | Was steht im Text? | ja | PDF bei allen 239 Gesetzesentwürfen, Textgegenüberstellung bei 93 |
+| Entwurf | Womit hängt die Station zusammen? | ja | eigener Abschnitt bei allen 58 Gesetzesentwürfen seit Oktober 2024; von 16 mit EU-Bezug nennen 14 den Rechtsakt in den Erläuterungen, 2 im Gesetzestext (Messung vom 04.11.2026) |
 | Entwurf | Darf ich die Daten weiterverwenden? | Lücke belegt | keine Lizenz, nur ein allgemeiner Hinweis des Landes auf das Urheberrecht (`landtagsregister.md`); auf data.gv.at keine Entwürfe und bei allen 11 Einträgen keine Lizenz; § 11 Abs. 1 und § 15 Abs. 1 DDSG-Gesetz erlauben die Weiterverwendung (data.gv.at und RIS, 23.12.2026) |
 | Begutachtung | Bleibt alles auffindbar? | Lücke belegt | bei abgeschlossenen nur noch der Beginn der Frist: 0 von 767 Einträgen nennen das Ende (`datenlage.ts`, 14.12.2026) |
 | Begutachtung | Was ist an der Station passiert? | ja | Beginn und Ende, solange die Frist läuft; der Beginn bei allen 239 Gesetzesentwürfen seit 2017 (Zählung vom 14.12.2026, `shared/data/datenlage.json`) |
-| Begutachtung | Womit hängt die Station zusammen? | ja | die Stellungnahmen stehen beim Entwurf |
-| Begutachtung | Wie kann ich mitreden? | ja | Frist und E-Mail-Adresse auf der Seite des Landes, Stellungnahmen mit Zustimmung |
+| Begutachtung | Womit hängt die Station zusammen? | ja | die Stellungnahmen stehen beim Entwurf, bei allen 10 gelesenen Gesetzesentwürfen von 2020 bis 2026 (Schnittstelle des Monitors, 24.12.2026) |
+| Begutachtung | Wie kann ich mitreden? | ja | Frist und E-Mail-Adresse auf der Seite des Landes, Stellungnahmen mit Zustimmung bei allen 10 gelesenen |
 | Begutachtung | Darf ich die Daten weiterverwenden? | Lücke belegt | keine Lizenz, nur ein allgemeiner Hinweis des Landes auf das Urheberrecht; auf data.gv.at keine Entwürfe und bei allen 11 Einträgen keine Lizenz; § 11 Abs. 1 und § 15 Abs. 1 DDSG-Gesetz erlauben die Weiterverwendung (data.gv.at und RIS, 23.12.2026) |
-| Regierungsvorlage | Wo finde ich die Dokumente? | ja | Seite im Register des Landtags, mit Text und PDF (Nr. 444, gelesen 23.12.2026) |
-| Regierungsvorlage | Bleibt alles auffindbar? | ja | Register seit Mai 1994 (`landtagsregister.md`) |
-| Regierungsvorlage | Was ist an der Station passiert? | Lücke belegt | das Register nennt bei Nr. 444 „Meldung vom 04.06.2025“, den Tag des Beschlusses; der Tag des Einlangens fehlt (23.12.2026) |
-| Regierungsvorlage | Was steht im Text? | ja | voller Text auf der Seite des Registers und als PDF |
+| Regierungsvorlage | Wo finde ich die Dokumente? | ja | Seite im Register des Landtags mit Text und PDF, bei allen 219 Gesetzesvorlagen der 16. und 17. GP (gespeicherte Listen) |
+| Regierungsvorlage | Bleibt alles auffindbar? | ja | Register nach Angabe des Landtags seit Mai 1994 (`landtagsregister.md`); 219 Gesetzesvorlagen der 16. und 17. GP gezählt |
+| Regierungsvorlage | Was ist an der Station passiert? | Lücke belegt | das Register nennt bei allen 219 Gesetzesvorlagen „Meldung vom“ mit einem Sitzungstag und sagt nicht, wofür er steht. Bei 77 von 152 Vorlagen mit Ausschussbericht ist es dessen Tag, sonst eine Sitzung 28 bis 119 Tage davor (gespeicherte Listen, 23.12.2026) |
+| Regierungsvorlage | Was steht im Text? | ja | voller Text auf der Seite des Registers und als PDF, dieselben 219 |
 | Regierungsvorlage | Womit hängt die Station zusammen? | Lücke belegt | nur einzelne Vorlagen nennen die Adresse der Stellungnahmen zum Entwurf: 13 von 209 gespeicherten (23.12.2026) |
 | Regierungsvorlage | Wie kann ich mitreden? | ja | „Ergebnis des Begutachtungsverfahrens“ bei 264 von 264 zugeordneten Vorlagen seit 2016 (`laender.md`) |
 | Regierungsvorlage | Darf ich die Daten weiterverwenden? | Lücke belegt | keine Lizenz, nur ein allgemeiner Hinweis des Landes auf das Urheberrecht; auf data.gv.at keine Entwürfe und bei allen 11 Einträgen keine Lizenz; § 11 Abs. 1 und § 15 Abs. 1 DDSG-Gesetz erlauben die Weiterverwendung (data.gv.at und RIS, 23.12.2026) |
-| Parlament | Wo finde ich die Dokumente? | ja | Ausschussbericht im Register, Sitzungsprotokolle als eigene Dokumentart (`landtagsregister.md`) |
-| Parlament | Bleibt alles auffindbar? | ja | Register seit Mai 1994 |
-| Parlament | Was ist an der Station passiert? | ja | Tag im Register, Abstimmung im Ausschussbericht |
+| Parlament | Wo finde ich die Dokumente? | ja | 247 Ausschussberichte zu Vorlagen der 16. und 17. GP im Register, Sitzungsprotokolle als eigene Dokumentart (`landtagsregister.md`) |
+| Parlament | Bleibt alles auffindbar? | ja | Register nach Angabe des Landtags seit Mai 1994, dieselben 247 Berichte |
+| Parlament | Was ist an der Station passiert? | ja | Tag im Register; Abstimmung in 53 von 54 gelesenen Ausschussberichten, 22 nennen die Klubs, 29 „einstimmig“ (`laender.md`, „Measured figures“) |
 | Parlament | Was steht im Text? | Lücke belegt | der Ausschussbericht nennt nur seine Änderung (Nr. 515: ein neuer § 48b); den beschlossenen Text zeigt erst das Landesgesetzblatt |
-| Parlament | Womit hängt die Station zusammen? | ja | Vorlage und Ausschussbericht verweisen im Register aufeinander (Nr. 444 und 515) |
+| Parlament | Womit hängt die Station zusammen? | ja | alle 247 Ausschussberichte zu Vorlagen der 16. und 17. GP nennen die Nummer der Vorlage im Titel (gespeicherte Listen) |
 | Parlament | Wie kann ich mitreden? | Lücke belegt | keine Stellungnahme vorgesehen; beim Gegenstand steht nichts dazu |
 | Parlament | Darf ich die Daten weiterverwenden? | Lücke belegt | keine Lizenz, nur ein allgemeiner Hinweis des Landes auf das Urheberrecht; auf data.gv.at keine Entwürfe und bei allen 11 Einträgen keine Lizenz; § 11 Abs. 1 und § 15 Abs. 1 DDSG-Gesetz erlauben die Weiterverwendung (data.gv.at und RIS, 23.12.2026) |
 
@@ -245,29 +261,29 @@ Monitor beim Abruf anlegt.
 
 | Station | Frage | Stand | Beleg |
 |---|---|---|---|
-| Entwurf | Wo finde ich die Dokumente? | ja | im System des Landtags und auf der „Plattform Landesrecht“ (`datenlage.ts`) |
-| Entwurf | Bleibt alles auffindbar? | ja | seit November 2000 (`datenlage.ts`) |
-| Entwurf | Was ist an der Station passiert? | ja | Beginn und Ende (`datenlage.ts`) |
-| Entwurf | Was steht im Text? | ja | PDF (`datenlage.ts`) |
-| Entwurf | Womit hängt die Station zusammen? | ja | EU-Bezug in der Folgenabschätzung (`datenlage.ts`) |
+| Entwurf | Wo finde ich die Dokumente? | ja | Dokumente bei allen 176 Gesetzesentwürfen seit 2017 im System des Landtags (Zählung vom 14.12.2026, `shared/data/datenlage.json`), auch auf der „Plattform Landesrecht“ |
+| Entwurf | Bleibt alles auffindbar? | ja | nach Angabe des Landes seit November 2000 (`datenlage-pruefung.md`), 176 Gesetzesentwürfe seit 2017 gezählt |
+| Entwurf | Was ist an der Station passiert? | ja | Beginn und Ende bei allen 176 Gesetzesentwürfen (dieselbe Zählung) |
+| Entwurf | Was steht im Text? | ja | PDF bei allen 176 Gesetzesentwürfen, Textgegenüberstellung bei 136 |
+| Entwurf | Womit hängt die Station zusammen? | ja | Abschnitt zum EU-Recht in der Folgenabschätzung bei 36 von 40 Gesetzesentwürfen seit Oktober 2024, bei 4 im Fließtext; alle 8, die eine Richtlinie umsetzen, nennen sie (Messung vom 04.11.2026) |
 | Entwurf | Darf ich die Daten weiterverwenden? | Lücke belegt | jede Nutzung ohne Zustimmung untersagt (Impressum des Landes, `landtagsregister.md`); auf data.gv.at trägt die Schnittstelle des Landtags CC BY 4.0 (gelesen 23.12.2026) |
 | Begutachtung | Bleibt alles auffindbar? | ja | Frist bei allen 175 abgeschlossenen Gesetzesentwürfen seit 2017 (Zählung vom 14.12.2026, `shared/data/datenlage.json`), die Stellungnahmen beim Entwurf |
 | Begutachtung | Was ist an der Station passiert? | ja | Beginn und Ende bei allen 176 Gesetzesentwürfen (dieselbe Zählung) |
-| Begutachtung | Womit hängt die Station zusammen? | ja | die Stellungnahmen stehen beim Entwurf |
-| Begutachtung | Wie kann ich mitreden? | ja | das Versendeschreiben nennt Adresse, Ende der Frist und dass jede Person Stellung nehmen kann (Feuer- und Gefahrenpolizeigesetz, 09.12.2026) |
+| Begutachtung | Womit hängt die Station zusammen? | ja | die Stellungnahmen stehen beim Entwurf, bei 15 von 17 gelesenen Gesetzesentwürfen; bei den übrigen zwei nennt die Seite keine (24.12.2026) |
+| Begutachtung | Wie kann ich mitreden? | ja | Versendeschreiben bei allen 128 Gesetzesentwürfen seit Ende 2019; alle 10 gelesenen von 2020 bis 2026 nennen Adresse, Ende der Frist und dass jede Person Stellung nehmen kann (24.12.2026) |
 | Begutachtung | Darf ich die Daten weiterverwenden? | Lücke belegt | jede Nutzung ohne Zustimmung untersagt; auf data.gv.at trägt die Schnittstelle des Landtags CC BY 4.0 (gelesen 23.12.2026) |
-| Regierungsvorlage | Wo finde ich die Dokumente? | ja | im System des Landtags (`stmkLandtag.ts`) |
-| Regierungsvorlage | Bleibt alles auffindbar? | ja | im System des Landtags seit Juni 2015 gelesen |
-| Regierungsvorlage | Was ist an der Station passiert? | ja | Einbringung mit Tag |
-| Regierungsvorlage | Was steht im Text? | ja | Gesetzestext als Word-Dokument (`stmkLandtag.ts`) |
+| Regierungsvorlage | Wo finde ich die Dokumente? | ja | im System des Landtags, bei allen 271 Gesetzesvorlagen seit Juni 2015 (eigener Speicher, 18.12.2026) |
+| Regierungsvorlage | Bleibt alles auffindbar? | ja | im System des Landtags alle 271 Gesetzesvorlagen seit Juni 2015 |
+| Regierungsvorlage | Was ist an der Station passiert? | ja | Tag der Einbringung bei allen 271 Gesetzesvorlagen |
+| Regierungsvorlage | Was steht im Text? | ja | Gesetzestext bei allen 271 Gesetzesvorlagen, Erläuterungen bei 269 |
 | Regierungsvorlage | Womit hängt die Station zusammen? | Lücke belegt | Begutachtung und Vorlage nennen einander nicht (`laender.md`, „Steiermark is followed …“) |
-| Regierungsvorlage | Wie kann ich mitreden? | Lücke belegt | zu EZ 1409/1 gab es Stellungnahmen (zwei Sammeldateien); ihr Vorblatt mit Erläuterungen nennt weder Begutachtung noch Stellungnahmen (gespeichert 17.12.2026) |
+| Regierungsvorlage | Wie kann ich mitreden? | Lücke belegt | 10 Vorlagen gelesen, zu denen es Stellungnahmen gibt (23.12.2026): EZ 3285/1 der XVIII. GP gibt einen Einwand der Stadt Graz aus der Begutachtung wieder und geht darauf ein; 9 erwähnen die Begutachtung nicht (EZ 1474, 2515, 2822 und 4178 der XVIII., 521, 808, 939, 1406 und 1409 der XIX. GP) |
 | Regierungsvorlage | Darf ich die Daten weiterverwenden? | Lücke belegt | jede Nutzung ohne Zustimmung untersagt; auf data.gv.at trägt die Schnittstelle des Landtags CC BY 4.0 (gelesen 23.12.2026) |
-| Parlament | Wo finde ich die Dokumente? | ja | Ausschussbericht und Beschluss im System des Landtags, Stenographisches Protokoll auf seiner Website (`landtagsregister.md`) |
-| Parlament | Bleibt alles auffindbar? | ja | im System des Landtags seit Juni 2015 gelesen |
-| Parlament | Was ist an der Station passiert? | ja | Tag und Abstimmung im Kopf des Beschlusses (`datenlage.ts`) |
-| Parlament | Was steht im Text? | ja | beschlossener Gesetzestext als Word-Dokument, 2 von 2 (`laender.md`) |
-| Parlament | Womit hängt die Station zusammen? | ja | Vorlage, Bericht und Beschluss unter derselben Einlagezahl |
+| Parlament | Wo finde ich die Dokumente? | ja | Ausschussbericht bei allen 260 beschlossenen Gesetzesvorlagen seit Juni 2015, Beschluss im System des Landtags, Stenographisches Protokoll auf seiner Website (`landtagsregister.md`) |
+| Parlament | Bleibt alles auffindbar? | ja | im System des Landtags alle 260 seit Juni 2015 |
+| Parlament | Was ist an der Station passiert? | ja | Tag und Abstimmung im Kopf des Beschlusses, einstimmig oder nach Klubs, bei 17 von 17 gelesenen Beschlüssen von 2020 bis 2026 (23.12.2026) |
+| Parlament | Was steht im Text? | Lücke belegt | beschlossener Gesetzestext bei 16 von 17 gelesenen Beschlüssen, als Word-Dokument oder PDF. Der Beschluss Nr. 806 der XVIII. GP (Bergsportgesetz, EZ 2574/4) spricht vom „beiliegenden Gesetz“, es liegt aber keines bei (23.12.2026) |
+| Parlament | Womit hängt die Station zusammen? | ja | Vorlage, Bericht und Beschluss unter derselben Einlagezahl, bei allen 260 beschlossenen Gesetzesvorlagen |
 | Parlament | Wie kann ich mitreden? | Lücke belegt | kein Eintrag sagt, ob man sich noch äußern kann (7 gespeicherte Gegenstände) |
 | Parlament | Darf ich die Daten weiterverwenden? | Lücke belegt | jede Nutzung ohne Zustimmung untersagt; auf data.gv.at trägt die Schnittstelle des Landtags CC BY 4.0 (gelesen 23.12.2026) |
 
@@ -277,7 +293,7 @@ Monitor beim Abruf anlegt.
 |---|---|---|---|
 | Entwurf | Wo finde ich die Dokumente? | für Programme gesperrt | nur in der Landtagsevidenz (`datenlage.ts`) |
 | Entwurf | Bleibt alles auffindbar? | für Programme gesperrt | die Liste des Landes hält einen Entwurf wenige Wochen, danach nur die Landtagsevidenz (`datenlage.ts`) |
-| Entwurf | Was ist an der Station passiert? | ja | Titel, Beginn und Ende auf der Liste des Landes (`datenlage.ts`) |
+| Entwurf | Was ist an der Station passiert? | ja | Titel, Beginn und Ende bei allen 13 Gesetzesentwürfen, die von 23.10. bis 23.12.2026 auf der Liste des Landes standen |
 | Entwurf | Was steht im Text? | für Programme gesperrt | nur in der Landtagsevidenz (`datenlage.ts`) |
 | Entwurf | Womit hängt die Station zusammen? | für Programme gesperrt | der EU-Bezug steht in den Dokumenten der Landtagsevidenz (`datenlage.ts`) |
 | Entwurf | Darf ich die Daten weiterverwenden? | Lücke belegt | Weiterverwendung nur auf Antrag; auf data.gv.at trägt der Eintrag „Parlamentarische Materialien des Tiroler Landtags“ CC BY 4.0 (gelesen 23.12.2026) |
@@ -305,26 +321,26 @@ Monitor beim Abruf anlegt.
 
 | Station | Frage | Stand | Beleg |
 |---|---|---|---|
-| Entwurf | Wo finde ich die Dokumente? | ja | Seite je Gesetzesvorhaben (`datenlage.ts`) |
+| Entwurf | Wo finde ich die Dokumente? | ja | Begutachtungsentwurf auf allen 15 gelesenen Seiten von Vorhaben, die in Begutachtung waren (23.12.2026) |
 | Entwurf | Bleibt alles auffindbar? | Lücke belegt | die Liste „laufende und kürzlich abgeschlossene“ hielt am 23.12.2026 23 abgeschlossene Vorhaben, alle ab LGBl. Nr. 29/2025 vom 10.06.2025. Das Gesetz über Erleichterungen für Vorhaben der Energiewende, LGBl. Nr. 21/2025, steht nicht mehr darauf; in Begutachtung war es ([ORF Vorarlberg, 30.12.2024](https://vorarlberg.orf.at/stories/3287170/)). Der Link „Bereits abgeschlossene Gesetzesvorhaben“ führt auf die Suche des Landes, deren Seite ohne JavaScript keine Treffer zeigt |
 | Entwurf | Was ist an der Station passiert? | Lücke belegt | kein Beginn (`datenlage.ts`) |
-| Entwurf | Was steht im Text? | ja | ein Text mit farbig markierten Änderungen (`datenlage.ts`) |
-| Entwurf | Womit hängt die Station zusammen? | ja | EU-Bezug unter eigener Überschrift (`datenlage.ts`) |
+| Entwurf | Was steht im Text? | ja | PDF, dazu ein „Kunsttext“ mit farbig markierten Änderungen, bei allen 15 |
+| Entwurf | Womit hängt die Station zusammen? | ja | Abschnitt „EU-Recht“ in den Erläuternden Bemerkungen bei 2 von 2 Entwürfen (Messung vom 04.11.2026) und 9 von 9 gelesenen Vorlagen; wo eine Richtlinie umgesetzt wird, nennt er sie (23.12.2026) |
 | Entwurf | Darf ich die Daten weiterverwenden? | Lücke belegt | das Impressum spricht nur von Bildern (`landtagsregister.md`); auf data.gv.at tragen „Laufende und kürzlich abgeschlossene Gesetzesvorhaben“ und der Eintrag des Landtags CC BY 4.0 (gelesen 23.12.2026) |
 | Begutachtung | Bleibt alles auffindbar? | Lücke belegt | dieselbe Seite wie der Entwurf |
 | Begutachtung | Was ist an der Station passiert? | Lücke belegt | nur das Ende der Frist (`datenlage.ts`) |
-| Begutachtung | Womit hängt die Station zusammen? | ja | die Stellungnahmen stehen auf der Seite des Vorhabens |
-| Begutachtung | Wie kann ich mitreden? | ja | Adresse und Online-Formular (gespeicherte Seite vom 30.10.2026), Stellungnahmen auf der Seite des Vorhabens |
+| Begutachtung | Womit hängt die Station zusammen? | ja | „Externe Stellungnahmen“ auf 10 von 15 gelesenen Seiten von Vorhaben; die übrigen fünf nennen keine (23.12.2026) |
+| Begutachtung | Wie kann ich mitreden? | ja | Adresse und Online-Formular auf allen 15 gelesenen Seiten von Vorhaben, Stellungnahmen auf 10 |
 | Begutachtung | Darf ich die Daten weiterverwenden? | Lücke belegt | das Impressum spricht nur von Bildern; auf data.gv.at tragen „Laufende und kürzlich abgeschlossene Gesetzesvorhaben“ und der Eintrag des Landtags CC BY 4.0 (gelesen 23.12.2026) |
 | Regierungsvorlage | Wo finde ich die Dokumente? | ja | auf der Seite des Vorhabens, bei allen 18 abgeschlossenen der Liste mit einer Regierungsvorlage; die übrigen 5 kamen als Selbstständiger Antrag (alle 23 gelesen am 23.12.2026) |
-| Regierungsvorlage | Bleibt alles auffindbar? | ja | im Informationssystem des Landtags, Jahre ab 1948 (`landtagsregister.md`) |
-| Regierungsvorlage | Was ist an der Station passiert? | ja | Eingelangt, zugewiesen, behandelt, je mit Tag (eine Vorlage, 17 Anträge gespeichert) |
+| Regierungsvorlage | Bleibt alles auffindbar? | ja | im Informationssystem des Landtags; sein Suchformular bietet die Jahre ab 1948 an (`landtagsregister.md`), geöffnet sind 18 Gegenstände |
+| Regierungsvorlage | Was ist an der Station passiert? | ja, an ein bis zwei Fällen gelesen | Eingelangt, zugewiesen, behandelt, je mit Tag, an einer Vorlage gelesen; 17 Anträge stehen in derselben Form im Informationssystem. Die Seiten der Vorhaben verlinken es nicht, darum sind weitere Vorlagen dort nicht geöffnet |
 | Regierungsvorlage | Was steht im Text? | ja | PDF, bei allen 18 |
 | Regierungsvorlage | Womit hängt die Station zusammen? | ja | Entwurf und Vorlage auf derselben Seite, bei allen 18 |
-| Regierungsvorlage | Wie kann ich mitreden? | Lücke belegt | 2 von 2 gelesenen Vorlagen nennen die Stellungnahmen nicht (75/2026 mit vier, 50/2025 mit drei veröffentlichten; 23.12.2026) |
+| Regierungsvorlage | Wie kann ich mitreden? | Lücke belegt | 11 Vorlagen gelesen, zu 10 davon gibt es veröffentlichte Stellungnahmen (23.12.2026): 107/2026 beschreibt, was das Begutachtungsverfahren ergeben hat; 9 erwähnen die Stellungnahmen nicht (75, 54, 51/2026 und 164, 157, 156, 112, 107, 50/2025) |
 | Regierungsvorlage | Darf ich die Daten weiterverwenden? | Lücke belegt | das Informationssystem nennt keine Bedingungen (`landtagsregister.md`); auf data.gv.at tragen „Laufende und kürzlich abgeschlossene Gesetzesvorhaben“ und der Eintrag des Landtags CC BY 4.0 (gelesen 23.12.2026) |
 | Parlament | Wo finde ich die Dokumente? | Lücke belegt | Protokolle im Informationssystem bis Juni 2023; „Ausschussvorlage“ sind Entschließungen, kein Bericht zu einem Gesetz (23.12.2026) |
-| Parlament | Bleibt alles auffindbar? | ja | im Informationssystem des Landtags, Jahre ab 1948 (`landtagsregister.md`) |
+| Parlament | Bleibt alles auffindbar? | ja | im Informationssystem des Landtags, dieselben 18 Gegenstände |
 | Parlament | Was ist an der Station passiert? | Lücke belegt | Tag und „Angenommen“ stehen da; die Abstimmung nennt nur das Protokoll, und das neueste gefundene ist vom Juni 2023 |
 | Parlament | Was steht im Text? | ja | Gesetzesbeschluss als PDF, bei allen 23 abgeschlossenen Vorhaben der Liste |
 | Parlament | Womit hängt die Station zusammen? | ja | Vorlage oder Antrag, Beschluss und Landesgesetzblatt auf der Seite des Vorhabens, bei allen 23 |
@@ -335,30 +351,30 @@ Monitor beim Abruf anlegt.
 
 | Station | Frage | Stand | Beleg |
 |---|---|---|---|
-| Entwurf | Wo finde ich die Dokumente? | ja | auf der Seite der Stadt (`datenlage.ts`) |
+| Entwurf | Wo finde ich die Dokumente? | ja | auf der Seite der Stadt, bei allen 5 Gesetzesentwürfen der Liste vom 23.12.2026 |
 | Entwurf | Bleibt alles auffindbar? | Lücke belegt | bis zum Beschluss, höchstens ein Jahr (`datenlage.ts`) |
 | Entwurf | Was ist an der Station passiert? | ja | Beginn und Ende, 5 von 5 (`datenlage.ts`) |
-| Entwurf | Was steht im Text? | ja | PDF mit Textgegenüberstellung (`datenlage.ts`) |
-| Entwurf | Womit hängt die Station zusammen? | ja | EU-Bezug im Vorblatt (`datenlage.ts`) |
+| Entwurf | Was steht im Text? | ja | PDF mit Textgegenüberstellung bei 5 von 5 gelesenen Entwürfen vom Herbst 2026 |
+| Entwurf | Womit hängt die Station zusammen? | ja | eigener Abschnitt im Vorblatt bei 5 von 5 gelesenen Entwürfen vom Herbst 2026 |
 | Entwurf | Darf ich die Daten weiterverwenden? | Lücke belegt | die Seite trägt CC BY 4.0; ob das für die verlinkten Entwürfe gilt, sagt sie nicht (`landtagsregister.md`) |
 | Begutachtung | Bleibt alles auffindbar? | Lücke belegt | Stellungnahmen und Frist verschwinden mit dem Entwurf |
 | Begutachtung | Was ist an der Station passiert? | ja | Beginn und Ende, 5 von 5 |
-| Begutachtung | Womit hängt die Station zusammen? | ja | die Stellungnahmen stehen beim Entwurf |
-| Begutachtung | Wie kann ich mitreden? | ja | Adresse je Entwurf und Stellungnahmen (gespeicherte Seite vom 14.12.2026) |
+| Begutachtung | Womit hängt die Station zusammen? | ja | Verweis auf die Stellungnahmen beim Entwurf, bei 4 von 4 Entwürfen vom Herbst 2026 mit Stellungnahmen (3 Gesetze, 1 Verordnung) |
+| Begutachtung | Wie kann ich mitreden? | ja | Adresse je Entwurf (gespeicherte Seite vom 14.12.2026), Stellungnahmen bei denselben 4 Entwürfen |
 | Begutachtung | Darf ich die Daten weiterverwenden? | Lücke belegt | wie beim Entwurf: nicht gesagt, ob CC BY für die Stellungnahmen gilt |
-| Regierungsvorlage | Wo finde ich die Dokumente? | ja | Beilage als PDF mit Gesetzesentwurf, Vorblatt, Erläuterungen und Textgegenüberstellung (Beilagen 7/2026 und 22/2026) |
-| Regierungsvorlage | Bleibt alles auffindbar? | ja | Infodat, Landtag seit 1973 (`landtagsregister.md`) |
-| Regierungsvorlage | Was ist an der Station passiert? | Lücke belegt | die Seite nennt die Sitzung und die Aktenzahl, keinen Tag der Einbringung (2 von 2 Gesetzen) |
-| Regierungsvorlage | Was steht im Text? | ja | PDF mit Textgegenüberstellung (Beilagen 7/2026 und 22/2026) |
-| Regierungsvorlage | Womit hängt die Station zusammen? | Lücke belegt | der Entwurf nennt keine Vorlage (`datenlage.ts`) |
-| Regierungsvorlage | Wie kann ich mitreden? | Lücke belegt | Beilage 22/2026 (Dienstgeberabgabe) nennt die Begutachtung nicht, zu der die Stadt Stellungnahmen veröffentlicht hat (23.12.2026) |
+| Regierungsvorlage | Wo finde ich die Dokumente? | ja | Beilage als PDF bei allen 16 Vorlagen der laufenden Wahlperiode; die übrigen 21 Gesetzesentwürfe der Liste kamen als Initiativantrag (23.12.2026) |
+| Regierungsvorlage | Bleibt alles auffindbar? | ja | Infodat: die erste Landtagssitzung vom 23.11.1973 und das erste Gesetz danach geöffnet (LGBl. Nr. 2/1974, mit Beilage 7/1973 als PDF; 24.12.2026); 37 Gesetzesentwürfe der laufenden Wahlperiode gelistet |
+| Regierungsvorlage | Was ist an der Station passiert? | Lücke belegt | die Seite nennt die Sitzung und die Aktenzahl, keinen Tag der Einbringung (14 von 14 gelesenen Gesetzen, 23.12.2026) |
+| Regierungsvorlage | Was steht im Text? | ja | PDF bei allen 16 Vorlagen der laufenden Wahlperiode, Textgegenüberstellung bei 15 (ohne: Beilage 17/2026) |
+| Regierungsvorlage | Womit hängt die Station zusammen? | Lücke belegt | keine der 8 gelesenen Vorlagen nennt den Entwurf, und der Entwurf keine Vorlage (23.12.2026) |
+| Regierungsvorlage | Wie kann ich mitreden? | Lücke belegt | keine der 8 gelesenen Vorlagen erwähnt die Begutachtung (Beilagen 25, 30 und 39/2025, 8, 9, 10, 15 und 22/2026); zu 22/2026 (Dienstgeberabgabe) hat die Stadt Stellungnahmen veröffentlicht (23.12.2026) |
 | Regierungsvorlage | Darf ich die Daten weiterverwenden? | Lücke belegt | auf den Seiten der Infodat steht keine Lizenz (`landtagsregister.md`) |
-| Parlament | Wo finde ich die Dokumente? | Lücke belegt | Sitzungsprotokoll und Wörtliches Protokoll ja, kein Ausschussbericht (2 von 2 Gesetzen) |
-| Parlament | Bleibt alles auffindbar? | ja | Infodat, Landtag seit 1973; Protokolle je Jahr (`landtagsregister.md`) |
-| Parlament | Was ist an der Station passiert? | ja | Tag, „angenommen“ und die Abstimmung nach Klubs (2 von 2 Gesetzen) |
-| Parlament | Was steht im Text? | Lücke belegt | vor dem Landesgesetzblatt nur Beilage und Abänderungsantrag, kein beschlossener Text (2 von 2 Gesetzen) |
-| Parlament | Womit hängt die Station zusammen? | ja | der Eintrag des Gesetzesentwurfs nennt Landesgesetzblatt und Tag der Kundmachung (gespeichert 19.12.2026) |
-| Parlament | Wie kann ich mitreden? | Lücke belegt | kein Eintrag sagt, ob man sich noch äußern kann (rund 24 Gegenstände und 2 Gesetze) |
+| Parlament | Wo finde ich die Dokumente? | Lücke belegt | Sitzungsprotokoll und Wörtliches Protokoll ja, kein Ausschussbericht (14 von 14 gelesenen Gesetzen, 23.12.2026) |
+| Parlament | Bleibt alles auffindbar? | ja | Infodat: dasselbe Gesetz von 1973 mit Abstimmung, Sitzungsprotokoll und Wörtlichem Protokoll; 14 gelesene Gesetze von 2025 und 2026 ebenso |
+| Parlament | Was ist an der Station passiert? | ja | Tag, „angenommen“ und die Abstimmung nach Klubs bei 14 von 14 gelesenen Gesetzen (23.12.2026) |
+| Parlament | Was steht im Text? | Lücke belegt | vor dem Landesgesetzblatt nur Beilage und Abänderungsantrag, kein beschlossener Text (14 von 14 gelesenen Gesetzen) |
+| Parlament | Womit hängt die Station zusammen? | ja | Nummer des Landesgesetzblatts bei allen 35 kundgemachten Gesetzen der laufenden Wahlperiode, bei den 2 jüngsten steht „folgt nach der Kundmachung“ (23.12.2026) |
+| Parlament | Wie kann ich mitreden? | Lücke belegt | kein Eintrag sagt, ob man sich noch äußern kann (rund 24 Gegenstände und 14 Gesetze) |
 | Parlament | Darf ich die Daten weiterverwenden? | Lücke belegt | auf den Seiten der Infodat steht keine Lizenz |
 
 ## 4. Das Beispiel: LGBl. Nr. 53/2025
@@ -425,10 +441,23 @@ der EU, die Österreich nicht ändern kann.
 
 ## 7. Was offen ist
 
-- **Ein bis zwei Fälle.** Wo oben „an ein bis zwei Fällen gelesen“ steht, kann
-  ein weiterer Fall den Stand ändern. Das sind vier Zeilen, alle beim
-  Burgenland. Am 23.12.2026 kippte so Niederösterreichs Verweis auf den
-  Entwurf: zwei gelesene Vorlagen hatten ihn, von acht fehlte er bei zwei.
+- **Ein bis zwei Fälle.** Zwei Zeilen stehen auf schmaler Grundlage, und
+  mehr ist zurzeit nicht gelesen: Niederösterreich zeigt Entwürfe nur,
+  solange die Frist läuft, und die Seiten der Vorhaben in Vorarlberg führen
+  nicht zu ihrem Eintrag im Informationssystem.
+- **Was ein weiterer Fall ändern kann.** Am 24.12.2026 kippten vier
+  Antworten, als mehr gelesen wurde: Oberösterreichs Ausschussbericht (er
+  fehlt bei 1 von 12) und beschlossener Text (bei 2 von 12), der beschlossene
+  Text der Steiermark (bei 1 von 17) und der Rechtsakt der EU beim Bund (bei
+  2 von 155). Am Tag davor war es Niederösterreichs Verweis auf den Entwurf
+  (bei 2 von 8). Wo oben 10 bis 20 Fälle gelesen sind, kann ein seltenes
+  Gegenbeispiel noch fehlen.
+- **Seit wann ein Register reicht.** Wo der älteste Eintrag nicht geöffnet
+  ist, steht auf der Seite, dass es eine Angabe der Stelle ist (Salzburgs
+  Register, die Entwürfe der Steiermark). Niederösterreichs Angabe „seit
+  1921“ hielt nicht.
+- **Burgenlands ältere Vorlagen.** Die Listen seit 2005 sind geöffnet, die
+  Dokumente darin nur für 2024 bis 2026.
 - **Tirol.** Was in der Landtagsevidenz steht, wissen wir nicht. Die Seite sagt
   darum „gesperrt“ und nicht „fehlt“.
 - **Austausch unter den Ländern.** Ob die Länder ihre Entwürfe einander auf

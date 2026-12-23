@@ -99,11 +99,25 @@ table. What an entry holds, and the other areas: `docs/decisions.md`.
 - **An answer is published, a proven gap, or closed to programs, and each has
   its evidence** (`docs/research/vision-bestandsaufnahme.md`, one row per
   answer; `tests/vision.test.ts` holds the page against it). One proven gap
-  makes a station „teilweise"; an answer without a counterexample counts as
-  given, and where it was read on one or two cases its words say so. A
-  register that excludes programs is „gesperrt", never „fehlt": nobody could
-  look. Laws only: the Verordnungsentwürfe have no such inventory, and the
-  line under the table says so.
+  makes a station „teilweise". A register that excludes programs is
+  „gesperrt", never „fehlt": nobody could look. Laws only: the
+  Verordnungsentwürfe have no such inventory, and the line under the table
+  says so.
+- **Every answer names in its evidence how many cases it rests on, and one
+  case without it is a gap** (maintainer, 23.12.2026: the page has to be right
+  about who would have to change what). Counted where the monitor holds the
+  whole set, else read on about ten cases of different years. Four answers
+  did not stand that (24.12.2026): Oberösterreich's committee report, which
+  one law of twelve lacks on its page, its enacted text and Steiermark's, and
+  the EU act at the Bund, where two drafts of 155 say they carry out or
+  accompany a directive and name none. The words say that it is few, so one
+  case of seventeen does not read as seventeen. Rejected: a threshold, as for
+  our own record (below, „What makes the fill"). A missing annex
+  (Erläuterungen, a Textgegenüberstellung) is no gap, since the text itself
+  answers the question; the words say „fast immer", „meist" or „teils". Where
+  one or two cases are all there is to read, the words say so. The line under
+  the table says both. A year a register claims to begin with is opened or
+  put down as its claim: Niederösterreich's „1921" had nothing behind it.
 - **The licence is a column of its own and never decides a station.** It is
   missing or unclear nearly everywhere before the Gesetzblatt; counted in, it
   would grey every station and hide the rest. The words say what stands
