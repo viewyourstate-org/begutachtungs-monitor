@@ -4,7 +4,7 @@
  * draft — what the Bund's rule „nicht im Entwurf" (`annex/rightColumn.ts`)
  * would say of every § a Land's comparison shows (12.11.2026).
  *
- *   pnpm harness:land-guard -- --out <dir> [--land ooe|sbg|t|vbg|w|ktn] [--show ooe-2025-16106] [--cached-only] [--mindestens=<pct>]
+ *   pnpm harness:land-guard -- --out <dir> [--land ooe|sbg|stmk|t|vbg|w|ktn] [--show ooe-2025-16106] [--cached-only] [--mindestens=<pct>]
  *     [--baseline=<file> | --baseline-schreiben=<file>] [--laufende=<site>]
  *
  * THE PIPELINE IS THE PRODUCT'S: `compareTgu` reads the document and holds
@@ -150,7 +150,7 @@ import { donorSentence, keptSentenceGone, lastSentenceGone, raisedNumber, second
    Landtagsevidenz, where Tirol's drafts stand, and the monitor no longer
    reads them; copies saved before stay unused. Its readers stay, with
    their tests, for the day the Landtag allows it (`tirol.ts`). */
-const LANDS: LandCode[] = ['ooe', 'sbg', 'vbg', 'w']
+const LANDS: LandCode[] = ['ooe', 'sbg', 'stmk', 'vbg', 'w']
 /* Kärnten's answers are dumped too (`tgu.jsonl`): the RIS check is the same
    for every Land, the guard is not asked of Kärnten (`withoutUndrafted`). */
 const TGU_LANDS: LandCode[] = [...LANDS, 'ktn']
@@ -165,7 +165,7 @@ const baselineWrite = argAssigned('baseline-schreiben')
 const runningFrom = argAssigned('laufende')
 // A baseline is drawn from the whole population only: one drawn from `--land` or `--show` would report every other document as unknown.
 if (!outDir || (floor !== null && !(floor >= 0 && floor <= 100)) || (baselinePath && baselineWrite) || (baselineWrite && (onlyLand || show))) {
-  console.error('Usage: pnpm harness:land-guard -- --out <dir> [--land ooe|sbg|t|vbg|w|ktn] [--show <id>] [--cached-only] [--mindestens=<pct>] [--baseline=<file> | --baseline-schreiben=<file> (ohne --land, --show)] [--laufende=<site>]')
+  console.error('Usage: pnpm harness:land-guard -- --out <dir> [--land ooe|sbg|stmk|t|vbg|w|ktn] [--show <id>] [--cached-only] [--mindestens=<pct>] [--baseline=<file> | --baseline-schreiben=<file> (ohne --land, --show)] [--laufende=<site>]')
   process.exit(1)
 }
 // Read before the run: a baseline that cannot be read is a failed run, not one with no finding.
@@ -263,7 +263,7 @@ const items = [...list.items, ...keptItems.filter((k) => !list.items.some((i) =>
   .filter((i) => TGU_LANDS.includes(i.land) && (!onlyLand || i.land === onlyLand) && (!show || i.id === show))
   .sort((a, b) => a.id.localeCompare(b.id))
 
-type Layout = 'zwei Spalten' | 'OÖ Spalten' | 'OÖ Striche' | 'Tirol' | 'Vorarlberg' | 'Wien' | 'Kärnten'
+type Layout = 'zwei Spalten' | 'OÖ Spalten' | 'OÖ Striche' | 'Stmk Spalten' | 'Stmk Farbe' | 'Tirol' | 'Vorarlberg' | 'Wien' | 'Kärnten'
 interface UnitRecord {
   land: LandCode
   draft: string
@@ -438,7 +438,7 @@ for (const item of items) {
   const missingBefore = missing.length
   let answered = false
   try {
-    const layout: Layout = item.land === 'sbg' ? 'zwei Spalten' : item.land === 't' ? 'Tirol' : item.land === 'vbg' ? 'Vorarlberg' : item.land === 'w' ? 'Wien' : item.land === 'ktn' ? 'Kärnten' : sideBySide(await tguPages((await bytesOf(doc.url)).slice())) ? 'OÖ Spalten' : 'OÖ Striche'
+    const layout: Layout = item.land === 'sbg' ? 'zwei Spalten' : item.land === 't' ? 'Tirol' : item.land === 'vbg' ? 'Vorarlberg' : item.land === 'w' ? 'Wien' : item.land === 'ktn' ? 'Kärnten' : (sideBySide(await tguPages((await bytesOf(doc.url)).slice())) ? { ooe: 'OÖ Spalten', stmk: 'Stmk Spalten' } as const : { ooe: 'OÖ Striche', stmk: 'Stmk Farbe' } as const)[item.land as 'ooe' | 'stmk']
     rec.layout = layout
     // The §§ as the comparison holds them before its draft check: what the two rules are asked of here, as `withoutUndrafted` asks them.
     let compared: LawDiffUnit[] = []
@@ -754,7 +754,7 @@ const LEFT_FAULTS: LeftFault[] = ['Zahl links', 'Wort links', 'Verweis links']
  */
 type BundFault = 'L' | 'R-alt' | 'U'
 const BUND_FAULTS: BundFault[] = ['L', 'R-alt', 'U']
-const ONE_COLUMN: readonly Layout[] = ['OÖ Striche', 'Tirol', 'Vorarlberg']
+const ONE_COLUMN: readonly Layout[] = ['OÖ Striche', 'Stmk Farbe', 'Tirol', 'Vorarlberg']
 interface ColumnFaultRecord { fault: LeftFault | BundFault; land: LandCode; layout: Layout; columns: 'eine' | 'zwei'; draft: string; law: string | null; id: string; markedBefore: boolean; outcome: MarkOutcome; by: 'RIS' | 'Entwurf' | null; edit: string }
 const leftFaults: ColumnFaultRecord[] = []
 const bundFaults: ColumnFaultRecord[] = []

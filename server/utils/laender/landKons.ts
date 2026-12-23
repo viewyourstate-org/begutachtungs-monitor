@@ -118,7 +118,9 @@ export async function paragraphByPhrase(land: LandCode, phrase: string, number: 
   })
   /* eslint-disable @typescript-eslint/no-explicit-any -- RIS's envelope */
   const body = await risJson<any>(`${LANDESRECHT_API}?${params}`, POLICY)
-  const hits = asArray<any>(body?.OgdDocumentResults?.OgdDocumentReference).flatMap((ref) => {
+  const refs = asArray<any>(body?.OgdDocumentResults?.OgdDocumentReference)
+  const found = Number(body?.OgdDocumentResults?.Hits?.['#text'] ?? 0)
+  const hits = refs.flatMap((ref) => {
     const meta = ref?.Data?.Metadaten?.Landesrecht
     const para = unitKey(String(meta?.LrKons?.ArtikelParagraphAnlage ?? ''))
     const urls = asArray<any>(asArray<any>(ref?.Data?.Dokumentliste?.ContentReference)[0]?.Urls?.ContentUrl)
@@ -126,6 +128,9 @@ export async function paragraphByPhrase(land: LandCode, phrase: string, number: 
     return para === number && xml ? [{ url: xml, law: String(meta?.Kurztitel ?? '').replace(/\s+/g, ' ').trim() }] : []
   })
   /* eslint-enable @typescript-eslint/no-explicit-any */
-  // Two laws with this § and these words is no find.
-  return hits.length === 1 ? hits[0]! : null
+  // Two laws with this § and these words is no find, and one is none either
+  // where RIS has more hits than this page: the sentence on designations of
+  // persons, in dozens of Steiermark's laws, gave § 17a of one law to
+  // another that happened to stand on the first page (23.12.2026).
+  return hits.length === 1 && found <= refs.length ? hits[0]! : null
 }

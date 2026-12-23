@@ -56,9 +56,8 @@
  * draft's title („Gesetz über eine Änderung des Baugesetzes") is a form
  * `amendedLawsOf` does not read.
  *
- * STEIERMARK, tested on its five saved documents and not switched on
- * (PALLAST answers the monitor with 403 since 25.11.2026; package 4 of the
- * plan): the table of contents is skipped, „[§§ 6 bis 13 unverändert]" and
+ * STEIERMARK, read since 23.12.2026 where it prints this form and not two
+ * columns (`landTguSteiermark.ts`): the table of contents is skipped, „[§§ 6 bis 13 unverändert]" and
  * „§§ 29 bis 30 unverändert" are elisions (`landTguColourFlow.ts`), and a §
  * the document leaves out without a note is absent, never „entfallen" —
  * `compareTgu` says „entfallen" only of a § printed with its text struck.

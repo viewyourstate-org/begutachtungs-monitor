@@ -13,7 +13,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 vi.mock('../server/utils/upstream/fetch', () => ({ risJson: vi.fn(), upstreamText: vi.fn() }))
 
 const { risJson } = vi.mocked(await import('../server/utils/upstream/fetch'))
-const { lawInForce } = await import('../server/utils/laender/landKons')
+const { lawInForce, paragraphByPhrase } = await import('../server/utils/laender/landKons')
 
 /** One RIS hit: a § of a law under its short title — or an article, „Art. 19". */
 const hit = (title: string, para: string) => ({
@@ -63,5 +63,25 @@ describe('lawInForce — a law by the name its draft gives it', () => {
   it('lets a failed search throw, never answer „no such law"', async () => {
     risJson.mockRejectedValue(new Error('RIS timed out'))
     await expect(lawInForce('ktn', 'Kärntner Jagdgesetz 2000', '2024-11-01')).rejects.toMatchObject({ message: 'RIS timed out' })
+  })
+})
+
+describe('paragraphByPhrase — a § by its own words, where they name one law', () => {
+  const find = (number = '17a') => paragraphByPhrase('stmk', 'Die in diesem Gesetz verwendeten personenbezogenen Bezeichnungen', number, '2026-10-30')
+
+  it('takes the one § of that number among the hits, under the name RIS has for its law', async () => {
+    risJson.mockResolvedValue(answer(hit('Steiermärkisches Waldschutzgesetz', '17a'), hit('Steiermärkisches Baugesetz', '4a')) as never)
+    expect((await find())?.law).toBe('Steiermärkisches Waldschutzgesetz')
+  })
+
+  it('takes none where two laws have it', async () => {
+    risJson.mockResolvedValue(answer(hit('Steiermärkisches Waldschutzgesetz', '17a'), hit('Steiermärkisches Umweltinformationsgesetz', '17a')) as never)
+    expect(await find()).toBeNull()
+  })
+
+  it('takes none where RIS has more hits than the page shows: the others may hold a second (23.12.2026)', async () => {
+    const page = answer(hit('Steiermärkisches Waldschutzgesetz', '17a'), hit('Steiermärkisches Baugesetz', '4a'))
+    risJson.mockResolvedValue({ OgdDocumentResults: { ...page.OgdDocumentResults, Hits: { '#text': '61' } } } as never)
+    expect(await find()).toBeNull()
   })
 })

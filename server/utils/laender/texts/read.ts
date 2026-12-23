@@ -11,6 +11,7 @@ import { UpstreamRefusedError, upstreamBytes, upstreamText, type UpstreamPolicy 
 import { landDraftUnits, lgblUnits } from '../landLawDiff'
 import { isStmkDocumentUrl, stmkDocumentBytes } from '../steiermark'
 import { documentLinkParts } from '../session'
+import { withoutSignatureStamp } from './signatureStamp'
 import { styledPages, type StyledPages } from './styledPages'
 import { withPdf } from '../../text/pdfDocument'
 import { DocxUnreadableError, docxPages, isZip } from '../../text/docxText'
@@ -142,7 +143,7 @@ export async function pagesOfBytes(bytes: Uint8Array, options?: PdfReadOptions):
       const page = await doc.getPage(n)
       runs.push(options?.withoutOcr && isOcrPage(await page.getOperatorList(), OPS) ? [] : (await page.getTextContent({ disableNormalization: true })).items as TextRun[])
     }
-    return repairMisreadFonts(runs).map((page) => pageText(page.map((run) => (run.str == null ? run : { ...run, str: normalizeUnicode(run.str) }))))
+    return repairMisreadFonts(runs).map((page) => withoutSignatureStamp(pageText(page.map((run) => (run.str == null ? run : { ...run, str: normalizeUnicode(run.str) })))))
   }))
 }
 

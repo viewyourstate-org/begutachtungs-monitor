@@ -13,7 +13,7 @@ einer eigenen Sitzung; Commit, Merge und Deploy je mit Freigabe (Skill
 | 1. Seiten mit Farbe | gebaut, Zweig `tgu-vorarlberg-reader` (13.12.2026: auf `main` gesetzt, Review offen) |
 | 2. Leser für Vorarlberg | gebaut, derselbe Zweig |
 | 3. Messen und zeigen: Vorarlberg | gemessen 13.12.2026, derselbe Zweig |
-| 4. Steiermark | offen; der Monitor liest PALLAST seit 07.12.2026 über die ReST-Schnittstelle (`5b08375e`) |
+| 4. Steiermark | gebaut und gemessen 23.12.2026, Zweig `stmk-tgu`; zwei Formen statt einer (unten) |
 
 ## 0. Takt für PALLAST (unabhängig, zuerst)
 
@@ -99,12 +99,16 @@ laufen über `compareTgu`.
    Entwurfsseite und Beilagen über die ReST-Schnittstelle statt über die
    Weboberfläche. Die Schnittstelle nennt keine Bedingungen, `/quellen`
    blieb richtig (`docs/api-exploration.md`).
-2. Liefert die Schnittstelle die Beilagen im Originalformat (Word mit
-   Änderungsverfolgung), liest die Steiermark das Original statt der
-   Farben. Eigene Entscheidung, wenn die Antwort da ist.
-3. Die Erhebung nachmessen: wie viele Entwürfe eine Textgegenüberstellung
-   haben (die Erhebung sagt 159 von 212) und welche Form sie haben, im Takt
-   von 10 Sekunden.
-4. `READ_TGU.stmk` einschalten, Messrunde wie in Paket 3 (rund 320
-   Abfragen, knapp eine Stunde), dann `/genauigkeit`, `/datenlage` und
-   `docs/decisions/laender.md` wie dort.
+2. Erledigt am 23.12.2026: Die Schnittstelle liefert nur PDFs (83 von 83
+   geholten Dateien). Es gibt kein Word-Original zu lesen.
+3. Erledigt am 23.12.2026: 160 von 214 Entwürfen haben eine
+   Textgegenüberstellung (die Erhebung sagte 159 von 212). Die Form: 57
+   Dokumente geholt, alle 36 der laufenden XIX. Periode und jedes sechste
+   der älteren. Seit 2025 drucken 29 von 36 zwei Spalten, „Geltende Fassung
+   | Vorgeschlagene Fassung", wie der Bund; die übrigen 7 und alle 21
+   älteren eine Spalte in Farbe. Die Erhebung vom 24.11.2026 hatte unter
+   ihren fünf Dokumenten keines mit zwei Spalten. Dafür liest sie jetzt der
+   Leser des Bundes (`landTguSteiermark.ts`).
+4. Eingeschaltet am 23.12.2026 (`READ_TGU.stmk`), gemessen mit
+   `harness:land-guard`; die Zahlen stehen in `docs/decisions/laender.md`,
+   „Measured figures", die Regeln dort unter „Reading a Land's PDFs".

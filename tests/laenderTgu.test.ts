@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { draftNameOf, isDraftTgu, kaerntenDated, readableLawName, tirolDated, wienTguStart } from '../server/utils/laender/landTguService'
 import { parseAnnexPdf, type AnnexItem, type AnnexPage } from '../server/utils/annex/annexPdf'
-import { amendedLawOf, amendedLawsOf, columnParagraphs, comparableWords, cutShort, risLawText, withMarkedOmissions, draftDeletes, joinLines, mergeParagraphs, onlyElided, onlyListed, packageArticles, renamedTo, renumberingsOf, replacementsOf, searchPhrase, shareInRis, STANDS_IN_RIS, standsInRis, tguLines, tguParagraphs, tguUnits, withHeadings, withRenumberings, type Renumbering, type TguLine, type TguPage, type TguParagraph } from '../server/utils/laender/landTgu'
+import { amendedLawOf, amendedLawsOf, bareLawName, columnParagraphs, comparableWords, cutShort, risLawText, withMarkedOmissions, draftDeletes, joinLines, mergeParagraphs, onlyElided, onlyListed, packageArticles, renamedTo, renumberingsOf, replacementsOf, searchPhrase, shareInRis, STANDS_IN_RIS, standsInRis, tguLines, tguParagraphs, tguUnits, withHeadings, withRenumberings, type Renumbering, type TguLine, type TguPage, type TguParagraph } from '../server/utils/laender/landTgu'
 
 /** A run at (x, y), each character 5 pt wide; glyph widths equal, so centres fall evenly. */
 function run(s: string, x: number, y: number) {
@@ -429,6 +429,10 @@ describe('cutShort — a § printed unchanged and cut short in both columns (19.
 })
 
 describe('comparableWords', () => {
+  it('keeps a word whole that RIS sets partly in bold, italic or spaced type (Steiermark, 23.12.2026)', () => {
+    expect(comparableWords('das ist der <b>17. Juli 2024</b>, in Kraft; § 1 lit. <gs>4</gs>a, Trinkwasser<i>n</i>')).toEqual(comparableWords('das ist der 17. Juli 2024, in Kraft; § 1 lit. 4a, Trinkwassern'))
+  })
+
   it('reads RIS\'s hyphens and exponents as the PDF prints them, not as markup that splits a word (19.11.2026)', () => {
     expect(comparableWords('Art. 15a B<gdash />VG, die Bewilligungs<bdash />inhaberin, 5 m<super>2</super>, § 9 E<gdash />Government-Gesetz'))
       .toEqual(comparableWords('Art. 15a B-VG, die Bewilligungsinhaberin, 5 m2, § 9 E-Government-Gesetz'))
@@ -504,6 +508,14 @@ describe('two-column Textgegenüberstellung (Wien)', () => {
       { kind: 'pair', law: null, para: '§ 80.', current: '6. Teil Raumordnungs-Aufsicht 5. Abschnitt Schlussbestimmungen Umsetzungshinweis § 80. Dieses Gesetz dient der Umsetzung.', proposed: '6. Teil Raumordnungs-Aufsicht 5. Abschnitt Schlussbestimmungen Umsetzungshinweis § 80. Dieses Gesetz dient der Umsetzung.', changed: false },
     ], ['Salzburger Raumordnungsgesetz 2009'])
     expect(paras[0]!.old).toEqual(['5. Abschnitt Schlussbestimmungen Umsetzungshinweis', 'Dieses Gesetz dient der Umsetzung.'])
+  })
+
+  it('names a law as RIS titles it: the adjective undeclined, the short title out of its brackets (Steiermark, 23.12.2026)', () => {
+    expect(amendedLawsOf('Entwurf eines Gesetzes, mit dem das Steiermärkische Baugesetz, die Steiermärkische Landarbeitsordnung und das Landes-Verfassungsgesetz 2010 geändert werden'))
+      .toEqual(['Steiermärkisches Baugesetz', 'Steiermärkische Landarbeitsordnung', 'Landes-Verfassungsgesetz 2010'])
+    expect(amendedLawsOf('Entwurf eines Gesetzes, mit dem das Gesetz über die Unterweisung in Wintersportarten (Steiermärkisches Schischulgesetz 1997) geändert wird'))
+      .toEqual(['Steiermärkisches Schischulgesetz 1997'])
+    expect(bareLawName('Steiermärkische Baugesetz')).toBe(bareLawName('Steiermärkisches Baugesetz'))
   })
 
   it('names the laws a draft amends from its title, without their abbreviation', () => {
@@ -775,6 +787,13 @@ describe('finding a § by its own words', () => {
     expect(onlyListed({ old: ['Fahrtkostenzuschuss'], neu: ['Fahrtkostenzuschuss', '(1) bis (9) (10) Neu.'] })).toBe(false)
     expect(onlyListed({ old: ['Begriffe (1) Begriffe sind so zu verstehen.'], neu: ['Begriffe (1) Begriffe sind so zu verstehen.'] })).toBe(false)
     expect(onlyListed({ old: [], neu: [] })).toBe(false)
+  })
+
+  it('takes an omission set in brackets for one (Steiermark, 23.12.2026)', () => {
+    const inForce = '<nutzdaten>Dienstzeit § 6. (1) Die Dienstzeit beginnt um acht Uhr und endet um sechzehn Uhr. (2) Die Pause dauert eine halbe Stunde. (3) Über Ausnahmen entscheidet die Leitung der Dienststelle nach Anhörung der Personalvertretung.</nutzdaten>'
+    const printed = 'Dienstzeit § 6. (1) und (2) […] (3) Über Ausnahmen entscheidet die Leitung der Dienststelle nach Anhörung der Personalvertretung.'
+    expect(standsInRis(printed, inForce)).toBe(true)
+    expect(standsInRis(printed.replace('Anhörung', 'Zustimmung'), inForce)).toBe(false)
   })
 
   it('takes an omission Salzburg prints without its „…" as one, and an Absatz\'s own „bis" or „und" not (26.10.2026)', () => {

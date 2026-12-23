@@ -1,5 +1,5 @@
 {
- "at": "2026-12-13T21:00:02.536Z",
+ "at": "2026-12-23T14:37:44.572Z",
  "documents": {
   "ktn-104907-2025-32": {
    "land": "ktn",
@@ -111,7 +111,7 @@
    "land": "ktn",
    "state": "beantwortet",
    "available": true,
-   "shown": 39,
+   "shown": 40,
    "withheld": [
     "annex · Kärntner Dienstrechtsgesetz 1994 · Anlage 1",
     "annex · Kärntner Dienstrechtsgesetz 1994 · Anlage 2",
@@ -122,7 +122,6 @@
     "unread · Kärntner Landesvertragsbedienstetengesetz 1994 · §34",
     "unread · Kärntner Landesvertragsbedienstetengesetz 1994 · §98",
     "unread · Kärntner Stadtbeamtengesetz 1993 · §49b",
-    "wording · Kärntner Dienstrechtsgesetz 1994 · §168",
     "wording · Kärntner Dienstrechtsgesetz 1994 · §305",
     "wording · Kärntner Landesvertragsbedienstetengesetz 1994 · §41",
     "wording · Kärntner Landesvertragsbedienstetengesetz 1994 · §57",
@@ -925,19 +924,16 @@
    "land": "ooe",
    "state": "beantwortet",
    "available": true,
-   "shown": 40,
-   "withheld": [
-    "leftCheck · Oö. Jagdgesetz 2024 · §4"
-   ]
+   "shown": 41,
+   "withheld": []
   },
   "ooe-2026-16124": {
    "land": "ooe",
    "state": "beantwortet",
    "available": true,
-   "shown": 35,
+   "shown": 36,
    "withheld": [
-    "draftDiffers · Oö. Umweltschutzgesetz 1996 · §45",
-    "leftCheck · Oö. Umweltschutzgesetz 1996 · §1a"
+    "draftDiffers · Oö. Umweltschutzgesetz 1996 · §45"
    ]
   },
   "ooe-v544478": {
@@ -2432,6 +2428,1034 @@
    "available": false,
    "shown": 0,
    "withheld": []
+  },
+  "stmk-05773587-b493-44d2-af2e-68e9768d077c": {
+   "land": "stmk",
+   "state": "beantwortet",
+   "available": true,
+   "shown": 3,
+   "withheld": [
+    "unsure · Steiermärkisches Pflichtschulorganisations-Ausführungsgesetz 2000 · §25"
+   ]
+  },
+  "stmk-1042b343-3b0d-465f-8224-6b658892502d": {
+   "land": "stmk",
+   "state": "beantwortet",
+   "available": true,
+   "shown": 39,
+   "withheld": [
+    "unsure · Steiermärkisches Baugesetz · §100",
+    "unsure · Steiermärkisches Baugesetz · §117",
+    "unsure · Steiermärkisches Baugesetz · §118",
+    "unsure · Steiermärkisches Baugesetz · §13",
+    "unsure · Steiermärkisches Baugesetz · §18",
+    "unsure · Steiermärkisches Baugesetz · §19",
+    "unsure · Steiermärkisches Baugesetz · §20",
+    "unsure · Steiermärkisches Baugesetz · §21",
+    "unsure · Steiermärkisches Baugesetz · §22",
+    "unsure · Steiermärkisches Baugesetz · §23",
+    "unsure · Steiermärkisches Baugesetz · §24",
+    "unsure · Steiermärkisches Baugesetz · §25",
+    "unsure · Steiermärkisches Baugesetz · §27",
+    "unsure · Steiermärkisches Baugesetz · §28",
+    "unsure · Steiermärkisches Baugesetz · §29",
+    "unsure · Steiermärkisches Baugesetz · §3",
+    "unsure · Steiermärkisches Baugesetz · §33",
+    "unsure · Steiermärkisches Baugesetz · §34",
+    "unsure · Steiermärkisches Baugesetz · §38",
+    "unsure · Steiermärkisches Baugesetz · §4",
+    "unsure · Steiermärkisches Baugesetz · §41",
+    "unsure · Steiermärkisches Baugesetz · §5",
+    "unsure · Steiermärkisches Baugesetz · §8",
+    "unsure · Steiermärkisches Baugesetz · §95",
+    "unsure · Steiermärkisches Baugesetz · §99"
+   ]
+  },
+  "stmk-17-0ddf78fe-3a9b-463c-b241-a5499f5ed566": {
+   "land": "stmk",
+   "state": "beantwortet",
+   "available": true,
+   "shown": 20,
+   "withheld": [
+    "leftCheck · Steiermärkisches Berufsschulorganisationsgesetz 1979 · §31",
+    "leftCheck · Steiermärkisches Berufsschulorganisationsgesetz 1979 · §34",
+    "leftCheck · Steiermärkisches Berufsschulorganisationsgesetz 1979 · §43a",
+    "leftCheck · Steiermärkisches Berufsschulorganisationsgesetz 1979 · §44",
+    "leftCheck · Steiermärkisches Berufsschulorganisationsgesetz 1979 · §47",
+    "leftCheck · Steiermärkisches Berufsschulorganisationsgesetz 1979 · §48",
+    "notInDraft · Steiermärkisches Berufsschulorganisationsgesetz 1979 · §1a",
+    "unprinted · Steiermärkisches Berufsschulorganisationsgesetz 1979 · §1",
+    "unprinted · Steiermärkisches Berufsschulorganisationsgesetz 1979 · §11",
+    "unprinted · Steiermärkisches Berufsschulorganisationsgesetz 1979 · §14",
+    "unprinted · Steiermärkisches Berufsschulorganisationsgesetz 1979 · §15",
+    "unprinted · Steiermärkisches Berufsschulorganisationsgesetz 1979 · §16",
+    "unprinted · Steiermärkisches Berufsschulorganisationsgesetz 1979 · §20",
+    "unprinted · Steiermärkisches Berufsschulorganisationsgesetz 1979 · §21",
+    "unprinted · Steiermärkisches Berufsschulorganisationsgesetz 1979 · §22",
+    "unprinted · Steiermärkisches Berufsschulorganisationsgesetz 1979 · §23",
+    "unprinted · Steiermärkisches Berufsschulorganisationsgesetz 1979 · §24",
+    "unprinted · Steiermärkisches Berufsschulorganisationsgesetz 1979 · §26",
+    "unprinted · Steiermärkisches Berufsschulorganisationsgesetz 1979 · §28",
+    "unprinted · Steiermärkisches Berufsschulorganisationsgesetz 1979 · §3",
+    "unprinted · Steiermärkisches Berufsschulorganisationsgesetz 1979 · §4",
+    "unprinted · Steiermärkisches Berufsschulorganisationsgesetz 1979 · §49",
+    "unprinted · Steiermärkisches Berufsschulorganisationsgesetz 1979 · §4a",
+    "unprinted · Steiermärkisches Berufsschulorganisationsgesetz 1979 · §50",
+    "unprinted · Steiermärkisches Berufsschulorganisationsgesetz 1979 · §6",
+    "unprinted · Steiermärkisches Berufsschulorganisationsgesetz 1979 · §7",
+    "unprinted · Steiermärkisches Berufsschulorganisationsgesetz 1979 · §8",
+    "unprinted · Steiermärkisches Berufsschulorganisationsgesetz 1979 · §8a",
+    "unprinted · Steiermärkisches Pflichtschulerhaltungsgesetz 2004 · §1a",
+    "unprinted · Steiermärkisches Pflichtschulerhaltungsgesetz 2004 · §35a",
+    "unprinted · Steiermärkisches Pflichtschulorganisations-Ausführungsgesetz 2000 · §1",
+    "unprinted · Steiermärkisches Pflichtschulorganisations-Ausführungsgesetz 2000 · §10",
+    "unprinted · Steiermärkisches Pflichtschulorganisations-Ausführungsgesetz 2000 · §11",
+    "unprinted · Steiermärkisches Pflichtschulorganisations-Ausführungsgesetz 2000 · §13",
+    "unprinted · Steiermärkisches Pflichtschulorganisations-Ausführungsgesetz 2000 · §1b",
+    "unprinted · Steiermärkisches Pflichtschulorganisations-Ausführungsgesetz 2000 · §20",
+    "unprinted · Steiermärkisches Pflichtschulorganisations-Ausführungsgesetz 2000 · §24",
+    "unprinted · Steiermärkisches Pflichtschulorganisations-Ausführungsgesetz 2000 · §3",
+    "unprinted · Steiermärkisches Pflichtschulorganisations-Ausführungsgesetz 2000 · §4",
+    "unprinted · Steiermärkisches Pflichtschulorganisations-Ausführungsgesetz 2000 · §5",
+    "unprinted · Steiermärkisches Pflichtschulorganisations-Ausführungsgesetz 2000 · §6",
+    "unprinted · Steiermärkisches Pflichtschulorganisations-Ausführungsgesetz 2000 · §7a",
+    "unprinted · Steiermärkisches Pflichtschulorganisations-Ausführungsgesetz 2000 · §8",
+    "unprinted · Steiermärkisches Pflichtschulorganisations-Ausführungsgesetz 2000 · §9",
+    "unsure · Steiermärkisches Berufsschulorganisationsgesetz 1979 · §25a",
+    "unsure · Steiermärkisches Berufsschulorganisationsgesetz 1979 · §27",
+    "unsure · Steiermärkisches Pflichtschulerhaltungsgesetz 2004 · §1",
+    "unsure · Steiermärkisches Pflichtschulerhaltungsgesetz 2004 · §10",
+    "unsure · Steiermärkisches Pflichtschulerhaltungsgesetz 2004 · §10a",
+    "unsure · Steiermärkisches Pflichtschulerhaltungsgesetz 2004 · §11",
+    "unsure · Steiermärkisches Pflichtschulerhaltungsgesetz 2004 · §11a",
+    "unsure · Steiermärkisches Pflichtschulerhaltungsgesetz 2004 · §12",
+    "unsure · Steiermärkisches Pflichtschulerhaltungsgesetz 2004 · §13",
+    "unsure · Steiermärkisches Pflichtschulerhaltungsgesetz 2004 · §1b",
+    "unsure · Steiermärkisches Pflichtschulerhaltungsgesetz 2004 · §2",
+    "unsure · Steiermärkisches Pflichtschulerhaltungsgesetz 2004 · §20",
+    "unsure · Steiermärkisches Pflichtschulerhaltungsgesetz 2004 · §23",
+    "unsure · Steiermärkisches Pflichtschulerhaltungsgesetz 2004 · §24",
+    "unsure · Steiermärkisches Pflichtschulerhaltungsgesetz 2004 · §28",
+    "unsure · Steiermärkisches Pflichtschulerhaltungsgesetz 2004 · §3",
+    "unsure · Steiermärkisches Pflichtschulerhaltungsgesetz 2004 · §4",
+    "unsure · Steiermärkisches Pflichtschulerhaltungsgesetz 2004 · §41",
+    "unsure · Steiermärkisches Pflichtschulerhaltungsgesetz 2004 · §49",
+    "unsure · Steiermärkisches Pflichtschulerhaltungsgesetz 2004 · §5",
+    "unsure · Steiermärkisches Pflichtschulerhaltungsgesetz 2004 · §50",
+    "unsure · Steiermärkisches Pflichtschulerhaltungsgesetz 2004 · §51",
+    "unsure · Steiermärkisches Pflichtschulerhaltungsgesetz 2004 · §52",
+    "unsure · Steiermärkisches Pflichtschulerhaltungsgesetz 2004 · §6",
+    "unsure · Steiermärkisches Pflichtschulerhaltungsgesetz 2004 · §7",
+    "unsure · Steiermärkisches Pflichtschulerhaltungsgesetz 2004 · §8",
+    "unsure · Steiermärkisches Pflichtschulerhaltungsgesetz 2004 · §9",
+    "unsure · Steiermärkisches Pflichtschulorganisations-Ausführungsgesetz 2000 · §11d",
+    "unsure · Steiermärkisches Pflichtschulorganisations-Ausführungsgesetz 2000 · §11e",
+    "unsure · Steiermärkisches Pflichtschulorganisations-Ausführungsgesetz 2000 · §14",
+    "unsure · Steiermärkisches Pflichtschulorganisations-Ausführungsgesetz 2000 · §15",
+    "unsure · Steiermärkisches Pflichtschulorganisations-Ausführungsgesetz 2000 · §16",
+    "unsure · Steiermärkisches Pflichtschulorganisations-Ausführungsgesetz 2000 · §17",
+    "unsure · Steiermärkisches Pflichtschulorganisations-Ausführungsgesetz 2000 · §18",
+    "unsure · Steiermärkisches Pflichtschulorganisations-Ausführungsgesetz 2000 · §19",
+    "unsure · Steiermärkisches Pflichtschulorganisations-Ausführungsgesetz 2000 · §21",
+    "unsure · Steiermärkisches Pflichtschulorganisations-Ausführungsgesetz 2000 · §22",
+    "unsure · Steiermärkisches Pflichtschulorganisations-Ausführungsgesetz 2000 · §24a",
+    "unsure · Steiermärkisches Pflichtschulorganisations-Ausführungsgesetz 2000 · §25",
+    "unsure · Steiermärkisches Pflichtschulorganisations-Ausführungsgesetz 2000 · §26",
+    "unsure · Steiermärkisches Pflichtschulorganisations-Ausführungsgesetz 2000 · §4a",
+    "unsure · Steiermärkisches Pflichtschulorganisations-Ausführungsgesetz 2000 · §8a"
+   ]
+  },
+  "stmk-17-25a4947f-8a07-47b5-a0b6-6966433293e7": {
+   "land": "stmk",
+   "state": "beantwortet",
+   "available": true,
+   "shown": 1,
+   "withheld": [
+    "inserted · Steiermärkisches Pflichtschulorganisations-Ausführungsgesetz 2000 · §1b",
+    "inserted · Steiermärkisches Pflichtschulorganisations-Ausführungsgesetz 2000 · §24c",
+    "leftCheck · Steiermärkisches Pflichtschulorganisations-Ausführungsgesetz 2000 · §24a",
+    "unprinted · Steiermärkisches Pflichtschulorganisations-Ausführungsgesetz 2000 · §1a",
+    "unsure · Steiermärkisches Pflichtschulorganisations-Ausführungsgesetz 2000 · §24b",
+    "unsure · Steiermärkisches Pflichtschulorganisations-Ausführungsgesetz 2000 · §25"
+   ]
+  },
+  "stmk-17-353c38f3-86cc-4081-a1b8-e662d49a4fea": {
+   "land": "stmk",
+   "state": "beantwortet",
+   "available": true,
+   "shown": 20,
+   "withheld": [
+    "leftCheck · Steiermärkisches Sozialhilfegesetz · §13",
+    "leftCheck · Steiermärkisches Sozialhilfegesetz · §14",
+    "leftCheck · Steiermärkisches Sozialhilfegesetz · §28",
+    "leftCheck · Steiermärkisches Sozialhilfegesetz · §3",
+    "leftCheck · Steiermärkisches Sozialhilfegesetz · §44",
+    "leftCheck · Steiermärkisches Sozialhilfegesetz · §46",
+    "unsure · Steiermärkisches Sozialhilfegesetz · §16",
+    "unsure · Steiermärkisches Sozialhilfegesetz · §18",
+    "unsure · Steiermärkisches Sozialhilfegesetz · §19",
+    "unsure · Steiermärkisches Sozialhilfegesetz · §21",
+    "unsure · Steiermärkisches Sozialhilfegesetz · §21a",
+    "unsure · Steiermärkisches Sozialhilfegesetz · §22",
+    "unsure · Steiermärkisches Sozialhilfegesetz · §23",
+    "unsure · Steiermärkisches Sozialhilfegesetz · §24",
+    "unsure · Steiermärkisches Sozialhilfegesetz · §24a",
+    "unsure · Steiermärkisches Sozialhilfegesetz · §25",
+    "unsure · Steiermärkisches Sozialhilfegesetz · §29",
+    "unsure · Steiermärkisches Sozialhilfegesetz · §30",
+    "unsure · Steiermärkisches Sozialhilfegesetz · §31",
+    "unsure · Steiermärkisches Sozialhilfegesetz · §34",
+    "unsure · Steiermärkisches Sozialhilfegesetz · §35",
+    "unsure · Steiermärkisches Sozialhilfegesetz · §4",
+    "unsure · Steiermärkisches Sozialhilfegesetz · §41",
+    "unsure · Steiermärkisches Sozialhilfegesetz · §41a",
+    "unsure · Steiermärkisches Sozialhilfegesetz · §42",
+    "unsure · Steiermärkisches Sozialhilfegesetz · §44d",
+    "unsure · Steiermärkisches Sozialhilfegesetz · §44e",
+    "unsure · Steiermärkisches Sozialhilfegesetz · §44f",
+    "unsure · Steiermärkisches Sozialhilfegesetz · §44g",
+    "unsure · Steiermärkisches Sozialhilfegesetz · §44h",
+    "unsure · Steiermärkisches Sozialhilfegesetz · §44i",
+    "unsure · Steiermärkisches Sozialhilfegesetz · §45",
+    "unsure · Steiermärkisches Sozialhilfegesetz · §5",
+    "unsure · Steiermärkisches Sozialhilfegesetz · §8",
+    "unsure · Steiermärkisches Sozialhilfegesetz · §9"
+   ]
+  },
+  "stmk-17-5814a43c-eba6-4e38-b8ea-07b4e095769a": {
+   "land": "stmk",
+   "state": "beantwortet",
+   "available": true,
+   "shown": 3,
+   "withheld": []
+  },
+  "stmk-17-6aa6deba-9a10-46c7-81d5-8b0ecaac32b5": {
+   "land": "stmk",
+   "state": "beantwortet",
+   "available": true,
+   "shown": 2,
+   "withheld": [
+    "draftDiffers · Gesetz über den Ehrenring des Landes Steiermark · §2",
+    "draftDiffers · Gesetz über den Ehrenring des Landes Steiermark · §3",
+    "leftCheck · Gesetz über den Ehrenring des Landes Steiermark · §5",
+    "leftCheck · Gesetz über den Ehrenring des Landes Steiermark · §6",
+    "unsure · Gesetz über den Ehrenring des Landes Steiermark · §3a",
+    "unsure · Gesetz über den Ehrenring des Landes Steiermark · §4"
+   ]
+  },
+  "stmk-17-6e39f31c-4167-4cce-a4cf-c702d6f4ead0": {
+   "land": "stmk",
+   "state": "beantwortet",
+   "available": true,
+   "shown": 4,
+   "withheld": [
+    "foreign · Gesetz über das Dienst- und Besoldungsrecht der Bediensteten des Landes Steiermark · §44",
+    "unprinted · Gesetz über das Dienst- und Besoldungsrecht der Bediensteten des Landes Steiermark · §306",
+    "unsure · Gesetz über das Dienst- und Besoldungsrecht der Bediensteten des Landes Steiermark · §166",
+    "unsure · Gesetz über das Dienst- und Besoldungsrecht der Bediensteten des Landes Steiermark · §36",
+    "unsure · Gesetz über das Dienst- und Besoldungsrecht der Bediensteten des Landes Steiermark · §37"
+   ]
+  },
+  "stmk-17-8808792a-7017-4d16-8940-01ccba403846": {
+   "land": "stmk",
+   "state": "beantwortet",
+   "available": true,
+   "shown": 1,
+   "withheld": [
+    "leftCheck · Steiermärkisches Veranstaltungsgesetz 2012 · §1",
+    "leftCheck · Steiermärkisches Veranstaltungsgesetz 2012 · §32a"
+   ]
+  },
+  "stmk-17-b158f4a3-f891-431c-90ba-c6bdb4d66a24": {
+   "land": "stmk",
+   "state": "beantwortet",
+   "available": true,
+   "shown": 1,
+   "withheld": [
+    "draftDiffers · Steiermärkisches Fleischuntersuchungsgebührengesetz 2007 · §13a",
+    "unsure · Steiermärkisches Fleischuntersuchungsgebührengesetz 2007 · §12a"
+   ]
+  },
+  "stmk-17-b9ebd1ec-a6b0-4770-a131-5ed08b233d02": {
+   "land": "stmk",
+   "state": "beantwortet",
+   "available": true,
+   "shown": 18,
+   "withheld": [
+    "draftDiffers · Steiermärkisches Gentechnik-Vorsorgegesetz · §15",
+    "unsure · Steiermärkisches Gentechnik-Vorsorgegesetz · §12",
+    "unsure · Steiermärkisches Gentechnik-Vorsorgegesetz · §13",
+    "unsure · Steiermärkisches Gentechnik-Vorsorgegesetz · §8"
+   ]
+  },
+  "stmk-17-d0167728-baa1-4375-bd47-0961a28c7556": {
+   "land": "stmk",
+   "state": "beantwortet",
+   "available": true,
+   "shown": 16,
+   "withheld": [
+    "draftDiffers · Gesetz über das Dienst- und Besoldungsrecht der Bediensteten des Landes Steiermark · §150",
+    "draftDiffers · Gesetz über das Dienst- und Besoldungsrecht der Bediensteten des Landes Steiermark · §166",
+    "draftDiffers · Gesetz über das Dienst- und Besoldungsrecht der Bediensteten des Landes Steiermark · §205",
+    "draftDiffers · Gesetz über das Dienst- und Besoldungsrecht der Bediensteten des Landes Steiermark · §220a",
+    "draftDiffers · Gesetz über das Dienst- und Besoldungsrecht der Bediensteten des Landes Steiermark · §256a",
+    "draftDiffers · Gesetz über das Dienst- und Besoldungsrecht der Bediensteten des Landes Steiermark · §44",
+    "draftDiffers · Gesetz über das Dienst- und Besoldungsrecht der Bediensteten des Landes Steiermark · §70",
+    "draftDiffers · Gesetz über das Dienst- und Besoldungsrecht der Bediensteten des Landes Steiermark · §74",
+    "foreign · Gesetz über das Dienst- und Besoldungsrecht der Bediensteten des Landes Steiermark · §186a",
+    "leftCheck · Gesetz über das Dienst- und Besoldungsrecht der Bediensteten des Landes Steiermark · §168",
+    "leftCheck · Gesetz über das Dienst- und Besoldungsrecht der Bediensteten des Landes Steiermark · §213",
+    "leftCheck · Gesetz über das Dienst- und Besoldungsrecht der Bediensteten des Landes Steiermark · §217",
+    "leftCheck · Gesetz über das Dienst- und Besoldungsrecht der Bediensteten des Landes Steiermark · §222",
+    "leftCheck · Gesetz über das Dienst- und Besoldungsrecht der Bediensteten des Landes Steiermark · §234",
+    "leftCheck · Gesetz über das Dienst- und Besoldungsrecht der Bediensteten des Landes Steiermark · §48",
+    "leftCheck · Gesetz über das Dienst- und Besoldungsrecht der Bediensteten des Landes Steiermark · §48c",
+    "leftCheck · Gesetz über das Dienst- und Besoldungsrecht der Bediensteten des Landes Steiermark · §56",
+    "leftCheck · Gesetz über das Dienst- und Besoldungsrecht der Bediensteten des Landes Steiermark · §72",
+    "unprinted · Gesetz über das Dienst- und Besoldungsrecht der Bediensteten des Landes Steiermark · §223b",
+    "unprinted · Gesetz über das Dienst- und Besoldungsrecht der Bediensteten des Landes Steiermark · §295b",
+    "unprinted · Gesetz über das Dienst- und Besoldungsrecht der Bediensteten des Landes Steiermark · §306",
+    "unsure · Gesetz über das Dienst- und Besoldungsrecht der Bediensteten des Landes Steiermark · §217c",
+    "unsure · Gesetz über das Dienst- und Besoldungsrecht der Bediensteten des Landes Steiermark · §220",
+    "unsure · Gesetz über das Dienst- und Besoldungsrecht der Bediensteten des Landes Steiermark · §220b",
+    "unsure · Gesetz über das Dienst- und Besoldungsrecht der Bediensteten des Landes Steiermark · §232a",
+    "unsure · Gesetz über das Dienst- und Besoldungsrecht der Bediensteten des Landes Steiermark · §244",
+    "unsure · Gesetz über das Dienst- und Besoldungsrecht der Bediensteten des Landes Steiermark · §266",
+    "unsure · Gesetz über das Dienst- und Besoldungsrecht der Bediensteten des Landes Steiermark · §294a",
+    "unsure · Gesetz über das Dienst- und Besoldungsrecht der Bediensteten des Landes Steiermark · §48d"
+   ]
+  },
+  "stmk-18-0fc993fe-1345-4cde-9fb6-2c7b5adf960f": {
+   "land": "stmk",
+   "state": "beantwortet",
+   "available": true,
+   "shown": 8,
+   "withheld": [
+    "unsure · Steiermärkisches Auskunftspflichtgesetz · §11",
+    "unsure · Steiermärkisches Auskunftspflichtgesetz · §3",
+    "unsure · Steiermärkisches Auskunftspflichtgesetz · §7",
+    "unsure · Steiermärkisches Auskunftspflichtgesetz · §7a"
+   ]
+  },
+  "stmk-18-152410ab-7414-4837-b076-2402e56022c2": {
+   "land": "stmk",
+   "state": "beantwortet",
+   "available": true,
+   "shown": 2,
+   "withheld": [
+    "draftDiffers · Steiermärkisches Jagdgesetz 1986 · §44",
+    "draftDiffers · Steiermärkisches Jagdgesetz 1986 · §75"
+   ]
+  },
+  "stmk-18-1707e1ab-93bb-4035-8912-35a7db2cdd81": {
+   "land": "stmk",
+   "state": "beantwortet",
+   "available": true,
+   "shown": 4,
+   "withheld": [
+    "draftDiffers · Steiermärkisches Berufsschulorganisationsgesetz 1979 · §15",
+    "draftDiffers · Steiermärkisches Berufsschulorganisationsgesetz 1979 · §49",
+    "leftCheck · Steiermärkisches Berufsschulorganisationsgesetz 1979 · §43"
+   ]
+  },
+  "stmk-18-1965f9f3-beb3-44f6-9004-dd194cab0e70": {
+   "land": "stmk",
+   "state": "beantwortet",
+   "available": true,
+   "shown": 5,
+   "withheld": [
+    "draftDiffers · Steiermärkisches Baumschutzgesetz 1989 · §3d",
+    "draftDiffers · Steiermärkisches Baumschutzgesetz 1989 · §9",
+    "leftCheck · Steiermärkisches Baumschutzgesetz 1989 · §1",
+    "leftCheck · Steiermärkisches Baumschutzgesetz 1989 · §2",
+    "leftCheck · Steiermärkisches Baumschutzgesetz 1989 · §3",
+    "unsure · Steiermärkisches Baumschutzgesetz 1989 · §2a",
+    "unsure · Steiermärkisches Baumschutzgesetz 1989 · §3a",
+    "unsure · Steiermärkisches Baumschutzgesetz 1989 · §3c",
+    "unsure · Steiermärkisches Baumschutzgesetz 1989 · §4",
+    "unsure · Steiermärkisches Baumschutzgesetz 1989 · §7a"
+   ]
+  },
+  "stmk-18-2bfe7e22-01c6-4127-ba89-609e5ea0e51b": {
+   "land": "stmk",
+   "state": "beantwortet",
+   "available": true,
+   "shown": 9,
+   "withheld": [
+    "draftDiffers · Steiermärkisches Jagdgesetz 1986 · §84",
+    "leftCheck · Steiermärkisches Jagdgesetz 1986 · §41",
+    "unsure · Steiermärkisches Jagdgesetz 1986 · §37",
+    "unsure · Steiermärkisches Jagdgesetz 1986 · §82h"
+   ]
+  },
+  "stmk-18-30f73e2b-a5a1-45c9-b6f8-c909d84f380b": {
+   "land": "stmk",
+   "state": "beantwortet",
+   "available": true,
+   "shown": 1,
+   "withheld": [
+    "draftDiffers · Steiermärkisches Tourismusgesetz 1992 · §14",
+    "draftDiffers · Steiermärkisches Tourismusgesetz 1992 · §14a",
+    "draftDiffers · Steiermärkisches Tourismusgesetz 1992 · §26",
+    "unsure · Steiermärkisches Tourismusgesetz 1992 · §9"
+   ]
+  },
+  "stmk-18-3abdab3b-32f2-41e1-a341-39d614c3e2ba": {
+   "land": "stmk",
+   "state": "beantwortet",
+   "available": true,
+   "shown": 5,
+   "withheld": [
+    "unsure · Steiermärkisches Starkstromwegegesetz 1971 · §20a",
+    "unsure · Steiermärkisches Starkstromwegegesetz 1971 · §3"
+   ]
+  },
+  "stmk-18-68f3bc99-5d50-4f31-9e0f-8aa636a430e4": {
+   "land": "stmk",
+   "state": "beantwortet",
+   "available": true,
+   "shown": 4,
+   "withheld": [
+    "unsure · Ehrenzeichen für Verdienste auf dem Gebiete des Feuerwehr- und Rettungswesens · §9c",
+    "unsure · Gesetz über die Schaffung einer Steirischen Katastrophenhilfe-Medaille · §3a"
+   ]
+  },
+  "stmk-18-8fda60b7-74c8-4bbb-b2cc-2ac049dae009": {
+   "land": "stmk",
+   "state": "beantwortet",
+   "available": true,
+   "shown": 3,
+   "withheld": [
+    "unsure · Steiermärkisches Landesverwaltungsgerichtsgesetz · §29d",
+    "unsure · Steiermärkisches Landesverwaltungsgerichtsgesetz · §43"
+   ]
+  },
+  "stmk-18-b9ec8463-ed22-4c36-b50c-b0950b31ee45": {
+   "land": "stmk",
+   "state": "beantwortet",
+   "available": true,
+   "shown": 2,
+   "withheld": [
+    "unsure · Gesetz über Einrichtungen zum Schutz der Umwelt · §8"
+   ]
+  },
+  "stmk-18-e9da6a0d-06a0-4f39-b114-ff240f298654": {
+   "land": "stmk",
+   "state": "beantwortet",
+   "available": true,
+   "shown": 2,
+   "withheld": []
+  },
+  "stmk-1d4b6def-5dd3-49fe-ad3d-b3a7f05d9c5a": {
+   "land": "stmk",
+   "state": "beantwortet",
+   "available": true,
+   "shown": 4,
+   "withheld": [
+    "deletion · Steiermärkisches Landarbeits-Organisationsgesetz · §1",
+    "deletion · Steiermärkisches Landarbeits-Organisationsgesetz · §10",
+    "deletion · Steiermärkisches Landarbeits-Organisationsgesetz · §11",
+    "deletion · Steiermärkisches Landarbeits-Organisationsgesetz · §12",
+    "deletion · Steiermärkisches Landarbeits-Organisationsgesetz · §13",
+    "deletion · Steiermärkisches Landarbeits-Organisationsgesetz · §13a",
+    "deletion · Steiermärkisches Landarbeits-Organisationsgesetz · §14",
+    "deletion · Steiermärkisches Landarbeits-Organisationsgesetz · §15",
+    "deletion · Steiermärkisches Landarbeits-Organisationsgesetz · §9"
+   ]
+  },
+  "stmk-205a2d0d-62cb-4371-8459-369677d3452d": {
+   "land": "stmk",
+   "state": "beantwortet",
+   "available": true,
+   "shown": 9,
+   "withheld": [
+    "draftDiffers · Steiermärkisches Sozialunterstützungsgesetz · §31a",
+    "draftDiffers · Steiermärkisches Sozialunterstützungsgesetz · §32a",
+    "draftDiffers · Steiermärkisches Sozialunterstützungsgesetz · §7",
+    "draftDiffers · Steiermärkisches Sozialunterstützungsgesetz · §8"
+   ]
+  },
+  "stmk-2eaf242e-eb64-4558-a92a-57603112e327": {
+   "land": "stmk",
+   "state": "beantwortet",
+   "available": true,
+   "shown": 41,
+   "withheld": [
+    "deletion · Gesetz über die Gemeindewahlordnung 2009 · §101",
+    "draftDiffers · Dienst- und Gehaltsordnung der Beamten der Landeshauptstadt Graz 1956 · §145a",
+    "draftDiffers · Dienst-, Besoldungs- und Pensionsrecht der Distriktsärzte und Landesbezirkstierärzte, ihrer Hinterbliebenen und Angehörigen · §61",
+    "draftDiffers · Gemeinde-Personalvertretungsgesetz 1994 · §54",
+    "draftDiffers · Gemeinde-Vertragsbedienstetengesetz 1962 · §43",
+    "draftDiffers · Gemeindebedienstetengesetz 1957 · §118",
+    "draftDiffers · Gemeindebedienstetengesetz 1957 · §15",
+    "draftDiffers · Gemeindewahlordnung Graz 2012 · §108a",
+    "draftDiffers · Gesetz über Einrichtungen zum Schutz der Umwelt · §15",
+    "draftDiffers · Gesetz über das Dienst- und Besoldungsrecht der Bediensteten des Landes Steiermark · §306",
+    "draftDiffers · Gesetz über die Gemeindewahlordnung 2009 · §99a",
+    "draftDiffers · Grazer Altstadterhaltungsgesetz 2008 · §33a",
+    "draftDiffers · Landtags-Wahlordnung 2004 · §111a",
+    "draftDiffers · Landtags-Wahlordnung 2004 · §29",
+    "draftDiffers · Statut der Landeshauptstadt Graz 1967 · §113",
+    "draftDiffers · Statut der Landeshauptstadt Graz 1967 · §63",
+    "draftDiffers · Steiermärkische Gemeindeordnung 1967 · §15",
+    "draftDiffers · Steiermärkisches Archivgesetz · §21",
+    "draftDiffers · Steiermärkisches Aufsichtsorgangesetz · §14",
+    "draftDiffers · Steiermärkisches Gemeindesanitätsdienstgesetz · §3",
+    "draftDiffers · Steiermärkisches Glücksspielautomaten- und Spielapparategesetz 2014 · §38",
+    "draftDiffers · Zukunftsfondsgesetz · §15",
+    "leftCheck · Gesetz über Nationalparkorgane · §14",
+    "leftCheck · Gesetz über das Dienst- und Besoldungsrecht der Bediensteten des Landes Steiermark · §34",
+    "leftCheck · Gesetz über die Patientenentschädigung · §14",
+    "leftCheck · Gesetz über die Patientenentschädigung · §9",
+    "leftCheck · Gesetz über die Patientinnen-/Patienten- und Pflegevertretung · §3",
+    "leftCheck · Gesetz über die Patientinnen-/Patienten- und Pflegevertretung · §6",
+    "leftCheck · Statut der Landeshauptstadt Graz 1967 · §13m",
+    "leftCheck · Statut der Landeshauptstadt Graz 1967 · §29",
+    "leftCheck · Statut der Landeshauptstadt Graz 1967 · §47",
+    "leftCheck · Steiermärkische Gemeindeordnung 1967 · §108",
+    "leftCheck · Steiermärkische Gemeindeordnung 1967 · §33",
+    "leftCheck · Stmk. Landespersonalvertretungsgesetz 1999 · §19"
+   ]
+  },
+  "stmk-2fb1e591-2082-496e-a590-401f910692c5": {
+   "land": "stmk",
+   "state": "beantwortet",
+   "available": true,
+   "shown": 82,
+   "withheld": [
+    "deletion · Steiermärkisches Raumordnungsgesetz 2010 · §16",
+    "draftDiffers · Steiermärkisches Nächtigungsabgabegesetz · §4a",
+    "draftDiffers · Steiermärkisches Raumordnungsgesetz 2010 · §68a",
+    "draftDiffers · Steiermärkisches Tourismusgesetz 1992 · §35",
+    "inserted · Gesetz über den Verzicht auf Ersatzforderungen des Landes, der Gemeinden und der Gemeindeverbände gegenüber ihren Organen · §5",
+    "inserted · Gesetz über die Errichtung einer Staatsprüfungskommission für den Försterdienst · §4",
+    "inserted · Gesetz über die Haustorsperre und die Hausbeleuchtung im Gebiete der Landeshauptstadt Graz · §7",
+    "leftCheck · Steiermärkisches Baugesetz · §118",
+    "leftCheck · Steiermärkisches Baugesetz · §20",
+    "leftCheck · Steiermärkisches Baugesetz · §21",
+    "leftCheck · Steiermärkisches Baugesetz · §3",
+    "leftCheck · Steiermärkisches Raumordnungsgesetz 2010 · §65",
+    "unprinted · Steiermärkisches Nächtigungsabgabegesetz · §4"
+   ]
+  },
+  "stmk-3a78491c-b3d4-403e-beac-4621ce2c04bf": {
+   "land": "stmk",
+   "state": "beantwortet",
+   "available": true,
+   "shown": 6,
+   "withheld": [
+    "draftDiffers · Steiermärkisches Kultur- und Sportförderungsabgabegesetz · §2",
+    "draftDiffers · Steiermärkisches Kultur- und Sportförderungsabgabegesetz · §7a",
+    "leftCheck · Steiermärkisches Kultur- und Sportförderungsabgabegesetz · §5",
+    "unsure · Steiermärkisches Kultur- und Sportförderungsabgabegesetz · §6a"
+   ]
+  },
+  "stmk-41497f29-6621-46c1-a75c-43ca65dfcc56": {
+   "land": "stmk",
+   "state": "beantwortet",
+   "available": true,
+   "shown": 30,
+   "withheld": [
+    "annex · Steiermärkisches Kinderbildungs- und –betreuungsgesetz 2019 – StKBBG 2019 · Anlage 1",
+    "deletion · Steiermärkisches Kinderbetreuungsförderungsgesetz 2019 · §16",
+    "deletion · Steiermärkisches Kinderbetreuungsförderungsgesetz 2019 · §17",
+    "deletion · Steiermärkisches Kinderbetreuungsförderungsgesetz 2019 · §18",
+    "deletion · Steiermärkisches Kinderbetreuungsförderungsgesetz 2019 · §19",
+    "deletion · Steiermärkisches Kinderbetreuungsförderungsgesetz 2019 · §20",
+    "deletion · Steiermärkisches Kinderbetreuungsförderungsgesetz 2019 · §21",
+    "draftDiffers · Steiermärkisches Kinderbetreuungsförderungsgesetz 2019 · §23",
+    "inserted · Steiermärkisches Kinderbetreuungsförderungsgesetz 2019 · §28c",
+    "leftCheck · Steiermärkisches Kinderbildungs- und –betreuungsgesetz 2019 – StKBBG 2019 · §14",
+    "leftCheck · Steiermärkisches Kinderbildungs- und –betreuungsgesetz 2019 – StKBBG 2019 · §3",
+    "leftCheck · Steiermärkisches Kinderbildungs- und –betreuungsgesetz 2019 – StKBBG 2019 · §35a",
+    "leftCheck · Steiermärkisches Kinderbildungs- und –betreuungsgesetz 2019 – StKBBG 2019 · §35b",
+    "leftCheck · Steiermärkisches Kinderbildungs- und –betreuungsgesetz 2019 – StKBBG 2019 · §42",
+    "leftCheck · Steiermärkisches Kinderbildungs- und –betreuungsgesetz 2019 – StKBBG 2019 · §43",
+    "leftCheck · Steiermärkisches Kinderbildungs- und –betreuungsgesetz 2019 – StKBBG 2019 · §50"
+   ]
+  },
+  "stmk-473583f8-0253-4fe2-af6b-276867b47fe9": {
+   "land": "stmk",
+   "state": "beantwortet",
+   "available": true,
+   "shown": 2,
+   "withheld": []
+  },
+  "stmk-47452605-5185-4f54-94a7-6e4181a93410": {
+   "land": "stmk",
+   "state": "beantwortet",
+   "available": true,
+   "shown": 9,
+   "withheld": [
+    "draftDiffers · Steiermärkisches Schischulgesetz 1997 · §8",
+    "leftCheck · Steiermärkisches Schischulgesetz 1997 · §1",
+    "leftCheck · Steiermärkisches Schischulgesetz 1997 · §11",
+    "leftCheck · Steiermärkisches Schischulgesetz 1997 · §12",
+    "leftCheck · Steiermärkisches Schischulgesetz 1997 · §13",
+    "leftCheck · Steiermärkisches Schischulgesetz 1997 · §15",
+    "leftCheck · Steiermärkisches Schischulgesetz 1997 · §16",
+    "leftCheck · Steiermärkisches Schischulgesetz 1997 · §17",
+    "leftCheck · Steiermärkisches Schischulgesetz 1997 · §18",
+    "leftCheck · Steiermärkisches Schischulgesetz 1997 · §19",
+    "leftCheck · Steiermärkisches Schischulgesetz 1997 · §20",
+    "leftCheck · Steiermärkisches Schischulgesetz 1997 · §21",
+    "leftCheck · Steiermärkisches Schischulgesetz 1997 · §22",
+    "leftCheck · Steiermärkisches Schischulgesetz 1997 · §23",
+    "leftCheck · Steiermärkisches Schischulgesetz 1997 · §24",
+    "leftCheck · Steiermärkisches Schischulgesetz 1997 · §25",
+    "leftCheck · Steiermärkisches Schischulgesetz 1997 · §26",
+    "leftCheck · Steiermärkisches Schischulgesetz 1997 · §28",
+    "leftCheck · Steiermärkisches Schischulgesetz 1997 · §29",
+    "leftCheck · Steiermärkisches Schischulgesetz 1997 · §3",
+    "leftCheck · Steiermärkisches Schischulgesetz 1997 · §31a",
+    "leftCheck · Steiermärkisches Schischulgesetz 1997 · §31b",
+    "leftCheck · Steiermärkisches Schischulgesetz 1997 · §32",
+    "leftCheck · Steiermärkisches Schischulgesetz 1997 · §4",
+    "leftCheck · Steiermärkisches Schischulgesetz 1997 · §9",
+    "leftCheck · Steiermärkisches Schischulgesetz 1997 · §9a",
+    "unsure · Steiermärkisches Schischulgesetz 1997 · §10",
+    "unsure · Steiermärkisches Schischulgesetz 1997 · §2",
+    "unsure · Steiermärkisches Schischulgesetz 1997 · §27",
+    "unsure · Steiermärkisches Schischulgesetz 1997 · §30a",
+    "unsure · Steiermärkisches Schischulgesetz 1997 · §6",
+    "unsure · Steiermärkisches Schischulgesetz 1997 · §7"
+   ]
+  },
+  "stmk-4b1988df-304d-44d5-aea5-4171af2cf395": {
+   "land": "stmk",
+   "state": "beantwortet",
+   "available": true,
+   "shown": 24,
+   "withheld": [
+    "leftCheck · Steiermärkisches Landes-Gleichbehandlungsgesetz 2023 · §54"
+   ]
+  },
+  "stmk-569af1a4-93f5-4285-bef6-4ef9de12a0db": {
+   "land": "stmk",
+   "state": "beantwortet",
+   "available": true,
+   "shown": 2,
+   "withheld": [
+    "leftCheck · Steiermärkisches Seveso-Betriebe Gesetz 2017 · §2"
+   ]
+  },
+  "stmk-5958e4f6-e19f-44d9-b58e-9aa61130980f": {
+   "land": "stmk",
+   "state": "beantwortet",
+   "available": true,
+   "shown": 7,
+   "withheld": [
+    "leftCheck · Steiermärkisches Sozialbetreuungsberufegesetz · §12"
+   ]
+  },
+  "stmk-5b05a145-2d18-4d23-a0c8-55f86d458be7": {
+   "land": "stmk",
+   "state": "beantwortet",
+   "available": true,
+   "shown": 15,
+   "withheld": [
+    "draftDiffers · Steiermärkisches Raumordnungsgesetz 2010 · §22"
+   ]
+  },
+  "stmk-5b0bf07f-c516-4d5d-81c8-754c91c2a217": {
+   "land": "stmk",
+   "state": "beantwortet",
+   "available": true,
+   "shown": 6,
+   "withheld": [
+    "annex · Steiermärkisches Elektrizitätswirtschafts- und -organisationsgesetz 2005 · Anlage 1",
+    "deletion · Steiermärkisches EU-Rechtsvorschriften-Begleitgesetz · §5a",
+    "draftDiffers · Steiermärkisches Baugesetz · §80",
+    "draftDiffers · Steiermärkisches EU-Rechtsvorschriften-Begleitgesetz · §1"
+   ]
+  },
+  "stmk-5d9cccb8-b509-45cd-b02f-6c0258cb7631": {
+   "land": "stmk",
+   "state": "kein Detail im Cache",
+   "available": false,
+   "shown": 0,
+   "withheld": []
+  },
+  "stmk-65568995-b20c-4c72-b2b0-9c61c27d8a3a": {
+   "land": "stmk",
+   "state": "kein Detail im Cache",
+   "available": false,
+   "shown": 0,
+   "withheld": []
+  },
+  "stmk-65620595-ebd6-443f-a3c5-2429d1750d27": {
+   "land": "stmk",
+   "state": "beantwortet",
+   "available": true,
+   "shown": 1,
+   "withheld": [
+    "draftDiffers · Steiermärkisches Kinderbetreuungsförderungsgesetz 2019 · §4"
+   ]
+  },
+  "stmk-659d60a8-5e85-4817-b362-1d23d5ebf61e": {
+   "land": "stmk",
+   "state": "kein Detail im Cache",
+   "available": false,
+   "shown": 0,
+   "withheld": []
+  },
+  "stmk-684c8549-2e47-4d71-8ce8-a926b994224e": {
+   "land": "stmk",
+   "state": "beantwortet",
+   "available": true,
+   "shown": 15,
+   "withheld": [
+    "draftDiffers · Steiermärkisches Feuer- und Gefahrenpolizeigesetz · §19"
+   ]
+  },
+  "stmk-6a96df0e-2b31-4d83-9f8d-310b05fae39c": {
+   "land": "stmk",
+   "state": "beantwortet",
+   "available": true,
+   "shown": 9,
+   "withheld": []
+  },
+  "stmk-6bc02f1b-9a88-455f-a361-97e2759d7997": {
+   "land": "stmk",
+   "state": "beantwortet",
+   "available": true,
+   "shown": 14,
+   "withheld": [
+    "draftDiffers · Steiermärkisches Glücksspielautomaten- und Spielapparategesetz 2014 · §5",
+    "draftDiffers · Steiermärkisches Glücksspielautomaten- und Spielapparategesetz 2014 · §7",
+    "draftDiffers · Steiermärkisches Glücksspielautomaten- und Spielapparategesetz 2014 · §9",
+    "inserted · Steiermärkisches Glücksspielautomaten- und Spielapparategesetz 2014 · §36d",
+    "leftCheck · Steiermärkisches Glücksspielautomaten- und Spielapparategesetz 2014 · §16",
+    "leftCheck · Steiermärkisches Glücksspielautomaten- und Spielapparategesetz 2014 · §18",
+    "leftCheck · Steiermärkisches Glücksspielautomaten- und Spielapparategesetz 2014 · §2",
+    "leftCheck · Steiermärkisches Glücksspielautomaten- und Spielapparategesetz 2014 · §38"
+   ]
+  },
+  "stmk-6c46b82c-99f8-4bae-bf0f-8d1ace171dbd": {
+   "land": "stmk",
+   "state": "beantwortet",
+   "available": true,
+   "shown": 4,
+   "withheld": [
+    "unsure · Steiermärkisches Pflanzenschutzmittelgesetz 2012 · §22a"
+   ]
+  },
+  "stmk-6c6142bc-2805-427f-9d11-835766a2dc83": {
+   "land": "stmk",
+   "state": "beantwortet",
+   "available": true,
+   "shown": 4,
+   "withheld": [
+    "leftCheck · Steiermärkisches Tourismusgesetz 1992 · §38",
+    "unprinted · Steiermärkisches Tourismusgesetz 1992 · §39k"
+   ]
+  },
+  "stmk-776c1231-7a80-4097-a0e6-5d44c62a85d3": {
+   "land": "stmk",
+   "state": "beantwortet",
+   "available": true,
+   "shown": 29,
+   "withheld": [
+    "draftDiffers · Steiermärkisches Baugesetz · §120a",
+    "draftDiffers · Steiermärkisches Naturschutzgesetz 2017 · §30a",
+    "leftCheck · Gesetz über Einrichtungen zum Schutz der Umwelt · §6",
+    "unsure · Steiermärkisches Baugesetz · §101b",
+    "unsure · Steiermärkisches Baugesetz · §119w",
+    "unsure · Steiermärkisches Baugesetz · §6",
+    "unsure · Steiermärkisches Baugesetz · §80h",
+    "unsure · Steiermärkisches Naturschutzgesetz 2017 · §30b",
+    "unsure · Steiermärkisches Naturschutzgesetz 2017 · §43a"
+   ]
+  },
+  "stmk-7c5558fa-6f80-4d18-8052-b1347b08f881": {
+   "land": "stmk",
+   "state": "beantwortet",
+   "available": true,
+   "shown": 2,
+   "withheld": []
+  },
+  "stmk-8374130e-b1c2-44aa-ba53-1f7dd50628eb": {
+   "land": "stmk",
+   "state": "kein Detail im Cache",
+   "available": false,
+   "shown": 0,
+   "withheld": []
+  },
+  "stmk-94033248-0d80-41f9-a9e5-708aa66e43c7": {
+   "land": "stmk",
+   "state": "beantwortet",
+   "available": true,
+   "shown": 738,
+   "withheld": [
+    "annex · Steiermärkisches Tourismusgesetz 1992 · Anlage 2",
+    "draftDiffers · Gemeindebediensteten-Zuweisungsgesetz · §9a",
+    "draftDiffers · Gemeindebedienstetengesetz 1957 · §102",
+    "draftDiffers · Lustbarkeitsabgabegesetz 2003 · §12",
+    "draftDiffers · Ortsbildgesetz 1977 · §18",
+    "draftDiffers · Steiermärkisches Bauprodukte- und Marktüberwachungsgesetz 2013 · §26a",
+    "draftDiffers · Steiermärkisches Feuerwehrgesetz · §22",
+    "draftDiffers · Steiermärkisches Jugendgesetz · §32a",
+    "draftDiffers · Steiermärkisches Landes-Straßenverwaltungsgesetz 1964 · §7",
+    "draftDiffers · Steiermärkisches Naturschutzgesetz 2017 · §29",
+    "draftDiffers · Steiermärkisches Raumordnungsgesetz 2010 · §57 → §61b",
+    "draftDiffers · Steiermärkisches Raumordnungsgesetz 2010 · §61",
+    "draftDiffers · Steiermärkisches Raumordnungsgesetz 2010 · §68a",
+    "draftDiffers · Steiermärkisches Seniorinnen- und Seniorengesetz · §15b",
+    "draftDiffers · Steiermärkisches Sozialbetreuungsberufegesetz · §22a",
+    "draftDiffers · Steiermärkisches Volksrechtegesetz · §193a",
+    "draftDiffers · Steiermärkisches Wettengesetz 2018 · §4",
+    "draftDiffers · Steiermärkisches Zweitwohnsitz- und Wohnungsleerstandsabgabegesetz – StZWAG · §3",
+    "draftDiffers · Stmk. Krankenanstaltengesetz 2012 · §113",
+    "draftDiffers · Stmk. Krankenanstaltengesetz 2012 · §18",
+    "draftDiffers · Stmk. Krankenanstaltengesetz 2012 · §85",
+    "elided · Gesetz betreffend die Wegfreiheit im Bergland · §8",
+    "elided · Steiermärkisches Kurabgabegesetz 1980 · §7",
+    "inserted · Steiermärkisches Stiftungs- und Fondsgesetz · §39a",
+    "leftCheck · Dienst- und Besoldungsrecht der Bediensteten des Landes Steiermark · §253",
+    "leftCheck · Dienst- und Besoldungsrecht der Bediensteten des Landes Steiermark · §27",
+    "leftCheck · Geländefahrzeugegesetz · §8",
+    "leftCheck · Gemeinde-Personalvertretungsgesetz 1994 · §10",
+    "leftCheck · Gemeinde-Personalvertretungsgesetz 1994 · §44",
+    "leftCheck · Gemeinde-Personalvertretungsgesetz 1994 · §50",
+    "leftCheck · Gemeinde-Personalvertretungsgesetz 1994 · §53a",
+    "leftCheck · Gemeindebedienstetengesetz 1957 · §101",
+    "leftCheck · Gemeindebedienstetengesetz 1957 · §103",
+    "leftCheck · Gesetz betreffend die Wegfreiheit im Bergland · §2",
+    "leftCheck · Gesetz betreffend die Wegfreiheit im Bergland · §6",
+    "leftCheck · Gesetz betreffend die Wegfreiheit im Bergland · §9",
+    "leftCheck · Grazer Altstadterhaltungsgesetz 2008 · §4",
+    "leftCheck · Kinder- und Jugendhilfegesetz · §13",
+    "leftCheck · Kinder- und Jugendhilfegesetz · §7",
+    "leftCheck · Landwirtschaftskammergesetz · §10",
+    "leftCheck · Landwirtschaftskammergesetz · §30c",
+    "leftCheck · Landwirtschaftskammergesetz · §37",
+    "leftCheck · Landwirtschaftskammergesetz · §38a",
+    "leftCheck · Ortsbildgesetz 1977 · §1",
+    "leftCheck · Steiermärkisches Abfallwirtschaftsgesetz 2004 · §15",
+    "leftCheck · Steiermärkisches Anstellungserfordernisgesetz 2008 · §3",
+    "leftCheck · Steiermärkisches Anstellungserfordernisgesetz 2008 · §5",
+    "leftCheck · Steiermärkisches Bedienstetenschutzgesetz 2000 · §56",
+    "leftCheck · Steiermärkisches Bedienstetenschutzgesetz 2000 · §59",
+    "leftCheck · Steiermärkisches Bedienstetenschutzgesetz 2000 · §60",
+    "leftCheck · Steiermärkisches Bedienstetenschutzgesetz 2000 · §62",
+    "leftCheck · Steiermärkisches Feuer- und Gefahrenpolizeigesetz · §8",
+    "leftCheck · Steiermärkisches Feuer- und Gefahrenpolizeigesetz · §9",
+    "leftCheck · Steiermärkisches Feuerwehrgesetz · §21",
+    "leftCheck · Steiermärkisches Feuerwehrgesetz · §36",
+    "leftCheck · Steiermärkisches Gemeindesanitätsdienstgesetz · §3",
+    "leftCheck · Steiermärkisches Grundverkehrsgesetz · §11",
+    "leftCheck · Steiermärkisches Hebeanlagengesetz 2015 · §17",
+    "leftCheck · Steiermärkisches Heilvorkommen- und Kurortegesetz · §13",
+    "leftCheck · Steiermärkisches Heilvorkommen- und Kurortegesetz · §16",
+    "leftCheck · Steiermärkisches Heilvorkommen- und Kurortegesetz · §27",
+    "leftCheck · Steiermärkisches Hybridsaatgutvermehrungsgesetz · §6",
+    "leftCheck · Steiermärkisches Jagdgesetz 1986 · §21",
+    "leftCheck · Steiermärkisches Jagdgesetz 1986 · §7",
+    "leftCheck · Steiermärkisches Kinderbetreuungsförderungsgesetz 2019 · §15",
+    "leftCheck · Steiermärkisches Kurabgabegesetz 1980 · §2",
+    "leftCheck · Steiermärkisches Kurabgabegesetz 1980 · §6a",
+    "leftCheck · Steiermärkisches Landarbeiterkammergesetz 1991 · §30",
+    "leftCheck · Steiermärkisches Landes-Gleichbehandlungsgesetz 2023 · §53",
+    "leftCheck · Steiermärkisches Landes-Straßenverwaltungsgesetz 1964 · §28",
+    "leftCheck · Steiermärkisches Landes-Straßenverwaltungsgesetz 1964 · §51",
+    "leftCheck · Steiermärkisches Landes-Straßenverwaltungsgesetz 1964 · §8",
+    "leftCheck · Steiermärkisches Landeshaushaltsgesetz 2014 · §40",
+    "leftCheck · Steiermärkisches Mutterschutz- und Karenzgesetz · §34",
+    "leftCheck · Steiermärkisches Mutterschutz- und Karenzgesetz · §4",
+    "leftCheck · Steiermärkisches Naturschutzgesetz 2017 · §18",
+    "leftCheck · Steiermärkisches Naturschutzgesetz 2017 · §19",
+    "leftCheck · Steiermärkisches Pflanzenschutzgesetz 2019 · §4",
+    "leftCheck · Steiermärkisches Pflanzenschutzmittelgesetz 2012 · §15",
+    "leftCheck · Steiermärkisches Pflichtschulerhaltungsgesetz 2004 · §20",
+    "leftCheck · Steiermärkisches Sammlungsgesetz · §10",
+    "leftCheck · Steiermärkisches Sammlungsgesetz · §12",
+    "leftCheck · Steiermärkisches Schischulgesetz 1997 · §3",
+    "leftCheck · Steiermärkisches Sozialbetreuungsberufegesetz · §17",
+    "leftCheck · Steiermärkisches Sozialunterstützungsgesetz · §13",
+    "leftCheck · Steiermärkisches Sozialunterstützungsgesetz · §24",
+    "leftCheck · Steiermärkisches Stiftungs- und Fondsgesetz · §14",
+    "leftCheck · Steiermärkisches Waldschutzgesetz · §1",
+    "leftCheck · Steiermärkisches Waldschutzgesetz · §24",
+    "leftCheck · Steiermärkisches Waldschutzgesetz · §5",
+    "leftCheck · Steiermärkisches Wettengesetz 2018 · §10",
+    "leftCheck · Steiermärkisches Wohnunterstützungsgesetz · §10",
+    "leftCheck · Steiermärkisches Zweitwohnsitz- und Wohnungsleerstandsabgabegesetz – StZWAG · §4",
+    "leftCheck · Steiermärkisches Zweitwohnsitz- und Wohnungsleerstandsabgabegesetz – StZWAG · §5",
+    "leftCheck · Steiermärkisches Zweitwohnsitz- und Wohnungsleerstandsabgabegesetz – StZWAG · §6",
+    "leftCheck · Steiermärkisches land- und forstwirtschaftliches Schulgesetz · §59",
+    "leftCheck · Stmk. Krankenanstaltengesetz 2012 · §76",
+    "unprinted · Steiermärkisches Abfallwirtschaftsgesetz 2004 · §22a",
+    "unprinted · Steiermärkisches Leichenbestattungsgesetz 2010 · §46",
+    "unprinted · Steiermärkisches Mutterschutz- und Karenzgesetz · §35a",
+    "unprinted · Steiermärkisches Pflichtschulerhaltungsgesetz 2004 · §1a",
+    "unsure · Gemeinde-Personalvertretungsgesetz 1994 · §53b",
+    "unsure · Gemeinde-Vertragsbedienstetengesetz 1962 · §10",
+    "unsure · Gemeindebedienstetengesetz 1957 · §11",
+    "unsure · Grazer Altstadterhaltungsgesetz 2008 · §14",
+    "unsure · Kanalgesetz 1988 · §8",
+    "unsure · Kinder- und Jugendhilfegesetz · §13a",
+    "unsure · Kinder- und Jugendhilfegesetz · §44",
+    "unsure · Ortsbildgesetz 1977 · §12a",
+    "unsure · Ortsbildgesetz 1977 · §14",
+    "unsure · Ortsbildgesetz 1977 · §16",
+    "unsure · Steiermärkische Kehrordnung 2018 · §7",
+    "unsure · Steiermärkische Kehrordnung 2018 · §9",
+    "unsure · Steiermärkisches Aufsichtsorgangesetz · §11a",
+    "unsure · Steiermärkisches BA-VLT-Zuschlagsgesetz · §2",
+    "unsure · Steiermärkisches Bedienstetenschutzgesetz 2000 · §57b",
+    "unsure · Steiermärkisches Feuer- und Gefahrenpolizeigesetz · §18",
+    "unsure · Steiermärkisches Kinderbildungs- und –betreuungsgesetz 2019 – StKBBG 2019 · §51",
+    "unsure · Steiermärkisches Naturschutzgesetz 2017 · §5",
+    "unsure · Steiermärkisches Raumordnungsgesetz 2010 · §27",
+    "unsure · Steiermärkisches Raumordnungsgesetz 2010 · §40",
+    "unsure · Steiermärkisches Tourismusgesetz 1992 · §34",
+    "unsure · Steiermärkisches Tourismusgesetz 1992 · §39k",
+    "unsure · Steiermärkisches Tourismusgesetz 1992 · §44",
+    "unsure · Steiermärkisches Wirtschaftsförderungsgesetz 2001 · §10",
+    "unsure · Steiermärkisches Zweitwohnsitz- und Wohnungsleerstandsabgabegesetz – StZWAG · §1"
+   ]
+  },
+  "stmk-972b770a-8e80-4293-a52e-e179117e108e": {
+   "land": "stmk",
+   "state": "beantwortet",
+   "available": true,
+   "shown": 5,
+   "withheld": [
+    "draftDiffers · Steiermärkisches Archivgesetz · §21"
+   ]
+  },
+  "stmk-a0d412d7-72e9-4b7f-bd7c-db797bdea9ab": {
+   "land": "stmk",
+   "state": "beantwortet",
+   "available": true,
+   "shown": 2,
+   "withheld": [
+    "leftCheck · Steiermärkisches Landes-Sicherheitsgesetz · §4"
+   ]
+  },
+  "stmk-a7a00523-1a48-4cc1-9daa-982018105827": {
+   "land": "stmk",
+   "state": "kein Detail im Cache",
+   "available": false,
+   "shown": 0,
+   "withheld": []
+  },
+  "stmk-ab47de1e-bd3f-461c-9171-f12895611c77": {
+   "land": "stmk",
+   "state": "beantwortet",
+   "available": true,
+   "shown": 8,
+   "withheld": [
+    "leftCheck · Steiermärkisches Agrarbezirksbehördengesetz 2003 · §4"
+   ]
+  },
+  "stmk-b04f5c49-d18e-4522-9f8a-40cf62895344": {
+   "land": "stmk",
+   "state": "beantwortet",
+   "available": true,
+   "shown": 6,
+   "withheld": [
+    "draftDiffers · Steiermärkisches Wohnunterstützungsgesetz · §10"
+   ]
+  },
+  "stmk-bf3fc21b-0ca1-420c-b153-368f0a097d7a": {
+   "land": "stmk",
+   "state": "beantwortet",
+   "available": true,
+   "shown": 2,
+   "withheld": []
+  },
+  "stmk-ca37af70-2baf-4036-bdbc-c6222af05af8": {
+   "land": "stmk",
+   "state": "beantwortet",
+   "available": true,
+   "shown": 11,
+   "withheld": [
+    "draftDiffers · Steiermärkisches Jagdgesetz 1986 · §49a",
+    "draftDiffers · Steiermärkisches Jagdgesetz 1986 · §49b",
+    "draftDiffers · Steiermärkisches Jagdgesetz 1986 · §61",
+    "draftDiffers · Steiermärkisches Jagdgesetz 1986 · §66",
+    "draftDiffers · Steiermärkisches Jagdgesetz 1986 · §81a",
+    "leftCheck · Steiermärkisches Jagdgesetz 1986 · §49"
+   ]
+  },
+  "stmk-d8449f0b-ec0a-4e62-826a-f97568bca6dd": {
+   "land": "stmk",
+   "state": "beantwortet",
+   "available": true,
+   "shown": 22,
+   "withheld": [
+    "draftDiffers · Steiermärkisches Feuerwehrgesetz · §28"
+   ]
+  },
+  "stmk-db1627a9-3128-41ef-9b75-4788b706d69f": {
+   "land": "stmk",
+   "state": "beantwortet",
+   "available": true,
+   "shown": 4,
+   "withheld": [
+    "draftDiffers · Steiermärkisches Landesverwaltungsgerichtsgesetz · §39",
+    "unprinted · Steiermärkisches Landesverwaltungsgerichtsgesetz · §13a"
+   ]
+  },
+  "stmk-e722d609-fe5a-4679-bf97-5f23980f6561": {
+   "land": "stmk",
+   "state": "beantwortet",
+   "available": true,
+   "shown": 22,
+   "withheld": [
+    "draftDiffers · Steiermärkisches Grundversorgungsgesetz · §7",
+    "unsure · Steiermärkisches Grundversorgungsgesetz · §13",
+    "unsure · Steiermärkisches Grundversorgungsgesetz · §17",
+    "unsure · Steiermärkisches Grundversorgungsgesetz · §24a",
+    "unsure · Steiermärkisches Grundversorgungsgesetz · §3"
+   ]
+  },
+  "stmk-ea3359d0-463a-4804-b525-dd03bf2736ef": {
+   "land": "stmk",
+   "state": "beantwortet",
+   "available": false,
+   "shown": 0,
+   "withheld": [
+    "leftCheck · Gesetz über die Sicherung und Förderung der Erzeugung von Hybridmais und Roggensaatgut · §10",
+    "leftCheck · Gesetz über die Sicherung und Förderung der Erzeugung von Hybridmais und Roggensaatgut · §3",
+    "leftCheck · Gesetz über die Sicherung und Förderung der Erzeugung von Hybridmais und Roggensaatgut · §4",
+    "leftCheck · Gesetz über die Sicherung und Förderung der Erzeugung von Hybridmais und Roggensaatgut · §5",
+    "leftCheck · Gesetz über die Sicherung und Förderung der Erzeugung von Hybridmais und Roggensaatgut · §6",
+    "leftCheck · Gesetz über die Sicherung und Förderung der Erzeugung von Hybridmais und Roggensaatgut · §7",
+    "leftCheck · Gesetz über die Sicherung und Förderung der Erzeugung von Hybridmais und Roggensaatgut · §8",
+    "leftCheck · Gesetz über die Sicherung und Förderung der Erzeugung von Hybridmais und Roggensaatgut · §9",
+    "unsure · Gesetz über die Sicherung und Förderung der Erzeugung von Hybridmais und Roggensaatgut · §1",
+    "unsure · Gesetz über die Sicherung und Förderung der Erzeugung von Hybridmais und Roggensaatgut · §2"
+   ]
+  },
+  "stmk-f1aac8d4-2f38-4a87-91a6-831cae2646a6": {
+   "land": "stmk",
+   "state": "beantwortet",
+   "available": true,
+   "shown": 5,
+   "withheld": []
+  },
+  "stmk-f702994c-a586-4ddd-8063-38640bdebbf8": {
+   "land": "stmk",
+   "state": "beantwortet",
+   "available": true,
+   "shown": 2,
+   "withheld": [
+    "deletion · Steiermärkisches Volksrechtegesetz · §124",
+    "deletion · Steiermärkisches Volksrechtegesetz · §125",
+    "deletion · Steiermärkisches Volksrechtegesetz · §126",
+    "deletion · Steiermärkisches Volksrechtegesetz · §127",
+    "deletion · Steiermärkisches Volksrechtegesetz · §128",
+    "deletion · Steiermärkisches Volksrechtegesetz · §129",
+    "draftDiffers · Steiermärkisches Volksrechtegesetz · §115",
+    "draftDiffers · Steiermärkisches Volksrechtegesetz · §186",
+    "leftCheck · Steiermärkisches Volksrechtegesetz · Art. 82",
+    "leftCheck · Steiermärkisches Volksrechtegesetz · §113",
+    "leftCheck · Steiermärkisches Volksrechtegesetz · §184",
+    "unprinted · Steiermärkisches Volksrechtegesetz · Art. 13",
+    "unprinted · Steiermärkisches Volksrechtegesetz · Art. 7"
+   ]
   },
   "t-2026-573": {
    "land": "t",

@@ -276,5 +276,7 @@ the two backups in `/root` for a week.
   Check: `systemctl list-timers begutachtungs-monitor-prewarm.timer`.
   Behind it, and without the deploy waiting (since 30.09.2026): the pages of
   the open drafts are rendered once (`prewarm-pages` unit, ~20–30 pages), so
-  their first reader of the day gets ~0,15 s instead of ~1 s. Check:
+  their first reader of the day gets ~0,15 s instead of ~1 s; then, since
+  23.12.2026, Steiermark's running drafts' comparisons, about half a minute
+  each. Check:
   `journalctl -u begutachtungs-monitor-prewarm-pages -n 5 --no-pager`.

@@ -21,6 +21,10 @@ vi.mock('../server/utils/laender/texts/read', async (importOriginal) => ({
 vi.mock('../server/utils/annex/annexPdfPages', () => ({ pagesOf: vi.fn(async () => [{ width: 842, items: [] }]) }))
 // Salzburg's two columns, as the Bund's reader returns their rows (`readSalzburg`).
 vi.mock('../server/utils/annex/annexPdf', () => ({ parseAnnexPdf: vi.fn(() => ({ rows: [], droppedPages: 0 })) }))
+// Steiermark's form is told by the header pair of the document's pages (`readSteiermark`).
+vi.mock('../server/utils/laender/landTguPdf', () => ({ tguPages: vi.fn(async () => []) }))
+vi.mock('../server/utils/laender/landTguColourPages', () => ({ colourTguPages: vi.fn(async () => []) }))
+vi.mock('../server/utils/laender/landTguColour', () => ({ colourTguReading: vi.fn(() => ({ paragraphs: [] })), colourTguDated: vi.fn(() => null) }))
 vi.mock('../server/utils/laender/landTguKaernten', () => {
   const ktnTguParagraphs = vi.fn()
   return { ktnTguParagraphs, ktnTguReading: vi.fn((pages: unknown, laws: unknown) => ({ paragraphs: ktnTguParagraphs(pages, laws) })) }
@@ -30,6 +34,8 @@ const { lawInForce, paragraphText, paragraphByPhrase } = vi.mocked(await import(
 const { draftSource, landPdfBytes } = vi.mocked(await import('../server/utils/laender/texts/read'))
 const { ktnTguParagraphs, ktnTguReading } = vi.mocked(await import('../server/utils/laender/landTguKaernten'))
 const { parseAnnexPdf } = vi.mocked(await import('../server/utils/annex/annexPdf'))
+const { tguPages } = vi.mocked(await import('../server/utils/laender/landTguPdf'))
+const { colourTguReading } = vi.mocked(await import('../server/utils/laender/landTguColour'))
 const { compareTgu, ooeColumnPages, sideBySide, withFullStops, withoutPageNumber } = await import('../server/utils/laender/landTguService')
 
 const LAW = 'Kärntner Beispielgesetz'
@@ -272,6 +278,45 @@ describe('compareTgu — one law, one group (25.10.2026)', () => {
   })
 })
 
+describe('compareTgu — a sentence many laws share names no law (23.12.2026)', () => {
+  const OTHER = 'Kärntner Nachbargesetz'
+  const SHARED = 'Personenbezogene Bezeichnungen Die in diesem Gesetz verwendeten personenbezogenen Bezeichnungen gelten für alle Geschlechter.'
+  const both = `Gesetz, mit dem das ${LAW} und das ${OTHER} geändert werden`
+  const sentences = { 5: TEXT_5, 7: SHARED, 8: SHARED }
+
+  beforeEach(() => {
+    risKnows(sentences)
+    lawInForce.mockImplementation(async (_land, law) => (law === LAW ? new Map([['5', 'ris:5']]) : law === OTHER ? new Map([['7', 'ris:7'], ['8', 'ris:8']]) : new Map()))
+  })
+
+  it('withholds a § RIS lacks in its own law, and does not file it under the law beside it that has the same words', async () => {
+    ktnTguParagraphs.mockReturnValue([para('5', { old: [TEXT_5], neu: [`${TEXT_5} (2) Neu.`] }), para('7', { old: [SHARED], neu: ['Ganz anders.'] })] as never)
+    const r = (await compareTgu('ktn', detail(both))).value
+    expect(r.units.map((u) => [u.article, u.id])).toEqual([[LAW, '§5']])
+    expect(r.withheld).toEqual([{ law: LAW, id: '§7' }])
+  })
+
+  it('takes no such hit from RIS\'s search for the words either, but takes one under a name the draft does not use', async () => {
+    ktnTguParagraphs.mockReturnValue([para('7', { old: [SHARED], neu: ['Ganz anders.'] })] as never)
+    paragraphByPhrase.mockResolvedValue({ law: OTHER, url: 'ris:7' } as never)
+    expect((await compareTgu('ktn', detail(both))).value.withheld).toEqual([{ law: LAW, id: '§7' }])
+    paragraphByPhrase.mockResolvedValue({ law: 'Kärntner Beispielgesetz 1999', url: 'ris:7' } as never)
+    expect((await compareTgu('ktn', detail(both))).value.units.map((u) => [u.article, u.id])).toEqual([['Kärntner Beispielgesetz 1999', '§7']])
+  })
+
+  it('leaves the law beside it its own § of that number', async () => {
+    ktnTguParagraphs.mockReturnValue([para('7', { old: [SHARED], neu: ['Ganz anders.'] }), para('7', { law: OTHER, old: [SHARED], neu: ['Ganz anders.'] })] as never)
+    const r = (await compareTgu('ktn', detail(both))).value
+    expect(r.units.map((u) => [u.article, u.id])).toEqual([[OTHER, '§7']])
+    expect(r.withheld).toEqual([{ law: LAW, id: '§7' }])
+  })
+
+  it('still finds the law of a § the document files under none', async () => {
+    ktnTguParagraphs.mockReturnValue([para('7', { law: null, old: [SHARED], neu: ['Ganz anders.'] })] as never)
+    expect((await compareTgu('ktn', detail(both))).value.units.map((u) => [u.article, u.id])).toEqual([[OTHER, '§7']])
+  })
+})
+
 describe('compareTgu — what the reader says beside the §§ (26.10.2026)', () => {
   it('hands on the instructions that reach §§ they do not name, and the pages it did not read', async () => {
     ktnTguReading.mockReturnValueOnce({
@@ -443,6 +488,39 @@ describe('compareTgu — a renumbering the draft\'s own text orders, read into t
     const r = (await compareTgu('sbg', sbg())).value
     expect(r.available).toBe(false)
     expect(r.renumbered).toBeUndefined()
+  })
+})
+
+describe('compareTgu — Steiermark\'s two forms (23.12.2026)', () => {
+  const STMK_LAW = 'Steiermärkisches Beispielgesetz'
+  const stmk = (): LandDraftDetail => {
+    const d = detail('Entwurf eines Gesetzes, mit dem das Steiermärkische Beispielgesetz geändert wird')
+    return { ...d, draft: { ...d.draft, id: 'stmk-1', land: 'stmk', documents: [{ title: 'Entwurf', url: 'https://pallast2.stmk.gv.at/1' }, { title: 'Textgegenüberstellung', url: 'https://pallast2.stmk.gv.at/2' }] } } as unknown as LandDraftDetail
+  }
+  const header = (...texts: string[]) => tguPages.mockResolvedValue([{ width: 842, items: texts.map((s, i) => ({ s, x: 200 + i * 340, y: 520, w: 80, h: 10 })) }] as never)
+  const changed = { kind: 'pair', law: null, heading: null, para: '§ 5.', current: `2. Abschnitt Landesarchiv § 5. ${TEXT_5}`, proposed: `2. Abschnitt Landesarchiv § 5. ${TEXT_5} (2) Neu.`, change: 'changed' }
+
+  beforeEach(() => {
+    lawInForce.mockImplementation(async (_land, law) => (law === STMK_LAW ? new Map([['5', 'ris:5']]) : new Map()))
+    parseAnnexPdf.mockReturnValue({ rows: [changed], droppedPages: 0 } as never)
+    colourTguReading.mockReturnValue({ paragraphs: [para('5', { law: STMK_LAW, old: [TEXT_5], neu: [`${TEXT_5} (2) Neu.`] })] } as never)
+  })
+
+  it('reads two columns by the Bund\'s reader, the draft\'s declined name as RIS titles the law, a division\'s heading as no text of the §', async () => {
+    header('Geltende Fassung', 'Vorgeschlagene Fassung')
+    const r = (await compareTgu('stmk', stmk())).value
+    expect(r.units.map((u) => [u.id, u.change])).toEqual([['§5', 'changed']])
+    expect(r.units[0]!.segments!.map((s) => s.text).join('')).not.toContain('Landesarchiv')
+    expect(r.fromDocument).toMatchObject({ publisher: 'Land Steiermark', label: 'Textgegenüberstellung' })
+    expect(colourTguReading).not.toHaveBeenCalled()
+  })
+
+  it('reads one column by its colours, and fetches the document once', async () => {
+    header('Textgegenüberstellung')
+    const r = (await compareTgu('stmk', stmk())).value
+    expect(r.units.map((u) => [u.id, u.change])).toEqual([['§5', 'changed']])
+    expect(parseAnnexPdf).not.toHaveBeenCalled()
+    expect(landPdfBytes).toHaveBeenCalledTimes(1)
   })
 })
 

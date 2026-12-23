@@ -335,8 +335,8 @@ const R = {
   // Vorarlberg prints Word's tracked changes: one text in one column, what the draft adds in
   // one colour and what it deletes in another (a survey of eight documents of Steiermark and
   // Vorarlberg, 24.11.2026; Vorarlberg's also in the head of `vorarlberg.ts`). Steiermark
-  // prints this and the Bund's two columns (14.12.2026). The
-  // monitor reads Vorarlberg's since 13.12.2026, the Steiermark's not yet.
+  // prints this and, more often, the Bund's two columns (14. and 23.12.2026). The monitor
+  // reads Vorarlberg's since 13.12.2026, both of Steiermark's since 23.12.2026.
   oneTextColoured: 'ein Text in einer Spalte, die Änderungen farbig markiert',
   prose: 'meist im Fließtext',
   lawsByLandtag: 'für Gesetze vom Landtag genannt, für Verordnungen nicht',
@@ -558,7 +558,8 @@ const LAND_STATE: Record<LandCode, Record<CoverageRow, StateAndText>> = {
     // only; it amends by instructions, and neither Entwurf nor Erläuterungen (three pages each)
     // hold a comparison in either form (15.12.2026). No figure beside the cell: a count of
     // documents titled as one misses the coloured form, which can sit inside the Entwurf.
-    tgu: ['partialNone', `nicht jedem ändernden Gesetzesentwurf beigelegt; zweispaltig wie beim Bund oder ${R.oneTextColoured}`],
+    // Both read since 23.12.2026 (`landTguSteiermark.ts`, `landTguColour.ts`; `READ_TGU`).
+    tgu: ['partial', `nicht jedem ändernden Gesetzesentwurf beigelegt; zweispaltig wie beim Bund oder ${R.oneTextColoured}`],
     // datenlage-pruefung.md, „Erhebung 16.12.2026": Vorlage (EZ 363/1, 1409/1) and
     // Landtagsbeschluss (Nr. 39, Nr. 477) each carry a Beilage „Gesetzestext" in Word; the
     // Landesgesetzblatt's text is in RIS (438 of 438, „Erhebung 04.12.2026" 2). Read since

@@ -412,19 +412,41 @@ export function stmkAttachmentBytes(json: unknown): { bytes: Uint8Array; mimeTyp
   return { bytes, mimeType: typeof json.mimeType === 'string' ? json.mimeType : null }
 }
 
+/** How long a document's answer serves the Beilagen read after it (`answerFor`). */
+const ANSWER_HELD_MS = 10 * 60 * 1000
+const answersHeld = new Map<string, { until: number; answer: Promise<unknown> }>()
+
+/**
+ * A document's answer for the UUIDs of its Beilagen, one call for all of
+ * them (23.12.2026): a draft's page reads its text, its Erläuterungen and
+ * its Textgegenüberstellung together, and asked for the same answer before
+ * each — ten more seconds every time, six calls in a queue that takes no
+ * more than a minute's worth (`STMK_PACER`). A failed call is not held.
+ */
+function answerFor(url: string): Promise<unknown> {
+  const now = Date.now()
+  for (const [key, held] of answersHeld) if (held.until <= now) answersHeld.delete(key)
+  const held = answersHeld.get(url)
+  if (held) return held.answer
+  const answer = stmkJson(url)
+  answersHeld.set(url, { until: now + ANSWER_HELD_MS, answer })
+  answer.catch(() => answersHeld.delete(url))
+  return answer
+}
+
 /**
  * One Beilage of a draft, by its name: the draft's answer for the Beilage's
- * UUID, then the Beilage — two calls at PALLAST's pace. Only a PDF, or a
- * Word document (a zip: the Landtag's law texts, `stmkLandtag.ts`, read by
- * `pagesOfBytes`), and never a Stellungnahme. The same door serves a
- * Vorlage's or a Beschluss's Beilage: its address is the Landtag document's
- * page, as a draft's is.
+ * UUID (`answerFor`), then the Beilage, each a call at PALLAST's pace. Only
+ * a PDF, or a Word document (a zip: the Landtag's law texts,
+ * `stmkLandtag.ts`, read by `pagesOfBytes`), and never a Stellungnahme. The
+ * same door serves a Vorlage's or a Beschluss's Beilage: its address is the
+ * Landtag document's page, as a draft's is.
  */
 export async function stmkDocumentBytes(url: string): Promise<Uint8Array> {
   const parts = documentParts(url)
   if (!parts) throw new Error('Steiermark: keine Dokumentadresse')
   if (STATEMENT_RE.test(parts.label)) throw new Error('Steiermark: eine Stellungnahme wird nicht gelesen')
-  const draft = await stmkJson(stmkDetailUrl(parts.ref, parts.period))
+  const draft = await answerFor(stmkDetailUrl(parts.ref, parts.period))
   const attachment = isRecord(draft) ? attachmentsOf(draft).find((a) => a.label === parts.label) ?? stmkUnlabelledAttachment(draft, parts.label) : undefined
   if (!attachment) throw new Error(`Dokument „${parts.label}" nicht bei der Begutachtung`)
   const { bytes, mimeType } = stmkAttachmentBytes(await stmkJson(stmkAttachmentUrl(parts.ref, attachment.uuid, parts.period), undefined, ATTACHMENT_POLICY))
