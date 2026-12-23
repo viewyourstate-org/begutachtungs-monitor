@@ -41,7 +41,7 @@ describe('a Land’s RSS feed', () => {
       const r = read(state, items)
       return { ...r, sources: [{ ...r.sources[0]!, land: 't' as const, withoutNumber: [e] }] }
     }
-    const sentence = 'Nicht im Monitor: „Gesetz, mit dem das Tiroler Sozialbetreuungsberufegesetz geändert wird“, Frist bis 25.01.2027. Die Liste des Landes Tirol nennt für diesen Entwurf noch keine Nummer des Landtags, und erst mit ihr nimmt ihn der Monitor auf.'
+    const sentence = 'Nicht im Monitor: „Gesetz, mit dem das Tiroler Sozialbetreuungsberufegesetz geändert wird“, Frist bis 25.01.2027. Die Liste des Landes Tirol nennt für diesen Entwurf noch keine Geschäftszahl des Landtags, und erst mit ihr nimmt ihn der Monitor auf.'
     readLaenderInWindow.mockResolvedValueOnce(withEntry('ok', [draft]))
     expect(await landRssItems('t', 'XXVIII')).toEqual({ items: [draft], gap: sentence })
     readLaenderInWindow.mockResolvedValueOnce(read('unavailable')).mockResolvedValueOnce(withEntry('ok', [draft]))
@@ -67,5 +67,16 @@ describe('a Land’s calendar', () => {
     readLaenderInWindow.mockResolvedValueOnce(read('unavailable'))
     await expect(landFeedItems('stmk', 'XXVIII')).rejects.toMatchObject({ statusCode: 503 })
     expect(readLaenderInWindow).toHaveBeenCalledTimes(1)
+  })
+
+  it('keeps the Frist of an entry the Land\'s list names without its number, as an event of its own (23.12.2026)', async () => {
+    const entry = { kind: 'gesetz' as const, title: 'Gesetz', startedAt: '2026-12-22', deadline: '2027-01-25', active: true }
+    const r = read('ok', [draft])
+    readLaenderInWindow.mockResolvedValueOnce({ ...r, sources: [{ ...r.sources[0]!, withoutNumber: [entry] }] })
+    const { items, withoutNumber } = await landFeedItems('stmk', 'XXVIII')
+    expect(items).toEqual([draft])
+    expect(withoutNumber).toEqual([expect.objectContaining({ deadline: '2027-01-25', url: 'https://pallast2.stmk.gv.at/' })])
+    readLaenderInWindow.mockResolvedValueOnce(read('ok', [draft]))
+    expect((await landFeedItems('stmk', 'XXVIII')).withoutNumber).toEqual([])
   })
 })

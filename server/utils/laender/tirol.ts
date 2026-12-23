@@ -47,9 +47,12 @@
  * read as a failure, it took all of Tirol offline, its Verordnungen too.
  * Such an entry, its title and Frist read, is now named apart
  * (`withoutNumber`): no row, a sentence beside the Land's rows, until the
- * list gives the number (maintainer, 23.12.2026). A Landtag link without a
- * number still fails, and so does a list on which no entry has its link: a
- * new markup, not a late number.
+ * list gives the number (maintainer, 23.12.2026). Only an entry with no link
+ * at all: one whose link leads elsewhere, or a Landtag link without a
+ * number, still fails, as a new markup, not a late number. Also where it is
+ * the list's only entry, as one was on 17 of 23 days in December 2026: a
+ * rule that failed a list with no numbered entry would take Tirol offline
+ * whenever its one new entry comes late (maintainer, 23.12.2026).
  *
  * NOTHING READS THE LANDTAG'S PAGES SINCE 15.12.2026. The Tiroler Landtag
  * does not allow programs to read its Landtagsevidenz
@@ -142,7 +145,8 @@ export function parseTirolList(html: string): TirolList {
   const withoutNumber: LandEntryWithoutNumber[] = []
   for (const [, item] of html.matchAll(/<h3[^>]*>([\s\S]*?)<\/h3>/g)) {
     if (!/risLink\.xhtml|Begutachtungsfrist/.test(item!)) continue
-    const record = [...item!.matchAll(/<a href="([^"]+)"/g)].map((m) => decodeEntities(m[1]!)).find((href) => /risLink\.xhtml/.test(href))
+    const links = [...item!.matchAll(/<a href="([^"]+)"/g)].map((m) => decodeEntities(m[1]!))
+    const record = links.find((href) => /risLink\.xhtml/.test(href))
     // Lines, not links: title and dates stand in two links or share one.
     const lines = item!.split(/<br\s*\/?>/).map(text)
     const at = lines.findIndex((l) => /Begutachtungsfrist/.test(l))
@@ -152,10 +156,11 @@ export function parseTirolList(html: string): TirolList {
     if (!title || !deadline) throw new LandEntryError('t', `Eintrag „${title.slice(0, 40)}" ohne ${title ? 'Frist' : 'Titel'}`)
     const startedAt = longDate(/Fassung:?\s*(.+?)\s*-\s*Begutachtungsfrist/.exec(dates)?.[1])
     const kind = /^Verordnung\b/.test(title) ? 'verordnung' : 'gesetz'
-    if (!record) {
+    if (!links.length) {
       withoutNumber.push({ kind, title, startedAt, deadline, active: false })
       continue
     }
+    if (!record) throw new LandEntryError('t', `Eintrag „${title.slice(0, 40)}" mit einem Link, der nicht in die Landtagsevidenz führt`)
     const gn = /[?&]gn=(\d+)/.exec(record)?.[1]
     const gj = /[?&]gj=(20\d{2})/.exec(record)?.[1]
     if (!gn || !gj) throw new LandEntryError('t', `Eintrag „${title.slice(0, 40)}" ohne Landtagsnummer in seinem Link`)
@@ -182,7 +187,6 @@ export function parseTirolList(html: string): TirolList {
     if (/<h2[^>]*>\s*Laufende Begutachtungsverfahren\s*<\/h2>/.test(html) && !/risLink\.xhtml|Begutachtungsfrist/.test(html)) return { drafts, withoutNumber }
     throw new LandEntryError('t', 'Liste ohne Eintrag')
   }
-  if (!drafts.length) throw new LandEntryError('t', 'kein Eintrag mit Landtagsnummer')
   return { drafts, withoutNumber }
 }
 

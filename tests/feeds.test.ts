@@ -11,6 +11,7 @@ import {
   escapeXml,
   fnv1a64,
   foldIcsLine,
+  landWithoutNumberEntry,
 } from '../server/utils/feeds'
 import { landDraftInWindow } from '../shared/utils/draftOrder'
 import { openVorlageWordDe } from '../shared/utils/secondRound'
@@ -361,6 +362,21 @@ describe('buildIcsCalendar', () => {
     const after = buildIcsCalendar(SITE, [draft({ deadline: '2026-05-08' })])
     expect(before).toContain('DTSTAMP:20260408T000000Z')
     expect(after).toContain('DTSTAMP:20260508T000000Z')
+  })
+
+  /* 23.12.2026: an entry Tirol's list named without its Landtag number keeps its Frist in the Land's calendar. */
+  it('holds an event for an entry a Land\'s list names without its number, at its Frist, with why it has no page', () => {
+    const entry = { kind: 'gesetz' as const, title: 'Gesetz, mit dem das Tiroler Sozialbetreuungsberufegesetz geändert wird', startedAt: '2026-12-22', deadline: '2027-01-25', active: true }
+    const event = landWithoutNumberEntry('t', entry, 'https://www.tirol.gv.at/liste')
+    const ics = unfoldIcs(buildIcsCalendar(SITE, [], [], [], 'Begutachtungsfristen – Land Tirol', [event]))
+    expect(ics).toMatch(/UID:land-ohne-nummer-t-2026-12-22-[0-9a-f]{16}@begutachtungs-monitor\.at\r\n/)
+    expect(ics).toContain('DTSTART;VALUE=DATE:20270125')
+    expect(ics).toContain('SUMMARY:Frist: Gesetz\\, mit dem das Tiroler Sozialbetreuungsberufegesetz geändert wird (Gesetzesentwurf\\, Land Tirol)')
+    expect(ics).toContain('DESCRIPTION:Land Tirol – Nicht im Monitor: Die Liste des Landes Tirol nennt für diesen Entwurf noch keine Geschäftszahl des Landtags\\, und erst mit ihr nimmt ihn der Monitor auf. – https://www.tirol.gv.at/liste')
+    expect(ics).toContain('URL:https://www.tirol.gv.at/liste')
+    // One identity per entry: stable across reads, apart for another title.
+    expect(landWithoutNumberEntry('t', entry, '').uid).toBe(event.uid)
+    expect(landWithoutNumberEntry('t', { ...entry, title: 'Gesetz, mit dem das Tiroler Archivgesetz geändert wird' }, '').uid).not.toBe(event.uid)
   })
 
   it('marks events transparent and includes refresh hints', () => {

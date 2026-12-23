@@ -4,8 +4,9 @@
  * 23.12.2026: Tirol's list gave a running draft without its link into the
  * Landtagsevidenz). Such an entry has no row and no page, so each place that
  * shows the Land's rows or counts them names it: a list and its feed by
- * title and Frist, the choice „Land" and the homepage in short. Worded with
- * the maintainer, 23.12.2026.
+ * title and Frist, the choice „Land" and the homepage in short, the
+ * calendar in an event at its Frist. Worded with the maintainer,
+ * 23.12.2026.
  *
  * „Nicht im Monitor", not „Nicht veröffentlicht": that the monitor carries a
  * Tirol draft under its Landtag number is a rule of ours, for every such
@@ -18,7 +19,8 @@ import { gapDe } from './gaps'
 import { LAND_NAME } from './laender'
 import { landLookUpParts, type ListGapPart, oneLandGenitiveDe } from './draftList/notes'
 
-const NUMBER_DE = 'Nummer des Landtags'
+/** The number a Tirol draft is carried under, as the site calls a Land's file number elsewhere („Geschäftszahl des Entwurfs"; maintainer, 23.12.2026). */
+const NUMBER_DE = 'Geschäftszahl des Landtags'
 
 /** Per Land that read, how many entries its list names without a number: what the choice „Land" and the homepage say. */
 export function withoutNumberCounts(sources: readonly LandSourceState[]): { land: LandCode; n: number }[] {
@@ -32,8 +34,18 @@ export function withoutNumberCounts(sources: readonly LandSourceState[]): { land
  */
 function withoutNumberListDe(land: LandCode, entries: readonly LandEntryWithoutNumber[]): string {
   const named = entries.map((e) => `„${e.title}“, ${e.active ? `Frist bis ${formatDateDe(e.deadline)}` : fristEndedDe(e.deadline)}`).join('; ')
-  const one = entries.length === 1
-  return `${named}. Die Liste ${oneLandGenitiveDe(land)} nennt für ${one ? 'diesen Entwurf' : 'diese Entwürfe'} noch keine ${NUMBER_DE}, und erst mit ihr nimmt ${one ? 'ihn' : 'sie'} der Monitor auf`
+  return `${named}. ${withoutNumberReasonDe(land, entries.length)}`
+}
+
+/** Why `n` entries have no row, as a sentence without its full stop. */
+function withoutNumberReasonDe(land: LandCode, n: number): string {
+  const one = n === 1
+  return `Die Liste ${oneLandGenitiveDe(land)} nennt für ${one ? 'diesen Entwurf' : 'diese Entwürfe'} noch keine ${NUMBER_DE}, und erst mit ihr nimmt ${one ? 'ihn' : 'sie'} der Monitor auf`
+}
+
+/** In the calendar, an event of its own at the entry's Frist, which its title already names: why it has no page. */
+export function withoutNumberCalendarDe(land: LandCode): string {
+  return gapDe('outOfScope', `${withoutNumberReasonDe(land, 1)}.`)
 }
 
 /** The list's sentence as a gap's parts, with the way to the Land's list where the answer gives one. */
@@ -57,7 +69,12 @@ export function withoutNumberChoiceDe(land: LandCode, n: number): string {
     : `${formatNumberDe(n)} laufende Entwürfe in ${LAND_NAME[land]}, für die die Liste des Landes noch keine ${NUMBER_DE} nennt`
 }
 
-/** In the homepage's notes under the Länder's total, as short as „Nicht lesbar: Tirol." (`unreadLandDe`). */
+/**
+ * In the homepage's notes under the Länder's total: what the list does not
+ * name, never that the draft has no number, which the Landtag may well
+ * have given (maintainer, 23.12.2026).
+ */
 export function withoutNumberHomeDe(land: LandCode, n: number): string {
-  return gapDe('outOfScope', `${n === 1 ? 'ein Entwurf' : `${formatNumberDe(n)} Entwürfe`} in ${LAND_NAME[land]} ohne ${NUMBER_DE}.`)
+  const one = n === 1
+  return gapDe('outOfScope', `${one ? 'ein Entwurf' : `${formatNumberDe(n)} Entwürfe`} in ${LAND_NAME[land]}, für ${one ? 'den' : 'die'} die Liste des Landes noch keine ${NUMBER_DE} nennt.`)
 }

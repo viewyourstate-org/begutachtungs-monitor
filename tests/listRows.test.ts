@@ -146,7 +146,7 @@ describe('listNotesOf — the feed\'s path says the page\'s gap sentences', () =
     expect(gaps).toEqual([expect.objectContaining({
       kind: 'outOfScope',
       place: 'sources',
-      text: 'Nicht im Monitor: „Gesetz, mit dem das Tiroler Sozialbetreuungsberufegesetz geändert wird“, Frist bis 25.01.2027. Die Liste des Landes Tirol nennt für diesen Entwurf noch keine Nummer des Landtags, und erst mit ihr nimmt ihn der Monitor auf – beim Land nachsehen.',
+      text: 'Nicht im Monitor: „Gesetz, mit dem das Tiroler Sozialbetreuungsberufegesetz geändert wird“, Frist bis 25.01.2027. Die Liste des Landes Tirol nennt für diesen Entwurf noch keine Geschäftszahl des Landtags, und erst mit ihr nimmt ihn der Monitor auf – beim Land nachsehen.',
     })])
     expect(gaps[0]!.parts.at(-2)).toEqual({ text: 'beim Land nachsehen', link: { href: 'https://www.example.invalid/t', external: true } })
     // Salzburg's own list does not ask for Tirol, and names nothing of it.

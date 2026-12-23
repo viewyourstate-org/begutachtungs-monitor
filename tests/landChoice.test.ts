@@ -130,10 +130,10 @@ describe('landChoiceLinks', () => {
     expect(landChoiceNotes(rows, withEntries(1))).toEqual([{
       key: 't-ohne-nummer',
       kind: 'outOfScope',
-      text: 'ein laufender Entwurf in Tirol, für den die Liste des Landes noch keine Nummer des Landtags nennt',
+      text: 'ein laufender Entwurf in Tirol, für den die Liste des Landes noch keine Geschäftszahl des Landtags nennt',
       listUrl: 'https://land.example/t',
     }])
-    expect(landChoiceNotes(landOpenRows('ready', withEntries(2)), withEntries(2))[0]!.text).toBe('2 laufende Entwürfe in Tirol, für die die Liste des Landes noch keine Nummer des Landtags nennt')
+    expect(landChoiceNotes(landOpenRows('ready', withEntries(2)), withEntries(2))[0]!.text).toBe('2 laufende Entwürfe in Tirol, für die die Liste des Landes noch keine Geschäftszahl des Landtags nennt')
     expect(landChoiceNotes(landOpenRows('ready', answer({ t: 2 })), answer({ t: 2 }))).toEqual([])
     expect(landChoiceNotes(landOpenRows('loading', withEntries(1)), withEntries(1))).toEqual([])
   })

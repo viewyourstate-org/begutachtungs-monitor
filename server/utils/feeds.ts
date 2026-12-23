@@ -10,7 +10,7 @@
  * readers would surface daily phantom updates). Deterministic bodies are
  * also what make the routes' ETag/304 handling effective.
  */
-import type { DraftSummary, LandCode, LandConsultation, OpenVorlage, RisConsultation } from '../../shared/types'
+import type { DraftSummary, LandCode, LandConsultation, LandEntryWithoutNumber, OpenVorlage, RisConsultation } from '../../shared/types'
 import { RSS_MAX_ITEMS } from '../../shared/utils/feedCap'
 import { formatDateDe } from '../../shared/utils/format'
 import { RIS_KIND_LABEL, risFilingNote } from '../../shared/utils/risConsultations'
@@ -28,6 +28,7 @@ import {
   landListPath,
 } from '../../shared/utils/levelPaths'
 import { landDraftDate } from '../../shared/utils/draftOrder'
+import { withoutNumberCalendarDe } from '../../shared/utils/landWithoutNumber'
 import { itemPath } from '../../shared/utils/procedureRoot'
 import { SECOND_ROUND_CLAUSE, openVorlageWordDe, vorlageOfParliamentUrl } from '../../shared/utils/secondRound'
 
@@ -199,6 +200,34 @@ export function landEntry(siteUrl: string, item: LandConsultation): FeedEntry {
     calendarSummary: `Frist: ${item.title} (${kind}, ${land})`,
     calendarDescription: `${land} – ${filing}${reckoned}`,
     tieBreak: item.id,
+  }
+}
+
+/**
+ * An entry a Land's list names without the Landtag's number (23.12.2026),
+ * for the calendar alone: an event at its Frist, its title as any Land
+ * draft's, its description why it has no page, and the Land's list as its
+ * address. Its identity is the Land, its Fassung and its title, apart from
+ * the drafts' namespace: once the number comes, the draft's own event
+ * replaces it in a subscription; a file imported once keeps both.
+ */
+export function landWithoutNumberEntry(land: LandCode, entry: LandEntryWithoutNumber, listUrl: string): FeedEntry {
+  const kind = RIS_KIND_LABEL[entry.kind]
+  const landName = `Land ${LAND_NAME[land]}`
+  const { hi, lo } = fnv1a64(utf8.encode(entry.title))
+  const titleKey = `${hi.toString(16).padStart(8, '0')}${lo.toString(16).padStart(8, '0')}`
+  return {
+    uid: `land-ohne-nummer-${land}-${entry.startedAt ?? entry.deadline}-${titleKey}@${FEED_UID_DOMAIN}`,
+    url: listUrl,
+    title: `${kind}: ${entry.title}`,
+    meta: [landName, `Frist bis ${formatDateDe(entry.deadline)}`].join(' · '),
+    publishedAt: entry.startedAt ?? '',
+    sortDate: landDraftDate(entry) ?? '',
+    running: entry.active,
+    deadline: entry.deadline,
+    calendarSummary: `Frist: ${entry.title} (${kind}, ${landName})`,
+    calendarDescription: `${landName} – ${withoutNumberCalendarDe(land)}`,
+    tieBreak: `ohne-nummer-${entry.title}`,
   }
 }
 
@@ -661,11 +690,14 @@ export function buildIcsCalendar(
   landItems: LandConsultation[] = [],
   /** The calendar's name: the Bund's, or a Land's own (`?quelle=`, 25.10.2026). */
   name = 'Begutachtungsfristen',
+  /** Events without a page of their own (`landWithoutNumberEntry`, 23.12.2026). */
+  extra: FeedEntry[] = [],
 ): string {
   const withDeadline = [
     ...items.map((i) => draftEntry(siteUrl, i)),
     ...risItems.map((i) => risEntry(siteUrl, i)),
     ...landItems.map((i) => landEntry(siteUrl, i)),
+    ...extra,
   ]
     .filter((e): e is FeedEntry & { deadline: string } => e.deadline !== null)
     .sort((a, b) => a.deadline.localeCompare(b.deadline) || a.tieBreak.localeCompare(b.tieBreak))

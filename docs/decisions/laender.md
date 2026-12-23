@@ -80,10 +80,16 @@ What an entry holds, and the other areas: `docs/decisions.md`.
   reads, and the entry is named wherever the Land's rows or its number
   stand: over a list's controls and in the list's feed by title and Frist
   („Nicht im Monitor: „…“, Frist bis 25.01.2027. Die Liste des Landes
-  Tirol nennt für diesen Entwurf noch keine Nummer des Landtags, und erst
-  mit ihr nimmt ihn der Monitor auf – beim Land nachsehen."), under the
-  choice „Land" and on the homepage in short, and in the description of
-  the Land's own feed. It is cut as the Land's drafts are: by window and
+  Tirol nennt für diesen Entwurf noch keine Geschäftszahl des Landtags,
+  und erst mit ihr nimmt ihn der Monitor auf – beim Land nachsehen."),
+  under the choice „Land" and on the homepage in short, in the
+  description of the Land's own feed, and in its calendar as an event at
+  the Frist whose description says why it has no page (its identity the
+  Land, the Fassung and the title; once the number comes the draft's own
+  event replaces it in a subscription, and a file imported once keeps
+  both). „Geschäftszahl des Landtags", as the site says „Geschäftszahl des
+  Entwurfs" for Kärnten and Steiermark; the homepage too says only what
+  the list does not name, never that the draft has no number. It is cut as the Land's drafts are: by window and
   tab on the server (`readLaenderInWindow`), and on a list by the rows'
   own test (`landStandsAt`: the Land applying, station, Art, search,
   span), a closed entry at no station, as a draft whose further way could
@@ -94,11 +100,15 @@ What an entry holds, and the other areas: `docs/decisions.md`.
   (`laenderOpenEmptyDe`). „Nicht im Monitor": carrying a Tirol draft
   under its number is our rule for every such entry, and „Nicht
   veröffentlicht" would claim a number that may well stand in the
-  Landtagsevidenz. A link without a number still fails, and so does a list
-  on which no entry has its link: a new markup, not a late number. The
-  state reads `ok`, so the Uptime probe opens no issue; the calendar names
-  nothing (an ICS file carries no sentence), and its Frist is missing
-  there until the number comes. Rejected: a provisional page keyed by
+  Landtagsevidenz. Only an entry with no link at all is named so: a
+  link that leads elsewhere, or a Landtag link without a number, still
+  fails, as a new markup, not a late number. A list whose entries all
+  lack their link reads too: Tirol's list held one entry on 17 of 23 days
+  in December 2026, and failing a list with no numbered entry would take
+  Tirol offline whenever its one new entry came late. The price: if Tirol
+  dropped every link at once, each entry would stand as a sentence and no
+  alarm would fire. The state reads `ok`, so the Uptime probe opens no
+  issue. Rejected: a provisional page keyed by
   title and Fassung (a second id scheme for a rare case, an address that
   changes and a feed item seen twice once the number comes, and no
   document to link), and waiting for the Land (all of Tirol „Nicht

@@ -98,10 +98,24 @@ describe('Tirol — an entry without its Landtag number, as served on 23.12.2026
     expect(tirolFilingEmail(LIST_WITHOUT_NUMBER)).toBe('verfassungsdienst@tirol.gv.at')
   })
 
-  it('refuses a list on which no entry has its Landtag link: a new markup, not a late number', () => {
+  /* The maintainer, 23.12.2026: Tirol's list often holds one entry, so a
+   * list whose entries all lack their link still reads. */
+  it('reads a list on which no entry has its Landtag link yet, naming each', () => {
     const noLinks = LIST_WITHOUT_NUMBER.replace(/<a href="https:\/\/lte\.tirol\.gv\.at[^"]*"[^>]*>/g, '').replace(/<\/a><\/h3>/g, '</h3>')
     expect(noLinks).not.toContain('risLink')
-    expect(() => parseTirolList(noLinks)).toThrow(LandEntryError)
+    const { drafts, withoutNumber } = parseTirolList(noLinks)
+    expect(drafts).toEqual([])
+    expect(withoutNumber.map((e) => e.title)).toEqual([
+      'Gesetz, mit dem das Tiroler Sozialbetreuungsberufegesetz geändert wird',
+      'Gesetz, mit dem das Tiroler Archivgesetz geändert wird',
+      'Gesetz, mit dem das Tiroler Sportförderungsgesetz 2006 geändert wird',
+    ])
+  })
+
+  it('refuses an entry whose link leads elsewhere than the Landtagsevidenz: a new markup, not a late number', () => {
+    const elsewhere = LIST_WITHOUT_NUMBER.replace(/https:\/\/lte\.tirol\.gv\.at[^"]*risLink\.xhtml[^"]*/g, 'https://www.example.invalid/gesetz')
+    expect(elsewhere).not.toContain('risLink')
+    expect(() => parseTirolList(elsewhere)).toThrow(LandEntryError)
   })
 
   it('refuses a Landtag link without its number, and an entry without its title or Frist', () => {

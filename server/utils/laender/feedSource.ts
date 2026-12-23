@@ -13,6 +13,7 @@
  */
 import type { H3Event } from 'h3'
 import type { LandCode, LandConsultation, LandSourceState } from '#shared/types'
+import { type FeedEntry, landWithoutNumberEntry } from '../feeds'
 import { LAND_CODES } from '#shared/utils/laender'
 import { gapDe } from '#shared/utils/gaps'
 import { withoutNumberFeedDe } from '#shared/utils/landWithoutNumber'
@@ -29,15 +30,21 @@ export function feedSourceOf(event: H3Event): FeedSource {
   throw createError({ statusCode: 404, statusMessage: 'Unbekannte Quelle' })
 }
 
-export async function landFeedItems(land: LandCode, gp: string): Promise<LandConsultation[]> {
+/**
+ * A Land's drafts for its calendar, and the entries its list names without
+ * the Landtag's number as events of their own (23.12.2026): a subscriber
+ * keeps the Frist while the number is missing.
+ */
+export async function landFeedItems(land: LandCode, gp: string): Promise<{ items: LandConsultation[]; withoutNumber: FeedEntry[] }> {
   const window = gpWindow(gp)
-  if (!window) return []
+  if (!window) return { items: [], withoutNumber: [] }
   // Loaded here, not at the top: the Bund's feed must not pull in the Länder readers (and the route tests run without Nitro).
   const { readLaenderInWindow } = await import('./sources')
   const { items, sources } = await readLaenderInWindow(window, 'all', [land], true)
+  const source = sources[0]
   // A Land that cannot be read is an error, never an empty feed: a reader would take „nothing new" for an answer.
-  if (sources[0]?.state !== 'ok') throw createError({ statusCode: 503, statusMessage: 'Gerade nicht abrufbar' })
-  return items
+  if (source?.state !== 'ok') throw createError({ statusCode: 503, statusMessage: 'Gerade nicht abrufbar' })
+  return { items, withoutNumber: (source.withoutNumber ?? []).map((e) => landWithoutNumberEntry(land, e, source.listUrl)) }
 }
 
 /** The gap a Land's RSS feed names while only its running drafts could be read. */
