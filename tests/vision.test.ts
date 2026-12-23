@@ -33,6 +33,7 @@ import {
 } from '../app/utils/visionBestand'
 import { visionOpenAt, visionOpenTo, visionToggleTo } from '../app/utils/visionMarks'
 import * as TEXTE from '../app/utils/visionTexte'
+import * as ZIEL from '../app/utils/visionZiel'
 
 /* `/vision` (23.12.2026): the one page that states a goal. What the
  * inventory says is held against its evidence, every gap of the example
@@ -177,7 +178,7 @@ describe('the example and what would have to change', () => {
     const own = (i: number) => VISION_INSTITUTIONEN[i]!.aenderungen
     expect(VISION_AENDERUNGEN).toHaveLength(13)
     expect(own(0).filter((a) => a.braucht === 'anweisung')).toHaveLength(3)
-    expect(own(1).filter((a) => a.braucht === 'entscheidung')).toHaveLength(5)
+    expect(own(1).filter((a) => a.braucht === 'entscheidung')).toHaveLength(4)
   })
 
   it('places every change on the law\'s way', () => {
@@ -197,14 +198,14 @@ describe('the figures in the texts', () => {
     const upTo28 = Object.entries(frist.byDay).filter(([days]) => Number(days) <= 28).reduce((n, [, count]) => n + count, 0)
     expect(upTo28 * 2, '„Mehr als die Hälfte der Entwürfe hatte höchstens vier"').toBeGreaterThan(frist.drafts)
     expect(VISION_BESTAND.bund.stationen.vorlage.mitreden[1]).toContain(`${accounts.classes[3]} von ${accounts.vorlagen} Vorlagen`)
-    expect(JSON.stringify(TEXTE.VISION_SCHWER_DE)).toContain(`Bei ${laws.unknown} von ${laws.total} Bundesgesetzen`)
+    expect(JSON.stringify(ZIEL.VISION_EINWAENDE_DE)).toContain(`Bei ${laws.unknown} von ${laws.total} Bundesgesetzen`)
   })
 
   it('of the six findings stand three for each side, each with its evidence', () => {
     const { gruppen } = TEXTE.VISION_WARUM_DE
     expect(gruppen.map((g) => g.funde.length)).toEqual([3, 3])
     // The same two sides as in „Wem es nützt", so trouble and gain answer each other.
-    expect(TEXTE.VISION_NUTZEN_DE.gruppen.map((g) => g.heading)).toEqual(expect.arrayContaining(gruppen.map((g) => g.heading)))
+    expect(ZIEL.VISION_NUTZEN_DE.gruppen.map((g) => g.heading)).toEqual(expect.arrayContaining(gruppen.map((g) => g.heading)))
     const proof = read('docs/research/vision-bestandsaufnahme.md').split(/^## /m).find((s) => s.startsWith('6. '))!
     const [orte, weg, antwort, laender, listed, meldungen] = gruppen.flatMap((g) => g.funde)
     expect(orte!.zahl).toBe(String(VISION_STELLEN.length))
@@ -239,14 +240,14 @@ describe('the figures in the texts', () => {
 })
 
 describe('the page\'s rules for its words', () => {
-  const texts = ['visionTexte', 'visionBeispiel', 'visionAenderungen', 'visionBestand'].map((f) => read(`app/utils/${f}.ts`).replace(/\/\*[\s\S]*?\*\/|^\s*\/\/.*$/gm, ''))
+  const texts = ['visionTexte', 'visionZiel', 'visionBeispiel', 'visionAenderungen', 'visionBestand'].map((f) => read(`app/utils/${f}.ts`).replace(/\/\*[\s\S]*?\*\/|^\s*\/\/.*$/gm, ''))
   const all = texts.join('\n')
 
   it('is a goal and no plan: no step, no date to reach it, no demand on someone', () => {
     expect(PAGE_NAME_DE[VISION_PATH]).toContain('Vision')
     expect(TEXTE.VISION_DE.lead[0]).toContain('sollte')
-    expect(TEXTE.VISION_DE.lead[1]).toContain('neun von dreizehn Änderungen')
-    expect(TEXTE.VISION_SCHWER_DE.anknuepfen.text).toContain('hat noch niemand zugesagt')
+    expect(TEXTE.VISION_DE.lead[1]).toContain('acht von dreizehn Änderungen')
+    expect(ZIEL.VISION_BEGONNEN_DE.lead).toContain('hat noch niemand zugesagt')
     expect(all).not.toMatch(/Schritt|Fahrplan|Etappe|Roadmap/)
     expect(all).not.toMatch(/fordern|muss endlich|verlangen wir/)
   })

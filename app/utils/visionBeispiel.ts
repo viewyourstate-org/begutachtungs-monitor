@@ -77,7 +77,7 @@ export const VISION_BEISPIEL: Readonly<Record<VisionFrage, Readonly<Record<Visio
     eu: { stand: 'ja', heute: 'EUR-Lex verweist auf die Richtlinie, die sie ändert', ziel: 'Verweis auf die Richtlinie, die sie ändert' },
     entwurf: { stand: 'teils', heute: 'nennt die Richtlinie im Text, ohne Verweis auf ihre Adresse', ziel: 'Verweis auf die feste Adresse der Richtlinie' },
     begutachtung: { stand: 'teils', heute: 'die Stellungnahmen stehen beim Entwurf', ziel: 'Verweis auf den Entwurf' },
-    vorlage: { stand: 'fehlt', heute: 'kein Verweis auf den Entwurf; einzelne andere Vorlagen haben ihn', ziel: 'Verweis auf den Entwurf und seine Stellungnahmen' },
+    vorlage: { stand: 'fehlt', heute: 'kein Verweis auf den Entwurf, finden kann man die Vorlage nur über den Titel; einzelne andere Vorlagen haben den Verweis', ziel: 'Verweis auf den Entwurf und seine Stellungnahmen' },
     landtag: { stand: 'teils', heute: 'Vorlage und Ausschussbericht verweisen im Register des Landtags aufeinander', ziel: 'Verweis auf die Vorlage' },
     gesetzblatt: { stand: 'teils', heute: 'das RIS verweist auf Vorlage und Ausschussbericht, nicht auf den Entwurf und nicht auf die Richtlinie; das Feld dafür gibt es', ziel: 'Verweis auf jede Station davor und auf die Richtlinie', form: 'nur zum Teil aufbereitet' },
   },
@@ -109,26 +109,28 @@ export const VISION_BEISPIEL_LUECKEN: readonly VisionFeld[] = (Object.keys(VISIO
     return stand === 'teils' || stand === 'fehlt' ? [`${frage}:${key}`] : []
   }))
 
-/** Around the example's table: the law, the facts, and what became of the Stellungnahmen. */
+/** Around the example's table: the law's story, and what became of the Stellungnahmen. */
 export const VISION_BEISPIEL_DE = {
   land: 'Salzburg',
   heading: 'Ein Gesetz aus Salzburg, Station für Station',
+  /** The story, then why Salzburg: not because it lacks most. */
   einstieg: [
-    'Im März 2025 veröffentlicht das Land Salzburg einen Entwurf für ein Gesetz. Es geht darum, wie schnell Anlagen für erneuerbare Energie genehmigt werden. Wer will, kann schriftlich dazu Stellung nehmen. Sechs dieser Stellungnahmen sind veröffentlicht, im Juni steht das Gesetz im Landesgesetzblatt.',
-    'Was wurde aus den Stellungnahmen? Das Land hat es aufgeschrieben. Nur findet man vom Entwurf aus nicht dorthin.',
-    'Das Gesetz heißt „1. Salzburger Erneuerbaren Ausbaugesetz“. Es setzt EU-Richtlinien zu erneuerbarer Energie und Energieeffizienz um, darunter die Richtlinie (EU) 2023/2413.',
+    'Im März 2025 veröffentlicht das Land Salzburg einen Gesetzesentwurf. Es geht darum, wie schnell Anlagen für erneuerbare Energie genehmigt werden. Sechs Stellungnahmen dazu sind veröffentlicht, im Juni steht das Gesetz im Landesgesetzblatt. Was wurde aus den Stellungnahmen? Das Land hat es aufgeschrieben. Nur findet man vom Entwurf aus nicht dorthin.',
+    'Dabei macht Salzburg vieles gut: Es zeigt alle Entwürfe seit 2004, veröffentlicht die Stellungnahmen, soweit es darf, und beschreibt in der Regierungsvorlage, was die Begutachtung ergab.',
   ],
   tabelle: 'In welcher Form?',
-  erklaerung: 'Aufbereitet heißt: Die Angaben sind immer gleich aufgebaut, und Programme rufen sie über eine Schnittstelle direkt ab. Aus einem PDF oder einer Website muss man sie erst herauslesen. Jedes Zeichen lässt sich öffnen und zeigt heute, das Ziel und wer es ändern kann.',
-  fakten: 'Begutachtung ab 25.03.2025, das Ende zeigt das Land nicht mehr. Sechs veröffentlichte Stellungnahmen. Regierungsvorlage Nr. 444, vom Landtag am 04.06.2025 einstimmig beschlossen, LGBl. Nr. 53/2025 vom 16.06.2025.',
+  erklaerung: 'In der Übersicht oben zählte, ob es eine Antwort gibt. Hier zählt auch die Form. Aufbereitet heißt: immer gleich aufgebaut und über eine Schnittstelle abrufbar. Aus einem PDF oder einer Website muss man die Angaben erst herauslesen. Jedes Zeichen lässt sich öffnen und zeigt heute, das Ziel und wer es ändern kann.',
+  /** What the law is called and what it carries out: under the table, whose head has its dates and numbers. */
+  name: 'Das Gesetz heißt „1. Salzburger Erneuerbaren Ausbaugesetz“. Es setzt EU-Richtlinien zu erneuerbarer Energie und Energieeffizienz um, darunter die Richtlinie (EU) 2023/2413.',
   notiz: {
-    heute: 'Voll ist heute nur, was bei der EU und im RIS liegt, dem Rechtsinformationssystem des Bundes. Dazwischen steht fast alles in PDFs oder auf den Websites von Land und Landtag.',
+    heute: 'Aufbereitet ist heute nur, was bei der EU und im RIS liegt. Dazwischen steht fast alles in PDFs oder auf den Websites von Land und Landtag.',
     ziel: 'Im Ziel beantwortet jede Station alle sieben Fragen als Daten und sagt auch ausdrücklich, wenn es etwas nicht gibt. Vom Entwurf bis zum Gesetz nennen alle dieselbe Nummer des Verfahrens. Für ihre Daten bleibt jede Stelle selbst zuständig.',
   },
   /** What became of the Stellungnahmen: the Vorlage's own words, shortened; organisations only, as the Vorlage names them. */
   antwort: {
-    heading: 'Was wurde aus den Stellungnahmen?',
-    text: 'Die Antwort steht in der Regierungsvorlage, auf den Seiten 10 und 11. Das Land geht dort auf vier der sechs ein und begründet, warum es bei seinem Text bleibt. Aus jeder ein Beispiel:',
+    /** The fold's line: the question the story asks. */
+    heading: 'Was wurde aus den Stellungnahmen? Vier Beispiele',
+    text: 'Die Antwort steht in der Regierungsvorlage, auf den Seiten 10 und 11. Das Land geht dort auf vier der sechs Stellungnahmen ein und begründet, warum es bei seinem Text bleibt. Aus jeder ein Beispiel:',
     zeilen: [
       { wer: 'Städtebund Salzburg', was: '„künstliche Wasserflächen“ definieren', dann: ['nicht möglich', ': Der Begriff ist EU-Recht, ihn legt der Gerichtshof der EU aus.'] },
       { wer: 'Landesumweltanwaltschaft', was: 'Auch die Öffentlichkeit soll eine Mediation beantragen können.', dann: ['nicht übernommen', ': Die Richtlinie lässt offen, wer sie beantragt.'] },
@@ -141,11 +143,4 @@ export const VISION_BEISPIEL_DE = {
       after: ': Sie listet auf, welche Anregungen aufgenommen wurden und welche nicht, und nennt die Adresse der Stellungnahmen.',
     },
   },
-  lueckenHeading: 'Wo der Weg dieses Gesetzes Lücken hat',
-  luecken: [
-    { lead: 'Vom Entwurf zur Vorlage', text: 'Einen Verweis gibt es bei diesem Gesetz nicht. Finden kann man die Vorlage über den Titel. Sicher bestätigt ist sie erst nach der Kundmachung, über das RIS.' },
-    { lead: 'Der beschlossene Text', text: 'Der Bericht des Ausschusses nennt nur seine Änderung, einen neuen Paragraphen. Den ganzen Text zeigt erst das Landesgesetzblatt, zwölf Tage nach dem Beschluss.' },
-    { lead: 'Die Lizenz', text: 'In Salzburg nennt eine erst das RIS. Bei Entwurf und Vorlage steht nicht, ob man sie weiterverwenden darf. Ein Landesgesetz erlaubt es grundsätzlich.' },
-  ],
-  gut: 'Salzburg ist dabei kein schlechtes Beispiel: Es zeigt alle Entwürfe seit 2004, veröffentlicht die Stellungnahmen, soweit es darf, und beschreibt in der Regierungsvorlage, was die Begutachtung ergab.',
 } as const

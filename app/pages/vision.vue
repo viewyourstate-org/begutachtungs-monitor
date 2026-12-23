@@ -17,8 +17,9 @@
  * other half is the overview here (`docs/decisions/ui.md`). Old addresses
  * that opened a Land there open it here (`visionAddress.ts`).
  *
- * WHAT HOLDS FOR ALL TEN COMES FIRST, the example last, so a second Land can
- * take the example's place without moving anything. The words stand in
+ * WHAT HOLDS FOR ALL TEN AND THE EXAMPLE STAY APART: the example has its
+ * section and the second half of „Wer was ändern kann", so a second Land can
+ * take its place without moving anything. The words stand in
  * `app/utils/vision*.ts`, the evidence for every claim in
  * `docs/research/vision-bestandsaufnahme.md`.
  */
@@ -37,15 +38,13 @@ import {
   VISION_DE,
   VISION_EBENEN_DE,
   VISION_FRAGEN_DE,
-  VISION_NUTZEN_DE,
   VISION_QUELLEN,
-  VISION_RIS_DE,
   VISION_SCHLUSS_DE,
-  VISION_SCHWER_DE,
   VISION_UEBERBLICK_DE,
   VISION_WARUM_DE,
   VISION_WEGE_DE,
 } from '~/utils/visionTexte'
+import { VISION_BEGONNEN_DE, VISION_EINWAENDE_DE, VISION_NUTZEN_DE, VISION_WER_WAS_DE } from '~/utils/visionZiel'
 
 const TITLE = PAGE_NAME_DE[VISION_PATH]
 usePageSeo({ title: TITLE, description: VISION_DE.description })
@@ -127,27 +126,30 @@ const TUEREN = [
     </ProseSection>
 
     <ProseSection id="nutzen" :heading="VISION_NUTZEN_DE.heading">
+      <p>{{ VISION_NUTZEN_DE.lead }}</p>
       <VisionNutzen />
-    </ProseSection>
-
-    <ProseSection id="ris" :heading="VISION_RIS_DE.heading">
-      <VisionRis />
-    </ProseSection>
-
-    <ProseSection id="schwer" :heading="VISION_SCHWER_DE.heading">
-      <p>{{ VISION_SCHWER_DE.lead }}</p>
-      <VisionSchwer />
     </ProseSection>
 
     <ProseSection id="beispiel" :heading="VISION_BEISPIEL_DE.heading">
       <VisionBeispiel />
     </ProseSection>
 
-    <ProseSection id="aendern" :heading="VISION_AENDERN_DE.heading">
-      <p>{{ VISION_AENDERN_DE.lead }}</p>
+    <ProseSection id="aendern" :heading="VISION_WER_WAS_DE.heading">
+      <p>{{ VISION_WER_WAS_DE.ris }}</p>
+      <VisionAufgaben />
+      <h3 class="mt-10 text-lg font-semibold text-ink">{{ VISION_AENDERN_DE.heading }}</h3>
+      <p class="mt-2 leading-relaxed text-ink-secondary">{{ VISION_AENDERN_DE.lead }}</p>
       <VisionStrecken />
-      <VisionAustausch />
-      <VisionOrte />
+    </ProseSection>
+
+    <ProseSection id="einwaende" :heading="VISION_EINWAENDE_DE.heading">
+      <p>{{ VISION_EINWAENDE_DE.lead }}</p>
+      <VisionEinwaende />
+    </ProseSection>
+
+    <ProseSection id="begonnen" :heading="VISION_BEGONNEN_DE.heading">
+      <p>{{ VISION_BEGONNEN_DE.lead }}</p>
+      <VisionBegonnen />
     </ProseSection>
 
     <!-- What a reader can do today, before the sources: two doors, as the homepage's tiles. -->

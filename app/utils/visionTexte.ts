@@ -1,13 +1,14 @@
 /**
  * The words of `/vision` that hold for all ten who make laws, the Bund and
- * the nine Länder (23.12.2026). What belongs to one Land stands in
- * `visionBeispiel.ts` and `visionAenderungen.ts`, the inventory in
- * `visionBestand.ts`.
+ * the nine Länder, up to the overview of all ten, and the closing lines
+ * (23.12.2026). The second half's words stand in `visionZiel.ts`, what
+ * belongs to one Land in `visionBeispiel.ts` and `visionAenderungen.ts`, the
+ * inventory in `visionBestand.ts`.
  *
  * A GOAL IN THE MONITOR'S OWN VOICE, on this page alone
  * (`docs/decisions/framing.md`, „One page states a goal"): a vision by its
- * name, and „Woran man anknüpfen kann" says that nobody has agreed to it. No
- * date, no steps, no Land named as the bad example.
+ * name, and „Der Weg dorthin hat schon begonnen" says that nobody has agreed to
+ * it. No date, no steps, no Land named as the bad example.
  *
  * WORDS: a point on a law's way is a „Station", never a „Schritt", which
  * would read as a plan's step; „Datenstruktur", never „Form" or „Schema";
@@ -29,7 +30,7 @@ import { VISION_STELLEN, visionLuecken } from './visionBestand'
 /** A text with one link in it, cut around the link; an address outside the site opens a window of its own. */
 export interface VisionLinkText { before: string; link: { label: string; href: string }; after: string }
 
-const { laws, accounts } = BEDINGUNGEN
+const { accounts } = BEDINGUNGEN
 /** „keine im Ganzen, 12 bei einzelnen Bestimmungen", 105 „sagt dazu nichts": three classes of the hand reading; the one between them only mentions the Begutachtung. */
 const [IM_GANZEN, EINZELNE, , NICHTS_DAZU] = accounts.classes as [number, number, number, number]
 
@@ -42,7 +43,7 @@ export const VISION_DE = {
     // The proof after the problem: it works for the finished laws, and what
     // is left is mostly one institution's own decision. „Ein großer Teil":
     // the Bund's drafts and Vorlagen are in the RIS already.
-    `Bei den fertigen Gesetzen geht das schon: Bund und Länder stellen sie in dasselbe öffentliche Verzeichnis, das RIS. Jedes Land hat das selbst beschlossen. Jetzt fehlt noch ein großer Teil des Weges davor. Und vieles davon braucht keine Einigung aller zehn: Im Beispiel Salzburg kann die zuständige Institution ${visionZahlDe('selbst')} von ${visionZahlDe()} Änderungen allein beschließen.`,
+    `Bei den fertigen Gesetzen geht das schon: Bund und Länder stellen sie in dasselbe öffentliche Verzeichnis, das RIS. Jedes Land hat das selbst beschlossen. Jetzt fehlt noch ein großer Teil des Weges davor. Und vieles davon braucht keine Einigung aller zehn: Im Beispiel Salzburg genügt für ${visionZahlDe('selbst')} von ${visionZahlDe()} Änderungen die Entscheidung einer einzigen Institution.`,
   ],
   abschnitte: 'Abschnitte dieser Seite',
 } as const
@@ -116,8 +117,8 @@ export const VISION_WEGE_DE = {
 /* Warum es mühsam ist                                                 */
 /* ------------------------------------------------------------------ */
 
-/** Two groups the page speaks of twice: what is laborious for them here, and what they gain in `VISION_NUTZEN_DE`. */
-const WER_DE = { lebt: 'Wer mit Gesetzen lebt', macht: 'Wer Gesetze macht' } as const
+/** Two groups the page speaks of twice: what is laborious for them here, and what they gain in `VISION_NUTZEN_DE` (`visionZiel.ts`). */
+export const VISION_WER_DE = { lebt: 'Wer mit Gesetzen lebt', macht: 'Wer Gesetze macht' } as const
 
 /** One finding: a figure whose `text` reads on from it („6 von 10 Stellen verweisen …"), what stands behind it, and the goal. */
 export interface VisionFund {
@@ -137,7 +138,7 @@ export interface VisionFund {
  */
 const VISION_FUNDE: readonly { heading: string; funde: readonly VisionFund[] }[] = [
   {
-    heading: WER_DE.lebt,
+    heading: VISION_WER_DE.lebt,
     funde: [
       {
         heading: 'Zehn Orte, jeder anders gebaut',
@@ -169,7 +170,7 @@ const VISION_FUNDE: readonly { heading: string; funde: readonly VisionFund[] }[]
     ],
   },
   {
-    heading: WER_DE.macht,
+    heading: VISION_WER_DE.macht,
     funde: [
       {
         // At least five: some Länder take their drafts offline, and Tirol's older ones are closed to programs.
@@ -225,7 +226,7 @@ export const VISION_FRAGEN_DE = {
   beispiel: 'Beispiel',
   standard: 'Offener Standard',
   ziel: 'Ziel',
-  fuss: 'Die Beispiele gehören zum Salzburger Gesetz am Ende der Seite, mit zwei Ausnahmen: Der Paragraph ist erfunden, und die vier Stufen der Antwort sind ein Ziel.',
+  fuss: 'Die Beispiele gehören zum Salzburger Gesetz weiter unten, mit zwei Ausnahmen: Der Paragraph ist erfunden, und die vier Stufen der Antwort sind ein Ziel.',
 } as const
 
 export type VisionStandard = 'vorhanden' | 'zusage' | 'fehlt'
@@ -348,140 +349,16 @@ export const VISION_FORM_DE = {
   ansicht: 'Heute oder Ziel',
   form: { ja: 'aufbereitete Daten', teils: 'nicht aufbereitet', fehlt: 'fehlt' },
   legendeHeute: {
-    ja: 'aufbereitete Daten: einheitlich, über eine Schnittstelle',
+    ja: 'aufbereitete Daten',
     teils: 'nicht oder nur teils aufbereitet: PDF oder Website',
     fehlt: 'fehlt',
   },
   legendeZiel: {
-    ja: 'aufbereitete Daten: einheitlich, über eine Schnittstelle',
+    ja: 'aufbereitete Daten',
     entfaellt: 'Daten sagen: „gibt es hier nicht“',
   },
   betrifftNicht: 'betrifft die Station nicht',
   caption: 'Sieben Fragen an jede Station des Gesetzes',
-} as const
-
-/* ------------------------------------------------------------------ */
-/* Wem es nützt                                                        */
-/* ------------------------------------------------------------------ */
-
-export const VISION_NUTZEN_DE = {
-  heading: 'Wem eine gemeinsame Datenstruktur nützt',
-  gruppen: [
-    {
-      heading: WER_DE.lebt,
-      zeilen: [
-        { wer: 'Menschen und Vereine', text: 'Sie finden jede Begutachtung an einem Ort, ein kleiner Verein so leicht wie ein großer Verband, und sehen, was aus ihrer Stellungnahme wurde.', dazu: 'Im Bund soll die Frist im Regelfall mindestens sechs Wochen betragen. Mehr als die Hälfte der Entwürfe hatte höchstens vier. Jeder Tag, an dem man sucht, fehlt für die Stellungnahme.' },
-        { wer: 'Gemeinden', text: 'Sie erfahren früh, was ein Gesetz ihnen aufträgt.', dazu: 'Sie führen Gesetze von Bund und Land aus und erlassen dazu eigene Verordnungen.' },
-        { wer: 'Unternehmen', text: 'Sie sehen neue Regeln für alle neun Länder an einem Ort, bevor sie gelten, und können auf offenen Daten Produkte bauen.', dazu: 'Das RIS gibt seine Daten unter CC BY 4.0 frei. Darauf baut auch dieser Monitor.' },
-      ],
-    },
-    {
-      heading: WER_DE.macht,
-      zeilen: [
-        { wer: 'Landtage', text: 'Sie sehen, was die Landesregierung nach der Begutachtung am Entwurf geändert hat, und was die anderen Landtage zum selben Thema beschlossen haben.', dazu: 'In Salzburg zum Beispiel beschreibt die Regierungsvorlage, was die Begutachtung ergab. Zum Entwurf und zu den Stellungnahmen führt sie nur in einzelnen Fällen.' },
-        { wer: 'Nationalrat', text: 'Er kann prüfen, worum er selbst gebeten hat: dass jede Regierungsvorlage sagt, welchen Anregungen aus der Begutachtung sie folgt.' },
-        { wer: 'Ministerien und Landesregierungen', text: 'Sie sehen, was die anderen gerade vorbereiten, und lernen beim eigenen Entwurf vom Entwurf eines anderen Landes. Eine Stellungnahme zeigt auf den Paragraphen, den sie meint.', dazu: 'Der Bund und jedes Land schicken einander ihre Entwürfe schon heute, seit 1999 (Konsultationsmechanismus). Dass ein Land seine Entwürfe auch den anderen acht schickt, sieht er nicht vor.' },
-      ],
-    },
-    {
-      heading: 'Österreich als Ganzes',
-      zeilen: [
-        { wer: 'Weniger doppelte Arbeit', text: 'Einmal erfassen, überall verwenden: Ein Entwurf trägt seine Angaben selbst weiter, bis ins Gesetzblatt. Was von sich aus veröffentlicht ist, muss nicht auf jede Anfrage einzeln beantwortet werden. Wer Recht bereinigen will, sieht, was gilt und was worauf verweist.', dazu: 'Die Bereinigung von 2018 erfasste rund 5.000 Bundesvorschriften aus der Zeit vor 2000; rund 2.450 sollten außer Kraft treten. Wie viel eine gemeinsame Datenstruktur spart, dafür kennen wir keine Zahl.' },
-        { wer: 'Neun Länder lernen voneinander', text: 'Bauordnung, Kindergarten, Naturschutz: Neun Länder geben neun Antworten auf dieselbe Frage. In derselben Datenstruktur lassen sie sich vergleichen, und jedes Land kann vom anderen lernen, ohne etwas übernehmen zu müssen.' },
-        { wer: 'Österreich in Europa', text: 'Es sieht auf einen Blick, wie weit eine Richtlinie umgesetzt ist, und kann in Brüssel mitreden, solange ihr Inhalt noch offen ist.', dazu: 'Was eine Richtlinie vorgibt, kann kein Landtag mehr ändern.' },
-        { wer: 'Vertrauen', text: 'Was aus den Stellungnahmen wurde, wird sichtbar, auch wenn nichts übernommen wurde.', dazu: 'Medien und Forschung streiten dann über dieselben Fakten.' },
-      ],
-    },
-  ],
-} as const
-
-/* ------------------------------------------------------------------ */
-/* Was es schwer macht                                                 */
-/* ------------------------------------------------------------------ */
-
-export const VISION_SCHWER_DE = {
-  heading: 'Was es schwer macht',
-  lead: 'Die größte Sorge zuerst: mit einer gemeinsamen Datenstruktur Kontrolle abzugeben.',
-  kontrolle: {
-    heading: 'Selbst entscheiden, gemeinsam veröffentlichen',
-    text: 'Jede Stelle entscheidet weiter selbst, was sie beschließt. Gemeinsam wäre, wie sie es veröffentlicht, und in wenigen Punkten auch, dass sie es veröffentlicht: das Ende der Frist, den beschlossenen Text, die Lizenz und was aus den Stellungnahmen wurde. Erst das lässt zehn Gesetzgeber voneinander wissen, ohne dass einer über die anderen bestimmt.',
-    karten: [
-      {
-        heading: 'Überblick schützt die Zuständigkeit',
-        absaetze: [
-          'Zum Salzburger Gesetz am Ende dieser Seite berichtete ein Abgeordneter im Ausschuss, es habe einige Zeit gedauert, bis der Bund tätig geworden sei, und das sei die Voraussetzung für die Länder gewesen. Daher sei „nicht nur Salzburg, sondern der Großteil der Bundesländer säumig geworden“.',
-          'Setzt ein Land eine Vorgabe der EU nicht rechtzeitig um und stellt das der Gerichtshof der EU fest, geht die Zuständigkeit dafür auf den Bund über, bis das Land selbst handelt (Art. 23d Abs. 5 B-VG).',
-        ],
-        schluss: 'Wer sieht, wo alle zehn stehen, sieht früher, wo noch etwas fehlt.',
-      },
-      {
-        heading: 'Wer selbst veröffentlicht, erzählt selbst',
-        absaetze: [
-          'Heute setzen andere den Weg eines Gesetzes aus Websites zusammen: Medien, Forschung, Werkzeuge wie dieser Monitor. Wo sie nichts finden, bleibt eine Lücke.',
-          `Bei ${laws.unknown} von ${laws.total} Bundesgesetzen lässt sich aus den Quellen nicht feststellen, ob es eine Begutachtung gab.`,
-        ],
-        schluss: 'Mit eigenen Daten zeigt jede Stelle ihren Weg selbst, auch was sie gut macht.',
-      },
-      {
-        heading: 'Gemeinsame Datenstruktur, eigene Gesetze',
-        absaetze: [
-          'Jedes Land macht seine Gesetze selbst kund, im eigenen Landesgesetzblatt (Art. 97 B-VG). Und doch stehen alle zehn Gesetzblätter im RIS, in derselben Datenstruktur.',
-          'In der EU führen Staaten freiwillig dieselben festen Adressen für Gesetze ein (ELI), Österreich auch. Jeder behält sein eigenes Recht.',
-        ],
-        schluss: 'Wer dort mitmacht, hat keine Zuständigkeit abgegeben.',
-      },
-    ],
-    danach: 'Daten entscheiden nichts. Sie zeigen, was geschieht. Was daraus folgt, entscheiden weiter die, die zuständig sind.',
-  },
-  huerden: {
-    heading: 'Sechs weitere Hürden',
-    ansatz: 'Ansatz',
-    liste: [
-      { heading: 'Keiner kann es allein anordnen', text: 'Bund und Länder entscheiden je selbst, wie sie ihre Entwürfe veröffentlichen.', ansatz: 'Vieles kann eine Institution selbst beschließen, wie das Beispiel am Ende zeigt. Nur weniges braucht eine Einigung aller zehn. Dass sie gelingen kann, zeigt das RIS.' },
-      { heading: 'Die Umstellung kostet', text: 'Abläufe, Programme und Schulung, an zehn Stellen. Wer umstellt, zahlt, und andere sparen mit.', ansatz: 'Ein gemeinsamer Bau, den nicht jede Stelle allein trägt, wie das RIS. Für den Text reicht die Form, in der dort heute schon die Gesetzblätter stehen, geprüft an einem Gesetz aus Salzburg.' },
-      { heading: 'Für das Mitreden fehlt ein gemeinsamer Standard', text: 'Frist, Adresse und Stellungnahmen zeigt jede Stelle anders.', ansatz: 'Österreich legt fest, welche Angaben Pflicht sind, auf der Grundlage des europäischen Standards für Verfahren (ELI‑DL). Welche Arten von Fristen und Stellungnahmen es gibt, überlässt er jedem Staat.' },
-      { heading: 'Stellungnahmen gehören denen, die sie schreiben', text: 'Namen von Privatpersonen und das Urheberrecht setzen Grenzen.', ansatz: 'Privatpersonen zählen statt nennen, außer sie willigen ein. Beim Einreichen fragen, ob die Stellungnahme weiterverwendet werden darf.' },
-      { heading: 'Sichtbarkeit kann ausweichen lassen', text: 'Wird jede Änderung nachvollziehbar, könnten Verhandlungen auf Wege ausweichen, die keine Spuren hinterlassen.', ansatz: 'Verhindern kann das keine Datenstruktur. Sie zeigt aber, welchen Weg ein Gesetz genommen hat, auch den über Abgeordnete.' },
-      { heading: 'Wer Daten auswerten kann, ist zuerst im Vorteil', text: 'Wer Fachleute für Daten hat, nützt sie früher als ein kleiner Verein.', ansatz: 'Offene Lizenz und offene Werkzeuge, damit der Vorsprung allen gehört.' },
-    ],
-  },
-  anknuepfen: {
-    heading: 'Woran man anknüpfen kann',
-    text: 'Eine gemeinsame Datenstruktur für den Weg eines Gesetzes hat noch niemand zugesagt. Aber es gibt Beschlüsse, die in dieselbe Richtung gehen.',
-    liste: [
-      { jahr: '1999', name: 'Konsultationsmechanismus', text: 'Der Bund schickt seine Entwürfe den Ländern, jedes Land schickt seine dem Bund, beide auch den Verbänden der Gemeinden, mit mindestens vier Wochen Frist.', gilt: 'gilt für Bund, Länder und Gemeinden' },
-      { jahr: '2001', name: 'E-Recht', text: 'Die Bundesregierung beschließt einen durchgehend elektronischen Weg vom Entwurf bis zur Kundmachung.', gilt: 'gilt für den Bund' },
-      { jahr: '2012', name: 'Rat der EU', text: 'Er regt an, dass Staaten feste Adressen für ihre Gesetze einführen (ELI). Österreich verwendet sie im RIS.', gilt: 'EU, freiwillig' },
-      { jahr: '2013', name: 'WFA-Grundsatz-Verordnung', text: 'Die Frist einer Begutachtung soll im Regelfall mindestens sechs Wochen betragen.', gilt: 'gilt für den Bund' },
-      { jahr: '2017', name: 'Entschließung 200/E, einstimmig', text: 'Jede Regierungsvorlage soll sagen, welchen Anregungen aus der Begutachtung sie folgt.', gilt: 'Bitte des Nationalrats an die Bundesregierung' },
-      { jahr: '2025', name: 'Regierungsprogramm', text: 'Der Bund will das RIS weiter ausbauen, „als zentrale Plattform für Veröffentlichungen von Bund, Ländern und Gemeinden“. Entwürfe nennt es dabei nicht.', gilt: 'Vorhaben der Bundesregierung bis 2029' },
-      { jahr: '2025', name: 'Informationsfreiheit', text: 'Informationen von allgemeinem Interesse sind von sich aus zu veröffentlichen, über ein gemeinsames Verzeichnis (data.gv.at) und mit Angabe der Lizenz. Gesetzesentwürfe nennt das Gesetz nicht eigens.', gilt: 'gilt für die Verwaltung von Bund, Ländern und Gemeinden ab 5.000 Einwohnern, nicht für die Landtage' },
-    ],
-  },
-} as const
-
-/* ------------------------------------------------------------------ */
-/* Das RIS                                                             */
-/* ------------------------------------------------------------------ */
-
-export const VISION_RIS_DE = {
-  heading: 'Das RIS: Mit fertigen Gesetzen geht es schon',
-  /** Over the figure: what works, and that no Land had to. */
-  fertig: [
-    'Ist ein Gesetz fertig, steht es im RIS, dem Rechtsinformationssystem des Bundes. Das gilt für die Gesetze des Bundes und aller neun Länder. Alle haben dort dieselbe Datenstruktur, eine feste Adresse und eine offene Lizenz, und Programme können sie über eine Schnittstelle abrufen.',
-    'Kein Land musste da mitmachen. Die Bundesverfassung erlaubt es nur, und jedes der neun hat es selbst beschlossen, in einem eigenen Gesetz.',
-  ],
-  /** Under it: what is missing, the goal, and what the Bund could take over. */
-  davor: 'Entwürfe und Regierungsvorlagen findet man im RIS bisher nur vom Bund, und das schon seit 2004. Bei den Ländern muss man sie auf den Seiten jedes einzelnen Landes suchen, und überall sind sie anders aufgebaut.',
-  ziel: { name: 'Ziel', text: 'Auch die Länder veröffentlichen ihre Entwürfe und Regierungsvorlagen im RIS. Dann findet man ein Gesetz dort schon, solange man noch mitreden kann, und nicht erst, wenn es fertig ist.' },
-  bund: 'Auch der Bund kann sich etwas abschauen: Das Salzburger Landesgesetzblatt verlinkt die Regierungsvorlage und den Ausschussbericht. Das Bundesgesetzblatt nennt nur ihre Nummern.',
-  bild: {
-    caption: 'Wer was ins RIS stellt',
-    bund: 'Bund',
-    laender: 'neun Länder',
-    fertig: { name: 'Fertige Gesetze', wer: 'alle zehn' },
-    davor: { name: 'Entwürfe und Vorlagen', wer: 'nur der Bund' },
-  },
 } as const
 
 /* ------------------------------------------------------------------ */
@@ -495,7 +372,7 @@ export const VISION_SCHLUSS_DE = {
     bund: 'Begutachtungen des Bundes',
     laender: 'Begutachtungen der Länder',
   },
-  fragen: { before: 'Fragen zu dieser Seite beantwortet der Monitor gern, die Adresse steht unter ', link: { label: 'Kontakt', href: '/ueber#contact' }, after: '.' } satisfies VisionLinkText,
+  fragen: { before: 'Wer in einem Ministerium, einem Land oder einem Landtag arbeitet und Fragen zu dieser Seite hat: Der Monitor beantwortet sie gern, die Adresse steht unter ', link: { label: 'Kontakt', href: '/ueber#contact' }, after: '.' } satisfies VisionLinkText,
   quellen: 'Quellen',
 } as const
 
@@ -536,9 +413,7 @@ export const VISION_QUELLEN: readonly VisionQuelle[] = [
     ', gelesen am 23.12.2026. Wer im Amt wofür zuständig ist, steht in der Geschäftseinteilung des Amtes der Landesregierung, die Regeln des Landtags im Landtags-Geschäftsordnungsgesetz, die Weiterverwendung im Gesetz über Dokumentenweiterverwendung, Datenschutz, Landesstatistik und Geodateninfrastruktur (DDSG-Gesetz).',
   ],
   [
-    'Die Rechtsgrundlagen stehen im RIS: Art. 22a, 23d und 97 B‑VG, Art. 15 Abs. 7 B‑VG (Gesetzblätter der Länder im RIS, bis 31.01.2019 Art. 101a), die Gesetze der neun Länder über ihr Landesgesetzblatt, das Informationsfreiheitsgesetz (§§ 4 und 5), das Bundesgesetzblattgesetz (§§ 6 und 13), die Vereinbarung über einen Konsultationsmechanismus (BGBl. I Nr. 35/1999) und das Zweite Bundesrechtsbereinigungsgesetz; dessen Zahlen stammen aus der ',
-    { label: 'Regierungsvorlage 192 d.B.', href: 'https://www.parlament.gv.at/PAKT/VHG/XXVI/I/I_00192/' },
-    ' E-Recht beschreibt das ',
+    'Die Rechtsgrundlagen stehen im RIS: Art. 22a, 23d und 97 B‑VG, Art. 15 Abs. 7 B‑VG (Gesetzblätter der Länder im RIS, bis 31.01.2019 Art. 101a), die Gesetze der neun Länder über ihr Landesgesetzblatt, das Informationsfreiheitsgesetz (§§ 4 und 5), das Bundesgesetzblattgesetz (§§ 6 und 13), und die Vereinbarung über einen Konsultationsmechanismus (BGBl. I Nr. 35/1999). E-Recht beschreibt das ',
     { label: 'Bundeskanzleramt', href: 'https://www.bundeskanzleramt.gv.at/agenda/verfassung/legistik/e-recht-legistische-richtlinien.html' },
     ', den Ausbau des RIS das Regierungsprogramm 2025 bis 2029 (S. 136), ELI beschreiben die Schlussfolgerungen des Rates im Amtsblatt C 325 vom 26.10.2012.',
   ],
@@ -552,8 +427,8 @@ export const VISION_ABSCHNITTE = [
   { id: 'fragen', kurz: 'Sieben Fragen' },
   { id: 'uebersicht', kurz: 'Bund und Länder' },
   { id: 'nutzen', kurz: 'Wem es nützt' },
-  { id: 'ris', kurz: 'Das RIS' },
-  { id: 'schwer', kurz: 'Was es schwer macht' },
   { id: 'beispiel', kurz: 'Beispiel Salzburg' },
   { id: 'aendern', kurz: 'Wer was ändern kann' },
+  { id: 'einwaende', kurz: 'Fragen und Einwände' },
+  { id: 'begonnen', kurz: 'Was schon beschlossen ist' },
 ] as const

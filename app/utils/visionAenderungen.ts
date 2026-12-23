@@ -41,9 +41,14 @@ export const VISION_BRAUCHT_DE: Readonly<Record<VisionBraucht, string>> = {
 export type VisionWerMit = 'selbst' | 'zwei' | 'alle'
 export const VISION_WER_MIT: Readonly<Record<VisionBraucht, VisionWerMit>> = { anweisung: 'selbst', entscheidung: 'selbst', abmachung: 'zwei', einigung: 'alle' }
 
+/** The formats of the goal, by the name they have on the page; „RIS‑Format" is the XML the Gesetzblätter stand in there. */
+export type VisionStandardName = 'RIS‑Format' | 'ELI' | 'ELI‑DL' | 'Akoma Ntoso' | 'DCAT‑AP'
+
 export interface VisionAenderung {
   nr: number
   titel: string
+  /** What the figure names beside the bar; `format` says it in full. */
+  standards: readonly VisionStandardName[]
   heute: string
   /** Where the answer stands in the goal. */
   ort: string
@@ -62,9 +67,8 @@ export interface VisionAenderung {
 
 export interface VisionInstitution {
   name: string
-  wer: string
-  bekommt?: readonly string[]
-  gibt?: readonly string[]
+  /** Who that is in the example's Land, and what holds for all its changes; what the institution does at all stands in `VISION_AUFGABEN`. */
+  wer?: string
   aenderungen: readonly VisionAenderung[]
 }
 
@@ -77,13 +81,12 @@ export const VISION_NICHT_HIER: readonly VisionFeld[] = ['mitreden:eu']
 export const VISION_INSTITUTIONEN: readonly VisionInstitution[] = [
   {
     name: 'Landesregierung',
-    wer: 'im Amt: vor allem das Referat Legislativ- und Verfassungsdienst',
-    bekommt: ['Richtlinien der EU und Bundesgesetze, die umzusetzen sind', 'später die Stellungnahmen und den Beschluss des Landtags'],
-    gibt: ['Entwurf und Vorlage an den Landtag, das Bundeskanzleramt, den Gemeindebund und den Städtebund', 'das Gesetz ans RIS', 'die Meldung an die EU'],
+    wer: 'Im Amt ist das vor allem das Referat Legislativ- und Verfassungsdienst.',
     aenderungen: [
       {
         nr: 1,
         titel: 'Entwurf, Frist und Vorlage im RIS',
+        standards: ['RIS‑Format'],
         heute: 'Der Entwurf steht als PDF auf der Website des Landes, die Vorlage im Register des Landtags. Ist die Frist vorbei, fehlt ihr Ende. Eine Lizenz fehlt bei beiden.',
         ort: 'RIS',
         neu: 'alles an einem Ort, der Text in Paragraphen, Beginn und Ende der Frist als Daten, mit der Lizenz des RIS',
@@ -99,6 +102,7 @@ export const VISION_INSTITUTIONEN: readonly VisionInstitution[] = [
       {
         nr: 2,
         titel: 'Verweis und Liste in der Vorlage',
+        standards: ['ELI', 'ELI‑DL'],
         heute: 'Die Vorlage sagt, was die Begutachtung ergab, aber selten, wo Entwurf und Stellungnahmen stehen.',
         ort: 'Regierungsvorlage',
         neu: 'sie verweist auf den Entwurf und seine Stellungnahmen, und eine Liste sagt, was aus jeder Anregung wurde',
@@ -114,6 +118,7 @@ export const VISION_INSTITUTIONEN: readonly VisionInstitution[] = [
       {
         nr: 3,
         titel: 'Richtlinie im Gesetzblatt',
+        standards: ['ELI'],
         heute: 'Sie steht im Text des Gesetzes. Das Feld dafür im RIS ist leer.',
         ort: 'RIS',
         neu: 'auch das Feld ist ausgefüllt, mit der festen Adresse der Richtlinie',
@@ -129,6 +134,7 @@ export const VISION_INSTITUTIONEN: readonly VisionInstitution[] = [
       {
         nr: 4,
         titel: 'Meldung an die EU',
+        standards: ['ELI'],
         heute: 'Bei diesem Gesetz steht nur die Nummer, ohne Link.',
         ort: 'Meldung',
         neu: 'ein Link mit der festen Adresse aus dem RIS',
@@ -145,13 +151,12 @@ export const VISION_INSTITUTIONEN: readonly VisionInstitution[] = [
   },
   {
     name: 'Landtag',
-    wer: 'führt sein eigenes Register; neue Angaben darin brauchen auch eine Änderung am Programm und eine Schnittstelle',
-    bekommt: ['den Entwurf, sobald die Begutachtung beginnt (jede Partei)', 'die Vorlage', 'Anträge von Abgeordneten'],
-    gibt: ['den Beschluss, zur Kundmachung im Landesgesetzblatt'],
+    wer: 'Neue Angaben im Register brauchen auch eine Änderung am Programm und eine Schnittstelle.',
     aenderungen: [
       {
         nr: 5,
         titel: 'Einlangen der Vorlage',
+        standards: ['ELI‑DL'],
         heute: 'Der Tag, an dem die Vorlage einlangt, fehlt im Register.',
         ort: 'Register',
         neu: 'der Tag, die Nummer des Verfahrens und die feste Adresse der Vorlage im RIS',
@@ -167,6 +172,7 @@ export const VISION_INSTITUTIONEN: readonly VisionInstitution[] = [
       {
         nr: 6,
         titel: 'Abstimmung',
+        standards: ['ELI‑DL'],
         heute: 'Sie steht nur im Text des Ausschussberichts.',
         ort: 'Register',
         neu: 'Tag, Gremium und Ergebnis als eigene Angaben',
@@ -181,12 +187,13 @@ export const VISION_INSTITUTIONEN: readonly VisionInstitution[] = [
       {
         nr: 7,
         titel: 'Beschlossener Text',
+        standards: ['RIS‑Format'],
         heute: 'Er steht erst im Landesgesetzblatt, bei diesem Gesetz zwölf Tage nach dem Beschluss.',
         ort: 'Register',
         neu: 'ein eigenes Dokument, bevor er kundgemacht wird, mit Verweis auf die Vorlage',
         schon: 'Kärnten, Niederösterreich, Steiermark und Vorarlberg zeigen ihn als eigenes Dokument',
-        braucht: 'entscheidung',
-        dazu: 'und eine Abmachung mit dem Amt, das ihn kundmacht',
+        braucht: 'abmachung',
+        dazu: 'mit dem Amt, das ihn kundmacht. Die Entscheidung trifft der Landtag.',
         wo: 'der Eintrag im Register des Landtags',
         format: 'der Text in Paragraphen, im selben Format wie danach im RIS (XML), dazu die feste Adresse der Vorlage oder des Antrags',
         ablauf: 'sobald der ganze Text zusammengestellt ist. Am Tag des Beschlusses gab es ihn bei diesem Gesetz noch nicht: Beschlossen wurde die Vorlage mit einer Änderung.',
@@ -196,6 +203,7 @@ export const VISION_INSTITUTIONEN: readonly VisionInstitution[] = [
       {
         nr: 8,
         titel: 'Mitreden im Landtag',
+        standards: ['ELI‑DL'],
         heute: 'Beim Eintrag steht nicht, ob man sich noch äußern kann.',
         ort: 'Register',
         neu: 'eine Angabe dazu, auch wenn die Antwort Nein ist',
@@ -210,6 +218,7 @@ export const VISION_INSTITUTIONEN: readonly VisionInstitution[] = [
       {
         nr: 9,
         titel: 'Lizenz und Eintrag im Verzeichnis',
+        standards: ['DCAT‑AP'],
         heute: 'Das Register nennt keine Lizenz und steht nicht auf data.gv.at.',
         ort: 'Register und data.gv.at',
         neu: 'eine Lizenz für Bericht, Beschluss und Protokoll, und ein Eintrag, der sagt, wo man sie abruft',
@@ -225,13 +234,11 @@ export const VISION_INSTITUTIONEN: readonly VisionInstitution[] = [
   },
   {
     name: 'Bundeskanzleramt',
-    wer: 'betreibt das RIS',
-    bekommt: ['die Entwürfe und Vorlagen aller neun Länder, seit 1999, nur um die Kosten zu prüfen, nicht für das RIS', 'für das RIS alle Gesetzblätter'],
-    gibt: ['das RIS, offen für alle'],
     aenderungen: [
       {
         nr: 10,
         titel: 'Platz für Entwürfe und Vorlagen der Länder',
+        standards: ['Akoma Ntoso', 'ELI‑DL'],
         heute: 'Das RIS nimmt von den Ländern Gesetzblätter und geltendes Recht an, keine Entwürfe und keine Vorlagen.',
         ort: 'RIS',
         neu: 'es nimmt beides an, mit denselben Angaben wie beim Bund',
@@ -247,6 +254,7 @@ export const VISION_INSTITUTIONEN: readonly VisionInstitution[] = [
       {
         nr: 11,
         titel: 'Verweis im Gesetzblatt',
+        standards: ['ELI'],
         heute: 'Es gibt Felder für Vorlage und Ausschussbericht, keines für den Entwurf.',
         ort: 'RIS',
         neu: 'auch Felder für den Entwurf und die Nummer des Verfahrens, und für jede Station davor die feste Adresse, ebenso für die Richtlinie',
@@ -263,11 +271,11 @@ export const VISION_INSTITUTIONEN: readonly VisionInstitution[] = [
   },
   {
     name: 'Bund und Länder gemeinsam',
-    wer: 'Einen Ort für solche Einigungen gibt es bei data.gv.at schon: In der Cooperation OGD Österreich vereinbaren Bund, Länder, Städte und Gemeinden, wie Einträge beschrieben werden.',
     aenderungen: [
       {
         nr: 12,
         titel: 'Feste Adressen und eine Nummer',
+        standards: ['ELI', 'ELI‑DL'],
         heute: 'Eine gemeinsame Regel gibt es nur für Gesetze, keine für die Stationen davor.',
         ort: 'RIS, Register der Landtage und Stellungnahmen',
         neu: 'jedes Dokument hat eine feste Adresse, verweist auf die Station davor und nennt die Nummer des Verfahrens',
@@ -283,6 +291,7 @@ export const VISION_INSTITUTIONEN: readonly VisionInstitution[] = [
       {
         nr: 13,
         titel: 'Angaben zum Mitreden',
+        standards: ['ELI‑DL'],
         heute: 'Frist, Adresse und Stellungnahmen zeigt jede Stelle anders.',
         ort: 'Bei allen zehn',
         neu: 'dieselben Angaben zu Frist, Stellungnahme und Antwort, abrufbar über eine Schnittstelle',
@@ -303,15 +312,10 @@ export const VISION_INSTITUTIONEN: readonly VisionInstitution[] = [
   },
 ]
 
-/** Where what stands in the goal, and in which format. */
-export const VISION_ORTE: readonly { ort: string; was: string; teile: readonly string[]; formate: readonly string[]; worte: string }[] = [
-  { ort: 'RIS', was: 'die Texte, dazu die Frist', teile: ['Entwurf', 'Frist', 'Regierungsvorlage', 'Gesetz'], formate: ['XML', 'Akoma Ntoso', 'ELI‑DL'], worte: 'In Paragraphen gegliedert (XML), wie heute das Gesetzblatt. Das RIS gibt die Texte auch im internationalen Standard aus (Akoma Ntoso) und die Angaben dazu im europäischen für Verfahren (ELI‑DL).' },
-  { ort: 'Register des Landtags', was: 'was im Landtag geschieht', teile: ['Einlangen', 'Anträge', 'Ausschussbericht', 'Abstimmung', 'beschlossener Text', 'Protokoll'], formate: ['ELI‑DL'], worte: 'Der europäische Standard für Verfahren.' },
-  { ort: 'Landesregierung', was: 'die Stellungnahmen', teile: ['jede Stellungnahme', 'Verweis auf ihren Entwurf im RIS'], formate: ['ELI‑DL'], worte: 'Bei allen zehn dieselben Angaben, auf der Grundlage von ELI‑DL. Welche Pflicht sind, legen Bund und Länder gemeinsam fest (Nr. 13).' },
-  { ort: 'data.gv.at', was: 'das Verzeichnis', teile: ['wo man das alles abruft', 'mit welcher Lizenz'], formate: ['DCAT‑AP'], worte: 'Der europäische Standard für Datenkataloge.' },
-]
-
 export const VISION_AENDERUNGEN: readonly VisionAenderung[] = VISION_INSTITUTIONEN.flatMap((i) => i.aenderungen)
+
+/** The anchor of an institution's lane in the figure, by its place in `VISION_INSTITUTIONEN`: `VisionAufgaben` leads there. */
+export const visionLaneId = (i: number): string => `aendern-${['land', 'landtag', 'ris', 'alle'][i]}`
 
 /** The anchor of a change's line; `visionAenderungTo` opens it too. */
 export const visionAenderungId = (nr: number): string => `aenderung-${nr}`
@@ -362,30 +366,35 @@ export function visionTeile(text: string): { text: string; nr?: number }[] {
   return out.filter((t) => t.text)
 }
 
-const ZAHL_DE = ['null', 'eine', 'zwei', 'drei', 'vier', 'fünf', 'sechs', 'sieben', 'acht', 'neun', 'zehn', 'elf', 'zwölf', 'dreizehn', 'vierzehn', 'fünfzehn']
+const ZAHLEN = ['null', 'eine', 'zwei', 'drei', 'vier', 'fünf', 'sechs', 'sieben', 'acht', 'neun', 'zehn', 'elf', 'zwölf', 'dreizehn', 'vierzehn', 'fünfzehn']
+/** The changes one institution decides alone and that hang on no other change either: where one could begin. */
+export const VISION_UNABHAENGIG: readonly VisionAenderung[] = VISION_AENDERUNGEN.filter((a) => VISION_WER_MIT[a.braucht] === 'selbst' && !a.dazu)
+
+/** A count up to fifteen as a word: „acht“. */
+export const zahlDe = (n: number): string => ZAHLEN[n]!
+
 /** How many changes there are, in words: all, those that need one thing or take one, two or all ten, and of one institution. */
 export function visionZahlDe(welche?: VisionBraucht | VisionWerMit, institution?: string): string {
   const n = VISION_INSTITUTIONEN
     .filter((i) => !institution || i.name === institution)
     .flatMap((i) => i.aenderungen)
     .filter((a) => !welche || a.braucht === welche || VISION_WER_MIT[a.braucht] === welche).length
-  return ZAHL_DE[n]!
+  return zahlDe(n)
 }
-const gross = (t: string) => t.charAt(0).toUpperCase() + t.slice(1)
+/** A word at the start of a sentence. */
+export const grossDe = (t: string): string => t.charAt(0).toUpperCase() + t.slice(1)
 
-/** The section's own words. */
+/** The words of the second half of „Wer was ändern kann“: the same four as above it, at the example. */
 export const VISION_AENDERN_DE = {
-  heading: 'Wer was ändern kann',
-  lead: `${gross(visionZahlDe())} Änderungen für Salzburg, geordnet nach der Institution, die darüber entscheidet. ${gross(visionZahlDe('anweisung', 'Landesregierung'))} davon kann die Salzburger Landesregierung im eigenen Haus anweisen, weitere ${visionZahlDe('entscheidung', 'Landtag')} kann der Landtag für sein Register entscheiden. Soweit wir sehen, ist dafür kein neues Gesetz nötig.`,
-  ueberblick: 'Die meisten Änderungen kann eine Institution selbst beschließen',
-  ueberblickText: 'Jeder Balken liegt dort am Weg des Gesetzes, wo die Änderung wirkt. Jede Zeile lässt sich öffnen und zeigt heute, das Ziel und was es dafür braucht.',
+  heading: 'Im Einzelnen: das Beispiel Salzburg',
+  lead: `${grossDe(visionZahlDe())} Änderungen bringen das Gesetz aus Salzburg ans Ziel. ${grossDe(visionZahlDe('selbst'))} davon kann eine Institution allein beschließen: die Landesregierung ${visionZahlDe('anweisung', 'Landesregierung')}, der Landtag ${visionZahlDe('entscheidung', 'Landtag')}, das Bundeskanzleramt ${visionZahlDe('anweisung', 'Bundeskanzleramt')}.`,
+  ueberblick: 'Jede Änderung am Weg des Gesetzes',
+  ueberblickText: 'Jeder Balken liegt an den Stationen, an denen die Änderung wirkt. Jede Zeile lässt sich öffnen und zeigt heute, das Ziel, das Format und was es dafür braucht.',
   legende: {
-    selbst: 'beschließt die Institution selbst: mit einer Anweisung im eigenen Haus, im Landtag mit einer Entscheidung',
-    zwei: 'Abmachung zwischen zwei Institutionen',
-    alle: 'Einigung aller zehn',
+    selbst: 'beschließt eine Institution allein',
+    zwei: 'brauchen eine Abmachung zwischen zweien',
+    alle: 'brauchen eine Einigung aller zehn',
   } satisfies Record<VisionWerMit, string>,
-  felder: { braucht: 'Braucht eine', heute: 'Heute', ziel: 'Ziel', vorbild: 'Vorbild', bekommt: 'Bekommt', gibt: 'Gibt weiter', ort: 'Ort', format: 'Format', ablauf: 'Ablauf', grundlage: 'Grundlage' },
-  austausch: 'Was sie bekommen und weitergeben',
-  orte: 'Was künftig wo steht, und in welchem Format',
-  orteText: 'Jedes Dokument hat eine feste Adresse (ELI), und alles ist über eine Schnittstelle abrufbar. Die Websites von Land und Landtag bleiben, zum Lesen.',
+  standard: 'Standard',
+  felder: { braucht: 'Braucht eine', heute: 'Heute', ziel: 'Ziel', vorbild: 'Vorbild', ort: 'Ort', format: 'Format', ablauf: 'Ablauf', grundlage: 'Grundlage' },
 } as const
