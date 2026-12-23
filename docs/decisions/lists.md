@@ -1276,6 +1276,8 @@ filters and spans, the homepage and the site search. What an entry holds, and th
   „Noch ohne Thema" and matches no topic, „ohne" included. The tag comes
   days after the draft: 169/ME XXVIII, Einlangen 02.12.2026, was untagged
   on 03.12.2026; 134/ME, Einlangen 15.09.2026, was untagged on 17.09.2026.
+  The gap differs per draft: on 23.12.2026, 175/ME was tagged within 5 days
+  and 171/ME untagged after 13 (`docs/api-exploration.md`, „Topics").
   So a missing key reads as „not tagged yet". The topics ride in the
   station map's build, which holds every draft's record already: no
   request of their own.
