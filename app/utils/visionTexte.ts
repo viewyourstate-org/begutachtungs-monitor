@@ -22,7 +22,7 @@
  */
 import type { LawDiffSegment } from '#shared/types'
 import { BEDINGUNGEN, periodDe } from '#shared/utils/bedingungen'
-import { visionZahlDe } from './visionAenderungen'
+import { VISION_ANTWORT_STUFEN, visionZahlDe } from './visionAenderungen'
 import type { VisionFrage } from './visionBestand'
 import { VISION_STELLEN, visionLuecken } from './visionBestand'
 
@@ -224,7 +224,8 @@ export const VISION_FRAGEN_DE = {
   frage: 'Was die Station sagt',
   beispiel: 'Beispiel',
   standard: 'Offener Standard',
-  fuss: 'Die Beispiele gehören zum Salzburger Gesetz am Ende der Seite, außer dem Paragraphen: Der ist erfunden.',
+  ziel: 'Ziel',
+  fuss: 'Die Beispiele gehören zum Salzburger Gesetz am Ende der Seite, mit zwei Ausnahmen: Der Paragraph ist erfunden, und die vier Stufen der Antwort sind ein Ziel.',
 } as const
 
 export type VisionStandard = 'vorhanden' | 'zusage' | 'fehlt'
@@ -237,8 +238,13 @@ export const VISION_PARAGRAPH: LawDiffSegment[] = [
   { type: 'equal', text: 'Monate.' },
 ]
 
-/** `standardName` heads the last column: the standard by its name, or in words that there is none. `dazu` says what it is for. */
-export const VISION_FRAGE_DE: Readonly<Record<VisionFrage, { text: string; beispiel: readonly string[]; standard: VisionStandard; standardName: string; dazu: string }>> = {
+/**
+ * `standardName` heads the last column: the standard by its name, or in words
+ * that there is none. `dazu` says what it is for. Where there is none, `ziel`
+ * says what would take its place, up to the title of the change that holds it
+ * in full (`aenderung`, its number), which the page adds as a link.
+ */
+export const VISION_FRAGE_DE: Readonly<Record<VisionFrage, { text: string; beispiel: readonly string[]; standard: VisionStandard; standardName: string; dazu: string; ziel?: { text: string; aenderung: number } }>> = {
   dokumente: {
     text: 'Jedes hat eine feste Adresse, die sich nie ändert, auch jede spätere Fassung. Ein Link führt dann in zehn Jahren noch zum selben Text.',
     beispiel: ['ris.bka.gv.at/eli/lgbl/SA/2025/53/20250616'],
@@ -276,10 +282,11 @@ export const VISION_FRAGE_DE: Readonly<Record<VisionFrage, { text: string; beisp
   },
   mitreden: {
     text: 'Ob man hier eine Stellungnahme abgeben kann, bis wann und an wen. Danach: was aus jeder Anregung wurde. Eine Anregung ist ein einzelner Änderungswunsch aus einer Stellungnahme. Dieselbe Anregung kann in vielen Stellungnahmen stehen.',
-    beispiel: ['Begutachtung: Frist, Adresse, 6 Stellungnahmen', 'Vorlage: was daraus wurde'],
+    beispiel: ['Begutachtung: Frist, Adresse, 6 Stellungnahmen', `Vorlage, je Anregung: ${VISION_ANTWORT_STUFEN.slice(0, -1).join(', ')} oder ${VISION_ANTWORT_STUFEN.at(-1)}`],
     standard: 'fehlt',
     standardName: 'Standard fehlt',
-    dazu: 'Auch anderswo in Europa fanden wir keinen gemeinsamen. Die Teile gibt es: die Frist im RIS, die Stellungnahmen zu Gesetzesentwürfen beim Parlament des Bundes, jede als eigener Eintrag, die Antwort mit festen Stufen in sieben Staaten.',
+    dazu: 'Auch anderswo in Europa fanden wir keinen gemeinsamen.',
+    ziel: { text: 'Bund und Länder legen gemeinsam fest, welche Angaben zu Frist, Stellungnahme und Antwort Pflicht sind, auf der Grundlage von ELI‑DL. Welche das sind, steht unter', aenderung: 13 },
   },
   lizenz: {
     text: 'Eine Lizenz bei den Daten sagt, ob man sie kopieren, auswerten und weitergeben darf, etwa für eine Zeitung, eine Forschungsarbeit oder ein Werkzeug wie diesen Monitor.',

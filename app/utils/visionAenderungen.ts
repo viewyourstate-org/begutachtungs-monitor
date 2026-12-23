@@ -68,6 +68,9 @@ export interface VisionInstitution {
   aenderungen: readonly VisionAenderung[]
 }
 
+/** What an answer to a suggestion can say in the goal, in a sentence: here in Nr. 2, and as the example of „Wie kann ich mitreden?“ (`visionTexte.ts`). */
+export const VISION_ANTWORT_STUFEN = ['gefolgt', 'teilweise gefolgt', 'nicht gefolgt', 'zur Kenntnis genommen'] as const
+
 /** Gaps that are not Austria's to close: the Commission's own portal. */
 export const VISION_NICHT_HIER: readonly VisionFeld[] = ['mitreden:eu']
 
@@ -103,7 +106,7 @@ export const VISION_INSTITUTIONEN: readonly VisionInstitution[] = [
         braucht: 'anweisung',
         dazu: 'als Daten zusammen mit Nr. 1 und 13',
         wo: 'der Abschnitt „Ergebnis des Begutachtungsverfahrens“, den die Vorlagen schon haben',
-        format: 'zwei feste Adressen als eigene Angaben: die des Entwurfs und die seiner Stellungnahmen. In der Liste je Anregung: aus welchen Stellungnahmen, zu welchem Paragraphen, ob ihr gefolgt wurde, und warum. Dafür reichen vier Stufen, wie in Kroatien und Estland: gefolgt, teilweise gefolgt, nicht gefolgt, zur Kenntnis genommen. Gleiche Anregungen stehen zusammen. Alles auf der Grundlage von ELI‑DL, wie in Nr. 13.',
+        format: `zwei feste Adressen als eigene Angaben: die des Entwurfs und die seiner Stellungnahmen. In der Liste je Anregung: aus welchen Stellungnahmen, zu welchem Paragraphen, ob ihr gefolgt wurde, und warum. Dafür reichen vier Stufen, wie in Kroatien und Estland: ${VISION_ANTWORT_STUFEN.join(', ')}. Gleiche Anregungen stehen zusammen. Alles auf der Grundlage von ELI‑DL, wie in Nr. 13.`,
         ablauf: 'beim Schreiben der Vorlage, als fester Teil des Musters. Erst dann steht fest, was aus den Stellungnahmen wurde. Darum gehört es hierher und nicht zum Entwurf.',
         grundlage: 'keine nötig',
         felder: ['zusammenhang:vorlage', 'mitreden:vorlage'],

@@ -165,6 +165,15 @@ describe('the example and what would have to change', () => {
     for (const a of VISION_AENDERUNGEN) expect(visionTeile(a.schon).map((t) => t.text).join('')).toBe(a.schon)
   })
 
+  it('says at a question without a standard what the goal is, and leads to the change that holds it', () => {
+    for (const [frage, { standard, ziel }] of Object.entries(TEXTE.VISION_FRAGE_DE)) {
+      expect(Boolean(ziel), frage).toBe(standard === 'fehlt')
+      if (!ziel) continue
+      const change = VISION_AENDERUNGEN.find((a) => a.nr === ziel.aenderung)
+      expect(change?.felder.some((f) => f.startsWith(`${frage}:`)), frage).toBe(true)
+    }
+  })
+
   it('counts the changes the lead counts, by institution', () => {
     const own = (i: number) => VISION_INSTITUTIONEN[i]!.aenderungen
     expect(VISION_AENDERUNGEN).toHaveLength(13)

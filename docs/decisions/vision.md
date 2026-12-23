@@ -110,6 +110,16 @@ table. What an entry holds, and the other areas: `docs/decisions.md`.
   test), so the page cannot show a goal without saying who could reach it.
   A reference goes back to the station before, never ahead: nobody knows the
   next one's address yet.
+- **A question without a standard says the goal in its place** (maintainer,
+  23.12.2026). „Wie kann ich mitreden?" is the only one of the seven. Its
+  mark stays „Standard fehlt", which is the fact; under it one sentence says
+  what would take the standard's place, with a link that opens the change
+  with every detail (Nr. 13). Until then the goal stood only further
+  down the page, and nothing led there. It is not called a standard or the
+  ideal one: ELI‑DL is the frame, has no field for where one writes to, and
+  who keeps it today is open (`docs/research/mitreden-formate-europa.md`,
+  section 6). The full list of details stays at the change, or it would
+  stand on the page twice.
 - **Its words:** „Station", never „Schritt"; „Datenstruktur", never „Form"
   or „Schema"; no comparison from another trade; nothing „nicht geprüft",
   since what was not checked is not on the page; no Land named as the bad
