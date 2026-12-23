@@ -163,11 +163,6 @@ export const VISION_FRAGEN_DE = {
 } as const
 
 export type VisionStandard = 'vorhanden' | 'zusage' | 'fehlt'
-export const VISION_STANDARD_DE: Readonly<Record<VisionStandard, string>> = {
-  vorhanden: 'Standard vorhanden',
-  zusage: 'braucht eine Zusage',
-  fehlt: 'Standard fehlt',
-}
 
 /** The example of „Was steht im Text?": one word goes, one comes. Invented, and said to be (`VISION_FRAGEN_DE.fuss`). */
 export const VISION_PARAGRAPH: LawDiffSegment[] = [
@@ -177,48 +172,56 @@ export const VISION_PARAGRAPH: LawDiffSegment[] = [
   { type: 'equal', text: 'Monate.' },
 ]
 
-export const VISION_FRAGE_DE: Readonly<Record<VisionFrage, { text: string; beispiel: readonly string[]; standard: VisionStandard; dazu: string }>> = {
+/** `standardName` heads the last column: the standard by its name, or in words that there is none. `dazu` says what it is for. */
+export const VISION_FRAGE_DE: Readonly<Record<VisionFrage, { text: string; beispiel: readonly string[]; standard: VisionStandard; standardName: string; dazu: string }>> = {
   dokumente: {
     text: 'Jedes hat eine feste Adresse, die sich nie ändert, auch jede spätere Fassung. Ein Link führt dann in zehn Jahren noch zum selben Text.',
     beispiel: ['ris.bka.gv.at/eli/lgbl/SA/2025/53/20250616'],
     standard: 'vorhanden',
-    dazu: 'der europäische für feste Adressen von Gesetzen (ELI)',
+    standardName: 'ELI',
+    dazu: 'europäischer Standard für feste Adressen von Gesetzen',
   },
   auffindbar: {
     text: 'Auch nach dem Ende der Station, mit Entwurf und Stellungnahmen. Sonst lässt sich später nicht mehr zeigen, was aus ihnen wurde.',
     beispiel: ['dauerhaft, unter derselben Adresse'],
     standard: 'zusage',
+    standardName: 'Braucht eine Zusage',
     dazu: 'keinen Standard, sondern das Versprechen jeder Stelle. Für die Verwaltung ist es zum Teil schon Pflicht, für Landtage nicht.',
   },
   ereignis: {
     text: 'Wer was getan hat, an welchem Tag, mit welchem Ergebnis. Dann sieht man jederzeit, wo ein Gesetz gerade steht.',
     beispiel: ['Landtag Salzburg, 04.06.2025: Beschluss, einstimmig'],
     standard: 'vorhanden',
-    dazu: 'die Erweiterung von ELI für Entwürfe und Verfahren (ELI‑DL)',
+    standardName: 'ELI‑DL',
+    dazu: 'Erweiterung von ELI für Entwürfe und Verfahren',
   },
   text: {
     text: 'In Paragraphen gegliedert, nicht nur als PDF. Dann lässt sich jede Fassung mit der vorigen vergleichen.',
     beispiel: [],
     standard: 'vorhanden',
-    dazu: 'ein internationaler (Akoma Ntoso). Das RIS gliedert Gesetze und die Entwürfe des Bundes schon in eigener Form.',
+    standardName: 'Akoma Ntoso',
+    dazu: 'internationaler Standard für Gesetzestexte. Das RIS gliedert Gesetze und die Entwürfe des Bundes schon in eigener Form.',
   },
   zusammenhang: {
     text: 'Jede Station verweist auf die davor, das Gesetz auch auf die Gesetze anderer Ebenen, die es umsetzt oder ausführt. Zurück und nicht nach vorne, weil die Adresse der nächsten Station noch niemand kennt. Den Weg nach vorne kann ein Programm daraus ableiten. Dazu nennen alle Stationen dieselbe Nummer, die die erste vergibt.',
     beispiel: ['verweist auf: Entwurf, Richtlinie (EU) 2023/2413'],
     standard: 'vorhanden',
-    dazu: 'Verweise auf die festen Adressen (ELI), für die gemeinsame Nummer ELI‑DL',
+    standardName: 'ELI und ELI‑DL',
+    dazu: 'ELI für die Verweise auf feste Adressen, ELI‑DL für die gemeinsame Nummer',
   },
   mitreden: {
     text: 'Ob man hier eine Stellungnahme abgeben kann, bis wann und an wen. Danach: was aus jeder Anregung wurde. Eine Anregung ist ein einzelner Änderungswunsch aus einer Stellungnahme. Dieselbe Anregung kann in vielen Stellungnahmen stehen.',
     beispiel: ['Begutachtung: Frist, Adresse, 6 Stellungnahmen', 'Vorlage: was daraus wurde'],
     standard: 'fehlt',
+    standardName: 'Standard fehlt',
     dazu: 'Auch anderswo in Europa fanden wir keinen gemeinsamen. Die Teile gibt es: die Frist im RIS, die Stellungnahmen zu Gesetzesentwürfen beim Parlament des Bundes, jede als eigener Eintrag, die Antwort mit festen Stufen in sieben Staaten.',
   },
   lizenz: {
     text: 'Eine Lizenz bei den Daten sagt, ob man sie kopieren, auswerten und weitergeben darf, etwa für eine Zeitung, eine Forschungsarbeit oder ein Werkzeug wie diesen Monitor.',
     beispiel: ['CC BY 4.0'],
     standard: 'vorhanden',
-    dazu: 'der europäische für Datenkataloge (DCAT‑AP). Auf data.gv.at ist die Lizenz Pflichtangabe.',
+    standardName: 'DCAT‑AP',
+    dazu: 'europäischer Standard für Datenkataloge. Auf data.gv.at ist die Lizenz Pflichtangabe.',
   },
 }
 
