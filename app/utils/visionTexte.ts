@@ -118,7 +118,7 @@ export const VISION_WEGE_DE = {
 
 export const VISION_WARUM_DE = {
   heading: 'Warum man den Weg heute nur mühsam verfolgen kann',
-  lead: 'Der Begutachtungs-Monitor zeigt, dass es geht. Er zeigt auch, was es dafür braucht: für jedes Land ein eigenes Leseprogramm und Handarbeit, sobald eine Website umgebaut wird. Von den Ländern stehen erst die fertigen Gesetze gleich aufgebaut an einem Ort: im RIS, dem Rechtsinformationssystem des Bundes. Der Bund stellt dort auch seine Entwürfe und Regierungsvorlagen ein.',
+  lead: 'Der Begutachtungs-Monitor zeigt, dass es geht. Er zeigt auch, was es dafür braucht: für jedes Land ein eigenes Leseprogramm und Handarbeit, sobald eine Website umgebaut wird. Von den Ländern stehen ausschließlich die fertigen Gesetze gleich aufgebaut an einem Ort: im RIS, dem Rechtsinformationssystem des Bundes. Der Bund stellt dort auch seine Entwürfe und Regierungsvorlagen ein.',
   ziel: 'Ziel',
   orte: {
     heading: 'Zehn Orte, jeder anders gebaut',
