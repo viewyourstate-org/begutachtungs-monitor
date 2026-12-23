@@ -33,8 +33,8 @@ describe('workshopStage', () => {
 
 describe('the words', () => {
   it('gives each stage its sentence and its link', () => {
-    expect(workshopBannerDe('save', W)).toEqual({ text: 'Save the date: Online-Feedback-Workshop am Montag, 22.\u00a0Februar, 19:00\u00a0Uhr', link: 'Mehr dazu' })
-    expect(workshopBannerDe('today', W)).toEqual({ text: 'Heute um 19:00\u00a0Uhr: Online-Feedback-Workshop', link: 'Teilnehmen' })
+    expect(workshopBannerDe('save', W)).toEqual({ leadEn: 'Save the date:', text: 'Online-Feedback-Workshop zum Monitor am Montag, 22.\u00a0Februar, 19:00\u00a0Uhr', link: 'Mehr dazu' })
+    expect(workshopBannerDe('today', W)).toEqual({ leadEn: null, text: 'Heute um 19:00\u00a0Uhr: Online-Feedback-Workshop zum Monitor', link: 'Teilnehmen' })
     expect(workshopSpanDe(W)).toBe('19:00\u2060–\u206020:30\u00a0Uhr')
   })
 })

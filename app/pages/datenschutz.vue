@@ -64,6 +64,11 @@
  *     bullet under „Was nicht passiert" carries the exception for the same
  *     reason: both change together. No person is named: it is „jemand aus
  *     dem Verein" (maintainer, 30.11.2026), which stays true whoever reads;
+ *   - the workshops' video room (23.12.2026, maintainer): a link on
+ *     `/workshop` and nothing embedded, its provider in
+ *     shared/utils/workshop.ts. That nobody records is the Verein's own
+ *     practice, held by no code: a recording needs this sentence changed
+ *     first;
  *   - processors and locations: deploy/infrastructure.md;
  *   - private individuals without names: server/utils/parliament/privacy.ts
  *     for Parliament and the Länder, `namedOrganisationOf` in
@@ -78,6 +83,7 @@
 import { isSiteFeedbackOn, SITE_FEEDBACK_KEEP_DAYS } from '#shared/utils/siteFeedback'
 import { REPORT_LABEL_DE } from '~/utils/contact'
 import { PAGE_NAME_DE } from '#shared/utils/pageNames'
+import { WORKSHOP_PATH } from '#shared/utils/workshop'
 
 usePageSeo({
   title: PAGE_NAME_DE['/datenschutz'],
@@ -276,6 +282,16 @@ const siteFeedback = isSiteFeedbackOn(useRuntimeConfig().public.siteFeedback)
       </p>
     </ProseSection>
 
+    <!-- 23.12.2026, with `/workshop`: the one service readers are asked into. -->
+    <ProseSection id="workshops" heading="Workshops">
+      <p>
+        <NuxtLink :to="WORKSHOP_PATH" class="link-inline">Workshops</NuxtLink>
+        finden in einem Videoraum von Freifunk München statt. Das ist ein
+        eigener Dienst mit eigener Datenschutzerklärung; der Monitor verlinkt
+        ihn nur. Der Verein zeichnet Workshops nicht auf.
+      </p>
+    </ProseSection>
+
     <!-- 25.11.2026: the account is a person's, not the Medieninhaber's. The
          Verein has none yet; `/impressum#shares` says why. -->
     <ProseSection id="donations" heading="Spenden">
@@ -449,7 +465,7 @@ const siteFeedback = isSiteFeedbackOn(useRuntimeConfig().public.siteFeedback)
 
     <ProseSection id="version" heading="Stand">
       <p>
-        11. Dezember 2026. Ändert sich etwas an der Verarbeitung, wird diese
+        23. Dezember 2026. Ändert sich etwas an der Verarbeitung, wird diese
         Erklärung vorher angepasst.
       </p>
     </ProseSection>

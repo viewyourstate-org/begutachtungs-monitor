@@ -196,6 +196,8 @@ const KLASSE_NAME: Record<string, string> = {
   'so-funktionierts': 'So funktioniert’s',
   // Counted since 11.12.2026, the day the page was made.
   abonnieren: PAGE_NAME_DE['/abonnieren'],
+  // Counted since 23.12.2026, the day the page was made.
+  workshop: PAGE_NAME_DE['/workshop'],
   ueber: PAGE_NAME_DE['/ueber'],
   impressum: PAGE_NAME_DE['/impressum'],
   datenschutz: PAGE_NAME_DE['/datenschutz'],

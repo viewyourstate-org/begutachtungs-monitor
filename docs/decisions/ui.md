@@ -1963,7 +1963,9 @@ the reasoning in full stands in that component's header comment.
   nobody has to deploy on the evening.
   - It cannot be closed: remembering that would store something in the
     reader's browser. So it stays quiet: the page's surface, one line, blue
-    only on its link, and not shown on `/workshop` itself.
+    only on its link, and not shown on `/workshop` itself. It says „zum
+    Monitor" (maintainer, 23.12.2026): it also stands on a draft's page,
+    where „Feedback" alone would read as feedback on that draft.
   - Nobody registers (maintainer, 23.12.2026): how many come is no figure
     the evening depends on, and a mail or a form would be a step for them
     and personal data for us.
@@ -1973,6 +1975,12 @@ the reasoning in full stands in that component's header comment.
     opened a page of this site, against `/datenschutz`. It shows weeks
     ahead, so the room is a reserved one whose moderation hangs on a link
     of its own; in an ordinary Jitsi room the first to enter moderates.
+    It is the one blue door that does not lead into lawmaking: `/workshop`
+    is a page of its own and carries no draft, so it cannot be taken for
+    one. The „Feedback" button stays neutral, because it stands beside
+    drafts.
+  - The provider of the room, and that nobody records, stand on
+    `/datenschutz#workshops` (maintainer, 23.12.2026).
   - `/workshop` stays for the next workshop and says when none is planned.
     An announcement is no change of the monitor, so it gets no entry under
     „Was sich geändert hat".

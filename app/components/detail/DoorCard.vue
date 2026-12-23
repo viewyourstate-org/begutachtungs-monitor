@@ -92,7 +92,7 @@ const shownActions = computed(() => props.actions ?? props.door.actions)
 /* Groups only on the full card, and only those with a button. */
 const groups = computed(() =>
   props.compact ? [] : (props.door.groups ?? []).filter((g) => doorGroupActions(props.door, g.key).length > 0))
-const ics = computed(() => !props.compact && (props.door.icsLabel || (props.door.frist && props.door.deadline)) ? props.door.icsHref ?? null : null)
+const ics = computed(() => props.compact || (props.door.frist && !props.door.deadline) ? null : props.door.icsHref ?? null)
 </script>
 
 <template>

@@ -8,26 +8,24 @@
  * storing something in their browser, and the site keeps nothing there but
  * the „Gelesen" marks (`docs/decisions/ui.md`). So it stays one quiet line:
  * the page's own surface, and blue only on the link.
- *
- * The stage is decided on the server and carried in the payload, or a page
- * rendered just before midnight would hydrate with other words.
  */
+import { isAtOrBelow } from '#shared/utils/levelPaths'
 import { WORKSHOP, WORKSHOP_PATH, workshopBannerDe, workshopStage } from '#shared/utils/workshop'
 
 const route = useRoute()
-const stage = useState('workshop-stage', () => workshopStage())
-const banner = computed(() => (stage.value && WORKSHOP ? workshopBannerDe(stage.value, WORKSHOP) : null))
+const now = useWorkshopNow()
+const banner = computed(() => {
+  // Not on the workshop's own page, which says all of it.
+  const stage = isAtOrBelow(route.path, WORKSHOP_PATH) ? null : workshopStage(now.value)
+  return stage && WORKSHOP ? workshopBannerDe(stage, WORKSHOP) : null
+})
 </script>
 
 <template>
-  <!-- Not on the workshop's own page, which says all of it. -->
-  <aside
-    v-if="banner && route.path !== WORKSHOP_PATH"
-    aria-label="Ankündigung"
-    class="border-b border-hairline bg-surface"
-  >
+  <aside v-if="banner" aria-label="Ankündigung" class="border-b border-hairline bg-surface">
     <p class="page-frame flex flex-wrap items-center gap-x-3 text-sm text-ink">
-      <span class="pt-2 sm:py-2">{{ banner.text }}</span>
+      <!-- The lead is English, so a German screen reader reads it as such (WCAG 3.1.2). -->
+      <span class="pt-2 sm:py-2"><template v-if="banner.leadEn"><span lang="en">{{ banner.leadEn }}</span>{{ ' ' }}</template>{{ banner.text }}</span>
       <NuxtLink :to="WORKSHOP_PATH" class="inline-flex min-h-target items-center link-nav">{{ banner.link }}</NuxtLink>
     </p>
   </aside>

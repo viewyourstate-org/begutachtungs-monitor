@@ -6,8 +6,9 @@
  *
  * FOR THE NEXT WORKSHOP change `WORKSHOP` and nothing else. The page's
  * address stays: `/workshop` always names the next one, or says that none is
- * planned. `/live`, the address of the workshop of 21.10.2026, answers 301
- * for good and is never reused (`nuxt.config.ts`).
+ * planned. `/live`, the address of the workshop of 21.10.2026, leads here
+ * for good (`nuxt.config.ts`). Another provider of the room is named on
+ * `/datenschutz#workshops` too.
  *
  * NO REGISTRATION (maintainer, 23.12.2026): people just come. How many is
  * no figure the evening depends on, and a mail would be a step for them and
@@ -83,8 +84,14 @@ export const workshopSpanDe = (workshop: Workshop): string => `${timeOf(workshop
 
 export const WORKSHOP_NAME_DE = 'Feedback-Workshop'
 
-/** The banner's sentence and its link, by stage. */
-export function workshopBannerDe(stage: WorkshopStage, workshop: Workshop): { text: string; link: string } {
-  if (stage === 'today') return { text: `Heute um ${workshopTimeDe(workshop)}: Online-${WORKSHOP_NAME_DE}`, link: 'Teilnehmen' }
-  return { text: `Save the date: Online-${WORKSHOP_NAME_DE} am ${workshopDayDe(workshop)}, ${workshopTimeDe(workshop)}`, link: 'Mehr dazu' }
+/**
+ * The banner's sentence and its link, by stage; `leadEn` stands before the
+ * sentence and is marked as English. „zum Monitor", because the line also
+ * stands on the page of a draft, where „Feedback" alone would read as
+ * feedback on that draft.
+ */
+export function workshopBannerDe(stage: WorkshopStage, workshop: Workshop): { leadEn: string | null; text: string; link: string } {
+  const what = `Online-${WORKSHOP_NAME_DE} zum Monitor`
+  if (stage === 'today') return { leadEn: null, text: `Heute um ${workshopTimeDe(workshop)}: ${what}`, link: 'Teilnehmen' }
+  return { leadEn: 'Save the date:', text: `${what} am ${workshopDayDe(workshop)}, ${workshopTimeDe(workshop)}`, link: 'Mehr dazu' }
 }

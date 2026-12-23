@@ -58,6 +58,8 @@ describe('klassifiziere', () => {
     // The path alone: the search term never reaches the count.
     expect(k('/suche')).toEqual({ klasse: 'suche' })
     expect(k('/abonnieren')).toEqual({ klasse: 'abonnieren' })
+    expect(k('/workshop')).toEqual({ klasse: 'workshop' })
+    expect(k('/workshop.ics', 'text/calendar;charset=utf-8')).toBeNull()
     expect(k('/ueber')).toEqual({ klasse: 'ueber' })
     expect(k('/impressum')).toEqual({ klasse: 'impressum' })
     expect(k('/datenschutz')).toEqual({ klasse: 'datenschutz' })

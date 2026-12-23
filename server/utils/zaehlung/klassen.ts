@@ -117,6 +117,9 @@ export const KLASSEN = [
   'suche',
   // Every subscription and what its links do, `/abonnieren` (11.12.2026).
   'abonnieren',
+  // The page of the next feedback workshop, `/workshop` (23.12.2026). Its
+  // calendar file is not counted.
+  'workshop',
   // Dissolved on 14.11.2026 (301 to /wege); the class stays for the days
   // counted before.
   'so-funktionierts',
@@ -171,6 +174,7 @@ const FIXED: Record<string, Klasse> = {
   '/quellen': 'quellen',
   '/suche': 'suche',
   '/abonnieren': 'abonnieren',
+  '/workshop': 'workshop',
   '/ueber': 'ueber',
   '/impressum': 'impressum',
   '/datenschutz': 'datenschutz',

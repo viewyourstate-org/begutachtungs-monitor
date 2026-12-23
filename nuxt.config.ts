@@ -213,9 +213,9 @@ export default defineNuxtConfig({
     // `/suche?q=` link now lands on every list's answer.
     // `/live` was the address behind one Demokratiewoche event (21.10.2026)
     // and redirected into its video room. The event is over; the listing
-    // that links it is not ours to change, so the address lands on the
-    // start page rather than on a 404.
-    '/live': { redirect: { to: '/', statusCode: 301 } },
+    // that links it is not ours to change. It led to the start page until
+    // 23.12.2026, when its successor came: the page of the next workshop.
+    '/live': { redirect: { to: '/workshop', statusCode: 301 } },
     // The font carries no hash in its name, so Nitro sends it without a
     // Cache-Control and browsers guess a lifetime from Last-Modified — which
     // every deploy resets, so returning readers revalidated it over and over.

@@ -11,28 +11,35 @@
  * Not in the sitemap: for most of the year it says that none is planned.
  */
 import { PAGE_NAME_DE } from '#shared/utils/pageNames'
+import { isSiteFeedbackOn } from '#shared/utils/siteFeedback'
 import { WORKSHOP_ICS_PATH, upcomingWorkshop, workshopDayDe, workshopSpanDe, workshopTimeDe } from '#shared/utils/workshop'
 import type { PageDoor } from '~/utils/pageDoors'
 
+const contact = useContact()
+const siteFeedback = isSiteFeedbackOn(useRuntimeConfig().public.siteFeedback)
+const now = useWorkshopNow()
+const workshop = computed(() => upcomingWorkshop(now.value))
+
 usePageSeo({
   title: PAGE_NAME_DE['/workshop'],
-  description: 'Der nächste Online-Workshop zum Begutachtungs-Monitor: Termin und Link zum Videoraum.',
+  description: () => workshop.value
+    ? 'Der nächste Online-Workshop zum Begutachtungs-Monitor: Termin und Link zum Videoraum.'
+    : 'Online-Workshops zum Begutachtungs-Monitor. Derzeit ist keiner geplant.',
 })
 
-const contact = useContact()
-/* Decided on the server and carried in the payload, as the banner's stage. */
-const now = useState('workshop-now', () => Date.now())
-const workshop = upcomingWorkshop(new Date(now.value))
-const door: PageDoor | null = workshop && {
-  id: 'workshop',
-  section: null,
-  frist: false,
-  heading: `${workshopDayDe(workshop)} ${workshop.start.slice(0, 4)}, ${workshopSpanDe(workshop)}`,
-  note: `Online und kostenlos, ohne Anmeldung und ohne Konto: einfach um ${workshopTimeDe(workshop)} in den Videoraum kommen.`,
-  actions: [{ kind: 'link', href: workshop.room.url, label: 'Zum Videoraum' }],
-  icsHref: WORKSHOP_ICS_PATH,
-  icsLabel: 'Termin in den Kalender (.ics)',
-}
+const door = computed<PageDoor | null>(() => {
+  const next = workshop.value
+  return next && {
+    id: 'workshop',
+    section: null,
+    frist: false,
+    heading: `${workshopDayDe(next)} ${next.start.slice(0, 4)}, ${workshopSpanDe(next)}`,
+    note: `Online und kostenlos, ohne Anmeldung und ohne Konto: einfach um ${workshopTimeDe(next)} in den Videoraum kommen.`,
+    actions: [{ kind: 'link', href: next.room.url, label: 'Zum Videoraum' }],
+    icsHref: WORKSHOP_ICS_PATH,
+    icsLabel: 'Termin in den Kalender (.ics)',
+  }
+})
 </script>
 
 <template>
@@ -57,9 +64,12 @@ const door: PageDoor | null = workshop && {
       <p class="mt-3 leading-relaxed text-ink-secondary">
         Derzeit ist kein Workshop geplant. Der nächste Termin steht auf dieser
         Seite, sobald er feststeht. Wünsche und Fehler nimmt der Monitor
-        jederzeit per E-Mail an
-        <a :href="contact.mailto" class="link-inline">{{ contact.email }}</a>
-        entgegen.
+        jederzeit entgegen,
+        <template v-if="siteFeedback">
+          über <SiteFeedbackLink /> (ohne Absender, ohne Antwort) oder
+        </template>
+        per E-Mail an
+        <a :href="contact.mailto" class="link-inline">{{ contact.email }}</a>.
       </p>
     </template>
   </div>
