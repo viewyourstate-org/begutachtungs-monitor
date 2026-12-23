@@ -33,8 +33,8 @@ const { laws, accounts } = BEDINGUNGEN
 const [IM_GANZEN, EINZELNE] = accounts.classes as [number, number]
 
 export const VISION_DE = {
-  /** The h1's second line; its first is the page's name (`PAGE_NAME_DE`). */
-  more: 'Den Weg jedes Gesetzes verfolgen können',
+  /** The h1's large line, under the page's name (`PAGE_NAME_DE`), cut where it breaks on a wide window. */
+  spruch: ['Handlungsfähig bleibt,', 'wer sich koordinieren kann'],
   description: 'Wie ein Gesetz in Österreich entsteht, warum man seinen Weg so schwer verfolgen kann und was Bund und Länder dafür veröffentlichen müssten: die Vision des Begutachtungs-Monitors, mit einem Gesetz aus Salzburg als Beispiel.',
   lead: [
     'Vom ersten Entwurf bis zum Gesetzblatt sollte jede und jeder nachsehen können, was mit einem Gesetz geschieht, wo man mitreden kann und was aus den Stellungnahmen wurde. Beim Bund und in jedem Land. Heute gelingt das nur mit viel Mühe.',
@@ -332,7 +332,7 @@ export const VISION_SCHWER_DE = {
   heading: 'Was es schwer macht',
   lead: 'Die größte Sorge zuerst: mit einer gemeinsamen Datenstruktur Kontrolle abzugeben.',
   kontrolle: {
-    heading: 'Handlungsfähig bleibt, wer sich koordinieren kann',
+    heading: 'Selbst entscheiden, gemeinsam veröffentlichen',
     text: 'Jede Stelle entscheidet weiter selbst, was sie beschließt. Gemeinsam wäre, wie sie es veröffentlicht, und in wenigen Punkten auch, dass sie es veröffentlicht: das Ende der Frist, den beschlossenen Text, die Lizenz und was aus den Stellungnahmen wurde. Erst das lässt zehn Gesetzgeber voneinander wissen, ohne dass einer über die anderen bestimmt.',
     karten: [
       {

@@ -37,6 +37,14 @@ table. What an entry holds, and the other areas: `docs/decisions.md`.
   steps and no date, because nobody agreed on any, and the page says so in
   its first lines. The framing exception it needs, and its edge:
   `framing.md`, „One page states a goal".
+- **„Handlungsfähig bleibt, wer sich koordinieren kann" is the page's large
+  line** (maintainer, 23.12.2026), under the page's name and in one h1 with
+  it. The name stays, small: the doors and the window's title use it, and
+  the large line alone does not say that this is about laws. It took the
+  place of „Den Weg jedes Gesetzes verfolgen können", which the first
+  sentence says anyway and the homepage's door still does. It stood over the
+  answer to the worry of losing control; that part is headed „Selbst
+  entscheiden, gemeinsam veröffentlichen", so no heading is there twice.
 - **The Bund and the nine Länder first, the example last.** What holds for
   all ten stands in `visionTexte.ts` and `visionBestand.ts`; what belongs to
   one Land in `visionBeispiel.ts` and `visionAenderungen.ts`. A second Land

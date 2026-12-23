@@ -62,11 +62,13 @@ const TUEREN = [
 <template>
   <div class="mx-auto w-full max-w-4xl">
     <BackLink :to="DATEN_BACK_DE.to" :label="DATEN_BACK_DE.label" />
-    <!-- One h1 in two lines and in the homepage's size: the page's name, and
-         under it what it is a vision of. -->
+    <!-- One h1: the page's name small, and large under it what the page
+         stands for (maintainer, 23.12.2026). The name stays in it, because
+         the doors and the window's title call the page by it, and the large
+         line alone does not say that this is about laws. -->
     <h1 class="page-title leading-tight sm:text-[2.6rem]">
-      {{ TITLE }}
-      <span class="mt-2 block text-[0.6em] text-ink-secondary">{{ VISION_DE.more }}</span>
+      <span class="mb-2 block text-[0.6em] text-ink-secondary">{{ TITLE }}</span>
+      {{ VISION_DE.spruch[0] }} <span class="sm:block">{{ VISION_DE.spruch[1] }}</span>
     </h1>
     <!-- The goal in the reading size, and beside it the page's sections: ten
          of them, so a list down the side from `lg` and two columns before. -->
