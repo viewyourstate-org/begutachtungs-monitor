@@ -397,7 +397,7 @@ Grundlage. Hier steht, worauf sich das stützt. Gelesen heißt: im RIS am
 | Der Landtag veröffentlicht, was er behandelt (Nr. 5, 7) | § 30 Abs. 5 Landtags-Geschäftsordnungsgesetz, gelesen |
 | Jede Partei im Landtag bekommt den Entwurf mit der Aussendung | § 55 Abs. 7 Landtags-Geschäftsordnungsgesetz, gelesen |
 | Die Informationsfreiheit verpflichtet Landtage nicht (Nr. 9) | §§ 4 und 5 Informationsfreiheitsgesetz, Art. 22a B-VG, gelesen |
-| Bund und Länder schicken einander ihre Entwürfe seit 1999 | Vereinbarung über einen Konsultationsmechanismus, BGBl. I Nr. 35/1999, Art. 1, gelesen. Die Entwürfe der anderen acht bekommt ein Land danach nicht. |
+| Bund und Länder schicken einander ihre Entwürfe seit 1999 | Vereinbarung über einen Konsultationsmechanismus, BGBl. I Nr. 35/1999, Art. 1, gelesen. Dass ein Land seine Entwürfe auch den anderen acht schickt, steht dort nicht. |
 | Auf data.gv.at ist die Lizenz Pflichtangabe (Nr. 9) | § 5 Informationsfreiheitsgesetz und DCAT-AP AT 2.1, gelesen |
 | ELI-DL überlässt den Staaten die Arten von Fristen und Stellungnahmen (Nr. 13) | Vokabular ELI-DL, Version 3, gelesen: keine eigene Klasse für eine Begutachtung |
 | Stufen der Antwort, Nummer des Verfahrens, kein gemeinsames Format (Nr. 2, 12, 13) | `mitreden-formate-europa.md`, Abschnitte 5.1, 5.4 und 2 |
@@ -410,9 +410,11 @@ der EU, die Österreich nicht ändern kann.
 
 | Zahl | Woher |
 |---|---|
-| 140 Meldungen zur Richtlinie (EU) 2023/2413; 98 nennen ein Landesgesetz, 15 ein Bundesgesetz, 18 eine Verordnung, 9 eine Förderrichtlinie oder Ähnliches | EUR-Lex, nationale Umsetzungsmaßnahmen Österreichs, abgefragt am 22.12.2026, von Hand nach Art geordnet |
+| 140 Meldungen zur Richtlinie (EU) 2023/2413; 98 nennen ein Landesgesetz, 15 ein Bundesgesetz, 18 eine Verordnung, 9 eine Förderrichtlinie oder Ähnliches | EUR-Lex, nationale Umsetzungsmaßnahmen Österreichs, abgefragt am 22.12.2026, von Hand nach Art geordnet. Auf der Seite stehen nur die 140. |
 | 44 davon ohne Link, 87 mit Link ins RIS, keine mit der festen Adresse | dieselbe Abfrage; die übrigen neun verlinken anderswohin |
-| 105 von 119 Regierungsvorlagen sagen nicht, was sie übernommen haben; 12 bei einzelnen Bestimmungen, 2 nach einer anderen Begutachtung, keine im Ganzen | `/zahlen` (`shared/data/bedingungen.json`) |
+| 105 von 119 Regierungsvorlagen sagen nichts darüber, was sie übernommen haben; 12 sagen es bei einzelnen Bestimmungen, 2 erwähnen die Begutachtung nur, keine sagt es im Ganzen | `/zahlen` (`shared/data/bedingungen.json`) |
+| 5 Länder mit eigenen Gesetzesentwürfen zur Richtlinie (EU) 2024/1499 über Gleichbehandlungsstellen: Burgenland, Kärnten, Oberösterreich, Salzburg, Steiermark | der Monitor, `/api/eu-recht/akte/32024L1499`, 23.12.2026: sechs Entwürfe der XXVIII. GP, zwei davon aus der Steiermark. Eine Untergrenze: Niederösterreich und Wien nehmen Entwürfe vom Netz, Tirols ältere sind für Programme gesperrt. |
+| 10 von 24 überfälligen EU-Richtlinien sind auch Sache der Länder, Stand 01.07.2026 | Beilage 5 der Anfragebeantwortung 6045/AB (XXVIII. GP) des Bundeskanzlers vom 16.09.2026, gelesen am 23.12.2026: Bei zehn steht „Bundesländer“ unter „Zuständige Stelle“, bei keiner ein einzelnes Land. Es sind 2023/970, 2023/1791, 2023/2413, 2024/1203, 2024/1275, 2024/1499, 2024/1500, 2024/1785, 2024/2749 und 2024/2839. |
 | Bundesgesetze der XXVIII. Gesetzgebungsperiode nach ihrem Weg | `/zahlen` |
 | Mehr als die Hälfte der Entwürfe hatte höchstens vier Wochen | 97 von 165, `shared/data/bedingungen.json` |
 | 264 von 264 Salzburger Regierungsvorlagen mit dem Ergebnis der Begutachtung | `docs/decisions/laender.md`, „Measured figures“; nur Vorlagen, die der Monitor einem Entwurf zuordnen konnte |
@@ -427,6 +429,10 @@ der EU, die Österreich nicht ändern kann.
   Vorarlberg.
 - **Tirol.** Was in der Landtagsevidenz steht, wissen wir nicht. Die Seite sagt
   darum „gesperrt“ und nicht „fehlt“.
+- **Austausch unter den Ländern.** Ob die Länder ihre Entwürfe einander auf
+  anderem Weg schicken, etwa über die Verbindungsstelle der Bundesländer, ist
+  nicht geprüft. Die Seite sagt darum nur, was der Konsultationsmechanismus
+  vorsieht.
 - **Lizenz auf data.gv.at.** Ob die Angabe am Eintrag auch für jedes Dokument
   hinter dem Link gilt, sagt der Eintrag meist nicht.
 - **Die Übersicht altert.** Ändert eine Stelle ihre Website, stimmt eine Zeile

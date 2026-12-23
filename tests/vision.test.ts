@@ -178,6 +178,28 @@ describe('the figures in the texts', () => {
     expect(JSON.stringify(TEXTE.VISION_SCHWER_DE)).toContain(`Bei ${laws.unknown} von ${laws.total} Bundesgesetzen`)
   })
 
+  it('of the six findings stand three for each side, each with its evidence', () => {
+    const { gruppen } = TEXTE.VISION_WARUM_DE
+    expect(gruppen.map((g) => g.funde.length)).toEqual([3, 3])
+    // The same two sides as in „Wem es nützt", so trouble and gain answer each other.
+    expect(TEXTE.VISION_NUTZEN_DE.gruppen.map((g) => g.heading)).toEqual(expect.arrayContaining(gruppen.map((g) => g.heading)))
+    const proof = read('docs/research/vision-bestandsaufnahme.md').split(/^## /m).find((s) => s.startsWith('6. '))!
+    const [orte, weg, antwort, laender, listed, meldungen] = gruppen.flatMap((g) => g.funde)
+    expect(orte!.zahl).toBe(String(VISION_STELLEN.length))
+    expect(`${weg!.zahl} ${weg!.von}`).toBe(`${visionLuecken('vorlage', 'zusammenhang')} von ${VISION_STELLEN.length}`)
+    expect(`${antwort!.zahl} ${antwort!.von}`).toBe(`${accounts.classes[3]} von ${accounts.vorlagen}`)
+    expect(proof).toContain(`| ${antwort!.zahl} ${antwort!.von} Regierungsvorlagen sagen nichts darüber`)
+    expect(proof).toContain(`| ${laender!.zahl} Länder mit eigenen Gesetzesentwürfen`)
+    expect(proof).toContain(`| ${listed!.zahl} ${listed!.von} überfälligen EU-Richtlinien`)
+    expect(proof).toContain(`| ${meldungen!.zahl} Meldungen`)
+  })
+
+  it('name the Länder of the overdue directives no more than the official list does', () => {
+    for (const f of TEXTE.VISION_WARUM_DE.gruppen.flatMap((g) => g.funde)) {
+      for (const land of Object.values(LAND_NAME)) expect(JSON.stringify(f), f.heading).not.toContain(land)
+    }
+  })
+
   it('say „meist ohne" of the way over members of parliament, which had one in some cases', () => {
     const { antragLaws, groups } = BEDINGUNGEN_GESETZE.movers
     const kinds = groups.flatMap((g) => g.laws.map((l) => l.kind))

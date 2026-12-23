@@ -66,6 +66,17 @@ table. What an entry holds, and the other areas: `docs/decisions.md`.
   committed to the goal, once one has: by its government or its parliament,
   in public, with a date and a link. Until then nothing is said about it,
   since „noch niemand" would read as a reproach.
+- **What is laborious is said for two sides, three findings each**
+  (maintainer, 23.12.2026; `VisionWarum`): who lives with laws and who makes
+  them, under the same two headings as „Wem es nützt", so trouble and gain
+  answer each other. The page is meant to win over the ones who would
+  publish, and three findings from a reader's side alone did not say what it
+  costs them. A finding belongs to the side whose work it is: the 140
+  reports to the EU are an administration's, the 105 Vorlagen that say
+  nothing about the Begutachtung are a trouble of who wrote a Stellungnahme.
+  A figure stands on the page once: told here, it left „Wem es nützt". „10
+  von 24" names no Land, because the official list names none, and says
+  „auch Sache der Länder", since a ministry is responsible for each as well.
 - **An answer is published, a proven gap, or closed to programs, and each has
   its evidence** (`docs/research/vision-bestandsaufnahme.md`, one row per
   answer; `tests/vision.test.ts` holds the page against it). One proven gap

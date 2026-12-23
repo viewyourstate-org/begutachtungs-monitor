@@ -30,8 +30,8 @@ import { VISION_STELLEN, visionLuecken } from './visionBestand'
 export interface VisionLinkText { before: string; link: { label: string; href: string }; after: string }
 
 const { laws, accounts } = BEDINGUNGEN
-/** „keine im Ganzen, 12 bei einzelnen Bestimmungen": the first two classes of the hand reading. */
-const [IM_GANZEN, EINZELNE] = accounts.classes as [number, number]
+/** „keine im Ganzen, 12 bei einzelnen Bestimmungen", 105 „sagt dazu nichts": three classes of the hand reading; the one between them only mentions the Begutachtung. */
+const [IM_GANZEN, EINZELNE, , NICHTS_DAZU] = accounts.classes as [number, number, number, number]
 
 export const VISION_DE = {
   /** The h1's large line, under the page's name (`PAGE_NAME_DE`), cut where it breaks on a wide window. */
@@ -116,37 +116,102 @@ export const VISION_WEGE_DE = {
 /* Warum es mühsam ist                                                 */
 /* ------------------------------------------------------------------ */
 
+/** Two groups the page speaks of twice: what is laborious for them here, and what they gain in `VISION_NUTZEN_DE`. */
+const WER_DE = { lebt: 'Wer mit Gesetzen lebt', macht: 'Wer Gesetze macht' } as const
+
+/** One finding: a figure whose `text` reads on from it („6 von 10 Stellen verweisen …"), what stands behind it, and the goal. */
+export interface VisionFund {
+  heading: string
+  zahl: string
+  von?: string
+  text: string
+  mehr: string | VisionLinkText
+  schreibweisen?: readonly string[]
+  ziel: string
+}
+
+/**
+ * Three findings for each side, in the order of its work: to find a draft,
+ * follow it and learn what became of one's Stellungnahme; to prepare a law,
+ * keep the overview and report it to the EU.
+ */
+const VISION_FUNDE: readonly { heading: string; funde: readonly VisionFund[] }[] = [
+  {
+    heading: WER_DE.lebt,
+    funde: [
+      {
+        heading: 'Zehn Orte, jeder anders gebaut',
+        zahl: '10',
+        text: 'Orte muss man im Blick behalten, um keine Frist zum Mitreden zu verpassen: das Parlament für den Bund und je eine Website pro Land.',
+        mehr: {
+          before: 'Ein Verein, der in mehreren Ländern arbeitet, sucht sie einzeln ab. Dasselbe gilt für jedes Programm, das für ihn sucht: Baut ein Land seine Website um, findet es dort nichts mehr, bis jemand nachbessert. Das Bundeskanzleramt führt selbst eine ',
+          link: { label: 'Liste mit Links', href: 'https://www.bundeskanzleramt.gv.at/agenda/verfassung/legistik/aktuelle-begutachtungsverfahren-links.html' },
+          after: ' zu allen zehn.',
+        },
+        ziel: 'Alle zehn stellen ihre Entwürfe in derselben Datenstruktur ins RIS, wie heute schon ihre Gesetze. Der Bund tut es seit 2004.',
+      },
+      {
+        heading: 'Der Weg hat Lücken',
+        zahl: String(visionLuecken('vorlage', 'zusammenhang')),
+        von: `von ${VISION_STELLEN.length}`,
+        text: 'Stellen verweisen in der Regierungsvorlage nicht immer auf den Entwurf und die Stellungnahmen dazu.',
+        mehr: 'Wer wissen will, was aus den Stellungnahmen wurde, muss die Vorlage dann selbst suchen, meist über den Titel, im Verzeichnis des Parlaments oder des Landtags. Das ist die öffentliche Suche, in der alle Vorlagen, Berichte und Protokolle stehen.',
+        ziel: 'Jede Station verweist auf die davor, sobald sie erscheint, und der Entwurf bleibt auffindbar.',
+      },
+      {
+        heading: 'Was wurde aus der Stellungnahme?',
+        zahl: String(NICHTS_DAZU),
+        von: `von ${accounts.vorlagen}`,
+        text: 'Regierungsvorlagen des Bundes sagen nichts darüber, was sie aus der Begutachtung übernommen haben.',
+        mehr: `2017 bat der Nationalrat die Bundesregierung einstimmig um diese Angabe (Entschließung 200/E). Von den ${accounts.vorlagen} Vorlagen der ${periodDe()}, die aus einem begutachteten Entwurf entstanden, sagen es ${EINZELNE} bei einzelnen Bestimmungen, ${IM_GANZEN === 0 ? 'keine' : IM_GANZEN} im Ganzen.`,
+        ziel: 'Jede Vorlage sagt, was aus jeder Anregung wurde, auch wenn sie ihr nicht folgt.',
+      },
+    ],
+  },
+  {
+    heading: WER_DE.macht,
+    funde: [
+      {
+        // At least five: some Länder take their drafts offline, and Tirol's older ones are closed to programs.
+        heading: 'Fünf Länder, dieselbe Aufgabe',
+        zahl: '5',
+        text: 'Länder schrieben zur selben EU‑Richtlinie über Gleichbehandlungsstellen eigene Gesetzesentwürfe.',
+        mehr: {
+          before: 'Jedes veröffentlichte sie auf seiner eigenen Website. Wer von den anderen lernen will, sucht dort einzeln, und manche Länder nehmen ihre Entwürfe später vom Netz. Darum können es auch mehr als fünf sein: Gefunden haben wir sie ',
+          link: { label: 'mit dem Monitor', href: '/eu-recht/richtlinie/2024/1499' },
+          after: ', der alle zehn Orte abfragt.',
+        },
+        ziel: 'Jeder Entwurf verweist auf die Richtlinie, die er umsetzt. Dann zeigt eine Abfrage, was die anderen gerade vorbereiten.',
+      },
+      {
+        heading: 'Überfällig, aber wo?',
+        zahl: '10',
+        von: 'von 24',
+        text: 'überfälligen EU‑Richtlinien sind auch Sache der Länder, Stand\u00A001.07.2026.',
+        mehr: {
+          before: 'So antwortete der Bundeskanzler ',
+          link: { label: 'auf eine Anfrage im Nationalrat', href: 'https://www.parlament.gv.at/gegenstand/XXVIII/AB/6045' },
+          after: '. Seine Liste nennt die zuständigen Ministerien einzeln, die Länder nur als „Bundesländer“. Welche davon noch etwas beschließen müssen, bleibt offen.',
+        },
+        ziel: 'Jedes Gesetz nennt die Richtlinie, die es umsetzt, auch als eigene Angabe im RIS. Dann sieht man für jede Richtlinie, wer sein Gesetz schon beschlossen hat.',
+      },
+      {
+        heading: 'Eine Richtlinie, zehn Gesetzgeber',
+        zahl: '140',
+        text: 'Meldungen zur Umsetzung der Richtlinie (EU) 2023/2413 für erneuerbare Energie hat Österreich der EU‑Kommission geschickt.',
+        mehr: 'Manche Gesetze stehen mehrfach darin, und ob alles umgesetzt ist, zeigt die Liste nicht. 44 Meldungen haben keinen Link, und keine nennt die feste Adresse aus dem RIS. Schon die Nummern der Gesetzblätter stehen verschieden da:',
+        schreibweisen: ['LGBl. Nr. 19/2025', 'LGBl Nr 53/2025', 'LGBl.Nr 21/2025', 'LGBl. 7800', '12/2021 idF 29/2022'],
+        ziel: 'Jede Meldung nennt die feste Adresse des Gesetzes aus dem RIS. Dann führt sie zum richtigen Gesetz, egal wie jemand die Nummer schreibt.',
+      },
+    ],
+  },
+]
+
 export const VISION_WARUM_DE = {
   heading: 'Warum man den Weg heute nur mühsam verfolgen kann',
   lead: 'Der Begutachtungs-Monitor zeigt, dass es geht. Er zeigt auch, was es dafür braucht: für jedes Land ein eigenes Leseprogramm und Handarbeit, sobald eine Website umgebaut wird. Von den Ländern stehen ausschließlich die fertigen Gesetze gleich aufgebaut an einem Ort: im RIS, dem Rechtsinformationssystem des Bundes. Der Bund stellt dort auch seine Entwürfe und Regierungsvorlagen ein.',
   ziel: 'Ziel',
-  orte: {
-    heading: 'Zehn Orte, jeder anders gebaut',
-    zahl: '10',
-    text: 'Orte muss man im Blick behalten, um keine Frist zum Mitreden zu verpassen: das Parlament für den Bund und je eine Website pro Land.',
-    mehr: {
-      before: 'Ein Verein, der in mehreren Ländern arbeitet, sucht sie einzeln ab. Dasselbe gilt für jedes Programm, das für ihn sucht: Baut ein Land seine Website um, findet es dort nichts mehr, bis jemand nachbessert. Das Bundeskanzleramt führt selbst eine ',
-      link: { label: 'Liste mit Links', href: 'https://www.bundeskanzleramt.gv.at/agenda/verfassung/legistik/aktuelle-begutachtungsverfahren-links.html' },
-      after: ' zu allen zehn.',
-    } satisfies VisionLinkText,
-    ziel: 'Alle zehn stellen ihre Entwürfe in derselben Datenstruktur ins RIS, wie heute schon ihre Gesetze. Der Bund tut es seit 2004.',
-  },
-  weg: {
-    heading: 'Der Weg hat Lücken',
-    zahl: String(visionLuecken('vorlage', 'zusammenhang')),
-    von: `von ${VISION_STELLEN.length}`,
-    text: 'Stellen verweisen in der Regierungsvorlage nicht immer auf den Entwurf und die Stellungnahmen dazu.',
-    mehr: 'Wer wissen will, was aus den Stellungnahmen wurde, muss die Vorlage dann selbst suchen, meist über den Titel, im Verzeichnis des Parlaments oder des Landtags. Das ist die öffentliche Suche, in der alle Vorlagen, Berichte und Protokolle stehen.',
-    ziel: 'Jede Station verweist auf die davor, sobald sie erscheint, und der Entwurf bleibt auffindbar.',
-  },
-  richtlinie: {
-    heading: 'Eine Richtlinie, zehn Gesetzgeber',
-    zahl: '140',
-    text: 'Meldungen zur Umsetzung der Richtlinie (EU) 2023/2413 für erneuerbare Energie hat Österreich der EU-Kommission geschickt.',
-    mehr: '98 nennen ein Landesgesetz, 15 ein Bundesgesetz, 18 eine Verordnung, 9 eine Förderrichtlinie oder Ähnliches. Manche Gesetze stehen mehrfach darin. Ob alles umgesetzt ist, zeigt die Liste nicht. 44 Meldungen haben keinen Link, und keine nennt die feste Adresse aus dem RIS. Schon die Nummern der Gesetzblätter stehen verschieden da:',
-    schreibweisen: ['LGBl. Nr. 19/2025', 'LGBl Nr 53/2025', 'LGBl.Nr 21/2025', 'LGBl. 7800', '12/2021 idF 29/2022'],
-    ziel: 'Die Richtlinie, die ein Gesetz umsetzt, steht nicht nur im Text, sondern auch als eigene Angabe im RIS. Und jede Meldung nennt die feste Adresse des Gesetzes. Dann zeigt eine Abfrage, was alle zehn beschlossen haben.',
-  },
+  gruppen: VISION_FUNDE,
 } as const
 
 /* ------------------------------------------------------------------ */
@@ -298,7 +363,7 @@ export const VISION_NUTZEN_DE = {
   heading: 'Wem eine gemeinsame Datenstruktur nützt',
   gruppen: [
     {
-      heading: 'Wer mit Gesetzen lebt',
+      heading: WER_DE.lebt,
       zeilen: [
         { wer: 'Menschen und Vereine', text: 'Sie finden jede Begutachtung an einem Ort, ein kleiner Verein so leicht wie ein großer Verband, und sehen, was aus ihrer Stellungnahme wurde.', dazu: 'Im Bund soll die Frist im Regelfall mindestens sechs Wochen betragen. Mehr als die Hälfte der Entwürfe hatte höchstens vier. Jeder Tag, an dem man sucht, fehlt für die Stellungnahme.' },
         { wer: 'Gemeinden', text: 'Sie erfahren früh, was ein Gesetz ihnen aufträgt.', dazu: 'Sie führen Gesetze von Bund und Land aus und erlassen dazu eigene Verordnungen.' },
@@ -306,18 +371,18 @@ export const VISION_NUTZEN_DE = {
       ],
     },
     {
-      heading: 'Wer Gesetze macht',
+      heading: WER_DE.macht,
       zeilen: [
         { wer: 'Landtage', text: 'Sie sehen, was die Landesregierung nach der Begutachtung am Entwurf geändert hat, und was die anderen Landtage zum selben Thema beschlossen haben.', dazu: 'In Salzburg zum Beispiel beschreibt die Regierungsvorlage, was die Begutachtung ergab. Zum Entwurf und zu den Stellungnahmen führt sie nur in einzelnen Fällen.' },
-        { wer: 'Nationalrat', text: 'Er kann prüfen, worum er selbst gebeten hat.', dazu: `2017 bat er einstimmig, dass jede Regierungsvorlage sagt, welchen Anregungen aus der Begutachtung sie folgt (Entschließung 200/E). Von ${accounts.vorlagen} Vorlagen der ${periodDe()}, die aus einem begutachteten Entwurf entstanden, sagt das ${IM_GANZEN === 0 ? 'keine' : IM_GANZEN} im Ganzen, ${EINZELNE} bei einzelnen Bestimmungen.` },
-        { wer: 'Ministerien und Landesregierungen', text: 'Sie sehen, was die anderen gerade vorbereiten, und lernen beim eigenen Entwurf vom Entwurf eines anderen Landes. Eine Stellungnahme zeigt auf den Paragraphen, den sie meint.', dazu: 'Der Bund und jedes Land schicken einander ihre Entwürfe schon heute, seit 1999 (Konsultationsmechanismus). Die Entwürfe der anderen acht bekommt ein Land nicht.' },
+        { wer: 'Nationalrat', text: 'Er kann prüfen, worum er selbst gebeten hat: dass jede Regierungsvorlage sagt, welchen Anregungen aus der Begutachtung sie folgt.' },
+        { wer: 'Ministerien und Landesregierungen', text: 'Sie sehen, was die anderen gerade vorbereiten, und lernen beim eigenen Entwurf vom Entwurf eines anderen Landes. Eine Stellungnahme zeigt auf den Paragraphen, den sie meint.', dazu: 'Der Bund und jedes Land schicken einander ihre Entwürfe schon heute, seit 1999 (Konsultationsmechanismus). Dass ein Land seine Entwürfe auch den anderen acht schickt, sieht er nicht vor.' },
       ],
     },
     {
       heading: 'Österreich als Ganzes',
       zeilen: [
         { wer: 'Weniger doppelte Arbeit', text: 'Einmal erfassen, überall verwenden: Ein Entwurf trägt seine Angaben selbst weiter, bis ins Gesetzblatt. Was von sich aus veröffentlicht ist, muss nicht auf jede Anfrage einzeln beantwortet werden. Wer Recht bereinigen will, sieht, was gilt und was worauf verweist.', dazu: 'Die Bereinigung von 2018 erfasste rund 5.000 Bundesvorschriften aus der Zeit vor 2000; rund 2.450 sollten außer Kraft treten. Wie viel eine gemeinsame Datenstruktur spart, dafür kennen wir keine Zahl.' },
-        { wer: 'Neun Länder lernen voneinander', text: 'Bauordnung, Kindergarten, Naturschutz: Neun Länder geben neun Antworten auf dieselbe Frage. In derselben Datenstruktur lassen sie sich vergleichen, und jedes Land kann vom anderen lernen, ohne etwas übernehmen zu müssen.', dazu: 'Zur Richtlinie (EU) 2023/2413 meldete jedes der neun Länder eigene Gesetze.' },
+        { wer: 'Neun Länder lernen voneinander', text: 'Bauordnung, Kindergarten, Naturschutz: Neun Länder geben neun Antworten auf dieselbe Frage. In derselben Datenstruktur lassen sie sich vergleichen, und jedes Land kann vom anderen lernen, ohne etwas übernehmen zu müssen.' },
         { wer: 'Österreich in Europa', text: 'Es sieht auf einen Blick, wie weit eine Richtlinie umgesetzt ist, und kann in Brüssel mitreden, solange ihr Inhalt noch offen ist.', dazu: 'Was eine Richtlinie vorgibt, kann kein Landtag mehr ändern.' },
         { wer: 'Vertrauen', text: 'Was aus den Stellungnahmen wurde, wird sichtbar, auch wenn nichts übernommen wurde.', dazu: 'Medien und Forschung streiten dann über dieselben Fakten.' },
       ],
@@ -440,6 +505,13 @@ export const VISION_QUELLEN: readonly VisionQuelle[] = [
     ', die Entwürfe des Bundes und die Angaben zu EU‑Richtlinien im RIS und die Angaben zur Schweiz bei ',
     { label: 'Fedlex', href: 'https://www.fedlex.admin.ch' },
     ', ihrem Rechtsportal, sind abgefragt am 23.12.2026.',
+  ],
+  [
+    'Die Liste der überfälligen EU‑Richtlinien ist Beilage 5 der ',
+    { label: 'Anfragebeantwortung 6045/AB', href: 'https://www.parlament.gv.at/gegenstand/XXVIII/AB/6045' },
+    ' des Bundeskanzlers vom 16.09.2026. Die Entwürfe der Länder zur ',
+    { label: 'Richtlinie (EU) 2024/1499', href: '/eu-recht/richtlinie/2024/1499' },
+    ' sind gezählt am 23.12.2026.',
   ],
   [
     'Für das Mitreden haben wir an diesem Tag 50 Staaten in Europa durchgesehen, nicht alle gleich gründlich: Manche Websites sperren Programme, einige Parlamente fehlen. Feste Stufen für die Antwort fanden wir in Estland, Kosovo, Kroatien, Lettland, Serbien, der Slowakei und Tschechien.',
