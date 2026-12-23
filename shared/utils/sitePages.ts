@@ -111,7 +111,7 @@ const SHAPES: PageShape[] = [
   ...[
     '/', '/abonnieren', '/bund', '/bund/anliegen', '/bund/entwuerfe', '/daten', '/datenschutz', '/eu', '/eu/anliegen', '/eu/vorhaben',
     '/eu-recht', '/feedback', '/genauigkeit', '/impressum', '/laender', '/laender/alle', '/quellen', '/rechtslage', '/suche', '/ueber',
-    '/vision', WEGE_PATH, '/zahlen', '/zugriffe',
+    '/vision', '/vision/aufgaben', '/vision/luecken', WEGE_PATH, '/zahlen', '/zugriffe',
   ].map((template) => ({ template })),
   /* A Land's list (10.12.2026): its slug, one of nine words of the site's own. */
   { template: '/laender/[land]', params: each((slug) => LANDS.some((land) => LAND_SLUG[land] === slug)) },

@@ -21,8 +21,8 @@
  *
  * German copy lives here, beside the keys. Pure module.
  */
-import type { LocationQuery, RouteLocationRaw } from 'vue-router'
-import { VISION_CHANGE_PARAM } from '#shared/utils/visionAddress'
+import type { RouteLocationRaw } from 'vue-router'
+import { VISION_CHANGE_PARAM, VISION_TASKS_PATH } from '#shared/utils/visionAddress'
 import { VISION_BEISPIEL_LUECKEN, VISION_BEISPIEL_STATIONEN, type VisionBeispielStation, type VisionFeld } from './visionBeispiel'
 
 /**
@@ -41,8 +41,14 @@ export const VISION_BRAUCHT_DE: Readonly<Record<VisionBraucht, string>> = {
 export type VisionWerMit = 'selbst' | 'zwei' | 'alle'
 export const VISION_WER_MIT: Readonly<Record<VisionBraucht, VisionWerMit>> = { anweisung: 'selbst', entscheidung: 'selbst', abmachung: 'zwei', einigung: 'alle' }
 
-/** The formats of the goal, by the name they have on the page; „RIS‑Format" is the XML the Gesetzblätter stand in there. */
-export type VisionStandardName = 'RIS‑Format' | 'ELI' | 'ELI‑DL' | 'Akoma Ntoso' | 'DCAT‑AP'
+/**
+ * The formats of the goal, by the name they have on the page; „RIS‑Format"
+ * is the XML the Gesetzblätter stand in there. „gemeinsame Regel" where no
+ * standard exists yet: ELI‑DL has no field for where one writes to, for the
+ * consent, or for the answer to a suggestion, so its name alone would
+ * promise what is not there (24.12.2026).
+ */
+export type VisionStandardName = 'RIS‑Format' | 'ELI' | 'ELI‑DL' | 'Akoma Ntoso' | 'DCAT‑AP' | 'gemeinsame Regel'
 
 export interface VisionAenderung {
   nr: number
@@ -102,7 +108,7 @@ export const VISION_INSTITUTIONEN: readonly VisionInstitution[] = [
       {
         nr: 2,
         titel: 'Verweis und Liste in der Vorlage',
-        standards: ['ELI', 'ELI‑DL'],
+        standards: ['ELI', 'gemeinsame Regel'],
         heute: 'Die Vorlage sagt, was die Begutachtung ergab, aber selten, wo Entwurf und Stellungnahmen stehen.',
         ort: 'Regierungsvorlage',
         neu: 'sie verweist auf den Entwurf und seine Stellungnahmen, und eine Liste sagt, was aus jeder Anregung wurde',
@@ -203,12 +209,13 @@ export const VISION_INSTITUTIONEN: readonly VisionInstitution[] = [
       {
         nr: 8,
         titel: 'Mitreden im Landtag',
-        standards: ['ELI‑DL'],
+        standards: ['gemeinsame Regel'],
         heute: 'Beim Eintrag steht nicht, ob man sich noch äußern kann.',
         ort: 'Register',
         neu: 'eine Angabe dazu, auch wenn die Antwort Nein ist',
         schon: 'das Parlament des Bundes, mit Formular',
         braucht: 'entscheidung',
+        dazu: 'als Daten zusammen mit Nr. 13',
         wo: 'der Eintrag der Vorlage oder des Antrags im Register des Landtags',
         format: 'ja oder nein, bis wann (oder „solange das Verfahren läuft“) und an wen, auf der Grundlage von ELI‑DL, wie in Nr. 13',
         ablauf: 'beim Anlegen des Eintrags',
@@ -238,7 +245,7 @@ export const VISION_INSTITUTIONEN: readonly VisionInstitution[] = [
       {
         nr: 10,
         titel: 'Platz für Entwürfe und Vorlagen der Länder',
-        standards: ['Akoma Ntoso', 'ELI‑DL'],
+        standards: ['RIS‑Format', 'ELI‑DL', 'Akoma Ntoso'],
         heute: 'Das RIS nimmt von den Ländern Gesetzblätter und geltendes Recht an, keine Entwürfe und keine Vorlagen.',
         ort: 'RIS',
         neu: 'es nimmt beides an, mit denselben Angaben wie beim Bund',
@@ -281,17 +288,17 @@ export const VISION_INSTITUTIONEN: readonly VisionInstitution[] = [
         neu: 'jedes Dokument hat eine feste Adresse, verweist auf die Station davor und nennt die Nummer des Verfahrens',
         schon: 'feste Adressen: die Schweiz und das Europäische Parlament; eine Nummer von der Beteiligung bis zum Beschluss der Regierung: Lettland',
         braucht: 'einigung',
-        dazu: 'auch der Landtage',
+        dazu: 'auch der Landtage. Für alles, was im RIS liegt, vergibt das Bundeskanzleramt die Adresse.',
         wo: 'überall, wo ein Dokument zum ersten Mal erscheint: Entwurf, Stellungnahme, Vorlage, Antrag, Bericht, Beschluss',
         format: 'dieselbe Regel wie beim Gesetzblatt (ELI), mit ihrer Erweiterung für Entwürfe und Verfahren (ELI‑DL). Dazu eine Nummer für das ganze Verfahren: Die erste Station vergibt sie, jede spätere nennt sie. So hält der Zusammenhang auch, wenn ein Verweis fehlt.',
-        ablauf: 'Das Dokument bekommt die Adresse, wenn es erscheint, und behält sie. Steht es an zwei Orten, gilt dieselbe. Es verweist zurück und nie nach vorne, denn die Adresse der nächsten Station kennt noch niemand.',
+        ablauf: 'Das Dokument bekommt die Adresse, wenn es erscheint, und behält sie. Steht es an zwei Orten, nennen beide dieselbe. Es verweist zurück und nie nach vorne, denn die Adresse der nächsten Station kennt noch niemand.',
         grundlage: 'freiwillig, wie ELI in der ganzen EU. Dass nichts verschwindet, sagt jede Institution für sich zu.',
         felder: ['dokumente:entwurf', 'dokumente:vorlage', 'dokumente:landtag', 'auffindbar:entwurf', 'auffindbar:vorlage', 'auffindbar:landtag', 'zusammenhang:begutachtung', 'zusammenhang:landtag'],
       },
       {
         nr: 13,
         titel: 'Angaben zum Mitreden',
-        standards: ['ELI‑DL'],
+        standards: ['gemeinsame Regel'],
         heute: 'Frist, Adresse und Stellungnahmen zeigt jede Stelle anders.',
         ort: 'Bei allen zehn',
         neu: 'dieselben Angaben zu Frist, Stellungnahme und Antwort, abrufbar über eine Schnittstelle',
@@ -314,15 +321,12 @@ export const VISION_INSTITUTIONEN: readonly VisionInstitution[] = [
 
 export const VISION_AENDERUNGEN: readonly VisionAenderung[] = VISION_INSTITUTIONEN.flatMap((i) => i.aenderungen)
 
-/** The anchor of an institution's lane in the figure, by its place in `VISION_INSTITUTIONEN`: `VisionAufgaben` leads there. */
-export const visionLaneId = (i: number): string => `aendern-${['land', 'landtag', 'ris', 'alle'][i]}`
-
 /** The anchor of a change's line; `visionAenderungTo` opens it too. */
 export const visionAenderungId = (nr: number): string => `aenderung-${nr}`
 
-/** The address that opens a change and brings it into view, whatever else stands open: `?aenderung=7#aenderung-7`. */
-export const visionAenderungTo = (query: LocationQuery, nr: number): RouteLocationRaw =>
-  ({ query: { ...query, [VISION_CHANGE_PARAM]: String(nr) }, hash: `#${visionAenderungId(nr)}` })
+/** The address that opens a change and brings it into view, from any part of the vision: `/vision/aufgaben?aenderung=7#aenderung-7`. */
+export const visionAenderungTo = (nr: number): RouteLocationRaw =>
+  ({ path: VISION_TASKS_PATH, query: { [VISION_CHANGE_PARAM]: String(nr) }, hash: `#${visionAenderungId(nr)}` })
 
 /** Who could close a gap of the example: the changes that name the field, by institution. */
 export function visionWer(feld: VisionFeld): { institution: string; aenderungen: VisionAenderung[] }[] {
@@ -386,8 +390,10 @@ export const grossDe = (t: string): string => t.charAt(0).toUpperCase() + t.slic
 
 /** The words of the second half of „Wer was ändern kann“: the same four as above it, at the example. */
 export const VISION_AENDERN_DE = {
-  heading: 'Im Einzelnen: das Beispiel Salzburg',
-  lead: `${grossDe(visionZahlDe())} Änderungen bringen das Gesetz aus Salzburg ans Ziel. ${grossDe(visionZahlDe('selbst'))} davon kann eine Institution allein beschließen: die Landesregierung ${visionZahlDe('anweisung', 'Landesregierung')}, der Landtag ${visionZahlDe('entscheidung', 'Landtag')}, das Bundeskanzleramt ${visionZahlDe('anweisung', 'Bundeskanzleramt')}.`,
+  heading: `${grossDe(visionZahlDe())} Änderungen am Beispiel Salzburg`,
+  /** Which law, for who comes here first; the link leads to its table on the second part. */
+  gesetz: { before: 'Wie das im Einzelnen aussieht, zeigt ', link: 'ein Gesetz aus Salzburg', after: ' über Anlagen für erneuerbare Energie.' },
+  lead: `${grossDe(visionZahlDe())} Änderungen bringen es ans Ziel. Über ${visionZahlDe('selbst')} davon entscheidet eine einzige Institution: die Landesregierung über ${visionZahlDe('anweisung', 'Landesregierung')}, der Landtag über ${visionZahlDe('entscheidung', 'Landtag')}, das Bundeskanzleramt über ${visionZahlDe('anweisung', 'Bundeskanzleramt')}.`,
   ueberblick: 'Jede Änderung am Weg des Gesetzes',
   ueberblickText: 'Jeder Balken liegt an den Stationen, an denen die Änderung wirkt. Jede Zeile lässt sich öffnen und zeigt heute, das Ziel, das Format und was es dafür braucht.',
   legende: {

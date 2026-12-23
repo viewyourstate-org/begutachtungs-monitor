@@ -18,7 +18,7 @@
  * second time, 5,950 px of it on a phone.
  */
 import { VISION_CHANGE_PARAM } from '#shared/utils/visionAddress'
-import { VISION_AENDERN_DE as DE, VISION_AENDERUNGEN, VISION_INSTITUTIONEN, VISION_WEG_STATIONEN, VISION_WER_MIT, visionAenderungId, visionLaneId, visionStrecke, type VisionAenderung, type VisionWerMit } from '~/utils/visionAenderungen'
+import { VISION_AENDERN_DE as DE, VISION_AENDERUNGEN, VISION_INSTITUTIONEN, VISION_WEG_STATIONEN, VISION_WER_MIT, visionAenderungId, visionStrecke, type VisionAenderung, type VisionWerMit } from '~/utils/visionAenderungen'
 import { visionOpenAt, visionToggleTo } from '~/utils/visionMarks'
 
 const BAR: Record<VisionWerMit, string> = {
@@ -49,7 +49,7 @@ const detailId = (nr: number) => `${visionAenderungId(nr)}-details`
 const stay = useStayPut(() => offen.value)
 
 /* The names beside the way from 40rem, above it on a phone. */
-const COLUMNS = 'grid @[40rem]:grid-cols-[18.5rem_minmax(0,1fr)_7rem]'
+const COLUMNS = 'grid @[40rem]:grid-cols-[18rem_minmax(0,1fr)_8.5rem]'
 const WAY = 'grid grid-cols-5 px-4.25 @[40rem]:px-0'
 </script>
 
@@ -76,7 +76,7 @@ const WAY = 'grid grid-cols-5 px-4.25 @[40rem]:px-0'
       </ol>
       <span class="hidden self-end pb-0.5 pl-4 text-xs leading-tight font-semibold text-ink @[40rem]:block">{{ DE.standard }}</span>
     </div>
-    <section v-for="(inst, ii) in VISION_INSTITUTIONEN" :id="visionLaneId(ii)" :key="inst.name" class="relative scroll-mt-16" :class="ii > 0 && 'border-t border-hairline'">
+    <section v-for="(inst, ii) in VISION_INSTITUTIONEN" :key="inst.name" class="relative" :class="ii > 0 && 'border-t border-hairline'">
       <!-- A line down from each station, behind the bars; on a phone the names stand there. -->
       <div class="absolute inset-0 hidden @[40rem]:grid" :class="COLUMNS" aria-hidden="true">
         <div :class="WAY" class="col-start-2"><span v-for="s in stationen" :key="s.key" class="mx-auto w-px bg-hairline" /></div>
@@ -88,14 +88,14 @@ const WAY = 'grid grid-cols-5 px-4.25 @[40rem]:px-0'
       </div>
       <ul role="list" class="relative pb-2">
         <li v-for="a in inst.aenderungen" :id="visionAenderungId(a.nr)" :key="a.nr" :data-deep-link="isOpen(a.nr) || undefined" class="scroll-mt-16">
-          <div class="relative hover:bg-hover" :class="COLUMNS">
+          <div class="relative items-center hover:bg-hover" :class="COLUMNS">
             <p class="text-sm">
               <NuxtLink
                 :to="toggleTo(a.nr)"
                 replace
                 :aria-expanded="isOpen(a.nr) ? 'true' : 'false'"
                 :aria-controls="detailId(a.nr)"
-                class="flex min-h-target items-center gap-2 py-1 pr-3 pl-5 leading-snug font-medium text-ink focus-ring-off after:absolute after:inset-0 after:rounded-lg focus-visible:after:outline-2 focus-visible:after:-outline-offset-2 focus-visible:after:outline-accent"
+                class="flex min-h-target items-center gap-2 pt-1 pb-2 pr-3 pl-5 @[40rem]:pb-1 leading-snug font-medium text-ink focus-ring-off after:absolute after:inset-0 after:rounded-lg focus-visible:after:outline-2 focus-visible:after:-outline-offset-2 focus-visible:after:outline-accent"
                 @click="stay"
               >
                 <UIcon name="i-lucide-chevron-down" class="size-4 shrink-0 text-ink-muted transition-transform" :class="isOpen(a.nr) && 'rotate-180'" aria-hidden="true" />
@@ -105,7 +105,7 @@ const WAY = 'grid grid-cols-5 px-4.25 @[40rem]:px-0'
               </NuxtLink>
             </p>
             <!-- On a phone the standard stands under the name, before the bar; aloud it does everywhere. -->
-            <p class="-mt-2 pr-3 pb-2 pl-17 text-xs leading-snug text-ink-secondary @[40rem]:order-last @[40rem]:mt-0 @[40rem]:self-center @[40rem]:py-1 @[40rem]:pl-4"><span class="sr-only">{{ DE.standard }}: </span>{{ a.standards.join(', ') }}</p>
+            <p class="-mt-2 pr-3 pb-2 pl-17 text-xs leading-snug text-ink-secondary @[40rem]:order-last @[40rem]:mt-0 @[40rem]:self-center @[40rem]:py-1 @[40rem]:pl-4"><span class="sr-only">{{ DE.standard }}: </span><VisionStandards :namen="a.standards" /></p>
             <div :class="WAY" class="items-center @max-[40rem]:pb-3" aria-hidden="true">
               <span class="mx-0.75 h-4 rounded-[4px]" :class="BAR[VISION_WER_MIT[a.braucht]]" :style="spanOf(a)" />
             </div>

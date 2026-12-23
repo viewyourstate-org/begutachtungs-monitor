@@ -234,7 +234,7 @@ const fault = { before: '… ab dem Jahr ', wrong: '2092', after: ' jährlich �
         <NuxtLink to="/ueber#contact" class="link-inline">Kontakt</NuxtLink>.
         Was der Bund und die Länder zu einem Gesetzesentwurf
         veröffentlichen, steht unter
-        <NuxtLink to="/vision#uebersicht" class="link-inline">Vision für die Gesetzgebung</NuxtLink>.
+        <NuxtLink to="/vision/luecken#uebersicht" class="link-inline">Vision: Was noch fehlt</NuxtLink>.
       </p>
     </ProseSection>
   </div>

@@ -41,6 +41,17 @@ export const DATEN_TITLE_DE = {
   zugriffe: 'Zugriffe auf den Monitor',
 } as const
 
+/**
+ * The vision's three parts by name (24.12.2026): the links between them,
+ * the large line of the second and the third, and, behind „Vision:", their
+ * name everywhere else (`PAGE_NAME_DE`).
+ */
+export const VISION_PART_NAME_DE = {
+  worum: 'Worum es geht',
+  luecken: 'Was noch fehlt',
+  aufgaben: 'Wer was ändern kann',
+} as const
+
 export interface DatenPage {
   path: string
   /** The page's own title, so the link names where it lands. */

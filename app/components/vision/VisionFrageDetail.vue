@@ -2,7 +2,7 @@
 /**
  * What an opened cell of the example's table on `/vision` says: one question
  * at one station of the law, today, in the goal, and which changes close the
- * gap, by institution, each a link to the change below. Without a station
+ * gap, by institution, each a link to the change on the third part. Without a station
  * (`spalte` null) the whole question, the same at every station, one under
  * the other. A gap that is not Austria's to close (the Commission's portal)
  * says so by naming no one.
@@ -14,7 +14,6 @@ import { VISION_FORM_DE as DE } from '~/utils/visionTexte'
 
 const props = defineProps<{ frage: VisionFrage; spalte: string | null }>()
 
-const route = useRoute()
 const stationen = computed(() => VISION_BEISPIEL_STATIONEN
   .filter((s) => !props.spalte || s.key === props.spalte)
   .map((s) => {
@@ -48,7 +47,7 @@ const ZEILE = 'grid gap-x-6 @[44rem]:grid-cols-[9.5rem_minmax(0,1fr)]'
           <dt class="font-medium text-ink">{{ DE.wer }}</dt>
           <dd>
             <p v-for="w in s.wer" :key="w.institution">
-              {{ w.institution }}:<template v-for="(a, ai) in w.aenderungen" :key="a.nr">{{ ai ? ', ' : ' ' }}<NuxtLink :to="visionAenderungTo(route.query, a.nr)" class="link-inline">{{ a.titel }}</NuxtLink></template>
+              {{ w.institution }}:<template v-for="(a, ai) in w.aenderungen" :key="a.nr">{{ ai ? ', ' : ' ' }}<NuxtLink :to="visionAenderungTo(a.nr)" class="link-inline">{{ a.titel }}</NuxtLink></template>
             </p>
           </dd>
         </div>

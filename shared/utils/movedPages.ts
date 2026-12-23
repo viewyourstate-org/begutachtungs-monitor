@@ -15,7 +15,7 @@
  * Pure module.
  */
 import { BUND_ANLIEGEN_PATH, BUND_DRAFTS_PATH, WEGE_PATH } from './levelPaths'
-import { VISION_PATH } from './visionAddress'
+import { VISION_GAPS_PATH } from './visionAddress'
 
 /**
  * The header turned from kinds to levels, and two lists it named moved with
@@ -28,8 +28,8 @@ export const MOVED_PAGES: Readonly<Record<string, string>> = {
   '/anliegen': BUND_ANLIEGEN_PATH,
   // The EU's ways, on the one page of ways since 10.12.2026.
   '/eu-recht/wege': WEGE_PATH,
-  // „Datenlage der Quellen“, whose place the vision took on 23.12.2026.
-  '/datenlage': VISION_PATH,
+  // „Datenlage der Quellen“, whose question the vision's second part took over.
+  '/datenlage': VISION_GAPS_PATH,
 }
 
 /** The successor of a moved page's path (one slash at its end ignored), or null. */

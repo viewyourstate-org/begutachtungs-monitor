@@ -14,6 +14,7 @@ import type { LandCode } from '#shared/types'
 import { LAND_CODES, LAND_SLUG } from '#shared/utils/laender'
 import { anliegenKindOfSegment } from '#shared/utils/anliegen'
 import { itemKindOfSegment } from '#shared/utils/procedureRoot'
+import { VISION_GAPS_PATH, VISION_PATH, VISION_TASKS_PATH } from '#shared/utils/visionAddress'
 import {
   BUND_ANLIEGEN_PATH,
   BUND_DRAFTS_PATH,
@@ -98,8 +99,10 @@ export const KLASSEN = [
   // `wege` since; the class stays for the days counted before.
   'eu-wege',
   // The vision for lawmaking, `/vision` (23.12.2026), in the place of
-  // `/datenlage` (301 there).
+  // `/datenlage`, and its second and third part (24.12.2026).
   'vision',
+  'vision-luecken',
+  'vision-aufgaben',
   // „Datenlage der Quellen“, `/datenlage`, until 23.12.2026; the class stays
   // for the days counted before.
   'datenlage',
@@ -168,7 +171,9 @@ const FIXED: Record<string, Klasse> = {
   [EU_COUNTRY_PATH]: 'eu-recht',
   [EU_ANLIEGEN_PATH]: 'eu-anliegen',
   [WEGE_PATH]: 'wege',
-  '/vision': 'vision',
+  [VISION_PATH]: 'vision',
+  [VISION_GAPS_PATH]: 'vision-luecken',
+  [VISION_TASKS_PATH]: 'vision-aufgaben',
   '/genauigkeit': 'genauigkeit',
   '/zahlen': 'zahlen',
   '/rechtslage': 'rechtslage',

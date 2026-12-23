@@ -137,7 +137,7 @@ const VOLKSRECHTE_WIDTHS: Partial<Record<VolksrechteColumn, string>> = {
       und wie Menschen selbst ein Gesetz verlangen oder über eines abstimmen
       können. Was der Bund und die Länder zu einem Gesetzesentwurf
       veröffentlichen, steht unter
-      <NuxtLink to="/vision#uebersicht" class="link-inline">Vision für die Gesetzgebung</NuxtLink>.
+      <NuxtLink to="/vision/luecken#uebersicht" class="link-inline">Vision: Was noch fehlt</NuxtLink>.
     </p>
 
     <ProseSection :id="RECHTSLAGE_ANCHOR.begutachtung" :former-id="RECHTSLAGE_ANCHOR.laender" :heading="BEGUTACHTUNG_DE.heading" first>

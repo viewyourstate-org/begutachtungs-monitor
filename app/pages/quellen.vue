@@ -197,7 +197,7 @@ const TIROL_VERORDNUNGEN = LAND_ADDRESSES.t.verordnungen
       Bedingungen. Bei jedem Text auf einer Entwurfsseite steht, woher er
       stammt; Gliederung und Markierung sind vom Monitor. Was der Bund und die
       Länder zu einem Gesetzesentwurf veröffentlichen und was nicht, steht unter
-      <NuxtLink to="/vision#uebersicht" class="link-inline">Vision für die Gesetzgebung</NuxtLink>.
+      <NuxtLink to="/vision/luecken#uebersicht" class="link-inline">Vision: Was noch fehlt</NuxtLink>.
     </p>
 
     <ProseSection id="bund" heading="Bund" first>

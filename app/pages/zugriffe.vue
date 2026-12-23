@@ -180,8 +180,10 @@ const KLASSE_NAME: Record<string, string> = {
   // since, the EU's ways stand on `/wege`. Its counts stay, the row stands
   // in the lighter gray.
   'eu-wege': 'Wege der Gesetzgebung in der EU',
-  // Counted since 23.12.2026, the day the page was made.
+  // Counted since 23.12.2026, the day the page was made; its second and third part since the day after.
   vision: PAGE_NAME_DE['/vision'],
+  'vision-luecken': PAGE_NAME_DE['/vision/luecken'],
+  'vision-aufgaben': PAGE_NAME_DE['/vision/aufgaben'],
   // A page until 23.12.2026, whose place the vision took; its counts stay,
   // the row stands in the lighter gray.
   datenlage: 'Datenlage der Quellen',

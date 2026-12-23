@@ -40,7 +40,7 @@ did not count, so a late round is visible, never false.
 | Taken-up reading | `pnpm corpus:taken-up-unread`, then skill `taken-up-reading` for what it lists | `data/bedingungen-gp<n>-klassen.json` | Unread Vorlagen say „found by search" only; run before the record below |
 | Figures on `/zahlen` | `pnpm corpus:bedingungen-record` (its inputs: `corpus:bedingungen`, `corpus:ohne-begutachtung`, `corpus:bedingungen-statements`, `corpus:bedingungen-ministerium`), `pnpm corpus:bedingungen-stationen`, `pnpm corpus:wege-nutzung` | `shared/data/bedingungen.json`, `bedingungen-gesetze.json`, `bedingungen-stationen.json`, `wege-nutzung.json` | „Stand" under each section of `/zahlen` |
 | What the monitor reads of each source | `pnpm corpus:datenlage`, then `--todo` for the list of what it does not read | `shared/data/datenlage.json`, `shared/utils/datenlage.ts` where a state moved | Silent: no page shows it (`DATENLAGE_CHECKED_ON`) |
-| Vision: what the Bund and the Länder publish | read each answer of `app/utils/visionBestand.ts` again at its source, with the evidence in `docs/research/vision-bestandsaufnahme.md` | both files | „Stand" under the overview on `/vision` |
+| Vision: what the Bund and the Länder publish | read each answer of `app/utils/visionBestand.ts` again at its source, with the evidence in `docs/research/vision-bestandsaufnahme.md` | both files | „Stand" under the overview on `/vision/luecken` |
 
 ## On an event
 

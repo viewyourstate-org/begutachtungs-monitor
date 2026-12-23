@@ -27,7 +27,7 @@
  *
  * An address that opens something without an anchor is held the same way
  * (04.12.2026): an element the page marks `data-deep-link` stands in for
- * the hash. `/vision?quelle=tirol` opens Tirol's row by its query alone,
+ * the hash. `/vision/luecken?quelle=tirol` opens Tirol's row by its query alone,
  * so that a click on a row does not scroll; sent to someone, the address
  * landed at the top of the page, on a phone at the heading and a legend,
  * and a second reader's test found the opened row nowhere in view. The page

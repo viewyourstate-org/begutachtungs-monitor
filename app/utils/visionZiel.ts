@@ -1,13 +1,11 @@
 /**
- * The words of the second half of `/vision` (24.12.2026): what one data
- * structure brings to everyone, who puts which standard in place, what
- * speaks against it, and what has been decided already. The example between
- * the first two stands in `visionBeispiel.ts` and `visionAenderungen.ts`.
+ * The words of what is to be gained and who does what: whom one data
+ * structure helps (the end of `/vision`), and all of `/vision/aufgaben`
+ * but its bars, which come from `visionAenderungen.ts` (24.12.2026).
  *
- * FOUR ANSWERS IN ONE ORDER: what do we get, how does it look at one law,
- * who does what, what about our worries. Until 24.12.2026 the same content stood in
- * five sections and eleven kinds of figure, list and card, each to be
- * learned anew (`docs/decisions/vision.md`, „The second half").
+ * THREE ANSWERS IN ONE ORDER: who does what, with which standard; what
+ * about our worries; what has been decided already. How the forms they take
+ * were chosen: `docs/decisions/vision.md`, „Who can do what".
  *
  * Rules for the words: `visionTexte.ts`. German copy lives here, so a second
  * language can replace it without touching the page. Pure module.
@@ -15,9 +13,12 @@
 import { BEDINGUNGEN } from '#shared/utils/bedingungen'
 import { listDe } from '#shared/utils/draftList/listDe'
 import { grossDe, VISION_ANTWORT_STUFEN, VISION_UNABHAENGIG, visionZahlDe, zahlDe, type VisionStandardName } from './visionAenderungen'
+import { VISION_HAEUFIG, type VisionFrage, type VisionStation } from './visionBestand'
 import { VISION_WER_DE } from './visionTexte'
 
-const { laws } = BEDINGUNGEN
+const { accounts, laws } = BEDINGUNGEN
+/** How many of the Bund's Vorlagen say nothing about what they took over, as on the first part. */
+const NICHTS_DAZU = accounts.classes[3]
 
 /* ------------------------------------------------------------------ */
 /* Wem es nützt                                                        */
@@ -25,7 +26,7 @@ const { laws } = BEDINGUNGEN
 
 export const VISION_NUTZEN_DE = {
   heading: 'Eine gemeinsame Datenstruktur nützt allen',
-  lead: 'Oft trifft eine Aufgabe mehrere Gesetzgeber zugleich, etwa wenn eine Richtlinie der EU umzusetzen ist. Heute voneinander zu wissen, ist mühsam. Mit derselben Datenstruktur wird es einfach.',
+  lead: 'Oft trifft eine Aufgabe mehrere Gesetzgeber zugleich, etwa wenn eine Richtlinie der EU umzusetzen ist. Heute ist es mühsam, voneinander zu wissen. Einfach wird es, wenn alle zehn dieselben Angaben in derselben Ordnung veröffentlichen, als Daten, die Programme direkt abrufen können. Das ist mit einer gemeinsamen Datenstruktur gemeint.',
   /** The two pictures (`VisionNetz`): from one of the ten go nine lines today, and one in the goal. */
   netz: {
     heute: { name: 'Heute', zahl: '9', text: 'Websites muss jede Stelle durchsuchen, wenn sie wissen will, was die anderen vorbereiten. Jede ist anders gebaut.' },
@@ -58,65 +59,75 @@ export const VISION_NUTZEN_DE = {
 /* Wer was ändern kann                                                 */
 /* ------------------------------------------------------------------ */
 
-/** One of the four who have something to do: each task beside the standard it needs, and who shows already that it can be done. */
+/**
+ * A task: what, with which standard, who does it already, and the change
+ * that holds it in full at the example (`nr`).
+ *
+ * WHO RUNS A SYSTEM PUTS A STANDARD IN PLACE, who writes fills its fields
+ * in: a Ministerium does not „make" ELI‑DL. So the tasks go by what each
+ * does on the way, and what is taken in from the public stands apart,
+ * because in some Länder the Landtag's system holds the Stellungnahmen.
+ */
 export interface VisionAufgabe {
-  wer: string
-  rolle: string
-  aufgaben: readonly { was: string; standards: readonly VisionStandardName[] }[]
+  was: string
+  standards: readonly VisionStandardName[]
   schon: string
-  /** The same institution's changes in the example (`VISION_INSTITUTIONEN`, by its place there). */
-  beispiel: number
+  nr: number
 }
+export interface VisionAufgabenGruppe { wer: string; rolle: string; aufgaben: readonly VisionAufgabe[] }
 
-export const VISION_AUFGABEN: readonly VisionAufgabe[] = [
+/** Who has closed the gap everywhere we read, by name (`VISION_HAEUFIG`): the list follows the inventory. */
+const geloest = (station: VisionStation, frage: VisionFrage): string =>
+  listDe(VISION_HAEUFIG.find((h) => h.station === station && h.frage === frage)!.geloest.map((s) => s.name))
+
+export const VISION_AUFGABEN: readonly VisionAufgabenGruppe[] = [
   {
     wer: 'Ministerien und Landesregierungen',
     rolle: 'schreiben den Entwurf und legen ihn dem Parlament vor',
     aufgaben: [
-      { was: 'Entwurf, Frist und Regierungsvorlage ins RIS stellen, den Text in Paragraphen gegliedert', standards: ['RIS‑Format'] },
-      { was: 'jeder Stellungnahme eine eigene feste Adresse geben (im Bund macht das das Parlament)', standards: ['ELI'] },
-      { was: 'in der Vorlage auf den Entwurf verweisen und sagen, was aus jeder Anregung wurde', standards: ['ELI', 'ELI‑DL'] },
+      { was: 'Entwurf, Frist und Regierungsvorlage ins RIS stellen, als Daten und nicht nur als PDF', standards: ['RIS‑Format'], schon: 'Bund', nr: 1 },
+      { was: 'in der Vorlage auf den Entwurf verweisen', standards: ['ELI'], schon: `${geloest('vorlage', 'zusammenhang')}, auf einer gemeinsamen Seite`, nr: 2 },
+      { was: 'in der Vorlage sagen, was aus jeder Anregung wurde', standards: ['gemeinsame Regel'], schon: `${geloest('vorlage', 'mitreden')}, als Text`, nr: 2 },
     ],
-    schon: 'Der Bund stellt Entwürfe und Vorlagen seit 2004 ins RIS.',
-    beispiel: 0,
+  },
+  {
+    wer: 'Wer Stellungnahmen entgegennimmt',
+    rolle: 'im Bund das Parlament, in den Ländern die Landesregierung oder der Landtag',
+    aufgaben: [
+      { was: 'jede mit fester Adresse und Verweis auf den Entwurf zeigen, und dazu, ob man sie weiterverwenden darf', standards: ['gemeinsame Regel'], schon: 'Bund, ohne Weiterverwendung', nr: 13 },
+    ],
   },
   {
     wer: 'Parlament und Landtage',
     rolle: 'beraten und beschließen',
     aufgaben: [
-      { was: 'im eigenen Register als Daten zeigen, was geschieht: Einlangen, Ausschuss, Abstimmung, Beschluss', standards: ['ELI‑DL'] },
-      { was: 'dort auch sagen, ob und bis wann man sich noch äußern kann', standards: ['ELI‑DL'] },
-      { was: 'den beschlossenen Text veröffentlichen, bevor er im Gesetzblatt steht', standards: ['RIS‑Format'] },
+      { was: 'im eigenen Register als Daten ausgeben, was geschieht: Einlangen, Ausschuss, Abstimmung, Beschluss', standards: ['ELI‑DL'], schon: 'Bund, in eigener Datenstruktur', nr: 6 },
+      { was: 'dort sagen, ob und bis wann man sich noch äußern kann', standards: ['gemeinsame Regel'], schon: geloest('parlament', 'mitreden'), nr: 8 },
+      { was: 'den beschlossenen Text veröffentlichen, bevor er im Gesetzblatt steht', standards: ['RIS‑Format'], schon: 'Kärnten, Niederösterreich, Steiermark und Vorarlberg, als Dokument', nr: 7 },
     ],
-    schon: 'Das Parlament des Bundes nennt jede Abstimmung nach Klubs. Vier Landtage zeigen den beschlossenen Text als eigenes Dokument.',
-    beispiel: 1,
   },
   {
     wer: 'Bundeskanzleramt',
     rolle: 'betreibt das RIS',
     aufgaben: [
-      { was: 'im RIS Platz schaffen für die Entwürfe und Vorlagen der Länder', standards: ['RIS‑Format'] },
-      { was: 'beim Gesetzblatt Felder anbieten, die auf jede Station davor verweisen', standards: ['ELI'] },
-      { was: 'alles auch in den gemeinsamen Standards Europas ausgeben', standards: ['Akoma Ntoso', 'ELI‑DL'] },
+      { was: 'im RIS Platz schaffen für die Entwürfe und Vorlagen der Länder', standards: ['RIS‑Format'], schon: 'für die Gesetzblätter aller zehn', nr: 10 },
+      { was: 'auch jedem Entwurf und jeder Vorlage eine feste Adresse geben, und im Gesetzblatt darauf verweisen', standards: ['ELI'], schon: 'feste Adressen für die Gesetze', nr: 11 },
+      { was: 'Text und Verfahren auch in den internationalen Standards ausgeben', standards: ['Akoma Ntoso', 'ELI‑DL'], schon: 'Schweiz, beim Text', nr: 10 },
     ],
-    schon: 'Das RIS nimmt die Gesetzblätter aller zehn an.',
-    beispiel: 2,
   },
   {
-    wer: 'Alle zehn gemeinsam',
-    rolle: 'einigen sich auf zwei Regeln',
+    wer: 'Alle gemeinsam',
+    rolle: 'Regierungen und Parlamente von Bund und Ländern einigen sich',
     aufgaben: [
-      { was: 'wie jedes Dokument seine feste Adresse bekommt und jedes Verfahren seine Nummer', standards: ['ELI', 'ELI‑DL'] },
-      { was: 'welche Angaben zu Frist, Stellungnahme und Antwort Pflicht sind', standards: ['ELI‑DL'] },
+      { was: 'wie jedes Verfahren seine Nummer bekommt, vom Entwurf bis zum Gesetzblatt', standards: ['ELI‑DL'], schon: 'Lettland, bis zum Beschluss der Regierung', nr: 12 },
+      { was: 'welche Angaben zu Frist, Stellungnahme und Antwort Pflicht sind, und wer diese Regel betreut', standards: ['gemeinsame Regel'], schon: 'für Einträge auf data.gv.at, in der Cooperation OGD Österreich', nr: 13 },
     ],
-    schon: 'Für data.gv.at vereinbaren Bund, Länder, Städte und Gemeinden gemeinsame Regeln, in der Cooperation OGD Österreich.',
-    beispiel: 3,
   },
 ]
 
-export const VISION_WER_WAS_DE = {
-  heading: 'Wer was ändern kann',
-  ris: 'Bei den fertigen Gesetzen geht es schon: Bund und Länder stellen sie ins RIS, das Rechtsinformationssystem des Bundes. Alle haben dort dieselbe Datenstruktur, eine feste Adresse und eine offene Lizenz. Kein Land musste mitmachen, jedes hat es selbst beschlossen.',
+export const VISION_RIS_DE = {
+  heading: 'Bei den fertigen Gesetzen geht es schon',
+  text: 'Bund und Länder stellen sie ins RIS, das Rechtsinformationssystem des Bundes. Alle haben dort dieselbe Datenstruktur, eine feste Adresse und eine offene Lizenz. Kein Land musste mitmachen, jedes hat es selbst beschlossen.',
   bild: {
     caption: 'Wer was ins RIS stellt',
     bund: 'Bund',
@@ -124,16 +135,52 @@ export const VISION_WER_WAS_DE = {
     fertig: { name: 'Fertige Gesetze', wer: 'alle zehn' },
     davor: { name: 'Entwürfe und Vorlagen', wer: 'nur der Bund' },
   },
-  aufgaben: 'Die Aufgaben für den Weg davor',
-  aufgabenText: 'Wer welche übernehmen kann, beim Bund wie in jedem Land, und welcher Standard dazugehört:',
+} as const
+
+export const VISION_AUFGABEN_DE = {
+  heading: 'Aufgaben für den Weg vor dem Gesetzblatt',
+  lead: 'Wer welche übernehmen kann, beim Bund wie in jedem Land, welcher Standard dazugehört und wo es schon so gemacht wird.',
   spalten: { wer: 'Wer', aufgabe: 'Aufgabe', standard: 'Standard' },
   schon: 'Schon heute',
-  imBeispiel: 'Im Beispiel Salzburg',
-  alle: {
-    text: 'Für alle gilt: eine offene Lizenz bei den Daten und ein Eintrag auf data.gv.at, dem Verzeichnis für offene Daten. Der Standard dafür heißt ',
-    standard: 'DCAT‑AP' satisfies VisionStandardName,
-  },
+  mehr: 'Im Einzelnen',
+  /** What stands under the table: the value that is no standard, and what holds for everyone. */
+  fuss: [
+    'Wo „gemeinsame Regel“ steht, gibt es noch keinen Standard. Bund und Länder können ihn festlegen, auf der Grundlage von ELI‑DL.',
+    'Dazu kommt für alle eine offene Lizenz bei den Daten und ein Eintrag auf data.gv.at, dem Verzeichnis für offene Daten (DCAT‑AP). Nur Stellungnahmen gehören denen, die sie schreiben.',
+  ],
 } as const
+
+/** The standards the tasks name, for who puts them in place: what each settles, where it is used, and its own description. */
+export const VISION_STANDARDS_DE: { heading: string; liste: readonly { name: VisionStandardName; text: string; link: { label: string; href: string } }[] } = {
+  heading: 'Die Standards im Einzelnen',
+  liste: [
+    {
+      name: 'RIS‑Format',
+      text: 'Das Format (XML), in dem im RIS die Gesetzblätter und die Entwürfe des Bundes stehen. Es ist kein internationaler Standard, aber Bund und Länder arbeiten schon damit.',
+      link: { label: 'Offene Daten des RIS', href: 'https://www.ris.bka.gv.at/UI/Ogd.aspx' },
+    },
+    {
+      name: 'ELI',
+      text: 'Feste Adressen für Gesetze, dazu einheitliche Angaben und Verweise zwischen ihnen. In der EU freiwillig. Das RIS verwendet die Adressen für Gesetzblätter und geltendes Recht.',
+      link: { label: 'ELI bei EUR‑Lex', href: 'https://eur-lex.europa.eu/eli-register/about.html' },
+    },
+    {
+      name: 'ELI‑DL',
+      text: 'Erweitert ELI um Entwürfe und Verfahren: wer etwas tut, wann, mit welchem Ergebnis und unter welcher Nummer. Fassung 3 von 2023, verwendet vom Europäischen Parlament. Wer ihn weiter pflegt, ist offen.',
+      link: { label: 'ELI‑DL, Fassung 3', href: 'https://interoperable-europe.ec.europa.eu/collection/eli-european-legislation-identifier/solution/eli-ontology-draft-legislation-eli-dl/release/3' },
+    },
+    {
+      name: 'Akoma Ntoso',
+      text: 'Internationaler Standard für den Text von Gesetzen, seit 2018. Die Schweiz gibt ihre Gesetze darin aus.',
+      link: { label: 'Akoma Ntoso bei OASIS', href: 'https://www.oasis-open.org/news/announcements/akoma-ntoso-version-1-0-becomes-an-oasis-standard/' },
+    },
+    {
+      name: 'DCAT‑AP',
+      text: 'Europäischer Standard für Einträge in Datenverzeichnissen. Für data.gv.at gilt die österreichische Fassung 2.1.',
+      link: { label: 'DCAT‑AP für Österreich', href: 'https://www.dcat-ap.at/' },
+    },
+  ],
+}
 
 /* ------------------------------------------------------------------ */
 /* Fragen und Einwände                                                 */
@@ -161,8 +208,16 @@ export const VISION_EINWAENDE_DE = {
       frage: 'Muss ein Land warten, bis alle mitmachen?',
       kurz: 'Nein. Vieles kann jede Institution allein ändern, und mit jedem Land, das mitmacht, wird die Suche für alle anderen kürzer.',
       mehr: [
-        `Im Beispiel Salzburg genügt für ${visionZahlDe('selbst')} von ${visionZahlDe()} Änderungen die Entscheidung einer einzigen Institution. ${grossDe(zahlDe(VISION_UNABHAENGIG.length))} davon hängen auch an keiner anderen Änderung: ${UNABHAENGIG_DE}. Weitere ${visionZahlDe('zwei')} brauchen eine Abmachung zwischen zwei Institutionen, nur ${visionZahlDe('alle')} eine Einigung aller zehn.`,
+        `Im Beispiel Salzburg entscheidet über ${visionZahlDe('selbst')} von ${visionZahlDe()} Änderungen eine einzige Institution. ${grossDe(zahlDe(VISION_UNABHAENGIG.length))} davon hängen auch an keiner anderen Änderung: ${UNABHAENGIG_DE}. Weitere ${visionZahlDe('zwei')} brauchen eine Abmachung zwischen zwei Institutionen, nur ${visionZahlDe('alle')} eine Einigung aller zehn.`,
         'Jeder Entwurf, der im RIS steht, ist einer weniger, den man übersehen kann. Verlässlich wird die Suche aber erst, wenn alle zehn jeden Entwurf liefern.',
+      ],
+    },
+    {
+      frage: 'Ist der Bund nicht schon am Ziel?',
+      kurz: 'Nein. Er stellt Entwürfe und Vorlagen schon ins RIS, aber die Aufgaben gelten auch für ihn.',
+      mehr: [
+        'Seine Entwürfe stehen im RIS und beim Parlament, aber ohne gemeinsame Nummer. Ob ein Entwurf ins RIS kommt, entscheidet jedes Ministerium selbst. Feste Adressen haben dort nur die Gesetze, nicht die Entwürfe.',
+        `Und ${NICHTS_DAZU} von ${accounts.vorlagen} Regierungsvorlagen sagen nichts darüber, was sie aus der Begutachtung übernommen haben.`,
       ],
     },
     {
@@ -184,7 +239,7 @@ export const VISION_EINWAENDE_DE = {
       frage: 'Müssen Land und Landtag ihre Websites aufgeben?',
       kurz: 'Nein. Sie bleiben, zum Lesen. Neu ist, dass dieselben Angaben auch als Daten abrufbar sind.',
       mehr: [
-        'Steht ein Dokument an zwei Orten, hat es an beiden dieselbe feste Adresse. Rechtlich verbindlich bleibt das Gesetzblatt.',
+        'Steht ein Dokument an zwei Orten, nennen beide dieselbe feste Adresse. Rechtlich verbindlich bleibt das Gesetzblatt.',
         'Heute setzen andere den Weg eines Gesetzes aus diesen Websites zusammen: Medien, Forschung, Werkzeuge wie dieser Monitor. Wo sie nichts finden, bleibt eine Lücke. ' +
         `Bei ${laws.unknown} von ${laws.total} Bundesgesetzen lässt sich zum Beispiel nicht feststellen, ob es eine Begutachtung gab. Mit eigenen Daten zeigt jede Stelle ihren Weg selbst, auch was sie gut macht.`,
       ],
@@ -202,6 +257,7 @@ export const VISION_EINWAENDE_DE = {
       kurz: 'Einen fertigen nicht, auch nicht anderswo in Europa. Eine Grundlage schon: ELI‑DL.',
       mehr: [
         'ELI‑DL beschreibt Verfahren und ihre Ereignisse. Welche Arten von Fristen und Stellungnahmen es gibt, überlässt er jedem Staat. Österreich kann also selbst festlegen, welche Angaben Pflicht sind (Nr. 13).',
+        'Verwendet wird ELI‑DL heute vom Europäischen Parlament, und wer ihn weiter pflegt, ist offen. Darum gehört zur gemeinsamen Regel auch, wer sie in Österreich betreut.',
       ],
     },
     {
@@ -236,7 +292,7 @@ export const VISION_BEGONNEN_DE = {
     { jahr: '2012', name: 'Feste Adressen für Gesetze (ELI)', text: 'Der Rat der EU regt sie an, Österreich verwendet sie im RIS.', gilt: 'EU, freiwillig' },
     { jahr: '2017', name: 'Entschließung 200/E, einstimmig', text: 'Jede Regierungsvorlage soll sagen, welchen Anregungen aus der Begutachtung sie folgt.', gilt: 'Bitte des Nationalrats an die Bundesregierung' },
     { jahr: '2025', name: 'Regierungsprogramm', text: 'Das RIS soll weiter ausgebaut werden, „als zentrale Plattform für Veröffentlichungen von Bund, Ländern und Gemeinden“. Entwürfe nennt es dabei nicht.', gilt: 'Vorhaben der Bundesregierung bis 2029' },
-    { jahr: '2025', name: 'Informationsfreiheit', text: 'Die Verwaltung veröffentlicht Informationen von allgemeinem Interesse von sich aus, mit Lizenz und über data.gv.at. Gesetzesentwürfe nennt das Gesetz nicht eigens.', gilt: 'gilt für die Verwaltung von Bund, Ländern und Gemeinden ab 5.000 Einwohnern, nicht die Landtage' },
+    { jahr: '2025', name: 'Informationsfreiheit', text: 'Wer verpflichtet ist, veröffentlicht Informationen von allgemeinem Interesse von sich aus, mit Lizenz und über data.gv.at. Gesetzesentwürfe nennt das Gesetz nicht eigens.', gilt: 'gilt für die Verwaltung von Bund, Ländern und Gemeinden ab 5.000 Einwohnern, für Nationalrat und Bundesrat, nicht für die Landtage' },
   ],
   ziel: { name: 'Der ganze Weg eines Gesetzes als Daten', text: 'vom Entwurf bis ins Gesetzblatt, beim Bund und in jedem Land' },
 } as const

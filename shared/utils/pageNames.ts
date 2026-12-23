@@ -31,7 +31,7 @@
  *
  * Pure module.
  */
-import { DATEN_DE, DATEN_TITLE_DE } from './daten'
+import { DATEN_DE, DATEN_TITLE_DE, VISION_PART_NAME_DE } from './daten'
 import { EU_PAGE_TITLE_DE } from './eu'
 import {
   BUND_ANLIEGEN_PATH,
@@ -47,6 +47,7 @@ import {
   SITE_LEVEL_LABEL_DE,
   WEGE_PATH,
 } from './levelPaths'
+import { VISION_GAPS_PATH, VISION_PATH, VISION_TASKS_PATH } from './visionAddress'
 
 /**
  * The name of the page of ways (10.12.2026: one page for the EU, the Bund
@@ -72,7 +73,9 @@ export const PAGE_NAME_DE = {
   '/daten': DATEN_DE.title,
   '/zahlen': DATEN_TITLE_DE.zahlen,
   '/quellen': DATEN_TITLE_DE.quellen,
-  '/vision': DATEN_TITLE_DE.vision,
+  [VISION_PATH]: DATEN_TITLE_DE.vision,
+  [VISION_GAPS_PATH]: `Vision: ${VISION_PART_NAME_DE.luecken}`,
+  [VISION_TASKS_PATH]: `Vision: ${VISION_PART_NAME_DE.aufgaben}`,
   '/genauigkeit': DATEN_TITLE_DE.genauigkeit,
   '/rechtslage': DATEN_TITLE_DE.rechtslage,
   '/zugriffe': DATEN_TITLE_DE.zugriffe,

@@ -4,7 +4,8 @@ paths:
   - "server/utils/zaehlung/**"
   - "scripts/audit/classifier.ts"
   - "server/utils/annex/annexSource.ts"
-  - "app/pages/{impressum,datenschutz,quellen,ueber,vision,zugriffe,feedback}.vue"
+  - "app/pages/{impressum,datenschutz,quellen,ueber,zugriffe,feedback}.vue"
+  - "app/pages/vision/**"
   - "shared/utils/siteFeedback*.ts"
   - "shared/utils/{sitePages,sectionClaims}.ts"
   - "server/utils/http/{rateLimit,limiters}.ts"
@@ -28,9 +29,10 @@ an entry holds, and the other areas: `docs/decisions.md`.
   (16.11.2026). `/impressum`: the disclosure under § 25 MedienG. `/quellen`:
   which source is read and under which licence, one entry per source.
   `/datenschutz`: what is processed, and in `#names` who is named and
-  who is not, for every source. `/vision` (23.12.2026, in the place of
-  `/datenlage`): what the Bund and the Länder publish about a law and what
-  the monitor aims at; the one page that states a goal (`vision.md`).
+  who is not, for every source. `/vision` and its two parts (23.12.2026, in
+  the place of `/datenlage`): what the Bund and the Länder publish about a
+  law and what the monitor aims at; the one place that states a goal
+  (`vision.md`).
   `/genauigkeit` (19.11.2026): how the monitor's comparisons are checked,
   how often they hold, and which faults the checks do not catch — what the
   monitor makes of a source, beside what the source publishes. The short

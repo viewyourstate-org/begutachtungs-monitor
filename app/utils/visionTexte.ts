@@ -1,14 +1,15 @@
 /**
- * The words of `/vision` that hold for all ten who make laws, the Bund and
- * the nine Länder, up to the overview of all ten, and the closing lines
- * (23.12.2026). The second half's words stand in `visionZiel.ts`, what
- * belongs to one Land in `visionBeispiel.ts` and `visionAenderungen.ts`, the
- * inventory in `visionBestand.ts`.
+ * The words of the vision (`/vision`, `/vision/luecken`, `/vision/aufgaben`)
+ * that hold for all ten who make laws, the Bund and the nine Länder, up to
+ * the overview of all ten; the names of its three parts, and what stands at
+ * their ends (23.12.2026). Whom it helps and who does what stands in
+ * `visionZiel.ts`, what belongs to one Land in `visionBeispiel.ts` and
+ * `visionAenderungen.ts`, the inventory in `visionBestand.ts`.
  *
- * A GOAL IN THE MONITOR'S OWN VOICE, on this page alone
- * (`docs/decisions/framing.md`, „One page states a goal"): a vision by its
- * name, and „Der Weg dorthin hat schon begonnen" says that nobody has agreed to
- * it. No date, no steps, no Land named as the bad example.
+ * A GOAL IN THE MONITOR'S OWN VOICE, here and nowhere else
+ * (`docs/decisions/framing.md`, „One place states a goal"): a vision by its
+ * name, and „Der Weg dorthin hat schon begonnen" says that nobody has
+ * agreed to it. No date, no steps, no Land named as the bad example.
  *
  * WORDS: a point on a law's way is a „Station", never a „Schritt", which
  * would read as a plan's step; „Datenstruktur", never „Form" or „Schema";
@@ -23,6 +24,8 @@
  */
 import type { LawDiffSegment } from '#shared/types'
 import { BEDINGUNGEN, periodDe } from '#shared/utils/bedingungen'
+import { VISION_PART_NAME_DE } from '#shared/utils/daten'
+import { VISION_GAPS_PATH, VISION_PATH, VISION_TASKS_PATH } from '#shared/utils/visionAddress'
 import { VISION_ANTWORT_STUFEN, visionZahlDe } from './visionAenderungen'
 import type { VisionFrage } from './visionBestand'
 import { VISION_STELLEN, visionLuecken } from './visionBestand'
@@ -43,9 +46,39 @@ export const VISION_DE = {
     // The proof after the problem: it works for the finished laws, and what
     // is left is mostly one institution's own decision. „Ein großer Teil":
     // the Bund's drafts and Vorlagen are in the RIS already.
-    `Bei den fertigen Gesetzen geht das schon: Bund und Länder stellen sie in dasselbe öffentliche Verzeichnis, das RIS. Jedes Land hat das selbst beschlossen. Jetzt fehlt noch ein großer Teil des Weges davor. Und vieles davon braucht keine Einigung aller zehn: Im Beispiel Salzburg genügt für ${visionZahlDe('selbst')} von ${visionZahlDe()} Änderungen die Entscheidung einer einzigen Institution.`,
+    `Bei den fertigen Gesetzen geht das schon: Bund und Länder stellen sie in dasselbe öffentliche Verzeichnis, das RIS. Jedes Land hat das selbst beschlossen. Jetzt fehlt noch ein großer Teil des Weges davor. Und vieles davon braucht keine Einigung aller zehn: Im Beispiel Salzburg entscheidet über ${visionZahlDe('selbst')} von ${visionZahlDe()} Änderungen eine einzige Institution.`,
   ],
-  abschnitte: 'Abschnitte dieser Seite',
+} as const
+
+/* ------------------------------------------------------------------ */
+/* Die drei Teile                                                      */
+/* ------------------------------------------------------------------ */
+
+export type VisionTeil = keyof typeof VISION_PART_NAME_DE
+
+/**
+ * Three parts, each a page with one question (maintainer's idea,
+ * 24.12.2026): what it is about, what is missing, who can change what. A
+ * Ministerium or a Landtag gets the third as a link of its own. `text` says
+ * under the name what stands there (`VisionTeile`); `lead` opens the second
+ * and the third for who comes there first.
+ */
+export const VISION_TEILE: readonly { key: VisionTeil; path: string; name: string; text: string }[] = [
+  { key: 'worum', path: VISION_PATH, name: VISION_PART_NAME_DE.worum, text: 'Wie ein Gesetz entsteht, warum man seinen Weg so schwer verfolgen kann und wem es hilft, wenn das einfacher wird.' },
+  { key: 'luecken', path: VISION_GAPS_PATH, name: VISION_PART_NAME_DE.luecken, text: 'Was jede Station sagen sollte, was Bund und Länder heute veröffentlichen, und wie es bei einem Gesetz aus Salzburg war.' },
+  { key: 'aufgaben', path: VISION_TASKS_PATH, name: VISION_PART_NAME_DE.aufgaben, text: 'Welche Institution welche Aufgabe übernehmen kann, mit welchem Standard, und was dagegen spricht.' },
+]
+export const VISION_TEILE_DE = {
+  nav: 'Die drei Teile der Vision',
+  weiter: 'Weiter',
+  luecken: {
+    description: 'Sieben Fragen, die jede Station eines Gesetzes beantworten sollte, was Bund und Länder heute dazu veröffentlichen und was fehlt, mit einem Gesetz aus Salzburg als Beispiel.',
+    lead: 'Wer ein Gesetz verfolgen will, stellt an jeder Station dieselben Fragen. Die fertigen Gesetze von Bund und Ländern findet man an einem Ort, im RIS, dem Rechtsinformationssystem des Bundes. Auf dem Weg dorthin fehlt fast überall noch eine Antwort.',
+  },
+  aufgaben: {
+    description: 'Was Ministerien, Landesregierungen, Landtage und das Bundeskanzleramt tun können, damit man den Weg jedes Gesetzes verfolgen kann, mit welchem Standard, und Antworten auf Fragen und Einwände.',
+    lead: 'Vom Entwurf bis zum Gesetzblatt sollte man den Weg jedes Gesetzes verfolgen können. Das meiste dafür gibt es schon: ein gemeinsames Verzeichnis, das RIS, und offene Standards. Beides auch vor dem Gesetzblatt zu verwenden, kann niemand für alle beschließen. Aber jede Institution kann bei sich anfangen.',
+  },
 } as const
 
 /* ------------------------------------------------------------------ */
@@ -376,59 +409,63 @@ export const VISION_SCHLUSS_DE = {
   quellen: 'Quellen',
 } as const
 
-/** The sources, folded at the end: text and links, in the order they are read. */
+/** The sources of a part, folded at its end: text and links, in the order they are read. */
 export type VisionQuelle = readonly (string | { label: string; href: string })[]
-export const VISION_QUELLEN: readonly VisionQuelle[] = [
-  [
-    'Was Bund und Länder veröffentlichen, hat der Begutachtungs-Monitor am 23.12.2026 an ihren Seiten und Registern und an früheren Lesungen geprüft. Die Zahlen zu den Bundesgesetzen, Fristen und Regierungsvorlagen des Bundes stammen von der Seite ',
-    { label: 'Begutachtung im Bund in Zahlen', href: '/zahlen' },
-    '.',
-  ],
-  [
-    'Die Meldungen zur Richtlinie (EU) 2023/2413 stammen aus EUR‑Lex, © Europäische Union, abgefragt am 22.12.2026. Die Einträge auf ',
-    { label: 'data.gv.at', href: 'https://www.data.gv.at' },
-    ', die Entwürfe des Bundes und die Angaben zu EU‑Richtlinien im RIS und die Angaben zur Schweiz bei ',
-    { label: 'Fedlex', href: 'https://www.fedlex.admin.ch' },
-    ', ihrem Rechtsportal, sind abgefragt am 23.12.2026.',
-  ],
-  [
-    'Die Liste der überfälligen EU‑Richtlinien ist Beilage 5 der ',
-    { label: 'Anfragebeantwortung 6045/AB', href: 'https://www.parlament.gv.at/gegenstand/XXVIII/AB/6045' },
-    ' des Bundeskanzlers vom 16.09.2026. Die Entwürfe der Länder zur ',
-    { label: 'Richtlinie (EU) 2024/1499', href: '/eu-recht/richtlinie/2024/1499' },
-    ' sind gezählt am 23.12.2026.',
-  ],
-  [
-    'Für das Mitreden haben wir an diesem Tag 50 Staaten in Europa durchgesehen, nicht alle gleich gründlich: Manche Websites sperren Programme, einige Parlamente fehlen. Feste Stufen für die Antwort fanden wir in Estland, Kosovo, Kroatien, Lettland, Serbien, der Slowakei und Tschechien.',
-  ],
-  [
-    'Die Angaben zum Salzburger Gesetz stammen aus dem ',
-    { label: 'Register der Entwürfe', href: 'https://service.salzburg.gv.at/pub/get/attachments/32025' },
-    ' des Landes, dem Register des Landtags, der ',
-    { label: 'Regierungsvorlage Nr. 444', href: 'https://www.salzburg.gv.at/00201lpi/17Gesetzgebungsperiode/3Session/444.pdf' },
-    ', dem ',
-    { label: 'Ausschussbericht Nr. 515', href: 'https://www.salzburg.gv.at/00201lpi/17Gesetzgebungsperiode/3Session/515.pdf' },
-    ' und dem ',
-    { label: 'Landesgesetzblatt', href: 'https://www.ris.bka.gv.at/eli/lgbl/SA/2025/53/20250616' },
-    ', gelesen am 23.12.2026. Wer im Amt wofür zuständig ist, steht in der Geschäftseinteilung des Amtes der Landesregierung, die Regeln des Landtags im Landtags-Geschäftsordnungsgesetz, die Weiterverwendung im Gesetz über Dokumentenweiterverwendung, Datenschutz, Landesstatistik und Geodateninfrastruktur (DDSG-Gesetz).',
-  ],
-  [
-    'Die Rechtsgrundlagen stehen im RIS: Art. 22a, 23d und 97 B‑VG, Art. 15 Abs. 7 B‑VG (Gesetzblätter der Länder im RIS, bis 31.01.2019 Art. 101a), die Gesetze der neun Länder über ihr Landesgesetzblatt, das Informationsfreiheitsgesetz (§§ 4 und 5), das Bundesgesetzblattgesetz (§§ 6 und 13), und die Vereinbarung über einen Konsultationsmechanismus (BGBl. I Nr. 35/1999). E-Recht beschreibt das ',
-    { label: 'Bundeskanzleramt', href: 'https://www.bundeskanzleramt.gv.at/agenda/verfassung/legistik/e-recht-legistische-richtlinien.html' },
-    ', den Ausbau des RIS das Regierungsprogramm 2025 bis 2029 (S. 136), ELI beschreiben die Schlussfolgerungen des Rates im Amtsblatt C 325 vom 26.10.2012.',
-  ],
-]
 
-/** The page's sections in order: their anchors, and the short names of the links at its top. */
-export const VISION_ABSCHNITTE = [
-  { id: 'ebenen', kurz: 'Zehn Stellen' },
-  { id: 'wege', kurz: 'Zwei Wege' },
-  { id: 'warum', kurz: 'Warum es mühsam ist' },
-  { id: 'fragen', kurz: 'Sieben Fragen' },
-  { id: 'uebersicht', kurz: 'Bund und Länder' },
-  { id: 'nutzen', kurz: 'Wem es nützt' },
-  { id: 'beispiel', kurz: 'Beispiel Salzburg' },
-  { id: 'aendern', kurz: 'Wer was ändern kann' },
-  { id: 'einwaende', kurz: 'Fragen und Einwände' },
-  { id: 'begonnen', kurz: 'Was schon beschlossen ist' },
-] as const
+/** What the Bund and the Länder publish: the reading the first two parts rest on. */
+const QUELLE_BESTAND: VisionQuelle = ['Was Bund und Länder veröffentlichen, hat der Begutachtungs-Monitor am 23.12.2026 an ihren Seiten und Registern und an früheren Lesungen geprüft.']
+
+export const VISION_QUELLEN: Readonly<Record<VisionTeil, readonly VisionQuelle[]>> = {
+  worum: [
+    [
+      ...QUELLE_BESTAND,
+      ' Die Zahlen zu den Bundesgesetzen, Fristen und Regierungsvorlagen des Bundes stammen von der Seite ',
+      { label: 'Begutachtung im Bund in Zahlen', href: '/zahlen' },
+      '.',
+    ],
+    [
+      'Die Meldungen zur Richtlinie (EU) 2023/2413 stammen aus EUR‑Lex, © Europäische Union, abgefragt am 22.12.2026. Die Liste der überfälligen EU‑Richtlinien ist Beilage 5 der ',
+      { label: 'Anfragebeantwortung 6045/AB', href: 'https://www.parlament.gv.at/gegenstand/XXVIII/AB/6045' },
+      ' des Bundeskanzlers vom 16.09.2026. Die Entwürfe der Länder zur ',
+      { label: 'Richtlinie (EU) 2024/1499', href: '/eu-recht/richtlinie/2024/1499' },
+      ' sind gezählt am 23.12.2026.',
+    ],
+  ],
+  luecken: [
+    [
+      ...QUELLE_BESTAND,
+      ' Wie viele Regierungsvorlagen des Bundes etwas zur Begutachtung sagen, steht unter ',
+      { label: 'Begutachtung im Bund in Zahlen', href: '/zahlen' },
+      '.',
+    ],
+    [
+      'Die Angaben zum Salzburger Gesetz stammen aus dem ',
+      { label: 'Register der Entwürfe', href: 'https://service.salzburg.gv.at/pub/get/attachments/32025' },
+      ' des Landes, dem Register des Landtags, der ',
+      { label: 'Regierungsvorlage Nr. 444', href: 'https://www.salzburg.gv.at/00201lpi/17Gesetzgebungsperiode/3Session/444.pdf' },
+      ', dem ',
+      { label: 'Ausschussbericht Nr. 515', href: 'https://www.salzburg.gv.at/00201lpi/17Gesetzgebungsperiode/3Session/515.pdf' },
+      ' und dem ',
+      { label: 'Landesgesetzblatt', href: 'https://www.ris.bka.gv.at/eli/lgbl/SA/2025/53/20250616' },
+      ', gelesen am 23.12.2026. Die Weiterverwendung regelt dort das Gesetz über Dokumentenweiterverwendung, Datenschutz, Landesstatistik und Geodateninfrastruktur (DDSG-Gesetz).',
+    ],
+    ['Nach einem Standard für das Mitreden haben wir an diesem Tag in 50 Staaten Europas gesucht, nicht überall gleich gründlich: Manche Websites sperren Programme, einige Parlamente fehlen.'],
+  ],
+  aufgaben: [
+    [
+      'Wer etwas schon heute so macht, steht bei der Änderung. Die Einträge auf ',
+      { label: 'data.gv.at', href: 'https://www.data.gv.at' },
+      ', die Entwürfe des Bundes und die Angaben zu EU‑Richtlinien im RIS und die Angaben zur Schweiz bei ',
+      { label: 'Fedlex', href: 'https://www.fedlex.admin.ch' },
+      ', ihrem Rechtsportal, sind abgefragt am 23.12.2026, die Meldungen zur Richtlinie (EU) 2023/2413 am 22.12.2026 bei EUR‑Lex, © Europäische Union. Feste Stufen für die Antwort auf eine Anregung fanden wir in Estland, Kosovo, Kroatien, Lettland, Serbien, der Slowakei und Tschechien.',
+    ],
+    [
+      'In Salzburg steht in der Geschäftseinteilung des Amtes der Landesregierung, wer wofür zuständig ist. Die Regeln des Landtags stehen im Landtags-Geschäftsordnungsgesetz, die Weiterverwendung im Gesetz über Dokumentenweiterverwendung, Datenschutz, Landesstatistik und Geodateninfrastruktur (DDSG-Gesetz).',
+    ],
+    [
+      'Die Rechtsgrundlagen stehen im RIS: Art. 22a und 97 B‑VG, Art. 15 Abs. 7 B‑VG (Gesetzblätter der Länder im RIS, bis 31.01.2019 Art. 101a), die Gesetze der neun Länder über ihr Landesgesetzblatt, das Informationsfreiheitsgesetz (§§ 4 und 5), das Bundesgesetzblattgesetz (§§ 6 und 13), und die Vereinbarung über einen Konsultationsmechanismus (BGBl. I Nr. 35/1999). E-Recht beschreibt das ',
+      { label: 'Bundeskanzleramt', href: 'https://www.bundeskanzleramt.gv.at/agenda/verfassung/legistik/e-recht-legistische-richtlinien.html' },
+      ', den Ausbau des RIS das Regierungsprogramm 2025 bis 2029 (S. 136), ELI beschreiben die Schlussfolgerungen des Rates im Amtsblatt C 325 vom 26.10.2012.',
+    ],
+  ],
+}

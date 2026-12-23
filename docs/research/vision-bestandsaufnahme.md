@@ -1,8 +1,9 @@
 # Bestandsaufnahme zur Vision: Was Bund und Länder zu einem Gesetz veröffentlichen
 
-**Stand 23.12.2026.** Die Belege zur Seite `/vision`: zu jeder Antwort der
-Übersicht, zum Beispiel aus Salzburg, zu den dreizehn Änderungen und zu den
-Zahlen im Text. Nur Gesetze, keine Verordnungen.
+**Stand 24.12.2026.** Die Belege zur Vision (`/vision`, `/vision/luecken`,
+`/vision/aufgaben`): zu jeder Antwort der Übersicht, zum Beispiel aus
+Salzburg, zu den dreizehn Änderungen und den Aufgaben und zu den Zahlen im
+Text. Nur Gesetze, keine Verordnungen.
 
 ## 1. Frage und Maßstab
 
@@ -373,7 +374,7 @@ einheitliche Struktur, abrufbar über eine Schnittstelle.
 | Entwurf | Liste der Entwürfe des Landes, Anhang 32025: Beginn der Begutachtung 25.03.2025, die Richtlinie auf S. 3 und 10 |
 | Begutachtung | dieselbe Liste: sechs veröffentlichte Stellungnahmen; das Ende der Frist zeigt sie nach Ablauf nicht mehr |
 | Regierungsvorlage Nr. 444 | Register des Landtags und PDF; „Ergebnis des Begutachtungsverfahrens“ auf S. 10 und 11, mit vier namentlich genannten Organisationen. Das Register nennt als Tag nur den 04.06.2025, den des Beschlusses |
-| Landtag | Ausschussbericht Nr. 515: einstimmig, eine Änderung (neuer § 48b); der Satz über das Säumigwerden der Länder stammt daraus |
+| Landtag | Ausschussbericht Nr. 515: einstimmig, eine Änderung (neuer § 48b) |
 | Landesgesetzblatt | RIS, Anwendung `LgblAuth`, auch als XML: Kundmachung 16.06.2025, Verweise auf Vorlage und Ausschussbericht, das Feld für die Richtlinie leer |
 
 Einen Verweis vom Entwurf zur Vorlage oder zurück gibt es bei diesem Gesetz
@@ -383,8 +384,7 @@ listet auch auf, welche Anregungen aufgenommen wurden.
 
 ## 5. Die Änderungen
 
-„Wer was ändern kann“ nennt je Änderung selbst Ort, Format, Ablauf und
-Grundlage. Hier steht, worauf sich das stützt. Gelesen heißt: im RIS am
+Die Seite nennt je Änderung selbst Ort, Format, Ablauf und Grundlage. Hier steht, worauf sich das stützt. Gelesen heißt: im RIS am
 23.12.2026. Es ist unsere Lesart, keine Rechtsauskunft.
 
 | Aussage | Beleg |
@@ -396,10 +396,13 @@ Grundlage. Hier steht, worauf sich das stützt. Gelesen heißt: im RIS am
 | Eine Begutachtung ist in Salzburg nirgends geregelt, das Amt kann sie selbst ordnen (Nr. 1, 2) | Volltextsuche im Salzburger Landesrecht; ein interner Erlass wäre dort nicht zu finden |
 | Der Landtag veröffentlicht, was er behandelt (Nr. 5, 7) | § 30 Abs. 5 Landtags-Geschäftsordnungsgesetz, gelesen |
 | Jede Partei im Landtag bekommt den Entwurf mit der Aussendung | § 55 Abs. 7 Landtags-Geschäftsordnungsgesetz, gelesen |
-| Die Informationsfreiheit verpflichtet Landtage nicht (Nr. 9) | §§ 4 und 5 Informationsfreiheitsgesetz, Art. 22a B-VG, gelesen |
+| Die Informationsfreiheit verpflichtet Landtage nicht (Nr. 9), Nationalrat und Bundesrat schon | §§ 4 und 5 Informationsfreiheitsgesetz, Art. 22a und Art. 30 Abs. 7 B-VG (BGBl. I Nr. 5/2024), gelesen am 23.12.2026 |
+| Die Nummer der Richtlinie im Register braucht zwei (Nr. 7) | Der Landtag weiß sie nur, wenn die Landesregierung sie mit der Vorlage angibt. Darum „braucht Absprache“ und nicht „eine Institution allein“. |
 | Bund und Länder schicken einander ihre Entwürfe seit 1999 | Vereinbarung über einen Konsultationsmechanismus, BGBl. I Nr. 35/1999, Art. 1, gelesen. Dass ein Land seine Entwürfe auch den anderen acht schickt, steht dort nicht. |
 | Auf data.gv.at ist die Lizenz Pflichtangabe (Nr. 9) | § 5 Informationsfreiheitsgesetz und DCAT-AP AT 2.1, gelesen |
 | ELI-DL überlässt den Staaten die Arten von Fristen und Stellungnahmen (Nr. 13) | Vokabular ELI-DL, Version 3, gelesen: keine eigene Klasse für eine Begutachtung |
+| Wer ELI-DL weiter pflegt, ist offen | Seite von ELI-DL auf Interoperable Europe, gelesen am 23.12.2026: Fassung 3 vom 10.11.2023, die Seite als archiviert gekennzeichnet, niemand als Betreuung genannt |
+| Entwürfe des Bundes stehen im RIS ohne feste Adresse und ohne gemeinsame Nummer mit dem Parlament | Einträge der Anwendungen `Begut` und `RegV` des RIS (`docs/api-exploration.md`); der Monitor ordnet beide über Titel, Ministerium und Datum zu (`server/utils/ris/risJoin.ts`) |
 | Stufen der Antwort, Nummer des Verfahrens, kein gemeinsames Format (Nr. 2, 12, 13) | `mitreden-formate-europa.md`, Abschnitte 5.1, 5.4 und 2 |
 
 Jede Lücke des Beispiels hat eine Änderung, die sie schließt, und keine
@@ -420,8 +423,7 @@ der EU, die Österreich nicht ändern kann.
 | 264 von 264 Salzburger Regierungsvorlagen mit dem Ergebnis der Begutachtung | `docs/decisions/laender.md`, „Measured figures“; nur Vorlagen, die der Monitor einem Entwurf zuordnen konnte |
 | 4.639 Entwürfe des Bundes im RIS | Anwendung `Begut` des RIS, 23.12.2026, Gesetze und Verordnungen |
 | Entwürfe und Regierungsvorlagen des Bundes im RIS seit 2004 | Anwendungen `Begut` und `RegV` des RIS, 23.12.2026, jeweils die ältesten Einträge gelesen: Die ersten Entwürfe gingen im Dezember 2003 in Begutachtung, der älteste Beschluss einer Vorlage ist vom 11.03.2003, dicht werden beide ab Anfang 2004 |
-| 50 Staaten durchgesehen, feste Stufen in sieben | `mitreden-formate-europa.md`; zwei weitere Staaten kennen sie nur aus zweiter Hand und stehen nicht auf der Seite |
-| rund 5.000 Bundesvorschriften erfasst, rund 2.450 sollten außer Kraft treten | Regierungsvorlage 192 d.B. (XXVI. GP) zum Zweiten Bundesrechtsbereinigungsgesetz |
+| 50 Staaten durchgesehen, feste Stufen in sieben | `mitreden-formate-europa.md`; zwei weitere Staaten kennen sie nur aus zweiter Hand. Die Seite nennt die Zahl nicht, nur „auch nicht anderswo in Europa“. |
 
 ## 7. Was offen ist
 

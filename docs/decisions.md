@@ -48,7 +48,7 @@ ME = Ministerialentwurf, RV = Regierungsvorlage.
 | `docs/decisions/lesefassung.md` | The consolidated reading: engine, oracle and bench figures |
 | `docs/decisions/annex.md` | The ministry's Textgegenüberstellung: principles, readers, gate |
 | `docs/decisions/draft-check.md` | The annex held word for word against the draft, the Vermerk, the check's known limits |
-| `docs/decisions/vision.md` | `/vision` and its inventory; what the monitor reads of each source, kept internal |
+| `docs/decisions/vision.md` | `/vision` with its two parts and its inventory; what the monitor reads of each source, kept internal |
 | `docs/decisions/measuring.md` | The harnesses and the bench, what a round must pass, `/genauigkeit` |
 | `docs/decisions/laender.md` | The Länder |
 | `docs/decisions/eu.md` | EU law and federal law carried out by the Länder |

@@ -17,7 +17,6 @@ import { VISION_FRAGE_DE, VISION_FRAGEN_DE as DE, VISION_PARAGRAPH, type VisionS
 
 const fragen = (Object.keys(VISION_FRAGEN) as VisionFrage[]).map((key) => ({ key, name: VISION_FRAGEN[key], ...VISION_FRAGE_DE[key] }))
 const titelOf = (nr: number) => VISION_AENDERUNGEN.find((a) => a.nr === nr)!.titel
-const route = useRoute()
 const MARK: Record<VisionStandard, VisionMarkKind> = { vorhanden: 'ja', zusage: 'teils', fehlt: 'fehlt' }
 const COLUMNS = 'grid gap-x-8 lg:grid-cols-[minmax(0,5fr)_minmax(0,4fr)_minmax(0,4fr)]'
 </script>
@@ -49,7 +48,7 @@ const COLUMNS = 'grid gap-x-8 lg:grid-cols-[minmax(0,5fr)_minmax(0,4fr)_minmax(0
               <div>
                 <p class="card-heading">{{ f.standardName }}</p>
                 <p class="mt-1">{{ f.dazu }}</p>
-                <p v-if="f.ziel" class="mt-2"><span class="font-semibold text-ink">{{ DE.ziel }}:</span> {{ f.ziel.text }} <NuxtLink :to="visionAenderungTo(route.query, f.ziel.aenderung)" class="link-inline">{{ titelOf(f.ziel.aenderung) }}</NuxtLink>.</p>
+                <p v-if="f.ziel" class="mt-2"><span class="font-semibold text-ink">{{ DE.ziel }}:</span> {{ f.ziel.text }} <NuxtLink :to="visionAenderungTo(f.ziel.aenderung)" class="link-inline">{{ titelOf(f.ziel.aenderung) }}</NuxtLink>.</p>
               </div>
             </div>
           </div>

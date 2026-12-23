@@ -203,7 +203,7 @@ const salzburgListed = computed(() => props.laender.includes('sbg'))
       <dd>
         Was der Bund und jedes Land zu einem Gesetzesentwurf
         veröffentlichen, zeigt die Übersicht unter
-        <NuxtLink to="/vision#uebersicht" class="link-inline">Vision für die Gesetzgebung</NuxtLink>.
+        <NuxtLink to="/vision/luecken#uebersicht" class="link-inline">Vision: Was noch fehlt</NuxtLink>.
       </dd>
     </div>
   </dl>

@@ -5,11 +5,12 @@ import { BEDINGUNGEN_GESETZE } from '../shared/utils/bedingungenGesetze'
 import { GAP_LEAD_DE } from '../shared/utils/gaps'
 import { LAND_CODES, LAND_NAME, LAND_SLUG } from '../shared/utils/laender'
 import { PAGE_NAME_DE } from '../shared/utils/pageNames'
-import { VISION_PATH, visionSourceHref } from '../shared/utils/visionAddress'
+import { VISION_GAPS_PATH, VISION_PATH, VISION_TASKS_PATH, visionSourceHref } from '../shared/utils/visionAddress'
 import {
   VISION_AENDERUNGEN,
   VISION_INSTITUTIONEN,
   VISION_NICHT_HIER,
+  VISION_UNABHAENGIG,
   VISION_WEG_STATIONEN,
   visionAenderungId,
   visionAenderungTo,
@@ -159,8 +160,8 @@ describe('the example and what would have to change', () => {
     expect(visionAenderungId(7)).toBe('aenderung-7')
     expect(visionTeile('als Daten zusammen mit Nr. 1 und 13').filter((t) => t.nr).map((t) => t.nr)).toEqual([1, 13])
     expect(visionTeile('Vorlage Nr. 467').some((t) => t.nr)).toBe(false)
-    // The link opens the change, wherever another table stands open.
-    expect(visionAenderungTo({ quelle: 'tirol' }, 7)).toEqual({ query: { quelle: 'tirol', aenderung: '7' }, hash: '#aenderung-7' })
+    // The link opens the change from any of the three parts.
+    expect(visionAenderungTo(7)).toEqual({ path: VISION_TASKS_PATH, query: { aenderung: '7' }, hash: '#aenderung-7' })
     // Every text comes back whole.
     for (const a of VISION_AENDERUNGEN) expect(visionTeile(a.schon).map((t) => t.text).join('')).toBe(a.schon)
   })
@@ -179,6 +180,24 @@ describe('the example and what would have to change', () => {
     expect(VISION_AENDERUNGEN).toHaveLength(13)
     expect(own(0).filter((a) => a.braucht === 'anweisung')).toHaveLength(3)
     expect(own(1).filter((a) => a.braucht === 'entscheidung')).toHaveLength(4)
+  })
+
+  it('has a full change for every task, with the same standard, and describes each standard once', () => {
+    const tasks = ZIEL.VISION_AUFGABEN.flatMap((g) => g.aufgaben)
+    for (const t of tasks) {
+      const change = VISION_AENDERUNGEN.find((a) => a.nr === t.nr)
+      expect(change, t.was).toBeDefined()
+      for (const s of t.standards) expect(change!.standards, t.was).toContain(s)
+    }
+    // „gemeinsame Regel" is the one that does not exist yet, and has no description to link.
+    const named = new Set([...tasks, ...VISION_AENDERUNGEN].flatMap((a) => a.standards))
+    named.delete('gemeinsame Regel')
+    expect(ZIEL.VISION_STANDARDS_DE.liste.map((s) => s.name).sort()).toEqual([...named].sort())
+  })
+
+  it('calls a change independent only where its words name no other and its standard exists', () => {
+    expect(VISION_UNABHAENGIG.map((a) => a.nr)).toEqual([4, 6, 9])
+    for (const a of VISION_UNABHAENGIG) expect(a.standards, a.titel).not.toContain('gemeinsame Regel')
   })
 
   it('places every change on the law\'s way', () => {
@@ -264,9 +283,20 @@ describe('the page\'s rules for its words', () => {
   })
 })
 
+describe('the three parts', () => {
+  it('are pages of the site, each by the name the links between them use', () => {
+    expect(TEXTE.VISION_TEILE.map((t) => t.path)).toEqual([VISION_PATH, VISION_GAPS_PATH, VISION_TASKS_PATH])
+    for (const { path, name } of TEXTE.VISION_TEILE.slice(1)) expect(PAGE_NAME_DE[path as keyof typeof PAGE_NAME_DE]).toBe(`Vision: ${name}`)
+  })
+
+  it('each have their sources', () => {
+    for (const { key } of TEXTE.VISION_TEILE) expect(TEXTE.VISION_QUELLEN[key].length, key).toBeGreaterThan(0)
+  })
+})
+
 describe('the address', () => {
   it('opens a publisher\'s row by the parameter `/datenlage` had, and nothing for an unknown one', () => {
-    expect(visionSourceHref('t')).toBe(`${VISION_PATH}?quelle=tirol#tirol`)
+    expect(visionSourceHref('t')).toBe(`${VISION_GAPS_PATH}?quelle=tirol#tirol`)
     const ids = ['bund', ...LAND_CODES.map((l) => LAND_SLUG[l])]
     const at = (value: unknown) => visionOpenAt(value, ids, VISION_STATIONEN)
     expect(at('tirol')).toEqual({ zeile: 'tirol', spalte: null })
