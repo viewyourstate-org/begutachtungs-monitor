@@ -48,9 +48,15 @@ export function withoutNumberCalendarDe(land: LandCode): string {
   return gapDe('outOfScope', `${withoutNumberReasonDe(land, 1)}.`)
 }
 
-/** The list's sentence as a gap's parts, with the way to the Land's list where the answer gives one. */
-export function withoutNumberListParts(land: LandCode, entries: readonly LandEntryWithoutNumber[], listUrl: string | null | undefined): ListGapPart[] {
-  return landLookUpParts(withoutNumberListDe(land, entries), listUrl)
+/**
+ * The list's sentence as a gap's parts, with the way to the Land's list
+ * where the answer gives one. Under „Setzt EU-Recht um" (`euUnknown`) it
+ * adds that nobody knows this of the entry: named without it, the entry
+ * would read as one that does.
+ */
+export function withoutNumberListParts(o: { land: LandCode; entries: readonly LandEntryWithoutNumber[]; listUrl?: string | null; euUnknown: boolean }): ListGapPart[] {
+  const eu = o.euUnknown ? `. Ob ${o.entries.length === 1 ? 'er EU-Recht umsetzt' : 'sie EU-Recht umsetzen'}, ist nicht bekannt` : ''
+  return landLookUpParts(`${withoutNumberListDe(o.land, o.entries)}${eu}`, o.listUrl)
 }
 
 /** In a Land's own feed, whose description holds no link: the list's sentence, whole. */

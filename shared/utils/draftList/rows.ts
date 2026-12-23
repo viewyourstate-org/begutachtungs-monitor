@@ -80,8 +80,8 @@ import type { DraftCountInput, RowKinds } from './notes'
 import { landUnavailableOf, type ListRequests, listRequestsOf, type ListSources, OHNE_LANDS } from './requests'
 import { afterMovingApplyTo, ANTRAG_KINDS, antragOhneRowsOf, type ArtView, antragRowsOf, moversApplyTo, type RouteFilter, viewAdmitsLandLaw } from './view'
 
-/** What the list's controls read of a Land's draft, and of an entry its list names without a number (`landStandsAt`). */
-type LandItemFacts = Pick<LandConsultation, 'land' | 'kind' | 'title' | 'stage' | 'eu' | 'startedAt' | 'deadline' | 'placedAt'>
+/** What a Land's draft and an entry its list names without a number both carry, and the list's controls read (`landAdmitsAt`). */
+type LandItemFacts = Pick<LandConsultation, 'land' | 'kind' | 'title' | 'startedAt' | 'deadline' | 'placedAt'>
 
 /**
  * One request's answer as the rows read it: not asked (`off`), on its way,
@@ -351,41 +351,48 @@ export function listRowsOf(filters: ListRowsFilters, sources: ListSources, data:
    * Land chosen, the Art by the kind the Land names (`LandDraftKind`), the
    * search the same word rule (`matchesQuery`). Period and status went
    * upstream (`useDraftHalves`). For a given station set (`st`). One test
-   * for a Land's draft and for an entry its list names without a number. */
-  function landStandsAt(st: readonly DraftStation[]): (item: LandItemFacts) => boolean {
+   * for a Land's draft and for an entry its list names without a number, on
+   * what both carry; the station and the EU mark are the draft's alone
+   * (`landItemsAt`). */
+  function landAdmitsAt(st: readonly DraftStation[]): (item: LandItemFacts) => boolean {
     const applying = applyingLaenderAt(st)
     if (!applying.length || !kindStands('land')) return () => false
-    return (item) => {
-      if (!applying.includes(item.land)) return false
+    return (item) => applying.includes(item.land) &&
+      viewAdmitsDraft(appliedView, item.kind) &&
+      matchesQuery(item.title, q) &&
+      inSpanOn(landDraftDate(item))
+  }
+  function landItemsAt(st: readonly DraftStation[]) {
+    const admits = landAdmitsAt(st)
+    return (laenderData?.items ?? []).filter((item) => {
+      if (!admits(item)) return false
       /* The station tabs: a row's station is the one its Land recorded, the
        * Begutachtung where nothing came yet; an unread record matches none. */
       if (st.length && (item.stage === 'unknown' || !st.includes(item.stage?.station ?? 'begutachtung'))) return false
-      if (!viewAdmitsDraft(appliedView, item.kind)) return false
       /* „Setzt EU-Recht um": the two markers the fact leads with those words.
        * Without the map (`laenderEuMissing`) the rows stand unfiltered and the
        * note above them says so — a filter that silently drops every Land
        * row would read as „no Land implements anything". */
-      if (eu && !laenderEuMissing && item.eu !== 'umsetzung' && item.eu !== 'ueber-umsetzung') return false
-      return matchesQuery(item.title, q) && inSpanOn(landDraftDate(item))
-    }
-  }
-  function landItemsAt(st: readonly DraftStation[]) {
-    return (laenderData?.items ?? []).filter(landStandsAt(st))
+      return !eu || laenderEuMissing || item.eu === 'umsetzung' || item.eu === 'ueber-umsetzung'
+    })
   }
   const landItems = landItemsAt(stations)
 
   /* The entries a Land's list names without the Landtag's number
    * (23.12.2026): no row, a sentence above the list (`listNotesOf`), under
-   * the rows' own cut, so it names only what would stand as a row. A
-   * running entry stands at the Begutachtung; a closed one at no station,
-   * as a draft whose further way could not be read. */
+   * the rows' own cut. Only what the Land's list says of an entry leaves it
+   * out: a running one stands at the Begutachtung, but how far a closed one
+   * came, and whether an entry carries out EU law (`euUnknown`), nobody has
+   * read, and a control that asks for it would drop the entry in silence. */
   const landEntriesWithoutNumber = (() => {
     if (ohneApplied || !laenderData) return []
-    const stands = landStandsAt(stations)
+    const admits = landAdmitsAt(stations)
+    const runningStand = !stations.length || stations.includes('begutachtung')
+    const euUnknown = Boolean(eu) && !laenderEuMissing
     return laenderData.sources.flatMap((s) => {
       if (s.state !== 'ok') return []
-      const entries = (s.withoutNumber ?? []).filter((e) => stands({ ...e, land: s.land, stage: e.active ? undefined : 'unknown' }))
-      return entries.length ? [{ land: s.land, listUrl: s.listUrl, entries }] : []
+      const entries = (s.withoutNumber ?? []).filter((e) => (runningStand || !e.active) && admits({ ...e, land: s.land }))
+      return entries.length ? [{ land: s.land, listUrl: s.listUrl, entries, euUnknown }] : []
     })
   })()
 

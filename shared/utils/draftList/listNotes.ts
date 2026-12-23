@@ -177,6 +177,11 @@ export function listNotesOf(list: ListRows, filters: ListRowsFilters, sources: L
     if (chosenView.begutachtung === 'ohne' && appliedView.begutachtung !== 'ohne') return null
     return lawsReachNoteDe(lawsData)
   })()
+  /* The entries a Land's list names without the Landtag's number, as far as
+   * the list's cut leaves them (`landEntriesWithoutNumber`). On their own
+   * too: `/suche` shows them, and of the other sentences only some. */
+  const landWithoutNumberGaps: ListGap[] = list.landEntriesWithoutNumber
+    .map((s) => listGapOf(`land-${s.land}-ohne-nummer`, 'sources', 'outOfScope', withoutNumberListParts(s)))
   const sourceGaps: ListGap[] = [
     ...(lawsUnreadable ? [listGapOf('lawsUnreadable', 'sources', 'unavailable', [LAWS_UNREADABLE_DE])] : []),
     ...(lawsReachNote ? [listGapOfText('lawsReach', 'sources', lawsReachNote)] : []),
@@ -185,9 +190,7 @@ export function listNotesOf(list: ListRows, filters: ListRowsFilters, sources: L
       ? [listGapOf('laenderFailed', 'sources', 'unavailable', [`${laenderFailedTerm(applyingLaender)} – `, { text: RETRY_INLINE_DE, link: { action: 'retryLaender' } }, '.'])]
       : []),
     ...listedUnreadableLaender.map((s) => listGapOf(`land-${s.land}`, 'sources', s.state, unreadableLandParts(s.land, s.listUrl))),
-    /* The entries a Land's list names without the Landtag's number, as
-     * far as the list's cut leaves them (`landEntriesWithoutNumber`). */
-    ...list.landEntriesWithoutNumber.map((s) => listGapOf(`land-${s.land}-ohne-nummer`, 'sources', 'outOfScope', withoutNumberListParts(s.land, s.entries, s.listUrl))),
+    ...landWithoutNumberGaps,
   ]
 
   /* Under the controls: the span and the station tabs. */
@@ -320,6 +323,7 @@ export function listNotesOf(list: ListRows, filters: ListRowsFilters, sources: L
     unreadableLaender,
     laenderFailed,
     listedUnreadableLaender,
+    landWithoutNumberGaps,
     nothingReadable,
     ohneSilentLaender,
     landLawsBeyondReach,

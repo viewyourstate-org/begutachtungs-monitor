@@ -23,9 +23,12 @@
  * was a miss nobody could see.
  *
  * The Länder's notes stand only in the Länder's answer: a Land that could
- * not be read is named, and its laws without a draft; and, once the term
- * is long enough for the Bund's full text to answer, that the Länder's
- * answer searched the titles only (`laenderTitlesOnly`, as on their list). The Länder's request
+ * not be read is named, and its laws without a draft; an entry the term
+ * matches that a Land's list names without the Landtag's number, in the
+ * list's own sentence (23.12.2026: it has no row, so the answer said „no
+ * match" over a draft that was running); and, once the term is long enough
+ * for the Bund's full text to answer, that the Länder's answer searched the
+ * titles only (`laenderTitlesOnly`, as on their list). The Länder's request
  * failing as a whole is the box's failure, with its retry, as on the list
  * without the Bund (`nothingReadable`).
  */
@@ -53,7 +56,7 @@ const laender = ref<LandCode[]>([...props.sources.laender])
 const filters = useDraftFilters({ bund, laender }, { syncUrl: false })
 const list = useDraftList(filters, { bund, laender })
 const { qDebounced } = filters
-const { countLabel, countPending, countSummary, entries, gateData, gateStatus, listPending, lawsUnreadable, listedUnreadableLaender, unreadableLandLaws, nothingReadable, retry } = list
+const { countLabel, countPending, countSummary, entries, gateData, gateStatus, listPending, lawsUnreadable, listedUnreadableLaender, landWithoutNumberGaps, unreadableLandLaws, nothingReadable, retry } = list
 await list.ready
 
 /* The full text, the Bund's alone (`bund`): the Bund's period the list
@@ -113,6 +116,7 @@ const listLink = computed(() => searchGroupLink(props.group, props.query))
             class="text-sm text-ink-muted"
           />
           <GapNote v-for="s in listedUnreadableLaender" :key="s.land" :kind="s.state" :text="`${LAND_NAME[s.land]}.`" class="text-sm text-ink-muted" />
+          <ListGapNote v-for="g in landWithoutNumberGaps" :key="g.id" :gap="g" :query-of="filters.urlQueryWith" class="text-sm text-ink-muted" />
         </template>
       </template>
       <ListBoxState :state="listState" :stale="listPending && hits.length > 0" @retry="retry()">

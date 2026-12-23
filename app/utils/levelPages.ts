@@ -120,7 +120,7 @@ import { EU_UMSETZUNG_DE, euUmsetzungRunningCount, euUmsetzungTabRows, euUmsetzu
 import { listDe } from './geltendeFassung'
 import { LAND_CHOICE_BUDGET_MS, landChoiceAnswerOf, type LandChoiceAnswer } from './landChoice'
 import { blockStateLine, settledCount } from './lateBlocks'
-import type { ListBoxStatus } from './listState'
+import { LIST_STATE_DE, type ListBoxFailure, type ListBoxStatus } from './listState'
 import { SECOND_ROUND_WINDOW } from './spine'
 import { OPEN_TOPICS_ME_MISSING_DE, openTopicsOf, openTopicsSourcesMissingDe, openTopicsVorlagenUnreadDe, type OpenTopics, type TopicRow } from './topics'
 import { wegeGroupHref } from './wege'
@@ -1483,14 +1483,25 @@ export function unreadLandDe(s: UnreadLandSource): string {
  * was read. A Land whose list names a running entry without the
  * Landtag's number (`uncounted`, 23.12.2026) has one open, though no row:
  * it is left out of the words as an unread Land is.
- * Null where no Land is left to say it of — the box then shows the
- * failure where no Land could be read, never „keine offen".
+ * Null where no Land is left to say it of.
  */
 export function laenderOpenEmptyDe(unreadable: number, uncounted = 0): string | null {
   const rest = LAND_CODES.length - unreadable - uncounted
   if (rest <= 0) return null
   if (unreadable + uncounted === 0) return 'Derzeit ist in keinem Land eine Begutachtung offen.'
   return rest === 1 ? 'Im übrigen Land ist derzeit keine Begutachtung offen.' : 'In den übrigen Ländern ist derzeit keine Begutachtung offen.'
+}
+
+/**
+ * What the Länder's box says in its rows' place once the Länder answered:
+ * the words for none, or, where no Land is left to say them of, the
+ * failure with its retry — also where one of them read and only names a
+ * running entry without the Landtag's number (23.12.2026: eight Länder
+ * unread and Tirol with such an entry left the box empty).
+ */
+export function laenderOpenBoxWithoutRows(unreadable: number, uncounted: number): { empty: string } | { failed: ListBoxFailure } {
+  const empty = laenderOpenEmptyDe(unreadable, uncounted)
+  return empty === null ? { failed: { text: LIST_STATE_DE.failed } } : { empty }
 }
 
 /* ------------------------------------------------------------------ */

@@ -436,6 +436,7 @@ export function useDraftList(filters: DraftFilters, sources: {
    * page's own wording while it asks (`LaenderFailedNote`). */
   const laenderRetrying = computed(() => laenderFailed.value && laenderStatus.value === 'pending')
   const listedUnreadableLaender = note('listedUnreadableLaender')
+  const landWithoutNumberGaps = note('landWithoutNumberGaps')
   const nothingReadable = note('nothingReadable')
   const ohneSilentLaender = note('ohneSilentLaender')
   const landLawsBeyondReach = note('landLawsBeyondReach')
@@ -576,6 +577,7 @@ export function useDraftList(filters: DraftFilters, sources: {
     laenderFailed,
     laenderRetrying,
     listedUnreadableLaender,
+    landWithoutNumberGaps,
     retryLaender,
     unreadableLaender,
     unreadableLandLaws,

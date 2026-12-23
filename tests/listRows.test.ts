@@ -162,11 +162,45 @@ describe('listNotesOf — the feed\'s path says the page\'s gap sentences', () =
     expect(named({ q: 'Archivgesetz' })).toBe(false)
     expect(named({ norm: 'verordnung' })).toBe(false)
     expect(named({ station: 'begutachtung' })).toBe(true)
-    // Tirol is not followed to Parliament's stations; a closed entry's further way is not known.
+    // A running entry stands at the Begutachtung; Tirol is not followed to Parliament's stations.
+    expect(named({ station: 'bgbl' })).toBe(false)
     expect(named({ station: 'parlament' })).toBe(false)
-    expect(named({ station: 'begutachtung' }, { ...ENTRY, active: false })).toBe(false)
     expect(named({ von: '2026-12-01', bis: '2026-12-31' })).toBe(true)
     expect(named({ von: '2026-01-01', bis: '2026-06-30' })).toBe(false)
+  })
+
+  /* 23.12.2026: how far a closed entry came, and whether an entry carries
+   * out EU law, the Land's list does not say; the controls that ask for it
+   * dropped the entry without a word. */
+  it('names an entry under a control that asks for what nobody has read of it', () => {
+    const sentence = (query: Record<string, string>, entry = ENTRY) =>
+      feedRows('laender', 'ok', query, withTirolEntry(entry)).notes.gaps.find((g) => g.id === 'land-t-ohne-nummer')?.text
+    const closed = { ...ENTRY, active: false }
+    expect(sentence({ station: 'begutachtung' }, closed)).toContain('Frist endete am 25.01.2027')
+    expect(sentence({ station: 'bgbl' }, closed)).toContain('Frist endete am 25.01.2027')
+    expect(sentence({ station: 'parlament' }, closed)).toBeUndefined()
+
+    expect(sentence({ eu: 'umsetzung' })).toMatch(/und erst mit ihr nimmt ihn der Monitor auf\. Ob er EU-Recht umsetzt, ist nicht bekannt – beim Land nachsehen\.$/)
+    // The other controls cut it there as everywhere.
+    expect(sentence({ eu: 'umsetzung', q: 'Archivgesetz' })).toBeUndefined()
+    // Not asked for, not said.
+    expect(sentence({})).not.toContain('EU-Recht')
+  })
+
+  it('says of several entries at once that their EU law is not known', () => {
+    const two = (answers: ListRowsData) => {
+      withTirolEntry(ENTRY)(answers)
+      if (answers.laender.state !== 'ok') return
+      answers.laender.value.sources.find((s) => s.land === 't')!.withoutNumber!.push({ ...ENTRY, title: 'Tiroler Archivgesetz' })
+    }
+    expect(feedRows('laender', 'ok', { eu: 'umsetzung' }, two).notes.gaps.find((g) => g.id === 'land-t-ohne-nummer')!.text)
+      .toContain('nimmt sie der Monitor auf. Ob sie EU-Recht umsetzen, ist nicht bekannt')
+  })
+
+  it('gives the sentence on its own too, for the search page', () => {
+    const { notes } = feedRows('laender', 'ok', { q: 'Sozialbetreuungsberufe' }, withTirolEntry(ENTRY))
+    expect(notes.landWithoutNumberGaps.map((g) => g.id)).toEqual(['land-t-ohne-nummer'])
+    expect(feedRows('laender', 'ok', { q: 'Archivgesetz' }, withTirolEntry(ENTRY)).notes.landWithoutNumberGaps).toEqual([])
   })
 
   it('words an entry whose Frist has run out as a row words it', () => {

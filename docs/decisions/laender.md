@@ -91,19 +91,27 @@ What an entry holds, and the other areas: `docs/decisions.md`.
   Entwurfs" for Kärnten and Steiermark; the homepage too says only what
   the list does not name, never that the draft has no number. It is cut as the Land's drafts are: by window and
   tab on the server (`readLaenderInWindow`), and on a list by the rows'
-  own test (`landStandsAt`: the Land applying, station, Art, search,
-  span), a closed entry at no station, as a draft whose further way could
-  not be read; an ended Frist is worded as a row words it („Frist endete
-  am …"). It is open, though no count holds it: where a Land's count is
-  0, the choice does not say that none is open, and the words for none
-  leave the Land out as they leave out an unread one
-  (`laenderOpenEmptyDe`). „Nicht im Monitor": carrying a Tirol draft
-  under its number is our rule for every such entry, and „Nicht
-  veröffentlicht" would claim a number that may well stand in the
-  Landtagsevidenz. Only an entry with no link at all is named so: a
-  link that leads elsewhere, or a Landtag link without a number, still
-  fails, as a new markup, not a late number. A list whose entries all
-  lack their link reads too: Tirol's list held one entry on 17 of 23 days
+  own test (`landAdmitsAt`: the Land applying, Art, search, span) and, a
+  running one, by the station Begutachtung; an ended Frist is worded as a
+  row words it („Frist endete am …"). **Only what the Land's list says of
+  an entry leaves it out** (23.12.2026): how far a closed one came and
+  whether it carries out EU law nobody has read, so under a station tab
+  the closed one is named, and under „Setzt EU-Recht um" every entry is,
+  with „Ob er EU-Recht umsetzt, ist nicht bekannt." Until then both
+  dropped it in silence. `/suche` names it too, in the list's sentence
+  (`landWithoutNumberGaps`). It is open, though no count holds it: where a
+  Land's count is 0, the choice does not say that none is open, and the
+  words for none leave the Land out as they leave out an unread one
+  (`laenderOpenEmptyDe`); where no Land is left to say them of, the box on
+  `/laender` says the failure (`laenderOpenBoxWithoutRows`). „Nicht im
+  Monitor": carrying a Tirol draft under its number is our rule for every
+  such entry, and „Nicht veröffentlicht" would claim a number that may
+  well stand in the Landtagsevidenz. Only an entry with no link at all is named so: a
+  link that leads elsewhere, a Landtag link without a number, or a link
+  whose address the reader cannot read (`linksIn`) still fails, as a new
+  markup, not a late number. A Landtag link outside the entries is no sign
+  of one: the list of 23.10.2026 holds one under „aktuelle Fassung". A
+  list whose entries all lack their link reads too: Tirol's list held one entry on 17 of 23 days
   in December 2026, and failing a list with no numbered entry would take
   Tirol offline whenever its one new entry came late. The price: if Tirol
   dropped every link at once, each entry would stand as a sentence and no

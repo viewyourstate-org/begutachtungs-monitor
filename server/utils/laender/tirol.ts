@@ -128,6 +128,17 @@ export function tirolFilingEmail(html: string): string | null {
   return /Stellungnahmen können direkt an\s*<a href="mailto:([^"]+)"/.exec(html)?.[1]?.trim() ?? null
 }
 
+/**
+ * The addresses of an entry's links, in any markup of a link: the `href` in
+ * any place among its attributes and in either kind of quote. One it cannot
+ * read counts as a link with an empty address (23.12.2026): an entry without
+ * a link is one whose number is still to come, so a link the reader does not
+ * see would name a numbered draft as unnumbered instead of failing the list.
+ */
+function linksIn(html: string): string[] {
+  return [...html.matchAll(/<a\s[^>]*?(?<=\s)href\b(?:\s*=\s*(?:"([^"]*)"|'([^']*)'))?/gi)].map((m) => decodeEntities(m[1] ?? m[2] ?? ''))
+}
+
 /** What Tirol's list gives: its drafts, and the entries it names without their Landtag number (see the module's head). */
 export interface TirolList {
   drafts: LandConsultation[]
@@ -145,7 +156,7 @@ export function parseTirolList(html: string): TirolList {
   const withoutNumber: LandEntryWithoutNumber[] = []
   for (const [, item] of html.matchAll(/<h3[^>]*>([\s\S]*?)<\/h3>/g)) {
     if (!/risLink\.xhtml|Begutachtungsfrist/.test(item!)) continue
-    const links = [...item!.matchAll(/<a href="([^"]+)"/g)].map((m) => decodeEntities(m[1]!))
+    const links = linksIn(item!)
     const record = links.find((href) => /risLink\.xhtml/.test(href))
     // Lines, not links: title and dates stand in two links or share one.
     const lines = item!.split(/<br\s*\/?>/).map(text)

@@ -64,6 +64,7 @@ import {
   laenderEnactedLineDe,
   laenderEnactedPreviewOf,
   laenderOpenCountOf,
+  laenderOpenBoxWithoutRows,
   laenderOpenEmptyDe,
   laenderOpenTotal,
   levelCountOf,
@@ -603,6 +604,13 @@ describe('the Länder\'s open drafts without rows', () => {
     // A Land whose list names a running entry without the Landtag's number has one open, though no row (23.12.2026).
     expect(laenderOpenEmptyDe(0, 1)).toBe('In den übrigen Ländern ist derzeit keine Begutachtung offen.')
     expect(laenderOpenEmptyDe(7, 1)).toBe('Im übrigen Land ist derzeit keine Begutachtung offen.')
+  })
+
+  it('leaves the box never empty: the words for none, or the failure where no Land is left to say them of', () => {
+    expect(laenderOpenBoxWithoutRows(2, 1)).toEqual({ empty: 'In den übrigen Ländern ist derzeit keine Begutachtung offen.' })
+    expect(laenderOpenBoxWithoutRows(9, 0)).toEqual({ failed: { text: 'Gerade nicht abrufbar' } })
+    // Eight Länder unread and the ninth with an entry without the Landtag's number (23.12.2026).
+    expect(laenderOpenBoxWithoutRows(8, 1)).toEqual({ failed: { text: 'Gerade nicht abrufbar' } })
   })
 })
 
