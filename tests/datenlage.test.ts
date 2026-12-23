@@ -130,8 +130,9 @@ describe('datenlage', () => {
   it('keeps the states datenlage-pruefung.md found against the sources (14.11.2026)', () => {
     const cell = (key: string, step: string) => DATENLAGE_SOURCES.find((s) => s.key === key)!.cells[step as keyof typeof DATENLAGE_SOURCES[number]['cells']]
     // Vorarlberg keeps closed drafts, their way and their Stellungnahmen on a page per
-    // Gesetzesvorhaben: the monitor's gap, not the Land's.
-    for (const step of ['archive', 'way', 'kundmachung', 'texts', 'statements']) {
+    // Gesetzesvorhaben: the monitor's gap, not the Land's. Its list drops the older ones (23.12.2026).
+    expect(datenlageCellMark(cell('vbg', 'archive'))).toBe('partialNone')
+    for (const step of ['way', 'kundmachung', 'texts', 'statements']) {
       expect(datenlageCellMark(cell('vbg', step)), `vbg/${step}`).toBe('publishedNone')
     }
     expect(datenlageCellMark(cell('vbg', 'verordnungen'))).toBe('partialNone')
@@ -152,9 +153,9 @@ describe('datenlage', () => {
     expect(cell('sbg', 'frist').text).toMatch(/^solange sie läuft;/)
   })
 
-  it('never calls Vorarlberg\'s closed drafts, way or Stellungnahmen the Land\'s gap (14.11.2026)', () => {
+  it('never calls Vorarlberg\'s way after the Begutachtung or its Stellungnahmen the Land\'s gap (14.11.2026)', () => {
     const vbg = DATENLAGE_SOURCES.find((s) => s.key === 'vbg')!
-    for (const step of ['archive', 'way', 'kundmachung', 'texts', 'statements'] as const) {
+    for (const step of ['way', 'kundmachung', 'texts', 'statements'] as const) {
       expect(vbg.cells[step].source, `vbg/${step}`).toBe('published')
       expect(vbg.cells[step].text, `vbg/${step}`).toMatch(/Seite des Gesetzesvorhabens/)
     }

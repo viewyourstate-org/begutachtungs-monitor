@@ -179,7 +179,7 @@ export const VISION_BESTAND: Readonly<Record<VisionStelle, VisionBestand>> = {
     stationen: {
       entwurf: {
         dokumente: ['ja', 'Auf der Website des Landes, solange die Frist läuft.'],
-        auffindbar: ['fehlt', 'Mit dem Ende der Frist geht der Entwurf vom Netz. In der Vorlage steht er später wieder, in einer „Synopse“.'],
+        auffindbar: ['fehlt', 'Mit dem Ende der Frist geht der Entwurf vom Netz. Oft steht er später wieder bei der Vorlage, in einer „Synopse“.'],
         ereignis: ['fehlt', 'Der Beginn fehlt.'],
         text: ['ja', 'Als PDF.'],
         zusammenhang: ['ja', 'Ein eigener Abschnitt nennt das EU-Recht, das umgesetzt wird.'],
@@ -195,8 +195,8 @@ export const VISION_BESTAND: Readonly<Record<VisionStelle, VisionBestand>> = {
         auffindbar: ['ja', 'Im Register des Landtags, seit 1921.'],
         ereignis: ['ja', 'Ein Verlauf mit Tagen.'],
         text: ['ja', 'Als PDF.'],
-        zusammenhang: ['ja', 'Eine „Synopse“ enthält den Entwurf aus der Begutachtung (an zwei Vorlagen gelesen).'],
-        mitreden: ['fehlt', 'Die „Synopse“ gibt die Stellungnahmen wieder. Was daraus wurde, steht bei einer der zwei, die wir gelesen haben.'],
+        zusammenhang: ['fehlt', 'Meist liegt eine „Synopse“ bei, doch nicht jede enthält den Entwurf: Bei der Novelle der Bauordnung von 2025 stehen darin nur die Stellungnahmen.'],
+        mitreden: ['fehlt', 'Die „Synopse“ gibt die Stellungnahmen wieder. Was daraus wurde, steht nicht immer dabei.'],
       },
       parlament: {
         dokumente: ['ja', 'Ausschussantrag, Beschluss und Sitzungsbericht.'],
@@ -349,31 +349,31 @@ export const VISION_BESTAND: Readonly<Record<VisionStelle, VisionBestand>> = {
     stationen: {
       entwurf: {
         dokumente: ['ja', 'Eine Seite je Gesetzesvorhaben.'],
-        auffindbar: ['ja', 'Laufende und kürzlich abgeschlossene Vorhaben, das älteste von 2023. Wie lange sie stehen bleiben, sagt das Land nicht.'],
+        auffindbar: ['fehlt', 'Die Liste führt nur laufende und kürzlich abgeschlossene Vorhaben. Das Gesetz zur Energiewende von 2025 steht nicht mehr darauf.'],
         ereignis: ['fehlt', 'Der Beginn fehlt.'],
         text: ['ja', 'Als PDF, die Änderungen sind farbig markiert.'],
         zusammenhang: ['ja', 'Ein eigener Abschnitt nennt das EU-Recht, das umgesetzt wird.'],
       },
       begutachtung: {
-        auffindbar: ['ja', 'Auf der Seite des Vorhabens, so lange wie der Entwurf.'],
+        auffindbar: ['fehlt', 'Frist und Stellungnahmen stehen auf der Seite des Vorhabens, auffindbar nur so lange wie der Entwurf.'],
         ereignis: ['fehlt', 'Das Ende der Frist steht da, der Beginn nicht.'],
         zusammenhang: ['ja', 'Die Stellungnahmen stehen auf der Seite des Vorhabens.'],
         mitreden: ['ja', 'Adresse, Formular und Frist, die Stellungnahmen auf der Seite des Vorhabens.'],
       },
       vorlage: {
-        dokumente: ['ja', 'Auf der Seite des Vorhabens (an zwei Vorhaben gelesen).'],
+        dokumente: ['ja', 'Auf der Seite des Vorhabens.'],
         auffindbar: ['ja', 'Im Informationssystem des Landtags, ab 1948.'],
         ereignis: ['ja', 'Eingelangt, zugewiesen, behandelt, je mit Tag.'],
-        text: ['ja', 'Als PDF (an zwei Vorhaben gelesen).'],
-        zusammenhang: ['ja', 'Entwurf und Vorlage stehen auf einer Seite (an zwei Vorhaben gelesen).'],
+        text: ['ja', 'Als PDF.'],
+        zusammenhang: ['ja', 'Entwurf und Vorlage stehen auf derselben Seite.'],
         mitreden: ['fehlt', 'Die zwei Vorlagen, die wir gelesen haben, erwähnen die Stellungnahmen nicht.'],
       },
       parlament: {
         dokumente: ['fehlt', 'Kein Ausschussbericht zu Gesetzen. Die Protokolle reichen im Informationssystem bis Juni 2023.'],
         auffindbar: ['ja', 'Im Informationssystem des Landtags, ab 1948.'],
         ereignis: ['fehlt', 'Der Tag und „Angenommen“ stehen da, die Abstimmung nicht.'],
-        text: ['ja', 'Der beschlossene Text als PDF (an zwei Vorhaben gelesen).'],
-        zusammenhang: ['ja', 'Vorlage, Beschluss und Gesetzblatt stehen auf der Seite des Vorhabens (an zwei Vorhaben gelesen).'],
+        text: ['ja', 'Der beschlossene Text als PDF.'],
+        zusammenhang: ['ja', 'Vorlage, Beschluss und Gesetzblatt stehen auf der Seite des Vorhabens.'],
         mitreden: ['fehlt', AEUSSERN],
       },
     },
@@ -450,33 +450,26 @@ export function visionLuecken(station: VisionStation, frage: VisionFrage): numbe
   return stellenMit(station, frage, 'fehlt').length
 }
 
-/**
- * `duenn`: who answers it, but was read on one or two cases only. „Schon
- * gelöst" is a stronger word than an answer in the table, so they are named
- * apart; `tests/vision.test.ts` holds the list against the evidence.
- */
-const HAEUFIG: readonly { text: string; station: VisionStation; frage: VisionFrage; duenn?: readonly VisionStelle[] }[] = [
+const HAEUFIG: readonly { text: string; station: VisionStation; frage: VisionFrage }[] = [
   { text: 'Was aus den Stellungnahmen wurde, steht nicht in jeder Regierungsvorlage.', station: 'vorlage', frage: 'mitreden' },
   { text: 'Im Parlament oder Landtag steht nicht, ob man sich noch äußern kann.', station: 'parlament', frage: 'mitreden' },
-  { text: 'Nicht jede Regierungsvorlage verweist auf ihren Entwurf.', station: 'vorlage', frage: 'zusammenhang', duenn: ['noe', 'vbg'] },
+  { text: 'Nicht jede Regierungsvorlage verweist auf ihren Entwurf.', station: 'vorlage', frage: 'zusammenhang' },
+  { text: 'Das Ende der Frist oder der ganze Entwurf ist später nicht mehr zu finden.', station: 'begutachtung', frage: 'auffindbar' },
   { text: 'Der Beginn der Frist fehlt.', station: 'begutachtung', frage: 'ereignis' },
-  { text: 'Ist die Frist vorbei, verschwindet ihr Ende oder der ganze Entwurf.', station: 'begutachtung', frage: 'auffindbar', duenn: ['vbg'] },
 ]
 
 /**
  * „Was am häufigsten fehlt", counted from the inventory and in its order.
  * Per gap how many of the ten have it, never per Land how many gaps; and by
  * name everyone who has closed it, so the page chooses no model Land and a
- * gap that closes changes the figure and the names at once. `gesperrt` is
- * neither: nobody could look there.
+ * gap that closes changes the figure and the names at once. „Schon gelöst"
+ * is a stronger word than an answer in the table: `tests/vision.test.ts`
+ * lets nobody stand there who was read on one or two cases only. `gesperrt`
+ * is neither: nobody could look there.
  */
-export const VISION_HAEUFIG = HAEUFIG.map(({ duenn = [], ...luecke }) => {
-  const geloest = stellenMit(luecke.station, luecke.frage, 'ja')
-  return {
-    ...luecke,
-    stellen: visionLuecken(luecke.station, luecke.frage),
-    geloest: geloest.filter((s) => !duenn.includes(s.key)),
-    duenn: geloest.filter((s) => duenn.includes(s.key)),
-    gesperrt: stellenMit(luecke.station, luecke.frage, 'gesperrt'),
-  }
-})
+export const VISION_HAEUFIG = HAEUFIG.map((luecke) => ({
+  ...luecke,
+  stellen: visionLuecken(luecke.station, luecke.frage),
+  geloest: stellenMit(luecke.station, luecke.frage, 'ja'),
+  gesperrt: stellenMit(luecke.station, luecke.frage, 'gesperrt'),
+}))

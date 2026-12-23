@@ -394,9 +394,10 @@ const LAND_STATE: Record<LandCode, Record<CoverageRow, StateAndText>> = {
     verordnungen: ['partialNone', 'das Gesetz verlangt es für Landesraumpläne und einige Verordnungen des Naturschutzes, vier Wochen auf dem Veröffentlichungsportal; am 04.12.2026 stand keiner dort'],
     // The page „Laufende und kürzlich abgeschlossene Gesetzesvorhaben“ links about 21 closed
     // ones (14.12.2026).
-    // Kept „kürzlich", for a span the Land does not state; no closed project was seen gone, so
-    // no proven gap: it stays the monitor's (vision.md, „What makes the fill", 14.12.2026).
-    archive: ['publishedNone', `das Land führt kürzlich abgeschlossene ${R.vbgProject} weiter; wie lange, sagt es nicht`],
+    // Kept „kürzlich", for a span the Land does not state. On 23.12.2026 the list began with
+    // LGBl. Nr. 29/2025 and held every law since; LGBl. Nr. 21/2025, once in Begutachtung, was
+    // off it: one proven gap (vision.md, „What makes the fill"; vision-bestandsaufnahme.md).
+    archive: ['partialNone', `das Land führt nur kürzlich abgeschlossene ${R.vbgProject} weiter; wie lange, sagt es nicht`],
     // 3 of 3 running entries name the end only (14.12.2026).
     frist: ['partial', R.noStart],
     // The Campingplatzgesetz's page: Regierungsvorlage 51/2026 and the Gesetzesbeschluss

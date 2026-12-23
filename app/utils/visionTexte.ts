@@ -330,9 +330,8 @@ export const VISION_UEBERBLICK_DE = {
   asOf: '23.12.2026',
   haeufig: 'Was am häufigsten fehlt',
   haeufigText: 'Bei so vielen der zehn Stellen fanden wir die Lücke. Jede davon ist anderswo schon geschlossen.',
-  /** Under a gap: who has closed it, and after `duenn` who has as far as one or two cases show. */
+  /** Under a gap: who has closed it. */
   geloest: 'Schon gelöst:',
-  duenn: 'soweit wir sehen auch',
 } as const
 
 /* ------------------------------------------------------------------ */

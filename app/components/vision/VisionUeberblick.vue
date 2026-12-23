@@ -42,13 +42,8 @@ const zeilen: VisionZeile<VisionStelle>[] = VISION_STELLEN.map(({ key, name }) =
 type Cell = boolean | 'closed'
 const cells = (h: (typeof VISION_HAEUFIG)[number]): Cell[] => [
   ...Array.from({ length: h.stellen }, () => true),
-  ...[...h.geloest, ...h.duenn].map(() => false),
+  ...h.geloest.map(() => false),
   ...h.gesperrt.map((): Cell => 'closed'),
-]
-/* Under a gap everyone who has closed it, each with what parts the name from the one before. */
-const namen = (h: (typeof VISION_HAEUFIG)[number]) => [
-  ...h.geloest.map((s, i) => ({ ...s, davor: i ? ', ' : ' ' })),
-  ...h.duenn.map((s, i) => ({ ...s, davor: i === 0 ? `, ${DE.duenn} ` : i === h.duenn.length - 1 ? ' und ' : ', ' })),
 ]
 const namenDe = (stellen: readonly { name: string }[]) => listDe(stellen.map((s) => s.name))
 /* The struck cell is the table's own sign. Who it is stands once over the lines, for a screen reader in each. */
@@ -84,7 +79,7 @@ const offen = computed(() => visionOpenAt(route.query[VISION_SOURCE_PARAM], zeil
         <div>
           <p class="text-ink">{{ h.text }}</p>
           <p class="mt-1 text-sm leading-relaxed text-ink-secondary">
-            {{ DE.geloest }}<template v-for="n in namen(h)" :key="n.key">{{ n.davor }}<NuxtLink :to="visionOpenTo(route.query, VISION_SOURCE_PARAM, { zeile: visionSourceId(n.key), spalte: h.station })" class="link-inline">{{ n.name }}<span class="sr-only">, {{ DE.stationen[h.station] }}</span></NuxtLink></template><span v-if="h.gesperrt.length" class="sr-only">. {{ DE.antwort.gesperrt }}: {{ namenDe(h.gesperrt) }}</span>
+            {{ DE.geloest }}<template v-for="(s, i) in h.geloest" :key="s.key">{{ i ? ', ' : ' ' }}<NuxtLink :to="visionOpenTo(route.query, VISION_SOURCE_PARAM, { zeile: visionSourceId(s.key), spalte: h.station })" class="link-inline">{{ s.name }}<span class="sr-only">, {{ DE.stationen[h.station] }}</span></NuxtLink></template><span v-if="h.gesperrt.length" class="sr-only">. {{ DE.antwort.gesperrt }}: {{ namenDe(h.gesperrt) }}</span>
           </p>
         </div>
         <div class="flex items-center gap-4">

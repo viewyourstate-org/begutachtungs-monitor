@@ -73,11 +73,17 @@ table. What an entry holds, and the other areas: `docs/decisions.md`.
   it said of Salzburg stands on the page three more times. One example per
   gap was proposed and dropped: it chooses, and a Land that does the same
   could ask why it is not named. The names come from the inventory, so a gap
-  that closes changes the figure and the names at once. Who was read on one
-  or two cases only stands behind „soweit wir sehen auch", because „gelöst"
-  is a stronger word than an answer in the table. **A register closed to
-  programs is neither a gap nor a closed one:** its cell in the meter is
-  struck through. Left empty, „8 von 10" read as two that have it, where one
+  that closes changes the figure and the names at once. **„Gelöst" stands
+  only where it is proven,** on every case a list holds or on many: a name
+  read on one or two is read further before it goes there, and one case
+  without it makes the gap. A first version set such names behind „soweit
+  wir sehen auch"; that claims and takes back in one line. Read on
+  23.12.2026, Vorarlberg's tie to the draft held in 18 of 18, and two others
+  turned into gaps: Niederösterreich's tie, and what Vorarlberg keeps after
+  the Frist. A page that is linked and answers with an error is a fault of
+  the site, not a gap: Oberösterreich keeps its name with one such page in
+  94, and the evidence says so. **A register closed to programs is neither a
+  gap nor a closed one:** its cell in the meter is struck through. Left empty, „8 von 10" read as two that have it, where one
   was Tirol and nobody could look.
 - **What is laborious is said for two sides, three findings each**
   (maintainer, 23.12.2026; `VisionWarum`): who lives with laws and who makes
