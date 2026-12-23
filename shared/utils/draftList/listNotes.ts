@@ -18,7 +18,7 @@ import { meRow } from '../draftOrder'
 import { antragRouteCitation } from '../motionPath'
 import { TOPIC_NONE } from '../topics'
 import { afterMovingGapNotes } from './afterMoving'
-import { listCoverageParts } from './coverage'
+import { listCoverageParts, oneLandGapDe } from './coverage'
 import { antraegeAtStations, draftRowsOf, type ListRowKind, treatyRowsOf, viewAdmitsMinisterialentwurf, withoutDraftRowsOf } from './facets'
 import { landAntragOhneGapDe, landLawFacetsOf } from './landAntraege'
 import { antragMoversGapDe, moverAdmitsAntrag } from './movers'
@@ -277,7 +277,8 @@ export function listNotesOf(list: ListRows, filters: ListRowsFilters, sources: L
     ? TOPIC_SCOPE_DE
     : null
 
-  const coverage = listCoverageParts(applyingLaender, laenderData?.undated?.ktn)
+  const coverageOfOne = oneLandGapDe(applyingLaender, laenderData?.undated?.ktn)
+  const coverage = coverageOfOne ? null : listCoverageParts(applyingLaender, laenderData?.undated?.ktn)
   const beyondReachNote = registerReachNote(landLawsBeyondReach)
   const ohneSilentNote = ohneSilentNoteDe(ohneSilentLaender)
   const texts = (prefix: string, notes: readonly string[]) => notes.map((n, i) => listGapOfText(`${prefix}-${i}`, 'notes', n))
@@ -293,7 +294,8 @@ export function listNotesOf(list: ListRows, filters: ListRowsFilters, sources: L
     ...texts('landAntrag', landAntragNotes),
     ...texts('treaty', treatyNotes),
     ...(withoutDraftGap ? [listGapOfText('withoutDraft', 'notes', withoutDraftGap)] : []),
-    /* The applying Länder the list does not hold in full, each linked to its opened row on /datenlage. */
+    /* What the list of one Land lacks; of several, the Länder it does not hold in full, each linked to its own list. */
+    ...(coverageOfOne ? [listGapOfText('coverage', 'notes', coverageOfOne)] : []),
     ...(coverage
       ? [listGapOf('coverage', 'notes', null, coverage.map((p): ListGapPart => (p.href ? { text: p.text, link: { href: p.href, regular: true } } : { text: p.text })))]
       : []),

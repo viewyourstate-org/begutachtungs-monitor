@@ -10,8 +10,8 @@
  * `docs/decisions.md`, where no reader goes. A reader who wants to know how
  * far to trust a red-and-green comparison needs both in one place: what it
  * is held against, how often it is right, and — the part a comparable site
- * never publishes — which faults pass the check. `/datenlage` says what a
- * source publishes; this page says what the monitor makes of it.
+ * never publishes — which faults pass the check. `/vision` says what the
+ * sources publish; this page says what the monitor makes of it.
  *
  * THE FIGURES ARE NEVER TYPED HERE. `scripts/harness/genauigkeit.ts` writes
  * them from a measurement round; every sentence below takes its numbers from
@@ -1253,7 +1253,7 @@ export const GENAUIGKEIT_GRENZEN: readonly GenauigkeitHinweis[] = [
   },
   {
     lead: 'Texte der EU vergleicht der Monitor nicht.',
-    text: 'Für einen Vorschlag der Kommission und den beschlossenen Rechtsakt gibt es keine amtliche Textgegenüberstellung. Welche Angaben zum Ablauf der Monitor von der EU liest, steht unter Datenlage.',
+    text: 'Für einen Vorschlag der Kommission und den beschlossenen Rechtsakt gibt es keine amtliche Textgegenüberstellung.',
   },
   {
     lead: 'Die Zahlen bewerten keinen Entwurf.',

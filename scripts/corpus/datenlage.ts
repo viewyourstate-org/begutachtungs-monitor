@@ -1,9 +1,9 @@
 #!/usr/bin/env vite-node
 /**
  * The count of the monitor's own lists of the Länder (03.12.2026):
- * `shared/data/datenlage.json`, the dated record the figures at the cells of
- * `/datenlage` read (`shared/utils/datenlage.ts`) and `tests/datenlageRecord.test.ts`
- * holds the hand-kept states of that module against. It fetches nothing; it
+ * `shared/data/datenlage.json`, the dated record `tests/datenlageRecord.test.ts`
+ * holds the hand-kept states of `shared/utils/datenlage.ts` against. It
+ * fetches nothing; it
  * counts saved answers of the site's own `/api/laender`:
  *
  *     # four requests to the site's own /api/laender, one at a time, saved as
@@ -19,7 +19,7 @@
  * where they were saved and are never committed. The record holds counts
  * only.
  *
- * WHY A RECORD AND NOT THE LIVE LIST. The states of `/datenlage` are kept by
+ * WHY A RECORD AND NOT THE LIVE LIST. The states of that module are kept by
  * hand, with a day. A count that runs on every request would change under
  * them unseen; a dated record changes only on purpose, its diff is read
  * before it is committed, and the test says which state a new count
@@ -54,9 +54,9 @@
  * today.
  *
  * `--todo` writes nothing and prints a working list to the terminal: the
- * cells whose gap is the monitor's, the cells whose gap is the source's,
- * and the links the monitor makes itself with their counts. In the page's
- * order (levels, alphabet, steps): no ranking, no score.
+ * cells whose gap is the monitor's, then the cells whose gap is the
+ * source's. The Bund first, the Länder by the alphabet, the steps in their
+ * order: no ranking, no score.
  */
 import { readFile, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
@@ -135,30 +135,21 @@ const record = datenlageCount(answers, { date, gps })
 // --- the working list ----------------------------------------------------------
 
 if (todo) {
-  const { DATENLAGE_SOURCES, DATENLAGE_STEPS } = await import('../../shared/utils/datenlage')
+  const { DATENLAGE_SOURCES, DATENLAGE_STEPS, DATENLAGE_STEP_KEYS } = await import('../../shared/utils/datenlage')
   const { datenlageCellLabel, datenlageCellMonitor, datenlageCellRest } = await import('../../shared/utils/datenlageCell')
-  const { datenlageLinkFigures } = await import('../../shared/utils/datenlageFigures')
   // Each cell answers for the source and for the monitor apart since 04.12.2026, so a cell
   // can stand in both lists (Burgenland's Textgegenüberstellung).
   const cells = (gap: (cell: import('../../shared/utils/datenlageCell').DatenlageCell) => boolean) =>
     DATENLAGE_SOURCES.flatMap((source) =>
-      DATENLAGE_STEPS.flatMap((step) => {
-        const cell = source.cells[step.key]
-        return gap(cell) ? [`  ${source.name} · ${step.label}: ${datenlageCellLabel(cell)}${datenlageCellRest(cell)}`] : []
+      DATENLAGE_STEP_KEYS.flatMap((step) => {
+        const cell = source.cells[step]
+        return gap(cell) ? [`  ${source.name} · ${DATENLAGE_STEPS[step]}: ${datenlageCellLabel(cell)}${datenlageCellRest(cell)}`] : []
       }),
     )
   console.log('\nLücken des Monitors (der Monitor liest einen Teil davon, der Monitor liest es nicht):')
   for (const line of cells((c) => datenlageCellMonitor(c) === 'part' || datenlageCellMonitor(c) === 'none')) console.log(line)
   console.log('\nLücken der Quelle (teilweise veröffentlicht, nicht veröffentlicht, für Programme gesperrt):')
   for (const line of cells((c) => c.source === 'partial' || c.source === 'none' || c.source === 'closed')) console.log(line)
-  // The links with their counts, from the figures at their cells (the table „Was der Monitor
-  // selbst erschließt" until 04.12.2026): the cell's words say how, the figure how often.
-  console.log(`\nWas der Monitor selbst erschließt (Zählung vom ${date}):`)
-  for (const f of datenlageLinkFigures(record)) {
-    const source = DATENLAGE_SOURCES.find((s) => s.key === f.source)!
-    const step = DATENLAGE_STEPS.find((s) => s.key === f.step)!
-    console.log(`  ${source.name} · ${step.label}${datenlageCellRest(source.cells[f.step])}: ${f.text} ${f.population}, ${f.date}`)
-  }
   process.exit(0)
 }
 

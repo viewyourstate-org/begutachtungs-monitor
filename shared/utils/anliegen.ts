@@ -17,7 +17,7 @@ export const ANLIEGEN_PATH = '/anliegen'
 
 /**
  * The section's name, wherever a page names the SECTION (list heading,
- * homepage block, footer, /wege, /datenlage, statistics, refusals, meta) —
+ * homepage block, footer, /wege, statistics, refusals, meta) —
  * one place to change it. „Anliegen an den Nationalrat" until 15.11.2026: with
  * the Petitionen an den Bundesrat in it, that name was false. „Anliegen an
  * das Parlament" until 11.12.2026, when the Bund's pair became „Entwürfe des
@@ -74,8 +74,7 @@ export function anliegenArrivedInGp(arrivedAt: string | null, gp: string): boole
  * XVIII) and 6 a committee report with no plenary step found (GP XX, XXI);
  * from GP XXII on the record carries the course. Before it, the address
  * answers with Parliament's link (and `NotFollowedData.anliegenFrom`).
- * Here since 12.12.2026 (server/utils/parliament/anliegen.ts until then),
- * so `/datenlage` names it for the Volksbegehren.
+ * Here since 12.12.2026 (server/utils/parliament/anliegen.ts until then).
  */
 export const VOLKSBEGEHREN_FIRST_GP = 'XXII'
 

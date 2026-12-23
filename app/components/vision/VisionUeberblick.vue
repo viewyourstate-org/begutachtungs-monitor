@@ -1,0 +1,71 @@
+<script setup lang="ts">
+/**
+ * The overview on `/vision`: what the Bund and the nine Länder publish,
+ * station by station (`VisionMatrix`, `visionBestand.ts`), and under it what
+ * is missing most often, counted per gap and never per Land. No totals, no
+ * order but the levels and the alphabet (`docs/decisions/framing.md`).
+ */
+import { VISION_SOURCE_PARAM, visionSourceId, type VisionStelle } from '#shared/utils/visionAddress'
+import { VISION_BESTAND, VISION_HAEUFIG, VISION_STATIONEN, VISION_STELLEN, visionStand } from '~/utils/visionBestand'
+import { visionOpenRow, type VisionMarkKind, type VisionSpalte, type VisionZeile } from '~/utils/visionMarks'
+import { VISION_UEBERBLICK_DE as DE } from '~/utils/visionTexte'
+
+const LEGENDE = (Object.keys(DE.legende) as (keyof typeof DE.legende)[]).map((mark): { mark: VisionMarkKind; label: string } => ({ mark, label: DE.legende[mark] }))
+
+const spalten: VisionSpalte[] = [
+  ...VISION_STATIONEN.map((key): VisionSpalte => ({ key, name: DE.stationen[key], ...(key === 'vorlage' ? { kurz: DE.kurz.vorlage } : {}) })),
+  { key: 'gesetzblatt', name: DE.stationen.gesetzblatt, dazu: DE.dazu.gesetzblatt },
+  { key: 'lizenz', name: DE.stationen.lizenz, dazu: DE.dazu.lizenz },
+]
+const zeilen: VisionZeile<VisionStelle>[] = VISION_STELLEN.map(({ key, name }) => {
+  const { lizenz } = VISION_BESTAND[key]
+  return {
+    id: visionSourceId(key),
+    key,
+    name,
+    zellen: [
+      ...VISION_STATIONEN.map((station) => {
+        const stand = visionStand(key, station)
+        return { mark: stand, worte: DE.stand[stand] }
+      }),
+      { mark: 'ja' as const, worte: DE.stand.ja },
+      { mark: lizenz.stand, worte: lizenz.label ?? DE.lizenz[lizenz.stand] },
+    ],
+  }
+})
+
+const route = useRoute()
+const offen = computed(() => visionOpenRow(route.query[VISION_SOURCE_PARAM], zeilen.map((z) => z.id)))
+</script>
+
+<template>
+  <div>
+    <TableFrame class="mt-6">
+      <div class="border-b border-hairline px-4 pt-4 pb-3">
+        <h3 class="card-heading">{{ DE.tabelle }}</h3>
+        <p class="mt-1 max-w-prose text-sm leading-relaxed text-ink-secondary">{{ DE.erklaerung }}</p>
+        <VisionLegende :eintraege="LEGENDE" class="mt-3" />
+      </div>
+      <VisionMatrix :caption="DE.caption" :namen="DE.spalte" :spalten="spalten" :zeilen="zeilen" :param="VISION_SOURCE_PARAM" :offen="offen" letzte-abgesetzt>
+        <template #panel="{ zeile }">
+          <VisionStelleDetail :stelle="zeile.key" />
+        </template>
+      </VisionMatrix>
+    </TableFrame>
+    <p class="mt-3 text-sm text-ink-secondary">{{ DE.fuss }}</p>
+    <SectionCredits :sources="[]" :marked="false" own="Zusammenfassung" :as-of="DE.asOf" />
+
+    <h3 class="mt-10 text-lg font-semibold text-ink">{{ DE.haeufig }}</h3>
+    <p class="mt-1 text-sm text-ink-secondary">{{ DE.haeufigText }}</p>
+    <ul role="list" class="mt-3 divide-y divide-hairline">
+      <li v-for="h in VISION_HAEUFIG" :key="h.text" class="grid items-center gap-x-6 gap-y-1.5 py-3 sm:grid-cols-[minmax(0,1fr)_16rem]">
+        <p class="text-ink">{{ h.text }}</p>
+        <div class="flex items-center gap-3">
+          <MeterBar :part="h.stellen" :whole="VISION_STELLEN.length" class="grow" />
+          <span class="w-16 shrink-0 text-right text-sm text-ink-secondary tabular-nums">{{ h.stellen }} von {{ VISION_STELLEN.length }}</span>
+        </div>
+      </li>
+    </ul>
+    <p class="mt-4 max-w-prose leading-relaxed text-ink-secondary">{{ DE.gut }}</p>
+  </div>
+</template>

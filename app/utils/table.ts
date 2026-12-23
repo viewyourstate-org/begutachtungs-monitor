@@ -17,7 +17,7 @@ export const TABLE_HEAD = 'sticky top-0 z-10 bg-surface text-ink-muted'
 /*
  * A head cell's names are smaller than the data under them (maintainer,
  * 04.12.2026): at the cells' size and in grey they read as one more row.
- * Labels small, data large, as the matrix of `/datenlage` names its steps;
+ * Labels small, data large, as the matrix of `/vision` names its stations;
  * the grey stays AAA at 12 px (ink-secondary on white, 9:1). The line under
  * the head is one step darker than the rows' hairlines (`hairline-on-frame`,
  * the site's next line), so the head ends where the data begins. Tried and
@@ -26,8 +26,8 @@ export const TABLE_HEAD = 'sticky top-0 z-10 bg-surface text-ink-muted'
 export const TABLE_HEAD_CELL = 'border-b border-hairline-on-frame bg-surface text-xs'
 /*
  * The names' column of a table whose rows are named and opened (the
- * matrices of `/datenlage`, the tables of `/rechtslage`), one width for
- * all so „Parlament und RIS" and „Niederösterreich" stand on one line,
+ * matrices of `/vision`, the tables of `/rechtslage`), one width for
+ * all so „Niederösterreich" stands on one line,
  * and a line on its right from 44rem (maintainer, 04.12.2026): a vertical
  * line marks where a group of columns begins, and the names are a group
  * of their own. Bars, notes and opened panels span the whole sheet and
@@ -44,7 +44,7 @@ export const TABLE_NAME_LINE = '@[44rem]:border-r @[44rem]:border-r-hairline'
  * `<tr>` and holds it; from 44rem the `<th>` holds it and it reaches the
  * sheet's right edge (`right: calc(100% - 100cqw)`); a browser without
  * container units drops that rule and keeps the name alone. Shared by the
- * matrices of `/datenlage` and the tables of `/rechtslage` (04.12.2026).
+ * matrices of `/vision` and the tables of `/rechtslage` (04.12.2026).
  */
 export const TABLE_ROW_STRETCH = [
   'after:absolute after:inset-0 @[44rem]:after:right-[calc(100%_-_100cqw)]',

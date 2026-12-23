@@ -62,7 +62,7 @@ const contact = useContact()
 
     <!-- 16.11.2026: one job per page. Licences stand on /quellen, the names
          rule and what the site does not do on /datenschutz, what a source
-         publishes on /datenlage. This section names them and links; it
+         publishes on /vision. This section names them and links; it
          repeats none of them. 05.12.2026: „hält sie kurz im
          Zwischenspeicher" read as all the server holds, while it also keeps
          files (the counts, Steiermark's closed periods, two daily copies);
@@ -84,8 +84,9 @@ const contact = useContact()
           welche Quelle unter welcher Lizenz steht.
         </li>
         <li>
-          <NuxtLink to="/datenlage" class="link-inline">Datenlage</NuxtLink>:
-          was jede Quelle veröffentlicht und was nicht.
+          <NuxtLink to="/vision" class="link-inline">Vision für die Gesetzgebung</NuxtLink>:
+          was der Bund und die Länder zu einem Gesetzesentwurf
+          veröffentlichen, was fehlt und was es bräuchte.
         </li>
         <li>
           <NuxtLink to="/datenschutz" class="link-inline">Datenschutz</NuxtLink>:
@@ -205,9 +206,9 @@ const contact = useContact()
          the code keeps: what is passed through is the source's; what is
          derived is ours and says so; a missing assignment proves no
          absence. The figures stand on /genauigkeit (the comparisons, since
-         19.11.2026) and /datenlage#uebersicht (the joins, at their cells of
-         the drafts' table), the legal sentence
-         on /impressum#unofficial; none is repeated here. -->
+         19.11.2026), the legal sentence on /impressum#unofficial; none is
+         repeated here. The counts of the assignments stood on /datenlage
+         until 23.12.2026. -->
     <ProseSection id="reliability" heading="Wie verlässlich die Angaben sind">
       <p>
         Fristen, Zahlen und Dokumente übernimmt der Monitor aus den
@@ -231,12 +232,9 @@ const contact = useContact()
         solchen Abschnitt steht, was vom Monitor stammt, und „Methode“ öffnet
         dort, wie es entsteht. Eine fehlende
         Zuordnung heißt, dass der Monitor keine gefunden hat, nicht, dass es
-        keine gibt. Wo etwas fehlt, steht dabei, warum. Wie die Ableitungen
-        geprüft sind und was dabei herauskommt, steht für die Textvergleiche unter
-        <NuxtLink to="/genauigkeit" class="link-inline">Genauigkeit</NuxtLink>,
-        für die Zuordnungen unter
-        <NuxtLink to="/datenlage#uebersicht" class="link-inline">Datenlage</NuxtLink>.
-        Was bei den Textvergleichen nicht gemessen ist, steht ebenfalls unter Genauigkeit.
+        keine gibt. Wo etwas fehlt, steht dabei, warum. Wie die Textvergleiche
+        geprüft sind, was dabei herauskommt und was nicht gemessen ist, steht unter
+        <NuxtLink to="/genauigkeit" class="link-inline">Genauigkeit</NuxtLink>.
       </p>
       <p>
         Der Monitor ist

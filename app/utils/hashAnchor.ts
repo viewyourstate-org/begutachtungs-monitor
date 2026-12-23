@@ -4,10 +4,10 @@
  * with that id, or the element it names as its stand-in
  * (`data-anchor-target`) where that exists. An anchor inside a sticky head
  * names one, since once the head sticks, scrolling to the anchor itself
- * lands short or long (an opened step of `/datenlage` names its panel).
+ * lands short or long (an opened row whose head sticks names its panel).
  *
  * Looked up when the position is computed, after the page has rendered: an
- * opened step names its panel only while it is open. `byId` is the
+ * opened row names its panel only while it is open. `byId` is the
  * document's lookup (`document.getElementById`), passed in so the module
  * stays pure and a test can pass its own.
  */

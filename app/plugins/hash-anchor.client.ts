@@ -27,11 +27,11 @@
  *
  * An address that opens something without an anchor is held the same way
  * (04.12.2026): an element the page marks `data-deep-link` stands in for
- * the hash. `/datenlage?quelle=tirol` opens Tirol's row by its query alone,
+ * the hash. `/vision?quelle=tirol` opens Tirol's row by its query alone,
  * so that a click on a row does not scroll; sent to someone, the address
  * landed at the top of the page, on a phone at the heading and a legend,
  * and a second reader's test found the opened row nowhere in view. The page
- * marks the opened row or step's panel; the first load brings it under the
+ * marks the opened row's panel; the first load brings it under the
  * sticky head as its anchor would, at once and without the glide a hash
  * jump has, for no hash was followed. Not where the browser puts a position
  * back: Back, Forward, reload, told by the router's saved position
@@ -42,7 +42,7 @@
  * An anchor inside a sticky head may name the element that stands in for
  * it (`data-anchor-target`, 04.12.2026): once the head sticks, the anchor's
  * place is where it sticks, and scrolling to it lands short or long. An
- * opened step of `/datenlage` names its panel, which stands under the head
+ * opened row whose head sticks names its panel, which stands under the head
  * and does not stick. The router resolves a hash by the same rule
  * (`hashAnchor`).
  */

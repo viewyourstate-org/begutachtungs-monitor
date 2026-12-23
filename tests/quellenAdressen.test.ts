@@ -1,14 +1,11 @@
 /**
  * The sources' own pages (05.12.2026, `shared/utils/quellenAdressen.ts`):
  * one home for each address, read by `/quellen` and by the opened rows of
- * `/datenlage`; every address `https:`, no row with one twice, and each
+ * `/vision`; every address `https:`, no row with one twice, and each
  * Land's first address the list its reader reads.
  */
 import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
-import { DATENLAGE_ANLIEGEN_SHEET } from '../shared/utils/datenlageAnliegen'
-import { DATENLAGE_EU_SHEET } from '../shared/utils/datenlageEu'
-import { DATENLAGE_DRAFT_SHEET, DATENLAGE_SHEETS, datenlageSheetRows } from '../shared/utils/datenlageSheet'
 import type { LandCode } from '../shared/types'
 import { LAND_CODES } from '../shared/utils/laender'
 import { BUND_ADDRESSES, BUND_ADDRESS_LIST, EP_PETITIONEN, EU_ADDRESSES, LAND_ADDRESSES, PARLAMENT_PETITIONEN, landAddressList } from '../shared/utils/quellenAdressen'
@@ -25,7 +22,7 @@ import { WIEN_LIST } from '../server/utils/laender/wien'
 
 const quellen = readFileSync(new URL('../app/pages/quellen.vue', import.meta.url), 'utf8')
 const zahlen = readFileSync(new URL('../app/pages/zahlen.vue', import.meta.url), 'utf8')
-const panel = readFileSync(new URL('../app/components/data/DatenlageRowPanel.vue', import.meta.url), 'utf8')
+const panel = readFileSync(new URL('../app/components/vision/VisionStelleDetail.vue', import.meta.url), 'utf8')
 
 /** The list each reader reads first: its `listUrl` in `server/utils/laender/sources.ts` (Salzburg's Gesetze). */
 const READER_LIST: Record<LandCode, string> = {
@@ -50,69 +47,29 @@ function findById(tree: unknown, id: string): Record<string, unknown>[] {
   return []
 }
 
-const rowOf = (key: string) => datenlageSheetRows(DATENLAGE_DRAFT_SHEET).find((r) => r.key === key)!
+/** The addresses of each of the ten, as an opened row of `/vision` links them. */
+const ROWS: Record<string, readonly { label: string; href: string }[]> = { bund: BUND_ADDRESS_LIST, ...Object.fromEntries(LAND_CODES.map((land) => [land, landAddressList(land)])) }
 
-describe('the sources\' own pages on /datenlage', () => {
-  it('gives every row of the drafts\' sheet at least one', () => {
-    for (const row of datenlageSheetRows(DATENLAGE_DRAFT_SHEET)) expect(row.sources?.length ?? 0, row.id).toBeGreaterThan(0)
-  })
-
-  it('links only https: addresses, none twice in a row, each with a name', () => {
-    for (const sheet of DATENLAGE_SHEETS) {
-      for (const row of datenlageSheetRows(sheet)) {
-        const hrefs = (row.sources ?? []).map((s) => s.href)
-        for (const s of row.sources ?? []) {
-          expect(new URL(s.href).protocol, `${row.id} ${s.href}`).toBe('https:')
-          expect(s.label.trim(), row.id).not.toBe('')
-        }
-        expect(new Set(hrefs).size, row.id).toBe(hrefs.length)
+describe('the sources\' own pages', () => {
+  it('links only https: addresses, at least one per row, none twice in a row, each with a name', () => {
+    for (const [key, sources] of Object.entries(ROWS)) {
+      expect(sources.length, key).toBeGreaterThan(0)
+      for (const s of sources) {
+        expect(new URL(s.href).protocol, `${key} ${s.href}`).toBe('https:')
+        expect(s.label.trim(), key).not.toBe('')
       }
+      expect(new Set(sources.map((s) => s.href)).size, key).toBe(sources.length)
     }
   })
 
-  it('takes the Bund\'s and the Länder\'s from the one module, the same objects', () => {
-    expect(rowOf('bund').sources).toBe(BUND_ADDRESS_LIST)
+  it('names a Land\'s drafts, then its Landtag\'s register, then its Verordnungen', () => {
     for (const land of LAND_CODES) {
       const a = LAND_ADDRESSES[land] as { drafts: object; landtag?: object; verordnungen?: object }
-      const expected = [a.drafts, a.landtag, a.verordnungen].filter((x) => x !== undefined)
-      const sources = rowOf(land).sources!
-      expect(sources, land).toHaveLength(expected.length)
-      sources.forEach((s, i) => expect(s, `${land} ${i}`).toBe(expected[i]))
-      expect(landAddressList(land), land).toEqual(sources)
+      expect(landAddressList(land), land).toEqual([a.drafts, a.landtag, a.verordnungen].filter((x) => x !== undefined))
     }
     // Every Land but Kärnten and Steiermark has its Landtag's system too (since 19.12.2026 the
     // registers of motions; Steiermark's is PALLAST, its list), Tirol its Verordnungen.
     expect(LAND_CODES.filter((l) => landAddressList(l).length > 1)).toEqual(['bgld', 'noe', 'ooe', 'sbg', 't', 'vbg', 'w'])
-  })
-
-  it('gives the EU\'s row the portal and EUR-Lex, and the Citizens\' Initiative its register, the same objects', () => {
-    const eu = DATENLAGE_EU_SHEET.groups[0]!.rows[0]!
-    expect(eu.sources).toHaveLength(2)
-    expect(eu.sources![0]).toBe(EU_ADDRESSES.portal)
-    expect(eu.sources![1]).toBe(EU_ADDRESSES.eurLex)
-    const anliegen = datenlageSheetRows(DATENLAGE_ANLIEGEN_SHEET)
-    expect(anliegen.find((r) => r.key === 'eci')!.sources![0]).toBe(EU_ADDRESSES.eci)
-  })
-
-  it('gives exactly five Anliegen rows a source: the two of the EU and three of the Bund', () => {
-    const anliegen = datenlageSheetRows(DATENLAGE_ANLIEGEN_SHEET)
-    const sourceOf = (key: string) => anliegen.find((r) => r.key === key)!.sources
-    expect(anliegen.filter((r) => r.sources).map((r) => r.id)).toEqual([
-      'anliegen-europaeische-buergerinitiative',
-      'anliegen-petition-europaeisches-parlament',
-      'anliegen-petition-nationalrat',
-      'anliegen-buergerinitiative',
-      'anliegen-petition-bundesrat',
-    ])
-    expect(sourceOf('ep-petition')).toEqual([EP_PETITIONEN])
-    expect(sourceOf('ep-petition')![0]).toBe(EP_PETITIONEN)
-    for (const key of ['petition', 'buergerinitiative', 'petition-bundesrat']) {
-      expect(sourceOf(key), key).toHaveLength(1)
-      expect(sourceOf(key)![0], key).toBe(PARLAMENT_PETITIONEN)
-    }
-    // No page of Parliament's for the Volksbegehren is held, and no Landtag's petition page.
-    expect(sourceOf('volksbegehren')).toBeUndefined()
-    for (const land of LAND_CODES.filter((l) => l !== 'w')) expect(sourceOf(land), land).toBeUndefined()
   })
 
   it('links the same objects at the rows of /wege', () => {
@@ -145,14 +102,11 @@ describe('the same addresses on /quellen', () => {
   })
 })
 
-describe('the opened row', () => {
-  it('renders a source\'s pages as leaving the site, before its neighbours, in one LinkRow', () => {
-    const external = panel.indexOf('...(props.source.sources ?? []).map((a): LinkRowItem => ({ label: a.label, href: a.href, external: true }))')
-    const internal = panel.indexOf('...props.source.links.map((l): LinkRowItem => ({ label: l.label, to: l.href }))')
-    expect(external).toBeGreaterThan(-1)
-    expect(internal).toBeGreaterThan(external)
-    // A row with addresses and no neighbours keeps its line.
-    expect(panel).toMatch(/<LinkRow v-if="links\.length" class="mt-3" :links="links" \/>/)
+describe('the opened row of /vision', () => {
+  it('links the publisher\'s own pages from the module and writes none itself', () => {
+    expect(panel).toMatch(/BUND_ADDRESS_LIST : landAddressList\(props\.stelle\)/)
+    expect(panel).toMatch(/<LinkRow [^>]*:links="adressen"/)
+    expect(panel).not.toMatch(/https?:/)
   })
 })
 
@@ -165,7 +119,7 @@ describe('the Bund\'s two lists on /zahlen (05.12.2026)', () => {
     }
   })
 
-  it('keeps the Bund\'s row on /datenlage as it was: the RIS\'s list, then Parliament\'s', () => {
+  it('names the RIS\'s list first, then Parliament\'s', () => {
     expect(BUND_ADDRESS_LIST.map((a) => a.href)).toEqual(['https://www.ris.bka.gv.at/Begut/', 'https://www.parlament.gv.at/recherchieren/gegenstaende/ministerialentwuerfe/'])
     expect(BUND_ADDRESS_LIST.map((a) => a.label)).toEqual(['ris.bka.gv.at', 'parlament.gv.at'])
   })

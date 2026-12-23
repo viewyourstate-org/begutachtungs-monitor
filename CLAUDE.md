@@ -116,7 +116,8 @@ It shows where responsibility lies, for what is done well as for what is
 not, as far as the data carries it. It does so by counting against a
 yardstick an official body set and by naming the body the source holds
 responsible, never by a verdict or a demand of its own. A mark states a
-fact in the yardstick's own words.
+fact in the yardstick's own words. One page alone states a goal, `/vision`,
+marked as the monitor's own; no other page holds anything against it.
 
 No rankings by outcome, no sum of points, no accusation badges, and no
 figure presented as the effect of a Stellungnahme. This binds UI and copy.

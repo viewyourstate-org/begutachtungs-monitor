@@ -8,7 +8,7 @@
  *
  * The four, by owner:
  * - `notPublished` — the source does not publish it, or not as a document of
- *   its own. The source's, lasting. The same word as `/datenlage`'s state.
+ *   its own. The source's, lasting. The same word as the state in `datenlageCell.ts`.
  * - `unavailable` — the source (or our own build of a page) did not answer
  *   just now. Temporary, and no claim about fault. One verb for it: never
  *   „derzeit", „verfügbar" or „gerade nicht lesbar".

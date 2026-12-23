@@ -1,8 +1,8 @@
 /**
  * The addresses of `/rechtslage`'s tables (`RechtslageTable` and the page's
  * links between them): the page's one open row stands in the query
- * (`RECHTSLAGE_ROW_PARAM`), as a `/datenlage` sheet's open source does
- * (`datenlageMatrix.ts`). Pure module.
+ * (`RECHTSLAGE_ROW_PARAM`), as the open publisher of `/vision` does
+ * (`visionMarks.ts`). Pure module.
  */
 import type { LocationQuery, RouteLocationRaw } from 'vue-router'
 import { RECHTSLAGE_ROW_PARAM } from '#shared/utils/rechtslage'

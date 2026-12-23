@@ -1,0 +1,216 @@
+import { readFileSync } from 'node:fs'
+import { describe, expect, it } from 'vitest'
+import { BEDINGUNGEN } from '../shared/utils/bedingungen'
+import { GAP_LEAD_DE } from '../shared/utils/gaps'
+import { LAND_CODES, LAND_NAME, LAND_SLUG } from '../shared/utils/laender'
+import { VISION_PATH, visionSourceHref } from '../shared/utils/visionAddress'
+import {
+  VISION_AENDERUNGEN,
+  VISION_INSTITUTIONEN,
+  VISION_NICHT_HIER,
+  VISION_WEG_STATIONEN,
+  visionAenderungId,
+  visionOffen,
+  visionStrecke,
+  visionTeile,
+  visionWer,
+} from '../app/utils/visionAenderungen'
+import { VISION_BEISPIEL, VISION_BEISPIEL_LUECKEN, VISION_BEISPIEL_STATIONEN } from '../app/utils/visionBeispiel'
+import {
+  VISION_BESTAND,
+  VISION_BETRIFFT,
+  VISION_FRAGEN,
+  VISION_HAEUFIG,
+  VISION_STATIONEN,
+  VISION_STELLEN,
+  visionAntworten,
+  visionLuecken,
+  visionStand,
+  type VisionStation,
+} from '../app/utils/visionBestand'
+import { visionOpenRow } from '../app/utils/visionMarks'
+import * as TEXTE from '../app/utils/visionTexte'
+
+/* `/vision` (23.12.2026): the one page that states a goal. What the
+ * inventory says is held against its evidence, every gap of the example
+ * against a change that closes it, and the texts against the page's rules
+ * (`docs/decisions/vision.md`). */
+
+const read = (path: string) => readFileSync(new URL(`../${path}`, import.meta.url), 'utf8')
+const STATION_DE: Record<VisionStation, string> = { entwurf: 'Entwurf', begutachtung: 'Begutachtung', vorlage: 'Regierungsvorlage', parlament: 'Parlament' }
+
+/** The memo's rows: publisher, station and question to the state it proves. */
+function evidence(): Map<string, { stand: string; beleg: string }> {
+  const rows = new Map<string, { stand: string; beleg: string }>()
+  const tables = read('docs/research/vision-bestandsaufnahme.md').split(/^## /m).find((s) => s.startsWith('3. '))!
+  for (const block of tables.split(/^### /m).slice(1)) {
+    const stelle = block.slice(0, block.indexOf('\n')).trim()
+    for (const line of block.split('\n')) {
+      const [, station, frage, stand, beleg] = line.split('|').map((c) => c.trim())
+      if (!beleg || station === 'Station' || station!.startsWith('--')) continue
+      rows.set(`${stelle}|${station}|${frage}`, { stand: stand!, beleg })
+    }
+  }
+  return rows
+}
+
+describe('the inventory of the ten', () => {
+  const rows = evidence()
+  const answers = VISION_STELLEN.flatMap(({ key, name }) => VISION_STATIONEN.flatMap((station) =>
+    visionAntworten(key, station).map((a) => ({ ...a, name, station, row: rows.get(`${name}|${STATION_DE[station]}|${VISION_FRAGEN[a.frage]}`) }))))
+
+  it('stands in the order of the Länder, the Bund first, never by how much is there', () => {
+    expect(VISION_STELLEN.map((s) => s.name)).toEqual(['Bund', ...LAND_CODES.map((l) => LAND_NAME[l])])
+  })
+
+  it('has evidence for every answer, and the evidence says the same state', () => {
+    const STATE = { ja: 'ja', 'ja, an ein bis zwei Fällen gelesen': 'ja', 'Lücke belegt': 'fehlt', 'für Programme gesperrt': 'gesperrt' } as Record<string, string>
+    expect(answers).toHaveLength(210)
+    for (const a of answers) {
+      const at = `${a.name}, ${a.station}, ${a.frage}`
+      expect(a.row, at).toBeDefined()
+      expect(STATE[a.row!.stand], at).toBe(a.stand)
+      expect(a.worte, at).toMatch(/\.\)?$/)
+    }
+  })
+
+  it('counts in the memo what the memo holds', () => {
+    const all = [...rows.values()]
+    const n = (stand: string) => all.filter((r) => r.stand === stand).length
+    const text = read('docs/research/vision-bestandsaufnahme.md').replace(/\s+/g, ' ')
+    expect(all).toHaveLength(250)
+    expect(text).toContain(`${all.length} Prüfungen, keine offen: ${n('ja')} ja, ${n('ja, an ein bis zwei Fällen gelesen')} ja an ein bis zwei Fällen, ${n('Lücke belegt')} Lücken, ${n('für Programme gesperrt')} gesperrt.`)
+  })
+
+  it('says in the words where an answer was read on one or two cases only', () => {
+    const thin = answers.filter((a) => a.row!.stand.startsWith('ja, an ein'))
+    expect(thin.length).toBeGreaterThan(0)
+    for (const a of thin) expect(a.worte, `${a.name}, ${a.station}, ${a.frage}`).toMatch(/gelesen|geöffnet|sagt das Land nicht|so lange wie der Entwurf/)
+  })
+
+  it('derives a station\'s state from its answers: one proven gap makes it „teilweise", a closed register alone „gesperrt"', () => {
+    for (const { key } of VISION_STELLEN) {
+      for (const station of VISION_STATIONEN) {
+        const states = new Set(visionAntworten(key, station).map((a) => a.stand))
+        const stand = visionStand(key, station)
+        if (stand === 'ja') expect([...states]).toEqual(['ja'])
+        if (stand === 'teils') expect(states.has('fehlt') && states.size > 1).toBe(true)
+        if (stand === 'gesperrt') expect(states.has('gesperrt') && !states.has('fehlt')).toBe(true)
+        if (stand === 'fehlt') expect([...states]).toEqual(['fehlt'])
+      }
+    }
+    expect(visionStand('bund', 'entwurf')).toBe('ja')
+    expect(visionStand('t', 'vorlage')).toBe('gesperrt')
+    expect(visionStand('sbg', 'vorlage')).toBe('teils')
+  })
+
+  it('counts per gap how many of the ten have it, most first, and names no Land there', () => {
+    expect(VISION_HAEUFIG.map((h) => h.stellen)).toEqual([8, 8, 6, 4, 4])
+    expect(visionLuecken('vorlage', 'zusammenhang')).toBe(6)
+    for (const h of VISION_HAEUFIG) for (const land of Object.values(LAND_NAME)) expect(h.text).not.toContain(land)
+    // No gap that more of the ten have is left out of the list.
+    const all = VISION_STATIONEN.flatMap((s) => VISION_BETRIFFT[s].map((f) => visionLuecken(s, f)))
+    expect(all.filter((n) => n > 4)).toHaveLength(3)
+  })
+
+  it('gives every one of the ten a licence of its own, with its words', () => {
+    for (const { key } of VISION_STELLEN) expect(VISION_BESTAND[key].lizenz.worte.length, key).toBeGreaterThan(10)
+  })
+})
+
+describe('the example and what would have to change', () => {
+  it('has a change for every gap and a gap for every change', () => {
+    expect(visionOffen()).toEqual({ ohneAenderung: [], ohneLuecke: [] })
+    for (const feld of VISION_BEISPIEL_LUECKEN) {
+      if (VISION_NICHT_HIER.includes(feld)) continue
+      expect(visionWer(feld).length, feld).toBeGreaterThan(0)
+    }
+  })
+
+  it('answers every question at every station, today and in the goal', () => {
+    for (const [frage, zeile] of Object.entries(VISION_BEISPIEL)) {
+      for (const { key } of VISION_BEISPIEL_STATIONEN) {
+        const feld = zeile[key]
+        expect(feld.ziel, `${frage}:${key}`).toBeTruthy()
+        expect(Boolean(feld.stand), `${frage}:${key}`).toBe(Boolean(feld.heute))
+      }
+    }
+  })
+
+  it('numbers the changes through, and a „Nr. 10" in a text links the change, a Vorlage\'s number does not', () => {
+    expect(VISION_AENDERUNGEN.map((a) => a.nr)).toEqual(VISION_AENDERUNGEN.map((_, i) => i + 1))
+    expect(visionAenderungId(7)).toBe('aenderung-7')
+    expect(visionTeile('als Daten zusammen mit Nr. 1 und 13').filter((t) => t.nr).map((t) => t.nr)).toEqual([1, 13])
+    expect(visionTeile('Vorlage Nr. 467').some((t) => t.nr)).toBe(false)
+    // Every text comes back whole.
+    for (const a of VISION_AENDERUNGEN) expect(visionTeile(a.schon).map((t) => t.text).join('')).toBe(a.schon)
+  })
+
+  it('counts the changes the lead counts, by institution', () => {
+    const own = (i: number) => VISION_INSTITUTIONEN[i]!.aenderungen
+    expect(VISION_AENDERUNGEN).toHaveLength(13)
+    expect(own(0).filter((a) => a.braucht === 'anweisung')).toHaveLength(3)
+    expect(own(1).filter((a) => a.braucht === 'entscheidung')).toHaveLength(5)
+  })
+
+  it('places every change on the law\'s way', () => {
+    for (const a of VISION_AENDERUNGEN) {
+      const { von, bis } = visionStrecke(a)
+      expect(von, a.titel).toBeGreaterThanOrEqual(0)
+      expect(bis, a.titel).toBeLessThan(VISION_WEG_STATIONEN.length)
+      expect(bis, a.titel).toBeGreaterThanOrEqual(von)
+    }
+  })
+})
+
+describe('the figures in the texts', () => {
+  const { accounts, frist, laws } = BEDINGUNGEN
+
+  it('hold for the record they come from', () => {
+    const upTo28 = Object.entries(frist.byDay).filter(([days]) => Number(days) <= 28).reduce((n, [, count]) => n + count, 0)
+    expect(upTo28 * 2, '„Mehr als die Hälfte der Entwürfe hatte höchstens vier"').toBeGreaterThan(frist.drafts)
+    expect(VISION_BESTAND.bund.stationen.vorlage.mitreden[1]).toContain(`${accounts.classes[3]} von ${accounts.vorlagen} Vorlagen`)
+    expect(JSON.stringify(TEXTE.VISION_SCHWER_DE)).toContain(`Bei ${laws.unknown} von ${laws.total} Bundesgesetzen`)
+  })
+
+  it('show the day of the reading, no later one', () => {
+    const [d, m, y] = TEXTE.VISION_UEBERBLICK_DE.asOf.split('.')
+    expect(new Date(`${y}-${m}-${d}`).getTime()).toBeLessThanOrEqual(Date.now())
+  })
+})
+
+describe('the page\'s rules for its words', () => {
+  const texts = ['visionTexte', 'visionBeispiel', 'visionAenderungen', 'visionBestand'].map((f) => read(`app/utils/${f}.ts`).replace(/\/\*[\s\S]*?\*\/|^\s*\/\/.*$/gm, ''))
+  const all = texts.join('\n')
+
+  it('is a goal and no plan: no step, no date to reach it, no demand on someone', () => {
+    expect(TEXTE.VISION_DE.wessen).toBe('Das ist die Vision des Begutachtungs-Monitors. Sie zeigt ein Ziel, keinen mit jemandem vereinbarten Plan.')
+    expect(all).not.toMatch(/Schritt|Fahrplan|Etappe|Roadmap/)
+    expect(all).not.toMatch(/fordern|muss endlich|verlangen wir/)
+  })
+
+  it('says nothing it has not checked, and keeps the gap words to the monitor\'s own gaps', () => {
+    expect(all).not.toMatch(/nicht geprüft|vermutlich|wahrscheinlich/)
+    // „Nicht im Monitor" names a gap of ours; this page is about what is published.
+    expect(all).not.toContain(GAP_LEAD_DE.outOfScope)
+  })
+
+  it('keeps the house words and writes no address of the site', () => {
+    expect(all).not.toMatch(/Paragraf\b|Ressort|Anordnung/)
+    expect(all).not.toMatch(/begutachtungs-monitor\.at/)
+  })
+})
+
+describe('the address', () => {
+  it('opens a publisher\'s row by the parameter `/datenlage` had, and nothing for an unknown one', () => {
+    expect(visionSourceHref('t')).toBe(`${VISION_PATH}?quelle=tirol#tirol`)
+    const ids = ['bund', ...LAND_CODES.map((l) => LAND_SLUG[l])]
+    expect(visionOpenRow('tirol', ids)).toBe('tirol')
+    expect(visionOpenRow('atlantis', ids)).toBeFalsy()
+    expect(visionOpenRow(['tirol', 'wien'], ids)).toBe('tirol')
+  })
+
+  it('takes over the old one for good', () => {
+    expect(read('nuxt.config.ts')).toMatch(/'\/datenlage': \{[^}]*301/)
+  })
+})

@@ -26,8 +26,7 @@
  * the server and so cannot be redirected; the old id stays as an empty
  * target at the section's top and lands where the section does. Only for a
  * link known to exist, never for every old name. Several (03.12.2026) where
- * a section absorbed more than one: `/datenlage`'s overview answers for
- * „Nach Quelle", „Gemessen" and „Was der Textvergleich bräuchte".
+ * a section absorbed more than one.
  */
 const props = defineProps<{
   id: string

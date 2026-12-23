@@ -7,7 +7,7 @@
   A `<dl>` in the caller's `prose-flow`, each term the answer itself
   (docs/decisions.md, „A method text is the credit line in full sentences").
   The measured shares (04.11.2026) and what each Land's documents allow are
-  coverage facts, not method: they stand on /datenlage.
+  coverage facts, not method (`shared/utils/datenlage.ts`).
 -->
 <template>
   <dl>
@@ -86,9 +86,7 @@
         meisten sagen es an eigener Stelle. Die Akte lesen wir sonst aus dem
         Gesetzestext oder aus dem Satz der Erläuterungen, in dem steht,
         welchen Rechtsakt der Entwurf umsetzt, wenn er ihn mit seiner Nummer
-        nennt. Wo welches Land es sagt und was der Monitor davon lesen kann,
-        steht unter
-        <NuxtLink :to="datenlageStepHref('eu')" class="link-inline">Datenlage</NuxtLink>.
+        nennt.
       </dd>
     </div>
     <div>
@@ -106,7 +104,6 @@
 </template>
 
 <script setup lang="ts">
-import { datenlageStepHref } from '#shared/utils/datenlageAddress'
 // Used only in the template: imported explicitly (a template-only helper is not auto-imported at runtime).
 import { EU_PAGE_TITLE_DE } from '#shared/utils/eu'
 import { EU_COUNTRY_PATH } from '#shared/utils/levelPaths'

@@ -11,17 +11,17 @@
   WHITE SHEET, STICKY HEAD (`TableFrame`, `app/utils/table.ts`): a head
   cannot stick inside a box that scrolls sideways, so the table fits its
   column, and below a sheet of 44rem it stacks, as the matrices of
-  `/datenlage` do: each row a block, its name with the toggle first, every
+  `/vision` do: each row a block, its name with the toggle first, every
   answer under its column's name, a group's name over its first column.
 
   COLUMN GROUPS: consecutive columns with the same `group` share a bar in
-  the head, as the phases over the steps of `/datenlage`.
+  the head.
 
   HEADS ALIGN LIKE THEIR COLUMN (maintainer, 04.12.2026): left, because a
   column here holds words, and words read from the left edge the eye
-  follows down; `/datenlage`'s heads are centred because its columns hold
+  follows down; `/vision`'s heads are centred because its columns hold
   centred marks alone. A head sits on the bottom of its row, on the data
-  it names, as `/datenlage`'s do: hung from the top, „Frist" stood a line
+  it names, as `/vision`'s do: hung from the top, „Frist" stood a line
   above „Wer Stellung / nehmen kann".
 
   FOOT: what holds for every row stands once in a strip at the foot of the
@@ -38,8 +38,7 @@
   column to scan, and „Gesetzesentwürfe: ●" alone would make the reader
   decode what a word says, but the mark ties the row to the legend above.
 
-  LEGEND (maintainer, 04.12.2026): at the head of the sheet, as a
-  `/datenlage` sheet carries its legend, one line per question under a lead
+  LEGEND (maintainer, 04.12.2026): at the head of the sheet, one line per question under a lead
   („Was begutachtet wird", „Wer Stellung nehmen kann", „Jede Spalte"), each
   mark with one word; below a sheet of 32rem a lead stands over its marks.
   The full meanings open under it in „Was die Angaben heißen" (`TermNote`,
@@ -51,11 +50,11 @@
 
   OPENING: a link per row (`aria-expanded`, `aria-controls`) that writes
   the page's one open row into the address (`?zeile=`, the branch's review,
-  04.12.2026, maintainer: as `/datenlage`'s `?quelle=`, so a row opens
+  04.12.2026, maintainer: as `/vision`'s `?quelle=`, so a row opens
   without JavaScript, find-in-page reaches its wording and the address can
   be sent; a button and any number of open rows in client state until
   then). Its click area covers the whole line (maintainer, 04.12.2026), by the
-  stretched `::after` the `/datenlage` matrix uses too
+  stretched `::after` the `/vision` matrix uses too
   (`TABLE_ROW_STRETCH`): one control, its focus ring on the overlay; below
   44rem the `<tr>` holds it, from 44rem the `<th>`, reaching the sheet's
   right edge by `100cqw`. The whole line takes the hover ground, marks
@@ -176,7 +175,7 @@ const RULE = '@[44rem]:border-t @[44rem]:border-hairline'
   <div class="@container">
     <TableFrame>
       <div class="border-b border-hairline px-4 pt-3 pb-2 text-sm text-ink-secondary">
-        <!-- The lines: a lead, then its marks, each with one word. From 32rem the leads stand in a column of their own and every line's marks start at one indent, as `DatenlageLegend`'s do. -->
+        <!-- The lines: a lead, then its marks, each with one word. From 32rem the leads stand in a column of their own and every line's marks start at one indent. -->
         <div class="grid gap-y-1 @[32rem]:grid-cols-[auto_1fr] @[32rem]:gap-x-4">
           <div v-for="(line, li) in legend" :key="line.lead" class="contents">
             <span :class="['font-medium text-ink @[32rem]:col-start-1', li > 0 && 'mt-1.5 @[32rem]:mt-0']">{{ line.lead }}</span>
@@ -192,7 +191,7 @@ const RULE = '@[44rem]:border-t @[44rem]:border-hairline'
           <TermNote>
             {{ RECHTSLAGE_TABLE_DE.meanings }}
             <template #note>
-              <!-- Each line's entries with their full meaning, under the line's lead, as `DatenlageLegend`'s „Was die Angaben heißen". -->
+              <!-- Each line's entries with their full meaning, under the line's lead. -->
               <div class="grid gap-x-8 gap-y-4 text-sm @[40rem]:grid-cols-2">
                 <div v-for="line in legend" :key="line.lead">
                   <h3 class="font-semibold text-ink">{{ line.lead }}</h3>
@@ -215,7 +214,7 @@ const RULE = '@[44rem]:border-t @[44rem]:border-hairline'
         <caption class="sr-only">
           {{ caption }}
         </caption>
-        <!-- Fixed layout: the names' column as wide as `/datenlage`'s, the answers as wide as `widths` says or in equal shares of the rest. The browser's own widths gave a column of long answers the room and squeezed its neighbour to a word per line. One `<colgroup>` per run of a group, so a group's head names its own columns only. -->
+        <!-- Fixed layout: the names' column as wide as `/vision`'s, the answers as wide as `widths` says or in equal shares of the rest. The browser's own widths gave a column of long answers the room and squeezed its neighbour to a word per line. One `<colgroup>` per run of a group, so a group's head names its own columns only. -->
         <colgroup>
           <col :class="TABLE_NAME_COL">
         </colgroup>

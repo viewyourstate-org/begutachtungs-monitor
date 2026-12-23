@@ -51,7 +51,9 @@ describe('klassifiziere', () => {
     expect(k('/wege')).toEqual({ klasse: 'wege' })
     // The EU's ways, a page of their own from 16.11.2026 to 10.12.2026; now a 301, never counted, and no longer its class.
     expect(k('/eu-recht/wege')?.klasse).not.toBe('eu-wege')
-    expect(k('/datenlage')).toEqual({ klasse: 'datenlage' })
+    expect(k('/vision')).toEqual({ klasse: 'vision' })
+    // A 301 since 23.12.2026; its class stays for the days before.
+    expect(k('/datenlage')?.klasse).not.toBe('datenlage')
     expect(k('/genauigkeit')).toEqual({ klasse: 'genauigkeit' })
     expect(k('/zahlen')).toEqual({ klasse: 'zahlen' })
     expect(k('/quellen')).toEqual({ klasse: 'quellen' })

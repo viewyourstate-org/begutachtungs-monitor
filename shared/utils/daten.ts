@@ -4,7 +4,7 @@
  * from running text only, and `/zahlen` and `/zugriffe` from neither.
  *
  * A page, not a menu that opens (maintainer, 29.11.2026): the pages' names
- * do not explain themselves („Datenlage", „Genauigkeit", „Rechtslage"; each
+ * do not explain themselves („Genauigkeit", „Rechtslage"; each
  * carries its subject since 30.11.2026, `DATEN_TITLE_DE`), so each needs the
  * question it answers, which a menu has no room for; and the
  * label stays a link like its neighbours, with a page to land on and to
@@ -16,24 +16,25 @@
  * Pure module.
  */
 import { BEDINGUNGEN_QUESTIONS_DE, alsoByKlubDe, alsoByMinistryDe } from './bedingungenSections'
-import { DATENLAGE_PATH } from './datenlageAddress'
 import { GENAUIGKEIT_PATH } from './genauigkeit'
 import { RECHTSLAGE_PATH } from './rechtslage'
+import { VISION_PATH } from './visionAddress'
 
 export const DATEN_PATH = '/daten'
 
 /**
  * The pages' titles, each a topic with its subject (30.11.2026): „Rechtslage"
  * alone reads on this site as the law a draft would change, „Statistik"
- * under „Begutachtung im Bund in Zahlen" as figures about laws, „Datenlage" does not
- * say whose. A link in running text may keep the short „Rechtslage",
- * „Datenlage" or „Genauigkeit" where the sentence names the subject; the
+ * under „Begutachtung im Bund in Zahlen" as figures about laws, „Vision" does
+ * not say of what. A link in running text may keep the short „Rechtslage",
+ * „Vision" or „Genauigkeit" where the sentence names the subject; the
  * addresses keep the short word too.
  */
 export const DATEN_TITLE_DE = {
   zahlen: 'Begutachtung im Bund in Zahlen',
   quellen: 'Quellen und Lizenzen',
-  datenlage: 'Datenlage der Quellen',
+  // In the place of „Datenlage der Quellen“ since 23.12.2026.
+  vision: 'Vision für die Gesetzgebung',
   genauigkeit: 'Genauigkeit der Textvergleiche',
   // „Rechtslage zur Begutachtung“ until 04.12.2026, when the page took up the Volksrechte.
   rechtslage: 'Rechtslage zu Begutachtung und Volksrechten',
@@ -64,10 +65,10 @@ const QUELLEN: DatenPage = {
   title: DATEN_TITLE_DE.quellen,
   answers: 'Aus welchen amtlichen Quellen der Monitor liest und unter welcher Lizenz jede steht.',
 }
-const DATENLAGE: DatenPage = {
-  path: DATENLAGE_PATH,
-  title: DATEN_TITLE_DE.datenlage,
-  answers: 'Was die EU, der Bund und die neun Länder zu jedem Schritt eines Entwurfs veröffentlichen, und warum etwas fehlt.',
+const VISION: DatenPage = {
+  path: VISION_PATH,
+  title: DATEN_TITLE_DE.vision,
+  answers: 'Was der Bund und die neun Länder zu einem Gesetzesentwurf veröffentlichen, was fehlt und was es bräuchte, damit man den Weg jedes Gesetzes verfolgen kann.',
 }
 const GENAUIGKEIT: DatenPage = {
   path: GENAUIGKEIT_PATH,
@@ -88,11 +89,12 @@ const RECHTSLAGE: DatenPage = {
  * most headings had one page under them. First the Begutachtung, the count
  * and the law it is read against; then what the monitor's statements rest
  * on, as a chain (maintainer, 06.12.2026): where the data come from
- * (Quellen), what those sources publish and what is missing (Datenlage, „der
- * Quellen"), how well the monitor reads what it gets (Genauigkeit); last
- * the site's own use. Quellen stood after Genauigkeit until then.
+ * (Quellen), what those sources publish, what is missing and what the
+ * monitor aims at (Vision, in the place of „Datenlage der Quellen" since
+ * 23.12.2026), how well it reads what it gets (Genauigkeit); last the
+ * site's own use. Quellen stood after Genauigkeit until then.
  */
-export const DATEN_PAGES: readonly DatenPage[] = [ZAHLEN, RECHTSLAGE, QUELLEN, DATENLAGE, GENAUIGKEIT, ZUGRIFFE]
+export const DATEN_PAGES: readonly DatenPage[] = [ZAHLEN, RECHTSLAGE, QUELLEN, VISION, GENAUIGKEIT, ZUGRIFFE]
 
 export const DATEN_DE = {
   title: 'Daten',

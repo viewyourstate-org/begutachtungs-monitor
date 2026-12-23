@@ -55,10 +55,7 @@ const lede = computed(() => (props.land ? landListLedeDe(props.land) : LAENDER_L
          have at all, its count of Stellungnahmen and the Anliegen. -->
     <div class="mt-8 space-y-2 text-sm text-ink-secondary">
       <GapNote :text="LAENDER_COUNT_GAP_DE" />
-      <GapNote kind="outOfScope">
-        {{ LAENDER_ANLIEGEN_GAP_DE.before }}
-        <NuxtLink :to="LAENDER_ANLIEGEN_GAP_DE.link.href" class="link-inline">{{ LAENDER_ANLIEGEN_GAP_DE.link.label }}</NuxtLink>{{ LAENDER_ANLIEGEN_GAP_DE.after }}
-      </GapNote>
+      <GapNote :text="LAENDER_ANLIEGEN_GAP_DE" />
     </div>
   </div>
 </template>

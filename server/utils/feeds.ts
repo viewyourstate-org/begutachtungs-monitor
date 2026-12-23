@@ -587,7 +587,7 @@ export function buildSitemap(
     `${siteUrl}${LAENDER_DRAFTS_PATH}`,
     ...LAND_CODES.map((land) => `${siteUrl}${landListPath(land)}`),
     `${siteUrl}/wege`,
-    `${siteUrl}/datenlage`,
+    `${siteUrl}/vision`,
     `${siteUrl}/genauigkeit`,
     `${siteUrl}/zahlen`,
     `${siteUrl}/rechtslage`,

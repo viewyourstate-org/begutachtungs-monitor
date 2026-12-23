@@ -38,8 +38,8 @@ not yet followed, or the EU cycle, starts there.
   in the RIS holds five Volksbefragungen and no Landesvolksbegehren (its
   earliest hits run from 2014 to 2018 by Land, so no „since" year is
   claimed; corrected in the branch's review, 04.12.2026, as was an „only"
-  the Volksrechte table contradicts). `/wege` and `/datenlage`
-  say so at their rows; what the Länder's law provides belongs on
+  the Volksrechte table contradicts). `/wege`
+  says so at its row; what the Länder's law provides belongs on
   `/rechtslage`, not in a list of events.
 - **The five stations stay five.** They are the rail of one national norm. A
   motion has no third station: „Regierungsvorlage" is drawn pale with its

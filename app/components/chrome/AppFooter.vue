@@ -55,9 +55,9 @@
  * concretely in the Impressum, the real limits in the status section on
  * /ueber. Nor „Anliegen an das Parlament" (15. to 16.11.2026): it stood here
  * while the section had no header label; it has one since, and a colophon
- * repeats no navigation. For the same reason „Datenlage" and „Genauigkeit"
- * left on 29.11.2026, when the header's „Daten" came to lead to them
- * (`/daten`). „Quellen und Lizenzen" stays: it is the CC BY attribution
+ * repeats no navigation. For the same reason „Genauigkeit" and „Datenlage"
+ * (in whose place „Vision" stands since 23.12.2026) left on 29.11.2026,
+ * when the header's „Daten" came to lead to them (`/daten`). „Quellen und Lizenzen" stays: it is the CC BY attribution
  * above, a licence condition on every page, not a way to a page.
  */
 

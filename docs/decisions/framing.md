@@ -119,6 +119,24 @@ and copy everywhere. What an entry holds, and the other areas:
   (18.12.2026, maintainer's decision): it counts the rows the reader
   chose, one set at a time, and no page sets one set's count beside
   another's or ranks them.
+- **One page states a goal, and it is `/vision`** (maintainer, 23.12.2026).
+  Everywhere else the rules here hold unchanged: no demand of our own, no
+  yardstick we made. The vision is a yardstick we made: seven questions
+  every station of a law should answer, and who could change what. It may
+  stand because a tool that has read all ten publishers knows what is
+  missing, and saying so once and openly is more honest than letting it
+  show through in gap sentences. Its edge:
+  **it is marked as the monitor's own**, in the page's first lines („Das ist
+  die Vision des Begutachtungs-Monitors. Sie zeigt ein Ziel, keinen mit
+  jemandem vereinbarten Plan."), with no date and no steps. **It asks the
+  Bund as it asks the Länder**, with who decides and who already does it, so
+  every gap stands beside an example. **It ranks nothing**: per gap how many
+  of the ten, never per Land how many gaps; no Land is the bad example.
+  **It stays on its page**: no draft, no list and no figure of `/zahlen` is
+  held against it, and no mark on a draft names it. Until then the rule was
+  „never in a goal for the Länder" (04.12.2026), written for a table that
+  put a demand under every column without saying whose it was, or who could
+  meet it. The page's own rules: `vision.md`.
 - **A figure or a mark may be set against a yardstick only if an official
   body set it** (27.11.2026, maintainer's decision): a law or an ordinance
   (the six-week Frist of § 9 Abs. 3 WFA-Grundsatz-Verordnung), a resolution

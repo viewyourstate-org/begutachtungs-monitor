@@ -1,73 +1,50 @@
 /**
- * What each source publishes for each step of following a law, and why
- * something is missing — the facts behind /datenlage (14.11.2026).
+ * What each source publishes for each step of following a law, and what the
+ * monitor reads of it: the Bund and the nine Länder, one cell per step
+ * (14.11.2026). The monitor's own account, no page's: until 23.12.2026
+ * `/datenlage` showed it, and since then the site says only what the ten
+ * publish (`/vision`, `app/utils/visionBestand.ts`). What the monitor does
+ * not read yet is a gap of ours to close, not a reader's to study.
  *
- * The Bund and the nine Länder side by side. Two readers: someone who
- * wonders why a page shows a gap, and a Land that is sent the link and
- * sees its own state beside the others'. So the page describes and never
- * grades: no totals per source, no order but the levels and the alphabet,
- * and every missing piece says whose it is. Only a gap of the source is the
- * source's to close; a gap of the monitor is ours: every cell answers both
- * apart (`DatenlageCell`, the source's fill and the monitor's frame of its
- * mark).
+ * THREE USES. The lists' notice reads the states (`landsIncompleteFor`), so
+ * a list says which Länder it does not hold in full. `pnpm corpus:datenlage
+ * -- --todo` prints the cells the monitor does not read. And the count of
+ * its own lists is held against them (`tests/datenlageRecord.test.ts`).
  *
- * The page shows the cells once, as a matrix of marks: the sources down the
- * page under their levels' bars, the steps across
- * (`DATENLAGE_LEVEL_GROUPS`, `datenlageCellMark`). A source's row opens to
- * its words (`?quelle=`), a step's column to every source's words for it
- * (`?schritt=`), so a Land sent `/datenlage?quelle=tirol#tirol` reads its
- * own. The EU is no row: another procedure gets a sheet of its own,
- * „Entwürfe der EU" (`datenlageEu.ts`) and „Anliegen"
- * (`datenlageAnliegen.ts`), drawn by the one component from
- * `datenlageSheet.ts`.
+ * Every missing piece says whose it is: each cell answers for the source
+ * and for the monitor apart (`DatenlageCell`), and only a gap of the source
+ * is the source's to close.
  *
- * Each cell is its two answers and one text: the words a reader reads after
- * the cell's label and a colon (the label composed of both answers,
+ * Each cell is its two answers and one text: the words after the cell's
+ * label and a colon (the label composed of both answers,
  * `datenlageCellLabel`). The text never says what the label says;
- * `tests/datenlage.test.ts` holds that for every cell. The lists' notice reads the states
- * (`landsIncompleteFor`). The states and the Länder's texts are derived from
- * `docs/research/laender-luecken.md`, which says per gap whether the Land
- * does not publish it or the monitor does not read it.
- * `docs/research/datenlage-pruefung.md` checked those states against the
- * Länder's own pages and the lists (14.11.2026); the cells it corrected say
- * so beside them. Where neither memo nor another measured source settles a
- * cell, it is `unknown` („nicht erhoben") — never a guess.
+ * `tests/datenlage.test.ts` holds that for every cell. The states and the
+ * Länder's texts are derived from `docs/research/laender-luecken.md`, which
+ * says per gap whether the Land does not publish it or the monitor does not
+ * read it. `docs/research/datenlage-pruefung.md` checked those states
+ * against the Länder's own pages and the lists (14.11.2026); the cells it
+ * corrected say so beside them. Where neither memo nor another measured
+ * source settles a cell, it is `unknown` („nicht erhoben") — never a guess.
  *
  * The Bund's cells come from `docs/api-exploration.md` (§1 Parliament, §2
  * RIS Begut, §2c Textgegenüberstellung, §2d Vorblatt and Cellar, §3 the
  * chain) and from the explanations on /so-funktionierts as of 14.11.2026.
  *
  * A count of the monitor's own lists checks the states (since 03.12.2026,
- * `DATENLAGE_COUNT`, `shared/data/datenlage.json`): `tests/datenlageRecord.test.ts`
- * holds each state a list count can decide against it, and figures at the
- * cells are composed from it. It decides none at „Abstimmung"
+ * `shared/data/datenlage.json`): `tests/datenlageRecord.test.ts` holds each
+ * state a list count can decide against it. It decides none at „Abstimmung"
  * (05.12.2026): the lists carry no vote, so those cells rest on the readers'
  * caches and the memos their comments name.
- * The count and every figure stand in `datenlageFigures.ts`, so this module
- * carries no data and a page that reads a cell does not load the record.
- *
- * Every figure stands where its mark is: a measured figure under its
- * cell's words, in the opened source and the opened step
- * (`datenlageSheetFiguresAt`), and what the text comparison would need in the
- * panel of the step it belongs to (`datenlageBedarfAt`). Old anchors of
- * sections land on the overview (`DATENLAGE_OVERVIEW_FORMER_IDS`).
  *
  * What the LAW prescribes is no step here (29.11.2026): `/rechtslage`
- * (`shared/utils/rechtslage.ts`) answers the legal question for a reader
- * who asks it. This module answers what a source publishes.
- *
- * German copy lives here, beside the keys, so a second language can replace
- * it without touching the page.
+ * (`shared/utils/rechtslage.ts`).
  *
  * Pure module (auto-imported; vitest imports it relatively).
  */
 import type { LandCode } from '../types'
-import { DATENLAGE_STEP_ID, datenlageSourceId } from './datenlageAddress'
-import { DATENSCHUTZ_HOSTING_LINK, type DatenlageLinkedText } from './datenlageLinks'
-import { datenlageCell, SHY, type DatenlageCell, type DatenlageMark } from './datenlageCell'
+import { datenlageCell, type DatenlageCell, type DatenlageMark } from './datenlageCell'
 import { LAND_CODES, LAND_NAME } from './laender'
-import { LAND_COVERAGE, type CoverageRow } from './laenderCoverage'
-import { LEVELS, LEVEL_LABEL_DE, type Level } from './levels'
+import type { CoverageRow } from './laenderCoverage'
 
 /**
  * The day the cells were last held against the sources: the Länder's
@@ -76,247 +53,35 @@ import { LEVELS, LEVEL_LABEL_DE, type Level } from './levels'
  * „Erhebung" on 04.12.2026; the step „Abstimmung" in every source on
  * 05.12.2026, `docs/research/landtagsregister.md`, „Abstimmungen"; every
  * cell of every source again on 14.12.2026, „Nachprüfung 14.12.2026"), the
- * Bund's as the site explained them. The
- * comment beside a cell names the reading it rests on; the measured figures
- * carry their own days. The page prints it as „Stand" in the credit line
- * under the overview, where `/rechtslage` prints the day its provisions
- * were read.
+ * Bund's as the site explained them. The comment beside a cell names the
+ * reading it rests on.
  */
 export const DATENLAGE_CHECKED_ON = '2026-12-14'
 
 export type DatenlageStep = CoverageRow | 'statementCount' | 'eu' | 'vote'
 
-export interface DatenlageStepInfo {
-  key: DatenlageStep
-  /** The anchor of the step's column head in the overview, and its `?schritt=`: `/datenlage#kundmachung`. */
-  id: string
-  /** The step's name: its column head, and its name everywhere on the page (`DATENLAGE_NAMES_DE`). */
-  label: string
-  /** The same name as a narrow column sets it (the head, an opened source's step names), with a soft hyphen where it may break. */
-  head: string
-  /** What the step asks of a source, in one sentence. */
-  question: string
-  /**
-   * What the monitor would need of a source to show the step. Every step
-   * has one (10.12.2026). Where `docs/research/laender-luecken.md`, a memo
-   * about the Länder, names a „Ziel" for the matching gap, the need comes
-   * from it; „Abstimmung" (05.12.2026: the memo has the row
-   * „Landtagsbeschluss" and no „Ziel" for it), „EU-Bezug" and „Texte"
-   * (10.12.2026) brought their own. Worded so it fits the Bund's row as
-   * well as a Land's. A need, never a goal for the Länder
-   * (`docs/decisions/ui.md`, „An opened step ends in what the monitor
-   * would need").
-   */
-  needed: string
-  /**
-   * Whether the monitor keeps what a source takes offline again at this
-   * step, one sentence in the opened step before „Was der Monitor dafür
-   * bräuchte". Every Land it names has a cell at the step that is not „veröffentlicht“
-   * read whole (`published`)
-   * (`tests/datenlageSheets.test.ts`). A plain sentence, or one with a link
-   * in it where the step points to the page that holds the rest
-   * (05.12.2026, „Archiv").
-   */
-  keptByMonitor?: string | DatenlageLinkedText
+/** Every step by its name, in procedure order. „Abstimmung" is the plenary's vote; a committee's is not it. */
+export const DATENLAGE_STEPS: Readonly<Record<DatenlageStep, string>> = {
+  verordnungen: 'Verordnungen',
+  archive: 'Archiv',
+  tgu: 'Textgegenüberstellung',
+  eu: 'EU-Bezug',
+  frist: 'Frist',
+  statements: 'Stellungnahmen',
+  statementCount: 'Anzahl',
+  way: 'Weg',
+  vote: 'Abstimmung',
+  texts: 'Texte',
+  kundmachung: 'Kundmachung',
 }
-
-/**
- * The words of this page's matrix, together so they can be swapped in one
- * place. The maintainer read the step names on 03.12.2026.
- *
- *  - `steps`: each step's name, its column head and its name everywhere
- *    on `/datenlage` (one word for one thing). Ten columns of long labels
- *    („Abgeschlossene Begutachtungen", the Länder table's, which is gone)
- *    fit no sheet, and a head that said something else than the row it
- *    opens would be a second word for one thing.
- *  - `stepHeads`: where a name breaks in a column of the table's width, and
- *    in the column of step names of an opened source:
- *    „Text·gegen·über·stellung" breaks into four lines of a column.
- *  - `bundRow`: the Bund's row under the bar „Bund", which would repeat the
- *    bar; in sentences and lists the source stays „Bund".
- *  - `stepsFold`: the fold under the legend that explains the short heads.
- */
-export const DATENLAGE_NAMES_DE = {
-  steps: {
-    verordnungen: 'Verordnungen',
-    archive: 'Archiv',
-    tgu: 'Textgegenüberstellung',
-    eu: 'EU-Bezug',
-    frist: 'Frist',
-    statements: 'Stellungnahmen',
-    statementCount: 'Anzahl',
-    way: 'Weg',
-    vote: 'Abstimmung',
-    texts: 'Texte',
-    kundmachung: 'Kundmachung',
-  },
-  stepHeads: {
-    verordnungen: `Verord${SHY}nungen`,
-    tgu: `Text${SHY}gegen${SHY}über${SHY}stellung`,
-    statements: `Stellung${SHY}nahmen`,
-    vote: `Abstim${SHY}mung`,
-    kundmachung: `Kund${SHY}machung`,
-  },
-  bundRow: 'Parlament und RIS',
-  stepsFold: 'Was die Schritte heißen',
-} as const satisfies {
-  steps: Record<DatenlageStep, string>
-  stepHeads: Partial<Record<DatenlageStep, string>>
-  bundRow: string
-  stepsFold: string
-}
-
-/** A step's anchor (`DATENLAGE_STEP_ID`) and its names. */
-const stepName = (key: DatenlageStep): Pick<DatenlageStepInfo, 'id' | 'label' | 'head'> => {
-  const heads: Partial<Record<DatenlageStep, string>> = DATENLAGE_NAMES_DE.stepHeads
-  return { id: DATENLAGE_STEP_ID[key], label: DATENLAGE_NAMES_DE.steps[key], head: heads[key] ?? DATENLAGE_NAMES_DE.steps[key] }
-}
-
-/** Every step, in procedure order. */
-export const DATENLAGE_STEPS: readonly DatenlageStepInfo[] = [
-  {
-    key: 'verordnungen',
-    ...stepName('verordnungen'),
-    question: 'Ob die Quelle neben Gesetzesentwürfen auch Verordnungsentwürfe zur Begutachtung veröffentlicht.',
-    // §5 (Oberösterreich) and §6d (Kärnten, Tirol).
-    needed: 'Jeder Verordnungsentwurf mit Beginn und Frist als Datum im Eintrag des Entwurfs.',
-  },
-  {
-    key: 'archive',
-    ...stepName('archive'),
-    question: 'Ob ein Entwurf nach dem Ende seiner Begutachtung auffindbar bleibt.',
-    // §1 (Wien) and §6c (Tirol).
-    needed: 'Eine Liste der abgeschlossenen Begutachtungen, in der die Entwürfe dauerhaft stehen.',
-    // Tirol read from its reader on 04.12.2026
-    // (`server/utils/laender/sources.ts`, Tirol's `detail`): the pages read nothing the
-    // monitor kept; a Gesetzesentwurf gone from the Land's list was still read from the
-    // Landtag's record under its number. Not since 15.12.2026, when the reading of the
-    // Landtagsevidenz ended (the Landtag does not let programs read it): a draft gone from
-    // the Land's list is gone from the monitor too, and the sentence on it went.
-    // 05.12.2026: the sentence said „bewahrt der Monitor nicht auf", while the server has
-    // kept a daily copy of the Länder's lists and of documents they name since 02.11.2026
-    // (`deploy/bin/laender-archive.mjs`), which no page reads. It now says what a reader
-    // sees and that the copy exists. The COPY is the subject of what it leaves out, not
-    // the monitor: the monitor's reader does fetch Vorarlberg's documents for the
-    // comparisons; only the archive job, which obeys `robots.txt`
-    // (`docs/decisions/foundations.md`, „The archive job obeys `robots.txt`"), leaves
-    // them out. Niederösterreich's rows and those of Tirol's Gesetze name no documents
-    // (`parseNoeList`, `parseTirolList`), so they are kept as rows only, and it says so.
-    // „samt Dokumenten", without the article, claims no completeness: what else the copy
-    // leaves out stands on `/datenschutz#hosting`, which the sentence links, and is not
-    // repeated here (`docs/decisions/legal.md`, „Each of the prose pages has one job, and
-    // a fact stands on one of them").
-    keptByMonitor: {
-      before: 'Was in Niederösterreich, Tirol, Vorarlberg und Wien wieder verschwindet, zeigt der Monitor danach nicht mehr. Seit 02.11.2026 legt sein Server täglich eine Kopie der Listen der Länder ab, samt Dokumenten, die diese Listen nennen. Die Listen Niederösterreichs und der Tiroler Gesetzesentwürfe nennen keine, und Vorarlbergs Dokumente nimmt die Kopie nicht auf, weil die Seite des Landes sie vom Abruf durch Programme ausschließt. Was die Kopie sonst auslässt, steht in der ',
-      link: DATENSCHUTZ_HOSTING_LINK,
-      after: '. Die Seiten des Monitors lesen daraus nicht.',
-    },
-  },
-  {
-    key: 'tgu',
-    ...stepName('tgu'),
-    question: 'Ob dem Entwurf eine Textgegenüberstellung beiliegt – geltende und vorgeschlagene Fassung nebeneinander.',
-    // §3.
-    needed: 'Zu jedem ändernden Entwurf eine Textgegenüberstellung, zweispaltig nach der Vorlage des Bundes, als eigenes Dokument.',
-  },
-  {
-    key: 'eu',
-    ...stepName('eu'),
-    question: 'Ob der Entwurf sagt, dass er EU-Recht umsetzt, und welches.',
-    // 10.12.2026 (maintainer): the memo names no „Ziel" here; the need follows from the
-    // cells, where the act stands mostly in running text.
-    needed: 'Beim Entwurf die Nummer des EU-Rechtsakts, den er umsetzt, als eigene Angabe, nicht nur im Text des Entwurfs.',
-  },
-  {
-    key: 'frist',
-    ...stepName('frist'),
-    question: 'Beginn und Ende der Begutachtung, als Datum.',
-    // §6a (Kärnten) and §6d.
-    needed: 'Beginn und Ende der Frist als Datum, auch im Archiveintrag.',
-    // 05.12.2026: as at „Archiv" above. The daily copy holds a Frist from the days the
-    // Land's list still stated it, so only for drafts that ran on or after 02.11.2026.
-    keptByMonitor: 'Das Ende der Frist, das Kärnten und Salzburg nach dem Abschluss der Begutachtung nicht mehr nennen, zeigt der Monitor dann auch nicht mehr. Für Entwürfe, deren Begutachtung am 02.11.2026 oder später lief, steht es in der täglichen Kopie der Listen auf seinem Server; die Seiten des Monitors lesen daraus nicht.',
-  },
-  {
-    key: 'statements',
-    ...stepName('statements'),
-    question: 'Ob die eingelangten Stellungnahmen öffentlich sind.',
-    // §6.
-    needed: 'Die Stellungnahmen von Organisationen vollständig – Namen von Privatpersonen nicht.',
-  },
-  {
-    key: 'statementCount',
-    ...stepName('statementCount'),
-    question: 'Wie viele Stellungnahmen eingelangt sind.',
-    // §6.
-    needed: 'Die Zahl der eingelangten Stellungnahmen.',
-  },
-  {
-    key: 'way',
-    ...stepName('way'),
-    question: 'Welche Regierungsvorlage und welcher Beschluss aus dem Entwurf wurden.',
-    // §2 (Salzburg, Wien) and §6b (Kärnten).
-    needed: 'Beim Entwurf die Regierungsvorlage, die aus ihm wurde.',
-  },
-  // 05.12.2026, the maintainer's decision: the pages show a Klub's vote where the source
-  // records it (`docs/decisions/framing.md`, „A Klub is named where the source names it"), so
-  // this page says per source whether it publishes the vote and whose gap a missing one is
-  // (`docs/decisions/laender.md`, „A Landtag's vote"). After „Weg": the vote is a fact of
-  // the Beschluss that step names; „Texte" and „Kundmachung" follow the text, not the act.
-  // The plenary's vote is the step; a committee's vote is not it (Tirol's own row).
-  {
-    key: 'vote',
-    ...stepName('vote'),
-    question: 'Wie im Nationalrat oder im Landtag über den Beschluss abgestimmt wurde, nach Klubs.',
-    needed: 'Bei der Vorlage die Abstimmung im Nationalrat oder Landtag, nach Klubs.',
-  },
-  {
-    key: 'texts',
-    ...stepName('texts'),
-    question: 'Welche späteren Fassungen der Monitor mit dem Entwurf vergleichen kann.',
-    // 10.12.2026 (maintainer): as at „EU-Bezug", a need the memo does not name.
-    needed: 'Vorlage, Text des Ausschusses und Beschluss als eigene Dokumente, jedes mit einem Verweis auf den Entwurf.',
-  },
-  {
-    key: 'kundmachung',
-    ...stepName('kundmachung'),
-    question: 'In welchem Gesetzblatt das Ergebnis kundgemacht wurde.',
-    // §2 and §5.
-    needed: 'Beim Entwurf oder bei seiner Vorlage das Gesetzblatt, sobald das Ergebnis kundgemacht ist.',
-  },
-]
-
-export const DATENLAGE_STEP_KEYS: readonly DatenlageStep[] = DATENLAGE_STEPS.map((s) => s.key)
-
-/**
- * The steps grouped by the stretch of the procedure they belong to.
- * „Begutachtung" carries a soft hyphen, as the step heads do (a second
- * reader's test, 04.12.2026): over clusters of three marks on a 320 px
- * phone the two names ran 7 px apart, each a little wider than its
- * cluster; broken, they stand some 30 px apart. Wider, nothing breaks.
- * „Nach der Begutachtung" spans four marks since „Abstimmung" (05.12.2026),
- * as „Der Entwurf" does, so its name has a third more room than before.
- */
-export const DATENLAGE_PHASES: readonly { id: string; label: string; steps: readonly DatenlageStep[] }[] = [
-  { id: 'phase-entwurf', label: 'Der Entwurf', steps: ['verordnungen', 'archive', 'tgu', 'eu'] },
-  { id: 'phase-begutachtung', label: `Die Begut${SHY}achtung`, steps: ['frist', 'statements', 'statementCount'] },
-  { id: 'phase-danach', label: `Nach der Begut${SHY}achtung`, steps: ['way', 'vote', 'texts', 'kundmachung'] },
-]
+export const DATENLAGE_STEP_KEYS = Object.keys(DATENLAGE_STEPS) as readonly DatenlageStep[]
 
 export type DatenlageSourceKey = 'bund' | LandCode
 
 export interface DatenlageSource {
   key: DatenlageSourceKey
-  /** The anchor of the source's row in the overview, and its `?quelle=`: `/datenlage?quelle=tirol#tirol`. */
-  id: string
-  /** The source's name in sentences and lists: „Bund", „Tirol". Its row may say more (`datenlageRowName`). */
+  /** „Bund", „Tirol". */
   name: string
-  /** The bar it stands under. */
-  level: Level
-  /** One sentence on what the monitor can follow of this source. */
-  summary: string
-  /** A gap sentence for the row as a whole (`gapDe`), under its summary in an opened row; `DATENLAGE_ROW_GAPS`. */
-  gap?: string
   cells: Record<DatenlageStep, DatenlageCell>
 }
 
@@ -402,7 +167,7 @@ const LAND_STATE: Record<LandCode, Record<CoverageRow, StateAndText>> = {
     // count of 14.12.2026); those of 2022 to 2026 name no date. Beginn on none.
     archive: ['partial', 'seit 2021; das Archiv nennt keinen Beginn, das Ende der Frist nur für 2021'],
     // The Frist the monitor reckons: `deadlineFrom`, Kärnten's figure at this cell. The count
-    // of the dropped end stands beside the first clause (`deadlineDroppedFigure`).
+    // of the dropped end is in the record (`shared/data/datenlage.json`).
     // The archive of 2021 writes its dates in digits („16.12.2021"); `fristOf` reads them since
     // 14.12.2026.
     frist: ['partial', 'bei Gesetzesentwürfen nur, solange die Begutachtung läuft, und im Archiv von 2021; bei Verordnungen teils nur „vier Wochen ab Zustellung“, die Frist rechnet dann der Monitor'],
@@ -438,7 +203,7 @@ const LAND_STATE: Record<LandCode, Record<CoverageRow, StateAndText>> = {
     frist: ['partial', R.noStart],
     // The Landtag keeps the Vorlage a draft becomes, with its steps (Ltg.-1056/XX-2026, read
     // 14.12.2026); it names no draft, and the Land's page names no Vorlage. A tie the source
-    // does not publish is its gap in the fill, „teilweise" (ui.md, 11.12.2026), as for the
+    // does not publish is its gap in the fill, „teilweise" (vision.md, 11.12.2026), as for the
     // Stellungnahmen below; no reader for the Landtag's register, so the monitor reads none.
     way: ['partialNone', 'das Land verknüpft den Entwurf nicht mit seiner Vorlage im Landtag'],
     // 14.12.2026: the Landtag's item of a Regierungsvorlage names its Kundmachung („Kundmachung
@@ -485,7 +250,7 @@ const LAND_STATE: Record<LandCode, Record<CoverageRow, StateAndText>> = {
     // Gesetze: 83 of 91 closed from the Landtag's record; Verordnungen: none named, 0 of 7
     // closed found (count of 14.12.2026).
     kundmachung: ['partial', R.lawsByLandtag],
-    // The rule of 14.12.2026 (ui.md): of the 61 amending Gesetzesentwürfe the monitor holds, 55
+    // The rule of 14.12.2026 (vision.md): of the 61 amending Gesetzesentwürfe the monitor holds, 55
     // carry one; 6 do not, among them the Feuerwehrgesetz-Novelle 2023 (ooe-2023-16039, four
     // pages, none inside either). The figure beside the cell counts every Gesetzesentwurf.
     tgu: ['partial', 'nicht jedem ändernden Gesetzesentwurf beigelegt'],
@@ -536,7 +301,7 @@ const LAND_STATE: Record<LandCode, Record<CoverageRow, StateAndText>> = {
     // later Stück (Seveso-Betriebe Gesetz ABT03VD-413465/2024-7 → EZ 363/1 …-11; StKBBG/StKBFG-
     // Novelle 2026 ABT03VD-1957/2012-109 → EZ 1409/1 …-113), and the Beschluss stands under the
     // Vorlage's EZ (363/3, 1409/6). The tie is the monitor's, as Kärnten's (`stmkLandtag.ts`,
-    // 17.12.2026): the hatch. Over all three periods the Akt holds for most but not all (the
+    // 17.12.2026): `derived`. Over all three periods the Akt holds for most but not all (the
     // Verfassungsdienst runs the Begutachtung under its own Akt), so the title is a second route:
     // 175 of 213 found. A list row without a Kundmachung of the title search takes the
     // Vorlage from the index, read in the background (`stmkListStages`); the Beschluss is read
@@ -552,7 +317,7 @@ const LAND_STATE: Record<LandCode, Record<CoverageRow, StateAndText>> = {
     kundmachung: ['derived', 'wo der Monitor den Beschluss des Landtags kennt, am Beschlussdatum, das das RIS dem Gesetzblatt gibt; sonst über den Titel'],
     // Both forms seen: one text with the changes in colour (eight documents, 24.11.2026) and two
     // columns as the Bund's, the changes marked in yellow (two of 2025 and 2026, 14.12.2026).
-    // The rule of 14.12.2026 (ui.md): 40 of the 176 Gesetzesentwürfe in the count of 14.12.2026
+    // The rule of 14.12.2026 (vision.md): 40 of the 176 Gesetzesentwürfe in the count of 14.12.2026
     // list no document titled as one; the Hundeabgabegesetz-Novelle of 2026
     // (stmk-659d60a8-5e85-4817-b362-1d23d5ebf61e) lists cover letter, Entwurf and Erläuterungen
     // only; it amends by instructions, and neither Entwurf nor Erläuterungen (three pages each)
@@ -582,17 +347,17 @@ const LAND_STATE: Record<LandCode, Record<CoverageRow, StateAndText>> = {
     frist: ['partial', 'Verordnungsentwürfe ohne Frist'],
     // 135/2026 read on 14.12.2026: Vorlage, „Annahme Ausschuss“, „Annahme Landtag“ and LGBl.
     // Nr. 39/2026 in its own fields. Only there, in the Landtagsevidenz: „closed" since the
-    // Landtag's no of 15.12.2026 (ui.md, a source that shuts programs out).
+    // Landtag's no of 15.12.2026 (vision.md, „What a program may not read").
     way: ['closed', 'die Landtagsevidenz führt beim Entwurf Vorlage, die Annahme in Ausschuss und Landtag und das Gesetzblatt; der Landtag lässt Programme sie nicht lesen'],
     // datenlage-pruefung.md, measured 14.11.2026: for its 17 Verordnungsentwürfe nobody
     // names it; the title search finds 3. The cell says how the monitor searches, beside the
     // count.
     // The Landtag's naming stands in the Landtagsevidenz, which the monitor no longer reads
     // (15.12.2026): for programs the Land names none, and the monitor finds it by the title
-    // alone, as the Steiermark's (`matchLgbl`). The hatch, not „closed": the monitor's own
-    // claim keeps its mark (ui.md), and the words say where the Landtag names it.
+    // alone, as the Steiermark's (`matchLgbl`). `derived`, not `closed`: the monitor's own
+    // claim keeps its mark (vision.md), and the words say where the Landtag names it.
     kundmachung: ['derived', 'für Gesetze nennt es nur die Landtagsevidenz, die der Landtag Programme nicht lesen lässt, für Verordnungen niemand; der Monitor sucht es über den Titel'],
-    // The rule of 14.12.2026 (ui.md): the amending draft 841/2026 (Sportförderungsgesetz, a new
+    // The rule of 14.12.2026 (vision.md): the amending draft 841/2026 (Sportförderungsgesetz, a new
     // Abschnitt and two §§ renumbered) carries none, in the Landtagsevidenz or inside its draft.
     // The documents of a Gesetzesentwurf stand only in the Landtagsevidenz: „closed" since the
     // Landtag's no of 15.12.2026.
@@ -630,7 +395,7 @@ const LAND_STATE: Record<LandCode, Record<CoverageRow, StateAndText>> = {
     // The page „Laufende und kürzlich abgeschlossene Gesetzesvorhaben“ links about 21 closed
     // ones (14.12.2026).
     // Kept „kürzlich", for a span the Land does not state; no closed project was seen gone, so
-    // no proven gap: it stays the monitor's (ui.md, „What makes the fill", 14.12.2026).
+    // no proven gap: it stays the monitor's (vision.md, „What makes the fill", 14.12.2026).
     archive: ['publishedNone', `das Land führt kürzlich abgeschlossene ${R.vbgProject} weiter; wie lange, sagt es nicht`],
     // 3 of 3 running entries name the end only (14.12.2026).
     frist: ['partial', R.noStart],
@@ -675,7 +440,7 @@ const LAND_STATE: Record<LandCode, Record<CoverageRow, StateAndText>> = {
  * viele eingehen, zählt kein Land öffentlich" (/so-funktionierts #laender).
  * The EU relation: where each Land states it (/so-funktionierts #eu-recht).
  *
- * The evidence (14.12.2026, the rule in `docs/decisions/ui.md`, „What makes
+ * The evidence (14.12.2026, the rule in `docs/decisions/vision.md`, „What makes
  * the fill"): the count is printed by no page any check read, in no Land —
  * its „nicht veröffentlicht" rests on every list and draft page read that
  * day, each Land's. The EU relation, a sample each: Burgenland's Vorblatt of
@@ -719,8 +484,7 @@ const LAND_EXTRA: Record<LandCode, Record<'statementCount' | 'eu', StateAndText>
  * does not find is a gap of the Land only with proof that the Land
  * publishes none, which no Land has given (`docs/decisions/laender.md`, „A
  * Landtag's vote"). So where the Landtag's protocols are the only place
- * left, the cell names them as not read, never the Land's gap. The counts
- * stand at the cells (`DATENLAGE_FIGURES`). The lists carry no vote, so the
+ * left, the cell names them as not read, never the Land's gap. The lists carry no vote, so the
  * count of the lists decides none of these (`tests/datenlageRecord.test.ts`).
  */
 const LAND_VOTE: Record<LandCode, StateAndText> = {
@@ -776,20 +540,6 @@ const LAND_VOTE: Record<LandCode, StateAndText> = {
   w: ['publishedNone', 'die Infodat hält das Stimmverhalten der Fraktionen in einem Kommentar fest, gesehen an einem Beschlussantrag; der Entwurf geht mit dem Beschluss vom Netz'],
 }
 
-/**
- * A gap sentence for a row as a whole (04.12.2026), under its summary in an
- * opened row: for a source the monitor cannot reach at the moment. The cells
- * keep saying what the source publishes and what the reader takes from it.
- *
- * Typed and dated, not a live status: the live state is what `/api/laender`
- * reports per source. Worded as a gap sentence is, the thing and then a
- * sentence, with the day the monitor's own log shows the first refusal;
- * never „derzeit" (`gaps.ts`). None stands today: the Steiermark's („Gerade
- * nicht abrufbar: das Dokumentensystem des Landtags, seit 25.11.2026") went
- * when the monitor read it again, through its REST interface (07.12.2026).
- */
-export const DATENLAGE_ROW_GAPS: Partial<Record<DatenlageSourceKey, string>> = {}
-
 const cellOf = ([mark, text, derived]: StateAndText): DatenlageCell => {
   const cell = datenlageCell(mark, text)
   return derived && (cell.source === 'published' || cell.source === 'partial') ? { ...cell, derived: true } : cell
@@ -798,15 +548,7 @@ const cellOf = ([mark, text, derived]: StateAndText): DatenlageCell => {
 function landSource(land: LandCode): DatenlageSource {
   const steps = { ...LAND_STATE[land], ...LAND_EXTRA[land], vote: LAND_VOTE[land] }
   const cells = Object.fromEntries(Object.entries(steps).map(([step, cell]) => [step, cellOf(cell)])) as Record<DatenlageStep, DatenlageCell>
-  return {
-    key: land,
-    id: datenlageSourceId(land),
-    name: LAND_NAME[land],
-    level: 'land',
-    summary: `${LAND_NAME[land]} ${LAND_COVERAGE[land].summary}`,
-    ...(DATENLAGE_ROW_GAPS[land] ? { gap: DATENLAGE_ROW_GAPS[land] } : {}),
-    cells,
-  }
+  return { key: land, name: LAND_NAME[land], cells }
 }
 
 /* ------------------------------------------------------------------ */
@@ -815,13 +557,7 @@ function landSource(land: LandCode): DatenlageSource {
 
 const BUND: DatenlageSource = {
   key: 'bund',
-  id: datenlageSourceId('bund'),
   name: 'Bund',
-  level: 'bund',
-  // „fast jeden": 60/ME of GP XXVIII has no RIS record, 12 of 350 of GP XXVII had none
-  // (docs/decisions/parliament.md, the join's figures; 14.12.2026). „Die weiteren Schritte",
-  // not „jeden": the cell „Weg" names the two the Parlament leaves unlinked.
-  summary: 'Der Bund veröffentlicht fast jeden Entwurf im Rechtsinformationssystem (RIS), Gesetzesentwürfe zusätzlich beim Parlament, das die weiteren Schritte bis zur Kundmachung führt. Beide Listen haben Lücken; der Monitor liest beide.',
   cells: {
     // api-exploration §2: 3.012 of 4.574 records are Verordnungen; 3.033 of 4.627 in the corpus
     // of 28.11.2026 (14.12.2026).
@@ -830,7 +566,7 @@ const BUND: DatenlageSource = {
     // oldest regular records end in December 2003 and January 2004 (14.12.2026).
     archive: { source: 'published', monitor: 'all', text: 'seit etwa 2004' },
     // api-exploration §2c; so-funktionierts #gegenueberstellung.
-    // The rule of 14.12.2026 (ui.md): of the 116 amending drafts of GP XXVIII that stand in RIS
+    // The rule of 14.12.2026 (vision.md): of the 116 amending drafts of GP XXVIII that stand in RIS
     // without a Ministerialentwurf (mostly Verordnungen), 93 carry one; 23 do not, among them the
     // Bäderhygienegesetz (BEGUT_B171591E_…, draft, Erläuterungen and cover letter only) and
     // Ausbildungsordnungen. The Ministerialentwürfe: the figure beside the cell.
@@ -840,7 +576,7 @@ const BUND: DatenlageSource = {
     eu: { source: 'published', monitor: 'all', text: 'im Vorblatt, in festen Sätzen; den Akt nennt meist erst der Gesetzestext' },
     // api-exploration §2 (Beginn/Ende in RIS) and §1 (list 81). 1 of 4.627 records in the corpus
     // of 28.11.2026 carries neither date: BEGUT_COO_2026_100_2_364137, a Novelle of the
-    // Flughafen-Bodenabfertigungsgesetz (14.12.2026). One proven gap: „teilweise" (ui.md).
+    // Flughafen-Bodenabfertigungsgesetz (14.12.2026). One proven gap: „teilweise" (vision.md).
     frist: { source: 'partial', monitor: 'all', text: 'einem Eintrag im RIS fehlen Beginn und Ende' },
     // so-funktionierts #ohne-stellungnahmen.
     // Verordnungen: RIS's Begut record has no field for Stellungnahmen, and no other source
@@ -851,7 +587,7 @@ const BUND: DatenlageSource = {
     // only (14.12.2026).
     statementCount: { source: 'partial', monitor: 'all', text: 'zu Gesetzesentwürfen; Stellungnahmen zu Verordnungen zählt niemand' },
     // api-exploration §1 (stages, preconst) and §3. `partial` since datenlage-pruefung.md
-    // (14.11.2026): two known gaps of the source, and „veröffentlicht“ has none in the legend.
+    // (14.11.2026): two known gaps of the source, and „veröffentlicht“ has none by the rule (vision.md).
     // A merged draft without the link: 44/ME and 93/ME (parliament.md); in the multi-draft
     // Vorlagen of the cache every draft carries it (14.12.2026), so „manchmal".
     way: { source: 'partial', monitor: 'all', text: 'ein Entwurf, der als Antrag weitergeht, trägt keinen Verweis; von zusammengeführten Entwürfen verknüpft das Parlament manchmal nur einen mit der Vorlage' },
@@ -876,107 +612,5 @@ const BUND: DatenlageSource = {
   },
 }
 
-/** Every source in the page's order: the levels top down, then the Länder alphabetically. */
+/** Every source in one order: the levels top down, then the Länder alphabetically. */
 export const DATENLAGE_SOURCES: readonly DatenlageSource[] = [BUND, ...LAND_CODES.map(landSource)]
-
-/* ------------------------------------------------------------------ */
-/* What the text comparison would need                                 */
-/* ------------------------------------------------------------------ */
-
-/**
- * What a source would have to publish for the monitor's text comparisons
- * to show more and to check more surely (20.11.2026) — the other side of
- * `/genauigkeit`. That page says how often a comparison holds and where a §
- * ends on its way; this block says which of those ends are the source's to
- * close, and with what. Each need stands beside what happens today, with
- * the count of the measurement round (`shared/data/genauigkeit.json`), so a
- * figure is never typed here and never differs from the other page.
- *
- * A NEED, NOT A REPROACH: the sentence names the data and what the monitor
- * does without it. Nothing here says a source ought to have published it —
- * no law asks a ministry for a consolidated text of its draft.
- *
- * ONLY WHAT THE RECORD CARRIES. A need whose size no harness has measured
- * (tables in RIS, a draft written against a text RIS does not carry yet) is
- * not listed until it is. And none whose cause is not proven the source's:
- * the 232 §§ where the annex's standing text was „not found like this in
- * RIS" are no need towards RIS, since held against every Fassung, in 152
- * the monitor misread the annex or the RIS text, or looked up a Fassung
- * promulgated after the reference date.
- *
- * IN ITS STEPS (03.12.2026). Each need belongs to one step and stands in
- * that step's opened panel, after „Was der Monitor dafür bräuchte", under its
- * heading and with its intro (`DATENLAGE_BEDARF_DE`): the
- * Textgegenüberstellung and the whole Paragraph under „Textgegenüberstellung" (`tgu`),
- * documents as text under „Texte" (`texts`). Its old anchor lands on the
- * overview (`DATENLAGE_OVERVIEW_FORMER_IDS`).
- */
-export interface DatenlageNeed {
-  what: string
-  today: string
-  /** The step whose opened panel shows it. */
-  step: DatenlageStep
-}
-
-export interface DatenlageBedarf {
-  /** Whose data it would be: „Vom Bund". */
-  from: string
-  needs: readonly DatenlageNeed[]
-}
-
-/** An old anchor of the needs; a link to it lands on the overview. */
-export const DATENLAGE_BEDARF_ID = 'vergleich-bedarf'
-
-/** The heading the needs are folded under in an opened step. */
-export const DATENLAGE_BEDARF_DE = {
-  heading: 'Was der Textvergleich bräuchte',
-} as const
-
-/* ------------------------------------------------------------------ */
-/* The drafts' matrix: its words and its rows                          */
-/* ------------------------------------------------------------------ */
-
-/**
- * The matrix's words: its hidden caption, the hidden name of the sources'
- * column, the label of a step's need, the label of the legend's fold. The
- * step names stand together in `DATENLAGE_NAMES_DE`.
- */
-export const DATENLAGE_MATRIX_DE = {
-  /** The drafts' sheet's section; with „Entwürfe der EU" and „Anliegen" the page names each table by what it follows (maintainer, 04.12.2026; „Quelle für Quelle, Schritt für Schritt" until then). */
-  heading: 'Entwürfe von Bund und Ländern',
-  caption: 'Was jede Quelle zu jedem Schritt veröffentlicht und was der Monitor davon liest',
-  sourceColumn: 'Quelle',
-  needed: 'Was der Monitor dafür bräuchte',
-  meanings: 'Was die Angaben heißen',
-} as const
-
-/**
- * The matrix's rows (03.12.2026): the sources under their levels' bars,
- * the Bund's one row under „Bund", the nine Länder under „Länder". Sources
- * go down the page because they grow (more levels, more countries) and
- * the steps stay near ten.
- */
-export const DATENLAGE_LEVEL_GROUPS: readonly { level: Level; label: string; sources: readonly DatenlageSource[] }[] = LEVELS.map((level) => ({
-  level,
-  label: LEVEL_LABEL_DE[level],
-  sources: DATENLAGE_SOURCES.filter((source) => source.level === level),
-}))
-
-/** A source's name on its row: the Bund's says which two lists it is, since the bar above already says „Bund". */
-export function datenlageRowName(source: DatenlageSource): string {
-  return source.key === 'bund' ? DATENLAGE_NAMES_DE.bundRow : source.name
-}
-
-/* ------------------------------------------------------------------ */
-/* Old anchors                                                         */
-/* ------------------------------------------------------------------ */
-
-/**
- * The anchors the overview answers to besides its own (`ProseSection`
- * `formerId`), each a section the overview absorbed: „Nach Quelle"
- * (03.12.2026, the opened source), „Gemessen" and „Was der Textvergleich
- * bräuchte" (03.12.2026, the figures at their cells, the needs in their
- * steps). A fragment cannot open a step, so an old link lands on the
- * matrix, closed. `#erschlossen` is none of them: it was never deployed.
- */
-export const DATENLAGE_OVERVIEW_FORMER_IDS: readonly string[] = ['nach-quelle', 'gemessen', DATENLAGE_BEDARF_ID]

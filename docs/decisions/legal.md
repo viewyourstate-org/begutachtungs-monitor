@@ -4,7 +4,7 @@ paths:
   - "server/utils/zaehlung/**"
   - "scripts/audit/classifier.ts"
   - "server/utils/annex/annexSource.ts"
-  - "app/pages/{impressum,datenschutz,quellen,ueber,datenlage,zugriffe,feedback}.vue"
+  - "app/pages/{impressum,datenschutz,quellen,ueber,vision,zugriffe,feedback}.vue"
   - "shared/utils/siteFeedback*.ts"
   - "shared/utils/{sitePages,sectionClaims}.ts"
   - "server/utils/http/{rateLimit,limiters}.ts"
@@ -28,7 +28,9 @@ an entry holds, and the other areas: `docs/decisions.md`.
   (16.11.2026). `/impressum`: the disclosure under § 25 MedienG. `/quellen`:
   which source is read and under which licence, one entry per source.
   `/datenschutz`: what is processed, and in `#names` who is named and
-  who is not, for every source. `/datenlage`: what a source publishes.
+  who is not, for every source. `/vision` (23.12.2026, in the place of
+  `/datenlage`): what the Bund and the Länder publish about a law and what
+  the monitor aims at; the one page that states a goal (`vision.md`).
   `/genauigkeit` (19.11.2026): how the monitor's comparisons are checked,
   how often they hold, and which faults the checks do not catch — what the
   monitor makes of a source, beside what the source publishes. The short
@@ -47,8 +49,8 @@ an entry holds, and the other areas: `docs/decisions.md`.
   `/rechtslage` (29.11.2026): what constitution and law require of a
   Begutachtung, and since 04.12.2026 how people can demand a law or vote on
   one, for the Bund and each Land, every provision read at the RIS and
-  linked, each table crediting the RIS; until then a step of `/datenlage`, which now says what a
-  source publishes and nothing about what the law requires. `/daten`
+  linked, each table crediting the RIS; until then a step of `/datenlage`.
+  `/daten`
   (29.11.2026): the header's way to the pages about the data, one line each,
   and no fact of its own. `/feedback` (30.11.2026): what readers wrote to
   the monitor, as rewrites, and what became of it, and since 22.12.2026
@@ -78,7 +80,8 @@ an entry holds, and the other areas: `docs/decisions.md`.
   together.
 - **The monitor's own texts are CC BY 4.0** (16.11.2026, decided by the
   maintainer; `/quellen#eigene-texte`): explanations, method texts, the
-  descriptions of routes, of the Datenlage and of the Rechtslage (named
+  descriptions of routes and of the Rechtslage, the vision (since
+  23.12.2026, in the place of the Datenlage; the Rechtslage named
   29.11.2026, maintainer, when it left the Datenlage for a page of its own;
   „zu Begutachtung und Volksrechten" since 04.12.2026, maintainer, when it
   took up the Volksrechte; the provisions it quotes are official texts and

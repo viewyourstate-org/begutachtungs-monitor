@@ -42,7 +42,7 @@ const steps = computed(() => props.funnel.stufen.filter((s) => s.row))
     </p>
     <Disclosure size="sm" tone="secondary" class="mt-3">
       <template #summary>Wie es am Paragraphen steht</template>
-      <!-- The whole the shares are of (24.11.2026): /datenlage cites it as this page's figure. -->
+      <!-- The whole the shares are of (24.11.2026). -->
       <p class="mt-1 text-sm text-ink">
         Gezählt sind {{ formatNumberDe(funnel.total) }} geänderte Paragraphen,
         {{ formatNumberDe(funnel.shown) }} davon ganz gezeigt.

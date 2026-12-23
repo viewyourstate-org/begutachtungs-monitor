@@ -16,7 +16,7 @@ Before a draft law reaches Parliament, the ministry publishes it for consultatio
 - **[Requests to Parliament](https://begutachtungs-monitor.at/bund/anliegen)**: petitions, citizens' initiatives and popular initiatives (Volksbegehren), and where one can support them or send a statement now.
 - **Subscribe to deadlines**: as an [RSS feed](https://begutachtungs-monitor.at/feed.xml) and a [calendar](https://begutachtungs-monitor.at/kalender.ics), without an account.
 
-On the site: a page per level, [EU](https://begutachtungs-monitor.at/eu) · [federal](https://begutachtungs-monitor.at/bund) · [states](https://begutachtungs-monitor.at/laender), each with what ends next on its lists · [the routes a law can take](https://begutachtungs-monitor.at/wege) · [what each source publishes](https://begutachtungs-monitor.at/datenlage) · [sources and licences](https://begutachtungs-monitor.at/quellen) · [about the project](https://begutachtungs-monitor.at/ueber)
+On the site: a page per level, [EU](https://begutachtungs-monitor.at/eu) · [federal](https://begutachtungs-monitor.at/bund) · [states](https://begutachtungs-monitor.at/laender), each with what ends next on its lists · [the routes a law can take](https://begutachtungs-monitor.at/wege) · [a vision for lawmaking, and what the federal level and each state publish today](https://begutachtungs-monitor.at/vision) · [sources and licences](https://begutachtungs-monitor.at/quellen) · [about the project](https://begutachtungs-monitor.at/ueber)
 
 ## What it does not do
 

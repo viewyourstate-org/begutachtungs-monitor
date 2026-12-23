@@ -17,9 +17,9 @@ describe('gap sentences — four lead words, by whose gap it is', () => {
     expect(splitGap(null)).toBeNull()
   })
 
-  // The `/datenlage` page is the key the lead words point to: a cell whose
+  // The account of the sources uses the lead words' own word: a cell whose
   // source publishes nothing carries the same word.
-  it('shares its source word with /datenlage', async () => {
+  it('shares its source word with the account of the sources', async () => {
     const { datenlageCellLabel } = await import('../shared/utils/datenlageCell')
     expect(datenlageCellLabel({ source: 'none' })).toBe(GAP_LEAD_DE.notPublished.toLowerCase())
   })

@@ -124,8 +124,8 @@ The code names the EU rules D1 to D7; this is where they are defined
   and credit line; its section keeps the id `eu-buergerinitiativen`. A
   back link above the title leads to „Vorhaben der EU". Under
   it one „Nicht im Monitor" sentence says that the monitor does not follow
-  petitions to the European Parliament, with the link to its portal, in
-  the words of `/datenlage`'s row (`EP_PETITION_DE`, one wording for both):
+  petitions to the European Parliament, with the link to its portal
+  (`EP_PETITION_DE`):
   the portal offers no interface and refuses automated requests.
 
 - **The acts list („Rechtsakte, die Entwürfe dieser Periode umsetzen")

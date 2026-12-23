@@ -86,9 +86,8 @@ const CAUSE_TEXT: Record<LesefassungCause, (u: UnitWordDe, all: string) => strin
 
 /**
  * The reason as it stands at the unit, alone. Without a unit it speaks of
- * the Paragraph — for `/genauigkeit` and `/datenlage`, which list every
- * reason with its count over all drafts. `all`: the units of the whole
- * draft in the plural (`unitsPluralDe`), the unit's own where not given.
+ * the Paragraph — for `/genauigkeit`, which lists every reason with its
+ * count over all drafts. `all`: the units of the whole draft in the plural (`unitsPluralDe`), the unit's own where not given.
  */
 export function lesefassungCauseText(cause: LesefassungCause, unit: UnitKind = 'paragraph', all: string = UNIT_WORD_DE[unit].plural): string {
   return CAUSE_TEXT[cause](UNIT_WORD_DE[unit], all)

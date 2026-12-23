@@ -157,7 +157,7 @@ const ROUTES: Route[] = [
   { path: WEGE_PAGE.path, title: WEGE_PAGE.searchTitle },
   // Beide rendern aus eingecheckten Daten, ohne Upstream (20.11.2026).
   { path: '/genauigkeit', title: DATEN_TITLE_DE.genauigkeit },
-  { path: '/datenlage', title: DATEN_TITLE_DE.datenlage },
+  { path: '/vision', title: DATEN_TITLE_DE.vision },
   { path: '/feed.xml', marker: '<rss' },
   { path: '/kalender.ics', marker: 'BEGIN:VCALENDAR' },
   { path: '/sitemap.xml', marker: '<urlset' },

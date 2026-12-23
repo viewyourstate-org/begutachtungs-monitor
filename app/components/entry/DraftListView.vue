@@ -1152,8 +1152,8 @@ const leadColumn = computed(() =>
              (their laws are gone from the rows, and a gap never reads as an
              empty result); the Anträge, the Landtag motions, the treaties
              and the items between their open window and their law; the
-             Länder the list does not hold in full, each linked to its row on
-             /datenlage; the station map and the EU map not at hand (the
+             Länder the list does not hold in full, each linked to its own
+             list, which says what is missing; the station map and the EU map not at hand (the
              list stands unfiltered and says so — a statement about what the
              list is NOT doing stands above the rows, read afterwards it is
              worthless); what a topic cannot hold; and, for a list that would

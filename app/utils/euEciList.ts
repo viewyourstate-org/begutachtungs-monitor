@@ -43,6 +43,17 @@ export const EU_ANLIEGEN_PAGE_DE = {
   lede: 'Europäische Bürgerinitiativen, die gerade Unterstützungen sammeln – und wo Sie jetzt unterstützen können.',
 } as const
 
+/**
+ * The petition to the European Parliament, which the monitor does not
+ * follow (10.12.2026): the gap sentence under the list, with the way to the
+ * portal between `linked` and `reason`.
+ */
+export const EP_PETITION_DE = {
+  object: 'Petitionen an das Europäische Parlament.',
+  linked: 'Der Monitor verlinkt das Petitionsportal des Europäischen Parlaments',
+  reason: 'Es bietet keine Schnittstelle und weist automatische Abfragen ab.',
+} as const
+
 const DE = {
   heading: 'Jetzt unterstützbar: Europäische Bürgerinitiativen',
   lede: 'Für diese Initiativen werden gerade Unterstützungen gesammelt. Die Seite jeder Initiative führt zum Sammelsystem.',

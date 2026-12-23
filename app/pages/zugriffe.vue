@@ -180,7 +180,11 @@ const KLASSE_NAME: Record<string, string> = {
   // since, the EU's ways stand on `/wege`. Its counts stay, the row stands
   // in the lighter gray.
   'eu-wege': 'Wege der Gesetzgebung in der EU',
-  datenlage: PAGE_NAME_DE['/datenlage'],
+  // Counted since 23.12.2026, the day the page was made.
+  vision: PAGE_NAME_DE['/vision'],
+  // A page until 23.12.2026, whose place the vision took; its counts stay,
+  // the row stands in the lighter gray.
+  datenlage: 'Datenlage der Quellen',
   // Counted since 19.11.2026, the day the page was made.
   genauigkeit: PAGE_NAME_DE['/genauigkeit'],
   // Counted since 28.11.2026, the day the page was made.
@@ -214,7 +218,7 @@ const KLASSE_NAME: Record<string, string> = {
  * the row stands in the muted gray; when each class was counted lives in
  * the comments above, not on the page.
  */
-const KLASSE_ENTFALLEN = new Set(['so-funktionierts', 'eu-wege'])
+const KLASSE_ENTFALLEN = new Set(['so-funktionierts', 'eu-wege', 'datenlage'])
 </script>
 
 <template>

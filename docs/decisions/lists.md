@@ -285,8 +285,9 @@ filters and spans, the homepage and the site search. What an entry holds, and th
   of their own and the laws left as law rows, was offered and not taken:
   two row shapes for one kind of motion, and the line „Gesetzestext seit
   der Einbringung" in two places.
-- **The homepage is search first: a tile per level and one quiet line**
-  (maintainer, 11.12.2026, variant „H"; `app/pages/index.vue`,
+- **The homepage is search first: a tile per level, the door to the vision
+  and one quiet line** (maintainer, 11.12.2026, variant „H", the door since
+  23.12.2026; `app/pages/index.vue`,
   `app/utils/home.ts`). Top down, in one centred column and nothing else:
   the h1 in two lines, one element („Wo Sie bei Gesetzen mitreden können",
   smaller under it „Und was daraus wird", no full stop), so a screen
@@ -298,6 +299,7 @@ filters and spans, the homepage and the site search. What an entry holds, and th
   (`SubscribeLinks`, a link to `/abonnieren` since 11.12.2026, see
   below); a tile per level, EU,
   Bund, Länder in the header's order, three columns from `md`; under them
+  what the monitor aims at, a door to `/vision` (next entry); under that
   one quiet line, „Wege der Gesetzgebung" (the name the levels' pages link
   `/wege` with) and „Begutachtung im Bund in Zahlen" (`/zahlen`; „Daten" the
   first hours: of the six pages behind the header's „Daten" it is the one
@@ -326,6 +328,21 @@ filters and spans, the homepage and the site search. What an entry holds, and th
   (`SITE_NAV`), never typed twice. Topics are not on the homepage: they
   live on the Bund list's filter and, as links, on `/bund` (below,
   „`/bund` links the open drafts' topics").
+- **What the monitor aims at has a door on the homepage** (maintainer,
+  23.12.2026; `HOME_VISION`). One link stretched over a sheet as a tile's,
+  under the three levels: the page's name, and a sentence that says the aim
+  and what is behind it. Not a fourth tile: the tiles are the levels and say
+  what is open there now, so the door is set apart by a gap and a smaller
+  name, and it counts nothing. No tally of how far the Länder are, which
+  would rank them (`vision.md`); a Land that has committed to the goal in
+  public can be named here. Not in the quiet line, where the background
+  pages stand: a goal for the whole country should be met, not looked for.
+- **A list says itself what it lacks** (23.12.2026; `LAND_LIST_GAP_DE`,
+  `oneLandGapDe`, `listCoverageParts`). The list of one Land carries the
+  sentence with its lead word at the box's head; a list of several names the
+  Länder it does not hold in full, each a link to its own list. Until then
+  both linked the Land's row on `/datenlage` (`vision.md`, „What a reader
+  needs of it stands where the gap is met").
 - **Subscriptions have a page; a list carries its own source's line**
   (maintainer, 11.12.2026; `/abonnieren`, `SubscribeLinks`,
   `app/utils/subscribe.ts`). `/abonnieren` holds every source's calendar

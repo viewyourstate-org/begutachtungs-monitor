@@ -18,7 +18,7 @@
  * then the Bund stood as a section of its own, the Länder grouped by
  * whether their law requires a Begutachtung, and then as nine blocks with
  * the same rows; a reader had to scroll the page to set one Land's Frist
- * beside another's. The page is as wide as `/datenlage`, `/wege` and
+ * beside another's. The page is as wide as `/vision`, `/wege` and
  * `/zahlen` since (`max-w-4xl`; `max-w-2xl` until then), so a table holds
  * six columns before it stacks. The anchors the other pages link
  * (`#bund`, a Land's slug, `#vorlage`, `#laender`) open their row or land
@@ -135,8 +135,9 @@ const VOLKSRECHTE_WIDTHS: Partial<Record<VolksrechteColumn, string>> = {
     <p class="mt-3 leading-relaxed text-ink-secondary">
       Was Verfassung und Gesetz über die Begutachtung eines Entwurfs sagen,
       und wie Menschen selbst ein Gesetz verlangen oder über eines abstimmen
-      können. Was die Quellen zu jedem Schritt veröffentlichen, steht unter
-      <NuxtLink to="/datenlage" class="link-inline">Datenlage</NuxtLink>.
+      können. Was der Bund und die Länder zu einem Gesetzesentwurf
+      veröffentlichen, steht unter
+      <NuxtLink to="/vision#uebersicht" class="link-inline">Vision für die Gesetzgebung</NuxtLink>.
     </p>
 
     <ProseSection :id="RECHTSLAGE_ANCHOR.begutachtung" :former-id="RECHTSLAGE_ANCHOR.laender" :heading="BEGUTACHTUNG_DE.heading" first>
@@ -192,7 +193,7 @@ const VOLKSRECHTE_WIDTHS: Partial<Record<VolksrechteColumn, string>> = {
             </dl>
           </template>
           <!-- A Land's row points to what holds for all nine at the table's foot, so a reader who opens one Land sees that there is more, without the text nine times.
-               The opened row's ways on: one line of quiet links set apart by a gap, as a Datenlage panel's (11.12.2026, docs/decisions/ui.md). -->
+               The opened row's ways on: one line of quiet links set apart by a gap, as every opened row's (11.12.2026, docs/decisions/ui.md). -->
           <LinkRow class="mt-3" :links="begutachtungRowLinks(row)" />
         </template>
         <!-- What all nine Länder must do, once, in the table's sheet (04.12.2026; under the table until then, where it read as a section of its own). -->

@@ -261,7 +261,7 @@ const anliegenListHref = (kind: AnliegenKind): string => `${BUND_ANLIEGEN_PATH}?
 const anliegenListAllHref = (kind: AnliegenKind): string => `${anliegenListHref(kind)}&alle=1`
 
 /* The Begutachtung per Land, as the law has it: the Länder on /rechtslage
- * (`shared/utils/rechtslage.ts`; until 29.11.2026 a step of /datenlage). */
+ * (`shared/utils/rechtslage.ts`; before 29.11.2026 a step of /datenlage). */
 // The section „Begutachtung" since 04.12.2026; `#laender`, its former anchor, still lands there.
 const LAND_LAW_LINK = { label: 'Rechtslage', href: `${RECHTSLAGE_PATH}#${RECHTSLAGE_ANCHOR.begutachtung}` }
 /* The Länder's Volksbegehren, initiatives and Volksabstimmungen, as their law
@@ -624,7 +624,7 @@ export const WEGE: readonly Weg[] = [
    * stands for the drafts the row holds; the law behind it differs by Land
    * (constitutionally required in K, N, St, T, V; „soll"/„kann" in B and O;
    * nothing in the constitution of S and W), so the note points to
-   * /datenlage instead of suggesting one right.
+   * /rechtslage instead of suggesting one right.
    * Landtag: four Länder let a committee put Anträge out for Begutachtung
    * (B Art. 68 Abs. 4 L-VG, K Art. 33 Abs. 2 K-LVG, O Art. 58 Abs. 2 Oö.
    * L-VG, St Art. 68 Abs. 2 L-VG 2010), by the committee's decision; that it

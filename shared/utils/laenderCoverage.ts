@@ -1,77 +1,42 @@
 /**
- * How far the monitor can follow each Land, in one place (25.10.2026): the
- * sentence of each Land's row on /datenlage (`summary`) and the one-line
- * notice of the lists (`LandCoverageNote`, `complete`; the fold „Wie
- * vollständig die Länder-Entwürfe sind" until 14.11.2026) read these
- * facts, so the two cannot drift apart; never more than was measured
+ * What the list of a Land does not hold, and whose gap it is, in one place
+ * (25.10.2026): the lists' line „Nicht vollständig in der Liste" names the
+ * Länder that stand here (`listCoverageParts`), and the list of one Land
+ * says the sentence itself; never more than was measured
  * (docs/research/laender-luecken.md holds the numbers).
  *
- * The table of the Länder in the lists, a cell of two or three words per
- * step, stood here until it left the lists; its words were the cells of
- * /datenlage until 03.12.2026, when each cell there got one text of its
- * own (`shared/utils/datenlage.ts`), and its row labels went with it.
+ * The sentences stood in the Länder's rows on `/datenlage` until that page
+ * went (23.12.2026), and the lists linked there. A gap is said where it is
+ * met, so they stand in the list since, each opening with the lead word of
+ * whose gap it is (`gaps.ts`).
  *
  * Pure module (auto-imported; vitest imports it relatively).
  */
 import type { LandCode } from '../types'
+import { gapDe } from './gaps'
 
 /**
- * The steps of a Land the old table had, in its order: the keys of
- * /datenlage's steps for the Länder, besides the two it did not have
- * (`statementCount`, `eu`).
+ * The steps of a Land the lists' notices are judged by
+ * (`shared/utils/datenlage.ts`), besides the ones no list needs.
  */
 export const COVERAGE_ROWS = ['verordnungen', 'archive', 'frist', 'way', 'kundmachung', 'tgu', 'texts', 'statements'] as const
 
 export type CoverageRow = (typeof COVERAGE_ROWS)[number]
 
-export interface LandCoverage {
-  /**
-   * What the list holds of this Land, and what it does not, as /datenlage
-   * says it. `complete` where the Land shows everything the list needs: the
-   * Länder without it are the ones the lists' notice names.
-   */
-  summary: string
-  complete: boolean
-}
-
-export const LAND_COVERAGE: Record<LandCode, LandCoverage> = {
-  bgld: {
-    summary: 'zeigt alle Entwürfe seit 2007. Den Beginn einer Begutachtung nennt das Land nicht; ein Entwurf steht beim Ende seiner Frist.',
-    complete: true,
-  },
-  noe: {
-    summary: 'zeigt einen Entwurf nur, solange seine Begutachtung läuft; abgeschlossene fehlen, und was aus ihnen wurde, lässt sich hier nicht verfolgen.',
-    complete: false,
-  },
-  stmk: {
-    summary: 'zeigt die Gesetzesentwürfe, die die Landesregierung seit Juni 2015 dem Landtag zur Begutachtung übermittelt hat; ältere fehlen, Verordnungsentwürfe liest der Monitor nicht.',
-    complete: false,
-  },
-  vbg: {
-    summary: 'steht hier nur mit Gesetzesentwürfen, und nur solange ihre Begutachtung läuft: Der Monitor liest die Seite der laufenden Begutachtungen des Landes. Laufende und kürzlich abgeschlossene Gesetzesvorhaben führt das Land auf einer eigenen Seite, mit Stellungnahmen, Regierungsvorlage, Beschluss und Gesetzblatt; diese Seite liest der Monitor noch nicht.',
-    complete: false,
-  },
-  ktn: {
-    summary: 'datiert abgeschlossene Begutachtungen seit 2022 nicht; ein Entwurf ohne Regierungsvorlage steht deshalb in keinem Zeitraum. Bei manchen Verordnungen ist die Frist vom Monitor gerechnet.',
-    complete: false,
-  },
-  ooe: {
-    // 14.12.2026: closed Verordnungsentwürfe since September 2017 stand in an archive the
-    // monitor does not read (datenlage-pruefung.md, „Nachprüfung 14.12.2026"), so the list of
-    // /entwuerfe does not hold them all.
-    summary: 'zeigt alle Gesetzesentwürfe seit 2020 mit ihrem Weg bis zur Kundmachung. Verordnungsentwürfe nennen keinen Beginn; sie stehen beim Ende ihrer Frist. Die abgeschlossenen führt das Land in einem Archiv seit September 2017, das der Monitor nicht liest.',
-    complete: false,
-  },
-  sbg: {
-    summary: 'zeigt alle Entwürfe seit 2004. Bei abgeschlossenen nennt das Land die Frist nicht mehr, nur den Beginn.',
-    complete: true,
-  },
-  t: {
-    summary: 'führt Gesetzesentwürfe nur einige Wochen auf seiner Liste; ältere fehlen. Verordnungsentwürfe nennen keine Frist.',
-    complete: false,
-  },
-  w: {
-    summary: 'zeigt einen Entwurf höchstens ein Jahr lang; ältere fehlen, und was aus ihnen wurde, lässt sich nicht verfolgen.',
-    complete: false,
-  },
+/**
+ * Per Land what its list lacks. A Land that is not here gives the list
+ * everything it needs: Burgenland shows every draft since 2007 (it names no
+ * start of the Begutachtung, so a draft stands at the end of its Frist),
+ * Salzburg every draft since 2004 (closed ones by their start alone).
+ */
+export const LAND_LIST_GAP_DE: Readonly<Partial<Record<LandCode, string>>> = {
+  noe: gapDe('notPublished', 'abgeschlossene Entwürfe. Niederösterreich zeigt einen Entwurf nur, solange seine Begutachtung läuft.'),
+  stmk: gapDe('outOfScope', 'Gesetzesentwürfe der Steiermark vor Juni 2015 und Verordnungsentwürfe. Der Monitor liest sie noch nicht.'),
+  vbg: gapDe('outOfScope', 'abgeschlossene Gesetzesentwürfe aus Vorarlberg und Verordnungsentwürfe. Der Monitor liest bisher nur die Seite der laufenden Begutachtungen.'),
+  ktn: gapDe('notPublished', 'das Datum der Gesetzesentwürfe, deren Begutachtung in Kärnten seit 2022 zu Ende ging. Ein solcher Entwurf ohne Regierungsvorlage steht in keinem Zeitraum.'),
+  // 14.12.2026: closed Verordnungsentwürfe since September 2017 stand in an archive the
+  // monitor does not read (datenlage-pruefung.md, „Nachprüfung 14.12.2026").
+  ooe: gapDe('outOfScope', 'abgeschlossene Verordnungsentwürfe aus Oberösterreich. Das Land führt sie seit September 2017 in einem Archiv, das der Monitor noch nicht liest.'),
+  t: gapDe('outOfScope', 'ältere Gesetzesentwürfe aus Tirol. Sie stehen einige Wochen auf der Website des Landes, danach nur in der Landtagsevidenz; der Tiroler Landtag lässt Programme sie nicht lesen.'),
+  w: gapDe('notPublished', 'ältere Entwürfe. Wien nimmt einen Entwurf mit dem Beschluss vom Netz, spätestens nach einem Jahr.'),
 }

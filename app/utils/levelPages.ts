@@ -251,7 +251,7 @@ export interface LevelBlockDe {
 }
 
 /** The open lists' filter: the running Begutachtungen, as the lists name them. */
-const OPEN_BEGUTACHTUNG_QUERY = '?status=open&station=begutachtung'
+export const OPEN_BEGUTACHTUNG_QUERY = '?status=open&station=begutachtung'
 
 /** Under the open drafts' words for none open, the Bund's and the Länder's. */
 const OPEN_EMPTY_NEXT_DE = 'Neue Entwürfe erscheinen hier, sobald sie zur Begutachtung aufliegen.'
@@ -1566,7 +1566,7 @@ export function laenderEnactedPreviewOf(r: DashboardLaender): { gp: string; rows
  * Why the Länder have no ranking, said once as their page's closing line.
  * The gap is the source's, so its lead word is too, as on the Länder's
  * lists (`LAENDER_COUNT_GAP_DE`): no Land states how many Stellungnahmen
- * arrive (`/datenlage`, „Anzahl"). A Land publishes a Stellungnahme only
+ * arrive (`shared/utils/datenlage.ts`, `statementCount`). A Land publishes a Stellungnahme only
  * with its sender's consent (`LandStatement`), so a ranking by the files
  * it published would count the consenting, not the participation; the
  * missing ranking follows from the missing count and needs no lead word

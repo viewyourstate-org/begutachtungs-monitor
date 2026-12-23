@@ -14,13 +14,12 @@
  *
  * The other EU Anliegen, the petition to the European Parliament, is not
  * read — the portal offers no interface and refuses programs — so the page
- * says so under the list, in the words of `/datenlage` (`EP_PETITION_DE`),
+ * says so under the list (`EP_PETITION_DE`),
  * with the way to the portal.
  */
-import { EP_PETITION_DE } from '#shared/utils/datenlageAnliegen'
 import { EU_ANLIEGEN_PATH, LEVEL_PAGE_NAME_DE, levelBackDe } from '#shared/utils/levelPaths'
 import { EP_PETITIONEN } from '#shared/utils/quellenAdressen'
-import { EU_ANLIEGEN_PAGE_DE as DE } from '~/utils/euEciList'
+import { EP_PETITION_DE, EU_ANLIEGEN_PAGE_DE as DE } from '~/utils/euEciList'
 
 const TITLE = LEVEL_PAGE_NAME_DE[EU_ANLIEGEN_PATH]
 const BACK = levelBackDe('eu')
@@ -40,8 +39,7 @@ usePageSeo({ title: TITLE, description: DE.lede })
     <EuEciList />
 
     <!-- The petition to the European Parliament: not followed, said with
-         the way to its portal (`EP_PETITION_DE`, one wording with
-         `/datenlage`). -->
+         the way to its portal (`EP_PETITION_DE`). -->
     <GapNote kind="outOfScope" class="mt-8 text-sm text-ink-secondary">
       {{ EP_PETITION_DE.object }} {{ EP_PETITION_DE.linked }}:
       <ExternalLink :href="EP_PETITIONEN.href" class="link-inline">{{ EP_PETITIONEN.label }}</ExternalLink>. {{ EP_PETITION_DE.reason }}

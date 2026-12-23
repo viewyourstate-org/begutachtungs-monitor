@@ -119,7 +119,8 @@ from there, so the script stays the single source.
    nothing the round measures moved: then say which run proved it, and
    that `/genauigkeit` stands. A change that only adds a route to a law
    for items no draft reaches is such a case (22.12.2026: the RIS fallback
-   moved four committee's motions and no draft). Update `/datenlage`,
+   moved four committee's motions and no draft). Update
+   `shared/utils/datenlage.ts` (what the monitor reads of each source),
    `/genauigkeit` and the area file in `docs/decisions/` where a rule
    outlives the fix. Ask before landing on main. After the push, take the
    annex-drift baseline as the `ship` skill describes.

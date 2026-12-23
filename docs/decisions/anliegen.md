@@ -140,8 +140,7 @@ memo `docs/research/wege-ausserhalb-der-stationen.md`.
   their own („The rail is the page's table of contents", below). In the
   last section of the course, the subject
   committee's on a forwarded item: what became of the Anliegen after the
-  Nationalrat („Nicht veröffentlicht": no source links a later law to it,
-  as `/datenlage` says of „Folge"). What a subject committee did where its
+  Nationalrat („Nicht veröffentlicht": no source links a later law to it). What a subject committee did where its
   record carries no entry stays that section's note. A stage no pattern
   recognises is a gap of the course as a whole and closes the state card
   under the rail („Nicht im Monitor", as the EU Citizens' Initiative's
@@ -252,8 +251,7 @@ memo `docs/research/wege-ausserhalb-der-stationen.md`.
   of it would call items open or ended on steps the record does not hold.
   XVIII and XVII hold no Petition or Bürgerinitiative in list 101. The
   Volksbegehren keep their own first period (XXII, `VOLKSBEGEHREN_FIRST_GP`;
-  equal to the list's until 12.12.2026), and `/datenlage` names each
-  row's. A view of XX or XXI under „Alle" says so in the box's head, and
+  equal to the list's until 12.12.2026). A view of XX or XXI under „Alle" says so in the box's head, and
   the Volksbegehren's tab there says it in place of „kein Volksbegehren"
   („Nicht im Monitor: Volksbegehren vor der XXII. Gesetzgebungsperiode; …",
   `anliegenVolksbegehrenBeforeDe`). `/zahlen`'s count of the ways keeps
@@ -293,8 +291,7 @@ memo `docs/research/wege-ausserhalb-der-stationen.md`.
   (`anliegenStatementsAt`). A count above 0 always stands; inside the
   first period an item older than the first record keeps its 0, as does a
   Bundesrat petition without a day of arrival. Volksbegehren are not
-  touched by this rule but by the next. `/datenlage` names both periods in
-  the cells' words.
+  touched by this rule but by the next.
 - **A Volksbegehren's 0 Stellungnahmen before 01.08.2021 is „nicht
   möglich"** (13.12.2026, maintainer; `AnliegenRow.predatesFiling`). § 23b
   Abs. 1 GOG-NR names Volksbegehren beside the Vorlagen, so the Vorlagen'

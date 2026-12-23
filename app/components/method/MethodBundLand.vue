@@ -7,7 +7,7 @@
 
   A `<dl>` in the caller's `prose-flow`, each term the answer itself
   (docs/decisions.md, „A method text is the credit line in full sentences").
-  The counts measured 06.11.2026 are coverage facts and stand on /datenlage.
+  The counts measured 06.11.2026 are coverage facts, not method.
 -->
 <template>
   <dl>

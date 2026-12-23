@@ -218,7 +218,7 @@ export function unionMinistries(
 
 /**
  * What each homepage list holds of the Länder (14.11.2026): the steps of
- * /datenlage (`DATENLAGE_SOURCES`) a Land's row needs to reach that list,
+ * `DATENLAGE_SOURCES` a Land's row needs to reach that list,
  * and the marks under which the Land gives it every such row (a cell's
  * mark, the combination of its two answers, since 04.12.2026; its state
  * until then, mapped one to one: `inferred` is `derived`). Only the
@@ -260,13 +260,12 @@ export function landsIncompleteFor(lands: readonly LandCode[], list: HomeListSco
 
 /**
  * The applying Länder that a list does not hold in full, as one line: each
- * named and linked to its row on /datenlage, opened and in view
- * (`/datenlage?quelle=tirol#tirol`, 03.12.2026: the blocks by source the
- * bare anchor led to are the matrix's opened rows now). Null with only
- * complete Länder. Shown by `LandCoverageNote` on both pages.
+ * named and linked to its own list, which says what is missing
+ * (23.12.2026; until then to its row on `/datenlage`). Null with only
+ * complete Länder. Shown by `LandCoverageNote`.
  *
  * `where`: `list`, the one list of `/entwuerfe`, judged by the Land's
- * general `complete` (`LAND_COVERAGE`) — that list holds every station and
+ * own gap (`LAND_LIST_GAP_DE`) — that list holds every station and
  * every period, so a gap anywhere is a gap in it; or one homepage list,
  * judged per list (`landsIncompleteFor`). Kärnten's live count of undated
  * drafts only on `/entwuerfe`, where they would stand: they have no period,

@@ -5,8 +5,8 @@
  * 420 of its 576 lines.
  *
  * One entry per source, and each says three things in this order: the
- * licence, what is taken, the link. What a source publishes and what it does
- * not is `/datenlage`; how names are handled is `/datenschutz#names`.
+ * licence, what is taken, the link. What the Bund and the Länder publish
+ * and what they do not is `/vision`; how names are handled is `/datenschutz#names`.
  * Neither is repeated here.
  *
  * Per dataset, never across the board. How each reading came about, so the
@@ -48,11 +48,12 @@
  *     Verordnungsentwürfe come from data.gv.at under CC BY 4.0. That the
  *     comparisons read the Länder's documents is said once (15.11.2026).
  *     Since 05.12.2026 the paragraph says what is shown and leaves what is
- *     read from which Land to `/datenlage`: „je Land so weit, wie es sie
+ *     missing of it to the Land's list and the draft's page (until
+ *     23.12.2026 to `/datenlage`): „je Land so weit, wie es sie
  *     veröffentlicht" claimed more than the readers do (then no Landtag
  *     steps for Burgenland, Steiermark and Vorarlberg; no Stellungnahmen for
  *     Niederösterreich and Vorarlberg, which publish them), and a second
- *     account of the readers beside `/datenlage` drifts. It names the
+ *     account of the readers beside theirs drifts. It names the
  *     Ausschussbericht, read as text for Oberösterreich, from 12.12.2026
  *     to 15.12.2026 the text the Landtag passed, read for Tirol until its
  *     Landtag said it does not let programs read its Landtagsevidenz, and
@@ -138,8 +139,8 @@ const CC_BY = 'https://creativecommons.org/licenses/by/4.0/deed.de'
  * named until 05.12.2026. Its address is the one
  * `docs/research/landtagsregister.md` records, and it records the system
  * with no terms of its own. The addresses and their names live in
- * `shared/utils/quellenAdressen.ts` since 05.12.2026, where the rows of
- * `/datenlage` link them too; `also` is the Land's `landtag`.
+ * `shared/utils/quellenAdressen.ts` since 05.12.2026, where the Länder's rows on
+ * `/vision` link them too; `also` is the Land's `landtag`.
  */
 const LICENCE_PLACE = {
   bgld: 'own-entry',
@@ -194,9 +195,9 @@ const TIROL_VERORDNUNGEN = LAND_ADDRESSES.t.verordnungen
     <p class="mt-3 leading-relaxed text-ink-secondary">
       Alle Daten stammen aus amtlichen Quellen, und jede hat eigene
       Bedingungen. Bei jedem Text auf einer Entwurfsseite steht, woher er
-      stammt; Gliederung und Markierung sind vom Monitor. Was eine Quelle
-      veröffentlicht und was nicht, steht in der
-      <NuxtLink to="/datenlage" class="link-inline">Datenlage</NuxtLink>.
+      stammt; Gliederung und Markierung sind vom Monitor. Was der Bund und die
+      Länder zu einem Gesetzesentwurf veröffentlichen und was nicht, steht unter
+      <NuxtLink to="/vision#uebersicht" class="link-inline">Vision für die Gesetzgebung</NuxtLink>.
     </p>
 
     <ProseSection id="bund" heading="Bund" first>
@@ -314,9 +315,8 @@ const TIROL_VERORDNUNGEN = LAND_ADDRESSES.t.verordnungen
         Textgegenüberstellung, Vorlage, Ausschussbericht und dem Text, den
         der Landtag beschlossen hat, zeigt er Stellen im Wortlaut, jeweils
         mit Link auf das Dokument. Stellungnahmen
-        verlinkt er beim Land. Was er von welchem Land liest und was nicht,
-        steht in der
-        <NuxtLink to="/datenlage" class="link-inline">Datenlage</NuxtLink>.
+        verlinkt er beim Land. Was davon bei einem Land fehlt, steht in
+        seiner Liste und auf der Seite des Entwurfs.
       </p>
       <dl>
         <div id="wien">
@@ -473,8 +473,8 @@ const TIROL_VERORDNUNGEN = LAND_ADDRESSES.t.verordnungen
            grant cannot be withdrawn for what was published under it. -->
       <p id="eigene-texte">
         Die eigenen Texte des Monitors – Erklärungen, Methodentexte, die
-        Beschreibung der Wege, der Datenlage und der Rechtslage zu
-        Begutachtung und Volksrechten – stehen unter
+        Beschreibung der Wege und der Rechtslage zu Begutachtung und
+        Volksrechten, die Vision für die Gesetzgebung – stehen unter
         <ExternalLink :href="CC_BY" class="link-inline">CC BY 4.0</ExternalLink>.
         Als Quellenangabe genügt „Begutachtungs-Monitor“ mit einem Link auf
         die Seite. Das gilt nicht für das Material der amtlichen Quellen, für

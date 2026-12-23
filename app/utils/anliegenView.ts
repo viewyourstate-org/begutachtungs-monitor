@@ -1232,8 +1232,7 @@ const COUNT_UNRECORDED_ROW_DE: Readonly<Record<AnliegenCountKey, { title: string
  *
  * The lead words (`docs/decisions/ui.md`, „A gap sentence opens with one of
  * four lead words"): what Parliament's record does not carry and no other
- * source links is „Nicht veröffentlicht", as `/datenlage` says of the step
- * „Folge" (`datenlageAnliegen.ts`); what the monitor leaves out by its own
+ * source links is „Nicht veröffentlicht"; what the monitor leaves out by its own
  * rule, or does not follow, is „Nicht im Monitor". Why a committee took
  * note or reported as it did is „Nicht im Monitor" too (maintainer,
  * 06.12.2026): its report or Sammelbericht is published and may give a

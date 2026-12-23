@@ -1,8 +1,8 @@
 <script setup lang="ts">
 /**
  * One line of quiet links set apart by a gap: the ways on at the foot of a
- * box that serves another part of the page, an opened row of a Datenlage
- * sheet or of a table on /rechtslage (11.12.2026). Named once: the markup
+ * box that serves another part of the page, an opened row of a
+ * table on /vision or /rechtslage (11.12.2026). Named once: the markup
  * stood three times by hand, and the copies had begun to differ (only some
  * kept their list semantics under `list-none`).
  *

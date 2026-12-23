@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest'
 import { GP_STARTS, intToRoman, romanToInt } from '../shared/utils/gp'
 import { LAND_CODES } from '../shared/utils/laender'
+import { oneLandGapDe } from '../shared/utils/draftList/coverage'
 import { GAP_LEAD_DE } from '../shared/utils/gaps'
-import { datenlageSourceHref } from '../shared/utils/datenlageAddress'
 import { type LandPeriodCalendars, periodViewFor } from '../shared/utils/periodCalendar'
 import {
   type ArtView,
@@ -1223,7 +1223,7 @@ describe('the list\'s Land notes (14.11.2026)', () => {
     expect(ohneUnreadNoteDe({ sbg: 1 })).toBe('Gerade nicht abrufbar: ob 1 Landesgesetz des Landes Salzburg ohne Begutachtung entstand. Es steht deshalb hier nicht.')
     expect(ohneUnreadNoteDe({ sbg: 3 })).toBe('Gerade nicht abrufbar: ob 3 Landesgesetze des Landes Salzburg ohne Begutachtung entstanden. Sie stehen deshalb hier nicht.')
   })
-  it('says the incomplete Länder in one line, linked to their blocks — and nothing with only complete ones', () => {
+  it('says the incomplete Länder in one line, linked to their own lists — and nothing with only complete ones', () => {
     expect(landCoverageNote(['bgld', 'sbg'])).toBeNull()
     // Oberösterreich's closed Verordnungsentwürfe since 2017 stand in an archive the monitor
     // does not read (14.12.2026): the list of /entwuerfe does not hold them all.
@@ -1231,8 +1231,17 @@ describe('the list\'s Land notes (14.11.2026)', () => {
     expect(landCoverageNote([])).toBeNull()
     const parts = landCoverageNote(['sbg', 't', 'ktn', 'noe'], 27)!
     expect(parts.map((p) => p.text).join('')).toBe('Nicht vollständig in der Liste: Tirol, Kärnten (27 Entwürfe ohne Datum stehen in keinem Zeitraum) und Niederösterreich.')
-    expect(parts.filter((p) => p.href).map((p) => p.href)).toEqual((['t', 'ktn', 'noe'] as const).map(datenlageSourceHref))
+    expect(parts.filter((p) => p.href).map((p) => p.href)).toEqual(['/laender/tirol', '/laender/kaernten', '/laender/niederoesterreich'])
     expect(landCoverageNote(['ktn'])!.map((p) => p.text).join('')).toBe('Nicht vollständig in der Liste: Kärnten.')
+  })
+  it('says what the list of one Land lacks instead of naming the Land (23.12.2026)', () => {
+    expect(oneLandGapDe(['t'])).toMatch(/^Nicht im Monitor: ältere Gesetzesentwürfe aus Tirol\./)
+    expect(oneLandGapDe(['ktn'], 27)).toMatch(/ steht in keinem Zeitraum\. Derzeit sind es 27\.$/)
+    expect(oneLandGapDe(['ktn'])).toMatch(/ steht in keinem Zeitraum\.$/)
+    // Nothing missing, or more than one Land: the line that names the Länder says it.
+    expect(oneLandGapDe(['sbg'])).toBeNull()
+    expect(oneLandGapDe(['t', 'ktn'])).toBeNull()
+    expect(oneLandGapDe([])).toBeNull()
   })
   it('judges each homepage list by what it shows (14.11.2026)', () => {
     // Running Begutachtungen: only the Verordnungsentwürfe can be missing —

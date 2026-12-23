@@ -1,0 +1,142 @@
+---
+paths:
+  - "app/pages/vision.vue"
+  - "app/components/vision/**"
+  - "app/utils/vision*.ts"
+  - "shared/utils/visionAddress.ts"
+  - "shared/utils/{datenlage,datenlageCell,laenderCoverage}.ts"
+  - "shared/utils/draftList/coverage.ts"
+  - "scripts/corpus/datenlage.ts"
+  - "docs/research/vision-bestandsaufnahme.md"
+---
+
+# The vision, and what the monitor reads
+
+`/vision` says what it would take to follow every law, what the Bund and the
+nine Länder publish today, and who could change what. What the monitor itself
+reads of the sources is kept inside the repository and shown nowhere as a
+table. What an entry holds, and the other areas: `docs/decisions.md`.
+
+## The page
+
+- **`/vision` took the place of `/datenlage`** (maintainer, 23.12.2026). The
+  old page answered two questions in one mark: what a source publishes and
+  what the monitor reads of it. The second is work of ours not done yet, and
+  the aim is that it is never open: what is published is read. A reader has
+  no use for our list of open work, so it left the site (below, „What the
+  monitor does not read is ours to close"). The first question stays, asked
+  of what a reader wants to know, seven questions at every station, and in
+  one frame with what the goal is. The sheets of the EU and of the Anliegen
+  went without a successor: the page is about how the Bund and the Länder
+  make laws, and both may come later. `/datenlage` answers with a 301 for
+  good; `?quelle=tirol#tirol` opens the same Land in the new overview, so an
+  address already sent keeps its meaning (`visionAddress.ts`).
+- **It is found from the homepage** (`lists.md`, „The homepage is search
+  first") and stands in the list of `/daten` where „Datenlage der Quellen"
+  stood. It is called „Vision", not „Fahrplan" or „Zielbild": it names no
+  steps and no date, because nobody agreed on any, and the page says so in
+  its first lines. The framing exception it needs, and its edge:
+  `framing.md`, „One page states a goal".
+- **The Bund and the nine Länder first, the example last.** What holds for
+  all ten stands in `visionTexte.ts` and `visionBestand.ts`; what belongs to
+  one Land in `visionBeispiel.ts` and `visionAenderungen.ts`. A second Land
+  gets a pair of modules of that shape and the page a choice between them.
+  Not built for one: a chooser with a single entry promises what is not
+  there. Salzburg is the example because its whole way could be read, not
+  because it lacks most; the page says what it does well.
+- **No ranking, no sum** (`framing.md`). The overview's rows keep the order
+  of `LAND_CODES`, the Bund first; „Was am häufigsten fehlt" counts per gap
+  how many of the ten have it, never per Land how many gaps. Offered and not
+  built, 23.12.2026: a teaser on the homepage of how far each Land is. It
+  would be the ranking. What may stand there is which of the ten has
+  committed to the goal, once one has: by its government or its parliament,
+  in public, with a date and a link. Until then nothing is said about it,
+  since „noch niemand" would read as a reproach.
+- **An answer is published, a proven gap, or closed to programs, and each has
+  its evidence** (`docs/research/vision-bestandsaufnahme.md`, one row per
+  answer; `tests/vision.test.ts` holds the page against it). One proven gap
+  makes a station „teilweise"; an answer without a counterexample counts as
+  given, and where it was read on one or two cases its words say so. A
+  register that excludes programs is „gesperrt", never „fehlt": nobody could
+  look. Laws only: the Verordnungsentwürfe have no such inventory, and the
+  line under the table says so.
+- **The licence is a column of its own and never decides a station.** It is
+  missing or unclear nearly everywhere before the Gesetzblatt; counted in, it
+  would grey every station and hide the rest. The words say what stands
+  where, never what is allowed: a legal reading belongs to `/quellen`.
+- **„Wer was ändern kann" names only the goal, and by institution**
+  (maintainer, 23.12.2026). A change stands there only if it still holds
+  once everything is done; an interim step (an entry on data.gv.at until
+  the RIS holds the draft) is left out. Every gap of the example has a
+  change that closes it and every change a gap (`visionOffen`, held by the
+  test), so the page cannot show a goal without saying who could reach it.
+  A reference goes back to the station before, never ahead: nobody knows the
+  next one's address yet.
+- **Its words:** „Station", never „Schritt"; „Datenstruktur", never „Form"
+  or „Schema"; no comparison from another trade; nothing „nicht geprüft",
+  since what was not checked is not on the page; no Land named as the bad
+  example. The page is Austria's; the ten and their addresses come from the
+  registries (`LAND_CODES`, `quellenAdressen.ts`).
+- **Heute and Ziel are one table and a switch** (`VisionBeispiel`): client
+  state and no address, because it changes the picture and not what the page
+  holds. An opened row says both at once, so nothing is missing without
+  JavaScript.
+- **Where a station answers every question in the same words they stand
+  once**, under „Alle Fragen" (`VisionStelleDetail`): Tirol's closed register
+  said one sentence up to six times per station.
+
+## What the monitor does not read is ours to close
+
+- **What the monitor reads of each source is an internal record**
+  (maintainer, 23.12.2026; `shared/utils/datenlage.ts`, checked cell by cell
+  last on 14.12.2026). It was `/datenlage`'s content until then. It keeps
+  three uses: the level pages' notice which Länder are not counted in full
+  (`landsIncompleteFor`), the list of what is not read yet
+  (`pnpm corpus:datenlage -- --todo`), and the count of our own lists held
+  against the states (`measuring.md`). It covers the drafts of Bund and
+  Länder; the tables of the EU and the Anliegen went with the page.
+- **What a reader needs of it stands where the gap is met.** The list of one
+  Land says itself what it lacks and whose gap it is (`LAND_LIST_GAP_DE`,
+  `oneLandGapDe`), with its lead word; a list of several Länder names the
+  ones it does not hold in full, each linked to its own list
+  (`listCoverageParts`). Until 23.12.2026 both linked the Land's row on
+  `/datenlage`, a page away from the gap. A draft's page keeps its own gap
+  sentences. Burgenland and Salzburg have no sentence: their lists lack
+  nothing a list needs.
+- **A cell answers for the source and for the monitor apart**
+  (`DatenlageCell`). Work not done yet is the monitor's; a tie the source
+  does not publish is the source's; what the monitor leaves out by its own
+  rule (a private person's name, a statement's text) reads whole, with the
+  rule in its words; a limit of our parser on a complete document stays ours,
+  or the record would blame the Land for it.
+- **What makes the fill „veröffentlicht" or „teilweise"** (maintainer,
+  14.12.2026). A cell answers its step's question, never what the monitor
+  would like: another form than the wished one goes into the words, not the
+  fill. It is asked of every draft the step concerns, Gesetze and
+  Verordnungen, running and closed. „Veröffentlicht" is a source with no
+  known gap, resting on a count or a sample whose size stands in the comment;
+  one proven gap makes it „teilweise", with the draft that lacks it in the
+  comment; „nicht veröffentlicht" names the pages that were read. Without
+  either the cell is „nicht erhoben". Rejected: a threshold (80 or 90 per
+  cent would be a yardstick of our own, and a cliff between two Länder a few
+  drafts apart).
+- **What a program may not read is „für Programme gesperrt"** (maintainer,
+  04.12.2026): a `robots.txt` that excludes programs, a 403, a CAPTCHA, or a
+  `robots.txt` that fails (RFC 9309 reads an unreachable one as excluding
+  everything). Never „nicht erhoben" and never „nicht veröffentlicht": it is
+  published for people. A source the monitor already reads keeps its cells
+  while it asks (`foundations.md`); with a no they turn too.
+
+## Rejected and replaced
+
+- **A page that shows what the monitor reads** (`/datenlage`, 14.11.2026 to
+  23.12.2026): three sheets, for the drafts of Bund and Länder, the EU's
+  lawmaking and the Anliegen, with a mark whose fill was the source and whose
+  frame was the monitor. 1,333 views from 31.10. to 23.12.2026, the homepage
+  5,286. Its texts, marks and the two sheets that went are in the history
+  (`git show d2944c84:shared/utils/datenlageEu.ts`, `datenlageAnliegen.ts`).
+- **The need of the monitor in place of a goal** (04.12.2026 to 23.12.2026):
+  each step ended in „Was der Monitor dafür bräuchte", because „Ziel für die
+  Länder" read as the monitor giving orders. The goal is stated now, on one
+  page, as the monitor's own, for the Bund as for the Länder and with who
+  decides (`framing.md`).

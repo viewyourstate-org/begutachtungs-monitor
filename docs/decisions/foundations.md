@@ -218,7 +218,7 @@ holds, and the other areas: `docs/decisions.md`.
   at the Land's own pace, through its session. Until the publisher says yes,
   such a source the monitor does not read yet counts as „für Programme
   gesperrt" (maintainer, 04.12.2026; the petition sources of Kärnten,
-  Salzburg and Tirol on `/datenlage`). Two readers already running stand
+  Salzburg and Tirol). Two readers already running stand
   on such a host, found on 04.12.2026 (`docs/research/datenlage-pruefung.md`,
   „Nebenbefunde"), and keep reading while the Land is asked (maintainer,
   04.12.2026). Kärnten's (`kaernten.ts`, `sources.ts`): the `robots.txt` of

@@ -2,8 +2,8 @@
  * Where the monitor's sources stand on the web (05.12.2026): the official
  * pages a reader can open to see a source for themselves, each under the
  * name the site gives it. ONE home for each address: `/quellen` reads the
- * Länder's and the EU's from here, and an opened row of `/datenlage` links
- * its source with them (`DatenlageSheetRow.sources`).
+ * Länder's and the EU's from here, and an opened row of `/vision` links
+ * its publisher with them (`VisionStelleDetail`).
  *
  * Only pages of a source: no licence deed and no terms of use (those are
  * `/quellen`'s matter and stay there).
@@ -30,8 +30,8 @@
  * Landtag's, and `verordnungen` where Tirol's Verordnungsentwürfe come from.
  * A `landtag` on a host in `LINK_ONLY_HOSTS` (`shared/utils/safeExternalUrl.ts`)
  * is linked and not read, because the Landtag does not let programs read it
- * (Tirol, 15.12.2026). `/datenlage` still links it, where its cells say what
- * stands there; `/quellen` names it as no source.
+ * (Tirol, 15.12.2026). `/vision` links it all the same, where its answers say
+ * what stands there; `/quellen` names it as no source.
  *
  * Pure module (auto-imported; vitest imports it relatively).
  */
@@ -61,7 +61,7 @@ export const BUND_ADDRESSES = {
   parlament: { label: 'parlament.gv.at', href: 'https://www.parlament.gv.at/recherchieren/gegenstaende/ministerialentwuerfe/' },
 } as const satisfies Record<string, SourceAddress>
 
-/** The Bund's addresses in a row's order: the order of the Bund's summary in `shared/utils/datenlage.ts`. */
+/** The Bund's addresses in a row's order, the RIS first. */
 export const BUND_ADDRESS_LIST: readonly SourceAddress[] = [BUND_ADDRESSES.ris, BUND_ADDRESSES.parlament]
 
 /**

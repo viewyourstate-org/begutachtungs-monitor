@@ -7,7 +7,7 @@
  * (`scripts/harness/genauigkeit.ts`); this page only lays them out.
  *
  * ONE JOB (docs/decisions.md, „Each of the prose pages has one job"):
- * `/datenlage` says what a source publishes, this page what the monitor
+ * `/vision` says what the sources publish, this page what the monitor
  * makes of it. The short „Methode" at each comparison stays where it is —
  * it is about that document — and links here for the measurement, by the
  * kinds' anchors.
@@ -232,8 +232,9 @@ const fault = { before: '… ab dem Jahr ', wrong: '2092', after: ' jährlich �
         „Fehler melden“, und jeder Hinweis hilft. Wie sich der Monitor
         sonst erreichen lässt, steht unter
         <NuxtLink to="/ueber#contact" class="link-inline">Kontakt</NuxtLink>.
-        Was die Quellen selbst veröffentlichen, steht unter
-        <NuxtLink to="/datenlage" class="link-inline">Datenlage</NuxtLink>.
+        Was der Bund und die Länder zu einem Gesetzesentwurf
+        veröffentlichen, steht unter
+        <NuxtLink to="/vision#uebersicht" class="link-inline">Vision für die Gesetzgebung</NuxtLink>.
       </p>
     </ProseSection>
   </div>

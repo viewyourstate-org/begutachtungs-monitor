@@ -13,7 +13,7 @@
  * EVERY SENTENCE IS READ AT ITS SOURCE, on 29.11.2026, in the RIS, for the
  * circulars the RIS does not hold at the Bundeskanzleramt, and for the
  * practice of the Bund in Parliament's Fachinfo; quotes stand in the text's
- * own words. Descriptive, as the Datenlage is: the Länder in the alphabet's
+ * own words. Descriptive: the Länder in the alphabet's
  * order, no grade. What a text does not say („nicht geregelt") means the
  * provision named under „Grundlage" is silent, not that no other text
  * exists: where a rule outside the constitution was searched and not found,
@@ -317,7 +317,7 @@ export interface RechtslageTableRow<C extends string, D = undefined> {
 
 /**
  * The query parameter that holds the page's one open row (`?zeile=tirol`),
- * as `/datenlage` holds its open source (`?quelle=`): the server renders the
+ * as `/vision` holds its open publisher (`?quelle=`): the server renders the
  * row open, so it works without JavaScript, find-in-page reaches it, and the
  * address can be sent (maintainer, 04.12.2026, in the branch's review; a
  * client state with any number of open rows until then).
@@ -341,8 +341,7 @@ export interface RechtslageTableColumn<C extends string> {
 /**
  * The marks of the comparison tables (maintainer, 04.12.2026, after mocks
  * of words, marks beside words and marks alone): a scale of how much a text
- * says, in the logic of `/datenlage`'s fills, as circles so they are not
- * read as its rectangles. `full` (ink): the text requires it, or grants it
+ * says, as circles so they are not read as the squares of `/vision`. `full` (ink): the text requires it, or grants it
  * to everyone. `part` (grey, no outline): only on a decision, or only for
  * some. `practice` (an outline, empty): no text requires it, it is done all
  * the same. `open` (dotted): the text says nothing, which is not „none":
@@ -359,8 +358,7 @@ export interface RechtslageCellMark {
 /**
  * A line of a table's legend (maintainer, 04.12.2026): a lead that names
  * what the line's columns ask, then each mark with
- * one word, as a `/datenlage` sheet's legend has its fill and its frame
- * under their leads. `text` is the entry's meaning in full, which the
+ * one word. `text` is the entry's meaning in full, which the
  * legend's fold („Was die Angaben heißen") holds under the same lead.
  */
 export interface RechtslageLegendLine {
@@ -370,7 +368,6 @@ export interface RechtslageLegendLine {
 
 /** What every comparison table of the page says in its legend. */
 export const RECHTSLAGE_TABLE_DE = {
-  // The fold's name on `/datenlage` too (`DATENLAGE_MATRIX_DE.meanings`): one name for one thing.
   meanings: 'Was die Angaben heißen',
   /** The lead of the line whose mark may stand in any column. */
   everyColumn: 'Jede Spalte',

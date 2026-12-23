@@ -6,7 +6,7 @@
   A `<dl>` in the caller's `prose-flow`, each term the answer itself
   (docs/decisions.md, „A method text is the credit line in full sentences").
   Which Länder print a form the monitor reads is a coverage fact, not
-  method: it stands on /datenlage.
+  method (`shared/utils/datenlage.ts`).
 -->
 <template>
   <dl>
@@ -56,8 +56,9 @@
     <div>
       <dt>Jedes Land setzt sie anders</dt>
       <dd>
-        Welche Form der Monitor bei welchem Land lesen kann, steht unter
-        <NuxtLink :to="datenlageStepHref('tgu')" class="link-inline">Datenlage</NuxtLink>.
+        Manche Länder drucken den alten und den neuen Text nebeneinander,
+        andere einen Text, in dem die Änderungen markiert sind. Eine Form,
+        die der Monitor nicht liest, verlinkt er beim Entwurf.
       </dd>
     </div>
     <!-- How often it holds, and what its check does not catch: measured,
@@ -76,7 +77,6 @@
 
 <script setup lang="ts">
 import type { LandCode } from '#shared/types'
-import { datenlageStepHref } from '#shared/utils/datenlageAddress'
 
 defineProps<{ land: LandCode }>()
 </script>

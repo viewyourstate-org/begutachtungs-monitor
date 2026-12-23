@@ -201,8 +201,9 @@ const salzburgListed = computed(() => props.laender.includes('sbg'))
     <div>
       <dt>Was jede Quelle veröffentlicht</dt>
       <dd>
-        Das und wie weit der Monitor ihr folgt, steht in der
-        <NuxtLink to="/datenlage" class="link-inline">Datenlage</NuxtLink>.
+        Was der Bund und jedes Land zu einem Gesetzesentwurf
+        veröffentlichen, zeigt die Übersicht unter
+        <NuxtLink to="/vision#uebersicht" class="link-inline">Vision für die Gesetzgebung</NuxtLink>.
       </dd>
     </div>
   </dl>

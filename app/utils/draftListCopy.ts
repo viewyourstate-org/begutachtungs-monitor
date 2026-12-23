@@ -17,8 +17,6 @@
 import type { LandCode } from '#shared/types'
 import { gapDe } from '#shared/utils/gaps'
 import { LAND_NAME } from '#shared/utils/laender'
-import { DATENLAGE_PATH } from '#shared/utils/datenlageAddress'
-import { DATENLAGE_ANLIEGEN_DE } from '#shared/utils/datenlageAnliegen'
 import { LAND_ANTRAEGE_NOT_FOLLOWED_DE } from '#shared/utils/landAntraege'
 
 /** What an Entwurf is: the first sentence of every lede. */
@@ -63,8 +61,8 @@ export function landListDescriptionDe(land: LandCode): string {
 
 /**
  * Why a list of the Länder has no column „Stellungnahmen" (10.12.2026),
- * said once under it: no Land states how many arrive (`/datenlage`, „Anzahl":
- * none of the nine). Until then every row said „nicht gezählt" in a column
+ * said once under it: no Land states how many arrive (`shared/utils/datenlage.ts`,
+ * `statementCount`: none of the nine). Until then every row said „nicht gezählt" in a column
  * of its own (`listSortKeys`). The Stellungnahmen a Land does publish
  * stand on the draft's page.
  */
@@ -74,14 +72,10 @@ export const LAENDER_COUNT_GAP_DE = gapDe('notPublished', 'wie viele Stellungnah
  * The Anliegen in the Länder, under `/laender/alle` and each Land's list: the
  * monitor follows none of them (the Bund's and the EU's have lists of their
  * own), so the gap is said where a reader of the Länder would look for
- * them, with the way to what each Land publishes (`/datenlage`'s table
- * „Anliegen"). Cut around the link, as `GapNote`'s slot takes it.
+ * them. Until 23.12.2026 it led on to the table „Anliegen" of `/datenlage`,
+ * which went with that page.
  */
-export const LAENDER_ANLIEGEN_GAP_DE = {
-  before: 'die Petitionen an die Landtage und andere Anliegen in den Ländern. Was jedes Land dazu veröffentlicht, zeigt die',
-  link: { label: 'Datenlage', href: `${DATENLAGE_PATH}#${DATENLAGE_ANLIEGEN_DE.id}` },
-  after: '.',
-} as const
+export const LAENDER_ANLIEGEN_GAP_DE = gapDe('outOfScope', 'die Petitionen an die Landtage und andere Anliegen in den Ländern.')
 
 /** The list's sentences that differ by level (`DraftListView`). */
 export const DRAFT_LIST_DE = {

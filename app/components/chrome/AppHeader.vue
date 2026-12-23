@@ -25,7 +25,7 @@ const route = useRoute()
  * „Wege" is current on the routes page.
  *
  * „Daten" since 29.11.2026 (maintainer): the pages that explain the data
- * (`/zahlen`, `/genauigkeit`, `/datenlage`, `/rechtslage`, `/quellen`,
+ * (`/zahlen`, `/genauigkeit`, `/vision`, `/rechtslage`, `/quellen`,
  * `/zugriffe`) share one label, current on its page and on each page it
  * leads to (`also`). „Über" stands in the footer, beside Impressum and
  * Datenschutz, as on most sites.

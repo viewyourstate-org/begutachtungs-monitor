@@ -1,12 +1,12 @@
 import type { LandCode } from './laender'
 
 /**
- * The count behind two tables of `/datenlage` (03.12.2026): what the
- * monitor's own lists of the Länder say, counted on one day. Written by
+ * The count of the monitor's own lists of the Länder (03.12.2026): what
+ * they say, counted on one day. Written by
  * `scripts/corpus/datenlage.ts` into `shared/data/datenlage.json` from saved
- * answers of `/api/laender`, never typed by hand; `shared/utils/datenlage.ts`
- * puts it into words, and `tests/datenlageRecord.test.ts` holds the states
- * kept by hand in that module against it.
+ * answers of `/api/laender`, never typed by hand;
+ * `tests/datenlageRecord.test.ts` holds the states kept by hand in
+ * `shared/utils/datenlage.ts` against it.
  *
  * Counts only: no title, no name. A count is `n` of the `rows` of its group,
  * which stands beside it.

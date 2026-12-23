@@ -97,6 +97,11 @@ export const KLASSEN = [
   // 15.11.2026. Back on `/wege` on 10.12.2026 (301 there), counted under
   // `wege` since; the class stays for the days counted before.
   'eu-wege',
+  // The vision for lawmaking, `/vision` (23.12.2026), in the place of
+  // `/datenlage` (301 there).
+  'vision',
+  // „Datenlage der Quellen“, `/datenlage`, until 23.12.2026; the class stays
+  // for the days counted before.
   'datenlage',
   // How the monitor's comparisons are checked and how often they hold,
   // `/genauigkeit` (19.11.2026). Before, its figures stood on /datenlage.
@@ -163,7 +168,7 @@ const FIXED: Record<string, Klasse> = {
   [EU_COUNTRY_PATH]: 'eu-recht',
   [EU_ANLIEGEN_PATH]: 'eu-anliegen',
   [WEGE_PATH]: 'wege',
-  '/datenlage': 'datenlage',
+  '/vision': 'vision',
   '/genauigkeit': 'genauigkeit',
   '/zahlen': 'zahlen',
   '/rechtslage': 'rechtslage',

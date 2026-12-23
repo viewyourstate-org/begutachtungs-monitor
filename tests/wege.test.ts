@@ -657,7 +657,7 @@ describe('one page, the levels in the header\'s order (10.12.2026)', () => {
         const weg = url.searchParams.get('weg')
         if (weg !== null) expect(wegSelected(page, weg), href).toBe(weg)
       } else {
-        expect([BUND_DRAFTS_PATH, LAENDER_DRAFTS_PATH, BUND_ANLIEGEN_PATH, '/datenlage', '/rechtslage', EU_VORHABEN_PATH, EU_COUNTRY_PATH, EU_ANLIEGEN_PATH], href).toContain(url.pathname)
+        expect([BUND_DRAFTS_PATH, LAENDER_DRAFTS_PATH, BUND_ANLIEGEN_PATH, '/rechtslage', EU_VORHABEN_PATH, EU_COUNTRY_PATH, EU_ANLIEGEN_PATH], href).toContain(url.pathname)
       }
       if (url.hash) expect(anchors[url.pathname]?.has(url.hash.slice(1)), href).toBe(true)
     }

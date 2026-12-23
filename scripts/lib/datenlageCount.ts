@@ -1,5 +1,5 @@
 /**
- * The count behind `/datenlage`'s two tables (03.12.2026): the rows of the
+ * The count of the monitor's own lists of the Länder (03.12.2026): the rows of the
  * monitor's own lists of the Länder, de-duplicated and counted per Land,
  * kind and state of the Frist. Pure: the script (`scripts/corpus/datenlage.ts`)
  * reads the answers and writes the record, `tests/datenlageRecord.test.ts`

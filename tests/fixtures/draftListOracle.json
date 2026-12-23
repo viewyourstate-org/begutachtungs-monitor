@@ -5544,7 +5544,7 @@
       {
        "text": "Kärnten",
        "link": {
-        "href": "/datenlage?quelle=kaernten#kaernten",
+        "href": "/laender/kaernten",
         "regular": true
        }
       },
@@ -5554,7 +5554,7 @@
       {
        "text": "Niederösterreich",
        "link": {
-        "href": "/datenlage?quelle=niederoesterreich#niederoesterreich",
+        "href": "/laender/niederoesterreich",
         "regular": true
        }
       },
@@ -5564,7 +5564,7 @@
       {
        "text": "Oberösterreich",
        "link": {
-        "href": "/datenlage?quelle=oberoesterreich#oberoesterreich",
+        "href": "/laender/oberoesterreich",
         "regular": true
        }
       },
@@ -5574,7 +5574,7 @@
       {
        "text": "Steiermark",
        "link": {
-        "href": "/datenlage?quelle=steiermark#steiermark",
+        "href": "/laender/steiermark",
         "regular": true
        }
       },
@@ -5584,7 +5584,7 @@
       {
        "text": "Tirol",
        "link": {
-        "href": "/datenlage?quelle=tirol#tirol",
+        "href": "/laender/tirol",
         "regular": true
        }
       },
@@ -5594,7 +5594,7 @@
       {
        "text": "Vorarlberg",
        "link": {
-        "href": "/datenlage?quelle=vorarlberg#vorarlberg",
+        "href": "/laender/vorarlberg",
         "regular": true
        }
       },
@@ -5604,7 +5604,7 @@
       {
        "text": "Wien",
        "link": {
-        "href": "/datenlage?quelle=wien#wien",
+        "href": "/laender/wien",
         "regular": true
        }
       },
@@ -5684,7 +5684,7 @@
       {
        "text": "Kärnten",
        "link": {
-        "href": "/datenlage?quelle=kaernten#kaernten",
+        "href": "/laender/kaernten",
         "regular": true
        }
       },
@@ -5694,7 +5694,7 @@
       {
        "text": "Niederösterreich",
        "link": {
-        "href": "/datenlage?quelle=niederoesterreich#niederoesterreich",
+        "href": "/laender/niederoesterreich",
         "regular": true
        }
       },
@@ -5704,7 +5704,7 @@
       {
        "text": "Oberösterreich",
        "link": {
-        "href": "/datenlage?quelle=oberoesterreich#oberoesterreich",
+        "href": "/laender/oberoesterreich",
         "regular": true
        }
       },
@@ -5714,7 +5714,7 @@
       {
        "text": "Steiermark",
        "link": {
-        "href": "/datenlage?quelle=steiermark#steiermark",
+        "href": "/laender/steiermark",
         "regular": true
        }
       },
@@ -5724,7 +5724,7 @@
       {
        "text": "Tirol",
        "link": {
-        "href": "/datenlage?quelle=tirol#tirol",
+        "href": "/laender/tirol",
         "regular": true
        }
       },
@@ -5734,7 +5734,7 @@
       {
        "text": "Vorarlberg",
        "link": {
-        "href": "/datenlage?quelle=vorarlberg#vorarlberg",
+        "href": "/laender/vorarlberg",
         "regular": true
        }
       },
@@ -5744,7 +5744,7 @@
       {
        "text": "Wien",
        "link": {
-        "href": "/datenlage?quelle=wien#wien",
+        "href": "/laender/wien",
         "regular": true
        }
       },
@@ -5847,7 +5847,7 @@
       {
        "text": "Kärnten",
        "link": {
-        "href": "/datenlage?quelle=kaernten#kaernten",
+        "href": "/laender/kaernten",
         "regular": true
        }
       },
@@ -5857,7 +5857,7 @@
       {
        "text": "Niederösterreich",
        "link": {
-        "href": "/datenlage?quelle=niederoesterreich#niederoesterreich",
+        "href": "/laender/niederoesterreich",
         "regular": true
        }
       },
@@ -5867,7 +5867,7 @@
       {
        "text": "Oberösterreich",
        "link": {
-        "href": "/datenlage?quelle=oberoesterreich#oberoesterreich",
+        "href": "/laender/oberoesterreich",
         "regular": true
        }
       },
@@ -5877,7 +5877,7 @@
       {
        "text": "Steiermark",
        "link": {
-        "href": "/datenlage?quelle=steiermark#steiermark",
+        "href": "/laender/steiermark",
         "regular": true
        }
       },
@@ -5887,7 +5887,7 @@
       {
        "text": "Tirol",
        "link": {
-        "href": "/datenlage?quelle=tirol#tirol",
+        "href": "/laender/tirol",
         "regular": true
        }
       },
@@ -5897,7 +5897,7 @@
       {
        "text": "Vorarlberg",
        "link": {
-        "href": "/datenlage?quelle=vorarlberg#vorarlberg",
+        "href": "/laender/vorarlberg",
         "regular": true
        }
       },
@@ -5907,7 +5907,7 @@
       {
        "text": "Wien",
        "link": {
-        "href": "/datenlage?quelle=wien#wien",
+        "href": "/laender/wien",
         "regular": true
        }
       },
@@ -5999,7 +5999,7 @@
       {
        "text": "Kärnten",
        "link": {
-        "href": "/datenlage?quelle=kaernten#kaernten",
+        "href": "/laender/kaernten",
         "regular": true
        }
       },
@@ -6009,7 +6009,7 @@
       {
        "text": "Niederösterreich",
        "link": {
-        "href": "/datenlage?quelle=niederoesterreich#niederoesterreich",
+        "href": "/laender/niederoesterreich",
         "regular": true
        }
       },
@@ -6019,7 +6019,7 @@
       {
        "text": "Oberösterreich",
        "link": {
-        "href": "/datenlage?quelle=oberoesterreich#oberoesterreich",
+        "href": "/laender/oberoesterreich",
         "regular": true
        }
       },
@@ -6029,7 +6029,7 @@
       {
        "text": "Steiermark",
        "link": {
-        "href": "/datenlage?quelle=steiermark#steiermark",
+        "href": "/laender/steiermark",
         "regular": true
        }
       },
@@ -6039,7 +6039,7 @@
       {
        "text": "Tirol",
        "link": {
-        "href": "/datenlage?quelle=tirol#tirol",
+        "href": "/laender/tirol",
         "regular": true
        }
       },
@@ -6049,7 +6049,7 @@
       {
        "text": "Vorarlberg",
        "link": {
-        "href": "/datenlage?quelle=vorarlberg#vorarlberg",
+        "href": "/laender/vorarlberg",
         "regular": true
        }
       },
@@ -6059,7 +6059,7 @@
       {
        "text": "Wien",
        "link": {
-        "href": "/datenlage?quelle=wien#wien",
+        "href": "/laender/wien",
         "regular": true
        }
       },
@@ -6137,7 +6137,7 @@
       {
        "text": "Kärnten",
        "link": {
-        "href": "/datenlage?quelle=kaernten#kaernten",
+        "href": "/laender/kaernten",
         "regular": true
        }
       },
@@ -6147,7 +6147,7 @@
       {
        "text": "Oberösterreich",
        "link": {
-        "href": "/datenlage?quelle=oberoesterreich#oberoesterreich",
+        "href": "/laender/oberoesterreich",
         "regular": true
        }
       },
@@ -6157,7 +6157,7 @@
       {
        "text": "Steiermark",
        "link": {
-        "href": "/datenlage?quelle=steiermark#steiermark",
+        "href": "/laender/steiermark",
         "regular": true
        }
       },
@@ -6250,7 +6250,7 @@
       {
        "text": "Kärnten",
        "link": {
-        "href": "/datenlage?quelle=kaernten#kaernten",
+        "href": "/laender/kaernten",
         "regular": true
        }
       },
@@ -6260,7 +6260,7 @@
       {
        "text": "Oberösterreich",
        "link": {
-        "href": "/datenlage?quelle=oberoesterreich#oberoesterreich",
+        "href": "/laender/oberoesterreich",
         "regular": true
        }
       },
@@ -6367,7 +6367,7 @@
       {
        "text": "Kärnten",
        "link": {
-        "href": "/datenlage?quelle=kaernten#kaernten",
+        "href": "/laender/kaernten",
         "regular": true
        }
       },
@@ -6377,7 +6377,7 @@
       {
        "text": "Oberösterreich",
        "link": {
-        "href": "/datenlage?quelle=oberoesterreich#oberoesterreich",
+        "href": "/laender/oberoesterreich",
         "regular": true
        }
       },
@@ -6387,7 +6387,7 @@
       {
        "text": "Steiermark",
        "link": {
-        "href": "/datenlage?quelle=steiermark#steiermark",
+        "href": "/laender/steiermark",
         "regular": true
        }
       },
@@ -6397,7 +6397,7 @@
       {
        "text": "Tirol",
        "link": {
-        "href": "/datenlage?quelle=tirol#tirol",
+        "href": "/laender/tirol",
         "regular": true
        }
       },
@@ -6407,7 +6407,7 @@
       {
        "text": "Wien",
        "link": {
-        "href": "/datenlage?quelle=wien#wien",
+        "href": "/laender/wien",
         "regular": true
        }
       },
@@ -6515,7 +6515,7 @@
       {
        "text": "Kärnten",
        "link": {
-        "href": "/datenlage?quelle=kaernten#kaernten",
+        "href": "/laender/kaernten",
         "regular": true
        }
       },
@@ -6525,7 +6525,7 @@
       {
        "text": "Niederösterreich",
        "link": {
-        "href": "/datenlage?quelle=niederoesterreich#niederoesterreich",
+        "href": "/laender/niederoesterreich",
         "regular": true
        }
       },
@@ -6535,7 +6535,7 @@
       {
        "text": "Oberösterreich",
        "link": {
-        "href": "/datenlage?quelle=oberoesterreich#oberoesterreich",
+        "href": "/laender/oberoesterreich",
         "regular": true
        }
       },
@@ -6545,7 +6545,7 @@
       {
        "text": "Steiermark",
        "link": {
-        "href": "/datenlage?quelle=steiermark#steiermark",
+        "href": "/laender/steiermark",
         "regular": true
        }
       },
@@ -6555,7 +6555,7 @@
       {
        "text": "Tirol",
        "link": {
-        "href": "/datenlage?quelle=tirol#tirol",
+        "href": "/laender/tirol",
         "regular": true
        }
       },
@@ -6565,7 +6565,7 @@
       {
        "text": "Vorarlberg",
        "link": {
-        "href": "/datenlage?quelle=vorarlberg#vorarlberg",
+        "href": "/laender/vorarlberg",
         "regular": true
        }
       },
@@ -6575,7 +6575,7 @@
       {
        "text": "Wien",
        "link": {
-        "href": "/datenlage?quelle=wien#wien",
+        "href": "/laender/wien",
         "regular": true
        }
       },
@@ -6653,7 +6653,7 @@
       {
        "text": "Kärnten",
        "link": {
-        "href": "/datenlage?quelle=kaernten#kaernten",
+        "href": "/laender/kaernten",
         "regular": true
        }
       },
@@ -6663,7 +6663,7 @@
       {
        "text": "Niederösterreich",
        "link": {
-        "href": "/datenlage?quelle=niederoesterreich#niederoesterreich",
+        "href": "/laender/niederoesterreich",
         "regular": true
        }
       },
@@ -6673,7 +6673,7 @@
       {
        "text": "Oberösterreich",
        "link": {
-        "href": "/datenlage?quelle=oberoesterreich#oberoesterreich",
+        "href": "/laender/oberoesterreich",
         "regular": true
        }
       },
@@ -6683,7 +6683,7 @@
       {
        "text": "Steiermark",
        "link": {
-        "href": "/datenlage?quelle=steiermark#steiermark",
+        "href": "/laender/steiermark",
         "regular": true
        }
       },
@@ -6693,7 +6693,7 @@
       {
        "text": "Tirol",
        "link": {
-        "href": "/datenlage?quelle=tirol#tirol",
+        "href": "/laender/tirol",
         "regular": true
        }
       },
@@ -6703,7 +6703,7 @@
       {
        "text": "Vorarlberg",
        "link": {
-        "href": "/datenlage?quelle=vorarlberg#vorarlberg",
+        "href": "/laender/vorarlberg",
         "regular": true
        }
       },
@@ -6713,7 +6713,7 @@
       {
        "text": "Wien",
        "link": {
-        "href": "/datenlage?quelle=wien#wien",
+        "href": "/laender/wien",
         "regular": true
        }
       },
@@ -6827,7 +6827,7 @@
       {
        "text": "Kärnten",
        "link": {
-        "href": "/datenlage?quelle=kaernten#kaernten",
+        "href": "/laender/kaernten",
         "regular": true
        }
       },
@@ -6837,7 +6837,7 @@
       {
        "text": "Niederösterreich",
        "link": {
-        "href": "/datenlage?quelle=niederoesterreich#niederoesterreich",
+        "href": "/laender/niederoesterreich",
         "regular": true
        }
       },
@@ -6847,7 +6847,7 @@
       {
        "text": "Oberösterreich",
        "link": {
-        "href": "/datenlage?quelle=oberoesterreich#oberoesterreich",
+        "href": "/laender/oberoesterreich",
         "regular": true
        }
       },
@@ -6857,7 +6857,7 @@
       {
        "text": "Steiermark",
        "link": {
-        "href": "/datenlage?quelle=steiermark#steiermark",
+        "href": "/laender/steiermark",
         "regular": true
        }
       },
@@ -6867,7 +6867,7 @@
       {
        "text": "Tirol",
        "link": {
-        "href": "/datenlage?quelle=tirol#tirol",
+        "href": "/laender/tirol",
         "regular": true
        }
       },
@@ -6877,7 +6877,7 @@
       {
        "text": "Vorarlberg",
        "link": {
-        "href": "/datenlage?quelle=vorarlberg#vorarlberg",
+        "href": "/laender/vorarlberg",
         "regular": true
        }
       },
@@ -6887,7 +6887,7 @@
       {
        "text": "Wien",
        "link": {
-        "href": "/datenlage?quelle=wien#wien",
+        "href": "/laender/wien",
         "regular": true
        }
       },
@@ -7002,7 +7002,7 @@
       {
        "text": "Kärnten",
        "link": {
-        "href": "/datenlage?quelle=kaernten#kaernten",
+        "href": "/laender/kaernten",
         "regular": true
        }
       },
@@ -7012,7 +7012,7 @@
       {
        "text": "Niederösterreich",
        "link": {
-        "href": "/datenlage?quelle=niederoesterreich#niederoesterreich",
+        "href": "/laender/niederoesterreich",
         "regular": true
        }
       },
@@ -7022,7 +7022,7 @@
       {
        "text": "Oberösterreich",
        "link": {
-        "href": "/datenlage?quelle=oberoesterreich#oberoesterreich",
+        "href": "/laender/oberoesterreich",
         "regular": true
        }
       },
@@ -7032,7 +7032,7 @@
       {
        "text": "Steiermark",
        "link": {
-        "href": "/datenlage?quelle=steiermark#steiermark",
+        "href": "/laender/steiermark",
         "regular": true
        }
       },
@@ -7042,7 +7042,7 @@
       {
        "text": "Tirol",
        "link": {
-        "href": "/datenlage?quelle=tirol#tirol",
+        "href": "/laender/tirol",
         "regular": true
        }
       },
@@ -7052,7 +7052,7 @@
       {
        "text": "Vorarlberg",
        "link": {
-        "href": "/datenlage?quelle=vorarlberg#vorarlberg",
+        "href": "/laender/vorarlberg",
         "regular": true
        }
       },
@@ -7062,7 +7062,7 @@
       {
        "text": "Wien",
        "link": {
-        "href": "/datenlage?quelle=wien#wien",
+        "href": "/laender/wien",
         "regular": true
        }
       },
@@ -7143,7 +7143,7 @@
       {
        "text": "Kärnten",
        "link": {
-        "href": "/datenlage?quelle=kaernten#kaernten",
+        "href": "/laender/kaernten",
         "regular": true
        }
       },
@@ -7153,7 +7153,7 @@
       {
        "text": "Niederösterreich",
        "link": {
-        "href": "/datenlage?quelle=niederoesterreich#niederoesterreich",
+        "href": "/laender/niederoesterreich",
         "regular": true
        }
       },
@@ -7163,7 +7163,7 @@
       {
        "text": "Oberösterreich",
        "link": {
-        "href": "/datenlage?quelle=oberoesterreich#oberoesterreich",
+        "href": "/laender/oberoesterreich",
         "regular": true
        }
       },
@@ -7173,7 +7173,7 @@
       {
        "text": "Steiermark",
        "link": {
-        "href": "/datenlage?quelle=steiermark#steiermark",
+        "href": "/laender/steiermark",
         "regular": true
        }
       },
@@ -7183,7 +7183,7 @@
       {
        "text": "Tirol",
        "link": {
-        "href": "/datenlage?quelle=tirol#tirol",
+        "href": "/laender/tirol",
         "regular": true
        }
       },
@@ -7193,7 +7193,7 @@
       {
        "text": "Vorarlberg",
        "link": {
-        "href": "/datenlage?quelle=vorarlberg#vorarlberg",
+        "href": "/laender/vorarlberg",
         "regular": true
        }
       },
@@ -7203,7 +7203,7 @@
       {
        "text": "Wien",
        "link": {
-        "href": "/datenlage?quelle=wien#wien",
+        "href": "/laender/wien",
         "regular": true
        }
       },
@@ -7315,7 +7315,7 @@
       {
        "text": "Kärnten",
        "link": {
-        "href": "/datenlage?quelle=kaernten#kaernten",
+        "href": "/laender/kaernten",
         "regular": true
        }
       },
@@ -7325,7 +7325,7 @@
       {
        "text": "Niederösterreich",
        "link": {
-        "href": "/datenlage?quelle=niederoesterreich#niederoesterreich",
+        "href": "/laender/niederoesterreich",
         "regular": true
        }
       },
@@ -7335,7 +7335,7 @@
       {
        "text": "Oberösterreich",
        "link": {
-        "href": "/datenlage?quelle=oberoesterreich#oberoesterreich",
+        "href": "/laender/oberoesterreich",
         "regular": true
        }
       },
@@ -7345,7 +7345,7 @@
       {
        "text": "Steiermark",
        "link": {
-        "href": "/datenlage?quelle=steiermark#steiermark",
+        "href": "/laender/steiermark",
         "regular": true
        }
       },
@@ -7355,7 +7355,7 @@
       {
        "text": "Tirol",
        "link": {
-        "href": "/datenlage?quelle=tirol#tirol",
+        "href": "/laender/tirol",
         "regular": true
        }
       },
@@ -7365,7 +7365,7 @@
       {
        "text": "Vorarlberg",
        "link": {
-        "href": "/datenlage?quelle=vorarlberg#vorarlberg",
+        "href": "/laender/vorarlberg",
         "regular": true
        }
       },
@@ -7375,7 +7375,7 @@
       {
        "text": "Wien",
        "link": {
-        "href": "/datenlage?quelle=wien#wien",
+        "href": "/laender/wien",
         "regular": true
        }
       },
@@ -7488,7 +7488,7 @@
       {
        "text": "Kärnten",
        "link": {
-        "href": "/datenlage?quelle=kaernten#kaernten",
+        "href": "/laender/kaernten",
         "regular": true
        }
       },
@@ -7498,7 +7498,7 @@
       {
        "text": "Niederösterreich",
        "link": {
-        "href": "/datenlage?quelle=niederoesterreich#niederoesterreich",
+        "href": "/laender/niederoesterreich",
         "regular": true
        }
       },
@@ -7508,7 +7508,7 @@
       {
        "text": "Oberösterreich",
        "link": {
-        "href": "/datenlage?quelle=oberoesterreich#oberoesterreich",
+        "href": "/laender/oberoesterreich",
         "regular": true
        }
       },
@@ -7518,7 +7518,7 @@
       {
        "text": "Steiermark",
        "link": {
-        "href": "/datenlage?quelle=steiermark#steiermark",
+        "href": "/laender/steiermark",
         "regular": true
        }
       },
@@ -7528,7 +7528,7 @@
       {
        "text": "Tirol",
        "link": {
-        "href": "/datenlage?quelle=tirol#tirol",
+        "href": "/laender/tirol",
         "regular": true
        }
       },
@@ -7538,7 +7538,7 @@
       {
        "text": "Vorarlberg",
        "link": {
-        "href": "/datenlage?quelle=vorarlberg#vorarlberg",
+        "href": "/laender/vorarlberg",
         "regular": true
        }
       },
@@ -7548,7 +7548,7 @@
       {
        "text": "Wien",
        "link": {
-        "href": "/datenlage?quelle=wien#wien",
+        "href": "/laender/wien",
         "regular": true
        }
       },
@@ -7650,7 +7650,7 @@
       {
        "text": "Kärnten",
        "link": {
-        "href": "/datenlage?quelle=kaernten#kaernten",
+        "href": "/laender/kaernten",
         "regular": true
        }
       },
@@ -7660,7 +7660,7 @@
       {
        "text": "Niederösterreich",
        "link": {
-        "href": "/datenlage?quelle=niederoesterreich#niederoesterreich",
+        "href": "/laender/niederoesterreich",
         "regular": true
        }
       },
@@ -7670,7 +7670,7 @@
       {
        "text": "Oberösterreich",
        "link": {
-        "href": "/datenlage?quelle=oberoesterreich#oberoesterreich",
+        "href": "/laender/oberoesterreich",
         "regular": true
        }
       },
@@ -7680,7 +7680,7 @@
       {
        "text": "Steiermark",
        "link": {
-        "href": "/datenlage?quelle=steiermark#steiermark",
+        "href": "/laender/steiermark",
         "regular": true
        }
       },
@@ -7690,7 +7690,7 @@
       {
        "text": "Tirol",
        "link": {
-        "href": "/datenlage?quelle=tirol#tirol",
+        "href": "/laender/tirol",
         "regular": true
        }
       },
@@ -7700,7 +7700,7 @@
       {
        "text": "Vorarlberg",
        "link": {
-        "href": "/datenlage?quelle=vorarlberg#vorarlberg",
+        "href": "/laender/vorarlberg",
         "regular": true
        }
       },
@@ -7710,7 +7710,7 @@
       {
        "text": "Wien",
        "link": {
-        "href": "/datenlage?quelle=wien#wien",
+        "href": "/laender/wien",
         "regular": true
        }
       },
@@ -7819,7 +7819,7 @@
       {
        "text": "Kärnten",
        "link": {
-        "href": "/datenlage?quelle=kaernten#kaernten",
+        "href": "/laender/kaernten",
         "regular": true
        }
       },
@@ -7829,7 +7829,7 @@
       {
        "text": "Niederösterreich",
        "link": {
-        "href": "/datenlage?quelle=niederoesterreich#niederoesterreich",
+        "href": "/laender/niederoesterreich",
         "regular": true
        }
       },
@@ -7839,7 +7839,7 @@
       {
        "text": "Oberösterreich",
        "link": {
-        "href": "/datenlage?quelle=oberoesterreich#oberoesterreich",
+        "href": "/laender/oberoesterreich",
         "regular": true
        }
       },
@@ -7849,7 +7849,7 @@
       {
        "text": "Steiermark",
        "link": {
-        "href": "/datenlage?quelle=steiermark#steiermark",
+        "href": "/laender/steiermark",
         "regular": true
        }
       },
@@ -7859,7 +7859,7 @@
       {
        "text": "Tirol",
        "link": {
-        "href": "/datenlage?quelle=tirol#tirol",
+        "href": "/laender/tirol",
         "regular": true
        }
       },
@@ -7869,7 +7869,7 @@
       {
        "text": "Vorarlberg",
        "link": {
-        "href": "/datenlage?quelle=vorarlberg#vorarlberg",
+        "href": "/laender/vorarlberg",
         "regular": true
        }
       },
@@ -7879,7 +7879,7 @@
       {
        "text": "Wien",
        "link": {
-        "href": "/datenlage?quelle=wien#wien",
+        "href": "/laender/wien",
         "regular": true
        }
       },
@@ -7990,7 +7990,7 @@
       {
        "text": "Kärnten",
        "link": {
-        "href": "/datenlage?quelle=kaernten#kaernten",
+        "href": "/laender/kaernten",
         "regular": true
        }
       },
@@ -8000,7 +8000,7 @@
       {
        "text": "Niederösterreich",
        "link": {
-        "href": "/datenlage?quelle=niederoesterreich#niederoesterreich",
+        "href": "/laender/niederoesterreich",
         "regular": true
        }
       },
@@ -8010,7 +8010,7 @@
       {
        "text": "Oberösterreich",
        "link": {
-        "href": "/datenlage?quelle=oberoesterreich#oberoesterreich",
+        "href": "/laender/oberoesterreich",
         "regular": true
        }
       },
@@ -8020,7 +8020,7 @@
       {
        "text": "Steiermark",
        "link": {
-        "href": "/datenlage?quelle=steiermark#steiermark",
+        "href": "/laender/steiermark",
         "regular": true
        }
       },
@@ -8030,7 +8030,7 @@
       {
        "text": "Tirol",
        "link": {
-        "href": "/datenlage?quelle=tirol#tirol",
+        "href": "/laender/tirol",
         "regular": true
        }
       },
@@ -8040,7 +8040,7 @@
       {
        "text": "Vorarlberg",
        "link": {
-        "href": "/datenlage?quelle=vorarlberg#vorarlberg",
+        "href": "/laender/vorarlberg",
         "regular": true
        }
       },
@@ -8050,7 +8050,7 @@
       {
        "text": "Wien",
        "link": {
-        "href": "/datenlage?quelle=wien#wien",
+        "href": "/laender/wien",
         "regular": true
        }
       },
@@ -8171,7 +8171,7 @@
       {
        "text": "Kärnten",
        "link": {
-        "href": "/datenlage?quelle=kaernten#kaernten",
+        "href": "/laender/kaernten",
         "regular": true
        }
       },
@@ -8181,7 +8181,7 @@
       {
        "text": "Niederösterreich",
        "link": {
-        "href": "/datenlage?quelle=niederoesterreich#niederoesterreich",
+        "href": "/laender/niederoesterreich",
         "regular": true
        }
       },
@@ -8191,7 +8191,7 @@
       {
        "text": "Oberösterreich",
        "link": {
-        "href": "/datenlage?quelle=oberoesterreich#oberoesterreich",
+        "href": "/laender/oberoesterreich",
         "regular": true
        }
       },
@@ -8201,7 +8201,7 @@
       {
        "text": "Steiermark",
        "link": {
-        "href": "/datenlage?quelle=steiermark#steiermark",
+        "href": "/laender/steiermark",
         "regular": true
        }
       },
@@ -8211,7 +8211,7 @@
       {
        "text": "Tirol",
        "link": {
-        "href": "/datenlage?quelle=tirol#tirol",
+        "href": "/laender/tirol",
         "regular": true
        }
       },
@@ -8221,7 +8221,7 @@
       {
        "text": "Vorarlberg",
        "link": {
-        "href": "/datenlage?quelle=vorarlberg#vorarlberg",
+        "href": "/laender/vorarlberg",
         "regular": true
        }
       },
@@ -8231,7 +8231,7 @@
       {
        "text": "Wien",
        "link": {
-        "href": "/datenlage?quelle=wien#wien",
+        "href": "/laender/wien",
         "regular": true
        }
       },
@@ -8342,7 +8342,7 @@
       {
        "text": "Kärnten",
        "link": {
-        "href": "/datenlage?quelle=kaernten#kaernten",
+        "href": "/laender/kaernten",
         "regular": true
        }
       },
@@ -8352,7 +8352,7 @@
       {
        "text": "Niederösterreich",
        "link": {
-        "href": "/datenlage?quelle=niederoesterreich#niederoesterreich",
+        "href": "/laender/niederoesterreich",
         "regular": true
        }
       },
@@ -8362,7 +8362,7 @@
       {
        "text": "Oberösterreich",
        "link": {
-        "href": "/datenlage?quelle=oberoesterreich#oberoesterreich",
+        "href": "/laender/oberoesterreich",
         "regular": true
        }
       },
@@ -8372,7 +8372,7 @@
       {
        "text": "Steiermark",
        "link": {
-        "href": "/datenlage?quelle=steiermark#steiermark",
+        "href": "/laender/steiermark",
         "regular": true
        }
       },
@@ -8382,7 +8382,7 @@
       {
        "text": "Tirol",
        "link": {
-        "href": "/datenlage?quelle=tirol#tirol",
+        "href": "/laender/tirol",
         "regular": true
        }
       },
@@ -8392,7 +8392,7 @@
       {
        "text": "Vorarlberg",
        "link": {
-        "href": "/datenlage?quelle=vorarlberg#vorarlberg",
+        "href": "/laender/vorarlberg",
         "regular": true
        }
       },
@@ -8402,7 +8402,7 @@
       {
        "text": "Wien",
        "link": {
-        "href": "/datenlage?quelle=wien#wien",
+        "href": "/laender/wien",
         "regular": true
        }
       },
@@ -8531,7 +8531,7 @@
       {
        "text": "Kärnten",
        "link": {
-        "href": "/datenlage?quelle=kaernten#kaernten",
+        "href": "/laender/kaernten",
         "regular": true
        }
       },
@@ -8541,7 +8541,7 @@
       {
        "text": "Niederösterreich",
        "link": {
-        "href": "/datenlage?quelle=niederoesterreich#niederoesterreich",
+        "href": "/laender/niederoesterreich",
         "regular": true
        }
       },
@@ -8551,7 +8551,7 @@
       {
        "text": "Oberösterreich",
        "link": {
-        "href": "/datenlage?quelle=oberoesterreich#oberoesterreich",
+        "href": "/laender/oberoesterreich",
         "regular": true
        }
       },
@@ -8561,7 +8561,7 @@
       {
        "text": "Steiermark",
        "link": {
-        "href": "/datenlage?quelle=steiermark#steiermark",
+        "href": "/laender/steiermark",
         "regular": true
        }
       },
@@ -8571,7 +8571,7 @@
       {
        "text": "Tirol",
        "link": {
-        "href": "/datenlage?quelle=tirol#tirol",
+        "href": "/laender/tirol",
         "regular": true
        }
       },
@@ -8581,7 +8581,7 @@
       {
        "text": "Vorarlberg",
        "link": {
-        "href": "/datenlage?quelle=vorarlberg#vorarlberg",
+        "href": "/laender/vorarlberg",
         "regular": true
        }
       },
@@ -8591,7 +8591,7 @@
       {
        "text": "Wien",
        "link": {
-        "href": "/datenlage?quelle=wien#wien",
+        "href": "/laender/wien",
         "regular": true
        }
       },
@@ -8717,7 +8717,7 @@
       {
        "text": "Kärnten",
        "link": {
-        "href": "/datenlage?quelle=kaernten#kaernten",
+        "href": "/laender/kaernten",
         "regular": true
        }
       },
@@ -8727,7 +8727,7 @@
       {
        "text": "Niederösterreich",
        "link": {
-        "href": "/datenlage?quelle=niederoesterreich#niederoesterreich",
+        "href": "/laender/niederoesterreich",
         "regular": true
        }
       },
@@ -8737,7 +8737,7 @@
       {
        "text": "Oberösterreich",
        "link": {
-        "href": "/datenlage?quelle=oberoesterreich#oberoesterreich",
+        "href": "/laender/oberoesterreich",
         "regular": true
        }
       },
@@ -8747,7 +8747,7 @@
       {
        "text": "Steiermark",
        "link": {
-        "href": "/datenlage?quelle=steiermark#steiermark",
+        "href": "/laender/steiermark",
         "regular": true
        }
       },
@@ -8757,7 +8757,7 @@
       {
        "text": "Tirol",
        "link": {
-        "href": "/datenlage?quelle=tirol#tirol",
+        "href": "/laender/tirol",
         "regular": true
        }
       },
@@ -8767,7 +8767,7 @@
       {
        "text": "Vorarlberg",
        "link": {
-        "href": "/datenlage?quelle=vorarlberg#vorarlberg",
+        "href": "/laender/vorarlberg",
         "regular": true
        }
       },
@@ -8777,7 +8777,7 @@
       {
        "text": "Wien",
        "link": {
-        "href": "/datenlage?quelle=wien#wien",
+        "href": "/laender/wien",
         "regular": true
        }
       },
@@ -8890,7 +8890,7 @@
       {
        "text": "Kärnten",
        "link": {
-        "href": "/datenlage?quelle=kaernten#kaernten",
+        "href": "/laender/kaernten",
         "regular": true
        }
       },
@@ -8900,7 +8900,7 @@
       {
        "text": "Niederösterreich",
        "link": {
-        "href": "/datenlage?quelle=niederoesterreich#niederoesterreich",
+        "href": "/laender/niederoesterreich",
         "regular": true
        }
       },
@@ -8910,7 +8910,7 @@
       {
        "text": "Oberösterreich",
        "link": {
-        "href": "/datenlage?quelle=oberoesterreich#oberoesterreich",
+        "href": "/laender/oberoesterreich",
         "regular": true
        }
       },
@@ -8920,7 +8920,7 @@
       {
        "text": "Steiermark",
        "link": {
-        "href": "/datenlage?quelle=steiermark#steiermark",
+        "href": "/laender/steiermark",
         "regular": true
        }
       },
@@ -8930,7 +8930,7 @@
       {
        "text": "Tirol",
        "link": {
-        "href": "/datenlage?quelle=tirol#tirol",
+        "href": "/laender/tirol",
         "regular": true
        }
       },
@@ -8940,7 +8940,7 @@
       {
        "text": "Vorarlberg",
        "link": {
-        "href": "/datenlage?quelle=vorarlberg#vorarlberg",
+        "href": "/laender/vorarlberg",
         "regular": true
        }
       },
@@ -8950,7 +8950,7 @@
       {
        "text": "Wien",
        "link": {
-        "href": "/datenlage?quelle=wien#wien",
+        "href": "/laender/wien",
         "regular": true
        }
       },
@@ -9035,7 +9035,7 @@
       {
        "text": "Kärnten",
        "link": {
-        "href": "/datenlage?quelle=kaernten#kaernten",
+        "href": "/laender/kaernten",
         "regular": true
        }
       },
@@ -9045,7 +9045,7 @@
       {
        "text": "Niederösterreich",
        "link": {
-        "href": "/datenlage?quelle=niederoesterreich#niederoesterreich",
+        "href": "/laender/niederoesterreich",
         "regular": true
        }
       },
@@ -9055,7 +9055,7 @@
       {
        "text": "Oberösterreich",
        "link": {
-        "href": "/datenlage?quelle=oberoesterreich#oberoesterreich",
+        "href": "/laender/oberoesterreich",
         "regular": true
        }
       },
@@ -9065,7 +9065,7 @@
       {
        "text": "Steiermark",
        "link": {
-        "href": "/datenlage?quelle=steiermark#steiermark",
+        "href": "/laender/steiermark",
         "regular": true
        }
       },
@@ -9075,7 +9075,7 @@
       {
        "text": "Tirol",
        "link": {
-        "href": "/datenlage?quelle=tirol#tirol",
+        "href": "/laender/tirol",
         "regular": true
        }
       },
@@ -9085,7 +9085,7 @@
       {
        "text": "Vorarlberg",
        "link": {
-        "href": "/datenlage?quelle=vorarlberg#vorarlberg",
+        "href": "/laender/vorarlberg",
         "regular": true
        }
       },
@@ -9095,7 +9095,7 @@
       {
        "text": "Wien",
        "link": {
-        "href": "/datenlage?quelle=wien#wien",
+        "href": "/laender/wien",
         "regular": true
        }
       },
@@ -9201,7 +9201,7 @@
       {
        "text": "Kärnten",
        "link": {
-        "href": "/datenlage?quelle=kaernten#kaernten",
+        "href": "/laender/kaernten",
         "regular": true
        }
       },
@@ -9211,7 +9211,7 @@
       {
        "text": "Niederösterreich",
        "link": {
-        "href": "/datenlage?quelle=niederoesterreich#niederoesterreich",
+        "href": "/laender/niederoesterreich",
         "regular": true
        }
       },
@@ -9221,7 +9221,7 @@
       {
        "text": "Oberösterreich",
        "link": {
-        "href": "/datenlage?quelle=oberoesterreich#oberoesterreich",
+        "href": "/laender/oberoesterreich",
         "regular": true
        }
       },
@@ -9231,7 +9231,7 @@
       {
        "text": "Steiermark",
        "link": {
-        "href": "/datenlage?quelle=steiermark#steiermark",
+        "href": "/laender/steiermark",
         "regular": true
        }
       },
@@ -9241,7 +9241,7 @@
       {
        "text": "Tirol",
        "link": {
-        "href": "/datenlage?quelle=tirol#tirol",
+        "href": "/laender/tirol",
         "regular": true
        }
       },
@@ -9251,7 +9251,7 @@
       {
        "text": "Vorarlberg",
        "link": {
-        "href": "/datenlage?quelle=vorarlberg#vorarlberg",
+        "href": "/laender/vorarlberg",
         "regular": true
        }
       },
@@ -9261,7 +9261,7 @@
       {
        "text": "Wien",
        "link": {
-        "href": "/datenlage?quelle=wien#wien",
+        "href": "/laender/wien",
         "regular": true
        }
       },
@@ -9373,7 +9373,7 @@
       {
        "text": "Kärnten",
        "link": {
-        "href": "/datenlage?quelle=kaernten#kaernten",
+        "href": "/laender/kaernten",
         "regular": true
        }
       },
@@ -9383,7 +9383,7 @@
       {
        "text": "Niederösterreich",
        "link": {
-        "href": "/datenlage?quelle=niederoesterreich#niederoesterreich",
+        "href": "/laender/niederoesterreich",
         "regular": true
        }
       },
@@ -9393,7 +9393,7 @@
       {
        "text": "Oberösterreich",
        "link": {
-        "href": "/datenlage?quelle=oberoesterreich#oberoesterreich",
+        "href": "/laender/oberoesterreich",
         "regular": true
        }
       },
@@ -9403,7 +9403,7 @@
       {
        "text": "Steiermark",
        "link": {
-        "href": "/datenlage?quelle=steiermark#steiermark",
+        "href": "/laender/steiermark",
         "regular": true
        }
       },
@@ -9413,7 +9413,7 @@
       {
        "text": "Tirol",
        "link": {
-        "href": "/datenlage?quelle=tirol#tirol",
+        "href": "/laender/tirol",
         "regular": true
        }
       },
@@ -9423,7 +9423,7 @@
       {
        "text": "Vorarlberg",
        "link": {
-        "href": "/datenlage?quelle=vorarlberg#vorarlberg",
+        "href": "/laender/vorarlberg",
         "regular": true
        }
       },
@@ -9433,7 +9433,7 @@
       {
        "text": "Wien",
        "link": {
-        "href": "/datenlage?quelle=wien#wien",
+        "href": "/laender/wien",
         "regular": true
        }
       },
@@ -9545,7 +9545,7 @@
       {
        "text": "Kärnten",
        "link": {
-        "href": "/datenlage?quelle=kaernten#kaernten",
+        "href": "/laender/kaernten",
         "regular": true
        }
       },
@@ -9555,7 +9555,7 @@
       {
        "text": "Niederösterreich",
        "link": {
-        "href": "/datenlage?quelle=niederoesterreich#niederoesterreich",
+        "href": "/laender/niederoesterreich",
         "regular": true
        }
       },
@@ -9565,7 +9565,7 @@
       {
        "text": "Oberösterreich",
        "link": {
-        "href": "/datenlage?quelle=oberoesterreich#oberoesterreich",
+        "href": "/laender/oberoesterreich",
         "regular": true
        }
       },
@@ -9575,7 +9575,7 @@
       {
        "text": "Steiermark",
        "link": {
-        "href": "/datenlage?quelle=steiermark#steiermark",
+        "href": "/laender/steiermark",
         "regular": true
        }
       },
@@ -9585,7 +9585,7 @@
       {
        "text": "Tirol",
        "link": {
-        "href": "/datenlage?quelle=tirol#tirol",
+        "href": "/laender/tirol",
         "regular": true
        }
       },
@@ -9595,7 +9595,7 @@
       {
        "text": "Vorarlberg",
        "link": {
-        "href": "/datenlage?quelle=vorarlberg#vorarlberg",
+        "href": "/laender/vorarlberg",
         "regular": true
        }
       },
@@ -9605,7 +9605,7 @@
       {
        "text": "Wien",
        "link": {
-        "href": "/datenlage?quelle=wien#wien",
+        "href": "/laender/wien",
         "regular": true
        }
       },
@@ -9717,7 +9717,7 @@
       {
        "text": "Kärnten",
        "link": {
-        "href": "/datenlage?quelle=kaernten#kaernten",
+        "href": "/laender/kaernten",
         "regular": true
        }
       },
@@ -9727,7 +9727,7 @@
       {
        "text": "Niederösterreich",
        "link": {
-        "href": "/datenlage?quelle=niederoesterreich#niederoesterreich",
+        "href": "/laender/niederoesterreich",
         "regular": true
        }
       },
@@ -9737,7 +9737,7 @@
       {
        "text": "Oberösterreich",
        "link": {
-        "href": "/datenlage?quelle=oberoesterreich#oberoesterreich",
+        "href": "/laender/oberoesterreich",
         "regular": true
        }
       },
@@ -9747,7 +9747,7 @@
       {
        "text": "Steiermark",
        "link": {
-        "href": "/datenlage?quelle=steiermark#steiermark",
+        "href": "/laender/steiermark",
         "regular": true
        }
       },
@@ -9757,7 +9757,7 @@
       {
        "text": "Tirol",
        "link": {
-        "href": "/datenlage?quelle=tirol#tirol",
+        "href": "/laender/tirol",
         "regular": true
        }
       },
@@ -9767,7 +9767,7 @@
       {
        "text": "Vorarlberg",
        "link": {
-        "href": "/datenlage?quelle=vorarlberg#vorarlberg",
+        "href": "/laender/vorarlberg",
         "regular": true
        }
       },
@@ -9777,7 +9777,7 @@
       {
        "text": "Wien",
        "link": {
-        "href": "/datenlage?quelle=wien#wien",
+        "href": "/laender/wien",
         "regular": true
        }
       },
@@ -9890,7 +9890,7 @@
       {
        "text": "Kärnten",
        "link": {
-        "href": "/datenlage?quelle=kaernten#kaernten",
+        "href": "/laender/kaernten",
         "regular": true
        }
       },
@@ -9900,7 +9900,7 @@
       {
        "text": "Niederösterreich",
        "link": {
-        "href": "/datenlage?quelle=niederoesterreich#niederoesterreich",
+        "href": "/laender/niederoesterreich",
         "regular": true
        }
       },
@@ -9910,7 +9910,7 @@
       {
        "text": "Oberösterreich",
        "link": {
-        "href": "/datenlage?quelle=oberoesterreich#oberoesterreich",
+        "href": "/laender/oberoesterreich",
         "regular": true
        }
       },
@@ -9920,7 +9920,7 @@
       {
        "text": "Steiermark",
        "link": {
-        "href": "/datenlage?quelle=steiermark#steiermark",
+        "href": "/laender/steiermark",
         "regular": true
        }
       },
@@ -9930,7 +9930,7 @@
       {
        "text": "Tirol",
        "link": {
-        "href": "/datenlage?quelle=tirol#tirol",
+        "href": "/laender/tirol",
         "regular": true
        }
       },
@@ -9940,7 +9940,7 @@
       {
        "text": "Vorarlberg",
        "link": {
-        "href": "/datenlage?quelle=vorarlberg#vorarlberg",
+        "href": "/laender/vorarlberg",
         "regular": true
        }
       },
@@ -9950,7 +9950,7 @@
       {
        "text": "Wien",
        "link": {
-        "href": "/datenlage?quelle=wien#wien",
+        "href": "/laender/wien",
         "regular": true
        }
       },
@@ -10063,7 +10063,7 @@
       {
        "text": "Kärnten",
        "link": {
-        "href": "/datenlage?quelle=kaernten#kaernten",
+        "href": "/laender/kaernten",
         "regular": true
        }
       },
@@ -10073,7 +10073,7 @@
       {
        "text": "Niederösterreich",
        "link": {
-        "href": "/datenlage?quelle=niederoesterreich#niederoesterreich",
+        "href": "/laender/niederoesterreich",
         "regular": true
        }
       },
@@ -10083,7 +10083,7 @@
       {
        "text": "Oberösterreich",
        "link": {
-        "href": "/datenlage?quelle=oberoesterreich#oberoesterreich",
+        "href": "/laender/oberoesterreich",
         "regular": true
        }
       },
@@ -10093,7 +10093,7 @@
       {
        "text": "Steiermark",
        "link": {
-        "href": "/datenlage?quelle=steiermark#steiermark",
+        "href": "/laender/steiermark",
         "regular": true
        }
       },
@@ -10103,7 +10103,7 @@
       {
        "text": "Tirol",
        "link": {
-        "href": "/datenlage?quelle=tirol#tirol",
+        "href": "/laender/tirol",
         "regular": true
        }
       },
@@ -10113,7 +10113,7 @@
       {
        "text": "Vorarlberg",
        "link": {
-        "href": "/datenlage?quelle=vorarlberg#vorarlberg",
+        "href": "/laender/vorarlberg",
         "regular": true
        }
       },
@@ -10123,7 +10123,7 @@
       {
        "text": "Wien",
        "link": {
-        "href": "/datenlage?quelle=wien#wien",
+        "href": "/laender/wien",
         "regular": true
        }
       },
@@ -10236,7 +10236,7 @@
       {
        "text": "Kärnten",
        "link": {
-        "href": "/datenlage?quelle=kaernten#kaernten",
+        "href": "/laender/kaernten",
         "regular": true
        }
       },
@@ -10246,7 +10246,7 @@
       {
        "text": "Niederösterreich",
        "link": {
-        "href": "/datenlage?quelle=niederoesterreich#niederoesterreich",
+        "href": "/laender/niederoesterreich",
         "regular": true
        }
       },
@@ -10256,7 +10256,7 @@
       {
        "text": "Oberösterreich",
        "link": {
-        "href": "/datenlage?quelle=oberoesterreich#oberoesterreich",
+        "href": "/laender/oberoesterreich",
         "regular": true
        }
       },
@@ -10266,7 +10266,7 @@
       {
        "text": "Steiermark",
        "link": {
-        "href": "/datenlage?quelle=steiermark#steiermark",
+        "href": "/laender/steiermark",
         "regular": true
        }
       },
@@ -10276,7 +10276,7 @@
       {
        "text": "Tirol",
        "link": {
-        "href": "/datenlage?quelle=tirol#tirol",
+        "href": "/laender/tirol",
         "regular": true
        }
       },
@@ -10286,7 +10286,7 @@
       {
        "text": "Vorarlberg",
        "link": {
-        "href": "/datenlage?quelle=vorarlberg#vorarlberg",
+        "href": "/laender/vorarlberg",
         "regular": true
        }
       },
@@ -10296,7 +10296,7 @@
       {
        "text": "Wien",
        "link": {
-        "href": "/datenlage?quelle=wien#wien",
+        "href": "/laender/wien",
         "regular": true
        }
       },
@@ -10408,7 +10408,7 @@
       {
        "text": "Kärnten",
        "link": {
-        "href": "/datenlage?quelle=kaernten#kaernten",
+        "href": "/laender/kaernten",
         "regular": true
        }
       },
@@ -10418,7 +10418,7 @@
       {
        "text": "Niederösterreich",
        "link": {
-        "href": "/datenlage?quelle=niederoesterreich#niederoesterreich",
+        "href": "/laender/niederoesterreich",
         "regular": true
        }
       },
@@ -10428,7 +10428,7 @@
       {
        "text": "Oberösterreich",
        "link": {
-        "href": "/datenlage?quelle=oberoesterreich#oberoesterreich",
+        "href": "/laender/oberoesterreich",
         "regular": true
        }
       },
@@ -10438,7 +10438,7 @@
       {
        "text": "Steiermark",
        "link": {
-        "href": "/datenlage?quelle=steiermark#steiermark",
+        "href": "/laender/steiermark",
         "regular": true
        }
       },
@@ -10448,7 +10448,7 @@
       {
        "text": "Tirol",
        "link": {
-        "href": "/datenlage?quelle=tirol#tirol",
+        "href": "/laender/tirol",
         "regular": true
        }
       },
@@ -10458,7 +10458,7 @@
       {
        "text": "Vorarlberg",
        "link": {
-        "href": "/datenlage?quelle=vorarlberg#vorarlberg",
+        "href": "/laender/vorarlberg",
         "regular": true
        }
       },
@@ -10468,7 +10468,7 @@
       {
        "text": "Wien",
        "link": {
-        "href": "/datenlage?quelle=wien#wien",
+        "href": "/laender/wien",
         "regular": true
        }
       },
@@ -10580,7 +10580,7 @@
       {
        "text": "Kärnten",
        "link": {
-        "href": "/datenlage?quelle=kaernten#kaernten",
+        "href": "/laender/kaernten",
         "regular": true
        }
       },
@@ -10590,7 +10590,7 @@
       {
        "text": "Niederösterreich",
        "link": {
-        "href": "/datenlage?quelle=niederoesterreich#niederoesterreich",
+        "href": "/laender/niederoesterreich",
         "regular": true
        }
       },
@@ -10600,7 +10600,7 @@
       {
        "text": "Oberösterreich",
        "link": {
-        "href": "/datenlage?quelle=oberoesterreich#oberoesterreich",
+        "href": "/laender/oberoesterreich",
         "regular": true
        }
       },
@@ -10610,7 +10610,7 @@
       {
        "text": "Steiermark",
        "link": {
-        "href": "/datenlage?quelle=steiermark#steiermark",
+        "href": "/laender/steiermark",
         "regular": true
        }
       },
@@ -10620,7 +10620,7 @@
       {
        "text": "Tirol",
        "link": {
-        "href": "/datenlage?quelle=tirol#tirol",
+        "href": "/laender/tirol",
         "regular": true
        }
       },
@@ -10630,7 +10630,7 @@
       {
        "text": "Vorarlberg",
        "link": {
-        "href": "/datenlage?quelle=vorarlberg#vorarlberg",
+        "href": "/laender/vorarlberg",
         "regular": true
        }
       },
@@ -10640,7 +10640,7 @@
       {
        "text": "Wien",
        "link": {
-        "href": "/datenlage?quelle=wien#wien",
+        "href": "/laender/wien",
         "regular": true
        }
       },
@@ -10748,7 +10748,7 @@
       {
        "text": "Kärnten",
        "link": {
-        "href": "/datenlage?quelle=kaernten#kaernten",
+        "href": "/laender/kaernten",
         "regular": true
        }
       },
@@ -10758,7 +10758,7 @@
       {
        "text": "Niederösterreich",
        "link": {
-        "href": "/datenlage?quelle=niederoesterreich#niederoesterreich",
+        "href": "/laender/niederoesterreich",
         "regular": true
        }
       },
@@ -10768,7 +10768,7 @@
       {
        "text": "Oberösterreich",
        "link": {
-        "href": "/datenlage?quelle=oberoesterreich#oberoesterreich",
+        "href": "/laender/oberoesterreich",
         "regular": true
        }
       },
@@ -10778,7 +10778,7 @@
       {
        "text": "Steiermark",
        "link": {
-        "href": "/datenlage?quelle=steiermark#steiermark",
+        "href": "/laender/steiermark",
         "regular": true
        }
       },
@@ -10788,7 +10788,7 @@
       {
        "text": "Tirol",
        "link": {
-        "href": "/datenlage?quelle=tirol#tirol",
+        "href": "/laender/tirol",
         "regular": true
        }
       },
@@ -10798,7 +10798,7 @@
       {
        "text": "Vorarlberg",
        "link": {
-        "href": "/datenlage?quelle=vorarlberg#vorarlberg",
+        "href": "/laender/vorarlberg",
         "regular": true
        }
       },
@@ -10808,7 +10808,7 @@
       {
        "text": "Wien",
        "link": {
-        "href": "/datenlage?quelle=wien#wien",
+        "href": "/laender/wien",
         "regular": true
        }
       },
@@ -10903,7 +10903,7 @@
       {
        "text": "Kärnten",
        "link": {
-        "href": "/datenlage?quelle=kaernten#kaernten",
+        "href": "/laender/kaernten",
         "regular": true
        }
       },
@@ -10913,7 +10913,7 @@
       {
        "text": "Niederösterreich",
        "link": {
-        "href": "/datenlage?quelle=niederoesterreich#niederoesterreich",
+        "href": "/laender/niederoesterreich",
         "regular": true
        }
       },
@@ -10923,7 +10923,7 @@
       {
        "text": "Oberösterreich",
        "link": {
-        "href": "/datenlage?quelle=oberoesterreich#oberoesterreich",
+        "href": "/laender/oberoesterreich",
         "regular": true
        }
       },
@@ -10933,7 +10933,7 @@
       {
        "text": "Steiermark",
        "link": {
-        "href": "/datenlage?quelle=steiermark#steiermark",
+        "href": "/laender/steiermark",
         "regular": true
        }
       },
@@ -10943,7 +10943,7 @@
       {
        "text": "Tirol",
        "link": {
-        "href": "/datenlage?quelle=tirol#tirol",
+        "href": "/laender/tirol",
         "regular": true
        }
       },
@@ -10953,7 +10953,7 @@
       {
        "text": "Vorarlberg",
        "link": {
-        "href": "/datenlage?quelle=vorarlberg#vorarlberg",
+        "href": "/laender/vorarlberg",
         "regular": true
        }
       },
@@ -10963,7 +10963,7 @@
       {
        "text": "Wien",
        "link": {
-        "href": "/datenlage?quelle=wien#wien",
+        "href": "/laender/wien",
         "regular": true
        }
       },
@@ -11050,7 +11050,7 @@
       {
        "text": "Kärnten",
        "link": {
-        "href": "/datenlage?quelle=kaernten#kaernten",
+        "href": "/laender/kaernten",
         "regular": true
        }
       },
@@ -11060,7 +11060,7 @@
       {
        "text": "Niederösterreich",
        "link": {
-        "href": "/datenlage?quelle=niederoesterreich#niederoesterreich",
+        "href": "/laender/niederoesterreich",
         "regular": true
        }
       },
@@ -11070,7 +11070,7 @@
       {
        "text": "Oberösterreich",
        "link": {
-        "href": "/datenlage?quelle=oberoesterreich#oberoesterreich",
+        "href": "/laender/oberoesterreich",
         "regular": true
        }
       },
@@ -11080,7 +11080,7 @@
       {
        "text": "Steiermark",
        "link": {
-        "href": "/datenlage?quelle=steiermark#steiermark",
+        "href": "/laender/steiermark",
         "regular": true
        }
       },
@@ -11090,7 +11090,7 @@
       {
        "text": "Tirol",
        "link": {
-        "href": "/datenlage?quelle=tirol#tirol",
+        "href": "/laender/tirol",
         "regular": true
        }
       },
@@ -11100,7 +11100,7 @@
       {
        "text": "Vorarlberg",
        "link": {
-        "href": "/datenlage?quelle=vorarlberg#vorarlberg",
+        "href": "/laender/vorarlberg",
         "regular": true
        }
       },
@@ -11110,7 +11110,7 @@
       {
        "text": "Wien",
        "link": {
-        "href": "/datenlage?quelle=wien#wien",
+        "href": "/laender/wien",
         "regular": true
        }
       },
@@ -11199,7 +11199,7 @@
       {
        "text": "Kärnten",
        "link": {
-        "href": "/datenlage?quelle=kaernten#kaernten",
+        "href": "/laender/kaernten",
         "regular": true
        }
       },
@@ -11209,7 +11209,7 @@
       {
        "text": "Niederösterreich",
        "link": {
-        "href": "/datenlage?quelle=niederoesterreich#niederoesterreich",
+        "href": "/laender/niederoesterreich",
         "regular": true
        }
       },
@@ -11219,7 +11219,7 @@
       {
        "text": "Oberösterreich",
        "link": {
-        "href": "/datenlage?quelle=oberoesterreich#oberoesterreich",
+        "href": "/laender/oberoesterreich",
         "regular": true
        }
       },
@@ -11229,7 +11229,7 @@
       {
        "text": "Steiermark",
        "link": {
-        "href": "/datenlage?quelle=steiermark#steiermark",
+        "href": "/laender/steiermark",
         "regular": true
        }
       },
@@ -11239,7 +11239,7 @@
       {
        "text": "Tirol",
        "link": {
-        "href": "/datenlage?quelle=tirol#tirol",
+        "href": "/laender/tirol",
         "regular": true
        }
       },
@@ -11249,7 +11249,7 @@
       {
        "text": "Vorarlberg",
        "link": {
-        "href": "/datenlage?quelle=vorarlberg#vorarlberg",
+        "href": "/laender/vorarlberg",
         "regular": true
        }
       },
@@ -11259,7 +11259,7 @@
       {
        "text": "Wien",
        "link": {
-        "href": "/datenlage?quelle=wien#wien",
+        "href": "/laender/wien",
         "regular": true
        }
       },
@@ -11356,7 +11356,7 @@
       {
        "text": "Kärnten",
        "link": {
-        "href": "/datenlage?quelle=kaernten#kaernten",
+        "href": "/laender/kaernten",
         "regular": true
        }
       },
@@ -11366,7 +11366,7 @@
       {
        "text": "Niederösterreich",
        "link": {
-        "href": "/datenlage?quelle=niederoesterreich#niederoesterreich",
+        "href": "/laender/niederoesterreich",
         "regular": true
        }
       },
@@ -11376,7 +11376,7 @@
       {
        "text": "Oberösterreich",
        "link": {
-        "href": "/datenlage?quelle=oberoesterreich#oberoesterreich",
+        "href": "/laender/oberoesterreich",
         "regular": true
        }
       },
@@ -11386,7 +11386,7 @@
       {
        "text": "Steiermark",
        "link": {
-        "href": "/datenlage?quelle=steiermark#steiermark",
+        "href": "/laender/steiermark",
         "regular": true
        }
       },
@@ -11396,7 +11396,7 @@
       {
        "text": "Tirol",
        "link": {
-        "href": "/datenlage?quelle=tirol#tirol",
+        "href": "/laender/tirol",
         "regular": true
        }
       },
@@ -11406,7 +11406,7 @@
       {
        "text": "Vorarlberg",
        "link": {
-        "href": "/datenlage?quelle=vorarlberg#vorarlberg",
+        "href": "/laender/vorarlberg",
         "regular": true
        }
       },
@@ -11416,7 +11416,7 @@
       {
        "text": "Wien",
        "link": {
-        "href": "/datenlage?quelle=wien#wien",
+        "href": "/laender/wien",
         "regular": true
        }
       },
@@ -11508,7 +11508,7 @@
       {
        "text": "Kärnten",
        "link": {
-        "href": "/datenlage?quelle=kaernten#kaernten",
+        "href": "/laender/kaernten",
         "regular": true
        }
       },
@@ -11518,7 +11518,7 @@
       {
        "text": "Niederösterreich",
        "link": {
-        "href": "/datenlage?quelle=niederoesterreich#niederoesterreich",
+        "href": "/laender/niederoesterreich",
         "regular": true
        }
       },
@@ -11528,7 +11528,7 @@
       {
        "text": "Oberösterreich",
        "link": {
-        "href": "/datenlage?quelle=oberoesterreich#oberoesterreich",
+        "href": "/laender/oberoesterreich",
         "regular": true
        }
       },
@@ -11538,7 +11538,7 @@
       {
        "text": "Steiermark",
        "link": {
-        "href": "/datenlage?quelle=steiermark#steiermark",
+        "href": "/laender/steiermark",
         "regular": true
        }
       },
@@ -11548,7 +11548,7 @@
       {
        "text": "Tirol",
        "link": {
-        "href": "/datenlage?quelle=tirol#tirol",
+        "href": "/laender/tirol",
         "regular": true
        }
       },
@@ -11558,7 +11558,7 @@
       {
        "text": "Vorarlberg",
        "link": {
-        "href": "/datenlage?quelle=vorarlberg#vorarlberg",
+        "href": "/laender/vorarlberg",
         "regular": true
        }
       },
@@ -11568,7 +11568,7 @@
       {
        "text": "Wien",
        "link": {
-        "href": "/datenlage?quelle=wien#wien",
+        "href": "/laender/wien",
         "regular": true
        }
       },
@@ -11675,7 +11675,7 @@
       {
        "text": "Kärnten",
        "link": {
-        "href": "/datenlage?quelle=kaernten#kaernten",
+        "href": "/laender/kaernten",
         "regular": true
        }
       },
@@ -11685,7 +11685,7 @@
       {
        "text": "Niederösterreich",
        "link": {
-        "href": "/datenlage?quelle=niederoesterreich#niederoesterreich",
+        "href": "/laender/niederoesterreich",
         "regular": true
        }
       },
@@ -11695,7 +11695,7 @@
       {
        "text": "Oberösterreich",
        "link": {
-        "href": "/datenlage?quelle=oberoesterreich#oberoesterreich",
+        "href": "/laender/oberoesterreich",
         "regular": true
        }
       },
@@ -11705,7 +11705,7 @@
       {
        "text": "Steiermark",
        "link": {
-        "href": "/datenlage?quelle=steiermark#steiermark",
+        "href": "/laender/steiermark",
         "regular": true
        }
       },
@@ -11715,7 +11715,7 @@
       {
        "text": "Tirol",
        "link": {
-        "href": "/datenlage?quelle=tirol#tirol",
+        "href": "/laender/tirol",
         "regular": true
        }
       },
@@ -11725,7 +11725,7 @@
       {
        "text": "Vorarlberg",
        "link": {
-        "href": "/datenlage?quelle=vorarlberg#vorarlberg",
+        "href": "/laender/vorarlberg",
         "regular": true
        }
       },
@@ -11735,7 +11735,7 @@
       {
        "text": "Wien",
        "link": {
-        "href": "/datenlage?quelle=wien#wien",
+        "href": "/laender/wien",
         "regular": true
        }
       },
@@ -11844,7 +11844,7 @@
       {
        "text": "Kärnten",
        "link": {
-        "href": "/datenlage?quelle=kaernten#kaernten",
+        "href": "/laender/kaernten",
         "regular": true
        }
       },
@@ -11854,7 +11854,7 @@
       {
        "text": "Niederösterreich",
        "link": {
-        "href": "/datenlage?quelle=niederoesterreich#niederoesterreich",
+        "href": "/laender/niederoesterreich",
         "regular": true
        }
       },
@@ -11864,7 +11864,7 @@
       {
        "text": "Oberösterreich",
        "link": {
-        "href": "/datenlage?quelle=oberoesterreich#oberoesterreich",
+        "href": "/laender/oberoesterreich",
         "regular": true
        }
       },
@@ -11874,7 +11874,7 @@
       {
        "text": "Steiermark",
        "link": {
-        "href": "/datenlage?quelle=steiermark#steiermark",
+        "href": "/laender/steiermark",
         "regular": true
        }
       },
@@ -11884,7 +11884,7 @@
       {
        "text": "Tirol",
        "link": {
-        "href": "/datenlage?quelle=tirol#tirol",
+        "href": "/laender/tirol",
         "regular": true
        }
       },
@@ -11894,7 +11894,7 @@
       {
        "text": "Vorarlberg",
        "link": {
-        "href": "/datenlage?quelle=vorarlberg#vorarlberg",
+        "href": "/laender/vorarlberg",
         "regular": true
        }
       },
@@ -11904,7 +11904,7 @@
       {
        "text": "Wien",
        "link": {
-        "href": "/datenlage?quelle=wien#wien",
+        "href": "/laender/wien",
         "regular": true
        }
       },
@@ -12016,7 +12016,7 @@
       {
        "text": "Kärnten",
        "link": {
-        "href": "/datenlage?quelle=kaernten#kaernten",
+        "href": "/laender/kaernten",
         "regular": true
        }
       },
@@ -12026,7 +12026,7 @@
       {
        "text": "Niederösterreich",
        "link": {
-        "href": "/datenlage?quelle=niederoesterreich#niederoesterreich",
+        "href": "/laender/niederoesterreich",
         "regular": true
        }
       },
@@ -12036,7 +12036,7 @@
       {
        "text": "Oberösterreich",
        "link": {
-        "href": "/datenlage?quelle=oberoesterreich#oberoesterreich",
+        "href": "/laender/oberoesterreich",
         "regular": true
        }
       },
@@ -12046,7 +12046,7 @@
       {
        "text": "Steiermark",
        "link": {
-        "href": "/datenlage?quelle=steiermark#steiermark",
+        "href": "/laender/steiermark",
         "regular": true
        }
       },
@@ -12056,7 +12056,7 @@
       {
        "text": "Tirol",
        "link": {
-        "href": "/datenlage?quelle=tirol#tirol",
+        "href": "/laender/tirol",
         "regular": true
        }
       },
@@ -12066,7 +12066,7 @@
       {
        "text": "Vorarlberg",
        "link": {
-        "href": "/datenlage?quelle=vorarlberg#vorarlberg",
+        "href": "/laender/vorarlberg",
         "regular": true
        }
       },
@@ -12076,7 +12076,7 @@
       {
        "text": "Wien",
        "link": {
-        "href": "/datenlage?quelle=wien#wien",
+        "href": "/laender/wien",
         "regular": true
        }
       },
@@ -16875,7 +16875,7 @@
       {
        "text": "Kärnten",
        "link": {
-        "href": "/datenlage?quelle=kaernten#kaernten",
+        "href": "/laender/kaernten",
         "regular": true
        }
       },
@@ -16885,7 +16885,7 @@
       {
        "text": "Oberösterreich",
        "link": {
-        "href": "/datenlage?quelle=oberoesterreich#oberoesterreich",
+        "href": "/laender/oberoesterreich",
         "regular": true
        }
       },
@@ -16895,7 +16895,7 @@
       {
        "text": "Steiermark",
        "link": {
-        "href": "/datenlage?quelle=steiermark#steiermark",
+        "href": "/laender/steiermark",
         "regular": true
        }
       },
@@ -16905,7 +16905,7 @@
       {
        "text": "Tirol",
        "link": {
-        "href": "/datenlage?quelle=tirol#tirol",
+        "href": "/laender/tirol",
         "regular": true
        }
       },
@@ -16915,7 +16915,7 @@
       {
        "text": "Wien",
        "link": {
-        "href": "/datenlage?quelle=wien#wien",
+        "href": "/laender/wien",
         "regular": true
        }
       },
@@ -17023,7 +17023,7 @@
       {
        "text": "Kärnten",
        "link": {
-        "href": "/datenlage?quelle=kaernten#kaernten",
+        "href": "/laender/kaernten",
         "regular": true
        }
       },
@@ -17033,7 +17033,7 @@
       {
        "text": "Niederösterreich",
        "link": {
-        "href": "/datenlage?quelle=niederoesterreich#niederoesterreich",
+        "href": "/laender/niederoesterreich",
         "regular": true
        }
       },
@@ -17043,7 +17043,7 @@
       {
        "text": "Oberösterreich",
        "link": {
-        "href": "/datenlage?quelle=oberoesterreich#oberoesterreich",
+        "href": "/laender/oberoesterreich",
         "regular": true
        }
       },
@@ -17053,7 +17053,7 @@
       {
        "text": "Steiermark",
        "link": {
-        "href": "/datenlage?quelle=steiermark#steiermark",
+        "href": "/laender/steiermark",
         "regular": true
        }
       },
@@ -17063,7 +17063,7 @@
       {
        "text": "Tirol",
        "link": {
-        "href": "/datenlage?quelle=tirol#tirol",
+        "href": "/laender/tirol",
         "regular": true
        }
       },
@@ -17073,7 +17073,7 @@
       {
        "text": "Vorarlberg",
        "link": {
-        "href": "/datenlage?quelle=vorarlberg#vorarlberg",
+        "href": "/laender/vorarlberg",
         "regular": true
        }
       },
@@ -17083,7 +17083,7 @@
       {
        "text": "Wien",
        "link": {
-        "href": "/datenlage?quelle=wien#wien",
+        "href": "/laender/wien",
         "regular": true
        }
       },
@@ -17194,7 +17194,7 @@
       {
        "text": "Kärnten",
        "link": {
-        "href": "/datenlage?quelle=kaernten#kaernten",
+        "href": "/laender/kaernten",
         "regular": true
        }
       },
@@ -17204,7 +17204,7 @@
       {
        "text": "Niederösterreich",
        "link": {
-        "href": "/datenlage?quelle=niederoesterreich#niederoesterreich",
+        "href": "/laender/niederoesterreich",
         "regular": true
        }
       },
@@ -17214,7 +17214,7 @@
       {
        "text": "Oberösterreich",
        "link": {
-        "href": "/datenlage?quelle=oberoesterreich#oberoesterreich",
+        "href": "/laender/oberoesterreich",
         "regular": true
        }
       },
@@ -17224,7 +17224,7 @@
       {
        "text": "Steiermark",
        "link": {
-        "href": "/datenlage?quelle=steiermark#steiermark",
+        "href": "/laender/steiermark",
         "regular": true
        }
       },
@@ -17234,7 +17234,7 @@
       {
        "text": "Tirol",
        "link": {
-        "href": "/datenlage?quelle=tirol#tirol",
+        "href": "/laender/tirol",
         "regular": true
        }
       },
@@ -17244,7 +17244,7 @@
       {
        "text": "Vorarlberg",
        "link": {
-        "href": "/datenlage?quelle=vorarlberg#vorarlberg",
+        "href": "/laender/vorarlberg",
         "regular": true
        }
       },
@@ -17254,7 +17254,7 @@
       {
        "text": "Wien",
        "link": {
-        "href": "/datenlage?quelle=wien#wien",
+        "href": "/laender/wien",
         "regular": true
        }
       },
@@ -17366,7 +17366,7 @@
       {
        "text": "Kärnten",
        "link": {
-        "href": "/datenlage?quelle=kaernten#kaernten",
+        "href": "/laender/kaernten",
         "regular": true
        }
       },
@@ -17376,7 +17376,7 @@
       {
        "text": "Niederösterreich",
        "link": {
-        "href": "/datenlage?quelle=niederoesterreich#niederoesterreich",
+        "href": "/laender/niederoesterreich",
         "regular": true
        }
       },
@@ -17386,7 +17386,7 @@
       {
        "text": "Oberösterreich",
        "link": {
-        "href": "/datenlage?quelle=oberoesterreich#oberoesterreich",
+        "href": "/laender/oberoesterreich",
         "regular": true
        }
       },
@@ -17396,7 +17396,7 @@
       {
        "text": "Steiermark",
        "link": {
-        "href": "/datenlage?quelle=steiermark#steiermark",
+        "href": "/laender/steiermark",
         "regular": true
        }
       },
@@ -17406,7 +17406,7 @@
       {
        "text": "Tirol",
        "link": {
-        "href": "/datenlage?quelle=tirol#tirol",
+        "href": "/laender/tirol",
         "regular": true
        }
       },
@@ -17416,7 +17416,7 @@
       {
        "text": "Vorarlberg",
        "link": {
-        "href": "/datenlage?quelle=vorarlberg#vorarlberg",
+        "href": "/laender/vorarlberg",
         "regular": true
        }
       },
@@ -17426,7 +17426,7 @@
       {
        "text": "Wien",
        "link": {
-        "href": "/datenlage?quelle=wien#wien",
+        "href": "/laender/wien",
         "regular": true
        }
       },
@@ -17541,7 +17541,7 @@
       {
        "text": "Kärnten",
        "link": {
-        "href": "/datenlage?quelle=kaernten#kaernten",
+        "href": "/laender/kaernten",
         "regular": true
        }
       },
@@ -17551,7 +17551,7 @@
       {
        "text": "Oberösterreich",
        "link": {
-        "href": "/datenlage?quelle=oberoesterreich#oberoesterreich",
+        "href": "/laender/oberoesterreich",
         "regular": true
        }
       },
@@ -17561,7 +17561,7 @@
       {
        "text": "Steiermark",
        "link": {
-        "href": "/datenlage?quelle=steiermark#steiermark",
+        "href": "/laender/steiermark",
         "regular": true
        }
       },
@@ -17571,7 +17571,7 @@
       {
        "text": "Tirol",
        "link": {
-        "href": "/datenlage?quelle=tirol#tirol",
+        "href": "/laender/tirol",
         "regular": true
        }
       },
@@ -17581,7 +17581,7 @@
       {
        "text": "Wien",
        "link": {
-        "href": "/datenlage?quelle=wien#wien",
+        "href": "/laender/wien",
         "regular": true
        }
       },
@@ -17664,7 +17664,7 @@
       {
        "text": "Kärnten",
        "link": {
-        "href": "/datenlage?quelle=kaernten#kaernten",
+        "href": "/laender/kaernten",
         "regular": true
        }
       },
@@ -17674,7 +17674,7 @@
       {
        "text": "Niederösterreich",
        "link": {
-        "href": "/datenlage?quelle=niederoesterreich#niederoesterreich",
+        "href": "/laender/niederoesterreich",
         "regular": true
        }
       },
@@ -17684,7 +17684,7 @@
       {
        "text": "Oberösterreich",
        "link": {
-        "href": "/datenlage?quelle=oberoesterreich#oberoesterreich",
+        "href": "/laender/oberoesterreich",
         "regular": true
        }
       },
@@ -17694,7 +17694,7 @@
       {
        "text": "Steiermark",
        "link": {
-        "href": "/datenlage?quelle=steiermark#steiermark",
+        "href": "/laender/steiermark",
         "regular": true
        }
       },
@@ -17704,7 +17704,7 @@
       {
        "text": "Tirol",
        "link": {
-        "href": "/datenlage?quelle=tirol#tirol",
+        "href": "/laender/tirol",
         "regular": true
        }
       },
@@ -17714,7 +17714,7 @@
       {
        "text": "Vorarlberg",
        "link": {
-        "href": "/datenlage?quelle=vorarlberg#vorarlberg",
+        "href": "/laender/vorarlberg",
         "regular": true
        }
       },
@@ -17724,7 +17724,7 @@
       {
        "text": "Wien",
        "link": {
-        "href": "/datenlage?quelle=wien#wien",
+        "href": "/laender/wien",
         "regular": true
        }
       },
@@ -17828,7 +17828,7 @@
       {
        "text": "Kärnten",
        "link": {
-        "href": "/datenlage?quelle=kaernten#kaernten",
+        "href": "/laender/kaernten",
         "regular": true
        }
       },
@@ -17838,7 +17838,7 @@
       {
        "text": "Niederösterreich",
        "link": {
-        "href": "/datenlage?quelle=niederoesterreich#niederoesterreich",
+        "href": "/laender/niederoesterreich",
         "regular": true
        }
       },
@@ -17848,7 +17848,7 @@
       {
        "text": "Oberösterreich",
        "link": {
-        "href": "/datenlage?quelle=oberoesterreich#oberoesterreich",
+        "href": "/laender/oberoesterreich",
         "regular": true
        }
       },
@@ -17858,7 +17858,7 @@
       {
        "text": "Steiermark",
        "link": {
-        "href": "/datenlage?quelle=steiermark#steiermark",
+        "href": "/laender/steiermark",
         "regular": true
        }
       },
@@ -17868,7 +17868,7 @@
       {
        "text": "Tirol",
        "link": {
-        "href": "/datenlage?quelle=tirol#tirol",
+        "href": "/laender/tirol",
         "regular": true
        }
       },
@@ -17878,7 +17878,7 @@
       {
        "text": "Vorarlberg",
        "link": {
-        "href": "/datenlage?quelle=vorarlberg#vorarlberg",
+        "href": "/laender/vorarlberg",
         "regular": true
        }
       },
@@ -17888,7 +17888,7 @@
       {
        "text": "Wien",
        "link": {
-        "href": "/datenlage?quelle=wien#wien",
+        "href": "/laender/wien",
         "regular": true
        }
       },
@@ -17993,7 +17993,7 @@
       {
        "text": "Kärnten",
        "link": {
-        "href": "/datenlage?quelle=kaernten#kaernten",
+        "href": "/laender/kaernten",
         "regular": true
        }
       },
@@ -18003,7 +18003,7 @@
       {
        "text": "Niederösterreich",
        "link": {
-        "href": "/datenlage?quelle=niederoesterreich#niederoesterreich",
+        "href": "/laender/niederoesterreich",
         "regular": true
        }
       },
@@ -18013,7 +18013,7 @@
       {
        "text": "Oberösterreich",
        "link": {
-        "href": "/datenlage?quelle=oberoesterreich#oberoesterreich",
+        "href": "/laender/oberoesterreich",
         "regular": true
        }
       },
@@ -18023,7 +18023,7 @@
       {
        "text": "Steiermark",
        "link": {
-        "href": "/datenlage?quelle=steiermark#steiermark",
+        "href": "/laender/steiermark",
         "regular": true
        }
       },
@@ -18033,7 +18033,7 @@
       {
        "text": "Tirol",
        "link": {
-        "href": "/datenlage?quelle=tirol#tirol",
+        "href": "/laender/tirol",
         "regular": true
        }
       },
@@ -18043,7 +18043,7 @@
       {
        "text": "Vorarlberg",
        "link": {
-        "href": "/datenlage?quelle=vorarlberg#vorarlberg",
+        "href": "/laender/vorarlberg",
         "regular": true
        }
       },
@@ -18053,7 +18053,7 @@
       {
        "text": "Wien",
        "link": {
-        "href": "/datenlage?quelle=wien#wien",
+        "href": "/laender/wien",
         "regular": true
        }
       },
@@ -18165,7 +18165,7 @@
       {
        "text": "Kärnten",
        "link": {
-        "href": "/datenlage?quelle=kaernten#kaernten",
+        "href": "/laender/kaernten",
         "regular": true
        }
       },
@@ -18175,7 +18175,7 @@
       {
        "text": "Niederösterreich",
        "link": {
-        "href": "/datenlage?quelle=niederoesterreich#niederoesterreich",
+        "href": "/laender/niederoesterreich",
         "regular": true
        }
       },
@@ -18185,7 +18185,7 @@
       {
        "text": "Oberösterreich",
        "link": {
-        "href": "/datenlage?quelle=oberoesterreich#oberoesterreich",
+        "href": "/laender/oberoesterreich",
         "regular": true
        }
       },
@@ -18195,7 +18195,7 @@
       {
        "text": "Steiermark",
        "link": {
-        "href": "/datenlage?quelle=steiermark#steiermark",
+        "href": "/laender/steiermark",
         "regular": true
        }
       },
@@ -18205,7 +18205,7 @@
       {
        "text": "Tirol",
        "link": {
-        "href": "/datenlage?quelle=tirol#tirol",
+        "href": "/laender/tirol",
         "regular": true
        }
       },
@@ -18215,7 +18215,7 @@
       {
        "text": "Vorarlberg",
        "link": {
-        "href": "/datenlage?quelle=vorarlberg#vorarlberg",
+        "href": "/laender/vorarlberg",
         "regular": true
        }
       },
@@ -18225,7 +18225,7 @@
       {
        "text": "Wien",
        "link": {
-        "href": "/datenlage?quelle=wien#wien",
+        "href": "/laender/wien",
         "regular": true
        }
       },
@@ -18326,7 +18326,7 @@
       {
        "text": "Kärnten",
        "link": {
-        "href": "/datenlage?quelle=kaernten#kaernten",
+        "href": "/laender/kaernten",
         "regular": true
        }
       },
@@ -18336,7 +18336,7 @@
       {
        "text": "Oberösterreich",
        "link": {
-        "href": "/datenlage?quelle=oberoesterreich#oberoesterreich",
+        "href": "/laender/oberoesterreich",
         "regular": true
        }
       },
@@ -18346,7 +18346,7 @@
       {
        "text": "Steiermark",
        "link": {
-        "href": "/datenlage?quelle=steiermark#steiermark",
+        "href": "/laender/steiermark",
         "regular": true
        }
       },
@@ -18356,7 +18356,7 @@
       {
        "text": "Tirol",
        "link": {
-        "href": "/datenlage?quelle=tirol#tirol",
+        "href": "/laender/tirol",
         "regular": true
        }
       },
@@ -18366,7 +18366,7 @@
       {
        "text": "Wien",
        "link": {
-        "href": "/datenlage?quelle=wien#wien",
+        "href": "/laender/wien",
         "regular": true
        }
       },
@@ -18449,7 +18449,7 @@
       {
        "text": "Kärnten",
        "link": {
-        "href": "/datenlage?quelle=kaernten#kaernten",
+        "href": "/laender/kaernten",
         "regular": true
        }
       },
@@ -18459,7 +18459,7 @@
       {
        "text": "Niederösterreich",
        "link": {
-        "href": "/datenlage?quelle=niederoesterreich#niederoesterreich",
+        "href": "/laender/niederoesterreich",
         "regular": true
        }
       },
@@ -18469,7 +18469,7 @@
       {
        "text": "Oberösterreich",
        "link": {
-        "href": "/datenlage?quelle=oberoesterreich#oberoesterreich",
+        "href": "/laender/oberoesterreich",
         "regular": true
        }
       },
@@ -18479,7 +18479,7 @@
       {
        "text": "Steiermark",
        "link": {
-        "href": "/datenlage?quelle=steiermark#steiermark",
+        "href": "/laender/steiermark",
         "regular": true
        }
       },
@@ -18489,7 +18489,7 @@
       {
        "text": "Tirol",
        "link": {
-        "href": "/datenlage?quelle=tirol#tirol",
+        "href": "/laender/tirol",
         "regular": true
        }
       },
@@ -18499,7 +18499,7 @@
       {
        "text": "Vorarlberg",
        "link": {
-        "href": "/datenlage?quelle=vorarlberg#vorarlberg",
+        "href": "/laender/vorarlberg",
         "regular": true
        }
       },
@@ -18509,7 +18509,7 @@
       {
        "text": "Wien",
        "link": {
-        "href": "/datenlage?quelle=wien#wien",
+        "href": "/laender/wien",
         "regular": true
        }
       },
@@ -18601,7 +18601,7 @@
       {
        "text": "Kärnten",
        "link": {
-        "href": "/datenlage?quelle=kaernten#kaernten",
+        "href": "/laender/kaernten",
         "regular": true
        }
       },
@@ -18611,7 +18611,7 @@
       {
        "text": "Niederösterreich",
        "link": {
-        "href": "/datenlage?quelle=niederoesterreich#niederoesterreich",
+        "href": "/laender/niederoesterreich",
         "regular": true
        }
       },
@@ -18621,7 +18621,7 @@
       {
        "text": "Oberösterreich",
        "link": {
-        "href": "/datenlage?quelle=oberoesterreich#oberoesterreich",
+        "href": "/laender/oberoesterreich",
         "regular": true
        }
       },
@@ -18631,7 +18631,7 @@
       {
        "text": "Steiermark",
        "link": {
-        "href": "/datenlage?quelle=steiermark#steiermark",
+        "href": "/laender/steiermark",
         "regular": true
        }
       },
@@ -18641,7 +18641,7 @@
       {
        "text": "Tirol",
        "link": {
-        "href": "/datenlage?quelle=tirol#tirol",
+        "href": "/laender/tirol",
         "regular": true
        }
       },
@@ -18651,7 +18651,7 @@
       {
        "text": "Vorarlberg",
        "link": {
-        "href": "/datenlage?quelle=vorarlberg#vorarlberg",
+        "href": "/laender/vorarlberg",
         "regular": true
        }
       },
@@ -18661,7 +18661,7 @@
       {
        "text": "Wien",
        "link": {
-        "href": "/datenlage?quelle=wien#wien",
+        "href": "/laender/wien",
         "regular": true
        }
       },
@@ -18763,7 +18763,7 @@
       {
        "text": "Kärnten",
        "link": {
-        "href": "/datenlage?quelle=kaernten#kaernten",
+        "href": "/laender/kaernten",
         "regular": true
        }
       },
@@ -18773,7 +18773,7 @@
       {
        "text": "Niederösterreich",
        "link": {
-        "href": "/datenlage?quelle=niederoesterreich#niederoesterreich",
+        "href": "/laender/niederoesterreich",
         "regular": true
        }
       },
@@ -18783,7 +18783,7 @@
       {
        "text": "Oberösterreich",
        "link": {
-        "href": "/datenlage?quelle=oberoesterreich#oberoesterreich",
+        "href": "/laender/oberoesterreich",
         "regular": true
        }
       },
@@ -18793,7 +18793,7 @@
       {
        "text": "Steiermark",
        "link": {
-        "href": "/datenlage?quelle=steiermark#steiermark",
+        "href": "/laender/steiermark",
         "regular": true
        }
       },
@@ -18803,7 +18803,7 @@
       {
        "text": "Tirol",
        "link": {
-        "href": "/datenlage?quelle=tirol#tirol",
+        "href": "/laender/tirol",
         "regular": true
        }
       },
@@ -18813,7 +18813,7 @@
       {
        "text": "Vorarlberg",
        "link": {
-        "href": "/datenlage?quelle=vorarlberg#vorarlberg",
+        "href": "/laender/vorarlberg",
         "regular": true
        }
       },
@@ -18823,7 +18823,7 @@
       {
        "text": "Wien",
        "link": {
-        "href": "/datenlage?quelle=wien#wien",
+        "href": "/laender/wien",
         "regular": true
        }
       },
@@ -18982,7 +18982,7 @@
       {
        "text": "Kärnten",
        "link": {
-        "href": "/datenlage?quelle=kaernten#kaernten",
+        "href": "/laender/kaernten",
         "regular": true
        }
       },
@@ -18992,7 +18992,7 @@
       {
        "text": "Niederösterreich",
        "link": {
-        "href": "/datenlage?quelle=niederoesterreich#niederoesterreich",
+        "href": "/laender/niederoesterreich",
         "regular": true
        }
       },
@@ -19002,7 +19002,7 @@
       {
        "text": "Oberösterreich",
        "link": {
-        "href": "/datenlage?quelle=oberoesterreich#oberoesterreich",
+        "href": "/laender/oberoesterreich",
         "regular": true
        }
       },
@@ -19012,7 +19012,7 @@
       {
        "text": "Steiermark",
        "link": {
-        "href": "/datenlage?quelle=steiermark#steiermark",
+        "href": "/laender/steiermark",
         "regular": true
        }
       },
@@ -19022,7 +19022,7 @@
       {
        "text": "Tirol",
        "link": {
-        "href": "/datenlage?quelle=tirol#tirol",
+        "href": "/laender/tirol",
         "regular": true
        }
       },
@@ -19032,7 +19032,7 @@
       {
        "text": "Vorarlberg",
        "link": {
-        "href": "/datenlage?quelle=vorarlberg#vorarlberg",
+        "href": "/laender/vorarlberg",
         "regular": true
        }
       },
@@ -19042,7 +19042,7 @@
       {
        "text": "Wien",
        "link": {
-        "href": "/datenlage?quelle=wien#wien",
+        "href": "/laender/wien",
         "regular": true
        }
       },
@@ -19192,7 +19192,7 @@
       {
        "text": "Kärnten",
        "link": {
-        "href": "/datenlage?quelle=kaernten#kaernten",
+        "href": "/laender/kaernten",
         "regular": true
        }
       },
@@ -19202,7 +19202,7 @@
       {
        "text": "Oberösterreich",
        "link": {
-        "href": "/datenlage?quelle=oberoesterreich#oberoesterreich",
+        "href": "/laender/oberoesterreich",
         "regular": true
        }
       },
@@ -19212,7 +19212,7 @@
       {
        "text": "Steiermark",
        "link": {
-        "href": "/datenlage?quelle=steiermark#steiermark",
+        "href": "/laender/steiermark",
         "regular": true
        }
       },
@@ -19222,7 +19222,7 @@
       {
        "text": "Tirol",
        "link": {
-        "href": "/datenlage?quelle=tirol#tirol",
+        "href": "/laender/tirol",
         "regular": true
        }
       },
@@ -19232,7 +19232,7 @@
       {
        "text": "Wien",
        "link": {
-        "href": "/datenlage?quelle=wien#wien",
+        "href": "/laender/wien",
         "regular": true
        }
       },
@@ -19357,7 +19357,7 @@
       {
        "text": "Kärnten",
        "link": {
-        "href": "/datenlage?quelle=kaernten#kaernten",
+        "href": "/laender/kaernten",
         "regular": true
        }
       },
@@ -19367,7 +19367,7 @@
       {
        "text": "Niederösterreich",
        "link": {
-        "href": "/datenlage?quelle=niederoesterreich#niederoesterreich",
+        "href": "/laender/niederoesterreich",
         "regular": true
        }
       },
@@ -19377,7 +19377,7 @@
       {
        "text": "Oberösterreich",
        "link": {
-        "href": "/datenlage?quelle=oberoesterreich#oberoesterreich",
+        "href": "/laender/oberoesterreich",
         "regular": true
        }
       },
@@ -19387,7 +19387,7 @@
       {
        "text": "Steiermark",
        "link": {
-        "href": "/datenlage?quelle=steiermark#steiermark",
+        "href": "/laender/steiermark",
         "regular": true
        }
       },
@@ -19397,7 +19397,7 @@
       {
        "text": "Tirol",
        "link": {
-        "href": "/datenlage?quelle=tirol#tirol",
+        "href": "/laender/tirol",
         "regular": true
        }
       },
@@ -19407,7 +19407,7 @@
       {
        "text": "Vorarlberg",
        "link": {
-        "href": "/datenlage?quelle=vorarlberg#vorarlberg",
+        "href": "/laender/vorarlberg",
         "regular": true
        }
       },
@@ -19417,7 +19417,7 @@
       {
        "text": "Wien",
        "link": {
-        "href": "/datenlage?quelle=wien#wien",
+        "href": "/laender/wien",
         "regular": true
        }
       },
@@ -19567,7 +19567,7 @@
       {
        "text": "Kärnten",
        "link": {
-        "href": "/datenlage?quelle=kaernten#kaernten",
+        "href": "/laender/kaernten",
         "regular": true
        }
       },
@@ -19577,7 +19577,7 @@
       {
        "text": "Niederösterreich",
        "link": {
-        "href": "/datenlage?quelle=niederoesterreich#niederoesterreich",
+        "href": "/laender/niederoesterreich",
         "regular": true
        }
       },
@@ -19587,7 +19587,7 @@
       {
        "text": "Oberösterreich",
        "link": {
-        "href": "/datenlage?quelle=oberoesterreich#oberoesterreich",
+        "href": "/laender/oberoesterreich",
         "regular": true
        }
       },
@@ -19597,7 +19597,7 @@
       {
        "text": "Steiermark",
        "link": {
-        "href": "/datenlage?quelle=steiermark#steiermark",
+        "href": "/laender/steiermark",
         "regular": true
        }
       },
@@ -19607,7 +19607,7 @@
       {
        "text": "Tirol",
        "link": {
-        "href": "/datenlage?quelle=tirol#tirol",
+        "href": "/laender/tirol",
         "regular": true
        }
       },
@@ -19617,7 +19617,7 @@
       {
        "text": "Vorarlberg",
        "link": {
-        "href": "/datenlage?quelle=vorarlberg#vorarlberg",
+        "href": "/laender/vorarlberg",
         "regular": true
        }
       },
@@ -19627,7 +19627,7 @@
       {
        "text": "Wien",
        "link": {
-        "href": "/datenlage?quelle=wien#wien",
+        "href": "/laender/wien",
         "regular": true
        }
       },
@@ -19846,7 +19846,7 @@
       {
        "text": "Kärnten",
        "link": {
-        "href": "/datenlage?quelle=kaernten#kaernten",
+        "href": "/laender/kaernten",
         "regular": true
        }
       },
@@ -19856,7 +19856,7 @@
       {
        "text": "Niederösterreich",
        "link": {
-        "href": "/datenlage?quelle=niederoesterreich#niederoesterreich",
+        "href": "/laender/niederoesterreich",
         "regular": true
        }
       },
@@ -19866,7 +19866,7 @@
       {
        "text": "Oberösterreich",
        "link": {
-        "href": "/datenlage?quelle=oberoesterreich#oberoesterreich",
+        "href": "/laender/oberoesterreich",
         "regular": true
        }
       },
@@ -19876,7 +19876,7 @@
       {
        "text": "Steiermark",
        "link": {
-        "href": "/datenlage?quelle=steiermark#steiermark",
+        "href": "/laender/steiermark",
         "regular": true
        }
       },
@@ -19886,7 +19886,7 @@
       {
        "text": "Tirol",
        "link": {
-        "href": "/datenlage?quelle=tirol#tirol",
+        "href": "/laender/tirol",
         "regular": true
        }
       },
@@ -19896,7 +19896,7 @@
       {
        "text": "Vorarlberg",
        "link": {
-        "href": "/datenlage?quelle=vorarlberg#vorarlberg",
+        "href": "/laender/vorarlberg",
         "regular": true
        }
       },
@@ -19906,7 +19906,7 @@
       {
        "text": "Wien",
        "link": {
-        "href": "/datenlage?quelle=wien#wien",
+        "href": "/laender/wien",
         "regular": true
        }
       },
@@ -20116,7 +20116,7 @@
       {
        "text": "Kärnten",
        "link": {
-        "href": "/datenlage?quelle=kaernten#kaernten",
+        "href": "/laender/kaernten",
         "regular": true
        }
       },
@@ -20126,7 +20126,7 @@
       {
        "text": "Niederösterreich",
        "link": {
-        "href": "/datenlage?quelle=niederoesterreich#niederoesterreich",
+        "href": "/laender/niederoesterreich",
         "regular": true
        }
       },
@@ -20136,7 +20136,7 @@
       {
        "text": "Oberösterreich",
        "link": {
-        "href": "/datenlage?quelle=oberoesterreich#oberoesterreich",
+        "href": "/laender/oberoesterreich",
         "regular": true
        }
       },
@@ -20146,7 +20146,7 @@
       {
        "text": "Steiermark",
        "link": {
-        "href": "/datenlage?quelle=steiermark#steiermark",
+        "href": "/laender/steiermark",
         "regular": true
        }
       },
@@ -20156,7 +20156,7 @@
       {
        "text": "Tirol",
        "link": {
-        "href": "/datenlage?quelle=tirol#tirol",
+        "href": "/laender/tirol",
         "regular": true
        }
       },
@@ -20166,7 +20166,7 @@
       {
        "text": "Vorarlberg",
        "link": {
-        "href": "/datenlage?quelle=vorarlberg#vorarlberg",
+        "href": "/laender/vorarlberg",
         "regular": true
        }
       },
@@ -20176,7 +20176,7 @@
       {
        "text": "Wien",
        "link": {
-        "href": "/datenlage?quelle=wien#wien",
+        "href": "/laender/wien",
         "regular": true
        }
       },
@@ -20360,7 +20360,7 @@
       {
        "text": "Kärnten",
        "link": {
-        "href": "/datenlage?quelle=kaernten#kaernten",
+        "href": "/laender/kaernten",
         "regular": true
        }
       },
@@ -20370,7 +20370,7 @@
       {
        "text": "Oberösterreich",
        "link": {
-        "href": "/datenlage?quelle=oberoesterreich#oberoesterreich",
+        "href": "/laender/oberoesterreich",
         "regular": true
        }
       },
@@ -20380,7 +20380,7 @@
       {
        "text": "Steiermark",
        "link": {
-        "href": "/datenlage?quelle=steiermark#steiermark",
+        "href": "/laender/steiermark",
         "regular": true
        }
       },
@@ -20390,7 +20390,7 @@
       {
        "text": "Tirol",
        "link": {
-        "href": "/datenlage?quelle=tirol#tirol",
+        "href": "/laender/tirol",
         "regular": true
        }
       },
@@ -20400,7 +20400,7 @@
       {
        "text": "Wien",
        "link": {
-        "href": "/datenlage?quelle=wien#wien",
+        "href": "/laender/wien",
         "regular": true
        }
       },
@@ -20545,7 +20545,7 @@
       {
        "text": "Kärnten",
        "link": {
-        "href": "/datenlage?quelle=kaernten#kaernten",
+        "href": "/laender/kaernten",
         "regular": true
        }
       },
@@ -20555,7 +20555,7 @@
       {
        "text": "Niederösterreich",
        "link": {
-        "href": "/datenlage?quelle=niederoesterreich#niederoesterreich",
+        "href": "/laender/niederoesterreich",
         "regular": true
        }
       },
@@ -20565,7 +20565,7 @@
       {
        "text": "Oberösterreich",
        "link": {
-        "href": "/datenlage?quelle=oberoesterreich#oberoesterreich",
+        "href": "/laender/oberoesterreich",
         "regular": true
        }
       },
@@ -20575,7 +20575,7 @@
       {
        "text": "Steiermark",
        "link": {
-        "href": "/datenlage?quelle=steiermark#steiermark",
+        "href": "/laender/steiermark",
         "regular": true
        }
       },
@@ -20585,7 +20585,7 @@
       {
        "text": "Tirol",
        "link": {
-        "href": "/datenlage?quelle=tirol#tirol",
+        "href": "/laender/tirol",
         "regular": true
        }
       },
@@ -20595,7 +20595,7 @@
       {
        "text": "Vorarlberg",
        "link": {
-        "href": "/datenlage?quelle=vorarlberg#vorarlberg",
+        "href": "/laender/vorarlberg",
         "regular": true
        }
       },
@@ -20605,7 +20605,7 @@
       {
        "text": "Wien",
        "link": {
-        "href": "/datenlage?quelle=wien#wien",
+        "href": "/laender/wien",
         "regular": true
        }
       },
@@ -20792,7 +20792,7 @@
       {
        "text": "Kärnten",
        "link": {
-        "href": "/datenlage?quelle=kaernten#kaernten",
+        "href": "/laender/kaernten",
         "regular": true
        }
       },
@@ -20802,7 +20802,7 @@
       {
        "text": "Niederösterreich",
        "link": {
-        "href": "/datenlage?quelle=niederoesterreich#niederoesterreich",
+        "href": "/laender/niederoesterreich",
         "regular": true
        }
       },
@@ -20812,7 +20812,7 @@
       {
        "text": "Oberösterreich",
        "link": {
-        "href": "/datenlage?quelle=oberoesterreich#oberoesterreich",
+        "href": "/laender/oberoesterreich",
         "regular": true
        }
       },
@@ -20822,7 +20822,7 @@
       {
        "text": "Steiermark",
        "link": {
-        "href": "/datenlage?quelle=steiermark#steiermark",
+        "href": "/laender/steiermark",
         "regular": true
        }
       },
@@ -20832,7 +20832,7 @@
       {
        "text": "Tirol",
        "link": {
-        "href": "/datenlage?quelle=tirol#tirol",
+        "href": "/laender/tirol",
         "regular": true
        }
       },
@@ -20842,7 +20842,7 @@
       {
        "text": "Vorarlberg",
        "link": {
-        "href": "/datenlage?quelle=vorarlberg#vorarlberg",
+        "href": "/laender/vorarlberg",
         "regular": true
        }
       },
@@ -20852,7 +20852,7 @@
       {
        "text": "Wien",
        "link": {
-        "href": "/datenlage?quelle=wien#wien",
+        "href": "/laender/wien",
         "regular": true
        }
       },
@@ -20971,7 +20971,7 @@
       {
        "text": "Kärnten",
        "link": {
-        "href": "/datenlage?quelle=kaernten#kaernten",
+        "href": "/laender/kaernten",
         "regular": true
        }
       },
@@ -20981,7 +20981,7 @@
       {
        "text": "Niederösterreich",
        "link": {
-        "href": "/datenlage?quelle=niederoesterreich#niederoesterreich",
+        "href": "/laender/niederoesterreich",
         "regular": true
        }
       },
@@ -20991,7 +20991,7 @@
       {
        "text": "Oberösterreich",
        "link": {
-        "href": "/datenlage?quelle=oberoesterreich#oberoesterreich",
+        "href": "/laender/oberoesterreich",
         "regular": true
        }
       },
@@ -21001,7 +21001,7 @@
       {
        "text": "Steiermark",
        "link": {
-        "href": "/datenlage?quelle=steiermark#steiermark",
+        "href": "/laender/steiermark",
         "regular": true
        }
       },
@@ -21011,7 +21011,7 @@
       {
        "text": "Tirol",
        "link": {
-        "href": "/datenlage?quelle=tirol#tirol",
+        "href": "/laender/tirol",
         "regular": true
        }
       },
@@ -21021,7 +21021,7 @@
       {
        "text": "Vorarlberg",
        "link": {
-        "href": "/datenlage?quelle=vorarlberg#vorarlberg",
+        "href": "/laender/vorarlberg",
         "regular": true
        }
       },
@@ -21031,7 +21031,7 @@
       {
        "text": "Wien",
        "link": {
-        "href": "/datenlage?quelle=wien#wien",
+        "href": "/laender/wien",
         "regular": true
        }
       },
@@ -21123,7 +21123,7 @@
       {
        "text": "Kärnten",
        "link": {
-        "href": "/datenlage?quelle=kaernten#kaernten",
+        "href": "/laender/kaernten",
         "regular": true
        }
       },
@@ -21133,7 +21133,7 @@
       {
        "text": "Niederösterreich",
        "link": {
-        "href": "/datenlage?quelle=niederoesterreich#niederoesterreich",
+        "href": "/laender/niederoesterreich",
         "regular": true
        }
       },
@@ -21143,7 +21143,7 @@
       {
        "text": "Oberösterreich",
        "link": {
-        "href": "/datenlage?quelle=oberoesterreich#oberoesterreich",
+        "href": "/laender/oberoesterreich",
         "regular": true
        }
       },
@@ -21153,7 +21153,7 @@
       {
        "text": "Steiermark",
        "link": {
-        "href": "/datenlage?quelle=steiermark#steiermark",
+        "href": "/laender/steiermark",
         "regular": true
        }
       },
@@ -21163,7 +21163,7 @@
       {
        "text": "Tirol",
        "link": {
-        "href": "/datenlage?quelle=tirol#tirol",
+        "href": "/laender/tirol",
         "regular": true
        }
       },
@@ -21173,7 +21173,7 @@
       {
        "text": "Vorarlberg",
        "link": {
-        "href": "/datenlage?quelle=vorarlberg#vorarlberg",
+        "href": "/laender/vorarlberg",
         "regular": true
        }
       },
@@ -21183,7 +21183,7 @@
       {
        "text": "Wien",
        "link": {
-        "href": "/datenlage?quelle=wien#wien",
+        "href": "/laender/wien",
         "regular": true
        }
       },
@@ -21285,7 +21285,7 @@
       {
        "text": "Kärnten",
        "link": {
-        "href": "/datenlage?quelle=kaernten#kaernten",
+        "href": "/laender/kaernten",
         "regular": true
        }
       },
@@ -21295,7 +21295,7 @@
       {
        "text": "Oberösterreich",
        "link": {
-        "href": "/datenlage?quelle=oberoesterreich#oberoesterreich",
+        "href": "/laender/oberoesterreich",
         "regular": true
        }
       },
@@ -21305,7 +21305,7 @@
       {
        "text": "Steiermark",
        "link": {
-        "href": "/datenlage?quelle=steiermark#steiermark",
+        "href": "/laender/steiermark",
         "regular": true
        }
       },
@@ -21315,7 +21315,7 @@
       {
        "text": "Tirol",
        "link": {
-        "href": "/datenlage?quelle=tirol#tirol",
+        "href": "/laender/tirol",
         "regular": true
        }
       },
@@ -21325,7 +21325,7 @@
       {
        "text": "Wien",
        "link": {
-        "href": "/datenlage?quelle=wien#wien",
+        "href": "/laender/wien",
         "regular": true
        }
       },
@@ -21413,7 +21413,7 @@
       {
        "text": "Kärnten",
        "link": {
-        "href": "/datenlage?quelle=kaernten#kaernten",
+        "href": "/laender/kaernten",
         "regular": true
        }
       },
@@ -21423,7 +21423,7 @@
       {
        "text": "Niederösterreich",
        "link": {
-        "href": "/datenlage?quelle=niederoesterreich#niederoesterreich",
+        "href": "/laender/niederoesterreich",
         "regular": true
        }
       },
@@ -21433,7 +21433,7 @@
       {
        "text": "Oberösterreich",
        "link": {
-        "href": "/datenlage?quelle=oberoesterreich#oberoesterreich",
+        "href": "/laender/oberoesterreich",
         "regular": true
        }
       },
@@ -21443,7 +21443,7 @@
       {
        "text": "Steiermark",
        "link": {
-        "href": "/datenlage?quelle=steiermark#steiermark",
+        "href": "/laender/steiermark",
         "regular": true
        }
       },
@@ -21453,7 +21453,7 @@
       {
        "text": "Tirol",
        "link": {
-        "href": "/datenlage?quelle=tirol#tirol",
+        "href": "/laender/tirol",
         "regular": true
        }
       },
@@ -21463,7 +21463,7 @@
       {
        "text": "Vorarlberg",
        "link": {
-        "href": "/datenlage?quelle=vorarlberg#vorarlberg",
+        "href": "/laender/vorarlberg",
         "regular": true
        }
       },
@@ -21473,7 +21473,7 @@
       {
        "text": "Wien",
        "link": {
-        "href": "/datenlage?quelle=wien#wien",
+        "href": "/laender/wien",
         "regular": true
        }
       },
@@ -21548,7 +21548,7 @@
       {
        "text": "Kärnten",
        "link": {
-        "href": "/datenlage?quelle=kaernten#kaernten",
+        "href": "/laender/kaernten",
         "regular": true
        }
       },
@@ -21558,7 +21558,7 @@
       {
        "text": "Niederösterreich",
        "link": {
-        "href": "/datenlage?quelle=niederoesterreich#niederoesterreich",
+        "href": "/laender/niederoesterreich",
         "regular": true
        }
       },
@@ -21568,7 +21568,7 @@
       {
        "text": "Oberösterreich",
        "link": {
-        "href": "/datenlage?quelle=oberoesterreich#oberoesterreich",
+        "href": "/laender/oberoesterreich",
         "regular": true
        }
       },
@@ -21578,7 +21578,7 @@
       {
        "text": "Steiermark",
        "link": {
-        "href": "/datenlage?quelle=steiermark#steiermark",
+        "href": "/laender/steiermark",
         "regular": true
        }
       },
@@ -21588,7 +21588,7 @@
       {
        "text": "Tirol",
        "link": {
-        "href": "/datenlage?quelle=tirol#tirol",
+        "href": "/laender/tirol",
         "regular": true
        }
       },
@@ -21598,7 +21598,7 @@
       {
        "text": "Vorarlberg",
        "link": {
-        "href": "/datenlage?quelle=vorarlberg#vorarlberg",
+        "href": "/laender/vorarlberg",
         "regular": true
        }
       },
@@ -21608,7 +21608,7 @@
       {
        "text": "Wien",
        "link": {
-        "href": "/datenlage?quelle=wien#wien",
+        "href": "/laender/wien",
         "regular": true
        }
       },
@@ -21745,7 +21745,7 @@
       {
        "text": "Kärnten",
        "link": {
-        "href": "/datenlage?quelle=kaernten#kaernten",
+        "href": "/laender/kaernten",
         "regular": true
        }
       },
@@ -21755,7 +21755,7 @@
       {
        "text": "Niederösterreich",
        "link": {
-        "href": "/datenlage?quelle=niederoesterreich#niederoesterreich",
+        "href": "/laender/niederoesterreich",
         "regular": true
        }
       },
@@ -21765,7 +21765,7 @@
       {
        "text": "Oberösterreich",
        "link": {
-        "href": "/datenlage?quelle=oberoesterreich#oberoesterreich",
+        "href": "/laender/oberoesterreich",
         "regular": true
        }
       },
@@ -21775,7 +21775,7 @@
       {
        "text": "Steiermark",
        "link": {
-        "href": "/datenlage?quelle=steiermark#steiermark",
+        "href": "/laender/steiermark",
         "regular": true
        }
       },
@@ -21785,7 +21785,7 @@
       {
        "text": "Tirol",
        "link": {
-        "href": "/datenlage?quelle=tirol#tirol",
+        "href": "/laender/tirol",
         "regular": true
        }
       },
@@ -21795,7 +21795,7 @@
       {
        "text": "Vorarlberg",
        "link": {
-        "href": "/datenlage?quelle=vorarlberg#vorarlberg",
+        "href": "/laender/vorarlberg",
         "regular": true
        }
       },
@@ -21805,7 +21805,7 @@
       {
        "text": "Wien",
        "link": {
-        "href": "/datenlage?quelle=wien#wien",
+        "href": "/laender/wien",
         "regular": true
        }
       },
@@ -21945,7 +21945,7 @@
       {
        "text": "Kärnten",
        "link": {
-        "href": "/datenlage?quelle=kaernten#kaernten",
+        "href": "/laender/kaernten",
         "regular": true
        }
       },
@@ -21955,7 +21955,7 @@
       {
        "text": "Niederösterreich",
        "link": {
-        "href": "/datenlage?quelle=niederoesterreich#niederoesterreich",
+        "href": "/laender/niederoesterreich",
         "regular": true
        }
       },
@@ -21965,7 +21965,7 @@
       {
        "text": "Oberösterreich",
        "link": {
-        "href": "/datenlage?quelle=oberoesterreich#oberoesterreich",
+        "href": "/laender/oberoesterreich",
         "regular": true
        }
       },
@@ -21975,7 +21975,7 @@
       {
        "text": "Steiermark",
        "link": {
-        "href": "/datenlage?quelle=steiermark#steiermark",
+        "href": "/laender/steiermark",
         "regular": true
        }
       },
@@ -21985,7 +21985,7 @@
       {
        "text": "Tirol",
        "link": {
-        "href": "/datenlage?quelle=tirol#tirol",
+        "href": "/laender/tirol",
         "regular": true
        }
       },
@@ -21995,7 +21995,7 @@
       {
        "text": "Vorarlberg",
        "link": {
-        "href": "/datenlage?quelle=vorarlberg#vorarlberg",
+        "href": "/laender/vorarlberg",
         "regular": true
        }
       },
@@ -22005,7 +22005,7 @@
       {
        "text": "Wien",
        "link": {
-        "href": "/datenlage?quelle=wien#wien",
+        "href": "/laender/wien",
         "regular": true
        }
       },
@@ -22133,7 +22133,7 @@
       {
        "text": "Kärnten",
        "link": {
-        "href": "/datenlage?quelle=kaernten#kaernten",
+        "href": "/laender/kaernten",
         "regular": true
        }
       },
@@ -22143,7 +22143,7 @@
       {
        "text": "Oberösterreich",
        "link": {
-        "href": "/datenlage?quelle=oberoesterreich#oberoesterreich",
+        "href": "/laender/oberoesterreich",
         "regular": true
        }
       },
@@ -22153,7 +22153,7 @@
       {
        "text": "Steiermark",
        "link": {
-        "href": "/datenlage?quelle=steiermark#steiermark",
+        "href": "/laender/steiermark",
         "regular": true
        }
       },
@@ -22163,7 +22163,7 @@
       {
        "text": "Tirol",
        "link": {
-        "href": "/datenlage?quelle=tirol#tirol",
+        "href": "/laender/tirol",
         "regular": true
        }
       },
@@ -22173,7 +22173,7 @@
       {
        "text": "Wien",
        "link": {
-        "href": "/datenlage?quelle=wien#wien",
+        "href": "/laender/wien",
         "regular": true
        }
       },
@@ -22256,7 +22256,7 @@
       {
        "text": "Kärnten",
        "link": {
-        "href": "/datenlage?quelle=kaernten#kaernten",
+        "href": "/laender/kaernten",
         "regular": true
        }
       },
@@ -22266,7 +22266,7 @@
       {
        "text": "Niederösterreich",
        "link": {
-        "href": "/datenlage?quelle=niederoesterreich#niederoesterreich",
+        "href": "/laender/niederoesterreich",
         "regular": true
        }
       },
@@ -22276,7 +22276,7 @@
       {
        "text": "Oberösterreich",
        "link": {
-        "href": "/datenlage?quelle=oberoesterreich#oberoesterreich",
+        "href": "/laender/oberoesterreich",
         "regular": true
        }
       },
@@ -22286,7 +22286,7 @@
       {
        "text": "Steiermark",
        "link": {
-        "href": "/datenlage?quelle=steiermark#steiermark",
+        "href": "/laender/steiermark",
         "regular": true
        }
       },
@@ -22296,7 +22296,7 @@
       {
        "text": "Tirol",
        "link": {
-        "href": "/datenlage?quelle=tirol#tirol",
+        "href": "/laender/tirol",
         "regular": true
        }
       },
@@ -22306,7 +22306,7 @@
       {
        "text": "Vorarlberg",
        "link": {
-        "href": "/datenlage?quelle=vorarlberg#vorarlberg",
+        "href": "/laender/vorarlberg",
         "regular": true
        }
       },
@@ -22316,7 +22316,7 @@
       {
        "text": "Wien",
        "link": {
-        "href": "/datenlage?quelle=wien#wien",
+        "href": "/laender/wien",
         "regular": true
        }
       },
@@ -22442,7 +22442,7 @@
       {
        "text": "Kärnten",
        "link": {
-        "href": "/datenlage?quelle=kaernten#kaernten",
+        "href": "/laender/kaernten",
         "regular": true
        }
       },
@@ -22452,7 +22452,7 @@
       {
        "text": "Niederösterreich",
        "link": {
-        "href": "/datenlage?quelle=niederoesterreich#niederoesterreich",
+        "href": "/laender/niederoesterreich",
         "regular": true
        }
       },
@@ -22462,7 +22462,7 @@
       {
        "text": "Oberösterreich",
        "link": {
-        "href": "/datenlage?quelle=oberoesterreich#oberoesterreich",
+        "href": "/laender/oberoesterreich",
         "regular": true
        }
       },
@@ -22472,7 +22472,7 @@
       {
        "text": "Steiermark",
        "link": {
-        "href": "/datenlage?quelle=steiermark#steiermark",
+        "href": "/laender/steiermark",
         "regular": true
        }
       },
@@ -22482,7 +22482,7 @@
       {
        "text": "Tirol",
        "link": {
-        "href": "/datenlage?quelle=tirol#tirol",
+        "href": "/laender/tirol",
         "regular": true
        }
       },
@@ -22492,7 +22492,7 @@
       {
        "text": "Vorarlberg",
        "link": {
-        "href": "/datenlage?quelle=vorarlberg#vorarlberg",
+        "href": "/laender/vorarlberg",
         "regular": true
        }
       },
@@ -22502,7 +22502,7 @@
       {
        "text": "Wien",
        "link": {
-        "href": "/datenlage?quelle=wien#wien",
+        "href": "/laender/wien",
         "regular": true
        }
       },
@@ -24618,7 +24618,7 @@
       {
        "text": "Kärnten",
        "link": {
-        "href": "/datenlage?quelle=kaernten#kaernten",
+        "href": "/laender/kaernten",
         "regular": true
        }
       },
@@ -24628,7 +24628,7 @@
       {
        "text": "Oberösterreich",
        "link": {
-        "href": "/datenlage?quelle=oberoesterreich#oberoesterreich",
+        "href": "/laender/oberoesterreich",
         "regular": true
        }
       },
@@ -24638,7 +24638,7 @@
       {
        "text": "Steiermark",
        "link": {
-        "href": "/datenlage?quelle=steiermark#steiermark",
+        "href": "/laender/steiermark",
         "regular": true
        }
       },
@@ -24648,7 +24648,7 @@
       {
        "text": "Tirol",
        "link": {
-        "href": "/datenlage?quelle=tirol#tirol",
+        "href": "/laender/tirol",
         "regular": true
        }
       },
@@ -24658,7 +24658,7 @@
       {
        "text": "Wien",
        "link": {
-        "href": "/datenlage?quelle=wien#wien",
+        "href": "/laender/wien",
         "regular": true
        }
       },
@@ -24780,7 +24780,7 @@
       {
        "text": "Kärnten",
        "link": {
-        "href": "/datenlage?quelle=kaernten#kaernten",
+        "href": "/laender/kaernten",
         "regular": true
        }
       },
@@ -24790,7 +24790,7 @@
       {
        "text": "Niederösterreich",
        "link": {
-        "href": "/datenlage?quelle=niederoesterreich#niederoesterreich",
+        "href": "/laender/niederoesterreich",
         "regular": true
        }
       },
@@ -24800,7 +24800,7 @@
       {
        "text": "Oberösterreich",
        "link": {
-        "href": "/datenlage?quelle=oberoesterreich#oberoesterreich",
+        "href": "/laender/oberoesterreich",
         "regular": true
        }
       },
@@ -24810,7 +24810,7 @@
       {
        "text": "Steiermark",
        "link": {
-        "href": "/datenlage?quelle=steiermark#steiermark",
+        "href": "/laender/steiermark",
         "regular": true
        }
       },
@@ -24820,7 +24820,7 @@
       {
        "text": "Tirol",
        "link": {
-        "href": "/datenlage?quelle=tirol#tirol",
+        "href": "/laender/tirol",
         "regular": true
        }
       },
@@ -24830,7 +24830,7 @@
       {
        "text": "Vorarlberg",
        "link": {
-        "href": "/datenlage?quelle=vorarlberg#vorarlberg",
+        "href": "/laender/vorarlberg",
         "regular": true
        }
       },
@@ -24840,7 +24840,7 @@
       {
        "text": "Wien",
        "link": {
-        "href": "/datenlage?quelle=wien#wien",
+        "href": "/laender/wien",
         "regular": true
        }
       },
@@ -24969,7 +24969,7 @@
       {
        "text": "Kärnten",
        "link": {
-        "href": "/datenlage?quelle=kaernten#kaernten",
+        "href": "/laender/kaernten",
         "regular": true
        }
       },
@@ -24979,7 +24979,7 @@
       {
        "text": "Niederösterreich",
        "link": {
-        "href": "/datenlage?quelle=niederoesterreich#niederoesterreich",
+        "href": "/laender/niederoesterreich",
         "regular": true
        }
       },
@@ -24989,7 +24989,7 @@
       {
        "text": "Oberösterreich",
        "link": {
-        "href": "/datenlage?quelle=oberoesterreich#oberoesterreich",
+        "href": "/laender/oberoesterreich",
         "regular": true
        }
       },
@@ -24999,7 +24999,7 @@
       {
        "text": "Steiermark",
        "link": {
-        "href": "/datenlage?quelle=steiermark#steiermark",
+        "href": "/laender/steiermark",
         "regular": true
        }
       },
@@ -25009,7 +25009,7 @@
       {
        "text": "Tirol",
        "link": {
-        "href": "/datenlage?quelle=tirol#tirol",
+        "href": "/laender/tirol",
         "regular": true
        }
       },
@@ -25019,7 +25019,7 @@
       {
        "text": "Vorarlberg",
        "link": {
-        "href": "/datenlage?quelle=vorarlberg#vorarlberg",
+        "href": "/laender/vorarlberg",
         "regular": true
        }
       },
@@ -25029,7 +25029,7 @@
       {
        "text": "Wien",
        "link": {
-        "href": "/datenlage?quelle=wien#wien",
+        "href": "/laender/wien",
         "regular": true
        }
       },
@@ -25119,7 +25119,7 @@
       {
        "text": "Kärnten",
        "link": {
-        "href": "/datenlage?quelle=kaernten#kaernten",
+        "href": "/laender/kaernten",
         "regular": true
        }
       },
@@ -25129,7 +25129,7 @@
       {
        "text": "Oberösterreich",
        "link": {
-        "href": "/datenlage?quelle=oberoesterreich#oberoesterreich",
+        "href": "/laender/oberoesterreich",
         "regular": true
        }
       },
@@ -25233,7 +25233,7 @@
       {
        "text": "Kärnten",
        "link": {
-        "href": "/datenlage?quelle=kaernten#kaernten",
+        "href": "/laender/kaernten",
         "regular": true
        }
       },
@@ -25243,7 +25243,7 @@
       {
        "text": "Niederösterreich",
        "link": {
-        "href": "/datenlage?quelle=niederoesterreich#niederoesterreich",
+        "href": "/laender/niederoesterreich",
         "regular": true
        }
       },
@@ -25253,7 +25253,7 @@
       {
        "text": "Oberösterreich",
        "link": {
-        "href": "/datenlage?quelle=oberoesterreich#oberoesterreich",
+        "href": "/laender/oberoesterreich",
         "regular": true
        }
       },
@@ -25263,7 +25263,7 @@
       {
        "text": "Steiermark",
        "link": {
-        "href": "/datenlage?quelle=steiermark#steiermark",
+        "href": "/laender/steiermark",
         "regular": true
        }
       },
@@ -25273,7 +25273,7 @@
       {
        "text": "Tirol",
        "link": {
-        "href": "/datenlage?quelle=tirol#tirol",
+        "href": "/laender/tirol",
         "regular": true
        }
       },
@@ -25283,7 +25283,7 @@
       {
        "text": "Vorarlberg",
        "link": {
-        "href": "/datenlage?quelle=vorarlberg#vorarlberg",
+        "href": "/laender/vorarlberg",
         "regular": true
        }
       },
@@ -25293,7 +25293,7 @@
       {
        "text": "Wien",
        "link": {
-        "href": "/datenlage?quelle=wien#wien",
+        "href": "/laender/wien",
         "regular": true
        }
       },
@@ -25398,7 +25398,7 @@
       {
        "text": "Kärnten",
        "link": {
-        "href": "/datenlage?quelle=kaernten#kaernten",
+        "href": "/laender/kaernten",
         "regular": true
        }
       },
@@ -25408,7 +25408,7 @@
       {
        "text": "Niederösterreich",
        "link": {
-        "href": "/datenlage?quelle=niederoesterreich#niederoesterreich",
+        "href": "/laender/niederoesterreich",
         "regular": true
        }
       },
@@ -25418,7 +25418,7 @@
       {
        "text": "Oberösterreich",
        "link": {
-        "href": "/datenlage?quelle=oberoesterreich#oberoesterreich",
+        "href": "/laender/oberoesterreich",
         "regular": true
        }
       },
@@ -25428,7 +25428,7 @@
       {
        "text": "Steiermark",
        "link": {
-        "href": "/datenlage?quelle=steiermark#steiermark",
+        "href": "/laender/steiermark",
         "regular": true
        }
       },
@@ -25438,7 +25438,7 @@
       {
        "text": "Tirol",
        "link": {
-        "href": "/datenlage?quelle=tirol#tirol",
+        "href": "/laender/tirol",
         "regular": true
        }
       },
@@ -25448,7 +25448,7 @@
       {
        "text": "Vorarlberg",
        "link": {
-        "href": "/datenlage?quelle=vorarlberg#vorarlberg",
+        "href": "/laender/vorarlberg",
         "regular": true
        }
       },
@@ -25458,7 +25458,7 @@
       {
        "text": "Wien",
        "link": {
-        "href": "/datenlage?quelle=wien#wien",
+        "href": "/laender/wien",
         "regular": true
        }
       },
@@ -25586,7 +25586,7 @@
       {
        "text": "Kärnten",
        "link": {
-        "href": "/datenlage?quelle=kaernten#kaernten",
+        "href": "/laender/kaernten",
         "regular": true
        }
       },
@@ -25596,7 +25596,7 @@
       {
        "text": "Niederösterreich",
        "link": {
-        "href": "/datenlage?quelle=niederoesterreich#niederoesterreich",
+        "href": "/laender/niederoesterreich",
         "regular": true
        }
       },
@@ -25606,7 +25606,7 @@
       {
        "text": "Oberösterreich",
        "link": {
-        "href": "/datenlage?quelle=oberoesterreich#oberoesterreich",
+        "href": "/laender/oberoesterreich",
         "regular": true
        }
       },
@@ -25616,7 +25616,7 @@
       {
        "text": "Steiermark",
        "link": {
-        "href": "/datenlage?quelle=steiermark#steiermark",
+        "href": "/laender/steiermark",
         "regular": true
        }
       },
@@ -25626,7 +25626,7 @@
       {
        "text": "Tirol",
        "link": {
-        "href": "/datenlage?quelle=tirol#tirol",
+        "href": "/laender/tirol",
         "regular": true
        }
       },
@@ -25636,7 +25636,7 @@
       {
        "text": "Vorarlberg",
        "link": {
-        "href": "/datenlage?quelle=vorarlberg#vorarlberg",
+        "href": "/laender/vorarlberg",
         "regular": true
        }
       },
@@ -25646,7 +25646,7 @@
       {
        "text": "Wien",
        "link": {
-        "href": "/datenlage?quelle=wien#wien",
+        "href": "/laender/wien",
         "regular": true
        }
       },
@@ -25742,7 +25742,7 @@
       {
        "text": "Kärnten",
        "link": {
-        "href": "/datenlage?quelle=kaernten#kaernten",
+        "href": "/laender/kaernten",
         "regular": true
        }
       },
@@ -25752,7 +25752,7 @@
       {
        "text": "Niederösterreich",
        "link": {
-        "href": "/datenlage?quelle=niederoesterreich#niederoesterreich",
+        "href": "/laender/niederoesterreich",
         "regular": true
        }
       },
@@ -25762,7 +25762,7 @@
       {
        "text": "Oberösterreich",
        "link": {
-        "href": "/datenlage?quelle=oberoesterreich#oberoesterreich",
+        "href": "/laender/oberoesterreich",
         "regular": true
        }
       },
@@ -25772,7 +25772,7 @@
       {
        "text": "Steiermark",
        "link": {
-        "href": "/datenlage?quelle=steiermark#steiermark",
+        "href": "/laender/steiermark",
         "regular": true
        }
       },
@@ -25782,7 +25782,7 @@
       {
        "text": "Tirol",
        "link": {
-        "href": "/datenlage?quelle=tirol#tirol",
+        "href": "/laender/tirol",
         "regular": true
        }
       },
@@ -25792,7 +25792,7 @@
       {
        "text": "Vorarlberg",
        "link": {
-        "href": "/datenlage?quelle=vorarlberg#vorarlberg",
+        "href": "/laender/vorarlberg",
         "regular": true
        }
       },
@@ -25802,7 +25802,7 @@
       {
        "text": "Wien",
        "link": {
-        "href": "/datenlage?quelle=wien#wien",
+        "href": "/laender/wien",
         "regular": true
        }
       },
@@ -25887,7 +25887,7 @@
       {
        "text": "Kärnten",
        "link": {
-        "href": "/datenlage?quelle=kaernten#kaernten",
+        "href": "/laender/kaernten",
         "regular": true
        }
       },
@@ -25897,7 +25897,7 @@
       {
        "text": "Niederösterreich",
        "link": {
-        "href": "/datenlage?quelle=niederoesterreich#niederoesterreich",
+        "href": "/laender/niederoesterreich",
         "regular": true
        }
       },
@@ -25907,7 +25907,7 @@
       {
        "text": "Oberösterreich",
        "link": {
-        "href": "/datenlage?quelle=oberoesterreich#oberoesterreich",
+        "href": "/laender/oberoesterreich",
         "regular": true
        }
       },
@@ -25917,7 +25917,7 @@
       {
        "text": "Steiermark",
        "link": {
-        "href": "/datenlage?quelle=steiermark#steiermark",
+        "href": "/laender/steiermark",
         "regular": true
        }
       },
@@ -25927,7 +25927,7 @@
       {
        "text": "Tirol",
        "link": {
-        "href": "/datenlage?quelle=tirol#tirol",
+        "href": "/laender/tirol",
         "regular": true
        }
       },
@@ -25937,7 +25937,7 @@
       {
        "text": "Vorarlberg",
        "link": {
-        "href": "/datenlage?quelle=vorarlberg#vorarlberg",
+        "href": "/laender/vorarlberg",
         "regular": true
        }
       },
@@ -25947,7 +25947,7 @@
       {
        "text": "Wien",
        "link": {
-        "href": "/datenlage?quelle=wien#wien",
+        "href": "/laender/wien",
         "regular": true
        }
       },
@@ -26056,7 +26056,7 @@
       {
        "text": "Kärnten",
        "link": {
-        "href": "/datenlage?quelle=kaernten#kaernten",
+        "href": "/laender/kaernten",
         "regular": true
        }
       },
@@ -26066,7 +26066,7 @@
       {
        "text": "Niederösterreich",
        "link": {
-        "href": "/datenlage?quelle=niederoesterreich#niederoesterreich",
+        "href": "/laender/niederoesterreich",
         "regular": true
        }
       },
@@ -26076,7 +26076,7 @@
       {
        "text": "Oberösterreich",
        "link": {
-        "href": "/datenlage?quelle=oberoesterreich#oberoesterreich",
+        "href": "/laender/oberoesterreich",
         "regular": true
        }
       },
@@ -26086,7 +26086,7 @@
       {
        "text": "Steiermark",
        "link": {
-        "href": "/datenlage?quelle=steiermark#steiermark",
+        "href": "/laender/steiermark",
         "regular": true
        }
       },
@@ -26096,7 +26096,7 @@
       {
        "text": "Tirol",
        "link": {
-        "href": "/datenlage?quelle=tirol#tirol",
+        "href": "/laender/tirol",
         "regular": true
        }
       },
@@ -26106,7 +26106,7 @@
       {
        "text": "Vorarlberg",
        "link": {
-        "href": "/datenlage?quelle=vorarlberg#vorarlberg",
+        "href": "/laender/vorarlberg",
         "regular": true
        }
       },
@@ -26116,7 +26116,7 @@
       {
        "text": "Wien",
        "link": {
-        "href": "/datenlage?quelle=wien#wien",
+        "href": "/laender/wien",
         "regular": true
        }
       },
@@ -26210,7 +26210,7 @@
       {
        "text": "Kärnten",
        "link": {
-        "href": "/datenlage?quelle=kaernten#kaernten",
+        "href": "/laender/kaernten",
         "regular": true
        }
       },
@@ -26220,7 +26220,7 @@
       {
        "text": "Niederösterreich",
        "link": {
-        "href": "/datenlage?quelle=niederoesterreich#niederoesterreich",
+        "href": "/laender/niederoesterreich",
         "regular": true
        }
       },
@@ -26230,7 +26230,7 @@
       {
        "text": "Oberösterreich",
        "link": {
-        "href": "/datenlage?quelle=oberoesterreich#oberoesterreich",
+        "href": "/laender/oberoesterreich",
         "regular": true
        }
       },
@@ -26240,7 +26240,7 @@
       {
        "text": "Steiermark",
        "link": {
-        "href": "/datenlage?quelle=steiermark#steiermark",
+        "href": "/laender/steiermark",
         "regular": true
        }
       },
@@ -26250,7 +26250,7 @@
       {
        "text": "Tirol",
        "link": {
-        "href": "/datenlage?quelle=tirol#tirol",
+        "href": "/laender/tirol",
         "regular": true
        }
       },
@@ -26260,7 +26260,7 @@
       {
        "text": "Vorarlberg",
        "link": {
-        "href": "/datenlage?quelle=vorarlberg#vorarlberg",
+        "href": "/laender/vorarlberg",
         "regular": true
        }
       },
@@ -26270,7 +26270,7 @@
       {
        "text": "Wien",
        "link": {
-        "href": "/datenlage?quelle=wien#wien",
+        "href": "/laender/wien",
         "regular": true
        }
       },
@@ -26356,7 +26356,7 @@
       {
        "text": "Kärnten",
        "link": {
-        "href": "/datenlage?quelle=kaernten#kaernten",
+        "href": "/laender/kaernten",
         "regular": true
        }
       },
@@ -26366,7 +26366,7 @@
       {
        "text": "Niederösterreich",
        "link": {
-        "href": "/datenlage?quelle=niederoesterreich#niederoesterreich",
+        "href": "/laender/niederoesterreich",
         "regular": true
        }
       },
@@ -26376,7 +26376,7 @@
       {
        "text": "Oberösterreich",
        "link": {
-        "href": "/datenlage?quelle=oberoesterreich#oberoesterreich",
+        "href": "/laender/oberoesterreich",
         "regular": true
        }
       },
@@ -26386,7 +26386,7 @@
       {
        "text": "Steiermark",
        "link": {
-        "href": "/datenlage?quelle=steiermark#steiermark",
+        "href": "/laender/steiermark",
         "regular": true
        }
       },
@@ -26396,7 +26396,7 @@
       {
        "text": "Tirol",
        "link": {
-        "href": "/datenlage?quelle=tirol#tirol",
+        "href": "/laender/tirol",
         "regular": true
        }
       },
@@ -26406,7 +26406,7 @@
       {
        "text": "Vorarlberg",
        "link": {
-        "href": "/datenlage?quelle=vorarlberg#vorarlberg",
+        "href": "/laender/vorarlberg",
         "regular": true
        }
       },
@@ -26416,7 +26416,7 @@
       {
        "text": "Wien",
        "link": {
-        "href": "/datenlage?quelle=wien#wien",
+        "href": "/laender/wien",
         "regular": true
        }
       },
@@ -26515,7 +26515,7 @@
       {
        "text": "Kärnten",
        "link": {
-        "href": "/datenlage?quelle=kaernten#kaernten",
+        "href": "/laender/kaernten",
         "regular": true
        }
       },
@@ -26525,7 +26525,7 @@
       {
        "text": "Niederösterreich",
        "link": {
-        "href": "/datenlage?quelle=niederoesterreich#niederoesterreich",
+        "href": "/laender/niederoesterreich",
         "regular": true
        }
       },
@@ -26535,7 +26535,7 @@
       {
        "text": "Oberösterreich",
        "link": {
-        "href": "/datenlage?quelle=oberoesterreich#oberoesterreich",
+        "href": "/laender/oberoesterreich",
         "regular": true
        }
       },
@@ -26545,7 +26545,7 @@
       {
        "text": "Steiermark",
        "link": {
-        "href": "/datenlage?quelle=steiermark#steiermark",
+        "href": "/laender/steiermark",
         "regular": true
        }
       },
@@ -26555,7 +26555,7 @@
       {
        "text": "Tirol",
        "link": {
-        "href": "/datenlage?quelle=tirol#tirol",
+        "href": "/laender/tirol",
         "regular": true
        }
       },
@@ -26565,7 +26565,7 @@
       {
        "text": "Vorarlberg",
        "link": {
-        "href": "/datenlage?quelle=vorarlberg#vorarlberg",
+        "href": "/laender/vorarlberg",
         "regular": true
        }
       },
@@ -26575,7 +26575,7 @@
       {
        "text": "Wien",
        "link": {
-        "href": "/datenlage?quelle=wien#wien",
+        "href": "/laender/wien",
         "regular": true
        }
       },
@@ -26675,7 +26675,7 @@
       {
        "text": "Kärnten",
        "link": {
-        "href": "/datenlage?quelle=kaernten#kaernten",
+        "href": "/laender/kaernten",
         "regular": true
        }
       },
@@ -26685,7 +26685,7 @@
       {
        "text": "Niederösterreich",
        "link": {
-        "href": "/datenlage?quelle=niederoesterreich#niederoesterreich",
+        "href": "/laender/niederoesterreich",
         "regular": true
        }
       },
@@ -26695,7 +26695,7 @@
       {
        "text": "Oberösterreich",
        "link": {
-        "href": "/datenlage?quelle=oberoesterreich#oberoesterreich",
+        "href": "/laender/oberoesterreich",
         "regular": true
        }
       },
@@ -26705,7 +26705,7 @@
       {
        "text": "Steiermark",
        "link": {
-        "href": "/datenlage?quelle=steiermark#steiermark",
+        "href": "/laender/steiermark",
         "regular": true
        }
       },
@@ -26715,7 +26715,7 @@
       {
        "text": "Tirol",
        "link": {
-        "href": "/datenlage?quelle=tirol#tirol",
+        "href": "/laender/tirol",
         "regular": true
        }
       },
@@ -26725,7 +26725,7 @@
       {
        "text": "Vorarlberg",
        "link": {
-        "href": "/datenlage?quelle=vorarlberg#vorarlberg",
+        "href": "/laender/vorarlberg",
         "regular": true
        }
       },
@@ -26735,7 +26735,7 @@
       {
        "text": "Wien",
        "link": {
-        "href": "/datenlage?quelle=wien#wien",
+        "href": "/laender/wien",
         "regular": true
        }
       },
@@ -26848,7 +26848,7 @@
       {
        "text": "Kärnten",
        "link": {
-        "href": "/datenlage?quelle=kaernten#kaernten",
+        "href": "/laender/kaernten",
         "regular": true
        }
       },
@@ -26858,7 +26858,7 @@
       {
        "text": "Niederösterreich",
        "link": {
-        "href": "/datenlage?quelle=niederoesterreich#niederoesterreich",
+        "href": "/laender/niederoesterreich",
         "regular": true
        }
       },
@@ -26868,7 +26868,7 @@
       {
        "text": "Oberösterreich",
        "link": {
-        "href": "/datenlage?quelle=oberoesterreich#oberoesterreich",
+        "href": "/laender/oberoesterreich",
         "regular": true
        }
       },
@@ -26878,7 +26878,7 @@
       {
        "text": "Steiermark",
        "link": {
-        "href": "/datenlage?quelle=steiermark#steiermark",
+        "href": "/laender/steiermark",
         "regular": true
        }
       },
@@ -26888,7 +26888,7 @@
       {
        "text": "Tirol",
        "link": {
-        "href": "/datenlage?quelle=tirol#tirol",
+        "href": "/laender/tirol",
         "regular": true
        }
       },
@@ -26898,7 +26898,7 @@
       {
        "text": "Vorarlberg",
        "link": {
-        "href": "/datenlage?quelle=vorarlberg#vorarlberg",
+        "href": "/laender/vorarlberg",
         "regular": true
        }
       },
@@ -26908,7 +26908,7 @@
       {
        "text": "Wien",
        "link": {
-        "href": "/datenlage?quelle=wien#wien",
+        "href": "/laender/wien",
         "regular": true
        }
       },
@@ -27170,7 +27170,7 @@
       {
        "text": "Kärnten",
        "link": {
-        "href": "/datenlage?quelle=kaernten#kaernten",
+        "href": "/laender/kaernten",
         "regular": true
        }
       },
@@ -27180,7 +27180,7 @@
       {
        "text": "Niederösterreich",
        "link": {
-        "href": "/datenlage?quelle=niederoesterreich#niederoesterreich",
+        "href": "/laender/niederoesterreich",
         "regular": true
        }
       },
@@ -27190,7 +27190,7 @@
       {
        "text": "Oberösterreich",
        "link": {
-        "href": "/datenlage?quelle=oberoesterreich#oberoesterreich",
+        "href": "/laender/oberoesterreich",
         "regular": true
        }
       },
@@ -27200,7 +27200,7 @@
       {
        "text": "Steiermark",
        "link": {
-        "href": "/datenlage?quelle=steiermark#steiermark",
+        "href": "/laender/steiermark",
         "regular": true
        }
       },
@@ -27210,7 +27210,7 @@
       {
        "text": "Tirol",
        "link": {
-        "href": "/datenlage?quelle=tirol#tirol",
+        "href": "/laender/tirol",
         "regular": true
        }
       },
@@ -27220,7 +27220,7 @@
       {
        "text": "Vorarlberg",
        "link": {
-        "href": "/datenlage?quelle=vorarlberg#vorarlberg",
+        "href": "/laender/vorarlberg",
         "regular": true
        }
       },
@@ -27230,7 +27230,7 @@
       {
        "text": "Wien",
        "link": {
-        "href": "/datenlage?quelle=wien#wien",
+        "href": "/laender/wien",
         "regular": true
        }
       },
@@ -27460,7 +27460,7 @@
       {
        "text": "Kärnten",
        "link": {
-        "href": "/datenlage?quelle=kaernten#kaernten",
+        "href": "/laender/kaernten",
         "regular": true
        }
       },
@@ -27470,7 +27470,7 @@
       {
        "text": "Oberösterreich",
        "link": {
-        "href": "/datenlage?quelle=oberoesterreich#oberoesterreich",
+        "href": "/laender/oberoesterreich",
         "regular": true
        }
       },
@@ -27673,7 +27673,7 @@
       {
        "text": "Kärnten",
        "link": {
-        "href": "/datenlage?quelle=kaernten#kaernten",
+        "href": "/laender/kaernten",
         "regular": true
        }
       },
@@ -27683,7 +27683,7 @@
       {
        "text": "Oberösterreich",
        "link": {
-        "href": "/datenlage?quelle=oberoesterreich#oberoesterreich",
+        "href": "/laender/oberoesterreich",
         "regular": true
        }
       },
@@ -27693,7 +27693,7 @@
       {
        "text": "Steiermark",
        "link": {
-        "href": "/datenlage?quelle=steiermark#steiermark",
+        "href": "/laender/steiermark",
         "regular": true
        }
       },
@@ -27929,7 +27929,7 @@
       {
        "text": "Kärnten",
        "link": {
-        "href": "/datenlage?quelle=kaernten#kaernten",
+        "href": "/laender/kaernten",
         "regular": true
        }
       },
@@ -27939,7 +27939,7 @@
       {
        "text": "Niederösterreich",
        "link": {
-        "href": "/datenlage?quelle=niederoesterreich#niederoesterreich",
+        "href": "/laender/niederoesterreich",
         "regular": true
        }
       },
@@ -27949,7 +27949,7 @@
       {
        "text": "Oberösterreich",
        "link": {
-        "href": "/datenlage?quelle=oberoesterreich#oberoesterreich",
+        "href": "/laender/oberoesterreich",
         "regular": true
        }
       },
@@ -27959,7 +27959,7 @@
       {
        "text": "Steiermark",
        "link": {
-        "href": "/datenlage?quelle=steiermark#steiermark",
+        "href": "/laender/steiermark",
         "regular": true
        }
       },
@@ -27969,7 +27969,7 @@
       {
        "text": "Tirol",
        "link": {
-        "href": "/datenlage?quelle=tirol#tirol",
+        "href": "/laender/tirol",
         "regular": true
        }
       },
@@ -27979,7 +27979,7 @@
       {
        "text": "Vorarlberg",
        "link": {
-        "href": "/datenlage?quelle=vorarlberg#vorarlberg",
+        "href": "/laender/vorarlberg",
         "regular": true
        }
       },
@@ -27989,7 +27989,7 @@
       {
        "text": "Wien",
        "link": {
-        "href": "/datenlage?quelle=wien#wien",
+        "href": "/laender/wien",
         "regular": true
        }
       },
@@ -28278,7 +28278,7 @@
       {
        "text": "Kärnten",
        "link": {
-        "href": "/datenlage?quelle=kaernten#kaernten",
+        "href": "/laender/kaernten",
         "regular": true
        }
       },
@@ -28288,7 +28288,7 @@
       {
        "text": "Niederösterreich",
        "link": {
-        "href": "/datenlage?quelle=niederoesterreich#niederoesterreich",
+        "href": "/laender/niederoesterreich",
         "regular": true
        }
       },
@@ -28298,7 +28298,7 @@
       {
        "text": "Oberösterreich",
        "link": {
-        "href": "/datenlage?quelle=oberoesterreich#oberoesterreich",
+        "href": "/laender/oberoesterreich",
         "regular": true
        }
       },
@@ -28308,7 +28308,7 @@
       {
        "text": "Steiermark",
        "link": {
-        "href": "/datenlage?quelle=steiermark#steiermark",
+        "href": "/laender/steiermark",
         "regular": true
        }
       },
@@ -28318,7 +28318,7 @@
       {
        "text": "Tirol",
        "link": {
-        "href": "/datenlage?quelle=tirol#tirol",
+        "href": "/laender/tirol",
         "regular": true
        }
       },
@@ -28328,7 +28328,7 @@
       {
        "text": "Vorarlberg",
        "link": {
-        "href": "/datenlage?quelle=vorarlberg#vorarlberg",
+        "href": "/laender/vorarlberg",
         "regular": true
        }
       },
@@ -28338,7 +28338,7 @@
       {
        "text": "Wien",
        "link": {
-        "href": "/datenlage?quelle=wien#wien",
+        "href": "/laender/wien",
         "regular": true
        }
       },
@@ -28588,7 +28588,7 @@
       {
        "text": "Kärnten",
        "link": {
-        "href": "/datenlage?quelle=kaernten#kaernten",
+        "href": "/laender/kaernten",
         "regular": true
        }
       },
@@ -28598,7 +28598,7 @@
       {
        "text": "Oberösterreich",
        "link": {
-        "href": "/datenlage?quelle=oberoesterreich#oberoesterreich",
+        "href": "/laender/oberoesterreich",
         "regular": true
        }
       },
@@ -28914,7 +28914,7 @@
       {
        "text": "Kärnten",
        "link": {
-        "href": "/datenlage?quelle=kaernten#kaernten",
+        "href": "/laender/kaernten",
         "regular": true
        }
       },
@@ -28924,7 +28924,7 @@
       {
        "text": "Oberösterreich",
        "link": {
-        "href": "/datenlage?quelle=oberoesterreich#oberoesterreich",
+        "href": "/laender/oberoesterreich",
         "regular": true
        }
       },
@@ -28934,7 +28934,7 @@
       {
        "text": "Steiermark",
        "link": {
-        "href": "/datenlage?quelle=steiermark#steiermark",
+        "href": "/laender/steiermark",
         "regular": true
        }
       },
@@ -29212,7 +29212,7 @@
       {
        "text": "Kärnten",
        "link": {
-        "href": "/datenlage?quelle=kaernten#kaernten",
+        "href": "/laender/kaernten",
         "regular": true
        }
       },
@@ -29222,7 +29222,7 @@
       {
        "text": "Oberösterreich",
        "link": {
-        "href": "/datenlage?quelle=oberoesterreich#oberoesterreich",
+        "href": "/laender/oberoesterreich",
         "regular": true
        }
       },
@@ -29515,7 +29515,7 @@
       {
        "text": "Kärnten",
        "link": {
-        "href": "/datenlage?quelle=kaernten#kaernten",
+        "href": "/laender/kaernten",
         "regular": true
        }
       },
@@ -29525,7 +29525,7 @@
       {
        "text": "Oberösterreich",
        "link": {
-        "href": "/datenlage?quelle=oberoesterreich#oberoesterreich",
+        "href": "/laender/oberoesterreich",
         "regular": true
        }
       },
@@ -29535,7 +29535,7 @@
       {
        "text": "Steiermark",
        "link": {
-        "href": "/datenlage?quelle=steiermark#steiermark",
+        "href": "/laender/steiermark",
         "regular": true
        }
       },
@@ -29794,7 +29794,7 @@
       {
        "text": "Kärnten",
        "link": {
-        "href": "/datenlage?quelle=kaernten#kaernten",
+        "href": "/laender/kaernten",
         "regular": true
        }
       },
@@ -29804,7 +29804,7 @@
       {
        "text": "Oberösterreich",
        "link": {
-        "href": "/datenlage?quelle=oberoesterreich#oberoesterreich",
+        "href": "/laender/oberoesterreich",
         "regular": true
        }
       },
@@ -30065,7 +30065,7 @@
       {
        "text": "Kärnten",
        "link": {
-        "href": "/datenlage?quelle=kaernten#kaernten",
+        "href": "/laender/kaernten",
         "regular": true
        }
       },
@@ -30075,7 +30075,7 @@
       {
        "text": "Oberösterreich",
        "link": {
-        "href": "/datenlage?quelle=oberoesterreich#oberoesterreich",
+        "href": "/laender/oberoesterreich",
         "regular": true
        }
       },
@@ -30085,7 +30085,7 @@
       {
        "text": "Steiermark",
        "link": {
-        "href": "/datenlage?quelle=steiermark#steiermark",
+        "href": "/laender/steiermark",
         "regular": true
        }
       },
@@ -30340,7 +30340,7 @@
       {
        "text": "Kärnten",
        "link": {
-        "href": "/datenlage?quelle=kaernten#kaernten",
+        "href": "/laender/kaernten",
         "regular": true
        }
       },
@@ -30350,7 +30350,7 @@
       {
        "text": "Oberösterreich",
        "link": {
-        "href": "/datenlage?quelle=oberoesterreich#oberoesterreich",
+        "href": "/laender/oberoesterreich",
         "regular": true
        }
       },
@@ -30360,7 +30360,7 @@
       {
        "text": "Steiermark",
        "link": {
-        "href": "/datenlage?quelle=steiermark#steiermark",
+        "href": "/laender/steiermark",
         "regular": true
        }
       },
@@ -30562,7 +30562,7 @@
       {
        "text": "Kärnten",
        "link": {
-        "href": "/datenlage?quelle=kaernten#kaernten",
+        "href": "/laender/kaernten",
         "regular": true
        }
       },
@@ -30572,7 +30572,7 @@
       {
        "text": "Niederösterreich",
        "link": {
-        "href": "/datenlage?quelle=niederoesterreich#niederoesterreich",
+        "href": "/laender/niederoesterreich",
         "regular": true
        }
       },
@@ -30582,7 +30582,7 @@
       {
        "text": "Oberösterreich",
        "link": {
-        "href": "/datenlage?quelle=oberoesterreich#oberoesterreich",
+        "href": "/laender/oberoesterreich",
         "regular": true
        }
       },
@@ -30592,7 +30592,7 @@
       {
        "text": "Steiermark",
        "link": {
-        "href": "/datenlage?quelle=steiermark#steiermark",
+        "href": "/laender/steiermark",
         "regular": true
        }
       },
@@ -30602,7 +30602,7 @@
       {
        "text": "Tirol",
        "link": {
-        "href": "/datenlage?quelle=tirol#tirol",
+        "href": "/laender/tirol",
         "regular": true
        }
       },
@@ -30612,7 +30612,7 @@
       {
        "text": "Vorarlberg",
        "link": {
-        "href": "/datenlage?quelle=vorarlberg#vorarlberg",
+        "href": "/laender/vorarlberg",
         "regular": true
        }
       },
@@ -30622,7 +30622,7 @@
       {
        "text": "Wien",
        "link": {
-        "href": "/datenlage?quelle=wien#wien",
+        "href": "/laender/wien",
         "regular": true
        }
       },
@@ -30868,7 +30868,7 @@
       {
        "text": "Kärnten",
        "link": {
-        "href": "/datenlage?quelle=kaernten#kaernten",
+        "href": "/laender/kaernten",
         "regular": true
        }
       },
@@ -30878,7 +30878,7 @@
       {
        "text": "Niederösterreich",
        "link": {
-        "href": "/datenlage?quelle=niederoesterreich#niederoesterreich",
+        "href": "/laender/niederoesterreich",
         "regular": true
        }
       },
@@ -30888,7 +30888,7 @@
       {
        "text": "Oberösterreich",
        "link": {
-        "href": "/datenlage?quelle=oberoesterreich#oberoesterreich",
+        "href": "/laender/oberoesterreich",
         "regular": true
        }
       },
@@ -30898,7 +30898,7 @@
       {
        "text": "Steiermark",
        "link": {
-        "href": "/datenlage?quelle=steiermark#steiermark",
+        "href": "/laender/steiermark",
         "regular": true
        }
       },
@@ -30908,7 +30908,7 @@
       {
        "text": "Tirol",
        "link": {
-        "href": "/datenlage?quelle=tirol#tirol",
+        "href": "/laender/tirol",
         "regular": true
        }
       },
@@ -30918,7 +30918,7 @@
       {
        "text": "Vorarlberg",
        "link": {
-        "href": "/datenlage?quelle=vorarlberg#vorarlberg",
+        "href": "/laender/vorarlberg",
         "regular": true
        }
       },
@@ -30928,7 +30928,7 @@
       {
        "text": "Wien",
        "link": {
-        "href": "/datenlage?quelle=wien#wien",
+        "href": "/laender/wien",
         "regular": true
        }
       },
@@ -31177,7 +31177,7 @@
       {
        "text": "Kärnten",
        "link": {
-        "href": "/datenlage?quelle=kaernten#kaernten",
+        "href": "/laender/kaernten",
         "regular": true
        }
       },
@@ -31187,7 +31187,7 @@
       {
        "text": "Oberösterreich",
        "link": {
-        "href": "/datenlage?quelle=oberoesterreich#oberoesterreich",
+        "href": "/laender/oberoesterreich",
         "regular": true
        }
       },
@@ -31197,7 +31197,7 @@
       {
        "text": "Steiermark",
        "link": {
-        "href": "/datenlage?quelle=steiermark#steiermark",
+        "href": "/laender/steiermark",
         "regular": true
        }
       },
@@ -31488,7 +31488,7 @@
       {
        "text": "Kärnten",
        "link": {
-        "href": "/datenlage?quelle=kaernten#kaernten",
+        "href": "/laender/kaernten",
         "regular": true
        }
       },
@@ -31498,7 +31498,7 @@
       {
        "text": "Niederösterreich",
        "link": {
-        "href": "/datenlage?quelle=niederoesterreich#niederoesterreich",
+        "href": "/laender/niederoesterreich",
         "regular": true
        }
       },
@@ -31508,7 +31508,7 @@
       {
        "text": "Oberösterreich",
        "link": {
-        "href": "/datenlage?quelle=oberoesterreich#oberoesterreich",
+        "href": "/laender/oberoesterreich",
         "regular": true
        }
       },
@@ -31518,7 +31518,7 @@
       {
        "text": "Steiermark",
        "link": {
-        "href": "/datenlage?quelle=steiermark#steiermark",
+        "href": "/laender/steiermark",
         "regular": true
        }
       },
@@ -31528,7 +31528,7 @@
       {
        "text": "Tirol",
        "link": {
-        "href": "/datenlage?quelle=tirol#tirol",
+        "href": "/laender/tirol",
         "regular": true
        }
       },
@@ -31538,7 +31538,7 @@
       {
        "text": "Vorarlberg",
        "link": {
-        "href": "/datenlage?quelle=vorarlberg#vorarlberg",
+        "href": "/laender/vorarlberg",
         "regular": true
        }
       },
@@ -31548,7 +31548,7 @@
       {
        "text": "Wien",
        "link": {
-        "href": "/datenlage?quelle=wien#wien",
+        "href": "/laender/wien",
         "regular": true
        }
       },
@@ -31819,7 +31819,7 @@
       {
        "text": "Kärnten",
        "link": {
-        "href": "/datenlage?quelle=kaernten#kaernten",
+        "href": "/laender/kaernten",
         "regular": true
        }
       },
@@ -31829,7 +31829,7 @@
       {
        "text": "Niederösterreich",
        "link": {
-        "href": "/datenlage?quelle=niederoesterreich#niederoesterreich",
+        "href": "/laender/niederoesterreich",
         "regular": true
        }
       },
@@ -31839,7 +31839,7 @@
       {
        "text": "Oberösterreich",
        "link": {
-        "href": "/datenlage?quelle=oberoesterreich#oberoesterreich",
+        "href": "/laender/oberoesterreich",
         "regular": true
        }
       },
@@ -31849,7 +31849,7 @@
       {
        "text": "Steiermark",
        "link": {
-        "href": "/datenlage?quelle=steiermark#steiermark",
+        "href": "/laender/steiermark",
         "regular": true
        }
       },
@@ -31859,7 +31859,7 @@
       {
        "text": "Tirol",
        "link": {
-        "href": "/datenlage?quelle=tirol#tirol",
+        "href": "/laender/tirol",
         "regular": true
        }
       },
@@ -31869,7 +31869,7 @@
       {
        "text": "Vorarlberg",
        "link": {
-        "href": "/datenlage?quelle=vorarlberg#vorarlberg",
+        "href": "/laender/vorarlberg",
         "regular": true
        }
       },
@@ -31879,7 +31879,7 @@
       {
        "text": "Wien",
        "link": {
-        "href": "/datenlage?quelle=wien#wien",
+        "href": "/laender/wien",
         "regular": true
        }
       },
@@ -32145,7 +32145,7 @@
       {
        "text": "Kärnten",
        "link": {
-        "href": "/datenlage?quelle=kaernten#kaernten",
+        "href": "/laender/kaernten",
         "regular": true
        }
       },
@@ -32155,7 +32155,7 @@
       {
        "text": "Oberösterreich",
        "link": {
-        "href": "/datenlage?quelle=oberoesterreich#oberoesterreich",
+        "href": "/laender/oberoesterreich",
         "regular": true
        }
       },
@@ -32165,7 +32165,7 @@
       {
        "text": "Steiermark",
        "link": {
-        "href": "/datenlage?quelle=steiermark#steiermark",
+        "href": "/laender/steiermark",
         "regular": true
        }
       },
@@ -32497,7 +32497,7 @@
       {
        "text": "Kärnten",
        "link": {
-        "href": "/datenlage?quelle=kaernten#kaernten",
+        "href": "/laender/kaernten",
         "regular": true
        }
       },
@@ -32507,7 +32507,7 @@
       {
        "text": "Oberösterreich",
        "link": {
-        "href": "/datenlage?quelle=oberoesterreich#oberoesterreich",
+        "href": "/laender/oberoesterreich",
         "regular": true
        }
       },
@@ -32517,7 +32517,7 @@
       {
        "text": "Steiermark",
        "link": {
-        "href": "/datenlage?quelle=steiermark#steiermark",
+        "href": "/laender/steiermark",
         "regular": true
        }
       },
@@ -32753,7 +32753,7 @@
       {
        "text": "Kärnten",
        "link": {
-        "href": "/datenlage?quelle=kaernten#kaernten",
+        "href": "/laender/kaernten",
         "regular": true
        }
       },
@@ -32763,7 +32763,7 @@
       {
        "text": "Oberösterreich",
        "link": {
-        "href": "/datenlage?quelle=oberoesterreich#oberoesterreich",
+        "href": "/laender/oberoesterreich",
         "regular": true
        }
       },
@@ -33057,7 +33057,7 @@
       {
        "text": "Kärnten",
        "link": {
-        "href": "/datenlage?quelle=kaernten#kaernten",
+        "href": "/laender/kaernten",
         "regular": true
        }
       },
@@ -33067,7 +33067,7 @@
       {
        "text": "Oberösterreich",
        "link": {
-        "href": "/datenlage?quelle=oberoesterreich#oberoesterreich",
+        "href": "/laender/oberoesterreich",
         "regular": true
        }
       },
@@ -33077,7 +33077,7 @@
       {
        "text": "Steiermark",
        "link": {
-        "href": "/datenlage?quelle=steiermark#steiermark",
+        "href": "/laender/steiermark",
         "regular": true
        }
       },
@@ -33087,7 +33087,7 @@
       {
        "text": "Tirol",
        "link": {
-        "href": "/datenlage?quelle=tirol#tirol",
+        "href": "/laender/tirol",
         "regular": true
        }
       },
@@ -33097,7 +33097,7 @@
       {
        "text": "Wien",
        "link": {
-        "href": "/datenlage?quelle=wien#wien",
+        "href": "/laender/wien",
         "regular": true
        }
       },
@@ -33323,7 +33323,7 @@
       {
        "text": "Kärnten",
        "link": {
-        "href": "/datenlage?quelle=kaernten#kaernten",
+        "href": "/laender/kaernten",
         "regular": true
        }
       },
@@ -33333,7 +33333,7 @@
       {
        "text": "Niederösterreich",
        "link": {
-        "href": "/datenlage?quelle=niederoesterreich#niederoesterreich",
+        "href": "/laender/niederoesterreich",
         "regular": true
        }
       },
@@ -33343,7 +33343,7 @@
       {
        "text": "Oberösterreich",
        "link": {
-        "href": "/datenlage?quelle=oberoesterreich#oberoesterreich",
+        "href": "/laender/oberoesterreich",
         "regular": true
        }
       },
@@ -33353,7 +33353,7 @@
       {
        "text": "Steiermark",
        "link": {
-        "href": "/datenlage?quelle=steiermark#steiermark",
+        "href": "/laender/steiermark",
         "regular": true
        }
       },
@@ -33363,7 +33363,7 @@
       {
        "text": "Tirol",
        "link": {
-        "href": "/datenlage?quelle=tirol#tirol",
+        "href": "/laender/tirol",
         "regular": true
        }
       },
@@ -33373,7 +33373,7 @@
       {
        "text": "Vorarlberg",
        "link": {
-        "href": "/datenlage?quelle=vorarlberg#vorarlberg",
+        "href": "/laender/vorarlberg",
         "regular": true
        }
       },
@@ -33383,7 +33383,7 @@
       {
        "text": "Wien",
        "link": {
-        "href": "/datenlage?quelle=wien#wien",
+        "href": "/laender/wien",
         "regular": true
        }
       },
@@ -33560,7 +33560,7 @@
       {
        "text": "Kärnten",
        "link": {
-        "href": "/datenlage?quelle=kaernten#kaernten",
+        "href": "/laender/kaernten",
         "regular": true
        }
       },
@@ -33570,7 +33570,7 @@
       {
        "text": "Niederösterreich",
        "link": {
-        "href": "/datenlage?quelle=niederoesterreich#niederoesterreich",
+        "href": "/laender/niederoesterreich",
         "regular": true
        }
       },
@@ -33580,7 +33580,7 @@
       {
        "text": "Oberösterreich",
        "link": {
-        "href": "/datenlage?quelle=oberoesterreich#oberoesterreich",
+        "href": "/laender/oberoesterreich",
         "regular": true
        }
       },
@@ -33590,7 +33590,7 @@
       {
        "text": "Steiermark",
        "link": {
-        "href": "/datenlage?quelle=steiermark#steiermark",
+        "href": "/laender/steiermark",
         "regular": true
        }
       },
@@ -33600,7 +33600,7 @@
       {
        "text": "Tirol",
        "link": {
-        "href": "/datenlage?quelle=tirol#tirol",
+        "href": "/laender/tirol",
         "regular": true
        }
       },
@@ -33610,7 +33610,7 @@
       {
        "text": "Vorarlberg",
        "link": {
-        "href": "/datenlage?quelle=vorarlberg#vorarlberg",
+        "href": "/laender/vorarlberg",
         "regular": true
        }
       },
@@ -33620,7 +33620,7 @@
       {
        "text": "Wien",
        "link": {
-        "href": "/datenlage?quelle=wien#wien",
+        "href": "/laender/wien",
         "regular": true
        }
       },
@@ -33908,7 +33908,7 @@
       {
        "text": "Kärnten",
        "link": {
-        "href": "/datenlage?quelle=kaernten#kaernten",
+        "href": "/laender/kaernten",
         "regular": true
        }
       },
@@ -33918,7 +33918,7 @@
       {
        "text": "Niederösterreich",
        "link": {
-        "href": "/datenlage?quelle=niederoesterreich#niederoesterreich",
+        "href": "/laender/niederoesterreich",
         "regular": true
        }
       },
@@ -33928,7 +33928,7 @@
       {
        "text": "Oberösterreich",
        "link": {
-        "href": "/datenlage?quelle=oberoesterreich#oberoesterreich",
+        "href": "/laender/oberoesterreich",
         "regular": true
        }
       },
@@ -33938,7 +33938,7 @@
       {
        "text": "Steiermark",
        "link": {
-        "href": "/datenlage?quelle=steiermark#steiermark",
+        "href": "/laender/steiermark",
         "regular": true
        }
       },
@@ -33948,7 +33948,7 @@
       {
        "text": "Tirol",
        "link": {
-        "href": "/datenlage?quelle=tirol#tirol",
+        "href": "/laender/tirol",
         "regular": true
        }
       },
@@ -33958,7 +33958,7 @@
       {
        "text": "Vorarlberg",
        "link": {
-        "href": "/datenlage?quelle=vorarlberg#vorarlberg",
+        "href": "/laender/vorarlberg",
         "regular": true
        }
       },
@@ -33968,7 +33968,7 @@
       {
        "text": "Wien",
        "link": {
-        "href": "/datenlage?quelle=wien#wien",
+        "href": "/laender/wien",
         "regular": true
        }
       },
@@ -34235,7 +34235,7 @@
       {
        "text": "Kärnten",
        "link": {
-        "href": "/datenlage?quelle=kaernten#kaernten",
+        "href": "/laender/kaernten",
         "regular": true
        }
       },
@@ -34245,7 +34245,7 @@
       {
        "text": "Niederösterreich",
        "link": {
-        "href": "/datenlage?quelle=niederoesterreich#niederoesterreich",
+        "href": "/laender/niederoesterreich",
         "regular": true
        }
       },
@@ -34255,7 +34255,7 @@
       {
        "text": "Oberösterreich",
        "link": {
-        "href": "/datenlage?quelle=oberoesterreich#oberoesterreich",
+        "href": "/laender/oberoesterreich",
         "regular": true
        }
       },
@@ -34265,7 +34265,7 @@
       {
        "text": "Steiermark",
        "link": {
-        "href": "/datenlage?quelle=steiermark#steiermark",
+        "href": "/laender/steiermark",
         "regular": true
        }
       },
@@ -34275,7 +34275,7 @@
       {
        "text": "Tirol",
        "link": {
-        "href": "/datenlage?quelle=tirol#tirol",
+        "href": "/laender/tirol",
         "regular": true
        }
       },
@@ -34285,7 +34285,7 @@
       {
        "text": "Vorarlberg",
        "link": {
-        "href": "/datenlage?quelle=vorarlberg#vorarlberg",
+        "href": "/laender/vorarlberg",
         "regular": true
        }
       },
@@ -34295,7 +34295,7 @@
       {
        "text": "Wien",
        "link": {
-        "href": "/datenlage?quelle=wien#wien",
+        "href": "/laender/wien",
         "regular": true
        }
       },
@@ -34486,7 +34486,7 @@
       {
        "text": "Kärnten",
        "link": {
-        "href": "/datenlage?quelle=kaernten#kaernten",
+        "href": "/laender/kaernten",
         "regular": true
        }
       },
@@ -34496,7 +34496,7 @@
       {
        "text": "Oberösterreich",
        "link": {
-        "href": "/datenlage?quelle=oberoesterreich#oberoesterreich",
+        "href": "/laender/oberoesterreich",
         "regular": true
        }
       },
@@ -34729,7 +34729,7 @@
       {
        "text": "Kärnten",
        "link": {
-        "href": "/datenlage?quelle=kaernten#kaernten",
+        "href": "/laender/kaernten",
         "regular": true
        }
       },
@@ -34739,7 +34739,7 @@
       {
        "text": "Niederösterreich",
        "link": {
-        "href": "/datenlage?quelle=niederoesterreich#niederoesterreich",
+        "href": "/laender/niederoesterreich",
         "regular": true
        }
       },
@@ -34749,7 +34749,7 @@
       {
        "text": "Oberösterreich",
        "link": {
-        "href": "/datenlage?quelle=oberoesterreich#oberoesterreich",
+        "href": "/laender/oberoesterreich",
         "regular": true
        }
       },
@@ -34759,7 +34759,7 @@
       {
        "text": "Steiermark",
        "link": {
-        "href": "/datenlage?quelle=steiermark#steiermark",
+        "href": "/laender/steiermark",
         "regular": true
        }
       },
@@ -34769,7 +34769,7 @@
       {
        "text": "Tirol",
        "link": {
-        "href": "/datenlage?quelle=tirol#tirol",
+        "href": "/laender/tirol",
         "regular": true
        }
       },
@@ -34779,7 +34779,7 @@
       {
        "text": "Vorarlberg",
        "link": {
-        "href": "/datenlage?quelle=vorarlberg#vorarlberg",
+        "href": "/laender/vorarlberg",
         "regular": true
        }
       },
@@ -34789,7 +34789,7 @@
       {
        "text": "Wien",
        "link": {
-        "href": "/datenlage?quelle=wien#wien",
+        "href": "/laender/wien",
         "regular": true
        }
       },
@@ -35001,7 +35001,7 @@
       {
        "text": "Kärnten",
        "link": {
-        "href": "/datenlage?quelle=kaernten#kaernten",
+        "href": "/laender/kaernten",
         "regular": true
        }
       },
@@ -35011,7 +35011,7 @@
       {
        "text": "Niederösterreich",
        "link": {
-        "href": "/datenlage?quelle=niederoesterreich#niederoesterreich",
+        "href": "/laender/niederoesterreich",
         "regular": true
        }
       },
@@ -35021,7 +35021,7 @@
       {
        "text": "Oberösterreich",
        "link": {
-        "href": "/datenlage?quelle=oberoesterreich#oberoesterreich",
+        "href": "/laender/oberoesterreich",
         "regular": true
        }
       },
@@ -35031,7 +35031,7 @@
       {
        "text": "Steiermark",
        "link": {
-        "href": "/datenlage?quelle=steiermark#steiermark",
+        "href": "/laender/steiermark",
         "regular": true
        }
       },
@@ -35041,7 +35041,7 @@
       {
        "text": "Tirol",
        "link": {
-        "href": "/datenlage?quelle=tirol#tirol",
+        "href": "/laender/tirol",
         "regular": true
        }
       },
@@ -35051,7 +35051,7 @@
       {
        "text": "Vorarlberg",
        "link": {
-        "href": "/datenlage?quelle=vorarlberg#vorarlberg",
+        "href": "/laender/vorarlberg",
         "regular": true
        }
       },
@@ -35061,7 +35061,7 @@
       {
        "text": "Wien",
        "link": {
-        "href": "/datenlage?quelle=wien#wien",
+        "href": "/laender/wien",
         "regular": true
        }
       },
@@ -35302,7 +35302,7 @@
       {
        "text": "Kärnten",
        "link": {
-        "href": "/datenlage?quelle=kaernten#kaernten",
+        "href": "/laender/kaernten",
         "regular": true
        }
       },
@@ -35312,7 +35312,7 @@
       {
        "text": "Niederösterreich",
        "link": {
-        "href": "/datenlage?quelle=niederoesterreich#niederoesterreich",
+        "href": "/laender/niederoesterreich",
         "regular": true
        }
       },
@@ -35322,7 +35322,7 @@
       {
        "text": "Oberösterreich",
        "link": {
-        "href": "/datenlage?quelle=oberoesterreich#oberoesterreich",
+        "href": "/laender/oberoesterreich",
         "regular": true
        }
       },
@@ -35332,7 +35332,7 @@
       {
        "text": "Steiermark",
        "link": {
-        "href": "/datenlage?quelle=steiermark#steiermark",
+        "href": "/laender/steiermark",
         "regular": true
        }
       },
@@ -35342,7 +35342,7 @@
       {
        "text": "Tirol",
        "link": {
-        "href": "/datenlage?quelle=tirol#tirol",
+        "href": "/laender/tirol",
         "regular": true
        }
       },
@@ -35352,7 +35352,7 @@
       {
        "text": "Vorarlberg",
        "link": {
-        "href": "/datenlage?quelle=vorarlberg#vorarlberg",
+        "href": "/laender/vorarlberg",
         "regular": true
        }
       },
@@ -35362,7 +35362,7 @@
       {
        "text": "Wien",
        "link": {
-        "href": "/datenlage?quelle=wien#wien",
+        "href": "/laender/wien",
         "regular": true
        }
       },
@@ -35590,7 +35590,7 @@
       {
        "text": "Kärnten",
        "link": {
-        "href": "/datenlage?quelle=kaernten#kaernten",
+        "href": "/laender/kaernten",
         "regular": true
        }
       },
@@ -35600,7 +35600,7 @@
       {
        "text": "Oberösterreich",
        "link": {
-        "href": "/datenlage?quelle=oberoesterreich#oberoesterreich",
+        "href": "/laender/oberoesterreich",
         "regular": true
        }
       },
@@ -35610,7 +35610,7 @@
       {
        "text": "Steiermark",
        "link": {
-        "href": "/datenlage?quelle=steiermark#steiermark",
+        "href": "/laender/steiermark",
         "regular": true
        }
       },
@@ -35620,7 +35620,7 @@
       {
        "text": "Tirol",
        "link": {
-        "href": "/datenlage?quelle=tirol#tirol",
+        "href": "/laender/tirol",
         "regular": true
        }
       },
@@ -35630,7 +35630,7 @@
       {
        "text": "Wien",
        "link": {
-        "href": "/datenlage?quelle=wien#wien",
+        "href": "/laender/wien",
         "regular": true
        }
       },
@@ -35870,7 +35870,7 @@
       {
        "text": "Kärnten",
        "link": {
-        "href": "/datenlage?quelle=kaernten#kaernten",
+        "href": "/laender/kaernten",
         "regular": true
        }
       },
@@ -35880,7 +35880,7 @@
       {
        "text": "Niederösterreich",
        "link": {
-        "href": "/datenlage?quelle=niederoesterreich#niederoesterreich",
+        "href": "/laender/niederoesterreich",
         "regular": true
        }
       },
@@ -35890,7 +35890,7 @@
       {
        "text": "Oberösterreich",
        "link": {
-        "href": "/datenlage?quelle=oberoesterreich#oberoesterreich",
+        "href": "/laender/oberoesterreich",
         "regular": true
        }
       },
@@ -35900,7 +35900,7 @@
       {
        "text": "Steiermark",
        "link": {
-        "href": "/datenlage?quelle=steiermark#steiermark",
+        "href": "/laender/steiermark",
         "regular": true
        }
       },
@@ -35910,7 +35910,7 @@
       {
        "text": "Tirol",
        "link": {
-        "href": "/datenlage?quelle=tirol#tirol",
+        "href": "/laender/tirol",
         "regular": true
        }
       },
@@ -35920,7 +35920,7 @@
       {
        "text": "Vorarlberg",
        "link": {
-        "href": "/datenlage?quelle=vorarlberg#vorarlberg",
+        "href": "/laender/vorarlberg",
         "regular": true
        }
       },
@@ -35930,7 +35930,7 @@
       {
        "text": "Wien",
        "link": {
-        "href": "/datenlage?quelle=wien#wien",
+        "href": "/laender/wien",
         "regular": true
        }
       },
@@ -36138,7 +36138,7 @@
       {
        "text": "Kärnten",
        "link": {
-        "href": "/datenlage?quelle=kaernten#kaernten",
+        "href": "/laender/kaernten",
         "regular": true
        }
       },
@@ -36148,7 +36148,7 @@
       {
        "text": "Niederösterreich",
        "link": {
-        "href": "/datenlage?quelle=niederoesterreich#niederoesterreich",
+        "href": "/laender/niederoesterreich",
         "regular": true
        }
       },
@@ -36158,7 +36158,7 @@
       {
        "text": "Oberösterreich",
        "link": {
-        "href": "/datenlage?quelle=oberoesterreich#oberoesterreich",
+        "href": "/laender/oberoesterreich",
         "regular": true
        }
       },
@@ -36168,7 +36168,7 @@
       {
        "text": "Steiermark",
        "link": {
-        "href": "/datenlage?quelle=steiermark#steiermark",
+        "href": "/laender/steiermark",
         "regular": true
        }
       },
@@ -36178,7 +36178,7 @@
       {
        "text": "Tirol",
        "link": {
-        "href": "/datenlage?quelle=tirol#tirol",
+        "href": "/laender/tirol",
         "regular": true
        }
       },
@@ -36188,7 +36188,7 @@
       {
        "text": "Vorarlberg",
        "link": {
-        "href": "/datenlage?quelle=vorarlberg#vorarlberg",
+        "href": "/laender/vorarlberg",
         "regular": true
        }
       },
@@ -36198,7 +36198,7 @@
       {
        "text": "Wien",
        "link": {
-        "href": "/datenlage?quelle=wien#wien",
+        "href": "/laender/wien",
         "regular": true
        }
       },
@@ -36454,7 +36454,7 @@
       {
        "text": "Kärnten",
        "link": {
-        "href": "/datenlage?quelle=kaernten#kaernten",
+        "href": "/laender/kaernten",
         "regular": true
        }
       },
@@ -36464,7 +36464,7 @@
       {
        "text": "Oberösterreich",
        "link": {
-        "href": "/datenlage?quelle=oberoesterreich#oberoesterreich",
+        "href": "/laender/oberoesterreich",
         "regular": true
        }
       },
@@ -36474,7 +36474,7 @@
       {
        "text": "Steiermark",
        "link": {
-        "href": "/datenlage?quelle=steiermark#steiermark",
+        "href": "/laender/steiermark",
         "regular": true
        }
       },
@@ -36724,7 +36724,7 @@
       {
        "text": "Kärnten",
        "link": {
-        "href": "/datenlage?quelle=kaernten#kaernten",
+        "href": "/laender/kaernten",
         "regular": true
        }
       },
@@ -36734,7 +36734,7 @@
       {
        "text": "Niederösterreich",
        "link": {
-        "href": "/datenlage?quelle=niederoesterreich#niederoesterreich",
+        "href": "/laender/niederoesterreich",
         "regular": true
        }
       },
@@ -36744,7 +36744,7 @@
       {
        "text": "Oberösterreich",
        "link": {
-        "href": "/datenlage?quelle=oberoesterreich#oberoesterreich",
+        "href": "/laender/oberoesterreich",
         "regular": true
        }
       },
@@ -36754,7 +36754,7 @@
       {
        "text": "Steiermark",
        "link": {
-        "href": "/datenlage?quelle=steiermark#steiermark",
+        "href": "/laender/steiermark",
         "regular": true
        }
       },
@@ -36764,7 +36764,7 @@
       {
        "text": "Tirol",
        "link": {
-        "href": "/datenlage?quelle=tirol#tirol",
+        "href": "/laender/tirol",
         "regular": true
        }
       },
@@ -36774,7 +36774,7 @@
       {
        "text": "Vorarlberg",
        "link": {
-        "href": "/datenlage?quelle=vorarlberg#vorarlberg",
+        "href": "/laender/vorarlberg",
         "regular": true
        }
       },
@@ -36784,7 +36784,7 @@
       {
        "text": "Wien",
        "link": {
-        "href": "/datenlage?quelle=wien#wien",
+        "href": "/laender/wien",
         "regular": true
        }
       },
@@ -37035,7 +37035,7 @@
       {
        "text": "Kärnten",
        "link": {
-        "href": "/datenlage?quelle=kaernten#kaernten",
+        "href": "/laender/kaernten",
         "regular": true
        }
       },
@@ -37045,7 +37045,7 @@
       {
        "text": "Niederösterreich",
        "link": {
-        "href": "/datenlage?quelle=niederoesterreich#niederoesterreich",
+        "href": "/laender/niederoesterreich",
         "regular": true
        }
       },
@@ -37055,7 +37055,7 @@
       {
        "text": "Oberösterreich",
        "link": {
-        "href": "/datenlage?quelle=oberoesterreich#oberoesterreich",
+        "href": "/laender/oberoesterreich",
         "regular": true
        }
       },
@@ -37065,7 +37065,7 @@
       {
        "text": "Steiermark",
        "link": {
-        "href": "/datenlage?quelle=steiermark#steiermark",
+        "href": "/laender/steiermark",
         "regular": true
        }
       },
@@ -37075,7 +37075,7 @@
       {
        "text": "Tirol",
        "link": {
-        "href": "/datenlage?quelle=tirol#tirol",
+        "href": "/laender/tirol",
         "regular": true
        }
       },
@@ -37085,7 +37085,7 @@
       {
        "text": "Vorarlberg",
        "link": {
-        "href": "/datenlage?quelle=vorarlberg#vorarlberg",
+        "href": "/laender/vorarlberg",
         "regular": true
        }
       },
@@ -37095,7 +37095,7 @@
       {
        "text": "Wien",
        "link": {
-        "href": "/datenlage?quelle=wien#wien",
+        "href": "/laender/wien",
         "regular": true
        }
       },
@@ -37337,7 +37337,7 @@
       {
        "text": "Kärnten",
        "link": {
-        "href": "/datenlage?quelle=kaernten#kaernten",
+        "href": "/laender/kaernten",
         "regular": true
        }
       },
@@ -37347,7 +37347,7 @@
       {
        "text": "Niederösterreich",
        "link": {
-        "href": "/datenlage?quelle=niederoesterreich#niederoesterreich",
+        "href": "/laender/niederoesterreich",
         "regular": true
        }
       },
@@ -37357,7 +37357,7 @@
       {
        "text": "Oberösterreich",
        "link": {
-        "href": "/datenlage?quelle=oberoesterreich#oberoesterreich",
+        "href": "/laender/oberoesterreich",
         "regular": true
        }
       },
@@ -37367,7 +37367,7 @@
       {
        "text": "Steiermark",
        "link": {
-        "href": "/datenlage?quelle=steiermark#steiermark",
+        "href": "/laender/steiermark",
         "regular": true
        }
       },
@@ -37377,7 +37377,7 @@
       {
        "text": "Tirol",
        "link": {
-        "href": "/datenlage?quelle=tirol#tirol",
+        "href": "/laender/tirol",
         "regular": true
        }
       },
@@ -37387,7 +37387,7 @@
       {
        "text": "Vorarlberg",
        "link": {
-        "href": "/datenlage?quelle=vorarlberg#vorarlberg",
+        "href": "/laender/vorarlberg",
         "regular": true
        }
       },
@@ -37397,7 +37397,7 @@
       {
        "text": "Wien",
        "link": {
-        "href": "/datenlage?quelle=wien#wien",
+        "href": "/laender/wien",
         "regular": true
        }
       },
@@ -37614,7 +37614,7 @@
       {
        "text": "Kärnten",
        "link": {
-        "href": "/datenlage?quelle=kaernten#kaernten",
+        "href": "/laender/kaernten",
         "regular": true
        }
       },
@@ -37624,7 +37624,7 @@
       {
        "text": "Niederösterreich",
        "link": {
-        "href": "/datenlage?quelle=niederoesterreich#niederoesterreich",
+        "href": "/laender/niederoesterreich",
         "regular": true
        }
       },
@@ -37634,7 +37634,7 @@
       {
        "text": "Oberösterreich",
        "link": {
-        "href": "/datenlage?quelle=oberoesterreich#oberoesterreich",
+        "href": "/laender/oberoesterreich",
         "regular": true
        }
       },
@@ -37644,7 +37644,7 @@
       {
        "text": "Steiermark",
        "link": {
-        "href": "/datenlage?quelle=steiermark#steiermark",
+        "href": "/laender/steiermark",
         "regular": true
        }
       },
@@ -37654,7 +37654,7 @@
       {
        "text": "Tirol",
        "link": {
-        "href": "/datenlage?quelle=tirol#tirol",
+        "href": "/laender/tirol",
         "regular": true
        }
       },
@@ -37664,7 +37664,7 @@
       {
        "text": "Vorarlberg",
        "link": {
-        "href": "/datenlage?quelle=vorarlberg#vorarlberg",
+        "href": "/laender/vorarlberg",
         "regular": true
        }
       },
@@ -37674,7 +37674,7 @@
       {
        "text": "Wien",
        "link": {
-        "href": "/datenlage?quelle=wien#wien",
+        "href": "/laender/wien",
         "regular": true
        }
       },
@@ -37925,7 +37925,7 @@
       {
        "text": "Kärnten",
        "link": {
-        "href": "/datenlage?quelle=kaernten#kaernten",
+        "href": "/laender/kaernten",
         "regular": true
        }
       },
@@ -37935,7 +37935,7 @@
       {
        "text": "Niederösterreich",
        "link": {
-        "href": "/datenlage?quelle=niederoesterreich#niederoesterreich",
+        "href": "/laender/niederoesterreich",
         "regular": true
        }
       },
@@ -37945,7 +37945,7 @@
       {
        "text": "Oberösterreich",
        "link": {
-        "href": "/datenlage?quelle=oberoesterreich#oberoesterreich",
+        "href": "/laender/oberoesterreich",
         "regular": true
        }
       },
@@ -37955,7 +37955,7 @@
       {
        "text": "Steiermark",
        "link": {
-        "href": "/datenlage?quelle=steiermark#steiermark",
+        "href": "/laender/steiermark",
         "regular": true
        }
       },
@@ -37965,7 +37965,7 @@
       {
        "text": "Tirol",
        "link": {
-        "href": "/datenlage?quelle=tirol#tirol",
+        "href": "/laender/tirol",
         "regular": true
        }
       },
@@ -37975,7 +37975,7 @@
       {
        "text": "Vorarlberg",
        "link": {
-        "href": "/datenlage?quelle=vorarlberg#vorarlberg",
+        "href": "/laender/vorarlberg",
         "regular": true
        }
       },
@@ -37985,7 +37985,7 @@
       {
        "text": "Wien",
        "link": {
-        "href": "/datenlage?quelle=wien#wien",
+        "href": "/laender/wien",
         "regular": true
        }
       },
@@ -38209,7 +38209,7 @@
       {
        "text": "Kärnten",
        "link": {
-        "href": "/datenlage?quelle=kaernten#kaernten",
+        "href": "/laender/kaernten",
         "regular": true
        }
       },
@@ -38219,7 +38219,7 @@
       {
        "text": "Oberösterreich",
        "link": {
-        "href": "/datenlage?quelle=oberoesterreich#oberoesterreich",
+        "href": "/laender/oberoesterreich",
         "regular": true
        }
       },
@@ -38476,7 +38476,7 @@
       {
        "text": "Kärnten",
        "link": {
-        "href": "/datenlage?quelle=kaernten#kaernten",
+        "href": "/laender/kaernten",
         "regular": true
        }
       },
@@ -38486,7 +38486,7 @@
       {
        "text": "Niederösterreich",
        "link": {
-        "href": "/datenlage?quelle=niederoesterreich#niederoesterreich",
+        "href": "/laender/niederoesterreich",
         "regular": true
        }
       },
@@ -38496,7 +38496,7 @@
       {
        "text": "Oberösterreich",
        "link": {
-        "href": "/datenlage?quelle=oberoesterreich#oberoesterreich",
+        "href": "/laender/oberoesterreich",
         "regular": true
        }
       },
@@ -38506,7 +38506,7 @@
       {
        "text": "Steiermark",
        "link": {
-        "href": "/datenlage?quelle=steiermark#steiermark",
+        "href": "/laender/steiermark",
         "regular": true
        }
       },
@@ -38516,7 +38516,7 @@
       {
        "text": "Tirol",
        "link": {
-        "href": "/datenlage?quelle=tirol#tirol",
+        "href": "/laender/tirol",
         "regular": true
        }
       },
@@ -38526,7 +38526,7 @@
       {
        "text": "Vorarlberg",
        "link": {
-        "href": "/datenlage?quelle=vorarlberg#vorarlberg",
+        "href": "/laender/vorarlberg",
         "regular": true
        }
       },
@@ -38536,7 +38536,7 @@
       {
        "text": "Wien",
        "link": {
-        "href": "/datenlage?quelle=wien#wien",
+        "href": "/laender/wien",
         "regular": true
        }
       },
@@ -38771,7 +38771,7 @@
       {
        "text": "Kärnten",
        "link": {
-        "href": "/datenlage?quelle=kaernten#kaernten",
+        "href": "/laender/kaernten",
         "regular": true
        }
       },
@@ -38781,7 +38781,7 @@
       {
        "text": "Niederösterreich",
        "link": {
-        "href": "/datenlage?quelle=niederoesterreich#niederoesterreich",
+        "href": "/laender/niederoesterreich",
         "regular": true
        }
       },
@@ -38791,7 +38791,7 @@
       {
        "text": "Oberösterreich",
        "link": {
-        "href": "/datenlage?quelle=oberoesterreich#oberoesterreich",
+        "href": "/laender/oberoesterreich",
         "regular": true
        }
       },
@@ -38801,7 +38801,7 @@
       {
        "text": "Steiermark",
        "link": {
-        "href": "/datenlage?quelle=steiermark#steiermark",
+        "href": "/laender/steiermark",
         "regular": true
        }
       },
@@ -38811,7 +38811,7 @@
       {
        "text": "Tirol",
        "link": {
-        "href": "/datenlage?quelle=tirol#tirol",
+        "href": "/laender/tirol",
         "regular": true
        }
       },
@@ -38821,7 +38821,7 @@
       {
        "text": "Vorarlberg",
        "link": {
-        "href": "/datenlage?quelle=vorarlberg#vorarlberg",
+        "href": "/laender/vorarlberg",
         "regular": true
        }
       },
@@ -38831,7 +38831,7 @@
       {
        "text": "Wien",
        "link": {
-        "href": "/datenlage?quelle=wien#wien",
+        "href": "/laender/wien",
         "regular": true
        }
       },
@@ -39065,7 +39065,7 @@
       {
        "text": "Kärnten",
        "link": {
-        "href": "/datenlage?quelle=kaernten#kaernten",
+        "href": "/laender/kaernten",
         "regular": true
        }
       },
@@ -39075,7 +39075,7 @@
       {
        "text": "Niederösterreich",
        "link": {
-        "href": "/datenlage?quelle=niederoesterreich#niederoesterreich",
+        "href": "/laender/niederoesterreich",
         "regular": true
        }
       },
@@ -39085,7 +39085,7 @@
       {
        "text": "Oberösterreich",
        "link": {
-        "href": "/datenlage?quelle=oberoesterreich#oberoesterreich",
+        "href": "/laender/oberoesterreich",
         "regular": true
        }
       },
@@ -39095,7 +39095,7 @@
       {
        "text": "Steiermark",
        "link": {
-        "href": "/datenlage?quelle=steiermark#steiermark",
+        "href": "/laender/steiermark",
         "regular": true
        }
       },
@@ -39105,7 +39105,7 @@
       {
        "text": "Tirol",
        "link": {
-        "href": "/datenlage?quelle=tirol#tirol",
+        "href": "/laender/tirol",
         "regular": true
        }
       },
@@ -39115,7 +39115,7 @@
       {
        "text": "Vorarlberg",
        "link": {
-        "href": "/datenlage?quelle=vorarlberg#vorarlberg",
+        "href": "/laender/vorarlberg",
         "regular": true
        }
       },
@@ -39125,7 +39125,7 @@
       {
        "text": "Wien",
        "link": {
-        "href": "/datenlage?quelle=wien#wien",
+        "href": "/laender/wien",
         "regular": true
        }
       },
@@ -39350,7 +39350,7 @@
       {
        "text": "Kärnten",
        "link": {
-        "href": "/datenlage?quelle=kaernten#kaernten",
+        "href": "/laender/kaernten",
         "regular": true
        }
       },
@@ -39360,7 +39360,7 @@
       {
        "text": "Niederösterreich",
        "link": {
-        "href": "/datenlage?quelle=niederoesterreich#niederoesterreich",
+        "href": "/laender/niederoesterreich",
         "regular": true
        }
       },
@@ -39370,7 +39370,7 @@
       {
        "text": "Oberösterreich",
        "link": {
-        "href": "/datenlage?quelle=oberoesterreich#oberoesterreich",
+        "href": "/laender/oberoesterreich",
         "regular": true
        }
       },
@@ -39380,7 +39380,7 @@
       {
        "text": "Steiermark",
        "link": {
-        "href": "/datenlage?quelle=steiermark#steiermark",
+        "href": "/laender/steiermark",
         "regular": true
        }
       },
@@ -39390,7 +39390,7 @@
       {
        "text": "Tirol",
        "link": {
-        "href": "/datenlage?quelle=tirol#tirol",
+        "href": "/laender/tirol",
         "regular": true
        }
       },
@@ -39400,7 +39400,7 @@
       {
        "text": "Vorarlberg",
        "link": {
-        "href": "/datenlage?quelle=vorarlberg#vorarlberg",
+        "href": "/laender/vorarlberg",
         "regular": true
        }
       },
@@ -39410,7 +39410,7 @@
       {
        "text": "Wien",
        "link": {
-        "href": "/datenlage?quelle=wien#wien",
+        "href": "/laender/wien",
         "regular": true
        }
       },
@@ -39669,7 +39669,7 @@
       {
        "text": "Kärnten",
        "link": {
-        "href": "/datenlage?quelle=kaernten#kaernten",
+        "href": "/laender/kaernten",
         "regular": true
        }
       },
@@ -39679,7 +39679,7 @@
       {
        "text": "Oberösterreich",
        "link": {
-        "href": "/datenlage?quelle=oberoesterreich#oberoesterreich",
+        "href": "/laender/oberoesterreich",
         "regular": true
        }
       },
@@ -39689,7 +39689,7 @@
       {
        "text": "Steiermark",
        "link": {
-        "href": "/datenlage?quelle=steiermark#steiermark",
+        "href": "/laender/steiermark",
         "regular": true
        }
       },
@@ -39919,7 +39919,7 @@
       {
        "text": "Kärnten",
        "link": {
-        "href": "/datenlage?quelle=kaernten#kaernten",
+        "href": "/laender/kaernten",
         "regular": true
        }
       },
@@ -39929,7 +39929,7 @@
       {
        "text": "Niederösterreich",
        "link": {
-        "href": "/datenlage?quelle=niederoesterreich#niederoesterreich",
+        "href": "/laender/niederoesterreich",
         "regular": true
        }
       },
@@ -39939,7 +39939,7 @@
       {
        "text": "Oberösterreich",
        "link": {
-        "href": "/datenlage?quelle=oberoesterreich#oberoesterreich",
+        "href": "/laender/oberoesterreich",
         "regular": true
        }
       },
@@ -39949,7 +39949,7 @@
       {
        "text": "Steiermark",
        "link": {
-        "href": "/datenlage?quelle=steiermark#steiermark",
+        "href": "/laender/steiermark",
         "regular": true
        }
       },
@@ -39959,7 +39959,7 @@
       {
        "text": "Tirol",
        "link": {
-        "href": "/datenlage?quelle=tirol#tirol",
+        "href": "/laender/tirol",
         "regular": true
        }
       },
@@ -39969,7 +39969,7 @@
       {
        "text": "Vorarlberg",
        "link": {
-        "href": "/datenlage?quelle=vorarlberg#vorarlberg",
+        "href": "/laender/vorarlberg",
         "regular": true
        }
       },
@@ -39979,7 +39979,7 @@
       {
        "text": "Wien",
        "link": {
-        "href": "/datenlage?quelle=wien#wien",
+        "href": "/laender/wien",
         "regular": true
        }
       },
@@ -40221,7 +40221,7 @@
       {
        "text": "Kärnten",
        "link": {
-        "href": "/datenlage?quelle=kaernten#kaernten",
+        "href": "/laender/kaernten",
         "regular": true
        }
       },
@@ -40231,7 +40231,7 @@
       {
        "text": "Niederösterreich",
        "link": {
-        "href": "/datenlage?quelle=niederoesterreich#niederoesterreich",
+        "href": "/laender/niederoesterreich",
         "regular": true
        }
       },
@@ -40241,7 +40241,7 @@
       {
        "text": "Oberösterreich",
        "link": {
-        "href": "/datenlage?quelle=oberoesterreich#oberoesterreich",
+        "href": "/laender/oberoesterreich",
         "regular": true
        }
       },
@@ -40251,7 +40251,7 @@
       {
        "text": "Steiermark",
        "link": {
-        "href": "/datenlage?quelle=steiermark#steiermark",
+        "href": "/laender/steiermark",
         "regular": true
        }
       },
@@ -40261,7 +40261,7 @@
       {
        "text": "Tirol",
        "link": {
-        "href": "/datenlage?quelle=tirol#tirol",
+        "href": "/laender/tirol",
         "regular": true
        }
       },
@@ -40271,7 +40271,7 @@
       {
        "text": "Vorarlberg",
        "link": {
-        "href": "/datenlage?quelle=vorarlberg#vorarlberg",
+        "href": "/laender/vorarlberg",
         "regular": true
        }
       },
@@ -40281,7 +40281,7 @@
       {
        "text": "Wien",
        "link": {
-        "href": "/datenlage?quelle=wien#wien",
+        "href": "/laender/wien",
         "regular": true
        }
       },

@@ -2,7 +2,7 @@
  * The site's pages by the name they carry, and the search title where it
  * differs (09.12.2026). One entry per page without a changing part, so a
  * page is called the same wherever it is named: its H1, the footer, the
- * link on `/datenlage`, „Umgesetzt auf der Seite …" on `/feedback`, its
+ * link on `/daten`, „Umgesetzt auf der Seite …" on `/feedback`, its
  * row on `/zugriffe`, and the nightly SSR smoke test
  * (`scripts/ci/ssrSmoke.ts`), which looks for the page's title in the
  * rendered `<title>`. Until then a name was typed in up to six places, and
@@ -72,7 +72,7 @@ export const PAGE_NAME_DE = {
   '/daten': DATEN_DE.title,
   '/zahlen': DATEN_TITLE_DE.zahlen,
   '/quellen': DATEN_TITLE_DE.quellen,
-  '/datenlage': DATEN_TITLE_DE.datenlage,
+  '/vision': DATEN_TITLE_DE.vision,
   '/genauigkeit': DATEN_TITLE_DE.genauigkeit,
   '/rechtslage': DATEN_TITLE_DE.rechtslage,
   '/zugriffe': DATEN_TITLE_DE.zugriffe,

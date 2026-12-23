@@ -92,8 +92,8 @@ const TGU_TITLE_RE = /gegenüber|\bTGÜ(?!\p{L})/iu
  * published one — the draft's, never the Regierungsvorlage's, which Kärnten
  * and Tirol list beside it (`kaernten.ts`), and never a reply or forwarded
  * mail that names one („AW: Textgegenüberstellung …", `isMailTitle`,
- * 05.12.2026: a mail is not opened). Exported for the count of
- * `/datenlage` (`scripts/lib/datenlageCount.ts`), which calls it, never a copy.
+ * 05.12.2026: a mail is not opened). Exported for the
+ * count of the lists (`scripts/lib/datenlageCount.ts`), which calls it, never a copy.
  */
 export const isDraftTgu = (title: string) => TGU_TITLE_RE.test(title) && !/^Regierungsvorlage\b/.test(title) && !isMailTitle(title)
 export function tguDocument(detail: LandDraftRecord) {
@@ -516,7 +516,7 @@ export function hasTgu(land: LandCode, documents: readonly LandDocument[]): bool
   return land === 'w' || documents.some((d) => isDraftTgu(d.title))
 }
 const READ_TGU: Partial<Record<LandCode, (detail: LandDraftRecord, draftPagesOf?: PagesReader, bytesOf?: BytesReader) => Promise<TguRead | string>>> = { ktn: readKaernten, ooe: readOoe, sbg: readSalzburg, t: readTirol, vbg: readVorarlberg, w: readWien }
-/** The Länder whose Textgegenüberstellung the monitor reads; `/datenlage` may not call theirs unread (`tests/datenlageTguReaders.test.ts`). */
+/** The Länder whose Textgegenüberstellung the monitor reads; `shared/utils/datenlage.ts` may not call theirs unread (`tests/datenlageTguReaders.test.ts`). */
 export const TGU_READ_LANDS = Object.keys(READ_TGU) as readonly LandCode[]
 const LAW_LABEL: Record<LandCode, string> = { bgld: 'Burgenländisches Landesrecht', ktn: 'Kärntner Landesrecht', noe: 'NÖ Landesrecht', ooe: 'Oö. Landesrecht', sbg: 'Salzburger Landesrecht', stmk: 'Steiermärkisches Landesrecht', t: 'Tiroler Landesrecht', vbg: 'Vorarlberger Landesrecht', w: 'Wiener Landesrecht' }
 
