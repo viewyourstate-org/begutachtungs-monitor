@@ -50,6 +50,9 @@ import {
 const TITLE = PAGE_NAME_DE[VISION_PATH]
 usePageSeo({ title: TITLE, description: VISION_DE.description })
 
+/* The list of the sections stands in two columns, the first the longer one. */
+const JE_SPALTE = Math.ceil(VISION_ABSCHNITTE.length / 2)
+
 /* The laws by their way, as `/zahlen` draws them. */
 const laws = lawStackRows()
 
@@ -72,14 +75,15 @@ const TUEREN = [
     </h1>
     <!-- The goal in the reading size over the whole column, and under it the
          page's sections in two columns at every width (maintainer,
-         23.12.2026), read down the first and then the second. -->
+         23.12.2026), read down the first and then the second. The lines
+         stand between two entries, as in every list, so none is on top. -->
     <div class="mt-6 leading-relaxed text-ink-secondary">
       <p class="text-lg leading-relaxed text-ink sm:text-xl sm:leading-relaxed">{{ VISION_DE.lead[0] }}</p>
       <p class="mt-5">{{ VISION_DE.lead[1] }}</p>
     </div>
-    <nav :aria-label="VISION_DE.abschnitte" class="mt-8 text-sm">
-      <ul role="list" class="columns-2 gap-x-6">
-        <li v-for="a in VISION_ABSCHNITTE" :key="a.id" class="break-inside-avoid border-t border-hairline">
+    <nav :aria-label="VISION_DE.abschnitte" class="mt-5 text-sm">
+      <ul role="list" class="grid grid-flow-col grid-cols-2 gap-x-6" :style="{ gridTemplateRows: `repeat(${JE_SPALTE}, auto)` }">
+        <li v-for="(a, i) in VISION_ABSCHNITTE" :key="a.id" class="border-hairline" :class="{ 'border-t': i % JE_SPALTE }">
           <a :href="`#${a.id}`" class="flex min-h-target items-center py-1 link-quiet">{{ a.kurz }}</a>
         </li>
       </ul>
