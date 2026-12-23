@@ -440,19 +440,43 @@ export function visionStand(stelle: VisionStelle, station: VisionStation): Visio
   return antworten.includes('fehlt') ? 'teils' : 'gesperrt'
 }
 
+/** Which of the ten have this answer at a station, in the page's order. */
+function stellenMit(station: VisionStation, frage: VisionFrage, stand: VisionAntwort) {
+  return VISION_STELLEN.filter(({ key }) => visionAntworten(key, station).some((a) => a.frage === frage && a.stand === stand))
+}
+
 /** How many of the ten have a proven gap at this station and question. */
 export function visionLuecken(station: VisionStation, frage: VisionFrage): number {
-  return VISION_STELLEN.filter(({ key }) => visionAntworten(key, station).some((a) => a.frage === frage && a.stand === 'fehlt')).length
+  return stellenMit(station, frage, 'fehlt').length
 }
 
 /**
- * „Was am häufigsten fehlt", counted from the inventory and in its order.
- * Per gap how many of the ten, never per Land how many gaps.
+ * `duenn`: who answers it, but was read on one or two cases only. „Schon
+ * gelöst" is a stronger word than an answer in the table, so they are named
+ * apart; `tests/vision.test.ts` holds the list against the evidence.
  */
-export const VISION_HAEUFIG: readonly { text: string; stellen: number }[] = [
-  { text: 'Was aus den Stellungnahmen wurde, steht nicht in jeder Regierungsvorlage.', stellen: visionLuecken('vorlage', 'mitreden') },
-  { text: 'Im Parlament oder Landtag steht nicht, ob man sich noch äußern kann.', stellen: visionLuecken('parlament', 'mitreden') },
-  { text: 'Nicht jede Regierungsvorlage verweist auf ihren Entwurf.', stellen: visionLuecken('vorlage', 'zusammenhang') },
-  { text: 'Der Beginn der Frist fehlt.', stellen: visionLuecken('begutachtung', 'ereignis') },
-  { text: 'Ist die Frist vorbei, verschwindet ihr Ende oder der ganze Entwurf.', stellen: visionLuecken('begutachtung', 'auffindbar') },
+const HAEUFIG: readonly { text: string; station: VisionStation; frage: VisionFrage; duenn?: readonly VisionStelle[] }[] = [
+  { text: 'Was aus den Stellungnahmen wurde, steht nicht in jeder Regierungsvorlage.', station: 'vorlage', frage: 'mitreden' },
+  { text: 'Im Parlament oder Landtag steht nicht, ob man sich noch äußern kann.', station: 'parlament', frage: 'mitreden' },
+  { text: 'Nicht jede Regierungsvorlage verweist auf ihren Entwurf.', station: 'vorlage', frage: 'zusammenhang', duenn: ['noe', 'vbg'] },
+  { text: 'Der Beginn der Frist fehlt.', station: 'begutachtung', frage: 'ereignis' },
+  { text: 'Ist die Frist vorbei, verschwindet ihr Ende oder der ganze Entwurf.', station: 'begutachtung', frage: 'auffindbar', duenn: ['vbg'] },
 ]
+
+/**
+ * „Was am häufigsten fehlt", counted from the inventory and in its order.
+ * Per gap how many of the ten have it, never per Land how many gaps; and by
+ * name everyone who has closed it, so the page chooses no model Land and a
+ * gap that closes changes the figure and the names at once. `gesperrt` is
+ * neither: nobody could look there.
+ */
+export const VISION_HAEUFIG = HAEUFIG.map(({ duenn = [], ...luecke }) => {
+  const geloest = stellenMit(luecke.station, luecke.frage, 'ja')
+  return {
+    ...luecke,
+    stellen: visionLuecken(luecke.station, luecke.frage),
+    geloest: geloest.filter((s) => !duenn.includes(s.key)),
+    duenn: geloest.filter((s) => duenn.includes(s.key)),
+    gesperrt: stellenMit(luecke.station, luecke.frage, 'gesperrt'),
+  }
+})

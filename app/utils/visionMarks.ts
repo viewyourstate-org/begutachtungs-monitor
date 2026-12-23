@@ -50,6 +50,10 @@ export function visionToggleTo(query: LocationQuery, param: string, ziel: Vision
   return { query: isOpen ? rest : { ...rest, [param]: wert(ziel) } }
 }
 
+/** The address that opens a cell and brings its row into view, from elsewhere on the page: `?quelle=tirol.vorlage#tirol`. What the other table shows stays. */
+export const visionOpenTo = (query: LocationQuery, param: string, ziel: VisionOffen): RouteLocationRaw =>
+  ({ query: { ...query, [param]: wert(ziel) }, hash: `#${ziel.zeile}` })
+
 /**
  * What an address opens: the first of several values, null for a row that is
  * not there. A row with a column nobody knows opens whole, so an address

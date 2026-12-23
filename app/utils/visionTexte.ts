@@ -322,11 +322,10 @@ export const VISION_UEBERBLICK_DE = {
   /** The day the inventory was read, as the credit line prints it. */
   asOf: '23.12.2026',
   haeufig: 'Was am häufigsten fehlt',
-  haeufigText: 'Bei so vielen der zehn Stellen fanden wir die Lücke.',
-  // Oberösterreich: every station and the Gesetzblatt on the Landtag's page of the draft;
-  // Salzburg: 264 of 264 joined Vorlagen (docs/decisions/laender.md, „Measured figures");
-  // Niederösterreich: docs/research/landtagsregister.md.
-  gut: 'Vieles gibt es schon. In Oberösterreich stehen Entwurf, Vorlage, Beschluss und Gesetzblatt auf einer Seite. In Salzburg steht das Ergebnis der Begutachtung in jeder der 264 Regierungsvorlagen seit 2016, die wir einem Entwurf zuordnen konnten. In Niederösterreich reicht das Register des Landtags bis 1921 zurück.',
+  haeufigText: 'Bei so vielen der zehn Stellen fanden wir die Lücke. Jede davon ist anderswo schon geschlossen.',
+  /** Under a gap: who has closed it, and after `duenn` who has as far as one or two cases show. */
+  geloest: 'Schon gelöst:',
+  duenn: 'soweit wir sehen auch',
 } as const
 
 /* ------------------------------------------------------------------ */

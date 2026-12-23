@@ -66,6 +66,19 @@ table. What an entry holds, and the other areas: `docs/decisions.md`.
   committed to the goal, once one has: by its government or its parliament,
   in public, with a date and a link. Until then nothing is said about it,
   since „noch niemand" would read as a reproach.
+- **Under each gap stands everyone who has closed it** (maintainer,
+  23.12.2026; `VISION_HAEUFIG`), and each name opens the cell of the table
+  that says how. A paragraph under the list praised three Länder; one of its
+  three facts answered no gap of the list, the Bund was not in it, and what
+  it said of Salzburg stands on the page three more times. One example per
+  gap was proposed and dropped: it chooses, and a Land that does the same
+  could ask why it is not named. The names come from the inventory, so a gap
+  that closes changes the figure and the names at once. Who was read on one
+  or two cases only stands behind „soweit wir sehen auch", because „gelöst"
+  is a stronger word than an answer in the table. **A register closed to
+  programs is neither a gap nor a closed one:** its cell in the meter is
+  struck through. Left empty, „8 von 10" read as two that have it, where one
+  was Tirol and nobody could look.
 - **What is laborious is said for two sides, three findings each**
   (maintainer, 23.12.2026; `VisionWarum`): who lives with laws and who makes
   them, under the same two headings as „Wem es nützt", so trouble and gain

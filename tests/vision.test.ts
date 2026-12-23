@@ -31,7 +31,7 @@ import {
   visionStand,
   type VisionStation,
 } from '../app/utils/visionBestand'
-import { visionOpenAt, visionToggleTo } from '../app/utils/visionMarks'
+import { visionOpenAt, visionOpenTo, visionToggleTo } from '../app/utils/visionMarks'
 import * as TEXTE from '../app/utils/visionTexte'
 
 /* `/vision` (23.12.2026): the one page that states a goal. What the
@@ -107,13 +107,27 @@ describe('the inventory of the ten', () => {
     expect(visionStand('sbg', 'vorlage')).toBe('teils')
   })
 
-  it('counts per gap how many of the ten have it, most first, and names no Land there', () => {
+  it('counts per gap how many of the ten have it, most first, and names no Land that has it', () => {
     expect(VISION_HAEUFIG.map((h) => h.stellen)).toEqual([8, 8, 6, 4, 4])
     expect(visionLuecken('vorlage', 'zusammenhang')).toBe(6)
     for (const h of VISION_HAEUFIG) for (const land of Object.values(LAND_NAME)) expect(h.text).not.toContain(land)
     // No gap that more of the ten have is left out of the list.
     const all = VISION_STATIONEN.flatMap((s) => VISION_BETRIFFT[s].map((f) => visionLuecken(s, f)))
     expect(all.filter((n) => n > 4)).toHaveLength(3)
+  })
+
+  it('names under a gap everyone who has closed it, and apart who was read on one or two cases or is closed to programs', () => {
+    for (const h of VISION_HAEUFIG) {
+      // The ten, each once: so the meter's empty cells are the names under it, and Tirol's register is no closed gap.
+      expect(h.stellen + h.geloest.length + h.duenn.length + h.gesperrt.length, h.text).toBe(VISION_STELLEN.length)
+      const stand = (name: string) => rows.get(`${name}|${STATION_DE[h.station]}|${VISION_FRAGEN[h.frage]}`)!.stand
+      for (const s of h.geloest) expect(stand(s.name), `${s.name}: ${h.text}`).toBe('ja')
+      for (const s of h.duenn) expect(stand(s.name), `${s.name}: ${h.text}`).toBe('ja, an ein bis zwei Fällen gelesen')
+      // „Jede davon ist anderswo schon geschlossen."
+      expect(h.geloest.length, h.text).toBeGreaterThan(0)
+    }
+    expect(VISION_HAEUFIG.map((h) => h.geloest.length + h.duenn.length)).toEqual([1, 1, 3, 6, 5])
+    expect(TEXTE.VISION_UEBERBLICK_DE.haeufigText).toContain('Jede davon ist anderswo schon geschlossen.')
   })
 
   it('gives every one of the ten a licence of its own, with its words', () => {
@@ -265,6 +279,11 @@ describe('the address', () => {
     expect(visionToggleTo(query, 'quelle', { zeile: 'wien', spalte: 'entwurf' }, vorlage)).toEqual({ query: { frage: 'text', quelle: 'wien.entwurf' } })
     expect(visionToggleTo(query, 'quelle', { zeile: 'tirol', spalte: null }, vorlage)).toEqual({ query: { frage: 'text', quelle: 'tirol' } })
     expect(visionToggleTo(query, 'quelle', vorlage, vorlage)).toEqual({ query: { frage: 'text' } })
+  })
+
+  it('opens a cell from elsewhere on the page and brings its row into view', () => {
+    expect(visionOpenTo({ frage: 'text', quelle: 'tirol' }, 'quelle', { zeile: 'salzburg', spalte: 'vorlage' }))
+      .toEqual({ query: { frage: 'text', quelle: 'salzburg.vorlage' }, hash: '#salzburg' })
   })
 
   it('takes over the old one for good', () => {
