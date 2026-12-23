@@ -192,6 +192,8 @@ export interface LandSourceState {
    * carries a draft under, among what was asked (23.12.2026): on the
    * running list those still running, on a period's list those of its
    * window and tab. Only where `state` is `ok`; absent where there are none.
+   * So a source's state carries the entries of the read it came from, and
+   * is not handed on to the answer of another read.
    */
   withoutNumber?: LandEntryWithoutNumber[]
 }
@@ -204,7 +206,11 @@ export interface LandSourceState {
  * homepage name it in a sentence (`shared/utils/landWithoutNumber.ts`).
  */
 export interface LandEntryWithoutNumber {
+  /** As a draft's, by the same rule of its title: a list's cut by Art reaches it. */
+  kind: LandDraftKind
   title: string
+  /** As a draft's: whether its Frist runs, set per request (`withLandEntriesActiveOn`); the reader leaves it false. */
+  active: boolean
   /** As a draft's: the entry's „Fassung" (`LandConsultation.startedAt`). */
   startedAt: string | null
   deadline: string

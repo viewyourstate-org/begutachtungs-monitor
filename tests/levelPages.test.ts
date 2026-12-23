@@ -600,6 +600,9 @@ describe('the Länder\'s open drafts without rows', () => {
     expect(laenderOpenEmptyDe(2)).toBe('In den übrigen Ländern ist derzeit keine Begutachtung offen.')
     expect(laenderOpenEmptyDe(8)).toBe('Im übrigen Land ist derzeit keine Begutachtung offen.')
     expect(laenderOpenEmptyDe(9)).toBeNull()
+    // A Land whose list names a running entry without the Landtag's number has one open, though no row (23.12.2026).
+    expect(laenderOpenEmptyDe(0, 1)).toBe('In den übrigen Ländern ist derzeit keine Begutachtung offen.')
+    expect(laenderOpenEmptyDe(7, 1)).toBe('Im übrigen Land ist derzeit keine Begutachtung offen.')
   })
 })
 

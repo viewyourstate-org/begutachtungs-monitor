@@ -26,6 +26,8 @@ const props = defineProps<{
   state: HalfState
   /** How many Länder could not be read, once the answer is there. */
   unreadable: number
+  /** How many Länder name running entries without the Landtag's number, which have no row (23.12.2026). */
+  uncounted: number
   /** The request is asked again just now (`LaenderFailedNote`). */
   retrying: boolean
   /** One below the heading the box stands under. */
@@ -43,7 +45,7 @@ const boxState = computed<ListBoxStatus>(() => {
   }
   return null
 })
-const empty = computed(() => laenderOpenEmptyDe(props.unreadable))
+const empty = computed(() => laenderOpenEmptyDe(props.unreadable, props.uncounted))
 </script>
 
 <template>

@@ -18,7 +18,7 @@
  */
 import { readFileSync } from 'node:fs'
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest'
-import type { LandCode, LandSourceState } from '../shared/types'
+import type { LandCode, LandEntryWithoutNumber, LandSourceState } from '../shared/types'
 import { splitGap } from '../shared/utils/gaps'
 import { LAND_CODES } from '../shared/utils/laender'
 import type { DraftFilterValues } from '../shared/utils/draftList/filters'
@@ -92,6 +92,18 @@ function feedRows(list: string, data: DataState, query: Record<string, string | 
   throw new Error('the filters did not settle within 10 rounds')
 }
 
+/* 23.12.2026: the entry Tirol's list named without its Landtag number. */
+const ENTRY: LandEntryWithoutNumber = { kind: 'gesetz', title: 'Gesetz, mit dem das Tiroler Sozialbetreuungsberufegesetz geändert wird', startedAt: '2026-12-22', deadline: '2027-01-25', active: true }
+
+/** Tirol's source in the Länder's answer, with `entry` among what its list names without a number. */
+function withTirolEntry(entry: LandEntryWithoutNumber) {
+  return (answers: ListRowsData) => {
+    if (answers.laender.state !== 'ok') return
+    const laender = answers.laender as { state: 'ok'; value: { sources: LandSourceState[] } }
+    Object.assign(laender.value.sources.find((s) => s.land === 't')!, { withoutNumber: [entry] })
+  }
+}
+
 const frozen = JSON.parse(readFileSync(new URL('./fixtures/draftListOracle.json', import.meta.url), 'utf8')) as Record<string, { rows: string[]; said: Record<string, unknown> }>
 const rowIdOf = (r: { kind: string; key: string; law?: unknown; antrag?: unknown }) =>
   `${r.kind}:${r.key}${r.kind === 'antrag' && r.law ? ' +law' : ''}${r.kind === 'law' && r.antrag ? ' +antrag' : ''}`
@@ -129,11 +141,7 @@ describe('listNotesOf — the feed\'s path says the page\'s gap sentences', () =
   /* 23.12.2026: Tirol's list named a running draft without its Landtag
    * number; it has no row, so the list names it, by title and Frist. */
   it('names an entry a Land\'s list gives without its number, with the way to the Land\'s list', () => {
-    const entry = { title: 'Gesetz, mit dem das Tiroler Sozialbetreuungsberufegesetz geändert wird', startedAt: '2026-12-22', deadline: '2027-01-25' }
-    const withEntry = (answers: ListRowsData) => {
-      const laender = answers.laender as { state: 'ok'; value: { sources: LandSourceState[] } }
-      Object.assign(laender.value.sources.find((s) => s.land === 't')!, { withoutNumber: [entry] })
-    }
+    const withEntry = withTirolEntry(ENTRY)
     const gaps = feedRows('laender', 'ok', {}, withEntry).notes.gaps.filter((g) => g.id === 'land-t-ohne-nummer')
     expect(gaps).toEqual([expect.objectContaining({
       kind: 'outOfScope',
@@ -143,6 +151,27 @@ describe('listNotesOf — the feed\'s path says the page\'s gap sentences', () =
     expect(gaps[0]!.parts.at(-2)).toEqual({ text: 'beim Land nachsehen', link: { href: 'https://www.example.invalid/t', external: true } })
     // Salzburg's own list does not ask for Tirol, and names nothing of it.
     expect(feedRows('sbg', 'ok', {}, withEntry).notes.gaps.some((g) => g.id === 'land-t-ohne-nummer')).toBe(false)
+  })
+
+  /* The sentence names only what would stand as a row: the list's cut
+   * reaches the entry as it reaches Tirol's drafts. */
+  it('names such an entry only where the list\'s own cut would leave it standing as a row', () => {
+    const named = (query: Record<string, string>, entry = ENTRY) =>
+      feedRows('laender', 'ok', query, withTirolEntry(entry)).notes.gaps.some((g) => g.id === 'land-t-ohne-nummer')
+    expect(named({ q: 'Sozialbetreuungsberufe' })).toBe(true)
+    expect(named({ q: 'Archivgesetz' })).toBe(false)
+    expect(named({ norm: 'verordnung' })).toBe(false)
+    expect(named({ station: 'begutachtung' })).toBe(true)
+    // Tirol is not followed to Parliament's stations; a closed entry's further way is not known.
+    expect(named({ station: 'parlament' })).toBe(false)
+    expect(named({ station: 'begutachtung' }, { ...ENTRY, active: false })).toBe(false)
+    expect(named({ von: '2026-12-01', bis: '2026-12-31' })).toBe(true)
+    expect(named({ von: '2026-01-01', bis: '2026-06-30' })).toBe(false)
+  })
+
+  it('words an entry whose Frist has run out as a row words it', () => {
+    const gap = feedRows('laender', 'ok', {}, withTirolEntry({ ...ENTRY, active: false })).notes.gaps.find((g) => g.id === 'land-t-ohne-nummer')!
+    expect(gap.text).toContain('„Gesetz, mit dem das Tiroler Sozialbetreuungsberufegesetz geändert wird“, Frist endete am 25.01.2027. Die Liste')
   })
 
   it('opens every sentence the page sets with a lead word with that word', () => {

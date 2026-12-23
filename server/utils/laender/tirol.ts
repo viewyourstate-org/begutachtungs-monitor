@@ -151,8 +151,9 @@ export function parseTirolList(html: string): TirolList {
     const deadline = longDate(/Begutachtungsfrist:?\s*(.+)$/.exec(dates)?.[1])
     if (!title || !deadline) throw new LandEntryError('t', `Eintrag „${title.slice(0, 40)}" ohne ${title ? 'Frist' : 'Titel'}`)
     const startedAt = longDate(/Fassung:?\s*(.+?)\s*-\s*Begutachtungsfrist/.exec(dates)?.[1])
+    const kind = /^Verordnung\b/.test(title) ? 'verordnung' : 'gesetz'
     if (!record) {
-      withoutNumber.push({ title, startedAt, deadline })
+      withoutNumber.push({ kind, title, startedAt, deadline, active: false })
       continue
     }
     const gn = /[?&]gn=(\d+)/.exec(record)?.[1]
@@ -161,7 +162,7 @@ export function parseTirolList(html: string): TirolList {
     drafts.push({
       id: `t-${gj}-${gn}`,
       land: 't',
-      kind: /^Verordnung\b/.test(title) ? 'verordnung' : 'gesetz',
+      kind,
       title,
       startedAt,
       deadline,

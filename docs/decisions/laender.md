@@ -83,8 +83,15 @@ What an entry holds, and the other areas: `docs/decisions.md`.
   Tirol nennt für diesen Entwurf noch keine Nummer des Landtags, und erst
   mit ihr nimmt ihn der Monitor auf – beim Land nachsehen."), under the
   choice „Land" and on the homepage in short, and in the description of
-  the Land's own feed; each by the drafts' rules of window and tab
-  (`readLaenderInWindow`). „Nicht im Monitor": carrying a Tirol draft
+  the Land's own feed. It is cut as the Land's drafts are: by window and
+  tab on the server (`readLaenderInWindow`), and on a list by the rows'
+  own test (`landStandsAt`: the Land applying, station, Art, search,
+  span), a closed entry at no station, as a draft whose further way could
+  not be read; an ended Frist is worded as a row words it („Frist endete
+  am …"). It is open, though no count holds it: where a Land's count is
+  0, the choice does not say that none is open, and the words for none
+  leave the Land out as they leave out an unread one
+  (`laenderOpenEmptyDe`). „Nicht im Monitor": carrying a Tirol draft
   under its number is our rule for every such entry, and „Nicht
   veröffentlicht" would claim a number that may well stand in the
   Landtagsevidenz. A link without a number still fails, and so does a list

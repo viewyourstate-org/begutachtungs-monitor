@@ -35,6 +35,7 @@
  */
 import { DATEN_PAGES, DATEN_TITLE_DE } from '#shared/utils/daten'
 import { EU_MEMBER_STATE_NAME_DE } from '#shared/utils/eu'
+import { LAND_CODES } from '#shared/utils/laender'
 import { withoutNumberHomeDe } from '#shared/utils/landWithoutNumber'
 import { BUND_DRAFTS_PATH, SITE_LEVELS, type SiteLevel } from '#shared/utils/levelPaths'
 import { WEGE_NAME_STEM_DE } from '#shared/utils/pageNames'
@@ -154,14 +155,14 @@ export function homeBundStatus(ministerial: HalfState, ris: HalfState, ministeri
  * offenen Entwürfe" on `/laender` (`laenderOpenCountOf`,
  * `laenderOpenTotal`), each Land that could not be read in the notes, as
  * the page names it under its choice „Land", and so the running entries a
- * Land's list names without the number a draft is carried under, which the
- * number leaves out (23.12.2026). No Land read at all and none open: a
+ * Land's list names without the Landtag's number, which the total leaves
+ * out (23.12.2026). No Land read at all and none open: a
  * failure, as the page's box says it.
  */
 export function homeLaenderStatus(state: HalfState, count: LaenderOpenCount | null | undefined): DoorStatus {
   const DRAFTS = LAENDER_BLOCKS_DE.drafts
-  const empty = count ? laenderOpenEmptyDe(count.unread.length) : null
-  if (state === 'failed' || (count && !count.open && empty === null)) return { kind: 'failed', text: doorFailedDe(DRAFTS) }
+  const empty = count ? laenderOpenEmptyDe(count.unread.length, count.withoutNumber.length) : null
+  if (state === 'failed' || (count && !count.open && count.unread.length >= LAND_CODES.length)) return { kind: 'failed', text: doorFailedDe(DRAFTS) }
   const total = count ? laenderOpenTotal(state, count.open) : undefined
   if (total === undefined || !count) return doorStatus(DRAFTS, 'loading', null)
   const notes = [...count.unread.map(unreadLandDe), ...count.withoutNumber.map((w) => withoutNumberHomeDe(w.land, w.n))]

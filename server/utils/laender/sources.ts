@@ -1371,7 +1371,17 @@ async function withLgblSearch(land: LandCode, drafts: LandConsultation[]): Promi
  * inside a cache (`withRisActiveOn`).
  */
 export function withLandActiveOn(items: LandConsultation[], day: string = todayIso()): LandConsultation[] {
-  return items.map((item) => ({ ...item, active: item.deadline !== null ? item.deadline >= day : item.listedRunning === true }))
+  return items.map((item) => ({ ...item, active: item.deadline !== null ? landFristRunsOn(item.deadline, day) : item.listedRunning === true }))
+}
+
+/** The entries a Land's list names without a number, with `active` by the drafts' rule (`withLandActiveOn`). */
+export function withLandEntriesActiveOn(entries: LandEntryWithoutNumber[], day: string = todayIso()): LandEntryWithoutNumber[] {
+  return entries.map((entry) => ({ ...entry, active: landFristRunsOn(entry.deadline, day) }))
+}
+
+/** Whether a Land's Frist still runs on `day`: its last day included. */
+function landFristRunsOn(deadline: string, day: string): boolean {
+  return deadline >= day
 }
 
 /**
@@ -1393,12 +1403,13 @@ interface LandRowsRead {
 /**
  * One Land's rows for a list, and the entries its list names without a
  * number (`LandReader.withoutNumber`), read together: both come from the
- * same cached page, and a failure of either fails the Land.
+ * same cached page, and a failure of either fails the Land. An entry's
+ * `active` is decided here, per request, as the rows' is by their caller.
  */
 async function readLandRows(land: LandCode, rows: (reader: LandReader) => Promise<LandConsultation[]>): Promise<LandRowsRead> {
   const reader = READERS[land]
   const [read, withoutNumber] = await Promise.all([rows(reader), reader.withoutNumber?.() ?? []])
-  return { rows: read, withoutNumber }
+  return { rows: read, withoutNumber: withLandEntriesActiveOn(withoutNumber) }
 }
 
 /** A Land's state after its read: the entries without a number only where it read, and only those of what was asked (`keep`). */
@@ -1413,13 +1424,12 @@ function landSourceOf(land: LandCode, result: PromiseSettledResult<LandRowsRead>
  * Wien and Oberösterreich keep expired entries on their lists.
  */
 export async function readLaender(): Promise<LaenderRead> {
-  const today = todayIso()
   const results = await Promise.allSettled(LAND_CODES.map((land) => readLandRows(land, (reader) => reader.current())))
   const items: LandConsultation[] = []
   const sources: LandSourceState[] = LAND_CODES.map((land, i) => {
     const result = results[i]!
     if (result.status === 'fulfilled') items.push(...result.value.rows)
-    return landSourceOf(land, result, (entry) => entry.deadline >= today)
+    return landSourceOf(land, result, (entry) => entry.active)
   })
   return {
     items: withLandActiveOn(items).filter((item) => item.active),
@@ -1450,13 +1460,12 @@ export async function readLaenderInWindow(
     const rows = await withLgblSearch(land, withLandActiveOn(await (status === 'open' && reader.open ? reader.open() : reader.all())))
     return reader.listStages ? reader.listStages(rows) : rows
   })))
+  /* The tab: a draft without a Frist is neither open nor closed and stands
+   * under „Alle" only (`fristUnknown`). */
+  const inTab = (d: Pick<LandConsultation, 'active' | 'fristUnknown'>) => status === 'all' || (!d.fristUnknown && (status === 'open') === d.active)
   /* An entry without a number by the drafts' own rules: in the window by its
    * date, in the tab by its Frist. */
-  const today = todayIso()
-  const keep = (entry: LandEntryWithoutNumber) => {
-    const active = entry.deadline >= today
-    return landDraftInWindow({ ...entry, active }, window, keepRunning) && (status === 'all' || (status === 'open') === active)
-  }
+  const keep = (entry: LandEntryWithoutNumber) => landDraftInWindow(entry, window, keepRunning) && inTab(entry)
   const items: LandConsultation[] = []
   const sources: LandSourceState[] = lands.map((land, i) => {
     const result = results[i]!
@@ -1470,8 +1479,7 @@ export async function readLaenderInWindow(
   const undated: Partial<Record<LandCode, number>> = {}
   for (const d of items) if (landDraftDate(d) === null) undated[d.land] = (undated[d.land] ?? 0) + 1
   return {
-    // A draft without a Frist is neither open nor closed: it stands under „Alle" only (`fristUnknown`).
-    items: inWindow.filter((d) => status === 'all' || (!d.fristUnknown && (status === 'open') === d.active)),
+    items: inWindow.filter(inTab),
     sources,
     undated,
   }

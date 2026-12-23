@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import type { LaenderResponse, LandCode, LandSourceState } from '../shared/types'
 import { LAND_CODES } from '../shared/utils/laender'
 import { draftFiltersFromQuery, draftUrlQuery, SPAN_CLEARED } from '../app/utils/draftFilters'
-import { LAND_CHOICE_DE, landChoiceAnswerOf, landChoiceLinks, landOpenRows, landsWithoutNumber, openDraftsDe, unreadLaender, type LandChoiceAnswer } from '../app/utils/landChoice'
+import { LAND_CHOICE_DE, landChoiceAnswerOf, landChoiceLinks, landChoiceNotes, landOpenRows, openDraftsDe, unreadLaender, type LandChoiceAnswer } from '../app/utils/landChoice'
 
 /** An answer of `/api/laender` without parameters, as the choice keeps it: the running drafts by Land, every source as given or ok. */
 function answer(open: Partial<Record<LandCode, number>>, states: Partial<Record<LandCode, LandSourceState['state']>> = {}): LandChoiceAnswer {
@@ -19,7 +19,15 @@ describe('landChoiceAnswerOf', () => {
   it('keeps of the answer the sources and each Land\'s number, none of the drafts (11.12.2026)', () => {
     const items = [{ land: 'sbg' }, { land: 'w' }, { land: 'sbg' }] as unknown as LaenderResponse['items']
     const sources = LAND_CODES.map((land) => ({ land, state: 'ok' as const, listUrl: '' }))
-    expect(landChoiceAnswerOf({ items, sources })).toEqual({ open: { sbg: 2, w: 1 }, sources })
+    expect(landChoiceAnswerOf({ items, sources })).toEqual({ open: { sbg: 2, w: 1 }, sources, withoutNumber: [] })
+  })
+
+  it('keeps of the entries a Land\'s list names without a number their count alone (23.12.2026)', () => {
+    const entry = { kind: 'gesetz' as const, title: 'Gesetz', startedAt: '2026-12-22', deadline: '2027-01-25', active: true }
+    const sources = LAND_CODES.map((land) => ({ land, state: 'ok' as const, listUrl: '', ...(land === 't' ? { withoutNumber: [entry, entry] } : {}) }))
+    const kept = landChoiceAnswerOf({ items: [], sources })
+    expect(kept.withoutNumber).toEqual([{ land: 't', n: 2 }])
+    expect(JSON.stringify(kept)).not.toContain('Gesetz')
   })
 })
 
@@ -114,22 +122,34 @@ describe('landChoiceLinks', () => {
     expect(LAND_CHOICE_DE.gapObject('ktn')).toBe('die Entwürfe in Begutachtung in Kärnten')
   })
 
-  /* 23.12.2026: a running entry Tirol's list named without its Landtag number is in no number, and the line under the choice says so. */
-  it('says how many running entries a Land\'s number leaves out for want of their number', () => {
-    const entry = { title: 'Gesetz', startedAt: '2026-12-22', deadline: '2027-01-25' }
-    const withEntries = (n: number): LandChoiceAnswer => {
-      const a = answer({ t: 2 })
-      return { ...a, sources: a.sources.map((s) => (s.land === 't' ? { ...s, withoutNumber: Array.from({ length: n }, () => entry) } : s)) }
-    }
-    expect(linkOf(landChoiceLinks(landOpenRows('ready', withEntries(1)), null, {}), 't').count).toBe(2)
-    expect(landsWithoutNumber('ready', withEntries(1))).toEqual([{
-      land: 't',
+  /* 23.12.2026: a running entry Tirol's list named without its Landtag number is in no count, and the line under the choice says so. */
+  it('says how many running entries a Land\'s count leaves out for want of their number', () => {
+    const withEntries = (n: number, open: Partial<Record<LandCode, number>> = { t: 2 }): LandChoiceAnswer => ({ ...answer(open), withoutNumber: [{ land: 't', n }] })
+    const rows = landOpenRows('ready', withEntries(1))
+    expect(linkOf(landChoiceLinks(rows, null, {}), 't').count).toBe(2)
+    expect(landChoiceNotes(rows, withEntries(1))).toEqual([{
+      key: 't-ohne-nummer',
+      kind: 'outOfScope',
       text: 'ein laufender Entwurf in Tirol, für den die Liste des Landes noch keine Nummer des Landtags nennt',
       listUrl: 'https://land.example/t',
     }])
-    expect(landsWithoutNumber('ready', withEntries(2))[0]!.text).toBe('2 laufende Entwürfe in Tirol, für die die Liste des Landes noch keine Nummer des Landtags nennt')
-    expect(landsWithoutNumber('ready', answer({ t: 2 }))).toEqual([])
-    expect(landsWithoutNumber('loading', withEntries(1))).toEqual([])
+    expect(landChoiceNotes(landOpenRows('ready', withEntries(2)), withEntries(2))[0]!.text).toBe('2 laufende Entwürfe in Tirol, für die die Liste des Landes noch keine Nummer des Landtags nennt')
+    expect(landChoiceNotes(landOpenRows('ready', answer({ t: 2 })), answer({ t: 2 }))).toEqual([])
+    expect(landChoiceNotes(landOpenRows('loading', withEntries(1)), withEntries(1))).toEqual([])
+  })
+
+  it('never says none is open where a running entry without a number is (23.12.2026)', () => {
+    const rows = landOpenRows('ready', { ...answer({}), withoutNumber: [{ land: 't', n: 1 }] })
+    expect(statusOf(rows, 't')).toEqual({ kind: 'open', n: 0, text: '0 Entwürfe in Begutachtung' })
+    expect(statusOf(rows, 'w')).toEqual({ kind: 'none', text: LAND_CHOICE_DE.none })
+    const links = landChoiceLinks(rows, null, {})
+    expect(linkOf(links, 't')).toMatchObject({ count: 0, spoken: '0 Entwürfe in Begutachtung' })
+    expect(linkOf(links, 'alle')).toMatchObject({ count: 0, spoken: '0 Entwürfe in Begutachtung' })
+  })
+
+  it('names the unread Länder before the entries without a number, each with the way to its list', () => {
+    const a: LandChoiceAnswer = { ...answer({ t: 1 }, { sbg: 'unavailable' }), withoutNumber: [{ land: 't', n: 1 }] }
+    expect(landChoiceNotes(landOpenRows('ready', a), a).map((n) => [n.key, n.kind])).toEqual([['sbg', 'unavailable'], ['t-ohne-nummer', 'outOfScope']])
   })
 
   it('carries no number anywhere before the answer, after a failure, or where no Land answered', () => {

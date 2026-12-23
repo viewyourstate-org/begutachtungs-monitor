@@ -36,16 +36,19 @@ describe('a Land’s RSS feed', () => {
 
   /* 23.12.2026: an entry the Land's list names without its number is no item; the feed's description names it. */
   it('names in its description an entry the Land\'s list gives without its number', async () => {
-    const entry = { title: 'Gesetz, mit dem das Tiroler Sozialbetreuungsberufegesetz geändert wird', startedAt: '2026-12-22', deadline: '2027-01-25' }
-    const withEntry = (state: 'ok' | 'unavailable', items: LandConsultation[] = []) => {
+    const entry = { kind: 'gesetz' as const, title: 'Gesetz, mit dem das Tiroler Sozialbetreuungsberufegesetz geändert wird', startedAt: '2026-12-22', deadline: '2027-01-25', active: true }
+    const withEntry = (state: 'ok' | 'unavailable', items: LandConsultation[] = [], e = entry) => {
       const r = read(state, items)
-      return { ...r, sources: [{ ...r.sources[0]!, land: 't' as const, withoutNumber: [entry] }] }
+      return { ...r, sources: [{ ...r.sources[0]!, land: 't' as const, withoutNumber: [e] }] }
     }
     const sentence = 'Nicht im Monitor: „Gesetz, mit dem das Tiroler Sozialbetreuungsberufegesetz geändert wird“, Frist bis 25.01.2027. Die Liste des Landes Tirol nennt für diesen Entwurf noch keine Nummer des Landtags, und erst mit ihr nimmt ihn der Monitor auf.'
     readLaenderInWindow.mockResolvedValueOnce(withEntry('ok', [draft]))
     expect(await landRssItems('t', 'XXVIII')).toEqual({ items: [draft], gap: sentence })
     readLaenderInWindow.mockResolvedValueOnce(read('unavailable')).mockResolvedValueOnce(withEntry('ok', [draft]))
     expect(await landRssItems('t', 'XXVIII')).toEqual({ items: [draft], gap: `${LAND_FEED_RUNNING_ONLY_GAP} ${sentence}` })
+    // Once its Frist has run out, it is worded as a row words it.
+    readLaenderInWindow.mockResolvedValueOnce(withEntry('ok', [draft], { ...entry, active: false }))
+    expect((await landRssItems('t', 'XXVIII')).gap).toContain('„Gesetz, mit dem das Tiroler Sozialbetreuungsberufegesetz geändert wird“, Frist endete am 25.01.2027. Die Liste')
   })
 
   it('is an error, never an empty feed, with nothing running to show', async () => {

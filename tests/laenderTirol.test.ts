@@ -89,9 +89,11 @@ describe('Tirol — an entry without its Landtag number, as served on 23.12.2026
       ['t-2026-841', 'Gesetz, mit dem das Tiroler Sportförderungsgesetz 2006 geändert wird', '2026-11-25', '2027-01-10'],
     ])
     expect(withoutNumber).toEqual([{
+      kind: 'gesetz',
       title: 'Gesetz, mit dem das Tiroler Sozialbetreuungsberufegesetz geändert wird',
       startedAt: '2026-12-22',
       deadline: '2027-01-25',
+      active: false,
     }])
     expect(tirolFilingEmail(LIST_WITHOUT_NUMBER)).toBe('verfassungsdienst@tirol.gv.at')
   })

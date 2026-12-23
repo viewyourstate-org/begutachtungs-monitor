@@ -12,33 +12,33 @@
  * entry, and the number may well stand in the Landtagsevidenz, which the
  * monitor does not read.
  */
-import type { LandCode, LandEntryWithoutNumber } from '../types'
-import { formatDateDe, formatNumberDe } from './format'
+import type { LandCode, LandEntryWithoutNumber, LandSourceState } from '../types'
+import { formatDateDe, formatNumberDe, fristEndedDe } from './format'
 import { gapDe } from './gaps'
 import { LAND_NAME } from './laender'
-import { type ListGapPart, oneLandGenitiveDe } from './draftList/notes'
-
-/** The way to the Land's own list, after the sentence's dash. */
-export const WITHOUT_NUMBER_LOOK_UP_DE = 'beim Land nachsehen'
+import { landLookUpParts, type ListGapPart, oneLandGenitiveDe } from './draftList/notes'
 
 const NUMBER_DE = 'Nummer des Landtags'
 
+/** Per Land that read, how many entries its list names without a number: what the choice „Land" and the homepage say. */
+export function withoutNumberCounts(sources: readonly LandSourceState[]): { land: LandCode; n: number }[] {
+  return sources.flatMap((s) => (s.state === 'ok' && s.withoutNumber?.length ? [{ land: s.land, n: s.withoutNumber.length }] : []))
+}
+
 /**
- * On a list and in its feed: each entry by its title and Frist, and why it
- * has no row. Without the lead word and the way to the Land's list.
+ * On a list and in its feed: each entry by its title and Frist, as a row
+ * words it (running or ended), and why it has no row. Without the lead
+ * word and the way to the Land's list.
  */
-export function withoutNumberListDe(land: LandCode, entries: readonly LandEntryWithoutNumber[]): string {
-  const named = entries.map((e) => `„${e.title}“, Frist bis ${formatDateDe(e.deadline)}`).join('; ')
+function withoutNumberListDe(land: LandCode, entries: readonly LandEntryWithoutNumber[]): string {
+  const named = entries.map((e) => `„${e.title}“, ${e.active ? `Frist bis ${formatDateDe(e.deadline)}` : fristEndedDe(e.deadline)}`).join('; ')
   const one = entries.length === 1
   return `${named}. Die Liste ${oneLandGenitiveDe(land)} nennt für ${one ? 'diesen Entwurf' : 'diese Entwürfe'} noch keine ${NUMBER_DE}, und erst mit ihr nimmt ${one ? 'ihn' : 'sie'} der Monitor auf`
 }
 
-/** The list's sentence as a gap's parts, with the way to the Land's list where the answer gives one (as `unreadableLandParts`). */
+/** The list's sentence as a gap's parts, with the way to the Land's list where the answer gives one. */
 export function withoutNumberListParts(land: LandCode, entries: readonly LandEntryWithoutNumber[], listUrl: string | null | undefined): ListGapPart[] {
-  const text = withoutNumberListDe(land, entries)
-  return listUrl
-    ? [{ text: `${text} – ` }, { text: WITHOUT_NUMBER_LOOK_UP_DE, link: { href: listUrl, external: true } }, { text: '.' }]
-    : [{ text: `${text}.` }]
+  return landLookUpParts(withoutNumberListDe(land, entries), listUrl)
 }
 
 /** In a Land's own feed, whose description holds no link: the list's sentence, whole. */
@@ -47,8 +47,8 @@ export function withoutNumberFeedDe(land: LandCode, entries: readonly LandEntryW
 }
 
 /**
- * Under the choice „Land", whose numbers count the running drafts: the
- * Land's running entries its number leaves out. Without the lead word and
+ * Under the choice „Land", whose counts are the running drafts: the
+ * Land's running entries its count leaves out. Without the lead word and
  * the way to the Land's list.
  */
 export function withoutNumberChoiceDe(land: LandCode, n: number): string {
@@ -57,7 +57,7 @@ export function withoutNumberChoiceDe(land: LandCode, n: number): string {
     : `${formatNumberDe(n)} laufende Entwürfe in ${LAND_NAME[land]}, für die die Liste des Landes noch keine ${NUMBER_DE} nennt`
 }
 
-/** In the homepage's notes under the Länder's number, as short as „Nicht lesbar: Tirol." (`unreadLandDe`). */
+/** In the homepage's notes under the Länder's total, as short as „Nicht lesbar: Tirol." (`unreadLandDe`). */
 export function withoutNumberHomeDe(land: LandCode, n: number): string {
   return gapDe('outOfScope', `${n === 1 ? 'ein Entwurf' : `${formatNumberDe(n)} Entwürfe`} in ${LAND_NAME[land]} ohne ${NUMBER_DE}.`)
 }

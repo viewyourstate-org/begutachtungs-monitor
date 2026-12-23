@@ -117,7 +117,7 @@ describe('the Länder\'s tile', () => {
   it('names the running entries a Land\'s list gives without their number, which the number leaves out (23.12.2026)', () => {
     expect(homeLaenderStatus('ready', ok(20, [], [{ land: 't', n: 1 }]))).toMatchObject({ text: '20 Entwürfe in Begutachtung', notes: [`${GAP_LEAD_DE.outOfScope}: ein Entwurf in Tirol ohne Nummer des Landtags.`] })
     expect(homeLaenderStatus('ready', ok(20, [], [{ land: 't', n: 2 }]))).toMatchObject({ notes: [`${GAP_LEAD_DE.outOfScope}: 2 Entwürfe in Tirol ohne Nummer des Landtags.`] })
-    const entry = { title: 'Gesetz', startedAt: '2026-12-22', deadline: '2027-01-25' }
+    const entry = { kind: 'gesetz' as const, title: 'Gesetz', startedAt: '2026-12-22', deadline: '2027-01-25', active: true }
     const count = laenderOpenCountOf({ items: [], sources: [{ land: 't', state: 'ok', listUrl: '', withoutNumber: [entry] }, { land: 'w', state: 'ok', listUrl: '' }] })
     expect(count.withoutNumber).toEqual([{ land: 't', n: 1 }])
   })
@@ -127,6 +127,12 @@ describe('the Länder\'s tile', () => {
     expect(homeLaenderStatus('ready', ok(0, [{ land: 'sbg', state: 'unavailable', listUrl: '' }]))).toMatchObject({ text: 'In den übrigen Ländern ist derzeit keine Begutachtung offen.' })
     const none = ['bgld', 'ktn', 'noe', 'ooe', 'sbg', 'stmk', 't', 'vbg', 'w'].map((land) => ({ land, state: 'unavailable', listUrl: '' })) as LaenderOpenCount['unread']
     expect(homeLaenderStatus('ready', ok(0, none)).kind).toBe('failed')
+    // Tirol's one running entry has no Landtag number and so no row: not „in keinem Land" (23.12.2026).
+    expect(homeLaenderStatus('ready', ok(0, [], [{ land: 't', n: 1 }]))).toMatchObject({
+      text: 'In den übrigen Ländern ist derzeit keine Begutachtung offen.',
+      notes: [`${GAP_LEAD_DE.outOfScope}: ein Entwurf in Tirol ohne Nummer des Landtags.`],
+      open: false,
+    })
   })
 })
 

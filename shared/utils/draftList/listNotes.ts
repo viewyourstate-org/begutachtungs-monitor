@@ -13,7 +13,7 @@
  * (the feed) passes answers that are there, failed or off, and gets the
  * settled sentence.
  */
-import type { LandCode, LandEntryWithoutNumber, LandSourceState } from '../../types'
+import type { LandCode, LandSourceState } from '../../types'
 import { meRow } from '../draftOrder'
 import { antragRouteCitation } from '../motionPath'
 import { TOPIC_NONE } from '../topics'
@@ -124,14 +124,6 @@ export function listNotesOf(list: ListRows, filters: ListRowsFilters, sources: L
   const laenderFailed = bund && landsApply && halfStates.laender === 'failed'
   /* A sentence per Land only where an answer named the Land unreadable. */
   const listedUnreadableLaender = halfStates.laender === 'failed' ? [] : unreadableLaender
-  /* A chosen Land that read, with entries its list names without the
-   * number a draft is carried under (23.12.2026): they have no row, so the
-   * list names them, by the answer's own cut of window and tab. */
-  const withoutNumberLaender = !landsApply || !laenderData
-    ? []
-    : chosenLaender
-        .map((land) => laenderData.sources.find((s) => s.land === land))
-        .filter((s): s is LandSourceState & { withoutNumber: LandEntryWithoutNumber[] } => s?.state === 'ok' && Boolean(s.withoutNumber?.length))
   /* Every source the list asked failed (30.11.2026). */
   const nothingReadable = noSourceReadable(bund, chosenLaender, unreadableLaender)
 
@@ -193,7 +185,9 @@ export function listNotesOf(list: ListRows, filters: ListRowsFilters, sources: L
       ? [listGapOf('laenderFailed', 'sources', 'unavailable', [`${laenderFailedTerm(applyingLaender)} – `, { text: RETRY_INLINE_DE, link: { action: 'retryLaender' } }, '.'])]
       : []),
     ...listedUnreadableLaender.map((s) => listGapOf(`land-${s.land}`, 'sources', s.state, unreadableLandParts(s.land, s.listUrl))),
-    ...withoutNumberLaender.map((s) => listGapOf(`land-${s.land}-ohne-nummer`, 'sources', 'outOfScope', withoutNumberListParts(s.land, s.withoutNumber, s.listUrl))),
+    /* The entries a Land's list names without the Landtag's number, as
+     * far as the list's cut leaves them (`landEntriesWithoutNumber`). */
+    ...list.landEntriesWithoutNumber.map((s) => listGapOf(`land-${s.land}-ohne-nummer`, 'sources', 'outOfScope', withoutNumberListParts(s.land, s.entries, s.listUrl))),
   ]
 
   /* Under the controls: the span and the station tabs. */

@@ -16,11 +16,12 @@ vi.mock('../server/utils/laender/texts/kundmachung', () => ({
 vi.stubGlobal('defineCachedFunction', <A extends unknown[], R>(fn: (...args: A) => R) => fn)
 
 const { TIROL_LIST } = await import('../server/utils/laender/tirol')
-const { readLaenderInWindow } = await import('../server/utils/laender/sources')
+const { readLaender, readLaenderInWindow } = await import('../server/utils/laender/sources')
 
 const LIST = readFileSync(new URL('./fixtures/laender/tirol-liste-2026-12-23.html', import.meta.url), 'utf8')
 const NO_VERORDNUNG = JSON.stringify({ result: { count: 0, results: [] } })
-const ENTRY = { title: 'Gesetz, mit dem das Tiroler Sozialbetreuungsberufegesetz geändert wird', startedAt: '2026-12-22', deadline: '2027-01-25' }
+const ENTRY = { kind: 'gesetz', title: 'Gesetz, mit dem das Tiroler Sozialbetreuungsberufegesetz geändert wird', startedAt: '2026-12-22', deadline: '2027-01-25', active: true }
+const ENDED = { ...ENTRY, active: false }
 const GP = { from: '2024-10-24', to: null }
 
 beforeEach(() => {
@@ -63,6 +64,13 @@ describe('Tirol with an entry its list names without a Landtag number', () => {
   it('names it no longer once its Frist has run out, under „Frist läuft"', async () => {
     vi.setSystemTime(new Date('2027-01-26T10:00:00+01:00'))
     expect((await readLaenderInWindow(GP, 'open', ['t'])).sources[0]!.withoutNumber).toBeUndefined()
-    expect((await readLaenderInWindow(GP, 'closed', ['t'])).sources[0]!.withoutNumber).toEqual([ENTRY])
+    expect((await readLaenderInWindow(GP, 'closed', ['t'])).sources[0]!.withoutNumber).toEqual([ENDED])
+  })
+
+  it('names it on the running list, the choice\'s and the homepage\'s, until its Frist has run out', async () => {
+    const tirol = async () => (await readLaender()).sources.find((s) => s.land === 't')!
+    expect(await tirol()).toEqual({ land: 't', state: 'ok', listUrl: TIROL_LIST, withoutNumber: [ENTRY] })
+    vi.setSystemTime(new Date('2027-01-26T10:00:00+01:00'))
+    expect(await tirol()).toEqual({ land: 't', state: 'ok', listUrl: TIROL_LIST })
   })
 })

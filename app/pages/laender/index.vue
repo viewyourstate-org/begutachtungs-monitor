@@ -106,6 +106,8 @@ const openShown = computed(() => openRows.value.slice(0, LEVEL_PREVIEW_ROWS).map
 const count = computed(() => data.value?.count ?? null)
 const openTotal = computed(() => laenderOpenTotal(state.value, count.value?.open ?? 0))
 const unreadable = computed(() => (state.value === 'ready' ? count.value?.unread ?? [] : []))
+/* The Länder with running entries without the Landtag's number: open, though no row (`laenderOpenEmptyDe`). */
+const uncounted = computed(() => (state.value === 'ready' ? count.value?.withoutNumber.length ?? 0 : 0))
 const retrying = computed(() => status.value === 'pending')
 /* The box, its states and its words for none: `LaenderOpenBox`, which the
  * homepage's Länder row draws too. */
@@ -192,6 +194,7 @@ const recentHref = computed(() => laenderEnactedHref(isFallbackGp(enactedGp.valu
         :entries="openShown"
         :state="state"
         :unreadable="unreadable.length"
+        :uncounted="uncounted"
         :retrying="retrying"
         :heading-level="3"
         class="mt-4"

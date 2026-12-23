@@ -625,11 +625,19 @@ export function landLawsUnreadableDe(land: LandCode): string {
   return `die Gesetze ${oneLandGenitiveDe(land)} ohne zugeordneten Entwurf.`
 }
 
+/** The way to a Land's own list, after a gap sentence's dash. */
+export const LAND_LOOK_UP_DE = 'beim Land nachsehen'
+
+/** A gap sentence about a Land, with the way to its own list where the answer gives one, and its full stop. */
+export function landLookUpParts(text: string, listUrl: string | null | undefined): ListGapPart[] {
+  return listUrl
+    ? [{ text: `${text} – ` }, { text: LAND_LOOK_UP_DE, link: { href: listUrl, external: true } }, { text: '.' }]
+    : [{ text: `${text}.` }]
+}
+
 /** A chosen Land an answer named unreadable: its name, and the way to its own list where the answer gives one. */
 export function unreadableLandParts(land: LandCode, listUrl: string | null | undefined): ListGapPart[] {
-  return listUrl
-    ? [{ text: `${LAND_NAME[land]} – ` }, { text: 'beim Land nachsehen', link: { href: listUrl, external: true } }, { text: '.' }]
-    : [{ text: `${LAND_NAME[land]}.` }]
+  return landLookUpParts(LAND_NAME[land], listUrl)
 }
 
 /** The Länder's drafts whose further way could not be read, under a station tab. */

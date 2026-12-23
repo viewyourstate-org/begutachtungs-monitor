@@ -75,6 +75,7 @@ import { countLabelDe, formatDateDe } from '#shared/utils/format'
 import { gapDe } from '#shared/utils/gaps'
 import { gpWindow } from '#shared/utils/gp'
 import { LAND_CODES, LAND_NAME, landStationsReason } from '#shared/utils/laender'
+import { withoutNumberCounts } from '#shared/utils/landWithoutNumber'
 import {
   BUND_ANLIEGEN_PATH,
   BUND_DRAFTS_PATH,
@@ -1430,9 +1431,9 @@ export function unreadLandSources(lands: readonly LandCode[], sources: readonly 
 /**
  * What the Länder's open drafts come to, of the answer of `/api/laender`:
  * the rows the box is cut from (`draftRows` holds one row per item), the
- * Länder that could not be read, and per Land the running entries its list
- * names without the number a draft is carried under, which no row and so
- * no count holds (23.12.2026). The heading's link on `/laender` and the
+ * Länder that could not be read, and per Land how many running entries its
+ * list names without the Landtag's number, which no row and so no total
+ * holds (23.12.2026). The heading's link on `/laender` and the
  * homepage's row state this one number, and only once the answer came
  * (`laenderOpenTotal`).
  */
@@ -1446,7 +1447,7 @@ export function laenderOpenCountOf(r: Pick<LaenderResponse, 'items' | 'sources'>
   return {
     open: r.items.length,
     unread: unreadLandSources(LAND_CODES, r.sources),
-    withoutNumber: r.sources.flatMap((s) => (s.state === 'ok' && s.withoutNumber?.length ? [{ land: s.land, n: s.withoutNumber.length }] : [])),
+    withoutNumber: withoutNumberCounts(r.sources),
   }
 }
 
@@ -1479,14 +1480,16 @@ export function unreadLandDe(s: UnreadLandSource): string {
 /**
  * The Länder's box without rows, every Land answered or named as
  * unreadable under the choice „Land": none open, in words true for what
- * was read.
- * Null where no Land could be read — the box then shows the failure, never
- * „keine offen".
+ * was read. A Land whose list names a running entry without the
+ * Landtag's number (`uncounted`, 23.12.2026) has one open, though no row:
+ * it is left out of the words as an unread Land is.
+ * Null where no Land is left to say it of — the box then shows the
+ * failure where no Land could be read, never „keine offen".
  */
-export function laenderOpenEmptyDe(unreadable: number): string | null {
-  const rest = LAND_CODES.length - unreadable
+export function laenderOpenEmptyDe(unreadable: number, uncounted = 0): string | null {
+  const rest = LAND_CODES.length - unreadable - uncounted
   if (rest <= 0) return null
-  if (unreadable === 0) return 'Derzeit ist in keinem Land eine Begutachtung offen.'
+  if (unreadable + uncounted === 0) return 'Derzeit ist in keinem Land eine Begutachtung offen.'
   return rest === 1 ? 'Im übrigen Land ist derzeit keine Begutachtung offen.' : 'In den übrigen Ländern ist derzeit keine Begutachtung offen.'
 }
 

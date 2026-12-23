@@ -155,8 +155,10 @@ filters and spans, the homepage and the site search. What an entry holds, and th
   place; no chip is marked, since the page is none of the ten
   (`landChoiceLinks`, `overview`), and „Alle Länder" leads to the list of
   all nine. Under the chips, once: what the numbers count, the Länder not
-  counted in full and each Land that could not be read with the way to
-  its own list. The preview does not repeat that at its box: the three
+  counted in full, each Land that could not be read with the way to
+  its own list, and the running entries a Land's list names without the
+  Landtag's number (`laender.md`, „An entry a Land's list names without
+  the number …"). The preview does not repeat that at its box: the three
   open drafts that end next, the number in the heading's link only once
   the Länder answered (`laenderOpenCountOf`, `laenderOpenTotal`, the
   homepage's tile's number), and the box's own states. One request for

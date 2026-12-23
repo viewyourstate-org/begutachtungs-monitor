@@ -31,6 +31,7 @@ import type {
   LaenderResponse,
   LandAntraegeListResponse,
   LandCode,
+  LandConsultation,
   LandLaw,
   LandLawsResponse,
   RisConsultation,
@@ -38,7 +39,7 @@ import type {
   RisConsultationsResponse,
   StaatsvertraegeResponse,
 } from '../../types'
-import { antragRow, antragRowKey, compareRowsByStatements, compareRowsForStations, type DraftListRow, draftRows, landAntragRow, landRow, lawRow, meRow, risRow, rowDay, treatyRow, vorlageRow } from '../draftOrder'
+import { antragRow, antragRowKey, compareRowsByStatements, compareRowsForStations, type DraftListRow, draftRows, landAntragRow, landDraftDate, lawRow, meRow, risRow, rowDay, treatyRow, vorlageRow } from '../draftOrder'
 import { joinLandAntraege, landAntragRowKey } from '../landAntraege'
 import { inDateWindow, landtagValue } from '../periodCalendar'
 import { antragHaystack, federalLawHaystack, landAntragHaystack, openVorlageHaystack, treatyHaystack } from '../searchHaystack'
@@ -78,6 +79,9 @@ import { moverAdmitsAntrag } from './movers'
 import type { DraftCountInput, RowKinds } from './notes'
 import { landUnavailableOf, type ListRequests, listRequestsOf, type ListSources, OHNE_LANDS } from './requests'
 import { afterMovingApplyTo, ANTRAG_KINDS, antragOhneRowsOf, type ArtView, antragRowsOf, moversApplyTo, type RouteFilter, viewAdmitsLandLaw } from './view'
+
+/** What the list's controls read of a Land's draft, and of an entry its list names without a number (`landStandsAt`). */
+type LandItemFacts = Pick<LandConsultation, 'land' | 'kind' | 'title' | 'stage' | 'eu' | 'startedAt' | 'deadline' | 'placedAt'>
 
 /**
  * One request's answer as the rows read it: not asked (`off`), on its way,
@@ -190,8 +194,11 @@ export function listRowsOf(filters: ListRowsFilters, sources: ListSources, data:
    * its day lies in the span (`rowDay`). Without such a span every row stays.
    */
   function inSpan(row: DraftListRow): boolean {
+    return inSpanOn(rowDay(row))
+  }
+  function inSpanOn(day: string | null): boolean {
     const w = customSpan?.window
-    return !w || inDateWindow(rowDay(row), w)
+    return !w || inDateWindow(day, w)
   }
 
   /* The stations each Land is followed to: `LAND_FOLLOWED_STATIONS`. A
@@ -343,29 +350,44 @@ export function listRowsOf(filters: ListRowsFilters, sources: ListSources, data:
   /* Under the same controls as everything else, as far as they reach: the
    * Land chosen, the Art by the kind the Land names (`LandDraftKind`), the
    * search the same word rule (`matchesQuery`). Period and status went
-   * upstream (`useDraftHalves`). For a given station set (`st`). */
-  function landItemsAt(st: readonly DraftStation[]) {
+   * upstream (`useDraftHalves`). For a given station set (`st`). One test
+   * for a Land's draft and for an entry its list names without a number. */
+  function landStandsAt(st: readonly DraftStation[]): (item: LandItemFacts) => boolean {
     const applying = applyingLaenderAt(st)
-    if (!applying.length || !kindStands('land')) return []
-    return (laenderData?.items ?? [])
-      .filter((item) => applying.includes(item.land))
+    if (!applying.length || !kindStands('land')) return () => false
+    return (item) => {
+      if (!applying.includes(item.land)) return false
       /* The station tabs: a row's station is the one its Land recorded, the
        * Begutachtung where nothing came yet; an unread record matches none. */
-      .filter((item) => {
-        if (!st.length) return true
-        if (item.stage === 'unknown') return false
-        return st.includes(item.stage?.station ?? 'begutachtung')
-      })
-      .filter((item) => viewAdmitsDraft(appliedView, item.kind))
+      if (st.length && (item.stage === 'unknown' || !st.includes(item.stage?.station ?? 'begutachtung'))) return false
+      if (!viewAdmitsDraft(appliedView, item.kind)) return false
       /* „Setzt EU-Recht um": the two markers the fact leads with those words.
        * Without the map (`laenderEuMissing`) the rows stand unfiltered and the
        * note above them says so — a filter that silently drops every Land
        * row would read as „no Land implements anything". */
-      .filter((item) => !eu || laenderEuMissing || item.eu === 'umsetzung' || item.eu === 'ueber-umsetzung')
-      .filter((item) => matchesQuery(item.title, q))
-      .filter((item) => inSpan(landRow(item)))
+      if (eu && !laenderEuMissing && item.eu !== 'umsetzung' && item.eu !== 'ueber-umsetzung') return false
+      return matchesQuery(item.title, q) && inSpanOn(landDraftDate(item))
+    }
+  }
+  function landItemsAt(st: readonly DraftStation[]) {
+    return (laenderData?.items ?? []).filter(landStandsAt(st))
   }
   const landItems = landItemsAt(stations)
+
+  /* The entries a Land's list names without the Landtag's number
+   * (23.12.2026): no row, a sentence above the list (`listNotesOf`), under
+   * the rows' own cut, so it names only what would stand as a row. A
+   * running entry stands at the Begutachtung; a closed one at no station,
+   * as a draft whose further way could not be read. */
+  const landEntriesWithoutNumber = (() => {
+    if (ohneApplied || !laenderData) return []
+    const stands = landStandsAt(stations)
+    return laenderData.sources.flatMap((s) => {
+      if (s.state !== 'ok') return []
+      const entries = (s.withoutNumber ?? []).filter((e) => stands({ ...e, land: s.land, stage: e.active ? undefined : 'unknown' }))
+      return entries.length ? [{ land: s.land, listUrl: s.listUrl, entries }] : []
+    })
+  })()
 
   /**
    * The third row kind, since 18.09.2026: a Regierungsvorlage that never had a
@@ -884,6 +906,7 @@ export function listRowsOf(filters: ListRowsFilters, sources: ListSources, data:
     meOfView,
     risOfView,
     landItems,
+    landEntriesWithoutNumber,
     vorlagenInView,
     openVorlagenBeforeTopic,
     openVorlagen,
