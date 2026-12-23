@@ -120,7 +120,7 @@ const listLink = computed(() => searchGroupLink(props.group, props.query))
         </template>
       </template>
       <ListBoxState :state="listState" :stale="listPending && hits.length > 0" @retry="retry()">
-        <ListBoxNotice v-if="!hits.length" role="status" :title="SEARCH_DE.noMatch(query)" />
+        <ListBoxNotice v-if="!hits.length" role="status" :title="landWithoutNumberGaps.length ? SEARCH_DE.noOtherMatch(query) : SEARCH_DE.noMatch(query)" />
         <SearchHitList v-else :hits="hits" :query="query" :heading-level="4">
           <template #evidence="{ hit }">
             <SearchEvidence :hit="hitByKey.get(hit.key)" />

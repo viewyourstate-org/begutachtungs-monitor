@@ -179,6 +179,11 @@ describe('listNotesOf — the feed\'s path says the page\'s gap sentences', () =
     expect(sentence({ station: 'begutachtung' }, closed)).toContain('Frist endete am 25.01.2027')
     expect(sentence({ station: 'bgbl' }, closed)).toContain('Frist endete am 25.01.2027')
     expect(sentence({ station: 'parlament' }, closed)).toBeUndefined()
+    // How far it came is asked for under a station alone, and of a closed entry alone.
+    expect(sentence({ station: 'bgbl' }, closed)).toMatch(/nimmt ihn der Monitor auf\. Wie weit er nach der Frist kam, ist nicht bekannt – beim Land nachsehen\.$/)
+    expect(sentence({}, closed)).not.toContain('Wie weit')
+    expect(sentence({ station: 'begutachtung' })).not.toContain('Wie weit')
+    expect(sentence({ station: 'bgbl', eu: 'umsetzung' }, closed)).toContain('Wie weit er nach der Frist kam, ist nicht bekannt. Ob er EU-Recht umsetzt, ist nicht bekannt')
 
     expect(sentence({ eu: 'umsetzung' })).toMatch(/und erst mit ihr nimmt ihn der Monitor auf\. Ob er EU-Recht umsetzt, ist nicht bekannt – beim Land nachsehen\.$/)
     // The other controls cut it there as everywhere.
@@ -187,14 +192,16 @@ describe('listNotesOf — the feed\'s path says the page\'s gap sentences', () =
     expect(sentence({})).not.toContain('EU-Recht')
   })
 
-  it('says of several entries at once that their EU law is not known', () => {
-    const two = (answers: ListRowsData) => {
-      withTirolEntry(ENTRY)(answers)
+  it('says of several entries at once what is not known of them', () => {
+    const two = (answers: ListRowsData, first = ENTRY) => {
+      withTirolEntry(first)(answers)
       if (answers.laender.state !== 'ok') return
       answers.laender.value.sources.find((s) => s.land === 't')!.withoutNumber!.push({ ...ENTRY, title: 'Tiroler Archivgesetz' })
     }
     expect(feedRows('laender', 'ok', { eu: 'umsetzung' }, two).notes.gaps.find((g) => g.id === 'land-t-ohne-nummer')!.text)
       .toContain('nimmt sie der Monitor auf. Ob sie EU-Recht umsetzen, ist nicht bekannt')
+    expect(feedRows('laender', 'ok', { station: 'begutachtung' }, (a) => two(a, { ...ENTRY, active: false })).notes.gaps.find((g) => g.id === 'land-t-ohne-nummer')!.text)
+      .toContain('nimmt sie der Monitor auf. Wie weit ein Entwurf nach seiner Frist kam, ist nicht bekannt')
   })
 
   it('gives the sentence on its own too, for the search page', () => {
@@ -242,14 +249,14 @@ describe('listNotesOf — „Setzt EU-Recht um" says of how many drafts it is no
 
   it('counts a Bund draft and a RIS record it is not known of, and lists neither', () => {
     const r = feedRows('bund', 'ok', { eu: 'umsetzung' }, unknownBeing('Klimaschutzgesetz', 'Gerichtsgebührenverordnung'))
-    expect(saidOf(r)).toBe('Nicht im Monitor: bei 2 Entwürfen, ob sie EU-Recht umsetzen. Der Monitor hat kein Dokument gelesen, das es sagt; sie stehen deshalb nicht in der Liste.')
+    expect(saidOf(r)).toBe('Nicht in der Liste: 2 Entwürfe, bei denen kein gelesenes Dokument sagt, ob sie EU-Recht umsetzen.')
     expect(titlesOf(r)).not.toContain('Klimaschutzgesetz')
     expect(titlesOf(r)).toContain('Pflegefondsgesetz')
   })
 
   it('counts a Land\'s draft, in the singular for one', () => {
     const r = feedRows('laender', 'ok', { eu: 'umsetzung' }, unknownBeing('Wiener Klimagesetz'))
-    expect(saidOf(r)).toBe('Nicht im Monitor: bei 1 Entwurf, ob er EU-Recht umsetzt. Der Monitor hat kein Dokument gelesen, das es sagt; er steht deshalb nicht in der Liste.')
+    expect(saidOf(r)).toBe('Nicht in der Liste: 1 Entwurf, bei dem kein gelesenes Dokument sagt, ob er EU-Recht umsetzt.')
     expect(titlesOf(r)).not.toContain('Wiener Klimagesetz')
   })
 
@@ -261,9 +268,9 @@ describe('listNotesOf — „Setzt EU-Recht um" says of how many drafts it is no
   it('counts only what every other control leaves', () => {
     const unknown = unknownBeing('Klimaschutzgesetz', 'Gerichtsgebührenverordnung')
     const said = (query: Record<string, string>) => saidOf(feedRows('bund', 'ok', { eu: 'umsetzung', ...query }, unknown))
-    expect(said({ q: 'Klimaschutz' })).toContain('bei 1 Entwurf,')
+    expect(said({ q: 'Klimaschutz' })).toContain(': 1 Entwurf,')
     expect(said({ q: 'Pflegefonds' })).toBeNull()
-    expect(said({ norm: 'verordnung' })).toContain('bei 1 Entwurf,')
+    expect(said({ norm: 'verordnung' })).toContain(': 1 Entwurf,')
     expect(said({ thema: 'Verkehr', norm: 'gesetz' })).toBeNull()
     expect(saidOf(feedRows('laender', 'ok', { eu: 'umsetzung', q: 'Raumordnung' }, unknownBeing('Wiener Klimagesetz')))).toBeNull()
   })
@@ -275,7 +282,7 @@ describe('listNotesOf — „Setzt EU-Recht um" says of how many drafts it is no
     }
     expect(saidOf(feedRows('bund', 'ok', { eu: 'umsetzung' }, risLate))).toBeNull()
     // A half the view does not show is not waited for.
-    expect(saidOf(feedRows('bund', 'ok', { eu: 'umsetzung', thema: 'ohne', norm: 'gesetz' }, risLate))).toContain('bei 1 Entwurf,')
+    expect(saidOf(feedRows('bund', 'ok', { eu: 'umsetzung', thema: 'ohne', norm: 'gesetz' }, risLate))).toContain(': 1 Entwurf,')
   })
 
   it('says nothing without the filter, and nothing where the map is missing and every row stands', () => {

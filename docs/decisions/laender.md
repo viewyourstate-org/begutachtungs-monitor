@@ -96,10 +96,12 @@ What an entry holds, and the other areas: `docs/decisions.md`.
   row words it („Frist endete am …"). **Only what the Land's list says of
   an entry leaves it out** (23.12.2026): how far a closed one came and
   whether it carries out EU law nobody has read, so under a station tab
-  the closed one is named, and under „Setzt EU-Recht um" every entry is,
-  with „Ob er EU-Recht umsetzt, ist nicht bekannt." Until then both
-  dropped it in silence. `/suche` names it too, in the list's sentence
-  (`landWithoutNumberGaps`). It is open, though no count holds it: where a
+  the closed one is named, with „Wie weit er nach der Frist kam, ist nicht
+  bekannt", and under „Setzt EU-Recht um" every entry is, with „Ob er
+  EU-Recht umsetzt, ist nicht bekannt". Until then both dropped it in
+  silence. `/suche` names it too, in the list's sentence
+  (`landWithoutNumberGaps`), and where nothing else matches says „Sonst
+  passt nichts zu …", not „Nichts passt". It is open, though no count holds it: where a
   Land's count is 0, the choice does not say that none is open, and the
   words for none leave the Land out as they leave out an unread one
   (`laenderOpenEmptyDe`); where no Land is left to say them of, the box on

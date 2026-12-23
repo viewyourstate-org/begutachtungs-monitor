@@ -1662,7 +1662,14 @@ the reasoning in full stands in that component's header comment.
   layer stays „Nicht lesbar": that is one document's property. Kept apart
   on purpose: the verification check's own leads („Nicht geprüft:",
   „Nicht gezeigt:"), the Lesefassung's per-§ reasons, and the list's count
-  line, whose clauses already say „gerade nicht abrufbar".
+  line, whose clauses already say „gerade nicht abrufbar". Without a lead
+  word too, as they count over drafts whose gaps are not the same one's:
+  a list's „Nicht vollständig in der Liste: …", and under „Setzt EU-Recht
+  um" its „Nicht in der Liste: 26 Entwürfe, bei denen kein gelesenes
+  Dokument sagt, ob sie EU-Recht umsetzen." (maintainer, 23.12.2026: a
+  scan, a Vorblatt that is silent, a source the monitor may not read, a
+  draft of today. Rejected: „Nicht im Monitor", which names one owner for
+  all of them, and a sentence per reason, two or three above the rows.)
 - **What exists elsewhere is a row of the facts frame, not a gap sentence**
   (maintainer, 08.12.2026). Where the thing is published at a place a link
   reaches and the page only does not show it (a Volksbegehren's Begründung

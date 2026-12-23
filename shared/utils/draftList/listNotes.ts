@@ -303,7 +303,7 @@ export function listNotesOf(list: ListRows, filters: ListRowsFilters, sources: L
       : []),
     ...(stationsUnavailable ? [listGapOf('stationsUnavailable', 'notes', 'unavailable', stationsUnavailableParts(stations.length > 0, statusFilter === 'closed'))] : []),
     ...(euUnavailable ? [listGapOf('euUnavailable', 'notes', 'unavailable', euUnavailableParts(euUnavailable))] : []),
-    ...(list.euUnknown ? [listGapOf('euUnknown', 'notes', 'outOfScope', [euUnknownDe(list.euUnknown)])] : []),
+    ...(list.euUnknown ? [listGapOf('euUnknown', 'notes', null, [euUnknownDe(list.euUnknown)])] : []),
     ...(topicUntagged
       ? [listGapOf('topicUntagged', 'notes', 'notPublished', [`${topicUntagged} `, { text: TOPIC_DE.untaggedLink, link: { query: { thema: [TOPIC_NONE] } } }])]
       : []),

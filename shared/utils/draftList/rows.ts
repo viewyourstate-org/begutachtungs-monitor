@@ -414,8 +414,9 @@ export function listRowsOf(filters: ListRowsFilters, sources: ListSources, data:
    * (23.12.2026): no row, a sentence above the list (`listNotesOf`), under
    * the rows' own cut. Only what the Land's list says of an entry leaves it
    * out: a running one stands at the Begutachtung, but how far a closed one
-   * came, and whether an entry carries out EU law (`euUnknown`), nobody has
-   * read, and a control that asks for it would drop the entry in silence. */
+   * came (`wayUnknown`), and whether an entry carries out EU law
+   * (`euUnknown`), nobody has read, and a control that asks for it would
+   * drop the entry in silence. */
   const landEntriesWithoutNumber = (() => {
     if (ohneApplied || !laenderData) return []
     const admits = landAdmitsAt(stations)
@@ -424,7 +425,8 @@ export function listRowsOf(filters: ListRowsFilters, sources: ListSources, data:
     return laenderData.sources.flatMap((s) => {
       if (s.state !== 'ok') return []
       const entries = (s.withoutNumber ?? []).filter((e) => (runningStand || !e.active) && admits({ ...e, land: s.land }))
-      return entries.length ? [{ land: s.land, listUrl: s.listUrl, entries, euUnknown }] : []
+      const wayUnknown = stations.length > 0 && entries.some((e) => !e.active)
+      return entries.length ? [{ land: s.land, listUrl: s.listUrl, entries, wayUnknown, euUnknown }] : []
     })
   })()
 
