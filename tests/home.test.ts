@@ -1,12 +1,14 @@
 import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 import { GAP_LEAD_DE } from '../shared/utils/gaps'
+import { LAND_NAME } from '../shared/utils/laender'
 import { BUND_DRAFTS_PATH, SITE_LEVEL_LABEL_DE, SITE_LEVEL_PATH, SITE_LEVELS } from '../shared/utils/levelPaths'
 import { WEGE_NAME_STEM_DE } from '../shared/utils/pageNames'
 import {
   HOME_DE,
   HOME_MORE_LINKS,
   HOME_TILES,
+  HOME_VISION,
   homeBundStatus,
   homeEuStatus,
   homeLaenderStatus,
@@ -15,8 +17,8 @@ import {
 import { BUND_RIS_GAP_DE, bundOpenTotal, laenderOpenCountOf, laenderOpenTotal, previewTotal, type LaenderOpenCount, type LevelCount } from '../app/utils/levelPages'
 import { SITE_NAV } from '../app/utils/siteNav'
 
-/* The homepage (11.12.2026, „H"): search first, a tile per level, one
- * quiet line, and the number a level's tile states is the one its page
+/* The homepage (11.12.2026, „H"): search first, a tile per level, the door
+ * to `/vision`, one quiet line, and the number a level's tile states is the one its page
  * states. */
 
 describe('the tiles and the quiet line', () => {
@@ -38,8 +40,18 @@ describe('the tiles and the quiet line', () => {
     expect(WEGE_NAME_STEM_DE).toBe('Wege der Gesetzgebung')
   })
 
+  it('lead to what the monitor aims at, by the page\'s own name, without a count and without naming a Land (23.12.2026)', () => {
+    expect(HOME_VISION).toEqual({
+      label: 'Vision für die Gesetzgebung',
+      href: '/vision',
+      note: 'Den Weg jedes Gesetzes verfolgen können: was Bund und Länder dazu heute veröffentlichen, was fehlt und wer es ändern kann',
+    })
+    expect(HOME_VISION.note).not.toMatch(/\d/)
+    for (const name of Object.values(LAND_NAME)) expect(HOME_VISION.note).not.toContain(name)
+  })
+
   it('write no host name and spell „Paragraph", never „Paragraf"', () => {
-    for (const l of [...HOME_TILES, ...HOME_MORE_LINKS]) expect(l.href.startsWith('/'), l.label).toBe(true)
+    for (const l of [...HOME_TILES, HOME_VISION, ...HOME_MORE_LINKS]) expect(l.href.startsWith('/'), l.label).toBe(true)
     expect(JSON.stringify(HOME_DE)).not.toMatch(/Paragraf|https?:/)
   })
 

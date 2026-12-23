@@ -1,9 +1,9 @@
 <script setup lang="ts">
 /**
  * The homepage (11.12.2026, „H"): search first. The promise, who may take
- * part, the search, a tile per level with what is open there now, and one
- * quiet line with the background pages and the ways to follow; nothing
- * else. Why, and what it replaced: `app/utils/home.ts`.
+ * part, the search, a tile per level with what is open there now, the door
+ * to what the monitor aims at (23.12.2026), and one quiet line with the
+ * background pages; nothing else. Why, and what it replaced: `app/utils/home.ts`.
  *
  * THE ANSWERS COME LATE (`useLateFetch`): the server waits two seconds at
  * most for each, and a tile whose answer missed the deadline stands in its
@@ -15,7 +15,7 @@ import type { DashboardPayload, EuFensterResponse, LaenderResponse, RisConsultat
 import { MAX_LIST_QUERY_CHARS } from '#shared/utils/queryParams'
 import { useLateFetch } from '~/composables/useLateFetch'
 import { halfState } from '~/utils/draftFilters'
-import { HOME_DE, HOME_MORE_LINKS, HOME_TILES, homeBundStatus, homeEuStatus, homeLaenderStatus, homeTopicRedirect } from '~/utils/home'
+import { HOME_DE, HOME_MORE_LINKS, HOME_TILES, HOME_VISION, homeBundStatus, homeEuStatus, homeLaenderStatus, homeTopicRedirect } from '~/utils/home'
 import { LEVEL_BUDGET_MS, fensterPreview, laenderOpenCountOf, levelCountOf, type LaenderOpenCount, type LevelCount } from '~/utils/levelPages'
 import { SEARCH_DE } from '~/utils/siteSearch'
 
@@ -221,6 +221,22 @@ function submitSearch() {
         </div>
       </li>
     </ul>
+
+    <!-- WHAT THE MONITOR AIMS AT (23.12.2026): a door of its own under the
+         levels, one link stretched over the sheet as a tile's. Set apart
+         by the gap and its smaller name, so it does not read as a fourth
+         level; it counts nothing and names no Land (`app/utils/home.ts`). -->
+    <section class="group relative mt-8 rounded-2xl border border-hairline bg-surface p-5 hover:border-hover-edge hover:bg-hover-on-surface has-[a:focus-visible]:border-hover-edge">
+      <h2 class="flex items-center justify-between gap-3 text-xl font-semibold">
+        <NuxtLink :to="HOME_VISION.href" class="link-quiet after:absolute after:inset-0 after:rounded-2xl group-hover:underline group-hover:decoration-2">
+          {{ HOME_VISION.label }}
+        </NuxtLink>
+        <UIcon name="i-lucide-arrow-right" class="size-5 shrink-0 text-link" aria-hidden="true" />
+      </h2>
+      <p class="mt-1.5 max-w-prose text-sm text-ink-secondary">
+        {{ HOME_VISION.note }}
+      </p>
+    </section>
 
     <!-- The background to the levels, quiet: how a law comes about and the
          data, links set apart by a gap, not a dot (`docs/decisions/ui.md`). -->

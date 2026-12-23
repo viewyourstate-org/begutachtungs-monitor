@@ -3,7 +3,7 @@
  * column: the promise in one h1 of two lines, one sentence on who may take
  * part, the search, a tile per level (EU, Bund, Länder, in the header's
  * order) with a sentence on what is behind it and what is open there now,
- * one quiet line with „Wege der Gesetzgebung" and „Begutachtung in
+ * what the monitor aims at (`HOME_VISION`, 23.12.2026), one quiet line with „Wege der Gesetzgebung" and „Begutachtung in
  * Zahlen", and the ways to follow under the search. Nothing else: each list stands on its level's page, one click
  * away, with the same words and rules (`app/utils/levelPages.ts`).
  *
@@ -86,6 +86,8 @@ export const HOME_DE = {
     bund: `Gesetze für ganz ${EU_MEMBER_STATE_NAME_DE}: Entwürfe der Ministerien und was aus ihnen wurde`,
     laender: 'Gesetze für ein Land: Entwürfe der neun Länder und was aus ihnen wurde',
   } satisfies Record<SiteLevel, string>,
+  /** Under the name of `/vision`: its aim, then what the page holds. No Land and no count: a tally would rank. */
+  vision: 'Den Weg jedes Gesetzes verfolgen können: was Bund und Länder dazu heute veröffentlichen, was fehlt und wer es ändern kann',
 } as const
 
 /** A link of the page: its words and its address. */
@@ -99,6 +101,17 @@ export const HOME_TILES: readonly HomeTile[] = SITE_LEVELS.map((id) => {
   const item = SITE_NAV.find((i) => i.id === id)!
   return { id, label: item.label, href: item.to, note: HOME_DE.tiles[id] }
 })
+
+/**
+ * What the monitor aims at, a door of its own under the tiles (maintainer,
+ * 23.12.2026): a vision for lawmaking in the whole country is found from
+ * the homepage, not only behind „Daten". Not a fourth tile, because the
+ * tiles are the levels and say what is open there now. Which Länder have
+ * committed to it can stand here once one has, in public and with a date
+ * (`docs/decisions/lists.md`); until then nothing is said about it.
+ */
+const VISION_PAGE = DATEN_PAGES.find((p) => p.title === DATEN_TITLE_DE.vision)!
+export const HOME_VISION: HomeLink & { note: string } = { label: VISION_PAGE.title, href: VISION_PAGE.path, note: HOME_DE.vision }
 
 /**
  * The quiet line under the tiles: how a law comes about, by the name the
