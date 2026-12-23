@@ -135,7 +135,7 @@ export const VISION_WARUM_DE = {
     heading: 'Der Weg hat Lücken',
     zahl: String(visionLuecken('vorlage', 'zusammenhang')),
     von: `von ${VISION_STELLEN.length}`,
-    text: 'Stellen: Nicht jede Regierungsvorlage führt zurück zu ihrem Entwurf und zu den Stellungnahmen.',
+    text: 'Stellen verweisen in der Regierungsvorlage nicht immer auf den Entwurf und die Stellungnahmen dazu.',
     mehr: 'Wer wissen will, was aus den Stellungnahmen wurde, muss die Vorlage dann selbst suchen, meist über den Titel, im Verzeichnis des Parlaments oder des Landtags. Das ist die öffentliche Suche, in der alle Vorlagen, Berichte und Protokolle stehen.',
     ziel: 'Jede Station verweist auf die davor, sobald sie erscheint, und der Entwurf bleibt auffindbar.',
   },
