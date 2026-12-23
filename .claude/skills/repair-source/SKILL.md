@@ -92,9 +92,20 @@ Read the area file first: `docs/decisions/laender.md` or `eu.md`, and in
    when nothing is asked. `deploy/live.sh log --grep` reads only the newest
    20,000 lines of its window and says so: for the first failure, narrow
    `--since` to the hour before the issue opened instead of widening it.
-   Where the journal holds no line or leaves the cause open, step 4 answers
-   it.
-4. **The page, once.** Write a scratch script in the scratchpad and run it
+   Where the journal holds no line or leaves the cause open, the next two
+   steps answer it.
+4. **The Land's history, on the server.** The server keeps every day's
+   Länder lists as gzipped JSON (`deploy/live.sh ls laender/lists`; a
+   file's keys are `items`, `sources`, `undated`). Read them over the
+   connection the row „Länder archive" in `deploy/infrastructure.md` uses,
+   one day with `zcat <day>.json.gz | jq '.sources[] | select(.land=="t")'`
+   in that folder, or copy the folder into the scratchpad with `rsync` and
+   read it there. They say whether an entry that now breaks the reader was
+   read before, since when a field is missing, and whether the Land has
+   published entries like it before (Tirol, 23.12.2026: every earlier
+   entry had its number at the first morning read). Cheaper than the
+   page, so before it.
+5. **The page, once.** Write a scratch script in the scratchpad and run it
    from the repository root:
 
    ```ts
@@ -123,17 +134,11 @@ Read the area file first: `docs/decisions/laender.md` or `eu.md`, and in
    - **The EU sources:** one request at a time, 2.5 s apart
      (`PORTAL_GAP_MS`, `ECI_GAP_MS`), and no retry (`PORTAL_POLICY`,
      `ECI_POLICY`).
-5. **Old against new.** The newest fixture of that page is the page as it
+6. **Old against new.** The newest fixture of that page is the page as it
    was when the reader last read it:
    `tests/fixtures/laender/<land>-<page>-<date>.html`,
    `tests/fixtures/eu-portal/`, `tests/fixtures/eu-eci/`. Run the parser over
    both and compare the two pages where the gate's sentence points.
-6. **The Land's history.** The server keeps every day's Länder lists
-   (`deploy/live.sh ls laender/lists`; the keys of a file are `items`,
-   `sources`, `undated`). They say whether an entry that now breaks the
-   reader was read before, since when a field is missing, and whether the
-   Land has published entries like it before (Tirol, 23.12.2026: every
-   earlier entry had its number at the first morning read).
 
 Then name the cause. One row fits:
 
@@ -144,7 +149,7 @@ Then name the cause. One row fits:
 | 403, a bot check, `LandSiteBlockedError` | block | stop and report the first 403 in the journal, the restarts and deploys before it, and what we read in bulk then; a fix on our side (pace, pause, what a restart reads again) is the maintainer's decision, and a mail to the publisher is his to send (skill `outreach-mail`; look in `private/timeline/` first) |
 | A redirect to another host, a 404 at the list's address, another system behind the same address | moved or relaunched | stop and report: a new source |
 | The same address and the same content in another shape; the old fixture still parses, the new page does not | changed page | section 3 |
-| The page has its old shape, and one entry states less than the others: no number, no date, no link | changed page, in one entry | the maintainer decides whether the entry fails the read or is named beside the Land's rows (Tirol, 23.12.2026: named, `docs/decisions/laender.md`); then section 3 |
+| The page has its old shape, and one entry states less than the others: no number, no date, no link | changed page, in one entry | without the number a draft is carried under: named beside the Land's rows, as `docs/decisions/laender.md` says („An entry a Land's list names without the number …"), section 3; any other field missing: the maintainer decides whether the entry fails the read, then section 3 |
 | The old fixture fails too, or the page equals the fixture and `git log` shows a recent change to the reader | our regression | section 3, with the test built on the existing fixture; name the commit |
 | The page and the parser are fine here, and the live site still fails | something only production has: a block of its address, an old deploy, memory | report; `deploy/infrastructure.md` |
 
@@ -219,10 +224,10 @@ After the deploy, check that the issue did close, and read the journal for
 
 ## Provisional: refine on first use
 
-Tried so far: the probe of step 4 against Wien's list, and the offline parse
+Tried so far: the probe of step 5 against Wien's list, and the offline parse
 of the fresh page, a maintenance page and the fixture (27.11.2026); one
 whole repair, Tirol's list with an entry short of its number (23.12.2026),
-which added step 2.6, the cause table's row for one entry and the note on
+which added step 2.4, the cause table's row for one entry and the note on
 the journal's window. Not tried: a session Land, an EU source, a block. The
 next time you use this skill:
 
