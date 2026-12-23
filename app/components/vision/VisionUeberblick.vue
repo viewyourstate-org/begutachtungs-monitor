@@ -7,7 +7,7 @@
  */
 import { VISION_SOURCE_PARAM, visionSourceId, type VisionStelle } from '#shared/utils/visionAddress'
 import { VISION_BESTAND, VISION_HAEUFIG, VISION_STATIONEN, VISION_STELLEN, visionStand } from '~/utils/visionBestand'
-import { visionOpenRow, type VisionMarkKind, type VisionSpalte, type VisionZeile } from '~/utils/visionMarks'
+import { visionOpenAt, type VisionMarkKind, type VisionSpalte, type VisionZeile } from '~/utils/visionMarks'
 import { VISION_UEBERBLICK_DE as DE } from '~/utils/visionTexte'
 
 const LEGENDE = (Object.keys(DE.legende) as (keyof typeof DE.legende)[]).map((mark): { mark: VisionMarkKind; label: string } => ({ mark, label: DE.legende[mark] }))
@@ -21,6 +21,7 @@ const zeilen: VisionZeile<VisionStelle>[] = VISION_STELLEN.map(({ key, name }) =
   const { lizenz } = VISION_BESTAND[key]
   return {
     id: visionSourceId(key),
+    adresse: visionSourceId(key),
     key,
     name,
     zellen: [
@@ -35,20 +36,20 @@ const zeilen: VisionZeile<VisionStelle>[] = VISION_STELLEN.map(({ key, name }) =
 })
 
 const route = useRoute()
-const offen = computed(() => visionOpenRow(route.query[VISION_SOURCE_PARAM], zeilen.map((z) => z.id)))
+const offen = computed(() => visionOpenAt(route.query[VISION_SOURCE_PARAM], zeilen.map((z) => z.adresse), spalten.map((s) => s.key)))
 </script>
 
 <template>
   <div>
     <TableFrame class="mt-6">
-      <div class="border-b border-hairline px-4 pt-4 pb-3">
+      <div class="border-b border-hairline px-5 pt-4 pb-3">
         <h3 class="card-heading">{{ DE.tabelle }}</h3>
-        <p class="mt-1 max-w-prose text-sm leading-relaxed text-ink-secondary">{{ DE.erklaerung }}</p>
+        <p class="mt-1 text-sm leading-relaxed text-ink-secondary">{{ DE.erklaerung }}</p>
         <VisionLegende :eintraege="LEGENDE" class="mt-3" />
       </div>
       <VisionMatrix :caption="DE.caption" :namen="DE.spalte" :spalten="spalten" :zeilen="zeilen" :param="VISION_SOURCE_PARAM" :offen="offen" letzte-abgesetzt>
-        <template #panel="{ zeile }">
-          <VisionStelleDetail :stelle="zeile.key" />
+        <template #panel="{ zeile, spalte }">
+          <VisionStelleDetail :stelle="zeile.key" :spalte="spalte" />
         </template>
       </VisionMatrix>
     </TableFrame>
@@ -58,14 +59,14 @@ const offen = computed(() => visionOpenRow(route.query[VISION_SOURCE_PARAM], zei
     <h3 class="mt-10 text-lg font-semibold text-ink">{{ DE.haeufig }}</h3>
     <p class="mt-1 text-sm text-ink-secondary">{{ DE.haeufigText }}</p>
     <ul role="list" class="mt-3 divide-y divide-hairline">
-      <li v-for="h in VISION_HAEUFIG" :key="h.text" class="grid items-center gap-x-6 gap-y-1.5 py-3 sm:grid-cols-[minmax(0,1fr)_16rem]">
+      <li v-for="h in VISION_HAEUFIG" :key="h.text" class="grid items-center gap-x-8 gap-y-2 py-3.5 sm:grid-cols-[minmax(0,1fr)_19rem]">
         <p class="text-ink">{{ h.text }}</p>
-        <div class="flex items-center gap-3">
-          <MeterBar :part="h.stellen" :whole="VISION_STELLEN.length" class="grow" />
-          <span class="w-16 shrink-0 text-right text-sm text-ink-secondary tabular-nums">{{ h.stellen }} von {{ VISION_STELLEN.length }}</span>
+        <div class="flex items-center gap-4">
+          <UnitMeter :cells="VISION_STELLEN.map((_, i) => i < h.stellen)" class="grow" />
+          <span class="w-18 shrink-0 text-ink tabular-nums"><span class="font-semibold">{{ h.stellen }}</span> von {{ VISION_STELLEN.length }}</span>
         </div>
       </li>
     </ul>
-    <p class="mt-4 max-w-prose leading-relaxed text-ink-secondary">{{ DE.gut }}</p>
+    <p class="mt-4 leading-relaxed text-ink-secondary">{{ DE.gut }}</p>
   </div>
 </template>

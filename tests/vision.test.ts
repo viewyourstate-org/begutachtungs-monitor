@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 import { BEDINGUNGEN } from '../shared/utils/bedingungen'
+import { BEDINGUNGEN_GESETZE } from '../shared/utils/bedingungenGesetze'
 import { GAP_LEAD_DE } from '../shared/utils/gaps'
 import { LAND_CODES, LAND_NAME, LAND_SLUG } from '../shared/utils/laender'
 import { VISION_PATH, visionSourceHref } from '../shared/utils/visionAddress'
@@ -10,6 +11,7 @@ import {
   VISION_NICHT_HIER,
   VISION_WEG_STATIONEN,
   visionAenderungId,
+  visionAenderungTo,
   visionOffen,
   visionStrecke,
   visionTeile,
@@ -28,7 +30,7 @@ import {
   visionStand,
   type VisionStation,
 } from '../app/utils/visionBestand'
-import { visionOpenRow } from '../app/utils/visionMarks'
+import { visionOpenAt, visionToggleTo } from '../app/utils/visionMarks'
 import * as TEXTE from '../app/utils/visionTexte'
 
 /* `/vision` (23.12.2026): the one page that states a goal. What the
@@ -142,6 +144,8 @@ describe('the example and what would have to change', () => {
     expect(visionAenderungId(7)).toBe('aenderung-7')
     expect(visionTeile('als Daten zusammen mit Nr. 1 und 13').filter((t) => t.nr).map((t) => t.nr)).toEqual([1, 13])
     expect(visionTeile('Vorlage Nr. 467').some((t) => t.nr)).toBe(false)
+    // The link opens the change, wherever another table stands open.
+    expect(visionAenderungTo({ quelle: 'tirol' }, 7)).toEqual({ query: { quelle: 'tirol', aenderung: '7' }, hash: '#aenderung-7' })
     // Every text comes back whole.
     for (const a of VISION_AENDERUNGEN) expect(visionTeile(a.schon).map((t) => t.text).join('')).toBe(a.schon)
   })
@@ -171,6 +175,16 @@ describe('the figures in the texts', () => {
     expect(upTo28 * 2, '„Mehr als die Hälfte der Entwürfe hatte höchstens vier"').toBeGreaterThan(frist.drafts)
     expect(VISION_BESTAND.bund.stationen.vorlage.mitreden[1]).toContain(`${accounts.classes[3]} von ${accounts.vorlagen} Vorlagen`)
     expect(JSON.stringify(TEXTE.VISION_SCHWER_DE)).toContain(`Bei ${laws.unknown} von ${laws.total} Bundesgesetzen`)
+  })
+
+  it('say „meist ohne" of the way over members of parliament, which had one in some cases', () => {
+    const { antragLaws, groups } = BEDINGUNGEN_GESETZE.movers
+    const kinds = groups.flatMap((g) => g.laws.map((l) => l.kind))
+    expect(kinds).toHaveLength(antragLaws)
+    const none = kinds.filter((k) => k === 'none').length
+    expect(none * 2, '„meist ohne … Begutachtung"').toBeGreaterThan(antragLaws)
+    expect(kinds.some((k) => k !== 'none' && k !== 'unknown'), 'or it could say „ohne"').toBe(true)
+    expect(TEXTE.VISION_WEGE_DE.abgeordnete.ohne).toMatch(/^meist ohne .*Begutachtung$/)
   })
 
   it('show the day of the reading, no later one', () => {
@@ -205,9 +219,26 @@ describe('the address', () => {
   it('opens a publisher\'s row by the parameter `/datenlage` had, and nothing for an unknown one', () => {
     expect(visionSourceHref('t')).toBe(`${VISION_PATH}?quelle=tirol#tirol`)
     const ids = ['bund', ...LAND_CODES.map((l) => LAND_SLUG[l])]
-    expect(visionOpenRow('tirol', ids)).toBe('tirol')
-    expect(visionOpenRow('atlantis', ids)).toBeFalsy()
-    expect(visionOpenRow(['tirol', 'wien'], ids)).toBe('tirol')
+    const at = (value: unknown) => visionOpenAt(value, ids, VISION_STATIONEN)
+    expect(at('tirol')).toEqual({ zeile: 'tirol', spalte: null })
+    expect(at('atlantis')).toBeNull()
+    expect(at('atlantis.vorlage')).toBeNull()
+    expect(at(undefined)).toBeNull()
+    expect(at(['tirol', 'wien'])).toEqual({ zeile: 'tirol', spalte: null })
+  })
+
+  it('opens one station of a row, and the row whole for a station nobody knows', () => {
+    const at = (value: string) => visionOpenAt(value, ['tirol'], VISION_STATIONEN)
+    expect(at('tirol.vorlage')).toEqual({ zeile: 'tirol', spalte: 'vorlage' })
+    expect(at('tirol.senat')).toEqual({ zeile: 'tirol', spalte: null })
+  })
+
+  it('writes the address it reads, closes what is open and leaves the other table alone', () => {
+    const query = { frage: 'text', quelle: 'tirol.vorlage' }
+    const vorlage = { zeile: 'tirol', spalte: 'vorlage' }
+    expect(visionToggleTo(query, 'quelle', { zeile: 'wien', spalte: 'entwurf' }, vorlage)).toEqual({ query: { frage: 'text', quelle: 'wien.entwurf' } })
+    expect(visionToggleTo(query, 'quelle', { zeile: 'tirol', spalte: null }, vorlage)).toEqual({ query: { frage: 'text', quelle: 'tirol' } })
+    expect(visionToggleTo(query, 'quelle', vorlage, vorlage)).toEqual({ query: { frage: 'text' } })
   })
 
   it('takes over the old one for good', () => {

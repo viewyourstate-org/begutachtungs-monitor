@@ -25,13 +25,12 @@ export const TABLE_HEAD = 'sticky top-0 z-10 bg-surface text-ink-muted'
  */
 export const TABLE_HEAD_CELL = 'border-b border-hairline-on-frame bg-surface text-xs'
 /*
- * The names' column of a table whose rows are named and opened (the
- * matrices of `/vision`, the tables of `/rechtslage`), one width for
- * all so „Niederösterreich" stands on one line,
- * and a line on its right from 44rem (maintainer, 04.12.2026): a vertical
- * line marks where a group of columns begins, and the names are a group
- * of their own. Bars, notes and opened panels span the whole sheet and
- * draw none.
+ * The names' column of the tables of `/rechtslage`, wide enough that
+ * „Niederösterreich" stands on one line (the matrices of `/vision` set
+ * their own, by their names), and for both a line on its right from 44rem
+ * (maintainer, 04.12.2026): a vertical line marks where a group of columns
+ * begins, and the names are a group of their own. Bars, notes and opened
+ * panels span the whole sheet and draw none.
  */
 export const TABLE_NAME_COL = 'w-[10.75rem]'
 export const TABLE_NAME_LINE = '@[44rem]:border-r @[44rem]:border-r-hairline'
@@ -43,8 +42,9 @@ export const TABLE_NAME_LINE = '@[44rem]:border-r @[44rem]:border-r-hairline'
  * overlay would cover the sheet: below 44rem the line is a block or grid
  * `<tr>` and holds it; from 44rem the `<th>` holds it and it reaches the
  * sheet's right edge (`right: calc(100% - 100cqw)`); a browser without
- * container units drops that rule and keeps the name alone. Shared by the
- * matrices of `/vision` and the tables of `/rechtslage` (04.12.2026).
+ * container units drops that rule and keeps the name alone. The tables of
+ * `/rechtslage` (04.12.2026); a matrix of `/vision` opens cell by cell and
+ * so has a control per cell (23.12.2026).
  */
 export const TABLE_ROW_STRETCH = [
   'after:absolute after:inset-0 @[44rem]:after:right-[calc(100%_-_100cqw)]',

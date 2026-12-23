@@ -233,7 +233,7 @@ function submitSearch() {
         </NuxtLink>
         <UIcon name="i-lucide-arrow-right" class="size-5 shrink-0 text-link" aria-hidden="true" />
       </h2>
-      <p class="mt-1.5 max-w-prose text-sm text-ink-secondary">
+      <p class="mt-1.5 text-sm text-ink-secondary">
         {{ HOME_VISION.note }}
       </p>
     </section>

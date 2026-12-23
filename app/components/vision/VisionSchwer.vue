@@ -2,7 +2,8 @@
 /**
  * „Was es schwer macht": the largest worry first, to lose control, with
  * three answers side by side, then six more hurdles each with what could be
- * done, then the decisions one could build on, oldest first.
+ * done, then the decisions one could build on, oldest first. Columns on the
+ * page's ground under a line each, not sheets: it is text to read.
  */
 import { VISION_SCHWER_DE as DE } from '~/utils/visionTexte'
 </script>
@@ -10,38 +11,38 @@ import { VISION_SCHWER_DE as DE } from '~/utils/visionTexte'
 <template>
   <div>
     <h3 class="mt-6 text-lg font-semibold text-ink">{{ DE.kontrolle.heading }}</h3>
-    <p class="mt-2 max-w-prose leading-relaxed text-ink-secondary">{{ DE.kontrolle.text }}</p>
-    <div class="mt-4 grid gap-3 lg:grid-cols-3">
-      <article v-for="k in DE.kontrolle.karten" :key="k.heading" class="flex flex-col rounded-xl border border-hairline bg-surface px-5 py-4">
+    <p class="mt-2 leading-relaxed text-ink-secondary">{{ DE.kontrolle.text }}</p>
+    <!-- From `lg` the three share their rows, so the sentence each comes to stands on one line. -->
+    <div class="mt-6 grid gap-x-8 gap-y-8 lg:grid-cols-3 lg:gap-y-0">
+      <article v-for="k in DE.kontrolle.karten" :key="k.heading" class="border-t-2 border-ink pt-3 lg:row-span-3 lg:grid lg:grid-rows-subgrid">
         <h4 class="card-heading">{{ k.heading }}</h4>
-        <p v-for="a in k.absaetze" :key="a" class="mt-2 text-sm leading-relaxed text-ink-secondary">{{ a }}</p>
-        <div class="grow" />
-        <p class="mt-4 border-t border-hairline pt-3 text-sm leading-relaxed font-medium text-ink">{{ k.schluss }}</p>
+        <div>
+          <p v-for="a in k.absaetze" :key="a" class="mt-2 text-sm leading-relaxed text-ink-secondary">{{ a }}</p>
+        </div>
+        <p class="mt-3 leading-relaxed font-medium text-ink">{{ k.schluss }}</p>
       </article>
     </div>
-    <p class="mt-4 max-w-prose leading-relaxed text-ink-secondary">{{ DE.kontrolle.danach }}</p>
+    <p class="mt-6 leading-relaxed text-ink-secondary">{{ DE.kontrolle.danach }}</p>
 
     <h3 class="mt-10 text-lg font-semibold text-ink">{{ DE.huerden.heading }}</h3>
-    <ul role="list" class="mt-3 divide-y divide-hairline rounded-xl border border-hairline bg-surface">
-      <li v-for="h in DE.huerden.liste" :key="h.heading" class="grid gap-x-8 gap-y-2 px-5 py-4 sm:grid-cols-2">
-        <div>
-          <h4 class="card-heading">{{ h.heading }}</h4>
-          <p class="mt-1 text-sm leading-relaxed text-ink-secondary">{{ h.text }}</p>
-        </div>
-        <p class="text-sm leading-relaxed text-ink"><span class="font-semibold">{{ DE.huerden.ansatz }}:</span> {{ h.ansatz }}</p>
+    <ul role="list" class="mt-4 grid gap-x-8 gap-y-7 sm:grid-cols-2 lg:grid-cols-3">
+      <li v-for="h in DE.huerden.liste" :key="h.heading" class="border-t border-hairline-on-frame pt-3">
+        <h4 class="card-heading">{{ h.heading }}</h4>
+        <p class="mt-2 text-sm leading-relaxed text-ink-secondary">{{ h.text }}</p>
+        <p class="mt-2 text-sm leading-relaxed text-ink"><span class="font-semibold">{{ DE.huerden.ansatz }}:</span> {{ h.ansatz }}</p>
       </li>
     </ul>
 
     <h3 class="mt-10 text-lg font-semibold text-ink">{{ DE.anknuepfen.heading }}</h3>
-    <p class="mt-2 max-w-prose leading-relaxed text-ink-secondary">{{ DE.anknuepfen.text }}</p>
+    <p class="mt-2 leading-relaxed text-ink-secondary">{{ DE.anknuepfen.text }}</p>
     <ol role="list" class="mt-3 divide-y divide-hairline">
-      <li v-for="a in DE.anknuepfen.liste" :key="a.name" class="grid gap-x-6 gap-y-0.5 py-3 sm:grid-cols-[4rem_minmax(0,1fr)]">
-        <p class="font-semibold text-ink tabular-nums">{{ a.jahr }}</p>
+      <li v-for="a in DE.anknuepfen.liste" :key="a.name" class="grid gap-x-8 gap-y-1 py-3.5 sm:grid-cols-[4rem_minmax(0,1fr)] lg:grid-cols-[4rem_minmax(0,1fr)_17rem]">
+        <p class="font-heading text-lg leading-snug font-semibold text-ink tabular-nums">{{ a.jahr }}</p>
         <div class="leading-relaxed">
           <h4 class="card-heading">{{ a.name }}</h4>
           <p class="text-ink-secondary">{{ a.text }}</p>
-          <p class="text-sm text-ink-secondary">{{ a.gilt }}</p>
         </div>
+        <p class="text-sm leading-relaxed text-ink-secondary sm:col-start-2 lg:col-start-3 lg:pt-0.5">{{ a.gilt }}</p>
       </li>
     </ol>
   </div>

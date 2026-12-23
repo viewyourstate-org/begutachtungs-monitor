@@ -15,7 +15,8 @@ export const VISION_PATH = '/vision'
 
 /**
  * `?quelle=tirol` opens a publisher's row in the overview of all ten,
- * `?frage=zusammenhang` a question's in the example. The first is
+ * `?quelle=tirol.vorlage` one station of it, `?frage=zusammenhang` a
+ * question's row in the example (`visionMarks.ts`). The first is
  * `/datenlage`'s own parameter, with the same values, so an old link that
  * opened a Land there (`/datenlage?quelle=tirol#tirol`) opens it here. An
  * unknown value opens nothing. Not `?quellen=`, the lists' choice of
@@ -23,6 +24,8 @@ export const VISION_PATH = '/vision'
  */
 export const VISION_SOURCE_PARAM = 'quelle'
 export const VISION_QUESTION_PARAM = 'frage'
+/** `?aenderung=7` opens a change under „Wer was ändern kann“. */
+export const VISION_CHANGE_PARAM = 'aenderung'
 
 /** One of the ten that make laws: the Bund or a Land. */
 export type VisionStelle = 'bund' | LandCode

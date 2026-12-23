@@ -19,6 +19,8 @@ export interface VisionSpalte {
   kurz?: string
   /** A second line under the name, on a wide sheet only: never the only place a fact stands. */
   dazu?: string
+  /** A station only some laws pass (the EU's directive): a grey dot in the head, and the line from it dashed. */
+  manchmal?: boolean
 }
 export interface VisionZelle {
   mark: VisionMarkKind | null
@@ -26,21 +28,37 @@ export interface VisionZelle {
   worte: string
 }
 export interface VisionZeile<K extends string = string> {
-  /** The row's anchor and its value in the address. */
+  /** The row's anchor. */
   id: string
+  /** The row in the address: `?quelle=tirol`. */
+  adresse: string
   key: K
   name: string
   zellen: readonly VisionZelle[]
 }
 
-/** The address that opens a row of one table, or closes it; what the other table shows stays, and the hash goes, so nothing scrolls. */
-export function visionToggleTo(query: LocationQuery, param: string, id: string, isOpen: boolean): RouteLocationRaw {
+/** What an address opens in a table: one cell of a row (`spalte`, a column's key), or the row with all of them. */
+export interface VisionOffen { zeile: string; spalte: string | null }
+
+/** `tirol` for the row, `tirol.vorlage` for one cell of it. */
+const wert = ({ zeile, spalte }: VisionOffen) => (spalte ? `${zeile}.${spalte}` : zeile)
+
+/** The address that opens a cell or a row of one table, or closes it again; what the other table shows stays, and the hash goes, so nothing scrolls. */
+export function visionToggleTo(query: LocationQuery, param: string, ziel: VisionOffen, offen: VisionOffen | null): RouteLocationRaw {
   const { [param]: _own, ...rest } = query
-  return { query: isOpen ? rest : { ...rest, [param]: id } }
+  const isOpen = offen !== null && wert(offen) === wert(ziel)
+  return { query: isOpen ? rest : { ...rest, [param]: wert(ziel) } }
 }
 
-/** The row an address opens: its id, the first of several, or null for anything that names none. */
-export function visionOpenRow(value: unknown, ids: readonly string[]): string | null {
-  const id = Array.isArray(value) ? value[0] : value
-  return typeof id === 'string' && ids.includes(id) ? id : null
+/**
+ * What an address opens: the first of several values, null for a row that is
+ * not there. A row with a column nobody knows opens whole, so an address
+ * survives a column that is renamed.
+ */
+export function visionOpenAt(value: unknown, zeilen: readonly string[], spalten: readonly string[]): VisionOffen | null {
+  const first = Array.isArray(value) ? value[0] : value
+  if (typeof first !== 'string') return null
+  const [zeile, spalte] = first.split('.')
+  if (!zeile || !zeilen.includes(zeile)) return null
+  return { zeile, spalte: spalte && spalten.includes(spalte) ? spalte : null }
 }

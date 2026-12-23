@@ -1130,17 +1130,25 @@ the reasoning in full stands in that component's header comment.
   shows a table of marks and the words one click away: cells of words fit
   no column, and a reader scans marks for what is missing. The rows are
   what grows (publishers, questions), the columns the stations, which stay
-  near six. A row opens in place from its address (`?quelle=`, `?frage=`),
-  so it works without JavaScript and can be sent, and its opened cell names
-  every column again with its mark and words. The whole line is the target
-  of the row's one link, and its hover tints the whole line. One markup
-  at every width, restyled by the sheet's own (`@container`): from 44rem a
-  table under a sticky head, below it a block per row, its marks in equal
-  columns under the same head as a strip.
+  near six. **A cell opens its own words right under its row** (maintainer,
+  23.12.2026), and the row's name opens all of them, each column named
+  again with its mark. Until then a click anywhere opened the whole row, a
+  screen of text for one mark asked about. Both are links to an address
+  (`?quelle=tirol.vorlage`, `?quelle=tirol`; `visionMarks.ts`), so they work
+  without JavaScript and can be sent; the open cell is framed in ink, one
+  answer stands open at a time, and the line just clicked stays under the
+  pointer when the one above it closes (`useStayPut`). Over the stations'
+  names runs the law's way, a dot per station on one line
+  (`VisionWegPunkt`), so the table reads as the way it follows; a column
+  that is no station has none. One markup at every width, restyled by the
+  sheet's own (`@container`): from 44rem a table under a sticky head, below
+  it a block per row, its marks in equal columns under the same head as a
+  strip.
 - **A mark differs in shape, not in shade alone** (`VisionMark`): full in
   ink, grey for a part, a dotted frame for missing, a struck-through frame
   for closed to programs. The grey keeps 3:1 on the white sheet (3.61:1,
-  and 3.26:1 under a row's hover), so no other ground lies under a mark.
+  3.26:1 under a cell's hover, 3.28:1 on the page's ground, where an opened
+  row repeats it), so no other ground lies under a mark.
   Inline SVG, because CSS borders draw neither round nor even dots at
   12 px. Every cell carries its words for a screen reader. The legend
   stands at the head of the sheet and lists only the marks its table draws.
@@ -1169,7 +1177,8 @@ the reasoning in full stands in that component's header comment.
   defined by the components itself"). The shades, the row and column
   types and the column grid stand in `app/utils/chart.ts`; the charts in
   `app/components/chart/` (`StackChart` = `StackBar` + `StackLegend`,
-  `HistogramChart`, `MeterBar`, `MeterColumns`, `StackSwatch`, `ChartFigure`);
+  `HistogramChart`, `MeterBar`, `MeterColumns`, `UnitMeter`, `StackSwatch`,
+  `ChartFigure`);
   the section and its boxes in `app/components/data/`. A chapter of
   figures is a `DataSection`, in one order: heading, what a term means,
   the yardstick (`YardstickFrame`), how to read the figure, the figures

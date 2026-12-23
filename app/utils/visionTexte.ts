@@ -23,7 +23,7 @@
 import type { LawDiffSegment } from '#shared/types'
 import { BEDINGUNGEN, periodDe } from '#shared/utils/bedingungen'
 import type { VisionFrage } from './visionBestand'
-import { visionLuecken } from './visionBestand'
+import { VISION_STELLEN, visionLuecken } from './visionBestand'
 
 /** A text with one link in it, cut around the link; an address outside the site opens a window of its own. */
 export interface VisionLinkText { before: string; link: { label: string; href: string }; after: string }
@@ -64,7 +64,11 @@ export const VISION_EBENEN_DE = {
 /* Zwei Wege                                                           */
 /* ------------------------------------------------------------------ */
 
-/** A station of a way: where one can take part, `mitreden` says so and `wo` where exactly; `manchmal` a station only some laws pass. */
+/**
+ * A station of a way: where one can take part, `mitreden` says so and `wo`
+ * where exactly, which means not everywhere; `manchmal` a station only some
+ * laws pass.
+ */
 export interface VisionWegStation { name: string; text: string; mitreden?: string; wo?: string; manchmal?: boolean }
 
 const MITREDEN = 'Stellungnahme möglich'
@@ -82,7 +86,9 @@ export const VISION_WEGE_DE = {
   },
   abgeordnete: {
     name: 'Über Abgeordnete',
-    ohne: 'kein Entwurf eines Ministeriums, keine Begutachtung',
+    // Of the 67 laws from an Antrag of GP XXVIII, 43 had provably none, 6 came
+    // from a ministry's draft and 3 had a committee's (`bedingungen-gesetze.json`).
+    ohne: 'meist ohne Entwurf eines Ministeriums und ohne Begutachtung',
     stationen: [
       { name: 'Antrag', text: 'Abgeordnete bringen das Gesetz selbst ein, im Nationalrat wie im Landtag.' },
     ],
@@ -112,8 +118,6 @@ export const VISION_WEGE_DE = {
 /* Warum es mühsam ist                                                 */
 /* ------------------------------------------------------------------ */
 
-const ZAHL_DE = ['keiner', 'einer', 'zwei', 'drei', 'vier', 'fünf', 'sechs', 'sieben', 'acht', 'neun', 'allen'] as const
-
 export const VISION_WARUM_DE = {
   heading: 'Warum man den Weg heute nur mühsam verfolgen kann',
   lead: 'Der Begutachtungs-Monitor zeigt, dass es geht. Er zeigt auch, was es dafür braucht: für jedes Land ein eigenes Leseprogramm und Handarbeit, sobald eine Website umgebaut wird. Von den Ländern stehen erst die fertigen Gesetze gleich aufgebaut an einem Ort: im RIS, dem Rechtsinformationssystem des Bundes. Der Bund stellt dort auch seine Entwürfe und Regierungsvorlagen ein.',
@@ -131,9 +135,9 @@ export const VISION_WARUM_DE = {
   },
   weg: {
     heading: 'Der Weg hat Lücken',
-    stationen: ['Begutachtung', 'Vorlage', 'Parlament', 'Gesetzblatt'],
-    luecke: 'ohne Verweis auf den Entwurf',
-    text: `Bei ${ZAHL_DE[visionLuecken('vorlage', 'zusammenhang')]} der zehn führt nicht jede Regierungsvorlage zurück zu ihrem Entwurf und zu den Stellungnahmen.`,
+    zahl: String(visionLuecken('vorlage', 'zusammenhang')),
+    von: `von ${VISION_STELLEN.length}`,
+    text: 'Stellen: Nicht jede Regierungsvorlage führt zurück zu ihrem Entwurf und zu den Stellungnahmen.',
     mehr: 'Wer wissen will, was aus den Stellungnahmen wurde, muss die Vorlage dann selbst suchen, meist über den Titel, im Verzeichnis des Parlaments oder des Landtags. Das ist die öffentliche Suche, in der alle Vorlagen, Berichte und Protokolle stehen.',
     ziel: 'Jede Station verweist auf die davor, sobald sie erscheint, und der Entwurf bleibt auffindbar.',
   },
@@ -154,7 +158,9 @@ export const VISION_WARUM_DE = {
 export const VISION_FRAGEN_DE = {
   heading: 'Sieben Fragen pro Station',
   lead: 'Damit man den Weg eines Gesetzes verfolgen kann, sollte jede Station dieselben sieben Fragen beantworten: als aufbereitete Daten, die Programme über eine Schnittstelle, also einen eigenen Zugang, direkt abrufen können. Beim Bund und in allen Ländern sollten sie dieselbe Datenstruktur haben, also dieselben Angaben in derselben Ordnung. Gibt es an einer Station etwas nicht, sagt sie das ausdrücklich. Für fünf Fragen gibt es schon offene Standards. Die EU verwendet sie selbst, manche erst zum Teil.',
+  frage: 'Was die Station sagt',
   beispiel: 'Beispiel',
+  standard: 'Offener Standard',
   fuss: 'Die Beispiele gehören zum Salzburger Gesetz am Ende der Seite, außer dem Paragraphen: Der ist erfunden.',
 } as const
 
@@ -226,7 +232,7 @@ export const VISION_UEBERBLICK_DE = {
   heading: 'Bund und Länder: Fast überall fehlt noch eine Antwort',
   lead: 'Für alle zehn haben wir geprüft, ob jede Station die Fragen überhaupt beantwortet, egal ob als Daten, als PDF oder auf einer Website. Einheitlich ist erst das Gesetzblatt.',
   tabelle: 'Gibt es die Informationen überhaupt?',
-  erklaerung: 'Fehlt an einer Station nur eine Antwort, gilt sie als teilweise veröffentlicht. Die Lizenz steht für sich. Jede Zeile lässt sich öffnen und zeigt jede Antwort einzeln.',
+  erklaerung: 'Fehlt an einer Station nur eine Antwort, gilt sie als teilweise veröffentlicht. Die Lizenz steht für sich. Jedes Zeichen lässt sich öffnen und zeigt die Antworten einzeln, der Name alle auf einmal.',
   caption: 'Was Bund und Länder zu einem Gesetzesentwurf veröffentlichen, Station für Station',
   spalte: 'Bund oder Land',
   stationen: { entwurf: 'Entwurf', begutachtung: 'Begut\u00ADachtung', vorlage: 'Regierungs\u00ADvorlage', parlament: 'Parla\u00ADment', gesetzblatt: 'Gesetz\u00ADblatt', lizenz: 'Lizenz' },
@@ -264,9 +270,9 @@ export const VISION_UEBERBLICK_DE = {
 /** The words of an example's table (`visionBeispiel.ts`), the same for every Land. */
 export const VISION_FORM_DE = {
   frage: 'Frage',
-  station: 'Station',
   heute: 'Heute',
   ziel: 'Ziel',
+  wer: 'Wer es ändern kann',
   /** Names the switch between the two pictures. */
   ansicht: 'Heute oder Ziel',
   form: { ja: 'aufbereitete Daten', teils: 'nicht aufbereitet', fehlt: 'fehlt' },
@@ -395,11 +401,13 @@ export const VISION_RIS_DE = {
     'Was davor kommt, fehlt dort von den Ländern. Entwürfe und Regierungsvorlagen stellt nur der Bund ein, seit 2004, als Text in Paragraphen. Im Ziel stehen dort auch die der Länder.',
     'Der Bund kann dabei auch von den Ländern lernen, etwa von Salzburg: Dort hat jede Regierungsvorlage, die wir einem Entwurf zuordnen konnten, einen Abschnitt zum Ergebnis der Begutachtung. Und das Landesgesetzblatt verlinkt Vorlage und Ausschussbericht, das Bundesgesetzblatt nennt nur ihre Nummern.',
   ],
-  bild: 'Was im RIS steht',
-  oben: 'Entwürfe und Regierungs\u00ADvorlagen',
-  unten: 'Gesetz\u00ADblatt',
-  steht: 'steht im RIS',
-  fehlt: 'fehlt im RIS',
+  bild: {
+    caption: 'Wer was ins RIS stellt',
+    bund: 'Bund',
+    laender: 'neun Länder',
+    gesetzblatt: { name: 'Gesetzblatt', wer: 'alle zehn' },
+    davor: { name: 'Entwürfe und Vorlagen', wer: 'nur der Bund' },
+  },
 } as const
 
 /* ------------------------------------------------------------------ */
@@ -408,12 +416,10 @@ export const VISION_RIS_DE = {
 
 export const VISION_SCHLUSS_DE = {
   mitreden: {
-    lead: 'Wer selbst mitreden will:',
-    before: 'Die laufenden Begutachtungen stehen schon heute an einem Ort, hier im Monitor: die ',
-    und: ' und die ',
-    bund: 'des Bundes',
-    laender: 'der Länder',
-    after: '.',
+    heading: 'Selbst mitreden',
+    text: 'Die laufenden Begutachtungen stehen schon heute an einem Ort, hier im Monitor.',
+    bund: 'Begutachtungen des Bundes',
+    laender: 'Begutachtungen der Länder',
   },
   fragen: { before: 'Fragen zu dieser Seite beantwortet der Monitor gern, die Adresse steht unter ', link: { label: 'Kontakt', href: '/ueber#contact' }, after: '.' } satisfies VisionLinkText,
   quellen: 'Quellen',
@@ -465,8 +471,8 @@ export const VISION_ABSCHNITTE = [
   { id: 'fragen', kurz: 'Sieben Fragen' },
   { id: 'uebersicht', kurz: 'Bund und Länder' },
   { id: 'nutzen', kurz: 'Wem es nützt' },
-  { id: 'schwer', kurz: 'Was es schwer macht' },
   { id: 'ris', kurz: 'Das RIS' },
+  { id: 'schwer', kurz: 'Was es schwer macht' },
   { id: 'beispiel', kurz: 'Beispiel Salzburg' },
   { id: 'aendern', kurz: 'Wer was ändern kann' },
 ] as const

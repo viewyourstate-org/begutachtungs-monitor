@@ -12,7 +12,7 @@
 import { VISION_QUESTION_PARAM } from '#shared/utils/visionAddress'
 import { VISION_FRAGEN, type VisionFrage } from '~/utils/visionBestand'
 import { VISION_BEISPIEL, VISION_BEISPIEL_DE as DE, VISION_BEISPIEL_STATIONEN } from '~/utils/visionBeispiel'
-import { visionOpenRow, type VisionMarkKind, type VisionZeile } from '~/utils/visionMarks'
+import { visionOpenAt, type VisionMarkKind, type VisionZeile } from '~/utils/visionMarks'
 import { VISION_FORM_DE as FORM } from '~/utils/visionTexte'
 
 type Ansicht = 'heute' | 'ziel'
@@ -26,6 +26,7 @@ const legende = computed(() => eintraege(ansicht.value === 'heute' ? FORM.legend
 
 const zeilen = computed(() => (Object.keys(VISION_FRAGEN) as VisionFrage[]).map((key): VisionZeile<VisionFrage> => ({
   id: `frage-${key}`,
+  adresse: key,
   key,
   name: VISION_FRAGEN[key],
   zellen: VISION_BEISPIEL_STATIONEN.map((s) => {
@@ -36,39 +37,39 @@ const zeilen = computed(() => (Object.keys(VISION_FRAGEN) as VisionFrage[]).map(
 })))
 
 const route = useRoute()
-const offen = computed(() => visionOpenRow(route.query[VISION_QUESTION_PARAM], zeilen.value.map((z) => z.id)))
+const offen = computed(() => visionOpenAt(route.query[VISION_QUESTION_PARAM], Object.keys(VISION_FRAGEN), VISION_BEISPIEL_STATIONEN.map((s) => s.key)))
 </script>
 
 <template>
   <div>
-    <p v-for="e in DE.einstieg" :key="e" class="mt-3 max-w-prose leading-relaxed text-ink-secondary">{{ e }}</p>
+    <p v-for="e in DE.einstieg" :key="e" class="mt-3 leading-relaxed text-ink-secondary">{{ e }}</p>
 
     <TableFrame class="mt-6">
-      <div class="border-b border-hairline px-4 pt-4 pb-3">
+      <div class="border-b border-hairline px-5 pt-4 pb-3">
         <h3 class="card-heading">{{ DE.tabelle }}</h3>
-        <p class="mt-1 max-w-prose text-sm leading-relaxed text-ink-secondary">{{ DE.erklaerung }}</p>
+        <p class="mt-1 text-sm leading-relaxed text-ink-secondary">{{ DE.erklaerung }}</p>
         <ListTabs v-model="ansicht" :options="ANSICHTEN" :group-label="FORM.ansicht" class="mt-2" />
         <VisionLegende :eintraege="legende" class="mt-3" />
       </div>
       <VisionMatrix :caption="`${FORM.caption}, ${ansicht === 'heute' ? 'heute' : 'im Ziel'}`" :namen="FORM.frage" :spalten="VISION_BEISPIEL_STATIONEN" :zeilen="zeilen" :param="VISION_QUESTION_PARAM" :offen="offen" breit>
-        <template #panel="{ zeile }">
-          <VisionFrageDetail :frage="zeile.key" />
+        <template #panel="{ zeile, spalte }">
+          <VisionFrageDetail :frage="zeile.key" :spalte="spalte" />
         </template>
       </VisionMatrix>
     </TableFrame>
-    <p class="mt-3 max-w-prose text-sm leading-relaxed text-ink-secondary">{{ DE.notiz[ansicht] }}</p>
-    <p class="mt-2 max-w-prose text-sm leading-relaxed text-ink-secondary">{{ DE.fakten }}</p>
+    <p class="mt-3 text-sm leading-relaxed text-ink-secondary">{{ DE.notiz[ansicht] }}</p>
+    <p class="mt-2 text-sm leading-relaxed text-ink-secondary">{{ DE.fakten }}</p>
 
     <h3 class="mt-10 text-lg font-semibold text-ink">{{ DE.antwort.heading }}</h3>
-    <p class="mt-2 max-w-prose leading-relaxed text-ink-secondary">{{ DE.antwort.text }}</p>
-    <dl class="mt-3 divide-y divide-hairline rounded-xl border border-hairline bg-surface">
-      <div v-for="z in DE.antwort.zeilen" :key="z.wer" class="grid gap-x-6 gap-y-1 px-5 py-3 text-sm leading-relaxed sm:grid-cols-[12rem_minmax(0,1fr)_minmax(0,1fr)]">
-        <dt class="font-semibold text-ink">{{ z.wer }}</dt>
-        <dd class="text-ink-secondary">{{ z.was }}</dd>
-        <dd class="text-ink">{{ z.dann }}</dd>
+    <p class="mt-2 leading-relaxed text-ink-secondary">{{ DE.antwort.text }}</p>
+    <dl class="mt-4 divide-y divide-hairline rounded-xl border border-hairline bg-surface">
+      <div v-for="z in DE.antwort.zeilen" :key="z.wer" class="grid gap-x-8 gap-y-1.5 px-5 py-4 leading-relaxed sm:grid-cols-2 lg:grid-cols-[13.5rem_minmax(0,1fr)_minmax(0,1fr)]">
+        <dt class="font-semibold text-ink sm:col-span-full lg:col-span-1">{{ z.wer }}</dt>
+        <dd class="text-ink">{{ z.was }}</dd>
+        <dd class="text-ink-secondary"><span class="font-semibold text-ink">{{ z.dann[0] }}</span>{{ z.dann[1] }}</dd>
       </div>
     </dl>
-    <p class="mt-3 max-w-prose leading-relaxed text-ink-secondary">
+    <p class="mt-3 leading-relaxed text-ink-secondary">
       {{ DE.antwort.danach.before }}<ExternalLink :href="DE.antwort.danach.link.href" class="link-inline">{{ DE.antwort.danach.link.label }}</ExternalLink>{{ DE.antwort.danach.after }}
     </p>
 
@@ -79,6 +80,6 @@ const offen = computed(() => visionOpenRow(route.query[VISION_QUESTION_PARAM], z
         <dd class="mt-1 text-sm leading-relaxed text-ink-secondary">{{ l.text }}</dd>
       </div>
     </dl>
-    <p class="mt-6 max-w-prose leading-relaxed text-ink-secondary">{{ DE.gut }}</p>
+    <p class="mt-6 leading-relaxed text-ink-secondary">{{ DE.gut }}</p>
   </div>
 </template>

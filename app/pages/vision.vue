@@ -30,7 +30,6 @@ import { PAGE_NAME_DE, WEGE_NAME_STEM_DE } from '#shared/utils/pageNames'
 import { VISION_PATH } from '#shared/utils/visionAddress'
 import { LAW_STACK_SOURCES, lawStackRows } from '~/utils/lawStack'
 import { OPEN_BEGUTACHTUNG_QUERY } from '~/utils/levelPages'
-import type { LinkRowItem } from '~/utils/linkRow'
 import { VISION_AENDERN_DE } from '~/utils/visionAenderungen'
 import { VISION_BEISPIEL_DE } from '~/utils/visionBeispiel'
 import {
@@ -51,27 +50,40 @@ import {
 const TITLE = PAGE_NAME_DE[VISION_PATH]
 usePageSeo({ title: TITLE, description: VISION_DE.description })
 
-const abschnitte: LinkRowItem[] = VISION_ABSCHNITTE.map(({ id, kurz }) => ({ label: kurz, href: `#${id}` }))
-
 /* The laws by their way, as `/zahlen` draws them. */
 const laws = lawStackRows()
+
+const TUEREN = [
+  { to: `${BUND_DRAFTS_PATH}${OPEN_BEGUTACHTUNG_QUERY}`, label: VISION_SCHLUSS_DE.mitreden.bund },
+  { to: `${LAENDER_DRAFTS_PATH}${OPEN_BEGUTACHTUNG_QUERY}`, label: VISION_SCHLUSS_DE.mitreden.laender },
+]
 </script>
 
 <template>
   <div class="mx-auto w-full max-w-4xl">
     <BackLink :to="DATEN_BACK_DE.to" :label="DATEN_BACK_DE.label" />
-    <!-- One h1 in two lines, as on the homepage: the page's name, and under
-         it what it is a vision of. -->
-    <h1 class="page-title leading-tight">
+    <!-- One h1 in two lines and in the homepage's size: the page's name, and
+         under it what it is a vision of. -->
+    <h1 class="page-title leading-tight sm:text-[2.6rem]">
       {{ TITLE }}
-      <span class="mt-1 block text-[0.6em] text-ink-secondary">{{ VISION_DE.more }}</span>
+      <span class="mt-2 block text-[0.6em] text-ink-secondary">{{ VISION_DE.more }}</span>
     </h1>
-    <p class="mt-4 max-w-prose leading-relaxed text-ink-secondary sm:text-lg">{{ VISION_DE.lead[0] }}</p>
-    <p class="mt-3 max-w-prose leading-relaxed font-medium text-ink sm:text-lg">{{ VISION_DE.wessen }}</p>
-    <p class="mt-3 max-w-prose leading-relaxed text-ink-secondary sm:text-lg">{{ VISION_DE.lead[1] }}</p>
-    <nav :aria-label="VISION_DE.abschnitte" class="mt-6 text-sm">
-      <LinkRow :links="abschnitte" />
-    </nav>
+    <!-- The goal in the reading size, and beside it the page's sections: ten
+         of them, so a list down the side from `lg` and two columns before. -->
+    <div class="mt-6 grid gap-x-12 gap-y-8 lg:grid-cols-[minmax(0,1fr)_15rem]">
+      <div class="leading-relaxed text-ink-secondary">
+        <p class="text-lg leading-relaxed text-ink sm:text-xl sm:leading-relaxed">{{ VISION_DE.lead[0] }}</p>
+        <p class="mt-5 font-medium text-ink">{{ VISION_DE.wessen }}</p>
+        <p class="mt-2">{{ VISION_DE.lead[1] }}</p>
+      </div>
+      <nav :aria-label="VISION_DE.abschnitte" class="text-sm">
+        <ul role="list" class="grid grid-cols-2 gap-x-6 lg:grid-cols-1">
+          <li v-for="a in VISION_ABSCHNITTE" :key="a.id" class="border-t border-hairline">
+            <a :href="`#${a.id}`" class="flex min-h-target items-center py-1 link-quiet">{{ a.kurz }}</a>
+          </li>
+        </ul>
+      </nav>
+    </div>
 
     <ProseSection id="ebenen" :heading="VISION_EBENEN_DE.heading" first>
       <p>{{ VISION_EBENEN_DE.lead }}</p>
@@ -116,13 +128,13 @@ const laws = lawStackRows()
       <VisionNutzen />
     </ProseSection>
 
+    <ProseSection id="ris" :heading="VISION_RIS_DE.heading">
+      <VisionRis />
+    </ProseSection>
+
     <ProseSection id="schwer" :heading="VISION_SCHWER_DE.heading">
       <p>{{ VISION_SCHWER_DE.lead }}</p>
       <VisionSchwer />
-    </ProseSection>
-
-    <ProseSection id="ris" :heading="VISION_RIS_DE.heading">
-      <VisionRis />
     </ProseSection>
 
     <ProseSection id="beispiel" :heading="VISION_BEISPIEL_DE.heading">
@@ -131,26 +143,32 @@ const laws = lawStackRows()
 
     <ProseSection id="aendern" :heading="VISION_AENDERN_DE.heading">
       <p>{{ VISION_AENDERN_DE.lead }}</p>
-      <div>
-        <h3 class="mt-8 text-lg font-semibold text-ink">{{ VISION_AENDERN_DE.ueberblick }}</h3>
-        <p class="mt-1 text-sm text-ink-secondary">{{ VISION_AENDERN_DE.ueberblickText }}</p>
-        <VisionStrecken />
-      </div>
-      <VisionAenderungen />
+      <VisionStrecken />
+      <VisionAustausch />
       <VisionOrte />
     </ProseSection>
 
-    <div class="mt-14 border-t border-hairline pt-6">
+    <!-- What a reader can do today, before the sources: two doors, as the homepage's tiles. -->
+    <section aria-labelledby="mitreden-heading" class="mt-14 border-t border-hairline pt-8">
+      <h2 id="mitreden-heading" class="text-xl font-semibold text-ink">{{ VISION_SCHLUSS_DE.mitreden.heading }}</h2>
+      <p class="mt-1.5 leading-relaxed text-ink-secondary">{{ VISION_SCHLUSS_DE.mitreden.text }}</p>
+      <ul role="list" class="mt-4 grid gap-3 sm:grid-cols-2">
+        <li v-for="t in TUEREN" :key="t.to" class="group relative flex items-center justify-between gap-3 rounded-2xl border border-hairline bg-surface p-5 hover:border-hover-edge hover:bg-hover-on-surface has-[a:focus-visible]:border-hover-edge">
+          <h3 class="text-lg font-semibold">
+            <NuxtLink :to="t.to" class="link-quiet after:absolute after:inset-0 after:rounded-2xl group-hover:underline group-hover:decoration-2">{{ t.label }}</NuxtLink>
+          </h3>
+          <UIcon name="i-lucide-arrow-right" class="size-5 shrink-0 text-link" aria-hidden="true" />
+        </li>
+      </ul>
+    </section>
+
+    <div class="mt-8">
       <p class="leading-relaxed text-ink-secondary">
-        <span class="font-medium text-ink">{{ VISION_SCHLUSS_DE.mitreden.lead }}</span>
-        {{ VISION_SCHLUSS_DE.mitreden.before }}<NuxtLink :to="`${BUND_DRAFTS_PATH}${OPEN_BEGUTACHTUNG_QUERY}`" class="link-inline">{{ VISION_SCHLUSS_DE.mitreden.bund }}</NuxtLink>{{ VISION_SCHLUSS_DE.mitreden.und }}<NuxtLink :to="`${LAENDER_DRAFTS_PATH}${OPEN_BEGUTACHTUNG_QUERY}`" class="link-inline">{{ VISION_SCHLUSS_DE.mitreden.laender }}</NuxtLink>{{ VISION_SCHLUSS_DE.mitreden.after }}
-      </p>
-      <p class="mt-2 leading-relaxed text-ink-secondary">
         {{ VISION_SCHLUSS_DE.fragen.before }}<NuxtLink :to="VISION_SCHLUSS_DE.fragen.link.href" class="link-inline">{{ VISION_SCHLUSS_DE.fragen.link.label }}</NuxtLink>{{ VISION_SCHLUSS_DE.fragen.after }}
       </p>
       <Disclosure tone="secondary" class="mt-4">
         <template #summary>{{ VISION_SCHLUSS_DE.quellen }}</template>
-        <div class="max-w-prose text-sm leading-relaxed text-ink-secondary">
+        <div class="text-sm leading-relaxed text-ink-secondary">
           <p v-for="(absatz, i) in VISION_QUELLEN" :key="i" class="mt-2">
             <template v-for="(teil, ti) in absatz" :key="ti"><template v-if="typeof teil === 'string'">{{ teil }}</template><NuxtLink v-else-if="teil.href.startsWith('/')" :to="teil.href" class="link-inline">{{ teil.label }}</NuxtLink><ExternalLink v-else :href="teil.href" class="link-inline">{{ teil.label }}</ExternalLink></template>
           </p>

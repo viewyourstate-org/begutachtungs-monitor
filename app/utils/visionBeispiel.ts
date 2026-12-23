@@ -22,7 +22,7 @@ import type { VisionFrage } from './visionBestand'
 
 /** The example's stations: the table's columns, with what each says of this law. */
 export const VISION_BEISPIEL_STATIONEN = [
-  { key: 'eu', name: 'EU-Richtlinie', kurz: 'EU', dazu: '2023/2413' },
+  { key: 'eu', name: 'EU-Richtlinie', kurz: 'EU', dazu: '2023/2413', manchmal: true },
   { key: 'entwurf', name: 'Entwurf', dazu: 'ab 25.03.2025' },
   { key: 'begutachtung', name: 'Begut\u00ADachtung', dazu: '6 veröffentlichte Stellungnahmen' },
   { key: 'vorlage', name: 'Regierungs\u00ADvorlage', kurz: 'Vorlage', dazu: 'Nr. 444' },
@@ -119,7 +119,7 @@ export const VISION_BEISPIEL_DE = {
     'Das Gesetz heißt „1. Salzburger Erneuerbaren Ausbaugesetz“. Es setzt EU-Richtlinien zu erneuerbarer Energie und Energieeffizienz um, darunter die Richtlinie (EU) 2023/2413.',
   ],
   tabelle: 'In welcher Form?',
-  erklaerung: 'Aufbereitet heißt: Die Angaben sind immer gleich aufgebaut, und Programme rufen sie über eine Schnittstelle direkt ab. Aus einem PDF oder einer Website muss man sie erst herauslesen. Jede Frage lässt sich öffnen und zeigt heute, das Ziel und wer es ändern kann.',
+  erklaerung: 'Aufbereitet heißt: Die Angaben sind immer gleich aufgebaut, und Programme rufen sie über eine Schnittstelle direkt ab. Aus einem PDF oder einer Website muss man sie erst herauslesen. Jedes Zeichen lässt sich öffnen und zeigt heute, das Ziel und wer es ändern kann.',
   fakten: 'Begutachtung ab 25.03.2025, das Ende zeigt das Land nicht mehr. Sechs veröffentlichte Stellungnahmen. Regierungsvorlage Nr. 444, vom Landtag am 04.06.2025 einstimmig beschlossen, LGBl. Nr. 53/2025 vom 16.06.2025.',
   notiz: {
     heute: 'Voll ist heute nur, was bei der EU und im RIS liegt, dem Rechtsinformationssystem des Bundes. Dazwischen steht fast alles in PDFs oder auf den Websites von Land und Landtag.',
@@ -130,10 +130,10 @@ export const VISION_BEISPIEL_DE = {
     heading: 'Was wurde aus den Stellungnahmen?',
     text: 'Die Antwort steht in der Regierungsvorlage, auf den Seiten 10 und 11. Das Land geht dort auf vier der sechs ein und begründet, warum es bei seinem Text bleibt. Aus jeder ein Beispiel:',
     zeilen: [
-      { wer: 'Städtebund Salzburg', was: '„künstliche Wasserflächen“ definieren', dann: 'nicht möglich: Der Begriff ist EU-Recht, ihn legt der Gerichtshof der EU aus.' },
-      { wer: 'Landesumweltanwaltschaft', was: 'Auch die Öffentlichkeit soll eine Mediation beantragen können.', dann: 'nicht übernommen: Die Richtlinie lässt offen, wer sie beantragt.' },
-      { wer: 'IG Windkraft', was: 'Gebiete ausweisen, in denen schneller genehmigt wird', dann: 'angekündigt, für ein zweites Gesetz' },
-      { wer: 'Photovoltaic Austria', was: 'weitergehende Maßnahmen für Photovoltaik', dann: 'nicht übernommen: Solaranlagen sind schon in weiten Teilen genehmigungsfrei.' },
+      { wer: 'Städtebund Salzburg', was: '„künstliche Wasserflächen“ definieren', dann: ['nicht möglich', ': Der Begriff ist EU-Recht, ihn legt der Gerichtshof der EU aus.'] },
+      { wer: 'Landesumweltanwaltschaft', was: 'Auch die Öffentlichkeit soll eine Mediation beantragen können.', dann: ['nicht übernommen', ': Die Richtlinie lässt offen, wer sie beantragt.'] },
+      { wer: 'IG Windkraft', was: 'Gebiete ausweisen, in denen schneller genehmigt wird', dann: ['angekündigt', ', für ein zweites Gesetz'] },
+      { wer: 'Photovoltaic Austria', was: 'weitergehende Maßnahmen für Photovoltaik', dann: ['nicht übernommen', ': Solaranlagen sind schon in weiten Teilen genehmigungsfrei.'] },
     ],
     danach: {
       before: 'Dass es noch weiter geht, zeigt eine andere Salzburger Vorlage, ',

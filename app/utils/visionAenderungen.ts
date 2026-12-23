@@ -21,6 +21,8 @@
  *
  * German copy lives here, beside the keys. Pure module.
  */
+import type { LocationQuery, RouteLocationRaw } from 'vue-router'
+import { VISION_CHANGE_PARAM } from '#shared/utils/visionAddress'
 import { VISION_BEISPIEL_LUECKEN, VISION_BEISPIEL_STATIONEN, type VisionBeispielStation, type VisionFeld } from './visionBeispiel'
 
 /**
@@ -308,8 +310,12 @@ export const VISION_ORTE: readonly { ort: string; was: string; teile: readonly s
 
 export const VISION_AENDERUNGEN: readonly VisionAenderung[] = VISION_INSTITUTIONEN.flatMap((i) => i.aenderungen)
 
-/** The anchor of a change: `/vision#aenderung-7`. */
+/** The anchor of a change's line; `visionAenderungTo` opens it too. */
 export const visionAenderungId = (nr: number): string => `aenderung-${nr}`
+
+/** The address that opens a change and brings it into view, whatever else stands open: `?aenderung=7#aenderung-7`. */
+export const visionAenderungTo = (query: LocationQuery, nr: number): RouteLocationRaw =>
+  ({ query: { ...query, [VISION_CHANGE_PARAM]: String(nr) }, hash: `#${visionAenderungId(nr)}` })
 
 /** Who could close a gap of the example: the changes that name the field, by institution. */
 export function visionWer(feld: VisionFeld): { institution: string; aenderungen: VisionAenderung[] }[] {
@@ -369,14 +375,14 @@ export const VISION_AENDERN_DE = {
   heading: 'Wer was ändern kann',
   lead: `${gross(visionZahlDe())} Änderungen für Salzburg, geordnet nach der Institution, die darüber entscheidet. ${gross(visionZahlDe('anweisung', 'Landesregierung'))} davon kann die Salzburger Landesregierung im eigenen Haus anweisen, weitere ${visionZahlDe('entscheidung', 'Landtag')} kann der Landtag für sein Register entscheiden. Soweit wir sehen, ist dafür kein neues Gesetz nötig.`,
   ueberblick: 'Die meisten Änderungen kann eine Institution selbst beschließen',
-  ueberblickText: 'Jeder Balken liegt dort am Weg des Gesetzes, wo die Änderung wirkt, und führt zu ihr.',
+  ueberblickText: 'Jeder Balken liegt dort am Weg des Gesetzes, wo die Änderung wirkt. Jede Zeile lässt sich öffnen und zeigt heute, das Ziel und was es dafür braucht.',
   legende: {
     selbst: 'beschließt die Institution selbst: mit einer Anweisung im eigenen Haus, im Landtag mit einer Entscheidung',
     zwei: 'Abmachung zwischen zwei Institutionen',
     alle: 'Einigung aller zehn',
   } satisfies Record<VisionWerMit, string>,
-  felder: { braucht: 'braucht eine', heute: 'Heute', kuenftig: 'Künftig', vorbild: 'Vorbild', bekommt: 'Bekommt', gibt: 'Gibt weiter', ort: 'Ort', format: 'Format', ablauf: 'Ablauf', grundlage: 'Grundlage' },
-  mehr: 'Ort, Format, Ablauf und Grundlage',
+  felder: { braucht: 'Braucht eine', heute: 'Heute', ziel: 'Ziel', vorbild: 'Vorbild', bekommt: 'Bekommt', gibt: 'Gibt weiter', ort: 'Ort', format: 'Format', ablauf: 'Ablauf', grundlage: 'Grundlage' },
+  austausch: 'Was sie bekommen und weitergeben',
   orte: 'Was künftig wo steht, und in welchem Format',
   orteText: 'Jedes Dokument hat eine feste Adresse (ELI), und alles ist über eine Schnittstelle abrufbar. Die Websites von Land und Landtag bleiben, zum Lesen.',
 } as const

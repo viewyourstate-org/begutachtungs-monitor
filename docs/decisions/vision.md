@@ -81,6 +81,29 @@ table. What an entry holds, and the other areas: `docs/decisions.md`.
   state and no address, because it changes the picture and not what the page
   holds. An opened row says both at once, so nothing is missing without
   JavaScript.
+- **The two ways into the parliament stand side by side and meet there**
+  (maintainer, 23.12.2026; `VisionWege`). Their rows are shared, so the
+  Antrag stands level with the Regierungsvorlage, and the way over members
+  of parliament is dashed where the other passes the draft and the
+  Begutachtung. It says „meist ohne": of the 67 federal laws from an Antrag
+  most had provably no Begutachtung, some had one (`tests/vision.test.ts`
+  holds the words against the record). The marks are `/wege`'s.
+- **`/wege` and `/vision` stay two pages** (looked at 23.12.2026, because
+  both draw how a law comes about). `/wege` is the lookup of every route,
+  with the doors to what is open on it; `/vision` is an argument that is
+  sent on its own and needs the two main ways to be followed. It keeps that
+  small picture and links to the other. One page would put a goal into the
+  header's „Wege", where everything else is a statement of fact.
+- **A change is a bar over the stations it takes effect on, and its line
+  opens it** (maintainer, 23.12.2026; `VisionStrecken`). A bar fills whole
+  columns, so one station and two stand in proportion; drawn from station
+  to station, a change at one of them was a dot. The thirteen cards below
+  the figure went: each named its change a second time, on a phone 5,950 px
+  of it. `?aenderung=7` opens one, and „Nr. 13" in a text links there.
+- **Text stands on the page's ground, a sheet holds rows or one figure.**
+  Who gains and the hurdles were six sheets of running text one after the
+  other, and the figures between them did not stand out. A figure of its own
+  has the site's form for one (`StatTiles`): serif, on a line above its words.
 - **Where a station answers every question in the same words they stand
   once**, under „Alle Fragen" (`VisionStelleDetail`): Tirol's closed register
   said one sentence up to six times per station.
