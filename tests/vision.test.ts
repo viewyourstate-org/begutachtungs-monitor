@@ -470,11 +470,19 @@ describe('what brings the most', () => {
     const alle = VISION_STELLEN.map((s) => visionGezaehlt(...visionListe(s.key).flatMap((g) => g.zeilen)))
     expect(leer).toBe(alle.reduce((n, z) => n + z.von - z.da, 0))
     expect(zeilen.reduce((n, b) => n + b.zahl, 0)).toBe(davon)
-    // „Drei von vier": held for as long as rounding to a quarter says so.
-    expect(Math.round((davon / leer) * 4)).toBe(3)
-    expect(VISION_BROCKEN_DE.lead[1]).toContain('Drei von vier Lücken hängen an sechs Dingen. Zwei gehen nur gemeinsam, die anderen vier')
+    // „Die meisten", also without the closed ones, behind which something may be missing too.
+    const zahl = (key: string) => zeilen.find((b) => b.key === key)!.zahl
+    expect((davon - zahl('programme')) / leer).toBeGreaterThan(0.6)
+    const lead = VISION_BROCKEN_DE.lead.join(' ')
+    expect(lead).toContain('Die meisten Lücken lassen sich mit sechs Änderungen schließen.')
+    expect(lead).toContain('Zwei der sechs Änderungen brauchen eine Einigung zwischen Bund und Ländern. Die anderen vier')
+    // The example: at a Stellungnahme it takes a question when one hands it in, everywhere else a sentence.
+    expect(lead).toContain(`Das sind ${zahl('lizenz')} Lücken, und für die meisten davon genügt ein Satz.`)
+    const ohneLizenz = VISION_STELLEN.flatMap((s) => visionListe(s.key)).flatMap((g) => g.zeilen).filter((z) => z.angaben.some((a) => a.key === 'lizenz' && a.stand === 'fehlt'))
+    expect(ohneLizenz).toHaveLength(zahl('lizenz'))
+    expect(ohneLizenz.filter((z) => z.key !== 'stellungnahmen').length / ohneLizenz.length).toBeGreaterThan(0.6)
     // It opens the page: no word of the list, which explains its boxes only below.
-    expect(VISION_BROCKEN_DE.lead.join(' ')).not.toMatch(/Kästchen|Häkchen/)
+    expect(lead).not.toMatch(/Kästchen|Häkchen/)
     expect(gruppen.map((g) => g.brocken.length)).toEqual([2, 4])
   })
 

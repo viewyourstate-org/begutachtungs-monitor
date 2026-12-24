@@ -107,18 +107,19 @@ export const VISION_BROCKEN_DE = {
   heading: 'Was am meisten bringt',
   /**
    * It opens the page, before anybody has seen a box: so what was looked at
-   * and what a „Lücke" is come first, and no „Kästchen" and no „Häkchen"
-   * (maintainer, 24.12.2026). The three kinds are the boxes' three signs
-   * without a tick. „Um wie viele Lücken es geht", not how many close: behind
-   * a closed register something may be missing too.
+   * and what counts as a „Lücke" come first, and no „Kästchen" and no
+   * „Häkchen" (maintainer, 24.12.2026). The three kinds are the boxes' three
+   * signs without a tick.
    *
-   * The share in words, held against the count by `tests/vision.test.ts`: the
-   * total beside „130 Angaben" of the first part read as a second,
-   * contradicting figure.
+   * ONE EXAMPLE EXPLAINS THE FIGURE, no sentence about figures: „Drei von
+   * vier Lücken hängen an sechs Dingen. … Die Zahl sagt, um wie viele Lücken
+   * es geht." was hard to grasp (maintainer, the same day). Its 46 and „die
+   * meisten" are held against the count by `tests/vision.test.ts`.
    */
   lead: [
-    'Wir haben beim Bund und in allen neun Ländern nachgesehen, was zu einem Gesetz veröffentlicht ist, vom Entwurf über die Frist und die Stellungnahmen bis zur Abstimmung und zum fertigen Gesetz. Vieles gibt es schon. Eine Lücke ist, was fehlt, was für Programme gesperrt ist oder was jede Stelle noch anders aufbaut.',
-    'Drei von vier Lücken hängen an sechs Dingen. Zwei gehen nur gemeinsam, die anderen vier kann jede Stelle für sich angehen, ohne zu warten. Die Zahl sagt, um wie viele Lücken es geht. Welche es bei wem sind, zeigt danach die Liste.',
+    'Wir haben beim Bund und in allen neun Ländern nachgesehen, was man zu einem Gesetz findet: den Entwurf, die Frist, die Stellungnahmen, das Ergebnis der Abstimmung, das fertige Gesetz. Vieles gibt es schon. Manches fehlt, manches ist für Programme gesperrt, und manches veröffentlicht jede Stelle anders. Das alles zählen wir als Lücke.',
+    'Die meisten Lücken lassen sich mit sechs Änderungen schließen. Ein Beispiel: Bei vielen Dokumenten steht nicht dabei, ob man sie weiterverwenden darf. Das sind 46 Lücken, und für die meisten davon genügt ein Satz.',
+    'Zwei der sechs Änderungen brauchen eine Einigung zwischen Bund und Ländern. Die anderen vier kann jede Regierung und jedes Parlament selbst angehen, ohne zu warten.',
   ],
   /** Under a row's figure. */
   luecken: 'Lücken',

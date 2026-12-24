@@ -330,7 +330,10 @@ table. What an entry holds, and the other areas: `docs/decisions.md`.
   It opens the third part, so its lead says first what was looked at and
   what a „Lücke" is, and the boxes come with the list below (maintainer, the
   same day): it began with „drei von vier Kästchen ohne Häkchen", before
-  anybody had seen one.
+  anybody had seen one. The figure is explained by one example, the missing
+  licence, and by no sentence about figures: „Drei von vier Lücken hängen an
+  sechs Dingen … Die Zahl sagt, um wie viele Lücken es geht" was still hard
+  to grasp (maintainer, the same day).
   Six things carry three of four boxes without a tick, in two groups, since
   that is what one has to know first: two take an agreement, four each can
   do on its own. Within a group by how many boxes a thing would fill, counted
