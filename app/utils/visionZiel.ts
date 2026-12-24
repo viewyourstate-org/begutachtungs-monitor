@@ -36,7 +36,7 @@ export const VISION_NUTZEN_DE = {
   },
   // One shared structure is no central office, and the RIS is the proof: run
   // by the Bund, filled by each Land with what it decided itself.
-  selbst: 'Dafür gibt niemand Verantwortung ab: Jede Stelle entscheidet und veröffentlicht weiter selbst, gemeinsam ist nur die Datenstruktur. Bei den fertigen Gesetzen ist es schon so. Sie stehen alle im RIS, und doch bestimmt jedes Land selbst, was in seinem Gesetzblatt steht.',
+  selbst: 'Dafür gibt niemand Verantwortung ab: Jede Stelle entscheidet und veröffentlicht weiter selbst, nur in einer gemeinsamen Datenstruktur. Bei den fertigen Gesetzen ist es schon so. Sie stehen alle im RIS, und doch bestimmt jedes Land selbst, was in seinem Gesetzblatt steht.',
   gruppen: [
     {
       heading: VISION_WER_DE.lebt,
@@ -65,7 +65,7 @@ export const VISION_NUTZEN_DE = {
 
 export const VISION_RIS_DE = {
   heading: 'Eine gemeinsame Datenstruktur',
-  text: 'Gemeinsam ist eine Datenstruktur, wenn alle zehn dieselben Angaben in derselben Ordnung veröffentlichen. Bei den fertigen Gesetzen ist das fast erreicht: Sie stehen alle im RIS, dem Rechtsinformationssystem des Bundes, im selben Format, mit fester Adresse und offener Lizenz. Verschieden ist dort nur noch, wie ein Gesetz auf seine Vorlage und auf die EU‑Richtlinie verweist. Auf dem Weg dorthin veröffentlicht jede Stelle auf ihre Weise. Nur der Bund stellt auch seine Entwürfe und Regierungsvorlagen ins RIS. Das Parlament hat eine Datenstruktur, aber eine eigene.',
+  text: 'Eine gemeinsame Datenstruktur bedeutet, dass Bund und Länder dieselben Angaben in derselben Ordnung veröffentlichen. Bei den fertigen Gesetzen ist das fast erreicht: Sie stehen alle im RIS, dem Rechtsinformationssystem des Bundes, im selben Format, mit fester Adresse und offener Lizenz. Verschieden ist dort nur noch, wie ein Gesetz auf seine Vorlage und auf die EU‑Richtlinie verweist. Auf dem Weg dorthin veröffentlicht jede Stelle auf ihre Weise. Nur der Bund stellt auch seine Entwürfe und Regierungsvorlagen ins RIS. Das Parlament hat eine Datenstruktur, aber eine eigene.',
   bild: {
     caption: 'Wer welche Station in der gemeinsamen Datenstruktur veröffentlicht',
     bund: 'Bund',
@@ -100,7 +100,7 @@ export const VISION_EINWAENDE_DE = {
     },
     {
       frage: 'Geben Länder und Landtage damit Kontrolle ab?',
-      kurz: 'Nein. Jede Institution entscheidet weiter selbst, was sie beschließt und ob sie mitmacht. Gemeinsam sind nur die Datenstruktur und der Ort für die Texte, das RIS.',
+      kurz: 'Nein. Jede Institution entscheidet weiter selbst, was sie beschließt und ob sie mitmacht. Geteilt werden nur die Datenstruktur und der Ort für die Texte, das RIS.',
       mehr: [
         // Coordination takes nobody's responsibility, it is what keeps it.
         'Verantwortung behält, wer sich mit den anderen abstimmen kann, und dafür muss man sehen, was sie vorbereiten. Heute steht erst im Gesetzblatt an einem Ort, was ein anderes Land beschlossen hat. Dann ist es zum Abstimmen zu spät.',

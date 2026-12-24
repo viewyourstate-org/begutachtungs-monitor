@@ -215,6 +215,9 @@ table. What an entry holds, and the other areas: `docs/decisions.md`.
   and a bare „als Daten" is no clearer. The EU's structure and the RIS's are
   two, so the checklist names each document's by its name, and what a
   publisher has of its own is called that („eigene Datenstruktur").
+  „Gemeinsam" stays with its noun: „Gemeinsam ist eine Datenstruktur, wenn
+  …" made no sense as a statement (maintainer, the same day), and the two
+  sentences that began or ended the same way went with it.
 - **The ten that make laws share one sheet, with one arrow in**
   (maintainer, 23.12.2026; `VisionEbenen`). With a sheet each for the Bund
   and the Länder, the sentence on how one level's law reaches the next stood
