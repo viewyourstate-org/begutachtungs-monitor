@@ -80,7 +80,7 @@ export const VISION_TEILE_DE = {
   luecken: {
     description: 'Wo Bund und Länder schon eine gemeinsame Datenstruktur haben, sieben Fragen, die jede Station eines Gesetzes beantworten sollte, und welche Antworten heute fehlen.',
     /** Why it matters who makes laws too, not only who follows one: until 24.12.2026 the part spoke to the second alone. */
-    lead: 'Abstimmen können sich Bund und Länder nur, wenn sie sehen, woran die anderen arbeiten. Mitreden kann nur, wer davon weiß. Was schon beschlossen ist, findet man bei allen zehn am selben Ort und in derselben Ordnung. Was gerade entsteht, kaum. Dieser Teil zeigt, was dafür noch fehlt.',
+    lead: 'Abstimmen können sich Bund und Länder nur, wenn sie sehen, woran die anderen arbeiten. Mitreden kann nur, wer davon weiß. Was schon beschlossen ist, findet man vom Bund und von allen neun Ländern am selben Ort und in derselben Ordnung. Was gerade entsteht, nicht. Dieser Teil zeigt, was dafür noch fehlt.',
   },
   aendern: {
     description: 'Was Ministerien und Parlament, Landesregierungen und Landtage und das Bundeskanzleramt tun können, damit man den Weg jedes Gesetzes verfolgen kann: der Stand bei Bund und Ländern, ein Vorschlag für die gemeinsame Datenstruktur und Antworten auf Einwände.',
@@ -268,7 +268,7 @@ export const VISION_FRAGEN_DE = {
    * standard is for what is the proposal's, on the third part.
    */
   standards: {
-    before: 'Für fünf der sieben Fragen gibt es schon offene Standards. Für das Mitreden haben wir auch anderswo in Europa keinen fertigen gefunden. Und damit alles auffindbar bleibt, braucht es keinen Standard, sondern eine Zusage jeder Stelle. Welcher Standard wofür da ist, steht bei ',
+    before: 'Für fünf der sieben Fragen gibt es schon offene Standards. Für das Mitreden fehlt noch ein fertiger, und damit alles auffindbar bleibt, braucht es eine Zusage jeder Stelle. Welcher Standard wofür da ist, steht bei ',
     link: { label: 'unserem Vorschlag im dritten Teil', href: VISION_PROPOSAL_HREF },
     after: '.',
   } satisfies VisionLinkText,

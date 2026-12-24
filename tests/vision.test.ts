@@ -494,10 +494,6 @@ describe('the questions per station', () => {
     }
     expect(VISION_STATIONSFRAGEN.filter((g) => g.ueberall).map((g) => g.key)).toEqual(Object.keys(UEBERALL))
     for (const [station, fragen] of Object.entries(UEBERALL)) {
-      // Published and closed to programs: the sentence names who, or it contradicts that publisher's struck-through box.
-      const zu = VISION_STELLEN.filter(({ key }) => fragen.some(([bei, frage]) => visionAntworten(key, bei).find((a) => a.frage === frage)!.stand === 'gesperrt'))
-      const satz = VISION_STATIONSFRAGEN.find((g) => g.key === station)!.ueberall!
-      expect(VISION_STELLEN.filter(({ name }) => satz.includes(`In ${name} dürfen Programme`)), station).toEqual(zu)
       for (const [bei, frage] of fragen) {
         for (const { key, name } of VISION_STELLEN) {
           const { stand, worte } = visionAntworten(key, bei).find((a) => a.frage === frage)!
@@ -506,6 +502,12 @@ describe('the questions per station', () => {
         }
       }
     }
+  })
+
+  it('are led by a sentence that names every register closed to programs, and no other', () => {
+    const zu = VISION_STELLEN.filter(({ key }) => fragen.some((f) => f.antworten.some((a) => a.key === key && a.stand === 'gesperrt')))
+    // „Tiroler Landtag", „Kärntner Landtag": the name without its ending.
+    expect(VISION_STELLEN.filter(({ name }) => VISION_STATIONEN_DE.lead[1]!.includes(`${name.replace(/en$/, '')}`))).toEqual(zu)
   })
 
   it('join who says it in the same words, and lose nobody', () => {
@@ -521,7 +523,7 @@ describe('the questions per station', () => {
       ['Entwurf', 'nur der Bund'],
       ['Stellungnahmen', 'noch niemand'],
       ['Regierungsvorlage', 'nur der Bund'],
-      ['Parlament', 'noch niemand'],
+      ['Landtag und Parlament', 'noch niemand'],
       ['Gesetzblatt', 'alle zehn'],
     ])
   })

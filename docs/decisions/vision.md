@@ -242,6 +242,18 @@ table. What an entry holds, and the other areas: `docs/decisions.md`.
 - **Only what at least one of the ten leaves open is a line.** What all ten
   publish stands under the station in one sentence (`ueberall`), so that the
   list is short and still fair about what is there.
+- **A short name stands over each mark** (24.12.2026; `VisionZehnKopf`,
+  `LAND_SHORT`). „Bund" and „neun Länder" were enough while a figure only said
+  how many. Read by two in different roles, a layperson and a
+  Landtagsdirektion, both looked for their own Land and would have had to open
+  fourteen lines. Under 375 px the names do not fit, and the two words stay.
+- **A question asks whether the answer is given, not the thing itself, where
+  the two can be mistaken** (24.12.2026). „Kann man noch mitreden? 1 von 10"
+  was read as if nine shut people out; it is „Steht dabei, ob man noch
+  mitreden kann?", and the line above says that a No would do.
+- **What „für Programme gesperrt" means is said once, over the list**
+  (24.12.2026), with the two registers it is about: people can read them,
+  programs cannot. A reader took the mark for secrecy.
 - **It opens with the stations in one data structure, ten marks each**
   (`VisionRis`): draft 1, Stellungnahmen 0, Vorlage 1, parliament 0,
   Gesetzblatt 10. The page is about the ten being able to coordinate

@@ -45,6 +45,11 @@ export const LAND_NAME: Record<LandCode, string> = {
   w: 'Wien',
 }
 
+/** The usual short forms, for a head too narrow for the names (`VisionZehnKopf`). */
+export const LAND_SHORT: Record<LandCode, string> = {
+  bgld: 'Bgld', ktn: 'Ktn', noe: 'NÖ', ooe: 'OÖ', sbg: 'Sbg', stmk: 'Stmk', t: 'Tirol', vbg: 'Vbg', w: 'Wien',
+}
+
 /** The host a Land's documents come from, as the document list names it. */
 export const LAND_HOST: Record<LandCode, string> = {
   bgld: 'bgld.gv.at',

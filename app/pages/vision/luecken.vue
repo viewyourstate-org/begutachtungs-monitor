@@ -30,7 +30,7 @@ usePageSeo({ title: PAGE_NAME_DE[VISION_GAPS_PATH], description: DE.description 
     </ProseSection>
 
     <ProseSection id="uebersicht" :heading="VISION_STATIONEN_DE.heading">
-      <p>{{ VISION_STATIONEN_DE.lead }}</p>
+      <p v-for="absatz in VISION_STATIONEN_DE.lead" :key="absatz">{{ absatz }}</p>
       <VisionStationen />
     </ProseSection>
   </VisionRahmen>

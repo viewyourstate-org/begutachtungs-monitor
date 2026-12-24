@@ -33,7 +33,7 @@ export interface VisionStationsgruppe {
   /** Who is responsible, or what counts here. */
   wer: string
   fragen: readonly VisionStationsfrage[]
-  /** What all ten publish, read on after `VISION_STATIONEN_DE.ueberall`, and where programs may not read it. */
+  /** What all ten publish, read on after `VISION_STATIONEN_DE.ueberall`. */
   ueberall?: string
 }
 
@@ -47,36 +47,36 @@ export const VISION_STATIONSFRAGEN: readonly VisionStationsgruppe[] = [
       { key: 'bleibt', frage: 'Bleiben Entwurf und Frist auffindbar?', box: ['entwurf', 'bleibt'] },
       { key: 'stellungnahmen', frage: 'Führt der Entwurf zu den Stellungnahmen?', box: ['stellungnahmen', 'beim-entwurf'] },
     ],
-    ueberall: 'der Text, das Ende der Frist, wohin man schreibt und welches EU‑Recht umgesetzt wird. In Tirol dürfen Programme nicht alles davon lesen.',
+    ueberall: 'der Text, das Ende der Frist, wohin man schreibt und welches EU‑Recht umgesetzt wird.',
   },
   {
     key: 'vorlage',
     name: 'Regierungsvorlage',
-    wer: 'Zuständig ist die Landesregierung, beim Bund das Ministerium.',
+    wer: 'Der Entwurf, wie ihn die Regierung nach der Begutachtung an Landtag oder Parlament schickt. Zuständig ist die Landesregierung, beim Bund die Bundesregierung.',
     fragen: [
       { key: 'entwurf', frage: 'Aus welchem Entwurf ist sie entstanden?', box: ['vorlage', 'entwurf'] },
-      { key: 'ergebnis', frage: 'Was hat sich nach der Begutachtung geändert?', box: ['vorlage', 'ergebnis'] },
+      { key: 'ergebnis', frage: 'Was kam bei der Begutachtung heraus?', box: ['vorlage', 'ergebnis'] },
       { key: 'antwort', frage: 'Was wurde aus jeder Stellungnahme?', box: ['vorlage', 'antwort'] },
     ],
-    ueberall: 'der Text. In Tirol dürfen Programme ihn nicht lesen.',
+    ueberall: 'der Text.',
   },
   {
     key: 'parlament',
-    name: 'Parlament',
-    wer: 'Zuständig ist der Landtag, beim Bund das Parlament.',
+    name: 'Landtag und Parlament',
+    wer: 'Zuständig ist der Landtag, beim Bund das Parlament. Die Frage nach dem Mitreden wäre auch mit einem Nein beantwortet.',
     fragen: [
       { key: 'eingang', frage: 'Wann ist die Vorlage eingelangt?', box: ['verfahren', 'eingang'] },
-      { key: 'mitreden', frage: 'Kann man noch mitreden?', box: ['verfahren', 'mitreden'] },
+      { key: 'mitreden', frage: 'Steht dabei, ob man noch mitreden kann?', box: ['verfahren', 'mitreden'] },
       { key: 'bericht', frage: 'Gibt es Ausschussbericht und Protokoll?', box: ['verfahren', 'bericht'] },
       { key: 'abstimmung', frage: 'Wer hat wie gestimmt?', box: ['verfahren', 'abstimmung'] },
       { key: 'beschluss', frage: 'Welcher Text wurde beschlossen?', box: ['beschluss', 'text'] },
     ],
-    ueberall: 'mit welcher Vorlage oder welchem Gesetz der Beschluss zusammenhängt. In Tirol dürfen Programme das nicht lesen.',
+    ueberall: 'mit welcher Vorlage oder welchem Gesetz der Beschluss zusammenhängt.',
   },
   {
     key: 'gesetzblatt',
     name: 'Gesetzblatt',
-    wer: 'Es steht bei allen zehn im RIS. Darum zählt hier, ob die Antwort in einem eigenen Feld steht, wo eine Abfrage sie findet.',
+    wer: 'Zuständig ist die Landesregierung, beim Bund die Bundesregierung. Das Gesetzblatt steht bei allen zehn im RIS. Darum zählt hier, ob die Antwort dort eigens angegeben ist und nicht nur im Text steht.',
     fragen: [
       { key: 'vorlage', frage: 'Führt das Gesetz zu seiner Vorlage?', box: ['gesetzblatt', 'vorlage'] },
       { key: 'eu', frage: 'Welche EU‑Richtlinie setzt es um?', box: ['gesetzblatt', 'eu'] },
@@ -85,7 +85,7 @@ export const VISION_STATIONSFRAGEN: readonly VisionStationsgruppe[] = [
   {
     key: 'lizenz',
     name: 'Alle Stationen vor dem Gesetzblatt',
-    wer: 'Zuständig ist, wer das Dokument veröffentlicht.',
+    wer: 'Zuständig sind Regierung und Parlament, jeweils für die eigenen Dokumente.',
     fragen: [{ key: 'lizenz', frage: 'Darf man alles davon weiterverwenden?' }],
   },
 ]
@@ -127,7 +127,7 @@ const STRUKTUR: readonly { name: string; dokumente: readonly VisionDokument[] }[
   { name: 'Entwurf', dokumente: ['entwurf'] },
   { name: 'Stellungnahmen', dokumente: ['stellungnahmen'] },
   { name: 'Regierungsvorlage', dokumente: ['vorlage'] },
-  { name: 'Parlament', dokumente: ['antrag', 'verfahren', 'beschluss'] },
+  { name: 'Landtag und Parlament', dokumente: ['antrag', 'verfahren', 'beschluss'] },
   { name: 'Gesetzblatt', dokumente: ['gesetzblatt'] },
 ]
 /** Per station the ten marks, and whose they are in words. */
@@ -139,7 +139,10 @@ export const visionStrukturzeilen = (): { name: string; wer: string; marks: Visi
 
 export const VISION_STATIONEN_DE = {
   heading: 'Welche Antworten heute fehlen',
-  lead: 'Bei allen zehn haben wir nachgesehen, ob es die Antwort überhaupt gibt, egal ob auf einer Website, in einem PDF oder anders. Ein Klick auf eine Frage zeigt, wer sie beantwortet, und jeder Name führt zu dem, was diese Stelle dafür noch braucht.',
+  lead: [
+    'Wir haben die sieben Fragen an jeder Station konkret gestellt und beim Bund und bei allen neun Ländern nachgesehen. Hier zählt, ob es die Antwort überhaupt gibt, egal ob auf einer Website, in einem PDF oder anders. Ein Klick auf eine Frage zeigt, wer sie beantwortet, und jeder Name führt zu dem, was diese Stelle dafür noch braucht.',
+    'Für Programme gesperrt sind das Register des Tiroler Landtags und die Protokolle des Kärntner Landtags: Menschen können sie lesen, Programme nicht. Darum konnten wir dort nicht jede Antwort nachsehen.',
+  ],
   legende: { ja: 'beantwortet', fehlt: 'fehlt ganz oder teils', gesperrt: 'für Programme gesperrt' } satisfies Record<VisionAntwort, string>,
   kopf: { frage: 'Frage', zahl: 'Beantwortet' },
   ueberall: 'Überall schon veröffentlicht:',

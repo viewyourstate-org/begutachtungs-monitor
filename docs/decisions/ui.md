@@ -1131,8 +1131,8 @@ the reasoning in full stands in that component's header comment.
   table of publishers by stations did that until then (`/datenlage`'s three
   sheets, then the vision's overview), and most of its marks were a grey that
   meant one gap or three (`vision.md`, „The second part"). The count beside
-  the marks says it in figures, the head over them whose they are („Bund",
-  „neun Länder"). A question is a `details`: it opens without JavaScript, two
+  the marks says it in figures, the head over them whose they are, a short name
+  over each (`VisionZehnKopf`). A question is a `details`: it opens without JavaScript, two
   can stand open to be compared, and every answer is in the page either way.
   From 44rem question, marks and count stand side by side under a sticky
   head; below it the marks take a line of their own.
