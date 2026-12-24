@@ -38,11 +38,11 @@ const { accounts } = BEDINGUNGEN
 const [IM_GANZEN, EINZELNE, NUR_ERWAEHNT, NICHTS_DAZU] = accounts.classes as [number, number, number, number]
 
 export const VISION_DE = {
-  /** The sentence to remember, first in the lead and set bold there (`VisionRahmen`). */
+  /** The sentence to remember, on a line of its own before the lead, whose first paragraph gives the reason for it. */
   spruch: 'Handlungsfähig bleibt, wer sich koordinieren kann.',
   description: 'Wie ein Gesetz in Österreich entsteht, warum man seinen Weg so schwer verfolgen kann und was Bund und Länder dafür veröffentlichen müssten: die Vision des Begutachtungs-Monitors, mit einem Gesetz aus Salzburg als Beispiel.',
   lead: [
-    'Vom ersten Entwurf bis zum Gesetzblatt sollte jede und jeder nachsehen können, was mit einem Gesetz geschieht, wo man mitreden kann und was aus den Stellungnahmen wurde. Beim Bund und in jedem Land. So wüssten auch die zehn Gesetzgeber voneinander und könnten sich abstimmen. Heute gelingt das nur mit viel Mühe.',
+    'Österreich hat zehn Gesetzgeber, den Bund und die neun Länder, und oft arbeiten mehrere an derselben Aufgabe. Abstimmen können sie sich nur, wenn sie voneinander wissen. Und mitreden kann nur, wer rechtzeitig davon erfährt. Darum sollte man den Weg jedes Gesetzes verfolgen können, vom ersten Entwurf bis zum Gesetzblatt: was gerade geschieht, wo man mitreden kann und was aus den Stellungnahmen wurde. Heute gelingt das nur mit viel Mühe.',
     // The proof after the problem: it works for the finished laws, and what
     // is left is mostly one institution's own decision. „Ein großer Teil":
     // the Bund's drafts and Vorlagen are in the RIS already.

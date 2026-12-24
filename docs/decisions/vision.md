@@ -57,14 +57,17 @@ table. What an entry holds, and the other areas: `docs/decisions.md`.
   so under „Der Weg dorthin hat schon begonnen". The framing exception it needs, and its
   edge: `framing.md`, „One place states a goal".
 - **„Handlungsfähig bleibt, wer sich koordinieren kann." is the first
-  sentence, in bold** (maintainer, 24.12.2026). It is the one to remember.
-  For a day it was the page's large line; there it stood before anything
-  that explained it, and three readers in a row took nothing from it. The
-  large line is the part's name now, as on the other two, and the lead's
-  end („könnten sich abstimmen") comes back to the sentence.
-- **The opening is the goal, the trouble, and the proof that it works**
-  (maintainer, 23.12.2026): the finished laws of all ten stand in the RIS
-  because each Land decided so itself. How many changes one institution
+  sentence, on a line of its own, and the text after it gives the reason**
+  (maintainer, 24.12.2026). It is the one to remember. As the page's large
+  line it stood before anything that explained it, and three readers in a
+  row took nothing from it. In bold before a lead about looking a law up it
+  read as a label: nothing said who has to coordinate. So the lead goes on
+  from it: ten make laws, often on the same task; they can only coordinate
+  if they know of each other, and only who hears of a draft in time can
+  take part; therefore the way of every law should be one to follow.
+- **The opening is the reason, the goal, the trouble, and the proof that it
+  works** (maintainer, 23.12.2026): the finished laws of all ten stand in
+  the RIS because each Land decided so itself. How many changes one institution
   decides alone stands on the third part, where they can be read.
 - **The Bund and the nine Länder first, the example last.** What holds for
   all ten stands in `visionTexte.ts` and `visionBestand.ts`; what belongs to
