@@ -643,6 +643,10 @@ table. What an entry holds, and the other areas: `docs/decisions.md`.
   section a screen down. At the end of the third part alone nobody met it who
   read only the first. The link keeps it one click away for who is convinced
   already.
+  **On the first two parts the doors back and on stand before it, on the
+  third after it** (maintainer, the same day; `VisionNachbarn`): after the
+  first part one does not know yet what is missing, so the next thing to do is
+  to read on, and under the large blue box that door was easily missed.
 - **It has an answer for each who may ask** (24.12.2026): who works in a
   government or a parliament opens their own list, who sits in one asks or
   moves, everyone else gets sentences to send, and an AI assistant can help

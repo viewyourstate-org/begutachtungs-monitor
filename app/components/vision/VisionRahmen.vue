@@ -2,8 +2,8 @@
 /**
  * What the vision's three parts share (24.12.2026): the way back, the head
  * with the vision's name small over the part's, the three parts
- * (`VisionTeile`), and at the end what one can do oneself
- * (`VisionMitmachen`), the doors to the part before and the next one, and the
+ * (`VisionTeile`), and at the end the doors to the part before and the next
+ * one (`VisionNachbarn`), what one can do oneself (`VisionMitmachen`), and the
  * part's sources.
  *
  * „WAS KANN ICH TUN?" IS A LINK UNDER THE LEAD AND A SECTION AT THE END
@@ -14,6 +14,11 @@
  *
  * BACK AS WELL AS ON (maintainer, 24.12.2026): who reads to the end stands
  * far below the row of parts, and the third part had no way on at all.
+ *
+ * THE WAY ON COMES FIRST while there is one (maintainer, 24.12.2026): who has
+ * read the first part knows what it is about but not yet what is missing, and
+ * under the blue box the door was easily missed. After the third part what one
+ * can do is what comes next, so there it stands before the way back.
  *
  * One h1: the name stays in it, because the doors and the window's title
  * call the page by it, and the part's name alone does not say that this is
@@ -28,7 +33,6 @@ import { VISION_QUELLEN, VISION_TEILE, VISION_TEILE_DE as DE, type VisionTeil } 
 
 const props = defineProps<{ teil: VisionTeil; spruch?: string; lead: readonly string[] }>()
 const at = VISION_TEILE.findIndex((t) => t.key === props.teil)
-const zurueck = VISION_TEILE[at - 1]
 const weiter = VISION_TEILE[at + 1]
 const route = useRoute()
 /** With the query: a bare hash would drop it, and with it whose list is chosen. */
@@ -50,16 +54,13 @@ const zumWasTun = computed(() => ({ query: route.query, hash: `#${VISION_WAS_TUN
 
     <slot />
 
+    <VisionNachbarn v-if="weiter" :teil="teil" />
+
     <ProseSection :id="VISION_WAS_TUN_ID" :heading="VISION_MITMACHEN_DE.heading">
       <VisionMitmachen :schreiben="teil === 'aendern'" />
     </ProseSection>
 
-    <nav :aria-label="DE.nachbarn" class="mt-14">
-      <ul role="list" class="grid gap-3" :class="zurueck && 'sm:grid-cols-2'">
-        <li v-if="zurueck"><VisionTuer :to="zurueck.path" :label="`${DE.zurueck}: ${zurueck.name}`" :text="zurueck.text" zurueck /></li>
-        <li v-if="weiter"><VisionTuer :to="weiter.path" :label="`${DE.weiter}: ${weiter.name}`" :text="weiter.tuer" /></li>
-      </ul>
-    </nav>
+    <VisionNachbarn v-if="!weiter" :teil="teil" />
 
     <Disclosure tone="secondary" class="mt-8">
       <template #summary>{{ DE.quellen }}</template>

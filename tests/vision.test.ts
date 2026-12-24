@@ -795,10 +795,18 @@ describe('the three parts', () => {
   })
 
   it('lead on to each other and back', () => {
-    const rahmen = read('app/components/vision/VisionRahmen.vue')
-    expect(rahmen).toContain('VISION_TEILE[at - 1]')
-    expect(rahmen).toContain('VISION_TEILE[at + 1]')
+    const nachbarn = read('app/components/vision/VisionNachbarn.vue')
+    expect(nachbarn).toContain('VISION_TEILE[at - 1]')
+    expect(nachbarn).toContain('VISION_TEILE[at + 1]')
     for (const t of TEXTE.VISION_TEILE.slice(1)) expect(t.tuer, t.name).toMatch(/\.$/)
+  })
+
+  it('put the way on before what one can do, and on the last part what one can do before the way back', () => {
+    const rahmen = read('app/components/vision/VisionRahmen.vue')
+    const at = (s: string) => rahmen.indexOf(s)
+    expect(at('<VisionNachbarn v-if="weiter"')).toBeGreaterThan(at('<slot />'))
+    expect(at('<ProseSection :id="VISION_WAS_TUN_ID"')).toBeGreaterThan(at('<VisionNachbarn v-if="weiter"'))
+    expect(at('<VisionNachbarn v-if="!weiter"')).toBeGreaterThan(at('<ProseSection :id="VISION_WAS_TUN_ID"'))
   })
 
   it('each have their sources', () => {
