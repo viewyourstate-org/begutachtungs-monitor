@@ -420,7 +420,7 @@ unsere Lesart, keine Rechtsauskunft.
 
 | Aussage | Beleg |
 |---|---|
-| Für Entwürfe der Länder im RIS braucht es kein neues Gesetz (Nr. 1, 10) | § 13 Bundesgesetzblattgesetz lässt im RIS Daten zu, „die nur der Information über das Recht der Republik Österreich (Bund, Länder und Gemeinden) dienen“, gelesen. Dass damit auch Entwürfe gemeint sind, ist unser Schluss: Der Bund hält es bei seinen seit 2004 so. |
+| Für Entwürfe der Länder im RIS braucht es kein neues Gesetz (Nr. 1, 10) | § 13 Bundesgesetzblattgesetz lässt im RIS Daten zu, „die nur der Information über das Recht der Republik Österreich (Bund, Länder und Gemeinden) dienen“, gelesen. Dass damit auch Entwürfe gemeint sind, ist unser Schluss: Der Bund stellt seine seit 2004 hinein; dass er sich dabei auf § 13 stützt, sagt keine Quelle. Näher liegt das geltende Landesrecht aller neun Länder, das dort nur informiert. Für das Gesetzblatt brauchte es 2012 eine Bestimmung der Verfassung (Art. 101a B-VG, BGBl. I Nr. 51/2012, heute Art. 15 Abs. 7), weil die Kundmachung verbindlich ist. |
 | Die Weiterverwendung ist in Salzburg grundsätzlich erlaubt (Nr. 1) | §§ 11 und 15 DDSG-Gesetz, gelesen. Rechte Dritter, also Stellungnahmen, sind ausgenommen (§ 9). |
 | Der Text kann im Format des Landesgesetzblatts kommen (Nr. 1, 10) | LGBl. Nr. 53/2025 und ein Entwurf des Bundes als XML des RIS verglichen |
 | Der Bund und sieben Länder füllen das Feld für die Richtlinie aus (Nr. 3) | am RIS gemessen: Burgenland, Niederösterreich, Oberösterreich, Steiermark, Tirol, Vorarlberg, Wien; beim Bund (24.12.2026) steht `CelexNummer` bei 21 der 100 neuesten Einträge des BGBl. I. Wie oft es in den Ländern leer bleibt, obwohl das Gesetz eine Richtlinie umsetzt, ist nicht gezählt |
@@ -436,9 +436,23 @@ unsere Lesart, keine Rechtsauskunft.
 | Bund und Länder schicken einander ihre Entwürfe seit 1999 | Vereinbarung über einen Konsultationsmechanismus, BGBl. I Nr. 35/1999, Art. 1, gelesen. Dass ein Land seine Entwürfe auch den anderen acht schickt, steht dort nicht. |
 | Auf data.gv.at ist die Lizenz Pflichtangabe (Nr. 9) | § 5 Informationsfreiheitsgesetz und DCAT-AP AT 2.1, gelesen |
 | ELI-DL überlässt den Staaten die Arten von Fristen und Stellungnahmen (Nr. 13) | Vokabular ELI-DL, Version 3, gelesen: keine eigene Klasse für eine Begutachtung |
-| Wer ELI-DL weiter pflegt, ist offen | Seite von ELI-DL auf Interoperable Europe, gelesen am 23.12.2026: Fassung 3 vom 10.11.2023, die Seite als archiviert gekennzeichnet, niemand als Betreuung genannt |
+| Verantwortlich für ELI-DL ist die ELI Task Force; ob eine weitere Fassung kommt, ist offen | Seite der Lösung auf Interoperable Europe, gelesen am 24.12.2026: „Owner: ELI Taskforce“, Kontakt das Amt für Veröffentlichungen der EU, „Under development“, zuletzt geändert am 17.09.2024, als archiviert gekennzeichnet. Fassung 3 ist vom 10.11.2023. Bis zum 24.12.2026 stand hier, die Betreuung sei offen: Gelesen war nur die Unterseite der Fassung, die niemanden nennt |
 | Entwürfe des Bundes stehen im RIS ohne feste Adresse und ohne gemeinsame Nummer mit dem Parlament | Einträge der Anwendungen `Begut` und `RegV` des RIS (`docs/api-exploration.md`); der Monitor ordnet beide über Titel, Ministerium und Datum zu (`server/utils/ris/risJoin.ts`) |
 | Stufen der Antwort, Nummer des Verfahrens, kein gemeinsames Format (Nr. 2, 12, 13) | `mitreden-formate-europa.md`, Abschnitte 5.1, 5.4 und 2 |
+
+Die Antworten unter „Fragen und Einwände“, soweit sie sich nicht auf die
+Tabelle oben stützen, geprüft am 24.12.2026:
+
+| Aussage | Beleg |
+|---|---|
+| Das meiste sind Einträge oder neue Felder in Programmen, die es schon gibt | unsere Einordnung der dreizehn, von außen: kein Programm Nr. 3, 4 und 9; Felder in einem bestehenden Nr. 5, 6, 8 und 11; eine Dokumentart mehr Nr. 7; Text und Lieferung Nr. 1 und 2; das RIS erweitert Nr. 10; Adressen und Nummer Nr. 12; wirklich Neues Nr. 13. Was der Hersteller eines Registers verlangt, wissen wir nicht |
+| Das RIS wurde schon einmal für die Länder erweitert, 2014 für ihre Gesetzblätter | Handbuch der Anwendung `LgblAuth`, April 2024: Kärnten, Steiermark, Tirol und Wien seit 01.01.2014, die übrigen fünf seit 01.01.2015 |
+| Ausbau von data.gv.at für die Informationsfreiheit: geschätzt 800.000 Euro einmalig, 500.000 Euro im Jahr | Vorblatt und wirkungsorientierte Folgenabschätzung zu 2238 d.B. XXVII. GP, 2023. Das Register trägt der Bund, das Einspeisen jede Stelle selbst |
+| Erwartet wurde 2025 weit weniger | Anfragebeantwortung 1841/AB XXVIII. GP des Bundeskanzlers, 08.07.2025: beides „weit unter den in der WFA vorgesehenen Mitteln“; endgültige Kosten gab es noch keine |
+| Programmieren geht mit KI schneller | METR, 24.02.2026: 57 Entwickler, über 800 Aufgaben, 18 und 4 Prozent schneller, beides mit großer Unsicherheit; britische Regierung, 12.09.2025: 56 Minuten am Tag, selbst geschätzt. Dass ein ganzes Vorhaben dadurch im selben Maß billiger wird, zeigt keine Studie, die wir gefunden haben: Ein Teil der Zeit geht in die Prüfung. Die Seite sagt es darum nur vom Programmieren |
+| Die Website des Parlaments zeigt dieselben Angaben, die Programme abrufen können | `/gegenstand/XXVIII/ME/81` am 24.12.2026 als Seite und mit `?json=True`: dieselben Felder, die Seite trägt sie im Quelltext |
+| Stellungnahmen von Privatpersonen veröffentlicht das Parlament nur mit deren Einwilligung | § 23b Abs. 1 und 3 Geschäftsordnungsgesetz des Nationalrates, gelesen. Der Widerruf: Art. 7 Abs. 3 Datenschutz-Grundverordnung |
+| Welchen Anregungen gefolgt wurde, soll die Regierungsvorlage kurz begründen | Entschließung 200/E, Punkt 2e, gelesen; an „die Mitglieder der Bundesregierung“ gerichtet, von nicht übernommenen Anregungen sagt sie nichts |
 
 Die Beschlüsse unter „Der Weg dorthin hat schon begonnen“ und die Beispiele
 aus anderen Staaten:

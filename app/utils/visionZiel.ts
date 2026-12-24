@@ -10,7 +10,8 @@
  */
 import { BEDINGUNGEN } from '#shared/utils/bedingungen'
 import { listDe } from '#shared/utils/draftList/listDe'
-import { grossDe, VISION_ANTWORT_STUFEN, VISION_UNABHAENGIG, visionZahlDe, zahlDe, type VisionStandardName } from './visionAenderungen'
+import { formatDateDe } from '#shared/utils/format'
+import { grossDe, VISION_AENDERUNGEN, VISION_ANTWORT_STUFEN, VISION_UNABHAENGIG, VISION_WER_MIT, visionZahlDe, zahlDe, type VisionStandardName } from './visionAenderungen'
 import { VISION_WER_DE } from './visionTexte'
 
 const { accounts } = BEDINGUNGEN
@@ -90,7 +91,7 @@ export const VISION_STANDARDS_DE: { heading: string; liste: readonly { name: Vis
     },
     {
       name: 'ELI‑DL',
-      text: 'Erweitert ELI um Entwürfe und Verfahren: wer etwas tut, wann, mit welchem Ergebnis und unter welcher Nummer. Fassung 3 von 2023, verwendet vom Europäischen Parlament. Wer ihn weiter pflegt, ist offen.',
+      text: 'Erweitert ELI um Entwürfe und Verfahren: wer etwas tut, wann, mit welchem Ergebnis und unter welcher Nummer. Fassung 3 von 2023, verwendet vom Europäischen Parlament. Verantwortlich ist die ELI Task Force. Ob eine weitere Fassung kommt, ist offen.',
       link: { label: 'ELI‑DL, Fassung 3', href: 'https://interoperable-europe.ec.europa.eu/collection/eli-european-legislation-identifier/solution/eli-ontology-draft-legislation-eli-dl/release/3' },
     },
     {
@@ -115,87 +116,101 @@ export interface VisionEinwand { frage: string; kurz: string; mehr: readonly str
 
 /** „Nr. 4, 6 und 9": the changes that wait for nobody; each number becomes a link (`VisionText`). */
 const UNABHAENGIG_DE = `Nr. ${listDe(VISION_UNABHAENGIG.map((a) => String(a.nr)))}`
+/** How many one institution decides alone, for the count of those that wait for something else. */
+const ALLEIN = VISION_AENDERUNGEN.filter((a) => VISION_WER_MIT[a.braucht] === 'selbst').length
 
+/**
+ * In the order of what a reader stands to lose, to pay and to do; what it
+ * is about for the Bund and for those who write comes after. Few numbers of
+ * changes: the answers hold for the list whatever it counts.
+ */
 export const VISION_EINWAENDE_DE = {
   heading: 'Fragen und Einwände',
-  lead: 'Die größte Sorge zuerst. Jede Antwort lässt sich öffnen und zeigt, worauf sie sich stützt.',
+  lead: 'Jede Antwort lässt sich öffnen.',
   liste: [
     {
-      frage: 'Geben die Länder damit Kontrolle ab?',
-      kurz: 'Nein. Jede Stelle entscheidet weiter selbst, was sie beschließt. Gemeinsam ist, wie sie es veröffentlicht.',
+      frage: 'Geben Länder und Landtage damit Kontrolle ab?',
+      kurz: 'Nein. Jede Institution entscheidet weiter selbst, was sie beschließt und ob sie mitmacht. Gemeinsam ist nur die Datenstruktur.',
       mehr: [
-        'Das RIS zeigt, wie das geht: Jedes Land macht seine Gesetze selbst kund, im eigenen Landesgesetzblatt (Art. 97 B-VG). Trotzdem stehen alle zehn Gesetzblätter in einer gemeinsamen Datenstruktur an einem Ort. Zuständigkeit hat dabei niemand abgegeben.',
-        'In einigen Punkten ginge es auch darum, dass etwas Neues veröffentlicht wird, etwa das Ende der Frist, der beschlossene Text, die Lizenz und was aus den Stellungnahmen wurde.',
-      ],
-    },
-    {
-      frage: 'Muss ein Land warten, bis alle mitmachen?',
-      kurz: 'Nein. Vieles kann jede Institution allein ändern, und mit jedem Land wird die Suche für alle kürzer.',
-      mehr: [
-        `Im Beispiel Salzburg entscheidet über ${visionZahlDe('selbst')} von ${visionZahlDe()} Änderungen eine Institution allein. ${grossDe(zahlDe(VISION_UNABHAENGIG.length))} davon wirken sofort (${UNABHAENGIG_DE}), die anderen erst ganz, wenn eine zweite Änderung dazukommt. Nur ${visionZahlDe('alle')} brauchen eine Einigung von Bund und Ländern.`,
-        'Jeder Entwurf, der im RIS steht, ist einer weniger, den man übersehen kann. Verlässlich wird die Suche aber erst, wenn alle zehn jeden Entwurf liefern.',
-      ],
-    },
-    {
-      frage: 'Ist der Bund nicht schon am Ziel?',
-      kurz: 'Nein. Er stellt Entwürfe und Vorlagen schon ins RIS, aber manche Änderung betrifft auch ihn.',
-      mehr: [
-        'Seine Entwürfe stehen im RIS und beim Parlament, aber ohne gemeinsame Nummer. Einzelne fehlen im RIS. Eine feste Adresse nach dem Standard ELI bekommt dort erst, was im Gesetzblatt steht.',
-        `Und von den ${accounts.vorlagen} Regierungsvorlagen dieser Gesetzgebungsperiode, die aus einem begutachteten Entwurf entstanden, sagen ${NICHTS_DAZU} nichts darüber, was sie aus der Begutachtung übernommen haben.`,
-      ],
-    },
-    {
-      frage: 'Braucht es dafür neue Gesetze?',
-      kurz: 'Im Beispiel Salzburg haben wir keine Änderung gefunden, die ein neues Gesetz verlangt.',
-      mehr: [
-        'Im RIS dürfen auch Daten stehen, die nur über das Recht von Bund, Ländern und Gemeinden informieren (§ 13 Bundesgesetzblattgesetz). So hält es der Bund mit seinen Entwürfen seit 2004. Worauf sich jede Änderung stützt, steht oben im Beispiel. Das ist unsere Lesart, keine Rechtsauskunft.',
+        'Das RIS zeigt, wie das geht. Der Bund betreibt es, und trotzdem macht jedes Land seine Gesetze selbst kund, im eigenen Landesgesetzblatt (Art. 97 B-VG). Dass es im RIS steht, hat jedes Land selbst beschlossen. Die Verfassung erlaubt es und schreibt es nicht vor (Art. 15 Abs. 7 B-VG).',
+        'Was zur gemeinsamen Datenstruktur gehört, legen Bund und Länder miteinander fest. Manches würde neu veröffentlicht, etwa der beschlossene Text, die Lizenz und was aus jeder Anregung wurde.',
+        'Heute setzen andere den Weg eines Gesetzes aus vielen Websites zusammen: Medien, Forschung, Werkzeuge wie dieser Monitor. In der gemeinsamen Datenstruktur zeigt jede Stelle ihren Weg selbst, auch was sie gut macht.',
       ],
     },
     {
       frage: 'Was kostet das?',
-      kurz: 'Eine Zahl kennen wir nicht. Klein sind eine Lizenz, ein Eintrag auf data.gv.at oder ein ausgefülltes Feld im RIS. Größer ist alles, wofür ein Programm umgebaut wird.',
+      kurz: 'Eine Zahl für das Ganze kennen wir nicht. Das meiste sind Einträge oder neue Felder in Programmen, die es schon gibt. Und Programmieren geht heute schneller als früher, weil KI dabei hilft.',
       mehr: [
-        'Dazu kommen neue Abläufe und Schulung. Entwürfe und Vorlagen könnte das RIS für alle aufnehmen, wie heute die Gesetzblätter. Dann müsste nicht jedes Land selbst bauen. Ihr Register führen Parlament und Landtage weiter selbst, dort braucht jeder neue Eintrag auch ein geändertes Programm.',
-        'Neu erfunden werden muss wenig: Für den Text reicht das Format, in dem im RIS schon die Gesetzblätter stehen. Das haben wir an einem Gesetz aus Salzburg und einem Entwurf des Bundes verglichen.',
+        'Manches braucht gar kein Programm, etwa eine Lizenz, ein Eintrag auf data.gv.at oder ein Feld im RIS, das es schon gibt. Die Register der Landtage bekommen Felder dazu. Für Entwürfe und Vorlagen wird das RIS einmal für alle neun Länder erweitert, wie 2014 für ihre Gesetzblätter. Am meisten Neues kommt bei den Stellungnahmen dazu, denn dafür gibt es noch keinen Standard.',
+        'Einen Anhaltspunkt gibt data.gv.at, das Verzeichnis offener Daten. Es wurde für das Informationsfreiheitsgesetz ausgebaut, weil Bund, Länder und Gemeinden dort seit 2025 ihre Informationen eintragen. 2023 schätzte die Bundesregierung dafür 800.000 Euro einmalig und 500.000 Euro im Jahr. 2025 ging der Bundeskanzler davon aus, dass die Kosten weit darunter liegen.',
+        'Auch dieser Monitor ist mit Hilfe von KI entstanden. Er liest die Entwürfe des Bundes und aller neun Länder, obwohl jede Stelle sie anders veröffentlicht. Mehr Arbeit als ein ausgefülltes Feld ist ein geändertes Programm trotzdem: Jemand muss es beauftragen, prüfen und betreiben.',
+        'Auf Dauer bleibt, was kein Programm abnimmt: jeden Entwurf liefern, jede Abstimmung eintragen, jede Anregung beantworten. Dafür muss niemand mehr auf Anfrage heraussuchen, was schon veröffentlicht ist.',
       ],
     },
     {
-      frage: 'Müssen Land und Landtag ihre Websites aufgeben?',
-      kurz: 'Nein. Sie bleiben, zum Lesen. Neu ist, dass dieselben Angaben auch in der gemeinsamen Datenstruktur abrufbar sind.',
+      frage: 'Müssen Land und Landtag ihre Websites aufgeben oder alles doppelt pflegen?',
+      kurz: 'Weder noch. Jede Angabe wird nur einmal eingetragen, in der gemeinsamen Datenstruktur. Die Website bleibt und zeigt sie von dort.',
       mehr: [
-        'Steht ein Dokument an zwei Orten, nennen beide dieselbe feste Adresse. Rechtlich verbindlich bleibt das Gesetzblatt.',
-        'Heute setzen andere den Weg eines Gesetzes aus diesen Websites zusammen: Medien, Forschung, Werkzeuge wie dieser Monitor. Mit eigenen Daten zeigt jede Stelle ihren Weg selbst, auch was sie gut macht.',
+        'Das Parlament macht es schon so, in eigener Datenstruktur: Seine Website zeigt dieselben Angaben, die auch Programme dort abrufen können.',
+        'Ein Landtag trägt weiter in sein Register ein, und nur dort. Ein Land liefert Entwurf und Vorlage ans RIS, wie heute sein Gesetzblatt, und zeigt sie auf seiner Website von dort oder verlinkt sie.',
+        'Steht ein Dokument trotzdem an zwei Orten, nennen beide dieselbe feste Adresse. Rechtlich verbindlich ist im RIS nur das Gesetzblatt. Entwürfe und Vorlagen stehen dort zur Information.',
       ],
     },
     {
       frage: 'Muss dann jede Stellungnahme einzeln beantwortet werden?',
-      kurz: 'Nicht jede Stellungnahme, aber jede Anregung. Gleiche Anregungen bekommen eine gemeinsame Antwort.',
+      kurz: 'Nein. Eine Antwort bekommt jede Anregung, also jeder Änderungswunsch. Steht derselbe Wunsch in vielen Stellungnahmen, reicht eine Antwort für alle.',
       mehr: [
         `Vier Stufen reichen dafür: ${VISION_ANTWORT_STUFEN.join(', ')}. Dazu ein Satz, warum.`,
-        'Für die meisten Stellen wäre das neu und mehr als ein Format. Den Bund hat der Nationalrat 2017 gebeten, in jeder Regierungsvorlage kurz zu begründen, welchen Anregungen sie folgt. In Salzburg beschreibt die Vorlage das Ergebnis der Begutachtung schon heute.',
+        'Für die meisten Stellen ist das neue Arbeit. Sie fällt an, wenn die Vorlage geschrieben wird. In Salzburg beschreibt jede Vorlage schon heute, was die Begutachtung ergab.',
+        'Die Bundesregierung hat der Nationalrat 2017 ersucht, in der Regierungsvorlage kurz zu begründen, welchen Anregungen sie gefolgt ist. Das Ziel geht weiter und nennt auch, was nicht übernommen wurde.',
       ],
     },
     {
-      frage: 'Gibt es für das Mitreden überhaupt einen Standard?',
-      kurz: 'Einen fertigen haben wir nicht gefunden, auch nicht anderswo in Europa. Eine Grundlage gibt es: ELI‑DL.',
+      frage: 'Braucht es dafür neue Gesetze?',
+      kurz: 'Im Beispiel Salzburg haben wir keine Änderung gefunden, die ein neues Gesetz verlangt. Meist reicht eine Anweisung im eigenen Haus oder eine Entscheidung des Landtags.',
       mehr: [
-        'ELI‑DL beschreibt Verfahren und ihre Ereignisse. Welche Arten von Fristen und Stellungnahmen es gibt, überlässt er jedem Staat. Österreich kann also selbst festlegen, welche Angaben Pflicht sind (Nr. 13).',
-        'Verwendet wird ELI‑DL heute vom Europäischen Parlament, und wer ihn weiter pflegt, ist offen. Darum gehört zur gemeinsamen Regel auch, wer sie in Österreich betreut.',
+        'Im RIS dürfen auch Daten stehen, die nur über das Recht von Bund, Ländern und Gemeinden informieren (§ 13 Bundesgesetzblattgesetz). So steht dort das geltende Recht aller neun Länder. Der Bund stellt seit 2004 auch seine Entwürfe hinein.',
+        'Beim Gesetzblatt war mehr nötig, weil es rechtlich verbindlich ist. Dafür wurde 2012 die Verfassung ergänzt. Ein Entwurf ist nicht verbindlich, er informiert nur.',
+        'Worauf sich jede Änderung stützt, steht oben im Beispiel. Das ist unsere Lesart, keine Rechtsauskunft.',
       ],
     },
     {
-      frage: 'Was ist mit Datenschutz und Urheberrecht?',
-      kurz: 'Privatpersonen sollen gezählt und nur mit ihrer Einwilligung genannt werden.',
+      frage: 'Muss ein Land oder ein Landtag warten, bis alle mitmachen?',
+      kurz: `Nein. Im Beispiel Salzburg entscheidet über ${visionZahlDe('selbst')} von ${visionZahlDe()} Änderungen eine Institution allein, und ${zahlDe(VISION_UNABHAENGIG.length)} davon wirken sofort.`,
       mehr: [
-        'Eine Stellungnahme gehört denen, die sie schreiben. Darum soll schon beim Einreichen gefragt werden, ob sie weiterverwendet werden darf.',
+        `Sofort wirken ${UNABHAENGIG_DE}. Für jede davon gibt es schon einen Standard, darum bleibt die Arbeit gültig, auch wenn später mehr dazukommt. Die anderen ${zahlDe(ALLEIN - VISION_UNABHAENGIG.length)} wirken erst ganz, wenn noch etwas dazukommt. ${grossDe(visionZahlDe('zwei'))} Änderungen vereinbaren zwei Institutionen miteinander, und nur ${visionZahlDe('alle')} brauchen eine Einigung von Bund und Ländern.`,
+        'Jeder Entwurf, der im RIS steht, ist einer weniger, den man übersehen kann. Verlässlich wird die Suche aber erst, wenn alle zehn jeden Entwurf liefern.',
+      ],
+    },
+    {
+      frage: 'Wer legt die gemeinsame Datenstruktur fest?',
+      kurz: 'Bund und Länder miteinander, ihre Regierungen und Parlamente. Für das meiste gibt es schon Standards, nur für das Mitreden noch keinen fertigen.',
+      mehr: [
+        'Für das Mitreden an Gesetzen haben wir auch anderswo in Europa keinen fertigen Standard gefunden. Eine Grundlage gibt es: ELI‑DL beschreibt Verfahren und ihre Ereignisse. Welche Arten von Ereignissen und Dokumenten es gibt, legt jeder Staat selbst fest. Österreich kann also selbst bestimmen, welche Angaben zu Frist, Stellungnahme und Antwort dazugehören (Nr. 13).',
+        'Verwendet wird ELI‑DL heute vom Europäischen Parlament. Verantwortlich ist die Arbeitsgruppe hinter ELI, die ELI Task Force. Die letzte Fassung ist von 2023, und ob eine weitere kommt, ist offen. Darum gehört zur Einigung auch, wer die gemeinsame Regel in Österreich betreut.',
+      ],
+    },
+    {
+      frage: 'Ist der Bund nicht schon am Ziel?',
+      kurz: 'Noch nicht. Seine Entwürfe und Regierungsvorlagen stehen schon im RIS. Es fehlen feste Adressen, eine gemeinsame Nummer mit dem Parlament und meist auch die Antwort auf die Anregungen.',
+      mehr: [
+        'Derselbe Entwurf steht im RIS und beim Parlament, aber ohne gemeinsame Nummer. Einzelne fehlen im RIS. Eine feste Adresse nach dem Standard ELI bekommt dort erst, was im Gesetzblatt steht.',
+        `Von den ${accounts.vorlagen} Regierungsvorlagen dieser Gesetzgebungsperiode, die aus einem begutachteten Entwurf entstanden, sagen ${NICHTS_DAZU} nichts darüber, was sie aus der Begutachtung übernommen haben. Gezählt ist das am ${formatDateDe(accounts.readOn)}.`,
+      ],
+    },
+    {
+      frage: 'Was ist mit Datenschutz und Urheberrecht bei den Stellungnahmen?',
+      kurz: 'Privatpersonen werden gezählt und nur mit ihrer Einwilligung genannt. Und wer eine Stellungnahme schickt, soll selbst entscheiden, ob andere sie weiterverwenden dürfen.',
+      mehr: [
+        'Für das Parlament steht die Einwilligung schon im Gesetz: Stellungnahmen von Privatpersonen veröffentlicht es nur, wenn sie zustimmen (§ 23b Geschäftsordnungsgesetz des Nationalrates). Wer die Einwilligung zurücknimmt, wird nicht mehr genannt, nur noch gezählt.',
+        'Viele Stellungnahmen sind urheberrechtlich geschützt. Darum soll schon beim Einreichen gefragt werden, ob man sie weiterverwenden darf.',
       ],
     },
     {
       frage: 'Was kann eine gemeinsame Datenstruktur nicht?',
-      kurz: 'Entscheiden. Was aus den Daten folgt, bestimmen weiter die, die zuständig sind.',
+      kurz: 'Sie entscheidet nichts, und sie zeigt nur, was veröffentlicht wird. Was sonst noch besprochen wurde, steht nicht darin.',
       mehr: [
-        'Sie kann auch nicht verhindern, dass woanders verhandelt wird. Aber sie zeigt, welchen Weg ein Gesetz genommen hat.',
-        'Und wer Fachleute für Daten hat, nützt sie früher als ein kleiner Verein. Darum braucht es eine offene Lizenz und Werkzeuge, die dieselben Daten allen zeigen, kostenlos und mit offenem Quelltext wie dieser Monitor.',
+        'Wer Fachleute für Daten hat, nützt sie früher als ein kleiner Verein. Darum braucht es eine offene Lizenz und Werkzeuge, die dieselben Daten allen zeigen, kostenlos und mit offenem Quelltext wie dieser Monitor.',
       ],
     },
   ] satisfies readonly VisionEinwand[],

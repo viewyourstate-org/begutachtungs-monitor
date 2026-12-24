@@ -323,9 +323,28 @@ table. What an entry holds, and the other areas: `docs/decisions.md`.
   is narrower still, the changes that hang on no other (Nr. 4, 6 and 9).
   Both are computed (`visionZahlDe`, `VISION_UNABHAENGIG`).
 - **Ten worries, one line each** (`VISION_EINWAENDE_DE`): the answer is
-  readable closed, and what it rests on opens. Losing control comes first,
-  the Bund has a question of its own („Ist der Bund nicht schon am Ziel?"),
-  or the page reads as addressed to the Länder alone.
+  readable closed, and what it rests on opens. They follow what a reader
+  stands to lose, to pay and to do: losing control comes first, then the
+  cost and the upkeep. The Bund has a question of its own („Ist der Bund
+  nicht schon am Ziel?"), or the page reads as addressed to the Länder alone.
+- **The closed line settles its worry and raises no other** (24.12.2026,
+  read in six roles, from a Landtagsdirektion to a layperson). „Dieselben Angaben auch in der
+  gemeinsamen Datenstruktur" was heard as entering everything twice, by the
+  maintainer too; it says now that each is entered once and the website shows
+  it from there, as the Parlament's does. „Gemeinsam ist, wie sie es
+  veröffentlicht" gave away the very control the question asks about.
+- **What it costs is answered by what there is to do** (maintainer's point,
+  24.12.2026: code has become cheap, and a program to change is no longer
+  what stops a plan). The page says that programming goes faster with AI and
+  that this monitor came about that way, and no more: no study we found shows
+  a whole project getting cheaper by the same measure, and who runs a
+  register pays for ordering, testing and operating it. The figure beside it
+  is an official one, for the register on data.gv.at that the same ten feed.
+  Rejected: „weniger, als man denkt", which nothing proves.
+- **„Wer legt die gemeinsame Datenstruktur fest?" took the place of „Gibt es
+  für das Mitreden überhaupt einen Standard?"** (24.12.2026): the second is
+  said under the figure and at Nr. 13, the first is what a Land, a Landtag
+  and the Chancellery each ask.
 - **What has been decided is a time line that ends open**
   (`VISION_BEGONNEN_DE`), each with whom it binds; the end is named as the
   goal, without a year. What an item does not say of drafts stands in it.
