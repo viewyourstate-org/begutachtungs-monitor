@@ -327,6 +327,10 @@ table. What an entry holds, and the other areas: `docs/decisions.md`.
   itself.
 - **What brings the most stands before the lists** (maintainer, 24.12.2026:
   show a priority, which are the biggest pieces of work; `visionBrocken.ts`).
+  It opens the third part, so its lead says first what was looked at and
+  what a „Lücke" is, and the boxes come with the list below (maintainer, the
+  same day): it began with „drei von vier Kästchen ohne Häkchen", before
+  anybody had seen one.
   Six things carry three of four boxes without a tick, in two groups, since
   that is what one has to know first: two take an agreement, four each can
   do on its own. Within a group by how many boxes a thing would fill, counted
@@ -618,10 +622,9 @@ table. What an entry holds, and the other areas: `docs/decisions.md`.
   government or a parliament opens their own list, who sits in one asks or
   moves, everyone else gets sentences to send, and an AI assistant can help
   all of them. Before, a private person got the text for an assistant and no
-  word of their own. The sentences are read before they are copied, link the
-  list one has open, and say no address: those of the nineteen bodies are not
-  checked. No mail opens by itself (`ui.md`, „A mail link's words are the
-  address"). On the third part one can also write to us, and learns who runs
+  word of their own. The sentences link the list one has open, and say no
+  address: those of the nineteen bodies are not checked. No mail opens by
+  itself (`ui.md`, „A mail link's words are the address"). On the third part one can also write to us, and learns who runs
   the monitor and who pays for it.
 - **The text to copy for an AI assistant is in the person's own voice**
   (maintainer, 24.12.2026; `VisionAssistent`): a guide to what one can do
@@ -676,7 +679,10 @@ table. What an entry holds, and the other areas: `docs/decisions.md`.
   site. The two texts to copy have solid buttons, the mail to us a quiet one:
   solid are the ways into lawmaking, and a mail to us is none.
   „Prompt kopieren" and „Prompt ansehen" stand in one row under
-  the words, as the buttons of a door do (maintainer, the same day). The button
+  the words, as the buttons of a door do (maintainer, the same day), and so do
+  „Mail kopieren" and „Mail ansehen" (`VisionKopiertext`): the mail's
+  text stood open while the prompt's was folded, and two of a kind are to
+  work the same (maintainer, the same day). The button
   stood alone at the far right before, and the toggle at the bottom left,
   though both are about the same text. „Prompt" is the maintainer's word for
   it: „Text kopieren" did not say what kind of text. The line above says it

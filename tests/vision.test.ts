@@ -472,7 +472,9 @@ describe('what brings the most', () => {
     expect(zeilen.reduce((n, b) => n + b.zahl, 0)).toBe(davon)
     // „Drei von vier": held for as long as rounding to a quarter says so.
     expect(Math.round((davon / leer) * 4)).toBe(3)
-    expect(VISION_BROCKEN_DE.lead).toContain('drei von vier Kästchen ohne Häkchen an sechs Dingen. Zwei gehen nur gemeinsam, die anderen vier')
+    expect(VISION_BROCKEN_DE.lead[1]).toContain('Drei von vier Lücken hängen an sechs Dingen. Zwei gehen nur gemeinsam, die anderen vier')
+    // It opens the page: no word of the list, which explains its boxes only below.
+    expect(VISION_BROCKEN_DE.lead.join(' ')).not.toMatch(/Kästchen|Häkchen/)
     expect(gruppen.map((g) => g.brocken.length)).toEqual([2, 4])
   })
 

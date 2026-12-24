@@ -105,9 +105,22 @@ export function visionBrocken(): { gruppen: { name: string; brocken: VisionBrock
 
 export const VISION_BROCKEN_DE = {
   heading: 'Was am meisten bringt',
-  /** The share in words, held against the count by `tests/vision.test.ts`: the total beside „130 Angaben" of the first part read as a second, contradicting figure. */
-  lead: 'In den zehn Listen darunter hängen drei von vier Kästchen ohne Häkchen an sechs Dingen. Zwei gehen nur gemeinsam, die anderen vier kann jede Stelle für sich angehen, ohne zu warten. Die Zahl sagt, wie viele Kästchen damit ein Häkchen bekämen.',
+  /**
+   * It opens the page, before anybody has seen a box: so what was looked at
+   * and what a „Lücke" is come first, and no „Kästchen" and no „Häkchen"
+   * (maintainer, 24.12.2026). The three kinds are the boxes' three signs
+   * without a tick. „Um wie viele Lücken es geht", not how many close: behind
+   * a closed register something may be missing too.
+   *
+   * The share in words, held against the count by `tests/vision.test.ts`: the
+   * total beside „130 Angaben" of the first part read as a second,
+   * contradicting figure.
+   */
+  lead: [
+    'Wir haben beim Bund und in allen neun Ländern nachgesehen, was zu einem Gesetz veröffentlicht ist, vom Entwurf über die Frist und die Stellungnahmen bis zur Abstimmung und zum fertigen Gesetz. Vieles gibt es schon. Eine Lücke ist, was fehlt, was für Programme gesperrt ist oder was jede Stelle noch anders aufbaut.',
+    'Drei von vier Lücken hängen an sechs Dingen. Zwei gehen nur gemeinsam, die anderen vier kann jede Stelle für sich angehen, ohne zu warten. Die Zahl sagt, um wie viele Lücken es geht. Welche es bei wem sind, zeigt danach die Liste.',
+  ],
   /** Under a row's figure. */
-  kaestchen: 'Kästchen',
+  luecken: 'Lücken',
   wer: 'Wer',
 } as const

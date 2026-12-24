@@ -21,9 +21,9 @@
  * work without JavaScript too, and a program that reads the page finds all
  * ten.
  *
- * THE SENTENCES TO SEND ARE READ BEFORE THEY ARE COPIED, and no mail opens
- * by itself: in a browser without a mail program such a click does nothing
- * and says nothing. Whom to send them to is not said: the addresses of the
+ * THE MAIL'S TEXT WORKS AS THE PROMPT DOES (`VisionKopiertext`): copied with
+ * one button, read with the other. No mail opens by itself: in a browser
+ * without a mail program such a click does nothing and says nothing. Whom to send them to is not said: the addresses of the
  * nineteen bodies are not checked.
  *
  * Our own address stands written out, and a button copies it. A mail is a
@@ -71,10 +71,9 @@ const ROW = 'grid gap-x-6 gap-y-1 px-5 py-4 leading-relaxed sm:grid-cols-[14rem_
         <h3 class="card-heading">{{ DE.privat.label }}</h3>
         <div>
           <p class="text-ink-secondary">{{ DE.privat.text }}</p>
-          <blockquote class="mt-2 max-w-3xl space-y-2 border-l-4 border-baseline pl-4 text-sm leading-relaxed text-ink wrap-anywhere">
+          <VisionKopiertext :text="anfrage.join('\n\n')" :was="DE.privat.was" :kopieren="DE.privat.kopieren" :ansehen="DE.privat.ansehen">
             <p v-for="satz in anfrage" :key="satz">{{ satz }}</p>
-          </blockquote>
-          <CopyButton :text="anfrage.join('\n\n')" :what="DE.privat.was" class="mt-3">{{ DE.privat.kopieren }}</CopyButton>
+          </VisionKopiertext>
         </div>
       </section>
       <section :class="ROW">

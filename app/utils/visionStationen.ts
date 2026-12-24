@@ -153,7 +153,7 @@ export const VISION_STATIONEN_DE = {
   heading: 'Welche Antworten heute fehlen',
   lead: [
     'Wir haben die sieben Fragen an jeder Station konkret gestellt und beim Bund und bei allen neun Ländern nachgesehen. Hier zählt, ob es die Antwort überhaupt gibt, egal ob auf einer Website, in einem PDF oder anders. Ein Klick auf eine Frage zeigt, wer sie beantwortet, und jeder Name führt zu dem, was diese Stelle dafür noch braucht.',
-    'Für Programme gesperrt sind das Register des Tiroler Landtags und die Website des Landes Kärnten: Menschen können sie lesen, Programme nicht. Darum konnten wir dort nicht jede Antwort nachsehen. Was der Monitor in Kärnten bisher gelesen hat, liest er vorerst weiter, mehr nicht.',
+    'Für Programme gesperrt sind das Register des Tiroler Landtags und die Website des Landes Kärnten: Menschen können sie lesen, Programme nicht. Darum konnten wir dort nicht jede Antwort nachsehen.',
   ],
   /** „beantwortet“ is this part's own; the others are the checklist's words. No „wartet": that is about a structure, and here only entries are asked. */
   legende: { ja: 'beantwortet', fehlt: VISION_LISTE_DE.legende.fehlt, gesperrt: VISION_LISTE_DE.legende.gesperrt } satisfies Record<VisionAntwort, string>,

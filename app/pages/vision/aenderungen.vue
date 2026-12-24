@@ -31,7 +31,7 @@ usePageSeo({ title: PAGE_NAME_DE[VISION_CHANGES_PATH], description: DE.descripti
 <template>
   <VisionRahmen teil="aendern" :lead="DE.lead">
     <ProseSection id="prioritaet" :heading="VISION_BROCKEN_DE.heading">
-      <p>{{ VISION_BROCKEN_DE.lead }}</p>
+      <p v-for="absatz in VISION_BROCKEN_DE.lead" :key="absatz">{{ absatz }}</p>
       <VisionBrocken />
     </ProseSection>
 

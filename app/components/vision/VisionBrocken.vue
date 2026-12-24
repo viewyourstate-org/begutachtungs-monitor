@@ -24,7 +24,7 @@ const ROW = 'grid grid-cols-[5.5rem_minmax(0,1fr)] gap-x-4 gap-y-1 px-5 py-4 @[4
         <h3 class="px-5 pt-4 card-heading">{{ g.name }}</h3>
         <ul role="list" class="divide-y divide-hairline">
           <li v-for="b in g.brocken" :key="b.key" :class="ROW">
-            <p class="text-sm leading-snug text-ink-secondary"><span class="block font-heading text-3xl leading-none text-ink">{{ b.zahl }}</span> {{ DE.kaestchen }}</p>
+            <p class="text-sm leading-snug text-ink-secondary"><span class="block font-heading text-3xl leading-none text-ink">{{ b.zahl }}</span> {{ DE.luecken }}</p>
             <div>
               <h4 class="font-medium text-ink">
                 <NuxtLink v-if="b.zeile" :to="{ query: { ...route.query, [VISION_DOC_PARAM]: b.zeile }, hash: `#dokument-${b.zeile}` }" class="link-inline">{{ b.name }}</NuxtLink><template v-else>{{ b.name }}</template>

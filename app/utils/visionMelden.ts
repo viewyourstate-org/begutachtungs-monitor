@@ -29,9 +29,11 @@ export const VISION_MITMACHEN_DE = {
   },
   privat: {
     label: 'Privat oder in einem Verein',
-    text: 'Fragen Sie Ihren Landtag oder Ihre Landesregierung, welche Angaben wann kommen. Diese Sätze können Sie dafür kopieren:',
-    was: 'Text',
-    kopieren: 'Text kopieren',
+    text: 'Fragen Sie Ihren Landtag oder Ihre Landesregierung, welche Angaben wann kommen. Dafür gibt es hier eine fertige Mail zum Kopieren.',
+    was: 'Mail',
+    /** Short, so the two buttons stand side by side on a phone, as the prompt's do. */
+    kopieren: 'Mail kopieren',
+    ansehen: 'Mail ansehen',
   },
   assistent: { label: 'Mit einem KI-Assistenten' },
   schreiben: {
