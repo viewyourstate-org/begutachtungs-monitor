@@ -36,7 +36,7 @@ const isOpen = (key: string) => offen.value?.zeile === key
 const toggleTo = (key: string) => visionToggleTo(route.query, VISION_DOC_PARAM, { zeile: key, spalte: null }, offen.value)
 const stay = useStayPut(() => offen.value)
 
-/* Only the states this list holds: „nicht einsehbar" would puzzle where nothing is. */
+/* Only the states this list holds: „für Programme gesperrt" would puzzle where nothing is. */
 const legende = computed(() => {
   const da = new Set<VisionHaken>(gruppen.value.flatMap((g) => g.zeilen.flatMap((z) => z.angaben.map((a) => a.stand))))
   return (Object.keys(DE.legende) as VisionHaken[]).filter((s) => da.has(s))
@@ -77,6 +77,11 @@ const COLUMNS = '@[44rem]:grid @[44rem]:grid-cols-[11.75rem_13rem_minmax(0,1fr)]
         <span class="pl-6">{{ DE.dokument }}</span><span>{{ DE.struktur }}</span><span>{{ DE.angaben }}</span>
       </div>
       <section v-for="(g, gi) in gruppen" :key="g.name" :class="gi > 0 && 'border-t border-hairline'">
+        <!-- The rest is the same under every publisher, and nobody ticks it alone. -->
+        <div v-if="g === VISION_GEMEINSAM[0]" class="border-b border-hairline bg-page px-5 py-3">
+          <h3 class="text-lg font-semibold text-ink">{{ DE.fuerAlle.name }}</h3>
+          <p class="text-sm leading-relaxed text-ink-secondary">{{ DE.fuerAlle.text }}</p>
+        </div>
         <div class="px-5 pt-4 pb-1">
           <h4 class="card-heading">{{ g.name }}</h4>
           <p v-if="g.dazu" class="text-sm leading-relaxed text-ink-secondary">{{ g.dazu }}</p>
@@ -113,7 +118,7 @@ const COLUMNS = '@[44rem]:grid @[44rem]:grid-cols-[11.75rem_13rem_minmax(0,1fr)]
       </section>
     </TableFrame>
     <SectionCredits :sources="[]" :marked="false" own="Zusammenfassung" :as-of="DE.asOf" />
-    <p class="mt-2 text-sm leading-relaxed text-ink-secondary">{{ DE.stand2026 }}</p>
+    <p class="mt-2 text-sm leading-relaxed text-ink-secondary">{{ DE.stand2026 }} <ExternalLink :href="DE.belege.href" class="link-inline">{{ DE.belege.label }}</ExternalLink></p>
     <VisionAssistent :stelle="stelle" class="mt-4" />
   </div>
 </template>

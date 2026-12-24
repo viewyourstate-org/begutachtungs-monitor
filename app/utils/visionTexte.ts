@@ -77,8 +77,8 @@ export const VISION_TEILE_DE = {
     lead: 'Vom Entwurf bis zum Gesetzblatt geht ein Gesetz durch mehrere Stationen. Wer es verfolgen will, stellt an jeder dieselben Fragen. Was der Bund und die neun Länder heute darauf antworten, haben wir nachgesehen.',
   },
   aendern: {
-    description: 'Was Ministerien, Landesregierungen, Landtage und das Bundeskanzleramt tun können, damit man den Weg jedes Gesetzes verfolgen kann: eine Häkchenliste für den Bund und jedes Land, ein Vorschlag für die gemeinsame Datenstruktur und Antworten auf Einwände.',
-    lead: ['Vom Entwurf bis zum Gesetzblatt sollte man den Weg jedes Gesetzes verfolgen können, beim Bund und in jedem Land. Das meiste dafür gibt es schon: das RIS als gemeinsamen Ort und offene Standards. Niemand muss warten, bis alle so weit sind. Jede Institution kann bei sich anfangen.', 'Wer mitmacht, hat selbst etwas davon: Jede Angabe wird nur einmal erfasst, und was veröffentlicht ist, muss niemand auf Anfrage heraussuchen. Mit jeder Stelle, die dazukommt, zeigt eine Abfrage mehr davon, was die anderen vorbereiten.'],
+    description: 'Was Ministerien und Parlament, Landesregierungen und Landtage und das Bundeskanzleramt tun können, damit man den Weg jedes Gesetzes verfolgen kann: eine Häkchenliste für den Bund und jedes Land, ein Vorschlag für die gemeinsame Datenstruktur und Antworten auf Einwände.',
+    lead: ['Vom Entwurf bis zum Gesetzblatt sollte man den Weg jedes Gesetzes verfolgen können, beim Bund und in jedem Land. Das meiste dafür gibt es schon: offene Standards und einen gemeinsamen Ort, das RIS, das Rechtsinformationssystem des Bundes. Für die Entwürfe der Länder muss es noch geöffnet werden. Trotzdem muss niemand warten: Jede Institution kann bei sich anfangen.', 'Wer mitmacht, hat selbst etwas davon: Jede Angabe wird nur einmal erfasst, und was veröffentlicht ist, muss niemand auf Anfrage heraussuchen.'],
   },
 } as const
 
@@ -355,11 +355,9 @@ export const VISION_UEBERBLICK_DE = {
     gesperrt: 'ganz oder teils nur dort, wo Programme nicht lesen dürfen',
   },
   legende: { ja: 'alles veröffentlicht', teils: 'teilweise', fehlt: 'fehlt', gesperrt: 'ganz oder teils nur dort, wo Programme nicht lesen dürfen' },
-  /** In an opened row, where a station answers every question in the same words. */
-  alleFragen: 'Alle Fragen',
   antwort: { ja: 'beantwortet', fehlt: 'fehlt', gesperrt: 'für Programme gesperrt' },
   lizenz: { ja: 'mit freier Lizenz', teils: 'nur für einen Teil oder unklar', fehlt: 'nicht angegeben' },
-  gesetzblatt: 'Wie bei allen zehn im RIS: an einem Ort, in einer gemeinsamen Datenstruktur, über eine Schnittstelle abrufbar, mit fester Adresse und offener Lizenz.',
+  gesetzblatt: 'Wie bei allen zehn steht es im RIS: an einem Ort, in einer gemeinsamen Datenstruktur, über eine Schnittstelle abrufbar, mit fester Adresse und offener Lizenz. Ob Vorlage und EU‑Richtlinie dort in eigenen Feldern stehen, zeigt die Häkchenliste.',
   /** The day the inventory was read, as the credit line prints it. */
   asOf: '24.12.2026',
   /** In a whole opened row, to the same publisher's list on the third part. */
@@ -448,7 +446,7 @@ export const VISION_QUELLEN: Readonly<Record<VisionTeil, readonly VisionQuelle[]
       ...QUELLE_BESTAND,
       ' Für die Häkchen beim Gesetzblatt sind alle Gesetze von Bund und Ländern seit 01.10.2024 im RIS gezählt, am 24.12.2026. Die Einträge auf ',
       { label: 'data.gv.at', href: 'https://www.data.gv.at' },
-      ' und die Entwürfe des Bundes im RIS sind abgefragt am 23.12.2026, die Meldungen zur Richtlinie (EU) 2023/2413 am 22.12.2026 bei EUR‑Lex, © Europäische Union. Wie das Bundeskanzleramt sie weitergibt, steht in seinem ',
+      ' und die Entwürfe des Bundes im RIS sind abgefragt am 23.12.2026, die Meldungen zur Richtlinie (EU) 2023/2413 am 22.12.2026 bei EUR‑Lex, © Europäische Union. Wie das Bundeskanzleramt sie weitergibt, beschreibt ein ',
       RUNDSCHREIBEN,
       ' vom 20.08.2026. Nach Standards und Vorbildern für das Mitreden haben wir am 23.12.2026 in 50 Staaten Europas gesucht, nicht überall gleich gründlich. Feste Stufen für die Antwort auf eine Anregung fanden wir in Estland, Kosovo, Kroatien, Lettland, Serbien, der Slowakei und Tschechien.',
     ],

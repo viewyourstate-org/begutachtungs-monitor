@@ -18,7 +18,8 @@ const spalten: VisionSpalte[] = [
   { key: 'lizenz', name: DE.stationen.lizenz, dazu: DE.dazu.lizenz },
 ]
 const zeilen: VisionZeile<VisionStelle>[] = VISION_STELLEN.map(({ key, name }) => {
-  const { lizenz } = VISION_BESTAND[key]
+  const { lizenz, gesetzblatt } = VISION_BESTAND[key]
+  const blatt = gesetzblatt ? 'teils' as const : 'ja' as const
   return {
     id: visionSourceId(key),
     adresse: visionSourceId(key),
@@ -29,7 +30,7 @@ const zeilen: VisionZeile<VisionStelle>[] = VISION_STELLEN.map(({ key, name }) =
         const stand = visionStand(key, station)
         return { mark: stand, worte: DE.stand[stand] }
       }),
-      { mark: 'ja' as const, worte: DE.stand.ja },
+      { mark: blatt, worte: DE.stand[blatt] },
       { mark: lizenz.stand, worte: lizenz.label ?? DE.lizenz[lizenz.stand] },
     ],
   }

@@ -19,20 +19,20 @@ ihm entstehen die Kästchen der Häkchenliste (`app/utils/visionHaekchen.ts`).
 ### Warum das Format allein nicht reicht
 
 Beim Gesetzblatt verwenden alle neun Länder dasselbe Format, das des RIS. Wo
-man die Vorlage zum Gesetz findet, steht dort trotzdem auf fünf Arten, gezählt
-an allen 588 Landesgesetzen von 01.10.2024 bis 23.12.2026:
+man die Vorlage zum Gesetz findet, steht dort trotzdem auf drei Arten, und zwei
+Länder füllen kein Feld aus. Gezählt an allen 585 Landesgesetzen von 01.10.2024
+bis 23.12.2026:
 
 | Wie das RIS auf Vorlage oder Antrag verweist | Länder |
 |---|---|
 | Nummer und Link in eigenen Feldern | Salzburg |
-| Link im Feld „Materialien“ | Niederösterreich, Steiermark, Tirol |
-| teils „Materialien“, teils „Initiativantrag“ | Wien |
+| Link im Feld „Materialien“ | Niederösterreich, Steiermark, Tirol, Wien (dort bei Anträgen zusätzlich in „Initiativantrag“) |
 | nur die Nummer, ohne Link | Burgenland, Vorarlberg (dort einmal mit Link) |
 | kein Feld ausgefüllt | Kärnten, Oberösterreich (dort steht die Nummer im Text des Gesetzblatts) |
 
-Einzelne Gesetze weichen ab (je eines im Burgenland, in Niederösterreich,
-Salzburg, der Steiermark und Tirol ohne Angabe). Ein Programm muss jede dieser
-Arten kennen. Darum legt der Vorschlag nicht nur das Format fest, sondern
+Zwei Gesetze weichen ab: Eines in Niederösterreich verlinkt nur einen
+Abänderungsantrag, eines in Salzburg nur den Ausschussbericht. Beim Bund steht
+die Nummer der Vorlage, ohne Link. Ein Programm muss jede dieser Arten kennen. Darum legt der Vorschlag nicht nur das Format fest, sondern
 auch, **welche Angaben Pflicht sind und in welchem Feld sie stehen**.
 
 ## 2. Der Kopf: sieben Angaben in jedem Dokument
@@ -41,7 +41,7 @@ auch, **welche Angaben Pflicht sind und in welchem Feld sie stehen**.
 |---|---|---|
 | **Adresse** | die feste Adresse des Dokuments (ELI) | nur beim Gesetzblatt |
 | **Verfahrensnummer** | dieselbe auf allen Stationen, vergeben von der ersten | nein |
-| **Station davor** | die Adresse des Dokuments, auf das dieses folgt, oder „keine“ | nur beim Gesetzblatt, auf fünf Arten |
+| **Station davor** | die Adresse des Dokuments, auf das dieses folgt, oder „keine“; es können mehrere sein | nur beim Gesetzblatt, je nach Land anders |
 | **Titel** | voller Titel | ja |
 | **Stelle** | wer es veröffentlicht, mit Land oder Bund | ja |
 | **Tag** | der Tag, an dem die Station beginnt: Versand, Beschluss der Regierung, Eingang, Beschluss, Kundmachung | ja, je Dokumentart unter eigenem Namen |
@@ -56,7 +56,9 @@ zusammengelegt, nennt die Vorlage beide Nummern.
 
 ## 3. Die sechs Dokumente
 
-Fett ist Pflicht. „Neu“ heißt: Im RIS gibt es dafür heute kein Feld.
+Fett ist Pflicht. „Neu“ heißt: Im RIS gibt es dafür heute kein Feld. Bei
+Stellungnahme und Verfahren sagt die Seite nichts vom RIS, denn dort sollen sie
+nicht hin.
 
 ### Entwurf mit Frist · Landesregierung oder Ministerium · RIS‑Format
 
@@ -66,7 +68,7 @@ Fett ist Pflicht. „Neu“ heißt: Im RIS gibt es dafür heute kein Feld.
 | **Beginn der Frist** | Tag | `BeginnBegutachtungsfrist` |
 | **Ende der Frist** | Tag, bleibt auch danach stehen | `EndeBegutachtungsfrist` |
 | **Stellungnahme an** | Formular oder Adresse, an die man schreibt | neu |
-| **EU‑Richtlinie** | Nummer und feste Adresse, oder „keine“ | neu beim Entwurf, beim Gesetzblatt `CelexNummer` |
+| **EU‑Richtlinie** | Nummer der Richtlinie, oder „keine“ | neu beim Entwurf, beim Gesetzblatt `CelexNummer` |
 | Erläuterungen | als eigenes Dokument, mit Vorblatt und Textgegenüberstellung | ja, bei gut zwei Drittel der Gesetzesentwürfe |
 
 ### Stellungnahme · wer sie heute veröffentlicht · Datei mit denselben Feldnamen
@@ -86,7 +88,7 @@ Fett ist Pflicht. „Neu“ heißt: Im RIS gibt es dafür heute kein Feld.
 - Privatpersonen werden gezählt und nicht genannt, außer sie willigen ein. Wer
   die Einwilligung zurücknimmt, wird nicht mehr genannt, nur noch gezählt.
 
-### Regierungsvorlage mit Antworten · Landesregierung oder Ministerium · RIS‑Format
+### Regierungsvorlage oder Antrag, mit Antworten · Landesregierung, Ministerium oder Abgeordnete · RIS‑Format
 
 | Angabe | Was drinsteht | Im RIS heute, beim Bund |
 |---|---|---|
@@ -94,6 +96,10 @@ Fett ist Pflicht. „Neu“ heißt: Im RIS gibt es dafür heute kein Feld.
 | EU‑Richtlinie | nur, wenn es keinen Entwurf gab; sonst steht sie dort | neu |
 | **Antworten** | je Anregung ein Eintrag, siehe unten, oder „keine Stellungnahmen“ | neu |
 | Erläuterungen | wie beim Entwurf | ja |
+
+Die Antworten sind eine eigene Datei neben der Vorlage. Ein Antrag von
+Abgeordneten hat denselben Kopf und denselben Text. Antworten braucht er nur,
+wenn es zu ihm eine Begutachtung gab.
 
 Eine **Antwort** besteht aus fünf Angaben. Gleiche Anregungen stehen zusammen:
 
@@ -109,7 +115,7 @@ Eine **Antwort** besteht aus fünf Angaben. Gleiche Anregungen stehen zusammen:
 
 | Angabe | Was drinsteht | Heute |
 |---|---|---|
-| **Abstimmungen** | je Abstimmung Tag, Gremium (Ausschuss oder Plenum), Ergebnis, und wie jede Fraktion gestimmt hat | meist, aber jedes Register anders |
+| **Abstimmungen** | je Abstimmung Tag, wo sie war (Ausschuss, Nationalrat, Bundesrat oder Landtag), Ergebnis, und wie jeder Klub gestimmt hat | meist, aber jedes Register anders |
 | **Mitreden** | ob man sich noch äußern kann, bis wann, wo | nur beim Bund |
 | Ausschussbericht, Protokoll | Adresse, sobald es sie gibt | meist, als PDF |
 
@@ -126,11 +132,11 @@ Eine **Antwort** besteht aus fünf Angaben. Gleiche Anregungen stehen zusammen:
 | Angabe | Was drinsteht | Im RIS heute |
 |---|---|---|
 | **Text** | in Paragraphen gegliedert | ja, als XML |
-| **EU‑Richtlinie** | Nummer und feste Adresse, oder „keine“ | `CelexNummer`, freiwillig, nur die Nummer |
-| **Entwurf** | feste Adresse, oder „keiner“ | neu |
+| **EU‑Richtlinie** | Nummer der Richtlinie, oder „keine“ | `CelexNummer`, freiwillig |
 
-„Station davor“ ist hier die Vorlage oder der Antrag, in **einem** Feld statt
-auf fünf Arten.
+„Station davor“ ist hier die Vorlage oder der Antrag, bei allen im selben Feld.
+Zum Entwurf führt von dort dessen „Station davor“. Ein eigenes Feld für den
+Entwurf wäre dieselbe Angabe zweimal.
 
 ## 4. Ein Gesetz, ausgefüllt
 
@@ -167,6 +173,7 @@ ist erfunden:
   "Lizenz": "https://creativecommons.org/licenses/by/4.0/",
   "Von": "Organisation",
   "Name": "Beispielverein",
+  "Text": "https://…/stellungnahme-3.pdf",
   "Veroeffentlichung": "mit Namen",
   "Paragraph": "§ 15 Abs. 2"
 }
@@ -230,6 +237,9 @@ Wechselt ein Land ins RIS und lässt Felder leer, verliert es dort Haken.
 „Bleibt auffindbar“ hat ein eigenes Kästchen beim Entwurf. Als „☐ Ende der
 Frist“ las sich dieselbe Lücke, als nenne das Land gar kein Ende.
 
+Eine Lücke, die sich wiederholt hat, gilt als geschlossen, wenn die fünf Fälle
+danach alle stimmen (`vision-bestandsaufnahme.md`, Abschnitt 5).
+
 Adresse, Verfahrensnummer und „Station davor“ stehen einmal für alle Dokumente
 bei „Bund und Länder gemeinsam“, denn ohne Vereinbarung kann sie niemand
 ausfüllen. Einzige Ausnahme ist der Verweis der Vorlage auf den Entwurf: Den
@@ -241,7 +251,7 @@ Salzburg:
 | | Datenstruktur | Angaben |
 |---|---|---|
 | **Landesregierung** | | |
-| Entwurf und Frist | ☐ RIS‑Format (heute Website und PDF) | ✓ Text · ✓ Beginn der Frist · ✓ Ende der Frist · ✓ Stellungnahme an · ✓ EU‑Richtlinie · ☐ Bleibt auffindbar · ☐ Lizenz |
+| Entwurf mit Frist | ☐ RIS‑Format (heute Website und PDF) | ✓ Text · ✓ Beginn der Frist · ✓ Ende der Frist · ✓ Stellungnahme an · ✓ EU‑Richtlinie · ☐ Bleibt auffindbar · ☐ Lizenz |
 | Stellungnahmen | ☐ gemeinsame Felder (heute Website) | ✓ beim Entwurf zu finden · ☐ Lizenz |
 | Regierungsvorlage | ☐ RIS‑Format (heute Register und PDF) | ✓ Text · ☐ Verweis auf den Entwurf · ✓ Antwort auf die Anregungen (als Text) · ☐ Lizenz |
 | Gesetzblatt | ✓ RIS‑Format | ✓ Text · ✓ Link zur Vorlage · ☐ EU‑Richtlinie · ✓ Lizenz |
@@ -254,7 +264,7 @@ Der Bund, als Gegenprobe:
 | | Datenstruktur | Angaben |
 |---|---|---|
 | **Bundesregierung** | | |
-| Entwurf und Frist | ✓ RIS‑Format | ✓ Text · ✓ Beginn · ✓ Ende der Frist · ☐ Stellungnahme an (heute beim Parlament) · ☐ EU‑Richtlinie (heute im Vorblatt, das RIS hat kein Feld) · ✓ Bleibt auffindbar · ✓ Lizenz |
+| Entwurf mit Frist | ✓ RIS‑Format | ✓ Text · ✓ Beginn · ✓ Ende der Frist · ☐ Stellungnahme an (heute beim Parlament) · ☐ EU‑Richtlinie (heute im Vorblatt, das RIS hat kein Feld) · ✓ Bleibt auffindbar · ✓ Lizenz |
 | Regierungsvorlage | ✓ RIS‑Format | ✓ Text · ☐ Verweis auf den Entwurf (heute beim Parlament, das RIS hat kein Feld) · ☐ Antwort je Anregung · ✓ Lizenz |
 | Gesetzblatt | ✓ RIS‑Format | ✓ Text · ☐ Link zur Vorlage (nur die Nummer) · ✓ EU‑Richtlinie · ✓ Lizenz |
 | **Parlament** | | |

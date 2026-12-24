@@ -10,8 +10,11 @@ Zeitleiste und zu den Zahlen im Text. Nur Gesetze, keine Verordnungen.
 Beantwortet jede Station auf dem Weg eines Gesetzes die sieben Fragen der
 Seite? In der Übersicht zählt, ob die Antwort überhaupt veröffentlicht ist,
 als Daten, als Dokument oder auf einer Website. Ob der Monitor sie liest,
-fragt die Übersicht nicht. Das Gesetzblatt steht bei allen zehn im RIS und
-wurde nicht eigens geprüft.
+fragt die Übersicht nicht. Das Gesetzblatt steht bei allen zehn im RIS. Was
+dort in welchem Feld steht, ist für die Häkchenliste gezählt (Abschnitt 5).
+Eine Lücke der Übersicht ist nur dabei: Kärntens Gesetzblatt nennt die Vorlage
+nirgends, weder in einem Feld (0 von 66) noch im Text (0 von 27 gelesenen).
+Darum steht es dort auf „teilweise“.
 
 Fünf Ergebnisse je Prüfung:
 
@@ -408,77 +411,96 @@ Kästchen sind Antworten der Übersicht,** und ihr Beleg steht in Abschnitt 3.
 Hier stehen die übrigen: wonach die Übersicht nicht fragt, und wo die Liste
 strenger ist. Der Test vergleicht jede Zeile mit der Seite.
 
-Für das Gesetzblatt gezählt: RIS, Anwendungen `LgblAuth` und `BgblAuth`, alle 588 Landesgesetze, elf davon Verfassungsgesetze, und 87 Bundesgesetze (BGBl. I) vom 01.10.2024 bis 23.12.2026, gezählt am 24.12.2026.
+Für das Gesetzblatt gezählt: RIS, Anwendungen `LgblAuth` und `BgblAuth`, alle
+585 Landesgesetze, elf davon Verfassungsgesetze, und alle 219 Bundesgesetze
+(BGBl. I) vom 01.10.2024 bis 23.12.2026, gezählt am 24.12.2026. Drei weitere
+Einträge führt das RIS als Landesgesetz, sie sind aber Kundmachungen oder eine
+Verordnung (Burgenland 31/2026, Steiermark 146/2024, Tirol 88/2026) und zählen
+nicht mit.
+
+**Wann das Feld für die EU‑Richtlinie als vergessen gilt:** wenn das Gesetz
+selbst die Richtlinie nennt, die es umsetzt, und `CelexNummer` leer ist.
+Gesucht wurde im Volltext nach „Richtlinie“, „RL“ und „CELEX“, jeder Treffer
+mit leerem Feld ist gelesen. Ein einzelnes Gesetz ist ein Versehen, das Häkchen
+bleibt und nennt es. Mehrere sind eine Lücke. Geschlossen ist sie, wenn die
+fünf umsetzenden Gesetze danach alle ein ausgefülltes Feld haben: in
+Oberösterreich seit 2025, in Niederösterreich seit März 2026. In Tirol sind es
+seit der letzten Lücke vier.
 
 | Wer | Dokument | Kästchen | Stand | Beleg |
 |---|---|---|---|---|
-| alle zehn | Entwurf und Frist | Ende der Frist | erledigt | Abschnitt 6, „Alle zehn Stellen nennen das Ende der Frist, solange sie läuft“. Ob es danach stehen bleibt, sagt das Kästchen „Bleibt auffindbar“ |
-| alle zehn | Gesetzblatt | RIS‑Format | erledigt | alle 675 Gesetze der Zählung haben im RIS eine Fassung als XML und eine feste Adresse (ELI) |
+| alle zehn | Entwurf mit Frist | Ende der Frist | erledigt | Abschnitt 6, „Alle zehn Stellen nennen das Ende der Frist, solange sie läuft“. Ob es danach stehen bleibt, sagt das Kästchen „Bleibt auffindbar“ |
+| alle zehn | Gesetzblatt | RIS‑Format | erledigt | alle 804 Gesetze der Zählung haben im RIS eine Fassung als XML und eine feste Adresse (ELI) |
 | alle zehn | Gesetzblatt | Text | erledigt | dieselbe Fassung; dass sie in Paragraphen gegliedert ist, gelesen an den 153 Gesetzen, in denen „Richtlinie“ vorkommt und das Feld für sie leer ist. Bei den vier Bundesfinanzgesetzen darunter steht der Text in einer Beilage, auch als XML |
 | alle zehn | Gesetzblatt | Lizenz | erledigt | die offenen Daten des RIS stehen unter CC BY 4.0 (`/quellen`) |
-| alle neun Länder | Entwurf und Frist | RIS‑Format | offen | die Anwendung `Begut` des RIS enthält nur Entwürfe des Bundes (`docs/api-exploration.md`) |
+| alle neun Länder | Entwurf mit Frist | RIS‑Format | offen | die Anwendung `Begut` des RIS enthält nur Entwürfe des Bundes (`docs/api-exploration.md`) |
 | alle neun Länder | Regierungsvorlage | RIS‑Format | offen | die Anwendung `RegV` enthält nur Vorlagen des Bundes |
 | alle neun Länder | Beschlossener Text | RIS‑Format | offen | im RIS steht erst das Gesetzblatt; in welcher Form der Text vorher steht, sagt Abschnitt 3 („Was steht im Text?“) |
 | alle neun Länder | vor dem Gesetzblatt | Lizenz | offen | Abschnitt 3, letzte Frage jeder Station. Ausgenommen sind die Landtage der Steiermark, Tirols und Vorarlbergs, siehe unten |
 | alle zehn | Stellungnahmen | gemeinsame Felder | offen | es gibt keine gemeinsame Festlegung (`mitreden-formate-europa.md`) |
 | alle zehn | Verfahren | ELI‑DL | offen | kein Register eines Landtags und keine Schnittstelle des Parlaments gibt ELI‑DL aus (`landtagsregister.md`, `docs/api-exploration.md`) |
-| Bund | Entwurf und Frist | RIS‑Format | erledigt | von den 165 Entwürfen der XXVIII. GP fehlt im RIS einer (60/ME); in der XXVII. GP waren es 12 von 350 |
-| Bund | Entwurf und Frist | Ende der Frist | erledigt | Feld `EndeBegutachtungsfrist` der Anwendung `Begut` |
-| Bund | Entwurf und Frist | Stellungnahme an | offen | die Felder der Anwendung `Begut`: keines sagt, wohin man schreibt. Das Formular steht beim Parlament |
-| Bund | Entwurf und Frist | EU‑Richtlinie | offen | dieselben Felder: keines für einen Rechtsakt der EU. Das Vorblatt nennt ihn (Abschnitt 3) |
-| Bund | Entwurf und Frist | Lizenz | erledigt | die offenen Daten des RIS stehen unter CC BY 4.0 |
+| Bund | Entwurf mit Frist | RIS‑Format | erledigt | von den 165 Entwürfen der XXVIII. GP fehlt im RIS einer (60/ME); in der XXVII. GP waren es 12 von 350 |
+| Bund | Entwurf mit Frist | Ende der Frist | erledigt | Feld `EndeBegutachtungsfrist` der Anwendung `Begut` |
+| Bund | Entwurf mit Frist | Stellungnahme an | offen | die Felder der Anwendung `Begut`: keines sagt, wohin man schreibt. Das Formular steht beim Parlament |
+| Bund | Entwurf mit Frist | EU‑Richtlinie | offen | dieselben Felder: keines für einen Rechtsakt der EU. Das Vorblatt nennt ihn (Abschnitt 3) |
+| Bund | Entwurf mit Frist | Lizenz | erledigt | die offenen Daten des RIS stehen unter CC BY 4.0 |
 | Bund | Stellungnahmen | Lizenz | offen | das Parlament nimmt alles zu Stellungnahmen von der Weiterverwendung aus (`/quellen`) |
 | Bund | Regierungsvorlage | RIS‑Format | erledigt | Anwendung `RegV`, seit 2004 (Abschnitt 6) |
+| Bund | Regierungsvorlage | Verweis auf den Entwurf | offen | Felder der Anwendung `RegV`: keines für den Entwurf. Beim Parlament steht der Verweis, bei zusammengeführten Entwürfen nicht immer (Abschnitt 3) |
 | Bund | Regierungsvorlage | Lizenz | erledigt | die offenen Daten des RIS stehen unter CC BY 4.0 |
-| Bund | Gesetzblatt | Link zur Vorlage | offen | 71 der 87 Gesetze gehen auf eine Vorlage zurück; das Feld `Regierungsvorlage` nennt bei allen 71 die Nummer, bei keinem einen Link |
-| Bund | Gesetzblatt | EU‑Richtlinie | erledigt | Feld `CelexNummer` bei 51 der 87 Gesetze; leer blieb es bei einem, das eine Richtlinie umsetzt (BGBl. I Nr. 62/2026) |
+| Bund | Gesetzblatt | Link zur Vorlage | offen | 127 der 219 Gesetze gehen auf eine Vorlage zurück; das Feld `Regierungsvorlage` nennt bei allen 127 die Nummer, bei keinem einen Link. 71 nennen einen Initiativantrag, 21 nur einen Ausschussbericht |
+| Bund | Gesetzblatt | EU‑Richtlinie | erledigt | Feld `CelexNummer` bei 54 der 219 Gesetze; leer trotz Umsetzung nur BGBl. I Nr. 75/2026 (LMSVG, „Umsetzungshinweis“ in § 106). Gegenprobe über das Vorblatt: Von 35 Gesetzen aus einem Entwurf, der EU‑Recht umsetzt, ist das Feld bei dreien leer (67/2025, 68/2026, 79/2026); weder Entwurf noch Gesetz nennen dort eine Richtlinie. BGBl. I Nr. 62/2026 sagt nur, eine Förderung diene „auch der Umsetzung einschlägiger Richtlinien“, und nennt keine |
 | Bund | Verfahren | Lizenz | erledigt | Listen CC BY 4.0, Dokumente freie Werke (`/quellen`); auf data.gv.at tragen die Ausschussberichte, Beschlüsse und Protokolle CC BY 3.0 AT |
 | Bund | Beschlossener Text | Lizenz | erledigt | dieselbe Angabe |
 | Bund | Beschlossener Text | RIS‑Format | offen | der Beschluss steht beim Parlament, bei 67 Entwürfen der XXVI. und XXVII. GP fehlt er (Abschnitt 3) |
-| Burgenland | Gesetzblatt | Link zur Vorlage | offen | 81 von 83 mit der Nummer in `Regierungsvorlage` oder `Initiativantrag`, keines mit Link |
-| Burgenland | Gesetzblatt | EU‑Richtlinie | erledigt | 21 von 83; leer trotz Umsetzung nur LGBl. Nr. 35/2025 |
-| Kärnten | Gesetzblatt | Link zur Vorlage | offen | bei keinem der 66 ist ein Feld ausgefüllt |
+| Burgenland | Gesetzblatt | Link zur Vorlage | offen | alle 82 mit der Nummer in `Regierungsvorlage` (64) oder `Initiativantrag` (18), keines mit Link |
+| Burgenland | Gesetzblatt | EU‑Richtlinie | erledigt | 21 von 82; leer trotz Umsetzung nur LGBl. Nr. 35/2025. Nr. 34/2025 passt § 37b Straßengesetz an zwei Richtlinien an, sagt aber nichts von einer Umsetzung |
+| Kärnten | Gesetzblatt | Link zur Vorlage | offen | bei keinem der 66 ist ein Feld ausgefüllt; auch im Text nennt keines der 27 gelesenen seine Vorlage |
 | Kärnten | Gesetzblatt | EU‑Richtlinie | offen | bei keinem der 66; mindestens sechs sagen im Text selbst, dass sie eine Richtlinie umsetzen |
 | Niederösterreich | Gesetzblatt | Link zur Vorlage | erledigt | 50 von 51 mit Link in `Materialien`, das 51. mit Link auf den Abänderungsantrag |
-| Niederösterreich | Gesetzblatt | EU‑Richtlinie | erledigt | 8 von 51; leer trotz Umsetzung nur LGBl. Nr. 33/2025 |
+| Niederösterreich | Gesetzblatt | EU‑Richtlinie | erledigt | 8 von 51. Leer trotz Umsetzung vier: LGBl. Nr. 33 und 63/2025, 1 und 12/2026 (05.01. und 02.02.2026). Die fünf umsetzenden Gesetze seit 30.03.2026 haben alle ein ausgefülltes Feld (21, 35, 38, 42 und 52/2026) |
 | Oberösterreich | Gesetzblatt | Link zur Vorlage | offen | bei keinem der 42 ist ein Feld für die Vorlage ausgefüllt; die Nummer steht im Text des Gesetzblatts |
-| Oberösterreich | Gesetzblatt | EU‑Richtlinie | erledigt | 9 von 42; leer trotz Umsetzung nur LGBl. Nr. 99/2024 |
+| Oberösterreich | Gesetzblatt | EU‑Richtlinie | erledigt | 9 von 42. Leer trotz Umsetzung drei, alle Ende 2024 (LGBl. Nr. 99, 100 und 127/2024); alle neun umsetzenden seit 2025 mit ausgefülltem Feld |
 | Salzburg | Gesetzblatt | Link zur Vorlage | erledigt | 73 von 96 mit Link auf die Vorlage, 22 auf den Antrag, alle 96 auf den Ausschussbericht |
 | Salzburg | Gesetzblatt | EU‑Richtlinie | offen | bei keinem der 96, auch bei keinem der 467 Gesetze seit 2015; mindestens sechs sagen im Text selbst, dass sie eine Richtlinie umsetzen |
-| Steiermark | Gesetzblatt | Link zur Vorlage | erledigt | 66 von 67 mit Link in `Materialien`; ohne nur LGBl. Nr. 146/2024 |
-| Steiermark | Gesetzblatt | EU‑Richtlinie | erledigt | 11 von 67; kein Gesetz gefunden, das eine Richtlinie umsetzt und das Feld leer lässt |
-| Tirol | Gesetzblatt | Link zur Vorlage | erledigt | 88 von 89 mit Link in `Materialien`; ohne nur LGBl. Nr. 88/2026 |
-| Tirol | Gesetzblatt | EU‑Richtlinie | offen | 16 von 89; leer trotz Umsetzung LGBl. Nr. 70 und 71/2026 |
+| Steiermark | Gesetzblatt | Link zur Vorlage | erledigt | alle 66 mit Link in `Materialien` |
+| Steiermark | Gesetzblatt | EU‑Richtlinie | erledigt | 11 von 66; kein Gesetz gefunden, das eine Richtlinie umsetzt und das Feld leer lässt |
+| Tirol | Gesetzblatt | Link zur Vorlage | erledigt | alle 88 mit Link in `Materialien` |
+| Tirol | Gesetzblatt | EU‑Richtlinie | offen | 16 von 88; leer trotz Umsetzung drei: LGBl. Nr. 73/2024, 70 und 71/2026 (17. und 18.08.2026). Seither vier umsetzende Gesetze, alle mit ausgefülltem Feld |
 | Vorarlberg | Gesetzblatt | Link zur Vorlage | offen | alle 31 mit der Nummer, nur eines mit Link |
 | Vorarlberg | Gesetzblatt | EU‑Richtlinie | erledigt | 7 von 31; leer trotz Umsetzung nur LGBl. Nr. 58/2026, kundgemacht am Tag vor der Zählung |
 | Wien | Gesetzblatt | Link zur Vorlage | erledigt | alle 63 mit Link in `Materialien` |
 | Wien | Gesetzblatt | EU‑Richtlinie | erledigt | 19 von 63; kein Gesetz gefunden, das eine Richtlinie umsetzt und das Feld leer lässt |
-| Burgenland | Entwurf und Frist | Ende der Frist | erledigt | bleibt nach dem Ende stehen (Abschnitt 3, Begutachtung, „Bleibt alles auffindbar?“) |
-| Oberösterreich | Entwurf und Frist | Ende der Frist | erledigt | bleibt nach dem Ende stehen (Abschnitt 3, Begutachtung, „Bleibt alles auffindbar?“) |
-| Steiermark | Entwurf und Frist | Ende der Frist | erledigt | bleibt nach dem Ende stehen (Abschnitt 3, Begutachtung, „Bleibt alles auffindbar?“) |
-| Tirol | Entwurf und Frist | Stellungnahme an | erledigt | die Adresse steht auf der Liste des Landes (gespeicherte Seite vom 29.11.2026). In der Übersicht ist die Frage gesperrt, weil dort auch die Stellungnahmen dazugehören |
+| Wien | Entwurf mit Frist | Ende der Frist | erledigt | beim Entwurf, solange er im Netz steht (Abschnitt 3, Begutachtung, „Bleibt alles auffindbar?“) |
+| Burgenland | Entwurf mit Frist | Ende der Frist | erledigt | bleibt nach dem Ende stehen (Abschnitt 3, Begutachtung, „Bleibt alles auffindbar?“) |
+| Oberösterreich | Entwurf mit Frist | Ende der Frist | erledigt | bleibt nach dem Ende stehen (Abschnitt 3, Begutachtung, „Bleibt alles auffindbar?“) |
+| Steiermark | Entwurf mit Frist | Ende der Frist | erledigt | bleibt nach dem Ende stehen (Abschnitt 3, Begutachtung, „Bleibt alles auffindbar?“) |
+| Tirol | Entwurf mit Frist | Stellungnahme an | erledigt | die Adresse steht auf der Liste des Landes (gespeicherte Seite vom 29.11.2026). In der Übersicht ist die Frage gesperrt, weil dort auch die Stellungnahmen dazugehören |
 | Kärnten | Verfahren | Eingang der Vorlage | offen | die Seite nennt den Tag der Regierungssitzung (`kaernten.ts`). In der Übersicht zählt das als beantwortet, denn dort ist nach irgendeinem Tag gefragt |
-| Oberösterreich | Verfahren | Abstimmung nach Klubs | offen | 17 von 81 Beschlüssen sagen nur „mehrstimmig“ (Abschnitt 3). In der Übersicht zählt das als beantwortet |
+| Oberösterreich | Verfahren | Wer wie gestimmt hat | offen | 17 von 81 Beschlüssen sagen nur „mehrstimmig“ (Abschnitt 3). In der Übersicht zählt das als beantwortet |
+| Steiermark | Regierungsvorlage | Lizenz | offen | derselbe Eintrag des Landtags; er spricht von seinen Dokumenten und sagt nicht, ob die Vorlagen der Landesregierung dazugehören |
 | Steiermark | Verfahren | Lizenz | erledigt | Eintrag des Landtags auf data.gv.at, CC BY 4.0, gelesen am 23.12.2026 |
 | Steiermark | Beschlossener Text | Lizenz | erledigt | Eintrag des Landtags auf data.gv.at, CC BY 4.0, gelesen am 23.12.2026 |
+| Tirol | Regierungsvorlage | Lizenz | offen | derselbe Eintrag des Landtags; er spricht von seinen Dokumenten und sagt nicht, ob die Vorlagen der Landesregierung dazugehören |
 | Tirol | Verfahren | Lizenz | erledigt | Eintrag des Landtags auf data.gv.at, CC BY 4.0, gelesen am 23.12.2026 |
 | Tirol | Beschlossener Text | Lizenz | erledigt | Eintrag des Landtags auf data.gv.at, CC BY 4.0, gelesen am 23.12.2026 |
+| Vorarlberg | Regierungsvorlage | Lizenz | offen | derselbe Eintrag des Landtags; er spricht von seinen Dokumenten und sagt nicht, ob die Vorlagen der Landesregierung dazugehören |
 | Vorarlberg | Verfahren | Lizenz | erledigt | Eintrag des Landtags auf data.gv.at, CC BY 4.0, gelesen am 23.12.2026 |
 | Vorarlberg | Beschlossener Text | Lizenz | erledigt | Eintrag des Landtags auf data.gv.at, CC BY 4.0, gelesen am 23.12.2026 |
 | Bundeskanzleramt | RIS für die Länder öffnen | Für ihre Entwürfe | offen | Anwendung `Begut`: nur der Bund |
 | Bundeskanzleramt | RIS für die Länder öffnen | Für ihre Vorlagen | offen | Anwendung `RegV`: nur der Bund |
 | Bundeskanzleramt | Felder im RIS anlegen | Stellungnahme an | offen | Felder der Anwendung `Begut`, gelesen am 24.12.2026 an zehn Einträgen (`docs/api-exploration.md`, Abschnitt 2) |
 | Bundeskanzleramt | Felder im RIS anlegen | EU‑Richtlinie beim Entwurf | offen | dieselben zehn Einträge und zehn Vorlagen: kein `CelexNummer`; bei `LgblAuth` und `BgblAuth` gibt es das Feld |
-| Bundeskanzleramt | Felder im RIS anlegen | Station davor | offen | die Zählung oben: fünf Arten, auf die Vorlage zu verweisen (`vision-datenstruktur.md`, Abschnitt 1); für den Entwurf kein Feld |
+| Bundeskanzleramt | Felder im RIS anlegen | Station davor | offen | die Zählung oben: drei Arten, auf die Vorlage zu verweisen, und beim Bund nur die Nummer (`vision-datenstruktur.md`, Abschnitt 1); für den Entwurf kein Feld in `RegV` |
 | Bundeskanzleramt | Felder im RIS anlegen | Verfahrensnummer | offen | kein Feld; der Monitor ordnet über Titel, Ministerium und Datum zu (`server/utils/ris/risJoin.ts`) |
 | Bundeskanzleramt | Felder im RIS anlegen | Antworten auf Anregungen | offen | Felder der Anwendung `RegV`: keines |
 | Bundeskanzleramt | Feste Adressen vergeben | Für Entwürfe und Vorlagen | offen | dieselben Einträge von `Begut` und `RegV`: keine Adresse nach ELI, anders als bei `LgblAuth` und `BgblAuth` |
-| Bundeskanzleramt | Feste Adressen vergeben | In den Meldungen an die EU | offen | Abschnitt 6, die 140 Meldungen |
+| Bundeskanzleramt | Meldungen an die EU | Mit fester Adresse des Gesetzes | offen | Abschnitt 6, die 140 Meldungen: 87 mit Link ins RIS, keine mit der festen Adresse |
 | Bund und Länder gemeinsam | Eine gemeinsame Regel | Welche Angaben Pflicht sind | offen | keine Festlegung für die Stationen vor dem Gesetzblatt gefunden |
 | Bund und Länder gemeinsam | Eine gemeinsame Regel | Wie Adresse und Verfahrensnummer lauten | offen | ELI gibt es im RIS nur für Gesetzblätter und geltendes Recht |
 | Bund und Länder gemeinsam | Eine gemeinsame Regel | Wer die Regel betreut | offen | in keiner der Quellen gefunden, die für diese Seite gelesen wurden (Abschnitt 2 und `mitreden-formate-europa.md`) |
 
-Worauf sich „Was es braucht“ und „Wie es aussieht“ stützen. Gelesen heißt: im
+Worauf sich „Es braucht“ und „So sieht es dann aus“ stützen. Gelesen heißt: im
 RIS am 23.12.2026. Es ist unsere Lesart, keine Rechtsauskunft.
 
 | Aussage | Beleg |
@@ -566,8 +588,22 @@ Schweiz stehen seit 24.12.2026 nicht mehr auf der Seite:
   1921“ hielt nicht.
 - **Burgenlands ältere Vorlagen.** Die Listen seit 2005 sind geöffnet, die
   Dokumente darin nur für 2024 bis 2026.
-- **Tirol.** Was in der Landtagsevidenz steht, wissen wir nicht. Die Seite sagt
-  darum „gesperrt“ und nicht „fehlt“.
+- **Tirol.** Seit dem 15.12.2026 liest der Monitor die Landtagsevidenz nicht
+  mehr, weil der Landtag Programme dort nicht lesen lässt. Bis dahin gelesen
+  sind die Dokumente der Entwürfe, die Stellungnahmen, die Vorlage, der Bericht
+  des Ausschusses mit der Abstimmung dort und der beschlossene Text
+  (`datenlage.ts`). Von diesen sagt die Seite „Steht in der Landtagsevidenz“,
+  von allem anderen, dass Programme es nicht nachsehen dürfen. Der Stand heißt
+  überall „gesperrt“ und nicht „fehlt“: Wie vollständig sie ist, wissen wir
+  nicht.
+- **Gibt es überall einen Ausschussbericht?** Wien und Vorarlberg zeigen zu
+  Gesetzen keinen. Ob es dort einen schriftlichen gibt, sagt keine Seite. Das
+  Kästchen wäre auch mit dem Vermerk erledigt, dass es keinen gibt.
+  Niederösterreich zeigt den Antrag des Ausschusses, den Beschluss und den
+  Bericht der Sitzung und behält sein Häkchen.
+- **EU‑Recht in Wiens Entwürfen.** Gelesen ist der Abschnitt im Vorblatt bei
+  5 von 5 Entwürfen. Ob einer davon eine Richtlinie umsetzt und sie dort nennt,
+  ist nicht festgehalten. Die Seite sagt darum nur, dass es den Abschnitt gibt.
 - **Austausch unter den Ländern.** Ob die Länder ihre Entwürfe einander auf
   anderem Weg schicken, etwa über die Verbindungsstelle der Bundesländer, ist
   nicht geprüft. Die Seite sagt darum nur, was der Konsultationsmechanismus

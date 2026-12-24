@@ -123,6 +123,12 @@ describe('the inventory of the ten', () => {
     expect(visionStand('sbg', 'vorlage')).toBe('teils')
   })
 
+  it('marks the Gesetzblatt „teilweise" exactly where it names its Vorlage nowhere', () => {
+    const ohne = VISION_STELLEN.filter(({ key }) => /nennt die Vorlage nicht/.test(VISION_EIGENES[key].kaestchen['gesetzblatt.vorlage']![1]))
+    expect(ohne.map((s) => s.key)).toEqual(['ktn'])
+    expect(VISION_STELLEN.filter(({ key }) => VISION_BESTAND[key].gesetzblatt)).toEqual(ohne)
+  })
+
   it('gives every one of the ten a licence of its own, with its words', () => {
     for (const { key } of VISION_STELLEN) expect(VISION_BESTAND[key].lizenz.worte.length, key).toBeGreaterThan(10)
   })
@@ -210,25 +216,44 @@ describe('the checklist', () => {
     for (const g of alle) {
       for (const z of g.zeilen) {
         for (const p of [...(z.struktur ? [z.struktur] : []), ...z.angaben]) expect(p.worte, `${g.name}, ${z.name}, ${p.name}`).toMatch(/^[A-ZÄÖÜ„\d].*\.\)?$/)
-        expect(z.braucht, z.name).toMatch(/\.$/)
+        // What is done once for all has its need at the line; the rest at each open box.
+        if (VISION_GEMEINSAM.includes(g)) expect(z.braucht, z.name).toMatch(/^[a-zäöü].*\.$/)
+        else expect(z.braucht, z.name).toBeUndefined()
         expect(z.wie, z.name).toMatch(/\.$/)
       }
     }
   })
 
-  it('names in its words the slip that takes no tick away, and out of how many', () => {
-    // As many as the count in the RIS holds (`docs/research/vision-bestandsaufnahme.md`, section 5).
-    expect(VISION_EIGENES.stmk.kaestchen['gesetzblatt.vorlage']![1]).toContain('einem von 67')
-    expect(VISION_EIGENES.t.kaestchen['gesetzblatt.vorlage']![1]).toContain('einem von 89')
-    expect(rows.get('Steiermark|Gesetzblatt|Link zur Vorlage')!.beleg).toContain('66 von 67')
-    expect(rows.get('Tirol|Gesetzblatt|Link zur Vorlage')!.beleg).toContain('88 von 89')
+  it('names every law that left the EU\'s directive out, as the memo does, and counts them the same', () => {
+    const ZAHL: Record<string, number> = { eines: 1, drei: 3 }
+    for (const { key, name } of VISION_STELLEN) {
+      const [stand, worte] = VISION_EIGENES[key].kaestchen['gesetzblatt.eu']!
+      const { beleg } = rows.get(`${name}|Gesetzblatt|EU‑Richtlinie`)!
+      // „70 und 71/2026" is two laws of one year.
+      for (const [nummer] of worte.matchAll(/\d+(?: und \d+)?\/20\d\d/g)) expect(beleg, `${name}: ${nummer}`).toContain(nummer)
+      const wieViele = Object.keys(ZAHL).find((z) => new RegExp(`bis auf ${z}\\b|Bei ${z}\\b`).test(worte))
+      if (wieViele) expect(beleg, name).toContain(wieViele === 'eines' ? 'leer trotz Umsetzung nur' : `leer trotz Umsetzung ${wieViele}`)
+      // A closed gap says since when, and never that it is there still.
+      if (/^Seit /.test(worte)) expect([stand, /Leer trotz Umsetzung (drei|vier)/.test(beleg)], name).toEqual(['ja', true])
+    }
+  })
+
+  it('says at every open box what it takes, and at no other', () => {
+    for (const { name, zeilen } of listen) {
+      for (const z of zeilen) {
+        for (const p of [z.struktur!, ...z.angaben]) {
+          if (p.stand === 'fehlt') expect(p.braucht, `${name}, ${z.name}, ${p.name}`).toMatch(/^[a-zäöü].*\.$/)
+          else expect(p.braucht, `${name}, ${z.name}, ${p.name}`).toBeUndefined()
+        }
+      }
+    }
   })
 
   it('asks for the documents and entries of our proposal, and in its structure', () => {
     const namen = (key: string) => VORSCHLAG.VISION_VORSCHLAG.find((d) => d.key === key)!
     const kopf = namen('kopf').felder.map((f) => f.name)
     for (const d of VISION_DOKUMENTE) {
-      expect(namen(d.key).struktur, d.name).toBe(d.struktur)
+      expect(namen(d.key).struktur, d.name).toBe(d.struktur.name)
       const felder = [...kopf, ...namen(d.key).felder.map((f) => f.name)]
       for (const name of ['Text', 'Beginn der Frist', 'Ende der Frist', 'Stellungnahme an', 'EU‑Richtlinie', 'Lizenz']) {
         if (d.angaben.some((a) => a.name === name)) expect(felder, `${d.name}: ${name}`).toContain(name)
@@ -237,10 +262,17 @@ describe('the checklist', () => {
   })
 
   it('names who has a box ticked already in the order of the page, never the reader\'s own', () => {
-    expect(visionSchonBei('gesetzblatt', 'vorlage', 'bund').map((s) => s.name)).toEqual(['Niederösterreich', 'Salzburg', 'Steiermark', 'Tirol', 'Wien'])
-    expect(visionSchonBei('gesetzblatt', 'vorlage', 'w').map((s) => s.key)).not.toContain('w')
+    expect(visionSchonBei('gesetzblatt', 'vorlage', 'bund')!.map((s) => s.name)).toEqual(['Niederösterreich', 'Salzburg', 'Steiermark', 'Tirol', 'Wien'])
+    expect(visionSchonBei('gesetzblatt', 'vorlage', 'w')!.map((s) => s.key)).not.toContain('w')
+    expect(visionSchonBei('entwurf', 'struktur', 'sbg')!.map((s) => s.name)).toEqual(['Bund'])
     expect(visionSchonBei('verfahren', 'struktur', 'bund')).toEqual([])
-    expect(visionSchonBei('regel', 'pflicht', 'bund')).toEqual([])
+    expect(visionSchonBei('regel', 'pflicht', 'bund')).toBeNull()
+  })
+
+  it('compares an entry of a document in the structure only with others that are in it too', () => {
+    // The nine name the address on their websites; the RIS field the Bund lacks nobody has.
+    expect(visionSchonBei('entwurf', 'an', 'bund')).toBeNull()
+    expect(visionSchonBei('entwurf', 'beginn', 'bgld')!.map((s) => s.key)).toContain('bund')
   })
 
   it('counts and ranks nothing', () => {
@@ -272,7 +304,7 @@ describe('the seven questions', () => {
   })
 
   it('describes each structure the list names once, by its name', () => {
-    const named = new Set<string>(VISION_DOKUMENTE.map((d) => d.struktur))
+    const named = new Set<string>(VISION_DOKUMENTE.map((d) => d.struktur.name))
     named.delete('gemeinsame Felder')
     // ELI is what the addresses follow; „gemeinsame Felder" is ours, and stands in the proposal.
     expect(ZIEL.VISION_STANDARDS_DE.liste.map((s) => s.name).sort()).toEqual([...named, 'ELI'].sort())

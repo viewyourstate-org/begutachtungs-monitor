@@ -161,7 +161,7 @@ export const VISION_EINWAENDE_DE = {
     },
     {
       frage: 'Braucht es dafür neue Gesetze?',
-      kurz: 'In Salzburg haben wir die Gesetze durchgesehen und nichts gefunden, wofür es ein neues bräuchte. Meist reicht eine Anweisung im eigenen Haus oder eine Entscheidung des Landtags.',
+      kurz: 'In Salzburg haben wir die Gesetze durchgesehen und nichts gefunden, wofür es ein neues bräuchte. Dort reichen Anweisungen im eigenen Haus, Entscheidungen im Landtag und Vereinbarungen zwischen den Stellen.',
       mehr: [
         'Im RIS dürfen auch Daten stehen, die nur über das Recht von Bund, Ländern und Gemeinden informieren (§ 13 Bundesgesetzblattgesetz). So steht dort das geltende Recht aller neun Länder. Der Bund stellt seit 2004 auch seine Entwürfe hinein.',
         'Beim Gesetzblatt war mehr nötig, weil es rechtlich verbindlich ist. Dafür wurde 2012 die Verfassung ergänzt. Ein Entwurf ist nicht verbindlich, er informiert nur.',
@@ -181,14 +181,14 @@ export const VISION_EINWAENDE_DE = {
       kurz: 'Bund und Länder miteinander, ihre Regierungen und Parlamente. Für das meiste gibt es schon Standards, nur für das Mitreden noch keinen fertigen.',
       mehr: [
         'Für das Mitreden an Gesetzen haben wir auch anderswo in Europa keinen fertigen Standard gefunden. Eine Grundlage gibt es: ELI‑DL beschreibt Verfahren und ihre Ereignisse. Welche Arten von Ereignissen und Dokumenten es gibt, legt jeder Staat selbst fest. Österreich kann also selbst bestimmen, welche Angaben zu Frist, Stellungnahme und Antwort dazugehören. Unser Vorschlag dafür steht oben.',
-        'Verwendet wird ELI‑DL heute vom Europäischen Parlament. Verantwortlich ist die Arbeitsgruppe hinter ELI, die ELI Task Force. Die letzte Fassung ist von 2023, und ob eine weitere kommt, ist offen. Darum gehört zur Einigung auch, wer die gemeinsame Regel in Österreich betreut.',
+        'Zur Einigung gehört auch, wer die gemeinsame Regel in Österreich betreut. Wir haben niemanden gefunden, der heute dafür zuständig ist.',
       ],
     },
     {
       frage: 'Ist der Bund nicht schon am Ziel?',
       kurz: 'Noch nicht. Seine Entwürfe und Regierungsvorlagen stehen schon im RIS. Es fehlen feste Adressen, eine gemeinsame Nummer mit dem Parlament und meist auch die Antwort auf die Anregungen.',
       mehr: [
-        'Derselbe Entwurf steht im RIS und beim Parlament, aber ohne gemeinsame Nummer. Einzelne fehlen im RIS. Eine feste Adresse nach dem Standard ELI bekommt dort erst, was im Gesetzblatt steht.',
+        'Derselbe Entwurf steht im RIS und beim Parlament, aber ohne gemeinsame Nummer. Einzelne fehlen im RIS. Eine feste Adresse nach dem Standard ELI bekommt dort erst, was im Gesetzblatt steht. Das Parlament veröffentlicht Stellungnahmen und Verfahren in eigener Datenstruktur.',
         `Von den ${accounts.vorlagen} Regierungsvorlagen dieser Gesetzgebungsperiode, die aus einem begutachteten Entwurf entstanden, sagen ${NICHTS_DAZU} nichts darüber, was sie aus der Begutachtung übernommen haben. Gezählt ist das am ${formatDateDe(accounts.readOn)}.`,
       ],
     },

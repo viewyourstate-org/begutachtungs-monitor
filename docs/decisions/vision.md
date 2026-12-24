@@ -162,6 +162,12 @@ table. What an entry holds, and the other areas: `docs/decisions.md`.
   the words say so, and nothing announces it: it stands in the opened answer.
   A year a register claims to begin with is opened or put down as its claim:
   Niederösterreich's „1921" had nothing behind it.
+- **The Gesetzblatt is there for all ten, with one gap** (24.12.2026):
+  Kärnten's names its Vorlage neither in a field nor in the text, so its mark
+  is „teilweise". The checklist says it for every one of the ten by field, and
+  the overview would have contradicted it. Whether a link or a directive's
+  number stands in the right field is the checklist's question, not the
+  overview's.
 - **The licence is a column of its own and never decides a station.** It is
   missing or unclear nearly everywhere before the Gesetzblatt; counted in, it
   would grey every station and hide the rest. The words say what stands
@@ -211,9 +217,14 @@ table. What an entry holds, and the other areas: `docs/decisions.md`.
   Six sheets of running text one after the other hid the figures between
   them. A figure of its own has the site's form for one (`StatTiles`): serif,
   on a line above its words.
-- **Where a station answers every question in the same words they stand
-  once**, under „Alle Fragen" (`VisionStelleDetail`): Tirol's closed register
-  said one sentence up to six times per station.
+- **Questions a station answers in the same words stand together, the words
+  once** (`VisionStelleDetail`): Tirol's closed register said one sentence up
+  to six times per station.
+- **Of a closed register the page says what was read there before it closed**
+  (24.12.2026): „Steht in der Landtagsevidenz" for the documents, the
+  Stellungnahmen and the text the Landtag passed, which the monitor read until
+  14.12.2026, and that programs may not look for the rest. „Steht allenfalls"
+  sounded as if the Landtag might publish nothing.
 
 ## The checklist (`/vision/aenderungen`)
 
@@ -249,16 +260,40 @@ table. What an entry holds, and the other areas: `docs/decisions.md`.
   the Bund's drafts are in the structure already and the RIS has no field.
 - **„Bleibt auffindbar" is a box of its own.** As „☐ Ende der Frist" the
   same gap read as if a Land named no end at all.
+- **A gap that kept coming back is closed once the five cases after it are all
+  in order** (24.12.2026). The page is about who has something left to change.
+  Niederösterreich left the EU's directive out of its Gesetzblatt four times
+  up to February 2026 and has filled it in five times out of five since, so
+  its box is ticked and says since when; Oberösterreich the same since 2025.
+  Tirol's last gap is of August 2026, with four after it, and stays open.
+  Rejected: twelve months without a gap, by which a Land that changed its
+  practice in spring would read as if it had not. What counts as a gap there
+  is the same for all ten: the law itself names the directive it carries out.
 - **Four groups, by who is responsible:** Landesregierung, Landtag (at the
   Bund Bundesregierung and Parlament, which publishes the Stellungnahmen
   too), Bundeskanzleramt, Bund und Länder gemeinsam. The last two are the
-  same under every publisher and say so („einmal für alle zehn"): what a
-  Land waits for has to be seen where it looks. Who runs a system adds a
-  field, who writes fills it in.
+  same under every publisher and stand under a band of their own („Einmal
+  für alle zehn"): what a Land waits for has to be seen where it looks, and
+  as two more groups they read as that Land's own open work. Who runs a
+  system adds a field, who writes fills it in.
+- **What it takes stands at each open box** („Es braucht …"), not once per
+  line (24.12.2026). Three readers in different roles looked for what could
+  be done alone, and one sentence per line mixed
+  „a sentence beside the document" with „an agreement with the
+  Bundeskanzleramt". Only the shared lines, which one body does as a whole,
+  keep one for the line.
 - **An opened line says who has done it already,** each name a link to the
-  same line in their list, then what it takes („Was es braucht") and what it
-  looks like once done. No legal basis per line: what we read of Salzburg's
-  laws stands in the answer on new laws.
+  same line in their list, or that nobody has yet, and at the end what it
+  looks like once done. Where the document is in the structure here and
+  nowhere else, nobody is named: the Bund's „Stellungnahme an" is open for
+  want of a field in the RIS, and a Land that names the address on its
+  website has not done that. No legal basis per line: what we read of
+  Salzburg's laws stands in the answer on new laws.
+- **The yardstick is named before the first box** (24.12.2026): our proposal,
+  no rule anybody is bound by. Without it an empty box reads like a duty that
+  was neglected.
+- **Under the list a link leads to the evidence** in the public repository.
+  A journalist will not take a tick, or its absence, on our word.
 - **Every line's words are in the page, open or not** (`hidden`, not
   `v-if`): a program that fetches the address gets the whole list. Before,
   an assistant that opened the page saw thirteen titles.
@@ -273,8 +308,8 @@ table. What an entry holds, and the other areas: `docs/decisions.md`.
   (`visionDatenstruktur.ts`, `VisionVorschlag`; reasons and the mapping to
   ELI and ELI‑DL: `docs/research/vision-datenstruktur.md`). A list that asks
   for a common structure nobody has written down asks for nothing one could
-  do. It takes the RIS's fields, marks the new ones, and says that nobody
-  decided it. An entry stands once: the EU's directive at the draft and in
+  do. It takes the RIS's fields, says at an entry when the RIS has it for no
+  document or for the Gesetzblatt alone, and says that nobody decided it. An entry stands once: the EU's directive at the draft and in
   the Gesetzblatt, not at the Vorlage between them.
 - **A tick or a remark comes by e-mail, with a public address as proof**
   (maintainer, 24.12.2026; `VisionMelden`). A box changes when we have seen

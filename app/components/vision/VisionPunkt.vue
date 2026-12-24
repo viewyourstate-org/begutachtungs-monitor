@@ -8,6 +8,6 @@ defineProps<{ stand: VisionHaken; name: string }>()
 <template>
   <span class="flex items-start gap-2">
     <VisionKaestchen :stand="stand" class="mt-0.5" />
-    <span><span class="sr-only">{{ DE.stand[stand] }}: </span>{{ name }}<slot /></span>
+    <span><span class="sr-only">{{ DE.legende[stand] }}: </span>{{ name }}<slot /></span>
   </span>
 </template>

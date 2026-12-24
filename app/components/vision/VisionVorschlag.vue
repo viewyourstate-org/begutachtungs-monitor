@@ -26,7 +26,7 @@ const namen = (felder: readonly { name: string }[]) => felder.map((f) => f.name)
         <div class="space-y-3 border-t border-hairline bg-page py-4 pr-5 pl-11 text-sm leading-relaxed text-ink-secondary">
           <dl class="space-y-2">
             <div v-for="f in d.felder" :key="f.name" class="grid gap-x-6 @[44rem]:grid-cols-[14rem_minmax(0,1fr)]">
-              <dt class="font-medium text-ink">{{ f.name }}<span v-if="f.neu" class="font-normal text-ink-secondary"> ({{ DE.neu }})</span></dt>
+              <dt class="font-medium text-ink">{{ f.name }}<span v-if="f.imRis" class="block font-normal text-ink-secondary">{{ DE.imRis[f.imRis] }}</span></dt>
               <dd>{{ f.text }}</dd>
             </div>
           </dl>
@@ -34,7 +34,7 @@ const namen = (felder: readonly { name: string }[]) => felder.map((f) => f.name)
         </div>
       </details>
     </div>
-    <p class="mt-3 text-sm leading-relaxed text-ink-secondary">{{ DE.pflicht }} {{ DE.neuText }}</p>
+    <p class="mt-3 text-sm leading-relaxed text-ink-secondary">{{ DE.pflicht }}</p>
     <Disclosure class="mt-4">
       <template #summary>{{ DE.beispiel.summary }}</template>
       <p class="mt-2 text-sm text-ink-secondary">{{ DE.beispiel.text }}</p>
