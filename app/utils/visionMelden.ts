@@ -21,12 +21,12 @@ export const VISION_MITMACHEN_DE = {
   },
   schreiben: {
     label: 'Uns schreiben',
-    text: 'Eine E-Mail reicht, von wem auch immer. Wer geschrieben hat, steht nicht auf der Seite.',
+    text: 'Eine E-Mail reicht, schreiben können alle. Wir veröffentlichen nicht, wer uns geschrieben hat.',
     was: 'E-Mail-Adresse',
     kopieren: 'Kopieren',
     anlaesse: [
       { label: 'Zu einem Kästchen', text: 'was neu ist oder nicht stimmt, und die öffentliche Adresse, unter der man es sieht. Sobald wir das geprüft haben, ändert sich das Häkchen.' },
-      { label: 'Zum Vorschlag', text: 'was eine Stelle heute schon liefern kann, was nicht und warum, und was anders sein sollte.' },
+      { label: 'Zu unserem Vorschlag für die Datenstruktur', text: 'welche Angaben eine Stelle heute schon liefern kann, welche nicht und warum, oder was wir am Vorschlag ändern sollten.' },
     ],
   },
 } as const

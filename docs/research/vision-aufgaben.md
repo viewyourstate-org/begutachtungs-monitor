@@ -191,7 +191,7 @@ vorbereitete E-Mail öffnen:
   nichts, wenn sich ein Assistent irrt oder jemand etwas Falsches schreibt.
 - **Ohne Meldung geht es auch:** Die vierteljährliche Runde
   (`docs/routines.md`) liest jede Zeile neu.
-- **Wer geschrieben hat, steht nicht auf der Seite.**
+- **Wir veröffentlichen nicht, wer uns geschrieben hat.**
 - **Datenschutzerklärung:** Dort steht heute, dass E-Mails „ausschließlich zur
   Beantwortung verwendet“ werden. Einem Hinweis nachzugehen ist mehr als das.
   Der Satz ist vor dem Start anzupassen.
