@@ -270,7 +270,7 @@ export const VISION_BESTAND: Readonly<Record<VisionStelle, VisionBestand>> = {
       parlament: {
         dokumente: ['ja', 'Ausschussbericht und Sitzungsprotokoll.'],
         auffindbar: ['ja', 'Im Register des Landtags, nach dessen Angabe seit Mai 1994.'],
-        ereignis: ['ja', 'Tag und Abstimmung, meist nach Klubs.'],
+        ereignis: ['ja', 'Tag und Abstimmung nach Klubs.'],
         text: ['fehlt', 'Der Ausschussbericht enthält nur seine Änderungen. Den beschlossenen Text zeigt erst das Gesetzblatt.'],
         zusammenhang: ['ja', 'Der Ausschussbericht nennt die Nummer der Vorlage.'],
         mitreden: ['fehlt', AEUSSERN],

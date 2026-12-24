@@ -252,7 +252,7 @@ Monitor beim Abruf anlegt.
 | Regierungsvorlage | Darf ich die Daten weiterverwenden? | Lücke belegt | keine Lizenz, nur ein allgemeiner Hinweis des Landes auf das Urheberrecht; auf data.gv.at keine Entwürfe und bei allen 11 Einträgen keine Lizenz; § 11 Abs. 1 und § 15 Abs. 1 DDSG-Gesetz erlauben die Weiterverwendung (data.gv.at und RIS, 23.12.2026) |
 | Parlament | Wo finde ich die Dokumente? | ja | 247 Ausschussberichte zu Vorlagen der 16. und 17. GP im Register, Sitzungsprotokolle als eigene Dokumentart (`landtagsregister.md`) |
 | Parlament | Bleibt alles auffindbar? | ja | Register nach Angabe des Landtags seit Mai 1994, dieselben 247 Berichte |
-| Parlament | Was ist an der Station passiert? | ja | Tag im Register; Abstimmung in 53 von 54 gelesenen Ausschussberichten, 22 nennen die Klubs, 29 „einstimmig“ (`laender.md`, „Measured figures“) |
+| Parlament | Was ist an der Station passiert? | ja | Tag im Register; die Abstimmung des Landtags steht in allen 54 gespeicherten Ausschussberichten zu Vorlagen (29 einstimmig, 25 nach Klubs) und in allen 102 zu Anträgen, 15. bis 17. GP (24.12.2026). Die 53 von 54 in `laender.md` zählen, was der Monitor liest |
 | Parlament | Was steht im Text? | Lücke belegt | der Ausschussbericht nennt nur seine Änderung (Nr. 515: ein neuer § 48b); den beschlossenen Text zeigt erst das Landesgesetzblatt |
 | Parlament | Womit hängt die Station zusammen? | ja | alle 247 Ausschussberichte zu Vorlagen der 16. und 17. GP nennen die Nummer der Vorlage im Titel (gespeicherte Listen) |
 | Parlament | Wie kann ich mitreden? | Lücke belegt | keine Stellungnahme vorgesehen; beim Gegenstand steht nichts dazu |
