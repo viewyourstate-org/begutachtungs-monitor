@@ -31,9 +31,9 @@
  * THE COUNT is of the boxes beside it (maintainer, 24.12.2026), and there is
  * none for a publisher as a whole.
  */
-import { VISION_DOC_PARAM, type VisionStelle } from '#shared/utils/visionAddress'
+import { VISION_DOC_PARAM, visionZeileId, type VisionStelle } from '#shared/utils/visionAddress'
 import { VISION_LISTE_DE as DE, VISION_LISTENZEILEN, visionGezaehlt, visionListenzeichen, type VisionListengruppe } from '~/utils/visionHaekchen'
-import { VISION_ANFANG_CLASS, VISION_LISTE_COLUMNS, visionOpenAt, visionToggleTo } from '~/utils/visionZeilen'
+import { VISION_ANFANG_CLASS, VISION_LISTE_COLUMNS, visionOpenAt, visionToggleTo, visionZeileTo } from '~/utils/visionZeilen'
 
 const props = defineProps<{
   /** The columns' names, the structure's aside. */
@@ -52,8 +52,6 @@ const mitWerKann = computed(() => props.gruppen.map((g) => ({ ...g, werKann: pro
 const route = useRoute()
 const offen = computed(() => visionOpenAt(route.query[VISION_DOC_PARAM], VISION_LISTENZEILEN))
 const isOpen = (key: string) => offen.value === key
-/** A line of either list, opened and in view. */
-const zurZeile = (key: string) => ({ query: { ...route.query, [VISION_DOC_PARAM]: key }, hash: `#dokument-${key}` })
 const toggleTo = (key: string) => visionToggleTo(route.query, VISION_DOC_PARAM, key, offen.value)
 const stay = useStayPut(() => offen.value)
 </script>
@@ -66,11 +64,11 @@ const stay = useStayPut(() => offen.value)
     <div class="px-5 pt-4 pb-1">
       <h4 class="card-heading">{{ g.name }}</h4>
       <p v-if="g.dazu" class="text-sm leading-relaxed text-ink-secondary">{{ g.dazu }}</p>
-      <p v-if="g.werKann" class="text-sm leading-relaxed text-ink-secondary">{{ g.werKann.before }}<NuxtLink v-if="g.werKann.link" :to="g.werKann.link.zeile ? zurZeile(g.werKann.link.zeile) : { query: route.query, hash: '#fuer-alle' }" class="link-inline">{{ g.werKann.link.label }}</NuxtLink>.</p>
+      <p v-if="g.werKann" class="text-sm leading-relaxed text-ink-secondary">{{ g.werKann.before }}<NuxtLink v-if="g.werKann.link" :to="g.werKann.link.zeile ? visionZeileTo(route.query, g.werKann.link.zeile) : { query: route.query, hash: '#fuer-alle' }" class="link-inline">{{ g.werKann.link.label }}</NuxtLink>.</p>
       <p v-if="g.sperre" class="text-sm leading-relaxed" :class="g.sperre.selbst ? [VISION_ANFANG_CLASS, 'mt-1.5 mb-1 w-fit text-ink'] : 'text-ink-secondary'">{{ g.sperre.worte }}</p>
     </div>
     <ul role="list" class="pb-2">
-      <li v-for="z in g.zeilen" :id="`dokument-${z.key}`" :key="z.key" :data-deep-link="isOpen(z.key) || undefined" class="scroll-mt-4 @[44rem]:scroll-mt-12">
+      <li v-for="z in g.zeilen" :id="visionZeileId(z.key)" :key="z.key" :data-deep-link="isOpen(z.key) || undefined" class="scroll-mt-4 @[44rem]:scroll-mt-12">
         <div class="relative px-5 py-3 text-sm leading-snug text-ink hover:bg-hover" :class="VISION_LISTE_COLUMNS">
           <div class="flex items-start gap-2">
             <UIcon name="i-lucide-chevron-down" class="mt-0.5 size-4 shrink-0 text-ink-muted transition-transform" :class="isOpen(z.key) && 'rotate-180'" aria-hidden="true" />
@@ -80,7 +78,7 @@ const stay = useStayPut(() => offen.value)
                 :to="toggleTo(z.key)"
                 replace
                 :aria-expanded="isOpen(z.key) ? 'true' : 'false'"
-                :aria-controls="`dokument-${z.key}-details`"
+                :aria-controls="`${visionZeileId(z.key)}-details`"
                 class="scroll-mt-4 font-medium focus-ring-off @[44rem]:scroll-mt-14 after:absolute after:inset-0 focus-visible:after:outline-2 focus-visible:after:-outline-offset-2 focus-visible:after:outline-accent"
                 @click="stay"
               >{{ z.name }}</NuxtLink>
@@ -96,7 +94,7 @@ const stay = useStayPut(() => offen.value)
             </li>
           </ul>
         </div>
-        <div :id="`dokument-${z.key}-details`" :hidden="!isOpen(z.key)" class="my-1 border-y border-hairline bg-page px-5 py-4">
+        <div :id="`${visionZeileId(z.key)}-details`" :hidden="!isOpen(z.key)" class="my-1 border-y border-hairline bg-page px-5 py-4">
           <VisionListenDetail :zeile="z" :stelle="stelle" />
         </div>
       </li>

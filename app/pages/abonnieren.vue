@@ -25,13 +25,13 @@
  * subscriptions still are, and the rest of the page
  * stands: it touches no other endpoint.
  *
- * Each row carries its anchor (`subscribeAnchorOf`), so the line on a list
+ * Each row carries its anchor (`sourceSlug`), so the line on a list
  * leads to its own source. After the sources, a paragraph on the feed of a
  * filtered list (22.12.2026): its link stands on the list itself, so
  * nothing here to click but the lists. What is counted when a calendar or reader
  * fetches an address stands on `/datenschutz#feeds`, not here.
  */
-import { LAND_CODES, LAND_DRAFTS_CLOSED, SOURCE_NAME, type SourceCode, landDraftsClosedDe } from '#shared/utils/laender'
+import { LAND_CODES, LAND_DRAFTS_CLOSED, SOURCE_NAME, type SourceCode, landDraftsClosedDe, sourceSlug } from '#shared/utils/laender'
 import { gapDe } from '#shared/utils/gaps'
 import { RSS_MAX_ITEMS } from '#shared/utils/feedCap'
 import { BUND_DRAFTS_PATH, LAENDER_DRAFTS_PATH } from '#shared/utils/levelPaths'
@@ -41,7 +41,7 @@ import { feedUrlsOf } from '~/composables/useFeedUrls'
 import { useLateFetch } from '~/composables/useLateFetch'
 import { halfState } from '~/utils/draftFilters'
 import { blockStateLine } from '~/utils/lateBlocks'
-import { SUBSCRIBE_DE, SUBSCRIBE_LAENDER_ANCHOR, subscribeAnchorOf } from '~/utils/subscribe'
+import { SUBSCRIBE_DE, SUBSCRIBE_LAENDER_ANCHOR } from '~/utils/subscribe'
 import GapNote from '~/components/ui/GapNote.vue'
 import SubscribeRow from '~/components/ui/SubscribeRow.vue'
 
@@ -52,12 +52,12 @@ usePageSeo({
 })
 
 const { siteUrl } = useRuntimeConfig().public
-const rowOf = (code: SourceCode, name: string) => ({ code, name, anchor: subscribeAnchorOf(code), ...feedUrlsOf(siteUrl, code) })
+const rowOf = (code: SourceCode, name: string) => ({ code, name, anchor: sourceSlug(code), ...feedUrlsOf(siteUrl, code) })
 const bund = rowOf('bund', 'Alle Entwürfe des Bundes')
 const laender = LAND_CODES.filter((code) => !LAND_DRAFTS_CLOSED.includes(code)).map((code) => rowOf(code, SOURCE_NAME[code]))
 /* A Land whose drafts are not read has nothing to subscribe to: said under
  * the rows, at the anchor its row had. */
-const laenderClosed = LAND_DRAFTS_CLOSED.map((code) => ({ code, anchor: subscribeAnchorOf(code), text: gapDe('outOfScope', `${landDraftsClosedDe(code)}.`) }))
+const laenderClosed = LAND_DRAFTS_CLOSED.map((code) => ({ code, anchor: sourceSlug(code), text: gapDe('outOfScope', `${landDraftsClosedDe(code)}.`) }))
 
 /* Until 11.12.2026 awaited with no deadline, so a cold list held the whole
  * page. 10 s, as the dashboard's Ministerialentwürfe: it reads the cached

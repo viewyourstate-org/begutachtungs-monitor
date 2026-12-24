@@ -223,10 +223,10 @@ Einwände.
 
 ## 8. Was noch fehlt
 
-- **Tirol:** acht Zeilen sind „nicht einsehbar“. Gesperrt ist die
-  Landtagsevidenz für Programme, nicht für Menschen. Wer sie im Browser
-  durchsieht, kann diese Zeilen füllen. Dasselbe gilt für die Protokolle in
-  Kärnten (Nr. 11 und 12).
+- **Tirol:** acht Zeilen sind „nicht einsehbar“, weil die Landtagsevidenz
+  Programme nicht lesen lässt, ebenso die Protokolle in Kärnten (Nr. 11 und
+  12). Sie bleiben gesperrt: Die Vision fragt danach, was Programme lesen
+  können, darum sieht dort niemand von Hand nach (24.12.2026).
 - **Nr. 7:** Belegt ist nur, dass zu einer einzigen Richtlinie keine der 140
   Meldungen die feste Adresse nennt, nicht aufgeteilt nach Ländern.
 - **Rechtsgrundlagen:** Welches Gesetz was regelt, ist nur für Salzburg

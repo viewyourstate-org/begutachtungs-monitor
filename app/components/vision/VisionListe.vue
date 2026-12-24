@@ -44,16 +44,14 @@
  * first choice the link that was pressed is gone, so the select takes the
  * focus.
  */
-import { VISION_SOURCE_PARAM, visionSourceId } from '#shared/utils/visionAddress'
-import { VISION_STELLEN } from '~/utils/visionBestand'
-import { VISION_GEMEINSAM, VISION_LISTE_DE as DE, visionGewaehlt, visionListe, visionListHref, type VisionListenzeichen } from '~/utils/visionHaekchen'
+import { VISION_SOURCE_PARAM } from '#shared/utils/visionAddress'
+import { VISION_GEMEINSAM, VISION_LISTE_DE as DE, VISION_WAHL, visionGewaehlt, visionListe, visionListHref, type VisionListenzeichen } from '~/utils/visionHaekchen'
 import { VISION_ANFANG_CLASS } from '~/utils/visionZeilen'
 
 const route = useRoute()
 const router = useRouter()
 const { siteUrl } = useRuntimeConfig().public
 
-const wahl = VISION_STELLEN.map((s) => ({ ...s, id: visionSourceId(s.key) }))
 const zurWahl = (id: string) => ({ query: { ...route.query, [VISION_SOURCE_PARAM]: id } })
 const stelle = computed(() => visionGewaehlt(route.query[VISION_SOURCE_PARAM]))
 const gewaehlt = computed({ get: () => stelle.value?.id ?? '', set: (id) => void router.replace(zurWahl(id)) })
@@ -78,7 +76,7 @@ const LEGENDE = Object.keys(DE.legende) as VisionListenzeichen[]
           <div class="flex flex-wrap items-center gap-x-4 gap-y-2 border-b border-hairline px-5 py-3">
             <label :for="wahlId" class="sr-only">{{ DE.wahl }}</label>
             <TokenSelect :id="wahlId" v-model="gewaehlt" block class="w-full @[44rem]:max-w-60">
-              <TokenOption v-for="s in wahl" :key="s.id" :value="s.id">{{ s.name }}</TokenOption>
+              <TokenOption v-for="s in VISION_WAHL" :key="s.id" :value="s.id">{{ s.name }}</TokenOption>
             </TokenSelect>
             <CopyButton :text="`${siteUrl}${visionListHref(stelle.key)}`" :what="DE.link.was" quiet class="-ml-2 @[44rem]:ml-0">{{ DE.link.kopieren }}</CopyButton>
           </div>
@@ -87,7 +85,7 @@ const LEGENDE = Object.keys(DE.legende) as VisionListenzeichen[]
         <div v-else class="px-5 py-5">
           <h4 class="card-heading">{{ DE.welche }}</h4>
           <ul role="list" class="mt-2 grid grid-cols-2 gap-x-6 @[36rem]:grid-cols-3 @[52rem]:grid-cols-5">
-            <li v-for="s in wahl" :key="s.id"><NuxtLink :to="zurWahl(s.id)" class="link-inline inline-block py-1.5">{{ s.name }}</NuxtLink></li>
+            <li v-for="s in VISION_WAHL" :key="s.id"><NuxtLink :to="zurWahl(s.id)" class="link-inline inline-flex min-h-target items-center">{{ s.name }}</NuxtLink></li>
           </ul>
         </div>
       </TableFrame>

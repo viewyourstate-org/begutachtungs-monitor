@@ -12,8 +12,7 @@ const route = useRoute()
  * The levels, top down (10.12.2026, maintainer's decision): „EU · Bund ·
  * Länder · Wege · Daten" for „Entwürfe · Anliegen · EU-Recht · Wege ·
  * Daten". The header said what a page lists; it now says whose lawmaking
- * it is, in the order `LEVELS` already gives Bund before Länder and in the
- * order a law travels: the EU act, the federal draft, the Land's law. With
+ * it is, in the order a law travels: the EU act, the federal draft, the Land's law. With
  * Austria alone the EU is the top of one ladder, no longer a jurisdiction
  * beside the countries. Anliegen have no label of their own because they
  * exist at every level: each level's label leads to the level's own page

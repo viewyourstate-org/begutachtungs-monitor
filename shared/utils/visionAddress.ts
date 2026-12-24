@@ -6,8 +6,7 @@
  *
  * Pure module (auto-imported; vitest imports it relatively).
  */
-import type { LandCode } from '../types'
-import { LAND_SLUG } from './laender'
+import type { SourceCode } from './laender'
 
 /** The first part: what it is about. */
 export const VISION_PATH = '/vision'
@@ -26,14 +25,14 @@ export const VISION_CHANGES_PATH = '/vision/aenderungen'
 export const VISION_SOURCE_PARAM = 'quelle'
 /** On the third part, `?dokument=vorlage` opens a line of the checklist. */
 export const VISION_DOC_PARAM = 'dokument'
+/** The anchor of that line. */
+export const visionZeileId = (key: string) => `dokument-${key}`
+/** On the second part, the questions per station with who answers them, and its address: where the site says what the Bund and the Länder publish. */
+export const VISION_OVERVIEW_ID = 'uebersicht'
+export const VISION_OVERVIEW_PATH = `${VISION_GAPS_PATH}#${VISION_OVERVIEW_ID}`
 /** The anchor of one standard in our proposal on the third part, by its key there (`VISION_VORSCHLAG`). */
 export const visionStandardId = (key: string) => `standard-${key}`
 export const visionStandardHref = (key: string) => `${VISION_CHANGES_PATH}#${visionStandardId(key)}`
 
-/** One of the ten that make laws: the Bund or a Land. */
-export type VisionStelle = 'bund' | LandCode
-
-/** A publisher's `?quelle=`, and the anchor of its checklist: the Land's slug, `bund` for the Bund. */
-export function visionSourceId(stelle: VisionStelle): string {
-  return stelle === 'bund' ? 'bund' : LAND_SLUG[stelle]
-}
+/** One of the ten that make laws: the Bund or a Land. Its `?quelle=`, and the anchor of its checklist, is its `sourceSlug`. */
+export type VisionStelle = SourceCode

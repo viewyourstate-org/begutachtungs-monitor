@@ -10,8 +10,7 @@
 
   WHITE SHEET, STICKY HEAD (`TableFrame`, `app/utils/table.ts`): a head
   cannot stick inside a box that scrolls sideways, so the table fits its
-  column, and below a sheet of 44rem it stacks, as the matrices of
-  `/vision` do: each row a block, its name with the toggle first, every
+  column, and below a sheet of 44rem it stacks: each row a block, its name with the toggle first, every
   answer under its column's name, a group's name over its first column.
 
   COLUMN GROUPS: consecutive columns with the same `group` share a bar in
@@ -19,9 +18,8 @@
 
   HEADS ALIGN LIKE THEIR COLUMN (maintainer, 04.12.2026): left, because a
   column here holds words, and words read from the left edge the eye
-  follows down; `/vision`'s heads are centred because its columns hold
-  centred marks alone. A head sits on the bottom of its row, on the data
-  it names, as `/vision`'s do: hung from the top, „Frist" stood a line
+  follows down. A head sits on the bottom of its row, on the data it
+  names: hung from the top, „Frist" stood a line
   above „Wer Stellung / nehmen kann".
 
   FOOT: what holds for every row stands once in a strip at the foot of the
@@ -50,12 +48,11 @@
 
   OPENING: a link per row (`aria-expanded`, `aria-controls`) that writes
   the page's one open row into the address (`?zeile=`, the branch's review,
-  04.12.2026, maintainer: as `/vision`'s `?quelle=`, so a row opens
+  04.12.2026, maintainer: as `?quelle=` on `/vision/aenderungen`, so a row opens
   without JavaScript, find-in-page reaches its wording and the address can
   be sent; a button and any number of open rows in client state until
   then). Its click area covers the whole line (maintainer, 04.12.2026), by the
-  stretched `::after` the `/vision` matrix uses too
-  (`TABLE_ROW_STRETCH`): one control, its focus ring on the overlay; below
+  stretched `::after` (`TABLE_ROW_STRETCH`): one control, its focus ring on the overlay; below
   44rem the `<tr>` holds it, from 44rem the `<th>`, reaching the sheet's
   right edge by `100cqw`. The whole line takes the hover ground, marks
   included (maintainer, 04.12.2026: the contrast on hover does not
@@ -214,7 +211,7 @@ const RULE = '@[44rem]:border-t @[44rem]:border-hairline'
         <caption class="sr-only">
           {{ caption }}
         </caption>
-        <!-- Fixed layout: the names' column as wide as `/vision`'s, the answers as wide as `widths` says or in equal shares of the rest. The browser's own widths gave a column of long answers the room and squeezed its neighbour to a word per line. One `<colgroup>` per run of a group, so a group's head names its own columns only. -->
+        <!-- Fixed layout: the names' column by its own class, the answers as wide as `widths` says or in equal shares of the rest. The browser's own widths gave a column of long answers the room and squeezed its neighbour to a word per line. One `<colgroup>` per run of a group, so a group's head names its own columns only. -->
         <colgroup>
           <col :class="TABLE_NAME_COL">
         </colgroup>

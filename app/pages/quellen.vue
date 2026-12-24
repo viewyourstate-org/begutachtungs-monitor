@@ -104,6 +104,8 @@ import { LAND_CODES, LAND_DRAFTS_CLOSED, LAND_NAME, landDraftsClosedDe } from '#
 import { isClosedUrl } from '#shared/utils/closedSources'
 import { EU_ADDRESSES, LAND_ADDRESSES, landtagRegisterAddress, type LandAddresses, type SourceAddress } from '#shared/utils/quellenAdressen'
 import { LAND_ANTRAEGE_CLOSED, LAND_ANTRAEGE_READ, landRegistersClosedDe, landtageDe } from '#shared/utils/landAntraege'
+import { PAGE_NAME_DE } from '#shared/utils/pageNames'
+import { VISION_GAPS_PATH, VISION_OVERVIEW_PATH } from '#shared/utils/visionAddress'
 
 usePageSeo({
   title: DATEN_TITLE_DE.quellen,
@@ -217,7 +219,7 @@ const TIROL_VERORDNUNGEN = LAND_ADDRESSES.t.verordnungen
       Bedingungen. Bei jedem Text auf einer Entwurfsseite steht, woher er
       stammt; Gliederung und Markierung sind vom Monitor. Was der Bund und die
       Länder zu einem Gesetzesentwurf veröffentlichen und was nicht, steht unter
-      <NuxtLink to="/vision/luecken#uebersicht" class="link-inline">Vision: Was noch fehlt</NuxtLink>.
+      <NuxtLink :to="VISION_OVERVIEW_PATH" class="link-inline">{{ PAGE_NAME_DE[VISION_GAPS_PATH] }}</NuxtLink>.
     </p>
 
     <ProseSection id="bund" heading="Bund" first>

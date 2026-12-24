@@ -32,9 +32,12 @@
  * touching the page. Pure module.
  */
 
+import { listDe } from '#shared/utils/draftList/listDe'
+
 /** What an answer to a suggestion can say, in a sentence. As in Croatia and Estonia (`docs/research/mitreden-formate-europa.md`). */
 export const VISION_ANTWORT_STUFEN = ['gefolgt', 'teilweise gefolgt', 'nicht gefolgt', 'zur Kenntnis genommen'] as const
-const STUFEN_DE = `${VISION_ANTWORT_STUFEN.slice(0, -1).join(', ')} oder ${VISION_ANTWORT_STUFEN.at(-1)}`
+/** Them in a sentence: „gefolgt, … oder zur Kenntnis genommen“. */
+export const VISION_ANTWORT_STUFEN_DE = listDe(VISION_ANTWORT_STUFEN, 'oder')
 
 /** `imRis`: where the RIS has no such field today: for no document, or for the Gesetzblatt alone. Said only of what belongs into the RIS. `punkte`: what an entry has to fulfil, where a filled field alone does not show it; `grenze`: what they leave open. */
 export interface VisionFeldVorschlag { name: string; text: string; imRis?: 'neu' | 'gesetzblatt'; punkte?: readonly { name: string; text: string }[]; grenze?: string }
@@ -106,7 +109,7 @@ const DOKUMENTE = [
           { name: 'Zeitpunkt', text: 'Die Liste erscheint spätestens mit der Vorlage. Kam keine Stellungnahme, steht das dort.' },
           { name: 'Herkunft', text: 'Jede Antwort nennt die Stellungnahmen, auf die sie sich bezieht. Nicht öffentliche werden nur gezählt.' },
           { name: 'Vollständigkeit', text: 'Jede Stellungnahme kommt mindestens einmal vor, auch eine, die nur zustimmt.' },
-          { name: 'Inhalt', text: `Jede Antwort nennt die Anregung, also den einzelnen Änderungswunsch, in einem Satz, eine von vier Stufen (${STUFEN_DE}) und den Grund.` },
+          { name: 'Inhalt', text: `Jede Antwort nennt die Anregung, also den einzelnen Änderungswunsch, in einem Satz, eine von vier Stufen (${VISION_ANTWORT_STUFEN_DE}) und den Grund.` },
         ],
         grenze: 'Ob auf jeden einzelnen Wunsch eine Antwort kam und ob der Grund überzeugt, lässt sich so nicht prüfen. Das beurteilt, wer die Stellungnahme geschrieben hat: Die Antwort verweist auf sie.',
       },

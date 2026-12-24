@@ -39,10 +39,10 @@
  * ministry's feed until 22.12.2026, still answers for those subscribed to
  * it and is offered nowhere.
  */
-import type { SourceCode } from '#shared/utils/laender'
+import { type SourceCode, sourceSlug } from '#shared/utils/laender'
 import { feedFiltersBeyondCalendar, type ListFeedOffer } from '#shared/utils/draftList/feedOffer'
 import { feedUrlsOf, listFeedUrlOf } from '~/composables/useFeedUrls'
-import { SUBSCRIBE_DE, SUBSCRIBE_PATH, subscribeAnchorOf, subscribeFeedLabelDe, subscribeLineLabelDe } from '~/utils/subscribe'
+import { SUBSCRIBE_DE, SUBSCRIBE_PATH, subscribeFeedLabelDe, subscribeLineLabelDe } from '~/utils/subscribe'
 
 const props = defineProps<{
   source?: SourceCode
@@ -125,7 +125,7 @@ const feedLine = computed(() => {
         <!-- The way to every other subscription, in the column of the
              lines' words: it belongs to neither kind. -->
         <NuxtLink
-          :to="{ path: SUBSCRIBE_PATH, hash: `#${subscribeAnchorOf(source)}` }"
+          :to="{ path: SUBSCRIBE_PATH, hash: `#${sourceSlug(source)}` }"
           class="col-start-2 inline-flex min-h-target items-center justify-self-start link-quiet"
         >{{ SUBSCRIBE_DE.more }} →</NuxtLink>
       </div>

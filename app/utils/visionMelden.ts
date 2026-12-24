@@ -11,8 +11,9 @@
  * German copy lives here, so a second language can replace it without
  * touching the page. Pure module.
  */
-import { LAND_SLUG } from '#shared/utils/laender'
-import { VISION_CHANGES_PATH, VISION_PATH, VISION_SOURCE_PARAM, visionSourceId } from '#shared/utils/visionAddress'
+import { listDe } from '#shared/utils/draftList/listDe'
+import { LAND_SLUG, SOURCE_CODES, sourceSlug } from '#shared/utils/laender'
+import { VISION_CHANGES_PATH, VISION_PATH, VISION_SOURCE_PARAM } from '#shared/utils/visionAddress'
 
 /** The section's anchor, for the link under every part's lead. */
 export const VISION_WAS_TUN_ID = 'was-tun'
@@ -94,7 +95,7 @@ export interface VisionAssistentAbsatz {
  */
 export function visionAssistentAbsaetze(email: string): VisionAssistentAbsatz[] {
   const beispiel = LAND_SLUG.sbg
-  const andere = [visionSourceId('bund'), ...Object.values(LAND_SLUG).filter((slug) => slug !== beispiel)]
+  const andere = SOURCE_CODES.map(sourceSlug).filter((slug) => slug !== beispiel)
   return [
     {
       stichwort: 'Worum es geht',
@@ -110,7 +111,7 @@ export function visionAssistentAbsaetze(email: string): VisionAssistentAbsatz[] 
     },
     {
       stichwort: 'Die richtige Liste',
-      teile: ['Der Bund und jedes Land haben eine eigene Liste, Salzburg zum Beispiel unter ', { pfad: `${VISION_CHANGES_PATH}?${VISION_SOURCE_PARAM}=${beispiel}` }, `. Für die anderen steht am Ende ${andere.slice(0, -1).join(', ')} oder ${andere.at(-1)}. Öffne die Liste, um die es bei mir geht.`],
+      teile: ['Der Bund und jedes Land haben eine eigene Liste, Salzburg zum Beispiel unter ', { pfad: `${VISION_CHANGES_PATH}?${VISION_SOURCE_PARAM}=${beispiel}` }, `. Für die anderen steht am Ende ${listDe(andere, 'oder')}. Öffne die Liste, um die es bei mir geht.`],
     },
     {
       stichwort: 'Höchstens drei Vorschläge',

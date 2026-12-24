@@ -14,9 +14,6 @@
  */
 export type Level = 'bund' | 'land'
 
-/** The levels top down, the order every grouping keeps. */
-export const LEVELS: readonly Level[] = ['bund', 'land']
-
 /** A level's name over its group: the bar of a matrix. */
 export const LEVEL_LABEL_DE: Record<Level, string> = {
   bund: 'Bund',
@@ -24,8 +21,8 @@ export const LEVEL_LABEL_DE: Record<Level, string> = {
 }
 
 /**
- * The EU's word beside the levels' (`SITE_LEVEL_LABEL_DE`). No level of
- * `LEVELS`: the EU is a jurisdiction of its own, and `/wege` draws a group
- * for every level, so the EU stays out of that list.
+ * The EU's word beside the levels' (`SITE_LEVEL_LABEL_DE`). No `Level`:
+ * the EU is a jurisdiction of its own, and `/wege` draws a group for every
+ * level.
  */
 export const EU_BAR_LABEL_DE = 'EU'

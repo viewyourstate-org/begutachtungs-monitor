@@ -21,7 +21,8 @@
  * German copy lives here, so a second language can replace it without
  * touching the page. Pure module (vitest imports it relatively).
  */
-import { VISION_CHANGES_PATH, VISION_DOC_PARAM, VISION_SOURCE_PARAM, visionSourceId, type VisionStelle } from '#shared/utils/visionAddress'
+import { sourceSlug } from '#shared/utils/laender'
+import { VISION_CHANGES_PATH, VISION_DOC_PARAM, VISION_SOURCE_PARAM, visionZeileId, type VisionStelle } from '#shared/utils/visionAddress'
 import { VISION_BESTAND, VISION_STELLEN, type VisionAntwort } from './visionBestand'
 import { VISION_LISTE_DE, visionListe, visionListHref, visionZeichen, type VisionDokument, type VisionZeichen } from './visionHaekchen'
 
@@ -96,7 +97,7 @@ export interface VisionStellenantwort { key: VisionStelle; name: string; stand: 
 const zeile = (stelle: VisionStelle, dokument: VisionDokument) => visionListe(stelle).flatMap((g) => g.zeilen).find((z) => z.key === dokument)!
 /** The address of one line of a publisher's checklist, opened and in view. */
 const zeileHref = (stelle: VisionStelle, dokument: VisionDokument) =>
-  `${VISION_CHANGES_PATH}?${VISION_SOURCE_PARAM}=${visionSourceId(stelle)}&${VISION_DOC_PARAM}=${dokument}#dokument-${dokument}`
+  `${VISION_CHANGES_PATH}?${VISION_SOURCE_PARAM}=${sourceSlug(stelle)}&${VISION_DOC_PARAM}=${dokument}#${visionZeileId(dokument)}`
 
 /** What each of the ten says to a question, in the page's order. */
 export function visionZuFrage({ box }: VisionStationsfrage): VisionStellenantwort[] {
@@ -159,9 +160,10 @@ export const VISION_STATIONEN_DE = {
   legende: { ja: 'beantwortet', fehlt: VISION_LISTE_DE.legende.fehlt, gesperrt: VISION_LISTE_DE.legende.gesperrt } satisfies Record<VisionAntwort, string>,
   kopf: { frage: 'Frage', zahl: 'Beantwortet' },
   ueberall: 'Überall schon veröffentlicht:',
-  zahl: (antworten: readonly { stand: VisionAntwort }[]) => {
+  /** „4 von 10, 1 gesperrt", in its two parts: a screen reader hears „beantwortet" after the first. */
+  zahl: (antworten: readonly { stand: VisionAntwort }[]): { ja: string; gesperrt: string } => {
     const mit = (stand: VisionAntwort) => antworten.filter((a) => a.stand === stand).length
-    return `${mit('ja')} von ${antworten.length}${mit('gesperrt') ? `, ${mit('gesperrt')}\u00a0gesperrt` : ''}`
+    return { ja: `${mit('ja')} von ${antworten.length}`, gesperrt: mit('gesperrt') ? `, ${mit('gesperrt')}\u00a0gesperrt` : '' }
   },
   /** The day the inventory was read, as the credit line prints it. */
   asOf: '24.12.2026',

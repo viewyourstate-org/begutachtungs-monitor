@@ -8,7 +8,7 @@
  * could do about it is the third part's.
  */
 import { PAGE_NAME_DE } from '#shared/utils/pageNames'
-import { VISION_GAPS_PATH } from '#shared/utils/visionAddress'
+import { VISION_GAPS_PATH, VISION_OVERVIEW_ID } from '#shared/utils/visionAddress'
 import { VISION_STATIONEN_DE } from '~/utils/visionStationen'
 import { VISION_FRAGEN_DE, VISION_TEILE_DE } from '~/utils/visionTexte'
 import { VISION_RIS_DE } from '~/utils/visionZiel'
@@ -29,7 +29,7 @@ usePageSeo({ title: PAGE_NAME_DE[VISION_GAPS_PATH], description: DE.description 
       <VisionFragen />
     </ProseSection>
 
-    <ProseSection id="uebersicht" :heading="VISION_STATIONEN_DE.heading">
+    <ProseSection :id="VISION_OVERVIEW_ID" :heading="VISION_STATIONEN_DE.heading">
       <p v-for="absatz in VISION_STATIONEN_DE.lead" :key="absatz">{{ absatz }}</p>
       <VisionStationen />
     </ProseSection>

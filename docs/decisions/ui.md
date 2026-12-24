@@ -668,14 +668,12 @@ the reasoning in full stands in that component's header comment.
   from 31.10. to 10.12.2026 were single draft pages, 48 % the Bund's, 10 %
   a Land's); and because each level's list then holds only controls that
   apply to all its rows (`docs/decisions/lists.md`). Top down, EU, Bund,
-  Länder: `LEVELS` (`shared/utils/levels.ts`) already kept Bund and Länder
-  „top down, the order every grouping keeps", and it is the way a law
+  Länder: it is the way a law
   travels, which the monitor follows (the EU act, the federal draft, the
   Land's law). The EU stood last until then because it was modelled as a
   jurisdiction beside countries; with Austria the product (maintainer,
   09.12.2026: no second country, no move to another domain) it is the top
-  of one ladder. `SITE_LEVELS` holds the three; `LEVELS` keeps the
-  country's two, since `/wege` draws a group per level. A label is current
+  of one ladder. `SITE_LEVELS` holds the three, and `/wege` draws a group for each. A label is current
   on its level's lists and on every single page of that level
   (`levelOfPath`): a Bund draft marks „Bund", a Salzburg draft „Länder", an
   EU act „EU"; „Wege" is current on both routes pages. Measured 10.12.2026

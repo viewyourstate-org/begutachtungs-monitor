@@ -317,7 +317,7 @@ export interface RechtslageTableRow<C extends string, D = undefined> {
 
 /**
  * The query parameter that holds the page's one open row (`?zeile=tirol`),
- * as `/vision` holds its open publisher (`?quelle=`): the server renders the
+ * as `/vision/aenderungen` holds the chosen publisher (`?quelle=`): the server renders the
  * row open, so it works without JavaScript, find-in-page reaches it, and the
  * address can be sent (maintainer, 04.12.2026, in the branch's review; a
  * client state with any number of open rows until then).

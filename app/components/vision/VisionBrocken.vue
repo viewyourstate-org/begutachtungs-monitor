@@ -8,8 +8,8 @@
  * and what the rows are ordered by. No bar beside it: a bar would make 46
  * sentences on a licence look like more work than opening the RIS.
  */
-import { VISION_DOC_PARAM } from '#shared/utils/visionAddress'
 import { VISION_BROCKEN_DE as DE, visionBrocken } from '~/utils/visionBrocken'
+import { visionZeileTo } from '~/utils/visionZeilen'
 
 const route = useRoute()
 const { gruppen } = visionBrocken()
@@ -27,7 +27,7 @@ const ROW = 'grid grid-cols-[5.5rem_minmax(0,1fr)] gap-x-4 gap-y-1 px-5 py-4 @[4
             <p class="text-sm leading-snug text-ink-secondary"><span class="block font-heading text-3xl leading-none text-ink">{{ b.zahl }}</span> {{ DE.luecken }}</p>
             <div>
               <h4 class="font-medium text-ink">
-                <NuxtLink v-if="b.zeile" :to="{ query: { ...route.query, [VISION_DOC_PARAM]: b.zeile }, hash: `#dokument-${b.zeile}` }" class="link-inline">{{ b.name }}</NuxtLink><template v-else>{{ b.name }}</template>
+                <NuxtLink v-if="b.zeile" :to="visionZeileTo(route.query, b.zeile)" class="link-inline">{{ b.name }}</NuxtLink><template v-else>{{ b.name }}</template>
               </h4>
               <p class="mt-0.5 text-sm leading-relaxed text-ink-secondary">{{ b.text }}</p>
             </div>

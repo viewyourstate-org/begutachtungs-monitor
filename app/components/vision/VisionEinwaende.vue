@@ -1,6 +1,6 @@
 <script setup lang="ts">
 /**
- * „Fragen und Einwände" on `/vision` (24.12.2026): each worry a row with
+ * „Fragen und Einwände" on `/vision/aenderungen` (24.12.2026): each worry a row with
  * its question and the answer in a line, so the list can be read without a
  * click; opened, what the answer rests on. Rows of a sheet that open in
  * place, as the rows of the page's figures do, with the same chevron.

@@ -19,6 +19,8 @@ import type { LandCode } from '#shared/types'
 import { listDe } from '#shared/utils/draftList/listDe'
 import { LAND_NAME } from '#shared/utils/laender'
 import { LAND_ANTRAEGE_READ, landtageDe } from '#shared/utils/landAntraege'
+import { PAGE_NAME_DE } from '#shared/utils/pageNames'
+import { VISION_GAPS_PATH, VISION_OVERVIEW_PATH } from '#shared/utils/visionAddress'
 
 const props = defineProps<{
   /** The Bund's rows are in the list. */
@@ -211,7 +213,7 @@ const registersRead = listDe(LAND_ANTRAEGE_READ.map((land) => LAND_NAME[land]))
       <dd>
         Was der Bund und jedes Land zu einem Gesetzesentwurf
         veröffentlichen, zeigt die Übersicht unter
-        <NuxtLink to="/vision/luecken#uebersicht" class="link-inline">Vision: Was noch fehlt</NuxtLink>.
+        <NuxtLink :to="VISION_OVERVIEW_PATH" class="link-inline">{{ PAGE_NAME_DE[VISION_GAPS_PATH] }}</NuxtLink>.
       </dd>
     </div>
   </dl>

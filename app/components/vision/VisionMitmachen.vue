@@ -58,8 +58,8 @@ const ROW = 'grid gap-x-6 gap-y-1 px-5 py-4 leading-relaxed sm:grid-cols-[14rem_
         <h3 class="card-heading">{{ DE.arbeit.label }}</h3>
         <div>
           <p class="text-ink-secondary">{{ DE.arbeit.text }}</p>
-          <ul role="list" class="mt-2 flex flex-wrap gap-x-5 gap-y-1">
-            <li v-for="s in VISION_STELLEN" :key="s.key"><NuxtLink :to="visionListHref(s.key)" class="link-inline">{{ s.name }}</NuxtLink></li>
+          <ul role="list" class="mt-1 flex flex-wrap gap-x-5">
+            <li v-for="s in VISION_STELLEN" :key="s.key"><NuxtLink :to="visionListHref(s.key)" class="link-inline inline-flex min-h-target items-center">{{ s.name }}</NuxtLink></li>
           </ul>
         </div>
       </section>

@@ -7,7 +7,7 @@
 import { describe, expect, it } from 'vitest'
 import { DATENLAGE_SOURCES, DATENLAGE_STEP_KEYS, DATENLAGE_STEPS } from '../shared/utils/datenlage'
 import {
-  DATENLAGE_MARK_ORDER,
+  DATENLAGE_MARKS,
   datenlageCell,
   datenlageCellDerived,
   datenlageCellLabel,
@@ -20,14 +20,14 @@ import {
 import { splitGap } from '../shared/utils/gaps'
 import { LAND_CODES } from '../shared/utils/laender'
 import { COVERAGE_ROWS, LAND_LIST_GAP_DE } from '../shared/utils/laenderCoverage'
-import { LEVELS, LEVEL_LABEL_DE } from '../shared/utils/levels'
+import { LEVEL_LABEL_DE } from '../shared/utils/levels'
 import { SITE_LEVEL_LABEL_DE } from '../shared/utils/levelPaths'
 
 describe('datenlage', () => {
   it('gives every source a cell for every step', () => {
     for (const source of DATENLAGE_SOURCES) {
       expect(Object.keys(source.cells).sort()).toEqual([...DATENLAGE_STEP_KEYS].sort())
-      for (const step of DATENLAGE_STEP_KEYS) expect(DATENLAGE_MARK_ORDER).toContain(datenlageCellMark(source.cells[step]))
+      for (const step of DATENLAGE_STEP_KEYS) expect(DATENLAGE_MARKS).toContain(datenlageCellMark(source.cells[step]))
     }
   })
 
@@ -119,12 +119,12 @@ describe('datenlage', () => {
   })
 
   it('has words for every mark', () => {
-    for (const mark of DATENLAGE_MARK_ORDER) expect(datenlageCellLabel(datenlageCell(mark))).toBeTruthy()
+    for (const mark of DATENLAGE_MARKS) expect(datenlageCellLabel(datenlageCell(mark))).toBeTruthy()
   })
 
   it('holds no legal step: what the law prescribes is /rechtslage (29.11.2026)', () => {
     expect(DATENLAGE_STEP_KEYS as readonly string[]).not.toContain('begutachtungRecht')
-    for (const state of ['required', 'optional', 'notRequired']) expect(DATENLAGE_MARK_ORDER as readonly string[]).not.toContain(state)
+    for (const state of ['required', 'optional', 'notRequired']) expect(DATENLAGE_MARKS as readonly string[]).not.toContain(state)
   })
 
   it('keeps the states datenlage-pruefung.md found against the sources (14.11.2026)', () => {
@@ -176,15 +176,15 @@ describe('datenlage', () => {
 
 describe('a cell\'s mark and words', () => {
   it('gives every combination of the two answers a mark, and back (04.12.2026)', () => {
-    expect(DATENLAGE_MARK_ORDER).toEqual(['published', 'publishedPart', 'publishedNone', 'partial', 'partialPart', 'partialNone', 'derived', 'none', 'closed', 'unknown'])
-    for (const mark of DATENLAGE_MARK_ORDER) expect(datenlageCellMark(datenlageCell(mark)), mark).toBe(mark)
+    expect(DATENLAGE_MARKS).toEqual(['published', 'publishedPart', 'publishedNone', 'partial', 'partialPart', 'partialNone', 'derived', 'none', 'closed', 'unknown'])
+    for (const mark of DATENLAGE_MARKS) expect(datenlageCellMark(datenlageCell(mark)), mark).toBe(mark)
     expect(datenlageCell('partialNone', 'selten beigelegt')).toEqual({ source: 'partial', monitor: 'none', text: 'selten beigelegt' })
     expect(datenlageCell('derived')).toEqual({ source: 'none', derived: true })
     expect(datenlageCellMonitor({ source: 'none', derived: true })).toBeNull()
   })
 
   it('says every cell in words composed of its two answers (04.12.2026)', () => {
-    const labels = Object.fromEntries(DATENLAGE_MARK_ORDER.map((mark) => [mark, datenlageCellLabel(datenlageCell(mark))]))
+    const labels = Object.fromEntries(DATENLAGE_MARKS.map((mark) => [mark, datenlageCellLabel(datenlageCell(mark))]))
     expect(labels).toEqual({
       published: 'veröffentlicht',
       publishedPart: 'veröffentlicht, der Monitor liest einen Teil davon',
@@ -250,8 +250,7 @@ describe('a cell\'s mark and words', () => {
     expect(of('bund')).toMatch(/^die dritte Lesung im Nationalrat und der Beschluss des Bundesrats/)
   })
 
-  it('takes its levels from the one list the site keeps, as /wege does', () => {
-    expect(LEVELS).toEqual(['bund', 'land'])
+  it('names the levels in the words of the header and of /wege', () => {
     expect(LEVEL_LABEL_DE).toEqual({ bund: 'Bund', land: 'Länder' })
     // /wege heads its levels by the header's words, which read these.
     expect(SITE_LEVEL_LABEL_DE.bund).toBe(LEVEL_LABEL_DE.bund)

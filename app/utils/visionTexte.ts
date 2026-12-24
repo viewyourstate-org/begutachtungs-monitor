@@ -27,16 +27,19 @@
 import type { LawDiffSegment } from '#shared/types'
 import { BEDINGUNGEN } from '#shared/utils/bedingungen'
 import { VISION_PART_NAME_DE } from '#shared/utils/daten'
+import { LAND_DRAFTS_CLOSED } from '#shared/utils/laender'
 import { VISION_GAPS_PATH, VISION_PATH, VISION_CHANGES_PATH, visionStandardHref } from '#shared/utils/visionAddress'
 import { VISION_STELLEN, visionLuecken, type VisionFrage } from './visionBestand'
-import { VISION_ANTWORT_STUFEN } from './visionDatenstruktur'
+import { VISION_ANTWORT_STUFEN_DE } from './visionDatenstruktur'
 
-/** A text with one link in it, cut around the link; an address outside the site opens a window of its own. */
-export interface VisionLinkText { before: string; link: { label: string; href: string }; after: string }
+/** A text with links in it: text and links in the order they are read (`VisionText`). */
+export type VisionLinkText = readonly (string | { label: string; href: string })[]
 
 const { accounts } = BEDINGUNGEN
-/** The hand reading's four classes: „keine im Ganzen, 12 bei einzelnen Bestimmungen", 2 that only name the Begutachtung, 105 that do not mention it. The last two do not say what was taken over. */
-const [IM_GANZEN, EINZELNE, NUR_ERWAEHNT, NICHTS_DAZU] = accounts.classes as [number, number, number, number]
+/** The hand reading's four classes: „keine im Ganzen, 12 bei einzelnen Bestimmungen", 2 that only name the Begutachtung, 105 that do not mention it. */
+const [IM_GANZEN, EINZELNE, NUR_ERWAEHNT, NICHT_ERWAEHNT] = accounts.classes as [number, number, number, number]
+/** The last two together: the Vorlagen that do not say what they took over. */
+export const VISION_VORLAGEN_OHNE_ANTWORT = NUR_ERWAEHNT + NICHT_ERWAEHNT
 
 export const VISION_DE = {
   /** The sentence to remember, bold at the head of the lead's second paragraph: the first says what the trouble is, and the words after it why no one gives anything up. */
@@ -183,11 +186,11 @@ export const VISION_BEISPIEL_DE = {
     heading: 'Was man dazu findet',
     zahl: '140',
     text: 'Meldungen zur Umsetzung hat Österreich der EU‑Kommission geschickt.',
-    mehr: {
-      before: 'Manche Gesetze stehen mehrfach darin, 44 Meldungen haben keinen Link, und ob alles umgesetzt ist, zeigt die Liste nicht. Mit Stand 01.07.2026 zählte der Bundeskanzler die Richtlinie noch ',
-      link: { label: 'zu den überfälligen', href: 'https://www.parlament.gv.at/gegenstand/XXVIII/AB/6045' },
-      after: '. Welche Entwürfe gerade entstehen, steht an zehn verschiedenen Orten.',
-    },
+    mehr: [
+      'Manche Gesetze stehen mehrfach darin, 44 Meldungen haben keinen Link, und ob alles umgesetzt ist, zeigt die Liste nicht. Mit Stand 01.07.2026 zählte der Bundeskanzler die Richtlinie noch ',
+      { label: 'zu den überfälligen', href: 'https://www.parlament.gv.at/gegenstand/XXVIII/AB/6045' },
+      '. Welche Entwürfe gerade entstehen, steht an zehn verschiedenen Orten.',
+    ],
     ziel: 'Jeder Entwurf und jedes Gesetz nennt die Richtlinie an derselben Stelle. Dann zeigt eine Abfrage, wer fertig ist, wer daran arbeitet und wo noch etwas fehlt.',
   } satisfies VisionFund,
 } as const
@@ -205,11 +208,11 @@ const VISION_FUNDE: readonly { heading: string; funde: readonly VisionFund[] }[]
         heading: 'Zehn Orte, jeder anders gebaut',
         zahl: '10',
         text: 'Orte muss man im Blick behalten, um keine Frist zum Mitreden zu verpassen: das Parlament für den Bund und je eine Website pro Land.',
-        mehr: {
-          before: 'Ein Verein, der in mehreren Ländern arbeitet, sucht sie einzeln ab. Dasselbe gilt für jedes Programm, das für ihn sucht: Baut ein Land seine Website um, findet es dort nichts mehr, bis jemand nachbessert. Das Bundeskanzleramt führt selbst eine ',
-          link: { label: 'Liste mit Links', href: 'https://www.bundeskanzleramt.gv.at/agenda/verfassung/legistik/aktuelle-begutachtungsverfahren-links.html' },
-          after: ' zu allen zehn.',
-        },
+        mehr: [
+          'Ein Verein, der in mehreren Ländern arbeitet, sucht sie einzeln ab. Dasselbe gilt für jedes Programm, das für ihn sucht: Baut ein Land seine Website um, findet es dort nichts mehr, bis jemand nachbessert. Das Bundeskanzleramt führt selbst eine ',
+          { label: 'Liste mit Links', href: 'https://www.bundeskanzleramt.gv.at/agenda/verfassung/legistik/aktuelle-begutachtungsverfahren-links.html' },
+          ' zu allen zehn.',
+        ],
         ziel: 'Alle zehn stellen ihre Entwürfe mit denselben Angaben ins RIS, wie heute schon ihre Gesetze. Der Bund macht das seit 2004.',
       },
       {
@@ -222,10 +225,10 @@ const VISION_FUNDE: readonly { heading: string; funde: readonly VisionFund[] }[]
       },
       {
         heading: 'Was wurde aus der Stellungnahme?',
-        zahl: String(NICHTS_DAZU + NUR_ERWAEHNT),
+        zahl: String(VISION_VORLAGEN_OHNE_ANTWORT),
         von: `von ${accounts.vorlagen}`,
         text: 'Regierungsvorlagen des Bundes sagen nicht, was sie aus der Begutachtung übernommen haben.',
-        mehr: `2017 bat der Nationalrat die Bundesregierung um diese Angabe, alle Klubs stimmten dafür. Gezählt sind die ${accounts.vorlagen} Vorlagen dieser Gesetzgebungsperiode, die aus einem begutachteten Entwurf entstanden. ${EINZELNE} davon sagen es bei einzelnen Bestimmungen, ${IM_GANZEN === 0 ? 'keine' : IM_GANZEN} im Ganzen. ${NICHTS_DAZU} erwähnen die Begutachtung gar nicht.`,
+        mehr: `2017 bat der Nationalrat die Bundesregierung um diese Angabe, alle Klubs stimmten dafür. Gezählt sind die ${accounts.vorlagen} Vorlagen dieser Gesetzgebungsperiode, die aus einem begutachteten Entwurf entstanden. ${EINZELNE} davon sagen es bei einzelnen Bestimmungen, ${IM_GANZEN === 0 ? 'keine' : IM_GANZEN} im Ganzen. ${NICHT_ERWAEHNT} erwähnen die Begutachtung gar nicht.`,
         ziel: 'Jede Vorlage sagt, was aus jeder Anregung wurde, auch wenn sie ihr nicht folgt.',
       },
     ],
@@ -238,11 +241,12 @@ const VISION_FUNDE: readonly { heading: string; funde: readonly VisionFund[] }[]
         heading: 'Fünf Länder, dieselbe Aufgabe',
         zahl: '5',
         text: 'Länder schrieben zur selben EU‑Richtlinie über Gleichbehandlungsstellen eigene Gesetzesentwürfe.',
-        mehr: {
-          before: 'Jedes veröffentlichte sie auf seiner eigenen Website. Wer von den anderen lernen will, sucht dort einzeln, und manche Länder nehmen ihre Entwürfe später vom Netz. Darum können es auch mehr als fünf sein: Gefunden haben wir sie ',
-          link: { label: 'mit dem Monitor', href: '/eu-recht/richtlinie/2024/1499' },
-          after: ', der alle zehn Orte abfragt.',
-        },
+        mehr: [
+          'Jedes veröffentlichte sie auf seiner eigenen Website. Wer von den anderen lernen will, sucht dort einzeln, und manche Länder nehmen ihre Entwürfe später vom Netz. Darum können es auch mehr als fünf sein: Gefunden haben wir sie ',
+          { label: 'mit dem Monitor', href: '/eu-recht/richtlinie/2024/1499' },
+          // One of the five is Kärnten's; the page linked to misses it while the Land's website is not read. No Land is named here.
+          LAND_DRAFTS_CLOSED.includes('ktn') ? ', als er noch alle neun Länder las.' : '.',
+        ],
         ziel: 'Jeder Entwurf verweist auf die Richtlinie, die er umsetzt. Dann zeigt eine Abfrage, was die anderen gerade vorbereiten.',
       },
       {
@@ -250,11 +254,11 @@ const VISION_FUNDE: readonly { heading: string; funde: readonly VisionFund[] }[]
         zahl: '10',
         von: 'von 24',
         text: 'überfälligen EU‑Richtlinien sind auch Sache der Länder, Stand\u00A001.07.2026.',
-        mehr: {
-          before: 'So antwortete der Bundeskanzler ',
-          link: { label: 'auf eine Anfrage im Nationalrat', href: 'https://www.parlament.gv.at/gegenstand/XXVIII/AB/6045' },
-          after: '. Seine Liste nennt die zuständigen Ministerien einzeln, die Länder nur als „Bundesländer“. Ministerien und Länder melden dem Bundeskanzleramt, was sie umgesetzt haben. Eine öffentliche Fassung davon haben wir nicht gefunden.',
-        },
+        mehr: [
+          'So antwortete der Bundeskanzler ',
+          { label: 'auf eine Anfrage im Nationalrat', href: 'https://www.parlament.gv.at/gegenstand/XXVIII/AB/6045' },
+          '. Seine Liste nennt die zuständigen Ministerien einzeln, die Länder nur als „Bundesländer“. Ministerien und Länder melden dem Bundeskanzleramt, was sie umgesetzt haben. Eine öffentliche Fassung davon haben wir nicht gefunden.',
+        ],
         ziel: 'Jedes Gesetz nennt im RIS die Richtlinie, die es umsetzt. Dann sieht man für jede Richtlinie, wer sein Gesetz schon beschlossen hat.',
       },
     ],
@@ -325,7 +329,7 @@ export const VISION_FRAGE_DE: Readonly<Record<VisionFrage, { text: string; stand
   mitreden: {
     text: 'Ob man hier eine Stellungnahme abgeben kann, bis wann und wo. Danach: was aus jeder Stellungnahme wurde, in vier Stufen, und warum.',
     standard: ['Dafür fehlt noch ein fertiger Standard. Es genügt, wenn sich Bund und Länder auf ', standard('felder', 'gemeinsame Felder'), ' einigen.'],
-    beispiel: ['Begutachtung: Frist, E‑Mail‑Adresse, 6 Stellungnahmen', `Vorlage: ${VISION_ANTWORT_STUFEN.slice(0, -1).join(', ')} oder ${VISION_ANTWORT_STUFEN.at(-1)}`],
+    beispiel: ['Begutachtung: Frist, E‑Mail‑Adresse, 6 Stellungnahmen', `Vorlage: ${VISION_ANTWORT_STUFEN_DE}`],
   },
   lizenz: {
     text: 'Eine Lizenz bei den Daten sagt, ob man sie kopieren, auswerten und weitergeben darf, etwa für eine Zeitung, eine Forschungsarbeit oder ein Werkzeug wie diesen Monitor.',
@@ -338,18 +342,16 @@ export const VISION_FRAGE_DE: Readonly<Record<VisionFrage, { text: string; stand
 /* Die Quellen                                                         */
 /* ------------------------------------------------------------------ */
 
-/** The sources of a part, folded at its end: text and links, in the order they are read. */
-export type VisionQuelle = readonly (string | { label: string; href: string })[]
-
-/** What the Bund and the Länder publish: the reading the first two parts rest on. */
 /** Who enters what is transposed, and who reports it to the Commission (GZ 2026-0.118.013). */
 const RUNDSCHREIBEN = {
   label: 'Rundschreiben des Bundeskanzleramts',
   href: 'https://www.bundeskanzleramt.gv.at/dam/jcr:19904ea2-ee81-44ef-a3dd-1c779bf9cc58/rs_2026-0-118-013_richtlinien-umsetzungsdefizit_nb.pdf',
 }
-const QUELLE_BESTAND: VisionQuelle = ['Was Bund und Länder veröffentlichen, hat der Begutachtungs-Monitor am 23. und 24.12.2026 an ihren Seiten und Registern und an früheren Lesungen geprüft.']
+/** What the Bund and the Länder publish: the reading all three parts rest on. */
+const QUELLE_BESTAND: VisionLinkText = ['Was Bund und Länder veröffentlichen, hat der Begutachtungs-Monitor am 23. und 24.12.2026 an ihren Seiten und Registern und an früheren Lesungen geprüft.']
 
-export const VISION_QUELLEN: Readonly<Record<VisionTeil, readonly VisionQuelle[]>> = {
+/** The sources of a part, folded at its end. */
+export const VISION_QUELLEN: Readonly<Record<VisionTeil, readonly VisionLinkText[]>> = {
   worum: [
     [
       ...QUELLE_BESTAND,

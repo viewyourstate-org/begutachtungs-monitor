@@ -145,6 +145,11 @@ export const SOURCE_CODES: readonly SourceCode[] = ['bund', ...LAND_CODES]
 
 export const SOURCE_NAME: Record<SourceCode, string> = { bund: 'Bund', ...LAND_NAME }
 
+/** A source as an address or an anchor names it: the Land's slug, `bund` for the Bund. */
+export function sourceSlug(source: SourceCode): string {
+  return source === 'bund' ? 'bund' : LAND_SLUG[source]
+}
+
 /**
  * The URL parameter that carried a choice of sources (22.10.2026). Nothing
  * on the site chooses sources any more (10.12.2026: the lists are by level,

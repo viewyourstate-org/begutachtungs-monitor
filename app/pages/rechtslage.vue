@@ -50,6 +50,8 @@ import { DATEN_BACK_DE, DATEN_TITLE_DE } from '#shared/utils/daten'
 import { VOLKSRECHTE_COLUMNS, VOLKSRECHTE_DE, VOLKSRECHTE_MARKS, VOLKSRECHTE_READ_ON, volksrechteFull, volksrechteRowId, volksrechteRows, type VolksrechteColumn } from '#shared/utils/volksrechte'
 import { formatDateDe } from '#shared/utils/format'
 import { risSource } from '#shared/utils/provenance'
+import { PAGE_NAME_DE } from '#shared/utils/pageNames'
+import { VISION_GAPS_PATH, VISION_OVERVIEW_PATH } from '#shared/utils/visionAddress'
 import type { LinkRowItem } from '~/utils/linkRow'
 import { rechtslageRowLink } from '~/utils/rechtslageTable'
 
@@ -137,7 +139,7 @@ const VOLKSRECHTE_WIDTHS: Partial<Record<VolksrechteColumn, string>> = {
       und wie Menschen selbst ein Gesetz verlangen oder über eines abstimmen
       können. Was der Bund und die Länder zu einem Gesetzesentwurf
       veröffentlichen, steht unter
-      <NuxtLink to="/vision/luecken#uebersicht" class="link-inline">Vision: Was noch fehlt</NuxtLink>.
+      <NuxtLink :to="VISION_OVERVIEW_PATH" class="link-inline">{{ PAGE_NAME_DE[VISION_GAPS_PATH] }}</NuxtLink>.
     </p>
 
     <ProseSection :id="RECHTSLAGE_ANCHOR.begutachtung" :former-id="RECHTSLAGE_ANCHOR.laender" :heading="BEGUTACHTUNG_DE.heading" first>

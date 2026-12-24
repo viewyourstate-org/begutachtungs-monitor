@@ -1,7 +1,7 @@
 /**
  * The addresses of `/rechtslage`'s tables (`RechtslageTable` and the page's
  * links between them): the page's one open row stands in the query
- * (`RECHTSLAGE_ROW_PARAM`), as the open publisher of `/vision` does
+ * (`RECHTSLAGE_ROW_PARAM`), as the open line of `/vision/aenderungen` does
  * (`visionZeilen.ts`). Pure module.
  */
 import type { LocationQuery, RouteLocationRaw } from 'vue-router'

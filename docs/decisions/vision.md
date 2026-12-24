@@ -375,7 +375,7 @@ table. What an entry holds, and the other areas: `docs/decisions.md`.
 - **Nobody looks by hand where programs are turned away** (maintainer,
   24.12.2026). The page asks for what machines can read, so such a box stays
   struck through, and what it takes is the permission. Until that day the
-  mails promised that we would look ourselves.
+  mail texts on the page promised that we would look ourselves.
 - **An Antrag von Abgeordneten has a line of its own** (maintainer,
   24.12.2026), under the Landtag or Parliament, which publish it. It is how a
   good part of the laws begin (71 of 219 at the Bund, 31 of 63 in Wien), and
@@ -612,7 +612,7 @@ table. What an entry holds, and the other areas: `docs/decisions.md`.
   where three laws left a field blank (Tirol), or where a licence stands on
   the page and nobody says whether it covers the drafts (Wien). The heading
   says „was noch fehlt", as the second part's name does: „was fehlt" alone
-  read like a list of faults, and the list is sent to a Land to win it over.
+  read like a list of faults, and the list is there for a Land to act on.
   The legend goes without „noch": it names a box's state, and a screen
   reader reads it at every empty one.
 - **An opened line says who has it already,** each name a link to the

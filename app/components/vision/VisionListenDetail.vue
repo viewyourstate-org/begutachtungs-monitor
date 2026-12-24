@@ -33,8 +33,10 @@
  * one thing as a whole, so its boxes have the first column alone and what it
  * takes stands under them.
  */
-import { VISION_DOC_PARAM, VISION_SOURCE_PARAM, visionSourceId, type VisionStelle } from '#shared/utils/visionAddress'
+import { sourceSlug } from '#shared/utils/laender'
+import { VISION_DOC_PARAM, VISION_SOURCE_PARAM, type VisionStelle } from '#shared/utils/visionAddress'
 import { VISION_LISTE_DE as DE, visionAllein, visionSchonBei, visionListenzeichen, visionWartetAuf, type VisionListenpunkt, type VisionListenzeile } from '~/utils/visionHaekchen'
+import { visionZeileTo } from '~/utils/visionZeilen'
 
 /** `stelle`: whose list it is; none for a line that is done once for all ten, where nobody has it before the others. */
 const props = defineProps<{ zeile: VisionListenzeile; stelle?: VisionStelle }>()
@@ -86,10 +88,10 @@ const WORT = 'font-medium text-ink @[44rem]:sr-only'
           <dd class="pl-6 @[44rem]:pl-0"><span :class="WORT">{{ DE.heute }}: </span>{{ p.worte }}<template v-if="p.wo">{{ ' ' }}{{ p.wo.worte }}<template v-for="l in p.wo.links" :key="l.href">{{ ' ' }}<ExternalLink :href="l.href" class="link-inline">{{ l.label }}</ExternalLink></template></template></dd>
           <dd v-if="p.braucht" class="space-y-1 pl-6 @[44rem]:pl-0">
             <p><span :class="WORT">{{ DE.braucht }}</span> <span class="@[44rem]:inline-block @[44rem]:first-letter:uppercase">{{ p.braucht }}</span></p>
-            <p v-if="p.wartetAuf">{{ visionAllein(p) ? DE.mehrDazu : DE.wartetAuf }} <NuxtLink :to="{ query: { ...route.query, [VISION_DOC_PARAM]: p.wartetAuf }, hash: `#dokument-${p.wartetAuf}` }" class="link-inline">{{ visionWartetAuf(p.wartetAuf) }}</NuxtLink></p>
+            <p v-if="p.wartetAuf">{{ visionAllein(p) ? DE.mehrDazu : DE.wartetAuf }} <NuxtLink :to="visionZeileTo(route.query, p.wartetAuf)" class="link-inline">{{ visionWartetAuf(p.wartetAuf) }}</NuxtLink></p>
             <p v-if="p.regel">{{ p.nochNiemand ? `${p.regel} ${DE.nochNiemandRegel}` : p.regel }}</p>
             <p v-if="p.schon?.length">
-              {{ DE.schonBei }}<template v-for="(s, i) in p.schon" :key="s.key">{{ i ? ', ' : ' ' }}<NuxtLink :to="{ query: { [VISION_SOURCE_PARAM]: visionSourceId(s.key), [VISION_DOC_PARAM]: zeile.key } }" replace class="link-inline">{{ s.name }}</NuxtLink></template>
+              {{ DE.schonBei }}<template v-for="(s, i) in p.schon" :key="s.key">{{ i ? ', ' : ' ' }}<NuxtLink :to="{ query: { [VISION_SOURCE_PARAM]: sourceSlug(s.key), [VISION_DOC_PARAM]: zeile.key } }" replace class="link-inline">{{ s.name }}</NuxtLink></template>
             </p>
             <p v-else-if="p.nochNiemand && !p.regel">{{ DE.nochNiemand }}</p>
           </dd>

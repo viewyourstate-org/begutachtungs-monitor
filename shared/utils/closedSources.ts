@@ -10,7 +10,12 @@
  * SWITCHING ONE ON is removing its entry. Everything that says or offers
  * what is read is derived from this list: the lists' gap sentences and
  * filters, their opening lines, `/quellen`, `/datenschutz`. So one line
- * does it, and `tests/closedSources.test.ts` holds it to that.
+ * does it, and `tests/closedSources.test.ts` holds it to that. Two things
+ * it does not do: the cells of `datenlage.ts` say what a source publishes
+ * and are read anew by hand, and so is the vision (`visionBestand.ts`,
+ * `visionHaekchen.ts`). And `landtagsevidenz-t` is a lock on an address
+ * alone: its reader and the sentences on Tirol's Landtag are changed by hand
+ * (`docs/decisions/laender.md`, Tirol).
  *
  * Two locks read it. By address (`isClosedUrl`): the upstream client
  * refuses the address before anything is sent, under every policy and on
@@ -40,7 +45,14 @@ export interface ClosedSource {
   readonly paths?: readonly string[]
   /** The address also serves a source that is read, so it stays open and only the use is closed. */
   readonly sharedAddress?: true
-  /** `refused`: the publisher does not let programs read it. `unasked`: neither licence nor terms allow it, and its publisher has not been asked. */
+  /**
+   * `refused`: the publisher does not let programs read it. `unasked`:
+   * neither licence nor terms allow it, and its publisher has not been asked.
+   * The pages' sentences state the reason of the entries as they stand,
+   * drafts refused and motions unasked (`landDraftsClosedDe`,
+   * `landRegisterClosedDe`): an entry with the other reason needs a sentence
+   * of its own first (`tests/closedSources.test.ts`).
+   */
   readonly why: 'refused' | 'unasked'
   /** Since when it is not read (ISO). */
   readonly since: string

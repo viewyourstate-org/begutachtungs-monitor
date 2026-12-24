@@ -103,6 +103,12 @@ describe('the list of sources that are not read', () => {
     expect(new Set(CLOSED_SOURCES.map((s) => s.key)).size).toBe(CLOSED_SOURCES.length)
     for (const s of CLOSED_SOURCES) expect(safeExternalUrl(`https://${s.host}/`), s.host).not.toBeNull()
   })
+  it('gives each entry the reason its sentences state: drafts are refused, motions unasked', () => {
+    // `landDraftsClosedDe` and `landRegisterClosedDe` each say one reason. An entry with the other needs a sentence of its own before this changes.
+    const why = (prefix: string) => [...new Set(CLOSED_SOURCES.filter((s) => s.key.startsWith(prefix)).map((s) => s.why))]
+    expect(why('entwuerfe-')).toEqual(['refused'])
+    expect(why('antraege-')).toEqual(['unasked'])
+  })
   it('closes the address, everything below it and nothing beside it', () => {
     for (const url of CLOSED) expect(isClosedUrl(url), url).toBe(true)
     for (const url of OPEN) expect(isClosedUrl(url), url).toBe(false)

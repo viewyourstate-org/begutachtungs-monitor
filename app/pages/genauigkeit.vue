@@ -36,6 +36,8 @@
  */
 import { DATEN_BACK_DE, DATEN_TITLE_DE } from '#shared/utils/daten'
 import { formatNumberDe } from '#shared/utils/format'
+import { PAGE_NAME_DE } from '#shared/utils/pageNames'
+import { VISION_GAPS_PATH, VISION_OVERVIEW_PATH } from '#shared/utils/visionAddress'
 import {
   GENAUIGKEIT,
   GENAUIGKEIT_GRENZEN,
@@ -234,7 +236,7 @@ const fault = { before: '… ab dem Jahr ', wrong: '2092', after: ' jährlich �
         <NuxtLink to="/ueber#contact" class="link-inline">Kontakt</NuxtLink>.
         Was der Bund und die Länder zu einem Gesetzesentwurf
         veröffentlichen, steht unter
-        <NuxtLink to="/vision/luecken#uebersicht" class="link-inline">Vision: Was noch fehlt</NuxtLink>.
+        <NuxtLink :to="VISION_OVERVIEW_PATH" class="link-inline">{{ PAGE_NAME_DE[VISION_GAPS_PATH] }}</NuxtLink>.
       </p>
     </ProseSection>
   </div>

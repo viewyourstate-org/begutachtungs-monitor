@@ -2,24 +2,17 @@
 /**
  * The one line naming the chosen Länder a list does not hold in full, each
  * linked to its own list, which says what is missing (`landCoverageNote`), and nothing while
- * every chosen Land is complete. One component for `/entwuerfe` and the
- * homepage (14.11.2026), so wording and links cannot drift; it replaced the
- * fold „Wie vollständig die Länder-Entwürfe sind" on both („A list's notes
- * state, they do not explain", docs/decisions.md).
- *
- * On the homepage one per list box, under its chips, judged per list
- * (`landsIncompleteFor`): a Land can be whole in one list and not in the
- * next. `where`: `list` for `/entwuerfe`, else the homepage list.
- * `undatedKtn`: Kärnten's drafts no period can hold, where the page has the
- * live count (`/entwuerfe` only).
+ * every chosen Land is complete („A list's notes state, they do not
+ * explain", docs/decisions.md). Judged per list (`landsIncompleteFor`): a
+ * Land can be whole in one list and not in the next, so each box on
+ * `/laender` has its own, and the choice „Land" the one about its counts.
  */
 import type { LandCode } from '#shared/types'
-import { type CoverageNoteScope, landCoverageNote } from '~/utils/draftFilters'
+import { type HomeListScope, landCoverageNote } from '~/utils/draftFilters'
 
 const props = defineProps<{
   lands: readonly LandCode[]
-  undatedKtn?: number
-  where?: CoverageNoteScope
+  where: HomeListScope
   /**
    * Other opening words than the note's own „Nicht vollständig in dieser
    * Liste: " (10.12.2026): under the choice „Land" the note is about the
@@ -31,7 +24,7 @@ const props = defineProps<{
 }>()
 
 const parts = computed(() => {
-  const built = landCoverageNote(props.lands, props.undatedKtn, props.where)
+  const built = landCoverageNote(props.lands, props.where)
   return built && props.lead ? [{ ...built[0]!, text: props.lead }, ...built.slice(1)] : built
 })
 </script>

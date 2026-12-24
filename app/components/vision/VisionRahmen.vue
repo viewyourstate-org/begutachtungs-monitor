@@ -65,9 +65,7 @@ const zumWasTun = computed(() => ({ query: route.query, hash: `#${VISION_WAS_TUN
     <Disclosure tone="secondary" class="mt-8">
       <template #summary>{{ DE.quellen }}</template>
       <div class="text-sm leading-relaxed text-ink-secondary">
-        <p v-for="(absatz, i) in VISION_QUELLEN[teil]" :key="i" class="mt-2">
-          <template v-for="(stueck, si) in absatz" :key="si"><template v-if="typeof stueck === 'string'">{{ stueck }}</template><NuxtLink v-else-if="stueck.href.startsWith('/')" :to="stueck.href" class="link-inline">{{ stueck.label }}</NuxtLink><ExternalLink v-else :href="stueck.href" class="link-inline">{{ stueck.label }}</ExternalLink></template>
-        </p>
+        <p v-for="(absatz, i) in VISION_QUELLEN[teil]" :key="i" class="mt-2"><VisionText :text="absatz" /></p>
       </div>
     </Disclosure>
   </div>

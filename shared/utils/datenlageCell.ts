@@ -50,23 +50,20 @@ export type DatenlageCell =
   | { source: 'closed'; text?: string }
   | { source: 'unknown'; text?: string }
 
+export const DATENLAGE_MARKS = [
+  'published', 'publishedPart', 'publishedNone',
+  'partial', 'partialPart', 'partialNone',
+  'derived', 'none', 'closed', 'unknown',
+] as const
+
 /**
- * A cell's mark: the combination of its two answers, one key each, in the
- * order of `DATENLAGE_MARK_ORDER`. `published` is
+ * A cell's mark: the combination of its two answers, one key each.
+ * `published` is
  * „veröffentlicht" read whole, `publishedPart` read in part, `publishedNone`
  * not read; the same for `partial`. The cells of the Länder are written as
  * a mark and a text (`StateAndText`), one line each.
  */
-export type DatenlageMark =
-  | 'published' | 'publishedPart' | 'publishedNone'
-  | 'partial' | 'partialPart' | 'partialNone'
-  | 'derived' | 'none' | 'closed' | 'unknown'
-
-export const DATENLAGE_MARK_ORDER: readonly DatenlageMark[] = [
-  'published', 'publishedPart', 'publishedNone',
-  'partial', 'partialPart', 'partialNone',
-  'derived', 'none', 'closed', 'unknown',
-]
+export type DatenlageMark = (typeof DATENLAGE_MARKS)[number]
 
 const MARK_CELL: Readonly<Record<DatenlageMark, DatenlageCell>> = {
   published: { source: 'published', monitor: 'all' },

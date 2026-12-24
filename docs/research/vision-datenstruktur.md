@@ -1,7 +1,7 @@
 # Vorschlag für die gemeinsame Datenstruktur
 
 **Stand 24.12.2026. Vorschlag des Begutachtungs-Monitors, keine amtliche
-Regel. Noch keiner Stelle gezeigt.** Er steht in Kurzform unter
+Regel.** Er steht in Kurzform unter
 `/vision/aenderungen#vorschlag` (`app/utils/visionDatenstruktur.ts`), und aus
 ihm entstehen die Kästchen der Liste („Der Stand bei Bund und Ländern“, `app/utils/visionHaekchen.ts`).
 
@@ -174,7 +174,7 @@ Schritt auf dem Weg eines Gesetzes.
 
 | Angabe | Was drinsteht | Heute |
 |---|---|---|
-| **Text** | in Paragraphen gegliedert, mit allen Änderungen, die beschlossen wurden | in vier Ländern, als Dokument |
+| **Text** | in Paragraphen gegliedert, mit allen Änderungen, die beschlossen wurden | in drei Ländern, als Dokument; in Kärnten und Tirol für Programme gesperrt |
 
 ### Gesetzblatt · Kundmachung im RIS · RIS‑Format
 
@@ -350,7 +350,7 @@ Wo „das RIS hat kein Feld“ steht, liegt die Aufgabe beim Bundeskanzleramt.
 
 ## 7. Was noch offen ist
 
-- **Niemand von den Stellen hat das gelesen.** Drei Fragen gehören zur
+- **Was die Stellen dazu sagen.** Drei Fragen gehören zur
   Rückmeldung: Welche Angabe könnt ihr heute schon liefern? Welche nicht, und
   warum? Was fehlt?
 - **Die Antworten auf die Stellungnahmen** sind nach unserer Einschätzung die meiste neue

@@ -12,11 +12,9 @@
 import { BEDINGUNGEN } from '#shared/utils/bedingungen'
 import { formatDateDe } from '#shared/utils/format'
 import { VISION_ANTWORT_STUFEN } from './visionDatenstruktur'
-import { VISION_WER_DE } from './visionTexte'
+import { VISION_VORLAGEN_OHNE_ANTWORT, VISION_WER_DE } from './visionTexte'
 
 const { accounts } = BEDINGUNGEN
-/** How many of the Bund's Vorlagen do not say what they took over, as on the first part: the ones that only name the Begutachtung, and the ones that do not mention it. */
-const NICHTS_DAZU = accounts.classes[2]! + accounts.classes[3]!
 
 /* ------------------------------------------------------------------ */
 /* Wem es nützt                                                        */
@@ -167,7 +165,7 @@ export const VISION_EINWAENDE_DE = {
       kurz: 'Noch nicht. Seine Entwürfe und Regierungsvorlagen stehen schon im RIS. Es fehlen feste Adressen, eine gemeinsame Verfahrensnummer mit dem Parlament und meist auch die Antworten auf die Stellungnahmen.',
       mehr: [
         'Derselbe Entwurf steht im RIS und beim Parlament, aber ohne gemeinsame Verfahrensnummer. Einzelne fehlen im RIS. Eine feste Adresse nach dem Standard ELI bekommt dort erst, was im Gesetzblatt steht. Das Parlament veröffentlicht Stellungnahmen und Verfahren so, dass Programme sie abrufen können, aber anders aufgebaut als das RIS.',
-        `Von den ${accounts.vorlagen} Regierungsvorlagen dieser Gesetzgebungsperiode, die aus einem begutachteten Entwurf entstanden, sagen ${NICHTS_DAZU} nicht, was sie aus der Begutachtung übernommen haben. Gezählt ist das am ${formatDateDe(accounts.readOn)}.`,
+        `Von den ${accounts.vorlagen} Regierungsvorlagen dieser Gesetzgebungsperiode, die aus einem begutachteten Entwurf entstanden, sagen ${VISION_VORLAGEN_OHNE_ANTWORT} nicht, was sie aus der Begutachtung übernommen haben. Gezählt ist das am ${formatDateDe(accounts.readOn)}.`,
       ],
     },
     {

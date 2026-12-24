@@ -43,11 +43,11 @@
  */
 import type { LandCode } from '../types'
 import { datenlageCell, type DatenlageCell, type DatenlageMark } from './datenlageCell'
-import { LAND_CODES, LAND_NAME } from './laender'
+import { LAND_CODES, LAND_NAME, type SourceCode } from './laender'
 import type { CoverageRow } from './laenderCoverage'
 
-/**
- * The day the cells were last held against the sources: the Länder's
+/*
+ * The cells were last held against the sources on 14.12.2026: the Länder's
  * states against their own pages and the monitor's lists
  * (`docs/research/datenlage-pruefung.md`, first on 14.11.2026, its
  * „Erhebung" on 04.12.2026; the step „Abstimmung" in every source on
@@ -56,9 +56,8 @@ import type { CoverageRow } from './laenderCoverage'
  * Bund's as the site explained them. The comment beside a cell names the
  * reading it rests on.
  */
-export const DATENLAGE_CHECKED_ON = '2026-12-14'
 
-export type DatenlageStep = CoverageRow | 'statementCount' | 'eu' | 'vote'
+type DatenlageStep = CoverageRow | 'statementCount' | 'eu' | 'vote'
 
 /** Every step by its name, in procedure order. „Abstimmung" is the plenary's vote; a committee's is not it. */
 export const DATENLAGE_STEPS: Readonly<Record<DatenlageStep, string>> = {
@@ -76,10 +75,8 @@ export const DATENLAGE_STEPS: Readonly<Record<DatenlageStep, string>> = {
 }
 export const DATENLAGE_STEP_KEYS = Object.keys(DATENLAGE_STEPS) as readonly DatenlageStep[]
 
-export type DatenlageSourceKey = 'bund' | LandCode
-
 export interface DatenlageSource {
-  key: DatenlageSourceKey
+  key: SourceCode
   /** „Bund", „Tirol". */
   name: string
   cells: Record<DatenlageStep, DatenlageCell>

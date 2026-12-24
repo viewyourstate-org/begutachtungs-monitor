@@ -12,7 +12,7 @@
  * page carried a fold with all eleven sources, 33 links behind one line
  * that read as „Weiterlesen".
  */
-import { LAND_SLUG, SOURCE_NAME, type SourceCode } from '#shared/utils/laender'
+import { SOURCE_NAME, type SourceCode } from '#shared/utils/laender'
 import { PAGE_NAME_DE } from '#shared/utils/pageNames'
 
 export const SUBSCRIBE_PATH = '/abonnieren'
@@ -23,11 +23,6 @@ export const SUBSCRIBE_PATH = '/abonnieren'
  * Länder, not the page's top). The home page, of every level, keeps the top.
  */
 export const SUBSCRIBE_LAENDER_ANCHOR = 'laender'
-
-/** A source's section on `/abonnieren`: the Land's slug, as its list's address has it. */
-export function subscribeAnchorOf(source: SourceCode): string {
-  return source === 'bund' ? 'bund' : LAND_SLUG[source]
-}
 
 /**
  * The label of a list's calendar line: the source by the words of the

@@ -60,7 +60,7 @@ const ROW = 'grid grid-cols-[minmax(0,1fr)_auto] items-start gap-x-4 gap-y-2 @[4
                 <UIcon name="i-lucide-chevron-down" class="mt-0.5 size-4 shrink-0 text-ink-muted transition-transform group-open/frage:rotate-180" aria-hidden="true" />
                 {{ f.frage }}
               </span>
-              <span class="max-w-21 text-right text-ink-secondary tabular-nums @[21rem]:max-w-none @[21rem]:whitespace-nowrap @[44rem]:order-last @[44rem]:text-left">{{ f.zahl }}<span class="sr-only"> beantwortet</span></span>
+              <span class="max-w-21 text-right text-ink-secondary tabular-nums @[21rem]:max-w-none @[21rem]:whitespace-nowrap @[44rem]:order-last @[44rem]:text-left">{{ f.zahl.ja }}<span class="sr-only"> beantwortet</span>{{ f.zahl.gesperrt }}</span>
               <VisionZehn :marks="f.marks" class="col-span-full @[44rem]:col-span-1" />
             </span>
           </summary>

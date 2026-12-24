@@ -61,7 +61,7 @@ export const EU_MEMBER_STATE_NAME_DE = 'Österreich'
 export const EU_PAGE_TITLE_DE = `EU-Recht in ${EU_MEMBER_STATE_NAME_DE}`
 
 /** How far the list of directives to transpose looks back and ahead from today, in years. */
-export const EU_UMSETZUNG_YEARS = 2
+const EU_UMSETZUNG_YEARS = 2
 
 /**
  * The window of the list for a day: the same day two years before and

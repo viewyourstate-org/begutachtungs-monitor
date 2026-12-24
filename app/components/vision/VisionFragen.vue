@@ -28,7 +28,7 @@ const COLUMNS = 'grid gap-x-8 lg:grid-cols-[minmax(0,4fr)_minmax(0,3fr)]'
           <div>
             <h3 class="card-heading">{{ f.name }}</h3>
             <p class="mt-1 text-sm leading-relaxed text-ink-secondary">{{ f.text }}</p>
-            <p class="mt-2 text-sm leading-relaxed text-ink"><template v-for="(s, i) in f.standard" :key="i"><template v-if="typeof s === 'string'">{{ s }}</template><NuxtLink v-else :to="s.href" class="link-inline">{{ s.label }}</NuxtLink></template></p>
+            <p class="mt-2 text-sm leading-relaxed text-ink"><VisionText :text="f.standard" /></p>
           </div>
           <div class="text-sm leading-relaxed">
             <p class="mb-1 text-ink-secondary lg:sr-only">{{ DE.beispiel }}</p>

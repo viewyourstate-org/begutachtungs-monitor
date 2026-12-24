@@ -15,7 +15,7 @@ import { DATENLAGE_SOURCES } from '#shared/utils/datenlage'
 import { datenlageCellDerived, datenlageCellMark, type DatenlageMark } from '#shared/utils/datenlageCell'
 import { type FacetReasons, type FacetsStanding, listSortKeys, rowTotal } from '#shared/utils/draftList/facets'
 import { FACETS_DE } from '#shared/utils/draftList/filters'
-import { coverageParts, type CoverageNotePart, listCoverageParts } from '#shared/utils/draftList/coverage'
+import { coverageParts, type CoverageNotePart } from '#shared/utils/draftList/coverage'
 import { countLabelHasGap, routeOptionsDe, type RowKinds, rowNounDe } from '#shared/utils/draftList/notes'
 import type { ArtView, BegutachtungFilter, NormFilter, RouteFilter } from '#shared/utils/draftList/view'
 import { DRAFT_STATION_ORDER, draftStationLabel, type StationLevel } from '#shared/utils/draftStations'
@@ -265,17 +265,10 @@ export function landsIncompleteFor(lands: readonly LandCode[], list: HomeListSco
  * (23.12.2026; until then to its row on `/datenlage`). Null with only
  * complete Länder. Shown by `LandCoverageNote`.
  *
- * `where`: `list`, the one list of `/entwuerfe`, judged by the Land's
- * own gap (`LAND_LIST_GAP_DE`) — that list holds every station and
- * every period, so a gap anywhere is a gap in it; or one homepage list,
- * judged per list (`landsIncompleteFor`). Kärnten's live count of undated
- * drafts only on `/entwuerfe`, where they would stand: they have no period,
- * and only that list is cut by one (the homepage has no count either — it
- * asks the Länder without a period).
+ * `where`: which list, judged per list (`landsIncompleteFor`). The Länder's
+ * corpus list says its own by the Land's gap (`listCoverageParts`).
  */
-export type CoverageNoteScope = 'list' | HomeListScope
-export function landCoverageNote(lands: readonly LandCode[], undatedKtn?: number, where: CoverageNoteScope = 'list'): CoverageNotePart[] | null {
-  if (where === 'list') return listCoverageParts(lands, undatedKtn)
+export function landCoverageNote(lands: readonly LandCode[], where: HomeListScope): CoverageNotePart[] | null {
   const incomplete = landsIncompleteFor(lands, where)
   if (!incomplete.length) return null
   return coverageParts(incomplete, 'Nicht vollständig in dieser Liste: ')

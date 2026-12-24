@@ -20,8 +20,7 @@ withDefaults(defineProps<{ fund: VisionFund; level?: 3 | 4 }>(), { level: 4 })
         <span class="mb-2 block"><span class="font-heading text-5xl leading-none">{{ fund.zahl }}</span><template v-if="fund.von">{{ ' ' }}<span class="font-heading text-2xl text-ink-secondary">{{ fund.von }}</span></template></span>
         {{ fund.text }}
       </p>
-      <p v-if="typeof fund.mehr === 'string'" class="text-ink-secondary">{{ fund.mehr }}</p>
-      <p v-else class="text-ink-secondary">{{ fund.mehr.before }}<NuxtLink v-if="fund.mehr.link.href.startsWith('/')" :to="fund.mehr.link.href" class="link-inline">{{ fund.mehr.link.label }}</NuxtLink><ExternalLink v-else :href="fund.mehr.link.href" class="link-inline">{{ fund.mehr.link.label }}</ExternalLink>{{ fund.mehr.after }}</p>
+      <p class="text-ink-secondary"><VisionText :text="typeof fund.mehr === 'string' ? [fund.mehr] : fund.mehr" /></p>
       <p class="text-ink md:border-l md:border-hairline md:pl-8"><span class="font-semibold">{{ DE.ziel }}:</span> {{ fund.ziel }}</p>
     </div>
   </article>

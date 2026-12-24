@@ -34,7 +34,7 @@
  * German copy lives here, beside the keys, so a second language can replace
  * it without touching the page. Pure module (vitest imports it relatively).
  */
-import { LAND_CODES, LAND_NAME } from '#shared/utils/laender'
+import { SOURCE_CODES, SOURCE_NAME } from '#shared/utils/laender'
 import type { VisionStelle } from '#shared/utils/visionAddress'
 
 /** The seven questions a station should answer, in the page's order. */
@@ -287,7 +287,7 @@ export const VISION_BESTAND: Readonly<Record<VisionStelle, VisionBestand>> = {
         mitreden: ['fehlt', AEUSSERN],
       },
     },
-    lizenz: ['fehlt', 'Nicht angegeben, auch nicht bei den Einträgen des Landes auf data.gv.at. Ein Landesgesetz erlaubt die Weiterverwendung grundsätzlich, aber bei den Dokumenten steht das nicht.'],
+    lizenz: ['fehlt', 'Nicht angegeben, auch nicht bei den Einträgen des Landes auf data.gv.at. Ein Landesgesetz erlaubt die Weiterverwendung nach unserer Lesart grundsätzlich, aber bei den Dokumenten steht das nicht.'],
   },
   stmk: {
     stationen: {
@@ -428,10 +428,7 @@ export const VISION_BESTAND: Readonly<Record<VisionStelle, VisionBestand>> = {
 }
 
 /** The ten in the page's order: the Bund, then the Länder. */
-export const VISION_STELLEN: readonly { key: VisionStelle; name: string }[] = [
-  { key: 'bund', name: 'Bund' },
-  ...LAND_CODES.map((land) => ({ key: land, name: LAND_NAME[land] })),
-]
+export const VISION_STELLEN: readonly { key: VisionStelle; name: string }[] = SOURCE_CODES.map((key) => ({ key, name: SOURCE_NAME[key] }))
 
 export interface VisionAntwortZeile { frage: VisionFrage; stand: VisionAntwort; worte: string }
 

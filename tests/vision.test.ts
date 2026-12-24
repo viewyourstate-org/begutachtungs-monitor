@@ -4,9 +4,9 @@ import { BEDINGUNGEN } from '../shared/utils/bedingungen'
 import { BEDINGUNGEN_GESETZE } from '../shared/utils/bedingungenGesetze'
 import { formatDateDe, todayIso } from '../shared/utils/format'
 import { GAP_LEAD_DE } from '../shared/utils/gaps'
-import { LAND_CODES, LAND_DRAFTS_CLOSED, LAND_NAME, LAND_SLUG } from '../shared/utils/laender'
+import { LAND_CODES, LAND_DRAFTS_CLOSED, LAND_NAME, LAND_SLUG, sourceSlug } from '../shared/utils/laender'
 import { PAGE_NAME_DE } from '../shared/utils/pageNames'
-import { VISION_CHANGES_PATH, VISION_GAPS_PATH, VISION_PATH, visionSourceId, type VisionStelle } from '../shared/utils/visionAddress'
+import { VISION_CHANGES_PATH, VISION_GAPS_PATH, VISION_PATH, visionZeileId, type VisionStelle } from '../shared/utils/visionAddress'
 import {
   VISION_BESTAND,
   VISION_FRAGEN,
@@ -35,6 +35,7 @@ import {
   visionWerKann,
   visionListenzeichen,
   visionZeichen,
+  type VisionKaestchen,
   type VisionListengruppe,
 } from '../app/utils/visionHaekchen'
 import * as MELDEN from '../app/utils/visionMelden'
@@ -156,7 +157,7 @@ describe('the checklist', () => {
 
   it('has for every box of its own a row in the memo with the same state', () => {
     for (const { key, name } of VISION_STELLEN) {
-      for (const [feld, [stand]] of Object.entries(VISION_EIGENES[key].kaestchen)) {
+      for (const [feld, [stand]] of Object.entries(VISION_EIGENES[key].kaestchen as Record<string, VisionKaestchen>)) {
         const [dok, punkt] = feld.split('.') as [string, string]
         const angabe = dokument(dok).angaben.find((a) => a.key === punkt)
         expect(angabe, `${name}: ${feld}`).toBeDefined()
@@ -304,7 +305,7 @@ describe('the checklist', () => {
           if (!frage) continue
           const [stand, worte] = (VISION_BESTAND[key].stationen[frage[0]] as Record<string, readonly [string, string]>)[frage[1]]!
           if (a.stand !== stand) anders.push(`${name}: ${z.key}.${a.key}`)
-          else if (!VISION_EIGENES[key].kaestchen[`${z.key}.${a.key}`]) expect(a.worte, `${name}: ${z.key}.${a.key}`).toBe(worte)
+          else if (!(VISION_EIGENES[key].kaestchen as Record<string, VisionKaestchen>)[`${z.key}.${a.key}`]) expect(a.worte, `${name}: ${z.key}.${a.key}`).toBe(worte)
         }
       }
     }
@@ -381,7 +382,7 @@ describe('the checklist', () => {
   it('asks the same of all ten, and prints no sum for one of them', () => {
     for (const { name, zeilen } of listen) expect(visionGezaehlt(...zeilen).von, name).toBe(39)
     const liste = read('app/components/vision/VisionListe.vue')
-    expect(liste).toContain('<TokenOption v-for="s in wahl" :key="s.id" :value="s.id">{{ s.name }}</TokenOption>')
+    expect(liste).toContain('<TokenOption v-for="s in VISION_WAHL" :key="s.id" :value="s.id">{{ s.name }}</TokenOption>')
     expect(liste).not.toContain('gezaehlt')
   })
 
@@ -454,7 +455,7 @@ describe('the checklist', () => {
     expect(text).toContain('Öffne https://example.org/vision und https://example.org/vision/aenderungen.')
     // The page asks whose list when nobody has chosen, so each one's address has to be in the text.
     expect(text).toContain('https://example.org/vision/aenderungen?quelle=salzburg.')
-    for (const { key, name } of VISION_STELLEN) expect(text, name).toContain(visionSourceId(key))
+    for (const { key, name } of VISION_STELLEN) expect(text, name).toContain(sourceSlug(key))
     expect(text.indexOf('Frag mich')).toBeLessThan(text.indexOf('Nenne mir'))
     expect(text).toContain('Verschicke nichts, bevor ich zugestimmt habe')
     // The address is for questions: what it sets going takes months, so it asks for no report.
@@ -485,6 +486,12 @@ describe('what brings the most', () => {
     const alle = VISION_STELLEN.map((s) => visionGezaehlt(...visionListe(s.key).flatMap((g) => g.zeilen)))
     expect(leer).toBe(alle.reduce((n, z) => n + z.von - z.da, 0))
     expect(zeilen.reduce((n, b) => n + b.zahl, 0)).toBe(davon)
+    // The memo's row on these figures, which the list's credit line leads to: it stood seven boxes behind the page (25.12.2026).
+    const row = read('docs/research/vision-bestandsaufnahme.md').split('\n').find((l) => l.startsWith('| 130 Angaben fehlen'))!
+    expect(row).toContain(`: ${alle.reduce((n, z) => n + z.von, 0)} Kästchen, ${leer} ohne Häkchen.`)
+    expect(row).toContain(`${alle.reduce((n, z) => n + z.gesperrt, 0)} Angaben sind für Programme gesperrt`)
+    for (const n of zeilen.map((b) => b.zahl)) expect(row.slice(row.indexOf('Die sechs Dinge:'))).toContain(` ${n}`)
+    expect(row).toContain(`zusammen ${davon} |`)
     // „Die meisten", also without the closed ones, behind which something may be missing too.
     const zahl = (key: string) => zeilen.find((b) => b.key === key)!.zahl
     expect((davon - zahl('programme')) / leer).toBeGreaterThan(0.6)
@@ -558,7 +565,7 @@ describe('the seven questions', () => {
 
 describe('the questions per station', () => {
   const fragen = VISION_STATIONSFRAGEN.flatMap((g) => g.fragen.map((f) => ({ ...f, station: g.key, antworten: visionZuFrage(f) })))
-  const zahl = (station: string, key: string) => VISION_STATIONEN_DE.zahl(fragen.find((f) => f.station === station && f.key === key)!.antworten)
+  const zahl = (station: string, key: string) => Object.values(VISION_STATIONEN_DE.zahl(fragen.find((f) => f.station === station && f.key === key)!.antworten)).join('')
 
   it('have the ten in the page\'s order, each with its words', () => {
     for (const f of fragen) {
@@ -579,11 +586,11 @@ describe('the questions per station', () => {
         expect([a.stand, a.worte], `${f.frage} ${a.name}`).toEqual([box.stand, box.worte])
         // The legend there has no „wartet": no entry a question asks about waits for the others.
         expect(visionZeichen(box), `${f.frage} ${a.name}`).toBe(box.stand)
-        expect(a.href).toBe(`${VISION_CHANGES_PATH}?quelle=${visionSourceId(a.key)}&dokument=${dok}#dokument-${dok}`)
+        expect(a.href).toBe(`${VISION_CHANGES_PATH}?quelle=${sourceSlug(a.key)}&dokument=${dok}#${visionZeileId(dok)}`)
       }
     }
     // The anchor the link ends in.
-    expect(read('app/components/vision/VisionListenzeilen.vue')).toContain(':id="`dokument-${z.key}`"')
+    expect(read('app/components/vision/VisionListenzeilen.vue')).toContain(':id="visionZeileId(z.key)"')
   })
 
   it('stand under the one who is responsible for the box', () => {

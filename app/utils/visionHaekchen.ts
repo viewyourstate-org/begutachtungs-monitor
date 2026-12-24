@@ -38,11 +38,12 @@
  *
  * German copy lives here, beside the keys. Pure module.
  */
-import { VISION_CHANGES_PATH, VISION_SOURCE_PARAM, visionSourceId, type VisionStelle } from '#shared/utils/visionAddress'
+import { sourceSlug } from '#shared/utils/laender'
+import { VISION_CHANGES_PATH, VISION_SOURCE_PARAM, type VisionStelle } from '#shared/utils/visionAddress'
 import { VISION_ANTWORT_STUFEN, VISION_STANDARD_DE } from './visionDatenstruktur'
 import { visionOpenAt } from './visionZeilen'
 import { BUND_ADDRESS_LIST, LAND_ADDRESSES, type LandAddresses, type SourceAddress } from '#shared/utils/quellenAdressen'
-import { EVIDENZ_OB, VISION_BESTAND, VISION_STELLEN, type VisionAntwort, type VisionFrage, type VisionStation } from './visionBestand'
+import { EVIDENZ_OB, VISION_BESTAND, VISION_STELLEN, type VisionAntwort, type VISION_BETRIFFT, type VisionFrage, type VisionStation } from './visionBestand'
 
 /** A box: ticked, open, or only where programs are turned away. */
 export type VisionHaken = VisionAntwort
@@ -57,8 +58,10 @@ export type VisionDokument = 'entwurf' | 'stellungnahmen' | 'vorlage' | 'gesetzb
 /** Who is responsible: the government, or the parliament. */
 export type VisionZustaendig = 'regierung' | 'parlament'
 
-/** An answer of the inventory, taken over with its words. */
-const aus = (station: VisionStation, frage: VisionFrage) => (stelle: VisionStelle): VisionKaestchen =>
+/** A station with a question the inventory asks there. */
+type Stationsfrage = { [S in VisionStation]: readonly [S, (typeof VISION_BETRIFFT)[S][number]] }[VisionStation]
+/** An answer of the inventory, taken over with its words. The pair is one it asks (`Stationsfrage`), so the answer is there. */
+const aus = (...[station, frage]: Stationsfrage) => (stelle: VisionStelle): VisionKaestchen =>
   (VISION_BESTAND[stelle].stationen[station] as Partial<Record<VisionFrage, VisionKaestchen>>)[frage]!
 /** The draft, its Frist and the Stellungnahmen stay online: the gap of either station, the draft's first, and a proven one before what programs may not read, since opening that would not fill it. */
 const bleibt = (stelle: VisionStelle): VisionKaestchen => {
@@ -68,13 +71,17 @@ const bleibt = (stelle: VisionStelle): VisionKaestchen => {
 /** Before the Gesetzblatt no Land names a licence at the document itself; what it says instead is the inventory's. */
 const lizenz = (stelle: VisionStelle): VisionKaestchen => VISION_BESTAND[stelle].lizenz
 const fuerAlle = (kaestchen: VisionKaestchen) => () => kaestchen
+/** A box each publisher has its own words for (`Eigenes`, which asks for them). */
+const jeEigens = (): VisionKaestchen => {
+  throw new Error('A box without words of its own')
+}
 /**
  * What more there is to say on where a document lies, in the inventory's
  * words, read on after what it is in („Register des Landtags und PDF. Dort
  * mindestens seit 1954."). Where nobody could look, the first says so.
  */
-const wo = (...fragen: readonly (readonly [VisionStation, VisionFrage])[]) => (stelle: VisionStelle): string => {
-  const antworten = fragen.map(([station, frage]) => aus(station, frage)(stelle))
+const wo = (...fragen: readonly Stationsfrage[]) => (stelle: VisionStelle): string => {
+  const antworten = fragen.map((f) => aus(...f)(stelle))
   const da = antworten.filter(([stand]) => stand === 'ja')
   return (da.length ? da : antworten.slice(0, 1)).map(([, worte]) => worte).join(' ')
 }
@@ -208,11 +215,11 @@ export const VISION_DOKUMENTE: readonly DokumentDef[] = [
       {
         key: 'vorlage',
         name: 'Link zur Vorlage',
-        von: fuerAlle(['fehlt', '']),
+        von: jeEigens,
         braucht: { land: 'den Link in einem Feld, das es im RIS schon gibt, etwa „Materialien“.', bund: 'im RIS ein Feld für den Link neben dem für die Nummer. Das legt das Bundeskanzleramt an.' },
         bundWartetAuf: 'felder',
       },
-      { key: 'eu', name: 'EU‑Richtlinie', von: fuerAlle(['fehlt', '']), braucht: 'die Nummer der Richtlinie im Feld CelexNummer, zum Beispiel 32023L2413.' },
+      { key: 'eu', name: 'EU‑Richtlinie', von: jeEigens, braucht: 'die Nummer der Richtlinie im Feld CelexNummer, zum Beispiel 32023L2413.' },
       { key: 'lizenz', name: 'Lizenz', von: fuerAlle(['ja', 'CC BY 4.0, wie alle Daten des RIS.']) },
     ],
     wie: 'Vom Gesetz im RIS führt ein Klick zur Vorlage und einer zur Richtlinie.',
@@ -276,15 +283,15 @@ export const VISION_DOKUMENTE: readonly DokumentDef[] = [
   },
 ]
 
-/** What each has the documents in today, where it is not the named structure: the opened line's words under „Heute". */
+/** What each has the documents in today, where it is not the named structure: the opened line's words under „Heute", as printed, without the full stop. */
 type Heute = string | null
 interface Eigenes {
   /** Per document: null where the structure is there. */
   heute: Readonly<Record<VisionDokument, Heute>>
   /** What there is to say where the structure is there: since when, and the slip that takes no tick away. */
   da?: Partial<Record<VisionDokument, string>>
-  /** Boxes the inventory does not decide, as `entwurf.an`. */
-  kaestchen: Readonly<Record<string, VisionKaestchen>>
+  /** Boxes the inventory does not decide, by document and entry (`entwurf.an`); two of them each has to say (`jeEigens`). */
+  kaestchen: Readonly<Record<'gesetzblatt.vorlage' | 'gesetzblatt.eu', VisionKaestchen> & Partial<Record<`${VisionDokument}.${string}`, VisionKaestchen>>>
 }
 
 const NUMMER: VisionKaestchen = ['fehlt', 'Im RIS steht nur die Nummer, ohne Link.']
@@ -302,14 +309,14 @@ const LANDTAG_LIZENZ = {
   'verfahren.verzeichnis': ['ja', 'Der Landtag hat dort einen Eintrag für sein Register.'],
   'verfahren.lizenz': OFFENE_LIZENZ,
   'beschluss.lizenz': OFFENE_LIZENZ,
-} as const satisfies Record<string, VisionKaestchen>
+} as const satisfies Partial<Record<`${VisionDokument}.${string}`, VisionKaestchen>>
 const EVIDENZ_OFFEN: VisionKaestchen = ['gesperrt', EVIDENZ_OB]
-const PARLAMENT_LIZENZ: VisionKaestchen = ['ja', 'Die Listen tragen CC BY 4.0, die Dokumente sind freie Werke.']
+const PARLAMENT_LIZENZ: VisionKaestchen = ['ja', 'Die Listen tragen CC BY 4.0, die Dokumente nennt das Parlament freie Werke.']
 const RIS_LIZENZ: VisionKaestchen = ['ja', 'CC BY 4.0, wie alle Daten des RIS.']
 
 export const VISION_EIGENES: Readonly<Record<VisionStelle, Eigenes>> = {
   bund: {
-    heute: { entwurf: null, stellungnahmen: 'eigene Datenstruktur', vorlage: null, gesetzblatt: null, antrag: 'eigene Datenstruktur', verfahren: 'eigene Datenstruktur', beschluss: 'Dokument, nicht bei jedem Gesetz' },
+    heute: { entwurf: null, stellungnahmen: 'Eigene Datenstruktur', vorlage: null, gesetzblatt: null, antrag: 'Eigene Datenstruktur', verfahren: 'Eigene Datenstruktur', beschluss: 'Dokument, nicht bei jedem Gesetz' },
     da: { entwurf: 'Steht im RIS seit 2004. In der laufenden Gesetzgebungsperiode fehlt dort ein Entwurf (60/ME).', vorlage: 'Steht im RIS seit 2004.' },
     kaestchen: {
       'entwurf.ende': ['ja', 'Im Feld EndeBegutachtungsfrist, auch nach dem Ende.'],
@@ -333,7 +340,7 @@ export const VISION_EIGENES: Readonly<Record<VisionStelle, Eigenes>> = {
     },
   },
   bgld: {
-    heute: { entwurf: 'Website und PDF', stellungnahmen: 'Website', vorlage: 'Register und PDF', gesetzblatt: null, antrag: 'Register und PDF', verfahren: 'eigenes Register', beschluss: 'PDF, nicht bei jedem Gesetz' },
+    heute: { entwurf: 'Website und PDF', stellungnahmen: 'Website', vorlage: 'Register des Landtags und PDF', gesetzblatt: null, antrag: 'Register des Landtags und PDF', verfahren: 'Eigenes Register des Landtags', beschluss: 'PDF, nicht bei jedem Gesetz' },
     kaestchen: {
       'entwurf.ende': ['ja', 'Steht im Archiv des Landes, auch nach dem Ende.'],
       'gesetzblatt.vorlage': NUMMER,
@@ -358,7 +365,7 @@ export const VISION_EIGENES: Readonly<Record<VisionStelle, Eigenes>> = {
     },
   },
   noe: {
-    heute: { entwurf: 'Website und PDF', stellungnahmen: 'Register und PDF', vorlage: 'Register und PDF', gesetzblatt: null, antrag: 'Register und PDF', verfahren: 'eigenes Register', beschluss: 'PDF' },
+    heute: { entwurf: 'Website und PDF', stellungnahmen: 'Register des Landtags und PDF', vorlage: 'Register des Landtags und PDF', gesetzblatt: null, antrag: 'Register des Landtags und PDF', verfahren: 'Eigenes Register des Landtags', beschluss: 'PDF' },
     kaestchen: {
       'gesetzblatt.vorlage': MATERIALIEN,
       'gesetzblatt.eu': euJa({ seit: 'Seit März 2026' }),
@@ -369,7 +376,7 @@ export const VISION_EIGENES: Readonly<Record<VisionStelle, Eigenes>> = {
     },
   },
   ooe: {
-    heute: { entwurf: 'Register und PDF', stellungnahmen: 'Register', vorlage: 'Register und PDF', gesetzblatt: null, antrag: 'Register und PDF', verfahren: 'eigenes Register', beschluss: 'PDF, nicht bei jedem Gesetz' },
+    heute: { entwurf: 'Register des Landtags und PDF', stellungnahmen: 'Register des Landtags', vorlage: 'Register des Landtags und PDF', gesetzblatt: null, antrag: 'Register des Landtags und PDF', verfahren: 'Eigenes Register des Landtags', beschluss: 'PDF, nicht bei jedem Gesetz' },
     kaestchen: {
       'entwurf.ende': ['ja', 'Steht beim Entwurf, auch nach dem Ende.'],
       'gesetzblatt.vorlage': ['fehlt', 'Die Nummer steht nur im Text des Gesetzblatts, das Feld dafür ist leer.'],
@@ -381,7 +388,7 @@ export const VISION_EIGENES: Readonly<Record<VisionStelle, Eigenes>> = {
     },
   },
   sbg: {
-    heute: { entwurf: 'Website und PDF', stellungnahmen: 'Website', vorlage: 'Register und PDF', gesetzblatt: null, antrag: 'Register und PDF', verfahren: 'eigenes Register', beschluss: 'fehlt' },
+    heute: { entwurf: 'Website und PDF', stellungnahmen: 'Website', vorlage: 'Register des Landtags und PDF', gesetzblatt: null, antrag: 'Register des Landtags und PDF', verfahren: 'Eigenes Register des Landtags', beschluss: 'Fehlt' },
     kaestchen: {
       // Without the Landesgesetz the other lines name: it leaves out the rights of others, so the Stellungnahmen too (§ 9 DDSG-Gesetz).
       'stellungnahmen.lizenz': ['fehlt', 'Nicht angegeben, auch nicht bei den Einträgen des Landes auf data.gv.at.'],
@@ -393,7 +400,7 @@ export const VISION_EIGENES: Readonly<Record<VisionStelle, Eigenes>> = {
     },
   },
   stmk: {
-    heute: { entwurf: 'Register und PDF', stellungnahmen: 'Register', vorlage: 'Register und Word', gesetzblatt: null, antrag: 'Register und Word', verfahren: 'eigenes Register', beschluss: 'Word oder PDF' },
+    heute: { entwurf: 'Register des Landtags und PDF', stellungnahmen: 'Register des Landtags', vorlage: 'Register des Landtags und Word', gesetzblatt: null, antrag: 'Register des Landtags und Word', verfahren: 'Eigenes Register des Landtags', beschluss: 'Word oder PDF' },
     kaestchen: {
       'entwurf.ende': ['ja', 'Steht beim Entwurf, auch nach dem Ende.'],
       'gesetzblatt.vorlage': MATERIALIEN,
@@ -407,7 +414,7 @@ export const VISION_EIGENES: Readonly<Record<VisionStelle, Eigenes>> = {
     },
   },
   t: {
-    heute: { entwurf: 'Website und Register', stellungnahmen: 'Register', vorlage: 'Register', gesetzblatt: null, antrag: 'Register', verfahren: 'eigenes Register', beschluss: 'Register' },
+    heute: { entwurf: 'Website und Register des Landtags', stellungnahmen: 'Register des Landtags', vorlage: 'Register des Landtags', gesetzblatt: null, antrag: 'Register des Landtags', verfahren: 'Eigenes Register des Landtags', beschluss: 'Register des Landtags' },
     kaestchen: {
       'entwurf.an': ['ja', 'Die Adresse steht auf der Website des Landes.'],
       'gesetzblatt.vorlage': MATERIALIEN,
@@ -422,7 +429,7 @@ export const VISION_EIGENES: Readonly<Record<VisionStelle, Eigenes>> = {
     },
   },
   vbg: {
-    heute: { entwurf: 'Website und PDF', stellungnahmen: 'Website', vorlage: 'Website und PDF', gesetzblatt: null, antrag: 'Register und PDF', verfahren: 'eigenes Register', beschluss: 'PDF' },
+    heute: { entwurf: 'Website und PDF', stellungnahmen: 'Website', vorlage: 'Website und PDF', gesetzblatt: null, antrag: 'Register des Landtags und PDF', verfahren: 'Eigenes Register des Landtags', beschluss: 'PDF' },
     kaestchen: {
       'gesetzblatt.vorlage': NUMMER,
       'gesetzblatt.eu': euJa({ ausser: 'LGBl. Nr. 58/2026' }),
@@ -433,7 +440,7 @@ export const VISION_EIGENES: Readonly<Record<VisionStelle, Eigenes>> = {
     },
   },
   w: {
-    heute: { entwurf: 'Website und PDF', stellungnahmen: 'Website', vorlage: 'Register und PDF', gesetzblatt: null, antrag: 'Register und PDF', verfahren: 'eigenes Register', beschluss: 'fehlt' },
+    heute: { entwurf: 'Website und PDF', stellungnahmen: 'Website', vorlage: 'Register des Landtags und PDF', gesetzblatt: null, antrag: 'Register des Landtags und PDF', verfahren: 'Eigenes Register des Landtags', beschluss: 'Fehlt' },
     kaestchen: {
       'entwurf.ende': ['ja', 'Steht beim Entwurf, bis er vom Netz geht.'],
       'gesetzblatt.vorlage': MATERIALIEN,
@@ -492,8 +499,7 @@ const zeile = (stelle: VisionStelle, d: DokumentDef): VisionListenzeile => {
   const { heute: alle, da } = VISION_EIGENES[stelle]
   const heute = alle[d.key]
   const stand = heute === null ? 'ja' : 'fehlt'
-  // A register is said whose it is.
-  const worte = heute === null ? da?.[d.key] ?? 'Steht im RIS.' : `${heute.replace('Register', 'Register des Landtags').replace(/^./, (c) => c.toUpperCase())}.`
+  const worte = heute === null ? da?.[d.key] ?? 'Steht im RIS.' : `${heute}.`
   return {
     key: d.key,
     name: d.name,
@@ -512,6 +518,8 @@ const zustaendig = (stelle: VisionStelle, d: VisionDokument): VisionZustaendig =
 
 export interface VisionListengruppe {
   name: string
+  /** How a sentence goes on speaking of it (`werKann`); none for what is done once for all ten. */
+  pronomen?: 'sie' | 'er' | 'es'
   dazu?: string
   zeilen: readonly VisionListenzeile[]
   /** Who opens the boxes closed to programs, and how; `selbst` where that is the one whose boxes they are. */
@@ -562,15 +570,15 @@ const SPERRE: Partial<Record<VisionStelle, { wer: VisionZustaendig } & Record<Vi
 
 /** One publisher's own lines, by who is responsible. */
 export function visionListe(stelle: VisionStelle): VisionListengruppe[] {
-  const gruppe = (name: string, wer: VisionZustaendig): VisionListengruppe => {
+  const gruppe = (name: string, wer: VisionZustaendig, pronomen: VisionListengruppe['pronomen']): VisionListengruppe => {
     const zeilen = mitAnfang(VISION_DOKUMENTE.filter((d) => zustaendig(stelle, d.key) === wer).map((d) => zeile(stelle, d)))
     const { gesperrt } = visionGezaehlt(...zeilen)
     const sperre = SPERRE[stelle]
-    return { name, zeilen, sperre: gesperrt && sperre ? { worte: `${gesperrt} gesperrte Kästchen ${sperre[wer]}`, selbst: sperre.wer === wer } : undefined }
+    return { name, pronomen, zeilen, sperre: gesperrt && sperre ? { worte: `${gesperrt} gesperrte Kästchen ${sperre[wer]}`, selbst: sperre.wer === wer } : undefined }
   }
   return [
-    gruppe(stelle === 'bund' ? 'Bundesregierung' : 'Landesregierung', 'regierung'),
-    gruppe(stelle === 'bund' ? 'Parlament' : 'Landtag', 'parlament'),
+    gruppe(stelle === 'bund' ? 'Bundesregierung' : 'Landesregierung', 'regierung', 'sie'),
+    stelle === 'bund' ? gruppe('Parlament', 'parlament', 'es') : gruppe('Landtag', 'parlament', 'er'),
   ]
 }
 
@@ -706,17 +714,17 @@ export function visionWerKann({ zeilen }: VisionListengruppe): { leer: number; a
 /** Every line that can be opened, for the address (`?dokument=vorlage`). */
 export const VISION_LISTENZEILEN: readonly string[] = [...VISION_DOKUMENTE.map((d) => d.key), ...VISION_GEMEINSAM.flatMap((g) => g.zeilen.map((z) => z.key))]
 
-const WAHL = VISION_STELLEN.map((s) => ({ ...s, id: visionSourceId(s.key) }))
+/** The ten to choose from, each by the word its address has. */
+export const VISION_WAHL = VISION_STELLEN.map((s) => ({ ...s, id: sourceSlug(s.key) }))
 /** Whose list an address asks for (`?quelle=tirol`); null without a choice, or with one nobody knows: then the page asks. */
-export const visionGewaehlt = (value: unknown): (typeof WAHL)[number] | null => {
-  const id = visionOpenAt(value, WAHL.map((s) => s.id))
-  return WAHL.find((s) => s.id === id) ?? null
+export const visionGewaehlt = (value: unknown): (typeof VISION_WAHL)[number] | null => {
+  const id = visionOpenAt(value, VISION_WAHL.map((s) => s.id))
+  return VISION_WAHL.find((s) => s.id === id) ?? null
 }
 
 /** The address of one publisher's list: `/vision/aenderungen?quelle=tirol#liste`. */
-export const visionListHref = (stelle: VisionStelle): string => `${VISION_CHANGES_PATH}?${VISION_SOURCE_PARAM}=${visionSourceId(stelle)}#liste`
+export const visionListHref = (stelle: VisionStelle): string => `${VISION_CHANGES_PATH}?${VISION_SOURCE_PARAM}=${sourceSlug(stelle)}#liste`
 
-const PRONOMEN: Readonly<Record<string, string>> = { Landesregierung: 'sie', Bundesregierung: 'sie', Landtag: 'er', Parlament: 'es' }
 /** A sentence with a link to what is done once for all ten: the whole list, or one line of it, opened. */
 export interface VisionWerKannSatz { before: string; link?: { label: string; zeile?: VisionWartetAuf } }
 /** The words around the list (`VisionListe`). */
@@ -742,7 +750,7 @@ export const VISION_LISTE_DE = {
   /** Under a group's name: „8 von 11 leeren Kästchen kann sie allein füllen, den Rest erst nach einer Lösung für alle zehn.", the end a link to the second list. The Bund waits for nobody: the fields it lacks it adds itself. */
   werKann: (gruppe: VisionListengruppe): VisionWerKannSatz | null => {
     const { leer, allein, felder } = visionWerKann(gruppe)
-    const wer = PRONOMEN[gruppe.name]
+    const wer = gruppe.pronomen
     if (!leer) return null
     if (allein === leer) return felder ? { before: `Alle ${leer} leeren Kästchen kann der Bund selbst füllen, ${felder} davon mit `, link: { label: 'neuen Feldern im RIS', zeile: 'felder' } } : { before: `Alle leeren Kästchen kann ${wer} allein füllen` }
     return { before: allein ? `${allein} von ${leer} leeren Kästchen kann ${wer} allein füllen, den Rest erst nach einer ` : `Für die ${leer} leeren Kästchen braucht ${wer} zuerst eine `, link: { label: 'Lösung für alle zehn' } }
