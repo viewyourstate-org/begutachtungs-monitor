@@ -1487,6 +1487,14 @@ the reasoning in full stands in that component's header comment.
   12.12.2026): on the page's ground it read as a gap under the footer.
   The layout lays one white box under both, so neither component carries
   the other's ground.
+- **A mail link's words are the address** (maintainer, 24.12.2026;
+  `tests/mailLinks.test.ts`). What a `mailto:` link does is up to the
+  reader's machine: without a mail program a click does nothing and says
+  nothing. So nothing else is ever such a link, no „E-Mail" and no label:
+  written out, the address works by hand. Where writing is what the section
+  is for, `CopyButton` (`neutral`) stands beside it and does the same for
+  everyone (`VisionMelden`). A prepared subject or text is an extra: what
+  the mail should hold is said on the page.
 - **Mail leaves from the reader's program, not from the server**
   (17.11.2026, `app/utils/contact.ts`): the server sends no mail, and
   whoever wants an answer writes one. „No contact form" stood here until

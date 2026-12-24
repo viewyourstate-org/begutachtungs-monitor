@@ -179,10 +179,11 @@ const boardLine = boardLineOf(PUBLISHER.board)
         Regierungsvorlage. Fehler in dieser Aufbereitung sind möglich;
         maßgeblich ist immer die amtliche Quelle, auf die jede Angabe
         verlinkt ist. Hinweise auf Fehler sind willkommen – per
+        E-Mail an
         <a
           :href="contact.mailto"
           class="link-inline"
-        >E-Mail</a>
+        >{{ contact.email }}</a>
         oder als
         <ExternalLink
           href="https://github.com/viewyourstate-org/begutachtungs-monitor/issues"

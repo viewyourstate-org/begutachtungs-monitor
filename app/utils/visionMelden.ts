@@ -1,10 +1,10 @@
 /**
  * The words by which a tick or the proposal reaches us (`/vision/aenderungen`,
- * 24.12.2026): the three prepared mails (`VisionMelden`) and the text to copy
- * for an AI assistant (`VisionAssistent`). The address itself is
+ * 24.12.2026): what belongs in a mail to us (`VisionMelden`) and the text to
+ * copy for an AI assistant (`VisionAssistent`). The address itself is
  * configuration (`useContact`).
  *
- * The mails ask for a public address as proof, so that a mistaken hint, a
+ * A mail is asked for a public address as proof, so that a mistaken hint, a
  * person's or an assistant's, costs one look and changes nothing by itself.
  *
  * German copy lives here, so a second language can replace it without
@@ -12,32 +12,26 @@
  */
 import type { VisionStelle } from '#shared/utils/visionAddress'
 
-const felder = (zeilen: readonly string[]) => zeilen.map((z) => `${z}:\n`).join('\n')
-
 export const VISION_MELDEN_DE = {
   heading: 'Häkchen melden und mitgestalten',
   lead: 'Eine E-Mail reicht, von wem auch immer. Ein Häkchen ändert sich, sobald wir den Beleg unter einer öffentlichen Adresse geprüft haben, die auch Programme lesen dürfen. Wer geschrieben hat, steht nicht auf der Seite.',
-  mails: [
+  was: 'E-Mail-Adresse',
+  kopieren: 'E-Mail-Adresse kopieren',
+  hinein: 'Das gehört in die E-Mail:',
+  anlaesse: [
     {
       label: 'Etwas ist jetzt vorhanden',
-      dazu: 'Welches Kästchen, seit wann, und die öffentliche Adresse, unter der man es sieht.',
-      betreff: 'Häkchenliste: vorhanden',
-      text: felder(['Bund oder Land', 'Dokument und Angabe', 'Öffentliche Adresse als Beleg', 'Seit wann']),
+      dazu: 'Bund oder Land, Dokument und Angabe, seit wann es das gibt, und die öffentliche Adresse, unter der man es sieht.',
     },
     {
       label: 'Ein Kästchen stimmt nicht',
-      dazu: 'Welches Kästchen, was daran falsch ist, und die öffentliche Adresse dazu.',
-      betreff: 'Häkchenliste: stimmt nicht',
-      text: felder(['Bund oder Land', 'Dokument und Angabe', 'Was nicht stimmt', 'Öffentliche Adresse als Beleg']),
+      dazu: 'Bund oder Land, Dokument und Angabe, was daran falsch ist, und die öffentliche Adresse dazu.',
     },
     {
       label: 'Rückmeldung zum Vorschlag',
-      dazu: 'Welche Angaben eine Stelle heute schon liefern kann, welche nicht und warum, und was fehlt.',
-      betreff: 'Vorschlag für die gemeinsame Datenstruktur',
-      text: felder(['Diese Angaben gibt es bei uns schon', 'Diese können wir nicht liefern, weil', 'Das fehlt im Vorschlag', 'Das sollte anders sein']),
+      dazu: 'Welche Angaben eine Stelle heute schon liefern kann, welche nicht und warum, was fehlt und was anders sein sollte.',
     },
   ],
-  sonst: 'Für alles andere:',
 } as const
 
 export const VISION_ASSISTENT_DE = {

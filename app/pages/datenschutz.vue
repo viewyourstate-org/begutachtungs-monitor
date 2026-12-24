@@ -416,10 +416,11 @@ const siteFeedback = isSiteFeedbackOn(useRuntimeConfig().public.siteFeedback)
       <p>
         Wer findet, dass ein Name hier nicht stehen sollte, bekommt das ohne
         Diskussion korrigiert – eine kurze
+        E-Mail an
         <a
           :href="contact.mailto"
           class="link-inline"
-        >E-Mail</a>
+        >{{ contact.email }}</a>
         genügt. Bei der Quelle bleibt der Eintrag davon unberührt; dafür ist
         sie zuständig.
       </p>

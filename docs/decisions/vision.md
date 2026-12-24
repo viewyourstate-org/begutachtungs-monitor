@@ -295,9 +295,9 @@ table. What an entry holds, and the other areas: `docs/decisions.md`.
   Bundeskanzleramt". Only the shared lines, which one body does as a whole,
   keep one for the line.
 - **A ticked box is „vorhanden", never „erledigt"** (maintainer,
-  24.12.2026), in the legend, the opened line, the mails and the memo's
-  rows. A box says what can be found, not that somebody worked off a task
-  we set.
+  24.12.2026), in the legend, the opened line, the words for a mail and the
+  memo's rows. A box says what can be found, not that somebody worked off a
+  task we set.
 - **An empty box is „fehlt ganz oder teils", never „offen"** (maintainer,
   24.12.2026), in the legend, for a screen reader, in the text for an
   assistant and in the memo's rows. „Offen" went with „erledigt", and beside
@@ -342,8 +342,13 @@ table. What an entry holds, and the other areas: `docs/decisions.md`.
 - **A tick or a remark comes by e-mail, with a public address as proof**
   (maintainer, 24.12.2026; `VisionMelden`). A box changes when we have checked
   it there, whoever wrote; who wrote is not shown. No form: it
-  would need storage and a filter, and a mail with three prepared subjects
-  does the same.
+  would need storage and a filter. The address stands written out with a
+  button that copies it, and three lines say what belongs in the mail. For
+  some hours the lines were links that opened a prepared mail each; without
+  a mail program a click on them did nothing (maintainer, the same day;
+  `ui.md`, „A mail link's words are the address"). „Feedback zum Monitor"
+  is no way for this either: it gives no answer, and what comes in is
+  deleted and published only as a rewrite, the proof with it.
 - **„Stand Ende 2026" for what is ticked today,** since for most of it
   nobody knows since when; a tick that comes later carries its month
   (`seit`).
