@@ -259,7 +259,7 @@ jobs:
             if [ -z "$number" ]; then continue; fi
             case ",$SECOND," in *",$land,"*) continue ;; esac
             gh issue close "$number" --repo "$GITHUB_REPOSITORY" \
-              --comment "Reads again at $now. Probe: $RUN_URL"
+              --comment "Reads again at $now, or is no longer read (shared/utils/closedSources.ts). Probe: $RUN_URL"
           done <<< "$open"
 
       - name: Probe the EU sources

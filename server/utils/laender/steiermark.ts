@@ -75,6 +75,8 @@
  * Begutachtungsverfahren with a Betreff and answer to its own UUID.
  */
 import type { LandConsultation, LandDocument, LandStatement } from '#shared/types'
+import { heldReads } from '../cache/held'
+import { UPSTREAM_LIST_TTL_S } from '../cache/ttl'
 import { classifySubmitter } from '../parliament/privacy'
 import { isPdf, isZip } from '../text/docxText'
 import { UpstreamHttpError, UpstreamUnreachableError, upstreamText, type UpstreamPolicy } from '../upstream/fetch'
@@ -412,31 +414,26 @@ export function stmkAttachmentBytes(json: unknown): { bytes: Uint8Array; mimeTyp
   return { bytes, mimeType: typeof json.mimeType === 'string' ? json.mimeType : null }
 }
 
-/** How long a document's answer serves the Beilagen read after it (`answerFor`). */
-const ANSWER_HELD_MS = 10 * 60 * 1000
-const answersHeld = new Map<string, { until: number; answer: Promise<unknown> }>()
-
 /**
  * A document's answer for the UUIDs of its Beilagen, one call for all of
  * them (23.12.2026): a draft's page reads its text, its Erläuterungen and
  * its Textgegenüberstellung together, and asked for the same answer before
  * each — ten more seconds every time, six calls in a queue that takes no
- * more than a minute's worth (`STMK_PACER`). A failed call is not held.
+ * more than a minute's worth (`STMK_PACER`). As long as the page's own
+ * reading of the draft (`fetchStmkDetail`, which leaves its answer here,
+ * `holdStmkAnswer`), so the two never differ, and a comparison asks for its
+ * documents alone (25.12.2026).
  */
-function answerFor(url: string): Promise<unknown> {
-  const now = Date.now()
-  for (const [key, held] of answersHeld) if (held.until <= now) answersHeld.delete(key)
-  const held = answersHeld.get(url)
-  if (held) return held.answer
-  const answer = stmkJson(url)
-  answersHeld.set(url, { until: now + ANSWER_HELD_MS, answer })
-  answer.catch(() => answersHeld.delete(url))
-  return answer
+const answersHeld = heldReads<unknown>({ ms: UPSTREAM_LIST_TTL_S * 1000, max: 60 })
+
+/** Leaves a document's answer for the Beilagen read after it. `url`: the address it was asked at (`stmkDetailUrl`). */
+export function holdStmkAnswer(url: string, answer: unknown): void {
+  answersHeld.keep(url, answer)
 }
 
 /**
  * One Beilage of a draft, by its name: the draft's answer for the Beilage's
- * UUID (`answerFor`), then the Beilage, each a call at PALLAST's pace. Only
+ * UUID (`answersHeld`), then the Beilage, each a call at PALLAST's pace. Only
  * a PDF, or a Word document (a zip: the Landtag's law texts,
  * `stmkLandtag.ts`, read by `pagesOfBytes`), and never a Stellungnahme. The
  * same door serves a Vorlage's or a Beschluss's Beilage: its address is the
@@ -446,7 +443,8 @@ export async function stmkDocumentBytes(url: string): Promise<Uint8Array> {
   const parts = documentParts(url)
   if (!parts) throw new Error('Steiermark: keine Dokumentadresse')
   if (STATEMENT_RE.test(parts.label)) throw new Error('Steiermark: eine Stellungnahme wird nicht gelesen')
-  const draft = await answerFor(stmkDetailUrl(parts.ref, parts.period))
+  const detailUrl = stmkDetailUrl(parts.ref, parts.period)
+  const draft = await answersHeld.of(detailUrl, () => stmkJson(detailUrl))
   const attachment = isRecord(draft) ? attachmentsOf(draft).find((a) => a.label === parts.label) ?? stmkUnlabelledAttachment(draft, parts.label) : undefined
   if (!attachment) throw new Error(`Dokument „${parts.label}" nicht bei der Begutachtung`)
   const { bytes, mimeType } = stmkAttachmentBytes(await stmkJson(stmkAttachmentUrl(parts.ref, attachment.uuid, parts.period), undefined, ATTACHMENT_POLICY))

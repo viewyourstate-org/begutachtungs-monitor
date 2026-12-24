@@ -31,7 +31,8 @@ import { landDraftPath } from '#shared/utils/laender'
 import { DERIVED_CACHE } from '../cache/base'
 import { storageKeyOf } from '../cache/key'
 import { onlyComplete, type Gathered } from '../cache/gathered'
-import { DERIVED_ANALYSIS_TTL_S } from '../cache/ttl'
+import { staleWithin } from '../cache/stale'
+import { LAND_COMPARISON_STALE_S } from '../cache/ttl'
 import { summarizeDiff } from '../diff/lawDiff'
 import type { LawUnit } from '../lawtext/lawUnits'
 import { announcedKey, announcedReading, announcedVerdict } from './announcedText'
@@ -201,9 +202,17 @@ function settleAnnounced(all: LawDiffUnit[], x: readonly LawUnit[], y: readonly 
 }
 
 /**
- * Held a day, in the derived layer: the documents do not change, but the
- * reader does, and a stale comparison must not outlive a fix to it. Only a
- * complete answer is held (`onlyComplete`).
+ * Fresh for 20 hours, not a day: `prewarm-pages.sh` asks for Steiermark's
+ * comparisons every night, and one as old as its period would still be valid
+ * then, so nothing was read ahead (25.12.2026; the same argument as
+ * `RIS_CORPUS_TTL_S`).
+ */
+const LAND_COMPARISON_TTL_S = 60 * 60 * 20
+
+/**
+ * Held in the derived layer, which a deploy empties: the documents do not
+ * change, but the reader does, and a stale comparison must not outlive a fix
+ * to it. Only a complete answer is held (`onlyComplete`).
  *
  * Keyed by the pair AND what names its two documents (21.11.2026): the
  * Kundmachung (`stage.detail`) and the addresses the texts are read from,
@@ -219,12 +228,10 @@ const readLandComparison = defineCachedFunction(
     name: 'land-law-diff',
     base: DERIVED_CACHE,
     getKey: landComparisonKey,
-    maxAge: DERIVED_ANALYSIS_TTL_S,
-    swr: false,
     // An answer with a § unchecked for want of RIS, or without the drafts
     // sharing its Kundmachung, goes out once and is not kept. An entry of
     // the shape before 25.10.2026 has no `complete` and is read again.
-    validate: onlyComplete,
+    ...staleWithin(LAND_COMPARISON_TTL_S, LAND_COMPARISON_STALE_S, onlyComplete),
   },
 )
 

@@ -667,10 +667,13 @@ What an entry holds, and the other areas: `docs/decisions.md`.
 - **Steiermark's documents cost one call each, and the running drafts'
   comparisons are read ahead** (23.12.2026). PALLAST names a document's file
   only in the draft's answer, so each document took two calls at ten seconds'
-  distance; the answer is now held ten minutes in the process
-  (`answerFor`, `steiermark.ts`) and serves them all. A cold comparison then
+  distance; the answer is now held in the process as long as the page's own
+  reading of the draft and serves them all (`holdStmkAnswer`; since
+  25.12.2026 the page's answer itself, one call less). A cold comparison
   took 31 s, so `prewarm-pages.sh` asks for those of the running drafts after
-  the pages, nightly and after a deploy. A closed draft's first reader still
+  the pages, nightly and after a deploy. For the nightly run to find anything
+  to refresh, a comparison is fresh for 20 hours, not a day, and served up to
+  two days (`landLawDiffService.ts`, 25.12.2026). A closed draft's first reader still
   waits; the comparison is a section of its own, and the page stands without
   it.
 - **A Textgegenüberstellung's bytes are held a day under their URL**

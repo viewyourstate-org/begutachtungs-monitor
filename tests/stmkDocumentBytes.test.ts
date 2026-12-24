@@ -7,7 +7,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
  */
 vi.mock('../server/utils/upstream/fetch', async (importOriginal) => ({ ...(await importOriginal<object>()), upstreamText: vi.fn() }))
 const { upstreamText } = vi.mocked(await import('../server/utils/upstream/fetch'))
-const { STMK_PACER, stmkDocumentBytes } = await import('../server/utils/laender/steiermark')
+const { STMK_PACER, holdStmkAnswer, stmkDetailUrl, stmkDocumentBytes } = await import('../server/utils/laender/steiermark')
 
 const REF = (n: number) => `00000000-0000-4000-8000-00000000000${n}`
 const doc = (ref: string, label: string) => `https://pallast2.stmk.gv.at/pallast-p/pub/document?ref=${ref}#dok=${encodeURIComponent(label)}`
@@ -32,5 +32,12 @@ describe('stmkDocumentBytes', () => {
     await expect(stmkDocumentBytes(doc(REF(2), 'Entwurf'))).rejects.toThrow('timeout')
     upstreamText.mockImplementation(async (url) => (String(url).includes('/attachments/') ? PDF : draft(REF(2))))
     expect((await stmkDocumentBytes(doc(REF(2), 'Entwurf'))).length).toBe(8)
+  })
+
+  it("asks for the document alone once the draft's page has read the draft", async () => {
+    upstreamText.mockImplementation(async () => PDF)
+    holdStmkAnswer(stmkDetailUrl(REF(3)), JSON.parse(draft(REF(3))))
+    expect((await stmkDocumentBytes(doc(REF(3), 'Entwurf'))).length).toBe(8)
+    expect(upstreamText.mock.calls.map(([url]) => String(url))).toEqual([expect.stringContaining(`/attachments/${REF(8)}`)])
   })
 })

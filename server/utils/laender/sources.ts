@@ -85,7 +85,7 @@ import {
 import { TIROL_LIST, TIROL_NUMBER_RE, TIROL_VO_NUMBER_RE, TIROL_VO_PAGE, parseTirolList, parseTirolVoSearch, tirolFilingEmail, tirolLandtagPage, tirolVoOf, tirolVoSearchUrl, type TirolVoDraft } from './tirol'
 import { BGLD_CURRENT, BGLD_FILING_EMAIL, BGLD_FIRST_YEAR, BGLD_NUMBER_RE, BGLD_ORIGIN, bgldArchiveUrl, bgldNextPage, bgldUnidYear, parseBgldPage, type BgldEntry } from './burgenland'
 import { NOE_FILING_EMAIL, NOE_LIST, NOE_NUMBER_RE, NOE_RETENTION, noeDraftUrl, noeStatementsPlace, parseNoeDraftPage, parseNoeList } from './niederoesterreich'
-import { STMK_LIST, STMK_NUMBER_RE, STMK_PERIODS, parseStmkDraft, readStmkSearch, stmkDetailUrl, stmkJson, stmkNumber, stmkPartsOf, stmkRowsOf, stmkSearchBody, stmkSearchUrl, type StmkDraft, type StmkLandtagType, type StmkPeriod } from './steiermark'
+import { STMK_LIST, STMK_NUMBER_RE, STMK_PERIODS, holdStmkAnswer, parseStmkDraft, readStmkSearch, stmkDetailUrl, stmkJson, stmkNumber, stmkPartsOf, stmkRowsOf, stmkSearchBody, stmkSearchUrl, type StmkDraft, type StmkLandtagType, type StmkPeriod } from './steiermark'
 import { stmkLandtagFact, stmkPastDrafts } from './stmkPastStore'
 import {
   parseStmkBeschluss,
@@ -1014,8 +1014,12 @@ const fetchStmkSearch = defineCachedFunction(async () => {
   return answer
 }, { name: 'land-stmk-search', getKey: () => 'current', ...staleWithin(UPSTREAM_LIST_TTL_S, DAY_STALE_S) })
 
-/** A draft as its own page is served. `swr: false`: it lists the draft's Stellungnahmen. */
-const fetchStmkDetail = defineCachedFunction(readStmkDetail, { name: 'land-stmk-detail', getKey: storageKeyOf, maxAge: UPSTREAM_LIST_TTL_S, swr: false })
+/** A draft as its own page is served; its answer then serves the documents read for that page (`holdStmkAnswer`). `swr: false`: it lists the draft's Stellungnahmen. */
+const fetchStmkDetail = defineCachedFunction(async (url: string): Promise<unknown> => {
+  const answer = await readStmkDetail(url)
+  holdStmkAnswer(url, answer)
+  return answer
+}, { name: 'land-stmk-detail', getKey: storageKeyOf, maxAge: UPSTREAM_LIST_TTL_S, swr: false })
 
 /** A draft as the lists read it, held for hours. */
 const fetchStmkListedDetail = defineCachedFunction(readStmkDetail, { name: 'land-stmk-listed-detail', getKey: storageKeyOf, ...staleWithin(STMK_TTL_S, DAY_STALE_S) })
@@ -1584,7 +1588,7 @@ export async function readLandDraft(land: LandCode, number: string, opts: { chai
  */
 export async function landJoins(land: LandCode): Promise<{ drafts: LandConsultation[]; joins: Map<string, string> } | null> {
   if (LAND_DRAFTS_CLOSED.includes(land)) return null
-  const [drafts, assigned] = await Promise.all([READERS[land].all(), lgblAssignment(land)])
+  const [drafts, assigned] = await Promise.all([readerOf(land).all(), lgblAssignment(land)])
   const joins = new Map<string, string>()
   for (const d of drafts) {
     const s = d.stage

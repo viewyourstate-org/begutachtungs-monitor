@@ -22,6 +22,7 @@ import { safeExternalUrl } from '#shared/utils/safeExternalUrl'
 import { storageKeyOf } from '../cache/key'
 import type { LandEuInput } from '../eu/landEuReading'
 import { readLandExplanations } from './landExplanationsRead'
+import { heldReads } from '../cache/held'
 import { pdfPages } from './texts/read'
 import type { LandDraftRecord } from './texts/stations'
 
@@ -34,11 +35,7 @@ export interface LandDraftTexts {
   complete: boolean
 }
 
-/** How long a read is held after it arrived, and how many. */
-const HOLD_MS = 5 * 60 * 1000
-const HOLD_MAX = 8
-
-const held = new Map<string, { at: number; read: Promise<LandDraftTexts> }>()
+const held = heldReads<LandDraftTexts>({ ms: 5 * 60 * 1000, max: 8 })
 
 /** The draft's documents as one token: a replaced document has a new URL, so a new token. */
 function documentsKey(detail: LandDraftRecord): string {
@@ -87,18 +84,7 @@ async function read(land: LandCode, detail: LandDraftRecord): Promise<LandDraftT
   }
 }
 
-/**
- * The texts of one Land draft, shared by the facts drawn from it. A read
- * that throws is not held: the next caller asks again.
- */
-export function readLandDraftTexts(land: LandCode, detail: LandDraftRecord, now: number = Date.now()): Promise<LandDraftTexts> {
-  for (const [k, v] of held) if (now - v.at > HOLD_MS) held.delete(k)
-  const key = keyOf(land, detail)
-  const hit = held.get(key)
-  if (hit) return hit.read
-  const promise = read(land, detail)
-  held.set(key, { at: now, read: promise })
-  promise.catch(() => held.delete(key))
-  while (held.size > HOLD_MAX) held.delete(held.keys().next().value!)
-  return promise
+/** The texts of one Land draft, shared by the facts drawn from it (`heldReads`). */
+export function readLandDraftTexts(land: LandCode, detail: LandDraftRecord): Promise<LandDraftTexts> {
+  return held.of(keyOf(land, detail), () => read(land, detail))
 }

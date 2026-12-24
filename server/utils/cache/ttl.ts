@@ -69,6 +69,15 @@ export const DAY_STALE_S = 60 * 60 * 24
 export const RIS_CORPUS_STALE_S = 60 * 60 * 48
 
 /**
+ * A Land draft's comparison (`laender/landLawDiffService.ts`): two days, past
+ * its 20 hours, so that one opened by day, still valid at night, is served
+ * until the next night's run has read it again. Its key names the documents
+ * and the Kundmachung, so a replaced document is never answered from it; what
+ * can be two days old is the law in force beside it.
+ */
+export const LAND_COMPARISON_STALE_S = 60 * 60 * 48
+
+/**
  * The register of the European Citizens' Initiative (`eu/eciService.ts`):
  * its list and an initiative's details, each read a day. Two days, a day
  * past its day: a running count or a status a day older is still the
