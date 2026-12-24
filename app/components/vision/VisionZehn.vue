@@ -1,7 +1,7 @@
 <script setup lang="ts">
 /**
  * The ten who make laws as ten marks in a row, the Bund first
- * (`VisionMark`, `VisionZehnKopf`): ink is there, dotted is missing, struck
+ * (`VisionMark`, `VisionZehnKopf`): ink is there, empty is missing, struck
  * through is where nobody could look.
  *
  * Where ten marks at full size do not fit, they shrink and keep their gap: on

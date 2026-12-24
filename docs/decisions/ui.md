@@ -1141,12 +1141,12 @@ the reasoning in full stands in that component's header comment.
   and the line just clicked stays under the pointer when one above it closes
   (`useStayPut`).
 - **A mark differs in shape, not in shade alone** (`VisionMark`): full in
-  ink, a dotted frame for missing in whole or in part, a struck-through frame
+  ink, an empty frame for missing in whole or in part, a struck-through frame
   for closed to programs. The checklist beside it draws boxes instead
   (`VisionKaestchen`), because its answer is yes or no.
-  Inline SVG, because CSS borders draw neither round nor even dots at
-  12 px. A mark is hidden from a screen reader and its words stand beside it:
-  the count at a row of ten, the state at a name. The legend
+  The same frame means the same in both; a dashed box, „wartet", is the
+  checklist's alone. A mark is hidden from a screen reader and its words stand
+  beside it: the count at a row of ten, the state at a name. The legend
   stands at the head of the sheet and lists only the marks its table draws.
   Rejected on `/datenlage` and still out: a mark that answers two questions
   at once (fill for the source, frame for the monitor; it took a legend of

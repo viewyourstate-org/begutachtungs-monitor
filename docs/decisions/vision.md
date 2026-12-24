@@ -82,11 +82,13 @@ table. What an entry holds, and the other areas: `docs/decisions.md`.
   the RIS because each Land decided so itself. How many changes one institution
   decides alone stands on the third part, where they can be read.
 - **A mark means one thing on all three parts** (24.12.2026; `VisionMark`):
-  ink is there, dotted is missing in whole or in part, struck through is
-  closed to programs. The grey „in part" went with the table that needed it
-  (below, „The second part"). A row of ten (`VisionZehn`) says how many of the
-  ten, in the same marks. The checklist has boxes of its own
-  (`VisionKaestchen`): as a square, a box is not read as one of the ten bars.
+  ink is there, an empty frame is missing in whole or in part, struck through
+  is closed to programs. The missing one was dotted until the checklist got a
+  dashed box for „wartet": two broken frames with two meanings (maintainer).
+  The grey „in part" went with the table that needed it (below, „The second
+  part"). A row of ten (`VisionZehn`) says how many of the ten, in the same
+  marks. The checklist has boxes of its own (`VisionKaestchen`): as a square,
+  a box is not read as one of the ten bars.
 - **No order by figures, and comparing is fine** (maintainer, 24.12.2026;
   `framing.md`). The ten stand in the order of `LAND_CODES`, the Bund first,
   at every question and in the checklist. The checklist counts ticked boxes, at
