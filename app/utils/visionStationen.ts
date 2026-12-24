@@ -1,0 +1,152 @@
+/**
+ * What the vision's second part shows of the ten who make laws, station by
+ * station (`/vision/luecken`, 24.12.2026): how many have a station in the
+ * common data structure, and how many answer each question a reader has
+ * there. It took the place of a table of publishers by stations, whose cells
+ * summed four to six answers up to one grey mark (`docs/decisions/vision.md`).
+ *
+ * EVERY ANSWER IS A BOX OF THE CHECKLIST (`visionHaekchen.ts`), state and
+ * words, so the two parts cannot contradict each other, and a name leads to
+ * the very line the answer stands in. The licence alone is asked once for
+ * everything before the Gesetzblatt, where the checklist asks it per
+ * document.
+ *
+ * WHAT IS LISTED: a question at least one of the ten leaves open. What all
+ * ten publish stands under its station in a sentence (`ueberall`), held
+ * against the inventory by `tests/vision.test.ts`.
+ *
+ * NO RANKING. The ten stand in the page's order, the questions in the order
+ * of a law's way, and none by how many answer it.
+ *
+ * German copy lives here, so a second language can replace it without
+ * touching the page. Pure module (vitest imports it relatively).
+ */
+import { VISION_CHANGES_PATH, VISION_DOC_PARAM, VISION_SOURCE_PARAM, visionSourceId, type VisionStelle } from '#shared/utils/visionAddress'
+import { VISION_BESTAND, VISION_STELLEN, type VisionAntwort } from './visionBestand'
+import { visionListe, visionListHref, type VisionDokument } from './visionHaekchen'
+
+/** `box`: the document and the entry of the checklist that answer it; none for the licence. */
+export interface VisionStationsfrage { key: string; frage: string; box?: readonly [VisionDokument, string] }
+export interface VisionStationsgruppe {
+  key: string
+  name: string
+  /** Who is responsible, or what counts here. */
+  wer: string
+  fragen: readonly VisionStationsfrage[]
+  /** What all ten publish, read on after `VISION_STATIONEN_DE.ueberall`, and where programs may not read it. */
+  ueberall?: string
+}
+
+export const VISION_STATIONSFRAGEN: readonly VisionStationsgruppe[] = [
+  {
+    key: 'entwurf',
+    name: 'Entwurf und Begutachtung',
+    wer: 'Zuständig ist die Landesregierung, beim Bund das Ministerium und für die Stellungnahmen das Parlament.',
+    fragen: [
+      { key: 'beginn', frage: 'Wann beginnt die Frist?', box: ['entwurf', 'beginn'] },
+      { key: 'bleibt', frage: 'Bleiben Entwurf und Frist auffindbar?', box: ['entwurf', 'bleibt'] },
+      { key: 'stellungnahmen', frage: 'Führt der Entwurf zu den Stellungnahmen?', box: ['stellungnahmen', 'beim-entwurf'] },
+    ],
+    ueberall: 'der Text, das Ende der Frist, wohin man schreibt und welches EU‑Recht umgesetzt wird. In Tirol dürfen Programme nicht alles davon lesen.',
+  },
+  {
+    key: 'vorlage',
+    name: 'Regierungsvorlage',
+    wer: 'Zuständig ist die Landesregierung, beim Bund das Ministerium.',
+    fragen: [
+      { key: 'entwurf', frage: 'Aus welchem Entwurf ist sie entstanden?', box: ['vorlage', 'entwurf'] },
+      { key: 'ergebnis', frage: 'Was hat sich nach der Begutachtung geändert?', box: ['vorlage', 'ergebnis'] },
+      { key: 'antwort', frage: 'Was wurde aus jeder Stellungnahme?', box: ['vorlage', 'antwort'] },
+    ],
+    ueberall: 'der Text. In Tirol dürfen Programme ihn nicht lesen.',
+  },
+  {
+    key: 'parlament',
+    name: 'Parlament',
+    wer: 'Zuständig ist der Landtag, beim Bund das Parlament.',
+    fragen: [
+      { key: 'eingang', frage: 'Wann ist die Vorlage eingelangt?', box: ['verfahren', 'eingang'] },
+      { key: 'mitreden', frage: 'Kann man noch mitreden?', box: ['verfahren', 'mitreden'] },
+      { key: 'bericht', frage: 'Gibt es Ausschussbericht und Protokoll?', box: ['verfahren', 'bericht'] },
+      { key: 'abstimmung', frage: 'Wer hat wie gestimmt?', box: ['verfahren', 'abstimmung'] },
+      { key: 'beschluss', frage: 'Welcher Text wurde beschlossen?', box: ['beschluss', 'text'] },
+    ],
+    ueberall: 'mit welcher Vorlage oder welchem Gesetz der Beschluss zusammenhängt. In Tirol dürfen Programme das nicht lesen.',
+  },
+  {
+    key: 'gesetzblatt',
+    name: 'Gesetzblatt',
+    wer: 'Es steht bei allen zehn im RIS. Darum zählt hier, ob die Antwort in einem eigenen Feld steht, wo eine Abfrage sie findet.',
+    fragen: [
+      { key: 'vorlage', frage: 'Führt das Gesetz zu seiner Vorlage?', box: ['gesetzblatt', 'vorlage'] },
+      { key: 'eu', frage: 'Welche EU‑Richtlinie setzt es um?', box: ['gesetzblatt', 'eu'] },
+    ],
+  },
+  {
+    key: 'lizenz',
+    name: 'Alle Stationen vor dem Gesetzblatt',
+    wer: 'Zuständig ist, wer das Dokument veröffentlicht.',
+    fragen: [{ key: 'lizenz', frage: 'Darf man alles davon weiterverwenden?' }],
+  },
+]
+
+/** One of the ten on a question: its name leads to the line of its checklist that says the same. */
+export interface VisionStellenantwort { key: VisionStelle; name: string; stand: VisionAntwort; worte: string; href: string }
+
+const zeile = (stelle: VisionStelle, dokument: VisionDokument) => visionListe(stelle).flatMap((g) => g.zeilen).find((z) => z.key === dokument)!
+/** The address of one line of a publisher's checklist, opened and in view. */
+const zeileHref = (stelle: VisionStelle, dokument: VisionDokument) =>
+  `${VISION_CHANGES_PATH}?${VISION_SOURCE_PARAM}=${visionSourceId(stelle)}&${VISION_DOC_PARAM}=${dokument}#dokument-${dokument}`
+
+/** What each of the ten says to a question, in the page's order. */
+export function visionZuFrage({ box }: VisionStationsfrage): VisionStellenantwort[] {
+  return VISION_STELLEN.map(({ key, name }) => {
+    if (!box) {
+      const [stand, worte] = VISION_BESTAND[key].lizenz
+      return { key, name, stand, worte, href: visionListHref(key) }
+    }
+    const [dokument, punkt] = box
+    const { stand, worte } = zeile(key, dokument).angaben.find((a) => a.key === punkt)!
+    return { key, name, stand, worte, href: zeileHref(key, dokument) }
+  })
+}
+
+/** The same with those together who say it in the same words, and the words once; each group where its first stands. */
+export function visionGleicheAntworten(antworten: readonly VisionStellenantwort[]): { stand: VisionAntwort; worte: string; stellen: VisionStellenantwort[] }[] {
+  const gruppen: { stand: VisionAntwort; worte: string; stellen: VisionStellenantwort[] }[] = []
+  for (const a of antworten) {
+    const gleiche = gruppen.find((g) => g.stand === a.stand && g.worte === a.worte)
+    if (gleiche) gleiche.stellen.push(a)
+    else gruppen.push({ stand: a.stand, worte: a.worte, stellen: [a] })
+  }
+  return gruppen
+}
+
+/** The stations of the figure, each with the documents that all have to be in the common data structure. */
+const STRUKTUR: readonly { name: string; dokumente: readonly VisionDokument[] }[] = [
+  { name: 'Entwurf', dokumente: ['entwurf'] },
+  { name: 'Stellungnahmen', dokumente: ['stellungnahmen'] },
+  { name: 'Regierungsvorlage', dokumente: ['vorlage'] },
+  { name: 'Parlament', dokumente: ['antrag', 'verfahren', 'beschluss'] },
+  { name: 'Gesetzblatt', dokumente: ['gesetzblatt'] },
+]
+/** Per station the ten marks, and whose they are in words. */
+export const visionStrukturzeilen = (): { name: string; wer: string; marks: VisionAntwort[] }[] => STRUKTUR.map(({ name, dokumente }) => {
+  const drin = VISION_STELLEN.filter(({ key }) => dokumente.every((d) => zeile(key, d).struktur!.stand === 'ja'))
+  const wer = drin.length === VISION_STELLEN.length ? 'alle zehn' : drin.length ? `nur ${drin.map((s) => (s.key === 'bund' ? 'der Bund' : s.name)).join(', ')}` : 'noch niemand'
+  return { name, wer, marks: VISION_STELLEN.map((s) => (drin.includes(s) ? 'ja' as const : 'fehlt' as const)) }
+})
+
+export const VISION_STATIONEN_DE = {
+  heading: 'Welche Antworten heute fehlen',
+  lead: 'Bei allen zehn haben wir nachgesehen, ob es die Antwort überhaupt gibt, egal ob auf einer Website, in einem PDF oder anders. Ein Klick auf eine Frage zeigt, wer sie beantwortet, und jeder Name führt zu dem, was diese Stelle dafür noch braucht.',
+  legende: { ja: 'beantwortet', fehlt: 'fehlt ganz oder teils', gesperrt: 'für Programme gesperrt' } satisfies Record<VisionAntwort, string>,
+  kopf: { frage: 'Frage', zahl: 'Beantwortet' },
+  ueberall: 'Überall schon veröffentlicht:',
+  zahl: (antworten: readonly { stand: VisionAntwort }[]) => {
+    const mit = (stand: VisionAntwort) => antworten.filter((a) => a.stand === stand).length
+    return `${mit('ja')} von ${antworten.length}${mit('gesperrt') ? `, ${mit('gesperrt')}\u00a0gesperrt` : ''}`
+  },
+  /** The day the inventory was read, as the credit line prints it. */
+  asOf: '24.12.2026',
+} as const

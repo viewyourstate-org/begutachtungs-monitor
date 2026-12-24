@@ -1,20 +1,20 @@
 # Bestandsaufnahme zur Vision: Was Bund und Länder zu einem Gesetz veröffentlichen
 
 **Stand 24.12.2026.** Die Belege zur Vision (`/vision`, `/vision/luecken`,
-`/vision/aenderungen`): zu jeder Antwort der Übersicht, zu jedem Kästchen der
+`/vision/aenderungen`): zu jeder Antwort der Bestandsaufnahme (in Abschnitt 5
+kurz „Übersicht“ genannt), zu jedem Kästchen der
 Liste, zu den Antworten auf Einwände, zu den Beschlüssen auf der
 Zeitleiste und zu den Zahlen im Text. Nur Gesetze, keine Verordnungen.
 
 ## 1. Frage und Maßstab
 
 Beantwortet jede Station auf dem Weg eines Gesetzes die sieben Fragen der
-Seite? In der Übersicht zählt, ob die Antwort überhaupt veröffentlicht ist,
+Seite? Hier zählt, ob die Antwort überhaupt veröffentlicht ist,
 als Daten, als Dokument oder auf einer Website. Ob der Monitor sie liest,
-fragt die Übersicht nicht. Das Gesetzblatt steht bei allen zehn im RIS. Was
+ist hier nicht die Frage. Das Gesetzblatt steht bei allen zehn im RIS. Was
 dort in welchem Feld steht, ist für die Liste gezählt (Abschnitt 5).
-Eine Lücke der Übersicht ist nur dabei: Kärntens Gesetzblatt nennt die Vorlage
+Kärntens Gesetzblatt nennt die Vorlage
 nirgends, weder in einem Feld (0 von 66) noch im Text (0 von 27 gelesenen).
-Darum steht es dort auf „teilweise“.
 
 Fünf Ergebnisse je Prüfung:
 
@@ -35,12 +35,13 @@ Fünf Ergebnisse je Prüfung:
 - **für Programme gesperrt:** steht nur dort, wo Programme nicht lesen
   dürfen. Ob die Antwort dort steht, bleibt offen.
 
-Der Zustand einer Station folgt daraus: alle Fragen beantwortet, „alles
-veröffentlicht“; eine belegte Lücke, „teilweise“; keine Lücke belegt, aber
-etwas gesperrt, „für Programme ganz oder teils gesperrt“.
-Die Lizenz zählt für sich und nie für eine Station. Die Regel im Code:
-`visionStand` in `app/utils/visionBestand.ts`. `tests/vision.test.ts`
-vergleicht jede Zeile unten mit der Antwort auf der Seite.
+Auf der Seite steht jede Antwort für sich, im zweiten Teil je Frage und im
+dritten je Stelle. Einen Zustand für eine ganze Station gibt es seit dem
+24.12.2026 nicht mehr: Er fasste vier bis sechs Antworten zu „teilweise“
+zusammen und sagte damit wenig. Die Lizenz ist im zweiten Teil eine einzige
+Frage für alles vor dem Gesetzblatt. `tests/vision.test.ts` vergleicht jede
+Zeile unten mit den Worten in `app/utils/visionBestand.ts` und prüft, dass
+jede Antwort auf der Seite steht.
 
 250 Prüfungen, keine offen: 136 ja, 3 ja bis auf Einzelfälle, 2 ja an ein bis
 zwei Fällen, 88 Lücken, 21 gesperrt.
@@ -713,5 +714,5 @@ Schweiz stehen seit 24.12.2026 nicht mehr auf der Seite:
   vorsieht.
 - **Lizenz auf data.gv.at.** Ob die Angabe am Eintrag auch für jedes Dokument
   hinter dem Link gilt, sagt der Eintrag meist nicht.
-- **Die Übersicht altert.** Ändert eine Stelle ihre Website, stimmt eine Zeile
+- **Die Bestandsaufnahme altert.** Ändert eine Stelle ihre Website, stimmt eine Zeile
   nicht mehr. Wann sie wieder zu lesen ist, steht in `docs/routines.md`.

@@ -15,8 +15,8 @@
  * It took the place of `/datenlage` („Datenlage der Quellen"), which showed
  * per source what it publishes and what the monitor reads. A gap of the
  * monitor is ours to close, not a reader's to study, so that half left; the
- * other half is the overview on the second part (`docs/decisions/vision.md`).
- * Old addresses that opened a Land there open it here (`visionAddress.ts`).
+ * other half is the checklist per publisher on the third part, where an old
+ * address that opened a Land there leads (`visionAddress.ts`).
  *
  * The words stand in `app/utils/vision*.ts`, the evidence for every claim in
  * `docs/research/vision-bestandsaufnahme.md`.

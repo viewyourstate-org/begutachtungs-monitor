@@ -1,10 +1,10 @@
 <script setup lang="ts">
 /**
- * The legend over the vision's overview: each mark it draws with its word.
+ * The legend over the questions per station (`VisionStationen`): each mark with its word.
  */
-import type { VisionMarkKind } from '~/utils/visionMarks'
+import type { VisionAntwort } from '~/utils/visionBestand'
 
-defineProps<{ eintraege: readonly { mark: VisionMarkKind; label: string }[] }>()
+defineProps<{ eintraege: readonly { mark: VisionAntwort; label: string }[] }>()
 </script>
 
 <template>

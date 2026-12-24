@@ -1,13 +1,16 @@
 <script setup lang="ts">
 /**
  * The vision's second part, „Was noch fehlt" (24.12.2026; until then the
- * middle of `/vision`): the seven questions every station should answer,
- * the station where all ten share one data structure already, and what the
- * Bund and the nine Länder answer today.
+ * middle of `/vision`), for who wants to follow a law, whether to take part
+ * or to make one: which stations the ten publish in one data structure
+ * already, the seven questions every station should answer, and which
+ * answers are missing today, question by question. What each of the ten
+ * could do about it is the third part's.
  */
 import { PAGE_NAME_DE } from '#shared/utils/pageNames'
 import { VISION_GAPS_PATH } from '#shared/utils/visionAddress'
-import { VISION_FRAGEN_DE, VISION_TEILE_DE, VISION_UEBERBLICK_DE } from '~/utils/visionTexte'
+import { VISION_STATIONEN_DE } from '~/utils/visionStationen'
+import { VISION_FRAGEN_DE, VISION_TEILE_DE } from '~/utils/visionTexte'
 import { VISION_RIS_DE } from '~/utils/visionZiel'
 
 const DE = VISION_TEILE_DE.luecken
@@ -16,19 +19,19 @@ usePageSeo({ title: PAGE_NAME_DE[VISION_GAPS_PATH], description: DE.description 
 
 <template>
   <VisionRahmen teil="luecken" :lead="[DE.lead]">
-    <ProseSection id="fragen" :heading="VISION_FRAGEN_DE.heading">
-      <p>{{ VISION_FRAGEN_DE.lead }}</p>
-      <VisionFragen />
-    </ProseSection>
-
     <ProseSection id="ris" :heading="VISION_RIS_DE.heading">
       <p>{{ VISION_RIS_DE.text }}</p>
       <VisionRis />
     </ProseSection>
 
-    <ProseSection id="uebersicht" :heading="VISION_UEBERBLICK_DE.heading">
-      <p>{{ VISION_UEBERBLICK_DE.lead }}</p>
-      <VisionUeberblick />
+    <ProseSection id="fragen" :heading="VISION_FRAGEN_DE.heading">
+      <p>{{ VISION_FRAGEN_DE.lead }}</p>
+      <VisionFragen />
+    </ProseSection>
+
+    <ProseSection id="uebersicht" :heading="VISION_STATIONEN_DE.heading">
+      <p>{{ VISION_STATIONEN_DE.lead }}</p>
+      <VisionStationen />
     </ProseSection>
   </VisionRahmen>
 </template>

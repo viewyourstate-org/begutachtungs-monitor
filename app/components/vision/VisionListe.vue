@@ -10,7 +10,7 @@
  * end of every publisher's list, under a band that had to say it is the
  * same in each. Now the choice moves only what it chooses.
  *
- * THE LEGEND HEADS THE SHEET, over the choice, as on the overview and
+ * THE LEGEND HEADS THE SHEET, over the choice, as on the second part and
  * `/wege`: all four boxes for whichever list, so choosing moves nothing.
  * It holds for the second list too, which stands right under it.
  *
@@ -59,7 +59,8 @@ const LEGENDE = Object.keys(DE.legende) as VisionZeichen[]
   <div>
     <PageSubsection :heading="DE.einzeln" class="mt-8">
       <p class="-mt-2 mb-4 leading-relaxed text-ink-secondary">{{ DE.einzelnLead }}</p>
-      <TableFrame class="@container">
+      <!-- The publisher's anchor, as `/datenlage` had it: `/datenlage?quelle=tirol#tirol` lands on this sheet. -->
+      <TableFrame :id="stelle.id" class="@container scroll-mt-4">
         <ul role="list" class="flex flex-wrap gap-x-5 gap-y-1.5 border-b border-hairline px-5 py-3.5 text-sm text-ink-secondary">
           <li v-for="s in LEGENDE" :key="s" class="flex items-start gap-2"><VisionKaestchen :stand="s" class="mt-0.5" />{{ DE.legende[s] }}</li>
         </ul>

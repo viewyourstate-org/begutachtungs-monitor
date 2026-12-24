@@ -210,11 +210,12 @@ export default defineNuxtConfig({
     '/eu-recht/wege': { redirect: { to: '/wege', statusCode: 301 } },
     // „Datenlage der Quellen" said per source what it publishes and what
     // the monitor reads of it. Since 23.12.2026 the vision holds the first
-    // half, for the Bund and the nine Länder (its second part), and the
+    // half, for the Bund and the nine Länder (its third part), and the
     // second is no page.
-    // `?quelle=tirol` comes along (Nitro carries the query over) and opens
-    // the same Land's row there (`VISION_SOURCE_PARAM`).
-    '/datenlage': { redirect: { to: '/vision/luecken', statusCode: 301 } },
+    // `?quelle=tirol` comes along (Nitro carries the query over) and chooses
+    // the same Land's checklist there (`VISION_SOURCE_PARAM`); `#tirol` is
+    // its anchor.
+    '/datenlage': { redirect: { to: '/vision/aenderungen', statusCode: 301 } },
     // `/suche` redirected onto `/entwuerfe` from 22.09. to 17.11.2026 and
     // is the site search again since (`app/pages/suche.vue`): an old
     // `/suche?q=` link now lands on every list's answer.

@@ -1,21 +1,25 @@
 /**
- * The overview of `/vision`: what the Bund and the nine Länder publish
+ * The inventory behind the vision: what the Bund and the nine Länder publish
  * about a draft of a law, station by station, held against the page's seven
  * questions (24.12.2026). Laws only, no Verordnungen; the question is
  * whether the answer is published at all, as data, as a document or on a
  * page. Whether the monitor reads it is not asked here
  * (`docs/decisions/vision.md`).
  *
+ * IT IS SHOWN IN TWO PLACES, both through the checklist (`visionHaekchen.ts`):
+ * most answers are its boxes, and `visionStationen.ts` counts those boxes
+ * question by question for the second part. Where a document lies and since
+ * when stands in an opened line of the checklist (`wo`).
+ *
  * THE EVIDENCE for every answer stands in
  * `docs/research/vision-bestandsaufnahme.md`, one row per answer;
  * `tests/vision.test.ts` holds the two against each other, so a state
  * changed here without its evidence fails.
  *
- * THE RULE OF A STATION'S STATE (`visionStand`): every question answered is
- * „alles veröffentlicht"; one proven gap makes it „teilweise"; nothing
- * answered is „fehlt"; no gap proven, but an answer only where programs are
- * turned away, is „gesperrt". The licence counts for itself and never for a
- * station.
+ * A STATION HAS NO STATE OF ITS OWN. Until 24.12.2026 one proven gap made it
+ * „teilweise", and 29 of 40 stations were: the word hid which of four to six
+ * answers was missing. The licence is asked once for all stations before the
+ * Gesetzblatt.
  *
  * WHAT IS A GAP: what is missing always, often, or every time in the same
  * situation (a draft that goes on as an Antrag), so that the Stelle would
@@ -33,7 +37,7 @@
 import { LAND_CODES, LAND_NAME } from '#shared/utils/laender'
 import type { VisionStelle } from '#shared/utils/visionAddress'
 
-/** The seven questions a station should answer, in the page's order. The key is also the row's anchor and its `?frage=`. */
+/** The seven questions a station should answer, in the page's order. */
 export const VISION_FRAGEN = {
   dokumente: 'Wo finde ich die Dokumente?',
   auffindbar: 'Bleibt alles auffindbar?',
@@ -45,7 +49,7 @@ export const VISION_FRAGEN = {
 } as const
 export type VisionFrage = keyof typeof VISION_FRAGEN
 
-/** The stations before the Gesetzblatt, which is in the RIS for all ten; its one gap stands in `gesetzblatt`. */
+/** The stations before the Gesetzblatt, which is in the RIS for all ten. What stands in which field there is the checklist's. */
 export type VisionStation = 'entwurf' | 'begutachtung' | 'vorlage' | 'parlament'
 
 /**
@@ -63,16 +67,12 @@ export const VISION_STATIONEN = Object.keys(VISION_BETRIFFT) as VisionStation[]
 
 /** An answer: published, a proven gap, or only where programs are turned away. */
 export type VisionAntwort = 'ja' | 'fehlt' | 'gesperrt'
-/** A station's state, by the rule above. */
-export type VisionStand = VisionAntwort | 'teils'
 
 type Antworten = { [S in VisionStation]: Record<(typeof VISION_BETRIFFT)[S][number], readonly [VisionAntwort, string]> }
 export interface VisionBestand {
   stationen: Antworten
-  /** Before the Gesetzblatt. `label`: the state in words where „nur für einen Teil oder unklar" would not fit. */
-  lizenz: { stand: 'ja' | 'teils' | 'fehlt'; worte: string; label?: string }
-  /** The Gesetzblatt is in the RIS for all ten (`VISION_UEBERBLICK_DE.gesetzblatt`); here the gap one of them has there. */
-  gesetzblatt?: string
+  /** Of everything before the Gesetzblatt together: published for reuse all of it, or not. */
+  lizenz: readonly [VisionAntwort, string]
 }
 
 const AEUSSERN = 'Beim Gegenstand steht nicht, ob man sich noch äußern kann.'
@@ -100,7 +100,7 @@ export const VISION_BESTAND: Readonly<Record<VisionStelle, VisionBestand>> = {
       },
       vorlage: {
         dokumente: ['ja', 'Beim Parlament und im RIS.'],
-        auffindbar: ['ja', 'Beim Parlament, nach Gesetzgebungsperioden.'],
+        auffindbar: ['ja', 'Beim Parlament nach Gesetzgebungsperioden geordnet.'],
         ereignis: ['ja', 'Tag des Einlangens.'],
         text: ['ja', 'Gesetzestext und Erläuterungen.'],
         zusammenhang: ['fehlt', 'Geht ein Entwurf als Antrag weiter, fehlt der Verweis. Bei zusammengelegten Entwürfen fehlt er manchmal.'],
@@ -115,7 +115,7 @@ export const VISION_BESTAND: Readonly<Record<VisionStelle, VisionBestand>> = {
         mitreden: ['ja', 'Ein Formular für Stellungnahmen, solange das Parlament berät.'],
       },
     },
-    lizenz: { stand: 'teils', worte: 'Das RIS und die Listen des Parlaments sind frei (CC BY 4.0). Für die Daten der Begutachtung gibt es keine Lizenz.' },
+    lizenz: ['fehlt', 'Das RIS und die Listen des Parlaments sind frei (CC BY 4.0). Für die Daten der Begutachtung gibt es keine Lizenz.'],
   },
   bgld: {
     stationen: {
@@ -134,7 +134,7 @@ export const VISION_BESTAND: Readonly<Record<VisionStelle, VisionBestand>> = {
       },
       vorlage: {
         dokumente: ['ja', 'Als PDF im Register des Landtags.'],
-        auffindbar: ['ja', 'Im Register des Landtags aufgelistet, seit 2005 nach Gesetzgebungsperioden.'],
+        auffindbar: ['ja', 'Dort seit 2005 aufgelistet, nach Gesetzgebungsperioden.'],
         ereignis: ['ja', 'Ein Verlauf mit Tagen.'],
         text: ['ja', 'Als PDF, mit Erläuterungen.'],
         zusammenhang: ['fehlt', 'Kein Verweis auf den Entwurf.'],
@@ -149,7 +149,7 @@ export const VISION_BESTAND: Readonly<Record<VisionStelle, VisionBestand>> = {
         mitreden: ['fehlt', AEUSSERN],
       },
     },
-    lizenz: { stand: 'teils', worte: 'Auf den Seiten von Land und Landtag steht keine Lizenz. Auf data.gv.at tragen einzelne Entwürfe CC BY 4.0.' },
+    lizenz: ['fehlt', 'Auf den Seiten von Land und Landtag steht keine Lizenz. Auf data.gv.at tragen einzelne Entwürfe CC BY 4.0.'],
   },
   ktn: {
     stationen: {
@@ -183,8 +183,7 @@ export const VISION_BESTAND: Readonly<Record<VisionStelle, VisionBestand>> = {
         mitreden: ['fehlt', 'Auf den Seiten der Beschlüsse steht nicht, ob man sich noch äußern kann.'],
       },
     },
-    gesetzblatt: 'Es nennt die Vorlage nicht, aus der das Gesetz entstanden ist.',
-    lizenz: { stand: 'teils', worte: 'Laut Website des Landes darf man nur mit schriftlicher Genehmigung weiterverwenden. Auf data.gv.at tragen aber die Einträge zu 38 Gesetzen seit September 2025 CC BY 4.0.' },
+    lizenz: ['fehlt', 'Laut Website des Landes darf man nur mit schriftlicher Genehmigung weiterverwenden. Auf data.gv.at tragen aber die Einträge zu 38 Gesetzen seit September 2025 CC BY 4.0.'],
   },
   noe: {
     stationen: {
@@ -203,7 +202,7 @@ export const VISION_BESTAND: Readonly<Record<VisionStelle, VisionBestand>> = {
       },
       vorlage: {
         dokumente: ['ja', 'Im Register des Landtags.'],
-        auffindbar: ['ja', 'Im Register des Landtags, mindestens seit 1954.'],
+        auffindbar: ['ja', 'Dort mindestens seit 1954.'],
         ereignis: ['ja', 'Ein Verlauf mit Tagen.'],
         text: ['ja', 'Als PDF.'],
         zusammenhang: ['fehlt', 'Meist liegt eine „Synopse“ bei, doch nicht jede enthält den Entwurf: Bei der Novelle der Bauordnung von 2025 stehen darin nur die Stellungnahmen.'],
@@ -218,7 +217,7 @@ export const VISION_BESTAND: Readonly<Record<VisionStelle, VisionBestand>> = {
         mitreden: ['fehlt', 'Beim Gegenstand steht nicht, ob man sich noch äußern kann. Der letzte Tag für einen Einspruch gegen den Beschluss steht dort.'],
       },
     },
-    lizenz: { stand: 'fehlt', worte: 'Weiterverwenden darf man nur mit schriftlicher Genehmigung.', label: 'nur mit Genehmigung' },
+    lizenz: ['fehlt', 'Weiterverwenden darf man nur mit schriftlicher Genehmigung.'],
   },
   ooe: {
     stationen: {
@@ -252,7 +251,7 @@ export const VISION_BESTAND: Readonly<Record<VisionStelle, VisionBestand>> = {
         mitreden: ['fehlt', AEUSSERN],
       },
     },
-    lizenz: { stand: 'teils', worte: 'Das Land erlaubt die Weiterverwendung seiner Seiten, wenn man die Quelle nennt. Ob das auch für das Register des Landtags gilt, sagt es nicht.' },
+    lizenz: ['fehlt', 'Das Land erlaubt die Weiterverwendung seiner Seiten, wenn man die Quelle nennt. Ob das auch für das Register des Landtags gilt, sagt es nicht.'],
   },
   sbg: {
     stationen: {
@@ -271,7 +270,7 @@ export const VISION_BESTAND: Readonly<Record<VisionStelle, VisionBestand>> = {
       },
       vorlage: {
         dokumente: ['ja', 'Im Register des Landtags, mit Text und PDF.'],
-        auffindbar: ['ja', 'Im Register des Landtags, nach dessen Angabe seit Mai 1994.'],
+        auffindbar: ['ja', 'Dort nach Angabe des Landtags seit Mai 1994.'],
         ereignis: ['fehlt', 'Das Register nennt einen Tag, sagt aber nicht, wofür er steht. Bei rund der Hälfte der Vorlagen ist es der Tag des Ausschussberichts.'],
         text: ['ja', 'Voller Text im Register, dazu das PDF.'],
         zusammenhang: ['fehlt', 'Nur einzelne Vorlagen nennen die Adresse der Stellungnahmen zum Entwurf.'],
@@ -286,7 +285,7 @@ export const VISION_BESTAND: Readonly<Record<VisionStelle, VisionBestand>> = {
         mitreden: ['fehlt', AEUSSERN],
       },
     },
-    lizenz: { stand: 'fehlt', worte: 'Nicht angegeben, auch nicht bei den Einträgen des Landes auf data.gv.at. Ein Landesgesetz erlaubt die Weiterverwendung grundsätzlich.', label: 'nicht angegeben' },
+    lizenz: ['fehlt', 'Nicht angegeben, auch nicht bei den Einträgen des Landes auf data.gv.at. Ein Landesgesetz erlaubt die Weiterverwendung grundsätzlich.'],
   },
   stmk: {
     stationen: {
@@ -305,7 +304,7 @@ export const VISION_BESTAND: Readonly<Record<VisionStelle, VisionBestand>> = {
       },
       vorlage: {
         dokumente: ['ja', 'Im Register des Landtags.'],
-        auffindbar: ['ja', 'Im Register des Landtags, mindestens seit Juni 2015.'],
+        auffindbar: ['ja', 'Dort mindestens seit Juni 2015.'],
         ereignis: ['ja', 'Tag der Einbringung.'],
         text: ['ja', 'Als Word-Dokument.'],
         zusammenhang: ['fehlt', 'Entwurf und Vorlage nennen einander nicht.'],
@@ -320,7 +319,7 @@ export const VISION_BESTAND: Readonly<Record<VisionStelle, VisionBestand>> = {
         mitreden: ['fehlt', AEUSSERN],
       },
     },
-    lizenz: { stand: 'teils', worte: 'Laut Website des Landes braucht jede Nutzung dessen Zustimmung. Der Landtag gibt seine öffentlichen Dokumente auf data.gv.at unter CC BY 4.0 frei.' },
+    lizenz: ['fehlt', 'Laut Website des Landes braucht jede Nutzung dessen Zustimmung. Der Landtag gibt seine öffentlichen Dokumente auf data.gv.at unter CC BY 4.0 frei.'],
   },
   t: {
     stationen: {
@@ -354,7 +353,7 @@ export const VISION_BESTAND: Readonly<Record<VisionStelle, VisionBestand>> = {
         mitreden: ['gesperrt', EVIDENZ_OB],
       },
     },
-    lizenz: { stand: 'teils', worte: 'Laut Website des Landes darf man nur auf Antrag weiterverwenden. Auf data.gv.at trägt der Eintrag zur Landtagsevidenz CC BY 4.0.' },
+    lizenz: ['fehlt', 'Laut Website des Landes darf man nur auf Antrag weiterverwenden. Auf data.gv.at trägt der Eintrag zur Landtagsevidenz CC BY 4.0.'],
   },
   vbg: {
     stationen: {
@@ -373,7 +372,7 @@ export const VISION_BESTAND: Readonly<Record<VisionStelle, VisionBestand>> = {
       },
       vorlage: {
         dokumente: ['ja', 'Auf der Seite des Vorhabens.'],
-        auffindbar: ['ja', 'Im Informationssystem des Landtags, nach Jahren.'],
+        auffindbar: ['ja', 'Auch im Informationssystem des Landtags, nach Jahren.'],
         ereignis: ['ja', 'Eingelangt, zugewiesen, behandelt, je mit Tag (an einer Vorlage gelesen).'],
         text: ['ja', 'Als PDF.'],
         zusammenhang: ['ja', 'Entwurf und Vorlage stehen auf derselben Seite.'],
@@ -388,7 +387,7 @@ export const VISION_BESTAND: Readonly<Record<VisionStelle, VisionBestand>> = {
         mitreden: ['fehlt', AEUSSERN],
       },
     },
-    lizenz: { stand: 'teils', worte: 'Auf den Seiten selbst steht keine Lizenz. Auf data.gv.at tragen die Liste der Gesetzesvorhaben und die Dokumente des Landtags CC BY 4.0.' },
+    lizenz: ['fehlt', 'Auf den Seiten selbst steht keine Lizenz. Auf data.gv.at tragen die Liste der Gesetzesvorhaben und die Dokumente des Landtags CC BY 4.0.'],
   },
   w: {
     stationen: {
@@ -407,7 +406,7 @@ export const VISION_BESTAND: Readonly<Record<VisionStelle, VisionBestand>> = {
       },
       vorlage: {
         dokumente: ['ja', 'In der Infodat, dem Register des Landtags, als PDF.'],
-        auffindbar: ['ja', 'In der Infodat, seit 1973.'],
+        auffindbar: ['ja', 'Dort seit 1973.'],
         ereignis: ['fehlt', 'Der Tag der Einbringung fehlt.'],
         text: ['ja', 'Als PDF, fast immer mit Textgegenüberstellung.'],
         zusammenhang: ['fehlt', 'Kein Verweis auf den Entwurf.'],
@@ -422,7 +421,7 @@ export const VISION_BESTAND: Readonly<Record<VisionStelle, VisionBestand>> = {
         mitreden: ['fehlt', AEUSSERN],
       },
     },
-    lizenz: { stand: 'teils', worte: 'Die Seite der Stadt trägt CC BY 4.0, aber ob das für die Entwürfe gilt, sagt sie nicht. Die Infodat, das Register des Landtags, nennt keine Lizenz.' },
+    lizenz: ['fehlt', 'Die Seite der Stadt trägt CC BY 4.0, aber ob das für die Entwürfe gilt, sagt sie nicht. Die Infodat, das Register des Landtags, nennt keine Lizenz.'],
   },
 }
 
@@ -441,14 +440,6 @@ export function visionAntworten(stelle: VisionStelle, station: VisionStation): V
     const [stand, worte] = antworten[frage]!
     return { frage, stand, worte }
   })
-}
-
-/** A station's state, by the rule at the top of this module. */
-export function visionStand(stelle: VisionStelle, station: VisionStation): VisionStand {
-  const antworten = visionAntworten(stelle, station).map((a) => a.stand)
-  if (antworten.every((a) => a === 'ja')) return 'ja'
-  if (antworten.every((a) => a === 'fehlt')) return 'fehlt'
-  return antworten.includes('fehlt') ? 'teils' : 'gesperrt'
 }
 
 /** How many of the ten have a proven gap at this station and question. */

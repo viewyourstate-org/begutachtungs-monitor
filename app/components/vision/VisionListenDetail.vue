@@ -15,6 +15,10 @@
  * first, and the right column alone is what there is to do. On a narrow
  * sheet, and for a screen reader, each stands behind its word.
  *
+ * WHERE THE DOCUMENT LIES TODAY stands under „Heute" at the structure, with
+ * the publisher's own pages, so that a reader can look for themselves
+ * (24.12.2026; until then in the table on the second part).
+ *
  * A BOX NOBODY CAN FILL ALONE NAMES WHAT IT WAITS FOR (maintainer,
  * 24.12.2026), a link to that line of the second list, which opens. It is a
  * step in the history, unlike the others here: it leads far down the page,
@@ -34,17 +38,17 @@ import { VISION_LISTE_DE as DE, visionSchonBei, visionWartetAuf, visionZeichen, 
 const props = defineProps<{ zeile: VisionListenzeile; stelle?: VisionStelle }>()
 const route = useRoute()
 
-/** A box as a row. `was`: what the structure's name means. */
-type Punkt = VisionListenpunkt & { was?: string }
+/** A box as a row. For the structure's, `was`: what its name means, and `wo`: where the document lies. */
+type Punkt = VisionListenpunkt & { was?: string; wo?: VisionListenzeile['wo'] }
 const mitSchon = (p: Punkt) => {
   const schon = p.stand === 'fehlt' && props.stelle ? visionSchonBei(props.zeile.key, p.key, props.stelle) : null
   return { ...p, schon, nochNiemand: schon?.length === 0 && !p.wartetAuf }
 }
 /** The closed line's two columns as parts. A shared line has no structure, so its one part needs no name. */
 const teile = computed(() => {
-  const { struktur, angaben } = props.zeile
+  const { struktur, angaben, wo } = props.zeile
   const alle: { key: string; name?: string; punkte: readonly Punkt[] }[] = struktur
-    ? [{ key: 'struktur', name: DE.struktur, punkte: [{ key: 'struktur', ...struktur }] }, { key: 'angaben', name: DE.kopf.angaben, punkte: angaben }]
+    ? [{ key: 'struktur', name: DE.struktur, punkte: [{ key: 'struktur', ...struktur, wo }] }, { key: 'angaben', name: DE.kopf.angaben, punkte: angaben }]
     : [{ key: 'angaben', punkte: angaben }]
   return alle.map((t) => ({ ...t, punkte: t.punkte.map(mitSchon), mitBraucht: t.punkte.some((p) => p.braucht) }))
 })
@@ -77,7 +81,7 @@ const WORT = 'font-medium text-ink @[44rem]:sr-only'
             <VisionPunkt :stand="visionZeichen(p)" :name="p.name" class="font-medium text-ink" />
             <p v-if="p.was" class="mt-1 pl-6">{{ p.was }}</p>
           </dt>
-          <dd class="pl-6 @[44rem]:pl-0"><span :class="WORT">{{ DE.heute }}: </span>{{ p.worte }}</dd>
+          <dd class="pl-6 @[44rem]:pl-0"><span :class="WORT">{{ DE.heute }}: </span>{{ p.worte }}<template v-if="p.wo">{{ ' ' }}{{ p.wo.worte }}<template v-for="l in p.wo.links" :key="l.href">{{ ' ' }}<ExternalLink :href="l.href" class="link-inline">{{ l.label }}</ExternalLink></template></template></dd>
           <dd v-if="p.braucht" class="space-y-1 pl-6 @[44rem]:pl-0">
             <p><span :class="WORT">{{ DE.braucht }}</span> <span class="@[44rem]:inline-block @[44rem]:first-letter:uppercase">{{ p.braucht }}</span></p>
             <p v-if="p.wartetAuf">{{ DE.wartetAuf }} <NuxtLink :to="{ query: { ...route.query, [VISION_DOC_PARAM]: p.wartetAuf }, hash: `#dokument-${p.wartetAuf}` }" class="link-inline">{{ visionWartetAuf(p.wartetAuf) }}</NuxtLink></p>

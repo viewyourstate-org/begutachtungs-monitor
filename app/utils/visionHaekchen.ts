@@ -27,7 +27,7 @@
  * mixed it with what needs an agreement.
  *
  * MOST TICKS ARE THE OVERVIEW'S (`visionBestand.ts`, `aus`), state and
- * words: the two pages cannot contradict each other. What the overview does
+ * words: the two pages cannot contradict each other. What the inventory does
  * not ask, or asks less strictly, stands in `EIGENES` with its evidence in
  * `docs/research/vision-bestandsaufnahme.md`, section 5; `tests/vision.test.ts`
  * holds both.
@@ -40,7 +40,8 @@
  */
 import { VISION_CHANGES_PATH, VISION_SOURCE_PARAM, visionSourceId, type VisionStelle } from '#shared/utils/visionAddress'
 import { VISION_ANTWORT_STUFEN, VISION_STANDARD_DE } from './visionDatenstruktur'
-import { visionOpenAt } from './visionMarks'
+import { visionOpenAt } from './visionZeilen'
+import { BUND_ADDRESS_LIST, LAND_ADDRESSES, type LandAddresses, type SourceAddress } from '#shared/utils/quellenAdressen'
 import { EVIDENZ_OB, VISION_BESTAND, VISION_STELLEN, type VisionAntwort, type VisionFrage, type VisionStation } from './visionBestand'
 
 /** A box: ticked, open, or only where programs are turned away. */
@@ -54,7 +55,7 @@ export type VisionDokument = 'entwurf' | 'stellungnahmen' | 'vorlage' | 'gesetzb
 /** Who is responsible: the government, or the parliament. */
 export type VisionZustaendig = 'regierung' | 'parlament'
 
-/** An answer of the overview, taken over with its words. */
+/** An answer of the inventory, taken over with its words. */
 const aus = (station: VisionStation, frage: VisionFrage) => (stelle: VisionStelle): VisionKaestchen =>
   (VISION_BESTAND[stelle].stationen[station] as Partial<Record<VisionFrage, VisionKaestchen>>)[frage]!
 /** The draft, its Frist and the Stellungnahmen stay online: the gap of either station, the draft's first. */
@@ -62,9 +63,15 @@ const bleibt = (stelle: VisionStelle): VisionKaestchen => {
   const beide = [aus('entwurf', 'auffindbar')(stelle), aus('begutachtung', 'auffindbar')(stelle)]
   return beide.find(([stand]) => stand !== 'ja') ?? beide[1]!
 }
-/** Before the Gesetzblatt no Land names a licence at the document itself; what it says instead is the overview's. */
-const lizenz = (stelle: VisionStelle): VisionKaestchen => ['fehlt', VISION_BESTAND[stelle].lizenz.worte]
+/** Before the Gesetzblatt no Land names a licence at the document itself; what it says instead is the inventory's. */
+const lizenz = (stelle: VisionStelle): VisionKaestchen => VISION_BESTAND[stelle].lizenz
 const fuerAlle = (kaestchen: VisionKaestchen) => () => kaestchen
+/** Where a document lies today and since when, in the inventory's words: the second only where somebody could look. */
+const wo = (...fragen: readonly (readonly [VisionStation, VisionFrage])[]) => (stelle: VisionStelle): string =>
+  fragen.map(([station, frage]) => aus(station, frage)(stelle)).filter(([stand], i) => i === 0 || stand === 'ja').map(([, worte]) => worte).join(' ')
+const land = (stelle: VisionStelle): LandAddresses | null => (stelle === 'bund' ? null : LAND_ADDRESSES[stelle])
+const ENTWUERFE = (stelle: VisionStelle) => (stelle === 'bund' ? BUND_ADDRESS_LIST : [land(stelle)!.drafts])
+const REGISTER = (stelle: VisionStelle) => [land(stelle)?.landtag].filter((a) => a !== undefined)
 
 /** What an open box takes, read on after „Es braucht": one for a Land and one for the Bund where they differ. */
 type Braucht = string | { land?: string; bund?: string }
@@ -88,6 +95,8 @@ interface DokumentDef {
   /** What it should be in, by the name the proposal uses; what that name means; and what it takes. */
   struktur: { name: string; was: string; braucht?: Braucht; wartetAuf?: VisionWartetAuf }
   angaben: readonly AngabeDef[]
+  /** Where it lies today, for the documents the inventory asks that of. */
+  wo?: { worte: (stelle: VisionStelle) => string; links: (stelle: VisionStelle) => readonly SourceAddress[] }
   /** What it looks like once everything is ticked. */
   wie: string
 }
@@ -128,6 +137,7 @@ export const VISION_DOKUMENTE: readonly DokumentDef[] = [
       { key: 'bleibt', name: 'Bleibt auffindbar', von: bleibt, braucht: 'eine Regel, dass Entwurf, Frist und Stellungnahmen auf Dauer online bleiben.' },
       { key: 'lizenz', name: 'Lizenz', von: lizenz, braucht: LIZENZ_SATZ },
     ],
+    wo: { worte: wo(['entwurf', 'dokumente']), links: ENTWUERFE },
     wie: 'Entwurf und Frist stehen im RIS wie heute das Gesetzblatt, die Frist in den Feldern BeginnBegutachtungsfrist und EndeBegutachtungsfrist.',
   },
   {
@@ -155,7 +165,7 @@ export const VISION_DOKUMENTE: readonly DokumentDef[] = [
         braucht: 'einen Abschnitt in jeder Vorlage, der sagt, was sich nach der Begutachtung geändert hat und was nicht.',
       },
       {
-        // Stricter than the one before it, and what the overview does not ask: every publisher has its own words.
+        // Stricter than the one before it, and what the inventory does not ask: every publisher has its own words.
         key: 'antwort',
         name: VISION_ANTWORTEN_NAME,
         von: antworten,
@@ -171,6 +181,7 @@ export const VISION_DOKUMENTE: readonly DokumentDef[] = [
       },
       { key: 'lizenz', name: 'Lizenz', von: lizenz, braucht: LIZENZ_SATZ },
     ],
+    wo: { worte: wo(['vorlage', 'dokumente'], ['vorlage', 'auffindbar']), links: REGISTER },
     wie: `Ein paar Sätze sagen, was die Begutachtung geändert hat. In einer eigenen Liste daneben steht zu jeder Stellungnahme, was daraus wurde (${VISION_ANTWORT_STUFEN.join(', ')}) und warum. Gleiche Anregungen bekommen eine gemeinsame Antwort.`,
   },
   {
@@ -192,7 +203,7 @@ export const VISION_DOKUMENTE: readonly DokumentDef[] = [
     wie: 'Vom Gesetz im RIS führt ein Klick zur Vorlage und einer zur Richtlinie.',
   },
   {
-    // The other way a law begins: of the 219 federal laws since October 2024, 71 came from one. The overview does not ask about it, so every box has its own words.
+    // The other way a law begins: of the 219 federal laws since October 2024, 71 came from one. The inventory does not ask about it, so every box has its own words.
     key: 'antrag',
     name: 'Antrag von Abgeordneten',
     struktur: { name: 'RIS‑Format', was: VISION_STANDARD_DE.ris, braucht: 'eine Vereinbarung mit dem Bundeskanzleramt, denn das RIS nimmt noch keine Anträge auf.', wartetAuf: 'ris' },
@@ -225,6 +236,7 @@ export const VISION_DOKUMENTE: readonly DokumentDef[] = [
       { key: 'verzeichnis', name: 'Eintrag auf data.gv.at', von: fuerAlle(['fehlt', 'Kein Eintrag des Landtags.']), braucht: VERZEICHNIS },
       { key: 'lizenz', name: 'Lizenz', von: lizenz, braucht: LIZENZ_LANDTAG },
     ],
+    wo: { worte: wo(['parlament', 'zusammenhang'], ['parlament', 'auffindbar']), links: REGISTER },
     wie: 'Tag, Ausschuss oder Plenum, Ergebnis und Klubs stehen als eigene Angaben da. Beim Mitreden steht ja oder nein, bis wann und wo.',
   },
   {
@@ -256,7 +268,7 @@ interface Eigenes {
   heute: Readonly<Record<VisionDokument, Heute>>
   /** What there is to say where the structure is there: since when, and the slip that takes no tick away. */
   da?: Partial<Record<VisionDokument, string>>
-  /** Boxes the overview does not decide, as `entwurf.an`. */
+  /** Boxes the inventory does not decide, as `entwurf.an`. */
   kaestchen: Readonly<Record<string, VisionKaestchen>>
 }
 
@@ -287,10 +299,10 @@ export const VISION_EIGENES: Readonly<Record<VisionStelle, Eigenes>> = {
     kaestchen: {
       'entwurf.ende': ['ja', 'Im Feld EndeBegutachtungsfrist, auch nach dem Ende.'],
       'entwurf.an': ['fehlt', 'Das Formular steht beim Parlament. Im RIS gibt es dafür kein Feld.'],
-      'entwurf.eu': ['fehlt', 'Sie steht im Vorblatt oder im Gesetzestext. Im RIS gibt es beim Entwurf kein Feld dafür.'],
+      'entwurf.eu': ['fehlt', 'Sie steht im Vorblatt oder im Gesetzestext, bis auf zwei von 155 Entwürfen. Im RIS gibt es beim Entwurf kein Feld dafür.'],
       'entwurf.lizenz': RIS_LIZENZ,
       'stellungnahmen.lizenz': ['fehlt', 'Das Parlament nimmt Stellungnahmen von der Weiterverwendung aus.'],
-      'vorlage.entwurf': ['fehlt', 'Im RIS gibt es dafür kein Feld. Beim Parlament steht er meist, bei zusammengelegten Entwürfen fehlt er manchmal.'],
+      'vorlage.entwurf': ['fehlt', 'Im RIS gibt es dafür kein Feld. Beim Parlament steht er meist. Er fehlt, wenn ein Entwurf als Antrag weitergeht, und manchmal, wenn Entwürfe zusammengelegt werden.'],
       'vorlage.antwort': antworten('bund', 'In der ganzen Gesetzgebungsperiode waren es bis 28.11.2026 zwölf von 119, jeweils bei einzelnen Bestimmungen.'),
       'vorlage.lizenz': RIS_LIZENZ,
       'gesetzblatt.vorlage': NUMMER,
@@ -441,6 +453,8 @@ export interface VisionListenzeile {
   /** Null for a line that is about no document (what holds for all ten). `was`: what its name means. */
   struktur: { name: string; was: string; stand: VisionHaken; worte: string; braucht?: string; wartetAuf?: VisionWartetAuf } | null
   angaben: readonly VisionListenpunkt[]
+  /** Where it lies today, and the publisher's own pages; said under „Heute" at the structure. */
+  wo?: { worte: string; links: readonly SourceAddress[] }
   /** What the whole line takes, where that is not said per box. */
   braucht?: string
   wie: string
@@ -467,6 +481,7 @@ const zeile = (stelle: VisionStelle, d: DokumentDef): VisionListenzeile => {
     name: d.name,
     struktur: { name: d.struktur.name, was: d.struktur.was, stand, worte, braucht: brauchtFuer(stelle, stand, d.struktur.braucht), wartetAuf: stand === 'fehlt' ? d.struktur.wartetAuf : undefined },
     angaben: d.angaben.map((a) => angabe(stelle, d, a)),
+    wo: d.wo && { worte: d.wo.worte(stelle), links: d.wo.links(stelle) },
     wie: d.wie,
   }
 }
@@ -620,7 +635,7 @@ export const VISION_LISTENZEILEN: readonly string[] = [...VISION_DOKUMENTE.map((
 const WAHL = VISION_STELLEN.map((s) => ({ ...s, id: visionSourceId(s.key) }))
 /** Whose list an address asks for (`?quelle=tirol`); without a choice, or with one nobody knows, the Bund's, the first in the order of the page. */
 export const visionGewaehlt = (value: unknown): (typeof WAHL)[number] => {
-  const id = visionOpenAt(value, WAHL.map((s) => s.id), [])?.zeile
+  const id = visionOpenAt(value, WAHL.map((s) => s.id))
   return WAHL.find((s) => s.id === id) ?? WAHL[0]!
 }
 

@@ -64,14 +64,12 @@ export const VISION_NUTZEN_DE = {
 /* ------------------------------------------------------------------ */
 
 export const VISION_RIS_DE = {
-  heading: 'Bei den fertigen Gesetzen geht es schon',
-  text: 'Bund und Länder veröffentlichen sie im RIS, dem Rechtsinformationssystem des Bundes, alle in einer gemeinsamen Datenstruktur, also dieselben Angaben in derselben Ordnung, mit fester Adresse und offener Lizenz. Jedes Land hat das selbst beschlossen.',
+  heading: 'Eine gemeinsame Datenstruktur gibt es erst am Ende des Weges',
+  text: 'Die fertigen Gesetze stehen im RIS, dem Rechtsinformationssystem des Bundes, bei allen zehn in einer gemeinsamen Datenstruktur, also dieselben Angaben in derselben Ordnung, mit fester Adresse und offener Lizenz. Jedes Land hat das selbst beschlossen. Auf dem Weg dorthin veröffentlicht jede Stelle auf ihre Weise. Nur der Bund stellt auch seine Entwürfe und Regierungsvorlagen ins RIS. Das Parlament hat eine Datenstruktur, aber eine eigene.',
   bild: {
-    caption: 'Wer was ins RIS stellt',
+    caption: 'Wer welche Station in der gemeinsamen Datenstruktur veröffentlicht',
     bund: 'Bund',
     laender: 'neun Länder',
-    fertig: { name: 'Fertige Gesetze', wer: 'alle zehn' },
-    davor: { name: 'Entwürfe und Vorlagen', wer: 'nur der Bund' },
   },
 } as const
 

@@ -122,7 +122,6 @@ export const HOUSE_RULES: readonly HouseRule[] = [
     pattern: /\blink-nav\b/,
     files: [
       'app/components/data/YardstickFrame.vue',
-      'app/components/vision/VisionStelleDetail.vue',
       // The line of ways on at the foot of an opened row, on /vision and
       // /rechtslage alike (11.12.2026).
       'app/components/ui/LinkRow.vue',

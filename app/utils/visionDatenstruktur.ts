@@ -106,7 +106,7 @@ const DOKUMENTE = [
           { name: 'Zeitpunkt', text: 'Die Liste erscheint spätestens mit der Vorlage. Kam keine Stellungnahme, steht das dort.' },
           { name: 'Herkunft', text: 'Jede Antwort nennt die Stellungnahmen, auf die sie sich bezieht. Nicht öffentliche werden nur gezählt.' },
           { name: 'Vollständigkeit', text: 'Jede Stellungnahme kommt mindestens einmal vor, auch eine, die nur zustimmt.' },
-          { name: 'Inhalt', text: `Jede Antwort nennt die Anregung in einem Satz, eine von vier Stufen (${STUFEN_DE}) und den Grund.` },
+          { name: 'Inhalt', text: `Jede Antwort nennt die Anregung, also den einzelnen Änderungswunsch, in einem Satz, eine von vier Stufen (${STUFEN_DE}) und den Grund.` },
         ],
         grenze: 'Ob auf jeden einzelnen Wunsch eine Antwort kam und ob der Grund überzeugt, lässt sich so nicht prüfen. Das beurteilt, wer die Stellungnahme geschrieben hat: Die Antwort verweist auf sie.',
       },

@@ -2,8 +2,8 @@
  * Where the monitor's sources stand on the web (05.12.2026): the official
  * pages a reader can open to see a source for themselves, each under the
  * name the site gives it. ONE home for each address: `/quellen` reads the
- * Länder's and the EU's from here, and an opened row of `/vision` links
- * its publisher with them (`VisionStelleDetail`).
+ * Länder's and the EU's from here, and an opened line of the vision's
+ * checklist links what it speaks of (`visionHaekchen.ts`).
  *
  * Only pages of a source: no licence deed and no terms of use (those are
  * `/quellen`'s matter and stay there).
@@ -30,7 +30,7 @@
  * Landtag's, and `verordnungen` where Tirol's Verordnungsentwürfe come from.
  * A `landtag` on a host in `LINK_ONLY_HOSTS` (`shared/utils/safeExternalUrl.ts`)
  * is linked and not read, because the Landtag does not let programs read it
- * (Tirol, 15.12.2026). `/vision` links it all the same, where its answers say
+ * (Tirol, 15.12.2026). The checklist links it all the same, where its words say
  * what stands there; `/quellen` names it as no source.
  *
  * Pure module (auto-imported; vitest imports it relatively).
@@ -106,12 +106,6 @@ export const LAND_ADDRESSES = {
     landtag: { label: 'Infodat', href: 'https://www.wien.gv.at/infodat/' },
   },
 } as const satisfies Record<LandCode, LandAddresses>
-
-/** A Land's addresses in a row's order: its list of drafts, its Landtag's system, its Verordnungen. */
-export function landAddressList(land: LandCode): SourceAddress[] {
-  const a: LandAddresses = LAND_ADDRESSES[land]
-  return [a.drafts, ...(a.landtag ? [a.landtag] : []), ...(a.verordnungen ? [a.verordnungen] : [])]
-}
 
 /** The EU's sources, under the names of their entries on `/quellen` (moved there from its template, 05.12.2026). */
 export const EU_ADDRESSES = {

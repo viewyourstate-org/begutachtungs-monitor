@@ -1124,37 +1124,29 @@ the reasoning in full stands in that component's header comment.
   ink and the rest in the light grey; a chart that splits by nothing (the
   time in Parliament, how often each way was taken) is the dark grey
   throughout, so no column reads as having met something.
-- **A grid of states is a matrix of marks** (maintainer, 03.12.2026;
-  `VisionMatrix`, the overview of `/vision/luecken`; `/datenlage`'s three
-  sheets until 23.12.2026). Where every row has one state per column, the page
-  shows a table of marks and the words one click away: cells of words fit
-  no column, and a reader scans marks for what is missing. The rows are
-  what grows (publishers, questions), the columns the stations, which stay
-  near six. **A cell opens its own words right under its row** (maintainer,
-  23.12.2026), and the row's name opens all of them, each column named
-  again with its mark. Until then a click anywhere opened the whole row, a
-  screen of text for one mark asked about. Both are links to an address
-  (`?quelle=tirol.vorlage`, `?quelle=tirol`; `visionMarks.ts`), so they work
-  without JavaScript and can be sent; the open cell is framed in ink, one
-  answer stands open at a time, and the line just clicked stays under the
-  pointer when the one above it closes (`useStayPut`). Under a finger, where
-  no hover says that a mark opens, each cell has a faint frame. Not taken up:
-  one cell open from the start to show it; its words would stand between the
-  rows, and the ten side by side are what the table is for. Over the stations'
-  names runs the law's way, a dot per station on one line
-  (`VisionWegPunkt`), so the table reads as the way it follows; a column
-  that is no station has none. One markup at every width, restyled by the
-  sheet's own (`@container`): from 44rem a table under a sticky head, below
-  it a block per row, its marks in equal columns under the same head as a
-  strip.
+- **Many states are a line per question, with a mark for each who answers it**
+  (maintainer, 24.12.2026; `VisionStationen` on `/vision/luecken`). The words
+  stand one click away, since a reader scans marks for what is missing. A mark
+  answers one question of one publisher and is never the sum of several: a
+  table of publishers by stations did that until then (`/datenlage`'s three
+  sheets, then the vision's overview), and most of its marks were a grey that
+  meant one gap or three (`vision.md`, „The second part"). The count beside
+  the marks says it in figures, the head over them whose they are („Bund",
+  „neun Länder"). A question is a `details`: it opens without JavaScript, two
+  can stand open to be compared, and every answer is in the page either way.
+  From 44rem question, marks and count stand side by side under a sticky
+  head; below it the marks take a line of their own.
+- **A line that opens at an address closes the one before**
+  (`VisionListenzeilen`, `visionZeilen.ts`): it is a link, so it can be sent,
+  and the line just clicked stays under the pointer when one above it closes
+  (`useStayPut`).
 - **A mark differs in shape, not in shade alone** (`VisionMark`): full in
-  ink, grey for a part, a dotted frame for missing, a struck-through frame
+  ink, a dotted frame for missing in whole or in part, a struck-through frame
   for closed to programs. The checklist beside it draws boxes instead
-  (`VisionKaestchen`), because its answer is yes or no. The grey keeps 3:1 on the white sheet (3.61:1,
-  3.26:1 under a cell's hover, 3.28:1 on the page's ground, where an opened
-  row repeats it), so no other ground lies under a mark.
+  (`VisionKaestchen`), because its answer is yes or no.
   Inline SVG, because CSS borders draw neither round nor even dots at
-  12 px. Every cell carries its words for a screen reader. The legend
+  12 px. A mark is hidden from a screen reader and its words stand beside it:
+  the count at a row of ten, the state at a name. The legend
   stands at the head of the sheet and lists only the marks its table draws.
   Rejected on `/datenlage` and still out: a mark that answers two questions
   at once (fill for the source, frame for the monitor; it took a legend of

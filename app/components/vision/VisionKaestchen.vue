@@ -4,8 +4,8 @@
  * ink, an empty frame while it is open, a dashed one while it waits for
  * something all ten need first, and a frame struck through where nobody
  * could look because programs are turned away. A square, so it is
- * not read as the overview's bars (`VisionMark`), whose grey „teilweise" a
- * box does not have. No hue: a tick is a fact, not something to press.
+ * not read as one of the ten marks of the second part (`VisionMark`), which
+ * stand for ten publishers. No hue: a tick is a fact, not something to press.
  *
  * Decoration to a screen reader: the state is read out before the name
  * (`VisionPunkt`).

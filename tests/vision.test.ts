@@ -6,7 +6,7 @@ import { formatDateDe, todayIso } from '../shared/utils/format'
 import { GAP_LEAD_DE } from '../shared/utils/gaps'
 import { LAND_CODES, LAND_NAME, LAND_SLUG } from '../shared/utils/laender'
 import { PAGE_NAME_DE } from '../shared/utils/pageNames'
-import { VISION_CHANGES_PATH, VISION_GAPS_PATH, VISION_PATH, visionSourceHref, visionSourceId, type VisionStelle } from '../shared/utils/visionAddress'
+import { VISION_CHANGES_PATH, VISION_GAPS_PATH, VISION_PATH, visionSourceId, type VisionStelle } from '../shared/utils/visionAddress'
 import {
   VISION_BESTAND,
   VISION_FRAGEN,
@@ -14,7 +14,6 @@ import {
   VISION_STELLEN,
   visionAntworten,
   visionLuecken,
-  visionStand,
   type VisionFrage,
   type VisionStation,
 } from '../app/utils/visionBestand'
@@ -37,9 +36,10 @@ import {
   visionZeichen,
   type VisionListengruppe,
 } from '../app/utils/visionHaekchen'
-import { visionOpenAt, visionToggleTo } from '../app/utils/visionMarks'
 import * as MELDEN from '../app/utils/visionMelden'
+import { VISION_STATIONEN_DE, VISION_STATIONSFRAGEN, visionGleicheAntworten, visionStrukturzeilen, visionZuFrage } from '../app/utils/visionStationen'
 import * as TEXTE from '../app/utils/visionTexte'
+import { visionOpenAt, visionToggleTo } from '../app/utils/visionZeilen'
 import * as ZIEL from '../app/utils/visionZiel'
 
 /* `/vision` (23.12.2026): the one page that states a goal. What the
@@ -113,32 +113,11 @@ describe('the inventory of the ten', () => {
     for (const a of slips) expect(a.worte, a.name).toMatch(/Bei (einem|zwei) von (zwölf|17|155) /)
   })
 
-  it('derives a station\'s state from its answers: one proven gap makes it „teilweise", a closed register alone „gesperrt"', () => {
+  it('gives every one of the ten a licence of its own, with its words, and none lets everything be reused', () => {
     for (const { key } of VISION_STELLEN) {
-      for (const station of VISION_STATIONEN) {
-        const states = new Set(visionAntworten(key, station).map((a) => a.stand))
-        const stand = visionStand(key, station)
-        if (stand === 'ja') expect([...states]).toEqual(['ja'])
-        if (stand === 'teils') expect(states.has('fehlt') && states.size > 1).toBe(true)
-        if (stand === 'gesperrt') expect(states.has('gesperrt') && !states.has('fehlt')).toBe(true)
-        if (stand === 'fehlt') expect([...states]).toEqual(['fehlt'])
-      }
+      expect(VISION_BESTAND[key].lizenz[0], key).toBe('fehlt')
+      expect(VISION_BESTAND[key].lizenz[1].length, key).toBeGreaterThan(10)
     }
-    expect(visionStand('sbg', 'entwurf')).toBe('ja')
-    // Two of 155 drafts carry out or accompany a directive and name none: a slip, no gap.
-    expect(visionStand('bund', 'entwurf')).toBe('ja')
-    expect(visionStand('t', 'vorlage')).toBe('gesperrt')
-    expect(visionStand('sbg', 'vorlage')).toBe('teils')
-  })
-
-  it('marks the Gesetzblatt „teilweise" exactly where it names its Vorlage nowhere', () => {
-    const ohne = VISION_STELLEN.filter(({ key }) => /nennt die Vorlage nicht/.test(VISION_EIGENES[key].kaestchen['gesetzblatt.vorlage']![1]))
-    expect(ohne.map((s) => s.key)).toEqual(['ktn'])
-    expect(VISION_STELLEN.filter(({ key }) => VISION_BESTAND[key].gesetzblatt)).toEqual(ohne)
-  })
-
-  it('gives every one of the ten a licence of its own, with its words', () => {
-    for (const { key } of VISION_STELLEN) expect(VISION_BESTAND[key].lizenz.worte.length, key).toBeGreaterThan(10)
   })
 })
 
@@ -419,8 +398,8 @@ describe('the checklist', () => {
     expect(visionGewaehlt('tirol').key).toBe('t')
     for (const value of [undefined, 'atlantis']) expect(visionGewaehlt(value).key).toBe('bund')
     expect(new Set(VISION_LISTENZEILEN).size).toBe(VISION_LISTENZEILEN.length)
-    expect(visionOpenAt('vorlage', VISION_LISTENZEILEN, [])).toEqual({ zeile: 'vorlage', spalte: null })
-    expect(visionOpenAt('unbekannt', VISION_LISTENZEILEN, [])).toBeNull()
+    expect(visionOpenAt('vorlage', VISION_LISTENZEILEN)).toBe('vorlage')
+    expect(visionOpenAt('unbekannt', VISION_LISTENZEILEN)).toBeNull()
   })
 
   it('hands an assistant a request in the person\'s own voice that asks first and sends nothing', () => {
@@ -452,18 +431,129 @@ describe('the checklist', () => {
 })
 
 describe('the seven questions', () => {
-  it('says at the one without a standard what the goal is', () => {
-    for (const [frage, { standard, ziel }] of Object.entries(TEXTE.VISION_FRAGE_DE)) expect(Boolean(ziel), frage).toBe(standard === 'fehlt')
+  it('leave the standards to the proposal, which has a link to each one\'s own description', () => {
+    // „gemeinsame Felder" is ours: there is no standard to link.
+    for (const g of VORSCHLAG.VISION_VORSCHLAG) expect(g.links.length > 0, g.name).toBe(g.key !== 'felder')
+    expect(JSON.stringify(TEXTE.VISION_FRAGE_DE)).not.toMatch(/ELI|DCAT|Akoma|RIS‑Format/)
+    expect(TEXTE.VISION_FRAGEN_DE.standards.link.href).toBe(`${VISION_CHANGES_PATH}#vorschlag`)
+  })
+})
+
+describe('the questions per station', () => {
+  const fragen = VISION_STATIONSFRAGEN.flatMap((g) => g.fragen.map((f) => ({ ...f, station: g.key, antworten: visionZuFrage(f) })))
+  const zahl = (station: string, key: string) => VISION_STATIONEN_DE.zahl(fragen.find((f) => f.station === station && f.key === key)!.antworten)
+
+  it('have the ten in the page\'s order, each with its words', () => {
+    for (const f of fragen) {
+      expect(f.antworten.map((a) => a.name), f.frage).toEqual(VISION_STELLEN.map((s) => s.name))
+      for (const a of f.antworten) expect(a.worte, `${f.frage} ${a.name}`).toMatch(/\.$/)
+    }
   })
 
-  it('names a standard only if the proposal explains it, with a link to its own description', () => {
-    const gruppen = VORSCHLAG.VISION_VORSCHLAG
-    for (const { standard, standardName } of Object.values(TEXTE.VISION_FRAGE_DE)) {
-      if (standard !== 'vorhanden') continue
-      for (const name of standardName.split(' und ')) expect(gruppen.some((g) => g.name === name || g.text.includes(name)), name).toBe(true)
+  it('say what the box of the checklist says, and lead to its line', () => {
+    for (const f of fragen) {
+      for (const a of f.antworten) {
+        if (!f.box) {
+          expect(a.href).toBe(visionListHref(a.key))
+          continue
+        }
+        const [dok, punkt] = f.box
+        const box = visionListe(a.key).flatMap((g) => g.zeilen).find((z) => z.key === dok)!.angaben.find((x) => x.key === punkt)!
+        expect([a.stand, a.worte], `${f.frage} ${a.name}`).toEqual([box.stand, box.worte])
+        expect(a.href).toBe(`${VISION_CHANGES_PATH}?quelle=${visionSourceId(a.key)}&dokument=${dok}#dokument-${dok}`)
+      }
     }
-    // „gemeinsame Felder" is ours: there is no standard to link.
-    for (const g of gruppen) expect(g.links.length > 0, g.name).toBe(g.key !== 'felder')
+    // The anchor the link ends in.
+    expect(read('app/components/vision/VisionListenzeilen.vue')).toContain(':id="`dokument-${z.key}`"')
+  })
+
+  it('stand under the one who is responsible for the box', () => {
+    for (const g of VISION_STATIONSFRAGEN.filter((x) => ['entwurf', 'vorlage', 'parlament'].includes(x.key))) {
+      for (const f of g.fragen) {
+        const wer = visionListe('sbg').find((x) => x.zeilen.some((z) => z.key === f.box![0]))!.name
+        expect(g.wer, `${g.name}: ${f.frage}`).toContain(wer)
+      }
+    }
+  })
+
+  it('are only those that at least one of the ten leaves open', () => {
+    for (const f of fragen) expect(f.antworten.some((a) => a.stand === 'fehlt'), f.frage).toBe(true)
+  })
+
+  it('count the answers, and name the ones nobody could look at', () => {
+    expect(zahl('entwurf', 'beginn')).toBe('6 von 10')
+    expect(zahl('vorlage', 'entwurf')).toBe('2 von 10, 1\u00a0gesperrt')
+    expect(zahl('gesetzblatt', 'eu')).toBe('7 von 10')
+  })
+
+  it('say of what stands under „Überall schon veröffentlicht" that all ten have it', () => {
+    const UEBERALL: Record<string, [VisionStation, VisionFrage][]> = {
+      entwurf: [['entwurf', 'text'], ['begutachtung', 'mitreden'], ['entwurf', 'zusammenhang']],
+      vorlage: [['vorlage', 'text']],
+      parlament: [['parlament', 'zusammenhang']],
+    }
+    expect(VISION_STATIONSFRAGEN.filter((g) => g.ueberall).map((g) => g.key)).toEqual(Object.keys(UEBERALL))
+    for (const [station, fragen] of Object.entries(UEBERALL)) {
+      // Published and closed to programs: the sentence names who, or it contradicts that publisher's struck-through box.
+      const zu = VISION_STELLEN.filter(({ key }) => fragen.some(([bei, frage]) => visionAntworten(key, bei).find((a) => a.frage === frage)!.stand === 'gesperrt'))
+      const satz = VISION_STATIONSFRAGEN.find((g) => g.key === station)!.ueberall!
+      expect(VISION_STELLEN.filter(({ name }) => satz.includes(`In ${name} dürfen Programme`)), station).toEqual(zu)
+      for (const [bei, frage] of fragen) {
+        for (const { key, name } of VISION_STELLEN) {
+          const { stand, worte } = visionAntworten(key, bei).find((a) => a.frage === frage)!
+          // Of a closed register only what was read there before it closed.
+          expect(stand === 'ja' || (stand === 'gesperrt' && /^(Steht in der Landtagsevidenz|Die Adresse steht auf der Website)/.test(worte)), `${station}, ${frage}: ${name}`).toBe(true)
+        }
+      }
+    }
+  })
+
+  it('join who says it in the same words, and lose nobody', () => {
+    for (const f of fragen) {
+      const gruppen = visionGleicheAntworten(f.antworten)
+      expect(gruppen.flatMap((g) => g.stellen.map((s) => s.key)).sort(), f.frage).toEqual(VISION_STELLEN.map((s) => s.key).sort())
+      expect(new Set(gruppen.map((g) => `${g.stand}|${g.worte}`)).size, f.frage).toBe(gruppen.length)
+    }
+  })
+
+  it('draw a station as in the common data structure only where every document of it is', () => {
+    expect(visionStrukturzeilen().map((z) => [z.name, z.wer])).toEqual([
+      ['Entwurf', 'nur der Bund'],
+      ['Stellungnahmen', 'noch niemand'],
+      ['Regierungsvorlage', 'nur der Bund'],
+      ['Parlament', 'noch niemand'],
+      ['Gesetzblatt', 'alle zehn'],
+    ])
+  })
+})
+
+describe('what the inventory knows', () => {
+  it('stands somewhere on the third part, every answer of it', () => {
+    // The Bund, Kärnten and Oberösterreich have words of their own there, because the box asks more strictly.
+    const STRENGER = ['Bund, entwurf, zusammenhang', 'Bund, begutachtung, mitreden', 'Bund, vorlage, zusammenhang', 'Kärnten, vorlage, ereignis', 'Oberösterreich, parlament, ereignis']
+    const fehlen: string[] = []
+    for (const { key, name } of VISION_STELLEN) {
+      const worte = visionListe(key).flatMap((g) => g.zeilen).flatMap((z) => [z.wo?.worte ?? '', ...z.angaben.map((a) => a.worte)]).join('\n')
+      for (const station of VISION_STATIONEN) {
+        for (const a of visionAntworten(key, station)) {
+          // The draft's day and whether it stays are said once with the Frist; a closed register once per line.
+          if (a.frage === 'auffindbar' && station !== 'vorlage' && station !== 'parlament') continue
+          if (station === 'entwurf' && a.frage === 'ereignis') continue
+          if (a.stand === 'gesperrt') continue
+          if (!worte.includes(a.worte)) fehlen.push(`${name}, ${station}, ${a.frage}`)
+        }
+      }
+    }
+    expect(fehlen).toEqual(STRENGER)
+  })
+
+  it('says where a document lies today, with the publisher\'s own page', () => {
+    for (const { key, name } of VISION_STELLEN) {
+      const zeilen = visionListe(key).flatMap((g) => g.zeilen)
+      expect(zeilen.filter((z) => z.wo).map((z) => z.key), name).toEqual(['entwurf', 'vorlage', 'verfahren'])
+      for (const z of zeilen) if (z.wo) expect(z.wo.worte, `${name}, ${z.name}`).toMatch(/^[A-ZÄÖÜ].*\.$/)
+      expect(zeilen.find((z) => z.key === 'entwurf')!.wo!.links.length, name).toBeGreaterThan(0)
+    }
   })
 })
 
@@ -522,14 +612,14 @@ describe('the figures in the texts', () => {
   })
 
   it('show the day of the reading, no later one', () => {
-    const [d, m, y] = TEXTE.VISION_UEBERBLICK_DE.asOf.split('.')
+    const [d, m, y] = VISION_STATIONEN_DE.asOf.split('.')
     // By the calendar in Vienna: after midnight there it is still yesterday in UTC.
     expect(`${y}-${m}-${d}` <= todayIso()).toBe(true)
   })
 })
 
 describe('the page\'s rules for its words', () => {
-  const texts = ['visionTexte', 'visionZiel', 'visionBestand', 'visionHaekchen', 'visionDatenstruktur', 'visionMelden'].map((f) => read(`app/utils/${f}.ts`).replace(/\/\*[\s\S]*?\*\/|^\s*\/\/.*$/gm, ''))
+  const texts = ['visionTexte', 'visionZiel', 'visionBestand', 'visionStationen', 'visionHaekchen', 'visionDatenstruktur', 'visionMelden'].map((f) => read(`app/utils/${f}.ts`).replace(/\/\*[\s\S]*?\*\/|^\s*\/\/.*$/gm, ''))
   const all = texts.join('\n')
 
   it('is a goal and no plan: no step, no date to reach it, no demand on someone', () => {
@@ -553,7 +643,7 @@ describe('the page\'s rules for its words', () => {
   it('has one term for what the ten should share, explained the same way wherever it is asked for', () => {
     // „als Daten" stands once, in the sentence that explains the term.
     expect(all).not.toMatch(/[Aa]ufbereitet|(?:derselben|dieselbe|einheitliche[nr]?) Datenstruktur|Datenschema|als Daten(?!, die Programme direkt abrufen können)/)
-    for (const text of [ZIEL.VISION_NUTZEN_DE.lead, ZIEL.VISION_RIS_DE.text, TEXTE.VISION_FRAGEN_DE.lead, VISION_LISTE_DE.einzelnLead]) expect(text).toContain('dieselben Angaben in derselben Ordnung')
+    for (const text of [ZIEL.VISION_NUTZEN_DE.lead, ZIEL.VISION_RIS_DE.text, VISION_LISTE_DE.einzelnLead]) expect(text).toContain('dieselben Angaben in derselben Ordnung')
   })
 
   it('keeps the house words and writes no address of the site', () => {
@@ -581,32 +671,23 @@ describe('the three parts', () => {
 })
 
 describe('the address', () => {
-  it('opens a publisher\'s row by the parameter `/datenlage` had, and nothing for an unknown one', () => {
-    expect(visionSourceHref('t')).toBe(`${VISION_GAPS_PATH}?quelle=tirol#tirol`)
+  it('chooses a publisher\'s checklist by the parameter `/datenlage` had, and nothing for an unknown one', () => {
     const ids = ['bund', ...LAND_CODES.map((l) => LAND_SLUG[l])]
-    const at = (value: unknown) => visionOpenAt(value, ids, VISION_STATIONEN)
-    expect(at('tirol')).toEqual({ zeile: 'tirol', spalte: null })
-    expect(at('atlantis')).toBeNull()
-    expect(at('atlantis.vorlage')).toBeNull()
-    expect(at(undefined)).toBeNull()
-    expect(at(['tirol', 'wien'])).toEqual({ zeile: 'tirol', spalte: null })
-  })
-
-  it('opens one station of a row, and the row whole for a station nobody knows', () => {
-    const at = (value: string) => visionOpenAt(value, ['tirol'], VISION_STATIONEN)
-    expect(at('tirol.vorlage')).toEqual({ zeile: 'tirol', spalte: 'vorlage' })
-    expect(at('tirol.senat')).toEqual({ zeile: 'tirol', spalte: null })
+    expect(visionOpenAt('tirol', ids)).toBe('tirol')
+    expect(visionOpenAt(['tirol', 'wien'], ids)).toBe('tirol')
+    for (const value of ['atlantis', '', undefined]) expect(visionOpenAt(value, ids)).toBeNull()
   })
 
   it('writes the address it reads, closes what is open and leaves the rest of it alone', () => {
-    const query = { dokument: 'vorlage', quelle: 'tirol.vorlage' }
-    const vorlage = { zeile: 'tirol', spalte: 'vorlage' }
-    expect(visionToggleTo(query, 'quelle', { zeile: 'wien', spalte: 'entwurf' }, vorlage)).toEqual({ query: { dokument: 'vorlage', quelle: 'wien.entwurf' } })
-    expect(visionToggleTo(query, 'quelle', { zeile: 'tirol', spalte: null }, vorlage)).toEqual({ query: { dokument: 'vorlage', quelle: 'tirol' } })
-    expect(visionToggleTo(query, 'quelle', vorlage, vorlage)).toEqual({ query: { dokument: 'vorlage' } })
+    const query = { quelle: 'tirol', dokument: 'vorlage' }
+    expect(visionToggleTo(query, 'dokument', 'entwurf', 'vorlage')).toEqual({ query: { quelle: 'tirol', dokument: 'entwurf' } })
+    expect(visionToggleTo(query, 'dokument', 'vorlage', 'vorlage')).toEqual({ query: { quelle: 'tirol' } })
+    expect(visionToggleTo({ quelle: 'tirol' }, 'dokument', 'vorlage', null)).toEqual({ query })
   })
 
   it('takes over the old one for good', () => {
-    expect(read('nuxt.config.ts')).toMatch(/'\/datenlage': \{[^}]*301/)
+    expect(read('nuxt.config.ts')).toContain(`'/datenlage': { redirect: { to: '${VISION_CHANGES_PATH}', statusCode: 301 } }`)
+    // `/datenlage?quelle=tirol#tirol`: the chosen checklist has the publisher's anchor.
+    expect(read('app/components/vision/VisionListe.vue')).toContain('<TableFrame :id="stelle.id"')
   })
 })

@@ -28,7 +28,7 @@
  */
 import { VISION_DOC_PARAM, type VisionStelle } from '#shared/utils/visionAddress'
 import { VISION_LISTE_DE as DE, VISION_LISTENZEILEN, visionGezaehlt, visionZeichen, type VisionListengruppe } from '~/utils/visionHaekchen'
-import { VISION_LISTE_COLUMNS, visionOpenAt, visionToggleTo } from '~/utils/visionMarks'
+import { VISION_LISTE_COLUMNS, visionOpenAt, visionToggleTo } from '~/utils/visionZeilen'
 
 const props = defineProps<{
   /** The columns' names, the structure's aside. */
@@ -45,9 +45,9 @@ const mitStruktur = computed(() => props.gruppen.some((g) => g.zeilen.some((z) =
 const mitWerKann = computed(() => props.gruppen.map((g) => ({ ...g, werKann: props.stelle ? DE.werKann(g) : null })))
 
 const route = useRoute()
-const offen = computed(() => visionOpenAt(route.query[VISION_DOC_PARAM], VISION_LISTENZEILEN, []))
-const isOpen = (key: string) => offen.value?.zeile === key
-const toggleTo = (key: string) => visionToggleTo(route.query, VISION_DOC_PARAM, { zeile: key, spalte: null }, offen.value)
+const offen = computed(() => visionOpenAt(route.query[VISION_DOC_PARAM], VISION_LISTENZEILEN))
+const isOpen = (key: string) => offen.value === key
+const toggleTo = (key: string) => visionToggleTo(route.query, VISION_DOC_PARAM, key, offen.value)
 const stay = useStayPut(() => offen.value)
 </script>
 

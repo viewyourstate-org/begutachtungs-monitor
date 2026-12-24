@@ -22,8 +22,9 @@ table. What an entry holds, and the other areas: `docs/decisions.md`.
 
 - **Three parts, a question each** (24.12.2026): „Worum es geht" (`/vision`:
   what it is about and why it pays), „Was noch fehlt" (`/vision/luecken`:
-  the seven questions, the RIS as the place where it works already, the
-  overview), „Wer was ändern kann" (`/vision/aenderungen`: the checklist, our
+  which stations are in one data structure already, the seven questions,
+  which answers are missing; below, „The second part"), „Wer was ändern
+  kann" (`/vision/aenderungen`: the checklist, our
   proposal with its standards, worries, what has been decided, what one can do
   now). On one page it was 17,800 px at a desktop and 29,800 on a phone, for
   three readers who each need a part: a
@@ -53,9 +54,9 @@ table. What an entry holds, and the other areas: `docs/decisions.md`.
   one frame with what the goal is. The sheets of the EU and of the Anliegen
   went without a successor: the page is about how the Bund and the Länder
   make laws, and both may come later. `/datenlage` answers with a 301 for
-  good, to `/vision/luecken`, where the overview is; `?quelle=tirol#tirol`
-  opens the same Land there, so an address already sent keeps its meaning
-  (`visionAddress.ts`).
+  good, to `/vision/aenderungen`, where one publisher's own list is;
+  `?quelle=tirol#tirol` opens the same Land there, so an address already
+  sent keeps its meaning (`visionAddress.ts`).
 - **It is found from the homepage** (`lists.md`, „The homepage is search
   first") and stands in the list of `/daten` where „Datenlage der Quellen"
   stood. It is called „Vision", not „Fahrplan" or „Zielbild": it names no
@@ -81,14 +82,14 @@ table. What an entry holds, and the other areas: `docs/decisions.md`.
   the RIS because each Land decided so itself. How many changes one institution
   decides alone stands on the third part, where they can be read.
 - **A mark means one thing on all three parts** (24.12.2026; `VisionMark`):
-  ink is there, grey is there in part, dotted is missing, struck through is
-  closed to programs. A row of ten (`VisionZehn`) says how many of the ten,
-  in the same marks. The checklist has boxes of its own (`VisionKaestchen`):
-  a box is ticked or it is not, so it has no grey, and as a square it is not
-  read as one of the overview's bars.
+  ink is there, dotted is missing in whole or in part, struck through is
+  closed to programs. The grey „in part" went with the table that needed it
+  (below, „The second part"). A row of ten (`VisionZehn`) says how many of the
+  ten, in the same marks. The checklist has boxes of its own
+  (`VisionKaestchen`): as a square, a box is not read as one of the ten bars.
 - **No order by figures, and comparing is fine** (maintainer, 24.12.2026;
   `framing.md`). The ten stand in the order of `LAND_CODES`, the Bund first,
-  in the overview and in the checklist. The checklist counts ticked boxes, at
+  at every question and in the checklist. The checklist counts ticked boxes, at
   a line and at a publisher's name („The checklist", below); no box weighs
   more than another, and nothing sorts by the count. Who wants to compare can:
   it is the same page for everyone, and an open line stays open when another
@@ -138,9 +139,8 @@ table. What an entry holds, and the other areas: `docs/decisions.md`.
   stay out of what is to be gained.
 - **An answer is published, a proven gap, or closed to programs, and each has
   its evidence** (`docs/research/vision-bestandsaufnahme.md`, one row per
-  answer; `tests/vision.test.ts` holds the page against it). One proven gap
-  makes a station „teilweise", a word that needs no explanation on the page
-  (maintainer, 24.12.2026). A register that excludes programs is
+  answer; `tests/vision.test.ts` holds the page against it). A register that
+  excludes programs is
   „gesperrt", never „fehlt": nobody could look. Laws only: the
   Verordnungsentwürfe have no such inventory. The page speaks of laws
   throughout and says no more about it: a line under the table that did
@@ -169,23 +169,13 @@ table. What an entry holds, and the other areas: `docs/decisions.md`.
   the words say so, and nothing announces it: it stands in the opened answer.
   A year a register claims to begin with is opened or put down as its claim:
   Niederösterreich's „1921" had nothing behind it.
-- **The Gesetzblatt is there for all ten, with one gap** (24.12.2026):
-  Kärnten's names its Vorlage neither in a field nor in the text, so its mark
-  is „teilweise". The checklist says it for every one of the ten by field, and
-  the overview would have contradicted it. Whether a link or a directive's
-  number stands in the right field is the checklist's question, not the
-  overview's.
-- **The licence is a column of its own and never decides a station.** It is
-  missing or unclear nearly everywhere before the Gesetzblatt; counted in, it
-  would grey every station and hide the rest. The words say what stands
-  where, never what is allowed: a legal reading belongs to `/quellen`.
-- **A question without a standard says the goal in its place** (maintainer,
-  23.12.2026). „Wie kann ich mitreden?" is the only one of the seven. Its
-  mark stays „Standard fehlt", which is the fact; under it one sentence says
-  what would take the standard's place, with a link to our proposal. It is
-  not called a standard or the ideal one: ELI‑DL is the frame, has no field
-  for where one writes to, and who keeps it today is open
-  (`docs/research/mitreden-formate-europa.md`, section 6).
+- **At the Gesetzblatt a field counts, not the text** (24.12.2026). It is in
+  the RIS for all ten, so what is left to ask is whether a query finds the
+  Vorlage and the directive. The page says so under the station's name.
+- **The licence is one question for everything before the Gesetzblatt.** It is
+  missing or unclear nearly everywhere there, and asked at each station it
+  would say the same five times. The words say what stands where, never what
+  is allowed: a legal reading belongs to `/quellen`.
 - **Its words:** „Station", never „Schritt"; „gemeinsame Datenstruktur",
   never „Form" or „Schema" (next point); no comparison from another trade; nothing „nicht geprüft",
   since what was not checked is not on the page; no Land named as the bad
@@ -224,14 +214,55 @@ table. What an entry holds, and the other areas: `docs/decisions.md`.
   Six sheets of running text one after the other hid the figures between
   them. A figure of its own has the site's form for one (`StatTiles`): serif,
   on a line above its words.
-- **Questions a station answers in the same words stand together, the words
-  once** (`VisionStelleDetail`): Tirol's closed register said one sentence up
-  to six times per station.
 - **Of a closed register the page says what was read there before it closed**
   (24.12.2026): „Steht in der Landtagsevidenz" for the documents, the
   Stellungnahmen and the text the Landtag passed, which the monitor read until
   14.12.2026, and that programs may not look for the rest. „Steht allenfalls"
   sounded as if the Landtag might publish nothing.
+
+## The second part (`/vision/luecken`)
+
+- **It asks for the reader, question by question; the third part answers for
+  the publisher** (maintainer, 24.12.2026: the page mixed what a station
+  should say with what each responsible body still lacks). Until then its
+  last section was a table, the ten by the stations, with four to six answers
+  summed up in one mark. Opened at Salzburg's Begutachtung it said „Bleibt
+  alles auffindbar: fehlt", and nobody could do anything with that: neither
+  who is responsible nor where it should stand was said, and no way led on.
+  29 of the 40 cells before the Gesetzblatt were grey, so the table said
+  little before a click either. Now each line is one concrete question
+  (`VISION_STATIONSFRAGEN`, `VisionStationen`), with ten marks and the count,
+  and who is responsible stands under each station's name.
+- **Every answer is a box of the checklist,** state and words
+  (`visionZuFrage`), and a name leads to that very line there, opened. So the
+  two parts cannot contradict each other, and nobody ends at a gap without
+  the body that can close it. Those that answer in the same words stand
+  together, the words once: Tirol's closed register said one sentence up to
+  six times per station.
+- **Only what at least one of the ten leaves open is a line.** What all ten
+  publish stands under the station in one sentence (`ueberall`), so that the
+  list is short and still fair about what is there.
+- **It opens with the stations in one data structure, ten marks each**
+  (`VisionRis`): draft 1, Stellungnahmen 0, Vorlage 1, parliament 0,
+  Gesetzblatt 10. The page is about the ten being able to coordinate
+  (maintainer, the same day: the monitor is not the main reason), and this is
+  the figure that says it. The monitor is named as proof only. Before, two
+  lines showed the Gesetzblatt beside the Entwurf, after the questions.
+- **The questions stand without a standard at each** (maintainer,
+  24.12.2026). A column „Offener Standard" named five of them, which speaks to
+  who publishes, on the part that asks for the reader. One
+  sentence says that standards exist and where the proposal names them; what
+  each is good for stands there. For the seventh question, „Wie kann ich
+  mitreden?", no finished one was found: ELI‑DL is the frame, has no field
+  for where one writes to, and who keeps it today is open
+  (`docs/research/mitreden-formate-europa.md`, section 6).
+- **What the table alone said moved, it was not dropped** (maintainer,
+  24.12.2026). Where a document lies today and since when, with the
+  publisher's own pages, is the first row of an opened line of the checklist,
+  „Wo es heute steht" (`wo`). The test holds that every answer of the
+  inventory stands somewhere on the third part.
+- Rejected: keeping the table and adding who is responsible and a link to
+  each cell. It ends the dead end, but not the grey.
 
 ## The checklist (`/vision/aenderungen`)
 
@@ -262,8 +293,8 @@ table. What an entry holds, and the other areas: `docs/decisions.md`.
   second has a price, that a Land that moves to the RIS and leaves fields
   empty loses ticks. A slip takes no tick away (above, „A gap is what is
   missing always"); the opened line names it and out of how many.
-- **Most boxes are answers of the overview,** state and words (`aus`), so
-  the two pages cannot contradict each other. Where the list asks something
+- **Most boxes are answers of the inventory** (`visionBestand.ts`), state and
+  words (`aus`). Where the list asks something
   else or more strictly, the box stands in `VISION_EIGENES` with a row of
   evidence in the memo (section 5), and the test holds both ways and names
   the ones that differ. The Bund's „Stellungnahme an" and „EU‑Richtlinie"
@@ -276,7 +307,7 @@ table. What an entry holds, and the other areas: `docs/decisions.md`.
 - **An Antrag von Abgeordneten has a line of its own** (maintainer,
   24.12.2026), under the Landtag or Parliament, which publish it. It is how a
   good part of the laws begin (71 of 219 at the Bund, 31 of 63 in Wien), and
-  the overview, which follows a Vorlage, does not ask about it. Only motions
+  the inventory, which follows a Vorlage, does not ask about it. Only motions
   that carry a law's text count, so its boxes ask whether one can tell them
   from a mere request to the government, which Klubs moved it and what became
   of it, also when it became no law. The members who moved it are no box: we
@@ -381,8 +412,7 @@ table. What an entry holds, and the other areas: `docs/decisions.md`.
   are „Antworten auf die Stellungnahmen" now.
 - **The heading is „Der Stand bei Bund und Ländern"** (maintainer,
   24.12.2026): „Häkchenliste" did not sound professional to him, and the word
-  is gone from the pages. The row of parts has the same words; the overview
-  leads to „die Liste im dritten Teil". „Was vorhanden ist und was noch
+  is gone from the pages. The row of parts has the same words. „Was vorhanden ist und was noch
   fehlt" was nearly the second part's name.
 - **On one page a standard is explained in the same words** (maintainer,
   24.12.2026; `VISION_STANDARD_DE`). Parts 2 and 3 may each explain it their
@@ -412,7 +442,7 @@ table. What an entry holds, and the other areas: `docs/decisions.md`.
   (24.12.2026), since the list is there to be passed on. A line below both
   lists said until then that the browser's address could be.
 - **The legend heads the sheet, over the choice** (maintainer, 24.12.2026),
-  as on the overview and `/wege`, with every box there is for every publisher:
+  as on the second part and `/wege`, with every box there is for every publisher:
   shown only where a list holds it, „für Programme gesperrt" moved the choice
   under the reader's finger.
 - **The choice is a select at every width, with the count at each name**
@@ -565,7 +595,7 @@ table. What an entry holds, and the other areas: `docs/decisions.md`.
 - **A tick that comes after 2026 carries its month** (`seit`); for most of
   what is ticked today nobody knows since when, and the credit line says the
   day the list was read.
-- **Few forms, each used again** (maintainer, 23.12.2026: after the overview
+- **Few forms, each used again** (maintainer, 23.12.2026: after the table
   every section was „something new, a new structure I have to learn").
   Eleven kinds of figure, list and card became five: the pair of pictures,
   a table of who and what, the checklist, lines that open, a time line. A new

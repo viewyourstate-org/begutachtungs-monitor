@@ -1,14 +1,16 @@
 /**
  * The sources' own pages (05.12.2026, `shared/utils/quellenAdressen.ts`):
- * one home for each address, read by `/quellen` and by the opened rows of
- * `/vision`; every address `https:`, no row with one twice, and each
+ * one home for each address, read by `/quellen` and by the opened lines of
+ * the vision's checklist; every address `https:`, no row with one twice, and each
  * Land's first address the list its reader reads.
  */
 import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 import type { LandCode } from '../shared/types'
 import { LAND_CODES } from '../shared/utils/laender'
-import { BUND_ADDRESSES, BUND_ADDRESS_LIST, EP_PETITIONEN, EU_ADDRESSES, LAND_ADDRESSES, PARLAMENT_PETITIONEN, landAddressList } from '../shared/utils/quellenAdressen'
+import { BUND_ADDRESSES, BUND_ADDRESS_LIST, EP_PETITIONEN, EU_ADDRESSES, LAND_ADDRESSES, PARLAMENT_PETITIONEN, type SourceAddress } from '../shared/utils/quellenAdressen'
+import type { VisionStelle } from '../shared/utils/visionAddress'
+import { visionListe } from '../app/utils/visionHaekchen'
 import { WEG_INSTRUMENTS, WEG_MATRICES } from '../app/utils/wege'
 import { BGLD_CURRENT } from '../server/utils/laender/burgenland'
 import { KTN_CURRENT } from '../server/utils/laender/kaernten'
@@ -22,7 +24,7 @@ import { WIEN_LIST } from '../server/utils/laender/wien'
 
 const quellen = readFileSync(new URL('../app/pages/quellen.vue', import.meta.url), 'utf8')
 const zahlen = readFileSync(new URL('../app/pages/zahlen.vue', import.meta.url), 'utf8')
-const panel = readFileSync(new URL('../app/components/vision/VisionStelleDetail.vue', import.meta.url), 'utf8')
+const checklist = ['../app/utils/visionHaekchen.ts', '../app/components/vision/VisionListenDetail.vue'].map((path) => readFileSync(new URL(path, import.meta.url), 'utf8')).join('\n')
 
 /** The list each reader reads first: its `listUrl` in `server/utils/laender/sources.ts` (Salzburg's Gesetze). */
 const READER_LIST: Record<LandCode, string> = {
@@ -37,6 +39,9 @@ const READER_LIST: Record<LandCode, string> = {
   w: WIEN_LIST,
 }
 
+/** A Land's addresses: its list of drafts, its Landtag's system, its Verordnungen. */
+const landAddressList = (land: LandCode): SourceAddress[] => Object.values(LAND_ADDRESSES[land])
+
 /** Every object with this `id` in a tree of /wege's data. */
 function findById(tree: unknown, id: string): Record<string, unknown>[] {
   if (Array.isArray(tree)) return tree.flatMap((x) => findById(x, id))
@@ -47,7 +52,7 @@ function findById(tree: unknown, id: string): Record<string, unknown>[] {
   return []
 }
 
-/** The addresses of each of the ten, as an opened row of `/vision` links them. */
+/** The addresses of each of the ten. */
 const ROWS: Record<string, readonly { label: string; href: string }[]> = { bund: BUND_ADDRESS_LIST, ...Object.fromEntries(LAND_CODES.map((land) => [land, landAddressList(land)])) }
 
 describe('the sources\' own pages', () => {
@@ -62,11 +67,7 @@ describe('the sources\' own pages', () => {
     }
   })
 
-  it('names a Land\'s drafts, then its Landtag\'s register, then its Verordnungen', () => {
-    for (const land of LAND_CODES) {
-      const a = LAND_ADDRESSES[land] as { drafts: object; landtag?: object; verordnungen?: object }
-      expect(landAddressList(land), land).toEqual([a.drafts, a.landtag, a.verordnungen].filter((x) => x !== undefined))
-    }
+  it('names a Land\'s drafts, and its Landtag\'s register where the drafts stand elsewhere', () => {
     // Every Land but Kärnten and Steiermark has its Landtag's system too (since 19.12.2026 the
     // registers of motions; Steiermark's is PALLAST, its list), Tirol its Verordnungen.
     expect(LAND_CODES.filter((l) => landAddressList(l).length > 1)).toEqual(['bgld', 'noe', 'ooe', 'sbg', 't', 'vbg', 'w'])
@@ -102,11 +103,18 @@ describe('the same addresses on /quellen', () => {
   })
 })
 
-describe('the opened row of /vision', () => {
-  it('links the publisher\'s own pages from the module and writes none itself', () => {
-    expect(panel).toMatch(/BUND_ADDRESS_LIST : landAddressList\(props\.stelle\)/)
-    expect(panel).toMatch(/<LinkRow [^>]*:links="adressen"/)
-    expect(panel).not.toMatch(/https?:/)
+describe('the opened lines of the vision\'s checklist', () => {
+  it('link the publisher\'s own pages from the module and write none themselves', () => {
+    expect(checklist).toMatch(/from '#shared\/utils\/quellenAdressen'/)
+    for (const { href } of LAND_CODES.flatMap((l) => landAddressList(l))) expect(checklist, href).not.toContain(href)
+    // The draft's line has the list of drafts, the Vorlage's and the Verfahren's the Landtag's register.
+    const zeile = (stelle: VisionStelle, key: string) => visionListe(stelle).flatMap((g) => g.zeilen).find((z) => z.key === key)!
+    expect(zeile('bund', 'entwurf').wo!.links).toEqual(BUND_ADDRESS_LIST)
+    for (const land of LAND_CODES) {
+      const a: { drafts: object; landtag?: object } = LAND_ADDRESSES[land]
+      expect(zeile(land, 'entwurf').wo!.links, land).toEqual([a.drafts])
+      for (const key of ['vorlage', 'verfahren']) expect(zeile(land, key).wo!.links, land).toEqual(a.landtag ? [a.landtag] : [])
+    }
   })
 })
 

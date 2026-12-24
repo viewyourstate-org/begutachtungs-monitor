@@ -1,10 +1,11 @@
 /**
  * The words of the vision (`/vision`, `/vision/luecken`, `/vision/aenderungen`)
- * that hold for all ten who make laws, the Bund and the nine Länder, up to
- * the overview of all ten; the names of its three parts, and what stands at
- * their ends (23.12.2026). Whom it helps stands in `visionZiel.ts`, what each
- * of the ten has done in `visionHaekchen.ts`, our proposal in
- * `visionDatenstruktur.ts`, the inventory in `visionBestand.ts`.
+ * that hold for all ten who make laws, the Bund and the nine Länder; the
+ * names of its three parts, and what stands at their ends (23.12.2026). Whom
+ * it helps stands in `visionZiel.ts`, the questions per station in
+ * `visionStationen.ts`, what each of the ten has done in
+ * `visionHaekchen.ts`, our proposal in `visionDatenstruktur.ts`, the
+ * inventory in `visionBestand.ts`.
  *
  * A GOAL IN THE MONITOR'S OWN VOICE, here and nowhere else
  * (`docs/decisions/framing.md`, „One place states a goal"): a vision by its
@@ -26,7 +27,7 @@
 import type { LawDiffSegment } from '#shared/types'
 import { BEDINGUNGEN, periodDe } from '#shared/utils/bedingungen'
 import { VISION_PART_NAME_DE } from '#shared/utils/daten'
-import { VISION_GAPS_PATH, VISION_PATH, VISION_CHANGES_PATH } from '#shared/utils/visionAddress'
+import { VISION_GAPS_PATH, VISION_PATH, VISION_CHANGES_PATH, VISION_PROPOSAL_HREF } from '#shared/utils/visionAddress'
 import { VISION_STELLEN, visionLuecken, type VisionFrage } from './visionBestand'
 import { VISION_ANTWORT_STUFEN } from './visionDatenstruktur'
 
@@ -66,7 +67,7 @@ export type VisionTeil = keyof typeof VISION_PART_NAME_DE
  */
 export const VISION_TEILE: readonly { key: VisionTeil; path: string; name: string; text: string; tuer: string }[] = [
   { key: 'worum', path: VISION_PATH, name: VISION_PART_NAME_DE.worum, text: 'Wie ein Gesetz entsteht, warum man seinen Weg so schwer verfolgen kann und wem es hilft, wenn das einfacher wird.', tuer: 'Wie ein Gesetz entsteht und warum man seinen Weg so schwer verfolgen kann.' },
-  { key: 'luecken', path: VISION_GAPS_PATH, name: VISION_PART_NAME_DE.luecken, text: 'Was jede Station sagen sollte, wo es schon eine gemeinsame Datenstruktur gibt und was Bund und Länder heute veröffentlichen.', tuer: 'Sieben Fragen, und was zehn Stellen heute darauf antworten.' },
+  { key: 'luecken', path: VISION_GAPS_PATH, name: VISION_PART_NAME_DE.luecken, text: 'Wo es schon eine gemeinsame Datenstruktur gibt, was jede Station sagen sollte und welche Antworten heute fehlen.', tuer: 'Sieben Fragen, und was zehn Stellen heute darauf antworten.' },
   { key: 'aendern', path: VISION_CHANGES_PATH, name: VISION_PART_NAME_DE.aendern, text: 'Der Stand bei Bund und Ländern, ein Vorschlag für die gemeinsame Datenstruktur und Antworten auf Einwände.', tuer: 'Was beim Bund und in jedem Land schon vorhanden ist und wer den Rest ergänzen kann.' },
 ]
 export const VISION_TEILE_DE = {
@@ -77,8 +78,9 @@ export const VISION_TEILE_DE = {
   weiter: 'Weiter',
   quellen: 'Quellen',
   luecken: {
-    description: 'Sieben Fragen, die jede Station eines Gesetzes beantworten sollte, was Bund und Länder heute dazu veröffentlichen und was fehlt.',
-    lead: 'Vom Entwurf bis zum Gesetzblatt geht ein Gesetz durch mehrere Stationen. Wer es verfolgen will, stellt an jeder dieselben Fragen. Was der Bund und die neun Länder heute darauf antworten, haben wir nachgesehen.',
+    description: 'Wo Bund und Länder schon eine gemeinsame Datenstruktur haben, sieben Fragen, die jede Station eines Gesetzes beantworten sollte, und welche Antworten heute fehlen.',
+    /** Why it matters who makes laws too, not only who follows one: until 24.12.2026 the part spoke to the second alone. */
+    lead: 'Abstimmen können sich Bund und Länder nur, wenn sie sehen, woran die anderen arbeiten. Mitreden kann nur, wer davon weiß. Was schon beschlossen ist, findet man bei allen zehn am selben Ort und in derselben Ordnung. Was gerade entsteht, kaum. Dieser Teil zeigt, was dafür noch fehlt.',
   },
   aendern: {
     description: 'Was Ministerien und Parlament, Landesregierungen und Landtage und das Bundeskanzleramt tun können, damit man den Weg jedes Gesetzes verfolgen kann: der Stand bei Bund und Ländern, ein Vorschlag für die gemeinsame Datenstruktur und Antworten auf Einwände.',
@@ -258,17 +260,20 @@ export const VISION_WARUM_DE = {
 
 export const VISION_FRAGEN_DE = {
   heading: 'Sieben Fragen pro Station',
-  lead: 'An jeder Station sollte man Antworten auf dieselben sieben Fragen finden, beim Bund und in jedem Land in einer gemeinsamen Datenstruktur, also dieselben Angaben in derselben Ordnung. Dann kann ein Programm sie überall auf dieselbe Weise abrufen. Gibt es an einer Station etwas nicht, sagt sie das ausdrücklich. Für fünf der sieben Fragen gibt es schon offene Standards. Bis auf das RIS‑Format verwendet sie auch die EU, manche erst zum Teil.',
+  lead: 'An jeder Station sollte man Antworten auf dieselben sieben Fragen finden, beim Bund und in jedem Land. Stehen sie in einer gemeinsamen Datenstruktur, kann ein Programm sie überall auf dieselbe Weise abrufen. Gibt es an einer Station etwas nicht, sagt sie das ausdrücklich.',
   frage: 'Was die Station sagt',
   beispiel: 'Beispiel',
-  standard: 'Offener Standard',
-  ziel: 'Ziel',
-  /** Leads to our proposal on the third part (`VISION_PROPOSAL_HREF`). */
-  vorschlag: 'Unser Vorschlag dafür',
+  /**
+   * What the column „Offener Standard" said until 24.12.2026. Which
+   * standard is for what is the proposal's, on the third part.
+   */
+  standards: {
+    before: 'Für fünf der sieben Fragen gibt es schon offene Standards. Für das Mitreden haben wir auch anderswo in Europa keinen fertigen gefunden. Und damit alles auffindbar bleibt, braucht es keinen Standard, sondern eine Zusage jeder Stelle. Welcher Standard wofür da ist, steht bei ',
+    link: { label: 'unserem Vorschlag im dritten Teil', href: VISION_PROPOSAL_HREF },
+    after: '.',
+  } satisfies VisionLinkText,
   fuss: 'Die Beispiele gehören zu einem Salzburger Gesetz von 2025. Der Paragraph ist erfunden, der Verweis auf den Entwurf und die vier Stufen der Antwort sind ein Ziel.',
 } as const
-
-export type VisionStandard = 'vorhanden' | 'zusage' | 'fehlt'
 
 /** The example of „Was steht im Text?": one word goes, one comes. Invented, and said to be (`VISION_FRAGEN_DE.fuss`). */
 export const VISION_PARAGRAPH: LawDiffSegment[] = [
@@ -278,95 +283,36 @@ export const VISION_PARAGRAPH: LawDiffSegment[] = [
   { type: 'equal', text: 'Monate.' },
 ]
 
-/**
- * `standardName` heads the last column: the standard by its name, or in words
- * that there is none. `dazu` says what it is for. Where there is none, `ziel`
- * says what would take its place, and the page adds the link to our proposal.
- */
-export const VISION_FRAGE_DE: Readonly<Record<VisionFrage, { text: string; beispiel: readonly string[]; standard: VisionStandard; standardName: string; dazu: string; ziel?: string }>> = {
+export const VISION_FRAGE_DE: Readonly<Record<VisionFrage, { text: string; beispiel: readonly string[] }>> = {
   dokumente: {
     text: 'Jedes hat eine feste Adresse, die sich nie ändert, auch jede spätere Fassung. Ein Link führt dann in zehn Jahren noch zum selben Text.',
     beispiel: ['ris.bka.gv.at/eli/lgbl/SA/2025/53/20250616'],
-    standard: 'vorhanden',
-    standardName: 'ELI',
-    dazu: 'europäischer Standard für feste Adressen von Gesetzen',
   },
   auffindbar: {
     text: 'Auch nach dem Ende der Station, mit Entwurf und Stellungnahmen. Sonst lässt sich später nicht mehr zeigen, was aus ihnen wurde.',
     beispiel: ['dauerhaft, unter derselben Adresse'],
-    standard: 'zusage',
-    standardName: 'Braucht eine Zusage',
-    dazu: 'keinen Standard, sondern das Versprechen jeder Stelle',
   },
   ereignis: {
     text: 'Wer was getan hat, an welchem Tag, mit welchem Ergebnis. Dann sieht man jederzeit, wo ein Gesetz gerade steht.',
     beispiel: ['Landtag Salzburg, 04.06.2025: Beschluss, einstimmig'],
-    standard: 'vorhanden',
-    standardName: 'ELI‑DL',
-    dazu: 'Erweiterung von ELI für Entwürfe und Verfahren',
   },
   text: {
     text: 'In Paragraphen gegliedert, nicht nur als PDF. Dann lässt sich jede Fassung mit der vorigen vergleichen.',
     beispiel: [],
-    standard: 'vorhanden',
-    standardName: 'RIS‑Format und Akoma Ntoso',
-    dazu: 'Im RIS‑Format stehen schon alle Gesetzblätter, auch die der Länder. Am Ende gibt das RIS die Texte auch als Akoma Ntoso aus, dem internationalen Standard.',
   },
   zusammenhang: {
     text: 'Jede Station verweist auf die davor, das Gesetz auch auf die Gesetze anderer Ebenen, die es umsetzt oder ausführt. Alle Stationen tragen dieselbe Nummer. So findet ein Programm auch den Weg nach vorne.',
     beispiel: ['verweist auf: Entwurf, Richtlinie (EU) 2023/2413'],
-    standard: 'vorhanden',
-    standardName: 'ELI und ELI‑DL',
-    dazu: 'ELI für die Verweise auf feste Adressen, ELI‑DL für die gemeinsame Nummer',
   },
   mitreden: {
-    text: 'Ob man hier eine Stellungnahme abgeben kann, bis wann und an wen. Danach: was aus jeder Anregung wurde. Eine Anregung ist ein einzelner Änderungswunsch aus einer Stellungnahme. Dieselbe Anregung kann in vielen Stellungnahmen stehen.',
-    beispiel: ['Begutachtung: Frist, Adresse, 6 Stellungnahmen', `Vorlage, je Anregung: ${VISION_ANTWORT_STUFEN.slice(0, -1).join(', ')} oder ${VISION_ANTWORT_STUFEN.at(-1)}`],
-    standard: 'fehlt',
-    standardName: 'Standard fehlt',
-    dazu: 'Auch anderswo in Europa fanden wir keinen gemeinsamen.',
-    ziel: 'Bund und Länder legen gemeinsam fest, welche Angaben zu Frist, Stellungnahme und Antwort Pflicht sind, auf der Grundlage von ELI‑DL.',
+    text: 'Ob man hier eine Stellungnahme abgeben kann, bis wann und wo. Danach: was aus jeder Stellungnahme wurde, in vier Stufen, und warum.',
+    beispiel: ['Begutachtung: Frist, E‑Mail‑Adresse, 6 Stellungnahmen', `Vorlage: ${VISION_ANTWORT_STUFEN.slice(0, -1).join(', ')} oder ${VISION_ANTWORT_STUFEN.at(-1)}`],
   },
   lizenz: {
     text: 'Eine Lizenz bei den Daten sagt, ob man sie kopieren, auswerten und weitergeben darf, etwa für eine Zeitung, eine Forschungsarbeit oder ein Werkzeug wie diesen Monitor.',
-    beispiel: ['CC BY 4.0'],
-    standard: 'vorhanden',
-    standardName: 'DCAT‑AP',
-    dazu: 'europäischer Standard für Datenkataloge wie data.gv.at, mit einer eigenen Angabe für die Lizenz',
+    beispiel: ['CC BY 4.0: frei verwendbar, wenn man die Quelle nennt'],
   },
 }
-
-/* ------------------------------------------------------------------ */
-/* Bund und Länder                                                     */
-/* ------------------------------------------------------------------ */
-
-export const VISION_UEBERBLICK_DE = {
-  heading: 'Bund und Länder: Fast überall fehlt noch eine Antwort',
-  lead: 'Für alle zehn haben wir geprüft, ob jede Station die Fragen überhaupt beantwortet, egal ob auf einer Website, in einem PDF oder anders.',
-  tabelle: 'Gibt es die Informationen überhaupt?',
-  erklaerung: 'Ein Klick auf ein Zeichen zeigt die Antworten dazu, ein Klick auf den Namen alle auf einmal.',
-  caption: 'Was Bund und Länder zu einem Gesetzesentwurf veröffentlichen, Station für Station',
-  spalte: 'Bund oder Land',
-  stationen: { entwurf: 'Entwurf', begutachtung: 'Begut\u00ADachtung', vorlage: 'Regierungs\u00ADvorlage', parlament: 'Parla\u00ADment', gesetzblatt: 'Gesetz\u00ADblatt', lizenz: 'Lizenz' },
-  kurz: { vorlage: 'Vorlage' },
-  dazu: { gesetzblatt: 'im RIS', lizenz: 'vor dem Gesetzblatt' },
-  /** In a Land's opened row the parliament is its Landtag. */
-  landtag: 'Landtag',
-  stand: {
-    ja: 'alles veröffentlicht',
-    teils: 'teilweise veröffentlicht',
-    fehlt: 'nicht veröffentlicht',
-    gesperrt: 'für Programme ganz oder teils gesperrt',
-  },
-  legende: { ja: 'alles veröffentlicht', teils: 'teilweise', fehlt: 'fehlt', gesperrt: 'für Programme ganz oder teils gesperrt' },
-  antwort: { ja: 'beantwortet', fehlt: 'fehlt', gesperrt: 'für Programme gesperrt' },
-  lizenz: { ja: 'mit freier Lizenz', teils: 'nur für einen Teil oder unklar', fehlt: 'nicht angegeben' },
-  gesetzblatt: 'Wie bei allen zehn steht es im RIS: an einem Ort, in einer gemeinsamen Datenstruktur, über eine Schnittstelle abrufbar, mit fester Adresse und offener Lizenz. Ob Vorlage und EU‑Richtlinie dort in eigenen Feldern stehen, zeigt die Liste im dritten Teil.',
-  /** The day the inventory was read, as the credit line prints it. */
-  asOf: '24.12.2026',
-  /** In a whole opened row, to the same publisher's list on the third part. */
-  liste: 'Zur Liste im dritten Teil',
-} as const
 
 /* ------------------------------------------------------------------ */
 /* Die Quellen                                                         */
@@ -420,17 +366,6 @@ export const VISION_QUELLEN: Readonly<Record<VisionTeil, readonly VisionQuelle[]
       { label: 'Ausschussbericht Nr. 515', href: 'https://www.salzburg.gv.at/00201lpi/17Gesetzgebungsperiode/3Session/515.pdf' },
       ' und ',
       { label: 'LGBl. Nr. 53/2025', href: 'https://www.ris.bka.gv.at/eli/lgbl/SA/2025/53/20250616' },
-      '.',
-    ],
-    [
-      'Die offenen Standards beschreiben ihre Herausgeber: ',
-      { label: 'ELI', href: 'https://eur-lex.europa.eu/eli-register/about.html' },
-      ', ',
-      { label: 'ELI‑DL', href: 'https://interoperable-europe.ec.europa.eu/collection/eli-european-legislation-identifier/solution/eli-ontology-draft-legislation-eli-dl/release/3' },
-      ', ',
-      { label: 'Akoma Ntoso', href: 'https://www.oasis-open.org/news/announcements/akoma-ntoso-version-1-0-becomes-an-oasis-standard/' },
-      ' und ',
-      { label: 'DCAT‑AP für Österreich', href: 'https://www.dcat-ap.at/' },
       '.',
     ],
     ['Nach einem Standard für das Mitreden haben wir am 23.12.2026 in 50 Staaten Europas gesucht, nicht überall gleich gründlich: Manche Websites sperren Programme, einige Parlamente fehlen.'],

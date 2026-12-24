@@ -1,29 +1,27 @@
 <script setup lang="ts">
 /**
- * „Sieben Fragen pro Station": each question with what it asks for, an
- * example, and whether an open standard exists for the answer, three
- * columns under one head from `lg`. The example stands as a specimen, on
- * the frame's grey; the one of a law's text shows a word going and a word
- * coming, as the comparisons of the site draw it (`DiffText`). The
- * standard stands by its name, as large as the question, with what it is
- * for below; its state is a mark of the tables that follow. Where no
- * standard exists the goal stands under it, with a link to our proposal.
+ * „Sieben Fragen pro Station": each question with what it asks for and an
+ * example beside it, two columns from `lg`. The example stands as a
+ * specimen, on the frame's grey; the one of a law's text shows a word going
+ * and a word coming, as the comparisons of the site draw it (`DiffText`).
+ *
+ * WHICH STANDARD IS FOR WHAT STANDS ON THE THIRD PART, at our proposal
+ * (24.12.2026). Until then a third column named one per question. That
+ * speaks to who would publish, and this part to who wants to know; one
+ * sentence under the questions says how many have a standard and leads there.
  */
-import { VISION_PROPOSAL_HREF } from '#shared/utils/visionAddress'
 import { VISION_FRAGEN, type VisionFrage } from '~/utils/visionBestand'
-import type { VisionMarkKind } from '~/utils/visionMarks'
-import { VISION_FRAGE_DE, VISION_FRAGEN_DE as DE, VISION_PARAGRAPH, type VisionStandard } from '~/utils/visionTexte'
+import { VISION_FRAGE_DE, VISION_FRAGEN_DE as DE, VISION_PARAGRAPH } from '~/utils/visionTexte'
 
 const fragen = (Object.keys(VISION_FRAGEN) as VisionFrage[]).map((key) => ({ key, name: VISION_FRAGEN[key], ...VISION_FRAGE_DE[key] }))
-const MARK: Record<VisionStandard, VisionMarkKind> = { vorhanden: 'ja', zusage: 'teils', fehlt: 'fehlt' }
-const COLUMNS = 'grid gap-x-8 lg:grid-cols-[minmax(0,5fr)_minmax(0,4fr)_minmax(0,4fr)]'
+const COLUMNS = 'grid gap-x-8 lg:grid-cols-[minmax(0,4fr)_minmax(0,3fr)]'
 </script>
 
 <template>
   <div>
     <div class="mt-6 rounded-xl border border-hairline bg-surface">
       <div class="hidden border-b border-hairline px-5 py-2.5 text-xs font-semibold text-ink-secondary lg:grid" :class="COLUMNS" aria-hidden="true">
-        <span>{{ DE.frage }}</span><span>{{ DE.beispiel }}</span><span>{{ DE.standard }}</span>
+        <span>{{ DE.frage }}</span><span>{{ DE.beispiel }}</span>
       </div>
       <ol role="list" class="divide-y divide-hairline">
         <li v-for="f in fragen" :key="f.key" class="gap-y-3 px-5 py-5" :class="COLUMNS">
@@ -39,20 +37,10 @@ const COLUMNS = 'grid gap-x-8 lg:grid-cols-[minmax(0,5fr)_minmax(0,4fr)_minmax(0
               <p v-for="b in f.beispiel" :key="b" class="wrap-anywhere"><template v-for="(teil, i) in b.split('/')" :key="i"><template v-if="i">/<wbr></template>{{ teil }}</template></p>
             </div>
           </div>
-          <div class="text-sm leading-relaxed text-ink-secondary">
-            <p class="mb-1 lg:sr-only">{{ DE.standard }}</p>
-            <div class="flex items-start gap-2">
-              <VisionMark :mark="MARK[f.standard]" class="mt-1.5 shrink-0" />
-              <div>
-                <p class="card-heading">{{ f.standardName }}</p>
-                <p class="mt-1">{{ f.dazu }}</p>
-                <p v-if="f.ziel" class="mt-2"><span class="font-semibold text-ink">{{ DE.ziel }}:</span> {{ f.ziel }} <NuxtLink :to="VISION_PROPOSAL_HREF" class="link-inline">{{ DE.vorschlag }}</NuxtLink></p>
-              </div>
-            </div>
-          </div>
         </li>
       </ol>
     </div>
     <p class="mt-3 text-sm text-ink-secondary">{{ DE.fuss }}</p>
+    <p class="mt-6 leading-relaxed text-ink-secondary">{{ DE.standards.before }}<NuxtLink :to="DE.standards.link.href" class="link-inline">{{ DE.standards.link.label }}</NuxtLink>{{ DE.standards.after }}</p>
   </div>
 </template>
