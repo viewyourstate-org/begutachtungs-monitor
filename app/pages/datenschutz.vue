@@ -228,8 +228,9 @@ const siteFeedback = isSiteFeedbackOn(useRuntimeConfig().public.siteFeedback)
         Absenderadresse, Betreff und Inhalt der Nachricht. Diese werden nur
         verwendet, um zu antworten und Hinweisen nachzugehen. Rechtsgrundlage ist
         Art 6 Abs 1 lit f DSGVO (berechtigtes Interesse an der Beantwortung
-        von Anfragen). Die Nachrichten werden gelöscht, sobald sie nicht
-        mehr gebraucht werden, spätestens nach zwei Jahren.
+        von Anfragen und an richtigen Angaben im Monitor). Die Nachrichten
+        werden gelöscht, sobald sie nicht mehr gebraucht werden, spätestens
+        nach zwei Jahren.
       </p>
       <p>
         Die Adresse ist eine reine Weiterleitung ohne eigenes Postfach; sie
