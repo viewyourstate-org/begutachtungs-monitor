@@ -229,7 +229,7 @@ was heute ist. Dahinter die Angaben, jede mit Kästchen.
    ist.
 2. **Angaben:** Steht der erste Haken noch nicht, zählt, ob die Angabe
    überhaupt veröffentlicht ist. Steht er, zählt nur noch das richtige Feld.
-3. **Erledigt** ist die Zeile, wenn alle Haken stehen.
+3. **Vollständig** ist die Zeile, wenn alle Haken stehen.
 
 Ohne den ersten Fall in Punkt 2 sähen alle neun Länder gleich aus. Eine Folge:
 Wechselt ein Land ins RIS und lässt Felder leer, verliert es dort Haken.

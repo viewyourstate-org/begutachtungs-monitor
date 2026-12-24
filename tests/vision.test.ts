@@ -140,8 +140,8 @@ function boxEvidence(): Map<string, { stand: string; beleg: string }> {
   const section = read('docs/research/vision-bestandsaufnahme.md').split(/^## /m).find((s) => s.startsWith('5. '))!
   for (const line of section.split('\n')) {
     const [, wer, dokument, kaestchen, stand, beleg] = line.split('|').map((c) => c.trim())
-    if (!beleg || (stand !== 'erledigt' && stand !== 'offen')) continue
-    rows.set(`${wer}|${dokument}|${kaestchen}`, { stand: stand === 'erledigt' ? 'ja' : 'fehlt', beleg })
+    if (!beleg || (stand !== 'vorhanden' && stand !== 'offen')) continue
+    rows.set(`${wer}|${dokument}|${kaestchen}`, { stand: stand === 'vorhanden' ? 'ja' : 'fehlt', beleg })
   }
   return rows
 }

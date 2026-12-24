@@ -460,13 +460,13 @@ export const visionListHref = (stelle: VisionStelle): string => `${VISION_CHANGE
 
 /** The words around the list (`VisionListe`). */
 export const VISION_LISTE_DE = {
-  heading: 'Was erledigt ist und was noch offen ist',
+  heading: 'Was vorhanden ist und was noch offen ist',
   lead: [
     'Das erste Kästchen jeder Zeile steht für die gemeinsame Datenstruktur: dieselben Angaben in derselben Ordnung. Erst wenn sie bei allen zehn da ist, genügt eine einzige Suche. Die Kästchen daneben zeigen, welche Angaben es gibt. Solange die Datenstruktur fehlt, reicht es, wenn eine Angabe irgendwo veröffentlicht ist. Ist sie da, zählt nur noch das Feld darin.',
     'Der Maßstab ist unser Vorschlag weiter unten, keine Vorschrift. Fehlende Angaben kann jede Stelle sofort ergänzen, auch ohne die Datenstruktur.',
   ],
   wahl: 'Bund oder Land',
-  legende: { ja: 'erledigt', fehlt: 'offen', gesperrt: 'für Programme gesperrt' } satisfies Record<VisionHaken, string>,
+  legende: { ja: 'vorhanden', fehlt: 'offen', gesperrt: 'für Programme gesperrt' } satisfies Record<VisionHaken, string>,
   dokument: 'Dokument',
   struktur: 'Gemeinsame Datenstruktur',
   angaben: 'Angaben',
@@ -475,8 +475,8 @@ export const VISION_LISTE_DE = {
   fehltHeute: 'fehlt heute',
   seit: 'seit',
   fuerAlle: { name: 'Einmal für alle zehn', text: 'Dieser Teil steht in jeder Liste gleich.' },
-  schonBei: 'Schon erledigt:',
-  nochNiemand: 'Noch nirgends erledigt.',
+  schonBei: 'Schon vorhanden bei:',
+  nochNiemand: 'Noch nirgends vorhanden.',
   braucht: 'Es braucht',
   /** Once per line that has a box struck through. */
   gesperrt: { name: 'Für Programme gesperrt', text: 'die Erlaubnis, dass Programme dort lesen. Bis dahin reicht ein Hinweis mit der Adresse, wir sehen selbst nach.' },

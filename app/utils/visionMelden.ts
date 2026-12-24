@@ -19,9 +19,9 @@ export const VISION_MELDEN_DE = {
   lead: 'Eine E-Mail reicht, von wem auch immer. Ein Häkchen ändert sich, sobald wir den Beleg unter einer öffentlichen Adresse selbst gesehen haben. Wo Programme nicht lesen dürfen, sehen wir von Hand nach. Wer geschrieben hat, steht nicht auf der Seite.',
   mails: [
     {
-      label: 'Etwas ist erledigt',
+      label: 'Etwas ist jetzt vorhanden',
       dazu: 'Welches Kästchen, seit wann, und die öffentliche Adresse, unter der man es sieht.',
-      betreff: 'Häkchenliste: erledigt',
+      betreff: 'Häkchenliste: vorhanden',
       text: felder(['Bund oder Land', 'Dokument und Angabe', 'Öffentliche Adresse als Beleg', 'Seit wann']),
     },
     {
@@ -51,7 +51,7 @@ export const VISION_ASSISTENT_DE = {
 export function visionAssistentText(stelle: { key: VisionStelle; name: string }, adresse: string): string {
   const [wo, regierung, parlament] = stelle.key === 'bund' ? ['beim Bund', 'ein Ministerium', 'das Parlament'] : [`für ${stelle.name}`, 'die Landesregierung', 'den Landtag']
   return [
-    `Öffne ${adresse}. Dort steht als Häkchenliste, was ${wo} schon getan ist, damit man jedes Gesetz auf seinem ganzen Weg verfolgen kann, und was noch offen ist. Darunter steht ein Vorschlag für die gemeinsame Datenstruktur.`,
+    `Öffne ${adresse}. Dort steht als Häkchenliste, was ${wo} schon vorhanden ist, damit man jedes Gesetz auf seinem ganzen Weg verfolgen kann, und was noch offen ist. Darunter steht ein Vorschlag für die gemeinsame Datenstruktur.`,
     `Frag mich zuerst: Arbeite ich für ${regierung}, für ${parlament}, oder will ich dort nachfragen? Und wenn ich dort arbeite: Entscheide ich, schreibe ich Texte oder mache ich Technik?`,
     'Nenne mir dann höchstens drei offene Punkte, die zu mir passen, jeden in einfachen Worten, und womit ich dabei anfange oder was ich fragen kann. Wenn etwas nicht auf der Seite steht, sag das und rate nicht.',
     'Verschicke und ändere nichts, bevor ich es gelesen und zugestimmt habe.',

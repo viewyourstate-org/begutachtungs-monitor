@@ -87,7 +87,7 @@ table. What an entry holds, and the other areas: `docs/decisions.md`.
   open line stays open when another Land is chosen. That it may read like a
   ranking is no reason to show less. The day before, a figure said only per
   gap how many of the ten have it („Was am häufigsten fehlt"); it went with
-  the checklist, which says under each open box who has done it. Offered and
+  the checklist, which says under each open box who has it. Offered and
   not built, 23.12.2026: a teaser on the homepage of how far each Land is,
   which would need a score.
 - **A register closed to programs is neither a gap nor a closed one:** its
@@ -229,7 +229,7 @@ table. What an entry holds, and the other areas: `docs/decisions.md`.
 ## The checklist (`/vision/aenderungen`)
 
 - **One list per publisher, for all ten** (maintainer, 24.12.2026;
-  `visionHaekchen.ts`, `VisionListe`). It says what is done and what is
+  `visionHaekchen.ts`, `VisionListe`). It says what is there and what is
   open, to an institution about itself and to everyone else about all of
   them, and it is meant to be used: an institution, or its assistant, opens
   its own address (`?quelle=tirol`) and sees what is left. It took the place
@@ -282,7 +282,11 @@ table. What an entry holds, and the other areas: `docs/decisions.md`.
   „a sentence beside the document" with „an agreement with the
   Bundeskanzleramt". Only the shared lines, which one body does as a whole,
   keep one for the line.
-- **An opened line says who has done it already,** each name a link to the
+- **A ticked box is „vorhanden", never „erledigt"** (maintainer,
+  24.12.2026), in the legend, the opened line, the mails and the memo's
+  rows. A box says what can be found, not that somebody worked off a task
+  we set.
+- **An opened line says who has it already,** each name a link to the
   same line in their list, or that nobody has yet, and at the end what it
   looks like once done. Where the document is in the structure here and
   nowhere else, nobody is named: the Bund's „Stellungnahme an" is open for
