@@ -64,13 +64,16 @@ export type VisionTeil = keyof typeof VISION_PART_NAME_DE
  * door at the end of the part before; `lead` opens the second and the third
  * for who comes there first.
  */
-export const VISION_TEILE: readonly { key: VisionTeil; path: string; name: string; text: string; tuer?: string }[] = [
-  { key: 'worum', path: VISION_PATH, name: VISION_PART_NAME_DE.worum, text: 'Wie ein Gesetz entsteht, warum man seinen Weg so schwer verfolgen kann und wem es hilft, wenn das einfacher wird.' },
+export const VISION_TEILE: readonly { key: VisionTeil; path: string; name: string; text: string; tuer: string }[] = [
+  { key: 'worum', path: VISION_PATH, name: VISION_PART_NAME_DE.worum, text: 'Wie ein Gesetz entsteht, warum man seinen Weg so schwer verfolgen kann und wem es hilft, wenn das einfacher wird.', tuer: 'Wie ein Gesetz entsteht und warum man seinen Weg so schwer verfolgen kann.' },
   { key: 'luecken', path: VISION_GAPS_PATH, name: VISION_PART_NAME_DE.luecken, text: 'Was jede Station sagen sollte, wo es schon eine gemeinsame Datenstruktur gibt und was Bund und Länder heute veröffentlichen.', tuer: 'Sieben Fragen, und was zehn Stellen heute darauf antworten.' },
   { key: 'aendern', path: VISION_CHANGES_PATH, name: VISION_PART_NAME_DE.aendern, text: 'Eine Häkchenliste für den Bund und jedes Land, ein Vorschlag für die gemeinsame Datenstruktur und Antworten auf Einwände.', tuer: 'Eine Häkchenliste für den Bund und jedes Land.' },
 ]
 export const VISION_TEILE_DE = {
   nav: 'Die drei Teile der Vision',
+  /** The doors at a part's end (`VisionRahmen`), beside the row of all three over its first section. */
+  nachbarn: 'Vorheriger und nächster Teil',
+  zurueck: 'Zurück',
   weiter: 'Weiter',
   luecken: {
     description: 'Sieben Fragen, die jede Station eines Gesetzes beantworten sollte, was Bund und Länder heute dazu veröffentlichen und was fehlt.',

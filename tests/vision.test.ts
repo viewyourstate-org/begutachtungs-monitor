@@ -505,6 +505,13 @@ describe('the address', () => {
     expect(at('tirol.vorlage')).toEqual({ zeile: 'tirol', spalte: 'vorlage' })
     expect(at('tirol.senat')).toEqual({ zeile: 'tirol', spalte: null })
   })
+  it('lead on to each other and back', () => {
+    const rahmen = read('app/components/vision/VisionRahmen.vue')
+    expect(rahmen).toContain('VISION_TEILE[at - 1]')
+    expect(rahmen).toContain('VISION_TEILE[at + 1]')
+    for (const t of TEXTE.VISION_TEILE) expect(t.tuer, t.name).toMatch(/\.$/)
+  })
+
 
   it('writes the address it reads, closes what is open and leaves the rest of it alone', () => {
     const query = { dokument: 'vorlage', quelle: 'tirol.vorlage' }

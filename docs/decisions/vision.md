@@ -34,9 +34,10 @@ table. What an entry holds, and the other areas: `docs/decisions.md`.
   way on at the end, and only the sources that part rests on
   (`VISION_QUELLEN`). The row of parts took the place of the list of
   sections at the top; it numbers the three, which says how much there is to
-  read. „Weiter" goes ahead only, since the row leads back. Every way on, to
-  the next part, to the places to take part and to us, is one door
-  (`VisionTuer`).
+  read. At the end of a part stand two doors, to the part before and to the
+  next (maintainer, 24.12.2026): until then the way on led ahead only, since
+  the row leads back, but the row is far above by then, and the third part
+  ended without any. Every such way is one door (`VisionTuer`).
 - **`/vision` took the place of `/datenlage`** (maintainer, 23.12.2026). The
   old page answered two questions in one mark: what a source publishes and
   what the monitor reads of it. The second is work of ours not done yet, and

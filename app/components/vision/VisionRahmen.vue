@@ -2,8 +2,12 @@
 /**
  * What the vision's three parts share (24.12.2026): the way back, the head
  * with the vision's name small over the part's, what one can do oneself
- * (`VisionAssistent`), the three parts (`VisionTeile`), and at the end the door to the next one, the part's own
- * close (slot `schluss`) and its sources.
+ * (`VisionAssistent`), the three parts (`VisionTeile`), and at the end the doors
+ * to the part before and the next one, the part's own close (slot `schluss`)
+ * and its sources.
+ *
+ * BACK AS WELL AS ON (maintainer, 24.12.2026): who reads to the end stands
+ * far below the row of parts, and the third part had no way on at all.
  *
  * One h1: the name stays in it, because the doors and the window's title
  * call the page by it, and the part's name alone does not say that this is
@@ -17,6 +21,7 @@ import { VISION_QUELLEN, VISION_SCHLUSS_DE, VISION_TEILE, VISION_TEILE_DE as DE,
 
 const props = defineProps<{ teil: VisionTeil; spruch?: string; lead: readonly string[] }>()
 const at = VISION_TEILE.findIndex((t) => t.key === props.teil)
+const zurueck = VISION_TEILE[at - 1]
 const weiter = VISION_TEILE[at + 1]
 </script>
 
@@ -35,7 +40,12 @@ const weiter = VISION_TEILE[at + 1]
 
     <slot />
 
-    <VisionTuer v-if="weiter" :to="weiter.path" :label="`${DE.weiter}: ${weiter.name}`" :text="weiter.tuer" class="mt-14" />
+    <nav :aria-label="DE.nachbarn" class="mt-14">
+      <ul role="list" class="grid gap-3" :class="zurueck && 'sm:grid-cols-2'">
+        <li v-if="zurueck"><VisionTuer :to="zurueck.path" :label="`${DE.zurueck}: ${zurueck.name}`" :text="zurueck.tuer" zurueck /></li>
+        <li v-if="weiter"><VisionTuer :to="weiter.path" :label="`${DE.weiter}: ${weiter.name}`" :text="weiter.tuer" /></li>
+      </ul>
+    </nav>
 
     <slot name="schluss" />
 
