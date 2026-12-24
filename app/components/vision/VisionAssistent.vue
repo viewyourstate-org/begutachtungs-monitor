@@ -12,7 +12,12 @@
  *
  * BLUE, as the door on a draft's page is (maintainer, 24.12.2026): it is one
  * of the vision's two places to act, and as a white sheet it looked like the
- * content around it.
+ * content around it. Its buttons stand where that door has them, in a row
+ * under the words (maintainer, the same day): copying the text and reading it
+ * first are two ways to the same thing, and the button stood alone at the far
+ * right. The button floats, so what the toggle opens can stand under both
+ * while the toggle stays a plain `details`; where the two do not fit side by
+ * side, the toggle takes the next line.
  *
  * It is the person's own request, in their words, and can be read before it
  * is copied, and the addresses in it opened: in a new window, because who
@@ -37,21 +42,22 @@ const router = useRouter()
 
 <template>
   <section aria-labelledby="assistent-heading" class="rounded-xl border px-5 py-4" :class="ACT_CARD_CLASS">
-    <div class="gap-x-8 sm:flex sm:items-center sm:justify-between">
-      <div>
-        <h2 id="assistent-heading" class="card-heading">{{ DE.heading }}</h2>
-        <p class="mt-1 text-sm leading-relaxed text-ink-secondary">{{ DE.lead }}</p>
-      </div>
-      <CopyButton :text="text" :what="DE.was" class="mt-3 shrink-0 sm:mt-0">{{ DE.kopieren }}</CopyButton>
+    <h2 id="assistent-heading" class="card-heading">{{ DE.heading }}</h2>
+    <p class="mt-1 text-sm leading-relaxed text-ink-secondary">{{ DE.lead }}</p>
+    <div class="mt-3 flow-root">
+      <!-- As wide as its first label: „Kopiert" is shorter, and the toggle would jump. -->
+      <CopyButton :text="text" :what="DE.was" class="float-left mr-3 min-w-34">{{ DE.kopieren }}</CopyButton>
+      <Disclosure tone="secondary">
+        <template #summary><span class="whitespace-nowrap">{{ DE.ansehen }}</span></template>
+        <!-- The rule of a help text (`TermNote`): what opened, set off from the box's own words. -->
+        <div class="clear-left pt-3 pb-1">
+          <div class="max-w-3xl space-y-2 border-l-4 border-baseline pl-4 text-sm leading-relaxed text-ink wrap-anywhere">
+            <p v-for="{ stichwort, teile } in absaetze" :key="stichwort">
+              <strong class="font-semibold">{{ stichwort }}:</strong>{{ ' ' }}<template v-for="(teil, i) in teile" :key="i"><template v-if="typeof teil === 'string'">{{ teil }}</template><ExternalLink v-else :href="router.resolve(teil.pfad).href" class="link-inline">{{ siteUrl }}{{ teil.pfad }}</ExternalLink></template>
+            </p>
+          </div>
+        </div>
+      </Disclosure>
     </div>
-    <Disclosure tone="secondary" class="mt-1">
-      <template #summary>{{ DE.ansehen }}</template>
-      <!-- The rule of a help text (`TermNote`): what opened, set off from the box's own words. -->
-      <div class="mt-1 mb-1 max-w-3xl space-y-2 border-l-4 border-baseline pl-4 text-sm leading-relaxed text-ink wrap-anywhere">
-        <p v-for="{ stichwort, teile } in absaetze" :key="stichwort">
-          <strong class="font-semibold">{{ stichwort }}:</strong>{{ ' ' }}<template v-for="(teil, i) in teile" :key="i"><template v-if="typeof teil === 'string'">{{ teil }}</template><ExternalLink v-else :href="router.resolve(teil.pfad).href" class="link-inline">{{ siteUrl }}{{ teil.pfad }}</ExternalLink></template>
-        </p>
-      </div>
-    </Disclosure>
   </section>
 </template>
