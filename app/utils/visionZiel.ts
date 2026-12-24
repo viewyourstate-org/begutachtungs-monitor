@@ -157,7 +157,7 @@ export const VISION_EINWAENDE_DE = {
       frage: 'Wer legt die gemeinsame Datenstruktur fest?',
       kurz: 'Bund und Länder miteinander, ihre Regierungen und Parlamente. Für das meiste gibt es schon Standards, nur für die Stellungnahmen noch keinen fertigen.',
       mehr: [
-        'Für Stellungnahmen zu Gesetzen haben wir auch anderswo in Europa keinen fertigen Standard gefunden. Eine Grundlage gibt es: ELI‑DL beschreibt, wer etwas tut, wann und mit welchem Ergebnis. Welche Arten von Ereignissen und Dokumenten es gibt, legt jeder Staat selbst fest. Österreich kann also selbst bestimmen, welche Angaben zu Frist, Stellungnahme und Antwort dazugehören. Unser Vorschlag dafür steht unten.',
+        'Für Stellungnahmen zu Gesetzen haben wir auch anderswo in Europa keinen fertigen Standard gefunden. Eine Grundlage gibt es: ELI‑DL beschreibt, wer etwas tut, wann und mit welchem Ergebnis. Welche Arten von Ereignissen und Dokumenten es gibt, legt jeder Staat selbst fest. Österreich kann also selbst bestimmen, welche Angaben zu Frist, Stellungnahme und Antwort dazugehören. Unser Vorschlag dafür steht oben.',
         'Dass sich alle Ebenen auf gemeinsame Angaben einigen können, zeigt data.gv.at: Was dort bei jedem Eintrag steht, haben Arbeitsgruppen von Bund, Ländern, Städten und Gemeinden festgelegt.',
         'Zur Einigung gehört auch, wer die gemeinsame Regel in Österreich betreut. Bei fertigen Gesetzen ist es das Bundeskanzleramt, denn es betreibt das RIS. Für den Weg davor haben wir keine zuständige Stelle gefunden.',
       ],

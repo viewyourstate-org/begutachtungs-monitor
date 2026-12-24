@@ -24,8 +24,8 @@ table. What an entry holds, and the other areas: `docs/decisions.md`.
   what it is about, why it matters and whom it helps), „Was noch fehlt" (`/vision/luecken`:
   which stations are in one data structure already, the seven questions,
   which answers are missing; below, „The second part"), „Wer was ändern
-  kann" (`/vision/aenderungen`: what brings the most, the checklist, worries,
-  what has been decided, our proposal with its standards). Each ends with
+  kann" (`/vision/aenderungen`: what brings the most, the checklist, our
+  proposal with its standards, what has been decided, worries). Each ends with
   „Was kann ich tun?" (below). On one page it was 17,800 px at a desktop and 29,800 on a phone, for
   three readers who each need a part: a
   layperson the first, a Land the second, whoever is to do something the
@@ -653,9 +653,12 @@ table. What an entry holds, and the other areas: `docs/decisions.md`.
   Nothing on the page speaks to the assistant itself. Orders to an
   assistant on a page someone else wrote were proposed and dropped: a good
   one treats a page's text as content, because that is how fraud works.
-- **Our proposal for the structure stands below the list**
+- **Our proposal for the structure stands right below the list**
   (`visionDatenstruktur.ts`, `VisionVorschlag`; reasons and the mapping to
-  ELI and ELI‑DL: `docs/research/vision-datenstruktur.md`). A list that asks
+  ELI and ELI‑DL: `docs/research/vision-datenstruktur.md`): it is the list's
+  yardstick. Then what has been decided already, and „Fragen und Einwände"
+  closes the page, since answers read as an end (maintainer, 24.12.2026).
+  For a day the proposal came last, as the part for who builds it. A list that asks
   for a common structure nobody has written down asks for nothing one could
   do. It takes the RIS's fields, says at an entry when the RIS has it for no
   document or for the Gesetzblatt alone, and says that nobody decided it. An

@@ -67,7 +67,7 @@ export type VisionTeil = keyof typeof VISION_PART_NAME_DE
 export const VISION_TEILE: readonly { key: VisionTeil; path: string; name: string; text: string; tuer?: string }[] = [
   { key: 'worum', path: VISION_PATH, name: VISION_PART_NAME_DE.worum, text: 'Warum man den Weg eines Gesetzes so schwer verfolgen kann, wem es hilft, wenn das einfacher wird, und wie ein Gesetz entsteht.' },
   { key: 'luecken', path: VISION_GAPS_PATH, name: VISION_PART_NAME_DE.luecken, text: 'Wo es schon eine gemeinsame Datenstruktur gibt, was jede Station sagen sollte und welche Antworten heute fehlen.', tuer: 'Sieben Fragen, und was zehn Stellen heute darauf antworten. Ab hier geht es ins Einzelne, vor allem für Verwaltung, Landtage und Technik.' },
-  { key: 'aendern', path: VISION_CHANGES_PATH, name: VISION_PART_NAME_DE.aendern, text: 'Was am meisten bringt, der Stand bei Bund und Ländern, Antworten auf Einwände und ein Vorschlag für die gemeinsame Datenstruktur.', tuer: 'Was am meisten bringt, was beim Bund und in jedem Land schon vorhanden ist und wer den Rest ergänzen kann.' },
+  { key: 'aendern', path: VISION_CHANGES_PATH, name: VISION_PART_NAME_DE.aendern, text: 'Was am meisten bringt, der Stand bei Bund und Ländern, ein Vorschlag für die gemeinsame Datenstruktur und Antworten auf Einwände.', tuer: 'Was am meisten bringt, was beim Bund und in jedem Land schon vorhanden ist und wer den Rest ergänzen kann.' },
 ]
 export const VISION_TEILE_DE = {
   nav: 'Die drei Teile der Vision',
@@ -84,7 +84,7 @@ export const VISION_TEILE_DE = {
     lead: 'Abstimmen können sich Bund und Länder nur, wenn sie sehen, woran die anderen arbeiten. Mitreden kann nur, wer davon weiß. Was im Gesetzblatt steht, findet man vom Bund und von allen neun Ländern am selben Ort und im selben Format. Was davor geschieht, nicht. Dieser Teil zeigt, was dafür noch fehlt.',
   },
   aendern: {
-    description: 'Was Ministerien und Parlament, Landesregierungen und Landtage und das Bundeskanzleramt tun können, damit man den Weg jedes Gesetzes verfolgen kann: was am meisten bringt, der Stand bei Bund und Ländern, Antworten auf Einwände und ein Vorschlag für die gemeinsame Datenstruktur.',
+    description: 'Was Ministerien und Parlament, Landesregierungen und Landtage und das Bundeskanzleramt tun können, damit man den Weg jedes Gesetzes verfolgen kann: was am meisten bringt, der Stand bei Bund und Ländern, ein Vorschlag für die gemeinsame Datenstruktur und Antworten auf Einwände.',
     // For who comes here first, by a link sent to a ministry or a Landtag: the aim, who can do what, and that nobody gives anything up.
     lead: ['Vom Entwurf bis zum Gesetzblatt sollte man den Weg jedes Gesetzes verfolgen können, beim Bund und in jedem Land. Das meiste, was dafür noch fehlt, kann der Bund oder ein Land selbst ergänzen, ohne auf die anderen zu warten. Gemeinsam braucht es nur zwei Dinge: eine Regel, welche Angaben zu einem Gesetz veröffentlicht werden, und Platz im RIS, dem Rechtsinformationssystem des Bundes, für die Entwürfe, Vorlagen, Anträge und beschlossenen Texte der Länder.', 'Verantwortung gibt dabei niemand ab. Jede Stelle entscheidet und veröffentlicht weiter selbst. Wer sieht, was die anderen vorbereiten, kann sich mit ihnen abstimmen, bevor etwas beschlossen ist.'],
   },
