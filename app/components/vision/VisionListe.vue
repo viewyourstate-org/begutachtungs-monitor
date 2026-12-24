@@ -32,9 +32,7 @@
  *
  * BESIDE IT A BUTTON COPIES THE CHOSEN LIST'S ADDRESS (24.12.2026): the list
  * is meant to be passed on, and until then a line far below said that the
- * browser's address could be. The select takes the rest of the row
- * (maintainer, 24.12.2026): it heads the sheet, and short at its left it
- * looked like a filter of it.
+ * browser's address could be.
  *
  * THE FIRST TABLE HAS NO WORDS OVER IT (maintainer, 24.12.2026): what its
  * boxes are, the columns' names and the legend say, and that a line opens,
@@ -49,6 +47,7 @@
 import { VISION_SOURCE_PARAM, visionSourceId } from '#shared/utils/visionAddress'
 import { VISION_STELLEN } from '~/utils/visionBestand'
 import { VISION_GEMEINSAM, VISION_LISTE_DE as DE, visionGewaehlt, visionListe, visionListHref, type VisionListenzeichen } from '~/utils/visionHaekchen'
+import { VISION_ANFANG_CLASS } from '~/utils/visionZeilen'
 
 const route = useRoute()
 const router = useRouter()
@@ -72,13 +71,13 @@ const LEGENDE = Object.keys(DE.legende) as VisionListenzeichen[]
       <!-- The publisher's anchor, as `/datenlage` had it: `/datenlage?quelle=tirol#tirol` lands on this sheet. -->
       <TableFrame :id="stelle?.id" class="@container scroll-mt-4">
         <ul role="list" class="flex flex-wrap gap-x-5 gap-y-1.5 border-b border-hairline px-5 py-3.5 text-sm text-ink-secondary">
-          <li v-for="s in LEGENDE" :key="s" class="flex items-start gap-2"><VisionKaestchen :stand="s" class="mt-0.5" />{{ DE.legende[s] }}</li>
+          <li v-for="s in LEGENDE" :key="s" class="flex items-start gap-2" :class="s === 'anfang' && VISION_ANFANG_CLASS"><VisionKaestchen :stand="s" class="mt-0.5" />{{ DE.legende[s] }}</li>
         </ul>
         <p class="sr-only" aria-live="polite">{{ stelle?.name }}</p>
         <template v-if="stelle">
           <div class="flex flex-wrap items-center gap-x-4 gap-y-2 border-b border-hairline px-5 py-3">
             <label :for="wahlId" class="sr-only">{{ DE.wahl }}</label>
-            <TokenSelect :id="wahlId" v-model="gewaehlt" block class="w-full @[44rem]:flex-1">
+            <TokenSelect :id="wahlId" v-model="gewaehlt" block class="w-full @[44rem]:max-w-60">
               <TokenOption v-for="s in wahl" :key="s.id" :value="s.id">{{ s.name }}</TokenOption>
             </TokenSelect>
             <CopyButton :text="`${siteUrl}${visionListHref(stelle.key)}`" :what="DE.link.was" quiet class="-ml-2 @[44rem]:ml-0">{{ DE.link.kopieren }}</CopyButton>

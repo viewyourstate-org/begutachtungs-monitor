@@ -537,19 +537,24 @@ table. What an entry holds, and the other areas: `docs/decisions.md`.
   it what spoke against it from the start: the licence counted seven times,
   and a Land that moves to the RIS and leaves fields empty would have lost
   ticks while it gains.
-- **The boxes to begin with are blue and carry a plus** (maintainer,
-  24.12.2026; `ANFANG`, `visionListenzeichen`): with up to twenty empty boxes,
-  who read them for their own house asked where to start. Three things at most
-  for each one responsible, and what one sentence settles at several documents
-  (the licence) is marked at each. In the order of what it takes, a sentence
-  before a field before a section in every Vorlage; the order is our own
-  reading, and no body has told us its hours, so the legend says „fehlt, damit
-  anfangen" and neither „am wichtigsten" nor „Quick Win". For some hours a line
-  of links under each name said it („Damit anfangen: …"): with the count over
-  it that was much text before the first box, and one had to look for the box
-  it meant. Blue is no colour for a state: it says „you can do something here",
-  as everywhere. The licence of Stellungnahmen stays unmarked beside the
+- **What is easiest to do stands on blue, its box empty** (maintainer,
+  24.12.2026; `ANFANG`, `visionListenzeichen`, `VISION_ANFANG_CLASS`): with up
+  to twenty empty boxes, who read them for their own house asked where to
+  start. Three things at most for each one responsible, and what one sentence
+  settles at several documents (the licence) is marked at each. In the order of
+  what it takes, a sentence before a field before a section in every Vorlage;
+  the order is our own reading, and no body has told us its hours. The legend
+  gives the reason, „fehlt, am einfachsten umzusetzen": „fehlt, damit anfangen"
+  left open why, and neither „am wichtigsten" nor „Quick Win" is what it means.
+  For some hours a line of links under each name said it („Damit anfangen: …"):
+  with the count over it that was much text before the first box, and one had to
+  look for the box it meant. For an hour the box itself was blue with a plus: a
+  box with something in it reads as filled. So the box says what is there, and
+  the ground around the entry that one can begin here, as every blue ground on
+  the site does. The licence of Stellungnahmen stays unmarked beside the
   others, since each person who writes one has to be asked.
+  The shared list has no such mark: there the order counts, the rule first, and
+  how much work a change to the RIS is, we cannot tell.
 - **Where boxes are closed to programs, the group says who can open them**
   (24.12.2026; `SPERRE`). They need no solution for all ten, only a leave.
 - **Both lists name their columns, and the names stay in sight** (maintainer,

@@ -21,7 +21,7 @@ export const VISION_MITMACHEN_DE = {
   heading: 'Was kann ich tun?',
   arbeit: {
     label: 'In einer Regierung, einem Landtag oder im Parlament',
-    text: 'Für den Bund und jedes Land gibt es eine Liste, die zeigt, was schon vorhanden ist und was noch fehlt. Öffnen Sie Ihre und beginnen Sie bei den blauen Kästchen mit dem Plus. Oft genügt dort ein Satz, ein ausgefülltes Feld oder ein Link.',
+    text: 'Für den Bund und jedes Land gibt es eine Liste, die zeigt, was schon vorhanden ist und was noch fehlt. Öffnen Sie Ihre und beginnen Sie bei den blau hinterlegten Angaben. Oft genügt dort ein Satz, ein ausgefülltes Feld oder ein Link.',
   },
   politik: {
     label: 'Als Abgeordnete oder Abgeordneter',

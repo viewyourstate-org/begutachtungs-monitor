@@ -723,7 +723,7 @@ export const VISION_LISTE_DE = {
   /** Over the ten links, as long as nobody has chosen. */
   welche: 'Welche Liste?',
   /** „teils" because an empty box is no claim that there is nothing: a field left blank three times empties it too. Never „offen", which reads as accessible beside „gesperrt". */
-  legende: { ja: 'vorhanden', fehlt: 'fehlt ganz oder teils', anfang: 'fehlt, damit anfangen', wartet: 'wartet auf eine Lösung für alle zehn', gesperrt: 'für Programme gesperrt' } satisfies Record<VisionListenzeichen, string>,
+  legende: { ja: 'vorhanden', fehlt: 'fehlt ganz oder teils', anfang: 'fehlt, am einfachsten umzusetzen', wartet: 'wartet auf eine Lösung für alle zehn', gesperrt: 'für Programme gesperrt' } satisfies Record<VisionListenzeichen, string>,
   struktur: 'Gemeinsame Datenstruktur',
   /** The columns' names: over the first list, and over the second, whose lines are no documents and have no structure. */
   kopf: { zeile: 'Dokument', angaben: 'Angaben' },

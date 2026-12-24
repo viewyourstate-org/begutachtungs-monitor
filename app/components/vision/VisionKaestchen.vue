@@ -5,11 +5,8 @@
  * something all ten need first, and a frame struck through where nobody
  * could look because programs are turned away. A square, so it is
  * not read as one of the ten marks of the second part (`VisionMark`), which
- * stand for ten publishers. A state has no hue.
- *
- * BLUE WITH A PLUS IS THE ONE TO BEGIN WITH (maintainer, 24.12.2026): blue
- * means „you can do something here" on the whole site, and the plus says the
- * same to who does not see the blue.
+ * stand for ten publishers. No hue: a tick is a fact, not something to press,
+ * and what one can begin with is marked around the box (`VisionPunkt`).
  *
  * Decoration to a screen reader: the state is read out before the name
  * (`VisionPunkt`).
@@ -30,9 +27,8 @@ const DASHED = { 'stroke-dasharray': '3.4 2.76', 'stroke-dashoffset': -2.3 } as 
       <path d="m4.25 8.25 2.5 2.5 5-5.5" fill="none" class="stroke-surface" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
     </template>
     <template v-else>
-      <rect v-bind="stand === 'wartet' ? { ...FRAME, ...DASHED } : FRAME" :class="stand === 'anfang' ? 'stroke-accent' : 'stroke-ink'" />
-      <path v-if="stand === 'anfang'" d="M8 4.75v6.5M4.75 8h6.5" class="stroke-accent" stroke-width="1.75" stroke-linecap="round" />
-      <path v-else-if="stand === 'gesperrt'" d="m3.5 12.5 9-9" class="stroke-ink" stroke-width="1.5" stroke-linecap="round" />
+      <rect v-bind="stand === 'wartet' ? { ...FRAME, ...DASHED } : FRAME" class="stroke-ink" />
+      <path v-if="stand === 'gesperrt'" d="m3.5 12.5 9-9" class="stroke-ink" stroke-width="1.5" stroke-linecap="round" />
     </template>
   </svg>
 </template>
