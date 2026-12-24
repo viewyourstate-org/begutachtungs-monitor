@@ -207,6 +207,10 @@ vorbereitete E-Mail öffnen:
   und sind beim Bauen nachzuziehen: „Nr. 13“ in der Antwort zur gemeinsamen
   Datenstruktur (dann 21) und die gerechneten Zahlen in „Muss ein Land oder ein
   Landtag warten …?“ (`VISION_EINWAENDE_DE`).
+- **Aus Nr. 13 mitzunehmen:** Beim Einreichen wird nach der Einwilligung
+  gefragt, Privatpersonen werden gezählt und nicht genannt. „Wer die
+  Einwilligung zurücknimmt, wird nicht mehr genannt, nur noch gezählt.“ Das
+  gehört in den Vorschlag für die Datenstruktur (Nr. 21).
 
 Teil 2 wäre dann: die sieben Fragen und die Übersicht mit den Häkchen. Teil 3:
 die Stelle wählen, ihre Aufgaben, der Vorschlag für die Datenstruktur, die
