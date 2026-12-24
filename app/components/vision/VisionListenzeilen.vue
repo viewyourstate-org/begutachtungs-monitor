@@ -1,0 +1,74 @@
+<script setup lang="ts">
+/**
+ * The lines of a checklist on `/vision/aenderungen`, by who is responsible
+ * (`VisionListe`; a file of its own since the shared part is a list of its
+ * own, 24.12.2026): a line per document, its boxes, how many of them are
+ * ticked, and what it opens.
+ *
+ * WHAT A LINE OPENS IS IN THE PAGE, HIDDEN, for every line: a program that
+ * fetches the address gets the whole list with its words, not the closed
+ * lines alone. One line is open at a time, over both lists: it is the
+ * address's (`?dokument=vorlage`).
+ *
+ * THE COUNT IS THE LINE'S (maintainer, 24.12.2026), of the boxes beside it.
+ * No group and no publisher has one: ten sums in one select are a ranking
+ * (`docs/decisions/vision.md`).
+ */
+import { VISION_DOC_PARAM, type VisionStelle } from '#shared/utils/visionAddress'
+import { VISION_LISTE_DE as DE, VISION_LISTENZEILEN, visionGezaehlt, type VisionListengruppe } from '~/utils/visionHaekchen'
+import { VISION_LISTE_COLUMNS, visionOpenAt, visionToggleTo } from '~/utils/visionMarks'
+
+defineProps<{
+  gruppen: readonly VisionListengruppe[]
+  /** Whose list it is; none for what is done once for all ten. */
+  stelle?: VisionStelle
+}>()
+
+const route = useRoute()
+const offen = computed(() => visionOpenAt(route.query[VISION_DOC_PARAM], VISION_LISTENZEILEN, []))
+const isOpen = (key: string) => offen.value?.zeile === key
+const toggleTo = (key: string) => visionToggleTo(route.query, VISION_DOC_PARAM, { zeile: key, spalte: null }, offen.value)
+const stay = useStayPut(() => offen.value)
+</script>
+
+<template>
+  <section v-for="(g, gi) in gruppen" :key="g.name" :class="gi > 0 && 'border-t border-hairline'">
+    <div class="px-5 pt-4 pb-1">
+      <h4 class="card-heading">{{ g.name }}</h4>
+      <p v-if="g.dazu" class="text-sm leading-relaxed text-ink-secondary">{{ g.dazu }}</p>
+    </div>
+    <ul role="list" class="pb-2">
+      <li v-for="z in g.zeilen" :id="`dokument-${z.key}`" :key="z.key" :data-deep-link="isOpen(z.key) || undefined" class="scroll-mt-4">
+        <div class="relative px-5 py-3 text-sm leading-snug text-ink hover:bg-hover" :class="VISION_LISTE_COLUMNS">
+          <div class="flex items-start gap-2">
+            <UIcon name="i-lucide-chevron-down" class="mt-0.5 size-4 shrink-0 text-ink-muted transition-transform" :class="isOpen(z.key) && 'rotate-180'" aria-hidden="true" />
+            <!-- The count stands under the name, on a phone at the line's end. -->
+            <div class="flex min-w-0 grow flex-wrap justify-between gap-x-3 @[44rem]:block">
+              <NuxtLink
+                :to="toggleTo(z.key)"
+                replace
+                :aria-expanded="isOpen(z.key) ? 'true' : 'false'"
+                :aria-controls="`dokument-${z.key}-details`"
+                class="font-medium focus-ring-off after:absolute after:inset-0 focus-visible:after:outline-2 focus-visible:after:-outline-offset-2 focus-visible:after:outline-accent"
+                @click="stay"
+              >{{ z.name }}</NuxtLink>
+              <p class="text-ink-secondary tabular-nums @[44rem]:mt-0.5">{{ DE.gezaehlt(visionGezaehlt(z)) }}</p>
+            </div>
+          </div>
+          <!-- On a phone the entries stand under the structure they belong in. -->
+          <VisionPunkt v-if="z.struktur" :stand="z.struktur.stand" :name="z.struktur.name" class="mt-2.5 ml-6 font-medium @[44rem]:mt-0 @[44rem]:ml-0">
+            <span v-if="z.struktur.heute" class="font-normal text-ink-secondary"> ({{ z.struktur.heute === 'fehlt' ? DE.fehltHeute : `${DE.heute} ${z.struktur.heute}` }})</span>
+          </VisionPunkt>
+          <ul role="list" class="mt-2.5 ml-6 grid grid-cols-1 content-start gap-x-5 gap-y-2 @[22rem]:grid-cols-2 @[44rem]:mt-0 @[44rem]:ml-0" :class="!z.struktur && '@[44rem]:col-span-2'">
+            <li v-for="a in z.angaben" :key="a.key">
+              <VisionPunkt :stand="a.stand" :name="a.name"><span v-if="a.seit" class="text-ink-secondary"> ({{ DE.seit }} {{ a.seit }})</span></VisionPunkt>
+            </li>
+          </ul>
+        </div>
+        <div :id="`dokument-${z.key}-details`" :hidden="!isOpen(z.key)" class="my-1 border-y border-hairline bg-page px-5 py-4">
+          <VisionListenDetail :zeile="z" :stelle="stelle" />
+        </div>
+      </li>
+    </ul>
+  </section>
+</template>

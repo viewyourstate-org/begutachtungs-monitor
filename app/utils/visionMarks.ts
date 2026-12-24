@@ -56,3 +56,6 @@ export function visionOpenAt(value: unknown, zeilen: readonly string[], spalten:
   if (!zeile || !zeilen.includes(zeile)) return null
   return { zeile, spalte: spalte && spalten.includes(spalte) ? spalte : null }
 }
+
+/** The checklist's columns on a wide sheet: document, structure, entries. For its head and lines, and the table of where it leads to (`VisionEndzustand`), read as its end. */
+export const VISION_LISTE_COLUMNS = '@[44rem]:grid @[44rem]:grid-cols-[11.75rem_13rem_minmax(0,1fr)] @[44rem]:gap-x-6'

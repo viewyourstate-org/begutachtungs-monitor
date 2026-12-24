@@ -25,6 +25,7 @@ import {
   VISION_GEMEINSAM,
   VISION_LISTE_DE,
   VISION_LISTENZEILEN,
+  visionGezaehlt,
   visionListe,
   visionListHref,
   visionSchonBei,
@@ -291,6 +292,14 @@ describe('the checklist', () => {
     expect(visionSchonBei('entwurf', 'struktur', 'sbg')!.map((s) => s.name)).toEqual(['Bund'])
     expect(visionSchonBei('verfahren', 'struktur', 'bund')).toEqual([])
     expect(visionSchonBei('regel', 'pflicht', 'bund')).toBeNull()
+  })
+
+  it('counts the boxes of one line, and says how many nobody could look at', () => {
+    const gezaehlt = (stelle: VisionStelle, dok: string) => VISION_LISTE_DE.gezaehlt(visionGezaehlt(visionListe(stelle).flatMap((g) => g.zeilen).find((z) => z.key === dok)!))
+    expect(gezaehlt('w', 'gesetzblatt')).toBe('5 von 5')
+    expect(gezaehlt('t', 'entwurf')).toBe('3 von 8, 3 gesperrt')
+    // A line without a structure counts its entries alone.
+    expect(visionGezaehlt(VISION_GEMEINSAM[1]!.zeilen[0]!)).toEqual({ da: 0, von: 3, gesperrt: 0 })
   })
 
   it('compares an entry of a document in the structure only with others that are in it too', () => {

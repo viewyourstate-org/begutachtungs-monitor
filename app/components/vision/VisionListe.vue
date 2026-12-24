@@ -1,54 +1,62 @@
 <script setup lang="ts">
 /**
- * The checklist on `/vision/aenderungen` (24.12.2026): one of the ten who
- * make laws at a time, chosen over the sheet, a line per document under who
- * is responsible, and at the end what is done once for all ten. The data
- * and the rule for a tick: `visionHaekchen.ts`.
+ * The checklist on `/vision/aenderungen` (24.12.2026), in two lists: one of
+ * the ten who make laws at a time, chosen over the sheet, and under it what
+ * is done once for all ten. A line per document, under who is responsible
+ * (`VisionListenzeilen`). The data and the rule for a tick:
+ * `visionHaekchen.ts`.
+ *
+ * TWO LISTS, NOT ONE (maintainer, 24.12.2026): the shared part stood at the
+ * end of every publisher's list, under a band that had to say it is the
+ * same in each. Now the choice moves only what it chooses.
+ *
+ * THE LEGEND HEADS THE SHEET, over the choice, as on the overview and
+ * `/wege`: all three boxes for whichever list, so choosing moves nothing.
+ * It holds for the second list too, which stands under the same heading.
  *
  * EVERYTHING IS IN THE ADDRESS: `?quelle=tirol` is the list one sends to
  * Tirol, `&dokument=vorlage` a line of it, opened. The ten are links, so
  * the choice works without JavaScript, and an open line stays open when the
  * publisher changes: that is how one compares.
  *
- * WHAT A LINE OPENS IS IN THE PAGE, HIDDEN, for every line: a program that
- * fetches the address gets the whole list with its words, not the closed
- * lines alone.
+ * WHERE THE TEN DO NOT FIT ONE ROW THEY ARE A SELECT (maintainer,
+ * 24.12.2026): wrapped into three rows, one had to search for the chosen
+ * one. By the sheet's width, not the window's: the names need 52.5rem, the
+ * rest is room for another system's font, and then they wrap. The links stay
+ * in the page, hidden, for a program that reads it.
+ *
+ * The chosen name is on the tab or in the select, so the heading that
+ * repeated it is there for a screen reader alone, over its h4.
  *
  * Without a choice it is the Bund's, the first in the order of the page.
  */
-import { VISION_DOC_PARAM, VISION_SOURCE_PARAM, visionSourceId } from '#shared/utils/visionAddress'
+import { VISION_SOURCE_PARAM, visionSourceId } from '#shared/utils/visionAddress'
 import { VISION_STELLEN } from '~/utils/visionBestand'
-import { VISION_GEMEINSAM, VISION_LISTE_DE as DE, VISION_LISTENZEILEN, visionListe, type VisionHaken } from '~/utils/visionHaekchen'
-import { visionOpenAt, visionToggleTo } from '~/utils/visionMarks'
+import { VISION_GEMEINSAM, VISION_LISTE_DE as DE, visionListe, type VisionHaken } from '~/utils/visionHaekchen'
+import { VISION_LISTE_COLUMNS, visionOpenAt } from '~/utils/visionMarks'
 
 const route = useRoute()
-const stelle = computed(() => {
-  const id = visionOpenAt(route.query[VISION_SOURCE_PARAM], VISION_STELLEN.map((s) => visionSourceId(s.key)), [])?.zeile
-  return VISION_STELLEN.find((s) => visionSourceId(s.key) === id) ?? VISION_STELLEN[0]!
-})
-const gruppen = computed(() => [...visionListe(stelle.value.key), ...VISION_GEMEINSAM])
+const router = useRouter()
 
 const wahl = VISION_STELLEN.map((s) => ({ ...s, id: visionSourceId(s.key) }))
 const wahlTo = (id: string) => ({ query: { ...route.query, [VISION_SOURCE_PARAM]: id } })
-
-const offen = computed(() => visionOpenAt(route.query[VISION_DOC_PARAM], VISION_LISTENZEILEN, []))
-const isOpen = (key: string) => offen.value?.zeile === key
-const toggleTo = (key: string) => visionToggleTo(route.query, VISION_DOC_PARAM, { zeile: key, spalte: null }, offen.value)
-const stay = useStayPut(() => offen.value)
-
-/* Only the states this list holds: „für Programme gesperrt" would puzzle where nothing is. */
-const legende = computed(() => {
-  const da = new Set<VisionHaken>(gruppen.value.flatMap((g) => g.zeilen.flatMap((z) => z.angaben.map((a) => a.stand))))
-  return (Object.keys(DE.legende) as VisionHaken[]).filter((s) => da.has(s))
+const stelle = computed(() => {
+  const id = visionOpenAt(route.query[VISION_SOURCE_PARAM], wahl.map((s) => s.id), [])?.zeile
+  return wahl.find((s) => s.id === id) ?? wahl[0]!
 })
+const gewaehlt = computed({ get: () => stelle.value.id, set: (id) => void router.replace(wahlTo(id)) })
+const wahlId = useId()
 
-const COLUMNS = '@[44rem]:grid @[44rem]:grid-cols-[11.75rem_13rem_minmax(0,1fr)] @[44rem]:gap-x-6'
+const LEGENDE = Object.keys(DE.legende) as VisionHaken[]
 </script>
 
 <template>
   <div>
     <TableFrame class="@container mt-6">
-      <nav :aria-label="DE.wahl" class="border-b border-hairline px-5 pt-2">
+      <ul role="list" class="flex flex-wrap gap-x-5 gap-y-1.5 border-b border-hairline px-5 py-3.5 text-sm text-ink-secondary">
+        <li v-for="s in LEGENDE" :key="s" class="flex items-start gap-2"><VisionKaestchen :stand="s" class="mt-0.5" />{{ DE.legende[s] }}</li>
+      </ul>
+      <nav :aria-label="DE.wahl" class="hidden border-b border-hairline px-5 pt-2 @[54rem]:block">
         <ul role="list" class="flex flex-wrap gap-x-4.5">
           <li v-for="s in wahl" :key="s.key" class="-mb-px">
             <NuxtLink
@@ -67,56 +75,23 @@ const COLUMNS = '@[44rem]:grid @[44rem]:grid-cols-[11.75rem_13rem_minmax(0,1fr)]
           </li>
         </ul>
       </nav>
-      <div class="border-b border-hairline px-5 pt-4 pb-3">
-        <h3 class="text-lg font-semibold text-ink" aria-live="polite">{{ stelle.name }}</h3>
-        <ul role="list" class="mt-2 flex flex-wrap gap-x-5 gap-y-1.5 text-sm text-ink-secondary">
-          <li v-for="s in legende" :key="s" class="flex items-start gap-2"><VisionKaestchen :stand="s" class="mt-0.5" />{{ DE.legende[s] }}</li>
-        </ul>
+      <div class="border-b border-hairline px-5 py-3 @[54rem]:hidden">
+        <label :for="wahlId" class="sr-only">{{ DE.wahl }}</label>
+        <TokenSelect :id="wahlId" v-model="gewaehlt" block>
+          <TokenOption v-for="s in wahl" :key="s.id" :value="s.id">{{ s.name }}</TokenOption>
+        </TokenSelect>
       </div>
-      <div class="hidden border-b border-hairline px-5 py-2.5 text-xs font-semibold text-ink-secondary" :class="COLUMNS" aria-hidden="true">
+      <h3 class="sr-only" aria-live="polite">{{ stelle.name }}</h3>
+      <div class="hidden border-b border-hairline px-5 py-2.5 text-xs font-semibold text-ink-secondary" :class="VISION_LISTE_COLUMNS" aria-hidden="true">
         <span class="pl-6">{{ DE.dokument }}</span><span>{{ DE.struktur }}</span><span>{{ DE.angaben }}</span>
       </div>
-      <section v-for="(g, gi) in gruppen" :key="g.name" :class="gi > 0 && 'border-t border-hairline'">
-        <!-- The rest is the same under every publisher, and nobody ticks it alone. -->
-        <div v-if="g === VISION_GEMEINSAM[0]" class="border-b border-hairline bg-page px-5 py-3">
-          <h3 class="text-lg font-semibold text-ink">{{ DE.fuerAlle.name }}</h3>
-          <p class="text-sm leading-relaxed text-ink-secondary">{{ DE.fuerAlle.text }}</p>
-        </div>
-        <div class="px-5 pt-4 pb-1">
-          <h4 class="card-heading">{{ g.name }}</h4>
-          <p v-if="g.dazu" class="text-sm leading-relaxed text-ink-secondary">{{ g.dazu }}</p>
-        </div>
-        <ul role="list" class="pb-2">
-          <li v-for="z in g.zeilen" :id="`dokument-${z.key}`" :key="z.key" :data-deep-link="isOpen(z.key) || undefined" class="scroll-mt-4">
-            <div class="relative px-5 py-3 text-sm leading-snug text-ink hover:bg-hover" :class="COLUMNS">
-              <div class="flex items-start gap-2">
-                <UIcon name="i-lucide-chevron-down" class="mt-0.5 size-4 shrink-0 text-ink-muted transition-transform" :class="isOpen(z.key) && 'rotate-180'" aria-hidden="true" />
-                <NuxtLink
-                  :to="toggleTo(z.key)"
-                  replace
-                  :aria-expanded="isOpen(z.key) ? 'true' : 'false'"
-                  :aria-controls="`dokument-${z.key}-details`"
-                  class="font-medium focus-ring-off after:absolute after:inset-0 focus-visible:after:outline-2 focus-visible:after:-outline-offset-2 focus-visible:after:outline-accent"
-                  @click="stay"
-                >{{ z.name }}</NuxtLink>
-              </div>
-              <!-- On a phone the entries stand under the structure they belong in. -->
-              <VisionPunkt v-if="z.struktur" :stand="z.struktur.stand" :name="z.struktur.name" class="mt-2.5 ml-6 font-medium @[44rem]:mt-0 @[44rem]:ml-0">
-                <span v-if="z.struktur.heute" class="font-normal text-ink-secondary"> ({{ z.struktur.heute === 'fehlt' ? DE.fehltHeute : `${DE.heute} ${z.struktur.heute}` }})</span>
-              </VisionPunkt>
-              <ul role="list" class="mt-2.5 ml-6 grid grid-cols-1 gap-x-5 gap-y-2 @[22rem]:grid-cols-2 @[44rem]:mt-0 @[44rem]:ml-0" :class="!z.struktur && '@[44rem]:col-span-2'">
-                <li v-for="a in z.angaben" :key="a.key">
-                  <VisionPunkt :stand="a.stand" :name="a.name"><span v-if="a.seit" class="text-ink-secondary"> ({{ DE.seit }} {{ a.seit }})</span></VisionPunkt>
-                </li>
-              </ul>
-            </div>
-            <div :id="`dokument-${z.key}-details`" :hidden="!isOpen(z.key)" class="my-1 border-y border-hairline bg-page px-5 py-4">
-              <VisionListenDetail :zeile="z" :stelle="stelle.key" />
-            </div>
-          </li>
-        </ul>
-      </section>
+      <VisionListenzeilen :gruppen="visionListe(stelle.key)" :stelle="stelle.key" />
     </TableFrame>
+    <PageSubsection :heading="DE.fuerAlle" class="mt-8">
+      <TableFrame class="@container">
+        <VisionListenzeilen :gruppen="VISION_GEMEINSAM" />
+      </TableFrame>
+    </PageSubsection>
     <SectionCredits :sources="[]" :marked="false" own="Zusammenfassung" :as-of="DE.asOf" />
     <p class="mt-2 text-sm leading-relaxed text-ink-secondary">{{ DE.stand2026 }} <ExternalLink :href="DE.belege.href" class="link-inline">{{ DE.belege.label }}</ExternalLink></p>
     <VisionAssistent :stelle="stelle" class="mt-4" />

@@ -83,13 +83,14 @@ table. What an entry holds, and the other areas: `docs/decisions.md`.
 - **No score and no order, and comparing is fine** (maintainer, 24.12.2026;
   `framing.md`). The ten stand in the order of `LAND_CODES`, the Bund first,
   in the overview and in the checklist, and nothing adds up what one of them
-  has. Who wants to compare can: it is the same page for everyone, and an
-  open line stays open when another Land is chosen. That it may read like a
-  ranking is no reason to show less. The day before, a figure said only per
-  gap how many of the ten have it („Was am häufigsten fehlt"); it went with
-  the checklist, which says under each open box who has it. Offered and
-  not built, 23.12.2026: a teaser on the homepage of how far each Land is,
-  which would need a score.
+  has. A line of the checklist counts the boxes beside it („The checklist",
+  below), and no figure goes beyond the line. Who wants to compare can: it is
+  the same page for everyone, and an open line stays open when another Land is
+  chosen. That it may read like a ranking is no reason to show less. The day
+  before, a figure said only per gap how many of the ten have it („Was am
+  häufigsten fehlt"); it went with the checklist, which says under each open
+  box who has it. Offered and not built, 23.12.2026: a teaser on the homepage
+  of how far each Land is, which would need a score.
 - **A register closed to programs is neither a gap nor a closed one:** its
   mark and its box are struck through. Left empty, a figure read as two that
   have it, where one was Tirol and nobody could look. A page that is linked
@@ -311,10 +312,25 @@ table. What an entry holds, and the other areas: `docs/decisions.md`.
 - **Four groups, by who is responsible:** Landesregierung, Landtag (at the
   Bund Bundesregierung and Parlament, which publishes the Stellungnahmen
   too), Bundeskanzleramt, Bund und Länder gemeinsam. The last two are the
-  same under every publisher and stand under a band of their own („Einmal
-  für alle zehn"): what a Land waits for has to be seen where it looks, and
-  as two more groups they read as that Land's own open work. Who runs a
-  system adds a field, who writes fills it in.
+  same for all ten and are a list of their own right under the publisher's,
+  „Einmal für alle zehn" (maintainer, 24.12.2026): what a Land waits for has
+  to be seen where it looks. As two more groups of its list they read as that
+  Land's own open work, and under a band at its end they needed a sentence
+  saying that this part is the same in every list. Who runs a system adds a
+  field, who writes fills it in.
+- **The legend heads the sheet, over the choice** (maintainer, 24.12.2026),
+  as on the overview and `/wege`, with all three boxes for every publisher:
+  shown only where a list holds it, „für Programme gesperrt" moved the choice
+  under the reader's finger. The chosen name is on its tab, so no heading
+  repeats it but for a screen reader. Where the ten names do not fit one row
+  they are a select, by the sheet's width.
+- **A line says how many of its boxes are ticked** (maintainer, 24.12.2026;
+  „3 von 8, 3 gesperrt"), the structure's among them, so that one sees where
+  most is missing. The ones nobody could look at are named, or they would
+  read as missing. Not at the names in the choice: ten sums under one another
+  are a ranking, and a wrong one. Tirol would have 12 of 39 with 17 that
+  nobody could look at, the licence counts seven times, and a Land that
+  moves to the RIS and leaves fields empty would lose while it gains.
 - **What it takes stands at each open box** („Es braucht …"), not once per
   line (24.12.2026). Three readers in different roles looked for what could
   be done alone, and one sentence per line mixed

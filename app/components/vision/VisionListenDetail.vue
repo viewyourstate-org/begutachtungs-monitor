@@ -9,12 +9,13 @@
 import { VISION_DOC_PARAM, VISION_SOURCE_PARAM, visionSourceId, type VisionStelle } from '#shared/utils/visionAddress'
 import { VISION_LISTE_DE as DE, visionSchonBei, type VisionListenzeile } from '~/utils/visionHaekchen'
 
-const props = defineProps<{ zeile: VisionListenzeile; stelle: VisionStelle }>()
+/** `stelle`: whose list it is; none for a line that is done once for all ten, where nobody has it before the others. */
+const props = defineProps<{ zeile: VisionListenzeile; stelle?: VisionStelle }>()
 
 const punkte = computed(() => [
   ...(props.zeile.struktur ? [{ key: 'struktur', ...props.zeile.struktur }] : []),
   ...props.zeile.angaben,
-].map((p) => ({ ...p, schon: p.stand === 'fehlt' ? visionSchonBei(props.zeile.key, p.key, props.stelle) : null })))
+].map((p) => ({ ...p, schon: p.stand === 'fehlt' && props.stelle ? visionSchonBei(props.zeile.key, p.key, props.stelle) : null })))
 
 const schluss = computed(() => {
   const stand = new Set(punkte.value.map((p) => p.stand))
