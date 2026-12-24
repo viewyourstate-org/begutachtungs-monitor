@@ -195,6 +195,24 @@ describe('the checklist', () => {
     expect(gruppen.at(-1)).toMatchObject({ name: 'DCAT‑AP', wo: 'auf data.gv.at', dokumente: [] })
   })
 
+  it('explains a standard in the same words as the proposal, in every opened line', () => {
+    const { VISION_VORSCHLAG, VISION_STANDARD_DE } = VORSCHLAG
+    for (const kurz of Object.values(VISION_STANDARD_DE)) expect(VISION_VORSCHLAG.filter((g) => g.text.startsWith(kurz)), kurz).toHaveLength(1)
+    for (const { name, zeilen } of listen) {
+      for (const z of zeilen) {
+        const kurz = Object.values(VISION_STANDARD_DE).find((k) => VISION_VORSCHLAG.find((g) => g.name === z.struktur!.name)!.text.startsWith(k))!
+        expect(z.struktur!.worte.startsWith(kurz), `${name}: ${z.name}`).toBe(true)
+      }
+    }
+  })
+
+  it('says of the answers that they are a practice, wherever the box is not ticked', () => {
+    for (const { name, zeilen } of listen) {
+      const box = zeilen.flatMap((z) => z.angaben).find((a) => a.key === 'antwort')!
+      expect(Boolean(box.dazu), name).toBe(box.stand !== 'ja')
+    }
+  })
+
   it('counts whom the empty boxes wait for, as the words at each of them say', () => {
     for (const { key, name, zeilen } of listen) {
       for (const z of zeilen) {

@@ -133,7 +133,7 @@ export const VISION_EINWAENDE_DE = {
       kurz: 'Nein. Eine Antwort bekommt jede Anregung, also jeder Änderungswunsch. Steht derselbe Wunsch in vielen Stellungnahmen, reicht eine Antwort für alle.',
       mehr: [
         `Vier Stufen reichen dafür: ${VISION_ANTWORT_STUFEN.join(', ')}. Dazu ein Satz, warum.`,
-        'Für die meisten Stellen ist das neue Arbeit. Sie fällt an, wenn die Vorlage geschrieben wird. In Salzburg beschreibt jede Vorlage schon heute, was die Begutachtung ergab.',
+        'Für die meisten Stellen ist das neue Arbeit. Sie fällt bei jeder Vorlage an, wenn sie geschrieben wird, und ist damit keine einmalige Umstellung, sondern eine Praxis, die sich mit der Zeit etabliert. In Salzburg beschreibt jede Vorlage schon heute, was die Begutachtung ergab.',
         'Die Bundesregierung hat der Nationalrat 2017 ersucht, in der Regierungsvorlage kurz zu begründen, welchen Anregungen sie gefolgt ist. Das Ziel geht weiter und nennt auch, was nicht übernommen wurde.',
       ],
     },
@@ -158,7 +158,7 @@ export const VISION_EINWAENDE_DE = {
       frage: 'Wer legt die gemeinsame Datenstruktur fest?',
       kurz: 'Bund und Länder miteinander, ihre Regierungen und Parlamente. Für das meiste gibt es schon Standards, nur für das Mitreden noch keinen fertigen.',
       mehr: [
-        'Für das Mitreden an Gesetzen haben wir auch anderswo in Europa keinen fertigen Standard gefunden. Eine Grundlage gibt es: ELI‑DL beschreibt Verfahren und ihre Ereignisse. Welche Arten von Ereignissen und Dokumenten es gibt, legt jeder Staat selbst fest. Österreich kann also selbst bestimmen, welche Angaben zu Frist, Stellungnahme und Antwort dazugehören. Unser Vorschlag dafür steht oben.',
+        'Für das Mitreden an Gesetzen haben wir auch anderswo in Europa keinen fertigen Standard gefunden. Eine Grundlage gibt es: ELI‑DL beschreibt, wer etwas tut, wann und mit welchem Ergebnis. Welche Arten von Ereignissen und Dokumenten es gibt, legt jeder Staat selbst fest. Österreich kann also selbst bestimmen, welche Angaben zu Frist, Stellungnahme und Antwort dazugehören. Unser Vorschlag dafür steht oben.',
         'Zur Einigung gehört auch, wer die gemeinsame Regel in Österreich betreut. Bei fertigen Gesetzen ist es das Bundeskanzleramt, denn es betreibt das RIS. Für den Weg davor haben wir keine zuständige Stelle gefunden.',
       ],
     },

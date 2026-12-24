@@ -36,8 +36,8 @@
  *
  * WHAT A TABLE SHOWS STANDS UNDER ITS OWN HEADING, not in two paragraphs
  * over both (maintainer, 24.12.2026): the second had no word of its own, and
- * nothing said that a line opens and what is in it. When a box is ticked
- * stands under both, for who wants to know.
+ * nothing said that a line opens and what is in it. By which rule a box is
+ * ticked stands in the memo the credit line leads to.
  *
  * The chosen name is in the select. A screen reader hears it once more when
  * it changes, for it also changes by a link in an opened line.
@@ -86,7 +86,8 @@ const LEGENDE = Object.keys(DE.legende) as VisionHaken[]
         <VisionListenzeilen :kopf="DE.kopfFuerAlle" :gruppen="VISION_GEMEINSAM" />
       </TableFrame>
     </PageSubsection>
-    <SectionCredits :sources="[]" :marked="false" own="Zusammenfassung" :as-of="DE.asOf" />
-    <p class="mt-2 text-sm leading-relaxed text-ink-secondary">{{ DE.regel }} <ExternalLink :href="DE.belege.href" class="link-inline">{{ DE.belege.label }}</ExternalLink></p>
+    <SectionCredits :sources="[]" :marked="false" own="Zusammenfassung" :as-of="DE.asOf">
+      <ExternalLink :href="DE.belege.href" class="link-muted">{{ DE.belege.label }}</ExternalLink>
+    </SectionCredits>
   </div>
 </template>

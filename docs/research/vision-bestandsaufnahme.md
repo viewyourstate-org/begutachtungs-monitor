@@ -2,7 +2,7 @@
 
 **Stand 24.12.2026.** Die Belege zur Vision (`/vision`, `/vision/luecken`,
 `/vision/aenderungen`): zu jeder Antwort der Übersicht, zu jedem Kästchen der
-Häkchenliste, zu den Antworten auf Einwände, zu den Beschlüssen auf der
+Liste, zu den Antworten auf Einwände, zu den Beschlüssen auf der
 Zeitleiste und zu den Zahlen im Text. Nur Gesetze, keine Verordnungen.
 
 ## 1. Frage und Maßstab
@@ -11,7 +11,7 @@ Beantwortet jede Station auf dem Weg eines Gesetzes die sieben Fragen der
 Seite? In der Übersicht zählt, ob die Antwort überhaupt veröffentlicht ist,
 als Daten, als Dokument oder auf einer Website. Ob der Monitor sie liest,
 fragt die Übersicht nicht. Das Gesetzblatt steht bei allen zehn im RIS. Was
-dort in welchem Feld steht, ist für die Häkchenliste gezählt (Abschnitt 5).
+dort in welchem Feld steht, ist für die Liste gezählt (Abschnitt 5).
 Eine Lücke der Übersicht ist nur dabei: Kärntens Gesetzblatt nennt die Vorlage
 nirgends, weder in einem Feld (0 von 66) noch im Text (0 von 27 gelesenen).
 Darum steht es dort auf „teilweise“.
@@ -402,7 +402,7 @@ Station wurde am 23.12.2026 gelesen:
 Einen Verweis vom Entwurf zur Vorlage oder zurück gibt es bei diesem Gesetz
 nicht.
 
-## 5. Die Häkchenliste
+## 5. Die Liste „Der Stand bei Bund und Ländern“
 
 Ein Kästchen hat ein Häkchen, wenn die Angabe veröffentlicht ist, oder, bei
 der Datenstruktur, wenn das Dokument im genannten Format abrufbar ist. Die

@@ -67,7 +67,7 @@ export type VisionTeil = keyof typeof VISION_PART_NAME_DE
 export const VISION_TEILE: readonly { key: VisionTeil; path: string; name: string; text: string; tuer: string }[] = [
   { key: 'worum', path: VISION_PATH, name: VISION_PART_NAME_DE.worum, text: 'Wie ein Gesetz entsteht, warum man seinen Weg so schwer verfolgen kann und wem es hilft, wenn das einfacher wird.', tuer: 'Wie ein Gesetz entsteht und warum man seinen Weg so schwer verfolgen kann.' },
   { key: 'luecken', path: VISION_GAPS_PATH, name: VISION_PART_NAME_DE.luecken, text: 'Was jede Station sagen sollte, wo es schon eine gemeinsame Datenstruktur gibt und was Bund und Länder heute veröffentlichen.', tuer: 'Sieben Fragen, und was zehn Stellen heute darauf antworten.' },
-  { key: 'aendern', path: VISION_CHANGES_PATH, name: VISION_PART_NAME_DE.aendern, text: 'Eine Häkchenliste für den Bund und jedes Land, ein Vorschlag für die gemeinsame Datenstruktur und Antworten auf Einwände.', tuer: 'Eine Häkchenliste für den Bund und jedes Land.' },
+  { key: 'aendern', path: VISION_CHANGES_PATH, name: VISION_PART_NAME_DE.aendern, text: 'Der Stand bei Bund und Ländern, ein Vorschlag für die gemeinsame Datenstruktur und Antworten auf Einwände.', tuer: 'Was beim Bund und in jedem Land schon vorhanden ist und wer den Rest ergänzen kann.' },
 ]
 export const VISION_TEILE_DE = {
   nav: 'Die drei Teile der Vision',
@@ -80,7 +80,7 @@ export const VISION_TEILE_DE = {
     lead: 'Vom Entwurf bis zum Gesetzblatt geht ein Gesetz durch mehrere Stationen. Wer es verfolgen will, stellt an jeder dieselben Fragen. Was der Bund und die neun Länder heute darauf antworten, haben wir nachgesehen.',
   },
   aendern: {
-    description: 'Was Ministerien und Parlament, Landesregierungen und Landtage und das Bundeskanzleramt tun können, damit man den Weg jedes Gesetzes verfolgen kann: eine Häkchenliste für den Bund und jedes Land, ein Vorschlag für die gemeinsame Datenstruktur und Antworten auf Einwände.',
+    description: 'Was Ministerien und Parlament, Landesregierungen und Landtage und das Bundeskanzleramt tun können, damit man den Weg jedes Gesetzes verfolgen kann: der Stand bei Bund und Ländern, ein Vorschlag für die gemeinsame Datenstruktur und Antworten auf Einwände.',
     lead: ['Vom Entwurf bis zum Gesetzblatt sollte man den Weg jedes Gesetzes verfolgen können, beim Bund und in jedem Land. Das meiste dafür gibt es schon: offene Standards und einen gemeinsamen Ort, das RIS, das Rechtsinformationssystem des Bundes. Für die Entwürfe der Länder muss es noch geöffnet werden. Trotzdem muss niemand warten: Jede Institution kann bei sich anfangen.', 'Wer mitmacht, hat selbst etwas davon: Jede Angabe wird nur einmal erfasst, und was veröffentlicht ist, muss niemand auf Anfrage heraussuchen.'],
   },
 } as const
@@ -360,11 +360,11 @@ export const VISION_UEBERBLICK_DE = {
   legende: { ja: 'alles veröffentlicht', teils: 'teilweise', fehlt: 'fehlt', gesperrt: 'für Programme ganz oder teils gesperrt' },
   antwort: { ja: 'beantwortet', fehlt: 'fehlt', gesperrt: 'für Programme gesperrt' },
   lizenz: { ja: 'mit freier Lizenz', teils: 'nur für einen Teil oder unklar', fehlt: 'nicht angegeben' },
-  gesetzblatt: 'Wie bei allen zehn steht es im RIS: an einem Ort, in einer gemeinsamen Datenstruktur, über eine Schnittstelle abrufbar, mit fester Adresse und offener Lizenz. Ob Vorlage und EU‑Richtlinie dort in eigenen Feldern stehen, zeigt die Häkchenliste.',
+  gesetzblatt: 'Wie bei allen zehn steht es im RIS: an einem Ort, in einer gemeinsamen Datenstruktur, über eine Schnittstelle abrufbar, mit fester Adresse und offener Lizenz. Ob Vorlage und EU‑Richtlinie dort in eigenen Feldern stehen, zeigt die Liste im dritten Teil.',
   /** The day the inventory was read, as the credit line prints it. */
   asOf: '24.12.2026',
   /** In a whole opened row, to the same publisher's list on the third part. */
-  liste: 'Zur Häkchenliste',
+  liste: 'Zur Liste im dritten Teil',
 } as const
 
 /* ------------------------------------------------------------------ */

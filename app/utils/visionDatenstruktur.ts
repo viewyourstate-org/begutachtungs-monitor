@@ -129,6 +129,20 @@ type DokumentKey = (typeof DOKUMENTE)[number]['key']
 const mit = (...keys: DokumentKey[]): readonly VisionDokumentVorschlag[] => keys.map((key) => DOKUMENTE.find((d) => d.key === key)!)
 
 /**
+ * What each standard is, in one sentence, for the whole third part: the
+ * proposal opens with it, and an opened line of the checklist says it of its
+ * structure (maintainer, 24.12.2026: a standard may be explained in more
+ * than one way across the parts, but on one page in the same words).
+ */
+export const VISION_STANDARD_DE = {
+  eli: 'Der europäische Standard für feste Adressen von Gesetzen, dazu einheitliche Angaben und Verweise zwischen ihnen.',
+  ris: 'Das Format (XML), in dem im RIS die Gesetzblätter und die Entwürfe des Bundes stehen.',
+  eliDl: 'Der europäische Standard für Entwürfe und Verfahren, eine Erweiterung von ELI: wer etwas tut, wann, mit welchem Ergebnis und unter welcher Nummer.',
+  felder: 'Zu jeder Stellungnahme dieselben Angaben.',
+  dcatAp: 'Der europäische Standard für Verzeichnisse offener Daten, wie data.gv.at eines ist.',
+} as const
+
+/**
  * THE STANDARDS ARE THE PROPOSAL'S HEADINGS (maintainer, 24.12.2026): each
  * is explained in sight, over the documents that use it. Until that day the
  * documents stood three times on the page: in a table of where everything
@@ -140,7 +154,7 @@ export const VISION_VORSCHLAG: readonly VisionStrukturVorschlag[] = [
     key: 'eli',
     name: 'ELI',
     wo: 'überall',
-    text: 'Der europäische Standard für feste Adressen von Gesetzen, dazu einheitliche Angaben und Verweise zwischen ihnen. In der EU freiwillig. Das RIS verwendet die Adressen schon für Gesetzblätter und geltendes Recht.',
+    text: `${VISION_STANDARD_DE.eli} In der EU freiwillig. Das RIS verwendet die Adressen schon für Gesetzblätter und geltendes Recht.`,
     links: [{ label: 'ELI bei EUR‑Lex', href: 'https://eur-lex.europa.eu/eli-register/about.html' }],
     dokumente: mit('kopf'),
   },
@@ -148,7 +162,7 @@ export const VISION_VORSCHLAG: readonly VisionStrukturVorschlag[] = [
     key: 'ris',
     name: 'RIS‑Format',
     wo: 'im RIS',
-    text: 'Das Format (XML), in dem im RIS die Gesetzblätter und die Entwürfe des Bundes stehen. Damit arbeiten Bund und Länder schon. Akoma Ntoso, den internationalen Standard für Gesetzestexte, muss keine Stelle eigens einführen: Das RIS könnte seine Texte einmal für alle zehn umwandeln.',
+    text: `${VISION_STANDARD_DE.ris} Damit arbeiten Bund und Länder schon. Akoma Ntoso, den internationalen Standard für Gesetzestexte, muss keine Stelle eigens einführen: Das RIS könnte seine Texte einmal für alle zehn umwandeln.`,
     links: [
       { label: 'Offene Daten des RIS', href: 'https://www.ris.bka.gv.at/UI/Ogd.aspx' },
       { label: 'Akoma Ntoso bei OASIS', href: 'https://www.oasis-open.org/news/announcements/akoma-ntoso-version-1-0-becomes-an-oasis-standard/' },
@@ -159,7 +173,7 @@ export const VISION_VORSCHLAG: readonly VisionStrukturVorschlag[] = [
     key: 'eli-dl',
     name: 'ELI‑DL',
     wo: 'im Register jedes Landtags und im Parlament',
-    text: 'Erweitert ELI um Entwürfe und Verfahren: wer etwas tut, wann, mit welchem Ergebnis und unter welcher Nummer. Das Register bleibt und gibt seine Angaben zusätzlich so aus. Fassung 3 von 2023, verwendet vom Europäischen Parlament. Verantwortlich ist die ELI Task Force. Ob eine weitere Fassung kommt, ist offen.',
+    text: `${VISION_STANDARD_DE.eliDl} Das Register bleibt und gibt seine Angaben zusätzlich so aus. Fassung 3 von 2023, verwendet vom Europäischen Parlament. Verantwortlich ist die ELI Task Force. Ob eine weitere Fassung kommt, ist offen.`,
     links: [{ label: 'ELI‑DL, Fassung 3', href: 'https://interoperable-europe.ec.europa.eu/collection/eli-european-legislation-identifier/solution/eli-ontology-draft-legislation-eli-dl/release/3' }],
     dokumente: mit('verfahren'),
   },
@@ -167,7 +181,7 @@ export const VISION_VORSCHLAG: readonly VisionStrukturVorschlag[] = [
     key: 'felder',
     name: 'gemeinsame Felder',
     wo: 'bei jeder Landesregierung, beim Bund im Parlament',
-    text: 'Für Stellungnahmen haben wir auch anderswo in Europa keinen fertigen Standard gefunden. Es genügt, wenn sich Bund und Länder auf dieselben Angaben einigen.',
+    text: `${VISION_STANDARD_DE.felder} Einen fertigen Standard dafür haben wir auch anderswo in Europa nicht gefunden. Es genügt, wenn sich Bund und Länder auf diese Angaben einigen.`,
     links: [],
     dokumente: mit('stellungnahmen'),
   },
@@ -175,7 +189,7 @@ export const VISION_VORSCHLAG: readonly VisionStrukturVorschlag[] = [
     key: 'dcat-ap',
     name: 'DCAT‑AP',
     wo: 'auf data.gv.at',
-    text: 'Der europäische Standard für Verzeichnisse offener Daten, wie data.gv.at eines ist. Ein Eintrag sagt, wo die Daten liegen und unter welcher Lizenz man sie verwenden darf. Einen eigenen brauchen nur die Stellungnahmen und das Verfahren. Für alles, was im RIS steht, gibt es ihn schon.',
+    text: `${VISION_STANDARD_DE.dcatAp} Ein Eintrag sagt, wo die Daten liegen und unter welcher Lizenz man sie weiterverwenden darf. Einen eigenen brauchen nur die Stellungnahmen und das Verfahren. Für alles, was im RIS steht, gibt es ihn schon.`,
     links: [{ label: 'DCAT‑AP für Österreich', href: 'https://www.dcat-ap.at/' }],
     dokumente: [],
   },

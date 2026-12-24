@@ -281,7 +281,9 @@ table. What an entry holds, and the other areas: `docs/decisions.md`.
   could do little with it: it named five standards before anything explained
   them, and its documents came again right under it. What it alone said, where
   each document lies in the end, stands in the proposal under the standard's
-  name; the end itself is the list's first sentence.
+  name. A sentence on the end itself („Am Ende ist bei allen zehn jedes Kästchen
+  angehakt …“) took its place over the list for some hours and went too
+  (maintainer, the same day): the head of the page and the proposal say it.
 - **The text's structure is the „RIS‑Format", and Akoma Ntoso comes from
   it:** the RIS holds every Gesetzblatt in its own format already, and can
   give out the international one once for all ten, a box of the
@@ -329,7 +331,10 @@ table. What an entry holds, and the other areas: `docs/decisions.md`.
   24.12.2026: look at the texts again that describe the tables). Two
   paragraphs over both lists explained the first alone, and nothing said that
   a line opens, though what a box takes and who has it already is in there.
-  When a box is ticked stands in small print under both.
+  When a box is ticked stood in a paragraph under both and went (maintainer,
+  the same day): the legend says it as far as a reader needs it, and the rule
+  in full is in the memo. The credit line leads there, „Belege zu jedem
+  Kästchen“, where sources stand on every page.
 - **The sheet says who can fill how many of the empty boxes** (24.12.2026;
   `visionWerKann`), under the choice: its government, its parliament, and the
   rest that waits for the Bundeskanzleramt or a common rule. It is what the
@@ -352,9 +357,21 @@ table. What an entry holds, and the other areas: `docs/decisions.md`.
 - **An entry has one name in the list and in the proposal** (24.12.2026;
   `tests/vision.test.ts`). „Antworten" there and „Antwort je Anregung" here
   kept a reader from laying the two side by side.
-- **The heading is „Häkchenliste für Bund und Länder"** (24.12.2026), the word
-  the row of parts and the overview's link use. „Was vorhanden ist und was
-  noch fehlt" was nearly the second part's name.
+- **The heading is „Der Stand bei Bund und Ländern"** (maintainer,
+  24.12.2026): „Häkchenliste" did not sound professional to him, and the word
+  is gone from the pages. The row of parts has the same words; the overview
+  leads to „die Liste im dritten Teil". „Was vorhanden ist und was noch
+  fehlt" was nearly the second part's name.
+- **On one page a standard is explained in the same words** (maintainer,
+  24.12.2026; `VISION_STANDARD_DE`). Parts 2 and 3 may each explain it their
+  own way: what matters is that a reader understands the standards and what
+  they are good for, and seeing them more than once helps. On the third part
+  the opened line and the proposal had two sentences each for the RIS‑Format
+  and for ELI‑DL.
+- **„Antwort je Anregung" is said to be a practice** (maintainer,
+  24.12.2026), at the box and in the worry about Stellungnahmen: it comes
+  with every Vorlage, while most boxes are ticked by setting something up
+  once. For now in words; a better form for it is open.
 - **A button beside the choice copies the chosen list's address**
   (24.12.2026), since the list is there to be passed on. A line below both
   lists said until then that the browser's address could be.

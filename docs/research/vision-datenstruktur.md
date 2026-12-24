@@ -3,7 +3,7 @@
 **Stand 24.12.2026. Vorschlag des Begutachtungs-Monitors, keine amtliche
 Regel. Noch keiner Stelle gezeigt.** Er steht in Kurzform unter
 `/vision/aenderungen#vorschlag` (`app/utils/visionDatenstruktur.ts`), und aus
-ihm entstehen die Kästchen der Häkchenliste (`app/utils/visionHaekchen.ts`).
+ihm entstehen die Kästchen der Liste („Der Stand bei Bund und Ländern“, `app/utils/visionHaekchen.ts`).
 
 ## 1. In Kürze
 
@@ -56,7 +56,7 @@ zusammengelegt, nennt die Vorlage beide Nummern.
 
 ## 3. Die sieben Dokumente
 
-Auf der Seite heißen fünf Angaben wie ihre Kästchen in der Häkchenliste:
+Auf der Seite heißen fünf Angaben wie ihre Kästchen in der Liste:
 Antworten „Antwort je Anregung“, Klubs „Welche Klubs ihn einbringen“, Stand
 „Was daraus wurde“, Abstimmungen „Wer wie gestimmt hat“ und Mitreden „Ob man
 noch mitreden kann“. Hier stehen die kurzen Namen, wie sie ein Feld hätte.
