@@ -262,7 +262,8 @@ table. What an entry holds, and the other areas: `docs/decisions.md`.
   lines showed the Gesetzblatt beside the Entwurf, after the questions.
 - **Under each question a line says whether there is a standard for it
   already** (maintainer, 24.12.2026), in plain words first and the name last,
-  which leads to that standard in our proposal. It is the argument for who
+  which leads to that standard in our proposal. Each says whose it is,
+  Austrian, European or international, or none would. It is the argument for who
   makes laws: five of the seven are solved. The first version was a column
   „Offener Standard" with the names on top, and a layperson gave up at
   „ELI‑DL" and „DCAT‑AP". For some hours one sentence under all seven took

@@ -278,8 +278,8 @@ export const VISION_PARAGRAPH: LawDiffSegment[] = [
 const standard = (key: string, label: string) => ({ label, href: visionStandardHref(key) })
 
 /**
- * `standard`: whether there is one for it already, first in plain words, the
- * name last or beside them (`docs/decisions/vision.md`, „The second part").
+ * `standard`: whether there is one for it already, first in plain words with
+ * whose it is (Austrian, European, international), then the name (`docs/decisions/vision.md`, „The second part").
  */
 export const VISION_FRAGE_DE: Readonly<Record<VisionFrage, { text: string; standard: readonly (string | { label: string; href: string })[]; beispiel: readonly string[] }>> = {
   dokumente: {
@@ -299,12 +299,12 @@ export const VISION_FRAGE_DE: Readonly<Record<VisionFrage, { text: string; stand
   },
   text: {
     text: 'In Paragraphen gegliedert, nicht nur als PDF. Dann lässt sich jede Fassung mit der vorigen vergleichen.',
-    standard: ['Dafür gibt es schon das ', standard('ris', 'RIS‑Format'), ', in dem alle Gesetzblätter stehen, und international ', standard('ris', 'Akoma Ntoso'), '.'],
+    standard: ['Dafür gibt es schon das österreichische ', standard('ris', 'RIS‑Format'), ', in dem alle Gesetzblätter stehen, und den internationalen Standard ', standard('ris', 'Akoma Ntoso'), '.'],
     beispiel: [],
   },
   zusammenhang: {
     text: 'Jede Station verweist auf die davor, das Gesetz auch auf die Gesetze anderer Ebenen, die es umsetzt oder ausführt. Alle Stationen tragen dieselbe Nummer. So findet ein Programm auch den Weg nach vorne.',
-    standard: ['Dafür gibt es schon ', standard('eli', 'ELI'), ' für die Verweise und ', standard('eli-dl', 'ELI‑DL'), ' für die gemeinsame Nummer.'],
+    standard: ['Dafür gibt es schon zwei europäische Standards: ', standard('eli', 'ELI'), ' für die Verweise und ', standard('eli-dl', 'ELI‑DL'), ' für die gemeinsame Nummer.'],
     beispiel: ['verweist auf: Entwurf, Richtlinie (EU) 2023/2413'],
   },
   mitreden: {

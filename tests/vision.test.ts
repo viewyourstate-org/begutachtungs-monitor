@@ -445,6 +445,8 @@ describe('the seven questions', () => {
     // Every standard of the proposal answers a question here, and none of the lines is a bare name.
     expect(new Set(links.map((l) => l.label).filter((l) => l !== 'Akoma Ntoso'))).toEqual(new Set(VORSCHLAG.VISION_VORSCHLAG.map((x) => x.name)))
     for (const z of zeilen) expect(z[0]).toMatch(/^Dafür (gibt es schon|braucht es keinen Standard|fehlt noch ein fertiger Standard)/)
+    // Whose it is stands before the name, at every one.
+    for (const z of zeilen) if (/gibt es schon/.test(z[0] as string)) expect(z[0]).toMatch(/österreichische|europäische/)
   })
 })
 

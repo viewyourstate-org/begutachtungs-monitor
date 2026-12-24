@@ -190,7 +190,7 @@ const mit = (...keys: DokumentKey[]): readonly VisionDokumentVorschlag[] => keys
  */
 export const VISION_STANDARD_DE = {
   eli: 'Der europäische Standard für feste Adressen von Gesetzen, dazu einheitliche Angaben und Verweise zwischen ihnen.',
-  ris: 'Das Format (XML), in dem im RIS die Gesetzblätter aller zehn stehen.',
+  ris: 'Das österreichische Format (XML), in dem im RIS die Gesetzblätter aller zehn stehen.',
   eliDl: 'Der europäische Standard für den Weg eines Gesetzes bis zum Beschluss.',
   felder: 'Zu jeder Stellungnahme dieselben Angaben.',
   dcatAp: 'Der europäische Standard für Verzeichnisse offener Daten, wie data.gv.at eines ist.',
