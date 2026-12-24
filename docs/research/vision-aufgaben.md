@@ -68,8 +68,8 @@ des Landes, dort steht sie bei der Landesregierung.
 |---|---|---|---|
 | 18 | Bundeskanzleramt | Das RIS für Entwürfe der Länder öffnen | ein Land dort einen Entwurf und eine Vorlage veröffentlichen kann |
 | 19 | Bundeskanzleramt | Im RIS ein Feld für den Entwurf anlegen | man beim Gesetzblatt den Entwurf und die Nummer des Verfahrens eintragen kann |
-| 20 | Bund und Länder | Feste Adressen und eine Nummer vereinbaren | die Regel beschlossen und veröffentlicht ist |
-| 21 | Bund und Länder | Die Datenstruktur für das Mitreden festlegen | sie beschlossen und veröffentlicht ist. Vom Monitor kommt ein Vorschlag, als solcher gekennzeichnet |
+| 20 | Bund und Länder | Feste Adressen und eine Nummer vereinbaren | die Regel beschlossen und veröffentlicht ist und feststeht, wer sie betreut |
+| 21 | Bund und Länder | Die Datenstruktur für das Mitreden festlegen | sie beschlossen und veröffentlicht ist und feststeht, wer sie betreut. Vom Monitor kommt ein Vorschlag, als solcher gekennzeichnet |
 
 ## 3. Stand Ende 2026
 
@@ -225,4 +225,7 @@ Einwände.
 - **Der Vorschlag für die Datenstruktur** (Nr. 9, 16, 20, 21): Felder, Namen,
   Pflicht oder nicht, ein ausgefülltes Beispiel. Grundlage ist Abschnitt 6 von
   `mitreden-formate-europa.md`. Vorher zu klären: unter welcher Lizenz ELI‑DL
-  steht und wer es pflegt.
+  steht. Verantwortlich ist die ELI Task Force; die Seite von ELI‑DL ist als
+  archiviert gekennzeichnet, und ob eine weitere Fassung kommt, ist offen
+  (`vision-bestandsaufnahme.md`). Darum gehört zu Nr. 20 und 21, wer die Regel
+  in Österreich betreut.
