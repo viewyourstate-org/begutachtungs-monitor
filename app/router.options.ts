@@ -1,8 +1,8 @@
 /**
  * Nuxt's own scroll behaviour (4.5, `nuxt/dist/pages/runtime/router.options`)
- * with two rules added and one changed.
+ * with three rules added.
  *
- * One in front: a change of the query alone, on the same page, is a change
+ * One in front (`samePageScroll`): a change of the query alone, on the same page, is a change
  * of state and not a navigation, and never scrolls. The pages write their
  * state into the query with `router.replace` — the list's filters
  * (`useDraftFilters`), an opened row of `/rechtslage` (`?zeile=`). Such a
@@ -13,9 +13,9 @@
  * either: then every write scrolls to that anchor, which may be another
  * section.
  *
- * One changed: a hash lands where the first load lands it (`hashAnchor`),
- * on the stand-in an anchor in a sticky head names (`data-anchor-target`),
- * not on the stuck head. Nuxt looks up the hash's own element.
+ * One beside it: Back from an anchor of the same page leads to where the
+ * reader stood, also where the link had changed the query with it
+ * (24.12.2026).
  *
  * One at the end: Back and Forward restore their position only once the page
  * can hold it again, and hold it while the page settles (22.10.2026,
@@ -29,6 +29,7 @@ import type { RouterConfig } from 'nuxt/schema'
 import { START_LOCATION, type RouteLocationNormalized } from 'vue-router'
 import { isChangingPage } from '#app/components/utils'
 import { hashAnchor } from '~/utils/hashAnchor'
+import { samePageScroll } from '~/utils/samePageScroll'
 import { RESTORE_MS, markScrollRestore } from '~/utils/scrollRestore'
 import { USER_INPUT } from '~/utils/anchorHold'
 
@@ -94,14 +95,10 @@ function restorePosition({ left, top }: { left: number; top: number }, isCurrent
 const samePath = (a: RouteLocationNormalized, b: RouteLocationNormalized) =>
   a.path.replace(/\/$/, '') === b.path.replace(/\/$/, '')
 
-const queryChanged = (a: RouteLocationNormalized, b: RouteLocationNormalized) =>
-  JSON.stringify(a.query) !== JSON.stringify(b.query)
-
 /**
- * Where a hash lands: its element or the stand-in it names
- * (`data-anchor-target`, as `hash-anchor.client.ts` follows on the first
- * load), with that element's scroll margin. Resolved when the position is
- * computed, after the new page has rendered.
+ * Where a hash lands: its element, as on the first load
+ * (`hash-anchor.client.ts`), with that element's scroll margin. Resolved
+ * when the position is computed, after the new page has rendered.
  */
 function hashPosition(hash: string, behavior: ScrollBehavior) {
   const el = hashAnchor(hash, (id) => document.getElementById(id))
@@ -119,11 +116,8 @@ export default <RouterConfig>{
     const hashBehavior = (router.options as { scrollBehaviorType?: 'auto' | 'smooth' }).scrollBehaviorType ?? 'auto'
 
     if (samePath(to, from)) {
-      // The rule added in front; below it is Nuxt's, up to the restore at the end.
-      if (!to.hash && queryChanged(to, from)) return false
-      if (from.hash && !to.hash) return savedPosition ?? { left: 0, top: 0 }
-      if (to.hash) return hashPosition(to.hash, hashBehavior)
-      return false
+      const where = samePageScroll(to, from, savedPosition)
+      return where === 'hash' ? hashPosition(to.hash, hashBehavior) : where
     }
 
     const scrollToTop = typeof to.meta.scrollToTop === 'function' ? to.meta.scrollToTop(to, from) : to.meta.scrollToTop

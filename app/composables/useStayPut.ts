@@ -7,7 +7,10 @@
  * hold it themselves, and then the measured shift is 0 (as `DraftListView`
  * does for rows that sort in).
  *
- * Returns the click handler; `opened` is what the click changes.
+ * Returns the click handler; `opened` is what the click changes. A click
+ * that opens the link in another tab or window changes nothing here and is
+ * not kept: the next change, made elsewhere, would jump by as much as the
+ * reader had scrolled since (24.12.2026).
  */
 export function useStayPut(opened: () => unknown): (event: MouseEvent) => void {
   let clicked: { el: HTMLElement; top: number } | null = null
@@ -18,6 +21,8 @@ export function useStayPut(opened: () => unknown): (event: MouseEvent) => void {
     if (Math.abs(shift) >= 1) window.scrollBy({ top: shift, behavior: 'instant' })
   }, { flush: 'post' })
   return (event) => {
+    clicked = null
+    if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return
     const el = event.currentTarget as HTMLElement
     clicked = { el, top: el.getBoundingClientRect().top }
   }

@@ -1169,8 +1169,9 @@ the reasoning in full stands in that component's header comment.
   brings the row into view on a fresh load and never on a click or when
   Back, Forward or a reload puts a position back (`data-deep-link`,
   `hash-anchor.client.ts`; a Land sent its row's address landed at the
-  page's top, 04.12.2026). A cell of a stuck head is measured where it
-  sticks (`data-anchor-target`; no page needs it since 23.12.2026).
+  page's top, 04.12.2026).
+- **Back from an anchor leads to where the reader stood**, also where the
+  link had changed the query with it (`samePageScroll`, 24.12.2026).
 - **A matrix's page is as wide as `/wege` and `/zahlen`** (`max-w-4xl`), and
   a vertical line marks where a group of columns begins
   (`TABLE_NAME_LINE`): after the names, and before the licence, which is no

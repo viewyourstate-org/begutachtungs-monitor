@@ -38,13 +38,6 @@
  * (`history.state.scroll`) or by the browser's navigation type, since a
  * page loaded afresh by Back may carry no saved position. Without
  * JavaScript the page stays at its top.
- *
- * An anchor inside a sticky head may name the element that stands in for
- * it (`data-anchor-target`, 04.12.2026): once the head sticks, the anchor's
- * place is where it sticks, and scrolling to it lands short or long. An
- * opened row whose head sticks names its panel, which stands under the head
- * and does not stick. The router resolves a hash by the same rule
- * (`hashAnchor`).
  */
 import { hashAnchor } from '~/utils/hashAnchor'
 import { START_LOCATION } from 'vue-router'
