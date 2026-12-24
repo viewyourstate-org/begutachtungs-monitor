@@ -5,10 +5,10 @@
  * specimen, on the frame's grey; the one of a law's text shows a word going
  * and a word coming, as the comparisons of the site draw it (`DiffText`).
  *
- * WHICH STANDARD IS FOR WHAT STANDS ON THE THIRD PART, at our proposal
- * (24.12.2026). Until then a third column named one per question. That
- * speaks to who would publish, and this part to who wants to know; one
- * sentence under the questions says how many have a standard and leads there.
+ * WHETHER THERE IS A STANDARD FOR IT ALREADY is a line under each question
+ * (maintainer, 24.12.2026), in plain words, and the name leads to our
+ * proposal on the third part. A third column of names stood here before,
+ * and for some hours one sentence under all seven.
  */
 import { VISION_FRAGEN, type VisionFrage } from '~/utils/visionBestand'
 import { VISION_FRAGE_DE, VISION_FRAGEN_DE as DE, VISION_PARAGRAPH } from '~/utils/visionTexte'
@@ -28,6 +28,7 @@ const COLUMNS = 'grid gap-x-8 lg:grid-cols-[minmax(0,4fr)_minmax(0,3fr)]'
           <div>
             <h3 class="card-heading">{{ f.name }}</h3>
             <p class="mt-1 text-sm leading-relaxed text-ink-secondary">{{ f.text }}</p>
+            <p class="mt-2 text-sm leading-relaxed text-ink"><template v-for="(s, i) in f.standard" :key="i"><template v-if="typeof s === 'string'">{{ s }}</template><NuxtLink v-else :to="s.href" class="link-inline">{{ s.label }}</NuxtLink></template></p>
           </div>
           <div class="text-sm leading-relaxed">
             <p class="mb-1 text-ink-secondary lg:sr-only">{{ DE.beispiel }}</p>
@@ -41,6 +42,5 @@ const COLUMNS = 'grid gap-x-8 lg:grid-cols-[minmax(0,4fr)_minmax(0,3fr)]'
       </ol>
     </div>
     <p class="mt-3 text-sm text-ink-secondary">{{ DE.fuss }}</p>
-    <p class="mt-6 leading-relaxed text-ink-secondary">{{ DE.standards.before }}<NuxtLink :to="DE.standards.link.href" class="link-inline">{{ DE.standards.link.label }}</NuxtLink>{{ DE.standards.after }}</p>
   </div>
 </template>

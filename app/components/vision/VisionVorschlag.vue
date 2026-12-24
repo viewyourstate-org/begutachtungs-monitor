@@ -17,6 +17,7 @@
  * say something here („Tag", „Station davor"). They stood in a sentence at
  * the end, where nobody could tell what it spoke of.
  */
+import { visionStandardId } from '#shared/utils/visionAddress'
 import { VISION_VORSCHLAG, VISION_VORSCHLAG_DE as DE } from '~/utils/visionDatenstruktur'
 
 /** The dot stays with the name before it, so that no line begins with one. */
@@ -27,7 +28,7 @@ const SPALTEN = 'gap-x-6 @[44rem]:grid @[44rem]:grid-cols-[14rem_minmax(0,1fr)]'
 <template>
   <div>
     <div class="@container mt-6 divide-y divide-hairline overflow-hidden rounded-xl border border-hairline bg-surface">
-      <section v-for="s in VISION_VORSCHLAG" :key="s.key">
+      <section v-for="s in VISION_VORSCHLAG" :id="visionStandardId(s.key)" :key="s.key" class="scroll-mt-4">
         <div class="px-5 py-4" :class="SPALTEN">
           <div>
             <h3 class="card-heading first-letter:uppercase">{{ s.name }}</h3>

@@ -431,11 +431,18 @@ describe('the checklist', () => {
 })
 
 describe('the seven questions', () => {
-  it('leave the standards to the proposal, which has a link to each one\'s own description', () => {
-    // „gemeinsame Felder" is ours: there is no standard to link.
+  it('say at each whether there is a standard for it, by the name the proposal has and with a link to it', () => {
+    // „gemeinsame Felder" is ours: there is no standard's own description to link.
     for (const g of VORSCHLAG.VISION_VORSCHLAG) expect(g.links.length > 0, g.name).toBe(g.key !== 'felder')
-    expect(JSON.stringify(TEXTE.VISION_FRAGE_DE)).not.toMatch(/ELI|DCAT|Akoma|RIS‑Format/)
-    expect(TEXTE.VISION_FRAGEN_DE.standards.link.href).toBe(`${VISION_CHANGES_PATH}#vorschlag`)
+    const zeilen = Object.values(TEXTE.VISION_FRAGE_DE).map((f) => f.standard)
+    const links = zeilen.flatMap((z) => z.filter((t) => typeof t !== 'string'))
+    for (const { label, href } of links) {
+      const s = VORSCHLAG.VISION_VORSCHLAG.find((x) => href === `${VISION_CHANGES_PATH}#standard-${x.key}`)
+      expect(s?.name, href).toBe(label)
+    }
+    // Every standard of the proposal answers a question here, and none of the lines is a bare name.
+    expect(new Set(links.map((l) => l.label))).toEqual(new Set(VORSCHLAG.VISION_VORSCHLAG.map((x) => x.name)))
+    for (const z of zeilen) expect(z[0]).toMatch(/^Dafür (gibt es schon|braucht es keinen Standard|fehlt noch ein fertiger Standard)/)
   })
 })
 

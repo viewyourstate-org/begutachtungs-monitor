@@ -27,7 +27,7 @@
 import type { LawDiffSegment } from '#shared/types'
 import { BEDINGUNGEN, periodDe } from '#shared/utils/bedingungen'
 import { VISION_PART_NAME_DE } from '#shared/utils/daten'
-import { VISION_GAPS_PATH, VISION_PATH, VISION_CHANGES_PATH, VISION_PROPOSAL_HREF } from '#shared/utils/visionAddress'
+import { VISION_GAPS_PATH, VISION_PATH, VISION_CHANGES_PATH, visionStandardHref } from '#shared/utils/visionAddress'
 import { VISION_STELLEN, visionLuecken, type VisionFrage } from './visionBestand'
 import { VISION_ANTWORT_STUFEN } from './visionDatenstruktur'
 
@@ -263,15 +263,6 @@ export const VISION_FRAGEN_DE = {
   lead: 'An jeder Station sollte man Antworten auf dieselben sieben Fragen finden, beim Bund und in jedem Land. Stehen sie in einer gemeinsamen Datenstruktur, kann ein Programm sie überall auf dieselbe Weise abrufen. Gibt es an einer Station etwas nicht, sagt sie das ausdrücklich.',
   frage: 'Was die Station sagt',
   beispiel: 'Beispiel',
-  /**
-   * What the column „Offener Standard" said until 24.12.2026. Which
-   * standard is for what is the proposal's, on the third part.
-   */
-  standards: {
-    before: 'Für fünf der sieben Fragen gibt es schon offene Standards. Für das Mitreden fehlt noch ein fertiger, und damit alles auffindbar bleibt, braucht es eine Zusage jeder Stelle. Welcher Standard wofür da ist, steht bei ',
-    link: { label: 'unserem Vorschlag im dritten Teil', href: VISION_PROPOSAL_HREF },
-    after: '.',
-  } satisfies VisionLinkText,
   fuss: 'Die Beispiele gehören zu einem Salzburger Gesetz von 2025. Der Paragraph ist erfunden, der Verweis auf den Entwurf und die vier Stufen der Antwort sind ein Ziel.',
 } as const
 
@@ -283,33 +274,47 @@ export const VISION_PARAGRAPH: LawDiffSegment[] = [
   { type: 'equal', text: 'Monate.' },
 ]
 
-export const VISION_FRAGE_DE: Readonly<Record<VisionFrage, { text: string; beispiel: readonly string[] }>> = {
+/** A standard's name, leading to what our proposal says of it. */
+const standard = (key: string, label: string) => ({ label, href: visionStandardHref(key) })
+
+/**
+ * `standard`: whether there is one for it already, first in plain words, the
+ * name last or beside them (`docs/decisions/vision.md`, „The second part").
+ */
+export const VISION_FRAGE_DE: Readonly<Record<VisionFrage, { text: string; standard: readonly (string | { label: string; href: string })[]; beispiel: readonly string[] }>> = {
   dokumente: {
     text: 'Jedes hat eine feste Adresse, die sich nie ändert, auch jede spätere Fassung. Ein Link führt dann in zehn Jahren noch zum selben Text.',
+    standard: ['Dafür gibt es schon einen europäischen Standard für feste Adressen: ', standard('eli', 'ELI'), '.'],
     beispiel: ['ris.bka.gv.at/eli/lgbl/SA/2025/53/20250616'],
   },
   auffindbar: {
     text: 'Auch nach dem Ende der Station, mit Entwurf und Stellungnahmen. Sonst lässt sich später nicht mehr zeigen, was aus ihnen wurde.',
+    standard: ['Dafür braucht es keinen Standard, sondern eine Zusage jeder Stelle.'],
     beispiel: ['dauerhaft, unter derselben Adresse'],
   },
   ereignis: {
     text: 'Wer was getan hat, an welchem Tag, mit welchem Ergebnis. Dann sieht man jederzeit, wo ein Gesetz gerade steht.',
+    standard: ['Dafür gibt es schon einen europäischen Standard für den Weg eines Gesetzes: ', standard('eli-dl', 'ELI‑DL'), '.'],
     beispiel: ['Landtag Salzburg, 04.06.2025: Beschluss, einstimmig'],
   },
   text: {
     text: 'In Paragraphen gegliedert, nicht nur als PDF. Dann lässt sich jede Fassung mit der vorigen vergleichen.',
+    standard: ['Dafür gibt es schon das ', standard('ris', 'RIS‑Format'), ', in dem alle Gesetzblätter stehen, und international Akoma Ntoso.'],
     beispiel: [],
   },
   zusammenhang: {
     text: 'Jede Station verweist auf die davor, das Gesetz auch auf die Gesetze anderer Ebenen, die es umsetzt oder ausführt. Alle Stationen tragen dieselbe Nummer. So findet ein Programm auch den Weg nach vorne.',
+    standard: ['Dafür gibt es schon ', standard('eli', 'ELI'), ' für die Verweise und ', standard('eli-dl', 'ELI‑DL'), ' für die gemeinsame Nummer.'],
     beispiel: ['verweist auf: Entwurf, Richtlinie (EU) 2023/2413'],
   },
   mitreden: {
     text: 'Ob man hier eine Stellungnahme abgeben kann, bis wann und wo. Danach: was aus jeder Stellungnahme wurde, in vier Stufen, und warum.',
+    standard: ['Dafür fehlt noch ein fertiger Standard. Es genügt, wenn sich Bund und Länder auf ', standard('felder', 'gemeinsame Felder'), ' einigen.'],
     beispiel: ['Begutachtung: Frist, E‑Mail‑Adresse, 6 Stellungnahmen', `Vorlage: ${VISION_ANTWORT_STUFEN.slice(0, -1).join(', ')} oder ${VISION_ANTWORT_STUFEN.at(-1)}`],
   },
   lizenz: {
     text: 'Eine Lizenz bei den Daten sagt, ob man sie kopieren, auswerten und weitergeben darf, etwa für eine Zeitung, eine Forschungsarbeit oder ein Werkzeug wie diesen Monitor.',
+    standard: ['Dafür gibt es schon einen europäischen Standard für Verzeichnisse wie data.gv.at, mit einer eigenen Angabe für die Lizenz: ', standard('dcat-ap', 'DCAT‑AP'), '.'],
     beispiel: ['CC BY 4.0: frei verwendbar, wenn man die Quelle nennt'],
   },
 }

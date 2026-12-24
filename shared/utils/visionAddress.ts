@@ -26,8 +26,9 @@ export const VISION_CHANGES_PATH = '/vision/aenderungen'
 export const VISION_SOURCE_PARAM = 'quelle'
 /** On the third part, `?dokument=vorlage` opens a line of the checklist. */
 export const VISION_DOC_PARAM = 'dokument'
-/** Our proposal for the common data structure. */
-export const VISION_PROPOSAL_HREF = `${VISION_CHANGES_PATH}#vorschlag`
+/** The anchor of one standard in our proposal on the third part, by its key there (`VISION_VORSCHLAG`). */
+export const visionStandardId = (key: string) => `standard-${key}`
+export const visionStandardHref = (key: string) => `${VISION_CHANGES_PATH}#${visionStandardId(key)}`
 
 /** One of the ten that make laws: the Bund or a Land. */
 export type VisionStelle = 'bund' | LandCode

@@ -260,13 +260,15 @@ table. What an entry holds, and the other areas: `docs/decisions.md`.
   (maintainer, the same day: the monitor is not the main reason), and this is
   the figure that says it. The monitor is named as proof only. Before, two
   lines showed the Gesetzblatt beside the Entwurf, after the questions.
-- **The questions stand without a standard at each** (maintainer,
-  24.12.2026). A column „Offener Standard" named five of them, which speaks to
-  who publishes, on the part that asks for the reader. One
-  sentence says that standards exist and where the proposal names them; what
-  each is good for stands there. For the seventh question, „Wie kann ich
-  mitreden?", no finished one was found: ELI‑DL is the frame, has no field
-  for where one writes to, and who keeps it today is open
+- **Under each question a line says whether there is a standard for it
+  already** (maintainer, 24.12.2026), in plain words first and the name last,
+  which leads to that standard in our proposal. It is the argument for who
+  makes laws: five of the seven are solved. The first version was a column
+  „Offener Standard" with the names on top, and a layperson gave up at
+  „ELI‑DL" and „DCAT‑AP". For some hours one sentence under all seven took
+  its place; which standard is for which question then stood nowhere. For
+  „Wie kann ich mitreden?" no finished one was found: ELI‑DL is the frame,
+  has no field for where one writes to, and who keeps it today is open
   (`docs/research/mitreden-formate-europa.md`, section 6).
 - **What the table alone said moved, it was not dropped** (maintainer,
   24.12.2026). Where a document lies today and since when, with the
