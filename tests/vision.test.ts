@@ -541,6 +541,8 @@ describe('what the inventory knows', () => {
           // The draft's day and whether it stays are said once with the Frist; a closed register once per line.
           if (a.frage === 'auffindbar' && station !== 'vorlage' && station !== 'parlament') continue
           if (station === 'entwurf' && a.frage === 'ereignis') continue
+          // Where the Vorlage lies says what it is in („Register des Landtags und PDF"), right before since when.
+          if (station === 'vorlage' && a.frage === 'dokumente') continue
           if (a.stand === 'gesperrt') continue
           if (!worte.includes(a.worte)) fehlen.push(`${name}, ${station}, ${a.frage}`)
         }

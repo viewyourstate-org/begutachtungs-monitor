@@ -86,7 +86,7 @@ export const VISION_BESTAND: Readonly<Record<VisionStelle, VisionBestand>> = {
   bund: {
     stationen: {
       entwurf: {
-        dokumente: ['ja', 'Beim Parlament, fast immer auch im RIS.'],
+        dokumente: ['ja', 'Auch beim Parlament.'],
         auffindbar: ['ja', 'Im RIS seit etwa 2004.'],
         ereignis: ['ja', 'Ministerium, Titel und Beginn.'],
         text: ['ja', 'Gesetzestext, fast immer mit Erläuterungen.'],
@@ -120,7 +120,7 @@ export const VISION_BESTAND: Readonly<Record<VisionStelle, VisionBestand>> = {
   bgld: {
     stationen: {
       entwurf: {
-        dokumente: ['ja', 'Im Archiv des Landes.'],
+        dokumente: ['ja', 'Im Archiv des Landes, mindestens seit 2018.'],
         auffindbar: ['ja', 'Seit 2007.'],
         ereignis: ['fehlt', 'Der Beginn fehlt.'],
         text: ['ja', 'Als PDF.'],
@@ -154,7 +154,7 @@ export const VISION_BESTAND: Readonly<Record<VisionStelle, VisionBestand>> = {
   ktn: {
     stationen: {
       entwurf: {
-        dokumente: ['ja', 'Auf der Website des Landes, fast immer mit Erläuterungen.'],
+        dokumente: ['ja', 'Mindestens seit 2021, fast immer mit Erläuterungen.'],
         auffindbar: ['ja', 'Seit 2021, nach Jahren.'],
         ereignis: ['fehlt', 'Der Beginn fehlt.'],
         text: ['ja', 'Als PDF, meist mit Textgegenüberstellung.'],
@@ -188,7 +188,7 @@ export const VISION_BESTAND: Readonly<Record<VisionStelle, VisionBestand>> = {
   noe: {
     stationen: {
       entwurf: {
-        dokumente: ['ja', 'Auf der Website des Landes, solange die Frist läuft (an zwei Gesetzen gelesen).'],
+        dokumente: ['ja', 'Nur solange die Frist läuft (an zwei Gesetzen gelesen).'],
         auffindbar: ['fehlt', 'Mit dem Ende der Frist geht der Entwurf vom Netz. Oft steht er später wieder bei der Vorlage, in einer „Synopse“.'],
         ereignis: ['fehlt', 'Der Beginn fehlt.'],
         text: ['ja', 'Als PDF.'],
@@ -222,7 +222,7 @@ export const VISION_BESTAND: Readonly<Record<VisionStelle, VisionBestand>> = {
   ooe: {
     stationen: {
       entwurf: {
-        dokumente: ['ja', 'Im Register des Landtags, vom Land verlinkt.'],
+        dokumente: ['ja', 'Vom Land verlinkt.'],
         auffindbar: ['ja', 'Seit 2020.'],
         ereignis: ['ja', 'Beginn und Ende der Frist.'],
         text: ['ja', 'Als PDF.'],
@@ -256,7 +256,7 @@ export const VISION_BESTAND: Readonly<Record<VisionStelle, VisionBestand>> = {
   sbg: {
     stationen: {
       entwurf: {
-        dokumente: ['ja', 'Auf der Website des Landes.'],
+        dokumente: ['ja', 'Mindestens seit 2017.'],
         auffindbar: ['ja', 'Seit 2004.'],
         ereignis: ['ja', 'Titel und Beginn.'],
         text: ['ja', 'Als PDF, teils mit Textgegenüberstellung.'],
@@ -290,7 +290,7 @@ export const VISION_BESTAND: Readonly<Record<VisionStelle, VisionBestand>> = {
   stmk: {
     stationen: {
       entwurf: {
-        dokumente: ['ja', 'Im Register des Landtags und auf der Website des Landes.'],
+        dokumente: ['ja', 'Mindestens seit 2017, auch auf der Website des Landes.'],
         auffindbar: ['ja', 'Nach Angabe des Landes seit November 2000.'],
         ereignis: ['ja', 'Beginn und Ende der Frist.'],
         text: ['ja', 'Als PDF.'],

@@ -66,9 +66,16 @@ const bleibt = (stelle: VisionStelle): VisionKaestchen => {
 /** Before the Gesetzblatt no Land names a licence at the document itself; what it says instead is the inventory's. */
 const lizenz = (stelle: VisionStelle): VisionKaestchen => VISION_BESTAND[stelle].lizenz
 const fuerAlle = (kaestchen: VisionKaestchen) => () => kaestchen
-/** Where a document lies today and since when, in the inventory's words: the second only where somebody could look. */
-const wo = (...fragen: readonly (readonly [VisionStation, VisionFrage])[]) => (stelle: VisionStelle): string =>
-  fragen.map(([station, frage]) => aus(station, frage)(stelle)).filter(([stand], i) => i === 0 || stand === 'ja').map(([, worte]) => worte).join(' ')
+/**
+ * What more there is to say on where a document lies, in the inventory's
+ * words, read on after what it is in („Register des Landtags und PDF. Dort
+ * mindestens seit 1954."). Where nobody could look, the first says so.
+ */
+const wo = (...fragen: readonly (readonly [VisionStation, VisionFrage])[]) => (stelle: VisionStelle): string => {
+  const antworten = fragen.map(([station, frage]) => aus(station, frage)(stelle))
+  const da = antworten.filter(([stand]) => stand === 'ja')
+  return (da.length ? da : antworten.slice(0, 1)).map(([, worte]) => worte).join(' ')
+}
 const land = (stelle: VisionStelle): LandAddresses | null => (stelle === 'bund' ? null : LAND_ADDRESSES[stelle])
 const ENTWUERFE = (stelle: VisionStelle) => (stelle === 'bund' ? BUND_ADDRESS_LIST : [land(stelle)!.drafts])
 const REGISTER = (stelle: VisionStelle) => [land(stelle)?.landtag].filter((a) => a !== undefined)
@@ -181,7 +188,7 @@ export const VISION_DOKUMENTE: readonly DokumentDef[] = [
       },
       { key: 'lizenz', name: 'Lizenz', von: lizenz, braucht: LIZENZ_SATZ },
     ],
-    wo: { worte: wo(['vorlage', 'dokumente'], ['vorlage', 'auffindbar']), links: REGISTER },
+    wo: { worte: (stelle) => wo(['vorlage', aus('vorlage', 'auffindbar')(stelle)[0] === 'ja' ? 'auffindbar' : 'dokumente'])(stelle), links: REGISTER },
     wie: `Ein paar Sätze sagen, was die Begutachtung geändert hat. In einer eigenen Liste daneben steht zu jeder Stellungnahme, was daraus wurde (${VISION_ANTWORT_STUFEN.join(', ')}) und warum. Gleiche Anregungen bekommen eine gemeinsame Antwort.`,
   },
   {
