@@ -104,7 +104,7 @@ export const VISION_BESTAND: Readonly<Record<VisionStelle, VisionBestand>> = {
         ereignis: ['ja', 'Tag des Einlangens.'],
         text: ['ja', 'Gesetzestext und Erläuterungen.'],
         zusammenhang: ['fehlt', 'Geht ein Entwurf als Antrag weiter, fehlt der Verweis. Bei zusammengelegten Entwürfen fehlt er manchmal.'],
-        mitreden: ['fehlt', '105 von 119 Vorlagen sagen nicht, was sie aus der Begutachtung übernommen haben.'],
+        mitreden: ['fehlt', '107 von 119 Vorlagen sagen nicht, was sie aus der Begutachtung übernommen haben.'],
       },
       parlament: {
         dokumente: ['ja', 'Ausschussbericht, Beschluss und Stenographisches Protokoll.'],

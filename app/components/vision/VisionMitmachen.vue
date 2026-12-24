@@ -1,34 +1,51 @@
 <script setup lang="ts">
 /**
- * What one can do now, the end of the third part (24.12.2026): open one's
- * own list and begin, or write to us.
+ * „Was kann ich tun?", the end of every part (24.12.2026): an answer for each
+ * who may ask it. Who works in a government or a parliament opens their own
+ * list, who sits in one asks or moves, everyone else gets the sentences to
+ * send, and an AI assistant can help all three (`VisionAssistent`). On the
+ * third part one can also write to us (`schreiben`).
  *
- * AT THE END, FOR A REASON TO ACT (maintainer, 24.12.2026: the page needs a
- * call to act at its very end). How to report a tick stood in the middle
- * until then, between the proposal and the worries, where nobody had one to
- * report. The time line before it leads here: the next point on it is
- * anyone's to set.
+ * AT THE END, WITH A LINK AT THE TOP (maintainer, 24.12.2026): a call to act
+ * before the page has said what it is about asks for nothing one could judge,
+ * and one that stands on the last page alone is found by nobody else. So the
+ * section is on all three parts, and the frame leads to it from under the
+ * lead (`VisionRahmen`).
  *
- * BLUE, as the door on a draft's page is (maintainer, 24.12.2026). No solid
- * button in it: those are the doors into lawmaking, and a mail to us is
- * none, so the copy button stays quiet.
+ * AN ANSWER PER READER, not one for all: a private person got the text for
+ * an assistant three times and no word of their own.
  *
- * THE LISTS ARE LINKS, one per publisher: whoever has read down here has
- * the select far above. They load with the page, so they work without
- * JavaScript too, and a program that reads the page finds all ten.
+ * BLUE, as the door on a draft's page is (maintainer, 24.12.2026).
  *
- * NO LINE OF THE MAIL'S IS A LINK BUT THE ADDRESS. For some hours three
- * occasions each opened a prepared mail; in a browser without a mail program
- * the click did nothing and said nothing. So the address stands written out,
- * and the button copies it for everyone alike. A mail is a hint and no proof:
- * a box changes when we have seen it at a public address ourselves.
+ * THE LISTS ARE LINKS, one per publisher. They load with the page, so they
+ * work without JavaScript too, and a program that reads the page finds all
+ * ten.
+ *
+ * THE SENTENCES TO SEND ARE READ BEFORE THEY ARE COPIED, and no mail opens
+ * by itself: in a browser without a mail program such a click does nothing
+ * and says nothing. Whom to send them to is not said: the addresses of the
+ * nineteen bodies are not checked.
+ *
+ * Our own address stands written out, and a button copies it. A mail is a
+ * hint and no proof: a box changes when we have seen it at a public address
+ * ourselves.
  */
+import { PAGE_NAME_DE } from '#shared/utils/pageNames'
+import { VISION_CHANGES_PATH, VISION_SOURCE_PARAM } from '#shared/utils/visionAddress'
 import { ACT_CARD_CLASS } from '~/utils/deadlines'
 import { VISION_STELLEN } from '~/utils/visionBestand'
-import { visionListHref } from '~/utils/visionHaekchen'
-import { VISION_MITMACHEN_DE as DE } from '~/utils/visionMelden'
+import { visionGewaehlt, visionListHref } from '~/utils/visionHaekchen'
+import { VISION_MITMACHEN_DE as DE, visionAnfrageText } from '~/utils/visionMelden'
 
+defineProps<{ schreiben?: boolean }>()
 const { email, mailto } = useContact()
+const { siteUrl } = useRuntimeConfig().public
+const route = useRoute()
+/** With the list one has open, where there is one. */
+const anfrage = computed(() => {
+  const stelle = visionGewaehlt(route.query[VISION_SOURCE_PARAM])
+  return visionAnfrageText(`${siteUrl}${stelle ? visionListHref(stelle.key) : VISION_CHANGES_PATH}`)
+})
 
 const ROW = 'grid gap-x-6 gap-y-1 px-5 py-4 leading-relaxed sm:grid-cols-[14rem_minmax(0,1fr)]'
 </script>
@@ -38,15 +55,33 @@ const ROW = 'grid gap-x-6 gap-y-1 px-5 py-4 leading-relaxed sm:grid-cols-[14rem_
   <div>
     <div class="mt-6 divide-y divide-accent-200 rounded-xl border" :class="ACT_CARD_CLASS">
       <section :class="ROW">
-        <h3 class="card-heading">{{ DE.liste.label }}</h3>
+        <h3 class="card-heading">{{ DE.arbeit.label }}</h3>
         <div>
-          <p class="text-ink-secondary">{{ DE.liste.text }}</p>
+          <p class="text-ink-secondary">{{ DE.arbeit.text }}</p>
           <ul role="list" class="mt-2 flex flex-wrap gap-x-5 gap-y-1">
             <li v-for="s in VISION_STELLEN" :key="s.key"><NuxtLink :to="visionListHref(s.key)" class="link-inline">{{ s.name }}</NuxtLink></li>
           </ul>
         </div>
       </section>
       <section :class="ROW">
+        <h3 class="card-heading">{{ DE.politik.label }}</h3>
+        <p class="text-ink-secondary">{{ DE.politik.text }}</p>
+      </section>
+      <section :class="ROW">
+        <h3 class="card-heading">{{ DE.privat.label }}</h3>
+        <div>
+          <p class="text-ink-secondary">{{ DE.privat.text }}</p>
+          <blockquote class="mt-2 max-w-3xl space-y-2 border-l-4 border-baseline pl-4 text-sm leading-relaxed text-ink wrap-anywhere">
+            <p v-for="satz in anfrage" :key="satz">{{ satz }}</p>
+          </blockquote>
+          <CopyButton :text="anfrage.join('\n\n')" :what="DE.privat.was" class="mt-3">{{ DE.privat.kopieren }}</CopyButton>
+        </div>
+      </section>
+      <section :class="ROW">
+        <h3 class="card-heading">{{ DE.assistent.label }}</h3>
+        <VisionAssistent />
+      </section>
+      <section v-if="schreiben" :class="ROW">
         <h3 class="card-heading">{{ DE.schreiben.label }}</h3>
         <div>
           <p class="text-ink-secondary">{{ DE.schreiben.text }}</p>
@@ -57,6 +92,7 @@ const ROW = 'grid gap-x-6 gap-y-1 px-5 py-4 leading-relaxed sm:grid-cols-[14rem_
           <ul role="list" class="mt-2 space-y-1 text-ink-secondary">
             <li v-for="a in DE.schreiben.anlaesse" :key="a.label"><span class="font-medium text-ink">{{ a.label }}:</span> {{ a.text }}</li>
           </ul>
+          <p class="mt-2 text-ink-secondary">{{ DE.schreiben.wer.before }}<NuxtLink to="/ueber" class="link-inline">{{ PAGE_NAME_DE['/ueber'] }}</NuxtLink>{{ DE.schreiben.wer.after }}</p>
         </div>
       </section>
     </div>

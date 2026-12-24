@@ -17,6 +17,7 @@ import {
   type VisionFrage,
   type VisionStation,
 } from '../app/utils/visionBestand'
+import { VISION_BROCKEN_DE, visionBrocken } from '../app/utils/visionBrocken'
 import * as VORSCHLAG from '../app/utils/visionDatenstruktur'
 import {
   VISION_ANTWORTEN,
@@ -28,7 +29,6 @@ import {
   VISION_LISTENZEILEN,
   visionGewaehlt,
   visionGezaehlt,
-  visionGezaehltBei,
   visionListe,
   visionListHref,
   visionSchonBei,
@@ -237,22 +237,25 @@ describe('the checklist', () => {
           const worauf = /Feld im RIS|im RIS ein Feld/.test(braucht) ? 'felder' : /Vereinbarung mit dem Bundeskanzleramt/.test(braucht) ? 'ris' : /gemeinsame Regel von Bund und Ländern/.test(braucht) ? 'regel' : undefined
           expect(p.wartetAuf, `${name}, ${z.name}, ${p.name}`).toBe(worauf)
           if (worauf) expect(VISION_LISTENZEILEN).toContain(worauf)
-          expect(visionZeichen(p), `${name}, ${z.name}, ${p.name}`).toBe(worauf ? 'wartet' : p.stand)
+          // A field in the RIS the Bund adds to its own system: it waits for nobody.
+          expect(visionZeichen(p), `${name}, ${z.name}, ${p.name}`).toBe(worauf && worauf !== 'felder' ? 'wartet' : p.stand)
         }
         // A Land's own entries never wait for anyone: only its structure does.
         if (key !== 'bund') expect(z.angaben.some((a) => a.wartetAuf), `${name}, ${z.name}`).toBe(false)
       }
-      const { da, von, gesperrt } = visionGezaehltBei(key)
+      const { da, von, gesperrt } = visionGezaehlt(...zeilen)
       expect(visionListe(key).reduce((n, g) => n + visionWerKann(g).leer, 0), name).toBe(von - da - gesperrt)
       for (const g of visionListe(key)) expect(VISION_LISTE_DE.werKann(g)?.before ?? '', `${name}, ${g.name}`).not.toMatch(/undefined|\b0\b/)
     }
     expect(visionListe('stmk').map((g) => VISION_LISTE_DE.werKann(g))).toEqual([
-      { before: '6 von 9 leeren Kästchen kann sie allein füllen, den Rest erst nach einer ', link: 'Lösung für alle zehn' },
-      { before: '2 von 5 leeren Kästchen kann er allein füllen, den Rest erst nach einer ', link: 'Lösung für alle zehn' },
+      { before: '6 von 9 leeren Kästchen kann sie allein füllen, den Rest erst nach einer ', link: { label: 'Lösung für alle zehn' } },
+      { before: '2 von 5 leeren Kästchen kann er allein füllen, den Rest erst nach einer ', link: { label: 'Lösung für alle zehn' } },
     ])
+    // The Bund adds the fields its own drafts lack: „one or the other" would be wrong there.
+    expect(VISION_LISTE_DE.werKann(visionListe('bund')[0]!)).toEqual({ before: 'Alle 6 leeren Kästchen kann der Bund selbst füllen, 5 davon mit ', link: { label: 'neuen Feldern im RIS', zeile: 'felder' } })
     // The sign, the legend and the opened line say it in the same words.
     expect(VISION_LISTE_DE.wartetAuf.toLowerCase()).toBe(`${VISION_LISTE_DE.legende.wartet.toLowerCase()}:`)
-    expect(VISION_LISTE_DE.werKann(visionListe('t')[1]!)).toEqual({ before: 'Für die leeren Kästchen braucht er zuerst eine ', link: 'Lösung für alle zehn' })
+    expect(VISION_LISTE_DE.werKann(visionListe('t')[1]!)).toEqual({ before: 'Für die 3 leeren Kästchen braucht er zuerst eine ', link: { label: 'Lösung für alle zehn' } })
   })
 
   it('has one for every first box, on the structure', () => {
@@ -365,20 +368,48 @@ describe('the checklist', () => {
     expect(visionGezaehlt(VISION_GEMEINSAM[0]!.zeilen[0]!)).toEqual({ da: 0, von: 3, gesperrt: 0 })
   })
 
-  it('counts at a publisher\'s name what its lines count, out of the same number for all ten', () => {
+  it('asks the same of all ten, and prints no sum for one of them', () => {
+    for (const { name, zeilen } of listen) expect(visionGezaehlt(...zeilen).von, name).toBe(39)
+    const liste = read('app/components/vision/VisionListe.vue')
+    expect(liste).toContain('<TokenOption v-for="s in wahl" :key="s.id" :value="s.id">{{ s.name }}</TokenOption>')
+    expect(liste).not.toContain('gezaehlt')
+  })
+
+  it('says whose the boxes closed to programs are to open, wherever there are some and nowhere else', () => {
     for (const { key, name } of VISION_STELLEN) {
-      const summe = { da: 0, von: 0, gesperrt: 0 }
-      for (const z of visionListe(key).flatMap((g) => g.zeilen)) {
-        const zeile = visionGezaehlt(z)
-        summe.da += zeile.da
-        summe.von += zeile.von
-        summe.gesperrt += zeile.gesperrt
+      for (const g of visionListe(key)) {
+        const { gesperrt } = visionGezaehlt(...g.zeilen)
+        expect(g.sperre, `${name}, ${g.name}`)[gesperrt ? 'toMatch' : 'toBeUndefined'](new RegExp(`^${gesperrt} gesperrte Kästchen öffnet .+ sobald er|es Programmen erlaubt, .+\\.$`))
       }
-      expect(visionGezaehltBei(key), name).toEqual(summe)
-      expect(summe.von, name).toBe(visionGezaehltBei('bund').von)
     }
-    // Where nobody could look, the name says so too.
-    expect(VISION_LISTE_DE.gezaehlt(visionGezaehltBei('t'))).toMatch(/, \d+ gesperrt$/)
+    expect(visionListe('ktn')[1]!.sperre).toBe('6 gesperrte Kästchen öffnet das Land, sobald es Programmen erlaubt, seine Website zu lesen.')
+  })
+
+  it('begins with up to three things that can be done alone, each in the line it names', () => {
+    for (const { key, name } of VISION_STELLEN) {
+      for (const g of visionListe(key)) {
+        const { anfang } = g
+        const wo = `${name}, ${g.name}`
+        const { allein, felder } = visionWerKann(g)
+        expect(anfang!.length, wo).toBeLessThanOrEqual(3)
+        // Nothing to begin with only where nothing is left that one can do without a new field.
+        expect(anfang!.length > 0, wo).toBe(allein > felder)
+        expect(new Set(anfang!.map((a) => a.text)).size, wo).toBe(anfang!.length)
+        for (const a of anfang!) {
+          const zeile = g.zeilen.find((z) => z.key === a.zeile)
+          expect(zeile?.angaben.some((x) => x.stand === 'fehlt' && !x.wartetAuf), `${wo}: ${a.text}`).toBe(true)
+        }
+      }
+    }
+    expect(visionListe('sbg').map((g) => g.anfang!.map((a) => a.text))).toEqual([
+      ['ein Satz zur Lizenz', 'die Nummer der EU‑Richtlinie beim Gesetzblatt', 'der Verweis auf den Entwurf in der Vorlage'],
+      ['ein Satz zur Lizenz', 'ein Satz, ob man noch mitreden kann', 'der Tag, an dem die Vorlage einlangt'],
+    ])
+  })
+
+  it('says in the opening how many entries are missing that nobody has to wait for', () => {
+    const allein = VISION_STELLEN.flatMap((s) => visionListe(s.key)).map((g) => visionWerKann(g).allein).reduce((n, x) => n + x, 0)
+    expect(TEXTE.VISION_DE.lead[2]).toContain(`fehlen heute ${allein} Angaben, und jede davon kann der Bund oder das Land selbst ergänzen`)
   })
 
   it('compares an entry of a document in the structure only with others that are in it too', () => {
@@ -395,8 +426,9 @@ describe('the checklist', () => {
 
   it('stands under one address per publisher, and opens a line by its document', () => {
     expect(visionListHref('t')).toBe(`${VISION_CHANGES_PATH}?quelle=tirol#liste`)
-    expect(visionGewaehlt('tirol').key).toBe('t')
-    for (const value of [undefined, 'atlantis']) expect(visionGewaehlt(value).key).toBe('bund')
+    expect(visionGewaehlt('tirol')?.key).toBe('t')
+    // Nobody's list is shown for another's: the page asks.
+    for (const value of [undefined, 'atlantis']) expect(visionGewaehlt(value)).toBeNull()
     expect(new Set(VISION_LISTENZEILEN).size).toBe(VISION_LISTENZEILEN.length)
     expect(visionOpenAt('vorlage', VISION_LISTENZEILEN)).toBe('vorlage')
     expect(visionOpenAt('unbekannt', VISION_LISTENZEILEN)).toBeNull()
@@ -405,9 +437,9 @@ describe('the checklist', () => {
   it('hands an assistant a request in the person\'s own voice that asks first and sends nothing', () => {
     const text = MELDEN.visionAssistentText('https://example.org', 'post@example.org')
     expect(text).toContain('Öffne https://example.org/vision und https://example.org/vision/aenderungen.')
-    // The page shows the Bund's list when nobody has chosen, so each Land's address has to be in the text.
+    // The page asks whose list when nobody has chosen, so each one's address has to be in the text.
     expect(text).toContain('https://example.org/vision/aenderungen?quelle=salzburg.')
-    for (const { key, name } of VISION_STELLEN) if (key !== 'bund') expect(text, name).toContain(visionSourceId(key))
+    for (const { key, name } of VISION_STELLEN) expect(text, name).toContain(visionSourceId(key))
     expect(text.indexOf('Frag mich')).toBeLessThan(text.indexOf('Nenne mir'))
     expect(text).toContain('Verschicke nichts, bevor ich zugestimmt habe')
     // The address is for questions: what it sets going takes months, so it asks for no report.
@@ -427,6 +459,55 @@ describe('the checklist', () => {
     const teile = absaetze.flatMap((a) => a.teile)
     expect(teile.filter((t) => typeof t !== 'string')).toEqual([{ pfad: '/vision' }, { pfad: '/vision/aenderungen' }, { pfad: '/vision/aenderungen?quelle=salzburg' }])
     for (const teil of teile) if (typeof teil === 'string') expect(teil).not.toMatch(/https?:|\/vision/)
+  })
+})
+
+describe('what brings the most', () => {
+  const { gruppen, leer, davon } = visionBrocken()
+  const zeilen = gruppen.flatMap((g) => g.brocken)
+
+  it('counts the boxes of the ten lists, none of them twice', () => {
+    const alle = VISION_STELLEN.map((s) => visionGezaehlt(...visionListe(s.key).flatMap((g) => g.zeilen)))
+    expect(leer).toBe(alle.reduce((n, z) => n + z.von - z.da, 0))
+    expect(zeilen.reduce((n, b) => n + b.zahl, 0)).toBe(davon)
+    // „Drei von vier": held for as long as rounding to a quarter says so.
+    expect(Math.round((davon / leer) * 4)).toBe(3)
+    expect(VISION_BROCKEN_DE.lead).toContain('drei von vier Kästchen ohne Häkchen an sechs Dingen. Zwei gehen nur gemeinsam, die anderen vier')
+    expect(gruppen.map((g) => g.brocken.length)).toEqual([2, 4])
+  })
+
+  it('orders the work within a group by how much it would fill, and no publisher', () => {
+    for (const g of gruppen) {
+      const zahlen = g.brocken.map((b) => b.zahl)
+      expect(zahlen, g.name).toEqual([...zahlen].sort((a, b) => b - a))
+      expect(zahlen.at(-1), g.name).toBeGreaterThan(0)
+    }
+    // The two that can open their pages to programs are named for that alone.
+    for (const b of zeilen) if (b.key !== 'programme') for (const land of Object.values(LAND_NAME)) expect(JSON.stringify(b), b.key).not.toContain(land)
+    const gesperrt = VISION_STELLEN.filter((s) => visionListe(s.key).some((g) => g.sperre)).map((s) => s.name)
+    expect(gesperrt).toEqual(['Kärnten', 'Tirol'])
+    for (const name of gesperrt) expect(zeilen.find((b) => b.key === 'programme')!.wer).toContain(name)
+  })
+
+  it('leads from what takes an agreement to the line that says more', () => {
+    for (const b of gruppen[0]!.brocken) expect(VISION_LISTENZEILEN).toContain(b.zeile)
+    for (const b of gruppen[1]!.brocken) expect(b.zeile).toBeUndefined()
+  })
+})
+
+describe('the call to act', () => {
+  it('stands at the end of every part, with a link to it under the lead', () => {
+    const rahmen = read('app/components/vision/VisionRahmen.vue')
+    expect(rahmen.indexOf('DE.wasTun')).toBeGreaterThan(rahmen.indexOf('v-for="(absatz, i) in lead"'))
+    expect(rahmen.indexOf('<VisionMitmachen')).toBeGreaterThan(rahmen.indexOf('<slot />'))
+    expect(rahmen).toContain(':id="VISION_WAS_TUN_ID"')
+    expect(TEXTE.VISION_TEILE_DE.wasTun).toBe(MELDEN.VISION_MITMACHEN_DE.heading)
+  })
+
+  it('gives a private person sentences to send, with the list they have open', () => {
+    const satz = MELDEN.visionAnfrageText('https://example.org/x').join(' ')
+    expect(satz).toContain('steht hier: https://example.org/x')
+    expect(satz).toMatch(/und bis wann\?/)
   })
 })
 
@@ -470,7 +551,9 @@ describe('the questions per station', () => {
         }
         const [dok, punkt] = f.box
         const box = visionListe(a.key).flatMap((g) => g.zeilen).find((z) => z.key === dok)!.angaben.find((x) => x.key === punkt)!
-        expect([a.stand, a.zeichen, a.worte], `${f.frage} ${a.name}`).toEqual([box.stand, visionZeichen(box), box.worte])
+        expect([a.stand, a.worte], `${f.frage} ${a.name}`).toEqual([box.stand, box.worte])
+        // The legend there has no „wartet": no entry a question asks about waits for the others.
+        expect(visionZeichen(box), `${f.frage} ${a.name}`).toBe(box.stand)
         expect(a.href).toBe(`${VISION_CHANGES_PATH}?quelle=${visionSourceId(a.key)}&dokument=${dok}#dokument-${dok}`)
       }
     }
@@ -499,7 +582,7 @@ describe('the questions per station', () => {
 
   it('say of what stands under „Überall schon veröffentlicht" that all ten have it', () => {
     const UEBERALL: Record<string, [VisionStation, VisionFrage][]> = {
-      entwurf: [['entwurf', 'text'], ['begutachtung', 'mitreden'], ['entwurf', 'zusammenhang']],
+      entwurf: [['entwurf', 'text'], ['begutachtung', 'mitreden']],
       vorlage: [['vorlage', 'text']],
       parlament: [['parlament', 'zusammenhang']],
     }
@@ -525,7 +608,7 @@ describe('the questions per station', () => {
     for (const f of fragen) {
       const gruppen = visionGleicheAntworten(f.antworten)
       expect(gruppen.flatMap((g) => g.stellen.map((s) => s.key)).sort(), f.frage).toEqual(VISION_STELLEN.map((s) => s.key).sort())
-      expect(new Set(gruppen.map((g) => `${g.zeichen}|${g.worte}`)).size, f.frage).toBe(gruppen.length)
+      expect(new Set(gruppen.map((g) => `${g.stand}|${g.worte}`)).size, f.frage).toBe(gruppen.length)
     }
   })
 
@@ -588,11 +671,12 @@ describe('the figures in the texts', () => {
   const { accounts } = BEDINGUNGEN
 
   it('hold for the record they come from', () => {
-    expect(VISION_BESTAND.bund.stationen.vorlage.mitreden[1]).toContain(`${accounts.classes[3]} von ${accounts.vorlagen} Vorlagen`)
+    expect(VISION_BESTAND.bund.stationen.vorlage.mitreden[1]).toContain(`${accounts.classes[2]! + accounts.classes[3]!} von ${accounts.vorlagen} Vorlagen`)
     // „bis 28.11.2026 zwölf von 119, jeweils bei einzelnen Bestimmungen“.
     expect([accounts.classes[0], accounts.classes[1]]).toEqual([0, 12])
     expect(VISION_EIGENES.bund.kaestchen['vorlage.antwort']![1]).toContain(`bis ${formatDateDe(accounts.readOn)} zwölf von ${accounts.vorlagen}, jeweils bei einzelnen Bestimmungen`)
-    expect(JSON.stringify(ZIEL.VISION_EINWAENDE_DE)).toContain(`den ${accounts.vorlagen} Regierungsvorlagen dieser Gesetzgebungsperiode, die aus einem begutachteten Entwurf entstanden, sagen ${accounts.classes[3]} nichts`)
+    // Both classes say nothing of what was taken over: those that do not mention the Begutachtung, and those that only name it.
+    expect(JSON.stringify(ZIEL.VISION_EINWAENDE_DE)).toContain(`den ${accounts.vorlagen} Regierungsvorlagen dieser Gesetzgebungsperiode, die aus einem begutachteten Entwurf entstanden, sagen ${accounts.classes[2]! + accounts.classes[3]!} nicht, was sie aus der Begutachtung übernommen haben`)
   })
 
   it('mark the end of the Frist on ten sheets, which all ten name while it runs', () => {
@@ -606,24 +690,24 @@ describe('the figures in the texts', () => {
     }
   })
 
-  it('of the six findings stand three for each side, each with its evidence', () => {
+  it('of the example and the five findings have each their evidence', () => {
     const { gruppen } = TEXTE.VISION_WARUM_DE
-    expect(gruppen.map((g) => g.funde.length)).toEqual([3, 3])
+    expect(gruppen.map((g) => g.funde.length)).toEqual([3, 2])
     // The same two sides as in „Wem es nützt", so trouble and gain answer each other.
     expect(ZIEL.VISION_NUTZEN_DE.gruppen.map((g) => g.heading)).toEqual(expect.arrayContaining(gruppen.map((g) => g.heading)))
     const proof = read('docs/research/vision-bestandsaufnahme.md').split(/^## /m).find((s) => s.startsWith('6. '))!
-    const [orte, weg, antwort, laender, listed, meldungen] = gruppen.flatMap((g) => g.funde)
+    const [orte, weg, antwort, laender, listed] = gruppen.flatMap((g) => g.funde)
     expect(orte!.zahl).toBe(String(VISION_STELLEN.length))
     expect(`${weg!.zahl} ${weg!.von}`).toBe(`${visionLuecken('vorlage', 'zusammenhang')} von ${VISION_STELLEN.length}`)
-    expect(`${antwort!.zahl} ${antwort!.von}`).toBe(`${accounts.classes[3]} von ${accounts.vorlagen}`)
-    expect(proof).toContain(`| ${antwort!.zahl} ${antwort!.von} Regierungsvorlagen sagen nichts darüber`)
+    expect(`${antwort!.zahl} ${antwort!.von}`).toBe(`${accounts.classes[2]! + accounts.classes[3]!} von ${accounts.vorlagen}`)
+    expect(proof).toContain(`| ${antwort!.zahl} ${antwort!.von} Regierungsvorlagen sagen nicht, was sie übernommen haben: ${accounts.classes[3]} erwähnen die Begutachtung gar nicht, ${accounts.classes[2]} nur dem Namen nach`)
     expect(proof).toContain(`| ${laender!.zahl} Länder mit eigenen Gesetzesentwürfen`)
     expect(proof).toContain(`| ${listed!.zahl} ${listed!.von} überfälligen EU-Richtlinien`)
-    expect(proof).toContain(`| ${meldungen!.zahl} Meldungen`)
+    expect(proof).toContain(`| ${TEXTE.VISION_BEISPIEL_DE.fund.zahl} Meldungen`)
   })
 
   it('name the Länder of the overdue directives no more than the official list does', () => {
-    for (const f of TEXTE.VISION_WARUM_DE.gruppen.flatMap((g) => g.funde)) {
+    for (const f of [TEXTE.VISION_BEISPIEL_DE.fund, ...TEXTE.VISION_WARUM_DE.gruppen.flatMap((g) => g.funde)]) {
       for (const land of Object.values(LAND_NAME)) expect(JSON.stringify(f), f.heading).not.toContain(land)
     }
   })
@@ -646,12 +730,12 @@ describe('the figures in the texts', () => {
 })
 
 describe('the page\'s rules for its words', () => {
-  const texts = ['visionTexte', 'visionZiel', 'visionBestand', 'visionStationen', 'visionHaekchen', 'visionDatenstruktur', 'visionMelden'].map((f) => read(`app/utils/${f}.ts`).replace(/\/\*[\s\S]*?\*\/|^\s*\/\/.*$/gm, ''))
+  const texts = ['visionTexte', 'visionZiel', 'visionBestand', 'visionStationen', 'visionHaekchen', 'visionBrocken', 'visionDatenstruktur', 'visionMelden'].map((f) => read(`app/utils/${f}.ts`).replace(/\/\*[\s\S]*?\*\/|^\s*\/\/.*$/gm, ''))
   const all = texts.join('\n')
 
   it('is a goal and no plan: no step, no date to reach it, no demand on someone', () => {
     expect(PAGE_NAME_DE[VISION_PATH]).toContain('Vision')
-    expect(TEXTE.VISION_DE.lead[0]).toContain('sollte')
+    expect(TEXTE.VISION_DE.lead[1]).toContain('Darum sollte man den Weg jedes Gesetzes verfolgen können')
     expect(ZIEL.VISION_BEGONNEN_DE.lead).toContain('Eine Zusage')
     expect(all).not.toMatch(/Schritt|Fahrplan|Etappe|Roadmap/)
     expect(all).not.toMatch(/fordern|muss endlich|verlangen wir/)
@@ -689,7 +773,7 @@ describe('the three parts', () => {
     const rahmen = read('app/components/vision/VisionRahmen.vue')
     expect(rahmen).toContain('VISION_TEILE[at - 1]')
     expect(rahmen).toContain('VISION_TEILE[at + 1]')
-    for (const t of TEXTE.VISION_TEILE) expect(t.tuer, t.name).toMatch(/\.$/)
+    for (const t of TEXTE.VISION_TEILE.slice(1)) expect(t.tuer, t.name).toMatch(/\.$/)
   })
 
   it('each have their sources', () => {
@@ -715,6 +799,6 @@ describe('the address', () => {
   it('takes over the old one for good', () => {
     expect(read('nuxt.config.ts')).toContain(`'/datenlage': { redirect: { to: '${VISION_CHANGES_PATH}', statusCode: 301 } }`)
     // `/datenlage?quelle=tirol#tirol`: the chosen checklist has the publisher's anchor.
-    expect(read('app/components/vision/VisionListe.vue')).toContain('<TableFrame :id="stelle.id"')
+    expect(read('app/components/vision/VisionListe.vue')).toContain('<TableFrame :id="stelle?.id"')
   })
 })

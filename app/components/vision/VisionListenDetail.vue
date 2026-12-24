@@ -22,7 +22,9 @@
  * A BOX NOBODY CAN FILL ALONE NAMES WHAT IT WAITS FOR (maintainer,
  * 24.12.2026), a link to that line of the second list, which opens. It is a
  * step in the history, unlike the others here: it leads far down the page,
- * and Back leads to the box again.
+ * and Back leads to the box again. The Bund's boxes that need a field in the
+ * RIS wait for nobody, since the Bund adds it, so there the same link only
+ * says that there is more to read.
  *
  * WHO HAS A BOX ALREADY belongs to what it takes: each is a link to the
  * same line in their list. That nobody has it is said only where one can
@@ -32,7 +34,7 @@
  * takes stands under them.
  */
 import { VISION_DOC_PARAM, VISION_SOURCE_PARAM, visionSourceId, type VisionStelle } from '#shared/utils/visionAddress'
-import { VISION_LISTE_DE as DE, visionSchonBei, visionWartetAuf, visionZeichen, type VisionListenpunkt, type VisionListenzeile } from '~/utils/visionHaekchen'
+import { VISION_LISTE_DE as DE, visionAllein, visionSchonBei, visionWartetAuf, visionZeichen, type VisionListenpunkt, type VisionListenzeile } from '~/utils/visionHaekchen'
 
 /** `stelle`: whose list it is; none for a line that is done once for all ten, where nobody has it before the others. */
 const props = defineProps<{ zeile: VisionListenzeile; stelle?: VisionStelle }>()
@@ -84,7 +86,7 @@ const WORT = 'font-medium text-ink @[44rem]:sr-only'
           <dd class="pl-6 @[44rem]:pl-0"><span :class="WORT">{{ DE.heute }}: </span>{{ p.worte }}<template v-if="p.wo">{{ ' ' }}{{ p.wo.worte }}<template v-for="l in p.wo.links" :key="l.href">{{ ' ' }}<ExternalLink :href="l.href" class="link-inline">{{ l.label }}</ExternalLink></template></template></dd>
           <dd v-if="p.braucht" class="space-y-1 pl-6 @[44rem]:pl-0">
             <p><span :class="WORT">{{ DE.braucht }}</span> <span class="@[44rem]:inline-block @[44rem]:first-letter:uppercase">{{ p.braucht }}</span></p>
-            <p v-if="p.wartetAuf">{{ DE.wartetAuf }} <NuxtLink :to="{ query: { ...route.query, [VISION_DOC_PARAM]: p.wartetAuf }, hash: `#dokument-${p.wartetAuf}` }" class="link-inline">{{ visionWartetAuf(p.wartetAuf) }}</NuxtLink></p>
+            <p v-if="p.wartetAuf">{{ visionAllein(p) ? DE.mehrDazu : DE.wartetAuf }} <NuxtLink :to="{ query: { ...route.query, [VISION_DOC_PARAM]: p.wartetAuf }, hash: `#dokument-${p.wartetAuf}` }" class="link-inline">{{ visionWartetAuf(p.wartetAuf) }}</NuxtLink></p>
             <p v-if="p.regel">{{ p.nochNiemand ? `${p.regel} ${DE.nochNiemandRegel}` : p.regel }}</p>
             <p v-if="p.schon?.length">
               {{ DE.schonBei }}<template v-for="(s, i) in p.schon" :key="s.key">{{ i ? ', ' : ' ' }}<NuxtLink :to="{ query: { [VISION_SOURCE_PARAM]: visionSourceId(s.key), [VISION_DOC_PARAM]: zeile.key } }" replace class="link-inline">{{ s.name }}</NuxtLink></template>

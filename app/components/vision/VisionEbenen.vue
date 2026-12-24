@@ -3,12 +3,15 @@
  * „Zehn Stellen machen in Österreich Gesetze": the levels as sheets, one
  * under the other in the order a rule passes them. The ten share one sheet,
  * the Bund and the Länder side by side in it at every width because neither
- * stands above the other. So one arrow leads to the ten and one on from
- * them, each with the sentence that says how one level's law reaches the
- * next; with a sheet each, that sentence stood beside one of two arrows and
- * spoke of both (maintainer, 23.12.2026). How the two share the work is said
- * in their sheet, not at an arrow. The arrows are their sentences' picture
- * and stay silent for a screen reader.
+ * stands above the other. So one arrow leads to the ten, with the sentence
+ * that says how the EU's law reaches them; with a sheet each, that sentence
+ * stood beside one of two arrows and spoke of both (maintainer, 23.12.2026).
+ * How the two share the work is said in their sheet, not at an arrow. The
+ * arrow is its sentence's picture and stays silent for a screen reader.
+ *
+ * NO SHEET FOR THE GEMEINDEN (24.12.2026): they make Verordnungen and no
+ * laws, the heading counts ten, and nothing else on the three parts speaks
+ * of them.
  */
 import { LAND_CODES, LAND_NAME } from '#shared/utils/laender'
 import { VISION_EBENEN_DE as DE } from '~/utils/visionTexte'
@@ -47,15 +50,6 @@ const SHEET = 'rounded-xl border border-hairline bg-surface px-4 py-4 sm:px-5'
           </ul>
         </div>
       </div>
-    </div>
-    <div class="flex gap-4">
-      <VisionPfeil />
-      <p class="py-3 text-sm leading-relaxed text-ink-secondary">{{ DE.zehnZuGemeinde }}</p>
-    </div>
-    <div :class="SHEET">
-      <h3 class="card-heading">{{ DE.gemeinde.name }}</h3>
-      <p class="mt-0.5 text-ink">{{ DE.gemeinde.was }}</p>
-      <p class="text-sm leading-relaxed text-ink-secondary">{{ DE.gemeinde.wer }}</p>
     </div>
   </div>
 </template>

@@ -12,19 +12,25 @@
  *
  * Every opened answer is in the page, closed: a program that fetches the
  * address gets all of them. `details`, so it opens without JavaScript, and
- * two can stand open side by side to compare.
+ * two can stand open side by side to compare. What was open is open again
+ * after Back from a list a name led to, for as long as the window lives.
  */
-import type { VisionZeichen } from '~/utils/visionHaekchen'
+import type { VisionAntwort } from '~/utils/visionBestand'
 import { VISION_STATIONEN_DE as DE, VISION_STATIONSFRAGEN, visionGleicheAntworten, visionZuFrage } from '~/utils/visionStationen'
 
-const LEGENDE = (Object.keys(DE.legende) as VisionZeichen[]).map((mark) => ({ mark, label: DE.legende[mark] }))
+const LEGENDE = (Object.keys(DE.legende) as VisionAntwort[]).map((mark) => ({ mark, label: DE.legende[mark] }))
 const gruppen = VISION_STATIONSFRAGEN.map((g) => ({
   ...g,
   fragen: g.fragen.map((f) => {
     const antworten = visionZuFrage(f)
-    return { ...f, marks: antworten.map((a) => a.zeichen), zahl: DE.zahl(antworten), antworten: visionGleicheAntworten(antworten) }
+    return { ...f, marks: antworten.map((a) => a.stand), zahl: DE.zahl(antworten), antworten: visionGleicheAntworten(antworten) }
   }),
 }))
+const offen = useState<string[]>('vision-fragen', () => [])
+const merken = (key: string, event: Event) => {
+  const rest = offen.value.filter((k) => k !== key)
+  offen.value = (event.target as HTMLDetailsElement).open ? [...rest, key] : rest
+}
 /* From 44rem question, marks and figure side by side; below it the marks take a line of their own under both. */
 const ROW = 'grid grid-cols-[minmax(0,1fr)_auto] items-start gap-x-4 gap-y-2 @[44rem]:grid-cols-[minmax(0,1fr)_20.5rem_8.5rem] @[44rem]:items-center @[44rem]:gap-x-6'
 </script>
@@ -47,7 +53,7 @@ const ROW = 'grid grid-cols-[minmax(0,1fr)_auto] items-start gap-x-4 gap-y-2 @[4
           <h3 class="card-heading">{{ g.name }}</h3>
           <p class="mt-0.5 text-sm leading-relaxed text-ink-secondary">{{ g.wer }}</p>
         </div>
-        <details v-for="f in g.fragen" :key="f.key" class="group/frage">
+        <details v-for="f in g.fragen" :key="f.key" :open="offen.includes(f.key)" class="group/frage" @toggle="merken(f.key, $event)">
           <summary class="cursor-pointer list-none px-5 py-2.5 text-sm leading-snug text-ink focus-ring-off hover:bg-hover focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-accent [&::-webkit-details-marker]:hidden">
             <span :class="ROW">
               <span class="flex items-start gap-2 font-medium">
@@ -61,8 +67,8 @@ const ROW = 'grid grid-cols-[minmax(0,1fr)_auto] items-start gap-x-4 gap-y-2 @[4
           <dl class="my-1 space-y-2.5 border-y border-hairline bg-page py-4 pr-5 pl-11 text-sm leading-relaxed">
             <div v-for="a in f.antworten" :key="a.stellen[0]!.key" class="grid gap-x-6 @[44rem]:grid-cols-[14rem_minmax(0,1fr)]">
               <dt class="flex items-start gap-2.5">
-                <VisionMark :mark="a.zeichen" class="mt-[0.3125rem]" />
-                <span><template v-for="(s, i) in a.stellen" :key="s.key">{{ i ? ', ' : '' }}<NuxtLink :to="s.href" class="link-inline">{{ s.name }}</NuxtLink></template><span class="sr-only">: {{ DE.legende[a.zeichen] }}</span></span>
+                <VisionMark :mark="a.stand" class="mt-[0.3125rem]" />
+                <span><template v-for="(s, i) in a.stellen" :key="s.key">{{ i ? ', ' : '' }}<NuxtLink :to="s.href" class="link-inline">{{ s.name }}</NuxtLink></template><span class="sr-only">: {{ DE.legende[a.stand] }}</span></span>
               </dt>
               <dd class="pl-8.5 text-ink-secondary @[44rem]:pl-0">{{ a.worte }}</dd>
             </div>

@@ -5,8 +5,8 @@
  * there. It took the place of a table of publishers by stations, whose cells
  * summed four to six answers up to one grey mark (`docs/decisions/vision.md`).
  *
- * EVERY ANSWER IS A BOX OF THE CHECKLIST (`visionHaekchen.ts`), state, sign
- * and words, so the two parts cannot contradict each other, and a name leads to
+ * EVERY ANSWER IS A BOX OF THE CHECKLIST (`visionHaekchen.ts`), state and
+ * words, so the two parts cannot contradict each other, and a name leads to
  * the very line the answer stands in. The licence alone is asked once for
  * everything before the Gesetzblatt, where the checklist asks it per
  * document.
@@ -47,7 +47,7 @@ export const VISION_STATIONSFRAGEN: readonly VisionStationsgruppe[] = [
       { key: 'bleibt', frage: 'Bleiben Entwurf und Frist auffindbar?', box: ['entwurf', 'bleibt'] },
       { key: 'stellungnahmen', frage: 'Führt der Entwurf zu den Stellungnahmen?', box: ['stellungnahmen', 'beim-entwurf'] },
     ],
-    ueberall: 'der Text, das Ende der Frist, wohin man schreibt und welches EU‑Recht umgesetzt wird.',
+    ueberall: 'der Text, das Ende der Frist, solange sie läuft, und wohin man schreibt.',
   },
   {
     key: 'vorlage',
@@ -76,7 +76,7 @@ export const VISION_STATIONSFRAGEN: readonly VisionStationsgruppe[] = [
   {
     key: 'gesetzblatt',
     name: 'Gesetzblatt',
-    wer: 'Zuständig ist die Landesregierung, beim Bund die Bundesregierung. Das Gesetzblatt steht bei allen zehn im RIS. Darum zählt hier, ob die Antwort dort eigens angegeben ist und nicht nur im Text steht.',
+    wer: 'Zuständig ist im Land die Landeshauptfrau oder der Landeshauptmann, beim Bund der Bundeskanzler. Das Gesetzblatt steht bei allen zehn im RIS. Darum zählt hier, ob die Antwort dort eigens angegeben ist und nicht nur im Text steht.',
     fragen: [
       { key: 'vorlage', frage: 'Führt das Gesetz zu seiner Vorlage?', box: ['gesetzblatt', 'vorlage'] },
       { key: 'eu', frage: 'Welche EU‑Richtlinie setzt es um?', box: ['gesetzblatt', 'eu'] },
@@ -91,7 +91,7 @@ export const VISION_STATIONSFRAGEN: readonly VisionStationsgruppe[] = [
 ]
 
 /** One of the ten on a question: its name leads to the line of its checklist that says the same. */
-export interface VisionStellenantwort { key: VisionStelle; name: string; stand: VisionAntwort; /** How it is drawn: as its box there. */ zeichen: VisionZeichen; worte: string; href: string }
+export interface VisionStellenantwort { key: VisionStelle; name: string; stand: VisionAntwort; worte: string; href: string }
 
 const zeile = (stelle: VisionStelle, dokument: VisionDokument) => visionListe(stelle).flatMap((g) => g.zeilen).find((z) => z.key === dokument)!
 /** The address of one line of a publisher's checklist, opened and in view. */
@@ -103,21 +103,21 @@ export function visionZuFrage({ box }: VisionStationsfrage): VisionStellenantwor
   return VISION_STELLEN.map(({ key, name }) => {
     if (!box) {
       const [stand, worte] = VISION_BESTAND[key].lizenz
-      return { key, name, stand, zeichen: stand, worte, href: visionListHref(key) }
+      return { key, name, stand, worte, href: visionListHref(key) }
     }
     const [dokument, punkt] = box
     const angabe = zeile(key, dokument).angaben.find((a) => a.key === punkt)!
-    return { key, name, stand: angabe.stand, zeichen: visionZeichen(angabe), worte: angabe.worte, href: zeileHref(key, dokument) }
+    return { key, name, stand: angabe.stand, worte: angabe.worte, href: zeileHref(key, dokument) }
   })
 }
 
 /** The same with those together who say it in the same words, and the words once; each group where its first stands. */
-export function visionGleicheAntworten(antworten: readonly VisionStellenantwort[]): { zeichen: VisionZeichen; worte: string; stellen: VisionStellenantwort[] }[] {
-  const gruppen: { zeichen: VisionZeichen; worte: string; stellen: VisionStellenantwort[] }[] = []
+export function visionGleicheAntworten(antworten: readonly VisionStellenantwort[]): { stand: VisionAntwort; worte: string; stellen: VisionStellenantwort[] }[] {
+  const gruppen: { stand: VisionAntwort; worte: string; stellen: VisionStellenantwort[] }[] = []
   for (const a of antworten) {
-    const gleiche = gruppen.find((g) => g.zeichen === a.zeichen && g.worte === a.worte)
+    const gleiche = gruppen.find((g) => g.stand === a.stand && g.worte === a.worte)
     if (gleiche) gleiche.stellen.push(a)
-    else gruppen.push({ zeichen: a.zeichen, worte: a.worte, stellen: [a] })
+    else gruppen.push({ stand: a.stand, worte: a.worte, stellen: [a] })
   }
   return gruppen
 }
@@ -153,10 +153,10 @@ export const VISION_STATIONEN_DE = {
   heading: 'Welche Antworten heute fehlen',
   lead: [
     'Wir haben die sieben Fragen an jeder Station konkret gestellt und beim Bund und bei allen neun Ländern nachgesehen. Hier zählt, ob es die Antwort überhaupt gibt, egal ob auf einer Website, in einem PDF oder anders. Ein Klick auf eine Frage zeigt, wer sie beantwortet, und jeder Name führt zu dem, was diese Stelle dafür noch braucht.',
-    'Für Programme gesperrt sind das Register des Tiroler Landtags und die Protokolle des Kärntner Landtags: Menschen können sie lesen, Programme nicht. Darum konnten wir dort nicht jede Antwort nachsehen.',
+    'Für Programme gesperrt sind das Register des Tiroler Landtags und die Website des Landes Kärnten: Menschen können sie lesen, Programme nicht. Darum konnten wir dort nicht jede Antwort nachsehen. Was der Monitor in Kärnten bisher gelesen hat, liest er vorerst weiter, mehr nicht.',
   ],
-  /** „beantwortet“ is this part's own; the others are the checklist's words. */
-  legende: { ...VISION_LISTE_DE.legende, ja: 'beantwortet' } satisfies Record<VisionZeichen, string>,
+  /** „beantwortet“ is this part's own; the others are the checklist's words. No „wartet": that is about a structure, and here only entries are asked. */
+  legende: { ja: 'beantwortet', fehlt: VISION_LISTE_DE.legende.fehlt, gesperrt: VISION_LISTE_DE.legende.gesperrt } satisfies Record<VisionAntwort, string>,
   kopf: { frage: 'Frage', zahl: 'Beantwortet' },
   ueberall: 'Überall schon veröffentlicht:',
   zahl: (antworten: readonly { stand: VisionAntwort }[]) => {

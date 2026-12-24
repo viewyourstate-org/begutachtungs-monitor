@@ -25,7 +25,7 @@
  * touching the page. Pure module.
  */
 import type { LawDiffSegment } from '#shared/types'
-import { BEDINGUNGEN, periodDe } from '#shared/utils/bedingungen'
+import { BEDINGUNGEN } from '#shared/utils/bedingungen'
 import { VISION_PART_NAME_DE } from '#shared/utils/daten'
 import { VISION_GAPS_PATH, VISION_PATH, VISION_CHANGES_PATH, visionStandardHref } from '#shared/utils/visionAddress'
 import { VISION_STELLEN, visionLuecken, type VisionFrage } from './visionBestand'
@@ -35,19 +35,18 @@ import { VISION_ANTWORT_STUFEN } from './visionDatenstruktur'
 export interface VisionLinkText { before: string; link: { label: string; href: string }; after: string }
 
 const { accounts } = BEDINGUNGEN
-/** „keine im Ganzen, 12 bei einzelnen Bestimmungen", 105 „sagt dazu nichts": three classes of the hand reading; the one between them only mentions the Begutachtung. */
+/** The hand reading's four classes: „keine im Ganzen, 12 bei einzelnen Bestimmungen", 2 that only name the Begutachtung, 105 that do not mention it. The last two do not say what was taken over. */
 const [IM_GANZEN, EINZELNE, NUR_ERWAEHNT, NICHTS_DAZU] = accounts.classes as [number, number, number, number]
 
 export const VISION_DE = {
-  /** The sentence to remember, bold before the lead's first paragraph, which gives the reason for it. */
+  /** The sentence to remember, bold at the head of the lead's second paragraph: the first says what the trouble is, and the words after it why no one gives anything up. */
   spruch: 'Handlungsfähig bleibt, wer sich koordinieren kann.',
   description: 'Wie ein Gesetz in Österreich entsteht, warum man seinen Weg so schwer verfolgen kann und was Bund und Länder dafür veröffentlichen müssten: die Vision des Begutachtungs-Monitors.',
   lead: [
-    'Österreich hat zehn Gesetzgeber, den Bund und die neun Länder, und oft arbeiten mehrere an derselben Aufgabe. Abstimmen können sie sich nur, wenn sie voneinander wissen. Und mitreden kann nur, wer rechtzeitig davon erfährt. Darum sollte man den Weg jedes Gesetzes verfolgen können, vom ersten Entwurf bis zum Gesetzblatt: was gerade geschieht, wo man mitreden kann und was aus den Stellungnahmen wurde. Heute gelingt das nur mit viel Mühe.',
-    // The proof after the problem: it works for the finished laws, and what
-    // is left is mostly one institution's own decision. „Ein großer Teil":
-    // the Bund's drafts and Vorlagen are in the RIS already.
-    'Bei den fertigen Gesetzen geht das schon: Bund und Länder veröffentlichen sie an einem gemeinsamen Ort, dem RIS. Jedes Land hat das selbst beschlossen. Jetzt fehlt noch ein großer Teil des Weges davor. Vieles davon kann eine Institution allein ändern, etwa ein Landtag oder eine Landesregierung.',
+    'Österreich hat zehn Gesetzgeber, den Bund und die neun Länder. Ihre fertigen Gesetze stehen an einem Ort. Woran sie gerade arbeiten, steht an zehn. Wer mitreden will, muss aber rechtzeitig davon erfahren. Wer mitgeredet hat, will wissen, was daraus wurde. Und wer Gesetze macht, will sehen, was die anderen vorbereiten.',
+    'Wer nicht sieht, was die anderen tun, kann für die eigene Entscheidung schwer Verantwortung tragen. Darum sollte man den Weg jedes Gesetzes verfolgen können, vom ersten Entwurf bis zum Gesetzblatt. Das nimmt niemandem eine Befugnis: Entschieden wird weiter dort, wo die Verantwortung liegt, nur mit mehr Überblick.',
+    // The figure is the checklist's, held by `tests/vision.test.ts`: every entry that is missing, the ones closed to programs aside.
+    'Das ist erreichbar. In unserer Liste fehlen heute 130 Angaben, und jede davon kann der Bund oder das Land selbst ergänzen, ohne auf die anderen zu warten. Am meisten bewegen kann das Bundeskanzleramt: Es betreibt das RIS, das Rechtsinformationssystem, in dem die fertigen Gesetze stehen, und kann es auch für die Entwürfe der Länder öffnen.',
   ],
 } as const
 
@@ -61,14 +60,14 @@ export type VisionTeil = keyof typeof VISION_PART_NAME_DE
  * Three parts, each a page with one question (maintainer's idea,
  * 24.12.2026): what it is about, what is missing, who can change what. A
  * Ministerium or a Landtag gets the third as a link of its own. `text` says
- * under the name what stands there (`VisionTeile`), `tuer` the same on the
- * door at the end of the part before; `lead` opens the second and the third
+ * under the name what stands there (`VisionTeile`) and on the way back,
+ * `tuer` on the door that leads on to it, with what to expect there; `lead` opens the second and the third
  * for who comes there first.
  */
-export const VISION_TEILE: readonly { key: VisionTeil; path: string; name: string; text: string; tuer: string }[] = [
-  { key: 'worum', path: VISION_PATH, name: VISION_PART_NAME_DE.worum, text: 'Wie ein Gesetz entsteht, warum man seinen Weg so schwer verfolgen kann und wem es hilft, wenn das einfacher wird.', tuer: 'Wie ein Gesetz entsteht und warum man seinen Weg so schwer verfolgen kann.' },
-  { key: 'luecken', path: VISION_GAPS_PATH, name: VISION_PART_NAME_DE.luecken, text: 'Wo es schon eine gemeinsame Datenstruktur gibt, was jede Station sagen sollte und welche Antworten heute fehlen.', tuer: 'Sieben Fragen, und was zehn Stellen heute darauf antworten.' },
-  { key: 'aendern', path: VISION_CHANGES_PATH, name: VISION_PART_NAME_DE.aendern, text: 'Der Stand bei Bund und Ländern, ein Vorschlag für die gemeinsame Datenstruktur und Antworten auf Einwände.', tuer: 'Was beim Bund und in jedem Land schon vorhanden ist und wer den Rest ergänzen kann.' },
+export const VISION_TEILE: readonly { key: VisionTeil; path: string; name: string; text: string; tuer?: string }[] = [
+  { key: 'worum', path: VISION_PATH, name: VISION_PART_NAME_DE.worum, text: 'Warum man den Weg eines Gesetzes so schwer verfolgen kann, wem es hilft, wenn das einfacher wird, und wie ein Gesetz entsteht.' },
+  { key: 'luecken', path: VISION_GAPS_PATH, name: VISION_PART_NAME_DE.luecken, text: 'Wo es schon eine gemeinsame Datenstruktur gibt, was jede Station sagen sollte und welche Antworten heute fehlen.', tuer: 'Sieben Fragen, und was zehn Stellen heute darauf antworten. Ab hier geht es ins Einzelne, vor allem für Verwaltung, Landtage und Technik.' },
+  { key: 'aendern', path: VISION_CHANGES_PATH, name: VISION_PART_NAME_DE.aendern, text: 'Was am meisten bringt, der Stand bei Bund und Ländern, Antworten auf Einwände und ein Vorschlag für die gemeinsame Datenstruktur.', tuer: 'Was am meisten bringt, was beim Bund und in jedem Land schon vorhanden ist und wer den Rest ergänzen kann.' },
 ]
 export const VISION_TEILE_DE = {
   nav: 'Die drei Teile der Vision',
@@ -76,15 +75,18 @@ export const VISION_TEILE_DE = {
   nachbarn: 'Vorheriger und nächster Teil',
   zurueck: 'Zurück',
   weiter: 'Weiter',
+  /** The link under every part's lead; its section stands at the part's end (`VisionMitmachen`). */
+  wasTun: 'Was kann ich tun?',
   quellen: 'Quellen',
   luecken: {
     description: 'Wo Bund und Länder schon eine gemeinsame Datenstruktur haben, sieben Fragen, die jede Station eines Gesetzes beantworten sollte, und welche Antworten heute fehlen.',
     /** Why it matters who makes laws too, not only who follows one: until 24.12.2026 the part spoke to the second alone. */
-    lead: 'Abstimmen können sich Bund und Länder nur, wenn sie sehen, woran die anderen arbeiten. Mitreden kann nur, wer davon weiß. Was schon beschlossen ist, findet man vom Bund und von allen neun Ländern am selben Ort und in derselben Ordnung. Was gerade entsteht, nicht. Dieser Teil zeigt, was dafür noch fehlt.',
+    lead: 'Abstimmen können sich Bund und Länder nur, wenn sie sehen, woran die anderen arbeiten. Mitreden kann nur, wer davon weiß. Was im Gesetzblatt steht, findet man vom Bund und von allen neun Ländern am selben Ort und im selben Format. Was davor geschieht, nicht. Dieser Teil zeigt, was dafür noch fehlt.',
   },
   aendern: {
-    description: 'Was Ministerien und Parlament, Landesregierungen und Landtage und das Bundeskanzleramt tun können, damit man den Weg jedes Gesetzes verfolgen kann: der Stand bei Bund und Ländern, ein Vorschlag für die gemeinsame Datenstruktur und Antworten auf Einwände.',
-    lead: ['Vom Entwurf bis zum Gesetzblatt sollte man den Weg jedes Gesetzes verfolgen können, beim Bund und in jedem Land. Das meiste dafür gibt es schon: offene Standards und einen gemeinsamen Ort, das RIS, das Rechtsinformationssystem des Bundes. Für die Entwürfe der Länder muss es noch geöffnet werden. Trotzdem muss niemand warten: Jede Institution kann bei sich anfangen.', 'Wer mitmacht, hat selbst etwas davon: Jede Angabe wird nur einmal erfasst, und was veröffentlicht ist, muss niemand auf Anfrage heraussuchen.'],
+    description: 'Was Ministerien und Parlament, Landesregierungen und Landtage und das Bundeskanzleramt tun können, damit man den Weg jedes Gesetzes verfolgen kann: was am meisten bringt, der Stand bei Bund und Ländern, Antworten auf Einwände und ein Vorschlag für die gemeinsame Datenstruktur.',
+    // For who comes here first, by a link sent to a ministry or a Landtag: the aim, who can do what, and that nobody gives anything up.
+    lead: ['Vom Entwurf bis zum Gesetzblatt sollte man den Weg jedes Gesetzes verfolgen können, beim Bund und in jedem Land. Das meiste, was dafür noch fehlt, kann der Bund oder ein Land selbst ergänzen, ohne auf die anderen zu warten. Gemeinsam braucht es nur zwei Dinge: eine Regel, welche Angaben dazugehören, und Platz für die Entwürfe der Länder im RIS, dem Rechtsinformationssystem des Bundes.', 'Verantwortung gibt dabei niemand ab. Jede Stelle entscheidet und veröffentlicht weiter selbst. Wer sieht, was die anderen vorbereiten, kann sich mit ihnen abstimmen, bevor etwas beschlossen ist.'],
   },
 } as const
 
@@ -94,14 +96,12 @@ export const VISION_TEILE_DE = {
 
 export const VISION_EBENEN_DE = {
   heading: 'Zehn Stellen machen in Österreich Gesetze',
-  lead: 'Der Bund und die neun Länder. Die EU gibt Richtlinien vor, die Gemeinden führen Gesetze aus.',
+  lead: 'Der Bund und die neun Länder. Manches gibt ihnen die EU vor.',
   eu: { name: 'EU', was: 'Verordnungen und Richtlinien', wer: 'Europäisches Parlament und Rat, etwa die Datenschutz-Grundverordnung' },
   euZuZehn: 'Eine Verordnung der EU gilt direkt. Eine Richtlinie muss erst in österreichisches Recht übernommen werden, vom Bund oder vom Land, je nachdem, wer zuständig ist.',
   zehn: { name: 'Bund und Länder', was: 'Gesetze', wer: 'Beide regeln je ihre eigenen Bereiche. In wenigen gibt der Bund die Grundsätze vor und das Land regelt die Einzelheiten, etwa bei den Krankenanstalten.' },
   bund: { name: 'Bund', was: 'Bundesgesetze', wer: 'Nationalrat und Bundesrat, etwa Strafrecht, Mietrecht, Pensionen' },
   laender: { name: 'Länder', was: 'Landesgesetze', wer: 'der Landtag, etwa Bauordnung, Naturschutz, Kindergarten' },
-  zehnZuGemeinde: 'Die Gemeinden führen diese Gesetze aus und erlassen dazu Verordnungen.',
-  gemeinde: { name: 'Gemeinde', was: 'Verordnungen, keine Gesetze', wer: 'der Gemeinderat, etwa der Flächenwidmungsplan' },
 } as const
 
 /* ------------------------------------------------------------------ */
@@ -166,14 +166,34 @@ export interface VisionFund {
   von?: string
   text: string
   mehr: string | VisionLinkText
-  schreibweisen?: readonly string[]
   ziel: string
 }
 
 /**
- * Three findings for each side, in the order of its work: to find a draft,
- * follow it and learn what became of one's Stellungnahme; to prepare a law,
- * keep the overview and report it to the EU.
+ * The first part's first section (24.12.2026): one task all ten know, before
+ * any figure about them. It names no Land, and that the directive was overdue
+ * is the Bundeskanzler's own list.
+ */
+export const VISION_BEISPIEL_DE = {
+  heading: 'Ein Beispiel: eine Richtlinie, zehn Gesetzgeber',
+  lead: 'Die EU will mehr erneuerbare Energie und hat dafür 2023 eine Richtlinie beschlossen, (EU) 2023/2413. In Österreich müssen sie der Bund und die Länder umsetzen, jeder in eigenen Gesetzen. Was ist geschafft, wer arbeitet gerade daran, und wo fehlt noch etwas? Eine Antwort an einem Ort gibt es nicht.',
+  fund: {
+    heading: 'Was man dazu findet',
+    zahl: '140',
+    text: 'Meldungen zur Umsetzung hat Österreich der EU‑Kommission geschickt.',
+    mehr: {
+      before: 'Manche Gesetze stehen mehrfach darin, 44 Meldungen haben keinen Link, und ob alles umgesetzt ist, zeigt die Liste nicht. Mit Stand 01.07.2026 zählte der Bundeskanzler die Richtlinie noch ',
+      link: { label: 'zu den überfälligen', href: 'https://www.parlament.gv.at/gegenstand/XXVIII/AB/6045' },
+      after: '. Welche Entwürfe gerade entstehen, steht an zehn verschiedenen Orten.',
+    },
+    ziel: 'Jeder Entwurf und jedes Gesetz nennt die Richtlinie an derselben Stelle. Dann zeigt eine Abfrage, wer fertig ist, wer daran arbeitet und wo noch etwas fehlt.',
+  } satisfies VisionFund,
+} as const
+
+/**
+ * Three findings for who lives with laws, in the order of their work: to find
+ * a draft, follow it and learn what became of one's Stellungnahme. Two for
+ * who makes them; theirs too is the example before.
  */
 const VISION_FUNDE: readonly { heading: string; funde: readonly VisionFund[] }[] = [
   {
@@ -200,10 +220,10 @@ const VISION_FUNDE: readonly { heading: string; funde: readonly VisionFund[] }[]
       },
       {
         heading: 'Was wurde aus der Stellungnahme?',
-        zahl: String(NICHTS_DAZU),
+        zahl: String(NICHTS_DAZU + NUR_ERWAEHNT),
         von: `von ${accounts.vorlagen}`,
-        text: 'Regierungsvorlagen des Bundes sagen nichts darüber, was sie aus der Begutachtung übernommen haben.',
-        mehr: `2017 bat der Nationalrat die Bundesregierung um diese Angabe, alle Klubs stimmten dafür (Entschließung 200/E). Von den ${accounts.vorlagen} Vorlagen der ${periodDe()}, die aus einem begutachteten Entwurf entstanden, sagen es ${EINZELNE} bei einzelnen Bestimmungen, ${IM_GANZEN === 0 ? 'keine' : IM_GANZEN} im Ganzen. ${NUR_ERWAEHNT} erwähnen die Begutachtung nur.`,
+        text: 'Regierungsvorlagen des Bundes sagen nicht, was sie aus der Begutachtung übernommen haben.',
+        mehr: `2017 bat der Nationalrat die Bundesregierung um diese Angabe, alle Klubs stimmten dafür. Gezählt sind die ${accounts.vorlagen} Vorlagen dieser Gesetzgebungsperiode, die aus einem begutachteten Entwurf entstanden. ${EINZELNE} davon sagen es bei einzelnen Bestimmungen, ${IM_GANZEN === 0 ? 'keine' : IM_GANZEN} im Ganzen. ${NICHTS_DAZU} erwähnen die Begutachtung gar nicht.`,
         ziel: 'Jede Vorlage sagt, was aus jeder Anregung wurde, auch wenn sie ihr nicht folgt.',
       },
     ],
@@ -231,17 +251,9 @@ const VISION_FUNDE: readonly { heading: string; funde: readonly VisionFund[] }[]
         mehr: {
           before: 'So antwortete der Bundeskanzler ',
           link: { label: 'auf eine Anfrage im Nationalrat', href: 'https://www.parlament.gv.at/gegenstand/XXVIII/AB/6045' },
-          after: '. Seine Liste nennt die zuständigen Ministerien einzeln, die Länder nur als „Bundesländer“. Welche davon noch etwas beschließen müssen, bleibt offen. Ministerien und Länder tragen ihre Umsetzung in eine Datenbank des Bundeskanzleramts ein (EUREP). Eine öffentliche Fassung haben wir nicht gefunden.',
+          after: '. Seine Liste nennt die zuständigen Ministerien einzeln, die Länder nur als „Bundesländer“. Ministerien und Länder melden dem Bundeskanzleramt, was sie umgesetzt haben. Eine öffentliche Fassung davon haben wir nicht gefunden.',
         },
         ziel: 'Jedes Gesetz nennt im RIS die Richtlinie, die es umsetzt. Dann sieht man für jede Richtlinie, wer sein Gesetz schon beschlossen hat.',
-      },
-      {
-        heading: 'Eine Richtlinie, zehn Gesetzgeber',
-        zahl: '140',
-        text: 'Meldungen zur Umsetzung der Richtlinie (EU) 2023/2413 für erneuerbare Energie hat Österreich der EU‑Kommission geschickt.',
-        mehr: 'Manche Gesetze stehen mehrfach darin, und ob alles umgesetzt ist, zeigt die Liste nicht. 44 Meldungen haben keinen Link, und keine nennt die feste Adresse aus dem RIS. Schon die Nummern der Gesetzblätter stehen verschieden da:',
-        schreibweisen: ['LGBl. Nr. 19/2025', 'LGBl Nr 53/2025', 'LGBl.Nr 21/2025', 'LGBl. 7800', '12/2021 idF 29/2022'],
-        ziel: 'Jede Meldung nennt die feste Adresse des Gesetzes aus dem RIS. Dann führt sie zum richtigen Gesetz, egal wie jemand die Nummer schreibt.',
       },
     ],
   },
@@ -249,7 +261,8 @@ const VISION_FUNDE: readonly { heading: string; funde: readonly VisionFund[] }[]
 
 export const VISION_WARUM_DE = {
   heading: 'Warum man den Weg heute nur mühsam verfolgen kann',
-  lead: 'Der Begutachtungs-Monitor zeigt, dass es geht, und was es heute dafür braucht: für jedes Land ein eigenes Leseprogramm und Handarbeit, sobald eine Website umgebaut wird. An einem Ort und in einer gemeinsamen Datenstruktur stehen von den Ländern nur die fertigen Gesetze, im RIS, dem Rechtsinformationssystem des Bundes. Der Bund veröffentlicht dort auch seine Entwürfe und Regierungsvorlagen.',
+  // The two words the findings need, for a layperson who meets them before the picture of the ways below.
+  lead: 'In der Begutachtung ist ein Entwurf öffentlich, und alle können dazu Stellung nehmen. Danach macht die Regierung daraus ihre Vorlage für das Parlament oder den Landtag. Wer verfolgen will, was auf diesem Weg geschieht, muss es sich heute zusammensuchen. Auch der Begutachtungs-Monitor braucht dafür für jedes Land ein eigenes Programm und Handarbeit, sobald eine Website umgebaut wird.',
   ziel: 'Ziel',
   gruppen: VISION_FUNDE,
 } as const
@@ -345,7 +358,7 @@ export const VISION_QUELLEN: Readonly<Record<VisionTeil, readonly VisionQuelle[]
     [
       'Die Meldungen zur Richtlinie (EU) 2023/2413 stammen aus EUR‑Lex, © Europäische Union, abgefragt am 22.12.2026. Die Liste der überfälligen EU‑Richtlinien ist Beilage 5 der ',
       { label: 'Anfragebeantwortung 6045/AB', href: 'https://www.parlament.gv.at/gegenstand/XXVIII/AB/6045' },
-      ' des Bundeskanzlers vom 16.09.2026. Die Datenbank EUREP nennt ein ',
+      ' des Bundeskanzlers vom 16.09.2026. Wie Ministerien und Länder dem Bundeskanzleramt ihre Umsetzung melden (Datenbank EUREP), beschreibt ein ',
       RUNDSCHREIBEN,
       ' vom 20.08.2026. Die Entwürfe der Länder zur ',
       { label: 'Richtlinie (EU) 2024/1499', href: '/eu-recht/richtlinie/2024/1499' },
@@ -396,7 +409,11 @@ export const VISION_QUELLEN: Readonly<Record<VisionTeil, readonly VisionQuelle[]
     [
       'Die Rechtsgrundlagen stehen im RIS: Art. 22a, 30 Abs. 7 und 97 B‑VG, Art. 15 Abs. 7 B‑VG (Gesetzblätter der Länder im RIS, bis 31.01.2019 Art. 101a), die Gesetze der neun Länder über ihr Landesgesetzblatt, das Informationsfreiheitsgesetz (§§ 4 und 5), das Geschäftsordnungsgesetz des Nationalrates (§ 14 Abs. 8), das Bundesgesetzblattgesetz (§§ 6 und 13), und die Vereinbarung über einen Konsultationsmechanismus (BGBl. I Nr. 35/1999). E-Recht (Beschluss der Bundesregierung vom 06.06.2001) beschreibt das ',
       { label: 'Bundeskanzleramt', href: 'https://www.bundeskanzleramt.gv.at/agenda/verfassung/legistik/e-recht-legistische-richtlinien.html' },
-      ', den Ausbau des RIS das Regierungsprogramm 2025 bis 2029 (S. 136), die Entschließung des Nationalrats das ',
+      ', den Ausbau des RIS das Regierungsprogramm 2025 bis 2029 (S. 136). Seit wann die Länder ihr Gesetzblatt dort kundmachen, steht im Handbuch der Anwendung „Landesgesetzblatt authentisch“ (April 2024). Das Ziel des Parlaments steht in ',
+      { label: 'Offenes Parlament – Offene Daten', href: 'https://www.parlament.gv.at/dokument/unterlagen/Offenes_Parlament-Offene_Daten.pdf' },
+      ' vom 31.05.2021 (S. 9 und 15), die gemeinsamen Angaben für data.gv.at in ',
+      { label: 'DCAT‑AP AT 2.1', href: 'https://dcat-ap.at/2.1' },
+      ' vom 19.06.2024. Die Entschließung des Nationalrats beschreibt das ',
       { label: 'Parlament', href: 'https://www.parlament.gv.at/gegenstand/XXV/E/200' },
       ', ELI beschreiben die Schlussfolgerungen des Rates im Amtsblatt C 325 vom 26.10.2012.',
     ],

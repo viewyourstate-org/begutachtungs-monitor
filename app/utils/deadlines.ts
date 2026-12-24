@@ -129,7 +129,7 @@ export function deadlineCardClass(tone: DeadlineTone): string {
   return `${deadlineGroundClass[tone]} ${deadlineEdgeClass[tone]}`
 }
 
-/** The card of a place to act that has no Frist: a door without one (`DoorCard`), and the two of the vision's pages (`VisionAssistent`, `VisionMitmachen`). */
+/** The card of a place to act that has no Frist: a door without one (`DoorCard`), and the one at the end of the vision's parts (`VisionMitmachen`). */
 export const ACT_CARD_CLASS = deadlineCardClass('neutral')
 
 interface FristDivergence {

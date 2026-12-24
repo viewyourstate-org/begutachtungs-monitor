@@ -1,20 +1,22 @@
 <script setup lang="ts">
 /**
- * The vision's third part, „Wer was ändern kann" (24.12.2026): what each of
- * the ten has done and what is missing, as a checklist, our proposal for the
- * common data structure under the standards it uses, the worries with their
- * answers, what has been decided already, and at the end what one can do now.
+ * The vision's third part, „Wer was ändern kann" (24.12.2026): what brings
+ * the most, what each of the ten has done and what is missing, as a
+ * checklist, the worries with their answers, what has been decided already,
+ * and our proposal for the common data structure under the standards it uses.
  * The page to send to a Ministerium, a Land or a Landtag
  * (`?quelle=tirol#liste`): it says what they could do without the two parts
- * before it. The checklist took
- * the place of thirteen changes at the example of one Land on 24.12.2026
- * (`docs/decisions/vision.md`).
+ * before it. The checklist took the place of thirteen changes at the example
+ * of one Land on 24.12.2026 (`docs/decisions/vision.md`).
+ *
+ * THE PROPOSAL COMES LAST (24.12.2026): it is for who builds it, and stood
+ * between the list and the answers to what the list makes one worry about.
  */
 import { PAGE_NAME_DE } from '#shared/utils/pageNames'
 import { VISION_CHANGES_PATH } from '#shared/utils/visionAddress'
+import { VISION_BROCKEN_DE } from '~/utils/visionBrocken'
 import { VISION_VORSCHLAG_DE } from '~/utils/visionDatenstruktur'
 import { VISION_LISTE_DE } from '~/utils/visionHaekchen'
-import { VISION_MITMACHEN_DE } from '~/utils/visionMelden'
 import { VISION_TEILE_DE } from '~/utils/visionTexte'
 import { VISION_BEGONNEN_DE, VISION_EINWAENDE_DE } from '~/utils/visionZiel'
 
@@ -28,14 +30,14 @@ usePageSeo({ title: PAGE_NAME_DE[VISION_CHANGES_PATH], description: DE.descripti
 
 <template>
   <VisionRahmen teil="aendern" :lead="DE.lead">
+    <ProseSection id="prioritaet" :heading="VISION_BROCKEN_DE.heading">
+      <p>{{ VISION_BROCKEN_DE.lead }}</p>
+      <VisionBrocken />
+    </ProseSection>
+
     <ProseSection id="liste" :heading="VISION_LISTE_DE.heading">
       <p>{{ LISTE.before }}<NuxtLink :to="zumVorschlag" class="link-inline">{{ LISTE.link }}</NuxtLink>{{ LISTE.after }}</p>
       <VisionListe />
-    </ProseSection>
-
-    <ProseSection id="vorschlag" :heading="VISION_VORSCHLAG_DE.heading">
-      <p>{{ VISION_VORSCHLAG_DE.lead }}</p>
-      <VisionVorschlag />
     </ProseSection>
 
     <ProseSection id="einwaende" :heading="VISION_EINWAENDE_DE.heading">
@@ -48,8 +50,9 @@ usePageSeo({ title: PAGE_NAME_DE[VISION_CHANGES_PATH], description: DE.descripti
       <VisionBegonnen />
     </ProseSection>
 
-    <ProseSection id="mitmachen" :heading="VISION_MITMACHEN_DE.heading">
-      <VisionMitmachen />
+    <ProseSection id="vorschlag" :heading="VISION_VORSCHLAG_DE.heading">
+      <p>{{ VISION_VORSCHLAG_DE.lead }}</p>
+      <VisionVorschlag />
     </ProseSection>
   </VisionRahmen>
 </template>

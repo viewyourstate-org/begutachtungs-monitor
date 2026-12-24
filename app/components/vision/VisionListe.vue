@@ -18,12 +18,17 @@
  * Tirol, `&dokument=vorlage` a line of it, opened. An open line stays open
  * when the publisher changes: that is how one compares.
  *
- * THE CHOICE IS A SELECT AT EVERY WIDTH, with how many boxes are ticked at
- * each name (maintainer, 24.12.2026). At first it was ten tabs, which
- * wrapped into three rows on a phone and had no room for a figure. The
- * order stays the page's, never the figure's (`docs/decisions/vision.md`).
- * A select needs JavaScript; the ten addresses stand as links at the end
- * of the page (`VisionMitmachen`).
+ * WITHOUT A CHOICE THE SHEET ASKS WHOSE LIST (24.12.2026), with ten links,
+ * which work without JavaScript and are there for a program that reads the
+ * page. It opened with the Bund's, the first in the order, and who had
+ * followed a link about the Länder took the Bund's ticks for all ten.
+ *
+ * THEN THE CHOICE IS A SELECT AT EVERY WIDTH, the names alone (maintainer,
+ * 24.12.2026). It was ten tabs at first, which wrapped into three rows on a
+ * phone. For some hours each name had its count behind it: „Salzburg (24 von
+ * 39)" ten times over was hard to read and invited to compare what nobody
+ * should rank. How much is there stands at each line, and at each group what
+ * one can do about it (`VisionListenzeilen`).
  *
  * BESIDE IT A BUTTON COPIES THE CHOSEN LIST'S ADDRESS (24.12.2026): the list
  * is meant to be passed on, and until then a line far below said that the
@@ -35,22 +40,26 @@
  * ticked stands in the memo the credit line leads to.
  *
  * The chosen name is in the select. A screen reader hears it once more when
- * it changes, for it also changes by a link in an opened line.
- *
- * Without a choice it is the Bund's, the first in the order of the page.
+ * it changes, for it also changes by a link in an opened line. After the
+ * first choice the link that was pressed is gone, so the select takes the
+ * focus.
  */
 import { VISION_SOURCE_PARAM, visionSourceId } from '#shared/utils/visionAddress'
 import { VISION_STELLEN } from '~/utils/visionBestand'
-import { VISION_GEMEINSAM, VISION_LISTE_DE as DE, visionGewaehlt, visionGezaehltBei, visionListe, visionListHref, type VisionZeichen } from '~/utils/visionHaekchen'
+import { VISION_GEMEINSAM, VISION_LISTE_DE as DE, visionGewaehlt, visionListe, visionListHref, type VisionZeichen } from '~/utils/visionHaekchen'
 
 const route = useRoute()
 const router = useRouter()
 const { siteUrl } = useRuntimeConfig().public
 
-const wahl = VISION_STELLEN.map((s) => ({ ...s, id: visionSourceId(s.key), gezaehlt: DE.gezaehlt(visionGezaehltBei(s.key)) }))
+const wahl = VISION_STELLEN.map((s) => ({ ...s, id: visionSourceId(s.key) }))
+const zurWahl = (id: string) => ({ query: { ...route.query, [VISION_SOURCE_PARAM]: id } })
 const stelle = computed(() => visionGewaehlt(route.query[VISION_SOURCE_PARAM]))
-const gewaehlt = computed({ get: () => stelle.value.id, set: (id) => void router.replace({ query: { ...route.query, [VISION_SOURCE_PARAM]: id } }) })
+const gewaehlt = computed({ get: () => stelle.value?.id ?? '', set: (id) => void router.replace(zurWahl(id)) })
 const wahlId = useId()
+watch(stelle, (jetzt, vorher) => {
+  if (jetzt && !vorher) document.getElementById(wahlId)?.focus({ preventScroll: true })
+}, { flush: 'post' })
 
 const LEGENDE = Object.keys(DE.legende) as VisionZeichen[]
 </script>
@@ -60,19 +69,27 @@ const LEGENDE = Object.keys(DE.legende) as VisionZeichen[]
     <PageSubsection :heading="DE.einzeln" class="mt-8">
       <p class="-mt-2 mb-4 leading-relaxed text-ink-secondary">{{ DE.einzelnLead }}</p>
       <!-- The publisher's anchor, as `/datenlage` had it: `/datenlage?quelle=tirol#tirol` lands on this sheet. -->
-      <TableFrame :id="stelle.id" class="@container scroll-mt-4">
+      <TableFrame :id="stelle?.id" class="@container scroll-mt-4">
         <ul role="list" class="flex flex-wrap gap-x-5 gap-y-1.5 border-b border-hairline px-5 py-3.5 text-sm text-ink-secondary">
           <li v-for="s in LEGENDE" :key="s" class="flex items-start gap-2"><VisionKaestchen :stand="s" class="mt-0.5" />{{ DE.legende[s] }}</li>
         </ul>
-        <div class="flex flex-wrap items-center gap-x-4 gap-y-2 border-b border-hairline px-5 py-3">
-          <label :for="wahlId" class="sr-only">{{ DE.wahl }}</label>
-          <TokenSelect :id="wahlId" v-model="gewaehlt" block class="w-full @[44rem]:max-w-80">
-            <TokenOption v-for="s in wahl" :key="s.id" :value="s.id">{{ s.name }} ({{ s.gezaehlt }})</TokenOption>
-          </TokenSelect>
-          <p class="sr-only" aria-live="polite">{{ stelle.name }}: {{ DE.gezaehlt(visionGezaehltBei(stelle.key)) }}</p>
-          <CopyButton :text="`${siteUrl}${visionListHref(stelle.key)}`" :what="DE.link.was" quiet class="-ml-2 @[44rem]:ml-0">{{ DE.link.kopieren }}</CopyButton>
+        <p class="sr-only" aria-live="polite">{{ stelle?.name }}</p>
+        <template v-if="stelle">
+          <div class="flex flex-wrap items-center gap-x-4 gap-y-2 border-b border-hairline px-5 py-3">
+            <label :for="wahlId" class="sr-only">{{ DE.wahl }}</label>
+            <TokenSelect :id="wahlId" v-model="gewaehlt" block class="w-full @[44rem]:max-w-60">
+              <TokenOption v-for="s in wahl" :key="s.id" :value="s.id">{{ s.name }}</TokenOption>
+            </TokenSelect>
+            <CopyButton :text="`${siteUrl}${visionListHref(stelle.key)}`" :what="DE.link.was" quiet class="-ml-2 @[44rem]:ml-0">{{ DE.link.kopieren }}</CopyButton>
+          </div>
+          <VisionListenzeilen :kopf="DE.kopf" :gruppen="visionListe(stelle.key)" :stelle="stelle.key" />
+        </template>
+        <div v-else class="px-5 py-5">
+          <h4 class="card-heading">{{ DE.welche }}</h4>
+          <ul role="list" class="mt-2 grid grid-cols-2 gap-x-6 @[36rem]:grid-cols-3 @[52rem]:grid-cols-5">
+            <li v-for="s in wahl" :key="s.id"><NuxtLink :to="zurWahl(s.id)" class="link-inline inline-block py-1.5">{{ s.name }}</NuxtLink></li>
+          </ul>
         </div>
-        <VisionListenzeilen :kopf="DE.kopf" :gruppen="visionListe(stelle.key)" :stelle="stelle.key" />
       </TableFrame>
     </PageSubsection>
     <PageSubsection id="fuer-alle" :heading="DE.fuerAlle" class="mt-10">

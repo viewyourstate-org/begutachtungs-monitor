@@ -21,12 +21,12 @@ table. What an entry holds, and the other areas: `docs/decisions.md`.
 ## The page
 
 - **Three parts, a question each** (24.12.2026): „Worum es geht" (`/vision`:
-  what it is about and why it pays), „Was noch fehlt" (`/vision/luecken`:
+  what it is about, why it matters and whom it helps), „Was noch fehlt" (`/vision/luecken`:
   which stations are in one data structure already, the seven questions,
   which answers are missing; below, „The second part"), „Wer was ändern
-  kann" (`/vision/aenderungen`: the checklist, our
-  proposal with its standards, worries, what has been decided, what one can do
-  now). On one page it was 17,800 px at a desktop and 29,800 on a phone, for
+  kann" (`/vision/aenderungen`: what brings the most, the checklist, worries,
+  what has been decided, our proposal with its standards). Each ends with
+  „Was kann ich tun?" (below). On one page it was 17,800 px at a desktop and 29,800 on a phone, for
   three readers who each need a part: a
   layperson the first, a Land the second, whoever is to do something the
   third. The third is the link one sends to a ministry, so it stands on its
@@ -63,24 +63,38 @@ table. What an entry holds, and the other areas: `docs/decisions.md`.
   steps and no date, because nobody agreed on any, and the third part says
   so under „Der Weg dorthin hat schon begonnen". The framing exception it needs, and its
   edge: `framing.md`, „One place states a goal".
-- **„Handlungsfähig bleibt, wer sich koordinieren kann." is the first
-  sentence, in bold, and the text after it gives the reason**
-  (maintainer, 24.12.2026). It is the one to remember. As the page's large
-  line it stood before anything that explained it, and three readers in a
-  row took nothing from it. In bold before a lead about looking a law up it
-  read as a label: nothing said who has to coordinate. So the lead goes on
-  from it: ten make laws, often on the same task; they can only coordinate
-  if they know of each other, and only who hears of a draft in time can
-  take part; therefore the way of every law should be one to follow.
+- **The trouble first, the civics last** (24.12.2026, read from the homepage
+  to the third part in seven roles, from a Landtagsdirektion to a layperson).
+  The first part began with who makes laws and how one comes about. Who works
+  there could have written it, and everyone else learned how a law is made
+  before they knew why it should matter to them. Now it opens with one task
+  all ten share (`VISION_BEISPIEL_DE`: a directive, and what one finds when
+  one asks who has carried it out), then why the way is hard to follow, whom
+  it helps if that gets easier, and only then the ten and the two ways. On the
+  third part the proposal moved behind the worries: it is for who builds it,
+  and stood between the list and the answers to what the list makes one worry
+  about.
+- **„Handlungsfähig bleibt, wer sich koordinieren kann." is in bold at the
+  head of the lead's second paragraph, and the text after it gives the
+  reason** (maintainer, 24.12.2026; the place since the reading above). It is
+  the one to remember. As the page's large line it stood before anything that
+  explained it, and three readers in a row took nothing from it. As the first
+  sentence of the lead it still came before the trouble it answers. So the
+  first paragraph says what the trouble is, for who wants to take part and for
+  who makes laws, and the second begins with the sentence.
 - **The head has one size of text** (maintainer, 24.12.2026), title and lead
   as on every other page of text. Before, the name, the part's name, the
   sentence, a large first paragraph and a normal second one made five kinds
   of type before the first section. The sentence stands out by weight and
   ink alone.
-- **The opening is the reason, the goal, the trouble, and the proof that it
-  works** (maintainer, 23.12.2026): the finished laws of all ten stand in
-  the RIS because each Land decided so itself. How many changes one institution
-  decides alone stands on the third part, where they can be read.
+- **The opening is the trouble, the reason, and that it can be done**
+  (maintainer, 24.12.2026). The reason is his: who cannot see what the others
+  do can hardly answer for a decision of their own, so more to see takes
+  nobody's power away, it is what lets each keep it. It stands in the first
+  part's lead, in the third's, and first in the answer to „Geben Länder und
+  Landtage damit Kontrolle ab?". That it can be done is a count: how many
+  entries are missing that the Bund or a Land can add without waiting for
+  anyone, held by the test, and who can move the most.
 - **A mark means one thing on all three parts** (24.12.2026; `VisionMark`):
   ink is there, an empty frame is missing in whole or in part, a dashed one
   waits for a solution for all ten, struck through is closed to programs. The
@@ -90,13 +104,15 @@ table. What an entry holds, and the other areas: `docs/decisions.md`.
   closed by the one it stood under, and none can (maintainer).
   The grey „in part" went with the table that needed it (below, „The second
   part"). A row of ten (`VisionZehn`) says how many of the ten, in the same
-  marks. The checklist has boxes of its own (`VisionKaestchen`): as a square,
+  marks. Only what a figure draws is in its legend: the questions of the second
+  part ask about entries, and no entry waits for the others, so „wartet" is
+  not in theirs. The checklist has boxes of its own (`VisionKaestchen`): as a square,
   a box is not read as one of the ten bars.
 - **No order by figures, and comparing is fine** (maintainer, 24.12.2026;
   `framing.md`). The ten stand in the order of `LAND_CODES`, the Bund first,
-  at every question and in the checklist. The checklist counts ticked boxes, at
-  a line and at a publisher's name („The checklist", below); no box weighs
-  more than another, and nothing sorts by the count. Who wants to compare can:
+  at every question and in the checklist. The checklist counts ticked boxes at
+  a line („The checklist", below); no box weighs more than another, and nothing
+  sorts by the count. Who wants to compare can:
   it is the same page for everyone, and an open line stays open when another
   Land is chosen. That it may read like a ranking is no reason to show less.
   The day before, a figure said only per gap how many of the ten have it („Was am
@@ -109,18 +125,22 @@ table. What an entry holds, and the other areas: `docs/decisions.md`.
   and answers with an error is a fault of the site, not a gap:
   Oberösterreich keeps its answer with one such page in 94, and the evidence
   says so.
-- **What is laborious is said for two sides, three findings each**
-  (maintainer, 23.12.2026; `VisionWarum`): who lives with laws and who makes
-  them, under the same two headings as „Eine gemeinsame Datenstruktur nützt
-  allen" (`VISION_WER_DE`), so trouble and gain answer each other. The page
-  is meant to win over the ones who would publish, and three findings from a
-  reader's side alone did not say what it costs them. A finding belongs to
-  the side whose work it is: the 140 reports to the EU are an
-  administration's, the 105 Vorlagen that say nothing about the Begutachtung
-  are a trouble of who wrote a Stellungnahme. A figure stands in a part
-  once. „10 von 24" names no Land, because the official list names none, and
-  says „auch Sache der Länder", since a ministry is responsible for each as
-  well.
+- **What is laborious is said for two sides** (maintainer, 23.12.2026;
+  `VisionWarum`): who lives with laws and who makes them, under the same two
+  headings as „Eine gemeinsame Datenstruktur nützt allen" (`VISION_WER_DE`),
+  so trouble and gain answer each other. The page is meant to win over the
+  ones who would publish, and findings from a reader's side alone did not say
+  what it costs them. Three for the first, two for the second, whose third
+  is the example the part opens with: the 140 reports to the EU are an
+  administration's work. A finding belongs to the side whose work it is: the
+  107 Vorlagen that do not say what they took over are a trouble of who wrote
+  a Stellungnahme. A figure stands in a part once. „10 von 24" names no Land,
+  because the official list names none, and says „auch Sache der Länder", since
+  a ministry is responsible for each as well.
+- **107 and not 105 Vorlagen say nothing of what was taken over** (24.12.2026).
+  105 do not mention the Begutachtung, and two name it without saying what
+  came of it. The sentence asks for the second, so both count; the 105 stand
+  beside it with their own words.
 - **One structure is drawn as ten that look alike, never as a middle**
   (maintainer, 24.12.2026; `VisionAufbau`). A circle of ten joined to a box
   „dieselbe Datenstruktur" read as if everything were run centrally, and a
@@ -195,13 +215,15 @@ table. What an entry holds, and the other areas: `docs/decisions.md`.
   and a bare „als Daten" is no clearer. The EU's structure and the RIS's are
   two, so the checklist names each document's by its name, and what a
   publisher has of its own is called that („eigene Datenstruktur").
-- **The ten that make laws share one sheet, with one arrow in and one out**
+- **The ten that make laws share one sheet, with one arrow in**
   (maintainer, 23.12.2026; `VisionEbenen`). With a sheet each for the Bund
   and the Länder, the sentence on how one level's law reaches the next stood
   beside the right one of two arrows and spoke of both; on a phone the one
   arrow led to the Bund alone. A forked arrow was rejected: the sentence
   would stand at one branch again, and two lines that meet mean something
-  else in the next figure.
+  else in the next figure. The sheet of the Gemeinden under it went on
+  24.12.2026: they make no laws, and nothing else on the three parts speaks
+  of them.
 - **The two ways into the parliament stand side by side and meet there**
   (maintainer, 23.12.2026; `VisionWege`). Their rows are shared, so the
   Antrag stands level with the Regierungsvorlage, and the way over members
@@ -298,6 +320,18 @@ table. What an entry holds, and the other areas: `docs/decisions.md`.
   laws today and in the goal, and of „Was am häufigsten fehlt": all three
   told one Land's or no Land's story, and a second Land could not find
   itself.
+- **What brings the most stands before the lists** (maintainer, 24.12.2026:
+  show a priority, which are the biggest pieces of work; `visionBrocken.ts`).
+  Six things carry three of four boxes without a tick, in two groups, since
+  that is what one has to know first: two take an agreement, four each can
+  do on its own. Within a group by how many boxes a thing would fill, counted
+  over the ten lists and held by the test, none counted twice. It orders work
+  and never publishers; the two that turn programs away are named as the ones
+  who can change that. How much work a thing is stands in its words alone,
+  because nobody has measured it. Rejected: the total beside it („211
+  Kästchen"), which read as a second figure against the 130 missing entries
+  of the first part; a bar per row, which would have made 46 sentences on a
+  licence look like more work than opening the RIS.
 - **The structure first, then what stands in it** (maintainer, 24.12.2026).
   A line is a document, and its first box asks whether the document is in
   the common data structure. It says what should be („RIS‑Format"), and
@@ -405,7 +439,11 @@ table. What an entry holds, and the other areas: `docs/decisions.md`.
   alle zehn" stands under „Landesregierung" and under „Landtag", and each box
   of the rest names the line of „Einmal für alle zehn" it waits for, as a
   link that opens it. None of a Land's missing entries waits, only its
-  structure does; five of the Bund's wait for a field in the RIS. The test
+  structure does. Five of the Bund's need a new field in the RIS, and wait for
+  nobody (24.12.2026; `visionAllein`): the Bundeskanzleramt adds it, and that
+  is the Bund. For some hours they were drawn as waiting, and the page excused
+  the one who can move the most. Their sentence says that the Bund fills them
+  itself, and how many take a new field. The test
   holds what a box waits for against its own words. Because two of the
   Bund's boxes wait for the RIS too, that line is „RIS für weitere Dokumente
   öffnen" and no longer „für die Länder".
@@ -468,18 +506,29 @@ table. What an entry holds, and the other areas: `docs/decisions.md`.
   as on the second part and `/wege`, with every box there is for every publisher:
   shown only where a list holds it, „für Programme gesperrt" moved the choice
   under the reader's finger.
-- **The choice is a select at every width, with the count at each name**
-  (maintainer, 24.12.2026; „Tirol (12 von 39, 17 gesperrt)"). Ten tabs wrapped
-  into three rows on a phone, and had no room for a figure. The chosen name
+- **Without a choice the sheet asks whose list** (24.12.2026), with ten
+  links. It opened with the Bund's, the first in the order, and who had
+  followed a link about the Länder took the Bund's ticks for all ten.
+- **The choice is a select at every width, the names alone** (maintainer,
+  24.12.2026). Ten tabs wrapped into three rows on a phone. The chosen name
   is in the select, so no heading repeats it.
-- **A line says how many of its boxes are ticked, and a name in the choice
-  how many of all its lines'** (maintainer, 24.12.2026; „3 von 8, 3
-  gesperrt"), the structure's among them, so that one sees where most is
-  missing. The ones nobody could look at are named at both, or they would
-  read as missing: Tirol has 17 of them, Kärnten six. The figure at the name
-  was first left out as a ranking, and the maintainer decided for it. What spoke against it stays true and is the price: the licence counts
-  seven times, and a Land that moves to the RIS and leaves fields empty loses
-  ticks while it gains. The shared list counts for nobody.
+- **A line says how many of its boxes are ticked, and nothing sums up a
+  publisher** (maintainer, 24.12.2026; „3 von 8, 3 gesperrt"), the
+  structure's among them, so that one sees where most is missing. The ones
+  nobody could look at are named, or they would read as missing. For some
+  hours the select had such a count at every name („Tirol (12 von 39, 17
+  gesperrt)"). It went because ten of them in a list are hard to read, and with
+  it what spoke against it from the start: the licence counted seven times,
+  and a Land that moves to the RIS and leaves fields empty would have lost
+  ticks while it gains.
+- **Under each group stands what to begin with** (24.12.2026; `ANFANG`),
+  three things at most, each a link that opens its line: with up to twenty
+  empty boxes, who read them for their own house asked where to start. In the
+  order of what it takes, a sentence before a field before a section in every
+  Vorlage; the order is our own reading, and no body has told us its hours. The
+  same thing asked at several documents is named once.
+- **Where boxes are closed to programs, the group says who can open them**
+  (24.12.2026; `SPERRE`). They need no solution for all ten, only a leave.
 - **Both lists name their columns, and the names stay in sight** (maintainer,
   24.12.2026): the head is sticky, as in every table on a sheet. The shared
   list's says „Was" and „Im Einzelnen", since its lines are no documents and
@@ -553,25 +602,37 @@ table. What an entry holds, and the other areas: `docs/decisions.md`.
 - **Every line's words are in the page, open or not** (`hidden`, not
   `v-if`): a program that fetches the address gets the whole list. Before,
   an assistant that opened the page saw thirteen titles.
-- **„Was kann ich tun?" stands over the three parts: a text to copy for an
-  AI assistant, in the person's own voice** (maintainer, 24.12.2026;
-  `VisionAssistent`). It is a guide to what one can do where one works, so
-  it stands as early as the lead allows, in the frame, on all three parts.
-  It stood under the checklist first, for the publisher chosen there; one
-  text for all took its place, since the assistant asks where one works.
+- **„Was kann ich tun?" ends every part, and a link under its lead leads
+  there** (maintainer, 24.12.2026; `VisionRahmen`, `VisionMitmachen`). For some
+  hours the box stood over the three parts, right under the lead. It asked for
+  something before the page had said what the trouble is, and pushed the first
+  section a screen down. At the end of the third part alone nobody met it who
+  read only the first. The link keeps it one click away for who is convinced
+  already.
+- **It has an answer for each who may ask** (24.12.2026): who works in a
+  government or a parliament opens their own list, who sits in one asks or
+  moves, everyone else gets sentences to send, and an AI assistant can help
+  all of them. Before, a private person got the text for an assistant and no
+  word of their own. The sentences are read before they are copied, link the
+  list one has open, and say no address: those of the nineteen bodies are not
+  checked. No mail opens by itself (`ui.md`, „A mail link's words are the
+  address"). On the third part one can also write to us, and learns who runs
+  the monitor and who pays for it.
+- **The text to copy for an AI assistant is in the person's own voice**
+  (maintainer, 24.12.2026; `VisionAssistent`): a guide to what one can do
+  where one works.
   The line over it says what the prompt is for, and only then what the
   assistant does (maintainer, 24.12.2026): it listed the assistant's questions
   before, and one had to guess the purpose. „Im Beruf oder privat" stays in it: with
   the workplace alone, a layperson took the box for one meant for officials.
   It has it ask one question at a time, name three things at most, those
   first that one can set going alone, help with the one chosen, and send
-  nothing. It spells out how a Land's list is addressed: tried with an
-  assistant, it saw the Bund's boxes alone, which stand there when nobody
-  has chosen. Who decides nothing is helped to ask the body in charge: a
+  nothing. It spells out how each list is addressed: tried with an
+  assistant, it saw the Bund's boxes alone, which stood there when nobody
+  had chosen. Who decides nothing is helped to ask the body in charge: a
   private person was first told to write to us, which moves nothing. It asks
   for no mail to us: what it sets going takes months. The address is in it
-  for questions, and „Mitmachen" at the end is the place to
-  report.
+  for questions.
   Each paragraph opens with a keyword in bold („Zuerst lesen", „Dann mich
   fragen"), copied along: seven alike were slow to take in. The addresses
   in it are links, in a new window: who checks where the text leads is
@@ -603,13 +664,13 @@ table. What an entry holds, and the other areas: `docs/decisions.md`.
   document under „Angaben jedes Dokuments, hier genauer", so one sees where
   they come from. The other entries of every document mean the same
   everywhere and are not repeated.
-- **The two places to act are blue** (maintainer, 24.12.2026;
-  `ACT_CARD_CLASS`): „Was kann ich tun?" over the three parts and „Mitmachen"
-  at the end wear the card of a door without a Frist, in its calm tone. As
-  white sheets they looked like the content around them, and blue means „you
-  can do something here" on the whole site. „Mitmachen" gets no solid button:
-  those are the doors into lawmaking, and a mail to us is none.
-  In the first, „Prompt kopieren" and „Prompt ansehen" stand in one row under
+- **The place to act is blue** (maintainer, 24.12.2026; `ACT_CARD_CLASS`):
+  „Was kann ich tun?" wears the card of a door without a Frist, in its calm
+  tone, and the link to it is blue too. As a white sheet it looked like the
+  content around it, and blue means „you can do something here" on the whole
+  site. The two texts to copy have solid buttons, the mail to us a quiet one:
+  solid are the ways into lawmaking, and a mail to us is none.
+  „Prompt kopieren" and „Prompt ansehen" stand in one row under
   the words, as the buttons of a door do (maintainer, the same day). The button
   stood alone at the far right before, and the toggle at the bottom left,
   though both are about the same text. „Prompt" is the maintainer's word for
@@ -617,12 +678,9 @@ table. What an entry holds, and the other areas: `docs/decisions.md`.
   too, and that it goes into an assistant, which explains the word to who does
   not know it. Not „Anweisung": on this site that is what a draft orders, and
   in an administration an order from above, as in the list below.
-- **The page ends with what one can do now** (maintainer, 24.12.2026;
-  `VisionMitmachen`, „Mitmachen"): open one's own list and begin, or write to
-  us. The ten lists are links there, since the select is far above by then.
-  It took in „Häkchen melden und mitgestalten", which had stood between the
-  proposal and the worries, where nobody had anything to report yet. The time
-  line leads to it: the next point on it is one institution's to set.
+- **The ten lists are links in it** (maintainer, 24.12.2026), since the
+  select is far above by then. The time line leads to it: the next point on it
+  is one institution's to set.
 - **A tick or a remark comes by e-mail, with a public address as proof**
   (maintainer, 24.12.2026; `VisionMitmachen`). A box changes when we have
   checked it there, whoever wrote; who wrote is not shown. No form: it
@@ -661,10 +719,11 @@ table. What an entry holds, and the other areas: `docs/decisions.md`.
   veröffentlicht" gave away the very control the question asks about.
 - **What it costs is answered by what there is to do** (maintainer's point,
   24.12.2026: code has become cheap, and a program to change is no longer
-  what stops a plan). The page says that programming goes faster with AI and
-  that this monitor came about that way, and no more: no study we found shows
-  a whole project getting cheaper by the same measure, and who runs a
-  register pays for ordering, testing and operating it. The figure beside it
+  what stops a plan). For some hours the page said that programming goes faster
+  with AI and that this monitor came about that way. It went the same day: no
+  study we found shows a whole project getting cheaper by the same measure,
+  who runs a register pays for ordering, testing and operating it, and in an
+  answer on cost the sentence made a reader doubt the rest. The figure there
   is an official one, for the register on data.gv.at that the same ten feed.
   Rejected: „weniger, als man denkt", which nothing proves.
 - **„Wer legt die gemeinsame Datenstruktur fest?" took the place of „Gibt es
@@ -680,7 +739,10 @@ table. What an entry holds, and the other areas: `docs/decisions.md`.
   would contradict each other.
 - **What has been decided is a time line that ends open**
   (`VISION_BEGONNEN_DE`), each with whom it binds; the end is named as the
-  goal, without a year. What an item does not say of drafts stands in it.
+  goal, without a year. What an item does not say of drafts stands in it. Three
+  joined on 24.12.2026, each a case of the ten agreeing on something of the
+  same kind: the Landesgesetzblätter in the RIS (2014 and 2015), the
+  parliament's open data (2021), the common entries of data.gv.at (2024).
 - **What else a Land's own Landtag writes about being late is left out**, as
   is any figure that needs a table to be read: the page wins nobody over by
   a quote against them.

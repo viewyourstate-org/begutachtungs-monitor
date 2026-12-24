@@ -106,7 +106,7 @@ Monitor beim Abruf anlegt.
 | Regierungsvorlage | Was ist an der Station passiert? | ja | Tag des Einlangens bei allen 585 Vorlagen |
 | Regierungsvorlage | Was steht im Text? | ja | Gesetzestext und Erläuterungen bei allen 582 Vorlagen zu Gesetzen; die übrigen drei sind Staatsverträge |
 | Regierungsvorlage | Womit hängt die Station zusammen? | Lücke belegt | ein Entwurf, der als Antrag weitergeht, trägt keinen Verweis; bei zusammengeführten Entwürfen fehlt er manchmal (`datenlage.ts`) |
-| Regierungsvorlage | Wie kann ich mitreden? | Lücke belegt | 105 von 119 Vorlagen der XXVIII. GP sagen nicht, was sie aus der Begutachtung übernommen haben (`framing.md`, Bedingung 1) |
+| Regierungsvorlage | Wie kann ich mitreden? | Lücke belegt | 107 von 119 Vorlagen der XXVIII. GP sagen nicht, was sie aus der Begutachtung übernommen haben: 105 erwähnen sie gar nicht, 2 nur dem Namen nach (`framing.md`, Bedingung 1) |
 | Regierungsvorlage | Darf ich die Daten weiterverwenden? | ja | Listen CC BY 4.0, Dokumente freie Werke; Stellungnahmen ausgenommen (`/quellen`) |
 | Parlament | Wo finde ich die Dokumente? | ja | Ausschussbericht und Stenographisches Protokoll bei allen 546 Vorlagen der XXVI. bis XXVIII. GP, über die in dritter Lesung abgestimmt wurde |
 | Parlament | Bleibt alles auffindbar? | ja | beim Parlament je Gesetzgebungsperiode, dieselben 546 Vorlagen |
@@ -650,6 +650,9 @@ Schweiz stehen seit 24.12.2026 nicht mehr auf der Seite:
 | E-Recht, 2001: durchgehend elektronischer Weg vom Entwurf bis zur Kundmachung | Seite des Bundeskanzleramts zum Projekt, gelesen am 24.12.2026: Beschluss der Bundesregierung vom 06.06.2001 |
 | ELI, 2012: der Rat der EU regt feste Adressen an | Schlussfolgerungen des Rates, ABl. C 325 vom 26.10.2012; die Adressen im RIS gelten nur für kundgemachtes Recht, nicht für Entwürfe |
 | Entschließung 200/E, 2017: alle Klubs dafür | `docs/decisions/framing.md`, Tabelle der Maßstäbe; verlangt ist eine kurze Begründung, welchen Anregungen die Vorlage folgt |
+| Landesgesetzblätter im RIS, 2014: vier Länder ab 2014, fünf ab 2015 | Handbuch der Anwendung `LgblAuth`, April 2024, wie oben: Kärnten, Steiermark, Tirol und Wien seit 01.01.2014, die übrigen fünf seit 01.01.2015 |
+| Offene Daten im Parlament, 2021: Ziel und fehlende gemeinsame Nummer | Parlamentsdirektion, „Offenes Parlament – Offene Daten“, 31.05.2021, gelesen am 24.12.2026: S. 15 das Ziel im Wortlaut, S. 9 „Derzeit gibt es keinen gemeinsamen Identifikator“ mit dem RIS, S. 10 „Bessere Kompatibilität mit RIS“ unter „Umsetzbar und geplant“ |
+| Gemeinsame Angaben für data.gv.at, 2024 | DCAT-AP AT 2.1 vom 19.06.2024, gelesen am 24.12.2026: verbindlich für Einträge auf data.gv.at, erarbeitet von Arbeitsgruppen von Bund, Ländern, Städten und Gemeinden und der Cooperation OGD Österreich |
 | Informationsfreiheit, 2024 | BGBl. I Nr. 5/2024, kundgemacht am 26.02.2024, in Kraft seit 01.09.2025 |
 | Regierungsprogramm 2025: das RIS „als zentrale Plattform für Veröffentlichungen von Bund, Ländern und Gemeinden“ | Text des Programms, gelesen am 24.12.2026; Entwürfe nennt die Stelle nicht |
 | Jedes Land hat selbst beschlossen, sein Landesgesetzblatt im RIS kundzumachen | Art. 15 Abs. 7 B-VG (bis 31.01.2019 Art. 101a) lässt es zu und schreibt es nicht vor; die Regel steht je Land in seinem eigenen Gesetz |
@@ -662,13 +665,14 @@ Schweiz stehen seit 24.12.2026 nicht mehr auf der Seite:
 |---|---|
 | 140 Meldungen zur Richtlinie (EU) 2023/2413; 98 nennen ein Landesgesetz, 15 ein Bundesgesetz, 18 eine Verordnung, 9 eine Förderrichtlinie oder Ähnliches | EUR-Lex, nationale Umsetzungsmaßnahmen Österreichs, abgefragt am 22.12.2026, von Hand nach Art geordnet. Auf der Seite stehen nur die 140. |
 | 44 davon ohne Link, 87 mit Link ins RIS, keine mit der festen Adresse | dieselbe Abfrage; die übrigen neun verlinken anderswohin |
-| 105 von 119 Regierungsvorlagen sagen nichts darüber, was sie übernommen haben; 12 sagen es bei einzelnen Bestimmungen, 2 erwähnen die Begutachtung nur, keine sagt es im Ganzen | `/zahlen` (`shared/data/bedingungen.json`) |
+| 107 von 119 Regierungsvorlagen sagen nicht, was sie übernommen haben: 105 erwähnen die Begutachtung gar nicht, 2 nur dem Namen nach; 12 sagen es bei einzelnen Bestimmungen, keine im Ganzen | `/zahlen` (`shared/data/bedingungen.json`) |
 | 5 Länder mit eigenen Gesetzesentwürfen zur Richtlinie (EU) 2024/1499 über Gleichbehandlungsstellen: Burgenland, Kärnten, Oberösterreich, Salzburg, Steiermark | der Monitor, `/api/eu-recht/akte/32024L1499`, 23.12.2026: sechs Entwürfe der XXVIII. GP, zwei davon aus der Steiermark. Eine Untergrenze: Niederösterreich und Wien nehmen Entwürfe vom Netz, Tirols ältere sind für Programme gesperrt. |
 | 10 von 24 überfälligen EU-Richtlinien sind auch Sache der Länder, Stand 01.07.2026 | Beilage 5 der Anfragebeantwortung 6045/AB (XXVIII. GP) des Bundeskanzlers vom 16.09.2026, gelesen am 23.12.2026: Bei zehn steht „Bundesländer“ unter „Zuständige Stelle“, bei keiner ein einzelnes Land. Es sind 2023/970, 2023/1791, 2023/2413, 2024/1203, 2024/1275, 2024/1499, 2024/1500, 2024/1785, 2024/2749 und 2024/2839. |
 | Alle zehn Stellen nennen das Ende der Frist, solange sie läuft (das Bild „Heute“ und „Ziel“) | Abschnitt 3, Station Begutachtung, „Was ist an der Station passiert?“ und „Wie kann ich mitreden?“ |
 | 264 von 264 Salzburger Regierungsvorlagen mit dem Ergebnis der Begutachtung | `docs/decisions/laender.md`, „Measured figures“; nur Vorlagen, die der Monitor einem Entwurf zuordnen konnte |
 | 4.639 Entwürfe des Bundes im RIS | Anwendung `Begut` des RIS, 23.12.2026, Gesetze und Verordnungen |
 | Entwürfe und Regierungsvorlagen des Bundes im RIS seit 2004 | Anwendungen `Begut` und `RegV` des RIS, 23.12.2026, jeweils die ältesten Einträge gelesen: Die ersten Entwürfe gingen im Dezember 2003 in Begutachtung, der älteste Beschluss einer Vorlage ist vom 11.03.2003, dicht werden beide ab Anfang 2004 |
+| 130 Angaben fehlen, die der Bund oder ein Land selbst ergänzen kann; drei von vier Kästchen ohne Häkchen hängen an sechs Dingen | gezählt aus den zehn Listen (`visionHaekchen.ts`, `visionBrocken.ts`), 24.12.2026, von `tests/vision.test.ts` gehalten: 390 Kästchen, 211 ohne Häkchen. 58-mal fehlt die gemeinsame Datenstruktur (RIS 38, Regel 20), 23 Angaben sind für Programme gesperrt, 130 fehlen; fünf davon brauchen ein neues Feld im RIS, beim Bund. Die sechs Dinge: RIS 38, Regel 20, Lizenz 46, gesperrt 23, Verweise 17, Antworten 17, zusammen 161 |
 | 50 Staaten durchgesehen, feste Stufen in sieben | `mitreden-formate-europa.md`; zwei weitere Staaten kennen sie nur aus zweiter Hand. Die Seite nennt die Zahl nicht, nur „auch nicht anderswo in Europa“. |
 
 ## 7. Was offen ist

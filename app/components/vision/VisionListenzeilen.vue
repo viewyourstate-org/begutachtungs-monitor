@@ -21,10 +21,13 @@
  * 24.12.2026).
  *
  * WHO CAN FILL HOW MANY OF THE EMPTY BOXES stands under each one's name
- * (maintainer, 24.12.2026), where its own lines begin.
+ * (maintainer, 24.12.2026), where its own lines begin, then whose the boxes
+ * closed to programs are to open, and what to begin with, each a link that
+ * opens its line: with up to twenty empty boxes, who reads them for their own
+ * house asked where to start.
  *
- * THE COUNT is of the boxes beside it (maintainer, 24.12.2026). A
- * publisher's own stands at its name in the choice (`VisionListe`).
+ * THE COUNT is of the boxes beside it (maintainer, 24.12.2026), and there is
+ * none for a publisher as a whole.
  */
 import { VISION_DOC_PARAM, type VisionStelle } from '#shared/utils/visionAddress'
 import { VISION_LISTE_DE as DE, VISION_LISTENZEILEN, visionGezaehlt, visionZeichen, type VisionListengruppe } from '~/utils/visionHaekchen'
@@ -47,6 +50,8 @@ const mitWerKann = computed(() => props.gruppen.map((g) => ({ ...g, werKann: pro
 const route = useRoute()
 const offen = computed(() => visionOpenAt(route.query[VISION_DOC_PARAM], VISION_LISTENZEILEN))
 const isOpen = (key: string) => offen.value === key
+/** A line of either list, opened and in view. */
+const zurZeile = (key: string) => ({ query: { ...route.query, [VISION_DOC_PARAM]: key }, hash: `#dokument-${key}` })
 const toggleTo = (key: string) => visionToggleTo(route.query, VISION_DOC_PARAM, key, offen.value)
 const stay = useStayPut(() => offen.value)
 </script>
@@ -59,7 +64,9 @@ const stay = useStayPut(() => offen.value)
     <div class="px-5 pt-4 pb-1">
       <h4 class="card-heading">{{ g.name }}</h4>
       <p v-if="g.dazu" class="text-sm leading-relaxed text-ink-secondary">{{ g.dazu }}</p>
-      <p v-if="g.werKann" class="text-sm leading-relaxed text-ink-secondary">{{ g.werKann.before }}<NuxtLink v-if="g.werKann.link" :to="{ query: route.query, hash: '#fuer-alle' }" class="link-inline">{{ g.werKann.link }}</NuxtLink>.</p>
+      <p v-if="g.werKann" class="text-sm leading-relaxed text-ink-secondary">{{ g.werKann.before }}<NuxtLink v-if="g.werKann.link" :to="g.werKann.link.zeile ? zurZeile(g.werKann.link.zeile) : { query: route.query, hash: '#fuer-alle' }" class="link-inline">{{ g.werKann.link.label }}</NuxtLink>.</p>
+      <p v-if="g.sperre" class="text-sm leading-relaxed text-ink-secondary">{{ g.sperre }}</p>
+      <p v-if="g.anfang?.length" class="text-sm leading-relaxed text-ink-secondary"><span class="font-medium text-ink">{{ DE.anfang }}</span><template v-for="(a, i) in g.anfang" :key="a.text">{{ i ? ', ' : ' ' }}<NuxtLink :to="zurZeile(a.zeile)" class="link-inline">{{ a.text }}</NuxtLink></template></p>
     </div>
     <ul role="list" class="pb-2">
       <li v-for="z in g.zeilen" :id="`dokument-${z.key}`" :key="z.key" :data-deep-link="isOpen(z.key) || undefined" class="scroll-mt-4 @[44rem]:scroll-mt-12">

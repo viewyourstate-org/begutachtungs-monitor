@@ -1,8 +1,9 @@
 /**
- * How a reader takes part in the vision (24.12.2026): at the start of every
- * part the text to copy for an AI assistant (`VisionAssistent`), and on
- * `/vision/aenderungen` what one can do now, at its end (`VisionMitmachen`).
- * The mail address itself is configuration (`useContact`).
+ * How a reader takes part in the vision (24.12.2026): „Was kann ich tun?" at
+ * the end of every part (`VisionMitmachen`), an answer for each who may ask
+ * it, a text to copy for an AI assistant (`VisionAssistent`) and, on
+ * `/vision/aenderungen`, how to write to us. The mail address itself is
+ * configuration (`useContact`).
  *
  * A mail is asked for a public address as proof, so that a mistaken hint, a
  * person's or an assistant's, costs one look and changes nothing by itself.
@@ -11,14 +12,28 @@
  * touching the page. Pure module.
  */
 import { LAND_SLUG } from '#shared/utils/laender'
-import { VISION_CHANGES_PATH, VISION_PATH, VISION_SOURCE_PARAM } from '#shared/utils/visionAddress'
+import { VISION_CHANGES_PATH, VISION_PATH, VISION_SOURCE_PARAM, visionSourceId } from '#shared/utils/visionAddress'
+
+/** The section's anchor, for the link under every part's lead. */
+export const VISION_WAS_TUN_ID = 'was-tun'
 
 export const VISION_MITMACHEN_DE = {
-  heading: 'Mitmachen',
-  liste: {
-    label: 'Bei sich anfangen',
-    text: 'Die eigene Liste öffnen und eine Angabe aussuchen, die man selbst ergänzen kann. Wer das nicht entscheidet, schickt den Link an die zuständige Stelle.',
+  heading: 'Was kann ich tun?',
+  arbeit: {
+    label: 'In einer Regierung, einem Landtag oder im Parlament',
+    text: 'Öffnen Sie Ihre Liste und beginnen Sie mit dem Kleinsten. Was das ist, steht dort unter „Damit anfangen“.',
   },
+  politik: {
+    label: 'Als Abgeordnete oder Abgeordneter',
+    text: 'Fragen Sie nach, bis wann die fehlenden Angaben kommen, oder bringen Sie dazu einen Antrag ein. Das meiste können Regierung und Landtag für sich entscheiden.',
+  },
+  privat: {
+    label: 'Privat oder in einem Verein',
+    text: 'Fragen Sie Ihren Landtag oder Ihre Landesregierung, welche Angaben wann kommen. Diese Sätze können Sie dafür kopieren:',
+    was: 'Text',
+    kopieren: 'Text kopieren',
+  },
+  assistent: { label: 'Mit einem KI-Assistenten' },
   schreiben: {
     label: 'Uns schreiben',
     text: 'Eine E-Mail reicht, schreiben können alle. Wir veröffentlichen nicht, wer uns geschrieben hat.',
@@ -28,11 +43,24 @@ export const VISION_MITMACHEN_DE = {
       { label: 'Zu einem Kästchen', text: 'was neu ist oder nicht stimmt, und die öffentliche Adresse, unter der man es sieht. Sobald wir das geprüft haben, ändert sich das Häkchen.' },
       { label: 'Zu unserem Vorschlag für die Datenstruktur', text: 'welche Angaben eine Stelle heute schon liefern kann, welche nicht und warum, oder was wir am Vorschlag ändern sollten.' },
     ],
+    /** Who asks, for the office that got the link: the facts stand on that page alone. */
+    wer: { before: 'Wer den Monitor betreibt und wer ihn bezahlt, steht unter ', after: '.' },
   },
 } as const
 
+/**
+ * What a private person can send to a Landtag: what it is about, that the
+ * body can do most of it itself, and one question that wants an answer.
+ * `href` leads to the chosen list, or to the page where one chooses.
+ */
+export const visionAnfrageText = (href: string): string[] => [
+  'Guten Tag,',
+  `in Österreich sollte man den Weg jedes Gesetzes verfolgen können, vom ersten Entwurf bis zum Gesetzblatt. Welche Angaben dafür beim Bund und in jedem Land noch fehlen, steht hier: ${href}`,
+  'Das meiste davon kann jede Regierung und jeder Landtag selbst ergänzen. Welche dieser Angaben wollen Sie veröffentlichen, und bis wann?',
+  'Freundliche Grüße',
+]
+
 export const VISION_ASSISTENT_DE = {
-  heading: 'Was kann ich tun?',
   lead: 'Diesen Prompt in einen KI-Assistenten kopieren. So findet man heraus, was man im Beruf oder privat dafür tun kann, dass sich der Weg jedes Gesetzes verfolgen lässt. Der Assistent stellt ein paar Fragen, macht höchstens drei Vorschläge und hilft beim Anfangen.',
   was: 'Prompt',
   kopieren: 'Prompt kopieren',
@@ -53,9 +81,9 @@ export interface VisionAssistentAbsatz {
  * to us: what it sets going takes months, and a tick is reported when there
  * is one (`VISION_MITMACHEN_DE`). The address is there for questions.
  *
- * A Land's list has an address of its own, spelled out here: the page shows
- * the Bund's when nobody has chosen, and an assistant that tried the text
- * (24.12.2026) never saw Salzburg's boxes. And who decides nothing is to ask
+ * Each list has an address of its own, spelled out here: the page asks whose
+ * list it should show, and an assistant that tried the text (24.12.2026)
+ * never saw Salzburg's boxes. And who decides nothing is to ask
  * the body in charge: for a private person it had put a mail to us first.
  *
  * Each paragraph opens with what it is for, so a person sees at a glance
@@ -63,7 +91,7 @@ export interface VisionAssistentAbsatz {
  */
 export function visionAssistentAbsaetze(email: string): VisionAssistentAbsatz[] {
   const beispiel = LAND_SLUG.sbg
-  const andere = Object.values(LAND_SLUG).filter((slug) => slug !== beispiel)
+  const andere = [visionSourceId('bund'), ...Object.values(LAND_SLUG).filter((slug) => slug !== beispiel)]
   return [
     {
       stichwort: 'Worum es geht',
@@ -79,7 +107,7 @@ export function visionAssistentAbsaetze(email: string): VisionAssistentAbsatz[] 
     },
     {
       stichwort: 'Die richtige Liste',
-      teile: ['Jedes Land hat eine eigene Liste, Salzburg zum Beispiel unter ', { pfad: `${VISION_CHANGES_PATH}?${VISION_SOURCE_PARAM}=${beispiel}` }, `. Für die anderen Länder steht am Ende ${andere.slice(0, -1).join(', ')} oder ${andere.at(-1)}. Öffne die Liste, um die es bei mir geht.`],
+      teile: ['Der Bund und jedes Land haben eine eigene Liste, Salzburg zum Beispiel unter ', { pfad: `${VISION_CHANGES_PATH}?${VISION_SOURCE_PARAM}=${beispiel}` }, `. Für die anderen steht am Ende ${andere.slice(0, -1).join(', ')} oder ${andere.at(-1)}. Öffne die Liste, um die es bei mir geht.`],
     },
     {
       stichwort: 'Höchstens drei Vorschläge',
