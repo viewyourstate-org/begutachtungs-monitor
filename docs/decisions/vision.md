@@ -602,6 +602,12 @@ table. What an entry holds, and the other areas: `docs/decisions.md`.
   document under „Angaben jedes Dokuments, hier genauer", so one sees where
   they come from. The other entries of every document mean the same
   everywhere and are not repeated.
+- **The two places to act are blue** (maintainer, 24.12.2026;
+  `ACT_CARD_CLASS`): „Was kann ich tun?" over the three parts and „Mitmachen"
+  at the end wear the card of a door without a Frist, in its calm tone. As
+  white sheets they looked like the content around them, and blue means „you
+  can do something here" on the whole site. „Mitmachen" gets no solid button:
+  those are the doors into lawmaking, and a mail to us is none.
 - **The page ends with what one can do now** (maintainer, 24.12.2026;
   `VisionMitmachen`, „Mitmachen"): open one's own list and begin, or write to
   us. The ten lists are links there, since the select is far above by then.

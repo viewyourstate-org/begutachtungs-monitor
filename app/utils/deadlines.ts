@@ -129,6 +129,9 @@ export function deadlineCardClass(tone: DeadlineTone): string {
   return `${deadlineGroundClass[tone]} ${deadlineEdgeClass[tone]}`
 }
 
+/** The card of a place to act that has no Frist: a door without one (`DoorCard`), and the two of the vision's pages (`VisionAssistent`, `VisionMitmachen`). */
+export const ACT_CARD_CLASS = deadlineCardClass('neutral')
+
 interface FristDivergence {
   /** RIS's end of the Frist (ISO date) */
   date: string

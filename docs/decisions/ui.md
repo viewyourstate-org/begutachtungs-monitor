@@ -485,7 +485,8 @@ the reasoning in full stands in that component's header comment.
   tone and solid buttons; never the second window's buttons as outlines in
   the first card.
 - **A box says what one does with it** (03.10.2026, the docblock of
-  `FactList`): the accent-washed box is the door you act on, the white card
+  `FactList`): the accent-washed box is the door you act on (and on the
+  vision's pages the two places to act, `ACT_CARD_CLASS`), the white card
   an instrument you operate (state card, comparison, statement tables), the
   grey frame a few facts to consult, bare text to read. **A table is
   always a white sheet** (`TableFrame`, maintainer, 29.11.2026), whether

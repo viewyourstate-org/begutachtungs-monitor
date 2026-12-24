@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { deadlineCardClass, deadlineTone, doorFristDe } from '~/utils/deadlines'
+import { ACT_CARD_CLASS, deadlineCardClass, deadlineTone, doorFristDe } from '~/utils/deadlines'
 import type { DoorAction, PageDoor } from '~/utils/pageDoors'
 import { compactHeadingOf, doorGroupActions } from '~/utils/pageDoors'
 
@@ -83,7 +83,7 @@ const heading = computed(() =>
 const doorClass = computed(() =>
   props.door.frist
     ? deadlineCardClass(deadlineTone(props.door.deadline, true))
-    : deadlineCardClass('neutral'),
+    : ACT_CARD_CLASS,
 )
 
 const shownActions = computed(() => props.actions ?? props.door.actions)

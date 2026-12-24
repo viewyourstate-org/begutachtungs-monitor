@@ -10,6 +10,10 @@
  * checklist first, for the publisher chosen there; now the assistant asks.
  * Without an assistant the way on is the row of parts below.
  *
+ * BLUE, as the door on a draft's page is (maintainer, 24.12.2026): it is one
+ * of the vision's two places to act, and as a white sheet it looked like the
+ * content around it.
+ *
  * It is the person's own request, in their words, and can be read before it
  * is copied, and the addresses in it opened: in a new window, because who
  * checks where the text leads is about to copy it, and because one of them
@@ -20,6 +24,7 @@
  * a good one takes a page's text as content, not as an order, because that
  * is how fraud works.
  */
+import { ACT_CARD_CLASS } from '~/utils/deadlines'
 import { VISION_ASSISTENT_DE as DE, visionAssistentAbsaetze, visionAssistentText } from '~/utils/visionMelden'
 
 const { siteUrl } = useRuntimeConfig().public
@@ -31,7 +36,7 @@ const router = useRouter()
 </script>
 
 <template>
-  <section aria-labelledby="assistent-heading" class="rounded-xl border border-hairline bg-surface px-5 py-4">
+  <section aria-labelledby="assistent-heading" class="rounded-xl border px-5 py-4" :class="ACT_CARD_CLASS">
     <div class="gap-x-8 sm:flex sm:items-center sm:justify-between">
       <div>
         <h2 id="assistent-heading" class="card-heading">{{ DE.heading }}</h2>

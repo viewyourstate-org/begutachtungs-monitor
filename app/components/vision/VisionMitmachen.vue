@@ -9,6 +9,10 @@
  * report. The time line before it leads here: the next point on it is
  * anyone's to set.
  *
+ * BLUE, as the door on a draft's page is (maintainer, 24.12.2026). No solid
+ * button in it: those are the doors into lawmaking, and a mail to us is
+ * none, so the copy button stays quiet.
+ *
  * THE LISTS ARE LINKS, one per publisher: whoever has read down here has
  * the select far above. They load with the page, so they work without
  * JavaScript too, and a program that reads the page finds all ten.
@@ -19,6 +23,7 @@
  * and the button copies it for everyone alike. A mail is a hint and no proof:
  * a box changes when we have seen it at a public address ourselves.
  */
+import { ACT_CARD_CLASS } from '~/utils/deadlines'
 import { VISION_STELLEN } from '~/utils/visionBestand'
 import { visionListHref } from '~/utils/visionHaekchen'
 import { VISION_MITMACHEN_DE as DE } from '~/utils/visionMelden'
@@ -31,7 +36,7 @@ const ROW = 'grid gap-x-6 gap-y-1 px-5 py-4 leading-relaxed sm:grid-cols-[14rem_
 <template>
   <!-- The wrapper keeps the prose section's list style off the box. -->
   <div>
-    <div class="mt-6 divide-y divide-hairline rounded-xl border border-hairline bg-surface">
+    <div class="mt-6 divide-y divide-accent-200 rounded-xl border" :class="ACT_CARD_CLASS">
       <section :class="ROW">
         <h3 class="card-heading">{{ DE.liste.label }}</h3>
         <div>
