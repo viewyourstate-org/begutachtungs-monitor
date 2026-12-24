@@ -113,6 +113,12 @@ describe('the list of sources that are not read', () => {
     expect(LAND_ANTRAEGE_READ).toEqual(['stmk', 'vbg'])
     for (const land of LAND_ANTRAEGE_FOLLOWED) expect(isClosedSource(`antraege-${land}`)).toBe(LAND_ANTRAEGE_CLOSED.includes(land))
   })
+  it('has the licence sentence on /quellen speak of the registers that are read', () => {
+    // „Für beide" is written for Steiermark and Vorarlberg: a register read again needs its own word there, with the maintainer.
+    const quellen = readFileSync(join(import.meta.dirname, '..', 'app', 'pages', 'quellen.vue'), 'utf8').replace(/\s+/g, ' ')
+    expect(quellen).toContain('Für beide steht auf data.gv.at')
+    expect(LAND_ANTRAEGE_READ).toHaveLength(2)
+  })
   it('leaves every address the drafts are read from open, but that of a Land whose drafts are not read', () => {
     expect(LAND_DRAFTS_CLOSED).toEqual(['ktn'])
     for (const land of LAND_CODES) expect(isClosedUrl(LAND_ADDRESSES[land].drafts.href), land).toBe(LAND_DRAFTS_CLOSED.includes(land))

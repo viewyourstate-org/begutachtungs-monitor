@@ -116,8 +116,9 @@ const CC_BY = 'https://creativecommons.org/licenses/by/4.0/deed.de'
  * Where each Land's pages stand on this page, said for every Land: in an
  * entry of its own (`own-entry`), or among the Länder that state no
  * open-data licence and no other permission for the pages the monitor reads
- * (`no-licence-stated`). Wien, Oberösterreich and Burgenland stand in
- * entries of their own (`WIEN`, `OOE`: Oberösterreich's terms of use permit
+ * (`no-licence-stated`). Steiermark and Vorarlberg stand in entries of
+ * their own since 24.12.2026 (`DATA_GV`, maintainer), and before them Wien,
+ * Oberösterreich and Burgenland (`WIEN`, `OOE`: Oberösterreich's terms of use permit
  * reuse; `BGLD`: asked on 05.12.2026, the Land answered on 15.12.2026 that it
  * has no objection to the drafts being linked and their deadlines, contents
  * and published Stellungnahmen shown, and that no consent is needed, because
@@ -148,9 +149,9 @@ const LICENCE_PLACE = {
   noe: 'no-licence-stated',
   ooe: 'own-entry',
   sbg: 'no-licence-stated',
-  stmk: 'no-licence-stated',
+  stmk: 'own-entry',
   t: 'no-licence-stated',
-  vbg: 'no-licence-stated',
+  vbg: 'own-entry',
   w: 'own-entry',
 } as const satisfies Record<LandCode, 'own-entry' | 'no-licence-stated'>
 /* A Land whose drafts are not read (`closedSources.ts`) is no source, so not among them; a sentence after them names it. */
@@ -173,14 +174,32 @@ const WIEN_LANDTAG = LAND_ADDRESSES.w.landtag
  * The Landtage whose registers of motions the monitor reads (19.12.2026,
  * `docs/decisions/legal.md`, „A Landtag's register of motions is read as
  * the Landtag's material"; `LAND_ANTRAEGE_READ`), each linked to its
- * register, Steiermark's being PALLAST. No register states a licence, so
- * the entry claims none. Those with a reader that are not read are named
+ * register, Steiermark's being PALLAST. The licence of both is their entry
+ * on data.gv.at (`DATA_GV`); until 24.12.2026 the page said that no register
+ * states one, as the registers themselves do not. A register read again
+ * needs its own word in that sentence (`tests/closedSources.test.ts`). Those with a reader that are not read are named
  * after them (24.12.2026, `closedSources.ts`), and Wien's entry speaks of
  * its register only while it is read.
  */
 const ANTRAG_REGISTERS: { name: string; href: string }[] = LAND_ANTRAEGE_READ
   .map((land) => ({ name: LAND_NAME[land], href: landtagRegisterAddress(land).href }))
 const WIEN_LANDTAG_READ = LAND_ANTRAEGE_READ.includes('w')
+/**
+ * The entries on data.gv.at under which Steiermark's Landtag, the Land
+ * Vorarlberg and its Landtag publish CC BY 4.0, read there on 24.12.2026.
+ * Steiermark's names the interface the monitor reads, for documents of
+ * every kind. Vorarlberg's names the page of drafts and says nothing of the
+ * documents it links; its Landtag's names the homepage and, in its words,
+ * the Landtagsinformationssystem.
+ */
+const DATA_GV = {
+  stmk: 'https://www.data.gv.at/datasets/e0937f4e-bfc0-4622-8043-0cede443d772~~1',
+  vbg: 'https://www.data.gv.at/datasets/9566318b-82d3-48bc-af8c-70b447f44782',
+  vbgLandtag: 'https://www.data.gv.at/datasets/b28ef8f2-5749-443f-9bc8-053e4e32f68c',
+}
+const STMK = LAND_ADDRESSES.stmk.drafts
+const VBG = LAND_ADDRESSES.vbg.drafts
+const VBG_LANDTAG = LAND_ADDRESSES.vbg.landtag
 const BGLD = LAND_ADDRESSES.bgld.drafts
 const BGLD_LANDTAG = LAND_ADDRESSES.bgld.landtag
 const TIROL_VERORDNUNGEN = LAND_ADDRESSES.t.verordnungen
@@ -371,7 +390,12 @@ const TIROL_VERORDNUNGEN = LAND_ADDRESSES.t.verordnungen
             Gesetzesentwurf trägt, Titel, Nummer, Daten, Stand, Ausschuss und
             die Klubs, wo das Register sie nennt, mit Link auf den Antrag im
             Register. Abgeordnete nennt er nicht, den Text eines Antrags zeigt
-            er nicht. Eine Lizenz weist keines der Register aus. Kärnten
+            er nicht. Für beide steht auf data.gv.at
+            <ExternalLink :href="CC_BY" class="link-inline">CC BY 4.0</ExternalLink>:
+            beim <ExternalLink :href="DATA_GV.stmk" class="link-inline">Landtag Steiermark</ExternalLink>
+            für die Schnittstelle, aus der der Monitor liest, beim
+            <ExternalLink :href="DATA_GV.vbgLandtag" class="link-inline">Vorarlberger Landtag</ExternalLink>
+            für seine Homepage samt Landtagsinformationssystem. Kärnten
             veröffentlicht seine Anträge nur als Liste je Sitzung ohne
             Gesetzesentwurf, Tirol erlaubt Programmen den Zugriff auf seine
             Landtagsevidenz nicht; aus diesen beiden Ländern zeigt der Monitor
@@ -392,6 +416,31 @@ const TIROL_VERORDNUNGEN = LAND_ADDRESSES.t.verordnungen
             (<ExternalLink :href="BGLD_LANDTAG.href" class="link-inline">{{ BGLD_LANDTAG.label }}</ExternalLink>)
             gilt die Antwort nicht; dort steht kein Hinweis auf eine Lizenz (siehe
             <a href="#landtag-antraege" class="link-inline">„Anträge in den Landtagen“</a>).
+          </dd>
+        </div>
+        <div id="steiermark">
+          <dt>Land Steiermark</dt>
+          <dd>
+            <ExternalLink :href="CC_BY" class="link-inline">CC BY 4.0</ExternalLink>
+            für die Dokumente der Schnittstelle
+            (<ExternalLink :href="STMK.href" class="link-inline">{{ STMK.label }}</ExternalLink>),
+            laut
+            <ExternalLink :href="DATA_GV.stmk" class="link-inline">Eintrag auf data.gv.at</ExternalLink>.
+          </dd>
+        </div>
+        <div id="vorarlberg">
+          <dt>Land Vorarlberg</dt>
+          <dd>
+            <ExternalLink :href="CC_BY" class="link-inline">CC BY 4.0</ExternalLink>
+            für die Seite der Begutachtungsentwürfe
+            (<ExternalLink :href="VBG.href" class="link-inline">{{ VBG.label }}</ExternalLink>),
+            laut
+            <ExternalLink :href="DATA_GV.vbg" class="link-inline">Eintrag auf data.gv.at</ExternalLink>.
+            Ob das auch für die verlinkten Dokumente gilt, sagt der Eintrag
+            nicht. Zum
+            <ExternalLink :href="VBG_LANDTAG.href" class="link-inline">{{ VBG_LANDTAG.label }}</ExternalLink>
+            siehe
+            <a href="#landtag-antraege" class="link-inline">„Anträge in den Landtagen“</a>.
           </dd>
         </div>
         <div id="laender-ohne-lizenz">

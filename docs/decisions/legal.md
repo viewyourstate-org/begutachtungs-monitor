@@ -274,12 +274,16 @@ an entry holds, and the other areas: `docs/decisions.md`.
   the Klubs the register names, never a deputy's name, and links the
   register's entry. The motion's text is read only to measure what it
   gained before the Kundmachung (decision 4A), by a script, never by the
-  site. No register states a licence. The terms differ: Niederösterreich
+  site. No register states a licence itself. On data.gv.at the Landtag
+  Steiermark licenses the interface the monitor reads under CC BY 4.0, and
+  the Vorarlberger Landtag its homepage with the Landtagsinformationssystem
+  (both entries read 24.12.2026). The other terms differ: Niederösterreich
   and Wien ask for consent to reuse, Salzburg and the Land Steiermark
-  reserve rights. The readers went live under 3A without asking first, the
+  reserve rights on their websites. The readers went live under 3A without asking first, the
   question to follow (maintainer, 19.12.2026); since 24.12.2026 the
-  question comes first. `/quellen` says that no register states a licence
-  (maintainer, 19.12.2026), which registers are not read, and that whether
+  question comes first. `/quellen` names the two licences
+  (maintainer, 24.12.2026; until then that no register states one), which
+  registers are not read, and that whether
   they may be is not settled with the Landtage (24.12.2026). A motion's
   page of such a register answers 404 with the same reason and a link to
   the register. Whether a motion of deputies is an

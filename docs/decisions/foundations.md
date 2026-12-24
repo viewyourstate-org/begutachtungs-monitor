@@ -189,8 +189,8 @@ holds, and the other areas: `docs/decisions.md`.
   Niederösterreich, Oberösterreich, Salzburg and Wien since that day
   (`legal.md`, „A Landtag's register of motions …"), Kärnten's drafts since
   that day too, and Tirol's Landtagsevidenz (both next entry). Three
-  sources without a stated permission stay on for now while the question is
-  put to their publishers (maintainer, 24.12.2026): Oberösterreich's
+  sources without a stated permission stay on until their publishers have
+  been asked (maintainer, 24.12.2026): Oberösterreich's
   Landtagsinformationssystem for the drafts and the laws, Salzburg's
   Landtag PDFs on `www.salzburg.gv.at`, and Tirol's list on
   `www.tirol.gv.at`. Switching them off at once would have emptied two
