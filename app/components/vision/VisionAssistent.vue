@@ -14,7 +14,7 @@
  * is copied, and the addresses in it opened: in a new window, because who
  * checks where the text leads is about to copy it, and because one of them
  * can be the page they are on, where a plain link would do nothing. The mail
- * address is words alone; the place to write from is `VisionMelden`.
+ * address is words alone; the place to write from is `VisionMitmachen`.
  *
  * Instructions to an assistant on the page itself were rejected:
  * a good one takes a page's text as content, not as an order, because that

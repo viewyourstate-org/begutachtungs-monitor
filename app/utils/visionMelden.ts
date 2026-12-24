@@ -1,8 +1,8 @@
 /**
  * How a reader takes part in the vision (24.12.2026): at the start of every
  * part the text to copy for an AI assistant (`VisionAssistent`), and on
- * `/vision/aenderungen` what belongs in a mail to us (`VisionMelden`). The
- * address itself is configuration (`useContact`).
+ * `/vision/aenderungen` what one can do now, at its end (`VisionMitmachen`).
+ * The mail address itself is configuration (`useContact`).
  *
  * A mail is asked for a public address as proof, so that a mistaken hint, a
  * person's or an assistant's, costs one look and changes nothing by itself.
@@ -13,22 +13,22 @@
 import { LAND_SLUG } from '#shared/utils/laender'
 import { VISION_CHANGES_PATH, VISION_PATH, VISION_SOURCE_PARAM } from '#shared/utils/visionAddress'
 
-export const VISION_MELDEN_DE = {
-  heading: 'Häkchen melden und mitgestalten',
-  lead: 'Eine E-Mail reicht, von wem auch immer. Ein Häkchen ändert sich, sobald wir den Beleg unter einer öffentlichen Adresse geprüft haben, die auch Programme lesen dürfen. Wer geschrieben hat, steht nicht auf der Seite.',
-  an: 'E-Mail an',
-  was: 'E-Mail-Adresse',
-  kopieren: 'Kopieren',
-  anlaesse: [
-    {
-      label: 'Zu einem Kästchen',
-      dazu: 'Bund oder Land, Dokument und Angabe. Was neu vorhanden ist und seit wann, oder was nicht stimmt. Dazu die öffentliche Adresse, unter der man es sieht.',
-    },
-    {
-      label: 'Zum Vorschlag',
-      dazu: 'Welche Angaben eine Stelle heute schon liefern kann, welche nicht und warum, was fehlt und was anders sein sollte.',
-    },
-  ],
+export const VISION_MITMACHEN_DE = {
+  heading: 'Mitmachen',
+  liste: {
+    label: 'Bei sich anfangen',
+    text: 'Die eigene Liste öffnen und eine Angabe aussuchen, die man selbst ergänzen kann. Wer das nicht entscheidet, schickt den Link an die zuständige Stelle.',
+  },
+  schreiben: {
+    label: 'Uns schreiben',
+    text: 'Eine E-Mail reicht, von wem auch immer. Wer geschrieben hat, steht nicht auf der Seite.',
+    was: 'E-Mail-Adresse',
+    kopieren: 'Kopieren',
+    anlaesse: [
+      { label: 'Zu einem Kästchen', text: 'was neu ist oder nicht stimmt, und die öffentliche Adresse, unter der man es sieht. Sobald wir das geprüft haben, ändert sich das Häkchen.' },
+      { label: 'Zum Vorschlag', text: 'was eine Stelle heute schon liefern kann, was nicht und warum, und was anders sein sollte.' },
+    ],
+  },
 } as const
 
 export const VISION_ASSISTENT_DE = {
@@ -51,7 +51,7 @@ export interface VisionAssistentAbsatz {
  * themselves, wherever they work. It asks before it suggests, one question
  * at a time, because what fits depends on the answer. It asks for no mail
  * to us: what it sets going takes months, and a tick is reported when there
- * is one (`VISION_MELDEN_DE`). The address is there for questions.
+ * is one (`VISION_MITMACHEN_DE`). The address is there for questions.
  *
  * A Land's list has an address of its own, spelled out here: the page shows
  * the Bund's when nobody has chosen, and an assistant that tried the text

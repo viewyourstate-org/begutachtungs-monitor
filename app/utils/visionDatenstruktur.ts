@@ -8,6 +8,11 @@
  * is still open stand in `docs/research/vision-datenstruktur.md`. It is a
  * proposal of the monitor's, and the page says that nobody decided it.
  *
+ * AN ENTRY HAS THE NAME ITS BOX HAS in the checklist (24.12.2026,
+ * `tests/vision.test.ts`): a reader lays the list beside its yardstick, and
+ * „Antworten" here was „Antwort je Anregung" there. The memo keeps the short
+ * names a field would have.
+ *
  * AN ENTRY STANDS ONCE. The EU's directive is named at the draft and in the
  * Gesetzblatt, not at the Vorlage between them, which refers to the draft:
  * the page promises that everything is entered only once.
@@ -25,14 +30,12 @@ export interface VisionFeldVorschlag { name: string; text: string; imRis?: 'neu'
 export interface VisionDokumentVorschlag {
   key: string
   name: string
-  /** By the name the checklist's first box has. */
-  struktur?: string
   felder: readonly VisionFeldVorschlag[]
   /** What the head's entries mean here, and entries only where there is something to enter. */
   dazu?: string
 }
 
-export const VISION_VORSCHLAG: readonly VisionDokumentVorschlag[] = [
+const DOKUMENTE = [
   {
     key: 'kopf',
     name: 'Jedes Dokument',
@@ -49,7 +52,6 @@ export const VISION_VORSCHLAG: readonly VisionDokumentVorschlag[] = [
   {
     key: 'entwurf',
     name: 'Entwurf mit Frist',
-    struktur: 'RIS‑Format',
     felder: [
       { name: 'Text', text: 'in Paragraphen gegliedert' },
       { name: 'Beginn der Frist', text: 'ein Tag' },
@@ -62,7 +64,6 @@ export const VISION_VORSCHLAG: readonly VisionDokumentVorschlag[] = [
   {
     key: 'stellungnahmen',
     name: 'Stellungnahme',
-    struktur: 'gemeinsame Felder',
     felder: [
       { name: 'Von', text: 'Organisation oder Privatperson' },
       { name: 'Veröffentlichung', text: 'mit Namen, ohne Namen oder nicht öffentlich' },
@@ -72,50 +73,111 @@ export const VISION_VORSCHLAG: readonly VisionDokumentVorschlag[] = [
   {
     key: 'vorlage',
     name: 'Regierungsvorlage',
-    struktur: 'RIS‑Format',
     felder: [
       { name: 'Text', text: 'in Paragraphen gegliedert' },
       { name: 'Ergebnis der Begutachtung', text: 'in ein paar Sätzen, was sich danach geändert hat und was nicht' },
-      { name: 'Antworten', text: `je Anregung: der Wunsch in einem Satz, aus welchen Stellungnahmen er kommt, ob ihm gefolgt wurde (${STUFEN_DE}) und warum`, imRis: 'neu' },
+      { name: 'Antwort je Anregung', text: `der Wunsch in einem Satz, aus welchen Stellungnahmen er kommt, ob ihm gefolgt wurde (${STUFEN_DE}) und warum`, imRis: 'neu' },
     ],
     dazu: 'Die Antworten stehen in einer eigenen Datei neben der Vorlage. Gab es keinen Entwurf, steht die EU‑Richtlinie hier.',
   },
   {
     key: 'antrag',
     name: 'Antrag von Abgeordneten',
-    struktur: 'RIS‑Format',
     felder: [
       { name: 'Text', text: 'in Paragraphen gegliedert' },
-      { name: 'Klubs', text: 'welche Klubs ihn einbringen', imRis: 'neu' },
-      { name: 'Stand', text: 'offen, beschlossen, abgelehnt, zurückgezogen oder mit der Gesetzgebungsperiode verfallen', imRis: 'neu' },
+      { name: 'Welche Klubs ihn einbringen', text: 'jeder Klub mit seinem Namen', imRis: 'neu' },
+      { name: 'Was daraus wurde', text: 'offen, beschlossen, abgelehnt, zurückgezogen oder mit der Gesetzgebungsperiode verfallen', imRis: 'neu' },
     ],
     dazu: 'Gemeint sind nur Anträge mit einem Gesetzestext, keine Aufforderungen an die Regierung. Gab es keinen Entwurf, steht die EU‑Richtlinie hier. Gab es eine Begutachtung, kommen die Antworten dazu.',
   },
   {
     key: 'verfahren',
     name: 'Verfahren',
-    struktur: 'ELI‑DL',
     felder: [
-      { name: 'Abstimmungen', text: 'je Abstimmung der Tag, wo sie war (Ausschuss, Nationalrat, Bundesrat oder Landtag), das Ergebnis und wie jeder Klub gestimmt hat' },
-      { name: 'Mitreden', text: 'ob man sich noch äußern kann, bis wann und wo' },
+      { name: 'Wer wie gestimmt hat', text: 'je Abstimmung der Tag, wo sie war (Ausschuss, Nationalrat, Bundesrat oder Landtag), das Ergebnis und wie jeder Klub gestimmt hat' },
+      { name: 'Ob man noch mitreden kann', text: 'ja oder nein, bis wann und wo' },
     ],
     dazu: '„Tag“ ist hier der Eingang, „Station davor“ die Vorlage oder der Antrag. Ausschussbericht und Protokoll kommen mit ihrer Adresse dazu, sobald es sie gibt.',
   },
   {
     key: 'beschluss',
     name: 'Beschlossener Text',
-    struktur: 'RIS‑Format',
     felder: [{ name: 'Text', text: 'in Paragraphen gegliedert, mit allen Änderungen, die beschlossen wurden' }],
   },
   {
     key: 'gesetzblatt',
     name: 'Gesetzblatt',
-    struktur: 'RIS‑Format',
     felder: [
       { name: 'Text', text: 'in Paragraphen gegliedert' },
       { name: 'EU‑Richtlinie', text: 'die Nummer der Richtlinie, die das Gesetz umsetzt' },
     ],
     dazu: '„Station davor“ ist hier die Vorlage oder der Antrag, und zwar bei allen im selben Feld.',
+  },
+] as const satisfies readonly VisionDokumentVorschlag[]
+
+/** A standard, or what stands in for one: by the name the checklist's first box has, where what is in it stands, what it is, and its own description. */
+export interface VisionStrukturVorschlag {
+  key: string
+  name: string
+  wo: string
+  text: string
+  links: readonly { label: string; href: string }[]
+  dokumente: readonly VisionDokumentVorschlag[]
+}
+
+type DokumentKey = (typeof DOKUMENTE)[number]['key']
+const mit = (...keys: DokumentKey[]): readonly VisionDokumentVorschlag[] => keys.map((key) => DOKUMENTE.find((d) => d.key === key)!)
+
+/**
+ * THE STANDARDS ARE THE PROPOSAL'S HEADINGS (maintainer, 24.12.2026): each
+ * is explained in sight, over the documents that use it. Until that day the
+ * documents stood three times on the page: in a table of where everything
+ * lies in the end, in the checklist, and here, with the standards folded
+ * under the first of the three.
+ */
+export const VISION_VORSCHLAG: readonly VisionStrukturVorschlag[] = [
+  {
+    key: 'eli',
+    name: 'ELI',
+    wo: 'überall',
+    text: 'Der europäische Standard für feste Adressen von Gesetzen, dazu einheitliche Angaben und Verweise zwischen ihnen. In der EU freiwillig. Das RIS verwendet die Adressen schon für Gesetzblätter und geltendes Recht.',
+    links: [{ label: 'ELI bei EUR‑Lex', href: 'https://eur-lex.europa.eu/eli-register/about.html' }],
+    dokumente: mit('kopf'),
+  },
+  {
+    key: 'ris',
+    name: 'RIS‑Format',
+    wo: 'im RIS',
+    text: 'Das Format (XML), in dem im RIS die Gesetzblätter und die Entwürfe des Bundes stehen. Damit arbeiten Bund und Länder schon. Akoma Ntoso, den internationalen Standard für Gesetzestexte, muss keine Stelle eigens einführen: Das RIS könnte seine Texte einmal für alle zehn umwandeln.',
+    links: [
+      { label: 'Offene Daten des RIS', href: 'https://www.ris.bka.gv.at/UI/Ogd.aspx' },
+      { label: 'Akoma Ntoso bei OASIS', href: 'https://www.oasis-open.org/news/announcements/akoma-ntoso-version-1-0-becomes-an-oasis-standard/' },
+    ],
+    dokumente: mit('entwurf', 'vorlage', 'antrag', 'beschluss', 'gesetzblatt'),
+  },
+  {
+    key: 'eli-dl',
+    name: 'ELI‑DL',
+    wo: 'im Register jedes Landtags und im Parlament',
+    text: 'Erweitert ELI um Entwürfe und Verfahren: wer etwas tut, wann, mit welchem Ergebnis und unter welcher Nummer. Das Register bleibt und gibt seine Angaben zusätzlich so aus. Fassung 3 von 2023, verwendet vom Europäischen Parlament. Verantwortlich ist die ELI Task Force. Ob eine weitere Fassung kommt, ist offen.',
+    links: [{ label: 'ELI‑DL, Fassung 3', href: 'https://interoperable-europe.ec.europa.eu/collection/eli-european-legislation-identifier/solution/eli-ontology-draft-legislation-eli-dl/release/3' }],
+    dokumente: mit('verfahren'),
+  },
+  {
+    key: 'felder',
+    name: 'gemeinsame Felder',
+    wo: 'bei jeder Landesregierung, beim Bund im Parlament',
+    text: 'Für Stellungnahmen haben wir auch anderswo in Europa keinen fertigen Standard gefunden. Es genügt, wenn sich Bund und Länder auf dieselben Angaben einigen.',
+    links: [],
+    dokumente: mit('stellungnahmen'),
+  },
+  {
+    key: 'dcat-ap',
+    name: 'DCAT‑AP',
+    wo: 'auf data.gv.at',
+    text: 'Der europäische Standard für Verzeichnisse offener Daten, wie data.gv.at eines ist. Ein Eintrag sagt, wo die Daten liegen und unter welcher Lizenz man sie verwenden darf. Einen eigenen brauchen nur die Stellungnahmen und das Verfahren. Für alles, was im RIS steht, gibt es ihn schon.',
+    links: [{ label: 'DCAT‑AP für Österreich', href: 'https://www.dcat-ap.at/' }],
+    dokumente: [],
   },
 ]
 
@@ -152,10 +214,12 @@ const BEISPIEL = [
 
 export const VISION_VORSCHLAG_DE = {
   heading: 'Unser Vorschlag für die gemeinsame Datenstruktur',
-  lead: 'Beim Gesetzblatt gibt es sie schon, für die Stationen davor noch nicht. Der Vorschlag nimmt die Felder, die das RIS schon hat, und ergänzt, was fehlt. Beschlossen hat ihn niemand, und Rückmeldungen sind willkommen.',
-  pflicht: 'Jede dieser Angaben steht immer da. Gibt es etwas nicht, steht dort „keine“. Ein leeres Feld könnte sonst auch heißen, dass es jemand vergessen hat.',
+  lead: 'Er nimmt die Standards und Felder, die es schon gibt, und ergänzt, was fehlt. Beschlossen hat ihn niemand. Ein Klick auf ein Dokument zeigt, was in jeder Angabe steht.',
+  pflicht: 'Kein Feld bleibt leer. Gibt es etwas nicht, steht dort „keine“. So ist klar, dass es niemand vergessen hat.',
   /** Under an entry's name, where the RIS lacks the field. */
   imRis: { neu: 'im RIS neu', gesetzblatt: 'im RIS nur beim Gesetzblatt' } satisfies Record<NonNullable<VisionFeldVorschlag['imRis']>, string>,
+  /** The memo's mapping, for who would build it. */
+  technik: { before: 'Für die Technik: ', link: { label: 'welches Feld es im RIS, in ELI und ELI‑DL dafür gibt', href: 'https://github.com/viewyourstate-org/begutachtungs-monitor/blob/main/docs/research/vision-datenstruktur.md' }, after: '.' },
   beispiel: {
     summary: 'So sähe das als Datei aus',
     text: 'Alles darin ist erfunden.',

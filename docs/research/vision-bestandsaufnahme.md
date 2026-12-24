@@ -575,6 +575,7 @@ mit einem Gesetzestext.
 | Bundeskanzleramt | RIS für die Länder öffnen | Für ihre Entwürfe | fehlt ganz oder teils | Anwendung `Begut`: nur der Bund |
 | Bundeskanzleramt | RIS für die Länder öffnen | Für ihre Vorlagen | fehlt ganz oder teils | Anwendung `RegV`: nur der Bund |
 | Bundeskanzleramt | RIS für die Länder öffnen | Für Anträge von Abgeordneten | fehlt ganz oder teils | keine Anwendung dafür |
+| Bundeskanzleramt | RIS für die Länder öffnen | Für beschlossene Texte | fehlt ganz oder teils | keine Anwendung dafür; im RIS steht erst das Gesetzblatt |
 | Bundeskanzleramt | Felder im RIS anlegen | Stellungnahme an | fehlt ganz oder teils | Felder der Anwendung `Begut`, gelesen am 24.12.2026 an zehn Einträgen (`docs/api-exploration.md`, Abschnitt 2) |
 | Bundeskanzleramt | Felder im RIS anlegen | EU‑Richtlinie beim Entwurf | fehlt ganz oder teils | dieselben zehn Einträge und zehn Vorlagen: kein `CelexNummer`; bei `LgblAuth` und `BgblAuth` gibt es das Feld |
 | Bundeskanzleramt | Felder im RIS anlegen | Station davor | fehlt ganz oder teils | die Zählung oben: drei Arten, auf die Vorlage zu verweisen, und beim Bund nur die Nummer (`vision-datenstruktur.md`, Abschnitt 1); für den Entwurf kein Feld in `RegV` |
@@ -586,7 +587,7 @@ mit einem Gesetzestext.
 | Bundeskanzleramt | Meldungen an die EU | Mit fester Adresse des Gesetzes | fehlt ganz oder teils | Abschnitt 6, die 140 Meldungen: 87 mit Link ins RIS, keine mit der festen Adresse |
 | Bund und Länder gemeinsam | Eine gemeinsame Regel | Welche Angaben Pflicht sind | fehlt ganz oder teils | keine Festlegung für die Stationen vor dem Gesetzblatt gefunden |
 | Bund und Länder gemeinsam | Eine gemeinsame Regel | Wie Adresse und Verfahrensnummer lauten | fehlt ganz oder teils | ELI gibt es im RIS nur für Gesetzblätter und geltendes Recht |
-| Bund und Länder gemeinsam | Eine gemeinsame Regel | Wer die Regel betreut | fehlt ganz oder teils | in keiner der Quellen gefunden, die für diese Seite gelesen wurden (Abschnitt 2 und `mitreden-formate-europa.md`) |
+| Bund und Länder gemeinsam | Eine gemeinsame Regel | Wer die Regel betreut | fehlt ganz oder teils | für die Stationen vor dem Gesetzblatt in keiner der Quellen gefunden, die für diese Seite gelesen wurden (Abschnitt 2 und `mitreden-formate-europa.md`). Für fertige Gesetze: Das ELI-Register der EU nennt für Österreich das Bundeskanzleramt, laut Suchtreffer vom 24.12.2026. Die Seite selbst ist nicht geöffnet, weil EUR-Lex Programme prüft |
 
 Worauf sich „Es braucht“ und „So sieht es dann aus“ stützen. Gelesen heißt: im
 RIS am 23.12.2026. Es ist unsere Lesart, keine Rechtsauskunft.

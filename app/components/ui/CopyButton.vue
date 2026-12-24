@@ -14,7 +14,7 @@
  * beside the calendar button.
  *
  * `quiet` beside an address for writing to the monitor (24.12.2026,
- * `VisionMelden`): a solid blue button is a door into lawmaking, and a note
+ * `VisionMitmachen`): a solid blue button is a door into lawmaking, and a note
  * to us is none (`SiteFeedbackButton`). It takes the look of „Zitieren"
  * (`CiteButton`), its overhang out of the flow included, and since its word
  * is „Kopieren" alone, its name says what is copied.

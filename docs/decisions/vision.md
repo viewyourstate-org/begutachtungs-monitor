@@ -24,8 +24,9 @@ table. What an entry holds, and the other areas: `docs/decisions.md`.
   what it is about and why it pays), „Was noch fehlt" (`/vision/luecken`:
   the seven questions, the RIS as the place where it works already, the
   overview), „Wer was ändern kann" (`/vision/aenderungen`: the checklist, our
-  proposal, how to report a tick, worries, what has been decided). On one page it was 17,800 px at
-  a desktop and 29,800 on a phone, for three readers who each need a part: a
+  proposal with its standards, worries, what has been decided, what one can do
+  now). On one page it was 17,800 px at a desktop and 29,800 on a phone, for
+  three readers who each need a part: a
   layperson the first, a Land the second, whoever is to do something the
   third. The third is the link one sends to a ministry, so it stands on its
   own: it links back for the why and for the gaps instead of repeating them.
@@ -272,12 +273,15 @@ table. What an entry holds, and the other areas: `docs/decisions.md`.
   from a mere request to the government, which Klubs moved it and what became
   of it, also when it became no law. The members who moved it are no box: we
   name none of them.
-- **The list says first what it looks like once every box is ticked**
-  (maintainer, 24.12.2026: the ideal end has to be really clear in the list;
-  `VisionEndzustand`): four places, each with its documents and its
-  structure, in the columns of the list below. Until then the end had to be
-  put together from the lines, and two standards the second part named
-  could not be found in the third. It names no date and nobody who must.
+- **The documents stand in two lists, not in three** (maintainer,
+  24.12.2026: the page said the same things too often). The checklist says what is
+  there, our proposal what belongs in each. A third stood over both for some
+  hours of that day, a table of the end state: four places, their structure,
+  their documents. It was built so that the ideal end would be clear, and he
+  could do little with it: it named five standards before anything explained
+  them, and its documents came again right under it. What it alone said, where
+  each document lies in the end, stands in the proposal under the standard's
+  name; the end itself is the list's first sentence.
 - **The text's structure is the „RIS‑Format", and Akoma Ntoso comes from
   it:** the RIS holds every Gesetzblatt in its own format already, and can
   give out the international one once for all ten, a box of the
@@ -321,6 +325,39 @@ table. What an entry holds, and the other areas: `docs/decisions.md`.
   Land's own open work, and under a band at its end they needed a sentence
   saying that this part is the same in every list. Who runs a system adds a
   field, who writes fills it in.
+- **What a table shows stands under its own heading** (maintainer,
+  24.12.2026: look at the texts again that describe the tables). Two
+  paragraphs over both lists explained the first alone, and nothing said that
+  a line opens, though what a box takes and who has it already is in there.
+  When a box is ticked stands in small print under both.
+- **The sheet says who can fill how many of the empty boxes** (24.12.2026;
+  `visionWerKann`), under the choice: its government, its parliament, and the
+  rest that waits for the Bundeskanzleramt or a common rule. It is what the
+  part is called after, and a reader in the role of a Land's legal service had
+  to open and sort fourteen boxes to find out. Who else has to act stands at
+  the box (`mit`), and the test holds it against the words there. None of a
+  Land's missing entries waits for anyone, only its structure does; five of
+  the Bund's wait for a field in the RIS. The line before said that every one
+  of the ten could add them at once.
+- **ELI‑DL needs the common rule too** (24.12.2026): it leaves to each state
+  which kinds of event and document there are, so ten registers without one
+  would make ten dialects. Until then the list said a Landtag's own decision was enough.
+- **The rule comes first in „Einmal für alle zehn"** (24.12.2026), before what
+  the Bundeskanzleramt does: the fields, the Stellungnahmen and the Verfahren
+  rest on it. It stood last.
+- **Who looks after the rule is said for the way before the Gesetzblatt
+  alone** (24.12.2026). „Wir haben niemanden gefunden, der in Österreich dafür
+  zuständig ist" would have been read by the very office that gives the fixed
+  addresses for finished laws.
+- **An entry has one name in the list and in the proposal** (24.12.2026;
+  `tests/vision.test.ts`). „Antworten" there and „Antwort je Anregung" here
+  kept a reader from laying the two side by side.
+- **The heading is „Häkchenliste für Bund und Länder"** (24.12.2026), the word
+  the row of parts and the overview's link use. „Was vorhanden ist und was
+  noch fehlt" was nearly the second part's name.
+- **A button beside the choice copies the chosen list's address**
+  (24.12.2026), since the list is there to be passed on. A line below both
+  lists said until then that the browser's address could be.
 - **The legend heads the sheet, over the choice** (maintainer, 24.12.2026),
   as on the overview and `/wege`, with all three boxes for every publisher:
   shown only where a list holds it, „für Programme gesperrt" moved the choice
@@ -342,9 +379,15 @@ table. What an entry holds, and the other areas: `docs/decisions.md`.
   list's says „Was" and „Im Einzelnen", since its lines are no documents and
   have no structure; „Aufgabe" would make a tick a task worked off (below).
   On a narrow sheet the boxes stand under one another, and there is no head.
-- **The standards are explained where the list names them first** (maintainer,
-  24.12.2026; `VisionStandards`), folded under the table of the end, and
-  nowhere else on the part. Under our proposal they came two sections late.
+- **The standards are the headings of our proposal, in sight** (maintainer,
+  24.12.2026; `VISION_VORSCHLAG`, `VisionVorschlag`): what each is, where what
+  is in it stands, a link to its own description, and under it the documents
+  that use it. Before, they lay folded under the list's table and the
+  proposal repeated „RIS‑Format" at five documents. That a reader meets the
+  name „RIS‑Format" in the list first is settled by the opened line, which
+  says what it is, and by the link to the proposal over the list. „gemeinsame
+  Felder" stands among them, with the word that no standard was found, and
+  DCAT‑AP without a document: what is in the RIS has its entry already.
 - **What it takes stands at each open box** („Es braucht …"), not once per
   line (24.12.2026). Three readers in different roles looked for what could
   be done alone, and one sentence per line mixed
@@ -395,8 +438,8 @@ table. What an entry holds, and the other areas: `docs/decisions.md`.
   has chosen. Who decides nothing is helped to ask the body in charge: a
   private person was first told to write to us, which moves nothing. It asks
   for no mail to us: what it sets going takes months. The address is in it
-  for questions, and „Häkchen melden und mitgestalten" is the place to
-  report, without a text of its own.
+  for questions, and „Mitmachen" at the end is the place to
+  report.
   Each paragraph opens with a keyword in bold („Zuerst lesen", „Dann mich
   fragen"), copied along: seven alike were slow to take in. The addresses
   in it are links, in a new window: who checks where the text leads is
@@ -412,22 +455,25 @@ table. What an entry holds, and the other areas: `docs/decisions.md`.
   do. It takes the RIS's fields, says at an entry when the RIS has it for no
   document or for the Gesetzblatt alone, and says that nobody decided it. An entry stands once: the EU's directive at the draft and in
   the Gesetzblatt, not at the Vorlage between them.
+- **The page ends with what one can do now** (maintainer, 24.12.2026;
+  `VisionMitmachen`, „Mitmachen"): open one's own list and begin, or write to
+  us. The ten lists are links there, since the select is far above by then.
+  It took in „Häkchen melden und mitgestalten", which had stood between the
+  proposal and the worries, where nobody had anything to report yet. The time
+  line leads to it: the next point on it is one institution's to set.
 - **A tick or a remark comes by e-mail, with a public address as proof**
-  (maintainer, 24.12.2026; `VisionMelden`). A box changes when we have checked
-  it there, whoever wrote; who wrote is not shown. No form: it
-  would need storage and a filter. One box, read like a mail: the address
-  written out, with a button that copies it, then what belongs in a mail
-  about a box and in one about the proposal. For some hours it was three
-  links that opened a prepared mail each; without a mail program a click on
-  them did nothing (maintainer, the same day; `ui.md`, „A mail link's words
-  are the address"). Then the address, its button, a line „Das gehört in die
-  E-Mail:" and three occasions stood apart, and too much floated about
-  (maintainer, the same day). „Feedback zum Monitor"
-  is no way for this either: it gives no answer, and what comes in is
+  (maintainer, 24.12.2026; `VisionMitmachen`). A box changes when we have
+  checked it there, whoever wrote; who wrote is not shown. No form: it
+  would need storage and a filter. The address stands written out, with a
+  button that copies it, then what belongs in a mail about a box and in one
+  about the proposal. For some hours it was three links that opened a prepared
+  mail each; without a mail program a click on them did nothing (maintainer,
+  the same day; `ui.md`, „A mail link's words are the address"). „Feedback zum
+  Monitor" is no way for this either: it gives no answer, and what comes in is
   deleted and published only as a rewrite, the proof with it.
-- **„Stand Ende 2026" for what is ticked today,** since for most of it
-  nobody knows since when; a tick that comes later carries its month
-  (`seit`).
+- **A tick that comes after 2026 carries its month** (`seit`); for most of
+  what is ticked today nobody knows since when, and the credit line says the
+  day the list was read.
 - **Few forms, each used again** (maintainer, 23.12.2026: after the overview
   every section was „something new, a new structure I have to learn").
   Eleven kinds of figure, list and card became five: the pair of pictures,

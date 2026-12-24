@@ -25,11 +25,13 @@ import {
   VISION_GEMEINSAM,
   VISION_LISTE_DE,
   VISION_LISTENZEILEN,
+  visionGewaehlt,
   visionGezaehlt,
   visionGezaehltBei,
   visionListe,
   visionListHref,
   visionSchonBei,
+  visionWerKann,
   type VisionListengruppe,
 } from '../app/utils/visionHaekchen'
 import { visionOpenAt, visionToggleTo } from '../app/utils/visionMarks'
@@ -182,15 +184,34 @@ describe('the checklist', () => {
     }
   })
 
-  it('says before the list where every document stands in the end, in the structure its line asks for', () => {
-    const { orte } = VISION_LISTE_DE.amEnde
+  it('has every document once in the proposal, under the structure its line asks for', () => {
+    const gruppen = VORSCHLAG.VISION_VORSCHLAG
     for (const d of VISION_DOKUMENTE) {
-      const ort = orte.find((o) => o.was.toLowerCase().includes(d.name.toLowerCase()))
-      expect(ort?.struktur, d.name).toBe(d.struktur.name)
+      expect(gruppen.filter((g) => g.dokumente.some((x) => x.key === d.key)).map((g) => g.name), d.name).toEqual([d.struktur.name])
     }
-    // What is in the RIS is in its entry; the two sources outside it need one each.
+    expect(gruppen.flatMap((g) => g.dokumente)).toHaveLength(VISION_DOKUMENTE.length + 1)
+    // What is in the RIS is in its entry on data.gv.at; the two sources outside it need one each.
     expect(VISION_DOKUMENTE.filter((d) => d.angaben.some((a) => a.key === 'verzeichnis')).map((d) => d.struktur.name)).toEqual(['gemeinsame Felder', 'ELI‑DL'])
-    expect(orte.at(-1)).toMatchObject({ wo: 'Auf data.gv.at', struktur: 'DCAT‑AP' })
+    expect(gruppen.at(-1)).toMatchObject({ name: 'DCAT‑AP', wo: 'auf data.gv.at', dokumente: [] })
+  })
+
+  it('counts whom the empty boxes wait for, as the words at each of them say', () => {
+    for (const { key, name, zeilen } of listen) {
+      for (const z of zeilen) {
+        for (const p of [z.struktur!, ...z.angaben]) {
+          const wen = /Bundeskanzleramt/.test(p.braucht ?? '') ? 'bundeskanzleramt' : /gemeinsame Regel von Bund und Ländern/.test(p.braucht ?? '') ? 'alle' : undefined
+          expect(p.mit, `${name}, ${z.name}, ${p.name}`).toBe(wen)
+        }
+        // A Land's own entries never wait for anyone: only its structure does.
+        if (key !== 'bund') expect(z.angaben.some((a) => a.mit), `${name}, ${z.name}`).toBe(false)
+      }
+      const { leer, selbst, mitAnderen } = visionWerKann(key)
+      expect(selbst.reduce((n, g) => n + g.zahl, mitAnderen), name).toBe(leer)
+      const { da, von, gesperrt } = visionGezaehltBei(key)
+      expect(leer, name).toBe(von - da - gesperrt)
+      expect(VISION_LISTE_DE.werKann(visionWerKann(key)), name).not.toMatch(/undefined|\b0\b/)
+    }
+    expect(VISION_LISTE_DE.werKann(visionWerKann('stmk'))).toBe('14 Kästchen sind noch leer. Für 6 davon genügt die Landesregierung, für 2 der Landtag. Die anderen 6 brauchen das Bundeskanzleramt oder eine gemeinsame Regel.')
   })
 
   it('has one for every first box, on the structure', () => {
@@ -275,13 +296,12 @@ describe('the checklist', () => {
     }
   })
 
-  it('asks for the documents and entries of our proposal, and in its structure', () => {
-    const namen = (key: string) => VORSCHLAG.VISION_VORSCHLAG.find((d) => d.key === key)!
+  it('asks for the entries of our proposal', () => {
+    const namen = (key: string) => VORSCHLAG.VISION_VORSCHLAG.flatMap((g) => g.dokumente).find((d) => d.key === key)!
     const kopf = namen('kopf').felder.map((f) => f.name)
     for (const d of VISION_DOKUMENTE) {
-      expect(namen(d.key).struktur, d.name).toBe(d.struktur.name)
       const felder = [...kopf, ...namen(d.key).felder.map((f) => f.name)]
-      for (const name of ['Text', 'Beginn der Frist', 'Ende der Frist', 'Stellungnahme an', 'EU‑Richtlinie', 'Lizenz']) {
+      for (const name of ['Text', 'Beginn der Frist', 'Ende der Frist', 'Stellungnahme an', 'EU‑Richtlinie', 'Lizenz', 'Ergebnis der Begutachtung', 'Antwort je Anregung', 'Welche Klubs ihn einbringen', 'Was daraus wurde', 'Wer wie gestimmt hat', 'Ob man noch mitreden kann']) {
         if (d.angaben.some((a) => a.name === name)) expect(felder, `${d.name}: ${name}`).toContain(name)
       }
     }
@@ -300,7 +320,7 @@ describe('the checklist', () => {
     expect(gezaehlt('w', 'gesetzblatt')).toBe('5 von 5')
     expect(gezaehlt('t', 'entwurf')).toBe('3 von 8, 3 gesperrt')
     // A line without a structure counts its entries alone.
-    expect(visionGezaehlt(VISION_GEMEINSAM[1]!.zeilen[0]!)).toEqual({ da: 0, von: 3, gesperrt: 0 })
+    expect(visionGezaehlt(VISION_GEMEINSAM[0]!.zeilen[0]!)).toEqual({ da: 0, von: 3, gesperrt: 0 })
   })
 
   it('counts at a publisher\'s name what its lines count, out of the same number for all ten', () => {
@@ -333,6 +353,8 @@ describe('the checklist', () => {
 
   it('stands under one address per publisher, and opens a line by its document', () => {
     expect(visionListHref('t')).toBe(`${VISION_CHANGES_PATH}?quelle=tirol#liste`)
+    expect(visionGewaehlt('tirol').key).toBe('t')
+    for (const value of [undefined, 'atlantis']) expect(visionGewaehlt(value).key).toBe('bund')
     expect(new Set(VISION_LISTENZEILEN).size).toBe(VISION_LISTENZEILEN.length)
     expect(visionOpenAt('vorlage', VISION_LISTENZEILEN, [])).toEqual({ zeile: 'vorlage', spalte: null })
     expect(visionOpenAt('unbekannt', VISION_LISTENZEILEN, [])).toBeNull()
@@ -371,14 +393,14 @@ describe('the seven questions', () => {
     for (const [frage, { standard, ziel }] of Object.entries(TEXTE.VISION_FRAGE_DE)) expect(Boolean(ziel), frage).toBe(standard === 'fehlt')
   })
 
-  it('describes each structure the list names once, by its name', () => {
-    const named = new Set<string>(VISION_DOKUMENTE.map((d) => d.struktur.name))
-    named.delete('gemeinsame Felder')
-    // ELI is what the addresses follow, Akoma Ntoso what the RIS gives out besides, DCAT‑AP what data.gv.at is built on; „gemeinsame Felder" is ours, and stands in the proposal.
-    expect(ZIEL.VISION_STANDARDS_DE.liste.map((s) => s.name).sort()).toEqual([...named, 'ELI', 'Akoma Ntoso', 'DCAT‑AP'].sort())
-    // A standard the seven questions name is one of them.
-    const liste = ZIEL.VISION_STANDARDS_DE.liste.map((s) => s.name)
-    for (const { standard, standardName } of Object.values(TEXTE.VISION_FRAGE_DE)) if (standard === 'vorhanden') for (const name of standardName.split(' und ')) expect(liste).toContain(name)
+  it('names a standard only if the proposal explains it, with a link to its own description', () => {
+    const gruppen = VORSCHLAG.VISION_VORSCHLAG
+    for (const { standard, standardName } of Object.values(TEXTE.VISION_FRAGE_DE)) {
+      if (standard !== 'vorhanden') continue
+      for (const name of standardName.split(' und ')) expect(gruppen.some((g) => g.name === name || g.text.includes(name)), name).toBe(true)
+    }
+    // „gemeinsame Felder" is ours: there is no standard to link.
+    for (const g of gruppen) expect(g.links.length > 0, g.name).toBe(g.key !== 'felder')
   })
 })
 
@@ -468,7 +490,7 @@ describe('the page\'s rules for its words', () => {
   it('has one term for what the ten should share, explained the same way wherever it is asked for', () => {
     // „als Daten" stands once, in the sentence that explains the term.
     expect(all).not.toMatch(/[Aa]ufbereitet|(?:derselben|dieselbe|einheitliche[nr]?) Datenstruktur|Datenschema|als Daten(?!, die Programme direkt abrufen können)/)
-    for (const text of [ZIEL.VISION_NUTZEN_DE.lead, ZIEL.VISION_RIS_DE.text, TEXTE.VISION_FRAGEN_DE.lead]) expect(text).toContain('dieselben Angaben in derselben Ordnung')
+    for (const text of [ZIEL.VISION_NUTZEN_DE.lead, ZIEL.VISION_RIS_DE.text, TEXTE.VISION_FRAGEN_DE.lead, VISION_LISTE_DE.einzelnLead]) expect(text).toContain('dieselben Angaben in derselben Ordnung')
   })
 
   it('keeps the house words and writes no address of the site', () => {
@@ -481,6 +503,13 @@ describe('the three parts', () => {
   it('are pages of the site, each by the name the links between them use', () => {
     expect(TEXTE.VISION_TEILE.map((t) => t.path)).toEqual([VISION_PATH, VISION_GAPS_PATH, VISION_CHANGES_PATH])
     for (const { path, name } of TEXTE.VISION_TEILE.slice(1)) expect(PAGE_NAME_DE[path as keyof typeof PAGE_NAME_DE]).toBe(`Vision: ${name}`)
+  })
+
+  it('lead on to each other and back', () => {
+    const rahmen = read('app/components/vision/VisionRahmen.vue')
+    expect(rahmen).toContain('VISION_TEILE[at - 1]')
+    expect(rahmen).toContain('VISION_TEILE[at + 1]')
+    for (const t of TEXTE.VISION_TEILE) expect(t.tuer, t.name).toMatch(/\.$/)
   })
 
   it('each have their sources', () => {
@@ -505,13 +534,6 @@ describe('the address', () => {
     expect(at('tirol.vorlage')).toEqual({ zeile: 'tirol', spalte: 'vorlage' })
     expect(at('tirol.senat')).toEqual({ zeile: 'tirol', spalte: null })
   })
-  it('lead on to each other and back', () => {
-    const rahmen = read('app/components/vision/VisionRahmen.vue')
-    expect(rahmen).toContain('VISION_TEILE[at - 1]')
-    expect(rahmen).toContain('VISION_TEILE[at + 1]')
-    for (const t of TEXTE.VISION_TEILE) expect(t.tuer, t.name).toMatch(/\.$/)
-  })
-
 
   it('writes the address it reads, closes what is open and leaves the rest of it alone', () => {
     const query = { dokument: 'vorlage', quelle: 'tirol.vorlage' }

@@ -1493,7 +1493,7 @@ the reasoning in full stands in that component's header comment.
   nothing. So nothing else is ever such a link, no „E-Mail" and no label:
   written out, the address works by hand. Where writing is what the section
   is for, `CopyButton` (`quiet`) stands beside it and does the same for
-  everyone (`VisionMelden`). A prepared subject or text is an extra: what
+  everyone (`VisionMitmachen`). A prepared subject or text is an extra: what
   the mail should hold is said on the page.
 - **Mail leaves from the reader's program, not from the server**
   (17.11.2026, `app/utils/contact.ts`): the server sends no mail, and

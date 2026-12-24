@@ -2,9 +2,9 @@
  * The words of what is to be gained and what speaks for and against it
  * (24.12.2026): whom one data structure helps (the end of `/vision`), the
  * proof that it works (`/vision/luecken`), and on `/vision/aenderungen` the
- * standards, the worries with their answers and what has been decided
- * already. The checklist there stands in `visionHaekchen.ts`, the proposal
- * in `visionDatenstruktur.ts`.
+ * worries with their answers and what has been decided already. The
+ * checklist there stands in `visionHaekchen.ts`, the proposal with its
+ * standards in `visionDatenstruktur.ts`.
  *
  * Rules for the words: `visionTexte.ts`. German copy lives here, so a second
  * language can replace it without touching the page. Pure module.
@@ -60,7 +60,7 @@ export const VISION_NUTZEN_DE = {
 } as const
 
 /* ------------------------------------------------------------------ */
-/* Dass es geht, und womit                                             */
+/* Dass es geht                                                        */
 /* ------------------------------------------------------------------ */
 
 export const VISION_RIS_DE = {
@@ -74,38 +74,6 @@ export const VISION_RIS_DE = {
     davor: { name: 'Entwürfe und Vorlagen', wer: 'nur der Bund' },
   },
 } as const
-
-/** What the checklist names as the structure (`VisionStandards`), for who puts it in place: what each settles, where it is used, and its own description. The two others of the seven questions stand with their links in the sources of `/vision/luecken`. */
-export const VISION_STANDARDS_DE: { heading: string; liste: readonly { name: string; text: string; link: { label: string; href: string } }[] } = {
-  heading: 'Die Standards im Einzelnen',
-  liste: [
-    {
-      name: 'RIS‑Format',
-      text: 'Das Format (XML), in dem im RIS die Gesetzblätter und die Entwürfe des Bundes stehen. Damit arbeiten Bund und Länder schon.',
-      link: { label: 'Offene Daten des RIS', href: 'https://www.ris.bka.gv.at/UI/Ogd.aspx' },
-    },
-    {
-      name: 'Akoma Ntoso',
-      text: 'Der internationale Standard für Gesetzestexte, ebenfalls XML. Keine Stelle muss ihn eigens einführen: Das RIS kann ihn einmal für alle zehn ausgeben, denn seine Texte sind schon gegliedert.',
-      link: { label: 'Akoma Ntoso bei OASIS', href: 'https://www.oasis-open.org/news/announcements/akoma-ntoso-version-1-0-becomes-an-oasis-standard/' },
-    },
-    {
-      name: 'ELI',
-      text: 'Feste Adressen für Gesetze, dazu einheitliche Angaben und Verweise zwischen ihnen. In der EU freiwillig. Das RIS verwendet die Adressen für Gesetzblätter und geltendes Recht.',
-      link: { label: 'ELI bei EUR‑Lex', href: 'https://eur-lex.europa.eu/eli-register/about.html' },
-    },
-    {
-      name: 'ELI‑DL',
-      text: 'Erweitert ELI um Entwürfe und Verfahren: wer etwas tut, wann, mit welchem Ergebnis und unter welcher Nummer. Fassung 3 von 2023, verwendet vom Europäischen Parlament. Verantwortlich ist die ELI Task Force. Ob eine weitere Fassung kommt, ist offen.',
-      link: { label: 'ELI‑DL, Fassung 3', href: 'https://interoperable-europe.ec.europa.eu/collection/eli-european-legislation-identifier/solution/eli-ontology-draft-legislation-eli-dl/release/3' },
-    },
-    {
-      name: 'DCAT‑AP',
-      text: 'Der europäische Standard für Verzeichnisse offener Daten. In Österreich ist das data.gv.at. Jeder Eintrag sagt, wo die Daten liegen und unter welcher Lizenz man sie verwenden darf.',
-      link: { label: 'DCAT‑AP für Österreich', href: 'https://www.dcat-ap.at/' },
-    },
-  ],
-}
 
 /* ------------------------------------------------------------------ */
 /* Fragen und Einwände                                                 */
@@ -156,7 +124,7 @@ export const VISION_EINWAENDE_DE = {
       kurz: 'Weder noch. Jede Angabe wird nur einmal eingetragen, in der gemeinsamen Datenstruktur. Die Website bleibt und zeigt sie von dort.',
       mehr: [
         'Das Parlament macht es schon so, in eigener Datenstruktur: Seine Website zeigt dieselben Angaben, die auch Programme dort abrufen können.',
-        'Ein Landtag trägt weiter in sein Register ein, und nur dort. Ein Land liefert Entwurf und Vorlage ans RIS, wie heute sein Gesetzblatt, und zeigt sie auf seiner Website von dort oder verlinkt sie.',
+        'Ein Landtag trägt weiter in sein Register ein. Ans RIS gehen nur Texte, wie heute das Gesetzblatt: vom Land Entwurf und Vorlage, vom Landtag Anträge und Beschlüsse. Ihre Websites zeigen sie von dort oder verlinken sie.',
         'Steht ein Dokument trotzdem an zwei Orten, nennen beide dieselbe feste Adresse. Rechtlich verbindlich ist im RIS nur das Gesetzblatt. Entwürfe und Vorlagen stehen dort zur Information.',
       ],
     },
@@ -191,7 +159,7 @@ export const VISION_EINWAENDE_DE = {
       kurz: 'Bund und Länder miteinander, ihre Regierungen und Parlamente. Für das meiste gibt es schon Standards, nur für das Mitreden noch keinen fertigen.',
       mehr: [
         'Für das Mitreden an Gesetzen haben wir auch anderswo in Europa keinen fertigen Standard gefunden. Eine Grundlage gibt es: ELI‑DL beschreibt Verfahren und ihre Ereignisse. Welche Arten von Ereignissen und Dokumenten es gibt, legt jeder Staat selbst fest. Österreich kann also selbst bestimmen, welche Angaben zu Frist, Stellungnahme und Antwort dazugehören. Unser Vorschlag dafür steht oben.',
-        'Zur Einigung gehört auch, wer die gemeinsame Regel in Österreich betreut. Wir haben niemanden gefunden, der heute dafür zuständig ist.',
+        'Zur Einigung gehört auch, wer die gemeinsame Regel in Österreich betreut. Bei fertigen Gesetzen ist es das Bundeskanzleramt, denn es betreibt das RIS. Für den Weg davor haben wir keine zuständige Stelle gefunden.',
       ],
     },
     {

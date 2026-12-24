@@ -56,6 +56,11 @@ zusammengelegt, nennt die Vorlage beide Nummern.
 
 ## 3. Die sieben Dokumente
 
+Auf der Seite heißen fünf Angaben wie ihre Kästchen in der Häkchenliste:
+Antworten „Antwort je Anregung“, Klubs „Welche Klubs ihn einbringen“, Stand
+„Was daraus wurde“, Abstimmungen „Wer wie gestimmt hat“ und Mitreden „Ob man
+noch mitreden kann“. Hier stehen die kurzen Namen, wie sie ein Feld hätte.
+
 Fett ist Pflicht. „Neu“ heißt: Im RIS gibt es dafür heute kein Feld. Bei
 Stellungnahme und Verfahren sagt die Seite nichts vom RIS, denn dort sollen sie
 nicht hin.
