@@ -33,6 +33,7 @@ import {
   visionListHref,
   visionSchonBei,
   visionWerKann,
+  visionListenzeichen,
   visionZeichen,
   type VisionListengruppe,
 } from '../app/utils/visionHaekchen'
@@ -385,26 +386,26 @@ describe('the checklist', () => {
     expect(visionListe('ktn')[1]!.sperre).toBe('6 gesperrte Kästchen öffnet das Land, sobald es Programmen erlaubt, seine Website zu lesen.')
   })
 
-  it('begins with up to three things that can be done alone, each in the line it names', () => {
+  it('marks what to begin with at the boxes themselves, only at empty ones that can be filled alone', () => {
+    const marken = (stelle: Parameters<typeof visionListe>[0]) => visionListe(stelle).map((g) => g.zeilen.flatMap((z) => z.angaben.filter((a) => visionListenzeichen(a) === 'anfang').map((a) => `${z.key}.${a.key}`)))
     for (const { key, name } of VISION_STELLEN) {
-      for (const g of visionListe(key)) {
-        const { anfang } = g
+      visionListe(key).forEach((g, i) => {
         const wo = `${name}, ${g.name}`
+        const dran = marken(key)[i]!
         const { allein, felder } = visionWerKann(g)
-        expect(anfang!.length, wo).toBeLessThanOrEqual(3)
+        // One thing can be several boxes (the licence), and there are three things at most.
+        expect(new Set(dran.map((k) => (/^(?!stellungnahmen).*\.lizenz$/.test(k) ? 'lizenz' : k.replace(/.*(?=\.verzeichnis)/, '')))).size, wo).toBeLessThanOrEqual(3)
         // Nothing to begin with only where nothing is left that one can do without a new field.
-        expect(anfang!.length > 0, wo).toBe(allein > felder)
-        expect(new Set(anfang!.map((a) => a.text)).size, wo).toBe(anfang!.length)
-        for (const a of anfang!) {
-          const zeile = g.zeilen.find((z) => z.key === a.zeile)
-          expect(zeile?.angaben.some((x) => x.stand === 'fehlt' && !x.wartetAuf), `${wo}: ${a.text}`).toBe(true)
-        }
-      }
+        expect(dran.length > 0, wo).toBe(allein > felder)
+        for (const z of g.zeilen) for (const a of z.angaben) if (a.anfang) expect(a.stand === 'fehlt' && !a.wartetAuf, `${wo}: ${a.name}`).toBe(true)
+      })
     }
-    expect(visionListe('sbg').map((g) => g.anfang!.map((a) => a.text))).toEqual([
-      ['ein Satz zur Lizenz', 'die Nummer der EU‑Richtlinie beim Gesetzblatt', 'der Verweis auf den Entwurf in der Vorlage'],
-      ['ein Satz zur Lizenz', 'ein Satz, ob man noch mitreden kann', 'der Tag, an dem die Vorlage einlangt'],
+    expect(marken('sbg')).toEqual([
+      ['entwurf.lizenz', 'vorlage.entwurf', 'vorlage.lizenz', 'gesetzblatt.eu'],
+      ['antrag.lizenz', 'verfahren.eingang', 'verfahren.mitreden', 'verfahren.lizenz', 'beschluss.lizenz'],
     ])
+    // The second part shows the same box as empty: „missing" is a state there, and nobody can act.
+    expect(visionZeichen(visionListe('sbg')[0]!.zeilen.flatMap((z) => z.angaben).find((a) => a.anfang)!)).toBe('fehlt')
   })
 
   it('says in the opening how many entries are missing that nobody has to wait for', () => {

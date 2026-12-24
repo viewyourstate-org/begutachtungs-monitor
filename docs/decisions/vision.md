@@ -108,6 +108,8 @@ table. What an entry holds, and the other areas: `docs/decisions.md`.
   part ask about entries, and no entry waits for the others, so „wartet" is
   not in theirs. The checklist has boxes of its own (`VisionKaestchen`): as a square,
   a box is not read as one of the ten bars.
+  It alone marks what to begin with (below): on the second part the same box is
+  empty, because there it is a state and nothing one can act on.
 - **No order by figures, and comparing is fine** (maintainer, 24.12.2026;
   `framing.md`). The ten stand in the order of `LAND_CODES`, the Bund first,
   at every question and in the checklist. The checklist counts ticked boxes at
@@ -535,12 +537,19 @@ table. What an entry holds, and the other areas: `docs/decisions.md`.
   it what spoke against it from the start: the licence counted seven times,
   and a Land that moves to the RIS and leaves fields empty would have lost
   ticks while it gains.
-- **Under each group stands what to begin with** (24.12.2026; `ANFANG`),
-  three things at most, each a link that opens its line: with up to twenty
-  empty boxes, who read them for their own house asked where to start. In the
-  order of what it takes, a sentence before a field before a section in every
-  Vorlage; the order is our own reading, and no body has told us its hours. The
-  same thing asked at several documents is named once.
+- **The boxes to begin with are blue and carry a plus** (maintainer,
+  24.12.2026; `ANFANG`, `visionListenzeichen`): with up to twenty empty boxes,
+  who read them for their own house asked where to start. Three things at most
+  for each one responsible, and what one sentence settles at several documents
+  (the licence) is marked at each. In the order of what it takes, a sentence
+  before a field before a section in every Vorlage; the order is our own
+  reading, and no body has told us its hours, so the legend says „fehlt, damit
+  anfangen" and neither „am wichtigsten" nor „Quick Win". For some hours a line
+  of links under each name said it („Damit anfangen: …"): with the count over
+  it that was much text before the first box, and one had to look for the box
+  it meant. Blue is no colour for a state: it says „you can do something here",
+  as everywhere. The licence of Stellungnahmen stays unmarked beside the
+  others, since each person who writes one has to be asked.
 - **Where boxes are closed to programs, the group says who can open them**
   (24.12.2026; `SPERRE`). They need no solution for all ten, only a leave.
 - **Both lists name their columns, and the names stay in sight** (maintainer,

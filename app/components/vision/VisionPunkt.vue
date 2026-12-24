@@ -1,8 +1,8 @@
 <script setup lang="ts">
 /** A box of the checklist with its name, and behind it, quieter, what the slot adds (in how many Vorlagen, or since when). The state is read out first. */
-import { VISION_LISTE_DE as DE, type VisionZeichen } from '~/utils/visionHaekchen'
+import { VISION_LISTE_DE as DE, type VisionListenzeichen } from '~/utils/visionHaekchen'
 
-defineProps<{ stand: VisionZeichen; name: string }>()
+defineProps<{ stand: VisionListenzeichen; name: string }>()
 </script>
 
 <template>

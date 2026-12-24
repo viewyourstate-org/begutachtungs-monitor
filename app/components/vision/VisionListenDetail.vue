@@ -34,7 +34,7 @@
  * takes stands under them.
  */
 import { VISION_DOC_PARAM, VISION_SOURCE_PARAM, visionSourceId, type VisionStelle } from '#shared/utils/visionAddress'
-import { VISION_LISTE_DE as DE, visionAllein, visionSchonBei, visionWartetAuf, visionZeichen, type VisionListenpunkt, type VisionListenzeile } from '~/utils/visionHaekchen'
+import { VISION_LISTE_DE as DE, visionAllein, visionSchonBei, visionListenzeichen, visionWartetAuf, type VisionListenpunkt, type VisionListenzeile } from '~/utils/visionHaekchen'
 
 /** `stelle`: whose list it is; none for a line that is done once for all ten, where nobody has it before the others. */
 const props = defineProps<{ zeile: VisionListenzeile; stelle?: VisionStelle }>()
@@ -80,7 +80,7 @@ const WORT = 'font-medium text-ink @[44rem]:sr-only'
       <dl class="divide-y divide-hairline border-hairline" :class="t.name ? 'border-t' : '-mt-3 @[44rem]:mt-0 @[44rem]:border-t'">
         <div v-for="p in t.punkte" :key="p.key" class="space-y-1 py-3 @[44rem]:space-y-0" :class="spalten">
           <dt>
-            <VisionPunkt :stand="visionZeichen(p)" :name="p.name" class="font-medium text-ink" />
+            <VisionPunkt :stand="visionListenzeichen(p)" :name="p.name" class="font-medium text-ink" />
             <p v-if="p.was" class="mt-1 pl-6">{{ p.was }}</p>
           </dt>
           <dd class="pl-6 @[44rem]:pl-0"><span :class="WORT">{{ DE.heute }}: </span>{{ p.worte }}<template v-if="p.wo">{{ ' ' }}{{ p.wo.worte }}<template v-for="l in p.wo.links" :key="l.href">{{ ' ' }}<ExternalLink :href="l.href" class="link-inline">{{ l.label }}</ExternalLink></template></template></dd>

@@ -11,7 +11,7 @@
  * same in each. Now the choice moves only what it chooses.
  *
  * THE LEGEND HEADS THE SHEET, over the choice, as on the second part and
- * `/wege`: all four boxes for whichever list, so choosing moves nothing.
+ * `/wege`: all five boxes for whichever list, so choosing moves nothing.
  * It holds for the second list too, which stands right under it.
  *
  * EVERYTHING IS IN THE ADDRESS: `?quelle=tirol` is the list one sends to
@@ -48,7 +48,7 @@
  */
 import { VISION_SOURCE_PARAM, visionSourceId } from '#shared/utils/visionAddress'
 import { VISION_STELLEN } from '~/utils/visionBestand'
-import { VISION_GEMEINSAM, VISION_LISTE_DE as DE, visionGewaehlt, visionListe, visionListHref, type VisionZeichen } from '~/utils/visionHaekchen'
+import { VISION_GEMEINSAM, VISION_LISTE_DE as DE, visionGewaehlt, visionListe, visionListHref, type VisionListenzeichen } from '~/utils/visionHaekchen'
 
 const route = useRoute()
 const router = useRouter()
@@ -63,7 +63,7 @@ watch(stelle, (jetzt, vorher) => {
   if (jetzt && !vorher) document.getElementById(wahlId)?.focus({ preventScroll: true })
 }, { flush: 'post' })
 
-const LEGENDE = Object.keys(DE.legende) as VisionZeichen[]
+const LEGENDE = Object.keys(DE.legende) as VisionListenzeichen[]
 </script>
 
 <template>

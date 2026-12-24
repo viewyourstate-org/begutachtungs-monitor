@@ -22,15 +22,15 @@
  *
  * WHO CAN FILL HOW MANY OF THE EMPTY BOXES stands under each one's name
  * (maintainer, 24.12.2026), where its own lines begin, then whose the boxes
- * closed to programs are to open, and what to begin with, each a link that
- * opens its line: with up to twenty empty boxes, who reads them for their own
- * house asked where to start.
+ * closed to programs are to open. What to begin with is marked at the boxes
+ * (`visionListenzeichen`; maintainer, 24.12.2026): as a line of links here it
+ * was the third text in a row over boxes that had not begun yet.
  *
  * THE COUNT is of the boxes beside it (maintainer, 24.12.2026), and there is
  * none for a publisher as a whole.
  */
 import { VISION_DOC_PARAM, type VisionStelle } from '#shared/utils/visionAddress'
-import { VISION_LISTE_DE as DE, VISION_LISTENZEILEN, visionGezaehlt, visionZeichen, type VisionListengruppe } from '~/utils/visionHaekchen'
+import { VISION_LISTE_DE as DE, VISION_LISTENZEILEN, visionGezaehlt, visionListenzeichen, type VisionListengruppe } from '~/utils/visionHaekchen'
 import { VISION_LISTE_COLUMNS, visionOpenAt, visionToggleTo } from '~/utils/visionZeilen'
 
 const props = defineProps<{
@@ -66,7 +66,6 @@ const stay = useStayPut(() => offen.value)
       <p v-if="g.dazu" class="text-sm leading-relaxed text-ink-secondary">{{ g.dazu }}</p>
       <p v-if="g.werKann" class="text-sm leading-relaxed text-ink-secondary">{{ g.werKann.before }}<NuxtLink v-if="g.werKann.link" :to="g.werKann.link.zeile ? zurZeile(g.werKann.link.zeile) : { query: route.query, hash: '#fuer-alle' }" class="link-inline">{{ g.werKann.link.label }}</NuxtLink>.</p>
       <p v-if="g.sperre" class="text-sm leading-relaxed text-ink-secondary">{{ g.sperre }}</p>
-      <p v-if="g.anfang?.length" class="text-sm leading-relaxed text-ink-secondary"><span class="font-medium text-ink">{{ DE.anfang }}</span><template v-for="(a, i) in g.anfang" :key="a.text">{{ i ? ', ' : ' ' }}<NuxtLink :to="zurZeile(a.zeile)" class="link-inline">{{ a.text }}</NuxtLink></template></p>
     </div>
     <ul role="list" class="pb-2">
       <li v-for="z in g.zeilen" :id="`dokument-${z.key}`" :key="z.key" :data-deep-link="isOpen(z.key) || undefined" class="scroll-mt-4 @[44rem]:scroll-mt-12">
@@ -87,11 +86,11 @@ const stay = useStayPut(() => offen.value)
             </div>
           </div>
           <!-- On a phone the entries stand under the structure they belong in. -->
-          <VisionPunkt v-if="z.struktur" :stand="visionZeichen(z.struktur)" :name="z.struktur.name" class="mt-2.5 ml-6 font-medium @[44rem]:mt-0 @[44rem]:ml-0" />
+          <VisionPunkt v-if="z.struktur" :stand="visionListenzeichen(z.struktur)" :name="z.struktur.name" class="mt-2.5 ml-6 font-medium @[44rem]:mt-0 @[44rem]:ml-0" />
           <!-- Only a word too long for a phone's column is hyphenated („Verfahrensnummer"). Beside the structure there is room for two columns of entries only on a wide sheet: before, „Stellungnahmen" ran over the edge. -->
           <ul role="list" class="mt-2.5 ml-6 grid hyphens-auto [hyphenate-limit-chars:16] grid-cols-1 content-start gap-x-5 gap-y-2 @[22rem]:grid-cols-2 @[44rem]:mt-0 @[44rem]:ml-0" :class="z.struktur ? '@[44rem]:grid-cols-1 @[52rem]:grid-cols-2' : '@[44rem]:col-span-2'">
             <li v-for="a in z.angaben" :key="a.key">
-              <VisionPunkt :stand="visionZeichen(a)" :name="a.name"><span v-if="a.seit || a.zahl" class="text-ink-secondary"> ({{ a.zahl ?? `${DE.seit} ${a.seit}` }})</span></VisionPunkt>
+              <VisionPunkt :stand="visionListenzeichen(a)" :name="a.name"><span v-if="a.seit || a.zahl" class="text-ink-secondary"> ({{ a.zahl ?? `${DE.seit} ${a.seit}` }})</span></VisionPunkt>
             </li>
           </ul>
         </div>

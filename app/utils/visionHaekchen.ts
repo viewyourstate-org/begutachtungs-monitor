@@ -48,6 +48,8 @@ import { EVIDENZ_OB, VISION_BESTAND, VISION_STELLEN, type VisionAntwort, type Vi
 export type VisionHaken = VisionAntwort
 /** How a box is drawn: an empty one that nobody can fill alone has a sign of its own (`visionZeichen`). */
 export type VisionZeichen = VisionHaken | 'wartet'
+/** The list's own signs: of the empty boxes, those to begin with (`visionListenzeichen`). */
+export type VisionListenzeichen = VisionZeichen | 'anfang'
 /** What a box says, and the words behind it: what is there today. */
 export type VisionKaestchen = readonly [VisionHaken, string]
 
@@ -459,6 +461,8 @@ export interface VisionListenpunkt {
   regel?: string
   /** How often it is so today, for a box that is decided by counting: „in 9 von 10 Vorlagen". */
   zahl?: string
+  /** One of the empty boxes to begin with (`ANFANG`). */
+  anfang?: boolean
 }
 export interface VisionListenzeile {
   key: string
@@ -505,47 +509,40 @@ const ZUSTAENDIG: Readonly<Record<VisionDokument, VisionZustaendig>> = {
 }
 const zustaendig = (stelle: VisionStelle, d: VisionDokument): VisionZustaendig => (stelle === 'bund' && d === 'stellungnahmen' ? 'parlament' : ZUSTAENDIG[d])
 
-/** Something to begin with, and the line of the list it stands in. */
-export interface VisionAnfang { text: string; zeile: VisionDokument }
 export interface VisionListengruppe {
   name: string
   dazu?: string
   zeilen: readonly VisionListenzeile[]
   /** Who opens the boxes closed to programs, and how. */
   sperre?: string
-  /** What to begin with, three things at most. */
-  anfang?: readonly VisionAnfang[]
 }
 
 /**
  * What takes least comes first (24.12.2026): a sentence, a filled field, a
  * link, an entry, then what comes back with every Vorlage. By our own reading
- * of `braucht`; no body has told us its hours. Boxes that ask for the same
- * thing are named once.
+ * of `braucht`; no body has told us its hours. A line here is one thing to
+ * do, so what one sentence settles at several documents is marked at each.
  */
-const ANFANG: readonly (readonly [VisionDokument, string, string])[] = [
-  ...(['entwurf', 'vorlage', 'antrag', 'verfahren', 'beschluss'] as const).map((d) => [d, 'lizenz', 'ein Satz zur Lizenz'] as const),
-  ['verfahren', 'mitreden', 'ein Satz, ob man noch mitreden kann'],
-  ['gesetzblatt', 'eu', 'die Nummer der EU‑Richtlinie beim Gesetzblatt'],
-  ['entwurf', 'beginn', 'der Beginn der Frist'],
-  ['verfahren', 'eingang', 'der Tag, an dem die Vorlage einlangt'],
-  ['gesetzblatt', 'vorlage', 'der Link zur Vorlage beim Gesetzblatt'],
-  ['stellungnahmen', 'beim-entwurf', 'der Link vom Entwurf zu den Stellungnahmen'],
-  ['vorlage', 'entwurf', 'der Verweis auf den Entwurf in der Vorlage'],
-  ['verfahren', 'verzeichnis', 'ein Eintrag auf data.gv.at'],
-  ['stellungnahmen', 'verzeichnis', 'ein Eintrag auf data.gv.at'],
-  ['stellungnahmen', 'lizenz', 'die Frage nach der Lizenz beim Einreichen'],
-  ['vorlage', 'ergebnis', 'ein Abschnitt zum Ergebnis der Begutachtung'],
-  ['beschluss', 'text', 'der ganze beschlossene Text'],
+const ANFANG: readonly (readonly string[])[] = [
+  ['entwurf.lizenz', 'vorlage.lizenz', 'antrag.lizenz', 'verfahren.lizenz', 'beschluss.lizenz'],
+  ['verfahren.mitreden'],
+  ['gesetzblatt.eu'],
+  ['entwurf.beginn'],
+  ['verfahren.eingang'],
+  ['gesetzblatt.vorlage'],
+  ['stellungnahmen.beim-entwurf'],
+  ['vorlage.entwurf'],
+  ['verfahren.verzeichnis', 'stellungnahmen.verzeichnis'],
+  ['stellungnahmen.lizenz'],
+  ['vorlage.ergebnis'],
+  ['beschluss.text'],
 ]
+/** Three things at most: a mark at every box that can be filled alone would be no place to begin. */
 const ANFANG_HOECHSTENS = 3
-const anfang = (zeilen: readonly VisionListenzeile[]): VisionAnfang[] => {
-  const auswahl: VisionAnfang[] = []
-  for (const [dokument, punkt, text] of ANFANG) {
-    const box = zeilen.find((z) => z.key === dokument)?.angaben.find((a) => a.key === punkt)
-    if (box?.stand === 'fehlt' && !box.wartetAuf && auswahl.every((s) => s.text !== text)) auswahl.push({ text, zeile: dokument })
-  }
-  return auswahl.slice(0, ANFANG_HOECHSTENS)
+const mitAnfang = (zeilen: readonly VisionListenzeile[]): VisionListenzeile[] => {
+  const offen = new Set(zeilen.flatMap((z) => z.angaben.filter((a) => a.stand === 'fehlt' && !a.wartetAuf).map((a) => `${z.key}.${a.key}`)))
+  const dran = new Set(ANFANG.map((ding) => ding.filter((k) => offen.has(k))).filter((ding) => ding.length).slice(0, ANFANG_HOECHSTENS).flat())
+  return zeilen.map((z) => ({ ...z, angaben: z.angaben.map((a) => (dran.has(`${z.key}.${a.key}`) ? { ...a, anfang: true } : a)) }))
 }
 
 /** Whose the boxes closed to programs are to open, read on after their number: no solution for all ten is needed, the publisher's leave is enough. */
@@ -560,10 +557,10 @@ const SPERRE: Partial<Record<VisionStelle, Partial<Record<VisionZustaendig, stri
 /** One publisher's own lines, by who is responsible. */
 export function visionListe(stelle: VisionStelle): VisionListengruppe[] {
   const gruppe = (name: string, wer: VisionZustaendig): VisionListengruppe => {
-    const zeilen = VISION_DOKUMENTE.filter((d) => zustaendig(stelle, d.key) === wer).map((d) => zeile(stelle, d))
+    const zeilen = mitAnfang(VISION_DOKUMENTE.filter((d) => zustaendig(stelle, d.key) === wer).map((d) => zeile(stelle, d)))
     const { gesperrt } = visionGezaehlt(...zeilen)
     const sperre = SPERRE[stelle]?.[wer]
-    return { name, zeilen, sperre: gesperrt && sperre ? `${gesperrt} gesperrte Kästchen ${sperre}` : undefined, anfang: anfang(zeilen) }
+    return { name, zeilen, sperre: gesperrt && sperre ? `${gesperrt} gesperrte Kästchen ${sperre}` : undefined }
   }
   return [
     gruppe(stelle === 'bund' ? 'Bundesregierung' : 'Landesregierung', 'regierung'),
@@ -660,6 +657,9 @@ export const visionAllein = ({ wartetAuf }: Pick<VisionListenpunkt, 'wartetAuf'>
 /** The sign of a box: whether one can begin at once or waits for others is seen without opening the line (maintainer, 24.12.2026). */
 export const visionZeichen = (p: Pick<VisionListenpunkt, 'stand' | 'wartetAuf'>): VisionZeichen => (visionAllein(p) ? p.stand : 'wartet')
 
+/** The sign in the list itself. The second part shows the same box as empty: nobody can act there. */
+export const visionListenzeichen = (p: Pick<VisionListenpunkt, 'stand' | 'wartetAuf' | 'anfang'>): VisionListenzeichen => (p.anfang ? 'anfang' : visionZeichen(p))
+
 /** The line a box waits for, by its name: „RIS für weitere Dokumente öffnen". */
 export const visionWartetAuf = (key: VisionWartetAuf): string => VISION_GEMEINSAM.flatMap((g) => g.zeilen).find((z) => z.key === key)!.name
 
@@ -723,7 +723,7 @@ export const VISION_LISTE_DE = {
   /** Over the ten links, as long as nobody has chosen. */
   welche: 'Welche Liste?',
   /** „teils" because an empty box is no claim that there is nothing: a field left blank three times empties it too. Never „offen", which reads as accessible beside „gesperrt". */
-  legende: { ja: 'vorhanden', fehlt: 'fehlt ganz oder teils', wartet: 'wartet auf eine Lösung für alle zehn', gesperrt: 'für Programme gesperrt' } satisfies Record<VisionZeichen, string>,
+  legende: { ja: 'vorhanden', fehlt: 'fehlt ganz oder teils', anfang: 'fehlt, damit anfangen', wartet: 'wartet auf eine Lösung für alle zehn', gesperrt: 'für Programme gesperrt' } satisfies Record<VisionListenzeichen, string>,
   struktur: 'Gemeinsame Datenstruktur',
   /** The columns' names: over the first list, and over the second, whose lines are no documents and have no structure. */
   kopf: { zeile: 'Dokument', angaben: 'Angaben' },
@@ -741,8 +741,6 @@ export const VISION_LISTE_DE = {
     if (allein === leer) return felder ? { before: `Alle ${leer} leeren Kästchen kann der Bund selbst füllen, ${felder} davon mit `, link: { label: 'neuen Feldern im RIS', zeile: 'felder' } } : { before: `Alle leeren Kästchen kann ${wer} allein füllen` }
     return { before: allein ? `${allein} von ${leer} leeren Kästchen kann ${wer} allein füllen, den Rest erst nach einer ` : `Für die ${leer} leeren Kästchen braucht ${wer} zuerst eine `, link: { label: 'Lösung für alle zehn' } }
   },
-  /** Before the things that take least (`VisionListengruppe.anfang`). */
-  anfang: 'Damit anfangen:',
   /** At a box nobody can fill alone, before the name of the line it waits for: the legend's words, so that the sign, the legend and this say one thing. */
   wartetAuf: 'Wartet auf eine Lösung für alle zehn:',
   /** At the Bund's boxes without a field in the RIS: that line says which fields are missing. */
