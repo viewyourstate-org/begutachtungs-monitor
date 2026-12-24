@@ -34,10 +34,10 @@
  * is meant to be passed on, and until then a line far below said that the
  * browser's address could be.
  *
- * WHAT A TABLE SHOWS STANDS UNDER ITS OWN HEADING, not in two paragraphs
- * over both (maintainer, 24.12.2026): the second had no word of its own, and
- * nothing said that a line opens and what is in it. By which rule a box is
- * ticked stands in the memo the credit line leads to.
+ * THE FIRST TABLE HAS NO WORDS OVER IT (maintainer, 24.12.2026): what its
+ * boxes are, the columns' names and the legend say, and that a line opens,
+ * its arrow. The second says why anything is done together at all. By which
+ * rule a box is ticked stands in the memo the credit line leads to.
  *
  * The chosen name is in the select. A screen reader hears it once more when
  * it changes, for it also changes by a link in an opened line. After the
@@ -67,7 +67,6 @@ const LEGENDE = Object.keys(DE.legende) as VisionZeichen[]
 <template>
   <div>
     <PageSubsection :heading="DE.einzeln" class="mt-8">
-      <p class="-mt-2 mb-4 leading-relaxed text-ink-secondary">{{ DE.einzelnLead }}</p>
       <!-- The publisher's anchor, as `/datenlage` had it: `/datenlage?quelle=tirol#tirol` lands on this sheet. -->
       <TableFrame :id="stelle?.id" class="@container scroll-mt-4">
         <ul role="list" class="flex flex-wrap gap-x-5 gap-y-1.5 border-b border-hairline px-5 py-3.5 text-sm text-ink-secondary">

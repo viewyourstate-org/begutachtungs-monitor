@@ -85,7 +85,7 @@ nicht hin.
 | **Text** | in Paragraphen gegliedert | ja, als XML |
 | **Beginn der Frist** | Tag | `BeginnBegutachtungsfrist` |
 | **Ende der Frist** | Tag, bleibt auch danach stehen | `EndeBegutachtungsfrist` |
-| **Stellungnahme an** | Formular oder Adresse, an die man schreibt | neu |
+| **Wohin man schreibt** | Formular oder Adresse, an die man schreibt | neu |
 | **EU‑Richtlinie** | Nummer der Richtlinie, oder „keine“ | neu beim Entwurf, beim Gesetzblatt `CelexNummer` |
 | Erläuterungen | als eigenes Dokument, mit Vorblatt und Textgegenüberstellung | ja, bei gut zwei Drittel der Gesetzesentwürfe |
 
@@ -261,7 +261,7 @@ Für die Technik. Gelesen in den Vokabularen ELI 1.5 und ELI‑DL am 24.12.2026.
 | Klubs (Antrag) | `eli-dl:legislative_process_work_creator` |
 | Stand | `eli-dl:process_status`; vorgesehen sind drei Werte, weitere dürfen die Staaten ergänzen |
 | Abstimmung | `eli-dl:Vote`; wie eine Fraktion stimmt, geht nur über eine eigene Liste von Rollen, das Vokabular kennt einzelne Personen und Zahlen |
-| **Stellungnahme an** | gibt es nicht |
+| **Wohin man schreibt** | gibt es nicht |
 | **Mitreden: nein** | gibt es nicht, nur Beginn und Ende |
 | **Veröffentlichung** (mit oder ohne Namen) | gibt es nicht |
 | **Begründung** | gibt es nicht, nur als freier Text |
@@ -323,7 +323,7 @@ Salzburg:
 | | Datenstruktur | Angaben |
 |---|---|---|
 | **Landesregierung** | | |
-| Entwurf mit Frist | ☐ RIS‑Format (heute Website und PDF) | ✓ Text · ✓ Beginn der Frist · ✓ Ende der Frist · ✓ Stellungnahme an · ✓ EU‑Richtlinie · ☐ Bleibt auffindbar · ☐ Lizenz |
+| Entwurf mit Frist | ☐ RIS‑Format (heute Website und PDF) | ✓ Text · ✓ Beginn der Frist · ✓ Ende der Frist · ✓ Wohin man schreibt · ✓ EU‑Richtlinie · ☐ Bleibt auffindbar · ☐ Lizenz |
 | Stellungnahmen | ☐ gemeinsame Felder (heute Website) | ✓ beim Entwurf zu finden · ☐ Eintrag auf data.gv.at · ☐ Lizenz |
 | Regierungsvorlage | ☐ RIS‑Format (heute Register und PDF) | ✓ Text · ☐ Verweis auf den Entwurf · ✓ Ergebnis der Begutachtung · ☐ Antworten auf die Stellungnahmen (in 9 von 10 Vorlagen) · ☐ Lizenz |
 | Gesetzblatt | ✓ RIS‑Format | ✓ Text · ✓ Link zur Vorlage · ☐ EU‑Richtlinie · ✓ Lizenz |
@@ -337,7 +337,7 @@ Der Bund, als Gegenprobe:
 | | Datenstruktur | Angaben |
 |---|---|---|
 | **Bundesregierung** | | |
-| Entwurf mit Frist | ✓ RIS‑Format | ✓ Text · ✓ Beginn · ✓ Ende der Frist · ☐ Stellungnahme an (heute beim Parlament) · ☐ EU‑Richtlinie (heute im Vorblatt, das RIS hat kein Feld) · ✓ Bleibt auffindbar · ✓ Lizenz |
+| Entwurf mit Frist | ✓ RIS‑Format | ✓ Text · ✓ Beginn · ✓ Ende der Frist · ☐ Wohin man schreibt (heute beim Parlament) · ☐ EU‑Richtlinie (heute im Vorblatt, das RIS hat kein Feld) · ✓ Bleibt auffindbar · ✓ Lizenz |
 | Regierungsvorlage | ✓ RIS‑Format | ✓ Text · ☐ Verweis auf den Entwurf (heute beim Parlament, das RIS hat kein Feld) · ☐ Ergebnis der Begutachtung · ☐ Antworten auf die Stellungnahmen (in 0 von 10 Vorlagen) · ✓ Lizenz |
 | Gesetzblatt | ✓ RIS‑Format | ✓ Text · ☐ Link zur Vorlage (nur die Nummer) · ✓ EU‑Richtlinie · ✓ Lizenz |
 | **Parlament** | | |

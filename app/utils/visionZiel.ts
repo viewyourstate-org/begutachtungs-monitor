@@ -103,7 +103,7 @@ export const VISION_EINWAENDE_DE = {
       kurz: 'Nein. Jede Institution entscheidet weiter selbst, was sie beschließt und ob sie mitmacht. Geteilt werden nur die Datenstruktur und der Ort für die Texte, das RIS.',
       mehr: [
         // Coordination takes nobody's responsibility, it is what keeps it.
-        'Verantwortung behält, wer sich mit den anderen abstimmen kann, und dafür muss man sehen, was sie vorbereiten. Heute steht erst im Gesetzblatt an einem Ort, was ein anderes Land beschlossen hat. Dann ist es zum Abstimmen zu spät.',
+        'Wer früh sieht, was die anderen vorbereiten, kann sich mit ihnen absprechen, bevor etwas beschlossen ist. Heute findet man erst im Gesetzblatt an einem gemeinsamen Ort, was ein anderes Land beschlossen hat. Für eine Absprache ist es dann zu spät.',
         'Das RIS zeigt, wie das geht. Der Bund betreibt es, und trotzdem macht jedes Land seine Gesetze selbst kund, im eigenen Landesgesetzblatt (Art. 97 B-VG). Dass es im RIS steht, hat jedes Land selbst beschlossen. Die Verfassung erlaubt es und schreibt es nicht vor (Art. 15 Abs. 7 B-VG).',
         'Was zur gemeinsamen Datenstruktur gehört, legen Bund und Länder miteinander fest. Manches würde neu veröffentlicht, etwa der beschlossene Text, die Lizenz und was aus jeder Stellungnahme wurde.',
         'Heute setzen andere den Weg eines Gesetzes aus vielen Websites zusammen: Medien, Forschung, Werkzeuge wie dieser Monitor. In der gemeinsamen Datenstruktur zeigt jede Stelle ihren Weg selbst, auch was sie gut macht.',
@@ -123,7 +123,7 @@ export const VISION_EINWAENDE_DE = {
       kurz: 'Weder noch. Jede Angabe wird nur einmal eingetragen, im RIS oder im eigenen Register. Die Website bleibt und zeigt sie von dort.',
       mehr: [
         'Das Parlament macht es schon so, in eigener Datenstruktur: Seine Website zeigt dieselben Angaben, die auch Programme dort abrufen können.',
-        'Ein Landtag trägt weiter in sein Register ein. Ans RIS gehen nur Texte, wie heute das Gesetzblatt: vom Land Entwurf und Vorlage, vom Landtag Anträge und Beschlüsse. Ihre Websites zeigen sie von dort oder verlinken sie.',
+        'Ein Landtag trägt weiter in sein Register ein. Ans RIS gehen nur die Texte mit ihren Angaben, wie heute beim Gesetzblatt: vom Land Entwurf und Vorlage, vom Landtag Anträge mit einem Gesetzestext und beschlossene Texte. Die Websites zeigen sie von dort oder verlinken sie.',
         'Steht ein Dokument trotzdem an zwei Orten, nennen beide dieselbe feste Adresse. Rechtlich verbindlich ist im RIS nur das Gesetzblatt. Entwürfe und Vorlagen stehen dort zur Information.',
       ],
     },
@@ -132,7 +132,7 @@ export const VISION_EINWAENDE_DE = {
       kurz: 'Nein. Steht derselbe Wunsch in vielen Stellungnahmen, reicht eine Antwort für alle. Vorkommen soll aber jede mindestens einmal.',
       mehr: [
         `Vier Stufen reichen dafür: ${VISION_ANTWORT_STUFEN.join(', ')}. Dazu ein Satz, warum. Eine Stellungnahme, die nur zustimmt, wird zur Kenntnis genommen.`,
-        'Für die meisten Stellen ist das neue Arbeit, und sie fällt bei jeder Vorlage an. Ein Teil davon geschieht schon: In Niederösterreich sagen acht der letzten zehn Vorlagen mit Stellungnahmen von mindestens einer, was daraus wurde, in Salzburg neun. In der Liste oben ist das Kästchen angehakt, wenn die letzten fünf auf alle antworten.',
+        'Für die meisten Stellen ist das neue Arbeit, und sie fällt bei jeder Vorlage an. Ein Teil davon geschieht schon: In Niederösterreich sagen acht der letzten zehn Vorlagen mit Stellungnahmen von mindestens einer, was daraus wurde, in Salzburg neun. In der Liste oben gibt es das Häkchen, wenn fünf Vorlagen in Folge auf jede Stellungnahme antworten.',
         'Die Bundesregierung hat der Nationalrat 2017 ersucht, in der Regierungsvorlage kurz zu begründen, welchen Anregungen sie gefolgt ist. Das Ziel geht weiter und nennt auch, was nicht übernommen wurde.',
       ],
     },
@@ -142,7 +142,7 @@ export const VISION_EINWAENDE_DE = {
       mehr: [
         'Im RIS dürfen auch Daten stehen, die nur über das Recht von Bund, Ländern und Gemeinden informieren (§ 13 Bundesgesetzblattgesetz). So steht dort das geltende Recht aller neun Länder. Der Bund stellt seit 2004 auch seine Entwürfe hinein.',
         'Beim Gesetzblatt war mehr nötig, weil es rechtlich verbindlich ist. Dafür wurde 2012 die Verfassung ergänzt. Ein Entwurf ist nicht verbindlich, er informiert nur.',
-        'In Salzburg veröffentlicht die Präsidentin oder der Präsident, was der Landtag behandelt (§ 30 Abs. 5 Landtags-Geschäftsordnungsgesetz), und Entwürfe darf man grundsätzlich schon heute weiterverwenden (§§ 11 und 15 DDSG-Gesetz). Das ist unsere Lesart, keine Rechtsauskunft.',
+        'In Salzburg ist manches schon geregelt: Was der Landtag behandelt, veröffentlicht die Präsidentin oder der Präsident (§ 30 Abs. 5 Landtags-Geschäftsordnungsgesetz), und Entwürfe darf man grundsätzlich weiterverwenden (§§ 11 und 15 DDSG-Gesetz). Das ist unsere Lesart, keine Rechtsauskunft.',
       ],
     },
     {
@@ -174,7 +174,7 @@ export const VISION_EINWAENDE_DE = {
       frage: 'Was kann eine gemeinsame Datenstruktur nicht?',
       kurz: 'Sie entscheidet nichts, und sie zeigt nur, was veröffentlicht wird. Was sonst noch besprochen wurde, steht nicht darin.',
       mehr: [
-        'Wer Fachleute für Daten hat, nützt sie früher als ein kleiner Verein. Darum braucht es eine offene Lizenz und Werkzeuge, die dieselben Daten allen zeigen, kostenlos und mit offenem Quelltext wie dieser Monitor.',
+        'Organisationen mit eigenen Fachleuten für Daten nützen sie früher als ein kleiner Verein. Darum braucht es eine offene Lizenz und Werkzeuge, die dieselben Daten allen zeigen, kostenlos und mit offenem Quelltext wie dieser Monitor.',
       ],
     },
   ] satisfies readonly VisionEinwand[],
@@ -199,5 +199,5 @@ export const VISION_BEGONNEN_DE = {
     { jahr: '2024', name: 'Informationsfreiheit', text: 'Die Verwaltung veröffentlicht Informationen von allgemeinem Interesse von sich aus, mit Lizenz und über data.gv.at, das Parlament auf seiner Website. Gesetzesentwürfe nennt das Gesetz nicht eigens.', gilt: 'gilt seit September 2025 für Bund, Länder und Gemeinden ab 5.000 Einwohnern, nicht für die Landtage' },
     { jahr: '2025', name: 'Regierungsprogramm', text: 'Das RIS soll weiter ausgebaut werden, „als zentrale Plattform für Veröffentlichungen von Bund, Ländern und Gemeinden“. Entwürfe nennt es dabei nicht.', gilt: 'Vorhaben der Bundesregierung bis 2029' },
   ],
-  ziel: { name: 'Der ganze Weg eines Gesetzes in einer gemeinsamen Datenstruktur, beim Bund und in jedem Land', text: 'Den nächsten Punkt auf dieser Linie kann eine einzige Institution setzen.' },
+  ziel: { name: 'Der ganze Weg eines Gesetzes in einer gemeinsamen Datenstruktur, beim Bund und in jedem Land', text: 'Den nächsten Beitrag dazu kann jede Stelle für sich leisten. Womit sie anfangen kann, steht oben in ihrer Liste.' },
 } as const

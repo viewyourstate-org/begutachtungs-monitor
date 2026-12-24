@@ -209,7 +209,7 @@ describe('the checklist', () => {
       const { beleg } = rows.get(`${name}|Regierungsvorlage|${VISION_ANTWORTEN_NAME}`)!
       const [, wort] = /^(\S+) der letzten zehn Vorlagen mit Stellungnahmen /.exec(box.worte) ?? []
       expect(wort === undefined ? null : ZAHLWORT[wort], name).toBe(zahl)
-      expect(box.zahl, name).toBe(zahl === null ? undefined : `in ${zahl} von 10 Vorlagen`)
+      expect(box.zahl, name).toBe(zahl === null ? undefined : `${zahl ? 'teilweise ' : ''}in ${zahl} von 10 Vorlagen`)
       expect(beleg.startsWith(`${zahl} von 10`), name).toBe(zahl !== null)
     }
     // Wien takes the Stellungnahmen offline, and nobody looks into Tirol's register.
@@ -346,7 +346,7 @@ describe('the checklist', () => {
     const kopf = namen('kopf').felder.map((f) => f.name)
     for (const d of VISION_DOKUMENTE) {
       const felder = [...kopf, ...namen(d.key).felder.map((f) => f.name)]
-      for (const name of ['Text', 'Beginn der Frist', 'Ende der Frist', 'Stellungnahme an', 'EU‑Richtlinie', 'Lizenz', 'Ergebnis der Begutachtung', VISION_ANTWORTEN_NAME, 'Welche Klubs ihn einbringen', 'Was daraus wurde', 'Wer wie gestimmt hat', 'Ausschussbericht und Protokoll', 'Ob man noch mitreden kann']) {
+      for (const name of ['Text', 'Beginn der Frist', 'Ende der Frist', 'Wohin man schreibt', 'EU‑Richtlinie', 'Lizenz', 'Ergebnis der Begutachtung', VISION_ANTWORTEN_NAME, 'Welche Klubs ihn einbringen', 'Was daraus wurde', 'Wer wie gestimmt hat', 'Ausschussbericht und Protokoll', 'Ob man noch mitreden kann']) {
         if (d.angaben.some((a) => a.name === name)) expect(felder, `${d.name}: ${name}`).toContain(name)
       }
     }
@@ -409,7 +409,7 @@ describe('the checklist', () => {
 
   it('says in the opening how many entries are missing that nobody has to wait for', () => {
     const allein = VISION_STELLEN.flatMap((s) => visionListe(s.key)).map((g) => visionWerKann(g).allein).reduce((n, x) => n + x, 0)
-    expect(TEXTE.VISION_DE.lead[2]).toContain(`fehlen heute ${allein} Angaben, und jede davon kann der Bund oder das Land selbst ergänzen`)
+    expect(TEXTE.VISION_DE.lead[2]).toContain(`${allein} der Angaben, die heute fehlen, kann der Bund oder ein Land selbst ergänzen`)
   })
 
   it('compares an entry of a document in the structure only with others that are in it too', () => {
@@ -764,7 +764,7 @@ describe('the page\'s rules for its words', () => {
   it('has one term for what the ten should share, explained the same way wherever it is asked for', () => {
     // „als Daten" stands once, in the sentence that explains the term.
     expect(all).not.toMatch(/[Aa]ufbereitet|(?:derselben|dieselbe|einheitliche[nr]?) Datenstruktur|Datenschema|als Daten(?!, die Programme direkt abrufen können)/)
-    for (const text of [ZIEL.VISION_NUTZEN_DE.lead, ZIEL.VISION_RIS_DE.text, VISION_LISTE_DE.einzelnLead]) expect(text).toContain('dieselben Angaben in derselben Ordnung')
+    for (const text of [ZIEL.VISION_NUTZEN_DE.lead, ZIEL.VISION_RIS_DE.text]) expect(text).toContain('dieselben Angaben in derselben Ordnung')
   })
 
   it('keeps the house words and writes no address of the site', () => {

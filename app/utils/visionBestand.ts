@@ -154,7 +154,7 @@ export const VISION_BESTAND: Readonly<Record<VisionStelle, VisionBestand>> = {
   ktn: {
     stationen: {
       entwurf: {
-        dokumente: ['ja', 'Mindestens seit 2021, fast immer mit Erläuterungen.'],
+        dokumente: ['ja', 'Dort stehen Entwürfe mindestens ab 2021, fast immer mit Erläuterungen.'],
         auffindbar: ['ja', 'Seit 2021, nach Jahren.'],
         ereignis: ['fehlt', 'Der Beginn fehlt.'],
         text: ['ja', 'Als PDF, meist mit Textgegenüberstellung.'],
@@ -256,7 +256,7 @@ export const VISION_BESTAND: Readonly<Record<VisionStelle, VisionBestand>> = {
   sbg: {
     stationen: {
       entwurf: {
-        dokumente: ['ja', 'Mindestens seit 2017.'],
+        dokumente: ['ja', 'Dort stehen Entwürfe mindestens ab 2017.'],
         auffindbar: ['ja', 'Seit 2004.'],
         ereignis: ['ja', 'Titel und Beginn.'],
         text: ['ja', 'Als PDF, teils mit Textgegenüberstellung.'],
@@ -270,7 +270,7 @@ export const VISION_BESTAND: Readonly<Record<VisionStelle, VisionBestand>> = {
       },
       vorlage: {
         dokumente: ['ja', 'Im Register des Landtags, mit Text und PDF.'],
-        auffindbar: ['ja', 'Dort nach Angabe des Landtags seit Mai 1994.'],
+        auffindbar: ['ja', 'Dort stehen sie nach Angabe des Landtags seit Mai 1994.'],
         ereignis: ['fehlt', 'Das Register nennt einen Tag, sagt aber nicht, wofür er steht. Bei rund der Hälfte der Vorlagen ist es der Tag des Ausschussberichts.'],
         text: ['ja', 'Voller Text im Register, dazu das PDF.'],
         zusammenhang: ['fehlt', 'Nur einzelne Vorlagen nennen die Adresse der Stellungnahmen zum Entwurf.'],
@@ -278,19 +278,19 @@ export const VISION_BESTAND: Readonly<Record<VisionStelle, VisionBestand>> = {
       },
       parlament: {
         dokumente: ['ja', 'Ausschussbericht und Sitzungsprotokoll.'],
-        auffindbar: ['ja', 'Im Register des Landtags, nach dessen Angabe seit Mai 1994.'],
+        auffindbar: ['ja', 'Im Register des Landtags. Nach dessen Angabe reicht es bis Mai 1994 zurück.'],
         ereignis: ['ja', 'Tag und Abstimmung nach Klubs.'],
         text: ['fehlt', 'Der Ausschussbericht verweist auf die Vorlage und nennt höchstens Änderungen. Den ganzen beschlossenen Text zeigt erst das Gesetzblatt.'],
         zusammenhang: ['ja', 'Der Ausschussbericht nennt die Nummer der Vorlage.'],
         mitreden: ['fehlt', AEUSSERN],
       },
     },
-    lizenz: ['fehlt', 'Nicht angegeben, auch nicht bei den Einträgen des Landes auf data.gv.at. Ein Landesgesetz erlaubt die Weiterverwendung grundsätzlich.'],
+    lizenz: ['fehlt', 'Nicht angegeben, auch nicht bei den Einträgen des Landes auf data.gv.at. Ein Landesgesetz erlaubt die Weiterverwendung grundsätzlich, aber bei den Dokumenten steht das nicht.'],
   },
   stmk: {
     stationen: {
       entwurf: {
-        dokumente: ['ja', 'Mindestens seit 2017, auch auf der Website des Landes.'],
+        dokumente: ['ja', 'Dort stehen Entwürfe mindestens ab 2017, außerdem auf der Website des Landes.'],
         auffindbar: ['ja', 'Nach Angabe des Landes seit November 2000.'],
         ereignis: ['ja', 'Beginn und Ende der Frist.'],
         text: ['ja', 'Als PDF.'],

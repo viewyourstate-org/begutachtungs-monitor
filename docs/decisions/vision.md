@@ -366,7 +366,7 @@ table. What an entry holds, and the other areas: `docs/decisions.md`.
   words (`aus`). Where the list asks something
   else or more strictly, the box stands in `VISION_EIGENES` with a row of
   evidence in the memo (section 5), and the test holds both ways and names
-  the ones that differ. The Bund's „Stellungnahme an" and „EU‑Richtlinie"
+  the ones that differ. The Bund's „Wohin man schreibt" and „EU‑Richtlinie"
   at the draft are open though Parliament and the Vorblatt say them, since
   the Bund's drafts are in the structure already and the RIS has no field.
 - **Nobody looks by hand where programs are turned away** (maintainer,
@@ -434,10 +434,11 @@ table. What an entry holds, and the other areas: `docs/decisions.md`.
   Land's own open work, and under a band at its end they needed a sentence
   saying that this part is the same in every list. Who runs a system adds a
   field, who writes fills it in.
-- **What a table shows stands under its own heading** (maintainer,
-  24.12.2026: look at the texts again that describe the tables). Two
-  paragraphs over both lists explained the first alone, and nothing said that
-  a line opens, though what a box takes and who has it already is in there.
+- **The table of one publisher has no words over it** (maintainer,
+  24.12.2026). Two paragraphs over both lists explained the first alone; then
+  one under the heading said what the first box of a line is, what the others
+  are and that a line opens. The columns' names, the legend and the arrow say
+  all three.
   When a box is ticked stood in a paragraph under both and went (maintainer,
   the same day): the legend says it as far as a reader needs it, and the rule
   in full is in the memo. The credit line leads there, „Belege zu jedem
@@ -603,7 +604,7 @@ table. What an entry holds, and the other areas: `docs/decisions.md`.
   answers „Gefunden haben wir das noch nirgends", since Tirol's Vorlagen are
   closed to programs. What a box waits for is said in the legend's words.
   Where the document is in the structure here and nowhere else, nobody is
-  named: the Bund's „Stellungnahme an" is open for want of a field in the
+  named: the Bund's „Wohin man schreibt" is open for want of a field in the
   RIS, and a Land that names the address on its website has not done that. No legal basis per line: what we read of
   Salzburg's laws stands in the answer on new laws.
 - **The yardstick is named before the first box** (24.12.2026): our proposal,

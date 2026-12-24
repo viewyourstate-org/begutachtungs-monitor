@@ -115,9 +115,9 @@ interface DokumentDef {
 }
 
 const RIS_FELD = 'ein Feld im RIS. Das legt das Bundeskanzleramt an.'
-const LIZENZ_SATZ = 'einen Satz, dass man die Dokumente weiterverwenden darf, am einfachsten mit CC\u00A0BY\u00A04.0. Einer für alle genügt.'
+const LIZENZ_SATZ = 'einen Satz, dass man die Dokumente weiterverwenden darf, am einfachsten mit CC\u00A0BY\u00A04.0. Einer genügt für alle Dokumente.'
 const VERZEICHNIS = 'einen einzigen Eintrag dort (DCAT‑AP). Er sagt, wo die Daten liegen und unter welcher Lizenz man sie weiterverwenden darf.'
-const LIZENZ_LANDTAG = 'einen Satz, dass man die Dokumente weiterverwenden darf, am einfachsten mit CC\u00A0BY\u00A04.0. Einer für alle genügt, auch am Eintrag auf data.gv.at.'
+const LIZENZ_LANDTAG = 'einen Satz, dass man die Dokumente weiterverwenden darf, am einfachsten mit CC\u00A0BY\u00A04.0. Einer genügt für alle Dokumente. Er kann auch beim Eintrag auf data.gv.at stehen.'
 
 /**
  * Of the last ten Vorlagen to whose draft there are published Stellungnahmen,
@@ -145,7 +145,7 @@ export const VISION_DOKUMENTE: readonly DokumentDef[] = [
       { key: 'text', name: 'Text', von: aus('entwurf', 'text') },
       { key: 'beginn', name: 'Beginn der Frist', von: aus('begutachtung', 'ereignis'), braucht: 'neben dem Ende der Frist auch den Tag, an dem sie beginnt.' },
       { key: 'ende', name: 'Ende der Frist', von: fuerAlle(['ja', 'Steht da, solange die Frist läuft. Ob es danach bleibt, zählt beim Kästchen „Bleibt auffindbar“.']) },
-      { key: 'an', name: 'Stellungnahme an', von: aus('begutachtung', 'mitreden'), braucht: { bund: RIS_FELD }, bundWartetAuf: 'felder' },
+      { key: 'an', name: 'Wohin man schreibt', von: aus('begutachtung', 'mitreden'), braucht: { bund: RIS_FELD }, bundWartetAuf: 'felder' },
       { key: 'eu', name: 'EU‑Richtlinie', von: aus('entwurf', 'zusammenhang'), braucht: { bund: RIS_FELD }, bundWartetAuf: 'felder' },
       { key: 'bleibt', name: 'Bleibt auffindbar', von: bleibt, braucht: 'eine Regel, dass Entwurf, Frist und Stellungnahmen auf Dauer online bleiben.' },
       { key: 'lizenz', name: 'Lizenz', von: lizenz, braucht: LIZENZ_SATZ },
@@ -182,7 +182,7 @@ export const VISION_DOKUMENTE: readonly DokumentDef[] = [
         key: 'antwort',
         name: VISION_ANTWORTEN_NAME,
         von: antworten,
-        zahl: (stelle) => (VISION_ANTWORTEN[stelle] === null ? undefined : `in ${VISION_ANTWORTEN[stelle]} von 10 Vorlagen`),
+        zahl: (stelle) => (VISION_ANTWORTEN[stelle] === null ? undefined : `${VISION_ANTWORTEN[stelle] ? 'teilweise ' : ''}in ${VISION_ANTWORTEN[stelle]} von 10 Vorlagen`),
         braucht: {
           land: 'neben jeder Vorlage eine Liste, die auf jede Stellungnahme antwortet. Was hineingehört, steht unten in unserem Vorschlag.',
           bund: 'neben jeder Vorlage eine Liste, die auf jede Stellungnahme antwortet. Was hineingehört, steht unten in unserem Vorschlag. Dazu ein Feld im RIS, das das Bundeskanzleramt anlegt.',
@@ -236,7 +236,7 @@ export const VISION_DOKUMENTE: readonly DokumentDef[] = [
       name: 'ELI‑DL',
       was: VISION_STANDARD_DE.eliDl,
       braucht: {
-        land: 'eine gemeinsame Regel von Bund und Ländern, welche Angaben dazugehören, und einen Auftrag des Landtags an die Stelle, die sein Register betreibt.',
+        land: 'eine gemeinsame Regel von Bund und Ländern, welche Angaben dazugehören, und einen Auftrag des Landtags, dass sein Register sie in diesem Standard ausgibt.',
         bund: 'eine gemeinsame Regel von Bund und Ländern, welche Angaben dazugehören. Das Parlament hat sie alle schon, nur in eigener Datenstruktur.',
       },
       wartetAuf: 'regel',
@@ -266,7 +266,7 @@ export const VISION_DOKUMENTE: readonly DokumentDef[] = [
         key: 'text',
         name: 'Text',
         von: aus('parlament', 'text'),
-        braucht: { land: 'den ganzen Text gleich nach dem Beschluss. Stellt ihn das Amt der Landesregierung zusammen, liefert es ihn dem Landtag.', bund: 'den ganzen Text zu jedem Beschluss.' },
+        braucht: { land: 'den ganzen Text gleich nach dem Beschluss. Stellt ihn das Amt der Landesregierung zusammen, muss es ihn dafür dem Landtag schicken.', bund: 'den ganzen Text zu jedem Beschluss.' },
       },
       { key: 'lizenz', name: 'Lizenz', von: lizenz, braucht: LIZENZ_LANDTAG },
     ],
@@ -614,7 +614,7 @@ export const VISION_GEMEINSAM: readonly VisionListengruppe[] = [
         name: 'Felder im RIS anlegen',
         struktur: null,
         angaben: [
-          fehlt('an', 'Stellungnahme an', 'Beim Entwurf gibt es Felder für Beginn und Ende der Frist, keines dafür, wohin man schreibt.'),
+          fehlt('an', 'Wohin man schreibt', 'Beim Entwurf gibt es Felder für Beginn und Ende der Frist, keines dafür, wohin man schreibt.'),
           fehlt('eu', 'EU‑Richtlinie beim Entwurf', 'Ein Feld dafür gibt es nur beim Gesetzblatt.'),
           fehlt('davor', 'Station davor', 'Beim Gesetzblatt steht die Vorlage je nach Land in anderen Feldern, beim Bund ohne Link. Bei der Vorlage gibt es kein Feld für den Entwurf.'),
           fehlt('nummer', 'Verfahrensnummer', 'Eine Nummer, die vom Entwurf bis zum Gesetzblatt gleich bleibt, gibt es nicht.'),
@@ -667,7 +667,7 @@ export const visionWartetAuf = (key: VisionWartetAuf): string => VISION_GEMEINSA
  * Who else has a box ticked, by name and in the page's order; „struktur"
  * asks for the line's first box. Null where nobody can be compared: a line
  * that is no publisher's, and an entry of a document that is in the
- * structure here and nowhere else. The Bund's „Stellungnahme an" is open
+ * structure here and nowhere else. The Bund's „Wohin man schreibt" is open
  * because the RIS has no field; a Land that names the address on its
  * website has not done that.
  */
@@ -733,8 +733,6 @@ export const VISION_LISTE_DE = {
   seit: 'seit',
   /** Over the two lists: one of each publisher's own, and one that is nobody's alone. */
   einzeln: 'Bund und Länder einzeln',
-  /** Under each heading what its table shows. */
-  einzelnLead: 'Das erste Kästchen einer Zeile steht für die gemeinsame Datenstruktur, also dieselben Angaben in derselben Ordnung. Die anderen zeigen, welche Angaben es gibt. Ein Klick auf eine Zeile zeigt, wie es heute ist, was es braucht und wer es schon hat.',
   /** Under a group's name: „8 von 11 leeren Kästchen kann sie allein füllen, den Rest erst nach einer Lösung für alle zehn.", the end a link to the second list. The Bund waits for nobody: the fields it lacks it adds itself. */
   werKann: (gruppe: VisionListengruppe): VisionWerKannSatz | null => {
     const { leer, allein, felder } = visionWerKann(gruppe)

@@ -67,7 +67,7 @@ const DOKUMENTE = [
       { name: 'Text', text: 'in Paragraphen gegliedert' },
       { name: 'Beginn der Frist', text: 'ein Tag' },
       { name: 'Ende der Frist', text: 'ein Tag, der auch danach stehen bleibt' },
-      { name: 'Stellungnahme an', text: 'das Formular oder die Adresse, an die man schreibt', imRis: 'neu' },
+      { name: 'Wohin man schreibt', text: 'das Formular oder die Adresse für die Stellungnahme', imRis: 'neu' },
       { name: 'EU‑Richtlinie', text: 'die Nummer der Richtlinie, die der Entwurf umsetzen soll, zum Beispiel 32023L2413', imRis: 'gesetzblatt' },
       { name: 'Erläuterungen', text: 'ein eigenes Dokument daneben, wie heute beim Bund' },
     ],

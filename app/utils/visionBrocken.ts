@@ -84,7 +84,7 @@ const GRUPPEN: readonly { name: string; brocken: readonly BrockenDef[] }[] = [
       {
         key: 'antworten',
         name: 'Sagen, was aus den Stellungnahmen wurde',
-        text: 'Ein Abschnitt in jeder Vorlage sagt es im Ganzen, eine Liste daneben je Stellungnahme. Das ist Arbeit, die mit jeder Vorlage wiederkommt.',
+        text: 'Ein Abschnitt in jeder Vorlage fasst zusammen, was sich nach der Begutachtung geändert hat. Eine Liste daneben antwortet auf jede Stellungnahme. Diese Arbeit kommt mit jeder Vorlage wieder.',
         wer: 'Regierungen',
         gehoert: fehlt('vorlage.ergebnis', 'vorlage.antwort'),
       },

@@ -46,7 +46,7 @@ export const VISION_DE = {
     'Österreich hat zehn Gesetzgeber, den Bund und die neun Länder. Ihre fertigen Gesetze stehen an einem Ort. Woran sie gerade arbeiten, steht an zehn. Wer mitreden will, muss aber rechtzeitig davon erfahren. Wer mitgeredet hat, will wissen, was daraus wurde. Und wer Gesetze macht, will sehen, was die anderen vorbereiten.',
     'Wer nicht sieht, was die anderen tun, kann für die eigene Entscheidung schwer Verantwortung tragen. Darum sollte man den Weg jedes Gesetzes verfolgen können, vom ersten Entwurf bis zum Gesetzblatt. Das nimmt niemandem eine Befugnis: Entschieden wird weiter dort, wo die Verantwortung liegt, nur mit mehr Überblick.',
     // The figure is the checklist's, held by `tests/vision.test.ts`: every entry that is missing, the ones closed to programs aside.
-    'Das ist erreichbar. In unserer Liste fehlen heute 130 Angaben, und jede davon kann der Bund oder das Land selbst ergänzen, ohne auf die anderen zu warten. Am meisten bewegen kann das Bundeskanzleramt: Es betreibt das RIS, das Rechtsinformationssystem, in dem die fertigen Gesetze stehen, und kann es auch für die Entwürfe der Länder öffnen.',
+    'Das ist erreichbar. 130 der Angaben, die heute fehlen, kann der Bund oder ein Land selbst ergänzen, ohne auf die anderen zu warten. Am meisten bewegen kann das Bundeskanzleramt: Es betreibt das RIS, das Rechtsinformationssystem, in dem die fertigen Gesetze stehen, und kann es auch für die Entwürfe der Länder öffnen.',
   ],
 } as const
 
@@ -86,7 +86,7 @@ export const VISION_TEILE_DE = {
   aendern: {
     description: 'Was Ministerien und Parlament, Landesregierungen und Landtage und das Bundeskanzleramt tun können, damit man den Weg jedes Gesetzes verfolgen kann: was am meisten bringt, der Stand bei Bund und Ländern, Antworten auf Einwände und ein Vorschlag für die gemeinsame Datenstruktur.',
     // For who comes here first, by a link sent to a ministry or a Landtag: the aim, who can do what, and that nobody gives anything up.
-    lead: ['Vom Entwurf bis zum Gesetzblatt sollte man den Weg jedes Gesetzes verfolgen können, beim Bund und in jedem Land. Das meiste, was dafür noch fehlt, kann der Bund oder ein Land selbst ergänzen, ohne auf die anderen zu warten. Gemeinsam braucht es nur zwei Dinge: eine Regel, welche Angaben dazugehören, und Platz für die Entwürfe der Länder im RIS, dem Rechtsinformationssystem des Bundes.', 'Verantwortung gibt dabei niemand ab. Jede Stelle entscheidet und veröffentlicht weiter selbst. Wer sieht, was die anderen vorbereiten, kann sich mit ihnen abstimmen, bevor etwas beschlossen ist.'],
+    lead: ['Vom Entwurf bis zum Gesetzblatt sollte man den Weg jedes Gesetzes verfolgen können, beim Bund und in jedem Land. Das meiste, was dafür noch fehlt, kann der Bund oder ein Land selbst ergänzen, ohne auf die anderen zu warten. Gemeinsam braucht es nur zwei Dinge: eine Regel, welche Angaben zu einem Gesetz veröffentlicht werden, und Platz im RIS, dem Rechtsinformationssystem des Bundes, für die Entwürfe, Vorlagen, Anträge und beschlossenen Texte der Länder.', 'Verantwortung gibt dabei niemand ab. Jede Stelle entscheidet und veröffentlicht weiter selbst. Wer sieht, was die anderen vorbereiten, kann sich mit ihnen abstimmen, bevor etwas beschlossen ist.'],
   },
 } as const
 

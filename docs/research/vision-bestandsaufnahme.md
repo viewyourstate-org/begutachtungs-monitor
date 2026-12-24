@@ -465,7 +465,7 @@ Kurzinhalt, Würdigung).
 | alle zehn | Verfahren | ELI‑DL | fehlt ganz oder teils | kein Register eines Landtags und keine Schnittstelle des Parlaments gibt ELI‑DL aus (`landtagsregister.md`, `docs/api-exploration.md`) |
 | Bund | Entwurf mit Frist | RIS‑Format | vorhanden | von den 165 Entwürfen der XXVIII. GP fehlt im RIS einer (60/ME); in der XXVII. GP waren es 12 von 350 |
 | Bund | Entwurf mit Frist | Ende der Frist | vorhanden | Feld `EndeBegutachtungsfrist` der Anwendung `Begut` |
-| Bund | Entwurf mit Frist | Stellungnahme an | fehlt ganz oder teils | die Felder der Anwendung `Begut`: keines sagt, wohin man schreibt. Das Formular steht beim Parlament |
+| Bund | Entwurf mit Frist | Wohin man schreibt | fehlt ganz oder teils | die Felder der Anwendung `Begut`: keines sagt, wohin man schreibt. Das Formular steht beim Parlament |
 | Bund | Entwurf mit Frist | EU‑Richtlinie | fehlt ganz oder teils | dieselben Felder: keines für einen Rechtsakt der EU. Das Vorblatt nennt ihn (Abschnitt 3) |
 | Bund | Entwurf mit Frist | Lizenz | vorhanden | die offenen Daten des RIS stehen unter CC BY 4.0 |
 | Bund | Stellungnahmen | Lizenz | fehlt ganz oder teils | das Parlament nimmt alles zu Stellungnahmen von der Weiterverwendung aus (`/quellen`) |
@@ -499,7 +499,7 @@ Kurzinhalt, Würdigung).
 | Burgenland | Entwurf mit Frist | Ende der Frist | vorhanden | bleibt nach dem Ende stehen (Abschnitt 3, Begutachtung, „Bleibt alles auffindbar?“) |
 | Oberösterreich | Entwurf mit Frist | Ende der Frist | vorhanden | bleibt nach dem Ende stehen (Abschnitt 3, Begutachtung, „Bleibt alles auffindbar?“) |
 | Steiermark | Entwurf mit Frist | Ende der Frist | vorhanden | bleibt nach dem Ende stehen (Abschnitt 3, Begutachtung, „Bleibt alles auffindbar?“) |
-| Tirol | Entwurf mit Frist | Stellungnahme an | vorhanden | die Adresse steht auf der Liste des Landes (gespeicherte Seite vom 29.11.2026). In der Übersicht ist die Frage gesperrt, weil dort auch die Stellungnahmen dazugehören |
+| Tirol | Entwurf mit Frist | Wohin man schreibt | vorhanden | die Adresse steht auf der Liste des Landes (gespeicherte Seite vom 29.11.2026). In der Übersicht ist die Frage gesperrt, weil dort auch die Stellungnahmen dazugehören |
 | Kärnten | Verfahren | Eingang der Vorlage | fehlt ganz oder teils | die Seite nennt den Tag der Regierungssitzung (`kaernten.ts`). In der Übersicht zählt das als beantwortet, denn dort ist nach irgendeinem Tag gefragt |
 | Oberösterreich | Verfahren | Wer wie gestimmt hat | fehlt ganz oder teils | 17 von 81 Beschlüssen sagen nur „mehrstimmig“ (Abschnitt 3). In der Übersicht zählt das als beantwortet |
 | Steiermark | Regierungsvorlage | Lizenz | fehlt ganz oder teils | derselbe Eintrag des Landtags; er spricht von seinen Dokumenten und sagt nicht, ob die Vorlagen der Landesregierung dazugehören |
@@ -591,7 +591,7 @@ Kurzinhalt, Würdigung).
 | Bundeskanzleramt | RIS für weitere Dokumente öffnen | Für Vorlagen der Länder | fehlt ganz oder teils | Anwendung `RegV`: nur der Bund |
 | Bundeskanzleramt | RIS für weitere Dokumente öffnen | Für Anträge von Abgeordneten | fehlt ganz oder teils | keine Anwendung dafür |
 | Bundeskanzleramt | RIS für weitere Dokumente öffnen | Für beschlossene Texte | fehlt ganz oder teils | keine Anwendung dafür; im RIS steht erst das Gesetzblatt |
-| Bundeskanzleramt | Felder im RIS anlegen | Stellungnahme an | fehlt ganz oder teils | Felder der Anwendung `Begut`, gelesen am 24.12.2026 an zehn Einträgen (`docs/api-exploration.md`, Abschnitt 2) |
+| Bundeskanzleramt | Felder im RIS anlegen | Wohin man schreibt | fehlt ganz oder teils | Felder der Anwendung `Begut`, gelesen am 24.12.2026 an zehn Einträgen (`docs/api-exploration.md`, Abschnitt 2) |
 | Bundeskanzleramt | Felder im RIS anlegen | EU‑Richtlinie beim Entwurf | fehlt ganz oder teils | dieselben zehn Einträge und zehn Vorlagen: kein `CelexNummer`; bei `LgblAuth` und `BgblAuth` gibt es das Feld |
 | Bundeskanzleramt | Felder im RIS anlegen | Station davor | fehlt ganz oder teils | die Zählung oben: drei Arten, auf die Vorlage zu verweisen, und beim Bund nur die Nummer (`vision-datenstruktur.md`, Abschnitt 1); für den Entwurf kein Feld in `RegV` |
 | Bundeskanzleramt | Felder im RIS anlegen | Verfahrensnummer | fehlt ganz oder teils | kein Feld; der Monitor ordnet über Titel, Ministerium und Datum zu (`server/utils/ris/risJoin.ts`) |
