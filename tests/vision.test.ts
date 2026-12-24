@@ -258,6 +258,8 @@ describe('the checklist', () => {
       { before: '6 von 9 leeren Kästchen kann sie allein füllen, den Rest erst nach einer ', link: 'Lösung für alle zehn' },
       { before: '2 von 5 leeren Kästchen kann er allein füllen, den Rest erst nach einer ', link: 'Lösung für alle zehn' },
     ])
+    // The sign, the legend and the opened line say it in the same words.
+    expect(VISION_LISTE_DE.wartetAuf.toLowerCase()).toBe(`${VISION_LISTE_DE.legende.wartet.toLowerCase()}:`)
     expect(VISION_LISTE_DE.werKann(visionListe('t')[1]!)).toEqual({ before: 'Für die leeren Kästchen braucht er zuerst eine ', link: 'Lösung für alle zehn' })
   })
 

@@ -21,8 +21,11 @@
  * and Back leads to the box again.
  *
  * WHO HAS A BOX ALREADY belongs to what it takes: each is a link to the
- * same line in their list. A shared line takes one thing as a whole, so its
- * boxes have the first column alone and what it takes stands under them.
+ * same line in their list. That nobody has it is said only where one can
+ * begin alone (maintainer, 24.12.2026): under what a box waits for, „Noch
+ * nirgends vorhanden" read as if it were about the RIS. A shared line takes
+ * one thing as a whole, so its boxes have the first column alone and what it
+ * takes stands under them.
  */
 import { VISION_DOC_PARAM, VISION_SOURCE_PARAM, visionSourceId, type VisionStelle } from '#shared/utils/visionAddress'
 import { VISION_LISTE_DE as DE, visionSchonBei, visionWartetAuf, visionZeichen, type VisionListenpunkt, type VisionListenzeile } from '~/utils/visionHaekchen'
@@ -33,7 +36,10 @@ const route = useRoute()
 
 /** A box as a row. `was`: what the structure's name means. */
 type Punkt = VisionListenpunkt & { was?: string }
-const mitSchon = (p: Punkt) => ({ ...p, schon: p.stand === 'fehlt' && props.stelle ? visionSchonBei(props.zeile.key, p.key, props.stelle) : null })
+const mitSchon = (p: Punkt) => {
+  const schon = p.stand === 'fehlt' && props.stelle ? visionSchonBei(props.zeile.key, p.key, props.stelle) : null
+  return { ...p, schon, nochNiemand: schon?.length === 0 && !p.wartetAuf }
+}
 /** The closed line's two columns as parts. A shared line has no structure, so its one part needs no name. */
 const teile = computed(() => {
   const { struktur, angaben } = props.zeile
@@ -75,11 +81,11 @@ const WORT = 'font-medium text-ink @[44rem]:sr-only'
           <dd v-if="p.braucht" class="space-y-1 pl-6 @[44rem]:pl-0">
             <p><span :class="WORT">{{ DE.braucht }}</span> <span class="@[44rem]:inline-block @[44rem]:first-letter:uppercase">{{ p.braucht }}</span></p>
             <p v-if="p.wartetAuf">{{ DE.wartetAuf }} <NuxtLink :to="{ query: { ...route.query, [VISION_DOC_PARAM]: p.wartetAuf }, hash: `#dokument-${p.wartetAuf}` }" class="link-inline">{{ visionWartetAuf(p.wartetAuf) }}</NuxtLink></p>
-            <p v-if="p.regel">{{ p.regel }}</p>
-            <p v-if="p.schon">
-              <template v-if="p.schon.length">{{ DE.schonBei }}<template v-for="(s, i) in p.schon" :key="s.key">{{ i ? ', ' : ' ' }}<NuxtLink :to="{ query: { [VISION_SOURCE_PARAM]: visionSourceId(s.key), [VISION_DOC_PARAM]: zeile.key } }" replace class="link-inline">{{ s.name }}</NuxtLink></template></template>
-              <template v-else>{{ p.regel ? DE.nochNiemandGanz : DE.nochNiemand }}</template>
+            <p v-if="p.regel">{{ p.nochNiemand ? `${p.regel} ${DE.nochNiemandRegel}` : p.regel }}</p>
+            <p v-if="p.schon?.length">
+              {{ DE.schonBei }}<template v-for="(s, i) in p.schon" :key="s.key">{{ i ? ', ' : ' ' }}<NuxtLink :to="{ query: { [VISION_SOURCE_PARAM]: visionSourceId(s.key), [VISION_DOC_PARAM]: zeile.key } }" replace class="link-inline">{{ s.name }}</NuxtLink></template>
             </p>
+            <p v-else-if="p.nochNiemand && !p.regel">{{ DE.nochNiemand }}</p>
           </dd>
         </div>
       </dl>

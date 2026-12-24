@@ -656,16 +656,17 @@ export const VISION_LISTE_DE = {
     if (allein === leer) return { before: `Alle leeren Kästchen kann ${wer} allein füllen` }
     return { before: allein ? `${allein} von ${leer} leeren Kästchen kann ${wer} allein füllen, den Rest erst nach einer ` : `Für die leeren Kästchen braucht ${wer} zuerst eine `, link: 'Lösung für alle zehn' }
   },
-  /** At a box nobody can fill alone, before the name of the line it waits for. */
-  wartetAuf: 'Wartet auf:',
+  /** At a box nobody can fill alone, before the name of the line it waits for: the legend's words, so that the sign, the legend and this say one thing. */
+  wartetAuf: 'Wartet auf eine Lösung für alle zehn:',
   fuerAlle: 'Einmal für alle zehn',
   fuerAlleLead: 'Damit alle zehn dasselbe eintragen, braucht es eine gemeinsame Regel. Und erst wenn das Bundeskanzleramt das RIS auch für Entwürfe, Vorlagen, Anträge und beschlossene Texte der Länder öffnet, können sie dort liefern wie heute ihr Gesetzblatt.',
   /** Under a line's name, and at a publisher's in the choice. A box struck through is named, or „3 von 8" would read as five that are missing. */
   gezaehlt: ({ da, von, gesperrt }: VisionZaehlung) => `${da} von ${von}${gesperrt ? `, ${gesperrt} gesperrt` : ''}`,
   schonBei: 'Schon vorhanden bei:',
-  nochNiemand: 'Noch nirgends vorhanden.',
-  /** For a box with a rule of its own: some do it for a part of their Vorlagen. */
-  nochNiemandGanz: 'Vollständig noch nirgends vorhanden.',
+  /** Only where one can begin alone: a box that waits for a solution for all ten nobody can have. */
+  nochNiemand: 'Noch bei keinem der zehn vorhanden.',
+  /** Read on after a box's own rule. „Gefunden", since Tirol's Vorlagen are closed to programs. */
+  nochNiemandRegel: 'Gefunden haben wir das noch nirgends.',
   braucht: 'Es braucht',
   wie: 'So sieht es dann aus',
   /** The day the list was read, as the credit line prints it. */

@@ -479,11 +479,17 @@ table. What an entry holds, and the other areas: `docs/decisions.md`.
   The legend goes without „noch": it names a box's state, and a screen
   reader reads it at every empty one.
 - **An opened line says who has it already,** each name a link to the
-  same line in their list, or that nobody has yet, and at the end what it
-  looks like once done. Where the document is in the structure here and
-  nowhere else, nobody is named: the Bund's „Stellungnahme an" is open for
-  want of a field in the RIS, and a Land that names the address on its
-  website has not done that. No legal basis per line: what we read of
+  same line in their list, and at the end what it looks like once done. That
+  nobody has it yet is said only where one can begin alone (maintainer,
+  24.12.2026): „Noch nirgends vorhanden" stood under „Wartet auf: RIS für
+  weitere Dokumente öffnen" and read as if it were about the RIS. A box that
+  waits for a solution for all ten nobody can have, so there it said nothing.
+  Where it stays it names whom it means, „bei keinem der zehn", and at the
+  answers „Gefunden haben wir das noch nirgends", since Tirol's Vorlagen are
+  closed to programs. What a box waits for is said in the legend's words.
+  Where the document is in the structure here and nowhere else, nobody is
+  named: the Bund's „Stellungnahme an" is open for want of a field in the
+  RIS, and a Land that names the address on its website has not done that. No legal basis per line: what we read of
   Salzburg's laws stands in the answer on new laws.
 - **The yardstick is named before the first box** (24.12.2026): our proposal,
   no rule anybody is bound by. Without it an empty box reads like a duty that
