@@ -22,15 +22,17 @@ export const VISION_MITMACHEN_DE = {
   heading: 'Was kann ich tun?',
   arbeit: {
     label: 'In einer Regierung, einem Landtag oder im Parlament',
-    text: 'Für den Bund und jedes Land gibt es eine Liste, die zeigt, was schon vorhanden ist und was noch fehlt. Öffnen Sie Ihre und beginnen Sie bei dem, was blau hinterlegt ist. Oft genügt dort ein Satz, ein ausgefülltes Feld oder ein Link.',
+    text: 'Öffnen Sie die Liste Ihres Landes oder des Bundes. Blau hinterlegt ist, was sich am einfachsten ergänzen lässt, oft mit einem ausgefüllten Feld, einem Link oder einem Satz.',
+    /** What leads to the common structure, and not only to a better list of one's own; the link leads to our offer to talk. */
+    gespraech: { before: 'Damit alle zehn dieselben Angaben veröffentlichen, müssen sie sich darauf einigen. Bringen Sie das Thema dort ein, wo sich Ihr Haus ohnehin mit Bund und Ländern abstimmt. Oder schreiben Sie uns, dass Ihre Stelle an einem ', link: 'Gespräch darüber', after: ' teilnehmen möchte.' },
   },
   politik: {
     label: 'Als Abgeordnete oder Abgeordneter',
-    text: 'Fragen Sie nach, bis wann die fehlenden Angaben kommen, oder bringen Sie dazu einen Antrag ein. Das meiste können Regierung und Landtag für sich entscheiden.',
+    text: 'Fragen Sie Ihre Regierung, ob sie Entwürfe und Vorlagen ins RIS stellt, sobald es dafür offen ist, und welche fehlenden Angaben sie schon vorher ergänzt. Im Nationalrat können Sie den Bundeskanzler fragen, ob und wann das RIS für die Entwürfe der Länder geöffnet wird. Oder bringen Sie dazu einen Antrag ein.',
   },
   privat: {
     label: 'Privat oder in einem Verein',
-    text: 'Fragen Sie Ihren Landtag oder Ihre Landesregierung, welche der fehlenden Angaben sie veröffentlichen wollen und bis wann. Dafür gibt es hier eine fertige Mail zum Kopieren.',
+    text: 'Fragen Sie Ihre Landesregierung, Ihren Landtag oder ein Ministerium. Dafür gibt es hier eine fertige Mail zum Kopieren. Wer Stellungnahmen schreibt, kann die zwei Fragen daraus auch an die nächste anhängen.',
     was: 'Mail',
     /** Short, so the two buttons stand side by side on a phone, as the prompt's do. */
     kopieren: 'Mail kopieren',
@@ -45,7 +47,7 @@ export const VISION_MITMACHEN_DE = {
     anlaesse: [
       { label: 'Zu einem Kästchen', text: 'was neu ist oder nicht stimmt, und die öffentliche Adresse, unter der man es sieht. Sobald wir das geprüft haben, ändert sich das Häkchen.' },
       { label: 'Zu unserem Vorschlag für die Datenstruktur', text: 'welche Angaben eine Stelle heute schon liefern kann, welche nicht und warum, oder was wir am Vorschlag ändern sollten.' },
-      { label: 'Zu einem Gespräch darüber', text: 'für welche Stelle Sie teilnehmen möchten.' },
+      { label: 'Zu einem Gespräch darüber', text: 'für welche Stelle Sie teilnehmen möchten, oder in welcher Runde von Bund und Ländern das Thema Platz hätte.' },
     ],
     /** Who asks, for the office that got the link: the facts stand on that page alone. */
     wer: { before: 'Wer den Monitor betreibt und wer ihn bezahlt, steht unter ', after: '.' },
@@ -59,8 +61,11 @@ export const VISION_MITMACHEN_DE = {
  */
 export const visionAnfrageText = (href: string): string[] => [
   'Guten Tag,',
-  `in Österreich sollte man den Weg jedes Gesetzes verfolgen können, vom ersten Entwurf bis zum Gesetzblatt. Welche Angaben dafür beim Bund und in jedem Land noch fehlen, steht hier: ${href}`,
-  'Das meiste davon kann jede Regierung und jeder Landtag selbst ergänzen. Welche dieser Angaben wollen Sie veröffentlichen, und bis wann?',
+  'ich möchte verfolgen können, wie ein Gesetz entsteht, vom ersten Entwurf bis zum Gesetzblatt. Die fertigen Gesetze von Bund und Ländern stehen gemeinsam im RIS. Was davor geschieht, steht an zehn Orten, und jeder ist anders aufgebaut.',
+  `Was es beim Bund und in jedem Land schon gibt und was noch fehlt, steht hier: ${href}`,
+  'Dazu habe ich zwei Fragen:',
+  '1. Setzen Sie sich dafür ein, dass auch Entwürfe, Regierungsvorlagen und beschlossene Texte aller zehn im RIS stehen?',
+  '2. Welche der fehlenden Angaben ergänzen Sie schon vorher, und bis wann?',
   'Freundliche Grüße',
 ]
 
@@ -115,7 +120,7 @@ export function visionAssistentAbsaetze(email: string): VisionAssistentAbsatz[] 
     },
     {
       stichwort: 'Höchstens drei Vorschläge',
-      teile: ['Nenne mir danach höchstens drei Dinge, die zu mir passen, in einfachen Worten: was es bringt, womit ich anfange und wen ich dafür brauche. Zuerst das, was ich allein anstoßen kann. Entscheide ich dort nichts, dann hilf mir, die zuständige Stelle zu fragen. Eine Meldung an den Begutachtungs-Monitor zählt nicht dazu, die kommt erst, wenn sich etwas geändert hat.'],
+      teile: ['Nenne mir danach höchstens drei Dinge, die zu mir passen, in einfachen Worten: was es bringt, womit ich anfange und wen ich dafür brauche. Zuerst das, was ich allein anstoßen kann. Mindestens eines davon soll dazu beitragen, dass sich Bund und Länder auf die gemeinsame Datenstruktur einigen. Entscheide ich dort nichts, dann hilf mir, die zuständige Stelle zu fragen. Eine Meldung an den Begutachtungs-Monitor zählt nicht dazu, die kommt erst, wenn sich etwas geändert hat.'],
     },
     {
       stichwort: 'Beim Anfangen helfen',

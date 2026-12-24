@@ -480,6 +480,7 @@ describe('the checklist', () => {
     // The address is for questions: what it sets going takes months, so it asks for no report.
     expect(text).toContain('Nur bei Fragen zur Vision selbst schreibe ich an post@example.org.')
     expect(text).toContain('hilf mir, die zuständige Stelle zu fragen')
+    expect(text).toContain('Mindestens eines davon soll dazu beitragen, dass sich Bund und Länder auf die gemeinsame Datenstruktur einigen')
     expect(text).toContain('Eine Meldung an den Begutachtungs-Monitor zählt nicht dazu')
     expect(text).not.toContain('Häkchen')
   })
@@ -557,6 +558,8 @@ describe('the call to act', () => {
     const satz = MELDEN.visionAnfrageText('https://example.org/x').join(' ')
     expect(satz).toContain('steht hier: https://example.org/x')
     expect(satz).toMatch(/und bis wann\?/)
+    // One question leads to the common structure, one to what can be done before it.
+    expect(satz.indexOf('im RIS stehen?')).toBeLessThan(satz.indexOf('ergänzen Sie schon vorher'))
   })
 })
 

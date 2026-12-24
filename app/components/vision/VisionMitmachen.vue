@@ -41,6 +41,8 @@ defineProps<{ schreiben?: boolean }>()
 const { email, mailto } = useContact()
 const { siteUrl } = useRuntimeConfig().public
 const route = useRoute()
+/** Our offer to talk, on the third part; there with the query, or the chosen list would close. */
+const zumGespraech = computed(() => ({ path: VISION_CHANGES_PATH, query: route.path === VISION_CHANGES_PATH ? route.query : {}, hash: '#gespraech' }))
 /** With the list one has open, where there is one. */
 const anfrage = computed(() => {
   const stelle = visionGewaehlt(route.query[VISION_SOURCE_PARAM])
@@ -61,6 +63,7 @@ const ROW = 'grid gap-x-6 gap-y-1 px-5 py-4 leading-relaxed sm:grid-cols-[14rem_
           <ul role="list" class="mt-1 flex flex-wrap gap-x-5">
             <li v-for="s in VISION_STELLEN" :key="s.key"><NuxtLink :to="visionListHref(s.key)" class="link-inline inline-flex min-h-target items-center">{{ s.name }}</NuxtLink></li>
           </ul>
+          <p class="mt-1 text-ink-secondary">{{ DE.arbeit.gespraech.before }}<NuxtLink :to="zumGespraech" class="link-inline">{{ DE.arbeit.gespraech.link }}</NuxtLink>{{ DE.arbeit.gespraech.after }}</p>
         </div>
       </section>
       <section :class="ROW">

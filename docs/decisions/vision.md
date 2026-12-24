@@ -686,11 +686,17 @@ table. What an entry holds, and the other areas: `docs/decisions.md`.
 - **It has an answer for each who may ask** (24.12.2026): who works in a
   government or a parliament opens their own list, who sits in one asks or
   moves, everyone else gets sentences to send, and an AI assistant can help
-  all of them. Before, a private person got the text for an assistant and no
-  word of their own. The sentences link the list one has open, and say no
-  address: those of the nineteen bodies are not checked. No mail opens by
-  itself (`ui.md`, „A mail link's words are the address"). On the third part one can also write to us, and learns who runs
-  the monitor and who pays for it.
+  all of them. **Each leads to the common structure too, not only to a better
+  list of one's own** (25.12.2026): bring it up where one's house meets the
+  others or say that one would join a talk, ask the government whether it will
+  deliver to the RIS, two questions in the mail, one of three things from the
+  assistant. Until then all four asked for missing entries alone, and ten
+  complete lists are still ten. Before, a private person got the text for an
+  assistant and no word of their own. The sentences link the list one has
+  open, and say no address: those of the nineteen bodies are not checked. No
+  mail opens by itself (`ui.md`, „A mail link's words are the address"). On
+  the third part one can also write to us, and learns who runs the monitor and
+  who pays for it.
 - **The text to copy for an AI assistant is in the person's own voice**
   (maintainer, 24.12.2026; `VisionAssistent`): a guide to what one can do
   where one works.
