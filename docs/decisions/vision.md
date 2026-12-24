@@ -221,9 +221,11 @@ table. What an entry holds, and the other areas: `docs/decisions.md`.
   beside the right one of two arrows and spoke of both; on a phone the one
   arrow led to the Bund alone. A forked arrow was rejected: the sentence
   would stand at one branch again, and two lines that meet mean something
-  else in the next figure. The sheet of the Gemeinden under it went on
-  24.12.2026: they make no laws, and nothing else on the three parts speaks
-  of them.
+  else in the next figure. The sheet of the Gemeinden under it became a
+  sentence under the figure (maintainer, 24.12.2026): they make no laws and
+  have no list on the third part, and a sheet as large as the Länder's made
+  one ask what is missing there. Without a word, a level everybody knows
+  looked forgotten.
 - **The two ways into the parliament stand side by side and meet there**
   (maintainer, 23.12.2026; `VisionWege`). Their rows are shared, so the
   Antrag stands level with the Regierungsvorlage, and the way over members

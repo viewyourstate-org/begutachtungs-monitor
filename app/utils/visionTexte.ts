@@ -102,6 +102,8 @@ export const VISION_EBENEN_DE = {
   zehn: { name: 'Bund und Länder', was: 'Gesetze', wer: 'Beide regeln je ihre eigenen Bereiche. In wenigen gibt der Bund die Grundsätze vor und das Land regelt die Einzelheiten, etwa bei den Krankenanstalten.' },
   bund: { name: 'Bund', was: 'Bundesgesetze', wer: 'Nationalrat und Bundesrat, etwa Strafrecht, Mietrecht, Pensionen' },
   laender: { name: 'Länder', was: 'Landesgesetze', wer: 'der Landtag, etwa Bauordnung, Naturschutz, Kindergarten' },
+  /** Under the figure: who looks for the fourth level learns why it is not in it. */
+  gemeinden: 'Gemeinden machen keine Gesetze. Sie führen viele davon aus und beschließen eigene Verordnungen, etwa den Flächenwidmungsplan. Darum haben sie hier keine eigene Liste.',
 } as const
 
 /* ------------------------------------------------------------------ */

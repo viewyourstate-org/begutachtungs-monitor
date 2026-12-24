@@ -9,9 +9,9 @@
  * How the two share the work is said in their sheet, not at an arrow. The
  * arrow is its sentence's picture and stays silent for a screen reader.
  *
- * NO SHEET FOR THE GEMEINDEN (24.12.2026): they make Verordnungen and no
- * laws, the heading counts ten, and nothing else on the three parts speaks
- * of them.
+ * NO SHEET FOR THE GEMEINDEN, BUT A SENTENCE UNDER THE FIGURE (on the page;
+ * maintainer, 24.12.2026): they make Verordnungen and no laws, and the heading counts
+ * ten. Who thinks of them as a level learns here why they have no list.
  */
 import { LAND_CODES, LAND_NAME } from '#shared/utils/laender'
 import { VISION_EBENEN_DE as DE } from '~/utils/visionTexte'

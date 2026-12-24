@@ -58,6 +58,7 @@ usePageSeo({ title: PAGE_NAME_DE[VISION_PATH], description: VISION_DE.descriptio
     <ProseSection id="ebenen" :heading="VISION_EBENEN_DE.heading">
       <p>{{ VISION_EBENEN_DE.lead }}</p>
       <VisionEbenen />
+      <p>{{ VISION_EBENEN_DE.gemeinden }}</p>
     </ProseSection>
 
     <ProseSection id="wege" :heading="VISION_WEGE_DE.heading">
