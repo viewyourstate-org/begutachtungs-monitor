@@ -270,8 +270,8 @@ table. What an entry holds, and the other areas: `docs/decisions.md`.
   (`docs/research/mitreden-formate-europa.md`, section 6).
 - **What the table alone said moved, it was not dropped** (maintainer,
   24.12.2026). Where a document lies today and since when, with the
-  publisher's own pages, is the first row of an opened line of the checklist,
-  „Wo es heute steht" (`wo`). The test holds that every answer of the
+  publisher's own pages, stands in an opened line of the checklist, under
+  „Heute" at the structure (`wo`). The test holds that every answer of the
   inventory stands somewhere on the third part.
 - Rejected: keeping the table and adding who is responsible and a link to
   each cell. It ends the dead end, but not the grey.
