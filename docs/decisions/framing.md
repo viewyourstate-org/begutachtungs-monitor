@@ -135,11 +135,15 @@ and copy everywhere. What an entry holds, and the other areas:
   whose vision it is and that it is no agreed plan went the same day
   (maintainer): the name says the one, that section the other. **It asks the
   Bund as it asks the Länder**, with who decides and who already does it, so
-  every open box names who has done it. **It scores and orders nothing**
+  every open box names who has done it. **It orders nothing by a figure**
   (maintainer, 24.12.2026): one list per publisher, always in the order of
-  the Länder, and nobody's boxes are added up. A reader may compare, and that
-  is wanted: it shows an institution what others have done already. Until
-  that day even the comparison was avoided („per gap how many of the ten,
+  the Länder. How many boxes are ticked stands at each name in the choice,
+  with how many nobody could look at; at first nobody's boxes were
+  added up. That is an exception to „no sum of points", for this one page:
+  its boxes are single facts anybody can check, not points for a share or a
+  threshold. A reader may compare, and that is wanted: it shows an
+  institution what others have done already. Until that day even the
+  comparison was avoided („per gap how many of the ten,
   never per Land how many gaps"). No Land is the bad example.
   **It stays on its pages**: no draft, no list and no figure of `/zahlen` is
   held against it, and no mark on a draft names it. Until then the rule was

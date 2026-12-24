@@ -3,11 +3,9 @@
  * Our proposal for the common data structure (`visionDatenstruktur.ts`,
  * 24.12.2026): what every document holds, then what each kind adds, as the
  * rows of „Fragen und Einwände" are: closed, the names of the entries;
- * opened, what stands in each. Under it an example as a file, and the
- * standards by name.
+ * opened, what stands in each. Under it an example as a file.
  */
 import { VISION_VORSCHLAG, VISION_VORSCHLAG_DE as DE } from '~/utils/visionDatenstruktur'
-import { VISION_STANDARDS_DE as STANDARDS } from '~/utils/visionZiel'
 
 const namen = (felder: readonly { name: string }[]) => felder.map((f) => f.name).join(' · ')
 </script>
@@ -44,15 +42,6 @@ const namen = (felder: readonly { name: string }[]) => felder.map((f) => f.name)
           <pre class="mt-2 rounded-xl border border-hairline bg-surface px-4 py-3 text-xs leading-relaxed whitespace-pre-wrap text-ink wrap-anywhere"><code>{{ b.text }}</code></pre>
         </div>
       </div>
-    </Disclosure>
-    <Disclosure class="mt-1">
-      <template #summary>{{ STANDARDS.heading }}</template>
-      <dl class="mt-3 divide-y divide-hairline rounded-xl border border-hairline bg-surface">
-        <div v-for="s in STANDARDS.liste" :key="s.name" class="grid gap-x-8 px-5 py-4 text-sm leading-relaxed sm:grid-cols-[9rem_minmax(0,1fr)]">
-          <dt class="card-heading">{{ s.name }}</dt>
-          <dd class="text-ink-secondary">{{ s.text }} <ExternalLink :href="s.link.href" class="link-inline">{{ s.link.label }}</ExternalLink></dd>
-        </div>
-      </dl>
     </Disclosure>
   </div>
 </template>

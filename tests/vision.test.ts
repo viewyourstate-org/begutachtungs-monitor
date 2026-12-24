@@ -26,6 +26,7 @@ import {
   VISION_LISTE_DE,
   VISION_LISTENZEILEN,
   visionGezaehlt,
+  visionGezaehltBei,
   visionListe,
   visionListHref,
   visionSchonBei,
@@ -302,13 +303,29 @@ describe('the checklist', () => {
     expect(visionGezaehlt(VISION_GEMEINSAM[1]!.zeilen[0]!)).toEqual({ da: 0, von: 3, gesperrt: 0 })
   })
 
+  it('counts at a publisher\'s name what its lines count, out of the same number for all ten', () => {
+    for (const { key, name } of VISION_STELLEN) {
+      const summe = { da: 0, von: 0, gesperrt: 0 }
+      for (const z of visionListe(key).flatMap((g) => g.zeilen)) {
+        const zeile = visionGezaehlt(z)
+        summe.da += zeile.da
+        summe.von += zeile.von
+        summe.gesperrt += zeile.gesperrt
+      }
+      expect(visionGezaehltBei(key), name).toEqual(summe)
+      expect(summe.von, name).toBe(visionGezaehltBei('bund').von)
+    }
+    // Where nobody could look, the name says so too.
+    expect(VISION_LISTE_DE.gezaehlt(visionGezaehltBei('t'))).toMatch(/, \d+ gesperrt$/)
+  })
+
   it('compares an entry of a document in the structure only with others that are in it too', () => {
     // The nine name the address on their websites; the RIS field the Bund lacks nobody has.
     expect(visionSchonBei('entwurf', 'an', 'bund')).toBeNull()
     expect(visionSchonBei('entwurf', 'beginn', 'bgld')!.map((s) => s.key)).toContain('bund')
   })
 
-  it('counts and ranks nothing', () => {
+  it('ranks nothing: the ten stand in the page\'s order, whatever they count', () => {
     const code = ['app/utils/visionHaekchen.ts', 'app/components/vision/VisionListe.vue', 'app/components/vision/VisionListenDetail.vue'].map(read).join('\n')
     expect(code).not.toMatch(/\.sort\(|toSorted|reduce\(|%|Punkte\b.*Summe/)
     expect(listen.map((l) => l.name)).toEqual(['Bund', ...LAND_CODES.map((l) => LAND_NAME[l])])

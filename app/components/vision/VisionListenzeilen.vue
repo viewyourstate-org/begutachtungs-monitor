@@ -2,27 +2,36 @@
 /**
  * The lines of a checklist on `/vision/aenderungen`, by who is responsible
  * (`VisionListe`; a file of its own since the shared part is a list of its
- * own, 24.12.2026): a line per document, its boxes, how many of them are
- * ticked, and what it opens.
+ * own, 24.12.2026): the columns' names, then a line per document, its
+ * boxes, how many of them are ticked, and what it opens.
  *
  * WHAT A LINE OPENS IS IN THE PAGE, HIDDEN, for every line: a program that
  * fetches the address gets the whole list with its words, not the closed
  * lines alone. One line is open at a time, over both lists: it is the
  * address's (`?dokument=vorlage`).
  *
- * THE COUNT IS THE LINE'S (maintainer, 24.12.2026), of the boxes beside it.
- * No group and no publisher has one: ten sums in one select are a ranking
- * (`docs/decisions/vision.md`).
+ * THE COLUMNS' NAMES STAY IN SIGHT while one reads down the list, in both
+ * lists (maintainer, 24.12.2026): the head is sticky to the window, as in
+ * every table on a `TableFrame`. On a narrow sheet the boxes stand under one
+ * another and there are no columns to name.
+ *
+ * THE COUNT is of the boxes beside it (maintainer, 24.12.2026). A
+ * publisher's own stands at its name in the choice (`VisionListe`).
  */
 import { VISION_DOC_PARAM, type VisionStelle } from '#shared/utils/visionAddress'
 import { VISION_LISTE_DE as DE, VISION_LISTENZEILEN, visionGezaehlt, type VisionListengruppe } from '~/utils/visionHaekchen'
 import { VISION_LISTE_COLUMNS, visionOpenAt, visionToggleTo } from '~/utils/visionMarks'
 
-defineProps<{
+const props = defineProps<{
+  /** The columns' names, the structure's aside. */
+  kopf: { zeile: string; angaben: string }
   gruppen: readonly VisionListengruppe[]
   /** Whose list it is; none for what is done once for all ten. */
   stelle?: VisionStelle
 }>()
+
+/* What is done once for all ten has no structure, and its entries take that column too. */
+const mitStruktur = computed(() => props.gruppen.some((g) => g.zeilen.some((z) => z.struktur)))
 
 const route = useRoute()
 const offen = computed(() => visionOpenAt(route.query[VISION_DOC_PARAM], VISION_LISTENZEILEN, []))
@@ -32,13 +41,16 @@ const stay = useStayPut(() => offen.value)
 </script>
 
 <template>
+  <div class="sticky top-0 z-10 hidden border-b border-hairline bg-surface px-5 py-2.5 text-xs font-semibold text-ink-secondary" :class="VISION_LISTE_COLUMNS" aria-hidden="true">
+    <span class="pl-6">{{ kopf.zeile }}</span><span v-if="mitStruktur">{{ DE.struktur }}</span><span :class="!mitStruktur && 'col-span-2'">{{ kopf.angaben }}</span>
+  </div>
   <section v-for="(g, gi) in gruppen" :key="g.name" :class="gi > 0 && 'border-t border-hairline'">
     <div class="px-5 pt-4 pb-1">
       <h4 class="card-heading">{{ g.name }}</h4>
       <p v-if="g.dazu" class="text-sm leading-relaxed text-ink-secondary">{{ g.dazu }}</p>
     </div>
     <ul role="list" class="pb-2">
-      <li v-for="z in g.zeilen" :id="`dokument-${z.key}`" :key="z.key" :data-deep-link="isOpen(z.key) || undefined" class="scroll-mt-4">
+      <li v-for="z in g.zeilen" :id="`dokument-${z.key}`" :key="z.key" :data-deep-link="isOpen(z.key) || undefined" class="scroll-mt-4 @[44rem]:scroll-mt-12">
         <div class="relative px-5 py-3 text-sm leading-snug text-ink hover:bg-hover" :class="VISION_LISTE_COLUMNS">
           <div class="flex items-start gap-2">
             <UIcon name="i-lucide-chevron-down" class="mt-0.5 size-4 shrink-0 text-ink-muted transition-transform" :class="isOpen(z.key) && 'rotate-180'" aria-hidden="true" />
@@ -49,7 +61,7 @@ const stay = useStayPut(() => offen.value)
                 replace
                 :aria-expanded="isOpen(z.key) ? 'true' : 'false'"
                 :aria-controls="`dokument-${z.key}-details`"
-                class="font-medium focus-ring-off after:absolute after:inset-0 focus-visible:after:outline-2 focus-visible:after:-outline-offset-2 focus-visible:after:outline-accent"
+                class="scroll-mt-4 font-medium focus-ring-off @[44rem]:scroll-mt-14 after:absolute after:inset-0 focus-visible:after:outline-2 focus-visible:after:-outline-offset-2 focus-visible:after:outline-accent"
                 @click="stay"
               >{{ z.name }}</NuxtLink>
               <p class="text-ink-secondary tabular-nums @[44rem]:mt-0.5">{{ DE.gezaehlt(visionGezaehlt(z)) }}</p>

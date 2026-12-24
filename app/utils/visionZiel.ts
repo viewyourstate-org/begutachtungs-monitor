@@ -75,7 +75,7 @@ export const VISION_RIS_DE = {
   },
 } as const
 
-/** What the checklist and the proposal name as the structure, for who puts it in place: what each settles, where it is used, and its own description. The two others of the seven questions stand with their links in the sources of `/vision/luecken`. */
+/** What the checklist names as the structure (`VisionStandards`), for who puts it in place: what each settles, where it is used, and its own description. The two others of the seven questions stand with their links in the sources of `/vision/luecken`. */
 export const VISION_STANDARDS_DE: { heading: string; liste: readonly { name: string; text: string; link: { label: string; href: string } }[] } = {
   heading: 'Die Standards im Einzelnen',
   liste: [

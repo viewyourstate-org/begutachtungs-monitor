@@ -535,12 +535,15 @@ export function visionSchonBei(dokument: string, punkt: string, ausser: VisionSt
 }
 
 export interface VisionZaehlung { da: number; von: number; gesperrt: number }
-/** How many of a line's boxes are ticked, the structure's among them, and how many nobody could look at. Of one line only, never summed (`docs/decisions/vision.md`). */
-export function visionGezaehlt({ struktur, angaben }: VisionListenzeile): VisionZaehlung {
-  const alle = [...(struktur ? [struktur] : []), ...angaben]
+/** How many boxes of a line, or of several, are ticked, the structure's among them, and how many nobody could look at. */
+export function visionGezaehlt(...zeilen: readonly VisionListenzeile[]): VisionZaehlung {
+  const alle = zeilen.flatMap(({ struktur, angaben }) => [...(struktur ? [struktur] : []), ...angaben])
   const mit = (stand: VisionHaken) => alle.filter((p) => p.stand === stand).length
   return { da: mit('ja'), von: alle.length, gesperrt: mit('gesperrt') }
 }
+
+/** The same over a publisher's own list, for its name in the choice. What is done once for all ten counts for nobody. */
+export const visionGezaehltBei = (stelle: VisionStelle): VisionZaehlung => visionGezaehlt(...visionListe(stelle).flatMap((g) => g.zeilen))
 
 /** Every line that can be opened, for the address (`?dokument=vorlage`). */
 export const VISION_LISTENZEILEN: readonly string[] = [...VISION_DOKUMENTE.map((d) => d.key), ...VISION_GEMEINSAM.flatMap((g) => g.zeilen.map((z) => z.key))]
@@ -570,16 +573,18 @@ export const VISION_LISTE_DE = {
   wahl: 'Bund oder Land',
   /** „teils" because an empty box is no claim that there is nothing: a field left blank three times empties it too. Never „offen", which reads as accessible beside „gesperrt". */
   legende: { ja: 'vorhanden', fehlt: 'fehlt ganz oder teils', gesperrt: 'für Programme gesperrt' } satisfies Record<VisionHaken, string>,
-  dokument: 'Dokument',
   struktur: 'Gemeinsame Datenstruktur',
-  angaben: 'Angaben',
+  /** The columns' names: over the first list, and over the second, whose lines are no documents and have no structure. */
+  kopf: { zeile: 'Dokument', angaben: 'Angaben' },
+  kopfFuerAlle: { zeile: 'Was', angaben: 'Im Einzelnen' },
   heute: 'heute',
   /** In the brackets, where there is no such document at all. */
   fehltHeute: 'fehlt heute',
   seit: 'seit',
-  /** Over the second list, which is no publisher's. */
+  /** Over the two lists: one of each publisher's own, and one that is nobody's alone. */
+  einzeln: 'Bund und Länder einzeln',
   fuerAlle: 'Einmal für alle zehn',
-  /** Under a line's name. A box struck through is named, or „3 von 8" would read as five that are missing. */
+  /** Under a line's name, and at a publisher's in the choice. A box struck through is named, or „3 von 8" would read as five that are missing. */
   gezaehlt: ({ da, von, gesperrt }: VisionZaehlung) => `${da} von ${von}${gesperrt ? `, ${gesperrt} gesperrt` : ''}`,
   schonBei: 'Schon vorhanden bei:',
   nochNiemand: 'Noch nirgends vorhanden.',

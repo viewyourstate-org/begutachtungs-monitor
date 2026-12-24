@@ -80,14 +80,14 @@ table. What an entry holds, and the other areas: `docs/decisions.md`.
   in the same marks. The checklist has boxes of its own (`VisionKaestchen`):
   a box is ticked or it is not, so it has no grey, and as a square it is not
   read as one of the overview's bars.
-- **No score and no order, and comparing is fine** (maintainer, 24.12.2026;
+- **No order by figures, and comparing is fine** (maintainer, 24.12.2026;
   `framing.md`). The ten stand in the order of `LAND_CODES`, the Bund first,
-  in the overview and in the checklist, and nothing adds up what one of them
-  has. A line of the checklist counts the boxes beside it („The checklist",
-  below), and no figure goes beyond the line. Who wants to compare can: it is
-  the same page for everyone, and an open line stays open when another Land is
-  chosen. That it may read like a ranking is no reason to show less. The day
-  before, a figure said only per gap how many of the ten have it („Was am
+  in the overview and in the checklist. The checklist counts ticked boxes, at
+  a line and at a publisher's name („The checklist", below); no box weighs
+  more than another, and nothing sorts by the count. Who wants to compare can:
+  it is the same page for everyone, and an open line stays open when another
+  Land is chosen. That it may read like a ranking is no reason to show less.
+  The day before, a figure said only per gap how many of the ten have it („Was am
   häufigsten fehlt"); it went with the checklist, which says under each open
   box who has it. Offered and not built, 23.12.2026: a teaser on the homepage
   of how far each Land is, which would need a score.
@@ -313,7 +313,9 @@ table. What an entry holds, and the other areas: `docs/decisions.md`.
   Bund Bundesregierung and Parlament, which publishes the Stellungnahmen
   too), Bundeskanzleramt, Bund und Länder gemeinsam. The last two are the
   same for all ten and are a list of their own right under the publisher's,
-  „Einmal für alle zehn" (maintainer, 24.12.2026): what a Land waits for has
+  „Einmal für alle zehn" (maintainer, 24.12.2026), and the publisher's is
+  headed „Bund und Länder einzeln": with one heading for two lists, the
+  second looked like the only one with a subject. What a Land waits for has
   to be seen where it looks. As two more groups of its list they read as that
   Land's own open work, and under a band at its end they needed a sentence
   saying that this part is the same in every list. Who runs a system adds a
@@ -321,16 +323,27 @@ table. What an entry holds, and the other areas: `docs/decisions.md`.
 - **The legend heads the sheet, over the choice** (maintainer, 24.12.2026),
   as on the overview and `/wege`, with all three boxes for every publisher:
   shown only where a list holds it, „für Programme gesperrt" moved the choice
-  under the reader's finger. The chosen name is on its tab, so no heading
-  repeats it but for a screen reader. Where the ten names do not fit one row
-  they are a select, by the sheet's width.
-- **A line says how many of its boxes are ticked** (maintainer, 24.12.2026;
-  „3 von 8, 3 gesperrt"), the structure's among them, so that one sees where
-  most is missing. The ones nobody could look at are named, or they would
-  read as missing. Not at the names in the choice: ten sums under one another
-  are a ranking, and a wrong one. Tirol would have 12 of 39 with 17 that
-  nobody could look at, the licence counts seven times, and a Land that
-  moves to the RIS and leaves fields empty would lose while it gains.
+  under the reader's finger.
+- **The choice is a select at every width, with the count at each name**
+  (maintainer, 24.12.2026; „Tirol (12 von 39, 17 gesperrt)"). Ten tabs wrapped
+  into three rows on a phone, and had no room for a figure. The chosen name
+  is in the select, so no heading repeats it.
+- **A line says how many of its boxes are ticked, and a name in the choice
+  how many of all its lines'** (maintainer, 24.12.2026; „3 von 8, 3
+  gesperrt"), the structure's among them, so that one sees where most is
+  missing. The ones nobody could look at are named at both, or they would
+  read as missing: Tirol has 17 of them, Kärnten six. The figure at the name
+  was first left out as a ranking, and the maintainer decided for it. What spoke against it stays true and is the price: the licence counts
+  seven times, and a Land that moves to the RIS and leaves fields empty loses
+  ticks while it gains. The shared list counts for nobody.
+- **Both lists name their columns, and the names stay in sight** (maintainer,
+  24.12.2026): the head is sticky, as in every table on a sheet. The shared
+  list's says „Was" and „Im Einzelnen", since its lines are no documents and
+  have no structure; „Aufgabe" would make a tick a task worked off (below).
+  On a narrow sheet the boxes stand under one another, and there is no head.
+- **The standards are explained where the list names them first** (maintainer,
+  24.12.2026; `VisionStandards`), folded under the table of the end, and
+  nowhere else on the part. Under our proposal they came two sections late.
 - **What it takes stands at each open box** („Es braucht …"), not once per
   line (24.12.2026). Three readers in different roles looked for what could
   be done alone, and one sentence per line mixed

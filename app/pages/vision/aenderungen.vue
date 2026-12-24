@@ -26,6 +26,7 @@ usePageSeo({ title: PAGE_NAME_DE[VISION_CHANGES_PATH], description: DE.descripti
     <ProseSection id="liste" :heading="VISION_LISTE_DE.heading">
       <p>{{ VISION_LISTE_DE.amEnde.lead }}</p>
       <VisionEndzustand />
+      <VisionStandards class="mt-2" />
       <p v-for="absatz in VISION_LISTE_DE.lead" :key="absatz">{{ absatz }}</p>
       <VisionListe />
     </ProseSection>
