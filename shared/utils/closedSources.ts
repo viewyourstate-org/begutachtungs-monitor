@@ -17,7 +17,9 @@
  * every redirect hop (`server/utils/upstream/fetch.ts`), and so does the
  * reader of the Länder's PDFs (`landPdfBytes`). By use (`isClosedSource`):
  * the Landtag motions' registry leaves the reader out
- * (`server/utils/laender/antraege/index.ts`). Oberösterreich needs the
+ * (`server/utils/laender/antraege/index.ts`), and a Land's drafts are not
+ * asked for (`readerOf` in `server/utils/laender/sources.ts`), so the lists
+ * say „Nicht im Monitor" and not an outage. Oberösterreich needs the
  * second: its motions stand at the address its drafts are read from.
  *
  * A link is no access, so the hosts stay in `UPSTREAM_HOSTS` and the pages
@@ -27,10 +29,10 @@
  */
 import type { LandCode } from '../types'
 
-export type ClosedSourceKey = 'landtagsevidenz-t' | `antraege-${LandCode}`
+export type ClosedSourceKey = 'landtagsevidenz-t' | `antraege-${LandCode}` | `entwuerfe-${LandCode}`
 
 export interface ClosedSource {
-  /** `antraege-<land>`: the Land's register of the Landtag's motions. */
+  /** `antraege-<land>`: the Land's register of the Landtag's motions. `entwuerfe-<land>`: what the Land's drafts are read from. */
   readonly key: ClosedSourceKey
   /** The exact host. */
   readonly host: string
@@ -47,6 +49,9 @@ export interface ClosedSource {
 export const CLOSED_SOURCES: readonly ClosedSource[] = [
   // The Tiroler Landtag's Landtagsevidenz, by its operator's word.
   { key: 'landtagsevidenz-t', host: 'lte.tirol.gv.at', why: 'refused', since: '2026-12-15' },
+  // Kärnten's drafts, their documents and what became of them: all of it stands on this one
+  // host. Its robots.txt excludes programs, and its Impressum asks for a written permission.
+  { key: 'entwuerfe-ktn', host: 'www.ktn.gv.at', why: 'refused', since: '2026-12-24' },
   // The Landtage's registers of motions; Steiermark's and Vorarlberg's are read.
   { key: 'antraege-bgld', host: 'ltmobil.bgld-landtag.at', why: 'unasked', since: '2026-12-24' },
   { key: 'antraege-noe', host: 'noe-landtag.gv.at', why: 'unasked', since: '2026-12-24' },

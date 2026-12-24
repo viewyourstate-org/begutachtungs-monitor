@@ -38,6 +38,7 @@
 import type { EuActResponse } from '#shared/types'
 import { euActCiteDe } from '#shared/utils/citations'
 import { EU_PAGE_TITLE_DE, euActCelex } from '#shared/utils/eu'
+import { EXCEPT_CLOSED_DE } from '#shared/utils/laender'
 // The back link stands in the template only: imported explicitly (a template-only helper is not auto-imported at runtime).
 import { EU_COUNTRY_PATH } from '#shared/utils/levelPaths'
 import { todayIso } from '#shared/utils/format'
@@ -154,7 +155,7 @@ const citation = computed(() => (data.value ? euActCiteDe(data.value.act, data.v
       <EmptyState
         class="mt-10"
         :title="answer === 'unbekannt' ? 'Zu diesem Rechtsakt kennt der Monitor keinen Entwurf.' : 'Gerade nicht abrufbar: Die Karte wird gerade erstellt.'"
-        :description="answer === 'unbekannt' ? 'Kein Entwurf des Bundes oder der Länder im Fenster dieser Gesetzgebungsperiode nennt ihn.' : 'Sobald der Monitor die Entwürfe einmal gelesen hat, steht der Rechtsakt hier mit seinen Entwürfen.'"
+        :description="answer === 'unbekannt' ? `Kein Entwurf des Bundes oder der Länder${EXCEPT_CLOSED_DE} im Fenster dieser Gesetzgebungsperiode nennt ihn.` : 'Sobald der Monitor die Entwürfe einmal gelesen hat, steht der Rechtsakt hier mit seinen Entwürfen.'"
       >
         <NuxtLink :to="EU_COUNTRY_PATH" class="link-nav">Alle Rechtsakte</NuxtLink>
       </EmptyState>
@@ -225,8 +226,8 @@ const citation = computed(() => (data.value ? euActCiteDe(data.value.act, data.v
               <!-- What could not be read, in the box's head — where the
                    overview and `/entwuerfe` say it, above the rows it
                    concerns: a gap sentence, its lead word set apart. -->
-              <template v-if="page.incomplete" #header>
-                <GapNote :text="page.incomplete" class="text-sm text-ink-muted" />
+              <template v-if="page.incomplete.length" #header>
+                <GapNote v-for="note in page.incomplete" :key="note" :text="note" class="text-sm text-ink-muted" />
               </template>
               <!-- The dates the chart draws, said with the row: the lanes are
                    hidden from a screen reader, which hears each draft once. -->
@@ -234,11 +235,13 @@ const citation = computed(() => (data.value ? euActCiteDe(data.value.act, data.v
                 <span v-if="page.said[entry.key]" class="sr-only">{{ page.said[entry.key] }}</span>
               </template>
             </EntryList>
-            <GapNote v-if="!page.entries.length && page.incomplete" :text="page.incomplete" class="text-sm text-ink-muted" />
+            <template v-if="!page.entries.length">
+              <GapNote v-for="note in page.incomplete" :key="note" :text="note" class="text-sm text-ink-muted" />
+            </template>
             <!-- What the monitor found in its window, a finding and no gap
                  (`docs/decisions/ui.md`, „A gap sentence"): it read the
                  window; what it could not read is the gap above. -->
-            <p v-if="!page.entries.length" class="text-ink-secondary" :class="page.incomplete ? 'mt-4' : ''">
+            <p v-if="!page.entries.length" class="text-ink-secondary" :class="page.incomplete.length ? 'mt-4' : ''">
               {{ page.noneImplementing }}
             </p>
             <!-- The credit line of the drafts' list, under it. -->

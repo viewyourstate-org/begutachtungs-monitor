@@ -170,7 +170,8 @@ const registersRead = listDe(LAND_ANTRAEGE_READ.map((land) => LAND_NAME[land]))
         GOG-NR es im Nationalrat gibt, regelt keine Landesverfassung. In
         Burgenland, Kärnten, Oberösterreich und der Steiermark kann der
         Ausschuss einen Antrag in Begutachtung schicken; der Monitor zeigt
-        sie, wo das Land sie unter seinen Begutachtungen führt. Die Anträge
+        sie, wo er die Entwürfe des Landes liest und das Land sie unter
+        seinen Begutachtungen führt. Die Anträge
         in den anderen Landtagen liest der Monitor nicht; die Listen dieser
         Länder sagen, warum.
       </dd>

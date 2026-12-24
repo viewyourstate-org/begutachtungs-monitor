@@ -269,7 +269,8 @@ describe('the counts at their cells', () => {
     for (const f of counts) {
       const cell = DATENLAGE_SOURCES.find((s) => s.key === f.source)!.cells[f.step]
       // Burgenland's Kundmachung is worked out beside a source that names it (04.12.2026).
-      expect(datenlageCellDerived(cell) || datenlageCellMark(cell) === 'partial', `${f.source} · ${f.step}`).toBe(true)
+      // Kärnten's keep their dated counts from before 24.12.2026, when its reading ended.
+      expect(datenlageCellDerived(cell) || datenlageCellMark(cell) === 'partial' || f.source === 'ktn', `${f.source} · ${f.step}`).toBe(true)
     }
   })
 
@@ -299,10 +300,13 @@ describe('the counts at their cells', () => {
     for (const g of [t.verordnung.open, t.verordnung.closed, t.verordnung.fristUnknown]) g.kundmachung.found = 0
     expect(verordnungKundmachungFigure('t', moved).text).toBe('Zu keinem fand der Monitor eine Kundmachung.')
     // A Land the record could not read says so, never a zero.
-    moved.lands.ktn = { read: false }
+    moved.lands.sbg = { read: false }
     moved.date = '2027-01-15'
-    expect(kundmachungFigure('ktn', moved)).toEqual({ text: 'Gerade nicht abrufbar: die Liste des Landes, als am 15.01.2027 gezählt wurde.', population: 'abgeschlossene Entwürfe', date: '15.01.2027' })
-    expect(deadlineDroppedFigure('ktn', ['gesetz'], moved)).toEqual({ text: 'Gerade nicht abrufbar: die Liste des Landes, als am 15.01.2027 gezählt wurde.', population: 'Gesetzesentwürfe', date: '15.01.2027' })
+    expect(kundmachungFigure('sbg', moved)).toEqual({ text: 'Gerade nicht abrufbar: die Liste des Landes, als am 15.01.2027 gezählt wurde.', population: 'abgeschlossene Entwürfe', date: '15.01.2027' })
+    expect(deadlineDroppedFigure('sbg', ['gesetz'], moved)).toEqual({ text: 'Gerade nicht abrufbar: die Liste des Landes, als am 15.01.2027 gezählt wurde.', population: 'Gesetzesentwürfe', date: '15.01.2027' })
+    // Kärnten's drafts are not read since 24.12.2026: a later count says that, no outage.
+    moved.lands.ktn = { read: false }
+    expect(kundmachungFigure('ktn', moved).text).toBe('Nicht im Monitor: Entwürfe aus Kärnten. Die Website des Landes ist für Programme gesperrt.')
     moved.lands.t = { read: false }
     expect(verordnungKundmachungFigure('t', moved)).toEqual({ text: 'Gerade nicht abrufbar: die Liste des Landes, als am 15.01.2027 gezählt wurde.', population: 'Verordnungsentwürfe', date: '15.01.2027' })
   })
@@ -384,7 +388,8 @@ describe('Kärnten\'s Frist of its Verordnungsentwürfe, from the record', () =>
     expect(verordnungFristFigure('ktn', moved).text).toBe('Die Frist steht bei 25 auf der Seite, bei 3 fehlt sie.')
     moved.lands.ktn = { read: false }
     moved.date = '2027-01-15'
-    expect(verordnungFristFigure('ktn', moved)).toEqual({ text: 'Gerade nicht abrufbar: die Liste des Landes, als am 15.01.2027 gezählt wurde.', population: 'Verordnungsentwürfe', date: '15.01.2027' })
+    // Not read since 24.12.2026 (`closedSources.ts`), so no outage.
+    expect(verordnungFristFigure('ktn', moved)).toEqual({ text: 'Nicht im Monitor: Entwürfe aus Kärnten. Die Website des Landes ist für Programme gesperrt.', population: 'Verordnungsentwürfe', date: '15.01.2027' })
   })
 })
 

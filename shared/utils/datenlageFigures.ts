@@ -18,6 +18,7 @@ import { formatDateDe, formatNumberDe } from './format'
 import { gapDe } from './gaps'
 import { romanToInt } from './gp'
 import { GENAUIGKEIT, GENAUIGKEIT_PATH, wegFunnel } from './genauigkeit'
+import { LAND_DRAFTS_CLOSED, landDraftsClosedDe } from './laender'
 import { LEVEL_LABEL_DE } from './levels'
 
 /* ------------------------------------------------------------------ */
@@ -57,9 +58,11 @@ function sumOf(c: DatenlageLandCount, kinds: readonly ('gesetz' | 'verordnung')[
 /**
  * A Land the answers of the record's day could not read, as a gap sentence
  * (`gaps.ts`): „Gerade nicht abrufbar: die Liste des Landes, als am
- * <date> gezählt wurde." Never a zero.
+ * <date> gezählt wurde." Never a zero; and no outage where the Land's
+ * drafts are not read (`LAND_DRAFTS_CLOSED`).
  */
-function unreadDe(r: DatenlageRecord): string {
+function unreadDe(land: LandCode, r: DatenlageRecord): string {
+  if (LAND_DRAFTS_CLOSED.includes(land)) return gapDe('outOfScope', `${landDraftsClosedDe(land)}.`)
   return gapDe('unavailable', `die Liste des Landes, als am ${formatDateDe(r.date)} gezählt wurde.`)
 }
 
@@ -79,7 +82,7 @@ export function kundmachungFigure(land: LandCode, r: DatenlageRecord = DATENLAGE
   const date = formatDateDe(r.date)
   const c = landCount(r, land)
   // A Land the record could not read says so, never a zero (as `verordnungFristFigure`).
-  if (!c) return { text: unreadDe(r), population: 'abgeschlossene Entwürfe', date }
+  if (!c) return { text: unreadDe(land, r), population: 'abgeschlossene Entwürfe', date }
   const all = ['gesetz', 'verordnung'] as const
   const closed = sumOf(c, all, ['closed'], (g) => g.rows)
   const found = sumOf(c, all, ['closed'], (g) => g.kundmachung.found)
@@ -102,7 +105,7 @@ export function kundmachungFigure(land: LandCode, r: DatenlageRecord = DATENLAGE
 export function verordnungKundmachungFigure(land: LandCode, r: DatenlageRecord = DATENLAGE_COUNT): FigureWords {
   const date = formatDateDe(r.date)
   const c = landCount(r, land)
-  if (!c) return { text: unreadDe(r), population: 'Verordnungsentwürfe', date }
+  if (!c) return { text: unreadDe(land, r), population: 'Verordnungsentwürfe', date }
   const found = sumOf(c, ['verordnung'], ['open', 'closed', 'fristUnknown'], (g) => g.kundmachung.found)
   const head = kundmachungHeadDe(found)
   return { text: head ? `${head}.` : NONE_FOUND_DE, population: countOfDe(c.verordnung.rows, 'Verordnungsentwurf', 'Verordnungsentwürfe'), date }
@@ -137,7 +140,7 @@ export function deadlineDroppedFigure(land: LandCode, kinds: readonly ('gesetz' 
     ? ['Gesetzesentwurf', 'Gesetzesentwürfe']
     : kinds.length === 1 ? ['Verordnungsentwurf', 'Verordnungsentwürfe'] : ['Entwurf', 'Entwürfe']
   const c = landCount(r, land)
-  if (!c) return { text: unreadDe(r), population: many, date }
+  if (!c) return { text: unreadDe(land, r), population: many, date }
   const closed = sumOf(c, kinds, ['closed'], (g) => g.rows)
   const closedWith = sumOf(c, kinds, ['closed'], (g) => g.frist.deadline)
   const open = sumOf(c, kinds, ['open'], (g) => g.rows)
@@ -217,7 +220,7 @@ export function verordnungFristFigure(land: LandCode, r: DatenlageRecord = DATEN
   const date = formatDateDe(r.date)
   const c = landCount(r, land)
   // The table's words for a Land the record could not read, never a zero.
-  if (!c) return { text: unreadDe(r), population: 'Verordnungsentwürfe', date }
+  if (!c) return { text: unreadDe(land, r), population: 'Verordnungsentwürfe', date }
   const groups = ['open', 'closed', 'fristUnknown'] as const
   const rows = c.verordnung.rows
   const withEnd = sumOf(c, ['verordnung'], groups, (g) => g.frist.deadline)
@@ -261,7 +264,7 @@ export function gesetzTguFigure(land: LandCode, r: DatenlageRecord = DATENLAGE_C
   const date = formatDateDe(r.date)
   const c = landCount(r, land)
   // The words `verordnungFristFigure` gives a Land the record could not read, never a zero.
-  if (!c) return { text: unreadDe(r), population: 'Gesetzesentwürfe', date }
+  if (!c) return { text: unreadDe(land, r), population: 'Gesetzesentwürfe', date }
   const rows = c.gesetz.rows
   const withTgu = sumOf(c, ['gesetz'], ['open', 'closed', 'fristUnknown'], (g) => g.tgu.withTgu)
   const share = rows > 0 ? ` (${Math.round((100 * withTgu) / rows)} %)` : ''

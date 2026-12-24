@@ -218,7 +218,8 @@ an entry holds, and the other areas: `docs/decisions.md`.
   its date and span only** (maintainer, 04.12.2026): Kärnten's cover
   letters of Verordnungsentwürfe (`ktnVoLetter`; the page often names no
   Frist, and 15 of 18 letters state its span, 23.10.2026) and the Landtag
-  president's letter (`ktnLandtagLetter`, the day the committee decided).
+  president's letter (`ktnLandtagLetter`, the day the committee decided);
+  neither is read since 24.12.2026 (`foundations.md`).
   Nothing else is kept, the text is not stored, and no name leaves the
   parser. The rule above is written for the covering letters on
   Parliament's side.
@@ -682,7 +683,8 @@ an entry holds, and the other areas: `docs/decisions.md`.
   work (the rule „A Landesregierung's statement to a Landtag may be read"
   rests on it), and whether Kärnten's `robots.txt`, which excludes
   programs, is a reservation under § 42h Abs. 6 UrhG for any document on
-  that host that is not a free work; Salzburg's too, should its file
+  that host that is not a free work (its drafts are not read since
+  24.12.2026); Salzburg's too, should its file
   answer excluding programs (`foundations.md`).
   One more since 18.12.2026: whether a Landtag motion of deputies, and a
   register's entry about it, is an official work under § 7 Abs. 1 UrhG;

@@ -8,7 +8,7 @@ Before a draft law reaches Parliament, the ministry publishes it for consultatio
 
 ## What the monitor does today
 
-- **Drafts and laws**, [of the federal level](https://begutachtungs-monitor.at/bund/entwuerfe) and [of all nine states (Länder)](https://begutachtungs-monitor.at/laender/alle): every draft of a legislative period, in consultation and closed, laws and regulations, with its deadline and the number of statements. Also the laws for which no consulted draft is known.
+- **Drafts and laws**, [of the federal level](https://begutachtungs-monitor.at/bund/entwuerfe) and [of the nine states (Länder)](https://begutachtungs-monitor.at/laender/alle): every draft of a legislative period, in consultation and closed, laws and regulations, with its deadline and the number of statements. Also the laws for which no consulted draft is known. Of Carinthia (Kärnten) only the laws: the state's website excludes programs, so its drafts are not read.
 - **What happened afterwards**: for each draft, the way through the government bill (Regierungsvorlage) and Parliament's decision to the Federal Law Gazette, and section by section what changed between the draft and the government bill.
 - **How the law would read**: the consolidated text of the changed sections, shown only where the ministry's own comparison document (Textgegenüberstellung) confirms it.
 - **[EU proposals](https://begutachtungs-monitor.at/eu/vorhaben)**: what the European Commission is taking feedback on now.
@@ -30,7 +30,7 @@ It does not judge drafts, recommend positions or rank ministries. It shows what 
 
 ## Development
 
-Nuxt 4 (Vue 3, TypeScript), Tailwind, pnpm. No database and no accounts: the site reads the official sources (Parliament, RIS, the nine Länder, the EU) and caches what it derives.
+Nuxt 4 (Vue 3, TypeScript), Tailwind, pnpm. No database and no accounts: the site reads the official sources (Parliament, RIS, the Länder, the EU) and caches what it derives.
 
 ```sh
 pnpm install
@@ -44,6 +44,6 @@ Deployment on a single small server is described in [deploy/](deploy/). Anyone s
 
 The code is licensed under [AGPL-3.0-or-later](LICENSE). The monitor's own texts on the site are licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/); credit "Begutachtungs-Monitor" with a link. Neither covers the material of the official sources, nor the name and the § mark.
 
-The data comes from official sources: the Austrian Parliament ([parlament.gv.at](https://www.parlament.gv.at)), the Federal Legal Information System ([ris.bka.gv.at](https://www.ris.bka.gv.at)), the nine Länder and their parliaments, the Publications Office of the EU (EUR-Lex, Cellar) and the European Commission. The terms differ per source; which licence applies to which dataset is stated at [begutachtungs-monitor.at/quellen](https://begutachtungs-monitor.at/quellen).
+The data comes from official sources: the Austrian Parliament ([parlament.gv.at](https://www.parlament.gv.at)), the Federal Legal Information System ([ris.bka.gv.at](https://www.ris.bka.gv.at)), the Länder and their parliaments, the Publications Office of the EU (EUR-Lex, Cellar) and the European Commission. The terms differ per source; which licence applies to which dataset is stated at [begutachtungs-monitor.at/quellen](https://begutachtungs-monitor.at/quellen).
 
 **Contact:** <kontakt@begutachtungs-monitor.at>

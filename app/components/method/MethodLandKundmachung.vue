@@ -13,8 +13,8 @@
       <dd>
         Der Monitor sucht sie im Landesgesetzblatt des
         Rechtsinformationssystems: über den Titel, in Salzburg entschieden
-        über den Text der Regierungsvorlage, in Kärnten über das Datum des
-        Landtagsbeschlusses. Ist die Zuordnung unsere, sagt die Seite das.
+        über den Text der Regierungsvorlage<template v-if="!LAND_DRAFTS_CLOSED.includes('ktn')">, in Kärnten über das Datum des
+          Landtagsbeschlusses</template>. Ist die Zuordnung unsere, sagt die Seite das.
       </dd>
     </div>
     <div>
@@ -32,3 +32,7 @@
     </div>
   </dl>
 </template>
+
+<script setup lang="ts">
+import { LAND_DRAFTS_CLOSED } from '#shared/utils/laender'
+</script>

@@ -120,8 +120,8 @@ the others are the sweep's reading, each with the place to confirm it.
 | Place | Assumes | Breaks | Watched by | Decision |
 |---|---|---|---|---|
 | `burgenland.ts` `parseBgldPage` | Heading, `panel` blocks with `computedField1`, English dates, the UNID in the first attachment | Loud for heading, Frist and an empty list that shows a Frist or the field. Silent: a single panel without the field or a draft without the UNID link is skipped beside readable ones | Uptime (running list only) | `laender.md`, „A Land's running list is empty only where …" |
-| `kaernten.ts` `parseKtnList` and the chain pages | „Entwurf eines …", the Geschäftszahl in file names, the Frist sentence; Vorlagen and Beschlüsse pages | Loud for headings and Frist. Silent: a draft without number or documents is skipped; the chain pages are outside `current()` | Uptime (running list only) | none |
-| `kaernten.ts` `parseKtnVoList`, `parseKtnVoDetail` | Tile links, a Frist sentence or „innerhalb von N Wochen" in the letter | Silent at the detail; the whole read is swallowed under a budget in `current()` | Nothing | none |
+| `kaernten.ts` `parseKtnList` and the chain pages (not read since 24.12.2026, `closedSources.ts`) | „Entwurf eines …", the Geschäftszahl in file names, the Frist sentence; Vorlagen and Beschlüsse pages | Loud for headings and Frist. Silent: a draft without number or documents is skipped; the chain pages are outside `current()` | Nothing while it is not read | `laender.md`, „A Land whose drafts are not read …" |
+| `kaernten.ts` `parseKtnVoList`, `parseKtnVoDetail` (not read since 24.12.2026) | Tile links, a Frist sentence or „innerhalb von N Wochen" in the letter | Silent at the detail; the whole read is swallowed under a budget in `current()` | Nothing | none |
 | `niederoesterreich.ts` `parseNoeList` | Entry headings read „bis YYYY-MM-DD: Titel" | Loud for an empty list beside an entry link. Silent: a single entry in a changed form is skipped beside readable ones | Uptime | `laender.md`, „A Land's running list is empty only where …" |
 | `oberoesterreich.ts` | `jahr`/`nummer` links, the Frist sentence, the Landtag page's section ids | Loud for headings, Frist, an empty list. Silent: changed Landtag section ids empty its statements and steps | Uptime (lists only) | none |
 | `salzburg.ts` current list | „N Einträge" on the page | Loud (stated count) | Uptime | none |
@@ -169,10 +169,12 @@ or a sentence in its area file saying why none.
    for the running government; nothing would notice the rate falling after
    a reshuffle.
 4. **The Cellar's predicates and date types.** No probe asks the Cellar.
-5. **Parts the Länder probe never reads:** Kärnten's Verordnungen and
-   chain pages, Salzburg's register, and Tirol's Verordnungen on
-   data.gv.at (its Landtag records are not read since 15.12.2026); a
-   refusal there reaches the journal at best.
+5. **Parts the Länder probe never reads:** Salzburg's register, and
+   Tirol's Verordnungen on data.gv.at (its Landtag records are not read
+   since 15.12.2026); a refusal there reaches the journal at best. The probe
+   passes over a Land whose drafts are not read (Kärnten since 24.12.2026):
+   its reader is held against the Land's pages before it is switched on
+   again.
 6. **Wien's and Steiermark's Stellungnahmen** by file name or label: a
    new scheme reads as zero statements.
 7. **The Land readers of PDFs** (Textgegenüberstellung, Erläuterungen,

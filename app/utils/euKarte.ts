@@ -17,7 +17,8 @@
 import type { EuActDraft, EuActResponse, EuActSummary, EuActsResponse, EuPublisher, EuStand } from '#shared/types'
 import { euActSubject } from '#shared/utils/eu'
 import { formatDateDe } from '#shared/utils/format'
-import { LAND_NAME, landShortTitle } from '#shared/utils/laender'
+import { gapDe } from '#shared/utils/gaps'
+import { LAND_DRAFTS_CLOSED, LAND_NAME, landDraftsClosedDe, landShortTitle } from '#shared/utils/laender'
 import { PUBLISHER_NAME_DE, eurLexSource, parliamentProcedureSource, risSource, type SourceEntry } from '#shared/utils/provenance'
 import { viewOfRow, type EntryState, type EntryView } from './entryView'
 import { countCell, draftsWhoseDe, type EuCountCell } from './euCountCell'
@@ -284,13 +285,17 @@ export function euRestatingRows(r: Pick<EuActsResponse, 'restatingOnly'>, today:
 }
 
 /**
- * „Gerade nicht abrufbar: Steiermark – Entwürfe von dort können fehlen." —
- * the list's Land notes' register, for the publishers the last build could
- * not read whole. Null where it read everyone.
+ * What the map lacks, in the list's Land notes' register: „Gerade nicht
+ * abrufbar: Steiermark – Entwürfe von dort können fehlen." for the
+ * publishers the last build could not read whole, then a sentence of its
+ * own per Land whose drafts are not read. Empty where it read everyone.
  */
-export function incompleteNoteDe(incomplete: readonly EuPublisher[]): string | null {
-  if (!incomplete.length) return null
-  return `Gerade nicht abrufbar: ${listDe(incomplete.map(publisherDe))} – Entwürfe von dort können fehlen.`
+export function incompleteNotesDe(incomplete: readonly EuPublisher[]): string[] {
+  const failed = incomplete.filter((p) => p === 'bund' || !LAND_DRAFTS_CLOSED.includes(p))
+  return [
+    ...(failed.length ? [gapDe('unavailable', `${listDe(failed.map(publisherDe))} – Entwürfe von dort können fehlen.`)] : []),
+    ...LAND_DRAFTS_CLOSED.map((land) => gapDe('outOfScope', `${landDraftsClosedDe(land)}.`)),
+  ]
 }
 
 /* ------------------------------------------------------------------ *
@@ -331,11 +336,12 @@ export interface EuActPageView {
    */
   restating: EntryView[]
   /**
-   * The one caveat the page says (06.11.2026): what could not be read. Not
-   * the Länder without a draft nor the window — an absence is no finding
-   * (rule D6), and what the map reads stands under „Methode".
+   * The one caveat the page says (06.11.2026): what could not be read, and
+   * the Land that is not (`incompleteNotesDe`). Not the Länder without a
+   * draft nor the window — an absence is no finding (rule D6), and what the
+   * map reads stands under „Methode".
    */
-  incomplete: string | null
+  incomplete: string[]
 }
 
 /** The stand as text — „Heute" is the dot's word only; the Begutachtung says that much. */
@@ -491,7 +497,7 @@ export function euActPageView(r: EuActResponse): EuActPageView {
     said: Object.fromEntries(entries.map((e, i) => [e.key, saidDe(r.implementing[i]!)])),
     chart,
     restating: r.restating.map((d) => viewOfRow(d.row)),
-    incomplete: incompleteNoteDe(r.incomplete),
+    incomplete: incompleteNotesDe(r.incomplete),
   }
 }
 

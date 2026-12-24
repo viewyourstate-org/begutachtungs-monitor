@@ -80,8 +80,9 @@
  * know at all — here it is the actual content, in one section (`names`),
  * which is also where the pages' „Warum ohne Namen" links lead.
  */
+import type { LandCode } from '#shared/types'
 import { listDe } from '#shared/utils/draftList/listDe'
-import { LAND_CODES, LAND_NAME } from '#shared/utils/laender'
+import { LAND_CODES, LAND_DRAFTS_CLOSED, LAND_NAME } from '#shared/utils/laender'
 import { LAND_ANTRAEGE_READ } from '#shared/utils/landAntraege'
 import { isSiteFeedbackOn, SITE_FEEDBACK_KEEP_DAYS } from '#shared/utils/siteFeedback'
 import { REPORT_LABEL_DE } from '~/utils/contact'
@@ -96,6 +97,9 @@ usePageSeo({
 
 const contact = useContact()
 const siteFeedback = isSiteFeedbackOn(useRuntimeConfig().public.siteFeedback)
+/* The Länder whose own pages name who sent a Stellungnahme, as far as they are read (`LAND_DRAFTS_CLOSED`). */
+const STATEMENT_LANDS: readonly LandCode[] = ['bgld', 'ktn', 'sbg', 't', 'w']
+const statementLands = listDe(STATEMENT_LANDS.filter((land) => !LAND_DRAFTS_CLOSED.includes(land)).map((land) => LAND_NAME[land]))
 /* The Landtage whose pages are read and hold names: three for the drafts'
    way through the Landtag (Salzburg's its documents), and those whose
    register of motions is read (`LAND_ANTRAEGE_READ`). */
@@ -431,7 +435,7 @@ const landtageRead = listDe(LAND_CODES
           href="https://www.parlament.gv.at/recherchieren/open-data/"
           class="link-inline"
         >parlament.gv.at</ExternalLink>), von den Seiten der Länder
-        Burgenland, Kärnten, Salzburg, Tirol und Wien, der Landtage
+        {{ statementLands }}, der Landtage
         {{ landtageRead }} und vom Portal „Ihre Meinung zählt“
         der Europäischen Kommission; die Adressen stehen unter
         <NuxtLink to="/quellen" class="link-inline">Quellen und Lizenzen</NuxtLink>.

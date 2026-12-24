@@ -41,7 +41,8 @@ const recentLandStations = defineCachedFunction(
         enacted: newestPerLand(read.items.filter(isEnactedLandLaw)).map(rowOnly),
         sources: read.sources,
       },
-      complete: read.sources.every((s) => s.state === 'ok'),
+      // A Land that is not read is no gap a retry could close.
+      complete: read.sources.every((s) => s.state === 'ok' || s.state === 'outOfScope'),
     }
   },
   {

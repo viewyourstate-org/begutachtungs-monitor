@@ -12,7 +12,7 @@
  * Each page keeps its address, its search title and its 404.
  */
 import type { LandCode } from '#shared/types'
-import { LAND_CODES } from '#shared/utils/laender'
+import { LAND_CODES, LAND_DRAFTS_CLOSED } from '#shared/utils/laender'
 import { LAENDER_DRAFTS_PATH, landListNameDe, levelBackDe } from '#shared/utils/levelPaths'
 import { PAGE_NAME_DE } from '#shared/utils/pageNames'
 import { LAENDER_ANLIEGEN_GAP_DE, LAENDER_COUNT_GAP_DE, LAENDER_LIST_DE, landListLedeDe } from '~/utils/draftListCopy'
@@ -27,6 +27,8 @@ const BACK = levelBackDe('laender')
 
 /* One array per Land: a new one per render would be a new source set. */
 const laender = computed<readonly LandCode[]>(() => (props.land ? [props.land] : LAND_CODES))
+/* A Land's own calendar and feed carry its drafts: none where those are not read. */
+const subscribable = computed(() => (props.land && !LAND_DRAFTS_CLOSED.includes(props.land) ? props.land : undefined))
 const heading = computed(() => (props.land ? landListNameDe(props.land) : PAGE_NAME_DE[LAENDER_DRAFTS_PATH]))
 const lede = computed(() => (props.land ? landListLedeDe(props.land) : LAENDER_LIST_DE.lede))
 </script>
@@ -44,8 +46,8 @@ const lede = computed(() => (props.land ? landListLedeDe(props.land) : LAENDER_L
             {{ lede }}
           </p>
           <div class="mt-2">
-            <!-- A Land's list: its own calendar and feed; every Land's: the way to `/abonnieren`. -->
-            <SubscribeLinks :source="land ?? undefined" :feed="feed" :anchor="SUBSCRIBE_LAENDER_ANCHOR" />
+            <!-- A Land's list: its own calendar and feed; every Land's, and one whose drafts are not read: the way to `/abonnieren`. -->
+            <SubscribeLinks :source="subscribable" :feed="feed" :anchor="SUBSCRIBE_LAENDER_ANCHOR" />
           </div>
         </header>
         <LandChoice :current="land" :carried="carried" class="mt-6" />

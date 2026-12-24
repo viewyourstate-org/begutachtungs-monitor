@@ -125,10 +125,10 @@ for (const a of answers) {
   const notOk = a.response.sources.filter((s) => s.state !== 'ok').map((s) => s.land)
   /* A period's answer names the drafts a Land publishes that no period can hold (`undated`): requested, never reached. */
   const undated = Object.entries(a.response.undated ?? {}).map(([l, k]) => `${l} ${k}`)
-  console.log(`  ${a.query}: ${a.response.items.length} Zeilen (${per})${notOk.length ? `; nicht lesbar: ${notOk.join(', ')}` : ''}${undated.length ? `; in keinem Zeitraum: ${undated.join(', ')}` : ''}`)
+  console.log(`  ${a.query}: ${a.response.items.length} Zeilen (${per})${notOk.length ? `; nicht gelesen: ${notOk.join(', ')}` : ''}${undated.length ? `; in keinem Zeitraum: ${undated.join(', ')}` : ''}`)
 }
 console.log(`Erreicht: ${rows.length} Zeilen nach Entdoppelung (${LAND_CODES.map((l) => `${l} ${unread.has(l) ? 'nicht gelesen' : rows.filter((r) => r.land === l).length}`).join(', ')})`)
-for (const [land, queries] of unread) console.log(`  ${land}: nicht gezählt, nicht lesbar in ${queries.join(', ')}`)
+for (const [land, queries] of unread) console.log(`  ${land}: nicht gezählt, nicht gelesen in ${queries.join(', ')}`)
 
 const record = datenlageCount(answers, { date, gps })
 

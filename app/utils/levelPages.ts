@@ -74,7 +74,7 @@ import { EU_MEMBER_STATE_NAME_DE, EU_PAGE_TITLE_DE } from '#shared/utils/eu'
 import { countLabelDe, formatDateDe } from '#shared/utils/format'
 import { gapDe } from '#shared/utils/gaps'
 import { gpWindow } from '#shared/utils/gp'
-import { LAND_CODES, LAND_NAME, landStationsReason } from '#shared/utils/laender'
+import { LAND_CODES, LAND_NAME, laenderReadDe, landStationsReason, unansweredLandState, unreadLandObjectDe } from '#shared/utils/laender'
 import { withoutNumberCounts } from '#shared/utils/landWithoutNumber'
 import {
   BUND_ANLIEGEN_PATH,
@@ -209,7 +209,7 @@ export interface LevelPageDe {
 
 const EU_LEDE = `Viele Regeln beginnen in der EU: Manche gelten in ${EU_MEMBER_STATE_NAME_DE} unmittelbar, andere müssen Bund und Länder erst in eigenes Recht umsetzen. Mitreden kann man schon, bevor sie beschlossen sind.`
 const BUND_LEDE = `Gesetze und Verordnungen, die in ganz ${EU_MEMBER_STATE_NAME_DE} gelten: was die Ministerien vorschlagen, was das Parlament daraus macht – und was Bürgerinnen und Bürger selbst an das Parlament herantragen.`
-const LAENDER_LEDE = 'Jedes der neun Länder beschließt eigene Gesetze, im Landtag. Die meisten Entwürfe kommen von der Landesregierung und gehen vorher in Begutachtung. Der Monitor zeigt je Land, was gerade offen ist und was daraus wurde, soweit das Land es veröffentlicht.'
+const LAENDER_LEDE = 'Jedes der neun Länder beschließt eigene Gesetze, im Landtag. Die meisten Entwürfe kommen von der Landesregierung und gehen vorher in Begutachtung. Der Monitor zeigt je Land, was gerade offen ist und was daraus wurde, soweit das Land es veröffentlicht und Programme es lesen dürfen.'
 
 export const LEVEL_PAGES_DE: Readonly<Record<SiteLevel, LevelPageDe>> = {
   eu: {
@@ -586,7 +586,7 @@ export const LAENDER_BLOCKS_DE = {
     heading: 'Stellung nehmen',
     to: `${LAENDER_DRAFTS_PATH}${OPEN_BEGUTACHTUNG_QUERY}`,
     noun: 'offenen Entwürfe',
-    note: 'Was gerade in einem der neun Länder in Begutachtung ist – die nächste Frist zuerst.',
+    note: `Was gerade in ${laenderReadDe('dat')} in Begutachtung ist – die nächste Frist zuerst.`,
     loading: 'Offene Entwürfe der Länder werden geladen …',
     subject: 'Die offenen Entwürfe der Länder',
     emptyNext: OPEN_EMPTY_NEXT_DE,
@@ -1413,18 +1413,18 @@ export function rankedOutcomesLine(items: readonly Pick<DraftSummary, 'active'>[
 /* The Länder's open drafts                                            */
 /* ------------------------------------------------------------------ */
 
-/** A Land whose source did not answer, or answered and could not be read. */
-export type UnreadLandSource = LandSourceState & { state: 'unavailable' | 'unreadable' }
+/** A Land whose source did not answer, answered and could not be read, or is not read at all. */
+export type UnreadLandSource = LandSourceState & { state: Exclude<LandSourceState['state'], 'ok'> }
 
 /**
- * The Länder among `lands` that could not be read, for the gap sentences
- * above a box. A Land the answer does not name counts as unreadable, never
+ * The Länder among `lands` that were not read, for the gap sentences
+ * above a box. A Land the answer does not name counts as unread, never
  * as none open. The caller asks only once the answer is there: while it is
  * on its way or failed as a whole, no Land is named.
  */
 export function unreadLandSources(lands: readonly LandCode[], sources: readonly LandSourceState[] | null | undefined): UnreadLandSource[] {
   return lands
-    .map((land): LandSourceState => sources?.find((s) => s.land === land) ?? { land, state: 'unavailable', listUrl: '' })
+    .map((land): LandSourceState => sources?.find((s) => s.land === land) ?? { land, state: unansweredLandState(land), listUrl: '' })
     .filter((s): s is UnreadLandSource => s.state !== 'ok')
 }
 
@@ -1472,9 +1472,9 @@ export function laenderOpenTotal(state: HalfState, open: number): number | undef
   return state === 'ready' ? open : undefined
 }
 
-/** A Land that could not be read, as a row's note says it: the box's gap sentence, without its link. */
+/** A Land that was not read, as a row's note says it: the box's gap sentence, without its link. */
 export function unreadLandDe(s: UnreadLandSource): string {
-  return gapDe(s.state, `${LAND_NAME[s.land]}.`)
+  return gapDe(s.state, `${unreadLandObjectDe(s.land, s.state)}.`)
 }
 
 /**

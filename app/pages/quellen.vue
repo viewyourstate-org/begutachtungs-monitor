@@ -99,7 +99,7 @@
  */
 import { DATEN_BACK_DE, DATEN_TITLE_DE } from '#shared/utils/daten'
 import type { LandCode } from '#shared/types'
-import { LAND_CODES, LAND_NAME } from '#shared/utils/laender'
+import { LAND_CODES, LAND_DRAFTS_CLOSED, LAND_NAME, landDraftsClosedDe } from '#shared/utils/laender'
 import { isClosedUrl } from '#shared/utils/closedSources'
 import { EU_ADDRESSES, LAND_ADDRESSES, landtagRegisterAddress, type LandAddresses, type SourceAddress } from '#shared/utils/quellenAdressen'
 import { LAND_ANTRAEGE_CLOSED, LAND_ANTRAEGE_READ, landRegistersClosedDe, landtageDe } from '#shared/utils/landAntraege'
@@ -107,7 +107,7 @@ import { LAND_ANTRAEGE_CLOSED, LAND_ANTRAEGE_READ, landRegistersClosedDe, landta
 usePageSeo({
   title: DATEN_TITLE_DE.quellen,
   description:
-    'Aus welchen amtlichen Quellen der Begutachtungs-Monitor seine Daten bezieht und unter welcher Lizenz jede steht: RIS, Parlament, die neun Länder, EUR-Lex und die Europäische Kommission.',
+    'Aus welchen amtlichen Quellen der Begutachtungs-Monitor seine Daten bezieht und unter welcher Lizenz jede steht: RIS, Parlament, die Länder, EUR-Lex und die Europäische Kommission.',
 })
 
 const CC_BY = 'https://creativecommons.org/licenses/by/4.0/deed.de'
@@ -153,7 +153,8 @@ const LICENCE_PLACE = {
   vbg: 'no-licence-stated',
   w: 'own-entry',
 } as const satisfies Record<LandCode, 'own-entry' | 'no-licence-stated'>
-const WITHOUT_LICENCE: readonly LandCode[] = LAND_CODES.filter((land) => LICENCE_PLACE[land] === 'no-licence-stated')
+/* A Land whose drafts are not read (`closedSources.ts`) is no source, so not among them; a sentence after them names it. */
+const WITHOUT_LICENCE: readonly LandCode[] = LAND_CODES.filter((land) => LICENCE_PLACE[land] === 'no-licence-stated' && !LAND_DRAFTS_CLOSED.includes(land))
 const LAENDER_WITHOUT_LICENCE: { name: string; label: string; href: string; also?: SourceAddress }[] = WITHOUT_LICENCE.map((land) => {
   const { drafts, landtag }: LandAddresses = LAND_ADDRESSES[land]
   return { name: LAND_NAME[land], ...drafts, ...(landtag && !isClosedUrl(landtag.href) ? { also: landtag } : {}) }
@@ -401,6 +402,7 @@ const TIROL_VERORDNUNGEN = LAND_ADDRESSES.t.verordnungen
               (<ExternalLink :href="land.href" class="link-inline">{{ land.label }}</ExternalLink><template v-if="land.also">
                 und
                 <ExternalLink :href="land.also.href" class="link-inline">{{ land.also.label }}</ExternalLink></template>)</template>.
+            <GapNote v-for="land in LAND_DRAFTS_CLOSED" :key="land" as="span" kind="outOfScope" :text="`${landDraftsClosedDe(land)}.`" />
           </dd>
         </div>
       </dl>

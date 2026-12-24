@@ -31,8 +31,21 @@ export class LandEntryError extends LandSourceError {
   }
 }
 
-/** A Land's read as its state: a list whose entry could not be read is „Nicht lesbar", anything else that failed „nicht abrufbar". */
+/**
+ * The Land's drafts are not read (`closedSources.ts`, 24.12.2026). Thrown
+ * in place of its reader, so nothing is asked; no failure, and nothing to
+ * log: the Land reads as „Nicht im Monitor".
+ */
+export class LandNotReadError extends LandSourceError {
+  constructor(land: LandCode) {
+    super(land, 'wird nicht gelesen (closedSources.ts)')
+    this.name = 'LandNotReadError'
+  }
+}
+
+/** A Land's read as its state: a Land not read is „Nicht im Monitor", a list whose entry could not be read „Nicht lesbar", anything else that failed „nicht abrufbar". */
 export function landSourceStateOf(result: PromiseSettledResult<unknown>): LandSourceState['state'] {
   if (result.status === 'fulfilled') return 'ok'
+  if (result.reason instanceof LandNotReadError) return 'outOfScope'
   return result.reason instanceof LandEntryError ? 'unreadable' : 'unavailable'
 }

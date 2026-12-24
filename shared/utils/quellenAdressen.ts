@@ -28,10 +28,10 @@
  * `server/utils/laender/sources.ts`; `tests/quellenAdressen.test.ts` holds
  * the hosts together), `landtag` a second system read for it, the
  * Landtag's, and `verordnungen` where Tirol's Verordnungsentwürfe come from.
- * A `landtag` at an address in `CLOSED_SOURCES` (`closedSources.ts`) is linked
- * and not read: Tirol's (15.12.2026), Niederösterreich's and Wien's
- * (24.12.2026). `/datenlage` still links it, where its cells say what
- * stands there; `/quellen` names it as no source.
+ * An address in `CLOSED_SOURCES` (`closedSources.ts`) is linked and not
+ * read: Tirol's `landtag` (15.12.2026), Niederösterreich's and Wien's, and
+ * Kärnten's `drafts` (24.12.2026). `/datenlage` still links it, where its
+ * cells say what stands there; `/quellen` names it as no source.
  *
  * Pure module (auto-imported; vitest imports it relatively).
  */

@@ -56,7 +56,7 @@
  * (06.11.2026) selected rows here as on every list, opening on the Bund
  * alone; with the header by level this page answers for the EU's acts,
  * whoever carries them out. A Land the build could not read keeps its
- * sentence in the box's head (`incompleteNoteDe`).
+ * sentence in the box's head (`incompleteNotesDe`).
  *
  * No verdict anywhere on it, as on the draft's fact (rule D6): the counts
  * are of drafts that implement an act, never of acts not implemented — the
@@ -80,7 +80,7 @@ import { MAX_LIST_QUERY_CHARS } from '#shared/utils/queryParams'
 import { matchesQuery } from '#shared/utils/textMatch'
 import { countLabelDe, todayIso } from '#shared/utils/format'
 import { listBoxStatusOf } from '~/utils/listState'
-import { EU_MAP_HEADING_DE, EU_OVERVIEW_LIST_INITIAL, EU_OVERVIEW_LIST_STEP, EU_ACTS_COLUMN_DE, EU_ACTS_SORT_DE, deadlineDirection, deadlineOrderDe, euActOwnDirection, deadlineReverseOrderDe, deadlineTabOf, euActHaystack, euActsRows, EU_RESTATING_DE, euRestatingRows, incompleteNoteDe, type EuActSort, type EuDeadlineTab } from '~/utils/euKarte'
+import { EU_MAP_HEADING_DE, EU_OVERVIEW_LIST_INITIAL, EU_OVERVIEW_LIST_STEP, EU_ACTS_COLUMN_DE, EU_ACTS_SORT_DE, deadlineDirection, deadlineOrderDe, euActOwnDirection, deadlineReverseOrderDe, deadlineTabOf, euActHaystack, euActsRows, EU_RESTATING_DE, euRestatingRows, incompleteNotesDe, type EuActSort, type EuDeadlineTab } from '~/utils/euKarte'
 
 /* The lede: one sentence on what the page holds (16.11.2026; since
  * 10.12.2026 without the Commission's windows, which stand on `/eu/vorhaben`). What
@@ -120,7 +120,7 @@ const MAP_LOADING = 'Rechtsakte werden geladen …'
 const listState = computed(() => listBoxStatusOf({ status: status.value, error: error.value, hasData: !!data.value }, MAP_LOADING))
 
 const allRows = computed(() => (data.value ? euActsRows(data.value) : []))
-const incomplete = computed(() => (data.value ? incompleteNoteDe(data.value.incomplete) : null))
+const incomplete = computed(() => (data.value ? incompleteNotesDe(data.value.incomplete) : []))
 
 /* The search narrows the set the tabs divide. */
 /* Seeded by a link's `?q=` (`useArrivalQuery`), as every list on the page. */
@@ -264,11 +264,9 @@ const [bundItem, eurLexItem] = sourceItemsDe([risSource('Vorblatt'), risSource('
           <ListTabs v-model="tab" :options="TABS" group-label="Umsetzungsfrist" />
         </template>
         <template #header>
-          <!-- A Land that could not be read, at the head of the box —
-               where the list names its unreadable Länder. -->
-          <p v-if="incomplete" class="text-sm text-ink-muted">
-            {{ incomplete }}
-          </p>
+          <!-- A Land that could not be read or is not, at the head of the
+               box — where the list names its unreadable Länder. -->
+          <GapNote v-for="note in incomplete" :key="note" :text="note" class="text-sm text-ink-muted" />
           <!-- The search on a line of its own, the whole width, as on
                the drafts' lists. Its placeholder counts the acts. -->
           <UInput
@@ -378,9 +376,9 @@ const [bundItem, eurLexItem] = sourceItemsDe([risSource('Vorblatt'), risSource('
       <!-- Without a list, the caveat stands above the empty state; with
            one, in its head, as on `/entwuerfe`. -->
       <h2 v-if="!allRows.length" class="section-heading page-section">{{ EU_MAP_HEADING_DE }}</h2>
-      <p v-if="incomplete && !allRows.length" class="mt-6 text-sm text-ink-muted">
-        {{ incomplete }}
-      </p>
+      <div v-if="incomplete.length && !allRows.length" class="mt-6 text-sm text-ink-muted">
+        <GapNote v-for="note in incomplete" :key="note" :text="note" />
+      </div>
       <EmptyState
         v-if="!allRows.length"
         class="mt-6"

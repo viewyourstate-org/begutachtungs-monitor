@@ -438,9 +438,11 @@ export function useDraftList(filters: DraftFilters, sources: {
   const listedUnreadableLaender = note('listedUnreadableLaender')
   const landWithoutNumberGaps = note('landWithoutNumberGaps')
   const nothingReadable = note('nothingReadable')
+  const nothingRead = note('nothingRead')
   const ohneSilentLaender = note('ohneSilentLaender')
   const landLawsBeyondReach = note('landLawsBeyondReach')
   const unreadableLandLaws = note('unreadableLandLaws')
+  const landLawsRead = note('landLawsRead')
   const lawsUnreadable = note('lawsUnreadable')
   const chainUnlinkedPeriod = note('chainUnlinkedPeriod')
   const stationsUnavailable = note('stationsUnavailable')
@@ -516,8 +518,10 @@ export function useDraftList(filters: DraftFilters, sources: {
    * to a screen reader. With nothing at all to say, the Länder's failure. */
   const countLine = computed(() => draftCountLineDe(rowsCountInput.value))
   const rowsCountLabel = computed(() => countLine.value.shown || (!countLine.value.pending && !ohneApplied.value ? landUnavailable.value ?? '' : ''))
-  /* No „0 Entwürfe" for sources nobody could ask (`nothingReadable`): the list's failed state says it. */
-  const countLabel = computed(() => (nothingReadable.value && !entries.value.length ? '' : rowsCountLabel.value))
+  /* No „0 Entwürfe" for sources nobody could ask (`nothingReadable`), nor for
+   * ones that are not read (`nothingRead`): the list says it in the rows' place. */
+  const uncounted = computed(() => (nothingReadable.value || nothingRead.value) && !entries.value.length)
+  const countLabel = computed(() => (uncounted.value ? '' : rowsCountLabel.value))
   const countPending = computed(() => (nothingReadable.value && !entries.value.length ? '' : countLine.value.pending))
   /* The line folded to its total and word, or null where it stands whole
    * (`countLineSummary`, 18.12.2026): the list and `/suche` read this one. */
@@ -574,6 +578,7 @@ export function useDraftList(filters: DraftFilters, sources: {
     topicsUnavailable,
     unreadStageCount,
     nothingReadable,
+    nothingRead,
     laenderFailed,
     laenderRetrying,
     listedUnreadableLaender,
@@ -581,6 +586,7 @@ export function useDraftList(filters: DraftFilters, sources: {
     retryLaender,
     unreadableLaender,
     unreadableLandLaws,
+    landLawsRead,
     visibleKinds,
     visibleTotal,
   }

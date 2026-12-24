@@ -444,6 +444,8 @@ const {
   stationConflict,
   topicMenu,
   nothingReadable,
+  nothingRead,
+  landLawsRead,
   laenderRetrying,
   retryLaender,
   visibleKinds,
@@ -718,6 +720,18 @@ const {
 )
 /** Whether the full text quotes a passage anywhere on the page, its own rows or the list's: then its credit line stands. */
 const fullTextQuotes = computed(() => [...hitByKey.value.values()].some((h) => h.snippet !== null))
+
+/* No rows on a list none of whose Länder's drafts is read (24.12.2026,
+ * `nothingRead`): never „Keine Entwürfe gefunden" of drafts nobody read.
+ * What the filters did look through are the laws, where the view holds them. */
+const emptyNotice = computed(() => ({
+  title: !nothingRead.value ? 'Keine Entwürfe gefunden' : landLawsRead.value ? 'Keine Gesetze gefunden' : gapLabelDe('Entwürfe', 'outOfScope'),
+  description: nothingRead.value && !landLawsRead.value
+    ? undefined
+    : qDebounced.value
+      ? (bund.value ? DRAFT_LIST_DE.searchFieldsBund : DRAFT_LIST_DE.searchFieldsLaender)
+      : 'Andere Filter oder einen anderen Suchbegriff versuchen.',
+}))
 
 const searchPlaceholder = computed(() => {
   /* No count while a half is on its way (12.11.2026): the number would
@@ -1204,10 +1218,8 @@ const leadColumn = computed(() =>
            the title is searched takes that for a title hit. -->
       <template v-if="!stationConflict" #empty>
         <ListBoxNotice
-          :title="fullTextActive ? undefined : 'Keine Entwürfe gefunden'"
-          :description="fullTextActive ? undefined : qDebounced
-            ? (bund ? DRAFT_LIST_DE.searchFieldsBund : DRAFT_LIST_DE.searchFieldsLaender)
-            : 'Andere Filter oder einen anderen Suchbegriff versuchen.'"
+          :title="fullTextActive ? undefined : emptyNotice.title"
+          :description="fullTextActive ? undefined : emptyNotice.description"
         >
           <p v-if="fullTextActive" class="text-base text-ink-secondary">
             Kein Titel, kein Zitat, kein Debattenname und kein Kürzel eines Ministeriums

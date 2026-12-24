@@ -66,6 +66,9 @@ from there, so the script stays the single source.
    header), then **read the diff of `shared/data/genauigkeit.json`** before
    committing it. Words for a figure live in `shared/utils/genauigkeit.ts`. A
    new fault class needs its key in one group; the test fails otherwise.
+   Kärnten is out of the Länder tools while its drafts are not read
+   (`shared/utils/closedSources.ts`, 24.12.2026): the first record without
+   its §§ takes the sentences on Kärnten with it.
 6. **Copy.** Any changed sentence on `/ueber` is named to the maintainer with
    its old and new wording first.
 7. **Commit** with the `ship` skill. The message names the round's commit and
@@ -84,7 +87,7 @@ from there, so the script stays the single source.
    | Stations and their badges | `station.ts` against `stationBaseline.json` |
    | Which law an item reaches (the station „Bundesgesetzblatt", by route; motions too) | `harness:bgbl-reach -- --out <file>`, after the change `--vergleich <file>` |
    | Länder | `harness:land-guard`, `landStations.ts --cached-only` |
-   | Kärnten's §§ composed from the instructions | `ktnWording.ts --oracle` (cached only; `--ris` asks RIS for what the cache lacks, paced) |
+   | Kärnten's §§ composed from the instructions | `ktnWording.ts --oracle` (cached only; `--ris` asks RIS for what the cache lacks, paced); not while Kärnten's drafts are not read (`shared/utils/closedSources.ts`, 24.12.2026) |
    | What the page shows per § | `accounting.ts`, which needs a running server |
 
 3. **For each fix:**

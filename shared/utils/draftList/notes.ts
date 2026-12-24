@@ -5,12 +5,12 @@
  *
  * Pure and shared, so the server's feed says what the page says.
  */
-import type { AntraegeResponse, AntragKind, AntragRow, DraftStation, DraftStatus, FederalLaw, FederalLawsGap, FederalLawsOfPeriod, LandCode, LandLaw, OpenVorlage, RisConsultationKind, StaatsvertraegeResponse } from '../../types'
+import type { AntraegeResponse, AntragKind, AntragRow, DraftStation, DraftStatus, FederalLaw, FederalLawsGap, FederalLawsOfPeriod, LandCode, LandLaw, LandSourceState, OpenVorlage, RisConsultationKind, StaatsvertraegeResponse } from '../../types'
 import type { StationLevel } from '../draftStations'
 import { countLabelDe, formatDateDe, formatNumberDe } from '../format'
 import { GAP_LEAD_DE, type GapKind, gapDe, splitGap } from '../gaps'
 import { periodAgainstSource } from '../gp'
-import { LAND_CODES, LAND_NAME } from '../laender'
+import { LAND_CODES, LAND_DRAFTS_CLOSED, LAND_NAME, unreadLandObjectDe } from '../laender'
 import { ANTRAG_PATH_GPS } from '../motionPath'
 import { type CustomSpan, type DateWindow, windowDatesDe } from '../periodCalendar'
 import { choiceButtonLabelDe } from './choiceChips'
@@ -488,6 +488,18 @@ export function registerReachNote(counts: Partial<Record<LandCode, number>>): st
 }
 
 /**
+ * Under „Landesgesetze ohne zugeordneten Entwurf" too: the laws left out
+ * because their Land's drafts are not read (`LAND_DRAFTS_CLOSED`,
+ * 24.12.2026), so a missing tie says nothing. Null where none is.
+ */
+export function draftsClosedNoteDe(counts: Partial<Record<LandCode, number>>): string | null {
+  const lands = LAND_CODES.filter((land) => (counts[land] ?? 0) > 0)
+  if (!lands.length) return null
+  const n = lands.reduce((sum, land) => sum + counts[land]!, 0)
+  return gapDe('outOfScope', `ob es zu ${countLabelDe(n, 'Landesgesetz', 'Landesgesetzen')} ${landGenitiveDe(lands)} einen Entwurf gab. ${n === 1 ? 'Es steht' : 'Sie stehen'} deshalb hier nicht.`)
+}
+
+/**
  * Under „Alle ohne Entwurf" and its two items: the laws left out because
  * the document that would say „ohne Begutachtung" could not be read
  * (15.11.2026) — `silent` with `unread`, or `pending` once the page stopped
@@ -620,9 +632,9 @@ export function listGapOfText(id: string, place: ListGapPlace, text: string): Li
 /** The Bund's laws asked for and not to be had (`lawsUnreadable`). */
 export const LAWS_UNREADABLE_DE = 'die Gesetze des Bundes ohne Entwurf.'
 
-/** A Land whose drafts came and whose laws could not be read. */
+/** A Land whose laws could not be read: those without a draft where its drafts came, all of them where its drafts are not read. */
 export function landLawsUnreadableDe(land: LandCode): string {
-  return `die Gesetze ${oneLandGenitiveDe(land)} ohne zugeordneten Entwurf.`
+  return `die Gesetze ${oneLandGenitiveDe(land)}${LAND_DRAFTS_CLOSED.includes(land) ? '' : ' ohne zugeordneten Entwurf'}.`
 }
 
 /** The way to a Land's own list, after a gap sentence's dash. */
@@ -635,9 +647,9 @@ export function landLookUpParts(text: string, listUrl: string | null | undefined
     : [{ text: `${text}.` }]
 }
 
-/** A chosen Land an answer named unreadable: its name, and the way to its own list where the answer gives one. */
-export function unreadableLandParts(land: LandCode, listUrl: string | null | undefined): ListGapPart[] {
-  return landLookUpParts(LAND_NAME[land], listUrl)
+/** A chosen Land that was not read (`unreadLandObjectDe`), and the way to its own list where the answer gives one. */
+export function unreadableLandParts(land: LandCode, state: LandSourceState['state'], listUrl: string | null | undefined): ListGapPart[] {
+  return landLookUpParts(unreadLandObjectDe(land, state), listUrl)
 }
 
 /** The Länder's drafts whose further way could not be read, under a station tab. */

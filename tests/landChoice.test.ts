@@ -119,7 +119,20 @@ describe('landChoiceLinks', () => {
       { land: 'ktn', gap: 'unavailable', listUrl: 'https://land.example/ktn' },
       { land: 'noe', gap: 'unreadable', listUrl: 'https://land.example/noe' },
     ])
-    expect(LAND_CHOICE_DE.gapObject('ktn')).toBe('die Entwürfe in Begutachtung in Kärnten')
+    expect(LAND_CHOICE_DE.gapObject('noe', 'unreadable')).toBe('die Entwürfe in Begutachtung in Niederösterreich')
+  })
+
+  /* 24.12.2026 (`closedSources.ts`). */
+  it('says of a Land whose drafts are not read that they are not, and why, without a number and without an outage', () => {
+    const read = answer({ sbg: 3 }, { ktn: 'outOfScope' })
+    const rows = landOpenRows('ready', read)
+    expect(linkOf(landChoiceLinks(rows, null, {}), 'ktn')).toMatchObject({ count: null, spoken: 'Entwürfe in Begutachtung: nicht im Monitor' })
+    expect(landChoiceNotes(rows, read)).toEqual([
+      { key: 'ktn', kind: 'outOfScope', text: 'Entwürfe aus Kärnten. Die Website des Landes ist für Programme gesperrt', listUrl: 'https://land.example/ktn' },
+    ])
+    // The list below the choice names it already: not twice on one page.
+    expect(landChoiceNotes(rows, read, ['ktn'])).toEqual([])
+    expect(landChoiceNotes(rows, read, ['sbg'])).toHaveLength(1)
   })
 
   /* 23.12.2026: a running entry Tirol's list named without its Landtag number is in no count, and the line under the choice says so. */

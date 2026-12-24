@@ -18,7 +18,8 @@
  * its drafts (`.cache/eu-laender/server`); PDFs come from the harnesses'
  * disk caches (`.cache/eu-laender/docs`, `.harness-cache/land-guard-docs`,
  * `.harness-cache/land-stations-docs`); not Tirol's since 15.12.2026, when
- * the monitor stopped reading its Landtagsevidenz (`tirol.ts`). A
+ * the monitor stopped reading its Landtagsevidenz (`tirol.ts`), and not
+ * Kärnten's since 24.12.2026 (`closedSources.ts`). A
  * PDF in none of them is not fetched: the draft is counted as missing. Any
  * other request throws.
  *
@@ -55,6 +56,7 @@ import { argPair } from '../lib/args'
 import { DERIVED_CACHE } from '../../server/utils/cache/base'
 import { pagesOfBytes } from '../../server/utils/laender/texts/read'
 import { diffUnitKey } from '../../shared/utils/diffKey'
+import { LAND_DRAFTS_CLOSED } from '../../shared/utils/laender'
 import { isParagraphUnit } from '../../shared/utils/unitName'
 import { headingAddress, leadingAddress, ziffernOf } from '../../server/utils/explanations/risExplanations'
 import { articleNumberKey } from '../../server/utils/text/designation'
@@ -106,7 +108,7 @@ const pagesOf = (url: string) => {
 // --- The population ------------------------------------------------------
 const list = JSON.parse(readFileSync(`${EU}/server/${sha1('/api/laender?gp=XXVIII&status=all')}.json`, 'utf8')) as LaenderResponse
 const items = list.items
-  .filter((i) => i.land !== 't' && (!onlyLand || i.land === onlyLand) && (!show || i.id === show))
+  .filter((i) => i.land !== 't' && !LAND_DRAFTS_CLOSED.includes(i.land) && (!onlyLand || i.land === onlyLand) && (!show || i.id === show))
   .sort((a, b) => a.id.localeCompare(b.id))
 
 interface EntryLine { heading: string; law: string | null; paras: string[] }

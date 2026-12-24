@@ -39,6 +39,36 @@ What an entry holds, and the other areas: `docs/decisions.md`.
   decided text and its votes describe the reader until 15.12.2026; its
   parser, `LAND_PLENUM_TEXT.t` and `LAND_COMMITTEE_TEXT.t` stay, without
   effect, for the tests and for the day the Landtag allows it.
+- **A Land whose drafts are not read is a state of its own, never an
+  outage** (24.12.2026, maintainer; the reason in `foundations.md`, „A
+  `robots.txt` that excludes everything …"). Kärnten is the first:
+  `entwuerfe-ktn` in `closedSources.ts` closes its host, and
+  `LAND_DRAFTS_CLOSED` names the Land. No request goes out (`readerOf`
+  refuses before the reader is asked, the fetch refuses the host), and
+  `LandSourceState.state` is `outOfScope`: „Nicht im Monitor: Entwürfe aus
+  Kärnten. Die Website des Landes ist für Programme gesperrt.", with the
+  Land's own list linked where the list's note links it. Every place that
+  names an unreadable Land takes the state from there, so none says „Gerade
+  nicht abrufbar", offers to try again or counts the Land as none open, and
+  the Uptime probe passes over it.
+  - **The Land's page stays and its laws come from RIS** as rows of their
+    own. With the drafts unread their route is „nicht feststellbar", never
+    „ohne Begutachtung"; under „Ohne zugeordneten Entwurf" they are named
+    as missing rather than listed, and the list's words speak of laws alone.
+  - **A draft's address answers 404** with the reason and the way to the
+    Land's list, never „not found": the monitor cannot tell. Its feed and
+    calendar answer and say why they are empty (`foundations.md`, „An
+    unreadable Land …").
+  - **A sentence about all nine Länder names the Land as left out**
+    (`laenderReadDe`, `EXCEPT_CLOSED_DE`), and the pages of EU acts and
+    Grundsatzgesetze say that its drafts are missing.
+  - **`/datenlage`** marks the cells of its host „für Programme gesperrt";
+    the counts there and on `/genauigkeit` keep their day. The measuring
+    tools leave the Land out, also from copies saved before, as Tirol.
+  - **Switched on again** by removing the entry, all but the cells of
+    `/datenlage`, which are read anew (`tests/closedSources.test.ts`). The
+    reader, its fixtures and its tests stay. The entries below that
+    describe Kärnten's documents describe the reader until that day.
 - **A Land's running list is empty only where the page shows no trace of
   an entry** (09.12.2026). Tirol's reader had the rule since 23.11.2026;
   Niederösterreich, Vorarlberg and Burgenland now share it: a list link
@@ -60,7 +90,8 @@ What an entry holds, and the other areas: `docs/decisions.md`.
   maintenance page served with HTTP 200 is the Land's gap, not ours. The
   services that only ask whether a Land was read (`euMapService`,
   `bundLandMapService`, the Uptime probe) test for `ok`, so both states
-  count as unread there. The check
+  count as unread there; to the probe `outOfScope` is no failure (entry
+  above). The check
   sits in the reader, not in the probe: a probe that compares today's
   count with yesterday's needs state between runs and cannot tell an
   honest drop to zero from a broken one. Only the empty list is caught; a

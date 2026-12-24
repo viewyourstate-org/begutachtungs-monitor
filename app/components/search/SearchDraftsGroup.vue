@@ -35,7 +35,8 @@
 import type { LandCode } from '#shared/types'
 import { ALL_ARTS, type ArtView } from '~/utils/draftFilters'
 import { useFullTextSearch } from '~/composables/useFullTextSearch'
-import { LAND_NAME } from '#shared/utils/laender'
+import { landLawsUnreadableDe } from '#shared/utils/draftList/notes'
+import { unreadLandObjectDe } from '#shared/utils/laender'
 import { gapLabelDe } from '#shared/utils/gaps'
 import { risSource } from '#shared/utils/provenance'
 import { BUND_ADDRESSES } from '#shared/utils/quellenAdressen'
@@ -112,10 +113,10 @@ const listLink = computed(() => searchGroupLink(props.group, props.query))
             v-for="s in unreadableLandLaws"
             :key="`gesetze-${s.land}`"
             kind="unavailable"
-            :text="'die Gesetze ' + (s.land === 'w' ? 'Wiens' : 'des Landes ' + LAND_NAME[s.land]) + ' ohne zugeordneten Entwurf.'"
+            :text="landLawsUnreadableDe(s.land)"
             class="text-sm text-ink-muted"
           />
-          <GapNote v-for="s in listedUnreadableLaender" :key="s.land" :kind="s.state" :text="`${LAND_NAME[s.land]}.`" class="text-sm text-ink-muted" />
+          <GapNote v-for="s in listedUnreadableLaender" :key="s.land" :kind="s.state" :text="`${unreadLandObjectDe(s.land, s.state)}.`" class="text-sm text-ink-muted" />
           <ListGapNote v-for="g in landWithoutNumberGaps" :key="g.id" :gap="g" :query-of="filters.urlQueryWith" class="text-sm text-ink-muted" />
         </template>
       </template>

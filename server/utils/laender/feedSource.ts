@@ -14,7 +14,7 @@
 import type { H3Event } from 'h3'
 import type { LandCode, LandConsultation, LandSourceState } from '#shared/types'
 import { type FeedEntry, landWithoutNumberEntry } from '../feeds'
-import { LAND_CODES } from '#shared/utils/laender'
+import { LAND_CODES, landDraftsClosedDe } from '#shared/utils/laender'
 import { gapDe } from '#shared/utils/gaps'
 import { withoutNumberFeedDe } from '#shared/utils/landWithoutNumber'
 import { gpWindow } from '#shared/utils/gp'
@@ -33,18 +33,30 @@ export function feedSourceOf(event: H3Event): FeedSource {
 /**
  * A Land's drafts for its calendar, and the entries its list names without
  * the Landtag's number as events of their own (23.12.2026): a subscriber
- * keeps the Frist while the number is missing.
+ * keeps the Frist while the number is missing. `gap`: a Land whose drafts
+ * are not read has no event, and the calendar says why (`notReadGap`).
  */
-export async function landFeedItems(land: LandCode, gp: string): Promise<{ items: LandConsultation[]; withoutNumber: FeedEntry[] }> {
+export async function landFeedItems(land: LandCode, gp: string): Promise<{ items: LandConsultation[]; withoutNumber: FeedEntry[]; gap: string | null }> {
   const window = gpWindow(gp)
-  if (!window) return { items: [], withoutNumber: [] }
+  if (!window) return { items: [], withoutNumber: [], gap: null }
   // Loaded here, not at the top: the Bund's feed must not pull in the Länder readers (and the route tests run without Nitro).
   const { readLaenderInWindow } = await import('./sources')
   const { items, sources } = await readLaenderInWindow(window, 'all', [land], true)
   const source = sources[0]
+  if (source?.state === 'outOfScope') return { items: [], withoutNumber: [], gap: notReadGap(land) }
   // A Land that cannot be read is an error, never an empty feed: a reader would take „nothing new" for an answer.
   if (source?.state !== 'ok') throw createError({ statusCode: 503, statusMessage: 'Gerade nicht abrufbar' })
-  return { items, withoutNumber: (source.withoutNumber ?? []).map((e) => landWithoutNumberEntry(land, e, source.listUrl)) }
+  return { items, withoutNumber: (source.withoutNumber ?? []).map((e) => landWithoutNumberEntry(land, e, source.listUrl)), gap: null }
+}
+
+/**
+ * What the calendar and the feed of a Land whose drafts are not read say of
+ * themselves (24.12.2026, `closedSources.ts`): valid, empty and with the
+ * reason. No error, as an outage is: a subscriber's app would ask again
+ * for good and never say why.
+ */
+function notReadGap(land: LandCode): string {
+  return gapDe('outOfScope', `${landDraftsClosedDe(land)}.`)
 }
 
 /** The gap a Land's RSS feed names while only its running drafts could be read. */
@@ -64,6 +76,7 @@ export async function landRssItems(land: LandCode, gp: string): Promise<{ items:
   if (!window) return { items: [], gap: null }
   const { readLaenderInWindow } = await import('./sources')
   const whole = await readLaenderInWindow(window, 'all', [land], true)
+  if (whole.sources[0]?.state === 'outOfScope') return { items: [], gap: notReadGap(land) }
   if (whole.sources[0]?.state === 'ok') return { items: whole.items, gap: withoutNumberGap(land, whole.sources[0]) }
   const running = await readLaenderInWindow(window, 'open', [land], true)
   if (running.sources[0]?.state !== 'ok' || !running.items.length) {

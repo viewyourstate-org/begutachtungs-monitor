@@ -10,6 +10,7 @@ import { RIS_KIND_LABEL } from '#shared/utils/risConsultations'
 import { citeLineDe } from '#shared/utils/citations'
 import { formatDateDe, todayIso } from '#shared/utils/format'
 import { LAND_GAP_ROWS_DE, landFristElsewhere, landFristElsewhereRows, landFristGapRows, landTguDocument, type LandGap } from '~/utils/landDraftFacts'
+import { sourceClosedOf } from '~/utils/notFollowed'
 import type { EuTimelineContext } from '~/utils/euRecht'
 import { fristFact, fristStateDe } from '~/utils/deadlines'
 import type { StationId } from '~/utils/spine'
@@ -66,9 +67,10 @@ const { data, error, refresh, status } = await useFetch<LandDraftDetail>(
 )
 
 /* 404 and 410 become the site's error page; 410 carries the Land's reason,
-   in the body (`data.reason`) because a status message loses its umlauts. */
+   in the body (`data.reason`) because a status message loses its umlauts,
+   and the 404 of a Land that is not read its own (`sourceClosedOf`). */
 function raise(e: { statusCode?: number; data?: unknown } | null | undefined): void {
-  if (e?.statusCode === 404) throw createError({ statusCode: 404, statusMessage: 'Entwurf nicht gefunden', fatal: true })
+  if (e?.statusCode === 404) throw createError({ statusCode: 404, statusMessage: 'Entwurf nicht gefunden', data: sourceClosedOf(e) ?? undefined, fatal: true })
   if (e?.statusCode === 410) {
     const reason = (e.data as { data?: { reason?: string } } | undefined)?.data?.reason
     throw createError({ statusCode: 410, statusMessage: 'Gone', data: { reason: reason ?? 'Diesen Entwurf führt das Land nicht mehr.' }, fatal: true })

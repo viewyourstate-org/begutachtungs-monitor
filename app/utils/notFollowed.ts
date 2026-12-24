@@ -13,18 +13,18 @@
  * shows. The words are here, not in the templates, so a second language can
  * replace them.
  *
- * Since 24.12.2026 also the refusal of a Landtag's motion whose register is
- * not read (`registerClosedOf`): there the monitor cannot tell whether the
- * motion exists, and claims neither.
+ * Since 24.12.2026 also the refusal of a Landtag's motion or a Land's draft
+ * whose source is not read (`sourceClosedOf`): there the monitor cannot tell
+ * whether the item exists, and claims neither.
  *
  * Pure module: no Nuxt auto-imports.
  */
-import type { LandCode, RegisterClosedData } from '#shared/types'
+import type { LandCode, SourceClosedData } from '#shared/types'
 import { ANLIEGEN_PATH, ANLIEGEN_SECTION_DE } from '#shared/utils/anliegen'
 import { gapDe } from '#shared/utils/gaps'
 import { BUND_ANLIEGEN_PATH } from '#shared/utils/levelPaths'
 import { GP_RE } from '#shared/utils/gp'
-import { LAND_CODES } from '#shared/utils/laender'
+import { LAND_CODES, LAND_NAME, landDraftsClosedDe } from '#shared/utils/laender'
 import { LAND_ANTRAG_DE, landRegisterClosedDe, landtageDe } from '#shared/utils/landAntraege'
 import { isSafeLinkHref } from '#shared/utils/safeExternalUrl'
 
@@ -79,18 +79,26 @@ export function notFollowedOf(err: unknown): NotFollowed | null {
   return anliegenFrom ? { parliamentUrl, followedAt, anliegenFrom } : { parliamentUrl, followedAt }
 }
 
-/** The words where a Landtag's register is not read: the list's own sentence, and where the motions stand. */
-export const REGISTER_CLOSED_DE = {
-  title: 'Anträge aus diesem Landtag zeigt der Monitor nicht',
-  text: (land: LandCode) => gapDe('outOfScope', `${LAND_ANTRAG_DE.many} ${landtageDe([land])}. ${landRegisterClosedDe(1)} Die Anträge stehen im Register des Landtags.`),
-  link: 'Zum Register des Landtags',
-} as const
+/** The words where a page's source is not read: the list's own sentence, and where the items stand. */
+export const SOURCE_CLOSED_DE: Readonly<Record<SourceClosedData['closed'], { title: (land: LandCode) => string; text: (land: LandCode) => string; link: string }>> = {
+  antraege: {
+    title: () => 'Anträge aus diesem Landtag zeigt der Monitor nicht',
+    text: (land) => gapDe('outOfScope', `${LAND_ANTRAG_DE.many} ${landtageDe([land])}. ${landRegisterClosedDe(1)} Die Anträge stehen im Register des Landtags.`),
+    link: 'Zum Register des Landtags',
+  },
+  entwuerfe: {
+    title: (land) => `Entwürfe aus ${LAND_NAME[land]} zeigt der Monitor nicht`,
+    text: (land) => gapDe('outOfScope', `${landDraftsClosedDe(land)}. Die Entwürfe stehen auf der Website des Landes.`),
+    link: 'Zur Liste des Landes',
+  },
+}
 
-/** That refusal's data out of an error, or null where it is none (`RegisterClosedData`). */
-export function registerClosedOf(err: unknown): RegisterClosedData | null {
+/** That refusal's data out of an error, or null where it is none (`SourceClosedData`). */
+export function sourceClosedOf(err: unknown): SourceClosedData | null {
   const d = refusalDataOf(err)
-  const land = LAND_CODES.find((l) => l === d?.registerClosed)
-  const registerUrl = d?.registerUrl
-  if (!land || typeof registerUrl !== 'string' || !isSafeLinkHref(registerUrl)) return null
-  return { registerClosed: land, registerUrl }
+  const land = LAND_CODES.find((l) => l === d?.land)
+  const closed = d?.closed
+  const sourceUrl = d?.sourceUrl
+  if (!land || (closed !== 'antraege' && closed !== 'entwuerfe') || typeof sourceUrl !== 'string' || !isSafeLinkHref(sourceUrl)) return null
+  return { closed, land, sourceUrl }
 }

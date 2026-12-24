@@ -426,7 +426,8 @@ the reasoning in full stands in that component's header comment.
   within the page's budget a 503 the page offers to retry. Where the Land's
   register is not read (`closedSources.ts`, 24.12.2026), every address is a
   404 that gives the reason in the list's own „Nicht im Monitor" sentence
-  and links the register (`registerClosedOf`, `error.vue`): the monitor
+  and links the register (`sourceClosedOf`, `error.vue`; a draft's page of a
+  Land whose drafts are not read answers the same way): the monitor
   cannot tell whether the motion exists, so it says neither „nicht
   gefunden" nor that it does.
 - **A dated record is folded at a chapter's end on the sheet a list stands
@@ -1223,7 +1224,8 @@ the reasoning in full stands in that component's header comment.
   new source's cells „für Programme gesperrt" until the publisher has
   answered (Tirol's petition overview: Liste, Unterstützungen, Verlauf,
   Erledigung). A source the monitor already reads keeps its cells while it
-  asks (`foundations.md`); with a no they turn too. The same for a 403, a
+  asks (`foundations.md`); with a no they turn too, and where the monitor stops
+  reading it without one (Kärnten, 24.12.2026). The same for a 403, a
   CAPTCHA and a `robots.txt` that fails (RFC 9309 reads an unreachable one
   as excluding everything): a cell whose only place turns programs away is
   „für Programme gesperrt", also where nobody could see what people find

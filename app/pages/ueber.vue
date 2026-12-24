@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { EXCEPT_CLOSED_DE, LAND_DRAFTS_CLOSED, laenderReadDe } from '#shared/utils/laender'
 import { isSiteFeedbackOn } from '#shared/utils/siteFeedback'
 import { REPORT_LABEL_DE } from '~/utils/contact'
 import { PAGE_NAME_DE } from '#shared/utils/pageNames'
@@ -31,7 +32,7 @@ const contact = useContact()
         Der Begutachtungs-Monitor folgt einem Gesetz durch seine Entstehung
         und zeigt, wo man sich beteiligen kann. Er beginnt in der
         Begutachtung, in der jede und jeder Stellung nehmen kann: welche
-        Entwürfe des Bundes und der neun Länder gerade offen sind, wann die
+        Entwürfe des Bundes und {{ laenderReadDe('gen') }} gerade offen sind, wann die
         Fristen enden und welche Organisationen Stellung genommen haben.
       </p>
       <p>
@@ -71,8 +72,8 @@ const contact = useContact()
     <ProseSection id="how" heading="Wie es funktioniert">
       <p>
         Alle Daten stammen aus amtlichen Quellen: vom Parlament, aus dem
-        Rechtsinformationssystem des Bundes, von den Seiten der neun Länder
-        und einiger Landtage, aus EUR-Lex und von der Europäischen Kommission.
+        Rechtsinformationssystem des Bundes, von den Seiten einiger Landtage
+        und {{ laenderReadDe('gen') }}, aus EUR-Lex und von der Europäischen Kommission.
         Der Monitor ruft sie bei Bedarf ab und hält sie kurz im
         Zwischenspeicher; eine eigene Datenbank gibt es nicht. Was sonst auf
         dem Server liegt, steht in der
@@ -141,7 +142,7 @@ const contact = useContact()
     <ProseSection id="subscribe" heading="Abonnieren">
       <p>
         Neue Entwürfe und ihre Fristen lassen sich ohne Registrierung als
-        Kalender oder RSS-Feed abonnieren, für den Bund und jedes Land
+        Kalender oder RSS-Feed abonnieren, für den Bund und jedes Land{{ EXCEPT_CLOSED_DE }}
         einzeln, eine gefilterte Liste auch als eigenen RSS-Feed, mit dem
         Kalender oder Feed-Reader, den man ohnehin nutzt:
         <NuxtLink to="/abonnieren" class="link-inline">{{ PAGE_NAME_DE['/abonnieren'] }}</NuxtLink>.
@@ -212,9 +213,12 @@ const contact = useContact()
       <p>
         Fristen, Zahlen und Dokumente übernimmt der Monitor aus den
         amtlichen Quellen und verlinkt jede Angabe auf ihr Original. Sie
-        sind so vollständig und so richtig wie die Quelle selbst. Nennt ein
-        Land keine Frist, rechnet der Monitor sie aus dem Schreiben des
-        Landes und sagt das dazu.
+        sind so vollständig und so richtig wie die Quelle selbst.
+        <!-- Only Kärnten's letters give the monitor a Frist to reckon (`deadlineFrom`). -->
+        <template v-if="!LAND_DRAFTS_CLOSED.includes('ktn')">
+          Nennt ein Land keine Frist, rechnet der Monitor sie aus dem
+          Schreiben des Landes und sagt das dazu.
+        </template>
       </p>
       <p>
         Was der Monitor selbst ableitet, sagt er dazu: welche
@@ -259,9 +263,11 @@ const contact = useContact()
           bestätigt oder bei denen der Gesetzestext des Entwurfs in zwei
           Fassungen (XML und PDF) dasselbe sagt wie unser Ergebnis; dort
           steht beim Paragraphen, worin die Textgegenüberstellung abweicht.
-          In Kärnten druckt die Textgegenüberstellung nur die Anweisungen;
-          dort setzt der Monitor den neuen Wortlaut selbst zusammen, und
-          jeder solche Paragraph trägt „nicht geprüft“.
+          <template v-if="!LAND_DRAFTS_CLOSED.includes('ktn')">
+            In Kärnten druckt die Textgegenüberstellung nur die Anweisungen;
+            dort setzt der Monitor den neuen Wortlaut selbst zusammen, und
+            jeder solche Paragraph trägt „nicht geprüft“.
+          </template>
           Im Zweifel gilt das verlinkte Original. Welche Fehler
           seine Prüfungen fangen und welche nicht, steht unter
           <NuxtLink to="/genauigkeit" class="link-inline">Genauigkeit</NuxtLink>.

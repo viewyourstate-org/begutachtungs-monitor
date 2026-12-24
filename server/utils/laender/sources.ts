@@ -22,7 +22,7 @@ import type {
   LaenderResponse,
   LandStatement,
 } from '#shared/types'
-import { LAND_CODES } from '#shared/utils/laender'
+import { LAND_CODES, LAND_DRAFTS_CLOSED } from '#shared/utils/laender'
 import { landDraftDate, landDraftInWindow } from '#shared/utils/draftOrder'
 import { todayIso } from '#shared/utils/format'
 import { type UpstreamPolicy, UpstreamHttpError, upstreamText } from '../upstream/fetch'
@@ -107,7 +107,7 @@ import {
   type StmkLandtagReads,
 } from './stmkLandtag'
 import { VBG_FORM, VBG_LIST, VBG_NUMBER_RE, VBG_RETENTION, VBG_STATEMENTS_GAP, parseVbgFormUrl, parseVbgList } from './vorarlberg'
-import { LandSourceError, landSourceStateOf } from './gate'
+import { LandNotReadError, LandSourceError, landSourceStateOf } from './gate'
 import { draftKindOfTitle } from './draftKind'
 import { LandSession } from './session'
 import { pdfPages } from './texts/read'
@@ -1328,6 +1328,17 @@ const READERS: Record<LandCode, LandReader> = {
   w: wien,
 }
 
+/**
+ * The reader of a Land that is read. Whoever asks a Land for its drafts
+ * takes the reader from here: for a Land whose drafts are not read
+ * (`LAND_DRAFTS_CLOSED`) it throws before anything is asked. `READERS`
+ * itself is for the address of the Land's list alone.
+ */
+function readerOf(land: LandCode): LandReader {
+  if (LAND_DRAFTS_CLOSED.includes(land)) throw new LandNotReadError(land)
+  return READERS[land]
+}
+
 /* ------------------------------------------------------------------ *
  * The Kundmachung, searched where the Land records none
  * ------------------------------------------------------------------ */
@@ -1339,7 +1350,7 @@ const READERS: Record<LandCode, LandReader> = {
  */
 const lgblAssignment = defineCachedFunction(
   async (land: LandCode): Promise<Record<string, LgblResult>> => {
-    const [drafts, index] = await Promise.all([READERS[land].all(), fetchLgblIndex(land)])
+    const [drafts, index] = await Promise.all([readerOf(land).all(), fetchLgblIndex(land)])
     return Object.fromEntries(matchLgbl(drafts, index, todayIso()))
   },
   { name: 'land-lgbl-assignment', base: DERIVED_CACHE, getKey: (land: LandCode) => land, ...staleWithin(DAY_SCALE_TTL_S, DAY_STALE_S) },
@@ -1407,20 +1418,21 @@ interface LandRowsRead {
  * `active` is decided here, per request, as the rows' is by their caller.
  */
 async function readLandRows(land: LandCode, rows: (reader: LandReader) => Promise<LandConsultation[]>): Promise<LandRowsRead> {
-  const reader = READERS[land]
+  const reader = readerOf(land)
   const [read, withoutNumber] = await Promise.all([rows(reader), reader.withoutNumber?.() ?? []])
   return { rows: read, withoutNumber: withLandEntriesActiveOn(withoutNumber) }
 }
 
 /** A Land's state after its read: the entries without a number only where it read, and only those of what was asked (`keep`). */
 function landSourceOf(land: LandCode, result: PromiseSettledResult<LandRowsRead>, keep: (entry: LandEntryWithoutNumber) => boolean): LandSourceState {
-  if (result.status === 'rejected') console.warn(`[laender] ${land} nicht abrufbar:`, result.reason instanceof Error ? result.reason.message : result.reason)
+  const state = landSourceStateOf(result)
+  if (result.status === 'rejected' && state !== 'outOfScope') console.warn(`[laender] ${land} nicht abrufbar:`, result.reason instanceof Error ? result.reason.message : result.reason)
   const withoutNumber = result.status === 'fulfilled' ? result.value.withoutNumber.filter(keep) : []
-  return { land, state: landSourceStateOf(result), listUrl: READERS[land].listUrl, ...(withoutNumber.length ? { withoutNumber } : {}) }
+  return { land, state, listUrl: READERS[land].listUrl, ...(withoutNumber.length ? { withoutNumber } : {}) }
 }
 
 /**
- * Every Land the monitor reads. Only RUNNING Begutachtungen leave here:
+ * Every Land, one that is not read by its state alone. Only RUNNING Begutachtungen leave here:
  * Wien and Oberösterreich keep expired entries on their lists.
  */
 export async function readLaender(): Promise<LaenderRead> {
@@ -1493,7 +1505,7 @@ export async function readLaenderInWindow(
  * Begutachtung. Only the Land's record counts, never our title search.
  */
 export async function draftsSharingKundmachung(land: LandCode, nr: string, exceptId: string): Promise<LandConsultation[]> {
-  const all = await READERS[land].all()
+  const all = await readerOf(land).all()
   return all.filter((d) =>
     d.id !== exceptId && d.stage && d.stage !== 'unknown' && d.stage.station === 'bgbl' && d.stage.via !== 'suche' && d.stage.detail === nr)
 }
@@ -1526,10 +1538,12 @@ export function isLandNumber(land: LandCode, number: string): boolean {
  * (`resolveKundmachung`, which for Salzburg also brings the Landtag's
  * procedure) — and the comparisons its texts allow (`comparisonsOf`).
  * `chain`: the Land's own join a page asks for (`LandReader.chain`); the
- * readers that go through every draft leave it off.
+ * readers that go through every draft leave it off. Throws for a Land
+ * whose drafts are not read (`LandNotReadError`); a page's route refuses
+ * it first (`refuseUnreadLand`).
  */
 export async function readLandDraft(land: LandCode, number: string, opts: { chain?: boolean } = {}): Promise<LandDraftDetail | null> {
-  const reader = READERS[land]
+  const reader = readerOf(land)
   const record = await reader.detail(number)
   if (!record) return null
   const [searched] = await withLgblSearch(land, [record.draft])
@@ -1564,9 +1578,12 @@ export async function readLandDraft(land: LandCode, number: string, opts: { chai
  * the under-claiming side — and one the page moves to another
  * Landesgesetzblatt leaves that one without a join, where Salzburg's
  * Vorlage heading still says „consulted". Throws where the register or the
- * index could not be read: then nothing about joins is known.
+ * index could not be read: then nothing about joins is known. Null where
+ * the Land's drafts are not read (`LAND_DRAFTS_CLOSED`): nothing is known
+ * either, and that is no failure.
  */
-export async function landJoins(land: LandCode): Promise<{ drafts: LandConsultation[]; joins: Map<string, string> }> {
+export async function landJoins(land: LandCode): Promise<{ drafts: LandConsultation[]; joins: Map<string, string> } | null> {
+  if (LAND_DRAFTS_CLOSED.includes(land)) return null
   const [drafts, assigned] = await Promise.all([READERS[land].all(), lgblAssignment(land)])
   const joins = new Map<string, string>()
   for (const d of drafts) {

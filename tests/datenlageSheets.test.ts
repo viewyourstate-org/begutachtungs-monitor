@@ -219,7 +219,10 @@ describe('the legend and the fold of each sheet', () => {
     // (the Vorlage carries the Begutachtung's Geschäftszahl), Texte „partialNone" became
     // „published" (Vorlage and Beschluss carry the law text in Word, read). Its vote, read from the
     // Beschluss's head (17.12.2026): one „publishedNone" became „published".
-    expect(counts(DATENLAGE_DRAFT_SHEET)).toEqual({ published: 34, partial: 25, none: 13, publishedNone: 10, derived: 8, publishedPart: 5, partialNone: 10, closed: 5 })
+    // Kärnten's drafts are not read since 24.12.2026 (robots.txt and Impressum): eight cells of its
+    // host became „closed" (three „published", three „partial", a „derived", a „publishedPart"), and
+    // the Kundmachung, which its pages do not name and the monitor no longer matches, „none".
+    expect(counts(DATENLAGE_DRAFT_SHEET)).toEqual({ published: 31, partial: 22, none: 14, publishedNone: 10, derived: 6, publishedPart: 4, partialNone: 10, closed: 13 })
     // 11.12.2026: a limit by the monitor's own rule reads whole, a gap of the source moves to
     // the fill; „liest einen Teil“ and „liest es nicht“ name only work not done yet.
     expect(counts(DATENLAGE_EU_SHEET)).toEqual({ published: 3, partial: 3, publishedPart: 1, publishedNone: 1 })
@@ -324,7 +327,8 @@ describe('the legend and the fold of each sheet', () => {
       }
     }
     expect(datenlageSheetByMark(DATENLAGE_DRAFT_SHEET, 'tgu').map((g) => g.label)).toEqual([
-      'veröffentlicht', 'veröffentlicht, der Monitor liest einen Teil davon', 'teilweise veröffentlicht', 'teilweise veröffentlicht, der Monitor liest es nicht', 'für Programme gesperrt',
+      // „veröffentlicht, der Monitor liest einen Teil davon" was Kärnten's alone until 24.12.2026.
+      'veröffentlicht', 'teilweise veröffentlicht', 'teilweise veröffentlicht, der Monitor liest es nicht', 'für Programme gesperrt',
     ])
   })
 })
@@ -522,7 +526,7 @@ describe('the two tables folded into the first (04.12.2026)', () => {
         // 15.12.2026: the sentence on Tirol's draft pages went with the reading of the Landtagsevidenz.
         after: '. Die Seiten des Monitors lesen daraus nicht.',
       },
-      frist: 'Das Ende der Frist, das Kärnten und Salzburg nach dem Abschluss der Begutachtung nicht mehr nennen, zeigt der Monitor dann auch nicht mehr. Für Entwürfe, deren Begutachtung am 02.11.2026 oder später lief, steht es in der täglichen Kopie der Listen auf seinem Server; die Seiten des Monitors lesen daraus nicht.',
+      frist: 'Das Ende der Frist, das Salzburg nach dem Abschluss der Begutachtung nicht mehr nennt, zeigt der Monitor dann auch nicht mehr. Für Entwürfe, deren Begutachtung am 02.11.2026 oder später lief, steht es in der täglichen Kopie der Listen auf seinem Server; die Seiten des Monitors lesen daraus nicht.',
     })
     expect(DATENLAGE_DRAFT_SHEET.steps.find((s) => s.key === 'archive')!.keptByMonitor).toBe(kept.archive)
     expect(kept.archive).toMatchObject({ link: DATENSCHUTZ_HOSTING_LINK })
@@ -552,8 +556,8 @@ describe('the two tables folded into the first (04.12.2026)', () => {
     // 15.12.2026: the Landtag's naming is shut to programs; what stays is the monitor's title search, its hatch.
     expect(cellOf('t', 'kundmachung')).toEqual({ source: 'none', derived: true, text: 'für Gesetze nennt es nur die Landtagsevidenz, die der Landtag Programme nicht lesen lässt, für Verordnungen niemand; der Monitor sucht es über den Titel' })
     expect(cellOf('ooe', 'kundmachung')).toEqual({ source: 'partial', monitor: 'all', text: 'für Gesetze vom Landtag genannt, für Verordnungen nicht' })
-    // 14.12.2026: the archive of 2021 names the end of the Frist, and the reader reads it.
-    expect(cellOf('ktn', 'frist')).toEqual({ source: 'partial', monitor: 'all', text: 'bei Gesetzesentwürfen nur, solange die Begutachtung läuft, und im Archiv von 2021; bei Verordnungen teils nur „vier Wochen ab Zustellung“, die Frist rechnet dann der Monitor' })
+    // 14.12.2026: the archive of 2021 names the end of the Frist; since 24.12.2026 none of it is read.
+    expect(cellOf('ktn', 'frist')).toEqual({ source: 'closed', text: 'bei Gesetzesentwürfen nur, solange die Begutachtung läuft, und im Archiv von 2021; bei Verordnungen teils nur „vier Wochen ab Zustellung“' })
   })
 })
 

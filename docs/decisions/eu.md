@@ -114,7 +114,7 @@ The code names the EU rules D1 to D7; this is where they are defined
   act a draft of the Bund or of any Land carries out, and each row says
   whose drafts they are, so its counts are the ones `/suche` shows. A
   Land the build could not read keeps its sentence in the box's head
-  (`incompleteNoteDe`). Until 10.12.2026 the site's chips selected the
+  (`incompleteNotesDe`). Until 10.12.2026 the site's chips selected the
   acts here as on every list, opening on the Bund alone. The windows and
   the Citizens' Initiatives, which stood on it until then, have pages of
   their own; a link from before with those sections' fragments,

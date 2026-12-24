@@ -24,7 +24,7 @@
  */
 import type { DashboardEnacted, DashboardLaender, DashboardPayload, LaenderResponse } from '#shared/types'
 import { compareRowsByFrist, draftRows } from '#shared/utils/draftOrder'
-import { LAND_NAME } from '#shared/utils/laender'
+import { unreadLandObjectDe } from '#shared/utils/laender'
 import { SITE_LEVEL_LABEL_DE } from '#shared/utils/levelPaths'
 import { useLateFetch } from '~/composables/useLateFetch'
 import { halfState } from '~/utils/draftFilters'
@@ -227,7 +227,7 @@ const recentHref = computed(() => laenderEnactedHref(isFallbackGp(enactedGp.valu
           <!-- A Land that could not be read is named: its rows are missing,
                and the box must not read as if it had promulgated nothing. -->
           <GapNote v-for="s in recentUnreadable" :key="s.land" :kind="s.state" class="text-sm text-ink-muted">
-            {{ LAND_NAME[s.land] }}<template v-if="s.listUrl"> –
+            {{ unreadLandObjectDe(s.land, s.state) }}<template v-if="s.listUrl"> –
               <ExternalLink :href="s.listUrl" class="link-inline font-medium">{{ LAND_CHOICE_DE.lookUp }}</ExternalLink></template>.
           </GapNote>
           <GapNote v-if="LAENDER_NOT_TO_BGBL_DE && LAENDER_TO_BGBL.length" :text="LAENDER_NOT_TO_BGBL_DE" class="text-sm text-ink-muted" />

@@ -24,7 +24,7 @@
 import type { LandCode } from '../types'
 import { ANLIEGEN_PATH, ANLIEGEN_SECTION_DE } from './anliegen'
 import { EU_BASE_PATH } from './eu'
-import { LAND_CODES, LAND_NAME, LAND_SLUG, parseSourceList } from './laender'
+import { LAND_CODES, LAND_DRAFTS_CLOSED, LAND_NAME, LAND_SLUG, parseSourceList } from './laender'
 import { EU_BAR_LABEL_DE, LEVEL_LABEL_DE } from './levels'
 
 export type SiteLevel = 'eu' | 'bund' | 'laender'
@@ -134,9 +134,9 @@ export function levelBackDe(level: SiteLevel): { to: string; label: string } {
   return { to: SITE_LEVEL_PATH[level], label: SITE_LEVEL_LABEL_DE[level] }
 }
 
-/** A Land's list page's name: „Entwürfe des Landes Salzburg". */
+/** A Land's list page's name: „Entwürfe des Landes Salzburg", or by its laws, which come from RIS, where the Land's drafts are not read. */
 export function landListNameDe(land: LandCode): string {
-  return `Entwürfe des Landes ${LAND_NAME[land]}`
+  return `${LAND_DRAFTS_CLOSED.includes(land) ? 'Gesetze' : 'Entwürfe'} des Landes ${LAND_NAME[land]}`
 }
 
 /**

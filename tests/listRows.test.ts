@@ -19,6 +19,7 @@
 import { readFileSync } from 'node:fs'
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest'
 import type { LandAntraegeListResponse, LandCode, LandEntryWithoutNumber, LandSourceState } from '../shared/types'
+import type * as ClosedSources from '../shared/utils/closedSources'
 import { splitGap } from '../shared/utils/gaps'
 import { LAND_CODES } from '../shared/utils/laender'
 import type { DraftFilterValues } from '../shared/utils/draftList/filters'
@@ -30,6 +31,14 @@ import { listNotesOf } from '../shared/utils/draftList/listNotes'
 import { draftCountLineDe } from '../shared/utils/draftList/countLine'
 import { LAND_ANTRAEGE_CLOSED } from '../shared/utils/landAntraege'
 import { answerOf, type DataState } from './helpers/draftListFixtures'
+
+/* The oracle's fake server answers for all nine Länder, so here every Land's
+ * drafts are read; what the list says of one whose drafts are not is held in
+ * `tests/closedSources.test.ts` (24.12.2026). */
+vi.mock('../shared/utils/closedSources', async (actual) => {
+  const real = await actual<typeof ClosedSources>()
+  return { ...real, isClosedSource: (key: ClosedSources.ClosedSourceKey) => !key.startsWith('entwuerfe-') && real.isClosedSource(key) }
+})
 
 /** „Today" of the oracle: the span's open end reads it as the address is read. */
 const NOW = new Date('2026-12-20T10:00:00+01:00')

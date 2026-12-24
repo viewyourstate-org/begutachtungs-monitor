@@ -144,6 +144,7 @@ import { normalizeText } from '../../server/utils/lawtext/normalize'
 import { MIN_NEW_WORDS, draftBags, draftWordBag } from '../../server/utils/annex/rightColumn'
 import type { TextBlock } from '../../server/utils/lawtext/lawUnits'
 import { diffTokens } from '../../server/utils/diff/wordDiff'
+import { LAND_DRAFTS_CLOSED } from '../../shared/utils/laender'
 import { donorSentence, keptSentenceGone, lastSentenceGone, raisedNumber, secondSentenceGone, swappedWord } from '../lib/rightColumnFaults'
 
 /* Not Tirol since 15.12.2026: the Landtag does not let programs read its
@@ -152,8 +153,9 @@ import { donorSentence, keptSentenceGone, lastSentenceGone, raisedNumber, second
    their tests, for the day the Landtag allows it (`tirol.ts`). */
 const LANDS: LandCode[] = ['ooe', 'sbg', 'vbg', 'w']
 /* Kärnten's answers are dumped too (`tgu.jsonl`): the RIS check is the same
-   for every Land, the guard is not asked of Kärnten (`withoutUndrafted`). */
-const TGU_LANDS: LandCode[] = [...LANDS, 'ktn']
+   for every Land, the guard is not asked of Kärnten (`withoutUndrafted`).
+   Not while its drafts are not read (`closedSources.ts`, 24.12.2026). */
+const TGU_LANDS: LandCode[] = [...LANDS, 'ktn' as const].filter((land) => !LAND_DRAFTS_CLOSED.includes(land))
 const outDir = argPair('out')
 const onlyLand = argPair('land') as LandCode | undefined
 const show = argPair('show')

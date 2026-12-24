@@ -235,7 +235,9 @@ export const DATENLAGE_STEPS: readonly DatenlageStepInfo[] = [
     needed: 'Beginn und Ende der Frist als Datum, auch im Archiveintrag.',
     // 05.12.2026: as at „Archiv" above. The daily copy holds a Frist from the days the
     // Land's list still stated it, so only for drafts that ran on or after 02.11.2026.
-    keptByMonitor: 'Das Ende der Frist, das Kärnten und Salzburg nach dem Abschluss der Begutachtung nicht mehr nennen, zeigt der Monitor dann auch nicht mehr. Für Entwürfe, deren Begutachtung am 02.11.2026 oder später lief, steht es in der täglichen Kopie der Listen auf seinem Server; die Seiten des Monitors lesen daraus nicht.',
+    // Without Kärnten since 24.12.2026, which drops it too: its drafts are not read, and the
+    // copy takes in no more of its lists.
+    keptByMonitor: 'Das Ende der Frist, das Salzburg nach dem Abschluss der Begutachtung nicht mehr nennt, zeigt der Monitor dann auch nicht mehr. Für Entwürfe, deren Begutachtung am 02.11.2026 oder später lief, steht es in der täglichen Kopie der Listen auf seinem Server; die Seiten des Monitors lesen daraus nicht.',
   },
   {
     key: 'statements',
@@ -393,39 +395,33 @@ const LAND_STATE: Record<LandCode, Record<CoverageRow, StateAndText>> = {
     // Gesetzesentwürfe and 20 under Verordnungsentwürfe; the two running drafts none yet.
     statements: ['published', R.afterFrist],
   },
+  // Not read since 24.12.2026 (`entwuerfe-ktn` in `closedSources.ts`): the drafts, their
+  // documents and what became of them stand on www.ktn.gv.at alone, whose robots.txt excludes
+  // programs and whose Impressum asks for a written permission. So „closed", each cell with
+  // what the pages show people, as read until then; switched on again, the cells go back to
+  // what the reader takes from them (the states of 14.12.2026).
   ktn: {
-    // 30 drafts on the page of Verordnungsentwürfe on 14.12.2026; 25 in the count of
-    // 14.12.2026 (periods XXVI–XXVIII).
-    verordnungen: ['published'],
+    // 30 drafts on the page of Verordnungsentwürfe on 14.12.2026.
+    verordnungen: ['closed', 'auf einer eigenen Seite'],
     // 14.12.2026: the page of 2021 names the end of the Frist („Begutachtungsfrist:
-    // 16.12.2021"; 23 of the 25 entries of the fixture of 23.10.2026, 23 closed rows in the
-    // count of 14.12.2026); those of 2022 to 2026 name no date. Beginn on none.
-    archive: ['partial', 'seit 2021; das Archiv nennt keinen Beginn, das Ende der Frist nur für 2021'],
-    // The Frist the monitor reckons: `deadlineFrom`, Kärnten's figure at this cell. The count
-    // of the dropped end stands beside the first clause (`deadlineDroppedFigure`).
-    // The archive of 2021 writes its dates in digits („16.12.2021"); `fristOf` reads them since
-    // 14.12.2026.
-    frist: ['partial', 'bei Gesetzesentwürfen nur, solange die Begutachtung läuft, und im Archiv von 2021; bei Verordnungen teils nur „vier Wochen ab Zustellung“, die Frist rechnet dann der Monitor'],
+    // 16.12.2021"; 23 of the 25 entries of the fixture of 23.10.2026); those of 2022 to 2026
+    // name no date. Beginn on none.
+    archive: ['closed', 'seit 2021; das Archiv nennt keinen Beginn, das Ende der Frist nur für 2021'],
+    frist: ['closed', 'bei Gesetzesentwürfen nur, solange die Begutachtung läuft, und im Archiv von 2021; bei Verordnungen teils nur „vier Wochen ab Zustellung“'],
     // Read 14.12.2026: the archive's entries link no Vorlage; the Vorlagen and Beschlüsse pages
     // carry the Akt in their file names, which joins them.
-    way: ['derived', 'Vorlage und Beschluss, über die Geschäftszahl'],
-    // Read 14.12.2026: no LGBl on the archive, Vorlagen or Beschlüsse pages; matched by the
-    // Beschluss's date in the LGBl's title (`ktnKundmachung`).
-    kundmachung: ['derived', 'gelesen am Beschlussdatum im Titel des Gesetzblatts'],
-    // 13.12.2026, measured over the 121 cached Textgegenüberstellungen of 2011–2026
-    // (`landTguKaerntenWording.ts`): of the §§ an instruction below a whole Absatz touches,
-    // the engine composes 838; 419 stay out with „Die Novelle ändert dort einzelne Wörter …",
-    // where an instruction is not read, not found exactly once, or names more than one §.
-    // Of the 838, 467 equal a later version in RIS word for word; every one that differs was
-    // read by hand (`scripts/harness/ktnWording.ts`). So still „teilweise".
-    tgu: ['publishedPart', 'rechts steht nur, was der Entwurf ändern soll; den neuen Wortlaut setzt der Monitor daraus zusammen, auch bei einzelnen Wörtern, Sätzen und Ziffern; wo das nicht sicher gelingt, zeigt er den Paragraphen nicht und nennt ihn'],
-    // 15.11.2026: that the Land publishes no committee text was never checked — the reader
-    // reads the Verfassungsdienst's pages only (`LAND_COMMITTEE_TEXT`: `reportNotRead`).
-    // What is published and read is Vorlage and Gesetz; the rest is said as unknown.
-    texts: ['partial', 'Vorlage, Gesetz; ob es einen Text des Ausschusses gibt, ist nicht erhoben'],
+    way: ['closed', 'Vorlagen und Beschlüsse stehen auf eigenen Seiten, ohne Verweis auf den Entwurf; die Geschäftszahl im Namen der Datei verbindet sie'],
+    // Read 14.12.2026: no LGBl on the archive, Vorlagen or Beschlüsse pages, so the Land's gap
+    // and no closed cell. The monitor matched the Beschluss's date with the LGBl's title
+    // (`ktnKundmachung`, the figure beside the cell) while it read the Beschlüsse.
+    kundmachung: ['none', 'die Seiten zu den Entwürfen und Beschlüssen nennen das Gesetzblatt nicht; die Landesgesetze selbst stehen im RIS'],
+    tgu: ['closed', 'rechts steht nur, was der Entwurf ändern soll, nicht der neue Wortlaut'],
+    // 15.11.2026: that the Land publishes no committee text was never checked
+    // (`LAND_COMMITTEE_TEXT`: `reportNotRead`).
+    texts: ['closed', 'Vorlage; ob es einen Text des Ausschusses gibt, ist nicht erhoben, das Gesetz steht im RIS'],
     // The running page says they are published under the archive; the list of 56052 names
     // organisations (14.12.2026).
-    statements: ['published', R.afterFrist],
+    statements: ['closed', R.afterFrist],
   },
   noe: {
     // Both running drafts on 14.12.2026 are Verordnungen; 2 in the count of 14.12.2026.
@@ -695,7 +691,8 @@ const LAND_EXTRA: Record<LandCode, Record<'statementCount' | 'eu', StateAndText>
   // Kärnten 5 of its 6 facts name the act (3 before), the sixth only a short name
   // („Whistleblowing-Richtlinie"), which the monitor resolves for no Land; Tirol 3 of 3, all
   // from the law text, no fact on the prose road.
-  ktn: { statementCount: ['none', R.notCounted], eu: ['published', R.prose] },
+  // Kärnten's stands in the draft's documents, which are not read since 24.12.2026.
+  ktn: { statementCount: ['none', R.notCounted], eu: ['closed', R.prose] },
   // Niederösterreich: the law text since 13.12.2026 (`enactingLineOf`, its dated clause and its
   // Verordnungen's „…, verordnet:", also wrapped onto a line of its own): all 10 cached drafts
   // read, 0 before (docs/decisions/laender.md, measured figures). One law text names an act (the

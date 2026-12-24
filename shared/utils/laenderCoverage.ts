@@ -52,7 +52,8 @@ export const LAND_COVERAGE: Record<LandCode, LandCoverage> = {
     complete: false,
   },
   ktn: {
-    summary: 'datiert abgeschlossene Begutachtungen seit 2022 nicht; ein Entwurf ohne Regierungsvorlage steht deshalb in keinem Zeitraum. Bei manchen Verordnungen ist die Frist vom Monitor gerechnet.',
+    // Not read (`closedSources.ts`): the lists name Kärnten by its state and not among the incomplete.
+    summary: 'veröffentlicht seine Entwürfe auf der Website des Landes. Deren robots.txt schließt Programme aus, und das Impressum verlangt eine schriftliche Genehmigung; der Monitor liest die Entwürfe deshalb seit 24.12.2026 nicht. Die Landesgesetze zeigt er aus dem RIS.',
     complete: false,
   },
   ooe: {

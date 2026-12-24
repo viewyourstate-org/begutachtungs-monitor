@@ -9,7 +9,7 @@
 import type { LandCode } from '../../types'
 import { datenlageSourceHref } from '../datenlageAddress'
 import { formatNumberDe } from '../format'
-import { LAND_NAME } from '../laender'
+import { LAND_DRAFTS_CLOSED, LAND_NAME } from '../laender'
 import { LAND_COVERAGE } from '../laenderCoverage'
 
 /** One piece of the coverage line: plain text, or a Land linked to its opened row on /datenlage. */
@@ -34,9 +34,10 @@ export function coverageParts(incomplete: readonly LandCode[], opening: string, 
  * (`LAND_COVERAGE`): the list holds every station and every period, so a
  * gap anywhere is a gap in it. Kärnten's live count of undated drafts
  * where the page has it: they have no period, and the list is cut by one.
- * Null with only complete Länder.
+ * Null with only complete Länder. A Land whose drafts are not read has a
+ * sentence of its own (`landDraftsClosedDe`) and is not named here too.
  */
 export function listCoverageParts(lands: readonly LandCode[], undatedKtn?: number): CoverageNotePart[] | null {
-  const incomplete = lands.filter((land) => !LAND_COVERAGE[land].complete)
+  const incomplete = lands.filter((land) => !LAND_COVERAGE[land].complete && !LAND_DRAFTS_CLOSED.includes(land))
   return incomplete.length ? coverageParts(incomplete, 'Nicht vollständig in der Liste: ', undatedKtn) : null
 }

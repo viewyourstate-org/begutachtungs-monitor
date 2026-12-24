@@ -38,6 +38,8 @@
 # Steiermark's stood open Tirol was unreadable twice, for days each time
 # (18.–23.11. and from 26.11.2026), without an alarm. The
 # Land is the last word of the title, so the title is never edited by hand.
+# A Land whose drafts are not read (`outOfScope`, shared/utils/closedSources.ts,
+# 24.12.2026) is no failure and opens none.
 #
 # Fourth probe, the EU canary (23.11.2026): /api/eu-recht/fenster and
 # /api/eu-recht/buergerinitiativen answer `initiatives: null` where the
@@ -196,7 +198,7 @@ jobs:
           set +e -o pipefail
           unreadable() {
             curl -sS -L --max-time 60 --retry 2 --retry-delay 15 --retry-all-errors "$LAENDER_API" \
-              | jq -r '[.sources[] | select(.state != "ok") | .land] | join(",")' 2>/dev/null
+              | jq -r '[.sources[] | select(.state != "ok" and .state != "outOfScope") | .land] | join(",")' 2>/dev/null
           }
           first=$(unreadable); rc=$?
           if [ "$rc" -ne 0 ]; then first="api"; fi

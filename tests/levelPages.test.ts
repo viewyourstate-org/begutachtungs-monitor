@@ -673,7 +673,9 @@ describe('the Länder that could not be read', () => {
   })
 
   it('counts a Land the answer does not name as not reached, never as none open', () => {
-    expect(unreadLandSources(['w', 'ktn'], [ok('w')])).toEqual([{ land: 'ktn', state: 'unavailable', listUrl: '' }])
+    expect(unreadLandSources(['w', 'noe'], [ok('w')])).toEqual([{ land: 'noe', state: 'unavailable', listUrl: '' }])
+    // One whose drafts are not read (24.12.2026) is no outage, whatever the answer.
+    expect(unreadLandSources(['w', 'ktn'], [ok('w')])).toEqual([{ land: 'ktn', state: 'outOfScope', listUrl: '' }])
     expect(unreadLandSources(['w'], undefined).map((s) => s.land)).toEqual(['w'])
   })
 
