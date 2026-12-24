@@ -32,8 +32,8 @@ export default defineEventHandler(async (event) => {
   const gp = await getCurrentGp()
   if (source !== 'bund') {
     merkeAbo(event, 'kalender', { quelle: source })
-    const { items, withoutNumber } = await landFeedItems(source, gp)
-    const body = buildIcsCalendar(siteUrl, [], [], items, `Begutachtungsfristen – Land ${LAND_NAME[source]}`, withoutNumber)
+    const { items, withoutNumber, gap } = await landFeedItems(source, gp)
+    const body = buildIcsCalendar(siteUrl, [], [], items, `Begutachtungsfristen – Land ${LAND_NAME[source]}`, withoutNumber, gap)
     return respondWithEtag(event, body, 'text/calendar; charset=utf-8')
   }
   // Verordnungsfristen too — they are deadlines like any other, and this

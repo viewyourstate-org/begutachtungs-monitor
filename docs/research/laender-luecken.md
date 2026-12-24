@@ -8,6 +8,8 @@ geschätzt; wo eine Zahl fehlt, steht das dabei. Die Zahlen sind die des
 Bau-Tags und werden hier nicht nachgeführt; was die Seite heute je Land sagt,
 steht in `shared/utils/laenderCoverage.ts`.
 
+**24.12.2026:** Kärntens Entwürfe liest der Monitor nicht mehr (`docs/decisions/laender.md`, „A Land whose drafts are not read …"); was unten zu Kärnten steht, ist der Stand davor.
+
 ## Alle neun Länder auf einen Blick
 
 Stand 14.12.2026, wörtlich aus `shared/utils/laenderCoverage.ts`: dieselben

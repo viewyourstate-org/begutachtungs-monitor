@@ -120,8 +120,8 @@ the others are the sweep's reading, each with the place to confirm it.
 | Place | Assumes | Breaks | Watched by | Decision |
 |---|---|---|---|---|
 | `burgenland.ts` `parseBgldPage` | Heading, `panel` blocks with `computedField1`, English dates, the UNID in the first attachment | Loud for heading, Frist and an empty list that shows a Frist or the field. Silent: a single panel without the field or a draft without the UNID link is skipped beside readable ones | Uptime (running list only) | `laender.md`, „A Land's running list is empty only where …" |
-| `kaernten.ts` `parseKtnList` and the chain pages | „Entwurf eines …", the Geschäftszahl in file names, the Frist sentence; Vorlagen and Beschlüsse pages | Loud for headings and Frist. Silent: a draft without number or documents is skipped; the chain pages are outside `current()` | Uptime (running list only) | none |
-| `kaernten.ts` `parseKtnVoList`, `parseKtnVoDetail` | Tile links, a Frist sentence or „innerhalb von N Wochen" in the letter | Silent at the detail; the whole read is swallowed under a budget in `current()` | Nothing | none |
+| `kaernten.ts` `parseKtnList` and the chain pages (not read since 24.12.2026, `closedSources.ts`) | „Entwurf eines …", the Geschäftszahl in file names, the Frist sentence; Vorlagen and Beschlüsse pages | Loud for headings and Frist. Silent: a draft without number or documents is skipped; the chain pages are outside `current()` | Nothing while it is not read | `laender.md`, „A Land whose drafts are not read …" |
+| `kaernten.ts` `parseKtnVoList`, `parseKtnVoDetail` (not read since 24.12.2026) | Tile links, a Frist sentence or „innerhalb von N Wochen" in the letter | Silent at the detail; the whole read is swallowed under a budget in `current()` | Nothing | none |
 | `niederoesterreich.ts` `parseNoeList` | Entry headings read „bis YYYY-MM-DD: Titel" | Loud for an empty list beside an entry link. Silent: a single entry in a changed form is skipped beside readable ones | Uptime | `laender.md`, „A Land's running list is empty only where …" |
 | `oberoesterreich.ts` | `jahr`/`nummer` links, the Frist sentence, the Landtag page's section ids | Loud for headings, Frist, an empty list. Silent: changed Landtag section ids empty its statements and steps | Uptime (lists only) | none |
 | `salzburg.ts` current list | „N Einträge" on the page | Loud (stated count) | Uptime | none |
@@ -140,7 +140,7 @@ the others are the sweep's reading, each with the place to confirm it.
 | `landLawChanges.ts`, `landLaws.ts` | RIS's Kundmachungsorgan text; Salzburg's Vorlage heading „Ergebnis(se) des Begutachtungsverfahrens" | Loud: not compared, counted by reason | Nothing | `laender.md`, „A Land law's changed laws come from RIS's consolidated Landesrecht" |
 | `laender/texts/salzburgLandtag.ts` `checkedVote` | A split vote in a committee report holds vote words, Klubs and, after „Abg. ohne Fraktionszugehörigkeit", names only | Safe: any other shape reads „Mehrstimmig" alone | Nothing | `laender.md`, the vote entry |
 | `laender/tirol.ts` `tirolDecisionText` | A committee decision names its rapporteur in „… zum/zur Berichterstatter(in) bestellt" | Safe: a person named in another form cuts the decision after its verb | Nothing | `laender.md`, the vote entry |
-| `laender/antraege/*.ts`, the Landtag motions (19.12.2026) | Each register's list and a motion's page as read on 19.12.2026: Burgenland's Domino views and timelines, Niederösterreich's GET search `typ:IA` with its „Gesetzesentwurf" mark and Historie, Oberösterreich's year lists and `InternetLtgBeilagenAnzeige.jsp`, Salzburg's LPI lists (cut at 500 rows, said), PALLAST's search for the selbständigen Antrag, Vorarlberg's LIS „Status" and „LGBI-Nr.", Wien's Infodat payload and its second record under the same Aktenzahl | Loud for a page that is not the list (`LandSourceError`) and an unreadable entry (`LandEntryError`), said per Land. Silent: a changed law mark or title form drops motions from the rows (the filters under-claim); a renamed state word reads as `unknown`, verbatim; Burgenland's old-form stub regex, `BGLD_KLUBS` and Oberösterreich's order of step labels decide a state or the period's reach; a new Landtag period not yet in `LAND_PERIODS` is not read at all | Nothing | `docs/research/umsetzungsplan-landtag-initiativantraege.md` |
+| `laender/antraege/*.ts`, the Landtag motions (19.12.2026; since 24.12.2026 only Steiermark's and Vorarlberg's are asked, `closedSources.ts`) | Each register's list and a motion's page as read on 19.12.2026: Burgenland's Domino views and timelines, Niederösterreich's GET search `typ:IA` with its „Gesetzesentwurf" mark and Historie, Oberösterreich's year lists and `InternetLtgBeilagenAnzeige.jsp`, Salzburg's LPI lists (cut at 500 rows, said), PALLAST's search for the selbständigen Antrag, Vorarlberg's LIS „Status" and „LGBI-Nr.", Wien's Infodat payload and its second record under the same Aktenzahl | Loud for a page that is not the list (`LandSourceError`) and an unreadable entry (`LandEntryError`), said per Land. Silent: a changed law mark or title form drops motions from the rows (the filters under-claim); a renamed state word reads as `unknown`, verbatim; Burgenland's old-form stub regex, `BGLD_KLUBS` and Oberösterreich's order of step labels decide a state or the period's reach; a new Landtag period not yet in `LAND_PERIODS` is not read at all | Nothing | `docs/research/umsetzungsplan-landtag-initiativantraege.md` |
 | `laender/landLaws.ts` `routeOf`'s `report` and `period`; the readers' `idOfRoute`, `routeKeys` | RIS's `Ausschussbericht`, `Gesetzgebungsperiode` and `Initiativantrag` fields keep their meaning; Steiermark's and Vorarlberg's numbers restart per period (the readers' period tables) | Safe: a key that ties nothing leaves the law row alone, never a wrong motion; a period beyond the tables ties nothing | Nothing | the same plan |
 
 ## The EU
@@ -169,14 +169,18 @@ or a sentence in its area file saying why none.
    for the running government; nothing would notice the rate falling after
    a reshuffle.
 4. **The Cellar's predicates and date types.** No probe asks the Cellar.
-5. **Parts the Länder probe never reads:** Kärnten's Verordnungen and
-   chain pages, Salzburg's register, and Tirol's Verordnungen on
-   data.gv.at (its Landtag records are not read since 15.12.2026); a
-   refusal there reaches the journal at best.
+5. **Parts the Länder probe never reads:** Salzburg's register, and
+   Tirol's Verordnungen on data.gv.at (its Landtag records are not read
+   since 15.12.2026); a refusal there reaches the journal at best. The probe
+   passes over a Land whose drafts are not read (Kärnten since 24.12.2026):
+   its reader is held against the Land's pages before it is switched on
+   again.
 6. **Wien's and Steiermark's Stellungnahmen** by file name or label: a
    new scheme reads as zero statements.
 7. **The Land readers of PDFs** (Textgegenüberstellung, Erläuterungen,
    draft text) between harness rounds.
-8. **The Landtag motion readers** (19.12.2026): seven registers' list
-   forms, none probed by the Uptime run; a changed form reads as a gap
-   sentence at best, a changed law mark as fewer rows.
+8. **The Landtag motion readers** (19.12.2026): the list forms of the
+   registers that are read (Steiermark's and Vorarlberg's since
+   24.12.2026), none probed by the Uptime run; a changed form reads as a
+   gap sentence at best, a changed law mark as fewer rows. One of the other
+   five is read again only after its form is checked against its fixture.

@@ -18,7 +18,8 @@
  */
 import { readFileSync } from 'node:fs'
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest'
-import type { LandCode, LandEntryWithoutNumber, LandSourceState } from '../shared/types'
+import type { LandAntraegeListResponse, LandCode, LandEntryWithoutNumber, LandSourceState } from '../shared/types'
+import type * as ClosedSources from '../shared/utils/closedSources'
 import { splitGap } from '../shared/utils/gaps'
 import { LAND_CODES } from '../shared/utils/laender'
 import type { DraftFilterValues } from '../shared/utils/draftList/filters'
@@ -27,7 +28,17 @@ import { impliedKindsIn, listFiltersOfQuery } from '../shared/utils/draftList/pa
 import { type ListRequestSet, listRequestsOf } from '../shared/utils/draftList/requests'
 import { type ListAnswer, type ListRowsData, listRowsOf } from '../shared/utils/draftList/rows'
 import { listNotesOf } from '../shared/utils/draftList/listNotes'
+import { draftCountLineDe } from '../shared/utils/draftList/countLine'
+import { LAND_ANTRAEGE_CLOSED } from '../shared/utils/landAntraege'
 import { answerOf, type DataState } from './helpers/draftListFixtures'
+
+/* The oracle's fake server answers for all nine Länder, so here every Land's
+ * drafts are read; what the list says of one whose drafts are not is held in
+ * `tests/closedSources.test.ts` (24.12.2026). */
+vi.mock('../shared/utils/closedSources', async (actual) => {
+  const real = await actual<typeof ClosedSources>()
+  return { ...real, isClosedSource: (key: ClosedSources.ClosedSourceKey) => !key.startsWith('entwuerfe-') && real.isClosedSource(key) }
+})
 
 /** „Today" of the oracle: the span's open end reads it as the address is read. */
 const NOW = new Date('2026-12-20T10:00:00+01:00')
@@ -162,11 +173,52 @@ describe('listNotesOf — the feed\'s path says the page\'s gap sentences', () =
     expect(named({ q: 'Archivgesetz' })).toBe(false)
     expect(named({ norm: 'verordnung' })).toBe(false)
     expect(named({ station: 'begutachtung' })).toBe(true)
-    // Tirol is not followed to Parliament's stations; a closed entry's further way is not known.
+    // A running entry stands at the Begutachtung; Tirol is not followed to Parliament's stations.
+    expect(named({ station: 'bgbl' })).toBe(false)
     expect(named({ station: 'parlament' })).toBe(false)
-    expect(named({ station: 'begutachtung' }, { ...ENTRY, active: false })).toBe(false)
     expect(named({ von: '2026-12-01', bis: '2026-12-31' })).toBe(true)
     expect(named({ von: '2026-01-01', bis: '2026-06-30' })).toBe(false)
+  })
+
+  /* 23.12.2026: how far a closed entry came, and whether an entry carries
+   * out EU law, the Land's list does not say; the controls that ask for it
+   * dropped the entry without a word. */
+  it('names an entry under a control that asks for what nobody has read of it', () => {
+    const sentence = (query: Record<string, string>, entry = ENTRY) =>
+      feedRows('laender', 'ok', query, withTirolEntry(entry)).notes.gaps.find((g) => g.id === 'land-t-ohne-nummer')?.text
+    const closed = { ...ENTRY, active: false }
+    expect(sentence({ station: 'begutachtung' }, closed)).toContain('Frist endete am 25.01.2027')
+    expect(sentence({ station: 'bgbl' }, closed)).toContain('Frist endete am 25.01.2027')
+    expect(sentence({ station: 'parlament' }, closed)).toBeUndefined()
+    // How far it came is asked for under a station alone, and of a closed entry alone.
+    expect(sentence({ station: 'bgbl' }, closed)).toMatch(/nimmt ihn der Monitor auf\. Wie weit er nach der Frist kam, ist nicht bekannt – beim Land nachsehen\.$/)
+    expect(sentence({}, closed)).not.toContain('Wie weit')
+    expect(sentence({ station: 'begutachtung' })).not.toContain('Wie weit')
+    expect(sentence({ station: 'bgbl', eu: 'umsetzung' }, closed)).toContain('Wie weit er nach der Frist kam, ist nicht bekannt. Ob er EU-Recht umsetzt, ist nicht bekannt')
+
+    expect(sentence({ eu: 'umsetzung' })).toMatch(/und erst mit ihr nimmt ihn der Monitor auf\. Ob er EU-Recht umsetzt, ist nicht bekannt – beim Land nachsehen\.$/)
+    // The other controls cut it there as everywhere.
+    expect(sentence({ eu: 'umsetzung', q: 'Archivgesetz' })).toBeUndefined()
+    // Not asked for, not said.
+    expect(sentence({})).not.toContain('EU-Recht')
+  })
+
+  it('says of several entries at once what is not known of them', () => {
+    const two = (answers: ListRowsData, first = ENTRY) => {
+      withTirolEntry(first)(answers)
+      if (answers.laender.state !== 'ok') return
+      answers.laender.value.sources.find((s) => s.land === 't')!.withoutNumber!.push({ ...ENTRY, title: 'Tiroler Archivgesetz' })
+    }
+    expect(feedRows('laender', 'ok', { eu: 'umsetzung' }, two).notes.gaps.find((g) => g.id === 'land-t-ohne-nummer')!.text)
+      .toContain('nimmt sie der Monitor auf. Ob sie EU-Recht umsetzen, ist nicht bekannt')
+    expect(feedRows('laender', 'ok', { station: 'begutachtung' }, (a) => two(a, { ...ENTRY, active: false })).notes.gaps.find((g) => g.id === 'land-t-ohne-nummer')!.text)
+      .toContain('nimmt sie der Monitor auf. Wie weit ein Entwurf nach seiner Frist kam, ist nicht bekannt')
+  })
+
+  it('gives the sentence on its own too, for the search page', () => {
+    const { notes } = feedRows('laender', 'ok', { q: 'Sozialbetreuungsberufe' }, withTirolEntry(ENTRY))
+    expect(notes.landWithoutNumberGaps.map((g) => g.id)).toEqual(['land-t-ohne-nummer'])
+    expect(feedRows('laender', 'ok', { q: 'Archivgesetz' }, withTirolEntry(ENTRY)).notes.landWithoutNumberGaps).toEqual([])
   })
 
   it('words an entry whose Frist has run out as a row words it', () => {
@@ -180,6 +232,118 @@ describe('listNotesOf — the feed\'s path says the page\'s gap sentences', () =
       return feedRows(list, data, query).notes.gaps
     })
     for (const g of all) if (g.kind) expect(splitGap(g.text)?.kind).toBe(g.kind)
+  })
+})
+
+/* 24.12.2026 (`closedSources.ts`): the oracle's server still answers with the
+ * motions of Salzburg and Wien; here it answers as the site's does now. */
+describe('a Land whose register of motions is not read', () => {
+  beforeAll(() => {
+    vi.useFakeTimers({ toFake: ['Date'] })
+    vi.setSystemTime(NOW)
+  })
+  afterAll(() => vi.useRealTimers())
+
+  const closed = (answers: ListRowsData) => {
+    if (answers.landAntraege.state !== 'ok') return
+    const answer = answers.landAntraege.value as LandAntraegeListResponse
+    answer.joins = {}
+    answer.sources = answer.sources.map((s) => (LAND_ANTRAEGE_CLOSED.includes(s.land) ? { land: s.land, state: 'notFollowed', items: [] } : s))
+  }
+
+  it('has no motion among its rows, keeps its laws, and says why once', () => {
+    const { result, notes } = feedRows('sbg', 'ok', {}, closed)
+    const kinds = result.rows.map((r) => r.kind)
+    expect(kinds).not.toContain('landAntrag')
+    expect(kinds).toContain('law')
+    expect(notes.gaps.map((g) => g.text).filter((t) => t.includes('Initiativanträge'))).toEqual([
+      'Nicht im Monitor: Initiativanträge im Landtag Salzburg. Ob der Monitor dieses Register lesen darf, ist mit dem Landtag noch nicht geklärt.',
+    ])
+  })
+
+  it('leaves the other Länder\'s motions in the list of all', () => {
+    const lands = feedRows('laender', 'ok', {}, closed).result.rows.flatMap((r) => (r.kind === 'landAntrag' ? [r.antrag.land] : []))
+    expect(new Set(lands)).toEqual(new Set(['stmk']))
+  })
+
+  it('waits for no motion where none of the registers is read', () => {
+    const waiting = (list: string) => {
+      const { result } = feedRows(list, 'late', {})
+      return { parts: result.latePending.includes('landAntraege'), line: draftCountLineDe(result.countInput).pending }
+    }
+    expect(waiting('sbg').parts).toBe(false)
+    expect(waiting('sbg').line).not.toContain('Initiativanträge')
+    expect(waiting('laender').parts).toBe(true)
+    expect(waiting('laender').line).toContain('Die Initiativanträge der Länder werden noch geladen.')
+  })
+})
+
+describe('listNotesOf — „Setzt EU-Recht um" says of how many drafts it is not known', () => {
+  beforeAll(() => {
+    vi.useFakeTimers({ toFake: ['Date'] })
+    vi.setSystemTime(NOW)
+  })
+  afterAll(() => vi.useRealTimers())
+
+  /** Every row whose title holds one of `words`, as the endpoints send a draft it is not known of: without `eu`. */
+  function unknownBeing(...words: string[]) {
+    return (answers: ListRowsData) => {
+      for (const half of [answers.drafts, answers.ris, answers.laender]) {
+        if (half.state !== 'ok') continue
+        /* Two of the fixture's drafts have no mark either: given one here, so a case counts only its own. */
+        for (const item of half.value.items as { title: string; eu?: unknown }[]) {
+          if (item.eu === undefined) item.eu = null
+          if (words.some((w) => item.title.includes(w))) delete item.eu
+        }
+      }
+    }
+  }
+  const saidOf = (r: ReturnType<typeof feedRows>) => r.notes.gaps.find((g) => g.id === 'euUnknown')?.text ?? null
+  const titlesOf = (r: ReturnType<typeof feedRows>) => JSON.stringify(r.result.rows)
+
+  it('counts a Bund draft and a RIS record it is not known of, and lists neither', () => {
+    const r = feedRows('bund', 'ok', { eu: 'umsetzung' }, unknownBeing('Klimaschutzgesetz', 'Gerichtsgebührenverordnung'))
+    expect(saidOf(r)).toBe('Nicht in der Liste: 2 Entwürfe, bei denen kein gelesenes Dokument sagt, ob sie EU-Recht umsetzen.')
+    expect(titlesOf(r)).not.toContain('Klimaschutzgesetz')
+    expect(titlesOf(r)).toContain('Pflegefondsgesetz')
+  })
+
+  it('counts a Land\'s draft, in the singular for one', () => {
+    const r = feedRows('laender', 'ok', { eu: 'umsetzung' }, unknownBeing('Wiener Klimagesetz'))
+    expect(saidOf(r)).toBe('Nicht in der Liste: 1 Entwurf, bei dem kein gelesenes Dokument sagt, ob er EU-Recht umsetzt.')
+    expect(titlesOf(r)).not.toContain('Wiener Klimagesetz')
+  })
+
+  it('says nothing of a draft that was read and is no EU matter', () => {
+    expect(saidOf(feedRows('bund', 'ok', { eu: 'umsetzung' }, unknownBeing()))).toBeNull()
+    expect(saidOf(feedRows('laender', 'ok', { eu: 'umsetzung' }, unknownBeing()))).toBeNull()
+  })
+
+  it('counts only what every other control leaves', () => {
+    const unknown = unknownBeing('Klimaschutzgesetz', 'Gerichtsgebührenverordnung')
+    const said = (query: Record<string, string>) => saidOf(feedRows('bund', 'ok', { eu: 'umsetzung', ...query }, unknown))
+    expect(said({ q: 'Klimaschutz' })).toContain(': 1 Entwurf,')
+    expect(said({ q: 'Pflegefonds' })).toBeNull()
+    expect(said({ norm: 'verordnung' })).toContain(': 1 Entwurf,')
+    expect(said({ thema: 'Verkehr', norm: 'gesetz' })).toBeNull()
+    expect(saidOf(feedRows('laender', 'ok', { eu: 'umsetzung', q: 'Raumordnung' }, unknownBeing('Wiener Klimagesetz')))).toBeNull()
+  })
+
+  it('waits for a half that is on its way, so the number does not grow under the reader', () => {
+    const risLate = (answers: ListRowsData) => {
+      unknownBeing('Klimaschutzgesetz')(answers)
+      Object.assign(answers, { ris: { state: 'loading' } })
+    }
+    expect(saidOf(feedRows('bund', 'ok', { eu: 'umsetzung' }, risLate))).toBeNull()
+    // A half the view does not show is not waited for.
+    expect(saidOf(feedRows('bund', 'ok', { eu: 'umsetzung', thema: 'ohne', norm: 'gesetz' }, risLate))).toContain(': 1 Entwurf,')
+  })
+
+  it('says nothing without the filter, and nothing where the map is missing and every row stands', () => {
+    expect(saidOf(feedRows('bund', 'ok', {}, unknownBeing('Klimaschutzgesetz')))).toBeNull()
+    const degraded = feedRows('bund', 'degraded', { eu: 'umsetzung' })
+    expect(saidOf(degraded)).toBeNull()
+    expect(degraded.notes.gaps.map((g) => g.id)).toContain('euUnavailable')
   })
 })
 

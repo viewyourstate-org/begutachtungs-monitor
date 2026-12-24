@@ -8,6 +8,19 @@
  *
  * Pure module: auto-imported in `app/`, imported relatively by vitest.
  */
+import type { EuMarker } from '../types/eu'
+
+/**
+ * Whether a row's EU mark is one of the two the fact words „Setzt EU-Recht
+ * um" (rule D1), with or without the Vorblatt's „über die Umsetzung
+ * hinaus". What the filter „Setzt EU-Recht um" asks: the list on the page
+ * and `?eu=umsetzung` of the endpoints (`passesEuFilter`) alike. A row
+ * without a mark does not pass; whether it was read is another question
+ * (`null` read, absent not).
+ */
+export function implementsEuLaw(marker: EuMarker | null | undefined): boolean {
+  return marker === 'umsetzung' || marker === 'ueber-umsetzung'
+}
 
 /** The path words, one per kind — the German nouns, lower case, as the site names things. */
 export const EU_ACT_PATH_WORD: Record<'richtlinie' | 'verordnung' | 'beschluss' | 'rahmenbeschluss', string> = {

@@ -45,7 +45,6 @@ export function useListRequests(filters: DraftFilters, sources: { bund: Ref<bool
     von: filters.von.value,
     bis: filters.bis.value,
     ministry: filters.ministry.value,
-    eu: filters.eu.value,
     norm: filters.norm.value,
     begutachtung: filters.begutachtung.value,
     weg: filters.weg.value,

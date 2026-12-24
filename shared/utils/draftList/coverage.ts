@@ -9,7 +9,7 @@
  */
 import type { LandCode } from '../../types'
 import { formatNumberDe } from '../format'
-import { LAND_NAME } from '../laender'
+import { LAND_DRAFTS_CLOSED, LAND_NAME } from '../laender'
 import { LAND_LIST_GAP_DE } from '../laenderCoverage'
 import { landListPath } from '../levelPaths'
 
@@ -36,17 +36,23 @@ export function coverageParts(incomplete: readonly LandCode[], opening: string, 
  * anything (`LAND_LIST_GAP_DE`): the list holds every station and every
  * period, so a gap anywhere is a gap in it. Kärnten's live count of undated
  * drafts where the page has it: they have no period, and the list is cut by
- * one. Null with only complete Länder.
+ * one. Null with only complete Länder. A Land whose drafts are not read has a
+ * sentence of its own (`landDraftsClosedDe`) and is not named here too.
  */
 export function listCoverageParts(lands: readonly LandCode[], undatedKtn?: number): CoverageNotePart[] | null {
-  const incomplete = lands.filter((land) => LAND_LIST_GAP_DE[land])
+  const incomplete = lands.filter((land) => LAND_LIST_GAP_DE[land] && !LAND_DRAFTS_CLOSED.includes(land))
   return incomplete.length ? coverageParts(incomplete, 'Nicht vollständig in der Liste: ', undatedKtn) : null
 }
 
-/** The list of one Land alone says what it lacks instead of naming itself; null with several Länder, or where nothing is missing. */
+/**
+ * The list of one Land alone says what it lacks instead of naming itself;
+ * null with several Länder, or where nothing is missing. A Land whose drafts
+ * are not read says that instead (`landDraftsClosedDe`), and what its list
+ * lacks once it is read again.
+ */
 export function oneLandGapDe(lands: readonly LandCode[], undatedKtn?: number): string | null {
   const [land] = lands
-  const gap = lands.length === 1 && land ? LAND_LIST_GAP_DE[land] : undefined
+  const gap = lands.length === 1 && land && !LAND_DRAFTS_CLOSED.includes(land) ? LAND_LIST_GAP_DE[land] : undefined
   if (!gap) return null
   return land === 'ktn' && undatedKtn ? `${gap} Derzeit sind es ${formatNumberDe(undatedKtn)}.` : gap
 }

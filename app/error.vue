@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import type { NuxtError } from '#app'
 import { de } from '@nuxt/ui/locale'
-import { NOT_FOLLOWED_DE, notFollowedOf, notFollowedVolksbegehrenDe } from '~/utils/notFollowed'
+import { NOT_FOLLOWED_DE, notFollowedOf, notFollowedVolksbegehrenDe, SOURCE_CLOSED_DE, sourceClosedOf } from '~/utils/notFollowed'
 import { PAUSE_LINES_404_DE, pauseLineFor } from '~/utils/pauseLines'
 
 const props = defineProps<{ error: NuxtError }>()
@@ -16,13 +16,19 @@ const missing = computed(() => is404.value || isGone.value)
    not follow (`notFollowedOf`): the page says so and links the item, never
    that it does not exist. */
 const notFollowed = computed(() => (is404.value ? notFollowedOf(props.error) : null))
+/* And since 24.12.2026 for a Landtag's motion or a Land's draft whose source
+   is not read (`sourceClosedOf`): the page gives the reason and links the source. */
+const sourceClosed = computed(() => (is404.value ? sourceClosedOf(props.error) : null))
+const closedDe = computed(() => (sourceClosed.value ? SOURCE_CLOSED_DE[sourceClosed.value.closed] : null))
 
 const title = computed(() =>
   isGone.value
     ? 'Nicht mehr verfügbar'
     : notFollowed.value
       ? NOT_FOLLOWED_DE.title
-      : is404.value ? 'Seite nicht gefunden' : 'Etwas ist schiefgelaufen',
+      : sourceClosed.value && closedDe.value
+        ? closedDe.value.title(sourceClosed.value.land)
+        : is404.value ? 'Seite nicht gefunden' : 'Etwas ist schiefgelaufen',
 )
 
 /* The sentence under the title. On the plain 404 it is the pause line
@@ -75,7 +81,13 @@ function retry() {
       <div class="mx-auto w-full max-w-2xl">
         <p class="text-sm font-medium text-ink-muted">{{ error?.statusCode }}</p>
         <h1 class="page-title mt-1">{{ title }}</h1>
-        <p class="mt-3 leading-relaxed text-ink-secondary">
+        <template v-if="sourceClosed && closedDe">
+          <GapNote :text="closedDe.text(sourceClosed.land)" class="mt-3 leading-relaxed text-ink-secondary" />
+          <p class="mt-3">
+            <ExternalLink :href="sourceClosed.sourceUrl" class="link-nav">{{ closedDe.link }}</ExternalLink>
+          </p>
+        </template>
+        <p v-else class="mt-3 leading-relaxed text-ink-secondary">
           {{ description }}
         </p>
         <p v-if="notFollowed?.parliamentUrl" class="mt-3">

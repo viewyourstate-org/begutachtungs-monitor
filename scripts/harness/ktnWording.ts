@@ -20,7 +20,9 @@
  * `$HARNESS_CACHE/ktn-tgu`): `entries.json`, the drafts with their titles,
  * and one `<id>.pdf` per Textgegenüberstellung. It was filled once from the
  * monitor's own list; this file never asks a Land's site, and a draft whose
- * PDF the directory lacks is counted as missing, not fetched.
+ * PDF the directory lacks is counted as missing, not fetched. Not run while
+ * Kärnten's drafts are not read (`closedSources.ts`, 24.12.2026): the tools
+ * measure what the site does, also from copies saved before.
  *
  * THE ORACLE (`--oracle`): for every composed §, RIS's consolidated
  * Landesrecht (LrKons, Kärnten) is searched by the law's title and every

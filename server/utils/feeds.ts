@@ -695,6 +695,8 @@ export function buildIcsCalendar(
   name = 'Begutachtungsfristen',
   /** Events without a page of their own (`landWithoutNumberEntry`, 23.12.2026). */
   extra: FeedEntry[] = [],
+  /** What the calendar does not hold, and why (`landFeedItems`); none where null. */
+  gap: string | null = null,
 ): string {
   const withDeadline = [
     ...items.map((i) => draftEntry(siteUrl, i)),
@@ -712,6 +714,7 @@ export function buildIcsCalendar(
     'CALSCALE:GREGORIAN',
     'METHOD:PUBLISH',
     `X-WR-CALNAME:${escapeIcsText(name)}`,
+    ...(gap ? [`X-WR-CALDESC:${escapeIcsText(gap)}`] : []),
     // Refresh hints (RFC 7986 + de-facto): consultation windows run only
     // 2–6 weeks; the clients that honor these must not default to weekly.
     'REFRESH-INTERVAL;VALUE=DURATION:PT12H',

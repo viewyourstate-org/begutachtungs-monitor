@@ -13,6 +13,7 @@
  * (D6). The credit line as on the act page.
  */
 import type { MeBundesrechtLine } from '#shared/types'
+import { EXCEPT_CLOSED_DE } from '#shared/utils/laender'
 import { viewOfRow } from '~/utils/entryView'
 import { LAENDER_BLOCK_ANCHOR, fristQuoteOf } from '~/utils/bundesrecht'
 
@@ -29,7 +30,7 @@ const frist = computed(() => (props.line.fristClause ? fristQuoteOf(props.line.f
     <EntryList v-if="entries.length" :entries="entries" :count-column="null" />
     <template v-else>
       <p class="text-ink-secondary">
-        Noch kein Entwurf der Länder im Fenster.
+        Noch kein Entwurf der Länder{{ EXCEPT_CLOSED_DE }} im Fenster.
       </p>
       <p v-if="frist" class="mt-2 text-sm text-ink-secondary">
         Laut Grundsatzgesetz: „{{ frist }}“

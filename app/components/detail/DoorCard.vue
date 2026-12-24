@@ -12,6 +12,8 @@ import { compactHeadingOf, doorGroupActions } from '~/utils/pageDoors'
  * The page never places it: `DetailPage` draws the full card under the
  * state card, `DetailSection` the short one at the end of the door's
  * section, both from the same `PageDoor` (`app/utils/pageDoors.ts`).
+ * `/workshop` places it itself (23.12.2026): it is no detail page, has no
+ * chapters, and its one card is the whole of what one can do there.
  *
  * `door.frist`: the window has a Frist. Then the card is the countdown's
  * box — the list row's tone (`deadlineGroundClass`, shared with
@@ -90,7 +92,7 @@ const shownActions = computed(() => props.actions ?? props.door.actions)
 /* Groups only on the full card, and only those with a button. */
 const groups = computed(() =>
   props.compact ? [] : (props.door.groups ?? []).filter((g) => doorGroupActions(props.door, g.key).length > 0))
-const ics = computed(() => !props.compact && props.door.frist && props.door.deadline ? props.door.icsHref ?? null : null)
+const ics = computed(() => props.compact || (props.door.frist && !props.door.deadline) ? null : props.door.icsHref ?? null)
 </script>
 
 <template>
@@ -134,7 +136,7 @@ const ics = computed(() => !props.compact && props.door.frist && props.door.dead
         :ui="{ leadingIcon: 'size-4 text-ink-muted' }"
         class="min-h-target"
       >
-        Frist in den Kalender (.ics)
+        {{ door.icsLabel ?? 'Frist in den Kalender (.ics)' }}
       </UButton>
     </div>
   </div>

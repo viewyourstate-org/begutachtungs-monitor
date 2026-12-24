@@ -149,6 +149,7 @@ const ROUTES: Route[] = [
   { path: '/bund/entwuerfe?gp=XXVII&status=all&station=bgbl', title: PAGE_SEARCH_TITLE_DE['/bund/entwuerfe'] },
   { path: '/ueber', title: PAGE_NAME_DE['/ueber'] },
   { path: '/abonnieren', title: PAGE_NAME_DE['/abonnieren'] },
+  { path: '/workshop', title: PAGE_NAME_DE['/workshop'] },
   { path: '/impressum', title: PAGE_NAME_DE['/impressum'] },
   { path: '/datenschutz', title: PAGE_NAME_DE['/datenschutz'] },
   { path: '/quellen', title: DATEN_TITLE_DE.quellen },

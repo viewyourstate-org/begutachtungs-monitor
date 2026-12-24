@@ -8,6 +8,7 @@ import { describe, expect, it } from 'vitest'
 import { draftFiltersFromQuery, kindsOnlyImplied } from '../shared/utils/draftList/filters'
 import { appliedSpanOf, landUnavailableOf, listRequestsOf, listSpanOf } from '../shared/utils/draftList/requests'
 import { TOPIC_DE } from '../shared/utils/draftList/topics'
+import { LAND_CODES } from '../shared/utils/laender'
 import { coherentSpan, customSpanOf, periodViewFor } from '../shared/utils/periodCalendar'
 import type { LandCode } from '../shared/types'
 
@@ -104,10 +105,12 @@ describe('listRequestsOf — the Bund', () => {
     expect(r.drafts.query.gp).toBe('XXVIII')
   })
 
-  it('passes status, station and EU to both draft halves', () => {
-    const r = listRequestsOf(filtersOf({ status: 'open', station: 'begutachtung', eu: 'umsetzung' }), BUND)
-    expect(r.drafts.query).toMatchObject({ status: 'open', station: 'begutachtung', eu: 'umsetzung' })
-    expect(r.ris.query).toMatchObject({ status: 'open', station: 'begutachtung', eu: 'umsetzung' })
+  it('passes status and station to both draft halves, and asks the same under „Setzt EU-Recht um"', () => {
+    const r = listRequestsOf(filtersOf({ status: 'open', station: 'begutachtung' }), BUND)
+    expect(r.drafts.query).toMatchObject({ status: 'open', station: 'begutachtung' })
+    expect(r.ris.query).toMatchObject({ status: 'open', station: 'begutachtung' })
+    const eu = listRequestsOf(filtersOf({ status: 'open', station: 'begutachtung', eu: 'umsetzung' }), BUND)
+    expect([eu.drafts.query, eu.ris.query]).toEqual([r.drafts.query, r.ris.query])
   })
 })
 
@@ -140,6 +143,12 @@ describe('listRequestsOf — the Länder', () => {
     const r = listRequestsOf(filtersOf({ station: 'bgbl' }), ALL_LAENDER)
     expect(r.basis.applyingLaender).toEqual(['bgld', 'sbg'])
     expect(r.basis.facetSources).toMatchObject({ landsApply: true, ohneLandsApply: true })
+  })
+
+  /* 24.12.2026: Niederösterreich's RIS records name no route and its register is not read (`closedSources.ts`), so nothing of it can stand under „Klubs". */
+  it('lets „Eingebracht von" apply where RIS names the route or the Landtag\'s motions are read, not elsewhere', () => {
+    const applies = (land: LandCode) => listRequestsOf(filtersOf(), { bund: false, laender: [land] }).basis.facetSources.routeLandsApply
+    expect(LAND_CODES.filter(applies)).toEqual(['bgld', 'ooe', 'sbg', 'stmk', 'vbg', 'w'])
   })
 
   it('asks for no motion under „Mit Entwurf" or a norm that is no law', () => {

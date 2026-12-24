@@ -24,6 +24,18 @@ The code names the EU rules D1 to D7; this is where they are defined
 
 - **D1. The EU fact appears only as a positive finding** (transposes,
   accompanies, goes beyond). A statement on every draft would be noise.
+  **What is not known is said once, where it is asked for** (23.12.2026):
+  a draft no document read says it of (no legible Vorblatt, or one without
+  the words on EU law its form asks for; Erläuterungen that are a scan;
+  Tirol's Landtagsevidenz; a draft newer than the last build) carries no
+  `eu` at all, and the list says of how many under „Setzt EU-Recht um"
+  (`euUnknownDe`), not at each row. Known is what the stored fact itself
+  calls `available`; a Land's Erläuterungen that were read and say nothing
+  of the EU are, for they are no form with a line left out. Until then
+  every stored fact counted as known: in the store of 23.11.2026, 42 of
+  814 drafts (26 of the Bund, 16 of the Länder) passed for no EU matter,
+  and under the filter they were missing without a word. A draft carried
+  over from the period before has its mark from that period's map.
 - **D2. With contradicting Vorblätter** it appears only where all agree or
   the law text names the act.
 - **D3. Deadlines only for directives.** Of several dates the latest is the
@@ -102,7 +114,7 @@ The code names the EU rules D1 to D7; this is where they are defined
   act a draft of the Bund or of any Land carries out, and each row says
   whose drafts they are, so its counts are the ones `/suche` shows. A
   Land the build could not read keeps its sentence in the box's head
-  (`incompleteNoteDe`). Until 10.12.2026 the site's chips selected the
+  (`incompleteNotesDe`). Until 10.12.2026 the site's chips selected the
   acts here as on every list, opening on the Bund alone. The windows and
   the Citizens' Initiatives, which stood on it until then, have pages of
   their own; a link from before with those sections' fragments,

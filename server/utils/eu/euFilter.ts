@@ -3,11 +3,14 @@
  * has one value, `umsetzung` — the drafts whose fact says „Setzt EU-Recht
  * um", with or without the Vorblatt's „über die Umsetzung hinaus" (rule
  * D1: both put the same words on the page). Drafts that only accompany EU
- * law (`flankierend-*`) are not in it; the filter asks one question.
+ * law (`flankierend-*`) are not in it; the filter asks one question. The
+ * page asks it itself, over every row (`listRowsOf`, 23.12.2026), so it can
+ * count the rows nobody can answer it for; `?eu=` serves every other caller.
  *
- * PURE MODULE — type imports only.
+ * PURE MODULE — relative imports only.
  */
 import type { EuMarker } from '../../../shared/types/eu'
+import { implementsEuLaw } from '../../../shared/utils/eu'
 
 /** The one value `?eu=` knows. */
 export type EuFilter = 'umsetzung'
@@ -19,5 +22,5 @@ export function readEuFilter(raw: string | undefined): EuFilter | undefined {
 
 /** Whether a row's marker passes the filter. A row with no marker, or none read, does not. */
 export function passesEuFilter(marker: EuMarker | null | undefined, filter: EuFilter): boolean {
-  return filter === 'umsetzung' && (marker === 'umsetzung' || marker === 'ueber-umsetzung')
+  return filter === 'umsetzung' && implementsEuLaw(marker)
 }

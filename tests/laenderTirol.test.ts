@@ -118,6 +118,28 @@ describe('Tirol — an entry without its Landtag number, as served on 23.12.2026
     expect(() => parseTirolList(elsewhere)).toThrow(LandEntryError)
   })
 
+  /* 23.12.2026: the reader saw a link only where `href` was its first
+   * attribute, so any other markup made a numbered draft an unnumbered one. */
+  it('reads a Landtag link in any markup of a link, and refuses one whose address it cannot read', () => {
+    const withLink = (link: string) => LIST_WITHOUT_NUMBER.replace(/<a href="(https:\/\/lte[^"]*gn=981[^"]*)"[^>]*>/, (_, href: string) => link.replace('@', href))
+    for (const link of ['<a target="_blank" href="@">', '<a class="x"\n  href="@">', "<a href='@'>", '<A HREF = "@">']) {
+      expect(parseTirolList(withLink(link)).drafts.map((d) => d.id)).toEqual(['t-2026-981', 't-2026-841'])
+    }
+    // A quoted attribute right before it, the word „href" in another one.
+    for (const link of ['<a class="x"href="@">', '<a title="siehe href unten" href="@">']) {
+      expect(parseTirolList(withLink(link)).drafts.map((d) => d.id)).toEqual(['t-2026-981', 't-2026-841'])
+    }
+    for (const link of ['<a href=@>', '<a data-href="@">', '<a title="a > b" href="@">', '<button data-to="@">']) {
+      expect(() => parseTirolList(withLink(link)), link).toThrow(LandEntryError)
+    }
+  })
+
+  it('refuses an entry that stands inside a link: the number is there, in a new markup', () => {
+    const wrapped = LIST_WITHOUT_NUMBER.replace(/<h3[^>]*>(<a href="https:\/\/lte[^"]*gn=981[^"]*"[^>]*>)([\s\S]*?)<\/a><\/h3>/, '$1<h3>$2</h3></a>')
+    expect(wrapped).toMatch(/gn=981[^>]*><h3>/)
+    expect(() => parseTirolList(wrapped)).toThrow(LandEntryError)
+  })
+
   it('refuses a Landtag link without its number, and an entry without its title or Frist', () => {
     expect(() => parseTirolList(LIST_WITHOUT_NUMBER.replace('gn=981&amp;', ''))).toThrow(LandEntryError)
     expect(() => parseTirolList(LIST_WITHOUT_NUMBER.replace('Begutachtungsfrist: 25. Jänner 2027</h3>', 'Begutachtungsfrist: Ende Jänner</h3>'))).toThrow(LandEntryError)

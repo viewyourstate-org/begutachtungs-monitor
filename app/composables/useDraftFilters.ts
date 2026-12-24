@@ -180,14 +180,13 @@ export function useDraftFilters(sources: {
    * they decide which halves the page asks at all, and the page watches
    * them for that. And `qDebounced` since 12.11.2026, for `sort`'s reason: the
    * page searches the halves itself (`searchBundHalves`), so a term is no
-   * request. */
+   * request; `eu` since 23.12.2026 (`draftApiQuery`). */
   const query = computed(() =>
     draftApiQuery({
       status: statusFilter.value,
       stations: stations.value,
       gp: span.value.gp,
       ministry: ministry.value,
-      eu: eu.value,
     }),
   )
 
@@ -244,7 +243,7 @@ export function useDraftFilters(sources: {
     router.replace({ query: urlQueryWith({}) })
   }
   /* The refs, not `query`: the URL carries every filter the reader set
-   * (`current`), and `query` only the five the endpoints are asked with. */
+   * (`current`), and `query` only those the endpoints are asked with. */
   const rawQuery = computed(() =>
     JSON.stringify([statusFilter.value, stations.value, gp.value, landtag.value, von.value, bis.value, ministry.value, eu.value]))
   watch([rawQuery, qDebounced, norm, sort, reversed, begutachtung, weg, thema, eingebracht, nachher], writeUrl)

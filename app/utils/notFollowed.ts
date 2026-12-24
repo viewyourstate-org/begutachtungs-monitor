@@ -13,11 +13,19 @@
  * shows. The words are here, not in the templates, so a second language can
  * replace them.
  *
+ * Since 24.12.2026 also the refusal of a Landtag's motion or a Land's draft
+ * whose source is not read (`sourceClosedOf`): there the monitor cannot tell
+ * whether the item exists, and claims neither.
+ *
  * Pure module: no Nuxt auto-imports.
  */
+import type { LandCode, SourceClosedData } from '#shared/types'
 import { ANLIEGEN_PATH, ANLIEGEN_SECTION_DE } from '#shared/utils/anliegen'
+import { gapDe } from '#shared/utils/gaps'
 import { BUND_ANLIEGEN_PATH } from '#shared/utils/levelPaths'
 import { GP_RE } from '#shared/utils/gp'
+import { LAND_CODES, LAND_NAME, landDraftsClosedDe } from '#shared/utils/laender'
+import { LAND_ANTRAG_DE, landRegisterClosedDe, landtageDe } from '#shared/utils/landAntraege'
 import { isSafeLinkHref } from '#shared/utils/safeExternalUrl'
 
 export const NOT_FOLLOWED_DE = {
@@ -47,16 +55,20 @@ export interface NotFollowed {
 /* The page a refusal may lead to: a page of the monitor that follows the item. */
 const FOLLOWED_PREFIXES = ['/entwuerfe/', `${ANLIEGEN_PATH}/`]
 
+/* A refusal's data out of an error: the API's body (`{ data: … }` inside a fetch error's `data`) or a page error's own `data`. */
+function refusalDataOf(err: unknown): Record<string, unknown> | null {
+  const outer = (err as { data?: unknown } | null | undefined)?.data
+  const body = (outer as { data?: unknown } | null | undefined)?.data ?? outer
+  return body && typeof body === 'object' ? body as Record<string, unknown> : null
+}
+
 /**
- * The refusal's data out of an error — the API's body (`{ data: … }` inside
- * a fetch error's `data`) or a page error's own `data` — or null where the
+ * The refusal of an item the monitor does not follow, or null where the
  * error is no such refusal. Links are held to the client's check.
  */
 export function notFollowedOf(err: unknown): NotFollowed | null {
-  const outer = (err as { data?: unknown } | null | undefined)?.data
-  const body = (outer as { data?: unknown } | null | undefined)?.data ?? outer
-  const d = body as { parliamentUrl?: unknown; followedAt?: unknown; anliegenFrom?: unknown } | null | undefined
-  if (!d || typeof d !== 'object') return null
+  const d = refusalDataOf(err)
+  if (!d) return null
   const parliamentUrl = typeof d.parliamentUrl === 'string' && isSafeLinkHref(d.parliamentUrl) ? d.parliamentUrl : null
   const target = typeof d.followedAt === 'string' ? d.followedAt : null
   const followedAt = target && FOLLOWED_PREFIXES.some((prefix) => target.startsWith(prefix)) && isSafeLinkHref(target)
@@ -65,4 +77,28 @@ export function notFollowedOf(err: unknown): NotFollowed | null {
   if (!parliamentUrl && !followedAt) return null
   const anliegenFrom = typeof d.anliegenFrom === 'string' && GP_RE.test(d.anliegenFrom) ? d.anliegenFrom : null
   return anliegenFrom ? { parliamentUrl, followedAt, anliegenFrom } : { parliamentUrl, followedAt }
+}
+
+/** The words where a page's source is not read: the list's own sentence, and where the items stand. */
+export const SOURCE_CLOSED_DE: Readonly<Record<SourceClosedData['closed'], { title: (land: LandCode) => string; text: (land: LandCode) => string; link: string }>> = {
+  antraege: {
+    title: () => 'Anträge aus diesem Landtag zeigt der Monitor nicht',
+    text: (land) => gapDe('outOfScope', `${LAND_ANTRAG_DE.many} ${landtageDe([land])}. ${landRegisterClosedDe(1)} Die Anträge stehen im Register des Landtags.`),
+    link: 'Zum Register des Landtags',
+  },
+  entwuerfe: {
+    title: (land) => `Entwürfe aus ${LAND_NAME[land]} zeigt der Monitor nicht`,
+    text: (land) => gapDe('outOfScope', `${landDraftsClosedDe(land)}. Die Entwürfe stehen auf der Website des Landes.`),
+    link: 'Zur Liste des Landes',
+  },
+}
+
+/** That refusal's data out of an error, or null where it is none (`SourceClosedData`). */
+export function sourceClosedOf(err: unknown): SourceClosedData | null {
+  const d = refusalDataOf(err)
+  const land = LAND_CODES.find((l) => l === d?.land)
+  const closed = d?.closed
+  const sourceUrl = d?.sourceUrl
+  if (!land || (closed !== 'antraege' && closed !== 'entwuerfe') || typeof sourceUrl !== 'string' || !isSafeLinkHref(sourceUrl)) return null
+  return { closed, land, sourceUrl }
 }

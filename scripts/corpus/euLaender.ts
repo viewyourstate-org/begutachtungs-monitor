@@ -68,7 +68,7 @@ import { createHash } from 'node:crypto'
 import { mkdir, readFile, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import type { LaenderResponse, LandCode, LandConsultation, LandDocument, LandDraftDetail, LandExplanationsResponse } from '../../shared/types'
-import { LAND_CODES } from '../../shared/utils/laender'
+import { LAND_CODES, LAND_DRAFTS_CLOSED } from '../../shared/utils/laender'
 import { withPdf } from '../../server/utils/text/pdfDocument'
 import { fromMacRoman } from '../../server/utils/annex/annexPdfPages'
 import { draftCandidates, landPdfBytes } from '../../server/utils/laender/texts/read'
@@ -248,7 +248,7 @@ async function pagesOf(bytes: Uint8Array): Promise<string[]> {
 
 const listPath = `/api/laender?gp=${GP}&status=all`
 let list = await serverJson<LaenderResponse>('server-list', listPath)
-const unreadable = () => list.sources.filter((s) => s.state !== 'ok').map((s) => s.land)
+const unreadable = () => list.sources.filter((s) => s.state !== 'ok' && s.state !== 'outOfScope').map((s) => s.land)
 for (let attempt = 1; attempt <= 3 && unreadable().length; attempt++) {
   // Only on a first run — a cached list is the population as measured.
   if (!requestsThisRun.get('server-list')) break
@@ -271,7 +271,8 @@ for (let attempt = 1; attempt <= 3 && unreadable().length; attempt++) {
 
 if (requestsThisRun.get('server-list')) linkedNow = new Set(list.items.flatMap((i) => i.documents.map((d) => d.url)))
 
-let items = list.items.filter((i) => !onlyLand || i.land === onlyLand)
+// Not a Land whose drafts are not read (`closedSources.ts`), also not from a list cached before.
+let items = list.items.filter((i) => !LAND_DRAFTS_CLOSED.includes(i.land) && (!onlyLand || i.land === onlyLand))
 if (show) items = items.filter((i) => i.id === show)
 items = [...items].sort((a, b) => a.id.localeCompare(b.id))
 

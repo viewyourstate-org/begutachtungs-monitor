@@ -23,7 +23,8 @@
  * shown"): its link carries no number, its name for a screen reader says
  * its source's state with the lead word, and a gap sentence under the
  * choice names it with the way to the Land's own list where the answer
- * gives one. While the request is on its way, or where it failed as a
+ * gives one. So does a Land whose drafts are not read (24.12.2026,
+ * `LAND_DRAFTS_CLOSED`), with its reason. While the request is on its way, or where it failed as a
  * whole, no link carries a number: without an answer no Land's state is
  * known, and the line under the choice says once what happened. A running
  * entry a Land's list names without the Landtag's number is not in the
@@ -38,12 +39,15 @@ import type { LaenderResponse, LandCode, LandSourceState } from '#shared/types'
 import { LAND_LOOK_UP_DE } from '#shared/utils/draftList/notes'
 import { countLabelDe } from '#shared/utils/format'
 import { type GapKind, gapLabelDe } from '#shared/utils/gaps'
-import { LAND_CODES, LAND_NAME } from '#shared/utils/laender'
+import { LAND_CODES, LAND_NAME, unansweredLandState, unreadLandObjectDe } from '#shared/utils/laender'
 import { withoutNumberChoiceDe, withoutNumberCounts } from '#shared/utils/landWithoutNumber'
 import { LAENDER_DRAFTS_PATH, landListPath } from '#shared/utils/levelPaths'
 import type { ChipLink } from './chipLinks'
 import type { HalfState } from './draftFilters'
 import { blockStateLine } from './lateBlocks'
+
+/** Why a Land's source was not read, by its lead word (`LandSourceState`). */
+type UnreadLandState = Exclude<LandSourceState['state'], 'ok'>
 
 /** What the drafts the numbers count are called, in the gap sentences and the names a screen reader hears. */
 const COUNTED_DE = 'Entwürfe in Begutachtung'
@@ -68,7 +72,7 @@ export const LAND_CHOICE_DE = {
   /** What a screen reader hears after a Land's name where its source answered with none. */
   none: 'derzeit kein Entwurf in Begutachtung',
   /** What an unread Land's gap sentence is about, after its lead word: „die Entwürfe in Begutachtung in Kärnten". */
-  gapObject: (land: LandCode) => `die ${COUNTED_DE} in ${LAND_NAME[land]}`,
+  gapObject: (land: LandCode, state: UnreadLandState) => unreadLandObjectDe(land, state, `die ${COUNTED_DE} in ${LAND_NAME[land]}`),
   lookUp: LAND_LOOK_UP_DE,
   loading: blockStateLine(`Die ${COUNTED_DE}`, 'plural', 'loading')!,
 } as const
@@ -107,7 +111,7 @@ export type LandOpenStatus =
   | { kind: 'open'; n: number; text: string }
   | { kind: 'none'; text: string }
   /** The Land's source was not read: its lead word, and its own list where the answer names it. */
-  | { kind: 'gap'; gap: 'unavailable' | 'unreadable'; listUrl: string | null }
+  | { kind: 'gap'; gap: UnreadLandState; listUrl: string | null }
 
 export interface LandOpenRow {
   land: LandCode
@@ -132,8 +136,8 @@ export function landOpenRows(
 
 function statusOf(land: LandCode, answer: LandChoiceAnswer): LandOpenStatus {
   const source = answer.sources.find((s) => s.land === land)
-  /* A Land the answer does not name was not read: the same as a source that failed. */
-  if (!source) return { kind: 'gap', gap: 'unavailable', listUrl: null }
+  /* A Land the answer does not name was not read: the same as a source that failed, or one never asked. */
+  if (!source) return { kind: 'gap', gap: unansweredLandState(land), listUrl: null }
   if (source.state !== 'ok') return { kind: 'gap', gap: source.state, listUrl: source.listUrl || null }
   const n = answer.open[land] ?? 0
   /* A running entry without a number is open, though not counted: 0, never „none open". */
@@ -192,7 +196,7 @@ function spokenOf(status: LandOpenStatus): string | null {
 }
 
 /** The Länder that were not read, for the gap sentences under the choice. */
-export function unreadLaender(rows: readonly LandOpenRow[]): { land: LandCode; gap: 'unavailable' | 'unreadable'; listUrl: string | null }[] {
+export function unreadLaender(rows: readonly LandOpenRow[]): { land: LandCode; gap: UnreadLandState; listUrl: string | null }[] {
   return rows.flatMap((r) => (r.status.kind === 'gap' ? [{ land: r.land, gap: r.status.gap, listUrl: r.status.listUrl }] : []))
 }
 
@@ -209,11 +213,16 @@ export interface LandChoiceNote {
  * that was not read (`unreadLaender`), then each Land whose list names
  * running entries without the Landtag's number, which its count leaves
  * out. Each with the way to the Land's own list where the answer gives one.
+ * `listed`: the Länder of the list below the choice. One of them whose
+ * drafts are not read is named there for good, in the same words, and not
+ * twice on one page (`listNotesOf`).
  */
-export function landChoiceNotes(rows: readonly LandOpenRow[], answer: LandChoiceAnswer | null | undefined): LandChoiceNote[] {
+export function landChoiceNotes(rows: readonly LandOpenRow[], answer: LandChoiceAnswer | null | undefined, listed: readonly LandCode[] = []): LandChoiceNote[] {
   const read = new Set(rows.flatMap((r) => (r.status.kind === 'open' || r.status.kind === 'none' ? [r.land] : [])))
   return [
-    ...unreadLaender(rows).map((s): LandChoiceNote => ({ key: s.land, kind: s.gap, text: LAND_CHOICE_DE.gapObject(s.land), listUrl: s.listUrl })),
+    ...unreadLaender(rows)
+      .filter((s) => s.gap !== 'outOfScope' || !listed.includes(s.land))
+      .map((s): LandChoiceNote => ({ key: s.land, kind: s.gap, text: LAND_CHOICE_DE.gapObject(s.land, s.gap), listUrl: s.listUrl })),
     ...(answer?.withoutNumber ?? []).filter((w) => read.has(w.land)).map((w): LandChoiceNote => ({
       key: `${w.land}-ohne-nummer`,
       kind: 'outOfScope',

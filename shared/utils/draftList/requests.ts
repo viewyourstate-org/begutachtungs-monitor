@@ -17,7 +17,7 @@
  */
 import type { DraftStation, LandCode } from '../../types'
 import { LAND_ROUTE_IN_RIS, landStationsReason } from '../laender'
-import { LAND_ANTRAEGE_FOLLOWED } from '../landAntraege'
+import { LAND_ANTRAEGE_READ } from '../landAntraege'
 import { coherentSpan, type CustomSpan, customSpanOf, laenderSpanQuery, type PeriodView, periodViewFor } from '../periodCalendar'
 import { appliedViewOf, coherentFilters, draftKindArt, type FacetSources, facetReasonsFor, treatyRowsOf, withoutDraftRequests } from './facets'
 import { type DraftFilterValues, draftApiQuery } from './filters'
@@ -28,7 +28,7 @@ import { type ArtView, coherentView, isLawNorm, type RouteFilter } from './view'
 /** The filter values the requests depend on, as the page holds them. */
 export type ListRequestFilters = Pick<
   DraftFilterValues,
-  'status' | 'stations' | 'gp' | 'landtag' | 'von' | 'bis' | 'ministry' | 'eu' | 'norm' | 'begutachtung' | 'weg' | 'thema'
+  'status' | 'stations' | 'gp' | 'landtag' | 'von' | 'bis' | 'ministry' | 'norm' | 'begutachtung' | 'weg' | 'thema'
 > & {
   /**
    * The kinds of `weg` the address ticked only through a value
@@ -191,7 +191,7 @@ export function listRequestsOf(filters: ListRequestFilters, sources: ListSources
   const f = coherentFilters(filters, Boolean(answers.withoutDraftApplies))
   const spans = listSpanOf(f, sources)
   const { span, laenderSpan } = spans
-  const apiQuery = draftApiQuery({ status: f.status, stations: f.stations, gp: span.gp, ministry: f.ministry, eu: f.eu })
+  const apiQuery = draftApiQuery({ status: f.status, stations: f.stations, gp: span.gp, ministry: f.ministry })
 
   const chosenView = coherentView({ norm: f.norm, begutachtung: f.begutachtung, weg: f.weg })
   const applyingLaender = laender.filter((land) => !landUnavailableOf(land, { bund, ministry: f.ministry, thema: f.thema, stations: f.stations }))
@@ -200,7 +200,7 @@ export function listRequestsOf(filters: ListRequestFilters, sources: ListSources
     bund,
     landsApply,
     ohneLandsApply: applyingLaender.some((land) => OHNE_LANDS.includes(land)),
-    routeLandsApply: applyingLaender.some((land) => LAND_ROUTE_IN_RIS.includes(land) || LAND_ANTRAEGE_FOLLOWED.includes(land)),
+    routeLandsApply: applyingLaender.some((land) => LAND_ROUTE_IN_RIS.includes(land) || LAND_ANTRAEGE_READ.includes(land)),
   }
   const viewBySources = appliedViewOf(chosenView, (b) => facetReasonsFor(facetSources, {}, b), bund ? 'bund' : 'land').view
   const withoutDraft = withoutDraftRequests(viewBySources, facetSources)

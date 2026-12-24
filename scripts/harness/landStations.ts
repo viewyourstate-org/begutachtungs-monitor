@@ -147,6 +147,7 @@ import { baselineMoves, landPairChecks, lgblNoneUnchanged, numbersOnly, pairsPer
 import { residuesOf, type Breach, type Residue } from '../lib/stationChecks'
 import { comparedText, diffLandDraft } from '../../server/utils/laender/landLawDiff'
 import type { LawUnit } from '../../server/utils/lawtext/lawUnits'
+import { LAND_DRAFTS_CLOSED } from '../../shared/utils/laender'
 import { amendmentChain, type ChainVerdict } from '../../server/utils/laender/amendmentChain'
 import { containedIn, shingles, VORLAGE_CONTAINED } from '../../server/utils/laender/vorlageMatch'
 import { MUTATION_KINDS, MUTATION_LABELS, isMiss, mutations, mutationOutcome, type MutationKind, type MutationOutcome } from '../lib/stationMutations'
@@ -258,8 +259,9 @@ function violations(u: LawDiffUnit): Invariant[] {
 const LIST = `${EU}/server/${sha1('/api/laender?gp=XXVIII&status=all')}.json`
 const list = JSON.parse(readFileSync(LIST, 'utf8')) as LaenderResponse
 // Tirol is out since 15.12.2026: its Landtag does not let programs read the Landtagsevidenz, where its documents stand.
+// So is a Land whose drafts are not read (`closedSources.ts`), Kärnten since 24.12.2026.
 const items = list.items
-  .filter((i) => i.land !== 't' && (!onlyLand || i.land === onlyLand) && (!show || i.id === show))
+  .filter((i) => i.land !== 't' && !LAND_DRAFTS_CLOSED.includes(i.land) && (!onlyLand || i.land === onlyLand) && (!show || i.id === show))
   .sort((a, b) => a.id.localeCompare(b.id))
 
 interface UnitLine { article: string | null; id: string; fromId: string | null; change: string; editorial: boolean; segments: string[]; violations: Invariant[] }

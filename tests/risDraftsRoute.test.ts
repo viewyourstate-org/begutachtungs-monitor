@@ -38,7 +38,8 @@ vi.mock('../server/utils/ris/bgblService', () => ({
   getBgblOutcomesForGp: vi.fn(),
 }))
 
-const { getRisOnlyForGp } = vi.mocked(await import('../server/utils/ris/risOnly'))
+const { getRisOnlyForGp, getCarryOverRisConsultations } = vi.mocked(await import('../server/utils/ris/risOnly'))
+const { euMarkersForList } = vi.mocked(await import('../server/utils/eu/euMapService'))
 const { getBgblOutcomesForGp } = vi.mocked(await import('../server/utils/ris/bgblService'))
 const { default: handler } = await import('../server/api/ris-drafts/index.get')
 
@@ -98,5 +99,21 @@ describe('the search reads the Kundmachung the row prints', () => {
     getBgblOutcomesForGp.mockResolvedValue(OUTCOMES)
     const answer = await request({ q: '50/2026' })
     expect(answer.items.map((i) => i.id)).toEqual(['BEGUT_A'])
+  })
+})
+
+/* As on `/api/drafts` (23.12.2026): a record carried over from the period
+ * before has its EU mark from that period's map, and still counts as one
+ * carried over. */
+describe('the EU mark of a record carried over from the period before', () => {
+  it('comes from that period\'s own map', async () => {
+    getBgblOutcomesForGp.mockResolvedValue({})
+    getCarryOverRisConsultations.mockResolvedValueOnce([risConsultation({ id: 'BEGUT_Z', title: 'Alte Verordnung', deadline: '2027-01-15', active: true })])
+    euMarkersForList.mockImplementation(async (gp) => gp === 'XXVIII' ? new Map([['ris:BEGUT_A', null]]) : new Map([['ris:BEGUT_Z', 'umsetzung' as const]]))
+    const answer = await request({})
+    expect(Object.fromEntries(answer.items.map((i) => [i.id, i.eu]))).toEqual({ BEGUT_A: null, BEGUT_B: undefined, BEGUT_Z: 'umsetzung' })
+    expect(answer.carriedOverIds).toEqual(['BEGUT_Z'])
+    expect(answer.carriedOverFrom).toBe('XXVII')
+    euMarkersForList.mockResolvedValue(null)
   })
 })

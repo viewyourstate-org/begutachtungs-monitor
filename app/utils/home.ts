@@ -84,7 +84,7 @@ export const HOME_DE = {
   tiles: {
     eu: `Vorhaben der Kommission, Bürgerinitiativen, EU-Recht in ${EU_MEMBER_STATE_NAME_DE}`,
     bund: `Gesetze für ganz ${EU_MEMBER_STATE_NAME_DE}: Entwürfe der Ministerien und was aus ihnen wurde`,
-    laender: 'Gesetze für ein Land: Entwürfe der neun Länder und was aus ihnen wurde',
+    laender: 'Gesetze für ein Land: Entwürfe der Länder und was aus ihnen wurde',
   } satisfies Record<SiteLevel, string>,
   /** Under the name of `/vision`: its aim, then what the page holds. No Land and no count: a tally would rank. */
   vision: 'Den Weg jedes Gesetzes verfolgen können: was Bund und Länder dazu heute veröffentlichen, was fehlt und wer es ändern kann',

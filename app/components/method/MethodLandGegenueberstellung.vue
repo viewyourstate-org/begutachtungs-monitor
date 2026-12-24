@@ -46,11 +46,14 @@
         für Zahl der Wortlaut sein, den der Entwurf des Landes für den
         Paragraphen schreibt; sonst zeigt der Monitor ihn nicht. Wo sich
         das nicht prüfen lässt, auch bei Gestrichenem, steht beim Paragraphen
-        „nicht geprüft“ und beim Gesetz der Grund. Kärnten druckt in der
-        rechten Spalte nur, was die Novelle ändern soll. Den neuen Wortlaut
-        setzt der Monitor daraus selbst zusammen; wo das nicht sicher gelingt,
-        zeigt er den Paragraphen nicht. Kein zweites Dokument bestätigt diesen
-        Wortlaut, darum trägt er „nicht geprüft“.
+        „nicht geprüft“ und beim Gesetz der Grund.
+        <template v-if="!LAND_DRAFTS_CLOSED.includes('ktn')">
+          Kärnten druckt in der
+          rechten Spalte nur, was die Novelle ändern soll. Den neuen Wortlaut
+          setzt der Monitor daraus selbst zusammen; wo das nicht sicher gelingt,
+          zeigt er den Paragraphen nicht. Kein zweites Dokument bestätigt diesen
+          Wortlaut, darum trägt er „nicht geprüft“.
+        </template>
       </dd>
     </div>
     <div>
@@ -77,6 +80,7 @@
 
 <script setup lang="ts">
 import type { LandCode } from '#shared/types'
+import { LAND_DRAFTS_CLOSED } from '#shared/utils/laender'
 
 defineProps<{ land: LandCode }>()
 </script>

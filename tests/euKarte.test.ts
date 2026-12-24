@@ -303,11 +303,14 @@ describe('assembling the map', () => {
     expect(map.drafts.map((d) => d.key).sort()).toEqual([
       'land:ktn-1-2026-1', 'land:ooe-2026-16120', 'land:sbg-35442', 'me:XXVIII-147', 'me:XXVIII-81', 'ris:BEGUT_R1',
     ])
-    // Read, nothing: null. Not read at all (listed, no stored fact): no entry.
-    expect(markersOf(map).get(meKey('XXVIII', 90))).toBeNull()
-    expect(markersOf(map).get(meKey('XXVIII', 91))).toBeNull()
-    expect(markersOf(map).has(meKey('XXVIII', 100))).toBe(false)
     expect(markersOf(map).get(landKey('sbg', '35442'))).toBe('ueber-umsetzung')
+  })
+
+  it('tells a draft that is no EU matter from one nobody knows it of', () => {
+    expect(markersOf(map).get(meKey('XXVIII', 90))).toBeNull()
+    // Asked, and no document says it; and listed without a stored fact: no entry.
+    expect(markersOf(map).has(meKey('XXVIII', 91))).toBe(false)
+    expect(markersOf(map).has(meKey('XXVIII', 100))).toBe(false)
   })
 
   it('joins the lists for path, citation, kind, dates and stand', () => {

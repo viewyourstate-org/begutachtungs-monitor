@@ -39,6 +39,37 @@ What an entry holds, and the other areas: `docs/decisions.md`.
   decided text and its votes describe the reader until 15.12.2026; its
   parser, `LAND_PLENUM_TEXT.t` and `LAND_COMMITTEE_TEXT.t` stay, without
   effect, for the tests and for the day the Landtag allows it.
+- **A Land whose drafts are not read is a state of its own, never an
+  outage** (24.12.2026, maintainer; the reason in `foundations.md`, „A
+  `robots.txt` that excludes everything …"). Kärnten is the first:
+  `entwuerfe-ktn` in `closedSources.ts` closes its host, and
+  `LAND_DRAFTS_CLOSED` names the Land. No request goes out (`readerOf`
+  refuses before the reader is asked, the fetch refuses the host), and
+  `LandSourceState.state` is `outOfScope`: „Nicht im Monitor: Entwürfe aus
+  Kärnten. Die Website des Landes ist für Programme gesperrt.", with the
+  Land's own list linked where the list's note links it. Every place that
+  names an unreadable Land takes the state from there, so none says „Gerade
+  nicht abrufbar", offers to try again or counts the Land as none open, and
+  the Uptime probe passes over it.
+  - **The Land's page stays and its laws come from RIS** as rows of their
+    own. With the drafts unread their route is „nicht feststellbar", never
+    „ohne Begutachtung"; under „Ohne zugeordneten Entwurf" they are named
+    as missing rather than listed, and the list's words speak of laws alone.
+  - **A draft's address answers 404** with the reason and the way to the
+    Land's list, never „not found": the monitor cannot tell. Its feed and
+    calendar answer and say why they are empty (`foundations.md`, „An
+    unreadable Land …").
+  - **A sentence about all nine Länder names the Land as left out**
+    (`laenderReadDe`, `EXCEPT_CLOSED_DE`), and the pages of EU acts and
+    Grundsatzgesetze say that its drafts are missing.
+  - **Our own account of the sources** (`shared/utils/datenlage.ts`) marks
+    the cells of its host „für Programme gesperrt"; the counts beside it
+    and on `/genauigkeit` keep their day. The measuring
+    tools leave the Land out, also from copies saved before, as Tirol.
+  - **Switched on again** by removing the entry, all but those cells,
+    which are read anew (`tests/closedSources.test.ts`). The
+    reader, its fixtures and its tests stay. The entries below that
+    describe Kärnten's documents describe the reader until that day.
 - **A Land's running list is empty only where the page shows no trace of
   an entry** (09.12.2026). Tirol's reader had the rule since 23.11.2026;
   Niederösterreich, Vorarlberg and Burgenland now share it: a list link
@@ -60,7 +91,8 @@ What an entry holds, and the other areas: `docs/decisions.md`.
   maintenance page served with HTTP 200 is the Land's gap, not ours. The
   services that only ask whether a Land was read (`euMapService`,
   `bundLandMapService`, the Uptime probe) test for `ok`, so both states
-  count as unread there. The check
+  count as unread there; to the probe `outOfScope` is no failure (entry
+  above). The check
   sits in the reader, not in the probe: a probe that compares today's
   count with yesterday's needs state between runs and cannot tell an
   honest drop to zero from a broken one. Only the empty list is caught; a
@@ -91,19 +123,29 @@ What an entry holds, and the other areas: `docs/decisions.md`.
   Entwurfs" for Kärnten and Steiermark; the homepage too says only what
   the list does not name, never that the draft has no number. It is cut as the Land's drafts are: by window and
   tab on the server (`readLaenderInWindow`), and on a list by the rows'
-  own test (`landStandsAt`: the Land applying, station, Art, search,
-  span), a closed entry at no station, as a draft whose further way could
-  not be read; an ended Frist is worded as a row words it („Frist endete
-  am …"). It is open, though no count holds it: where a Land's count is
-  0, the choice does not say that none is open, and the words for none
-  leave the Land out as they leave out an unread one
-  (`laenderOpenEmptyDe`). „Nicht im Monitor": carrying a Tirol draft
-  under its number is our rule for every such entry, and „Nicht
-  veröffentlicht" would claim a number that may well stand in the
-  Landtagsevidenz. Only an entry with no link at all is named so: a
-  link that leads elsewhere, or a Landtag link without a number, still
-  fails, as a new markup, not a late number. A list whose entries all
-  lack their link reads too: Tirol's list held one entry on 17 of 23 days
+  own test (`landAdmitsAt`: the Land applying, Art, search, span) and, a
+  running one, by the station Begutachtung; an ended Frist is worded as a
+  row words it („Frist endete am …"). **Only what the Land's list says of
+  an entry leaves it out** (23.12.2026): how far a closed one came and
+  whether it carries out EU law nobody has read, so under a station tab
+  the closed one is named, with „Wie weit er nach der Frist kam, ist nicht
+  bekannt", and under „Setzt EU-Recht um" every entry is, with „Ob er
+  EU-Recht umsetzt, ist nicht bekannt". Until then both dropped it in
+  silence. `/suche` names it too, in the list's sentence
+  (`landWithoutNumberGaps`), and where nothing else matches says „Sonst
+  passt nichts zu …", not „Nichts passt". It is open, though no count holds it: where a
+  Land's count is 0, the choice does not say that none is open, and the
+  words for none leave the Land out as they leave out an unread one
+  (`laenderOpenEmptyDe`); where no Land is left to say them of, the box on
+  `/laender` says the failure (`laenderOpenBoxWithoutRows`). „Nicht im
+  Monitor": carrying a Tirol draft under its number is our rule for every
+  such entry, and „Nicht veröffentlicht" would claim a number that may
+  well stand in the Landtagsevidenz. Only an entry with no link at all, in
+  it or around it (`hasNoLink`), is named so: a link that leads elsewhere,
+  a Landtag link without a number, or a link whose address the reader
+  cannot read still fails, as a new markup, not a late number. A Landtag link outside the entries is no sign
+  of one: the list of 23.10.2026 holds one under „aktuelle Fassung". A
+  list whose entries all lack their link reads too: Tirol's list held one entry on 17 of 23 days
   in December 2026, and failing a list with no numbered entry would take
   Tirol offline whenever its one new entry came late. The price: if Tirol
   dropped every link at once, each entry would stand as a sentence and no
@@ -289,7 +331,11 @@ What an entry holds, and the other areas: `docs/decisions.md`.
   is on its way or did not answer, 502 („nicht lesbar") where a register
   answered and could not be read. A new Landtag period is read only once
   it stands in `LAND_PERIODS`; until then its motions are missing, said
-  by nothing (`watch.md`).
+  by nothing (`watch.md`). Since 24.12.2026 the service asks the readers of
+  Steiermark and Vorarlberg only (maintainer; `LAND_ANTRAG_READERS`,
+  `closedSources.ts`): the other five stay in the code
+  (`ALL_LAND_ANTRAG_READERS`), and their Länder answer `notFollowed`
+  (`foundations.md`, „A source is read only where …").
 - **A motion's state passes only in the forms read** (branch review,
   19.12.2026), as a Landtag's vote does (next entries): Burgenland's
   Beschluss as a vote word, with Klubs only from `BGLD_KLUBS`, else

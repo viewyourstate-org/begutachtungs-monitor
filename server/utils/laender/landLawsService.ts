@@ -138,17 +138,21 @@ function classifyEntry(land: LandCode, e: LawEntry, read: LandRead, signal: (url
  * joined draft — every one of them; the register's reach (`registerCoversFrom`)
  * decides only what the row and the page may say about a draft. Throws
  * where the index or the register could not be read — then nothing about
- * that Land's laws is known, and its state says so.
+ * that Land's laws is known, and its state says so. Where the Land's drafts
+ * are not read (`landJoins` null) every law is a row, from RIS alone, and
+ * nothing is said about a draft.
  */
 async function readLandWindow(land: LandCode, window: { from: string; to: string | null }): Promise<{ items: LandLaw[]; source: LandLawSource; tally: Record<string, number> }> {
-  const [index, { drafts, joins }] = await Promise.all([fetchLgblIndex(land), landJoins(land)])
+  const [index, register] = await Promise.all([fetchLgblIndex(land), landJoins(land)])
   const laws = index.filter(isLawEntry).filter((e) => e.datum >= window.from && (window.to === null || e.datum <= window.to))
-  const from = registerCoversFrom(drafts)
+  const joins = register?.joins ?? null
+  const drafts = register?.drafts ?? null
+  const from = drafts ? registerCoversFrom(drafts) : null
   const read: LandRead = { laws, joins, drafts, coversFrom: from }
   const urls = new Map<string, Promise<DocSignal>>()
   for (const e of laws) {
     const key = lgblNrKey(e.nr)
-    for (const url of docsNeeded(land, e, key !== null && joins.has(key))) if (!urls.has(url)) urls.set(url, landDocSignal(url))
+    for (const url of docsNeeded(land, e, key !== null && !!joins?.has(key))) if (!urls.has(url)) urls.set(url, landDocSignal(url))
   }
   const signals = urls.size ? await settleWithin(urls, SIGNAL_BUDGET_MS) : new Map<string, Read<DocSignal>>()
   const tally: Record<string, number> = {}
@@ -163,7 +167,7 @@ async function readLandWindow(land: LandCode, window: { from: string; to: string
     tally[cls] = (tally[cls] ?? 0) + 1
     const isRow = c.begutachtung.kind !== 'consulted' || c.begutachtung.by !== 'draft'
     if (!isRow) continue
-    const law = landLawOf(land, e, c.begutachtung, covers(read, e))
+    const law = landLawOf(land, e, c.begutachtung, register ? covers(read, e) : null)
     if (law) items.push(law)
   }
   return {

@@ -10,6 +10,9 @@
 // a copy is history that is gone. The free slice of the persistence package.
 // Since 05.12.2026 the job keeps Vorarlberg's and Kärnten's lists but fetches
 // none of their documents: both hosts' robots.txt exclude them (below).
+// Since the app stopped reading Kärnten's drafts (24.12.2026,
+// `shared/utils/closedSources.ts`) the lists hold none of its rows, and
+// `sources` says `outOfScope`.
 //
 // Two layers, in one directory `laender/` under the StateDirectory:
 //
@@ -1325,7 +1328,7 @@ async function dailyRun({ dir, app = APP, fetchImpl = fetch, pauseMs = PAUSE_MS,
   const { text, body } = await readList(app, fetchImpl)
   const listFile = join(listsDir, `${day}.json.gz`)
   await writeAtomic(listFile, gzipSync(text))
-  const unavailable = body.sources.filter((s) => s.state !== 'ok').map((s) => s.land)
+  const unavailable = body.sources.filter((s) => s.state !== 'ok' && s.state !== 'outOfScope').map((s) => s.land)
   log(`list: ${body.items.length} drafts → ${listFile}` + (unavailable.length ? `; not readable today: ${unavailable.join(', ')}` : ''))
 
   const indexPath = join(docsDir, 'index.jsonl')

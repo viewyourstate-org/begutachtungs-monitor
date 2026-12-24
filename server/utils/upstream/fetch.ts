@@ -15,7 +15,8 @@
  * from RIS is a missing document. The caller that knows translates.
  */
 
-import { isLinkOnlyUrl, safeExternalUrl } from '../../../shared/utils/safeExternalUrl'
+import { isClosedUrl } from '../../../shared/utils/closedSources'
+import { safeExternalUrl } from '../../../shared/utils/safeExternalUrl'
 import { createSlots, type Slots } from './slots'
 
 /** One identity for every request this server makes (decided 22.09.2026). */
@@ -204,8 +205,8 @@ export interface UpstreamPolicy {
    */
   userAgent?: string
   /**
-   * Fetch only URLs on the upstream allowlist (`safeExternalUrl`), and follow
-   * redirects by hand so every hop is held to it too. Set by every client
+   * Fetch only URLs on the upstream allowlist (`safeExternalUrl`), every
+   * redirect hop included (`fetchHopByHop`). Set by every client
    * whose URL comes out of upstream DATA rather than from a constant here —
    * a document link, a RIS `ContentUrl` — so a compromised upstream cannot
    * point this server at an internal address. A refused URL throws
@@ -253,11 +254,14 @@ export class RisEnvelopeError extends UpstreamError {
   }
 }
 
-/** A URL, or a redirect target, off the upstream allowlist. Never requested, never retried. */
+/**
+ * A URL, or a redirect target, off the upstream allowlist or of a source
+ * that is not read (`closedSources.ts`). Never requested, never retried.
+ */
 export class UpstreamRefusedError extends UpstreamError {
   readonly retryable = false
   constructor(readonly url: string) {
-    super(`Adresse außerhalb der Quellen abgelehnt: ${url}`)
+    super(isClosedUrl(url) ? `Quelle, die der Monitor nicht liest: ${url}` : `Adresse außerhalb der Quellen abgelehnt: ${url}`)
     this.name = 'UpstreamRefusedError'
   }
 }
@@ -379,9 +383,9 @@ function isTimeout(error: unknown): boolean {
 function requestInit(policy: UpstreamPolicy, timeoutMs: number = policy.timeoutMs): RequestInit {
   return {
     method: policy.method ?? 'GET',
-    // Manual where the hosts are held to the allowlist: `fetch` would
-    // otherwise follow a redirect to any host before anything could look.
-    ...(policy.upstreamHostsOnly || policy.followRedirects === false ? { redirect: 'manual' as const } : {}),
+    // Always by hand: `fetch` would otherwise follow a redirect to any host
+    // before anything could look (`fetchHopByHop`).
+    redirect: 'manual',
     headers: {
       'User-Agent': policy.userAgent ?? USER_AGENT,
       ...(policy.accept ? { Accept: policy.accept } : {}),
@@ -413,10 +417,8 @@ async function withRetries<T>(
   policy: UpstreamPolicy,
   consume: (res: Response) => Promise<T> | T,
 ): Promise<T> {
-  // A host whose publisher does not let programs read it is asked by no policy (`LINK_ONLY_HOSTS`).
-  // A redirect hop onto it is checked only where the policy holds requests to the upstream
-  // hosts (`upstreamHostsOnly`, which every Länder policy sets; `fetchWithinUpstreams`).
-  if (isLinkOnlyUrl(url)) throw new UpstreamRefusedError(url)
+  // A source that is not read is asked by no policy (`closedSources.ts`), nor by a redirect (`fetchHopByHop`).
+  if (isClosedUrl(url)) throw new UpstreamRefusedError(url)
   if (policy.upstreamHostsOnly) {
     const safe = safeExternalUrl(url)
     if (!safe) throw new UpstreamRefusedError(url)
@@ -471,9 +473,9 @@ async function withRetries<T>(
       let res: Response
       try {
         // After the slot, not before: `requestInit` starts the timer.
-        res = policy.upstreamHostsOnly && policy.followRedirects !== false
-          ? await fetchWithinUpstreams(url, requestInit(policy, timeoutMs))
-          : await fetch(url, requestInit(policy, timeoutMs))
+        res = policy.followRedirects === false
+          ? await fetch(url, requestInit(policy, timeoutMs))
+          : await fetchHopByHop(url, requestInit(policy, timeoutMs), policy.upstreamHostsOnly === true)
       } catch (err) {
         // A refused hop or a broken redirect chain is an answer, not a bad minute.
         if (err instanceof UpstreamError && !err.retryable) throw err
@@ -507,28 +509,30 @@ async function withRetries<T>(
 const MAX_REDIRECTS = 5
 
 /**
- * `fetch` with redirects followed by hand, each target held to the upstream
- * allowlist and refused on a link-only host (`LINK_ONLY_HOSTS`) before it is
- * requested. A 303, and a 301/302 after a POST, turn
- * into a GET without a body, as `fetch` itself would do.
+ * `fetch` with redirects followed by hand (under every policy since
+ * 24.12.2026), each target checked before it is requested: refused where it
+ * is a source that is not read (`closedSources.ts`), and with
+ * `upstreamHostsOnly` held to the upstream allowlist. A 303, and a 301/302
+ * after a POST, turn into a GET without a body, as `fetch` itself would do.
  */
-async function fetchWithinUpstreams(url: string, init: RequestInit): Promise<Response> {
+async function fetchHopByHop(url: string, init: RequestInit, upstreamHostsOnly: boolean): Promise<Response> {
   let current = url
   let currentInit = init
   for (let hop = 0; ; hop++) {
     const res = await fetch(current, currentInit)
-    if (res.status < 300 || res.status >= 400 || res.status === 304) return res
+    if (!(res.status >= 300 && res.status < 400) || res.status === 304) return res
     const location = res.headers.get('location')
     await res.body?.cancel()
     if (!location) throw new UpstreamHttpError(res.status, current)
     if (hop >= MAX_REDIRECTS) throw new UpstreamHttpError(res.status, current)
     let target: string | null
     try {
-      target = safeExternalUrl(new URL(location, current).href)
+      const { href } = new URL(location, current)
+      target = upstreamHostsOnly ? safeExternalUrl(href) : href
     } catch {
       target = null
     }
-    if (!target || isLinkOnlyUrl(target)) throw new UpstreamRefusedError(location)
+    if (!target || isClosedUrl(target)) throw new UpstreamRefusedError(target ?? location)
     const method = (currentInit.method ?? 'GET').toUpperCase()
     if (res.status === 303 || ((res.status === 301 || res.status === 302) && method === 'POST')) {
       currentInit = { ...currentInit, method: 'GET', body: undefined }
@@ -658,8 +662,8 @@ export interface UpstreamExchange {
  * One request of a session that follows its redirects by hand
  * (`laender/session.ts`): a 3xx comes back unfollowed with its cookies, any
  * other answer below 400 with its body read under the host's slot and its
- * cap. Pass `followRedirects: false`, or `fetch` follows the 3xx itself and
- * the cookies its hops set are lost.
+ * cap. Pass `followRedirects: false`, or the client follows the 3xx itself
+ * and the cookies its hops set are lost.
  */
 export function upstreamExchange(url: string, policy: UpstreamPolicy): Promise<UpstreamExchange> {
   return withRetries(url, policy, async (res) => {

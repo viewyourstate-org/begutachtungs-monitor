@@ -414,7 +414,7 @@ export interface FacetSources {
   bund: boolean
   landsApply: boolean
   ohneLandsApply: boolean
-  /** A chosen Land whose RIS records name a law's route applies (`LAND_ROUTE_IN_RIS`, 18.12.2026). */
+  /** A chosen Land applies whose RIS records name a law's route (`LAND_ROUTE_IN_RIS`, 18.12.2026) or whose Landtag's motions are read (`LAND_ANTRAEGE_READ`). */
   routeLandsApply?: boolean
 }
 

@@ -1720,8 +1720,8 @@
    "/api/antraege {}",
    "/api/bundesgesetze {}",
    "/api/dashboard/zweite-runde {}",
-   "/api/drafts {\"eu\":\"umsetzung\",\"status\":\"all\"}",
-   "/api/ris-drafts {\"eu\":\"umsetzung\",\"status\":\"all\"}",
+   "/api/drafts {\"status\":\"all\"}",
+   "/api/ris-drafts {\"status\":\"all\"}",
    "/api/staatsvertraege {}"
   ],
   "rows": [
@@ -1730,6 +1730,19 @@
    "me:me-XXVIII-60"
   ],
   "said": {
+   "gaps": [
+    {
+     "id": "euUnknown",
+     "kind": null,
+     "text": "Nicht in der Liste: 2 Entwürfe, bei denen kein gelesenes Dokument sagt, ob sie EU-Recht umsetzen.",
+     "parts": [
+      {
+       "text": "Nicht in der Liste: 2 Entwürfe, bei denen kein gelesenes Dokument sagt, ob sie EU-Recht umsetzen."
+      }
+     ],
+     "place": "notes"
+    }
+   ],
    "countLabel": "3 Gesetzesentwürfe",
    "visibleKinds": {
     "drafts": 3,
@@ -23101,8 +23114,8 @@
    "/api/antraege {}",
    "/api/bundesgesetze {}",
    "/api/dashboard/zweite-runde {}",
-   "/api/drafts {\"eu\":\"umsetzung\",\"status\":\"all\"}",
-   "/api/ris-drafts {\"eu\":\"umsetzung\",\"status\":\"all\"}",
+   "/api/drafts {\"status\":\"all\"}",
+   "/api/ris-drafts {\"status\":\"all\"}",
    "/api/staatsvertraege {}"
   ],
   "rows": [
@@ -23111,6 +23124,19 @@
    "me:me-XXVIII-60"
   ],
   "said": {
+   "gaps": [
+    {
+     "id": "euUnknown",
+     "kind": null,
+     "text": "Nicht in der Liste: 2 Entwürfe, bei denen kein gelesenes Dokument sagt, ob sie EU-Recht umsetzen.",
+     "parts": [
+      {
+       "text": "Nicht in der Liste: 2 Entwürfe, bei denen kein gelesenes Dokument sagt, ob sie EU-Recht umsetzen."
+      }
+     ],
+     "place": "notes"
+    }
+   ],
    "countLabel": "3 Gesetzesentwürfe",
    "visibleKinds": {
     "drafts": 3,
@@ -23158,8 +23184,8 @@
    "/api/antraege {}",
    "/api/bundesgesetze {}",
    "/api/dashboard/zweite-runde {}",
-   "/api/drafts {\"eu\":\"umsetzung\",\"status\":\"all\"}",
-   "/api/ris-drafts {\"eu\":\"umsetzung\",\"status\":\"all\"}",
+   "/api/drafts {\"status\":\"all\"}",
+   "/api/ris-drafts {\"status\":\"all\"}",
    "/api/staatsvertraege {}"
   ],
   "rows": [
@@ -28065,8 +28091,8 @@
  "bund ok begutachtung=mit&wer=klubs&wer=ausschuesse&status=closed&station=parlament&ministry=BMJ&eu=umsetzung&thema=Gesundheit+und+Ern%C3%A4hrung&thema=Soziales&q=Salzburger": {
   "requests": [
    "/api/bundesgesetze {}",
-   "/api/drafts {\"eu\":\"umsetzung\",\"station\":\"parlament\",\"status\":\"closed\"}",
-   "/api/ris-drafts {\"eu\":\"umsetzung\",\"ministry\":\"BMJ\",\"station\":\"parlament\",\"status\":\"closed\"}"
+   "/api/drafts {\"station\":\"parlament\",\"status\":\"closed\"}",
+   "/api/ris-drafts {\"ministry\":\"BMJ\",\"station\":\"parlament\",\"status\":\"closed\"}"
   ],
   "rows": [],
   "said": {
@@ -28421,9 +28447,9 @@
    "/api/antraege {\"gp\":\"XXVIII\"}",
    "/api/bundesgesetze {\"gp\":\"XXVIII\"}",
    "/api/dashboard/zweite-runde {}",
-   "/api/drafts {\"eu\":\"umsetzung\",\"gp\":\"XXVIII\",\"status\":\"open\"}",
-   "/api/ris-drafts {\"eu\":\"umsetzung\",\"gp\":\"XXVIII\",\"status\":\"open\"}",
-   "(dropped) /api/ris-drafts {\"eu\":\"umsetzung\",\"gp\":\"XXVIII\",\"ministry\":\"BMJ\",\"status\":\"open\"}"
+   "/api/drafts {\"gp\":\"XXVIII\",\"status\":\"open\"}",
+   "/api/ris-drafts {\"gp\":\"XXVIII\",\"status\":\"open\"}",
+   "(dropped) /api/ris-drafts {\"gp\":\"XXVIII\",\"ministry\":\"BMJ\",\"status\":\"open\"}"
   ],
   "rows": [],
   "said": {
@@ -28675,8 +28701,8 @@
    "/api/antraege {}",
    "/api/bundesgesetze {}",
    "/api/dashboard/zweite-runde {}",
-   "/api/drafts {\"eu\":\"umsetzung\",\"status\":\"open\"}",
-   "/api/ris-drafts {\"eu\":\"umsetzung\",\"status\":\"open\"}"
+   "/api/drafts {\"status\":\"open\"}",
+   "/api/ris-drafts {\"status\":\"open\"}"
   ],
   "rows": [],
   "said": {
@@ -29613,8 +29639,8 @@
    "/api/antraege {\"gp\":\"XXVIII\"}",
    "/api/bundesgesetze {\"gp\":\"XXVIII\"}",
    "/api/dashboard/zweite-runde {}",
-   "/api/drafts {\"eu\":\"umsetzung\",\"gp\":\"XXVIII\",\"station\":\"rv\",\"status\":\"closed\"}",
-   "/api/ris-drafts {\"eu\":\"umsetzung\",\"gp\":\"XXVIII\",\"station\":\"rv\",\"status\":\"closed\"}",
+   "/api/drafts {\"gp\":\"XXVIII\",\"station\":\"rv\",\"status\":\"closed\"}",
+   "/api/ris-drafts {\"gp\":\"XXVIII\",\"station\":\"rv\",\"status\":\"closed\"}",
    "/api/staatsvertraege {\"gp\":\"XXVIII\"}"
   ],
   "rows": [],
@@ -30420,8 +30446,8 @@
  "bund lawsFailed norm=gesetz&begutachtung=mit&wer=ministerien&status=closed&eu=umsetzung&q=Salzburger&reversed=1": {
   "requests": [
    "/api/bundesgesetze {}",
-   "/api/drafts {\"eu\":\"umsetzung\",\"status\":\"closed\"}",
-   "/api/ris-drafts {\"art\":\"gesetz\",\"eu\":\"umsetzung\",\"status\":\"closed\"}"
+   "/api/drafts {\"status\":\"closed\"}",
+   "/api/ris-drafts {\"art\":\"gesetz\",\"status\":\"closed\"}"
   ],
   "rows": [],
   "said": {
@@ -31638,9 +31664,9 @@
    "/api/antraege {}",
    "/api/bundesgesetze {}",
    "/api/dashboard/zweite-runde {}",
-   "/api/drafts {\"eu\":\"umsetzung\",\"station\":\"rv\",\"status\":\"closed\"}",
-   "/api/ris-drafts {\"art\":\"gesetz\",\"eu\":\"umsetzung\",\"station\":\"rv\",\"status\":\"closed\"}",
-   "(dropped) /api/ris-drafts {\"art\":\"gesetz\",\"eu\":\"umsetzung\",\"ministry\":\"BMJ\",\"station\":\"rv\",\"status\":\"closed\"}"
+   "/api/drafts {\"station\":\"rv\",\"status\":\"closed\"}",
+   "/api/ris-drafts {\"art\":\"gesetz\",\"station\":\"rv\",\"status\":\"closed\"}",
+   "(dropped) /api/ris-drafts {\"art\":\"gesetz\",\"ministry\":\"BMJ\",\"station\":\"rv\",\"status\":\"closed\"}"
   ],
   "rows": [],
   "said": {
@@ -31954,8 +31980,8 @@
    "/api/antraege {}",
    "/api/bundesgesetze {}",
    "/api/dashboard/zweite-runde {}",
-   "/api/drafts {\"eu\":\"umsetzung\",\"status\":\"open\"}",
-   "/api/ris-drafts {\"art\":\"gesetz\",\"eu\":\"umsetzung\",\"ministry\":\"BMJ\",\"status\":\"open\"}"
+   "/api/drafts {\"status\":\"open\"}",
+   "/api/ris-drafts {\"art\":\"gesetz\",\"ministry\":\"BMJ\",\"status\":\"open\"}"
   ],
   "rows": [],
   "said": {
@@ -32632,7 +32658,7 @@
  "bund ok norm=verordnung&wer=ministerien&station=begutachtung&ministry=BMJ&eu=umsetzung&q=1200%2FA&reversed=1": {
   "requests": [
    "/api/bundesgesetze {}",
-   "/api/ris-drafts {\"art\":\"verordnung\",\"eu\":\"umsetzung\",\"ministry\":\"BMJ\",\"station\":\"begutachtung\",\"status\":\"all\"}"
+   "/api/ris-drafts {\"art\":\"verordnung\",\"ministry\":\"BMJ\",\"station\":\"begutachtung\",\"status\":\"all\"}"
   ],
   "rows": [],
   "said": {
@@ -32857,7 +32883,7 @@
  "bund laenderFailed norm=verordnung&wer=ministerien&wer=klubs&station=bgbl&ministry=BMF&eu=umsetzung&reversed=1": {
   "requests": [
    "/api/bundesgesetze {}",
-   "/api/ris-drafts {\"art\":\"verordnung\",\"eu\":\"umsetzung\",\"ministry\":\"BMF\",\"station\":\"bgbl\",\"status\":\"all\"}"
+   "/api/ris-drafts {\"art\":\"verordnung\",\"ministry\":\"BMF\",\"station\":\"bgbl\",\"status\":\"all\"}"
   ],
   "rows": [],
   "said": {
@@ -33727,7 +33753,7 @@
  "bund ok norm=verordnung&begutachtung=mit&wer=ministerien&wer=klubs&wer=ausschuesse&status=open&station=rv&eu=umsetzung&von=2026-11-01": {
   "requests": [
    "/api/bundesgesetze {\"gp\":\"XXVIII\"}",
-   "/api/ris-drafts {\"art\":\"verordnung\",\"eu\":\"umsetzung\",\"gp\":\"XXVIII\",\"station\":\"rv\",\"status\":\"open\"}"
+   "/api/ris-drafts {\"art\":\"verordnung\",\"gp\":\"XXVIII\",\"station\":\"rv\",\"status\":\"open\"}"
   ],
   "rows": [],
   "said": {
@@ -34592,7 +34618,7 @@
  "bund ok norm=verordnung&begutachtung=unzugeordnet&wer=ministerien&ministry=BMJ&eu=umsetzung&thema=Gesundheit+und+Ern%C3%A4hrung&thema=Soziales": {
   "requests": [
    "/api/bundesgesetze {}",
-   "/api/ris-drafts {\"art\":\"verordnung\",\"eu\":\"umsetzung\",\"ministry\":\"BMJ\",\"status\":\"all\"}"
+   "/api/ris-drafts {\"art\":\"verordnung\",\"ministry\":\"BMJ\",\"status\":\"all\"}"
   ],
   "rows": [],
   "said": {
@@ -36307,8 +36333,8 @@
  "bund ok norm=staatsvertrag&begutachtung=mit&wer=klubs&wer=ausschuesse&status=open&eu=umsetzung&nachher=neu&gp=XXVII&sort=stellungnahmen": {
   "requests": [
    "/api/bundesgesetze {\"gp\":\"XXVII\"}",
-   "/api/drafts {\"eu\":\"umsetzung\",\"gp\":\"XXVII\",\"status\":\"open\"}",
-   "/api/ris-drafts {\"eu\":\"umsetzung\",\"gp\":\"XXVII\",\"status\":\"open\"}",
+   "/api/drafts {\"gp\":\"XXVII\",\"status\":\"open\"}",
+   "/api/ris-drafts {\"gp\":\"XXVII\",\"status\":\"open\"}",
    "/api/staatsvertraege {\"gp\":\"XXVII\"}"
   ],
   "rows": [],
@@ -37156,8 +37182,8 @@
  "bund risFailed norm=staatsvertrag&begutachtung=unzugeordnet&eu=umsetzung&thema=Gesundheit+und+Ern%C3%A4hrung&thema=Soziales&nachher=unveraendert&sort=stellungnahmen": {
   "requests": [
    "/api/bundesgesetze {}",
-   "/api/drafts {\"eu\":\"umsetzung\",\"status\":\"all\"}",
-   "/api/ris-drafts {\"eu\":\"umsetzung\",\"status\":\"all\"}",
+   "/api/drafts {\"status\":\"all\"}",
+   "/api/ris-drafts {\"status\":\"all\"}",
    "/api/staatsvertraege {}"
   ],
   "rows": [],
@@ -38049,7 +38075,7 @@
  "bund landUnreadable norm=andere&wer=klubs&station=begutachtung&eu=umsetzung&thema=Budget+und+Finanzen": {
   "requests": [
    "/api/bundesgesetze {}",
-   "/api/ris-drafts {\"art\":\"unbestimmt\",\"eu\":\"umsetzung\",\"station\":\"begutachtung\",\"status\":\"all\"}"
+   "/api/ris-drafts {\"art\":\"unbestimmt\",\"station\":\"begutachtung\",\"status\":\"all\"}"
   ],
   "rows": [],
   "said": {
@@ -38894,7 +38920,7 @@
  "bund ok norm=andere&begutachtung=mit&wer=ministerien&wer=klubs&status=open&ministry=BMJ&eu=umsetzung&thema=ohne": {
   "requests": [
    "/api/bundesgesetze {}",
-   "/api/ris-drafts {\"art\":\"unbestimmt\",\"eu\":\"umsetzung\",\"ministry\":\"BMJ\",\"status\":\"open\"}"
+   "/api/ris-drafts {\"art\":\"unbestimmt\",\"ministry\":\"BMJ\",\"status\":\"open\"}"
   ],
   "rows": [],
   "said": {
@@ -39188,7 +39214,7 @@
  "bund landUnreadable norm=andere&begutachtung=ohne&status=closed&station=begutachtung&ministry=BMF&eu=umsetzung&eingebracht=NEOS%2C%C3%96VP%2CSP%C3%96&q=gesetz&von=2026-09-01&bis=2026-12-15": {
   "requests": [
    "/api/bundesgesetze {\"gp\":\"XXVIII\"}",
-   "/api/ris-drafts {\"art\":\"unbestimmt\",\"eu\":\"umsetzung\",\"gp\":\"XXVIII\",\"ministry\":\"BMF\",\"station\":\"begutachtung\",\"status\":\"closed\"}"
+   "/api/ris-drafts {\"art\":\"unbestimmt\",\"gp\":\"XXVIII\",\"ministry\":\"BMF\",\"station\":\"begutachtung\",\"status\":\"closed\"}"
   ],
   "rows": [],
   "said": {
@@ -39477,7 +39503,7 @@
  "bund degraded norm=andere&begutachtung=ohne&wer=ausschuesse&station=begutachtung&ministry=BMF&eu=umsetzung&q=1200%2FA&von=2026-09-01&bis=2026-12-15&reversed=1": {
   "requests": [
    "/api/bundesgesetze {\"gp\":\"XXVIII\"}",
-   "/api/ris-drafts {\"art\":\"unbestimmt\",\"eu\":\"umsetzung\",\"gp\":\"XXVIII\",\"ministry\":\"BMF\",\"station\":\"begutachtung\",\"status\":\"all\"}"
+   "/api/ris-drafts {\"art\":\"unbestimmt\",\"gp\":\"XXVIII\",\"ministry\":\"BMF\",\"station\":\"begutachtung\",\"status\":\"all\"}"
   ],
   "rows": [],
   "said": {
@@ -40042,7 +40068,7 @@
  "bund degraded norm=andere&begutachtung=unzugeordnet&wer=klubs&status=open&station=bgbl&ministry=BMJ&eu=umsetzung&nachher=unveraendert&q=1200%2FA&reversed=1": {
   "requests": [
    "/api/bundesgesetze {}",
-   "/api/ris-drafts {\"art\":\"unbestimmt\",\"eu\":\"umsetzung\",\"ministry\":\"BMJ\",\"station\":\"bgbl\",\"status\":\"all\"}"
+   "/api/ris-drafts {\"art\":\"unbestimmt\",\"ministry\":\"BMJ\",\"station\":\"bgbl\",\"status\":\"all\"}"
   ],
   "rows": [],
   "said": {
@@ -40344,7 +40370,7 @@
  "bund lawsFailed norm=andere&begutachtung=unzugeordnet&wer=klubs&wer=ausschuesse&status=open&eu=umsetzung&thema=Budget+und+Finanzen&eingebracht=ohne&von=2026-09-01&bis=2026-12-15": {
   "requests": [
    "/api/bundesgesetze {\"gp\":\"XXVIII\"}",
-   "/api/ris-drafts {\"art\":\"unbestimmt\",\"eu\":\"umsetzung\",\"gp\":\"XXVIII\",\"status\":\"open\"}"
+   "/api/ris-drafts {\"art\":\"unbestimmt\",\"gp\":\"XXVIII\",\"status\":\"open\"}"
   ],
   "rows": [],
   "said": {

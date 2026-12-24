@@ -2,6 +2,7 @@ import { join } from 'node:path'
 import type { H3Event } from 'h3'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import type { DraftChain, DraftsResponse, NamedInRv } from '../shared/types'
+import { getCarryOverDrafts } from '../server/utils/parliament/carryOver'
 import { draftSummary } from './helpers/builders'
 import type { FakeEvent } from './helpers/nitroGlobals'
 
@@ -152,5 +153,33 @@ describe('the committee of the motion a draft\'s text came as', () => {
     vi.stubGlobal('getGegenstand', async () => { throw new Error('down') })
     const answer = await (await handler())(request())
     expect(answer.items.find((i) => i.inr === 129)?.chain?.motionCommittee).toBeNull()
+  })
+})
+
+/* A Frist that outlives a change of period (23.12.2026): the running
+ * period's EU map does not hold the draft, and without its own period's it
+ * counted under „Setzt EU-Recht um" as one the monitor does not know it of. */
+describe('the EU mark of a draft carried over from the period before', () => {
+  const BEFORE = draftSummary({ gp: 'XXVII', inr: 44, citation: '44/ME', active: true })
+  const MAPS: Record<string, Map<string, string | null>> = {
+    XXVIII: new Map([['XXVIII/44', null]]),
+    XXVII: new Map([['XXVII/44', 'umsetzung']]),
+  }
+  const euOf = async (maps: Record<string, Map<string, string | null> | null>) => {
+    const asked = vi.fn(async (gp: string) => maps[gp] ?? null)
+    vi.stubGlobal('euMarkersForList', asked)
+    const answer = await (await handler())(request({}))
+    return { eu: Object.fromEntries(answer.items.map((i) => [`${i.gp}/${i.inr}`, i.eu])), asked: asked.mock.calls.map(([gp]) => gp) }
+  }
+
+  it('comes from that period\'s own map', async () => {
+    vi.mocked(getCarryOverDrafts).mockResolvedValue([BEFORE])
+    expect(await euOf(MAPS)).toEqual({ eu: { 'XXVIII/44': null, 'XXVIII/54': undefined, 'XXVII/44': 'umsetzung' }, asked: ['XXVIII', 'XXVII'] })
+    expect((await euOf({ ...MAPS, XXVII: null })).eu['XXVII/44']).toBeUndefined()
+    vi.mocked(getCarryOverDrafts).mockResolvedValue([])
+  })
+
+  it('costs no read where no draft was carried over', async () => {
+    expect((await euOf(MAPS)).asked).toEqual(['XXVIII'])
   })
 })

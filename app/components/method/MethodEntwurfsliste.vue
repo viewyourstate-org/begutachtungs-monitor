@@ -16,6 +16,9 @@
 // Used only in the template: imported explicitly (`tests/templateImports.test.ts`).
 import { antragPathSpanDe } from '~/utils/draftFilters'
 import type { LandCode } from '#shared/types'
+import { listDe } from '#shared/utils/draftList/listDe'
+import { LAND_NAME } from '#shared/utils/laender'
+import { LAND_ANTRAEGE_READ, landtageDe } from '#shared/utils/landAntraege'
 
 const props = defineProps<{
   /** The Bund's rows are in the list. */
@@ -27,6 +30,9 @@ const props = defineProps<{
 const laenderListed = computed(() => props.laender.length > 0)
 /* Salzburg's laws are the Länder's that say „ohne Begutachtung" (`OHNE_LANDS`). */
 const salzburgListed = computed(() => props.laender.includes('sbg'))
+/* The Landtage whose motions are read, named: the text stands on every Land's list, also on one of a Land whose are not. */
+const landtageRead = landtageDe(LAND_ANTRAEGE_READ)
+const registersRead = listDe(LAND_ANTRAEGE_READ.map((land) => LAND_NAME[land]))
 </script>
 
 <template>
@@ -136,8 +142,9 @@ const salzburgListed = computed(() => props.laender.includes('sbg'))
         seit 2024 nicht; solche Gesetze stehen unter keiner der beiden
         Auswahlen. Ob der Text eines Entwurfs des Landes als Antrag in den
         Landtag kam, erfasst der Monitor nicht. Unter „Klubs“ stehen außerdem
-        die Initiativanträge im Landtag, die einen Gesetzesentwurf tragen, in
-        jedem Stand; ein Antrag, der Gesetz wurde, steht als sein Gesetz.
+        die Initiativanträge {{ landtageRead }}, die einen Gesetzesentwurf
+        tragen, in jedem Stand; ein Antrag, der Gesetz wurde, steht als sein
+        Gesetz.
       </dd>
     </div>
     <!-- The Landtag motions (19.12.2026, `landAntragStandsIn`,
@@ -147,10 +154,10 @@ const salzburgListed = computed(() => props.laender.includes('sbg'))
     <div v-if="laenderListed">
       <dt>Initiativanträge im Landtag</dt>
       <dd>
-        Der Monitor liest aus dem Register des Landtags die Anträge von
-        Abgeordneten, die einen Gesetzesentwurf tragen: Nummer, Titel, Tag
-        der Einbringung, Stand und die Klubs, wie das Register sie nennt,
-        keine Abgeordneten. Den Text eines Antrags zeigt er nicht. Ein Antrag
+        Der Monitor liest aus den Registern der Landtage {{ registersRead }}
+        die Anträge von Abgeordneten, die einen Gesetzesentwurf tragen:
+        Nummer, Titel, Tag der Einbringung, Stand und die Klubs, wie das
+        Register sie nennt, keine Abgeordneten. Den Text eines Antrags zeigt er nicht. Ein Antrag
         steht bis zur Kundmachung unter „Landtag“, danach unter
         „Landesgesetzblatt“. Ein Antrag, der Gesetz wurde, ist die Zeile
         seines Gesetzes; verbunden wird er über die Nummer, die das RIS beim
@@ -163,9 +170,10 @@ const salzburgListed = computed(() => props.laender.includes('sbg'))
         GOG-NR es im Nationalrat gibt, regelt keine Landesverfassung. In
         Burgenland, Kärnten, Oberösterreich und der Steiermark kann der
         Ausschuss einen Antrag in Begutachtung schicken; der Monitor zeigt
-        sie, wo das Land sie unter seinen Begutachtungen führt. Die Anträge
-        im Kärntner und im Tiroler Landtag liest der Monitor nicht; die Liste
-        sagt, warum.
+        sie, wo er die Entwürfe des Landes liest und das Land sie unter
+        seinen Begutachtungen führt. Die Anträge
+        in den anderen Landtagen liest der Monitor nicht; die Listen dieser
+        Länder sagen, warum.
       </dd>
     </div>
     <div>

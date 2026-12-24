@@ -119,7 +119,7 @@ export interface LandConsultation {
   lgblSearch?: 'nicht-gefunden' | 'vor-ris' | 'nicht-abrufbar' | 'widerlegt'
   /** With `lgblSearch: 'widerlegt'`: what the search had found, „LGBl. Nr. 30/2026". */
   lgblRefuted?: string
-  /** The EU fact's marker, as on `DraftSummary.eu`; absent where the map was not consulted. */
+  /** The EU fact's marker, as on `DraftSummary.eu`; absent where the map was not consulted or holds no reading of the draft. */
   eu?: EuMarker | null
 }
 
@@ -181,10 +181,13 @@ export interface LandStage {
  * served with HTTP 200 must never read as „keine Begutachtung offen".
  * `unreadable`: the page is the list, but an entry on it could not be read
  * (`LandEntryError`, 09.12.2026) — the Land answered, the reading failed.
+ * `outOfScope`: the Land's drafts are not read (`closedSources.ts`,
+ * 24.12.2026), which is no failure: nothing was asked, and nothing is asked
+ * again. Every state but `ok` is a gap's lead word (`GapKind`).
  */
 export interface LandSourceState {
   land: LandCode
-  state: 'ok' | 'unavailable' | 'unreadable'
+  state: 'ok' | 'unavailable' | 'unreadable' | 'outOfScope'
   /** The Land's own list, for „dort nachsehen". */
   listUrl: string
   /**
@@ -196,6 +199,18 @@ export interface LandSourceState {
    * is not handed on to the answer of another read.
    */
   withoutNumber?: LandEntryWithoutNumber[]
+}
+
+/**
+ * What a page's 404 carries where its source is not read (24.12.2026,
+ * `closedSources.ts`): a motion of the Land's Landtag or a draft of the
+ * Land, and where those stand. Whether the item exists is not known, so
+ * nothing says it.
+ */
+export interface SourceClosedData {
+  closed: 'antraege' | 'entwuerfe'
+  land: LandCode
+  sourceUrl: string
 }
 
 /**
@@ -228,7 +243,7 @@ export interface LandConsultationRow extends LandConsultation {
 
 export interface LaenderResponse {
   items: LandConsultationRow[]
-  /** Every Land the monitor reads, in display order, readable or not. */
+  /** Every Land, in display order, whether it could be read or not. */
   sources: LandSourceState[]
   /** In period mode (`?gp`, `?status`): the period used as the time window. */
   gp?: string
@@ -779,7 +794,8 @@ export interface LandLaw {
    * Whether the Land's register still shows every draft that could be this
    * law's — begun up to two years before it (`registerCoversFrom`). False: a draft may
    * have existed and been taken down; the page says so, and the row makes no
-   * claim about a draft. Null: the register could not be read just now.
+   * claim about a draft. Null: the register could not be read just now, or
+   * the Land's drafts are not read (`LAND_DRAFTS_CLOSED`).
    */
   registerCovers: boolean | null
 }

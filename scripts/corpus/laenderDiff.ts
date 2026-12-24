@@ -13,6 +13,7 @@ import { mkdirSync, readFileSync, writeFileSync, existsSync } from 'node:fs'
 import { createHash } from 'node:crypto'
 import { diffLandDraft, landDraftUnits, lgblUnits } from '../../server/utils/laender/landLawDiff'
 import { summarizeDiff } from '../../server/utils/diff/lawDiff'
+import { getBytes } from '../lib/http'
 
 const BASE = process.env.BASE ?? 'http://localhost:3000'
 const args = process.argv.slice(2)
@@ -30,9 +31,7 @@ mkdirSync(CACHE, { recursive: true })
 async function cached(url: string): Promise<Buffer> {
   const file = `${CACHE}/${createHash('sha1').update(url).digest('hex')}`
   if (existsSync(file)) return readFileSync(file)
-  const res = await fetch(url, { headers: { 'user-agent': 'begutachtungs-monitor/0.1; scripts/corpus/laenderDiff' } })
-  if (!res.ok) throw new Error(`${res.status} ${url}`)
-  const buf = Buffer.from(await res.arrayBuffer())
+  const buf = Buffer.from(await getBytes(url, { script: 'corpus/laenderDiff' }))
   writeFileSync(file, buf)
   return buf
 }

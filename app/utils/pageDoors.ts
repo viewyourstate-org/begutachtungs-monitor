@@ -71,8 +71,10 @@ export interface PageDoor {
   heading?: string | null
   /** The window's name before the heading; shown only where a second card stands beside this one. */
   station?: string | null
-  /** The Frist's calendar file, offered on the full card while it runs. */
+  /** The calendar file of the door's date, offered on the full card; where the date is a Frist, only while it has a `deadline`. */
   icsHref?: string | null
+  /** The calendar button's words where the date is no Frist (the workshop's). */
+  icsLabel?: string
   /** One plain sentence under the heading. */
   note?: string | null
   /** A gap sentence under the heading (`GapNote`), where the source names no address to go to. */

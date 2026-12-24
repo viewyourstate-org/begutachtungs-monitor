@@ -212,7 +212,7 @@ export type EuFilter = '' | 'umsetzung'
  *  not among them: they select the halves, so the page leaves an excluded
  *  endpoint unasked instead of passing the value on. (`/api/ris-drafts` does take an
  *  `art`, but it means the instrument kind — a different vocabulary.) `q`
- *  is, but the endpoints are not asked with it (`draftApiQuery`). */
+ *  and `eu` are, but the endpoints are not asked with them (`draftApiQuery`). */
 export interface DraftQueryFilters {
   status: DraftStatus
   stations: DraftStation[]
@@ -402,21 +402,21 @@ export function draftFiltersFromQuery(
  * What the two list endpoints are asked for — WITHOUT the search term since
  * 12.11.2026: the page searches the halves itself (`searchBundHalves`), so
  * a new term costs no request and the rows do not fade while it is typed.
- * The endpoints still take `q` for every other caller.
+ * And without „Setzt EU-Recht um" since 23.12.2026: the page needs the rows
+ * nobody can answer it for, to count them (`listRowsOf`, `euUnknown`).
+ * The endpoints still take both for every other caller.
  */
-export function draftApiQuery(f: Omit<DraftQueryFilters, 'q'>): {
+export function draftApiQuery(f: Omit<DraftQueryFilters, 'q' | 'eu'>): {
   status: DraftStatus
   station: string | undefined
   gp: string | undefined
   ministry: string | undefined
-  eu: EuFilter | undefined
 } {
   return {
     status: f.status,
     station: f.stations.length ? f.stations.join(',') : undefined,
     gp: f.gp || undefined,
     ministry: f.ministry || undefined,
-    eu: f.eu || undefined,
   }
 }
 

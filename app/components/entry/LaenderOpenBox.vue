@@ -7,17 +7,18 @@
  *
  * The rows are the list's own (`EntryList`), with no column
  * „Stellungnahmen", as on every list of the Länder (`listSortKeys`). The
- * loading line stands in the rows' place; where no Land could be read the
- * failure does. Which Länder are not held in full and which could not be
- * read is said by the caller, once (under the choice „Land" on
- * `/laender`, in the tile's notes on the homepage), and not repeated here;
- * the words for none are true for what was read (`laenderOpenEmptyDe`).
+ * loading line stands in the rows' place; where no Land is left to say
+ * „keine offen" of, the failure does (`laenderOpenBoxWithoutRows`). Which
+ * Länder are not held in full and which could not be read is said by the
+ * caller, once (under the choice „Land" on `/laender`, in the tile's notes
+ * on the homepage), and not repeated here; the words for none are true for
+ * what was read.
  */
 import { LAND_CODES } from '#shared/utils/laender'
 import type { HalfState } from '~/utils/draftFilters'
 import type { EntryView } from '~/utils/entryView'
-import { LAENDER_BLOCKS_DE, laenderOpenEmptyDe } from '~/utils/levelPages'
-import { LIST_STATE_DE, type ListBoxStatus } from '~/utils/listState'
+import { LAENDER_BLOCKS_DE, laenderOpenBoxWithoutRows } from '~/utils/levelPages'
+import type { ListBoxStatus } from '~/utils/listState'
 
 const props = defineProps<{
   /** The rows shown, cut by the caller. */
@@ -38,14 +39,13 @@ defineEmits<{ retry: [] }>()
 
 const DRAFTS = LAENDER_BLOCKS_DE.drafts
 
+/* What the box says without rows: none open, or the failure. */
+const withoutRows = computed(() => laenderOpenBoxWithoutRows(props.unreadable, props.uncounted))
 const boxState = computed<ListBoxStatus>(() => {
   if (props.state === 'loading') return { loading: DRAFTS.loading }
-  if (props.state === 'ready' && !props.entries.length && props.unreadable === LAND_CODES.length) {
-    return { failed: { text: LIST_STATE_DE.failed } }
-  }
+  if (props.state === 'ready' && !props.entries.length && 'failed' in withoutRows.value) return withoutRows.value
   return null
 })
-const empty = computed(() => laenderOpenEmptyDe(props.unreadable, props.uncounted))
 </script>
 
 <template>
@@ -67,8 +67,8 @@ const empty = computed(() => laenderOpenEmptyDe(props.unreadable, props.uncounte
         class="p-4 text-sm text-ink-muted"
         @retry="$emit('retry')"
       />
-      <div v-else-if="empty" class="p-4">
-        <EmptyState :title="empty" :description="DRAFTS.emptyNext" />
+      <div v-else-if="'empty' in withoutRows" class="p-4">
+        <EmptyState :title="withoutRows.empty" :description="DRAFTS.emptyNext" />
       </div>
     </template>
   </EntryList>

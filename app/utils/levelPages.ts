@@ -74,7 +74,7 @@ import { EU_MEMBER_STATE_NAME_DE, EU_PAGE_TITLE_DE } from '#shared/utils/eu'
 import { countLabelDe, formatDateDe } from '#shared/utils/format'
 import { gapDe } from '#shared/utils/gaps'
 import { gpWindow } from '#shared/utils/gp'
-import { LAND_CODES, LAND_NAME, landStationsReason } from '#shared/utils/laender'
+import { LAND_CODES, LAND_NAME, laenderReadDe, landStationsReason, unansweredLandState, unreadLandObjectDe } from '#shared/utils/laender'
 import { withoutNumberCounts } from '#shared/utils/landWithoutNumber'
 import {
   BUND_ANLIEGEN_PATH,
@@ -120,7 +120,7 @@ import { EU_UMSETZUNG_DE, euUmsetzungRunningCount, euUmsetzungTabRows, euUmsetzu
 import { listDe } from './geltendeFassung'
 import { LAND_CHOICE_BUDGET_MS, landChoiceAnswerOf, type LandChoiceAnswer } from './landChoice'
 import { blockStateLine, settledCount } from './lateBlocks'
-import type { ListBoxStatus } from './listState'
+import { LIST_STATE_DE, type ListBoxFailure, type ListBoxStatus } from './listState'
 import { SECOND_ROUND_WINDOW } from './spine'
 import { OPEN_TOPICS_ME_MISSING_DE, openTopicsOf, openTopicsSourcesMissingDe, openTopicsVorlagenUnreadDe, type OpenTopics, type TopicRow } from './topics'
 import { wegeGroupHref } from './wege'
@@ -209,7 +209,7 @@ export interface LevelPageDe {
 
 const EU_LEDE = `Viele Regeln beginnen in der EU: Manche gelten in ${EU_MEMBER_STATE_NAME_DE} unmittelbar, andere müssen Bund und Länder erst in eigenes Recht umsetzen. Mitreden kann man schon, bevor sie beschlossen sind.`
 const BUND_LEDE = `Gesetze und Verordnungen, die in ganz ${EU_MEMBER_STATE_NAME_DE} gelten: was die Ministerien vorschlagen, was das Parlament daraus macht – und was Bürgerinnen und Bürger selbst an das Parlament herantragen.`
-const LAENDER_LEDE = 'Jedes der neun Länder beschließt eigene Gesetze, im Landtag. Die meisten Entwürfe kommen von der Landesregierung und gehen vorher in Begutachtung. Der Monitor zeigt je Land, was gerade offen ist und was daraus wurde, soweit das Land es veröffentlicht.'
+const LAENDER_LEDE = 'Jedes der neun Länder beschließt eigene Gesetze, im Landtag. Die meisten Entwürfe kommen von der Landesregierung und gehen vorher in Begutachtung. Der Monitor zeigt je Land, was gerade offen ist und was daraus wurde, soweit das Land es veröffentlicht und Programme es lesen dürfen.'
 
 export const LEVEL_PAGES_DE: Readonly<Record<SiteLevel, LevelPageDe>> = {
   eu: {
@@ -586,7 +586,7 @@ export const LAENDER_BLOCKS_DE = {
     heading: 'Stellung nehmen',
     to: `${LAENDER_DRAFTS_PATH}${OPEN_BEGUTACHTUNG_QUERY}`,
     noun: 'offenen Entwürfe',
-    note: 'Was gerade in einem der neun Länder in Begutachtung ist – die nächste Frist zuerst.',
+    note: `Was gerade in ${laenderReadDe('dat')} in Begutachtung ist – die nächste Frist zuerst.`,
     loading: 'Offene Entwürfe der Länder werden geladen …',
     subject: 'Die offenen Entwürfe der Länder',
     emptyNext: OPEN_EMPTY_NEXT_DE,
@@ -1413,18 +1413,18 @@ export function rankedOutcomesLine(items: readonly Pick<DraftSummary, 'active'>[
 /* The Länder's open drafts                                            */
 /* ------------------------------------------------------------------ */
 
-/** A Land whose source did not answer, or answered and could not be read. */
-export type UnreadLandSource = LandSourceState & { state: 'unavailable' | 'unreadable' }
+/** A Land whose source did not answer, answered and could not be read, or is not read at all. */
+export type UnreadLandSource = LandSourceState & { state: Exclude<LandSourceState['state'], 'ok'> }
 
 /**
- * The Länder among `lands` that could not be read, for the gap sentences
- * above a box. A Land the answer does not name counts as unreadable, never
+ * The Länder among `lands` that were not read, for the gap sentences
+ * above a box. A Land the answer does not name counts as unread, never
  * as none open. The caller asks only once the answer is there: while it is
  * on its way or failed as a whole, no Land is named.
  */
 export function unreadLandSources(lands: readonly LandCode[], sources: readonly LandSourceState[] | null | undefined): UnreadLandSource[] {
   return lands
-    .map((land): LandSourceState => sources?.find((s) => s.land === land) ?? { land, state: 'unavailable', listUrl: '' })
+    .map((land): LandSourceState => sources?.find((s) => s.land === land) ?? { land, state: unansweredLandState(land), listUrl: '' })
     .filter((s): s is UnreadLandSource => s.state !== 'ok')
 }
 
@@ -1472,9 +1472,9 @@ export function laenderOpenTotal(state: HalfState, open: number): number | undef
   return state === 'ready' ? open : undefined
 }
 
-/** A Land that could not be read, as a row's note says it: the box's gap sentence, without its link. */
+/** A Land that was not read, as a row's note says it: the box's gap sentence, without its link. */
 export function unreadLandDe(s: UnreadLandSource): string {
-  return gapDe(s.state, `${LAND_NAME[s.land]}.`)
+  return gapDe(s.state, `${unreadLandObjectDe(s.land, s.state)}.`)
 }
 
 /**
@@ -1483,14 +1483,25 @@ export function unreadLandDe(s: UnreadLandSource): string {
  * was read. A Land whose list names a running entry without the
  * Landtag's number (`uncounted`, 23.12.2026) has one open, though no row:
  * it is left out of the words as an unread Land is.
- * Null where no Land is left to say it of — the box then shows the
- * failure where no Land could be read, never „keine offen".
+ * Null where no Land is left to say it of.
  */
 export function laenderOpenEmptyDe(unreadable: number, uncounted = 0): string | null {
   const rest = LAND_CODES.length - unreadable - uncounted
   if (rest <= 0) return null
   if (unreadable + uncounted === 0) return 'Derzeit ist in keinem Land eine Begutachtung offen.'
   return rest === 1 ? 'Im übrigen Land ist derzeit keine Begutachtung offen.' : 'In den übrigen Ländern ist derzeit keine Begutachtung offen.'
+}
+
+/**
+ * What the Länder's box says in its rows' place once the Länder answered:
+ * the words for none, or, where no Land is left to say them of, the
+ * failure with its retry — also where one of them read and only names a
+ * running entry without the Landtag's number (23.12.2026: eight Länder
+ * unread and Tirol with such an entry left the box empty).
+ */
+export function laenderOpenBoxWithoutRows(unreadable: number, uncounted: number): { empty: string } | { failed: ListBoxFailure } {
+  const empty = laenderOpenEmptyDe(unreadable, uncounted)
+  return empty === null ? { failed: { text: LIST_STATE_DE.failed } } : { empty }
 }
 
 /* ------------------------------------------------------------------ */

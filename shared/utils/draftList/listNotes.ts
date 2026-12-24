@@ -27,7 +27,9 @@ import {
   antragOhneGapDe,
   carriedOverDe,
   chainUnlinkedParts,
+  draftsClosedNoteDe,
   euUnavailableParts,
+  euUnknownDe,
   LAWS_UNREADABLE_DE,
   type ListGap,
   listGapOf,
@@ -56,16 +58,17 @@ import type { ListAnswer, ListRows, ListRowsData, ListRowsFilters } from './rows
 import { TOPIC_DE, TOPIC_SCOPE_DE, topicScopeApplies, topicUnknownDe, topicUntaggedDe } from './topics'
 import { ANTRAG_KINDS, UNZUGEORDNET_VIEW, viewAdmitsLandLaw } from './view'
 import { RETRY_INLINE_DE } from '../gaps'
+import { LAND_DRAFTS_CLOSED, unansweredLandState } from '../laender'
 import { landAntraegeGapNotesDe, type LandAntraegeState } from '../landAntraege'
 import { withoutNumberListParts } from '../landWithoutNumber'
 
 const valueOf = <T>(a: ListAnswer<T>): T | null => (a.state === 'ok' ? a.value : null)
 const retryingOf = (a: ListAnswer<unknown>): boolean => a.state === 'ok' && Boolean(a.retrying)
 
-/** A chosen Land an answer named unreadable, or one a failed answer leaves unknown. */
+/** A chosen Land an answer named unreadable or not read, or one a failed answer leaves unknown. */
 export interface UnreadableLand {
   land: LandCode
-  state: 'unavailable' | 'unreadable'
+  state: Exclude<LandSourceState['state'], 'ok'>
   listUrl: string | null
 }
 
@@ -110,36 +113,49 @@ export function listNotesOf(list: ListRows, filters: ListRowsFilters, sources: L
     ? 0
     : (laenderData?.items ?? []).filter((i) => applyingLaender.includes(i.land) && i.stage === 'unknown').length
 
-  /* A chosen Land that could not be read: a failed answer counts as every
+  /* A chosen Land that was not read: a failed answer counts as every
    * chosen Land unreadable, never as none open; a half on its way or not
    * asked names none. */
   const unreadableLaender: UnreadableLand[] = !landsApply || halfStates.laender === 'loading' || halfStates.laender === 'off'
     ? []
     : chosenLaender
-        .map((land): UnreadableLand | LandSourceState => laenderData?.sources.find((s) => s.land === land) ?? { land, state: 'unavailable', listUrl: null })
+        .map((land): UnreadableLand | LandSourceState => laenderData?.sources.find((s) => s.land === land) ?? { land, state: unansweredLandState(land), listUrl: null })
         .filter((s): s is UnreadableLand => s.state !== 'ok')
   /* The Länder's request failed as a whole (06.12.2026): one sentence, not
    * one per Land — beside the Bund's rows only; without the Bund the list
    * box says it (`nothingReadable`). */
   const laenderFailed = bund && landsApply && halfStates.laender === 'failed'
-  /* A sentence per Land only where an answer named the Land unreadable. */
-  const listedUnreadableLaender = halfStates.laender === 'failed' ? [] : unreadableLaender
-  /* Every source the list asked failed (30.11.2026). */
-  const nothingReadable = noSourceReadable(bund, chosenLaender, unreadableLaender)
+  /* A sentence per Land where an answer named the Land unreadable, and for
+   * one that is not read whatever the answer. */
+  const listedUnreadableLaender = halfStates.laender === 'failed' ? unreadableLaender.filter((s) => s.state === 'outOfScope') : unreadableLaender
+  /* Every source the list asked failed (30.11.2026); and none of them is
+   * read (24.12.2026, `LAND_DRAFTS_CLOSED`), which is no failure. */
+  const noDraftsRead = noSourceReadable(bund, chosenLaender, unreadableLaender)
+  const nothingReadable = noDraftsRead && unreadableLaender.some((s) => s.state !== 'outOfScope')
+  const nothingRead = noDraftsRead && !nothingReadable
 
   /* The chosen Länder whose sources cannot answer „Ohne Entwurf": their
    * laws step back, and the list names them. */
   const ohneSilentLaender = appliedView.begutachtung === 'ohne' ? applyingLaender.filter((land) => !OHNE_LANDS.includes(land)) : []
-  /* Under „Ohne zugeordneten Entwurf": the laws the register does not reach back to, per Land. */
+  /* Under „Ohne zugeordneten Entwurf": the laws the register does not reach
+   * back to, per Land, and those of a Land whose drafts are not read. */
   const landLawsBeyondReach: Partial<Record<LandCode, number>> = {}
+  const landLawsDraftsClosed: Partial<Record<LandCode, number>> = {}
   if (appliedView.begutachtung === 'unzugeordnet') {
-    for (const l of list.landLawsOfView) if (!viewAdmitsLandLaw(UNZUGEORDNET_VIEW, l)) landLawsBeyondReach[l.land] = (landLawsBeyondReach[l.land] ?? 0) + 1
+    for (const l of list.landLawsOfView) {
+      if (viewAdmitsLandLaw(UNZUGEORDNET_VIEW, l)) continue
+      const counts = LAND_DRAFTS_CLOSED.includes(l.land) ? landLawsDraftsClosed : landLawsBeyondReach
+      counts[l.land] = (counts[l.land] ?? 0) + 1
+    }
   }
-  /* A chosen Land whose drafts came but whose laws could not be read — only
-   * while the view would show its laws. */
+  /* A chosen Land whose drafts came or are not read, but whose laws could
+   * not be read — only while the view would show its laws. */
   const unreadableLandLaws = list.landLawsInView && landLawsData
-    ? landLawsData.sources.filter((src) => src.state === 'unavailable' && applyingLaender.includes(src.land) && !unreadableLaender.some((u) => u.land === src.land))
+    ? landLawsData.sources.filter((src) => src.state === 'unavailable' && applyingLaender.includes(src.land) && !unreadableLaender.some((u) => u.land === src.land && u.state !== 'outOfScope'))
     : []
+  /* Whether the view holds a chosen Land's laws and they came: where no
+   * draft is read, the one thing the list looked through. */
+  const landLawsRead = list.landLawsInView && !!landLawsData?.sources.some((src) => src.state === 'ok' && applyingLaender.includes(src.land))
   /* The Bund's laws asked for and not to be had: the fetch failed, or the
    * answer could not read them once the page stopped asking (14.11.2026). */
   const lawsUnreadable = list.lawsInView && (lawsError || (lawsData?.available === false && (lawsData.gap === 'unread' || lawsData.gap === 'pending') && !lawsRetrying))
@@ -177,6 +193,11 @@ export function listNotesOf(list: ListRows, filters: ListRowsFilters, sources: L
     if (chosenView.begutachtung === 'ohne' && appliedView.begutachtung !== 'ohne') return null
     return lawsReachNoteDe(lawsData)
   })()
+  /* The entries a Land's list names without the Landtag's number, as far as
+   * the list's cut leaves them (`landEntriesWithoutNumber`). On their own
+   * too: `/suche` shows them, and of the other sentences only some. */
+  const landWithoutNumberGaps: ListGap[] = list.landEntriesWithoutNumber
+    .map((s) => listGapOf(`land-${s.land}-ohne-nummer`, 'sources', 'outOfScope', withoutNumberListParts(s)))
   const sourceGaps: ListGap[] = [
     ...(lawsUnreadable ? [listGapOf('lawsUnreadable', 'sources', 'unavailable', [LAWS_UNREADABLE_DE])] : []),
     ...(lawsReachNote ? [listGapOfText('lawsReach', 'sources', lawsReachNote)] : []),
@@ -184,10 +205,8 @@ export function listNotesOf(list: ListRows, filters: ListRowsFilters, sources: L
     ...(laenderFailed
       ? [listGapOf('laenderFailed', 'sources', 'unavailable', [`${laenderFailedTerm(applyingLaender)} – `, { text: RETRY_INLINE_DE, link: { action: 'retryLaender' } }, '.'])]
       : []),
-    ...listedUnreadableLaender.map((s) => listGapOf(`land-${s.land}`, 'sources', s.state, unreadableLandParts(s.land, s.listUrl))),
-    /* The entries a Land's list names without the Landtag's number, as
-     * far as the list's cut leaves them (`landEntriesWithoutNumber`). */
-    ...list.landEntriesWithoutNumber.map((s) => listGapOf(`land-${s.land}-ohne-nummer`, 'sources', 'outOfScope', withoutNumberListParts(s.land, s.entries, s.listUrl))),
+    ...listedUnreadableLaender.map((s) => listGapOf(`land-${s.land}`, 'sources', s.state, unreadableLandParts(s.land, s.state, s.listUrl))),
+    ...landWithoutNumberGaps,
   ]
 
   /* Under the controls: the span and the station tabs. */
@@ -280,6 +299,7 @@ export function listNotesOf(list: ListRows, filters: ListRowsFilters, sources: L
   const coverageOfOne = oneLandGapDe(applyingLaender, laenderData?.undated?.ktn)
   const coverage = coverageOfOne ? null : listCoverageParts(applyingLaender, laenderData?.undated?.ktn)
   const beyondReachNote = registerReachNote(landLawsBeyondReach)
+  const draftsClosedNote = draftsClosedNoteDe(landLawsDraftsClosed)
   const ohneSilentNote = ohneSilentNoteDe(ohneSilentLaender)
   const texts = (prefix: string, notes: readonly string[]) => notes.map((n, i) => listGapOfText(`${prefix}-${i}`, 'notes', n))
   const noteGaps: ListGap[] = [
@@ -288,6 +308,7 @@ export function listNotesOf(list: ListRows, filters: ListRowsFilters, sources: L
     ...(carriedOverFrom ? [listGapOf('carriedOver', 'notes', null, [carriedOverDe(carriedOverFrom)])] : []),
     ...(ohneSilentNote ? [listGapOfText('ohneSilent', 'notes', ohneSilentNote)] : []),
     ...(beyondReachNote ? [listGapOf('beyondReach', 'notes', null, [beyondReachNote])] : []),
+    ...(draftsClosedNote ? [listGapOfText('draftsClosed', 'notes', draftsClosedNote)] : []),
     ...(ohneUnreadNote ? [listGapOfText('ohneUnread', 'notes', ohneUnreadNote)] : []),
     ...(routeUnknownNote ? [listGapOfText('routeUnknown', 'notes', routeUnknownNote)] : []),
     ...texts('antrag', antragNotes),
@@ -301,6 +322,7 @@ export function listNotesOf(list: ListRows, filters: ListRowsFilters, sources: L
       : []),
     ...(stationsUnavailable ? [listGapOf('stationsUnavailable', 'notes', 'unavailable', stationsUnavailableParts(stations.length > 0, statusFilter === 'closed'))] : []),
     ...(euUnavailable ? [listGapOf('euUnavailable', 'notes', 'unavailable', euUnavailableParts(euUnavailable))] : []),
+    ...(list.euUnknown ? [listGapOf('euUnknown', 'notes', null, [euUnknownDe(list.euUnknown)])] : []),
     ...(topicUntagged
       ? [listGapOf('topicUntagged', 'notes', 'notPublished', [`${topicUntagged} `, { text: TOPIC_DE.untaggedLink, link: { query: { thema: [TOPIC_NONE] } } }])]
       : []),
@@ -322,10 +344,13 @@ export function listNotesOf(list: ListRows, filters: ListRowsFilters, sources: L
     unreadableLaender,
     laenderFailed,
     listedUnreadableLaender,
+    landWithoutNumberGaps,
     nothingReadable,
+    nothingRead,
     ohneSilentLaender,
     landLawsBeyondReach,
     unreadableLandLaws,
+    landLawsRead,
     lawsUnreadable,
     chainUnlinkedPeriod,
     stationsUnavailable,

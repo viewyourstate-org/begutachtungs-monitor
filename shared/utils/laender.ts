@@ -9,8 +9,10 @@
  *
  * Pure module (auto-imported; vitest imports it relatively).
  */
+import { isClosedSource } from './closedSources'
+import { listDe } from './draftList/listDe'
 import { gapDe } from './gaps'
-import type { DraftStation, LandCode, LandLandtag, LandTextStation } from '../types'
+import type { DraftStation, LandCode, LandLandtag, LandSourceState, LandTextStation } from '../types'
 
 /**
  * How long RIS's consolidation may trail a Landesgesetzblatt's Kundmachung
@@ -48,6 +50,44 @@ export const LAND_NAME: Record<LandCode, string> = {
 /** The usual short forms, for a head too narrow for the names (`VisionZehnKopf`). */
 export const LAND_SHORT: Record<LandCode, string> = {
   bgld: 'Bgld', ktn: 'Ktn', noe: 'NÖ', ooe: 'OÖ', sbg: 'Sbg', stmk: 'Stmk', t: 'Tirol', vbg: 'Vbg', w: 'Wien',
+}
+
+/**
+ * The Länder whose drafts are not read (`closedSources.ts`, 24.12.2026):
+ * each stands in the lists by its state and its reason alone
+ * (`landDraftsClosedDe`), and its laws come from RIS all the same.
+ */
+export const LAND_DRAFTS_CLOSED: readonly LandCode[] = LAND_CODES.filter((land) => isClosedSource(`entwuerfe-${land}`))
+
+/**
+ * What is missing of a Land whose drafts are not read, and why: the words
+ * after „Nicht im Monitor", without the full stop, since the way to the
+ * Land's own list may follow (`landLookUpParts`).
+ */
+export function landDraftsClosedDe(land: LandCode): string {
+  return `Entwürfe aus ${LAND_NAME[land]}. Die Website des Landes ist für Programme gesperrt`
+}
+
+/**
+ * What an unread Land's gap sentence is about, after its lead word: the
+ * Land's name, or of one whose drafts are not read what is missing and why.
+ */
+export function unreadLandObjectDe(land: LandCode, state: LandSourceState['state'], name: string = LAND_NAME[land]): string {
+  return state === 'outOfScope' ? landDraftsClosedDe(land) : name
+}
+
+/** The state of a Land no answer speaks of: not read where its drafts are not, else not to be had just now, never as none open. */
+export function unansweredLandState(land: LandCode): 'unavailable' | 'outOfScope' {
+  return LAND_DRAFTS_CLOSED.includes(land) ? 'outOfScope' : 'unavailable'
+}
+
+/** „ außer Kärnten", behind „der Länder" in a sentence on what the monitor found or did not find in the Länder's drafts; empty where all nine are read. */
+export const EXCEPT_CLOSED_DE = LAND_DRAFTS_CLOSED.length ? ` außer ${listDe(LAND_DRAFTS_CLOSED.map((land) => LAND_NAME[land]))}` : ''
+
+/** The Länder whose drafts are read, as the pages speak of them together: „der neun Länder", with one that is not read named as left out. */
+export function laenderReadDe(grammaticalCase: 'gen' | 'dat'): string {
+  const [nine, some] = grammaticalCase === 'gen' ? ['der neun Länder', 'der Länder'] : ['den neun Ländern', 'den Ländern']
+  return EXCEPT_CLOSED_DE ? `${some}${EXCEPT_CLOSED_DE}` : nine
 }
 
 /** The host a Land's documents come from, as the document list names it. */

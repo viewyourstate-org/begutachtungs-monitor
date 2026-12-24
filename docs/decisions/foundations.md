@@ -181,8 +181,46 @@ holds, and the other areas: `docs/decisions.md`.
   interface"), and the web pages are not asked. A local test does not show where a
   firewall draws its line, so after a deploy that adds or changes a session
   reader the journal is read for 403s.
+- **A source is read only where a licence, its terms or its publisher allow
+  it, or once its publisher has been asked** (maintainer, 24.12.2026). What
+  falls short of that is not read, and stands with what a publisher refused
+  in one list, `shared/utils/closedSources.ts` (it took over
+  `LINK_ONLY_HOSTS`): the five registers of Landtag motions of Burgenland,
+  Niederösterreich, Oberösterreich, Salzburg and Wien since that day
+  (`legal.md`, „A Landtag's register of motions …"), Kärnten's drafts since
+  that day too, and Tirol's Landtagsevidenz (both next entry). Three
+  sources without a stated permission stay on until their publishers have
+  been asked (maintainer, 24.12.2026): Oberösterreich's
+  Landtagsinformationssystem for the drafts and the laws, Salzburg's
+  Landtag PDFs on `www.salzburg.gv.at`, and Tirol's list on
+  `www.tirol.gv.at`. Switching them off at once would have emptied two
+  Länder. The readers stay in the code with their
+  fixtures and tests; switching a source on is removing its entry. Two locks
+  read the list, so that no page, prewarm, harness or script asks by
+  mistake. By address: the upstream client refuses it before anything is
+  sent, under every policy and on every redirect hop, which it therefore
+  follows by hand for all (`fetchHopByHop`); before that only the policies
+  held to the upstream hosts had their hops checked, and the scripts'
+  policy is none of them. By use: the motions' registry leaves the reader
+  out (`LAND_ANTRAG_READERS`), because Oberösterreich's motions stand at
+  the address its drafts are read from, and a Land's drafts are not asked
+  for (`readerOf`), so that a list says „Nicht im Monitor" and no outage
+  (`laender.md`, „A Land whose drafts are not read …"). A path is closed,
+  not its host,
+  where the host also serves what is read: `/lpi/` beside Salzburg's
+  `/pub/`, `/infodat` beside Wien's `/recht`. What the lists offer and the
+  pages name as read is derived from the list (`LAND_ANTRAEGE_READ`,
+  `LAND_DRAFTS_CLOSED`).
+  Rejected: deleting the readers, whose rules were measured and would have
+  to be measured again; and a register of every source with its basis,
+  which would be a second place for what `/quellen` and `legal.md` say.
 - **A `robots.txt` that excludes everything is a question to the publisher;
-  a reader already running keeps reading** (15.11.2026). Tirol's Landtagsevidenz (`lte.tirol.gv.at`)
+  a reader already running keeps reading, unless the publisher requires a
+  written permission as well** (15.11.2026; the exception: maintainer,
+  24.12.2026). The file alone leaves room for the question; beside a site's
+  own words that every use needs its written permission it leaves none, and
+  the reader stops until the permission is there. Kärnten is that case
+  (below). Tirol's Landtagsevidenz (`lte.tirol.gv.at`)
   answers `User-agent: *` / `Disallow: /`; the monitor kept reading it at
   its usual pace and asked the Landtag. The Landtag answered no on
   15.12.2026: it does not allow automated access to the Landtagsevidenz,
@@ -193,10 +231,7 @@ holds, and the other areas: `docs/decisions.md`.
   links it that the Landtag does not let programs read it
   (`server/utils/laender/tirol.ts`, `tirolLandtagPage`). The host is
   linked and never fetched, refused in the upstream fetch itself
-  (`LINK_ONLY_HOSTS` in `shared/utils/safeExternalUrl.ts`), so no reader,
-  prewarm or harness can ask it by mistake; a redirect hop onto it is
-  checked where the policy holds requests to the upstream hosts
-  (`upstreamHostsOnly`, which every Länder policy sets). A link is no automated access;
+  (`closedSources.ts`, entry above). A link is no automated access;
   a request is. The record's parser and its fixtures stay, for the tests
   and for the day the Landtag allows it. A draft the Land no longer lists
   is no longer shown: its number answers 410 with the reason, as for
@@ -209,25 +244,27 @@ holds, and the other areas: `docs/decisions.md`.
   arguably no robot, the prewarm and the scheduled list reads are. A
   publisher that says no, or a block, ends the reading, and the page then
   says „nicht abrufbar" with the reason. A new source whose `robots.txt`
-  excludes programs is asked before it ships. One exception (maintainer,
-  18.12.2026): Kärnten's Landtag items (its sittings' lists of motions,
-  `docs/research/umsetzungsplan-landtag-initiativantraege.md`) are read
-  without asking first. The host already serves the drafts the monitor
-  reads there, a `robots.txt` is a convention and no licence term, and
-  what is read is Landtag material taken to be free official works; read
-  at the Land's own pace, through its session. Until the publisher says yes,
+  excludes programs is asked before it ships. An exception of 18.12.2026
+  for Kärnten's Landtag items (its sittings' lists of motions,
+  `docs/research/umsetzungsplan-landtag-initiativantraege.md`) was never
+  used: no reader for them was built, since the list read that day held no
+  motion with a draft law. It ends with the rule above (24.12.2026). Until the publisher says yes,
   such a source the monitor does not read yet counts as „für Programme
   gesperrt" (maintainer, 04.12.2026; the petition sources of Kärnten,
-  Salzburg and Tirol). Two readers already running stand
+  Salzburg and Tirol). Two readers already running stood
   on such a host, found on 04.12.2026 (`docs/research/datenlage-pruefung.md`,
-  „Nebenbefunde"), and keep reading while the Land is asked (maintainer,
-  04.12.2026). Kärnten's (`kaernten.ts`, `sources.ts`): the `robots.txt` of
+  „Nebenbefunde"), and went on at first (maintainer, 04.12.2026).
+  Kärnten's (`kaernten.ts`, `sources.ts`) is off since 24.12.2026, until the
+  Land allows it (maintainer): the `robots.txt` of
   `www.ktn.gv.at` reads `User-agent: *` / `Disallow: /` and allows only
-  search engines and link previews; whether it is new is not known. What
-  is read there is not Landtag material alone: drafts in Begutachtung (the
+  search engines and link previews, and the Land's Impressum asks for a
+  written permission for every use (`docs/research/landtagsregister.md`,
+  „Kärnten"). Everything the monitor read of Kärnten but its laws stood on
+  that host, so its drafts are off as a whole; the laws come from RIS and
+  stay. What was read there was not Landtag material alone: drafts in Begutachtung (the
   Verfassungsdienst's Landesgesetze, the departments' Verordnungen with
   their cover letters) beside Regierungsvorlagen, Gesetzesbeschlüsse and
-  the pages that list Stellungnahmen. Whether a draft in Begutachtung is
+  the pages that listed Stellungnahmen. Whether a draft in Begutachtung is
   an official work is open (`legal.md`, „Open questions"). Salzburg's
   (`salzburg.ts`): the `robots.txt` of `service.salzburg.gv.at` did not
   answer (503). RFC 9309 § 2.3.1.4 has a crawler assume complete disallow
@@ -238,7 +275,7 @@ holds, and the other areas: `docs/decisions.md`.
   Asked again on 19.12.2026, before the Landtag's register of motions on
   the same host was read (the LPI, `laender/antraege/salzburg.ts`): 503
   still, once through `scripts/lib/http.ts`. The LPI falls under the same
-  rule.
+  rule, and is not read since 24.12.2026 (entry above).
   A third reader, found on 05.12.2026: Vorarlberg's (`vorarlberg.ts`). The
   `robots.txt` of `vorarlberg.at` („version 3.4 29.09.2026") excludes
   `/documents/` for every program and sets `Crawl-delay: 1`; the page of
@@ -271,7 +308,8 @@ holds, and the other areas: `docs/decisions.md`.
   `deploy/bin/laender-archive.mjs`). It is the one part that is a robot
   beyond argument: scheduled, in bulk, storing copies. It reads each
   host's file once a run and fetches nothing the file excludes: today
-  everything on Kärnten's host and Vorarlberg's `/documents/`. Vorarlberg's
+  Vorarlberg's `/documents/`, until 24.12.2026 also everything on Kärnten's
+  host, whose drafts the lists no longer hold. Vorarlberg's
   yes to the reader (above) leaves this as it is: a job that stores copies
   is what its reason, versions that are no longer linked, speaks against
   (maintainer, 11.12.2026). Both Länder
@@ -347,7 +385,10 @@ holds, and the other areas: `docs/decisions.md`.
   whole list cannot be read, its RSS carries the running drafts and names
   the gap in the channel description; a reader keeps what it has seen. Its
   calendar answers 503, because the app would delete every event missing
-  from a shorter answer.
+  from a shorter answer. A Land whose drafts are not read (24.12.2026) is no
+  such case: its feed and its calendar answer, hold no draft and say why in
+  their description. A 503 says „try again", and there is nothing to wait
+  for.
 - **A list of drafts has a feed of exactly its rows** (maintainer,
   22.12.2026; `/feed.xml?liste=bund|laender|<Land>&<the list's query>`,
   `shared/utils/draftList/listFeed.ts`, `server/utils/lists/listFeed.ts`,

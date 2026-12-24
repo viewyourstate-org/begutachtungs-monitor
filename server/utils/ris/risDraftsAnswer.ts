@@ -77,7 +77,7 @@ export async function risDraftsAnswer(rawQuery: Record<string, unknown>): Promis
     query.gp === undefined ? getCarryOverRisConsultations(currentGp) : Promise.resolve<RisConsultation[]>([]),
     /* The EU map, as on `/api/drafts`: every record of
      * the period's window carries `eu` where the map is at hand, the carried
-     * ones of the period before none. */
+     * ones from the map of the period before (below). */
     euMarkersForList(gp),
     /**
      * The outcome per record — with a budget, but only while it is a garnish.
@@ -106,13 +106,15 @@ export async function risDraftsAnswer(rawQuery: Record<string, unknown>): Promis
    * place as `reconcileActive` for list 81. */
   const ownItems = withRisActiveOn(cached.items).sort(sortConsultations)
 
-  const ownWithEu = markers
-    ? ownItems.map((item) => {
-        const eu = markers.get(risKey(item.id))
-        return eu === undefined ? item : { ...item, eu }
-      })
-    : ownItems
-  const items = carried.length ? [...ownWithEu, ...carried].sort(sortConsultations) : ownWithEu
+  const withEu = (rows: RisConsultation[], map: typeof markers) => rows.map((item) => {
+    const eu = map?.get(risKey(item.id))
+    return eu === undefined ? item : { ...item, eu }
+  })
+  /* Each row's EU mark from its own period's map, as on `/api/drafts`. */
+  const beforeGp = carried.length ? previousGp(currentGp) : undefined
+  const items = beforeGp
+    ? [...withEu(ownItems, markers), ...withEu(carried, markers && await euMarkersForList(beforeGp))].sort(sortConsultations)
+    : withEu(ownItems, markers)
 
   const ministries = ministryFilterOptions(items)
   /* The same vocabulary once more, as a strike list for the search: a
@@ -126,6 +128,11 @@ export async function risDraftsAnswer(rawQuery: Record<string, unknown>): Promis
    * rows without it would miss what the page's own search finds. */
   const withOutcomes = items.map((item) => ({ ...item, outcome: outcomes[item.id] ?? null }))
   const filtered = filterRisConsultations(withOutcomes, { ...query, art, wants, ministryTokens: ministryTokenList, outcomes, euUsable: markers !== null })
+
+  /* By id: the rows above are copies, and asked by identity none was a
+   * carried one (10.12. to 23.12.2026). */
+  const carriedIds = new Set(carried.map((item) => item.id))
+  const carriedOverIds = filtered.filter((item) => carriedIds.has(item.id)).map((item) => item.id)
 
   const availableGps = listAvailableGps(currentGp)
   if (!availableGps.includes(gp)) availableGps.push(gp)
@@ -142,12 +149,10 @@ export async function risDraftsAnswer(rawQuery: Record<string, unknown>): Promis
     /* Gemeldet wird erst, was nach dem Filtern wirklich dasteht: ein
      * `status=closed` siebt die mitgelesenen Zeilen ohnehin alle aus, und
      * ein Hinweis über Zeilen, die niemand sieht, wäre falsch. */
-    carriedOverFrom: filtered.some((item) => carried.includes(item))
-      ? (previousGp(currentGp) ?? null)
-      : null,
+    carriedOverFrom: carriedOverIds.length ? (previousGp(currentGp) ?? null) : null,
     /* Which of them, for a caller that narrows the rows further itself —
      * `/entwuerfe` filters its search in the browser since 12.11.2026. */
-    carriedOverIds: filtered.filter((item) => carried.includes(item)).map((item) => item.id),
+    carriedOverIds,
     availableGps,
     ministries,
     withGegenstand,

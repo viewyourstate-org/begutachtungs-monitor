@@ -41,7 +41,9 @@ defineEmits<{ retry: [] }>()
 
 const rows = computed(() => landOpenRows(props.state, props.answer))
 const links = computed(() => landChoiceLinks(rows.value, props.current, props.carried, props.overview))
-const notes = computed(() => landChoiceNotes(rows.value, props.answer))
+/* The Länder's own page has previews below, not a list with its notes. */
+const listed = computed(() => (props.overview ? [] : props.current ? [props.current] : LAND_CODES))
+const notes = computed(() => landChoiceNotes(rows.value, props.answer, listed.value))
 </script>
 
 <template>

@@ -762,8 +762,9 @@ filters and spans, the homepage and the site search. What an entry holds, and th
   Initiativantrag …" below), by the route RIS names
   (`LAND_ROUTE_IN_RIS`) or the motion the law came as. „Klubs" stands disabled under „Mit Entwurf" („bei
   Entwürfen der Länder nicht erfasst") and where no chosen Land's RIS
-  records name a route and none's motions are followed
-  (`LAND_ANTRAEGE_FOLLOWED`; „im RIS nicht angegeben"); the
+  records name a route and none's motions are read
+  (`LAND_ANTRAEGE_READ`; „im RIS nicht angegeben"; since 24.12.2026
+  Niederösterreich's list too, `closedSources.ts`); the
   laws whose route neither RIS nor a motion names stand under neither kind and one
   „Nicht im Monitor" sentence counts them per Land (`routeUnknownNoteDe`).
   The two words (maintainer,
@@ -1030,8 +1031,11 @@ filters and spans, the homepage and the site search. What an entry holds, and th
     Kärnten („Nicht im Monitor", its lists hold no motion with a draft
     law, read 18.12.2026) and Tirol (its Landtag lets no program read the
     Landtagsevidenz, 15.12.2026), each with its reason, in one sentence
-    with the followed Länder whose reader is not in yet (20.12.2026: two
-    sentences of one gap read as clutter under the list); a span before the
+    (20.12.2026: two sentences of one gap read as clutter under the list);
+    the Länder whose register is not read (maintainer, 24.12.2026,
+    `closedSources.ts`), in a sentence of their own, since Kärnten's and
+    Tirol's reasons are not theirs: „Ob der Monitor diese Register lesen
+    darf, ist mit den Landtagen noch nicht geklärt."; a span before the
     first Landtag period a reader follows (its `floor`), and Burgenland's
     motions before the day its register shows them in the page form the
     reader reads, both „Nicht im Monitor" with the day; a register still
@@ -1362,6 +1366,19 @@ filters and spans, the homepage and the site search. What an entry holds, and th
   `/api/drafts?thema=` filters the same way for every other caller. The
   menu is taken over the whole period before any filter, as the
   Ministerium's. One predicate everywhere, several topics included.
+- **The page filters „Setzt EU-Recht um" itself too** (23.12.2026;
+  `implementsEuLaw`, the predicate of `?eu=`): asked with the filter, the
+  Bund's endpoints dropped the drafts it is not known of with those that
+  are no EU matter, and the list could not say so. It now says of how many
+  of the drafts the other controls leave it is not known, Bund and Länder
+  in one sentence (`euUnknown`, `euUnknownDe`; what counts as known:
+  `docs/decisions/eu.md`, D1), once every half the view shows is there, so
+  the number does not grow under the reader. Ticking the filter costs no
+  request; an address opened with it carries the whole period's rows, as
+  the list without it does (about 250 KB more JSON before compression,
+  GP XXVIII). The filtered feed's rows come the same way. Every filter
+  starts the list at its first 50 rows again (`usePagedList` on the
+  filters' `values`); the topic had not since the page filters it.
 - **The homepage filtered its open list in place, and its count was the
   list's** (03.12.2026 to 10.12.2026, when the box left the homepage; an old
   `/?thema=` link lands on the list with its topics). The Bund's open list carries the button „Themen"
@@ -1556,8 +1573,9 @@ filters and spans, the homepage and the site search. What an entry holds, and th
     Since 18.12.2026 a group of several terms states the total and its word instead („14 Einträge", `countSummary`), and the list behind its link opens the breakdown.
   - **The page reads no choice of sources:** `?quellen=` on `/suche` is
     ignored, and an old link that carries it shows every group. The
-    Länder's notes (a Land not read, its laws without a draft) stand in the
-    Länder's answer only.
+    Länder's notes (a Land not read, its laws without a draft, an entry a
+    Land's list names without the Landtag's number) stand in the Länder's
+    answer only.
   - **The Bund's answer carries the full text too** (11.12.2026), by the
     list's own `useFullTextSearch`: the Bund's period the list opens on,
     its Begutachtungen and Regierungsvorlagen, its debounce (700 ms), its

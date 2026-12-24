@@ -386,7 +386,7 @@ the reasoning in full stands in that component's header comment.
   Bund's Antrag page** (19.12.2026, aligned 20.12.2026 at the maintainer's
   wish that it look like the other drafts; `LandAntragPage`,
   `/entwuerfe/<land>/antrag/<id>` beside the Land's draft and law pages;
-  one thin route per Land whose motions are followed). The header as on
+  one thin route per Land with a reader of motions, `LAND_ANTRAEGE_FOLLOWED`). The header as on
   the Bund's Antrag: „Initiativantrag EZ 1784/1 · Landtag Steiermark",
   „Im Landtag ansehen" and „Zitieren"; the short name as the heading where
   the title ends with one and the whole title under it, as on a Land's
@@ -423,7 +423,13 @@ the reasoning in full stands in that component's header comment.
   that became a law answers 301 to the law's page, or its draft's where
   the law is a draft's; an id the register does not hold in the running or
   the previous Landtag period is a 404, a register that does not answer
-  within the page's budget a 503 the page offers to retry.
+  within the page's budget a 503 the page offers to retry. Where the Land's
+  register is not read (`closedSources.ts`, 24.12.2026), every address is a
+  404 that gives the reason in the list's own „Nicht im Monitor" sentence
+  and links the register (`sourceClosedOf`, `error.vue`; a draft's page of a
+  Land whose drafts are not read answers the same way): the monitor
+  cannot tell whether the motion exists, so it says neither „nicht
+  gefunden" nor that it does.
 - **A dated record is folded at a chapter's end on the sheet a list stands
   on** (06.12.2026, `DatedRecord`): „Alle Schritte im Landtag", an EU
   procedure's steps, a Member State's notified measures. One frame: a row
@@ -1333,7 +1339,14 @@ the reasoning in full stands in that component's header comment.
   layer stays „Nicht lesbar": that is one document's property. Kept apart
   on purpose: the verification check's own leads („Nicht geprüft:",
   „Nicht gezeigt:"), the Lesefassung's per-§ reasons, and the list's count
-  line, whose clauses already say „gerade nicht abrufbar".
+  line, whose clauses already say „gerade nicht abrufbar". Without a lead
+  word too, as they count over drafts whose gaps are not the same one's:
+  a list's „Nicht vollständig in der Liste: …", and under „Setzt EU-Recht
+  um" its „Nicht in der Liste: 26 Entwürfe, bei denen kein gelesenes
+  Dokument sagt, ob sie EU-Recht umsetzen." (maintainer, 23.12.2026: a
+  scan, a Vorblatt that is silent, a source the monitor may not read, a
+  draft of today. Rejected: „Nicht im Monitor", which names one owner for
+  all of them, and a sentence per reason, two or three above the rows.)
 - **What exists elsewhere is a row of the facts frame, not a gap sentence**
   (maintainer, 08.12.2026). Where the thing is published at a place a link
   reaches and the page only does not show it (a Volksbegehren's Begründung
@@ -1628,6 +1641,34 @@ the reasoning in full stands in that component's header comment.
   so a reader can close the dialog, look and come back; it is never
   written to the browser's storage (`/datenschutz`: only the reader's
   own „Gelesen" marks are kept there).
+- **A workshop is announced in one line under the header, and the line
+  runs by itself** (23.12.2026; `shared/utils/workshop.ts`,
+  `WorkshopBanner`, `/workshop`). It asks to save the date, on the day
+  itself to come, and is gone afterwards: the days stand in one record, so
+  nobody has to deploy on the evening.
+  - It cannot be closed: remembering that would store something in the
+    reader's browser. So it stays quiet: the page's surface, one line, blue
+    only on its link, and not shown on `/workshop` itself. It says „zum
+    Monitor" (maintainer, 23.12.2026): it also stands on a draft's page,
+    where „Feedback" alone would read as feedback on that draft.
+  - Nobody registers (maintainer, 23.12.2026): how many come is no figure
+    the evening depends on, and a mail or a form would be a step for them
+    and personal data for us.
+  - The room is a button on `/workshop`, in the door card (the page's one
+    thing to do) beside the calendar's, and never a redirect: a redirect
+    would connect a reader's device to the video service because they
+    opened a page of this site, against `/datenschutz`. It shows weeks
+    ahead, so the room is a reserved one whose moderation hangs on a link
+    of its own; in an ordinary Jitsi room the first to enter moderates.
+    It is the one blue door that does not lead into lawmaking: `/workshop`
+    is a page of its own and carries no draft, so it cannot be taken for
+    one. The „Feedback" button stays neutral, because it stands beside
+    drafts.
+  - The provider of the room, and that nobody records, stand on
+    `/datenschutz#workshops` (maintainer, 23.12.2026).
+  - `/workshop` stays for the next workshop and says when none is planned.
+    An announcement is no change of the monitor, so it gets no entry under
+    „Was sich geändert hat".
 - **The contact address is configuration**
   (`runtimeConfig.public.contactEmail`, `useContact`), as the site's
   address is: no page writes it out.

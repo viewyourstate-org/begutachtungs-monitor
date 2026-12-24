@@ -64,6 +64,11 @@
  *     bullet under „Was nicht passiert" carries the exception for the same
  *     reason: both change together. No person is named: it is „jemand aus
  *     dem Verein" (maintainer, 30.11.2026), which stays true whoever reads;
+ *   - the workshops' video room (23.12.2026, maintainer): a link on
+ *     `/workshop` and nothing embedded, its provider in
+ *     shared/utils/workshop.ts. That nobody records is the Verein's own
+ *     practice, held by no code: a recording needs this sentence changed
+ *     first;
  *   - processors and locations: deploy/infrastructure.md;
  *   - private individuals without names: server/utils/parliament/privacy.ts
  *     for Parliament and the Länder, `namedOrganisationOf` in
@@ -75,9 +80,14 @@
  * know at all — here it is the actual content, in one section (`names`),
  * which is also where the pages' „Warum ohne Namen" links lead.
  */
+import type { LandCode } from '#shared/types'
+import { listDe } from '#shared/utils/draftList/listDe'
+import { LAND_CODES, LAND_DRAFTS_CLOSED, LAND_NAME } from '#shared/utils/laender'
+import { LAND_ANTRAEGE_READ } from '#shared/utils/landAntraege'
 import { isSiteFeedbackOn, SITE_FEEDBACK_KEEP_DAYS } from '#shared/utils/siteFeedback'
 import { REPORT_LABEL_DE } from '~/utils/contact'
 import { PAGE_NAME_DE } from '#shared/utils/pageNames'
+import { WORKSHOP_PATH } from '#shared/utils/workshop'
 
 usePageSeo({
   title: PAGE_NAME_DE['/datenschutz'],
@@ -87,6 +97,15 @@ usePageSeo({
 
 const contact = useContact()
 const siteFeedback = isSiteFeedbackOn(useRuntimeConfig().public.siteFeedback)
+/* The Länder whose own pages name who sent a Stellungnahme, as far as they are read (`LAND_DRAFTS_CLOSED`). */
+const STATEMENT_LANDS: readonly LandCode[] = ['bgld', 'ktn', 'sbg', 't', 'w']
+const statementLands = listDe(STATEMENT_LANDS.filter((land) => !LAND_DRAFTS_CLOSED.includes(land)).map((land) => LAND_NAME[land]))
+/* The Landtage whose pages are read and hold names: three for the drafts'
+   way through the Landtag (Salzburg's its documents), and those whose
+   register of motions is read (`LAND_ANTRAEGE_READ`). */
+const landtageRead = listDe(LAND_CODES
+  .filter((land) => land === 'ooe' || land === 'sbg' || land === 'stmk' || LAND_ANTRAEGE_READ.includes(land))
+  .map((land) => LAND_NAME[land]))
 </script>
 
 <template>
@@ -277,6 +296,16 @@ const siteFeedback = isSiteFeedbackOn(useRuntimeConfig().public.siteFeedback)
       </p>
     </ProseSection>
 
+    <!-- 23.12.2026, with `/workshop`: the one service readers are asked into. -->
+    <ProseSection id="workshops" heading="Workshops">
+      <p>
+        <NuxtLink :to="WORKSHOP_PATH" class="link-inline">Workshops</NuxtLink>
+        finden in einem Videoraum von Freifunk München statt. Das ist ein
+        eigener Dienst mit eigener Datenschutzerklärung; der Monitor verlinkt
+        ihn nur. Der Verein zeichnet Workshops nicht auf.
+      </p>
+    </ProseSection>
+
     <!-- 25.11.2026: the account is a person's, not the Medieninhaber's. The
          Verein has none yet; `/impressum#shares` says why. -->
     <ProseSection id="donations" heading="Spenden">
@@ -407,9 +436,8 @@ const siteFeedback = isSiteFeedbackOn(useRuntimeConfig().public.siteFeedback)
           href="https://www.parlament.gv.at/recherchieren/open-data/"
           class="link-inline"
         >parlament.gv.at</ExternalLink>), von den Seiten der Länder
-        Burgenland, Kärnten, Salzburg, Tirol und Wien, der Landtage
-        Burgenland, Niederösterreich, Oberösterreich, Salzburg, Steiermark,
-        Vorarlberg und Wien und vom Portal „Ihre Meinung zählt“
+        {{ statementLands }}, der Landtage
+        {{ landtageRead }} und vom Portal „Ihre Meinung zählt“
         der Europäischen Kommission; die Adressen stehen unter
         <NuxtLink to="/quellen" class="link-inline">Quellen und Lizenzen</NuxtLink>.
       </p>
@@ -451,7 +479,7 @@ const siteFeedback = isSiteFeedbackOn(useRuntimeConfig().public.siteFeedback)
 
     <ProseSection id="version" heading="Stand">
       <p>
-        11. Dezember 2026. Ändert sich etwas an der Verarbeitung, wird diese
+        23. Dezember 2026. Ändert sich etwas an der Verarbeitung, wird diese
         Erklärung vorher angepasst.
       </p>
     </ProseSection>

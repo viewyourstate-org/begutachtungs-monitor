@@ -26,6 +26,7 @@ import type {
   DraftsResponse,
   DraftStation,
   DraftSummary,
+  EuMarker,
   FederalLaw,
   FederalLawsOfPeriod,
   LaenderResponse,
@@ -40,8 +41,9 @@ import type {
   StaatsvertraegeResponse,
 } from '../../types'
 import { antragRow, antragRowKey, compareRowsByStatements, compareRowsForStations, type DraftListRow, draftRows, landAntragRow, landDraftDate, lawRow, meRow, risRow, rowDay, treatyRow, vorlageRow } from '../draftOrder'
-import { joinLandAntraege, landAntragRowKey } from '../landAntraege'
+import { joinLandAntraege, LAND_ANTRAEGE_READ, landAntragRowKey } from '../landAntraege'
 import { inDateWindow, landtagValue } from '../periodCalendar'
+import { implementsEuLaw } from '../eu'
 import { antragHaystack, federalLawHaystack, landAntragHaystack, openVorlageHaystack, treatyHaystack } from '../searchHaystack'
 import { matchesQuery } from '../textMatch'
 import { topicMatches } from '../topics'
@@ -80,8 +82,8 @@ import type { DraftCountInput, RowKinds } from './notes'
 import { landUnavailableOf, type ListRequests, listRequestsOf, type ListSources, OHNE_LANDS } from './requests'
 import { afterMovingApplyTo, ANTRAG_KINDS, antragOhneRowsOf, type ArtView, antragRowsOf, moversApplyTo, type RouteFilter, viewAdmitsLandLaw } from './view'
 
-/** What the list's controls read of a Land's draft, and of an entry its list names without a number (`landStandsAt`). */
-type LandItemFacts = Pick<LandConsultation, 'land' | 'kind' | 'title' | 'stage' | 'eu' | 'startedAt' | 'deadline' | 'placedAt'>
+/** What a Land's draft and an entry its list names without a number both carry, and the list's controls read (`landAdmitsAt`). */
+type LandItemFacts = Pick<LandConsultation, 'land' | 'kind' | 'title' | 'startedAt' | 'deadline' | 'placedAt'>
 
 /**
  * One request's answer as the rows read it: not asked (`off`), on its way,
@@ -240,13 +242,31 @@ export function listRowsOf(filters: ListRowsFilters, sources: ListSources, data:
   }
 
   /**
+   * „Setzt EU-Recht um", per answer (23.12.2026: filtered HERE, by the
+   * endpoints' predicate, `implementsEuLaw`): the rows that do, and apart
+   * the rows it is not known of — no document read says it, or none was
+   * read yet (`EuMap.read`), so the row carries no mark. Those do not stand
+   * in the list, but the note counts them under every other control
+   * (`euUnknown`). Without the filter, or without the map (`mapRead`: the
+   * note says so), every row stands and none is counted.
+   */
+  function underEu<T extends { eu?: EuMarker | null }>(items: readonly T[], mapRead: boolean): { standing: T[]; unknown: T[] } {
+    if (!eu || !mapRead) return { standing: [...items], unknown: [] }
+    return { standing: items.filter((i) => implementsEuLaw(i.eu)), unknown: items.filter((i) => i.eu === undefined) }
+  }
+  const meUnderEu = underEu(meData?.items ?? [], meData?.euAvailable !== false)
+  const risUnderEu = underEu(risData?.items ?? [], risData?.euAvailable !== false)
+
+  /**
    * The Bund halves under the search term, searched HERE since 12.11.2026
    * (`searchBundHalves`): the endpoints are asked without `q`, so a term costs
    * no request and the rows stand instead of fading while it is typed. Same
    * predicates as the endpoints (`shared/utils/searchHaystack.ts`), so a
    * term finds the rows it found.
    */
-  const searched = searchBundHalves(meData, risData, q)
+  const searchedOf = (me: DraftSummary[], ris: RisConsultation[]) =>
+    searchBundHalves(meData && { ...meData, items: me }, risData && { ...risData, items: ris }, q)
+  const searched = searchedOf(meUnderEu.standing, risUnderEu.standing)
 
   /* Whether the span in view is an earlier one than the running span — the
    * full text knows only what is open today (`useFullTextSearch`). */
@@ -340,9 +360,12 @@ export function listRowsOf(filters: ListRowsFilters, sources: ListSources, data:
    * sentences under a topic count (`topicUntaggedNote`, `topicUnknownNote`) —
    * and under the topic too: the rows. Under a set of „Eingebracht von" a
    * draft whose row names its Antrag stands by that Antrag's Klubs. */
-  const meBeforeTopic = (kindStands('me') ? searched.me ?? [] : []).filter((d) => viewAdmitsMinisterialentwurf(appliedView, d, appliedMovers, ministry) && inSpan(meRow(d)))
+  const meInView = (items: readonly DraftSummary[] | null) =>
+    (kindStands('me') ? items ?? [] : []).filter((d) => viewAdmitsMinisterialentwurf(appliedView, d, appliedMovers, ministry) && inSpan(meRow(d)))
+  const risInView = (items: readonly RisConsultation[] | null) => (halvesShown.ris ? (items ?? []).filter((item) => inSpan(risRow(item))) : [])
+  const meBeforeTopic = meInView(searched.me)
   const meOfView = underTopic(meBeforeTopic, !topicsMissing)
-  const risOfView = halvesShown.ris ? (searched.ris ?? []).filter((item) => inSpan(risRow(item))) : []
+  const risOfView = risInView(searched.ris)
 
   /* „Ohne Entwurf" or „Ohne zugeordneten Entwurf" applies: every draft steps back. */
   const ohneApplied = isWithoutDraft(appliedView.begutachtung)
@@ -351,41 +374,59 @@ export function listRowsOf(filters: ListRowsFilters, sources: ListSources, data:
    * Land chosen, the Art by the kind the Land names (`LandDraftKind`), the
    * search the same word rule (`matchesQuery`). Period and status went
    * upstream (`useDraftHalves`). For a given station set (`st`). One test
-   * for a Land's draft and for an entry its list names without a number. */
-  function landStandsAt(st: readonly DraftStation[]): (item: LandItemFacts) => boolean {
+   * for a Land's draft and for an entry its list names without a number, on
+   * what both carry; the station and the EU mark are the draft's alone
+   * (`landItemsAt`). */
+  function landAdmitsAt(st: readonly DraftStation[]): (item: LandItemFacts) => boolean {
     const applying = applyingLaenderAt(st)
     if (!applying.length || !kindStands('land')) return () => false
-    return (item) => {
-      if (!applying.includes(item.land)) return false
-      /* The station tabs: a row's station is the one its Land recorded, the
-       * Begutachtung where nothing came yet; an unread record matches none. */
-      if (st.length && (item.stage === 'unknown' || !st.includes(item.stage?.station ?? 'begutachtung'))) return false
-      if (!viewAdmitsDraft(appliedView, item.kind)) return false
-      /* „Setzt EU-Recht um": the two markers the fact leads with those words.
-       * Without the map (`laenderEuMissing`) the rows stand unfiltered and the
-       * note above them says so — a filter that silently drops every Land
-       * row would read as „no Land implements anything". */
-      if (eu && !laenderEuMissing && item.eu !== 'umsetzung' && item.eu !== 'ueber-umsetzung') return false
-      return matchesQuery(item.title, q) && inSpanOn(landDraftDate(item))
-    }
+    return (item) => applying.includes(item.land) &&
+      viewAdmitsDraft(appliedView, item.kind) &&
+      matchesQuery(item.title, q) &&
+      inSpanOn(landDraftDate(item))
+  }
+  function landUnderEuAt(st: readonly DraftStation[]) {
+    const admits = landAdmitsAt(st)
+    /* The station tabs: a row's station is the one its Land recorded, the
+     * Begutachtung where nothing came yet; an unread record matches none. */
+    const atStation = (item: LandConsultation) => !st.length || (item.stage !== 'unknown' && st.includes(item.stage?.station ?? 'begutachtung'))
+    /* „Setzt EU-Recht um" (`underEu`): without the map the rows stand
+     * unfiltered and the note above them says so — a filter that silently
+     * drops every Land row would read as „no Land implements anything". */
+    return underEu((laenderData?.items ?? []).filter((item) => admits(item) && atStation(item)), !laenderEuMissing)
   }
   function landItemsAt(st: readonly DraftStation[]) {
-    return (laenderData?.items ?? []).filter(landStandsAt(st))
+    return landUnderEuAt(st).standing
   }
   const landItems = landItemsAt(stations)
 
+  /* Of how many drafts that would stand under every other control it is not
+   * known whether they carry out EU law (`underEu`): the note's number. None
+   * while a half the view shows is on its way: a number that grows a moment
+   * later was false in the moment it stood. */
+  const euUnknown = (() => {
+    if (!eu || pendingHalves.some((half) => halvesShown[half])) return 0
+    const bund = searchedOf(meUnderEu.unknown, risUnderEu.unknown)
+    return underTopic(meInView(bund.me), !topicsMissing).length + risInView(bund.ris).length + landUnderEuAt(stations).unknown.length
+  })()
+
   /* The entries a Land's list names without the Landtag's number
    * (23.12.2026): no row, a sentence above the list (`listNotesOf`), under
-   * the rows' own cut, so it names only what would stand as a row. A
-   * running entry stands at the Begutachtung; a closed one at no station,
-   * as a draft whose further way could not be read. */
+   * the rows' own cut. Only what the Land's list says of an entry leaves it
+   * out: a running one stands at the Begutachtung, but how far a closed one
+   * came (`wayUnknown`), and whether an entry carries out EU law
+   * (`euUnknown`), nobody has read, and a control that asks for it would
+   * drop the entry in silence. */
   const landEntriesWithoutNumber = (() => {
     if (ohneApplied || !laenderData) return []
-    const stands = landStandsAt(stations)
+    const admits = landAdmitsAt(stations)
+    const runningStand = !stations.length || stations.includes('begutachtung')
+    const euUnknown = Boolean(eu) && !laenderEuMissing
     return laenderData.sources.flatMap((s) => {
       if (s.state !== 'ok') return []
-      const entries = (s.withoutNumber ?? []).filter((e) => stands({ ...e, land: s.land, stage: e.active ? undefined : 'unknown' }))
-      return entries.length ? [{ land: s.land, listUrl: s.listUrl, entries }] : []
+      const entries = (s.withoutNumber ?? []).filter((e) => (runningStand || !e.active) && admits({ ...e, land: s.land }))
+      const wayUnknown = stations.length > 0 && entries.some((e) => !e.active)
+      return entries.length ? [{ land: s.land, listUrl: s.listUrl, entries, wayUnknown, euUnknown }] : []
     })
   })()
 
@@ -688,7 +729,9 @@ export function listRowsOf(filters: ListRowsFilters, sources: ListSources, data:
   const landAntragItems = landAntragItemsAt(stations)
   /* Whether motion rows can stand in the view: their count's term and their gap sentences stand only there. */
   const landAntraegeInView = requests.landAntraege.wanted && kindStands('landAntrag') && appliedView.begutachtung === '' && landAntraegeShownIn(appliedView, landAntragStatusOk(stations))
-  const landAntraegePending = landAntraegeInView && !landAntraegeError && !landAntraegeOfSpan
+  /* Only the Länder whose register is read have motions on their way; the answer says the rest as gaps. */
+  const landAntraegeAwaited = chosenLaender.filter((land) => LAND_ANTRAEGE_READ.includes(land))
+  const landAntraegePending = landAntraegeInView && !landAntraegeError && !landAntraegeOfSpan && landAntraegeAwaited.length > 0
   /* The chosen Länder whose register answered `pending` and is asked again
    * (`landAntraegeRetryLeft`): on their way beside the motions already read,
    * under the stripe and in the hidden line; after the last try a failure
@@ -700,7 +743,7 @@ export function listRowsOf(filters: ListRowsFilters, sources: ListSources, data:
   })()
   const landAntraegeForCount = !landAntraegeInView
     ? undefined
-    : landAntraegeError ? 'failed' as const : landAntraegePending ? { pending: chosenLaender } : landAntragItems.length
+    : landAntraegeError ? 'failed' as const : landAntraegePending ? { pending: landAntraegeAwaited } : landAntragItems.length
 
   /**
    * The laws on their way (14.11.2026): asked for by the view, but the answer
@@ -906,6 +949,7 @@ export function listRowsOf(filters: ListRowsFilters, sources: ListSources, data:
     meOfView,
     risOfView,
     landItems,
+    euUnknown,
     landEntriesWithoutNumber,
     vorlagenInView,
     openVorlagenBeforeTopic,

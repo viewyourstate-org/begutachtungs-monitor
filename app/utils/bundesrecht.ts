@@ -13,10 +13,10 @@
  */
 import type { BgblICitation, BundesrechtFinding, BundLandActResponse, LandBundesrechtResponse, MeBundesrechtLine } from '#shared/types'
 import { formatDateDe } from '#shared/utils/format'
-import { LAND_CODES, LAND_NAME } from '#shared/utils/laender'
+import { EXCEPT_CLOSED_DE, LAND_CODES, LAND_NAME } from '#shared/utils/laender'
 import { viewOfRow, type EntryView } from './entryView'
 import { dayOf, edgeAlign, laneBarOf, type EuChartView } from './euRecht'
-import { laneNameOf } from './euKarte'
+import { incompleteNotesDe, laneNameOf } from './euKarte'
 import type { Station } from './spine'
 
 /** „BGBl. I Nr. 44/2025". */
@@ -129,7 +129,7 @@ export function bundesrechtFollowUp(line: MeBundesrechtLine | null | undefined):
   // the way to the act page. Without rows a plain fact, like the rest of a row.
   if (line.drafts > 0) return { before: '', links: [{ href: LAENDER_BLOCK_ANCHOR, label: `In ${draftsDative(line.drafts)} ausgeführt →` }], after: '' }
   const frist = line.fristClause ? ` · Frist: ${fristSpanOf(line.fristClause)}` : ''
-  return { before: `Ausführung durch die Länder: noch kein Entwurf${frist}`, links: [], after: '' }
+  return { before: `Ausführung durch die Länder${EXCEPT_CLOSED_DE}: noch kein Entwurf${frist}`, links: [], after: '' }
 }
 
 /** The stations with the follow-up at the Bundesgesetzblatt. */
@@ -168,7 +168,7 @@ export interface BundLandActPageView {
   /** Each row's dates in a sentence, for a screen reader (the chart's lanes are hidden from it). */
   said: Record<string, string>
   chart: EuChartView | null
-  incomplete: string | null
+  incomplete: string[]
 }
 
 /** „3 Entwürfe der Länder (Kärnten, Oberösterreich, Steiermark)". */
@@ -225,7 +225,6 @@ export function bundLandActPageView(r: BundLandActResponse): BundLandActPageView
     if (d.partial) partial[key] = 'führt es teilweise aus'
   })
 
-  const incompleteLands = r.incomplete.filter((p): p is (typeof LAND_CODES)[number] => p !== 'bund')
   return {
     title: act.citation,
     subject: act.title,
@@ -239,6 +238,6 @@ export function bundLandActPageView(r: BundLandActResponse): BundLandActPageView
     partial,
     said,
     chart,
-    incomplete: incompleteLands.length ? `Gerade nicht abrufbar: ${listDe(incompleteLands.map((l) => LAND_NAME[l]))} – Entwürfe von dort können fehlen.` : null,
+    incomplete: incompleteNotesDe(r.incomplete.filter((p) => p !== 'bund')),
   }
 }

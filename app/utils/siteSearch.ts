@@ -70,6 +70,8 @@ export const SEARCH_DE = {
   hint: 'Ein Wort genügt: ein Thema, ein Gesetz oder eine Nummer wie „132/ME“. Die Treffer erscheinen beim Tippen.',
   count,
   noMatch: (q: string) => `Nichts passt zu „${q}“.`,
+  /** Where the box's head names a match that has no row (an entry a Land's list gives without its number): „Nichts passt" would deny it. */
+  noOtherMatch: (q: string) => `Sonst passt nichts zu „${q}“.`,
   /** The link under a group's rows, into the list with the term set. */
   allIn: (n: number, list: string) => (n > SEARCH_HITS_SHOWN ? `Alle ${formatNumberDe(n)} in ${list}` : `In ${list} ansehen`),
   drafts: {

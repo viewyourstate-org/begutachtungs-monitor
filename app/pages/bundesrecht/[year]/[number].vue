@@ -20,6 +20,7 @@
  * would look empty. The pages are reached from the Land drafts' fact and
  * from the Ministerialentwurf's line.
  */
+import { EXCEPT_CLOSED_DE } from '#shared/utils/laender'
 import { BUND_BACK_DE } from '#shared/utils/levelPaths'
 import type { BundLandActResponse } from '#shared/types'
 import { bundLandActPageView } from '~/utils/bundesrecht'
@@ -114,8 +115,8 @@ const citation = computed(() => (view.value ? `${view.value.subject ? `${view.va
           <EuTimelineChart v-if="page.chart" :chart="page.chart" :class="page.count ? 'mt-4' : ''" />
           <EntryList v-if="page.entries.length" :entries="page.entries" :class="page.count || page.chart ? 'mt-6' : ''">
             <!-- What could not be read, in the box's head: a gap sentence, its lead word set apart. -->
-            <template v-if="page.incomplete" #header>
-              <GapNote :text="page.incomplete" class="text-sm text-ink-muted" />
+            <template v-if="page.incomplete.length" #header>
+              <GapNote v-for="note in page.incomplete" :key="note" :text="note" class="text-sm text-ink-muted" />
             </template>
             <template #evidence="{ entry }">
               <span v-if="page.partial[entry.key]" class="text-sm text-ink-muted">{{ page.partial[entry.key] }}</span>
@@ -123,11 +124,11 @@ const citation = computed(() => (view.value ? `${view.value.subject ? `${view.va
             </template>
           </EntryList>
           <template v-else>
-            <GapNote v-if="page.incomplete" :text="page.incomplete" class="text-sm text-ink-muted" :class="page.count ? 'mt-4' : ''" />
+            <GapNote v-for="(note, i) in page.incomplete" :key="note" :text="note" class="text-sm text-ink-muted" :class="page.count && !i ? 'mt-4' : ''" />
             <!-- A state, no gap (`docs/decisions/ui.md`): no draft carries
                  it out yet; what could not be read is the gap above. -->
-            <p class="text-ink-secondary" :class="page.count || page.incomplete ? 'mt-4' : ''">
-              Noch kein Entwurf der Länder im Fenster führt es aus.
+            <p class="text-ink-secondary" :class="page.count || page.incomplete.length ? 'mt-4' : ''">
+              Noch kein Entwurf der Länder{{ EXCEPT_CLOSED_DE }} im Fenster führt es aus.
             </p>
           </template>
           <SectionCredits :sources="[]" :marked="false">

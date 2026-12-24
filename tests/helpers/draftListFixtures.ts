@@ -71,7 +71,7 @@ const ME_XXVIII: DraftSummary[] = [
 /* Constructed for the carry-over sentence (`carriedOverFrom`): a draft of
  * the period before whose Frist still runs, read along where the call names
  * no period, as `/api/drafts` does. */
-const CARRIED: DraftSummary = me(355, { gp: 'XXVII', citation: '355/ME', title: 'Wohnbauförderungs-Zweckzuschussgesetz', ministryCode: 'BMF', ministryName: 'Bundesministerium für Finanzen', arrivedAt: '2024-10-21', deadline: '2027-01-15', active: true, statementCount: 2, topics: ['Wohnen'], chain: chain({}) })
+const CARRIED: DraftSummary = me(355, { gp: 'XXVII', citation: '355/ME', title: 'Wohnbauförderungs-Zweckzuschussgesetz', ministryCode: 'BMF', ministryName: 'Bundesministerium für Finanzen', arrivedAt: '2024-10-21', deadline: '2027-01-15', active: true, statementCount: 2, eu: null, topics: ['Wohnen'], chain: chain({}) })
 const ME_XXVII: DraftSummary[] = [
   me(300, { gp: 'XXVII', citation: '300/ME', title: 'Erneuerbaren-Ausbau-Gesetz', ministryCode: 'BMK', ministryName: 'Bundesministerium für Klimaschutz', arrivedAt: '2023-03-01', deadline: '2023-04-12', statementCount: 140, eu: 'umsetzung', topics: ['Klima, Umwelt und Energie'], chain: chain({ station: 'bgbl', rvCitation: '2000 d.B.', bgblNumber: 'Bundesgesetzblatt I Nr. 20/2024', bgblDate: '2024-03-01' }) }),
 ]

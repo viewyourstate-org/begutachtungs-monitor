@@ -1,7 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { GP_STARTS, intToRoman, romanToInt } from '../shared/utils/gp'
 import { LAND_CODES } from '../shared/utils/laender'
-import { oneLandGapDe } from '../shared/utils/draftList/coverage'
 import { GAP_LEAD_DE } from '../shared/utils/gaps'
 import { type LandPeriodCalendars, periodViewFor } from '../shared/utils/periodCalendar'
 import {
@@ -76,6 +75,7 @@ import {
 } from '../app/utils/draftFilters'
 import type { BegutSearchEntry, LandCode, LandLaw, RisConsultationKind } from '../shared/types'
 import { ANTRAG_PATHS } from '../shared/utils/antragPathTable'
+import { coverageParts, oneLandGapDe } from '../shared/utils/draftList/coverage'
 import { antragPathFor, carriesDraft } from '../shared/utils/motionPath'
 
 const empty: DraftFilterValues = {
@@ -348,14 +348,13 @@ describe('draftApiQuery', () => {
       station: undefined,
       gp: undefined,
       ministry: undefined,
-      eu: undefined,
     })
   })
 
   it('joins the stations and passes the rest through', () => {
     expect(
-      draftApiQuery({ status: 'open', stations: ['rv', 'bgbl'], gp: 'XXVIII', ministry: 'BMF', eu: 'umsetzung' }),
-    ).toEqual({ status: 'open', station: 'rv,bgbl', gp: 'XXVIII', ministry: 'BMF', eu: 'umsetzung' })
+      draftApiQuery({ status: 'open', stations: ['rv', 'bgbl'], gp: 'XXVIII', ministry: 'BMF' }),
+    ).toEqual({ status: 'open', station: 'rv,bgbl', gp: 'XXVIII', ministry: 'BMF' })
   })
 
   /* The page searches the halves itself since 12.11.2026 (`searchBundHalves`):
@@ -363,6 +362,13 @@ describe('draftApiQuery', () => {
   it('never carries the search term', () => {
     const searching: DraftFilterValues = { ...empty, q: 'klima' }
     expect(draftApiQuery(searching)).not.toHaveProperty('q')
+  })
+
+  /* Since 23.12.2026: the page counts the drafts nobody can place under
+   * „Setzt EU-Recht um", so it needs the rows the endpoint would drop. */
+  it('never carries „Setzt EU-Recht um"', () => {
+    const implementing: DraftFilterValues = { ...empty, eu: 'umsetzung' }
+    expect(draftApiQuery(implementing)).not.toHaveProperty('eu')
   })
 })
 
@@ -1229,15 +1235,19 @@ describe('the list\'s Land notes (14.11.2026)', () => {
     // does not read (14.12.2026): the list of /entwuerfe does not hold them all.
     expect(landCoverageNote(['bgld', 'sbg', 'ooe'])!.map((p) => p.text).join('')).toBe('Nicht vollständig in der Liste: Oberösterreich.')
     expect(landCoverageNote([])).toBeNull()
+    // Kärnten's drafts are not read (24.12.2026): it has a sentence of its own, never a name here.
     const parts = landCoverageNote(['sbg', 't', 'ktn', 'noe'], 27)!
-    expect(parts.map((p) => p.text).join('')).toBe('Nicht vollständig in der Liste: Tirol, Kärnten (27 Entwürfe ohne Datum stehen in keinem Zeitraum) und Niederösterreich.')
-    expect(parts.filter((p) => p.href).map((p) => p.href)).toEqual(['/laender/tirol', '/laender/kaernten', '/laender/niederoesterreich'])
-    expect(landCoverageNote(['ktn'])!.map((p) => p.text).join('')).toBe('Nicht vollständig in der Liste: Kärnten.')
+    expect(parts.map((p) => p.text).join('')).toBe('Nicht vollständig in der Liste: Tirol und Niederösterreich.')
+    expect(parts.filter((p) => p.href).map((p) => p.href)).toEqual(['/laender/tirol', '/laender/niederoesterreich'])
+    expect(landCoverageNote(['ktn'])).toBeNull()
+    // Its live count of undated drafts, as the line says it once they are read again.
+    expect(coverageParts(['t', 'ktn', 'noe'], 'Nicht vollständig in der Liste: ', 27).map((p) => p.text).join(''))
+      .toBe('Nicht vollständig in der Liste: Tirol, Kärnten (27 Entwürfe ohne Datum stehen in keinem Zeitraum) und Niederösterreich.')
   })
   it('says what the list of one Land lacks instead of naming the Land (23.12.2026)', () => {
     expect(oneLandGapDe(['t'])).toMatch(/^Nicht im Monitor: ältere Gesetzesentwürfe aus Tirol\./)
-    expect(oneLandGapDe(['ktn'], 27)).toMatch(/ steht in keinem Zeitraum\. Derzeit sind es 27\.$/)
-    expect(oneLandGapDe(['ktn'])).toMatch(/ steht in keinem Zeitraum\.$/)
+    // Not read since 24.12.2026: its list says that, in a sentence of its own.
+    expect(oneLandGapDe(['ktn'], 27)).toBeNull()
     // Nothing missing, or more than one Land: the line that names the Länder says it.
     expect(oneLandGapDe(['sbg'])).toBeNull()
     expect(oneLandGapDe(['t', 'ktn'])).toBeNull()
@@ -1249,12 +1259,13 @@ describe('the list\'s Land notes (14.11.2026)', () => {
     // that drops a draft at its Frist (Niederösterreich, Wien) is whole here.
     expect(landsIncompleteFor([...LAND_CODES], 'laufend')).toEqual(['stmk', 'vbg'])
     // Kundgemacht: Verordnungen read, the draft held, the Kundmachung found.
-    expect(landsIncompleteFor(['bgld', 'ktn', 'ooe', 'sbg', 'stmk', 't', 'w'], 'kundgemacht')).toEqual(['ktn', 'ooe', 'stmk', 't', 'w'])
+    // Kärnten, whose drafts are not read, has its own sentence (24.12.2026).
+    expect(landsIncompleteFor(['bgld', 'ktn', 'ooe', 'sbg', 'stmk', 't', 'w'], 'kundgemacht')).toEqual(['ooe', 'stmk', 't', 'w'])
     const text = (parts: ReturnType<typeof landCoverageNote>) => parts!.map((p) => p.text).join('')
     expect(text(landCoverageNote(['t', 'noe', 'stmk'], undefined, 'laufend'))).toBe('Nicht vollständig in dieser Liste: Steiermark.')
     expect(landCoverageNote(['noe', 'w'], undefined, 'laufend')).toBeNull()
     // The undated count belongs to the period-cut list of /entwuerfe only.
-    expect(text(landCoverageNote(['ktn'], 27, 'kundgemacht'))).toBe('Nicht vollständig in dieser Liste: Kärnten.')
+    expect(text(landCoverageNote(['w'], 27, 'kundgemacht'))).toBe('Nicht vollständig in dieser Liste: Wien.')
   })
 })
 

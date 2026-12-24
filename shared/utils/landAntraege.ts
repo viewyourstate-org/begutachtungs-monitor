@@ -9,19 +9,29 @@
  * Pure module (auto-imported; vitest imports it relatively).
  */
 import type { DraftStation, LandAntraegeReason, LandAntrag, LandAntragJoin, LandAntragState, LandCode, LandLaw } from '../types'
+import { isClosedSource } from './closedSources'
+import { listDe } from './draftList/listDe'
 import { formatDateDe } from './format'
 import { gapDe, type GapKind } from './gaps'
 import { LAND_CODES, LAND_NAME, LAND_SLUG, landDraftPath, landLawPath } from './laender'
 import { inDateWindow, type DateWindow } from './periodCalendar'
 
 /**
- * The Länder whose Landtag's register of motions the monitor reads, by
- * decision 2A of 18.12.2026 (all readable registers): the seven of the
- * plan. A Land here without a reader in `LAND_ANTRAG_READERS` answers
- * `notFollowed`, its gap sentence the plain one (`landAntraegeGapNotesDe`);
- * `tests/landAntraege.test.ts` holds every reader to this list.
+ * The Länder whose Landtag's motions have a reader and a page, by decision
+ * 2A of 18.12.2026 (all readable registers): the seven of the plan. Which
+ * of them are read now is `LAND_ANTRAEGE_READ`; the page of one that is not
+ * says so (`/api/laender/:land/antrag/:id`). A Land here without a reader in
+ * `LAND_ANTRAG_READERS` answers `notFollowed`, with its gap sentence
+ * (`landAntraegeGapNotesDe`); `tests/landAntraege.test.ts` holds every
+ * reader to this list.
  */
 export const LAND_ANTRAEGE_FOLLOWED: readonly LandCode[] = ['bgld', 'noe', 'ooe', 'sbg', 'stmk', 'vbg', 'w']
+
+/** Of those, the Länder whose register is not read (`closedSources.ts`). */
+export const LAND_ANTRAEGE_CLOSED: readonly LandCode[] = LAND_ANTRAEGE_FOLLOWED.filter((land) => isClosedSource(`antraege-${land}`))
+
+/** Of those, the Länder whose register is read now: what the lists offer and what the pages name as read. */
+export const LAND_ANTRAEGE_READ: readonly LandCode[] = LAND_ANTRAEGE_FOLLOWED.filter((land) => !LAND_ANTRAEGE_CLOSED.includes(land))
 
 /**
  * The Länder the monitor does not follow, each with its reason, as the
@@ -175,10 +185,9 @@ export function landAntragStateDe(a: Pick<LandAntrag, 'state' | 'stateLabel' | '
 }
 
 /** „im Landtag Steiermark", „in den Landtagen Burgenland und Wien". */
-function landtageDe(lands: readonly LandCode[]): string {
-  const names = lands.map((l) => LAND_NAME[l])
-  if (names.length === 1) return `im Landtag ${names[0]}`
-  return `in den Landtagen ${names.slice(0, -1).join(', ')} und ${names.at(-1)}`
+export function landtageDe(lands: readonly LandCode[]): string {
+  const names = listDe(lands.map((l) => LAND_NAME[l]))
+  return lands.length === 1 ? `im Landtag ${names}` : `in den Landtagen ${names}`
 }
 
 /**
@@ -205,11 +214,25 @@ export function landAntraegeReasonDe(land: LandCode, reason: LandAntraegeReason)
   }
 }
 
+/** Why registers of `closedSources.ts` are not read, after the Landtage it is said of (maintainer, 24.12.2026). */
+export function landRegisterClosedDe(count: number): string {
+  return count === 1
+    ? 'Ob der Monitor dieses Register lesen darf, ist mit dem Landtag noch nicht geklärt.'
+    : 'Ob der Monitor diese Register lesen darf, ist mit den Landtagen noch nicht geklärt.'
+}
+
+/** The same for `/quellen`, which names the registers themselves: a source's page, no gap in a list. */
+export function landRegistersClosedDe(lands: readonly LandCode[]): string {
+  const names = listDe(lands.map((l) => LAND_NAME[l]))
+  return `${lands.length === 1 ? `Das Register des Landtags ${names}` : `Die Register der Landtage ${names}`} liest der Monitor nicht. ${landRegisterClosedDe(lands.length)}`
+}
+
 /**
  * The gap sentences of the motions (19.12.2026), each Land named once per
  * sentence, in `LAND_CODES` order: the Länder not followed with a reason
  * in one, their reasons after it — Kärnten's and Tirol's
- * (`LAND_ANTRAEGE_NOT_FOLLOWED_DE`); then each Land's reasons the answer gives (`reasons`: the
+ * (`LAND_ANTRAEGE_NOT_FOLLOWED_DE`); the Länder whose register is not read
+ * in one (24.12.2026, `landRegisterClosedDe`); then each Land's reasons the answer gives (`reasons`: the
  * span reaches before the periods followed, or before the day a register's
  * older page form begins), whatever its state; the Länder followed without
  * a reader yet in one; those whose register did not answer in one; those whose
@@ -226,12 +249,14 @@ export function landAntraegeGapNotesDe(
   const notes: string[] = []
   const said = (l: LandCode) => (reasons[l] ?? []).map((r) => landAntraegeReasonDe(l, r)).filter((s): s is string => s !== null)
   const reasoned = of('notFollowed').filter((l) => LAND_ANTRAEGE_NOT_FOLLOWED_DE[l])
-  const plain = of('notFollowed').filter((l) => !LAND_ANTRAEGE_NOT_FOLLOWED_DE[l] && !said(l).length)
+  const closed = of('notFollowed').filter((l) => LAND_ANTRAEGE_CLOSED.includes(l))
+  const plain = of('notFollowed').filter((l) => !LAND_ANTRAEGE_NOT_FOLLOWED_DE[l] && !closed.includes(l) && !said(l).length)
   const joinsUnread = LAND_CODES.filter((l) => reasons[l]?.some((r) => r.kind === 'joinsUnread'))
   const say = (kind: GapKind, lands: readonly LandCode[], rest = '') => {
     if (lands.length) notes.push(gapDe(kind, `${LAND_ANTRAG_DE.many} ${landtageDe(lands)}.${rest ? ` ${rest}` : ''}`))
   }
   say('outOfScope', reasoned, reasoned.map((l) => LAND_ANTRAEGE_NOT_FOLLOWED_DE[l]).join(' '))
+  say('outOfScope', closed, landRegisterClosedDe(closed.length))
   for (const l of LAND_CODES) if (states[l] !== undefined) notes.push(...said(l))
   // Apart from the reasoned ones, so that their reasons are not read as these Länder's too.
   say('outOfScope', plain)

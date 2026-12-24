@@ -21,6 +21,7 @@ import type { ArtView, BegutachtungFilter, NormFilter, RouteFilter } from '#shar
 import { DRAFT_STATION_ORDER, draftStationLabel, type StationLevel } from '#shared/utils/draftStations'
 import { countLabelDe } from '#shared/utils/format'
 import { gpSpanLabelDe, gpWindow } from '#shared/utils/gp'
+import { LAND_DRAFTS_CLOSED } from '#shared/utils/laender'
 import type { CoverageRow } from '#shared/utils/laenderCoverage'
 import { gpOfferedIn, gpSpanDatesDe, LAND_PERIODS, type LandPeriodCalendars, landPeriodSpanLabelDe, landtagValue, type PeriodView } from '#shared/utils/periodCalendar'
 
@@ -247,10 +248,10 @@ const HOME_LIST_STEPS: Record<HomeListScope, { steps: readonly CoverageRow[]; wh
   kundgemacht: { steps: ['verordnungen', 'archive', 'kundmachung'], whole: ['published', 'derived'] },
 }
 
-/** The given Länder that do not give this homepage list every row it could hold, in their order. */
+/** The given Länder that do not give this homepage list every row it could hold, in their order; one whose drafts are not read has its own sentence (`landDraftsClosedDe`). */
 export function landsIncompleteFor(lands: readonly LandCode[], list: HomeListScope): LandCode[] {
   const { steps, whole } = HOME_LIST_STEPS[list]
-  return lands.filter((land) => {
+  return lands.filter((land) => !LAND_DRAFTS_CLOSED.includes(land)).filter((land) => {
     const cells = DATENLAGE_SOURCES.find((s) => s.key === land)!.cells
     // What the monitor finds itself counts where `derived` does, also beside a source that
     // names it (Burgenland's Kundmachung): the list holds what the monitor has.
