@@ -79,7 +79,7 @@ const AEUSSERN = 'Beim Gegenstand steht nicht, ob man sich noch äußern kann.'
 /** Known from before 15.12.2026, when the Landtag asked programs to stay out. */
 const EVIDENZ = 'Steht in der Landtagsevidenz, dem Register des Landtags. Programme dürfen sie nicht lesen.'
 /** Never read there. */
-const EVIDENZ_OB = 'Ob es in der Landtagsevidenz steht, dem Register des Landtags, dürfen Programme nicht nachsehen.'
+export const EVIDENZ_OB = 'Ob es in der Landtagsevidenz steht, dem Register des Landtags, dürfen Programme nicht nachsehen.'
 const EVIDENZ_SPAETER = 'Auf der Website des Landes einige Wochen, danach in der Landtagsevidenz. Programme dürfen sie nicht lesen.'
 
 export const VISION_BESTAND: Readonly<Record<VisionStelle, VisionBestand>> = {

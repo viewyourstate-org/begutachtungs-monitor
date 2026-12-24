@@ -427,6 +427,16 @@ fünf umsetzenden Gesetze danach alle ein ausgefülltes Feld haben: in
 Oberösterreich seit 2025, in Niederösterreich seit März 2026. In Tirol sind es
 seit der letzten Lücke vier.
 
+**Gesetze aus einem Antrag von Abgeordneten** im selben Zeitraum, soweit das RIS
+den Weg nennt: beim Bund 71 von 219, in Wien 31 von 63, in Salzburg 22 von 96,
+in Burgenland 18 von 82, in der Steiermark 18 von 66, in Vorarlberg 9 von 31.
+Bei Kärnten, Niederösterreich, Oberösterreich und Tirol nennt es ihn nicht.
+Gelesen sind die Anträge an den gespeicherten Seiten der Register vom
+19.12.2026 (`tests/fixtures/landtag-antraege`) und an den Listen des Monitors
+vom 24.12.2026 (`/api/antraege`, `/api/laender/antraege`); sie reichen bei den
+Ländern je nach Wahlperiode bis Oktober 2024 zurück. Gezählt sind nur Anträge
+mit einem Gesetzestext.
+
 | Wer | Dokument | Kästchen | Stand | Beleg |
 |---|---|---|---|---|
 | alle zehn | Entwurf mit Frist | Ende der Frist | vorhanden | Abschnitt 6, „Alle zehn Stellen nennen das Ende der Frist, solange sie läuft“. Ob es danach stehen bleibt, sagt das Kästchen „Bleibt auffindbar“ |
@@ -487,8 +497,54 @@ seit der letzten Lücke vier.
 | Vorarlberg | Regierungsvorlage | Lizenz | offen | derselbe Eintrag des Landtags; er spricht von seinen Dokumenten und sagt nicht, ob die Vorlagen der Landesregierung dazugehören |
 | Vorarlberg | Verfahren | Lizenz | vorhanden | Eintrag des Landtags auf data.gv.at, CC BY 4.0, gelesen am 23.12.2026 |
 | Vorarlberg | Beschlossener Text | Lizenz | vorhanden | Eintrag des Landtags auf data.gv.at, CC BY 4.0, gelesen am 23.12.2026 |
+| alle zehn | Antrag von Abgeordneten | RIS‑Format | offen | das RIS hat keine Anwendung für Anträge; Regierungsvorlagen des Bundes stehen in `RegV` (`docs/api-exploration.md`, Abschnitt 2a) |
+| Bund | Antrag von Abgeordneten | Text | vorhanden | auf der Seite jedes Gegenstands beim Parlament (`antraegeService.ts`) |
+| Bund | Antrag von Abgeordneten | Als Gesetzesantrag erkennbar | vorhanden | das Parlament unterscheidet `A` und `A(E)` (`docs/api-exploration.md`) |
+| Bund | Antrag von Abgeordneten | Welche Klubs ihn einbringen | vorhanden | bei allen 195 der XXVIII. GP |
+| Bund | Antrag von Abgeordneten | Was daraus wurde | vorhanden | XXVIII. GP: 103 der 195 sind offen, 73 beschlossen, 15 abgelehnt, 3 miterledigt, einer zurückgezogen |
+| Bund | Antrag von Abgeordneten | Lizenz | vorhanden | wie beim Verfahren |
+| Burgenland | Antrag von Abgeordneten | Text | vorhanden | PDF bei allen 13 gespeicherten Gesetzesanträgen der XXIII. GP |
+| Burgenland | Antrag von Abgeordneten | Als Gesetzesantrag erkennbar | vorhanden | 288 Anträge der XXIII. GP: 13 „betreffend die Erlassung eines Gesetzes“, 274 „auf Fassung einer Entschließung“, bei einem steht keines von beidem |
+| Burgenland | Antrag von Abgeordneten | Welche Klubs ihn einbringen | vorhanden | bei allen 16 |
+| Burgenland | Antrag von Abgeordneten | Was daraus wurde | vorhanden | 13 angenommen, einer abgelehnt, zwei im Ausschuss vertagt, jeder Schritt mit Tag |
+| Kärnten | Antrag von Abgeordneten | Text | nicht einsehbar | im PDF „Eingelangte Verhandlungsgegenstände“ der 40. Sitzung nur die Titel (`landtagsregister.md`, gelesen im November 2026). Seit 05.12.2026 ist bekannt, dass die `robots.txt` Programme von der ganzen Website ausschließt; danach wurde nichts mehr gelesen |
+| Kärnten | Antrag von Abgeordneten | Als Gesetzesantrag erkennbar | nicht einsehbar | dasselbe PDF |
+| Kärnten | Antrag von Abgeordneten | Welche Klubs ihn einbringen | nicht einsehbar | im selben PDF bei allen neun Anträgen genannt |
+| Kärnten | Antrag von Abgeordneten | Was daraus wurde | nicht einsehbar | im selben PDF nur die Zuweisung; die Protokolle sind gesperrt |
+| Niederösterreich | Antrag von Abgeordneten | Text | vorhanden | Antrag und Gesetzesentwurf als PDF bei allen 9 gespeicherten |
+| Niederösterreich | Antrag von Abgeordneten | Als Gesetzesantrag erkennbar | vorhanden | die Trefferliste trägt „Gesetzesentwurf“, bei 70 von 258 der XX. GP |
+| Niederösterreich | Antrag von Abgeordneten | Welche Klubs ihn einbringen | offen | „Eingebracht von“ nennt nur Abgeordnete, auf der Liste und auf allen 9 gespeicherten Seiten |
+| Niederösterreich | Antrag von Abgeordneten | Was daraus wurde | vorhanden | bei 7 von 33 steht zuletzt nur „Behandlung und Beschluss“. In allen vier gelesenen Anträgen des Ausschusses dazu (Ltg.-1108, 820, 382 und 31) heißt es: „Der Antrag wird abgelehnt“; die Abstimmung darüber steht auf der Seite der Sitzung |
+| Oberösterreich | Antrag von Abgeordneten | Text | vorhanden | PDF bei allen 6 gespeicherten |
+| Oberösterreich | Antrag von Abgeordneten | Als Gesetzesantrag erkennbar | offen | die Liste nennt nur Nummer, Art und Titel; von 641 Anträgen der XXIX. GP sagen es 46 im Titel, die „Oö. Jagdgesetz-Novelle“ (405/2022) nicht |
+| Oberösterreich | Antrag von Abgeordneten | Welche Klubs ihn einbringen | offen | auf der Seite des Antrags steht es nicht; der Eintrag zum Gesetz nennt Abgeordnete (`antraege/oberoesterreich.ts`) |
+| Oberösterreich | Antrag von Abgeordneten | Was daraus wurde | vorhanden | auch die Ablehnung im Ausschuss, mit der Abstimmung nach Fraktionen (1502, 1437 und 1387/2026) |
+| Salzburg | Antrag von Abgeordneten | Text | vorhanden | PDF bei allen 42 Gesetzesanträgen der 17. GP |
+| Salzburg | Antrag von Abgeordneten | Als Gesetzesantrag erkennbar | offen | 41 der 42 sagen es im Titel, „eine Änderung des Raumordnungsgesetzes 2009“ (Nr. 109, LGBl. Nr. 105/2025) nicht; in der 16. GP fehlte es bei 10 von 55 |
+| Salzburg | Antrag von Abgeordneten | Welche Klubs ihn einbringen | offen | 23 der 42 stehen unter „Mehrere Abgeordnete“, ohne Klub |
+| Salzburg | Antrag von Abgeordneten | Was daraus wurde | vorhanden | der Ausschussbericht steht beim Antrag, bei 41 von 42, der übrige ist offen; er nennt auch die Abstimmung im Landtag (`laender.md`) |
+| Steiermark | Antrag von Abgeordneten | Text | vorhanden | Word-Datei oder im Antrag selbst, bei allen 5 gespeicherten Gesetzesanträgen |
+| Steiermark | Antrag von Abgeordneten | Als Gesetzesantrag erkennbar | offen | das Feld `indLaw` steht bei zwei der fünf auf Nein (EZ 303/1 und 1784/1 der XIX. GP) |
+| Steiermark | Antrag von Abgeordneten | Welche Klubs ihn einbringen | vorhanden | bei allen 492 Anträgen der XIX. GP der erste Klub, die übrigen in Klammer nach den Namen |
+| Steiermark | Antrag von Abgeordneten | Was daraus wurde | vorhanden | beim Antrag nur „Abgeschlossen“; der Beschluss steht unter derselben EZ, gelesen an 1784/9 (beschlossen) und 303/6 (nicht beschlossen) |
+| Steiermark | Antrag von Abgeordneten | Lizenz | vorhanden | Eintrag des Landtags auf data.gv.at, CC BY 4.0, gelesen am 23.12.2026 |
+| Tirol | Antrag von Abgeordneten | Text | nicht einsehbar | Landtagsevidenz; ob Anträge darin stehen, ist nicht gelesen (`landtagsregister.md`) |
+| Tirol | Antrag von Abgeordneten | Als Gesetzesantrag erkennbar | nicht einsehbar | Landtagsevidenz; ob Anträge darin stehen, ist nicht gelesen (`landtagsregister.md`) |
+| Tirol | Antrag von Abgeordneten | Welche Klubs ihn einbringen | nicht einsehbar | Landtagsevidenz; ob Anträge darin stehen, ist nicht gelesen (`landtagsregister.md`) |
+| Tirol | Antrag von Abgeordneten | Was daraus wurde | nicht einsehbar | Landtagsevidenz; ob Anträge darin stehen, ist nicht gelesen (`landtagsregister.md`) |
+| Tirol | Antrag von Abgeordneten | Lizenz | vorhanden | Eintrag „Parlamentarische Materialien des Tiroler Landtags“ auf data.gv.at, CC BY 4.0, gelesen am 23.12.2026 |
+| Vorarlberg | Antrag von Abgeordneten | Text | vorhanden | PDF bei allen 17 gespeicherten |
+| Vorarlberg | Antrag von Abgeordneten | Als Gesetzesantrag erkennbar | vorhanden | alle neun Gesetze, die das RIS seit November 2024 auf einen Antrag zurückführt, gehören zu einem Antrag, dessen Titel mit „Gesetz“ beginnt |
+| Vorarlberg | Antrag von Abgeordneten | Welche Klubs ihn einbringen | offen | bei 5 der 13 Gesetzesanträge der 32. Landtagsperiode; auf den übrigen Seiten fehlt die Zeile „Fraktion(en)“ |
+| Vorarlberg | Antrag von Abgeordneten | Was daraus wurde | vorhanden | bei allen 13, zum Beispiel „Abgelehnt“ (vier) oder „Angenommen“, mit Tag |
+| Vorarlberg | Antrag von Abgeordneten | Lizenz | vorhanden | Eintrag des Landtags auf data.gv.at, CC BY 4.0, gelesen am 23.12.2026 |
+| Wien | Antrag von Abgeordneten | Text | vorhanden | PDF bei allen 23 Initiativanträgen der 22. Wahlperiode |
+| Wien | Antrag von Abgeordneten | Als Gesetzesantrag erkennbar | vorhanden | alle 89 „Initiativanträge“ der 21. und 22. Wahlperiode sind Gesetzesanträge |
+| Wien | Antrag von Abgeordneten | Welche Klubs ihn einbringen | vorhanden | bei allen 32 seit Oktober 2024 |
+| Wien | Antrag von Abgeordneten | Was daraus wurde | offen | zu 5 der 66 der 21. Wahlperiode gibt es keinen Gesetzesentwurf; die Einträge von dreien (gelesen am 24.12.2026) enden mit „Zugewiesen zu“ |
 | Bundeskanzleramt | RIS für die Länder öffnen | Für ihre Entwürfe | offen | Anwendung `Begut`: nur der Bund |
 | Bundeskanzleramt | RIS für die Länder öffnen | Für ihre Vorlagen | offen | Anwendung `RegV`: nur der Bund |
+| Bundeskanzleramt | RIS für die Länder öffnen | Für Anträge von Abgeordneten | offen | keine Anwendung dafür |
 | Bundeskanzleramt | Felder im RIS anlegen | Stellungnahme an | offen | Felder der Anwendung `Begut`, gelesen am 24.12.2026 an zehn Einträgen (`docs/api-exploration.md`, Abschnitt 2) |
 | Bundeskanzleramt | Felder im RIS anlegen | EU‑Richtlinie beim Entwurf | offen | dieselben zehn Einträge und zehn Vorlagen: kein `CelexNummer`; bei `LgblAuth` und `BgblAuth` gibt es das Feld |
 | Bundeskanzleramt | Felder im RIS anlegen | Station davor | offen | die Zählung oben: drei Arten, auf die Vorlage zu verweisen, und beim Bund nur die Nummer (`vision-datenstruktur.md`, Abschnitt 1); für den Entwurf kein Feld in `RegV` |

@@ -245,8 +245,8 @@ table. What an entry holds, and the other areas: `docs/decisions.md`.
   („Fertig, wenn …") hid the structure among them, though it is what the
   whole page asks for.
 - **When a box is ticked:** the structure, when the document can be fetched
-  in the named format. An entry, while the structure is open, when it is
-  published anywhere; once the structure is there, only the right field
+  in the named format. An entry, while the structure is open, when it stands
+  anywhere programs may read; once the structure is there, only the right field
   counts. Without the first half all nine Länder would look alike; the
   second has a price, that a Land that moves to the RIS and leaves fields
   empty loses ticks. A slip takes no tick away (above, „A gap is what is
@@ -258,6 +258,18 @@ table. What an entry holds, and the other areas: `docs/decisions.md`.
   the five that differ. The Bund's „Stellungnahme an" and „EU‑Richtlinie"
   at the draft are open though Parliament and the Vorblatt say them, since
   the Bund's drafts are in the structure already and the RIS has no field.
+- **Nobody looks by hand where programs are turned away** (maintainer,
+  24.12.2026). The page asks for what machines can read, so such a box stays
+  struck through, and what it takes is the permission. Until that day the
+  mails promised that we would look ourselves.
+- **An Antrag von Abgeordneten has a line of its own** (maintainer,
+  24.12.2026), under the Landtag or Parliament, which publish it. It is how a
+  good part of the laws begin (71 of 219 at the Bund, 31 of 63 in Wien), and
+  the overview, which follows a Vorlage, does not ask about it. Only motions
+  that carry a law's text count, so its boxes ask whether one can tell them
+  from a mere request to the government, which Klubs moved it and what became
+  of it, also when it became no law. The members who moved it are no box: we
+  name none of them.
 - **„Bleibt auffindbar" is a box of its own.** As „☐ Ende der Frist" the
   same gap read as if a Land named no end at all.
 - **A gap that kept coming back is closed once the five cases after it are all
@@ -316,8 +328,8 @@ table. What an entry holds, and the other areas: `docs/decisions.md`.
   document or for the Gesetzblatt alone, and says that nobody decided it. An entry stands once: the EU's directive at the draft and in
   the Gesetzblatt, not at the Vorlage between them.
 - **A tick or a remark comes by e-mail, with a public address as proof**
-  (maintainer, 24.12.2026; `VisionMelden`). A box changes when we have seen
-  it there ourselves, whoever wrote; who wrote is not shown. No form: it
+  (maintainer, 24.12.2026; `VisionMelden`). A box changes when we have checked
+  it there, whoever wrote; who wrote is not shown. No form: it
   would need storage and a filter, and a mail with three prepared subjects
   does the same.
 - **„Stand Ende 2026" for what is ticked today,** since for most of it

@@ -35,14 +35,14 @@
  */
 import { VISION_CHANGES_PATH, VISION_SOURCE_PARAM, visionSourceId, type VisionStelle } from '#shared/utils/visionAddress'
 import { VISION_ANTWORT_STUFEN } from './visionDatenstruktur'
-import { VISION_BESTAND, VISION_STELLEN, type VisionAntwort, type VisionFrage, type VisionStation } from './visionBestand'
+import { EVIDENZ_OB, VISION_BESTAND, VISION_STELLEN, type VisionAntwort, type VisionFrage, type VisionStation } from './visionBestand'
 
 /** A box: ticked, open, or only where programs are turned away. */
 export type VisionHaken = VisionAntwort
 /** What a box says, and the words behind it: what is there today. */
 export type VisionKaestchen = readonly [VisionHaken, string]
 
-export type VisionDokument = 'entwurf' | 'stellungnahmen' | 'vorlage' | 'gesetzblatt' | 'verfahren' | 'beschluss'
+export type VisionDokument = 'entwurf' | 'stellungnahmen' | 'vorlage' | 'gesetzblatt' | 'antrag' | 'verfahren' | 'beschluss'
 /** Who is responsible: the government, or the parliament. */
 export type VisionZustaendig = 'regierung' | 'parlament'
 
@@ -140,6 +140,20 @@ export const VISION_DOKUMENTE: readonly DokumentDef[] = [
     wie: 'Vom Gesetz im RIS führt ein Klick zur Vorlage und einer zur Richtlinie.',
   },
   {
+    // The other way a law begins: of the 219 federal laws since October 2024, 71 came from one. The overview does not ask about it, so every box has its own words.
+    key: 'antrag',
+    name: 'Antrag von Abgeordneten',
+    struktur: { name: 'RIS‑Format', was: RIS_AUFBAU, braucht: 'eine Vereinbarung mit dem Bundeskanzleramt, denn das RIS nimmt noch keine Anträge auf.' },
+    angaben: [
+      { key: 'text', name: 'Text', von: fuerAlle(['ja', 'Als PDF im Register des Landtags.']) },
+      { key: 'gesetz', name: 'Als Gesetzesantrag erkennbar', von: fuerAlle(['fehlt', 'Nur am Titel, und der sagt es nicht immer.']), braucht: 'einen Vermerk im Register, dass der Antrag einen Gesetzestext enthält und nicht nur eine Aufforderung an die Regierung.' },
+      { key: 'klub', name: 'Welche Klubs ihn einbringen', von: fuerAlle(['ja', 'Steht bei jedem Antrag.']), braucht: 'bei jedem Antrag die Angabe, welche Klubs ihn einbringen.' },
+      { key: 'ergebnis', name: 'Was daraus wurde', von: fuerAlle(['ja', 'Auch eine Ablehnung steht beim Antrag.']), braucht: 'bei jedem Antrag den letzten Stand, auch wenn kein Gesetz daraus wurde.' },
+      { key: 'lizenz', name: 'Lizenz', von: lizenz, braucht: LIZENZ_LANDTAG },
+    ],
+    wie: 'Anträge mit einem Gesetzestext stehen neben den Regierungsvorlagen, in der gemeinsamen Datenstruktur. Dabei steht, welche Klubs sie einbringen und was daraus wurde.',
+  },
+  {
     key: 'verfahren',
     name: 'Verfahren',
     struktur: {
@@ -199,15 +213,17 @@ const euJa = ({ ausser, seit }: { ausser?: string; seit?: string } = {}): Vision
 const OFFENE_LIZENZ: VisionKaestchen = ['ja', 'Der Eintrag des Landtags auf data.gv.at trägt CC BY 4.0.']
 const LANDTAG_LIZENZ = {
   'vorlage.lizenz': ['fehlt', 'Der Landtag gibt seine Dokumente auf data.gv.at unter CC BY 4.0 frei. Ob das auch für die Vorlagen der Landesregierung gilt, sagt der Eintrag nicht.'],
+  'antrag.lizenz': OFFENE_LIZENZ,
   'verfahren.lizenz': OFFENE_LIZENZ,
   'beschluss.lizenz': OFFENE_LIZENZ,
 } as const satisfies Record<string, VisionKaestchen>
+const EVIDENZ_OFFEN: VisionKaestchen = ['gesperrt', EVIDENZ_OB]
 const PARLAMENT_LIZENZ: VisionKaestchen = ['ja', 'Die Listen tragen CC BY 4.0, die Dokumente sind freie Werke.']
 const RIS_LIZENZ: VisionKaestchen = ['ja', 'CC BY 4.0, wie alle Daten des RIS.']
 
 export const VISION_EIGENES: Readonly<Record<VisionStelle, Eigenes>> = {
   bund: {
-    heute: { entwurf: null, stellungnahmen: 'eigene Datenstruktur', vorlage: null, gesetzblatt: null, verfahren: 'eigene Datenstruktur', beschluss: 'Dokument, nicht bei jedem Gesetz' },
+    heute: { entwurf: null, stellungnahmen: 'eigene Datenstruktur', vorlage: null, gesetzblatt: null, antrag: 'eigene Datenstruktur', verfahren: 'eigene Datenstruktur', beschluss: 'Dokument, nicht bei jedem Gesetz' },
     da: { entwurf: 'Steht im RIS seit 2004. In der laufenden Gesetzgebungsperiode fehlt dort ein Entwurf (60/ME).', vorlage: 'Steht im RIS seit 2004.' },
     kaestchen: {
       'entwurf.ende': ['ja', 'Im Feld EndeBegutachtungsfrist, auch nach dem Ende.'],
@@ -219,81 +235,107 @@ export const VISION_EIGENES: Readonly<Record<VisionStelle, Eigenes>> = {
       'vorlage.lizenz': RIS_LIZENZ,
       'gesetzblatt.vorlage': NUMMER,
       'gesetzblatt.eu': euJa({ ausser: 'BGBl. I Nr. 75/2026' }),
+      'antrag.text': ['ja', 'Auf der Website des Parlaments.'],
+      'antrag.gesetz': ['ja', 'Ein Antrag auf ein Gesetz trägt ein anderes Kürzel (A) als eine Aufforderung an die Regierung (A(E)).'],
+      'antrag.ergebnis': ['ja', 'Beschlossen, abgelehnt, zurückgezogen oder mit einem anderen Antrag erledigt.'],
+      'antrag.lizenz': PARLAMENT_LIZENZ,
       'verfahren.lizenz': PARLAMENT_LIZENZ,
       'beschluss.lizenz': PARLAMENT_LIZENZ,
     },
   },
   bgld: {
-    heute: { entwurf: 'Website und PDF', stellungnahmen: 'Website', vorlage: 'Register und PDF', gesetzblatt: null, verfahren: 'eigenes Register', beschluss: 'PDF, nicht bei jedem Gesetz' },
+    heute: { entwurf: 'Website und PDF', stellungnahmen: 'Website', vorlage: 'Register und PDF', gesetzblatt: null, antrag: 'Register und PDF', verfahren: 'eigenes Register', beschluss: 'PDF, nicht bei jedem Gesetz' },
     kaestchen: {
       'entwurf.ende': ['ja', 'Steht im Archiv des Landes, auch nach dem Ende.'],
       'gesetzblatt.vorlage': NUMMER,
       'gesetzblatt.eu': euJa({ ausser: 'LGBl. Nr. 35/2025' }),
+      'antrag.gesetz': ['ja', 'Der Titel sagt es: „betreffend die Erlassung eines Gesetzes“.'],
     },
   },
   ktn: {
-    heute: { entwurf: 'Website und PDF', stellungnahmen: 'Website', vorlage: 'Website und PDF', gesetzblatt: null, verfahren: 'Website', beschluss: 'PDF' },
+    heute: { entwurf: 'Website und PDF', stellungnahmen: 'Website', vorlage: 'Website und PDF', gesetzblatt: null, antrag: 'PDF je Sitzung', verfahren: 'Website', beschluss: 'PDF' },
     kaestchen: {
       'gesetzblatt.vorlage': ['fehlt', 'Das Gesetzblatt nennt die Vorlage nicht.'],
       'gesetzblatt.eu': EU_LEER,
+      'antrag.text': ['gesperrt', 'Je Sitzung gibt es ein PDF mit den Titeln. Ob der Text anderswo steht, dürfen Programme nicht nachsehen.'],
+      'antrag.gesetz': ['gesperrt', 'Das PDF mit den Titeln steht auf Seiten, die Programme nicht lesen dürfen.'],
+      'antrag.klub': ['gesperrt', 'Steht im PDF mit den Titeln, auf Seiten, die Programme nicht lesen dürfen.'],
+      'antrag.ergebnis': ['gesperrt', 'Ob es in den Protokollen steht, dürfen Programme nicht nachsehen.'],
       'verfahren.eingang': ['fehlt', 'Da steht der Tag der Regierungssitzung, nicht der des Eingangs im Landtag.'],
     },
   },
   noe: {
-    heute: { entwurf: 'Website und PDF', stellungnahmen: 'Register und PDF', vorlage: 'Register und PDF', gesetzblatt: null, verfahren: 'eigenes Register', beschluss: 'PDF' },
+    heute: { entwurf: 'Website und PDF', stellungnahmen: 'Register und PDF', vorlage: 'Register und PDF', gesetzblatt: null, antrag: 'Register und PDF', verfahren: 'eigenes Register', beschluss: 'PDF' },
     kaestchen: {
       'gesetzblatt.vorlage': MATERIALIEN,
       'gesetzblatt.eu': euJa({ seit: 'Seit März 2026' }),
+      'antrag.gesetz': ['ja', 'Die Liste vermerkt „Gesetzesentwurf“.'],
+      'antrag.klub': ['fehlt', 'Da stehen die Abgeordneten, nicht ihr Klub.'],
+      'antrag.ergebnis': ['ja', 'Ein Beschluss steht beim Antrag, eine Ablehnung nur im PDF des Ausschusses.'],
     },
   },
   ooe: {
-    heute: { entwurf: 'Register und PDF', stellungnahmen: 'Register', vorlage: 'Register und PDF', gesetzblatt: null, verfahren: 'eigenes Register', beschluss: 'PDF, nicht bei jedem Gesetz' },
+    heute: { entwurf: 'Register und PDF', stellungnahmen: 'Register', vorlage: 'Register und PDF', gesetzblatt: null, antrag: 'Register und PDF', verfahren: 'eigenes Register', beschluss: 'PDF, nicht bei jedem Gesetz' },
     kaestchen: {
       'entwurf.ende': ['ja', 'Steht beim Entwurf, auch nach dem Ende.'],
       'gesetzblatt.vorlage': ['fehlt', 'Die Nummer steht nur im Text des Gesetzblatts, das Feld dafür ist leer.'],
       'gesetzblatt.eu': euJa({ seit: 'Seit 2025' }),
+      'antrag.klub': ['fehlt', 'Im Register stehen höchstens die Abgeordneten, nicht ihr Klub.'],
       'verfahren.abstimmung': ['fehlt', 'Bei 17 von 81 Beschlüssen steht nur „mehrstimmig“, nicht, wer wie gestimmt hat.'],
     },
   },
   sbg: {
-    heute: { entwurf: 'Website und PDF', stellungnahmen: 'Website', vorlage: 'Register und PDF', gesetzblatt: null, verfahren: 'eigenes Register', beschluss: 'fehlt' },
+    heute: { entwurf: 'Website und PDF', stellungnahmen: 'Website', vorlage: 'Register und PDF', gesetzblatt: null, antrag: 'Register und PDF', verfahren: 'eigenes Register', beschluss: 'fehlt' },
     kaestchen: {
       'gesetzblatt.vorlage': ['ja', 'Im RIS, mit Nummer und Link in eigenen Feldern.'],
       'gesetzblatt.eu': EU_LEER,
+      'antrag.klub': ['fehlt', 'Bringen mehrere Klubs ihn ein, steht dort nur „Mehrere Abgeordnete“.'],
+      'antrag.ergebnis': ['ja', 'Im Ausschussbericht, der beim Antrag steht.'],
     },
   },
   stmk: {
-    heute: { entwurf: 'Register und PDF', stellungnahmen: 'Register', vorlage: 'Register und Word', gesetzblatt: null, verfahren: 'eigenes Register', beschluss: 'Word oder PDF' },
+    heute: { entwurf: 'Register und PDF', stellungnahmen: 'Register', vorlage: 'Register und Word', gesetzblatt: null, antrag: 'Register und Word', verfahren: 'eigenes Register', beschluss: 'Word oder PDF' },
     kaestchen: {
       'entwurf.ende': ['ja', 'Steht beim Entwurf, auch nach dem Ende.'],
       'gesetzblatt.vorlage': MATERIALIEN,
       'gesetzblatt.eu': euJa(),
+      'antrag.text': ['ja', 'Als Word-Datei im Register des Landtags.'],
+      'antrag.gesetz': ['fehlt', 'Nur im Text des Antrags. Das Feld dafür ist nicht immer ausgefüllt.'],
+      'antrag.ergebnis': ['ja', 'Im Beschluss unter derselben Nummer. Beim Antrag selbst steht nur „Abgeschlossen“.'],
       ...LANDTAG_LIZENZ,
     },
   },
   t: {
-    heute: { entwurf: 'Website und Register', stellungnahmen: 'Register', vorlage: 'Register', gesetzblatt: null, verfahren: 'eigenes Register', beschluss: 'Register' },
+    heute: { entwurf: 'Website und Register', stellungnahmen: 'Register', vorlage: 'Register', gesetzblatt: null, antrag: 'Register', verfahren: 'eigenes Register', beschluss: 'Register' },
     kaestchen: {
       'entwurf.an': ['ja', 'Die Adresse steht auf der Website des Landes.'],
       'gesetzblatt.vorlage': MATERIALIEN,
       'gesetzblatt.eu': ['fehlt', 'Im RIS meist ausgefüllt. Bei drei Gesetzen, die eine Richtlinie umsetzen, blieb das Feld leer, zuletzt im August 2026 (LGBl. Nr. 70 und 71/2026).'],
+      'antrag.text': EVIDENZ_OFFEN,
+      'antrag.gesetz': EVIDENZ_OFFEN,
+      'antrag.klub': EVIDENZ_OFFEN,
+      'antrag.ergebnis': EVIDENZ_OFFEN,
       ...LANDTAG_LIZENZ,
     },
   },
   vbg: {
-    heute: { entwurf: 'Website und PDF', stellungnahmen: 'Website', vorlage: 'Website und PDF', gesetzblatt: null, verfahren: 'eigenes Register', beschluss: 'PDF' },
+    heute: { entwurf: 'Website und PDF', stellungnahmen: 'Website', vorlage: 'Website und PDF', gesetzblatt: null, antrag: 'Register und PDF', verfahren: 'eigenes Register', beschluss: 'PDF' },
     kaestchen: {
       'gesetzblatt.vorlage': NUMMER,
       'gesetzblatt.eu': euJa({ ausser: 'LGBl. Nr. 58/2026' }),
+      'antrag.gesetz': ['ja', 'Der Titel beginnt mit „Gesetz“.'],
+      'antrag.klub': ['fehlt', 'Steht nur bei fünf der 13 Gesetzesanträge seit November 2024.'],
       ...LANDTAG_LIZENZ,
     },
   },
   w: {
-    heute: { entwurf: 'Website und PDF', stellungnahmen: 'Website', vorlage: 'Register und PDF', gesetzblatt: null, verfahren: 'eigenes Register', beschluss: 'fehlt' },
+    heute: { entwurf: 'Website und PDF', stellungnahmen: 'Website', vorlage: 'Register und PDF', gesetzblatt: null, antrag: 'Register und PDF', verfahren: 'eigenes Register', beschluss: 'fehlt' },
     kaestchen: {
       'entwurf.ende': ['ja', 'Steht beim Entwurf, bis er vom Netz geht.'],
       'gesetzblatt.vorlage': MATERIALIEN,
       'gesetzblatt.eu': euJa(),
+      'antrag.gesetz': ['ja', 'Das Register führt ihn als eigene Art: „Initiativantrag“.'],
+      'antrag.ergebnis': ['fehlt', 'Nur, wenn ein Gesetz daraus wurde. Sonst endet der Eintrag beim Ausschuss.'],
     },
   },
 }
@@ -347,7 +389,7 @@ const zeile = (stelle: VisionStelle, d: DokumentDef): VisionListenzeile => {
 
 /** Who answers for a document: the Stellungnahmen are the Land's to publish, at the Bund the parliament's. */
 const ZUSTAENDIG: Readonly<Record<VisionDokument, VisionZustaendig>> = {
-  entwurf: 'regierung', stellungnahmen: 'regierung', vorlage: 'regierung', gesetzblatt: 'regierung', verfahren: 'parlament', beschluss: 'parlament',
+  entwurf: 'regierung', stellungnahmen: 'regierung', vorlage: 'regierung', gesetzblatt: 'regierung', antrag: 'parlament', verfahren: 'parlament', beschluss: 'parlament',
 }
 const zustaendig = (stelle: VisionStelle, d: VisionDokument): VisionZustaendig => (stelle === 'bund' && d === 'stellungnahmen' ? 'parlament' : ZUSTAENDIG[d])
 
@@ -376,6 +418,7 @@ export const VISION_GEMEINSAM: readonly VisionListengruppe[] = [
         angaben: [
           offen('entwuerfe', 'Für ihre Entwürfe', 'Das RIS nimmt von den Ländern Gesetzblätter und geltendes Recht an, keine Entwürfe.'),
           offen('vorlagen', 'Für ihre Vorlagen', 'Auch Regierungsvorlagen gibt es dort nur vom Bund.'),
+          offen('antraege', 'Für Anträge von Abgeordneten', 'Die gibt es dort nicht, auch nicht vom Bund.'),
         ],
         braucht: 'eine Vereinbarung mit jedem Land, auch über die Kosten, und den Umbau des RIS.',
         wie: 'Das Land liefert, das RIS veröffentlicht, wie heute beim Landesgesetzblatt.',
@@ -462,7 +505,7 @@ export const visionListHref = (stelle: VisionStelle): string => `${VISION_CHANGE
 export const VISION_LISTE_DE = {
   heading: 'Was vorhanden ist und was noch offen ist',
   lead: [
-    'Das erste Kästchen jeder Zeile steht für die gemeinsame Datenstruktur: dieselben Angaben in derselben Ordnung. Erst wenn sie bei allen zehn da ist, genügt eine einzige Suche. Die Kästchen daneben zeigen, welche Angaben es gibt. Solange die Datenstruktur fehlt, reicht es, wenn eine Angabe irgendwo veröffentlicht ist. Ist sie da, zählt nur noch das Feld darin.',
+    'Das erste Kästchen jeder Zeile steht für die gemeinsame Datenstruktur: dieselben Angaben in derselben Ordnung. Erst wenn sie bei allen zehn da ist, genügt eine einzige Suche. Die Kästchen daneben zeigen, welche Angaben es gibt. Solange die Datenstruktur fehlt, reicht es, wenn eine Angabe irgendwo steht, wo auch Programme lesen dürfen. Ist sie da, zählt nur noch das Feld darin.',
     'Der Maßstab ist unser Vorschlag weiter unten, keine Vorschrift. Fehlende Angaben kann jede Stelle sofort ergänzen, auch ohne die Datenstruktur.',
   ],
   wahl: 'Bund oder Land',
@@ -479,7 +522,7 @@ export const VISION_LISTE_DE = {
   nochNiemand: 'Noch nirgends vorhanden.',
   braucht: 'Es braucht',
   /** Once per line that has a box struck through. */
-  gesperrt: { name: 'Für Programme gesperrt', text: 'die Erlaubnis, dass Programme dort lesen. Bis dahin reicht ein Hinweis mit der Adresse, wir sehen selbst nach.' },
+  gesperrt: { name: 'Für Programme gesperrt', text: 'die Erlaubnis, dass Programme dort lesen.' },
   wie: 'So sieht es dann aus',
   /** The day the list was read, as the credit line prints it. */
   asOf: '24.12.2026',

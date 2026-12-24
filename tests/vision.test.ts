@@ -136,12 +136,13 @@ describe('the inventory of the ten', () => {
 
 /** The memo's rows on the boxes the overview does not decide. */
 function boxEvidence(): Map<string, { stand: string; beleg: string }> {
+  const STAND: Record<string, string> = { vorhanden: 'ja', offen: 'fehlt', 'nicht einsehbar': 'gesperrt' }
   const rows = new Map<string, { stand: string; beleg: string }>()
   const section = read('docs/research/vision-bestandsaufnahme.md').split(/^## /m).find((s) => s.startsWith('5. '))!
   for (const line of section.split('\n')) {
     const [, wer, dokument, kaestchen, stand, beleg] = line.split('|').map((c) => c.trim())
-    if (!beleg || (stand !== 'vorhanden' && stand !== 'offen')) continue
-    rows.set(`${wer}|${dokument}|${kaestchen}`, { stand: stand === 'vorhanden' ? 'ja' : 'fehlt', beleg })
+    const haken = STAND[stand ?? '']
+    if (beleg && haken) rows.set(`${wer}|${dokument}|${kaestchen}`, { stand: haken, beleg })
   }
   return rows
 }
@@ -164,6 +165,13 @@ describe('the checklist', () => {
         expect(angabe, `${name}: ${feld}`).toBeDefined()
         expect(beleg(name, dokument(dok).name, angabe!.name)?.stand, `${name}: ${feld}`).toBe(stand)
       }
+    }
+  })
+
+  it('has one for every box of an Antrag, which the overview does not ask about', () => {
+    for (const { name, zeilen } of listen) {
+      const antrag = zeilen.find((z) => z.key === 'antrag')!
+      for (const a of antrag.angaben.filter((x) => x.key !== 'lizenz')) expect(beleg(name, antrag.name, a.name)?.stand, `${name}: ${a.name}`).toBe(a.stand)
     }
   })
 

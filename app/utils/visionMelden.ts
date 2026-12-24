@@ -16,7 +16,7 @@ const felder = (zeilen: readonly string[]) => zeilen.map((z) => `${z}:\n`).join(
 
 export const VISION_MELDEN_DE = {
   heading: 'Häkchen melden und mitgestalten',
-  lead: 'Eine E-Mail reicht, von wem auch immer. Ein Häkchen ändert sich, sobald wir den Beleg unter einer öffentlichen Adresse selbst gesehen haben. Wo Programme nicht lesen dürfen, sehen wir von Hand nach. Wer geschrieben hat, steht nicht auf der Seite.',
+  lead: 'Eine E-Mail reicht, von wem auch immer. Ein Häkchen ändert sich, sobald wir den Beleg unter einer öffentlichen Adresse geprüft haben, die auch Programme lesen dürfen. Wer geschrieben hat, steht nicht auf der Seite.',
   mails: [
     {
       label: 'Etwas ist jetzt vorhanden',

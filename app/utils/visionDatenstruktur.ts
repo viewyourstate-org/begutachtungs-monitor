@@ -71,13 +71,24 @@ export const VISION_VORSCHLAG: readonly VisionDokumentVorschlag[] = [
   },
   {
     key: 'vorlage',
-    name: 'Regierungsvorlage oder Antrag',
+    name: 'Regierungsvorlage',
     struktur: 'RIS‑Format',
     felder: [
       { name: 'Text', text: 'in Paragraphen gegliedert' },
       { name: 'Antworten', text: `je Anregung: der Wunsch in einem Satz, aus welchen Stellungnahmen er kommt, ob ihm gefolgt wurde (${STUFEN_DE}) und warum`, imRis: 'neu' },
     ],
-    dazu: 'Die Antworten stehen in einer eigenen Datei neben der Vorlage. Ein Antrag von Abgeordneten braucht sie nur, wenn es dazu eine Begutachtung gab. Gab es keinen Entwurf, steht die EU‑Richtlinie hier.',
+    dazu: 'Die Antworten stehen in einer eigenen Datei neben der Vorlage. Gab es keinen Entwurf, steht die EU‑Richtlinie hier.',
+  },
+  {
+    key: 'antrag',
+    name: 'Antrag von Abgeordneten',
+    struktur: 'RIS‑Format',
+    felder: [
+      { name: 'Text', text: 'in Paragraphen gegliedert' },
+      { name: 'Klubs', text: 'welche Klubs ihn einbringen', imRis: 'neu' },
+      { name: 'Stand', text: 'offen, beschlossen, abgelehnt, zurückgezogen oder mit der Gesetzgebungsperiode verfallen', imRis: 'neu' },
+    ],
+    dazu: 'Gemeint sind nur Anträge mit einem Gesetzestext, keine Aufforderungen an die Regierung. Gab es keinen Entwurf, steht die EU‑Richtlinie hier. Gab es eine Begutachtung, kommen die Antworten dazu.',
   },
   {
     key: 'verfahren',

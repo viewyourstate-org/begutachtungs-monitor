@@ -10,7 +10,7 @@ ihm entstehen die Kästchen der Häkchenliste (`app/utils/visionHaekchen.ts`).
 - **Kein neuer Standard.** Der Vorschlag nimmt die Felder, die das RIS schon
   hat, und ergänzt, was fehlt. Fast jedes hat eine Entsprechung in ELI oder
   ELI‑DL, den europäischen Standards. Nur vier haben keine (Abschnitt 5).
-- **Sechs Dokumente, ein gemeinsamer Kopf.** Jedes Dokument beginnt mit
+- **Sieben Dokumente, ein gemeinsamer Kopf.** Jedes Dokument beginnt mit
   denselben sieben Angaben. Dazu kommen je Dokument höchstens sechs eigene.
 - **Pflicht heißt: Die Angabe steht immer da.** Gibt es etwas nicht, steht
   „keine“. Ein leeres Feld sagt nicht, ob es nichts gibt oder ob es jemand
@@ -54,7 +54,7 @@ Antrag, `antrag/SA/2025/7`. Kürzel und Jahr stehen heute schon so in der
 Adresse des Gesetzblatts (`eli/lgbl/SA/2025/53`). Werden zwei Entwürfe
 zusammengelegt, nennt die Vorlage beide Nummern.
 
-## 3. Die sechs Dokumente
+## 3. Die sieben Dokumente
 
 Fett ist Pflicht. „Neu“ heißt: Im RIS gibt es dafür heute kein Feld. Bei
 Stellungnahme und Verfahren sagt die Seite nichts vom RIS, denn dort sollen sie
@@ -88,7 +88,7 @@ nicht hin.
 - Privatpersonen werden gezählt und nicht genannt, außer sie willigen ein. Wer
   die Einwilligung zurücknimmt, wird nicht mehr genannt, nur noch gezählt.
 
-### Regierungsvorlage oder Antrag, mit Antworten · Landesregierung, Ministerium oder Abgeordnete · RIS‑Format
+### Regierungsvorlage, mit Antworten · Landesregierung oder Ministerium · RIS‑Format
 
 | Angabe | Was drinsteht | Im RIS heute, beim Bund |
 |---|---|---|
@@ -97,9 +97,7 @@ nicht hin.
 | **Antworten** | je Anregung ein Eintrag, siehe unten, oder „keine Stellungnahmen“ | neu |
 | Erläuterungen | wie beim Entwurf | ja |
 
-Die Antworten sind eine eigene Datei neben der Vorlage. Ein Antrag von
-Abgeordneten hat denselben Kopf und denselben Text. Antworten braucht er nur,
-wenn es zu ihm eine Begutachtung gab.
+Die Antworten sind eine eigene Datei neben der Vorlage.
 
 Eine **Antwort** besteht aus fünf Angaben. Gleiche Anregungen stehen zusammen:
 
@@ -110,6 +108,19 @@ Eine **Antwort** besteht aus fünf Angaben. Gleiche Anregungen stehen zusammen:
 | **Ergebnis** | gefolgt, teilweise gefolgt, nicht gefolgt oder zur Kenntnis genommen |
 | **Begründung** | ein, zwei Sätze |
 | Paragraph | welche Bestimmung sie betrifft, wenn eine |
+
+### Antrag von Abgeordneten · Landtag oder Parlament · RIS‑Format
+
+Nur Anträge mit einem Gesetzestext. Eine Aufforderung an die Regierung ist kein
+Schritt auf dem Weg eines Gesetzes.
+
+| Angabe | Was drinsteht | Heute |
+|---|---|---|
+| **Text** | in Paragraphen gegliedert | überall, wo Programme lesen dürfen, als PDF oder Word-Datei |
+| **Klubs** | welche Klubs ihn einbringen | beim Bund, in Burgenland, der Steiermark und Wien |
+| **Stand** | offen, beschlossen, abgelehnt, zurückgezogen oder mit der Gesetzgebungsperiode verfallen | meist |
+| EU‑Richtlinie | nur, wenn es keinen Entwurf gab | nein |
+| Antworten | nur, wenn es eine Begutachtung gab | nein |
 
 ### Verfahren im Landtag oder Parlament · Register, ausgegeben in ELI‑DL
 
@@ -204,6 +215,8 @@ Für die Technik. Gelesen in den Vokabularen ELI 1.5 und ELI‑DL am 24.12.2026.
 | Von (Stellungnahme) | `eli-dl:legislative_process_work_creator` |
 | Paragraph | `eli:refers_to`, wenn jeder Paragraph eine eigene Adresse hat |
 | Antwort und Ergebnis | eine `eli-dl:Decision` mit `decision_outcome`; die vier Stufen ergänzen wir, das ist vorgesehen |
+| Klubs (Antrag) | `eli-dl:legislative_process_work_creator` |
+| Stand | `eli-dl:process_status`; vorgesehen sind drei Werte, weitere dürfen die Staaten ergänzen |
 | Abstimmung | `eli-dl:Vote`; wie eine Fraktion stimmt, geht nur über eine eigene Liste von Rollen, das Vokabular kennt einzelne Personen und Zahlen |
 | **Stellungnahme an** | gibt es nicht |
 | **Mitreden: nein** | gibt es nicht, nur Beginn und Ende |
@@ -228,7 +241,7 @@ was heute ist. Dahinter die Angaben, jede mit Kästchen.
 1. **Datenstruktur:** Haken, wenn das Dokument im genannten Format abrufbar
    ist.
 2. **Angaben:** Steht der erste Haken noch nicht, zählt, ob die Angabe
-   überhaupt veröffentlicht ist. Steht er, zählt nur noch das richtige Feld.
+   irgendwo steht, wo auch Programme lesen dürfen. Steht er, zählt nur noch das richtige Feld.
 3. **Vollständig** ist die Zeile, wenn alle Haken stehen.
 
 Ohne den ersten Fall in Punkt 2 sähen alle neun Länder gleich aus. Eine Folge:
@@ -256,6 +269,7 @@ Salzburg:
 | Regierungsvorlage | ☐ RIS‑Format (heute Register und PDF) | ✓ Text · ☐ Verweis auf den Entwurf · ✓ Antwort auf die Anregungen (als Text) · ☐ Lizenz |
 | Gesetzblatt | ✓ RIS‑Format | ✓ Text · ✓ Link zur Vorlage · ☐ EU‑Richtlinie · ✓ Lizenz |
 | **Landtag** | | |
+| Antrag von Abgeordneten | ☐ RIS‑Format (heute Register und PDF) | ✓ Text · ☐ als Gesetzesantrag erkennbar · ☐ welche Klubs · ✓ was daraus wurde · ☐ Lizenz |
 | Verfahren | ☐ ELI‑DL (heute eigenes Register) | ☐ Eingang · ✓ Abstimmung · ✓ Ausschussbericht · ☐ ob man sich noch äußern kann · ☐ Lizenz |
 | Beschlossener Text | ☐ RIS‑Format (fehlt heute) | ☐ Text · ☐ Lizenz |
 
@@ -269,6 +283,7 @@ Der Bund, als Gegenprobe:
 | Gesetzblatt | ✓ RIS‑Format | ✓ Text · ☐ Link zur Vorlage (nur die Nummer) · ✓ EU‑Richtlinie · ✓ Lizenz |
 | **Parlament** | | |
 | Stellungnahmen | ☐ gemeinsame Felder (heute eigene Datenstruktur) | ✓ beim Entwurf zu finden · ☐ Lizenz |
+| Antrag von Abgeordneten | ☐ RIS‑Format (heute eigene Datenstruktur) | ✓ Text · ✓ als Gesetzesantrag erkennbar · ✓ welche Klubs · ✓ was daraus wurde · ✓ Lizenz |
 | Verfahren | ☐ ELI‑DL (heute eigene Datenstruktur) | ✓ Eingang · ✓ Abstimmung · ✓ Ausschussbericht · ✓ ob man sich noch äußern kann · ✓ Lizenz |
 | Beschlossener Text | ☐ RIS‑Format (heute beim Parlament, nicht bei jedem Gesetz) | ☐ Text · ✓ Lizenz |
 
