@@ -33,7 +33,7 @@ export const VISION_MITMACHEN_DE = {
 
 export const VISION_ASSISTENT_DE = {
   heading: 'Was kann ich tun?',
-  lead: 'Diesen Text in einen KI-Assistenten kopieren. Der Assistent wird einen fragen, wo man arbeitet und was man dort bewegen kann, und beim Anfangen helfen.',
+  lead: 'Diesen Text in einen KI-Assistenten kopieren. Der Assistent wird einen fragen, wo man arbeitet oder ob man sich privat interessiert und was man bewegen kann, und beim Anfangen helfen.',
   was: 'Text',
   kopieren: 'Text kopieren',
   ansehen: 'Text ansehen',

@@ -548,6 +548,9 @@ table. What an entry holds, and the other areas: `docs/decisions.md`.
   it stands as early as the lead allows, in the frame, on all three parts.
   It stood under the checklist first, for the publisher chosen there; one
   text for all took its place, since the assistant asks where one works.
+  The line over it says so, and that it asks a private person too
+  (maintainer, 24.12.2026): with the workplace alone, a layperson took the box
+  for one meant for officials.
   It has it ask one question at a time, name three things at most, those
   first that one can set going alone, help with the one chosen, and send
   nothing. It spells out how a Land's list is addressed: tried with an

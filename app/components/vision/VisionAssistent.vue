@@ -2,7 +2,7 @@
 /**
  * „Was kann ich tun?" (24.12.2026, maintainer): a text to copy for who works
  * with an AI assistant, over the vision's three parts. The assistant asks
- * where one works and what one can move there, and helps to begin.
+ * where one works, or whether one is here privately, and helps to begin.
  *
  * AS EARLY AS THE LEAD ALLOWS: right after it, when a reader knows the idea
  * and not yet the thirty boxes. In the frame, so on all three parts at the
