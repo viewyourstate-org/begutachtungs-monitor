@@ -213,17 +213,23 @@ table. What an entry holds, and the other areas: `docs/decisions.md`.
   who keeps it today is open (`docs/research/mitreden-formate-europa.md`,
   section 6). The full list of details stays at the change, or it would
   stand twice.
-- **Its words:** „Station", never „Schritt"; „Datenstruktur", never „Form"
-  or „Schema"; no comparison from another trade; nothing „nicht geprüft",
+- **Its words:** „Station", never „Schritt"; „gemeinsame Datenstruktur",
+  never „Form" or „Schema" (next point); no comparison from another trade; nothing „nicht geprüft",
   since what was not checked is not on the page; no Land named as the bad
   example. The page is Austria's; the ten and their addresses come from the
   registries (`LAND_CODES`, `quellenAdressen.ts`).
-- **The example asks for the form, never whether a program can read it**
-  (maintainer, 24.12.2026). Programs read a PDF and a website too by now, so
-  „was ein Programm lesen kann" was wrong and would have lost whoever knows
-  it. The difference is prepared data, one structure and an interface,
-  against reading each source out in its own way, with errors; the table's
-  head says so in two sentences, since the objection comes at once.
+- **One term on all three parts: „gemeinsame Datenstruktur"** (maintainer,
+  24.12.2026), with the first part's own explanation, „dieselben Angaben in
+  derselben Ordnung". It is what the page asks of a publisher, and the
+  example's table asks for it. Two other wordings went the same day. „Was
+  ein Programm lesen kann" was wrong: programs read a PDF and a website too
+  by now. „Aufbereitete Daten" said nothing to a layperson, for whom a PDF
+  or a website is prepared as well, and a bare „als Daten" is no clearer.
+  The table's head says what a website or a PDF lacks: each is built in its
+  own way, so a program too has to look for every answer, with errors. The
+  EU's structure and the RIS's are two; the note under the table names each
+  with what it holds, and an own one is called that („Bund, in eigener
+  Datenstruktur").
 - **Heute and Ziel are one table and a switch** (`VisionBeispiel`): client
   state and no address, because it changes the picture and not what the page
   holds. An opened row says both at once, so nothing is missing without

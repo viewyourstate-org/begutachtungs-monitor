@@ -64,7 +64,7 @@ export const VISION_NUTZEN_DE = {
 
 export const VISION_RIS_DE = {
   heading: 'Bei den fertigen Gesetzen geht es schon',
-  text: 'Bund und Länder veröffentlichen sie im RIS, dem Rechtsinformationssystem des Bundes, alle in derselben Datenstruktur, also dieselben Angaben in derselben Ordnung, mit fester Adresse und offener Lizenz. Jedes Land hat das selbst beschlossen.',
+  text: 'Bund und Länder veröffentlichen sie im RIS, dem Rechtsinformationssystem des Bundes, alle in einer gemeinsamen Datenstruktur, also dieselben Angaben in derselben Ordnung, mit fester Adresse und offener Lizenz. Jedes Land hat das selbst beschlossen.',
   bild: {
     caption: 'Wer was ins RIS stellt',
     bund: 'Bund',
@@ -124,7 +124,7 @@ export const VISION_EINWAENDE_DE = {
       frage: 'Geben die Länder damit Kontrolle ab?',
       kurz: 'Nein. Jede Stelle entscheidet weiter selbst, was sie beschließt. Gemeinsam ist, wie sie es veröffentlicht.',
       mehr: [
-        'Das RIS zeigt, wie das geht: Jedes Land macht seine Gesetze selbst kund, im eigenen Landesgesetzblatt (Art. 97 B-VG). Trotzdem stehen alle zehn Gesetzblätter in derselben Datenstruktur an einem Ort. Zuständigkeit hat dabei niemand abgegeben.',
+        'Das RIS zeigt, wie das geht: Jedes Land macht seine Gesetze selbst kund, im eigenen Landesgesetzblatt (Art. 97 B-VG). Trotzdem stehen alle zehn Gesetzblätter in einer gemeinsamen Datenstruktur an einem Ort. Zuständigkeit hat dabei niemand abgegeben.',
         'In einigen Punkten ginge es auch darum, dass etwas Neues veröffentlicht wird, etwa das Ende der Frist, der beschlossene Text, die Lizenz und was aus den Stellungnahmen wurde.',
       ],
     },
@@ -161,7 +161,7 @@ export const VISION_EINWAENDE_DE = {
     },
     {
       frage: 'Müssen Land und Landtag ihre Websites aufgeben?',
-      kurz: 'Nein. Sie bleiben, zum Lesen. Neu ist, dass dieselben Angaben auch als Daten abrufbar sind.',
+      kurz: 'Nein. Sie bleiben, zum Lesen. Neu ist, dass dieselben Angaben auch in der gemeinsamen Datenstruktur abrufbar sind.',
       mehr: [
         'Steht ein Dokument an zwei Orten, nennen beide dieselbe feste Adresse. Rechtlich verbindlich bleibt das Gesetzblatt.',
         'Heute setzen andere den Weg eines Gesetzes aus diesen Websites zusammen: Medien, Forschung, Werkzeuge wie dieser Monitor. Mit eigenen Daten zeigt jede Stelle ihren Weg selbst, auch was sie gut macht.',
@@ -191,7 +191,7 @@ export const VISION_EINWAENDE_DE = {
       ],
     },
     {
-      frage: 'Was kann eine Datenstruktur nicht?',
+      frage: 'Was kann eine gemeinsame Datenstruktur nicht?',
       kurz: 'Entscheiden. Was aus den Daten folgt, bestimmen weiter die, die zuständig sind.',
       mehr: [
         'Sie kann auch nicht verhindern, dass woanders verhandelt wird. Aber sie zeigt, welchen Weg ein Gesetz genommen hat.',
@@ -217,5 +217,5 @@ export const VISION_BEGONNEN_DE = {
     { jahr: '2024', name: 'Informationsfreiheit', text: 'Die Verwaltung veröffentlicht Informationen von allgemeinem Interesse von sich aus, mit Lizenz und über data.gv.at, das Parlament auf seiner Website. Gesetzesentwürfe nennt das Gesetz nicht eigens.', gilt: 'gilt seit September 2025 für Bund, Länder und Gemeinden ab 5.000 Einwohnern, nicht für die Landtage' },
     { jahr: '2025', name: 'Regierungsprogramm', text: 'Das RIS soll weiter ausgebaut werden, „als zentrale Plattform für Veröffentlichungen von Bund, Ländern und Gemeinden“. Entwürfe nennt es dabei nicht.', gilt: 'Vorhaben der Bundesregierung bis 2029' },
   ],
-  ziel: { name: 'Der ganze Weg eines Gesetzes als Daten, beim Bund und in jedem Land', text: 'Den nächsten Punkt auf dieser Linie kann eine einzige Institution setzen.' },
+  ziel: { name: 'Der ganze Weg eines Gesetzes in einer gemeinsamen Datenstruktur, beim Bund und in jedem Land', text: 'Den nächsten Punkt auf dieser Linie kann eine einzige Institution setzen.' },
 } as const

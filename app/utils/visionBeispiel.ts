@@ -13,9 +13,10 @@
  * Land gets a pair of modules of this shape, and the page a choice between
  * them.
  *
- * THREE STATES OF AN ANSWER (`stand`): `ja`, prepared data, one structure
- * and an interface; `teils`, there, but not or only partly prepared for
- * programs (a PDF, a web page); `fehlt`. A field without `stand` does not
+ * THREE STATES OF AN ANSWER (`stand`): `ja`, in a common data
+ * structure, the EU's for its acts or the RIS's for the laws of all ten;
+ * `teils`, there, but outside of one (a PDF, a web page) or only partly in
+ * it; `fehlt`. A field without `stand` does not
  * concern the station; in the goal the data say so themselves (`ziel`).
  *
  * The evidence: `docs/research/vision-bestandsaufnahme.md`, „Das Beispiel".
@@ -63,20 +64,20 @@ export const VISION_BEISPIEL: Readonly<Record<VisionFrage, Readonly<Record<Visio
     gesetzblatt: { stand: 'ja', heute: 'amtliche Fassung im RIS', ziel: 'dauerhaft, unter derselben Adresse' },
   },
   ereignis: {
-    eu: { stand: 'ja', heute: 'das Verfahren bei EUR-Lex', ziel: 'Verfahren als Daten' },
-    entwurf: { stand: 'teils', heute: 'Titel und Beginn in der Liste des Landes', ziel: 'Ereignis, Institution und Tag als Daten' },
-    begutachtung: { stand: 'teils', heute: 'Beginn und Ende der Frist, das Ende nur, solange sie läuft', ziel: 'Beginn und Ende der Frist als Daten, dauerhaft' },
-    vorlage: { stand: 'teils', heute: 'Eintrag im Register des Landtags; es nennt einen Tag, aber nicht, wofür er steht', ziel: 'Ereignis, Institution und Tag als Daten' },
-    landtag: { stand: 'teils', heute: 'Abstimmung im Text des Ausschussberichts', ziel: 'Abstimmung als Daten' },
-    gesetzblatt: { stand: 'ja', heute: 'Nummer und Tag im RIS', ziel: 'Nummer und Tag als Daten' },
+    eu: { stand: 'ja', heute: 'das Verfahren bei EUR-Lex', ziel: 'das Verfahren' },
+    entwurf: { stand: 'teils', heute: 'Titel und Beginn in der Liste des Landes', ziel: 'Ereignis, Institution und Tag' },
+    begutachtung: { stand: 'teils', heute: 'Beginn und Ende der Frist, das Ende nur, solange sie läuft', ziel: 'Beginn und Ende der Frist, dauerhaft' },
+    vorlage: { stand: 'teils', heute: 'Eintrag im Register des Landtags; es nennt einen Tag, aber nicht, wofür er steht', ziel: 'Ereignis, Institution und Tag' },
+    landtag: { stand: 'teils', heute: 'Abstimmung im Text des Ausschussberichts', ziel: 'das Ergebnis der Abstimmung' },
+    gesetzblatt: { stand: 'ja', heute: 'Nummer und Tag im RIS', ziel: 'Nummer und Tag' },
   },
   text: {
-    eu: { stand: 'ja', heute: 'gegliederter Text bei EUR-Lex', ziel: 'jeder Artikel als Daten' },
-    entwurf: { stand: 'teils', heute: 'PDF, teils mit Textgegenüberstellung', ziel: 'jeder Paragraph als Daten im RIS' },
+    eu: { stand: 'ja', heute: 'gegliederter Text bei EUR-Lex', ziel: 'jeder Artikel einzeln' },
+    entwurf: { stand: 'teils', heute: 'PDF, teils mit Textgegenüberstellung', ziel: 'jeder Paragraph einzeln, im RIS' },
     begutachtung: { ziel: '„hier kein eigener Gesetzestext“' },
-    vorlage: { stand: 'teils', heute: 'Text im Register des Landtags und als PDF, nicht nach Paragraphen gegliedert', ziel: 'jeder Paragraph als Daten im RIS' },
-    landtag: { stand: 'fehlt', heute: 'der Ausschussbericht verweist auf den Text der Vorlage und nennt nur, was sich daran ändert; den ganzen beschlossenen Text zeigt erst das Landesgesetzblatt', ziel: 'der beschlossene Text als Daten im Register des Landtags' },
-    gesetzblatt: { stand: 'ja', heute: 'Text im RIS, jeder Paragraph einzeln', ziel: 'jeder Paragraph als Daten' },
+    vorlage: { stand: 'teils', heute: 'Text im Register des Landtags und als PDF, nicht nach Paragraphen gegliedert', ziel: 'jeder Paragraph einzeln, im RIS' },
+    landtag: { stand: 'fehlt', heute: 'der Ausschussbericht verweist auf den Text der Vorlage und nennt nur, was sich daran ändert; den ganzen beschlossenen Text zeigt erst das Landesgesetzblatt', ziel: 'der beschlossene Text, im Register des Landtags' },
+    gesetzblatt: { stand: 'ja', heute: 'Text im RIS, jeder Paragraph einzeln', ziel: 'jeder Paragraph einzeln' },
   },
   zusammenhang: {
     eu: { stand: 'ja', heute: 'EUR-Lex verweist auf verwandte Rechtsakte, etwa auf eine Richtlinie, die sie ändert', ziel: 'Verweis auf verwandte Rechtsakte' },
@@ -84,14 +85,14 @@ export const VISION_BEISPIEL: Readonly<Record<VisionFrage, Readonly<Record<Visio
     begutachtung: { stand: 'teils', heute: 'die Stellungnahmen stehen beim Entwurf', ziel: 'Verweis auf den Entwurf' },
     vorlage: { stand: 'fehlt', heute: 'nur einzelne Vorlagen nennen die Adresse der Stellungnahmen zum Entwurf; sonst findet man die Vorlage nur über den Titel', ziel: 'Verweis auf den Entwurf und seine Stellungnahmen' },
     landtag: { stand: 'teils', heute: 'der Ausschussbericht nennt im Register des Landtags die Nummer der Vorlage', ziel: 'Verweis auf die Vorlage' },
-    gesetzblatt: { stand: 'teils', heute: 'das RIS verweist auf Vorlage oder Antrag und auf den Ausschussbericht, nicht auf den Entwurf und nicht auf die Richtlinie; das Feld dafür gibt es', ziel: 'Verweis auf jede Station davor und auf die Richtlinie', form: 'nur zum Teil aufbereitet' },
+    gesetzblatt: { stand: 'teils', heute: 'das RIS verweist auf Vorlage oder Antrag und auf den Ausschussbericht, nicht auf den Entwurf und auch nicht auf die Richtlinie, für die es ein Feld gibt', ziel: 'Verweis auf jede Station davor und auf die Richtlinie', form: 'gemeinsame Datenstruktur nur zum Teil' },
   },
   mitreden: {
-    eu: { stand: 'teils', heute: 'Rückmeldungen auf dem Portal der Kommission', ziel: 'Frist, Adresse und Rückmeldungen als Daten' },
+    eu: { stand: 'teils', heute: 'Rückmeldungen auf dem Portal der Kommission', ziel: 'Frist, Adresse und Rückmeldungen' },
     entwurf: { ziel: '„hier nicht, erst in der Begutachtung“' },
-    begutachtung: { stand: 'teils', heute: 'Frist und E-Mail-Adresse auf der Website des Landes, die Stellungnahmen als Dateien', ziel: 'Frist, Adresse und Liste der Stellungnahmen als Daten' },
-    vorlage: { stand: 'teils', heute: '„Ergebnis des Begutachtungsverfahrens“ als Fließtext', ziel: 'was aus jeder Anregung wurde und warum, als Daten' },
-    landtag: { stand: 'fehlt', heute: 'keine Stellungnahme zur Vorlage vorgesehen, nur eine Eingabe an den Landtag, die ein Mitglied des Landtags oder der Landesregierung unterstützen muss; beim Eintrag steht dazu nichts', ziel: 'ob und bis wann, als Daten' },
+    begutachtung: { stand: 'teils', heute: 'Frist und E-Mail-Adresse auf der Website des Landes, die Stellungnahmen als Dateien', ziel: 'Frist, Adresse und Liste der Stellungnahmen' },
+    vorlage: { stand: 'teils', heute: '„Ergebnis des Begutachtungsverfahrens“ als Fließtext', ziel: 'was aus jeder Anregung wurde und warum' },
+    landtag: { stand: 'fehlt', heute: 'keine Stellungnahme zur Vorlage vorgesehen, nur eine Eingabe an den Landtag, die ein Mitglied des Landtags oder der Landesregierung unterstützen muss; beim Eintrag steht dazu nichts', ziel: 'ob man hier Stellung nehmen kann und bis wann' },
     gesetzblatt: { ziel: '„hier nicht mehr“' },
   },
   lizenz: {
@@ -117,13 +118,13 @@ export const VISION_BEISPIEL_LUECKEN: readonly VisionFeld[] = (Object.keys(VISIO
 /** Around the example's table. */
 export const VISION_BEISPIEL_DE = {
   land: 'Salzburg',
-  heading: 'Beispiel Salzburg: Wo es schon aufbereitete Daten gibt',
+  heading: 'Salzburg: Wo es schon eine gemeinsame Datenstruktur gibt',
   /** What this table asks, and why Salzburg: not because it lacks most. */
-  einstieg: 'Oben zählte, ob es eine Antwort gibt. Hier zählt die Form: Liegt sie als aufbereitete Daten vor oder nur als PDF oder auf einer Website? Salzburg ist das Beispiel, weil dort jede Station offen zugänglich ist, nicht weil besonders viel fehlt.',
-  tabelle: 'In welcher Form?',
-  erklaerung: 'Aufbereitet heißt: immer gleich aufgebaut und direkt abrufbar. Ein PDF oder eine Website kann ein Programm zwar auch lesen. Aber jede ist anders gebaut, und beim Herauslesen passieren Fehler. Ein Klick auf ein Zeichen zeigt, was es heute gibt, was das Ziel ist und wer es ändern kann.',
+  einstieg: 'Oben zählte, ob es eine Antwort gibt. Hier zählt, ob sie einer gemeinsamen Datenstruktur folgt. Salzburg ist das Beispiel, weil dort jede Station offen zugänglich ist, nicht weil besonders viel fehlt.',
+  tabelle: 'Gibt es eine gemeinsame Datenstruktur?',
+  erklaerung: 'Das heißt: überall dieselben Angaben in derselben Ordnung, direkt abrufbar. Websites und PDFs baut dagegen jede Stelle anders. Auch ein Programm muss dort jede Angabe erst suchen, und dabei passieren Fehler. Ein Klick auf ein Zeichen zeigt, was es heute gibt, was das Ziel ist und wer es ändern kann.',
   notiz: {
-    heute: 'Aufbereitet ist heute nur, was bei der EU und im RIS liegt. Dazwischen steht fast alles in PDFs oder auf den Websites von Land und Landtag.',
-    ziel: 'Im Ziel beantwortet jede Station alle sieben Fragen als Daten und sagt auch ausdrücklich, wenn es etwas nicht gibt. Vom Entwurf bis zum Gesetz nennen alle dieselbe Nummer des Verfahrens. Für ihre Daten bleibt jede Stelle selbst zuständig.',
+    heute: 'An beiden Enden des Weges gibt es schon eine gemeinsame Datenstruktur: bei der EU für ihre Richtlinien und im RIS für die fertigen Gesetze. Dazwischen steht fast alles in PDFs oder auf den Websites von Land und Landtag.',
+    ziel: 'Im Ziel beantworten Bund und Länder an jeder ihrer Stationen alle sieben Fragen, und alle halten sich an die gemeinsame Datenstruktur. Gibt es etwas nicht, steht auch das ausdrücklich da. Vom Entwurf bis zum Gesetz nennen alle Stationen dieselbe Nummer des Verfahrens. Für ihre Daten bleibt jede Stelle selbst zuständig.',
   },
 } as const

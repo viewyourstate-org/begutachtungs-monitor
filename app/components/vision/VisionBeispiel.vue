@@ -31,7 +31,7 @@ const zeilen = computed(() => (Object.keys(VISION_FRAGEN) as VisionFrage[]).map(
   name: VISION_FRAGEN[key],
   zellen: VISION_BEISPIEL_STATIONEN.map((s) => {
     const { stand, heute, ziel, form } = VISION_BEISPIEL[key][s.key]
-    if (ansicht.value === 'ziel') return { mark: stand ? 'ja' : 'entfaellt', worte: `${FORM.ziel}: ${ziel}` }
+    if (ansicht.value === 'ziel') return { mark: stand ? 'ja' : 'entfaellt', worte: `${FORM.ziel}${stand ? `, ${FORM.form.ja}` : ''}: ${ziel}` }
     return stand ? { mark: stand, worte: `${form ?? FORM.form[stand]}: ${heute}` } : { mark: null, worte: FORM.betrifftNicht }
   }),
 })))

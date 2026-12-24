@@ -12,8 +12,9 @@
  * agreed to it. No date, no steps, no Land named as the bad example.
  *
  * WORDS: a point on a law's way is a „Station", never a „Schritt", which
- * would read as a plan's step; „Datenstruktur", never „Form" or „Schema";
- * links refer back, never ahead.
+ * would read as a plan's step; „gemeinsame Datenstruktur" on
+ * all three parts, never „Form", „Schema", „aufbereitete Daten" or a bare
+ * „als Daten"; links refer back, never ahead.
  *
  * The counts of the Bund's Vorlagen come from `/zahlen`'s record
  * (`BEDINGUNGEN`), never typed. The other figures are dated readings;
@@ -66,7 +67,7 @@ export type VisionTeil = keyof typeof VISION_PART_NAME_DE
  */
 export const VISION_TEILE: readonly { key: VisionTeil; path: string; name: string; text: string; tuer?: string }[] = [
   { key: 'worum', path: VISION_PATH, name: VISION_PART_NAME_DE.worum, text: 'Wie ein Gesetz entsteht, warum man seinen Weg so schwer verfolgen kann und wem es hilft, wenn das einfacher wird.' },
-  { key: 'luecken', path: VISION_GAPS_PATH, name: VISION_PART_NAME_DE.luecken, text: 'Was jede Station sagen sollte, was Bund und Länder heute veröffentlichen, und wo es schon aufbereitete Daten gibt.', tuer: 'Sieben Fragen, zehn Stellen und ein Land als Beispiel.' },
+  { key: 'luecken', path: VISION_GAPS_PATH, name: VISION_PART_NAME_DE.luecken, text: 'Was jede Station sagen sollte, was Bund und Länder heute veröffentlichen, und wo es schon eine gemeinsame Datenstruktur gibt.', tuer: 'Sieben Fragen, zehn Stellen und ein Land als Beispiel.' },
   { key: 'aendern', path: VISION_CHANGES_PATH, name: VISION_PART_NAME_DE.aendern, text: 'Welche Institution was tun kann, mit welchem Standard, und Antworten auf Einwände.', tuer: `${grossDe(visionZahlDe())} Änderungen, und wer sie machen kann.` },
 ]
 export const VISION_TEILE_DE = {
@@ -74,7 +75,7 @@ export const VISION_TEILE_DE = {
   weiter: 'Weiter',
   luecken: {
     description: 'Sieben Fragen, die jede Station eines Gesetzes beantworten sollte, was Bund und Länder heute dazu veröffentlichen und was fehlt, mit Salzburg als Beispiel.',
-    lead: 'Vom Entwurf bis zum Gesetzblatt geht ein Gesetz durch mehrere Stationen. Wer es verfolgen will, stellt an jeder dieselben Fragen. Was der Bund und die neun Länder heute darauf antworten, haben wir nachgesehen, und am Beispiel Salzburg auch, in welcher Form.',
+    lead: 'Vom Entwurf bis zum Gesetzblatt geht ein Gesetz durch mehrere Stationen. Wer es verfolgen will, stellt an jeder dieselben Fragen. Was der Bund und die neun Länder heute darauf antworten, haben wir nachgesehen, und am Beispiel Salzburg auch, ob die Antworten schon einer gemeinsamen Datenstruktur folgen.',
   },
   aendern: {
     description: 'Was Ministerien, Landesregierungen, Landtage und das Bundeskanzleramt tun können, damit man den Weg jedes Gesetzes verfolgen kann, mit welchem Standard, und Antworten auf Fragen und Einwände.',
@@ -182,7 +183,7 @@ const VISION_FUNDE: readonly { heading: string; funde: readonly VisionFund[] }[]
           link: { label: 'Liste mit Links', href: 'https://www.bundeskanzleramt.gv.at/agenda/verfassung/legistik/aktuelle-begutachtungsverfahren-links.html' },
           after: ' zu allen zehn.',
         },
-        ziel: 'Alle zehn stellen ihre Entwürfe in derselben Datenstruktur ins RIS, wie heute schon ihre Gesetze. Der Bund tut es seit 2004.',
+        ziel: 'Alle zehn stellen ihre Entwürfe in einer gemeinsamen Datenstruktur ins RIS, wie heute schon ihre Gesetze. Der Bund tut es seit 2004.',
       },
       {
         heading: 'Der Weg hat Lücken',
@@ -243,7 +244,7 @@ const VISION_FUNDE: readonly { heading: string; funde: readonly VisionFund[] }[]
 
 export const VISION_WARUM_DE = {
   heading: 'Warum man den Weg heute nur mühsam verfolgen kann',
-  lead: 'Der Begutachtungs-Monitor zeigt, dass es geht, und was es heute dafür braucht: für jedes Land ein eigenes Leseprogramm und Handarbeit, sobald eine Website umgebaut wird. An einem Ort und gleich aufgebaut stehen von den Ländern nur die fertigen Gesetze, im RIS, dem Rechtsinformationssystem des Bundes. Der Bund veröffentlicht dort auch seine Entwürfe und Regierungsvorlagen.',
+  lead: 'Der Begutachtungs-Monitor zeigt, dass es geht, und was es heute dafür braucht: für jedes Land ein eigenes Leseprogramm und Handarbeit, sobald eine Website umgebaut wird. An einem Ort und in einer gemeinsamen Datenstruktur stehen von den Ländern nur die fertigen Gesetze, im RIS, dem Rechtsinformationssystem des Bundes. Der Bund veröffentlicht dort auch seine Entwürfe und Regierungsvorlagen.',
   ziel: 'Ziel',
   gruppen: VISION_FUNDE,
 } as const
@@ -254,7 +255,7 @@ export const VISION_WARUM_DE = {
 
 export const VISION_FRAGEN_DE = {
   heading: 'Sieben Fragen pro Station',
-  lead: 'An jeder Station sollte man Antworten auf dieselben sieben Fragen finden, beim Bund und in jedem Land in derselben Datenstruktur, also dieselben Angaben in derselben Ordnung. Dann kann ein Programm sie überall auf dieselbe Weise abrufen. Gibt es an einer Station etwas nicht, sagt sie das ausdrücklich. Für fünf der sieben Fragen gibt es schon offene Standards. Die EU verwendet sie selbst, manche erst zum Teil.',
+  lead: 'An jeder Station sollte man Antworten auf dieselben sieben Fragen finden, beim Bund und in jedem Land in einer gemeinsamen Datenstruktur, also dieselben Angaben in derselben Ordnung. Dann kann ein Programm sie überall auf dieselbe Weise abrufen. Gibt es an einer Station etwas nicht, sagt sie das ausdrücklich. Für fünf der sieben Fragen gibt es schon offene Standards. Die EU verwendet sie selbst, manche erst zum Teil.',
   frage: 'Was die Station sagt',
   beispiel: 'Beispiel',
   standard: 'Offener Standard',
@@ -338,7 +339,7 @@ export const VISION_FRAGE_DE: Readonly<Record<VisionFrage, { text: string; beisp
 
 export const VISION_UEBERBLICK_DE = {
   heading: 'Bund und Länder: Fast überall fehlt noch eine Antwort',
-  lead: 'Für alle zehn haben wir geprüft, ob jede Station die Fragen überhaupt beantwortet, egal ob als Daten, als PDF oder auf einer Website. Einheitlich ist erst das Gesetzblatt.',
+  lead: 'Für alle zehn haben wir geprüft, ob jede Station die Fragen überhaupt beantwortet, egal ob auf einer Website, in einem PDF oder anders. Eine gemeinsame Datenstruktur hat erst das Gesetzblatt.',
   tabelle: 'Gibt es die Informationen überhaupt?',
   erklaerung: 'Ein Klick auf ein Zeichen zeigt die Antworten dazu, ein Klick auf den Namen alle auf einmal.',
   caption: 'Was Bund und Länder zu einem Gesetzesentwurf veröffentlichen, Station für Station',
@@ -359,7 +360,7 @@ export const VISION_UEBERBLICK_DE = {
   alleFragen: 'Alle Fragen',
   antwort: { ja: 'beantwortet', fehlt: 'fehlt', gesperrt: 'für Programme gesperrt' },
   lizenz: { ja: 'mit freier Lizenz', teils: 'nur für einen Teil oder unklar', fehlt: 'nicht angegeben' },
-  gesetzblatt: 'Wie bei allen zehn im RIS: an einem Ort, in derselben Datenstruktur, über eine Schnittstelle abrufbar, mit fester Adresse und offener Lizenz.',
+  gesetzblatt: 'Wie bei allen zehn im RIS: an einem Ort, in einer gemeinsamen Datenstruktur, über eine Schnittstelle abrufbar, mit fester Adresse und offener Lizenz.',
   /** The day the inventory was read, as the credit line prints it. */
   asOf: '24.12.2026',
   haeufig: 'Was am häufigsten fehlt',
@@ -380,15 +381,15 @@ export const VISION_FORM_DE = {
   wer: 'Wer es ändern kann',
   /** Names the switch between the two pictures. */
   ansicht: 'Heute oder Ziel',
-  form: { ja: 'aufbereitete Daten', teils: 'nicht aufbereitet', fehlt: 'fehlt' },
+  form: { ja: 'gemeinsame Datenstruktur', teils: 'ohne gemeinsame Datenstruktur', fehlt: 'fehlt' },
   legendeHeute: {
-    ja: 'aufbereitete Daten',
-    teils: 'nicht oder nur teils aufbereitet: PDF oder Website',
+    ja: 'gemeinsame Datenstruktur',
+    teils: 'ohne gemeinsame Datenstruktur oder nur zum Teil',
     fehlt: 'fehlt',
   },
   legendeZiel: {
-    ja: 'aufbereitete Daten',
-    entfaellt: 'Daten sagen: „gibt es hier nicht“',
+    ja: 'gemeinsame Datenstruktur',
+    entfaellt: 'steht ausdrücklich da: „gibt es hier nicht“',
   },
   betrifftNicht: 'betrifft die Station nicht',
   caption: 'Sieben Fragen an jede Station eines Gesetzes',

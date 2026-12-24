@@ -40,7 +40,7 @@ const ZEILE = 'grid gap-x-6 @[44rem]:grid-cols-[9.5rem_minmax(0,1fr)]'
           <dt class="font-medium text-ink">{{ DE.ziel }}</dt>
           <dd class="flex items-start gap-2.5">
             <VisionMark :mark="s.stand ? 'ja' : 'entfaellt'" class="mt-[0.3125rem]" />
-            <span>{{ s.ziel }}</span>
+            <span><span v-if="s.stand" class="font-medium text-ink">{{ DE.form.ja }}: </span>{{ s.ziel }}</span>
           </dd>
         </div>
         <div v-if="s.wer.length" :class="ZEILE">

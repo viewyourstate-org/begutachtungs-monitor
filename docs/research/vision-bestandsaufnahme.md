@@ -385,9 +385,9 @@ Monitor beim Abruf anlegt.
 ## 4. Das Beispiel: Salzburg
 
 Die Tabelle gilt für die Gesetze des Landes, nicht für ein einzelnes. Hier
-zählt auch die Form: „aufbereitete Daten“ heißt eine einheitliche Struktur,
-abrufbar über eine Schnittstelle. Die Belege stehen in Abschnitt 3 unter
-Salzburg; dazu kommen, gezählt am 24.12.2026:
+zählt auch, ob eine Antwort einer gemeinsamen Datenstruktur folgt: dieselben
+Angaben in derselben Ordnung, abrufbar über eine Schnittstelle. Die Belege
+stehen in Abschnitt 3 unter Salzburg; dazu kommen, gezählt am 24.12.2026:
 
 | Aussage | Beleg |
 |---|---|

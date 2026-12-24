@@ -332,7 +332,13 @@ describe('the page\'s rules for its words', () => {
 
   it('never says that a program could not read a PDF or a website', () => {
     expect(all).not.toMatch(/Programm\b[^.]{0,25}lesen kann[.']|nicht nur ein Mensch/)
-    expect(VISION_BEISPIEL_DE.erklaerung).toContain('kann ein Programm zwar auch lesen')
+  })
+
+  it('has one term for what the ten should share, explained the same way wherever it is asked for', () => {
+    // „als Daten" stands once, in the sentence that explains the term.
+    expect(all).not.toMatch(/[Aa]ufbereitet|(?:derselben|dieselbe|einheitliche[nr]?) Datenstruktur|Datenschema|als Daten(?!, die Programme direkt abrufen können)/)
+    for (const text of [ZIEL.VISION_NUTZEN_DE.lead, ZIEL.VISION_RIS_DE.text, TEXTE.VISION_FRAGEN_DE.lead, VISION_BEISPIEL_DE.erklaerung]) expect(text).toContain('dieselben Angaben in derselben Ordnung')
+    expect(VISION_BEISPIEL_DE.tabelle).toContain('gemeinsame Datenstruktur')
   })
 
   it('keeps the house words and writes no address of the site', () => {
