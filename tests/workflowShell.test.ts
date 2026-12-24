@@ -16,6 +16,13 @@
  *   red on a Mac: a loud false alarm, never a silent pass.
  * - A step whose shell is not bash (`sh`, `pwsh`, `python`) is not checked;
  *   the list of those is asserted below, so a new one is seen.
+ *
+ * And a `curl` that retries and writes its answer to stdout carries
+ * `--fail`: without it a failed try's error page is written before the
+ * retry's answer, and a `jq` behind it reads two documents. On 22.12.2026 a
+ * retried 5xx gave the Volksbegehren probe „api" and „read" in one value,
+ * which broke the step's output file. With `-o <file>` curl empties the file
+ * before each try, so a probe that reads the status code keeps it.
  */
 import { spawnSync } from 'node:child_process'
 import { readdirSync, readFileSync } from 'node:fs'
@@ -62,5 +69,38 @@ describe('the workflows’ run scripts', () => {
     const r = spawnSync('bash', ['-n'], { input: script, encoding: 'utf8' })
     expect(r.stderr).toBe('')
     expect(r.status).toBe(0)
+  })
+})
+
+/** Each `curl` command of a script, its continued lines joined. */
+function curlCommands(run: string): string[] {
+  return run
+    .replace(/\\\n/g, ' ')
+    .split('\n')
+    .flatMap((line) => [...line.matchAll(/\bcurl\s[^|;)]*/g)].map((m) => m[0]))
+}
+
+/** `--fail`, or a cluster of short flags with `f` in it (`-fsS`); not `--fail-with-body`, which writes the error page. */
+const fails = (cmd: string) => /(^|\s)(--fail(?![-\w])|-[a-zA-Z]*f[a-zA-Z]*\b)/.test(cmd)
+const toFile = (cmd: string) => /(^|\s)(-o|--output)\s/.test(cmd)
+
+describe('the workflows’ curl calls', () => {
+  const retrying = steps.flatMap(({ where, run }) => curlCommands(run).filter((c) => /--retry\b/.test(c)).map((cmd) => ({ where, cmd })))
+
+  it('finds the calls it checks', () => {
+    expect(retrying.length).toBeGreaterThan(4)
+  })
+
+  it('a retrying curl that writes to stdout fails on an HTTP error, so one document reaches what reads it', () => {
+    expect(retrying.filter(({ cmd }) => !toFile(cmd) && !fails(cmd)).map(({ where, cmd }) => `${where}: ${cmd}`)).toEqual([])
+  })
+
+  it('tells the two cases apart', () => {
+    expect(fails('curl --fail -sS -L "$X"')).toBe(true)
+    expect(fails('curl -fsS -L "$X"')).toBe(true)
+    expect(fails('curl -sS -L --retry-all-errors "$X"')).toBe(false)
+    expect(fails('curl --fail-with-body -sS "$X"')).toBe(false)
+    expect(toFile('curl -sS -L -o "$tmp" -w x "$X"')).toBe(true)
+    expect(curlCommands('a=$(curl -sS \\\n  -o "$t" "$X")')).toEqual(['curl -sS    -o "$t" "$X"'])
   })
 })

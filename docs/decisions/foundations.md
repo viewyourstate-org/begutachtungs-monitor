@@ -548,6 +548,16 @@ holds, and the other areas: `docs/decisions.md`.
   issue, hidden until 11.12.2026 behind the label fault above. The test
   runs `bash -n` on every step whose shell is bash, with `${{ … }}` as a
   plain word; its header names what that cannot see.
+- **A probe that reads an answer has curl fail on an HTTP error**
+  (22.12.2026, the same test). With `--retry` and without `--fail`, curl
+  writes a failed try's error page to stdout before the retry's answer,
+  and the `jq` behind it reads two documents. On 22.12.2026 a retried 5xx gave the Volksbegehren probe „api" and
+  „read" in one value; writing it broke the step's output file, and the
+  run went red while the site was up. The EU probe reads such a pair as
+  „api" whatever the error page, the Länder probe where the page is no
+  JSON (jq 1.7.1, measured). A probe that writes to a file
+  (`-o`) and reads the status code keeps it: curl empties the file before
+  each try. Both measured on a local server that answers 503, then 200.
 
 ## Rejected alternatives
 

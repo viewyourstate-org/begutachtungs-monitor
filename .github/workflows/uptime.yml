@@ -196,8 +196,12 @@ jobs:
           # pipefail: without it a curl that got no answer ends in jq's exit 0,
           # and no answer read as „every Land reads" (29.11.2026).
           set +e -o pipefail
+          # --fail: only the answer of the last try reaches jq. Without it curl
+          # writes a failed try's error page before the retry's answer, and jq
+          # reads two documents; on 22.12.2026 „api" and „read" in one value
+          # broke the Volksbegehren step's output file.
           unreadable() {
-            curl -sS -L --max-time 60 --retry 2 --retry-delay 15 --retry-all-errors "$LAENDER_API" \
+            curl --fail -sS -L --max-time 60 --retry 2 --retry-delay 15 --retry-all-errors "$LAENDER_API" \
               | jq -r '[.sources[] | select(.state != "ok" and .state != "outOfScope") | .land] | join(",")' 2>/dev/null
           }
           first=$(unreadable); rc=$?
@@ -271,7 +275,8 @@ jobs:
             for pair in "Ihre Meinung zählt=api/eu-recht/fenster" "Bürgerinitiative=api/eu-recht/buergerinitiativen"; do
               name=${pair%%=*}
               path=${pair#*=}
-              state=$(curl -sS -L --max-time 60 --retry 2 --retry-delay 15 --retry-all-errors "$SITE$path" \
+              # --fail: one document for jq (the Länder probe says why).
+              state=$(curl --fail -sS -L --max-time 60 --retry 2 --retry-delay 15 --retry-all-errors "$SITE$path" \
                         | jq -r 'if type != "object" or (has("initiatives") | not) then "api" elif .initiatives == null then "unreadable" else "ok" end' 2>/dev/null)
               case "$state" in
                 ok) ;;
@@ -329,7 +334,8 @@ jobs:
           set +e -o pipefail
           # The list says which kinds it could not read (`unread.kinds`); without
           # the Volksbegehren among its rows, nothing is known either way.
-          list=$(curl -sS -L --max-time 60 --retry 2 --retry-delay 15 --retry-all-errors "${SITE}api/anliegen") || list=""
+          # --fail on both reads: one document for jq (the Länder probe says why).
+          list=$(curl --fail -sS -L --max-time 60 --retry 2 --retry-delay 15 --retry-all-errors "${SITE}api/anliegen") || list=""
           items=$(jq -er 'if (.unread.kinds | index("volksbegehren")) != null then error("unread") else .rows[] | select(.root.kind == "volksbegehren") | "\(.root.gp)/\(.root.inr)" end' <<< "$list" 2>/dev/null)
           status=$?
           # jq -e exits 4 for no output at all: a period without Volksbegehren is an answer.
@@ -348,7 +354,7 @@ jobs:
             # none as HTML yet) and "api" where the detail did not answer: both
             # unknown. "read" is said, never inferred: an empty answer gives jq no
             # input, and it then prints nothing and exits 0.
-            reason=$(curl -sS -L --max-time 60 --retry 1 --retry-delay 15 --retry-all-errors "${SITE}api/anliegen/$gp/volksbegehren/$nr" \
+            reason=$(curl --fail -sS -L --max-time 60 --retry 1 --retry-delay 15 --retry-all-errors "${SITE}api/anliegen/$gp/volksbegehren/$nr" \
                        | jq -r 'if type != "object" or (has("root") | not) then "api"
                                 elif .wortlautUnreadable then .wortlautUnreadable.reason
                                 elif .wortlaut then "read"
