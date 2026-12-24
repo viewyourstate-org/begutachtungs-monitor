@@ -45,7 +45,12 @@ const SPALTEN = 'gap-x-6 @[44rem]:grid @[44rem]:grid-cols-[14rem_minmax(0,1fr)]'
               <dl class="space-y-2">
                 <div v-for="f in d.felder" :key="f.name" class="grid gap-x-6 @[44rem]:grid-cols-[12.5rem_minmax(0,1fr)]">
                   <dt class="font-medium text-ink">{{ f.name }}<span v-if="f.imRis" class="block font-normal text-ink-secondary">{{ DE.imRis[f.imRis] }}</span></dt>
-                  <dd>{{ f.text }}</dd>
+                  <dd>
+                    {{ f.text }}
+                    <ul v-if="f.punkte" class="mt-1.5 list-disc space-y-1 pl-5">
+                      <li v-for="p in f.punkte" :key="p.name"><span class="font-medium text-ink">{{ p.name }}:</span> {{ p.text }}</li>
+                    </ul>
+                  </dd>
                 </div>
               </dl>
               <p v-if="d.dazu">{{ d.dazu }}</p>

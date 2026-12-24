@@ -9,9 +9,13 @@
  * proposal of the monitor's, and the page says that nobody decided it.
  *
  * AN ENTRY HAS THE NAME ITS BOX HAS in the checklist (24.12.2026,
- * `tests/vision.test.ts`): a reader lays the list beside its yardstick, and
- * „Antworten" here was „Antwort je Anregung" there. The memo keeps the short
- * names a field would have.
+ * `tests/vision.test.ts`): a reader lays the list beside its yardstick. The
+ * memo keeps the short names a field would have.
+ *
+ * THE ANSWERS ARE COUNTED BY STELLUNGNAHME (maintainer, 24.12.2026), in four
+ * points anybody can check (`punkte`). Whether each single wish in it got an
+ * answer would take a judgement on what a wish is, and the page says that it
+ * does not make one.
  *
  * AN ENTRY STANDS ONCE, and the EU's directive twice, because it says two
  * things: what the draft is meant to transpose and what the law passed does
@@ -26,8 +30,8 @@
 export const VISION_ANTWORT_STUFEN = ['gefolgt', 'teilweise gefolgt', 'nicht gefolgt', 'zur Kenntnis genommen'] as const
 const STUFEN_DE = `${VISION_ANTWORT_STUFEN.slice(0, -1).join(', ')} oder ${VISION_ANTWORT_STUFEN.at(-1)}`
 
-/** `imRis`: where the RIS has no such field today: for no document, or for the Gesetzblatt alone. Said only of what belongs into the RIS. */
-export interface VisionFeldVorschlag { name: string; text: string; imRis?: 'neu' | 'gesetzblatt' }
+/** `imRis`: where the RIS has no such field today: for no document, or for the Gesetzblatt alone. Said only of what belongs into the RIS. `punkte`: what an entry has to fulfil, where a filled field alone does not show it. */
+export interface VisionFeldVorschlag { name: string; text: string; imRis?: 'neu' | 'gesetzblatt'; punkte?: readonly { name: string; text: string }[] }
 export interface VisionDokumentVorschlag {
   key: string
   name: string
@@ -77,9 +81,19 @@ const DOKUMENTE = [
     felder: [
       { name: 'Text', text: 'in Paragraphen gegliedert' },
       { name: 'Ergebnis der Begutachtung', text: 'in ein paar Sätzen, was sich danach geändert hat und was nicht' },
-      { name: 'Antwort je Anregung', text: `der Wunsch in einem Satz, aus welchen Stellungnahmen er kommt, ob ihm gefolgt wurde (${STUFEN_DE}) und warum`, imRis: 'neu' },
+      {
+        name: 'Antworten auf die Stellungnahmen',
+        text: 'eine Liste, als eigene Datei neben der Vorlage. Vier Punkte lassen sich daran prüfen:',
+        imRis: 'neu',
+        punkte: [
+          { name: 'Zeitpunkt', text: 'Die Liste erscheint spätestens mit der Vorlage. Kam keine Stellungnahme, steht das dort.' },
+          { name: 'Herkunft', text: 'Jede Antwort nennt die Stellungnahmen, auf die sie sich bezieht. Nicht öffentliche werden nur gezählt.' },
+          { name: 'Vollständigkeit', text: 'Jede Stellungnahme kommt mindestens einmal vor, auch eine, die nur zustimmt.' },
+          { name: 'Inhalt', text: `Jede Antwort nennt die Anregung in einem Satz, eine von vier Stufen (${STUFEN_DE}) und den Grund.` },
+        ],
+      },
     ],
-    dazu: 'Die Antworten stehen in einer eigenen Datei neben der Vorlage. Gab es keinen Entwurf, steht die EU‑Richtlinie hier.',
+    dazu: 'Ob auf jeden einzelnen Wunsch eine Antwort kam und ob der Grund überzeugt, lässt sich so nicht prüfen. Das beurteilt, wer die Stellungnahme geschrieben hat: Die Antwort verweist auf sie. Gab es keinen Entwurf, steht die EU‑Richtlinie hier.',
   },
   {
     key: 'antrag',
@@ -89,7 +103,7 @@ const DOKUMENTE = [
       { name: 'Welche Klubs ihn einbringen', text: 'jeder Klub mit seinem Namen', imRis: 'neu' },
       { name: 'Was daraus wurde', text: 'offen, beschlossen, abgelehnt, zurückgezogen oder mit der Gesetzgebungsperiode verfallen', imRis: 'neu' },
     ],
-    dazu: 'Gemeint sind nur Anträge mit einem Gesetzestext, keine Aufforderungen an die Regierung. Gab es keinen Entwurf, steht die EU‑Richtlinie hier. Gab es eine Begutachtung, kommen die Antworten dazu.',
+    dazu: 'Gemeint sind nur Anträge mit einem Gesetzestext, keine Aufforderungen an die Regierung. Gab es keinen Entwurf, steht die EU‑Richtlinie hier. Gab es eine Begutachtung, kommen die Antworten auf die Stellungnahmen dazu.',
   },
   {
     key: 'verfahren',
@@ -216,11 +230,11 @@ const BEISPIEL = [
     },
   },
   {
-    name: 'Die Antwort in der Regierungsvorlage',
+    name: 'Eine Antwort aus der Liste neben der Vorlage',
     datei: {
       Anregung: 'Die Frist in § 15 Abs. 2 soll sechs statt drei Monate dauern.',
       Stellungnahmen: ['https://…/eli/stellungnahme/SA/2025/12/3'],
-      Ergebnis: 'teilweise gefolgt',
+      Stufe: 'teilweise gefolgt',
       Begruendung: 'Vier Monate reichen für die Prüfung.',
       Paragraph: '§ 15 Abs. 2',
     },

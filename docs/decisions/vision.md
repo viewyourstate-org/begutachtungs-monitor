@@ -302,13 +302,12 @@ table. What an entry holds, and the other areas: `docs/decisions.md`.
   have asked for entries nobody needs once the RIS is open.
 - **What came of the Begutachtung is two boxes** (maintainer, 24.12.2026):
   „Ergebnis der Begutachtung", a section that sums up what changed, and
-  „Antwort je Anregung", what became of each and why. One box ticked
+  „Antworten auf die Stellungnahmen", what became of each and why. One box ticked
   Salzburg for the section, though our proposal asks for the answers; one
   strict box would have hidden that only Salzburg has such a section in
   every Vorlage. Both belong to the end: the first for who wants the sum,
-  the second for who looks for their own suggestion. Salzburg answers single
-  suggestions with reasons in 26 of 45 Vorlagen read, and leaves some out in
-  others.
+  the second for who looks for their own suggestion. When the second is
+  ticked stands below.
 - **„Bleibt auffindbar" is a box of its own.** As „☐ Ende der Frist" the
   same gap read as if a Land named no end at all.
 - **A gap that kept coming back is closed once the five cases after it are all
@@ -360,7 +359,8 @@ table. What an entry holds, and the other areas: `docs/decisions.md`.
   addresses for finished laws.
 - **An entry has one name in the list and in the proposal** (24.12.2026;
   `tests/vision.test.ts`). „Antworten" there and „Antwort je Anregung" here
-  kept a reader from laying the two side by side.
+  kept a reader from laying the two side by side; both, and the RIS field,
+  are „Antworten auf die Stellungnahmen" now.
 - **The heading is „Der Stand bei Bund und Ländern"** (maintainer,
   24.12.2026): „Häkchenliste" did not sound professional to him, and the word
   is gone from the pages. The row of parts has the same words; the overview
@@ -372,10 +372,21 @@ table. What an entry holds, and the other areas: `docs/decisions.md`.
   they are good for, and seeing them more than once helps. On the third part
   the opened line and the proposal had two sentences each for the RIS‑Format
   and for ELI‑DL.
-- **„Antwort je Anregung" is said to be a practice** (maintainer,
-  24.12.2026), at the box and in the worry about Stellungnahmen: it comes
-  with every Vorlage, while most boxes are ticked by setting something up
-  once. For now in words; a better form for it is open.
+- **The answers to the Stellungnahmen are counted, by a rule of their own**
+  (maintainer, 24.12.2026): they come with every Vorlage, while most boxes are
+  ticked by setting something up once. Four points of the proposal say when a
+  Vorlage has them (time, origin, completeness, content), each to be checked
+  without a judgement. The box is ticked when the last five Vorlagen with
+  Stellungnahmen meet all four, the same five as with the EU's directive.
+  Until then the closed line says in how many of the last ten an answer stands
+  at all („in 9 von 10 Vorlagen"), so that a Land that does it for the most
+  part does not look like one that never does. What is counted are
+  Stellungnahmen, not Anregungen: how many wishes one holds is already an
+  interpretation. Whether each wish got its answer and whether a reason is
+  good the monitor does not judge, and the page says so. Wien has no number,
+  since ten cannot be counted there, and Tirol none, since its register is
+  closed to programs. For some hours the box only said that it was a
+  practice, which told nobody when it is reached.
 - **A button beside the choice copies the chosen list's address**
   (24.12.2026), since the list is there to be passed on. A line below both
   lists said until then that the browser's address could be.

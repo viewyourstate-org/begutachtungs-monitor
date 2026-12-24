@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 import { BEDINGUNGEN } from '../shared/utils/bedingungen'
 import { BEDINGUNGEN_GESETZE } from '../shared/utils/bedingungenGesetze'
-import { todayIso } from '../shared/utils/format'
+import { formatDateDe, todayIso } from '../shared/utils/format'
 import { GAP_LEAD_DE } from '../shared/utils/gaps'
 import { LAND_CODES, LAND_NAME, LAND_SLUG } from '../shared/utils/laender'
 import { PAGE_NAME_DE } from '../shared/utils/pageNames'
@@ -20,6 +20,8 @@ import {
 } from '../app/utils/visionBestand'
 import * as VORSCHLAG from '../app/utils/visionDatenstruktur'
 import {
+  VISION_ANTWORTEN,
+  VISION_ANTWORTEN_NAME,
   VISION_DOKUMENTE,
   VISION_EIGENES,
   VISION_GEMEINSAM,
@@ -206,10 +208,31 @@ describe('the checklist', () => {
     }
   })
 
-  it('says of the answers that they are a practice, wherever the box is not ticked', () => {
+  it('says of the answers how often they are there today, the same in the line, its words and the memo', () => {
+    const ZAHLWORT: Record<string, number> = { Keine: 0, Eine: 1, Drei: 3, Acht: 8, Neun: 9 }
+    for (const { key, name, zeilen } of listen) {
+      const box = zeilen.flatMap((z) => z.angaben).find((a) => a.key === 'antwort')!
+      const zahl = VISION_ANTWORTEN[key]
+      const { beleg } = rows.get(`${name}|Regierungsvorlage|${VISION_ANTWORTEN_NAME}`)!
+      const [, wort] = /^(\S+) der letzten zehn Vorlagen mit Stellungnahmen /.exec(box.worte) ?? []
+      expect(wort === undefined ? null : ZAHLWORT[wort], name).toBe(zahl)
+      expect(box.zahl, name).toBe(zahl === null ? undefined : `in ${zahl} von 10 Vorlagen`)
+      expect(beleg.startsWith(`${zahl} von 10`), name).toBe(zahl !== null)
+    }
+    // Wien takes the Stellungnahmen offline, and nobody looks into Tirol's register.
+    expect(VISION_STELLEN.filter((s) => VISION_ANTWORTEN[s.key] === null).map((s) => s.name)).toEqual(['Tirol', 'Wien'])
+    // The worry about the Stellungnahmen gives two of the counts.
+    expect(JSON.stringify(ZIEL.VISION_EINWAENDE_DE)).toContain('In Niederösterreich sagen acht der letzten zehn Vorlagen mit Stellungnahmen von mindestens einer, was daraus wurde, in Salzburg neun.')
+    expect([VISION_ANTWORTEN.noe, VISION_ANTWORTEN.sbg]).toEqual([8, 9])
+  })
+
+  it('says when the box of the answers is ticked, by the points the proposal lists', () => {
+    const feld = VORSCHLAG.VISION_VORSCHLAG.flatMap((g) => g.dokumente).find((d) => d.key === 'vorlage')!.felder.find((f) => f.name === VISION_ANTWORTEN_NAME)!
+    expect(feld.punkte!.map((p) => p.name)).toEqual(['Zeitpunkt', 'Herkunft', 'Vollständigkeit', 'Inhalt'])
     for (const { name, zeilen } of listen) {
       const box = zeilen.flatMap((z) => z.angaben).find((a) => a.key === 'antwort')!
-      expect(Boolean(box.dazu), name).toBe(box.stand !== 'ja')
+      expect(Boolean(box.regel), name).toBe(box.stand !== 'ja')
+      if (box.regel) expect(box.regel, name).toMatch(/die letzten fünf Vorlagen mit Stellungnahmen alle vier Punkte erfüllen/)
     }
   })
 
@@ -319,7 +342,7 @@ describe('the checklist', () => {
     const kopf = namen('kopf').felder.map((f) => f.name)
     for (const d of VISION_DOKUMENTE) {
       const felder = [...kopf, ...namen(d.key).felder.map((f) => f.name)]
-      for (const name of ['Text', 'Beginn der Frist', 'Ende der Frist', 'Stellungnahme an', 'EU‑Richtlinie', 'Lizenz', 'Ergebnis der Begutachtung', 'Antwort je Anregung', 'Welche Klubs ihn einbringen', 'Was daraus wurde', 'Wer wie gestimmt hat', 'Ob man noch mitreden kann']) {
+      for (const name of ['Text', 'Beginn der Frist', 'Ende der Frist', 'Stellungnahme an', 'EU‑Richtlinie', 'Lizenz', 'Ergebnis der Begutachtung', VISION_ANTWORTEN_NAME, 'Welche Klubs ihn einbringen', 'Was daraus wurde', 'Wer wie gestimmt hat', 'Ob man noch mitreden kann']) {
         if (d.angaben.some((a) => a.name === name)) expect(felder, `${d.name}: ${name}`).toContain(name)
       }
     }
@@ -427,9 +450,9 @@ describe('the figures in the texts', () => {
 
   it('hold for the record they come from', () => {
     expect(VISION_BESTAND.bund.stationen.vorlage.mitreden[1]).toContain(`${accounts.classes[3]} von ${accounts.vorlagen} Vorlagen`)
-    // „Zwölf von 119 …, keine im Ganzen“.
+    // „bis 28.11.2026 zwölf von 119, jeweils bei einzelnen Bestimmungen“.
     expect([accounts.classes[0], accounts.classes[1]]).toEqual([0, 12])
-    expect(VISION_EIGENES.bund.kaestchen['vorlage.antwort']![1]).toContain(`Zwölf von ${accounts.vorlagen} Vorlagen`)
+    expect(VISION_EIGENES.bund.kaestchen['vorlage.antwort']![1]).toContain(`bis ${formatDateDe(accounts.readOn)} zwölf von ${accounts.vorlagen}, jeweils bei einzelnen Bestimmungen`)
     expect(JSON.stringify(ZIEL.VISION_EINWAENDE_DE)).toContain(`den ${accounts.vorlagen} Regierungsvorlagen dieser Gesetzgebungsperiode, die aus einem begutachteten Entwurf entstanden, sagen ${accounts.classes[3]} nichts`)
   })
 

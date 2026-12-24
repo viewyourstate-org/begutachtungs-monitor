@@ -138,7 +138,7 @@ export const VISION_BESTAND: Readonly<Record<VisionStelle, VisionBestand>> = {
         ereignis: ['ja', 'Ein Verlauf mit Tagen.'],
         text: ['ja', 'Als PDF, mit Erläuterungen.'],
         zusammenhang: ['fehlt', 'Kein Verweis auf den Entwurf.'],
-        mitreden: ['fehlt', 'Von sieben Vorlagen, zu denen es Stellungnahmen gab, erwähnt keine die Begutachtung.'],
+        mitreden: ['fehlt', 'Keine der letzten zehn Vorlagen mit Stellungnahmen erwähnt die Begutachtung.'],
       },
       parlament: {
         dokumente: ['ja', 'Ausschussbericht und Wortprotokoll.'],
@@ -172,7 +172,7 @@ export const VISION_BESTAND: Readonly<Record<VisionStelle, VisionBestand>> = {
         ereignis: ['ja', 'Tag der Regierungssitzung.'],
         text: ['ja', 'Als PDF, meist mit Textgegenüberstellung.'],
         zusammenhang: ['fehlt', 'Die Vorlage nennt den Entwurf nicht, nur die Aktenzahl im Dateinamen ist bei beiden dieselbe. Auf data.gv.at stehen sie seit September 2025 oft in einem Eintrag.'],
-        mitreden: ['fehlt', 'Von drei Vorlagen, die wir gelesen haben, sagt eine zu einer einzelnen Bestimmung, was die Begutachtung ergab. Zwei sagen dazu nichts.'],
+        mitreden: ['fehlt', 'Drei der letzten zehn Vorlagen mit Stellungnahmen sagen zu einzelnen Bestimmungen, was die Begutachtung ergab.'],
       },
       parlament: {
         dokumente: ['gesperrt', 'Die Protokolle stehen auf Seiten, die Programme nicht lesen dürfen.'],
@@ -309,7 +309,7 @@ export const VISION_BESTAND: Readonly<Record<VisionStelle, VisionBestand>> = {
         ereignis: ['ja', 'Tag der Einbringung.'],
         text: ['ja', 'Als Word-Dokument.'],
         zusammenhang: ['fehlt', 'Entwurf und Vorlage nennen einander nicht.'],
-        mitreden: ['fehlt', 'Von zehn Vorlagen, zu denen es Stellungnahmen gab, geht eine auf einen Einwand ein. Neun erwähnen die Begutachtung nicht.'],
+        mitreden: ['fehlt', 'Keine der letzten zehn Vorlagen mit Stellungnahmen erwähnt die Begutachtung. Die davor geht auf Einwände ein (EZ 1036/1).'],
       },
       parlament: {
         dokumente: ['ja', 'Ausschussbericht, Beschluss und Stenographisches Protokoll.'],
@@ -377,7 +377,7 @@ export const VISION_BESTAND: Readonly<Record<VisionStelle, VisionBestand>> = {
         ereignis: ['ja', 'Eingelangt, zugewiesen, behandelt, je mit Tag (an einer Vorlage gelesen).'],
         text: ['ja', 'Als PDF.'],
         zusammenhang: ['ja', 'Entwurf und Vorlage stehen auf derselben Seite.'],
-        mitreden: ['fehlt', 'Von zehn Vorlagen, zu denen es Stellungnahmen gab, sagt eine, was die Begutachtung ergab. Neun erwähnen sie nicht.'],
+        mitreden: ['fehlt', 'Eine der letzten zehn Vorlagen mit Stellungnahmen sagt, was die Begutachtung ergab. Neun erwähnen sie nicht.'],
       },
       parlament: {
         dokumente: ['fehlt', 'Bei Gesetzen steht kein Ausschussbericht. Die Protokolle reichen im Informationssystem bis Juni 2023.'],

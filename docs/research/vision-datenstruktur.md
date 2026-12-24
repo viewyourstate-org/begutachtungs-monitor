@@ -57,7 +57,7 @@ zusammengelegt, nennt die Vorlage beide Nummern.
 ## 3. Die sieben Dokumente
 
 Auf der Seite heißen fünf Angaben wie ihre Kästchen in der Liste:
-Antworten „Antwort je Anregung“, Klubs „Welche Klubs ihn einbringen“, Stand
+Antworten „Antworten auf die Stellungnahmen“, Klubs „Welche Klubs ihn einbringen“, Stand
 „Was daraus wurde“, Abstimmungen „Wer wie gestimmt hat“ und Mitreden „Ob man
 noch mitreden kann“. Hier stehen die kurzen Namen, wie sie ein Feld hätte.
 
@@ -100,11 +100,29 @@ nicht hin.
 | **Text** | in Paragraphen gegliedert | ja, als XML |
 | EU‑Richtlinie | nur, wenn es keinen Entwurf gab; sonst steht sie dort | neu |
 | **Ergebnis der Begutachtung** | in ein paar Sätzen, was sich danach geändert hat und was nicht | selten, in den Erläuterungen |
-| **Antworten** | je Anregung ein Eintrag, siehe unten, oder „keine Stellungnahmen“ | neu |
+| **Antworten** | die Liste mit den vier Punkten unten, oder „keine Stellungnahmen“ | neu |
 | Erläuterungen | wie beim Entwurf | ja |
 
 Die Antworten sind eine eigene Datei neben der Vorlage. Das Ergebnis liest, wer
 einen Überblick will, die Antworten, wer nach seiner Anregung sucht.
+
+**Ob sie vollständig sind, zeigen vier Punkte** (24.12.2026). Gezählt werden
+Stellungnahmen, nicht Anregungen: Was eine einzelne Anregung ist, wäre schon ein
+Urteil, wie viele Stellungnahmen es gab, steht fest.
+
+1. **Zeitpunkt:** Die Liste erscheint spätestens mit der Vorlage. Kam keine
+   Stellungnahme, steht das dort.
+2. **Herkunft:** Jede Antwort nennt die Stellungnahmen, auf die sie sich
+   bezieht. Nicht öffentliche werden nur gezählt.
+3. **Vollständigkeit:** Jede Stellungnahme kommt mindestens einmal vor, auch
+   eine, die nur zustimmt.
+4. **Inhalt:** Jede Antwort hat eine der vier Stufen und einen Grund.
+
+In einer Datei prüft das ein Programm, in einer Tabelle im PDF ein Mensch.
+Nicht prüfbar ist, ob zehn Wünsche in einer Stellungnahme zehn Antworten
+bekommen haben und ob ein Grund überzeugt. Das bewertet der Monitor nicht. Wer
+die Stellungnahme geschrieben hat, findet die Antwort über den Verweis und
+kann es selbst beurteilen.
 
 Eine **Antwort** besteht aus fünf Angaben. Gleiche Anregungen stehen zusammen:
 
@@ -112,7 +130,7 @@ Eine **Antwort** besteht aus fünf Angaben. Gleiche Anregungen stehen zusammen:
 |---|---|
 | **Anregung** | der Änderungswunsch in einem Satz |
 | **Stellungnahmen** | die Adressen, aus denen sie kommt; nicht öffentliche werden nur gezählt |
-| **Ergebnis** | gefolgt, teilweise gefolgt, nicht gefolgt oder zur Kenntnis genommen |
+| **Stufe** | gefolgt, teilweise gefolgt, nicht gefolgt oder zur Kenntnis genommen |
 | **Begründung** | ein, zwei Sätze |
 | Paragraph | welche Bestimmung sie betrifft, wenn eine |
 
@@ -207,7 +225,7 @@ ist erfunden:
   "Anregung": "Die Frist in § 15 Abs. 2 soll sechs statt drei Monate dauern.",
   "Stellungnahmen": ["https://…/eli/stellungnahme/SA/2025/12/3"],
   "Paragraph": "§ 15 Abs. 2",
-  "Ergebnis": "teilweise gefolgt",
+  "Stufe": "teilweise gefolgt",
   "Begruendung": "Vier Monate reichen für die Prüfung."
 }
 ```
@@ -226,7 +244,7 @@ Für die Technik. Gelesen in den Vokabularen ELI 1.5 und ELI‑DL am 24.12.2026.
 | EU‑Richtlinie | beim Entwurf `eli-dl:foresees_transposition_of`, beim Gesetz `eli:transposes` |
 | Von (Stellungnahme) | `eli-dl:legislative_process_work_creator` |
 | Paragraph | `eli:refers_to`, wenn jeder Paragraph eine eigene Adresse hat |
-| Antwort und Ergebnis | eine `eli-dl:Decision` mit `decision_outcome`; die vier Stufen ergänzen wir, das ist vorgesehen |
+| Antwort und Stufe | eine `eli-dl:Decision` mit `decision_outcome`; die vier Stufen ergänzen wir, das ist vorgesehen |
 | Klubs (Antrag) | `eli-dl:legislative_process_work_creator` |
 | Stand | `eli-dl:process_status`; vorgesehen sind drei Werte, weitere dürfen die Staaten ergänzen |
 | Abstimmung | `eli-dl:Vote`; wie eine Fraktion stimmt, geht nur über eine eigene Liste von Rollen, das Vokabular kennt einzelne Personen und Zahlen |
@@ -270,6 +288,14 @@ Frist“ las sich dieselbe Lücke, als nenne das Land gar kein Ende.
 Eine Lücke, die sich wiederholt hat, gilt als geschlossen, wenn die fünf Fälle
 danach alle stimmen (`vision-bestandsaufnahme.md`, Abschnitt 5).
 
+**Die Antworten auf die Stellungnahmen** sind kein Format, das man einmal
+einrichtet. Sie kommen mit jeder Vorlage neu. Darum hat ihr Kästchen eine
+eigene Regel: Angehakt wird es, wenn die letzten fünf Vorlagen mit
+Stellungnahmen alle vier Punkte erfüllen (Abschnitt 3). Fehlt danach einmal
+etwas, nennen es die Worte zum Kästchen, und das Häkchen bleibt. Fehlt es
+öfter, geht es weg. Bis dahin steht daneben, bei wie vielen der letzten zehn
+Vorlagen von mindestens einer Stellungnahme dasteht, was daraus wurde.
+
 Adresse, Verfahrensnummer und „Station davor“ stehen einmal für alle Dokumente
 bei „Bund und Länder gemeinsam“, denn ohne Vereinbarung kann sie niemand
 ausfüllen. Einzige Ausnahme ist der Verweis der Vorlage auf den Entwurf: Den
@@ -283,7 +309,7 @@ Salzburg:
 | **Landesregierung** | | |
 | Entwurf mit Frist | ☐ RIS‑Format (heute Website und PDF) | ✓ Text · ✓ Beginn der Frist · ✓ Ende der Frist · ✓ Stellungnahme an · ✓ EU‑Richtlinie · ☐ Bleibt auffindbar · ☐ Lizenz |
 | Stellungnahmen | ☐ gemeinsame Felder (heute Website) | ✓ beim Entwurf zu finden · ☐ Eintrag auf data.gv.at · ☐ Lizenz |
-| Regierungsvorlage | ☐ RIS‑Format (heute Register und PDF) | ✓ Text · ☐ Verweis auf den Entwurf · ✓ Ergebnis der Begutachtung · ☐ Antwort je Anregung (oft, nicht immer) · ☐ Lizenz |
+| Regierungsvorlage | ☐ RIS‑Format (heute Register und PDF) | ✓ Text · ☐ Verweis auf den Entwurf · ✓ Ergebnis der Begutachtung · ☐ Antworten auf die Stellungnahmen (in 9 von 10 Vorlagen) · ☐ Lizenz |
 | Gesetzblatt | ✓ RIS‑Format | ✓ Text · ✓ Link zur Vorlage · ☐ EU‑Richtlinie · ✓ Lizenz |
 | **Landtag** | | |
 | Antrag von Abgeordneten | ☐ RIS‑Format (heute Register und PDF) | ✓ Text · ☐ als Gesetzesantrag erkennbar · ☐ welche Klubs · ✓ was daraus wurde · ☐ Lizenz |
@@ -296,7 +322,7 @@ Der Bund, als Gegenprobe:
 |---|---|---|
 | **Bundesregierung** | | |
 | Entwurf mit Frist | ✓ RIS‑Format | ✓ Text · ✓ Beginn · ✓ Ende der Frist · ☐ Stellungnahme an (heute beim Parlament) · ☐ EU‑Richtlinie (heute im Vorblatt, das RIS hat kein Feld) · ✓ Bleibt auffindbar · ✓ Lizenz |
-| Regierungsvorlage | ✓ RIS‑Format | ✓ Text · ☐ Verweis auf den Entwurf (heute beim Parlament, das RIS hat kein Feld) · ☐ Ergebnis der Begutachtung · ☐ Antwort je Anregung · ✓ Lizenz |
+| Regierungsvorlage | ✓ RIS‑Format | ✓ Text · ☐ Verweis auf den Entwurf (heute beim Parlament, das RIS hat kein Feld) · ☐ Ergebnis der Begutachtung · ☐ Antworten auf die Stellungnahmen (in 0 von 10 Vorlagen) · ✓ Lizenz |
 | Gesetzblatt | ✓ RIS‑Format | ✓ Text · ☐ Link zur Vorlage (nur die Nummer) · ✓ EU‑Richtlinie · ✓ Lizenz |
 | **Parlament** | | |
 | Stellungnahmen | ☐ gemeinsame Felder (heute eigene Datenstruktur) | ✓ beim Entwurf zu finden · ☐ Eintrag auf data.gv.at · ☐ Lizenz |
@@ -311,7 +337,7 @@ Wo „das RIS hat kein Feld“ steht, liegt die Aufgabe beim Bundeskanzleramt.
 - **Niemand von den Stellen hat das gelesen.** Drei Fragen gehören zur
   Rückmeldung: Welche Angabe könnt ihr heute schon liefern? Welche nicht, und
   warum? Was fehlt?
-- **Antworten je Anregung** sind nach unserer Einschätzung die meiste neue
+- **Die Antworten auf die Stellungnahmen** sind nach unserer Einschätzung die meiste neue
   Arbeit. Die übrigen Angaben sind beim Schreiben meist schon bekannt.
 - **Wer die Regel in Österreich betreut**, muss Teil der Einigung sein. Die
   Seite von ELI‑DL ist als archiviert gekennzeichnet, und ob eine weitere

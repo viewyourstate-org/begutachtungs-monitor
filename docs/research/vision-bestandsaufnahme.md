@@ -135,7 +135,7 @@ Monitor beim Abruf anlegt.
 | Regierungsvorlage | Was ist an der Station passiert? | ja | Zeitleiste mit Tag je Schritt bei allen 14 gelesenen Vorlagen |
 | Regierungsvorlage | Was steht im Text? | ja | PDF mit Gesetzestext und Erläuterungen bei allen 14 gelesenen Vorlagen |
 | Regierungsvorlage | Womit hängt die Station zusammen? | Lücke belegt | keine der 14 gelesenen Vorlagen und keine ihrer Seiten nennt den Entwurf; das Archiv des Landes nennt die Vorlage bei keinem von 30 Entwürfen (`datenlage-pruefung.md`) |
-| Regierungsvorlage | Wie kann ich mitreden? | Lücke belegt | keine der 14 gelesenen Vorlagen erwähnt die Begutachtung, obwohl das Gesetz die Stellungnahmen „im Anhang“ vorsieht. Zu 7 davon gibt es einen Entwurf mit demselben Titel und veröffentlichten Stellungnahmen (22 - 1944, 22 - 1991, 22 - 1992, 22 - 1995, 2100-0030, 2100-0261, 2100-0526) |
+| Regierungsvorlage | Wie kann ich mitreden? | Lücke belegt | weder eine der 14 am 23.12.2026 gelesenen Vorlagen noch eine der letzten zehn mit Stellungnahmen (Abschnitt 5, 24.12.2026) erwähnt die Begutachtung, obwohl das Gesetz die Stellungnahmen „im Anhang“ vorsieht. Zu 7 davon gibt es einen Entwurf mit demselben Titel und veröffentlichten Stellungnahmen (22 - 1944, 22 - 1991, 22 - 1992, 22 - 1995, 2100-0030, 2100-0261, 2100-0526) |
 | Regierungsvorlage | Darf ich die Daten weiterverwenden? | Lücke belegt | der Landtag nennt keine Bedingungen (`landtagsregister.md`); auf data.gv.at 2 Gesetzesentwürfe mit CC BY 4.0 (gelesen 23.12.2026) |
 | Parlament | Wo finde ich die Dokumente? | ja | Ausschussbericht bei 13 von 13 am 23.12.2026 gelesenen Vorlagen, Wortprotokolle je Periode; der beschlossene Text zählt bei „Was steht im Text?“ |
 | Parlament | Bleibt alles auffindbar? | ja | dieselben fünf Listen der XIX. bis XXIII. GP, einzeln geöffnet 14 Vorlagen; Wortprotokolle je Periode seit der XIX. GP (`landtagsperioden.md`) |
@@ -165,7 +165,7 @@ Monitor beim Abruf anlegt.
 | Regierungsvorlage | Was ist an der Station passiert? | ja | unter der Regierungssitzung mit ihrem Tag, bei allen 14 gelesenen |
 | Regierungsvorlage | Was steht im Text? | ja | Gesetz und Erläuterungen als PDF bei allen 14 gelesenen Vorlagen, Textgegenüberstellung bei 11 |
 | Regierungsvorlage | Womit hängt die Station zusammen? | Lücke belegt | kein Verweis auf den Entwurf in der Vorlage; die Geschäftszahl im Dateinamen verbindet sie (`datenlage.ts`); auf data.gv.at nennen 22 von 38 Einträgen Begutachtung und Regierungsvorlage zusammen (data.gv.at, 23.12.2026, Links nicht geöffnet) |
-| Regierungsvorlage | Wie kann ich mitreden? | Lücke belegt | 3 gelesene Erläuterungen (23.12.2026): 88406/2026 (Raumordnungsgesetz) sagt bei einer Bestimmung, dass sie „als Ergebnis des Begutachtungsverfahrens“ ergänzt wurde; LG-11829/2023-52 (12 Stellungnahmen) nennt die Begutachtung nicht, 113253/2025-73 zitiert nur eine Kostenangabe |
+| Regierungsvorlage | Wie kann ich mitreden? | Lücke belegt | 3 der letzten zehn Vorlagen mit Stellungnahmen (Abschnitt 5, 24.12.2026): 88406/2026 (Raumordnungsgesetz) sagt bei drei Bestimmungen, was „als Ergebnis des Begutachtungsverfahrens“ ergänzt wurde, ebenso 37427/2025 und 78379/2024; LG-11829/2023-52 (12 Stellungnahmen) nennt die Begutachtung nicht, 113253/2025-73 zitiert nur eine Kostenangabe |
 | Regierungsvorlage | Darf ich die Daten weiterverwenden? | Lücke belegt | Weiterverwendung nur mit schriftlicher Genehmigung; auf data.gv.at 38 Gesetze seit 17.09.2025 mit CC BY 4.0 (gelesen 23.12.2026) |
 | Parlament | Wo finde ich die Dokumente? | für Programme gesperrt | Gesetzesbeschluss als PDF; die Protokolle stehen auf Seiten, die Programme ausschließen; auf den gelesenen Seiten kein Ausschussbericht |
 | Parlament | Bleibt alles auffindbar? | ja | Beschlüsse je Jahr seit 2021; 13 von 13 beschlossenen der 14 gelesenen Gesetze |
@@ -195,7 +195,7 @@ Monitor beim Abruf anlegt.
 | Regierungsvorlage | Was ist an der Station passiert? | ja | „Historie“ mit Tag je Schritt bei allen 38 Regierungsvorlagen der XX. GP |
 | Regierungsvorlage | Was steht im Text? | ja | „Gesetzesentwurf“ als PDF bei allen 38 |
 | Regierungsvorlage | Womit hängt die Station zusammen? | Lücke belegt | alle 38 Regierungsvorlagen der XX. GP mit Gesetzesentwurf gelesen (23.12.2026): Bei 33 liegt eine „Synopse“, bei 5 keine, 3 davon sagen, dass von einer Begutachtung abgesehen wurde. Von 8 geöffneten „Synopsen“ enthalten 6 den ausgesendeten Entwurf (Ltg.-102, 582, 841, 992, 1056, 1187), 2 nur Stellungnahmen (Ltg.-618/XX-2025, 12. Novelle der NÖ Bauordnung 2014; Ltg.-387/XX-2024). Auch der Motivenbericht dieser beiden nennt weder den Entwurf noch seine Adresse |
-| Regierungsvorlage | Wie kann ich mitreden? | Lücke belegt | die „Synopse“ gibt die Stellungnahmen wieder; was daraus wurde, sagt sie bei Ltg.-1056 („Den Empfehlungen wurde nachgekommen“) und Ltg.-841, bei Ltg.-102, 387 und 992 nicht |
+| Regierungsvorlage | Wie kann ich mitreden? | Lücke belegt | die „Synopse“ gibt die Stellungnahmen wieder; was daraus wurde, sagt sie bei acht der letzten zehn (Abschnitt 5), etwa Ltg.-1056 („Den Empfehlungen wurde nachgekommen“), bei Ltg.-1020 und 992 nicht, auch nicht bei den älteren Ltg.-102 und 387 |
 | Regierungsvorlage | Darf ich die Daten weiterverwenden? | Lücke belegt | „ausnahmslos“ nur mit schriftlicher Genehmigung, auch beim Landtag (`landtagsregister.md`) |
 | Parlament | Wo finde ich die Dokumente? | ja | Ausschussantrag und Gesetzesbeschluss bei allen 37 beschlossenen Vorlagen der XX. GP; Sitzungsbericht als PDF auf der Seite der Sitzung (23.12.2026) |
 | Parlament | Bleibt alles auffindbar? | ja | dasselbe Register: Gesetzesbeschluss zu V-610 von 1954 geöffnet, dauerhafte Adressen |
@@ -255,7 +255,7 @@ Monitor beim Abruf anlegt.
 | Regierungsvorlage | Was ist an der Station passiert? | Lücke belegt | das Register nennt bei allen 219 Gesetzesvorlagen „Meldung vom“ mit einem Sitzungstag und sagt nicht, wofür er steht. Bei 77 von 152 Vorlagen mit Ausschussbericht ist es dessen Tag, sonst eine Sitzung 28 bis 119 Tage davor (gespeicherte Listen, 23.12.2026) |
 | Regierungsvorlage | Was steht im Text? | ja | voller Text auf der Seite des Registers und als PDF, dieselben 219 |
 | Regierungsvorlage | Womit hängt die Station zusammen? | Lücke belegt | nur einzelne Vorlagen nennen die Adresse der Stellungnahmen zum Entwurf: 13 von 209 gespeicherten (23.12.2026) |
-| Regierungsvorlage | Wie kann ich mitreden? | ja | „Ergebnis des Begutachtungsverfahrens“ bei 264 von 264 zugeordneten Vorlagen seit 2016 (`laender.md`). Wie weit es auf einzelne Anregungen eingeht: Abschnitt 5, „Antwort je Anregung“ |
+| Regierungsvorlage | Wie kann ich mitreden? | ja | „Ergebnis des Begutachtungsverfahrens“ bei 264 von 264 zugeordneten Vorlagen seit 2016 (`laender.md`). Wie weit es auf einzelne Anregungen eingeht: Abschnitt 5, „Antworten auf die Stellungnahmen“ |
 | Regierungsvorlage | Darf ich die Daten weiterverwenden? | Lücke belegt | keine Lizenz, nur ein allgemeiner Hinweis des Landes auf das Urheberrecht; auf data.gv.at keine Entwürfe und bei allen 11 Einträgen keine Lizenz; § 11 Abs. 1 und § 15 Abs. 1 DDSG-Gesetz erlauben die Weiterverwendung (data.gv.at und RIS, 23.12.2026) |
 | Parlament | Wo finde ich die Dokumente? | ja | 247 Ausschussberichte zu Vorlagen der 16. und 17. GP im Register, Sitzungsprotokolle als eigene Dokumentart (`landtagsregister.md`) |
 | Parlament | Bleibt alles auffindbar? | ja | Register nach Angabe des Landtags seit Mai 1994, dieselben 247 Berichte |
@@ -285,7 +285,7 @@ Monitor beim Abruf anlegt.
 | Regierungsvorlage | Was ist an der Station passiert? | ja | Tag der Einbringung bei allen 271 Gesetzesvorlagen |
 | Regierungsvorlage | Was steht im Text? | ja | Gesetzestext bei allen 271 Gesetzesvorlagen, Erläuterungen bei 269 |
 | Regierungsvorlage | Womit hängt die Station zusammen? | Lücke belegt | Begutachtung und Vorlage nennen einander nicht (`laender.md`, „Steiermark is followed …“) |
-| Regierungsvorlage | Wie kann ich mitreden? | Lücke belegt | 10 Vorlagen gelesen, zu denen es Stellungnahmen gibt (23.12.2026): EZ 3285/1 der XVIII. GP gibt einen Einwand der Stadt Graz aus der Begutachtung wieder und geht darauf ein; 9 erwähnen die Begutachtung nicht (EZ 1474, 2515, 2822 und 4178 der XVIII., 521, 808, 939, 1406 und 1409 der XIX. GP) |
+| Regierungsvorlage | Wie kann ich mitreden? | Lücke belegt | keine der letzten zehn Vorlagen mit Stellungnahmen erwähnt die Begutachtung, die davor (EZ 1036/1) gibt Einwände der Landwirtschaftskammer wieder und geht darauf ein (Abschnitt 5, 24.12.2026). Davor gelesen, 10 Vorlagen mit Stellungnahmen (23.12.2026): EZ 3285/1 der XVIII. GP gibt einen Einwand der Stadt Graz aus der Begutachtung wieder und geht darauf ein; 9 erwähnen die Begutachtung nicht (EZ 1474, 2515, 2822 und 4178 der XVIII., 521, 808, 939, 1406 und 1409 der XIX. GP) |
 | Regierungsvorlage | Darf ich die Daten weiterverwenden? | Lücke belegt | jede Nutzung ohne Zustimmung untersagt; auf data.gv.at trägt die Schnittstelle des Landtags CC BY 4.0 (gelesen 23.12.2026) |
 | Parlament | Wo finde ich die Dokumente? | ja | Ausschussbericht bei allen 260 beschlossenen Gesetzesvorlagen seit Juni 2015, Beschluss im System des Landtags, Stenographisches Protokoll auf seiner Website (`landtagsregister.md`) |
 | Parlament | Bleibt alles auffindbar? | ja | im System des Landtags alle 260 seit Juni 2015 |
@@ -345,7 +345,7 @@ Monitor beim Abruf anlegt.
 | Regierungsvorlage | Was ist an der Station passiert? | ja, an ein bis zwei Fällen gelesen | Eingelangt, zugewiesen, behandelt, je mit Tag, an einer Vorlage gelesen; 17 Anträge stehen in derselben Form im Informationssystem. Die Seiten der Vorhaben verlinken es nicht, darum sind weitere Vorlagen dort nicht geöffnet |
 | Regierungsvorlage | Was steht im Text? | ja | PDF, bei allen 18 |
 | Regierungsvorlage | Womit hängt die Station zusammen? | ja | Entwurf und Vorlage auf derselben Seite, bei allen 18 |
-| Regierungsvorlage | Wie kann ich mitreden? | Lücke belegt | 11 Vorlagen gelesen, zu 10 davon gibt es veröffentlichte Stellungnahmen (23.12.2026): 107/2026 beschreibt, was das Begutachtungsverfahren ergeben hat; 9 erwähnen die Stellungnahmen nicht (75, 54, 51/2026 und 164, 157, 156, 112, 107, 50/2025) |
+| Regierungsvorlage | Wie kann ich mitreden? | Lücke belegt | die letzten zehn Vorlagen mit Stellungnahmen (Abschnitt 5, 24.12.2026): 107/2026 beschreibt, was das Begutachtungsverfahren ergeben hat; 9 erwähnen es nicht (75, 54, 51/2026 und 164, 157, 156, 112, 107, 93/2025), ebenso wenig die ältere 50/2025 |
 | Regierungsvorlage | Darf ich die Daten weiterverwenden? | Lücke belegt | das Informationssystem nennt keine Bedingungen (`landtagsregister.md`); auf data.gv.at tragen „Laufende und kürzlich abgeschlossene Gesetzesvorhaben“ und der Eintrag des Landtags CC BY 4.0 (gelesen 23.12.2026) |
 | Parlament | Wo finde ich die Dokumente? | Lücke belegt | Protokolle im Informationssystem bis Juni 2023; „Ausschussvorlage“ sind Entschließungen, kein Bericht zu einem Gesetz (23.12.2026) |
 | Parlament | Bleibt alles auffindbar? | ja | im Informationssystem des Landtags, dieselben 18 Gegenstände |
@@ -437,6 +437,19 @@ vom 24.12.2026 (`/api/antraege`, `/api/laender/antraege`); sie reichen bei den
 Ländern je nach Wahlperiode bis Oktober 2024 zurück. Gezählt sind nur Anträge
 mit einem Gesetzestext.
 
+**Wie die Antworten auf die Stellungnahmen gezählt sind.** Grundlage sind je
+Stelle die letzten zehn Vorlagen, nach ihrer Nummer, zu deren Entwurf es
+veröffentlichte Stellungnahmen gibt. Gezählt ist eine Vorlage, wenn sie, ihre
+Erläuterungen oder ihre „Synopse“ von mindestens einer Stellungnahme oder einem
+Wunsch aus der Begutachtung sagen, was daraus wurde. Dass eine Begutachtung
+stattfand oder dass es keine Einwände gab, genügt nicht. Gelesen am
+24.12.2026. Diese Zahl steht neben dem Kästchen. Angehakt wird es erst nach
+der strengeren Regel mit den vier Punkten (`vision-datenstruktur.md`,
+Abschnitt 6). Keine Stelle erfüllt sie bei ihren letzten fünf. Am nächsten
+kommen ihr einzelne Vorlagen: in Niederösterreich die „Synopse“ zu Ltg.-1176,
+in Salzburg Nr. 85 der 5. Session mit einer Tabelle (Bestimmung, Absender/in,
+Kurzinhalt, Würdigung).
+
 | Wer | Dokument | Kästchen | Stand | Beleg |
 |---|---|---|---|---|
 | alle zehn | Entwurf mit Frist | Ende der Frist | vorhanden | Abschnitt 6, „Alle zehn Stellen nennen das Ende der Frist, solange sie läuft“. Ob es danach stehen bleibt, sagt das Kästchen „Bleibt auffindbar“ |
@@ -497,16 +510,16 @@ mit einem Gesetzestext.
 | Vorarlberg | Regierungsvorlage | Lizenz | fehlt ganz oder teils | derselbe Eintrag des Landtags; er spricht von seinen Dokumenten und sagt nicht, ob die Vorlagen der Landesregierung dazugehören |
 | Vorarlberg | Verfahren | Lizenz | vorhanden | Eintrag des Landtags auf data.gv.at, CC BY 4.0, gelesen am 23.12.2026 |
 | Vorarlberg | Beschlossener Text | Lizenz | vorhanden | Eintrag des Landtags auf data.gv.at, CC BY 4.0, gelesen am 23.12.2026 |
-| Bund | Regierungsvorlage | Antwort je Anregung | fehlt ganz oder teils | dieselbe Lesung wie beim „Ergebnis der Begutachtung“ (`shared/data/bedingungen.json`): 12 von 119 Vorlagen sagen es bei einzelnen Bestimmungen, keine im Ganzen |
-| Burgenland | Regierungsvorlage | Antwort je Anregung | fehlt ganz oder teils | keine der 14 gelesenen Vorlagen erwähnt die Begutachtung (Abschnitt 3) |
-| Kärnten | Regierungsvorlage | Antwort je Anregung | fehlt ganz oder teils | drei gelesene Erläuterungen: 88406/2026 sagt es bei einer Bestimmung, die anderen beiden antworten auf nichts (Abschnitt 3) |
-| Niederösterreich | Regierungsvorlage | Antwort je Anregung | fehlt ganz oder teils | fünf gelesene „Synopsen“: Was aus den Anregungen wurde, steht bei Ltg.-1056 und 841, bei Ltg.-102, 387 und 992 nicht (Abschnitt 3) |
-| Oberösterreich | Regierungsvorlage | Antwort je Anregung | fehlt ganz oder teils | 25 gespeicherte Vorlagen, am 24.12.2026 nach Anregungen und Stellungnahmen durchsucht: Beilage 1393/2026 geht auf zwei Anregungen aus der Begutachtung ein. 1031/2025 gibt eine Auskunft aus einer Stellungnahme wieder, 1328/2026 folgt Anregungen des Instituts für Bautechnik und sagt nicht, woher sie kamen |
-| Salzburg | Regierungsvorlage | Antwort je Anregung | fehlt ganz oder teils | 45 gespeicherte Vorlagen der 17. GP, der Abschnitt „Ergebnis des Begutachtungsverfahrens“ gelesen am 24.12.2026: 26 antworten auf einzelne Anregungen und begründen es, Nr. 452 der 3. Session in einer Tabelle (Bestimmung, Absender, Kurzinhalt, Würdigung); sechs melden keine Einwände. Mindestens fünf lassen Anregungen ohne Antwort oder ohne Grund: Nr. 480 („so dass davon Abstand genommen wird“) und 451 der 3., 258, 520 („wird im Folgenden nicht nähergetreten“) und 544 der 4. Session |
-| Steiermark | Regierungsvorlage | Antwort je Anregung | fehlt ganz oder teils | 10 gelesene Vorlagen, zu denen es Stellungnahmen gibt: EZ 3285/1 der XVIII. GP geht auf einen Einwand ein, 9 erwähnen die Begutachtung nicht (Abschnitt 3) |
-| Tirol | Regierungsvorlage | Antwort je Anregung | nicht einsehbar | Landtagsevidenz |
-| Vorarlberg | Regierungsvorlage | Antwort je Anregung | fehlt ganz oder teils | 10 gelesene Vorlagen, zu denen es Stellungnahmen gibt: 107/2026 beschreibt das Ergebnis, 9 erwähnen die Stellungnahmen nicht (Abschnitt 3) |
-| Wien | Regierungsvorlage | Antwort je Anregung | fehlt ganz oder teils | keine der 8 gelesenen Vorlagen erwähnt die Begutachtung (Abschnitt 3) |
+| Bund | Regierungsvorlage | Antworten auf die Stellungnahmen | fehlt ganz oder teils | 0 von 10: 826, 825, 824, 805, 804, 803, 801 und 800 d.B. sagen nichts dazu (804 nur, dass es eine Begutachtung gab; die „Bedenken“ in 805 sind die der Europäischen Kommission), ebenso 740 und 738 d.B. In der ganzen Gesetzgebungsperiode, gelesen bis 28.11.2026 (`shared/data/bedingungen.json`): 12 von 119 bei einzelnen Bestimmungen, keine im Ganzen, zuletzt 731 d.B. |
+| Burgenland | Regierungsvorlage | Antworten auf die Stellungnahmen | fehlt ganz oder teils | 0 von 10: 2100-0670, 0661, 0660, 0593, 0592, 0526, 0485, 0484, 0459 und 0457; auch 2100-0496 und 0421 sagen nichts dazu |
+| Kärnten | Regierungsvorlage | Antworten auf die Stellungnahmen | fehlt ganz oder teils | 3 von 10: 88406/2026, 37427/2025 („aufgrund entsprechender Anregungen im Rahmen des Begutachtungsverfahrens“, bei mehreren Bestimmungen) und 78379/2024 (auch, was nicht übernommen wurde, mit Grund). Nichts dazu sagen 68550/2026, 57687/2026, 113253/2025, 104907/2025, 52586/2024, 11829/2023 und 1408/2021 |
+| Niederösterreich | Regierungsvorlage | Antworten auf die Stellungnahmen | fehlt ganz oder teils | 8 von 10 „Synopsen“: Ltg.-1187, 1176, 1148, 1056, 930, 858, 841 und 840; in Ltg.-1020 und 992 stehen die Stellungnahmen ohne Antwort. Bei Ltg.-1148 steht nur „keine Bedenken“ und „zur Kenntnis genommen“. Wo einer Anregung gefolgt wurde, steht oft kein Grund dabei. Ältere: Ltg.-839 antwortet, Ltg.-102 und 387 nicht |
+| Oberösterreich | Regierungsvorlage | Antworten auf die Stellungnahmen | fehlt ganz oder teils | 1 von 10: Beilage 1393/2026 geht auf zwei Anregungen aus der Begutachtung ein; 1484, 1454, 1448, 1443, 1434, 1391, 1390, 1361 und 1338/2026 auf keine. Alle 25 seit 2025 gelesen: Es bleibt die einzige. 1031/2025 gibt eine Auskunft aus einer Stellungnahme wieder, 1328/2026 folgt Anregungen des Instituts für Bautechnik und sagt nicht, woher sie kamen |
+| Salzburg | Regierungsvorlage | Antworten auf die Stellungnahmen | fehlt ganz oder teils | 9 von 10, 5. Session der 17. GP: Nr. 164, 162, 161, 88, 87, 86, 85, 82 und 81; Nr. 163 meldet keine Einwände. Nicht auf alle gehen Nr. 162 (die kritischen Anregungen zusammengefasst, „teilweise aufgegriffen“) und 161 („auszugsweise“) ein. In der 3. und 4. Session antworteten 26 von 45; sechs der 45 meldeten keine Einwände, mindestens fünf ließen Anregungen ohne Antwort oder ohne Grund |
+| Steiermark | Regierungsvorlage | Antworten auf die Stellungnahmen | fehlt ganz oder teils | 0 von 10: EZ 1917, 1899, 1715, 1406, 1377, 1376, 1295, 1256, 1167 und 1104 der XIX. GP. Die davor, EZ 1036/1, geht auf Einwände der Landwirtschaftskammer ein (Standorte Stainach und Leoben), ebenso EZ 3285/1 der XVIII. GP |
+| Tirol | Regierungsvorlage | Antworten auf die Stellungnahmen | nicht einsehbar | Landtagsevidenz |
+| Vorarlberg | Regierungsvorlage | Antworten auf die Stellungnahmen | fehlt ganz oder teils | 1 von 10: 107/2026 beschreibt das Ergebnis; 75, 54, 51/2026 und 164, 157, 156, 112, 107, 93/2025 sagen nichts dazu |
+| Wien | Regierungsvorlage | Antworten auf die Stellungnahmen | fehlt ganz oder teils | keine der 8 gelesenen Vorlagen (Beilagen 25, 30 und 39/2025, 8, 9, 10, 15 und 22/2026). Nur von 22/2026 ist bekannt, dass es Stellungnahmen gab: Sie gehen mit dem Entwurf vom Netz, und zehn lassen sich so nicht zählen |
 | Bund | Stellungnahmen | Eintrag auf data.gv.at | fehlt ganz oder teils | nur „Beteiligung-XXVIII.GP“ der Parlamentsdirektion, die Anzahl der Stellungnahmen und Unterstützungen; gelesen am 23.12.2026 |
 | Burgenland | Stellungnahmen | Eintrag auf data.gv.at | fehlt ganz oder teils | zehn Entwürfe vom November und Dezember 2025, zwei davon Gesetze, beide mit Stellungnahmen; gelesen am 23.12.2026 |
 | Kärnten | Stellungnahmen | Eintrag auf data.gv.at | vorhanden | 38 Gesetze seit 17.09.2025, 33 nennen die Begutachtung, 31 davon die Stellungnahmen; gelesen am 23.12.2026, die Dateien dahinter nicht geöffnet |
@@ -580,7 +593,7 @@ mit einem Gesetzestext.
 | Bundeskanzleramt | Felder im RIS anlegen | EU‑Richtlinie beim Entwurf | fehlt ganz oder teils | dieselben zehn Einträge und zehn Vorlagen: kein `CelexNummer`; bei `LgblAuth` und `BgblAuth` gibt es das Feld |
 | Bundeskanzleramt | Felder im RIS anlegen | Station davor | fehlt ganz oder teils | die Zählung oben: drei Arten, auf die Vorlage zu verweisen, und beim Bund nur die Nummer (`vision-datenstruktur.md`, Abschnitt 1); für den Entwurf kein Feld in `RegV` |
 | Bundeskanzleramt | Felder im RIS anlegen | Verfahrensnummer | fehlt ganz oder teils | kein Feld; der Monitor ordnet über Titel, Ministerium und Datum zu (`server/utils/ris/risJoin.ts`) |
-| Bundeskanzleramt | Felder im RIS anlegen | Antworten auf Anregungen | fehlt ganz oder teils | Felder der Anwendung `RegV`: keines |
+| Bundeskanzleramt | Felder im RIS anlegen | Antworten auf die Stellungnahmen | fehlt ganz oder teils | Felder der Anwendung `RegV`: keines |
 | Bundeskanzleramt | Feste Adressen vergeben | Für alles vor dem Gesetzblatt | fehlt ganz oder teils | dieselben Einträge von `Begut` und `RegV`: keine Adresse nach ELI, anders als bei `LgblAuth` und `BgblAuth` |
 | Bundeskanzleramt | Daten des RIS | Eintrag auf data.gv.at | vorhanden | „RIS Daten Version 2.6“: „Alle Anwendungen des Rechtsinformationssystems“, CC BY 4.0, gelesen am 23.12.2026 |
 | Bundeskanzleramt | Daten des RIS | Auch als Akoma Ntoso | fehlt ganz oder teils | die Schnittstelle gibt HTML, PDF, RTF und das eigene XML aus (`docs/api-exploration.md`) |

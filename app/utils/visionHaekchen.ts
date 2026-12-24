@@ -17,6 +17,11 @@
  * after it are all in order: Niederösterreich fills in the EU's directive
  * since March 2026, and has nothing left to change.
  *
+ * THE ANSWERS TO THE STELLUNGNAHMEN ARE NO FORMAT but come with every Vorlage
+ * anew, so their box is ticked by the last five Vorlagen, held against four
+ * points of the proposal, and until then says in how many of the last ten an
+ * answer stands (`VISION_ANTWORTEN`).
+ *
  * WHAT IT TAKES IS SAID PER OPEN BOX, for the one who would do it: three
  * readers looked for what they could do alone, and one sentence per line
  * mixed it with what needs an agreement.
@@ -70,8 +75,10 @@ interface AngabeDef {
   braucht?: Braucht
   /** The Bund's documents are in the RIS already, so an entry without a field there waits for the Bundeskanzleramt. */
   bundMit?: VisionMit
-  /** What else to know of it as long as it is not ticked, in any list. */
-  dazu?: string
+  /** When it is ticked, for a box that is decided by counting and not by a format; said as long as it is not. */
+  regel?: string
+  /** Behind its name in the closed line, for a box that is decided by counting. */
+  zahl?: (stelle: VisionStelle) => string | undefined
 }
 interface DokumentDef {
   key: VisionDokument
@@ -87,6 +94,23 @@ const RIS_FELD = 'ein Feld im RIS. Das legt das Bundeskanzleramt an.'
 const LIZENZ_SATZ = 'einen Satz beim Dokument, dass man es weiterverwenden darf, am einfachsten mit CC BY 4.0.'
 const VERZEICHNIS = 'einen einzigen Eintrag (DCAT‑AP), der sagt, wo die Daten liegen und unter welcher Lizenz man sie weiterverwenden darf.'
 const LIZENZ_LANDTAG = 'einen Satz beim Dokument oder am Eintrag auf data.gv.at, dass man es weiterverwenden darf, am einfachsten mit CC BY 4.0.'
+
+/**
+ * Of the last ten Vorlagen to whose draft there are published Stellungnahmen,
+ * how many say of at least one what became of it. Read on 24.12.2026, each
+ * Vorlage named in the memo (section 5). Null where nobody can count ten:
+ * Tirol's register is closed to programs, and Wien takes the Stellungnahmen
+ * offline with the draft, so of its eight we know it of one.
+ */
+export const VISION_ANTWORTEN: Readonly<Record<VisionStelle, number | null>> = { bund: 0, bgld: 0, ktn: 3, noe: 8, ooe: 1, sbg: 9, stmk: 0, t: null, vbg: 1, w: null }
+export const VISION_ANTWORTEN_NAME = 'Antworten auf die Stellungnahmen'
+const ZAHLWORT = ['Keine', 'Eine', 'Zwei', 'Drei', 'Vier', 'Fünf', 'Sechs', 'Sieben', 'Acht', 'Neun', 'Zehn']
+/** The count in a sentence, and what else there is to say of this publisher. */
+const antworten = (stelle: VisionStelle, mehr = ''): VisionKaestchen => {
+  const n = VISION_ANTWORTEN[stelle]!
+  const satz = n === 0 ? 'sagt, was aus einer Stellungnahme wurde' : `${n === 1 ? 'sagt' : 'sagen'} von mindestens einer, was daraus wurde`
+  return ['fehlt', `${ZAHLWORT[n]} der letzten zehn Vorlagen mit Stellungnahmen ${satz}.${mehr && ` ${mehr}`}`]
+}
 
 export const VISION_DOKUMENTE: readonly DokumentDef[] = [
   {
@@ -131,19 +155,20 @@ export const VISION_DOKUMENTE: readonly DokumentDef[] = [
       {
         // Stricter than the one before it, and what the overview does not ask: every publisher has its own words.
         key: 'antwort',
-        name: 'Antwort je Anregung',
-        von: fuerAlle(['fehlt', 'Keine der Vorlagen, die wir gelesen haben, antwortet auf eine Anregung.']),
+        name: VISION_ANTWORTEN_NAME,
+        von: antworten,
+        zahl: (stelle) => (VISION_ANTWORTEN[stelle] === null ? undefined : `in ${VISION_ANTWORTEN[stelle]} von 10 Vorlagen`),
         braucht: {
-          land: 'zu jeder Anregung eine Antwort: ob die Vorlage ihr folgt, und ein Satz, warum.',
-          bund: 'zu jeder Anregung eine Antwort, ob die Vorlage ihr folgt und warum, und ein Feld dafür im RIS. Das legt das Bundeskanzleramt an.',
+          land: 'neben jeder Vorlage eine Liste, die auf jede Stellungnahme antwortet. Was darin steht, sagen die vier Punkte in unserem Vorschlag unten.',
+          bund: 'neben jeder Vorlage eine Liste, die auf jede Stellungnahme antwortet, und ein Feld dafür im RIS. Das legt das Bundeskanzleramt an. Was in der Liste steht, sagen die vier Punkte in unserem Vorschlag unten.',
         },
         bundMit: 'bundeskanzleramt',
-        // For now in words: it stands among boxes that are set up once (maintainer, 24.12.2026).
-        dazu: 'Das ist keine einmalige Umstellung, sondern eine Praxis, die sich mit der Zeit etabliert.',
+        // It comes with every Vorlage, while most boxes are set up once: so a rule of its own (maintainer, 24.12.2026).
+        regel: 'Angehakt wird es, wenn die letzten fünf Vorlagen mit Stellungnahmen alle vier Punkte erfüllen. Fehlt danach einmal etwas, steht es dabei. Fehlt es öfter, ist das Häkchen wieder weg.',
       },
       { key: 'lizenz', name: 'Lizenz', von: lizenz, braucht: LIZENZ_SATZ },
     ],
-    wie: `Ein paar Sätze sagen, was die Begutachtung geändert hat. Darunter steht zu jeder Anregung, was daraus wurde (${VISION_ANTWORT_STUFEN.join(', ')}), und ein Satz, warum. Gleiche Anregungen bekommen eine gemeinsame Antwort.`,
+    wie: `Ein paar Sätze sagen, was die Begutachtung geändert hat. In einer eigenen Liste daneben steht zu jeder Stellungnahme, was daraus wurde (${VISION_ANTWORT_STUFEN.join(', ')}) und warum. Gleiche Anregungen bekommen eine gemeinsame Antwort.`,
   },
   {
     key: 'gesetzblatt',
@@ -249,7 +274,6 @@ const LANDTAG_LIZENZ = {
   'beschluss.lizenz': OFFENE_LIZENZ,
 } as const satisfies Record<string, VisionKaestchen>
 const EVIDENZ_OFFEN: VisionKaestchen = ['gesperrt', EVIDENZ_OB]
-const NEUN_VON_ZEHN: VisionKaestchen = ['fehlt', 'Neun von zehn Vorlagen, zu denen es Stellungnahmen gab, antworten auf keine Anregung.']
 const PARLAMENT_LIZENZ: VisionKaestchen = ['ja', 'Die Listen tragen CC BY 4.0, die Dokumente sind freie Werke.']
 const RIS_LIZENZ: VisionKaestchen = ['ja', 'CC BY 4.0, wie alle Daten des RIS.']
 
@@ -264,7 +288,7 @@ export const VISION_EIGENES: Readonly<Record<VisionStelle, Eigenes>> = {
       'entwurf.lizenz': RIS_LIZENZ,
       'stellungnahmen.lizenz': ['fehlt', 'Das Parlament nimmt Stellungnahmen von der Weiterverwendung aus.'],
       'vorlage.entwurf': ['fehlt', 'Im RIS gibt es dafür kein Feld. Beim Parlament steht er meist, bei zusammengelegten Entwürfen fehlt er manchmal.'],
-      'vorlage.antwort': ['fehlt', 'Zwölf von 119 Vorlagen sagen bei einzelnen Bestimmungen, was sie übernommen haben, keine im Ganzen.'],
+      'vorlage.antwort': antworten('bund', 'In der ganzen Gesetzgebungsperiode waren es bis 28.11.2026 zwölf von 119, jeweils bei einzelnen Bestimmungen.'),
       'vorlage.lizenz': RIS_LIZENZ,
       'gesetzblatt.vorlage': NUMMER,
       'gesetzblatt.eu': euJa({ ausser: 'BGBl. I Nr. 75/2026' }),
@@ -292,7 +316,7 @@ export const VISION_EIGENES: Readonly<Record<VisionStelle, Eigenes>> = {
     heute: { entwurf: 'Website und PDF', stellungnahmen: 'Website', vorlage: 'Website und PDF', gesetzblatt: null, antrag: 'PDF je Sitzung', verfahren: 'Website', beschluss: 'PDF' },
     kaestchen: {
       'stellungnahmen.verzeichnis': ['ja', 'Seit September 2025 stehen dort 38 Gesetze, die meisten mit den Stellungnahmen.'],
-      'vorlage.antwort': ['fehlt', 'Von drei Vorlagen, die wir gelesen haben, geht eine auf einen einzelnen Punkt ein, die anderen auf keinen.'],
+      'vorlage.antwort': antworten('ktn', 'Es steht dort bei einzelnen Bestimmungen, nicht je Stellungnahme.'),
       'gesetzblatt.vorlage': ['fehlt', 'Das Gesetzblatt nennt die Vorlage nicht.'],
       'gesetzblatt.eu': EU_LEER,
       'antrag.text': ['gesperrt', 'Je Sitzung gibt es ein PDF mit den Titeln. Ob der Text anderswo steht, dürfen Programme nicht nachsehen.'],
@@ -307,7 +331,7 @@ export const VISION_EIGENES: Readonly<Record<VisionStelle, Eigenes>> = {
     kaestchen: {
       'gesetzblatt.vorlage': MATERIALIEN,
       'gesetzblatt.eu': euJa({ seit: 'Seit März 2026' }),
-      'vorlage.antwort': ['fehlt', 'In drei von fünf „Synopsen“, die wir gelesen haben, stehen die Anregungen ohne Antwort.'],
+      'vorlage.antwort': antworten('noe', 'Es steht in der „Synopse“, einem eigenen Dokument neben der Vorlage. In zweien fehlt jede Antwort.'),
       'antrag.gesetz': ['ja', 'Die Liste vermerkt „Gesetzesentwurf“.'],
       'antrag.klub': ['fehlt', 'Da stehen die Abgeordneten, nicht ihr Klub.'],
       'antrag.ergebnis': ['ja', 'Ein Beschluss steht beim Antrag, eine Ablehnung nur im PDF des Ausschusses.'],
@@ -319,7 +343,7 @@ export const VISION_EIGENES: Readonly<Record<VisionStelle, Eigenes>> = {
       'entwurf.ende': ['ja', 'Steht beim Entwurf, auch nach dem Ende.'],
       'gesetzblatt.vorlage': ['fehlt', 'Die Nummer steht nur im Text des Gesetzblatts, das Feld dafür ist leer.'],
       'gesetzblatt.eu': euJa({ seit: 'Seit 2025' }),
-      'vorlage.antwort': ['fehlt', 'Von 25 Vorlagen, die wir gelesen haben, geht eine auf Anregungen aus der Begutachtung ein.'],
+      'vorlage.antwort': antworten('ooe', 'Unter allen 25 seit 2025 ist es die einzige.'),
       'antrag.klub': ['fehlt', 'Im Register stehen höchstens die Abgeordneten, nicht ihr Klub.'],
       'verfahren.abstimmung': ['fehlt', 'Bei 17 von 81 Beschlüssen steht nur „mehrstimmig“, nicht, wer wie gestimmt hat.'],
       'verfahren.verzeichnis': ['fehlt', 'Dort stehen nur ältere Wortprotokolle des Landtags.'],
@@ -328,7 +352,7 @@ export const VISION_EIGENES: Readonly<Record<VisionStelle, Eigenes>> = {
   sbg: {
     heute: { entwurf: 'Website und PDF', stellungnahmen: 'Website', vorlage: 'Register und PDF', gesetzblatt: null, antrag: 'Register und PDF', verfahren: 'eigenes Register', beschluss: 'fehlt' },
     kaestchen: {
-      'vorlage.antwort': ['fehlt', 'Von 45 Vorlagen, die wir gelesen haben, antworten 26 auf einzelne Anregungen und sagen, warum. Andere lassen welche aus.'],
+      'vorlage.antwort': antworten('sbg', 'Es steht meist mit Grund in einem eigenen Abschnitt der Vorlage. Er geht nicht immer auf alle ein: Bei Vorlage Nr. 162 fasst er die kritischen Anregungen nur zusammen.'),
       'gesetzblatt.vorlage': ['ja', 'Im RIS, mit Nummer und Link in eigenen Feldern.'],
       'gesetzblatt.eu': EU_LEER,
       'antrag.klub': ['fehlt', 'Bringen mehrere Klubs ihn ein, steht dort nur „Mehrere Abgeordnete“.'],
@@ -342,7 +366,7 @@ export const VISION_EIGENES: Readonly<Record<VisionStelle, Eigenes>> = {
       'gesetzblatt.vorlage': MATERIALIEN,
       'gesetzblatt.eu': euJa(),
       'stellungnahmen.verzeichnis': ['ja', 'Der Eintrag des Landtags umfasst auch die Stellungnahmen.'],
-      'vorlage.antwort': NEUN_VON_ZEHN,
+      'vorlage.antwort': antworten('stmk', 'Die Vorlage davor tut es (EZ 1036/1).'),
       'antrag.text': ['ja', 'Als Word-Datei im Register des Landtags.'],
       'antrag.gesetz': ['fehlt', 'Nur im Text des Antrags. Das Feld dafür ist nicht immer ausgefüllt.'],
       'antrag.ergebnis': ['ja', 'Im Beschluss unter derselben Nummer. Beim Antrag selbst steht nur „Abgeschlossen“.'],
@@ -370,7 +394,6 @@ export const VISION_EIGENES: Readonly<Record<VisionStelle, Eigenes>> = {
       'gesetzblatt.vorlage': NUMMER,
       'gesetzblatt.eu': euJa({ ausser: 'LGBl. Nr. 58/2026' }),
       'stellungnahmen.verzeichnis': ['ja', 'Der Eintrag des Landes zu den Gesetzesvorhaben umfasst auch die Stellungnahmen.'],
-      'vorlage.antwort': NEUN_VON_ZEHN,
       'antrag.gesetz': ['ja', 'Der Titel beginnt mit „Gesetz“.'],
       'antrag.klub': ['fehlt', 'Steht nur bei fünf der 13 Gesetzesanträge seit November 2024.'],
       ...LANDTAG_LIZENZ,
@@ -382,6 +405,7 @@ export const VISION_EIGENES: Readonly<Record<VisionStelle, Eigenes>> = {
       'entwurf.ende': ['ja', 'Steht beim Entwurf, bis er vom Netz geht.'],
       'gesetzblatt.vorlage': MATERIALIEN,
       'gesetzblatt.eu': euJa(),
+      'vorlage.antwort': ['fehlt', 'Keine der acht Vorlagen, die wir gelesen haben, antwortet auf eine Stellungnahme. Nur bei einer wissen wir, dass es welche gab, denn sie gehen mit dem Entwurf vom Netz.'],
       'antrag.gesetz': ['ja', 'Das Register führt ihn als eigene Art: „Initiativantrag“.'],
       'antrag.ergebnis': ['fehlt', 'Nur, wenn ein Gesetz daraus wurde. Sonst endet der Eintrag beim Ausschuss.'],
     },
@@ -401,14 +425,16 @@ export interface VisionListenpunkt {
   braucht?: string
   /** Who else has to act, for an open box. */
   mit?: VisionMit
-  /** What else to know of it, for a box that is not ticked. */
-  dazu?: string
+  /** When it is ticked, for a box that is not and has a rule of its own. It can be there in part. */
+  regel?: string
+  /** How often it is so today, for a box that is decided by counting: „in 9 von 10 Vorlagen". */
+  zahl?: string
 }
 export interface VisionListenzeile {
   key: string
   name: string
   /** Null for a line that is about no document (what holds for all ten). */
-  struktur: { name: string; stand: VisionHaken; heute: string | null; worte: string; braucht?: string; mit?: VisionMit; dazu?: string } | null
+  struktur: { name: string; stand: VisionHaken; heute: string | null; worte: string; braucht?: string; mit?: VisionMit } | null
   angaben: readonly VisionListenpunkt[]
   /** What the whole line takes, where that is not said per box. */
   braucht?: string
@@ -422,7 +448,7 @@ const brauchtFuer = (stelle: VisionStelle, stand: VisionHaken, braucht?: Braucht
 }
 const angabe = (stelle: VisionStelle, dokument: DokumentDef, a: AngabeDef): VisionListenpunkt => {
   const [stand, worte] = VISION_EIGENES[stelle].kaestchen[`${dokument.key}.${a.key}`] ?? a.von(stelle)
-  return { key: a.key, name: a.name, stand, worte, braucht: brauchtFuer(stelle, stand, a.braucht), mit: stand === 'fehlt' && stelle === 'bund' ? a.bundMit : undefined, dazu: stand === 'ja' ? undefined : a.dazu }
+  return { key: a.key, name: a.name, stand, worte, braucht: brauchtFuer(stelle, stand, a.braucht), mit: stand === 'fehlt' && stelle === 'bund' ? a.bundMit : undefined, regel: stand === 'ja' ? undefined : a.regel, zahl: a.zahl?.(stelle) }
 }
 const zeile = (stelle: VisionStelle, d: DokumentDef): VisionListenzeile => {
   const { heute: alle, da } = VISION_EIGENES[stelle]
@@ -503,7 +529,7 @@ export const VISION_GEMEINSAM: readonly VisionListengruppe[] = [
           fehlt('eu', 'EU‑Richtlinie beim Entwurf', 'Ein Feld dafür gibt es nur beim Gesetzblatt.'),
           fehlt('davor', 'Station davor', 'Beim Gesetzblatt steht die Vorlage je nach Land in anderen Feldern, beim Bund ohne Link. Bei der Vorlage gibt es kein Feld für den Entwurf.'),
           fehlt('nummer', 'Verfahrensnummer', 'Eine Nummer, die vom Entwurf bis zum Gesetzblatt gleich bleibt, gibt es nicht.'),
-          fehlt('antworten', 'Antworten auf Anregungen', 'Für die Antworten in der Vorlage gibt es kein Feld.'),
+          fehlt('antworten', VISION_ANTWORTEN_NAME, 'Für die Antworten neben der Vorlage gibt es kein Feld.'),
         ],
         braucht: 'eine Anweisung im eigenen Haus und den Umbau des RIS. Ausfüllen wird die Felder jede Stelle selbst.',
         wie: 'Wer ein Dokument einträgt, findet für jede Angabe aus unserem Vorschlag ein Feld.',
@@ -632,6 +658,8 @@ export const VISION_LISTE_DE = {
   gezaehlt: ({ da, von, gesperrt }: VisionZaehlung) => `${da} von ${von}${gesperrt ? `, ${gesperrt} gesperrt` : ''}`,
   schonBei: 'Schon vorhanden bei:',
   nochNiemand: 'Noch nirgends vorhanden.',
+  /** For a box with a rule of its own: some do it for a part of their Vorlagen. */
+  nochNiemandGanz: 'Vollständig noch nirgends vorhanden.',
   braucht: 'Es braucht',
   /** Once per line that has a box struck through. */
   gesperrt: { name: 'Für Programme gesperrt', text: 'die Erlaubnis, dass Programme dort lesen.' },

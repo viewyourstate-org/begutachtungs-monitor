@@ -105,7 +105,7 @@ export const VISION_EINWAENDE_DE = {
       kurz: 'Nein. Jede Institution entscheidet weiter selbst, was sie beschließt und ob sie mitmacht. Gemeinsam ist nur die Datenstruktur.',
       mehr: [
         'Das RIS zeigt, wie das geht. Der Bund betreibt es, und trotzdem macht jedes Land seine Gesetze selbst kund, im eigenen Landesgesetzblatt (Art. 97 B-VG). Dass es im RIS steht, hat jedes Land selbst beschlossen. Die Verfassung erlaubt es und schreibt es nicht vor (Art. 15 Abs. 7 B-VG).',
-        'Was zur gemeinsamen Datenstruktur gehört, legen Bund und Länder miteinander fest. Manches würde neu veröffentlicht, etwa der beschlossene Text, die Lizenz und was aus jeder Anregung wurde.',
+        'Was zur gemeinsamen Datenstruktur gehört, legen Bund und Länder miteinander fest. Manches würde neu veröffentlicht, etwa der beschlossene Text, die Lizenz und was aus jeder Stellungnahme wurde.',
         'Heute setzen andere den Weg eines Gesetzes aus vielen Websites zusammen: Medien, Forschung, Werkzeuge wie dieser Monitor. In der gemeinsamen Datenstruktur zeigt jede Stelle ihren Weg selbst, auch was sie gut macht.',
       ],
     },
@@ -116,7 +116,7 @@ export const VISION_EINWAENDE_DE = {
         'Manches braucht gar kein Programm, etwa eine Lizenz, ein Eintrag auf data.gv.at oder ein Feld im RIS, das es schon gibt. Die Register der Landtage bekommen Felder dazu. Für Entwürfe und Vorlagen wird das RIS einmal für alle neun Länder erweitert, wie 2014 für ihre Gesetzblätter. Am meisten Neues kommt bei den Stellungnahmen dazu, denn dafür gibt es noch keinen Standard.',
         'Einen Anhaltspunkt gibt data.gv.at, das Verzeichnis offener Daten. Es wurde für das Informationsfreiheitsgesetz ausgebaut, weil Bund, Länder und Gemeinden dort seit 2025 ihre Informationen eintragen. 2023 schätzte die Bundesregierung dafür 800.000 Euro einmalig und 500.000 Euro im Jahr. 2025 ging der Bundeskanzler davon aus, dass die Kosten weit darunter liegen.',
         'Auch dieser Monitor ist mit Hilfe von KI entstanden. Er liest die Entwürfe des Bundes und aller neun Länder, obwohl jede Stelle sie anders veröffentlicht. Mehr Arbeit als ein ausgefülltes Feld ist ein geändertes Programm trotzdem: Jemand muss es beauftragen, prüfen und betreiben.',
-        'Auf Dauer bleibt, was kein Programm abnimmt: jeden Entwurf liefern, jede Abstimmung eintragen, jede Anregung beantworten. Dafür muss niemand mehr auf Anfrage heraussuchen, was schon veröffentlicht ist.',
+        'Auf Dauer bleibt, was kein Programm abnimmt: jeden Entwurf liefern, jede Abstimmung eintragen, auf jede Stellungnahme antworten. Dafür muss niemand mehr auf Anfrage heraussuchen, was schon veröffentlicht ist.',
       ],
     },
     {
@@ -130,10 +130,10 @@ export const VISION_EINWAENDE_DE = {
     },
     {
       frage: 'Muss dann jede Stellungnahme einzeln beantwortet werden?',
-      kurz: 'Nein. Eine Antwort bekommt jede Anregung, also jeder Änderungswunsch. Steht derselbe Wunsch in vielen Stellungnahmen, reicht eine Antwort für alle.',
+      kurz: 'Nein. Steht derselbe Wunsch in vielen Stellungnahmen, reicht eine Antwort für alle. Vorkommen soll aber jede mindestens einmal.',
       mehr: [
-        `Vier Stufen reichen dafür: ${VISION_ANTWORT_STUFEN.join(', ')}. Dazu ein Satz, warum.`,
-        'Für die meisten Stellen ist das neue Arbeit. Sie fällt bei jeder Vorlage an, wenn sie geschrieben wird, und ist damit keine einmalige Umstellung, sondern eine Praxis, die sich mit der Zeit etabliert. In Salzburg beschreibt jede Vorlage schon heute, was die Begutachtung ergab.',
+        `Vier Stufen reichen dafür: ${VISION_ANTWORT_STUFEN.join(', ')}. Dazu ein Satz, warum. Eine Stellungnahme, die nur zustimmt, wird zur Kenntnis genommen.`,
+        'Für die meisten Stellen ist das neue Arbeit, und sie fällt bei jeder Vorlage an. Ein Teil davon geschieht schon: In Niederösterreich sagen acht der letzten zehn Vorlagen mit Stellungnahmen von mindestens einer, was daraus wurde, in Salzburg neun. In der Liste oben ist das Kästchen angehakt, wenn die letzten fünf auf alle antworten.',
         'Die Bundesregierung hat der Nationalrat 2017 ersucht, in der Regierungsvorlage kurz zu begründen, welchen Anregungen sie gefolgt ist. Das Ziel geht weiter und nennt auch, was nicht übernommen wurde.',
       ],
     },
@@ -164,7 +164,7 @@ export const VISION_EINWAENDE_DE = {
     },
     {
       frage: 'Ist der Bund nicht schon am Ziel?',
-      kurz: 'Noch nicht. Seine Entwürfe und Regierungsvorlagen stehen schon im RIS. Es fehlen feste Adressen, eine gemeinsame Nummer mit dem Parlament und meist auch die Antwort auf die Anregungen.',
+      kurz: 'Noch nicht. Seine Entwürfe und Regierungsvorlagen stehen schon im RIS. Es fehlen feste Adressen, eine gemeinsame Nummer mit dem Parlament und meist auch die Antworten auf die Stellungnahmen.',
       mehr: [
         'Derselbe Entwurf steht im RIS und beim Parlament, aber ohne gemeinsame Nummer. Einzelne fehlen im RIS. Eine feste Adresse nach dem Standard ELI bekommt dort erst, was im Gesetzblatt steht. Das Parlament veröffentlicht Stellungnahmen und Verfahren in eigener Datenstruktur.',
         `Von den ${accounts.vorlagen} Regierungsvorlagen dieser Gesetzgebungsperiode, die aus einem begutachteten Entwurf entstanden, sagen ${NICHTS_DAZU} nichts darüber, was sie aus der Begutachtung übernommen haben. Gezählt ist das am ${formatDateDe(accounts.readOn)}.`,
