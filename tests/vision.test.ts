@@ -34,6 +34,7 @@ import {
   visionListHref,
   visionSchonBei,
   visionWerKann,
+  visionZeichen,
   type VisionListengruppe,
 } from '../app/utils/visionHaekchen'
 import { visionOpenAt, visionToggleTo } from '../app/utils/visionMarks'
@@ -244,6 +245,7 @@ describe('the checklist', () => {
           const worauf = /Feld im RIS|im RIS ein Feld/.test(braucht) ? 'felder' : /Vereinbarung mit dem Bundeskanzleramt/.test(braucht) ? 'ris' : /gemeinsame Regel von Bund und Ländern/.test(braucht) ? 'regel' : undefined
           expect(p.wartetAuf, `${name}, ${z.name}, ${p.name}`).toBe(worauf)
           if (worauf) expect(VISION_LISTENZEILEN).toContain(worauf)
+          expect(visionZeichen(p), `${name}, ${z.name}, ${p.name}`).toBe(worauf ? 'wartet' : p.stand)
         }
         // A Land's own entries never wait for anyone: only its structure does.
         if (key !== 'bund') expect(z.angaben.some((a) => a.wartetAuf), `${name}, ${z.name}`).toBe(false)

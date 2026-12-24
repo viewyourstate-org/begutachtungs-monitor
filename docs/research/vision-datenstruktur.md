@@ -270,6 +270,9 @@ Browser öffnen. Der Vorschlag verwendet nur die Namen der Felder.
 
 Je Dokument eine Zeile. Vorne steht, was sein soll, mit Kästchen. Dahinter die
 Angaben, jede mit Kästchen. Was heute ist, steht in der aufgeklappten Zeile.
+Ein leeres Kästchen, das erst nach einer Lösung für alle zehn zu füllen ist,
+hat auf der Seite einen gestrichelten Rand. Hier und beim Zählen ist es leer
+wie die anderen.
 
 **Die Regel, in dieser Reihenfolge:**
 

@@ -45,6 +45,8 @@ import { EVIDENZ_OB, VISION_BESTAND, VISION_STELLEN, type VisionAntwort, type Vi
 
 /** A box: ticked, open, or only where programs are turned away. */
 export type VisionHaken = VisionAntwort
+/** How a box is drawn: an empty one that nobody can fill alone has a sign of its own (`visionZeichen`). */
+export type VisionZeichen = VisionHaken | 'wartet'
 /** What a box says, and the words behind it: what is there today. */
 export type VisionKaestchen = readonly [VisionHaken, string]
 
@@ -569,6 +571,9 @@ export const VISION_GEMEINSAM: readonly VisionListengruppe[] = [
   },
 ]
 
+/** The sign of a box: whether one can begin at once or waits for others is seen without opening the line (maintainer, 24.12.2026). */
+export const visionZeichen = ({ stand, wartetAuf }: Pick<VisionListenpunkt, 'stand' | 'wartetAuf'>): VisionZeichen => (wartetAuf ? 'wartet' : stand)
+
 /** The line a box waits for, by its name: „RIS für weitere Dokumente öffnen". */
 export const visionWartetAuf = (key: VisionWartetAuf): string => VISION_GEMEINSAM.flatMap((g) => g.zeilen).find((z) => z.key === key)!.name
 
@@ -631,7 +636,7 @@ export const VISION_LISTE_DE = {
   lead: { before: 'Die Liste zeigt für den Bund und jedes der neun Länder, was schon vorhanden ist und was noch fehlt. Der Maßstab ist ', link: 'unser Vorschlag', after: ' weiter unten, keine Vorschrift.' },
   wahl: 'Bund oder Land',
   /** „teils" because an empty box is no claim that there is nothing: a field left blank three times empties it too. Never „offen", which reads as accessible beside „gesperrt". */
-  legende: { ja: 'vorhanden', fehlt: 'fehlt ganz oder teils', gesperrt: 'für Programme gesperrt' } satisfies Record<VisionHaken, string>,
+  legende: { ja: 'vorhanden', fehlt: 'fehlt ganz oder teils', wartet: 'wartet auf eine Lösung für alle zehn', gesperrt: 'für Programme gesperrt' } satisfies Record<VisionZeichen, string>,
   struktur: 'Gemeinsame Datenstruktur',
   /** The columns' names: over the first list, and over the second, whose lines are no documents and have no structure. */
   kopf: { zeile: 'Dokument', angaben: 'Angaben' },

@@ -355,6 +355,15 @@ table. What an entry holds, and the other areas: `docs/decisions.md`.
   holds what a box waits for against its own words. Because two of the
   Bund's boxes wait for the RIS too, that line is „RIS für weitere Dokumente
   öffnen" and no longer „für die Länder".
+- **A box that waits has a frame of its own, dashed** (maintainer,
+  24.12.2026; `visionZeichen`), in the closed line, the opened one and the
+  legend: „wartet auf eine Lösung für alle zehn". Whether one can begin at
+  once was seen only by opening a line. A sign and not a word at each box:
+  the words would have stood six times in every Land's list. It is no fourth
+  state of the data; the memo and the counts know three, and a dashed box is
+  an empty one. The plain one keeps „fehlt ganz oder teils" and does not say
+  „geht allein", since the second list has the same boxes, and there an
+  agreement can still be needed.
 - **ELI‑DL needs the common rule too** (24.12.2026): it leaves to each state
   which kinds of event and document there are, so ten registers without one
   would make ten dialects. Until then the list said a Landtag's own decision was enough.
@@ -402,7 +411,7 @@ table. What an entry holds, and the other areas: `docs/decisions.md`.
   (24.12.2026), since the list is there to be passed on. A line below both
   lists said until then that the browser's address could be.
 - **The legend heads the sheet, over the choice** (maintainer, 24.12.2026),
-  as on the overview and `/wege`, with all three boxes for every publisher:
+  as on the overview and `/wege`, with every box there is for every publisher:
   shown only where a list holds it, „für Programme gesperrt" moved the choice
   under the reader's finger.
 - **The choice is a select at every width, with the count at each name**
