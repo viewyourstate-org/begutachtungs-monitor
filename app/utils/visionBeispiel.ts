@@ -15,9 +15,10 @@
  *
  * THREE STATES OF AN ANSWER (`stand`): `ja`, in a common data
  * structure, the EU's for its acts or the RIS's for the laws of all ten;
- * `teils`, there, but outside of one (a PDF, a web page) or only partly in
- * it; `fehlt`. A field without `stand` does not
- * concern the station; in the goal the data say so themselves (`ziel`).
+ * `teils`, there, but outside of one (a PDF, a web page); `fehlt`, also where
+ * only a part is there (the RIS names a law's Vorlage, not its draft). A
+ * field without `stand` does not concern the station; in the goal the data
+ * say so themselves (`ziel`).
  *
  * The evidence: `docs/research/vision-bestandsaufnahme.md`, „Das Beispiel".
  * `tests/vision.test.ts` holds every gap against the changes that close it.
@@ -42,8 +43,6 @@ export interface VisionBeispielFeld {
   stand?: 'ja' | 'teils' | 'fehlt'
   heute?: string
   ziel: string
-  /** The state in words where the table's own would not fit. */
-  form?: string
 }
 
 export const VISION_BEISPIEL: Readonly<Record<VisionFrage, Readonly<Record<VisionBeispielStation, VisionBeispielFeld>>>> = {
@@ -85,7 +84,7 @@ export const VISION_BEISPIEL: Readonly<Record<VisionFrage, Readonly<Record<Visio
     begutachtung: { stand: 'teils', heute: 'die Stellungnahmen stehen beim Entwurf', ziel: 'Verweis auf den Entwurf' },
     vorlage: { stand: 'fehlt', heute: 'nur einzelne Vorlagen nennen die Adresse der Stellungnahmen zum Entwurf; sonst findet man die Vorlage nur über den Titel', ziel: 'Verweis auf den Entwurf und seine Stellungnahmen' },
     landtag: { stand: 'teils', heute: 'der Ausschussbericht nennt im Register des Landtags die Nummer der Vorlage', ziel: 'Verweis auf die Vorlage' },
-    gesetzblatt: { stand: 'teils', heute: 'das RIS verweist auf Vorlage oder Antrag und auf den Ausschussbericht, nicht auf den Entwurf und auch nicht auf die Richtlinie, für die es ein Feld gibt', ziel: 'Verweis auf jede Station davor und auf die Richtlinie', form: 'gemeinsame Datenstruktur nur zum Teil' },
+    gesetzblatt: { stand: 'fehlt', heute: 'der Verweis auf den Entwurf und auf die Richtlinie; das RIS verweist nur auf Vorlage oder Antrag und auf den Ausschussbericht', ziel: 'Verweis auf jede Station davor und auf die Richtlinie' },
   },
   mitreden: {
     eu: { stand: 'teils', heute: 'Rückmeldungen auf dem Portal der Kommission', ziel: 'Frist, Adresse und Rückmeldungen' },

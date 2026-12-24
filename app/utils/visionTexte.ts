@@ -381,12 +381,8 @@ export const VISION_FORM_DE = {
   wer: 'Wer es ändern kann',
   /** Names the switch between the two pictures. */
   ansicht: 'Heute oder Ziel',
+  /** The three states of an answer today: the legend, and the word before each answer. */
   form: { ja: 'gemeinsame Datenstruktur', teils: 'ohne gemeinsame Datenstruktur', fehlt: 'fehlt' },
-  legendeHeute: {
-    ja: 'gemeinsame Datenstruktur',
-    teils: 'ohne gemeinsame Datenstruktur oder nur zum Teil',
-    fehlt: 'fehlt',
-  },
   legendeZiel: {
     ja: 'gemeinsame Datenstruktur',
     entfaellt: 'steht ausdrücklich da: „gibt es hier nicht“',

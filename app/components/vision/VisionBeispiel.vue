@@ -22,7 +22,7 @@ const ANSICHTEN: { value: Ansicht; label: string }[] = [
   { value: 'ziel', label: FORM.ziel },
 ]
 const eintraege = (legende: Partial<Record<VisionMarkKind, string>>) => (Object.keys(legende) as VisionMarkKind[]).map((mark) => ({ mark, label: legende[mark]! }))
-const legende = computed(() => eintraege(ansicht.value === 'heute' ? FORM.legendeHeute : FORM.legendeZiel))
+const legende = computed(() => eintraege(ansicht.value === 'heute' ? FORM.form : FORM.legendeZiel))
 
 const zeilen = computed(() => (Object.keys(VISION_FRAGEN) as VisionFrage[]).map((key): VisionZeile<VisionFrage> => ({
   id: `frage-${key}`,
@@ -30,9 +30,9 @@ const zeilen = computed(() => (Object.keys(VISION_FRAGEN) as VisionFrage[]).map(
   key,
   name: VISION_FRAGEN[key],
   zellen: VISION_BEISPIEL_STATIONEN.map((s) => {
-    const { stand, heute, ziel, form } = VISION_BEISPIEL[key][s.key]
+    const { stand, heute, ziel } = VISION_BEISPIEL[key][s.key]
     if (ansicht.value === 'ziel') return { mark: stand ? 'ja' : 'entfaellt', worte: `${FORM.ziel}${stand ? `, ${FORM.form.ja}` : ''}: ${ziel}` }
-    return stand ? { mark: stand, worte: `${form ?? FORM.form[stand]}: ${heute}` } : { mark: null, worte: FORM.betrifftNicht }
+    return stand ? { mark: stand, worte: `${FORM.form[stand]}: ${heute}` } : { mark: null, worte: FORM.betrifftNicht }
   }),
 })))
 

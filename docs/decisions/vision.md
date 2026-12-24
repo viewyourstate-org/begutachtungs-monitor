@@ -230,6 +230,13 @@ table. What an entry holds, and the other areas: `docs/decisions.md`.
   EU's structure and the RIS's are two; the note under the table names each
   with what it holds, and an own one is called that („Bund, in eigener
   Datenstruktur").
+- **An answer partly in the common data structure is not in it**
+  (maintainer, 24.12.2026): the example's legend has three words, with it,
+  without it, „fehlt". „Oder nur zum Teil" stood there for one cell of
+  twenty, the RIS's references at the Landesgesetzblatt. They follow the
+  structure, so „ohne" would have been wrong too; what is missing is the
+  reference to the draft and to the directive. The cell says „fehlt" and
+  names what is there, as the one at the Regierungsvorlage does.
 - **Heute and Ziel are one table and a switch** (`VisionBeispiel`): client
   state and no address, because it changes the picture and not what the page
   holds. An opened row says both at once, so nothing is missing without

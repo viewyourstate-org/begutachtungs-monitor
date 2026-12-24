@@ -32,7 +32,7 @@ const ZEILE = 'grid gap-x-6 @[44rem]:grid-cols-[9.5rem_minmax(0,1fr)]'
           <dt class="font-medium text-ink">{{ DE.heute }}</dt>
           <dd v-if="s.stand" class="flex items-start gap-2.5">
             <VisionMark :mark="s.stand" class="mt-[0.3125rem]" />
-            <span><span class="font-medium text-ink">{{ s.form ?? DE.form[s.stand] }}:</span> {{ s.heute }}</span>
+            <span><span class="font-medium text-ink">{{ DE.form[s.stand] }}:</span> {{ s.heute }}</span>
           </dd>
           <dd v-else>{{ DE.betrifftNicht }}</dd>
         </div>
