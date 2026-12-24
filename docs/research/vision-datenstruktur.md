@@ -1,0 +1,276 @@
+# Vorschlag für die gemeinsame Datenstruktur
+
+**Entwurf, Stand 24.12.2026. Vorschlag des Begutachtungs-Monitors, keine
+amtliche Regel. Noch nicht auf der Seite, und noch keiner Stelle gezeigt.**
+Aus ihm entstehen die Kästchen der Aufgabenliste (`vision-aufgaben.md`).
+
+## 1. In Kürze
+
+- **Kein neuer Standard.** Der Vorschlag nimmt die Felder, die das RIS schon
+  hat, und ergänzt, was fehlt. Fast jedes hat eine Entsprechung in ELI oder
+  ELI‑DL, den europäischen Standards. Nur vier haben keine (Abschnitt 5).
+- **Sechs Dokumente, ein gemeinsamer Kopf.** Jedes Dokument beginnt mit
+  denselben sieben Angaben. Dazu kommen je Dokument höchstens sechs eigene.
+- **Pflicht heißt: Die Angabe steht immer da.** Gibt es etwas nicht, steht
+  „keine“. Ein leeres Feld sagt nicht, ob es nichts gibt oder ob es jemand
+  vergessen hat.
+
+### Warum das Format allein nicht reicht
+
+Beim Gesetzblatt verwenden alle neun Länder dasselbe Format, das des RIS. Wo
+man die Vorlage zum Gesetz findet, steht dort trotzdem auf fünf Arten, gezählt
+an allen 577 Landesgesetzen von 01.10.2024 bis 23.12.2026:
+
+| Wie das RIS auf Vorlage oder Antrag verweist | Länder |
+|---|---|
+| Nummer und Link in eigenen Feldern | Salzburg |
+| Link im Feld „Materialien“ | Niederösterreich, Steiermark, Tirol |
+| teils „Materialien“, teils „Initiativantrag“ | Wien |
+| nur die Nummer, ohne Link | Burgenland, Vorarlberg (dort einmal mit Link) |
+| kein Feld ausgefüllt | Kärnten, Oberösterreich (dort steht die Nummer im Text des Gesetzblatts) |
+
+Einzelne Gesetze weichen ab (je eines im Burgenland, in Niederösterreich,
+Salzburg, der Steiermark und Tirol ohne Angabe). Ein Programm muss jede dieser
+Arten kennen. Darum legt der Vorschlag nicht nur das Format fest, sondern
+auch, **welche Angaben Pflicht sind und in welchem Feld sie stehen**.
+
+## 2. Der Kopf: sieben Angaben in jedem Dokument
+
+| Angabe | Was drinsteht | Im RIS heute |
+|---|---|---|
+| **Adresse** | die feste Adresse des Dokuments (ELI) | nur beim Gesetzblatt |
+| **Verfahrensnummer** | dieselbe auf allen Stationen, vergeben von der ersten | nein |
+| **Station davor** | die Adresse des Dokuments, auf das dieses folgt, oder „keine“ | nur beim Gesetzblatt, auf fünf Arten |
+| **Titel** | voller Titel | ja |
+| **Stelle** | wer es veröffentlicht, mit Land oder Bund | ja |
+| **Tag** | der Tag, an dem die Station beginnt: Versand, Beschluss der Regierung, Eingang, Beschluss, Kundmachung | ja, je Dokumentart unter eigenem Namen |
+| **Lizenz** | ein Link auf die Lizenz, am einfachsten CC BY 4.0 | einmal für alle Daten, nicht je Dokument |
+
+**Die Verfahrensnummer** muss niemand zentral verwalten: Sie ist der hintere
+Teil der Adresse, die das erste Dokument ohnehin bekommt. Beginnt ein Gesetz
+mit einem Entwurf, lautet sie etwa `entwurf/SA/2025/12`, beginnt es mit einem
+Antrag, `antrag/SA/2025/7`. Kürzel und Jahr stehen heute schon so in der
+Adresse des Gesetzblatts (`eli/lgbl/SA/2025/53`). Werden zwei Entwürfe
+zusammengelegt, nennt die Vorlage beide Nummern.
+
+## 3. Die sechs Dokumente
+
+Fett ist Pflicht. „Neu“ heißt: Im RIS gibt es dafür heute kein Feld.
+
+### Entwurf mit Frist · Landesregierung oder Ministerium · RIS‑Format
+
+| Angabe | Was drinsteht | Im RIS heute, beim Bund |
+|---|---|---|
+| **Text** | in Paragraphen gegliedert | ja, als XML |
+| **Beginn der Frist** | Tag | `BeginnBegutachtungsfrist` |
+| **Ende der Frist** | Tag, bleibt auch danach stehen | `EndeBegutachtungsfrist` |
+| **Stellungnahme an** | Formular oder Adresse, an die man schreibt | neu |
+| **EU‑Richtlinie** | Nummer und feste Adresse, oder „keine“ | neu beim Entwurf, beim Gesetzblatt `CelexNummer` |
+| Erläuterungen | als eigenes Dokument, mit Vorblatt und Textgegenüberstellung | ja, bei gut zwei Drittel der Gesetzesentwürfe |
+
+### Stellungnahme · wer sie heute veröffentlicht · Datei mit denselben Feldnamen
+
+| Angabe | Was drinsteht | Vorbild |
+|---|---|---|
+| **Von** | Organisation oder Privatperson | Parlament |
+| **Veröffentlichung** | mit Namen, ohne Namen oder nicht öffentlich | deutsches Wirtschaftsministerium |
+| Name | bei Organisationen immer, bei Privatpersonen nur, wenn sie einwilligen | Parlament |
+| Paragraph | auf welche Bestimmung sie sich bezieht, wenn sie eine nennt | deutsches Wirtschaftsministerium |
+| Text | als Dokument, wenn sie öffentlich ist | Parlament |
+
+- „Station davor“ im Kopf ist der Entwurf, zu dem sie gehört. So hängt sie am
+  richtigen Gesetz.
+- „Lizenz“ im Kopf sagt, ob man sie weiterverwenden darf. Danach wird beim
+  Einreichen gefragt. Ohne Erlaubnis steht dort „keine“.
+- Privatpersonen werden gezählt und nicht genannt, außer sie willigen ein. Wer
+  die Einwilligung zurücknimmt, wird nicht mehr genannt, nur noch gezählt.
+
+### Regierungsvorlage mit Antworten · Landesregierung oder Ministerium · RIS‑Format
+
+| Angabe | Was drinsteht | Im RIS heute, beim Bund |
+|---|---|---|
+| **Text** | in Paragraphen gegliedert | ja, als XML |
+| **EU‑Richtlinie** | wie beim Entwurf | neu |
+| **Antworten** | je Anregung ein Eintrag, siehe unten, oder „keine Stellungnahmen“ | neu |
+| Erläuterungen | wie beim Entwurf | ja |
+
+Eine **Antwort** besteht aus fünf Angaben. Gleiche Anregungen stehen zusammen:
+
+| Angabe | Was drinsteht |
+|---|---|
+| **Anregung** | der Änderungswunsch in einem Satz |
+| **Stellungnahmen** | die Adressen, aus denen sie kommt; nicht öffentliche werden nur gezählt |
+| **Ergebnis** | gefolgt, teilweise gefolgt, nicht gefolgt oder zur Kenntnis genommen |
+| **Begründung** | ein, zwei Sätze |
+| Paragraph | welche Bestimmung sie betrifft, wenn eine |
+
+### Verfahren im Landtag oder Parlament · Register, ausgegeben in ELI‑DL
+
+| Angabe | Was drinsteht | Heute |
+|---|---|---|
+| **Abstimmungen** | je Abstimmung Tag, Gremium (Ausschuss oder Plenum), Ergebnis, und wie jede Fraktion gestimmt hat | meist, aber jedes Register anders |
+| **Mitreden** | ob man sich noch äußern kann, bis wann, wo | nur beim Bund |
+| Ausschussbericht, Protokoll | Adresse, sobald es sie gibt | meist, als PDF |
+
+„Tag“ im Kopf ist der Eingang. „Station davor“ ist die Vorlage oder der Antrag.
+
+### Beschlossener Text · Landtag oder Parlament · RIS‑Format
+
+| Angabe | Was drinsteht | Heute |
+|---|---|---|
+| **Text** | in Paragraphen gegliedert, mit allen Änderungen, die beschlossen wurden | in vier Ländern, als Dokument |
+
+### Gesetzblatt · Kundmachung im RIS · RIS‑Format
+
+| Angabe | Was drinsteht | Im RIS heute |
+|---|---|---|
+| **Text** | in Paragraphen gegliedert | ja, als XML |
+| **EU‑Richtlinie** | Nummer und feste Adresse, oder „keine“ | `CelexNummer`, freiwillig, nur die Nummer |
+| **Entwurf** | feste Adresse, oder „keiner“ | neu |
+
+„Station davor“ ist hier die Vorlage oder der Antrag, in **einem** Feld statt
+auf fünf Arten.
+
+## 4. Ein Gesetz, ausgefüllt
+
+Das 1. Salzburger Erneuerbaren Ausbaugesetz (LGBl. Nr. 53/2025). Was mit *
+beginnt, ist erfunden, weil es die Angabe heute nicht gibt.
+
+| | Entwurf | Vorlage | Landtag | Gesetzblatt |
+|---|---|---|---|---|
+| **Adresse** | * eli/entwurf/SA/2025/12 | * eli/vorlage/SA/2025/444 | * eli/verfahren/SA/2025/444 | eli/lgbl/SA/2025/53 |
+| **Verfahrensnummer** | * entwurf/SA/2025/12 | * dieselbe | * dieselbe | * dieselbe |
+| **Station davor** | keine | * der Entwurf | Vorlage Nr. 444 | Vorlage Nr. 444 |
+| **Stelle** | Land Salzburg | Landesregierung | Landtag | Land Salzburg |
+| **Tag** | 25.03.2025 | **im Register nicht genannt** | Eingang **im Register nicht genannt** | 16.06.2025 |
+| **EU‑Richtlinie** | (EU) 2023/2413 | nicht nachgelesen | | steht im Text, das Feld im RIS ist leer |
+| **Frist** | Beginn 25.03.2025, Ende **nicht mehr veröffentlicht** | | | |
+| **Antworten** | | Ergebnis im Text, keine Liste | | |
+| **Abstimmung** | | | 04.06.2025, einstimmig, mit einer Änderung | |
+
+Schon ein einziges Gesetz zeigt, wo die Angaben fehlen: Das Ende der Frist und
+der Tag, an dem die Vorlage kam, lassen sich aus den Listen von Land und
+Landtag nicht mehr eintragen.
+
+So sähe eine Stellungnahme und die Antwort darauf als Datei aus. Alles darin
+ist erfunden:
+
+```json
+{
+  "Adresse": "https://…/eli/stellungnahme/SA/2025/12/3",
+  "Verfahrensnummer": "entwurf/SA/2025/12",
+  "StationDavor": "https://…/eli/entwurf/SA/2025/12",
+  "Titel": "Stellungnahme zum 1. Salzburger Erneuerbaren Ausbaugesetz",
+  "Stelle": "Land Salzburg",
+  "Tag": "2025-04-10",
+  "Lizenz": "https://creativecommons.org/licenses/by/4.0/",
+  "Von": "Organisation",
+  "Name": "Beispielverein",
+  "Veroeffentlichung": "mit Namen",
+  "Paragraph": "§ 15 Abs. 2"
+}
+```
+
+```json
+{
+  "Anregung": "Die Frist in § 15 Abs. 2 soll sechs statt drei Monate dauern.",
+  "Stellungnahmen": ["https://…/eli/stellungnahme/SA/2025/12/3"],
+  "Paragraph": "§ 15 Abs. 2",
+  "Ergebnis": "teilweise gefolgt",
+  "Begruendung": "Vier Monate reichen für die Prüfung."
+}
+```
+
+## 5. Zuordnung zu den europäischen Standards
+
+Für die Technik. Gelesen in den Vokabularen ELI 1.5 und ELI‑DL am 24.12.2026.
+
+| Angabe | ELI oder ELI‑DL |
+|---|---|
+| Verfahrensnummer | `eli-dl:process_number` |
+| Station davor | `eli-dl:based_on_a_realization_of` |
+| Titel · Lizenz | `eli:title` · `eli:licence` |
+| Stelle · Tag | `eli-dl:had_responsible_organization` · `eli-dl:activity_date` |
+| Beginn und Ende der Frist | eine `eli-dl:Activity` mit `activity_start_date` und `activity_end_date` |
+| EU‑Richtlinie | beim Entwurf `eli-dl:foresees_transposition_of`, beim Gesetz `eli:transposes` |
+| Von (Stellungnahme) | `eli-dl:legislative_process_work_creator` |
+| Paragraph | `eli:refers_to`, wenn jeder Paragraph eine eigene Adresse hat |
+| Antwort und Ergebnis | eine `eli-dl:Decision` mit `decision_outcome`; die vier Stufen ergänzen wir, das ist vorgesehen |
+| Abstimmung | `eli-dl:Vote`; wie eine Fraktion stimmt, geht nur über eine eigene Liste von Rollen, das Vokabular kennt einzelne Personen und Zahlen |
+| **Stellungnahme an** | gibt es nicht |
+| **Mitreden: nein** | gibt es nicht, nur Beginn und Ende |
+| **Veröffentlichung** (mit oder ohne Namen) | gibt es nicht |
+| **Begründung** | gibt es nicht, nur als freier Text |
+
+Die letzten vier legt Österreich selbst fest. Der Text bleibt im RIS‑Format;
+daraus ließe sich Akoma Ntoso ausgeben, der internationale Standard.
+
+**Lizenz von ELI‑DL:** EUPL 1.2, die offene Lizenz der EU, laut Seite der
+Fassung 3; in der Datei selbst steht keine. Gelesen ist die Seite nur über ein
+Werkzeug, das zusammenfasst. Vor dem Veröffentlichen sollte sie ein Mensch im
+Browser öffnen. Der Vorschlag verwendet nur die Namen der Felder.
+
+## 6. So entstehen die Kästchen
+
+Je Dokument eine Zeile. Vorne steht, was sein soll, mit Kästchen; in Klammer,
+was heute ist. Dahinter die Angaben, jede mit Kästchen.
+
+**Die Regel, in dieser Reihenfolge:**
+
+1. **Datenstruktur:** Haken, wenn das Dokument im genannten Format abrufbar
+   ist.
+2. **Angaben:** Steht der erste Haken noch nicht, zählt, ob die Angabe
+   überhaupt veröffentlicht ist. Steht er, zählt nur noch das richtige Feld.
+3. **Erledigt** ist die Zeile, wenn alle Haken stehen.
+
+Ohne den ersten Fall in Punkt 2 sähen alle neun Länder gleich aus. Eine Folge:
+Wechselt ein Land ins RIS und lässt Felder leer, verliert es dort Haken.
+
+Adresse, Verfahrensnummer und „Station davor“ stehen einmal für alle Dokumente
+bei „Bund und Länder gemeinsam“, denn ohne Vereinbarung kann sie niemand
+ausfüllen. Einzige Ausnahme ist der Verweis der Vorlage auf den Entwurf: Den
+kann jede Stelle schon heute setzen. Was alle zehn haben (Titel, Stelle),
+steht nicht in der Liste.
+
+Salzburg:
+
+| | Datenstruktur | Angaben |
+|---|---|---|
+| **Landesregierung** | | |
+| Entwurf und Frist | ☐ RIS‑Format (heute Website und PDF) | ✓ Text · ✓ Beginn der Frist · ☐ Ende der Frist (nur, solange sie läuft) · ✓ Stellungnahme an · ✓ EU‑Richtlinie · ☐ Lizenz |
+| Stellungnahmen | ☐ gemeinsame Felder (heute Website) | ✓ beim Entwurf zu finden · ☐ Lizenz |
+| Regierungsvorlage | ☐ RIS‑Format (heute Register und PDF) | ✓ Text · ☐ Verweis auf den Entwurf · ☐ Antwort je Anregung (heute als Text) · ☐ Lizenz |
+| Gesetzblatt | ✓ RIS‑Format | ✓ Text · ✓ Vorlage · ☐ EU‑Richtlinie · ✓ Lizenz |
+| **Landtag** | | |
+| Verfahren | ☐ ELI‑DL (heute eigenes Register) | ☐ Eingang · ✓ Abstimmung · ✓ Ausschussbericht · ☐ ob man sich noch äußern kann · ☐ Lizenz |
+| Beschlossener Text | ☐ RIS‑Format (fehlt heute) | ☐ Text · ☐ Lizenz |
+
+Der Bund, als Gegenprobe:
+
+| | Datenstruktur | Angaben |
+|---|---|---|
+| **Ministerium** | | |
+| Entwurf und Frist | ✓ RIS‑Format | ✓ Text · ✓ Beginn · ✓ Ende der Frist · ☐ Stellungnahme an (heute beim Parlament) · ☐ EU‑Richtlinie (heute im Vorblatt, das RIS hat kein Feld) · ✓ Lizenz |
+| Regierungsvorlage | ✓ RIS‑Format | ✓ Text · ☐ Verweis auf den Entwurf (heute beim Parlament, das RIS hat kein Feld) · ☐ Antwort je Anregung · ✓ Lizenz |
+| Gesetzblatt | ✓ RIS‑Format | ✓ Text · ✓ Vorlage · ✓ EU‑Richtlinie · ✓ Lizenz |
+| **Parlament** | | |
+| Stellungnahmen | ☐ gemeinsame Felder (heute eigene Datenstruktur) | ✓ beim Entwurf zu finden · ☐ Lizenz |
+| Verfahren | ☐ ELI‑DL (heute eigene Datenstruktur) | ✓ Eingang · ✓ Abstimmung · ✓ Ausschussbericht · ✓ ob man sich noch äußern kann · ✓ Lizenz |
+| Beschlossener Text | ☐ RIS‑Format (heute beim Parlament, nicht bei jedem Gesetz) | ☐ Text · ✓ Lizenz |
+
+Wo „das RIS hat kein Feld“ steht, liegt die Aufgabe beim Bundeskanzleramt.
+
+## 7. Was noch offen ist
+
+- **Niemand von den Stellen hat das gelesen.** Drei Fragen gehören zur
+  Rückmeldung: Welche Angabe könnt ihr heute schon liefern? Welche nicht, und
+  warum? Was fehlt?
+- **Antworten je Anregung** sind nach unserer Einschätzung die meiste neue
+  Arbeit. Die übrigen Angaben sind beim Schreiben meist schon bekannt.
+- **Wer die Regel in Österreich betreut**, muss Teil der Einigung sein. Die
+  Seite von ELI‑DL ist als archiviert gekennzeichnet, und ob eine weitere
+  Fassung kommt, ist offen.
+- **Verordnungen** sind nicht berücksichtigt, wie auf der ganzen Seite.
+- **Vor dem Bauen zu belegen:** für alle zehn, ob „Stellungnahme an“, die
+  EU‑Richtlinie in der Vorlage und die Lizenz der Stellungnahmen
+  veröffentlicht sind.

@@ -5,6 +5,21 @@
 Bund und alle neun Länder gelten. Der Stand je Stelle kommt aus
 `vision-bestandsaufnahme.md`; was hier neu gezählt ist, steht in Abschnitt 4.
 
+**Neue Richtung vom 24.12.2026, geht den Abschnitten 2, 3, 5 und 7 vor:**
+
+- **Zuerst die Datenstruktur, dann die Angaben darin.** Die Liste hat eine
+  Zeile je Dokument statt 21 Aufgaben. Vorne steht mit Kästchen, was sein
+  soll, in Klammer, was heute ist: „☐ RIS‑Format (heute Website und PDF)“.
+  Das Wort „Ziel“ steht nicht dabei, das Kästchen sagt es schon.
+- **Welche Angaben es sind,** kommt aus dem Vorschlag für die gemeinsame
+  Datenstruktur, `vision-datenstruktur.md`. Dort stehen auch die Regel für die
+  Haken und zwei ausgefüllte Beispiele (Salzburg und der Bund).
+- **Vier Gruppen** wie bei den dreizehn Änderungen: Landesregierung, Landtag,
+  Bundeskanzleramt, Bund und Länder gemeinsam.
+- **Vorgesehen, noch nicht entschieden:** Die Übersicht mit allen zehn bleibt
+  auf `/vision/luecken`. „Was am häufigsten fehlt“ und die Tabelle zu Salzburg
+  fallen weg, und die große Tabelle aus Abschnitt 3 kommt nicht auf die Seite.
+
 ## 1. Regeln für das Häkchen
 
 - **Alle zehn stehen nebeneinander,** immer in derselben Reihenfolge, der Bund
