@@ -959,3 +959,36 @@ Vorlagen 363/1 und 1409/1, der Beschluss 1409/6); am 17.12.2026 über
 `scripts/lib/http.ts` (Kennung `stmk-landtag-fixtures`) sechs: die drei
 Gesetzestexte von 363/1, 1409/1 und 1409/6, eine Suche nach EZ 363, der
 Beschluss 363/3 und sein Gesetzestext. Keine 403.
+
+## Nachprüfung 23.12.2026: Salzburgs Weg zur Regierungsvorlage
+
+Die Zelle Salzburg · Weg sagte „nicht veröffentlicht, vom Monitor selbst
+zugeordnet: erst nach der Kundmachung, über das RIS". Für die Listen und das
+Register des Landes stimmt das: Sie nennen keine Vorlage. In der
+Gegenrichtung stimmt es nicht für alle. Einzelne Regierungsvorlagen nennen
+in ihrem Kapitel über das Begutachtungsverfahren die Adresse, unter der die
+Stellungnahmen stehen (`service.salzburg.gv.at/pub/get/attachments/<Nummer>`),
+und die Nummer ist die des Entwurfs im Register.
+
+**Gezählt** an den gespeicherten Vorlagen der XV. bis XVII. GP, im Text und
+an den Verweisen im PDF: 13 von 209 führen zu den Stellungnahmen, davon vier
+der XV. GP über eine ältere Form der Adresse ohne Nummer. In der XVII. GP
+sind es sechs. Der Bestand ist, was der Zwischenspeicher hält, keine
+vollständige Liste.
+
+| Vorlage (XVII. GP) | Nummer in der Adresse | Entwurf im Register |
+|---|---|---|
+| 2. Session, Nr. 531 | 28633 | Naturschutzgesetz 1999 und Landesumweltanwaltschafts-Gesetz |
+| 3. Session, Nr. 383 | 31395 | Objektivierungsgesetz 2017 |
+| 3. Session, Nr. 543 | 32441 | Fördertransparenzgesetz |
+| 4. Session, Nr. 467 | 34234 | Landesbedienstetengesetz |
+| 4. Session, Nr. 468 | 34239 | Begleitgesetz zum Landesbedienstetengesetz |
+| 4. Session, Nr. 543 | 34550 | Gemeindebeamtengesetz 1968 und Gemeinde-Vertragsbedienstetengesetz 2001 |
+
+Die Entwürfe zu den sechs Nummern sind über `/api/laender/sbg/<Nummer>` des
+Monitors bestätigt. Damit ist die Zelle „teilweise veröffentlicht, der
+Monitor liest es nicht", und in den Worten steht, dass er die Vorlage selbst
+findet. Mit dieser Adresse ließe sich eine Vorlage schon vor der Kundmachung
+ihrem Entwurf zuordnen; gebaut ist das nicht.
+
+Anfragen: keine an das Land, sechs an die eigene Schnittstelle.
