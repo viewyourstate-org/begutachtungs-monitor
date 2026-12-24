@@ -110,7 +110,7 @@ const DOKUMENTE = [
     name: 'Gesetzblatt',
     felder: [
       { name: 'Text', text: 'in Paragraphen gegliedert' },
-      { name: 'EU‑Richtlinie', text: 'die Nummer der Richtlinie, die das beschlossene Gesetz umsetzt' },
+      { name: 'EU‑Richtlinie', text: 'die Nummer der Richtlinie, die das beschlossene Gesetz umsetzt, zum Beispiel 32023L2413' },
     ],
     dazu: '„Station davor“ ist hier die Vorlage oder der Antrag, und zwar bei allen im selben Feld.',
   },
