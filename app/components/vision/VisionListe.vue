@@ -77,6 +77,5 @@ const LEGENDE = Object.keys(DE.legende) as VisionHaken[]
     </PageSubsection>
     <SectionCredits :sources="[]" :marked="false" own="Zusammenfassung" :as-of="DE.asOf" />
     <p class="mt-2 text-sm leading-relaxed text-ink-secondary">{{ DE.stand2026 }} <ExternalLink :href="DE.belege.href" class="link-inline">{{ DE.belege.label }}</ExternalLink></p>
-    <VisionAssistent :stelle="stelle" class="mt-4" />
   </div>
 </template>

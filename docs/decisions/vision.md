@@ -381,13 +381,24 @@ table. What an entry holds, and the other areas: `docs/decisions.md`.
 - **Every line's words are in the page, open or not** (`hidden`, not
   `v-if`): a program that fetches the address gets the whole list. Before,
   an assistant that opened the page saw thirteen titles.
-- **For who works with an assistant there is a text to copy, in the
-  person's own voice** (`VisionAssistent`), and nothing on the page speaks
-  to the assistant itself. Orders to an assistant on a page someone else
-  wrote were proposed and dropped: a good one treats a page's text as
-  content, because that is how fraud works. The text asks it to ask first
-  (government or parliament, deciding, writing or technology), to name three
-  open points at most, and to send or change nothing.
+- **„Was kann ich tun?" stands over the three parts: a text to copy for an
+  AI assistant, in the person's own voice** (maintainer, 24.12.2026;
+  `VisionAssistent`). It is a guide to what one can do where one works, so
+  it stands as early as the lead allows, in the frame, on all three parts.
+  It stood under the checklist first, for the publisher chosen there; one
+  text for all took its place, since the assistant asks where one works.
+  It has it ask one question at a time, name three things at most, those
+  first that one can set going alone, help with the one chosen, and send
+  nothing. It spells out how a Land's list is addressed: tried with an
+  assistant, it saw the Bund's boxes alone, which stand there when nobody
+  has chosen. Who decides nothing is helped to ask the body in charge: a
+  private person was first told to write to us, which moves nothing. It asks
+  for no mail to us: what it sets going takes months. The address is in it
+  for questions, and „Häkchen melden und mitgestalten" is the place to
+  report, without a text of its own.
+  Nothing on the page speaks to the assistant itself. Orders to an
+  assistant on a page someone else wrote were proposed and dropped: a good
+  one treats a page's text as content, because that is how fraud works.
 - **Our proposal for the structure stands below the list**
   (`visionDatenstruktur.ts`, `VisionVorschlag`; reasons and the mapping to
   ELI and ELI‑DL: `docs/research/vision-datenstruktur.md`). A list that asks

@@ -338,13 +338,19 @@ describe('the checklist', () => {
     expect(visionOpenAt('unbekannt', VISION_LISTENZEILEN, [])).toBeNull()
   })
 
-  it('gives an assistant the address and the person\'s own request, and lets it change nothing', () => {
-    for (const { key, name } of VISION_STELLEN) {
-      const text = MELDEN.visionAssistentText({ key: key as VisionStelle, name }, `https://example.org/?quelle=${visionSourceId(key)}`)
-      expect(text, name).toContain(`?quelle=${visionSourceId(key)}`)
-      expect(text, name).toContain('Frag mich zuerst')
-      expect(text, name).toContain('Verschicke und ändere nichts')
-    }
+  it('hands an assistant a request in the person\'s own voice that asks first and sends nothing', () => {
+    const text = MELDEN.visionAssistentText({ vision: 'https://example.org/vision', aenderungen: 'https://example.org/vision/aenderungen' }, 'post@example.org')
+    expect(text).toContain('Öffne https://example.org/vision und https://example.org/vision/aenderungen.')
+    // The page shows the Bund's list when nobody has chosen, so each Land's address has to be in the text.
+    expect(text).toContain('https://example.org/vision/aenderungen?quelle=salzburg.')
+    for (const { key, name } of VISION_STELLEN) if (key !== 'bund') expect(text, name).toContain(visionSourceId(key))
+    expect(text.indexOf('Frag mich')).toBeLessThan(text.indexOf('Nenne mir'))
+    expect(text).toContain('Verschicke nichts, bevor ich zugestimmt habe')
+    // The address is for questions: what it sets going takes months, so it asks for no report.
+    expect(text).toContain('Nur bei Fragen zur Vision selbst schreibe ich an post@example.org.')
+    expect(text).toContain('hilf mir, die zuständige Stelle zu fragen')
+    expect(text).toContain('Eine Meldung an den Begutachtungs-Monitor zählt nicht dazu')
+    expect(text).not.toContain('Häkchen')
   })
 })
 

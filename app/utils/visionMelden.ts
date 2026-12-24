@@ -1,8 +1,8 @@
 /**
- * The words by which a tick or the proposal reaches us (`/vision/aenderungen`,
- * 24.12.2026): what belongs in a mail to us (`VisionMelden`) and the text to
- * copy for an AI assistant (`VisionAssistent`). The address itself is
- * configuration (`useContact`).
+ * How a reader takes part in the vision (24.12.2026): at the start of every
+ * part the text to copy for an AI assistant (`VisionAssistent`), and on
+ * `/vision/aenderungen` what belongs in a mail to us (`VisionMelden`). The
+ * address itself is configuration (`useContact`).
  *
  * A mail is asked for a public address as proof, so that a mistaken hint, a
  * person's or an assistant's, costs one look and changes nothing by itself.
@@ -10,7 +10,8 @@
  * German copy lives here, so a second language can replace it without
  * touching the page. Pure module.
  */
-import type { VisionStelle } from '#shared/utils/visionAddress'
+import { LAND_SLUG } from '#shared/utils/laender'
+import { VISION_SOURCE_PARAM } from '#shared/utils/visionAddress'
 
 export const VISION_MELDEN_DE = {
   heading: 'Häkchen melden und mitgestalten',
@@ -31,19 +32,35 @@ export const VISION_MELDEN_DE = {
 } as const
 
 export const VISION_ASSISTENT_DE = {
-  summary: 'Mit einem KI-Assistenten weiterarbeiten',
-  lead: 'Diesen Text in den Assistenten kopieren. Er öffnet dann diese Liste und fragt nach, bevor er etwas vorschlägt.',
+  heading: 'Was kann ich tun?',
+  lead: 'Diesen Text in einen KI-Assistenten kopieren. Der Assistent wird einen fragen, wo man arbeitet und was man dort bewegen kann, und beim Anfangen helfen.',
   was: 'Text',
   kopieren: 'Text kopieren',
+  ansehen: 'Text ansehen',
 } as const
 
-/** The request in the person's own voice, for one publisher; `adresse` opens its list. */
-export function visionAssistentText(stelle: { key: VisionStelle; name: string }, adresse: string): string {
-  const [wo, regierung, parlament] = stelle.key === 'bund' ? ['beim Bund', 'ein Ministerium', 'das Parlament'] : [`für ${stelle.name}`, 'die Landesregierung', 'den Landtag']
+/**
+ * The request in the person's own voice: a guide to what they can do
+ * themselves, wherever they work. It asks before it suggests, one question
+ * at a time, because what fits depends on the answer. It asks for no mail
+ * to us: what it sets going takes months, and a tick is reported when there
+ * is one (`VISION_MELDEN_DE`). The address is there for questions.
+ *
+ * A Land's list has an address of its own, spelled out here: the page shows
+ * the Bund's when nobody has chosen, and an assistant that tried the text
+ * (24.12.2026) never saw Salzburg's boxes. And who decides nothing is to ask
+ * the body in charge: for a private person it had put a mail to us first.
+ */
+export function visionAssistentText(seiten: { vision: string; aenderungen: string }, email: string): string {
+  const beispiel = LAND_SLUG.sbg
+  const andere = Object.values(LAND_SLUG).filter((slug) => slug !== beispiel)
   return [
-    `Öffne ${adresse}. Dort steht als Häkchenliste, was ${wo} schon vorhanden ist, damit man jedes Gesetz auf seinem ganzen Weg verfolgen kann, und was noch ganz oder teils fehlt. Darunter steht ein Vorschlag für die gemeinsame Datenstruktur.`,
-    `Frag mich zuerst: Arbeite ich für ${regierung}, für ${parlament}, oder will ich dort nachfragen? Und wenn ich dort arbeite: Entscheide ich, schreibe ich Texte oder mache ich Technik?`,
-    'Nenne mir dann höchstens drei Punkte, bei denen etwas fehlt und die zu mir passen, jeden in einfachen Worten, und womit ich dabei anfange oder was ich fragen kann. Wenn etwas nicht auf der Seite steht, sag das und rate nicht.',
-    'Verschicke und ändere nichts, bevor ich es gelesen und zugestimmt habe.',
+    'Ich möchte mithelfen, dass man in Österreich den Weg jedes Gesetzes verfolgen kann, vom ersten Entwurf bis zum Gesetzblatt. Dafür sollen Bund und Länder dieselben Angaben in einer gemeinsamen Datenstruktur veröffentlichen.',
+    `Öffne ${seiten.vision} und ${seiten.aenderungen}. Dort steht, worum es geht, was bei Bund und Ländern schon vorhanden ist, was noch fehlt und wie ein Vorschlag für die Datenstruktur aussieht. Wenn du eine Seite nicht öffnen kannst, sag es mir und rate nicht, was darauf steht.`,
+    'Finde dann heraus, was ich beitragen kann. Frag mich dafür, immer nur eine Frage auf einmal: Wo arbeite ich, oder interessiert mich das privat? Geht es um den Bund oder um ein Land? Was kann ich dort selbst entscheiden oder umsetzen? Vertrauliches brauchst du dafür nicht.',
+    `Jedes Land hat eine eigene Liste, Salzburg zum Beispiel unter ${seiten.aenderungen}?${VISION_SOURCE_PARAM}=${beispiel}. Für die anderen Länder steht am Ende ${andere.slice(0, -1).join(', ')} oder ${andere.at(-1)}. Öffne die Liste, um die es bei mir geht.`,
+    'Nenne mir danach höchstens drei Dinge, die zu mir passen, in einfachen Worten: was es bringt, womit ich anfange und wen ich dafür brauche. Zuerst das, was ich allein anstoßen kann. Entscheide ich dort nichts, dann hilf mir, die zuständige Stelle zu fragen. Eine Meldung an den Begutachtungs-Monitor zählt nicht dazu, die kommt erst, wenn sich etwas geändert hat.',
+    'Hilf mir dann bei dem, was ich auswähle, zum Beispiel mit einer Notiz für meine Leitung, Fragen an die Technik oder einem Brief an den Landtag. Fass am Ende kurz zusammen, was ich vorhabe, damit ich später weitermachen kann.',
+    `Halte dich an das, was auf den Seiten steht und was ich dir sage. Verschicke nichts, bevor ich zugestimmt habe. Nur bei Fragen zur Vision selbst schreibe ich an ${email}.`,
   ].join('\n\n')
 }

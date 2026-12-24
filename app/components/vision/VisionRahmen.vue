@@ -1,8 +1,8 @@
 <script setup lang="ts">
 /**
  * What the vision's three parts share (24.12.2026): the way back, the head
- * with the vision's name small over the part's, the three parts
- * (`VisionTeile`), and at the end the door to the next one, the part's own
+ * with the vision's name small over the part's, what one can do oneself
+ * (`VisionAssistent`), the three parts (`VisionTeile`), and at the end the door to the next one, the part's own
  * close (slot `schluss`) and its sources.
  *
  * One h1: the name stays in it, because the doors and the window's title
@@ -30,7 +30,8 @@ const weiter = VISION_TEILE[at + 1]
     <div class="mt-4 space-y-4 leading-relaxed text-ink-secondary">
       <p v-for="(absatz, i) in lead" :key="absatz"><template v-if="i === 0 && spruch"><strong class="font-semibold text-ink">{{ spruch }}</strong>{{ ' ' }}</template>{{ absatz }}</p>
     </div>
-    <VisionTeile :teil="teil" class="mt-8" />
+    <VisionAssistent class="mt-8" />
+    <VisionTeile :teil="teil" class="mt-4" />
 
     <slot />
 
