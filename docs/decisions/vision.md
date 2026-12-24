@@ -369,11 +369,14 @@ table. What an entry holds, and the other areas: `docs/decisions.md`.
 - **A tick or a remark comes by e-mail, with a public address as proof**
   (maintainer, 24.12.2026; `VisionMelden`). A box changes when we have checked
   it there, whoever wrote; who wrote is not shown. No form: it
-  would need storage and a filter. The address stands written out with a
-  button that copies it, and three lines say what belongs in the mail. For
-  some hours the lines were links that opened a prepared mail each; without
-  a mail program a click on them did nothing (maintainer, the same day;
-  `ui.md`, „A mail link's words are the address"). „Feedback zum Monitor"
+  would need storage and a filter. One box, read like a mail: the address
+  written out, with a button that copies it, then what belongs in a mail
+  about a box and in one about the proposal. For some hours it was three
+  links that opened a prepared mail each; without a mail program a click on
+  them did nothing (maintainer, the same day; `ui.md`, „A mail link's words
+  are the address"). Then the address, its button, a line „Das gehört in die
+  E-Mail:" and three occasions stood apart, and too much floated about
+  (maintainer, the same day). „Feedback zum Monitor"
   is no way for this either: it gives no answer, and what comes in is
   deleted and published only as a rewrite, the proof with it.
 - **„Stand Ende 2026" for what is ticked today,** since for most of it

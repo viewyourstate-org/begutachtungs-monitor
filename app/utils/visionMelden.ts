@@ -15,20 +15,16 @@ import type { VisionStelle } from '#shared/utils/visionAddress'
 export const VISION_MELDEN_DE = {
   heading: 'Häkchen melden und mitgestalten',
   lead: 'Eine E-Mail reicht, von wem auch immer. Ein Häkchen ändert sich, sobald wir den Beleg unter einer öffentlichen Adresse geprüft haben, die auch Programme lesen dürfen. Wer geschrieben hat, steht nicht auf der Seite.',
+  an: 'E-Mail an',
   was: 'E-Mail-Adresse',
-  kopieren: 'E-Mail-Adresse kopieren',
-  hinein: 'Das gehört in die E-Mail:',
+  kopieren: 'Kopieren',
   anlaesse: [
     {
-      label: 'Etwas ist jetzt vorhanden',
-      dazu: 'Bund oder Land, Dokument und Angabe, seit wann es das gibt, und die öffentliche Adresse, unter der man es sieht.',
+      label: 'Zu einem Kästchen',
+      dazu: 'Bund oder Land, Dokument und Angabe. Was neu vorhanden ist und seit wann, oder was nicht stimmt. Dazu die öffentliche Adresse, unter der man es sieht.',
     },
     {
-      label: 'Ein Kästchen stimmt nicht',
-      dazu: 'Bund oder Land, Dokument und Angabe, was daran falsch ist, und die öffentliche Adresse dazu.',
-    },
-    {
-      label: 'Rückmeldung zum Vorschlag',
+      label: 'Zum Vorschlag',
       dazu: 'Welche Angaben eine Stelle heute schon liefern kann, welche nicht und warum, was fehlt und was anders sein sollte.',
     },
   ],

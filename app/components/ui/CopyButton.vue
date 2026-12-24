@@ -11,16 +11,20 @@
  *
  * Same mechanics as „Zitieren" (`useClipboardCopy`); blue because it is
  * the page's action (one hue, one meaning), at the height of `DoorButton`
- * beside the calendar button. `neutral` where the text is for writing to
- * the monitor (24.12.2026, `VisionMelden`): a solid blue button is a door
- * into lawmaking, and a note to us is none (`SiteFeedbackButton`).
+ * beside the calendar button.
+ *
+ * `quiet` beside an address for writing to the monitor (24.12.2026,
+ * `VisionMelden`): a solid blue button is a door into lawmaking, and a note
+ * to us is none (`SiteFeedbackButton`). It takes the look of „Zitieren"
+ * (`CiteButton`), its overhang out of the flow included, and since its word
+ * is „Kopieren" alone, its name says what is copied.
  */
 const props = defineProps<{
   text: string
   /** What is copied, for the status region: „E-Mail-Adresse". */
   what: string
-  /** The site's neutral outline button instead of the blue one. */
-  neutral?: boolean
+  /** The look of „Zitieren" instead of the blue button. */
+  quiet?: boolean
 }>()
 
 const { copied, announcement, copy } = useClipboardCopy(() => props.text, {
@@ -30,12 +34,14 @@ const { copied, announcement, copy } = useClipboardCopy(() => props.text, {
 </script>
 
 <template>
-  <span class="inline-flex">
+  <span class="inline-flex" :class="quiet && '-my-1'">
     <UButton
-      :color="neutral ? 'neutral' : 'primary'"
-      :variant="neutral ? 'outline' : 'solid'"
+      :size="quiet ? 'xs' : 'md'"
+      :color="quiet ? 'neutral' : 'primary'"
+      :variant="quiet ? 'ghost' : 'solid'"
       :icon="copied ? 'i-lucide-check' : 'i-lucide-copy'"
-      class="min-h-target"
+      :class="!quiet && 'min-h-target'"
+      :aria-label="quiet ? `${what} kopieren` : undefined"
       :title="text"
       @click="copy"
     >
