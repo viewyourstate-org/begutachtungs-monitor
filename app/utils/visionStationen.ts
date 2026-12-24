@@ -5,8 +5,8 @@
  * there. It took the place of a table of publishers by stations, whose cells
  * summed four to six answers up to one grey mark (`docs/decisions/vision.md`).
  *
- * EVERY ANSWER IS A BOX OF THE CHECKLIST (`visionHaekchen.ts`), state and
- * words, so the two parts cannot contradict each other, and a name leads to
+ * EVERY ANSWER IS A BOX OF THE CHECKLIST (`visionHaekchen.ts`), state, sign
+ * and words, so the two parts cannot contradict each other, and a name leads to
  * the very line the answer stands in. The licence alone is asked once for
  * everything before the Gesetzblatt, where the checklist asks it per
  * document.
@@ -23,7 +23,7 @@
  */
 import { VISION_CHANGES_PATH, VISION_DOC_PARAM, VISION_SOURCE_PARAM, visionSourceId, type VisionStelle } from '#shared/utils/visionAddress'
 import { VISION_BESTAND, VISION_STELLEN, type VisionAntwort } from './visionBestand'
-import { visionListe, visionListHref, type VisionDokument } from './visionHaekchen'
+import { VISION_LISTE_DE, visionListe, visionListHref, visionZeichen, type VisionDokument, type VisionZeichen } from './visionHaekchen'
 
 /** `box`: the document and the entry of the checklist that answer it; none for the licence. */
 export interface VisionStationsfrage { key: string; frage: string; box?: readonly [VisionDokument, string] }
@@ -91,7 +91,7 @@ export const VISION_STATIONSFRAGEN: readonly VisionStationsgruppe[] = [
 ]
 
 /** One of the ten on a question: its name leads to the line of its checklist that says the same. */
-export interface VisionStellenantwort { key: VisionStelle; name: string; stand: VisionAntwort; worte: string; href: string }
+export interface VisionStellenantwort { key: VisionStelle; name: string; stand: VisionAntwort; /** How it is drawn: as its box there. */ zeichen: VisionZeichen; worte: string; href: string }
 
 const zeile = (stelle: VisionStelle, dokument: VisionDokument) => visionListe(stelle).flatMap((g) => g.zeilen).find((z) => z.key === dokument)!
 /** The address of one line of a publisher's checklist, opened and in view. */
@@ -103,21 +103,21 @@ export function visionZuFrage({ box }: VisionStationsfrage): VisionStellenantwor
   return VISION_STELLEN.map(({ key, name }) => {
     if (!box) {
       const [stand, worte] = VISION_BESTAND[key].lizenz
-      return { key, name, stand, worte, href: visionListHref(key) }
+      return { key, name, stand, zeichen: stand, worte, href: visionListHref(key) }
     }
     const [dokument, punkt] = box
-    const { stand, worte } = zeile(key, dokument).angaben.find((a) => a.key === punkt)!
-    return { key, name, stand, worte, href: zeileHref(key, dokument) }
+    const angabe = zeile(key, dokument).angaben.find((a) => a.key === punkt)!
+    return { key, name, stand: angabe.stand, zeichen: visionZeichen(angabe), worte: angabe.worte, href: zeileHref(key, dokument) }
   })
 }
 
 /** The same with those together who say it in the same words, and the words once; each group where its first stands. */
-export function visionGleicheAntworten(antworten: readonly VisionStellenantwort[]): { stand: VisionAntwort; worte: string; stellen: VisionStellenantwort[] }[] {
-  const gruppen: { stand: VisionAntwort; worte: string; stellen: VisionStellenantwort[] }[] = []
+export function visionGleicheAntworten(antworten: readonly VisionStellenantwort[]): { zeichen: VisionZeichen; worte: string; stellen: VisionStellenantwort[] }[] {
+  const gruppen: { zeichen: VisionZeichen; worte: string; stellen: VisionStellenantwort[] }[] = []
   for (const a of antworten) {
-    const gleiche = gruppen.find((g) => g.stand === a.stand && g.worte === a.worte)
+    const gleiche = gruppen.find((g) => g.zeichen === a.zeichen && g.worte === a.worte)
     if (gleiche) gleiche.stellen.push(a)
-    else gruppen.push({ stand: a.stand, worte: a.worte, stellen: [a] })
+    else gruppen.push({ zeichen: a.zeichen, worte: a.worte, stellen: [a] })
   }
   return gruppen
 }
@@ -130,12 +130,24 @@ const STRUKTUR: readonly { name: string; dokumente: readonly VisionDokument[] }[
   { name: 'Landtag und Parlament', dokumente: ['antrag', 'verfahren', 'beschluss'] },
   { name: 'Gesetzblatt', dokumente: ['gesetzblatt'] },
 ]
-/** Per station the ten marks, and whose they are in words. */
-export const visionStrukturzeilen = (): { name: string; wer: string; marks: VisionAntwort[] }[] => STRUKTUR.map(({ name, dokumente }) => {
-  const drin = VISION_STELLEN.filter(({ key }) => dokumente.every((d) => zeile(key, d).struktur!.stand === 'ja'))
+/** One mark for a station's documents: there when all are, waiting when nothing that is missing can be begun alone. */
+function strukturzeichen(stelle: VisionStelle, dokumente: readonly VisionDokument[]): VisionZeichen {
+  const offen = dokumente.map((d) => visionZeichen(zeile(stelle, d).struktur!)).filter((z) => z !== 'ja')
+  if (!offen.length) return 'ja'
+  return offen.every((z) => z === 'wartet') ? 'wartet' : 'fehlt'
+}
+/** Per station the ten marks, and whose the full ones are in words. */
+export const visionStrukturzeilen = (): { name: string; wer: string; marks: VisionZeichen[] }[] => STRUKTUR.map(({ name, dokumente }) => {
+  const marks = VISION_STELLEN.map(({ key }) => strukturzeichen(key, dokumente))
+  const drin = VISION_STELLEN.filter((_, i) => marks[i] === 'ja')
   const wer = drin.length === VISION_STELLEN.length ? 'alle zehn' : drin.length ? `nur ${drin.map((s) => (s.key === 'bund' ? 'der Bund' : s.name)).join(', ')}` : 'noch niemand'
-  return { name, wer, marks: VISION_STELLEN.map((s) => (drin.includes(s) ? 'ja' as const : 'fehlt' as const)) }
+  return { name, wer, marks }
 })
+/** The marks of that figure in words. */
+export const VISION_STRUKTUR_LEGENDE: readonly { mark: VisionZeichen; label: string }[] = [
+  { mark: 'ja', label: 'in der gemeinsamen Datenstruktur' },
+  { mark: 'wartet', label: VISION_LISTE_DE.legende.wartet },
+]
 
 export const VISION_STATIONEN_DE = {
   heading: 'Welche Antworten heute fehlen',
@@ -143,7 +155,8 @@ export const VISION_STATIONEN_DE = {
     'Wir haben die sieben Fragen an jeder Station konkret gestellt und beim Bund und bei allen neun Ländern nachgesehen. Hier zählt, ob es die Antwort überhaupt gibt, egal ob auf einer Website, in einem PDF oder anders. Ein Klick auf eine Frage zeigt, wer sie beantwortet, und jeder Name führt zu dem, was diese Stelle dafür noch braucht.',
     'Für Programme gesperrt sind das Register des Tiroler Landtags und die Protokolle des Kärntner Landtags: Menschen können sie lesen, Programme nicht. Darum konnten wir dort nicht jede Antwort nachsehen.',
   ],
-  legende: { ja: 'beantwortet', fehlt: 'fehlt ganz oder teils', gesperrt: 'für Programme gesperrt' } satisfies Record<VisionAntwort, string>,
+  /** „beantwortet“ is this part's own; the others are the checklist's words. */
+  legende: { ...VISION_LISTE_DE.legende, ja: 'beantwortet' } satisfies Record<VisionZeichen, string>,
   kopf: { frage: 'Frage', zahl: 'Beantwortet' },
   ueberall: 'Überall schon veröffentlicht:',
   zahl: (antworten: readonly { stand: VisionAntwort }[]) => {

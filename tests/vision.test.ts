@@ -37,7 +37,7 @@ import {
   type VisionListengruppe,
 } from '../app/utils/visionHaekchen'
 import * as MELDEN from '../app/utils/visionMelden'
-import { VISION_STATIONEN_DE, VISION_STATIONSFRAGEN, visionGleicheAntworten, visionStrukturzeilen, visionZuFrage } from '../app/utils/visionStationen'
+import { VISION_STATIONEN_DE, VISION_STATIONSFRAGEN, VISION_STRUKTUR_LEGENDE, visionGleicheAntworten, visionStrukturzeilen, visionZuFrage } from '../app/utils/visionStationen'
 import * as TEXTE from '../app/utils/visionTexte'
 import { visionOpenAt, visionToggleTo } from '../app/utils/visionZeilen'
 import * as ZIEL from '../app/utils/visionZiel'
@@ -470,7 +470,7 @@ describe('the questions per station', () => {
         }
         const [dok, punkt] = f.box
         const box = visionListe(a.key).flatMap((g) => g.zeilen).find((z) => z.key === dok)!.angaben.find((x) => x.key === punkt)!
-        expect([a.stand, a.worte], `${f.frage} ${a.name}`).toEqual([box.stand, box.worte])
+        expect([a.stand, a.zeichen, a.worte], `${f.frage} ${a.name}`).toEqual([box.stand, visionZeichen(box), box.worte])
         expect(a.href).toBe(`${VISION_CHANGES_PATH}?quelle=${visionSourceId(a.key)}&dokument=${dok}#dokument-${dok}`)
       }
     }
@@ -525,7 +525,7 @@ describe('the questions per station', () => {
     for (const f of fragen) {
       const gruppen = visionGleicheAntworten(f.antworten)
       expect(gruppen.flatMap((g) => g.stellen.map((s) => s.key)).sort(), f.frage).toEqual(VISION_STELLEN.map((s) => s.key).sort())
-      expect(new Set(gruppen.map((g) => `${g.stand}|${g.worte}`)).size, f.frage).toBe(gruppen.length)
+      expect(new Set(gruppen.map((g) => `${g.zeichen}|${g.worte}`)).size, f.frage).toBe(gruppen.length)
     }
   })
 
@@ -537,6 +537,18 @@ describe('the questions per station', () => {
       ['Landtag und Parlament', 'noch niemand'],
       ['Gesetzblatt', 'alle zehn'],
     ])
+  })
+
+  it('draw what is missing there as the checklist does: nobody can fill it alone', () => {
+    const STRUKTUR: Record<string, string[]> = { Entwurf: ['entwurf'], Stellungnahmen: ['stellungnahmen'], Regierungsvorlage: ['vorlage'], 'Landtag und Parlament': ['antrag', 'verfahren', 'beschluss'], Gesetzblatt: ['gesetzblatt'] }
+    for (const z of visionStrukturzeilen()) {
+      VISION_STELLEN.forEach(({ key, name }, i) => {
+        const boxen = visionListe(key).flatMap((g) => g.zeilen).filter((x) => STRUKTUR[z.name]!.includes(x.key)).map((x) => visionZeichen(x.struktur!)).filter((x) => x !== 'ja')
+        expect(new Set(boxen), `${z.name}: ${name}`).toEqual(new Set(z.marks[i] === 'ja' ? [] : [z.marks[i]]))
+      })
+    }
+    // The legend explains the marks that are drawn, and no other.
+    expect(new Set(visionStrukturzeilen().flatMap((z) => z.marks))).toEqual(new Set(VISION_STRUKTUR_LEGENDE.map((l) => l.mark)))
   })
 })
 

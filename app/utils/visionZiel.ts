@@ -64,7 +64,7 @@ export const VISION_NUTZEN_DE = {
 /* ------------------------------------------------------------------ */
 
 export const VISION_RIS_DE = {
-  heading: 'Eine gemeinsame Datenstruktur gibt es erst am Ende des Weges',
+  heading: 'Eine gemeinsame Datenstruktur',
   text: 'Die fertigen Gesetze stehen im RIS, dem Rechtsinformationssystem des Bundes, bei allen zehn in einer gemeinsamen Datenstruktur, also dieselben Angaben in derselben Ordnung, mit fester Adresse und offener Lizenz. Jedes Land hat das selbst beschlossen. Auf dem Weg dorthin veröffentlicht jede Stelle auf ihre Weise. Nur der Bund stellt auch seine Entwürfe und Regierungsvorlagen ins RIS. Das Parlament hat eine Datenstruktur, aber eine eigene.',
   bild: {
     caption: 'Wer welche Station in der gemeinsamen Datenstruktur veröffentlicht',

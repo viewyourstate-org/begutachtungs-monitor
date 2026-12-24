@@ -8,7 +8,7 @@
  * the finished laws and what comes before them.
  */
 import { VISION_RIS_DE as DE } from '~/utils/visionZiel'
-import { visionStrukturzeilen } from '~/utils/visionStationen'
+import { VISION_STRUKTUR_LEGENDE, visionStrukturzeilen } from '~/utils/visionStationen'
 
 const ZEILEN = visionStrukturzeilen()
 /* By the figure's own width: from 44rem name, marks and words side by side.
@@ -19,6 +19,7 @@ const ROW = 'grid max-w-90 grid-cols-[minmax(0,1fr)_auto] items-center gap-x-4 @
 
 <template>
   <ChartFigure :caption="DE.bild.caption" class="@container">
+    <VisionLegende :eintraege="VISION_STRUKTUR_LEGENDE" class="mb-4" />
     <div :class="ROW"><VisionZehnKopf class="col-span-full @[44rem]:col-start-2 @[44rem]:col-end-3" /></div>
     <ul role="list" class="mt-1.5 space-y-4 @[44rem]:space-y-3">
       <li v-for="z in ZEILEN" :key="z.name" :class="ROW" class="gap-y-1.5">

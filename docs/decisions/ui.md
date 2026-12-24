@@ -1141,13 +1141,13 @@ the reasoning in full stands in that component's header comment.
   and the line just clicked stays under the pointer when one above it closes
   (`useStayPut`).
 - **A mark differs in shape, not in shade alone** (`VisionMark`): full in
-  ink, an empty frame for missing in whole or in part, a struck-through frame
-  for closed to programs. The checklist beside it draws boxes instead
-  (`VisionKaestchen`), because its answer is yes or no.
-  The same frame means the same in both; a dashed box, „wartet", is the
-  checklist's alone. A mark is hidden from a screen reader and its words stand
-  beside it: the count at a row of ten, the state at a name. The legend
-  stands at the head of the sheet and lists only the marks its table draws.
+  ink, an empty frame for missing in whole or in part, a dashed one for what
+  waits for a solution for all ten, a struck-through frame for closed to
+  programs. The checklist beside it draws boxes instead (`VisionKaestchen`),
+  because its answer is yes or no. The same frame means the same in both.
+  A mark is hidden from a screen reader and its words stand beside it: the
+  count at a row of ten, the state at a name. The legend stands at the head
+  of the sheet or figure and lists only the marks drawn there.
   Rejected on `/datenlage` and still out: a mark that answers two questions
   at once (fill for the source, frame for the monitor; it took a legend of
   its own), eight marks for eight states, upright column heads on a phone

@@ -1,17 +1,16 @@
 <script setup lang="ts">
 /**
  * The ten who make laws as ten marks in a row, the Bund first
- * (`VisionMark`, `VisionZehnKopf`): ink is there, empty is missing, struck
- * through is where nobody could look.
+ * (`VisionMark`, `VisionZehnKopf`).
  *
  * Where ten marks at full size do not fit, they shrink and keep their gap: on
  * a phone they touched, and at 320 px they pushed the page sideways.
  *
  * Hidden from screen readers with its marks: the caller prints the figure.
  */
-import type { VisionAntwort } from '~/utils/visionBestand'
+import type { VisionZeichen } from '~/utils/visionHaekchen'
 
-defineProps<{ marks: readonly VisionAntwort[] }>()
+defineProps<{ marks: readonly VisionZeichen[] }>()
 </script>
 
 <template>

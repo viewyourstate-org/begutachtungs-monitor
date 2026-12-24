@@ -82,9 +82,12 @@ table. What an entry holds, and the other areas: `docs/decisions.md`.
   the RIS because each Land decided so itself. How many changes one institution
   decides alone stands on the third part, where they can be read.
 - **A mark means one thing on all three parts** (24.12.2026; `VisionMark`):
-  ink is there, an empty frame is missing in whole or in part, struck through
-  is closed to programs. The missing one was dotted until the checklist got a
-  dashed box for „wartet": two broken frames with two meanings (maintainer).
+  ink is there, an empty frame is missing in whole or in part, a dashed one
+  waits for a solution for all ten, struck through is closed to programs. The
+  sign comes from one function (`visionZeichen`), so a name in the second part
+  leads to a box drawn the same. For some hours the second part drew „wartet"
+  as an empty frame: its first figure showed 38 gaps as if each could be
+  closed by the one it stood under, and none can (maintainer).
   The grey „in part" went with the table that needed it (below, „The second
   part"). A row of ten (`VisionZehn`) says how many of the ten, in the same
   marks. The checklist has boxes of its own (`VisionKaestchen`): as a square,
@@ -261,7 +264,10 @@ table. What an entry holds, and the other areas: `docs/decisions.md`.
   Gesetzblatt 10. The page is about the ten being able to coordinate
   (maintainer, the same day: the monitor is not the main reason), and this is
   the figure that says it. The monitor is named as proof only. Before, two
-  lines showed the Gesetzblatt beside the Entwurf, after the questions.
+  lines showed the Gesetzblatt beside the Entwurf, after the questions. Its
+  heading is the subject alone, „Eine gemeinsame Datenstruktur"; „… gibt es
+  erst am Ende des Weges" discouraged, over a section that begins with what
+  all ten have done already (maintainer).
 - **Under each question a line says whether there is a standard for it
   already** (maintainer, 24.12.2026), in plain words first and the name last,
   which leads to that standard in our proposal. Each says whose it is,
