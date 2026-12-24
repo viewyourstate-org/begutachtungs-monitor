@@ -15,7 +15,7 @@
  * would read as a plan's step; „Datenstruktur", never „Form" or „Schema";
  * links refer back, never ahead.
  *
- * The counts of federal laws and Vorlagen come from `/zahlen`'s record
+ * The counts of the Bund's Vorlagen come from `/zahlen`'s record
  * (`BEDINGUNGEN`), never typed. The other figures are dated readings;
  * their sources stand in `docs/research/vision-bestandsaufnahme.md`.
  *
@@ -38,8 +38,8 @@ const { accounts } = BEDINGUNGEN
 const [IM_GANZEN, EINZELNE, NUR_ERWAEHNT, NICHTS_DAZU] = accounts.classes as [number, number, number, number]
 
 export const VISION_DE = {
-  /** The h1's large line, under the page's name (`PAGE_NAME_DE`), cut where it breaks on a wide window. */
-  spruch: ['Handlungsfähig bleibt,', 'wer sich koordinieren kann'],
+  /** The sentence to remember, first in the lead and set bold there (`VisionRahmen`). */
+  spruch: 'Handlungsfähig bleibt, wer sich koordinieren kann.',
   description: 'Wie ein Gesetz in Österreich entsteht, warum man seinen Weg so schwer verfolgen kann und was Bund und Länder dafür veröffentlichen müssten: die Vision des Begutachtungs-Monitors, mit einem Gesetz aus Salzburg als Beispiel.',
   lead: [
     'Vom ersten Entwurf bis zum Gesetzblatt sollte jede und jeder nachsehen können, was mit einem Gesetz geschieht, wo man mitreden kann und was aus den Stellungnahmen wurde. Beim Bund und in jedem Land. So wüssten auch die zehn Gesetzgeber voneinander und könnten sich abstimmen. Heute gelingt das nur mit viel Mühe.',
@@ -144,7 +144,6 @@ export const VISION_WEGE_DE = {
     ],
   },
   mehr: { before: 'Alle Wege, auch die der EU und der Volksbegehren, stehen unter ', after: '.' },
-  zahl: 'Wie viele Bundesgesetze hatten eine Begutachtung?',
 } as const
 
 /* ------------------------------------------------------------------ */
@@ -427,7 +426,7 @@ export const VISION_QUELLEN: Readonly<Record<VisionTeil, readonly VisionQuelle[]
   worum: [
     [
       ...QUELLE_BESTAND,
-      ' Die Zahlen zu den Bundesgesetzen, Fristen und Regierungsvorlagen des Bundes stammen von der Seite ',
+      ' Wie viele Regierungsvorlagen des Bundes etwas zur Begutachtung sagen, steht unter ',
       { label: 'Begutachtung im Bund in Zahlen', href: '/zahlen' },
       '.',
     ],

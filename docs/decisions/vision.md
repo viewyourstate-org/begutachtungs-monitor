@@ -56,12 +56,12 @@ table. What an entry holds, and the other areas: `docs/decisions.md`.
   steps and no date, because nobody agreed on any, and the third part says
   so under „Der Weg dorthin hat schon begonnen". The framing exception it needs, and its
   edge: `framing.md`, „One place states a goal".
-- **„Handlungsfähig bleibt, wer sich koordinieren kann" is the page's large
-  line** (maintainer, 23.12.2026), under the page's name and in one h1 with
-  it. The name stays, small: the doors and the window's title use it, and
-  the large line alone does not say that this is about laws. It took the
-  place of „Den Weg jedes Gesetzes verfolgen können", which the first
-  sentence says anyway and the homepage's door still does.
+- **„Handlungsfähig bleibt, wer sich koordinieren kann." is the first
+  sentence, in bold** (maintainer, 24.12.2026). It is the one to remember.
+  For a day it was the page's large line; there it stood before anything
+  that explained it, and three readers in a row took nothing from it. The
+  large line is the part's name now, as on the other two, and the lead's
+  end („könnten sich abstimmen") comes back to the sentence.
 - **The opening is the goal, the trouble, and the proof that it works**
   (maintainer, 23.12.2026): the finished laws of all ten stand in the RIS
   because each Land decided so itself. How many changes one institution
@@ -117,6 +117,22 @@ table. What an entry holds, and the other areas: `docs/decisions.md`.
   once. „10 von 24" names no Land, because the official list names none, and
   says „auch Sache der Länder", since a ministry is responsible for each as
   well.
+- **One structure is drawn as ten that look alike, never as a middle**
+  (maintainer, 24.12.2026; `VisionAufbau`). A circle of ten joined to a box
+  „dieselbe Datenstruktur" read as if everything were run centrally, and a
+  data structure is no place: it is how each of the ten publishes. So the
+  ten keep a sheet each in both pictures, and what changes is the order on
+  it. One detail is marked, the end of the Frist, which all ten name while it
+  runs: ten strokes today, one in the goal, and those are the two figures.
+  Only the Bund and „neun Länder" are named, since how a sheet is laid out
+  says nothing about the one it stands for. The sentence under it says who
+  decides, with the RIS as the proof: a shared place, run by the Bund, and
+  each Land decides what stands in its own Gesetzblatt.
+- **What helps a group has to come from the data structure** (maintainer,
+  24.12.2026; `VISION_NUTZEN_DE`). How short the Frist is went, since data
+  makes none longer, and so did products a company could build, which
+  convinced nobody who read it. Words with a quarrel in them („streiten")
+  stay out of what is to be gained.
 - **An answer is published, a proven gap, or closed to programs, and each has
   its evidence** (`docs/research/vision-bestandsaufnahme.md`, one row per
   answer; `tests/vision.test.ts` holds the page against it). One proven gap
@@ -268,7 +284,9 @@ table. What an entry holds, and the other areas: `docs/decisions.md`.
   in; „Was es schwer macht", four cards; the RIS as a section of its own;
   the list of the example's gaps under its table, which the table says
   itself; clearing out old law (the figures 5,000 and 2,450), another
-  subject; the six-week Regelfrist of 2013, a rule on time and not on data.
+  subject; the six-week Regelfrist of 2013, a rule on time and not on data;
+  how many federal laws had a Begutachtung, a bar that stands on `/zahlen`
+  and says nothing about why the data matters.
 
 ## What the monitor does not read is ours to close
 

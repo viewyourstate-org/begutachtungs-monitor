@@ -90,7 +90,6 @@ import { KLUBS_SECTION_LIVE, MINISTRIES_SECTION_LIVE, MINISTRY_PREVIEW_PARAM, pr
 import { DATEN_BACK_DE, DATEN_TITLE_DE } from '#shared/utils/daten'
 import type { Yardstick } from '~/components/data/YardstickFrame.vue'
 import { columnsStyle, regelfallTone, type ChartColumn, type StackRow, type StackTone } from '~/utils/chart'
-import { LAW_STACK, LAW_STACK_SOURCES, lawStackRows, PARLIAMENT_BILLS_LIST, RIS_BGBL_LIST } from '~/utils/lawStack'
 import { viewOfAccountExample, viewOfSharedVorlage } from '~/utils/accountExampleRow'
 import { viewOfEarlyRow } from '~/utils/earlyRowView'
 import { viewOfMoverLaw, viewOfTimeLaw } from '~/utils/lawRowView'
@@ -133,6 +132,7 @@ import {
   fristStartDe,
   fristWholeDe,
   LAW_ROUTES,
+  lawRouteMeters,
   lawsWholeDe,
   leftOutHeadDe,
   leftOutViews,
@@ -144,7 +144,7 @@ import {
   sharedViews,
   startComparedDe,
 } from '#shared/utils/bedingungen'
-import { LAW_ROUTE_DE } from '#shared/utils/lawRoutes'
+import { LAW_ROUTE_DE, type LawRoute } from '#shared/utils/lawRoutes'
 import {
   GRECO_YARDSTICK,
   LAW_ROW_LEAD_DE,
@@ -226,9 +226,15 @@ const lawsWithoutLink = { path: BUND_DRAFTS_PATH, query: { begutachtung: 'ohne',
  * the fullest class in ink, the in-between ones in grey, the class where
  * nothing took place or nothing is said hollow, the gap of the sources
  * dashed and set apart. The order is the record's (`LAW_ROUTES`,
- * `ACCOUNT_CLASS_DE`): ways and statements, never actors. The laws' tones
- * stand in `lawStack.ts`, which `/vision` draws with too.
+ * `ACCOUNT_CLASS_DE`): ways and statements, never actors.
  */
+const LAW_STACK: Record<LawRoute, Pick<StackRow, 'term' | 'apart'> & { tone: StackTone }> = {
+  consulted: { tone: 'ink' },
+  committee: { tone: 'dark', term: 'bedingungen-ausschussbegutachtung' },
+  exempt: { tone: 'mid', term: 'bedingungen-budgetverfahren' },
+  none: { tone: 'hollow', term: 'bedingungen-ohne-begutachtung' },
+  unknown: { tone: 'dashed', term: 'bedingungen-nicht-feststellbar', apart: true },
+}
 const ACCOUNT_STACK: Record<string, Pick<StackRow, 'tone' | 'apart'>> = {
   k1: { tone: 'ink' },
   k2: { tone: 'dark' },
@@ -236,7 +242,7 @@ const ACCOUNT_STACK: Record<string, Pick<StackRow, 'tone' | 'apart'>> = {
   k4: { tone: 'hollow' },
   k5: { tone: 'dashed', apart: true },
 }
-const lawStack: StackRow[] = lawStackRows()
+const lawStack: StackRow[] = lawRouteMeters().map((m) => ({ ...m, ...LAW_STACK[m.key as LawRoute] }))
 
 /*
  * WHAT BECAME OF THE DRAFTS (17.12.2026), in the order of the procedure and
@@ -384,30 +390,32 @@ const moverEntries = computed(() => movers.value.flatMap((m) => m.items.map((l) 
  * address that relies on it cannot be checked to filter. The Bund's two
  * lists of drafts come from the one home of the sources' addresses
  * (`shared/utils/quellenAdressen.ts`, 05.12.2026); the lists of the
- * stations after the Begutachtung stand with the bar of the laws
- * (`lawStack.ts`), which `/vision` draws too. */
+ * stations after the Begutachtung are this page's alone. */
 const PARLIAMENT_ME_LIST = BUND_ADDRESSES.parlament.href
+const PARLIAMENT_RV_LIST = 'https://www.parlament.gv.at/recherchieren/gegenstaende/gesetzesinitiativen/'
+const RIS_BGBL = 'https://www.ris.bka.gv.at/Bgbl-Auth/'
 const RIS_BEGUT = BUND_ADDRESSES.ris.href
 const at = (source: SourceEntry, href: string): SourceEntry => ({ ...source, href })
 
 const MINISTERIALENTWUERFE: SourceEntry = { what: 'Ministerialentwürfe', publisher: 'parlament', terms: 'keine-lizenz', href: PARLIAMENT_ME_LIST }
 // Counted by date, never named; no grant (`/quellen`).
 const STELLUNGNAHMEN: SourceEntry = { what: 'Stellungnahmen', publisher: 'parlament', terms: 'keine-lizenz' }
-const REGIERUNGSVORLAGEN = at(parliamentProcedureSource('Regierungsvorlagen'), PARLIAMENT_BILLS_LIST)
+const REGIERUNGSVORLAGEN = at(parliamentProcedureSource('Regierungsvorlagen'), PARLIAMENT_RV_LIST)
 const BEGUTACHTUNGEN = at(risSource('Begutachtungen'), RIS_BEGUT)
+const SOURCES_LAWS: SourceEntry[] = [MINISTERIALENTWUERFE, at(parliamentProcedureSource('Gesetzesvorschläge'), PARLIAMENT_RV_LIST), at(risSource('Bundesgesetzblatt'), RIS_BGBL), BEGUTACHTUNGEN]
 const SOURCES_FRIST: SourceEntry[] = [MINISTERIALENTWUERFE, BEGUTACHTUNGEN]
 const SOURCES_VORLAGE: SourceEntry[] = [MINISTERIALENTWUERFE, REGIERUNGSVORLAGEN, STELLUNGNAHMEN]
-const SOURCES_ACCOUNTS: SourceEntry[] = [at(parliamentDocumentSource('Erläuterungen der Regierungsvorlagen', 'rv'), PARLIAMENT_BILLS_LIST), STELLUNGNAHMEN]
+const SOURCES_ACCOUNTS: SourceEntry[] = [at(parliamentDocumentSource('Erläuterungen der Regierungsvorlagen', 'rv'), PARLIAMENT_RV_LIST), STELLUNGNAHMEN]
 const SOURCES_MINISTRIES: SourceEntry[] = [MINISTERIALENTWUERFE, REGIERUNGSVORLAGEN, BEGUTACHTUNGEN]
-/* What became of the drafts: the Ministerialentwürfe; Parliament's Gesetzesvorschläge, the Vorlagen they reached and the Anträge that carried their text, as `LAW_STACK_SOURCES` names them; the Erläuterungen of the Vorlagen, which „genannt" is read from, as `SOURCES_ACCOUNTS` names them; and the Bundesgesetzblatt their laws stand in. */
+/* What became of the drafts: the Ministerialentwürfe; Parliament's Gesetzesvorschläge, the Vorlagen they reached and the Anträge that carried their text, as `SOURCES_LAWS` names them; the Erläuterungen of the Vorlagen, which „genannt" is read from, as `SOURCES_ACCOUNTS` names them; and the Bundesgesetzblatt their laws stand in. */
 const SOURCES_STATIONEN: SourceEntry[] = [
   MINISTERIALENTWUERFE,
-  at(parliamentProcedureSource('Gesetzesvorschläge'), PARLIAMENT_BILLS_LIST),
-  at(parliamentDocumentSource('Erläuterungen der Regierungsvorlagen', 'rv'), PARLIAMENT_BILLS_LIST),
-  at(risSource('Bundesgesetzblatt'), RIS_BGBL_LIST),
+  at(parliamentProcedureSource('Gesetzesvorschläge'), PARLIAMENT_RV_LIST),
+  at(parliamentDocumentSource('Erläuterungen der Regierungsvorlagen', 'rv'), PARLIAMENT_RV_LIST),
+  at(risSource('Bundesgesetzblatt'), RIS_BGBL),
 ]
 /* The two figures of the laws one by one: Parliament's Gesetzesvorschläge (CC BY) give the Einlangen and name the movers, RIS's Bundesgesetzblatt the law and its Beschluss. */
-const SOURCES_ONE_BY_ONE: SourceEntry[] = [at(parliamentProcedureSource('Gesetzesvorschläge'), PARLIAMENT_BILLS_LIST), at(risSource('Bundesgesetzblatt'), RIS_BGBL_LIST)]
+const SOURCES_ONE_BY_ONE: SourceEntry[] = [at(parliamentProcedureSource('Gesetzesvorschläge'), PARLIAMENT_RV_LIST), at(risSource('Bundesgesetzblatt'), RIS_BGBL)]
 
 /*
  * The two ministries' tables, one grid each for head and rows. On the phone
@@ -477,7 +485,7 @@ const wegeColumns = (row: WegeNutzungRow): ChartColumn[] =>
   row.columns.map((c) => ({ label: c.label, part: c.perYear, count: formatNumberDe(c.count), figure: c.figure, tone: c.inPart ? 'dashed' : 'dark' }))
 const SOURCES_WEGE: SourceEntry[] = [
   MINISTERIALENTWUERFE,
-  at(parliamentProcedureSource('Gesetzesvorschläge und Staatsverträge'), PARLIAMENT_BILLS_LIST),
+  at(parliamentProcedureSource('Gesetzesvorschläge und Staatsverträge'), PARLIAMENT_RV_LIST),
   parliamentProcedureSource('Petitionen und Bürgerinitiativen'),
   // Parliament names no dataset and no licence for Volksbegehren (`/quellen`).
   { what: 'Volksbegehren', publisher: 'parlament', terms: 'keine-lizenz' },
@@ -573,8 +581,8 @@ const shareFigures = (m: (typeof allMinistries)[number]) => [
         <NuxtLink :to="lawsWithoutLink" class="link-nav">Die Gesetze ohne Begutachtung und mit Ausschussbegutachtung in der Liste</NuxtLink>
       </p>
       <template #credits>
-        <SectionCredits :as-of="formatDateDe(r.laws.readOn)" :sources="LAW_STACK_SOURCES" :marked="false" own="Zuordnung">
-          <SourceItems :sources="LAW_STACK_SOURCES" />
+        <SectionCredits :as-of="formatDateDe(r.laws.readOn)" :sources="SOURCES_LAWS" :marked="false" own="Zuordnung">
+          <SourceItems :sources="SOURCES_LAWS" />
         </SectionCredits>
       </template>
     </DataSection>

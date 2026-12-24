@@ -24,20 +24,23 @@ const NICHTS_DAZU = accounts.classes[3]
 export const VISION_NUTZEN_DE = {
   heading: 'Eine gemeinsame Datenstruktur nützt allen',
   lead: 'Oft trifft eine Aufgabe mehrere Gesetzgeber zugleich, etwa wenn eine Richtlinie der EU umzusetzen ist. Heute ist es mühsam, voneinander zu wissen. Einfach wird es, wenn alle zehn dieselben Angaben in derselben Ordnung veröffentlichen, als Daten, die Programme direkt abrufen können. Das ist mit einer gemeinsamen Datenstruktur gemeint.',
-  /** The two pictures (`VisionNetz`): from one of the ten go nine lines today, and one in the goal. */
-  netz: {
-    heute: { name: 'Heute', zahl: '10', text: 'Websites muss man kennen, um zu sehen, was gerade vorbereitet wird. Jede ist anders gebaut.' },
-    ziel: { name: 'Ziel', zahl: '1', text: 'Abfrage genügt, weil alle zehn in derselben Datenstruktur veröffentlichen.' },
-    mitte: ['dieselbe', 'Datenstruktur'],
+  /** The two pictures (`VisionAufbau`): ten sheets, today with ten strokes of the marker, in the goal with one. */
+  aufbau: {
+    caption: 'Gelb markiert: bis wann man mitreden kann',
+    heute: { name: 'Heute', zahl: '10', text: 'Websites, und jede ist anders gebaut. Wo das Ende der Frist steht, muss man auf jeder neu herausfinden.' },
+    ziel: { name: 'Ziel', zahl: '1', text: 'Abfrage genügt, weil jede Angabe bei allen zehn am selben Platz steht.' },
   },
+  // One shared structure is no central office, and the RIS is the proof: run
+  // by the Bund, filled by each Land with what it decided itself.
+  selbst: 'Dafür gibt niemand etwas aus der Hand: Jede Stelle veröffentlicht weiter selbst, gemeinsam ist nur die Datenstruktur. Bei den fertigen Gesetzen ist es schon so. Sie stehen alle im RIS, und doch bestimmt jedes Land selbst, was in seinem Gesetzblatt steht.',
   gruppen: [
     {
       heading: VISION_WER_DE.lebt,
       zeilen: [
-        { wer: 'Menschen und Vereine', text: 'finden jede Begutachtung an einem Ort und sehen, was aus ihrer Stellungnahme wurde. Zeit zum Suchen haben sie kaum: In dieser Gesetzgebungsperiode hatte mehr als die Hälfte der Entwürfe des Bundes höchstens vier Wochen Frist.' },
+        { wer: 'Menschen und Vereine', text: 'finden mit einer Suche alles, was zu ihrem Thema gerade in Begutachtung ist, beim Bund und in allen neun Ländern. Später sehen sie, was aus ihrer Stellungnahme wurde.' },
         { wer: 'Gemeinden', text: 'sehen selbst und früh, welche Aufgaben ein neues Gesetz ihnen bringt.' },
-        { wer: 'Unternehmen', text: 'sehen neue Regeln aller neun Länder, bevor sie gelten, und können auf offenen Daten Produkte bauen.' },
-        { wer: 'Medien und Forschung', text: 'streiten über dieselben Fakten, statt sie erst zusammenzusuchen.' },
+        { wer: 'Unternehmen', text: 'sehen früh, wo sich Regeln ändern, etwa im Baurecht der neun Länder, und können sich darauf einstellen.' },
+        { wer: 'Medien und Forschung', text: 'reden über dieselben Fakten, statt sie erst zusammenzusuchen.' },
       ],
     },
     {

@@ -21,20 +21,14 @@
  * The words stand in `app/utils/vision*.ts`, the evidence for every claim in
  * `docs/research/vision-bestandsaufnahme.md`.
  */
-import { BEDINGUNGEN, lawsWholeDe } from '#shared/utils/bedingungen'
-import { formatDateDe } from '#shared/utils/format'
 import { BUND_DRAFTS_PATH, LAENDER_DRAFTS_PATH, WEGE_PATH } from '#shared/utils/levelPaths'
 import { PAGE_NAME_DE, WEGE_NAME_STEM_DE } from '#shared/utils/pageNames'
 import { VISION_PATH } from '#shared/utils/visionAddress'
-import { LAW_STACK_SOURCES, lawStackRows } from '~/utils/lawStack'
 import { OPEN_BEGUTACHTUNG_QUERY } from '~/utils/levelPages'
 import { VISION_DE, VISION_EBENEN_DE, VISION_SCHLUSS_DE, VISION_WARUM_DE, VISION_WEGE_DE } from '~/utils/visionTexte'
 import { VISION_NUTZEN_DE } from '~/utils/visionZiel'
 
 usePageSeo({ title: PAGE_NAME_DE[VISION_PATH], description: VISION_DE.description })
-
-/* The laws by their way, as `/zahlen` draws them. */
-const laws = lawStackRows()
 
 const TUEREN = [
   { to: `${BUND_DRAFTS_PATH}${OPEN_BEGUTACHTUNG_QUERY}`, label: VISION_SCHLUSS_DE.mitreden.bund },
@@ -43,9 +37,7 @@ const TUEREN = [
 </script>
 
 <template>
-  <VisionRahmen teil="worum" :lead="VISION_DE.lead">
-    <template #titel>{{ VISION_DE.spruch[0] }} <span class="sm:block">{{ VISION_DE.spruch[1] }}</span></template>
-
+  <VisionRahmen teil="worum" :spruch="VISION_DE.spruch" :lead="VISION_DE.lead">
     <ProseSection id="ebenen" :heading="VISION_EBENEN_DE.heading">
       <p>{{ VISION_EBENEN_DE.lead }}</p>
       <VisionEbenen />
@@ -57,15 +49,6 @@ const TUEREN = [
       <p>
         {{ VISION_WEGE_DE.mehr.before }}<NuxtLink :to="WEGE_PATH" class="link-inline">{{ WEGE_NAME_STEM_DE }}</NuxtLink>{{ VISION_WEGE_DE.mehr.after }}
       </p>
-      <div class="mt-8">
-        <h3 class="text-lg font-semibold text-ink">{{ VISION_WEGE_DE.zahl }}</h3>
-        <ChartFigure :caption="lawsWholeDe()">
-          <StackChart :rows="laws" />
-        </ChartFigure>
-        <SectionCredits :sources="LAW_STACK_SOURCES" :marked="false" own="Zuordnung" :as-of="formatDateDe(BEDINGUNGEN.laws.readOn)">
-          <SourceItems :sources="LAW_STACK_SOURCES" />
-        </SectionCredits>
-      </div>
     </ProseSection>
 
     <ProseSection id="warum" :heading="VISION_WARUM_DE.heading">

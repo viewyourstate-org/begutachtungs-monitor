@@ -1,18 +1,19 @@
 <script setup lang="ts">
 /**
  * What the vision's three parts share (24.12.2026): the way back, the head
- * with the vision's name small over the part's large line, the three parts
+ * with the vision's name small over the part's, the three parts
  * (`VisionTeile`), and at the end the door to the next one, the part's own
  * close (slot `schluss`) and its sources.
  *
  * One h1: the name stays in it, because the doors and the window's title
- * call the page by it, and the large line alone does not say that this is
- * about laws (maintainer, 23.12.2026).
+ * call the page by it, and the part's name alone does not say that this is
+ * about laws (maintainer, 23.12.2026). `spruch` is the sentence to remember,
+ * bold before the lead's first.
  */
 import { DATEN_BACK_DE, DATEN_TITLE_DE } from '#shared/utils/daten'
 import { VISION_QUELLEN, VISION_SCHLUSS_DE, VISION_TEILE, VISION_TEILE_DE as DE, type VisionTeil } from '~/utils/visionTexte'
 
-const props = defineProps<{ teil: VisionTeil; lead: readonly string[] }>()
+const props = defineProps<{ teil: VisionTeil; spruch?: string; lead: readonly string[] }>()
 const at = VISION_TEILE.findIndex((t) => t.key === props.teil)
 const weiter = VISION_TEILE[at + 1]
 </script>
@@ -22,10 +23,10 @@ const weiter = VISION_TEILE[at + 1]
     <BackLink :to="DATEN_BACK_DE.to" :label="DATEN_BACK_DE.label" />
     <h1 class="page-title leading-tight sm:text-[2.6rem]">
       <span class="mb-2 block text-[0.6em] text-ink-secondary">{{ DATEN_TITLE_DE.vision }}<span class="sr-only">: </span></span>
-      <slot name="titel">{{ VISION_TEILE[at]!.name }}</slot>
+      {{ VISION_TEILE[at]!.name }}
     </h1>
     <div class="mt-6 space-y-5 leading-relaxed text-ink-secondary">
-      <p v-for="(absatz, i) in lead" :key="absatz" :class="i === 0 && 'text-lg leading-relaxed text-ink sm:text-xl sm:leading-relaxed'">{{ absatz }}</p>
+      <p v-for="(absatz, i) in lead" :key="absatz" :class="i === 0 && 'text-lg leading-relaxed text-ink sm:text-xl sm:leading-relaxed'"><template v-if="i === 0 && spruch"><strong class="font-semibold">{{ spruch }}</strong>{{ ' ' }}</template>{{ absatz }}</p>
     </div>
     <VisionTeile :teil="teil" class="mt-8" />
 

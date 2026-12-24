@@ -237,13 +237,21 @@ describe('the example and what would have to change', () => {
 })
 
 describe('the figures in the texts', () => {
-  const { accounts, frist } = BEDINGUNGEN
+  const { accounts } = BEDINGUNGEN
 
   it('hold for the record they come from', () => {
-    const upTo28 = Object.entries(frist.byDay).filter(([days]) => Number(days) <= 28).reduce((n, [, count]) => n + count, 0)
-    expect(upTo28 * 2, '„Mehr als die Hälfte der Entwürfe hatte höchstens vier"').toBeGreaterThan(frist.drafts)
     expect(VISION_BESTAND.bund.stationen.vorlage.mitreden[1]).toContain(`${accounts.classes[3]} von ${accounts.vorlagen} Vorlagen`)
     expect(JSON.stringify(ZIEL.VISION_EINWAENDE_DE)).toContain(`den ${accounts.vorlagen} Regierungsvorlagen dieser Gesetzgebungsperiode, die aus einem begutachteten Entwurf entstanden, sagen ${accounts.classes[3]} nichts`)
+  })
+
+  it('mark the end of the Frist on ten sheets, which all ten name while it runs', () => {
+    expect(ZIEL.VISION_NUTZEN_DE.aufbau.heute.zahl).toBe(String(VISION_STELLEN.length))
+    for (const { key, name } of VISION_STELLEN) {
+      const { ereignis, mitreden } = VISION_BESTAND[key].stationen.begutachtung
+      // Published as the day's answer or as the one on taking part; Tirol's second is closed to programs.
+      const named = [ereignis, mitreden].some(([mark, words]) => (mark === 'ja' && words.includes('Frist')) || words.startsWith('Das Ende der Frist steht da'))
+      expect(named, name).toBe(true)
+    }
   })
 
   it('of the six findings stand three for each side, each with its evidence', () => {
