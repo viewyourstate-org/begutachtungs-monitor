@@ -102,7 +102,7 @@ export const VISION_EINWAENDE_DE = {
     },
     {
       frage: 'Geben Länder und Landtage damit Kontrolle ab?',
-      kurz: 'Nein. Jede Institution entscheidet weiter selbst, was sie beschließt und ob sie mitmacht. Gemeinsam ist nur die Datenstruktur.',
+      kurz: 'Nein. Jede Institution entscheidet weiter selbst, was sie beschließt und ob sie mitmacht. Gemeinsam sind nur die Datenstruktur und der Ort für die Texte, das RIS.',
       mehr: [
         'Das RIS zeigt, wie das geht. Der Bund betreibt es, und trotzdem macht jedes Land seine Gesetze selbst kund, im eigenen Landesgesetzblatt (Art. 97 B-VG). Dass es im RIS steht, hat jedes Land selbst beschlossen. Die Verfassung erlaubt es und schreibt es nicht vor (Art. 15 Abs. 7 B-VG).',
         'Was zur gemeinsamen Datenstruktur gehört, legen Bund und Länder miteinander fest. Manches würde neu veröffentlicht, etwa der beschlossene Text, die Lizenz und was aus jeder Stellungnahme wurde.',
@@ -113,7 +113,7 @@ export const VISION_EINWAENDE_DE = {
       frage: 'Was kostet das?',
       kurz: 'Eine Zahl für das Ganze kennen wir nicht. Das meiste sind Einträge oder neue Felder in Programmen, die es schon gibt. Und Programmieren geht heute schneller als früher, weil KI dabei hilft.',
       mehr: [
-        'Manches braucht gar kein Programm, etwa eine Lizenz, ein Eintrag auf data.gv.at oder ein Feld im RIS, das es schon gibt. Die Register der Landtage bekommen Felder dazu. Für Entwürfe und Vorlagen wird das RIS einmal für alle neun Länder erweitert, wie 2014 für ihre Gesetzblätter. Am meisten Neues kommt bei den Stellungnahmen dazu, denn dafür gibt es noch keinen Standard.',
+        'Manches braucht gar kein Programm, etwa eine Lizenz, ein Eintrag auf data.gv.at oder ein Feld im RIS, das es schon gibt. Die Register der Landtage bekommen Felder dazu. Für Entwürfe, Vorlagen, Anträge und beschlossene Texte wird das RIS einmal für alle neun Länder erweitert, wie 2014 für ihre Gesetzblätter. Am meisten Neues kommt bei den Stellungnahmen dazu, denn dafür gibt es noch keinen fertigen Standard.',
         'Einen Anhaltspunkt gibt data.gv.at, das Verzeichnis offener Daten. Es wurde für das Informationsfreiheitsgesetz ausgebaut, weil Bund, Länder und Gemeinden dort seit 2025 ihre Informationen eintragen. 2023 schätzte die Bundesregierung dafür 800.000 Euro einmalig und 500.000 Euro im Jahr. 2025 ging der Bundeskanzler davon aus, dass die Kosten weit darunter liegen.',
         'Auch dieser Monitor ist mit Hilfe von KI entstanden. Er liest die Entwürfe des Bundes und aller neun Länder, obwohl jede Stelle sie anders veröffentlicht. Mehr Arbeit als ein ausgefülltes Feld ist ein geändertes Programm trotzdem: Jemand muss es beauftragen, prüfen und betreiben.',
         'Auf Dauer bleibt, was kein Programm abnimmt: jeden Entwurf liefern, jede Abstimmung eintragen, auf jede Stellungnahme antworten. Dafür muss niemand mehr auf Anfrage heraussuchen, was schon veröffentlicht ist.',
@@ -121,7 +121,7 @@ export const VISION_EINWAENDE_DE = {
     },
     {
       frage: 'Müssen Land und Landtag ihre Websites aufgeben oder alles doppelt pflegen?',
-      kurz: 'Weder noch. Jede Angabe wird nur einmal eingetragen, in der gemeinsamen Datenstruktur. Die Website bleibt und zeigt sie von dort.',
+      kurz: 'Weder noch. Jede Angabe wird nur einmal eingetragen, im RIS oder im eigenen Register. Die Website bleibt und zeigt sie von dort.',
       mehr: [
         'Das Parlament macht es schon so, in eigener Datenstruktur: Seine Website zeigt dieselben Angaben, die auch Programme dort abrufen können.',
         'Ein Landtag trägt weiter in sein Register ein. Ans RIS gehen nur Texte, wie heute das Gesetzblatt: vom Land Entwurf und Vorlage, vom Landtag Anträge und Beschlüsse. Ihre Websites zeigen sie von dort oder verlinken sie.',
@@ -150,23 +150,23 @@ export const VISION_EINWAENDE_DE = {
       frage: 'Muss ein Land oder ein Landtag warten, bis alle mitmachen?',
       kurz: 'Nein. Fehlende Angaben kann jede Stelle sofort bei sich ergänzen, etwa den Beginn der Frist, den Verweis auf den Entwurf oder eine Lizenz.',
       mehr: [
-        'Für die gemeinsame Datenstruktur braucht es bei Entwurf und Vorlage das RIS, bei den Stellungnahmen eine gemeinsame Regel. Was bis dahin ergänzt ist, wird später übernommen und muss nicht neu erhoben werden.',
+        'Für die gemeinsame Datenstruktur braucht es bei den Texten das RIS, bei Stellungnahmen und Verfahren eine gemeinsame Regel. Was bis dahin ergänzt ist, wird später übernommen und muss nicht neu erhoben werden.',
         'Jeder Entwurf, der im RIS steht, ist einer weniger, den man übersehen kann. Verlässlich wird die Suche aber erst, wenn alle zehn jeden Entwurf liefern.',
       ],
     },
     {
       frage: 'Wer legt die gemeinsame Datenstruktur fest?',
-      kurz: 'Bund und Länder miteinander, ihre Regierungen und Parlamente. Für das meiste gibt es schon Standards, nur für das Mitreden noch keinen fertigen.',
+      kurz: 'Bund und Länder miteinander, ihre Regierungen und Parlamente. Für das meiste gibt es schon Standards, nur für die Stellungnahmen noch keinen fertigen.',
       mehr: [
-        'Für das Mitreden an Gesetzen haben wir auch anderswo in Europa keinen fertigen Standard gefunden. Eine Grundlage gibt es: ELI‑DL beschreibt, wer etwas tut, wann und mit welchem Ergebnis. Welche Arten von Ereignissen und Dokumenten es gibt, legt jeder Staat selbst fest. Österreich kann also selbst bestimmen, welche Angaben zu Frist, Stellungnahme und Antwort dazugehören. Unser Vorschlag dafür steht oben.',
+        'Für Stellungnahmen zu Gesetzen haben wir auch anderswo in Europa keinen fertigen Standard gefunden. Eine Grundlage gibt es: ELI‑DL beschreibt, wer etwas tut, wann und mit welchem Ergebnis. Welche Arten von Ereignissen und Dokumenten es gibt, legt jeder Staat selbst fest. Österreich kann also selbst bestimmen, welche Angaben zu Frist, Stellungnahme und Antwort dazugehören. Unser Vorschlag dafür steht oben.',
         'Zur Einigung gehört auch, wer die gemeinsame Regel in Österreich betreut. Bei fertigen Gesetzen ist es das Bundeskanzleramt, denn es betreibt das RIS. Für den Weg davor haben wir keine zuständige Stelle gefunden.',
       ],
     },
     {
       frage: 'Ist der Bund nicht schon am Ziel?',
-      kurz: 'Noch nicht. Seine Entwürfe und Regierungsvorlagen stehen schon im RIS. Es fehlen feste Adressen, eine gemeinsame Nummer mit dem Parlament und meist auch die Antworten auf die Stellungnahmen.',
+      kurz: 'Noch nicht. Seine Entwürfe und Regierungsvorlagen stehen schon im RIS. Es fehlen feste Adressen, eine gemeinsame Verfahrensnummer mit dem Parlament und meist auch die Antworten auf die Stellungnahmen.',
       mehr: [
-        'Derselbe Entwurf steht im RIS und beim Parlament, aber ohne gemeinsame Nummer. Einzelne fehlen im RIS. Eine feste Adresse nach dem Standard ELI bekommt dort erst, was im Gesetzblatt steht. Das Parlament veröffentlicht Stellungnahmen und Verfahren in eigener Datenstruktur.',
+        'Derselbe Entwurf steht im RIS und beim Parlament, aber ohne gemeinsame Verfahrensnummer. Einzelne fehlen im RIS. Eine feste Adresse nach dem Standard ELI bekommt dort erst, was im Gesetzblatt steht. Das Parlament veröffentlicht Stellungnahmen und Verfahren in eigener Datenstruktur.',
         `Von den ${accounts.vorlagen} Regierungsvorlagen dieser Gesetzgebungsperiode, die aus einem begutachteten Entwurf entstanden, sagen ${NICHTS_DAZU} nichts darüber, was sie aus der Begutachtung übernommen haben. Gezählt ist das am ${formatDateDe(accounts.readOn)}.`,
       ],
     },

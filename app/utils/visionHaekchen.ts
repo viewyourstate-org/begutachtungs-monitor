@@ -91,9 +91,9 @@ interface DokumentDef {
 }
 
 const RIS_FELD = 'ein Feld im RIS. Das legt das Bundeskanzleramt an.'
-const LIZENZ_SATZ = 'einen Satz beim Dokument, dass man es weiterverwenden darf, am einfachsten mit CC BY 4.0.'
-const VERZEICHNIS = 'einen einzigen Eintrag (DCAT‑AP), der sagt, wo die Daten liegen und unter welcher Lizenz man sie weiterverwenden darf.'
-const LIZENZ_LANDTAG = 'einen Satz beim Dokument oder am Eintrag auf data.gv.at, dass man es weiterverwenden darf, am einfachsten mit CC BY 4.0.'
+const LIZENZ_SATZ = 'einen Satz, dass man die Dokumente weiterverwenden darf, am einfachsten mit CC BY 4.0. Einer für alle genügt.'
+const VERZEICHNIS = 'einen einzigen Eintrag dort (DCAT‑AP). Er sagt, wo die Daten liegen und unter welcher Lizenz man sie weiterverwenden darf.'
+const LIZENZ_LANDTAG = 'einen Satz, dass man die Dokumente weiterverwenden darf, am einfachsten mit CC BY 4.0. Einer für alle genügt, auch am Eintrag auf data.gv.at.'
 
 /**
  * Of the last ten Vorlagen to whose draft there are published Stellungnahmen,
@@ -120,10 +120,10 @@ export const VISION_DOKUMENTE: readonly DokumentDef[] = [
     angaben: [
       { key: 'text', name: 'Text', von: aus('entwurf', 'text') },
       { key: 'beginn', name: 'Beginn der Frist', von: aus('begutachtung', 'ereignis'), braucht: 'neben dem Ende der Frist auch den Tag, an dem sie beginnt.' },
-      { key: 'ende', name: 'Ende der Frist', von: fuerAlle(['ja', 'Steht da, solange die Frist läuft.']) },
+      { key: 'ende', name: 'Ende der Frist', von: fuerAlle(['ja', 'Steht da, solange die Frist läuft. Ob es danach bleibt, zählt beim Kästchen „Bleibt auffindbar“.']) },
       { key: 'an', name: 'Stellungnahme an', von: aus('begutachtung', 'mitreden'), braucht: { bund: RIS_FELD }, bundMit: 'bundeskanzleramt' },
       { key: 'eu', name: 'EU‑Richtlinie', von: aus('entwurf', 'zusammenhang'), braucht: { bund: RIS_FELD }, bundMit: 'bundeskanzleramt' },
-      { key: 'bleibt', name: 'Bleibt auffindbar', von: bleibt, braucht: 'eine Regel, dass Entwurf, Frist und Stellungnahmen auch nach dem Beschluss online bleiben.' },
+      { key: 'bleibt', name: 'Bleibt auffindbar', von: bleibt, braucht: 'eine Regel, dass Entwurf, Frist und Stellungnahmen auf Dauer online bleiben.' },
       { key: 'lizenz', name: 'Lizenz', von: lizenz, braucht: LIZENZ_SATZ },
     ],
     wie: 'Entwurf und Frist stehen im RIS wie heute das Gesetzblatt, die Frist in den Feldern BeginnBegutachtungsfrist und EndeBegutachtungsfrist.',
@@ -137,7 +137,7 @@ export const VISION_DOKUMENTE: readonly DokumentDef[] = [
       { key: 'verzeichnis', name: 'Eintrag auf data.gv.at', von: fuerAlle(['fehlt', 'Kein Eintrag für die Stellungnahmen.']), braucht: VERZEICHNIS },
       { key: 'lizenz', name: 'Lizenz', von: lizenz, braucht: 'die Frage beim Einreichen, ob man die Stellungnahme weiterverwenden darf.' },
     ],
-    wie: 'Zu jeder Stellungnahme gehört eine Datei mit denselben Feldnamen. Welche das sind, steht unten im Vorschlag.',
+    wie: 'Zu jeder Stellungnahme stehen dieselben Angaben in einer Datei. Welche das sind, steht unten im Vorschlag.',
   },
   {
     key: 'vorlage',
@@ -173,7 +173,7 @@ export const VISION_DOKUMENTE: readonly DokumentDef[] = [
   {
     key: 'gesetzblatt',
     name: 'Gesetzblatt',
-    struktur: { name: 'RIS‑Format', was: `${VISION_STANDARD_DE.ris} Alle zehn veröffentlichen es schon so.` },
+    struktur: { name: 'RIS‑Format', was: VISION_STANDARD_DE.ris },
     angaben: [
       { key: 'text', name: 'Text', von: fuerAlle(['ja', 'Im RIS, in Paragraphen gegliedert.']) },
       {
@@ -222,7 +222,7 @@ export const VISION_DOKUMENTE: readonly DokumentDef[] = [
       { key: 'verzeichnis', name: 'Eintrag auf data.gv.at', von: fuerAlle(['fehlt', 'Kein Eintrag des Landtags.']), braucht: VERZEICHNIS },
       { key: 'lizenz', name: 'Lizenz', von: lizenz, braucht: LIZENZ_LANDTAG },
     ],
-    wie: 'Tag, Ausschuss oder Plenum, Ergebnis und Klubs stehen als eigene Angaben da. Beim Mitreden steht ja oder nein, bis wann und an wen.',
+    wie: 'Tag, Ausschuss oder Plenum, Ergebnis und Klubs stehen als eigene Angaben da. Beim Mitreden steht ja oder nein, bis wann und wo.',
   },
   {
     key: 'beschluss',
@@ -352,6 +352,8 @@ export const VISION_EIGENES: Readonly<Record<VisionStelle, Eigenes>> = {
   sbg: {
     heute: { entwurf: 'Website und PDF', stellungnahmen: 'Website', vorlage: 'Register und PDF', gesetzblatt: null, antrag: 'Register und PDF', verfahren: 'eigenes Register', beschluss: 'fehlt' },
     kaestchen: {
+      // Without the Landesgesetz the other lines name: it leaves out the rights of others, so the Stellungnahmen too (§ 9 DDSG-Gesetz).
+      'stellungnahmen.lizenz': ['fehlt', 'Nicht angegeben, auch nicht bei den Einträgen des Landes auf data.gv.at.'],
       'vorlage.antwort': antworten('sbg', 'Es steht meist mit Grund in einem eigenen Abschnitt der Vorlage. Er geht nicht immer auf alle ein: Bei Vorlage Nr. 162 fasst er die kritischen Anregungen nur zusammen.'),
       'gesetzblatt.vorlage': ['ja', 'Im RIS, mit Nummer und Link in eigenen Feldern.'],
       'gesetzblatt.eu': EU_LEER,
@@ -538,7 +540,7 @@ export const VISION_GEMEINSAM: readonly VisionListengruppe[] = [
         key: 'adressen',
         name: 'Feste Adressen vergeben',
         struktur: null,
-        angaben: [fehlt('eli', 'Für alles vor dem Gesetzblatt', 'Eine feste Adresse (ELI) bekommt im RIS erst, was im Gesetzblatt steht.')],
+        angaben: [fehlt('eli', 'Für Entwürfe, Vorlagen, Anträge und beschlossene Texte', 'Eine feste Adresse (ELI) bekommt im RIS erst, was im Gesetzblatt steht.')],
         braucht: 'eine Anweisung im eigenen Haus und den Umbau des RIS.',
         wie: 'Auch Entwürfe, Vorlagen, Anträge und der beschlossene Text haben eine Adresse, wie sie heute das Gesetzblatt hat, zum Beispiel ris.bka.gv.at/eli/lgbl/SA/2025/53/20250616.',
       },
@@ -653,7 +655,7 @@ export const VISION_LISTE_DE = {
     `Die anderen ${mitAnderen} brauchen das Bundeskanzleramt oder eine gemeinsame Regel.`,
   ].join(' '),
   fuerAlle: 'Einmal für alle zehn',
-  fuerAlleLead: 'Damit alle zehn dasselbe eintragen, braucht es eine gemeinsame Regel. Und erst wenn das Bundeskanzleramt das RIS auch für Entwürfe und Vorlagen der Länder öffnet, können sie dort liefern wie heute ihr Gesetzblatt.',
+  fuerAlleLead: 'Damit alle zehn dasselbe eintragen, braucht es eine gemeinsame Regel. Und erst wenn das Bundeskanzleramt das RIS auch für Entwürfe, Vorlagen, Anträge und beschlossene Texte der Länder öffnet, können sie dort liefern wie heute ihr Gesetzblatt.',
   /** Under a line's name, and at a publisher's in the choice. A box struck through is named, or „3 von 8" would read as five that are missing. */
   gezaehlt: ({ da, von, gesperrt }: VisionZaehlung) => `${da} von ${von}${gesperrt ? `, ${gesperrt} gesperrt` : ''}`,
   schonBei: 'Schon vorhanden bei:',

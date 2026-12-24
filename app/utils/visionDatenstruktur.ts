@@ -46,12 +46,12 @@ const DOKUMENTE = [
     name: 'Jedes Dokument',
     felder: [
       { name: 'Adresse', text: 'die feste Adresse (ELI), sie gilt auch in zehn Jahren noch', imRis: 'gesetzblatt' },
-      { name: 'Verfahrensnummer', text: 'dieselbe auf allen Stationen, vergeben von der ersten, zum Beispiel entwurf/SA/2025/12. Werden zwei Entwürfe zusammengelegt, stehen beide Nummern da', imRis: 'neu' },
+      { name: 'Verfahrensnummer', text: 'eine Nummer für den ganzen Weg des Gesetzes, dieselbe auf allen Stationen. Vergeben wird sie an der ersten, zum Beispiel entwurf/SA/2025/12. Werden zwei Entwürfe zusammengelegt, stehen beide Nummern da', imRis: 'neu' },
       { name: 'Station davor', text: 'die Adresse des Dokuments, auf das dieses folgt, bei der Vorlage also des Entwurfs. Es können mehrere sein', imRis: 'gesetzblatt' },
       { name: 'Titel', text: 'der volle Titel' },
       { name: 'Stelle', text: 'wer es veröffentlicht, mit Land oder Bund' },
       { name: 'Tag', text: 'wann die Station beginnt: Versand, Beschluss der Regierung, Eingang, Beschluss oder Kundmachung' },
-      { name: 'Lizenz', text: 'ob man es weiterverwenden darf, am einfachsten CC BY 4.0, einmal für alle Dokumente oder bei jedem eigens' },
+      { name: 'Lizenz', text: 'dass man es weiterverwenden darf, am einfachsten mit CC BY 4.0, also frei, wenn man die Quelle nennt. Ein Satz für alle Dokumente genügt' },
     ],
   },
   {
@@ -73,7 +73,7 @@ const DOKUMENTE = [
       { name: 'Von', text: 'Organisation oder Privatperson' },
       { name: 'Veröffentlichung', text: 'mit Namen, ohne Namen oder nicht öffentlich' },
     ],
-    dazu: '„Station davor“ ist hier der Entwurf. Wenn es sie gibt, kommen Name, Text und der Paragraph dazu, um den es geht. Privatpersonen werden gezählt und nicht genannt, außer sie willigen ein. Wer die Einwilligung zurücknimmt, wird nicht mehr genannt, nur noch gezählt.',
+    dazu: '„Station davor“ ist hier der Entwurf. Wenn es sie gibt, kommen Name, Text und der Paragraph dazu, um den es geht. Privatpersonen werden gezählt und nicht genannt, außer sie willigen ein. Wer die Einwilligung zurücknimmt, wird nicht mehr genannt, nur noch gezählt. Die Lizenz gilt je Stellungnahme. Danach wird beim Einreichen gefragt.',
   },
   {
     key: 'vorlage',
@@ -151,8 +151,8 @@ const mit = (...keys: DokumentKey[]): readonly VisionDokumentVorschlag[] => keys
  */
 export const VISION_STANDARD_DE = {
   eli: 'Der europäische Standard für feste Adressen von Gesetzen, dazu einheitliche Angaben und Verweise zwischen ihnen.',
-  ris: 'Das Format (XML), in dem im RIS die Gesetzblätter und die Entwürfe des Bundes stehen.',
-  eliDl: 'Der europäische Standard für Entwürfe und Verfahren, eine Erweiterung von ELI: wer etwas tut, wann, mit welchem Ergebnis und unter welcher Nummer.',
+  ris: 'Das Format (XML), in dem im RIS die Gesetzblätter aller zehn stehen, beim Bund auch Entwürfe und Regierungsvorlagen.',
+  eliDl: 'Der europäische Standard für den Weg eines Gesetzes bis zum Beschluss, eine Erweiterung von ELI. Er hält fest, wer etwas tut, wann, mit welchem Ergebnis und unter welcher Nummer.',
   felder: 'Zu jeder Stellungnahme dieselben Angaben.',
   dcatAp: 'Der europäische Standard für Verzeichnisse offener Daten, wie data.gv.at eines ist.',
 } as const
@@ -244,7 +244,7 @@ const BEISPIEL = [
 export const VISION_VORSCHLAG_DE = {
   heading: 'Unser Vorschlag für die gemeinsame Datenstruktur',
   lead: 'Er nimmt die Standards und Felder, die es schon gibt, und ergänzt, was fehlt. Beschlossen hat ihn niemand. Ein Klick auf ein Dokument zeigt, was in jeder Angabe steht.',
-  pflicht: 'Kein Feld bleibt leer. Gibt es etwas nicht, steht dort „keine“. So ist klar, dass es niemand vergessen hat.',
+  pflicht: 'Keine Angabe bleibt leer. Gibt es etwas nicht, steht dort „keine“. So ist klar, dass es niemand vergessen hat.',
   /** Under an entry's name, where the RIS lacks the field. */
   imRis: { neu: 'im RIS neu', gesetzblatt: 'im RIS nur beim Gesetzblatt' } satisfies Record<NonNullable<VisionFeldVorschlag['imRis']>, string>,
   /** The memo's mapping, for who would build it. */
