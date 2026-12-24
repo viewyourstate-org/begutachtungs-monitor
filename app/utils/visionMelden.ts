@@ -22,17 +22,17 @@ export const VISION_MITMACHEN_DE = {
   heading: 'Was kann ich tun?',
   arbeit: {
     label: 'In einer Regierung, einem Landtag oder im Parlament',
-    text: 'Öffnen Sie die Liste Ihres Landes oder des Bundes. Blau hinterlegt ist, was sich am einfachsten ergänzen lässt, oft mit einem ausgefüllten Feld, einem Link oder einem Satz.',
+    text: 'Öffnen Sie die Liste Ihres Landes oder des Bundes. Blau hinterlegt ist, was sich am einfachsten ergänzen lässt.',
     /** What leads to the common structure, and not only to a better list of one's own; the link leads to our offer to talk. */
-    gespraech: { before: 'Damit alle zehn dieselben Angaben veröffentlichen, müssen sie sich darauf einigen. Bringen Sie das Thema dort ein, wo sich Ihr Haus ohnehin mit Bund und Ländern abstimmt. Oder schreiben Sie uns, dass Ihre Stelle an einem ', link: 'Gespräch darüber', after: ' teilnehmen möchte.' },
+    gespraech: { before: 'Die gemeinsame Datenstruktur braucht eine Einigung. Bringen Sie das Thema dort ein, wo sich Ihr Haus ohnehin mit Bund und Ländern abstimmt, oder nehmen Sie an einem ', link: 'Gespräch darüber', after: ' teil.' },
   },
   politik: {
     label: 'Als Abgeordnete oder Abgeordneter',
-    text: 'Fragen Sie Ihre Regierung, ob sie Entwürfe und Vorlagen ins RIS stellt, sobald es dafür offen ist, und welche fehlenden Angaben sie schon vorher ergänzt. Im Nationalrat können Sie den Bundeskanzler fragen, ob und wann das RIS für die Entwürfe der Länder geöffnet wird. Oder bringen Sie dazu einen Antrag ein.',
+    text: 'Fragen Sie Ihre Regierung, welche fehlenden Angaben sie ergänzt und ob sie ihre Entwürfe ins RIS stellt, sobald es dafür offen ist. Im Nationalrat können Sie den Bundeskanzler fragen, ob und wann es für die Länder geöffnet wird. Oder bringen Sie dazu einen Antrag ein.',
   },
   privat: {
     label: 'Privat oder in einem Verein',
-    text: 'Fragen Sie Ihre Landesregierung, Ihren Landtag oder ein Ministerium. Dafür gibt es hier eine fertige Mail zum Kopieren. Wer Stellungnahmen schreibt, kann die zwei Fragen daraus auch an die nächste anhängen.',
+    text: 'Fragen Sie Ihre Landesregierung, Ihren Landtag oder ein Ministerium, mit dieser fertigen Mail. Die zwei Fragen daraus passen auch ans Ende einer Stellungnahme.',
     was: 'Mail',
     /** Short, so the two buttons stand side by side on a phone, as the prompt's do. */
     kopieren: 'Mail kopieren',
@@ -55,8 +55,9 @@ export const VISION_MITMACHEN_DE = {
 } as const
 
 /**
- * What a private person can send to a Landtag: what it is about, that the
- * body can do most of it itself, and one question that wants an answer.
+ * What a private person can send to a Landtag: what it is about, and two
+ * questions that want an answer, one on the common structure, one on what can
+ * be added before it.
  * `href` leads to the chosen list, or to the page where one chooses.
  */
 export const visionAnfrageText = (href: string): string[] => [

@@ -444,7 +444,7 @@ describe('the checklist', () => {
 
   it('says in the opening how many entries are missing that nobody has to wait for', () => {
     const allein = VISION_STELLEN.flatMap((s) => visionListe(s.key)).map((g) => visionWerKann(g).allein).reduce((n, x) => n + x, 0)
-    expect(TEXTE.VISION_DE.lead[2]).toContain(`Bei allen zehn zusammen fehlen ${allein} solche Angaben.`)
+    expect(TEXTE.VISION_DE.lead[2]).toContain(`Was sonst fehlt, bei allen zehn zusammen ${allein} Angaben, kann der Bund oder ein Land selbst ergänzen`)
   })
 
   it('compares an entry of a document in the structure only with others that are in it too', () => {

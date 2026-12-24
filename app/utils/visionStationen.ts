@@ -154,7 +154,7 @@ export const VISION_STRUKTUR_LEGENDE: readonly { mark: VisionZeichen; label: str
 export const VISION_STATIONEN_DE = {
   heading: 'Welche Antworten heute fehlen',
   lead: [
-    'Für jede Station haben wir die sieben Fragen genauer gestellt, beim Entwurf zum Beispiel: Wann beginnt die Frist? Hier zählt, ob es die Antwort überhaupt gibt, egal ob auf einer Website, in einem PDF oder anders. Fehlt sie nur in einem einzelnen Fall, gilt die Frage als beantwortet, und der Fall steht dabei. Jeder Name unter einer Frage führt zu dem, was diese Stelle dafür noch braucht.',
+    'Hier sind die sieben Fragen je Station genauer gestellt, beim Entwurf etwa: Wann beginnt die Frist? Es zählt, ob die Antwort irgendwo steht, auf einer Website, in einem PDF oder anders. Fehlt sie nur in einem einzelnen Fall, gilt sie als gegeben, und der Fall steht dabei. Unter jeder Frage führen die Namen zu dem, was die Stelle noch braucht.',
     'Das Register des Tiroler Landtags und die Website des Landes Kärnten sind für Programme gesperrt: Menschen können sie lesen, Programme nicht. Der Monitor ist ein Programm, darum kennen wir dort nicht jede Antwort.',
   ],
   /** „beantwortet“ is this part's own; the others are the checklist's words. No „wartet": that is about a structure, and here only entries are asked. */

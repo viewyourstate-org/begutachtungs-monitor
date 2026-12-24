@@ -42,7 +42,7 @@ const GRUPPEN: readonly { name: string; brocken: readonly BrockenDef[] }[] = [
       {
         key: 'ris',
         name: 'RIS für weitere Dokumente öffnen',
-        text: 'Dann stehen auch Entwürfe, Regierungsvorlagen, Anträge und beschlossene Texte aller zehn an einem Ort und im selben Format wie heute die Gesetzblätter, und man darf sie weiterverwenden.',
+        text: 'Dann stehen die Texte aller zehn vom Entwurf bis zum Gesetzblatt an einem Ort, im selben Format, und man darf sie weiterverwenden.',
         wer: 'Bundeskanzleramt, mit einer Vereinbarung je Land und mit dem Parlament',
         zeile: 'ris',
         gehoert: (b) => b.wartetAuf === 'ris',

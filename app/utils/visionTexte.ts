@@ -51,7 +51,7 @@ export const VISION_DE = {
     'Österreich hat zehn Gesetzgeber, den Bund und die neun Länder. Ihre fertigen Gesetze stehen an einem Ort. Woran sie gerade arbeiten, steht an zehn. Wer mitreden will, muss aber rechtzeitig davon erfahren. Wer mitgeredet hat, will wissen, was daraus wurde. Und wer Gesetze macht, will sehen, was die anderen vorbereiten.',
     'Wer nicht sieht, was die anderen tun, kann für die eigene Entscheidung schwer Verantwortung tragen. Darum sollte man den Weg jedes Gesetzes verfolgen können, vom ersten Entwurf bis zum Gesetzblatt. Bund und Länder entscheiden dabei weiter selbst, nur mit mehr Überblick.',
     // The figure is the checklist's, held by `tests/vision.test.ts`: every entry that is missing, the ones closed to programs aside.
-    'Das ist erreichbar. Gemeinsam braucht es zwei Dinge: eine Regel, welche Angaben zu einem Gesetz gehören, und Platz im RIS, dem Rechtsinformationssystem des Bundes, auch für die Entwürfe der Länder. Heute stehen dort nur ihre fertigen Gesetze. Am meisten bewegen kann also das Bundeskanzleramt, denn es betreibt das RIS. Alles andere kann der Bund oder ein Land selbst ergänzen, ohne auf die anderen zu warten, etwa welche EU‑Richtlinie ein Gesetz umsetzt. Bei allen zehn zusammen fehlen 100 solche Angaben.',
+    'Das ist erreichbar. Gemeinsam braucht es nur zwei Dinge: eine Regel, welche Angaben zu einem Gesetz gehören, und Platz für die Entwürfe der Länder im RIS, dem Rechtsinformationssystem des Bundes. Am meisten bewegen kann darum das Bundeskanzleramt, denn es betreibt das RIS. Was sonst fehlt, bei allen zehn zusammen 100 Angaben, kann der Bund oder ein Land selbst ergänzen, ohne auf die anderen zu warten.',
   ],
 } as const
 
@@ -92,8 +92,8 @@ export const VISION_TEILE_DE = {
     description: 'Was Ministerien und Parlament, Landesregierungen und Landtage und das Bundeskanzleramt tun können, damit man den Weg jedes Gesetzes verfolgen kann: was am meisten bringt, der Stand bei Bund und Ländern, ein Vorschlag für die gemeinsame Datenstruktur und Antworten auf Einwände.',
     // For who comes here first, by a link sent to a ministry or a Landtag: the aim, who can do what, and that nobody gives anything up.
     lead: [
-      'Vom Entwurf bis zum Gesetzblatt sollte man den Weg jedes Gesetzes verfolgen können, beim Bund und in jedem Land. Wer sieht, was die anderen vorbereiten, kann sich mit ihnen abstimmen, bevor etwas beschlossen ist. Dafür müssten Bund und Länder dieselben Angaben in derselben Ordnung veröffentlichen, in einer gemeinsamen Datenstruktur.',
-      'Gemeinsam braucht es dazu eine Regel, welche Angaben dazugehören, und Platz im RIS, dem Rechtsinformationssystem des Bundes, auch für das, was vor dem Gesetzblatt kommt. Anstoßen kann das jede Stelle. Vieles andere kann sie sofort bei sich ergänzen. Verantwortung gibt dabei niemand ab: Jede Stelle entscheidet und veröffentlicht weiter selbst.',
+      'Vom Entwurf bis zum Gesetzblatt sollte man den Weg jedes Gesetzes verfolgen können. Wer sieht, was die anderen vorbereiten, kann sich mit ihnen abstimmen, bevor etwas beschlossen ist. Dafür müssten Bund und Länder dieselben Angaben in derselben Ordnung veröffentlichen, in einer gemeinsamen Datenstruktur.',
+      'Gemeinsam braucht es eine Regel, welche Angaben dazugehören, und im RIS, dem Rechtsinformationssystem des Bundes, Platz auch für das, was vor dem Gesetzblatt kommt. Anstoßen kann das jede Stelle, und vieles andere kann sie sofort bei sich ergänzen. Verantwortung gibt dabei niemand ab: Jede entscheidet und veröffentlicht weiter selbst.',
     ],
   },
 } as const
@@ -225,7 +225,7 @@ const VISION_FUNDE: readonly { heading: string; funde: readonly VisionFund[] }[]
         zahl: String(visionLuecken('vorlage', 'zusammenhang')),
         von: `von ${VISION_STELLEN.length}`,
         text: 'Regierungen verweisen in ihren Vorlagen nicht oder nicht immer auf den Entwurf und die Stellungnahmen dazu.',
-        mehr: 'Zwei tun es, und bei einer dürfen Programme nicht nachsehen. Wer wissen will, was aus den Stellungnahmen wurde, sucht die Vorlage dann selbst, meist über den Titel, im Register des Parlaments oder des Landtags. Dort stehen alle Vorlagen, Berichte und Protokolle.',
+        mehr: 'Zwei tun es, und bei einer dürfen Programme nicht nachsehen. Wer wissen will, was aus den Stellungnahmen wurde, sucht die Vorlage sonst selbst, meist über den Titel, im Register des Parlaments oder des Landtags.',
         ziel: 'Jede Regierungsvorlage verweist auf ihren Entwurf und die Stellungnahmen dazu. Und der Entwurf bleibt auffindbar, auch wenn die Frist vorbei ist.',
       },
       {
@@ -234,7 +234,7 @@ const VISION_FUNDE: readonly { heading: string; funde: readonly VisionFund[] }[]
         von: `von ${accounts.vorlagen}`,
         text: 'Regierungsvorlagen des Bundes sagen nicht, was sie aus der Begutachtung übernommen haben.',
         mehr: [
-          `Gezählt sind am ${formatDateDe(accounts.readOn)} die Vorlagen dieser Gesetzgebungsperiode, die aus einem begutachteten Entwurf entstanden. Die anderen ${EINZELNE} sagen es bei einzelnen Bestimmungen. 2017 bat der Nationalrat die Bundesregierung um diese Angabe, alle Klubs stimmten dafür. Wie gezählt wurde, steht unter `,
+          `Die anderen ${EINZELNE} sagen es bei einzelnen Bestimmungen. 2017 bat der Nationalrat die Bundesregierung um diese Angabe, alle Klubs stimmten dafür. Gezählt sind am ${formatDateDe(accounts.readOn)} die Vorlagen dieser Gesetzgebungsperiode nach einer Begutachtung, mehr unter `,
           { label: PAGE_NAME_DE['/zahlen'], href: '/zahlen' },
           '.',
         ],
@@ -251,7 +251,7 @@ const VISION_FUNDE: readonly { heading: string; funde: readonly VisionFund[] }[]
         zahl: '5',
         text: 'Länder schrieben zu einer EU‑Richtlinie über Gleichbehandlungsstellen eigene Gesetzesentwürfe.',
         mehr: [
-          'Wer von den anderen lernen will und nicht ohnehin mit ihnen im Austausch steht, sucht auf jeder Website einzeln. Es können auch mehr als fünf sein, denn manche Länder nehmen ihre Entwürfe später vom Netz. Gefunden haben wir sie ',
+          'Wer nicht ohnehin mit den anderen im Austausch steht, sucht auf jeder Website einzeln. Es können auch mehr als fünf sein, denn manche Länder nehmen Entwürfe später vom Netz. Gefunden haben wir sie ',
           { label: 'mit dem Monitor', href: '/eu-recht/richtlinie/2024/1499' },
           // One of the five is Kärnten's; the page linked to misses it while the Land's website is not read. No Land is named here.
           LAND_DRAFTS_CLOSED.includes('ktn') ? ', als er noch alle neun Länder las.' : '.',
@@ -266,7 +266,7 @@ const VISION_FUNDE: readonly { heading: string; funde: readonly VisionFund[] }[]
         mehr: [
           'So antwortete der Bundeskanzler ',
           { label: 'auf eine Anfrage im Nationalrat', href: 'https://www.parlament.gv.at/gegenstand/XXVIII/AB/6045' },
-          '. Seine Liste nennt die zuständigen Ministerien einzeln, die Länder nur als „Bundesländer“. Ministerien und Länder melden dem Bundeskanzleramt, was sie umgesetzt haben. Eine öffentliche Übersicht, welches Land bei welcher Richtlinie noch fehlt, haben wir nicht gefunden.',
+          '. Seine Liste nennt die Ministerien einzeln, die Länder nur als „Bundesländer“. Beide melden dem Bundeskanzleramt, was sie umgesetzt haben. Eine öffentliche Übersicht, welches Land wo noch fehlt, haben wir nicht gefunden.',
         ],
         ziel: 'Jedes Gesetz nennt im RIS die Richtlinie, die es umsetzt. Dann sieht man für jede Richtlinie, wer sein Gesetz schon beschlossen hat.',
       },
@@ -277,7 +277,7 @@ const VISION_FUNDE: readonly { heading: string; funde: readonly VisionFund[] }[]
 export const VISION_WARUM_DE = {
   heading: 'Warum man den Weg heute nur mühsam verfolgen kann',
   // The two words the findings need, for a layperson who meets them before the picture of the ways below.
-  lead: 'In der Begutachtung ist ein Entwurf öffentlich, und alle können dazu Stellung nehmen. Danach macht die Regierung daraus ihre Vorlage für das Parlament oder den Landtag. Wer verfolgen will, was auf diesem Weg geschieht, muss es sich heute zusammensuchen.',
+  lead: 'In der Begutachtung ist ein Entwurf öffentlich, und alle können dazu Stellung nehmen. Danach macht die Regierung daraus ihre Vorlage für das Parlament oder den Landtag. Was auf diesem Weg geschieht, muss man sich heute zusammensuchen.',
   ziel: 'Ziel',
   gruppen: VISION_FUNDE,
 } as const
@@ -288,7 +288,7 @@ export const VISION_WARUM_DE = {
 
 export const VISION_FRAGEN_DE = {
   heading: 'Sieben Fragen pro Station',
-  lead: 'An jeder Station sollte man Antworten auf dieselben sieben Fragen finden, beim Bund und in jedem Land. Stehen sie in einer gemeinsamen Datenstruktur, kann ein Programm sie überall auf dieselbe Weise abrufen. Gibt es an einer Station etwas nicht, etwa keine Stellungnahmen, steht das dort.',
+  lead: 'An jeder Station sollte man Antworten auf dieselben sieben Fragen finden, beim Bund und in jedem Land. Stehen sie in einer gemeinsamen Datenstruktur, kann ein Programm sie überall auf dieselbe Weise abrufen. Gibt es etwas nicht, etwa keine Stellungnahmen, steht auch das dort.',
   frage: 'Was die Station sagt',
   beispiel: 'Beispiel',
   fuss: 'Die Beispiele gehören zu einem Salzburger Gesetz von 2025. Der Paragraph ist erfunden. Den Verweis auf den Entwurf und die vier Stufen der Antwort gibt es dort noch nicht.',

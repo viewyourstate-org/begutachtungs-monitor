@@ -725,7 +725,7 @@ export const VISION_LISTE_DE = {
   /** The words the row of parts uses for it; „Was noch fehlt" is the second part's name. */
   heading: 'Der Stand bei Bund und Ländern',
   /** What it shows, the word of the section before in the list's own signs, then the yardstick, linked: it is ours, and nobody is bound by it. */
-  lead: { before: 'Die Liste zeigt für den Bund und jedes der neun Länder, was schon vorhanden ist und was noch fehlt. Der Maßstab ist ', link: 'unser Vorschlag', after: ' weiter unten, keine Vorschrift. Jede Angabe in der Liste gehört auch in die gemeinsame Datenstruktur: Was man heute ergänzt, ist keine doppelte Arbeit.' },
+  lead: { before: 'Die Liste zeigt, was beim Bund und in jedem Land schon vorhanden ist und was noch fehlt. Der Maßstab ist ', link: 'unser Vorschlag', after: ' weiter unten, keine Vorschrift. Was man heute ergänzt, ist keine doppelte Arbeit: Jede Angabe gehört auch in die gemeinsame Datenstruktur.' },
   wahl: 'Bund oder Land',
   /** Over the ten links, as long as nobody has chosen. */
   welche: 'Welche Liste?',

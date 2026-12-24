@@ -219,7 +219,7 @@ export const VISION_VORSCHLAG: readonly VisionStrukturVorschlag[] = [
     key: 'ris',
     name: 'RIS‑Format',
     wo: 'im RIS',
-    text: `${VISION_STANDARD_DE.ris} Beim Bund gilt das auch für Entwürfe und Regierungsvorlagen. Damit arbeiten Bund und Länder schon. Akoma Ntoso, den internationalen Standard für Gesetzestexte, muss keine Stelle eigens einführen: Das RIS könnte seine Texte einmal für alle zehn umwandeln.`,
+    text: `${VISION_STANDARD_DE.ris} Beim Bund gilt das auch für Entwürfe und Regierungsvorlagen. Akoma Ntoso, den internationalen Standard für Gesetzestexte, muss keine Stelle eigens einführen: Das RIS könnte seine Texte einmal für alle zehn umwandeln.`,
     links: [
       { label: 'Offene Daten des RIS', href: 'https://www.ris.bka.gv.at/UI/Ogd.aspx' },
       { label: 'Akoma Ntoso bei OASIS', href: 'https://www.oasis-open.org/news/announcements/akoma-ntoso-version-1-0-becomes-an-oasis-standard/' },
