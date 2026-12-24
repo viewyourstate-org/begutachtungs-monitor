@@ -306,7 +306,10 @@ table. What an entry holds, and the other areas: `docs/decisions.md`.
   second part's word. Alone it would claim too much: a box is also empty
   where three laws left a field blank (Tirol), or where a licence stands on
   the page and nobody says whether it covers the drafts (Wien). The heading
-  says „was fehlt" without „noch", which sounds like a duty neglected.
+  says „was noch fehlt", as the second part's name does: „was fehlt" alone
+  read like a list of faults, and the list is sent to a Land to win it over.
+  The legend goes without „noch": it names a box's state, and a screen
+  reader reads it at every empty one.
 - **An opened line says who has it already,** each name a link to the
   same line in their list, or that nobody has yet, and at the end what it
   looks like once done. Where the document is in the structure here and

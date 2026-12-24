@@ -51,7 +51,7 @@ export const VISION_ASSISTENT_DE = {
 export function visionAssistentText(stelle: { key: VisionStelle; name: string }, adresse: string): string {
   const [wo, regierung, parlament] = stelle.key === 'bund' ? ['beim Bund', 'ein Ministerium', 'das Parlament'] : [`für ${stelle.name}`, 'die Landesregierung', 'den Landtag']
   return [
-    `Öffne ${adresse}. Dort steht als Häkchenliste, was ${wo} schon vorhanden ist, damit man jedes Gesetz auf seinem ganzen Weg verfolgen kann, und was ganz oder teils fehlt. Darunter steht ein Vorschlag für die gemeinsame Datenstruktur.`,
+    `Öffne ${adresse}. Dort steht als Häkchenliste, was ${wo} schon vorhanden ist, damit man jedes Gesetz auf seinem ganzen Weg verfolgen kann, und was noch ganz oder teils fehlt. Darunter steht ein Vorschlag für die gemeinsame Datenstruktur.`,
     `Frag mich zuerst: Arbeite ich für ${regierung}, für ${parlament}, oder will ich dort nachfragen? Und wenn ich dort arbeite: Entscheide ich, schreibe ich Texte oder mache ich Technik?`,
     'Nenne mir dann höchstens drei Punkte, bei denen etwas fehlt und die zu mir passen, jeden in einfachen Worten, und womit ich dabei anfange oder was ich fragen kann. Wenn etwas nicht auf der Seite steht, sag das und rate nicht.',
     'Verschicke und ändere nichts, bevor ich es gelesen und zugestimmt habe.',

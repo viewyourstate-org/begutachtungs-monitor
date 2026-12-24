@@ -503,7 +503,7 @@ export const visionListHref = (stelle: VisionStelle): string => `${VISION_CHANGE
 
 /** The words around the list (`VisionListe`). */
 export const VISION_LISTE_DE = {
-  heading: 'Was vorhanden ist und was fehlt',
+  heading: 'Was vorhanden ist und was noch fehlt',
   lead: [
     'Das erste Kästchen jeder Zeile steht für die gemeinsame Datenstruktur: dieselben Angaben in derselben Ordnung. Erst wenn sie bei allen zehn da ist, genügt eine einzige Suche. Die Kästchen daneben zeigen, welche Angaben es gibt. Solange die Datenstruktur fehlt, reicht es, wenn eine Angabe irgendwo steht, wo auch Programme lesen dürfen. Ist sie da, zählt nur noch das Feld darin.',
     'Der Maßstab ist unser Vorschlag weiter unten, keine Vorschrift. Fehlende Angaben kann jede Stelle sofort ergänzen, auch ohne die Datenstruktur.',
