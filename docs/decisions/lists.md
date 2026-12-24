@@ -523,10 +523,10 @@ filters and spans, the homepage and the site search. What an entry holds, and th
   „Zuletzt Gesetz geworden" for every Land the monitor follows to the
   Landesgesetzblatt (`LAENDER_TO_BGBL`), read over the window of the
   Bund's newest laws' period (`/api/dashboard/laender?gp=`): the Länder it
-  does not follow that far are named once (`LAENDER_NOT_TO_BGBL_DE`), a
-  Land not read before them, both in the box's head, the link to
-  `/laender/alle?station=bgbl` without a number (`laenderEnactedHref`). No
-  ranking for the Länder, said once as the page's closing line
+  does not follow that far are named once, each with the lead word its own
+  list carries (`LAENDER_NOT_TO_BGBL_DE`), a Land not read before them, both
+  in the box's head, the link to `/laender/alle?station=bgbl` without a
+  number (`laenderEnactedHref`). No ranking for the Länder, said once as the page's closing line
   (`LAENDER_RANKED_GAP_DE`): the monitor counts no Stellungnahmen for them. Three rows each, as the pages' other previews.
 - **Old addresses of the homepage's state.** `/?thema=…`, the Bund's box
   under topics, answers 301 to the Bund's running Begutachtungen with the

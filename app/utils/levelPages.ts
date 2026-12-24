@@ -72,9 +72,10 @@ import { antragRow, antragRowKey, compareRowsByFrist, compareRowsForStations, dr
 import { GAZETTE_NAME, draftStationLabel } from '#shared/utils/draftStations'
 import { EU_MEMBER_STATE_NAME_DE, EU_PAGE_TITLE_DE } from '#shared/utils/eu'
 import { countLabelDe, formatDateDe } from '#shared/utils/format'
-import { gapDe } from '#shared/utils/gaps'
+import { type GapKind, gapDe, splitGap } from '#shared/utils/gaps'
 import { gpWindow } from '#shared/utils/gp'
 import { LAND_CODES, LAND_NAME, laenderReadDe, landStationsReason, unansweredLandState, unreadLandObjectDe } from '#shared/utils/laender'
+import { LAND_LIST_GAP_DE } from '#shared/utils/laenderCoverage'
 import { withoutNumberCounts } from '#shared/utils/landWithoutNumber'
 import {
   BUND_ANLIEGEN_PATH,
@@ -1512,14 +1513,17 @@ export function laenderOpenBoxWithoutRows(unreadable: number, uncounted: number)
 export const LAENDER_TO_BGBL: readonly LandCode[] = LAND_CODES.filter((land) => !landStationsReason(land, ['bgbl']))
 
 /**
- * The Länder the monitor does not follow to the Landesgesetzblatt, named
- * once in the gap wording of their reason (`landStationsReason` for
- * `bgbl`): „Nicht im Monitor: die Entwürfe von Niederösterreich und
- * Vorarlberg, sobald ihre Begutachtung endet." Null where there is none.
+ * The Länder the monitor does not follow to the Landesgesetzblatt, one gap
+ * sentence per lead word: a Land's own is the one its list carries
+ * (`LAND_LIST_GAP_DE`), so Niederösterreich, which takes a draft offline when
+ * its Begutachtung ends, reads „Nicht veröffentlicht" in both places. Empty
+ * where the monitor follows every Land.
  */
-export const LAENDER_NOT_TO_BGBL_DE: string | null = (() => {
+export const LAENDER_NOT_TO_BGBL_DE: readonly string[] = (() => {
   const out = LAND_CODES.filter((land) => landStationsReason(land, ['bgbl']))
-  return out.length ? gapDe('outOfScope', `die Entwürfe von ${listDe(out.map((land) => LAND_NAME[land]))}, sobald ihre Begutachtung endet.`) : null
+  const kindOf = (land: LandCode): GapKind => splitGap(LAND_LIST_GAP_DE[land])?.kind ?? 'outOfScope'
+  return [...new Set(out.map(kindOf))].map((kind) =>
+    gapDe(kind, `die Entwürfe von ${listDe(out.filter((land) => kindOf(land) === kind).map((land) => LAND_NAME[land]))}, sobald ihre Begutachtung endet.`))
 })()
 
 /**

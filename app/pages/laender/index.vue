@@ -230,12 +230,16 @@ const recentHref = computed(() => laenderEnactedHref(isFallbackGp(enactedGp.valu
             {{ unreadLandObjectDe(s.land, s.state) }}<template v-if="s.listUrl"> –
               <ExternalLink :href="s.listUrl" class="link-inline font-medium">{{ LAND_CHOICE_DE.lookUp }}</ExternalLink></template>.
           </GapNote>
-          <GapNote v-if="LAENDER_NOT_TO_BGBL_DE && LAENDER_TO_BGBL.length" :text="LAENDER_NOT_TO_BGBL_DE" class="text-sm text-ink-muted" />
+          <template v-if="LAENDER_TO_BGBL.length">
+            <GapNote v-for="text in LAENDER_NOT_TO_BGBL_DE" :key="text" :text="text" class="text-sm text-ink-muted" />
+          </template>
           <LandCoverageNote :lands="LAENDER_TO_BGBL" where="kundgemacht" />
         </template>
         <template #empty>
           <!-- No Land is followed that far: the reason in the rows' place. -->
-          <GapNote v-if="!LAENDER_TO_BGBL.length && LAENDER_NOT_TO_BGBL_DE" :text="LAENDER_NOT_TO_BGBL_DE" class="p-4 text-sm text-ink-muted" />
+          <div v-if="!LAENDER_TO_BGBL.length && LAENDER_NOT_TO_BGBL_DE.length" class="space-y-2 p-4 text-sm text-ink-muted">
+            <GapNote v-for="text in LAENDER_NOT_TO_BGBL_DE" :key="text" :text="text" />
+          </div>
           <LaenderFailedNote
             v-else-if="recentState === 'failed'"
             :laender="LAENDER_TO_BGBL"

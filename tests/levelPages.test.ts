@@ -617,7 +617,11 @@ describe('the Länder\'s open drafts without rows', () => {
 describe('the Länder\'s „Zuletzt Gesetz geworden"', () => {
   it('holds the Länder the monitor follows to the Landesgesetzblatt, and names the others once', () => {
     expect(LAENDER_TO_BGBL).toEqual(['bgld', 'ktn', 'ooe', 'sbg', 'stmk', 't', 'w'])
-    expect(LAENDER_NOT_TO_BGBL_DE).toBe(`${GAP_LEAD_DE.outOfScope}: die Entwürfe von Niederösterreich und Vorarlberg, sobald ihre Begutachtung endet.`)
+    // The lead word is the one each Land's own list carries: Niederösterreich takes a draft offline itself.
+    expect(LAENDER_NOT_TO_BGBL_DE).toEqual([
+      `${GAP_LEAD_DE.notPublished}: die Entwürfe von Niederösterreich, sobald ihre Begutachtung endet.`,
+      `${GAP_LEAD_DE.outOfScope}: die Entwürfe von Vorarlberg, sobald ihre Begutachtung endet.`,
+    ])
   })
 
   it('links the Länder\'s list at the Landesgesetzblatt, the period only during a fallback', () => {
