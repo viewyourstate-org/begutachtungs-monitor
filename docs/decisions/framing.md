@@ -131,7 +131,7 @@ and copy everywhere. What an entry holds, and the other areas:
   headed „Vision für die Gesetzgebung", its lead says „sollte",
   and „Der Weg dorthin hat schon begonnen" says that nobody has agreed to
   it yet, with no date and no steps. The checklist of the third part says
-  what is done and what is open, never who must. Two sentences under the title that said
+  what is there and what is missing, never who must. Two sentences under the title that said
   whose vision it is and that it is no agreed plan went the same day
   (maintainer): the name says the one, that section the other. **It asks the
   Bund as it asks the Länder**, with who decides and who already does it, so

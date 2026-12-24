@@ -1,6 +1,6 @@
 /**
  * The checklist of `/vision/aenderungen` (24.12.2026): what each of the ten
- * who make laws has done for one common data structure, and what is open, a
+ * who make laws has done for one common data structure, and what is missing, a
  * line per document, by who is responsible for it.
  *
  * STRUCTURE FIRST, THEN WHAT STANDS IN IT (maintainer, 24.12.2026). A line
@@ -404,7 +404,7 @@ export function visionListe(stelle: VisionStelle): VisionListengruppe[] {
   ]
 }
 
-const offen = (key: string, name: string, worte: string): VisionListenpunkt => ({ key, name, stand: 'fehlt', worte })
+const fehlt = (key: string, name: string, worte: string): VisionListenpunkt => ({ key, name, stand: 'fehlt', worte })
 /** What is done once for all ten: no publisher can tick it alone. It stands under a band of its own (`VISION_LISTE_DE.fuerAlle`). */
 export const VISION_GEMEINSAM: readonly VisionListengruppe[] = [
   {
@@ -416,9 +416,9 @@ export const VISION_GEMEINSAM: readonly VisionListengruppe[] = [
         name: 'RIS für die Länder öffnen',
         struktur: null,
         angaben: [
-          offen('entwuerfe', 'Für ihre Entwürfe', 'Das RIS nimmt von den Ländern Gesetzblätter und geltendes Recht an, keine Entwürfe.'),
-          offen('vorlagen', 'Für ihre Vorlagen', 'Auch Regierungsvorlagen gibt es dort nur vom Bund.'),
-          offen('antraege', 'Für Anträge von Abgeordneten', 'Die gibt es dort nicht, auch nicht vom Bund.'),
+          fehlt('entwuerfe', 'Für ihre Entwürfe', 'Das RIS nimmt von den Ländern Gesetzblätter und geltendes Recht an, keine Entwürfe.'),
+          fehlt('vorlagen', 'Für ihre Vorlagen', 'Auch Regierungsvorlagen gibt es dort nur vom Bund.'),
+          fehlt('antraege', 'Für Anträge von Abgeordneten', 'Die gibt es dort nicht, auch nicht vom Bund.'),
         ],
         braucht: 'eine Vereinbarung mit jedem Land, auch über die Kosten, und den Umbau des RIS.',
         wie: 'Das Land liefert, das RIS veröffentlicht, wie heute beim Landesgesetzblatt.',
@@ -428,11 +428,11 @@ export const VISION_GEMEINSAM: readonly VisionListengruppe[] = [
         name: 'Felder im RIS anlegen',
         struktur: null,
         angaben: [
-          offen('an', 'Stellungnahme an', 'Beim Entwurf gibt es Felder für Beginn und Ende der Frist, keines dafür, wohin man schreibt.'),
-          offen('eu', 'EU‑Richtlinie beim Entwurf', 'Ein Feld dafür gibt es nur beim Gesetzblatt.'),
-          offen('davor', 'Station davor', 'Beim Gesetzblatt steht die Vorlage je nach Land in anderen Feldern, beim Bund ohne Link. Bei der Vorlage gibt es kein Feld für den Entwurf.'),
-          offen('nummer', 'Verfahrensnummer', 'Eine Nummer, die vom Entwurf bis zum Gesetzblatt gleich bleibt, gibt es nicht.'),
-          offen('antworten', 'Antworten auf Anregungen', 'Für die Antworten in der Vorlage gibt es kein Feld.'),
+          fehlt('an', 'Stellungnahme an', 'Beim Entwurf gibt es Felder für Beginn und Ende der Frist, keines dafür, wohin man schreibt.'),
+          fehlt('eu', 'EU‑Richtlinie beim Entwurf', 'Ein Feld dafür gibt es nur beim Gesetzblatt.'),
+          fehlt('davor', 'Station davor', 'Beim Gesetzblatt steht die Vorlage je nach Land in anderen Feldern, beim Bund ohne Link. Bei der Vorlage gibt es kein Feld für den Entwurf.'),
+          fehlt('nummer', 'Verfahrensnummer', 'Eine Nummer, die vom Entwurf bis zum Gesetzblatt gleich bleibt, gibt es nicht.'),
+          fehlt('antworten', 'Antworten auf Anregungen', 'Für die Antworten in der Vorlage gibt es kein Feld.'),
         ],
         braucht: 'eine Anweisung im eigenen Haus und den Umbau des RIS. Ausfüllen wird die Felder jede Stelle selbst.',
         wie: 'Wer ein Dokument einträgt, findet für jede Angabe aus unserem Vorschlag ein Feld.',
@@ -441,7 +441,7 @@ export const VISION_GEMEINSAM: readonly VisionListengruppe[] = [
         key: 'adressen',
         name: 'Feste Adressen vergeben',
         struktur: null,
-        angaben: [offen('eli', 'Für Entwürfe und Vorlagen', 'Eine feste Adresse (ELI) bekommt im RIS erst, was im Gesetzblatt steht.')],
+        angaben: [fehlt('eli', 'Für Entwürfe und Vorlagen', 'Eine feste Adresse (ELI) bekommt im RIS erst, was im Gesetzblatt steht.')],
         braucht: 'eine Anweisung im eigenen Haus und den Umbau des RIS.',
         wie: 'Auch Entwürfe und Vorlagen haben eine Adresse, wie sie heute das Gesetzblatt hat, zum Beispiel ris.bka.gv.at/eli/lgbl/SA/2025/53/20250616.',
       },
@@ -449,7 +449,7 @@ export const VISION_GEMEINSAM: readonly VisionListengruppe[] = [
         key: 'eu-meldung',
         name: 'Meldungen an die EU',
         struktur: null,
-        angaben: [offen('adresse', 'Mit fester Adresse des Gesetzes', 'Von 140 Meldungen Österreichs zur Richtlinie (EU) 2023/2413 verlinken 87 ins RIS, keine mit der festen Adresse.')],
+        angaben: [fehlt('adresse', 'Mit fester Adresse des Gesetzes', 'Von 140 Meldungen Österreichs zur Richtlinie (EU) 2023/2413 verlinken 87 ins RIS, keine mit der festen Adresse.')],
         braucht: 'eine Vorgabe des Bundeskanzleramts für seine Datenbank EUREP. Eintragen wird die Adresse, wer sein Gesetz dort meldet.',
         wie: 'Wer bei der EU nachsieht, wie Österreich eine Richtlinie umgesetzt hat, findet einen Link zum Gesetz, der auf Dauer gilt.',
       },
@@ -464,9 +464,9 @@ export const VISION_GEMEINSAM: readonly VisionListengruppe[] = [
         name: 'Eine gemeinsame Regel',
         struktur: null,
         angaben: [
-          offen('pflicht', 'Welche Angaben Pflicht sind', 'Festgelegt ist es nur für das Gesetzblatt. Auch dort verweisen die Länder auf drei verschiedene Arten auf die Vorlage, und zwei füllen kein Feld dafür aus.'),
-          offen('nummer', 'Wie Adresse und Verfahrensnummer lauten', 'Eine gemeinsame Regel gibt es nur für die Adressen fertiger Gesetze.'),
-          offen('betreuung', 'Wer die Regel betreut', 'Wir haben niemanden gefunden, der in Österreich dafür zuständig ist.'),
+          fehlt('pflicht', 'Welche Angaben Pflicht sind', 'Festgelegt ist es nur für das Gesetzblatt. Auch dort verweisen die Länder auf drei verschiedene Arten auf die Vorlage, und zwei füllen kein Feld dafür aus.'),
+          fehlt('nummer', 'Wie Adresse und Verfahrensnummer lauten', 'Eine gemeinsame Regel gibt es nur für die Adressen fertiger Gesetze.'),
+          fehlt('betreuung', 'Wer die Regel betreut', 'Wir haben niemanden gefunden, der in Österreich dafür zuständig ist.'),
         ],
         braucht: 'eine Einigung von Bund und Ländern, auch ihrer Parlamente.',
         wie: 'Für jede Angabe steht fest, wer sie wo einträgt. Eine Grundlage dafür ist unser Vorschlag unten. Die Adressen für Stellungnahmen, Verfahren und beschlossene Texte vergibt danach jede Stelle selbst.',
@@ -503,13 +503,14 @@ export const visionListHref = (stelle: VisionStelle): string => `${VISION_CHANGE
 
 /** The words around the list (`VisionListe`). */
 export const VISION_LISTE_DE = {
-  heading: 'Was vorhanden ist und was noch offen ist',
+  heading: 'Was vorhanden ist und was fehlt',
   lead: [
     'Das erste Kästchen jeder Zeile steht für die gemeinsame Datenstruktur: dieselben Angaben in derselben Ordnung. Erst wenn sie bei allen zehn da ist, genügt eine einzige Suche. Die Kästchen daneben zeigen, welche Angaben es gibt. Solange die Datenstruktur fehlt, reicht es, wenn eine Angabe irgendwo steht, wo auch Programme lesen dürfen. Ist sie da, zählt nur noch das Feld darin.',
     'Der Maßstab ist unser Vorschlag weiter unten, keine Vorschrift. Fehlende Angaben kann jede Stelle sofort ergänzen, auch ohne die Datenstruktur.',
   ],
   wahl: 'Bund oder Land',
-  legende: { ja: 'vorhanden', fehlt: 'offen', gesperrt: 'für Programme gesperrt' } satisfies Record<VisionHaken, string>,
+  /** „teils" because an empty box is no claim that there is nothing: a field left blank three times empties it too. Never „offen", which reads as accessible beside „gesperrt". */
+  legende: { ja: 'vorhanden', fehlt: 'fehlt ganz oder teils', gesperrt: 'für Programme gesperrt' } satisfies Record<VisionHaken, string>,
   dokument: 'Dokument',
   struktur: 'Gemeinsame Datenstruktur',
   angaben: 'Angaben',

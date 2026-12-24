@@ -1,7 +1,7 @@
 <script setup lang="ts">
 /**
  * The vision's third part, „Wer was ändern kann" (24.12.2026): what each of
- * the ten has done and what is open, as a checklist, our proposal for the
+ * the ten has done and what is missing, as a checklist, our proposal for the
  * common data structure, how a tick or a remark reaches us, the worries
  * with their answers, and what has been decided already. The page to send
  * to a Ministerium, a Land or a Landtag (`?quelle=tirol#liste`): it says

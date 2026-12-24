@@ -136,7 +136,7 @@ describe('the inventory of the ten', () => {
 
 /** The memo's rows on the boxes the overview does not decide. */
 function boxEvidence(): Map<string, { stand: string; beleg: string }> {
-  const STAND: Record<string, string> = { vorhanden: 'ja', offen: 'fehlt', 'nicht einsehbar': 'gesperrt' }
+  const STAND: Record<string, string> = { vorhanden: 'ja', 'fehlt ganz oder teils': 'fehlt', 'nicht einsehbar': 'gesperrt' }
   const rows = new Map<string, { stand: string; beleg: string }>()
   const section = read('docs/research/vision-bestandsaufnahme.md').split(/^## /m).find((s) => s.startsWith('5. '))!
   for (const line of section.split('\n')) {

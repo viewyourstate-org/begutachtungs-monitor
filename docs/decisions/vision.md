@@ -298,6 +298,15 @@ table. What an entry holds, and the other areas: `docs/decisions.md`.
   24.12.2026), in the legend, the opened line, the mails and the memo's
   rows. A box says what can be found, not that somebody worked off a task
   we set.
+- **An empty box is „fehlt ganz oder teils", never „offen"** (maintainer,
+  24.12.2026), in the legend, for a screen reader, in the text for an
+  assistant and in the memo's rows. „Offen" went with „erledigt", and beside
+  „für Programme gesperrt" it read as its opposite, open to programs, on a
+  page that speaks of open standards and of opening the RIS. „Fehlt" is the
+  second part's word. Alone it would claim too much: a box is also empty
+  where three laws left a field blank (Tirol), or where a licence stands on
+  the page and nobody says whether it covers the drafts (Wien). The heading
+  says „was fehlt" without „noch", which sounds like a duty neglected.
 - **An opened line says who has it already,** each name a link to the
   same line in their list, or that nobody has yet, and at the end what it
   looks like once done. Where the document is in the structure here and
