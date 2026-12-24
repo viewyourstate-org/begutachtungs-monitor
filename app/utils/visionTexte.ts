@@ -274,7 +274,7 @@ export const VISION_PARAGRAPH: LawDiffSegment[] = [
   { type: 'equal', text: 'Monate.' },
 ]
 
-/** A standard's name, leading to what our proposal says of it. */
+/** A standard's name, leading to what our proposal says of it. Akoma Ntoso is explained there with the RIS‑Format, since the RIS could give it out once for all ten. */
 const standard = (key: string, label: string) => ({ label, href: visionStandardHref(key) })
 
 /**
@@ -299,7 +299,7 @@ export const VISION_FRAGE_DE: Readonly<Record<VisionFrage, { text: string; stand
   },
   text: {
     text: 'In Paragraphen gegliedert, nicht nur als PDF. Dann lässt sich jede Fassung mit der vorigen vergleichen.',
-    standard: ['Dafür gibt es schon das ', standard('ris', 'RIS‑Format'), ', in dem alle Gesetzblätter stehen, und international Akoma Ntoso.'],
+    standard: ['Dafür gibt es schon das ', standard('ris', 'RIS‑Format'), ', in dem alle Gesetzblätter stehen, und international ', standard('ris', 'Akoma Ntoso'), '.'],
     beispiel: [],
   },
   zusammenhang: {

@@ -438,10 +438,12 @@ describe('the seven questions', () => {
     const links = zeilen.flatMap((z) => z.filter((t) => typeof t !== 'string'))
     for (const { label, href } of links) {
       const s = VORSCHLAG.VISION_VORSCHLAG.find((x) => href === `${VISION_CHANGES_PATH}#standard-${x.key}`)
-      expect(s?.name, href).toBe(label)
+      // Akoma Ntoso has no heading of its own there: the RIS‑Format's text explains it and links its description.
+      if (label === 'Akoma Ntoso') expect([s?.key, s?.text.includes(label), s?.links.some((l) => l.label.includes(label))]).toEqual(['ris', true, true])
+      else expect(s?.name, href).toBe(label)
     }
     // Every standard of the proposal answers a question here, and none of the lines is a bare name.
-    expect(new Set(links.map((l) => l.label))).toEqual(new Set(VORSCHLAG.VISION_VORSCHLAG.map((x) => x.name)))
+    expect(new Set(links.map((l) => l.label).filter((l) => l !== 'Akoma Ntoso'))).toEqual(new Set(VORSCHLAG.VISION_VORSCHLAG.map((x) => x.name)))
     for (const z of zeilen) expect(z[0]).toMatch(/^Dafür (gibt es schon|braucht es keinen Standard|fehlt noch ein fertiger Standard)/)
   })
 })
