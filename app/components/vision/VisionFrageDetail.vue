@@ -1,7 +1,7 @@
 <script setup lang="ts">
 /**
  * What an opened cell of the example's table on `/vision` says: one question
- * at one station of the law, today, in the goal, and which changes close the
+ * at one station of a law, today, in the goal, and which changes close the
  * gap, by institution, each a link to the change on the third part. Without a station
  * (`spalte` null) the whole question, the same at every station, one under
  * the other. A gap that is not Austria's to close (the Commission's portal)

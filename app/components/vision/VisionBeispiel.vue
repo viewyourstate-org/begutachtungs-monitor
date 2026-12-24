@@ -1,10 +1,8 @@
 <script setup lang="ts">
 /**
- * The example on `/vision`: one law of one Land, its story, and the seven
- * questions at each of its stations (`VisionMatrix`). Who could change what
- * is missing stands in the next section, along the same stations
- * (`VisionStrecken`). What became of the Stellungnahmen is folded: the story
- * asks it, the answer is for who wants to see that the Land gave one.
+ * The example on `/vision`: one Land, and the seven questions at each
+ * station of its laws (`VisionMatrix`). Who could change what is missing
+ * stands on the third part, along the same stations (`VisionStrecken`).
  *
  * HEUTE AND ZIEL IN ONE PLACE: a switch over the table draws the same cells
  * as they are and as they would be. It is client state and no address: it
@@ -44,8 +42,6 @@ const offen = computed(() => visionOpenAt(route.query[VISION_QUESTION_PARAM], Ob
 
 <template>
   <div>
-    <p v-for="e in DE.einstieg" :key="e" class="mt-3 leading-relaxed text-ink-secondary">{{ e }}</p>
-
     <TableFrame class="mt-6">
       <div class="border-b border-hairline px-5 pt-4 pb-3">
         <h3 class="card-heading">{{ DE.tabelle }}</h3>
@@ -60,21 +56,5 @@ const offen = computed(() => visionOpenAt(route.query[VISION_QUESTION_PARAM], Ob
       </VisionMatrix>
     </TableFrame>
     <p class="mt-3 text-sm leading-relaxed text-ink-secondary">{{ DE.notiz[ansicht] }}</p>
-    <p class="mt-2 text-sm leading-relaxed text-ink-secondary">{{ DE.name }}</p>
-
-    <Disclosure class="mt-4">
-      <template #summary>{{ DE.antwort.heading }}</template>
-      <p class="mt-2 leading-relaxed text-ink-secondary">{{ DE.antwort.text }}</p>
-      <dl class="mt-4 divide-y divide-hairline rounded-xl border border-hairline bg-surface">
-        <div v-for="z in DE.antwort.zeilen" :key="z.wer" class="grid gap-x-8 gap-y-1.5 px-5 py-4 leading-relaxed sm:grid-cols-2 lg:grid-cols-[13.5rem_minmax(0,1fr)_minmax(0,1fr)]">
-          <dt class="font-semibold text-ink sm:col-span-full lg:col-span-1">{{ z.wer }}</dt>
-          <dd class="text-ink">{{ z.was }}</dd>
-          <dd class="text-ink-secondary"><span class="font-semibold text-ink">{{ z.dann[0] }}</span>{{ z.dann[1] }}</dd>
-        </div>
-      </dl>
-      <p class="mt-3 leading-relaxed text-ink-secondary">
-        {{ DE.antwort.danach.before }}<ExternalLink :href="DE.antwort.danach.link.href" class="link-inline">{{ DE.antwort.danach.link.label }}</ExternalLink>{{ DE.antwort.danach.after }}
-      </p>
-    </Disclosure>
   </div>
 </template>

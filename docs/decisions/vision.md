@@ -22,7 +22,7 @@ table. What an entry holds, and the other areas: `docs/decisions.md`.
 
 - **Three parts, a question each** (24.12.2026): „Worum es geht" (`/vision`:
   what it is about and why it pays), „Was noch fehlt" (`/vision/luecken`:
-  the seven questions, the overview, one law from Salzburg), „Wer was ändern
+  the seven questions, the overview, Salzburg as the example), „Wer was ändern
   kann" (`/vision/aenderungen`: the RIS as the shared place, the thirteen
   changes, worries, what has been decided). On one page it was 17,800 px at
   a desktop and 29,800 on a phone, for three readers who each need a part: a
@@ -79,8 +79,20 @@ table. What an entry holds, and the other areas: `docs/decisions.md`.
   one Land in `visionBeispiel.ts` and `visionAenderungen.ts`. A second Land
   gets a pair of modules of that shape and the page a choice between them.
   Not built for one: a chooser with a single entry promises what is not
-  there. Salzburg is the example because its whole way could be read, not
-  because it lacks most; the page says what it does well.
+  there. Salzburg is the example because every station could be read there,
+  not because it lacks most, and the page says so.
+- **The example is a Land's laws, not one law** (maintainer, 24.12.2026).
+  The table followed one law of 2025, with its dates and numbers over the
+  stations and its story before it, while 30 of its 38 answers spoke of the
+  Land in general. What one law lacks by chance would have become a gap, and
+  a change on the third part to close it. The same rule holds as in the
+  overview (below, „A gap is what is missing always"). The story of the six
+  Stellungnahmen went, with the fold on what became of them: who has less to
+  read gets to what matters sooner, and why a missing reference hurts is
+  said on the first part. It would have come back as an aid to memory only;
+  the examples at the seven questions are that, all of one law, since an
+  example needs a real address and a real day. Rejected: every answer strict
+  about the one law, which says nothing about the next.
 - **A mark means one thing on all three parts** (24.12.2026; `VisionMark`):
   ink is there, grey is there in part, dotted is missing, struck through is
   closed to programs. A row of ten (`VisionZehn`) says how many of the ten,

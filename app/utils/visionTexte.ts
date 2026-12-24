@@ -40,7 +40,7 @@ const [IM_GANZEN, EINZELNE, NUR_ERWAEHNT, NICHTS_DAZU] = accounts.classes as [nu
 export const VISION_DE = {
   /** The sentence to remember, bold before the lead's first paragraph, which gives the reason for it. */
   spruch: 'Handlungsfähig bleibt, wer sich koordinieren kann.',
-  description: 'Wie ein Gesetz in Österreich entsteht, warum man seinen Weg so schwer verfolgen kann und was Bund und Länder dafür veröffentlichen müssten: die Vision des Begutachtungs-Monitors, mit einem Gesetz aus Salzburg als Beispiel.',
+  description: 'Wie ein Gesetz in Österreich entsteht, warum man seinen Weg so schwer verfolgen kann und was Bund und Länder dafür veröffentlichen müssten: die Vision des Begutachtungs-Monitors, mit Salzburg als Beispiel.',
   lead: [
     'Österreich hat zehn Gesetzgeber, den Bund und die neun Länder, und oft arbeiten mehrere an derselben Aufgabe. Abstimmen können sie sich nur, wenn sie voneinander wissen. Und mitreden kann nur, wer rechtzeitig davon erfährt. Darum sollte man den Weg jedes Gesetzes verfolgen können, vom ersten Entwurf bis zum Gesetzblatt: was gerade geschieht, wo man mitreden kann und was aus den Stellungnahmen wurde. Heute gelingt das nur mit viel Mühe.',
     // The proof after the problem: it works for the finished laws, and what
@@ -66,15 +66,15 @@ export type VisionTeil = keyof typeof VISION_PART_NAME_DE
  */
 export const VISION_TEILE: readonly { key: VisionTeil; path: string; name: string; text: string; tuer?: string }[] = [
   { key: 'worum', path: VISION_PATH, name: VISION_PART_NAME_DE.worum, text: 'Wie ein Gesetz entsteht, warum man seinen Weg so schwer verfolgen kann und wem es hilft, wenn das einfacher wird.' },
-  { key: 'luecken', path: VISION_GAPS_PATH, name: VISION_PART_NAME_DE.luecken, text: 'Was jede Station sagen sollte, was Bund und Länder heute veröffentlichen, und wie es bei einem Gesetz aus Salzburg war.', tuer: 'Sieben Fragen, zehn Stellen und ein Gesetz aus Salzburg.' },
+  { key: 'luecken', path: VISION_GAPS_PATH, name: VISION_PART_NAME_DE.luecken, text: 'Was jede Station sagen sollte, was Bund und Länder heute veröffentlichen, und was davon ein Programm lesen kann.', tuer: 'Sieben Fragen, zehn Stellen und ein Land als Beispiel.' },
   { key: 'aendern', path: VISION_CHANGES_PATH, name: VISION_PART_NAME_DE.aendern, text: 'Welche Institution was tun kann, mit welchem Standard, und Antworten auf Einwände.', tuer: `${grossDe(visionZahlDe())} Änderungen, und wer sie machen kann.` },
 ]
 export const VISION_TEILE_DE = {
   nav: 'Die drei Teile der Vision',
   weiter: 'Weiter',
   luecken: {
-    description: 'Sieben Fragen, die jede Station eines Gesetzes beantworten sollte, was Bund und Länder heute dazu veröffentlichen und was fehlt, mit einem Gesetz aus Salzburg als Beispiel.',
-    lead: 'Vom Entwurf bis zum Gesetzblatt geht ein Gesetz durch mehrere Stationen. Wer es verfolgen will, stellt an jeder dieselben Fragen. Was der Bund und die neun Länder heute darauf antworten, haben wir nachgesehen, und dazu ein Gesetz aus Salzburg von Anfang bis Ende verfolgt.',
+    description: 'Sieben Fragen, die jede Station eines Gesetzes beantworten sollte, was Bund und Länder heute dazu veröffentlichen und was fehlt, mit Salzburg als Beispiel.',
+    lead: 'Vom Entwurf bis zum Gesetzblatt geht ein Gesetz durch mehrere Stationen. Wer es verfolgen will, stellt an jeder dieselben Fragen. Was der Bund und die neun Länder heute darauf antworten, haben wir nachgesehen, und am Beispiel Salzburg auch, was davon ein Programm lesen kann.',
   },
   aendern: {
     description: 'Was Ministerien, Landesregierungen, Landtage und das Bundeskanzleramt tun können, damit man den Weg jedes Gesetzes verfolgen kann, mit welchem Standard, und Antworten auf Fragen und Einwände.',
@@ -260,7 +260,7 @@ export const VISION_FRAGEN_DE = {
   standard: 'Offener Standard',
   ziel: 'Ziel',
   aenderung: 'Änderung',
-  fuss: 'Die Beispiele gehören zum Salzburger Gesetz weiter unten. Der Paragraph ist erfunden, der Verweis auf den Entwurf und die vier Stufen der Antwort sind ein Ziel.',
+  fuss: 'Die Beispiele gehören zu einem Salzburger Gesetz von 2025. Der Paragraph ist erfunden, der Verweis auf den Entwurf und die vier Stufen der Antwort sind ein Ziel.',
 } as const
 
 export type VisionStandard = 'vorhanden' | 'zusage' | 'fehlt'
@@ -391,7 +391,7 @@ export const VISION_FORM_DE = {
     entfaellt: 'Daten sagen: „gibt es hier nicht“',
   },
   betrifftNicht: 'betrifft die Station nicht',
-  caption: 'Sieben Fragen an jede Station des Gesetzes',
+  caption: 'Sieben Fragen an jede Station eines Gesetzes',
 } as const
 
 /* ------------------------------------------------------------------ */
@@ -450,15 +450,15 @@ export const VISION_QUELLEN: Readonly<Record<VisionTeil, readonly VisionQuelle[]
       '.',
     ],
     [
-      'Die Angaben zum Salzburger Gesetz stammen aus dem ',
-      { label: 'Register der Entwürfe', href: 'https://service.salzburg.gv.at/pub/get/attachments/32025' },
-      ' des Landes, dem Register des Landtags, der ',
+      'Die Angaben zu Salzburg stammen aus dem Register der Entwürfe des Landes, dem Register des Landtags mit seinen Ausschussberichten und dem Landesgesetzblatt im RIS, gelesen am 23. und 24.12.2026. Die Beispiele bei den sieben Fragen gehören zum 1. Salzburger Erneuerbaren Ausbaugesetz: ',
+      { label: 'Entwurf', href: 'https://service.salzburg.gv.at/pub/get/attachments/32025' },
+      ', ',
       { label: 'Regierungsvorlage Nr. 444', href: 'https://www.salzburg.gv.at/00201lpi/17Gesetzgebungsperiode/3Session/444.pdf' },
-      ', dem ',
+      ', ',
       { label: 'Ausschussbericht Nr. 515', href: 'https://www.salzburg.gv.at/00201lpi/17Gesetzgebungsperiode/3Session/515.pdf' },
-      ' und dem ',
-      { label: 'Landesgesetzblatt', href: 'https://www.ris.bka.gv.at/eli/lgbl/SA/2025/53/20250616' },
-      ', gelesen am 23.12.2026. Die Weiterverwendung regelt dort das Gesetz über Dokumentenweiterverwendung, Datenschutz, Landesstatistik und Geodateninfrastruktur (DDSG-Gesetz).',
+      ' und ',
+      { label: 'LGBl. Nr. 53/2025', href: 'https://www.ris.bka.gv.at/eli/lgbl/SA/2025/53/20250616' },
+      '. Die Weiterverwendung regelt in Salzburg das Gesetz über Dokumentenweiterverwendung, Datenschutz, Landesstatistik und Geodateninfrastruktur (DDSG-Gesetz).',
     ],
     ['Nach einem Standard für das Mitreden haben wir an diesem Tag in 50 Staaten Europas gesucht, nicht überall gleich gründlich: Manche Websites sperren Programme, einige Parlamente fehlen.'],
   ],

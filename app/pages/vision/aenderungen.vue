@@ -26,7 +26,7 @@ usePageSeo({ title: PAGE_NAME_DE[VISION_CHANGES_PATH], description: DE.descripti
 
     <ProseSection id="aendern" :heading="VISION_AENDERN_DE.heading">
       <p>
-        {{ VISION_AENDERN_DE.gesetz.before }}<NuxtLink :to="`${VISION_GAPS_PATH}#beispiel`" class="link-inline">{{ VISION_AENDERN_DE.gesetz.link }}</NuxtLink>{{ VISION_AENDERN_DE.gesetz.after }}
+        {{ VISION_AENDERN_DE.land.before }}<NuxtLink :to="`${VISION_GAPS_PATH}#beispiel`" class="link-inline">{{ VISION_AENDERN_DE.land.link }}</NuxtLink>{{ VISION_AENDERN_DE.land.after }}
         {{ VISION_AENDERN_DE.stand.before }}<NuxtLink :to="`${VISION_GAPS_PATH}#uebersicht`" class="link-inline">{{ VISION_AENDERN_DE.stand.link }}</NuxtLink>{{ VISION_AENDERN_DE.stand.after }}
         <VisionText :text="VISION_AENDERN_DE.lead" />
       </p>

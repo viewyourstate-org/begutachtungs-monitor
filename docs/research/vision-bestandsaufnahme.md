@@ -257,7 +257,7 @@ Monitor beim Abruf anlegt.
 | Parlament | Wo finde ich die Dokumente? | ja | 247 Ausschussberichte zu Vorlagen der 16. und 17. GP im Register, Sitzungsprotokolle als eigene Dokumentart (`landtagsregister.md`) |
 | Parlament | Bleibt alles auffindbar? | ja | Register nach Angabe des Landtags seit Mai 1994, dieselben 247 Berichte |
 | Parlament | Was ist an der Station passiert? | ja | Tag im Register; die Abstimmung des Landtags steht in allen 54 gespeicherten Ausschussberichten zu Vorlagen (29 einstimmig, 25 nach Klubs) und in allen 102 zu Anträgen, 15. bis 17. GP (24.12.2026). Die 53 von 54 in `laender.md` zählen, was der Monitor liest |
-| Parlament | Was steht im Text? | Lücke belegt | der Ausschussbericht nennt nur seine Änderung (Nr. 515: ein neuer § 48b); den beschlossenen Text zeigt erst das Landesgesetzblatt |
+| Parlament | Was steht im Text? | Lücke belegt | 246 von 247 gespeicherten Ausschussberichten zu Vorlagen verweisen auf den Text der Vorlage und nennen höchstens die Änderungen, einer enthält den ganzen Text (24.12.2026); den beschlossenen Text zeigt erst das Landesgesetzblatt |
 | Parlament | Womit hängt die Station zusammen? | ja | alle 247 Ausschussberichte zu Vorlagen der 16. und 17. GP nennen die Nummer der Vorlage im Titel (gespeicherte Listen) |
 | Parlament | Wie kann ich mitreden? | Lücke belegt | keine Stellungnahme vorgesehen; beim Gegenstand steht nichts dazu |
 | Parlament | Darf ich die Daten weiterverwenden? | Lücke belegt | keine Lizenz, nur ein allgemeiner Hinweis des Landes auf das Urheberrecht; auf data.gv.at keine Entwürfe und bei allen 11 Einträgen keine Lizenz; § 11 Abs. 1 und § 15 Abs. 1 DDSG-Gesetz erlauben die Weiterverwendung (data.gv.at und RIS, 23.12.2026) |
@@ -382,11 +382,23 @@ Monitor beim Abruf anlegt.
 | Parlament | Wie kann ich mitreden? | Lücke belegt | kein Eintrag sagt, ob man sich noch äußern kann (rund 24 Gegenstände und 14 Gesetze) |
 | Parlament | Darf ich die Daten weiterverwenden? | Lücke belegt | auf den Seiten der Infodat steht keine Lizenz |
 
-## 4. Das Beispiel: LGBl. Nr. 53/2025
+## 4. Das Beispiel: Salzburg
 
-Das 1. Salzburger Erneuerbaren Ausbaugesetz, jede Station am 23.12.2026
-gelesen. Hier zählt auch die Form: „aufbereitete Daten“ heißt eine
-einheitliche Struktur, abrufbar über eine Schnittstelle.
+Die Tabelle gilt für die Gesetze des Landes, nicht für ein einzelnes. Hier
+zählt auch die Form: „aufbereitete Daten“ heißt eine einheitliche Struktur,
+abrufbar über eine Schnittstelle. Die Belege stehen in Abschnitt 3 unter
+Salzburg; dazu kommen, gezählt am 24.12.2026:
+
+| Aussage | Beleg |
+|---|---|
+| Das RIS verweist auf Vorlage oder Antrag und auf den Ausschussbericht | Anwendung `LgblAuth`, alle 467 Landesgesetze seit 2015: 350 nennen die Vorlage, 116 den Antrag (eines beides, zwei keines), 462 den Ausschussbericht; 5 nennen statt des Berichts eine Ausschussvorlage |
+| Das RIS verweist nicht auf die Richtlinie, das Feld dafür gibt es | dieselbe Abfrage: bei keinem der 467 ist es ausgefüllt; dass es das Feld gibt, zeigen der Bund und sieben Länder (Abschnitt 5, Nr. 3) |
+| Den beschlossenen Text zeigt erst das Landesgesetzblatt | 247 gespeicherte Ausschussberichte zu Vorlagen: 246 verweisen auf das Gesetz „in der Nr. … der Beilagen“ und nennen höchstens die Änderungen, einer enthält den ganzen Text (LGBl. Nr. 32/2017) |
+| oft eine bis drei Wochen nach dem Beschluss | Tag des Beschlusses und der Kundmachung bei 466 der 467 Gesetze: im Median 13 Tage, die mittlere Hälfte 7 bis 20 |
+| Einzelne Vorlagen nennen die Adresse der Stellungnahmen | 13 von 209 gespeicherten (23.12.2026); eine davon, Nr. 467 zum Landesbedienstetengesetz, listet auch auf, welche Anregungen aufgenommen wurden |
+
+Die Beispiele bei den sieben Fragen gehören zu einem Gesetz, dem 1. Salzburger
+Erneuerbaren Ausbaugesetz. Jede Station wurde am 23.12.2026 gelesen:
 
 | Station | Gelesen in |
 |---|---|
@@ -398,9 +410,7 @@ einheitliche Struktur, abrufbar über eine Schnittstelle.
 | Landesgesetzblatt | RIS, Anwendung `LgblAuth`, auch als XML: Kundmachung 16.06.2025, Verweise auf Vorlage und Ausschussbericht, das Feld für die Richtlinie leer |
 
 Einen Verweis vom Entwurf zur Vorlage oder zurück gibt es bei diesem Gesetz
-nicht. Von 209 gespeicherten Salzburger Vorlagen nennen 13 die Adresse der
-Stellungnahmen (23.12.2026); eine davon, Nr. 467 zum Landesbedienstetengesetz,
-listet auch auf, welche Anregungen aufgenommen wurden.
+nicht.
 
 ## 5. Die Änderungen
 

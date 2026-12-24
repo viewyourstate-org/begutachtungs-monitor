@@ -21,7 +21,7 @@ import {
   visionTeile,
   visionWer,
 } from '../app/utils/visionAenderungen'
-import { VISION_BEISPIEL, VISION_BEISPIEL_LUECKEN, VISION_BEISPIEL_STATIONEN } from '../app/utils/visionBeispiel'
+import { VISION_BEISPIEL, VISION_BEISPIEL_DE, VISION_BEISPIEL_LUECKEN, VISION_BEISPIEL_STATIONEN } from '../app/utils/visionBeispiel'
 import {
   VISION_BESTAND,
   VISION_BETRIFFT,
@@ -169,6 +169,18 @@ describe('the example and what would have to change', () => {
         const feld = zeile[key]
         expect(feld.ziel, `${frage}:${key}`).toBeTruthy()
         expect(Boolean(feld.stand), `${frage}:${key}`).toBe(Boolean(feld.heute))
+      }
+    }
+  })
+
+  it('speaks of the Land\'s laws and of no single one, and calls missing only what the overview does', () => {
+    expect(JSON.stringify([VISION_BEISPIEL, VISION_BEISPIEL_STATIONEN, VISION_BEISPIEL_DE])).not.toMatch(/LGBl|Nr\. \d|§ \d|\d\d\.\d\d\.\d{4}/)
+    expect(JSON.stringify(VISION_AENDERUNGEN)).not.toContain('diesem Gesetz')
+    for (const station of VISION_STATIONEN) {
+      for (const { frage, stand } of visionAntworten('sbg', station)) {
+        const hier = VISION_BEISPIEL[frage][station === 'parlament' ? 'landtag' : station].stand
+        if (stand === 'fehlt') expect(hier, `${frage}, ${station}`).not.toBe('ja')
+        if (hier === 'fehlt') expect(stand, `${frage}, ${station}`).toBe('fehlt')
       }
     }
   })

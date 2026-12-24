@@ -1,6 +1,12 @@
 /**
- * The example of `/vision`: one law from Salzburg, station by station, held
- * against the page's seven questions, today and in the goal (23.12.2026).
+ * The example of `/vision`: what Salzburg publishes at each station of a law,
+ * held against the page's seven questions, today and in the goal
+ * (23.12.2026).
+ *
+ * OF THE LAND'S LAWS, NOT OF ONE (maintainer, 24.12.2026): until then the
+ * table followed a single law, and what one lacks by chance would have read
+ * as a gap, with a change on the third part to close it. What is a gap is
+ * the overview's rule (`visionBestand.ts`).
  *
  * EVERYTHING THAT BELONGS TO ONE LAND stands here and in
  * `visionAenderungen.ts`; the rest of the page speaks of all ten. A second
@@ -12,22 +18,21 @@
  * programs (a PDF, a web page); `fehlt`. A field without `stand` does not
  * concern the station; in the goal the data say so themselves (`ziel`).
  *
- * The evidence, each field read on 23.12.2026:
- * `docs/research/vision-bestandsaufnahme.md`, „Das Beispiel".
+ * The evidence: `docs/research/vision-bestandsaufnahme.md`, „Das Beispiel".
  * `tests/vision.test.ts` holds every gap against the changes that close it.
  *
  * German copy lives here, beside the keys. Pure module.
  */
 import type { VisionFrage } from './visionBestand'
 
-/** The example's stations: the table's columns, with what each says of this law. */
+/** The example's stations: the table's columns. */
 export const VISION_BEISPIEL_STATIONEN = [
-  { key: 'eu', name: 'EU-Richtlinie', kurz: 'EU', dazu: '2023/2413', manchmal: true },
-  { key: 'entwurf', name: 'Entwurf', dazu: 'ab 25.03.2025' },
-  { key: 'begutachtung', name: 'Begut\u00ADachtung', dazu: '6 veröffentlichte Stellungnahmen' },
-  { key: 'vorlage', name: 'Regierungs\u00ADvorlage', kurz: 'Vorlage', dazu: 'Nr. 444' },
-  { key: 'landtag', name: 'Landtag', dazu: '04.06.2025, einstimmig' },
-  { key: 'gesetzblatt', name: 'Landes\u00ADgesetzblatt', kurz: 'Gesetz\u00ADblatt', dazu: 'LGBl. Nr. 53/2025' },
+  { key: 'eu', name: 'EU-Richtlinie', kurz: 'EU', manchmal: true },
+  { key: 'entwurf', name: 'Entwurf' },
+  { key: 'begutachtung', name: 'Begut\u00ADachtung' },
+  { key: 'vorlage', name: 'Regierungs\u00ADvorlage', kurz: 'Vorlage' },
+  { key: 'landtag', name: 'Landtag' },
+  { key: 'gesetzblatt', name: 'Landes\u00ADgesetzblatt', kurz: 'Gesetz\u00ADblatt' },
 ] as const
 export type VisionBeispielStation = (typeof VISION_BEISPIEL_STATIONEN)[number]['key']
 
@@ -61,25 +66,25 @@ export const VISION_BEISPIEL: Readonly<Record<VisionFrage, Readonly<Record<Visio
     eu: { stand: 'ja', heute: 'das Verfahren bei EUR-Lex', ziel: 'Verfahren als Daten' },
     entwurf: { stand: 'teils', heute: 'Titel und Beginn in der Liste des Landes', ziel: 'Ereignis, Institution und Tag als Daten' },
     begutachtung: { stand: 'teils', heute: 'Beginn und Ende der Frist, das Ende nur, solange sie läuft', ziel: 'Beginn und Ende der Frist als Daten, dauerhaft' },
-    vorlage: { stand: 'teils', heute: 'Eintrag im Register des Landtags mit dem Tag des Beschlusses; der Tag des Einlangens fehlt', ziel: 'Ereignis, Institution und Tag als Daten' },
+    vorlage: { stand: 'teils', heute: 'Eintrag im Register des Landtags; es nennt einen Tag, aber nicht, wofür er steht', ziel: 'Ereignis, Institution und Tag als Daten' },
     landtag: { stand: 'teils', heute: 'Abstimmung im Text des Ausschussberichts', ziel: 'Abstimmung als Daten' },
     gesetzblatt: { stand: 'ja', heute: 'Nummer und Tag im RIS', ziel: 'Nummer und Tag als Daten' },
   },
   text: {
     eu: { stand: 'ja', heute: 'gegliederter Text bei EUR-Lex', ziel: 'jeder Artikel als Daten' },
-    entwurf: { stand: 'teils', heute: 'PDF, dazu eine Textgegenüberstellung als PDF', ziel: 'jeder Paragraph als Daten im RIS' },
+    entwurf: { stand: 'teils', heute: 'PDF, teils mit Textgegenüberstellung', ziel: 'jeder Paragraph als Daten im RIS' },
     begutachtung: { ziel: '„hier kein eigener Gesetzestext“' },
     vorlage: { stand: 'teils', heute: 'Text im Register des Landtags und als PDF, nicht nach Paragraphen gegliedert', ziel: 'jeder Paragraph als Daten im RIS' },
-    landtag: { stand: 'fehlt', heute: 'der Ausschussbericht nennt nur seine Änderung, einen neuen § 48b; den ganzen beschlossenen Text zeigt erst das Landesgesetzblatt', ziel: 'der beschlossene Text als Daten im Register des Landtags' },
+    landtag: { stand: 'fehlt', heute: 'der Ausschussbericht verweist auf den Text der Vorlage und nennt nur, was sich daran ändert; den ganzen beschlossenen Text zeigt erst das Landesgesetzblatt', ziel: 'der beschlossene Text als Daten im Register des Landtags' },
     gesetzblatt: { stand: 'ja', heute: 'Text im RIS, jeder Paragraph einzeln', ziel: 'jeder Paragraph als Daten' },
   },
   zusammenhang: {
-    eu: { stand: 'ja', heute: 'EUR-Lex verweist auf die Richtlinie, die sie ändert', ziel: 'Verweis auf die Richtlinie, die sie ändert' },
-    entwurf: { stand: 'teils', heute: 'nennt die Richtlinie im Text, ohne Verweis auf ihre Adresse', ziel: 'Verweis auf die feste Adresse der Richtlinie' },
+    eu: { stand: 'ja', heute: 'EUR-Lex verweist auf verwandte Rechtsakte, etwa auf eine Richtlinie, die sie ändert', ziel: 'Verweis auf verwandte Rechtsakte' },
+    entwurf: { stand: 'teils', heute: 'ein eigener Abschnitt nennt das EU-Recht, das umgesetzt wird, ohne Verweis auf seine Adresse', ziel: 'Verweis auf die feste Adresse der Richtlinie' },
     begutachtung: { stand: 'teils', heute: 'die Stellungnahmen stehen beim Entwurf', ziel: 'Verweis auf den Entwurf' },
-    vorlage: { stand: 'fehlt', heute: 'kein Verweis auf den Entwurf, finden kann man die Vorlage nur über den Titel; einzelne andere Vorlagen haben den Verweis', ziel: 'Verweis auf den Entwurf und seine Stellungnahmen' },
-    landtag: { stand: 'teils', heute: 'Vorlage und Ausschussbericht verweisen im Register des Landtags aufeinander', ziel: 'Verweis auf die Vorlage' },
-    gesetzblatt: { stand: 'teils', heute: 'das RIS verweist auf Vorlage und Ausschussbericht, nicht auf den Entwurf und nicht auf die Richtlinie; das Feld dafür gibt es', ziel: 'Verweis auf jede Station davor und auf die Richtlinie', form: 'nur zum Teil aufbereitet' },
+    vorlage: { stand: 'fehlt', heute: 'nur einzelne Vorlagen nennen die Adresse der Stellungnahmen zum Entwurf; sonst findet man die Vorlage nur über den Titel', ziel: 'Verweis auf den Entwurf und seine Stellungnahmen' },
+    landtag: { stand: 'teils', heute: 'der Ausschussbericht nennt im Register des Landtags die Nummer der Vorlage', ziel: 'Verweis auf die Vorlage' },
+    gesetzblatt: { stand: 'teils', heute: 'das RIS verweist auf Vorlage oder Antrag und auf den Ausschussbericht, nicht auf den Entwurf und nicht auf die Richtlinie; das Feld dafür gibt es', ziel: 'Verweis auf jede Station davor und auf die Richtlinie', form: 'nur zum Teil aufbereitet' },
   },
   mitreden: {
     eu: { stand: 'teils', heute: 'Rückmeldungen auf dem Portal der Kommission', ziel: 'Frist, Adresse und Rückmeldungen als Daten' },
@@ -109,38 +114,16 @@ export const VISION_BEISPIEL_LUECKEN: readonly VisionFeld[] = (Object.keys(VISIO
     return stand === 'teils' || stand === 'fehlt' ? [`${frage}:${key}`] : []
   }))
 
-/** Around the example's table: the law's story, and what became of the Stellungnahmen. */
+/** Around the example's table. */
 export const VISION_BEISPIEL_DE = {
   land: 'Salzburg',
-  heading: 'Ein Gesetz aus Salzburg, Station für Station',
-  /** The story, then why Salzburg: not because it lacks most. */
-  einstieg: [
-    'Im März 2025 veröffentlicht das Land Salzburg einen Gesetzesentwurf. Es geht darum, wie schnell Anlagen für erneuerbare Energie genehmigt werden. Sechs Stellungnahmen dazu sind veröffentlicht, im Juni steht das Gesetz im Landesgesetzblatt. Was wurde aus den Stellungnahmen? Das Land hat es aufgeschrieben. Nur findet man vom Entwurf aus nicht dorthin.',
-    'Dabei macht Salzburg vieles gut: Es zeigt alle Entwürfe seit 2004, veröffentlicht die Stellungnahmen, soweit es darf, und beschreibt in der Regierungsvorlage, was die Begutachtung ergab.',
-  ],
+  heading: 'Beispiel Salzburg: Was ein Programm heute lesen kann',
+  /** What this table asks, and why Salzburg: not because it lacks most. */
+  einstieg: 'Oben zählte, ob es eine Antwort gibt. Hier zählt, ob ein Programm sie lesen kann, am Beispiel eines Landes. Salzburg haben wir gewählt, weil sich dort jede Station lesen lässt, nicht weil besonders viel fehlt.',
   tabelle: 'In welcher Form?',
-  erklaerung: 'In der Übersicht oben zählte, ob es eine Antwort gibt. Hier zählt, ob ein Programm sie lesen kann. Aufbereitet heißt: immer gleich aufgebaut und direkt abrufbar. Aus einem PDF oder einer Website muss man die Angaben erst herauslesen. Jedes Zeichen lässt sich öffnen und zeigt heute, das Ziel und wer es ändern kann.',
-  /** What the law is called and what it carries out: under the table, whose head has its dates and numbers. */
-  name: 'Das Gesetz heißt „1. Salzburger Erneuerbaren Ausbaugesetz“. Es setzt EU-Richtlinien zu erneuerbarer Energie und Energieeffizienz um, darunter die Richtlinie (EU) 2023/2413.',
+  erklaerung: 'Aufbereitet heißt: immer gleich aufgebaut und direkt abrufbar. Aus einem PDF oder einer Website muss man die Angaben erst herauslesen. Ein Klick auf ein Zeichen zeigt, was es heute gibt, was das Ziel ist und wer es ändern kann.',
   notiz: {
     heute: 'Aufbereitet ist heute nur, was bei der EU und im RIS liegt. Dazwischen steht fast alles in PDFs oder auf den Websites von Land und Landtag.',
     ziel: 'Im Ziel beantwortet jede Station alle sieben Fragen als Daten und sagt auch ausdrücklich, wenn es etwas nicht gibt. Vom Entwurf bis zum Gesetz nennen alle dieselbe Nummer des Verfahrens. Für ihre Daten bleibt jede Stelle selbst zuständig.',
-  },
-  /** What became of the Stellungnahmen: the Vorlage's own words, shortened; organisations only, as the Vorlage names them. */
-  antwort: {
-    /** The fold's line: the question the story asks. */
-    heading: 'Was wurde aus den Stellungnahmen? Vier Beispiele',
-    text: 'Die Antwort steht in der Regierungsvorlage, auf den Seiten 10 und 11. Das Land geht dort auf vier der sechs Stellungnahmen ein und begründet, warum es bei seinem Text bleibt. Aus jeder ein Beispiel:',
-    zeilen: [
-      { wer: 'Städtebund Salzburg', was: '„künstliche Wasserflächen“ definieren', dann: ['nicht möglich', ': Der Begriff ist EU-Recht, ihn legt der Gerichtshof der EU aus.'] },
-      { wer: 'Landesumweltanwaltschaft', was: 'Auch die Öffentlichkeit soll eine Mediation beantragen können.', dann: ['nicht übernommen', ': Die Richtlinie lässt offen, wer sie beantragt.'] },
-      { wer: 'IG Windkraft', was: 'Gebiete ausweisen, in denen schneller genehmigt wird', dann: ['angekündigt', ', für ein zweites Gesetz'] },
-      { wer: 'Photovoltaic Austria', was: 'weitergehende Maßnahmen für Photovoltaik', dann: ['nicht übernommen', ': Solaranlagen sind schon in weiten Teilen genehmigungsfrei.'] },
-    ],
-    danach: {
-      before: 'Dass es noch weiter geht, zeigt eine andere Salzburger Vorlage, ',
-      link: { label: 'Nr. 467 zum Landesbedienstetengesetz', href: 'https://www.salzburg.gv.at/00201lpi/17Gesetzgebungsperiode/4Session/467.pdf' },
-      after: ': Sie listet auf, welche Anregungen aufgenommen wurden und welche nicht, und nennt die Adresse der Stellungnahmen.',
-    },
   },
 } as const
