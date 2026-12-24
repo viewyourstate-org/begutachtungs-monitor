@@ -41,9 +41,9 @@ const GRUPPEN: readonly { name: string; brocken: readonly BrockenDef[] }[] = [
     brocken: [
       {
         key: 'ris',
-        name: 'Das RIS für den ganzen Weg öffnen',
-        text: 'Dann stehen auch Entwürfe, Regierungsvorlagen, Anträge und beschlossene Texte aller zehn an einem Ort, wie heute die Gesetzblätter.',
-        wer: 'Bundeskanzleramt, mit einer Vereinbarung je Land',
+        name: 'RIS für weitere Dokumente öffnen',
+        text: 'Dann stehen auch Entwürfe, Regierungsvorlagen, Anträge und beschlossene Texte aller zehn an einem Ort und im selben Format wie heute die Gesetzblätter, und man darf sie weiterverwenden.',
+        wer: 'Bundeskanzleramt, mit einer Vereinbarung je Land und mit dem Parlament',
         zeile: 'ris',
         gehoert: (b) => b.wartetAuf === 'ris',
       },
@@ -61,16 +61,9 @@ const GRUPPEN: readonly { name: string; brocken: readonly BrockenDef[] }[] = [
     name: 'Das kann jede Stelle für sich',
     brocken: [
       {
-        key: 'lizenz',
-        name: 'Eine Lizenz angeben',
-        text: 'Für die eigenen Dokumente genügt ein Satz, dass man sie weiterverwenden darf. Bei Stellungnahmen fragt man beim Einreichen danach.',
-        wer: 'Regierungen und Parlamente',
-        gehoert: (b) => b.stand === 'fehlt' && b.key === 'lizenz',
-      },
-      {
         key: 'programme',
         name: 'Programme lesen lassen',
-        text: 'Was für Programme gesperrt ist, findet nur, wer jede Seite selbst aufruft. Es genügt, das Lesen zu erlauben.',
+        text: 'Was für Programme gesperrt ist, findet nur, wer jede Seite selbst aufruft. Erst wenn sie lesen dürfen, sieht man, was schon da ist.',
         wer: 'Landtag in Tirol und Land Kärnten',
         gehoert: (b) => b.stand === 'gesperrt',
       },
@@ -84,9 +77,16 @@ const GRUPPEN: readonly { name: string; brocken: readonly BrockenDef[] }[] = [
       {
         key: 'antworten',
         name: 'Sagen, was aus den Stellungnahmen wurde',
-        text: 'Ein Abschnitt in jeder Vorlage fasst zusammen, was sich nach der Begutachtung geändert hat. Eine Liste daneben antwortet auf jede Stellungnahme. Diese Arbeit kommt mit jeder Vorlage wieder.',
+        text: 'Ein Abschnitt in jeder Vorlage fasst zusammen, was sich nach der Begutachtung geändert hat. Eine Liste antwortet auf jede Stellungnahme. Diese Arbeit kommt mit jeder Vorlage wieder.',
         wer: 'Regierungen',
         gehoert: fehlt('vorlage.ergebnis', 'vorlage.antwort'),
+      },
+      {
+        key: 'lizenz',
+        name: 'Eine Lizenz angeben',
+        text: 'Beim Register des Landtags genügt ein Satz. Bei Stellungnahmen fragt man beim Einreichen danach. Alles andere braucht keine eigene: Im RIS gilt sie für jedes Dokument.',
+        wer: 'Landtage, und wer Stellungnahmen veröffentlicht',
+        gehoert: (b) => b.stand === 'fehlt' && b.key === 'lizenz',
       },
     ],
   },
@@ -113,13 +113,12 @@ export const VISION_BROCKEN_DE = {
    *
    * ONE EXAMPLE EXPLAINS THE FIGURE, no sentence about figures: „Drei von
    * vier Lücken hängen an sechs Dingen. … Die Zahl sagt, um wie viele Lücken
-   * es geht." was hard to grasp (maintainer, the same day). Its 46 and „die
+   * es geht." was hard to grasp (maintainer, the same day). Its 38 and „die
    * meisten" are held against the count by `tests/vision.test.ts`.
    */
   lead: [
-    'Wir haben beim Bund und in allen neun Ländern nachgesehen, was man zu einem Gesetz findet: den Entwurf, die Frist, die Stellungnahmen, das Ergebnis der Abstimmung, das fertige Gesetz. Vieles gibt es schon. Manches fehlt, manches ist für Programme gesperrt, und manches veröffentlicht jede Stelle anders. Das alles zählen wir als Lücke.',
-    'Die meisten Lücken lassen sich mit sechs Änderungen schließen. Ein Beispiel: Bei vielen Dokumenten steht nicht dabei, ob man sie weiterverwenden darf. Das sind 46 Lücken, und für die meisten davon genügt ein Satz.',
-    'Zwei der sechs Änderungen brauchen eine Einigung zwischen Bund und Ländern. Die anderen vier kann jede Regierung und jedes Parlament selbst angehen, ohne zu warten.',
+    'Wir haben beim Bund und in allen neun Ländern nachgesehen, was man zu einem Gesetz findet, vom Entwurf bis zum Gesetzblatt. Vieles gibt es schon. Als Lücke zählen wir, was fehlt, was für Programme gesperrt ist und was jede Stelle anders veröffentlicht.',
+    'Die meisten Lücken lassen sich mit sechs Änderungen schließen. Ein Beispiel: Das RIS nimmt von den Ländern erst das Gesetzblatt auf. Nimmt es auch Entwürfe, Vorlagen, Anträge und beschlossene Texte, lassen sich damit 38\u00A0Lücken schließen.',
   ],
   /** Under a row's figure. */
   luecken: 'Lücken',

@@ -5,8 +5,8 @@
  * and below, in two groups: what takes an agreement, what each can do alone.
  *
  * THE FIGURE FIRST: how many boxes the row would fill is why it stands here,
- * and what the rows are ordered by. No bar beside it: a bar would make 46
- * sentences on a licence look like more work than opening the RIS.
+ * and what the rows are ordered by. No bar beside it: a bar would make 16
+ * sentences on a licence look like as much work as answering Stellungnahmen.
  */
 import { VISION_BROCKEN_DE as DE, visionBrocken } from '~/utils/visionBrocken'
 import { visionZeileTo } from '~/utils/visionZeilen'

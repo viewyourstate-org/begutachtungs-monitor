@@ -170,7 +170,7 @@ describe('the checklist', () => {
     for (const { name, zeilen } of listen) {
       for (const z of zeilen) {
         for (const a of z.angaben) {
-          const eigen = a.key === 'verzeichnis' || (z.key === 'vorlage' && a.key === 'antwort') || (z.key === 'antrag' && a.key !== 'lizenz')
+          const eigen = a.key === 'verzeichnis' || (z.key === 'vorlage' && a.key === 'antwort') || z.key === 'antrag'
           if (eigen) expect(beleg(name, z.name, a.name)?.stand, `${name}, ${z.name}: ${a.name}`).toBe(a.stand)
         }
       }
@@ -259,14 +259,14 @@ describe('the checklist', () => {
       for (const g of visionListe(key)) expect(VISION_LISTE_DE.werKann(g)?.before ?? '', `${name}, ${g.name}`).not.toMatch(/undefined|\b0\b/)
     }
     expect(visionListe('stmk').map((g) => VISION_LISTE_DE.werKann(g))).toEqual([
-      { before: '6 von 9 leeren Kästchen kann sie allein füllen, den Rest erst nach einer ', link: { label: 'Lösung für alle zehn' } },
-      { before: '2 von 5 leeren Kästchen kann er allein füllen, den Rest erst nach einer ', link: { label: 'Lösung für alle zehn' } },
+      { before: '4 von 7 leeren Kästchen kann sie allein füllen. Der Rest braucht eine ', link: { label: 'Lösung für alle zehn' }, after: ', die sie anstoßen kann' },
+      { before: '2 von 5 leeren Kästchen kann er allein füllen. Der Rest braucht eine ', link: { label: 'Lösung für alle zehn' }, after: ', die er anstoßen kann' },
     ])
     // The Bund adds the fields its own drafts lack: „one or the other" would be wrong there.
     expect(VISION_LISTE_DE.werKann(visionListe('bund')[0]!)).toEqual({ before: 'Alle 6 leeren Kästchen kann der Bund selbst füllen, 5 davon mit ', link: { label: 'neuen Feldern im RIS', zeile: 'felder' } })
     // The sign, the legend and the opened line say it in the same words.
     expect(VISION_LISTE_DE.wartetAuf.toLowerCase()).toBe(`${VISION_LISTE_DE.legende.wartet.toLowerCase()}:`)
-    expect(VISION_LISTE_DE.werKann(visionListe('t')[1]!)).toEqual({ before: 'Für die 3 leeren Kästchen braucht er zuerst eine ', link: { label: 'Lösung für alle zehn' } })
+    expect(VISION_LISTE_DE.werKann(visionListe('t')[1]!)).toEqual({ before: 'Die 3 leeren Kästchen brauchen eine ', link: { label: 'Lösung für alle zehn' }, after: ', die er anstoßen kann' })
   })
 
   it('has one for every first box, on the structure', () => {
@@ -357,7 +357,7 @@ describe('the checklist', () => {
     const kopf = namen('kopf').felder.map((f) => f.name)
     for (const d of VISION_DOKUMENTE) {
       const felder = [...kopf, ...namen(d.key).felder.map((f) => f.name)]
-      for (const name of ['Text', 'Beginn der Frist', 'Ende der Frist', 'Wohin man schreibt', 'EU‑Richtlinie', 'Lizenz', 'Ergebnis der Begutachtung', VISION_ANTWORTEN_NAME, 'Welche Klubs ihn einbringen', 'Was daraus wurde', 'Wer wie gestimmt hat', 'Ausschussbericht und Protokoll', 'Ob man noch mitreden kann']) {
+      for (const name of ['Text', 'Beginn der Frist', 'Ende der Frist', 'Wohin man schreibt', 'EU‑Richtlinie', 'Lizenz', 'Ergebnis der Begutachtung', VISION_ANTWORTEN_NAME, 'Aus welchen Klubs er kommt', 'Was daraus wurde', 'Wer wie gestimmt hat', 'Ausschussbericht und Protokoll', 'Ob man noch mitreden kann']) {
         if (d.angaben.some((a) => a.name === name)) expect(felder, `${d.name}: ${name}`).toContain(name)
       }
     }
@@ -374,13 +374,31 @@ describe('the checklist', () => {
   it('counts the boxes of one line, and says how many nobody could look at', () => {
     const gezaehlt = (stelle: VisionStelle, dok: string) => VISION_LISTE_DE.gezaehlt(visionGezaehlt(visionListe(stelle).flatMap((g) => g.zeilen).find((z) => z.key === dok)!))
     expect(gezaehlt('w', 'gesetzblatt')).toBe('5 von 5')
-    expect(gezaehlt('t', 'entwurf')).toBe('3 von 8, 3 gesperrt')
+    expect(gezaehlt('t', 'entwurf')).toBe('3 von 7, 3 gesperrt')
     // A line without a structure counts its entries alone.
     expect(visionGezaehlt(VISION_GEMEINSAM[0]!.zeilen[0]!)).toEqual({ da: 0, von: 3, gesperrt: 0 })
   })
 
+  it('asks for a licence only where the RIS does not give one to everything in it', () => {
+    const mitLizenz = VISION_DOKUMENTE.filter((d) => d.angaben.some((a) => a.key === 'lizenz')).map((d) => d.key)
+    // The Gesetzblatt has it for that reason: a ticked box says that the RIS settles it.
+    expect(mitLizenz).toEqual(['stellungnahmen', 'gesetzblatt', 'verfahren'])
+    for (const d of VISION_DOKUMENTE) if (d.struktur.name !== 'RIS‑Format') expect(mitLizenz, d.name).toContain(d.key)
+  })
+
+  it('says at an empty box of the Bund that the answer is published, and where', () => {
+    const punkte = visionListe('bund').flatMap((g) => g.zeilen.flatMap((z) => z.angaben.map((a) => ({ ...a, wo: `${z.key}.${a.key}` }))))
+    const wo = punkte.filter((a) => a.zahl && a.key !== 'antwort')
+    expect(wo.map((a) => [a.wo, a.stand, a.zahl])).toEqual([
+      ['entwurf.an', 'fehlt', 'steht nur beim Parlament'],
+      ['entwurf.eu', 'fehlt', 'steht nur im Text'],
+      ['vorlage.entwurf', 'fehlt', 'steht meist beim Parlament'],
+    ])
+    for (const { key, zeilen } of listen) if (key !== 'bund') for (const z of zeilen) for (const a of z.angaben) if (a.key !== 'antwort') expect(a.zahl, `${key}, ${z.name}: ${a.name}`).toBeUndefined()
+  })
+
   it('asks the same of all ten, and prints no sum for one of them', () => {
-    for (const { name, zeilen } of listen) expect(visionGezaehlt(...zeilen).von, name).toBe(39)
+    for (const { name, zeilen } of listen) expect(visionGezaehlt(...zeilen).von, name).toBe(35)
     const liste = read('app/components/vision/VisionListe.vue')
     expect(liste).toContain('<TokenOption v-for="s in VISION_WAHL" :key="s.id" :value="s.id">{{ s.name }}</TokenOption>')
     expect(liste).not.toContain('gezaehlt')
@@ -403,21 +421,22 @@ describe('the checklist', () => {
 
   it('marks what to begin with at the boxes themselves, only at empty ones that can be filled alone', () => {
     const marken = (stelle: Parameters<typeof visionListe>[0]) => visionListe(stelle).map((g) => g.zeilen.flatMap((z) => z.angaben.filter((a) => visionListenzeichen(a) === 'anfang').map((a) => `${z.key}.${a.key}`)))
+    const ohne: string[] = []
     for (const { key, name } of VISION_STELLEN) {
       visionListe(key).forEach((g, i) => {
         const wo = `${name}, ${g.name}`
         const dran = marken(key)[i]!
-        const { allein, felder } = visionWerKann(g)
-        // One thing can be several boxes (the licence), and there are three things at most.
-        expect(new Set(dran.map((k) => (/^(?!stellungnahmen).*\.lizenz$/.test(k) ? 'lizenz' : k.replace(/.*(?=\.verzeichnis)/, '')))).size, wo).toBeLessThanOrEqual(3)
-        // Nothing to begin with only where nothing is left that one can do without a new field.
-        expect(dran.length > 0, wo).toBe(allein > felder)
+        // One thing can be two boxes (the entry on data.gv.at has the licence in it), and there are three things at most.
+        expect(new Set(dran.map((k) => k.replace('verfahren.lizenz', 'verfahren.verzeichnis'))).size, wo).toBeLessThanOrEqual(3)
+        if (!dran.length) ohne.push(wo)
         for (const z of g.zeilen) for (const a of z.angaben) if (a.anfang) expect(a.stand === 'fehlt' && !a.wartetAuf, `${wo}: ${a.name}`).toBe(true)
       })
     }
+    // Nothing is left there that a sentence, a field or a link would fill: the ministries lack fields in the RIS and the answers, Tirol's Landtag is closed.
+    expect(ohne).toEqual(['Bund, Bundesregierung', 'Tirol, Landtag'])
     expect(marken('sbg')).toEqual([
-      ['entwurf.lizenz', 'vorlage.entwurf', 'vorlage.lizenz', 'gesetzblatt.eu'],
-      ['antrag.lizenz', 'verfahren.eingang', 'verfahren.mitreden', 'verfahren.lizenz', 'beschluss.lizenz'],
+      ['entwurf.bleibt', 'vorlage.entwurf', 'gesetzblatt.eu'],
+      ['verfahren.eingang', 'verfahren.mitreden', 'verfahren.verzeichnis', 'verfahren.lizenz'],
     ])
     // The second part shows the same box as empty: „missing" is a state there, and nobody can act.
     expect(visionZeichen(visionListe('sbg')[0]!.zeilen.flatMap((z) => z.angaben).find((a) => a.anfang)!)).toBe('fehlt')
@@ -425,7 +444,7 @@ describe('the checklist', () => {
 
   it('says in the opening how many entries are missing that nobody has to wait for', () => {
     const allein = VISION_STELLEN.flatMap((s) => visionListe(s.key)).map((g) => visionWerKann(g).allein).reduce((n, x) => n + x, 0)
-    expect(TEXTE.VISION_DE.lead[2]).toContain(`${allein} davon kann der Bund oder ein Land selbst ergänzen`)
+    expect(TEXTE.VISION_DE.lead[2]).toContain(`Bei allen zehn zusammen fehlen ${allein} solche Angaben.`)
   })
 
   it('compares an entry of a document in the structure only with others that are in it too', () => {
@@ -487,22 +506,20 @@ describe('what brings the most', () => {
     expect(leer).toBe(alle.reduce((n, z) => n + z.von - z.da, 0))
     expect(zeilen.reduce((n, b) => n + b.zahl, 0)).toBe(davon)
     // The memo's row on these figures, which the list's credit line leads to: it stood seven boxes behind the page (25.12.2026).
-    const row = read('docs/research/vision-bestandsaufnahme.md').split('\n').find((l) => l.startsWith('| 130 Angaben fehlen'))!
+    const row = read('docs/research/vision-bestandsaufnahme.md').split('\n').find((l) => / Angaben fehlen, die der Bund/.test(l))!
     expect(row).toContain(`: ${alle.reduce((n, z) => n + z.von, 0)} Kästchen, ${leer} ohne Häkchen.`)
     expect(row).toContain(`${alle.reduce((n, z) => n + z.gesperrt, 0)} Angaben sind für Programme gesperrt`)
     for (const n of zeilen.map((b) => b.zahl)) expect(row.slice(row.indexOf('Die sechs Dinge:'))).toContain(` ${n}`)
     expect(row).toContain(`zusammen ${davon} |`)
     // „Die meisten", also without the closed ones, behind which something may be missing too.
     const zahl = (key: string) => zeilen.find((b) => b.key === key)!.zahl
-    expect((davon - zahl('programme')) / leer).toBeGreaterThan(0.6)
+    expect((davon - zahl('programme')) / leer).toBeGreaterThan(0.5)
     const lead = VISION_BROCKEN_DE.lead.join(' ')
     expect(lead).toContain('Die meisten Lücken lassen sich mit sechs Änderungen schließen.')
-    expect(lead).toContain('Zwei der sechs Änderungen brauchen eine Einigung zwischen Bund und Ländern. Die anderen vier')
-    // The example: at a Stellungnahme it takes a question when one hands it in, everywhere else a sentence.
-    expect(lead).toContain(`Das sind ${zahl('lizenz')} Lücken, und für die meisten davon genügt ein Satz.`)
-    const ohneLizenz = VISION_STELLEN.flatMap((s) => visionListe(s.key)).flatMap((g) => g.zeilen).filter((z) => z.angaben.some((a) => a.key === 'lizenz' && a.stand === 'fehlt'))
-    expect(ohneLizenz).toHaveLength(zahl('lizenz'))
-    expect(ohneLizenz.filter((z) => z.key !== 'stellungnahmen').length / ohneLizenz.length).toBeGreaterThan(0.6)
+    // The example is the one thing that closes the most.
+    expect(lead).toContain(`lassen sich damit ${zahl('ris')}\u00A0Lücken schließen`)
+    expect(Math.max(...zeilen.map((b) => b.zahl))).toBe(zahl('ris'))
+    expect(row.startsWith(`| ${VISION_STELLEN.flatMap((s) => visionListe(s.key)).reduce((n, g) => n + visionWerKann(g).allein, 0)} Angaben fehlen`)).toBe(true)
     // It opens the page: no word of the list, which explains its boxes only below.
     expect(lead).not.toMatch(/Kästchen|Häkchen/)
     expect(gruppen.map((g) => g.brocken.length)).toEqual([2, 4])
@@ -578,7 +595,9 @@ describe('the questions per station', () => {
     for (const f of fragen) {
       for (const a of f.antworten) {
         if (!f.box) {
-          expect(a.href).toBe(visionListHref(a.key))
+          // The licence: at all ten it is the Stellungnahmen's that is missing.
+          expect(a.href).toBe(`${VISION_CHANGES_PATH}?quelle=${sourceSlug(a.key)}&dokument=stellungnahmen#${visionZeileId('stellungnahmen')}`)
+          expect([a.stand, visionListe(a.key).flatMap((g) => g.zeilen).find((z) => z.key === 'stellungnahmen')!.angaben.find((x) => x.key === 'lizenz')!.stand], a.name).toEqual(['fehlt', 'fehlt'])
           continue
         }
         const [dok, punkt] = f.box

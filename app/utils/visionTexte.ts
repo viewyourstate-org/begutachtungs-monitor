@@ -49,7 +49,7 @@ export const VISION_DE = {
     'Österreich hat zehn Gesetzgeber, den Bund und die neun Länder. Ihre fertigen Gesetze stehen an einem Ort. Woran sie gerade arbeiten, steht an zehn. Wer mitreden will, muss aber rechtzeitig davon erfahren. Wer mitgeredet hat, will wissen, was daraus wurde. Und wer Gesetze macht, will sehen, was die anderen vorbereiten.',
     'Wer nicht sieht, was die anderen tun, kann für die eigene Entscheidung schwer Verantwortung tragen. Darum sollte man den Weg jedes Gesetzes verfolgen können, vom ersten Entwurf bis zum Gesetzblatt. Das nimmt niemandem eine Befugnis: Entschieden wird weiter dort, wo die Verantwortung liegt, nur mit mehr Überblick.',
     // The figure is the checklist's, held by `tests/vision.test.ts`: every entry that is missing, the ones closed to programs aside.
-    'Das ist erreichbar. Wir haben nachgesehen, welche Angaben zu einem Gesetz heute fehlen, etwa der Beginn der Frist oder der Verweis auf den Entwurf. 130 davon kann der Bund oder ein Land selbst ergänzen, ohne auf die anderen zu warten. Am meisten bewegen kann das Bundeskanzleramt: Es betreibt das RIS, das Rechtsinformationssystem, in dem die fertigen Gesetze stehen, und kann es auch für die Entwürfe der Länder öffnen.',
+    'Das ist erreichbar. Gemeinsam braucht es zwei Dinge: eine Regel, welche Angaben zu einem Gesetz gehören, und Platz im RIS, dem Rechtsinformationssystem des Bundes, auch für die Entwürfe der Länder. Heute stehen dort nur ihre fertigen Gesetze. Am meisten bewegen kann also das Bundeskanzleramt, denn es betreibt das RIS. Alles andere kann der Bund oder ein Land selbst ergänzen, ohne auf die anderen zu warten, etwa welche EU‑Richtlinie ein Gesetz umsetzt. Bei allen zehn zusammen fehlen 100 solche Angaben.',
   ],
 } as const
 
@@ -420,6 +420,13 @@ export const VISION_QUELLEN: Readonly<Record<VisionTeil, readonly VisionLinkText
       ' vom 19.06.2024. Die Entschließung des Nationalrats beschreibt das ',
       { label: 'Parlament', href: 'https://www.parlament.gv.at/gegenstand/XXV/E/200' },
       ', ELI beschreiben die Schlussfolgerungen des Rates im Amtsblatt C 325 vom 26.10.2012.',
+    ],
+    [
+      'In welchen Runden sich Bund und Länder schon abstimmen: ',
+      { label: 'Gremium Bund, Länder, Städte und Gemeinden', href: 'https://www.digitalaustria.gv.at/verwaltung/gremien/gremium-bund-laender-staedte-und-gemeinden.html' },
+      ' (BLSG, Digital Austria) und die Konferenz der Landtagspräsidentinnen und Landtagspräsidenten, genannt in ',
+      { label: 'Aufgaben und Arbeitsweise des Bundesrates', href: 'https://www.parlament.gv.at/dokument/unterlagen/AUFGABEN-UND-ARBEITSWEISE-im-BR_112025-Mein-Arbeitsplatz_Fachwissen_Gesetzgebung.pdf' },
+      ' (Parlamentsdirektion, November 2025). Einen Beschluss dieser Runden zu den Angaben auf dem Weg eines Gesetzes haben wir nicht gefunden.',
     ],
   ],
 }

@@ -94,7 +94,10 @@ table. What an entry holds, and the other areas: `docs/decisions.md`.
   part's lead, in the third's, and first in the answer to „Geben Länder und
   Landtage damit Kontrolle ab?". That it can be done is a count: how many
   entries are missing that the Bund or a Land can add without waiting for
-  anyone, held by the test, and who can move the most.
+  anyone, held by the test, and who can move the most. Since 25.12.2026 the two
+  things that take an agreement, the rule and the RIS, come before the count:
+  with the count first the lead read as if ten lists worked off one by one
+  would make one structure.
 - **A mark means one thing on all three parts** (24.12.2026; `VisionMark`):
   ink is there, an empty frame is missing in whole or in part, a dashed one
   waits for a solution for all ten, struck through is closed to programs. The
@@ -330,23 +333,24 @@ table. What an entry holds, and the other areas: `docs/decisions.md`.
   itself.
 - **What brings the most stands before the lists** (maintainer, 24.12.2026:
   show a priority, which are the biggest pieces of work; `visionBrocken.ts`).
-  It opens the third part, so its lead says first what was looked at and
-  what a „Lücke" is, and the boxes come with the list below (maintainer, the
-  same day): it began with „drei von vier Kästchen ohne Häkchen", before
-  anybody had seen one. The figure is explained by one example, the missing
-  licence, and by no sentence about figures: „Drei von vier Lücken hängen an
-  sechs Dingen … Die Zahl sagt, um wie viele Lücken es geht" was still hard
-  to grasp (maintainer, the same day).
-  Six things carry three of four boxes without a tick, in two groups, since
-  that is what one has to know first: two take an agreement, four each can
-  do on its own. Within a group by how many boxes a thing would fill, counted
-  over the ten lists and held by the test, none counted twice. It orders work
-  and never publishers; the two that turn programs away are named as the ones
-  who can change that. How much work a thing is stands in its words alone,
-  because nobody has measured it. Rejected: the total beside it („211
-  Kästchen"), which read as a second figure against the 130 missing entries
-  of the first part; a bar per row, which would have made 46 sentences on a
-  licence look like more work than opening the RIS.
+  It opens the third part, so its lead says first what was looked at and what
+  a „Lücke" is, and the boxes come with the list below (maintainer, the same
+  day): it began with „drei von vier Kästchen ohne Häkchen", before anybody
+  had seen one. The figure is explained by one example and by no sentence
+  about figures; the example is the RIS, which closes the most gaps
+  (25.12.2026; the missing licence until then): „Drei von vier Lücken hängen
+  an sechs Dingen … Die Zahl sagt, um wie viele Lücken es geht" was still hard
+  to grasp (maintainer, the same day). Six things carry nearly three of four
+  boxes without a tick, in two groups, since that is what one has to know
+  first: two take an agreement, four each can do on its own. Within a group by
+  how many boxes a thing would fill, counted over the ten lists and held by
+  the test, none counted twice. It orders work and never publishers; the two
+  that turn programs away are named as the ones who can change that. How much
+  work a thing is stands in its words alone, because nobody has measured it.
+  Rejected: the total beside it („211 Kästchen"), which read as a second
+  figure against the missing entries of the first part; a bar per row, which
+  would have made sentences on a licence look like more work than opening the
+  RIS.
 - **The structure first, then what stands in it** (maintainer, 24.12.2026).
   A line is a document, and its first box asks whether the document is in
   the common data structure. It says what should be („RIS‑Format"), and
@@ -372,6 +376,9 @@ table. What an entry holds, and the other areas: `docs/decisions.md`.
   the ones that differ. The Bund's „Wohin man schreibt" and „EU‑Richtlinie"
   at the draft are open though Parliament and the Vorblatt say them, since
   the Bund's drafts are in the structure already and the RIS has no field.
+  The closed line says in brackets that the answer is published, and where
+  („steht nur beim Parlament"; 25.12.2026): an empty box alone read as if the
+  Bund told nobody where to write.
 - **Nobody looks by hand where programs are turned away** (maintainer,
   24.12.2026). The page asks for what machines can read, so such a box stays
   struck through, and what it takes is the permission. Until that day the
@@ -381,9 +388,9 @@ table. What an entry holds, and the other areas: `docs/decisions.md`.
   good part of the laws begin (71 of 219 at the Bund, 31 of 63 in Wien), and
   the inventory, which follows a Vorlage, does not ask about it. Only motions
   that carry a law's text count, so its boxes ask whether one can tell them
-  from a mere request to the government, which Klubs moved it and what became
-  of it, also when it became no law. The members who moved it are no box: we
-  name none of them.
+  from a mere request to the government, which Klubs its movers come from and
+  what became of it, also when it became no law. The members who moved it are
+  no box: we name none of them.
 - **The documents stand in two lists, not in three** (maintainer,
   24.12.2026: the page said the same things too often). The checklist says what is
   there, our proposal what belongs in each. A third stood over both for some
@@ -407,6 +414,21 @@ table. What an entry holds, and the other areas: `docs/decisions.md`.
   which covers whatever is in it, and has a ticked box to say so. Rejected:
   a line of its own under every Landesregierung and Landtag, which would
   have asked for entries nobody needs once the RIS is open.
+- **Nor does the list ask for a licence where the RIS brings one**
+  (25.12.2026; the maintainer asked whether what the list asks for has to be
+  done again once there is a common structure; the change is ours, his verdict
+  is open). It is asked for at the Stellungnahmen and the Verfahren alone. At
+  the draft, the Vorlage, the Antrag and the enacted text a Land would have
+  written a sentence nobody needs once they stand in the RIS, where CC BY 4.0
+  holds for whatever is in it. Forty boxes went, 30 of them empty. That these
+  documents carry none today the second part still says, once for all ten. Of
+  what is left, two entries change their place later, the start of the Frist
+  and the reference to the draft (what a Landtag enters stays in its register
+  and goes to the RIS from there), and „Muss ein Land warten, bis alle
+  mitmachen?" says so: new documents are entered in the RIS then instead of on
+  the website. Whether old ones follow nobody has decided, so the page
+  promises nothing. Rejected: the box dashed, as one that waits for the RIS.
+  Anybody can write that sentence today, so it would be untrue.
 - **What came of the Begutachtung is two boxes** (maintainer, 24.12.2026):
   „Ergebnis der Begutachtung", a section that sums up what changed, and
   „Antworten auf die Stellungnahmen", what became of each and why. One box ticked
@@ -446,23 +468,24 @@ table. What an entry holds, and the other areas: `docs/decisions.md`.
   the same day): the legend says it as far as a reader needs it, and the rule
   in full is in the memo. The credit line leads there, „Belege zu jedem
   Kästchen“, where sources stand on every page.
-- **What a box waits for stands at the box, and who can fill how many at
-  their own lines** (maintainer, 24.12.2026; `visionWerKann`,
-  `visionWartetAuf`). A sentence under the choice counted it for the whole
-  sheet, its government, its parliament and the rest: the right figures in
-  the wrong place, and nothing said which boxes the rest are. Now „8 von 11
-  leeren Kästchen kann sie allein füllen, den Rest erst nach einer Lösung für
-  alle zehn" stands under „Landesregierung" and under „Landtag", and each box
-  of the rest names the line of „Einmal für alle zehn" it waits for, as a
-  link that opens it. None of a Land's missing entries waits, only its
-  structure does. Five of the Bund's need a new field in the RIS, and wait for
-  nobody (24.12.2026; `visionAllein`): the Bundeskanzleramt adds it, and that
-  is the Bund. For some hours they were drawn as waiting, and the page excused
-  the one who can move the most. Their sentence says that the Bund fills them
-  itself, and how many take a new field. The test
-  holds what a box waits for against its own words. Because two of the
-  Bund's boxes wait for the RIS too, that line is „RIS für weitere Dokumente
-  öffnen" and no longer „für die Länder".
+- **What a box waits for stands at the box, and who can fill how many at their
+  own lines** (maintainer, 24.12.2026; `visionWerKann`, `visionWartetAuf`). A
+  sentence under the choice counted it for the whole sheet, its government,
+  its parliament and the rest: the right figures in the wrong place, and
+  nothing said which boxes the rest are. Now „8 von 11 leeren Kästchen kann
+  sie allein füllen. Der Rest braucht eine Lösung für alle zehn, die sie
+  anstoßen kann" (the end since 25.12.2026: „erst nach einer Lösung" told ten
+  bodies to wait and none to begin) stands under „Landesregierung" and under
+  „Landtag", and each box of the rest names the line of „Einmal für alle zehn"
+  it waits for, as a link that opens it. None of a Land's missing entries
+  waits, only its structure does. Five of the Bund's need a new field in the
+  RIS, and wait for nobody (24.12.2026; `visionAllein`): the Bundeskanzleramt
+  adds it, and that is the Bund. For some hours they were drawn as waiting,
+  and the page excused the one who can move the most. Their sentence says that
+  the Bund fills them itself, and how many take a new field. The test holds
+  what a box waits for against its own words. Because two of the Bund's boxes
+  wait for the RIS too, that line is „RIS für weitere Dokumente öffnen" and no
+  longer „für die Länder".
 - **A box that waits has a frame of its own, dashed** (24.12.2026;
   `visionZeichen`; that it is seen at the box is the maintainer's wish, the
   sign our proposal), in the closed line, the opened one and the legend:
@@ -483,6 +506,12 @@ table. What an entry holds, and the other areas: `docs/decisions.md`.
   alone** (24.12.2026). „Wir haben niemanden gefunden, der in Österreich dafür
   zuständig ist" would have been read by the very office that gives the fixed
   addresses for finished laws.
+  **The rounds that could talk about it are named** (25.12.2026): the BLSG, in
+  which Bund, Länder, Städte and Gemeinden set the standards of the digital
+  administration, and the conference of the Landtage's presidents. A goal for
+  ten bodies that names no table to sit at leaves each of them alone with it.
+  They are named as places that exist, not as responsible, and the sources say
+  that we found no decision of theirs on this.
 - **An entry has one name in the list and in the proposal** (24.12.2026;
   `tests/vision.test.ts`). „Antworten" there and „Antwort je Anregung" here
   kept a reader from laying the two side by side; both, and the RIS field,
@@ -540,10 +569,16 @@ table. What an entry holds, and the other areas: `docs/decisions.md`.
 - **What is easiest to do stands on blue, its box empty** (maintainer,
   24.12.2026; `ANFANG`, `visionListenzeichen`, `VISION_ANFANG_CLASS`): with up
   to twenty empty boxes, who read them for their own house asked where to
-  start. Three things at most for each one responsible, and what one sentence
-  settles at several documents (the licence) is marked at each. In the order of
-  what it takes, a sentence before a field before a section in every Vorlage;
-  the order is our own reading, and no body has told us its hours. The legend
+  start. Three things at most for each one responsible, and what one entry
+  settles at two boxes (data.gv.at and the licence in it) is marked at both.
+  In this order since 25.12.2026: first what is entered at its final place (the
+  Gesetzblatt in the RIS, the register, data.gv.at), then keeping what is
+  online, since what is deleted never comes back, then what moves into the RIS
+  with the document. Only what a sentence, a field, a link or one entry fills
+  is marked, so a group can have nothing on blue: the ministries lack fields in
+  the RIS and the answers, and a blue ground there would say that answering
+  every Stellungnahme is easy. The order is our own reading, and no body has
+  told us its hours. The legend
   gives the reason, „fehlt, am einfachsten umzusetzen": „fehlt, damit anfangen"
   left open why, and neither „am wichtigsten" nor „Quick Win" is what it means.
   For some hours a line of links under each name said it („Damit anfangen: …"):
@@ -551,8 +586,8 @@ table. What an entry holds, and the other areas: `docs/decisions.md`.
   look for the box it meant. For an hour the box itself was blue with a plus: a
   box with something in it reads as filled. So the box says what is there, and
   the ground around the entry that one can begin here, as every blue ground on
-  the site does. The licence of Stellungnahmen stays unmarked beside the
-  others, since each person who writes one has to be asked.
+  the site does. The licence of Stellungnahmen stays unmarked, since each
+  person who writes one has to be asked.
   The shared list has no such mark: there the order counts, the rule first, and
   how much work a change to the RIS is, we cannot tell.
 - **Where boxes are closed to programs, the group says who can open them**

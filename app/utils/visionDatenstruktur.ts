@@ -60,7 +60,7 @@ const DOKUMENTE = [
       { name: 'Titel', text: 'der volle Titel' },
       { name: 'Stelle', text: 'wer es veröffentlicht, mit Land oder Bund' },
       { name: 'Tag', text: 'wann die Station beginnt: Versand, Beschluss der Regierung, Eingang, Beschluss oder Kundmachung' },
-      { name: 'Lizenz', text: 'dass man es weiterverwenden darf, am einfachsten mit CC BY 4.0, also frei, wenn man die Quelle nennt. Ein Satz für alle Dokumente genügt' },
+      { name: 'Lizenz', text: 'dass man es weiterverwenden darf, am einfachsten mit CC BY 4.0, also frei, wenn man die Quelle nennt. Im RIS gilt das schon für jedes Dokument, überall sonst genügt ein Satz für alle' },
     ],
   },
   {
@@ -125,7 +125,7 @@ const DOKUMENTE = [
     name: 'Antrag von Abgeordneten',
     felder: [
       { name: 'Text', text: 'in Paragraphen gegliedert. Gemeint sind nur Anträge mit einem Gesetzestext, keine Aufforderungen an die Regierung' },
-      { name: 'Welche Klubs ihn einbringen', text: 'jeder Klub mit seinem Namen', imRis: 'neu' },
+      { name: 'Aus welchen Klubs er kommt', text: 'jeder Klub mit seinem Namen', imRis: 'neu' },
       { name: 'Was daraus wurde', text: 'offen, beschlossen, abgelehnt, zurückgezogen oder mit der Gesetzgebungsperiode verfallen', imRis: 'neu' },
       { name: 'Antworten auf die Stellungnahmen', text: 'nur, wenn es eine Begutachtung gab. Dann wie bei der Regierungsvorlage', imRis: 'neu' },
       { name: 'EU‑Richtlinie', text: 'nur, wenn es keinen Entwurf gab. Sonst steht sie dort', imRis: 'gesetzblatt' },
@@ -237,7 +237,7 @@ export const VISION_VORSCHLAG: readonly VisionStrukturVorschlag[] = [
   {
     key: 'felder',
     name: 'gemeinsame Felder',
-    wo: 'bei jeder Landesregierung, beim Bund im Parlament',
+    wo: 'bei der Landesregierung oder im Landtag, beim Bund im Parlament',
     text: `${VISION_STANDARD_DE.felder} Einen fertigen Standard dafür haben wir auch anderswo in Europa nicht gefunden. Es genügt, wenn sich Bund und Länder auf diese Angaben einigen.`,
     links: [],
     dokumente: mit('stellungnahmen'),

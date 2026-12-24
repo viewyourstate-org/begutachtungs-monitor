@@ -17,6 +17,11 @@
  * after it are all in order: Niederösterreich fills in the EU's directive
  * since March 2026, and has nothing left to change.
  *
+ * NO LICENCE IS ASKED FOR WHERE THE RIS BRINGS ONE (25.12.2026): CC BY 4.0
+ * holds for whatever is in it, so a sentence at a draft on a Land's website
+ * would be work nobody needs later. The same holds for the entry on
+ * data.gv.at. The Gesetzblatt has the box because it shows that.
+ *
  * THE ANSWERS TO THE STELLUNGNAHMEN ARE NO FORMAT but come with every Vorlage
  * anew, so their box is ticked by the last five Vorlagen, held against four
  * points of the proposal, and until then says in how many of the last ten an
@@ -68,7 +73,7 @@ const bleibt = (stelle: VisionStelle): VisionKaestchen => {
   const beide = [aus('entwurf', 'auffindbar')(stelle), aus('begutachtung', 'auffindbar')(stelle)]
   return beide.find(([stand]) => stand === 'fehlt') ?? beide.find(([stand]) => stand === 'gesperrt') ?? beide[1]!
 }
-/** Before the Gesetzblatt no Land names a licence at the document itself; what it says instead is the inventory's. */
+/** Before the Gesetzblatt no Land names a licence at the document itself; what it says instead is the inventory's. For what the RIS will not hold. */
 const lizenz = (stelle: VisionStelle): VisionKaestchen => VISION_BESTAND[stelle].lizenz
 const fuerAlle = (kaestchen: VisionKaestchen) => () => kaestchen
 /** A box each publisher has its own words for (`Eigenes`, which asks for them). */
@@ -108,7 +113,7 @@ interface AngabeDef {
   bundWartetAuf?: VisionWartetAuf
   /** When it is ticked, for a box that is decided by counting and not by a format; said as long as it is not. */
   regel?: string
-  /** Behind its name in the closed line, for a box that is decided by counting. */
+  /** Behind its name in the closed line, where an empty box alone would say too little: how often it is there, or where. */
   zahl?: (stelle: VisionStelle) => string | undefined
 }
 interface DokumentDef {
@@ -124,9 +129,9 @@ interface DokumentDef {
 }
 
 const RIS_FELD = 'ein Feld im RIS. Das legt das Bundeskanzleramt an.'
-const LIZENZ_SATZ = 'einen Satz, dass man die Dokumente weiterverwenden darf, am einfachsten mit CC\u00A0BY\u00A04.0. Einer genügt für alle Dokumente.'
+/** Its documents are in the RIS, so a box without a field there is empty although the answer is published: the closed line says where. */
+const beimBund = (wo: string) => (stelle: VisionStelle) => (stelle === 'bund' ? wo : undefined)
 const VERZEICHNIS = 'einen einzigen Eintrag dort (DCAT‑AP). Er sagt, wo die Daten liegen und unter welcher Lizenz man sie weiterverwenden darf.'
-const LIZENZ_LANDTAG = 'einen Satz, dass man die Dokumente weiterverwenden darf, am einfachsten mit CC\u00A0BY\u00A04.0. Einer genügt für alle Dokumente. Er kann auch beim Eintrag auf data.gv.at stehen.'
 
 /**
  * Of the last ten Vorlagen to whose draft there are published Stellungnahmen,
@@ -154,13 +159,12 @@ export const VISION_DOKUMENTE: readonly DokumentDef[] = [
       { key: 'text', name: 'Text', von: aus('entwurf', 'text') },
       { key: 'beginn', name: 'Beginn der Frist', von: aus('begutachtung', 'ereignis'), braucht: 'neben dem Ende der Frist auch den Tag, an dem sie beginnt.' },
       { key: 'ende', name: 'Ende der Frist', von: fuerAlle(['ja', 'Steht da, solange die Frist läuft. Ob es danach bleibt, zählt beim Kästchen „Bleibt auffindbar“.']) },
-      { key: 'an', name: 'Wohin man schreibt', von: aus('begutachtung', 'mitreden'), braucht: { bund: RIS_FELD }, bundWartetAuf: 'felder' },
-      { key: 'eu', name: 'EU‑Richtlinie', von: aus('entwurf', 'zusammenhang'), braucht: { bund: RIS_FELD }, bundWartetAuf: 'felder' },
-      { key: 'bleibt', name: 'Bleibt auffindbar', von: bleibt, braucht: 'eine Regel, dass Entwurf, Frist und Stellungnahmen auf Dauer online bleiben.' },
-      { key: 'lizenz', name: 'Lizenz', von: lizenz, braucht: LIZENZ_SATZ },
+      { key: 'an', name: 'Wohin man schreibt', von: aus('begutachtung', 'mitreden'), zahl: beimBund('steht nur beim Parlament'), braucht: { bund: RIS_FELD }, bundWartetAuf: 'felder' },
+      { key: 'eu', name: 'EU‑Richtlinie', von: aus('entwurf', 'zusammenhang'), zahl: beimBund('steht nur im Text'), braucht: { bund: RIS_FELD }, bundWartetAuf: 'felder' },
+      { key: 'bleibt', name: 'Bleibt auffindbar', von: bleibt, braucht: 'eine Zusage, dass Entwurf, Fristende und Stellungnahmen auf Dauer online bleiben. Was gelöscht ist, kommt auch mit dem RIS nicht zurück.' },
     ],
     wo: { worte: wo(['entwurf', 'dokumente']), links: ENTWUERFE },
-    wie: 'Entwurf und Frist stehen im RIS wie heute das Gesetzblatt, die Frist in den Feldern BeginnBegutachtungsfrist und EndeBegutachtungsfrist.',
+    wie: 'Entwurf und Frist stehen im RIS wie heute das Gesetzblatt, die Frist in den Feldern BeginnBegutachtungsfrist und EndeBegutachtungsfrist. Damit gilt auch die Lizenz des RIS, CC\u00A0BY\u00A04.0.',
   },
   {
     key: 'stellungnahmen',
@@ -179,7 +183,7 @@ export const VISION_DOKUMENTE: readonly DokumentDef[] = [
     struktur: { name: 'RIS‑Format', was: VISION_STANDARD_DE.ris, braucht: 'dieselbe Vereinbarung mit dem Bundeskanzleramt wie beim Entwurf.', wartetAuf: 'ris' },
     angaben: [
       { key: 'text', name: 'Text', von: aus('vorlage', 'text') },
-      { key: 'entwurf', name: 'Verweis auf den Entwurf', von: aus('vorlage', 'zusammenhang'), braucht: { land: 'die Adresse des Entwurfs in der Vorlage.', bund: RIS_FELD }, bundWartetAuf: 'felder' },
+      { key: 'entwurf', name: 'Verweis auf den Entwurf', von: aus('vorlage', 'zusammenhang'), zahl: beimBund('steht meist beim Parlament'), braucht: { land: 'die Adresse des Entwurfs in der Vorlage.', bund: RIS_FELD }, bundWartetAuf: 'felder' },
       {
         key: 'ergebnis',
         name: 'Ergebnis der Begutachtung',
@@ -193,18 +197,17 @@ export const VISION_DOKUMENTE: readonly DokumentDef[] = [
         von: antworten,
         zahl: (stelle) => (VISION_ANTWORTEN[stelle] === null ? undefined : `${VISION_ANTWORTEN[stelle] ? 'teilweise ' : ''}in ${VISION_ANTWORTEN[stelle]} von 10 Vorlagen`),
         braucht: {
-          land: 'neben jeder Vorlage eine Liste, die auf jede Stellungnahme antwortet. Was hineingehört, steht unten in unserem Vorschlag.',
-          bund: 'neben jeder Vorlage eine Liste, die auf jede Stellungnahme antwortet. Was hineingehört, steht unten in unserem Vorschlag. Dazu ein Feld im RIS, das das Bundeskanzleramt anlegt.',
+          land: 'bei jeder Vorlage eine Liste, die auf jede Stellungnahme antwortet. Eine Tabelle in der Vorlage genügt. Was hineingehört, steht unten in unserem Vorschlag.',
+          bund: 'bei jeder Vorlage eine Liste, die auf jede Stellungnahme antwortet. Was hineingehört, steht unten in unserem Vorschlag. Dazu ein Feld im RIS, das das Bundeskanzleramt anlegt.',
         },
         bundWartetAuf: 'felder',
         // It comes with every Vorlage, while most boxes are set up once: so a rule of its own (maintainer, 24.12.2026).
         // When the tick is lost again stands in the memo alone (`vision-datenstruktur.md`, section 6), as long as nobody has one.
         regel: 'Das Häkchen gibt es, wenn fünf Vorlagen in Folge so eine Liste haben.',
       },
-      { key: 'lizenz', name: 'Lizenz', von: lizenz, braucht: LIZENZ_SATZ },
     ],
     wo: { worte: (stelle) => wo(['vorlage', aus('vorlage', 'auffindbar')(stelle)[0] === 'ja' ? 'auffindbar' : 'dokumente'])(stelle), links: REGISTER },
-    wie: `Ein paar Sätze sagen, was die Begutachtung geändert hat. In einer eigenen Liste daneben steht zu jeder Stellungnahme, was daraus wurde (${VISION_ANTWORT_STUFEN.join(', ')}) und warum. Gleiche Anregungen bekommen eine gemeinsame Antwort.`,
+    wie: `Ein paar Sätze sagen, was die Begutachtung geändert hat. Eine Liste sagt zu jeder Stellungnahme, was daraus wurde (${VISION_ANTWORT_STUFEN.join(', ')}) und warum. Gleiche Anregungen bekommen eine gemeinsame Antwort.`,
   },
   {
     key: 'gesetzblatt',
@@ -232,11 +235,10 @@ export const VISION_DOKUMENTE: readonly DokumentDef[] = [
     angaben: [
       { key: 'text', name: 'Text', von: fuerAlle(['ja', 'Als PDF im Register des Landtags.']) },
       { key: 'gesetz', name: 'Als Gesetzesantrag erkennbar', von: fuerAlle(['fehlt', 'Nur am Titel, und der sagt es nicht immer.']), braucht: 'einen Vermerk im Register, dass der Antrag einen Gesetzestext enthält und nicht nur eine Aufforderung an die Regierung.' },
-      { key: 'klub', name: 'Welche Klubs ihn einbringen', von: fuerAlle(['ja', 'Steht bei jedem Antrag.']), braucht: 'bei jedem Antrag die Angabe, welche Klubs ihn einbringen.' },
+      { key: 'klub', name: 'Aus welchen Klubs er kommt', von: fuerAlle(['ja', 'Steht bei jedem Antrag.']), braucht: 'bei jedem Antrag die Angabe, aus welchen Klubs die Abgeordneten kommen, die ihn einbringen.' },
       { key: 'ergebnis', name: 'Was daraus wurde', von: fuerAlle(['ja', 'Auch eine Ablehnung steht beim Antrag.']), braucht: 'bei jedem Antrag den letzten Stand, auch wenn kein Gesetz daraus wurde.' },
-      { key: 'lizenz', name: 'Lizenz', von: lizenz, braucht: LIZENZ_LANDTAG },
     ],
-    wie: 'Anträge mit einem Gesetzestext stehen neben den Regierungsvorlagen, in der gemeinsamen Datenstruktur. Dabei steht, welche Klubs sie einbringen und was daraus wurde.',
+    wie: 'Anträge mit einem Gesetzestext stehen neben den Regierungsvorlagen, in der gemeinsamen Datenstruktur. Dabei steht, aus welchen Klubs sie kommen und was daraus wurde.',
   },
   {
     key: 'verfahren',
@@ -253,10 +255,10 @@ export const VISION_DOKUMENTE: readonly DokumentDef[] = [
     angaben: [
       { key: 'eingang', name: 'Eingang der Vorlage', von: aus('vorlage', 'ereignis'), braucht: 'den Tag, an dem die Vorlage im Landtag eingelangt ist.' },
       { key: 'abstimmung', name: 'Wer wie gestimmt hat', von: aus('parlament', 'ereignis'), braucht: 'bei jedem Beschluss die Angabe, welcher Klub wie gestimmt hat.' },
-      { key: 'bericht', name: 'Ausschussbericht und Protokoll', von: aus('parlament', 'dokumente'), braucht: 'beide Dokumente beim Gegenstand oder den Vermerk, dass es keinen Bericht gibt.' },
-      { key: 'mitreden', name: 'Ob man noch mitreden kann', von: aus('parlament', 'mitreden'), braucht: 'einen Satz beim Gegenstand, ob man sich noch äußern kann. Auch ein Nein genügt.' },
+      { key: 'bericht', name: 'Ausschussbericht und Protokoll', von: aus('parlament', 'dokumente'), braucht: 'beide Dokumente bei der Vorlage oder beim Antrag, sonst den Vermerk, dass es keinen Bericht gibt.' },
+      { key: 'mitreden', name: 'Ob man noch mitreden kann', von: aus('parlament', 'mitreden'), braucht: 'einen Satz bei der Vorlage, ob man sich noch äußern kann. Auch ein Nein genügt.' },
       { key: 'verzeichnis', name: 'Eintrag auf data.gv.at', von: fuerAlle(['fehlt', 'Kein Eintrag des Landtags.']), braucht: VERZEICHNIS },
-      { key: 'lizenz', name: 'Lizenz', von: lizenz, braucht: LIZENZ_LANDTAG },
+      { key: 'lizenz', name: 'Lizenz', von: lizenz, braucht: 'einen Satz, dass man die Angaben aus dem Register weiterverwenden darf, am einfachsten mit CC\u00A0BY\u00A04.0. Er kann auch beim Eintrag auf data.gv.at stehen.' },
     ],
     wo: { worte: wo(['parlament', 'zusammenhang'], ['parlament', 'auffindbar']), links: REGISTER },
     wie: 'Tag, Ausschuss oder Plenum, Ergebnis und Klubs stehen als eigene Angaben da. Beim Mitreden steht ja oder nein, bis wann und wo.',
@@ -277,7 +279,6 @@ export const VISION_DOKUMENTE: readonly DokumentDef[] = [
         von: aus('parlament', 'text'),
         braucht: { land: 'den ganzen Text gleich nach dem Beschluss. Stellt ihn das Amt der Landesregierung zusammen, muss es ihn dafür dem Landtag schicken.', bund: 'den ganzen Text zu jedem Beschluss.' },
       },
-      { key: 'lizenz', name: 'Lizenz', von: lizenz, braucht: LIZENZ_LANDTAG },
     ],
     wie: 'Der ganze Text mit allen Änderungen, die beschlossen wurden, erscheint, bevor er im Gesetzblatt steht.',
   },
@@ -304,15 +305,11 @@ const euJa = ({ ausser, seit }: { ausser?: string; seit?: string } = {}): Vision
 ]
 const OFFENE_LIZENZ: VisionKaestchen = ['ja', 'Der Eintrag des Landtags auf data.gv.at trägt CC BY 4.0.']
 const LANDTAG_LIZENZ = {
-  'vorlage.lizenz': ['fehlt', 'Der Landtag gibt seine Dokumente auf data.gv.at unter CC BY 4.0 frei. Ob das auch für die Vorlagen der Landesregierung gilt, sagt der Eintrag nicht.'],
-  'antrag.lizenz': OFFENE_LIZENZ,
   'verfahren.verzeichnis': ['ja', 'Der Landtag hat dort einen Eintrag für sein Register.'],
   'verfahren.lizenz': OFFENE_LIZENZ,
-  'beschluss.lizenz': OFFENE_LIZENZ,
 } as const satisfies Partial<Record<`${VisionDokument}.${string}`, VisionKaestchen>>
 const EVIDENZ_OFFEN: VisionKaestchen = ['gesperrt', EVIDENZ_OB]
 const PARLAMENT_LIZENZ: VisionKaestchen = ['ja', 'Die Listen tragen CC BY 4.0, die Dokumente nennt das Parlament freie Werke.']
-const RIS_LIZENZ: VisionKaestchen = ['ja', 'CC BY 4.0, wie alle Daten des RIS.']
 
 export const VISION_EIGENES: Readonly<Record<VisionStelle, Eigenes>> = {
   bund: {
@@ -322,21 +319,17 @@ export const VISION_EIGENES: Readonly<Record<VisionStelle, Eigenes>> = {
       'entwurf.ende': ['ja', 'Im Feld EndeBegutachtungsfrist, auch nach dem Ende.'],
       'entwurf.an': ['fehlt', 'Das Formular steht beim Parlament. Im RIS gibt es dafür kein Feld.'],
       'entwurf.eu': ['fehlt', 'Sie steht im Vorblatt oder im Gesetzestext, bis auf zwei von 155 Entwürfen. Im RIS gibt es beim Entwurf kein Feld dafür.'],
-      'entwurf.lizenz': RIS_LIZENZ,
       'stellungnahmen.lizenz': ['fehlt', 'Das Parlament nimmt Stellungnahmen von der Weiterverwendung aus.'],
       'vorlage.entwurf': ['fehlt', 'Im RIS gibt es dafür kein Feld. Beim Parlament steht er meist. Er fehlt, wenn ein Entwurf als Antrag weitergeht, und manchmal, wenn Entwürfe zusammengelegt werden.'],
       'vorlage.antwort': antworten('bund', 'In der ganzen Gesetzgebungsperiode waren es bis 28.11.2026 zwölf von 119, jeweils bei einzelnen Bestimmungen.'),
-      'vorlage.lizenz': RIS_LIZENZ,
       'gesetzblatt.vorlage': NUMMER,
       'gesetzblatt.eu': euJa({ ausser: 'BGBl. I Nr. 75/2026' }),
       'antrag.text': ['ja', 'Auf der Website des Parlaments.'],
       'antrag.gesetz': ['ja', 'Ein Antrag auf ein Gesetz trägt ein anderes Kürzel (A) als eine Aufforderung an die Regierung (A(E)).'],
       'antrag.ergebnis': ['ja', 'Beschlossen, abgelehnt, zurückgezogen oder mit einem anderen Antrag erledigt.'],
-      'antrag.lizenz': PARLAMENT_LIZENZ,
       'stellungnahmen.verzeichnis': ['fehlt', 'Dort steht nur eine Statistik, wie viele Stellungnahmen es gab.'],
       'verfahren.verzeichnis': ['ja', 'Das Parlament hat dort Einträge für Vorlagen, Anträge, Ausschussberichte, Beschlüsse und Protokolle.'],
       'verfahren.lizenz': PARLAMENT_LIZENZ,
-      'beschluss.lizenz': PARLAMENT_LIZENZ,
     },
   },
   bgld: {
@@ -467,7 +460,7 @@ export interface VisionListenpunkt {
   wartetAuf?: VisionWartetAuf
   /** When it is ticked, for a box that is not and has a rule of its own. It can be there in part. */
   regel?: string
-  /** How often it is so today, for a box that is decided by counting: „in 9 von 10 Vorlagen". */
+  /** What there is although the box is empty: how often („in 9 von 10 Vorlagen"), or where („steht nur beim Parlament"). */
   zahl?: string
   /** One of the empty boxes to begin with (`ANFANG`). */
   anfang?: boolean
@@ -527,24 +520,24 @@ export interface VisionListengruppe {
 }
 
 /**
- * What takes least comes first (24.12.2026): a sentence, a filled field, a
- * link, an entry, then what comes back with every Vorlage. By our own reading
- * of `braucht`; no body has told us its hours. A line here is one thing to
- * do, so what one sentence settles at several documents is marked at each.
+ * What a filled field, a link, a sentence or one entry settles, and nothing
+ * else (25.12.2026). First what is entered at its final place, the
+ * Gesetzblatt, the register and data.gv.at. Then keeping what is online,
+ * since what is deleted never comes back. Then what moves into the RIS with
+ * its document. By our own reading of `braucht`; no body has told us its
+ * hours. A line here is one thing to do, so an entry and the licence in it
+ * are marked together.
  */
 const ANFANG: readonly (readonly string[])[] = [
-  ['entwurf.lizenz', 'vorlage.lizenz', 'antrag.lizenz', 'verfahren.lizenz', 'beschluss.lizenz'],
-  ['verfahren.mitreden'],
   ['gesetzblatt.eu'],
-  ['entwurf.beginn'],
-  ['verfahren.eingang'],
   ['gesetzblatt.vorlage'],
-  ['stellungnahmen.beim-entwurf'],
+  ['verfahren.mitreden'],
+  ['verfahren.verzeichnis', 'verfahren.lizenz'],
+  ['verfahren.eingang'],
+  ['entwurf.bleibt'],
   ['vorlage.entwurf'],
-  ['verfahren.verzeichnis', 'stellungnahmen.verzeichnis'],
-  ['stellungnahmen.lizenz'],
-  ['vorlage.ergebnis'],
-  ['beschluss.text'],
+  ['entwurf.beginn'],
+  ['stellungnahmen.verzeichnis'],
 ]
 /** Three things at most: a mark at every box that can be filled alone would be no place to begin. */
 const ANFANG_HOECHSTENS = 3
@@ -598,7 +591,7 @@ export const VISION_GEMEINSAM: readonly VisionListengruppe[] = [
           fehlt('nummer', 'Wie Adresse und Verfahrensnummer lauten', 'Eine gemeinsame Regel gibt es nur für die Adressen fertiger Gesetze.'),
           fehlt('betreuung', 'Wer die Regel betreut', 'Die festen Adressen für fertige Gesetze vergibt das Bundeskanzleramt im RIS. Für den Weg davor haben wir keine zuständige Stelle gefunden.'),
         ],
-        braucht: 'eine Einigung von Bund und Ländern, auch ihrer Parlamente.',
+        braucht: 'eine Einigung von Bund und Ländern, auch ihrer Parlamente. Darüber reden könnten sie in Runden, die es schon gibt: in der Kooperation von Bund, Ländern, Städten und Gemeinden, die Standards für die digitale Verwaltung festlegt (BLSG), und in der Konferenz der Landtagspräsidentinnen und Landtagspräsidenten.',
         wie: 'Für jede Angabe steht fest, wer sie wo einträgt. Eine Grundlage dafür ist unser Vorschlag unten. Die Adressen für Stellungnahmen und Verfahren vergibt danach jede Stelle selbst.',
       },
     ],
@@ -612,12 +605,12 @@ export const VISION_GEMEINSAM: readonly VisionListengruppe[] = [
         name: 'RIS für weitere Dokumente öffnen',
         struktur: null,
         angaben: [
-          fehlt('entwuerfe', 'Für Entwürfe der Länder', 'Das RIS nimmt von den Ländern Gesetzblätter und geltendes Recht an, keine Entwürfe.'),
+          fehlt('entwuerfe', 'Für Entwürfe der Länder', 'Im RIS gibt es für Entwürfe eine eigene Anwendung, bisher nur für die des Bundes.'),
           fehlt('vorlagen', 'Für Vorlagen der Länder', 'Auch Regierungsvorlagen gibt es dort nur vom Bund.'),
           fehlt('antraege', 'Für Anträge von Abgeordneten', 'Die gibt es dort nicht, auch nicht vom Bund.'),
           fehlt('beschluesse', 'Für beschlossene Texte', 'Im RIS steht erst das Gesetzblatt, auch beim Bund.'),
         ],
-        braucht: 'eine Vereinbarung mit jedem Land, auch über die Kosten, und den Umbau des RIS.',
+        braucht: 'eine Vereinbarung mit jedem Land und mit dem Parlament, auch über die Kosten, und den Umbau des RIS. Das Regierungsprogramm will das RIS schon ausbauen, „als zentrale Plattform für Veröffentlichungen von Bund, Ländern und Gemeinden“. Entwürfe nennt es dabei nicht.',
         wie: 'Das Land liefert, das RIS veröffentlicht, wie heute beim Landesgesetzblatt.',
       },
       {
@@ -631,7 +624,7 @@ export const VISION_GEMEINSAM: readonly VisionListengruppe[] = [
           fehlt('nummer', 'Verfahrensnummer', 'Eine Nummer, die vom Entwurf bis zum Gesetzblatt gleich bleibt, gibt es nicht.'),
           fehlt('antworten', VISION_ANTWORTEN_NAME, 'Für die Antworten neben der Vorlage gibt es kein Feld.'),
         ],
-        braucht: 'eine Anweisung im eigenen Haus und den Umbau des RIS. Ausfüllen wird die Felder jede Stelle selbst.',
+        braucht: 'eine Entscheidung im Bundeskanzleramt und den Umbau des RIS. Ausfüllen wird die Felder jede Stelle selbst, beim Bund die Ministerien.',
         wie: 'Wer ein Dokument einträgt, findet für jede Angabe aus unserem Vorschlag ein Feld.',
       },
       {
@@ -639,7 +632,7 @@ export const VISION_GEMEINSAM: readonly VisionListengruppe[] = [
         name: 'Feste Adressen vergeben',
         struktur: null,
         angaben: [fehlt('eli', 'Für Entwürfe, Vorlagen, Anträge und beschlossene Texte', 'Eine feste Adresse (ELI) bekommt im RIS erst, was im Gesetzblatt steht.')],
-        braucht: 'eine Anweisung im eigenen Haus und den Umbau des RIS.',
+        braucht: 'eine Entscheidung im Bundeskanzleramt und den Umbau des RIS.',
         wie: 'Auch Entwürfe, Vorlagen, Anträge und der beschlossene Text haben eine Adresse, wie sie heute das Gesetzblatt hat, zum Beispiel ris.bka.gv.at/eli/lgbl/SA/2025/53/20250616.',
       },
       {
@@ -726,13 +719,13 @@ export const visionGewaehlt = (value: unknown): (typeof VISION_WAHL)[number] | n
 export const visionListHref = (stelle: VisionStelle): string => `${VISION_CHANGES_PATH}?${VISION_SOURCE_PARAM}=${sourceSlug(stelle)}#liste`
 
 /** A sentence with a link to what is done once for all ten: the whole list, or one line of it, opened. */
-export interface VisionWerKannSatz { before: string; link?: { label: string; zeile?: VisionWartetAuf } }
+export interface VisionWerKannSatz { before: string; link?: { label: string; zeile?: VisionWartetAuf }; after?: string }
 /** The words around the list (`VisionListe`). */
 export const VISION_LISTE_DE = {
   /** The words the row of parts uses for it; „Was noch fehlt" is the second part's name. */
   heading: 'Der Stand bei Bund und Ländern',
   /** What it shows, the word of the section before in the list's own signs, then the yardstick, linked: it is ours, and nobody is bound by it. */
-  lead: { before: 'Die Liste zeigt für den Bund und jedes der neun Länder, was schon vorhanden ist und was noch fehlt. Der Maßstab ist ', link: 'unser Vorschlag', after: ' weiter unten, keine Vorschrift.' },
+  lead: { before: 'Die Liste zeigt für den Bund und jedes der neun Länder, was schon vorhanden ist und was noch fehlt. Der Maßstab ist ', link: 'unser Vorschlag', after: ' weiter unten, keine Vorschrift. Jede Angabe in der Liste gehört auch in die gemeinsame Datenstruktur: Was man heute ergänzt, ist keine doppelte Arbeit.' },
   wahl: 'Bund oder Land',
   /** Over the ten links, as long as nobody has chosen. */
   welche: 'Welche Liste?',
@@ -747,20 +740,20 @@ export const VISION_LISTE_DE = {
   seit: 'seit',
   /** Over the two lists: one of each publisher's own, and one that is nobody's alone. */
   einzeln: 'Bund und Länder einzeln',
-  /** Under a group's name: „8 von 11 leeren Kästchen kann sie allein füllen, den Rest erst nach einer Lösung für alle zehn.", the end a link to the second list. The Bund waits for nobody: the fields it lacks it adds itself. */
+  /** Under a group's name: „6 von 9 leeren Kästchen kann sie allein füllen. Der Rest braucht eine Lösung für alle zehn, die sie anstoßen kann.", with a link to the second list. The Bund waits for nobody: the fields it lacks it adds itself. */
   werKann: (gruppe: VisionListengruppe): VisionWerKannSatz | null => {
     const { leer, allein, felder } = visionWerKann(gruppe)
     const wer = gruppe.pronomen
     if (!leer) return null
     if (allein === leer) return felder ? { before: `Alle ${leer} leeren Kästchen kann der Bund selbst füllen, ${felder} davon mit `, link: { label: 'neuen Feldern im RIS', zeile: 'felder' } } : { before: `Alle leeren Kästchen kann ${wer} allein füllen` }
-    return { before: allein ? `${allein} von ${leer} leeren Kästchen kann ${wer} allein füllen, den Rest erst nach einer ` : `Für die ${leer} leeren Kästchen braucht ${wer} zuerst eine `, link: { label: 'Lösung für alle zehn' } }
+    return { before: allein ? `${allein} von ${leer} leeren Kästchen kann ${wer} allein füllen. Der Rest braucht eine ` : `Die ${leer} leeren Kästchen brauchen eine `, link: { label: 'Lösung für alle zehn' }, after: `, die ${wer} anstoßen kann` }
   },
   /** At a box nobody can fill alone, before the name of the line it waits for: the legend's words, so that the sign, the legend and this say one thing. */
   wartetAuf: 'Wartet auf eine Lösung für alle zehn:',
   /** At the Bund's boxes without a field in the RIS: that line says which fields are missing. */
   mehrDazu: 'Mehr dazu:',
   fuerAlle: 'Einmal für alle zehn',
-  fuerAlleLead: 'Damit alle zehn dasselbe eintragen, braucht es eine gemeinsame Regel. Und erst wenn das Bundeskanzleramt das RIS auch für Entwürfe, Vorlagen, Anträge und beschlossene Texte der Länder öffnet, können sie dort liefern wie heute ihr Gesetzblatt.',
+  fuerAlleLead: 'Diese Liste ist für alle zehn dieselbe. Auf sie warten die Kästchen mit gestricheltem Rand. Anstoßen kann sie jede Stelle.',
   /** Under a line's name. A box struck through is named, or „3 von 8" would read as five that are missing. */
   gezaehlt: ({ da, von, gesperrt }: VisionZaehlung) => `${da} von ${von}${gesperrt ? `, ${gesperrt} gesperrt` : ''}`,
   schonBei: 'Schon vorhanden bei:',

@@ -8,8 +8,8 @@
  * EVERY ANSWER IS A BOX OF THE CHECKLIST (`visionHaekchen.ts`), state and
  * words, so the two parts cannot contradict each other, and a name leads to
  * the very line the answer stands in. The licence alone is asked once for
- * everything before the Gesetzblatt, where the checklist asks it per
- * document.
+ * everything before the Gesetzblatt, where the checklist asks for it only at
+ * what the RIS will not hold.
  *
  * WHAT IS LISTED: a question at least one of the ten leaves open. What all
  * ten publish stands under its station in a sentence (`ueberall`), held
@@ -24,7 +24,7 @@
 import { sourceSlug } from '#shared/utils/laender'
 import { VISION_CHANGES_PATH, VISION_DOC_PARAM, VISION_SOURCE_PARAM, visionZeileId, type VisionStelle } from '#shared/utils/visionAddress'
 import { VISION_BESTAND, VISION_STELLEN, type VisionAntwort } from './visionBestand'
-import { VISION_LISTE_DE, visionListe, visionListHref, visionZeichen, type VisionDokument, type VisionZeichen } from './visionHaekchen'
+import { VISION_LISTE_DE, visionListe, visionZeichen, type VisionDokument, type VisionZeichen } from './visionHaekchen'
 
 /** `box`: the document and the entry of the checklist that answer it; none for the licence. */
 export interface VisionStationsfrage { key: string; frage: string; box?: readonly [VisionDokument, string] }
@@ -57,7 +57,7 @@ export const VISION_STATIONSFRAGEN: readonly VisionStationsgruppe[] = [
     fragen: [
       { key: 'entwurf', frage: 'Aus welchem Entwurf ist sie entstanden?', box: ['vorlage', 'entwurf'] },
       { key: 'ergebnis', frage: 'Was kam bei der Begutachtung heraus?', box: ['vorlage', 'ergebnis'] },
-      { key: 'antwort', frage: 'Was wurde aus jeder Stellungnahme?', box: ['vorlage', 'antwort'] },
+      { key: 'antwort', frage: 'Antwortet sie auf jede Stellungnahme?', box: ['vorlage', 'antwort'] },
     ],
     ueberall: 'der Text.',
   },
@@ -77,7 +77,7 @@ export const VISION_STATIONSFRAGEN: readonly VisionStationsgruppe[] = [
   {
     key: 'gesetzblatt',
     name: 'Gesetzblatt',
-    wer: 'Zuständig ist im Land die Landeshauptfrau oder der Landeshauptmann, beim Bund der Bundeskanzler. Das Gesetzblatt steht bei allen zehn im RIS. Darum zählt hier, ob die Antwort dort eigens angegeben ist und nicht nur im Text steht.',
+    wer: 'Zuständig ist im Land die Landeshauptfrau oder der Landeshauptmann, beim Bund der Bundeskanzler. Das Gesetzblatt steht bei allen zehn im RIS. Darum zählt hier, ob die Antwort dort in einem eigenen Feld steht und nicht nur im Text.',
     fragen: [
       { key: 'vorlage', frage: 'Führt das Gesetz zu seiner Vorlage?', box: ['gesetzblatt', 'vorlage'] },
       { key: 'eu', frage: 'Welche EU‑Richtlinie setzt es um?', box: ['gesetzblatt', 'eu'] },
@@ -104,7 +104,8 @@ export function visionZuFrage({ box }: VisionStationsfrage): VisionStellenantwor
   return VISION_STELLEN.map(({ key, name }) => {
     if (!box) {
       const [stand, worte] = VISION_BESTAND[key].lizenz
-      return { key, name, stand, worte, href: visionListHref(key) }
+      // Without a box of its own: the Stellungnahmen, whose licence is missing at all ten.
+      return { key, name, stand, worte, href: zeileHref(key, 'stellungnahmen') }
     }
     const [dokument, punkt] = box
     const angabe = zeile(key, dokument).angaben.find((a) => a.key === punkt)!
@@ -153,7 +154,7 @@ export const VISION_STRUKTUR_LEGENDE: readonly { mark: VisionZeichen; label: str
 export const VISION_STATIONEN_DE = {
   heading: 'Welche Antworten heute fehlen',
   lead: [
-    'Aus den sieben Fragen haben wir für jede Station bestimmte Fragen gemacht, beim Entwurf zum Beispiel, wann die Frist beginnt, und beim Bund und in allen neun Ländern nachgesehen. Hier zählt, ob es die Antwort überhaupt gibt, egal ob auf einer Website, in einem PDF oder anders. Fehlt sie nur in einem einzelnen Fall, gilt die Frage als beantwortet, und der Fall steht dabei. Ein Klick auf eine Frage zeigt, wer sie beantwortet, und jeder Name führt zu dem, was diese Stelle dafür noch braucht.',
+    'Für jede Station haben wir die sieben Fragen genauer gestellt, beim Entwurf zum Beispiel: Wann beginnt die Frist? Hier zählt, ob es die Antwort überhaupt gibt, egal ob auf einer Website, in einem PDF oder anders. Fehlt sie nur in einem einzelnen Fall, gilt die Frage als beantwortet, und der Fall steht dabei. Jeder Name unter einer Frage führt zu dem, was diese Stelle dafür noch braucht.',
     'Das Register des Tiroler Landtags und die Website des Landes Kärnten sind für Programme gesperrt: Menschen können sie lesen, Programme nicht. Der Monitor ist ein Programm, darum kennen wir dort nicht jede Antwort.',
   ],
   /** „beantwortet“ is this part's own; the others are the checklist's words. No „wartet": that is about a structure, and here only entries are asked. */

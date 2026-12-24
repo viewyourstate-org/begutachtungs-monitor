@@ -1,6 +1,6 @@
 # Vorschlag für die gemeinsame Datenstruktur
 
-**Stand 24.12.2026. Vorschlag des Begutachtungs-Monitors, keine amtliche
+**Stand 25.12.2026. Vorschlag des Begutachtungs-Monitors, keine amtliche
 Regel.** Er steht in Kurzform unter
 `/vision/aenderungen#vorschlag` (`app/utils/visionDatenstruktur.ts`), und aus
 ihm entstehen die Kästchen der Liste („Der Stand bei Bund und Ländern“, `app/utils/visionHaekchen.ts`).
@@ -45,7 +45,7 @@ auch, **welche Angaben Pflicht sind und in welchem Feld sie stehen**.
 | **Titel** | voller Titel | ja |
 | **Stelle** | wer es veröffentlicht, mit Land oder Bund | ja |
 | **Tag** | der Tag, an dem die Station beginnt: Versand, Beschluss der Regierung, Eingang, Beschluss, Kundmachung | ja, je Dokumentart unter eigenem Namen |
-| **Lizenz** | ein Link auf die Lizenz, am einfachsten CC BY 4.0 | einmal für alle Daten, nicht je Dokument |
+| **Lizenz** | ein Link auf die Lizenz, am einfachsten CC BY 4.0 | ja, CC BY 4.0 einmal für alle Daten |
 
 **Die Verfahrensnummer** muss niemand zentral verwalten: Sie ist der hintere
 Teil der Adresse, die das erste Dokument ohnehin bekommt. Beginnt ein Gesetz
@@ -70,7 +70,7 @@ steht es bei jedem Dokument in eigenen Zeilen:
 ## 3. Die sieben Dokumente
 
 Auf der Seite heißen fünf Angaben wie ihre Kästchen in der Liste:
-Antworten „Antworten auf die Stellungnahmen“, Klubs „Welche Klubs ihn einbringen“, Stand
+Antworten „Antworten auf die Stellungnahmen“, Klubs „Aus welchen Klubs er kommt“, Stand
 „Was daraus wurde“, Abstimmungen „Wer wie gestimmt hat“ und Mitreden „Ob man
 noch mitreden kann“. Hier stehen die kurzen Namen, wie sie ein Feld hätte.
 
@@ -155,7 +155,7 @@ Schritt auf dem Weg eines Gesetzes.
 | Angabe | Was drinsteht | Heute |
 |---|---|---|
 | **Text** | in Paragraphen gegliedert | überall, wo Programme lesen dürfen, als PDF oder Word-Datei |
-| **Klubs** | welche Klubs ihn einbringen | beim Bund, in Burgenland, der Steiermark und Wien |
+| **Klubs** | aus welchen Klubs die Abgeordneten kommen, die ihn einbringen | beim Bund, in Burgenland, der Steiermark und Wien |
 | **Stand** | offen, beschlossen, abgelehnt, zurückgezogen oder mit der Gesetzgebungsperiode verfallen | meist |
 | EU‑Richtlinie | nur, wenn es keinen Entwurf gab | nein |
 | Antworten | nur, wenn es eine Begutachtung gab | nein |
@@ -298,6 +298,23 @@ wie die anderen.
 Ohne den ersten Fall in Punkt 2 sähen alle neun Länder gleich aus. Eine Folge:
 Wechselt ein Land ins RIS und lässt Felder leer, verliert es dort Haken.
 
+**Nach der Lizenz fragt die Liste nur, wo sie das RIS nicht mitbringt**
+(25.12.2026): bei den Stellungnahmen und beim Verfahren. Alles andere steht am
+Ende im RIS, und dort gilt CC BY 4.0 für jedes Dokument. Ein eigener Satz am
+Entwurf auf der Website eines Landes wäre also Arbeit, die niemand mehr
+braucht, sobald der Entwurf im RIS steht. Dieselbe Regel gilt für den Eintrag
+auf data.gv.at. Beim Gesetzblatt steht das Kästchen mit Häkchen, weil es zeigt,
+dass das RIS die Frage schon löst.
+
+**Was von den übrigen Angaben später den Ort wechselt:** nur der Beginn der
+Frist und der Verweis auf den Entwurf. Neue Entwürfe und Vorlagen bekommen
+beides dann im RIS statt auf der Website, nicht zusätzlich. Ob ältere
+nachgetragen werden, hat niemand entschieden. Was ein Landtag einträgt, bleibt
+in seinem Register und geht von dort mit dem Text ans RIS, auch Klubs und Stand
+eines Antrags. Alles andere steht schon am endgültigen Ort (Gesetzblatt,
+data.gv.at) oder hängt an keinem: die Antworten auf die Stellungnahmen und dass
+Dokumente online bleiben.
+
 „Bleibt auffindbar“ hat ein eigenes Kästchen beim Entwurf. Als „☐ Ende der
 Frist“ las sich dieselbe Lücke, als nenne das Land gar kein Ende.
 
@@ -323,28 +340,28 @@ Salzburg:
 | | Datenstruktur | Angaben |
 |---|---|---|
 | **Landesregierung** | | |
-| Entwurf mit Frist | ☐ RIS‑Format (heute Website und PDF) | ✓ Text · ✓ Beginn der Frist · ✓ Ende der Frist · ✓ Wohin man schreibt · ✓ EU‑Richtlinie · ☐ Bleibt auffindbar · ☐ Lizenz |
+| Entwurf mit Frist | ☐ RIS‑Format (heute Website und PDF) | ✓ Text · ✓ Beginn der Frist · ✓ Ende der Frist · ✓ Wohin man schreibt · ✓ EU‑Richtlinie · ☐ Bleibt auffindbar |
 | Stellungnahmen | ☐ gemeinsame Felder (heute Website) | ✓ beim Entwurf zu finden · ☐ Eintrag auf data.gv.at · ☐ Lizenz |
-| Regierungsvorlage | ☐ RIS‑Format (heute Register und PDF) | ✓ Text · ☐ Verweis auf den Entwurf · ✓ Ergebnis der Begutachtung · ☐ Antworten auf die Stellungnahmen (in 9 von 10 Vorlagen) · ☐ Lizenz |
+| Regierungsvorlage | ☐ RIS‑Format (heute Register und PDF) | ✓ Text · ☐ Verweis auf den Entwurf · ✓ Ergebnis der Begutachtung · ☐ Antworten auf die Stellungnahmen (in 9 von 10 Vorlagen) |
 | Gesetzblatt | ✓ RIS‑Format | ✓ Text · ✓ Link zur Vorlage · ☐ EU‑Richtlinie · ✓ Lizenz |
 | **Landtag** | | |
-| Antrag von Abgeordneten | ☐ RIS‑Format (heute Register und PDF) | ✓ Text · ☐ als Gesetzesantrag erkennbar · ☐ welche Klubs · ✓ was daraus wurde · ☐ Lizenz |
+| Antrag von Abgeordneten | ☐ RIS‑Format (heute Register und PDF) | ✓ Text · ☐ als Gesetzesantrag erkennbar · ☐ aus welchen Klubs · ✓ was daraus wurde |
 | Verfahren | ☐ ELI‑DL (heute eigenes Register) | ☐ Eingang · ✓ Abstimmung · ✓ Ausschussbericht · ☐ ob man sich noch äußern kann · ☐ Eintrag auf data.gv.at · ☐ Lizenz |
-| Beschlossener Text | ☐ RIS‑Format (fehlt heute) | ☐ Text · ☐ Lizenz |
+| Beschlossener Text | ☐ RIS‑Format (fehlt heute) | ☐ Text |
 
 Der Bund, als Gegenprobe:
 
 | | Datenstruktur | Angaben |
 |---|---|---|
 | **Bundesregierung** | | |
-| Entwurf mit Frist | ✓ RIS‑Format | ✓ Text · ✓ Beginn · ✓ Ende der Frist · ☐ Wohin man schreibt (heute beim Parlament) · ☐ EU‑Richtlinie (heute im Vorblatt, das RIS hat kein Feld) · ✓ Bleibt auffindbar · ✓ Lizenz |
-| Regierungsvorlage | ✓ RIS‑Format | ✓ Text · ☐ Verweis auf den Entwurf (heute beim Parlament, das RIS hat kein Feld) · ☐ Ergebnis der Begutachtung · ☐ Antworten auf die Stellungnahmen (in 0 von 10 Vorlagen) · ✓ Lizenz |
+| Entwurf mit Frist | ✓ RIS‑Format | ✓ Text · ✓ Beginn · ✓ Ende der Frist · ☐ Wohin man schreibt (heute beim Parlament) · ☐ EU‑Richtlinie (heute im Vorblatt, das RIS hat kein Feld) · ✓ Bleibt auffindbar |
+| Regierungsvorlage | ✓ RIS‑Format | ✓ Text · ☐ Verweis auf den Entwurf (heute beim Parlament, das RIS hat kein Feld) · ☐ Ergebnis der Begutachtung · ☐ Antworten auf die Stellungnahmen (in 0 von 10 Vorlagen) |
 | Gesetzblatt | ✓ RIS‑Format | ✓ Text · ☐ Link zur Vorlage (nur die Nummer) · ✓ EU‑Richtlinie · ✓ Lizenz |
 | **Parlament** | | |
 | Stellungnahmen | ☐ gemeinsame Felder (heute eigene Datenstruktur) | ✓ beim Entwurf zu finden · ☐ Eintrag auf data.gv.at · ☐ Lizenz |
-| Antrag von Abgeordneten | ☐ RIS‑Format (heute eigene Datenstruktur) | ✓ Text · ✓ als Gesetzesantrag erkennbar · ✓ welche Klubs · ✓ was daraus wurde · ✓ Lizenz |
+| Antrag von Abgeordneten | ☐ RIS‑Format (heute eigene Datenstruktur) | ✓ Text · ✓ als Gesetzesantrag erkennbar · ✓ aus welchen Klubs · ✓ was daraus wurde |
 | Verfahren | ☐ ELI‑DL (heute eigene Datenstruktur) | ✓ Eingang · ✓ Abstimmung · ✓ Ausschussbericht · ✓ ob man sich noch äußern kann · ✓ Eintrag auf data.gv.at · ✓ Lizenz |
-| Beschlossener Text | ☐ RIS‑Format (heute beim Parlament, nicht bei jedem Gesetz) | ☐ Text · ✓ Lizenz |
+| Beschlossener Text | ☐ RIS‑Format (heute beim Parlament, nicht bei jedem Gesetz) | ☐ Text |
 
 Wo „das RIS hat kein Feld“ steht, liegt die Aufgabe beim Bundeskanzleramt.
 

@@ -75,7 +75,7 @@ export interface VisionBestand {
   lizenz: readonly [VisionAntwort, string]
 }
 
-const AEUSSERN = 'Beim Gegenstand steht nicht, ob man sich noch äußern kann.'
+const AEUSSERN = 'Bei der Vorlage steht nicht, ob man sich noch äußern kann.'
 /** Known from before 15.12.2026, when the Landtag asked programs to stay out. */
 const EVIDENZ = 'Steht in der Landtagsevidenz, dem Register des Landtags. Programme dürfen sie nicht lesen.'
 /** Never read there. */
@@ -216,7 +216,7 @@ export const VISION_BESTAND: Readonly<Record<VisionStelle, VisionBestand>> = {
         ereignis: ['ja', 'Tag und Abstimmung nach Klubs.'],
         text: ['ja', 'Der beschlossene Text als PDF.'],
         zusammenhang: ['ja', 'Vorlage, Ausschuss, Beschluss und Gesetzblatt stehen auf einer Seite.'],
-        mitreden: ['fehlt', 'Beim Gegenstand steht nicht, ob man sich noch äußern kann. Der letzte Tag, an dem Bürger und Gemeinden gegen den Beschluss Einspruch erheben können, steht dort.'],
+        mitreden: ['fehlt', 'Bei der Vorlage steht nicht, ob man sich noch äußern kann. Der letzte Tag, an dem Bürger und Gemeinden gegen den Beschluss Einspruch erheben können, steht dort.'],
       },
     },
     lizenz: ['fehlt', 'Weiterverwenden darf man nur mit schriftlicher Genehmigung.'],
@@ -276,7 +276,7 @@ export const VISION_BESTAND: Readonly<Record<VisionStelle, VisionBestand>> = {
         ereignis: ['fehlt', 'Das Register nennt einen Tag, sagt aber nicht, wofür er steht. Bei rund der Hälfte der Vorlagen ist es der Tag des Ausschussberichts.'],
         text: ['ja', 'Voller Text im Register, dazu das PDF.'],
         zusammenhang: ['fehlt', 'Nur einzelne Vorlagen nennen die Adresse der Stellungnahmen zum Entwurf.'],
-        mitreden: ['ja', 'Jede Vorlage beschreibt in einem eigenen Abschnitt das Ergebnis der Begutachtung.'],
+        mitreden: ['ja', 'Jede Vorlage, die wir einem Entwurf zuordnen konnten, beschreibt in einem eigenen Abschnitt das Ergebnis der Begutachtung.'],
       },
       parlament: {
         dokumente: ['ja', 'Ausschussbericht und Sitzungsprotokoll.'],
