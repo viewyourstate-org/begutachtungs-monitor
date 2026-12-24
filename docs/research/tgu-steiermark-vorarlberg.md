@@ -16,6 +16,13 @@ Beschreibung nennt weder Lizenz noch Nutzungsbedingungen
 Originalformat liefert. Wo der Bau steht:
 `umsetzungsplan-tgu-steiermark-vorarlberg.md`, „Stand des Baus".
 
+**Nachtrag 23.12.2026:** Beide Länder werden gelesen. Zur Steiermark stimmt
+unten eines nicht: Sie druckt nicht nur die eine Spalte in Farbe. Seit der
+XIX. Periode (ab 2025) stehen 29 von 36 Textgegenüberstellungen in zwei
+Spalten wie beim Bund; in den fünf Dokumenten der Erhebung war keine davon.
+Nachgemessen sind auch die offenen Fragen aus 7: 160 von 214 Entwürfen haben
+eine Textgegenüberstellung, und die Schnittstelle liefert nur PDFs.
+
 ## 1. Frage
 
 Soll der Monitor die Textgegenüberstellungen der Steiermark und Vorarlbergs

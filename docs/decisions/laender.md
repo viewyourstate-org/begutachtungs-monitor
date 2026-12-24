@@ -610,9 +610,69 @@ What an entry holds, and the other areas: `docs/decisions.md`.
   stands underlined (5 % or more); colour only, where nothing is underlined
   but something is struck. A hue's side is the rule it keeps to; its rule
   must touch the character. A third colour (Vorarlberg's green: another
-  draft's changes) withholds the § as `foreign`. The Steiermark's form reads
-  the same way in tests; its reader stays off (`READ_TGU`) until its
-  documents are measured through PALLAST's interface as Vorarlberg's were.
+  draft's changes) withholds the § as `foreign`. The Steiermark's one-column
+  form is read by the same rules (23.12.2026, next entry).
+- **Steiermark's Textgegenüberstellung is read in both its forms**
+  (23.12.2026, `readSteiermark`), told apart by the header pair, as
+  Oberösterreich's are. One column in colour goes to Vorarlberg's reader;
+  „Geltende Fassung | Vorgeschlagene Fassung", the Bund's template, to the
+  Bund's (`landTguSteiermark.ts`), with the check stretch by stretch every
+  Land has. The survey of 24.11.2026 had met five documents, all in one
+  column; since the XIX. period of the Landtag 29 of 36 have two. Read as one
+  column, the two ran together line by line and §§ the draft changes came out
+  „unverändert", so the form is never guessed from the period or the date.
+  What this form needs beside Salzburg's settings: a § opens only where its
+  designation is alone on its column's line, because a table of contents
+  prints „§ 5 Titel" on one; a division's heading both columns print alike is
+  taken out of the § below it, because RIS prints it over the division's
+  first § only, and one the columns print differently stays, because the
+  draft changes it. PALLAST delivers PDFs alone: all 83 files fetched (57
+  Textgegenüberstellungen, 26 Entwürfe) were PDF, so there is no Word file
+  with tracked changes to read instead of the colours. Rejected: taking
+  „§ 5 Titel" for a § outside the contents too — in the 29 documents it is a
+  citation wherever it is no entry of a table.
+- **What the measurement of Steiermark's documents changed for every Land**
+  (23.12.2026). RIS sets parts of a text bold, italic or spaced („der
+  <b>17. Juli 2024</b>, in Kraft", a species' Latin name), and the tags
+  split the words beside them: `comparableWords` now drops them as it drops
+  a superscript's. „[…]" counts as an omission as „…" does (`ELISION_RE`).
+  A title's declined name is turned back into the one RIS knows („das
+  Steiermärkische Baugesetz" → „Steiermärkisches Baugesetz",
+  `amendedLawsOf`). Against the baseline of 13.12.2026 three §§ moved, all
+  from withheld to shown, each read by hand: K-DRG 1994 § 168, Oö. Jagdgesetz
+  2024 § 4, Oö. Umweltschutzgesetz 1996 § 1a.
+- **A § is asked of the law the document files it under, and of no other**
+  (23.12.2026, `attribute` in `landTguService.ts`). RIS is asked by that
+  law's name and, where it knows none, by the §'s own words, which find a
+  law under the name RIS has for it; a hit in another law the same draft
+  changes is refused, and so is a hit where RIS has more of them than its
+  first page shows (`paragraphByPhrase`), because the page proves nothing
+  about the rest. The § is then named as not confirmed. Until then a § not
+  found in its own law was tried against every other law of the package.
+  The sentence that every designation of persons holds for all genders
+  stands word for word in dozens of Steiermark's laws, so a package of 278
+  pages showed three §§ under laws they do not belong to, one of them a law
+  the draft does not change; with both rules the same §§ stand under their
+  own. Over the cached documents of Oberösterreich, Salzburg, Wien,
+  Vorarlberg and Kärnten neither rule moves a single §. A § the document
+  files under no law is still looked for in all of them.
+- **An official signature's stamp in the margin is no law text**
+  (23.12.2026, `texts/signatureStamp.ts`). Steiermark prints „Das
+  elektronische Original dieses Dokumentes wurde amtssigniert …" upright in
+  the right margin; pdf.js reads it on the page's last line, inside the
+  sentence that runs over the page's end, and 19 §§ were withheld as „weicht
+  ab" for it. A page's text loses it by its wording, a page's runs by its
+  wording and its place; 60 pages of 14 documents among 802 cached files
+  carry it, all Steiermark's.
+- **Steiermark's documents cost one call each, and the running drafts'
+  comparisons are read ahead** (23.12.2026). PALLAST names a document's file
+  only in the draft's answer, so each document took two calls at ten seconds'
+  distance; the answer is now held ten minutes in the process
+  (`answerFor`, `steiermark.ts`) and serves them all. A cold comparison then
+  took 31 s, so `prewarm-pages.sh` asks for those of the running drafts after
+  the pages, nightly and after a deploy. A closed draft's first reader still
+  waits; the comparison is a section of its own, and the page stands without
+  it.
 - **A Textgegenüberstellung's bytes are held a day under their URL**
   (13.12.2026, `texts/tguBytesService.ts`, `LAND_TGU_BYTES_TTL_S`), for
   every Land whose form is read. A comparison with a § unchecked for want
@@ -889,6 +949,8 @@ What an entry holds, and the other areas: `docs/decisions.md`.
 | Salzburg title search against the Land's own link | laws 262 of 267, Verordnungen 355 of 357 | 22.10.2026 (§12.47) |
 | Salzburg Textgegenüberstellung: §§ shown / withheld | 1,716 / 451 | 147 drafts, 140 with a comparison · 14.11.2026 |
 | Vorarlberg Textgegenüberstellung: §§ compared / shown / withheld | 269 / 266 / 31; „weicht ab" 3, another draft's colour (`foreign`) 15; of 174 changed or new §§ shown, 153 held word for word, 21 with „nicht geprüft"; every injected fault withheld or marked, none shown without the mark | 5 drafts of the survey, from the cache · 03.12.2026, the same on 13.12.2026 (the round of 036e5c43) |
+| Steiermark Textgegenüberstellung: §§ compared / shown / withheld | 1,412 / 1,315 / 544; of 1,170 changed or new §§, 977 held word for word, 96 „weicht ab" and withheld, 97 not checkable so; every fault injected into a new text (3,633) withheld or marked, none shown without the mark | 57 Textgegenüberstellungen, 56 with a comparison (29 in two columns, 27 in one): all 36 of the XIX. period and every sixth older one, one package of 278 pages holds more than half of the §§ shown · 23.12.2026 |
+| Steiermark drafts with a Textgegenüberstellung | 160 of 214 | PALLAST's list · 23.12.2026 |
 | Changed §§ with a per-§ reasoning | Oberösterreich 88 %, Salzburg 65 % | 25 drafts each (§12.53) |
 | Land Textgegenüberstellung, right column found in the draft | 552 of 552 judgeable §§ | 63 documents, Oberösterreich, Salzburg, Tirol, Wien, 1,160 §§ shown, GP XXVIII · 19.11.2026 |
 | The same check under fault injection, caught | another § of the same draft appended 57.0 % (312/547), another draft's sentence 76.4 % (422/552); with the word-for-word rule (`landTguStrict.ts`), where the draft quotes the wording: a number changed 611 of 652, one word swapped 876 of 934, a sentence dropped 315 of 348. The Bund's annex gate has no such rule | same · 20.11.2026 |

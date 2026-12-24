@@ -266,7 +266,7 @@ describe('the document’s own marks, from the page to the compared unit', () =>
   })
 })
 
-describe('colourTguReading: the Steiermark’s form (not switched on)', () => {
+describe('colourTguReading: the Steiermark’s form', () => {
   it('skips the table of contents, whose entries already carry the draft’s marks', () => {
     const p = page(
       line(259, 700, 'Inhaltsverzeichnis'),

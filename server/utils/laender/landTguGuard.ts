@@ -422,6 +422,51 @@ export interface TguGuard {
   lawKeys: Map<string | null, string | null | undefined>
 }
 
+/** What `guardTguUnits` takes from the draft's text alone, whatever the comparison shows. */
+interface DraftRead {
+  bags: DraftBags
+  keys: (string | null)[]
+  clauses: ReturnType<typeof articleClauses>
+  wording: ReturnType<typeof draftWording>
+  /** Per law, the §§ of instructions under one number twice: which words are whose is not read (`landDraftBags`). */
+  mixed: Map<string | null, Set<string>>
+}
+
+/**
+ * The draft's text read once for as long as it is held (23.12.2026): the
+ * fault injection asks `guardTguUnits` some ten times per §, and reading a
+ * package of 278 pages anew each time took the run from two minutes to more
+ * than ten. Held by the blocks themselves, so nothing outlives a comparison.
+ */
+const draftsRead = new WeakMap<readonly TextBlock[], DraftRead | null>()
+
+/** Null: the text yields no law text. */
+function draftOf(printed: readonly TextBlock[]): DraftRead | null {
+  const known = draftsRead.get(printed)
+  if (known !== undefined) return known
+  const read = readDraft(readableBlocks(printed))
+  draftsRead.set(printed, read)
+  return read
+}
+
+function readDraft(blocks: TextBlock[]): DraftRead | null {
+  const bags = blocks.length ? landDraftBags(blocks) : null
+  if (!bags) return null
+  const mixed = new Map<string | null, Set<string>>()
+  for (const unit of draftUnits(blocks).filter(repeatsItsNumber)) {
+    const into = mixed.get(unit.law) ?? new Set<string>()
+    for (const p of unit.paras) into.add(designationKey(p) ?? '')
+    mixed.set(unit.law, into)
+  }
+  return {
+    bags,
+    keys: [...new Set([...bags.byLaw.keys(), ...bags.general.keys()])],
+    clauses: articleClauses(blocks),
+    wording: draftWording(blocks, (unit) => (repeatsItsNumber(unit) ? [] : [...installedDesignations(unit.text), ...refusedAddress(unit)])),
+    mixed,
+  }
+}
+
 /**
  * Hold every § a Land's comparison shows as changed or new against the
  * draft's own Gesetzestext (`blocks`, `lawBlocksFromPdfPages`); null blocks:
@@ -430,10 +475,9 @@ export interface TguGuard {
  * saying what the document shows (the fault injection's repeated question).
  */
 export function guardTguUnits(units: readonly LawDiffUnit[], printed: readonly TextBlock[] | null, only?: number): TguGuard {
-  const blocks = printed && readableBlocks(printed)
-  const bags: DraftBags | null = blocks?.length ? landDraftBags(blocks) : null
+  const draft = printed && draftOf(printed)
   const checks = new Map<number, RightColumnCheck>()
-  if (!bags) {
+  if (!draft) {
     const unread: WordBag = { has: () => false, read: false }
     units.forEach((u, i) => {
       const row = guardRow(u)
@@ -441,8 +485,7 @@ export function guardTguUnits(units: readonly LawDiffUnit[], printed: readonly T
     })
     return { checks, read: false, wholeDraft: new Set(), units: 0, addressed: 0, strict: new Map(), lawKeys: new Map() }
   }
-  const keys = [...new Set([...bags.byLaw.keys(), ...bags.general.keys()])]
-  const clauses = articleClauses(blocks!)
+  const { bags, keys, clauses, wording, mixed } = draft
   // What the document prints a block of its own for, per law: text of a §
   // with none sits inside its neighbour's block (`draftReference`).
   const shown = new Map<string | null, Set<string>>()
@@ -453,14 +496,6 @@ export function guardTguUnits(units: readonly LawDiffUnit[], printed: readonly T
       if (key) into.add(key)
     }
     shown.set(u.article, into)
-  }
-  const wording = draftWording(blocks!, (unit) => (repeatsItsNumber(unit) ? [] : [...installedDesignations(unit.text), ...refusedAddress(unit)]))
-  // Two instructions under one number: which words are whose is not read (`landDraftBags`).
-  const mixed = new Map<string | null, Set<string>>()
-  for (const unit of draftUnits(blocks!).filter(repeatsItsNumber)) {
-    const into = mixed.get(unit.law) ?? new Set<string>()
-    for (const p of unit.paras) into.add(designationKey(p) ?? '')
-    mixed.set(unit.law, into)
   }
   const strict = new Map<number, StrictCheck>()
   const references = new Map<string | null, (para: string) => WordBag>()

@@ -77,11 +77,13 @@ export type FlowPage = { columns: readonly FlowColumn[] } | { columns: null; hea
  * costs nothing: `compareTgu` then finds the § by its words.
  */
 export function lawOfArticle(title: string, laws: readonly string[]): string | null {
-  const m = /^Änderung (?:des|der) (.+)$/.exec(title.replace(/\s+/g, ' ').trim())
+  const m = /^Änderung (des|der) (.+)$/.exec(title.replace(/\s+/g, ' ').trim())
   if (!m) return null
-  // The genitive back to the name: „-gesetzes" → „-gesetz"; a title that
-  // already prints the nominative (Tirol 723/2026, Art. III) stays as it is.
-  const name = m[1]!.replace(/(gesetz|Gesetz|statut|Statut)es\b/g, '$1')
+  // The genitive back to the name: „-gesetzes" → „-gesetz", „des
+  // Steiermärkischen" → „Steiermärkisches", „der Steiermärkischen" →
+  // „Steiermärkische" (23.12.2026); a title that already prints the
+  // nominative (Tirol 723/2026, Art. III) stays as it is.
+  const name = m[2]!.replace(/(gesetz|Gesetz|statut|Statut)es\b/g, '$1').replace(/^(\p{Lu}\p{L}*ische)n\s+/u, m[1] === 'des' ? '$1s ' : '$1 ')
   const fold = (x: string) => x.replace(/\s+/g, ' ').toLowerCase()
   return laws.find((l) => fold(l) === fold(name)) ?? laws.find((l) => fold(name).startsWith(fold(l))) ?? name
 }

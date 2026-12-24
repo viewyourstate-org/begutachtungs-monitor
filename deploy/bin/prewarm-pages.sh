@@ -30,6 +30,14 @@ paths() {
     | node -e 'let s="";process.stdin.on("data",(d)=>{s+=d}).on("end",()=>{for(const c of JSON.parse(s).items)console.log(c.path)})'
 }
 
+# Steiermark's comparisons with the text in force (23.12.2026): its Landtag is
+# asked once in ten seconds, so the first reader of one waited half a minute.
+# The other Länder's stay cold, as every lazily fetched section above.
+stmk() {
+  curl -fsS --max-time 120 "$BASE/api/laender" \
+    | node -e 'let s="";process.stdin.on("data",(d)=>{s+=d}).on("end",()=>{for(const c of JSON.parse(s).items)if(c.land==="stmk")console.log(`/api/laender/stmk/${c.id.slice(5)}/vergleich?von=geltend&bis=entwurf`)})'
+}
+
 ok=0
 failed=0
 while read -r path; do
@@ -39,7 +47,7 @@ while read -r path; do
     failed=$((failed + 1))
     echo "prewarm-pages: $path failed"
   fi
-done < <(paths)
+done < <(paths; stmk)
 
 echo "prewarm-pages: $ok pages warm, $failed failed"
 # A page that failed is a page its first reader renders cold — slower, not

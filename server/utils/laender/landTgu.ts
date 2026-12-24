@@ -744,13 +744,16 @@ export function withHeadings<U extends { heading: string | null; article: string
  * no hyphens, no § designations, no notes of RIS's own. RIS writes a hyphen
  * as an element — „B<gdash />VG", „Bewilligungs<bdash />inhaberin" at a
  * line's end — and an exponent as one, „m<super>2</super>": read as markup,
- * each split its word in two (19.11.2026).
+ * each split its word in two (19.11.2026). So did bold, italic, underlined
+ * and spaced type — „der <b>5. März 2002</b>, in Kraft", „§ <gs>4</gs>a" —
+ * and Steiermark's laws set every day a Novelle comes into force in bold
+ * (23.12.2026).
  */
 export function comparableWords(text: string, keepParagraphNumbers = false): string[] {
   const unmarked = text
     .replace(/<bdash\s*\/>/g, '')
     .replace(/<gdash\s*\/>/g, '-')
-    .replace(/<\/?(?:sub|super|sup)>/g, '')
+    .replace(/<\/?(?:sub|super|sup|b|i|u|gs)>/g, '')
     .replace(/<[^>]+>/g, ' ')
   // The § designation is where the two print differently — RIS between
   // heading and „(1)", the document on a line of its own — and the § is
@@ -935,8 +938,9 @@ const BARE_ELISION = String.raw`\(\d+[a-z]?\)\s+(?:bis|und)\s+\(\d+[a-z]?\)(?=\s
  * two such marks is the ressort's copy of the law in force; the marks
  * themselves are not. Before „und", only a designation — „(1)", „1.", „a)" —
  * so that a word of the text („Arbeitnehmer und 2. …") stays in it.
+ * Steiermark sets the mark in brackets as well, „(1) bis (5) […]" (23.12.2026).
  */
-const ELISION_RE = new RegExp(String.raw`(?:\(?[\p{L}\p{N}]+[.)]?\s+bis\s+|\(?[\p{L}\p{N}]+[.)]\s+und\s+)?\(?[\p{L}\p{N}]+[.)]?\s*(?:…|\.\.\.)|${BARE_ELISION}`, 'gu')
+const ELISION_RE = new RegExp(String.raw`(?:\(?[\p{L}\p{N}]+[.)]?\s+bis\s+|\(?[\p{L}\p{N}]+[.)]\s+und\s+)?\(?[\p{L}\p{N}]+[.)]?\s*(?:\[\s*)?(?:…|\.\.\.)(?:\s*\])?|${BARE_ELISION}`, 'gu')
 const BARE_ELISION_RE = new RegExp(BARE_ELISION, 'u')
 /** Whether a text leaves anything out (`ELISION_RE`). */
 const elides = (text: string) => /…|\.\.\./.test(text) || BARE_ELISION_RE.test(text)
@@ -1243,13 +1247,16 @@ export function shortTitleKey(name: string): string {
  *    den";
  *  - without „Gesetz über …" in front — „Gesetz über die Geschäftsordnung
  *    des Kärntner Landtages" is the „Geschäftsordnung des Kärntner Landtages"
- *    RIS names.
+ *    RIS names;
+ *  - without the ending of an adjective in front — „Das Steiermärkische
+ *    Baugesetz", „Steiermärkisches Baugesetz" (23.12.2026).
  */
 export function bareLawName(name: string): string {
   let n = withoutAbbreviation(lawName(name).replace(/\s+/g, ' ').trim())
   n = n.replace(/^(.+),\s*(Tiroler|Kärntner|Salzburger|Wiener|Oö\.)$/u, '$2 $1')
   n = n.replace(/^(.+),\s*Gesetz(?:\s+(?:über|zur|zum)(?:\s+(?:den|die|das|dem))?)?$/u, '$1')
   n = n.replace(/^Gesetz\s+(?:über|zur|zum)(?:\s+(?:den|die|das|dem))?\s+/u, '')
+  n = n.replace(/^(\p{Lu}\p{L}*ische)[nrs]\s+/u, '$1 ')
   return n.toLowerCase()
 }
 
@@ -1284,8 +1291,21 @@ export function amendedLawsOf(title: string): string[] {
   // no law the draft amends.
   const own = m[1]!.split(/\s+(?:erlassen|aufgehoben|aufgelöst)\s+(?:und|sowie)\s+(?=(?:das|die|der)\s)/).at(-1)!
   return own.split(/(?:,\s*|\s+und\s+)(?=(?:das|die|der)\s|Art(?:ikel|\.)\s*[IVXL\d])/)
-    .map((x) => lawName(x.replace(/^(?:das|die|der)\s+/, '').replaceAll('\u0001', ', ').replaceAll('\u0002', ' ')))
+    .map((x) => lawName(undeclined(x).replaceAll('\u0001', ', ').replaceAll('\u0002', ' ')))
     .filter(Boolean)
+}
+
+/**
+ * „das Steiermärkische Baugesetz" → „Steiermärkisches Baugesetz", the name as
+ * RIS titles the law (23.12.2026): an adjective in front takes its own ending
+ * back once the article is gone. RIS finds nothing under the declined one.
+ * „die Steiermärkische Landarbeitsordnung" has none to take back.
+ */
+function undeclined(listed: string): string {
+  // „das Gesetz über die Unterweisung in Wintersportarten (Steiermärkisches Schischulgesetz 1997)": RIS titles the law by the short title in the brackets.
+  const short = /^das\s+Gesetz\s[^()]*\(([^()]*[Gg]esetz\b[^()]*)\)$/.exec(listed.trim())?.[1]
+  if (short) return short
+  return listed.replace(/^das\s+(\p{Lu}\p{L}*ische)\s+/u, '$1s ').replace(/^(?:das|die|der)\s+/, '')
 }
 /** „Art. II des Gesetzes, mit dem das Kärntner Schulbaufondsgesetz geändert wird" inside a title's list of laws. */
 const NOVELLE_ARTICLE_RE = /(Art(?:ikel|\.)\s*[IVXL\d]+[a-z]?\s+des\s+(?:Landes)?[Gg]esetzes),\s+(mit\s+de[mr]\s+[^,]+?\s+geändert\s+wird)(?=,|\s+und\s)/g

@@ -15,18 +15,18 @@
  * measurement's or the Land's own. Since 12.11.2026 that side is held
  * against the draft's own Gesetzestext too (`withoutUndrafted`).
  *
- * Six Länder, each as it sets the document (`READ_TGU`). Oberösterreich's
+ * Seven Länder, each as it sets the document (`READ_TGU`). Oberösterreich's
  * own form, one column with underline and strike, and its two-column one
  * (`landTgu.ts`); Salzburg's two columns and Wien's, the Bund's template at
  * the end of the draft's PDF, both read by the Bund's reader
  * (`annex/annexPdf.ts`) and checked stretch by stretch between its elisions
  * (`standsInRis`); Kärnten's and Tirol's own forms, each read by its module
  * (`landTguKaernten.ts`, `landTguTirol.ts`); Vorarlberg's one column in
- * colour and rule (`landTguColour.ts`, 03.12.2026), which reads the
- * Steiermark's form too, not switched on until PALLAST is read through its
- * interface. The other three Länder are not read. (Until 22.11.2026 this
- * comment still said „two formats" and that Salzburg publishes none
- * measured here.)
+ * colour and rule (`landTguColour.ts`, 03.12.2026); Steiermark's two forms,
+ * the Bund's two columns (`landTguSteiermark.ts`) and one column in colour,
+ * read as Vorarlberg's (23.12.2026). The other two Länder are not read.
+ * (Until 22.11.2026 this comment still said „two formats" and that Salzburg
+ * publishes none measured here.)
  *
  * A READ THAT FAILED IS NO VERDICT (25.10.2026). Every RIS read was caught
  * into „not found", and the comparison held for a day: one timeout made a
@@ -42,6 +42,7 @@ import { formatDateDe } from '#shared/utils/format'
 import { diffLawUnits, summarizeDiff } from '../diff/lawDiff'
 import { lawInForce, paragraphByPhrase, paragraphText } from './landKons'
 import { amendedLawsOf, bareLawName, columnParagraphs, cutShort, draftDeletes, joinLines, mergeParagraphs, onlyElided, onlyListed, packageArticles, paraId, renamedTo, renumberingsOf, replacementsOf, tguParagraphKey, searchPhrase, standsInRis, tguLines, tguParagraphs, tguUnits, withDocumentMarks, withHeadings, withRenumberings, type ColumnRow, type TguParagraph, type TguReading } from './landTgu'
+import { withoutStampRuns } from './texts/signatureStamp'
 import { draftSource, isMailTitle, landPdfBytes, pagesOfBytes, type PagesReader } from './texts/read'
 import { lawBlocksFromPdfPages } from './draftPdfLaw'
 import type { TextBlock } from '../lawtext/lawUnits'
@@ -51,8 +52,9 @@ import { parseAnnexPdf, type AnnexLayout, type AnnexPage } from '../annex/annexP
 import { HEADER_CURRENT_RE, HEADER_PROPOSED_RE } from '../annex/tableCells'
 import { ktnTguReading } from './landTguKaernten'
 import { tirolTguReading } from './landTguTirol'
-import { colourTguPages } from './landTguColourPages'
+import { colourTguPages, type ColourTguPage } from './landTguColourPages'
 import { colourTguDated, colourTguReading } from './landTguColour'
+import { stmkColumnPages, withoutOrientation } from './landTguSteiermark'
 import { guardTguUnits, instructedAccount, notHeld, undrafted, unprintedInstructed, withoutDraftRules } from './landTguGuard'
 import type { Gathered } from '../cache/gathered'
 
@@ -203,22 +205,8 @@ async function readOoe(detail: LandDraftRecord, draftPagesOf?: PagesReader, byte
   const pages = await tguPages(bytes.slice())
   if (sideBySide(pages)) {
     const columns = ooeColumnPages(await pagesOf(bytes))
-    const laws = amendedLawsOf(detail.draft.title)
     const draftText = await draftTextOf(draftSource(detail.draft.documents, 'Land Oberösterreich', draftPagesOf))
-    const { rows, droppedPages } = columnRows(columns, packageArticles(draftText ?? '', laws))
-    // „§ 20 erhält die Bezeichnung „§ 24"": the draft's text says what the two columns do not (26.10.2026).
-    const { paragraphs, unmapped } = withRenumberings(columnParagraphs(rows, laws), renumberingsOf(draftText ?? '', laws))
-    return {
-      paragraphs,
-      droppedPages,
-      fromDocument,
-      date,
-      laws,
-      deletes: (n) => draftDeletes(draftText ?? '', n),
-      renumbered: unmapped,
-      replacements: replacementsOf(detail.draft.title, draftText ?? ''),
-      ...(draftText === null ? { complete: false as const } : {}),
-    }
+    return { ...columnReading(columns, detail.draft.title, draftText), fromDocument, date }
   }
   const paragraphs = mergeParagraphs(tguParagraphs(pages.flatMap(tguLines)))
   return {
@@ -325,20 +313,12 @@ async function readWien(detail: LandDraftRecord, _draftPagesOf?: PagesReader, by
   const pages = all.map((p) => ({ ...p, items: p.items.filter((i) => !WIEN_HEAD_RE.test(i.text.trim())) }))
   const start = wienTguStart(pages)
   if (start < 0) return NO_TGU_IN_DRAFT
-  const laws = amendedLawsOf(detail.draft.title)
   // The draft's own text stands in front of the Textgegenüberstellung, in the same PDF.
   const draftText = pages.slice(0, start).flatMap((p) => p.items.map((i) => i.text)).join(' ')
-  const { rows, droppedPages } = columnRows(pages.slice(start), packageArticles(draftText, laws))
-  const { paragraphs, unmapped } = withRenumberings(columnParagraphs(rows, laws), renumberingsOf(draftText, laws))
   return {
-    paragraphs,
-    droppedPages,
+    ...columnReading(pages.slice(start), detail.draft.title, draftText),
     fromDocument: { label: `${doc.title}, Textgegenüberstellung`, url, publisher: 'Stadt Wien' },
     date: doc.date ?? detail.draft.startedAt ?? new Date().toISOString().slice(0, 10),
-    laws,
-    deletes: (n) => draftDeletes(draftText, n),
-    renumbered: unmapped,
-    replacements: replacementsOf(detail.draft.title, draftText),
   }
 }
 
@@ -354,6 +334,31 @@ function columnRows(pages: Parameters<typeof parseAnnexPdf>[0], articles: Parame
   return {
     rows: parsed.rows.map((r) => ({ kind: r.kind, law: r.law, heading: r.heading, para: r.para, current: r.current, proposed: r.proposed, changed: r.change !== 'unchanged', ...(r.cut ? { cut: true as const } : {}), ...(r.repeated ? { repeated: true as const } : {}) })),
     droppedPages: parsed.droppedPages,
+  }
+}
+
+/**
+ * What the four Länder with a side-by-side Textgegenüberstellung are read to,
+ * once their pages are as the Bund's reader takes them: the §§, and what the
+ * draft's text says that the two columns do not — which § is deleted
+ * (`draftDeletes`) and which takes another's place, „§ 20 erhält die
+ * Bezeichnung „§ 24"" (`renumberingsOf`, 26.10.2026). `draftText` null: it
+ * could not be read, and the answer is not kept. `clean`: a Land's own rows,
+ * before they become §§.
+ */
+function columnReading(pages: Parameters<typeof parseAnnexPdf>[0], title: string, draftText: string | null, layout: AnnexLayout = {}, clean: (rows: ColumnRow[]) => ColumnRow[] = (rows) => rows): Omit<TguRead, 'fromDocument' | 'date'> {
+  const laws = amendedLawsOf(title)
+  const text = draftText ?? ''
+  const { rows, droppedPages } = columnRows(pages, packageArticles(text, laws), layout)
+  const { paragraphs, unmapped } = withRenumberings(columnParagraphs(clean(rows), laws), renumberingsOf(text, laws))
+  return {
+    paragraphs,
+    droppedPages,
+    laws,
+    deletes: (n) => draftDeletes(text, n),
+    renumbered: unmapped,
+    replacements: replacementsOf(title, text),
+    ...(draftText === null ? { complete: false as const } : {}),
   }
 }
 
@@ -394,23 +399,13 @@ async function readSalzburg(detail: LandDraftRecord, draftPagesOf?: PagesReader,
   if (!doc || !url) return NO_TGU
   const bytes = await bytesOf(url)
   const pages = (await pagesOf(bytes)).map((p) => withFullStops(withoutPageNumber({ ...p, items: p.items.filter((i) => !SBG_HEAD_RE.test(i.text.trim())) })))
-  const laws = amendedLawsOf(detail.draft.title)
   const draftText = await draftTextOf(draftSource(detail.draft.documents, 'Land Salzburg', draftPagesOf))
   // Salzburg centres every heading over its designation, and a designation now and then over both columns at once; it heads some packages' laws by their bare names, and breaks words short of the edge (`AnnexLayout`).
-  const { rows, droppedPages } = columnRows(pages, packageArticles(draftText ?? '', laws), { headingsCentred: true, lawsByName: true, cutAtGaps: true, hyphensByWord: true, designationsAcross: true })
-  // „Der bisherige § 54a erhält die Paragraphenbezeichnung „§ 54b"": the draft's text says what the two columns do not (26.10.2026).
-  const { paragraphs, unmapped } = withRenumberings(columnParagraphs(rows, laws), renumberingsOf(draftText ?? '', laws))
   return {
-    paragraphs,
-    droppedPages,
+    ...columnReading(pages, detail.draft.title, draftText, { headingsCentred: true, lawsByName: true, cutAtGaps: true, hyphensByWord: true, designationsAcross: true }),
     fromDocument: { label: doc.title, url, publisher: 'Land Salzburg' },
     date: doc.date ?? detail.draft.startedAt ?? new Date().toISOString().slice(0, 10),
-    laws,
-    deletes: (n) => draftDeletes(draftText ?? '', n),
-    renumbered: unmapped,
-    replacements: replacementsOf(detail.draft.title, draftText ?? ''),
     bareOmissions: true,
-    ...(draftText === null ? { complete: false as const } : {}),
   }
 }
 
@@ -497,6 +492,29 @@ const readKaernten = readOwn({ publisher: 'Land Kärnten', load: pagesOf, parse:
 const readTirol = readOwn({ publisher: 'Land Tirol', load: colourTguPages, parse: tirolTguReading, dated: tirolDated, guardDeletes: false })
 // Vorarlberg's „Kunsttext": one column in colour and rule, as Tirol's is read (`landTguColour.ts`). Its struck text is seen as such, as Tirol's: no deletion guard.
 const readVorarlberg = readOwn({ publisher: 'Land Vorarlberg', load: colourTguPages, parse: colourTguReading, dated: colourTguDated, guardDeletes: false })
+// Steiermark's colours, by the same reader: since the XVII. period an addition has a colour and no rule (`documentForm`).
+const readSteiermarkColour = readOwn<ColourTguPage>({ publisher: 'Land Steiermark', load: async (bytes) => (await colourTguPages(bytes)).map((p) => withoutStampRuns(p)), parse: colourTguReading, dated: colourTguDated, guardDeletes: false })
+
+/**
+ * Steiermark prints two forms (23.12.2026): mostly the Bund's two columns
+ * (`landTguSteiermark.ts`), else one column in colour. Told by the header
+ * pair, as Oberösterreich's: read as one column, the two ran into each other
+ * line by line and showed §§ as unchanged that the draft changes.
+ */
+async function readSteiermark(detail: LandDraftRecord, draftPagesOf?: PagesReader, bytesOf: BytesReader = landPdfBytes): Promise<TguRead | string> {
+  const doc = tguDocument(detail)
+  const url = doc ? safeExternalUrl(doc.url) : null
+  if (!doc || !url) return NO_TGU
+  const bytes = await bytesOf(url)
+  // A copy: the PDF reader takes the bytes it is given.
+  if (!sideBySide(await tguPages(bytes.slice()))) return readSteiermarkColour(detail, draftPagesOf, async () => bytes)
+  const draftText = await draftTextOf(draftSource(detail.draft.documents, 'Land Steiermark', draftPagesOf))
+  return {
+    ...columnReading(stmkColumnPages(await pagesOf(bytes)), detail.draft.title, draftText, { headingsCentred: true, cutAtGaps: true, hyphensByWord: true }, withoutOrientation),
+    fromDocument: { label: doc.title, url, publisher: 'Land Steiermark' },
+    date: doc.date ?? detail.draft.startedAt ?? new Date().toISOString().slice(0, 10),
+  }
+}
 
 /* No document of the draft titled so (21.11.2026): a list without an entry
    proves no absence — the Land may print it inside another document, or
@@ -515,7 +533,7 @@ export function hasTgu(land: LandCode, documents: readonly LandDocument[]): bool
   if (!READ_TGU[land]) return false
   return land === 'w' || documents.some((d) => isDraftTgu(d.title))
 }
-const READ_TGU: Partial<Record<LandCode, (detail: LandDraftRecord, draftPagesOf?: PagesReader, bytesOf?: BytesReader) => Promise<TguRead | string>>> = { ktn: readKaernten, ooe: readOoe, sbg: readSalzburg, t: readTirol, vbg: readVorarlberg, w: readWien }
+const READ_TGU: Partial<Record<LandCode, (detail: LandDraftRecord, draftPagesOf?: PagesReader, bytesOf?: BytesReader) => Promise<TguRead | string>>> = { ktn: readKaernten, ooe: readOoe, sbg: readSalzburg, stmk: readSteiermark, t: readTirol, vbg: readVorarlberg, w: readWien }
 /** The Länder whose Textgegenüberstellung the monitor reads; `shared/utils/datenlage.ts` may not call theirs unread (`tests/datenlageTguReaders.test.ts`). */
 export const TGU_READ_LANDS = Object.keys(READ_TGU) as readonly LandCode[]
 const LAW_LABEL: Record<LandCode, string> = { bgld: 'Burgenländisches Landesrecht', ktn: 'Kärntner Landesrecht', noe: 'NÖ Landesrecht', ooe: 'Oö. Landesrecht', sbg: 'Salzburger Landesrecht', stmk: 'Steiermärkisches Landesrecht', t: 'Tiroler Landesrecht', vbg: 'Vorarlberger Landesrecht', w: 'Wiener Landesrecht' }
@@ -585,11 +603,18 @@ export async function compareTgu(land: LandCode, detail: LandDraftDetail, draftP
 
   /**
    * The law a § belongs to, where RIS confirms the reading of it; null:
-   * withheld. A § the document files under no law, or under the wrong one
-   * in a package, goes to the law whose text in force it is. Those with no
-   * wording to check — wholly new, or nothing but „(1) bis (4) …" — are
-   * left for the second pass.
+   * withheld. A § the document files under no law goes to the law whose text
+   * in force it is; one it files under a law is asked of that law alone, by
+   * its name or under the name RIS has for it, and never of a law beside it
+   * in the package (23.12.2026): the sentence that every designation of
+   * persons holds for all genders stands word for word in a dozen of
+   * Steiermark's laws, and two such §§ went to the first law that has it.
+   * Until then a § was taken for misfiled where another law of the draft
+   * carried its words; over the cached documents of the other Länder that
+   * never once happened. Those with no wording to check — wholly new, or
+   * nothing but „(1) bis (4) …" — are left for the second pass.
    */
+  const besideIt = (law: string, own: string | null) => own !== null && bareLawName(law) !== bareLawName(own) && laws.some((l) => l !== own && bareLawName(l) === bareLawName(law))
   const attribute = async (p: TguParagraph, i: number): Promise<string | null | 'later'> => {
     if (p.unread) return null
     // Nothing to show and nothing to check: taken for a new §, it was shown
@@ -619,10 +644,10 @@ export async function compareTgu(land: LandCode, detail: LandDraftDetail, draftP
     }
     // A renumbered § is checked where it stands in force, under its old number (26.10.2026).
     const origin = p.from ?? p.number
-    for (const law of p.law ? [p.law, ...laws.filter((l) => l !== p.law)] : laws) {
+    for (const law of p.law ? [p.law] : laws) {
       const paras = inForce.get(law)
       // Its own law, or any where the document names none, could not be asked.
-      if (paras === null) unchecked ||= !p.law || law === p.law
+      if (paras === null) unchecked = true
       const risUrl = paras?.get(origin)
       const text = risUrl ? await risText(risUrl) : null
       if (text !== null && standsInRis(old, text, bare)) return printedWhole(law, text)
@@ -635,7 +660,7 @@ export async function compareTgu(land: LandCode, detail: LandDraftDetail, draftP
           return failed(null)()
         })
       : null
-    const text = hit?.law ? await risText(hit.url) : null
+    const text = hit?.law && !besideIt(hit.law, p.law) ? await risText(hit.url) : null
     if (hit?.law && text !== null && standsInRis(old, text, bare)) return printedWhole(hit.law, text)
     if (unchecked) why[i] = 'unchecked'
     return null
@@ -646,12 +671,14 @@ export async function compareTgu(land: LandCode, detail: LandDraftDetail, draftP
   // stands in that law all the same.
   const discovered = [...new Set(first.filter((l): l is string => typeof l === 'string' && l !== 'later'))].filter((l) => !inForce.has(l))
   for (const law of discovered) inForce.set(law, await lawInForce(land, law, date).catch(failed(null)))
+  /** The laws RIS's words named for the §§ the document files under `law`: a neighbour's find under another law is none of its own (`attribute`). */
+  const foundUnder = (law: string) => new Set(paragraphs.flatMap((q, j) => (q.law === law && first[j] ? [first[j]!] : [])))
   if (discovered.length) {
     const retried = await inChunks(paragraphs.map((p, i) => [p, i] as const), PARALLEL, async ([p, i]) => {
       if (first[i] !== null || !p.old.length || p.unread) return first[i] ?? null
       // The same guard as the first pass: an empty new column is „entfallen" only where the draft says so.
       if (!p.neu.length && got.deletes && !got.deletes(p.number)) return null
-      for (const law of discovered) {
+      for (const law of discovered.filter((l) => !p.law || foundUnder(p.law).has(l))) {
         const paras = inForce.get(law)
         if (paras === null) why[i] = 'unchecked'
         const risUrl = paras?.get(p.from ?? p.number)

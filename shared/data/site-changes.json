@@ -7,6 +7,12 @@
       "where": "/vision"
     },
     {
+      "id": "steiermark-textgegenueberstellungen",
+      "day": "2026-12-23",
+      "text": "Gesetzesentwürfe der Steiermark bekamen einen Vergleich mit dem geltenden Recht, Paragraph für Paragraph, sofern das Land eine Textgegenüberstellung beigelegt hat. Paragraphen, die sich nicht prüfen ließen, sind mit dem Grund genannt.",
+      "where": "/laender/steiermark"
+    },
+    {
       "id": "gefilterte-liste-als-feed",
       "day": "2026-12-22",
       "text": "Gefilterte Listen der Entwürfe des Bundes und der Länder bekamen einen eigenen RSS-Feed, sofern ihr Zeitraum bis heute reicht. Er bringt die zuletzt hinzugekommenen Einträge der Liste. Der Link dazu erscheint über der Liste, sobald ein Filter gesetzt ist.",

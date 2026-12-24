@@ -229,6 +229,11 @@ describe('lawOfArticle', () => {
     expect(lawOfArticle('Änderung des Tiroler Patientenentschädigungsfonds-Gesetzes', ['Tiroler Patientenentschädigungsfonds-Gesetz'])).toBe('Tiroler Patientenentschädigungsfonds-Gesetz')
     expect(lawOfArticle('Inkrafttreten', [])).toBeNull()
   })
+
+  it('turns a declined adjective back too: the name as RIS titles the law (Steiermark, 23.12.2026)', () => {
+    expect(lawOfArticle('Änderung des Steiermärkischen Raumordnungsgesetzes 2010', [])).toBe('Steiermärkisches Raumordnungsgesetz 2010')
+    expect(lawOfArticle('Änderung der Steiermärkischen Kehrordnung 2018', [])).toBe('Steiermärkische Kehrordnung 2018')
+  })
 })
 
 describe('tirolTguParagraphs — a division heading the draft changes (26.10.2026)', () => {
