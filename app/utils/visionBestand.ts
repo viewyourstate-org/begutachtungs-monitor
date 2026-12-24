@@ -275,7 +275,7 @@ export const VISION_BESTAND: Readonly<Record<VisionStelle, VisionBestand>> = {
         ereignis: ['fehlt', 'Das Register nennt einen Tag, sagt aber nicht, wofür er steht. Bei rund der Hälfte der Vorlagen ist es der Tag des Ausschussberichts.'],
         text: ['ja', 'Voller Text im Register, dazu das PDF.'],
         zusammenhang: ['fehlt', 'Nur einzelne Vorlagen nennen die Adresse der Stellungnahmen zum Entwurf.'],
-        mitreden: ['ja', 'Jede Vorlage beschreibt in einem eigenen Abschnitt das Ergebnis der Begutachtung, meist als Text und nicht je Anregung.'],
+        mitreden: ['ja', 'Jede Vorlage beschreibt in einem eigenen Abschnitt das Ergebnis der Begutachtung.'],
       },
       parlament: {
         dokumente: ['ja', 'Ausschussbericht und Sitzungsprotokoll.'],

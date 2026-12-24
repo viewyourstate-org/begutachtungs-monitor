@@ -255,7 +255,7 @@ Monitor beim Abruf anlegt.
 | Regierungsvorlage | Was ist an der Station passiert? | Lücke belegt | das Register nennt bei allen 219 Gesetzesvorlagen „Meldung vom“ mit einem Sitzungstag und sagt nicht, wofür er steht. Bei 77 von 152 Vorlagen mit Ausschussbericht ist es dessen Tag, sonst eine Sitzung 28 bis 119 Tage davor (gespeicherte Listen, 23.12.2026) |
 | Regierungsvorlage | Was steht im Text? | ja | voller Text auf der Seite des Registers und als PDF, dieselben 219 |
 | Regierungsvorlage | Womit hängt die Station zusammen? | Lücke belegt | nur einzelne Vorlagen nennen die Adresse der Stellungnahmen zum Entwurf: 13 von 209 gespeicherten (23.12.2026) |
-| Regierungsvorlage | Wie kann ich mitreden? | ja | „Ergebnis des Begutachtungsverfahrens“ bei 264 von 264 zugeordneten Vorlagen seit 2016 (`laender.md`) |
+| Regierungsvorlage | Wie kann ich mitreden? | ja | „Ergebnis des Begutachtungsverfahrens“ bei 264 von 264 zugeordneten Vorlagen seit 2016 (`laender.md`). Wie weit es auf einzelne Anregungen eingeht: Abschnitt 5, „Antwort je Anregung“ |
 | Regierungsvorlage | Darf ich die Daten weiterverwenden? | Lücke belegt | keine Lizenz, nur ein allgemeiner Hinweis des Landes auf das Urheberrecht; auf data.gv.at keine Entwürfe und bei allen 11 Einträgen keine Lizenz; § 11 Abs. 1 und § 15 Abs. 1 DDSG-Gesetz erlauben die Weiterverwendung (data.gv.at und RIS, 23.12.2026) |
 | Parlament | Wo finde ich die Dokumente? | ja | 247 Ausschussberichte zu Vorlagen der 16. und 17. GP im Register, Sitzungsprotokolle als eigene Dokumentart (`landtagsregister.md`) |
 | Parlament | Bleibt alles auffindbar? | ja | Register nach Angabe des Landtags seit Mai 1994, dieselben 247 Berichte |
@@ -497,6 +497,16 @@ mit einem Gesetzestext.
 | Vorarlberg | Regierungsvorlage | Lizenz | fehlt ganz oder teils | derselbe Eintrag des Landtags; er spricht von seinen Dokumenten und sagt nicht, ob die Vorlagen der Landesregierung dazugehören |
 | Vorarlberg | Verfahren | Lizenz | vorhanden | Eintrag des Landtags auf data.gv.at, CC BY 4.0, gelesen am 23.12.2026 |
 | Vorarlberg | Beschlossener Text | Lizenz | vorhanden | Eintrag des Landtags auf data.gv.at, CC BY 4.0, gelesen am 23.12.2026 |
+| Bund | Regierungsvorlage | Antwort je Anregung | fehlt ganz oder teils | dieselbe Lesung wie beim „Ergebnis der Begutachtung“ (`shared/data/bedingungen.json`): 12 von 119 Vorlagen sagen es bei einzelnen Bestimmungen, keine im Ganzen |
+| Burgenland | Regierungsvorlage | Antwort je Anregung | fehlt ganz oder teils | keine der 14 gelesenen Vorlagen erwähnt die Begutachtung (Abschnitt 3) |
+| Kärnten | Regierungsvorlage | Antwort je Anregung | fehlt ganz oder teils | drei gelesene Erläuterungen: 88406/2026 sagt es bei einer Bestimmung, die anderen beiden antworten auf nichts (Abschnitt 3) |
+| Niederösterreich | Regierungsvorlage | Antwort je Anregung | fehlt ganz oder teils | fünf gelesene „Synopsen“: Was aus den Anregungen wurde, steht bei Ltg.-1056 und 841, bei Ltg.-102, 387 und 992 nicht (Abschnitt 3) |
+| Oberösterreich | Regierungsvorlage | Antwort je Anregung | fehlt ganz oder teils | 25 gespeicherte Vorlagen, am 24.12.2026 nach Anregungen und Stellungnahmen durchsucht: Beilage 1393/2026 geht auf zwei Anregungen aus der Begutachtung ein. 1031/2025 gibt eine Auskunft aus einer Stellungnahme wieder, 1328/2026 folgt Anregungen des Instituts für Bautechnik und sagt nicht, woher sie kamen |
+| Salzburg | Regierungsvorlage | Antwort je Anregung | fehlt ganz oder teils | 45 gespeicherte Vorlagen der 17. GP, der Abschnitt „Ergebnis des Begutachtungsverfahrens“ gelesen am 24.12.2026: 26 antworten auf einzelne Anregungen und begründen es, Nr. 452 der 3. Session in einer Tabelle (Bestimmung, Absender, Kurzinhalt, Würdigung); sechs melden keine Einwände. Mindestens fünf lassen Anregungen ohne Antwort oder ohne Grund: Nr. 480 („so dass davon Abstand genommen wird“) und 451 der 3., 258, 520 („wird im Folgenden nicht nähergetreten“) und 544 der 4. Session |
+| Steiermark | Regierungsvorlage | Antwort je Anregung | fehlt ganz oder teils | 10 gelesene Vorlagen, zu denen es Stellungnahmen gibt: EZ 3285/1 der XVIII. GP geht auf einen Einwand ein, 9 erwähnen die Begutachtung nicht (Abschnitt 3) |
+| Tirol | Regierungsvorlage | Antwort je Anregung | nicht einsehbar | Landtagsevidenz |
+| Vorarlberg | Regierungsvorlage | Antwort je Anregung | fehlt ganz oder teils | 10 gelesene Vorlagen, zu denen es Stellungnahmen gibt: 107/2026 beschreibt das Ergebnis, 9 erwähnen die Stellungnahmen nicht (Abschnitt 3) |
+| Wien | Regierungsvorlage | Antwort je Anregung | fehlt ganz oder teils | keine der 8 gelesenen Vorlagen erwähnt die Begutachtung (Abschnitt 3) |
 | alle zehn | Antrag von Abgeordneten | RIS‑Format | fehlt ganz oder teils | das RIS hat keine Anwendung für Anträge; Regierungsvorlagen des Bundes stehen in `RegV` (`docs/api-exploration.md`, Abschnitt 2a) |
 | Bund | Antrag von Abgeordneten | Text | vorhanden | auf der Seite jedes Gegenstands beim Parlament (`antraegeService.ts`) |
 | Bund | Antrag von Abgeordneten | Als Gesetzesantrag erkennbar | vorhanden | das Parlament unterscheidet `A` und `A(E)` (`docs/api-exploration.md`) |

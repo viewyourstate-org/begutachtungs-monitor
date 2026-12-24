@@ -255,7 +255,7 @@ table. What an entry holds, and the other areas: `docs/decisions.md`.
   the two pages cannot contradict each other. Where the list asks something
   else or more strictly, the box stands in `VISION_EIGENES` with a row of
   evidence in the memo (section 5), and the test holds both ways and names
-  the five that differ. The Bund's „Stellungnahme an" and „EU‑Richtlinie"
+  the ones that differ. The Bund's „Stellungnahme an" and „EU‑Richtlinie"
   at the draft are open though Parliament and the Vorblatt say them, since
   the Bund's drafts are in the structure already and the RIS has no field.
 - **Nobody looks by hand where programs are turned away** (maintainer,
@@ -270,6 +270,15 @@ table. What an entry holds, and the other areas: `docs/decisions.md`.
   from a mere request to the government, which Klubs moved it and what became
   of it, also when it became no law. The members who moved it are no box: we
   name none of them.
+- **What came of the Begutachtung is two boxes** (maintainer, 24.12.2026):
+  „Ergebnis der Begutachtung", a section that sums up what changed, and
+  „Antwort je Anregung", what became of each and why. One box ticked
+  Salzburg for the section, though our proposal asks for the answers; one
+  strict box would have hidden that only Salzburg has such a section in
+  every Vorlage. Both belong to the end: the first for who wants the sum,
+  the second for who looks for their own suggestion. Salzburg answers single
+  suggestions with reasons in 26 of 45 Vorlagen read, and leaves some out in
+  others.
 - **„Bleibt auffindbar" is a box of its own.** As „☐ Ende der Frist" the
   same gap read as if a Land named no end at all.
 - **A gap that kept coming back is closed once the five cases after it are all

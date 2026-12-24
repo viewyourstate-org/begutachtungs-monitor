@@ -168,10 +168,14 @@ describe('the checklist', () => {
     }
   })
 
-  it('has one for every box of an Antrag, which the overview does not ask about', () => {
+  it('has one for every box the overview does not ask about: an Antrag\'s and the answers', () => {
     for (const { name, zeilen } of listen) {
-      const antrag = zeilen.find((z) => z.key === 'antrag')!
-      for (const a of antrag.angaben.filter((x) => x.key !== 'lizenz')) expect(beleg(name, antrag.name, a.name)?.stand, `${name}: ${a.name}`).toBe(a.stand)
+      for (const z of zeilen) {
+        for (const a of z.angaben) {
+          const eigen = (z.key === 'vorlage' && a.key === 'antwort') || (z.key === 'antrag' && a.key !== 'lizenz')
+          if (eigen) expect(beleg(name, z.name, a.name)?.stand, `${name}, ${z.name}: ${a.name}`).toBe(a.stand)
+        }
+      }
     }
   })
 
@@ -199,7 +203,7 @@ describe('the checklist', () => {
     const FRAGE: Record<string, [VisionStation, VisionFrage]> = {
       'entwurf.text': ['entwurf', 'text'], 'entwurf.beginn': ['begutachtung', 'ereignis'], 'entwurf.an': ['begutachtung', 'mitreden'], 'entwurf.eu': ['entwurf', 'zusammenhang'],
       'stellungnahmen.beim-entwurf': ['begutachtung', 'zusammenhang'],
-      'vorlage.text': ['vorlage', 'text'], 'vorlage.entwurf': ['vorlage', 'zusammenhang'], 'vorlage.antwort': ['vorlage', 'mitreden'],
+      'vorlage.text': ['vorlage', 'text'], 'vorlage.entwurf': ['vorlage', 'zusammenhang'], 'vorlage.ergebnis': ['vorlage', 'mitreden'],
       'verfahren.eingang': ['vorlage', 'ereignis'], 'verfahren.abstimmung': ['parlament', 'ereignis'], 'verfahren.bericht': ['parlament', 'dokumente'], 'verfahren.mitreden': ['parlament', 'mitreden'],
       'beschluss.text': ['parlament', 'text'],
     }
@@ -324,6 +328,9 @@ describe('the figures in the texts', () => {
 
   it('hold for the record they come from', () => {
     expect(VISION_BESTAND.bund.stationen.vorlage.mitreden[1]).toContain(`${accounts.classes[3]} von ${accounts.vorlagen} Vorlagen`)
+    // „Zwölf von 119 …, keine im Ganzen“.
+    expect([accounts.classes[0], accounts.classes[1]]).toEqual([0, 12])
+    expect(VISION_EIGENES.bund.kaestchen['vorlage.antwort']![1]).toContain(`Zwölf von ${accounts.vorlagen} Vorlagen`)
     expect(JSON.stringify(ZIEL.VISION_EINWAENDE_DE)).toContain(`den ${accounts.vorlagen} Regierungsvorlagen dieser Gesetzgebungsperiode, die aus einem begutachteten Entwurf entstanden, sagen ${accounts.classes[3]} nichts`)
   })
 

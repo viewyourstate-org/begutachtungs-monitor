@@ -75,6 +75,7 @@ export const VISION_VORSCHLAG: readonly VisionDokumentVorschlag[] = [
     struktur: 'RIS‑Format',
     felder: [
       { name: 'Text', text: 'in Paragraphen gegliedert' },
+      { name: 'Ergebnis der Begutachtung', text: 'in ein paar Sätzen, was sich danach geändert hat und was nicht' },
       { name: 'Antworten', text: `je Anregung: der Wunsch in einem Satz, aus welchen Stellungnahmen er kommt, ob ihm gefolgt wurde (${STUFEN_DE}) und warum`, imRis: 'neu' },
     ],
     dazu: 'Die Antworten stehen in einer eigenen Datei neben der Vorlage. Gab es keinen Entwurf, steht die EU‑Richtlinie hier.',

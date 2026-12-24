@@ -110,17 +110,24 @@ export const VISION_DOKUMENTE: readonly DokumentDef[] = [
       { key: 'text', name: 'Text', von: aus('vorlage', 'text') },
       { key: 'entwurf', name: 'Verweis auf den Entwurf', von: aus('vorlage', 'zusammenhang'), braucht: { land: 'die Adresse des Entwurfs in der Vorlage.', bund: RIS_FELD } },
       {
-        key: 'antwort',
-        name: 'Antwort auf die Anregungen',
+        key: 'ergebnis',
+        name: 'Ergebnis der Begutachtung',
         von: aus('vorlage', 'mitreden'),
+        braucht: 'einen Abschnitt in jeder Vorlage, der sagt, was sich nach der Begutachtung geändert hat und was nicht.',
+      },
+      {
+        // Stricter than the one before it, and what the overview does not ask: every publisher has its own words.
+        key: 'antwort',
+        name: 'Antwort je Anregung',
+        von: fuerAlle(['fehlt', 'Keine der Vorlagen, die wir gelesen haben, antwortet auf eine Anregung.']),
         braucht: {
-          land: 'einen Abschnitt in jeder Vorlage, der beschreibt, was aus den Anregungen wurde.',
-          bund: 'einen Abschnitt in jeder Vorlage, der beschreibt, was aus den Anregungen wurde, und ein Feld dafür im RIS. Das legt das Bundeskanzleramt an.',
+          land: 'zu jeder Anregung eine Antwort: ob die Vorlage ihr folgt, und ein Satz, warum.',
+          bund: 'zu jeder Anregung eine Antwort, ob die Vorlage ihr folgt und warum, und ein Feld dafür im RIS. Das legt das Bundeskanzleramt an.',
         },
       },
       { key: 'lizenz', name: 'Lizenz', von: lizenz, braucht: LIZENZ_SATZ },
     ],
-    wie: `Zu jeder Anregung steht, was daraus wurde (${VISION_ANTWORT_STUFEN.join(', ')}), und ein Satz, warum. Gleiche Anregungen bekommen eine gemeinsame Antwort.`,
+    wie: `Ein paar Sätze sagen, was die Begutachtung geändert hat. Darunter steht zu jeder Anregung, was daraus wurde (${VISION_ANTWORT_STUFEN.join(', ')}), und ein Satz, warum. Gleiche Anregungen bekommen eine gemeinsame Antwort.`,
   },
   {
     key: 'gesetzblatt',
@@ -218,6 +225,7 @@ const LANDTAG_LIZENZ = {
   'beschluss.lizenz': OFFENE_LIZENZ,
 } as const satisfies Record<string, VisionKaestchen>
 const EVIDENZ_OFFEN: VisionKaestchen = ['gesperrt', EVIDENZ_OB]
+const NEUN_VON_ZEHN: VisionKaestchen = ['fehlt', 'Neun von zehn Vorlagen, zu denen es Stellungnahmen gab, antworten auf keine Anregung.']
 const PARLAMENT_LIZENZ: VisionKaestchen = ['ja', 'Die Listen tragen CC BY 4.0, die Dokumente sind freie Werke.']
 const RIS_LIZENZ: VisionKaestchen = ['ja', 'CC BY 4.0, wie alle Daten des RIS.']
 
@@ -232,6 +240,7 @@ export const VISION_EIGENES: Readonly<Record<VisionStelle, Eigenes>> = {
       'entwurf.lizenz': RIS_LIZENZ,
       'stellungnahmen.lizenz': ['fehlt', 'Das Parlament nimmt Stellungnahmen von der Weiterverwendung aus.'],
       'vorlage.entwurf': ['fehlt', 'Im RIS gibt es dafür kein Feld. Beim Parlament steht er meist, bei zusammengelegten Entwürfen fehlt er manchmal.'],
+      'vorlage.antwort': ['fehlt', 'Zwölf von 119 Vorlagen sagen bei einzelnen Bestimmungen, was sie übernommen haben, keine im Ganzen.'],
       'vorlage.lizenz': RIS_LIZENZ,
       'gesetzblatt.vorlage': NUMMER,
       'gesetzblatt.eu': euJa({ ausser: 'BGBl. I Nr. 75/2026' }),
@@ -255,6 +264,7 @@ export const VISION_EIGENES: Readonly<Record<VisionStelle, Eigenes>> = {
   ktn: {
     heute: { entwurf: 'Website und PDF', stellungnahmen: 'Website', vorlage: 'Website und PDF', gesetzblatt: null, antrag: 'PDF je Sitzung', verfahren: 'Website', beschluss: 'PDF' },
     kaestchen: {
+      'vorlage.antwort': ['fehlt', 'Von drei Vorlagen, die wir gelesen haben, geht eine auf einen einzelnen Punkt ein, die anderen auf keinen.'],
       'gesetzblatt.vorlage': ['fehlt', 'Das Gesetzblatt nennt die Vorlage nicht.'],
       'gesetzblatt.eu': EU_LEER,
       'antrag.text': ['gesperrt', 'Je Sitzung gibt es ein PDF mit den Titeln. Ob der Text anderswo steht, dürfen Programme nicht nachsehen.'],
@@ -269,6 +279,7 @@ export const VISION_EIGENES: Readonly<Record<VisionStelle, Eigenes>> = {
     kaestchen: {
       'gesetzblatt.vorlage': MATERIALIEN,
       'gesetzblatt.eu': euJa({ seit: 'Seit März 2026' }),
+      'vorlage.antwort': ['fehlt', 'In drei von fünf „Synopsen“, die wir gelesen haben, stehen die Anregungen ohne Antwort.'],
       'antrag.gesetz': ['ja', 'Die Liste vermerkt „Gesetzesentwurf“.'],
       'antrag.klub': ['fehlt', 'Da stehen die Abgeordneten, nicht ihr Klub.'],
       'antrag.ergebnis': ['ja', 'Ein Beschluss steht beim Antrag, eine Ablehnung nur im PDF des Ausschusses.'],
@@ -280,6 +291,7 @@ export const VISION_EIGENES: Readonly<Record<VisionStelle, Eigenes>> = {
       'entwurf.ende': ['ja', 'Steht beim Entwurf, auch nach dem Ende.'],
       'gesetzblatt.vorlage': ['fehlt', 'Die Nummer steht nur im Text des Gesetzblatts, das Feld dafür ist leer.'],
       'gesetzblatt.eu': euJa({ seit: 'Seit 2025' }),
+      'vorlage.antwort': ['fehlt', 'Von 25 Vorlagen, die wir gelesen haben, geht eine auf Anregungen aus der Begutachtung ein.'],
       'antrag.klub': ['fehlt', 'Im Register stehen höchstens die Abgeordneten, nicht ihr Klub.'],
       'verfahren.abstimmung': ['fehlt', 'Bei 17 von 81 Beschlüssen steht nur „mehrstimmig“, nicht, wer wie gestimmt hat.'],
     },
@@ -287,6 +299,7 @@ export const VISION_EIGENES: Readonly<Record<VisionStelle, Eigenes>> = {
   sbg: {
     heute: { entwurf: 'Website und PDF', stellungnahmen: 'Website', vorlage: 'Register und PDF', gesetzblatt: null, antrag: 'Register und PDF', verfahren: 'eigenes Register', beschluss: 'fehlt' },
     kaestchen: {
+      'vorlage.antwort': ['fehlt', 'Von 45 Vorlagen, die wir gelesen haben, antworten 26 auf einzelne Anregungen und sagen, warum. Andere lassen welche aus.'],
       'gesetzblatt.vorlage': ['ja', 'Im RIS, mit Nummer und Link in eigenen Feldern.'],
       'gesetzblatt.eu': EU_LEER,
       'antrag.klub': ['fehlt', 'Bringen mehrere Klubs ihn ein, steht dort nur „Mehrere Abgeordnete“.'],
@@ -299,6 +312,7 @@ export const VISION_EIGENES: Readonly<Record<VisionStelle, Eigenes>> = {
       'entwurf.ende': ['ja', 'Steht beim Entwurf, auch nach dem Ende.'],
       'gesetzblatt.vorlage': MATERIALIEN,
       'gesetzblatt.eu': euJa(),
+      'vorlage.antwort': NEUN_VON_ZEHN,
       'antrag.text': ['ja', 'Als Word-Datei im Register des Landtags.'],
       'antrag.gesetz': ['fehlt', 'Nur im Text des Antrags. Das Feld dafür ist nicht immer ausgefüllt.'],
       'antrag.ergebnis': ['ja', 'Im Beschluss unter derselben Nummer. Beim Antrag selbst steht nur „Abgeschlossen“.'],
@@ -311,6 +325,7 @@ export const VISION_EIGENES: Readonly<Record<VisionStelle, Eigenes>> = {
       'entwurf.an': ['ja', 'Die Adresse steht auf der Website des Landes.'],
       'gesetzblatt.vorlage': MATERIALIEN,
       'gesetzblatt.eu': ['fehlt', 'Im RIS meist ausgefüllt. Bei drei Gesetzen, die eine Richtlinie umsetzen, blieb das Feld leer, zuletzt im August 2026 (LGBl. Nr. 70 und 71/2026).'],
+      'vorlage.antwort': EVIDENZ_OFFEN,
       'antrag.text': EVIDENZ_OFFEN,
       'antrag.gesetz': EVIDENZ_OFFEN,
       'antrag.klub': EVIDENZ_OFFEN,
@@ -323,6 +338,7 @@ export const VISION_EIGENES: Readonly<Record<VisionStelle, Eigenes>> = {
     kaestchen: {
       'gesetzblatt.vorlage': NUMMER,
       'gesetzblatt.eu': euJa({ ausser: 'LGBl. Nr. 58/2026' }),
+      'vorlage.antwort': NEUN_VON_ZEHN,
       'antrag.gesetz': ['ja', 'Der Titel beginnt mit „Gesetz“.'],
       'antrag.klub': ['fehlt', 'Steht nur bei fünf der 13 Gesetzesanträge seit November 2024.'],
       ...LANDTAG_LIZENZ,

@@ -94,10 +94,12 @@ nicht hin.
 |---|---|---|
 | **Text** | in Paragraphen gegliedert | ja, als XML |
 | EU‑Richtlinie | nur, wenn es keinen Entwurf gab; sonst steht sie dort | neu |
+| **Ergebnis der Begutachtung** | in ein paar Sätzen, was sich danach geändert hat und was nicht | selten, in den Erläuterungen |
 | **Antworten** | je Anregung ein Eintrag, siehe unten, oder „keine Stellungnahmen“ | neu |
 | Erläuterungen | wie beim Entwurf | ja |
 
-Die Antworten sind eine eigene Datei neben der Vorlage.
+Die Antworten sind eine eigene Datei neben der Vorlage. Das Ergebnis liest, wer
+einen Überblick will, die Antworten, wer nach seiner Anregung sucht.
 
 Eine **Antwort** besteht aus fünf Angaben. Gleiche Anregungen stehen zusammen:
 
@@ -266,7 +268,7 @@ Salzburg:
 | **Landesregierung** | | |
 | Entwurf mit Frist | ☐ RIS‑Format (heute Website und PDF) | ✓ Text · ✓ Beginn der Frist · ✓ Ende der Frist · ✓ Stellungnahme an · ✓ EU‑Richtlinie · ☐ Bleibt auffindbar · ☐ Lizenz |
 | Stellungnahmen | ☐ gemeinsame Felder (heute Website) | ✓ beim Entwurf zu finden · ☐ Lizenz |
-| Regierungsvorlage | ☐ RIS‑Format (heute Register und PDF) | ✓ Text · ☐ Verweis auf den Entwurf · ✓ Antwort auf die Anregungen (als Text) · ☐ Lizenz |
+| Regierungsvorlage | ☐ RIS‑Format (heute Register und PDF) | ✓ Text · ☐ Verweis auf den Entwurf · ✓ Ergebnis der Begutachtung · ☐ Antwort je Anregung (oft, nicht immer) · ☐ Lizenz |
 | Gesetzblatt | ✓ RIS‑Format | ✓ Text · ✓ Link zur Vorlage · ☐ EU‑Richtlinie · ✓ Lizenz |
 | **Landtag** | | |
 | Antrag von Abgeordneten | ☐ RIS‑Format (heute Register und PDF) | ✓ Text · ☐ als Gesetzesantrag erkennbar · ☐ welche Klubs · ✓ was daraus wurde · ☐ Lizenz |
@@ -279,7 +281,7 @@ Der Bund, als Gegenprobe:
 |---|---|---|
 | **Bundesregierung** | | |
 | Entwurf mit Frist | ✓ RIS‑Format | ✓ Text · ✓ Beginn · ✓ Ende der Frist · ☐ Stellungnahme an (heute beim Parlament) · ☐ EU‑Richtlinie (heute im Vorblatt, das RIS hat kein Feld) · ✓ Bleibt auffindbar · ✓ Lizenz |
-| Regierungsvorlage | ✓ RIS‑Format | ✓ Text · ☐ Verweis auf den Entwurf (heute beim Parlament, das RIS hat kein Feld) · ☐ Antwort je Anregung · ✓ Lizenz |
+| Regierungsvorlage | ✓ RIS‑Format | ✓ Text · ☐ Verweis auf den Entwurf (heute beim Parlament, das RIS hat kein Feld) · ☐ Ergebnis der Begutachtung · ☐ Antwort je Anregung · ✓ Lizenz |
 | Gesetzblatt | ✓ RIS‑Format | ✓ Text · ☐ Link zur Vorlage (nur die Nummer) · ✓ EU‑Richtlinie · ✓ Lizenz |
 | **Parlament** | | |
 | Stellungnahmen | ☐ gemeinsame Felder (heute eigene Datenstruktur) | ✓ beim Entwurf zu finden · ☐ Lizenz |
