@@ -5,7 +5,8 @@
  */
 import { gapDe } from '#shared/utils/gaps'
 import type { LandAnnexRef, LandDocument, LandTextDocument } from '#shared/types'
-import { isLinkOnlyUrl, safeExternalUrl } from '#shared/utils/safeExternalUrl'
+import { isClosedUrl } from '#shared/utils/closedSources'
+import { safeExternalUrl } from '#shared/utils/safeExternalUrl'
 import type { LawUnit } from '../../lawtext/lawUnits'
 import { UpstreamRefusedError, upstreamBytes, upstreamText, type UpstreamPolicy } from '../../upstream/fetch'
 import { landDraftUnits, lgblUnits } from '../landLawDiff'
@@ -76,10 +77,10 @@ export interface TextSource {
  * texts come as Word, read by `pagesOfBytes` too. Tirol's Landtag
  * documents are never read (15.12.2026: the Landtag does not let programs
  * read its Landtagsevidenz): refused before any request, so a reader says
- * the text is not readable (`LINK_ONLY_HOSTS`).
+ * the text is not readable (`closedSources.ts`).
  */
 export async function landPdfBytes(url: string): Promise<Uint8Array> {
-  if (isLinkOnlyUrl(url)) throw new UpstreamRefusedError(url)
+  if (isClosedUrl(url)) throw new UpstreamRefusedError(url)
   if (isStmkDocumentUrl(url)) return stmkDocumentBytes(url)
   const { bytes } = await upstreamBytes(url, { ...TEXT_POLICY, maxBytes: PDF_MAX_BYTES })
   return new Uint8Array(bytes)

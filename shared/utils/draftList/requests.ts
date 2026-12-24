@@ -17,7 +17,7 @@
  */
 import type { DraftStation, LandCode } from '../../types'
 import { LAND_ROUTE_IN_RIS, landStationsReason } from '../laender'
-import { LAND_ANTRAEGE_FOLLOWED } from '../landAntraege'
+import { LAND_ANTRAEGE_READ } from '../landAntraege'
 import { coherentSpan, type CustomSpan, customSpanOf, laenderSpanQuery, type PeriodView, periodViewFor } from '../periodCalendar'
 import { appliedViewOf, coherentFilters, draftKindArt, type FacetSources, facetReasonsFor, treatyRowsOf, withoutDraftRequests } from './facets'
 import { type DraftFilterValues, draftApiQuery } from './filters'
@@ -200,7 +200,7 @@ export function listRequestsOf(filters: ListRequestFilters, sources: ListSources
     bund,
     landsApply,
     ohneLandsApply: applyingLaender.some((land) => OHNE_LANDS.includes(land)),
-    routeLandsApply: applyingLaender.some((land) => LAND_ROUTE_IN_RIS.includes(land) || LAND_ANTRAEGE_FOLLOWED.includes(land)),
+    routeLandsApply: applyingLaender.some((land) => LAND_ROUTE_IN_RIS.includes(land) || LAND_ANTRAEGE_READ.includes(land)),
   }
   const viewBySources = appliedViewOf(chosenView, (b) => facetReasonsFor(facetSources, {}, b), bund ? 'bund' : 'land').view
   const withoutDraft = withoutDraftRequests(viewBySources, facetSources)

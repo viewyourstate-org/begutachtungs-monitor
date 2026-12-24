@@ -10,6 +10,7 @@ import { deputiesBylineDe } from '#shared/utils/clubs'
 import { citeLineDe } from '#shared/utils/citations'
 import { formatDateDe } from '#shared/utils/format'
 import { LAND_ANTRAG_JOINS_UNREAD_DE, LAND_ANTRAG_NO_KLUB_DE, landAntragStations } from '~/utils/landAntraege'
+import { registerClosedOf } from '~/utils/notFollowed'
 import { risSource } from '#shared/utils/provenance'
 
 /**
@@ -45,10 +46,11 @@ const landName = computed(() => LAND_NAME[props.land])
 
 const { data, error, refresh, status } = await useFetch<LandAntragDetail>(() => `/api/laender/${props.land}/antrag/${props.antragId}`, { lazy: true })
 
-const notFound = () => createError({ statusCode: 404, statusMessage: 'Antrag nicht gefunden', fatal: true })
-if (error.value?.statusCode === 404) throw notFound()
+/* Where the Land's register is not read, the refusal carries the reason (`registerClosedOf`, `error.vue`). */
+const notFound = (e: unknown) => createError({ statusCode: 404, statusMessage: 'Antrag nicht gefunden', data: registerClosedOf(e) ?? undefined, fatal: true })
+if (error.value?.statusCode === 404) throw notFound(error.value)
 watch(error, (e) => {
-  if (e?.statusCode === 404) showError(notFound())
+  if (e?.statusCode === 404) showError(notFound(e))
 })
 
 /* Became a law: the law's page, or its draft's, stands for it (301). */

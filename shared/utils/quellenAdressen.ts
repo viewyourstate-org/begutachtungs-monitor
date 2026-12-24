@@ -28,9 +28,9 @@
  * `server/utils/laender/sources.ts`; `tests/quellenAdressen.test.ts` holds
  * the hosts together), `landtag` a second system read for it, the
  * Landtag's, and `verordnungen` where Tirol's Verordnungsentwürfe come from.
- * A `landtag` on a host in `LINK_ONLY_HOSTS` (`shared/utils/safeExternalUrl.ts`)
- * is linked and not read, because the Landtag does not let programs read it
- * (Tirol, 15.12.2026). `/datenlage` still links it, where its cells say what
+ * A `landtag` at an address in `CLOSED_SOURCES` (`closedSources.ts`) is linked
+ * and not read: Tirol's (15.12.2026), Niederösterreich's and Wien's
+ * (24.12.2026). `/datenlage` still links it, where its cells say what
  * stands there; `/quellen` names it as no source.
  *
  * Pure module (auto-imported; vitest imports it relatively).
@@ -111,6 +111,12 @@ export const LAND_ADDRESSES = {
 export function landAddressList(land: LandCode): SourceAddress[] {
   const a: LandAddresses = LAND_ADDRESSES[land]
   return [a.drafts, ...(a.landtag ? [a.landtag] : []), ...(a.verordnungen ? [a.verordnungen] : [])]
+}
+
+/** Where a Landtag's register of motions stands: its `landtag`, Steiermark's PALLAST being its `drafts`. */
+export function landtagRegisterAddress(land: LandCode): SourceAddress {
+  const a: LandAddresses = LAND_ADDRESSES[land]
+  return a.landtag ?? a.drafts
 }
 
 /** The EU's sources, under the names of their entries on `/quellen` (moved there from its template, 05.12.2026). */

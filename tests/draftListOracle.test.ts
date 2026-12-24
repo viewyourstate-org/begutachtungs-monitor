@@ -19,6 +19,12 @@
  * sentence the composable returns, the count line, and what the
  * coherence watches write back into the filters and the address.
  *
+ * The fake server answers with the motions of every Landtag that has a
+ * reader, Salzburg's and Wien's among them, so the list is held to the whole
+ * feature; `closedSources.ts`, which takes registers out, is stood in as
+ * empty. What the list says of a register that is not read is held in
+ * `tests/listRows.test.ts` and `tests/closedSources.test.ts` (24.12.2026).
+ *
  * `ORACLE_UPDATE=1 pnpm vitest run tests/draftListOracle.test.ts` writes
  * `tests/fixtures/draftListOracle.json`; every other run compares with it.
  */
@@ -81,6 +87,8 @@ function register(url: string, query: () => Record<string, unknown>, on: () => b
   }
   return { data: f.data, error: f.error, status: f.status, pending: computed(() => f.status.value === 'pending'), refresh, execute: refresh }
 }
+
+vi.mock('../shared/utils/closedSources', () => ({ CLOSED_SOURCES: [], isClosedUrl: () => false, isClosedSource: () => false }))
 
 vi.stubGlobal('computed', computed)
 vi.stubGlobal('ref', ref)

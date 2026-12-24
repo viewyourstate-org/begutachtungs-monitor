@@ -72,7 +72,7 @@ const contact = useContact()
       <p>
         Alle Daten stammen aus amtlichen Quellen: vom Parlament, aus dem
         Rechtsinformationssystem des Bundes, von den Seiten der neun Länder
-        und ihrer Landtage, aus EUR-Lex und von der Europäischen Kommission.
+        und einiger Landtage, aus EUR-Lex und von der Europäischen Kommission.
         Der Monitor ruft sie bei Bedarf ab und hält sie kurz im
         Zwischenspeicher; eine eigene Datenbank gibt es nicht. Was sonst auf
         dem Server liegt, steht in der

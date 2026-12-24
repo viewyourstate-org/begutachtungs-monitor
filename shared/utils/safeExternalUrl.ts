@@ -14,7 +14,8 @@
 
 /**
  * The hosts upstream data may point at, matched exactly — never by suffix,
- * so `www.parlament.gv.at.evil.example` is a different host.
+ * so `www.parlament.gv.at.evil.example` is a different host. Which of their
+ * addresses are linked only and never fetched: `closedSources.ts`.
  *
  * - `www.parlament.gv.at`: Parliament's site and API; every relative link in
  *   its detail JSON is absolutized onto it.
@@ -36,7 +37,7 @@
  *   and their PDFs (`server/utils/laender/kaernten.ts`).
  * - `www.tirol.gv.at`: Tirol's list of drafts in Begutachtung;
  *   `lte.tirol.gv.at`: its Landtag's record of each, linked and never
- *   fetched since 15.12.2026 (`LINK_ONLY_HOSTS`).
+ *   fetched since 15.12.2026 (`closedSources.ts`).
  * - `www.data.gv.at`: the IFG-Informationsregister, where Tirol publishes
  *   its Verordnungsentwürfe; `dokumente.tirol.gv.at`: their documents
  *   (`server/utils/laender/tirol.ts`, „Verordnungen").
@@ -82,8 +83,9 @@ export const UPSTREAM_HOSTS: ReadonlySet<string> = new Set([
   'pallast2.stmk.gv.at',
   'vorarlberg.at',
   // The Landtage's registers of motions (19.12.2026,
-  // `server/utils/laender/antraege/`): Burgenland's Domino views,
-  // Niederösterreich's Verhandlungsgegenstände, Vorarlberg's LIS.
+  // `server/utils/laender/antraege/`): Burgenland's Domino views and
+  // Niederösterreich's Verhandlungsgegenstände, both not read since
+  // 24.12.2026 (`closedSources.ts`), and Vorarlberg's LIS.
   'ltmobil.bgld-landtag.at',
   'noe-landtag.gv.at',
   'suche.vorarlberg.at',
@@ -96,29 +98,6 @@ export const UPSTREAM_HOSTS: ReadonlySet<string> = new Set([
   // (`server/utils/eu/eciService.ts`). Its URLs are constants of ours.
   'register.eci.ec.europa.eu',
 ])
-
-/**
- * Hosts on the list above that the page links and the server never
- * fetches: their publisher does not allow programs to read them
- * (`docs/decisions/foundations.md`, „A publisher that says no … ends the
- * reading"). A link is no automated access; a request is. The upstream
- * fetch refuses them before anything is sent; a redirect hop onto them is
- * checked where the policy holds requests to the upstream hosts
- * (`upstreamHostsOnly`, which every Länder policy sets;
- * `server/utils/upstream/fetch.ts`).
- *
- * - `lte.tirol.gv.at`: the Tiroler Landtag's Landtagsevidenz (15.12.2026).
- */
-export const LINK_ONLY_HOSTS: ReadonlySet<string> = new Set(['lte.tirol.gv.at'])
-
-/** Whether `url` stands on a host the server links and never fetches (`LINK_ONLY_HOSTS`). */
-export function isLinkOnlyUrl(url: string): boolean {
-  try {
-    return LINK_ONLY_HOSTS.has(new URL(url).hostname)
-  } catch {
-    return false
-  }
-}
 
 /** Parliament's host — the one `/gegenstand/…` paths are read from. */
 export const PARLIAMENT_HOST = 'www.parlament.gv.at'

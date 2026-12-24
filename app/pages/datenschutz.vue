@@ -80,6 +80,9 @@
  * know at all — here it is the actual content, in one section (`names`),
  * which is also where the pages' „Warum ohne Namen" links lead.
  */
+import { listDe } from '#shared/utils/draftList/listDe'
+import { LAND_CODES, LAND_NAME } from '#shared/utils/laender'
+import { LAND_ANTRAEGE_READ } from '#shared/utils/landAntraege'
 import { isSiteFeedbackOn, SITE_FEEDBACK_KEEP_DAYS } from '#shared/utils/siteFeedback'
 import { REPORT_LABEL_DE } from '~/utils/contact'
 import { PAGE_NAME_DE } from '#shared/utils/pageNames'
@@ -93,6 +96,12 @@ usePageSeo({
 
 const contact = useContact()
 const siteFeedback = isSiteFeedbackOn(useRuntimeConfig().public.siteFeedback)
+/* The Landtage whose pages are read and hold names: three for the drafts'
+   way through the Landtag (Salzburg's its documents), and those whose
+   register of motions is read (`LAND_ANTRAEGE_READ`). */
+const landtageRead = listDe(LAND_CODES
+  .filter((land) => land === 'ooe' || land === 'sbg' || land === 'stmk' || LAND_ANTRAEGE_READ.includes(land))
+  .map((land) => LAND_NAME[land]))
 </script>
 
 <template>
@@ -423,8 +432,7 @@ const siteFeedback = isSiteFeedbackOn(useRuntimeConfig().public.siteFeedback)
           class="link-inline"
         >parlament.gv.at</ExternalLink>), von den Seiten der Länder
         Burgenland, Kärnten, Salzburg, Tirol und Wien, der Landtage
-        Burgenland, Niederösterreich, Oberösterreich, Salzburg, Steiermark,
-        Vorarlberg und Wien und vom Portal „Ihre Meinung zählt“
+        {{ landtageRead }} und vom Portal „Ihre Meinung zählt“
         der Europäischen Kommission; die Adressen stehen unter
         <NuxtLink to="/quellen" class="link-inline">Quellen und Lizenzen</NuxtLink>.
       </p>

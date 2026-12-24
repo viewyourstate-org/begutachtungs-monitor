@@ -41,7 +41,7 @@ import type {
   StaatsvertraegeResponse,
 } from '../../types'
 import { antragRow, antragRowKey, compareRowsByStatements, compareRowsForStations, type DraftListRow, draftRows, landAntragRow, landDraftDate, lawRow, meRow, risRow, rowDay, treatyRow, vorlageRow } from '../draftOrder'
-import { joinLandAntraege, landAntragRowKey } from '../landAntraege'
+import { joinLandAntraege, LAND_ANTRAEGE_READ, landAntragRowKey } from '../landAntraege'
 import { inDateWindow, landtagValue } from '../periodCalendar'
 import { implementsEuLaw } from '../eu'
 import { antragHaystack, federalLawHaystack, landAntragHaystack, openVorlageHaystack, treatyHaystack } from '../searchHaystack'
@@ -729,7 +729,9 @@ export function listRowsOf(filters: ListRowsFilters, sources: ListSources, data:
   const landAntragItems = landAntragItemsAt(stations)
   /* Whether motion rows can stand in the view: their count's term and their gap sentences stand only there. */
   const landAntraegeInView = requests.landAntraege.wanted && kindStands('landAntrag') && appliedView.begutachtung === '' && landAntraegeShownIn(appliedView, landAntragStatusOk(stations))
-  const landAntraegePending = landAntraegeInView && !landAntraegeError && !landAntraegeOfSpan
+  /* Only the Länder whose register is read have motions on their way; the answer says the rest as gaps. */
+  const landAntraegeAwaited = chosenLaender.filter((land) => LAND_ANTRAEGE_READ.includes(land))
+  const landAntraegePending = landAntraegeInView && !landAntraegeError && !landAntraegeOfSpan && landAntraegeAwaited.length > 0
   /* The chosen Länder whose register answered `pending` and is asked again
    * (`landAntraegeRetryLeft`): on their way beside the motions already read,
    * under the stripe and in the hidden line; after the last try a failure
@@ -741,7 +743,7 @@ export function listRowsOf(filters: ListRowsFilters, sources: ListSources, data:
   })()
   const landAntraegeForCount = !landAntraegeInView
     ? undefined
-    : landAntraegeError ? 'failed' as const : landAntraegePending ? { pending: chosenLaender } : landAntragItems.length
+    : landAntraegeError ? 'failed' as const : landAntraegePending ? { pending: landAntraegeAwaited } : landAntragItems.length
 
   /**
    * The laws on their way (14.11.2026): asked for by the view, but the answer

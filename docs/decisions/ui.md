@@ -386,7 +386,7 @@ the reasoning in full stands in that component's header comment.
   Bund's Antrag page** (19.12.2026, aligned 20.12.2026 at the maintainer's
   wish that it look like the other drafts; `LandAntragPage`,
   `/entwuerfe/<land>/antrag/<id>` beside the Land's draft and law pages;
-  one thin route per Land whose motions are followed). The header as on
+  one thin route per Land with a reader of motions, `LAND_ANTRAEGE_FOLLOWED`). The header as on
   the Bund's Antrag: „Initiativantrag EZ 1784/1 · Landtag Steiermark",
   „Im Landtag ansehen" and „Zitieren"; the short name as the heading where
   the title ends with one and the whole title under it, as on a Land's
@@ -423,7 +423,12 @@ the reasoning in full stands in that component's header comment.
   that became a law answers 301 to the law's page, or its draft's where
   the law is a draft's; an id the register does not hold in the running or
   the previous Landtag period is a 404, a register that does not answer
-  within the page's budget a 503 the page offers to retry.
+  within the page's budget a 503 the page offers to retry. Where the Land's
+  register is not read (`closedSources.ts`, 24.12.2026), every address is a
+  404 that gives the reason in the list's own „Nicht im Monitor" sentence
+  and links the register (`registerClosedOf`, `error.vue`): the monitor
+  cannot tell whether the motion exists, so it says neither „nicht
+  gefunden" nor that it does.
 - **A dated record is folded at a chapter's end on the sheet a list stands
   on** (06.12.2026, `DatedRecord`): „Alle Schritte im Landtag", an EU
   procedure's steps, a Member State's notified measures. One frame: a row

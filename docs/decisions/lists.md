@@ -745,8 +745,9 @@ filters and spans, the homepage and the site search. What an entry holds, and th
   Initiativantrag …" below), by the route RIS names
   (`LAND_ROUTE_IN_RIS`) or the motion the law came as. „Klubs" stands disabled under „Mit Entwurf" („bei
   Entwürfen der Länder nicht erfasst") and where no chosen Land's RIS
-  records name a route and none's motions are followed
-  (`LAND_ANTRAEGE_FOLLOWED`; „im RIS nicht angegeben"); the
+  records name a route and none's motions are read
+  (`LAND_ANTRAEGE_READ`; „im RIS nicht angegeben"; since 24.12.2026
+  Niederösterreich's list too, `closedSources.ts`); the
   laws whose route neither RIS nor a motion names stand under neither kind and one
   „Nicht im Monitor" sentence counts them per Land (`routeUnknownNoteDe`).
   The two words (maintainer,
@@ -1013,8 +1014,11 @@ filters and spans, the homepage and the site search. What an entry holds, and th
     Kärnten („Nicht im Monitor", its lists hold no motion with a draft
     law, read 18.12.2026) and Tirol (its Landtag lets no program read the
     Landtagsevidenz, 15.12.2026), each with its reason, in one sentence
-    with the followed Länder whose reader is not in yet (20.12.2026: two
-    sentences of one gap read as clutter under the list); a span before the
+    (20.12.2026: two sentences of one gap read as clutter under the list);
+    the Länder whose register is not read (maintainer, 24.12.2026,
+    `closedSources.ts`), in a sentence of their own, since Kärnten's and
+    Tirol's reasons are not theirs: „Ob der Monitor diese Register lesen
+    darf, ist mit den Landtagen noch nicht geklärt."; a span before the
     first Landtag period a reader follows (its `floor`), and Burgenland's
     motions before the day its register shows them in the page form the
     reader reads, both „Nicht im Monitor" with the day; a register still

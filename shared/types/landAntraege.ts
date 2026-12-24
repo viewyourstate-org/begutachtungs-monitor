@@ -73,3 +73,13 @@ export interface LandAntragDetail {
   /** RIS's Landesgesetzblatt index could not be read: whether the motion became law is not known (`join` null). */
   joinsUnread?: true
 }
+
+/**
+ * What the 404 of a motion's page carries where the Land's register is not
+ * read (24.12.2026, `closedSources.ts`): the Land, and where its register
+ * stands. Whether the motion exists is not known, so nothing says it.
+ */
+export interface RegisterClosedData {
+  registerClosed: LandCode
+  registerUrl: string
+}

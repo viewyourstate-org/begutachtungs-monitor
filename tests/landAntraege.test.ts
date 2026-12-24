@@ -12,6 +12,7 @@ import { LAND_CODES } from '../shared/utils/laender'
 import {
   LAND_ANTRAEGE_FOLLOWED,
   LAND_ANTRAEGE_NOT_FOLLOWED_DE,
+  LAND_ANTRAEGE_READ,
   joinLandAntraege,
   landAntraegeGapNotesDe,
   landAntraegeInWindow,
@@ -28,7 +29,7 @@ import { ALL_ARTS, type ArtView, draftCountLineDe, viewAdmitsLandLaw } from '../
 import { landAntraegeShownIn, landAntraegeWanted, landAntragOhneGapDe, landAntragStandsIn, landAntragStations, landLawFacetsOf } from '../app/utils/landAntraege'
 import { viewOfLandAntrag, viewOfLandLaw } from '../app/utils/entryView'
 import { joinMotionsToLaws, type JoinLaw } from '../server/utils/laender/antraege/join'
-import { LAND_ANTRAG_READERS } from '../server/utils/laender/antraege/index'
+import { ALL_LAND_ANTRAG_READERS, LAND_ANTRAG_READERS } from '../server/utils/laender/antraege/index'
 import { publicAntrag, type LandAntragRead, type LandAntragReader } from '../server/utils/laender/antraege/common'
 
 const motion = (id: string, over: Partial<LandAntragRead> = {}): LandAntragRead => ({
@@ -211,18 +212,20 @@ describe('the row and the state', () => {
 
 describe('what the list says of the motions', () => {
   it('names each Land once, by whose gap it is', () => {
-    expect(landAntraegeGapNotesDe({ ktn: 'notFollowed', t: 'notFollowed', bgld: 'notFollowed', w: 'notFollowed', stmk: 'unavailable', vbg: 'unreadable', sbg: 'ok' })).toEqual([
+    expect(landAntraegeGapNotesDe({ ktn: 'notFollowed', t: 'notFollowed', bgld: 'notFollowed', w: 'notFollowed', stmk: 'unavailable', vbg: 'unreadable' })).toEqual([
       'Nicht im Monitor: Initiativanträge in den Landtagen Kärnten und Tirol. Kärntens Sitzungslisten führen Anträge ohne Nummer und ohne ihren weiteren Weg. Tirols Landtag lässt seine Landtagsevidenz nicht von Programmen lesen.',
-      'Nicht im Monitor: Initiativanträge in den Landtagen Burgenland und Wien.',
+      'Nicht im Monitor: Initiativanträge in den Landtagen Burgenland und Wien. Ob der Monitor diese Register lesen darf, ist mit den Landtagen noch nicht geklärt.',
       'Gerade nicht abrufbar: Initiativanträge im Landtag Steiermark.',
       'Nicht lesbar: Initiativanträge im Landtag Vorarlberg.',
     ])
-    expect(landAntraegeGapNotesDe({ sbg: 'ok' })).toEqual([])
+    expect(landAntraegeGapNotesDe({ stmk: 'ok' })).toEqual([])
+    // A Land whose register may be read, without a reader yet: named without a reason.
+    expect(landAntraegeGapNotesDe({ stmk: 'notFollowed', vbg: 'notFollowed' })).toEqual(['Nicht im Monitor: Initiativanträge in den Landtagen Steiermark und Vorarlberg.'])
   })
   it('says what an answer does not show of the span, from data, whatever the Land\'s state', () => {
     const before = { kind: 'beforeFloor' as const, from: '2020-02-17' }
-    expect(landAntraegeGapNotesDe({ bgld: 'notFollowed' }, { bgld: [before] })).toEqual([
-      'Nicht im Monitor: Initiativanträge im Landtag Burgenland, eingebracht vor dem 17.02.2020, dem Beginn der ersten Landtagsperiode, die der Monitor liest.',
+    expect(landAntraegeGapNotesDe({ stmk: 'notFollowed' }, { stmk: [before] })).toEqual([
+      'Nicht im Monitor: Initiativanträge im Landtag Steiermark, eingebracht vor dem 17.02.2020, dem Beginn der ersten Landtagsperiode, die der Monitor liest.',
     ])
     expect(landAntraegeGapNotesDe({ bgld: 'ok', vbg: 'ok' }, { bgld: [{ kind: 'olderForm', from: '2022-02-04' }], vbg: [before] })).toEqual([
       'Nicht im Monitor: Initiativanträge im Landtag Burgenland, eingebracht vor dem 04.02.2022. Das Register zeigt sie nur in einer älteren Seitenform, die der Monitor nicht liest.',
@@ -310,8 +313,9 @@ describe('what a client is handed', () => {
 })
 
 describe('the registry', () => {
-  it('reads only the Länder that are followed, and every Land is followed or not, with its reason', () => {
-    for (const land of Object.keys(LAND_ANTRAG_READERS)) expect(LAND_ANTRAEGE_FOLLOWED).toContain(land)
+  it('reads only the Länder that are followed and whose register is read, and every Land is followed or not, with its reason', () => {
+    for (const land of Object.keys(ALL_LAND_ANTRAG_READERS)) expect(LAND_ANTRAEGE_FOLLOWED).toContain(land)
+    expect(Object.keys(LAND_ANTRAG_READERS)).toEqual([...LAND_ANTRAEGE_READ])
     const notFollowed = Object.keys(LAND_ANTRAEGE_NOT_FOLLOWED_DE)
     expect(notFollowed.sort()).toEqual(['ktn', 't'])
     expect(LAND_ANTRAEGE_FOLLOWED.filter((l) => notFollowed.includes(l))).toEqual([])

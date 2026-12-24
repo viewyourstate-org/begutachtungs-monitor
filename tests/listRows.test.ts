@@ -18,7 +18,7 @@
  */
 import { readFileSync } from 'node:fs'
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest'
-import type { LandCode, LandEntryWithoutNumber, LandSourceState } from '../shared/types'
+import type { LandAntraegeListResponse, LandCode, LandEntryWithoutNumber, LandSourceState } from '../shared/types'
 import { splitGap } from '../shared/utils/gaps'
 import { LAND_CODES } from '../shared/utils/laender'
 import type { DraftFilterValues } from '../shared/utils/draftList/filters'
@@ -27,6 +27,8 @@ import { impliedKindsIn, listFiltersOfQuery } from '../shared/utils/draftList/pa
 import { type ListRequestSet, listRequestsOf } from '../shared/utils/draftList/requests'
 import { type ListAnswer, type ListRowsData, listRowsOf } from '../shared/utils/draftList/rows'
 import { listNotesOf } from '../shared/utils/draftList/listNotes'
+import { draftCountLineDe } from '../shared/utils/draftList/countLine'
+import { LAND_ANTRAEGE_CLOSED } from '../shared/utils/landAntraege'
 import { answerOf, type DataState } from './helpers/draftListFixtures'
 
 /** „Today" of the oracle: the span's open end reads it as the address is read. */
@@ -221,6 +223,49 @@ describe('listNotesOf — the feed\'s path says the page\'s gap sentences', () =
       return feedRows(list, data, query).notes.gaps
     })
     for (const g of all) if (g.kind) expect(splitGap(g.text)?.kind).toBe(g.kind)
+  })
+})
+
+/* 24.12.2026 (`closedSources.ts`): the oracle's server still answers with the
+ * motions of Salzburg and Wien; here it answers as the site's does now. */
+describe('a Land whose register of motions is not read', () => {
+  beforeAll(() => {
+    vi.useFakeTimers({ toFake: ['Date'] })
+    vi.setSystemTime(NOW)
+  })
+  afterAll(() => vi.useRealTimers())
+
+  const closed = (answers: ListRowsData) => {
+    if (answers.landAntraege.state !== 'ok') return
+    const answer = answers.landAntraege.value as LandAntraegeListResponse
+    answer.joins = {}
+    answer.sources = answer.sources.map((s) => (LAND_ANTRAEGE_CLOSED.includes(s.land) ? { land: s.land, state: 'notFollowed', items: [] } : s))
+  }
+
+  it('has no motion among its rows, keeps its laws, and says why once', () => {
+    const { result, notes } = feedRows('sbg', 'ok', {}, closed)
+    const kinds = result.rows.map((r) => r.kind)
+    expect(kinds).not.toContain('landAntrag')
+    expect(kinds).toContain('law')
+    expect(notes.gaps.map((g) => g.text).filter((t) => t.includes('Initiativanträge'))).toEqual([
+      'Nicht im Monitor: Initiativanträge im Landtag Salzburg. Ob der Monitor dieses Register lesen darf, ist mit dem Landtag noch nicht geklärt.',
+    ])
+  })
+
+  it('leaves the other Länder\'s motions in the list of all', () => {
+    const lands = feedRows('laender', 'ok', {}, closed).result.rows.flatMap((r) => (r.kind === 'landAntrag' ? [r.antrag.land] : []))
+    expect(new Set(lands)).toEqual(new Set(['stmk']))
+  })
+
+  it('waits for no motion where none of the registers is read', () => {
+    const waiting = (list: string) => {
+      const { result } = feedRows(list, 'late', {})
+      return { parts: result.latePending.includes('landAntraege'), line: draftCountLineDe(result.countInput).pending }
+    }
+    expect(waiting('sbg').parts).toBe(false)
+    expect(waiting('sbg').line).not.toContain('Initiativanträge')
+    expect(waiting('laender').parts).toBe(true)
+    expect(waiting('laender').line).toContain('Die Initiativanträge der Länder werden noch geladen.')
   })
 })
 

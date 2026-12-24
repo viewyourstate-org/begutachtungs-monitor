@@ -10,7 +10,7 @@ import type { Settled } from '../server/utils/http/budget'
 import { LandEntryError, LandSourceError } from '../server/utils/laender/gate'
 import { antragPeriodsIn, spansOverlap, type AntragPeriodRead, type LandAntragRead } from '../server/utils/laender/antraege/common'
 import { FailureHold, pageOutcome, sourceOfOutcome, withJoins } from '../server/utils/laender/antraege/outcome'
-import { LAND_ANTRAG_READERS } from '../server/utils/laender/antraege/index'
+import { ALL_LAND_ANTRAG_READERS } from '../server/utils/laender/antraege/index'
 
 const motion = (id: string, date: string): LandAntragRead => ({
   land: 'bgld',
@@ -49,9 +49,9 @@ describe('which periods a window reads (one read per Landtag period)', () => {
     expect(antragPeriodsIn('bgld', 22, GP_XXVIII).floorFrom).toBeNull()
   })
   it('names a floor for every reader, a period of its Land\'s calendar', () => {
-    const floors = Object.fromEntries(Object.values(LAND_ANTRAG_READERS).map((r) => [r.land, r.floor]))
+    const floors = Object.fromEntries(Object.values(ALL_LAND_ANTRAG_READERS).map((r) => [r.land, r.floor]))
     expect(floors).toEqual({ bgld: 22, noe: 20, ooe: 29, sbg: 16, stmk: 17, vbg: 31, w: 21 })
-    for (const r of Object.values(LAND_ANTRAG_READERS)) expect(antragPeriodsIn(r.land, r.floor, { from: '1990-01-01', to: null }).floorFrom).not.toBeNull()
+    for (const r of Object.values(ALL_LAND_ANTRAG_READERS)) expect(antragPeriodsIn(r.land, r.floor, { from: '1990-01-01', to: null }).floorFrom).not.toBeNull()
   })
   it('counts a span that touches a period on its first or last day as overlapping it', () => {
     expect(spansOverlap({ from: '2019-11-06', to: '2024-11-05' }, { from: '2024-11-05', to: null })).toBe(true)

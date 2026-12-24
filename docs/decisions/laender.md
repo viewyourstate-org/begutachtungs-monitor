@@ -299,7 +299,11 @@ What an entry holds, and the other areas: `docs/decisions.md`.
   is on its way or did not answer, 502 („nicht lesbar") where a register
   answered and could not be read. A new Landtag period is read only once
   it stands in `LAND_PERIODS`; until then its motions are missing, said
-  by nothing (`watch.md`).
+  by nothing (`watch.md`). Since 24.12.2026 the service asks the readers of
+  Steiermark and Vorarlberg only (maintainer; `LAND_ANTRAG_READERS`,
+  `closedSources.ts`): the other five stay in the code
+  (`ALL_LAND_ANTRAG_READERS`), and their Länder answer `notFollowed`
+  (`foundations.md`, „A source is read only where …").
 - **A motion's state passes only in the forms read** (branch review,
   19.12.2026), as a Landtag's vote does (next entries): Burgenland's
   Beschluss as a vote word, with Klubs only from `BGLD_KLUBS`, else

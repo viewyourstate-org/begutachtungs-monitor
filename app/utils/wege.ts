@@ -46,10 +46,12 @@
  */
 import { gapDe } from '#shared/utils/gaps'
 import type { Level } from '#shared/utils/levels'
+import { listDe } from '#shared/utils/draftList/listDe'
+import { LAND_ANTRAEGE_READ } from '#shared/utils/landAntraege'
 import { BUND_ANLIEGEN_PATH, BUND_DRAFTS_PATH, EU_ANLIEGEN_PATH, EU_COUNTRY_PATH, EU_VORHABEN_PATH, LAENDER_ANLIEGEN_SECTION_DE, LAENDER_DRAFTS_PATH, LEVEL_SECTION_NAME_DE, SITE_LEVELS, SITE_LEVEL_LABEL_DE, WEGE_PATH, type SiteLevel } from '#shared/utils/levelPaths'
 import { RECHTSLAGE_ANCHOR, RECHTSLAGE_PATH } from '#shared/utils/rechtslage'
 import { DRAFT_STATION_ORDER, PARLIAMENT_NAME, draftStationLabel } from '#shared/utils/draftStations'
-import type { AnliegenKind, DraftStation, EuActHead, EuAdoptedBy, LandDraftKind, ProcedureItemKind, RisConsultationKind } from '#shared/types'
+import type { AnliegenKind, DraftStation, EuActHead, EuAdoptedBy, LandCode, LandDraftKind, ProcedureItemKind, RisConsultationKind } from '#shared/types'
 import { EU_MEMBER_STATE_ECI, EU_MEMBER_STATE_NAME_DE } from '#shared/utils/eu'
 import { EP_PETITIONEN, PARLAMENT_PETITIONEN, type SourceAddress } from '#shared/utils/quellenAdressen'
 import { PAGE_NAME_DE, WEGE_NAME_STEM_DE } from '#shared/utils/pageNames'
@@ -268,6 +270,8 @@ const LAND_LAW_LINK = { label: 'Rechtslage', href: `${RECHTSLAGE_PATH}#${RECHTSL
  * has them: „Volksrechte der Länder" on /rechtslage (04.12.2026,
  * `shared/utils/volksrechte.ts`). The same label: it leads to the same page. */
 const LAND_VOLKSRECHTE_LINK = { label: 'Rechtslage', href: `${RECHTSLAGE_PATH}#${RECHTSLAGE_ANCHOR.volksrechte}` }
+/* The Länder in the short form a row's note uses. */
+const LAND_SHORT_DE: Readonly<Record<LandCode, string>> = { bgld: 'Bgld.', ktn: 'Ktn.', noe: 'NÖ', ooe: 'OÖ', sbg: 'Sbg.', stmk: 'Stmk.', t: 'Tirol', vbg: 'Vbg.', w: 'Wien' }
 /* Why the monitor does not follow a Land's Volksbegehren (volksrechte-laender.md, decision C1), one sentence for both rows that carry it: its way to a law and its Anliegen. */
 const LAND_VOLKSRECHTE_NOT_FOLLOWED = 'meist im Amtsblatt des Landes oder an der Amtstafel veröffentlicht'
 
@@ -677,18 +681,18 @@ export const WEGE: readonly Weg[] = [
    * § 40, these are open to the public (B „Jede Landesbürgerin und jeder
    * Landesbürger", K and St „jede Person", O Landesbürger; memo,
    * „Begutachtung"). Kundgemacht: Art. 97 Abs. 1 B-VG.
-   * Followed since 19.12.2026 in seven Landtage: a motion of members that
+   * Followed since 19.12.2026, in the Landtage whose register is read
+   * (`LAND_ANTRAEGE_READ`; seven until 24.12.2026): a motion of members that
    * carries a draft law is a row of the Länder's lists under „Eingebracht
    * von: Klubs" with a page of its own (`server/utils/laender/antraege/`),
-   * and the law it becomes carries its facts. Not in Kärnten and Tirol
-   * (`LAND_ANTRAEGE_NOT_FOLLOWED_DE`). A committee's Begutachtung of it the
-   * monitor does not read. Until then only the law was followed („nur das
-   * Gesetz daraus"). */
+   * and the law it becomes carries its facts. A committee's Begutachtung of
+   * it the monitor does not read. Until then only the law was followed („nur
+   * das Gesetz daraus"). */
   {
     id: 'landtag-antrag',
     level: 'land',
     label: 'Antrag im Landtag',
-    note: 'Ausschussbegutachtung in Bgld., Ktn., OÖ, Stmk.; im Monitor ohne Ktn. und Tirol',
+    note: `Ausschussbegutachtung in Bgld., Ktn., OÖ, Stmk.; im Monitor nur ${listDe(LAND_ANTRAEGE_READ.map((land) => LAND_SHORT_DE[land]))}`,
     noteLink: null,
     notFollowed: null,
     cells: row(['entfaellt', 'stellungnahme-teils', 'entfaellt', 'durch', 'durch']),

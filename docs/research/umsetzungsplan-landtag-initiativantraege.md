@@ -14,6 +14,8 @@ Die Leser gehen nach 3A ohne vorherige Anfrage in Betrieb; die Landtage
 Niederösterreichs, Wiens, Salzburgs und der Steiermark werden danach um
 ihre Zustimmung gebeten. `/quellen` nennt die Anfrage nicht.
 
+**24.12.2026:** Gelesen werden nur noch die Register der Steiermark und Vorarlbergs; die übrigen fünf erst, wenn ihr Landtag gefragt ist (`docs/decisions/foundations.md`, „A source is read only where …").
+
 ## Stand des Baus
 
 | Schritt | Stand |

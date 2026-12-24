@@ -3,11 +3,12 @@
  * „Trägerraketen" in den Ländern (decision 4A, 19.12.2026): how much text a
  * Landtag motion that carries a draft law gains between the text as filed
  * and the law as promulgated — the Länder's counterpart of
- * `antragFuellung.ts`, per Land with a reader of motions
- * (`server/utils/laender/antraege/`).
+ * `antragFuellung.ts`, per Land whose register of motions is read
+ * (`LAND_ANTRAEGE_READ`; the others stand in `shared/utils/closedSources.ts`
+ * and are refused here as on the site, 24.12.2026).
  *
  *     pnpm corpus:land-antrag-fuellung                       # every Land, since 24.10.2024
- *     pnpm corpus:land-antrag-fuellung -- --land bgld          # or a list: --land noe,ooe,w
+ *     pnpm corpus:land-antrag-fuellung -- --land stmk          # or a list: --land stmk,vbg
  *     pnpm corpus:land-antrag-fuellung -- --von 2025-01-01 --budget 150 --laws http://localhost:3112
  *
  * THROUGH THE PRODUCTION FUNCTIONS, never a copy:
@@ -61,6 +62,7 @@ import { mkdir, readFile, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import type { LandCode, LandLaw, LandLawDiffResponse, LandLawDetail, LawDiffUnit } from '../../shared/types'
 import { todayIso } from '../../shared/utils/format'
+import { LAND_ANTRAEGE_CLOSED, LAND_ANTRAEGE_READ } from '../../shared/utils/landAntraege'
 import { getText, scriptUserAgent } from '../lib/http'
 import { argPair } from '../lib/args'
 import {
@@ -76,8 +78,12 @@ const onlyLands = argPair('land')?.split(',').filter(Boolean) ?? null
 const budget = Number(argPair('budget') ?? 150)
 const lawsBase = argPair('laws') ?? 'http://localhost:3112'
 const run = argPair('run') ?? today
-const LANDS = ['bgld', 'noe', 'ooe', 'sbg', 'stmk', 'vbg', 'w'] as const satisfies readonly LandCode[]
-type ReadLand = (typeof LANDS)[number]
+const LANDS = LAND_ANTRAEGE_READ
+const closedLands = onlyLands?.filter((l) => (LAND_ANTRAEGE_CLOSED as readonly string[]).includes(l)) ?? []
+if (closedLands.length) {
+  console.error(`Not read (shared/utils/closedSources.ts): ${closedLands.join(', ')}`)
+  process.exit(1)
+}
 if (!/^\d{4}-\d{2}-\d{2}$/.test(von) || (onlyLands && !onlyLands.every((l) => (LANDS as readonly string[]).includes(l))) || !(budget > 0)) {
   console.error(`Usage: pnpm corpus:land-antrag-fuellung -- [--land ${LANDS.join('|')}[,…]] [--von 2024-10-24] [--budget 150] [--laws http://localhost:3112] [--run <name>]`)
   process.exit(1)
@@ -216,13 +222,7 @@ for (const mod of [await import('../../server/utils/cache/base'), await import('
 }
 /* eslint-enable @typescript-eslint/no-explicit-any */
 
-const { bgldAntragReader } = await import('../../server/utils/laender/antraege/burgenland')
-const { noeAntragReader } = await import('../../server/utils/laender/antraege/niederoesterreich')
-const { ooeAntragReader } = await import('../../server/utils/laender/antraege/oberoesterreich')
-const { sbgAntragReader } = await import('../../server/utils/laender/antraege/salzburg')
-const { stmkAntragReader } = await import('../../server/utils/laender/antraege/steiermark')
-const { vbgAntragReader } = await import('../../server/utils/laender/antraege/vorarlberg')
-const { wAntragReader } = await import('../../server/utils/laender/antraege/wien')
+const { LAND_ANTRAG_READERS } = await import('../../server/utils/laender/antraege/index')
 const { antragPeriodsIn } = await import('../../server/utils/laender/antraege/common')
 const { LandSession } = await import('../../server/utils/laender/session')
 const { lawAsDraftDetail } = await import('../../server/utils/laender/landLawsService')
@@ -236,13 +236,16 @@ type LandAntragReader = import('../../server/utils/laender/antraege/common').Lan
 type LandAntragRead = import('../../server/utils/laender/antraege/common').LandAntragRead
 type ReadText = import('../../server/utils/laender/texts/read').ReadText
 
-const READERS: Record<ReadLand, LandAntragReader> = {
-  bgld: bgldAntragReader, noe: noeAntragReader, ooe: ooeAntragReader, sbg: sbgAntragReader, stmk: stmkAntragReader, vbg: vbgAntragReader, w: wAntragReader,
+/** The Land's reader, from the registry the site asks, so a register that is not read is not read here either. */
+function readerOf(land: LandCode): LandAntragReader {
+  const reader = LAND_ANTRAG_READERS[land]
+  if (!reader) throw new Error(`${land}: kein Leser im Register der Leser (shared/utils/closedSources.ts)`)
+  return reader
 }
 
 const http = { script: SCRIPT, attempts: 2, backoffMs: () => 15_000, timeoutMs: 60_000 }
 
-function fetchFor(land: ReadLand): AntragFetch {
+function fetchFor(land: LandCode): AntragFetch {
   if (land === 'ooe') {
     // The LIS's session rides in a cookie the start page sets (the reader's head).
     const session = new LandSession('https://www2.land-oberoesterreich.gv.at', {
@@ -286,8 +289,8 @@ log(`Gesetze aus ${lawsBase}/api/laender/gesetze (XXVIII, XXVII): ${allLaws.leng
  * answer lacks the fields: `routeOf` over the index entry's `meta`, as the
  * answer builds it (`landLaws.ts`).
  */
-async function withRouteKeys(land: ReadLand, laws: LandLaw[]): Promise<{ laws: LandLaw[]; note: string | null }> {
-  if (!READERS[land].routeKeys) return { laws, note: null }
+async function withRouteKeys(land: LandCode, laws: LandLaw[]): Promise<{ laws: LandLaw[]; note: string | null }> {
+  if (!readerOf(land).routeKeys) return { laws, note: null }
   const lacking = laws.filter((l) => l.route?.kind === 'antrag' && !('report' in l.route) && !('period' in l.route))
   if (!lacking.length) return { laws, note: null }
   const index = await fetchLgblIndex(land)
@@ -341,7 +344,7 @@ function outcomeOf(r: LandLawDiffResponse, filed: number): Outcome {
 interface Pair { law: LandLaw; tie: Tie['by']; lgbl: Outcome }
 
 interface Row {
-  land: ReadLand
+  land: LandCode
   m: LandAntragRead
   span: 'in' | 'before' | 'undated'
   pairs: Pair[]
@@ -366,7 +369,7 @@ async function scriptPages(url: string): Promise<string[]> {
   return pagesOfBytes(new Uint8Array(await res.arrayBuffer()))
 }
 
-async function measure(land: ReadLand, m: LandAntragRead, ties: Tie[]): Promise<Row> {
+async function measure(land: LandCode, m: LandAntragRead, ties: Tie[]): Promise<Row> {
   const row: Row = { land, m, span: spanOf(m, von), pairs: [], passed: null, filedNote: null }
   if (!ties.length) return row
   // Vorarlberg: the PDF its page links on agi-imc.de, for this measurement only (`vbgFiledPdfOf`).
@@ -447,7 +450,7 @@ async function measure(land: ReadLand, m: LandAntragRead, ties: Tie[]): Promise<
 // ---------------------------------------------------------------------------
 
 interface LandRun {
-  land: ReadLand
+  land: LandCode
   error: string | null
   motions: LandAntragRead[]
   rows: Row[]
@@ -458,14 +461,14 @@ interface LandRun {
   readRequests: number
 }
 
-async function runLand(land: ReadLand): Promise<LandRun> {
+async function runLand(land: LandCode): Promise<LandRun> {
   const r: LandRun = { land, error: null, motions: [], rows: [], antragLaws: [], untied: [], conflicts: [], routeNote: null, readRequests: 0 }
   log(`${land}: Register lesen …`)
   reading.set(land, 0)
   try {
     // The reader reads whole Landtag periods, those of its calendar from `von` on, as the server asks them.
     r.motions = []
-    for (const period of antragPeriodsIn(land, READERS[land].floor, { from: von, to: null }).periods) r.motions.push(...(await READERS[land].read(fetchFor(land), period)).items)
+    for (const period of antragPeriodsIn(land, readerOf(land).floor, { from: von, to: null }).periods) r.motions.push(...(await readerOf(land).read(fetchFor(land), period)).items)
   } catch (err) {
     r.error = `${(err as Error)?.name ?? 'Error'}: ${errText(err)}`
     log(`${land}: Register nicht gelesen — ${r.error}`)
@@ -484,7 +487,7 @@ async function runLand(land: ReadLand): Promise<LandRun> {
   } catch (err) {
     r.routeNote = `Wege nicht neu abgeleitet: ${errText(err)}`
   }
-  const { ties, conflicts } = tieMotions(r.motions, laws, READERS[land])
+  const { ties, conflicts } = tieMotions(r.motions, laws, readerOf(land))
   r.conflicts = conflicts
   const tiedLaws = new Set([...ties.values()].flat().map((t) => t.law.nr))
   r.antragLaws = laws.filter((l) => l.route?.kind === 'antrag' && l.date >= von)
@@ -497,7 +500,7 @@ async function runLand(land: ReadLand): Promise<LandRun> {
   return r
 }
 
-const lands = onlyLands ? (onlyLands as ReadLand[]) : [...LANDS]
+const lands = onlyLands ? (onlyLands as LandCode[]) : [...LANDS]
 const runs = await Promise.all(lands.map(runLand))
 
 // ---------------------------------------------------------------------------

@@ -59,7 +59,7 @@
  * (`docs/decisions/foundations.md`, „A publisher that says no … ends the
  * reading"): the reader takes the Land's list alone, a draft's page and its
  * documents are linked and never fetched (`laender/texts/read.ts`), and the
- * upstream fetch refuses the host (`LINK_ONLY_HOSTS`). The record's parser
+ * upstream fetch refuses the host (`closedSources.ts`). The record's parser
  * (`parseTirolRecord`) and the document addresses stay, for the tests that
  * hold the generic readers to Tirol's fixtures and for the day the Landtag
  * allows it.

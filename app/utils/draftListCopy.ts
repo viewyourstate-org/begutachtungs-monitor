@@ -19,7 +19,7 @@ import { gapDe } from '#shared/utils/gaps'
 import { LAND_NAME } from '#shared/utils/laender'
 import { DATENLAGE_PATH } from '#shared/utils/datenlageAddress'
 import { DATENLAGE_ANLIEGEN_DE } from '#shared/utils/datenlageAnliegen'
-import { LAND_ANTRAEGE_NOT_FOLLOWED_DE } from '#shared/utils/landAntraege'
+import { LAND_ANTRAEGE_READ, landtageDe } from '#shared/utils/landAntraege'
 
 /** What an Entwurf is: the first sentence of every lede. */
 const DEFINITION_DE = 'Ein Entwurf schlägt vor, ein Gesetz, eine Verordnung oder einen anderen Rechtstext neu zu schaffen oder zu ändern.'
@@ -35,19 +35,18 @@ export const LAENDER_LIST_DE = {
    * alle Entwürfe eines Zeitraums.": the table of the nine Länder above the
    * list, and the list. The table went; the list is every Land's, and the
    * choice „Land" says what runs where (`LandChoice`). */
-  lede: `${DEFINITION_DE} In den Ländern kommt er meist von der Landesregierung. Alle Entwürfe der neun Länder eines Zeitraums – in Begutachtung und abgeschlossen –, die Initiativanträge in den Landtagen, die einen Gesetzesentwurf tragen, und die Landesgesetze ohne zugeordneten Entwurf.`,
+  lede: `${DEFINITION_DE} In den Ländern kommt er meist von der Landesregierung. Alle Entwürfe der neun Länder eines Zeitraums – in Begutachtung und abgeschlossen –, die Initiativanträge ${landtageDe(LAND_ANTRAEGE_READ)}, die einen Gesetzesentwurf tragen, und die Landesgesetze ohne zugeordneten Entwurf.`,
   description:
-    'Die Gesetzes- und Verordnungsentwürfe der neun Länder: wo gerade eine Begutachtung läuft, und je Land alle Entwürfe, in Begutachtung und abgeschlossen, und die Initiativanträge im Landtag – filterbar nach Station, Zeitraum, wer es eingebracht hat, und EU-Bezug.',
+    `Die Gesetzes- und Verordnungsentwürfe der neun Länder: wo gerade eine Begutachtung läuft, und je Land alle Entwürfe, in Begutachtung und abgeschlossen, und die Initiativanträge ${landtageDe(LAND_ANTRAEGE_READ)} – filterbar nach Station, Zeitraum, wer es eingebracht hat, und EU-Bezug.`,
 } as const
 
 /**
  * A Land's lede: „Alle Entwürfe des Landes Salzburg eines Zeitraums – …". The
  * laws' term is the „Art" option's. The Landtag's Initiativanträge only where
- * the monitor reads them (19.12.2026; not Kärnten and Tirol,
- * `LAND_ANTRAEGE_NOT_FOLLOWED_DE`).
+ * the monitor reads them (19.12.2026, `LAND_ANTRAEGE_READ`).
  */
 export function landListLedeDe(land: LandCode): string {
-  const motions = LAND_ANTRAEGE_NOT_FOLLOWED_DE[land] ? '' : ', die Initiativanträge im Landtag, die einen Gesetzesentwurf tragen,'
+  const motions = LAND_ANTRAEGE_READ.includes(land) ? ', die Initiativanträge im Landtag, die einen Gesetzesentwurf tragen,' : ''
   return `Alle Entwürfe des Landes ${LAND_NAME[land]} eines Zeitraums – in Begutachtung und abgeschlossen –${motions} und die Landesgesetze ohne zugeordneten Entwurf.`
 }
 
@@ -57,7 +56,7 @@ export function landListSearchTitleDe(land: LandCode): string {
 }
 
 export function landListDescriptionDe(land: LandCode): string {
-  const motions = LAND_ANTRAEGE_NOT_FOLLOWED_DE[land] ? '' : ', die Initiativanträge im Landtag'
+  const motions = LAND_ANTRAEGE_READ.includes(land) ? ', die Initiativanträge im Landtag' : ''
   return `Alle Gesetzes- und Verordnungsentwürfe des Landes ${LAND_NAME[land]}, in Begutachtung und abgeschlossen${motions} und die Landesgesetze ohne zugeordneten Entwurf – filterbar nach Station, Zeitraum, wer es eingebracht hat, und EU-Bezug.`
 }
 

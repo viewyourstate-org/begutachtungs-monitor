@@ -264,22 +264,27 @@ an entry holds, and the other areas: `docs/decisions.md`.
 - **A Landtag's register of motions is read as the Landtag's material, a
   free work, for what a row shows** (maintainer, decision 3A of 18.12.2026;
   `server/utils/laender/antraege/`, `docs/research/landtag-initiativantraege.md`).
-  From the registers of Burgenland, Niederösterreich, Oberösterreich,
-  Salzburg, Steiermark, Vorarlberg and Wien the monitor shows of a motion
-  that carries a draft law its title, number, dates, state, committee and
+  Read are the registers of Steiermark and Vorarlberg; those of
+  Burgenland, Niederösterreich, Oberösterreich, Salzburg and Wien were read
+  from 19.12. to 24.12.2026 and are not until their Landtag has been asked
+  (maintainer, 24.12.2026; `foundations.md`, „A source is read only where
+  …"). Of a motion
+  that carries a draft law the monitor shows its title, number, dates, state, committee and
   the Klubs the register names, never a deputy's name, and links the
   register's entry. The motion's text is read only to measure what it
   gained before the Kundmachung (decision 4A), by a script, never by the
   site. No register states a licence. The terms differ: Niederösterreich
   and Wien ask for consent to reuse, Salzburg and the Land Steiermark
-  reserve rights. The readers went live under 3A without asking first,
-  and the Landtage of Niederösterreich, Wien, Salzburg and Steiermark are
-  asked for their consent afterwards (maintainer, 19.12.2026). `/quellen`
-  says that no register states a licence and does not mention the
-  request (maintainer, 19.12.2026). Whether a motion of deputies is an
-  official work is not settled („Open questions"). Kärnten's lists are
-  read without asking (`foundations.md`); Tirol's Landtagsevidenz is not
-  read.
+  reserve rights. The readers went live under 3A without asking first, the
+  question to follow (maintainer, 19.12.2026); since 24.12.2026 the
+  question comes first. `/quellen` says that no register states a licence
+  (maintainer, 19.12.2026), which registers are not read, and that whether
+  they may be is not settled with the Landtage (24.12.2026). A motion's
+  page of such a register answers 404 with the same reason and a link to
+  the register. Whether a motion of deputies is an
+  official work is not settled („Open questions"). Kärnten's lists were
+  never read by the site, and Tirol's Landtagsevidenz is not
+  (`foundations.md`).
 - **The site sets no cookie and keeps nothing in the browser but the
   reader's own „Gelesen" marks** (10.12.2026; the marks since 19.12.2026,
   maintainer: storage the reader sets for a function they chose is no
@@ -682,5 +687,5 @@ an entry holds, and the other areas: `docs/decisions.md`.
   One more since 18.12.2026: whether a Landtag motion of deputies, and a
   register's entry about it, is an official work under § 7 Abs. 1 UrhG;
   the motions' readers rest on it (entry „A Landtag's register of
-  motions …"), and consent is requested beside it from the four Landtage
-  whose terms ask for it or reserve rights.
+  motions …"), and since 24.12.2026 not on it alone: five of the seven
+  registers are not read until their Landtag has been asked.
