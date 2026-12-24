@@ -451,7 +451,8 @@ Tabelle oben stützen, geprüft am 24.12.2026:
 | Erwartet wurde 2025 weit weniger | Anfragebeantwortung 1841/AB XXVIII. GP des Bundeskanzlers, 08.07.2025: beides „weit unter den in der WFA vorgesehenen Mitteln“; endgültige Kosten gab es noch keine |
 | Programmieren geht mit KI schneller | METR, 24.02.2026: 57 Entwickler, über 800 Aufgaben, 18 und 4 Prozent schneller, beides mit großer Unsicherheit; britische Regierung, 12.09.2025: 56 Minuten am Tag, selbst geschätzt. Dass ein ganzes Vorhaben dadurch im selben Maß billiger wird, zeigt keine Studie, die wir gefunden haben: Ein Teil der Zeit geht in die Prüfung. Die Seite sagt es darum nur vom Programmieren |
 | Die Website des Parlaments zeigt dieselben Angaben, die Programme abrufen können | `/gegenstand/XXVIII/ME/81` am 24.12.2026 als Seite und mit `?json=True`: dieselben Felder, die Seite trägt sie im Quelltext |
-| Stellungnahmen von Privatpersonen veröffentlicht das Parlament nur mit deren Einwilligung | § 23b Abs. 1 und 3 Geschäftsordnungsgesetz des Nationalrates, gelesen. Der Widerruf: Art. 7 Abs. 3 Datenschutz-Grundverordnung |
+| Wer die Einwilligung zurücknimmt, wird nur noch gezählt (Nr. 13) | Art. 7 Abs. 3 Datenschutz-Grundverordnung, gelesen: Widerrufen darf man jederzeit. Dass die Zahl bleibt, ist unser Ziel und kein Gesetz. Beim Parlament gilt die Einwilligung schon: § 23b Abs. 1 und 3 Geschäftsordnungsgesetz des Nationalrates, gelesen |
+| Für jedes Land ein eigenes Leseprogramm | `server/utils/laender`, eine Datei je Land |
 | Welchen Anregungen gefolgt wurde, soll die Regierungsvorlage kurz begründen | Entschließung 200/E, Punkt 2e, gelesen; an „die Mitglieder der Bundesregierung“ gerichtet, von nicht übernommenen Anregungen sagt sie nichts |
 
 Die Beschlüsse unter „Der Weg dorthin hat schon begonnen“ und die Beispiele

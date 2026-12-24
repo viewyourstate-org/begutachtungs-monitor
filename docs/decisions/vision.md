@@ -323,9 +323,10 @@ table. What an entry holds, and the other areas: `docs/decisions.md`.
   is narrower still, the changes that hang on no other (Nr. 4, 6 and 9).
   Both are computed (`visionZahlDe`, `VISION_UNABHAENGIG`).
 - **Ten worries, one line each** (`VISION_EINWAENDE_DE`): the answer is
-  readable closed, and what it rests on opens. They follow what a reader
-  stands to lose, to pay and to do: losing control comes first, then the
-  cost and the upkeep. The Bund has a question of its own („Ist der Bund
+  readable closed, and what it rests on opens. The first is why what
+  is published is not enough (24.12.2026): the third part is the link one
+  sends, and who starts there asks that before anything else. Then what a
+  reader stands to lose, to pay and to do: control, the cost, the upkeep. The Bund has a question of its own („Ist der Bund
   nicht schon am Ziel?"), or the page reads as addressed to the Länder alone.
 - **The closed line settles its worry and raises no other** (24.12.2026,
   read in six roles, from a Landtagsdirektion to a layperson). „Dieselben Angaben auch in der
@@ -345,6 +346,13 @@ table. What an entry holds, and the other areas: `docs/decisions.md`.
   für das Mitreden überhaupt einen Standard?"** (24.12.2026): the second is
   said under the figure and at Nr. 13, the first is what a Land, a Landtag
   and the Chancellery each ask.
+- **Data protection and copyright are no worry about a data structure**
+  (maintainer, 24.12.2026): who may be named and what may be used again is
+  asked of every Stellungnahme that is published, with one structure or ten.
+  The question went. The rule stands at Nr. 13, where the fields for it are,
+  with what happens when someone takes the consent back: no longer named,
+  still counted. Without it, consent and a text that stays findable for good
+  would contradict each other.
 - **What has been decided is a time line that ends open**
   (`VISION_BEGONNEN_DE`), each with whom it binds; the end is named as the
   goal, without a year. What an item does not say of drafts stands in it.

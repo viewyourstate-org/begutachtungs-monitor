@@ -120,14 +120,23 @@ const UNABHAENGIG_DE = `Nr. ${listDe(VISION_UNABHAENGIG.map((a) => String(a.nr))
 const ALLEIN = VISION_AENDERUNGEN.filter((a) => VISION_WER_MIT[a.braucht] === 'selbst').length
 
 /**
- * In the order of what a reader stands to lose, to pay and to do; what it
- * is about for the Bund and for those who write comes after. Few numbers of
+ * First why at all, then in the order of what a reader stands to lose, to
+ * pay and to do; the Bund's own question comes after. Few numbers of
  * changes: the answers hold for the list whatever it counts.
  */
 export const VISION_EINWAENDE_DE = {
   heading: 'Fragen und Einwände',
   lead: 'Jede Antwort lässt sich öffnen.',
   liste: [
+    {
+      frage: 'Es ist doch schon alles veröffentlicht. Warum reicht das nicht?',
+      kurz: 'Vieles ist veröffentlicht, aber bis zum Gesetzblatt macht es jede Stelle anders. Wer den Weg eines Gesetzes verfolgt, muss jede Angabe einzeln suchen, und manche steht nirgends.',
+      mehr: [
+        'Auch ein Programm muss auf jeder Website und in jedem PDF erst suchen, und dabei passieren Fehler. Baut eine Stelle ihre Website um, findet es dort nichts mehr, bis jemand nachbessert.',
+        'Was nirgends steht, findet auch KI nicht, etwa was aus einer Anregung wurde.',
+        'Dieser Monitor braucht heute für jedes Land ein eigenes Leseprogramm. Mit einer gemeinsamen Datenstruktur genügt eines für alle.',
+      ],
+    },
     {
       frage: 'Geben Länder und Landtage damit Kontrolle ab?',
       kurz: 'Nein. Jede Institution entscheidet weiter selbst, was sie beschließt und ob sie mitmacht. Gemeinsam ist nur die Datenstruktur.',
@@ -196,14 +205,6 @@ export const VISION_EINWAENDE_DE = {
       mehr: [
         'Derselbe Entwurf steht im RIS und beim Parlament, aber ohne gemeinsame Nummer. Einzelne fehlen im RIS. Eine feste Adresse nach dem Standard ELI bekommt dort erst, was im Gesetzblatt steht.',
         `Von den ${accounts.vorlagen} Regierungsvorlagen dieser Gesetzgebungsperiode, die aus einem begutachteten Entwurf entstanden, sagen ${NICHTS_DAZU} nichts darüber, was sie aus der Begutachtung übernommen haben. Gezählt ist das am ${formatDateDe(accounts.readOn)}.`,
-      ],
-    },
-    {
-      frage: 'Was ist mit Datenschutz und Urheberrecht bei den Stellungnahmen?',
-      kurz: 'Privatpersonen werden gezählt und nur mit ihrer Einwilligung genannt. Und wer eine Stellungnahme schickt, soll selbst entscheiden, ob andere sie weiterverwenden dürfen.',
-      mehr: [
-        'Für das Parlament steht die Einwilligung schon im Gesetz: Stellungnahmen von Privatpersonen veröffentlicht es nur, wenn sie zustimmen (§ 23b Geschäftsordnungsgesetz des Nationalrates). Wer die Einwilligung zurücknimmt, wird nicht mehr genannt, nur noch gezählt.',
-        'Viele Stellungnahmen sind urheberrechtlich geschützt. Darum soll schon beim Einreichen gefragt werden, ob man sie weiterverwenden darf.',
       ],
     },
     {

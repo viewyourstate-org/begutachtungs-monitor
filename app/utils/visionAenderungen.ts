@@ -327,7 +327,7 @@ export const VISION_INSTITUTIONEN: readonly VisionInstitution[] = [
           { lead: 'Antwort, in der Vorlage', text: 'je Anregung das Ergebnis und die Begründung, wie in Nr. 2.' },
           { text: 'Alles auf der Grundlage des europäischen Standards für Verfahren (ELI‑DL). Österreich legt fest, welche Angaben Pflicht sind.' },
         ],
-        ablauf: 'Beim Einreichen wird gefragt, ob die Stellungnahme weiterverwendet werden darf. Privatpersonen werden gezählt, nicht genannt, außer sie willigen ein. Beim Parlament ist die Weiterverwendung heute ausgeschlossen.',
+        ablauf: 'Beim Einreichen wird gefragt, ob die Stellungnahme weiterverwendet werden darf. Privatpersonen werden gezählt, nicht genannt, außer sie willigen ein. Wer die Einwilligung zurücknimmt, wird nicht mehr genannt, nur noch gezählt. Beim Parlament ist die Weiterverwendung heute ausgeschlossen.',
         grundlage: 'freiwillig',
         felder: ['auffindbar:begutachtung', 'zusammenhang:begutachtung', 'mitreden:begutachtung', 'mitreden:vorlage', 'lizenz:begutachtung'],
       },
