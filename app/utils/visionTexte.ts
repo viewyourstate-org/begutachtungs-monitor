@@ -75,6 +75,7 @@ export const VISION_TEILE_DE = {
   nachbarn: 'Vorheriger und nächster Teil',
   zurueck: 'Zurück',
   weiter: 'Weiter',
+  quellen: 'Quellen',
   luecken: {
     description: 'Sieben Fragen, die jede Station eines Gesetzes beantworten sollte, was Bund und Länder heute dazu veröffentlichen und was fehlt.',
     lead: 'Vom Entwurf bis zum Gesetzblatt geht ein Gesetz durch mehrere Stationen. Wer es verfolgen will, stellt an jeder dieselben Fragen. Was der Bund und die neun Länder heute darauf antworten, haben wir nachgesehen.',
@@ -368,18 +369,8 @@ export const VISION_UEBERBLICK_DE = {
 } as const
 
 /* ------------------------------------------------------------------ */
-/* Der Schluss                                                         */
+/* Die Quellen                                                         */
 /* ------------------------------------------------------------------ */
-
-export const VISION_SCHLUSS_DE = {
-  mitreden: {
-    heading: 'Selbst mitreden',
-    text: 'Die laufenden Begutachtungen stehen schon heute an einem Ort, hier im Monitor.',
-    bund: 'Begutachtungen des Bundes',
-    laender: 'Begutachtungen der Länder',
-  },
-  quellen: 'Quellen',
-} as const
 
 /** The sources of a part, folded at its end: text and links, in the order they are read. */
 export type VisionQuelle = readonly (string | { label: string; href: string })[]

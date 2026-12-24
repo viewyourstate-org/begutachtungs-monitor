@@ -21,19 +21,13 @@
  * The words stand in `app/utils/vision*.ts`, the evidence for every claim in
  * `docs/research/vision-bestandsaufnahme.md`.
  */
-import { BUND_DRAFTS_PATH, LAENDER_DRAFTS_PATH, WEGE_PATH } from '#shared/utils/levelPaths'
+import { WEGE_PATH } from '#shared/utils/levelPaths'
 import { PAGE_NAME_DE, WEGE_NAME_STEM_DE } from '#shared/utils/pageNames'
 import { VISION_PATH } from '#shared/utils/visionAddress'
-import { OPEN_BEGUTACHTUNG_QUERY } from '~/utils/levelPages'
-import { VISION_DE, VISION_EBENEN_DE, VISION_SCHLUSS_DE, VISION_WARUM_DE, VISION_WEGE_DE } from '~/utils/visionTexte'
+import { VISION_DE, VISION_EBENEN_DE, VISION_WARUM_DE, VISION_WEGE_DE } from '~/utils/visionTexte'
 import { VISION_NUTZEN_DE } from '~/utils/visionZiel'
 
 usePageSeo({ title: PAGE_NAME_DE[VISION_PATH], description: VISION_DE.description })
-
-const TUEREN = [
-  { to: `${BUND_DRAFTS_PATH}${OPEN_BEGUTACHTUNG_QUERY}`, label: VISION_SCHLUSS_DE.mitreden.bund },
-  { to: `${LAENDER_DRAFTS_PATH}${OPEN_BEGUTACHTUNG_QUERY}`, label: VISION_SCHLUSS_DE.mitreden.laender },
-]
 </script>
 
 <template>
@@ -60,16 +54,5 @@ const TUEREN = [
       <p>{{ VISION_NUTZEN_DE.lead }}</p>
       <VisionNutzen />
     </ProseSection>
-
-    <!-- What a reader can do today, set apart from the way on. -->
-    <template #schluss>
-      <section aria-labelledby="mitreden-heading" class="mt-14 border-t border-hairline pt-8">
-        <h2 id="mitreden-heading" class="text-xl font-semibold text-ink">{{ VISION_SCHLUSS_DE.mitreden.heading }}</h2>
-        <p class="mt-1.5 leading-relaxed text-ink-secondary">{{ VISION_SCHLUSS_DE.mitreden.text }}</p>
-        <ul role="list" class="mt-4 grid gap-3 sm:grid-cols-2">
-          <li v-for="t in TUEREN" :key="t.to"><VisionTuer :to="t.to" :label="t.label" /></li>
-        </ul>
-      </section>
-    </template>
   </VisionRahmen>
 </template>

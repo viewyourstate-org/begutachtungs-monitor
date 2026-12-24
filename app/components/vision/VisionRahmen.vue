@@ -3,8 +3,7 @@
  * What the vision's three parts share (24.12.2026): the way back, the head
  * with the vision's name small over the part's, what one can do oneself
  * (`VisionAssistent`), the three parts (`VisionTeile`), and at the end the doors
- * to the part before and the next one, the part's own close (slot `schluss`)
- * and its sources.
+ * to the part before and the next one, and the part's sources.
  *
  * BACK AS WELL AS ON (maintainer, 24.12.2026): who reads to the end stands
  * far below the row of parts, and the third part had no way on at all.
@@ -17,7 +16,7 @@
  * by weight and ink alone.
  */
 import { DATEN_BACK_DE, DATEN_TITLE_DE } from '#shared/utils/daten'
-import { VISION_QUELLEN, VISION_SCHLUSS_DE, VISION_TEILE, VISION_TEILE_DE as DE, type VisionTeil } from '~/utils/visionTexte'
+import { VISION_QUELLEN, VISION_TEILE, VISION_TEILE_DE as DE, type VisionTeil } from '~/utils/visionTexte'
 
 const props = defineProps<{ teil: VisionTeil; spruch?: string; lead: readonly string[] }>()
 const at = VISION_TEILE.findIndex((t) => t.key === props.teil)
@@ -47,10 +46,8 @@ const weiter = VISION_TEILE[at + 1]
       </ul>
     </nav>
 
-    <slot name="schluss" />
-
     <Disclosure tone="secondary" class="mt-8">
-      <template #summary>{{ VISION_SCHLUSS_DE.quellen }}</template>
+      <template #summary>{{ DE.quellen }}</template>
       <div class="text-sm leading-relaxed text-ink-secondary">
         <p v-for="(absatz, i) in VISION_QUELLEN[teil]" :key="i" class="mt-2">
           <template v-for="(stueck, si) in absatz" :key="si"><template v-if="typeof stueck === 'string'">{{ stueck }}</template><NuxtLink v-else-if="stueck.href.startsWith('/')" :to="stueck.href" class="link-inline">{{ stueck.label }}</NuxtLink><ExternalLink v-else :href="stueck.href" class="link-inline">{{ stueck.label }}</ExternalLink></template>

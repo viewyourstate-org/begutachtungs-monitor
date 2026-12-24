@@ -38,7 +38,11 @@ table. What an entry holds, and the other areas: `docs/decisions.md`.
   read. At the end of a part stand two doors, to the part before and to the
   next (maintainer, 24.12.2026): until then the way on led ahead only, since
   the row leads back, but the row is far above by then, and the third part
-  ended without any. Every such way is one door (`VisionTuer`).
+  ended without any. Every such way is one door (`VisionTuer`), and they lead
+  only within the vision. „Selbst mitreden", two doors to the open
+  Begutachtungen at the end of the first part, is gone (maintainer,
+  24.12.2026): it drew attention away from what the page is for. `/wege`,
+  linked under the two ways, has the doors to what is open.
 - **`/vision` took the place of `/datenlage`** (maintainer, 23.12.2026). The
   old page answered two questions in one mark: what a source publishes and
   what the monitor reads of it. The second is work of ours not done yet, and

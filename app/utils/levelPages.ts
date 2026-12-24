@@ -251,7 +251,7 @@ export interface LevelBlockDe {
 }
 
 /** The open lists' filter: the running Begutachtungen, as the lists name them. */
-export const OPEN_BEGUTACHTUNG_QUERY = '?status=open&station=begutachtung'
+const OPEN_BEGUTACHTUNG_QUERY = '?status=open&station=begutachtung'
 
 /** Under the open drafts' words for none open, the Bund's and the Länder's. */
 const OPEN_EMPTY_NEXT_DE = 'Neue Entwürfe erscheinen hier, sobald sie zur Begutachtung aufliegen.'

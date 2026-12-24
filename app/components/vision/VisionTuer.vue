@@ -1,9 +1,9 @@
 <script setup lang="ts">
 /**
- * A door on the vision's pages (24.12.2026): to its next part and the one
- * before (`zurueck`, the arrow on the other side), to the open
- * Begutachtungen. The whole sheet is the link, in the look of the homepage's
- * doors, so the three ends of the three parts look alike.
+ * A door at the end of a part of the vision (24.12.2026): to its next part
+ * and the one before (`zurueck`, the arrow on the other side). The whole
+ * sheet is the link, in the look of the homepage's doors, so the three ends
+ * of the three parts look alike.
  */
 defineProps<{ to: string; label: string; text?: string; zurueck?: boolean }>()
 </script>
