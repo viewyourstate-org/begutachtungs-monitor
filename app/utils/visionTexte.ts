@@ -46,7 +46,7 @@ export const VISION_DE = {
     'Österreich hat zehn Gesetzgeber, den Bund und die neun Länder. Ihre fertigen Gesetze stehen an einem Ort. Woran sie gerade arbeiten, steht an zehn. Wer mitreden will, muss aber rechtzeitig davon erfahren. Wer mitgeredet hat, will wissen, was daraus wurde. Und wer Gesetze macht, will sehen, was die anderen vorbereiten.',
     'Wer nicht sieht, was die anderen tun, kann für die eigene Entscheidung schwer Verantwortung tragen. Darum sollte man den Weg jedes Gesetzes verfolgen können, vom ersten Entwurf bis zum Gesetzblatt. Das nimmt niemandem eine Befugnis: Entschieden wird weiter dort, wo die Verantwortung liegt, nur mit mehr Überblick.',
     // The figure is the checklist's, held by `tests/vision.test.ts`: every entry that is missing, the ones closed to programs aside.
-    'Das ist erreichbar. 130 der Angaben, die heute fehlen, kann der Bund oder ein Land selbst ergänzen, ohne auf die anderen zu warten. Am meisten bewegen kann das Bundeskanzleramt: Es betreibt das RIS, das Rechtsinformationssystem, in dem die fertigen Gesetze stehen, und kann es auch für die Entwürfe der Länder öffnen.',
+    'Das ist erreichbar. Wir haben nachgesehen, welche Angaben zu einem Gesetz heute fehlen, etwa der Beginn der Frist oder der Verweis auf den Entwurf. 130 davon kann der Bund oder ein Land selbst ergänzen, ohne auf die anderen zu warten. Am meisten bewegen kann das Bundeskanzleramt: Es betreibt das RIS, das Rechtsinformationssystem, in dem die fertigen Gesetze stehen, und kann es auch für die Entwürfe der Länder öffnen.',
   ],
 } as const
 
@@ -103,7 +103,7 @@ export const VISION_EBENEN_DE = {
   bund: { name: 'Bund', was: 'Bundesgesetze', wer: 'Nationalrat und Bundesrat, etwa Strafrecht, Mietrecht, Pensionen' },
   laender: { name: 'Länder', was: 'Landesgesetze', wer: 'der Landtag, etwa Bauordnung, Naturschutz, Kindergarten' },
   /** Under the figure: who looks for the fourth level learns why it is not in it. */
-  gemeinden: 'Gemeinden machen keine Gesetze. Sie führen viele davon aus und beschließen eigene Verordnungen, etwa den Flächenwidmungsplan. Darum haben sie hier keine eigene Liste.',
+  gemeinden: 'Gemeinden machen keine Gesetze. Sie führen viele davon aus und beschließen eigene Verordnungen, etwa den Flächenwidmungsplan. Darum geht es auf diesen Seiten nur um den Bund und die neun Länder.',
 } as const
 
 /* ------------------------------------------------------------------ */
@@ -119,7 +119,7 @@ export interface VisionWegStation { name: string; text: string; mitreden?: strin
 
 const MITREDEN = 'Stellungnahme möglich'
 export const VISION_WEGE_DE = {
-  heading: 'Vor allem zwei Wege führen ins Parlament',
+  heading: 'Vor allem zwei Wege führen zu einem Gesetz',
   lead: 'Bund und Länder gehen ähnliche Wege. Seltener kommt ein Gesetz über ein Volksbegehren.',
   regierung: {
     name: 'Über die Regierung',
@@ -127,7 +127,7 @@ export const VISION_WEGE_DE = {
       { name: 'Gesetz einer anderen Ebene', text: 'manchmal: eine EU-Richtlinie oder ein Bundesgesetz, das umzusetzen ist', manchmal: true },
       { name: 'Entwurf', text: 'vom Ministerium oder der Landesregierung' },
       { name: 'Begutachtung', text: 'Der Entwurf ist öffentlich, wer will, nimmt schriftlich dazu Stellung.', mitreden: MITREDEN },
-      { name: 'Regierungsvorlage', text: 'Die Regierung legt den Entwurf dem Parlament vor.' },
+      { name: 'Regierungsvorlage', text: 'Die Regierung legt den Entwurf dem Parlament oder dem Landtag vor.' },
     ],
   },
   abgeordnete: {
@@ -143,7 +143,7 @@ export const VISION_WEGE_DE = {
     name: 'Beide Wege weiter',
     stationen: [
       {
-        name: 'Parlament',
+        name: 'Parlament oder Landtag',
         text: 'Nationalrat oder Landtag beschließt, nach einem Ausschuss, in dem sich der Text noch ändern kann. Beim Bund folgt der Bundesrat.',
         mitreden: MITREDEN,
         wo: 'Im Bund zur Regierungsvorlage oder zum Antrag, solange das Parlament sie behandelt. In manchen Ländern zu einem Antrag, wenn der Ausschuss es beschließt.',
@@ -210,7 +210,7 @@ const VISION_FUNDE: readonly { heading: string; funde: readonly VisionFund[] }[]
           link: { label: 'Liste mit Links', href: 'https://www.bundeskanzleramt.gv.at/agenda/verfassung/legistik/aktuelle-begutachtungsverfahren-links.html' },
           after: ' zu allen zehn.',
         },
-        ziel: 'Alle zehn stellen ihre Entwürfe in einer gemeinsamen Datenstruktur ins RIS, wie heute schon ihre Gesetze. Der Bund tut es seit 2004.',
+        ziel: 'Alle zehn stellen ihre Entwürfe mit denselben Angaben ins RIS, wie heute schon ihre Gesetze. Der Bund macht das seit 2004.',
       },
       {
         heading: 'Der Weg hat Lücken',
@@ -218,7 +218,7 @@ const VISION_FUNDE: readonly { heading: string; funde: readonly VisionFund[] }[]
         von: `von ${VISION_STELLEN.length}`,
         text: 'Stellen verweisen in der Regierungsvorlage nicht immer auf den Entwurf und die Stellungnahmen dazu.',
         mehr: 'Wer wissen will, was aus den Stellungnahmen wurde, muss die Vorlage dann selbst suchen, meist über den Titel, im Register des Parlaments oder des Landtags. Das ist die öffentliche Suche, in der alle Vorlagen, Berichte und Protokolle stehen.',
-        ziel: 'Jede Station verweist auf die davor, sobald sie erscheint, und der Entwurf bleibt auffindbar.',
+        ziel: 'Jede Regierungsvorlage verweist auf ihren Entwurf und die Stellungnahmen dazu. Und der Entwurf bleibt auffindbar, auch wenn die Frist vorbei ist.',
       },
       {
         heading: 'Was wurde aus der Stellungnahme?',
@@ -329,7 +329,7 @@ export const VISION_FRAGE_DE: Readonly<Record<VisionFrage, { text: string; stand
   },
   lizenz: {
     text: 'Eine Lizenz bei den Daten sagt, ob man sie kopieren, auswerten und weitergeben darf, etwa für eine Zeitung, eine Forschungsarbeit oder ein Werkzeug wie diesen Monitor.',
-    standard: ['Dafür gibt es schon einen europäischen Standard für Verzeichnisse wie data.gv.at, mit einer eigenen Angabe für die Lizenz: ', standard('dcat-ap', 'DCAT‑AP'), '.'],
+    standard: ['Dafür gibt es schon einen europäischen Standard für Verzeichnisse offener Daten wie data.gv.at, mit einer eigenen Angabe für die Lizenz: ', standard('dcat-ap', 'DCAT‑AP'), '.'],
     beispiel: ['CC BY 4.0: frei verwendbar, wenn man die Quelle nennt'],
   },
 }

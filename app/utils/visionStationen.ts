@@ -63,7 +63,7 @@ export const VISION_STATIONSFRAGEN: readonly VisionStationsgruppe[] = [
   {
     key: 'parlament',
     name: 'Landtag und Parlament',
-    wer: 'Zuständig ist der Landtag, beim Bund das Parlament. Die Frage nach dem Mitreden wäre auch mit einem Nein beantwortet.',
+    wer: 'Zuständig ist der Landtag, beim Bund das Parlament. Ob man noch mitreden kann, ist auch mit einem Nein beantwortet. Es muss nur dabeistehen.',
     fragen: [
       { key: 'eingang', frage: 'Wann ist die Vorlage eingelangt?', box: ['verfahren', 'eingang'] },
       { key: 'mitreden', frage: 'Steht dabei, ob man noch mitreden kann?', box: ['verfahren', 'mitreden'] },
@@ -145,15 +145,15 @@ export const visionStrukturzeilen = (): { name: string; wer: string; marks: Visi
 })
 /** The marks of that figure in words. */
 export const VISION_STRUKTUR_LEGENDE: readonly { mark: VisionZeichen; label: string }[] = [
-  { mark: 'ja', label: 'in der gemeinsamen Datenstruktur' },
+  { mark: 'ja', label: 'im RIS, im selben Format' },
   { mark: 'wartet', label: VISION_LISTE_DE.legende.wartet },
 ]
 
 export const VISION_STATIONEN_DE = {
   heading: 'Welche Antworten heute fehlen',
   lead: [
-    'Wir haben die sieben Fragen an jeder Station konkret gestellt und beim Bund und bei allen neun Ländern nachgesehen. Hier zählt, ob es die Antwort überhaupt gibt, egal ob auf einer Website, in einem PDF oder anders. Ein Klick auf eine Frage zeigt, wer sie beantwortet, und jeder Name führt zu dem, was diese Stelle dafür noch braucht.',
-    'Für Programme gesperrt sind das Register des Tiroler Landtags und die Website des Landes Kärnten: Menschen können sie lesen, Programme nicht. Darum konnten wir dort nicht jede Antwort nachsehen.',
+    'Aus den sieben Fragen haben wir für jede Station bestimmte Fragen gemacht, beim Entwurf zum Beispiel, wann die Frist beginnt, und beim Bund und in allen neun Ländern nachgesehen. Hier zählt, ob es die Antwort überhaupt gibt, egal ob auf einer Website, in einem PDF oder anders. Fehlt sie nur in einem einzelnen Fall, gilt die Frage als beantwortet, und der Fall steht dabei. Ein Klick auf eine Frage zeigt, wer sie beantwortet, und jeder Name führt zu dem, was diese Stelle dafür noch braucht.',
+    'Das Register des Tiroler Landtags und die Website des Landes Kärnten sind für Programme gesperrt: Menschen können sie lesen, Programme nicht. Der Monitor ist ein Programm, darum kennen wir dort nicht jede Antwort.',
   ],
   /** „beantwortet“ is this part's own; the others are the checklist's words. No „wartet": that is about a structure, and here only entries are asked. */
   legende: { ja: 'beantwortet', fehlt: VISION_LISTE_DE.legende.fehlt, gesperrt: VISION_LISTE_DE.legende.gesperrt } satisfies Record<VisionAntwort, string>,

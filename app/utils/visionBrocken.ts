@@ -50,7 +50,7 @@ const GRUPPEN: readonly { name: string; brocken: readonly BrockenDef[] }[] = [
       {
         key: 'regel',
         name: 'Eine gemeinsame Regel',
-        text: 'Sie legt fest, welche Angaben zu Stellungnahmen und Verfahren gehören und welche Nummer ein Gesetz auf seinem ganzen Weg trägt.',
+        text: 'Sie legt fest, welche Angaben zu den Stellungnahmen und zum Weg durch Parlament und Landtag gehören und welche Nummer ein Gesetz vom Entwurf bis zum Gesetzblatt trägt.',
         wer: 'Bund und Länder, Regierungen und Parlamente',
         zeile: 'regel',
         gehoert: (b) => b.wartetAuf === 'regel',

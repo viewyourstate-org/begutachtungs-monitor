@@ -21,7 +21,7 @@ export const VISION_MITMACHEN_DE = {
   heading: 'Was kann ich tun?',
   arbeit: {
     label: 'In einer Regierung, einem Landtag oder im Parlament',
-    text: 'Öffnen Sie Ihre Liste und beginnen Sie mit dem Kleinsten. Was das ist, steht dort unter „Damit anfangen“.',
+    text: 'Für den Bund und jedes Land gibt es eine Liste, die zeigt, was schon vorhanden ist und was noch fehlt. Öffnen Sie Ihre und beginnen Sie mit dem Kleinsten. Was das ist, steht dort unter „Damit anfangen“.',
   },
   politik: {
     label: 'Als Abgeordnete oder Abgeordneter',
@@ -29,7 +29,7 @@ export const VISION_MITMACHEN_DE = {
   },
   privat: {
     label: 'Privat oder in einem Verein',
-    text: 'Fragen Sie Ihren Landtag oder Ihre Landesregierung, welche Angaben wann kommen. Dafür gibt es hier eine fertige Mail zum Kopieren.',
+    text: 'Fragen Sie Ihren Landtag oder Ihre Landesregierung, welche der fehlenden Angaben sie veröffentlichen wollen und bis wann. Dafür gibt es hier eine fertige Mail zum Kopieren.',
     was: 'Mail',
     /** Short, so the two buttons stand side by side on a phone, as the prompt's do. */
     kopieren: 'Mail kopieren',
@@ -63,7 +63,7 @@ export const visionAnfrageText = (href: string): string[] => [
 ]
 
 export const VISION_ASSISTENT_DE = {
-  lead: 'Diesen Prompt in einen KI-Assistenten kopieren. So findet man heraus, was man im Beruf oder privat dafür tun kann, dass sich der Weg jedes Gesetzes verfolgen lässt. Der Assistent stellt ein paar Fragen, macht höchstens drei Vorschläge und hilft beim Anfangen.',
+  lead: 'Kopieren Sie diesen Prompt in einen KI-Assistenten. So finden Sie heraus, was Sie im Beruf oder privat dafür tun können, dass sich der Weg jedes Gesetzes verfolgen lässt. Der Assistent stellt ein paar Fragen, macht höchstens drei Vorschläge und hilft beim Anfangen.',
   was: 'Prompt',
   kopieren: 'Prompt kopieren',
   ansehen: 'Prompt ansehen',

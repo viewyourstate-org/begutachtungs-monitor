@@ -67,7 +67,7 @@ export const VISION_RIS_DE = {
   heading: 'Eine gemeinsame Datenstruktur',
   text: 'Eine gemeinsame Datenstruktur bedeutet, dass Bund und Länder dieselben Angaben in derselben Ordnung veröffentlichen. Bei den fertigen Gesetzen ist das fast erreicht: Sie stehen alle im RIS, dem Rechtsinformationssystem des Bundes, im selben Format, mit fester Adresse und offener Lizenz. Verschieden ist dort nur noch, wie ein Gesetz auf seine Vorlage und auf die EU‑Richtlinie verweist. Auf dem Weg dorthin veröffentlicht jede Stelle auf ihre Weise. Nur der Bund stellt auch seine Entwürfe und Regierungsvorlagen ins RIS. Das Parlament hat eine Datenstruktur, aber eine eigene.',
   bild: {
-    caption: 'Wer welche Station in der gemeinsamen Datenstruktur veröffentlicht',
+    caption: 'Wer welche Station schon im RIS veröffentlicht',
     bund: 'Bund',
     laender: 'neun Länder',
   },
@@ -133,7 +133,7 @@ export const VISION_EINWAENDE_DE = {
       mehr: [
         `Vier Stufen reichen dafür: ${VISION_ANTWORT_STUFEN.join(', ')}. Dazu ein Satz, warum. Eine Stellungnahme, die nur zustimmt, wird zur Kenntnis genommen.`,
         'Für die meisten Stellen ist das neue Arbeit, und sie fällt bei jeder Vorlage an. Ein Teil davon geschieht schon: In Niederösterreich sagen acht der letzten zehn Vorlagen mit Stellungnahmen von mindestens einer, was daraus wurde, in Salzburg neun. In der Liste oben gibt es das Häkchen, wenn fünf Vorlagen in Folge auf jede Stellungnahme antworten.',
-        'Die Bundesregierung hat der Nationalrat 2017 ersucht, in der Regierungsvorlage kurz zu begründen, welchen Anregungen sie gefolgt ist. Das Ziel geht weiter und nennt auch, was nicht übernommen wurde.',
+        'Der Nationalrat hat die Bundesregierung 2017 ersucht, in der Regierungsvorlage kurz zu begründen, welchen Anregungen sie gefolgt ist. Unser Vorschlag geht weiter: Auch was nicht übernommen wurde, soll dort stehen.',
       ],
     },
     {
@@ -194,7 +194,7 @@ export const VISION_BEGONNEN_DE = {
     { jahr: '2012', name: 'Feste Adressen für Gesetze (ELI)', text: 'Der Rat der EU regt sie an, Österreich verwendet sie im RIS.', gilt: 'EU, freiwillig' },
     { jahr: '2014', name: 'Landesgesetzblätter im RIS', text: 'Vier Länder machen ihre Gesetze ab 2014 im RIS kund, die anderen fünf ab 2015. Dafür wurde es schon einmal für die Länder erweitert.', gilt: 'gilt in allen neun Ländern, jedes hat es selbst beschlossen' },
     { jahr: '2017', name: 'Entschließung 200/E', text: 'Jede Regierungsvorlage soll kurz begründen, welchen Anregungen aus der Begutachtung sie folgt.', gilt: 'Bitte des Nationalrats an die Bundesregierung, alle Klubs dafür' },
-    { jahr: '2021', name: 'Offene Daten im Parlament', text: 'Die Parlamentsdirektion setzt sich das Ziel: „Die Entstehung von Gesetzen wird vollständig und verlinkt veröffentlicht.“ Eine Nummer, die Parlament und RIS gemeinsam verwenden, gab es damals nicht.', gilt: 'Konzept der Parlamentsdirektion' },
+    { jahr: '2021', name: 'Offene Daten im Parlament', text: 'Die Parlamentsdirektion setzt sich das Ziel: „Die Entstehung von Gesetzen wird vollständig und verlinkt veröffentlicht.“ Eine Nummer, die Parlament und RIS gemeinsam verwenden, gibt es bis heute nicht.', gilt: 'Konzept der Parlamentsdirektion' },
     { jahr: '2024', name: 'Gemeinsame Angaben für data.gv.at', text: 'Arbeitsgruppen von Bund, Ländern, Städten und Gemeinden legen fest, was bei jedem Eintrag steht, nach dem europäischen Standard DCAT‑AP.', gilt: 'gilt für Einträge auf data.gv.at' },
     { jahr: '2024', name: 'Informationsfreiheit', text: 'Die Verwaltung veröffentlicht Informationen von allgemeinem Interesse von sich aus, mit Lizenz und über data.gv.at, das Parlament auf seiner Website. Gesetzesentwürfe nennt das Gesetz nicht eigens.', gilt: 'gilt seit September 2025 für Bund, Länder und Gemeinden ab 5.000 Einwohnern, nicht für die Landtage' },
     { jahr: '2025', name: 'Regierungsprogramm', text: 'Das RIS soll weiter ausgebaut werden, „als zentrale Plattform für Veröffentlichungen von Bund, Ländern und Gemeinden“. Entwürfe nennt es dabei nicht.', gilt: 'Vorhaben der Bundesregierung bis 2029' },

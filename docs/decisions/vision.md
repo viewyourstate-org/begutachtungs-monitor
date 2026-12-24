@@ -287,7 +287,8 @@ table. What an entry holds, and the other areas: `docs/decisions.md`.
   (24.12.2026), with the two registers it is about: people can read them,
   programs cannot. A reader took the mark for secrecy.
 - **It opens with the stations in one data structure, ten marks each**
-  (`VisionRis`): draft 1, Stellungnahmen 0, Vorlage 1, parliament 0,
+  (`VisionRis`; its caption and legend say „im RIS", since what one
+  publisher does alone is not yet common, 24.12.2026): draft 1, Stellungnahmen 0, Vorlage 1, parliament 0,
   Gesetzblatt 10. The page is about the ten being able to coordinate
   (maintainer, the same day: the monitor is not the main reason), and this is
   the figure that says it. The monitor is named as proof only. Before, two

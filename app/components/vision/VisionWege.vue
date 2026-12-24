@@ -1,6 +1,6 @@
 <script setup lang="ts">
 /**
- * „Vor allem zwei Wege führen ins Parlament": the way over the government
+ * „Vor allem zwei Wege führen zu einem Gesetz": the way over the government
  * and the way over members of parliament as two lines side by side that
  * meet at the parliament (maintainer, 23.12.2026: where they meet has to be
  * seen), in the marks of `/wege` (`VisionStation`).

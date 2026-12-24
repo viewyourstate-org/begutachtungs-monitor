@@ -409,7 +409,7 @@ describe('the checklist', () => {
 
   it('says in the opening how many entries are missing that nobody has to wait for', () => {
     const allein = VISION_STELLEN.flatMap((s) => visionListe(s.key)).map((g) => visionWerKann(g).allein).reduce((n, x) => n + x, 0)
-    expect(TEXTE.VISION_DE.lead[2]).toContain(`${allein} der Angaben, die heute fehlen, kann der Bund oder ein Land selbst ergänzen`)
+    expect(TEXTE.VISION_DE.lead[2]).toContain(`${allein} davon kann der Bund oder ein Land selbst ergänzen`)
   })
 
   it('compares an entry of a document in the structure only with others that are in it too', () => {
@@ -610,8 +610,8 @@ describe('the questions per station', () => {
 
   it('are led by a sentence that names every register closed to programs, and no other', () => {
     const zu = VISION_STELLEN.filter(({ key }) => fragen.some((f) => f.antworten.some((a) => a.key === key && a.stand === 'gesperrt')))
-    // „Tiroler Landtag", „Kärntner Landtag": the name without its ending.
-    expect(VISION_STELLEN.filter(({ name }) => VISION_STATIONEN_DE.lead[1]!.includes(`${name.replace(/en$/, '')}`))).toEqual(zu)
+    // „Tiroler Landtag", „Kärntner Landtag": the name without its ending, where enough is left of it („Wir" is no Wien).
+    expect(VISION_STELLEN.filter(({ name }) => VISION_STATIONEN_DE.lead[1]!.includes(name.replace(/(?<=.{3})en$/, '')))).toEqual(zu)
   })
 
   it('join who says it in the same words, and lose nobody', () => {
