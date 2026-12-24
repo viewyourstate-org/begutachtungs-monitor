@@ -199,7 +199,7 @@ table. What an entry holds, and the other areas: `docs/decisions.md`.
   nothing to a layperson, for whom a PDF or a website is prepared as well,
   and a bare „als Daten" is no clearer. The EU's structure and the RIS's are
   two, so the checklist names each document's by its name, and what a
-  publisher has of its own is called that („heute eigene Datenstruktur").
+  publisher has of its own is called that („eigene Datenstruktur").
 - **The ten that make laws share one sheet, with one arrow in and one out**
   (maintainer, 23.12.2026; `VisionEbenen`). With a sheet each for the Bund
   and the Länder, the sentence on how one level's law reaches the next stood
@@ -246,11 +246,15 @@ table. What an entry holds, and the other areas: `docs/decisions.md`.
   itself.
 - **The structure first, then what stands in it** (maintainer, 24.12.2026).
   A line is a document, and its first box asks whether the document is in
-  the common data structure. It says what should be („RIS‑Format"), with
-  what it is today in brackets, and never the word „Ziel": a box without a
-  tick says so itself. Then the entries, a box each. A version of 21 tasks
-  („Fertig, wenn …") hid the structure among them, though it is what the
-  whole page asks for.
+  the common data structure. It says what should be („RIS‑Format"), and
+  never the word „Ziel": a box without a tick says so itself. Then the
+  entries, a box each. A version of 21 tasks („Fertig, wenn …") hid the
+  structure among them, though it is what the whole page asks for. What the
+  document is in today stood behind the structure in brackets („heute
+  Website und PDF"), and went once the opened line set „Heute" beside „Es
+  braucht" (maintainer, 24.12.2026): it said the same twice. The brackets
+  with a figure stay („in 9 von 10 Vorlagen"), since an empty box alone would
+  not tell nine from none.
 - **When a box is ticked:** the structure, when the document can be fetched
   in the named format. An entry, while the structure is open, when it stands
   anywhere programs may read; once the structure is there, only the right field
@@ -338,15 +342,19 @@ table. What an entry holds, and the other areas: `docs/decisions.md`.
   the same day): the legend says it as far as a reader needs it, and the rule
   in full is in the memo. The credit line leads there, „Belege zu jedem
   Kästchen“, where sources stand on every page.
-- **The sheet says who can fill how many of the empty boxes** (24.12.2026;
-  `visionWerKann`), under the choice: its government, its parliament, and the
-  rest that waits for the Bundeskanzleramt or a common rule. It is what the
-  part is called after, and a reader in the role of a Land's legal service had
-  to open and sort fourteen boxes to find out. Who else has to act stands at
-  the box (`mit`), and the test holds it against the words there. None of a
-  Land's missing entries waits for anyone, only its structure does; five of
-  the Bund's wait for a field in the RIS. The line before said that every one
-  of the ten could add them at once.
+- **What a box waits for stands at the box, and who can fill how many at
+  their own lines** (maintainer, 24.12.2026; `visionWerKann`,
+  `visionWartetAuf`). A sentence under the choice counted it for the whole
+  sheet, its government, its parliament and the rest: the right figures in
+  the wrong place, and nothing said which boxes the rest are. Now „8 von 11
+  leeren Kästchen kann sie allein füllen, den Rest erst nach einer Lösung für
+  alle zehn" stands under „Landesregierung" and under „Landtag", and each box
+  of the rest names the line of „Einmal für alle zehn" it waits for, as a
+  link that opens it. None of a Land's missing entries waits, only its
+  structure does; five of the Bund's wait for a field in the RIS. The test
+  holds what a box waits for against its own words. Because two of the
+  Bund's boxes wait for the RIS too, that line is „RIS für weitere Dokumente
+  öffnen" and no longer „für die Länder".
 - **ELI‑DL needs the common rule too** (24.12.2026): it leaves to each state
   which kinds of event and document there are, so ten registers without one
   would make ten dialects. Until then the list said a Landtag's own decision was enough.
@@ -435,10 +443,16 @@ table. What an entry holds, and the other areas: `docs/decisions.md`.
   second had a word before it: that the first sentence is the state of today
   had to be guessed. Turning the order round would have moved the question,
   not answered it. Now neither comes first, and the right column alone is
-  what there is to do. What the structure is stands once over both, since it
-  is neither. A box struck through names what it takes in its own row, as an
-  empty cell there would read as nothing to do. On a phone each stands
-  behind its word.
+  what there is to do. A box struck through names what it takes in its own
+  row, as an empty cell there would read as nothing to do. On a phone each
+  stands behind its word.
+- **An opened line keeps the closed one's two parts, „Gemeinsame
+  Datenstruktur" and „Angaben"** (maintainer, 24.12.2026), each with „Heute"
+  and „Es braucht" over it, and what the structure is stands at its box. As a
+  sentence over the table it named „RIS‑Format" twice, one line apart. The
+  column is narrow, so the list says one short sentence of each standard; the
+  proposal opens with the same and says the rest. A shared line has no
+  structure and stays one part without a name.
 - **A ticked box is „vorhanden", never „erledigt"** (maintainer,
   24.12.2026), in the legend, the opened line, the words for a mail and the
   memo's rows. A box says what can be found, not that somebody worked off a

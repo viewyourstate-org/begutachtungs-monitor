@@ -25,11 +25,6 @@
  * A select needs JavaScript; the ten addresses stand as links at the end
  * of the page (`VisionMitmachen`).
  *
- * WHO CAN FILL HOW MANY OF THE EMPTY BOXES stands under the choice
- * (24.12.2026). It is what the part is called after, and a reader in the
- * role of a Land's legal service had to open and sort fourteen boxes to
- * find out.
- *
  * BESIDE IT A BUTTON COPIES THE CHOSEN LIST'S ADDRESS (24.12.2026): the list
  * is meant to be passed on, and until then a line far below said that the
  * browser's address could be.
@@ -46,7 +41,7 @@
  */
 import { VISION_SOURCE_PARAM, visionSourceId } from '#shared/utils/visionAddress'
 import { VISION_STELLEN } from '~/utils/visionBestand'
-import { VISION_GEMEINSAM, VISION_LISTE_DE as DE, visionGewaehlt, visionGezaehltBei, visionListe, visionListHref, visionWerKann, type VisionHaken } from '~/utils/visionHaekchen'
+import { VISION_GEMEINSAM, VISION_LISTE_DE as DE, visionGewaehlt, visionGezaehltBei, visionListe, visionListHref, type VisionHaken } from '~/utils/visionHaekchen'
 
 const route = useRoute()
 const router = useRouter()
@@ -73,14 +68,13 @@ const LEGENDE = Object.keys(DE.legende) as VisionHaken[]
           <TokenSelect :id="wahlId" v-model="gewaehlt" block class="w-full @[44rem]:max-w-80">
             <TokenOption v-for="s in wahl" :key="s.id" :value="s.id">{{ s.name }} ({{ s.gezaehlt }})</TokenOption>
           </TokenSelect>
-          <p class="sr-only" aria-live="polite">{{ stelle.name }}: {{ DE.werKann(visionWerKann(stelle.key)) }}</p>
+          <p class="sr-only" aria-live="polite">{{ stelle.name }}: {{ DE.gezaehlt(visionGezaehltBei(stelle.key)) }}</p>
           <CopyButton :text="`${siteUrl}${visionListHref(stelle.key)}`" :what="DE.link.was" quiet class="-ml-2 @[44rem]:ml-0">{{ DE.link.kopieren }}</CopyButton>
-          <p class="w-full text-sm leading-relaxed text-ink">{{ DE.werKann(visionWerKann(stelle.key)) }}</p>
         </div>
         <VisionListenzeilen :kopf="DE.kopf" :gruppen="visionListe(stelle.key)" :stelle="stelle.key" />
       </TableFrame>
     </PageSubsection>
-    <PageSubsection :heading="DE.fuerAlle" class="mt-10">
+    <PageSubsection id="fuer-alle" :heading="DE.fuerAlle" class="mt-10">
       <p class="-mt-2 mb-4 leading-relaxed text-ink-secondary">{{ DE.fuerAlleLead }}</p>
       <TableFrame class="@container">
         <VisionListenzeilen :kopf="DE.kopfFuerAlle" :gruppen="VISION_GEMEINSAM" />

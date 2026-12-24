@@ -5,8 +5,8 @@
  *
  * STRUCTURE FIRST, THEN WHAT STANDS IN IT (maintainer, 24.12.2026). A line
  * begins with what the document should be in, with a box: „RIS‑Format". It
- * has a tick or it has none, so no word „Ziel" is needed, and what it is in
- * today stands behind it in brackets. Then the entries, each with a box.
+ * has a tick or it has none, so no word „Ziel" is needed. Then the entries,
+ * each with a box. What it is in today says the opened line, under „Heute".
  *
  * WHEN A BOX IS TICKED (`docs/research/vision-datenstruktur.md`, section 6):
  *  1. the structure, when the document can be fetched in the named format;
@@ -66,15 +66,15 @@ const fuerAlle = (kaestchen: VisionKaestchen) => () => kaestchen
 
 /** What an open box takes, read on after „Es braucht": one for a Land and one for the Bund where they differ. */
 type Braucht = string | { land?: string; bund?: string }
-/** Who else has to act before a publisher can tick a box: the Bundeskanzleramt, which runs the RIS, or all ten with a common rule. None: its own house is enough. */
-export type VisionMit = 'bundeskanzleramt' | 'alle'
+/** What has to be there for all ten before a publisher can tick a box, as the line of `VISION_GEMEINSAM` it waits for. None: its own house is enough. */
+export type VisionWartetAuf = 'regel' | 'ris' | 'felder'
 interface AngabeDef {
   key: string
   name: string
   von: (stelle: VisionStelle) => VisionKaestchen
   braucht?: Braucht
   /** The Bund's documents are in the RIS already, so an entry without a field there waits for the Bundeskanzleramt. */
-  bundMit?: VisionMit
+  bundWartetAuf?: VisionWartetAuf
   /** When it is ticked, for a box that is decided by counting and not by a format; said as long as it is not. */
   regel?: string
   /** Behind its name in the closed line, for a box that is decided by counting. */
@@ -84,7 +84,7 @@ interface DokumentDef {
   key: VisionDokument
   name: string
   /** What it should be in, by the name the proposal uses; what that name means; and what it takes. */
-  struktur: { name: string; was: string; braucht?: Braucht; mit?: VisionMit }
+  struktur: { name: string; was: string; braucht?: Braucht; wartetAuf?: VisionWartetAuf }
   angaben: readonly AngabeDef[]
   /** What it looks like once everything is ticked. */
   wie: string
@@ -116,13 +116,13 @@ export const VISION_DOKUMENTE: readonly DokumentDef[] = [
   {
     key: 'entwurf',
     name: 'Entwurf mit Frist',
-    struktur: { name: 'RIS‑Format', was: VISION_STANDARD_DE.ris, braucht: 'eine Vereinbarung mit dem Bundeskanzleramt, denn das RIS nimmt von den Ländern noch keine Entwürfe an.', mit: 'bundeskanzleramt' },
+    struktur: { name: 'RIS‑Format', was: VISION_STANDARD_DE.ris, braucht: 'eine Vereinbarung mit dem Bundeskanzleramt, denn das RIS nimmt von den Ländern noch keine Entwürfe an.', wartetAuf: 'ris' },
     angaben: [
       { key: 'text', name: 'Text', von: aus('entwurf', 'text') },
       { key: 'beginn', name: 'Beginn der Frist', von: aus('begutachtung', 'ereignis'), braucht: 'neben dem Ende der Frist auch den Tag, an dem sie beginnt.' },
       { key: 'ende', name: 'Ende der Frist', von: fuerAlle(['ja', 'Steht da, solange die Frist läuft. Ob es danach bleibt, zählt beim Kästchen „Bleibt auffindbar“.']) },
-      { key: 'an', name: 'Stellungnahme an', von: aus('begutachtung', 'mitreden'), braucht: { bund: RIS_FELD }, bundMit: 'bundeskanzleramt' },
-      { key: 'eu', name: 'EU‑Richtlinie', von: aus('entwurf', 'zusammenhang'), braucht: { bund: RIS_FELD }, bundMit: 'bundeskanzleramt' },
+      { key: 'an', name: 'Stellungnahme an', von: aus('begutachtung', 'mitreden'), braucht: { bund: RIS_FELD }, bundWartetAuf: 'felder' },
+      { key: 'eu', name: 'EU‑Richtlinie', von: aus('entwurf', 'zusammenhang'), braucht: { bund: RIS_FELD }, bundWartetAuf: 'felder' },
       { key: 'bleibt', name: 'Bleibt auffindbar', von: bleibt, braucht: 'eine Regel, dass Entwurf, Frist und Stellungnahmen auf Dauer online bleiben.' },
       { key: 'lizenz', name: 'Lizenz', von: lizenz, braucht: LIZENZ_SATZ },
     ],
@@ -131,7 +131,7 @@ export const VISION_DOKUMENTE: readonly DokumentDef[] = [
   {
     key: 'stellungnahmen',
     name: 'Stellungnahmen',
-    struktur: { name: 'gemeinsame Felder', was: VISION_STANDARD_DE.felder, braucht: 'eine gemeinsame Regel von Bund und Ländern, welche Angaben dazugehören.', mit: 'alle' },
+    struktur: { name: 'gemeinsame Felder', was: VISION_STANDARD_DE.felder, braucht: 'eine gemeinsame Regel von Bund und Ländern, welche Angaben dazugehören.', wartetAuf: 'regel' },
     angaben: [
       { key: 'beim-entwurf', name: 'Beim Entwurf zu finden', von: aus('begutachtung', 'zusammenhang'), braucht: 'einen Link vom Entwurf zu den Stellungnahmen.' },
       { key: 'verzeichnis', name: 'Eintrag auf data.gv.at', von: fuerAlle(['fehlt', 'Kein Eintrag für die Stellungnahmen.']), braucht: VERZEICHNIS },
@@ -142,10 +142,10 @@ export const VISION_DOKUMENTE: readonly DokumentDef[] = [
   {
     key: 'vorlage',
     name: 'Regierungsvorlage',
-    struktur: { name: 'RIS‑Format', was: VISION_STANDARD_DE.ris, braucht: 'dieselbe Vereinbarung mit dem Bundeskanzleramt wie beim Entwurf.', mit: 'bundeskanzleramt' },
+    struktur: { name: 'RIS‑Format', was: VISION_STANDARD_DE.ris, braucht: 'dieselbe Vereinbarung mit dem Bundeskanzleramt wie beim Entwurf.', wartetAuf: 'ris' },
     angaben: [
       { key: 'text', name: 'Text', von: aus('vorlage', 'text') },
-      { key: 'entwurf', name: 'Verweis auf den Entwurf', von: aus('vorlage', 'zusammenhang'), braucht: { land: 'die Adresse des Entwurfs in der Vorlage.', bund: RIS_FELD }, bundMit: 'bundeskanzleramt' },
+      { key: 'entwurf', name: 'Verweis auf den Entwurf', von: aus('vorlage', 'zusammenhang'), braucht: { land: 'die Adresse des Entwurfs in der Vorlage.', bund: RIS_FELD }, bundWartetAuf: 'felder' },
       {
         key: 'ergebnis',
         name: 'Ergebnis der Begutachtung',
@@ -162,7 +162,7 @@ export const VISION_DOKUMENTE: readonly DokumentDef[] = [
           land: 'neben jeder Vorlage eine Liste, die auf jede Stellungnahme antwortet. Was hineingehört, steht unten in unserem Vorschlag.',
           bund: 'neben jeder Vorlage eine Liste, die auf jede Stellungnahme antwortet. Was hineingehört, steht unten in unserem Vorschlag. Dazu ein Feld im RIS, das das Bundeskanzleramt anlegt.',
         },
-        bundMit: 'bundeskanzleramt',
+        bundWartetAuf: 'felder',
         // It comes with every Vorlage, while most boxes are set up once: so a rule of its own (maintainer, 24.12.2026).
         // When the tick is lost again stands in the memo alone (`vision-datenstruktur.md`, section 6), as long as nobody has one.
         regel: 'Das Häkchen gibt es, wenn fünf Vorlagen in Folge so eine Liste haben.',
@@ -182,7 +182,7 @@ export const VISION_DOKUMENTE: readonly DokumentDef[] = [
         name: 'Link zur Vorlage',
         von: fuerAlle(['fehlt', '']),
         braucht: { land: 'den Link in einem Feld, das es im RIS schon gibt, etwa „Materialien“.', bund: 'im RIS ein Feld für den Link neben dem für die Nummer. Das legt das Bundeskanzleramt an.' },
-        bundMit: 'bundeskanzleramt',
+        bundWartetAuf: 'felder',
       },
       { key: 'eu', name: 'EU‑Richtlinie', von: fuerAlle(['fehlt', '']), braucht: 'die Nummer der Richtlinie im Feld CelexNummer, zum Beispiel 32023L2413.' },
       { key: 'lizenz', name: 'Lizenz', von: fuerAlle(['ja', 'CC BY 4.0, wie alle Daten des RIS.']) },
@@ -193,7 +193,7 @@ export const VISION_DOKUMENTE: readonly DokumentDef[] = [
     // The other way a law begins: of the 219 federal laws since October 2024, 71 came from one. The overview does not ask about it, so every box has its own words.
     key: 'antrag',
     name: 'Antrag von Abgeordneten',
-    struktur: { name: 'RIS‑Format', was: VISION_STANDARD_DE.ris, braucht: 'eine Vereinbarung mit dem Bundeskanzleramt, denn das RIS nimmt noch keine Anträge auf.', mit: 'bundeskanzleramt' },
+    struktur: { name: 'RIS‑Format', was: VISION_STANDARD_DE.ris, braucht: 'eine Vereinbarung mit dem Bundeskanzleramt, denn das RIS nimmt noch keine Anträge auf.', wartetAuf: 'ris' },
     angaben: [
       { key: 'text', name: 'Text', von: fuerAlle(['ja', 'Als PDF im Register des Landtags.']) },
       { key: 'gesetz', name: 'Als Gesetzesantrag erkennbar', von: fuerAlle(['fehlt', 'Nur am Titel, und der sagt es nicht immer.']), braucht: 'einen Vermerk im Register, dass der Antrag einen Gesetzestext enthält und nicht nur eine Aufforderung an die Regierung.' },
@@ -213,7 +213,7 @@ export const VISION_DOKUMENTE: readonly DokumentDef[] = [
         land: 'eine gemeinsame Regel von Bund und Ländern, welche Angaben dazugehören, und einen Auftrag des Landtags an die Stelle, die sein Register betreibt.',
         bund: 'eine gemeinsame Regel von Bund und Ländern, welche Angaben dazugehören. Das Parlament hat sie alle schon, nur in eigener Datenstruktur.',
       },
-      mit: 'alle',
+      wartetAuf: 'regel',
     },
     angaben: [
       { key: 'eingang', name: 'Eingang der Vorlage', von: aus('vorlage', 'ereignis'), braucht: 'den Tag, an dem die Vorlage im Landtag eingelangt ist.' },
@@ -232,7 +232,7 @@ export const VISION_DOKUMENTE: readonly DokumentDef[] = [
       name: 'RIS‑Format',
       was: VISION_STANDARD_DE.ris,
       braucht: 'den Text schon beim Beschluss in dem Format, das er für das Gesetzblatt ohnehin bekommt, und eine Vereinbarung mit dem Bundeskanzleramt, denn im RIS steht erst das Gesetzblatt.',
-      mit: 'bundeskanzleramt',
+      wartetAuf: 'ris',
     },
     angaben: [
       {
@@ -247,7 +247,7 @@ export const VISION_DOKUMENTE: readonly DokumentDef[] = [
   },
 ]
 
-/** What each has the documents in today, where it is not the named structure: the words in the brackets after „heute". */
+/** What each has the documents in today, where it is not the named structure: the opened line's words under „Heute". */
 type Heute = string | null
 interface Eigenes {
   /** Per document: null where the structure is there. */
@@ -426,8 +426,8 @@ export interface VisionListenpunkt {
   seit?: string
   /** What it takes, for a box without a tick; read on after „Es braucht". */
   braucht?: string
-  /** Who else has to act, for an open box. */
-  mit?: VisionMit
+  /** What it waits for, for an open box that nobody can fill alone. */
+  wartetAuf?: VisionWartetAuf
   /** When it is ticked, for a box that is not and has a rule of its own. It can be there in part. */
   regel?: string
   /** How often it is so today, for a box that is decided by counting: „in 9 von 10 Vorlagen". */
@@ -437,7 +437,7 @@ export interface VisionListenzeile {
   key: string
   name: string
   /** Null for a line that is about no document (what holds for all ten). `was`: what its name means. */
-  struktur: { name: string; was: string; stand: VisionHaken; heute: string | null; worte: string; braucht?: string; mit?: VisionMit } | null
+  struktur: { name: string; was: string; stand: VisionHaken; worte: string; braucht?: string; wartetAuf?: VisionWartetAuf } | null
   angaben: readonly VisionListenpunkt[]
   /** What the whole line takes, where that is not said per box. */
   braucht?: string
@@ -452,18 +452,18 @@ const brauchtFuer = (stelle: VisionStelle, stand: VisionHaken, braucht?: Braucht
 }
 const angabe = (stelle: VisionStelle, dokument: DokumentDef, a: AngabeDef): VisionListenpunkt => {
   const [stand, worte] = VISION_EIGENES[stelle].kaestchen[`${dokument.key}.${a.key}`] ?? a.von(stelle)
-  return { key: a.key, name: a.name, stand, worte, braucht: brauchtFuer(stelle, stand, a.braucht), mit: stand === 'fehlt' && stelle === 'bund' ? a.bundMit : undefined, regel: stand === 'ja' ? undefined : a.regel, zahl: a.zahl?.(stelle) }
+  return { key: a.key, name: a.name, stand, worte, braucht: brauchtFuer(stelle, stand, a.braucht), wartetAuf: stand === 'fehlt' && stelle === 'bund' ? a.bundWartetAuf : undefined, regel: stand === 'ja' ? undefined : a.regel, zahl: a.zahl?.(stelle) }
 }
 const zeile = (stelle: VisionStelle, d: DokumentDef): VisionListenzeile => {
   const { heute: alle, da } = VISION_EIGENES[stelle]
   const heute = alle[d.key]
   const stand = heute === null ? 'ja' : 'fehlt'
-  // In the opened words a register is said whose it is; in the brackets of the closed line there is no room.
+  // A register is said whose it is.
   const worte = heute === null ? da?.[d.key] ?? 'Steht im RIS.' : `${heute.replace('Register', 'Register des Landtags').replace(/^./, (c) => c.toUpperCase())}.`
   return {
     key: d.key,
     name: d.name,
-    struktur: { name: d.struktur.name, was: d.struktur.was, stand, heute, worte, braucht: brauchtFuer(stelle, stand, d.struktur.braucht), mit: stand === 'fehlt' ? d.struktur.mit : undefined },
+    struktur: { name: d.struktur.name, was: d.struktur.was, stand, worte, braucht: brauchtFuer(stelle, stand, d.struktur.braucht), wartetAuf: stand === 'fehlt' ? d.struktur.wartetAuf : undefined },
     angaben: d.angaben.map((a) => angabe(stelle, d, a)),
     wie: d.wie,
   }
@@ -513,11 +513,11 @@ export const VISION_GEMEINSAM: readonly VisionListengruppe[] = [
     zeilen: [
       {
         key: 'ris',
-        name: 'RIS für die Länder öffnen',
+        name: 'RIS für weitere Dokumente öffnen',
         struktur: null,
         angaben: [
-          fehlt('entwuerfe', 'Für ihre Entwürfe', 'Das RIS nimmt von den Ländern Gesetzblätter und geltendes Recht an, keine Entwürfe.'),
-          fehlt('vorlagen', 'Für ihre Vorlagen', 'Auch Regierungsvorlagen gibt es dort nur vom Bund.'),
+          fehlt('entwuerfe', 'Für Entwürfe der Länder', 'Das RIS nimmt von den Ländern Gesetzblätter und geltendes Recht an, keine Entwürfe.'),
+          fehlt('vorlagen', 'Für Vorlagen der Länder', 'Auch Regierungsvorlagen gibt es dort nur vom Bund.'),
           fehlt('antraege', 'Für Anträge von Abgeordneten', 'Die gibt es dort nicht, auch nicht vom Bund.'),
           fehlt('beschluesse', 'Für beschlossene Texte', 'Im RIS steht erst das Gesetzblatt, auch beim Bund.'),
         ],
@@ -569,6 +569,9 @@ export const VISION_GEMEINSAM: readonly VisionListengruppe[] = [
   },
 ]
 
+/** The line a box waits for, by its name: „RIS für weitere Dokumente öffnen". */
+export const visionWartetAuf = (key: VisionWartetAuf): string => VISION_GEMEINSAM.flatMap((g) => g.zeilen).find((z) => z.key === key)!.name
+
 /**
  * Who else has a box ticked, by name and in the page's order; „struktur"
  * asks for the line's first box. Null where nobody can be compared: a line
@@ -600,18 +603,10 @@ export function visionGezaehlt(...zeilen: readonly VisionListenzeile[]): VisionZ
 /** The same over a publisher's own list, for its name in the choice. What is done once for all ten counts for nobody. */
 export const visionGezaehltBei = (stelle: VisionStelle): VisionZaehlung => visionGezaehlt(...visionListe(stelle).flatMap((g) => g.zeilen))
 
-/** How many empty boxes there are, and who can fill them: per group of the list its own, and the ones that wait for the Bundeskanzleramt or a common rule. The page's question, answered for the chosen publisher. */
-export function visionWerKann(stelle: VisionStelle): { leer: number; selbst: { name: string; zahl: number }[]; mitAnderen: number } {
-  const gruppen = visionListe(stelle).map((g) => ({
-    name: g.name,
-    leer: g.zeilen.flatMap((z) => [...(z.struktur ? [z.struktur] : []), ...z.angaben]).filter((p) => p.stand === 'fehlt'),
-  }))
-  const alle = gruppen.flatMap((g) => g.leer)
-  return {
-    leer: alle.length,
-    selbst: gruppen.map((g) => ({ name: g.name, zahl: g.leer.filter((p) => !p.mit).length })),
-    mitAnderen: alle.filter((p) => p.mit).length,
-  }
+/** Of one group's empty boxes, how many it can fill alone: the page's question, answered for the one who reads its own lines. The rest waits for what is done once for all ten. */
+export function visionWerKann({ zeilen }: VisionListengruppe): { leer: number; allein: number } {
+  const leer = zeilen.flatMap((z) => [...(z.struktur ? [z.struktur] : []), ...z.angaben]).filter((p) => p.stand === 'fehlt')
+  return { leer: leer.length, allein: leer.filter((p) => !p.wartetAuf).length }
 }
 
 /** Every line that can be opened, for the address (`?dokument=vorlage`). */
@@ -627,7 +622,7 @@ export const visionGewaehlt = (value: unknown): (typeof WAHL)[number] => {
 /** The address of one publisher's list: `/vision/aenderungen?quelle=tirol#liste`. */
 export const visionListHref = (stelle: VisionStelle): string => `${VISION_CHANGES_PATH}?${VISION_SOURCE_PARAM}=${visionSourceId(stelle)}#liste`
 
-const ARTIKEL: Readonly<Record<string, string>> = { Landesregierung: 'die', Bundesregierung: 'die', Landtag: 'der', Parlament: 'das' }
+const PRONOMEN: Readonly<Record<string, string>> = { Landesregierung: 'sie', Bundesregierung: 'sie', Landtag: 'er', Parlament: 'es' }
 /** The words around the list (`VisionListe`). */
 export const VISION_LISTE_DE = {
   /** The words the row of parts uses for it; „Was noch fehlt" is the second part's name. */
@@ -641,23 +636,23 @@ export const VISION_LISTE_DE = {
   /** The columns' names: over the first list, and over the second, whose lines are no documents and have no structure. */
   kopf: { zeile: 'Dokument', angaben: 'Angaben' },
   kopfFuerAlle: { zeile: 'Was', angaben: 'Im Einzelnen' },
-  heute: 'heute',
-  /** Over the two columns of an opened line: what is there, and what it takes. */
-  heuteSpalte: 'Heute',
-  /** In the brackets, where there is no such document at all. */
-  fehltHeute: 'fehlt heute',
+  /** Over the first of an opened line's two columns: what is there; over the second stands what it takes (`braucht`). */
+  heute: 'Heute',
   seit: 'seit',
   /** Over the two lists: one of each publisher's own, and one that is nobody's alone. */
   einzeln: 'Bund und Länder einzeln',
-  /** Under each heading what its table shows; whom the first one's empty boxes wait for is counted in the sheet (`werKann`). */
-  einzelnLead: 'Das erste Kästchen einer Zeile steht für die gemeinsame Datenstruktur, also dieselben Angaben in derselben Ordnung. Die anderen zeigen, welche Angaben es heute gibt. Ein Klick auf eine Zeile zeigt, was es braucht und wer es schon hat.',
-  /** „Für 6 davon genügt die Landesregierung, für 4 der Landtag." */
-  werKann: ({ leer, selbst, mitAnderen }: ReturnType<typeof visionWerKann>) => [
-    `${leer} Kästchen sind noch leer.`,
-    // A group whose empty boxes all wait for others is not named: „für 0 der Landtag" says nothing.
-    `Für ${selbst.filter((g) => g.zahl > 0).map(({ name, zahl }, i) => (i ? `für ${zahl} ${ARTIKEL[name]} ${name}` : `${zahl} davon genügt ${ARTIKEL[name]} ${name}`)).join(', ')}.`,
-    `Die anderen ${mitAnderen} brauchen das Bundeskanzleramt oder eine gemeinsame Regel.`,
-  ].join(' '),
+  /** Under each heading what its table shows. */
+  einzelnLead: 'Das erste Kästchen einer Zeile steht für die gemeinsame Datenstruktur, also dieselben Angaben in derselben Ordnung. Die anderen zeigen, welche Angaben es gibt. Ein Klick auf eine Zeile zeigt, wie es heute ist, was es braucht und wer es schon hat.',
+  /** Under a group's name: „8 von 11 leeren Kästchen kann sie allein füllen, den Rest erst nach einer Lösung für alle zehn.", the end a link to the second list. */
+  werKann: (gruppe: VisionListengruppe): { before: string; link?: string } | null => {
+    const { leer, allein } = visionWerKann(gruppe)
+    const wer = PRONOMEN[gruppe.name]
+    if (!leer) return null
+    if (allein === leer) return { before: `Alle leeren Kästchen kann ${wer} allein füllen` }
+    return { before: allein ? `${allein} von ${leer} leeren Kästchen kann ${wer} allein füllen, den Rest erst nach einer ` : `Für die leeren Kästchen braucht ${wer} zuerst eine `, link: 'Lösung für alle zehn' }
+  },
+  /** At a box nobody can fill alone, before the name of the line it waits for. */
+  wartetAuf: 'Wartet auf:',
   fuerAlle: 'Einmal für alle zehn',
   fuerAlleLead: 'Damit alle zehn dasselbe eintragen, braucht es eine gemeinsame Regel. Und erst wenn das Bundeskanzleramt das RIS auch für Entwürfe, Vorlagen, Anträge und beschlossene Texte der Länder öffnet, können sie dort liefern wie heute ihr Gesetzblatt.',
   /** Under a line's name, and at a publisher's in the choice. A box struck through is named, or „3 von 8" would read as five that are missing. */

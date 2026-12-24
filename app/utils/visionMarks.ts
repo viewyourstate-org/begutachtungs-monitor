@@ -58,4 +58,4 @@ export function visionOpenAt(value: unknown, zeilen: readonly string[], spalten:
 }
 
 /** The checklist's columns on a wide sheet: document, structure, entries. For its head and lines. */
-export const VISION_LISTE_COLUMNS = '@[44rem]:grid @[44rem]:grid-cols-[11.75rem_13rem_minmax(0,1fr)] @[44rem]:gap-x-6'
+export const VISION_LISTE_COLUMNS = '@[44rem]:grid @[44rem]:grid-cols-[11.75rem_10.5rem_minmax(0,1fr)] @[44rem]:gap-x-6'

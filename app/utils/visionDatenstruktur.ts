@@ -144,15 +144,16 @@ type DokumentKey = (typeof DOKUMENTE)[number]['key']
 const mit = (...keys: DokumentKey[]): readonly VisionDokumentVorschlag[] => keys.map((key) => DOKUMENTE.find((d) => d.key === key)!)
 
 /**
- * What each standard is, in one sentence, for the whole third part: the
- * proposal opens with it, and an opened line of the checklist says it of its
- * structure (maintainer, 24.12.2026: a standard may be explained in more
- * than one way across the parts, but on one page in the same words).
+ * What each standard is, in one short sentence, for the whole third part: the
+ * proposal opens with it and goes on, and an opened line of the checklist says
+ * it alone, in a narrow column at the structure's box (maintainer,
+ * 24.12.2026: a standard may be explained in more than one way across the
+ * parts, but on one page in the same words).
  */
 export const VISION_STANDARD_DE = {
   eli: 'Der europäische Standard für feste Adressen von Gesetzen, dazu einheitliche Angaben und Verweise zwischen ihnen.',
-  ris: 'Das Format (XML), in dem im RIS die Gesetzblätter aller zehn stehen, beim Bund auch Entwürfe und Regierungsvorlagen.',
-  eliDl: 'Der europäische Standard für den Weg eines Gesetzes bis zum Beschluss, eine Erweiterung von ELI. Er hält fest, wer etwas tut, wann, mit welchem Ergebnis und unter welcher Nummer.',
+  ris: 'Das Format (XML), in dem im RIS die Gesetzblätter aller zehn stehen.',
+  eliDl: 'Der europäische Standard für den Weg eines Gesetzes bis zum Beschluss.',
   felder: 'Zu jeder Stellungnahme dieselben Angaben.',
   dcatAp: 'Der europäische Standard für Verzeichnisse offener Daten, wie data.gv.at eines ist.',
 } as const
@@ -177,7 +178,7 @@ export const VISION_VORSCHLAG: readonly VisionStrukturVorschlag[] = [
     key: 'ris',
     name: 'RIS‑Format',
     wo: 'im RIS',
-    text: `${VISION_STANDARD_DE.ris} Damit arbeiten Bund und Länder schon. Akoma Ntoso, den internationalen Standard für Gesetzestexte, muss keine Stelle eigens einführen: Das RIS könnte seine Texte einmal für alle zehn umwandeln.`,
+    text: `${VISION_STANDARD_DE.ris} Beim Bund gilt das auch für Entwürfe und Regierungsvorlagen. Damit arbeiten Bund und Länder schon. Akoma Ntoso, den internationalen Standard für Gesetzestexte, muss keine Stelle eigens einführen: Das RIS könnte seine Texte einmal für alle zehn umwandeln.`,
     links: [
       { label: 'Offene Daten des RIS', href: 'https://www.ris.bka.gv.at/UI/Ogd.aspx' },
       { label: 'Akoma Ntoso bei OASIS', href: 'https://www.oasis-open.org/news/announcements/akoma-ntoso-version-1-0-becomes-an-oasis-standard/' },
@@ -188,7 +189,7 @@ export const VISION_VORSCHLAG: readonly VisionStrukturVorschlag[] = [
     key: 'eli-dl',
     name: 'ELI‑DL',
     wo: 'im Register jedes Landtags und im Parlament',
-    text: `${VISION_STANDARD_DE.eliDl} Das Register bleibt und gibt seine Angaben zusätzlich so aus. Fassung 3 von 2023, verwendet vom Europäischen Parlament. Verantwortlich ist die ELI Task Force. Ob eine weitere Fassung kommt, ist offen.`,
+    text: `${VISION_STANDARD_DE.eliDl} Er erweitert ELI und hält fest, wer etwas tut, wann, mit welchem Ergebnis und unter welcher Nummer. Das Register bleibt und gibt seine Angaben zusätzlich so aus. Fassung 3 von 2023, verwendet vom Europäischen Parlament. Verantwortlich ist die ELI Task Force. Ob eine weitere Fassung kommt, ist offen.`,
     links: [{ label: 'ELI‑DL, Fassung 3', href: 'https://interoperable-europe.ec.europa.eu/collection/eli-european-legislation-identifier/solution/eli-ontology-draft-legislation-eli-dl/release/3' }],
     dokumente: mit('verfahren'),
   },

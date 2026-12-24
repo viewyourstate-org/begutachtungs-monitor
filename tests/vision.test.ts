@@ -236,23 +236,27 @@ describe('the checklist', () => {
     }
   })
 
-  it('counts whom the empty boxes wait for, as the words at each of them say', () => {
+  it('says what an empty box waits for, as its own words do, and counts the rest for who is responsible', () => {
     for (const { key, name, zeilen } of listen) {
       for (const z of zeilen) {
         for (const p of [z.struktur!, ...z.angaben]) {
-          const wen = /Bundeskanzleramt/.test(p.braucht ?? '') ? 'bundeskanzleramt' : /gemeinsame Regel von Bund und Ländern/.test(p.braucht ?? '') ? 'alle' : undefined
-          expect(p.mit, `${name}, ${z.name}, ${p.name}`).toBe(wen)
+          const braucht = p.braucht ?? ''
+          const worauf = /Feld im RIS|im RIS ein Feld/.test(braucht) ? 'felder' : /Vereinbarung mit dem Bundeskanzleramt/.test(braucht) ? 'ris' : /gemeinsame Regel von Bund und Ländern/.test(braucht) ? 'regel' : undefined
+          expect(p.wartetAuf, `${name}, ${z.name}, ${p.name}`).toBe(worauf)
+          if (worauf) expect(VISION_LISTENZEILEN).toContain(worauf)
         }
         // A Land's own entries never wait for anyone: only its structure does.
-        if (key !== 'bund') expect(z.angaben.some((a) => a.mit), `${name}, ${z.name}`).toBe(false)
+        if (key !== 'bund') expect(z.angaben.some((a) => a.wartetAuf), `${name}, ${z.name}`).toBe(false)
       }
-      const { leer, selbst, mitAnderen } = visionWerKann(key)
-      expect(selbst.reduce((n, g) => n + g.zahl, mitAnderen), name).toBe(leer)
       const { da, von, gesperrt } = visionGezaehltBei(key)
-      expect(leer, name).toBe(von - da - gesperrt)
-      expect(VISION_LISTE_DE.werKann(visionWerKann(key)), name).not.toMatch(/undefined|\b0\b/)
+      expect(visionListe(key).reduce((n, g) => n + visionWerKann(g).leer, 0), name).toBe(von - da - gesperrt)
+      for (const g of visionListe(key)) expect(VISION_LISTE_DE.werKann(g)?.before ?? '', `${name}, ${g.name}`).not.toMatch(/undefined|\b0\b/)
     }
-    expect(VISION_LISTE_DE.werKann(visionWerKann('stmk'))).toBe('14 Kästchen sind noch leer. Für 6 davon genügt die Landesregierung, für 2 der Landtag. Die anderen 6 brauchen das Bundeskanzleramt oder eine gemeinsame Regel.')
+    expect(visionListe('stmk').map((g) => VISION_LISTE_DE.werKann(g))).toEqual([
+      { before: '6 von 9 leeren Kästchen kann sie allein füllen, den Rest erst nach einer ', link: 'Lösung für alle zehn' },
+      { before: '2 von 5 leeren Kästchen kann er allein füllen, den Rest erst nach einer ', link: 'Lösung für alle zehn' },
+    ])
+    expect(VISION_LISTE_DE.werKann(visionListe('t')[1]!)).toEqual({ before: 'Für die leeren Kästchen braucht er zuerst eine ', link: 'Lösung für alle zehn' })
   })
 
   it('has one for every first box, on the structure', () => {

@@ -1,8 +1,12 @@
 <script setup lang="ts">
 /**
- * What an opened line of the checklist says (`VisionListe`): what the named
- * structure is, then every box again, then what the line looks like once it
- * is done, unless nothing is open.
+ * What an opened line of the checklist says (`VisionListe`): every box
+ * again, in the closed line's two parts and under their names, the
+ * structure and the entries; then what the line looks like once it is done,
+ * unless nothing is open.
+ *
+ * WHAT THE STRUCTURE IS STANDS AT ITS BOX (maintainer, 24.12.2026). As a
+ * sentence over the table it named „RIS‑Format" twice, one line apart.
  *
  * WHAT IS THERE AND WHAT IT TAKES ARE TWO COLUMNS, „Heute" and „Es braucht"
  * (maintainer, 24.12.2026). They stood under one another in one cell, and
@@ -11,29 +15,43 @@
  * first, and the right column alone is what there is to do. On a narrow
  * sheet, and for a screen reader, each stands behind its word.
  *
+ * A BOX NOBODY CAN FILL ALONE NAMES WHAT IT WAITS FOR (maintainer,
+ * 24.12.2026), a link to that line of the second list, which opens. It is a
+ * step in the history, unlike the others here: it leads far down the page,
+ * and Back leads to the box again.
+ *
  * WHO HAS A BOX ALREADY belongs to what it takes: each is a link to the
  * same line in their list. A shared line takes one thing as a whole, so its
  * boxes have the first column alone and what it takes stands under them.
  */
 import { VISION_DOC_PARAM, VISION_SOURCE_PARAM, visionSourceId, type VisionStelle } from '#shared/utils/visionAddress'
-import { VISION_LISTE_DE as DE, visionSchonBei, type VisionListenzeile } from '~/utils/visionHaekchen'
+import { VISION_LISTE_DE as DE, visionSchonBei, visionWartetAuf, type VisionListenpunkt, type VisionListenzeile } from '~/utils/visionHaekchen'
 
 /** `stelle`: whose list it is; none for a line that is done once for all ten, where nobody has it before the others. */
 const props = defineProps<{ zeile: VisionListenzeile; stelle?: VisionStelle }>()
+const route = useRoute()
 
-const punkte = computed(() => [
-  ...(props.zeile.struktur ? [{ key: 'struktur', regel: undefined, ...props.zeile.struktur }] : []),
-  ...props.zeile.angaben,
-].map((p) => ({ ...p, schon: p.stand === 'fehlt' && props.stelle ? visionSchonBei(props.zeile.key, p.key, props.stelle) : null })))
+/** A box as a row. `was`: what the structure's name means. */
+type Punkt = VisionListenpunkt & { was?: string }
+const mitSchon = (p: Punkt) => ({ ...p, schon: p.stand === 'fehlt' && props.stelle ? visionSchonBei(props.zeile.key, p.key, props.stelle) : null })
+/** The closed line's two columns as parts. A shared line has no structure, so its one part needs no name. */
+const teile = computed(() => {
+  const { struktur, angaben } = props.zeile
+  const alle: { key: string; name?: string; punkte: readonly Punkt[] }[] = struktur
+    ? [{ key: 'struktur', name: DE.struktur, punkte: [{ key: 'struktur', ...struktur }] }, { key: 'angaben', name: DE.kopf.angaben, punkte: angaben }]
+    : [{ key: 'angaben', punkte: angaben }]
+  return alle.map((t) => ({ ...t, punkte: t.punkte.map(mitSchon), mitBraucht: t.punkte.some((p) => p.braucht) }))
+})
 
-const mitBraucht = computed(() => punkte.value.some((p) => p.braucht))
+const mitBraucht = computed(() => teile.value.some((t) => t.mitBraucht))
 const schluss = computed(() => [
   ...(props.zeile.braucht ? [{ was: DE.braucht, text: props.zeile.braucht }] : []),
-  ...(punkte.value.some((p) => p.stand !== 'ja') ? [{ was: DE.wie, text: props.zeile.wie }] : []),
+  ...(teile.value.some((t) => t.punkte.some((p) => p.stand !== 'ja')) ? [{ was: DE.wie, text: props.zeile.wie }] : []),
 ])
 
 const ZWEI = '@[44rem]:grid @[44rem]:grid-cols-[11.75rem_minmax(0,1fr)] @[44rem]:gap-x-6'
 const DREI = '@[44rem]:grid @[44rem]:grid-cols-[11.75rem_minmax(0,1fr)_minmax(0,1fr)] @[44rem]:gap-x-6'
+/** One grid for both parts, so that their columns stand under one another. */
 const spalten = computed(() => (mitBraucht.value ? DREI : ZWEI))
 /** The column's name in the cell: read out always, seen where there are no columns. */
 const WORT = 'font-medium text-ink @[44rem]:sr-only'
@@ -41,25 +59,31 @@ const WORT = 'font-medium text-ink @[44rem]:sr-only'
 
 <template>
   <div class="text-sm leading-relaxed text-ink-secondary">
-    <p v-if="zeile.struktur" class="mb-4 first-letter:uppercase"><span class="font-medium text-ink">{{ zeile.struktur.name }}:</span> {{ zeile.struktur.was }}</p>
-    <div class="hidden pb-1.5 text-xs font-semibold" :class="spalten" aria-hidden="true">
-      <span class="col-start-2">{{ DE.heuteSpalte }}</span><span v-if="mitBraucht">{{ DE.braucht }}</span>
-    </div>
-    <!-- Where nothing stands over the boxes, the sheet's own edge is the line. -->
-    <dl class="divide-y divide-hairline border-hairline" :class="zeile.struktur ? 'border-t' : '-mt-3 @[44rem]:mt-0 @[44rem]:border-t'">
-      <div v-for="p in punkte" :key="p.key" class="space-y-1 py-3 @[44rem]:space-y-0" :class="spalten">
-        <dt class="font-medium text-ink"><VisionPunkt :stand="p.stand" :name="p.name" /></dt>
-        <dd class="pl-6 @[44rem]:pl-0"><span :class="WORT">{{ DE.heuteSpalte }}: </span>{{ p.worte }}</dd>
-        <dd v-if="p.braucht" class="space-y-1 pl-6 @[44rem]:pl-0">
-          <p><span :class="WORT">{{ DE.braucht }}</span> <span class="@[44rem]:inline-block @[44rem]:first-letter:uppercase">{{ p.braucht }}</span></p>
-          <p v-if="p.regel">{{ p.regel }}</p>
-          <p v-if="p.schon">
-            <template v-if="p.schon.length">{{ DE.schonBei }}<template v-for="(s, i) in p.schon" :key="s.key">{{ i ? ', ' : ' ' }}<NuxtLink :to="{ query: { [VISION_SOURCE_PARAM]: visionSourceId(s.key), [VISION_DOC_PARAM]: zeile.key } }" replace class="link-inline">{{ s.name }}</NuxtLink></template></template>
-            <template v-else>{{ p.regel ? DE.nochNiemandGanz : DE.nochNiemand }}</template>
-          </p>
-        </dd>
+    <section v-for="(t, ti) in teile" :key="t.key" :class="ti > 0 && 'mt-5'">
+      <div class="pb-1.5 text-xs font-semibold" :class="[spalten, !t.name && 'hidden']">
+        <h5 v-if="t.name">{{ t.name }}</h5>
+        <span class="col-start-2 hidden @[44rem]:block" aria-hidden="true">{{ DE.heute }}</span><span v-if="t.mitBraucht" class="hidden @[44rem]:block" aria-hidden="true">{{ DE.braucht }}</span>
       </div>
-    </dl>
+      <!-- On a phone nothing stands over an unnamed part, and the sheet's own edge is the line. -->
+      <dl class="divide-y divide-hairline border-hairline" :class="t.name ? 'border-t' : '-mt-3 @[44rem]:mt-0 @[44rem]:border-t'">
+        <div v-for="p in t.punkte" :key="p.key" class="space-y-1 py-3 @[44rem]:space-y-0" :class="spalten">
+          <dt>
+            <VisionPunkt :stand="p.stand" :name="p.name" class="font-medium text-ink" />
+            <p v-if="p.was" class="mt-1 pl-6">{{ p.was }}</p>
+          </dt>
+          <dd class="pl-6 @[44rem]:pl-0"><span :class="WORT">{{ DE.heute }}: </span>{{ p.worte }}</dd>
+          <dd v-if="p.braucht" class="space-y-1 pl-6 @[44rem]:pl-0">
+            <p><span :class="WORT">{{ DE.braucht }}</span> <span class="@[44rem]:inline-block @[44rem]:first-letter:uppercase">{{ p.braucht }}</span></p>
+            <p v-if="p.wartetAuf">{{ DE.wartetAuf }} <NuxtLink :to="{ query: { ...route.query, [VISION_DOC_PARAM]: p.wartetAuf }, hash: `#dokument-${p.wartetAuf}` }" class="link-inline">{{ visionWartetAuf(p.wartetAuf) }}</NuxtLink></p>
+            <p v-if="p.regel">{{ p.regel }}</p>
+            <p v-if="p.schon">
+              <template v-if="p.schon.length">{{ DE.schonBei }}<template v-for="(s, i) in p.schon" :key="s.key">{{ i ? ', ' : ' ' }}<NuxtLink :to="{ query: { [VISION_SOURCE_PARAM]: visionSourceId(s.key), [VISION_DOC_PARAM]: zeile.key } }" replace class="link-inline">{{ s.name }}</NuxtLink></template></template>
+              <template v-else>{{ p.regel ? DE.nochNiemandGanz : DE.nochNiemand }}</template>
+            </p>
+          </dd>
+        </div>
+      </dl>
+    </section>
     <dl v-if="schluss.length" class="space-y-2 border-t border-hairline pt-4">
       <div v-for="z in schluss" :key="z.was" :class="ZWEI">
         <dt class="font-medium text-ink">{{ z.was }}</dt>

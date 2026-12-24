@@ -15,6 +15,14 @@
  * every table on a `TableFrame`. On a narrow sheet the boxes stand under one
  * another and there are no columns to name.
  *
+ * A CLOSED LINE SAYS WHAT THERE IS AND WHAT IS NOT, by its boxes alone. What
+ * a document is in today („Website und PDF") stood in brackets behind the
+ * structure until the opened line said it under „Heute" (maintainer,
+ * 24.12.2026).
+ *
+ * WHO CAN FILL HOW MANY OF THE EMPTY BOXES stands under each one's name
+ * (maintainer, 24.12.2026), where its own lines begin.
+ *
  * THE COUNT is of the boxes beside it (maintainer, 24.12.2026). A
  * publisher's own stands at its name in the choice (`VisionListe`).
  */
@@ -33,6 +41,9 @@ const props = defineProps<{
 /* What is done once for all ten has no structure, and its entries take that column too. */
 const mitStruktur = computed(() => props.gruppen.some((g) => g.zeilen.some((z) => z.struktur)))
 
+/* Who can fill how many: only for a publisher's own, since in the shared list nobody waits for another. */
+const mitWerKann = computed(() => props.gruppen.map((g) => ({ ...g, werKann: props.stelle ? DE.werKann(g) : null })))
+
 const route = useRoute()
 const offen = computed(() => visionOpenAt(route.query[VISION_DOC_PARAM], VISION_LISTENZEILEN, []))
 const isOpen = (key: string) => offen.value?.zeile === key
@@ -44,10 +55,11 @@ const stay = useStayPut(() => offen.value)
   <div class="sticky top-0 z-10 hidden border-b border-hairline bg-surface px-5 py-2.5 text-xs font-semibold text-ink-secondary" :class="VISION_LISTE_COLUMNS" aria-hidden="true">
     <span class="pl-6">{{ kopf.zeile }}</span><span v-if="mitStruktur">{{ DE.struktur }}</span><span :class="!mitStruktur && 'col-span-2'">{{ kopf.angaben }}</span>
   </div>
-  <section v-for="(g, gi) in gruppen" :key="g.name" :class="gi > 0 && 'border-t border-hairline'">
+  <section v-for="(g, gi) in mitWerKann" :key="g.name" :class="gi > 0 && 'border-t border-hairline'">
     <div class="px-5 pt-4 pb-1">
       <h4 class="card-heading">{{ g.name }}</h4>
       <p v-if="g.dazu" class="text-sm leading-relaxed text-ink-secondary">{{ g.dazu }}</p>
+      <p v-if="g.werKann" class="text-sm leading-relaxed text-ink-secondary">{{ g.werKann.before }}<NuxtLink v-if="g.werKann.link" :to="{ query: route.query, hash: '#fuer-alle' }" class="link-inline">{{ g.werKann.link }}</NuxtLink>.</p>
     </div>
     <ul role="list" class="pb-2">
       <li v-for="z in g.zeilen" :id="`dokument-${z.key}`" :key="z.key" :data-deep-link="isOpen(z.key) || undefined" class="scroll-mt-4 @[44rem]:scroll-mt-12">
@@ -68,9 +80,7 @@ const stay = useStayPut(() => offen.value)
             </div>
           </div>
           <!-- On a phone the entries stand under the structure they belong in. -->
-          <VisionPunkt v-if="z.struktur" :stand="z.struktur.stand" :name="z.struktur.name" class="mt-2.5 ml-6 font-medium @[44rem]:mt-0 @[44rem]:ml-0">
-            <span v-if="z.struktur.heute" class="font-normal text-ink-secondary"> ({{ z.struktur.heute === 'fehlt' ? DE.fehltHeute : `${DE.heute} ${z.struktur.heute}` }})</span>
-          </VisionPunkt>
+          <VisionPunkt v-if="z.struktur" :stand="z.struktur.stand" :name="z.struktur.name" class="mt-2.5 ml-6 font-medium @[44rem]:mt-0 @[44rem]:ml-0" />
           <!-- Only a word too long for a phone's column is hyphenated („Verfahrensnummer"). Beside the structure there is room for two columns of entries only on a wide sheet: before, „Stellungnahmen" ran over the edge. -->
           <ul role="list" class="mt-2.5 ml-6 grid hyphens-auto [hyphenate-limit-chars:16] grid-cols-1 content-start gap-x-5 gap-y-2 @[22rem]:grid-cols-2 @[44rem]:mt-0 @[44rem]:ml-0" :class="z.struktur ? '@[44rem]:grid-cols-1 @[52rem]:grid-cols-2' : '@[44rem]:col-span-2'">
             <li v-for="a in z.angaben" :key="a.key">

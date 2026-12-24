@@ -586,10 +586,10 @@ Kurzinhalt, Würdigung).
 | Wien | Antrag von Abgeordneten | Als Gesetzesantrag erkennbar | vorhanden | alle 89 „Initiativanträge“ der 21. und 22. Wahlperiode sind Gesetzesanträge |
 | Wien | Antrag von Abgeordneten | Welche Klubs ihn einbringen | vorhanden | bei allen 32 seit Oktober 2024 |
 | Wien | Antrag von Abgeordneten | Was daraus wurde | fehlt ganz oder teils | zu 5 der 66 der 21. Wahlperiode gibt es keinen Gesetzesentwurf; die Einträge von dreien (gelesen am 24.12.2026) enden mit „Zugewiesen zu“ |
-| Bundeskanzleramt | RIS für die Länder öffnen | Für ihre Entwürfe | fehlt ganz oder teils | Anwendung `Begut`: nur der Bund |
-| Bundeskanzleramt | RIS für die Länder öffnen | Für ihre Vorlagen | fehlt ganz oder teils | Anwendung `RegV`: nur der Bund |
-| Bundeskanzleramt | RIS für die Länder öffnen | Für Anträge von Abgeordneten | fehlt ganz oder teils | keine Anwendung dafür |
-| Bundeskanzleramt | RIS für die Länder öffnen | Für beschlossene Texte | fehlt ganz oder teils | keine Anwendung dafür; im RIS steht erst das Gesetzblatt |
+| Bundeskanzleramt | RIS für weitere Dokumente öffnen | Für Entwürfe der Länder | fehlt ganz oder teils | Anwendung `Begut`: nur der Bund |
+| Bundeskanzleramt | RIS für weitere Dokumente öffnen | Für Vorlagen der Länder | fehlt ganz oder teils | Anwendung `RegV`: nur der Bund |
+| Bundeskanzleramt | RIS für weitere Dokumente öffnen | Für Anträge von Abgeordneten | fehlt ganz oder teils | keine Anwendung dafür |
+| Bundeskanzleramt | RIS für weitere Dokumente öffnen | Für beschlossene Texte | fehlt ganz oder teils | keine Anwendung dafür; im RIS steht erst das Gesetzblatt |
 | Bundeskanzleramt | Felder im RIS anlegen | Stellungnahme an | fehlt ganz oder teils | Felder der Anwendung `Begut`, gelesen am 24.12.2026 an zehn Einträgen (`docs/api-exploration.md`, Abschnitt 2) |
 | Bundeskanzleramt | Felder im RIS anlegen | EU‑Richtlinie beim Entwurf | fehlt ganz oder teils | dieselben zehn Einträge und zehn Vorlagen: kein `CelexNummer`; bei `LgblAuth` und `BgblAuth` gibt es das Feld |
 | Bundeskanzleramt | Felder im RIS anlegen | Station davor | fehlt ganz oder teils | die Zählung oben: drei Arten, auf die Vorlage zu verweisen, und beim Bund nur die Nummer (`vision-datenstruktur.md`, Abschnitt 1); für den Entwurf kein Feld in `RegV` |

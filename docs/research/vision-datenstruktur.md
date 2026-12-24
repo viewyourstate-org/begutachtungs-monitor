@@ -268,8 +268,8 @@ Browser öffnen. Der Vorschlag verwendet nur die Namen der Felder.
 
 ## 6. So entstehen die Kästchen
 
-Je Dokument eine Zeile. Vorne steht, was sein soll, mit Kästchen; in Klammer,
-was heute ist. Dahinter die Angaben, jede mit Kästchen.
+Je Dokument eine Zeile. Vorne steht, was sein soll, mit Kästchen. Dahinter die
+Angaben, jede mit Kästchen. Was heute ist, steht in der aufgeklappten Zeile.
 
 **Die Regel, in dieser Reihenfolge:**
 
