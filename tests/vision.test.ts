@@ -203,7 +203,7 @@ describe('the checklist', () => {
     for (const { name, zeilen } of listen) {
       for (const z of zeilen) {
         const kurz = Object.values(VISION_STANDARD_DE).find((k) => VISION_VORSCHLAG.find((g) => g.name === z.struktur!.name)!.text.startsWith(k))!
-        expect(z.struktur!.worte.startsWith(kurz), `${name}: ${z.name}`).toBe(true)
+        expect(z.struktur!.was, `${name}: ${z.name}`).toBe(kurz)
       }
     }
   })
@@ -232,7 +232,7 @@ describe('the checklist', () => {
     for (const { name, zeilen } of listen) {
       const box = zeilen.flatMap((z) => z.angaben).find((a) => a.key === 'antwort')!
       expect(Boolean(box.regel), name).toBe(box.stand !== 'ja')
-      if (box.regel) expect(box.regel, name).toMatch(/die letzten fünf Vorlagen mit Stellungnahmen alle vier Punkte erfüllen/)
+      if (box.regel) expect(box.regel, name).toMatch(/wenn fünf Vorlagen in Folge so eine Liste haben/)
     }
   })
 
@@ -326,12 +326,13 @@ describe('the checklist', () => {
     }
   })
 
-  it('says at every open box what it takes, and at no other', () => {
+  it('says at every box without a tick what it takes, and at no other', () => {
     for (const { name, zeilen } of listen) {
       for (const z of zeilen) {
         for (const p of [z.struktur!, ...z.angaben]) {
-          if (p.stand === 'fehlt') expect(p.braucht, `${name}, ${z.name}, ${p.name}`).toMatch(/^[a-zäöü].*\.$/)
-          else expect(p.braucht, `${name}, ${z.name}, ${p.name}`).toBeUndefined()
+          const wo = `${name}, ${z.name}, ${p.name}`
+          if (p.stand === 'ja') expect(p.braucht, wo).toBeUndefined()
+          else expect(p.braucht, wo).toMatch(p.stand === 'gesperrt' ? /^die Erlaubnis, dass Programme dort lesen\.$/ : /^[a-zäöü].*\.$/)
         }
       }
     }

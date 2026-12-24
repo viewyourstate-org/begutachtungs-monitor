@@ -91,9 +91,9 @@ interface DokumentDef {
 }
 
 const RIS_FELD = 'ein Feld im RIS. Das legt das Bundeskanzleramt an.'
-const LIZENZ_SATZ = 'einen Satz, dass man die Dokumente weiterverwenden darf, am einfachsten mit CC BY 4.0. Einer für alle genügt.'
+const LIZENZ_SATZ = 'einen Satz, dass man die Dokumente weiterverwenden darf, am einfachsten mit CC\u00A0BY\u00A04.0. Einer für alle genügt.'
 const VERZEICHNIS = 'einen einzigen Eintrag dort (DCAT‑AP). Er sagt, wo die Daten liegen und unter welcher Lizenz man sie weiterverwenden darf.'
-const LIZENZ_LANDTAG = 'einen Satz, dass man die Dokumente weiterverwenden darf, am einfachsten mit CC BY 4.0. Einer für alle genügt, auch am Eintrag auf data.gv.at.'
+const LIZENZ_LANDTAG = 'einen Satz, dass man die Dokumente weiterverwenden darf, am einfachsten mit CC\u00A0BY\u00A04.0. Einer für alle genügt, auch am Eintrag auf data.gv.at.'
 
 /**
  * Of the last ten Vorlagen to whose draft there are published Stellungnahmen,
@@ -159,12 +159,13 @@ export const VISION_DOKUMENTE: readonly DokumentDef[] = [
         von: antworten,
         zahl: (stelle) => (VISION_ANTWORTEN[stelle] === null ? undefined : `in ${VISION_ANTWORTEN[stelle]} von 10 Vorlagen`),
         braucht: {
-          land: 'neben jeder Vorlage eine Liste, die auf jede Stellungnahme antwortet. Was darin steht, sagen die vier Punkte in unserem Vorschlag unten.',
-          bund: 'neben jeder Vorlage eine Liste, die auf jede Stellungnahme antwortet, und ein Feld dafür im RIS. Das legt das Bundeskanzleramt an. Was in der Liste steht, sagen die vier Punkte in unserem Vorschlag unten.',
+          land: 'neben jeder Vorlage eine Liste, die auf jede Stellungnahme antwortet. Was hineingehört, steht unten in unserem Vorschlag.',
+          bund: 'neben jeder Vorlage eine Liste, die auf jede Stellungnahme antwortet. Was hineingehört, steht unten in unserem Vorschlag. Dazu ein Feld im RIS, das das Bundeskanzleramt anlegt.',
         },
         bundMit: 'bundeskanzleramt',
         // It comes with every Vorlage, while most boxes are set up once: so a rule of its own (maintainer, 24.12.2026).
-        regel: 'Angehakt wird es, wenn die letzten fünf Vorlagen mit Stellungnahmen alle vier Punkte erfüllen. Fehlt danach einmal etwas, steht es dabei. Fehlt es öfter, ist das Häkchen wieder weg.',
+        // When the tick is lost again stands in the memo alone (`vision-datenstruktur.md`, section 6), as long as nobody has one.
+        regel: 'Das Häkchen gibt es, wenn fünf Vorlagen in Folge so eine Liste haben.',
       },
       { key: 'lizenz', name: 'Lizenz', von: lizenz, braucht: LIZENZ_SATZ },
     ],
@@ -423,7 +424,7 @@ export interface VisionListenpunkt {
   worte: string
   /** The month a tick came, once one is added after the end of 2026. */
   seit?: string
-  /** What it takes, for an open box; read on after „Es braucht". */
+  /** What it takes, for a box without a tick; read on after „Es braucht". */
   braucht?: string
   /** Who else has to act, for an open box. */
   mit?: VisionMit
@@ -435,17 +436,18 @@ export interface VisionListenpunkt {
 export interface VisionListenzeile {
   key: string
   name: string
-  /** Null for a line that is about no document (what holds for all ten). */
-  struktur: { name: string; stand: VisionHaken; heute: string | null; worte: string; braucht?: string; mit?: VisionMit } | null
+  /** Null for a line that is about no document (what holds for all ten). `was`: what its name means. */
+  struktur: { name: string; was: string; stand: VisionHaken; heute: string | null; worte: string; braucht?: string; mit?: VisionMit } | null
   angaben: readonly VisionListenpunkt[]
   /** What the whole line takes, where that is not said per box. */
   braucht?: string
   wie: string
 }
 
-/** Only an open box takes something: a closed register is said once per line (`VISION_LISTE_DE.gesperrt`). */
+/** A ticked box takes nothing, and one nobody could look at takes the same everywhere. */
 const brauchtFuer = (stelle: VisionStelle, stand: VisionHaken, braucht?: Braucht): string | undefined => {
-  if (stand !== 'fehlt' || !braucht) return undefined
+  if (stand === 'gesperrt') return 'die Erlaubnis, dass Programme dort lesen.'
+  if (stand === 'ja' || !braucht) return undefined
   return typeof braucht === 'string' ? braucht : stelle === 'bund' ? braucht.bund : braucht.land
 }
 const angabe = (stelle: VisionStelle, dokument: DokumentDef, a: AngabeDef): VisionListenpunkt => {
@@ -457,11 +459,11 @@ const zeile = (stelle: VisionStelle, d: DokumentDef): VisionListenzeile => {
   const heute = alle[d.key]
   const stand = heute === null ? 'ja' : 'fehlt'
   // In the opened words a register is said whose it is; in the brackets of the closed line there is no room.
-  const heuteWorte = heute === null ? da?.[d.key] : heute === 'fehlt' ? 'Fehlt heute.' : `Heute: ${heute.replace('Register', 'Register des Landtags')}.`
+  const worte = heute === null ? da?.[d.key] ?? 'Steht im RIS.' : `${heute.replace('Register', 'Register des Landtags').replace(/^./, (c) => c.toUpperCase())}.`
   return {
     key: d.key,
     name: d.name,
-    struktur: { name: d.struktur.name, stand, heute, worte: [d.struktur.was, heuteWorte].filter(Boolean).join(' '), braucht: brauchtFuer(stelle, stand, d.struktur.braucht), mit: stand === 'fehlt' ? d.struktur.mit : undefined },
+    struktur: { name: d.struktur.name, was: d.struktur.was, stand, heute, worte, braucht: brauchtFuer(stelle, stand, d.struktur.braucht), mit: stand === 'fehlt' ? d.struktur.mit : undefined },
     angaben: d.angaben.map((a) => angabe(stelle, d, a)),
     wie: d.wie,
   }
@@ -640,6 +642,8 @@ export const VISION_LISTE_DE = {
   kopf: { zeile: 'Dokument', angaben: 'Angaben' },
   kopfFuerAlle: { zeile: 'Was', angaben: 'Im Einzelnen' },
   heute: 'heute',
+  /** Over the two columns of an opened line: what is there, and what it takes. */
+  heuteSpalte: 'Heute',
   /** In the brackets, where there is no such document at all. */
   fehltHeute: 'fehlt heute',
   seit: 'seit',
@@ -663,8 +667,6 @@ export const VISION_LISTE_DE = {
   /** For a box with a rule of its own: some do it for a part of their Vorlagen. */
   nochNiemandGanz: 'Vollständig noch nirgends vorhanden.',
   braucht: 'Es braucht',
-  /** Once per line that has a box struck through. */
-  gesperrt: { name: 'Für Programme gesperrt', text: 'die Erlaubnis, dass Programme dort lesen.' },
   wie: 'So sieht es dann aus',
   /** The day the list was read, as the credit line prints it. */
   asOf: '24.12.2026',

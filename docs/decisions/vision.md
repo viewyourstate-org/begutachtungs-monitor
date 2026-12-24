@@ -386,7 +386,10 @@ table. What an entry holds, and the other areas: `docs/decisions.md`.
   good the monitor does not judge, and the page says so. Wien has no number,
   since ten cannot be counted there, and Tirol none, since its register is
   closed to programs. For some hours the box only said that it was a
-  practice, which told nobody when it is reached.
+  practice, which told nobody when it is reached. The box says the rule in one
+  sentence, five Vorlagen in a row with such a list: without it nobody
+  understands why nine out of ten leave it empty. What makes it lose the tick
+  again stands in the memo alone, as long as nobody has one.
 - **A button beside the choice copies the chosen list's address**
   (24.12.2026), since the list is there to be passed on. A line below both
   lists said until then that the browser's address could be.
@@ -426,6 +429,16 @@ table. What an entry holds, and the other areas: `docs/decisions.md`.
   „a sentence beside the document" with „an agreement with the
   Bundeskanzleramt". Only the shared lines, which one body does as a whole,
   keep one for the line.
+- **An opened line has two columns, „Heute" and „Es braucht"** (maintainer,
+  24.12.2026). Both stood under one another in one cell, after the
+  explanation of the structure and before who has it already, and only the
+  second had a word before it: that the first sentence is the state of today
+  had to be guessed. Turning the order round would have moved the question,
+  not answered it. Now neither comes first, and the right column alone is
+  what there is to do. What the structure is stands once over both, since it
+  is neither. A box struck through names what it takes in its own row, as an
+  empty cell there would read as nothing to do. On a phone each stands
+  behind its word.
 - **A ticked box is „vorhanden", never „erledigt"** (maintainer,
   24.12.2026), in the legend, the opened line, the words for a mail and the
   memo's rows. A box says what can be found, not that somebody worked off a

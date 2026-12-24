@@ -71,8 +71,8 @@ const stay = useStayPut(() => offen.value)
           <VisionPunkt v-if="z.struktur" :stand="z.struktur.stand" :name="z.struktur.name" class="mt-2.5 ml-6 font-medium @[44rem]:mt-0 @[44rem]:ml-0">
             <span v-if="z.struktur.heute" class="font-normal text-ink-secondary"> ({{ z.struktur.heute === 'fehlt' ? DE.fehltHeute : `${DE.heute} ${z.struktur.heute}` }})</span>
           </VisionPunkt>
-          <!-- Only a word too long for a phone's column is hyphenated („Verfahrensnummer"). -->
-          <ul role="list" class="mt-2.5 ml-6 grid hyphens-auto [hyphenate-limit-chars:16] grid-cols-1 content-start gap-x-5 gap-y-2 @[22rem]:grid-cols-2 @[44rem]:mt-0 @[44rem]:ml-0" :class="!z.struktur && '@[44rem]:col-span-2'">
+          <!-- Only a word too long for a phone's column is hyphenated („Verfahrensnummer"). Beside the structure there is room for two columns of entries only on a wide sheet: before, „Stellungnahmen" ran over the edge. -->
+          <ul role="list" class="mt-2.5 ml-6 grid hyphens-auto [hyphenate-limit-chars:16] grid-cols-1 content-start gap-x-5 gap-y-2 @[22rem]:grid-cols-2 @[44rem]:mt-0 @[44rem]:ml-0" :class="z.struktur ? '@[44rem]:grid-cols-1 @[52rem]:grid-cols-2' : '@[44rem]:col-span-2'">
             <li v-for="a in z.angaben" :key="a.key">
               <VisionPunkt :stand="a.stand" :name="a.name"><span v-if="a.seit || a.zahl" class="text-ink-secondary"> ({{ a.zahl ?? `${DE.seit} ${a.seit}` }})</span></VisionPunkt>
             </li>
