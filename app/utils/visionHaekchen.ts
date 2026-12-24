@@ -718,7 +718,7 @@ export const VISION_LISTE_DE = {
   /** The words the row of parts uses for it; „Was noch fehlt" is the second part's name. */
   heading: 'Der Stand bei Bund und Ländern',
   /** What it shows, the word of the section before in the list's own signs, then the yardstick, linked: it is ours, and nobody is bound by it. */
-  lead: { before: 'Die Liste zeigt für den Bund und jedes der neun Länder, was schon vorhanden ist und was noch fehlt. Jede Lücke ist hier ein Kästchen ohne Häkchen. Der Maßstab ist ', link: 'unser Vorschlag', after: ' weiter unten, keine Vorschrift.' },
+  lead: { before: 'Die Liste zeigt für den Bund und jedes der neun Länder, was schon vorhanden ist und was noch fehlt. Der Maßstab ist ', link: 'unser Vorschlag', after: ' weiter unten, keine Vorschrift.' },
   wahl: 'Bund oder Land',
   /** Over the ten links, as long as nobody has chosen. */
   welche: 'Welche Liste?',
