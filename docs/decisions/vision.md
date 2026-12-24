@@ -222,7 +222,21 @@ table. What an entry holds, and the other areas: `docs/decisions.md`.
   the same at the Bund, or a Ministerium does not find itself.
 - **Who does it already comes from the inventory** (`geloest`) wherever that
   holds the answer; what they do only in part is said with them („in eigener
-  Datenstruktur"). „Noch niemand" stands where we found none.
+  Datenstruktur", „noch ohne feste Adresse"). „Schon heute:" stands in every
+  line, though it repeats: said once in the head, a bare „Bund" under a
+  change of the Landtag was read as the one who has to act.
+- **An opened change says whose today it tells** („Heute in Salzburg",
+  `desLandes`): who opens it from another Land would read it as their own.
+  Where the others stand is the overview's to say, and the lead links it.
+- **What a change hangs on names the other's number and who it is**
+  („als Daten erst mit Nr. 13 (Bund und Länder)"): a number alone left open
+  who has to be asked.
+- **What the institutions already do among themselves is said** (24.12.2026).
+  Ministerien and Länder enter what they transpose, planned measures too, in
+  a database of the Bundeskanzleramt (EUREP), which reports it to the
+  Commission. The page had read as if nobody knew who still has to act; who
+  works there would have put it away at that sentence. What is missing is
+  the public side, and the page says that much and no more.
 - **Who runs a system puts a standard in place, who writes fills in its
   fields.** „A Ministerium makes ELI‑DL" is wrong, and a reader from the RIS
   sees it at once; what each has to do stands in the opened line.

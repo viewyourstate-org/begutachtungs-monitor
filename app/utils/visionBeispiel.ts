@@ -53,8 +53,8 @@ export const VISION_BEISPIEL: Readonly<Record<VisionFrage, Readonly<Record<Visio
     eu: { stand: 'ja', heute: 'im Amtsblatt bei EUR-Lex', ziel: 'dauerhaft, unter derselben Adresse' },
     entwurf: { stand: 'teils', heute: 'alle Entwürfe seit 2004 auf der Website des Landes', ziel: 'dauerhaft, unter derselben Adresse' },
     begutachtung: { stand: 'teils', heute: 'die Stellungnahmen bleiben beim Entwurf; von der Frist zeigt das Land später nur noch den Beginn', ziel: 'Frist und Stellungnahmen bleiben dauerhaft' },
-    vorlage: { stand: 'teils', heute: 'alle Vorlagen seit Mai 1994 im Register des Landtags', ziel: 'dauerhaft, unter derselben Adresse' },
-    landtag: { stand: 'teils', heute: 'Ausschussberichte und Protokolle seit Mai 1994 im Register des Landtags', ziel: 'dauerhaft, unter derselben Adresse' },
+    vorlage: { stand: 'teils', heute: 'im Register des Landtags, nach dessen Angabe alle Vorlagen seit Mai 1994', ziel: 'dauerhaft, unter derselben Adresse' },
+    landtag: { stand: 'teils', heute: 'im Register des Landtags, nach dessen Angabe Ausschussberichte und Protokolle seit Mai 1994', ziel: 'dauerhaft, unter derselben Adresse' },
     gesetzblatt: { stand: 'ja', heute: 'amtliche Fassung im RIS', ziel: 'dauerhaft, unter derselben Adresse' },
   },
   ereignis: {

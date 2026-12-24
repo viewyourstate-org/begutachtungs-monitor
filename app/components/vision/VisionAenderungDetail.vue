@@ -7,12 +7,13 @@
  */
 import { VISION_AENDERN_DE as DE, VISION_BRAUCHT_DE, type VisionAenderung } from '~/utils/visionAenderungen'
 
-const props = defineProps<{ aenderung: VisionAenderung }>()
+/** `desLandes`: „Heute" is the example's Land, not everyone's (`VisionInstitution`). */
+const props = defineProps<{ aenderung: VisionAenderung; desLandes?: boolean }>()
 
 const zeilen = computed((): { was: string; text: readonly { lead?: string; text: string }[] }[] => {
   const a = props.aenderung
   return [
-    { was: DE.felder.heute, text: [{ text: a.heute }] },
+    { was: props.desLandes ? DE.felder.heuteDort : DE.felder.heute, text: [{ text: a.heute }] },
     { was: DE.felder.ziel, text: [{ lead: a.ort, text: a.neu }] },
     { was: DE.felder.schon, text: [{ text: a.schon }] },
     { was: DE.felder.braucht, text: [{ text: VISION_BRAUCHT_DE[a.braucht] }, ...(a.dazu ? [{ text: a.dazu }] : [])] },
@@ -25,7 +26,7 @@ const zeilen = computed((): { was: string; text: readonly { lead?: string; text:
 
 <template>
   <dl class="space-y-2 text-sm leading-relaxed text-ink-secondary">
-    <div v-for="z in zeilen" :key="z.was" class="grid gap-x-6 @[40rem]:grid-cols-[7.5rem_minmax(0,1fr)]">
+    <div v-for="z in zeilen" :key="z.was" class="grid gap-x-6 @[40rem]:grid-cols-[8.5rem_minmax(0,1fr)]">
       <dt class="font-medium text-ink">{{ z.was }}</dt>
       <dd>
         <p v-for="t in z.text" :key="t.text"><span v-if="t.lead" class="font-medium text-ink">{{ t.lead }}: </span><VisionText :text="t.text" /></p>

@@ -78,7 +78,7 @@ export const VISION_TEILE_DE = {
   },
   aendern: {
     description: 'Was Ministerien, Landesregierungen, Landtage und das Bundeskanzleramt tun können, damit man den Weg jedes Gesetzes verfolgen kann, mit welchem Standard, und Antworten auf Fragen und Einwände.',
-    lead: ['Vom Entwurf bis zum Gesetzblatt sollte man den Weg jedes Gesetzes verfolgen können, beim Bund und in jedem Land. Das meiste dafür gibt es schon: das RIS als gemeinsamen Ort und offene Standards. Niemand muss warten, bis alle so weit sind. Jede Institution kann bei sich anfangen.', 'Wer mitmacht, hat selbst etwas davon: Eine Abfrage zeigt, was die anderen neun vorbereiten, jede Angabe wird nur einmal erfasst, und was veröffentlicht ist, muss niemand auf Anfrage heraussuchen.'],
+    lead: ['Vom Entwurf bis zum Gesetzblatt sollte man den Weg jedes Gesetzes verfolgen können, beim Bund und in jedem Land. Das meiste dafür gibt es schon: das RIS als gemeinsamen Ort und offene Standards. Niemand muss warten, bis alle so weit sind. Jede Institution kann bei sich anfangen.', 'Wer mitmacht, hat selbst etwas davon: Jede Angabe wird nur einmal erfasst, und was veröffentlicht ist, muss niemand auf Anfrage heraussuchen. Mit jeder Stelle, die dazukommt, zeigt eine Abfrage mehr davon, was die anderen vorbereiten.'],
   },
 } as const
 
@@ -90,7 +90,7 @@ export const VISION_EBENEN_DE = {
   heading: 'Zehn Stellen machen in Österreich Gesetze',
   lead: 'Der Bund und die neun Länder. Die EU gibt Richtlinien vor, die Gemeinden führen Gesetze aus.',
   eu: { name: 'EU', was: 'Verordnungen und Richtlinien', wer: 'Europäisches Parlament und Rat, etwa die Datenschutz-Grundverordnung' },
-  euZuZehn: 'Eine Verordnung der EU gilt direkt. Eine Richtlinie muss erst in ein Gesetz übernommen werden, vom Bund oder vom Land, je nachdem, wer zuständig ist.',
+  euZuZehn: 'Eine Verordnung der EU gilt direkt. Eine Richtlinie muss erst in österreichisches Recht übernommen werden, vom Bund oder vom Land, je nachdem, wer zuständig ist.',
   zehn: { name: 'Bund und Länder', was: 'Gesetze', wer: 'Beide regeln je ihre eigenen Bereiche. In wenigen gibt der Bund die Grundsätze vor und das Land regelt die Einzelheiten, etwa bei den Krankenanstalten.' },
   bund: { name: 'Bund', was: 'Bundesgesetze', wer: 'Nationalrat und Bundesrat, etwa Strafrecht, Mietrecht, Pensionen' },
   laender: { name: 'Länder', was: 'Landesgesetze', wer: 'der Landtag, etwa Bauordnung, Naturschutz, Kindergarten' },
@@ -226,9 +226,9 @@ const VISION_FUNDE: readonly { heading: string; funde: readonly VisionFund[] }[]
         mehr: {
           before: 'So antwortete der Bundeskanzler ',
           link: { label: 'auf eine Anfrage im Nationalrat', href: 'https://www.parlament.gv.at/gegenstand/XXVIII/AB/6045' },
-          after: '. Seine Liste nennt die zuständigen Ministerien einzeln, die Länder nur als „Bundesländer“. Welche davon noch etwas beschließen müssen, bleibt offen.',
+          after: '. Seine Liste nennt die zuständigen Ministerien einzeln, die Länder nur als „Bundesländer“. Welche davon noch etwas beschließen müssen, bleibt offen. Ministerien und Länder tragen ihre Umsetzung in eine Datenbank des Bundeskanzleramts ein (EUREP). Eine öffentliche Fassung haben wir nicht gefunden.',
         },
-        ziel: 'Jedes Gesetz nennt die Richtlinie, die es umsetzt, auch als eigene Angabe im RIS. Dann sieht man für jede Richtlinie, wer sein Gesetz schon beschlossen hat.',
+        ziel: 'Jedes Gesetz nennt im RIS die Richtlinie, die es umsetzt. Dann sieht man für jede Richtlinie, wer sein Gesetz schon beschlossen hat.',
       },
       {
         heading: 'Eine Richtlinie, zehn Gesetzgeber',
@@ -261,7 +261,7 @@ export const VISION_FRAGEN_DE = {
   standard: 'Offener Standard',
   ziel: 'Ziel',
   aenderung: 'Änderung',
-  fuss: 'Die Beispiele gehören zum Salzburger Gesetz weiter unten, mit zwei Ausnahmen: Der Paragraph ist erfunden, und die vier Stufen der Antwort sind ein Ziel.',
+  fuss: 'Die Beispiele gehören zum Salzburger Gesetz weiter unten. Der Paragraph ist erfunden, der Verweis auf den Entwurf und die vier Stufen der Antwort sind ein Ziel.',
 } as const
 
 export type VisionStandard = 'vorhanden' | 'zusage' | 'fehlt'
@@ -293,7 +293,7 @@ export const VISION_FRAGE_DE: Readonly<Record<VisionFrage, { text: string; beisp
     beispiel: ['dauerhaft, unter derselben Adresse'],
     standard: 'zusage',
     standardName: 'Braucht eine Zusage',
-    dazu: 'keinen Standard, sondern das Versprechen jeder Stelle. Für die Verwaltung ist es zum Teil schon Pflicht, für Landtage nicht.',
+    dazu: 'keinen Standard, sondern das Versprechen jeder Stelle',
   },
   ereignis: {
     text: 'Wer was getan hat, an welchem Tag, mit welchem Ergebnis. Dann sieht man jederzeit, wo ein Gesetz gerade steht.',
@@ -307,7 +307,7 @@ export const VISION_FRAGE_DE: Readonly<Record<VisionFrage, { text: string; beisp
     beispiel: [],
     standard: 'vorhanden',
     standardName: 'Akoma Ntoso',
-    dazu: 'internationaler Standard für Gesetzestexte. Das RIS gliedert Gesetze und die Entwürfe des Bundes schon in eigener Form.',
+    dazu: 'internationaler Standard für Gesetzestexte. Das RIS gliedert Gesetze und die Entwürfe des Bundes schon, im eigenen RIS‑Format.',
   },
   zusammenhang: {
     text: 'Jede Station verweist auf die davor, das Gesetz auch auf die Gesetze anderer Ebenen, die es umsetzt oder ausführt. Alle Stationen tragen dieselbe Nummer. So findet ein Programm auch den Weg nach vorne.',
@@ -329,7 +329,7 @@ export const VISION_FRAGE_DE: Readonly<Record<VisionFrage, { text: string; beisp
     beispiel: ['CC BY 4.0'],
     standard: 'vorhanden',
     standardName: 'DCAT‑AP',
-    dazu: 'europäischer Standard für Datenkataloge. Auf data.gv.at ist die Lizenz Pflichtangabe.',
+    dazu: 'europäischer Standard für Datenkataloge wie data.gv.at, mit einer eigenen Angabe für die Lizenz',
   },
 }
 
@@ -416,6 +416,11 @@ export const VISION_SCHLUSS_DE = {
 export type VisionQuelle = readonly (string | { label: string; href: string })[]
 
 /** What the Bund and the Länder publish: the reading the first two parts rest on. */
+/** Who enters what is transposed, and who reports it to the Commission (GZ 2026-0.118.013). */
+const RUNDSCHREIBEN = {
+  label: 'Rundschreiben des Bundeskanzleramts',
+  href: 'https://www.bundeskanzleramt.gv.at/dam/jcr:19904ea2-ee81-44ef-a3dd-1c779bf9cc58/rs_2026-0-118-013_richtlinien-umsetzungsdefizit_nb.pdf',
+}
 const QUELLE_BESTAND: VisionQuelle = ['Was Bund und Länder veröffentlichen, hat der Begutachtungs-Monitor am 23. und 24.12.2026 an ihren Seiten und Registern und an früheren Lesungen geprüft.']
 
 export const VISION_QUELLEN: Readonly<Record<VisionTeil, readonly VisionQuelle[]>> = {
@@ -429,7 +434,9 @@ export const VISION_QUELLEN: Readonly<Record<VisionTeil, readonly VisionQuelle[]
     [
       'Die Meldungen zur Richtlinie (EU) 2023/2413 stammen aus EUR‑Lex, © Europäische Union, abgefragt am 22.12.2026. Die Liste der überfälligen EU‑Richtlinien ist Beilage 5 der ',
       { label: 'Anfragebeantwortung 6045/AB', href: 'https://www.parlament.gv.at/gegenstand/XXVIII/AB/6045' },
-      ' des Bundeskanzlers vom 16.09.2026. Die Entwürfe der Länder zur ',
+      ' des Bundeskanzlers vom 16.09.2026. Die Datenbank EUREP nennt ein ',
+      RUNDSCHREIBEN,
+      ' vom 20.08.2026. Die Entwürfe der Länder zur ',
       { label: 'Richtlinie (EU) 2024/1499', href: '/eu-recht/richtlinie/2024/1499' },
       ' sind gezählt am 23.12.2026.',
     ],
@@ -463,7 +470,9 @@ export const VISION_QUELLEN: Readonly<Record<VisionTeil, readonly VisionQuelle[]
       { label: 'data.gv.at', href: 'https://www.data.gv.at' },
       ', die Entwürfe des Bundes und die Angaben zu EU‑Richtlinien im RIS und die Angaben zur Schweiz bei ',
       { label: 'Fedlex', href: 'https://www.fedlex.admin.ch' },
-      ', ihrem Rechtsportal, sind abgefragt am 23.12.2026, die Meldungen zur Richtlinie (EU) 2023/2413 am 22.12.2026 bei EUR‑Lex, © Europäische Union. Nach Standards und Vorbildern für das Mitreden haben wir am 23.12.2026 in 50 Staaten Europas gesucht, nicht überall gleich gründlich. Feste Stufen für die Antwort auf eine Anregung fanden wir in Estland, Kosovo, Kroatien, Lettland, Serbien, der Slowakei und Tschechien.',
+      ', ihrem Rechtsportal, sind abgefragt am 23.12.2026, die Meldungen zur Richtlinie (EU) 2023/2413 am 22.12.2026 bei EUR‑Lex, © Europäische Union. Wie das Bundeskanzleramt sie weitergibt, steht in seinem ',
+      RUNDSCHREIBEN,
+      ' vom 20.08.2026. Nach Standards und Vorbildern für das Mitreden haben wir am 23.12.2026 in 50 Staaten Europas gesucht, nicht überall gleich gründlich. Feste Stufen für die Antwort auf eine Anregung fanden wir in Estland, Kosovo, Kroatien, Lettland, Serbien, der Slowakei und Tschechien.',
     ],
     [
       'In Salzburg stehen die Regeln des Landtags im Landtags-Geschäftsordnungsgesetz, die Weiterverwendung im Gesetz über Dokumentenweiterverwendung, Datenschutz, Landesstatistik und Geodateninfrastruktur (DDSG-Gesetz). Die Regierungsvorlagen des Bundes sind gezählt unter ',

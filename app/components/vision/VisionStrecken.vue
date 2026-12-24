@@ -70,7 +70,7 @@ const WAY = 'grid grid-cols-5 px-4.25 @[40rem]:px-0'
       </div>
       <!-- The way itself, a dot per station on one line, as the two ways on the first part draw it. -->
       <div class="sticky top-0 z-10 border-b border-hairline bg-surface pt-3 pb-2" :class="COLUMNS" aria-hidden="true">
-        <p class="hidden self-end pb-0.5 pl-18 text-xs leading-tight text-ink-secondary @[40rem]:block"><span class="block font-semibold text-ink">{{ DE.spalte.titel }}</span>{{ DE.spalte.schon }}</p>
+        <span class="hidden self-end pb-0.5 pl-18 text-xs leading-tight font-semibold text-ink @[40rem]:block">{{ DE.spalte }}</span>
         <ol :class="WAY" class="text-center text-[0.6875rem] leading-tight font-semibold text-ink hyphens-manual @[40rem]:text-xs">
           <li v-for="(s, i) in stationen" :key="s.key">
             <VisionWegPunkt :weiter="i < stationen.length - 1" />
@@ -108,7 +108,7 @@ const WAY = 'grid grid-cols-5 px-4.25 @[40rem]:px-0'
                       <span class="sr-only">Nr. {{ a.nr }}: </span>{{ a.titel }}<span class="sr-only">, {{ stretchDe(a) }}, {{ DE.legende[VISION_WER_MIT[a.braucht]] }}</span>
                     </NuxtLink>
                   </p>
-                  <p class="mt-0.5 text-xs leading-normal text-ink-secondary"><span class="@[40rem]:sr-only">{{ DE.felder.schon }}: </span>{{ a.kurz }}</p>
+                  <p class="mt-0.5 text-xs leading-normal text-ink-secondary">{{ DE.felder.schon }}: {{ a.kurz }}</p>
                   <!-- On a phone the standard stands under it, before the bar; aloud it does everywhere. -->
                   <p class="mt-0.5 text-xs leading-normal text-ink-secondary @[40rem]:sr-only">{{ DE.standard }}: <VisionStandards :namen="a.standards" class="font-medium text-ink" /></p>
                 </div>
@@ -119,7 +119,7 @@ const WAY = 'grid grid-cols-5 px-4.25 @[40rem]:px-0'
               <p class="hidden pt-2.5 pr-3 pb-2 pl-4 text-xs leading-snug font-medium text-ink @[40rem]:block" aria-hidden="true"><VisionStandards :namen="a.standards" /></p>
             </div>
             <div :id="detailId(a.nr)" :hidden="!isOpen(a.nr)" class="relative my-1 border-y border-hairline bg-page px-5 py-4">
-              <VisionAenderungDetail v-if="isOpen(a.nr)" :aenderung="a" />
+              <VisionAenderungDetail v-if="isOpen(a.nr)" :aenderung="a" :des-landes="inst.desLandes" />
             </div>
           </li>
         </ul>

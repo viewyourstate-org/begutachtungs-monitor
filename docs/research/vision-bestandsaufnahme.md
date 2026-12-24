@@ -390,7 +390,7 @@ einheitliche Struktur, abrufbar über eine Schnittstelle.
 | Entwurf | Liste der Entwürfe des Landes, Anhang 32025: Beginn der Begutachtung 25.03.2025, die Richtlinie auf S. 3 und 10 |
 | Begutachtung | dieselbe Liste: sechs veröffentlichte Stellungnahmen; das Ende der Frist zeigt sie nach Ablauf nicht mehr |
 | Regierungsvorlage Nr. 444 | Register des Landtags und PDF; „Ergebnis des Begutachtungsverfahrens“ auf S. 10 und 11, mit vier namentlich genannten Organisationen. Das Register nennt als Tag nur den 04.06.2025, den des Beschlusses |
-| Landtag | Ausschussbericht Nr. 515: einstimmig, eine Änderung (neuer § 48b) |
+| Landtag | Ausschussbericht Nr. 515, mit dem Beschluss des Landtages vom 04.06.2025: einstimmig, eine Änderung (neuer § 48b) |
 | Landesgesetzblatt | RIS, Anwendung `LgblAuth`, auch als XML: Kundmachung 16.06.2025, Verweise auf Vorlage und Ausschussbericht, das Feld für die Richtlinie leer |
 
 Einen Verweis vom Entwurf zur Vorlage oder zurück gibt es bei diesem Gesetz
@@ -409,7 +409,10 @@ unsere Lesart, keine Rechtsauskunft.
 | Für Entwürfe der Länder im RIS braucht es kein neues Gesetz (Nr. 1, 10) | § 13 Bundesgesetzblattgesetz lässt im RIS Daten zu, „die nur der Information über das Recht der Republik Österreich (Bund, Länder und Gemeinden) dienen“, gelesen. Dass damit auch Entwürfe gemeint sind, ist unser Schluss: Der Bund hält es bei seinen seit 2004 so. |
 | Die Weiterverwendung ist in Salzburg grundsätzlich erlaubt (Nr. 1) | §§ 11 und 15 DDSG-Gesetz, gelesen. Rechte Dritter, also Stellungnahmen, sind ausgenommen (§ 9). |
 | Der Text kann im Format des Landesgesetzblatts kommen (Nr. 1, 10) | LGBl. Nr. 53/2025 und ein Entwurf des Bundes als XML des RIS verglichen |
-| Sieben Länder füllen das Feld für die Richtlinie aus (Nr. 3) | am RIS gemessen: Burgenland, Niederösterreich, Oberösterreich, Steiermark, Tirol, Vorarlberg, Wien |
+| Der Bund und sieben Länder füllen das Feld für die Richtlinie aus (Nr. 3) | am RIS gemessen: Burgenland, Niederösterreich, Oberösterreich, Steiermark, Tirol, Vorarlberg, Wien; beim Bund (24.12.2026) steht `CelexNummer` bei 21 der 100 neuesten Einträge des BGBl. I. Wie oft es in den Ländern leer bleibt, obwohl das Gesetz eine Richtlinie umsetzt, ist nicht gezählt |
+| Das Land trägt sein Gesetz ein, das Bundeskanzleramt meldet es der Kommission (Nr. 4) | Rundschreiben des Bundeskanzleramts vom 20.08.2026, GZ 2026-0.118.013, IV.3: Die zuständigen Stellen melden ihre Maßnahmen in der Datenbank „EU-Recht Umsetzungsreporting (EUREP)“ zur Notifikation an und können dort auch geplante eintragen; Rundschreiben vom 07.03.2013, GZ 671.982/0005-V/7/2012, III.E: Notifiziert wird vom Bundeskanzleramt. Gelesen am 24.12.2026. Weil 87 Meldungen schon ins RIS verlinken, ändert die feste Adresse nur, was eingetragen wird. Ob EUREP öffentlich ist, sagt keines der beiden; eine öffentliche Fassung haben wir nicht gefunden |
+| Den Tag des Eingangs nennen der Bund und vier Länder (Nr. 5), die Abstimmung im Plenum der Bund und vier Länder (Nr. 6) | Abschnitt 3, „Was ist an der Station passiert?“. Nicht genannt sind bei Nr. 5 Kärnten (Tag der Regierungssitzung) und Vorarlberg (an einer Vorlage gelesen), bei Nr. 6 Oberösterreich (17 von 81 nur „mehrstimmig“) |
+| Drei Landtage haben die Lizenz an ihrem Eintrag auf data.gv.at (Nr. 9) | Steiermark, Tirol, Vorarlberg, CC BY 4.0, gelesen am 23.12.2026 (Abschnitt 3) |
 | Eine Begutachtung ist in Salzburg nirgends geregelt, das Amt kann sie selbst ordnen (Nr. 1, 2) | Volltextsuche im Salzburger Landesrecht; ein interner Erlass wäre dort nicht zu finden |
 | Der Landtag veröffentlicht, was er behandelt (Nr. 5, 7) | § 30 Abs. 5 Landtags-Geschäftsordnungsgesetz, gelesen |
 | Jede Partei im Landtag bekommt den Entwurf mit der Aussendung | § 55 Abs. 7 Landtags-Geschäftsordnungsgesetz, gelesen |
@@ -432,8 +435,10 @@ aus anderen Staaten:
 | E-Recht, 2001: durchgehend elektronischer Weg vom Entwurf bis zur Kundmachung | Seite des Bundeskanzleramts zum Projekt, gelesen am 24.12.2026: Beschluss der Bundesregierung vom 06.06.2001 |
 | ELI, 2012: der Rat der EU regt feste Adressen an | Schlussfolgerungen des Rates, ABl. C 325 vom 26.10.2012; die Adressen im RIS gelten nur für kundgemachtes Recht, nicht für Entwürfe |
 | Entschließung 200/E, 2017: alle Klubs dafür | `docs/decisions/framing.md`, Tabelle der Maßstäbe; verlangt ist eine kurze Begründung, welchen Anregungen die Vorlage folgt |
+| Informationsfreiheit, 2024 | BGBl. I Nr. 5/2024, kundgemacht am 26.02.2024, in Kraft seit 01.09.2025 |
 | Regierungsprogramm 2025: das RIS „als zentrale Plattform für Veröffentlichungen von Bund, Ländern und Gemeinden“ | Text des Programms, gelesen am 24.12.2026; Entwürfe nennt die Stelle nicht |
 | Jedes Land hat selbst beschlossen, sein Landesgesetzblatt im RIS kundzumachen | Art. 15 Abs. 7 B-VG (bis 31.01.2019 Art. 101a) lässt es zu und schreibt es nicht vor; die Regel steht je Land in seinem eigenen Gesetz |
+| Die Schweiz vergibt feste Adressen schon für Entwürfe (Nr. 12) | Fedlex, Adressen der Form `eli/dl/proj/2025/47/cons_1` für die Unterlagen einer Vernehmlassung, gelesen am 24.12.2026 |
 | Die Schweiz gibt neue Gesetze in Akoma Ntoso aus | Mitteilung der Bundeskanzlei zu Fedlex, gelesen am 24.12.2026: seit 11.08.2022 |
 
 Jede Lücke des Beispiels hat eine Änderung, die sie schließt, und keine

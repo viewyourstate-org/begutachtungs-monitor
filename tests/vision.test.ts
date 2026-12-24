@@ -209,6 +209,17 @@ describe('the example and what would have to change', () => {
     for (const name of geloest('parlament', 'mitreden')) expect(kurz(8)).toContain(name)
   })
 
+  it('names at Nr. 5 and 6 only who answers it in the inventory, as many as the line says', () => {
+    for (const [nr, station] of [[5, 'vorlage'], [6, 'parlament']] as const) {
+      const { kurz, schon } = VISION_AENDERUNGEN.find((a) => a.nr === nr)!
+      const genannt = VISION_STELLEN.filter((s) => schon.includes(s.name))
+      expect(kurz).toContain('Bund und vier Länder')
+      expect(genannt.map((s) => s.key)).toContain('bund')
+      expect(genannt).toHaveLength(5)
+      for (const s of genannt) expect(VISION_BESTAND[s.key].stationen[station].ereignis?.[0], `Nr. ${nr}: ${s.name}`).toBe('ja')
+    }
+  })
+
   it('calls a change independent only where its words name no other and its standard exists', () => {
     expect(VISION_UNABHAENGIG.map((a) => a.nr)).toEqual([4, 6, 9])
     expect(visionTeile(VISION_AENDERN_DE.lead).filter((t) => t.nr).map((t) => t.nr)).toEqual([4, 6, 9])

@@ -26,7 +26,7 @@ export const VISION_NUTZEN_DE = {
   lead: 'Oft trifft eine Aufgabe mehrere Gesetzgeber zugleich, etwa wenn eine Richtlinie der EU umzusetzen ist. Heute ist es mühsam, voneinander zu wissen. Einfach wird es, wenn alle zehn dieselben Angaben in derselben Ordnung veröffentlichen, als Daten, die Programme direkt abrufen können. Das ist mit einer gemeinsamen Datenstruktur gemeint.',
   /** The two pictures (`VisionNetz`): from one of the ten go nine lines today, and one in the goal. */
   netz: {
-    heute: { name: 'Heute', zahl: '9', text: 'Websites muss man kennen, um zu sehen, was die anderen vorbereiten. Jede ist anders gebaut.' },
+    heute: { name: 'Heute', zahl: '10', text: 'Websites muss man kennen, um zu sehen, was gerade vorbereitet wird. Jede ist anders gebaut.' },
     ziel: { name: 'Ziel', zahl: '1', text: 'Abfrage genügt, weil alle zehn in derselben Datenstruktur veröffentlichen.' },
     mitte: ['dieselbe', 'Datenstruktur'],
   },
@@ -46,7 +46,7 @@ export const VISION_NUTZEN_DE = {
         { wer: 'Ministerien und Landesregierungen', text: 'sehen, was die anderen gerade vorbereiten, und lernen von ihren Entwürfen, ohne etwas übernehmen zu müssen.' },
         { wer: 'Nationalrat und Landtage', text: 'sehen, was die Regierung nach der Begutachtung geändert hat und was andere zum selben Thema beschlossen haben.' },
         { wer: 'Die Verwaltung', text: 'erfasst jede Angabe nur einmal. Sie wandert vom Entwurf bis ins Gesetzblatt mit, und was veröffentlicht ist, muss niemand auf Anfrage heraussuchen.' },
-        { wer: 'Österreich in der EU', text: 'sieht für jede Richtlinie, wer sie schon umgesetzt hat und wo noch etwas fehlt, bevor eine Frist versäumt ist.' },
+        { wer: 'Österreich in der EU', text: 'kann für jede Richtlinie zeigen, wer sie schon umgesetzt hat, und sieht, wo noch etwas fehlt, bevor eine Frist versäumt ist.' },
       ],
     },
   ],
@@ -58,7 +58,7 @@ export const VISION_NUTZEN_DE = {
 
 export const VISION_RIS_DE = {
   heading: 'Bei den fertigen Gesetzen geht es schon',
-  text: 'Bund und Länder veröffentlichen sie im RIS, dem Rechtsinformationssystem des Bundes, alle in derselben Datenstruktur, mit fester Adresse und offener Lizenz. Kein Land musste mitmachen, jedes hat es selbst beschlossen.',
+  text: 'Bund und Länder veröffentlichen sie im RIS, dem Rechtsinformationssystem des Bundes, alle in derselben Datenstruktur, also dieselben Angaben in derselben Ordnung, mit fester Adresse und offener Lizenz. Jedes Land hat das selbst beschlossen.',
   bild: {
     caption: 'Wer was ins RIS stellt',
     bund: 'Bund',
@@ -119,7 +119,7 @@ export const VISION_EINWAENDE_DE = {
       kurz: 'Nein. Jede Stelle entscheidet weiter selbst, was sie beschließt. Gemeinsam ist, wie sie es veröffentlicht.',
       mehr: [
         'Das RIS zeigt, wie das geht: Jedes Land macht seine Gesetze selbst kund, im eigenen Landesgesetzblatt (Art. 97 B-VG). Trotzdem stehen alle zehn Gesetzblätter in derselben Datenstruktur an einem Ort. Zuständigkeit hat dabei niemand abgegeben.',
-        'In wenigen Punkten ginge es auch darum, dass etwas veröffentlicht wird: das Ende der Frist, der beschlossene Text, die Lizenz und was aus den Stellungnahmen wurde.',
+        'In einigen Punkten ginge es auch darum, dass etwas Neues veröffentlicht wird, etwa das Ende der Frist, der beschlossene Text, die Lizenz und was aus den Stellungnahmen wurde.',
       ],
     },
     {
@@ -134,7 +134,7 @@ export const VISION_EINWAENDE_DE = {
       frage: 'Ist der Bund nicht schon am Ziel?',
       kurz: 'Nein. Er stellt Entwürfe und Vorlagen schon ins RIS, aber manche Änderung betrifft auch ihn.',
       mehr: [
-        'Seine Entwürfe stehen im RIS und beim Parlament, aber ohne gemeinsame Nummer. Einzelne fehlen im RIS. Eine feste Adresse nach dem Standard ELI haben dort nur die Gesetze.',
+        'Seine Entwürfe stehen im RIS und beim Parlament, aber ohne gemeinsame Nummer. Einzelne fehlen im RIS. Eine feste Adresse nach dem Standard ELI bekommt dort erst, was im Gesetzblatt steht.',
         `Und von den ${accounts.vorlagen} Regierungsvorlagen dieser Gesetzgebungsperiode, die aus einem begutachteten Entwurf entstanden, sagen ${NICHTS_DAZU} nichts darüber, was sie aus der Begutachtung übernommen haben.`,
       ],
     },
@@ -208,8 +208,8 @@ export const VISION_BEGONNEN_DE = {
     { jahr: '2001', name: 'E-Recht', text: 'Die Bundesregierung beschließt einen durchgehend elektronischen Weg vom Entwurf bis zur Kundmachung.', gilt: 'gilt für den Bund' },
     { jahr: '2012', name: 'Feste Adressen für Gesetze (ELI)', text: 'Der Rat der EU regt sie an, Österreich verwendet sie im RIS.', gilt: 'EU, freiwillig' },
     { jahr: '2017', name: 'Entschließung 200/E', text: 'Jede Regierungsvorlage soll kurz begründen, welchen Anregungen aus der Begutachtung sie folgt.', gilt: 'Bitte des Nationalrats an die Bundesregierung, alle Klubs dafür' },
+    { jahr: '2024', name: 'Informationsfreiheit', text: 'Die Verwaltung veröffentlicht Informationen von allgemeinem Interesse von sich aus, mit Lizenz und über data.gv.at, das Parlament auf seiner Website. Gesetzesentwürfe nennt das Gesetz nicht eigens.', gilt: 'gilt seit September 2025 für Bund, Länder und Gemeinden ab 5.000 Einwohnern, nicht für die Landtage' },
     { jahr: '2025', name: 'Regierungsprogramm', text: 'Das RIS soll weiter ausgebaut werden, „als zentrale Plattform für Veröffentlichungen von Bund, Ländern und Gemeinden“. Entwürfe nennt es dabei nicht.', gilt: 'Vorhaben der Bundesregierung bis 2029' },
-    { jahr: '2025', name: 'Informationsfreiheit', text: 'Die Verwaltung veröffentlicht Informationen von allgemeinem Interesse von sich aus, mit Lizenz und über data.gv.at, das Parlament auf seiner Website. Gesetzesentwürfe nennt das Gesetz nicht eigens.', gilt: 'gilt für Bund, Länder und Gemeinden ab 5.000 Einwohnern, nicht für die Landtage' },
   ],
   ziel: { name: 'Der ganze Weg eines Gesetzes als Daten, beim Bund und in jedem Land', text: 'Den nächsten Punkt auf dieser Linie kann eine einzige Institution setzen.' },
 } as const
