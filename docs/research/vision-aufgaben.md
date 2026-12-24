@@ -203,6 +203,10 @@ vorbereitete E-Mail öffnen:
   10 → 18 · 11 → 19 · 12 → 20 · 13 → 21. Neu als eigene Aufgaben sind 1, 2, 5,
   12 und 17: In Salzburg waren sie schon erfüllt oder steckten in einer
   anderen Änderung.
+- **Zwei Stellen in „Fragen und Einwände“** hängen an den dreizehn Änderungen
+  und sind beim Bauen nachzuziehen: „Nr. 13“ in der Antwort zur gemeinsamen
+  Datenstruktur (dann 21) und die gerechneten Zahlen in „Muss ein Land oder ein
+  Landtag warten …?“ (`VISION_EINWAENDE_DE`).
 
 Teil 2 wäre dann: die sieben Fragen und die Übersicht mit den Häkchen. Teil 3:
 die Stelle wählen, ihre Aufgaben, der Vorschlag für die Datenstruktur, die
