@@ -66,7 +66,7 @@ export type VisionTeil = keyof typeof VISION_PART_NAME_DE
  */
 export const VISION_TEILE: readonly { key: VisionTeil; path: string; name: string; text: string; tuer?: string }[] = [
   { key: 'worum', path: VISION_PATH, name: VISION_PART_NAME_DE.worum, text: 'Wie ein Gesetz entsteht, warum man seinen Weg so schwer verfolgen kann und wem es hilft, wenn das einfacher wird.' },
-  { key: 'luecken', path: VISION_GAPS_PATH, name: VISION_PART_NAME_DE.luecken, text: 'Was jede Station sagen sollte, was Bund und Länder heute veröffentlichen, und was davon ein Programm lesen kann.', tuer: 'Sieben Fragen, zehn Stellen und ein Land als Beispiel.' },
+  { key: 'luecken', path: VISION_GAPS_PATH, name: VISION_PART_NAME_DE.luecken, text: 'Was jede Station sagen sollte, was Bund und Länder heute veröffentlichen, und wo es schon aufbereitete Daten gibt.', tuer: 'Sieben Fragen, zehn Stellen und ein Land als Beispiel.' },
   { key: 'aendern', path: VISION_CHANGES_PATH, name: VISION_PART_NAME_DE.aendern, text: 'Welche Institution was tun kann, mit welchem Standard, und Antworten auf Einwände.', tuer: `${grossDe(visionZahlDe())} Änderungen, und wer sie machen kann.` },
 ]
 export const VISION_TEILE_DE = {
@@ -74,7 +74,7 @@ export const VISION_TEILE_DE = {
   weiter: 'Weiter',
   luecken: {
     description: 'Sieben Fragen, die jede Station eines Gesetzes beantworten sollte, was Bund und Länder heute dazu veröffentlichen und was fehlt, mit Salzburg als Beispiel.',
-    lead: 'Vom Entwurf bis zum Gesetzblatt geht ein Gesetz durch mehrere Stationen. Wer es verfolgen will, stellt an jeder dieselben Fragen. Was der Bund und die neun Länder heute darauf antworten, haben wir nachgesehen, und am Beispiel Salzburg auch, was davon ein Programm lesen kann.',
+    lead: 'Vom Entwurf bis zum Gesetzblatt geht ein Gesetz durch mehrere Stationen. Wer es verfolgen will, stellt an jeder dieselben Fragen. Was der Bund und die neun Länder heute darauf antworten, haben wir nachgesehen, und am Beispiel Salzburg auch, in welcher Form.',
   },
   aendern: {
     description: 'Was Ministerien, Landesregierungen, Landtage und das Bundeskanzleramt tun können, damit man den Weg jedes Gesetzes verfolgen kann, mit welchem Standard, und Antworten auf Fragen und Einwände.',
@@ -254,7 +254,7 @@ export const VISION_WARUM_DE = {
 
 export const VISION_FRAGEN_DE = {
   heading: 'Sieben Fragen pro Station',
-  lead: 'An jeder Station sollte man Antworten auf dieselben sieben Fragen finden, beim Bund und in jedem Land in derselben Datenstruktur, also dieselben Angaben in derselben Ordnung. Dann kann sie nicht nur ein Mensch lesen, sondern auch ein Programm abrufen. Gibt es an einer Station etwas nicht, sagt sie das ausdrücklich. Für fünf der sieben Fragen gibt es schon offene Standards. Die EU verwendet sie selbst, manche erst zum Teil.',
+  lead: 'An jeder Station sollte man Antworten auf dieselben sieben Fragen finden, beim Bund und in jedem Land in derselben Datenstruktur, also dieselben Angaben in derselben Ordnung. Dann kann ein Programm sie überall auf dieselbe Weise abrufen. Gibt es an einer Station etwas nicht, sagt sie das ausdrücklich. Für fünf der sieben Fragen gibt es schon offene Standards. Die EU verwendet sie selbst, manche erst zum Teil.',
   frage: 'Was die Station sagt',
   beispiel: 'Beispiel',
   standard: 'Offener Standard',

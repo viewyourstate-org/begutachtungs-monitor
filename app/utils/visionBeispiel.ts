@@ -117,11 +117,11 @@ export const VISION_BEISPIEL_LUECKEN: readonly VisionFeld[] = (Object.keys(VISIO
 /** Around the example's table. */
 export const VISION_BEISPIEL_DE = {
   land: 'Salzburg',
-  heading: 'Beispiel Salzburg: Was ein Programm heute lesen kann',
+  heading: 'Beispiel Salzburg: Wo es schon aufbereitete Daten gibt',
   /** What this table asks, and why Salzburg: not because it lacks most. */
-  einstieg: 'Oben zählte, ob es eine Antwort gibt. Hier zählt, ob ein Programm sie lesen kann, am Beispiel eines Landes. Salzburg haben wir gewählt, weil sich dort jede Station lesen lässt, nicht weil besonders viel fehlt.',
+  einstieg: 'Oben zählte, ob es eine Antwort gibt. Hier zählt die Form: Liegt sie als aufbereitete Daten vor oder nur als PDF oder auf einer Website? Salzburg ist das Beispiel, weil dort jede Station offen zugänglich ist, nicht weil besonders viel fehlt.',
   tabelle: 'In welcher Form?',
-  erklaerung: 'Aufbereitet heißt: immer gleich aufgebaut und direkt abrufbar. Aus einem PDF oder einer Website muss man die Angaben erst herauslesen. Ein Klick auf ein Zeichen zeigt, was es heute gibt, was das Ziel ist und wer es ändern kann.',
+  erklaerung: 'Aufbereitet heißt: immer gleich aufgebaut und direkt abrufbar. Ein PDF oder eine Website kann ein Programm zwar auch lesen. Aber jede ist anders gebaut, und beim Herauslesen passieren Fehler. Ein Klick auf ein Zeichen zeigt, was es heute gibt, was das Ziel ist und wer es ändern kann.',
   notiz: {
     heute: 'Aufbereitet ist heute nur, was bei der EU und im RIS liegt. Dazwischen steht fast alles in PDFs oder auf den Websites von Land und Landtag.',
     ziel: 'Im Ziel beantwortet jede Station alle sieben Fragen als Daten und sagt auch ausdrücklich, wenn es etwas nicht gibt. Vom Entwurf bis zum Gesetz nennen alle dieselbe Nummer des Verfahrens. Für ihre Daten bleibt jede Stelle selbst zuständig.',

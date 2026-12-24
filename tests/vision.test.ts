@@ -330,6 +330,11 @@ describe('the page\'s rules for its words', () => {
     expect(all).not.toContain(GAP_LEAD_DE.outOfScope)
   })
 
+  it('never says that a program could not read a PDF or a website', () => {
+    expect(all).not.toMatch(/Programm\b[^.]{0,25}lesen kann[.']|nicht nur ein Mensch/)
+    expect(VISION_BEISPIEL_DE.erklaerung).toContain('kann ein Programm zwar auch lesen')
+  })
+
   it('keeps the house words and writes no address of the site', () => {
     expect(all).not.toMatch(/Paragraf\b|Ressort|Anordnung/)
     expect(all).not.toMatch(/begutachtungs-monitor\.at/)

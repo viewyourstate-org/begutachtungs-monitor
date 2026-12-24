@@ -218,6 +218,12 @@ table. What an entry holds, and the other areas: `docs/decisions.md`.
   since what was not checked is not on the page; no Land named as the bad
   example. The page is Austria's; the ten and their addresses come from the
   registries (`LAND_CODES`, `quellenAdressen.ts`).
+- **The example asks for the form, never whether a program can read it**
+  (maintainer, 24.12.2026). Programs read a PDF and a website too by now, so
+  „was ein Programm lesen kann" was wrong and would have lost whoever knows
+  it. The difference is prepared data, one structure and an interface,
+  against reading each source out in its own way, with errors; the table's
+  head says so in two sentences, since the objection comes at once.
 - **Heute and Ziel are one table and a switch** (`VisionBeispiel`): client
   state and no address, because it changes the picture and not what the page
   holds. An opened row says both at once, so nothing is missing without
