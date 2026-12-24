@@ -37,7 +37,7 @@ Fünf Ergebnisse je Prüfung:
 
 Der Zustand einer Station folgt daraus: alle Fragen beantwortet, „alles
 veröffentlicht“; eine belegte Lücke, „teilweise“; keine Lücke belegt, aber
-etwas gesperrt, „ganz oder teils nur dort, wo Programme nicht lesen dürfen“.
+etwas gesperrt, „für Programme ganz oder teils gesperrt“.
 Die Lizenz zählt für sich und nie für eine Station. Die Regel im Code:
 `visionStand` in `app/utils/visionBestand.ts`. `tests/vision.test.ts`
 vergleicht jede Zeile unten mit der Antwort auf der Seite.
