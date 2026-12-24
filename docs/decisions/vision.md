@@ -559,9 +559,10 @@ table. What an entry holds, and the other areas: `docs/decisions.md`.
   it stands as early as the lead allows, in the frame, on all three parts.
   It stood under the checklist first, for the publisher chosen there; one
   text for all took its place, since the assistant asks where one works.
-  The line over it says so, and that it asks a private person too
-  (maintainer, 24.12.2026): with the workplace alone, a layperson took the box
-  for one meant for officials.
+  The line over it says what the prompt is for, and only then what the
+  assistant does (maintainer, 24.12.2026): it listed the assistant's questions
+  before, and one had to guess the purpose. „Im Beruf oder privat" stays in it: with
+  the workplace alone, a layperson took the box for one meant for officials.
   It has it ask one question at a time, name three things at most, those
   first that one can set going alone, help with the one chosen, and send
   nothing. It spells out how a Land's list is addressed: tried with an
@@ -612,9 +613,10 @@ table. What an entry holds, and the other areas: `docs/decisions.md`.
   the words, as the buttons of a door do (maintainer, the same day). The button
   stood alone at the far right before, and the toggle at the bottom left,
   though both are about the same text. „Prompt" is the maintainer's word for
-  it: „Text kopieren" did not say what kind of text. Not everyone in an
-  administration knows the word, so the line above brings it in once, after
-  the plain one: „Diese Anweisung (Prompt)".
+  it: „Text kopieren" did not say what kind of text. The line above says it
+  too, and that it goes into an assistant, which explains the word to who does
+  not know it. Not „Anweisung": on this site that is what a draft orders, and
+  in an administration an order from above, as in the list below.
 - **The page ends with what one can do now** (maintainer, 24.12.2026;
   `VisionMitmachen`, „Mitmachen"): open one's own list and begin, or write to
   us. The ten lists are links there, since the select is far above by then.
