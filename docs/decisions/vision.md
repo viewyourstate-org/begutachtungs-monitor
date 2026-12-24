@@ -608,10 +608,13 @@ table. What an entry holds, and the other areas: `docs/decisions.md`.
   white sheets they looked like the content around them, and blue means „you
   can do something here" on the whole site. „Mitmachen" gets no solid button:
   those are the doors into lawmaking, and a mail to us is none.
-  In the first, „Text kopieren" and „Text ansehen" stand in one row under the
-  words, as the buttons of a door do (maintainer, the same day). The button
+  In the first, „Prompt kopieren" and „Prompt ansehen" stand in one row under
+  the words, as the buttons of a door do (maintainer, the same day). The button
   stood alone at the far right before, and the toggle at the bottom left,
-  though both are about the same text.
+  though both are about the same text. „Prompt" is the maintainer's word for
+  it: „Text kopieren" did not say what kind of text. Not everyone in an
+  administration knows the word, so the line above brings it in once, after
+  the plain one: „Diese Anweisung (Prompt)".
 - **The page ends with what one can do now** (maintainer, 24.12.2026;
   `VisionMitmachen`, „Mitmachen"): open one's own list and begin, or write to
   us. The ten lists are links there, since the select is far above by then.

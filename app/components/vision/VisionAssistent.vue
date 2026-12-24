@@ -46,7 +46,7 @@ const router = useRouter()
     <p class="mt-1 text-sm leading-relaxed text-ink-secondary">{{ DE.lead }}</p>
     <div class="mt-3 flow-root">
       <!-- As wide as its first label: „Kopiert" is shorter, and the toggle would jump. -->
-      <CopyButton :text="text" :what="DE.was" class="float-left mr-3 min-w-34">{{ DE.kopieren }}</CopyButton>
+      <CopyButton :text="text" :what="DE.was" class="float-left mr-3 min-w-39">{{ DE.kopieren }}</CopyButton>
       <Disclosure tone="secondary">
         <template #summary><span class="whitespace-nowrap">{{ DE.ansehen }}</span></template>
         <!-- The rule of a help text (`TermNote`): what opened, set off from the box's own words. -->
