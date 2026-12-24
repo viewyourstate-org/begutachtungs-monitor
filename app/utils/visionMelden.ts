@@ -11,7 +11,7 @@
  * touching the page. Pure module.
  */
 import { LAND_SLUG } from '#shared/utils/laender'
-import { VISION_SOURCE_PARAM } from '#shared/utils/visionAddress'
+import { VISION_CHANGES_PATH, VISION_PATH, VISION_SOURCE_PARAM } from '#shared/utils/visionAddress'
 
 export const VISION_MELDEN_DE = {
   heading: 'Häkchen melden und mitgestalten',
@@ -39,6 +39,13 @@ export const VISION_ASSISTENT_DE = {
   ansehen: 'Text ansehen',
 } as const
 
+/** A piece of the request: words, or a page of ours by its path, which the page links and the copy writes out. */
+export type VisionAssistentTeil = string | { pfad: string }
+export interface VisionAssistentAbsatz {
+  stichwort: string
+  teile: VisionAssistentTeil[]
+}
+
 /**
  * The request in the person's own voice: a guide to what they can do
  * themselves, wherever they work. It asks before it suggests, one question
@@ -50,17 +57,48 @@ export const VISION_ASSISTENT_DE = {
  * the Bund's when nobody has chosen, and an assistant that tried the text
  * (24.12.2026) never saw Salzburg's boxes. And who decides nothing is to ask
  * the body in charge: for a private person it had put a mail to us first.
+ *
+ * Each paragraph opens with what it is for, so a person sees at a glance
+ * what the assistant will do. The words are copied along, not only shown.
  */
-export function visionAssistentText(seiten: { vision: string; aenderungen: string }, email: string): string {
+export function visionAssistentAbsaetze(email: string): VisionAssistentAbsatz[] {
   const beispiel = LAND_SLUG.sbg
   const andere = Object.values(LAND_SLUG).filter((slug) => slug !== beispiel)
   return [
-    'Ich möchte mithelfen, dass man in Österreich den Weg jedes Gesetzes verfolgen kann, vom ersten Entwurf bis zum Gesetzblatt. Dafür sollen Bund und Länder dieselben Angaben in einer gemeinsamen Datenstruktur veröffentlichen.',
-    `Öffne ${seiten.vision} und ${seiten.aenderungen}. Dort steht, worum es geht, was bei Bund und Ländern schon vorhanden ist, was noch fehlt und wie ein Vorschlag für die Datenstruktur aussieht. Wenn du eine Seite nicht öffnen kannst, sag es mir und rate nicht, was darauf steht.`,
-    'Finde dann heraus, was ich beitragen kann. Frag mich dafür, immer nur eine Frage auf einmal: Wo arbeite ich, oder interessiert mich das privat? Geht es um den Bund oder um ein Land? Was kann ich dort selbst entscheiden oder umsetzen? Vertrauliches brauchst du dafür nicht.',
-    `Jedes Land hat eine eigene Liste, Salzburg zum Beispiel unter ${seiten.aenderungen}?${VISION_SOURCE_PARAM}=${beispiel}. Für die anderen Länder steht am Ende ${andere.slice(0, -1).join(', ')} oder ${andere.at(-1)}. Öffne die Liste, um die es bei mir geht.`,
-    'Nenne mir danach höchstens drei Dinge, die zu mir passen, in einfachen Worten: was es bringt, womit ich anfange und wen ich dafür brauche. Zuerst das, was ich allein anstoßen kann. Entscheide ich dort nichts, dann hilf mir, die zuständige Stelle zu fragen. Eine Meldung an den Begutachtungs-Monitor zählt nicht dazu, die kommt erst, wenn sich etwas geändert hat.',
-    'Hilf mir dann bei dem, was ich auswähle, zum Beispiel mit einer Notiz für meine Leitung, Fragen an die Technik oder einem Brief an den Landtag. Fass am Ende kurz zusammen, was ich vorhabe, damit ich später weitermachen kann.',
-    `Halte dich an das, was auf den Seiten steht und was ich dir sage. Verschicke nichts, bevor ich zugestimmt habe. Nur bei Fragen zur Vision selbst schreibe ich an ${email}.`,
-  ].join('\n\n')
+    {
+      stichwort: 'Worum es geht',
+      teile: ['Ich möchte mithelfen, dass man in Österreich den Weg jedes Gesetzes verfolgen kann, vom ersten Entwurf bis zum Gesetzblatt. Dafür sollen Bund und Länder dieselben Angaben in einer gemeinsamen Datenstruktur veröffentlichen.'],
+    },
+    {
+      stichwort: 'Zuerst lesen',
+      teile: ['Öffne ', { pfad: VISION_PATH }, ' und ', { pfad: VISION_CHANGES_PATH }, '. Dort steht, worum es geht, was bei Bund und Ländern schon vorhanden ist, was noch fehlt und wie ein Vorschlag für die Datenstruktur aussieht. Wenn du eine Seite nicht öffnen kannst, sag es mir und rate nicht, was darauf steht.'],
+    },
+    {
+      stichwort: 'Dann mich fragen',
+      teile: ['Finde heraus, was ich beitragen kann. Frag mich dafür, immer nur eine Frage auf einmal: Wo arbeite ich, oder interessiert mich das privat? Geht es um den Bund oder um ein Land? Was kann ich dort selbst entscheiden oder umsetzen? Vertrauliches brauchst du dafür nicht.'],
+    },
+    {
+      stichwort: 'Die richtige Liste',
+      teile: ['Jedes Land hat eine eigene Liste, Salzburg zum Beispiel unter ', { pfad: `${VISION_CHANGES_PATH}?${VISION_SOURCE_PARAM}=${beispiel}` }, `. Für die anderen Länder steht am Ende ${andere.slice(0, -1).join(', ')} oder ${andere.at(-1)}. Öffne die Liste, um die es bei mir geht.`],
+    },
+    {
+      stichwort: 'Höchstens drei Vorschläge',
+      teile: ['Nenne mir danach höchstens drei Dinge, die zu mir passen, in einfachen Worten: was es bringt, womit ich anfange und wen ich dafür brauche. Zuerst das, was ich allein anstoßen kann. Entscheide ich dort nichts, dann hilf mir, die zuständige Stelle zu fragen. Eine Meldung an den Begutachtungs-Monitor zählt nicht dazu, die kommt erst, wenn sich etwas geändert hat.'],
+    },
+    {
+      stichwort: 'Beim Anfangen helfen',
+      teile: ['Hilf mir dann bei dem, was ich auswähle, zum Beispiel mit einer Notiz für meine Leitung, Fragen an die Technik oder einem Brief an den Landtag. Fass am Ende kurz zusammen, was ich vorhabe, damit ich später weitermachen kann.'],
+    },
+    {
+      stichwort: 'Was dabei gilt',
+      teile: [`Halte dich an das, was auf den Seiten steht und was ich dir sage. Verschicke nichts, bevor ich zugestimmt habe. Nur bei Fragen zur Vision selbst schreibe ich an ${email}.`],
+    },
+  ]
+}
+
+/** The request as it is copied: the same words, each address written out. */
+export function visionAssistentText(siteUrl: string, email: string): string {
+  return visionAssistentAbsaetze(email)
+    .map(({ stichwort, teile }) => `${stichwort}: ${teile.map((teil) => (typeof teil === 'string' ? teil : `${siteUrl}${teil.pfad}`)).join('')}`)
+    .join('\n\n')
 }

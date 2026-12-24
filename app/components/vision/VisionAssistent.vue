@@ -11,16 +11,23 @@
  * Without an assistant the way on is the row of parts below.
  *
  * It is the person's own request, in their words, and can be read before it
- * is copied. Instructions to an assistant on the page itself were rejected:
+ * is copied, and the addresses in it opened: in a new window, because who
+ * checks where the text leads is about to copy it, and because one of them
+ * can be the page they are on, where a plain link would do nothing. The mail
+ * address is words alone; the place to write from is `VisionMelden`.
+ *
+ * Instructions to an assistant on the page itself were rejected:
  * a good one takes a page's text as content, not as an order, because that
  * is how fraud works.
  */
-import { VISION_CHANGES_PATH, VISION_PATH } from '#shared/utils/visionAddress'
-import { VISION_ASSISTENT_DE as DE, visionAssistentText } from '~/utils/visionMelden'
+import { VISION_ASSISTENT_DE as DE, visionAssistentAbsaetze, visionAssistentText } from '~/utils/visionMelden'
 
 const { siteUrl } = useRuntimeConfig().public
 const { email } = useContact()
-const text = visionAssistentText({ vision: `${siteUrl}${VISION_PATH}`, aenderungen: `${siteUrl}${VISION_CHANGES_PATH}` }, email)
+const absaetze = visionAssistentAbsaetze(email)
+const text = visionAssistentText(siteUrl, email)
+// The page's own path: a copy may run under one, and a preview is not the address written out.
+const router = useRouter()
 </script>
 
 <template>
@@ -36,7 +43,9 @@ const text = visionAssistentText({ vision: `${siteUrl}${VISION_PATH}`, aenderung
       <template #summary>{{ DE.ansehen }}</template>
       <!-- The rule of a help text (`TermNote`): what opened, set off from the box's own words. -->
       <div class="mt-1 mb-1 max-w-3xl space-y-2 border-l-4 border-baseline pl-4 text-sm leading-relaxed text-ink wrap-anywhere">
-        <p v-for="absatz in text.split('\n\n')" :key="absatz">{{ absatz }}</p>
+        <p v-for="{ stichwort, teile } in absaetze" :key="stichwort">
+          <strong class="font-semibold">{{ stichwort }}:</strong>{{ ' ' }}<template v-for="(teil, i) in teile" :key="i"><template v-if="typeof teil === 'string'">{{ teil }}</template><ExternalLink v-else :href="router.resolve(teil.pfad).href" class="link-inline">{{ siteUrl }}{{ teil.pfad }}</ExternalLink></template>
+        </p>
       </div>
     </Disclosure>
   </section>

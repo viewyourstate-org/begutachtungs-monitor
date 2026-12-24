@@ -339,7 +339,7 @@ describe('the checklist', () => {
   })
 
   it('hands an assistant a request in the person\'s own voice that asks first and sends nothing', () => {
-    const text = MELDEN.visionAssistentText({ vision: 'https://example.org/vision', aenderungen: 'https://example.org/vision/aenderungen' }, 'post@example.org')
+    const text = MELDEN.visionAssistentText('https://example.org', 'post@example.org')
     expect(text).toContain('Öffne https://example.org/vision und https://example.org/vision/aenderungen.')
     // The page shows the Bund's list when nobody has chosen, so each Land's address has to be in the text.
     expect(text).toContain('https://example.org/vision/aenderungen?quelle=salzburg.')
@@ -351,6 +351,18 @@ describe('the checklist', () => {
     expect(text).toContain('hilf mir, die zuständige Stelle zu fragen')
     expect(text).toContain('Eine Meldung an den Begutachtungs-Monitor zählt nicht dazu')
     expect(text).not.toContain('Häkchen')
+  })
+
+  it('copies the request as it is read: each paragraph after its keyword, each address written out', () => {
+    const absaetze = MELDEN.visionAssistentAbsaetze('post@example.org')
+    const kopiert = MELDEN.visionAssistentText('https://example.org', 'post@example.org').split('\n\n')
+    expect(kopiert).toHaveLength(absaetze.length)
+    for (const [i, { stichwort }] of absaetze.entries()) expect(kopiert[i]!.startsWith(`${stichwort}: `), stichwort).toBe(true)
+    expect(new Set(absaetze.map((a) => a.stichwort)).size).toBe(absaetze.length)
+    // Every address of ours is a link on the page, none is left in the words.
+    const teile = absaetze.flatMap((a) => a.teile)
+    expect(teile.filter((t) => typeof t !== 'string')).toEqual([{ pfad: '/vision' }, { pfad: '/vision/aenderungen' }, { pfad: '/vision/aenderungen?quelle=salzburg' }])
+    for (const teil of teile) if (typeof teil === 'string') expect(teil).not.toMatch(/https?:|\/vision/)
   })
 })
 

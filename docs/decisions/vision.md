@@ -396,6 +396,11 @@ table. What an entry holds, and the other areas: `docs/decisions.md`.
   for no mail to us: what it sets going takes months. The address is in it
   for questions, and „Häkchen melden und mitgestalten" is the place to
   report, without a text of its own.
+  Each paragraph opens with a keyword in bold („Zuerst lesen", „Dann mich
+  fragen"), copied along: seven alike were slow to take in. The addresses
+  in it are links, in a new window: who checks where the text leads is
+  about to copy it, and one of them can be the page they are on, where a
+  plain link does nothing. The mail address is words alone here.
   Nothing on the page speaks to the assistant itself. Orders to an
   assistant on a page someone else wrote were proposed and dropped: a good
   one treats a page's text as content, because that is how fraud works.
