@@ -225,8 +225,8 @@ const siteFeedback = isSiteFeedbackOn(useRuntimeConfig().public.siteFeedback)
     <ProseSection id="mail" heading="Kontaktaufnahme per E-Mail">
       <p>
         Wer an <a :href="contact.mailto" class="link-inline">{{ contact.email }}</a> schreibt, übermittelt damit
-        Absenderadresse, Betreff und Inhalt der Nachricht. Diese werden
-        ausschließlich zur Beantwortung verwendet. Rechtsgrundlage ist
+        Absenderadresse, Betreff und Inhalt der Nachricht. Diese werden nur
+        verwendet, um zu antworten und Hinweisen nachzugehen. Rechtsgrundlage ist
         Art 6 Abs 1 lit f DSGVO (berechtigtes Interesse an der Beantwortung
         von Anfragen). Die Nachrichten werden gelöscht, sobald sie nicht
         mehr gebraucht werden, spätestens nach zwei Jahren.
