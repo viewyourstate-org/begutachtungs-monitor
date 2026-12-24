@@ -15,10 +15,14 @@
  * „alles veröffentlicht"; one proven gap makes it „teilweise"; nothing
  * answered is „fehlt"; no gap proven, but an answer only where programs are
  * turned away, is „gesperrt". The licence counts for itself and never for a
- * station. A gap is proven or it is no gap, and one law without the answer
- * proves it, however many have it; the words then say that it is few. An
- * answer held in every case that was read. Its evidence names how many those
- * were, and where they were one or two the words say so.
+ * station.
+ *
+ * WHAT IS A GAP: what is missing always, often, or every time in the same
+ * situation (a draft that goes on as an Antrag), so that the Stelle would
+ * have to change something. A slip is none: one case, or one or two of more
+ * than a hundred, without a pattern. The answer then stands as given, and
+ * its words name the case. Every answer's evidence names how many cases it
+ * rests on, and where they were one or two the words say so.
  *
  * NO RANKING. The rows stand in the order of `LAND_CODES`, no row is
  * summed, and no Land is named as the bad example (`docs/decisions/framing.md`).
@@ -81,7 +85,7 @@ export const VISION_BESTAND: Readonly<Record<VisionStelle, VisionBestand>> = {
         auffindbar: ['ja', 'Im RIS seit etwa 2004.'],
         ereignis: ['ja', 'Ministerium, Titel und Beginn.'],
         text: ['ja', 'Gesetzestext, fast immer mit Erläuterungen.'],
-        zusammenhang: ['fehlt', 'Das Vorblatt sagt fast immer, ob EU-Recht umgesetzt wird. Welche Richtlinie es ist, steht nicht bei jedem Entwurf.'],
+        zusammenhang: ['ja', 'Das Vorblatt sagt fast immer, ob EU-Recht umgesetzt wird. Bei zwei von 155 Entwürfen steht nicht, um welche Richtlinie es geht.'],
       },
       begutachtung: {
         auffindbar: ['ja', 'Frist und Stellungnahmen bleiben beim Entwurf.'],
@@ -238,7 +242,7 @@ export const VISION_BESTAND: Readonly<Record<VisionStelle, VisionBestand>> = {
         auffindbar: ['ja', 'Seit 2020, wie die Entwürfe.'],
         ereignis: ['ja', 'Tag und Abstimmung, meist nach Klubs.'],
         text: ['fehlt', 'Der Ausschussbericht enthält den Gesetzestext. Ändert der Landtag ihn danach noch, zeigt erst das Gesetzblatt den beschlossenen Text.'],
-        zusammenhang: ['fehlt', 'Alle Stationen stehen auf einer Seite, auch das Gesetzblatt. Bei einem von zwölf Gesetzen fehlt dort der Ausschussbericht.'],
+        zusammenhang: ['ja', 'Alle Stationen stehen auf einer Seite, auch das Gesetzblatt. Bei einem von zwölf Gesetzen, die wir gelesen haben, fehlt dort der Ausschussbericht.'],
         mitreden: ['fehlt', AEUSSERN],
       },
     },
@@ -305,7 +309,7 @@ export const VISION_BESTAND: Readonly<Record<VisionStelle, VisionBestand>> = {
         dokumente: ['ja', 'Ausschussbericht, Beschluss und Stenographisches Protokoll.'],
         auffindbar: ['ja', 'Im Verzeichnis des Landtags, mindestens seit Juni 2015.'],
         ereignis: ['ja', 'Tag und Abstimmung nach Klubs.'],
-        text: ['fehlt', 'Dem Beschluss liegt der beschlossene Text bei. Bei einem von 17 Beschlüssen, die wir gelesen haben, fehlt er.'],
+        text: ['ja', 'Dem Beschluss liegt der beschlossene Text bei. Bei einem von 17 Beschlüssen, die wir gelesen haben, fehlt er.'],
         zusammenhang: ['ja', 'Vorlage, Bericht und Beschluss tragen dieselbe Nummer.'],
         mitreden: ['fehlt', AEUSSERN],
       },
@@ -455,7 +459,7 @@ const HAEUFIG: readonly { text: string; station: VisionStation; frage: VisionFra
   { text: 'Was aus den Stellungnahmen wurde, steht nicht in jeder Regierungsvorlage.', station: 'vorlage', frage: 'mitreden' },
   { text: 'Im Parlament oder Landtag steht nicht, ob man sich noch äußern kann.', station: 'parlament', frage: 'mitreden' },
   { text: 'Nicht jede Regierungsvorlage verweist auf ihren Entwurf.', station: 'vorlage', frage: 'zusammenhang' },
-  { text: 'Nicht zu jedem Gesetz ist der beschlossene Text schon vor dem Gesetzblatt zu finden.', station: 'parlament', frage: 'text' },
+  { text: 'Der beschlossene Text steht manchmal oder immer erst im Gesetzblatt.', station: 'parlament', frage: 'text' },
   { text: 'Das Ende der Frist oder der ganze Entwurf ist später nicht mehr zu finden.', station: 'begutachtung', frage: 'auffindbar' },
   { text: 'Der Beginn der Frist fehlt.', station: 'begutachtung', frage: 'ereignis' },
 ]

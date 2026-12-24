@@ -67,7 +67,6 @@ const offen = computed(() => visionOpenAt(route.query[VISION_SOURCE_PARAM], zeil
         </template>
       </VisionMatrix>
     </TableFrame>
-    <p class="mt-3 text-sm text-ink-secondary">{{ DE.fuss }}</p>
     <SectionCredits :sources="[]" :marked="false" own="Zusammenfassung" :as-of="DE.asOf" />
 
     <h3 class="mt-10 text-lg font-semibold text-ink">{{ DE.haeufig }}</h3>

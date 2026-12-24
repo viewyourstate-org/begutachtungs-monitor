@@ -340,7 +340,7 @@ export const VISION_UEBERBLICK_DE = {
   heading: 'Bund und Länder: Fast überall fehlt noch eine Antwort',
   lead: 'Für alle zehn haben wir geprüft, ob jede Station die Fragen überhaupt beantwortet, egal ob als Daten, als PDF oder auf einer Website. Einheitlich ist erst das Gesetzblatt.',
   tabelle: 'Gibt es die Informationen überhaupt?',
-  erklaerung: 'Fehlt an einer Station nur eine Antwort, gilt sie als teilweise veröffentlicht. Die Lizenz steht für sich. Jedes Zeichen lässt sich öffnen und zeigt die Antworten einzeln, der Name alle auf einmal.',
+  erklaerung: 'Ein Klick auf ein Zeichen zeigt die Antworten dazu, ein Klick auf den Namen alle auf einmal.',
   caption: 'Was Bund und Länder zu einem Gesetzesentwurf veröffentlichen, Station für Station',
   spalte: 'Bund oder Land',
   stationen: { entwurf: 'Entwurf', begutachtung: 'Begut\u00ADachtung', vorlage: 'Regierungs\u00ADvorlage', parlament: 'Parla\u00ADment', gesetzblatt: 'Gesetz\u00ADblatt', lizenz: 'Lizenz' },
@@ -360,7 +360,6 @@ export const VISION_UEBERBLICK_DE = {
   antwort: { ja: 'beantwortet', fehlt: 'fehlt', gesperrt: 'für Programme gesperrt' },
   lizenz: { ja: 'mit freier Lizenz', teils: 'nur für einen Teil oder unklar', fehlt: 'nicht angegeben' },
   gesetzblatt: 'Wie bei allen zehn im RIS: an einem Ort, in derselben Datenstruktur, über eine Schnittstelle abrufbar, mit fester Adresse und offener Lizenz.',
-  fuss: 'Gesetze, keine Verordnungen. Fehlt eine Antwort auch nur bei einem Gesetz, zählt sie als Lücke. Wo wir nur ein oder zwei Fälle gelesen haben, steht es dabei.',
   /** The day the inventory was read, as the credit line prints it. */
   asOf: '24.12.2026',
   haeufig: 'Was am häufigsten fehlt',

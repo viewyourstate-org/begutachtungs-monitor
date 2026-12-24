@@ -71,7 +71,7 @@ describe('the inventory of the ten', () => {
   })
 
   it('has evidence for every answer, and the evidence says the same state', () => {
-    const STATE = { ja: 'ja', 'ja, an ein bis zwei Fällen gelesen': 'ja', 'Lücke belegt': 'fehlt', 'für Programme gesperrt': 'gesperrt' } as Record<string, string>
+    const STATE = { ja: 'ja', 'ja, bis auf Einzelfälle': 'ja', 'ja, an ein bis zwei Fällen gelesen': 'ja', 'Lücke belegt': 'fehlt', 'für Programme gesperrt': 'gesperrt' } as Record<string, string>
     expect(answers).toHaveLength(210)
     for (const a of answers) {
       const at = `${a.name}, ${a.station}, ${a.frage}`
@@ -86,7 +86,7 @@ describe('the inventory of the ten', () => {
     const n = (stand: string) => all.filter((r) => r.stand === stand).length
     const text = read('docs/research/vision-bestandsaufnahme.md').replace(/\s+/g, ' ')
     expect(all).toHaveLength(250)
-    expect(text).toContain(`${all.length} Prüfungen, keine offen: ${n('ja')} ja, ${n('ja, an ein bis zwei Fällen gelesen')} ja an ein bis zwei Fällen, ${n('Lücke belegt')} Lücken, ${n('für Programme gesperrt')} gesperrt.`)
+    expect(text).toContain(`${all.length} Prüfungen, keine offen: ${n('ja')} ja, ${n('ja, bis auf Einzelfälle')} ja bis auf Einzelfälle, ${n('ja, an ein bis zwei Fällen gelesen')} ja an ein bis zwei Fällen, ${n('Lücke belegt')} Lücken, ${n('für Programme gesperrt')} gesperrt.`)
   })
 
   it('names in the evidence of every given answer how many cases it rests on', () => {
@@ -103,6 +103,12 @@ describe('the inventory of the ten', () => {
     for (const a of thin) expect(a.worte, `${a.name}, ${a.station}, ${a.frage}`).toMatch(/gelesen|geöffnet/)
   })
 
+  it('names in the words the slip that makes no gap, and out of how many', () => {
+    const slips = answers.filter((a) => a.row!.stand === 'ja, bis auf Einzelfälle')
+    expect(slips.map((a) => `${a.name}, ${a.station}, ${a.frage}`)).toEqual(['Bund, entwurf, zusammenhang', 'Oberösterreich, parlament, zusammenhang', 'Steiermark, parlament, text'])
+    for (const a of slips) expect(a.worte, a.name).toMatch(/Bei (einem|zwei) von (zwölf|17|155) /)
+  })
+
   it('derives a station\'s state from its answers: one proven gap makes it „teilweise", a closed register alone „gesperrt"', () => {
     for (const { key } of VISION_STELLEN) {
       for (const station of VISION_STATIONEN) {
@@ -115,14 +121,14 @@ describe('the inventory of the ten', () => {
       }
     }
     expect(visionStand('sbg', 'entwurf')).toBe('ja')
-    // Two of 155 drafts say they carry out a directive and name none.
-    expect(visionStand('bund', 'entwurf')).toBe('teils')
+    // Two of 155 drafts carry out or accompany a directive and name none: a slip, no gap.
+    expect(visionStand('bund', 'entwurf')).toBe('ja')
     expect(visionStand('t', 'vorlage')).toBe('gesperrt')
     expect(visionStand('sbg', 'vorlage')).toBe('teils')
   })
 
   it('counts per gap how many of the ten have it, most first, and names no Land that has it', () => {
-    expect(VISION_HAEUFIG.map((h) => h.stellen)).toEqual([8, 8, 7, 6, 5, 4])
+    expect(VISION_HAEUFIG.map((h) => h.stellen)).toEqual([8, 8, 7, 5, 5, 4])
     expect(visionLuecken('vorlage', 'zusammenhang')).toBe(7)
     for (const h of VISION_HAEUFIG) for (const land of Object.values(LAND_NAME)) expect(h.text).not.toContain(land)
     // No gap that more of the ten have is left out of the list.
@@ -135,11 +141,11 @@ describe('the inventory of the ten', () => {
       // The ten, each once: so the meter's empty cells are the names under it, and Tirol's register is no closed gap.
       expect(h.stellen + h.geloest.length + h.gesperrt.length, h.text).toBe(VISION_STELLEN.length)
       const stand = (name: string) => rows.get(`${name}|${STATION_DE[h.station]}|${VISION_FRAGEN[h.frage]}`)!.stand
-      for (const s of h.geloest) expect(stand(s.name), `${s.name}: ${h.text}`).toBe('ja')
+      for (const s of h.geloest) expect(stand(s.name), `${s.name}: ${h.text}`).toMatch(/^ja(, bis auf Einzelfälle)?$/)
       // „Jede davon ist anderswo schon geschlossen."
       expect(h.geloest.length, h.text).toBeGreaterThan(0)
     }
-    expect(VISION_HAEUFIG.map((h) => h.geloest.length)).toEqual([1, 1, 2, 3, 4, 6])
+    expect(VISION_HAEUFIG.map((h) => h.geloest.length)).toEqual([1, 1, 2, 4, 4, 6])
     expect(TEXTE.VISION_UEBERBLICK_DE.haeufigText).toContain('Jede davon ist anderswo schon geschlossen.')
   })
 

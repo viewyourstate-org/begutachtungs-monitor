@@ -13,14 +13,18 @@ als Daten, als Dokument oder auf einer Website. Ob der Monitor sie liest,
 fragt die Übersicht nicht. Das Gesetzblatt steht bei allen zehn im RIS und
 wurde nicht eigens geprüft.
 
-Vier Ergebnisse je Prüfung:
+Fünf Ergebnisse je Prüfung:
 
 - **ja:** beantwortet in jedem gelesenen Fall. Wie viele das waren, steht im
   Beleg.
 - **ja, an ein bis zwei Fällen gelesen:** beantwortet, aber auf schmaler
   Grundlage. Auf der Seite steht es dabei.
-- **Lücke belegt:** Mindestens ein Fall zeigt, dass die Antwort fehlt, auch
-  wenn viele andere sie haben; dann sagen die Worte, dass es einzelne sind.
+- **ja, bis auf Einzelfälle:** beantwortet, nur bei einem gelesenen Fall
+  nicht, oder bei ein, zwei von mehr als hundert, und ohne erkennbares
+  Muster. Das kann ein Versehen sein, und ändern müsste die Stelle dafür
+  nichts. Den Einzelfall nennt die Seite in der Antwort.
+- **Lücke belegt:** Die Antwort fehlt immer, wiederholt oder jedes Mal in
+  derselben Situation, etwa wenn ein Entwurf als Antrag weitergeht.
   „Nicht gefunden“ allein ist keine Lücke, eine Fehlerseite der Website auch
   nicht, und auch nicht eine fehlende Beilage: Gibt es Erläuterungen oder eine
   Textgegenüberstellung nur bei einem Teil der Entwürfe, sagen die Worte
@@ -35,8 +39,8 @@ Die Lizenz zählt für sich und nie für eine Station. Die Regel im Code:
 `visionStand` in `app/utils/visionBestand.ts`. `tests/vision.test.ts`
 vergleicht jede Zeile unten mit der Antwort auf der Seite.
 
-250 Prüfungen, keine offen: 136 ja, 2 ja an ein bis zwei Fällen, 91 Lücken,
-21 gesperrt.
+250 Prüfungen, keine offen: 136 ja, 3 ja bis auf Einzelfälle, 2 ja an ein bis
+zwei Fällen, 88 Lücken, 21 gesperrt.
 
 ## 2. Wo gesucht wurde
 
@@ -86,7 +90,7 @@ Monitor beim Abruf anlegt.
 | Entwurf | Bleibt alles auffindbar? | ja | im RIS seit etwa 2004 (Abschnitt 6); beim Parlament alle 488 gezählten Entwürfe der XXVII. und XXVIII. GP |
 | Entwurf | Was ist an der Station passiert? | ja | Beginn bei allen 165 Entwürfen der XXVIII. GP (`framing.md`, „Measured figures“), dazu Ministerium und Titel |
 | Entwurf | Was steht im Text? | ja | Gesetzestext bei allen 488 gezählten Entwürfen, Erläuterungen bei 483; ohne ein Dokument dieses Namens sind 14/ME, 55/ME, 85/ME und 88/ME (XXVII. GP) und 28/ME (XXVIII. GP) |
-| Entwurf | Womit hängt die Station zusammen? | Lücke belegt | 147 von 155 Entwürfen der XXVIII. GP haben im Vorblatt einen Abschnitt zum EU-Recht (`pnpm corpus:eu`, 24.12.2026); den Rechtsakt nennt meist erst der Gesetzestext. 33/ME (2025) sagt „Das Vorhaben dient der Umsetzung einer EU-Richtlinie“, 136/ME (2026) „flankierende Regelungen zu einer Richtlinie“; welche, steht weder im Vorblatt noch im Gesetzestext, in den Erläuterungen oder im Begleitschreiben |
+| Entwurf | Womit hängt die Station zusammen? | ja, bis auf Einzelfälle | 147 von 155 Entwürfen der XXVIII. GP haben im Vorblatt einen Abschnitt zum EU-Recht (`pnpm corpus:eu`, 24.12.2026); den Rechtsakt nennt meist erst der Gesetzestext. Zwei nennen ihn nirgends: 33/ME (2025) sagt „Das Vorhaben dient der Umsetzung einer EU-Richtlinie“, 136/ME (2026) „flankierende Regelungen zu einer Richtlinie“; welche, steht weder im Vorblatt noch im Gesetzestext, in den Erläuterungen oder im Begleitschreiben |
 | Entwurf | Darf ich die Daten weiterverwenden? | Lücke belegt | im RIS CC BY 4.0; ein Entwurf der laufenden Periode (60/ME) steht nicht im RIS, in der XXVII. GP waren es 12 von 350, und für die Begutachtungsdaten des Parlaments gibt es keine Lizenz (`/quellen`) |
 | Begutachtung | Bleibt alles auffindbar? | ja | Beginn und Ende bei allen 165 Entwürfen der XXVIII. GP, auch bei den abgeschlossenen (`framing.md`); die Stellungnahmen bleiben beim Entwurf |
 | Begutachtung | Was ist an der Station passiert? | ja | Beginn und Ende bei allen 165 Entwürfen der XXVIII. GP (`framing.md`, „Measured figures“) |
@@ -224,7 +228,7 @@ Monitor beim Abruf anlegt.
 | Parlament | Bleibt alles auffindbar? | ja | wie der Entwurf, dieselben 12 Gesetze seit 2020 |
 | Parlament | Was ist an der Station passiert? | ja | Abstimmung bei 81 von 81 Beschlüssen, 17 davon nur „mehrstimmig“ (`laender.md`, „Measured figures“) |
 | Parlament | Was steht im Text? | Lücke belegt | der Ausschussbericht trägt den Gesetzestext (`datenlage.ts`). Bei 2 von 12 gelesenen Gesetzen hat der Landtag ihn danach noch geändert (LGBl. Nr. 56/2023 und 79/2024); dort stehen Bericht und Abänderungsantrag, kein beschlossener Text |
-| Parlament | Womit hängt die Station zusammen? | Lücke belegt | alles auf einer Seite, mit dem Landesgesetzblatt, bei 11 von 12 gelesenen Gesetzen. Bei LGBl. Nr. 59/2025 fehlen Ausschuss und Bericht, den das RIS nennt (Beilage 1171/2025); dessen eigene Seite verweist nicht auf das Gesetz (24.12.2026) |
+| Parlament | Womit hängt die Station zusammen? | ja, bis auf Einzelfälle | alles auf einer Seite, mit dem Landesgesetzblatt, bei 11 von 12 gelesenen Gesetzen. Bei LGBl. Nr. 59/2025 fehlen Ausschuss und Bericht, den das RIS nennt (Beilage 1171/2025); dessen eigene Seite verweist nicht auf das Gesetz (24.12.2026) |
 | Parlament | Wie kann ich mitreden? | Lücke belegt | kein Eintrag sagt, ob man sich noch äußern kann (6 Anträge, 12 Vorlagen) |
 | Parlament | Darf ich die Daten weiterverwenden? | Lücke belegt | wie beim Entwurf: nicht gesagt, ob die Erlaubnis gilt |
 
@@ -283,7 +287,7 @@ Monitor beim Abruf anlegt.
 | Parlament | Wo finde ich die Dokumente? | ja | Ausschussbericht bei allen 260 beschlossenen Gesetzesvorlagen seit Juni 2015, Beschluss im System des Landtags, Stenographisches Protokoll auf seiner Website (`landtagsregister.md`) |
 | Parlament | Bleibt alles auffindbar? | ja | im System des Landtags alle 260 seit Juni 2015 |
 | Parlament | Was ist an der Station passiert? | ja | Tag und Abstimmung im Kopf des Beschlusses, einstimmig oder nach Klubs, bei 17 von 17 gelesenen Beschlüssen von 2020 bis 2026 (23.12.2026) |
-| Parlament | Was steht im Text? | Lücke belegt | beschlossener Gesetzestext bei 16 von 17 gelesenen Beschlüssen, als Word-Dokument oder PDF. Der Beschluss Nr. 806 der XVIII. GP (Bergsportgesetz, EZ 2574/4) spricht vom „beiliegenden Gesetz“, es liegt aber keines bei (23.12.2026) |
+| Parlament | Was steht im Text? | ja, bis auf Einzelfälle | beschlossener Gesetzestext bei 16 von 17 gelesenen Beschlüssen, als Word-Dokument oder PDF. Der Beschluss Nr. 806 der XVIII. GP (Bergsportgesetz, EZ 2574/4) spricht vom „beiliegenden Gesetz“, es liegt aber keines bei (23.12.2026) |
 | Parlament | Womit hängt die Station zusammen? | ja | Vorlage, Bericht und Beschluss unter derselben Einlagezahl, bei allen 260 beschlossenen Gesetzesvorlagen |
 | Parlament | Wie kann ich mitreden? | Lücke belegt | kein Eintrag sagt, ob man sich noch äußern kann (7 gespeicherte Gegenstände) |
 | Parlament | Darf ich die Daten weiterverwenden? | Lücke belegt | jede Nutzung ohne Zustimmung untersagt; auf data.gv.at trägt die Schnittstelle des Landtags CC BY 4.0 (gelesen 23.12.2026) |
@@ -466,13 +470,15 @@ der EU, die Österreich nicht ändern kann.
   mehr ist zurzeit nicht gelesen: Niederösterreich zeigt Entwürfe nur,
   solange die Frist läuft, und die Seiten der Vorhaben in Vorarlberg führen
   nicht zu ihrem Eintrag im Informationssystem.
-- **Was ein weiterer Fall ändern kann.** Am 24.12.2026 kippten vier
-  Antworten, als mehr gelesen wurde: Oberösterreichs Ausschussbericht (er
-  fehlt bei 1 von 12) und beschlossener Text (bei 2 von 12), der beschlossene
-  Text der Steiermark (bei 1 von 17) und der Rechtsakt der EU beim Bund (bei
-  2 von 155). Am Tag davor war es Niederösterreichs Verweis auf den Entwurf
-  (bei 2 von 8). Wo oben 10 bis 20 Fälle gelesen sind, kann ein seltenes
-  Gegenbeispiel noch fehlen.
+- **Was ein weiterer Fall ändern kann.** Zwei Antworten wurden zu Lücken, als
+  mehr gelesen wurde: Niederösterreichs Verweis auf den Entwurf (er fehlt bei
+  2 von 8) und Oberösterreichs beschlossener Text (bei 2 von 12, jedes Mal,
+  wenn der Landtag nach dem Ausschuss noch änderte). Drei haben Einzelfälle:
+  Oberösterreichs Ausschussbericht (1 von 12), der beschlossene Text der
+  Steiermark (1 von 17) und der Rechtsakt der EU beim Bund (2 von 155). Zeigt
+  sich dort ein zweiter Fall oder ein Muster, wird die Antwort zur Lücke. Wo
+  oben 10 bis 20 Fälle gelesen sind, kann ein seltenes Gegenbeispiel noch
+  fehlen.
 - **Seit wann ein Register reicht.** Wo der älteste Eintrag nicht geöffnet
   ist, steht auf der Seite, dass es eine Angabe der Stelle ist (Salzburgs
   Register, die Entwürfe der Steiermark). Niederösterreichs Angabe „seit

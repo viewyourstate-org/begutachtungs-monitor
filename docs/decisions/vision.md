@@ -97,19 +97,19 @@ table. What an entry holds, and the other areas: `docs/decisions.md`.
 - **Under each gap stands everyone who has closed it** (maintainer,
   23.12.2026; `VISION_HAEUFIG`), and each name opens the cell of the table
   that says how. A paragraph under the list praised three Länder; one of its
-  three facts answered no gap of the list, the Bund was not in it, and what
-  it said of Salzburg stands on the page three more times. One example per
-  gap was proposed and dropped: it chooses, and a Land that does the same
-  could ask why it is not named. The names come from the inventory, so a gap
-  that closes changes the figure and the names at once. **„Gelöst" stands
-  only where it is proven,** on every case a list holds or on many: a name
-  read on one or two is read further before it goes there, and one case
-  without it makes the gap. A first version set such names behind „soweit
-  wir sehen auch"; that claims and takes back in one line. Read on
-  23.12.2026, Vorarlberg's tie to the draft held in 18 of 18, and two others
-  turned into gaps: Niederösterreich's tie, and what Vorarlberg keeps after
-  the Frist. A page that is linked and answers with an error is a fault of
-  the site, not a gap: Oberösterreich keeps its name with one such page in
+  three facts answered no gap of the list, the Bund was not in it, and what it
+  said of Salzburg stands on the page three more times. One example per gap
+  was proposed and dropped: it chooses, and a Land that does the same could
+  ask why it is not named. The names come from the inventory, so a gap that
+  closes changes the figure and the names at once. **„Gelöst" stands only
+  where it is proven,** on every case a list holds or on many: a name read on
+  one or two is read further before it goes there, and a slip that keeps it
+  from being a gap (below) keeps the name too. A first version set such names
+  behind „soweit wir sehen auch"; that claims and takes back in one line. Read
+  on 23.12.2026, Vorarlberg's tie to the draft held in 18 of 18, and two
+  others turned into gaps: Niederösterreich's tie, and what Vorarlberg keeps
+  after the Frist. A page that is linked and answers with an error is a fault
+  of the site, not a gap: Oberösterreich keeps its name with one such page in
   94, and the evidence says so. **A register closed to programs is neither a
   gap nor a closed one:** its mark is struck through. Left empty, „8 von 10"
   read as two that have it, where one was Tirol and nobody could look.
@@ -149,25 +149,36 @@ table. What an entry holds, and the other areas: `docs/decisions.md`.
 - **An answer is published, a proven gap, or closed to programs, and each has
   its evidence** (`docs/research/vision-bestandsaufnahme.md`, one row per
   answer; `tests/vision.test.ts` holds the page against it). One proven gap
-  makes a station „teilweise". A register that excludes programs is
+  makes a station „teilweise", a word that needs no explanation on the page
+  (maintainer, 24.12.2026). A register that excludes programs is
   „gesperrt", never „fehlt": nobody could look. Laws only: the
-  Verordnungsentwürfe have no such inventory, and the line under the table
-  says so.
-- **Every answer names in its evidence how many cases it rests on, and one
-  case without it is a gap** (maintainer, 23.12.2026: the page has to be right
-  about who would have to change what). Counted where the monitor holds the
-  whole set, else read on about ten cases of different years. Four answers
-  did not stand that (24.12.2026): Oberösterreich's committee report, which
-  one law of twelve lacks on its page, its enacted text and Steiermark's, and
-  the EU act at the Bund, where two drafts of 155 say they carry out or
-  accompany a directive and name none. The words say that it is few, so one
-  case of seventeen does not read as seventeen. Rejected: a threshold, as for
-  our own record (below, „What makes the fill"). A missing annex
-  (Erläuterungen, a Textgegenüberstellung) is no gap, since the text itself
-  answers the question; the words say „fast immer", „meist" or „teils". Where
-  one or two cases are all there is to read, the words say so. The line under
-  the table says both. A year a register claims to begin with is opened or
-  put down as its claim: Niederösterreich's „1921" had nothing behind it.
+  Verordnungsentwürfe have no such inventory. The page speaks of laws
+  throughout and says no more about it: a line under the table that did
+  („Gesetze, keine Verordnungen") told its reader nothing.
+- **A gap is what is missing always, repeatedly, or every time in the same
+  situation; a slip is none** (maintainer, 24.12.2026). The page is about who
+  would have to change what, and for one forgotten annex nobody has to. So an
+  answer stands as given where one case read lacks it, or one or two of more
+  than a hundred, without a pattern, and its words name the case and the
+  count. Three do: the EU act at the Bund (two drafts of 155 carry out or
+  accompany a directive and name none), Oberösterreich's committee report
+  (one law of twelve) and Steiermark's enacted text (one of 17). Rare with a
+  pattern stays a gap: Oberösterreich shows no enacted text whenever the
+  Landtag amends after the committee (two of twelve), the Bund no reference
+  whenever a draft goes on as an Antrag. So does what comes back without one:
+  Burgenland's enacted text (three of 22). This revises the rule of the day
+  before, by which one case made the gap. Rejected: a threshold in per cent.
+  Where 8 to 25 cases were read, one slip is 4 to 12 per cent, and one or two
+  drafts would decide between two marks. Our own record keeps its stricter
+  rule (below, „What makes the fill").
+- **Every answer names in its evidence how many cases it rests on.** Counted
+  where the monitor holds the whole set, else read on about ten cases of
+  different years. A missing annex (Erläuterungen, a Textgegenüberstellung) is
+  no gap, since the text itself answers the question; the words say „fast
+  immer", „meist" or „teils". Where one or two cases are all there is to read,
+  the words say so, and nothing announces it: it stands in the opened answer.
+  A year a register claims to begin with is opened or put down as its claim:
+  Niederösterreich's „1921" had nothing behind it.
 - **The licence is a column of its own and never decides a station.** It is
   missing or unclear nearly everywhere before the Gesetzblatt; counted in, it
   would grey every station and hide the rest. The words say what stands
