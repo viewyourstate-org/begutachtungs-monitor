@@ -63,7 +63,6 @@ usePageSeo({ title: PAGE_NAME_DE[VISION_CHANGES_PATH], description: DE.descripti
     </ProseSection>
 
     <ProseSection id="einwaende" :heading="VISION_EINWAENDE_DE.heading">
-      <p>{{ VISION_EINWAENDE_DE.lead }}</p>
       <VisionEinwaende />
     </ProseSection>
   </VisionRahmen>

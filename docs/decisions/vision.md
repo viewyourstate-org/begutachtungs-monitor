@@ -144,8 +144,9 @@ table. What an entry holds, and the other areas: `docs/decisions.md`.
   a ministry is responsible for each as well.
 - **107 and not 105 Vorlagen say nothing of what was taken over** (24.12.2026).
   105 do not mention the Begutachtung, and two name it without saying what
-  came of it. The sentence asks for the second, so both count; the 105 stand
-  beside it with their own words.
+  came of it. The sentence asks for the second, so both count. The 105 stand in
+  the memo alone since 25.12.2026: beside 107 and the other twelve, a third
+  figure made one do sums.
 - **One structure is drawn as ten that look alike, never as a middle**
   (maintainer, 24.12.2026; `VisionAufbau`). A circle of ten joined to a box
   „dieselbe Datenstruktur" read as if everything were run centrally, and a
@@ -768,8 +769,9 @@ table. What an entry holds, and the other areas: `docs/decisions.md`.
   not know it. Not „Anweisung": on this site that is what a draft orders, and
   in an administration an order from above, as in the list below.
 - **The ten lists are links in it** (maintainer, 24.12.2026), since the
-  select is far above by then. The time line leads to it: the next point on it
-  is one institution's to set.
+  select is far above by then. The time line leads to it too. Its last point
+  says since 25.12.2026 that the common rule is what is missing. Until then it
+  called the next point one institution's to set, which no single list does.
 - **A tick or a remark comes by e-mail, with a public address as proof**
   (maintainer, 24.12.2026; `VisionMitmachen`). A box changes when we have
   checked it there, whoever wrote; who wrote is not shown. No form: it

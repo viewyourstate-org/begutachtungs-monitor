@@ -749,6 +749,9 @@ describe('the figures in the texts', () => {
     const proof = read('docs/research/vision-bestandsaufnahme.md').split(/^## /m).find((s) => s.startsWith('6. '))!
     const [orte, weg, antwort, laender, listed] = gruppen.flatMap((g) => g.funde)
     expect(orte!.zahl).toBe(String(VISION_STELLEN.length))
+    // „Zwei tun es, und bei einer dürfen Programme nicht nachsehen.
+    expect(VISION_STELLEN.map((s) => VISION_BESTAND[s.key].stationen.vorlage.zusammenhang[0]).filter((x) => x !== 'fehlt').sort()).toEqual(['gesperrt', 'ja', 'ja'])
+    expect(JSON.stringify(weg)).toContain('Zwei tun es, und bei einer dürfen Programme nicht nachsehen.')
     expect(`${weg!.zahl} ${weg!.von}`).toBe(`${visionLuecken('vorlage', 'zusammenhang')} von ${VISION_STELLEN.length}`)
     expect(`${antwort!.zahl} ${antwort!.von}`).toBe(`${accounts.classes[2]! + accounts.classes[3]!} von ${accounts.vorlagen}`)
     expect(proof).toContain(`| ${antwort!.zahl} ${antwort!.von} Regierungsvorlagen sagen nicht, was sie übernommen haben: ${accounts.classes[3]} erwähnen die Begutachtung gar nicht, ${accounts.classes[2]} nur dem Namen nach`)
