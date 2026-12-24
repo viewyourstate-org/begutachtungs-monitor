@@ -355,9 +355,10 @@ table. What an entry holds, and the other areas: `docs/decisions.md`.
   holds what a box waits for against its own words. Because two of the
   Bund's boxes wait for the RIS too, that line is „RIS für weitere Dokumente
   öffnen" and no longer „für die Länder".
-- **A box that waits has a frame of its own, dashed** (maintainer,
-  24.12.2026; `visionZeichen`), in the closed line, the opened one and the
-  legend: „wartet auf eine Lösung für alle zehn". Whether one can begin at
+- **A box that waits has a frame of its own, dashed** (24.12.2026;
+  `visionZeichen`; that it is seen at the box is the maintainer's wish, the
+  sign our proposal), in the closed line, the opened one and the legend:
+  „wartet auf eine Lösung für alle zehn". Whether one can begin at
   once was seen only by opening a line. A sign and not a word at each box:
   the words would have stood six times in every Land's list. It is no fourth
   state of the data; the memo and the counts know three, and a dashed box is
@@ -534,6 +535,17 @@ table. What an entry holds, and the other areas: `docs/decisions.md`.
   Gesetz"). The text may change in between, and a law that began with an
   Antrag often has no draft. At the Vorlage it stands only when there was no
   draft.
+- **An opened document of the proposal is rows and no closing sentence**
+  (maintainer, 24.12.2026; `hier`, `grenze`). „„Tag“ ist hier der Eingang,
+  „Station davor“ die Vorlage oder der Antrag" stood under the entries of
+  Verfahren and spoke of two entries that stand in „Jedes Dokument", another
+  closed row far above. Six of the seven documents ended in such a sentence,
+  and most held entries of their own. Each is a row now: „Ausschussbericht und
+  Protokoll", „Name", „Erläuterungen", and the directive with „nur, wenn es
+  keinen Entwurf gab". What „Tag" and „Station davor" are stands at every
+  document under „Angaben jedes Dokuments, hier genauer", so one sees where
+  they come from. The other entries of every document mean the same
+  everywhere and are not repeated.
 - **The page ends with what one can do now** (maintainer, 24.12.2026;
   `VisionMitmachen`, „Mitmachen"): open one's own list and begin, or write to
   us. The ten lists are links there, since the select is far above by then.

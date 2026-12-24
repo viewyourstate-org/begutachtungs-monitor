@@ -198,6 +198,19 @@ describe('the checklist', () => {
     expect(gruppen.at(-1)).toMatchObject({ name: 'DCAT‑AP', wo: 'auf data.gv.at', dokumente: [] })
   })
 
+  it('says at every document of the proposal what „Tag" and „Station davor" are there, as rows', () => {
+    const [kopf, ...dokumente] = VORSCHLAG.VISION_VORSCHLAG.flatMap((g) => g.dokumente)
+    const alle = kopf!.felder.map((f) => f.name)
+    expect(kopf!.hier).toBeUndefined()
+    for (const d of dokumente) {
+      expect(d.hier!.map((f) => f.name).slice(0, 2), d.name).toEqual(['Tag', 'Station davor'])
+      for (const f of d.hier!) expect(alle, `${d.name}: ${f.name}`).toContain(f.name)
+      for (const f of d.felder) expect(alle, `${d.name}: ${f.name}`).not.toContain(f.name)
+    }
+    // No sentence that speaks of an entry by its name from somewhere else.
+    expect(JSON.stringify(VORSCHLAG.VISION_VORSCHLAG)).not.toMatch(/„(Tag|Station davor|Lizenz)“/)
+  })
+
   it('explains a standard in the same words as the proposal, in every opened line', () => {
     const { VISION_VORSCHLAG, VISION_STANDARD_DE } = VORSCHLAG
     for (const kurz of Object.values(VISION_STANDARD_DE)) expect(VISION_VORSCHLAG.filter((g) => g.text.startsWith(kurz)), kurz).toHaveLength(1)
@@ -351,7 +364,7 @@ describe('the checklist', () => {
     const kopf = namen('kopf').felder.map((f) => f.name)
     for (const d of VISION_DOKUMENTE) {
       const felder = [...kopf, ...namen(d.key).felder.map((f) => f.name)]
-      for (const name of ['Text', 'Beginn der Frist', 'Ende der Frist', 'Stellungnahme an', 'EU‑Richtlinie', 'Lizenz', 'Ergebnis der Begutachtung', VISION_ANTWORTEN_NAME, 'Welche Klubs ihn einbringen', 'Was daraus wurde', 'Wer wie gestimmt hat', 'Ob man noch mitreden kann']) {
+      for (const name of ['Text', 'Beginn der Frist', 'Ende der Frist', 'Stellungnahme an', 'EU‑Richtlinie', 'Lizenz', 'Ergebnis der Begutachtung', VISION_ANTWORTEN_NAME, 'Welche Klubs ihn einbringen', 'Was daraus wurde', 'Wer wie gestimmt hat', 'Ausschussbericht und Protokoll', 'Ob man noch mitreden kann']) {
         if (d.angaben.some((a) => a.name === name)) expect(felder, `${d.name}: ${name}`).toContain(name)
       }
     }

@@ -17,10 +17,16 @@
  * answer would take a judgement on what a wish is, and the page says that it
  * does not make one.
  *
+ * NO SENTENCE AFTER THE ENTRIES (maintainer, 24.12.2026). Six of seven
+ * ended in one, and „„Tag“ ist hier der Eingang" spoke of an entry that
+ * stands in „Jedes Dokument", another closed row further up. What a sentence
+ * said stands at its entry now, and what „Tag" and „Station davor" are in
+ * this document in two rows of its own (`hier`).
+ *
  * AN ENTRY STANDS ONCE, and the EU's directive twice, because it says two
  * things: what the draft is meant to transpose and what the law passed does
- * (ELI has a term for each). It is not named at the Vorlage between them,
- * which refers to the draft.
+ * (ELI has a term for each). Between them, at the Vorlage or the Antrag, it
+ * stands only where there was no draft.
  *
  * German copy lives here, so a second language can replace it without
  * touching the page. Pure module.
@@ -30,14 +36,14 @@
 export const VISION_ANTWORT_STUFEN = ['gefolgt', 'teilweise gefolgt', 'nicht gefolgt', 'zur Kenntnis genommen'] as const
 const STUFEN_DE = `${VISION_ANTWORT_STUFEN.slice(0, -1).join(', ')} oder ${VISION_ANTWORT_STUFEN.at(-1)}`
 
-/** `imRis`: where the RIS has no such field today: for no document, or for the Gesetzblatt alone. Said only of what belongs into the RIS. `punkte`: what an entry has to fulfil, where a filled field alone does not show it. */
-export interface VisionFeldVorschlag { name: string; text: string; imRis?: 'neu' | 'gesetzblatt'; punkte?: readonly { name: string; text: string }[] }
+/** `imRis`: where the RIS has no such field today: for no document, or for the Gesetzblatt alone. Said only of what belongs into the RIS. `punkte`: what an entry has to fulfil, where a filled field alone does not show it; `grenze`: what they leave open. */
+export interface VisionFeldVorschlag { name: string; text: string; imRis?: 'neu' | 'gesetzblatt'; punkte?: readonly { name: string; text: string }[]; grenze?: string }
 export interface VisionDokumentVorschlag {
   key: string
   name: string
   felder: readonly VisionFeldVorschlag[]
-  /** What the head's entries mean here, and entries only where there is something to enter. */
-  dazu?: string
+  /** The entries of every document that say something of their own here. */
+  hier?: readonly VisionFeldVorschlag[]
 }
 
 const DOKUMENTE = [
@@ -63,8 +69,12 @@ const DOKUMENTE = [
       { name: 'Ende der Frist', text: 'ein Tag, der auch danach stehen bleibt' },
       { name: 'Stellungnahme an', text: 'das Formular oder die Adresse, an die man schreibt', imRis: 'neu' },
       { name: 'EU‑Richtlinie', text: 'die Nummer der Richtlinie, die der Entwurf umsetzen soll, zum Beispiel 32023L2413', imRis: 'gesetzblatt' },
+      { name: 'Erläuterungen', text: 'ein eigenes Dokument daneben, wie heute beim Bund' },
     ],
-    dazu: 'Die Erläuterungen sind ein eigenes Dokument daneben, wie heute beim Bund.',
+    hier: [
+      { name: 'Tag', text: 'wann der Entwurf zur Begutachtung versandt wurde' },
+      { name: 'Station davor', text: 'keine, der Entwurf ist die erste' },
+    ],
   },
   {
     key: 'stellungnahmen',
@@ -72,8 +82,15 @@ const DOKUMENTE = [
     felder: [
       { name: 'Von', text: 'Organisation oder Privatperson' },
       { name: 'Veröffentlichung', text: 'mit Namen, ohne Namen oder nicht öffentlich' },
+      { name: 'Name', text: 'Privatpersonen werden gezählt und nicht genannt, außer sie willigen ein. Wer die Einwilligung zurücknimmt, wird nicht mehr genannt, nur noch gezählt' },
+      { name: 'Text', text: 'als Dokument, wenn sie öffentlich ist' },
+      { name: 'Paragraph', text: 'auf welchen sie sich bezieht, wenn sie einen nennt' },
     ],
-    dazu: '„Station davor“ ist hier der Entwurf. Wenn es sie gibt, kommen Name, Text und der Paragraph dazu, um den es geht. Privatpersonen werden gezählt und nicht genannt, außer sie willigen ein. Wer die Einwilligung zurücknimmt, wird nicht mehr genannt, nur noch gezählt. Die Lizenz gilt je Stellungnahme. Danach wird beim Einreichen gefragt.',
+    hier: [
+      { name: 'Tag', text: 'wann sie eingelangt ist' },
+      { name: 'Station davor', text: 'der Entwurf, zu dem sie gehört' },
+      { name: 'Lizenz', text: 'gilt je Stellungnahme. Danach wird beim Einreichen gefragt' },
+    ],
   },
   {
     key: 'vorlage',
@@ -91,33 +108,51 @@ const DOKUMENTE = [
           { name: 'Vollständigkeit', text: 'Jede Stellungnahme kommt mindestens einmal vor, auch eine, die nur zustimmt.' },
           { name: 'Inhalt', text: `Jede Antwort nennt die Anregung in einem Satz, eine von vier Stufen (${STUFEN_DE}) und den Grund.` },
         ],
+        grenze: 'Ob auf jeden einzelnen Wunsch eine Antwort kam und ob der Grund überzeugt, lässt sich so nicht prüfen. Das beurteilt, wer die Stellungnahme geschrieben hat: Die Antwort verweist auf sie.',
       },
+      { name: 'EU‑Richtlinie', text: 'nur, wenn es keinen Entwurf gab. Sonst steht sie dort', imRis: 'gesetzblatt' },
     ],
-    dazu: 'Ob auf jeden einzelnen Wunsch eine Antwort kam und ob der Grund überzeugt, lässt sich so nicht prüfen. Das beurteilt, wer die Stellungnahme geschrieben hat: Die Antwort verweist auf sie. Gab es keinen Entwurf, steht die EU‑Richtlinie hier.',
+    hier: [
+      { name: 'Tag', text: 'wann die Regierung sie beschlossen hat' },
+      { name: 'Station davor', text: 'der Entwurf. Wurden mehrere zusammengelegt, stehen alle da' },
+    ],
   },
   {
     key: 'antrag',
     name: 'Antrag von Abgeordneten',
     felder: [
-      { name: 'Text', text: 'in Paragraphen gegliedert' },
+      { name: 'Text', text: 'in Paragraphen gegliedert. Gemeint sind nur Anträge mit einem Gesetzestext, keine Aufforderungen an die Regierung' },
       { name: 'Welche Klubs ihn einbringen', text: 'jeder Klub mit seinem Namen', imRis: 'neu' },
       { name: 'Was daraus wurde', text: 'offen, beschlossen, abgelehnt, zurückgezogen oder mit der Gesetzgebungsperiode verfallen', imRis: 'neu' },
+      { name: 'Antworten auf die Stellungnahmen', text: 'nur, wenn es eine Begutachtung gab. Dann wie bei der Regierungsvorlage', imRis: 'neu' },
+      { name: 'EU‑Richtlinie', text: 'nur, wenn es keinen Entwurf gab. Sonst steht sie dort', imRis: 'gesetzblatt' },
     ],
-    dazu: 'Gemeint sind nur Anträge mit einem Gesetzestext, keine Aufforderungen an die Regierung. Gab es keinen Entwurf, steht die EU‑Richtlinie hier. Gab es eine Begutachtung, kommen die Antworten auf die Stellungnahmen dazu.',
+    hier: [
+      { name: 'Tag', text: 'wann er eingelangt ist' },
+      { name: 'Station davor', text: 'der Entwurf, wenn es einen gab' },
+    ],
   },
   {
     key: 'verfahren',
     name: 'Verfahren',
     felder: [
       { name: 'Wer wie gestimmt hat', text: 'je Abstimmung der Tag, wo sie war (Ausschuss, Nationalrat, Bundesrat oder Landtag), das Ergebnis und wie jeder Klub gestimmt hat' },
+      { name: 'Ausschussbericht und Protokoll', text: 'ihre Adressen, sobald es sie gibt' },
       { name: 'Ob man noch mitreden kann', text: 'ja oder nein, bis wann und wo' },
     ],
-    dazu: '„Tag“ ist hier der Eingang, „Station davor“ die Vorlage oder der Antrag. Ausschussbericht und Protokoll kommen mit ihrer Adresse dazu, sobald es sie gibt.',
+    hier: [
+      { name: 'Tag', text: 'wann die Vorlage oder der Antrag eingelangt ist' },
+      { name: 'Station davor', text: 'die Vorlage oder der Antrag' },
+    ],
   },
   {
     key: 'beschluss',
     name: 'Beschlossener Text',
     felder: [{ name: 'Text', text: 'in Paragraphen gegliedert, mit allen Änderungen, die beschlossen wurden' }],
+    hier: [
+      { name: 'Tag', text: 'wann das Gesetz beschlossen wurde' },
+      { name: 'Station davor', text: 'die Vorlage oder der Antrag' },
+    ],
   },
   {
     key: 'gesetzblatt',
@@ -126,7 +161,10 @@ const DOKUMENTE = [
       { name: 'Text', text: 'in Paragraphen gegliedert' },
       { name: 'EU‑Richtlinie', text: 'die Nummer der Richtlinie, die das beschlossene Gesetz umsetzt, zum Beispiel 32023L2413' },
     ],
-    dazu: '„Station davor“ ist hier die Vorlage oder der Antrag, und zwar bei allen im selben Feld.',
+    hier: [
+      { name: 'Tag', text: 'wann es kundgemacht wurde' },
+      { name: 'Station davor', text: 'die Vorlage oder der Antrag, bei allen zehn im selben Feld' },
+    ],
   },
 ] as const satisfies readonly VisionDokumentVorschlag[]
 
@@ -248,6 +286,8 @@ export const VISION_VORSCHLAG_DE = {
   pflicht: 'Keine Angabe bleibt leer. Gibt es etwas nicht, steht dort „keine“. So ist klar, dass es niemand vergessen hat.',
   /** Under an entry's name, where the RIS lacks the field. */
   imRis: { neu: 'im RIS neu', gesetzblatt: 'im RIS nur beim Gesetzblatt' } satisfies Record<NonNullable<VisionFeldVorschlag['imRis']>, string>,
+  /** Over a document's rows for `hier`, so that one sees where „Tag" and „Station davor" come from. */
+  hier: 'Angaben jedes Dokuments, hier genauer',
   /** The memo's mapping, for who would build it. */
   technik: { before: 'Für die Technik: ', link: { label: 'welches Feld es im RIS, in ELI und ELI‑DL dafür gibt', href: 'https://github.com/viewyourstate-org/begutachtungs-monitor/blob/main/docs/research/vision-datenstruktur.md' }, after: '.' },
   beispiel: {

@@ -54,6 +54,19 @@ Antrag, `antrag/SA/2025/7`. Kürzel und Jahr stehen heute schon so in der
 Adresse des Gesetzblatts (`eli/lgbl/SA/2025/53`). Werden zwei Entwürfe
 zusammengelegt, nennt die Vorlage beide Nummern.
 
+**Was „Tag“ und „Station davor“ je Dokument sind** (24.12.2026). Auf der Seite
+steht es bei jedem Dokument in eigenen Zeilen:
+
+| Dokument | Tag | Station davor |
+|---|---|---|
+| Entwurf mit Frist | Versand zur Begutachtung | keine |
+| Stellungnahme | Eingang | der Entwurf |
+| Regierungsvorlage | Beschluss der Regierung | der Entwurf, auch mehrere |
+| Antrag von Abgeordneten | Eingang | der Entwurf, wenn es einen gab |
+| Verfahren | Eingang der Vorlage oder des Antrags | die Vorlage oder der Antrag |
+| Beschlossener Text | Beschluss | die Vorlage oder der Antrag |
+| Gesetzblatt | Kundmachung | die Vorlage oder der Antrag |
+
 ## 3. Die sieben Dokumente
 
 Auf der Seite heißen fünf Angaben wie ihre Kästchen in der Liste:
