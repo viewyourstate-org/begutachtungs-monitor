@@ -24,11 +24,14 @@ const NICHTS_DAZU = accounts.classes[3]
 export const VISION_NUTZEN_DE = {
   heading: 'Eine gemeinsame Datenstruktur nützt allen',
   lead: 'Oft trifft eine Aufgabe mehrere Gesetzgeber zugleich, etwa wenn eine Richtlinie der EU umzusetzen ist. Heute ist es mühsam, voneinander zu wissen. Einfach wird es, wenn alle zehn dieselben Angaben in derselben Ordnung veröffentlichen, als Daten, die Programme direkt abrufen können. Das ist mit einer gemeinsamen Datenstruktur gemeint.',
-  /** The two pictures (`VisionAufbau`): ten sheets, today with ten strokes of the marker, in the goal with one. */
+  /**
+   * The two pictures (`VisionAufbau`): ten sheets, today with ten strokes of
+   * the marker, in the goal with one. `marke` wears the same yellow in the
+   * sentence, and so says what the strokes stand for.
+   */
   aufbau: {
-    caption: 'Gelb markiert: bis wann man mitreden kann',
-    heute: { name: 'Heute', zahl: '10', text: 'Websites, und jede ist anders gebaut. Wo das Ende der Frist steht, muss man auf jeder neu herausfinden.' },
-    ziel: { name: 'Ziel', zahl: '1', text: 'Abfrage genügt, weil jede Angabe bei allen zehn am selben Platz steht.' },
+    heute: { name: 'Heute', zahl: '10', text: 'Websites, und jede ist anders gebaut. Wo ', marke: 'das Ende der Frist', danach: ' steht, muss man auf jeder neu herausfinden.' },
+    ziel: { name: 'Ziel', zahl: '1', text: 'Abfrage genügt, weil jede Angabe bei allen zehn am selben Platz steht.', marke: '', danach: '' },
   },
   // One shared structure is no central office, and the RIS is the proof: run
   // by the Bund, filled by each Land with what it decided itself.

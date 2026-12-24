@@ -5,6 +5,8 @@
  * four details lie on every sheet; today each has them in another order, in
  * the goal all in the same. One of them is marked, the end of the Frist: ten
  * strokes of the marker today, one in the goal, which are the two figures.
+ * No line above says what the yellow is: the words „das Ende der Frist" wear
+ * it in the sentence under today's sheets.
  *
  * The ten stay ten, because a data structure is no place: until the same day
  * the goal was a circle of ten joined to a box in the middle, and that read
@@ -46,37 +48,35 @@ const BILDER = [
 </script>
 
 <template>
-  <ChartFigure :caption="DE.caption">
-    <div class="divide-y divide-hairline rounded-xl border border-hairline bg-surface">
-      <section v-for="b in BILDER" :key="b.key" class="px-5 pt-4 pb-5">
-        <h3 class="card-heading">{{ b.name }}</h3>
-        <div class="mt-3" aria-hidden="true">
-          <div class="mb-1.5 flex text-xs font-medium text-ink-secondary">
-            <span class="w-[20.4%] shrink-0 sm:w-[10.2%]">{{ VISION_RIS_DE.bild.bund }}</span>
-            <span class="flex grow items-center gap-2 whitespace-nowrap">{{ VISION_RIS_DE.bild.laender }}<span class="h-px grow bg-hairline" /></span>
-          </div>
-          <svg :viewBox="`0 0 ${BREITE} ${BLATT.h}`" class="block w-full overflow-visible" focusable="false">
-            <g v-for="(_, i) in b.blaetter" :key="i" :transform="`translate(${i * (BLATT.w + BLATT.gap)} 0)`">
-              <rect :width="BLATT.w" :height="BLATT.h" rx="4" class="fill-surface stroke-baseline" vector-effect="non-scaling-stroke" />
-            </g>
-            <!-- One stroke through all ten: one query. -->
-            <rect v-if="b.key === 'ziel'" v-bind="marke(ZIEL.frist)" x="0" :width="BREITE" class="fill-mark" />
-            <g v-for="(blatt, i) in b.blaetter" :key="i" :transform="`translate(${i * (BLATT.w + BLATT.gap)} 0)`" class="fill-ink">
-              <rect v-if="b.key === 'heute'" v-bind="marke(blatt.frist)" class="fill-mark" />
-              <rect :x="blatt.frist[0]" :y="blatt.frist[1]" :width="FRIST.w" :height="FRIST.h" rx="1" />
-              <rect :x="blatt.titel[0]" :y="blatt.titel[1]" :width="blatt.titel[2]" height="5" rx="1" />
-              <template v-for="([x, y, w, n], ti) in blatt.text" :key="ti">
-                <rect v-for="z in n" :key="z" :x="x" :y="y + (z - 1) * 5" :width="w" height="1.6" class="fill-fill-mid" />
-              </template>
-              <rect :x="blatt.dokument[0]" :y="blatt.dokument[1]" width="10" height="13" rx="1.5" class="fill-fill-mid" />
-            </g>
-          </svg>
+  <div class="mt-6 divide-y divide-hairline rounded-xl border border-hairline bg-surface">
+    <section v-for="b in BILDER" :key="b.key" class="px-5 pt-4 pb-5">
+      <h3 class="card-heading">{{ b.name }}</h3>
+      <div class="mt-3" aria-hidden="true">
+        <div class="mb-1.5 flex text-xs font-medium text-ink-secondary">
+          <span class="w-[20.4%] shrink-0 sm:w-[10.2%]">{{ VISION_RIS_DE.bild.bund }}</span>
+          <span class="flex grow items-center gap-2 whitespace-nowrap">{{ VISION_RIS_DE.bild.laender }}<span class="h-px grow bg-hairline" /></span>
         </div>
-        <p class="mt-4 leading-relaxed text-ink sm:flex sm:items-center sm:gap-5">
-          <span class="mb-2 block font-heading text-5xl leading-none sm:mb-0 sm:w-14 sm:shrink-0">{{ b.zahl }}</span>
-          {{ b.text }}
-        </p>
-      </section>
-    </div>
-  </ChartFigure>
+        <svg :viewBox="`0 0 ${BREITE} ${BLATT.h}`" class="block w-full overflow-visible" focusable="false">
+          <g v-for="(_, i) in b.blaetter" :key="i" :transform="`translate(${i * (BLATT.w + BLATT.gap)} 0)`">
+            <rect :width="BLATT.w" :height="BLATT.h" rx="4" class="fill-surface stroke-baseline" vector-effect="non-scaling-stroke" />
+          </g>
+          <!-- One stroke through all ten: one query. -->
+          <rect v-if="b.key === 'ziel'" v-bind="marke(ZIEL.frist)" x="0" :width="BREITE" class="fill-mark" />
+          <g v-for="(blatt, i) in b.blaetter" :key="i" :transform="`translate(${i * (BLATT.w + BLATT.gap)} 0)`" class="fill-ink">
+            <rect v-if="b.key === 'heute'" v-bind="marke(blatt.frist)" class="fill-mark" />
+            <rect :x="blatt.frist[0]" :y="blatt.frist[1]" :width="FRIST.w" :height="FRIST.h" rx="1" />
+            <rect :x="blatt.titel[0]" :y="blatt.titel[1]" :width="blatt.titel[2]" height="5" rx="1" />
+            <template v-for="([x, y, w, n], ti) in blatt.text" :key="ti">
+              <rect v-for="z in n" :key="z" :x="x" :y="y + (z - 1) * 5" :width="w" height="1.6" class="fill-fill-mid" />
+            </template>
+            <rect :x="blatt.dokument[0]" :y="blatt.dokument[1]" width="10" height="13" rx="1.5" class="fill-fill-mid" />
+          </g>
+        </svg>
+      </div>
+      <p class="mt-4 leading-relaxed text-ink sm:flex sm:items-center sm:gap-5">
+        <span class="mb-2 block font-heading text-5xl leading-none sm:mb-0 sm:w-14 sm:shrink-0">{{ b.zahl }}</span>
+        <span>{{ b.text }}<mark v-if="b.marke" class="bg-mark text-ink">{{ b.marke }}</mark>{{ b.danach }}</span>
+      </p>
+    </section>
+  </div>
 </template>

@@ -127,6 +127,11 @@ table. What an entry holds, and the other areas: `docs/decisions.md`.
   ten keep a sheet each in both pictures, and what changes is the order on
   it. One detail is marked, the end of the Frist, which all ten name while it
   runs: ten strokes today, one in the goal, and those are the two figures.
+  No sheet goes without a stroke: at five the end is gone once the Frist is
+  over, but the picture is of a running one, and what goes missing later is
+  the second part's. The goal's stroke runs through, for it is the one
+  query. What the yellow marks is said by the sentence under today's sheets,
+  where „das Ende der Frist" wears it; a line above said it a second time.
   Only the Bund and „neun Länder" are named, since how a sheet is laid out
   says nothing about the one it stands for. The sentence under it says who
   decides, with the RIS as the proof: a shared place, run by the Bund, and

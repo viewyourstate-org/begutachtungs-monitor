@@ -246,6 +246,7 @@ describe('the figures in the texts', () => {
 
   it('mark the end of the Frist on ten sheets, which all ten name while it runs', () => {
     expect(ZIEL.VISION_NUTZEN_DE.aufbau.heute.zahl).toBe(String(VISION_STELLEN.length))
+    expect(ZIEL.VISION_NUTZEN_DE.aufbau.heute.marke).toBe('das Ende der Frist')
     for (const { key, name } of VISION_STELLEN) {
       const { ereignis, mitreden } = VISION_BESTAND[key].stationen.begutachtung
       // Published as the day's answer or as the one on taking part; Tirol's second is closed to programs.
