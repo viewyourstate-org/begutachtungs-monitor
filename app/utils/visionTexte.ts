@@ -38,7 +38,7 @@ const { accounts } = BEDINGUNGEN
 const [IM_GANZEN, EINZELNE, NUR_ERWAEHNT, NICHTS_DAZU] = accounts.classes as [number, number, number, number]
 
 export const VISION_DE = {
-  /** The sentence to remember, on a line of its own before the lead, whose first paragraph gives the reason for it. */
+  /** The sentence to remember, bold before the lead's first paragraph, which gives the reason for it. */
   spruch: 'Handlungsfähig bleibt, wer sich koordinieren kann.',
   description: 'Wie ein Gesetz in Österreich entsteht, warum man seinen Weg so schwer verfolgen kann und was Bund und Länder dafür veröffentlichen müssten: die Vision des Begutachtungs-Monitors, mit einem Gesetz aus Salzburg als Beispiel.',
   lead: [

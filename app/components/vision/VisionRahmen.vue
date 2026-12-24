@@ -7,8 +7,10 @@
  *
  * One h1: the name stays in it, because the doors and the window's title
  * call the page by it, and the part's name alone does not say that this is
- * about laws (maintainer, 23.12.2026). `spruch` is the sentence to remember,
- * on a line of its own before the lead that gives the reason for it.
+ * about laws (maintainer, 23.12.2026). Title and lead are set as on every
+ * other page of text, the lead in one size. `spruch` is the sentence to
+ * remember, first in the lead that gives the reason for it, and set apart
+ * by weight and ink alone.
  */
 import { DATEN_BACK_DE, DATEN_TITLE_DE } from '#shared/utils/daten'
 import { VISION_QUELLEN, VISION_SCHLUSS_DE, VISION_TEILE, VISION_TEILE_DE as DE, type VisionTeil } from '~/utils/visionTexte'
@@ -21,13 +23,12 @@ const weiter = VISION_TEILE[at + 1]
 <template>
   <div class="mx-auto w-full max-w-4xl">
     <BackLink :to="DATEN_BACK_DE.to" :label="DATEN_BACK_DE.label" />
-    <h1 class="page-title leading-tight sm:text-[2.6rem]">
+    <h1 class="page-title">
       <span class="mb-2 block text-[0.6em] text-ink-secondary">{{ DATEN_TITLE_DE.vision }}<span class="sr-only">: </span></span>
       {{ VISION_TEILE[at]!.name }}
     </h1>
-    <p v-if="spruch" class="mt-6 text-lg font-semibold text-ink sm:text-xl">{{ spruch }}</p>
-    <div class="space-y-5 leading-relaxed text-ink-secondary" :class="spruch ? 'mt-3' : 'mt-6'">
-      <p v-for="(absatz, i) in lead" :key="absatz" :class="i === 0 && 'text-lg leading-relaxed text-ink sm:text-xl sm:leading-relaxed'">{{ absatz }}</p>
+    <div class="mt-4 space-y-4 leading-relaxed text-ink-secondary">
+      <p v-for="(absatz, i) in lead" :key="absatz"><template v-if="i === 0 && spruch"><strong class="font-semibold text-ink">{{ spruch }}</strong>{{ ' ' }}</template>{{ absatz }}</p>
     </div>
     <VisionTeile :teil="teil" class="mt-8" />
 
