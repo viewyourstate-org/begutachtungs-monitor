@@ -470,8 +470,13 @@ table. What an entry holds, and the other areas: `docs/decisions.md`.
   ELI and ELI‑DL: `docs/research/vision-datenstruktur.md`). A list that asks
   for a common structure nobody has written down asks for nothing one could
   do. It takes the RIS's fields, says at an entry when the RIS has it for no
-  document or for the Gesetzblatt alone, and says that nobody decided it. An entry stands once: the EU's directive at the draft and in
-  the Gesetzblatt, not at the Vorlage between them.
+  document or for the Gesetzblatt alone, and says that nobody decided it. An
+  entry stands once. The EU's directive stands at the draft and in the
+  Gesetzblatt, because it says two things there: what the draft is meant to
+  transpose („umsetzen soll") and what the law passed does („das beschlossene
+  Gesetz"). The text may change in between, and a law that began with an
+  Antrag often has no draft. At the Vorlage it stands only when there was no
+  draft.
 - **The page ends with what one can do now** (maintainer, 24.12.2026;
   `VisionMitmachen`, „Mitmachen"): open one's own list and begin, or write to
   us. The ten lists are links there, since the select is far above by then.

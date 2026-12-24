@@ -13,9 +13,10 @@
  * „Antworten" here was „Antwort je Anregung" there. The memo keeps the short
  * names a field would have.
  *
- * AN ENTRY STANDS ONCE. The EU's directive is named at the draft and in the
- * Gesetzblatt, not at the Vorlage between them, which refers to the draft:
- * the page promises that everything is entered only once.
+ * AN ENTRY STANDS ONCE, and the EU's directive twice, because it says two
+ * things: what the draft is meant to transpose and what the law passed does
+ * (ELI has a term for each). It is not named at the Vorlage between them,
+ * which refers to the draft.
  *
  * German copy lives here, so a second language can replace it without
  * touching the page. Pure module.
@@ -57,7 +58,7 @@ const DOKUMENTE = [
       { name: 'Beginn der Frist', text: 'ein Tag' },
       { name: 'Ende der Frist', text: 'ein Tag, der auch danach stehen bleibt' },
       { name: 'Stellungnahme an', text: 'das Formular oder die Adresse, an die man schreibt', imRis: 'neu' },
-      { name: 'EU‑Richtlinie', text: 'die Nummer der Richtlinie, die der Entwurf umsetzt, zum Beispiel 32023L2413', imRis: 'gesetzblatt' },
+      { name: 'EU‑Richtlinie', text: 'die Nummer der Richtlinie, die der Entwurf umsetzen soll, zum Beispiel 32023L2413', imRis: 'gesetzblatt' },
     ],
     dazu: 'Die Erläuterungen sind ein eigenes Dokument daneben, wie heute beim Bund.',
   },
@@ -109,7 +110,7 @@ const DOKUMENTE = [
     name: 'Gesetzblatt',
     felder: [
       { name: 'Text', text: 'in Paragraphen gegliedert' },
-      { name: 'EU‑Richtlinie', text: 'die Nummer der Richtlinie, die das Gesetz umsetzt' },
+      { name: 'EU‑Richtlinie', text: 'die Nummer der Richtlinie, die das beschlossene Gesetz umsetzt' },
     ],
     dazu: '„Station davor“ ist hier die Vorlage oder der Antrag, und zwar bei allen im selben Feld.',
   },

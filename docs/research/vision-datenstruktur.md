@@ -156,6 +156,11 @@ Schritt auf dem Weg eines Gesetzes.
 Zum Entwurf führt von dort dessen „Station davor“. Ein eigenes Feld für den
 Entwurf wäre dieselbe Angabe zweimal.
 
+Die EU‑Richtlinie steht beim Entwurf und beim Gesetzblatt, weil sie dort nicht
+dasselbe sagt: Der Entwurf soll sie umsetzen, das beschlossene Gesetz setzt sie
+um. Dazwischen kann sich der Text ändern, und ein Gesetz aus einem Antrag hat
+oft keinen Entwurf. Auch ELI hat dafür zwei Felder (Abschnitt 5).
+
 ## 4. Ein Gesetz, ausgefüllt
 
 Das 1. Salzburger Erneuerbaren Ausbaugesetz (LGBl. Nr. 53/2025). Was mit *
