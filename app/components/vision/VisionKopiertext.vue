@@ -10,7 +10,8 @@
  * (maintainer, 24.12.2026): two ways to the same thing. The button floats, so
  * what the toggle opens can stand under both while the toggle stays a plain
  * `details`; where the two do not fit side by side, the toggle takes the next
- * line.
+ * line. The toggle keeps the usual gap to its own button and is not aligned
+ * with the other text's (maintainer, 24.12.2026).
  */
 defineProps<{
   text: string
@@ -23,8 +24,7 @@ defineProps<{
 
 <template>
   <div class="mt-3 flow-root">
-    <!-- As wide as its first label: „Kopiert" is shorter, and the toggle would jump. -->
-    <CopyButton :text="text" :what="was" class="float-left mr-3 min-w-39">{{ kopieren }}</CopyButton>
+    <CopyButton :text="text" :what="was" class="float-left mr-3">{{ kopieren }}</CopyButton>
     <Disclosure tone="secondary">
       <template #summary><span class="whitespace-nowrap">{{ ansehen }}</span></template>
       <!-- The rule of a help text (`TermNote`): what opened, set off from the box's own words. -->

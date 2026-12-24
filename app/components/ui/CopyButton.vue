@@ -45,8 +45,11 @@ const { copied, announcement, copy } = useClipboardCopy(() => props.text, {
       :title="text"
       @click="copy"
     >
-      <template v-if="copied">Kopiert</template>
-      <slot v-else />
+      <!-- Both words in one place, so the button keeps its width and what stands beside it stays put. -->
+      <span class="inline-grid justify-items-start *:[grid-area:1/1]">
+        <span :class="copied && 'invisible'"><slot /></span>
+        <span v-if="copied">Kopiert</span>
+      </span>
     </UButton>
     <span class="sr-only" role="status">{{ announcement }}</span>
   </span>
