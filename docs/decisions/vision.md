@@ -270,6 +270,24 @@ table. What an entry holds, and the other areas: `docs/decisions.md`.
   from a mere request to the government, which Klubs moved it and what became
   of it, also when it became no law. The members who moved it are no box: we
   name none of them.
+- **The list says first what it looks like once every box is ticked**
+  (maintainer, 24.12.2026: the ideal end has to be really clear in the list;
+  `VisionEndzustand`): four places, each with its documents and its
+  structure, in the columns of the list below. Until then the end had to be
+  put together from the lines, and two standards the second part named
+  could not be found in the third. It names no date and nobody who must.
+- **The text's structure is the „RIS‑Format", and Akoma Ntoso comes from
+  it:** the RIS holds every Gesetzblatt in its own format already, and can
+  give out the international one once for all ten, a box of the
+  Bundeskanzleramt's. Both pages name both. Until 24.12.2026 the seven
+  questions named only Akoma Ntoso and the list only the RIS‑Format, and a
+  reader looked for one in the other's place. The sentence above the
+  questions leaves the RIS‑Format out where it says what the EU uses too.
+- **„Eintrag auf data.gv.at" stands only where a document is not in the RIS**
+  at the end: the Stellungnahmen and the Verfahren. The RIS has its entry,
+  which covers whatever is in it, and has a ticked box to say so. Rejected:
+  a line of its own under every Landesregierung and Landtag, which would
+  have asked for entries nobody needs once the RIS is open.
 - **What came of the Begutachtung is two boxes** (maintainer, 24.12.2026):
   „Ergebnis der Begutachtung", a section that sums up what changed, and
   „Antwort je Anregung", what became of each and why. One box ticked

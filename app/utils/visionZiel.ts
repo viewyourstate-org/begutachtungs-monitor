@@ -81,8 +81,13 @@ export const VISION_STANDARDS_DE: { heading: string; liste: readonly { name: str
   liste: [
     {
       name: 'RIS‑Format',
-      text: 'Das Format (XML), in dem im RIS die Gesetzblätter und die Entwürfe des Bundes stehen. Einen internationalen Standard dafür gibt es auch, Akoma Ntoso, aber mit dem RIS‑Format arbeiten Bund und Länder schon.',
+      text: 'Das Format (XML), in dem im RIS die Gesetzblätter und die Entwürfe des Bundes stehen. Damit arbeiten Bund und Länder schon.',
       link: { label: 'Offene Daten des RIS', href: 'https://www.ris.bka.gv.at/UI/Ogd.aspx' },
+    },
+    {
+      name: 'Akoma Ntoso',
+      text: 'Der internationale Standard für Gesetzestexte, ebenfalls XML. Keine Stelle muss ihn eigens einführen: Das RIS kann ihn einmal für alle zehn ausgeben, denn seine Texte sind schon gegliedert.',
+      link: { label: 'Akoma Ntoso bei OASIS', href: 'https://www.oasis-open.org/news/announcements/akoma-ntoso-version-1-0-becomes-an-oasis-standard/' },
     },
     {
       name: 'ELI',
@@ -93,6 +98,11 @@ export const VISION_STANDARDS_DE: { heading: string; liste: readonly { name: str
       name: 'ELI‑DL',
       text: 'Erweitert ELI um Entwürfe und Verfahren: wer etwas tut, wann, mit welchem Ergebnis und unter welcher Nummer. Fassung 3 von 2023, verwendet vom Europäischen Parlament. Verantwortlich ist die ELI Task Force. Ob eine weitere Fassung kommt, ist offen.',
       link: { label: 'ELI‑DL, Fassung 3', href: 'https://interoperable-europe.ec.europa.eu/collection/eli-european-legislation-identifier/solution/eli-ontology-draft-legislation-eli-dl/release/3' },
+    },
+    {
+      name: 'DCAT‑AP',
+      text: 'Der europäische Standard für Verzeichnisse offener Daten. In Österreich ist das data.gv.at. Jeder Eintrag sagt, wo die Daten liegen und unter welcher Lizenz man sie verwenden darf.',
+      link: { label: 'DCAT‑AP für Österreich', href: 'https://www.dcat-ap.at/' },
     },
   ],
 }

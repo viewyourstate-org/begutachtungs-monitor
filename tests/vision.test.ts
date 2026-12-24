@@ -23,6 +23,7 @@ import {
   VISION_DOKUMENTE,
   VISION_EIGENES,
   VISION_GEMEINSAM,
+  VISION_LISTE_DE,
   VISION_LISTENZEILEN,
   visionListe,
   visionListHref,
@@ -168,15 +169,26 @@ describe('the checklist', () => {
     }
   })
 
-  it('has one for every box the overview does not ask about: an Antrag\'s and the answers', () => {
+  it('has one for every box the overview does not ask about: an Antrag\'s, the answers and the entries on data.gv.at', () => {
     for (const { name, zeilen } of listen) {
       for (const z of zeilen) {
         for (const a of z.angaben) {
-          const eigen = (z.key === 'vorlage' && a.key === 'antwort') || (z.key === 'antrag' && a.key !== 'lizenz')
+          const eigen = a.key === 'verzeichnis' || (z.key === 'vorlage' && a.key === 'antwort') || (z.key === 'antrag' && a.key !== 'lizenz')
           if (eigen) expect(beleg(name, z.name, a.name)?.stand, `${name}, ${z.name}: ${a.name}`).toBe(a.stand)
         }
       }
     }
+  })
+
+  it('says before the list where every document stands in the end, in the structure its line asks for', () => {
+    const { orte } = VISION_LISTE_DE.amEnde
+    for (const d of VISION_DOKUMENTE) {
+      const ort = orte.find((o) => o.was.toLowerCase().includes(d.name.toLowerCase()))
+      expect(ort?.struktur, d.name).toBe(d.struktur.name)
+    }
+    // What is in the RIS is in its entry; the two sources outside it need one each.
+    expect(VISION_DOKUMENTE.filter((d) => d.angaben.some((a) => a.key === 'verzeichnis')).map((d) => d.struktur.name)).toEqual(['gemeinsame Felder', 'ELI‑DL'])
+    expect(orte.at(-1)).toMatchObject({ wo: 'Auf data.gv.at', struktur: 'DCAT‑AP' })
   })
 
   it('has one for every first box, on the structure', () => {
@@ -318,8 +330,11 @@ describe('the seven questions', () => {
   it('describes each structure the list names once, by its name', () => {
     const named = new Set<string>(VISION_DOKUMENTE.map((d) => d.struktur.name))
     named.delete('gemeinsame Felder')
-    // ELI is what the addresses follow; „gemeinsame Felder" is ours, and stands in the proposal.
-    expect(ZIEL.VISION_STANDARDS_DE.liste.map((s) => s.name).sort()).toEqual([...named, 'ELI'].sort())
+    // ELI is what the addresses follow, Akoma Ntoso what the RIS gives out besides, DCAT‑AP what data.gv.at is built on; „gemeinsame Felder" is ours, and stands in the proposal.
+    expect(ZIEL.VISION_STANDARDS_DE.liste.map((s) => s.name).sort()).toEqual([...named, 'ELI', 'Akoma Ntoso', 'DCAT‑AP'].sort())
+    // A standard the seven questions name is one of them.
+    const liste = ZIEL.VISION_STANDARDS_DE.liste.map((s) => s.name)
+    for (const { standard, standardName } of Object.values(TEXTE.VISION_FRAGE_DE)) if (standard === 'vorhanden') for (const name of standardName.split(' und ')) expect(liste).toContain(name)
   })
 })
 

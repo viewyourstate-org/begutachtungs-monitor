@@ -24,6 +24,8 @@ usePageSeo({ title: PAGE_NAME_DE[VISION_CHANGES_PATH], description: DE.descripti
 <template>
   <VisionRahmen teil="aendern" :lead="DE.lead">
     <ProseSection id="liste" :heading="VISION_LISTE_DE.heading">
+      <p>{{ VISION_LISTE_DE.amEnde.lead }}</p>
+      <VisionEndzustand />
       <p v-for="absatz in VISION_LISTE_DE.lead" :key="absatz">{{ absatz }}</p>
       <VisionListe />
     </ProseSection>

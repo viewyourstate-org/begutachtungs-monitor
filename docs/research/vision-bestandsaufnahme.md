@@ -507,6 +507,26 @@ mit einem Gesetzestext.
 | Tirol | Regierungsvorlage | Antwort je Anregung | nicht einsehbar | Landtagsevidenz |
 | Vorarlberg | Regierungsvorlage | Antwort je Anregung | fehlt ganz oder teils | 10 gelesene Vorlagen, zu denen es Stellungnahmen gibt: 107/2026 beschreibt das Ergebnis, 9 erwähnen die Stellungnahmen nicht (Abschnitt 3) |
 | Wien | Regierungsvorlage | Antwort je Anregung | fehlt ganz oder teils | keine der 8 gelesenen Vorlagen erwähnt die Begutachtung (Abschnitt 3) |
+| Bund | Stellungnahmen | Eintrag auf data.gv.at | fehlt ganz oder teils | nur „Beteiligung-XXVIII.GP“ der Parlamentsdirektion, die Anzahl der Stellungnahmen und Unterstützungen; gelesen am 23.12.2026 |
+| Burgenland | Stellungnahmen | Eintrag auf data.gv.at | fehlt ganz oder teils | zehn Entwürfe vom November und Dezember 2025, zwei davon Gesetze, beide mit Stellungnahmen; gelesen am 23.12.2026 |
+| Kärnten | Stellungnahmen | Eintrag auf data.gv.at | vorhanden | 38 Gesetze seit 17.09.2025, 33 nennen die Begutachtung, 31 davon die Stellungnahmen; gelesen am 23.12.2026, die Dateien dahinter nicht geöffnet |
+| Niederösterreich | Stellungnahmen | Eintrag auf data.gv.at | fehlt ganz oder teils | keine eigenen Entwürfe, nur Stellungnahmen des Monitoringausschusses; gelesen am 23.12.2026 |
+| Oberösterreich | Stellungnahmen | Eintrag auf data.gv.at | fehlt ganz oder teils | kein Eintrag zu Entwürfen; gelesen am 23.12.2026 |
+| Salzburg | Stellungnahmen | Eintrag auf data.gv.at | fehlt ganz oder teils | der Eintrag „Stellungnahmen“ führt zu einer Liste mit einem Eintrag, der nicht zu einem Entwurf gehört; gelesen am 23.12.2026 |
+| Steiermark | Stellungnahmen | Eintrag auf data.gv.at | vorhanden | „Öffentliche Dokumente – Landtag Steiermark“, die Schnittstelle, aus der der Monitor die Stellungnahmen liest (`steiermark.ts`); gelesen am 23.12.2026 |
+| Tirol | Stellungnahmen | Eintrag auf data.gv.at | vorhanden | „Parlamentarische Materialien des Tiroler Landtags“ verweist auf die Landtagsevidenz; dort stehen die Stellungnahmen (Abschnitt 3); gelesen am 23.12.2026 |
+| Vorarlberg | Stellungnahmen | Eintrag auf data.gv.at | vorhanden | „Laufende und kürzlich abgeschlossene Gesetzesvorhaben“ nennt die Stellungnahmen zu den Entwürfen; gelesen am 23.12.2026 |
+| Wien | Stellungnahmen | Eintrag auf data.gv.at | fehlt ganz oder teils | keine eigenen Entwürfe unter 2.668 Einträgen, nur Stellungnahmen der Stadt zu Entwürfen des Bundes; gelesen am 23.12.2026 |
+| Bund | Verfahren | Eintrag auf data.gv.at | vorhanden | 20 Einträge des Parlaments, darunter Regierungsvorlagen, Anträge, Ausschussberichte, Beschlüsse und Stenographische Protokolle; gelesen am 23.12.2026 |
+| Burgenland | Verfahren | Eintrag auf data.gv.at | fehlt ganz oder teils | kein Eintrag des Landtags; gelesen am 23.12.2026 |
+| Kärnten | Verfahren | Eintrag auf data.gv.at | fehlt ganz oder teils | kein Eintrag des Landtags; gelesen am 23.12.2026 |
+| Niederösterreich | Verfahren | Eintrag auf data.gv.at | fehlt ganz oder teils | kein Eintrag des Landtags; gelesen am 23.12.2026 |
+| Oberösterreich | Verfahren | Eintrag auf data.gv.at | fehlt ganz oder teils | nur die Wortprotokolle der 25. bis 27. Gesetzgebungsperiode; gelesen am 23.12.2026 |
+| Salzburg | Verfahren | Eintrag auf data.gv.at | fehlt ganz oder teils | kein Eintrag des Landtags; gelesen am 23.12.2026 |
+| Steiermark | Verfahren | Eintrag auf data.gv.at | vorhanden | „Öffentliche Dokumente“ und „Sitzungen“ des Landtags; gelesen am 23.12.2026 |
+| Tirol | Verfahren | Eintrag auf data.gv.at | vorhanden | „Parlamentarische Materialien des Tiroler Landtags“; gelesen am 23.12.2026 |
+| Vorarlberg | Verfahren | Eintrag auf data.gv.at | vorhanden | „Homepage – Öffentliche Informationen und Dokumente“ des Landtags samt Landtagsinformationssystem; gelesen am 23.12.2026 |
+| Wien | Verfahren | Eintrag auf data.gv.at | fehlt ganz oder teils | kein Eintrag des Landtags; gelesen am 23.12.2026 |
 | alle zehn | Antrag von Abgeordneten | RIS‑Format | fehlt ganz oder teils | das RIS hat keine Anwendung für Anträge; Regierungsvorlagen des Bundes stehen in `RegV` (`docs/api-exploration.md`, Abschnitt 2a) |
 | Bund | Antrag von Abgeordneten | Text | vorhanden | auf der Seite jedes Gegenstands beim Parlament (`antraegeService.ts`) |
 | Bund | Antrag von Abgeordneten | Als Gesetzesantrag erkennbar | vorhanden | das Parlament unterscheidet `A` und `A(E)` (`docs/api-exploration.md`) |
@@ -560,7 +580,9 @@ mit einem Gesetzestext.
 | Bundeskanzleramt | Felder im RIS anlegen | Station davor | fehlt ganz oder teils | die Zählung oben: drei Arten, auf die Vorlage zu verweisen, und beim Bund nur die Nummer (`vision-datenstruktur.md`, Abschnitt 1); für den Entwurf kein Feld in `RegV` |
 | Bundeskanzleramt | Felder im RIS anlegen | Verfahrensnummer | fehlt ganz oder teils | kein Feld; der Monitor ordnet über Titel, Ministerium und Datum zu (`server/utils/ris/risJoin.ts`) |
 | Bundeskanzleramt | Felder im RIS anlegen | Antworten auf Anregungen | fehlt ganz oder teils | Felder der Anwendung `RegV`: keines |
-| Bundeskanzleramt | Feste Adressen vergeben | Für Entwürfe und Vorlagen | fehlt ganz oder teils | dieselben Einträge von `Begut` und `RegV`: keine Adresse nach ELI, anders als bei `LgblAuth` und `BgblAuth` |
+| Bundeskanzleramt | Feste Adressen vergeben | Für alles vor dem Gesetzblatt | fehlt ganz oder teils | dieselben Einträge von `Begut` und `RegV`: keine Adresse nach ELI, anders als bei `LgblAuth` und `BgblAuth` |
+| Bundeskanzleramt | Daten des RIS | Eintrag auf data.gv.at | vorhanden | „RIS Daten Version 2.6“: „Alle Anwendungen des Rechtsinformationssystems“, CC BY 4.0, gelesen am 23.12.2026 |
+| Bundeskanzleramt | Daten des RIS | Auch als Akoma Ntoso | fehlt ganz oder teils | die Schnittstelle gibt HTML, PDF, RTF und das eigene XML aus (`docs/api-exploration.md`) |
 | Bundeskanzleramt | Meldungen an die EU | Mit fester Adresse des Gesetzes | fehlt ganz oder teils | Abschnitt 6, die 140 Meldungen: 87 mit Link ins RIS, keine mit der festen Adresse |
 | Bund und Länder gemeinsam | Eine gemeinsame Regel | Welche Angaben Pflicht sind | fehlt ganz oder teils | keine Festlegung für die Stationen vor dem Gesetzblatt gefunden |
 | Bund und Länder gemeinsam | Eine gemeinsame Regel | Wie Adresse und Verfahrensnummer lauten | fehlt ganz oder teils | ELI gibt es im RIS nur für Gesetzblätter und geltendes Recht |

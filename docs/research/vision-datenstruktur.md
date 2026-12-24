@@ -225,8 +225,13 @@ Für die Technik. Gelesen in den Vokabularen ELI 1.5 und ELI‑DL am 24.12.2026.
 | **Veröffentlichung** (mit oder ohne Namen) | gibt es nicht |
 | **Begründung** | gibt es nicht, nur als freier Text |
 
-Die letzten vier legt Österreich selbst fest. Der Text bleibt im RIS‑Format;
-daraus ließe sich Akoma Ntoso ausgeben, der internationale Standard.
+Die letzten vier legt Österreich selbst fest. Der Text bleibt im RIS‑Format,
+denn damit arbeiten Bund und Länder schon. Den internationalen Standard, Akoma
+Ntoso, gibt das RIS daraus einmal für alle zehn aus.
+
+**Verzeichnis:** Was im RIS steht, ist über dessen Eintrag auf data.gv.at
+erfasst. Einen eigenen Eintrag (DCAT‑AP) brauchen nur die beiden Quellen
+außerhalb: die Stellungnahmen und das Register des Landtags oder Parlaments.
 
 **Lizenz von ELI‑DL:** EUPL 1.2, die offene Lizenz der EU, laut Seite der
 Fassung 3; in der Datei selbst steht keine. Gelesen ist die Seite nur über ein
@@ -267,12 +272,12 @@ Salzburg:
 |---|---|---|
 | **Landesregierung** | | |
 | Entwurf mit Frist | ☐ RIS‑Format (heute Website und PDF) | ✓ Text · ✓ Beginn der Frist · ✓ Ende der Frist · ✓ Stellungnahme an · ✓ EU‑Richtlinie · ☐ Bleibt auffindbar · ☐ Lizenz |
-| Stellungnahmen | ☐ gemeinsame Felder (heute Website) | ✓ beim Entwurf zu finden · ☐ Lizenz |
+| Stellungnahmen | ☐ gemeinsame Felder (heute Website) | ✓ beim Entwurf zu finden · ☐ Eintrag auf data.gv.at · ☐ Lizenz |
 | Regierungsvorlage | ☐ RIS‑Format (heute Register und PDF) | ✓ Text · ☐ Verweis auf den Entwurf · ✓ Ergebnis der Begutachtung · ☐ Antwort je Anregung (oft, nicht immer) · ☐ Lizenz |
 | Gesetzblatt | ✓ RIS‑Format | ✓ Text · ✓ Link zur Vorlage · ☐ EU‑Richtlinie · ✓ Lizenz |
 | **Landtag** | | |
 | Antrag von Abgeordneten | ☐ RIS‑Format (heute Register und PDF) | ✓ Text · ☐ als Gesetzesantrag erkennbar · ☐ welche Klubs · ✓ was daraus wurde · ☐ Lizenz |
-| Verfahren | ☐ ELI‑DL (heute eigenes Register) | ☐ Eingang · ✓ Abstimmung · ✓ Ausschussbericht · ☐ ob man sich noch äußern kann · ☐ Lizenz |
+| Verfahren | ☐ ELI‑DL (heute eigenes Register) | ☐ Eingang · ✓ Abstimmung · ✓ Ausschussbericht · ☐ ob man sich noch äußern kann · ☐ Eintrag auf data.gv.at · ☐ Lizenz |
 | Beschlossener Text | ☐ RIS‑Format (fehlt heute) | ☐ Text · ☐ Lizenz |
 
 Der Bund, als Gegenprobe:
@@ -284,9 +289,9 @@ Der Bund, als Gegenprobe:
 | Regierungsvorlage | ✓ RIS‑Format | ✓ Text · ☐ Verweis auf den Entwurf (heute beim Parlament, das RIS hat kein Feld) · ☐ Ergebnis der Begutachtung · ☐ Antwort je Anregung · ✓ Lizenz |
 | Gesetzblatt | ✓ RIS‑Format | ✓ Text · ☐ Link zur Vorlage (nur die Nummer) · ✓ EU‑Richtlinie · ✓ Lizenz |
 | **Parlament** | | |
-| Stellungnahmen | ☐ gemeinsame Felder (heute eigene Datenstruktur) | ✓ beim Entwurf zu finden · ☐ Lizenz |
+| Stellungnahmen | ☐ gemeinsame Felder (heute eigene Datenstruktur) | ✓ beim Entwurf zu finden · ☐ Eintrag auf data.gv.at · ☐ Lizenz |
 | Antrag von Abgeordneten | ☐ RIS‑Format (heute eigene Datenstruktur) | ✓ Text · ✓ als Gesetzesantrag erkennbar · ✓ welche Klubs · ✓ was daraus wurde · ✓ Lizenz |
-| Verfahren | ☐ ELI‑DL (heute eigene Datenstruktur) | ✓ Eingang · ✓ Abstimmung · ✓ Ausschussbericht · ✓ ob man sich noch äußern kann · ✓ Lizenz |
+| Verfahren | ☐ ELI‑DL (heute eigene Datenstruktur) | ✓ Eingang · ✓ Abstimmung · ✓ Ausschussbericht · ✓ ob man sich noch äußern kann · ✓ Eintrag auf data.gv.at · ✓ Lizenz |
 | Beschlossener Text | ☐ RIS‑Format (heute beim Parlament, nicht bei jedem Gesetz) | ☐ Text · ✓ Lizenz |
 
 Wo „das RIS hat kein Feld“ steht, liegt die Aufgabe beim Bundeskanzleramt.

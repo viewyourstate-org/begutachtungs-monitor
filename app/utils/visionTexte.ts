@@ -254,7 +254,7 @@ export const VISION_WARUM_DE = {
 
 export const VISION_FRAGEN_DE = {
   heading: 'Sieben Fragen pro Station',
-  lead: 'An jeder Station sollte man Antworten auf dieselben sieben Fragen finden, beim Bund und in jedem Land in einer gemeinsamen Datenstruktur, also dieselben Angaben in derselben Ordnung. Dann kann ein Programm sie überall auf dieselbe Weise abrufen. Gibt es an einer Station etwas nicht, sagt sie das ausdrücklich. Für fünf der sieben Fragen gibt es schon offene Standards. Die EU verwendet sie selbst, manche erst zum Teil.',
+  lead: 'An jeder Station sollte man Antworten auf dieselben sieben Fragen finden, beim Bund und in jedem Land in einer gemeinsamen Datenstruktur, also dieselben Angaben in derselben Ordnung. Dann kann ein Programm sie überall auf dieselbe Weise abrufen. Gibt es an einer Station etwas nicht, sagt sie das ausdrücklich. Für fünf der sieben Fragen gibt es schon offene Standards. Bis auf das RIS‑Format verwendet sie auch die EU, manche erst zum Teil.',
   frage: 'Was die Station sagt',
   beispiel: 'Beispiel',
   standard: 'Offener Standard',
@@ -305,8 +305,8 @@ export const VISION_FRAGE_DE: Readonly<Record<VisionFrage, { text: string; beisp
     text: 'In Paragraphen gegliedert, nicht nur als PDF. Dann lässt sich jede Fassung mit der vorigen vergleichen.',
     beispiel: [],
     standard: 'vorhanden',
-    standardName: 'Akoma Ntoso',
-    dazu: 'internationaler Standard für Gesetzestexte. Das RIS gliedert Gesetze und die Entwürfe des Bundes schon, im eigenen RIS‑Format.',
+    standardName: 'RIS‑Format und Akoma Ntoso',
+    dazu: 'Im RIS‑Format stehen schon alle Gesetzblätter, auch die der Länder. Am Ende gibt das RIS die Texte auch als Akoma Ntoso aus, dem internationalen Standard.',
   },
   zusammenhang: {
     text: 'Jede Station verweist auf die davor, das Gesetz auch auf die Gesetze anderer Ebenen, die es umsetzt oder ausführt. Alle Stationen tragen dieselbe Nummer. So findet ein Programm auch den Weg nach vorne.',

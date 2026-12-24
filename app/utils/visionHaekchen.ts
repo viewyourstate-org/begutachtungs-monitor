@@ -74,6 +74,7 @@ interface DokumentDef {
 const RIS_AUFBAU = 'Aufgebaut wie im RIS die Gesetzblätter.'
 const RIS_FELD = 'ein Feld im RIS. Das legt das Bundeskanzleramt an.'
 const LIZENZ_SATZ = 'einen Satz beim Dokument, dass man es weiterverwenden darf, am einfachsten mit CC BY 4.0.'
+const VERZEICHNIS = 'einen einzigen Eintrag, der sagt, wo die Daten liegen und dass man sie weiterverwenden darf.'
 const LIZENZ_LANDTAG = 'einen Satz beim Dokument oder am Eintrag auf data.gv.at, dass man es weiterverwenden darf, am einfachsten mit CC BY 4.0.'
 
 export const VISION_DOKUMENTE: readonly DokumentDef[] = [
@@ -98,6 +99,7 @@ export const VISION_DOKUMENTE: readonly DokumentDef[] = [
     struktur: { name: 'gemeinsame Felder', was: 'Zu jeder Stellungnahme dieselben Angaben.', braucht: 'eine gemeinsame Regel von Bund und Ländern, welche Angaben dazugehören.' },
     angaben: [
       { key: 'beim-entwurf', name: 'Beim Entwurf zu finden', von: aus('begutachtung', 'zusammenhang'), braucht: 'einen Link vom Entwurf zu den Stellungnahmen.' },
+      { key: 'verzeichnis', name: 'Eintrag auf data.gv.at', von: fuerAlle(['fehlt', 'Kein Eintrag für die Stellungnahmen.']), braucht: VERZEICHNIS },
       { key: 'lizenz', name: 'Lizenz', von: lizenz, braucht: 'die Frage beim Einreichen, ob man die Stellungnahme weiterverwenden darf.' },
     ],
     wie: 'Zu jeder Stellungnahme gehört eine Datei mit denselben Feldnamen. Welche das sind, steht unten im Vorschlag.',
@@ -173,6 +175,7 @@ export const VISION_DOKUMENTE: readonly DokumentDef[] = [
       { key: 'abstimmung', name: 'Wer wie gestimmt hat', von: aus('parlament', 'ereignis'), braucht: 'bei jedem Beschluss die Angabe, welcher Klub wie gestimmt hat.' },
       { key: 'bericht', name: 'Ausschussbericht und Protokoll', von: aus('parlament', 'dokumente'), braucht: 'beide Dokumente beim Gegenstand oder den Vermerk, dass es keinen Bericht gibt.' },
       { key: 'mitreden', name: 'Ob man noch mitreden kann', von: aus('parlament', 'mitreden'), braucht: 'einen Satz beim Gegenstand, ob man sich noch äußern kann. Auch ein Nein genügt.' },
+      { key: 'verzeichnis', name: 'Eintrag auf data.gv.at', von: fuerAlle(['fehlt', 'Kein Eintrag des Landtags.']), braucht: VERZEICHNIS },
       { key: 'lizenz', name: 'Lizenz', von: lizenz, braucht: LIZENZ_LANDTAG },
     ],
     wie: 'Tag, Ausschuss oder Plenum, Ergebnis und Klubs stehen als eigene Angaben da. Beim Mitreden steht ja oder nein, bis wann und an wen.',
@@ -221,6 +224,7 @@ const OFFENE_LIZENZ: VisionKaestchen = ['ja', 'Der Eintrag des Landtags auf data
 const LANDTAG_LIZENZ = {
   'vorlage.lizenz': ['fehlt', 'Der Landtag gibt seine Dokumente auf data.gv.at unter CC BY 4.0 frei. Ob das auch für die Vorlagen der Landesregierung gilt, sagt der Eintrag nicht.'],
   'antrag.lizenz': OFFENE_LIZENZ,
+  'verfahren.verzeichnis': ['ja', 'Der Landtag hat dort einen Eintrag für sein Register.'],
   'verfahren.lizenz': OFFENE_LIZENZ,
   'beschluss.lizenz': OFFENE_LIZENZ,
 } as const satisfies Record<string, VisionKaestchen>
@@ -248,6 +252,8 @@ export const VISION_EIGENES: Readonly<Record<VisionStelle, Eigenes>> = {
       'antrag.gesetz': ['ja', 'Ein Antrag auf ein Gesetz trägt ein anderes Kürzel (A) als eine Aufforderung an die Regierung (A(E)).'],
       'antrag.ergebnis': ['ja', 'Beschlossen, abgelehnt, zurückgezogen oder mit einem anderen Antrag erledigt.'],
       'antrag.lizenz': PARLAMENT_LIZENZ,
+      'stellungnahmen.verzeichnis': ['fehlt', 'Dort steht nur eine Statistik, wie viele Stellungnahmen es gab.'],
+      'verfahren.verzeichnis': ['ja', 'Das Parlament hat dort Einträge für Vorlagen, Anträge, Ausschussberichte, Beschlüsse und Protokolle.'],
       'verfahren.lizenz': PARLAMENT_LIZENZ,
       'beschluss.lizenz': PARLAMENT_LIZENZ,
     },
@@ -258,12 +264,14 @@ export const VISION_EIGENES: Readonly<Record<VisionStelle, Eigenes>> = {
       'entwurf.ende': ['ja', 'Steht im Archiv des Landes, auch nach dem Ende.'],
       'gesetzblatt.vorlage': NUMMER,
       'gesetzblatt.eu': euJa({ ausser: 'LGBl. Nr. 35/2025' }),
+      'stellungnahmen.verzeichnis': ['fehlt', 'Dort stehen nur die Stellungnahmen zu zwei Gesetzesentwürfen.'],
       'antrag.gesetz': ['ja', 'Der Titel sagt es: „betreffend die Erlassung eines Gesetzes“.'],
     },
   },
   ktn: {
     heute: { entwurf: 'Website und PDF', stellungnahmen: 'Website', vorlage: 'Website und PDF', gesetzblatt: null, antrag: 'PDF je Sitzung', verfahren: 'Website', beschluss: 'PDF' },
     kaestchen: {
+      'stellungnahmen.verzeichnis': ['ja', 'Seit September 2025 stehen dort 38 Gesetze, die meisten mit den Stellungnahmen.'],
       'vorlage.antwort': ['fehlt', 'Von drei Vorlagen, die wir gelesen haben, geht eine auf einen einzelnen Punkt ein, die anderen auf keinen.'],
       'gesetzblatt.vorlage': ['fehlt', 'Das Gesetzblatt nennt die Vorlage nicht.'],
       'gesetzblatt.eu': EU_LEER,
@@ -294,6 +302,7 @@ export const VISION_EIGENES: Readonly<Record<VisionStelle, Eigenes>> = {
       'vorlage.antwort': ['fehlt', 'Von 25 Vorlagen, die wir gelesen haben, geht eine auf Anregungen aus der Begutachtung ein.'],
       'antrag.klub': ['fehlt', 'Im Register stehen höchstens die Abgeordneten, nicht ihr Klub.'],
       'verfahren.abstimmung': ['fehlt', 'Bei 17 von 81 Beschlüssen steht nur „mehrstimmig“, nicht, wer wie gestimmt hat.'],
+      'verfahren.verzeichnis': ['fehlt', 'Dort stehen nur ältere Wortprotokolle des Landtags.'],
     },
   },
   sbg: {
@@ -312,6 +321,7 @@ export const VISION_EIGENES: Readonly<Record<VisionStelle, Eigenes>> = {
       'entwurf.ende': ['ja', 'Steht beim Entwurf, auch nach dem Ende.'],
       'gesetzblatt.vorlage': MATERIALIEN,
       'gesetzblatt.eu': euJa(),
+      'stellungnahmen.verzeichnis': ['ja', 'Der Eintrag des Landtags umfasst auch die Stellungnahmen.'],
       'vorlage.antwort': NEUN_VON_ZEHN,
       'antrag.text': ['ja', 'Als Word-Datei im Register des Landtags.'],
       'antrag.gesetz': ['fehlt', 'Nur im Text des Antrags. Das Feld dafür ist nicht immer ausgefüllt.'],
@@ -325,6 +335,7 @@ export const VISION_EIGENES: Readonly<Record<VisionStelle, Eigenes>> = {
       'entwurf.an': ['ja', 'Die Adresse steht auf der Website des Landes.'],
       'gesetzblatt.vorlage': MATERIALIEN,
       'gesetzblatt.eu': ['fehlt', 'Im RIS meist ausgefüllt. Bei drei Gesetzen, die eine Richtlinie umsetzen, blieb das Feld leer, zuletzt im August 2026 (LGBl. Nr. 70 und 71/2026).'],
+      'stellungnahmen.verzeichnis': ['ja', 'Der Eintrag des Landtags verweist auf die Landtagsevidenz, in der auch die Stellungnahmen stehen.'],
       'vorlage.antwort': EVIDENZ_OFFEN,
       'antrag.text': EVIDENZ_OFFEN,
       'antrag.gesetz': EVIDENZ_OFFEN,
@@ -338,6 +349,7 @@ export const VISION_EIGENES: Readonly<Record<VisionStelle, Eigenes>> = {
     kaestchen: {
       'gesetzblatt.vorlage': NUMMER,
       'gesetzblatt.eu': euJa({ ausser: 'LGBl. Nr. 58/2026' }),
+      'stellungnahmen.verzeichnis': ['ja', 'Der Eintrag des Landes zu den Gesetzesvorhaben umfasst auch die Stellungnahmen.'],
       'vorlage.antwort': NEUN_VON_ZEHN,
       'antrag.gesetz': ['ja', 'Der Titel beginnt mit „Gesetz“.'],
       'antrag.klub': ['fehlt', 'Steht nur bei fünf der 13 Gesetzesanträge seit November 2024.'],
@@ -457,9 +469,20 @@ export const VISION_GEMEINSAM: readonly VisionListengruppe[] = [
         key: 'adressen',
         name: 'Feste Adressen vergeben',
         struktur: null,
-        angaben: [fehlt('eli', 'Für Entwürfe und Vorlagen', 'Eine feste Adresse (ELI) bekommt im RIS erst, was im Gesetzblatt steht.')],
+        angaben: [fehlt('eli', 'Für alles vor dem Gesetzblatt', 'Eine feste Adresse (ELI) bekommt im RIS erst, was im Gesetzblatt steht.')],
         braucht: 'eine Anweisung im eigenen Haus und den Umbau des RIS.',
-        wie: 'Auch Entwürfe und Vorlagen haben eine Adresse, wie sie heute das Gesetzblatt hat, zum Beispiel ris.bka.gv.at/eli/lgbl/SA/2025/53/20250616.',
+        wie: 'Auch Entwürfe, Vorlagen, Anträge und der beschlossene Text haben eine Adresse, wie sie heute das Gesetzblatt hat, zum Beispiel ris.bka.gv.at/eli/lgbl/SA/2025/53/20250616.',
+      },
+      {
+        key: 'daten',
+        name: 'Daten des RIS',
+        struktur: null,
+        angaben: [
+          { key: 'verzeichnis', name: 'Eintrag auf data.gv.at', stand: 'ja', worte: 'Der Eintrag „RIS Daten“ umfasst alle Anwendungen des RIS, mit CC BY 4.0. Was im RIS steht, braucht darum keinen eigenen.' },
+          fehlt('akoma-ntoso', 'Auch als Akoma Ntoso', 'Das RIS gibt seine Texte im eigenen Format aus, nicht auch im internationalen Standard für Gesetzestexte.'),
+        ],
+        braucht: 'für Akoma Ntoso eine Umwandlung im RIS, einmal für alle zehn.',
+        wie: 'Wer Gesetze aus mehreren Staaten vergleicht, bekommt die österreichischen im selben Standard, ohne dass eine Stelle etwas anders abliefert.',
       },
       {
         key: 'eu-meldung',
@@ -520,8 +543,20 @@ export const visionListHref = (stelle: VisionStelle): string => `${VISION_CHANGE
 /** The words around the list (`VisionListe`). */
 export const VISION_LISTE_DE = {
   heading: 'Was vorhanden ist und was noch fehlt',
+  /** Before the list: what it looks like once every box is ticked (`VisionEndzustand`). */
+  amEnde: {
+    lead: 'Am Ende ist bei allen zehn jedes Kästchen angehakt. Dann hat jedes Dokument eine feste Adresse (ELI) und verweist auf die Station davor, und eine einzige Suche zeigt den ganzen Weg eines Gesetzes. So liegt dann alles bereit:',
+    wo: 'Wo',
+    was: 'Was',
+    orte: [
+      { wo: 'Im RIS', struktur: 'RIS‑Format', dazu: 'auch als Akoma Ntoso', was: 'Entwurf mit Frist, Regierungsvorlage mit Antworten, Antrag von Abgeordneten, beschlossener Text und Gesetzblatt' },
+      { wo: 'Bei jeder Landesregierung, beim Bund im Parlament', struktur: 'gemeinsame Felder', was: 'Stellungnahmen' },
+      { wo: 'Im Register jedes Landtags und im Parlament', struktur: 'ELI‑DL', was: 'Verfahren: Eingang, Ausschuss, Abstimmungen und Protokolle' },
+      { wo: 'Auf data.gv.at', struktur: 'DCAT‑AP', was: 'zu jeder dieser Quellen ein Eintrag, der sagt, wo die Daten liegen und unter welcher Lizenz' },
+    ] as readonly { wo: string; struktur: string; dazu?: string; was: string }[],
+  },
   lead: [
-    'Das erste Kästchen jeder Zeile steht für die gemeinsame Datenstruktur: dieselben Angaben in derselben Ordnung. Erst wenn sie bei allen zehn da ist, genügt eine einzige Suche. Die Kästchen daneben zeigen, welche Angaben es gibt. Solange die Datenstruktur fehlt, reicht es, wenn eine Angabe irgendwo steht, wo auch Programme lesen dürfen. Ist sie da, zählt nur noch das Feld darin.',
+    'Das erste Kästchen jeder Zeile steht für die gemeinsame Datenstruktur: dieselben Angaben in derselben Ordnung. Die Kästchen daneben zeigen, welche Angaben es gibt. Solange die Datenstruktur fehlt, reicht es, wenn eine Angabe irgendwo steht, wo auch Programme lesen dürfen. Ist sie da, zählt nur noch das Feld darin.',
     'Der Maßstab ist unser Vorschlag weiter unten, keine Vorschrift. Fehlende Angaben kann jede Stelle sofort ergänzen, auch ohne die Datenstruktur.',
   ],
   wahl: 'Bund oder Land',
