@@ -237,7 +237,7 @@ export const VISION_DOKUMENTE: readonly DokumentDef[] = [
       was: VISION_STANDARD_DE.eliDl,
       braucht: {
         land: 'eine gemeinsame Regel von Bund und Ländern, welche Angaben dazugehören, und einen Auftrag des Landtags, dass sein Register sie in diesem Standard ausgibt.',
-        bund: 'eine gemeinsame Regel von Bund und Ländern, welche Angaben dazugehören. Das Parlament hat sie alle schon, nur in eigener Datenstruktur.',
+        bund: 'eine gemeinsame Regel von Bund und Ländern, welche Angaben dazugehören, und danach die Anpassung im Parlament. Die Angaben selbst hat es alle schon.',
       },
       wartetAuf: 'regel',
     },

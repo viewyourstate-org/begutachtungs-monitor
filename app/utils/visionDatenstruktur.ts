@@ -295,4 +295,9 @@ export const VISION_VORSCHLAG_DE = {
     text: 'Alles darin ist erfunden.',
     dateien: BEISPIEL.map((b) => ({ name: b.name, text: JSON.stringify(b.datei, null, 2) })),
   },
+  /** Who would have to agree on it can do so with us; `link` leads to the section that shows our address. */
+  gespraech: {
+    heading: 'Gemeinsam darüber reden',
+    text: { before: 'Wir laden Bund, Länder und ihre Parlamente gern zu einem Gespräch darüber ein, online oder vor Ort, und moderieren es. Unser Vorschlag ist dabei nur ein Ausgangspunkt. Wer Interesse hat, ', link: 'schreibt uns', after: '. Sobald sich mehrere Stellen gemeldet haben, schlagen wir einen Termin vor.' },
+  },
 } as const

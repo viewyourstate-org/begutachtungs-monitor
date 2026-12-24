@@ -32,7 +32,9 @@
  *
  * BESIDE IT A BUTTON COPIES THE CHOSEN LIST'S ADDRESS (24.12.2026): the list
  * is meant to be passed on, and until then a line far below said that the
- * browser's address could be.
+ * browser's address could be. The select takes the rest of the row
+ * (maintainer, 24.12.2026): it heads the sheet, and short at its left it
+ * looked like a filter of it.
  *
  * THE FIRST TABLE HAS NO WORDS OVER IT (maintainer, 24.12.2026): what its
  * boxes are, the columns' names and the legend say, and that a line opens,
@@ -76,7 +78,7 @@ const LEGENDE = Object.keys(DE.legende) as VisionZeichen[]
         <template v-if="stelle">
           <div class="flex flex-wrap items-center gap-x-4 gap-y-2 border-b border-hairline px-5 py-3">
             <label :for="wahlId" class="sr-only">{{ DE.wahl }}</label>
-            <TokenSelect :id="wahlId" v-model="gewaehlt" block class="w-full @[44rem]:max-w-60">
+            <TokenSelect :id="wahlId" v-model="gewaehlt" block class="w-full @[44rem]:flex-1">
               <TokenOption v-for="s in wahl" :key="s.id" :value="s.id">{{ s.name }}</TokenOption>
             </TokenSelect>
             <CopyButton :text="`${siteUrl}${visionListHref(stelle.key)}`" :what="DE.link.was" quiet class="-ml-2 @[44rem]:ml-0">{{ DE.link.kopieren }}</CopyButton>

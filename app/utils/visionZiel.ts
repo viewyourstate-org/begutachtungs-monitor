@@ -65,7 +65,7 @@ export const VISION_NUTZEN_DE = {
 
 export const VISION_RIS_DE = {
   heading: 'Eine gemeinsame Datenstruktur',
-  text: 'Eine gemeinsame Datenstruktur bedeutet, dass Bund und Länder dieselben Angaben in derselben Ordnung veröffentlichen. Bei den fertigen Gesetzen ist das fast erreicht: Sie stehen alle im RIS, dem Rechtsinformationssystem des Bundes, im selben Format, mit fester Adresse und offener Lizenz. Verschieden ist dort nur noch, wie ein Gesetz auf seine Vorlage und auf die EU‑Richtlinie verweist. Auf dem Weg dorthin veröffentlicht jede Stelle auf ihre Weise. Nur der Bund stellt auch seine Entwürfe und Regierungsvorlagen ins RIS. Das Parlament hat eine Datenstruktur, aber eine eigene.',
+  text: 'Eine gemeinsame Datenstruktur bedeutet, dass Bund und Länder dieselben Angaben in derselben Ordnung veröffentlichen. Bei den fertigen Gesetzen ist das fast erreicht: Sie stehen alle im RIS, dem Rechtsinformationssystem des Bundes, im selben Format, mit fester Adresse und offener Lizenz. Verschieden ist dort nur noch, wie ein Gesetz auf seine Vorlage und auf die EU‑Richtlinie verweist. Auf dem Weg dorthin veröffentlicht jede Stelle auf ihre Weise. Nur der Bund stellt auch seine Entwürfe und Regierungsvorlagen ins RIS. Auch das Parlament stellt seine Angaben so bereit, dass Programme sie abrufen können. Sie sind aber anders aufgebaut als im RIS, und eine gemeinsame Nummer fehlt. Wer ein Gesetz verfolgen will, muss selbst herausfinden, was zusammengehört.',
   bild: {
     caption: 'Wer welche Station schon im RIS veröffentlicht',
     bund: 'Bund',
@@ -122,7 +122,7 @@ export const VISION_EINWAENDE_DE = {
       frage: 'Müssen Land und Landtag ihre Websites aufgeben oder alles doppelt pflegen?',
       kurz: 'Weder noch. Jede Angabe wird nur einmal eingetragen, im RIS oder im eigenen Register. Die Website bleibt und zeigt sie von dort.',
       mehr: [
-        'Das Parlament macht es schon so, in eigener Datenstruktur: Seine Website zeigt dieselben Angaben, die auch Programme dort abrufen können.',
+        'Das Parlament macht es schon so: Seine Website zeigt dieselben Angaben, die auch Programme dort abrufen können.',
         'Ein Landtag trägt weiter in sein Register ein. Ans RIS gehen nur die Texte mit ihren Angaben, wie heute beim Gesetzblatt: vom Land Entwurf und Vorlage, vom Landtag Anträge mit einem Gesetzestext und beschlossene Texte. Die Websites zeigen sie von dort oder verlinken sie.',
         'Steht ein Dokument trotzdem an zwei Orten, nennen beide dieselbe feste Adresse. Rechtlich verbindlich ist im RIS nur das Gesetzblatt. Entwürfe und Vorlagen stehen dort zur Information.',
       ],
@@ -166,7 +166,7 @@ export const VISION_EINWAENDE_DE = {
       frage: 'Ist der Bund nicht schon am Ziel?',
       kurz: 'Noch nicht. Seine Entwürfe und Regierungsvorlagen stehen schon im RIS. Es fehlen feste Adressen, eine gemeinsame Verfahrensnummer mit dem Parlament und meist auch die Antworten auf die Stellungnahmen.',
       mehr: [
-        'Derselbe Entwurf steht im RIS und beim Parlament, aber ohne gemeinsame Verfahrensnummer. Einzelne fehlen im RIS. Eine feste Adresse nach dem Standard ELI bekommt dort erst, was im Gesetzblatt steht. Das Parlament veröffentlicht Stellungnahmen und Verfahren in eigener Datenstruktur.',
+        'Derselbe Entwurf steht im RIS und beim Parlament, aber ohne gemeinsame Verfahrensnummer. Einzelne fehlen im RIS. Eine feste Adresse nach dem Standard ELI bekommt dort erst, was im Gesetzblatt steht. Das Parlament veröffentlicht Stellungnahmen und Verfahren so, dass Programme sie abrufen können, aber anders aufgebaut als das RIS.',
         `Von den ${accounts.vorlagen} Regierungsvorlagen dieser Gesetzgebungsperiode, die aus einem begutachteten Entwurf entstanden, sagen ${NICHTS_DAZU} nicht, was sie aus der Begutachtung übernommen haben. Gezählt ist das am ${formatDateDe(accounts.readOn)}.`,
       ],
     },

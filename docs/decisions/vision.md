@@ -669,6 +669,17 @@ table. What an entry holds, and the other areas: `docs/decisions.md`.
   Gesetz"). The text may change in between, and a law that began with an
   Antrag often has no draft. At the Vorlage it stands only when there was no
   draft.
+- **Under the proposal stands an offer to talk about it** (maintainer,
+  24.12.2026; `gespraech`): the structure takes an agreement of ten, and a
+  page alone brings nobody together. It names no date and no series: a date
+  is worth proposing once several bodies have written. Our proposal is called a
+  starting point there: a talk about a finished paper would not be one.
+- **Parliament's data are described by what a reader can do with them**
+  (maintainer, 24.12.2026). „Das Parlament hat eine Datenstruktur, aber eine
+  eigene" told nobody what follows from it. The page now says that programs
+  can read them, that they are built differently from the RIS and that no
+  common number joins the two. What Parliament would have to change stands in
+  its list alone, after the common rule it waits for.
 - **An opened document of the proposal is rows and no closing sentence**
   (maintainer, 24.12.2026; `hier`, `grenze`). „„Tag“ ist hier der Eingang,
   „Station davor“ die Vorlage oder der Antrag" stood under the entries of
