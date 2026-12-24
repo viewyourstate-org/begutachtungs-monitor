@@ -41,8 +41,8 @@ const SHEET = 'rounded-xl border border-hairline bg-surface px-4 py-4 sm:px-5'
           <h4 class="card-heading">{{ DE.laender.name }}</h4>
           <p class="mt-0.5 text-ink">{{ DE.laender.was }}</p>
           <p class="text-sm leading-relaxed text-ink-secondary">{{ DE.laender.wer }}</p>
-          <!-- Nine to count; on a phone, where a column of them stood 130 px over the Bund's half, one after the other. -->
-          <ul role="list" class="mt-3 text-sm leading-relaxed text-ink sm:grid sm:grid-cols-3 sm:gap-x-4">
+          <!-- Nine to count; on a phone, where a column of them stood 130 px over the Bund's half, one after the other. Each column as wide as its longest name: three equal ones cut „Niederösterreich" in two on a tablet. -->
+          <ul role="list" class="mt-3 text-sm leading-relaxed text-ink sm:grid sm:grid-cols-[repeat(3,auto)] sm:gap-x-4">
             <li v-for="land in LAND_CODES" :key="land" class="inline not-last:after:content-[',_'] sm:block sm:after:hidden">{{ LAND_NAME[land] }}</li>
           </ul>
         </div>

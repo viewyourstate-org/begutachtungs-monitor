@@ -21,15 +21,15 @@ import { VISION_WEGE_DE as DE } from '~/utils/visionTexte'
 
 <template>
   <div class="mt-6 rounded-xl border border-hairline bg-surface px-5 pt-4 pb-5">
-    <!-- 1rem between the lines' columns on a phone, 2.5rem from `sm`: the corner reaches over it. -->
-    <div class="grid grid-cols-[minmax(0,6fr)_minmax(0,5fr)] gap-x-(--lanes) [--lanes:1rem] sm:grid-cols-2 sm:[--lanes:2.5rem]">
-      <section class="row-span-5 grid grid-rows-subgrid">
+    <!-- 1rem between the lines' columns on a phone, 2.5rem from `sm`: the corner reaches over it. Below 360 px a long word of the running text can be wider than its half, so there it is hyphenated. -->
+    <div class="grid grid-cols-[minmax(0,6fr)_minmax(0,5fr)] gap-x-(--lanes) max-[22.5rem]:hyphens-auto max-[22.5rem]:[hyphenate-limit-chars:10_4_4] [--lanes:1rem] sm:grid-cols-2 sm:[--lanes:2.5rem]">
+      <section class="row-span-5 grid grid-cols-1 grid-rows-subgrid">
         <h3 class="pb-4 card-heading">{{ DE.regierung.name }}</h3>
-        <ol role="list" class="row-span-4 grid grid-rows-subgrid">
+        <ol role="list" class="row-span-4 grid grid-cols-1 grid-rows-subgrid">
           <VisionStation v-for="(s, i) in DE.regierung.stationen" :key="s.name" :station="s" :weiter="i < DE.regierung.stationen.length - 1 ? 'station' : 'ende'" />
         </ol>
       </section>
-      <section class="col-start-2 row-span-5 grid grid-rows-subgrid">
+      <section class="col-start-2 row-span-5 grid grid-cols-1 grid-rows-subgrid">
         <h3 class="pb-4 card-heading">{{ DE.abgeordnete.name }}</h3>
         <p class="relative row-span-2 row-start-3 pl-6.5 text-sm leading-relaxed text-ink-secondary">
           <span class="absolute top-0 -bottom-2 left-1.5 border-l-2 border-dashed border-ink" aria-hidden="true" />

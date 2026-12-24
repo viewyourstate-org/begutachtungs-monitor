@@ -73,7 +73,7 @@ const offen = computed(() => visionOpenAt(route.query[VISION_SOURCE_PARAM], zeil
     <p class="mt-1 text-sm text-ink-secondary">{{ DE.haeufigText }}</p>
     <VisionLegende v-if="gesperrt.length" :eintraege="LEGENDE_HAEUFIG" class="mt-2" />
     <ul role="list" class="mt-3 divide-y divide-hairline">
-      <li v-for="h in VISION_HAEUFIG" :key="h.text" class="grid items-center gap-x-8 gap-y-2 py-3.5 sm:grid-cols-[minmax(0,1fr)_22.5rem]">
+      <li v-for="h in VISION_HAEUFIG" :key="h.text" class="grid grid-cols-1 items-center gap-x-8 gap-y-2 py-3.5 sm:grid-cols-[minmax(0,1fr)_22.5rem]">
         <div>
           <p class="text-ink">{{ h.text }}</p>
           <p class="mt-1 text-sm leading-relaxed text-ink-secondary">

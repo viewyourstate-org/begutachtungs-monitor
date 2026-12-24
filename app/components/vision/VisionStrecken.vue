@@ -52,9 +52,9 @@ const toggleTo = (nr: number) => visionToggleTo(route.query, VISION_CHANGE_PARAM
 const detailId = (nr: number) => `${visionAenderungId(nr)}-details`
 const stay = useStayPut(() => offen.value)
 
-/* The words beside the way from 40rem, above it on a phone. */
-const COLUMNS = 'grid @[40rem]:grid-cols-[minmax(0,25rem)_minmax(0,1fr)_7.5rem]'
-const WAY = 'grid grid-cols-5 px-4.25 @[40rem]:px-0'
+/* The words beside the way from 44rem, as in the two tables, above it below that. The way keeps 17.5rem: five stations, each as wide as its longest syllables. */
+const COLUMNS = 'grid @[44rem]:grid-cols-[minmax(0,25rem)_minmax(17.5rem,1fr)_7.5rem]'
+const WAY = 'grid grid-cols-5 px-4.25 @[44rem]:px-0'
 </script>
 
 <template>
@@ -70,18 +70,18 @@ const WAY = 'grid grid-cols-5 px-4.25 @[40rem]:px-0'
       </div>
       <!-- The way itself, a dot per station on one line, as the two ways on the first part draw it. -->
       <div class="sticky top-0 z-10 border-b border-hairline bg-surface pt-3 pb-2" :class="COLUMNS" aria-hidden="true">
-        <span class="hidden self-end pb-0.5 pl-18 text-xs leading-tight font-semibold text-ink @[40rem]:block">{{ DE.spalte }}</span>
-        <ol :class="WAY" class="text-center text-[0.6875rem] leading-tight font-semibold text-ink hyphens-manual @[40rem]:text-xs">
+        <span class="hidden self-end pb-0.5 pl-18 text-xs leading-tight font-semibold text-ink @[44rem]:block">{{ DE.spalte }}</span>
+        <ol :class="WAY" class="text-center text-[0.6875rem] leading-tight font-semibold text-ink hyphens-manual @[44rem]:text-xs">
           <li v-for="(s, i) in stationen" :key="s.key">
             <VisionWegPunkt :weiter="i < stationen.length - 1" />
             <span class="block px-0.5">{{ 'kurz' in s ? s.kurz : s.name }}</span>
           </li>
         </ol>
-        <span class="hidden self-end pb-0.5 pl-4 text-xs leading-tight font-semibold text-ink @[40rem]:block">{{ DE.standard }}</span>
+        <span class="hidden self-end pb-0.5 pl-4 text-xs leading-tight font-semibold text-ink @[44rem]:block">{{ DE.standard }}</span>
       </div>
       <section v-for="(inst, ii) in VISION_INSTITUTIONEN" :key="inst.name" class="relative" :class="ii > 0 && 'border-t border-hairline'">
         <!-- A line down from each station, behind the bars; on a phone the words stand there. -->
-        <div class="absolute inset-0 hidden @[40rem]:grid" :class="COLUMNS" aria-hidden="true">
+        <div class="absolute inset-0 hidden @[44rem]:grid" :class="COLUMNS" aria-hidden="true">
           <div :class="WAY" class="col-start-2"><span v-for="s in stationen" :key="s.key" class="mx-auto w-px bg-hairline" /></div>
         </div>
         <!-- On the sheet's own ground, so the lines behind keep clear of the words. -->
@@ -110,13 +110,13 @@ const WAY = 'grid grid-cols-5 px-4.25 @[40rem]:px-0'
                   </p>
                   <p class="mt-0.5 text-xs leading-normal text-ink-secondary">{{ DE.felder.schon }}: {{ a.kurz }}</p>
                   <!-- On a phone the standard stands under it, before the bar; aloud it does everywhere. -->
-                  <p class="mt-0.5 text-xs leading-normal text-ink-secondary @[40rem]:sr-only">{{ DE.standard }}: <VisionStandards :namen="a.standards" class="font-medium text-ink" /></p>
+                  <p class="mt-0.5 text-xs leading-normal text-ink-secondary @[44rem]:sr-only">{{ DE.standard }}: <VisionStandards :namen="a.standards" class="font-medium text-ink" /></p>
                 </div>
               </div>
-              <div :class="WAY" class="pb-3 @[40rem]:pt-2.5" aria-hidden="true">
+              <div :class="WAY" class="pb-3 @[44rem]:pt-2.5" aria-hidden="true">
                 <span class="mx-0.75 h-4 rounded-[4px]" :class="BAR[VISION_WER_MIT[a.braucht]]" :style="spanOf(a)" />
               </div>
-              <p class="hidden pt-2.5 pr-3 pb-2 pl-4 text-xs leading-snug font-medium text-ink @[40rem]:block" aria-hidden="true"><VisionStandards :namen="a.standards" /></p>
+              <p class="hidden pt-2.5 pr-3 pb-2 pl-4 text-xs leading-snug font-medium text-ink @[44rem]:block" aria-hidden="true"><VisionStandards :namen="a.standards" /></p>
             </div>
             <div :id="detailId(a.nr)" :hidden="!isOpen(a.nr)" class="relative my-1 border-y border-hairline bg-page px-5 py-4">
               <VisionAenderungDetail v-if="isOpen(a.nr)" :aenderung="a" :des-landes="inst.desLandes" />

@@ -107,7 +107,7 @@ const CELL_SHUT = 'border-transparent pointer-coarse:border pointer-coarse:borde
             :class="[edgeAt(i), 'block p-0 pt-3 pb-2 text-center align-top text-[0.6875rem] leading-tight font-semibold text-ink hyphens-manual @[44rem]:table-cell @[44rem]:border-b @[44rem]:border-hairline @[44rem]:text-xs']"
           >
             <VisionWegPunkt :weiter="i < stationen - 1" :manchmal="spalte.manchmal" :leer="i >= stationen" />
-            <span class="block px-0.5 @[44rem]:px-1.5">
+            <span class="block @[20rem]:px-0.5 @[52rem]:px-1.5">
               <template v-if="spalte.kurz">
                 <span class="@[44rem]:hidden">{{ spalte.kurz }}</span>
                 <span class="hidden @[44rem]:inline">{{ spalte.name }}</span>

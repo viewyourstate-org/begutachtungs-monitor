@@ -36,7 +36,8 @@ const mark = computed(() => {
     <!-- On the sheet's own ground, so the line keeps clear of the mark. -->
     <span class="relative flex h-6 w-3.5 shrink-0 items-center justify-center" aria-hidden="true"><span class="ring-3 ring-surface" :class="mark" /></span>
     <div class="min-w-0">
-      <p class="font-medium text-ink">{{ station.name }}</p>
+      <!-- Hyphenated where it does not fit, as a heading is: on a phone „Regierungsvorlage" is wider than its half of the two ways. -->
+      <p class="font-medium text-ink hyphens-auto [hyphenate-limit-chars:10_4_4]">{{ station.name }}</p>
       <p class="text-sm leading-relaxed text-ink-secondary">{{ station.text }}</p>
       <p v-if="station.mitreden" class="mt-1 text-sm leading-relaxed text-ink-secondary">
         <span class="font-medium text-ink">{{ station.mitreden }}</span><template v-if="station.wo">: {{ station.wo }}</template>

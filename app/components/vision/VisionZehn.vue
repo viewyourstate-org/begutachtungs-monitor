@@ -6,6 +6,9 @@
  * stood here, and there ink was the gap: the same black cell meant „da" in
  * the table and „fehlt" right under it.
  *
+ * Where ten marks at full size do not fit, they shrink and keep their gap: on
+ * a phone they touched, and at 320 px they pushed the page sideways.
+ *
  * Hidden from screen readers with its marks: the caller prints the figure.
  */
 import type { VisionMarkKind } from '~/utils/visionMarks'
@@ -14,7 +17,7 @@ defineProps<{ marks: readonly VisionMarkKind[] }>()
 </script>
 
 <template>
-  <div class="flex max-w-90 justify-between" aria-hidden="true">
+  <div class="flex max-w-90 min-w-0 justify-between gap-1 *:min-w-0 *:shrink" aria-hidden="true">
     <VisionMark v-for="(m, i) in marks" :key="i" :mark="m" />
   </div>
 </template>
