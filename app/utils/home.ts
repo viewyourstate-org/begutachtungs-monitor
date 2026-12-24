@@ -112,6 +112,8 @@ export const HOME_TILES: readonly HomeTile[] = SITE_LEVELS.map((id) => {
  */
 const VISION_PAGE = DATEN_PAGES.find((p) => p.title === DATEN_TITLE_DE.vision)!
 export const HOME_VISION: HomeLink & { note: string } = { label: VISION_PAGE.title, href: VISION_PAGE.path, note: HOME_DE.vision }
+/** Hidden for now (maintainer, 24.12.2026): the page is shown to people by its address first. `true` puts the door back. */
+export const HOME_VISION_SHOWN: boolean = false
 
 /**
  * The quiet line under the tiles: how a law comes about, by the name the

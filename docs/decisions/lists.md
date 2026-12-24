@@ -337,6 +337,9 @@ filters and spans, the homepage and the site search. What an entry holds, and th
   would rank them (`vision.md`); a Land that has committed to the goal in
   public can be named here. Not in the quiet line, where the background
   pages stand: a goal for the whole country should be met, not looked for.
+  **Hidden for now** (maintainer, 24.12.2026; `HOME_VISION_SHOWN`): the page
+  is public and in the list of `/daten`, and is shown to people by its
+  address first. Its entry under „Was sich geändert hat" comes with the door.
 - **A list says itself what it lacks** (23.12.2026; `LAND_LIST_GAP_DE`,
   `oneLandGapDe`, `listCoverageParts`). The list of one Land carries the
   sentence with its lead word at the box's head; a list of several names the

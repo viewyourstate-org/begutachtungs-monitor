@@ -34,7 +34,8 @@ export const DATEN_TITLE_DE = {
   zahlen: 'Begutachtung im Bund in Zahlen',
   quellen: 'Quellen und Lizenzen',
   // In the place of „Datenlage der Quellen“ since 23.12.2026.
-  vision: 'Vision für die Gesetzgebung',
+  // „… für die österreichische Gesetzgebung“ since 24.12.2026 (maintainer): it says whose.
+  vision: 'Vision für die österreichische Gesetzgebung',
   genauigkeit: 'Genauigkeit der Textvergleiche',
   // „Rechtslage zur Begutachtung“ until 04.12.2026, when the page took up the Volksrechte.
   rechtslage: 'Rechtslage zu Begutachtung und Volksrechten',

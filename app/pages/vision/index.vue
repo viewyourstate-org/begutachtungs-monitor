@@ -1,6 +1,6 @@
 <script setup lang="ts">
 /**
- * „Vision für die Gesetzgebung" (23.12.2026), in three parts since
+ * „Vision für die österreichische Gesetzgebung" (23.12.2026), in three parts since
  * 24.12.2026, each a page with one question: here what it is about, on
  * `/vision/luecken` what every station should say and what is missing
  * today, on `/vision/aenderungen` who can change what.

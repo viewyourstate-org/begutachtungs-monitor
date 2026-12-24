@@ -529,7 +529,7 @@ const TIROL_VERORDNUNGEN = LAND_ADDRESSES.t.verordnungen
       <p id="eigene-texte">
         Die eigenen Texte des Monitors – Erklärungen, Methodentexte, die
         Beschreibung der Wege und der Rechtslage zu Begutachtung und
-        Volksrechten, die Vision für die Gesetzgebung – stehen unter
+        Volksrechten, die Vision für die österreichische Gesetzgebung – stehen unter
         <ExternalLink :href="CC_BY" class="link-inline">CC BY 4.0</ExternalLink>.
         Als Quellenangabe genügt „Begutachtungs-Monitor“ mit einem Link auf
         die Seite. Das gilt nicht für das Material der amtlichen Quellen, für

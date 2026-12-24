@@ -15,7 +15,7 @@ import type { DashboardPayload, EuFensterResponse, LaenderResponse, RisConsultat
 import { MAX_LIST_QUERY_CHARS } from '#shared/utils/queryParams'
 import { useLateFetch } from '~/composables/useLateFetch'
 import { halfState } from '~/utils/draftFilters'
-import { HOME_DE, HOME_MORE_LINKS, HOME_TILES, HOME_VISION, homeBundStatus, homeEuStatus, homeLaenderStatus, homeTopicRedirect } from '~/utils/home'
+import { HOME_DE, HOME_MORE_LINKS, HOME_TILES, HOME_VISION, HOME_VISION_SHOWN, homeBundStatus, homeEuStatus, homeLaenderStatus, homeTopicRedirect } from '~/utils/home'
 import { LEVEL_BUDGET_MS, fensterPreview, laenderOpenCountOf, levelCountOf, type LaenderOpenCount, type LevelCount } from '~/utils/levelPages'
 import { SEARCH_DE } from '~/utils/siteSearch'
 
@@ -225,8 +225,9 @@ function submitSearch() {
     <!-- WHAT THE MONITOR AIMS AT (23.12.2026): a door of its own under the
          levels, one link stretched over the sheet as a tile's. Set apart
          by the gap and its smaller name, so it does not read as a fourth
-         level; it counts nothing and names no Land (`app/utils/home.ts`). -->
-    <section class="group relative mt-8 rounded-2xl border border-hairline bg-surface p-5 hover:border-hover-edge hover:bg-hover-on-surface has-[a:focus-visible]:border-hover-edge">
+         level; it counts nothing and names no Land (`app/utils/home.ts`).
+         Hidden for now (`HOME_VISION_SHOWN`). -->
+    <section v-if="HOME_VISION_SHOWN" class="group relative mt-8 rounded-2xl border border-hairline bg-surface p-5 hover:border-hover-edge hover:bg-hover-on-surface has-[a:focus-visible]:border-hover-edge">
       <h2 class="flex items-center justify-between gap-3 text-xl font-semibold">
         <NuxtLink :to="HOME_VISION.href" class="link-quiet after:absolute after:inset-0 after:rounded-2xl group-hover:underline group-hover:decoration-2">
           {{ HOME_VISION.label }}

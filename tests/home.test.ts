@@ -42,7 +42,7 @@ describe('the tiles and the quiet line', () => {
 
   it('lead to what the monitor aims at, by the page\'s own name, without a count and without naming a Land (23.12.2026)', () => {
     expect(HOME_VISION).toEqual({
-      label: 'Vision für die Gesetzgebung',
+      label: 'Vision für die österreichische Gesetzgebung',
       href: '/vision',
       note: 'Den Weg jedes Gesetzes verfolgen können: was Bund und Länder dazu heute veröffentlichen, was fehlt und wer es ändern kann',
     })

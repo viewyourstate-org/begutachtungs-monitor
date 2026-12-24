@@ -85,7 +85,7 @@ const contact = useContact()
           welche Quelle unter welcher Lizenz steht.
         </li>
         <li>
-          <NuxtLink to="/vision" class="link-inline">Vision für die Gesetzgebung</NuxtLink>:
+          <NuxtLink to="/vision" class="link-inline">Vision für die österreichische Gesetzgebung</NuxtLink>:
           was der Bund und die Länder zu einem Gesetzesentwurf
           veröffentlichen, was fehlt und was es bräuchte.
         </li>

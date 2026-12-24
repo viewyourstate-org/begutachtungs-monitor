@@ -32,7 +32,7 @@ table. What an entry holds, and the other areas: `docs/decisions.md`.
   third. The third is the link one sends to a ministry, so it stands on its
   own: it links back for the why and for the gaps instead of repeating them.
   One frame for all three (`VisionRahmen`): the part's name in the h1 under
-  „Vision für die Gesetzgebung", the three parts as one row of cells, the
+  „Vision für die österreichische Gesetzgebung", the three parts as one row of cells, the
   way on at the end, and only the sources that part rests on
   (`VISION_QUELLEN`). The row of parts took the place of the list of
   sections at the top; it numbers the three, which says how much there is to
@@ -58,7 +58,7 @@ table. What an entry holds, and the other areas: `docs/decisions.md`.
   `?quelle=tirol#tirol` opens the same Land there, so an address already
   sent keeps its meaning (`visionAddress.ts`).
 - **It is found from the homepage** (`lists.md`, „The homepage is search
-  first") and stands in the list of `/daten` where „Datenlage der Quellen"
+  first"; the door is hidden for now, since 24.12.2026) and stands in the list of `/daten` where „Datenlage der Quellen"
   stood. It is called „Vision", not „Fahrplan" or „Zielbild": it names no
   steps and no date, because nobody agreed on any, and the third part says
   so under „Der Weg dorthin hat schon begonnen". The framing exception it needs, and its

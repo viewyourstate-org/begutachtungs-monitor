@@ -1,12 +1,6 @@
 {
   "changes": [
     {
-      "id": "vision-fuer-die-gesetzgebung",
-      "day": "2026-12-23",
-      "text": "Eine Übersicht zeigt, was der Bund und die Länder zu einem Gesetzesentwurf veröffentlichen, was fehlt und wer es ändern kann. Sie steht an der Stelle der Datenlage und ist von der Startseite aus erreichbar.",
-      "where": "/vision"
-    },
-    {
       "id": "steiermark-textgegenueberstellungen",
       "day": "2026-12-23",
       "text": "Gesetzesentwürfe der Steiermark bekamen einen Vergleich mit dem geltenden Recht, Paragraph für Paragraph, sofern das Land eine Textgegenüberstellung beigelegt hat. Paragraphen, die sich nicht prüfen ließen, sind mit dem Grund genannt.",

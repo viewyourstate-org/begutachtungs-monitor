@@ -128,7 +128,7 @@ and copy everywhere. What an entry holds, and the other areas:
   missing, and saying so once and openly is more honest than letting it
   show through in gap sentences. Its edge:
   **it reads as a goal, not as a plan someone agreed on**: every part is
-  headed „Vision für die Gesetzgebung", its lead says „sollte",
+  headed „Vision für die österreichische Gesetzgebung", its lead says „sollte",
   and „Der Weg dorthin hat schon begonnen" says that nobody has agreed to
   it yet, with no date and no steps. The checklist of the third part says
   what is there and what is missing, never who must. Two sentences under the title that said
