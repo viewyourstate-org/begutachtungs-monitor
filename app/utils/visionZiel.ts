@@ -1,17 +1,17 @@
 /**
- * The words of what is to be gained and what speaks for and against it:
- * whom one data structure helps (the end of `/vision`), and all of
- * `/vision/aenderungen` but its thirteen changes, which stand in
- * `visionAenderungen.ts` (24.12.2026): the proof that it works, the
- * standards, the worries with their answers, what has been decided already.
+ * The words of what is to be gained and what speaks for and against it
+ * (24.12.2026): whom one data structure helps (the end of `/vision`), the
+ * proof that it works (`/vision/luecken`), and on `/vision/aenderungen` the
+ * standards, the worries with their answers and what has been decided
+ * already. The checklist there stands in `visionHaekchen.ts`, the proposal
+ * in `visionDatenstruktur.ts`.
  *
  * Rules for the words: `visionTexte.ts`. German copy lives here, so a second
  * language can replace it without touching the page. Pure module.
  */
 import { BEDINGUNGEN } from '#shared/utils/bedingungen'
-import { listDe } from '#shared/utils/draftList/listDe'
 import { formatDateDe } from '#shared/utils/format'
-import { grossDe, VISION_AENDERUNGEN, VISION_ANTWORT_STUFEN, VISION_UNABHAENGIG, VISION_WER_MIT, visionZahlDe, zahlDe, type VisionStandardName } from './visionAenderungen'
+import { VISION_ANTWORT_STUFEN } from './visionDatenstruktur'
 import { VISION_WER_DE } from './visionTexte'
 
 const { accounts } = BEDINGUNGEN
@@ -75,13 +75,13 @@ export const VISION_RIS_DE = {
   },
 } as const
 
-/** The standards the changes name, for who puts them in place: what each settles, where it is used, and its own description. */
-export const VISION_STANDARDS_DE: { heading: string; liste: readonly { name: VisionStandardName; text: string; link: { label: string; href: string } }[] } = {
+/** What the checklist and the proposal name as the structure, for who puts it in place: what each settles, where it is used, and its own description. The two others of the seven questions stand with their links in the sources of `/vision/luecken`. */
+export const VISION_STANDARDS_DE: { heading: string; liste: readonly { name: string; text: string; link: { label: string; href: string } }[] } = {
   heading: 'Die Standards im Einzelnen',
   liste: [
     {
       name: 'RIS‑Format',
-      text: 'Das Format (XML), in dem im RIS die Gesetzblätter und die Entwürfe des Bundes stehen. Es ist kein internationaler Standard, aber Bund und Länder arbeiten schon damit.',
+      text: 'Das Format (XML), in dem im RIS die Gesetzblätter und die Entwürfe des Bundes stehen. Einen internationalen Standard dafür gibt es auch, Akoma Ntoso, aber mit dem RIS‑Format arbeiten Bund und Länder schon.',
       link: { label: 'Offene Daten des RIS', href: 'https://www.ris.bka.gv.at/UI/Ogd.aspx' },
     },
     {
@@ -94,16 +94,6 @@ export const VISION_STANDARDS_DE: { heading: string; liste: readonly { name: Vis
       text: 'Erweitert ELI um Entwürfe und Verfahren: wer etwas tut, wann, mit welchem Ergebnis und unter welcher Nummer. Fassung 3 von 2023, verwendet vom Europäischen Parlament. Verantwortlich ist die ELI Task Force. Ob eine weitere Fassung kommt, ist offen.',
       link: { label: 'ELI‑DL, Fassung 3', href: 'https://interoperable-europe.ec.europa.eu/collection/eli-european-legislation-identifier/solution/eli-ontology-draft-legislation-eli-dl/release/3' },
     },
-    {
-      name: 'Akoma Ntoso',
-      text: 'Internationaler Standard für den Text von Gesetzen, seit 2018. Die Schweiz gibt neue Gesetze darin aus.',
-      link: { label: 'Akoma Ntoso bei OASIS', href: 'https://www.oasis-open.org/news/announcements/akoma-ntoso-version-1-0-becomes-an-oasis-standard/' },
-    },
-    {
-      name: 'DCAT‑AP',
-      text: 'Europäischer Standard für Einträge in Datenverzeichnissen. Für data.gv.at gilt die österreichische Fassung 2.1.',
-      link: { label: 'DCAT‑AP für Österreich', href: 'https://www.dcat-ap.at/' },
-    },
   ],
 }
 
@@ -114,15 +104,10 @@ export const VISION_STANDARDS_DE: { heading: string; liste: readonly { name: Vis
 /** A worry as a question, its answer in a line, and what stands behind it once opened. */
 export interface VisionEinwand { frage: string; kurz: string; mehr: readonly string[] }
 
-/** „Nr. 4, 6 und 9": the changes that wait for nobody; each number becomes a link (`VisionText`). */
-const UNABHAENGIG_DE = `Nr. ${listDe(VISION_UNABHAENGIG.map((a) => String(a.nr)))}`
-/** How many one institution decides alone, for the count of those that wait for something else. */
-const ALLEIN = VISION_AENDERUNGEN.filter((a) => VISION_WER_MIT[a.braucht] === 'selbst').length
-
 /**
  * First why at all, then in the order of what a reader stands to lose, to
- * pay and to do; the Bund's own question comes after. Few numbers of
- * changes: the answers hold for the list whatever it counts.
+ * pay and to do; the Bund's own question comes after. No answer counts the
+ * boxes of the list: it holds whatever is ticked.
  */
 export const VISION_EINWAENDE_DE = {
   heading: 'Fragen und Einwände',
@@ -176,18 +161,18 @@ export const VISION_EINWAENDE_DE = {
     },
     {
       frage: 'Braucht es dafür neue Gesetze?',
-      kurz: 'Im Beispiel Salzburg haben wir keine Änderung gefunden, die ein neues Gesetz verlangt. Meist reicht eine Anweisung im eigenen Haus oder eine Entscheidung des Landtags.',
+      kurz: 'In Salzburg haben wir die Gesetze durchgesehen und nichts gefunden, wofür es ein neues bräuchte. Meist reicht eine Anweisung im eigenen Haus oder eine Entscheidung des Landtags.',
       mehr: [
         'Im RIS dürfen auch Daten stehen, die nur über das Recht von Bund, Ländern und Gemeinden informieren (§ 13 Bundesgesetzblattgesetz). So steht dort das geltende Recht aller neun Länder. Der Bund stellt seit 2004 auch seine Entwürfe hinein.',
         'Beim Gesetzblatt war mehr nötig, weil es rechtlich verbindlich ist. Dafür wurde 2012 die Verfassung ergänzt. Ein Entwurf ist nicht verbindlich, er informiert nur.',
-        'Worauf sich jede Änderung stützt, steht oben im Beispiel. Das ist unsere Lesart, keine Rechtsauskunft.',
+        'In Salzburg veröffentlicht die Präsidentin oder der Präsident, was der Landtag behandelt (§ 30 Abs. 5 Landtags-Geschäftsordnungsgesetz), und Entwürfe darf man grundsätzlich schon heute weiterverwenden (§§ 11 und 15 DDSG-Gesetz). Das ist unsere Lesart, keine Rechtsauskunft.',
       ],
     },
     {
       frage: 'Muss ein Land oder ein Landtag warten, bis alle mitmachen?',
-      kurz: `Nein. Im Beispiel Salzburg entscheidet über ${visionZahlDe('selbst')} von ${visionZahlDe()} Änderungen eine Institution allein, und ${zahlDe(VISION_UNABHAENGIG.length)} davon wirken sofort.`,
+      kurz: 'Nein. Fehlende Angaben kann jede Stelle sofort bei sich ergänzen, etwa den Beginn der Frist, den Verweis auf den Entwurf oder eine Lizenz.',
       mehr: [
-        `Sofort wirken ${UNABHAENGIG_DE}. Für jede davon gibt es schon einen Standard, darum bleibt die Arbeit gültig, auch wenn später mehr dazukommt. Die anderen ${zahlDe(ALLEIN - VISION_UNABHAENGIG.length)} wirken erst ganz, wenn noch etwas dazukommt. ${grossDe(visionZahlDe('zwei'))} Änderungen vereinbaren zwei Institutionen miteinander, und nur ${visionZahlDe('alle')} brauchen eine Einigung von Bund und Ländern.`,
+        'Für die gemeinsame Datenstruktur braucht es bei Entwurf und Vorlage das RIS, bei den Stellungnahmen eine gemeinsame Regel. Was bis dahin ergänzt ist, wird später übernommen und muss nicht neu erhoben werden.',
         'Jeder Entwurf, der im RIS steht, ist einer weniger, den man übersehen kann. Verlässlich wird die Suche aber erst, wenn alle zehn jeden Entwurf liefern.',
       ],
     },
@@ -195,7 +180,7 @@ export const VISION_EINWAENDE_DE = {
       frage: 'Wer legt die gemeinsame Datenstruktur fest?',
       kurz: 'Bund und Länder miteinander, ihre Regierungen und Parlamente. Für das meiste gibt es schon Standards, nur für das Mitreden noch keinen fertigen.',
       mehr: [
-        'Für das Mitreden an Gesetzen haben wir auch anderswo in Europa keinen fertigen Standard gefunden. Eine Grundlage gibt es: ELI‑DL beschreibt Verfahren und ihre Ereignisse. Welche Arten von Ereignissen und Dokumenten es gibt, legt jeder Staat selbst fest. Österreich kann also selbst bestimmen, welche Angaben zu Frist, Stellungnahme und Antwort dazugehören (Nr. 13).',
+        'Für das Mitreden an Gesetzen haben wir auch anderswo in Europa keinen fertigen Standard gefunden. Eine Grundlage gibt es: ELI‑DL beschreibt Verfahren und ihre Ereignisse. Welche Arten von Ereignissen und Dokumenten es gibt, legt jeder Staat selbst fest. Österreich kann also selbst bestimmen, welche Angaben zu Frist, Stellungnahme und Antwort dazugehören. Unser Vorschlag dafür steht oben.',
         'Verwendet wird ELI‑DL heute vom Europäischen Parlament. Verantwortlich ist die Arbeitsgruppe hinter ELI, die ELI Task Force. Die letzte Fassung ist von 2023, und ob eine weitere kommt, ist offen. Darum gehört zur Einigung auch, wer die gemeinsame Regel in Österreich betreut.',
       ],
     },

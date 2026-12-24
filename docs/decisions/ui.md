@@ -1125,8 +1125,8 @@ the reasoning in full stands in that component's header comment.
   time in Parliament, how often each way was taken) is the dark grey
   throughout, so no column reads as having met something.
 - **A grid of states is a matrix of marks** (maintainer, 03.12.2026;
-  `VisionMatrix`, both tables of `/vision`; `/datenlage`'s three sheets
-  until 23.12.2026). Where every row has one state per column, the page
+  `VisionMatrix`, the overview of `/vision/luecken`; `/datenlage`'s three
+  sheets until 23.12.2026). Where every row has one state per column, the page
   shows a table of marks and the words one click away: cells of words fit
   no column, and a reader scans marks for what is missing. The rows are
   what grows (publishers, questions), the columns the stations, which stay
@@ -1149,7 +1149,8 @@ the reasoning in full stands in that component's header comment.
   strip.
 - **A mark differs in shape, not in shade alone** (`VisionMark`): full in
   ink, grey for a part, a dotted frame for missing, a struck-through frame
-  for closed to programs. The grey keeps 3:1 on the white sheet (3.61:1,
+  for closed to programs. The checklist beside it draws boxes instead
+  (`VisionKaestchen`), because its answer is yes or no. The grey keeps 3:1 on the white sheet (3.61:1,
   3.26:1 under a cell's hover, 3.28:1 on the page's ground, where an opened
   row repeats it), so no other ground lies under a mark.
   Inline SVG, because CSS borders draw neither round nor even dots at

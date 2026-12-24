@@ -6,41 +6,37 @@ import { todayIso } from '../shared/utils/format'
 import { GAP_LEAD_DE } from '../shared/utils/gaps'
 import { LAND_CODES, LAND_NAME, LAND_SLUG } from '../shared/utils/laender'
 import { PAGE_NAME_DE } from '../shared/utils/pageNames'
-import { VISION_GAPS_PATH, VISION_PATH, VISION_CHANGES_PATH, visionSourceHref } from '../shared/utils/visionAddress'
-import {
-  VISION_AENDERUNGEN,
-  VISION_INSTITUTIONEN,
-  VISION_NICHT_HIER,
-  VISION_AENDERN_DE,
-  VISION_UNABHAENGIG,
-  VISION_WEG_STATIONEN,
-  visionAenderungId,
-  visionAenderungTo,
-  visionOffen,
-  visionStrecke,
-  visionTeile,
-  visionWer,
-} from '../app/utils/visionAenderungen'
-import { VISION_BEISPIEL, VISION_BEISPIEL_DE, VISION_BEISPIEL_LUECKEN, VISION_BEISPIEL_STATIONEN } from '../app/utils/visionBeispiel'
+import { VISION_CHANGES_PATH, VISION_GAPS_PATH, VISION_PATH, visionSourceHref, visionSourceId, type VisionStelle } from '../shared/utils/visionAddress'
 import {
   VISION_BESTAND,
-  VISION_BETRIFFT,
   VISION_FRAGEN,
-  VISION_HAEUFIG,
   VISION_STATIONEN,
   VISION_STELLEN,
   visionAntworten,
   visionLuecken,
   visionStand,
+  type VisionFrage,
   type VisionStation,
 } from '../app/utils/visionBestand'
-import { visionOpenAt, visionOpenTo, visionToggleTo } from '../app/utils/visionMarks'
+import * as VORSCHLAG from '../app/utils/visionDatenstruktur'
+import {
+  VISION_DOKUMENTE,
+  VISION_EIGENES,
+  VISION_GEMEINSAM,
+  VISION_LISTENZEILEN,
+  visionListe,
+  visionListHref,
+  visionSchonBei,
+  type VisionListengruppe,
+} from '../app/utils/visionHaekchen'
+import { visionOpenAt, visionToggleTo } from '../app/utils/visionMarks'
+import * as MELDEN from '../app/utils/visionMelden'
 import * as TEXTE from '../app/utils/visionTexte'
 import * as ZIEL from '../app/utils/visionZiel'
 
 /* `/vision` (23.12.2026): the one page that states a goal. What the
- * inventory says is held against its evidence, every gap of the example
- * against a change that closes it, and the texts against the page's rules
+ * inventory and the checklist say is held against its evidence, the list
+ * against our proposal, and the texts against the page's rules
  * (`docs/decisions/vision.md`). */
 
 const read = (path: string) => readFileSync(new URL(`../${path}`, import.meta.url), 'utf8')
@@ -127,130 +123,159 @@ describe('the inventory of the ten', () => {
     expect(visionStand('sbg', 'vorlage')).toBe('teils')
   })
 
-  it('counts per gap how many of the ten have it, most first, and names no Land that has it', () => {
-    expect(VISION_HAEUFIG.map((h) => h.stellen)).toEqual([8, 8, 7, 5, 5, 4])
-    expect(visionLuecken('vorlage', 'zusammenhang')).toBe(7)
-    for (const h of VISION_HAEUFIG) for (const land of Object.values(LAND_NAME)) expect(h.text).not.toContain(land)
-    // No gap that more of the ten have is left out of the list.
-    const all = VISION_STATIONEN.flatMap((s) => VISION_BETRIFFT[s].map((f) => visionLuecken(s, f)))
-    expect(all.filter((n) => n > 4)).toHaveLength(5)
-  })
-
-  it('names under a gap everyone proven to have closed it, nobody read on one or two cases only, and apart who is closed to programs', () => {
-    for (const h of VISION_HAEUFIG) {
-      // The ten, each once: so the meter's empty cells are the names under it, and Tirol's register is no closed gap.
-      expect(h.stellen + h.geloest.length + h.gesperrt.length, h.text).toBe(VISION_STELLEN.length)
-      const stand = (name: string) => rows.get(`${name}|${STATION_DE[h.station]}|${VISION_FRAGEN[h.frage]}`)!.stand
-      for (const s of h.geloest) expect(stand(s.name), `${s.name}: ${h.text}`).toMatch(/^ja(, bis auf Einzelfälle)?$/)
-      // „Jede davon ist anderswo schon geschlossen."
-      expect(h.geloest.length, h.text).toBeGreaterThan(0)
-    }
-    expect(VISION_HAEUFIG.map((h) => h.geloest.length)).toEqual([1, 1, 2, 4, 4, 6])
-    expect(TEXTE.VISION_UEBERBLICK_DE.haeufigText).toContain('Jede davon ist anderswo schon geschlossen.')
-  })
-
   it('gives every one of the ten a licence of its own, with its words', () => {
     for (const { key } of VISION_STELLEN) expect(VISION_BESTAND[key].lizenz.worte.length, key).toBeGreaterThan(10)
   })
 })
 
-describe('the example and what would have to change', () => {
-  it('has a change for every gap and a gap for every change', () => {
-    expect(visionOffen()).toEqual({ ohneAenderung: [], ohneLuecke: [] })
-    for (const feld of VISION_BEISPIEL_LUECKEN) {
-      if (VISION_NICHT_HIER.includes(feld)) continue
-      expect(visionWer(feld).length, feld).toBeGreaterThan(0)
-    }
-  })
+/** The memo's rows on the boxes the overview does not decide. */
+function boxEvidence(): Map<string, { stand: string; beleg: string }> {
+  const rows = new Map<string, { stand: string; beleg: string }>()
+  const section = read('docs/research/vision-bestandsaufnahme.md').split(/^## /m).find((s) => s.startsWith('5. '))!
+  for (const line of section.split('\n')) {
+    const [, wer, dokument, kaestchen, stand, beleg] = line.split('|').map((c) => c.trim())
+    if (!beleg || (stand !== 'erledigt' && stand !== 'offen')) continue
+    rows.set(`${wer}|${dokument}|${kaestchen}`, { stand: stand === 'erledigt' ? 'ja' : 'fehlt', beleg })
+  }
+  return rows
+}
 
-  it('answers every question at every station, today and in the goal', () => {
-    for (const [frage, zeile] of Object.entries(VISION_BEISPIEL)) {
-      for (const { key } of VISION_BEISPIEL_STATIONEN) {
-        const feld = zeile[key]
-        expect(feld.ziel, `${frage}:${key}`).toBeTruthy()
-        expect(Boolean(feld.stand), `${frage}:${key}`).toBe(Boolean(feld.heute))
+describe('the checklist', () => {
+  const rows = boxEvidence()
+  const listen = VISION_STELLEN.map((s) => ({ ...s, zeilen: visionListe(s.key).flatMap((g) => g.zeilen) }))
+  const dokument = (key: string) => VISION_DOKUMENTE.find((d) => d.key === key)!
+  /** The row a box rests on: the publisher's own, or one for all of them. */
+  const beleg = (stelle: string, dok: string, punkt: string) =>
+    rows.get(`${stelle}|${dok}|${punkt}`) ??
+    (stelle === 'Bund' ? undefined : rows.get(`alle neun Länder|${dok}|${punkt}`)) ??
+    rows.get(`alle zehn|${dok}|${punkt}`)
+
+  it('has for every box of its own a row in the memo with the same state', () => {
+    for (const { key, name } of VISION_STELLEN) {
+      for (const [feld, [stand]] of Object.entries(VISION_EIGENES[key].kaestchen)) {
+        const [dok, punkt] = feld.split('.') as [string, string]
+        const angabe = dokument(dok).angaben.find((a) => a.key === punkt)
+        expect(angabe, `${name}: ${feld}`).toBeDefined()
+        expect(beleg(name, dokument(dok).name, angabe!.name)?.stand, `${name}: ${feld}`).toBe(stand)
       }
     }
   })
 
-  it('speaks of the Land\'s laws and of no single one, and calls missing only what the overview does', () => {
-    expect(JSON.stringify([VISION_BEISPIEL, VISION_BEISPIEL_STATIONEN, VISION_BEISPIEL_DE])).not.toMatch(/LGBl|Nr\. \d|§ \d|\d\d\.\d\d\.\d{4}/)
-    expect(JSON.stringify(VISION_AENDERUNGEN)).not.toContain('diesem Gesetz')
-    for (const station of VISION_STATIONEN) {
-      for (const { frage, stand } of visionAntworten('sbg', station)) {
-        const hier = VISION_BEISPIEL[frage][station === 'parlament' ? 'landtag' : station].stand
-        if (stand === 'fehlt') expect(hier, `${frage}, ${station}`).not.toBe('ja')
-        if (hier === 'fehlt') expect(stand, `${frage}, ${station}`).toBe('fehlt')
+  it('has one for every first box, on the structure', () => {
+    for (const { name, zeilen } of listen) {
+      for (const z of zeilen) expect(beleg(name, z.name, z.struktur!.name)?.stand, `${name}: ${z.name}`).toBe(z.struktur!.stand)
+    }
+  })
+
+  it('has one for every box of what is done once for all', () => {
+    for (const g of VISION_GEMEINSAM) {
+      for (const z of g.zeilen) for (const a of z.angaben) expect(rows.get(`${g.name}|${z.name}|${a.name}`)?.stand, `${g.name}: ${a.name}`).toBe(a.stand)
+    }
+  })
+
+  it('leaves no row of the memo without its box', () => {
+    const boxes = new Set([
+      ...listen.flatMap(({ name, zeilen }) => zeilen.flatMap((z) => [z.struktur!.name, ...z.angaben.map((a) => a.name)].map((p) => `${name}|${z.name}|${p}`))),
+      ...VISION_GEMEINSAM.flatMap((g) => g.zeilen.flatMap((z) => z.angaben.map((a) => `${g.name}|${z.name}|${a.name}`))),
+    ])
+    for (const key of rows.keys()) if (!key.startsWith('alle ')) expect(boxes.has(key), key).toBe(true)
+  })
+
+  it('says of an answer what the overview says, but for the boxes that ask more strictly', () => {
+    const FRAGE: Record<string, [VisionStation, VisionFrage]> = {
+      'entwurf.text': ['entwurf', 'text'], 'entwurf.beginn': ['begutachtung', 'ereignis'], 'entwurf.an': ['begutachtung', 'mitreden'], 'entwurf.eu': ['entwurf', 'zusammenhang'],
+      'stellungnahmen.beim-entwurf': ['begutachtung', 'zusammenhang'],
+      'vorlage.text': ['vorlage', 'text'], 'vorlage.entwurf': ['vorlage', 'zusammenhang'], 'vorlage.antwort': ['vorlage', 'mitreden'],
+      'verfahren.eingang': ['vorlage', 'ereignis'], 'verfahren.abstimmung': ['parlament', 'ereignis'], 'verfahren.bericht': ['parlament', 'dokumente'], 'verfahren.mitreden': ['parlament', 'mitreden'],
+      'beschluss.text': ['parlament', 'text'],
+    }
+    const anders: string[] = []
+    for (const { key, name, zeilen } of listen) {
+      for (const z of zeilen) {
+        for (const a of z.angaben) {
+          const frage = FRAGE[`${z.key}.${a.key}`]
+          if (!frage) continue
+          const [stand, worte] = (VISION_BESTAND[key].stationen[frage[0]] as Record<string, readonly [string, string]>)[frage[1]]!
+          if (a.stand !== stand) anders.push(`${name}: ${z.key}.${a.key}`)
+          else if (!VISION_EIGENES[key].kaestchen[`${z.key}.${a.key}`]) expect(a.worte, `${name}: ${z.key}.${a.key}`).toBe(worte)
+        }
+      }
+    }
+    // The RIS has no field for the first two; a day of another meeting is no arrival; „mehrstimmig" names nobody; Tirol's address stands outside its register.
+    expect(anders).toEqual(['Bund: entwurf.an', 'Bund: entwurf.eu', 'Kärnten: verfahren.eingang', 'Oberösterreich: verfahren.abstimmung', 'Tirol: entwurf.an'])
+  })
+
+  it('has words behind every box, whole sentences without a claim about others', () => {
+    const alle: VisionListengruppe[] = [...VISION_STELLEN.flatMap((s) => visionListe(s.key)), ...VISION_GEMEINSAM]
+    for (const g of alle) {
+      for (const z of g.zeilen) {
+        for (const p of [...(z.struktur ? [z.struktur] : []), ...z.angaben]) expect(p.worte, `${g.name}, ${z.name}, ${p.name}`).toMatch(/^[A-ZÄÖÜ„\d].*\.\)?$/)
+        expect(z.braucht, z.name).toMatch(/\.$/)
+        expect(z.wie, z.name).toMatch(/\.$/)
       }
     }
   })
 
-  it('numbers the changes through, and a „Nr. 10" in a text links the change, a Vorlage\'s number does not', () => {
-    expect(VISION_AENDERUNGEN.map((a) => a.nr)).toEqual(VISION_AENDERUNGEN.map((_, i) => i + 1))
-    expect(visionAenderungId(7)).toBe('aenderung-7')
-    expect(visionTeile('als Daten zusammen mit Nr. 1 und 13').filter((t) => t.nr).map((t) => t.nr)).toEqual([1, 13])
-    expect(visionTeile('Vorlage Nr. 467').some((t) => t.nr)).toBe(false)
-    // The link opens the change from any of the three parts.
-    expect(visionAenderungTo(7)).toEqual({ path: VISION_CHANGES_PATH, query: { aenderung: '7' }, hash: '#aenderung-7' })
-    // Every text comes back whole.
-    for (const a of VISION_AENDERUNGEN) expect(visionTeile(a.schon).map((t) => t.text).join('')).toBe(a.schon)
+  it('names in its words the slip that takes no tick away, and out of how many', () => {
+    // As many as the count in the RIS holds (`docs/research/vision-bestandsaufnahme.md`, section 5).
+    expect(VISION_EIGENES.stmk.kaestchen['gesetzblatt.vorlage']![1]).toContain('einem von 67')
+    expect(VISION_EIGENES.t.kaestchen['gesetzblatt.vorlage']![1]).toContain('einem von 89')
+    expect(rows.get('Steiermark|Gesetzblatt|Link zur Vorlage')!.beleg).toContain('66 von 67')
+    expect(rows.get('Tirol|Gesetzblatt|Link zur Vorlage')!.beleg).toContain('88 von 89')
   })
 
-  it('says at a question without a standard what the goal is, and leads to the change that holds it', () => {
-    for (const [frage, { standard, ziel }] of Object.entries(TEXTE.VISION_FRAGE_DE)) {
-      expect(Boolean(ziel), frage).toBe(standard === 'fehlt')
-      if (!ziel) continue
-      const change = VISION_AENDERUNGEN.find((a) => a.nr === ziel.aenderung)
-      expect(change?.felder.some((f) => f.startsWith(`${frage}:`)), frage).toBe(true)
+  it('asks for the documents and entries of our proposal, and in its structure', () => {
+    const namen = (key: string) => VORSCHLAG.VISION_VORSCHLAG.find((d) => d.key === key)!
+    const kopf = namen('kopf').felder.map((f) => f.name)
+    for (const d of VISION_DOKUMENTE) {
+      expect(namen(d.key).struktur, d.name).toBe(d.struktur)
+      const felder = [...kopf, ...namen(d.key).felder.map((f) => f.name)]
+      for (const name of ['Text', 'Beginn der Frist', 'Ende der Frist', 'Stellungnahme an', 'EU‑Richtlinie', 'Lizenz']) {
+        if (d.angaben.some((a) => a.name === name)) expect(felder, `${d.name}: ${name}`).toContain(name)
+      }
     }
   })
 
-  it('counts the changes the lead counts, by institution', () => {
-    const own = (i: number) => VISION_INSTITUTIONEN[i]!.aenderungen
-    expect(VISION_AENDERUNGEN).toHaveLength(13)
-    expect(own(0).filter((a) => a.braucht === 'anweisung')).toHaveLength(3)
-    expect(own(1).filter((a) => a.braucht === 'entscheidung')).toHaveLength(4)
+  it('names who has a box ticked already in the order of the page, never the reader\'s own', () => {
+    expect(visionSchonBei('gesetzblatt', 'vorlage', 'bund').map((s) => s.name)).toEqual(['Niederösterreich', 'Salzburg', 'Steiermark', 'Tirol', 'Wien'])
+    expect(visionSchonBei('gesetzblatt', 'vorlage', 'w').map((s) => s.key)).not.toContain('w')
+    expect(visionSchonBei('verfahren', 'struktur', 'bund')).toEqual([])
+    expect(visionSchonBei('regel', 'pflicht', 'bund')).toEqual([])
   })
 
-  it('describes each standard the changes name once, and no other', () => {
-    // „neue Regel" is the one that does not exist yet, and has no description to link.
-    const named = new Set(VISION_AENDERUNGEN.flatMap((a) => a.standards))
-    named.delete('neue Regel')
-    expect(ZIEL.VISION_STANDARDS_DE.liste.map((s) => s.name).sort()).toEqual([...named].sort())
+  it('counts and ranks nothing', () => {
+    const code = ['app/utils/visionHaekchen.ts', 'app/components/vision/VisionListe.vue', 'app/components/vision/VisionListenDetail.vue'].map(read).join('\n')
+    expect(code).not.toMatch(/\.sort\(|toSorted|reduce\(|%|Punkte\b.*Summe/)
+    expect(listen.map((l) => l.name)).toEqual(['Bund', ...LAND_CODES.map((l) => LAND_NAME[l])])
   })
 
-  it('names as „Schon heute" at a change who has closed its gap in the inventory', () => {
-    const geloest = (station: string, frage: string) => VISION_HAEUFIG.find((h) => h.station === station && h.frage === frage)!.geloest.map((l) => l.name)
-    const kurz = (nr: number) => VISION_AENDERUNGEN.find((a) => a.nr === nr)!.kurz
-    for (const name of [...geloest('vorlage', 'zusammenhang'), ...geloest('vorlage', 'mitreden')]) expect(kurz(2)).toContain(name)
-    for (const name of geloest('parlament', 'text')) expect(kurz(7)).toContain(name)
-    for (const name of geloest('parlament', 'mitreden')) expect(kurz(8)).toContain(name)
+  it('stands under one address per publisher, and opens a line by its document', () => {
+    expect(visionListHref('t')).toBe(`${VISION_CHANGES_PATH}?quelle=tirol#liste`)
+    expect(new Set(VISION_LISTENZEILEN).size).toBe(VISION_LISTENZEILEN.length)
+    expect(visionOpenAt('vorlage', VISION_LISTENZEILEN, [])).toEqual({ zeile: 'vorlage', spalte: null })
+    expect(visionOpenAt('unbekannt', VISION_LISTENZEILEN, [])).toBeNull()
   })
 
-  it('names at Nr. 5 and 6 only who answers it in the inventory, as many as the line says', () => {
-    for (const [nr, station] of [[5, 'vorlage'], [6, 'parlament']] as const) {
-      const { kurz, schon } = VISION_AENDERUNGEN.find((a) => a.nr === nr)!
-      const genannt = VISION_STELLEN.filter((s) => schon.includes(s.name))
-      expect(kurz).toContain('Bund und vier Länder')
-      expect(genannt.map((s) => s.key)).toContain('bund')
-      expect(genannt).toHaveLength(5)
-      for (const s of genannt) expect(VISION_BESTAND[s.key].stationen[station].ereignis?.[0], `Nr. ${nr}: ${s.name}`).toBe('ja')
+  it('gives an assistant the address and the person\'s own request, and lets it change nothing', () => {
+    for (const { key, name } of VISION_STELLEN) {
+      const text = MELDEN.visionAssistentText({ key: key as VisionStelle, name }, `https://example.org/?quelle=${visionSourceId(key)}`)
+      expect(text, name).toContain(`?quelle=${visionSourceId(key)}`)
+      expect(text, name).toContain('Frag mich zuerst')
+      expect(text, name).toContain('Verschicke und ändere nichts')
     }
   })
+})
 
-  it('calls a change independent only where its words name no other and its standard exists', () => {
-    expect(VISION_UNABHAENGIG.map((a) => a.nr)).toEqual([4, 6, 9])
-    expect(visionTeile(VISION_AENDERN_DE.lead).filter((t) => t.nr).map((t) => t.nr)).toEqual([4, 6, 9])
-    for (const a of VISION_UNABHAENGIG) expect(a.standards, a.titel).not.toContain('neue Regel')
+describe('the seven questions', () => {
+  it('says at the one without a standard what the goal is', () => {
+    for (const [frage, { standard, ziel }] of Object.entries(TEXTE.VISION_FRAGE_DE)) expect(Boolean(ziel), frage).toBe(standard === 'fehlt')
   })
 
-  it('places every change on the law\'s way', () => {
-    for (const a of VISION_AENDERUNGEN) {
-      const { von, bis } = visionStrecke(a)
-      expect(von, a.titel).toBeGreaterThanOrEqual(0)
-      expect(bis, a.titel).toBeLessThan(VISION_WEG_STATIONEN.length)
-      expect(bis, a.titel).toBeGreaterThanOrEqual(von)
-    }
+  it('describes each structure the list names once, by its name', () => {
+    const named = new Set<string>(VISION_DOKUMENTE.map((d) => d.struktur))
+    named.delete('gemeinsame Felder')
+    // ELI is what the addresses follow; „gemeinsame Felder" is ours, and stands in the proposal.
+    expect(ZIEL.VISION_STANDARDS_DE.liste.map((s) => s.name).sort()).toEqual([...named, 'ELI'].sort())
   })
 })
 
@@ -313,7 +338,7 @@ describe('the figures in the texts', () => {
 })
 
 describe('the page\'s rules for its words', () => {
-  const texts = ['visionTexte', 'visionZiel', 'visionBeispiel', 'visionAenderungen', 'visionBestand'].map((f) => read(`app/utils/${f}.ts`).replace(/\/\*[\s\S]*?\*\/|^\s*\/\/.*$/gm, ''))
+  const texts = ['visionTexte', 'visionZiel', 'visionBestand', 'visionHaekchen', 'visionDatenstruktur', 'visionMelden'].map((f) => read(`app/utils/${f}.ts`).replace(/\/\*[\s\S]*?\*\/|^\s*\/\/.*$/gm, ''))
   const all = texts.join('\n')
 
   it('is a goal and no plan: no step, no date to reach it, no demand on someone', () => {
@@ -337,8 +362,7 @@ describe('the page\'s rules for its words', () => {
   it('has one term for what the ten should share, explained the same way wherever it is asked for', () => {
     // „als Daten" stands once, in the sentence that explains the term.
     expect(all).not.toMatch(/[Aa]ufbereitet|(?:derselben|dieselbe|einheitliche[nr]?) Datenstruktur|Datenschema|als Daten(?!, die Programme direkt abrufen können)/)
-    for (const text of [ZIEL.VISION_NUTZEN_DE.lead, ZIEL.VISION_RIS_DE.text, TEXTE.VISION_FRAGEN_DE.lead, VISION_BEISPIEL_DE.erklaerung]) expect(text).toContain('dieselben Angaben in derselben Ordnung')
-    expect(VISION_BEISPIEL_DE.tabelle).toContain('gemeinsame Datenstruktur')
+    for (const text of [ZIEL.VISION_NUTZEN_DE.lead, ZIEL.VISION_RIS_DE.text, TEXTE.VISION_FRAGEN_DE.lead]) expect(text).toContain('dieselben Angaben in derselben Ordnung')
   })
 
   it('keeps the house words and writes no address of the site', () => {
@@ -376,17 +400,12 @@ describe('the address', () => {
     expect(at('tirol.senat')).toEqual({ zeile: 'tirol', spalte: null })
   })
 
-  it('writes the address it reads, closes what is open and leaves the other table alone', () => {
-    const query = { frage: 'text', quelle: 'tirol.vorlage' }
+  it('writes the address it reads, closes what is open and leaves the rest of it alone', () => {
+    const query = { dokument: 'vorlage', quelle: 'tirol.vorlage' }
     const vorlage = { zeile: 'tirol', spalte: 'vorlage' }
-    expect(visionToggleTo(query, 'quelle', { zeile: 'wien', spalte: 'entwurf' }, vorlage)).toEqual({ query: { frage: 'text', quelle: 'wien.entwurf' } })
-    expect(visionToggleTo(query, 'quelle', { zeile: 'tirol', spalte: null }, vorlage)).toEqual({ query: { frage: 'text', quelle: 'tirol' } })
-    expect(visionToggleTo(query, 'quelle', vorlage, vorlage)).toEqual({ query: { frage: 'text' } })
-  })
-
-  it('opens a cell from elsewhere on the page and brings its row into view', () => {
-    expect(visionOpenTo({ frage: 'text', quelle: 'tirol' }, 'quelle', { zeile: 'salzburg', spalte: 'vorlage' }))
-      .toEqual({ query: { frage: 'text', quelle: 'salzburg.vorlage' }, hash: '#salzburg' })
+    expect(visionToggleTo(query, 'quelle', { zeile: 'wien', spalte: 'entwurf' }, vorlage)).toEqual({ query: { dokument: 'vorlage', quelle: 'wien.entwurf' } })
+    expect(visionToggleTo(query, 'quelle', { zeile: 'tirol', spalte: null }, vorlage)).toEqual({ query: { dokument: 'vorlage', quelle: 'tirol' } })
+    expect(visionToggleTo(query, 'quelle', vorlage, vorlage)).toEqual({ query: { dokument: 'vorlage' } })
   })
 
   it('takes over the old one for good', () => {

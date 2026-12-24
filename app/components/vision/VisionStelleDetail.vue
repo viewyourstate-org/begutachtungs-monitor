@@ -4,7 +4,8 @@
  * answers at one station, question by question; for the Gesetzblatt the one
  * sentence that holds for all ten, for the licence its words. Without a
  * station (`spalte` null) the whole row: every station, two abreast, and the
- * publisher's own pages, so a reader can look for themselves. A question
+ * publisher's own pages, so a reader can look for themselves, after the way
+ * to its checklist on the third part. A question
  * without a gap keeps its mark and its words too, so a Land that is sent its
  * row sees what it does publish as well as what is missing. Where a station
  * answers every question in the same words, as a register closed to programs
@@ -13,6 +14,7 @@
 import { BUND_ADDRESS_LIST, landAddressList } from '#shared/utils/quellenAdressen'
 import type { VisionStelle } from '#shared/utils/visionAddress'
 import { VISION_BESTAND, VISION_FRAGEN, VISION_STATIONEN, VISION_STELLEN, visionAntworten, visionStand, type VisionAntwort } from '~/utils/visionBestand'
+import { visionListHref } from '~/utils/visionHaekchen'
 import type { VisionMarkKind } from '~/utils/visionMarks'
 import { VISION_UEBERBLICK_DE as DE } from '~/utils/visionTexte'
 
@@ -69,6 +71,9 @@ const adressen = computed(() => (props.stelle === 'bund' ? BUND_ADDRESS_LIST : l
       </dl>
       <p v-else class="mt-2">{{ t.text }}</p>
     </section>
-    <LinkRow v-if="!spalte" class="@[44rem]:col-span-2" :links="adressen" />
+    <div v-if="!spalte" class="@[44rem]:col-span-2">
+      <LinkRow :links="[{ label: DE.liste, to: visionListHref(stelle) }]" />
+      <LinkRow :links="adressen" />
+    </div>
   </div>
 </template>

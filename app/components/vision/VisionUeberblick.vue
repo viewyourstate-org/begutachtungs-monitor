@@ -1,16 +1,13 @@
 <script setup lang="ts">
 /**
  * The overview on `/vision`: what the Bund and the nine Länder publish,
- * station by station (`VisionMatrix`, `visionBestand.ts`), and under it what
- * is missing most often, counted per gap and never per Land, with everyone
- * who has closed it: each name opens the cell above that says how. No
- * totals, no order but the levels and the alphabet
- * (`docs/decisions/framing.md`).
+ * station by station (`VisionMatrix`, `visionBestand.ts`). No totals, no
+ * order but the levels and the alphabet (`docs/decisions/framing.md`). What
+ * each could do about it is the checklist's (`VisionListe`).
  */
 import { VISION_SOURCE_PARAM, visionSourceId, type VisionStelle } from '#shared/utils/visionAddress'
-import { listDe } from '#shared/utils/draftList/listDe'
-import { VISION_BESTAND, VISION_HAEUFIG, VISION_STATIONEN, VISION_STELLEN, visionStand } from '~/utils/visionBestand'
-import { visionOpenAt, visionOpenTo, type VisionMarkKind, type VisionSpalte, type VisionZeile } from '~/utils/visionMarks'
+import { VISION_BESTAND, VISION_STATIONEN, VISION_STELLEN, visionStand } from '~/utils/visionBestand'
+import { visionOpenAt, type VisionMarkKind, type VisionSpalte, type VisionZeile } from '~/utils/visionMarks'
 import { VISION_UEBERBLICK_DE as DE } from '~/utils/visionTexte'
 
 const LEGENDE = (Object.keys(DE.legende) as (keyof typeof DE.legende)[]).map((mark): { mark: VisionMarkKind; label: string } => ({ mark, label: DE.legende[mark] }))
@@ -38,17 +35,6 @@ const zeilen: VisionZeile<VisionStelle>[] = VISION_STELLEN.map(({ key, name }) =
   }
 })
 
-/* A gap's ten: who has it, who has closed it, and struck through who nobody could look at. */
-const marks = (h: (typeof VISION_HAEUFIG)[number]): VisionMarkKind[] => [
-  ...Array.from({ length: h.stellen }, () => 'fehlt' as const),
-  ...h.geloest.map(() => 'ja' as const),
-  ...h.gesperrt.map(() => 'gesperrt' as const),
-]
-const namenDe = (stellen: readonly { name: string }[]) => listDe(stellen.map((s) => s.name))
-/* Who the struck one is stands once over the lines, for a screen reader in each. */
-const gesperrt = VISION_STELLEN.filter(({ key }) => VISION_HAEUFIG.some((h) => h.gesperrt.some((s) => s.key === key)))
-const LEGENDE_HAEUFIG = [{ mark: 'gesperrt' as const, label: `${namenDe(gesperrt)}: ${DE.antwort.gesperrt}` }]
-
 const route = useRoute()
 const offen = computed(() => visionOpenAt(route.query[VISION_SOURCE_PARAM], zeilen.map((z) => z.adresse), spalten.map((s) => s.key)))
 </script>
@@ -68,23 +54,5 @@ const offen = computed(() => visionOpenAt(route.query[VISION_SOURCE_PARAM], zeil
       </VisionMatrix>
     </TableFrame>
     <SectionCredits :sources="[]" :marked="false" own="Zusammenfassung" :as-of="DE.asOf" />
-
-    <h3 class="mt-10 text-lg font-semibold text-ink">{{ DE.haeufig }}</h3>
-    <p class="mt-1 text-sm text-ink-secondary">{{ DE.haeufigText }}</p>
-    <VisionLegende v-if="gesperrt.length" :eintraege="LEGENDE_HAEUFIG" class="mt-2" />
-    <ul role="list" class="mt-3 divide-y divide-hairline">
-      <li v-for="h in VISION_HAEUFIG" :key="h.text" class="grid grid-cols-1 items-center gap-x-8 gap-y-2 py-3.5 sm:grid-cols-[minmax(0,1fr)_22.5rem]">
-        <div>
-          <p class="text-ink">{{ h.text }}</p>
-          <p class="mt-1 text-sm leading-relaxed text-ink-secondary">
-            {{ DE.geloest }}<template v-for="(s, i) in h.geloest" :key="s.key">{{ i ? ', ' : ' ' }}<NuxtLink :to="visionOpenTo(route.query, VISION_SOURCE_PARAM, { zeile: visionSourceId(s.key), spalte: h.station })" class="link-inline">{{ s.name }}<span class="sr-only">, {{ DE.stationen[h.station] }}</span></NuxtLink></template><span v-if="h.gesperrt.length" class="sr-only">. {{ DE.antwort.gesperrt }}: {{ namenDe(h.gesperrt) }}</span>
-          </p>
-        </div>
-        <div class="flex items-center gap-4">
-          <VisionZehn :marks="marks(h)" class="grow" />
-          <span class="w-18 shrink-0 text-ink tabular-nums"><span class="font-semibold">{{ h.stellen }}</span> von {{ VISION_STELLEN.length }}</span>
-        </div>
-      </li>
-    </ul>
   </div>
 </template>

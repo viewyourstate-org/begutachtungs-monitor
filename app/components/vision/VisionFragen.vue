@@ -7,10 +7,9 @@
  * coming, as the comparisons of the site draw it (`DiffText`). The
  * standard stands by its name, as large as the question, with what it is
  * for below; its state is a mark of the tables that follow. Where no
- * standard exists the goal stands under it, with a link that opens the
- * change that holds it in full.
+ * standard exists the goal stands under it, with a link to our proposal.
  */
-import { visionAenderungTo } from '~/utils/visionAenderungen'
+import { VISION_PROPOSAL_HREF } from '#shared/utils/visionAddress'
 import { VISION_FRAGEN, type VisionFrage } from '~/utils/visionBestand'
 import type { VisionMarkKind } from '~/utils/visionMarks'
 import { VISION_FRAGE_DE, VISION_FRAGEN_DE as DE, VISION_PARAGRAPH, type VisionStandard } from '~/utils/visionTexte'
@@ -47,7 +46,7 @@ const COLUMNS = 'grid gap-x-8 lg:grid-cols-[minmax(0,5fr)_minmax(0,4fr)_minmax(0
               <div>
                 <p class="card-heading">{{ f.standardName }}</p>
                 <p class="mt-1">{{ f.dazu }}</p>
-                <p v-if="f.ziel" class="mt-2"><span class="font-semibold text-ink">{{ DE.ziel }}:</span> {{ f.ziel.text }} <NuxtLink :to="visionAenderungTo(f.ziel.aenderung)" class="link-inline">{{ DE.aenderung }} {{ f.ziel.aenderung }}</NuxtLink>.</p>
+                <p v-if="f.ziel" class="mt-2"><span class="font-semibold text-ink">{{ DE.ziel }}:</span> {{ f.ziel }} <NuxtLink :to="VISION_PROPOSAL_HREF" class="link-inline">{{ DE.vorschlag }}</NuxtLink></p>
               </div>
             </div>
           </div>

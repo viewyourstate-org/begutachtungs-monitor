@@ -1,0 +1,13 @@
+<script setup lang="ts">
+/** A box of the checklist with its name, and behind it, quieter, what the slot adds (what it is today, or since when). The state is read out first. */
+import { VISION_LISTE_DE as DE, type VisionHaken } from '~/utils/visionHaekchen'
+
+defineProps<{ stand: VisionHaken; name: string }>()
+</script>
+
+<template>
+  <span class="flex items-start gap-2">
+    <VisionKaestchen :stand="stand" class="mt-0.5" />
+    <span><span class="sr-only">{{ DE.stand[stand] }}: </span>{{ name }}<slot /></span>
+  </span>
+</template>

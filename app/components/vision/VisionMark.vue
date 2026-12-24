@@ -1,9 +1,8 @@
 <script setup lang="ts">
 /**
  * A mark of `/vision` (23.12.2026): full in ink, grey for a part, a dotted
- * frame where the answer is missing, a struck-through frame where it stands
- * only where programs are turned away, and full with a dash where a station
- * has no answer of its own and says so. No hue: blue is what a reader can
+ * frame where the answer is missing, and a struck-through frame where it
+ * stands only where programs are turned away. No hue: blue is what a reader can
  * do, yellow the highlighter, and neither means a state.
  *
  * Decoration to a screen reader (`aria-hidden`): the words stand beside it,
@@ -31,9 +30,6 @@ const DOTS = { 'stroke-dasharray': '0.01 3.545', 'stroke-linecap': 'round', 'str
       <rect v-bind="FRAME" fill="none" class="stroke-ink" stroke-width="1.7" />
       <path d="M7.5 11 16.5 1" class="stroke-ink" stroke-width="1.7" />
     </template>
-    <template v-else>
-      <rect width="24" height="12" rx="3" class="fill-ink" />
-      <path v-if="mark === 'entfaellt'" d="M8 6h8" class="stroke-surface" stroke-width="2" stroke-linecap="round" />
-    </template>
+    <rect v-else width="24" height="12" rx="3" class="fill-ink" />
   </svg>
 </template>

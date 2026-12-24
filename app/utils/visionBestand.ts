@@ -445,37 +445,7 @@ export function visionStand(stelle: VisionStelle, station: VisionStation): Visio
   return antworten.includes('fehlt') ? 'teils' : 'gesperrt'
 }
 
-/** Which of the ten have this answer at a station, in the page's order. */
-function stellenMit(station: VisionStation, frage: VisionFrage, stand: VisionAntwort) {
-  return VISION_STELLEN.filter(({ key }) => visionAntworten(key, station).some((a) => a.frage === frage && a.stand === stand))
-}
-
 /** How many of the ten have a proven gap at this station and question. */
 export function visionLuecken(station: VisionStation, frage: VisionFrage): number {
-  return stellenMit(station, frage, 'fehlt').length
+  return VISION_STELLEN.filter(({ key }) => visionAntworten(key, station).some((a) => a.frage === frage && a.stand === 'fehlt')).length
 }
-
-const HAEUFIG: readonly { text: string; station: VisionStation; frage: VisionFrage }[] = [
-  { text: 'Was aus den Stellungnahmen wurde, steht nicht in jeder Regierungsvorlage.', station: 'vorlage', frage: 'mitreden' },
-  { text: 'Im Parlament oder Landtag steht nicht, ob man sich noch äußern kann.', station: 'parlament', frage: 'mitreden' },
-  { text: 'Nicht jede Regierungsvorlage verweist auf ihren Entwurf.', station: 'vorlage', frage: 'zusammenhang' },
-  { text: 'Der beschlossene Text steht manchmal oder immer erst im Gesetzblatt.', station: 'parlament', frage: 'text' },
-  { text: 'Das Ende der Frist oder der ganze Entwurf ist später nicht mehr zu finden.', station: 'begutachtung', frage: 'auffindbar' },
-  { text: 'Der Beginn der Frist fehlt.', station: 'begutachtung', frage: 'ereignis' },
-]
-
-/**
- * „Was am häufigsten fehlt", counted from the inventory and in its order.
- * Per gap how many of the ten have it, never per Land how many gaps; and by
- * name everyone who has closed it, so the page chooses no model Land and a
- * gap that closes changes the figure and the names at once. „Schon gelöst"
- * is a stronger word than an answer in the table: `tests/vision.test.ts`
- * lets nobody stand there who was read on one or two cases only. `gesperrt`
- * is neither: nobody could look there.
- */
-export const VISION_HAEUFIG = HAEUFIG.map((luecke) => ({
-  ...luecke,
-  stellen: visionLuecken(luecke.station, luecke.frage),
-  geloest: stellenMit(luecke.station, luecke.frage, 'ja'),
-  gesperrt: stellenMit(luecke.station, luecke.frage, 'gesperrt'),
-}))

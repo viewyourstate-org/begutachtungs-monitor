@@ -130,13 +130,17 @@ and copy everywhere. What an entry holds, and the other areas:
   **it reads as a goal, not as a plan someone agreed on**: every part is
   headed „Vision für die Gesetzgebung", its lead says „sollte",
   and „Der Weg dorthin hat schon begonnen" says that nobody has agreed to
-  it yet, with no date and no steps. The changes of the third part say who
-  *can* do what, never who must. Two sentences under the title that said
+  it yet, with no date and no steps. The checklist of the third part says
+  what is done and what is open, never who must. Two sentences under the title that said
   whose vision it is and that it is no agreed plan went the same day
   (maintainer): the name says the one, that section the other. **It asks the
   Bund as it asks the Länder**, with who decides and who already does it, so
-  every gap stands beside an example. **It ranks nothing**: per gap how many
-  of the ten, never per Land how many gaps; no Land is the bad example.
+  every open box names who has done it. **It scores and orders nothing**
+  (maintainer, 24.12.2026): one list per publisher, always in the order of
+  the Länder, and nobody's boxes are added up. A reader may compare, and that
+  is wanted: it shows an institution what others have done already. Until
+  that day even the comparison was avoided („per gap how many of the ten,
+  never per Land how many gaps"). No Land is the bad example.
   **It stays on its pages**: no draft, no list and no figure of `/zahlen` is
   held against it, and no mark on a draft names it. Until then the rule was
   „never in a goal for the Länder" (04.12.2026), written for a table that

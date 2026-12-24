@@ -1,17 +1,21 @@
 <script setup lang="ts">
 /**
- * The vision's third part, „Wer was ändern kann" (24.12.2026; until then
- * the end of `/vision`): the proof that it works, the thirteen changes at
- * the example with who can make them and with which standard, the worries
+ * The vision's third part, „Wer was ändern kann" (24.12.2026): what each of
+ * the ten has done and what is open, as a checklist, our proposal for the
+ * common data structure, how a tick or a remark reaches us, the worries
  * with their answers, and what has been decided already. The page to send
- * to a Ministerium, a Land or a Landtag: it says what they could do without
- * the two parts before it.
+ * to a Ministerium, a Land or a Landtag (`?quelle=tirol#liste`): it says
+ * what they could do without the two parts before it. The checklist took
+ * the place of thirteen changes at the example of one Land on 24.12.2026
+ * (`docs/decisions/vision.md`).
  */
 import { PAGE_NAME_DE } from '#shared/utils/pageNames'
-import { VISION_CHANGES_PATH, VISION_GAPS_PATH } from '#shared/utils/visionAddress'
-import { VISION_AENDERN_DE } from '~/utils/visionAenderungen'
-import { VISION_SCHLUSS_DE, VISION_TEILE_DE } from '~/utils/visionTexte'
-import { VISION_BEGONNEN_DE, VISION_EINWAENDE_DE, VISION_RIS_DE } from '~/utils/visionZiel'
+import { VISION_CHANGES_PATH } from '#shared/utils/visionAddress'
+import { VISION_VORSCHLAG_DE } from '~/utils/visionDatenstruktur'
+import { VISION_LISTE_DE } from '~/utils/visionHaekchen'
+import { VISION_MELDEN_DE } from '~/utils/visionMelden'
+import { VISION_TEILE_DE } from '~/utils/visionTexte'
+import { VISION_BEGONNEN_DE, VISION_EINWAENDE_DE } from '~/utils/visionZiel'
 
 const DE = VISION_TEILE_DE.aendern
 usePageSeo({ title: PAGE_NAME_DE[VISION_CHANGES_PATH], description: DE.description })
@@ -19,18 +23,19 @@ usePageSeo({ title: PAGE_NAME_DE[VISION_CHANGES_PATH], description: DE.descripti
 
 <template>
   <VisionRahmen teil="aendern" :lead="DE.lead">
-    <ProseSection id="ris" :heading="VISION_RIS_DE.heading">
-      <p>{{ VISION_RIS_DE.text }}</p>
-      <VisionRis />
+    <ProseSection id="liste" :heading="VISION_LISTE_DE.heading">
+      <p>{{ VISION_LISTE_DE.lead }}</p>
+      <VisionListe />
     </ProseSection>
 
-    <ProseSection id="aendern" :heading="VISION_AENDERN_DE.heading">
-      <p>
-        {{ VISION_AENDERN_DE.land.before }}<NuxtLink :to="`${VISION_GAPS_PATH}#beispiel`" class="link-inline">{{ VISION_AENDERN_DE.land.link }}</NuxtLink>{{ VISION_AENDERN_DE.land.after }}
-        {{ VISION_AENDERN_DE.stand.before }}<NuxtLink :to="`${VISION_GAPS_PATH}#uebersicht`" class="link-inline">{{ VISION_AENDERN_DE.stand.link }}</NuxtLink>{{ VISION_AENDERN_DE.stand.after }}
-        <VisionText :text="VISION_AENDERN_DE.lead" />
-      </p>
-      <VisionStrecken />
+    <ProseSection id="vorschlag" :heading="VISION_VORSCHLAG_DE.heading">
+      <p>{{ VISION_VORSCHLAG_DE.lead }}</p>
+      <VisionVorschlag />
+    </ProseSection>
+
+    <ProseSection id="melden" :heading="VISION_MELDEN_DE.heading">
+      <p>{{ VISION_MELDEN_DE.lead }}</p>
+      <VisionMelden />
     </ProseSection>
 
     <ProseSection id="einwaende" :heading="VISION_EINWAENDE_DE.heading">
@@ -42,9 +47,5 @@ usePageSeo({ title: PAGE_NAME_DE[VISION_CHANGES_PATH], description: DE.descripti
       <p>{{ VISION_BEGONNEN_DE.lead }}</p>
       <VisionBegonnen />
     </ProseSection>
-
-    <template #schluss>
-      <VisionTuer v-bind="VISION_SCHLUSS_DE.fragen" class="mt-14" />
-    </template>
   </VisionRahmen>
 </template>

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-/** The proof on `/vision/aenderungen` that it works: the finished laws of all ten in the RIS, and before them the Bund's alone, as ten marks per line, the Bund first. */
+/** The proof on `/vision/luecken` that it works: the finished laws of all ten in the RIS, and before them the Bund's alone, as ten marks per line, the Bund first. */
 import { VISION_STELLEN } from '~/utils/visionBestand'
 import { VISION_RIS_DE as DE } from '~/utils/visionZiel'
 

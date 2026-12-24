@@ -1,8 +1,9 @@
 # Vorschlag für die gemeinsame Datenstruktur
 
-**Entwurf, Stand 24.12.2026. Vorschlag des Begutachtungs-Monitors, keine
-amtliche Regel. Noch nicht auf der Seite, und noch keiner Stelle gezeigt.**
-Aus ihm entstehen die Kästchen der Aufgabenliste (`vision-aufgaben.md`).
+**Stand 24.12.2026. Vorschlag des Begutachtungs-Monitors, keine amtliche
+Regel. Noch keiner Stelle gezeigt.** Er steht in Kurzform unter
+`/vision/aenderungen#vorschlag` (`app/utils/visionDatenstruktur.ts`), und aus
+ihm entstehen die Kästchen der Häkchenliste (`app/utils/visionHaekchen.ts`).
 
 ## 1. In Kürze
 
@@ -19,7 +20,7 @@ Aus ihm entstehen die Kästchen der Aufgabenliste (`vision-aufgaben.md`).
 
 Beim Gesetzblatt verwenden alle neun Länder dasselbe Format, das des RIS. Wo
 man die Vorlage zum Gesetz findet, steht dort trotzdem auf fünf Arten, gezählt
-an allen 577 Landesgesetzen von 01.10.2024 bis 23.12.2026:
+an allen 588 Landesgesetzen von 01.10.2024 bis 23.12.2026:
 
 | Wie das RIS auf Vorlage oder Antrag verweist | Länder |
 |---|---|
@@ -90,7 +91,7 @@ Fett ist Pflicht. „Neu“ heißt: Im RIS gibt es dafür heute kein Feld.
 | Angabe | Was drinsteht | Im RIS heute, beim Bund |
 |---|---|---|
 | **Text** | in Paragraphen gegliedert | ja, als XML |
-| **EU‑Richtlinie** | wie beim Entwurf | neu |
+| EU‑Richtlinie | nur, wenn es keinen Entwurf gab; sonst steht sie dort | neu |
 | **Antworten** | je Anregung ein Eintrag, siehe unten, oder „keine Stellungnahmen“ | neu |
 | Erläuterungen | wie beim Entwurf | ja |
 
@@ -226,6 +227,9 @@ was heute ist. Dahinter die Angaben, jede mit Kästchen.
 Ohne den ersten Fall in Punkt 2 sähen alle neun Länder gleich aus. Eine Folge:
 Wechselt ein Land ins RIS und lässt Felder leer, verliert es dort Haken.
 
+„Bleibt auffindbar“ hat ein eigenes Kästchen beim Entwurf. Als „☐ Ende der
+Frist“ las sich dieselbe Lücke, als nenne das Land gar kein Ende.
+
 Adresse, Verfahrensnummer und „Station davor“ stehen einmal für alle Dokumente
 bei „Bund und Länder gemeinsam“, denn ohne Vereinbarung kann sie niemand
 ausfüllen. Einzige Ausnahme ist der Verweis der Vorlage auf den Entwurf: Den
@@ -237,10 +241,10 @@ Salzburg:
 | | Datenstruktur | Angaben |
 |---|---|---|
 | **Landesregierung** | | |
-| Entwurf und Frist | ☐ RIS‑Format (heute Website und PDF) | ✓ Text · ✓ Beginn der Frist · ☐ Ende der Frist (nur, solange sie läuft) · ✓ Stellungnahme an · ✓ EU‑Richtlinie · ☐ Lizenz |
+| Entwurf und Frist | ☐ RIS‑Format (heute Website und PDF) | ✓ Text · ✓ Beginn der Frist · ✓ Ende der Frist · ✓ Stellungnahme an · ✓ EU‑Richtlinie · ☐ Bleibt auffindbar · ☐ Lizenz |
 | Stellungnahmen | ☐ gemeinsame Felder (heute Website) | ✓ beim Entwurf zu finden · ☐ Lizenz |
-| Regierungsvorlage | ☐ RIS‑Format (heute Register und PDF) | ✓ Text · ☐ Verweis auf den Entwurf · ☐ Antwort je Anregung (heute als Text) · ☐ Lizenz |
-| Gesetzblatt | ✓ RIS‑Format | ✓ Text · ✓ Vorlage · ☐ EU‑Richtlinie · ✓ Lizenz |
+| Regierungsvorlage | ☐ RIS‑Format (heute Register und PDF) | ✓ Text · ☐ Verweis auf den Entwurf · ✓ Antwort auf die Anregungen (als Text) · ☐ Lizenz |
+| Gesetzblatt | ✓ RIS‑Format | ✓ Text · ✓ Link zur Vorlage · ☐ EU‑Richtlinie · ✓ Lizenz |
 | **Landtag** | | |
 | Verfahren | ☐ ELI‑DL (heute eigenes Register) | ☐ Eingang · ✓ Abstimmung · ✓ Ausschussbericht · ☐ ob man sich noch äußern kann · ☐ Lizenz |
 | Beschlossener Text | ☐ RIS‑Format (fehlt heute) | ☐ Text · ☐ Lizenz |
@@ -249,10 +253,10 @@ Der Bund, als Gegenprobe:
 
 | | Datenstruktur | Angaben |
 |---|---|---|
-| **Ministerium** | | |
-| Entwurf und Frist | ✓ RIS‑Format | ✓ Text · ✓ Beginn · ✓ Ende der Frist · ☐ Stellungnahme an (heute beim Parlament) · ☐ EU‑Richtlinie (heute im Vorblatt, das RIS hat kein Feld) · ✓ Lizenz |
+| **Bundesregierung** | | |
+| Entwurf und Frist | ✓ RIS‑Format | ✓ Text · ✓ Beginn · ✓ Ende der Frist · ☐ Stellungnahme an (heute beim Parlament) · ☐ EU‑Richtlinie (heute im Vorblatt, das RIS hat kein Feld) · ✓ Bleibt auffindbar · ✓ Lizenz |
 | Regierungsvorlage | ✓ RIS‑Format | ✓ Text · ☐ Verweis auf den Entwurf (heute beim Parlament, das RIS hat kein Feld) · ☐ Antwort je Anregung · ✓ Lizenz |
-| Gesetzblatt | ✓ RIS‑Format | ✓ Text · ✓ Vorlage · ✓ EU‑Richtlinie · ✓ Lizenz |
+| Gesetzblatt | ✓ RIS‑Format | ✓ Text · ☐ Link zur Vorlage (nur die Nummer) · ✓ EU‑Richtlinie · ✓ Lizenz |
 | **Parlament** | | |
 | Stellungnahmen | ☐ gemeinsame Felder (heute eigene Datenstruktur) | ✓ beim Entwurf zu finden · ☐ Lizenz |
 | Verfahren | ☐ ELI‑DL (heute eigene Datenstruktur) | ✓ Eingang · ✓ Abstimmung · ✓ Ausschussbericht · ✓ ob man sich noch äußern kann · ✓ Lizenz |
@@ -271,6 +275,6 @@ Wo „das RIS hat kein Feld“ steht, liegt die Aufgabe beim Bundeskanzleramt.
   Seite von ELI‑DL ist als archiviert gekennzeichnet, und ob eine weitere
   Fassung kommt, ist offen.
 - **Verordnungen** sind nicht berücksichtigt, wie auf der ganzen Seite.
-- **Vor dem Bauen zu belegen:** für alle zehn, ob „Stellungnahme an“, die
-  EU‑Richtlinie in der Vorlage und die Lizenz der Stellungnahmen
-  veröffentlicht sind.
+- **Dieselben Angaben als Datei** zum Abrufen gibt es noch nicht. Die Liste
+  steht mit allen Worten im Quelltext der Seite, auch die geschlossenen
+  Zeilen.

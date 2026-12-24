@@ -1,9 +1,8 @@
 <script setup lang="ts" generic="K extends string">
 /**
- * A table of `/vision`: a row per publisher or per question, the stations
- * as columns, a mark per cell (`VisionMark`), and each row opening in place
- * to its words (the `panel` slot). Two tables draw it, the overview of all
- * ten and the example's seven questions; the rules and their reasons are in
+ * The vision's overview as a table: a row per publisher, the stations as
+ * columns, a mark per cell (`VisionMark`), and each row opening in place to
+ * its words (the `panel` slot). The rules and their reasons are in
  * `docs/decisions/ui.md`, „A grid of states is a matrix of marks".
  *
  * ONE TABLE AT EVERY WIDTH, restyled by the sheet's width (`@container`):
@@ -39,8 +38,6 @@ const props = defineProps<{
   param: string
   /** The open cell or row, or null. */
   offen: VisionOffen | null
-  /** The names are sentences (the seven questions): a wider column for them. */
-  breit?: boolean
   /** The last column stands apart, set off by a line: it is no station (the licence). */
   letzteAbgesetzt?: boolean
 }>()
@@ -91,7 +88,7 @@ const CELL_SHUT = 'border-transparent pointer-coarse:border pointer-coarse:borde
         {{ caption }}
       </caption>
       <colgroup class="hidden @[44rem]:table-column-group">
-        <col :class="breit ? 'w-[15rem]' : 'w-[11rem]'">
+        <col class="w-[11rem]">
       </colgroup>
       <colgroup :span="spalten.length" class="hidden @[44rem]:table-column-group" />
 
@@ -106,7 +103,7 @@ const CELL_SHUT = 'border-transparent pointer-coarse:border pointer-coarse:borde
             scope="col"
             :class="[edgeAt(i), 'block p-0 pt-3 pb-2 text-center align-top text-[0.6875rem] leading-tight font-semibold text-ink hyphens-manual @[44rem]:table-cell @[44rem]:border-b @[44rem]:border-hairline @[44rem]:text-xs']"
           >
-            <VisionWegPunkt :weiter="i < stationen - 1" :manchmal="spalte.manchmal" :leer="i >= stationen" />
+            <VisionWegPunkt :weiter="i < stationen - 1" :leer="i >= stationen" />
             <span class="block @[20rem]:px-0.5 @[52rem]:px-1.5">
               <template v-if="spalte.kurz">
                 <span class="@[44rem]:hidden">{{ spalte.kurz }}</span>
@@ -165,8 +162,7 @@ const CELL_SHUT = 'border-transparent pointer-coarse:border pointer-coarse:borde
                 :class="[CELL, isOpen(zeile.adresse, spalte.key) ? CELL_OPEN : CELL_SHUT]"
                 @click="stay"
               >
-                <VisionMark v-if="zeile.zellen[i]!.mark" :mark="zeile.zellen[i]!.mark" />
-                <span v-else class="text-ink-secondary" aria-hidden="true">–</span>
+                <VisionMark :mark="zeile.zellen[i]!.mark" />
                 <!-- A link is read out of its table too, so it names its row and column. -->
                 <span class="sr-only">{{ zeile.name }}, {{ spalte.name }}: {{ zeile.zellen[i]!.worte }}</span>
               </NuxtLink>

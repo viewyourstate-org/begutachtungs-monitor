@@ -22,7 +22,7 @@ import { VISION_EINWAENDE_DE as DE } from '~/utils/visionZiel'
         </span>
       </summary>
       <div class="space-y-2 border-t border-hairline bg-page py-4 pr-5 pl-11 text-sm leading-relaxed text-ink-secondary">
-        <p v-for="m in e.mehr" :key="m"><VisionText :text="m" /></p>
+        <p v-for="m in e.mehr" :key="m">{{ m }}</p>
       </div>
     </details>
   </div>
