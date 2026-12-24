@@ -557,6 +557,12 @@ table. What an entry holds, and the other areas: `docs/decisions.md`.
   how much work a change to the RIS is, we cannot tell.
 - **Where boxes are closed to programs, the group says who can open them**
   (24.12.2026; `SPERRE`). They need no solution for all ten, only a leave.
+  **The sentence stands on the blue ground where the one whose boxes they are
+  can give that leave** (maintainer, the same day): in Tirol seventeen boxes
+  hang on one permission, more than on anything else one body can decide. In
+  the other group it stays grey, since nobody there can do it. The boxes
+  themselves are never blue: with seventeen more, none would stand out, and
+  whether one can be ticked is known only once it may be read.
 - **Both lists name their columns, and the names stay in sight** (maintainer,
   24.12.2026): the head is sticky, as in every table on a sheet. The shared
   list's says „Was" and „Im Einzelnen", since its lines are no documents and
@@ -841,7 +847,11 @@ table. What an entry holds, and the other areas: `docs/decisions.md`.
   `robots.txt` that fails (RFC 9309 reads an unreachable one as excluding
   everything). Never „nicht erhoben" and never „nicht veröffentlicht": it is
   published for people. A source the monitor already reads keeps its cells
-  while it asks (`foundations.md`); with a no they turn too.
+  while it asks (`foundations.md`); with a no they turn too, and so they do
+  where the monitor stops reading of its own accord (Kärnten, 24.12.2026:
+  what stands on the Land's website alone, thirteen answers and seven boxes).
+  A gap that was proven before stays a gap: opening the website would not
+  fill it.
 
 ## Rejected and replaced
 

@@ -80,6 +80,8 @@ const AEUSSERN = 'Beim Gegenstand steht nicht, ob man sich noch äußern kann.'
 const EVIDENZ = 'Steht in der Landtagsevidenz, dem Register des Landtags. Programme dürfen sie nicht lesen.'
 /** Never read there. */
 export const EVIDENZ_OB = 'Ob es in der Landtagsevidenz steht, dem Register des Landtags, dürfen Programme nicht nachsehen.'
+/** Read there until 24.12.2026 (`closedSources.ts`): the whole host excludes programs. Its proven gaps stay gaps, since opening it would fill none. */
+const KTN_WEBSITE = 'Steht auf der Website des Landes. Programme dürfen sie nicht lesen.'
 const EVIDENZ_SPAETER = 'Auf der Website des Landes einige Wochen, danach in der Landtagsevidenz. Programme dürfen sie nicht lesen.'
 
 export const VISION_BESTAND: Readonly<Record<VisionStelle, VisionBestand>> = {
@@ -154,32 +156,32 @@ export const VISION_BESTAND: Readonly<Record<VisionStelle, VisionBestand>> = {
   ktn: {
     stationen: {
       entwurf: {
-        dokumente: ['ja', 'Dort stehen Entwürfe mindestens ab 2021, fast immer mit Erläuterungen.'],
-        auffindbar: ['ja', 'Seit 2021, nach Jahren.'],
+        dokumente: ['gesperrt', KTN_WEBSITE],
+        auffindbar: ['gesperrt', KTN_WEBSITE],
         ereignis: ['fehlt', 'Der Beginn fehlt.'],
-        text: ['ja', 'Als PDF, meist mit Textgegenüberstellung.'],
-        zusammenhang: ['ja', 'Die Erläuterungen nennen das EU-Recht, das umgesetzt wird.'],
+        text: ['gesperrt', KTN_WEBSITE],
+        zusammenhang: ['gesperrt', KTN_WEBSITE],
       },
       begutachtung: {
         auffindbar: ['fehlt', 'Der Entwurf bleibt, aber bei den meisten verschwindet das Ende der Frist, sobald sie vorbei ist.'],
         ereignis: ['fehlt', 'Der Beginn der Frist fehlt.'],
-        zusammenhang: ['ja', 'Die Stellungnahmen stehen beim Entwurf.'],
-        mitreden: ['ja', 'Adresse und Frist auf der Website des Landes, Stellungnahmen nach Fristende.'],
+        zusammenhang: ['gesperrt', KTN_WEBSITE],
+        mitreden: ['gesperrt', 'Adresse und Frist stehen auf der Website des Landes. Programme dürfen sie nicht lesen.'],
       },
       vorlage: {
-        dokumente: ['ja', 'Auf der Website des Landes.'],
-        auffindbar: ['ja', 'Nach Jahren, wie die Entwürfe.'],
-        ereignis: ['ja', 'Tag der Regierungssitzung.'],
-        text: ['ja', 'Als PDF, meist mit Textgegenüberstellung.'],
+        dokumente: ['gesperrt', KTN_WEBSITE],
+        auffindbar: ['gesperrt', KTN_WEBSITE],
+        ereignis: ['gesperrt', KTN_WEBSITE],
+        text: ['gesperrt', KTN_WEBSITE],
         zusammenhang: ['fehlt', 'Die Vorlage nennt den Entwurf nicht, nur die Aktenzahl im Dateinamen ist bei beiden dieselbe. Auf data.gv.at stehen sie seit September 2025 oft in einem Eintrag.'],
         mitreden: ['fehlt', 'Drei der letzten zehn Vorlagen mit Stellungnahmen sagen zu einzelnen Bestimmungen, was die Begutachtung ergab.'],
       },
       parlament: {
         dokumente: ['gesperrt', 'Die Protokolle stehen auf Seiten, die Programme nicht lesen dürfen.'],
-        auffindbar: ['ja', 'Die Beschlüsse seit 2021, nach Jahren.'],
+        auffindbar: ['gesperrt', KTN_WEBSITE],
         ereignis: ['gesperrt', 'Der Tag steht da. Ob die Protokolle die Abstimmung nennen, darf ein Programm nicht nachsehen.'],
-        text: ['ja', 'Der beschlossene Text als PDF.'],
-        zusammenhang: ['ja', 'Jeder Beschluss verlinkt seine Vorlage.'],
+        text: ['gesperrt', KTN_WEBSITE],
+        zusammenhang: ['gesperrt', KTN_WEBSITE],
         mitreden: ['fehlt', 'Auf den Seiten der Beschlüsse steht nicht, ob man sich noch äußern kann.'],
       },
     },

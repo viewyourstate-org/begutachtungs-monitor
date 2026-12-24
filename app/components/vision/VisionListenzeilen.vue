@@ -24,14 +24,16 @@
  * (maintainer, 24.12.2026), where its own lines begin, then whose the boxes
  * closed to programs are to open. What to begin with is marked at the boxes
  * (`visionListenzeichen`; maintainer, 24.12.2026): as a line of links here it
- * was the third text in a row over boxes that had not begun yet.
+ * was the third text in a row over boxes that had not begun yet. The sentence
+ * on the closed boxes has the same blue ground where the one named can open
+ * them (maintainer, 24.12.2026).
  *
  * THE COUNT is of the boxes beside it (maintainer, 24.12.2026), and there is
  * none for a publisher as a whole.
  */
 import { VISION_DOC_PARAM, type VisionStelle } from '#shared/utils/visionAddress'
 import { VISION_LISTE_DE as DE, VISION_LISTENZEILEN, visionGezaehlt, visionListenzeichen, type VisionListengruppe } from '~/utils/visionHaekchen'
-import { VISION_LISTE_COLUMNS, visionOpenAt, visionToggleTo } from '~/utils/visionZeilen'
+import { VISION_ANFANG_CLASS, VISION_LISTE_COLUMNS, visionOpenAt, visionToggleTo } from '~/utils/visionZeilen'
 
 const props = defineProps<{
   /** The columns' names, the structure's aside. */
@@ -65,7 +67,7 @@ const stay = useStayPut(() => offen.value)
       <h4 class="card-heading">{{ g.name }}</h4>
       <p v-if="g.dazu" class="text-sm leading-relaxed text-ink-secondary">{{ g.dazu }}</p>
       <p v-if="g.werKann" class="text-sm leading-relaxed text-ink-secondary">{{ g.werKann.before }}<NuxtLink v-if="g.werKann.link" :to="g.werKann.link.zeile ? zurZeile(g.werKann.link.zeile) : { query: route.query, hash: '#fuer-alle' }" class="link-inline">{{ g.werKann.link.label }}</NuxtLink>.</p>
-      <p v-if="g.sperre" class="text-sm leading-relaxed text-ink-secondary">{{ g.sperre }}</p>
+      <p v-if="g.sperre" class="text-sm leading-relaxed" :class="g.sperre.selbst ? [VISION_ANFANG_CLASS, 'mt-1.5 mb-1 w-fit text-ink'] : 'text-ink-secondary'">{{ g.sperre.worte }}</p>
     </div>
     <ul role="list" class="pb-2">
       <li v-for="z in g.zeilen" :id="`dokument-${z.key}`" :key="z.key" :data-deep-link="isOpen(z.key) || undefined" class="scroll-mt-4 @[44rem]:scroll-mt-12">

@@ -60,10 +60,10 @@ export type VisionZustaendig = 'regierung' | 'parlament'
 /** An answer of the inventory, taken over with its words. */
 const aus = (station: VisionStation, frage: VisionFrage) => (stelle: VisionStelle): VisionKaestchen =>
   (VISION_BESTAND[stelle].stationen[station] as Partial<Record<VisionFrage, VisionKaestchen>>)[frage]!
-/** The draft, its Frist and the Stellungnahmen stay online: the gap of either station, the draft's first. */
+/** The draft, its Frist and the Stellungnahmen stay online: the gap of either station, the draft's first, and a proven one before what programs may not read, since opening that would not fill it. */
 const bleibt = (stelle: VisionStelle): VisionKaestchen => {
   const beide = [aus('entwurf', 'auffindbar')(stelle), aus('begutachtung', 'auffindbar')(stelle)]
-  return beide.find(([stand]) => stand !== 'ja') ?? beide[1]!
+  return beide.find(([stand]) => stand === 'fehlt') ?? beide.find(([stand]) => stand === 'gesperrt') ?? beide[1]!
 }
 /** Before the Gesetzblatt no Land names a licence at the document itself; what it says instead is the inventory's. */
 const lizenz = (stelle: VisionStelle): VisionKaestchen => VISION_BESTAND[stelle].lizenz
@@ -345,6 +345,7 @@ export const VISION_EIGENES: Readonly<Record<VisionStelle, Eigenes>> = {
   ktn: {
     heute: { entwurf: 'Website und PDF', stellungnahmen: 'Website', vorlage: 'Website und PDF', gesetzblatt: null, antrag: 'PDF je Sitzung', verfahren: 'Website', beschluss: 'PDF' },
     kaestchen: {
+      'entwurf.ende': ['gesperrt', 'Steht auf der Website des Landes, solange die Frist läuft. Programme dürfen sie nicht lesen.'],
       'stellungnahmen.verzeichnis': ['ja', 'Seit September 2025 stehen dort 38 Gesetze, die meisten mit den Stellungnahmen.'],
       'vorlage.antwort': antworten('ktn', 'Es steht dort bei einzelnen Bestimmungen, nicht je Stellungnahme.'),
       'gesetzblatt.vorlage': ['fehlt', 'Das Gesetzblatt nennt die Vorlage nicht.'],
@@ -513,8 +514,8 @@ export interface VisionListengruppe {
   name: string
   dazu?: string
   zeilen: readonly VisionListenzeile[]
-  /** Who opens the boxes closed to programs, and how. */
-  sperre?: string
+  /** Who opens the boxes closed to programs, and how; `selbst` where that is the one whose boxes they are. */
+  sperre?: { worte: string; selbst: boolean }
 }
 
 /**
@@ -545,10 +546,15 @@ const mitAnfang = (zeilen: readonly VisionListenzeile[]): VisionListenzeile[] =>
   return zeilen.map((z) => ({ ...z, angaben: z.angaben.map((a) => (dran.has(`${z.key}.${a.key}`) ? { ...a, anfang: true } : a)) }))
 }
 
-/** Whose the boxes closed to programs are to open, read on after their number: no solution for all ten is needed, the publisher's leave is enough. */
-const SPERRE: Partial<Record<VisionStelle, Partial<Record<VisionZustaendig, string>>>> = {
-  ktn: { parlament: 'öffnet das Land, sobald es Programmen erlaubt, seine Website zu lesen.' },
+/** Whose the boxes closed to programs are to open, read on after their number: no solution for all ten is needed, the publisher's leave is enough. `wer`: whose leave it is. */
+const SPERRE: Partial<Record<VisionStelle, { wer: VisionZustaendig } & Record<VisionZustaendig, string>>> = {
+  ktn: {
+    wer: 'regierung',
+    regierung: 'öffnet das Land, sobald es Programmen erlaubt, seine Website zu lesen.',
+    parlament: 'öffnet das Land, sobald es Programmen erlaubt, seine Website zu lesen.',
+  },
   t: {
+    wer: 'parlament',
     regierung: 'öffnet der Landtag, sobald er Programmen erlaubt, seine Landtagsevidenz zu lesen.',
     parlament: 'öffnet er selbst, sobald er Programmen erlaubt, seine Landtagsevidenz zu lesen.',
   },
@@ -559,8 +565,8 @@ export function visionListe(stelle: VisionStelle): VisionListengruppe[] {
   const gruppe = (name: string, wer: VisionZustaendig): VisionListengruppe => {
     const zeilen = mitAnfang(VISION_DOKUMENTE.filter((d) => zustaendig(stelle, d.key) === wer).map((d) => zeile(stelle, d)))
     const { gesperrt } = visionGezaehlt(...zeilen)
-    const sperre = SPERRE[stelle]?.[wer]
-    return { name, zeilen, sperre: gesperrt && sperre ? `${gesperrt} gesperrte Kästchen ${sperre}` : undefined }
+    const sperre = SPERRE[stelle]
+    return { name, zeilen, sperre: gesperrt && sperre ? { worte: `${gesperrt} gesperrte Kästchen ${sperre[wer]}`, selbst: sperre.wer === wer } : undefined }
   }
   return [
     gruppe(stelle === 'bund' ? 'Bundesregierung' : 'Landesregierung', 'regierung'),

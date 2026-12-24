@@ -4,7 +4,7 @@ import { BEDINGUNGEN } from '../shared/utils/bedingungen'
 import { BEDINGUNGEN_GESETZE } from '../shared/utils/bedingungenGesetze'
 import { formatDateDe, todayIso } from '../shared/utils/format'
 import { GAP_LEAD_DE } from '../shared/utils/gaps'
-import { LAND_CODES, LAND_NAME, LAND_SLUG } from '../shared/utils/laender'
+import { LAND_CODES, LAND_DRAFTS_CLOSED, LAND_NAME, LAND_SLUG } from '../shared/utils/laender'
 import { PAGE_NAME_DE } from '../shared/utils/pageNames'
 import { VISION_CHANGES_PATH, VISION_GAPS_PATH, VISION_PATH, visionSourceId, type VisionStelle } from '../shared/utils/visionAddress'
 import {
@@ -69,7 +69,7 @@ function evidence(): Map<string, { stand: string; beleg: string }> {
 describe('the inventory of the ten', () => {
   const rows = evidence()
   const answers = VISION_STELLEN.flatMap(({ key, name }) => VISION_STATIONEN.flatMap((station) =>
-    visionAntworten(key, station).map((a) => ({ ...a, name, station, row: rows.get(`${name}|${STATION_DE[station]}|${VISION_FRAGEN[a.frage]}`) }))))
+    visionAntworten(key, station).map((a) => ({ ...a, key, name, station, row: rows.get(`${name}|${STATION_DE[station]}|${VISION_FRAGEN[a.frage]}`) }))))
 
   it('stands in the order of the Länder, the Bund first, never by how much is there', () => {
     expect(VISION_STELLEN.map((s) => s.name)).toEqual(['Bund', ...LAND_CODES.map((l) => LAND_NAME[l])])
@@ -99,6 +99,15 @@ describe('the inventory of the ten', () => {
       // Days and years are no count.
       const beleg = a.row!.beleg.replace(/\b\d\d\.\d\d\.\d{4}\b|\b(19|20)\d\d\b/g, '')
       expect(beleg, `${a.name}, ${a.station}, ${a.frage}`).toMatch(/\d/)
+    }
+  })
+
+  it('ticks nothing at a Land whose website the monitor may not read: what stands there alone is closed to programs', () => {
+    for (const land of LAND_DRAFTS_CLOSED) {
+      expect(answers.filter((a) => a.key === land && a.stand === 'ja'), land).toEqual([])
+      const da = visionListe(land).flatMap((g) => g.zeilen).flatMap((z) => z.angaben.filter((a) => a.stand === 'ja').map((a) => `${z.key}.${a.key}`))
+      // The Gesetzblatt stands in the RIS, the entry on data.gv.at there.
+      expect(da.filter((k) => !k.startsWith('gesetzblatt.') && !k.endsWith('.verzeichnis')), land).toEqual([])
     }
   })
 
@@ -380,10 +389,15 @@ describe('the checklist', () => {
     for (const { key, name } of VISION_STELLEN) {
       for (const g of visionListe(key)) {
         const { gesperrt } = visionGezaehlt(...g.zeilen)
-        expect(g.sperre, `${name}, ${g.name}`)[gesperrt ? 'toMatch' : 'toBeUndefined'](new RegExp(`^${gesperrt} gesperrte Kästchen öffnet .+ sobald er|es Programmen erlaubt, .+\\.$`))
+        expect(g.sperre?.worte, `${name}, ${g.name}`)[gesperrt ? 'toMatch' : 'toBeUndefined'](new RegExp(`^${gesperrt} gesperrte Kästchen öffnet .+ sobald (er|es) Programmen erlaubt, .+\\.$`))
       }
     }
-    expect(visionListe('ktn')[1]!.sperre).toBe('6 gesperrte Kästchen öffnet das Land, sobald es Programmen erlaubt, seine Website zu lesen.')
+    expect(visionListe('ktn').map((g) => g.sperre)).toEqual([
+      { worte: '6 gesperrte Kästchen öffnet das Land, sobald es Programmen erlaubt, seine Website zu lesen.', selbst: true },
+      { worte: '7 gesperrte Kästchen öffnet das Land, sobald es Programmen erlaubt, seine Website zu lesen.', selbst: false },
+    ])
+    // On blue where the one whose boxes they are opens them itself: in Tirol the Landtag, never the Landesregierung.
+    expect(visionListe('t').map((g) => g.sperre!.selbst)).toEqual([false, true])
   })
 
   it('marks what to begin with at the boxes themselves, only at empty ones that can be filled alone', () => {
@@ -603,7 +617,7 @@ describe('the questions per station', () => {
         for (const { key, name } of VISION_STELLEN) {
           const { stand, worte } = visionAntworten(key, bei).find((a) => a.frage === frage)!
           // Of a closed register only what was read there before it closed.
-          expect(stand === 'ja' || (stand === 'gesperrt' && /^(Steht in der Landtagsevidenz|Die Adresse steht auf der Website)/.test(worte)), `${station}, ${frage}: ${name}`).toBe(true)
+          expect(stand === 'ja' || (stand === 'gesperrt' && /^(Steht in der Landtagsevidenz|Steht auf der Website des Landes|Adresse und Frist stehen auf der Website|Die Adresse steht auf der Website)/.test(worte)), `${station}, ${frage}: ${name}`).toBe(true)
         }
       }
     }
@@ -648,8 +662,8 @@ describe('the questions per station', () => {
 
 describe('what the inventory knows', () => {
   it('stands somewhere on the third part, every answer of it', () => {
-    // The Bund, Kärnten and Oberösterreich have words of their own there, because the box asks more strictly.
-    const STRENGER = ['Bund, entwurf, zusammenhang', 'Bund, begutachtung, mitreden', 'Bund, vorlage, zusammenhang', 'Kärnten, vorlage, ereignis', 'Oberösterreich, parlament, ereignis']
+    // The Bund and Oberösterreich have words of their own there, because the box asks more strictly.
+    const STRENGER = ['Bund, entwurf, zusammenhang', 'Bund, begutachtung, mitreden', 'Bund, vorlage, zusammenhang', 'Oberösterreich, parlament, ereignis']
     const fehlen: string[] = []
     for (const { key, name } of VISION_STELLEN) {
       const worte = visionListe(key).flatMap((g) => g.zeilen).flatMap((z) => [z.wo?.worte ?? '', ...z.angaben.map((a) => a.worte)]).join('\n')
@@ -695,8 +709,8 @@ describe('the figures in the texts', () => {
     expect(ZIEL.VISION_NUTZEN_DE.aufbau.heute.marke).toBe('das Ende der Frist')
     for (const { key, name } of VISION_STELLEN) {
       const { ereignis, mitreden } = VISION_BESTAND[key].stationen.begutachtung
-      // Published as the day's answer or as the one on taking part; Tirol's second is closed to programs.
-      const named = [ereignis, mitreden].some(([mark, words]) => (mark === 'ja' && words.includes('Frist')) || words.startsWith('Das Ende der Frist steht da'))
+      // Published as the day's answer or as the one on taking part; Tirol's second is closed to programs, and Kärnten's was read before it was.
+      const named = [ereignis, mitreden].some(([mark, words]) => (mark !== 'fehlt' && words.includes('Frist')) || words.startsWith('Das Ende der Frist steht da'))
       expect(named, name).toBe(true)
     }
   })

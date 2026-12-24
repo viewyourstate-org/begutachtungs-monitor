@@ -33,7 +33,8 @@ Fünf Ergebnisse je Prüfung:
   Textgegenüberstellung nur bei einem Teil der Entwürfe, sagen die Worte
   „fast immer“, „meist“ oder „teils“.
 - **für Programme gesperrt:** steht nur dort, wo Programme nicht lesen
-  dürfen. Ob die Antwort dort steht, bleibt offen.
+  dürfen. Ob die Antwort dort steht, bleibt offen, außer der Monitor hat sie
+  davor gelesen; dann steht es im Beleg.
 
 Auf der Seite steht jede Antwort für sich, im zweiten Teil je Frage und im
 dritten je Stelle. Einen Zustand für eine ganze Station gibt es seit dem
@@ -43,8 +44,8 @@ Frage für alles vor dem Gesetzblatt. `tests/vision.test.ts` vergleicht jede
 Zeile unten mit den Worten in `app/utils/visionBestand.ts` und prüft, dass
 jede Antwort auf der Seite steht.
 
-250 Prüfungen, keine offen: 136 ja, 3 ja bis auf Einzelfälle, 2 ja an ein bis
-zwei Fällen, 88 Lücken, 21 gesperrt.
+250 Prüfungen, keine offen: 123 ja, 3 ja bis auf Einzelfälle, 2 ja an ein bis
+zwei Fällen, 88 Lücken, 34 gesperrt.
 
 ## 2. Wo gesucht wurde
 
@@ -65,6 +66,9 @@ Stelle etwas über ein Gesetz veröffentlichen kann:
   für einen Teil oder unklar“, wo nur der Eintrag eine Lizenz trägt.
 - **Tirol:** Die Landtagsevidenz schließt Programme mit ihrer `robots.txt`
   aus und wurde nicht gelesen. Ebenso die Protokolle des Kärntner Landtags.
+- **Kärnten:** Die ganze Website des Landes schließt Programme aus. Die
+  Seiten zu Entwürfen, Vorlagen und Beschlüssen wurden bis 24.12.2026
+  gelesen, seither nicht mehr.
 
 **Die Zahlen in den Belegen** stammen aus zwei Durchgängen. Gezählt ist, was
 der Monitor gespeichert hat: der Bund und Salzburg ganz, die Entwürfe von
@@ -148,31 +152,36 @@ Monitor beim Abruf anlegt.
 
 ### Kärnten
 
+Die Website des Landes schließt Programme aus. Der Monitor hat sie bis
+24.12.2026 gelesen, und die Belege stammen aus dieser Zeit. Was dort steht,
+gilt seither als gesperrt. Eine belegte Lücke bleibt eine: Sie schließt sich
+nicht, wenn das Land die Website öffnet.
+
 | Station | Frage | Stand | Beleg |
 |---|---|---|---|
-| Entwurf | Wo finde ich die Dokumente? | ja | Dokumente bei allen 125 Gesetzesentwürfen seit 2021, Erläuterungen bei 123 (Schnittstelle des Monitors, 23.12.2026) |
-| Entwurf | Bleibt alles auffindbar? | ja | alle 125 Gesetzesentwürfe seit 2021, je Jahr |
+| Entwurf | Wo finde ich die Dokumente? | für Programme gesperrt | Dokumente bei allen 125 Gesetzesentwürfen seit 2021, Erläuterungen bei 123 (Schnittstelle des Monitors, 23.12.2026) |
+| Entwurf | Bleibt alles auffindbar? | für Programme gesperrt | alle 125 Gesetzesentwürfe seit 2021, je Jahr |
 | Entwurf | Was ist an der Station passiert? | Lücke belegt | kein Beginn (`datenlage.ts`) |
-| Entwurf | Was steht im Text? | ja | PDF bei allen 125 Gesetzesentwürfen, Textgegenüberstellung bei 109 |
-| Entwurf | Womit hängt die Station zusammen? | ja | in den Erläuterungen, meist im Fließtext: 7 von 7 Gesetzesentwürfen seit Oktober 2024, die EU-Recht umsetzen, nennen es (Messung vom 04.11.2026) |
+| Entwurf | Was steht im Text? | für Programme gesperrt | PDF bei allen 125 Gesetzesentwürfen, Textgegenüberstellung bei 109 |
+| Entwurf | Womit hängt die Station zusammen? | für Programme gesperrt | in den Erläuterungen, meist im Fließtext: 7 von 7 Gesetzesentwürfen seit Oktober 2024, die EU-Recht umsetzen, nennen es (Messung vom 04.11.2026) |
 | Entwurf | Darf ich die Daten weiterverwenden? | Lücke belegt | Weiterverwendung nur mit schriftlicher Genehmigung (`landtagsregister.md`); auf data.gv.at 38 Gesetze seit 17.09.2025 mit CC BY 4.0 (gelesen 23.12.2026) |
 | Begutachtung | Bleibt alles auffindbar? | Lücke belegt | bei 100 von 123 abgeschlossenen Gesetzesentwürfen steht kein Ende der Frist mehr (Zählung vom 14.12.2026, `shared/data/datenlage.json`) |
 | Begutachtung | Was ist an der Station passiert? | Lücke belegt | nur das Ende der Frist, und nur solange sie läuft |
-| Begutachtung | Womit hängt die Station zusammen? | ja | die Stellungnahmen stehen beim Entwurf im Archiv, bei 12 von 14 gelesenen Gesetzesentwürfen; bei den übrigen zwei nennt die Seite keine (23.12.2026) |
-| Begutachtung | Wie kann ich mitreden? | ja | Adresse und Regel auf der Seite (gespeicherte Seite vom 23.10.2026), Stellungnahmen nach Fristende bei 12 von 14 gelesenen |
+| Begutachtung | Womit hängt die Station zusammen? | für Programme gesperrt | die Stellungnahmen stehen beim Entwurf im Archiv, bei 12 von 14 gelesenen Gesetzesentwürfen; bei den übrigen zwei nennt die Seite keine (23.12.2026) |
+| Begutachtung | Wie kann ich mitreden? | für Programme gesperrt | Adresse und Regel auf der Seite (gespeicherte Seite vom 23.10.2026), Stellungnahmen nach Fristende bei 12 von 14 gelesenen |
 | Begutachtung | Darf ich die Daten weiterverwenden? | Lücke belegt | Weiterverwendung nur mit schriftlicher Genehmigung; auf data.gv.at 38 Gesetze seit 17.09.2025 mit CC BY 4.0 (gelesen 23.12.2026) |
-| Regierungsvorlage | Wo finde ich die Dokumente? | ja | Seite „Regierungsvorlagen“ je Jahr; die Vorlage bei allen 14 gelesenen Gesetzen von 2021 bis 2026 (23.12.2026) |
-| Regierungsvorlage | Bleibt alles auffindbar? | ja | je Jahr, wie der Entwurf; dieselben 14 |
-| Regierungsvorlage | Was ist an der Station passiert? | ja | unter der Regierungssitzung mit ihrem Tag, bei allen 14 gelesenen |
-| Regierungsvorlage | Was steht im Text? | ja | Gesetz und Erläuterungen als PDF bei allen 14 gelesenen Vorlagen, Textgegenüberstellung bei 11 |
+| Regierungsvorlage | Wo finde ich die Dokumente? | für Programme gesperrt | Seite „Regierungsvorlagen“ je Jahr; die Vorlage bei allen 14 gelesenen Gesetzen von 2021 bis 2026 (23.12.2026) |
+| Regierungsvorlage | Bleibt alles auffindbar? | für Programme gesperrt | je Jahr, wie der Entwurf; dieselben 14 |
+| Regierungsvorlage | Was ist an der Station passiert? | für Programme gesperrt | unter der Regierungssitzung mit ihrem Tag, bei allen 14 gelesenen |
+| Regierungsvorlage | Was steht im Text? | für Programme gesperrt | Gesetz und Erläuterungen als PDF bei allen 14 gelesenen Vorlagen, Textgegenüberstellung bei 11 |
 | Regierungsvorlage | Womit hängt die Station zusammen? | Lücke belegt | kein Verweis auf den Entwurf in der Vorlage; die Geschäftszahl im Dateinamen verbindet sie (`datenlage.ts`); auf data.gv.at nennen 22 von 38 Einträgen Begutachtung und Regierungsvorlage zusammen (data.gv.at, 23.12.2026, Links nicht geöffnet) |
 | Regierungsvorlage | Wie kann ich mitreden? | Lücke belegt | 3 der letzten zehn Vorlagen mit Stellungnahmen (Abschnitt 5, 24.12.2026): 88406/2026 (Raumordnungsgesetz) sagt bei drei Bestimmungen, was „als Ergebnis des Begutachtungsverfahrens“ ergänzt wurde, ebenso 37427/2025 und 78379/2024; LG-11829/2023-52 (12 Stellungnahmen) nennt die Begutachtung nicht, 113253/2025-73 zitiert nur eine Kostenangabe |
 | Regierungsvorlage | Darf ich die Daten weiterverwenden? | Lücke belegt | Weiterverwendung nur mit schriftlicher Genehmigung; auf data.gv.at 38 Gesetze seit 17.09.2025 mit CC BY 4.0 (gelesen 23.12.2026) |
 | Parlament | Wo finde ich die Dokumente? | für Programme gesperrt | Gesetzesbeschluss als PDF; die Protokolle stehen auf Seiten, die Programme ausschließen; auf den gelesenen Seiten kein Ausschussbericht |
-| Parlament | Bleibt alles auffindbar? | ja | Beschlüsse je Jahr seit 2021; 13 von 13 beschlossenen der 14 gelesenen Gesetze |
+| Parlament | Bleibt alles auffindbar? | für Programme gesperrt | Beschlüsse je Jahr seit 2021; 13 von 13 beschlossenen der 14 gelesenen Gesetze |
 | Parlament | Was ist an der Station passiert? | für Programme gesperrt | der Tag steht da, die Abstimmung nicht (35 von 35 Beschlüssen); ob die Protokolle sie nennen, darf ein Programm nicht nachsehen |
-| Parlament | Was steht im Text? | ja | Gesetzesbeschluss als PDF bei 13 von 13 gelesenen Beschlüssen (23.12.2026) |
-| Parlament | Womit hängt die Station zusammen? | ja | jeder Beschluss verlinkt seine Vorlage, bei 13 von 13 gelesenen |
+| Parlament | Was steht im Text? | für Programme gesperrt | Gesetzesbeschluss als PDF bei 13 von 13 gelesenen Beschlüssen (23.12.2026) |
+| Parlament | Womit hängt die Station zusammen? | für Programme gesperrt | jeder Beschluss verlinkt seine Vorlage, bei 13 von 13 gelesenen |
 | Parlament | Wie kann ich mitreden? | Lücke belegt | die Seiten der Vorlagen und Beschlüsse sagen nichts dazu, ein Register gibt es nicht (23.12.2026) |
 | Parlament | Darf ich die Daten weiterverwenden? | Lücke belegt | Weiterverwendung nur mit schriftlicher Genehmigung; auf data.gv.at 38 Gesetze seit 17.09.2025 mit CC BY 4.0 (gelesen 23.12.2026) |
 
@@ -496,6 +505,7 @@ Kurzinhalt, Würdigung).
 | Wien | Gesetzblatt | Link zur Vorlage | vorhanden | alle 63 mit Link in `Materialien` |
 | Wien | Gesetzblatt | EU‑Richtlinie | vorhanden | 19 von 63; kein Gesetz gefunden, das eine Richtlinie umsetzt und das Feld leer lässt |
 | Wien | Entwurf mit Frist | Ende der Frist | vorhanden | beim Entwurf, solange er im Netz steht (Abschnitt 3, Begutachtung, „Bleibt alles auffindbar?“) |
+| Kärnten | Entwurf mit Frist | Ende der Frist | nicht einsehbar | steht dort, solange die Frist läuft (Abschnitt 3, Begutachtung); die Website ist für Programme gesperrt |
 | Burgenland | Entwurf mit Frist | Ende der Frist | vorhanden | bleibt nach dem Ende stehen (Abschnitt 3, Begutachtung, „Bleibt alles auffindbar?“) |
 | Oberösterreich | Entwurf mit Frist | Ende der Frist | vorhanden | bleibt nach dem Ende stehen (Abschnitt 3, Begutachtung, „Bleibt alles auffindbar?“) |
 | Steiermark | Entwurf mit Frist | Ende der Frist | vorhanden | bleibt nach dem Ende stehen (Abschnitt 3, Begutachtung, „Bleibt alles auffindbar?“) |
