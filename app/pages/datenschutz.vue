@@ -345,8 +345,9 @@ const landtageRead = listDe(LAND_CODES
       </p>
       <p>
         Die zuletzt erfolgreich abgerufene Liste der Stellungnahmen bleibt je
-        Entwurf als kleine Datei gespeichert. Vom Landtag Steiermark bleiben
-        als Datei auf dem Server: aus abgeschlossenen Perioden Titel, Daten,
+        Entwurf als kleine Datei gespeichert, ohne die Namen von
+        Privatpersonen. Vom Landtag Steiermark bleiben als Datei auf dem
+        Server: aus abgeschlossenen Perioden Titel, Daten,
         Geschäftszahlen und Dokumentnamen der Entwürfe, Regierungsvorlagen
         und Landtagsbeschlüsse; aus der laufenden Periode dasselbe von den
         Regierungsvorlagen, höchstens zwei Wochen lang. Stellungnahmen sind
