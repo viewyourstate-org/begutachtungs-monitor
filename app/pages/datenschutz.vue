@@ -349,10 +349,10 @@ const landtageRead = listDe(LAND_CODES
         abgeschlossene Landtagsperioden bis zu zwei Wochen.
       </p>
       <p>
-        Die zuletzt erfolgreich abgerufene Liste der Stellungnahmen bleibt je
-        Entwurf als kleine Datei gespeichert, ohne die Namen von
-        Privatpersonen. Vom Landtag Steiermark bleiben als Datei auf dem
-        Server: aus abgeschlossenen Perioden Titel, Daten,
+        Vom Parlament bleibt je Ministerialentwurf die zuletzt erfolgreich
+        abgerufene Liste der Stellungnahmen als kleine Datei gespeichert,
+        ohne die Namen von Privatpersonen. Vom Landtag Steiermark bleiben als
+        Datei auf dem Server: aus abgeschlossenen Perioden Titel, Daten,
         Geschäftszahlen und Dokumentnamen der Entwürfe, Regierungsvorlagen
         und Landtagsbeschlüsse; aus der laufenden Periode dasselbe von den
         Regierungsvorlagen, höchstens zwei Wochen lang. Stellungnahmen sind
