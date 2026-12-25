@@ -852,11 +852,13 @@ table. What an entry holds, and the other areas: `docs/decisions.md`.
   was read as „gibt es schon". That was wrong for the text of an Antrag and of
   a beschlossener Text, which the RIS does not hold, for the day a draft was
   sent out and for the Ergebnis der Begutachtung. Better words for the two
-  notes would have left the empty rows as they were. Over the rows it says
-  once whose documents of the kind the RIS holds, where that is not all ten's:
-  of drafts and Vorlagen the Bund's, of Anträge and beschlossene Texte none,
-  and those two have no column. Stellungnahmen and Verfahren are
-  not meant for the RIS and have no column.
+  notes would have left the empty rows as they were. Of drafts and Vorlagen
+  the RIS holds the Bund's alone, so a row there says „nur beim Bund" and
+  never „ja". For some hours one sentence over the rows said it, and the
+  maintainer had to ask whether the column was about the Bund (25.12.2026).
+  Of Anträge and beschlossene Texte it holds none: one sentence says so, in
+  place of a column. Over „Immer dabei" a sentence says what a „ja" covers.
+  Stellungnahmen and Verfahren are not meant for the RIS and have no column.
 - **The place to act is blue** (maintainer, 24.12.2026; `ACT_CARD_CLASS`):
   „Was kann ich tun?" wears the card of a door without a Frist, in its calm
   tone, and the link to it is blue too. As a white sheet it looked like the

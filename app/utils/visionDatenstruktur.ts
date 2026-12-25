@@ -38,7 +38,9 @@
  * WHAT THE RIS HAS TODAY IS SAID AT EVERY ENTRY (maintainer, 25.12.2026;
  * `imRis`). Until then only a missing field had a note, „im RIS neu", and no
  * note was read as „gibt es schon". It stood for three things: the field is
- * there, the document is not in the RIS at all, or nobody had said so.
+ * there, the document is not in the RIS at all, or nobody had said so. At a
+ * draft and a Vorlage it says „nur beim Bund" in the row itself: a sentence
+ * over the rows said it for some hours, and „ja" was still read as all ten's.
  *
  * AN ENTRY STANDS ONCE, with two exceptions that say two things. The EU's
  * directive: what the draft is meant to transpose and what the law passed
@@ -61,11 +63,13 @@ export const VISION_ANTWORT_STUFEN_DE = listDe(VISION_ANTWORT_STUFEN, 'oder')
 const IM_RIS = {
   ja: 'ja',
   nein: 'nein',
+  /** Of drafts and Vorlagen the RIS holds the Bund's alone. */
+  bund: 'nur beim Bund',
   gesetzblatt: 'nur beim Gesetzblatt',
   /** „Station davor" at the Gesetzblatt: five Länder with a link, the others with a number or nothing. */
   teils: 'teilweise, in verschiedenen Feldern',
-  /** The Ergebnis: 12 of the Bund's 119 Vorlagen, each at single provisions (`shared/data/bedingungen.json`). */
-  selten: 'selten, in den Erläuterungen',
+  /** The Ergebnis: in the Erläuterungen of 12 of the Bund's 119 Vorlagen, each at single provisions (`shared/data/bedingungen.json`). */
+  selten: 'nur beim Bund und dort selten',
 } as const
 
 /** `imRis`: at every entry of a document the RIS holds, and at no other. `punkte`: what an entry has to fulfil, where a filled field alone does not show it; `grenze`: what they leave open. */
@@ -73,7 +77,7 @@ export interface VisionFeldVorschlag { name: string; text: string; imRis?: keyof
 export interface VisionDokumentVorschlag {
   key: string
   name: string
-  /** Whose documents of this kind the RIS holds today, where that is not all ten's. Where it holds none, this stands in place of a column that would say „nein" in every row. */
+  /** A sentence over the rows: what a „ja" covers where the entries are everybody's, and where the RIS holds none of a kind, in place of a column that would say „nein" in every row. */
   ris?: string
   felder: readonly VisionFeldVorschlag[]
 }
@@ -93,6 +97,7 @@ const DOKUMENTE = [
   {
     key: 'kopf',
     name: 'Immer dabei',
+    ris: 'Ein „ja“ gilt für alles, was heute im RIS steht.',
     felder: [
       { name: 'Adresse', text: 'die feste Adresse (ELI). Sie gilt auch in zehn Jahren noch', imRis: 'gesetzblatt' },
       { name: 'Verfahrensnummer', text: 'eine Nummer für den ganzen Weg des Gesetzes, dieselbe auf allen Stationen. Vergeben wird sie an der ersten, in Salzburg zum Beispiel entwurf/SA/2025/12. Werden zwei Entwürfe zusammengelegt, stehen beide Nummern da', imRis: 'nein' },
@@ -104,16 +109,15 @@ const DOKUMENTE = [
   {
     key: 'entwurf',
     name: 'Entwurf mit Frist',
-    ris: 'Im RIS stehen heute die Entwürfe des Bundes, von den Ländern noch keine.',
     felder: [
       { name: 'Tag', text: 'wann der Entwurf zur Begutachtung versandt wurde', imRis: 'nein' },
       { name: 'Station davor', text: 'keine, der Entwurf ist die erste', imRis: 'gesetzblatt' },
-      { name: 'Text', text: 'in Paragraphen gegliedert', imRis: 'ja' },
-      { name: 'Beginn der Frist', text: 'der Tag, an dem sie beginnt', imRis: 'ja' },
-      { name: 'Ende der Frist', text: 'der Tag, an dem sie endet. Er bleibt auch danach stehen', imRis: 'ja' },
+      { name: 'Text', text: 'in Paragraphen gegliedert', imRis: 'bund' },
+      { name: 'Beginn der Frist', text: 'der Tag, an dem sie beginnt', imRis: 'bund' },
+      { name: 'Ende der Frist', text: 'der Tag, an dem sie endet. Er bleibt auch danach stehen', imRis: 'bund' },
       { name: 'Wohin man schreibt', text: 'das Formular oder die Adresse für die Stellungnahme', imRis: 'nein' },
       { name: 'EU‑Richtlinie', text: 'die Nummer der Richtlinie, die der Entwurf umsetzen soll, zum Beispiel 32023L2413', imRis: 'gesetzblatt' },
-      { name: 'Erläuterungen', text: 'ein eigenes Dokument daneben, wie heute beim Bund', imRis: 'ja' },
+      { name: 'Erläuterungen', text: 'ein eigenes Dokument daneben, wie heute beim Bund', imRis: 'bund' },
     ],
   },
   {
@@ -133,11 +137,10 @@ const DOKUMENTE = [
   {
     key: 'vorlage',
     name: 'Regierungsvorlage',
-    ris: 'Im RIS stehen heute die Vorlagen des Bundes, von den Ländern noch keine.',
     felder: [
-      { name: 'Tag', text: 'wann die Regierung sie beschlossen hat', imRis: 'ja' },
+      { name: 'Tag', text: 'wann die Regierung sie beschlossen hat', imRis: 'bund' },
       { name: 'Station davor', text: 'die Adresse des Entwurfs. Wurden mehrere zusammengelegt, stehen alle da', imRis: 'gesetzblatt' },
-      { name: 'Text', text: 'in Paragraphen gegliedert', imRis: 'ja' },
+      { name: 'Text', text: 'in Paragraphen gegliedert', imRis: 'bund' },
       { name: 'Ergebnis der Begutachtung', text: 'in ein paar Sätzen, was sich danach geändert hat und was nicht', imRis: 'selten' },
       {
         name: 'Antworten auf die Stellungnahmen',

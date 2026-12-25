@@ -79,11 +79,11 @@ Antworten „Antworten auf die Stellungnahmen“, Klubs „Aus welchen Klubs er 
 noch mitreden kann“. Hier stehen die kurzen Namen, wie sie ein Feld hätte.
 
 Fett ist Pflicht. „Neu“ heißt: Im RIS gibt es dafür heute kein Feld. Die Seite
-sagt es in der Spalte „Im RIS heute“ bei jeder Angabe, mit „ja“, „nein“ oder
-„nur beim Gesetzblatt“. Von Entwürfen und Vorlagen hat das RIS nur die des
-Bundes, Anträge und beschlossene Texte noch gar nicht. Das steht dort einmal
-über den Angaben. Bei Stellungnahme und Verfahren sagt die
-Seite nichts vom RIS, denn dort sollen sie nicht hin. Die Felder sind am
+sagt es in der Spalte „Im RIS heute“ bei jeder Angabe, mit „ja“, „nein“,
+„nur beim Bund“ oder „nur beim Gesetzblatt“. Von Entwürfen und Vorlagen hat das
+RIS nur die des Bundes. Anträge und beschlossene Texte hat es noch gar nicht,
+dort steht statt der Spalte ein Satz über den Angaben. Bei Stellungnahme und
+Verfahren sagt die Seite nichts vom RIS, denn dort sollen sie nicht hin. Die Felder sind am
 25.12.2026 an je zehn Einträgen von `Begut`, `RegV`, `BgblAuth` und `LgblAuth`
 nachgelesen.
 

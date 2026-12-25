@@ -16,8 +16,8 @@
  * a column of its own for what the RIS has today (25.12.2026), filled in
  * every row. Where there is no room for a third column the value stands
  * under the words and says itself what it is, as it does to a screen reader
- * at every width. Over the rows it says once whose documents of the kind the
- * RIS holds, where that is not all ten's.
+ * at every width. A sentence over the rows stands where a value alone would
+ * not say enough (`ris`).
  */
 import { visionStandardId } from '#shared/utils/visionAddress'
 import { VISION_VORSCHLAG, VISION_VORSCHLAG_DE as DE, type VisionDokumentVorschlag } from '~/utils/visionDatenstruktur'

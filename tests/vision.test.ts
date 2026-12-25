@@ -214,6 +214,8 @@ describe('the checklist', () => {
     for (const g of VORSCHLAG.VISION_VORSCHLAG) {
       for (const d of g.dokumente) {
         const gesagt = d.felder.filter((f) => f.imRis && werte[f.imRis])
+        // Of drafts and Vorlagen the RIS holds the Bund's alone, so no row there says „ja".
+        if (['entwurf', 'vorlage'].includes(d.key)) expect(gesagt.map((f) => f.imRis), d.name).not.toContain('ja')
         expect([0, d.felder.length], d.name).toContain(gesagt.length)
         // Not meant for the RIS: no column and no sentence, the standard's own line says where it belongs.
         expect(Boolean(gesagt.length || d.ris), d.name).toBe(!['eli-dl', 'felder'].includes(g.key))
