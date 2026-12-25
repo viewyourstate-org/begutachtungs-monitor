@@ -421,6 +421,14 @@ an entry holds, and the other areas: `docs/decisions.md`.
   bots' names (`chatgpt`, `claude`) and the obsolete token `anthropic-ai`
   is not matched; rejected: moving the lists to `shared/` to get round
   the rule.
+- **The Verein reads Google's Search Console, and `/datenschutz` says so**
+  (25.12.2026, maintainer; `#does-not-happen`). The console shows how often
+  the site appears in Google's search and for which searches: Google's own
+  figures, summed, no visitor's data. The domain is confirmed by a TXT
+  record in its DNS alone (`deploy/infrastructure.md`). Nothing for it
+  stands on the site: no file, no tag and no script of Google's, each of
+  which would make the paragraph untrue. The console is optional: a copy of
+  the monitor runs without it and leaves the paragraph out.
 - **Feedback to the monitor is read once and published only as a rewrite**
   (30.11.2026, maintainer; `shared/utils/siteFeedback.ts`,
   `server/utils/siteFeedback/`, `scripts/feedback/`). An entry carries the

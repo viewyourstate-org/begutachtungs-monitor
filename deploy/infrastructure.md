@@ -49,10 +49,10 @@ DNSSEC-signed (INWX automatic signing; keys managed by INWX).
 ## E-mail — INWX
 
 `kontakt@gesetzgebungsmonitor.at` is a mailbox (since 25.12.2026), answered
-from INWX's webmail. It also sends a copy to a private mailbox, so that no
-message is overlooked; a message is deleted in both. The former domain's
-address is a forwarding-only package ("Mail Easy") and goes to the new
-mailbox. Managed via the INWX panel → Hosting → *manage*
+from INWX's webmail. It also sends a copy to a private mailbox at GMX
+(Germany), so that no message is overlooked; a message is deleted in both.
+The former domain's address is a forwarding-only package ("Mail Easy") and
+goes to the new mailbox. Managed via the INWX panel → Hosting → *manage*
 (Froxlor). What `/datenschutz` says about mail follows from this section:
 change both together.
 
