@@ -32,7 +32,8 @@ an entry holds, and the other areas: `docs/decisions.md`.
   who is not, for every source. `/vision` and its two parts (23.12.2026, in
   the place of `/datenlage`): what the Bund and the Länder publish about a
   law and what the monitor aims at; the one place that states a goal
-  (`vision.md`).
+  (`vision.md`). The Blattlinie in the Impressum names it as the one
+  exception to „empfiehlt keine Positionen" (maintainer, 25.12.2026).
   `/genauigkeit` (19.11.2026): how the monitor's comparisons are checked,
   how often they hold, and which faults the checks do not catch — what the
   monitor makes of a source, beside what the source publishes. The short

@@ -162,7 +162,8 @@ const boardLine = boardLineOf(PUBLISHER.board)
         Positionen und erstellt keine Ranglisten. Was er zeigt, sind
         nachprüfbare Vorgänge: Fristen, Zahlen, Dokumente und die
         Unterschiede zwischen ihnen, jeweils mit Link auf die amtliche
-        Quelle.
+        Quelle. Eine Ausnahme ist die Vision: Dort sagt der Monitor, was Bund
+        und Länder veröffentlichen sollten.
       </p>
       <p>
         Dahinter steht die Überzeugung, dass öffentliche Beteiligung nur

@@ -245,7 +245,8 @@ const landtageRead = listDe(LAND_CODES
       <p>
         Wer an <a :href="contact.mailto" class="link-inline">{{ contact.email }}</a> schreibt, übermittelt damit
         Absenderadresse, Betreff und Inhalt der Nachricht. Diese werden nur
-        verwendet, um zu antworten und Hinweisen nachzugehen. Rechtsgrundlage ist
+        verwendet, um zu antworten, Hinweisen nachzugehen und Gespräche zu
+        vereinbaren, für die sich jemand meldet. Rechtsgrundlage ist
         Art 6 Abs 1 lit f DSGVO (berechtigtes Interesse an der Beantwortung
         von Anfragen und an richtigen Angaben im Monitor). Die Nachrichten
         werden gelöscht, sobald sie nicht mehr gebraucht werden, spätestens
@@ -479,7 +480,7 @@ const landtageRead = listDe(LAND_CODES
 
     <ProseSection id="version" heading="Stand">
       <p>
-        23. Dezember 2026. Ändert sich etwas an der Verarbeitung, wird diese
+        25. Dezember 2026. Ändert sich etwas an der Verarbeitung, wird diese
         Erklärung vorher angepasst.
       </p>
     </ProseSection>
