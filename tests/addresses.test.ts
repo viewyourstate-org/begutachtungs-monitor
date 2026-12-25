@@ -63,6 +63,16 @@ describe('on a former host', () => {
     expect(former({ url: '/gibt/es/nicht' })).toBe('https://neu.example/gibt/es/nicht')
   })
 
+  it('writes a path h3 has decoded so that a header can carry it', () => {
+    expect(former({ url: '/größe' })).toBe('https://neu.example/gr%C3%B6%C3%9Fe')
+    expect(former({ url: '/€ 5?q=%E2%82%AC' })).toBe('https://neu.example/%E2%82%AC%205?q=%E2%82%AC')
+    expect(former({ url: '/a\r\nSet-Cookie: x=1' })).toBe('https://neu.example/a%0D%0ASet-Cookie:%20x=1')
+    expect(former({ url: '/a#b' })).toBe('https://neu.example/a%23b')
+    expect(former({ url: '/\\evil.example' })).toBe('https://neu.example/%5Cevil.example')
+    // What h3 leaves encoded stays as it is.
+    expect(former({ url: '/a%2Fb%25c' })).toBe('https://neu.example/a%2Fb%25c')
+  })
+
   it('is one with or without `www.` and a port, in any case, each host of the list', () => {
     for (const host of ['www.alt.example', 'ALT.example', 'alt.example:443', 'alt.example.', 'noch-aelter.example', 'www.noch-aelter.example:3000']) {
       expect(ask({ host, url: '/zahlen' }), host).toBe('https://neu.example/zahlen')

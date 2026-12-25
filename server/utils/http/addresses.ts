@@ -12,7 +12,7 @@ import { successorPath } from '#shared/utils/formerPaths'
 
 export interface AddressRequest {
   method: string
-  /** Path and query as they came in, without the base path (Nitro takes it off before a middleware runs). */
+  /** The path, decoded by h3, and the query as it came in, without the base path (Nitro takes it off before a middleware runs). */
   url: string
   /** The Host header: read to recognise a former host, never written into the target. */
   host: string | null | undefined
@@ -58,6 +58,16 @@ export function withRequestQuery(target: string, query: string): string {
 }
 
 /**
+ * A path as a header can carry it. h3 hands a middleware the path decoded,
+ * and only `%25` and `%2F` stay as they came; written into a `Location` like
+ * that, a line break or a character outside Latin-1 made the answer a 500
+ * (found on the build, 25.12.2026), and a `#` cut the path off.
+ */
+function encodedPath(path: string): string {
+  return path.replace(/[^\x21-\x7E]|[\\"#<>^`{|}]/gu, (character) => encodeURIComponent(character))
+}
+
+/**
  * Served as it is on a former host: a tab opened before the move goes on
  * asking its own origin for data and for the bundle's files, and a browser
  * does not follow such a request to another origin.
@@ -83,6 +93,6 @@ export function addressRedirect(request: AddressRequest, site: SiteAddress): str
   if (former && SERVED_ON_FORMER_HOST.test(path)) return null
   const successor = successorPath(path)
   if (!former && successor === null) return null
-  const target = withRequestQuery(successor ?? path, query)
+  const target = withRequestQuery(successor ?? encodedPath(path), query)
   return `${(former ? site.siteUrl : site.base).replace(/\/+$/, '')}${target}`
 }
