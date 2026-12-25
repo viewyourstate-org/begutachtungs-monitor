@@ -764,10 +764,16 @@ table. What an entry holds, and the other areas: `docs/decisions.md`.
   phrase, so it is introduced as the list's words. None of the page's own words
   stands in it: „Kästchen", „alle zehn". `tests/vision.test.ts` holds this.
   **The rules stand near the top and are the same in every request**, the
-  general one's too (`VISION_PROMPT_REGELN`). That no publisher's site is
-  opened had stood only beside such an address, so 32 of 194 requests lacked
-  it, those of the closed registers among them. The addresses have a paragraph
-  for the person alone, and only where they show the document in question.
+  general one's too (`VISION_PROMPT_REGELN`). **None of them forbids a
+  website** (maintainer, the same day). For some hours each said that no
+  publisher's site is to be opened, as we do not open those that exclude
+  programs. That is our rule for a program that asks again and again, not our
+  reader's for one look, and beside „these pages of the monitor you may open"
+  it read as if nobody should check us against the source. It kept an assistant
+  from finding out whom to write to, too. The request asks for the address of
+  whatever is looked up, and to be told where a source says something else. The
+  publisher's pages stand beside ours, only where they show the document in
+  question, and the two that exclude programs say so behind their name.
   Where nobody can do it alone, the request promises no plan for doing it, but
   asks what can be prepared. Our proposal is quoted only where it is a list;
   elsewhere the pattern says it, and twice in other words confused.

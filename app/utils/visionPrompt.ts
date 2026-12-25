@@ -37,8 +37,10 @@
  * it comes from, so it names its source, the day and that nobody decided the
  * proposal. Where nobody can do it alone, no plan promises that they can.
  *
- * NO REQUEST SENDS AN ASSISTANT TO A PUBLISHER'S SITE (`VISION_PROMPT_REGELN`):
- * not each lets programs in. The addresses are in it for the person.
+ * NO REQUEST FORBIDS A WEBSITE (maintainer, 25.12.2026; `VISION_PROMPT_REGELN`).
+ * The publisher's pages stand beside ours, so that what we say can be checked
+ * there. A page that excludes programs says so behind its name: that is a
+ * fact, and it tells why an assistant may not get in.
  *
  * German copy lives here, so a second language can replace it without
  * touching the page. Pure module.
@@ -212,7 +214,7 @@ interface Teile {
   gemeinsam?: string
   fragen: string
   hilfe: string
-  /** Our own pages, which the assistant may open, and the publisher's, which it may not. */
+  /** Our own pages, and the publisher's. */
   nachlesen: string
   seiten?: string
 }
@@ -224,7 +226,7 @@ const FRAGEN_PRIVAT = 'Sonst frag nur noch, in wessen Namen ich schreibe und was
 const FRAGEN_PASST_NICHT = 'Wenn dieser Punkt nicht zu meinem Anliegen passt, sag es mir offen.'
 /** For who works there and decides nothing. */
 const andere = (zuTun: string) => `Wenn jemand anderer entscheidet, auch im selben Haus, schreib zuerst eine kurze Nachricht an diese Person, im Zweifel an meine Leitung: Was soll sie entscheiden, was bringt es, ${zuTun}, was spricht dagegen, und womit kann man klein anfangen? Sag mir danach, was ich selbst beitragen kann.`
-const anfrage = (an: string) => `Wenn ich privat oder für eine Organisation frage, schreib eine Anfrage an ${an}, in Alltagssprache und mit höchstens 100 Wörtern. Erklär mir vorher in zwei Sätzen die Fachwörter darin. Sag mir auch, wonach ich auf der Website der Stelle suchen kann, damit ich weiß, an wen ich die Anfrage schicke.`
+const anfrage = (an: string) => `Wenn ich privat oder für eine Organisation frage, schreib eine Anfrage an ${an}, in Alltagssprache und mit höchstens 100 Wörtern. Erklär mir vorher in zwei Sätzen die Fachwörter darin. Such auch heraus, an welche Adresse ich die Anfrage schicken kann, und sag mir, wo du das gefunden hast. Wenn du nichts findest, sag mir, wonach ich auf der Website der Stelle suchen kann.`
 const ZUSTAENDIG = 'die zuständige Stelle'
 const UNTERLAGE = 'für die Runde, in der sich meine Stelle mit den anderen abstimmt. Sie muss auch ohne diesen Text verständlich sein und auf die Einwände eingehen. Sie sagt, was von diesem Punkt meine Stelle betrifft, und schlägt nur vor, was die Runde selbst beschließen kann. Wenn dort jemand anderer das Thema einbringt, schreib zuerst eine kurze Nachricht an diese Person.'
 
@@ -235,8 +237,8 @@ function prompt(t: Teile, siteUrl: string, email: string): string {
   const woerter = fachwoerter([t.worum, inhalt, t.gemeinsam, t.hilfe].join('\n'))
   const absaetze: readonly (readonly [string, string | undefined])[] = [
     ['Worum es geht', `${VISION_PROMPT_ZIEL} ${t.worum} ${HILF}`],
-    ['Was dabei gilt', liste('Halte dich an das, was hier steht und was ich dir sage, vor allem, wenn du in meinem Namen schreibst.', ...VISION_PROMPT_REGELN)],
-    ['Woher die Angaben stammen', `Vom Begutachtungs-Monitor (${siteUrl}), einer Website zur Gesetzgebung in Österreich. Er ist kein amtliches Angebot, und was er vorschlägt, hat niemand beschlossen. Für den Bund und für jedes Land hält er in einer Liste fest, was zu einem Gesetz veröffentlicht wird und was noch fehlt. Ein Punkt der Liste gilt als vorhanden, wenn er öffentlich zu finden ist und auch Programme ihn lesen dürfen, nicht nur Menschen. Die Liste hat den Stand vom ${VISION_LISTE_DE.asOf}. ${wir ? 'Wo „wir“ oder „unser“ steht, ist er gemeint. ' : ''}Nenn den Begutachtungs-Monitor als Quelle, wenn du seine Angaben in einem Text für andere verwendest.`],
+    ['Was dabei gilt', liste('Stütz dich auf das, was hier steht, was ich dir sage und was du selbst nachgelesen hast, vor allem, wenn du in meinem Namen schreibst.', ...VISION_PROMPT_REGELN)],
+    ['Woher die Angaben stammen', `Vom Begutachtungs-Monitor (${siteUrl}), einer Website zur Gesetzgebung in Österreich. Er ist kein amtliches Angebot, und was er vorschlägt, hat niemand beschlossen. Für den Bund und für jedes Land hält er in einer Liste fest, was zu einem Gesetz veröffentlicht wird und was noch fehlt. Ein Punkt der Liste gilt als vorhanden, wenn er öffentlich zu finden ist und auch Programme ihn lesen dürfen, nicht nur Menschen. Die Liste hat den Stand vom ${VISION_LISTE_DE.asOf}. Wenn du anderswo etwas anderes findest, sag es mir. ${wir ? 'Wo „wir“ oder „unser“ steht, ist er gemeint. ' : ''}Nenn den Begutachtungs-Monitor als Quelle, wenn du seine Angaben in einem Text für andere verwendest.`],
     ['Fachwörter in diesem Text', woerter && `\n${woerter}`],
     ['Heute', t.heute],
     ['Es braucht', satz(t.braucht)],
@@ -247,8 +249,8 @@ function prompt(t: Teile, siteUrl: string, email: string): string {
     ['Was nur gemeinsam geht', t.gemeinsam],
     ['Frag mich zuerst', t.fragen],
     ['Hilf mir danach so', t.hilfe],
-    ['Zum Nachlesen', `Diese Seiten des Begutachtungs-Monitors darfst du öffnen. Wenn das nicht geht, sag es mir und arbeite mit dem, was hier steht.${t.nachlesen}`],
-    ['Nur für mich', t.seiten],
+    ['Zum Nachlesen beim Begutachtungs-Monitor', t.nachlesen],
+    ['Zum Nachlesen auf den amtlichen Seiten', t.seiten],
     ['Wenn es so weit ist', `Dann kann man die Änderung dem Begutachtungs-Monitor melden, an ${email} und mit der Adresse der Seite, auf der sie zu sehen ist.`],
   ]
   return absaetze.filter(([, text]) => text).map(([stichwort, text]) => `${stichwort}:${text!.startsWith('\n') ? '' : ' '}${text}`).join('\n\n')
@@ -264,7 +266,7 @@ const musterFuer = (key: string, stelle?: VisionStelle) => {
  * How a publisher turns programs away, as measured (`docs/research/landtagsregister.md`,
  * „Tirol" and „Kärnten"; `datenlage-pruefung.md`, „Nebenbefunde"). While the
  * request named three ways it can be done, the person had to find out what is
- * known, and an assistant was tempted to fetch the file itself.
+ * known.
  */
 const WODURCH: Partial<Record<VisionStelle, string>> = {
   ktn: 'Die Website des Landes schließt sie aus, und zwar in der Datei robots.txt, in der steht, was Programme dürfen (gelesen am 4.12.2026). Zugelassen sind nur Suchmaschinen und die Vorschauen sozialer Netzwerke. Außerdem verlangt das Impressum des Landes für jede Nutzung der Inhalte außerhalb der eigenen Website eine schriftliche Genehmigung.',
@@ -321,8 +323,8 @@ function strukturHeute(key: VisionDokument, { struktur, wo }: VisionListenzeile)
 /** Which line's pages show a document whose own line names none: the Stellungnahmen lie at the draft, what the Landtag decides in its register. */
 const SEITEN_BEI: Partial<Record<VisionDokument, VisionDokument>> = { stellungnahmen: 'entwurf', antrag: 'verfahren', beschluss: 'verfahren' }
 /**
- * The publisher's own pages, for the person. A closed register is among them:
- * a person may look there. Where the Landesregierung answers for a box and the
+ * The publisher's own pages. A closed register is among them: a person may
+ * look there. Where the Landesregierung answers for a box and the
  * document lies in the Landtag's register, the Land's own page is named too,
  * or whoever asks from outside is sent to the Landtag. A Land without a
  * `landtag` of its own keeps its drafts there (Steiermark), so it has none.
@@ -335,6 +337,15 @@ function seitenZu(stelle: VisionStelle, key: VisionDokument, gesperrt: boolean, 
     // The RIS has the Bund's drafts and none of the Stellungnahmen.
     .filter((s) => key !== 'stellungnahmen' || s.href !== BUND_ADDRESSES.ris.href)
   return alle.filter((s, i) => alle.findIndex((a) => a.href === s.href) === i)
+}
+
+/** The two pages whose `robots.txt` excludes programs, as measured (`WODURCH`). Tirol's list of drafts is not one of them. */
+const SCHLIESST_AUS: readonly string[] = [LAND_ADDRESSES.ktn.drafts.href, LAND_ADDRESSES.t.landtag.href]
+/** A page by its name and address. A bare host as a name says nothing the address does not. */
+function seiteDe({ label, href }: SourceAddress): string {
+  const zu = SCHLIESST_AUS.includes(href)
+  const name = /\.at$/.test(label) ? (zu ? 'Website des Landes' : '') : label
+  return `${name}${zu ? ' (schließt Programme aus)' : ''}${name && ': '}${href}`
 }
 
 /** The request at one open box of a publisher's list; `punkt.key` is `struktur` for the line's first. */
@@ -387,7 +398,7 @@ export function visionKaestchenPrompt(stelle: VisionStelle, zeile: VisionListenz
       ...VORSCHLAG_UND_EINWAENDE(siteUrl),
       key === 'verfahren' && struktur && `Wie die Angaben im Standard ELI‑DL heißen: ${VISION_VORSCHLAG_DE.technik.link.href}`,
     ),
-    seiten: seiten.length ? `Hier kann ich selbst nachsehen. Ruf diese Seiten nicht auf.${liste(...seiten.map((s) => (/\.at$/.test(s.label) ? s.href : `${s.label}: ${s.href}`)))}` : undefined,
+    seiten: seiten.length ? liste(...seiten.map(seiteDe)) : undefined,
   }, siteUrl, email)
 }
 

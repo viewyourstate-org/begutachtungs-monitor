@@ -6,7 +6,7 @@ import { formatDateDe, todayIso } from '../shared/utils/format'
 import { GAP_LEAD_DE } from '../shared/utils/gaps'
 import { LAND_CODES, LAND_DRAFTS_CLOSED, LAND_NAME, LAND_SLUG, sourceSlug } from '../shared/utils/laender'
 import { PAGE_NAME_DE } from '../shared/utils/pageNames'
-import { LAND_ADDRESSES, type LandAddresses } from '../shared/utils/quellenAdressen'
+import { LAND_ADDRESSES } from '../shared/utils/quellenAdressen'
 import { VISION_CHANGES_PATH, VISION_GAPS_PATH, VISION_PATH, visionZeileId, type VisionStelle } from '../shared/utils/visionAddress'
 import {
   VISION_BESTAND,
@@ -539,6 +539,8 @@ describe('the request at a box', () => {
     [{ key: 'struktur', ...z.struktur! }, ...z.angaben].filter((p) => p.stand !== 'ja').map((p) => ({ key, z, p, wo: `${name}, ${z.name}, ${p.name}`, text: visionKaestchenPrompt(key, z, p, an) })))))
 
   const gemeinsame = VISION_GEMEINSAM.flatMap((g) => g.zeilen.map((z) => ({ g, z, wo: z.name, text: visionGemeinsamPrompt(g.name, z, an) })))
+  /** The keyword over the publisher's own pages. */
+  const AMTLICH = 'Zum Nachlesen auf den amtlichen Seiten'
   /** A paragraph of a request by its keyword, without it. */
   const absatz = (text: string, stichwort: string) => text.split('\n\n').find((a) => a.startsWith(`${stichwort}:`))?.slice(stichwort.length + 1).trim()
 
@@ -563,20 +565,32 @@ describe('the request at a box', () => {
     }
   })
 
-  it('holds the same rules in every request, near the top, and sends no assistant to a publisher\'s site', () => {
+  it('holds the same rules in every request, near the top, and forbids no website', () => {
     for (const { wo, text } of [...offene, ...gemeinsame]) {
       const regeln = absatz(text, 'Was dabei gilt')
       for (const regel of MELDEN.VISION_PROMPT_REGELN) expect(regeln, wo).toContain(`- ${regel}`)
       expect(text.indexOf('Was dabei gilt'), wo).toBeLessThan(text.indexOf('Heute:'))
-      // The publisher's own addresses stand in the one paragraph that is for the person.
-      const ohne = text.replace(`Nur für mich: ${absatz(text, 'Nur für mich')}`, '')
-      for (const { drafts, landtag } of Object.values(LAND_ADDRESSES) as LandAddresses[]) for (const a of [drafts, landtag]) if (a) expect(ohne, wo).not.toContain(a.href)
     }
-    expect(MELDEN.VISION_PROMPT_REGELN.join(' ')).toContain('Ruf die Websites von Behörden und Parlamenten nicht selbst auf')
+    // What we do not ask ourselves is our rule: a ban read as if nobody should look beyond the monitor (maintainer, 25.12.2026).
+    for (const { wo, text } of [...offene, ...gemeinsame, { wo: 'the request for all', text: MELDEN.visionAssistentText(an.siteUrl, an.email) }]) {
+      expect(text, wo).not.toMatch(/\bruf\b[^.]*\bnicht\b|darfst du|Nur für mich/i)
+      expect(text, wo).toContain('Wenn du etwas im Internet nachliest, nenn mir die Adresse.')
+      expect(text, wo).toContain('Wenn du anderswo etwas anderes findest, sag es mir.')
+    }
+  })
+
+  it('says behind its name which page excludes programs, and of no other', () => {
+    const zu = new Set<string>()
+    for (const { key, wo, text } of offene) {
+      const seiten = absatz(text, AMTLICH)?.split('\n') ?? []
+      for (const seite of seiten) expect(seite.includes('(schließt Programme aus)'), `${wo}: ${seite}`).toBe(/https:\/\/(www\.ktn\.gv\.at|lte\.tirol\.gv\.at)\//.test(seite))
+      if (seiten.some((seite) => seite.includes('schließt Programme aus'))) zu.add(key)
+    }
+    expect(zu).toEqual(new Set(['ktn', 't']))
   })
 
   it('names the pages a document lies on, and none that show another', () => {
-    const fuer = (stelle: string, zeile: string, punkt: string) => absatz(offene.find((o) => o.key === stelle && o.z.key === zeile && o.p.key === punkt)!.text, 'Nur für mich')
+    const fuer = (stelle: string, zeile: string, punkt: string) => absatz(offene.find((o) => o.key === stelle && o.z.key === zeile && o.p.key === punkt)!.text, AMTLICH)
     // The Bund's address list is the drafts': a Vorlage is not there, and the Stellungnahmen are at the Parlament alone.
     expect(fuer('bund', 'vorlage', 'entwurf')).toBeUndefined()
     expect(fuer('bund', 'stellungnahmen', 'struktur')).toContain('parlament.gv.at')
@@ -605,8 +619,8 @@ describe('the request at a box', () => {
     ]
     for (const { wo, text } of [...offene, ...gemeinsame]) {
       const woerter = absatz(text, 'Fachwörter in diesem Text') ?? ''
-      // The publisher's own name for a page („Landtagsevidenz: https://…") stands in the paragraph for the person.
-      const uebrig = text.replace(woerter, '').replace(/https?:\S+/g, '').replace(/\n\nNur für mich:[\s\S]*?\n\n/, '\n\n')
+      // The publisher's own name for a page („Landtagsevidenz: https://…") is a name there.
+      const uebrig = text.replace(woerter, '').replace(absatz(text, AMTLICH) ?? '', '').replace(/https?:\S+/g, '')
       for (const [vorkommen, wort] of erklaert) expect(woerter.includes(`- ${wort}: `), `${wo}: ${wort}`).toBe(vorkommen.test(uebrig))
       // The page's own words: „Kästchen" and „alle zehn" mean nothing without it, and „Papier" is no German for a text of one page (maintainer, 25.12.2026).
       expect(text, wo).not.toMatch(/Papier|Kästchen|Häkchen|alle zehn|Prompt/)

@@ -96,13 +96,14 @@ export const VISION_PROMPT_ZIEL = 'In Österreich soll man den Weg jedes Gesetze
 /**
  * What holds in every request, the general one here and the ones at the
  * boxes (`visionPrompt.ts`), in the same words: whoever checks a second one
- * has read them. No assistant is sent to a publisher's site: not each lets
- * programs in, and until 25.12.2026 that stood only where such an address did.
+ * has read them. It forbids no website (maintainer, 25.12.2026): what we do
+ * not ask ourselves is our rule, not our reader's, and a ban read as if nobody
+ * should look beyond the monitor. It asks for the address instead.
  */
 export const VISION_PROMPT_REGELN = [
   'Erfinde nichts, vor allem keine Adressen, Zahlen, Fristen oder Zuständigkeiten. Sag dazu, wenn du etwas nur vermutest.',
-  'Wenn du dich auf ein Gesetz stützt, nenn mir den Paragraphen und sag dazu, dass ich ihn selbst nachlesen muss.',
-  'Ruf die Websites von Behörden und Parlamenten nicht selbst auf. Manche lassen Programme nicht zu.',
+  'Wenn du dich auf ein Gesetz stützt, nenn mir den Paragraphen, damit ich ihn nachlesen kann.',
+  'Wenn du etwas im Internet nachliest, nenn mir die Adresse. Wenn du eine Seite nicht öffnen kannst, sag es mir und rate nicht, was dort steht.',
   'Vertrauliches brauchst du nicht. Sag es mir, wenn ich dir trotzdem etwas Vertrauliches schreibe.',
   'Verschick nichts. Das mache ich selbst, nachdem ich den Text geprüft habe.',
 ] as const
@@ -147,11 +148,11 @@ export function visionAssistentAbsaetze(email: string, gewaehlt?: { id: string; 
     },
     {
       stichwort: 'Was dabei gilt',
-      teile: [['Halte dich an das, was auf den unten genannten Seiten steht und was ich dir sage, vor allem, wenn du in meinem Namen schreibst.', ...VISION_PROMPT_REGELN].map((regel) => `\n- ${regel}`).join('')],
+      teile: [['Stütz dich auf das, was auf den unten genannten Seiten steht, was ich dir sage und was du selbst nachgelesen hast, vor allem, wenn du in meinem Namen schreibst.', ...VISION_PROMPT_REGELN].map((regel) => `\n- ${regel}`).join('')],
     },
     {
       stichwort: 'Zuerst lesen',
-      teile: ['Öffne ', { pfad: VISION_PATH }, ' und ', { pfad: VISION_CHANGES_PATH }, '. Dort steht, worum es geht, was bei Bund und Ländern schon vorhanden ist, was noch fehlt und wie ein Vorschlag für die Datenstruktur aussieht. Beide Seiten gehören zum Begutachtungs-Monitor, einer Website zur Gesetzgebung in Österreich. Er ist kein amtliches Angebot, und seinen Vorschlag hat niemand beschlossen. Wenn du eine Seite nicht öffnen kannst, sag es mir und rate nicht, was dort steht.'],
+      teile: ['Öffne ', { pfad: VISION_PATH }, ' und ', { pfad: VISION_CHANGES_PATH }, '. Dort steht, worum es geht, was bei Bund und Ländern schon vorhanden ist, was noch fehlt und wie ein Vorschlag für die Datenstruktur aussieht. Beide Seiten gehören zum Begutachtungs-Monitor, einer Website zur Gesetzgebung in Österreich. Er ist kein amtliches Angebot, und seinen Vorschlag hat niemand beschlossen. Wenn du anderswo etwas anderes findest, sag es mir.'],
     },
     {
       stichwort: 'Frag mich danach',
