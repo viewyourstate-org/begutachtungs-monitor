@@ -114,6 +114,7 @@ export const VISION_EINWAENDE_DE = {
       mehr: [
         'Manches braucht gar kein Programm, etwa ein Eintrag auf data.gv.at oder ein Feld im RIS, das es schon gibt. Die Register der Landtage bekämen Felder dazu. Das RIS würde einmal für alle neun Länder erweitert, wie 2014 und 2015 für ihre Gesetzblätter. Am meisten Neues käme bei den Stellungnahmen dazu, denn dafür gibt es noch keinen fertigen Standard.',
         'Einen Anhaltspunkt gibt data.gv.at, das Verzeichnis offener Daten. Es wurde für das Informationsfreiheitsgesetz ausgebaut, weil Bund, Länder und Gemeinden dort seit 2025 ihre Informationen eintragen. 2023 schätzte die Bundesregierung dafür 800.000 Euro einmalig und 500.000 Euro im Jahr. 2025 ging der Bundeskanzler davon aus, dass die Kosten weit darunter liegen.',
+        'Dazu kommt einmal die Übernahme von allem, was heute schon online steht. Wie viel Arbeit das macht, hängt davon ab, wie ein Register seine Einträge ausgeben kann. Das wissen wir nicht.',
         'Ein geändertes Programm macht mehr Arbeit als ein ausgefülltes Feld: Jemand muss es beauftragen, prüfen und betreiben. Und auf Dauer bleibt, was kein Programm abnimmt: jeden Entwurf liefern, jede Abstimmung eintragen, auf jede Stellungnahme antworten.',
       ],
     },
@@ -148,17 +149,18 @@ export const VISION_EINWAENDE_DE = {
       kurz: 'Nein. Beim Gesetzblatt begannen 2014 vier Länder, die anderen fünf folgten 2015. Und vieles lässt sich schon heute ergänzen, ohne dass es später noch einmal gemacht werden muss.',
       mehr: [
         'Was im Register des Landtags oder beim Gesetzblatt im RIS eingetragen wird, steht schon am endgültigen Ort, etwa ob man noch mitreden kann oder welche EU‑Richtlinie ein Gesetz umsetzt. Auch die Antworten auf die Stellungnahmen gehören weiter zur Vorlage.',
-        'Nur bei Entwurf und Vorlage wechselt der Ort. Neue trägt man dann mit Frist und Verweisen im RIS ein statt auf der Website, nicht zusätzlich. Eine eigene Lizenz brauchen sie dort nicht: Im RIS gilt für alles CC\u00A0BY\u00A04.0.',
+        'Nur bei Entwurf und Vorlage wechselt der Ort. Neue trägt man dann mit Frist und Verweisen im RIS ein statt auf der Website, nicht zusätzlich. Ältere werden dorthin übernommen, mit allem, was schon dabeisteht. Eine eigene Lizenz brauchen sie dort nicht: Im RIS gilt für alles CC\u00A0BY\u00A04.0.',
         'Jeder Entwurf, der im RIS steht, ist einer weniger, den man übersehen kann. Verlässlich wird die Suche aber erst, wenn alle zehn jeden Entwurf liefern.',
       ],
     },
     {
-      frage: 'Müssen alte Entwürfe und Vorlagen übertragen werden?',
-      kurz: 'Nach unserem Vorschlag nicht: Ab einem Stichtag kommen die neuen ins RIS. Die alten bleiben auf der Website, auf der sie heute stehen.',
+      frage: 'Gehören auch ältere Entwürfe und Vorlagen dazu?',
+      kurz: 'Ja, alles, was heute online steht. Sonst bliebe es eine halbe Sache: Ältere Gesetze müsste man weiter auf jeder Website einzeln suchen.',
       mehr: [
-        'Beim Bund ist es auch so: Seine Entwürfe stehen seit 2004 im RIS, die älteren nicht.',
-        'Ein Gesetz, das am Stichtag schon unterwegs ist, lässt sich trotzdem verfolgen: Seine Vorlage verweist dann auf die Website, auf der der Entwurf steht. Das geht, solange er dort online bleibt. In der Liste ist das das Kästchen „Bleibt auffindbar“.',
-        'Wer möchte, kann Älteres später ergänzen, etwa Titel, Tag und Nummer aus dem eigenen Register. Antworten auf alte Stellungnahmen verlangt unser Vorschlag nicht.',
+        'Beim Gesetzblatt wurde das schon gemacht. Im RIS stehen auch Bundesgesetzblätter aus den Jahren 1945 bis 2003 und ältere Landesgesetzblätter, manche aus dem Jahr 1946. Auch der Bund hat noch etwas zu übernehmen: Im RIS reichen seine Entwürfe und Vorlagen nur bis 2004 zurück.',
+        'Übernommen wird ein Dokument, wie es ist, auch als PDF. Dazu kommen die Angaben, die es schon gibt, etwa Titel, Tag, Nummer und Verweise. Was in einem Register schon geordnet ist, kann ein Programm auf einmal übertragen.',
+        'Nachholen muss niemand etwas: Alte Texte werden nicht neu gegliedert und alte Stellungnahmen nicht beantwortet. Privatpersonen werden auch dort nur gezählt, außer sie willigen ein.',
+        'Am einfachsten ist das, wenn bis dahin alles online bleibt. In der Liste ist das das Kästchen „Bleibt auffindbar“. Was schon vom Netz genommen wurde, kommt dazu, wenn die Stelle es noch hat. Danach leitet jede alte Adresse auf die neue weiter.',
       ],
     },
     {
@@ -175,7 +177,7 @@ export const VISION_EINWAENDE_DE = {
       frage: 'Ist der Bund nicht schon am Ziel?',
       kurz: 'Noch nicht. Seine Entwürfe und Regierungsvorlagen stehen schon im RIS. Es fehlen feste Adressen, eine gemeinsame Verfahrensnummer mit dem Parlament und Antworten auf die Stellungnahmen.',
       mehr: [
-        'Derselbe Entwurf steht im RIS und beim Parlament, einzelne fehlen im RIS. Das Parlament veröffentlicht Stellungnahmen und Verfahren so, dass Programme sie abrufen können, aber anders aufgebaut als das RIS.',
+        'Derselbe Entwurf steht im RIS und beim Parlament. Im RIS fehlen einzelne, aus der Zeit vor 2004 fast alle. Das Parlament veröffentlicht Stellungnahmen und Verfahren so, dass Programme sie abrufen können, aber anders aufgebaut als das RIS.',
         `Von den ${accounts.vorlagen} Regierungsvorlagen dieser Gesetzgebungsperiode, die aus einem begutachteten Entwurf entstanden, sagen ${VISION_VORLAGEN_OHNE_ANTWORT} nicht, was sie aus der Begutachtung übernommen haben. Gezählt ist das am ${formatDateDe(accounts.readOn)}.`,
       ],
     },

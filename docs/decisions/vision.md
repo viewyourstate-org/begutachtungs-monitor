@@ -424,8 +424,8 @@ table. What an entry holds, and the other areas: `docs/decisions.md`.
   and the reference to the draft (what a Landtag enters stays in its register
   and goes to the RIS from there), and „Muss ein Land warten, bis alle
   mitmachen?" says so: new documents are entered in the RIS then instead of on
-  the website. Old ones need not follow (below, „What is old stays where it
-  is"). Rejected: the box dashed, as one that waits for the RIS.
+  the website. Old ones are carried over (below, „What is online today
+  belongs to it"). Rejected: the box dashed, as one that waits for the RIS.
   Anybody can write that sentence today, so it would be untrue.
 - **What came of the Begutachtung is two boxes** (maintainer, 24.12.2026):
   „Ergebnis der Begutachtung", a section that sums up what changed, and
@@ -912,17 +912,27 @@ table. What an entry holds, and the other areas: `docs/decisions.md`.
   für das Mitreden überhaupt einen Standard?"** (24.12.2026): the second is
   said at the seventh question, the first is what a Land, a Landtag and the
   Chancellery each ask.
-- **What is old stays where it is** (25.12.2026, the maintainer's question;
-  the answer is our proposal, his verdict is open, and the page says that it is
-  one). „Müssen alte Entwürfe und Vorlagen übertragen werden?" No: from a day on
-  the new ones are entered. At the Bund it is so too, whose drafts in the RIS
-  begin at the turn of 2003 to 2004; whether anybody decided that we do not know.
-  A law under way that day stays followable, because a station names the one
-  before it and that address may lead to the old website. That works as long as
-  the old one stays online, a box of the list already; „müssen" and „darf nicht"
-  read as an order to the three Länder that take drafts down. Rejected: asking for the
-  archives too. It would be the largest piece of work on the page, for laws
-  nobody can take part in any more.
+- **What is online today belongs to it, the old as well as the new**
+  (maintainer, 25.12.2026: without a migration it would be half a job;
+  `VISION_GEMEINSAM`, `aelteres`). For some hours our proposal was a day from
+  which the new documents are entered, while the old ones stay where they are,
+  as the Bund does it, whose drafts in the RIS begin in 2004. But then every
+  program needs its ten readers for good, and „one search is enough" and „one
+  reader for all" on the same pages hold for new laws alone. The precedent is
+  the Gesetzblatt: the RIS holds Bundesgesetzblätter from 1945 and
+  Landesgesetzblätter from 1946, which came in long after they were printed.
+  **The line is what is online, no year:** how far back that goes differs from
+  body to body, and a year would leave out what one of them has already. A
+  document is carried over as it is, as a PDF too; nobody structures old texts
+  or answers old Stellungnahmen, and what nobody can find out any more is „nicht
+  bekannt", which is not „keine". What was taken down comes along where the
+  body still has it, said as that and not as an order to the three Länder that
+  take drafts down. What it costs we do not know, and the answer on cost says so.
+  **It is one line of „Einmal für alle zehn" and no box in the ten lists.** A
+  box at each document would have been empty seventy times and moved every
+  figure, and the lists say what a publisher does with a new law. So the Bund
+  keeps its tick at the draft, and the line says that its drafts before 2004
+  are missing.
 - **Data protection and copyright are no worry about a data structure**
   (maintainer, 24.12.2026): who may be named and what may be used again is
   asked of every Stellungnahme that is published, with one structure or ten.

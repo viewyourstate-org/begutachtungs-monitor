@@ -284,6 +284,16 @@ describe('the checklist', () => {
     }
   })
 
+  it('counts what is online today to the goal, in one line and in no publisher\'s list', () => {
+    // Without the old documents „one search is enough" would hold for new laws alone (maintainer, 25.12.2026).
+    expect(VISION_GEMEINSAM[0]!.zeilen.map((z) => z.key)).toEqual(['regel', 'aelteres'])
+    for (const s of VISION_STELLEN) expect(visionListe(s.key).flatMap((g) => g.zeilen).map((z) => z.key)).not.toContain('aelteres')
+    const frage = ZIEL.VISION_EINWAENDE_DE.liste.find((e) => /ältere/.test(e.frage))!
+    expect(frage.kurz).toMatch(/^Ja, alles, was heute online steht\./)
+    expect(JSON.stringify(ZIEL)).not.toContain('Stichtag')
+    expect(read('app/components/vision/VisionVorschlag.vue')).toContain('{{ DE.aelteres }}')
+  })
+
   it('leaves no row of the memo without its box', () => {
     const boxes = new Set([
       ...listen.flatMap(({ name, zeilen }) => zeilen.flatMap((z) => [z.struktur!.name, ...z.angaben.map((a) => a.name)].map((p) => `${name}|${z.name}|${p}`))),

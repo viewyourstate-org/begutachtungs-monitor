@@ -68,7 +68,9 @@ const SPALTEN = 'gap-x-6 @[44rem]:grid @[44rem]:grid-cols-[14rem_minmax(0,1fr)]'
         </div>
       </section>
     </div>
-    <p class="mt-3 text-sm leading-relaxed text-ink-secondary">{{ DE.pflicht }} {{ DE.technik.before }}<ExternalLink :href="DE.technik.link.href" class="link-inline">{{ DE.technik.link.label }}</ExternalLink>{{ DE.technik.after }}</p>
+    <p class="mt-3 text-sm leading-relaxed text-ink-secondary">{{ DE.pflicht }}</p>
+    <p class="mt-2 text-sm leading-relaxed text-ink-secondary">{{ DE.aelteres }}</p>
+    <p class="mt-2 text-sm leading-relaxed text-ink-secondary">{{ DE.technik.before }}<ExternalLink :href="DE.technik.link.href" class="link-inline">{{ DE.technik.link.label }}</ExternalLink>{{ DE.technik.after }}</p>
     <Disclosure class="mt-4">
       <template #summary>{{ DE.beispiel.summary }}</template>
       <p class="mt-2 text-sm text-ink-secondary">{{ DE.beispiel.text }}</p>

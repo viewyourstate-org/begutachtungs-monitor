@@ -594,6 +594,19 @@ export const VISION_GEMEINSAM: readonly VisionListengruppe[] = [
         braucht: 'eine Einigung von Bund und Ländern, ihre Parlamente eingeschlossen. Sie könnten darüber in Runden reden, die es schon gibt: in der Kooperation von Bund, Ländern, Städten und Gemeinden, die Standards für die digitale Verwaltung festlegt (BLSG), und in der Konferenz der Landtagspräsidentinnen und Landtagspräsidenten.',
         wie: 'Für jede Angabe steht fest, wer sie wo einträgt. Eine Grundlage dafür ist unser Vorschlag unten. Die Adressen für Stellungnahmen und Verfahren vergibt danach jede Stelle selbst.',
       },
+      // What is online today belongs to it (maintainer, 25.12.2026). A line of its own and no box in the ten lists: those say what a publisher does with a new law.
+      {
+        key: 'aelteres',
+        name: 'Ältere Dokumente übernehmen',
+        struktur: null,
+        angaben: [
+          fehlt('laender', 'Entwürfe und Vorlagen der Länder', 'Was davon online ist, steht auf den Websites der Länder und in den Registern der Landtage.'),
+          fehlt('bund', 'Entwürfe und Vorlagen des Bundes vor 2004', 'Im RIS stehen beide seit 2004, aus der Zeit davor nur einzelne. Das Parlament listet die Entwürfe seit 1979 auf.'),
+          fehlt('uebrige', 'Anträge, beschlossene Texte, Stellungnahmen und Verfahren', 'Was davon online ist, hat bei jeder Stelle eine andere Form.'),
+        ],
+        braucht: 'eine Vereinbarung von Bund und Ländern, was dazugehört, und bei jeder Stelle eine einmalige Übertragung. Die Dokumente bleiben dabei, wie sie sind, auch als PDF.',
+        wie: 'Auch ältere Gesetze findet man mit derselben Suche. Beim Gesetzblatt ist es schon so: Im RIS stehen auch Bundesgesetzblätter aus den Jahren 1945 bis 2003 und ältere Landesgesetzblätter, manche aus dem Jahr 1946.',
+      },
     ],
   },
   {
