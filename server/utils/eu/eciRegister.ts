@@ -14,11 +14,12 @@
  *
  * ONLY THOSE IN COLLECTION since 25.12.2026. Until then the list was asked
  * for every initiative (`ALL`), though no list of the monitor names any but
- * these. That answer slows with its rows: 7 s for 136 on 15.11.2026, 25 and 26 s for 137
- * on 25.12.2026 (its first 20: 4.9 s) — past the timeout, so the source read
- * as „Gerade nicht abrufbar" for days. Its counts of supporters were behind
- * as well: 13,898 for ECI(2026)000002, where the short list and the
- * initiative's own details both said 18,799.
+ * these. That answer has grown slow, for a reason not known: 7 s for 136 on
+ * 15.11.2026, 25 and 26 s for 137 on 25.12.2026 (its first 20: 4.9 s) — past
+ * the timeout, so the source read as „Gerade nicht abrufbar" for days. Its
+ * counts of supporters were behind the short list's for ten of the 13:
+ * 13,898 for ECI(2026)000002, where the short list and the initiative's own
+ * details both said 18,799.
  *
  * A FIXED LIST OF FIELDS, as in `haveYourSay.ts`. The details name the
  * organisers (`members`: full name, e-mail address, country of residence)
@@ -91,7 +92,7 @@ export const ECI_ONGOING = 'ONGOING'
 /**
  * The list of the initiatives in collection, German titles: status
  * `ONGOING`, language `DE`, the first 200 — 13 on 25.12.2026. The reader
- * holds the entries to the register's own counts and to the status asked for
+ * holds the answer to the register's own counts and to the status asked for
  * (`parseEciList`).
  */
 export const ECI_LIST_SIZE = 200
@@ -315,10 +316,12 @@ function entryOf(raw: unknown): EciListEntry {
  * (`ECI_LIST_FIELDS`). Throws on any shape the reader does not know, and
  * where the answer is not the whole list asked for:
  *
- * - it counts more than it carries, by the records found or by the register's
- *   head count of the initiatives in collection. The head count is required,
- *   so an empty answer reads as „nothing in collection" only where the
- *   register itself says 0;
+ * - it counts more records found than it carries: the page cut the list;
+ * - it is empty, and the register's head count says that some are in
+ *   collection. The head count is required, so „nothing in collection" is
+ *   only read where the register itself says 0. A list with rows is not held
+ *   to it: the register's figures can be of different ages (the head of this
+ *   file), and a count that lags by one must not refuse twelve good rows;
  * - it carries an initiative with another status: the register did not take
  *   the filter, and the answer is some other list.
  */
@@ -327,7 +330,8 @@ export function parseEciList(answer: unknown): EciList {
   const entries = answer.entries.map(entryOf)
   const ongoing = count(answer.ongoing)
   if (ongoing === null) throw new Error('Register: Liste ohne Zahl der laufenden Sammlungen')
-  const stated = Math.max(ongoing, count(answer.recordsFound) ?? 0)
+  const found = count(answer.recordsFound) ?? ongoing
+  const stated = entries.length === 0 ? Math.max(found, ongoing) : found
   if (stated > entries.length) throw new Error(`Register: Liste gekürzt (${entries.length} von ${stated})`)
   if (entries.some((e) => e.status !== ECI_ONGOING)) throw new Error(`Register: Liste mit anderem Status als ${ECI_ONGOING}`)
   return {

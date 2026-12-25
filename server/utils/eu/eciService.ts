@@ -26,8 +26,9 @@
  * whose details failed as `ungelesen` — never dropped. The reading goes on
  * behind the budget and fills the cache, so the next view has the days.
  *
- * ON DEMAND, NO PREWARM: only the list on `/eu-recht`, an initiative's page
- * and the sitemap (the list alone) ask.
+ * WARMED NIGHTLY by the prewarm unit (since 16.11.2026). Besides it, the list
+ * on `/eu/anliegen`, its preview on `/eu`, the site search, an initiative's
+ * page and the sitemap (the list alone) ask.
  */
 import type { EciInitiative, EciOpenRow } from '../../../shared/types/eu'
 import { staleWithin } from '../cache/stale'

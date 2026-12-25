@@ -209,8 +209,10 @@ Gemessen am 25.12.2026: Die Liste aller 137 Initiativen
 4,9, die Liste der 13 laufenden (`…/search/ONGOING/DE/0/200`) 0,2, ein
 Datensatz (`details`) 0,2. Bei zehn der 13 nannte die Liste aller weniger
 Unterstützungen als die der laufenden; für ECI(2026)000002 stimmte der
-Datensatz mit der Liste der laufenden überein (18.799 statt 13.898). Der
-Monitor fragt seither nur die laufenden ab.
+Datensatz mit der Liste der laufenden überein (18.799 statt 13.898). Für
+sieben der 13 nannte die Liste aller noch die Zahl vom 15.11.2026. Warum sie
+langsam geworden ist, ist nicht bekannt. Der Monitor fragt seither nur die
+laufenden ab.
 
 **Bedingungen.** Die Seite der Bürgerinitiative
 (`https://citizens-initiative.europa.eu`) verlinkt in der Fußzeile den

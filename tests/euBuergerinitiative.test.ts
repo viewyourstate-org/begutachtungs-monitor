@@ -182,7 +182,15 @@ describe('the reader of the list', () => {
     expect(() => parseEciList({ ...answer, entries: [{ year: '2026', status: 'ONGOING' }] })).toThrow('Eintrag ohne Nummer')
   })
 
-  it('refuses a list that holds fewer than the register says are in collection, and one that does not say', () => {
+  it('reads a list whose head count lags by one: the records found say whether it is whole', () => {
+    // A collection has ended, and the register's head count has not followed yet.
+    const twelve = (answer.entries as unknown[]).slice(0, 12)
+    expect(parseEciList({ ...answer, recordsFound: 12, entries: twelve }).entries).toHaveLength(12)
+    // Without the records found, the head count is all there is to hold the list to.
+    expect(() => parseEciList({ ...answer, recordsFound: undefined, entries: twelve })).toThrow('Liste gekürzt (12 von 13)')
+  })
+
+  it('refuses an empty list where the register says some are in collection, and any list that does not say', () => {
     // An empty answer is „nothing in collection" only where the register's own count says 0.
     expect(() => parseEciList({ ...answer, recordsFound: 0, entries: [] })).toThrow('Liste gekürzt (0 von 13)')
     expect(() => parseEciList({ recordsFound: 0, entries: [] })).toThrow('Liste ohne Zahl der laufenden Sammlungen')

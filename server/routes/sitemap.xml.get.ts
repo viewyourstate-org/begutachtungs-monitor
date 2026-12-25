@@ -102,7 +102,7 @@ export default defineEventHandler(async (event) => {
     ? [...new Set(windowsOpenOn(windows.initiatives, todayIso()).flatMap((i) => euInitiativePath(i.id) ?? []))].sort()
     : []
   const eciPaths = eci
-    ? [...new Set(eci.entries.filter((e) => e.status === 'ONGOING').flatMap((e) => euCitizensInitiativePath(e.year, e.number) ?? []))].sort()
+    ? [...new Set(eci.entries.flatMap((e) => euCitizensInitiativePath(e.year, e.number) ?? []))].sort()
     : []
   const bundesrechtPaths = bundLandMap ? Object.values(bundLandMap.acts).map((a) => `/bundesrecht/${a.bgbl.year}/${a.bgbl.number}`).sort() : []
   // `active` per request, like everywhere (`risRecord.withRisActiveOn`) —

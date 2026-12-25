@@ -430,14 +430,18 @@ The code names the EU rules D1 to D7; this is where they are defined
   is built by `eciPageUrl`.
   - **The list asks for the initiatives in collection alone** (25.12.2026,
     `eciListUrl`), the only ones a page or the sitemap lists. The list of
-    every initiative takes the register longer the more it holds: 25 and
-    26 s for 137, against 0.2 s for the 13 in collection, and the reader's
-    timeout of 20 s made the source „Gerade nicht abrufbar" on most days
-    from 14.12.2026. Its counts of supporters were older than the
-    initiatives' own records, too. The short list is held to the register's
-    own count of collections under way, so an empty answer is „nothing in
-    collection" only where that count is 0, and to the status asked for.
-    Rejected: a longer timeout, for rows nobody shows and older counts.
+    every initiative has grown slow at the register, for a reason not
+    known: 7 s for 136 on 15.11.2026, 25 and 26 s for 137 on 25.12.2026,
+    its first 20 alone 4.9 s, against 0.2 s for the 13 in collection. Past
+    the reader's timeout of 20 s, the source read as „Gerade nicht
+    abrufbar" on most days from 14.12.2026. Its counts of supporters were
+    behind the short list's for ten of the 13, and behind the one record
+    compared. The short list is held to the records it says it found and to
+    the status asked for, and an empty one is „nothing in collection" only
+    where the register's head count of collections under way is 0. Rejected:
+    a longer timeout, for rows nobody shows and older counts; holding a list
+    with rows to the head count too, which may lag by a collection that has
+    just ended.
   - **The rail comes from the register's `progress`,** an unordered list
     whose active entry equals the status, with ten step names; a day can
     be missing. Stations: „Registrierung", „Sammlung" (begun with ONGOING,
