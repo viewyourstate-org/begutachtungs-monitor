@@ -7,7 +7,7 @@ ihm entstehen die Kästchen der Liste („Der Stand bei Bund und Ländern“, `a
 
 ## 1. In Kürze
 
-- **Kein neuer Standard.** Der Vorschlag nimmt die Felder, die das RIS schon
+- **Kein neuer Standard.** Der Vorschlag verwendet die Felder, die das RIS schon
   hat, und ergänzt, was fehlt. Fast jedes hat eine Entsprechung in ELI oder
   ELI‑DL, den europäischen Standards. Nur vier haben keine (Abschnitt 5).
 - **Sieben Dokumente, ein gemeinsamer Kopf.** Jedes Dokument beginnt mit

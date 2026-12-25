@@ -649,8 +649,14 @@ describe('the call to act', () => {
     expect(rahmen.indexOf('<VisionMitmachen')).toBeGreaterThan(rahmen.indexOf('<slot />'))
     expect(rahmen).toContain(':id="VISION_WAS_TUN_ID"')
     expect(TEXTE.VISION_TEILE_DE.wasTun).toBe(MELDEN.VISION_MITMACHEN_DE.heading)
-    // Our offer to talk is in it, on every part, and the proposal leads there.
-    expect(read('app/components/vision/VisionMitmachen.vue')).toContain('<section :id="VISION_GESPRAECH_ID"')
+  })
+
+  it('offers to talk and to write to us on the third part alone, where the proposal and the boxes are', () => {
+    const box = read('app/components/vision/VisionMitmachen.vue')
+    expect(box).toContain('<section v-if="kontakt" :id="VISION_GESPRAECH_ID"')
+    expect(box.match(/v-if="kontakt"/g)).toHaveLength(2)
+    expect(read('app/components/vision/VisionRahmen.vue')).toContain(`:kontakt="teil === 'aendern'"`)
+    // The proposal leads there.
     expect(read('app/pages/vision/aenderungen.vue')).toContain('hash: `#${VISION_GESPRAECH_ID}`')
   })
 

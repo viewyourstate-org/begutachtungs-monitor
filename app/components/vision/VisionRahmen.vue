@@ -60,7 +60,7 @@ const zumWasTun = computed(() => ({ query: route.query, hash: `#${VISION_WAS_TUN
     <VisionNachbarn v-if="weiter" :teil="teil" />
 
     <ProseSection :id="VISION_WAS_TUN_ID" :heading="VISION_MITMACHEN_DE.heading">
-      <VisionMitmachen :schreiben="teil === 'aendern'" />
+      <VisionMitmachen :kontakt="teil === 'aendern'" />
     </ProseSection>
 
     <slot name="danach" />

@@ -692,8 +692,8 @@ table. What an entry holds, and the other areas: `docs/decisions.md`.
   assistant and no word of their own. The sentences link the list one has
   open, and say no address: those of the nineteen bodies are not checked. No
   mail opens by itself (`ui.md`, „A mail link's words are the address"). On
-  the third part one can also write to us, and learns who runs the monitor and
-  who pays for it.
+  the third part one can also talk about the structure with us or write to us,
+  and learns who runs the monitor and who pays for it.
 - **The text to copy for an AI assistant is in the person's own voice**
   (maintainer, 24.12.2026; `VisionAssistent`): a guide to what one can do
   where one works.
@@ -766,11 +766,14 @@ table. What an entry holds, and the other areas: `docs/decisions.md`.
   not nine: the memo knows two of them from second hand, and the sources on the
   same page name seven.
 - **„Gemeinsam über die Datenstruktur reden" is a row of „Was kann ich tun?"
-  on every part**
-  (maintainer, 24.12.2026; the place 25.12.2026; `gespraech`): the structure
-  takes an agreement of ten, and a page alone brings nobody together. For a day
-  it stood under the proposal, where it was lost, and „Was kann ich tun?" led
-  back up to it. The proposal links to it now. It names no date and no series:
+  on the third part** (maintainer, 24.12.2026; the place 25.12.2026;
+  `gespraech`): the structure takes an agreement of ten, and a page alone
+  brings nobody together. For a day it stood under the proposal, where it was
+  lost, and „Was kann ich tun?" led back up to it. The proposal links to it
+  now. For an hour the row stood on all three parts, while „Uns schreiben"
+  stood on the third alone (maintainer, the same day): both are about the
+  proposal and the boxes, and who has read only the first two does not know yet
+  what one would talk about. It names no date and no series:
   a date is worth proposing once several bodies have written. Our proposal is
   called a starting point there: a talk about a finished paper would not be one.
 - **Parliament's data are described by what a reader can do with them**

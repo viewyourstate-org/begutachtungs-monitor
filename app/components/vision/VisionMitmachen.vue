@@ -4,7 +4,8 @@
  * who may ask it. Who works in a government or a parliament opens their own
  * list, who sits in one asks or moves, everyone else gets the sentences to
  * send, and an AI assistant can help all three (`VisionAssistent`). On the
- * third part one can also write to us (`schreiben`).
+ * third part one can also talk about the structure with us, and write to us
+ * (`kontakt`).
  *
  * AT THE END, WITH A LINK AT THE TOP (maintainer, 24.12.2026): a call to act
  * before the page has said what it is about asks for nothing one could judge,
@@ -26,11 +27,11 @@
  * without a mail program such a click does nothing and says nothing. Whom to send them to is not said: the addresses of the
  * nineteen bodies are not checked.
  *
- * OUR OFFER TO TALK IS A ROW OF ITS OWN, on every part (maintainer,
- * 25.12.2026), after the rows that say who one is and first among the ways to
- * go on: the structure takes an agreement of ten, and that is where one
- * begins. It names our address itself, since only the third part has „Uns
- * schreiben".
+ * OUR OFFER TO TALK IS A ROW OF ITS OWN (maintainer, 25.12.2026), after the
+ * rows that say who one is and first among the ways to go on: the structure
+ * takes an agreement of ten, and that is where one begins. It stands on the
+ * third part alone, as „Uns schreiben" does (maintainer, the same day): both
+ * are about the proposal and the boxes, which one meets only there.
  *
  * Our own address stands written out, and a button copies it. A mail is a
  * hint and no proof: a box changes when we have seen it at a public address
@@ -44,7 +45,8 @@ import { visionGewaehlt, visionListHref } from '~/utils/visionHaekchen'
 import { VISION_GESPRAECH_ID, VISION_MITMACHEN_DE as DE, visionAnfrageText } from '~/utils/visionMelden'
 import { VISION_EINWAENDE_DE } from '~/utils/visionZiel'
 
-defineProps<{ schreiben?: boolean }>()
+/** `kontakt`: the two rows that lead to us. */
+defineProps<{ kontakt?: boolean }>()
 const { email, mailto } = useContact()
 const { siteUrl } = useRuntimeConfig().public
 const route = useRoute()
@@ -87,7 +89,7 @@ const ROW = 'grid gap-x-6 gap-y-1 px-5 py-4 leading-relaxed sm:grid-cols-[14rem_
           </VisionKopiertext>
         </div>
       </section>
-      <section :id="VISION_GESPRAECH_ID" :class="ROW" class="scroll-mt-4">
+      <section v-if="kontakt" :id="VISION_GESPRAECH_ID" :class="ROW" class="scroll-mt-4">
         <h3 class="card-heading">{{ DE.gespraech.label }}</h3>
         <div class="space-y-1 text-ink-secondary">
           <p>{{ DE.gespraech.text.before }}<NuxtLink :to="aufTeil3('#vorschlag')" class="link-inline">{{ DE.gespraech.text.link }}</NuxtLink>{{ DE.gespraech.text.after }}</p>
@@ -98,7 +100,7 @@ const ROW = 'grid gap-x-6 gap-y-1 px-5 py-4 leading-relaxed sm:grid-cols-[14rem_
         <h3 class="card-heading">{{ DE.assistent.label }}</h3>
         <VisionAssistent />
       </section>
-      <section v-if="schreiben" :class="ROW">
+      <section v-if="kontakt" :class="ROW">
         <h3 class="card-heading">{{ DE.schreiben.label }}</h3>
         <div>
           <p class="text-ink-secondary">{{ DE.schreiben.text }}</p>

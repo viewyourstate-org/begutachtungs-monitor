@@ -294,11 +294,11 @@ export const VISION_VORSCHLAG_DE = {
     liste: [
       { wo: 'Beim Bund und in allen neun Ländern', text: 'was sie heute zu einem Gesetz veröffentlichen und in welcher Form.', link: { label: 'Bestandsaufnahme', href: `${MEMOS}vision-bestandsaufnahme.md` } },
       { wo: 'In der EU und international', text: 'welche Standards es für Gesetze und offene Daten schon gibt und wo darin jede unserer Angaben Platz hat.', link: { label: 'Zuordnung der Felder', href: `${MEMOS}vision-datenstruktur.md` } },
-      { wo: 'In 50 Staaten Europas', text: 'wie man dort bei Gesetzen mitredet und Antwort bekommt. Ein gemeinsames Format dafür haben wir nicht gefunden. In sieben Staaten gibt es aber feste Stufen für die Antwort, und überall sind dieselben drei dabei: gefolgt, teilweise gefolgt, nicht gefolgt. Unser Vorschlag nimmt sie und ergänzt „zur Kenntnis genommen“.', link: { label: 'Vergleich', href: `${MEMOS}mitreden-formate-europa.md` } },
+      { wo: 'In 50 Staaten Europas', text: 'wie man dort bei Gesetzen mitredet und Antwort bekommt. Ein gemeinsames Format dafür haben wir nicht gefunden. In sieben Staaten gibt es aber feste Stufen für die Antwort, und überall sind dieselben drei dabei: gefolgt, teilweise gefolgt, nicht gefolgt. Unser Vorschlag übernimmt diese drei und ergänzt „zur Kenntnis genommen“.', link: { label: 'Vergleich', href: `${MEMOS}mitreden-formate-europa.md` } },
     ],
   },
   /** `link` leads to our offer to talk (`VISION_MITMACHEN_DE.gespraech`). */
-  lead: { before: 'Für fast alles gibt es schon einen Standard, und der Vorschlag nimmt ihn. Nur für die Stellungnahmen gibt es keinen fertigen, dort schlägt er gemeinsame Felder vor. Beschlossen hat ihn niemand, er ist ein Ausgangspunkt für ein ', link: 'Gespräch', after: '. Ein Klick auf ein Dokument zeigt, was in jeder Angabe steht.' },
+  lead: { before: 'Für fast alles gibt es schon einen Standard. Nur für die Stellungnahmen gibt es keinen fertigen, dort schlagen wir gemeinsame Felder vor. Beschlossen hat unseren Vorschlag niemand, er ist ein Ausgangspunkt für ein ', link: 'Gespräch', after: '. Ein Klick auf ein Dokument zeigt, was in jeder Angabe steht.' },
   pflicht: 'Keine Angabe bleibt leer. Gibt es etwas nicht, steht dort „keine“. So ist klar, dass es niemand vergessen hat.',
   /** Under an entry's name, where the RIS lacks the field. */
   imRis: { neu: 'im RIS neu', gesetzblatt: 'im RIS nur beim Gesetzblatt' } satisfies Record<NonNullable<VisionFeldVorschlag['imRis']>, string>,

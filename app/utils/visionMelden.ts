@@ -43,7 +43,7 @@ export const VISION_MITMACHEN_DE = {
     ansehen: 'Mail ansehen',
   },
   /**
-   * Our offer to talk, on every part and with a row of its own (maintainer,
+   * Our offer to talk, with a row of its own on the third part (maintainer,
    * 25.12.2026). It stood under the proposal, where it was easily missed, and
    * the call to act led up there. `link` leads to the proposal.
    */
