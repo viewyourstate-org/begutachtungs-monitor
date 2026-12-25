@@ -741,17 +741,44 @@ table. What an entry holds, and the other areas: `docs/decisions.md`.
   below. What a prompt is stands once, over both lists. As the last row of
   every opened line it came after the buttons it explained, and thirteen times.
   A box closed to programs has one too, but nothing in it says „fehlt": it asks
-  for the leave, and says how many boxes that one leave opens.
+  for the leave, and says for how many boxes that one leave is enough. An
+  entry on data.gv.at opens none by itself. Kärnten's can be read, but the
+  files they name lie on a host whose `robots.txt` gave no answer.
   **Tried in five roles before it was kept, and three of them again after.**
   Most who work there decide nothing, so a few sentences for who does come
   before a plan. Who asks from outside is asked two things and gets a letter
   of a hundred words. It says where it comes from, as of when, and that nobody
   decided the proposal, because whoever is handed the text asks that first. It
-  forbids made-up addresses and figures, and sends no assistant to a
-  publisher's site, since not each lets programs in. Days in a pattern are
+  forbids made-up addresses and figures. Days in a pattern are
   „[Tag]", or a made-up one ends up in somebody's letter. Private persons are
   counted there too, never named, not even in the sentence that sums up what
   they asked for.
+- **A request is written for the person who has to check it** (maintainer,
+  25.12.2026: „Papier" for a text of one page is no German, and the prompts
+  are to be good German a person can follow). It is read before it is copied,
+  by people who never saw the list. So: whole sentences, conditions that begin
+  with „Wenn ich", questions in reported speech („ob ich … arbeite", not „Bin
+  ich …?"), the box called „Punkt" and explained, the publisher called by what
+  it is („die Landesregierung"), and each technical term explained where it
+  occurs, in a short list of its own. What a box says on the page is often a
+  phrase, so it is introduced as the list's words. None of the page's own words
+  stands in it: „Kästchen", „alle zehn". `tests/vision.test.ts` holds this.
+  **The rules stand near the top and are the same in every request**, the
+  general one's too (`VISION_PROMPT_REGELN`). That no publisher's site is
+  opened had stood only beside such an address, so 32 of 194 requests lacked
+  it, those of the closed registers among them. The addresses have a paragraph
+  for the person alone, and only where they show the document in question.
+  Where nobody can do it alone, the request promises no plan for doing it, but
+  asks what can be prepared. Our proposal is quoted only where it is a list;
+  elsewhere the pattern says it, and twice in other words confused.
+  **Tried in four roles once more after the rewriting** (25.12.2026). A closed
+  box had named three ways a page can be closed and left the person to find out
+  which; it now says what was measured, and when (`WODURCH`). Who does not know
+  who decides writes to their own superior. A paper for a round of Bund and
+  Länder comes with a note to whoever can bring it in there, since hardly a
+  reader sits in one. Where the Landesregierung answers for a document that
+  lies in the Landtag's register, the Land's own page is named too, or a letter
+  from outside goes to the wrong house.
 - **Our proposal for the structure stands right below the list**
   (`visionDatenstruktur.ts`, `VisionVorschlag`; reasons and the mapping to
   ELI and ELI‑DL: `docs/research/vision-datenstruktur.md`): it is the list's

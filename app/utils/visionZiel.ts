@@ -130,7 +130,7 @@ export const VISION_EINWAENDE_DE = {
       kurz: 'Nein. Steht derselbe Wunsch in vielen Stellungnahmen, reicht eine Antwort für alle. Vorkommen soll aber jede mindestens einmal.',
       mehr: [
         `Vier Stufen reichen dafür: ${VISION_ANTWORT_STUFEN.join(', ')}. Dazu ein Satz, warum. Eine Stellungnahme, die nur zustimmt, wird zur Kenntnis genommen.`,
-        'Für die meisten Stellen ist das neue Arbeit, und sie fällt bei jeder Vorlage an. Ein Teil davon geschieht schon: In Niederösterreich sagen acht der letzten zehn Vorlagen mit Stellungnahmen von mindestens einer, was daraus wurde, in Salzburg neun.',
+        'Für die meisten Stellen ist das neue Arbeit, und sie fällt bei jeder Vorlage an. Ein Teil davon geschieht schon: In Niederösterreich sagen acht der letzten zehn Vorlagen mit Stellungnahmen zu mindestens einer, was daraus wurde, in Salzburg neun.',
         '2017 bat der Nationalrat die Bundesregierung, in der Regierungsvorlage kurz zu begründen, welchen Anregungen sie gefolgt ist. Unser Vorschlag nennt auch, was nicht übernommen wurde.',
       ],
     },

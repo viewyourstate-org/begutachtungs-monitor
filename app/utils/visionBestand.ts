@@ -82,7 +82,7 @@ const EVIDENZ = 'Steht in der Landtagsevidenz, dem Register des Landtags. Progra
 export const EVIDENZ_OB = 'Ob es in der Landtagsevidenz steht, dem Register des Landtags, dürfen Programme nicht nachsehen.'
 /** Read there until 24.12.2026 (`closedSources.ts`): the whole host excludes programs. Its proven gaps stay gaps, since opening it would fill none. */
 const KTN_WEBSITE = 'Steht auf der Website des Landes. Programme dürfen sie nicht lesen.'
-const EVIDENZ_SPAETER = 'Auf der Website des Landes einige Wochen, danach in der Landtagsevidenz. Programme dürfen sie nicht lesen.'
+const EVIDENZ_SPAETER = 'Steht einige Wochen auf der Website des Landes, danach in der Landtagsevidenz. Diese dürfen Programme nicht lesen.'
 
 export const VISION_BESTAND: Readonly<Record<VisionStelle, VisionBestand>> = {
   bund: {
@@ -163,7 +163,7 @@ export const VISION_BESTAND: Readonly<Record<VisionStelle, VisionBestand>> = {
         zusammenhang: ['gesperrt', KTN_WEBSITE],
       },
       begutachtung: {
-        auffindbar: ['fehlt', 'Der Entwurf bleibt, aber bei den meisten verschwindet das Ende der Frist, sobald sie vorbei ist.'],
+        auffindbar: ['fehlt', 'Die Entwürfe bleiben, aber bei den meisten verschwindet das Ende der Frist, sobald sie vorbei ist.'],
         ereignis: ['fehlt', 'Der Beginn der Frist fehlt.'],
         zusammenhang: ['gesperrt', KTN_WEBSITE],
         mitreden: ['gesperrt', 'Adresse und Frist stehen auf der Website des Landes. Programme dürfen sie nicht lesen.'],
@@ -179,13 +179,13 @@ export const VISION_BESTAND: Readonly<Record<VisionStelle, VisionBestand>> = {
       parlament: {
         dokumente: ['gesperrt', 'Die Protokolle stehen auf Seiten, die Programme nicht lesen dürfen.'],
         auffindbar: ['gesperrt', KTN_WEBSITE],
-        ereignis: ['gesperrt', 'Der Tag steht da. Ob die Protokolle die Abstimmung nennen, darf ein Programm nicht nachsehen.'],
+        ereignis: ['gesperrt', 'Der Tag des Beschlusses steht da. Ob die Protokolle die Abstimmung nennen, darf ein Programm nicht nachsehen.'],
         text: ['gesperrt', KTN_WEBSITE],
         zusammenhang: ['gesperrt', KTN_WEBSITE],
         mitreden: ['fehlt', 'Auf den Seiten der Beschlüsse steht nicht, ob man sich noch äußern kann.'],
       },
     },
-    lizenz: ['fehlt', 'Laut Website des Landes darf man nur mit schriftlicher Genehmigung weiterverwenden. Auf data.gv.at tragen aber die Einträge zu 38 Gesetzen seit September 2025 CC BY 4.0.'],
+    lizenz: ['fehlt', 'Laut Website des Landes darf man ihre Inhalte nur mit schriftlicher Genehmigung weiterverwenden. Auf data.gv.at tragen aber die Einträge zu 38 Gesetzen seit September 2025 CC BY 4.0.'],
   },
   noe: {
     stationen: {
@@ -219,7 +219,7 @@ export const VISION_BESTAND: Readonly<Record<VisionStelle, VisionBestand>> = {
         mitreden: ['fehlt', 'Bei der Vorlage steht nicht, ob man sich noch äußern kann. Der letzte Tag, an dem Bürger und Gemeinden gegen den Beschluss Einspruch erheben können, steht dort.'],
       },
     },
-    lizenz: ['fehlt', 'Weiterverwenden darf man nur mit schriftlicher Genehmigung.'],
+    lizenz: ['fehlt', 'Die Inhalte darf man nur mit schriftlicher Genehmigung weiterverwenden.'],
   },
   ooe: {
     stationen: {
@@ -241,7 +241,7 @@ export const VISION_BESTAND: Readonly<Record<VisionStelle, VisionBestand>> = {
         auffindbar: ['ja', 'Seit 2020, wie die Entwürfe.'],
         ereignis: ['ja', 'Tag des Einlangens.'],
         text: ['ja', 'Als PDF.'],
-        zusammenhang: ['ja', 'Entwurf und Vorlage stehen auf einer Seite.'],
+        zusammenhang: ['ja', 'Entwurf und Vorlage stehen auf derselben Seite.'],
         mitreden: ['fehlt', '16 von 25 Vorlagen, die wir gelesen haben, erwähnen die Begutachtung nicht.'],
       },
       parlament: {
@@ -355,7 +355,7 @@ export const VISION_BESTAND: Readonly<Record<VisionStelle, VisionBestand>> = {
         mitreden: ['gesperrt', EVIDENZ_OB],
       },
     },
-    lizenz: ['fehlt', 'Laut Website des Landes darf man nur auf Antrag weiterverwenden. Auf data.gv.at trägt der Eintrag zur Landtagsevidenz CC BY 4.0.'],
+    lizenz: ['fehlt', 'Laut Website des Landes darf man ihre Inhalte nur auf Antrag weiterverwenden. Auf data.gv.at trägt der Eintrag zur Landtagsevidenz CC BY 4.0.'],
   },
   vbg: {
     stationen: {
@@ -423,7 +423,7 @@ export const VISION_BESTAND: Readonly<Record<VisionStelle, VisionBestand>> = {
         mitreden: ['fehlt', AEUSSERN],
       },
     },
-    lizenz: ['fehlt', 'Die Seite der Stadt trägt CC BY 4.0, aber ob das für die Entwürfe gilt, sagt sie nicht. Die Infodat, das Register des Landtags, nennt keine Lizenz.'],
+    lizenz: ['fehlt', 'Die Seite der Stadt trägt CC BY 4.0, aber ob das für die Entwürfe und Stellungnahmen darauf gilt, sagt sie nicht. Die Infodat, das Register des Landtags, nennt keine Lizenz.'],
   },
 }
 

@@ -54,12 +54,12 @@ const DOKUMENTE = [
     key: 'kopf',
     name: 'Jedes Dokument',
     felder: [
-      { name: 'Adresse', text: 'die feste Adresse (ELI), sie gilt auch in zehn Jahren noch', imRis: 'gesetzblatt' },
-      { name: 'Verfahrensnummer', text: 'eine Nummer für den ganzen Weg des Gesetzes, dieselbe auf allen Stationen. Vergeben wird sie an der ersten, zum Beispiel entwurf/SA/2025/12. Werden zwei Entwürfe zusammengelegt, stehen beide Nummern da', imRis: 'neu' },
-      { name: 'Station davor', text: 'die Adresse des Dokuments, auf das dieses folgt, bei der Vorlage also des Entwurfs. Es können mehrere sein', imRis: 'gesetzblatt' },
+      { name: 'Adresse', text: 'die feste Adresse (ELI). Sie gilt auch in zehn Jahren noch', imRis: 'gesetzblatt' },
+      { name: 'Verfahrensnummer', text: 'eine Nummer für den ganzen Weg des Gesetzes, dieselbe auf allen Stationen. Vergeben wird sie an der ersten, in Salzburg zum Beispiel entwurf/SA/2025/12. Werden zwei Entwürfe zusammengelegt, stehen beide Nummern da', imRis: 'neu' },
+      { name: 'Station davor', text: 'die Adresse des Dokuments, das davor kam, bei der Vorlage also die des Entwurfs. Es können mehrere sein', imRis: 'gesetzblatt' },
       { name: 'Titel', text: 'der volle Titel' },
       { name: 'Stelle', text: 'wer es veröffentlicht, mit Land oder Bund' },
-      { name: 'Tag', text: 'wann die Station beginnt: Versand, Beschluss der Regierung, Eingang, Beschluss oder Kundmachung' },
+      { name: 'Tag', text: 'der Tag, an dem die Station beginnt: Versand, Regierungsbeschluss, Eingang, Gesetzesbeschluss oder Kundmachung' },
       { name: 'Lizenz', text: 'dass man es weiterverwenden darf, am einfachsten mit CC BY 4.0, also frei, wenn man die Quelle nennt. Im RIS gilt das schon für jedes Dokument, überall sonst genügt ein Satz für alle' },
     ],
   },
@@ -68,8 +68,8 @@ const DOKUMENTE = [
     name: 'Entwurf mit Frist',
     felder: [
       { name: 'Text', text: 'in Paragraphen gegliedert' },
-      { name: 'Beginn der Frist', text: 'ein Tag' },
-      { name: 'Ende der Frist', text: 'ein Tag, der auch danach stehen bleibt' },
+      { name: 'Beginn der Frist', text: 'der Tag, an dem sie beginnt' },
+      { name: 'Ende der Frist', text: 'der Tag, an dem sie endet. Er bleibt auch danach stehen' },
       { name: 'Wohin man schreibt', text: 'das Formular oder die Adresse für die Stellungnahme', imRis: 'neu' },
       { name: 'EU‑Richtlinie', text: 'die Nummer der Richtlinie, die der Entwurf umsetzen soll, zum Beispiel 32023L2413', imRis: 'gesetzblatt' },
       { name: 'Erläuterungen', text: 'ein eigenes Dokument daneben, wie heute beim Bund' },
@@ -87,7 +87,7 @@ const DOKUMENTE = [
       { name: 'Veröffentlichung', text: 'mit Namen, ohne Namen oder nicht öffentlich' },
       { name: 'Name', text: 'Privatpersonen werden gezählt und nicht genannt, außer sie willigen ein. Wer die Einwilligung zurücknimmt, wird nicht mehr genannt, nur noch gezählt' },
       { name: 'Text', text: 'als Dokument, wenn sie öffentlich ist' },
-      { name: 'Paragraph', text: 'auf welchen sie sich bezieht, wenn sie einen nennt' },
+      { name: 'Paragraph', text: 'der Paragraph, auf den sie sich bezieht, wenn sie einen nennt' },
     ],
     hier: [
       { name: 'Tag', text: 'wann sie eingelangt ist' },
@@ -103,7 +103,7 @@ const DOKUMENTE = [
       { name: 'Ergebnis der Begutachtung', text: 'in ein paar Sätzen, was sich danach geändert hat und was nicht' },
       {
         name: 'Antworten auf die Stellungnahmen',
-        text: 'eine Liste, als eigene Datei neben der Vorlage. Vier Punkte lassen sich daran prüfen:',
+        text: 'eine Liste, am besten als eigene Datei neben der Vorlage. Daran lässt sich viererlei prüfen:',
         imRis: 'neu',
         punkte: [
           { name: 'Zeitpunkt', text: 'Die Liste erscheint spätestens mit der Vorlage. Kam keine Stellungnahme, steht das dort.' },
@@ -139,7 +139,7 @@ const DOKUMENTE = [
     key: 'verfahren',
     name: 'Verfahren',
     felder: [
-      { name: 'Wer wie gestimmt hat', text: 'je Abstimmung der Tag, wo sie war (Ausschuss, Nationalrat, Bundesrat oder Landtag), das Ergebnis und wie jeder Klub gestimmt hat' },
+      { name: 'Wer wie gestimmt hat', text: 'zu jeder Abstimmung der Tag, das Gremium (Ausschuss, Nationalrat, Bundesrat oder Landtag), das Ergebnis und wie jeder Klub gestimmt hat' },
       { name: 'Ausschussbericht und Protokoll', text: 'ihre Adressen, sobald es sie gibt' },
       { name: 'Ob man noch mitreden kann', text: 'ja oder nein, bis wann und wo' },
     ],

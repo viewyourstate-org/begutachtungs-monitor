@@ -91,6 +91,22 @@ export const VISION_ASSISTENT_DE = {
   ansehen: 'Prompt ansehen',
 } as const
 
+/** What every request opens with: the goal, and that one wants to help. */
+export const VISION_PROMPT_ZIEL = 'In Österreich soll man den Weg jedes Gesetzes verfolgen können, vom ersten Entwurf bis zum Gesetzblatt. Dazu möchte ich beitragen.'
+/**
+ * What holds in every request, the general one here and the ones at the
+ * boxes (`visionPrompt.ts`), in the same words: whoever checks a second one
+ * has read them. No assistant is sent to a publisher's site: not each lets
+ * programs in, and until 25.12.2026 that stood only where such an address did.
+ */
+export const VISION_PROMPT_REGELN = [
+  'Erfinde nichts, vor allem keine Adressen, Zahlen, Fristen oder Zuständigkeiten. Sag dazu, wenn du etwas nur vermutest.',
+  'Wenn du dich auf ein Gesetz stützt, nenn mir den Paragraphen und sag dazu, dass ich ihn selbst nachlesen muss.',
+  'Ruf die Websites von Behörden und Parlamenten nicht selbst auf. Manche lassen Programme nicht zu.',
+  'Vertrauliches brauchst du nicht. Sag es mir, wenn ich dir trotzdem etwas Vertrauliches schreibe.',
+  'Verschick nichts. Das mache ich selbst, nachdem ich den Text geprüft habe.',
+] as const
+
 /** A piece of the request: words, or a page of ours by its path, which the page links and the copy writes out. */
 export type VisionAssistentTeil = string | { pfad: string }
 export interface VisionAssistentAbsatz {
@@ -117,6 +133,8 @@ export interface VisionAssistentAbsatz {
  *
  * Each paragraph opens with what it is for, so a person sees at a glance
  * what the assistant will do. The words are copied along, not only shown.
+ * They are whole sentences, since a person checks them before copying
+ * (maintainer, 25.12.2026).
  */
 export function visionAssistentAbsaetze(email: string, gewaehlt?: { id: string; name: string } | null): VisionAssistentAbsatz[] {
   const hier = gewaehlt?.id ?? LAND_SLUG.sbg
@@ -125,33 +143,37 @@ export function visionAssistentAbsaetze(email: string, gewaehlt?: { id: string; 
   return [
     {
       stichwort: 'Worum es geht',
-      teile: ['Ich möchte mithelfen, dass man in Österreich den Weg jedes Gesetzes verfolgen kann, vom ersten Entwurf bis zum Gesetzblatt. Dafür sollen Bund und Länder dieselben Angaben in einer gemeinsamen Datenstruktur veröffentlichen.'],
+      teile: [`${VISION_PROMPT_ZIEL} Nötig ist dafür, dass Bund und Länder dieselben Angaben in einer gemeinsamen Datenstruktur veröffentlichen. Hilf mir herauszufinden, was ich tun kann, und damit anzufangen.`],
+    },
+    {
+      stichwort: 'Was dabei gilt',
+      teile: [['Halte dich an das, was auf den unten genannten Seiten steht und was ich dir sage, vor allem, wenn du in meinem Namen schreibst.', ...VISION_PROMPT_REGELN].map((regel) => `\n- ${regel}`).join('')],
     },
     {
       stichwort: 'Zuerst lesen',
-      teile: ['Öffne ', { pfad: VISION_PATH }, ' und ', { pfad: VISION_CHANGES_PATH }, '. Dort steht, worum es geht, was bei Bund und Ländern schon vorhanden ist, was noch fehlt und wie ein Vorschlag für die Datenstruktur aussieht. Wenn du eine Seite nicht öffnen kannst, sag es mir und rate nicht, was darauf steht.'],
+      teile: ['Öffne ', { pfad: VISION_PATH }, ' und ', { pfad: VISION_CHANGES_PATH }, '. Dort steht, worum es geht, was bei Bund und Ländern schon vorhanden ist, was noch fehlt und wie ein Vorschlag für die Datenstruktur aussieht. Beide Seiten gehören zum Begutachtungs-Monitor, einer Website zur Gesetzgebung in Österreich. Er ist kein amtliches Angebot, und seinen Vorschlag hat niemand beschlossen. Wenn du eine Seite nicht öffnen kannst, sag es mir und rate nicht, was dort steht.'],
     },
     {
-      stichwort: 'Dann mich fragen',
-      teile: [`Finde heraus, was ich beitragen kann. Frag mich dafür, immer nur eine Frage auf einmal: Wo arbeite ich, oder interessiert mich das privat? ${gewaehlt ? '' : 'Geht es um den Bund oder um ein Land? '}Was kann ich dort selbst entscheiden oder umsetzen? Vertrauliches brauchst du dafür nicht.`],
+      stichwort: 'Frag mich danach',
+      teile: [`Stell mir eine Frage nach der anderen, insgesamt höchstens fünf. Frag mich, wo ich arbeite oder ob mich das privat interessiert, ${gewaehlt ? '' : 'ob es mir um den Bund oder um ein Land geht '}und was ich dort selbst entscheiden oder umsetzen kann.`],
     },
     {
       stichwort: 'Die richtige Liste',
       teile: gewaehlt
-        ? [`Der Bund und jedes Land haben eine eigene Liste. Ich habe gerade die von „${gewaehlt.name}“ offen: `, liste, `. Öffne sie. Geht es bei mir um eine andere Stelle, ersetze am Ende der Adresse „${gewaehlt.id}“ durch ${andere}.`]
-        : ['Der Bund und jedes Land haben eine eigene Liste, Salzburg zum Beispiel unter ', liste, `. Für die anderen steht am Ende ${andere}. Öffne die Liste, um die es bei mir geht.`],
+        ? [`Für den Bund und für jedes Land gibt es eine eigene Liste. Ich habe gerade die von „${gewaehlt.name}“ offen: `, liste, `. Öffne sie. Wenn es bei mir um eine andere geht, ersetze am Ende der Adresse „${gewaehlt.id}“ durch ${andere}.`]
+        : ['Für den Bund und für jedes Land gibt es eine eigene Liste. Die von Salzburg steht zum Beispiel hier: ', liste, `. Bei den anderen steht am Ende der Adresse ${andere}. Öffne die Liste, um die es bei mir geht.`],
     },
     {
       stichwort: 'Höchstens drei Vorschläge',
-      teile: ['Nenne mir danach höchstens drei Dinge, die zu mir passen, in einfachen Worten: was es bringt, womit ich anfange und wen ich dafür brauche. Zuerst das, was ich allein anstoßen kann. Mindestens eines davon soll dazu beitragen, dass sich Bund und Länder auf die gemeinsame Datenstruktur einigen. Entscheide ich dort nichts, dann hilf mir, die zuständige Stelle zu fragen. Eine Meldung an den Begutachtungs-Monitor zählt nicht dazu, die kommt erst, wenn sich etwas geändert hat.'],
+      teile: ['Schlag mir dann höchstens drei Dinge vor, die ich tun kann. Sag mir zu jedem in einfachen Worten, was es bringt, womit ich anfange und wen ich dafür brauche. Beginne mit dem, was ich allein anstoßen kann. Mindestens ein Vorschlag soll dazu beitragen, dass sich Bund und Länder auf die gemeinsame Datenstruktur einigen. Wenn ich selbst nichts entscheiden kann, hilf mir, die zuständige Stelle zu fragen. Eine Meldung an den Begutachtungs-Monitor zählt nicht als Vorschlag. Sie ist erst sinnvoll, wenn sich etwas geändert hat.'],
     },
     {
-      stichwort: 'Beim Anfangen helfen',
-      teile: ['Hilf mir dann bei dem, was ich auswähle, zum Beispiel mit einer Notiz für meine Leitung, Fragen an die Technik oder einem Brief an den Landtag. Fass am Ende kurz zusammen, was ich vorhabe, damit ich später weitermachen kann.'],
+      stichwort: 'Hilf mir beim Anfangen',
+      teile: ['Wenn ich mich für einen Vorschlag entschieden habe, schreib mir, was ich als Erstes dafür brauche, zum Beispiel eine Notiz für meine Leitung, Fragen an die Technik oder einen Brief an den Landtag. Fass am Ende kurz zusammen, was ich vorhabe, damit ich später weitermachen kann.'],
     },
     {
-      stichwort: 'Was dabei gilt',
-      teile: [`Halte dich an das, was auf den Seiten steht und was ich dir sage. Verschicke nichts, bevor ich zugestimmt habe. Nur bei Fragen zur Vision selbst schreibe ich an ${email}.`],
+      stichwort: 'Fragen an den Begutachtungs-Monitor',
+      teile: [`Wenn ich etwas zu seinen Seiten oder zu seinem Vorschlag wissen will, kann ich ihm schreiben: ${email}.`],
     },
   ]
 }
@@ -159,6 +181,9 @@ export function visionAssistentAbsaetze(email: string, gewaehlt?: { id: string; 
 /** The request as it is copied: the same words, each address written out. */
 export function visionAssistentText(siteUrl: string, email: string, gewaehlt?: { id: string; name: string } | null): string {
   return visionAssistentAbsaetze(email, gewaehlt)
-    .map(({ stichwort, teile }) => `${stichwort}: ${teile.map((teil) => (typeof teil === 'string' ? teil : `${siteUrl}${teil.pfad}`)).join('')}`)
+    .map(({ stichwort, teile }) => {
+      const text = teile.map((teil) => (typeof teil === 'string' ? teil : `${siteUrl}${teil.pfad}`)).join('')
+      return `${stichwort}:${text.startsWith('\n') ? '' : ' '}${text}`
+    })
     .join('\n\n')
 }
