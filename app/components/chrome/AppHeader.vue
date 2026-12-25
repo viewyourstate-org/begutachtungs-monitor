@@ -62,7 +62,8 @@ const SEARCH = { label: 'Suche', to: '/suche' } as const
 
 /* The project's motto, the same in every language of the site. Two halves,
    because the first is highlighted: it is the name a move of the site would
-   give it (set aside on 09.12.2026, `docs/decisions/foundations.md`). */
+   give it (set aside on 09.12.2026, `docs/decisions/foundations.md`). Shown
+   once the former name is gone from the header (template below). */
 const MOTTO_NAME = 'view your state'
 const MOTTO_REST = ' – state your view'
 
@@ -116,7 +117,11 @@ const searchCurrent = computed(() => isAtOrBelow(route.path, SEARCH.to))
             class="inline-flex size-6 shrink-0 items-center justify-center rounded-md bg-mark font-heading text-[15px] font-semibold text-ink"
           >§</span>
           <span class="font-heading text-lg leading-tight font-semibold">{{ SITE_NAME }}</span>
-          <!-- For readers who come by the former name (`siteName.ts`). -->
+          <!-- One line under the name, never two (25.12.2026, maintainer): for
+               readers who come by the former name that name (`siteName.ts`),
+               and the motto again once it is gone. With both, three names
+               stood in the header, and the highlighted motto drew the eye
+               before the new one. -->
           <span v-if="SITE_NAME_FORMER_NOTE_DE" class="col-start-2 text-xs text-ink-secondary">{{ SITE_NAME_FORMER_NOTE_DE }}</span>
           <!-- The highlighter (yellow's one meaning) under the motto's first
                half: „view your state" is the name a move would give the
@@ -125,7 +130,7 @@ const searchCurrent = computed(() => isAtOrBelow(route.path, SEARCH.to))
                30–90 % of the line, not a filled box: lower, at 12 px it
                read as a thick underline through the descenders. The marked
                words in ink (13.5:1 on mark). -->
-          <span lang="en" class="col-start-2 text-xs text-ink-secondary"><span class="bg-[linear-gradient(transparent_30%,var(--color-mark)_30%,var(--color-mark)_90%,transparent_90%)] text-ink">{{ MOTTO_NAME }}</span>{{ MOTTO_REST }}</span>
+          <span v-else lang="en" class="col-start-2 text-xs text-ink-secondary"><span class="bg-[linear-gradient(transparent_30%,var(--color-mark)_30%,var(--color-mark)_90%,transparent_90%)] text-ink">{{ MOTTO_NAME }}</span>{{ MOTTO_REST }}</span>
           <span class="sr-only">, zur Startseite</span>
         </NuxtLink>
         <!-- No line under the icon alone (17.11.2026): an underline marks

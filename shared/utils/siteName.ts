@@ -4,9 +4,10 @@
  * since German inflects it.
  *
  * Whoever knew the monitor under its former name looks for it under that
- * name, so for about half a year the header, the homepage's title and the
+ * name, so for about three months the header, the homepage's title and the
  * feeds' titles say both. `SITE_NAME_SHOWS_FORMER` ends that in one place
- * (planned for the end of July 2027). What stays for good is the line on
+ * (planned for the end of March 2027), and the motto takes the note's line
+ * in the header again. What stays for good is the line on
  * `/ueber` and the alternate name in the homepage's `WebSite` markup.
  */
 export const SITE_NAME = 'Gesetzgebungsmonitor'
