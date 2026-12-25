@@ -49,7 +49,7 @@ import { BUND_ADDRESSES, LAND_ADDRESSES, type LandAddresses, type SourceAddress 
 import { LAND_SLUG, sourceSlug } from '#shared/utils/laender'
 import { VISION_CHANGES_PATH, VISION_DOC_PARAM, VISION_SOURCE_PARAM, visionZeileId, type VisionStelle } from '#shared/utils/visionAddress'
 import { VISION_STELLEN } from './visionBestand'
-import { VISION_VORSCHLAG, VISION_VORSCHLAG_DE, type VisionDokumentVorschlag, type VisionFeldVorschlag } from './visionDatenstruktur'
+import { VISION_JE_DOKUMENT, VISION_VORSCHLAG, VISION_VORSCHLAG_DE, type VisionDokumentVorschlag, type VisionFeldVorschlag } from './visionDatenstruktur'
 import { VISION_GEMEINSAM, VISION_LISTE_DE, istAelteres, visionAllein, visionGezaehlt, visionListe, visionSchonBei, visionWartetAuf, type VisionDokument, type VisionListenpunkt, type VisionListenzeile } from './visionHaekchen'
 import { VISION_PROMPT_REGELN, VISION_PROMPT_ZIEL } from './visionMelden'
 
@@ -209,8 +209,9 @@ function vorschlagZu(key: VisionDokument, punkt: string): string | undefined {
 }
 /** A name inside a sentence: one that is a question („Wohin man schreibt“) starts small, and „Von“ says of whom. */
 const mitten = (name: string): string => name === 'Von' ? 'von wem sie kommt' : name.replace(/^(?:Wohin|Was|Wer|Ob|Aus)\b/, (w) => w.toLowerCase())
-/** At the line about the rule itself: the entries of every document in full, of the others the names. */
-const VORSCHLAG_GANZ = `Jedes Dokument hat diese Angaben:\n${zeilen(dokument('kopf').felder)}\nJe nach Dokument kommen dazu:\n${dokumente.filter((d) => d.key !== 'kopf').map((d) => `- ${d.name}: ${d.felder.map((f) => mitten(f.name)).join(', ')}`).join('\n')}`
+/** At the line about the rule itself: the entries of every document in full, of the others the names of what they add. */
+const JEDES = [...dokument('kopf').felder, ...VISION_JE_DOKUMENT]
+const VORSCHLAG_GANZ = `Jedes Dokument hat diese Angaben:\n${zeilen(JEDES)}\nJe nach Dokument kommen dazu:\n${dokumente.filter((d) => d.key !== 'kopf').map((d) => `- ${d.name}: ${d.felder.filter((f) => !JEDES.some((j) => j.name === f.name)).map((f) => mitten(f.name)).join(', ')}`).join('\n')}`
 
 const adresse = (key: string, stelle?: VisionStelle): string => {
   const query = [...(stelle ? [`${VISION_SOURCE_PARAM}=${sourceSlug(stelle)}`] : []), `${VISION_DOC_PARAM}=${key}`].join('&')

@@ -12,17 +12,24 @@
  * with the standard's name at each. Where they lie now stands under the
  * standard's name.
  *
- * AN OPENED DOCUMENT IS ROWS AND NOTHING ELSE (maintainer, 24.12.2026): its
- * own entries, then under a name of their own those of every document that
- * say something here („Tag", „Station davor"). They stood in a sentence at
- * the end, where nobody could tell what it spoke of.
+ * AN OPENED DOCUMENT IS ROWS AND NOTHING ELSE (maintainer, 24.12.2026), with
+ * a column of its own for what the RIS has today (25.12.2026), filled in
+ * every row. Where there is no room for a third column the value stands
+ * under the words and says itself what it is, as it does to a screen reader
+ * at every width. Over the rows it says once whose documents of the kind the
+ * RIS holds, where that is not all ten's.
  */
 import { visionStandardId } from '#shared/utils/visionAddress'
-import { VISION_VORSCHLAG, VISION_VORSCHLAG_DE as DE } from '~/utils/visionDatenstruktur'
+import { VISION_VORSCHLAG, VISION_VORSCHLAG_DE as DE, type VisionDokumentVorschlag } from '~/utils/visionDatenstruktur'
 
 /** The dot stays with the name before it, so that no line begins with one. */
 const namen = (felder: readonly { name: string }[]) => felder.map((f) => f.name).join('\u00A0· ')
+/** Every entry of a document says what the RIS has of it, or none does (`tests/vision.test.ts`). */
+const mitSpalte = (d: VisionDokumentVorschlag) => d.felder.some((f) => f.imRis)
 const SPALTEN = 'gap-x-6 @[44rem]:grid @[44rem]:grid-cols-[14rem_minmax(0,1fr)]'
+/** An opened document's rows: name and words, and from 52rem what the RIS has beside them. */
+const ZEILE = 'grid gap-x-6 @[44rem]:grid-cols-[12.5rem_minmax(0,1fr)]'
+const ZEILE_RIS = '@[52rem]:grid-cols-[12.5rem_minmax(0,1fr)_10.5rem]'
 </script>
 
 <template>
@@ -48,21 +55,23 @@ const SPALTEN = 'gap-x-6 @[44rem]:grid @[44rem]:grid-cols-[14rem_minmax(0,1fr)]'
               </span>
             </summary>
             <div class="my-1 space-y-3 border-y border-hairline bg-page py-4 pr-5 pl-11 text-sm leading-relaxed text-ink-secondary">
-              <template v-for="(felder, fi) in [d.felder, d.hier ?? []]" :key="fi">
-                <p v-if="fi && felder.length" class="border-t border-hairline pt-3 text-xs font-semibold">{{ DE.hier }}</p>
-                <dl v-if="felder.length" class="space-y-2">
-                  <div v-for="f in felder" :key="f.name" class="grid gap-x-6 @[44rem]:grid-cols-[12.5rem_minmax(0,1fr)]">
-                    <dt class="font-medium text-ink">{{ f.name }}<span v-if="f.imRis" class="block font-normal text-ink-secondary">{{ DE.imRis[f.imRis] }}</span></dt>
-                    <dd>
-                      {{ f.text }}
-                      <ul v-if="f.punkte" class="mt-1.5 list-disc space-y-1 pl-5">
-                        <li v-for="p in f.punkte" :key="p.name"><span class="font-medium text-ink">{{ p.name }}:</span> {{ p.text }}</li>
-                      </ul>
-                      <p v-if="f.grenze" class="mt-1.5">{{ f.grenze }}</p>
-                    </dd>
-                  </div>
-                </dl>
-              </template>
+              <div v-if="d.ris || mitSpalte(d)" class="items-baseline gap-x-6 @[52rem]:grid" :class="mitSpalte(d) && ZEILE_RIS">
+                <p v-if="d.ris" class="col-span-2">{{ d.ris }}</p>
+                <p v-if="mitSpalte(d)" class="col-start-3 hidden text-xs font-semibold @[52rem]:block" aria-hidden="true">{{ DE.imRis.spalte }}</p>
+              </div>
+              <dl class="space-y-2">
+                <div v-for="f in d.felder" :key="f.name" :class="[ZEILE, mitSpalte(d) && ZEILE_RIS]">
+                  <dt class="font-medium text-ink">{{ f.name }}</dt>
+                  <dd>
+                    {{ f.text }}
+                    <ul v-if="f.punkte" class="mt-1.5 list-disc space-y-1 pl-5">
+                      <li v-for="p in f.punkte" :key="p.name"><span class="font-medium text-ink">{{ p.name }}:</span> {{ p.text }}</li>
+                    </ul>
+                    <p v-if="f.grenze" class="mt-1.5">{{ f.grenze }}</p>
+                  </dd>
+                  <dd v-if="f.imRis" class="text-ink @[44rem]:col-start-2 @[52rem]:col-start-3"><span class="text-ink-secondary @[52rem]:sr-only">{{ DE.imRis.spalte }}: </span>{{ DE.imRis.werte[f.imRis] }}</dd>
+                </div>
+              </dl>
             </div>
           </details>
         </div>

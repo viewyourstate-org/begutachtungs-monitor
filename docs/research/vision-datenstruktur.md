@@ -41,10 +41,10 @@ auch, **welche Angaben Pflicht sind und in welchem Feld sie stehen**.
 |---|---|---|
 | **Adresse** | die feste Adresse des Dokuments (ELI) | nur beim Gesetzblatt |
 | **Verfahrensnummer** | dieselbe auf allen Stationen, vergeben von der ersten | nein |
-| **Station davor** | die Adresse des Dokuments, auf das dieses folgt, oder „keine“; es können mehrere sein | nur beim Gesetzblatt, je nach Land anders |
+| **Station davor** | die Adresse des Dokuments, auf das dieses folgt, oder „keine“; es können mehrere sein | nur beim Gesetzblatt, je nach Land anders (Abschnitt 1) |
 | **Titel** | voller Titel | ja |
 | **Stelle** | wer es veröffentlicht, mit Land oder Bund | ja |
-| **Tag** | der Tag, an dem die Station beginnt: Versand, Beschluss der Regierung, Eingang, Beschluss, Kundmachung | ja, je Dokumentart unter eigenem Namen |
+| **Tag** | der Tag, an dem die Station beginnt: Versand, Beschluss der Regierung, Eingang, Beschluss, Kundmachung | bei der Vorlage `Beschlussdatum`, beim Gesetzblatt `Ausgabedatum` (Bund) und `Kundmachungsdatum` (Länder); beim Entwurf kein Feld für den Versand, nur der Beginn der Frist |
 | **Lizenz** | ein Link auf die Lizenz, am einfachsten CC BY 4.0 | ja, CC BY 4.0 einmal für alle Daten |
 
 **Die Verfahrensnummer** muss niemand zentral verwalten: Sie ist der hintere
@@ -55,7 +55,8 @@ Adresse des Gesetzblatts (`eli/lgbl/SA/2025/53`). Werden zwei Entwürfe
 zusammengelegt, nennt die Vorlage beide Nummern.
 
 **Was „Tag“ und „Station davor“ je Dokument sind** (24.12.2026). Auf der Seite
-steht es bei jedem Dokument in eigenen Zeilen:
+beginnt jedes Dokument mit diesen beiden Zeilen. Unter „Jedes Dokument“ stehen
+dort nur die fünf Angaben, die überall dasselbe bedeuten (25.12.2026):
 
 | Dokument | Tag | Station davor |
 |---|---|---|
@@ -74,9 +75,14 @@ Antworten „Antworten auf die Stellungnahmen“, Klubs „Aus welchen Klubs er 
 „Was daraus wurde“, Abstimmungen „Wer wie gestimmt hat“ und Mitreden „Ob man
 noch mitreden kann“. Hier stehen die kurzen Namen, wie sie ein Feld hätte.
 
-Fett ist Pflicht. „Neu“ heißt: Im RIS gibt es dafür heute kein Feld. Bei
-Stellungnahme und Verfahren sagt die Seite nichts vom RIS, denn dort sollen sie
-nicht hin.
+Fett ist Pflicht. „Neu“ heißt: Im RIS gibt es dafür heute kein Feld. Die Seite
+sagt es in der Spalte „Im RIS heute“ bei jeder Angabe, mit „ja“, „nein“ oder
+„nur beim Gesetzblatt“. Von Entwürfen und Vorlagen hat das RIS nur die des
+Bundes, Anträge und beschlossene Texte noch gar nicht. Das steht dort einmal
+über den Angaben. Bei Stellungnahme und Verfahren sagt die
+Seite nichts vom RIS, denn dort sollen sie nicht hin. Die Felder sind am
+25.12.2026 an je zehn Einträgen von `Begut`, `RegV`, `BgblAuth` und `LgblAuth`
+nachgelesen.
 
 ### Entwurf mit Frist · Landesregierung oder Ministerium · RIS‑Format
 
@@ -112,7 +118,7 @@ nicht hin.
 |---|---|---|
 | **Text** | in Paragraphen gegliedert | ja, als XML |
 | EU‑Richtlinie | nur, wenn es keinen Entwurf gab; sonst steht sie dort | neu |
-| **Ergebnis der Begutachtung** | in ein paar Sätzen, was sich danach geändert hat und was nicht | selten, in den Erläuterungen |
+| **Ergebnis der Begutachtung** | in ein paar Sätzen, was sich danach geändert hat und was nicht | kein Feld; selten in den Erläuterungen, bei 12 von 119 Vorlagen und nur zu einzelnen Bestimmungen (`shared/data/bedingungen.json`) |
 | **Antworten** | die Liste mit den vier Punkten unten, oder „keine Stellungnahmen“ | neu |
 | Erläuterungen | wie beim Entwurf | ja |
 

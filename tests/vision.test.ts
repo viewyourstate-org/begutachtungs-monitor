@@ -194,17 +194,31 @@ describe('the checklist', () => {
     expect(gruppen.at(-1)).toMatchObject({ name: 'DCAT‑AP', wo: 'auf data.gv.at', dokumente: [] })
   })
 
-  it('says at every document of the proposal what „Tag" and „Station davor" are there, as rows', () => {
+  it('opens every document of the proposal with what „Tag" and „Station davor" are there, and says the rest of every document once', () => {
     const [kopf, ...dokumente] = VORSCHLAG.VISION_VORSCHLAG.flatMap((g) => g.dokumente)
     const alle = kopf!.felder.map((f) => f.name)
-    expect(kopf!.hier).toBeUndefined()
+    const je = VORSCHLAG.VISION_JE_DOKUMENT.map((f) => f.name)
+    expect(je).toEqual(['Tag', 'Station davor'])
+    for (const name of je) expect(alle).not.toContain(name)
     for (const d of dokumente) {
-      expect(d.hier!.map((f) => f.name).slice(0, 2), d.name).toEqual(['Tag', 'Station davor'])
-      for (const f of d.hier!) expect(alle, `${d.name}: ${f.name}`).toContain(f.name)
-      for (const f of d.felder) expect(alle, `${d.name}: ${f.name}`).not.toContain(f.name)
+      expect(d.felder.map((f) => f.name).slice(0, 2), d.name).toEqual(je)
+      // The licence alone is said again, at the Stellungnahme: each has its own.
+      expect(d.felder.filter((f) => alle.includes(f.name)).map((f) => f.name), d.name).toEqual(d.key === 'stellungnahmen' ? ['Lizenz'] : [])
     }
     // No sentence that speaks of an entry by its name from somewhere else.
     expect(JSON.stringify(VORSCHLAG.VISION_VORSCHLAG)).not.toMatch(/„(Tag|Station davor|Lizenz)“/)
+  })
+
+  it('says at every entry what the RIS has of it today, or once that the RIS has none of them', () => {
+    const { werte } = VORSCHLAG.VISION_VORSCHLAG_DE.imRis
+    for (const g of VORSCHLAG.VISION_VORSCHLAG) {
+      for (const d of g.dokumente) {
+        const gesagt = d.felder.filter((f) => f.imRis && werte[f.imRis])
+        expect([0, d.felder.length], d.name).toContain(gesagt.length)
+        // Not meant for the RIS: no column and no sentence, the standard's own line says where it belongs.
+        expect(Boolean(gesagt.length || d.ris), d.name).toBe(!['eli-dl', 'felder'].includes(g.key))
+      }
+    }
   })
 
   it('explains a standard in the same words as the proposal, in every opened line', () => {

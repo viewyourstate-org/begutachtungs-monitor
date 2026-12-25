@@ -791,8 +791,8 @@ table. What an entry holds, and the other areas: `docs/decisions.md`.
   yardstick. Then what has been decided already. For a day the proposal came
   last, as the part for who builds it. A list that asks
   for a common structure nobody has written down asks for nothing one could
-  do. It takes the RIS's fields, says at an entry when the RIS has it for no
-  document or for the Gesetzblatt alone, and says that nobody decided it. An
+  do. It takes the RIS's fields, says at every entry whether the RIS has it
+  today, and says that nobody decided it. An
   entry stands once. The EU's directive stands at the draft and in the
   Gesetzblatt, because it says two things there: what the draft is meant to
   transpose („umsetzen soll") and what the law passed does („das beschlossene
@@ -831,10 +831,22 @@ table. What an entry holds, and the other areas: `docs/decisions.md`.
   closed row far above. Six of the seven documents ended in such a sentence,
   and most held entries of their own. Each is a row now: „Ausschussbericht und
   Protokoll", „Name", „Erläuterungen", and the directive with „nur, wenn es
-  keinen Entwurf gab". What „Tag" and „Station davor" are stands at every
-  document under „Angaben jedes Dokuments, hier genauer", so one sees where
-  they come from. The other entries of every document mean the same
-  everywhere and are not repeated.
+  keinen Entwurf gab". „Jedes Dokument" holds the five entries that mean the
+  same everywhere. „Tag" and „Station davor" mean something else at each
+  document and open its own entries (maintainer, 25.12.2026). For a day they
+  stood in both places, the second time under „Angaben jedes Dokuments, hier
+  genauer", and nobody could tell what that was who had not opened the first.
+- **What the RIS has today is a column, filled in every row** (maintainer,
+  25.12.2026; `imRis`): „ja", „nein", „nur beim Gesetzblatt". Before, only a
+  missing field had a note under its name, „im RIS neu", and a row without one
+  was read as „gibt es schon". That was wrong for the text of an Antrag and of
+  a beschlossener Text, which the RIS does not hold, for the day a draft was
+  sent out and for the Ergebnis der Begutachtung. Better words for the two
+  notes would have left the empty rows as they were. Over the rows it says
+  once whose documents of the kind the RIS holds, where that is not all ten's:
+  of drafts and Vorlagen the Bund's, of Anträge and beschlossene Texte none,
+  and those two have no column. Stellungnahmen and Verfahren are
+  not meant for the RIS and have no column.
 - **The place to act is blue** (maintainer, 24.12.2026; `ACT_CARD_CLASS`):
   „Was kann ich tun?" wears the card of a door without a Frist, in its calm
   tone, and the link to it is blue too. As a white sheet it looked like the
