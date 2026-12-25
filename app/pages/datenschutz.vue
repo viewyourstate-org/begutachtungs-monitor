@@ -330,40 +330,45 @@ const landtageRead = listDe(LAND_CODES
         Deutschland) im Rechenzentrum Nürnberg. Domain, DNS und
         E-Mail-Weiterleitung liegen bei der INWX GmbH &amp; Co. KG (Berlin,
         Deutschland). Beide sind Auftragsverarbeiter im Sinn des Art 28
-        DSGVO und verarbeiten ausschließlich innerhalb der EU. Eine eigene
-        Datenbank gibt es nicht; die Parlamentsdaten liegen im
-        Arbeitsspeicher des Servers und in einer kleinen Datei mit dem
-        zuletzt erfolgreich abgerufenen Stand. Veröffentlichte Gesetzes-
-        und Entwurfstexte aus dem Parlament und dem RIS werden zusätzlich
-        bis zu 30 Tage auf dem Server zwischengespeichert; Stellungnahmen
-        sind nicht darunter. Dokumente der Länder, die der Monitor liest,
-        hält der Server bis zu einem Tag im Arbeitsspeicher. Was er aus den
+        DSGVO und verarbeiten ausschließlich innerhalb der EU.
+      </p>
+      <p>
+        Eine eigene Datenbank gibt es nicht; die Parlamentsdaten liegen im
+        Arbeitsspeicher des Servers. Veröffentlichte Gesetzes- und
+        Entwurfstexte aus dem Parlament und dem RIS werden zusätzlich bis zu
+        30 Tage auf dem Server zwischengespeichert; Stellungnahmen sind nicht
+        darunter. Dokumente der Länder, die der Monitor liest, hält der
+        Server bis zu einem Tag im Arbeitsspeicher. Was er aus den
         Antragsregistern der Landtage liest (Nummer, Titel, Daten, Stand,
         Ausschuss, Klubs, keine Namen), hält er bis zu sechs Stunden, für
-        abgeschlossene Landtagsperioden bis zu zwei Wochen. Vom Landtag
-        Steiermark bleiben als Datei auf dem Server: aus abgeschlossenen
-        Perioden Titel, Daten, Geschäftszahlen und Dokumentnamen der
-        Entwürfe, Regierungsvorlagen und Landtagsbeschlüsse; aus der
-        laufenden Periode dasselbe von den Regierungsvorlagen, höchstens zwei
-        Wochen lang. Stellungnahmen sind nicht darunter. Als Datei bleibt
-        auch gespeichert, was der Monitor in den Entwürfen des Bundes und der
-        Länder über EU-Recht und in jenen der Länder über Bundesrecht
-        gefunden hat: die genannten Rechtsakte, Links zu den Dokumenten der
-        Entwürfe, Beginn und Ende der Begutachtung und vereinzelt der Satz
-        aus dem Vorblatt zum EU-Recht. Namen von Personen sind nicht
-        darunter. Einmal am Tag legt der Server außerdem zwei Kopien ab, aus
-        denen keine Seite des Monitors liest: die Liste der
-        Ministerialentwürfe des Parlaments, um zu messen, wie sich ihre
-        Einträge ändern, und die Listen der Länder
-        samt Dokumenten ihrer Entwürfe, weil mehrere Länder Entwürfe wieder
-        von ihren Seiten nehmen. Beide Kopien bleiben ohne Ablaufdatum
-        gespeichert. Nicht darunter sind Begleitschreiben und
-        Stellungnahmen, soweit sie als solche bezeichnet sind, Dateien, denen
-        ein Land keinen Namen gibt, und Dokumente, die die Seite eines Landes
-        vom Abruf durch Programme ausschließt.
-        Die Zählung der
-        Seitenaufrufe liegt als eine kleine Datei je Tag auf demselben
-        Server.
+        abgeschlossene Landtagsperioden bis zu zwei Wochen.
+      </p>
+      <p>
+        Die zuletzt erfolgreich abgerufene Liste der Stellungnahmen bleibt je
+        Entwurf als kleine Datei gespeichert. Vom Landtag Steiermark bleiben
+        als Datei auf dem Server: aus abgeschlossenen Perioden Titel, Daten,
+        Geschäftszahlen und Dokumentnamen der Entwürfe, Regierungsvorlagen
+        und Landtagsbeschlüsse; aus der laufenden Periode dasselbe von den
+        Regierungsvorlagen, höchstens zwei Wochen lang. Stellungnahmen sind
+        nicht darunter. Als Datei bleibt auch gespeichert, was der Monitor in
+        den Entwürfen des Bundes und der Länder über EU-Recht und in jenen
+        der Länder über Bundesrecht gefunden hat: die genannten Rechtsakte,
+        Links zu den Dokumenten der Entwürfe, Beginn und Ende der
+        Begutachtung und vereinzelt der Satz aus dem Vorblatt zum EU-Recht.
+        Namen von Personen sind nicht darunter. Einmal am Tag legt der Server
+        außerdem zwei Kopien ab, aus denen keine Seite des Monitors liest:
+        die Liste der Ministerialentwürfe des Parlaments, um zu messen, wie
+        sich ihre Einträge ändern, und die Listen der Länder samt Dokumenten
+        ihrer Entwürfe, weil mehrere Länder Entwürfe wieder von ihren Seiten
+        nehmen. Beide Kopien bleiben ohne Ablaufdatum gespeichert. Nicht
+        darunter sind Begleitschreiben und Stellungnahmen, soweit sie als
+        solche bezeichnet sind, Dateien, denen ein Land keinen Namen gibt,
+        und Dokumente, die die Seite eines Landes vom Abruf durch Programme
+        ausschließt.
+      </p>
+      <p>
+        Die Zählung der Seitenaufrufe liegt als eine kleine Datei je Tag auf
+        demselben Server.
         <template v-if="siteFeedback">Feedback zum Monitor liegt dort, bis es gelesen ist, längstens {{ SITE_FEEDBACK_KEEP_DAYS }} Tage.</template>
       </p>
     </ProseSection>
