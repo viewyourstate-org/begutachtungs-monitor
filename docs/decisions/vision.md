@@ -692,8 +692,10 @@ table. What an entry holds, and the other areas: `docs/decisions.md`.
   assistant and no word of their own. The sentences link the list one has
   open, and say no address: those of the nineteen bodies are not checked. No
   mail opens by itself (`ui.md`, „A mail link's words are the address"). On
-  the third part one can also talk about the structure with us or write to us,
-  and learns who runs the monitor and who pays for it.
+  the third part one can also talk about the structure with us or write to us.
+  „Uns schreiben" has our address and the two occasions, nothing more
+  (maintainer, 25.12.2026): what happens to a mail stands on `/datenschutz`,
+  and who runs the monitor on `/ueber`, which every page's foot leads to.
 - **The text to copy for an AI assistant is in the person's own voice**
   (maintainer, 24.12.2026; `VisionAssistent`): a guide to what one can do
   where one works.

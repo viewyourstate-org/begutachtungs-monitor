@@ -59,15 +59,12 @@ export const VISION_MITMACHEN_DE = {
   assistent: { label: 'Mit einem KI-Assistenten' },
   schreiben: {
     label: 'Uns schreiben',
-    text: 'Eine E-Mail reicht. Wir veröffentlichen nicht, wer uns geschrieben hat.',
     was: 'E-Mail-Adresse',
     kopieren: 'Kopieren',
     anlaesse: [
       { label: 'Zu einem Kästchen', text: 'was neu ist oder nicht stimmt, und die öffentliche Adresse, unter der man es sieht. Sobald wir das geprüft haben, ändert sich das Häkchen.' },
       { label: 'Zu unserem Vorschlag für die Datenstruktur', text: 'welche Angaben eine Stelle heute schon liefern kann, welche nicht und warum, oder was wir am Vorschlag ändern sollten.' },
     ],
-    /** Who asks, for the office that got the link: the facts stand on that page alone. */
-    wer: { before: 'Wer den Monitor betreibt und wer ihn bezahlt, steht unter ', after: '.' },
   },
 } as const
 

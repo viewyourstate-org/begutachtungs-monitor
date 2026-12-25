@@ -37,7 +37,6 @@
  * hint and no proof: a box changes when we have seen it at a public address
  * ourselves.
  */
-import { PAGE_NAME_DE } from '#shared/utils/pageNames'
 import { VISION_CHANGES_PATH, VISION_SOURCE_PARAM } from '#shared/utils/visionAddress'
 import { ACT_CARD_CLASS } from '~/utils/deadlines'
 import { VISION_STELLEN } from '~/utils/visionBestand'
@@ -103,15 +102,13 @@ const ROW = 'grid gap-x-6 gap-y-1 px-5 py-4 leading-relaxed sm:grid-cols-[14rem_
       <section v-if="kontakt" :class="ROW">
         <h3 class="card-heading">{{ DE.schreiben.label }}</h3>
         <div>
-          <p class="text-ink-secondary">{{ DE.schreiben.text }}</p>
-          <p class="mt-2 flex flex-wrap items-center gap-x-5">
+          <p class="flex flex-wrap items-center gap-x-5">
             <a :href="mailto" class="link-inline wrap-anywhere">{{ email }}</a>
             <CopyButton :text="email" :what="DE.schreiben.was" quiet class="-ml-2">{{ DE.schreiben.kopieren }}</CopyButton>
           </p>
           <ul role="list" class="mt-2 space-y-1 text-ink-secondary">
             <li v-for="a in DE.schreiben.anlaesse" :key="a.label"><span class="font-medium text-ink">{{ a.label }}:</span> {{ a.text }}</li>
           </ul>
-          <p class="mt-2 text-ink-secondary">{{ DE.schreiben.wer.before }}<NuxtLink to="/ueber" class="link-inline">{{ PAGE_NAME_DE['/ueber'] }}</NuxtLink>{{ DE.schreiben.wer.after }}</p>
         </div>
       </section>
     </div>
