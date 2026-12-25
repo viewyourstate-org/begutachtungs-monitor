@@ -115,6 +115,13 @@ an entry holds, and the other areas: `docs/decisions.md`.
   anything reaches the SSR payload. When in doubt a submitter is a person: an
   organisation shown as „Privatperson" is a cosmetic bug, a published name is
   a legal risk.
+- **What is stored is held against today's classifier too.** The last list
+  of Stellungnahmen of each draft stays on the server as a file
+  (`parliament/lastgood.ts`). A name in it is served only where today's
+  classifier prints it (22.10.2026), and at every start the names it
+  withholds are deleted from the files (25.12.2026, maintainer), so a
+  tightening reaches what was stored before it. That day: 106 rows in 57 of
+  4,173 lists.
 - **The naming segment decides.** „Nachname, Vorname; Universität Salzburg"
   is a person with an affiliation. A person attached behind an organisation's
   name is cut off; an e.U. counts as a natural person (§12.14).

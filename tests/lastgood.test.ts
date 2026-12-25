@@ -1,9 +1,9 @@
-import { mkdir, mkdtemp, readdir, readFile, writeFile } from 'node:fs/promises'
+import { mkdir, mkdtemp, readdir, readFile, stat, utimes, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import type { StatementMeta } from '../shared/types'
-import { loadLastGoodStatements, saveLastGoodStatements } from '../server/utils/parliament/lastgood'
+import { loadLastGoodStatements, saveLastGoodStatements, sweepLastGoodStatements } from '../server/utils/parliament/lastgood'
 import { STATEMENTS_CAP } from '../server/utils/parliament/list142'
 
 function statement(overrides: Partial<StatementMeta> = {}): StatementMeta {
@@ -261,6 +261,71 @@ describe('last-good statements store', () => {
     const loaded = await loadLastGoodStatements('XXVIII', 88)
     expect(loaded?.items.map((i) => i.submitterName)).toEqual(['Muster Energie GmbH', null])
     expect(loaded?.items.some((i) => 'upstreamFlag' in i)).toBe(false)
+  })
+
+  /* Withheld on the way out, such a name still lay on the disk (25.12.2026).
+   * At every start it goes from there too, and nothing else does: what the
+   * store answers is the same before and after. */
+  it('deletes from the disk every name today\'s classifier withholds, and nothing else', async () => {
+    await mkdir(join(dir, 'statements'), { recursive: true })
+    const old = {
+      version: 1,
+      items: [
+        statement({ citation: '1/SN-88/ME', submitterName: 'Arbeiterkammer Musterstadt' }),
+        statement({ citation: '2/SN-88/ME', submitterName: 'Muster, Max; Universität Musterstadt' }),
+        statement({ citation: '3/SN-88/ME', submitterKind: 'person', submitterName: null }),
+      ],
+      fetchedAt: '2026-09-18T00:00:00.000Z',
+    }
+    await writeFile(recordFile('XXVIII', 88), JSON.stringify(old), 'utf8')
+    await saveLastGoodStatements('XXVIII', 89, {
+      items: [
+        { ...statement({ citation: '1/SN-89/ME', submitterName: 'Muster Energie GmbH' }), upstreamFlag: 'I' },
+        { ...statement({ citation: '2/SN-89/ME', submitterName: 'Muster Energie GmbH' }), upstreamFlag: 'P' },
+      ],
+      unlisted: 7,
+      fetchedAt: '2026-10-22T00:00:00.000Z',
+    })
+    await saveLastGoodStatements('XXVIII', 90, { items: [statement()], unlisted: 0, fetchedAt: '2026-10-22T00:00:00.000Z' })
+    const untouched = (await stat(recordFile('XXVIII', 90))).mtimeMs
+    const answers = () => Promise.all([88, 89, 90].map((inr) => loadLastGoodStatements('XXVIII', inr)))
+    const before = await answers()
+
+    expect(await sweepLastGoodStatements()).toEqual({ records: 2, names: 2, failed: 0 })
+
+    expect(await readFile(recordFile('XXVIII', 88), 'utf8')).not.toContain('Max')
+    expect(JSON.parse(await readFile(recordFile('XXVIII', 88), 'utf8'))).toEqual({
+      ...old,
+      items: [old.items[0], { ...old.items[1], submitterKind: 'person', submitterName: null }, old.items[2]],
+    })
+    const second = JSON.parse(await readFile(recordFile('XXVIII', 89), 'utf8')) as { unlisted: number; items: object[] }
+    expect(second.unlisted).toBe(7)
+    expect(second.items[0]).toMatchObject({ submitterName: 'Muster Energie GmbH', upstreamFlag: 'I' })
+    expect(second.items[1]).toMatchObject({ submitterName: null })
+    expect(second.items[1]).not.toHaveProperty('upstreamFlag')
+    expect((await stat(recordFile('XXVIII', 90))).mtimeMs).toBe(untouched)
+    expect(await answers()).toEqual(before)
+
+    expect(await sweepLastGoodStatements()).toEqual({ records: 0, names: 0, failed: 0 })
+  })
+
+  it('removes a temp file a crash left, never one in flight, and goes on past a file it cannot read', async () => {
+    await mkdir(join(dir, 'statements'), { recursive: true })
+    const stray = `${recordFile('XXVIII', 88)}.1-1.tmp`
+    const inFlight = `${recordFile('XXVIII', 88)}.1-2.tmp`
+    await writeFile(stray, '{"version":2,"items":[', 'utf8')
+    await writeFile(inFlight, '', 'utf8')
+    const hoursAgo = new Date(Date.now() - 2 * 60 * 60 * 1000)
+    await utimes(stray, hoursAgo, hoursAgo)
+    await writeFile(recordFile('XXVIII', 1), 'not json', 'utf8')
+    await writeFile(recordFile('XXVIII', 2), JSON.stringify({ version: 1, items: [statement({ submitterName: 'Muster, Max; Universität Musterstadt' })], fetchedAt: '2026-09-18T00:00:00.000Z' }), 'utf8')
+
+    expect(await sweepLastGoodStatements()).toEqual({ records: 1, names: 1, failed: 1 })
+    expect((await readdir(join(dir, 'statements'))).sort()).toEqual(['XXVIII-1.json', 'XXVIII-2.json', 'XXVIII-88.json.1-2.tmp'])
+  })
+
+  it('has nothing to sweep before the first record is stored', async () => {
+    expect(await sweepLastGoodStatements()).toEqual({ records: 0, names: 0, failed: 0 })
   })
 
   /**

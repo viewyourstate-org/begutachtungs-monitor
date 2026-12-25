@@ -27,14 +27,22 @@
  * written on 18.09. served the names the classifier of 18.09. let through,
  * three tightenings later — on exactly the drafts list 142 had dropped.
  *
+ * AND SO IS WHAT STAYS IN IT (since 25.12.2026). Withheld on the way out, a
+ * name still lay on the disk until the next successful fetch of its draft:
+ * that day 106 rows in 57 of the server's 4,173 records held one, six of
+ * the 43 names a person's. A new classifier comes with a new start, so at
+ * every start each record is held against it once, and the names it
+ * withholds are deleted (`sweepLastGoodStatements`,
+ * `server/plugins/lastGoodStatements.ts`).
+ *
  * PURE MODULE — only relative imports and node: builtins, so vitest can
  * execute it directly.
  */
-import { mkdir, readFile, rename, rm, writeFile } from 'node:fs/promises'
+import { mkdir, readdir, readFile, rename, rm, stat, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import type { StatementMeta } from '../../../shared/types'
 import { GP_RE } from '../../../shared/utils/gp'
-import { recheckStoredStatement, STATEMENTS_CAP, type StoredStatement } from './list142'
+import { keptStatement, recheckStoredStatement, STATEMENTS_CAP, type StoredStatement } from './list142'
 
 /** What the store hands back: rows as the API serves them, names re-checked. */
 export interface LastGoodStatements {
@@ -121,8 +129,30 @@ function warnOnce(operation: 'save' | 'load', err: unknown): void {
   )
 }
 
+/** What a write in flight is called until it is renamed into place. */
+const TMP_SUFFIX = '.tmp'
+
+/** A temp file this old belongs to no write in flight: a crash left it behind. */
+const STRAY_TMP_AGE_MS = 60 * 60 * 1000
+
 /** Distinguishes concurrent temp files of the same process. */
 let tmpSeq = 0
+
+/**
+ * Write-then-rename: a crash mid-write must not leave a truncated record
+ * where a valid one was. The temp file is a sibling, so the rename stays
+ * inside one filesystem and is atomic. Throws, and leaves no temp file.
+ */
+async function writeRecord(file: string, record: object): Promise<void> {
+  const tmp = `${file}.${process.pid}-${++tmpSeq}${TMP_SUFFIX}`
+  try {
+    await writeFile(tmp, JSON.stringify(record), 'utf8')
+    await rename(tmp, file)
+  } catch (err) {
+    await rm(tmp, { force: true }).catch(() => {})
+    throw err
+  }
+}
 
 /**
  * Writes the record for one ME. Never throws: persistence is a fallback,
@@ -135,17 +165,11 @@ export async function saveLastGoodStatements(
 ): Promise<void> {
   const file = recordPath(gp, inr)
   if (!file) return
-  // Write-then-rename: a crash mid-write must not leave a truncated record
-  // where a valid one was. The temp file is a sibling, so the rename stays
-  // inside one filesystem and is atomic.
-  const tmp = `${file}.${process.pid}-${++tmpSeq}.tmp`
   try {
     await mkdir(stateDir(), { recursive: true })
-    await writeFile(tmp, JSON.stringify({ version: RECORD_VERSION, ...record }), 'utf8')
-    await rename(tmp, file)
+    await writeRecord(file, { version: RECORD_VERSION, ...record })
   } catch (err) {
     warnOnce('save', err)
-    await rm(tmp, { force: true }).catch(() => {})
   }
 }
 
@@ -196,4 +220,61 @@ export async function loadLastGoodStatements(
   } catch {
     return null
   }
+}
+
+/** What one sweep did — counts only, so that a log line can name nobody. */
+export interface LastGoodSweep {
+  /** Records rewritten because they held a name that is withheld today. */
+  records: number
+  /** The names deleted from them. */
+  names: number
+  /** Files that could not be read or rewritten, left as they were. */
+  failed: number
+}
+
+/**
+ * Deletes from every stored record the names today's classifier withholds,
+ * and the temp files a crash left behind, which may hold an unfinished
+ * record. The rows stay, with their date and link, and so does everything
+ * else of the record: what `loadLastGoodStatements` answers is the same
+ * before and after.
+ *
+ * One record at a time, so a start does not hold them all in memory. A
+ * record a live fetch rewrites meanwhile is left alone: its names were
+ * classified a moment ago.
+ */
+export async function sweepLastGoodStatements(now: number = Date.now()): Promise<LastGoodSweep> {
+  const swept: LastGoodSweep = { records: 0, names: 0, failed: 0 }
+  const dir = stateDir()
+  let files: string[]
+  try {
+    files = await readdir(dir)
+  } catch (err) {
+    // No directory yet is the normal case on a fresh server.
+    if ((err as { code?: string }).code !== 'ENOENT') swept.failed++
+    return swept
+  }
+  for (const name of files) {
+    const file = join(dir, name)
+    try {
+      const { mtimeMs } = await stat(file)
+      if (name.endsWith(TMP_SUFFIX)) {
+        if (now - mtimeMs > STRAY_TMP_AGE_MS) await rm(file, { force: true })
+        continue
+      }
+      if (!name.endsWith('.json')) continue
+      const record = JSON.parse(await readFile(file, 'utf8')) as { items?: StoredStatement[] }
+      if (!Array.isArray(record.items)) continue
+      const items = record.items.map(keptStatement)
+      const names = items.filter((item, i) => item !== record.items![i]).length
+      if (names === 0 || (await stat(file)).mtimeMs !== mtimeMs) continue
+      await writeRecord(file, { ...record, items })
+      swept.records++
+      swept.names += names
+    } catch {
+      // The error is not passed on: a parse error quotes the record's text.
+      swept.failed++
+    }
+  }
+  return swept
 }

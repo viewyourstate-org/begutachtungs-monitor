@@ -290,6 +290,16 @@ export function recheckStoredStatement(stored: StoredStatement): StatementMeta {
   return { ...row, submitterKind: classifySubmitter(name, flag).kind === 'nonpublic' ? 'nonpublic' : 'person' }
 }
 
+/**
+ * A stored row as it may be KEPT today: itself, or, where today's classifier
+ * withholds its name, the row without the name and without the flag that
+ * was there to check it (`sweepLastGoodStatements`).
+ */
+export function keptStatement(stored: StoredStatement): StoredStatement {
+  const today = recheckStoredStatement(stored)
+  return today.submitterName === stored.submitterName ? stored : today
+}
+
 function publishedToday(name: string, flag: SubmitterFlag): boolean {
   const verdict = classifySubmitter(name, flag)
   if (verdict.kind === 'organisation' && verdict.name !== null && normalizeOrgName(verdict.name) === name) return true
