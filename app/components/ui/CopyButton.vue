@@ -17,7 +17,12 @@
  * `VisionMitmachen`): a solid blue button is a door into lawmaking, and a note
  * to us is none (`SiteFeedbackButton`). It takes the look of „Zitieren"
  * (`CiteButton`), its overhang out of the flow included, and since its word
- * is „Kopieren" alone, its name says what is copied.
+ * is „Kopieren" alone, its name says what is copied. Where several stand on
+ * one page, `name` says which one it is.
+ *
+ * A text of several paragraphs is no tooltip: the pointer resting on the
+ * button would cover the page with it, and it would stand in the page's code
+ * once more.
  */
 const props = defineProps<{
   text: string
@@ -25,6 +30,8 @@ const props = defineProps<{
   what: string
   /** The look of „Zitieren" instead of the blue button. */
   quiet?: boolean
+  /** The button's own name, where its words alone would be the same as another's. Begins with them. */
+  name?: string
 }>()
 
 const { copied, announcement, copy } = useClipboardCopy(() => props.text, {
@@ -41,8 +48,8 @@ const { copied, announcement, copy } = useClipboardCopy(() => props.text, {
       :variant="quiet ? 'ghost' : 'solid'"
       :icon="copied ? 'i-lucide-check' : 'i-lucide-copy'"
       :class="!quiet && 'min-h-target'"
-      :aria-label="quiet ? `${what} kopieren` : undefined"
-      :title="text"
+      :aria-label="name ?? (quiet ? `${what} kopieren` : undefined)"
+      :title="text.includes('\n') ? undefined : text"
       @click="copy"
     >
       <!-- Both words in one place, so the button keeps its width and what stands beside it stays put. -->

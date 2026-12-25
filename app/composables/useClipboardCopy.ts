@@ -7,7 +7,9 @@ import type { ComputedRef, Ref } from 'vue'
  *
  * `copied` holds for 2,5 s, for the button's label; `announcement` is what a
  * status region says, empty when mounted and filled afterwards, so a screen
- * reader hears the result and not only the click. Where the browser refuses
+ * reader hears the result and not only the click. It repeats what was copied,
+ * but not a text of several paragraphs: that was read out for minutes
+ * (25.12.2026, the prompts on `/vision`). Where the browser refuses
  * the clipboard (an insecure context, a denied permission) a prompt holds
  * the text, selected, for a manual copy.
  */
@@ -34,7 +36,7 @@ export function useClipboardCopy(
 
   return {
     copied,
-    announcement: computed(() => (copied.value ? `${describe.done}: ${text()}` : '')),
+    announcement: computed(() => (!copied.value ? '' : text().includes('\n') ? describe.done : `${describe.done}: ${text()}`)),
     copy,
   }
 }
