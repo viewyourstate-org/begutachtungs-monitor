@@ -25,7 +25,7 @@
  *
  * **A failure is not an answer** (2026-09-10). This function is cached for a
  * day, and every upstream call in it used to end in `.catch(() => null)` —
- * so a timeout produced "Der Entwurf ließ sich keinem RIS-Dokument zuordnen",
+ * so a timeout produced "Der Entwurf ließ sich keinem Eintrag im RIS zuordnen",
  * "liegt nur als Scan vor" or a comparison with the gate quietly switched
  * off, and that answer was then served for twenty-four hours as if it were a
  * fact about the draft. The states below that return `available: false` are
@@ -202,7 +202,7 @@ export const getTextComparison = defineCachedFunction(
         gapDe('unreadable', 'Die Textgegenüberstellung liegt beim Parlament vor. Diesem Entwurf ließ sich im RIS kein Datensatz eindeutig zuordnen, und ohne ihn liest der Monitor sie nicht aus – darum ist hier das Dokument des Parlaments verlinkt.'),
         row?.status === 'ambiguous'
           ? gapDe('unreadable', 'Mehrere RIS-Datensätze kommen für diesen Entwurf infrage. Die Gegenüberstellung aus dem falschen zu zeigen wäre schlechter als keine.')
-          : gapDe('unreadable', 'Der Entwurf ließ sich keinem RIS-Dokument zuordnen; nur von dort liest der Monitor die Textgegenüberstellung.'),
+          : gapDe('unreadable', 'Der Entwurf ließ sich keinem Eintrag im RIS zuordnen; nur von dort liest der Monitor die Textgegenüberstellung.'),
       )
     }
     const annex = row.textComparison

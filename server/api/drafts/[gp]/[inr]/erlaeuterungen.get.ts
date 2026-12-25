@@ -6,8 +6,8 @@
  * no general part.
  *
  * 404 for a number that is no draft, decided BEFORE the cached function:
- * `getExplanations` answers every number with „ließ sich keinem
- * RIS-Dokument zuordnen", and Nitro keeps any answer — so each made-up
+ * `getExplanations` answers every number with „ließ sich keinem Eintrag
+ * im RIS zuordnen", and Nitro keeps any answer — so each made-up
  * number left an entry of ~450 B in the derived LRU, and 20.000 of them
  * evicted the station maps and the RIS corpus every page reads (22.10.2026).
  * Awaited, not run beside it as in `statements.get.ts`: a cached function

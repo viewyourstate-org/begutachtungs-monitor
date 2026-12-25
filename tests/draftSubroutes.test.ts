@@ -9,7 +9,7 @@ import type { FakeError, FakeEvent } from './helpers/nitroGlobals'
  * (`server/api/drafts/[gp]/[inr]/erlaeuterungen.get.ts`, 22.10.2026).
  *
  * Nitro keeps every answer a cached function gives, and two of them answer
- * every number: „ließ sich keinem RIS-Dokument zuordnen", an empty reading.
+ * every number: „ließ sich keinem Eintrag im RIS zuordnen", an empty reading.
  * Each made-up number therefore stored ~450 B in the derived LRU, and 20.000
  * of them — a loop, not an attack — evicted the station maps and the RIS
  * corpus that every page reads. Those two handlers now ask list 81 first and

@@ -22,7 +22,7 @@ describe('vorblattRowView', () => {
     expect(vorblattRowView(answer({ gap: 'no-vorblatt', sources: [] }))).toEqual({ text: null, gap: 'Nicht lesbar: Im RIS-Eintrag dieses Entwurfs findet der Monitor kein Vorblatt.' })
     expect(vorblattRowView(answer({ gap: 'no-text' }))).toEqual({ text: null, gap: 'Nicht lesbar: Das Vorblatt dieses Entwurfs hat keinen lesbaren Text.' })
     expect(vorblattRowView(answer({ gap: 'unknown-form' }))).toEqual({ text: null, gap: 'Nicht lesbar: Im Vorblatt dieses Entwurfs findet der Monitor keine Angabe zu wesentlichen Auswirkungen in der Form, die er liest.' })
-    expect(vorblattRowView(answer({ gap: 'no-ris-record', sources: [] }))).toEqual({ text: null, gap: 'Nicht lesbar: Der Entwurf ließ sich keinem RIS-Dokument zuordnen; nur von dort liest der Monitor das Vorblatt.' })
+    expect(vorblattRowView(answer({ gap: 'no-ris-record', sources: [] }))).toEqual({ text: null, gap: 'Nicht lesbar: Der Entwurf ließ sich keinem Eintrag im RIS zuordnen; nur von dort liest der Monitor das Vorblatt.' })
     expect(vorblattRowView('failed')).toEqual({ text: null, gap: 'Gerade nicht abrufbar: das Vorblatt dieses Entwurfs.' })
   })
 
