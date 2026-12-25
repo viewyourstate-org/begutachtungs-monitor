@@ -49,6 +49,7 @@ did not count, so a late round is visible, never false.
 | Accuracy figures | skill `harness-round`, mode A | A change to how documents are read or compared; „Gemessen am" on `/genauigkeit` |
 | A new legislative period | the quarterly round's scripts with the new `--gp`; `AFTER_MOVING_PERIODS`; a new `data/bedingungen-gp<n>-klassen.json` | The Nationalrat's first sitting |
 | Rechtslage | `RECHTSLAGE_READ_ON` in `app/pages/rechtslage.vue`, after reading the page's sources again | A change in the law the page reports |
+| The former name goes from the header and the titles | `SITE_NAME_SHOWS_FORMER` to false in `shared/utils/siteName.ts` (`foundations.md`, „The site is called Gesetzgebungsmonitor") | End of July 2027, once |
 | A source broke | skill `repair-source` | An issue labelled `land-quelle` or `eu-quelle` |
 
 Not recurring: `data/ris-me-map-gp27.json` (`pnpm corpus:kurzinfo`) covers

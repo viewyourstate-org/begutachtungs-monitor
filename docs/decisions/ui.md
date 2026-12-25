@@ -672,8 +672,7 @@ the reasoning in full stands in that component's header comment.
   travels, which the monitor follows (the EU act, the federal draft, the
   Land's law). The EU stood last until then because it was modelled as a
   jurisdiction beside countries; with Austria the product (maintainer,
-  09.12.2026: no second country, no move to another domain) it is the top
-  of one ladder. `SITE_LEVELS` holds the three, and `/wege` draws a group for each. A label is current
+  09.12.2026: no second country) it is the top of one ladder. `SITE_LEVELS` holds the three, and `/wege` draws a group for each. A label is current
   on its level's lists and on every single page of that level
   (`levelOfPath`): a Bund draft marks „Bund", a Salzburg draft „Länder", an
   EU act „EU"; „Wege" is current on both routes pages. Measured 10.12.2026

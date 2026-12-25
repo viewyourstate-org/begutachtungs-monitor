@@ -75,6 +75,15 @@ cache: `pnpm harness:memory <worktree with a build> <outdir> <cache copy>`, then
 `python3 scripts/harness/memory/gc.py <outdir>/server.log <outdir>/rss.txt`.
 The figures of one run alone say little.
 
+**When the site moves to another domain,** the order matters: from the
+moment the new build runs, every page of the former host answers a permanent
+redirect to `siteUrl`, and `deploy.sh` looks only at localhost. So first the
+new domain's DNS, then `bootstrap.sh` with `DOMAIN` and `FORMER_DOMAINS` (the
+running build then answers under both names), then a look that the new domain
+answers over HTTPS, and only then the deploy with the new `siteUrl`,
+`formerHosts` and `siteMove` (`nuxt.config.ts`), its day the day of the
+deploy.
+
 **When the systemd unit changes** (it did on 2026-08-31: `StateDirectory=`),
 `deploy.sh` is not enough — it only ships `.output/`. Re-run the bootstrap,
 which is idempotent and rewrites the unit:
