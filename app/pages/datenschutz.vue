@@ -224,7 +224,8 @@ const landtageRead = listDe(LAND_CODES
         <li>Keine Benutzerkonten und keine Registrierung.</li>
         <li>
           Keine Weitergabe von Daten an Dritte und keine Übermittlung in
-          Drittstaaten außerhalb der EU<template v-if="siteFeedback">, mit einer Ausnahme: die Neufassungen von Feedback, beschrieben unter
+          Drittstaaten außerhalb der EU, mit {{ siteFeedback ? 'zwei Ausnahmen' : 'einer Ausnahme' }}: die Kopie von E-Mails, beschrieben unter
+          <NuxtLink to="#mail" class="link-inline">„Kontaktaufnahme per E-Mail“</NuxtLink><template v-if="siteFeedback">, und die Neufassungen von Feedback, beschrieben unter
             <NuxtLink to="#feedback" class="link-inline">„Feedback zum Monitor“</NuxtLink></template>.
         </li>
       </ul>

@@ -53,8 +53,9 @@ from INWX's webmail. It also sends a copy to a private mailbox at GMX
 (Germany), so that no message is overlooked; a message is deleted in both.
 The former domain's address is a forwarding-only package ("Mail Easy") and
 goes to the new mailbox. Managed via the INWX panel → Hosting → *manage*
-(Froxlor). What `/datenschutz` says about mail follows from this section:
-change both together.
+(Froxlor). What `/datenschutz` says about mail, under `#mail` and as an
+exception under `#does-not-happen`, follows from this section: change both
+together.
 
 ## Server — netcup
 
