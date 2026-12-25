@@ -33,20 +33,24 @@ export const LEVEL_BASE = { eu: '/eu', bund: '/bund', laender: '/laender' } as c
 /** What the Bund has pages of: a draft, an item of the Nationalrat, a law, an Anliegen. */
 export type BundPageKind = 'entwurf' | ProcedureItemKind | 'gesetz' | AnliegenKind
 
-const BUND_SEGMENT: Readonly<Record<BundPageKind, string>> = {
-  entwurf: 'entwuerfe',
+/** The kinds whose pages stand under a period and a number, as Vorlagen and motions do (`itemPath`). */
+const ITEM_SEGMENT: Readonly<Record<ProcedureItemKind, string>> = {
   regierungsvorlage: 'vorlagen',
   initiativantrag: 'antraege',
   ausschussantrag: 'ausschussantraege',
   bundesratsantrag: 'bundesratsantraege',
   staatsvertrag: 'staatsvertraege',
-  gesetz: 'gesetze',
+}
+
+const ANLIEGEN_SEGMENT: Readonly<Record<AnliegenKind, string>> = {
   petition: 'petitionen',
   buergerinitiative: 'buergerinitiativen',
   // Singular and plural alike.
   volksbegehren: 'volksbegehren',
   'petition-bundesrat': 'bundesratspetitionen',
 }
+
+const BUND_SEGMENT: Readonly<Record<BundPageKind, string>> = { entwurf: 'entwuerfe', ...ITEM_SEGMENT, gesetz: 'gesetze', ...ANLIEGEN_SEGMENT }
 
 /** What a Land has pages of: a draft, a motion in the Landtag, a law. */
 export type LandPageKind = 'entwurf' | 'antrag' | 'gesetz'
@@ -59,11 +63,15 @@ export type EuActPageKind = 'richtlinie' | 'verordnung' | 'beschluss' | 'rahmenb
 /** What the EU has pages of: an act, a proposal and an initiative of the Commission, a European Citizens' Initiative. */
 export type EuPageKind = EuActPageKind | 'vorschlag' | 'initiative' | 'buergerinitiative'
 
-const EU_SEGMENT: Readonly<Record<EuPageKind, string>> = {
+const EU_ACT_SEGMENT: Readonly<Record<EuActPageKind, string>> = {
   richtlinie: 'richtlinien',
   verordnung: 'verordnungen',
   beschluss: 'beschluesse',
   rahmenbeschluss: 'rahmenbeschluesse',
+}
+
+const EU_SEGMENT: Readonly<Record<EuPageKind, string>> = {
+  ...EU_ACT_SEGMENT,
   vorschlag: 'vorschlaege',
   initiative: 'initiativen',
   buergerinitiative: 'buergerinitiativen',
@@ -76,7 +84,7 @@ const join = (...parts: Part[]): string => parts.join('/')
 /**
  * `bundPagePath('entwurf', 'XXVIII', 88)` → `/bund/entwuerfe/XXVIII/88`;
  * without a number the bare word, which leads on to a list
- * (`successorPath`). The parts are put in as given: the callers pass
+ * (`listOfShortenedPath`). The parts are put in as given: the callers pass
  * numbers and checked ids, never a reader's input.
  */
 export function bundPagePath(kind: BundPageKind, ...parts: Part[]): string {
@@ -113,16 +121,17 @@ export function euPageKindOf(word: string): EuPageKind | null {
   return kindOf(EU_SEGMENT, word)
 }
 
-/** The kinds of the Bund whose pages stand under a period and a number, as Vorlagen and motions do (`itemPath`). */
-const ITEM_KINDS: readonly ProcedureItemKind[] = ['regierungsvorlage', 'initiativantrag', 'ausschussantrag', 'bundesratsantrag', 'staatsvertrag']
-
 /** `vorlagen` → `regierungsvorlage`; null for any other word, the Bund's other pages included. */
 export function itemPageKindOf(word: string): ProcedureItemKind | null {
-  return ITEM_KINDS.find((kind) => BUND_SEGMENT[kind] === word) ?? null
+  return kindOf(ITEM_SEGMENT, word)
+}
+
+/** `petitionen` → `petition`; null for any other word, the Bund's other pages included. */
+export function anliegenPageKindOf(word: string): AnliegenKind | null {
+  return kindOf(ANLIEGEN_SEGMENT, word)
 }
 
 /** `richtlinien` → `richtlinie`; null for any other word, the EU's other pages included. */
 export function euActPageKindOf(word: string): EuActPageKind | null {
-  const kind = euPageKindOf(word)
-  return kind === 'richtlinie' || kind === 'verordnung' || kind === 'beschluss' || kind === 'rahmenbeschluss' ? kind : null
+  return kindOf(EU_ACT_SEGMENT, word)
 }

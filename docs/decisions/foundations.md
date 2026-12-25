@@ -164,12 +164,25 @@ holds, and the other areas: `docs/decisions.md`.
   `#eu-buergerinitiativen` go on to their lists (10.12.2026).
   The move to `viewyourstate.org/at` that was planned for March 2027 is set
   aside (maintainer, 09.12.2026): it was decided for one application
-  serving several countries, no second country is planned, and staying can
-  be undone while a move cannot.
+  serving several countries, and no second country is planned.
   **One exception** (maintainer, 30.11.2026): `/statistik`, the page of the
   page views, became `/zugriffe` without a 301. The word is kept free for
   another page, and hardly anyone links a page about the site's own use. The
   views counted before are read as `zugriffe`'s (`KLASSE_VORHER`).
+- **The site is called Gesetzgebungsmonitor** (maintainer, 24.12.2026; one
+  word, at `gesetzgebungsmonitor.at` since 25.12.2026). Until then it was the
+  Begutachtungs-Monitor: the name of one stage, while the site follows a law
+  from the EU draft to the Bundes- or Landesgesetzblatt and carries laws,
+  motions and petitions that never were in Begutachtung. Labels and titles
+  read the name from `shared/utils/siteName.ts`. The former name is
+  shown beside it in the header, the homepage's title and the feeds' titles
+  until the end of July 2027 (`SITE_NAME_SHOWS_FORMER`; `docs/routines.md`),
+  so that whoever looks for it finds the site; the line on `/ueber` and the
+  homepage's `alternateName` stay for good. What keeps the former name on
+  purpose, because a change would break something and no reader sees it: the
+  identifiers in the feeds and calendars (`FEED_UID_DOMAIN`), the robots.txt
+  token beside the new one, the server's units and folders, and the
+  repository on GitHub, which the site's links name.
 - **A single page's address is level / what it is, in the plural / number**
   (maintainer, 25.12.2026, on the day the site moved to its new domain, so
   that a link changes once): `/bund/entwuerfe/XXVIII/88`,
@@ -183,7 +196,8 @@ holds, and the other areas: `docs/decisions.md`.
   (`/api/verfahren/<gp>/vorlage/<nr>`), and an entry in the feed or the
   calendar keeps its identifier, so no subscriber gets it twice. An address
   whose end is cut off leads to the list of its kind, with the list's own
-  filter where one names exactly it (`shortenedSuccessor`). „EU-Recht in
+  filter where one names exactly it (`listOfShortenedPath`); a 302, since a list of its
+  own may take the address one day. „EU-Recht in
   Österreich" keeps `/eu-recht`: its lists count drafts of the Bund and of
   the Länder, so the page belongs to no one level.
   Rejected: `/verfahren` for all of them. A petition and an EU act are

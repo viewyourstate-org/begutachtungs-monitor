@@ -1,14 +1,15 @@
 /**
- * When a request is answered with a 301 instead of a page (25.12.2026): its
- * path has gone away (`successorPath`), or it came to a host the site had
- * before. Both in ONE step, however old the link: host and path change
+ * When a request is sent on instead of answered with a page (25.12.2026):
+ * its path has gone away (`successorPath`), or it came to a host the site
+ * had before; and, for this once only, when the end of its path is cut off
+ * (`listOfShortenedPath`). Host and path in ONE step, however old the link: host and path change
  * together, so a link shared in September does not walk a chain of
  * addresses.
  *
  * Pure, so vitest reads the decision; `server/middleware/addresses.ts` asks
  * it before anything else.
  */
-import { successorPath } from '#shared/utils/formerPaths'
+import { listOfShortenedPath, successorPath } from '#shared/utils/formerPaths'
 
 export interface AddressRequest {
   method: string
@@ -74,14 +75,20 @@ function encodedPath(path: string): string {
  */
 const SERVED_ON_FORMER_HOST = /^\/(?:api|_nuxt)\//
 
+export interface AddressRedirect {
+  location: string
+  /** 301 for what has gone away, 302 for a shortened address, which may name a page of its own one day. */
+  status: 301 | 302
+}
+
 /**
- * The `Location` a request is sent to, or null where it is served. Only GET
+ * Where a request is sent to, or null where it is served. Only GET
  * and HEAD: a browser may turn any other method's 301 into a GET.
  *
  * The host in the target comes from `siteUrl` alone, and a doubled slash at
  * the start is folded: `//evil.example` in a `Location` names another host.
  */
-export function addressRedirect(request: AddressRequest, site: SiteAddress): string | null {
+export function addressRedirect(request: AddressRequest, site: SiteAddress): AddressRedirect | null {
   if (request.method !== 'GET' && request.method !== 'HEAD') return null
   // An absolute or empty request target names no path of ours.
   if (!request.url.startsWith('/')) return null
@@ -92,7 +99,8 @@ export function addressRedirect(request: AddressRequest, site: SiteAddress): str
   const former = isFormerHost(request.host, site)
   if (former && SERVED_ON_FORMER_HOST.test(path)) return null
   const successor = successorPath(path)
-  if (!former && successor === null) return null
-  const target = withRequestQuery(successor ?? encodedPath(path), query)
-  return `${(former ? site.siteUrl : site.base).replace(/\/+$/, '')}${target}`
+  const list = successor === null ? listOfShortenedPath(path) : null
+  if (!former && successor === null && list === null) return null
+  const target = withRequestQuery(successor ?? list ?? encodedPath(path), query)
+  return { location: `${(former ? site.siteUrl : site.base).replace(/\/+$/, '')}${target}`, status: list === null ? 301 : 302 }
 }

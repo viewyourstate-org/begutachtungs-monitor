@@ -26,6 +26,7 @@ import { euInitiativeId } from '#shared/utils/eu'
 import { EU_VORHABEN_PATH, LEVEL_PAGE_NAME_DE } from '#shared/utils/levelPaths'
 import { euPagePath } from '#shared/utils/pagePaths'
 import { todayIso } from '#shared/utils/format'
+import { toCanonicalAddress } from '~/composables/toCanonicalAddress'
 import { EU_INITIATIVE_DE as DE, euInitiativeView } from '~/utils/euInitiative'
 import { allRoutesLink } from '~/utils/spine'
 import { EU_WEGE_LINK, euWegFor, wegHref } from '~/utils/wege'
@@ -35,11 +36,8 @@ definePageMeta({
   // plain one; anything that is no number still 404s below.
   middleware: [
     (to) => {
-      const raw = String(to.params.id ?? '')
-      const plain = raw.replace(/^0+(?=\d)/, '')
-      if (raw !== plain && euInitiativeId(plain) !== null) {
-        return navigateTo({ path: euPagePath('initiative', plain), query: to.query, hash: to.hash }, { redirectCode: 301 })
-      }
+      const id = String(to.params.id ?? '').replace(/^0+(?=\d)/, '')
+      if (euInitiativeId(id) !== null) return toCanonicalAddress(to, euPagePath('initiative', id))
     },
   ],
 })

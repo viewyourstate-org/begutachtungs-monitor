@@ -48,7 +48,6 @@ import type { SiteFeedbackRoundFigures, SiteFeedbackState } from '#shared/utils/
 import { monthOfDay } from '#shared/utils/siteFeedbackRounds'
 import { formatNumberDe } from '#shared/utils/format'
 import { PAGE_NAME_DE } from '#shared/utils/pageNames'
-import { successorPath } from '#shared/utils/formerPaths'
 
 /** The tabs, in the order the page shows the statuses. */
 export const SITE_FEEDBACK_STATUS_DE: Readonly<Record<SiteFeedbackStatus, string>> = {
@@ -174,16 +173,13 @@ export function siteFeedbackShowsExpired(rounds: readonly SiteFeedbackRoundFigur
 /**
  * „Begutachtung im Bund in Zahlen" for `/zahlen`, for „Umgesetzt auf der Seite …"
  * at a concern; the address itself where the page has no name
- * (`PAGE_NAME_DE`: a page of one draft, law or Anliegen has none). A page
- * that moved goes by its present address (`successorPath`): `/entwuerfe` is
- * „Entwürfe des Bundes", a draft's old address its new one.
+ * (`PAGE_NAME_DE`: a page of one draft, law or Anliegen has none). The data
+ * holds present addresses only (`tests/formerPaths.test.ts`).
  */
 export function pageNameDe(path: string): string {
-  const stripped = path.split(/[?#]/)[0]!.replace(/(.)\/$/, '$1')
-  const present = successorPath(stripped)?.split('?')[0]
-  const bare = present ?? stripped
+  const bare = path.split(/[?#]/)[0]!.replace(/(.)\/$/, '$1')
   const name = Object.hasOwn(PAGE_NAME_DE, bare) ? PAGE_NAME_DE[bare as keyof typeof PAGE_NAME_DE] : undefined
-  return name ? `„${name}“` : present ?? path
+  return name ? `„${name}“` : path
 }
 
 /**

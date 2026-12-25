@@ -4,6 +4,7 @@
  * the video room: the page carries the room's link, and stays right if the
  * room changes after the file was saved.
  */
+import { SITE_NAME } from '#shared/utils/siteName'
 import { WORKSHOP_NAME_DE, WORKSHOP_PATH, type Workshop } from '#shared/utils/workshop'
 import { FEED_UID_DOMAIN, escapeIcsText, foldIcsLine } from './feeds'
 
@@ -15,7 +16,7 @@ export function buildWorkshopIcs(siteUrl: string, workshop: Workshop): string {
   const lines = [
     'BEGIN:VCALENDAR',
     'VERSION:2.0',
-    'PRODID:-//Gesetzgebungsmonitor//Workshop//DE',
+    `PRODID:-//${SITE_NAME}//Workshop//DE`,
     'CALSCALE:GREGORIAN',
     'METHOD:PUBLISH',
     'BEGIN:VEVENT',

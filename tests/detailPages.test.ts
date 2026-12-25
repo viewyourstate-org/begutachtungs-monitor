@@ -56,6 +56,12 @@ describe('the detail pages', () => {
     expect(missing).toEqual([])
   })
 
+  it('each send any other spelling of their address to the one (`toCanonicalAddress`, 25.12.2026)', () => {
+    // The router matches path words in any case, so without it two addresses name themselves canonical for one page.
+    for (const f of detailRoutes()) expect(readFileSync(join(PAGES, f), 'utf8'), f).toMatch(/return toCanonicalAddress\(to, |canonicalAnliegen\('[a-z-]+', to\)/)
+    expect(readFileSync(join(ROOT, 'app/utils/anliegenAddress.ts'), 'utf8')).toContain('return toCanonicalAddress(to, anliegenPath(root))')
+  })
+
   it('the skeleton components render DetailPage themselves', () => {
     for (const c of SKELETON_COMPONENTS) {
       expect(read(join(ROOT, 'app/components', `${c}.vue`)), c).toContain('<DetailPage')

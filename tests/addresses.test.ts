@@ -4,15 +4,17 @@ import { describe, expect, it } from 'vitest'
 import { addressRedirect, withRequestQuery, type AddressRequest, type SiteAddress } from '../server/utils/http/addresses'
 
 /**
- * When a request is answered with a 301 (`server/utils/http/addresses.ts`,
+ * When a request is sent on (`server/utils/http/addresses.ts`,
  * 25.12.2026). What costs if it breaks: a former host that sends a reader
  * round in a circle or to somebody else's, or cuts off a tab that was open
  * before the move.
  */
 
 const SITE: SiteAddress = { siteUrl: 'https://neu.example', formerHosts: 'alt.example, noch-aelter.example', base: '/' }
-const ask = (request: Partial<AddressRequest>, site: Partial<SiteAddress> = {}) =>
+const redirectOf = (request: Partial<AddressRequest>, site: Partial<SiteAddress> = {}) =>
   addressRedirect({ method: 'GET', url: '/', host: 'neu.example', ...request }, { ...SITE, ...site })
+/** Where it leads, null where it is served. */
+const ask = (...of: Parameters<typeof redirectOf>) => redirectOf(...of)?.location ?? null
 
 describe('withRequestQuery', () => {
   it('carries the request\'s query over, before a parameter of the same name the successor brings', () => {
@@ -34,6 +36,13 @@ describe('on the site\'s own host', () => {
 
   it('puts the path the site sits below back in front', () => {
     expect(ask({ url: '/entwuerfe/XXVIII/88' }, { base: '/at/', siteUrl: 'https://neu.example/at' })).toBe('/at/bund/entwuerfe/XXVIII/88')
+  })
+
+  it('is for good where the address has gone away, and only for this once where its end is cut off', () => {
+    expect(redirectOf({ url: '/entwuerfe/XXVIII/88' })?.status).toBe(301)
+    expect(redirectOf({ url: '/zahlen', host: 'alt.example' })?.status).toBe(301)
+    expect(redirectOf({ url: '/bund/petitionen?q=wald' })).toEqual({ location: '/bund/anliegen?art=petition&q=wald', status: 302 })
+    expect(redirectOf({ url: '/bund/petitionen', host: 'alt.example' })).toEqual({ location: 'https://neu.example/bund/anliegen?art=petition', status: 302 })
   })
 
   it('serves everything else', () => {

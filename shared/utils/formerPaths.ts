@@ -40,7 +40,7 @@ import {
   landOfListSlug,
 } from './levelPaths'
 import { isGazetteNumber, isLandAntragId, isLandDraftNumber } from './pageNumbers'
-import { bundPageKindOf, bundPagePath, euPageKindOf, landPageKindOf, type BundPageKind } from './pagePaths'
+import { anliegenPageKindOf, bundPageKindOf, bundPagePath, euPageKindOf, landPageKindOf, type BundPageKind } from './pagePaths'
 import { draftPath, itemKindOfSegment, itemPath, risDraftPath } from './procedureRoot'
 import { RIS_ID_RE } from './risConsultations'
 import { VISION_CHANGES_PATH } from './visionAddress'
@@ -177,9 +177,14 @@ const BUND_LIST_QUERY: Readonly<Partial<Record<BundPageKind, string>>> = {
  * it, and to the period where the address still carries one. The drafts are
  * the exception: `/bund/entwuerfe` is their list, and `/bund/entwuerfe/XXVIII`
  * is a 404, as `/entwuerfe/XXVIII` was.
+ *
+ * NOT A SUCCESSOR: the address has not gone away, it never was one, and a
+ * list of its own may take it one day. So the server leads there with a 302,
+ * which no browser keeps, and `isSitePage` does not take it for a page.
  */
-function shortenedSuccessor(parts: readonly string[]): string | null {
-  const [base, second, third, fourth, ...more] = parts
+export function listOfShortenedPath(path: string): string | null {
+  const [level, second, third, fourth, ...more] = partsOf(path)?.map((part) => part.toLowerCase()) ?? []
+  const base = `/${level}`
   if (!second || more.length) return null
   if (base === LAENDER_PATH) {
     const land = landOfListSlug(second)
@@ -199,9 +204,8 @@ function shortenedSuccessor(parts: readonly string[]): string | null {
   // A Petition an den Bundesrat has no period, so what follows is its number; a law's year is no period either.
   const gp = third && kind !== 'petition-bundesrat' && kind !== 'gesetz' ? periodOf(third) : null
   if (third && !gp && !(kind === 'gesetz' && isYear(third))) return null
-  const isAnliegen = kind === 'petition' || kind === 'buergerinitiative' || kind === 'volksbegehren' || kind === 'petition-bundesrat'
   const query = [BUND_LIST_QUERY[kind], gp ? `gp=${gp}` : null].filter(Boolean).join('&')
-  return `${isAnliegen ? BUND_ANLIEGEN_PATH : BUND_DRAFTS_PATH}${query ? `?${query}` : ''}`
+  return `${anliegenPageKindOf(second) ? BUND_ANLIEGEN_PATH : BUND_DRAFTS_PATH}${query ? `?${query}` : ''}`
 }
 
 /** A path's parts, decoded, one slash at the end ignored; null for what no address of the site looks like. */
@@ -227,6 +231,5 @@ export function successorPath(path: string): string | null {
   if (!parts) return null
   const [first, ...rest] = parts
   const word = first!.toLowerCase()
-  if (Object.hasOwn(FORMER, word)) return FORMER[word]!(rest)
-  return shortenedSuccessor([`/${word}`, ...rest.map((part) => part.toLowerCase())])
+  return Object.hasOwn(FORMER, word) ? FORMER[word]!(rest) : null
 }

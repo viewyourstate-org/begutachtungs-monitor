@@ -26,6 +26,7 @@ import { euProposalAddress } from '#shared/utils/eu'
 import { EU_VORHABEN_PATH, LEVEL_PAGE_NAME_DE } from '#shared/utils/levelPaths'
 import { euPagePath } from '#shared/utils/pagePaths'
 import { todayIso } from '#shared/utils/format'
+import { toCanonicalAddress } from '~/composables/toCanonicalAddress'
 import { EU_VORSCHLAG_DE as DE, euVorschlagView } from '~/utils/euVorschlag'
 import { allRoutesLink } from '~/utils/spine'
 import { EU_WEGE_LINK, euWegFor, wegHref } from '~/utils/wege'
@@ -36,11 +37,8 @@ definePageMeta({
   middleware: [
     (to) => {
       const year = String(to.params.year ?? '')
-      const raw = String(to.params.number ?? '')
-      const plain = raw.replace(/^0+(?=\d)/, '')
-      if (raw !== plain && euProposalAddress(year, plain, todayIso()) !== null) {
-        return navigateTo({ path: euPagePath('vorschlag', year, plain), query: to.query, hash: to.hash }, { redirectCode: 301 })
-      }
+      const number = String(to.params.number ?? '').replace(/^0+(?=\d)/, '')
+      if (euProposalAddress(year, number, todayIso()) !== null) return toCanonicalAddress(to, euPagePath('vorschlag', year, number))
     },
   ],
 })

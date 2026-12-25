@@ -1,6 +1,7 @@
 /**
- * Former addresses and former hosts answer 301 (`utils/http/addresses.ts`
- * decides, `shared/utils/formerPaths.ts` knows the addresses). Before
+ * Former addresses and former hosts answer 301, a shortened address leads to
+ * its list (`utils/http/addresses.ts` decides, `shared/utils/formerPaths.ts`
+ * knows the addresses). Before
  * `guard.ts`, by the file name Nitro orders middleware by: a redirect costs
  * nothing upstream, and an address no longer served needs no budget.
  *
@@ -14,9 +15,9 @@ import { isInProcessRequest } from '../utils/http/rateLimit'
 export default defineEventHandler((event) => {
   if (isInProcessRequest(event.node.req.socket?.remoteAddress)) return
   const config = useRuntimeConfig(event)
-  const target = addressRedirect(
+  const redirect = addressRedirect(
     { method: event.method, url: event.path, host: getRequestHeader(event, 'host') },
     { siteUrl: config.public.siteUrl, formerHosts: config.formerHosts, base: config.app.baseURL },
   )
-  if (target) return sendRedirect(event, target, 301)
+  if (redirect) return sendRedirect(event, redirect.location, redirect.status)
 })

@@ -43,6 +43,7 @@ import { EXCEPT_CLOSED_DE } from '#shared/utils/laender'
 import { EU_COUNTRY_PATH } from '#shared/utils/levelPaths'
 import { euActPageKindOf, euPagePath } from '#shared/utils/pagePaths'
 import { todayIso } from '#shared/utils/format'
+import { toCanonicalAddress } from '~/composables/toCanonicalAddress'
 import { euActCredits, euActPageView } from '~/utils/euKarte'
 import { euRailView } from '~/utils/euRail'
 import { allRoutesLink } from '~/utils/spine'
@@ -55,15 +56,10 @@ definePageMeta({
   // no act still 404s below.
   middleware: [
     (to) => {
-      const word = String(to.params.kind ?? '')
+      const kind = euActPageKindOf(String(to.params.kind ?? '').toLowerCase())
       const year = String(to.params.year ?? '')
-      const number = String(to.params.number ?? '')
-      const kind = euActPageKindOf(word.toLowerCase())
-      const plain = number.replace(/^0+(?=\d)/, '')
-      if (!kind || !euActCelex(kind, year, plain)) return
-      if (word !== word.toLowerCase() || number !== plain) {
-        return navigateTo({ path: euPagePath(kind, year, plain), query: to.query, hash: to.hash }, { redirectCode: 301 })
-      }
+      const number = String(to.params.number ?? '').replace(/^0+(?=\d)/, '')
+      if (kind && euActCelex(kind, year, number)) return toCanonicalAddress(to, euPagePath(kind, year, number))
     },
   ],
 })

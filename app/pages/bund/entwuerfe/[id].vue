@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { BUND_BACK_DE, WEGE_PATH } from '#shared/utils/levelPaths'
+import { toCanonicalAddress } from '~/composables/toCanonicalAddress'
 import { SECTION_ID } from '~/utils/detailPage'
 import { wegFor, wegHref } from '~/utils/wege'
 import { LONG_TITLE_CLAMP_CHARS, ledeLongTitle } from '~/utils/longTitle'
@@ -47,6 +48,12 @@ import { risSource, type SourceEntry } from '#shared/utils/provenance'
  * Erläuterungen are the only orientation the procedure offers.
  */
 definePageMeta({
+  middleware: [
+    (to) => {
+      const id = String(to.params.id ?? '')
+      if (RIS_ID_RE.test(id)) return toCanonicalAddress(to, risDraftPath(id))
+    },
+  ],
   // The only thing separating this route from a typo under `/bund/entwuerfe`:
   // anything that is not a RIS document id 404s here instead of rendering
   // an error state for a draft that never existed.

@@ -9,6 +9,7 @@ import { landDiffKey, landExplanationsKey, landLawGroupTitle, landReasoningKey, 
 import { landStationPairQuestion } from '#shared/utils/lawStations'
 import { LAND_STATION_AS_LAW, LAND_TEXT_IN, LAND_TEXT_LABEL, landComparisonAnchor } from '#shared/utils/landTextStations'
 import { UNTITLED_TEXT_DE } from '#shared/utils/risConsultations'
+import { SITE_NAME } from '#shared/utils/siteName'
 import { displayId, extraHeading, renumberedFrom, unitName } from '#shared/utils/unitName'
 import { BADGE_CLASS, CHECK_PILL_DE, type DiffBadge, PILL_CLASS, UNCHECKED_PILL, badgeCounts, badgeLabels } from '~/utils/diffBadges'
 import { IN_FORCE_MARK, moveTargets, reachesGroups, renumberedNote, withheldGroups, withheldMatches, type Reach } from '~/utils/landWithheld'
@@ -656,7 +657,7 @@ const hasUnits = computed(() => units.value.length > 0)
             {{ doc.publisher }}: <ExternalLink v-if="doc.url" :href="doc.url" class="link-muted">{{ doc.label }}</ExternalLink><template v-else>{{ doc.label }}</template>
           </template>
         </span>
-        <span>{{ ofDraft ? 'Lesart und Abgleich' : 'Vergleich' }}: Gesetzgebungsmonitor</span>
+        <span>{{ ofDraft ? 'Lesart und Abgleich' : 'Vergleich' }}: {{ SITE_NAME }}</span>
         <template v-if="ofDraft" #method>
           <MethodLandGegenueberstellung :land="land" />
         </template>

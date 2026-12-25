@@ -23,10 +23,18 @@
 import { EXCEPT_CLOSED_DE } from '#shared/utils/laender'
 import { BUND_BACK_DE } from '#shared/utils/levelPaths'
 import { isGazetteNumber } from '#shared/utils/pageNumbers'
+import { bundPagePath } from '#shared/utils/pagePaths'
 import type { BundLandActResponse } from '#shared/types'
+import { toCanonicalAddress } from '~/composables/toCanonicalAddress'
 import { bundLandActPageView } from '~/utils/bundesrecht'
 
 definePageMeta({
+  middleware: [
+    (to) => {
+      const { year, number } = to.params as Record<string, unknown>
+      if (isGazetteNumber(String(year ?? ''), String(number ?? ''))) return toCanonicalAddress(to, bundPagePath('gesetz', String(year), String(number)))
+    },
+  ],
   validate: (route) => isGazetteNumber(String(route.params.year ?? ''), String(route.params.number ?? '')),
 })
 

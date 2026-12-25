@@ -16,7 +16,8 @@
  */
 import type { LandCode } from '#shared/types'
 import { LAND_CODES, LAND_SLUG } from '#shared/utils/laender'
-import { bundPageKindOf, euPageKindOf, landPageKindOf } from '#shared/utils/pagePaths'
+import { anliegenIsBundesrat } from '#shared/utils/anliegen'
+import { anliegenPageKindOf, bundPageKindOf, euPageKindOf, itemPageKindOf, landPageKindOf } from '#shared/utils/pagePaths'
 import { VISION_GAPS_PATH, VISION_PATH, VISION_CHANGES_PATH } from '#shared/utils/visionAddress'
 import {
   BUND_ANLIEGEN_PATH,
@@ -222,26 +223,16 @@ function isExcluded(path: string): boolean {
 /** `/bund/<word>/…`: `rest` is what stands behind the word. */
 function bundTreffer(word: string, rest: readonly string[]): Treffer | null {
   const kind = bundPageKindOf(word)
-  switch (kind) {
-    case null:
-      return null
-    case 'entwurf':
-      // `<gp>/<nr>`, or the RIS id alone for a draft without a Gegenstand at Parliament; the calendar file below either.
-      if (rest.at(-1) === 'frist.ics') return rest.length === 2 || rest.length === 3 ? { klasse: 'frist-kalender' } : null
-      return rest.length === 1 || rest.length === 2 ? { klasse: 'entwurf-bund' } : null
-    case 'gesetz':
-      return rest.length === 2 ? { klasse: 'grundsatzgesetz' } : null
-    // The Bundesrat has no period, so its petitions' number stands alone.
-    case 'petition-bundesrat':
-      return rest.length === 1 ? { klasse: 'anliegen-gegenstand' } : null
-    case 'petition':
-    case 'buergerinitiative':
-    case 'volksbegehren':
-      return rest.length === 2 ? { klasse: 'anliegen-gegenstand' } : null
-    // An item's own page, whatever its kind.
-    default:
-      return rest.length === 2 ? { klasse: 'vorlage-bund' } : null
+  if (kind === 'entwurf') {
+    // `<gp>/<nr>`, or the RIS id alone for a draft without a Gegenstand at Parliament; the calendar file below either.
+    if (rest.at(-1) === 'frist.ics') return rest.length === 2 || rest.length === 3 ? { klasse: 'frist-kalender' } : null
+    return rest.length === 1 || rest.length === 2 ? { klasse: 'entwurf-bund' } : null
   }
+  if (kind === 'gesetz') return rest.length === 2 ? { klasse: 'grundsatzgesetz' } : null
+  const anliegen = anliegenPageKindOf(word)
+  // The Bundesrat has no period, so its petitions' number stands alone.
+  if (anliegen) return rest.length === (anliegenIsBundesrat(anliegen) ? 1 : 2) ? { klasse: 'anliegen-gegenstand' } : null
+  return itemPageKindOf(word) && rest.length === 2 ? { klasse: 'vorlage-bund' } : null
 }
 
 /** `/laender/<slug>/…`: the Land's list, or a page below it. `/laender/alle` is fixed. */

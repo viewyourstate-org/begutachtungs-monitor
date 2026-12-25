@@ -1,4 +1,5 @@
 import siteFeedbackGroups from './shared/data/site-feedback-groups.json'
+import { SITE_NAME } from './shared/utils/siteName'
 
 /** Where this site was until it moved to `siteUrl`. */
 const FORMER_HOST = 'begutachtungs-monitor.at'
@@ -273,7 +274,7 @@ export default defineNuxtConfig({
         {
           rel: 'alternate',
           type: 'application/rss+xml',
-          title: 'Gesetzgebungsmonitor – RSS',
+          title: `${SITE_NAME} – RSS`,
           href: '/feed.xml',
         },
       ],

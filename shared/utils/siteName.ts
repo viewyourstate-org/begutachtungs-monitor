@@ -1,5 +1,7 @@
 /**
  * The site's name, and the one it had until the move of December 2026.
+ * Labels and titles read it from here; running text writes the name out,
+ * since German inflects it.
  *
  * Whoever knew the monitor under its former name looks for it under that
  * name, so for about half a year the header, the homepage's title and the

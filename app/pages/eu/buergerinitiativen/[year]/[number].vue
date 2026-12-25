@@ -26,6 +26,7 @@ import { euCitizensInitiativeAddress, euCitizensInitiativeReference } from '#sha
 import { EU_ANLIEGEN_PATH, LEVEL_PAGE_NAME_DE } from '#shared/utils/levelPaths'
 import { euPagePath } from '#shared/utils/pagePaths'
 import { todayIso } from '#shared/utils/format'
+import { toCanonicalAddress } from '~/composables/toCanonicalAddress'
 import { EU_BUERGERINITIATIVE_DE as DE, euBuergerinitiativeView } from '~/utils/euBuergerinitiative'
 import { allRoutesLink } from '~/utils/spine'
 import { wegHref } from '~/utils/wege'
@@ -37,11 +38,8 @@ definePageMeta({
   middleware: [
     (to) => {
       const year = String(to.params.year ?? '')
-      const raw = String(to.params.number ?? '')
-      const plain = raw.replace(/^0+(?=\d)/, '')
-      if (raw !== plain && euCitizensInitiativeAddress(year, plain, todayIso()) !== null) {
-        return navigateTo({ path: euPagePath('buergerinitiative', year, plain), query: to.query, hash: to.hash }, { redirectCode: 301 })
-      }
+      const number = String(to.params.number ?? '').replace(/^0+(?=\d)/, '')
+      if (euCitizensInitiativeAddress(year, number, todayIso()) !== null) return toCanonicalAddress(to, euPagePath('buergerinitiative', year, number))
     },
   ],
 })

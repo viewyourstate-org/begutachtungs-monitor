@@ -84,8 +84,8 @@ async function enactedOf(gp: string): Promise<ClosedOutcome[]> {
         /* No Ministerialentwurf, no row — and that is not a gap in the
          * data but a fact about the law: 6 of these 30 never were in
          * Begutachtung (Bundesfinanzgesetze, UWG-Novelle, measured
-         * 2026-09-18). A Gesetzgebungsmonitor showing them here would
-         * answer "aus welcher Begutachtung?" with silence.
+         * 2026-09-18). A list of what became of a Begutachtung would
+         * answer "aus welcher Begutachtung?" with silence for them.
          * `preconst` is not a universal field, so its absence is never
          * proof on its own (docs/api-exploration.md §101). */
         const pre = detail.content?.preconst ?? []

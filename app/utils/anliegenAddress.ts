@@ -8,6 +8,7 @@
 import type { RouteLocationNormalized } from 'vue-router'
 import type { AnliegenKind, AnliegenRoot } from '#shared/types'
 import { BUNDESRAT_SEGMENT, anliegenIsBundesrat, anliegenPath, anliegenRootOf } from '#shared/utils/anliegen'
+import { toCanonicalAddress } from '~/composables/toCanonicalAddress'
 
 /** The item of `kind` a route's number and period name, however the period is cased or the number padded; null where they name none. */
 export function anliegenRootOfRoute(kind: AnliegenKind, route: Pick<RouteLocationNormalized, 'params'>): AnliegenRoot | null {
@@ -15,17 +16,8 @@ export function anliegenRootOfRoute(kind: AnliegenKind, route: Pick<RouteLocatio
   return anliegenRootOf(anliegenIsBundesrat(kind) ? BUNDESRAT_SEGMENT : String(gp ?? '').toUpperCase(), kind, String(nr ?? ''))
 }
 
-/**
- * One address per item, as on the item page of a Vorlage: a lowercased
- * period or a zero-padded number 301s to the canonical address, query and
- * anchor along; an address that names no item is left to the page's
- * `validate`.
- */
+/** One address per item (`toCanonicalAddress`); an address that names none is left to the page's `validate`. */
 export function canonicalAnliegen(kind: AnliegenKind, to: RouteLocationNormalized) {
   const root = anliegenRootOfRoute(kind, to)
-  if (!root) return
-  const { gp, nr } = to.params as Record<string, unknown>
-  if (nr !== String(root.inr) || (!anliegenIsBundesrat(kind) && gp !== root.gp)) {
-    return navigateTo({ path: anliegenPath(root), query: to.query, hash: to.hash }, { redirectCode: 301 })
-  }
+  if (root) return toCanonicalAddress(to, anliegenPath(root))
 }

@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import type { NuxtError } from '#app'
 import { de } from '@nuxt/ui/locale'
+import { SITE_NAME } from '#shared/utils/siteName'
 import { NOT_FOLLOWED_DE, notFollowedOf, notFollowedVolksbegehrenDe, SOURCE_CLOSED_DE, sourceClosedOf } from '~/utils/notFollowed'
 import { PAUSE_LINES_404_DE, pauseLineFor } from '~/utils/pauseLines'
 
@@ -50,7 +51,7 @@ const description = computed(() =>
 
 useSeoMeta({ title })
 // error.vue replaces app.vue, and with it the title template.
-useHead({ titleTemplate: '%s · Gesetzgebungsmonitor' })
+useHead({ titleTemplate: `%s · ${SITE_NAME}` })
 
 function goHome() {
   clearError({ redirect: '/' })

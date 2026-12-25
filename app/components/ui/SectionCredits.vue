@@ -96,6 +96,7 @@
  */
 import { sourceLineDe, type SourceEntry } from '#shared/utils/provenance'
 import { sectionClaimOf, type OwnClaim } from '#shared/utils/sectionClaims'
+import { SITE_NAME } from '#shared/utils/siteName'
 import { REPORT_LABEL_DE, REPORT_LEAD_DE } from '~/utils/contact'
 import { SITE_FEEDBACK_PATH } from '~/utils/siteFeedback'
 
@@ -152,10 +153,10 @@ const group = useId()
   <div class="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-ink-muted">
     <span v-if="line">{{ line }}</span>
     <slot />
-    <span v-if="paired && !marked">Zeilenzuordnung: Gesetzgebungsmonitor</span>
-    <span v-if="own">{{ own }}: Gesetzgebungsmonitor</span>
-    <span v-if="paired && marked">Zeilenzuordnung und Markierung: Gesetzgebungsmonitor</span>
-    <span v-else-if="marked">Markierung: Gesetzgebungsmonitor</span>
+    <span v-if="paired && !marked">Zeilenzuordnung: {{ SITE_NAME }}</span>
+    <span v-if="own">{{ own }}: {{ SITE_NAME }}</span>
+    <span v-if="paired && marked">Zeilenzuordnung und Markierung: {{ SITE_NAME }}</span>
+    <span v-else-if="marked">Markierung: {{ SITE_NAME }}</span>
     <span v-if="asOf">Stand: {{ asOf }}</span>
     <!-- The last item of the line, its text on a line of its own under it
          (`TermNote`). In the help size (`text-sm`, as a term's definition)

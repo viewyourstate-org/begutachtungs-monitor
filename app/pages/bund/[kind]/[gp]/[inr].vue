@@ -15,6 +15,7 @@ import { GP_RE, parseInr } from '#shared/utils/gp'
 import { carriesDraft, draftRedirectOf } from '#shared/utils/motionPath'
 import { itemPageKindOf } from '#shared/utils/pagePaths'
 import { itemPath, itypOfItemKind, vorlageApiBase } from '#shared/utils/procedureRoot'
+import { toCanonicalAddress } from '~/composables/toCanonicalAddress'
 import { NOT_FOLLOWED_DE, notFollowedOf, type NotFollowed } from '~/utils/notFollowed'
 import { carriedDraftsDe, itemBylineDe, itemCiteAsDe, itemCopyDe, noRvReasonDe } from '~/utils/itemKind'
 
@@ -45,16 +46,10 @@ definePageMeta({
   // links 301 to the canonical one, query and anchor kept.
   middleware: [
     (to) => {
-      const gpParam = String(to.params.gp ?? '')
-      const kindParam = String(to.params.kind ?? '')
-      const inrParam = String(to.params.inr ?? '')
-      const gp = gpParam.toUpperCase()
-      const kind = itemPageKindOf(kindParam.toLowerCase())
-      const inr = parseInr(inrParam)
-      if (!GP_RE.test(gp) || !kind || inr === null) return
-      if (gpParam !== gp || kindParam !== kindParam.toLowerCase() || inrParam !== String(inr)) {
-        return navigateTo({ path: itemPath(gp, kind, inr), query: to.query, hash: to.hash }, { redirectCode: 301 })
-      }
+      const gp = String(to.params.gp ?? '').toUpperCase()
+      const kind = itemPageKindOf(String(to.params.kind ?? '').toLowerCase())
+      const inr = parseInr(String(to.params.inr ?? ''))
+      if (GP_RE.test(gp) && kind && inr !== null) return toCanonicalAddress(to, itemPath(gp, kind, inr))
     },
   ],
   validate: (route) =>

@@ -1,11 +1,13 @@
 import { existsSync, readFileSync, readdirSync } from 'node:fs'
 import { join, relative, sep } from 'node:path'
 import { describe, expect, it } from 'vitest'
+import { anliegenArtOf } from '../app/utils/anliegenView'
 import siteChanges from '../shared/data/site-changes.json'
 import type { LandCode, ProcedureItemKind } from '../shared/types'
 import { ANLIEGEN_KINDS, anliegenPath, anliegenRootOf } from '../shared/utils/anliegen'
+import { draftFiltersFromQuery } from '../shared/utils/draftList/filters'
 import { euActPath, euCitizensInitiativePath, euInitiativePath, euProposalPath } from '../shared/utils/eu'
-import { successorPath } from '../shared/utils/formerPaths'
+import { listOfShortenedPath, successorPath } from '../shared/utils/formerPaths'
 import { LAND_CODES, LAND_SLUG, landDraftPath, landLawPath } from '../shared/utils/laender'
 import { LAND_ANTRAEGE_FOLLOWED, landAntragPath } from '../shared/utils/landAntraege'
 import { bundPagePath } from '../shared/utils/pagePaths'
@@ -109,7 +111,8 @@ const SHORTENED: readonly (readonly [string, string])[] = [
   ['/eu/buergerinitiativen', '/eu/anliegen'],
 ]
 
-const EVERY = [...MOVED, ...CALENDARS, ...MOVED_BEFORE, ...SHORTENED]
+const FORMER = [...MOVED, ...CALENDARS, ...MOVED_BEFORE]
+const EVERY = [...FORMER, ...SHORTENED]
 
 describe('successorPath', () => {
   it('leads every page of one thing to its address below the level', () => {
@@ -127,10 +130,6 @@ describe('successorPath', () => {
     for (const [from, to] of MOVED_BEFORE) expect(successorPath(from), from).toBe(to)
   })
 
-  it('leads a present address without its end to the list of its kind', () => {
-    for (const [from, to] of SHORTENED) expect(successorPath(from), from).toBe(to)
-  })
-
   it('writes the address the way its page does, so no second redirect puts it right', () => {
     for (const [from, to] of [
       ['/entwuerfe/xxviii/88', '/bund/entwuerfe/XXVIII/88'],
@@ -145,7 +144,6 @@ describe('successorPath', () => {
       ['/eu-recht/buergerinitiative/2022/000002', '/eu/buergerinitiativen/2022/2'],
       ['/eu-recht/Richtlinie/2009/0043', '/eu/richtlinien/2009/43'],
       ['/entwuerfe/niederoesterreich/NOe%5FKJHG%5FAenderung1', '/laender/niederoesterreich/entwuerfe/NOe_KJHG_Aenderung1'],
-      ['/bund/Petitionen/xxviii', '/bund/anliegen?art=petition&gp=XXVIII'],
     ] as const) expect(successorPath(from), from).toBe(to)
   })
 
@@ -159,19 +157,46 @@ describe('successorPath', () => {
       '/bundesrecht', '/bundesrecht/2026', '/bundesrecht/2026/057', '/anliegen/XXVIII', '/anliegen/XXVIII/quatsch/5', '/anliegen/BR/petition/3', '/anliegen/XXVIII/petition-bundesrat/3',
       '/eu-recht/quatsch', '/eu-recht/vorschlag/2026', '/eu-recht/vorschlag/2026/quatsch', '/eu-recht/initiative/quatsch', '/eu-recht/richtlinie/24/1069', '/eu-recht/buergerinitiative/1999/2',
       '/datenlage/x', '/live/x', '/so-funktionierts/x',
-      '/bund/vorlagen/quatsch', '/bund/quatsch', '/bund/gesetze/XXVIII', '/laender/quatsch/entwuerfe', '/laender/salzburg/quatsch', '/laender/salzburg/entwuerfe/2026/x', '/eu/quatsch', '/eu/initiativen/2024',
       '', 'entwuerfe', '//entwuerfe/XXVIII/88', '/entwuerfe//88', '/entwuerfe/%E0%A4%A', '/constructor', '/__proto__/x',
       // One part that decodes into two names no page.
       '/entwuerfe/XXVIII%2F88',
     ]) expect(successorPath(path), path).toBeNull()
   })
 
-  it('keeps `/bund/entwuerfe/<GP>` the 404 `/entwuerfe/<GP>` was', () => {
-    expect(successorPath('/bund/entwuerfe/XXVIII')).toBeNull()
+  it('names none for a present address, a shortened one included', () => {
+    for (const [from] of SHORTENED) expect(successorPath(from), from).toBeNull()
   })
 })
 
-describe('what an old address leads to', () => {
+describe('listOfShortenedPath', () => {
+  it('leads a present address without its end to the list of its kind', () => {
+    for (const [from, to] of SHORTENED) expect(listOfShortenedPath(from), from).toBe(to)
+    expect(listOfShortenedPath('/bund/Petitionen/xxviii/')).toBe('/bund/anliegen?art=petition&gp=XXVIII')
+  })
+
+  it('names filters the lists read: a renamed one would show the whole list', () => {
+    const filters = (path: string) => draftFiltersFromQuery(Object.fromEntries(new URLSearchParams(listOfShortenedPath(path)!.split('?')[1])))
+    expect(filters('/bund/antraege/XXVIII')).toMatchObject({ weg: ['klubs'], gp: 'XXVIII' })
+    expect(filters('/bund/ausschussantraege')).toMatchObject({ weg: ['ausschuesse'] })
+    expect(filters('/bund/staatsvertraege')).toMatchObject({ norm: 'staatsvertrag' })
+    expect(filters('/bund/gesetze')).toMatchObject({ stations: ['bgbl'], norm: 'gesetz' })
+    for (const kind of ANLIEGEN_KINDS) {
+      const query = new URLSearchParams(listOfShortenedPath(bundPagePath(kind))!.split('?')[1])
+      expect(anliegenArtOf(query.get('art')), kind).toBe(kind)
+    }
+  })
+
+  it('names none where no list holds the kind, and none for a page', () => {
+    // `/bund/entwuerfe` is a list itself, and `/bund/entwuerfe/<GP>` the 404 `/entwuerfe/<GP>` was.
+    for (const path of [
+      '/', '/bund', '/bund/entwuerfe', '/bund/entwuerfe/XXVIII', '/bund/anliegen', '/bund/petitionen/XXVIII/3', '/bund/vorlagen/quatsch', '/bund/quatsch', '/bund/gesetze/XXVIII',
+      '/laender', '/laender/alle', '/laender/salzburg', '/laender/quatsch/entwuerfe', '/laender/salzburg/quatsch', '/laender/salzburg/entwuerfe/2026/x',
+      '/eu', '/eu/anliegen', '/eu/quatsch', '/eu/initiativen/2024', '/entwuerfe', '', 'bund/petitionen', '//bund/petitionen', '/bund/petitionen/%E0%A4%A',
+    ]) expect(listOfShortenedPath(path), path).toBeNull()
+  })
+})
+
+describe('what an old or a shortened address leads to', () => {
   /** `app/pages/bund/entwuerfe/[gp]/[inr].vue` or `server/routes/….get.ts` as a pattern for the addresses it answers. */
   const files = (dir: string): string[] => readdirSync(dir, { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? files(join(dir, e.name)) : [join(dir, e.name)]))
   const calendars = files(join(ROOT, 'server/routes')).filter((f) => f.endsWith('frist.ics.get.ts')).map((f) => {
@@ -195,7 +220,10 @@ describe('what an old address leads to', () => {
   })
 
   it('has not gone away itself: one step, never a chain', () => {
-    for (const [from, to] of EVERY) expect(successorPath(to.split('?')[0]!), `${from} → ${to}`).toBeNull()
+    for (const [from, to] of EVERY) {
+      expect(successorPath(to.split('?')[0]!), `${from} → ${to}`).toBeNull()
+      expect(listOfShortenedPath(to.split('?')[0]!), `${from} → ${to}`).toBeNull()
+    }
   })
 
   it('is no page file any more', () => {
@@ -228,7 +256,7 @@ describe('the links of today', () => {
     ]
     expect(new Set(built).size).toBe(built.length)
     for (const path of built) {
-      expect(successorPath(path), path).toBeNull()
+      expect(successorPath(path) ?? listOfShortenedPath(path), path).toBeNull()
       if (!path.startsWith('/laender/niederoesterreich/entwuerfe/')) expect(isSitePage(path), path).toBe(true)
     }
   })

@@ -147,16 +147,11 @@ describe('pageNameDe', () => {
     expect(pageNameDe('/zahlen#frist')).toBe('„Begutachtung im Bund in Zahlen“')
     expect(pageNameDe('/')).toBe('„Startseite“')
     expect(pageNameDe('/bund/entwuerfe/XXVIII/166')).toBe('/bund/entwuerfe/XXVIII/166')
-    // One written before the pages moved below their levels (25.12.2026) names the address of today.
-    expect(pageNameDe('/entwuerfe/XXVIII/166')).toBe('/bund/entwuerfe/XXVIII/166')
     expect(pageNameDe('/constructor')).toBe('/constructor')
   })
 
-  it('names a page that moved by its successor (10.12.2026)', () => {
-    expect(pageNameDe('/entwuerfe')).toBe('„Entwürfe des Bundes“')
-    expect(pageNameDe('/entwuerfe/')).toBe('„Entwürfe des Bundes“')
-    expect(pageNameDe('/anliegen')).toBe(pageNameDe('/bund/anliegen'))
-    // „EU-Recht in Österreich" kept its address and its name (10.12.2026).
+  it('knows the lists by their addresses of today; `formerPaths.test.ts` keeps an old one out of the data', () => {
+    expect(pageNameDe('/bund/entwuerfe')).toBe('„Entwürfe des Bundes“')
     expect(pageNameDe('/eu-recht')).toBe('„EU-Recht in Österreich“')
   })
 })

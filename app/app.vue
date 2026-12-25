@@ -24,7 +24,7 @@ useSeoMeta({
   ogImage: `${siteUrl}/og.png`,
   ogImageWidth: 1200,
   ogImageHeight: 630,
-  ogImageAlt: 'Gesetzgebungsmonitor – Was wurde aus den Stellungnahmen?',
+  ogImageAlt: `${SITE_NAME} – Was wurde aus den Stellungnahmen?`,
   twitterCard: 'summary_large_image',
 })
 </script>

@@ -31,7 +31,7 @@ import { landDraftDate } from '../../shared/utils/draftOrder'
 import { withoutNumberCalendarDe } from '../../shared/utils/landWithoutNumber'
 import { VISION_GAPS_PATH, VISION_PATH, VISION_CHANGES_PATH } from '../../shared/utils/visionAddress'
 import { draftPath, itemPath, risDraftPath } from '../../shared/utils/procedureRoot'
-import { SITE_NAME_INTRODUCED_DE } from '../../shared/utils/siteName'
+import { SITE_NAME, SITE_NAME_INTRODUCED_DE } from '../../shared/utils/siteName'
 import { SECOND_ROUND_CLAUSE, openVorlageWordDe, vorlageOfParliamentUrl } from '../../shared/utils/secondRound'
 
 /** Draft page URL inside the monitor. */
@@ -708,7 +708,7 @@ export function buildIcsCalendar(
   const lines: string[] = [
     'BEGIN:VCALENDAR',
     'VERSION:2.0',
-    'PRODID:-//Gesetzgebungsmonitor//Fristen//DE',
+    `PRODID:-//${SITE_NAME}//Fristen//DE`,
     'CALSCALE:GREGORIAN',
     'METHOD:PUBLISH',
     `X-WR-CALNAME:${escapeIcsText(name)}`,

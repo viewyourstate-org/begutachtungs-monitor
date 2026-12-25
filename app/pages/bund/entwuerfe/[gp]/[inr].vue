@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { BUND_BACK_DE } from '#shared/utils/levelPaths'
+import { toCanonicalAddress } from '~/composables/toCanonicalAddress'
 import { SECTION_ID } from '~/utils/detailPage'
 import type { AmendedLawsResponse, DraftDetail, RvStatementsResponse } from '#shared/types'
 import type { ComparisonId, StationContext, StationId } from '~/utils/spine'
@@ -45,14 +46,9 @@ definePageMeta({
   // (both were dropped until 22.10.2026).
   middleware: [
     (to) => {
-      const gpParam = String(to.params.gp ?? '')
-      const inrParam = String(to.params.inr ?? '')
-      const gp = gpParam.toUpperCase()
-      const inr = parseInr(inrParam)
-      if (!GP_RE.test(gp) || inr === null) return
-      if (gpParam !== gp || inrParam !== String(inr)) {
-        return navigateTo({ path: draftPath(gp, inr), query: to.query, hash: to.hash }, { redirectCode: 301 })
-      }
+      const gp = String(to.params.gp ?? '').toUpperCase()
+      const inr = parseInr(String(to.params.inr ?? ''))
+      if (GP_RE.test(gp) && inr !== null) return toCanonicalAddress(to, draftPath(gp, inr))
     },
   ],
   // Case-insensitive so the middleware gets to redirect regardless of
