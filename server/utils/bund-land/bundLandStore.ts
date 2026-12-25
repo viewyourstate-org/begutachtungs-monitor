@@ -9,6 +9,7 @@
  */
 import type { LandCode, TraceLink } from '../../../shared/types'
 import { createFactStore, type StoreEntry, type StoreFile } from '../cache/factStore'
+import { isClosedLandKey } from '../eu/euMapStore'
 import type { Ausfuehrung } from './ausfuehrung'
 import { BUND_LAND_READER_VERSION } from './readerVersion'
 
@@ -21,4 +22,4 @@ export interface LandAusfuehrungFact {
 export type BundLandStoreEntry = StoreEntry<LandAusfuehrungFact>
 export type BundLandStoreFile = StoreFile<LandAusfuehrungFact, LandCode>
 
-export const bundLandStore = createFactStore<LandAusfuehrungFact, LandCode>({ subdir: 'bund-land', shape: 1, readerVersion: BUND_LAND_READER_VERSION, label: 'bund-land' })
+export const bundLandStore = createFactStore<LandAusfuehrungFact, LandCode>({ subdir: 'bund-land', shape: 1, readerVersion: BUND_LAND_READER_VERSION, label: 'bund-land', closedKey: isClosedLandKey })

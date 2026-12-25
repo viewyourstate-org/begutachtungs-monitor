@@ -419,6 +419,8 @@ describe('switching a source on', () => {
       expect(sources[0]!.state).not.toBe('outOfScope')
       const { laenderReadDe: read9, EXCEPT_CLOSED_DE, unansweredLandState } = await import('../shared/utils/laender')
       expect([read9('gen'), EXCEPT_CLOSED_DE, unansweredLandState('ktn')]).toEqual(['der neun Länder', '', 'unavailable'])
+      const { isClosedLandKey, landKey } = await import('../server/utils/eu/euMapStore')
+      expect(isClosedLandKey(landKey('ktn', '2026-1'))).toBe(false)
       const { LAENDER_LIST_DE: copy, landListLedeDe: lede } = await import('../app/utils/draftListCopy')
       expect(copy.lede).toContain('der neun Länder')
       expect(lede('ktn')).not.toContain('zeigt der Monitor nicht')
