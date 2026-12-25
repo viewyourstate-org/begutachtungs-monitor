@@ -1,6 +1,6 @@
 ---
 name: research-memo
-description: Research a new source, country, Land, data set, participation route or stage of lawmaking before anything is built for the Begutachtungs-Monitor. Check the licence first, write a sourced German memo in docs/research/, offer options with costs, stop and report, then write an implementation plan once the maintainer has decided. Use when the maintainer asks "can we follow X?", "what would it take to add Germany / the EU cycle / this register?", "research whether…" or "why is X not possible?", and before writing a reader for any source the monitor does not read yet.
+description: Research a new source, country, Land, data set, participation route or stage of lawmaking before anything is built for the Gesetzgebungsmonitor. Check the licence first, write a sourced German memo in docs/research/, offer options with costs, stop and report, then write an implementation plan once the maintainer has decided. Use when the maintainer asks "can we follow X?", "what would it take to add Germany / the EU cycle / this register?", "research whether…" or "why is X not possible?", and before writing a reader for any source the monitor does not read yet.
 ---
 
 # Research memo

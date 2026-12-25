@@ -2,6 +2,7 @@
 // Used only in the template: imported explicitly (a template-only helper is not auto-imported at runtime).
 import { DATEN_PAGES, DATEN_PATH } from '#shared/utils/daten'
 import { isAtOrBelow, levelOfPath } from '#shared/utils/levelPaths'
+import { SITE_NAME, SITE_NAME_FORMER_NOTE_DE } from '#shared/utils/siteName'
 import { SITE_NAV, type SiteNavId } from '~/utils/siteNav'
 
 const route = useRoute()
@@ -114,7 +115,9 @@ const searchCurrent = computed(() => isAtOrBelow(route.path, SEARCH.to))
             aria-hidden="true"
             class="inline-flex size-6 shrink-0 items-center justify-center rounded-md bg-mark font-heading text-[15px] font-semibold text-ink"
           >§</span>
-          <span class="font-heading text-lg leading-tight font-semibold">Begutachtungs-Monitor</span>
+          <span class="font-heading text-lg leading-tight font-semibold">{{ SITE_NAME }}</span>
+          <!-- For readers who come by the former name (`siteName.ts`). -->
+          <span v-if="SITE_NAME_FORMER_NOTE_DE" class="col-start-2 text-xs text-ink-secondary">{{ SITE_NAME_FORMER_NOTE_DE }}</span>
           <!-- The highlighter (yellow's one meaning) under the motto's first
                half: „view your state" is the name a move would give the
                site (ViewYourState; set aside on 09.12.2026), and the header

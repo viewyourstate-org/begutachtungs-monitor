@@ -8,7 +8,7 @@
 
   A `<dl>` in the caller's `prose-flow`, the term the answer itself
   (docs/decisions/ui.md, „A method text is the credit line in full
-  sentences"): the line names „Zuordnung: Begutachtungs-Monitor", and this
+  sentences"): the line names „Zuordnung: Gesetzgebungsmonitor", and this
   says how. The motion's own page says the same from its side
   (`MethodEntwurfZuordnung`); the shared words are `itemKind.ts`'s.
 

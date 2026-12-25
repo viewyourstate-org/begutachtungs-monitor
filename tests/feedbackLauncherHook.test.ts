@@ -50,7 +50,7 @@ describe('no-feedback-launcher', () => {
     'plutil -lint "scripts/feedback/Feedback lesen.app/Contents/Info.plist"',
     'cat "scripts/feedback/Feedback lesen.app/Contents/MacOS/feedback-lesen"',
     'git add scripts/feedback/feedback-lesen-icon.svg',
-    'open https://begutachtungs-monitor.at',
+    'open https://gesetzgebungsmonitor.at',
     'pnpm test',
   ])('allows %s', (command) => {
     expect(verdict(command)).toBe(0)

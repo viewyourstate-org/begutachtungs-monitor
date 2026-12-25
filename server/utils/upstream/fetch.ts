@@ -19,8 +19,12 @@ import { isClosedUrl } from '../../../shared/utils/closedSources'
 import { safeExternalUrl } from '../../../shared/utils/safeExternalUrl'
 import { createSlots, type Slots } from './slots'
 
-/** One identity for every request this server makes (decided 22.09.2026). */
-export const USER_AGENT = 'begutachtungs-monitor/0.1 (+https://begutachtungs-monitor.at)'
+/**
+ * One identity for every request this server makes (decided 22.09.2026).
+ * The former name stays in it: upstream operators know the monitor by it,
+ * and a new name alone would look like a second program.
+ */
+export const USER_AGENT = 'gesetzgebungsmonitor/0.1 (vormals begutachtungs-monitor; +https://gesetzgebungsmonitor.at)'
 
 /**
  * How many requests this process keeps in flight to one upstream host —

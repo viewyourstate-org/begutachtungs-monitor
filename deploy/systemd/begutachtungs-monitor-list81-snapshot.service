@@ -11,7 +11,7 @@
 # — small enough that it needs no coordination with the prewarm timer, but it
 # runs after it anyway, so the two never share a minute.
 [Unit]
-Description=Begutachtungs-Monitor: daily snapshot of Parliament list 81
+Description=Gesetzgebungsmonitor: daily snapshot of Parliament list 81
 After=network-online.target
 Wants=network-online.target
 

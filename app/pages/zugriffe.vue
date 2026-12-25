@@ -42,7 +42,7 @@ import { TABLE, TABLE_BODY, TABLE_HEAD, TABLE_HEAD_CELL, TD, TH } from '~/utils/
 usePageSeo({
   title: DATEN_TITLE_DE.zugriffe,
   description:
-    'Wie oft die Seiten des Begutachtungs-Monitors aufgerufen werden: Seitenaufrufe je Tag und die Domains, von denen Besuche kommen – gezählt ohne IP-Adressen, Cookies oder Kennungen.',
+    'Wie oft die Seiten des Gesetzgebungsmonitors aufgerufen werden: Seitenaufrufe je Tag und die Domains, von denen Besuche kommen – gezählt ohne IP-Adressen, Cookies oder Kennungen.',
 })
 
 const { data, status, error, refresh } = useFetch<ZugriffePayload>('/api/zugriffe', { lazy: true })

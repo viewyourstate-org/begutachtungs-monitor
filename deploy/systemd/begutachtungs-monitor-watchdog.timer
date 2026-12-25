@@ -1,5 +1,5 @@
 [Unit]
-Description=Begutachtungs-Monitor: probe the draft list every five minutes
+Description=Gesetzgebungsmonitor: probe the draft list every five minutes
 
 [Timer]
 # OnBootSec also starts the cycle on a box that has been up for weeks: a

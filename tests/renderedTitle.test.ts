@@ -8,12 +8,12 @@ import { renderedTitle } from '../scripts/lib/renderedTitle'
  */
 describe('renderedTitle', () => {
   it('reads the text of the title', () => {
-    const body = '<head><meta charset="utf-8"><title>Impressum · Begutachtungs-Monitor</title></head>'
-    expect(renderedTitle(body)).toBe('Impressum · Begutachtungs-Monitor')
+    const body = '<head><meta charset="utf-8"><title>Impressum · Gesetzgebungsmonitor</title></head>'
+    expect(renderedTitle(body)).toBe('Impressum · Gesetzgebungsmonitor')
   })
 
   it('resolves the references the renderer writes', () => {
-    expect(renderedTitle('<title>Quellen &amp; Lizenzen · Begutachtungs-Monitor</title>')).toBe('Quellen & Lizenzen · Begutachtungs-Monitor')
+    expect(renderedTitle('<title>Quellen &amp; Lizenzen · Gesetzgebungsmonitor</title>')).toBe('Quellen & Lizenzen · Gesetzgebungsmonitor')
     expect(renderedTitle('<title>So funktioniert&#x27;s</title>')).toBe("So funktioniert's")
     expect(renderedTitle('<title>&quot;A&quot; &lt;b&gt; &#39;c&#39;</title>')).toBe('"A" <b> \'c\'')
   })

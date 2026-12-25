@@ -3,6 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import type { DraftSummary } from '../shared/types'
 import { firstQueryValue } from '../shared/utils/queryParams'
 import { gpWindow } from '../shared/utils/gp'
+import { SITE_NAME_INTRODUCED_DE } from '../shared/utils/siteName'
 import { BUND_DRAFTS_PATH, BUND_PATH, LAENDER_DRAFTS_PATH, LAENDER_PATH } from '../shared/utils/levelPaths'
 import { buildIcsCalendar, buildRssFeed, buildSitemap } from '../server/utils/feeds'
 import { foldJointDraft } from '../server/utils/parliament/draftList'
@@ -131,7 +132,7 @@ describe('a jointly issued draft', () => {
     }
     // The fold sorts by code, so BMFFIM leads and BMJ is the co-Ressort.
     const bmj = (await handler(event({ __query: { ressort: 'bmj' } }))) as string
-    expect(bmj).toContain('<title>Begutachtungs-Monitor – Begutachtungsverfahren (Bundesministerium für Justiz)</title>')
+    expect(bmj).toContain(`<title>${SITE_NAME_INTRODUCED_DE} – Begutachtungsverfahren (Bundesministerium für Justiz)</title>`)
   })
 
   it('is one calendar event: one UID per VEVENT, as RFC 5545 requires', async () => {

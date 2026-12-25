@@ -46,7 +46,7 @@ export const VISION_VORLAGEN_OHNE_ANTWORT = NUR_ERWAEHNT + NICHT_ERWAEHNT
 export const VISION_DE = {
   /** The sentence to remember, bold at the head of the lead's second paragraph: the first says what the trouble is, and the words after it why no one gives anything up. */
   spruch: 'Handlungsfähig bleibt, wer sich koordinieren kann.',
-  description: 'Wie ein Gesetz in Österreich entsteht, warum man seinen Weg so schwer verfolgen kann und was Bund und Länder dafür veröffentlichen müssten: die Vision des Begutachtungs-Monitors.',
+  description: 'Wie ein Gesetz in Österreich entsteht, warum man seinen Weg so schwer verfolgen kann und was Bund und Länder dafür veröffentlichen müssten: die Vision des Gesetzgebungsmonitors.',
   lead: [
     'Österreich hat zehn Gesetzgeber, den Bund und die neun Länder. Ihre fertigen Gesetze stehen an einem Ort. Woran sie gerade arbeiten, steht an zehn. Wer mitreden will, muss aber rechtzeitig davon erfahren. Wer mitgeredet hat, will wissen, was daraus wurde. Und wer Gesetze macht, will sehen, was die anderen vorbereiten.',
     'Wer nicht sieht, was die anderen tun, kann für die eigene Entscheidung schwer Verantwortung tragen. Darum sollte man den Weg jedes Gesetzes verfolgen können, vom ersten Entwurf bis zum Gesetzblatt. Bund und Länder entscheiden dabei weiter selbst, nur mit mehr Überblick.',
@@ -357,7 +357,7 @@ const RUNDSCHREIBEN = {
   href: 'https://www.bundeskanzleramt.gv.at/dam/jcr:19904ea2-ee81-44ef-a3dd-1c779bf9cc58/rs_2026-0-118-013_richtlinien-umsetzungsdefizit_nb.pdf',
 }
 /** What the Bund and the Länder publish: the reading all three parts rest on. */
-const QUELLE_BESTAND: VisionLinkText = ['Was Bund und Länder veröffentlichen, hat der Begutachtungs-Monitor am 23., 24. und 25.12.2026 an ihren Seiten und Registern und an früheren Lesungen geprüft.']
+const QUELLE_BESTAND: VisionLinkText = ['Was Bund und Länder veröffentlichen, hat der Gesetzgebungsmonitor am 23., 24. und 25.12.2026 an ihren Seiten und Registern und an früheren Lesungen geprüft.']
 
 /** The sources of a part, folded at its end. */
 export const VISION_QUELLEN: Readonly<Record<VisionTeil, readonly VisionLinkText[]>> = {

@@ -1,6 +1,6 @@
 ---
 name: ui-handoff
-description: Finish and hand over a visible change to the Begutachtungs-Monitor: a component, page, copy, layout or style change under app/ or shared/ copy. Use before calling a UI change done, and whenever the maintainer asks "show me a link", "where can I see it", "I don't see it", "anything left?" or "can I test it?". Covers matching the existing idiom, applying the change at every place it belongs, checking it at desktop and true phone width with the bundled screenshot script, and the handover message with localhost links.
+description: Finish and hand over a visible change to the Gesetzgebungsmonitor: a component, page, copy, layout or style change under app/ or shared/ copy. Use before calling a UI change done, and whenever the maintainer asks "show me a link", "where can I see it", "I don't see it", "anything left?" or "can I test it?". Covers matching the existing idiom, applying the change at every place it belongs, checking it at desktop and true phone width with the bundled screenshot script, and the handover message with localhost links.
 ---
 
 # UI handoff

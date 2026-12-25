@@ -542,7 +542,7 @@ describe('the checklist', () => {
     expect(text).toContain('Wenn ich etwas zu seinen Seiten oder zu seinem Vorschlag wissen will, kann ich ihm schreiben: post@example.org.')
     expect(text).toContain('hilf mir, die zuständige Stelle zu fragen')
     expect(text).toContain('Mindestens ein Vorschlag soll dazu beitragen, dass sich Bund und Länder auf die gemeinsame Datenstruktur einigen')
-    expect(text).toContain('Eine Meldung an den Begutachtungs-Monitor zählt nicht als Vorschlag')
+    expect(text).toContain('Eine Meldung an den Gesetzgebungsmonitor zählt nicht als Vorschlag')
     expect(text).not.toContain('Häkchen')
   })
 
@@ -667,7 +667,7 @@ describe('the request at a box', () => {
   it('names every entry at a structure, those every document has too', () => {
     const kopf = VORSCHLAG.VISION_VORSCHLAG.flatMap((s) => s.dokumente).find((d) => d.key === 'kopf')!
     for (const { z, p, wo, text } of offene.filter((o) => o.p.key === 'struktur' && !o.z.key.startsWith('aeltere-'))) {
-      const zeilen = absatz(text, 'Vorschlag des Begutachtungs-Monitors')!.split('\n').slice(1).map((l) => l.slice(2, l.indexOf(':')))
+      const zeilen = absatz(text, 'Vorschlag des Gesetzgebungsmonitors')!.split('\n').slice(1).map((l) => l.slice(2, l.indexOf(':')))
       for (const f of kopf.felder) expect(zeilen.filter((n) => n === f.name), `${wo} ${z.key} ${p.key}: ${f.name}`).toHaveLength(1)
     }
   })
@@ -700,7 +700,7 @@ describe('the request at a box', () => {
       // The page's own words: „Kästchen" and „alle zehn" mean nothing without it, and „Papier" is no German for a text of one page (maintainer, 25.12.2026).
       expect(text, wo).not.toMatch(/Papier|Kästchen|Häkchen|alle zehn|Prompt/)
       // „wir" is explained where it stands.
-      const wir = /\b(wir|unser\w*)\b/i.test(['Heute', 'Es braucht', 'Vorschlag des Begutachtungs-Monitors', 'So könnte es aussehen', 'Wo es das schon gibt'].map((a) => absatz(text, a) ?? '').join(' ').replace(/„[^“]*“/g, ''))
+      const wir = /\b(wir|unser\w*)\b/i.test(['Heute', 'Es braucht', 'Vorschlag des Gesetzgebungsmonitors', 'So könnte es aussehen', 'Wo es das schon gibt'].map((a) => absatz(text, a) ?? '').join(' ').replace(/„[^“]*“/g, ''))
       expect(text.includes('Wo „wir“ oder „unser“ steht, ist er gemeint.'), wo).toBe(wir)
       // Nothing begins in the middle of a sentence, and no phrase of the list stands there without its verb.
       if (absatz(text, 'Heute')!.startsWith('In der Liste')) expect(absatz(text, 'Heute'), wo).toMatch(/^In der Liste steht zu „[^“]+“: /)
@@ -1100,7 +1100,7 @@ describe('the page\'s rules for its words', () => {
 
   it('keeps the house words and writes no address of the site', () => {
     expect(all).not.toMatch(/Paragraf\b|Ressort|Anordnung/)
-    expect(all).not.toMatch(/begutachtungs-monitor\.at/)
+    expect(all).not.toMatch(/(?:begutachtungs-|gesetzgebungs)monitor\.at/)
   })
 })
 

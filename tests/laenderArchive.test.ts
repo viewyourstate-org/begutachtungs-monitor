@@ -14,7 +14,7 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import type { LandConsultation, LandDocument } from '#shared/types'
-import { MISFILED, PRODUCT_TOKEN, applyRobots, main, parseArgs, parseRobots, pruneApply, prunePlan, readIndex, readRobotsOf, robotsAllows, selectWanted, withheldReason } from '../deploy/bin/laender-archive.mjs'
+import { MISFILED, PRODUCT_TOKEN, PRODUCT_TOKENS, applyRobots, main, parseArgs, parseRobots, pruneApply, prunePlan, readIndex, readRobotsOf, robotsAllows, selectWanted, withheldReason } from '../deploy/bin/laender-archive.mjs'
 import { parseBgldPage } from '../server/utils/laender/burgenland'
 import { parseKtnList, parseKtnVoDetail, parseKtnVorlagen } from '../server/utils/laender/kaernten'
 import { noeDraftUrl, parseNoeDraftPage } from '../server/utils/laender/niederoesterreich'
@@ -998,11 +998,16 @@ describe('withheldReason — mails and files without a name (05.12.2026)', () =>
 
 describe('robots.txt — the job fetches nothing a host excludes (05.12.2026)', () => {
   const robots = (name: string) => readFileSync(new URL(`./fixtures/robots/${name}`, import.meta.url), 'utf8')
-  const ours = (text: string) => parseRobots(text, PRODUCT_TOKEN)
+  const ours = (text: string) => parseRobots(text, PRODUCT_TOKENS)
   const allows = (text: string, path: string) => robotsAllows(ours(text), path)
 
   it('names us by the User-Agent\'s product token', () => {
-    expect(PRODUCT_TOKEN).toBe('begutachtungs-monitor')
+    expect(PRODUCT_TOKEN).toBe('gesetzgebungsmonitor')
+  })
+
+  it('still obeys a rule written against the name it had until December 2026', () => {
+    const both = 'User-agent: *\nDisallow:\n\nUser-agent: Begutachtungs-Monitor\nDisallow: /alt\n\nUser-agent: gesetzgebungsmonitor\nDisallow: /neu\n'
+    expect([allows(both, '/x'), allows(both, '/alt/a'), allows(both, '/neu/a')]).toEqual([true, false, false])
   })
 
   describe('Vorarlberg\'s file, read 05.12.2026', () => {
@@ -1017,9 +1022,9 @@ describe('robots.txt — the job fetches nothing a host excludes (05.12.2026)', 
     })
     it('reads only the `*` group for us: not crawlervorarlberg\'s, not SBIntuitionsBot\'s', () => {
       // crawlervorarlberg may read /documents/ (its group has no such rule); we may not.
-      expect(robotsAllows(parseRobots(vbg, 'crawlervorarlberg'), '/documents/1/2/x.pdf')).toBe(true)
+      expect(robotsAllows(parseRobots(vbg, ['crawlervorarlberg']), '/documents/1/2/x.pdf')).toBe(true)
       expect(allows(vbg, '/crawler-artikel-land')).toBe(false)
-      expect(robotsAllows(parseRobots(vbg, 'SBIntuitionsBot'), '/-/aktuelle-begutachtungsverfahren')).toBe(false)
+      expect(robotsAllows(parseRobots(vbg, ['SBIntuitionsBot']), '/-/aktuelle-begutachtungsverfahren')).toBe(false)
       expect(allows(vbg, '/')).toBe(true)
     })
   })
@@ -1028,7 +1033,7 @@ describe('robots.txt — the job fetches nothing a host excludes (05.12.2026)', 
     const all = robots('shape-disallow-all.txt')
     expect(all.split('\n')[0]).toMatch(/^# Written for tests/)
     for (const path of ['/', '/DE/repos/files/x.pdf', '/robots']) expect(allows(all, path), path).toBe(false)
-    expect(robotsAllows(parseRobots(all, 'Googlebot'), '/DE/repos/files/x.pdf')).toBe(true)
+    expect(robotsAllows(parseRobots(all, ['Googlebot']), '/DE/repos/files/x.pdf')).toBe(true)
   })
 
   it('reads the edge cases as RFC 9309 does', () => {
@@ -1068,7 +1073,7 @@ describe('robots.txt — the job fetches nothing a host excludes (05.12.2026)', 
   })
 
   it('matches a pattern of many wildcards against a long path at once: no backtracking on a third party\'s file', () => {
-    const rules = parseRobots(`User-agent: *\nDisallow: /${'a*'.repeat(10)}b\n`, PRODUCT_TOKEN)
+    const rules = parseRobots(`User-agent: *\nDisallow: /${'a*'.repeat(10)}b\n`, PRODUCT_TOKENS)
     const path = `/${'a'.repeat(2000)}`
     const started = performance.now()
     expect(robotsAllows(rules, path)).toBe(true)

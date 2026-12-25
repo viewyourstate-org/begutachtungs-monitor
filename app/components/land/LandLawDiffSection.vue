@@ -656,7 +656,7 @@ const hasUnits = computed(() => units.value.length > 0)
             {{ doc.publisher }}: <ExternalLink v-if="doc.url" :href="doc.url" class="link-muted">{{ doc.label }}</ExternalLink><template v-else>{{ doc.label }}</template>
           </template>
         </span>
-        <span>{{ ofDraft ? 'Lesart und Abgleich' : 'Vergleich' }}: Begutachtungs-Monitor</span>
+        <span>{{ ofDraft ? 'Lesart und Abgleich' : 'Vergleich' }}: Gesetzgebungsmonitor</span>
         <template v-if="ofDraft" #method>
           <MethodLandGegenueberstellung :land="land" />
         </template>

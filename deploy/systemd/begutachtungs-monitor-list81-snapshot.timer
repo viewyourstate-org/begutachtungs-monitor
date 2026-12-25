@@ -17,7 +17,7 @@
 # the series at a different hour than all the others, and comparing days is
 # the whole point.
 [Unit]
-Description=Begutachtungs-Monitor: daily list-81 snapshot
+Description=Gesetzgebungsmonitor: daily list-81 snapshot
 
 [Timer]
 OnCalendar=*-*-* 05:10:00 UTC

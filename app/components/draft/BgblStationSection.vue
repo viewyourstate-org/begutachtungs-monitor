@@ -54,7 +54,7 @@ const props = defineProps<{
   comparisonGap?: string | null
   /** The Initiativantrag that carried the draft whole, matched by wording
    *  (22.12.2026): the Kundmachung here is the Antrag's, so the pair is
-   *  ours — „Zuordnung: Begutachtungs-Monitor" with its „Methode", as
+   *  ours — „Zuordnung: Gesetzgebungsmonitor" with its „Methode", as
    *  under „Die Regierungsvorlage" (`MethodAntragZuordnung`). Null on every
    *  other page. */
   pairing?: { path: MotionPath; also?: { gp: string; inr: number }[] } | null

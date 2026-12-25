@@ -54,7 +54,7 @@ import {
 usePageSeo({
   title: DATEN_TITLE_DE.genauigkeit,
   description:
-    'Wogegen der Begutachtungs-Monitor seine Textvergleiche prüft, wie oft sie an kundgemachten Gesetzen stimmen, welche Fehler die Prüfungen fangen und welche nicht.',
+    'Wogegen der Gesetzgebungsmonitor seine Textvergleiche prüft, wie oft sie an kundgemachten Gesetzen stimmen, welche Fehler die Prüfungen fangen und welche nicht.',
 })
 
 const arten = genauigkeitArten()

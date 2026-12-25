@@ -99,12 +99,12 @@ concurrency:
   cancel-in-progress: false
 
 env:
-  SITE: https://begutachtungs-monitor.at/
+  SITE: https://gesetzgebungsmonitor.at/
   KEYWORD: Begutachtung
-  CANARY_SITE: https://begutachtungs-monitor.at/entwuerfe/XXVIII/8
+  CANARY_SITE: https://gesetzgebungsmonitor.at/entwuerfe/XXVIII/8
   CANARY_KEYWORD: Rechtsanwaltskammertag
   LABEL: downtime
-  LAENDER_API: https://begutachtungs-monitor.at/api/laender
+  LAENDER_API: https://gesetzgebungsmonitor.at/api/laender
   LAND_LABEL: land-quelle
   EU_LABEL: eu-quelle
   VB_LABEL: volksbegehren-wortlaut
@@ -179,7 +179,7 @@ jobs:
                 "**Probe:** $RUN_URL" \
                 "The workflow closes this issue when a later run finds the site answering again. GitHub starts the scheduled runs hours apart, so to know sooner run it by hand (Actions tab, Run workflow). Runbook: \`deploy/infrastructure.md\` (service status, app logs, redeploy).")
               gh issue create --repo "$GITHUB_REPOSITORY" --label "$LABEL" \
-                --title "Downtime: begutachtungs-monitor.at — $REASON" \
+                --title "Downtime: gesetzgebungsmonitor.at — $REASON" \
                 --body "$body"
             else
               echo "still down, issue #$open already open"

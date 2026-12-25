@@ -51,7 +51,7 @@ trap 'rm -f "$TMP"' EXIT
 curl -fsS \
   --max-time 60 --retry 3 --retry-delay 20 \
   -H 'Content-Type: application/json' \
-  -A 'begutachtungs-monitor/0.1 (+https://begutachtungs-monitor.at; deploy/list81-snapshot)' \
+  -A 'gesetzgebungsmonitor/0.1 (vormals begutachtungs-monitor; +https://gesetzgebungsmonitor.at; deploy/list81-snapshot)' \
   -d "{\"GP_CODE\":[\"$GP\"]}" \
   -o "$TMP" \
   "https://www.parlament.gv.at/Filter/api/filter/data/81?js=eval&showAll=true&sortrnr=11&ascDesc=DESC"

@@ -1,6 +1,6 @@
 ---
 name: harness-round
-description: Measure the Begutachtungs-Monitor's comparison engine with the harnesses in scripts/harness. Mode A is a measuring round whose figures go onto /genauigkeit. Mode B is a fix loop in which every change to the annex, station, comparison or Länder readers is proven by the instruments. Use when the maintainer asks for "a round", new /genauigkeit figures, "measure it", "prove it", a fix night on the diff engine, or when a change under server/utils that touches how documents are read or compared needs evidence before it ships.
+description: Measure the Gesetzgebungsmonitor's comparison engine with the harnesses in scripts/harness. Mode A is a measuring round whose figures go onto /genauigkeit. Mode B is a fix loop in which every change to the annex, station, comparison or Länder readers is proven by the instruments. Use when the maintainer asks for "a round", new /genauigkeit figures, "measure it", "prove it", a fix night on the diff engine, or when a change under server/utils that touches how documents are read or compared needs evidence before it ships.
 ---
 
 # Harness round

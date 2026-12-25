@@ -72,7 +72,7 @@ const props = defineProps<{
    *  step the reason the laws sentences give (`lawPackage.ts`). */
   entry?: 'rv' | 'antrag'
   /** The pair of draft and Antrag is the monitor's, found by wording
-   *  (22.12.2026): the credit line says „Zuordnung: Begutachtungs-Monitor",
+   *  (22.12.2026): the credit line says „Zuordnung: Gesetzgebungsmonitor",
    *  and „Methode" says how it was matched (`MethodAntragZuordnung`). */
   pairing?: { path: MotionPath; also?: { gp: string; inr: number }[] } | null
   /** The first text's own name on the page of a committee's or the

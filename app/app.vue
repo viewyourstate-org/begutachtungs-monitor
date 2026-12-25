@@ -1,12 +1,13 @@
 <script setup lang="ts">
 import { de } from '@nuxt/ui/locale'
+import { SITE_NAME } from '#shared/utils/siteName'
 
 const route = useRoute()
 const { siteUrl } = useRuntimeConfig().public
 
 useHead({
   titleTemplate: (title) =>
-    title ? `${title} · Begutachtungs-Monitor` : 'Begutachtungs-Monitor',
+    title ? `${title} · ${SITE_NAME}` : SITE_NAME,
   // Canonical strips query strings: filtered list views are views of the
   // same resource, and shared URLs with params must not split page rank.
   link: [{ rel: 'canonical', href: () => `${siteUrl}${route.path}` }],
@@ -15,7 +16,7 @@ useHead({
 // Site-wide share defaults; each page sets its own ogTitle/ogDescription
 // (`usePageSeo`), and home and the detail pages a preview of their own.
 useSeoMeta({
-  ogSiteName: 'Begutachtungs-Monitor',
+  ogSiteName: SITE_NAME,
   ogLocale: 'de_AT',
   ogType: 'website',
   // Same URL as the canonical: a share of a filtered list unfurls as the list.
@@ -23,7 +24,7 @@ useSeoMeta({
   ogImage: `${siteUrl}/og.png`,
   ogImageWidth: 1200,
   ogImageHeight: 630,
-  ogImageAlt: 'Begutachtungs-Monitor – Was wurde aus den Stellungnahmen?',
+  ogImageAlt: 'Gesetzgebungsmonitor – Was wurde aus den Stellungnahmen?',
   twitterCard: 'summary_large_image',
 })
 </script>

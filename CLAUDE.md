@@ -8,9 +8,9 @@ time to time, and when: `docs/routines.md`.
 
 ## What this is
 
-Begutachtungs-Monitor: an open-source tool that follows a law through its
+Gesetzgebungsmonitor: an open-source tool that follows a law through its
 making and shows people where and how they can take part. Motto: *view your
-state – state your view*. Live at https://begutachtungs-monitor.at.
+state – state your view*. Live at https://gesetzgebungsmonitor.at.
 
 - **Language:** the UI is German today; English follows soon. New code keeps
   copy where a second language can replace it, not scattered through logic.

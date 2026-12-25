@@ -60,7 +60,7 @@ describe('fetchUpstream', () => {
     const { calls } = stubFetch(jsonResponse({ ok: true }))
     await upstreamJson('https://example.test/x', { ...NOW, accept: 'application/json' })
     const headers = calls[0]!.headers as Record<string, string>
-    expect(headers['User-Agent']).toBe('begutachtungs-monitor/0.1 (+https://begutachtungs-monitor.at)')
+    expect(headers['User-Agent']).toBe('gesetzgebungsmonitor/0.1 (vormals begutachtungs-monitor; +https://gesetzgebungsmonitor.at)')
     expect(headers['User-Agent']).toBe(USER_AGENT)
     expect(headers.Accept).toBe('application/json')
     expect(headers['Content-Type']).toBeUndefined()
@@ -75,7 +75,7 @@ describe('fetchUpstream', () => {
    * request path would start lying about who it is.
    */
   it('lets a caller name itself, and sends the one identity when none does', async () => {
-    const mine = 'begutachtungs-monitor/0.1 (+https://begutachtungs-monitor.at; scripts/corpus/stationen)'
+    const mine = 'gesetzgebungsmonitor/0.1 (vormals begutachtungs-monitor; +https://gesetzgebungsmonitor.at; scripts/corpus/stationen)'
     const { calls } = stubFetch(jsonResponse({ ok: true }), jsonResponse({ ok: true }))
     await upstreamJson('https://example.test/x', { ...NOW, userAgent: mine })
     await upstreamJson('https://example.test/x', NOW)

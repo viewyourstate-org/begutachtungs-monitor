@@ -79,7 +79,7 @@
 # §§. The first visitor of the day pays 12 s for a section that
 # says „lädt"; that is the right one to pay it.
 [Unit]
-Description=Begutachtungs-Monitor: warm the RIS corpus, BGBl volumes, both station maps, the genannt index, the Länder, the EU map, the laws without a draft and the homepage's Parliament doors
+Description=Gesetzgebungsmonitor: warm the RIS corpus, BGBl volumes, both station maps, the genannt index, the Länder, the EU map, the laws without a draft and the homepage's Parliament doors
 After=begutachtungs-monitor.service
 Requires=begutachtungs-monitor.service
 # Since 30.09.2026: the pages of the open drafts, in their own unit and

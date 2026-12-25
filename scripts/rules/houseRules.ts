@@ -153,7 +153,7 @@ export const HOUSE_RULES: readonly HouseRule[] = [
   },
   {
     id: 'no-host-name',
-    pattern: /begutachtungs-monitor\.at|viewyourstate\.org/,
+    pattern: /gesetzgebungsmonitor\.at|begutachtungs-monitor\.at|viewyourstate\.org/,
     files: SOURCE,
     except: [
       { path: 'server/utils/feeds.ts', line: /^export const FEED_UID_DOMAIN = /, why: 'Frozen on purpose: the feeds\' UIDs must survive a domain move, or every subscriber gets each event twice.' },

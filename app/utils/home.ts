@@ -39,6 +39,7 @@ import { LAND_CODES } from '#shared/utils/laender'
 import { withoutNumberHomeDe } from '#shared/utils/landWithoutNumber'
 import { BUND_DRAFTS_PATH, SITE_LEVELS, type SiteLevel } from '#shared/utils/levelPaths'
 import { WEGE_NAME_STEM_DE } from '#shared/utils/pageNames'
+import { SITE_NAME, SITE_NAME_INTRODUCED_DE, SITE_NAME_SHOWS_FORMER } from '#shared/utils/siteName'
 import { doorFailedDe, doorStatus, type DoorStatus } from './doors'
 import type { HalfState } from './draftFilters'
 import { EU_FENSTER_DE } from './euFenster'
@@ -63,9 +64,14 @@ import { topicsFromQuery } from './topics'
  * homepage is what a search for the name finds.
  */
 export const HOME_DE = {
-  title: 'Begutachtungs-Monitor · Wo Sie bei Gesetzen mitreden können',
+  /**
+   * With the former name while it is shown: a search result cuts a title
+   * after some 60 characters, so the promise waits. The description opens
+   * with it.
+   */
+  title: SITE_NAME_SHOWS_FORMER ? SITE_NAME_INTRODUCED_DE : `${SITE_NAME} · Wo Sie bei Gesetzen mitreden können`,
   /** The shared preview's title: the name, then the promise. */
-  ogTitle: 'Begutachtungs-Monitor – wo Sie bei Gesetzen mitreden können',
+  ogTitle: `${SITE_NAME} – wo Sie bei Gesetzen mitreden können`,
   description:
     `Wo Sie in ${EU_MEMBER_STATE_NAME_DE} bei Gesetzen mitreden können – Begutachtungen von Bund und Ländern, Regierungsvorlagen, Anliegen an den Bund, die EU – und was aus jedem Entwurf wurde.`,
   /**

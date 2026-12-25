@@ -31,6 +31,7 @@ import { landDraftDate } from '../../shared/utils/draftOrder'
 import { withoutNumberCalendarDe } from '../../shared/utils/landWithoutNumber'
 import { VISION_GAPS_PATH, VISION_PATH, VISION_CHANGES_PATH } from '../../shared/utils/visionAddress'
 import { itemPath } from '../../shared/utils/procedureRoot'
+import { SITE_NAME_INTRODUCED_DE } from '../../shared/utils/siteName'
 import { SECOND_ROUND_CLAUSE, openVorlageWordDe, vorlageOfParliamentUrl } from '../../shared/utils/secondRound'
 
 /** Draft page URL inside the monitor. */
@@ -376,10 +377,10 @@ export function buildRssFeed(
   land?: { code: LandCode; items: LandConsultation[]; gap?: string | null },
 ): string {
   const channelTitle = land
-    ? `Begutachtungs-Monitor – Begutachtungen des Landes ${LAND_NAME[land.code]}`
+    ? `${SITE_NAME_INTRODUCED_DE} – Begutachtungen des Landes ${LAND_NAME[land.code]}`
     : ressort
-      ? `Begutachtungs-Monitor – Begutachtungsverfahren (${ressort.name ?? ressort.code})`
-      : 'Begutachtungs-Monitor – Begutachtungsverfahren des Bundes'
+      ? `${SITE_NAME_INTRODUCED_DE} – Begutachtungsverfahren (${ressort.name ?? ressort.code})`
+      : `${SITE_NAME_INTRODUCED_DE} – Begutachtungsverfahren des Bundes`
   const selfUrl = land
     ? `${siteUrl}/feed.xml?quelle=${land.code}`
     : ressort
@@ -430,7 +431,7 @@ export function buildVorlagenRssFeed(siteUrl: string, gp: string, items: readonl
   const channel = VORLAGEN_FEED_CHANNEL[part ?? 'beide']
   const shown = part ? items.filter((v) => vorlagenFeedPartOf(v.kind) === part) : items
   return renderRss(siteUrl, {
-    title: `Begutachtungs-Monitor – ${channel.title}`,
+    title: `${SITE_NAME_INTRODUCED_DE} – ${channel.title}`,
     description: `${channel.what}, zu denen gerade eine Stellungnahme möglich ist: ${SECOND_ROUND_CLAUSE}, ohne veröffentlichte Frist.`,
     selfUrl: `${siteUrl}/feed.xml?quelle=parlament${part ? `&art=${part}` : ''}`,
   }, shown.map((v) => vorlageEntry(siteUrl, gp, v)))
@@ -710,7 +711,7 @@ export function buildIcsCalendar(
   const lines: string[] = [
     'BEGIN:VCALENDAR',
     'VERSION:2.0',
-    'PRODID:-//Begutachtungs-Monitor//Fristen//DE',
+    'PRODID:-//Gesetzgebungsmonitor//Fristen//DE',
     'CALSCALE:GREGORIAN',
     'METHOD:PUBLISH',
     `X-WR-CALNAME:${escapeIcsText(name)}`,

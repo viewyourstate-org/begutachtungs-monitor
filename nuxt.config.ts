@@ -28,11 +28,11 @@ export default defineNuxtConfig({
   runtimeConfig: {
     public: {
       // Absolute base for links in RSS/ICS feeds; override via NUXT_PUBLIC_SITE_URL.
-      siteUrl: 'https://begutachtungs-monitor.at',
+      siteUrl: 'https://gesetzgebungsmonitor.at',
       // The one address every „schreiben an …" on the site uses
       // (`useContact`); override via NUXT_PUBLIC_CONTACT_EMAIL. A copy run by
       // someone else sets its own; no page writes the address out.
-      contactEmail: 'kontakt@begutachtungs-monitor.at',
+      contactEmail: 'kontakt@gesetzgebungsmonitor.at',
       // „Feedback zum Monitor" (`shared/utils/siteFeedback.ts`): the button
       // on every page, the page `/feedback` and the endpoint behind them.
       // Off unless NUXT_PUBLIC_SITE_FEEDBACK=true: an inbox is a promise to
@@ -309,7 +309,7 @@ export default defineNuxtConfig({
         {
           rel: 'alternate',
           type: 'application/rss+xml',
-          title: 'Begutachtungs-Monitor – RSS',
+          title: 'Gesetzgebungsmonitor – RSS',
           href: '/feed.xml',
         },
       ],

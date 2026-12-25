@@ -50,7 +50,7 @@ const description = computed(() =>
 
 useSeoMeta({ title })
 // error.vue replaces app.vue, and with it the title template.
-useHead({ titleTemplate: '%s · Begutachtungs-Monitor' })
+useHead({ titleTemplate: '%s · Gesetzgebungsmonitor' })
 
 function goHome() {
   clearError({ redirect: '/' })

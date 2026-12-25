@@ -13,6 +13,7 @@
  */
 import type { DashboardPayload, EuFensterResponse, LaenderResponse, RisConsultationsResponse } from '#shared/types'
 import { MAX_LIST_QUERY_CHARS } from '#shared/utils/queryParams'
+import { SITE_NAME, SITE_NAME_ALTERNATES } from '#shared/utils/siteName'
 import { useLateFetch } from '~/composables/useLateFetch'
 import { halfState } from '~/utils/draftFilters'
 import { HOME_DE, HOME_MORE_LINKS, HOME_TILES, HOME_VISION, HOME_VISION_SHOWN, homeBundStatus, homeEuStatus, homeLaenderStatus, homeTopicRedirect } from '~/utils/home'
@@ -52,7 +53,8 @@ useHead({
     innerHTML: JSON.stringify({
       '@context': 'https://schema.org',
       '@type': 'WebSite',
-      name: 'Begutachtungs-Monitor',
+      name: SITE_NAME,
+      alternateName: SITE_NAME_ALTERNATES,
       url: `${siteUrl}/`,
       inLanguage: 'de-AT',
       description: HOME_DE.description,

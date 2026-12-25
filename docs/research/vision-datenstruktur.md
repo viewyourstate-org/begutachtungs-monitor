@@ -1,6 +1,6 @@
 # Vorschlag für die gemeinsame Datenstruktur
 
-**Stand 25.12.2026. Vorschlag des Begutachtungs-Monitors, keine amtliche
+**Stand 25.12.2026. Vorschlag des Gesetzgebungsmonitors, keine amtliche
 Regel.** Er steht in Kurzform unter
 `/vision/aenderungen#vorschlag` (`app/utils/visionDatenstruktur.ts`), und aus
 ihm entstehen die Kästchen der Liste („Der Stand bei Bund und Ländern“, `app/utils/visionHaekchen.ts`).

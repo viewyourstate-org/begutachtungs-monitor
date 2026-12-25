@@ -30,7 +30,7 @@
  * claim: the pairing is ours, as the marking is, and may be wrong; the
  * method page says how. It replaced the caveat over the comparison. Where
  * both claims are ours they merge into one item, „Zeilenzuordnung und
- * Markierung" (03.10.2026): two adjacent „…: Begutachtungs-Monitor" said the
+ * Markierung" (03.10.2026): two adjacent „…: Gesetzgebungsmonitor" said the
  * same authorship twice.
  *
  * „Methode" closes the line since 02.10.2026, after the marking it explains —
@@ -105,7 +105,7 @@ const props = withDefaults(defineProps<{
   /** The section paired the rows itself (`readFrom: 'pdf'`). */
   paired?: boolean
   /**
-   * What else on the box is ours, e.g. „Zählung" → „Zählung: Begutachtungs-Monitor".
+   * What else on the box is ours, e.g. „Zählung" → „Zählung: Gesetzgebungsmonitor".
    * One of a closed set (02.12.2026, `shared/utils/sectionClaims.ts`): the
    * word goes along with „Fehler melden" and is published beside the
    * entry's rewrite, so only a word that file lists is one.
@@ -152,10 +152,10 @@ const group = useId()
   <div class="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-ink-muted">
     <span v-if="line">{{ line }}</span>
     <slot />
-    <span v-if="paired && !marked">Zeilenzuordnung: Begutachtungs-Monitor</span>
-    <span v-if="own">{{ own }}: Begutachtungs-Monitor</span>
-    <span v-if="paired && marked">Zeilenzuordnung und Markierung: Begutachtungs-Monitor</span>
-    <span v-else-if="marked">Markierung: Begutachtungs-Monitor</span>
+    <span v-if="paired && !marked">Zeilenzuordnung: Gesetzgebungsmonitor</span>
+    <span v-if="own">{{ own }}: Gesetzgebungsmonitor</span>
+    <span v-if="paired && marked">Zeilenzuordnung und Markierung: Gesetzgebungsmonitor</span>
+    <span v-else-if="marked">Markierung: Gesetzgebungsmonitor</span>
     <span v-if="asOf">Stand: {{ asOf }}</span>
     <!-- The last item of the line, its text on a line of its own under it
          (`TermNote`). In the help size (`text-sm`, as a term's definition)

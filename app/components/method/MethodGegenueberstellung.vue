@@ -5,7 +5,7 @@
 
   THE CREDIT LINE IN FULL SENTENCES (18.11.2026). The line above it is the
   method in shorthand: „Quelle: RIS · Textgegenüberstellung des Ministeriums ·
-  Markierung: Begutachtungs-Monitor". This text says the same in the same
+  Markierung: Gesetzgebungsmonitor". This text says the same in the same
   order, and each term's heading is the answer itself, so the bold lines
   alone give the method. It was six paragraphs of running text before, with
   the two Rundschreiben that prescribe the annex, the exception for a wording

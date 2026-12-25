@@ -123,7 +123,7 @@ const allDebates = computed(() => props.enactment.debates ?? [])
  * Parlamentskorrespondenz, the Stenographische Protokolle (`recordSources`). */
 const recordCredits = computed(() => recordSources({ debates: allDebates.value, articles: allArticles.value }))
 const creditSources = computed(() => [...PARLIAMENT_HISTORY_SOURCES, ...recordCredits.value])
-/* „Zuordnung: Begutachtungs-Monitor" only where an article shown was placed by the monitor. */
+/* „Zuordnung: Gesetzgebungsmonitor" only where an article shown was placed by the monitor. */
 const placed = computed(() => placedByMonitor(allArticles.value))
 /* Whether the committee heard Auskunftspersonen (08.12.2026): its „Methode"
  * entry where the committee's sub-section says it, or says why it cannot —

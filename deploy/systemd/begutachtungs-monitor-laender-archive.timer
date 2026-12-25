@@ -10,7 +10,7 @@
 #
 #   systemctl start --no-block begutachtungs-monitor-laender-archive.service
 [Unit]
-Description=Begutachtungs-Monitor: daily Länder archive
+Description=Gesetzgebungsmonitor: daily Länder archive
 
 [Timer]
 OnCalendar=*-*-* 05:40:00 UTC

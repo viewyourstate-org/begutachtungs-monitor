@@ -1,8 +1,8 @@
 # Security Policy
 
 If you find a vulnerability in this project or on
-[begutachtungs-monitor.at](https://begutachtungs-monitor.at), please report
-it privately to **kontakt@begutachtungs-monitor.at** (or via GitHub's
+[gesetzgebungsmonitor.at](https://gesetzgebungsmonitor.at), please report
+it privately to **kontakt@gesetzgebungsmonitor.at** (or via GitHub's
 private vulnerability reporting, if enabled) instead of opening a public
 issue.
 

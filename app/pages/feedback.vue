@@ -50,7 +50,7 @@ if (!isSiteFeedbackOn(useRuntimeConfig().public.siteFeedback)) {
 usePageSeo({
   title: PAGE_NAME_DE['/feedback'],
   description:
-    'Was sich am Begutachtungs-Monitor geändert hat, was ihm geschrieben wird, in eigenen Worten neu gefasst, und was daraus geworden ist: was umgesetzt wird, was nicht, und warum.',
+    'Was sich am Gesetzgebungsmonitor geändert hat, was ihm geschrieben wird, in eigenen Worten neu gefasst, und was daraus geworden ist: was umgesetzt wird, was nicht, und warum.',
 })
 
 const contact = useContact()

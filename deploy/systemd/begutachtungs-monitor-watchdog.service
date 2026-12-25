@@ -1,5 +1,5 @@
 [Unit]
-Description=Begutachtungs-Monitor: restart the app when the draft list hangs, after writing a report
+Description=Gesetzgebungsmonitor: restart the app when the draft list hangs, after writing a report
 After=begutachtungs-monitor.service
 
 [Service]

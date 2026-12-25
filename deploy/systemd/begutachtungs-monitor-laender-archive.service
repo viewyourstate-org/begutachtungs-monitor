@@ -8,7 +8,7 @@
 # `Requires=`, because a restart of the app must not stop a half-done run of
 # document fetches — those go to the Länder, not to the app.
 [Unit]
-Description=Begutachtungs-Monitor: daily Länder archive (lists and documents)
+Description=Gesetzgebungsmonitor: daily Länder archive (lists and documents)
 After=network-online.target begutachtungs-monitor.service
 Wants=network-online.target
 

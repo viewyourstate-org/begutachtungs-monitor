@@ -227,7 +227,7 @@ async function readRis(parts: readonly RisDocumentUrls[], articles: readonly Dra
   return {
     parsed: fromPdf,
     // „, aus dem PDF gelesen" went on 30.09.2026; the credit line says
-    // „Zeilenzuordnung: Begutachtungs-Monitor" for it (`SectionCredits`).
+    // „Zeilenzuordnung: Gesetzgebungsmonitor" for it (`SectionCredits`).
     source: { label: 'Textgegenüberstellung des Ministeriums', url: pdfs[0]! },
     publisher: 'ris',
     readFrom: 'pdf',

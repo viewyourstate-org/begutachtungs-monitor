@@ -18,6 +18,7 @@ import { draftStationLabel } from '../draftStations'
 import { LAND_CODES } from '../laender'
 import { BUND_DRAFTS_PATH, LAENDER_DRAFTS_PATH, LEVEL_PAGE_NAME_DE, landListNameDe, landListPath } from '../levelPaths'
 import { type LandPeriodCalendars, LAND_PERIODS, landtagValue, periodViewFor, runningLandPeriod } from '../periodCalendar'
+import { SITE_NAME_INTRODUCED_DE } from '../siteName'
 import { TOPIC_NONE } from '../topics'
 import { listLevelOf } from './facets'
 import { activeFilterChips } from './filterChips'
@@ -178,7 +179,7 @@ export function listFeedFilterLabelsDe(
 /** The feed's words. */
 export const LIST_FEED_DE = {
   /** The channel's title: the site, the list, its filters. */
-  title: (name: string, labels: readonly string[]) => `Begutachtungs-Monitor – ${name}${labels.length ? ` – ${labels.join(' · ')}` : ''}`,
+  title: (name: string, labels: readonly string[]) => `${SITE_NAME_INTRODUCED_DE} – ${name}${labels.length ? ` – ${labels.join(' · ')}` : ''}`,
   /** The channel's first sentence. */
   lead: (name: string, filtered: boolean) => `Die Einträge der Liste „${name}“${filtered ? ' mit den gewählten Filtern' : ''}, die zuletzt hinzugekommenen zuerst.`,
   /** The channel's last sentence: where the sources and their licences stand (maintainer, 22.12.2026). */

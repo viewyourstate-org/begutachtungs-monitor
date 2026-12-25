@@ -23,8 +23,8 @@ const workshop = computed(() => upcomingWorkshop(now.value))
 usePageSeo({
   title: PAGE_NAME_DE['/workshop'],
   description: () => workshop.value
-    ? 'Der nächste Online-Workshop zum Begutachtungs-Monitor: Termin und Link zum Videoraum.'
-    : 'Online-Workshops zum Begutachtungs-Monitor. Derzeit ist keiner geplant.',
+    ? 'Der nächste Online-Workshop zum Gesetzgebungsmonitor: Termin und Link zum Videoraum.'
+    : 'Online-Workshops zum Gesetzgebungsmonitor. Derzeit ist keiner geplant.',
 })
 
 const door = computed<PageDoor | null>(() => {
@@ -49,7 +49,7 @@ const door = computed<PageDoor | null>(() => {
     </h1>
     <template v-if="workshop && door">
       <p class="mt-3 leading-relaxed text-ink-secondary">
-        Was hilft am Begutachtungs-Monitor, was fehlt, was ist schwer zu
+        Was hilft am Gesetzgebungsmonitor, was fehlt, was ist schwer zu
         verstehen? Nach einer kurzen Vorführung an einem Gesetz gehört die
         Zeit den Fragen und Wünschen der Teilnehmenden. Vorwissen braucht es
         keines.

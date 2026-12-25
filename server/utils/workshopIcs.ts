@@ -15,7 +15,7 @@ export function buildWorkshopIcs(siteUrl: string, workshop: Workshop): string {
   const lines = [
     'BEGIN:VCALENDAR',
     'VERSION:2.0',
-    'PRODID:-//Begutachtungs-Monitor//Workshop//DE',
+    'PRODID:-//Gesetzgebungsmonitor//Workshop//DE',
     'CALSCALE:GREGORIAN',
     'METHOD:PUBLISH',
     'BEGIN:VEVENT',
@@ -24,7 +24,7 @@ export function buildWorkshopIcs(siteUrl: string, workshop: Workshop): string {
     `DTSTAMP:${icsUtc(workshop.start)}`,
     `DTSTART:${icsUtc(workshop.start)}`,
     `DTEND:${icsUtc(workshop.end)}`,
-    `SUMMARY:${escapeIcsText(`${WORKSHOP_NAME_DE} zum Begutachtungs-Monitor`)}`,
+    `SUMMARY:${escapeIcsText(`${WORKSHOP_NAME_DE} zum Gesetzgebungsmonitor`)}`,
     `LOCATION:${escapeIcsText(page)}`,
     `DESCRIPTION:${escapeIcsText(`Online, ohne Anmeldung. Der Link zum Videoraum steht auf ${page}`)}`,
     `URL:${page}`,

@@ -32,7 +32,7 @@ export const RIS_API = RIS_API_BASE
 export const PARLIAMENT = 'https://www.parlament.gv.at'
 
 /**
- * `begutachtungs-monitor/0.1 (+https://begutachtungs-monitor.at; scripts/<name>)`
+ * `gesetzgebungsmonitor/0.1 (vormals begutachtungs-monitor; +https://gesetzgebungsmonitor.at; scripts/<name>)`
  * — the server's identity with the script's own name appended (decided
  * 22.09.2026). The URL form is the useful one for an upstream operator: it
  * says whom to contact, and the script name says what to ask about.

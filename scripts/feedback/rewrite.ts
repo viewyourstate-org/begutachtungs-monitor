@@ -52,7 +52,7 @@ export const NO_CONCERN = 'KEIN ANLIEGEN'
  * promise of `/datenschutz#feedback` in the model's terms; the measurement
  * of how well it keeps them is `bench.ts`.
  */
-export const REWRITE_INSTRUCTION = `Du bekommst einen Eintrag, den jemand über ein Formular an die Website „Begutachtungs-Monitor" geschickt hat. Die Website verfolgt österreichische Gesetzesentwürfe durch die Begutachtung: Listen von Entwürfen, Seiten je Entwurf mit Gegenüberstellungen von Paragraphen, Fristen, Seiten für die neun Bundesländer und für EU-Recht, eine Suche, RSS- und Kalender-Feeds.
+export const REWRITE_INSTRUCTION = `Du bekommst einen Eintrag, den jemand über ein Formular an die Website „Gesetzgebungsmonitor" geschickt hat. Die Website verfolgt österreichische Gesetzesentwürfe durch die Begutachtung: Listen von Entwürfen, Seiten je Entwurf mit Gegenüberstellungen von Paragraphen, Fristen, Seiten für die neun Bundesländer und für EU-Recht, eine Suche, RSS- und Kalender-Feeds.
 
 Deine Aufgabe: Gib das Anliegen des Eintrags in eigenen Worten wieder, so dass es veröffentlicht werden kann, ohne dass irgendjemand erkennt, wer ihn geschrieben hat.
 
@@ -212,7 +212,7 @@ const NOT_A_NAME = new Set(`
   Hallo Liebe Lieber Liebes Sehr Geehrte Geehrter Grüße Gruß Viele Beste Besten Freundliche Freundlichen Herzliche
   Danke Vielen Dank Bitte Servus Grüß Gott Hi Hey Dear Regards Best Thanks Thank Kind
   Herr Frau Herrn Dr Mag Ing Prof Dipl DI MMag BSc MSc MA PhD
-  Begutachtungs-Monitor Monitor Website Seite Liste Entwurf Entwürfe Suche Feed Kalender
+  Gesetzgebungsmonitor Begutachtungs-Monitor Monitor Website Seite Liste Entwurf Entwürfe Suche Feed Kalender
   Montag Dienstag Mittwoch Donnerstag Freitag Samstag Sonntag
   Januar Jänner Februar März April Mai Juni Juli August September Oktober November Dezember
 `.split(/\s+/).filter(Boolean))

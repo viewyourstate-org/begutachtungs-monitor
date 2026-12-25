@@ -60,7 +60,7 @@ export const PARLIAMENT_RECORD_DE = {
   /** The name cell of a speech whose cell failed the member-page check (`speakerOf`). */
   nameNotTaken: 'Name nicht übernommen',
   /** What the credit line claims as the monitor's own where it placed an
-   *  article at its step (`placedByMonitor`): „Zuordnung: Begutachtungs-Monitor". */
+   *  article at its step (`placedByMonitor`): „Zuordnung: Gesetzgebungsmonitor". */
   creditPlacement: 'Zuordnung',
   /**
    * Where an arrival's article („Neu im …ausschuss") stands, for the

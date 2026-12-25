@@ -17,6 +17,7 @@ import { landDraftInWindow } from '../shared/utils/draftOrder'
 import { openVorlageWordDe } from '../shared/utils/secondRound'
 import { itemCopyDe } from '../app/utils/itemKind'
 import { LAND_CODES } from '../shared/utils/laender'
+import { SITE_NAME_INTRODUCED_DE } from '../shared/utils/siteName'
 import { BUND_ANLIEGEN_PATH, BUND_DRAFTS_PATH, BUND_PATH, EU_ANLIEGEN_PATH, EU_COUNTRY_PATH, EU_PATH, EU_VORHABEN_PATH, LAENDER_DRAFTS_PATH, LAENDER_PATH, landListPath } from '../shared/utils/levelPaths'
 
 const SITE = 'https://begutachtungs-monitor.at'
@@ -118,7 +119,7 @@ describe('buildRssFeed', () => {
       name: 'Bundesministerium für Finanzen',
     })
     expect(xml).toContain(
-      '<title>Begutachtungs-Monitor – Begutachtungsverfahren (Bundesministerium für Finanzen)</title>',
+      `<title>${SITE_NAME_INTRODUCED_DE} – Begutachtungsverfahren (Bundesministerium für Finanzen)</title>`,
     )
     expect(xml).toContain(`<atom:link href="${SITE}/feed.xml?ressort=BMF" rel="self"`)
   })
@@ -485,7 +486,7 @@ describe('a Land\'s own feed and calendar (25.10.2026)', () => {
 
   it('names the Land, points at its own address, and holds only its drafts', () => {
     const xml = buildRssFeed(SITE, [], undefined, [], { code: 't', items: [land()] })
-    expect(xml).toContain('<title>Begutachtungs-Monitor – Begutachtungen des Landes Tirol</title>')
+    expect(xml).toContain(`<title>${SITE_NAME_INTRODUCED_DE} – Begutachtungen des Landes Tirol</title>`)
     expect(xml).toContain(`href="${SITE}/feed.xml?quelle=t"`)
     expect(xml.match(/<item>/g)).toHaveLength(1)
     expect(xml).toContain('/entwuerfe/tirol/2026-722')

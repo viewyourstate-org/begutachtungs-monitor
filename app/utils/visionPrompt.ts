@@ -81,7 +81,7 @@ export const VISION_MUSTER: Readonly<Record<string, Muster>> = {
   'entwurf.beginn': 'In der Liste der Entwürfe und beim Entwurf selbst steht „Begutachtung von [Tag] bis [Tag]“ statt nur „bis [Tag]“. Als Beginn gilt der Tag, an dem der Entwurf zur Begutachtung versandt wurde.',
   'entwurf.an': 'Beim Parlament hat jeder Entwurf eine Seite mit dem Formular für Stellungnahmen. In das neue Feld gehört ihre Adresse.',
   'entwurf.eu': `In das neue Feld gehört dieselbe Nummer wie später beim Gesetzblatt. ${CELEX} Wenn der Entwurf keine Richtlinie umsetzt, steht dort „keine“.`,
-  'entwurf.bleibt': 'Nach dem Ende der Frist wird nichts gelöscht. Es kommt nur ein Satz dazu: „Die Frist endete am [Tag].“ Entwurf und Stellungnahmen behalten ihre Adresse, auch wenn die Website umgebaut wird. Zu klären ist, wie man mit den Namen von Privatpersonen umgeht. Der Begutachtungs-Monitor schlägt vor: Wer die Einwilligung zurücknimmt, wird nicht mehr genannt, sondern nur noch gezählt.',
+  'entwurf.bleibt': 'Nach dem Ende der Frist wird nichts gelöscht. Es kommt nur ein Satz dazu: „Die Frist endete am [Tag].“ Entwurf und Stellungnahmen behalten ihre Adresse, auch wenn die Website umgebaut wird. Zu klären ist, wie man mit den Namen von Privatpersonen umgeht. Der Gesetzgebungsmonitor schlägt vor: Wer die Einwilligung zurücknimmt, wird nicht mehr genannt, sondern nur noch gezählt.',
   'stellungnahmen.struktur': 'Die Angaben zu den Stellungnahmen stehen in einer Tabelle oder Datei: eine Zeile je Stellungnahme und für alle dieselben Spalten. Welche dieser Angaben schon heute erfasst werden, etwa beim Eingang, lässt sich sofort nachsehen.',
   'stellungnahmen.beim-entwurf': 'Beim Entwurf steht ein Satz mit Link: „Die Stellungnahmen zu diesem Entwurf stehen hier.“ Wenn sie erst später erscheinen, steht dort, wann und wo.',
   'stellungnahmen.verzeichnis': `Der Eintrag gilt für alle Stellungnahmen zusammen, nicht für jedes Gesetz einzeln. ${EINTRAG}`,
@@ -118,7 +118,7 @@ export const VISION_MUSTER: Readonly<Record<string, Muster>> = {
   'aeltere-texte.daten': `Eine Datei zum Herunterladen, etwa im Format CSV, mit einer Zeile je Dokument: ob es ein Entwurf oder eine Vorlage ist, Titel, Tag, Nummer und die Adresse, unter der es heute steht. Wenn man sie kennt, kommen die Adressen der Stellungnahmen und des Gesetzblatts dazu. ${DATEI}`,
   'aeltere-verfahren.struktur': 'Die älteren Einträge haben dieselben Felder wie die neuen. Was früher nicht erfasst wurde, muss niemand nachtragen: Dort steht „nicht bekannt“. Ältere Anträge mit einem Gesetzestext und beschlossene Texte kommen so, wie sie sind, ins RIS, auch als PDF.',
   'aeltere-verfahren.daten': `Eine Datei zum Herunterladen, etwa im Format CSV, mit einer Zeile je Vorlage oder Antrag: Titel, Nummer, der Tag des Eingangs, das Ergebnis und die Adressen der Dokumente. ${DATEI}`,
-  regel: 'Eine kurze Unterlage, höchstens eine A4-Seite, mit vier Abschnitten:\n- Der Nutzen: Wer sieht, was die anderen vorbereiten, kann sich mit ihnen abstimmen, bevor etwas beschlossen ist.\n- Was gleich bleibt: Jede Stelle entscheidet und veröffentlicht weiterhin selbst.\n- Die Kosten: Was es insgesamt kostet, weiß der Begutachtungs-Monitor nicht.\n- Was zu entscheiden ist: Welche Angaben Pflicht sind, wie Adresse und Verfahrensnummer lauten und wer die Regel betreut.',
+  regel: 'Eine kurze Unterlage, höchstens eine A4-Seite, mit vier Abschnitten:\n- Der Nutzen: Wer sieht, was die anderen vorbereiten, kann sich mit ihnen abstimmen, bevor etwas beschlossen ist.\n- Was gleich bleibt: Jede Stelle entscheidet und veröffentlicht weiterhin selbst.\n- Die Kosten: Was es insgesamt kostet, weiß der Gesetzgebungsmonitor nicht.\n- Was zu entscheiden ist: Welche Angaben Pflicht sind, wie Adresse und Verfahrensnummer lauten und wer die Regel betreut.',
   ris: 'Vorbild ist das Landesgesetzblatt: Das Land liefert, das RIS veröffentlicht. Zu klären ist, was sich von der Anwendung für Entwürfe des Bundes für die Länder übernehmen lässt, was es kostet und wer die Kosten trägt.',
   felder: 'Eine Tabelle mit einer Zeile für jedes neue Feld: wie es heißt, was hineingehört, wer es ausfüllt und ob es Pflicht ist. Später bleibt kein Feld leer: Wenn es nichts einzutragen gibt, steht dort „keine“. So ist klar, dass es niemand vergessen hat.',
   adressen: 'Vorbild ist die Adresse, die ein Gesetzblatt heute schon hat. Sie besteht aus dem Kürzel des Landes, dem Jahr und der Nummer. Für einen Entwurf könnte sie so aussehen: eli/entwurf/[Land]/[Jahr]/[Nummer]. Sie bleibt gleich, auch wenn die Website umgebaut wird.',
@@ -269,20 +269,20 @@ function prompt(t: Teile, siteUrl: string, email: string): string {
   return promptText([
     ['Worum es geht', `${VISION_PROMPT_ZIEL} ${t.worum} ${HILF}`],
     ['Was dabei gilt', liste('Stütz dich auf das, was hier steht, was ich dir sage und was du selbst nachgelesen hast, vor allem, wenn du in meinem Namen schreibst.', ...VISION_PROMPT_REGELN)],
-    ['Woher die Angaben stammen', `Vom Begutachtungs-Monitor (${siteUrl}), einer Website zur Gesetzgebung in Österreich. Er ist kein amtliches Angebot, und was er vorschlägt, hat niemand beschlossen. Für den Bund und für jedes Land hält er in einer Liste fest, was zu einem Gesetz veröffentlicht wird und was noch fehlt. Ein Punkt der Liste gilt als vorhanden, wenn er öffentlich zu finden ist und auch Programme ihn lesen dürfen, nicht nur Menschen. Die Liste hat den Stand vom ${VISION_LISTE_DE.asOf}. Wenn du anderswo etwas anderes findest, sag es mir. ${wir ? 'Wo „wir“ oder „unser“ steht, ist er gemeint. ' : ''}Nenn den Begutachtungs-Monitor als Quelle, wenn du seine Angaben in einem Text für andere verwendest.`],
+    ['Woher die Angaben stammen', `Vom Gesetzgebungsmonitor (${siteUrl}), einer Website zur Gesetzgebung in Österreich. Er ist kein amtliches Angebot, und was er vorschlägt, hat niemand beschlossen. Für den Bund und für jedes Land hält er in einer Liste fest, was zu einem Gesetz veröffentlicht wird und was noch fehlt. Ein Punkt der Liste gilt als vorhanden, wenn er öffentlich zu finden ist und auch Programme ihn lesen dürfen, nicht nur Menschen. Die Liste hat den Stand vom ${VISION_LISTE_DE.asOf}. Wenn du anderswo etwas anderes findest, sag es mir. ${wir ? 'Wo „wir“ oder „unser“ steht, ist er gemeint. ' : ''}Nenn den Gesetzgebungsmonitor als Quelle, wenn du seine Angaben in einem Text für andere verwendest.`],
     ['Fachwörter in diesem Text', woerter && `\n${woerter}`],
     ['Heute', t.heute],
     ['Es braucht', satz(t.braucht)],
-    ['Vorschlag des Begutachtungs-Monitors', t.vorschlag],
+    ['Vorschlag des Gesetzgebungsmonitors', t.vorschlag],
     [t.muster?.stichwort ?? '', t.muster?.text],
     ['Was dafür spricht', t.dafuer],
     ['Wo es das schon gibt', t.schon],
     ['Was nur gemeinsam geht', t.gemeinsam],
     ['Frag mich zuerst', t.fragen],
     ['Hilf mir danach so', t.hilfe],
-    ['Zum Nachlesen beim Begutachtungs-Monitor', t.nachlesen],
+    ['Zum Nachlesen beim Gesetzgebungsmonitor', t.nachlesen],
     ['Zum Nachlesen auf den amtlichen Seiten', t.seiten],
-    ['Wenn es so weit ist', `Dann kann man die Änderung dem Begutachtungs-Monitor melden, an ${email} und mit der Adresse der Seite, auf der sie zu sehen ist.`],
+    ['Wenn es so weit ist', `Dann kann man die Änderung dem Gesetzgebungsmonitor melden, an ${email} und mit der Adresse der Seite, auf der sie zu sehen ist.`],
   ])
 }
 
@@ -300,7 +300,7 @@ const musterFuer = (key: string, stelle?: VisionStelle) => {
  */
 const WODURCH: Partial<Record<VisionStelle, string>> = {
   ktn: 'Die Website des Landes schließt sie aus, und zwar in der Datei robots.txt, in der steht, was Programme dürfen (gelesen am 4.12.2026). Zugelassen sind nur Suchmaschinen und die Vorschauen sozialer Netzwerke. Außerdem verlangt das Impressum des Landes für jede Nutzung der Inhalte außerhalb der eigenen Website eine schriftliche Genehmigung.',
-  t: 'Die Landtagsevidenz schließt sie alle aus, und zwar in der Datei robots.txt, in der steht, was Programme dürfen (gelesen im November 2026). Auf Anfrage des Begutachtungs-Monitors hat der Landtag im Dezember 2026 geantwortet, dass er Programmen den Zugriff nicht erlaubt.',
+  t: 'Die Landtagsevidenz schließt sie alle aus, und zwar in der Datei robots.txt, in der steht, was Programme dürfen (gelesen im November 2026). Auf Anfrage des Gesetzgebungsmonitors hat der Landtag im Dezember 2026 geantwortet, dass er Programmen den Zugriff nicht erlaubt.',
 }
 /**
  * Where programs are turned away it takes a leave, or the same text at a
@@ -310,7 +310,7 @@ const WODURCH: Partial<Record<VisionStelle, string>> = {
  */
 const sperre = (stelle: VisionStelle, gesperrte: number) => ({
   stichwort: 'Zur Sperre',
-  text: `Gemeint sind Programme, die dieselben öffentlichen Seiten aufrufen wie ein Mensch, zum Beispiel der Begutachtungs-Monitor. ${WODURCH[stelle]!} Zu klären ist, warum das so eingerichtet wurde und wer es ändern darf. Wenn die Sperre vor zu vielen Zugriffen schützen soll, genügt oft eine Obergrenze. Dieselbe Erlaubnis betrifft alle ${gesperrte} gesperrten Punkte in der Liste für ${ortDe(stelle).fuer}. Was davon schon vorhanden ist, sieht man erst danach. Es gibt auch einen zweiten Weg: Der Punkt gilt als vorhanden, wenn dieselbe Angabe zusätzlich an einem Ort steht, den Programme lesen dürfen, etwa auf data.gv.at. Ein Eintrag dort genügt aber nur, wenn Programme auch die Dateien lesen dürfen, auf die er verweist.`,
+  text: `Gemeint sind Programme, die dieselben öffentlichen Seiten aufrufen wie ein Mensch, zum Beispiel der Gesetzgebungsmonitor. ${WODURCH[stelle]!} Zu klären ist, warum das so eingerichtet wurde und wer es ändern darf. Wenn die Sperre vor zu vielen Zugriffen schützen soll, genügt oft eine Obergrenze. Dieselbe Erlaubnis betrifft alle ${gesperrte} gesperrten Punkte in der Liste für ${ortDe(stelle).fuer}. Was davon schon vorhanden ist, sieht man erst danach. Es gibt auch einen zweiten Weg: Der Punkt gilt als vorhanden, wenn dieselbe Angabe zusätzlich an einem Ort steht, den Programme lesen dürfen, etwa auf data.gv.at. Ein Eintrag dort genügt aber nur, wenn Programme auch die Dateien lesen dürfen, auf die er verweist.`,
 })
 /** Where those who would have to agree meet already; whose round is not known to us gets none named. */
 const rundeDe = (stelle: VisionStelle, wer: VisionZustaendig): string => {

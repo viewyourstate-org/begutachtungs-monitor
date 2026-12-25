@@ -56,8 +56,8 @@ describe('the tiles and the quiet line', () => {
   })
 
   it('keep the head: the product name at the head of the title, the h1 in two lines without a full stop, one lede sentence', () => {
-    expect(HOME_DE.title.startsWith('Begutachtungs-Monitor')).toBe(true)
-    expect(HOME_DE.ogTitle.startsWith('Begutachtungs-Monitor')).toBe(true)
+    expect(HOME_DE.title.startsWith('Gesetzgebungsmonitor')).toBe(true)
+    expect(HOME_DE.ogTitle.startsWith('Gesetzgebungsmonitor')).toBe(true)
     expect(HOME_DE.h1).toEqual({ promise: 'Wo Sie bei Gesetzen mitreden können', more: 'Und was daraus wird' })
     expect(HOME_DE.lede).toBe('Eine Stellungnahme abgeben kann jede und jeder, ohne Organisation, juristische Ausbildung oder bestimmte Form.')
   })

@@ -1,6 +1,6 @@
 # Why this tool?
 
-Everything the Begutachtungs-Monitor shows comes from official sources:
+Everything the Gesetzgebungsmonitor shows comes from official sources:
 Parliament, the federal legal information system (RIS), the nine Länder and
 the EU's publications office. It replaces none of them.
 
@@ -144,4 +144,4 @@ interfaces and adds what follows the consultation.
   the effect of a Stellungnahme.
 
 Which licence applies to which source is stated on the site:
-[Quellen und Lizenzen](https://begutachtungs-monitor.at/quellen).
+[Quellen und Lizenzen](https://gesetzgebungsmonitor.at/quellen).

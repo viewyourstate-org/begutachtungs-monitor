@@ -132,7 +132,7 @@ describe('house rules', () => {
     expect(breaks('word-paragraph', "label: 'Paragraf'", 'shared/utils/rechtslage.ts')).toBe(true)
     expect(breaks('no-email-address', "x = 'vorname.nachname@example.gv.at'", 'server/utils/laender/salzburg.ts')).toBe(true)
     expect(breaks('no-email-address', "export const SALZBURG_FILING_EMAIL = 'post@example.gv.at'", 'server/utils/laender/salzburg.ts')).toBe(false)
-    expect(breaks('no-host-name', "const url = 'https://begutachtungs-monitor.at/feed'", 'server/utils/feeds.ts')).toBe(true)
+    expect(breaks('no-host-name', "const url = 'https://gesetzgebungsmonitor.at/feed'", 'server/utils/feeds.ts')).toBe(true)
     expect(breaks('no-cookie', "setResponseHeader(event, 'Set-Cookie', c)")).toBe(true)
     expect(breaks('no-cookie', "import { AsyncLocalStorage } from 'node:async_hooks'")).toBe(false)
     expect(breaks('nothing-from-private', `join(ROOT, '${'private'}', 'outreach')`)).toBe(true)

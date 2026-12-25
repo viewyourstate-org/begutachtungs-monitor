@@ -12,6 +12,7 @@ import { firstQueryValue } from '../shared/utils/queryParams'
 import { rowOrderKey, rowStationDay, type DraftListRow } from '../shared/utils/draftOrder'
 import { LIST_FEED_PARAM, listFeedListeOf, listFeedQuery, listFeedSourcesOf, queryStringOf, type ListFeedListe } from '../shared/utils/draftList/listFeed'
 import { listFiltersOfQuery } from '../shared/utils/draftList/pageFilters'
+import { SITE_NAME_FORMER, SITE_NAME_INTRODUCED_DE } from '../shared/utils/siteName'
 import { buildRssFeed, buildVorlagenRssFeed, FEED_UID_DOMAIN, vorlageEntry } from '../server/utils/feeds'
 import { RSS_MAX_ITEMS } from '../shared/utils/feedCap'
 import { buildListRssFeed, feedGapText, listRowUid, rowFeedDay } from '../server/utils/listFeedRss'
@@ -197,7 +198,7 @@ describe('the cap', () => {
 describe('the channel', () => {
   it('names the list and its filters, links the list and itself', async () => {
     const { body } = await feed({ liste: 'bund', status: 'open', norm: 'gesetz', gp: GP, sort: 'stellungnahmen' })
-    expect(channelOf(body, 'title')).toBe('Begutachtungs-Monitor – Entwürfe des Bundes – Stellungnahme möglich · Gesetze')
+    expect(channelOf(body, 'title')).toBe(`${SITE_NAME_INTRODUCED_DE} – Entwürfe des Bundes – Stellungnahme möglich · Gesetze`)
     expect(channelOf(body, 'link')).toBe(`${SITE}/bund/entwuerfe?status=open&amp;norm=gesetz`)
     expect(body).toContain(`<atom:link href="${SITE}/feed.xml?liste=bund&amp;status=open&amp;norm=gesetz" rel="self"`)
   })
@@ -221,13 +222,13 @@ describe('the channel', () => {
 
   it('names a chosen ministry by its name in the title, as the old ministry feed did', async () => {
     const { body } = await feed({ liste: 'bund', wer: 'ministerien', ministry: 'BMJ' })
-    expect(channelOf(body, 'title')).toBe('Begutachtungs-Monitor – Entwürfe des Bundes – Bundesministerium für Justiz')
+    expect(channelOf(body, 'title')).toBe(`${SITE_NAME_INTRODUCED_DE} – Entwürfe des Bundes – Bundesministerium für Justiz`)
   })
 
   it('names the filters the rows were read with, not one the list dropped', async () => {
     // „Ohne Entwurf" drops the ministry (the write-back); the title must not name what the rows are not narrowed to.
     const { body } = await feed({ liste: 'bund', begutachtung: 'ohne', ministry: 'BMJ' })
-    expect(channelOf(body, 'title')).toBe('Begutachtungs-Monitor – Entwürfe des Bundes – Ohne Entwurf')
+    expect(channelOf(body, 'title')).toBe(`${SITE_NAME_INTRODUCED_DE} – Entwürfe des Bundes – Ohne Entwurf`)
   })
 
   it('is a valid empty feed where every source answered and no row stands', async () => {
@@ -341,7 +342,8 @@ describe('listFeedQuery', () => {
 describe('the source feeds', () => {
   it('stay byte for byte what they were before the list feed (hashes of 22.12.2026)', async () => {
     const { createHash } = await import('node:crypto')
-    const hash = (s: string) => createHash('sha256').update(s).digest('hex').slice(0, 16)
+    // The hashes are of the feeds under the former name: the title is all the move changed.
+    const hash = (s: string) => createHash('sha256').update(s.replace(`<title>${SITE_NAME_INTRODUCED_DE} – `, `<title>${SITE_NAME_FORMER} – `)).digest('hex').slice(0, 16)
     const ok = oracleAnswers('ok')
     const drafts = (await ok.drafts({})).items
     const ris = (await ok.ris({})).items

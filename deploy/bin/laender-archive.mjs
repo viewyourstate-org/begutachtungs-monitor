@@ -64,7 +64,7 @@
 // is a question to the publisher…"); this job is a robot beyond argument —
 // scheduled, in bulk, storing copies. So before a host's first document of
 // the run it reads `https://<host>/robots.txt` once (RFC 9309; we are
-// `PRODUCT_TOKEN`, else `*`) and fetches nothing the file excludes, neither
+// `PRODUCT_TOKENS`, else `*`) and fetches nothing the file excludes, neither
 // at a document's own address nor at the end of a redirect: every hop passes
 // the same test (`addressRefusal`), which also refuses a host not in today's
 // list and one blocked for the run. Such a document gets no index line: it
@@ -206,9 +206,15 @@ import { gzipSync } from 'node:zlib'
 const STATE = process.env.STATE_DIRECTORY?.split(':')[0] || '/var/lib/begutachtungs-monitor'
 const DIR = join(STATE, 'laender')
 const APP = process.env.APP_URL || 'http://127.0.0.1:3000'
-const USER_AGENT = 'begutachtungs-monitor/0.1 (+https://begutachtungs-monitor.at; deploy/laender-archive)'
+const USER_AGENT = 'gesetzgebungsmonitor/0.1 (vormals begutachtungs-monitor; +https://gesetzgebungsmonitor.at; deploy/laender-archive)'
 /** The name a robots.txt addresses us by: the User-Agent's product token (RFC 9309 § 2.2.1). */
 export const PRODUCT_TOKEN = /** @type {string} */ (USER_AGENT.split('/')[0])
+/**
+ * The names a group in a robots.txt may mean us by. The one from before the
+ * move of December 2026 counts for good: a rule written against it still
+ * says what its author wants of this job.
+ */
+export const PRODUCT_TOKENS = [PRODUCT_TOKEN, 'begutachtungs-monitor']
 const PAUSE_MS = 1000
 // A robots.txt is asked once per host and run, like a document but smaller:
 // RFC 9309 § 2.5 has a crawler parse at least 500 KiB of it.
@@ -497,11 +503,11 @@ function normalisePath(s) {
  * an empty `Allow:` or `Disallow:`, comments and every other line
  * (`Crawl-delay`, `Sitemap`, garbage) are ignored.
  * @param {string} text
- * @param {string} productToken
+ * @param {readonly string[]} productTokens
  * @returns {{ allow: boolean, pattern: string }[]}
  */
-export function parseRobots(text, productToken) {
-  const token = productToken.toLowerCase()
+export function parseRobots(text, productTokens) {
+  const tokens = productTokens.map((t) => t.toLowerCase())
   /** @type {{ agents: string[], rules: { allow: boolean, pattern: string }[] }[]} */
   const groups = []
   let current = null
@@ -522,7 +528,7 @@ export function parseRobots(text, productToken) {
       if (current && value) current.rules.push({ allow: key === 'allow', pattern: normalisePath(value) })
     }
   }
-  const ours = groups.filter((g) => g.agents.includes(token))
+  const ours = groups.filter((g) => g.agents.some((a) => tokens.includes(a)))
   return (ours.length ? ours : groups.filter((g) => g.agents.includes('*'))).flatMap((g) => g.rules)
 }
 
@@ -667,7 +673,7 @@ export async function readRobotsOf(hosts, { fetchImpl = fetch, pace = async () =
   for (const host of hosts) {
     await pace()
     const { status, text, error } = await fetchRobots(host, fetchImpl)
-    if (text !== undefined) rulesByHost.set(host, parseRobots(text, PRODUCT_TOKEN))
+    if (text !== undefined) rulesByHost.set(host, parseRobots(text, PRODUCT_TOKENS))
     else if (status === 403 || status === 429) {
       blocked.add(host)
       log(`robots.txt of ${host}: HTTP ${status}; the host is left alone for this run`)

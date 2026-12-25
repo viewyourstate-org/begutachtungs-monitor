@@ -1,6 +1,6 @@
 ---
 name: branch-review
-description: Review a finished branch of the Begutachtungs-Monitor before it ships, fix what is clearly wrong, and ask the maintainer only about fixes someone would notice. Covers bugs, code quality and architecture, performance, licences and sources, privacy, the legal pages, gaps, framing, words and accessibility, held against CLAUDE.md and the branch's areas in docs/decisions/. Runs once per branch, after its work is committed and before the merge into main; `ship` checks for it before merging. Use when the maintainer says "review the branch", "self review", "is it done?", "check it before we ship", "review before merge" or "/branch-review", and when `ship` reports a branch as not reviewed.
+description: Review a finished branch of the Gesetzgebungsmonitor before it ships, fix what is clearly wrong, and ask the maintainer only about fixes someone would notice. Covers bugs, code quality and architecture, performance, licences and sources, privacy, the legal pages, gaps, framing, words and accessibility, held against CLAUDE.md and the branch's areas in docs/decisions/. Runs once per branch, after its work is committed and before the merge into main; `ship` checks for it before merging. Use when the maintainer says "review the branch", "self review", "is it done?", "check it before we ship", "review before merge" or "/branch-review", and when `ship` reports a branch as not reviewed.
 ---
 
 # Branch review
