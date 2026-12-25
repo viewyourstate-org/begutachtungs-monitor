@@ -91,16 +91,21 @@ const searchCurrent = computed(() => isAtOrBelow(route.path, SEARCH.to))
       <!-- The wordmark's row: on a phone the whole width, with the search's
            magnifier at its end; from `sm` the wordmark alone. -->
       <div class="flex w-full items-center justify-between gap-1 pb-2 sm:w-auto">
-        <!-- The motto under the wordmark (19.11.2026): it says what the name
-             does not — the site is about taking part, not only watching —
-             and it carries the name a move of the site would give it
-             (ViewYourState; set aside on 09.12.2026), so that name would
-             arrive as something readers already know. Inside the
-             link, so one target covers both lines: the link's name is its
-             visible text plus a hidden „zur Startseite" (an `aria-label`
-             would leave the motto out of the name, WCAG 2.5.3). English on a
-             German page, so `lang` tells a screen reader how to speak it
-             (WCAG 3.1.2). -->
+        <!-- One line under the wordmark, never two (25.12.2026,
+             maintainer): the former name while it is shown (`siteName.ts`),
+             for readers who come by it, and the motto once it is gone. With
+             both, three names stood in the header, and the highlighted motto
+             drew the eye before the new one.
+             The motto (19.11.2026) says what the name does not: the site is
+             about taking part, not only watching. It also carries the name a
+             move of the site would give it (ViewYourState; set aside on
+             09.12.2026), so that name would arrive as something readers
+             already know. It is English on a German page, so `lang` tells a
+             screen reader how to speak it (WCAG 3.1.2).
+             Either line stands inside the link, so one target covers both
+             lines: the link's name is its visible text plus a hidden „zur
+             Startseite" (an `aria-label` would leave the second line out of
+             the name, WCAG 2.5.3). -->
         <NuxtLink
           to="/"
           :aria-current="route.path === '/' ? 'page' : undefined"
@@ -108,7 +113,7 @@ const searchCurrent = computed(() => isAtOrBelow(route.path, SEARCH.to))
         >
           <!-- § on the marker tile — same mark as favicon and og:image.
                Decorative next to the wordmark, hence aria-hidden. The tile
-               belongs to the name's line and the motto hangs under the name
+               belongs to the name's line and the second line hangs under the name
                (19.11.2026): a tile grown to both lines (40 px filled, then
                an outline) was the heaviest thing in the header, and at
                320 px the name wrapped beside it. -->
@@ -117,19 +122,12 @@ const searchCurrent = computed(() => isAtOrBelow(route.path, SEARCH.to))
             class="inline-flex size-6 shrink-0 items-center justify-center rounded-md bg-mark font-heading text-[15px] font-semibold text-ink"
           >§</span>
           <span class="font-heading text-lg leading-tight font-semibold">{{ SITE_NAME }}</span>
-          <!-- One line under the name, never two (25.12.2026, maintainer): for
-               readers who come by the former name that name (`siteName.ts`),
-               and the motto again once it is gone. With both, three names
-               stood in the header, and the highlighted motto drew the eye
-               before the new one. -->
           <span v-if="SITE_NAME_FORMER_NOTE_DE" class="col-start-2 text-xs text-ink-secondary">{{ SITE_NAME_FORMER_NOTE_DE }}</span>
           <!-- The highlighter (yellow's one meaning) under the motto's first
-               half: „view your state" is the name a move would give the
-               site (ViewYourState; set aside on 09.12.2026), and the header
-               points to it. A stroke over
-               30–90 % of the line, not a filled box: lower, at 12 px it
-               read as a thick underline through the descenders. The marked
-               words in ink (13.5:1 on mark). -->
+               half, the name above. A stroke over 30–90 % of the line, not a
+               filled box: lower, at 12 px it read as a thick underline
+               through the descenders. The marked words in ink (13.5:1 on
+               mark). -->
           <span v-else lang="en" class="col-start-2 text-xs text-ink-secondary"><span class="bg-[linear-gradient(transparent_30%,var(--color-mark)_30%,var(--color-mark)_90%,transparent_90%)] text-ink">{{ MOTTO_NAME }}</span>{{ MOTTO_REST }}</span>
           <span class="sr-only">, zur Startseite</span>
         </NuxtLink>
