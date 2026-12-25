@@ -17,8 +17,8 @@ is the how-to-rebuild runbook.
 
 ## One-time setup
 
-1. **Register the domain** at any registrar. *(Done: `begutachtungs-monitor.at`
-   at INWX, Aug 2026 — see [infrastructure.md](infrastructure.md).)*
+1. **Register the domain** at any registrar. *(Done: `gesetzgebungsmonitor.at`
+   at INWX, Dec 2026 — see [infrastructure.md](infrastructure.md).)*
 
 2. **Order the server** *(done Aug 2026)*: netcup **VPS pico G11s 12M NUE**
    (<https://www.netcup.com/de/server/vps/vps-pico-g11s-12m-nue>) —
@@ -43,7 +43,7 @@ is the how-to-rebuild runbook.
 
    ```sh
    scp deploy/bootstrap.sh root@<SERVER_IP>:
-   ssh root@<SERVER_IP> 'DOMAIN=begutachtungs-monitor.at bash bootstrap.sh'
+   ssh root@<SERVER_IP> 'DOMAIN=gesetzgebungsmonitor.at FORMER_DOMAINS=begutachtungs-monitor.at bash bootstrap.sh'
    ```
 
 5. **First deploy** — same command as every later deploy:
@@ -81,7 +81,7 @@ which is idempotent and rewrites the unit:
 
 ```sh
 scp deploy/bootstrap.sh root@<SERVER_IP>:
-ssh root@<SERVER_IP> 'DOMAIN=begutachtungs-monitor.at bash bootstrap.sh'
+ssh root@<SERVER_IP> 'DOMAIN=gesetzgebungsmonitor.at FORMER_DOMAINS=begutachtungs-monitor.at bash bootstrap.sh'
 ```
 
 Until that runs, the app falls back to `/srv/begutachtungs-monitor/.data`
@@ -102,7 +102,7 @@ truth; the steps around it are ordered so that each one fails before it can
 lock you out or take the site down. Run them from the repo root:
 
 ```sh
-S=root@begutachtungs-monitor.at
+S=root@gesetzgebungsmonitor.at
 ```
 
 **0. Keep a second SSH session to the box open** until step 3 has passed.
@@ -132,7 +132,7 @@ Expect `root:root 755` / `644` / `755` / `755`, `app` twice, and a
 ssh $S 'cp -a /etc/systemd/system/begutachtungs-monitor.service /root/begutachtungs-monitor.service.bak-2026-10-04
   cp -a /etc/caddy/Caddyfile /root/Caddyfile.bak-2026-10-04'
 scp deploy/bootstrap.sh $S:
-ssh $S 'DOMAIN=begutachtungs-monitor.at bash bootstrap.sh'
+ssh $S 'DOMAIN=gesetzgebungsmonitor.at FORMER_DOMAINS=begutachtungs-monitor.at bash bootstrap.sh'
 ssh $S 'diff /root/Caddyfile.bak-2026-10-04 /etc/caddy/Caddyfile
   diff /root/begutachtungs-monitor.service.bak-2026-10-04 /etc/systemd/system/begutachtungs-monitor.service'
 ```
@@ -197,8 +197,8 @@ line such as `app up …s — not judging` (its unit starts under its sandbox).
 **6. Caddy and unattended-upgrades:**
 
 ```sh
-curl -sI https://begutachtungs-monitor.at/ | grep -iE '^(strict-transport-security|x-content-type-options|referrer-policy|x-frame-options|content-security-policy|server):'
-head -c 2000000 /dev/zero | curl -s -o /dev/null -w '%{http_code}\n' -H 'Content-Type: application/json' --data-binary @- https://begutachtungs-monitor.at/api/stellungnahmen/dokumente
+curl -sI https://gesetzgebungsmonitor.at/ | grep -iE '^(strict-transport-security|x-content-type-options|referrer-policy|x-frame-options|content-security-policy|server):'
+head -c 2000000 /dev/zero | curl -s -o /dev/null -w '%{http_code}\n' -H 'Content-Type: application/json' --data-binary @- https://gesetzgebungsmonitor.at/api/stellungnahmen/dokumente
 ssh $S 'unattended-upgrade --dry-run --debug 2>&1 | grep -i "allowed origins"'
 ```
 

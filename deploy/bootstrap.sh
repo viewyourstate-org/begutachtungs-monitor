@@ -1,17 +1,42 @@
 #!/usr/bin/env bash
-# One-time server setup for the Begutachtungs-Monitor prototype.
+# One-time server setup for the Gesetzgebungsmonitor prototype.
 # Run as root on a fresh Ubuntu LTS server — 26.04 or 24.04 (netcup pico
 # or any other Ubuntu VPS):
 #
 #   scp deploy/bootstrap.sh root@<SERVER_IP>:
-#   ssh root@<SERVER_IP> 'DOMAIN=begutachtungs-monitor.at bash bootstrap.sh'
+#   ssh root@<SERVER_IP> 'DOMAIN=gesetzgebungsmonitor.at FORMER_DOMAINS=begutachtungs-monitor.at bash bootstrap.sh'
+#
+# FORMER_DOMAINS (space-separated, may be left out): addresses the site had
+# before. They keep their certificate and reach the app, which sends each
+# request on to its present address (`formerHosts` in nuxt.config.ts).
 #
 # Idempotent: safe to re-run. DNS must already point at this server —
 # Caddy requests the TLS certificate as soon as it loads the Caddyfile.
 set -euo pipefail
 
-DOMAIN="${DOMAIN:?Set DOMAIN, e.g. DOMAIN=begutachtungs-monitor.at bash bootstrap.sh}"
+DOMAIN="${DOMAIN:?Set DOMAIN, e.g. DOMAIN=gesetzgebungsmonitor.at bash bootstrap.sh}"
+FORMER_DOMAINS="${FORMER_DOMAINS:-}"
 APP_DIR=/srv/begutachtungs-monitor
+
+# Every name the app answers to, for Caddy: the domain, then the former ones
+# with their www.
+SITES="$DOMAIN"
+for former in $FORMER_DOMAINS; do
+  SITES="$SITES, $former, www.$former"
+done
+
+# Links to a former address must keep working for good, and this script
+# rewrites the Caddyfile whole: run without FORMER_DOMAINS it would drop
+# them without a word. So a name the live file serves and the new one would
+# not stops it here, before anything is changed.
+if [ -f /etc/caddy/Caddyfile ]; then
+  for name in $(grep -E '^[^[:space:]#{}].*\{$' /etc/caddy/Caddyfile | tr -d ',{'); do
+    case " $(tr -d ',' <<<"$SITES") www.$DOMAIN " in
+      *" $name "*) ;;
+      *) echo "✘ Caddy serves $name today, and this run would drop it: name it in FORMER_DOMAINS (or take it out of /etc/caddy/Caddyfile first)." >&2; exit 1 ;;
+    esac
+  done
+fi
 
 # --- packages ---------------------------------------------------------------
 export DEBIAN_FRONTEND=noninteractive
@@ -140,7 +165,7 @@ chmod 0755 "$APP_DIR"
 # --- systemd service ----------------------------------------------------------
 cat > /etc/systemd/system/begutachtungs-monitor.service <<UNIT
 [Unit]
-Description=Begutachtungs-Monitor (Nuxt/Nitro)
+Description=Gesetzgebungsmonitor (Nuxt/Nitro)
 After=network.target
 
 [Service]
@@ -248,6 +273,11 @@ systemctl enable begutachtungs-monitor
 # per response (server/plugins/csp.ts, with per-build script hashes), so
 # Caddy must not overwrite it — `?` sets the framing-only fallback ONLY when
 # the response carries none, i.e. when the app is down.
+#
+# Former domains stand in the same block as the present one, not in a `redir`
+# of their own: the app knows which path an old one became, so host and path
+# change in ONE redirect (server/middleware). A `redir` here would keep the
+# old path and cost a second one.
 cat > /etc/caddy/Caddyfile.new <<CADDY
 {
 	log {
@@ -259,7 +289,7 @@ cat > /etc/caddy/Caddyfile.new <<CADDY
 	}
 }
 
-$DOMAIN {
+$SITES {
 	encode zstd gzip
 	request_body {
 		max_size 1MB
