@@ -16,9 +16,8 @@
  * a column of its own for what the RIS has today (25.12.2026), filled in
  * every row. Where there is no room for a third column the value stands
  * under the words and says itself what it is, as it does to a screen reader
- * at every width. A sentence over the rows stands where a value alone would
- * not say enough (`ris`). Where the rows have columns, each has its name
- * (maintainer, the same day): one named column of three looked unfinished.
+ * at every width. Where the rows have columns, each has its name (maintainer,
+ * the same day): one named column of three looked unfinished.
  */
 import { visionStandardId } from '#shared/utils/visionAddress'
 import { VISION_VORSCHLAG, VISION_VORSCHLAG_DE as DE, type VisionDokumentVorschlag } from '~/utils/visionDatenstruktur'
@@ -56,7 +55,6 @@ const ZEILE_RIS = '@[52rem]:grid-cols-[12.5rem_minmax(0,1fr)_10.5rem]'
               </span>
             </summary>
             <div class="my-1 space-y-3 border-y border-hairline bg-page py-4 pr-5 pl-11 text-sm leading-relaxed text-ink-secondary">
-              <p v-if="d.ris">{{ d.ris }}</p>
               <div class="hidden text-xs font-semibold @[44rem]:grid" :class="[ZEILE, mitSpalte(d) && ZEILE_RIS]" aria-hidden="true">
                 <span>{{ DE.spalten.angabe }}</span><span>{{ DE.spalten.erklaerung }}</span><span v-if="mitSpalte(d)" class="hidden @[52rem]:block">{{ DE.imRis.spalte }}</span>
               </div>

@@ -40,7 +40,7 @@ auch, **welche Angaben Pflicht sind und in welchem Feld sie stehen**.
 
 ## 2. Der Kopf: sieben Angaben in jedem Dokument
 
-| Angabe | Erklärung | Im RIS heute |
+| Angabe | Erklärung | Bereits im RIS |
 |---|---|---|
 | **Adresse** | die feste Adresse des Dokuments (ELI) | nur beim Gesetzblatt |
 | **Verfahrensnummer** | dieselbe auf allen Stationen, vergeben von der ersten | nein |
@@ -79,17 +79,16 @@ Antworten „Antworten auf die Stellungnahmen“, Klubs „Aus welchen Klubs er 
 noch mitreden kann“. Hier stehen die kurzen Namen, wie sie ein Feld hätte.
 
 Fett ist Pflicht. „Neu“ heißt: Im RIS gibt es dafür heute kein Feld. Die Seite
-sagt es in der Spalte „Im RIS heute“ bei jeder Angabe, mit „ja“, „nein“,
+sagt es in der Spalte „Bereits im RIS“ bei jeder Angabe, mit „ja“, „nein“,
 „nur beim Bund“ oder „nur beim Gesetzblatt“. Von Entwürfen und Vorlagen hat das
 RIS nur die des Bundes. Anträge und beschlossene Texte hat es noch gar nicht,
-dort steht statt der Spalte ein Satz über den Angaben. Bei Stellungnahme und
-Verfahren sagt die Seite nichts vom RIS, denn dort sollen sie nicht hin. Die Felder sind am
-25.12.2026 an je zehn Einträgen von `Begut`, `RegV`, `BgblAuth` und `LgblAuth`
-nachgelesen.
+dort steht überall „nein“. Bei Stellungnahme und Verfahren sagt die Seite nichts
+vom RIS, denn dort sollen sie nicht hin. Die Felder sind am 25.12.2026 an je
+zehn Einträgen von `Begut`, `RegV`, `BgblAuth` und `LgblAuth` nachgelesen.
 
 ### Entwurf mit Frist · Landesregierung oder Ministerium · RIS‑Format
 
-| Angabe | Erklärung | Im RIS heute, beim Bund |
+| Angabe | Erklärung | Bereits im RIS, beim Bund |
 |---|---|---|
 | **Text** | in Paragraphen gegliedert | ja, als XML |
 | **Beginn der Frist** | Tag | `BeginnBegutachtungsfrist` |
@@ -117,7 +116,7 @@ nachgelesen.
 
 ### Regierungsvorlage, mit Antworten · Landesregierung oder Ministerium · RIS‑Format
 
-| Angabe | Erklärung | Im RIS heute, beim Bund |
+| Angabe | Erklärung | Bereits im RIS, beim Bund |
 |---|---|---|
 | **Text** | in Paragraphen gegliedert | ja, als XML |
 | EU‑Richtlinie | nur, wenn es keinen Entwurf gab; sonst steht sie dort | neu |
@@ -187,7 +186,7 @@ Schritt auf dem Weg eines Gesetzes.
 
 ### Gesetzblatt · Kundmachung im RIS · RIS‑Format
 
-| Angabe | Erklärung | Im RIS heute |
+| Angabe | Erklärung | Bereits im RIS |
 |---|---|---|
 | **Text** | in Paragraphen gegliedert | ja, als XML |
 | **EU‑Richtlinie** | Nummer der Richtlinie, oder „keine“ | `CelexNummer`, freiwillig |

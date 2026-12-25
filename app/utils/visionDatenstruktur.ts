@@ -72,13 +72,11 @@ const IM_RIS = {
   selten: 'nur beim Bund und dort selten',
 } as const
 
-/** `imRis`: at every entry of a document the RIS holds, and at no other. `punkte`: what an entry has to fulfil, where a filled field alone does not show it; `grenze`: what they leave open. */
+/** `imRis`: at every entry of what is in the RIS or is to go there, and at no other. `punkte`: what an entry has to fulfil, where a filled field alone does not show it; `grenze`: what they leave open. */
 export interface VisionFeldVorschlag { name: string; text: string; imRis?: keyof typeof IM_RIS; punkte?: readonly { name: string; text: string }[]; grenze?: string }
 export interface VisionDokumentVorschlag {
   key: string
   name: string
-  /** A sentence over the rows: what a „ja" covers where the entries are everybody's, and where the RIS holds none of a kind, in place of a column that would say „nein" in every row. */
-  ris?: string
   felder: readonly VisionFeldVorschlag[]
 }
 
@@ -97,7 +95,6 @@ const DOKUMENTE = [
   {
     key: 'kopf',
     name: 'Immer dabei',
-    ris: 'Ein „ja“ gilt für alles, was heute im RIS steht.',
     felder: [
       { name: 'Adresse', text: 'die feste Adresse (ELI). Sie gilt auch in zehn Jahren noch', imRis: 'gesetzblatt' },
       { name: 'Verfahrensnummer', text: 'eine Nummer für den ganzen Weg des Gesetzes, dieselbe auf allen Stationen. Vergeben wird sie an der ersten, in Salzburg zum Beispiel entwurf/SA/2025/12. Werden zwei Entwürfe zusammengelegt, stehen beide Nummern da', imRis: 'nein' },
@@ -160,15 +157,14 @@ const DOKUMENTE = [
   {
     key: 'antrag',
     name: 'Antrag von Abgeordneten',
-    ris: 'Anträge von Abgeordneten gibt es im RIS noch nicht. Alle Angaben wären dort neu.',
     felder: [
-      { name: 'Tag', text: 'wann er eingelangt ist' },
-      { name: 'Station davor', text: 'die Adresse des Entwurfs, wenn es einen gab' },
-      { name: 'Text', text: 'in Paragraphen gegliedert. Gemeint sind nur Anträge mit einem Gesetzestext, keine Aufforderungen an die Regierung' },
-      { name: 'Aus welchen Klubs er kommt', text: 'jeder Klub mit seinem Namen' },
-      { name: 'Was daraus wurde', text: 'offen, beschlossen, abgelehnt, zurückgezogen oder mit der Gesetzgebungsperiode verfallen' },
-      { name: 'Antworten auf die Stellungnahmen', text: 'nur, wenn es eine Begutachtung gab. Dann wie bei der Regierungsvorlage' },
-      { name: 'EU‑Richtlinie', text: 'nur, wenn es keinen Entwurf gab. Sonst steht sie dort' },
+      { name: 'Tag', text: 'wann er eingelangt ist', imRis: 'nein' },
+      { name: 'Station davor', text: 'die Adresse des Entwurfs, wenn es einen gab', imRis: 'nein' },
+      { name: 'Text', text: 'in Paragraphen gegliedert. Gemeint sind nur Anträge mit einem Gesetzestext, keine Aufforderungen an die Regierung', imRis: 'nein' },
+      { name: 'Aus welchen Klubs er kommt', text: 'jeder Klub mit seinem Namen', imRis: 'nein' },
+      { name: 'Was daraus wurde', text: 'offen, beschlossen, abgelehnt, zurückgezogen oder mit der Gesetzgebungsperiode verfallen', imRis: 'nein' },
+      { name: 'Antworten auf die Stellungnahmen', text: 'nur, wenn es eine Begutachtung gab. Dann wie bei der Regierungsvorlage', imRis: 'nein' },
+      { name: 'EU‑Richtlinie', text: 'nur, wenn es keinen Entwurf gab. Sonst steht sie dort', imRis: 'nein' },
     ],
   },
   {
@@ -185,11 +181,10 @@ const DOKUMENTE = [
   {
     key: 'beschluss',
     name: 'Beschlossener Text',
-    ris: 'Im RIS steht erst das Gesetzblatt, der beschlossene Text noch nicht. Alle Angaben wären dort neu.',
     felder: [
-      { name: 'Tag', text: 'wann das Gesetz beschlossen wurde' },
-      { name: 'Station davor', text: 'die Adresse der Vorlage oder des Antrags' },
-      { name: 'Text', text: 'in Paragraphen gegliedert, mit allen Änderungen, die beschlossen wurden' },
+      { name: 'Tag', text: 'wann das Gesetz beschlossen wurde', imRis: 'nein' },
+      { name: 'Station davor', text: 'die Adresse der Vorlage oder des Antrags', imRis: 'nein' },
+      { name: 'Text', text: 'in Paragraphen gegliedert, mit allen Änderungen, die beschlossen wurden', imRis: 'nein' },
     ],
   },
   {
@@ -338,7 +333,7 @@ export const VISION_VORSCHLAG_DE = {
   /** The first two columns of an opened document. Not „Was drinsteht", which sounded odd (maintainer, 25.12.2026). */
   spalten: { angabe: 'Angabe', erklaerung: 'Erklärung' },
   /** The third column of an opened document, and what stands in it. */
-  imRis: { spalte: 'Im RIS heute', werte: IM_RIS },
+  imRis: { spalte: 'Bereits im RIS', werte: IM_RIS },
   /** The memo's mapping, for who would build it. */
   technik: { before: 'Für die Technik: ', link: { label: 'welches Feld es im RIS, in ELI und ELI‑DL dafür gibt', href: `${MEMOS}vision-datenstruktur.md` }, after: '.' },
   beispiel: {

@@ -856,11 +856,14 @@ table. What an entry holds, and the other areas: `docs/decisions.md`.
   the RIS holds the Bund's alone, so a row there says „nur beim Bund" and
   never „ja". For some hours one sentence over the rows said it, and the
   maintainer had to ask whether the column was about the Bund (25.12.2026).
-  Of Anträge and beschlossene Texte it holds none: one sentence says so, in
-  place of a column. Over „Immer dabei" a sentence says what a „ja" covers.
+  Of Anträge and beschlossene Texte it holds none, and every row says „nein".
+  One sentence stood there in place of the column for some hours: the same
+  answer in another form, so that these two looked like an exception
+  (maintainer, the same day). A sentence on what a „ja" covers went too.
   Stellungnahmen and Verfahren are not meant for the RIS and have no column.
-  The other two columns are named too, at every document: „Angabe" and
-  „Erklärung" (maintainer, the same day). Where the rows are stacked, on a
+  It is headed „Bereits im RIS", which its values answer (maintainer, the same
+  day; „Im RIS heute" before). The other two columns are named too, at every
+  document: „Angabe" and „Erklärung" (maintainer, the same day). Where the rows are stacked, on a
   phone, no names stand over them.
 - **The place to act is blue** (maintainer, 24.12.2026; `ACT_CARD_CLASS`):
   „Was kann ich tun?" wears the card of a door without a Frist, in its calm

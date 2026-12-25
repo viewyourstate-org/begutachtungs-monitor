@@ -209,16 +209,17 @@ describe('the checklist', () => {
     expect(JSON.stringify(VORSCHLAG.VISION_VORSCHLAG)).not.toMatch(/„(Tag|Station davor|Lizenz)“/)
   })
 
-  it('says at every entry what the RIS has of it today, or once that the RIS has none of them', () => {
+  it('says at every entry of what belongs in the RIS whether it is there already', () => {
     const { werte } = VORSCHLAG.VISION_VORSCHLAG_DE.imRis
     for (const g of VORSCHLAG.VISION_VORSCHLAG) {
       for (const d of g.dokumente) {
         const gesagt = d.felder.filter((f) => f.imRis && werte[f.imRis])
         // Of drafts and Vorlagen the RIS holds the Bund's alone, so no row there says „ja".
         if (['entwurf', 'vorlage'].includes(d.key)) expect(gesagt.map((f) => f.imRis), d.name).not.toContain('ja')
-        expect([0, d.felder.length], d.name).toContain(gesagt.length)
-        // Not meant for the RIS: no column and no sentence, the standard's own line says where it belongs.
-        expect(Boolean(gesagt.length || d.ris), d.name).toBe(!['eli-dl', 'felder'].includes(g.key))
+        // Not meant for the RIS: no column, the standard's own line says where it belongs.
+        expect(gesagt, d.name).toHaveLength(['eli-dl', 'felder'].includes(g.key) ? 0 : d.felder.length)
+        // The RIS has neither, so every row says so.
+        if (['antrag', 'beschluss'].includes(d.key)) expect(new Set(gesagt.map((f) => f.imRis)), d.name).toEqual(new Set(['nein']))
       }
     }
   })
