@@ -22,4 +22,4 @@ export interface LandAusfuehrungFact {
 export type BundLandStoreEntry = StoreEntry<LandAusfuehrungFact>
 export type BundLandStoreFile = StoreFile<LandAusfuehrungFact, LandCode>
 
-export const bundLandStore = createFactStore<LandAusfuehrungFact, LandCode>({ subdir: 'bund-land', shape: 1, readerVersion: BUND_LAND_READER_VERSION, label: 'bund-land', closedKey: isClosedLandKey })
+export const bundLandStore = createFactStore<LandAusfuehrungFact, LandCode>({ subdir: 'bund-land', shape: 1, readerVersion: BUND_LAND_READER_VERSION, label: 'bund-land', isClosedEntry: isClosedLandKey })

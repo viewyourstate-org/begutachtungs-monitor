@@ -23,9 +23,10 @@
  *    that runs may still gain a document under the same address.
  *
  * AND LEFT OUT BY ONE: a source the monitor no longer reads brings no new
- * reading, so nothing above would ever take its facts away. A store names
- * such keys (`closedKey` on `createFactStore`); they are dropped as the file
- * is loaded, and the next build writes it without them.
+ * reading, so its facts would stay until a new reader version drops the
+ * file. A store names such entries (`isClosedEntry` on `createFactStore`);
+ * they are dropped as the file is loaded, and the next build of its period
+ * writes it without them.
  *
  * NOTHING PERSONAL: a fact holds document URLs, markers, acts and dates —
  * no submitter, no name.
@@ -126,10 +127,11 @@ let tmpSeq = 0
  * (`^…$`) and admit no `/`, `\` or `..` — `/^3\d{4}[LRDF]\d{4}$/`
  * for a CELEX, never `/\d{4}/`, which `../../x1234` would pass.
  *
- * `closedKey` says of an ENTRY's key whether its source is no longer read:
- * such an entry is not loaded, so it leaves the disk with the next save.
+ * `isClosedEntry` says by an entry's key (`land:…`, not the file's) whether
+ * its source is no longer read: such an entry is not loaded, so it leaves
+ * the disk with the next save.
  */
-export function createFactStore<F, P extends string = string>(opts: { subdir: string; shape: number; readerVersion: number; label: string; keyPattern?: RegExp; closedKey?: (key: string) => boolean }): FactStore<F, P> {
+export function createFactStore<F, P extends string = string>(opts: { subdir: string; shape: number; readerVersion: number; label: string; keyPattern?: RegExp; isClosedEntry?: (entryKey: string) => boolean }): FactStore<F, P> {
   const version = opts.shape * 1000 + opts.readerVersion
   const warned = new Set<string>()
   /** A broken data directory is said once per process and operation, not at request rate. */
@@ -139,7 +141,7 @@ export function createFactStore<F, P extends string = string>(opts: { subdir: st
     console.warn(`[${opts.label}] ${operation} failed — the map is read from scratch until fixed:`, err)
   }
   const keyPattern = opts.keyPattern ?? GP_RE
-  const { closedKey } = opts
+  const { isClosedEntry } = opts
   /** The file of one key; VALIDATED, never sanitized — null for anything the pattern refuses. */
   const storePath = (key: string): string | null => (keyPattern.test(key) ? join(stateDir(opts.subdir), `${key}.json`) : null)
 
@@ -165,7 +167,7 @@ export function createFactStore<F, P extends string = string>(opts: { subdir: st
           builtAt: typeof parsed.builtAt === 'string' ? parsed.builtAt : null,
           window: parsed.window ?? null,
           incomplete: Array.isArray(parsed.incomplete) ? parsed.incomplete : [],
-          entries: closedKey ? Object.fromEntries(Object.entries(parsed.entries).filter(([k]) => !closedKey(k))) : parsed.entries,
+          entries: isClosedEntry ? Object.fromEntries(Object.entries(parsed.entries).filter(([k]) => !isClosedEntry(k))) : parsed.entries,
         }
       } catch {
         return null

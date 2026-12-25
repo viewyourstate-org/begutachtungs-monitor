@@ -62,12 +62,13 @@ What an entry holds, and the other areas: `docs/decisions.md`.
   - **A sentence about all nine Länder names the Land as left out**
     (`laenderReadDe`, `EXCEPT_CLOSED_DE`), and the pages of EU acts and
     Grundsatzgesetze say that its drafts are missing.
-  - **What was read of its drafts leaves the server too** (25.12.2026,
-    `isClosedLandKey` in `eu/euMapStore.ts`). The EU map and the
-    Bund-zu-Land map keep a draft's fact until a new reading replaces it,
-    and of a closed Land none comes: after the deploy both files still held
-    Kärnten's facts, served nowhere. They are dropped as a file is loaded,
-    and the next build writes it without them.
+  - **What the two maps read of its drafts leaves the server too**
+    (25.12.2026, `isClosedLandKey` in `eu/euMapStore.ts`). The EU map and
+    the Bund-zu-Land map keep a draft's fact until a new reading replaces
+    it or a new reader version drops the file. Of a closed Land no reading
+    comes: after the deploy both files still held Kärnten's facts, served
+    nowhere. They are dropped as a file is loaded, and the next build of
+    its period writes it without them.
   - **Our own account of the sources** (`shared/utils/datenlage.ts`) marks
     the cells of its host „für Programme gesperrt"; the counts beside it
     and on `/genauigkeit` keep their day. The measuring

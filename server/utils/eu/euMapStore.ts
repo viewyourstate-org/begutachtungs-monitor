@@ -30,7 +30,7 @@ export const landKey = (land: string, number: string): string => `land:${land}-$
  */
 export const isClosedLandKey = (key: string): boolean => LAND_DRAFTS_CLOSED.some((land) => key.startsWith(landKey(land, '')))
 
-const store = createFactStore<EuRechtResponse, EuPublisher>({ subdir: 'eu-recht', shape: 1, readerVersion: EU_READER_VERSION, label: 'eu-karte', closedKey: isClosedLandKey })
+const store = createFactStore<EuRechtResponse, EuPublisher>({ subdir: 'eu-recht', shape: 1, readerVersion: EU_READER_VERSION, label: 'eu-karte', isClosedEntry: isClosedLandKey })
 
 /** The file version: shape 1, the EU reader's version beside it. */
 export const STORE_VERSION = store.version
