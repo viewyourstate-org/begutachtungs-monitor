@@ -24,7 +24,7 @@ import { type ListRequestSet, listRequestsOf } from '../shared/utils/draftList/r
 import { listNotesOf } from '../shared/utils/draftList/listNotes'
 import { type ListAnswer, listRowsOf, type ListRowsData } from '../shared/utils/draftList/rows'
 import { LAND_CODES, LAND_DRAFTS_CLOSED, laenderReadDe } from '../shared/utils/laender'
-import { LAND_ANTRAEGE_CLOSED, LAND_ANTRAEGE_FOLLOWED, LAND_ANTRAEGE_READ, landAntraegeGapNotesDe } from '../shared/utils/landAntraege'
+import { LAND_ANTRAEGE_CLOSED, LAND_ANTRAEGE_FOLLOWED, LAND_ANTRAEGE_READ, landAntraegeGapNotesDe, landRegistersClosedDe } from '../shared/utils/landAntraege'
 import { LAND_ADDRESSES } from '../shared/utils/quellenAdressen'
 import { safeExternalUrl } from '../shared/utils/safeExternalUrl'
 import { SOURCE_CLOSED_DE, notFollowedOf, sourceClosedOf } from '../app/utils/notFollowed'
@@ -339,12 +339,17 @@ describe('Kärnten, whose drafts are not read', () => {
 describe('what a reader is told', () => {
   it('names the registers and the reason in one sentence, in the singular for one Land', () => {
     expect(landAntraegeGapNotesDe({ bgld: 'notFollowed', ktn: 'notFollowed', noe: 'notFollowed', ooe: 'notFollowed', sbg: 'notFollowed', stmk: 'ok', t: 'notFollowed', vbg: 'ok', w: 'notFollowed' })).toEqual([
-      'Nicht im Monitor: Initiativanträge in den Landtagen Kärnten und Tirol. Kärntens Sitzungslisten führen Anträge ohne Nummer und ohne ihren weiteren Weg. Tirols Landtag lässt seine Landtagsevidenz nicht von Programmen lesen.',
-      'Nicht im Monitor: Initiativanträge in den Landtagen Burgenland, Niederösterreich, Oberösterreich, Salzburg und Wien. Ob der Monitor diese Register lesen darf, ist mit den Landtagen noch nicht geklärt.',
+      'Nicht im Monitor: Initiativanträge in den Landtagen Kärnten und Tirol. Die Website des Landes Kärnten ist für Programme gesperrt. Tirols Landtag lässt seine Landtagsevidenz nicht von Programmen lesen.',
+      'Nicht im Monitor: Initiativanträge in den Landtagen Burgenland, Niederösterreich, Oberösterreich, Salzburg und Wien. Ob der Monitor sie lesen darf, ist mit den Landtagen noch nicht geklärt.',
     ])
     expect(landAntraegeGapNotesDe({ sbg: 'notFollowed' })).toEqual([
-      'Nicht im Monitor: Initiativanträge im Landtag Salzburg. Ob der Monitor dieses Register lesen darf, ist mit dem Landtag noch nicht geklärt.',
+      'Nicht im Monitor: Initiativanträge im Landtag Salzburg. Ob der Monitor sie lesen darf, ist mit dem Landtag noch nicht geklärt.',
     ])
+  })
+
+  it('speaks on /quellen of the motions, never of the registers: two of them hold documents that are read', () => {
+    expect(landRegistersClosedDe(['ooe', 'sbg'])).toBe('Die Anträge aus den Registern der Landtage Oberösterreich und Salzburg liest der Monitor nicht. Ob er sie lesen darf, ist mit den Landtagen noch nicht geklärt.')
+    expect(landRegistersClosedDe(['w'])).toBe('Die Anträge aus dem Register des Landtags Wien liest der Monitor nicht. Ob er sie lesen darf, ist mit dem Landtag noch nicht geklärt.')
   })
 
   it('says the same on a motion\'s page, from the API\'s refusal or the page\'s own', () => {
@@ -356,7 +361,7 @@ describe('what a reader is told', () => {
     expect(sourceClosedOf({ data: { ...data, closed: 'gesetze' } })).toBeNull()
     expect(sourceClosedOf({ data: { ...data, sourceUrl: 'javascript:alert(1)' } })).toBeNull()
     expect(sourceClosedOf(null)).toBeNull()
-    expect(SOURCE_CLOSED_DE.antraege.text('sbg')).toBe('Nicht im Monitor: Initiativanträge im Landtag Salzburg. Ob der Monitor dieses Register lesen darf, ist mit dem Landtag noch nicht geklärt. Die Anträge stehen im Register des Landtags.')
+    expect(SOURCE_CLOSED_DE.antraege.text('sbg')).toBe('Nicht im Monitor: Initiativanträge im Landtag Salzburg. Ob der Monitor sie lesen darf, ist mit dem Landtag noch nicht geklärt. Die Anträge stehen im Register des Landtags.')
   })
 
   it('names in the lists\' openings and on /wege only the Landtage that are read', () => {

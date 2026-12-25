@@ -13,7 +13,7 @@ import { isClosedSource } from './closedSources'
 import { listDe } from './draftList/listDe'
 import { formatDateDe } from './format'
 import { gapDe, type GapKind } from './gaps'
-import { LAND_CODES, LAND_NAME, LAND_SLUG, landDraftPath, landLawPath } from './laender'
+import { LAND_CODES, LAND_DRAFTS_CLOSED, LAND_NAME, LAND_SLUG, landDraftPath, landLawPath } from './laender'
 import { inDateWindow, type DateWindow } from './periodCalendar'
 
 /**
@@ -36,14 +36,17 @@ export const LAND_ANTRAEGE_READ: readonly LandCode[] = LAND_ANTRAEGE_FOLLOWED.fi
 /**
  * The Länder the monitor does not follow, each with its reason, as the
  * rest of a „Nicht im Monitor" sentence (`landAntraegeGapNotesDe`):
- * Kärnten's lists hold no motion with a draft law (read 18.12.2026),
+ * Kärnten's website lets no program read it (`LAND_DRAFTS_CLOSED`),
  * Tirol's Landtag lets no program read its Landtagsevidenz (15.12.2026).
  * Each reason names its Land, so all of them follow one sentence
  * (20.12.2026: two sentences of the same gap read as clutter).
  */
 export const LAND_ANTRAEGE_NOT_FOLLOWED_DE: Readonly<Partial<Record<LandCode, string>>> = {
-  // Read 18.12.2026: one session's list, no motion carrying a draft law on it. The day stays here, not on the page.
-  ktn: 'Kärntens Sitzungslisten führen Anträge ohne Nummer und ohne ihren weiteren Weg.',
+  // The Landtag's lists stand on the Land's website, which lets no program read it. Before that was known, one session's
+  // list was read (18.12.2026): no motion carrying a draft law on it, which is the reason once the website opens.
+  ktn: LAND_DRAFTS_CLOSED.includes('ktn')
+    ? 'Die Website des Landes Kärnten ist für Programme gesperrt.'
+    : 'Kärntens Sitzungslisten führen Anträge ohne Nummer und ohne ihren weiteren Weg.',
   t: 'Tirols Landtag lässt seine Landtagsevidenz nicht von Programmen lesen.',
 }
 
@@ -214,17 +217,22 @@ export function landAntraegeReasonDe(land: LandCode, reason: LandAntraegeReason)
   }
 }
 
-/** Why registers of `closedSources.ts` are not read, after the Landtage it is said of (maintainer, 24.12.2026). */
-export function landRegisterClosedDe(count: number): string {
+/**
+ * Why the motions in registers of `closedSources.ts` are not read, after the
+ * Landtage it is said of (maintainer, 24.12.2026). „Sie" are the motions, not
+ * the registers: Oberösterreich's and Salzburg's documents on drafts and laws
+ * stand in the same registers and are read (maintainer, 25.12.2026).
+ */
+export function landRegisterClosedDe(count: number, subject: 'der Monitor' | 'er' = 'der Monitor'): string {
   return count === 1
-    ? 'Ob der Monitor dieses Register lesen darf, ist mit dem Landtag noch nicht geklärt.'
-    : 'Ob der Monitor diese Register lesen darf, ist mit den Landtagen noch nicht geklärt.'
+    ? `Ob ${subject} sie lesen darf, ist mit dem Landtag noch nicht geklärt.`
+    : `Ob ${subject} sie lesen darf, ist mit den Landtagen noch nicht geklärt.`
 }
 
-/** The same for `/quellen`, which names the registers themselves: a source's page, no gap in a list. */
+/** The same for `/quellen`: a source's page, no gap in a list. */
 export function landRegistersClosedDe(lands: readonly LandCode[]): string {
   const names = listDe(lands.map((l) => LAND_NAME[l]))
-  return `${lands.length === 1 ? `Das Register des Landtags ${names}` : `Die Register der Landtage ${names}`} liest der Monitor nicht. ${landRegisterClosedDe(lands.length)}`
+  return `Die Anträge aus ${lands.length === 1 ? `dem Register des Landtags ${names}` : `den Registern der Landtage ${names}`} liest der Monitor nicht. ${landRegisterClosedDe(lands.length, 'er')}`
 }
 
 /**

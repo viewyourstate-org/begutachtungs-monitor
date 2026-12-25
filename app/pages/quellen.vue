@@ -397,9 +397,11 @@ const TIROL_VERORDNUNGEN = LAND_ADDRESSES.t.verordnungen
             beim <ExternalLink :href="DATA_GV.stmk" class="link-inline">Landtag Steiermark</ExternalLink>
             für die Schnittstelle, aus der der Monitor liest, beim
             <ExternalLink :href="DATA_GV.vbgLandtag" class="link-inline">Vorarlberger Landtag</ExternalLink>
-            für seine Homepage samt Landtagsinformationssystem. Kärnten
-            veröffentlicht seine Anträge nur als Liste je Sitzung ohne
-            Gesetzesentwurf, Tirol erlaubt Programmen den Zugriff auf seine
+            für seine Homepage samt Landtagsinformationssystem.
+            <template v-if="LAND_DRAFTS_CLOSED.includes('ktn')">Die Website des
+              Landes Kärnten ist für Programme gesperrt</template><template v-else>Kärnten
+              veröffentlicht seine Anträge nur als Liste je Sitzung ohne
+              Gesetzesentwurf</template>, Tirol erlaubt Programmen den Zugriff auf seine
             Landtagsevidenz nicht; aus diesen beiden Ländern zeigt der Monitor
             keine Anträge.
             <template v-if="LAND_ANTRAEGE_CLOSED.length">{{ landRegistersClosedDe(LAND_ANTRAEGE_CLOSED) }}</template>
@@ -414,10 +416,13 @@ const TIROL_VERORDNUNGEN = LAND_ADDRESSES.t.verordnungen
             Stellungnahmen hat das Land keine Bedenken. Eine Zustimmung hält
             es nicht für nötig, weil es die Entwürfe als öffentlich
             verfügbare, kostenlose Informationen ansieht (auf Anfrage,
-            15.12.2026). Für die Seiten des Landtags
-            (<ExternalLink :href="BGLD_LANDTAG.href" class="link-inline">{{ BGLD_LANDTAG.label }}</ExternalLink>)
-            gilt die Antwort nicht; dort steht kein Hinweis auf eine Lizenz (siehe
-            <a href="#landtag-antraege" class="link-inline">„Anträge in den Landtagen“</a>).
+            15.12.2026).
+            <template v-if="!LAND_ANTRAEGE_CLOSED.includes('bgld')">
+              Für die Seiten des Landtags
+              (<ExternalLink :href="BGLD_LANDTAG.href" class="link-inline">{{ BGLD_LANDTAG.label }}</ExternalLink>)
+              gilt die Antwort nicht; dort steht kein Hinweis auf eine Lizenz (siehe
+              <a href="#landtag-antraege" class="link-inline">„Anträge in den Landtagen“</a>).
+            </template>
           </dd>
         </div>
         <div id="steiermark">
@@ -428,6 +433,8 @@ const TIROL_VERORDNUNGEN = LAND_ADDRESSES.t.verordnungen
             (<ExternalLink :href="STMK.href" class="link-inline">{{ STMK.label }}</ExternalLink>),
             laut
             <ExternalLink :href="DATA_GV.stmk" class="link-inline">Eintrag auf data.gv.at</ExternalLink>.
+            Der Eintrag spricht von den Dokumenten des Landtags. Ob das auch für
+            die Entwürfe der Landesregierung gilt, die dort liegen, sagt er nicht.
           </dd>
         </div>
         <div id="vorarlberg">
