@@ -12,6 +12,7 @@ paths:
   - "server/middleware/**"
   - "server/plugins/**"
   - "server/utils/pool.ts"
+  - "shared/utils/{formerPaths,pagePaths}.ts"
 ---
 
 # Foundations and operations
@@ -127,36 +128,67 @@ holds, and the other areas: `docs/decisions.md`.
   path.** Units and scripts say `aktuell` and `vorperiode`, because a roman
   numeral in a unit file turns wrong on the day nobody is looking.
 - **An address that goes away keeps working, for good** (14.11.2026). It
-  gets a 301 in `routeRules` (`nuxt.config.ts`) to its nearest successor,
-  never to the homepage, with the date and the reason in a comment; the
-  line is never removed and the slug is never reused. Links in mails,
-  newsletters and podcast notes do not expire. Its class in the page count
-  (`zaehlung/klassen.ts`) stays, labelled „bis <date>" on `/zugriffe`, for
-  the days already counted; the 301 itself is not counted, the successor's
-  page is. Where the same page moves, its class key moves with it and the
-  series goes on: the list addresses of 10.12.2026 (`/entwuerfe` →
-  `/bund/entwuerfe`, `/anliegen` → `/bund/anliegen`; maintainer) keep
-  their keys under the new addresses, the Länder's lists, `/eu/vorhaben`,
-  `/eu/anliegen` and the levels' own pages (`/eu`, `/bund`, `/laender`)
-  got classes of their own, and until 10.12.2026 „Liste der Entwürfe"
-  counted the one list of Bund and Länder. `/bund`, `/eu` and `/laender`
-  were lists for some hours of that day, never live, so nothing redirects
-  from them. An old link that names sources (`?quellen=`) is sent on from
-  `/bund/entwuerfe` to the level it names (`listPathOfSources`). Old
-  anchors are not mapped by the server: the fragment never reaches it, and
-  a section dissolved into the places it describes has no one target. A
-  section that became a list of its own may be caught by its old page
-  once mounted: `/eu-recht#eu-fenster` and `#eu-buergerinitiativen` go on
-  to their lists (10.12.2026). A move to another host needs a path-keeping 301 from the old
-  host, under which these rules still apply. The move to
-  `viewyourstate.org/at` that was planned for March 2027 is set aside
-  (maintainer, 09.12.2026): it was decided for one application serving
-  several countries, no second country is planned, and staying can be
-  undone while a move cannot.
+  answers 301 to its nearest successor, never to the homepage; its line in
+  `successorPath` (`shared/utils/formerPaths.ts`) carries the date and the
+  reason, is never removed, and the slug is never reused. Links in mails,
+  newsletters and podcast notes do not expire. One function since
+  25.12.2026, not redirect rules in `nuxt.config.ts`: a rule per move would
+  send a link through every move since it was written, the function leads it
+  to today's address in one step, whatever was moved in between. It answers
+  only for an address that was one; `/entwuerfe/quatsch/1` is a 404. An old
+  address kept as data, the page of a feedback entry, is read through it
+  too.
+  **A former host changes in the same step** (25.12.2026;
+  `server/utils/http/addresses.ts`, `formerHosts` in `nuxt.config.ts`): a
+  request to `begutachtungs-monitor.at` gets one 301 to `siteUrl` with the
+  present path and its own query. `/api/`, `/_nuxt/`, every method but GET
+  and HEAD, and the files under `public/` go on being served there: a tab
+  opened before the move asks its own origin. So the former domain has to go
+  on leading to this server for as long as its links should work.
+  **The page count.** An address's class (`zaehlung/klassen.ts`) stays,
+  labelled „bis <date>" on `/zugriffe`, for the days already counted; the
+  301 itself is not counted, the successor's page is. Where the same page
+  moves, its class key moves with it and the series goes on: the list
+  addresses of 10.12.2026 and the single pages of 25.12.2026 keep their
+  keys, the Länder's lists, `/eu/vorhaben`, `/eu/anliegen` and the levels'
+  own pages (`/eu`, `/bund`, `/laender`) got classes of their own, and
+  until 10.12.2026 „Liste der Entwürfe" counted the one list of Bund and
+  Länder. `/bund`, `/eu` and `/laender` were lists for some hours of that
+  day, never live, so nothing redirects from them.
+  **What the server does not map.** An old link that names sources
+  (`?quellen=`) is sent on from `/bund/entwuerfe` to the level it names
+  (`listPathOfSources`). Old anchors are not mapped: the fragment never
+  reaches the server, and a section dissolved into the places it describes
+  has no one target. A section that became a list of its own may be caught
+  by its old page once mounted: `/eu-recht#eu-fenster` and
+  `#eu-buergerinitiativen` go on to their lists (10.12.2026).
+  The move to `viewyourstate.org/at` that was planned for March 2027 is set
+  aside (maintainer, 09.12.2026): it was decided for one application
+  serving several countries, no second country is planned, and staying can
+  be undone while a move cannot.
   **One exception** (maintainer, 30.11.2026): `/statistik`, the page of the
   page views, became `/zugriffe` without a 301. The word is kept free for
   another page, and hardly anyone links a page about the site's own use. The
   views counted before are read as `zugriffe`'s (`KLASSE_VORHER`).
+- **A single page's address is level / what it is, in the plural / number**
+  (maintainer, 25.12.2026, on the day the site moved to its new domain, so
+  that a link changes once): `/bund/entwuerfe/XXVIII/88`,
+  `/bund/vorlagen/XXVIII/589`, `/laender/salzburg/gesetze/2026/57`,
+  `/eu/richtlinien/2024/1069`. The lists had moved below their levels on
+  10.12.2026; the pages had stayed under the path words of an older header,
+  so `/entwuerfe` held laws, motions and nine Länder's drafts. One module
+  knows the scheme, `shared/utils/pagePaths.ts`; every link goes through a
+  helper that asks it (`pnpm check:rules`, `page-address`). The path word is
+  not the kind: types and API addresses keep the singular
+  (`/api/verfahren/<gp>/vorlage/<nr>`), and an entry in the feed or the
+  calendar keeps its identifier, so no subscriber gets it twice. An address
+  whose end is cut off leads to the list of its kind, with the list's own
+  filter where one names exactly it (`shortenedSuccessor`). „EU-Recht in
+  Österreich" keeps `/eu-recht`: its lists count drafts of the Bund and of
+  the Länder, so the page belongs to no one level.
+  Rejected: `/verfahren` for all of them. A petition and an EU act are
+  procedures too, so the word would tell nothing apart. `/gesetze` for the
+  drafts: most never become one; the word names the laws' pages.
 - **A section's anchor does not repeat its page** (maintainer, 24.11.2026).
   The path already names the page: `/ueber#a11y`, not `/ueber#about-a11y`.
   An id is a word or a short compound that reads on its own beside the
@@ -595,16 +627,3 @@ holds, and the other areas: `docs/decisions.md`.
 - **Our own copy of the law in force** (for a page per law). RIS holds the
   text and `FassungVom` serves every reference date; a copy would be a sync
   job with no gain.
-- **Renaming the path word `/entwuerfe` now.** The three LIST addresses
-  moved on 10.12.2026 by the maintainer's decision (`/bund/entwuerfe`,
-  `/laender/alle`, `/bund/anliegen`, `/eu/vorhaben`, `/eu/anliegen`, each
-  one step below its level's own page; every list address comes from
-  `shared/utils/levelPaths.ts`); the single pages keep their path word, and
-  `ANLIEGEN_PATH`, `EU_BASE_PATH` and `euPath(…)` are bases of single
-  pages only. The single pages' address was renamed once already, and a
-  restructure with a country segment was planned and is set aside
-  (09.12.2026, „An address that goes away keeps working" above): rename
-  them at most once, on the day of such a restructure. Candidate for that day: `/verfahren` — a page is one
-  procedure, which holds for drafts that end, laws without a draft and
-  Verordnungen, and the new pages' API already says `verfahren`.
-  `/gesetze` is rejected: most drafts never become one.

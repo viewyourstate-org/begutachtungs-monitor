@@ -101,5 +101,5 @@ entry by its bold title finds it with `grep -rn "X" docs/decisions/`.
 | Rejected: Privacy | `legal.md` |
 | Rejected: Framing | `framing.md` |
 | Rejected: Joins and comparisons | `parliament.md`, `comparison.md`; LGBl matching in `laender.md`; open deadlines at a period change in `framing.md` |
-| Rejected: Interface | `ui.md`; the span and list items in `lists.md`; „Ganzer Paragraph danach" in `lesefassung.md`; renaming `/entwuerfe` in `foundations.md` |
+| Rejected: Interface | `ui.md`; the span and list items in `lists.md`; „Ganzer Paragraph danach" in `lesefassung.md`; `/verfahren` as the path word of every page in `foundations.md` |
 | Open questions | the open questions of `legal.md`, `framing.md`, `parliament.md`, `annex.md` |

@@ -104,12 +104,10 @@ The code names the EU rules D1 to D7; this is where they are defined
   entry), since they count drafts of the Bund and the Länder and so
   belong to no one level.
 - **„EU-Recht in Österreich" is `/eu-recht`, three lists and no source
-  chips** (maintainer, 10.12.2026; `EU_COUNTRY_PATH`, the EU's base
-  `EU_BASE_PATH`): the directives to transpose, the acts drafts carry
+  chips** (maintainer, 10.12.2026; `EU_COUNTRY_PATH`): the directives to transpose, the acts drafts carry
   out, and the acts drafts only restate. The page kept the name and the
   address it had before the header was by level; the 301 to `/eu` that
-  replaced it for some hours went, and so did its line in
-  `MOVED_PAGES`. Every link to one of the three lists is built from
+  replaced it for some hours went. Every link to one of the three lists is built from
   `EU_COUNTRY_PATH`. The page is the source: its acts lists show every
   act a draft of the Bund or of any Land carries out, and each row says
   whose drafts they are, so its counts are the ones `/suche` shows. A
@@ -253,12 +251,13 @@ The code names the EU rules D1 to D7; this is where they are defined
   - **The rail adds nothing to the map's build.** One Cellar query per act,
     asked when the act's page is, beside the Amtsblatt reference and cached
     a month like it. No prewarm line, no stored file.
-  - **Every EU single page's address is built by `euPath`**
-    (`shared/utils/eu.ts`) below one base, `/eu-recht` (`EU_BASE_PATH`);
-    moving them to `/eu` was set aside (09.12.2026). The EU's own page,
-    `/eu`, its two list pages, `/eu/vorhaben` and `/eu/anliegen`, and
-    „EU-Recht in Österreich" at the base itself, come from `levelPaths.ts`
-    (10.12.2026).
+  - **Every EU single page stands below `/eu`** by its kind in the plural
+    (25.12.2026, below `/eu-recht` until then; `euActPath`,
+    `euProposalPath`, `euInitiativePath`, `euCitizensInitiativePath` in
+    `shared/utils/eu.ts`; `docs/decisions/foundations.md`, „A single page's
+    address"). The EU's own page, `/eu`, its two list pages,
+    `/eu/vorhaben` and `/eu/anliegen`, and „EU-Recht in Österreich",
+    `/eu-recht`, come from `levelPaths.ts` (10.12.2026).
 - **An EU page is a detail page** (15.11.2026): the rules of „The detail
   pages" (`docs/decisions/ui.md`) hold and are not restated here. The
   act's, the proposal's, the initiative's and the Citizens' Initiative's
@@ -422,7 +421,7 @@ The code names the EU rules D1 to D7; this is where they are defined
   `eciService.ts`, `app/utils/euBuergerinitiative.ts`). No field of the
   register joins an initiative to a legal act, so it is no station of an
   act and its page links none. Address
-  `/eu-recht/buergerinitiative/<year>/<nr>` by the register number
+  `/eu/buergerinitiativen/<year>/<nr>` by the register number
   (ECI(2022)000002 → `/2022/2`); a padded number answers 301. The register
   (`register.eci.ec.europa.eu`) is read through a pacer of its own, one
   request at a time, 2.5 s apart, no retry, each answer cached a day and

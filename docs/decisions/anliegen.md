@@ -2,10 +2,10 @@
 paths:
   - "server/utils/parliament/anliegen*.ts"
   - "server/api/anliegen/**"
-  - "app/pages/anliegen/**"
+  - "app/pages/bund/{petitionen,buergerinitiativen,volksbegehren,bundesratspetitionen}/**"
   - "app/pages/bund/anliegen.vue"
   - "app/components/anliegen/**"
-  - "app/utils/anliegenView.ts"
+  - "app/utils/{anliegenView,anliegenAddress}.ts"
   - "shared/utils/anliegen.ts"
 ---
 
@@ -25,7 +25,7 @@ memo `docs/research/wege-ausserhalb-der-stationen.md`.
   parlamentarische Bürgerinitiative and a Volksbegehren need not end in a
   law and walk none of the five stations. They share no type, list or
   address with the Entwürfe: `AnliegenRoot`, the list `/bund/anliegen`, the
-  pages `/anliegen/<gp>/<kind>/<nr>`, a rail of their own. The list read is their
+  pages `/bund/petitionen/<gp>/<nr>` and so on, a rail of their own. The list read is their
   own too (three list-101 reads per period, each row asserted against the
   requested type); `VOLKBG` never joins `getItemsForGp`. One of the
   Bund's two lists under the header's „Bund" (maintainer, 10.12.2026; a
@@ -185,8 +185,9 @@ memo `docs/research/wege-ausserhalb-der-stationen.md`.
   page (15 carry a single stage); the address answers with Parliament's
   link.
 - **Petitionen to the Bundesrat are a fourth kind with steps of their own**
-  (15.11.2026), at `/anliegen/BR/petition-bundesrat/<nr>`: the Bundesrat
-  has no periods, so „BR" stands where a period does. In the list they
+  (15.11.2026), at `/bund/bundesratspetitionen/<nr>`: the Bundesrat has no
+  periods, so none stands before the number; in the API's address and in
+  the data „BR" stands where a period does. In the list they
   stand in the period they arrived in, under „Alle" and on their own tab
   alike (07.12.2026, maintainer's decision; the tab listed all of them,
   whatever the period, until then, and counted them apart from „Alle"):
@@ -235,8 +236,10 @@ memo `docs/research/wege-ausserhalb-der-stationen.md`.
   link, it is the full one
   (`LEVEL_PAGE_NAME_DE`). The list's address is `/bund/anliegen`
   since 10.12.2026 (`BUND_ANLIEGEN_PATH`; `/anliegen` until then, which now
-  answers 301), and an Anliegen's page keeps `/anliegen/<gp>/<kind>/<nr>`
-  (`ANLIEGEN_PATH`, the base of single pages only).
+  answers 301), and an Anliegen's page stands beside it by its kind, as
+  `/bund/petitionen/<gp>/<nr>` (`anliegenPath`; below `/anliegen` until
+  25.12.2026). The four kinds are four thin pages of one component,
+  `AnliegenPage`.
 - **The list offers GP XX to the running period** (12.12.2026; XXII from
   15.11.2026), the periods the reader is measured on; there the
   Sammelbericht is a stage of its own in six spellings („Sammelbericht über

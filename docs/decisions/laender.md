@@ -4,7 +4,7 @@ paths:
   - "server/api/laender/**"
   - "app/components/land/**"
   - "app/utils/{landLaw,landReasons,landUnchecked,landWithheld}.ts"
-  - "shared/utils/{laender,laenderCoverage,landRecent}.ts"
+  - "shared/utils/{laender,laenderCoverage,landRecent,pageNumbers}.ts"
   - "scripts/harness/land*.ts"
 ---
 

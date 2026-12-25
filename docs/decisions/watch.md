@@ -49,7 +49,7 @@ the others are the sweep's reading, each with the place to confirm it.
   (CLAUDE.md, „A claim about absence needs proof").
 - **Watched by:** what tells the maintainer in production.
   - *Uptime* (`.github/workflows/uptime.yml`): the start page; the
-    Stellungnahmen canary (`/entwuerfe/XXVIII/8` names the
+    Stellungnahmen canary (`/bund/entwuerfe/XXVIII/8` names the
     Rechtsanwaltskammertag); each Land's `state` in `/api/laender`, which
     is `ok` whenever its `current()` read did not throw ✓; the EU lists,
     on `initiatives: null` only ✓; the Wortlaut of every Volksbegehren of

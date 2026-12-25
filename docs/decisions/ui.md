@@ -39,7 +39,7 @@ the reasoning in full stands in that component's header comment.
   es?" was a chapter of its own before „Der Entwurf", the one chapter the
   rail had no station for. The door card is the one deliberate break with
   the stations' order: the page's action must not sink below a long
-  comparison (`app/pages/entwuerfe/[gp]/[inr].vue`).
+  comparison (`app/pages/bund/entwuerfe/[gp]/[inr].vue`).
 - **Under the title, the first lines of the source's summary** (05.12.2026,
   maintainer; `SummaryLead`, `summaryLead`): its first section in the
   source's words, the source's heading as the label, whole items up to 160
@@ -385,8 +385,8 @@ the reasoning in full stands in that component's header comment.
 - **A Landtag motion's page is the smallest detail page, laid out as the
   Bund's Antrag page** (19.12.2026, aligned 20.12.2026 at the maintainer's
   wish that it look like the other drafts; `LandAntragPage`,
-  `/entwuerfe/<land>/antrag/<id>` beside the Land's draft and law pages;
-  one thin route per Land with a reader of motions, `LAND_ANTRAEGE_FOLLOWED`). The header as on
+  `/laender/<land>/antraege/<id>` beside the Land's draft and law pages,
+  for the Länder with a reader of motions, `LAND_ANTRAEGE_FOLLOWED`). The header as on
   the Bund's Antrag: „Initiativantrag EZ 1784/1 · Landtag Steiermark",
   „Im Landtag ansehen" and „Zitieren"; the short name as the heading where
   the title ends with one and the whole title under it, as on a Land's
@@ -867,8 +867,9 @@ the reasoning in full stands in that component's header comment.
   Citizens' Initiative to `/eu/anliegen`, an Anliegen to `/bund/anliegen`;
   the list, not the level's page, since the list is where its siblings
   stand.
-  The pages keep their own addresses (`docs/decisions/foundations.md`,
-  „Renaming the path word `/entwuerfe`").
+  Since 25.12.2026 the page's address names the same level
+  (`docs/decisions/foundations.md`, „A single page's address is level /
+  what it is, in the plural / number").
 - **A page's search title may differ from its name** (08.12.2026). The
   `<title>` and the link preview's title (`usePageSeo`) say in a reader's
   words what the page answers; the H1, the header's labels and every link

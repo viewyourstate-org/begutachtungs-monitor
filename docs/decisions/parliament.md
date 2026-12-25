@@ -462,8 +462,8 @@ areas: `docs/decisions.md`.
   Initiativantrag, BUA Ausschussantrag, GABR/GABR13 Gesetzesantrag des
   Bundesrates / von Mitgliedern des Bundesrates, RVS Staatsvertrag (RVS15
   Vereinbarung nach Art. 15a B-VG, read from the Verlauf stage). Each has an
-  address that names it (`/entwuerfe/<gp>/ausschussantrag/<n>`, …), and
-  `/vorlage/<n>` 301s there once the type is read. One read per period
+  address that names it (`/bund/ausschussantraege/<gp>/<n>`, …), and
+  `/bund/vorlagen/<gp>/<n>` 301s there once the type is read. One read per period
   (`getItemsForGp`, `ITYP` I with these `DOKTYP`s, asserted on every row);
   never `{ GP_CODE }` alone. A Berichterstatter in `names[]` is not read:
   no page shows a committee's report as a member's step (it could name

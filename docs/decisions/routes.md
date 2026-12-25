@@ -80,8 +80,8 @@ not yet followed, or the EU cycle, starts there.
   through `motionItemPagePath`, so none points at an address that only
   redirects. Whatever does not fit is a different object
   and gets a rail of its own on a page of its own — an EU act under
-  `/eu-recht/…`, a Petition, Bürgerinitiative or Volksbegehren under
-  `/anliegen/…` (`docs/decisions/anliegen.md`). No sixth station.
+  `/eu/richtlinien/…`, a Petition, Bürgerinitiative or Volksbegehren under
+  `/bund/petitionen/…` (`docs/decisions/anliegen.md`). No sixth station.
 - **One page of ways, in the header's order** (10.12.2026, maintainer's
   decision). `/wege`, „Wege der Gesetzgebung", holds three groups in the
   order of `SITE_LEVELS`, each under the header's word: „EU" (the matrix
@@ -115,7 +115,7 @@ not yet followed, or the EU cycle, starts there.
   stays tagged: every matrix and instrument carries its jurisdiction
   (`WegeJurisdiction`) and every matrix its level, and the page composes
   the jurisdictions in level order (`WEGE_LEVEL_JURISDICTION`,
-  `WEGE_PAGE`). `/eu-recht/wege` answers 301 to `/wege` for good; Nitro
+  `WEGE_PAGE`). `/eu-recht/wege` answers 301 to `/wege` for good and
   carries `?weg=` along, and every row is on the page. The EU's own pages
   lead to the EU's group (`EU_WEGE_LINK`, `/wege#eu`) or to their row.
   Rejected, after it stood from 16.11.2026 to 10.12.2026: **one page per

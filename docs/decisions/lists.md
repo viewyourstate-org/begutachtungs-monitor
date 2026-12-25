@@ -1,8 +1,8 @@
 ---
 paths:
   - "app/pages/{index,suche}.vue"
-  - "app/pages/bund/**"
-  - "app/pages/laender/**"
+  - "app/pages/bund/{index,anliegen,entwuerfe/index}.vue"
+  - "app/pages/laender/{*,*/index}.vue"
   - "app/composables/{useDraftList,useDraftFilters,useFullTextSearch,useArrivalQuery,usePagedList}.ts"
   - "app/utils/{doors,home,siteNav,draftFilters,draftListCopy,landChoice,fetchKey,siteSearch,listState,entryView,pagedList,topics}.ts"
   - "app/components/{entry,search}/**"
@@ -138,9 +138,9 @@ filters and spans, the homepage and the site search. What an entry holds, and th
   list's constant, and only the header leads to the level's page. A
   filter query on a level's page is ignored: `/bund`, `/eu` and
   `/laender` were lists for some hours of the same day and never live, so
-  nothing redirects from them. The live addresses answer 301 to their lists in one hop:
-  `/entwuerfe`, `/begutachtungen` and `/weitere-entwuerfe` (with its
-  `art=verordnung`) to `/bund/entwuerfe`, `/anliegen` to `/bund/anliegen`,
+  nothing redirects from them. The live addresses answer 301 to their lists in one hop
+  (`successorPath`): `/entwuerfe`, `/begutachtungen` and `/weitere-entwuerfe` (with its
+  `norm=verordnung`) to `/bund/entwuerfe`, `/anliegen` to `/bund/anliegen`,
   `/eu-recht/wege` to `/wege`. `/eu-recht#eu-fenster` and
   `#eu-buergerinitiativen`, the two lists „EU-Recht in Österreich" held
   until that day, are sent on by the page itself once mounted (a fragment

@@ -38,14 +38,14 @@ this list and say for each: changed, not applicable (why), or left (why).
 
 | Family | Page | Its own components |
 |---|---|---|
-| Ministerialentwurf | `app/pages/entwuerfe/[gp]/[inr].vue` | `DraftStatementsBlock`, `RvStationSection`, `ParliamentStationSection`, `BgblStationSection` |
-| RIS record (Gesetz, Verordnung of the Bund) | `app/pages/entwuerfe/[id].vue` | `RegulationBgblSection` |
-| Regierungsvorlage, Antrag, motion, Staatsvertrag | `app/pages/entwuerfe/[gp]/[kind]/[inr].vue` | `ItemOwnBlocks`, the two station sections above |
-| A Land's draft (nine thin routes) | `app/components/land/LandDraftPage.vue` | `LandStationSections`, `LandStatements` |
-| A Land's law (nine thin routes) | `app/components/land/LandLawPage.vue` | `LandStationSections` (shared with the Land's draft; `law` carries what only RIS adds) |
-| Anliegen | `app/pages/anliegen/[gp]/[kind]/[nr].vue` | `app/utils/anliegenView.ts` builds its door |
-| EU act, proposal, initiative, Citizens' Initiative | `app/pages/eu-recht/…` (four routes) | `EuStationSection`; the views in `app/utils/eu*.ts` build their doors |
-| Grundsatzgesetz (Bundesrecht) | `app/pages/bundesrecht/[year]/[number].vue` | — (no state card) |
+| Ministerialentwurf | `app/pages/bund/entwuerfe/[gp]/[inr].vue` | `DraftStatementsBlock`, `RvStationSection`, `ParliamentStationSection`, `BgblStationSection` |
+| RIS record (Gesetz, Verordnung of the Bund) | `app/pages/bund/entwuerfe/[id].vue` | `RegulationBgblSection` |
+| Regierungsvorlage, Antrag, motion, Staatsvertrag | `app/pages/bund/[kind]/[gp]/[inr].vue` | `ItemOwnBlocks`, the two station sections above |
+| A Land's draft (one thin route, `app/pages/laender/[land]/entwuerfe/`) | `app/components/land/LandDraftPage.vue` | `LandStationSections`, `LandStatements` |
+| A Land's law (one thin route, `…/gesetze/`) | `app/components/land/LandLawPage.vue` | `LandStationSections` (shared with the Land's draft; `law` carries what only RIS adds) |
+| Anliegen | `app/components/anliegen/AnliegenPage.vue` (four thin routes under `app/pages/bund/`) | `app/utils/anliegenView.ts` builds its door |
+| EU act, proposal, initiative, Citizens' Initiative | `app/pages/eu/…` (four routes) | `EuStationSection`; the views in `app/utils/eu*.ts` build their doors |
+| Grundsatzgesetz (Bundesrecht) | `app/pages/bund/gesetze/[year]/[number].vue` | — (no state card) |
 
 The shared station components serve several families: a change to
 `ParliamentStationSection` lands on the Ministerialentwurf and on the
