@@ -158,6 +158,7 @@ export const HOUSE_RULES: readonly HouseRule[] = [
     except: [
       { path: 'server/utils/feeds.ts', line: /^export const FEED_UID_DOMAIN = /, why: 'Frozen on purpose: the feeds\' UIDs must survive a domain move, or every subscriber gets each event twice.' },
       { path: 'server/utils/upstream/fetch.ts', line: /^export const USER_AGENT = /, why: 'The user agent, one identity toward the upstream sources (decided 22.09.2026).' },
+      { path: 'shared/data/site-changes.json', line: /^\s*"text": "Aus dem Begutachtungs-Monitor wurde der Gesetzgebungsmonitor, /, why: 'The change entry about the move itself: a dated text about this site, where the address is the news (25.12.2026).' },
     ],
     enforced: true,
     why: 'The address comes from runtimeConfig.public.siteUrl; no code writes a host name (CLAUDE.md, „Name").',
