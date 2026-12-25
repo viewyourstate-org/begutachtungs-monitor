@@ -135,6 +135,8 @@ describe('the sentences of the two list readers', () => {
     ['Register: Eintrag ist kein Objekt', { entries: [NAME] }],
     ['Register: Eintrag ohne Nummer', entry({ year: NAME, status: 'ONGOING' })],
     ['Register: Eintrag ohne Status', entry({})],
+    ['Register: Liste ohne Zahl der laufenden Sammlungen', entry({ status: 'ONGOING' })],
+    ['Register: Liste mit anderem Status als ONGOING', { ongoing: 0, ...entry({ status: NAME }) }],
   ]
 
   it.each(portal)('the portal’s list: „%s“', (sentence, answer) => {
@@ -150,7 +152,7 @@ describe('the sentences of the two list readers', () => {
   })
 
   it('a cut list names two counts and nothing else of the answer', () => {
-    const cut = { entries: [{ year: '2022', number: '2', status: 'ONGOING', title: NAME }], recordsFound: 136 }
+    const cut = { ongoing: 13, entries: [{ year: '2022', number: '2', status: 'ONGOING', title: NAME }], recordsFound: 136 }
     expect(failureReason(thrownBy(() => parseEciList(cut)))).toBe('Register: Liste gekürzt (1 von 136)')
   })
 })

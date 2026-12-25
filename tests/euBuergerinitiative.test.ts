@@ -12,8 +12,8 @@ import { EU_ECI_LIST_DE, euEciListView, sortEciRows } from '../app/utils/euEciLi
  * The European Citizens' Initiative (step 5 of the EU cycle, 15.11.2026):
  * the register's reader with its fixed list of fields, the page's rail and
  * door, the list's order, the addresses. The fixtures are real register
- * answers of 15.11.2026 with organisers, funders, logos and the organisers'
- * own texts removed.
+ * answers of 15.11.2026, the list's of 25.12.2026, with organisers, funders,
+ * logos and the organisers' own texts removed.
  */
 
 const raw = (name: string): Record<string, unknown> => JSON.parse(readFileSync(new URL(`./fixtures/eu-eci/${name}.json`, import.meta.url), 'utf8'))
@@ -22,8 +22,8 @@ const details = (name: string): EciInitiative => parseEciDetails(raw(`details-${
 const FIXTURES = ['answered', 'insufficient-after-verification', 'insufficient', 'ongoing', 'registered-with-start', 'registered', 'submitted', 'withdrawn'] as const
 
 describe('the register\'s addresses', () => {
-  it('asks the list once, and one initiative by its padded number', () => {
-    expect(eciListUrl()).toBe('https://register.eci.ec.europa.eu/core/api/register/search/ALL/DE/0/200')
+  it('asks the list once, for the initiatives in collection alone, and one initiative by its padded number', () => {
+    expect(eciListUrl()).toBe('https://register.eci.ec.europa.eu/core/api/register/search/ONGOING/DE/0/200')
     expect(eciDetailsUrl(2022, 2)).toBe('https://register.eci.ec.europa.eu/core/api/register/details/2022/000002')
     expect(() => eciDetailsUrl(2022, 0)).toThrow()
     expect(() => eciDetailsUrl(2011, 1)).toThrow()
@@ -165,19 +165,32 @@ describe('the reader of one initiative', () => {
 })
 
 describe('the reader of the list', () => {
-  const list = parseEciList(raw('search-de'))
+  const answer = raw('search-ongoing-de-2026-12-25')
+  const list = parseEciList(answer)
 
-  it('reads all 136 entries and the register\'s head counts', () => {
-    expect(list.entries).toHaveLength(136)
-    expect(list.counts).toEqual({ requests: 162, registered: 136, ongoing: 13, answered: 14, successful: 15, all: 136 })
-    expect(list.entries.filter((e) => e.status === 'ONGOING')).toHaveLength(13)
-    expect(list.entries[0]).toEqual({ year: 2026, number: 9, reference: 'ECI(2026)000009', title: 'Alle dabei – Für Ihr Recht auf eine Bürgerschaft ohne Grenzen', titleIsGerman: true, status: 'ONGOING', supporters: 126, updated: '2026-11-13' })
+  it('reads all 13 entries in collection and the register\'s head counts', () => {
+    expect(list.entries.map((e) => `${e.year}/${e.number}`)).toEqual([
+      '2026/9', '2026/7', '2026/6', '2026/10', '2026/5', '2026/4', '2026/11', '2025/4', '2026/3', '2025/6', '2026/1', '2026/2', '2025/2',
+    ])
+    expect(list.counts).toEqual({ requests: 163, registered: 137, ongoing: 13, answered: 14, successful: 15, all: 137 })
+    expect(list.entries[0]).toEqual({ year: 2026, number: 9, reference: 'ECI(2026)000009', title: 'Alle dabei – Für Ihr Recht auf eine Bürgerschaft ohne Grenzen', titleIsGerman: true, status: 'ONGOING', supporters: 1326, updated: '2026-12-16' })
   })
 
   it('refuses a list the page cut, and a shape it does not know', () => {
-    expect(() => parseEciList({ recordsFound: 137, entries: (raw('search-de').entries as unknown[]) })).toThrow()
+    expect(() => parseEciList({ ...answer, recordsFound: 14 })).toThrow('Liste gekürzt (13 von 14)')
     expect(() => parseEciList({})).toThrow()
-    expect(() => parseEciList({ entries: [{ year: '2026', status: 'ONGOING' }] })).toThrow()
+    expect(() => parseEciList({ ...answer, entries: [{ year: '2026', status: 'ONGOING' }] })).toThrow('Eintrag ohne Nummer')
+  })
+
+  it('refuses a list that holds fewer than the register says are in collection, and one that does not say', () => {
+    // An empty answer is „nothing in collection" only where the register's own count says 0.
+    expect(() => parseEciList({ ...answer, recordsFound: 0, entries: [] })).toThrow('Liste gekürzt (0 von 13)')
+    expect(() => parseEciList({ recordsFound: 0, entries: [] })).toThrow('Liste ohne Zahl der laufenden Sammlungen')
+    expect(parseEciList({ ...answer, ongoing: 0, recordsFound: 0, entries: [] }).entries).toEqual([])
+  })
+
+  it('refuses a list with an initiative that is not in collection: the register did not take the filter', () => {
+    expect(() => parseEciList(raw('search-de'))).toThrow('Liste mit anderem Status als ONGOING')
   })
 
   it('drops an initiative whose last day has passed since the register was read, and keeps one without a day', () => {

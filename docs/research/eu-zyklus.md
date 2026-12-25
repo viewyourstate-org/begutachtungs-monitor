@@ -204,6 +204,13 @@ Sechs übliche Pfade für eine OpenAPI-Beschreibung unter `/core` antworten mit
 404, auf `data.europa.eu` liegt kein Datensatz des Registers, und die
 Verordnung (EU) 2019/788 enthält kein Wort zu offenen Daten oder zur
 Weiterverwendung.
+Gemessen am 25.12.2026: Die Liste aller 137 Initiativen
+(`…/search/ALL/DE/0/200`) brauchte 24,8 und 26,0 Sekunden, ihre ersten 20
+4,9, die Liste der 13 laufenden (`…/search/ONGOING/DE/0/200`) 0,2, ein
+Datensatz (`details`) 0,2. Bei zehn der 13 nannte die Liste aller weniger
+Unterstützungen als die der laufenden; für ECI(2026)000002 stimmte der
+Datensatz mit der Liste der laufenden überein (18.799 statt 13.898). Der
+Monitor fragt seither nur die laufenden ab.
 
 **Bedingungen.** Die Seite der Bürgerinitiative
 (`https://citizens-initiative.europa.eu`) verlinkt in der Fußzeile den

@@ -82,8 +82,8 @@ export const LAND_COMPARISON_STALE_S = 60 * 60 * 48
  * its list and an initiative's details, each read a day. Two days, a day
  * past its day: a running count or a status a day older is still the
  * register's, and the cold reading of the initiatives in collection — the
- * list and one request per initiative, 2.5 s apart, about 45 s for the 13 of
- * 15.11.2026 — is then never a visitor's to wait for after a quiet day. The
+ * list and one request per initiative, 2.5 s apart, some 33 s for the 13 of
+ * 25.12.2026 — is then never a visitor's to wait for after a quiet day. The
  * day an initiative's collection ends is held against today by the reader of
  * the list, not by this limit.
  */

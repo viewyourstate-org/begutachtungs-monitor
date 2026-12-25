@@ -6,10 +6,19 @@
  * PURE MODULE — numbers in, URLs out; an answer in, an object out. No Nitro
  * globals, relative imports only.
  *
- * TWO ADDRESSES of the register's JSON interface (measured 15.11.2026): the
- * list of every initiative (136 in one answer, 52 kB, 7 s) and one
- * initiative's details (120–230 kB: 24 language versions). The service
- * asks them one at a time, 2.5 s apart (`eciService.ts`).
+ * TWO ADDRESSES of the register's JSON interface: the list of the
+ * initiatives in collection (13 in one answer, 6 kB, 0.2 s on 25.12.2026)
+ * and one initiative's details (120–230 kB: 24 language versions, measured
+ * 15.11.2026). The service asks them one at a time, 2.5 s apart
+ * (`eciService.ts`).
+ *
+ * ONLY THOSE IN COLLECTION since 25.12.2026. Until then the list was asked
+ * for every initiative (`ALL`), though no list of the monitor names any but
+ * these. That answer slows with its rows: 7 s for 136 on 15.11.2026, 25 and 26 s for 137
+ * on 25.12.2026 (its first 20: 4.9 s) — past the timeout, so the source read
+ * as „Gerade nicht abrufbar" for days. Its counts of supporters were behind
+ * as well: 13,898 for ECI(2026)000002, where the short list and the
+ * initiative's own details both said 18,799.
  *
  * A FIXED LIST OF FIELDS, as in `haveYourSay.ts`. The details name the
  * organisers (`members`: full name, e-mail address, country of residence)
@@ -44,17 +53,19 @@ const API = `https://${ECI_REGISTER_HOST}/core/api/register`
 export const ECI_REGISTER_PAGE_URL = 'https://citizens-initiative.europa.eu/_de'
 
 /**
- * Bumped whenever the reader takes other fields: the service caches the
- * parsed list and the parsed initiatives. 1 since 15.11.2026.
+ * Bumped whenever the reader takes other fields or other rows: the service
+ * caches the parsed list and the parsed initiatives. 2 since 25.12.2026, when
+ * the list came to hold the initiatives in collection alone.
  */
-export const ECI_READER_VERSION = 1
+export const ECI_READER_VERSION = 2
 
 /**
  * One request at a time and 2.5 s apart is the service's (`SitePacer`, an
  * instance of its own: another host than the portal's); this is the single
- * request. No retry, as for the portal. The list took 7 s on 15.11.2026,
- * hence the timeout; a ceiling sized for the largest details answer
- * measured (230 kB) with room.
+ * request. No retry, as for the portal. The timeout dates from the list of
+ * every initiative, which took 7 s on 15.11.2026; both answers asked for now
+ * took 0.2 s on 25.12.2026, so it leaves room for a slow day. A ceiling sized
+ * for the largest details answer measured (230 kB) with room.
  */
 export const ECI_POLICY: UpstreamPolicy = {
   timeoutMs: 20_000,
@@ -74,15 +85,18 @@ export const eciPadded = (number: number): string => String(number).padStart(6, 
 const validNumber = (year: number, number: number) =>
   Number.isInteger(year) && year >= 2012 && year <= 9999 && Number.isInteger(number) && number > 0 && number <= 999_999
 
+/** The register's status of an initiative in collection — the one status whose initiatives can be supported. */
+export const ECI_ONGOING = 'ONGOING'
+
 /**
- * The list of every initiative, German titles: `ALL` statuses, language
- * `DE`, the first 200 — one page held all 136 on 15.11.2026. The reader
- * checks `recordsFound` against the entries and throws where the page cut
- * the list.
+ * The list of the initiatives in collection, German titles: status
+ * `ONGOING`, language `DE`, the first 200 — 13 on 25.12.2026. The reader
+ * holds the entries to the register's own counts and to the status asked for
+ * (`parseEciList`).
  */
 export const ECI_LIST_SIZE = 200
 export function eciListUrl(): string {
-  return `${API}/search/ALL/DE/0/${ECI_LIST_SIZE}`
+  return `${API}/search/${ECI_ONGOING}/DE/0/${ECI_LIST_SIZE}`
 }
 
 /** One initiative's details, by year and number (the number padded to six digits, as the register addresses it). */
@@ -297,31 +311,37 @@ function entryOf(raw: unknown): EciListEntry {
 }
 
 /**
- * The register's list, read field by field (`ECI_LIST_FIELDS`). Throws on
- * any shape the reader does not know, and where the answer counts more
- * records than it carries (`recordsFound` against `entries`): a cut list is
- * not read, never taken for the whole register.
+ * The register's list of the initiatives in collection, read field by field
+ * (`ECI_LIST_FIELDS`). Throws on any shape the reader does not know, and
+ * where the answer is not the whole list asked for:
+ *
+ * - it counts more than it carries, by the records found or by the register's
+ *   head count of the initiatives in collection. The head count is required,
+ *   so an empty answer reads as „nothing in collection" only where the
+ *   register itself says 0;
+ * - it carries an initiative with another status: the register did not take
+ *   the filter, and the answer is some other list.
  */
 export function parseEciList(answer: unknown): EciList {
   if (!isObject(answer) || !Array.isArray(answer.entries)) throw new Error('Register: Liste ohne Einträge')
   const entries = answer.entries.map(entryOf)
-  const found = count(answer.recordsFound)
-  if (found !== null && found > entries.length) throw new Error(`Register: Liste gekürzt (${entries.length} von ${found})`)
+  const ongoing = count(answer.ongoing)
+  if (ongoing === null) throw new Error('Register: Liste ohne Zahl der laufenden Sammlungen')
+  const stated = Math.max(ongoing, count(answer.recordsFound) ?? 0)
+  if (stated > entries.length) throw new Error(`Register: Liste gekürzt (${entries.length} von ${stated})`)
+  if (entries.some((e) => e.status !== ECI_ONGOING)) throw new Error(`Register: Liste mit anderem Status als ${ECI_ONGOING}`)
   return {
     entries,
     counts: {
       requests: count(answer.requests),
       registered: count(answer.registered),
-      ongoing: count(answer.ongoing),
+      ongoing,
       answered: count(answer.answered),
       successful: count(answer.successful),
       all: count(answer.all),
     },
   }
 }
-
-/** The register's status of an initiative in collection — the one status whose initiatives can be supported. */
-export const ECI_ONGOING = 'ONGOING'
 
 /**
  * The initiatives still in collection on a day: a list cached since

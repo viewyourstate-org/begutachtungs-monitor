@@ -11,15 +11,15 @@
  * organisers and the sponsors, and the caches below hold only the reader's
  * fixed list of fields, so no cache layer, on disk or in memory, ever holds
  * a name. A day, served stale for a second day while it refreshes
- * (`ECI_REGISTER_STALE_S`, `staleWithin`): the list is one slow request (7 s
- * on 15.11.2026), the initiatives in collection one more each. A failure is
- * thrown and so never cached.
+ * (`ECI_REGISTER_STALE_S`, `staleWithin`): the list is one request, the
+ * details of each initiative on it one more. A failure is thrown and so never
+ * cached.
  *
- * THE INITIATIVES IN COLLECTION (`eciOpen`): the list, then the details of
- * each initiative with the status ONGOING — the list carries no deadline —
- * read IN SEQUENCE through the pacer, each cached a day. Cold, that is
- * about 7 s + 13 × 2.5 s ≈ 40–45 s (13 on 15.11.2026); one reading at a
- * time per process (`reading`): a second request that arrives while it runs
+ * THE INITIATIVES IN COLLECTION (`eciOpen`): the list, which holds these
+ * alone (`eciListUrl`), then the details of each — the list carries no
+ * deadline — read IN SEQUENCE through the pacer, each cached a day. Cold,
+ * the pace alone makes that 13 × 2.5 s ≈ 33 s (13 on 25.12.2026); one reading
+ * at a time per process (`reading`): a second request that arrives while it runs
  * waits on the same promises instead of starting a second sequence. The
  * caller waits at most a budget for the details; a row whose details are not
  * at hand by then stays in the list as `ausstehend` (still being read), one
@@ -36,7 +36,7 @@ import { withinBudget } from '../http/budget'
 import { SitePacer } from '../laender/session'
 import { failureReason } from '../upstream/failureReason'
 import { UpstreamHttpError, upstreamJson } from '../upstream/fetch'
-import { ECI_GAP_MS, ECI_MAX_WAIT_MS, ECI_ONGOING, ECI_POLICY, ECI_READER_VERSION, eciDetailsUrl, eciListUrl, parseEciDetails, parseEciList, type EciList } from './eciRegister'
+import { ECI_GAP_MS, ECI_MAX_WAIT_MS, ECI_POLICY, ECI_READER_VERSION, eciDetailsUrl, eciListUrl, parseEciDetails, parseEciList, type EciList } from './eciRegister'
 
 const pacer = new SitePacer(ECI_GAP_MS, 0, ECI_MAX_WAIT_MS)
 
@@ -45,7 +45,7 @@ async function eciJson(url: string): Promise<unknown> {
   return upstreamJson<unknown>(url, ECI_POLICY)
 }
 
-/** The register's list as the reader's fixed list of fields — a day, a second day stale. One key: the list has no parameter but the reader's version. */
+/** The register's list of the initiatives in collection as the reader's fixed list of fields — a day, a second day stale. One key: the list has no parameter but the reader's version. */
 const listCached = defineCachedFunction(
   async (): Promise<EciList> => parseEciList(await eciJson(eciListUrl())),
   { name: 'eu-eci-liste', getKey: () => `r${ECI_READER_VERSION}`, ...staleWithin(DERIVED_ANALYSIS_TTL_S, ECI_REGISTER_STALE_S) },
@@ -144,20 +144,19 @@ export interface EciOpen {
 }
 
 /**
- * The initiatives in collection: every entry of the list with the status
- * ONGOING, each with the day its collection ends where its details were
- * read within `budgetMs`. Null where the list itself could not be read.
- * Unsorted and unfiltered by day: the caller drops what ended since the
- * register was read (`eciOpenOn`) and the page orders by day.
+ * The initiatives in collection: every entry of the list, each with the day
+ * its collection ends where its details were read within `budgetMs`. Null
+ * where the list itself could not be read. Unsorted and unfiltered by day:
+ * the caller drops what ended since the register was read (`eciOpenOn`) and
+ * the page orders by day.
  */
 export async function eciOpen(budgetMs: number = ECI_OPEN_BUDGET_MS): Promise<EciOpen | null> {
   const list = await eciList()
   if (!list) return null
-  const ongoing = list.entries.filter((e) => e.status === ECI_ONGOING)
-  const run = readInSequence(ongoing)
+  const run = readInSequence(list.entries)
   await withinBudget(run.all, budgetMs)
   // What settled within the budget is read now; what did not is still being read.
-  const rows: EciOpenRow[] = ongoing.map((e) => {
+  const rows: EciOpenRow[] = list.entries.map((e) => {
     const read = run.done.get(keyOf(e.year, e.number))
     if (!read) return { ...e, deadline: null, details: 'ausstehend' }
     if (read.state !== 'gefunden') return { ...e, deadline: null, details: 'ungelesen' }

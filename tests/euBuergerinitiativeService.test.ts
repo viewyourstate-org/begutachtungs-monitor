@@ -10,7 +10,7 @@ import { clearNitroCache, nitroCacheKeys, nitroCachedFunction } from './helpers/
  * sequence with a row kept, not dropped, where its details failed or are
  * still being read.
  *
- * The register is a fake: the list of 15.11.2026 and the details fixtures.
+ * The register is a fake: the list of 25.12.2026 and the details fixtures.
  */
 
 vi.stubGlobal('defineCachedFunction', nitroCachedFunction)
@@ -29,18 +29,18 @@ const { eciByNumber, eciList, eciOpen } = await import('../server/utils/eu/eciSe
 
 const fixture = (name: string): Record<string, unknown> => JSON.parse(readFileSync(new URL(`./fixtures/eu-eci/${name}.json`, import.meta.url), 'utf8'))
 
-/** A list of two in collection (ECI(2026)000009 from the fixture and ECI(2026)000007), one answered. */
+/** A list of two in collection: ECI(2026)000009, whose details are a fixture, and ECI(2026)000007. */
 function smallList() {
-  const all = fixture('search-de').entries as Record<string, unknown>[]
-  const entries = all.filter((e) => (e.year === '2026' && (e.number === '000009' || e.number === '000007')) || (e.year === '2022' && e.number === '000002'))
-  return { ...fixture('search-de'), recordsFound: entries.length, entries }
+  const all = fixture('search-ongoing-de-2026-12-25')
+  const entries = (all.entries as Record<string, unknown>[]).filter((e) => e.year === '2026' && (e.number === '000009' || e.number === '000007'))
+  return { ...all, ongoing: entries.length, recordsFound: entries.length, entries }
 }
 
 let asked: string[] = []
 function register(answers: { list?: () => unknown; details?: (path: string) => unknown } = {}) {
   upstreamJson.mockImplementation(async (url: string) => {
     asked.push(url)
-    if (url.includes('/search/ALL/DE/')) return (answers.list ?? smallList)()
+    if (url.includes('/search/ONGOING/DE/')) return (answers.list ?? smallList)()
     const m = /\/details\/(\d{4})\/(\d{6})$/.exec(url)
     if (m) {
       if (answers.details) return answers.details(`${m[1]}/${m[2]}`)
@@ -103,13 +103,13 @@ describe('the list, through the service', () => {
     expect(await eciList()).toBeNull()
     expect(nitroCacheKeys().filter((k) => k.startsWith('eu-eci-liste'))).toEqual([])
     register()
-    expect((await eciList())?.entries).toHaveLength(3)
+    expect((await eciList())?.entries).toHaveLength(2)
   })
 
   it('says why in the log: the kind of the failure, and nothing of the answer', async () => {
     // What the client throws for a body that is no JSON. The runtime's message quotes the body; the name is invented.
     const quoting = new SyntaxError(`Unexpected token 'E', "Erika Must"... is not valid JSON`)
-    register({ list: () => { throw new UpstreamUnreachableError('https://register.eci.ec.europa.eu/core/api/register/search/ALL/DE/0/0', quoting) } })
+    register({ list: () => { throw new UpstreamUnreachableError('https://register.eci.ec.europa.eu/core/api/register/search/ONGOING/DE/0/200', quoting) } })
     expect(await eciList()).toBeNull()
     expect(warn.mock.calls).toEqual([['[eu] Register der Bürgerinitiative nicht abrufbar:', 'nicht erreichbar (Antwort ist kein JSON)']])
   })
@@ -129,8 +129,9 @@ describe('the initiatives in collection', () => {
       ['ECI(2026)000009', '2027-11-13', 'gelesen'],
       ['ECI(2026)000007', '2027-05-05', 'gelesen'],
     ])
-    expect(open?.counts.ongoing).toBe(13)
-    // Only the initiatives in collection are asked for, never the answered one.
+    expect(open?.counts.ongoing).toBe(2)
+    // One request for the list, one for each initiative on it.
+    expect(asked).toHaveLength(3)
     expect(asked.filter((u) => u.includes('/details/'))).toEqual([
       'https://register.eci.ec.europa.eu/core/api/register/details/2026/000009',
       'https://register.eci.ec.europa.eu/core/api/register/details/2026/000007',

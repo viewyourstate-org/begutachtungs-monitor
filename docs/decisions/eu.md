@@ -428,6 +428,16 @@ The code names the EU rules D1 to D7; this is where they are defined
   request at a time, 2.5 s apart, no retry, each answer cached a day and
   served stale a second day. The register's public page of an initiative
   is built by `eciPageUrl`.
+  - **The list asks for the initiatives in collection alone** (25.12.2026,
+    `eciListUrl`), the only ones a page or the sitemap lists. The list of
+    every initiative takes the register longer the more it holds: 25 and
+    26 s for 137, against 0.2 s for the 13 in collection, and the reader's
+    timeout of 20 s made the source „Gerade nicht abrufbar" on most days
+    from 14.12.2026. Its counts of supporters were older than the
+    initiatives' own records, too. The short list is held to the register's
+    own count of collections under way, so an empty answer is „nothing in
+    collection" only where that count is 0, and to the status asked for.
+    Rejected: a longer timeout, for rows nobody shows and older counts.
   - **The rail comes from the register's `progress`,** an unordered list
     whose active entry equals the status, with ten step names; a day can
     be missing. Stations: „Registrierung", „Sammlung" (begun with ONGOING,
