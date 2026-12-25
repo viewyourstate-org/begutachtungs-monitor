@@ -32,15 +32,33 @@
  * nirgends vorhanden" read as if it were about the RIS. A shared line takes
  * one thing as a whole, so its boxes have the first column alone and what it
  * takes stands under them.
+ *
+ * EVERY OPEN BOX HAS A REQUEST TO COPY for an AI assistant (maintainer,
+ * 25.12.2026; `visionPrompt.ts`): who reads what it takes at their own box
+ * asks next how to do it, and the page would grow by half if it said so at
+ * each. A quiet button under what it takes; what a prompt is stands once,
+ * over both lists (`VISION_LISTE_DE.promptLead`). It is not shown before it is
+ * copied: with up to six open boxes a second control at each would stand in
+ * the way of the words.
  */
 import { sourceSlug } from '#shared/utils/laender'
 import { VISION_DOC_PARAM, VISION_SOURCE_PARAM, type VisionStelle } from '#shared/utils/visionAddress'
 import { VISION_LISTE_DE as DE, visionAllein, visionSchonBei, visionListenzeichen, visionWartetAuf, type VisionListenpunkt, type VisionListenzeile } from '~/utils/visionHaekchen'
+import { visionGemeinsamPrompt, visionKaestchenPrompt } from '~/utils/visionPrompt'
 import { visionZeileTo } from '~/utils/visionZeilen'
 
 /** `stelle`: whose list it is; none for a line that is done once for all ten, where nobody has it before the others. */
-const props = defineProps<{ zeile: VisionListenzeile; stelle?: VisionStelle }>()
+const props = defineProps<{
+  zeile: VisionListenzeile
+  stelle?: VisionStelle
+  /** Who answers for the line, by the group's name. */
+  gruppe: string
+}>()
 const route = useRoute()
+const { siteUrl } = useRuntimeConfig().public
+const { email } = useContact()
+const promptFuer = (p: Punkt) => visionKaestchenPrompt(props.stelle!, props.zeile, p, { siteUrl, email })
+const promptGemeinsam = computed(() => visionGemeinsamPrompt(props.gruppe, props.zeile, { siteUrl, email }))
 
 /** A box as a row. For the structure's, `was`: what its name means, and `wo`: where the document lies. */
 type Punkt = VisionListenpunkt & { was?: string; wo?: VisionListenzeile['wo'] }
@@ -57,10 +75,11 @@ const teile = computed(() => {
   return alle.map((t) => ({ ...t, punkte: t.punkte.map(mitSchon), mitBraucht: t.punkte.some((p) => p.braucht) }))
 })
 
+const offen = computed(() => teile.value.some((t) => t.punkte.some((p) => p.stand !== 'ja')))
 const mitBraucht = computed(() => teile.value.some((t) => t.mitBraucht))
 const schluss = computed(() => [
   ...(props.zeile.braucht ? [{ was: DE.braucht, text: props.zeile.braucht }] : []),
-  ...(teile.value.some((t) => t.punkte.some((p) => p.stand !== 'ja')) ? [{ was: DE.wie, text: props.zeile.wie }] : []),
+  ...(offen.value ? [{ was: DE.wie, text: props.zeile.wie }] : []),
 ])
 
 const ZWEI = '@[44rem]:grid @[44rem]:grid-cols-[11.75rem_minmax(0,1fr)] @[44rem]:gap-x-6'
@@ -94,6 +113,7 @@ const WORT = 'font-medium text-ink @[44rem]:sr-only'
               {{ DE.schonBei }}<template v-for="(s, i) in p.schon" :key="s.key">{{ i ? ', ' : ' ' }}<NuxtLink :to="{ query: { [VISION_SOURCE_PARAM]: sourceSlug(s.key), [VISION_DOC_PARAM]: zeile.key } }" replace class="link-inline">{{ s.name }}</NuxtLink></template>
             </p>
             <p v-else-if="p.nochNiemand && !p.regel">{{ DE.nochNiemand }}</p>
+            <CopyButton v-if="stelle" :text="promptFuer(p)" what="Prompt" :name="`${DE.promptKopieren}: ${p.name} (${zeile.name})`" quiet class="-ml-2">{{ DE.promptKopieren }}</CopyButton>
           </dd>
         </div>
       </dl>
@@ -101,7 +121,10 @@ const WORT = 'font-medium text-ink @[44rem]:sr-only'
     <dl v-if="schluss.length" class="space-y-2 border-t border-hairline pt-4">
       <div v-for="z in schluss" :key="z.was" :class="ZWEI">
         <dt class="font-medium text-ink">{{ z.was }}</dt>
-        <dd class="first-letter:uppercase">{{ z.text }}</dd>
+        <dd>
+          <p class="first-letter:uppercase">{{ z.text }}</p>
+          <CopyButton v-if="!stelle && z.was === DE.braucht" :text="promptGemeinsam" what="Prompt" :name="`${DE.promptKopieren}: ${zeile.name}`" quiet class="mt-1 -ml-2">{{ DE.promptKopieren }}</CopyButton>
+        </dd>
       </div>
     </dl>
   </div>

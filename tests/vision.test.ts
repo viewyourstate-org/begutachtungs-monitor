@@ -41,6 +41,7 @@ import {
 import * as MELDEN from '../app/utils/visionMelden'
 import { VISION_STATIONEN_DE, VISION_STATIONSFRAGEN, VISION_STRUKTUR_LEGENDE, visionGleicheAntworten, visionStrukturzeilen, visionZuFrage } from '../app/utils/visionStationen'
 import * as TEXTE from '../app/utils/visionTexte'
+import { VISION_MUSTER, visionGemeinsamPrompt, visionKaestchenPrompt } from '../app/utils/visionPrompt'
 import { visionOpenAt, visionToggleTo } from '../app/utils/visionZeilen'
 import * as ZIEL from '../app/utils/visionZiel'
 
@@ -526,6 +527,71 @@ describe('one thing said the same way in two places', () => {
   it('leads to the worries from the call to act on every part', () => {
     expect(read('app/components/vision/VisionMitmachen.vue')).toContain("aufTeil3('#einwaende')")
     expect(read('app/pages/vision/aenderungen.vue')).toContain('id="einwaende"')
+  })
+})
+
+describe('the request at a box', () => {
+  const an = { siteUrl: 'https://example.org', email: 'post@example.org' }
+  const offene = VISION_STELLEN.flatMap(({ key, name }) => visionListe(key).flatMap((g) => g.zeilen.flatMap((z) =>
+    [{ key: 'struktur', ...z.struktur! }, ...z.angaben].filter((p) => p.stand !== 'ja').map((p) => ({ key, z, p, wo: `${name}, ${z.name}, ${p.name}`, text: visionKaestchenPrompt(key, z, p, an) })))))
+
+  it('says what the list knows of it, and asks before it plans', () => {
+    for (const { key, z, p, wo, text } of offene) {
+      expect(text, wo).not.toMatch(/undefined|null|\[object|\$\{|\.\.(?!\.)|\?quelle=[a-zäöü-]*[äöü]/)
+      expect(text, wo).toContain(`Heute: ${p.worte}`)
+      expect(text.toLowerCase(), wo).toContain(p.braucht!.toLowerCase())
+      expect(text, wo).toContain(`https://example.org/vision/aenderungen?quelle=${sourceSlug(key)}&dokument=${z.key}#${visionZeileId(z.key)}`)
+      expect(text.indexOf('Zuerst mich fragen'), wo).toBeLessThan(text.indexOf('Dann helfen'))
+      // Who wrote it and as of when, and a help for each who may ask: who can do it, who has to ask another, who asks from outside.
+      expect(text, wo).toContain(`Nachgesehen hat er bis ${VISION_LISTE_DE.asOf}`)
+      for (const fall of ['- Kann ich es selbst umsetzen:', '- Entscheidet jemand anderer', '- Frage ich von außen:']) expect(text, wo).toContain(fall)
+      expect(text, wo).toContain('Verschicke nichts, bevor ich zugestimmt habe')
+      // Everyone who has it already, with how they do it.
+      if (p.stand === 'fehlt') for (const s of visionSchonBei(z.key, p.key, key) ?? []) expect(text, wo).toContain(`- ${s.name}: `)
+      // What waits for all ten sends nobody off alone.
+      expect(text.includes('Was gemeinsam nötig ist'), wo).toBe(visionZeichen(p) === 'wartet')
+    }
+  })
+
+  it('has a pattern for every box that can be open, and none for another', () => {
+    const gebraucht = new Set(offene.filter(({ p }) => p.stand === 'fehlt').map(({ z, p }) => `${z.key}.${p.key}`))
+    for (const { z, p, wo, text } of offene) if (p.stand === 'fehlt') expect(text, `${wo} (${z.key}.${p.key})`).toContain('So könnte es aussehen: ')
+    const zeilen = VISION_GEMEINSAM.flatMap((g) => g.zeilen.map((z) => ({ g, z })))
+    for (const { g, z } of zeilen) {
+      const text = visionGemeinsamPrompt(g.name, z, an)
+      expect(text, z.name).toContain('So könnte es aussehen: ')
+      expect(text, z.name).not.toMatch(/undefined|null|\.\.(?!\.)/)
+      expect(text, z.name).toContain(`https://example.org/vision/aenderungen?dokument=${z.key}#${visionZeileId(z.key)}`)
+    }
+    expect(Object.keys(VISION_MUSTER).sort()).toEqual([...gebraucht, ...zeilen.map(({ z }) => z.key)].sort())
+  })
+
+  it('keeps the house words and names no Land as the bad example', () => {
+    const muster = Object.values(VISION_MUSTER).flatMap((m) => (typeof m === 'string' ? [m] : Object.values(m))).join(' ')
+    expect(muster).not.toMatch(/Paragraf|Ressort|Anordnung|Schritt|erledigt/)
+    for (const land of Object.values(LAND_NAME)) expect(muster).not.toContain(land)
+    // A date in a pattern ends up in somebody's letter: it says „[Tag]".
+    expect(muster).not.toMatch(/\d\d\.\d\d\.\d{4}/)
+  })
+
+  it('names no private person in the answers, and tells whose leave a closed register takes', () => {
+    for (const { key, z, p, wo, text } of offene) {
+      if (z.key === 'vorlage' && p.key === 'antwort' && p.stand === 'fehlt') expect(text, wo).toContain('Privatpersonen werden nicht genannt, nur gezählt, außer sie willigen ein')
+      if (key === 't' && z.key === 'vorlage' && p.stand === 'gesperrt') expect(text, wo).toContain('für die Erlaubnis Landtag Tirol')
+      // Nobody could look there, so nothing is said to be missing, and one leave opens them all.
+      expect(text.includes('Dafür fehlt noch'), wo).toBe(p.stand === 'fehlt')
+      expect(text.includes('Dieselbe Erlaubnis öffnet alle'), wo).toBe(p.stand === 'gesperrt')
+    }
+    // The rule is an agreement of all ten: nobody is told to carry it out alone.
+    expect(visionGemeinsamPrompt(VISION_GEMEINSAM[0]!.name, VISION_GEMEINSAM[0]!.zeilen[0]!, an)).not.toContain('Kann ich es selbst umsetzen')
+  })
+
+  it('stands at every open box of an opened line, and says once what it is for', () => {
+    const detail = read('app/components/vision/VisionListenDetail.vue')
+    expect(detail).toContain(':text="promptFuer(p)"')
+    expect(detail).toContain(':text="promptGemeinsam"')
+    // What it is for is said once, over both lists: in an opened line it came after the buttons.
+    expect(read('app/pages/vision/aenderungen.vue')).toContain('VISION_LISTE_DE.promptLead')
   })
 })
 

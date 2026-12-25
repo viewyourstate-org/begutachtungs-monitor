@@ -719,6 +719,30 @@ table. What an entry holds, and the other areas: `docs/decisions.md`.
   Nothing on the page speaks to the assistant itself. Orders to an
   assistant on a page someone else wrote were proposed and dropped: a good
   one treats a page's text as content, because that is how fraud works.
+- **Every open box has a request of its own to copy** (maintainer,
+  25.12.2026: one opens „Verweis auf den Entwurf" and wants to know how to do
+  just that; `visionPrompt.ts`). It holds all we know of the box, so an
+  assistant that cannot open the page can work from it: today, what it takes,
+  who has it, the publisher's own pages. One thing is written for it and stands
+  nowhere on the page: what the entry could look like, as words to copy
+  (`VISION_MUSTER`). A line for all ten has one request for the line, as what
+  it takes is said once. The button is quiet and stands under „Es braucht": the
+  page's own words come first, and up to twenty blue ones would outshout „Was
+  kann ich tun?". No way to read it before copying: it is pasted where one
+  reads it. What a prompt is stands once, over both lists. As the last row of
+  every opened line it came after the buttons it explained, and thirteen times.
+  A box closed to programs has one too, but nothing in it says „fehlt": it asks
+  for the leave, and says how many boxes that one leave opens.
+  **Tried in five roles before it was kept, and three of them again after.**
+  Most who work there decide nothing, so a few sentences for who does come
+  before a plan. Who asks from outside is asked two things and gets a letter
+  of a hundred words. It says where it comes from, as of when, and that nobody
+  decided the proposal, because whoever is handed the text asks that first. It
+  forbids made-up addresses and figures, and sends no assistant to a
+  publisher's site, since not each lets programs in. Days in a pattern are
+  „[Tag]", or a made-up one ends up in somebody's letter. Private persons are
+  counted there too, never named, not even in the sentence that sums up what
+  they asked for.
 - **Our proposal for the structure stands right below the list**
   (`visionDatenstruktur.ts`, `VisionVorschlag`; reasons and the mapping to
   ELI and ELI‑DL: `docs/research/vision-datenstruktur.md`): it is the list's

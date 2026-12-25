@@ -726,6 +726,8 @@ export const VISION_LISTE_DE = {
   heading: 'Der Stand bei Bund und Ländern',
   /** What it shows, the word of the section before in the list's own signs, then the yardstick, linked: it is ours, and nobody is bound by it. */
   lead: { before: 'Die Liste zeigt, was beim Bund und in jedem Land schon vorhanden ist und was noch fehlt. Der Maßstab ist ', link: 'unser Vorschlag', after: ' weiter unten, keine Vorschrift. Was man heute ergänzt, ist keine doppelte Arbeit: Jede Angabe gehört auch in die gemeinsame Datenstruktur.' },
+  /** Once over both lists and not in every opened line, where it came after the buttons it explains (25.12.2026). */
+  promptLead: 'Zu allem, was fehlt oder gesperrt ist, gibt es in der aufgeklappten Zeile einen Prompt zum Kopieren. Das ist ein fertiger Auftrag an einen KI-Assistenten, der dann beim Umsetzen hilft.',
   wahl: 'Bund oder Land',
   /** Over the ten links, as long as nobody has chosen. */
   welche: 'Welche Liste?',
@@ -763,6 +765,8 @@ export const VISION_LISTE_DE = {
   nochNiemandRegel: 'Gefunden haben wir das noch nirgends.',
   braucht: 'Es braucht',
   wie: 'So sieht es dann aus',
+  /** The request at every open box (`visionPrompt.ts`). */
+  promptKopieren: 'Prompt kopieren',
   /** The day the list was read, as the credit line prints it. */
   asOf: '24.12.2026',
   /** Beside the choice: the address of the chosen list, for who passes it on. */

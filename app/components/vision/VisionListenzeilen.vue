@@ -95,7 +95,7 @@ const stay = useStayPut(() => offen.value)
           </ul>
         </div>
         <div :id="`${visionZeileId(z.key)}-details`" :hidden="!isOpen(z.key)" class="my-1 border-y border-hairline bg-page px-5 py-4">
-          <VisionListenDetail :zeile="z" :stelle="stelle" />
+          <VisionListenDetail :zeile="z" :stelle="stelle" :gruppe="g.name" />
         </div>
       </li>
     </ul>

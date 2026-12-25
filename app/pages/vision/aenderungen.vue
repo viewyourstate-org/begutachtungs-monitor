@@ -45,6 +45,7 @@ usePageSeo({ title: PAGE_NAME_DE[VISION_CHANGES_PATH], description: DE.descripti
 
     <ProseSection id="liste" :heading="VISION_LISTE_DE.heading">
       <p>{{ LISTE.before }}<NuxtLink :to="zumVorschlag" class="link-inline">{{ LISTE.link }}</NuxtLink>{{ LISTE.after }}</p>
+      <p>{{ VISION_LISTE_DE.promptLead }}</p>
       <VisionListe />
     </ProseSection>
 
