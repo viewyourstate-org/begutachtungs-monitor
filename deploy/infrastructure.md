@@ -33,6 +33,7 @@ one zone per domain.
 | A | `www` | `<SERVER_IP>` |
 | MX | *(apex)*, Prio 10 | `smtp-in0.prod0.webspace.bz` |
 | MX | *(apex)*, Prio 20 | `smtp-in1.prod0.webspace.bz` |
+| TXT | *(apex)* | `google-site-verification=…`, one per domain (since 25.12.2026): it keeps the Search Console open, which `/datenschutz` names; beside the SPF record, never in its place |
 
 The addresses are not written into the repository: `<SERVER_IP>` is what
 `dig +short gesetzgebungsmonitor.at` returns (`AAAA` for `<SERVER_IPV6>`).

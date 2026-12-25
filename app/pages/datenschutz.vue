@@ -235,6 +235,12 @@ const landtageRead = listDe(LAND_CODES
         wer welchen Entwurf liest. Erst ein Klick auf einen Quellenlink führt
         dorthin; dann gelten die Bestimmungen der jeweiligen Seite.
       </p>
+      <p>
+        In der Google Search Console sieht der Verein, wie oft der Monitor in
+        der Google-Suche erscheint und bei welchen Suchbegriffen. Auf den
+        Seiten läuft dafür nichts, und der Monitor übermittelt Google keine
+        Daten über Besuche.
+      </p>
     </ProseSection>
 
     <ProseSection id="feeds" heading="RSS-Feed & Fristen-Kalender">
