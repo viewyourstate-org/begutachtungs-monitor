@@ -176,9 +176,12 @@ holds, and the other areas: `docs/decisions.md`.
   motions and petitions that never were in Begutachtung. Labels and titles
   read the name from `shared/utils/siteName.ts`. The former name is
   shown beside it in the header, the homepage's title and the feeds' titles
-  until the end of July 2027 (`SITE_NAME_SHOWS_FORMER`; `docs/routines.md`),
-  so that whoever looks for it finds the site; the line on `/ueber` and the
-  homepage's `alternateName` stay for good. What keeps the former name on
+  until the end of March 2027 (`SITE_NAME_SHOWS_FORMER`; `docs/routines.md`),
+  so that whoever looks for it finds the site. In the header it takes the
+  motto's line: with both, three names stood there, and the highlighted
+  motto drew the eye before the new one. The motto comes back when the
+  former name goes. The line on `/ueber` and the homepage's `alternateName`
+  stay for good. What keeps the former name on
   purpose, because a change would break something and no reader sees it: the
   identifiers in the feeds and calendars (`FEED_UID_DOMAIN`), the robots.txt
   token beside the new one, the server's units and folders, and the
