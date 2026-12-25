@@ -70,6 +70,10 @@
  *     practice, held by no code: a recording needs this sentence changed
  *     first;
  *   - processors and locations: deploy/infrastructure.md;
+ *   - what the maps keep of a draft as a file (25.12.2026, maintainer): the
+ *     fact and its fingerprint, server/utils/cache/factStore.ts. The
+ *     entries on the server were searched for a person's name that day:
+ *     none;
  *   - private individuals without names: server/utils/parliament/privacy.ts
  *     for Parliament and the Länder, `namedOrganisationOf` in
  *     server/utils/eu/portalFeedback.ts for the Commission's portal (its
@@ -341,10 +345,16 @@ const landtageRead = listDe(LAND_CODES
         Perioden Titel, Daten, Geschäftszahlen und Dokumentnamen der
         Entwürfe, Regierungsvorlagen und Landtagsbeschlüsse; aus der
         laufenden Periode dasselbe von den Regierungsvorlagen, höchstens zwei
-        Wochen lang. Stellungnahmen sind nicht darunter. Einmal am Tag
-        legt der Server außerdem zwei Kopien ab, aus denen keine Seite des
-        Monitors liest: die Liste der Ministerialentwürfe des Parlaments, um
-        zu messen, wie sich ihre Einträge ändern, und die Listen der Länder
+        Wochen lang. Stellungnahmen sind nicht darunter. Als Datei bleibt
+        auch gespeichert, was der Monitor in den Entwürfen des Bundes und der
+        Länder über EU-Recht und in jenen der Länder über Bundesrecht
+        gefunden hat: die genannten Rechtsakte, Links zu den Dokumenten der
+        Entwürfe, Beginn und Ende der Begutachtung und vereinzelt der Satz
+        aus dem Vorblatt zum EU-Recht. Namen von Personen sind nicht
+        darunter. Einmal am Tag legt der Server außerdem zwei Kopien ab, aus
+        denen keine Seite des Monitors liest: die Liste der
+        Ministerialentwürfe des Parlaments, um zu messen, wie sich ihre
+        Einträge ändern, und die Listen der Länder
         samt Dokumenten ihrer Entwürfe, weil mehrere Länder Entwürfe wieder
         von ihren Seiten nehmen. Beide Kopien bleiben ohne Ablaufdatum
         gespeichert. Nicht darunter sind Begleitschreiben und

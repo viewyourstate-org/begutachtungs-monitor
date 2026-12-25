@@ -140,7 +140,9 @@ Almost nothing else the site serves comes from disk. What does live in
 (`server/utils/parliament/lastgood.ts`, losing it costs a degraded page), the
 EU map's facts (`eu-recht/<GP>.json`, `server/utils/eu/euMapStore.ts`, since
 04.11.2026: losing it costs the next prewarm a cold read of every draft, about
-three minutes, and until then the lists say the map is not at hand) and
+three minutes, and until then the lists say the map is not at hand), the
+Bund-zu-Land map's beside them (`bund-land/<GP>.json`,
+`server/utils/bund-land/bundLandStore.ts`, read in the same build) and
 the snapshot series above (losing it costs the measurement, and it is not
 republished anywhere — the licence question is open). The Länder archive is
 the one thing there that cannot be recovered at all once a Land has deleted
