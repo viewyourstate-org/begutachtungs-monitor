@@ -20,6 +20,9 @@ export const VISION_WAS_TUN_ID = 'was-tun'
 /** The anchor of our offer to talk in it, for the link at the proposal. */
 export const VISION_GESPRAECH_ID = 'gespraech'
 
+/** A text to copy, opened: the rule of a help text (`TermNote`) sets it off from the page's own words. */
+export const VISION_KOPIERTEXT_CLASS = 'max-w-3xl space-y-2 border-l-4 border-baseline pl-4 text-sm leading-relaxed text-ink wrap-anywhere'
+
 export const VISION_MITMACHEN_DE = {
   heading: 'Was kann ich tun?',
   arbeit: {

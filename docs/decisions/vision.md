@@ -726,10 +726,17 @@ table. What an entry holds, and the other areas: `docs/decisions.md`.
   who has it, the publisher's own pages. One thing is written for it and stands
   nowhere on the page: what the entry could look like, as words to copy
   (`VISION_MUSTER`). A line for all ten has one request for the line, as what
-  it takes is said once. The button is quiet and stands under „Es braucht": the
+  it takes is said once. The buttons are quiet and stand under „Es braucht": the
   page's own words come first, and up to twenty blue ones would outshout „Was
-  kann ich tun?". No way to read it before copying: it is pasted where one
-  reads it. What a prompt is stands once, over both lists. As the last row of
+  kann ich tun?". **„Prompt ansehen" stands beside „Prompt kopieren"**
+  (maintainer, the same day; `VisionPromptKnoepfe`), as at the other texts to
+  copy: some do not dare to copy what they could not read. For an hour there
+  was none, since the text is read where it is pasted, but whether one trusts
+  it is decided before that. It opens across the whole line, not in the narrow
+  column, and what is shown is drawn from the copied text itself
+  (`promptText.ts`), so the two cannot differ. Rejected: „Prompt ansehen" alone
+  with the copy button inside, a click more for everyone and unlike the pair
+  below. What a prompt is stands once, over both lists. As the last row of
   every opened line it came after the buttons it explained, and thirteen times.
   A box closed to programs has one too, but nothing in it says „fehlt": it asks
   for the leave, and says how many boxes that one leave opens.

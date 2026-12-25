@@ -36,14 +36,16 @@
  * EVERY OPEN BOX HAS A REQUEST TO COPY for an AI assistant (maintainer,
  * 25.12.2026; `visionPrompt.ts`): who reads what it takes at their own box
  * asks next how to do it, and the page would grow by half if it said so at
- * each. A quiet button under what it takes; what a prompt is stands once,
- * over both lists (`VISION_LISTE_DE.promptLead`). It is not shown before it is
- * copied: with up to six open boxes a second control at each would stand in
- * the way of the words.
+ * each. Quiet buttons to copy and to read it under what it takes
+ * (`VisionPromptKnoepfe`); what a prompt is stands once, over both lists
+ * (`VISION_LISTE_DE.promptLead`). It opens across the whole line, since its
+ * five hundred words would run far down in one column, and it is in the page's
+ * code only once it is opened.
  */
 import { sourceSlug } from '#shared/utils/laender'
-import { VISION_DOC_PARAM, VISION_SOURCE_PARAM, type VisionStelle } from '#shared/utils/visionAddress'
+import { VISION_DOC_PARAM, VISION_SOURCE_PARAM, visionZeileId, type VisionStelle } from '#shared/utils/visionAddress'
 import { VISION_LISTE_DE as DE, visionAllein, visionSchonBei, visionListenzeichen, visionWartetAuf, type VisionListenpunkt, type VisionListenzeile } from '~/utils/visionHaekchen'
+import { VISION_KOPIERTEXT_CLASS } from '~/utils/visionMelden'
 import { visionGemeinsamPrompt, visionKaestchenPrompt } from '~/utils/visionPrompt'
 import { visionZeileTo } from '~/utils/visionZeilen'
 
@@ -59,6 +61,9 @@ const { siteUrl } = useRuntimeConfig().public
 const { email } = useContact()
 const promptFuer = (p: Punkt) => visionKaestchenPrompt(props.stelle!, props.zeile, p, { siteUrl, email })
 const promptGemeinsam = computed(() => visionGemeinsamPrompt(props.gruppe, props.zeile, { siteUrl, email }))
+/** The prompts opened to read, by the publisher too: another list begins with all of them closed. */
+const gelesen = reactive<Record<string, boolean>>({})
+const promptId = (punkt = 'alle') => `${visionZeileId(props.zeile.key)}-${props.stelle ? `${props.stelle}-` : ''}${punkt}-prompt`
 
 /** A box as a row. For the structure's, `was`: what its name means, and `wo`: where the document lies. */
 type Punkt = VisionListenpunkt & { was?: string; wo?: VisionListenzeile['wo'] }
@@ -113,7 +118,10 @@ const WORT = 'font-medium text-ink @[44rem]:sr-only'
               {{ DE.schonBei }}<template v-for="(s, i) in p.schon" :key="s.key">{{ i ? ', ' : ' ' }}<NuxtLink :to="{ query: { [VISION_SOURCE_PARAM]: sourceSlug(s.key), [VISION_DOC_PARAM]: zeile.key } }" replace class="link-inline">{{ s.name }}</NuxtLink></template>
             </p>
             <p v-else-if="p.nochNiemand && !p.regel">{{ DE.nochNiemand }}</p>
-            <CopyButton v-if="stelle" :text="promptFuer(p)" what="Prompt" :name="`${DE.promptKopieren}: ${p.name} (${zeile.name})`" quiet class="-ml-2">{{ DE.promptKopieren }}</CopyButton>
+            <VisionPromptKnoepfe v-if="stelle" :model-value="Boolean(gelesen[promptId(p.key)])" :text="promptFuer(p)" :fuer="`${p.name} (${zeile.name})`" :controls="promptId(p.key)" @update:model-value="gelesen[promptId(p.key)] = $event" />
+          </dd>
+          <dd v-if="gelesen[promptId(p.key)]" :id="promptId(p.key)" class="col-span-full pt-3 pl-6">
+            <div :class="VISION_KOPIERTEXT_CLASS"><VisionPromptText :text="promptFuer(p)" /></div>
           </dd>
         </div>
       </dl>
@@ -123,7 +131,10 @@ const WORT = 'font-medium text-ink @[44rem]:sr-only'
         <dt class="font-medium text-ink">{{ z.was }}</dt>
         <dd>
           <p class="first-letter:uppercase">{{ z.text }}</p>
-          <CopyButton v-if="!stelle && z.was === DE.braucht" :text="promptGemeinsam" what="Prompt" :name="`${DE.promptKopieren}: ${zeile.name}`" quiet class="mt-1 -ml-2">{{ DE.promptKopieren }}</CopyButton>
+          <VisionPromptKnoepfe v-if="!stelle && z.was === DE.braucht" :model-value="Boolean(gelesen[promptId()])" :text="promptGemeinsam" :fuer="zeile.name" :controls="promptId()" class="mt-1" @update:model-value="gelesen[promptId()] = $event" />
+        </dd>
+        <dd v-if="!stelle && z.was === DE.braucht && gelesen[promptId()]" :id="promptId()" class="col-span-full pt-3 pb-4 @[44rem]:pl-6">
+          <div :class="VISION_KOPIERTEXT_CLASS"><VisionPromptText :text="promptGemeinsam" /></div>
         </dd>
       </div>
     </dl>

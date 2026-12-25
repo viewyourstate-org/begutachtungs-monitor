@@ -41,6 +41,7 @@ import {
 import * as MELDEN from '../app/utils/visionMelden'
 import { VISION_STATIONEN_DE, VISION_STATIONSFRAGEN, VISION_STRUKTUR_LEGENDE, visionGleicheAntworten, visionStrukturzeilen, visionZuFrage } from '../app/utils/visionStationen'
 import * as TEXTE from '../app/utils/visionTexte'
+import { promptParagraphs } from '../app/utils/promptText'
 import { VISION_MUSTER, visionGemeinsamPrompt, visionKaestchenPrompt } from '../app/utils/visionPrompt'
 import { visionOpenAt, visionToggleTo } from '../app/utils/visionZeilen'
 import * as ZIEL from '../app/utils/visionZiel'
@@ -586,10 +587,32 @@ describe('the request at a box', () => {
     expect(visionGemeinsamPrompt(VISION_GEMEINSAM[0]!.name, VISION_GEMEINSAM[0]!.zeilen[0]!, an)).not.toContain('Kann ich es selbst umsetzen')
   })
 
-  it('stands at every open box of an opened line, and says once what it is for', () => {
+  it('is shown as it is copied: every word, each paragraph after its keyword, each address a link', () => {
+    const alle = [
+      ...offene,
+      ...VISION_GEMEINSAM.flatMap((g) => g.zeilen.map((z) => ({ wo: z.name, text: visionGemeinsamPrompt(g.name, z, an) }))),
+      { wo: 'the request for all', text: MELDEN.visionAssistentText(an.siteUrl, an.email) },
+    ]
+    for (const { wo, text } of alle) {
+      const absaetze = promptParagraphs(text)
+      expect(absaetze.map(({ label, parts }) => `${label}:${parts.map((p) => (typeof p === 'string' ? p : p.href)).join('')}`).join('\n\n'), wo).toBe(text)
+      for (const { label, parts } of absaetze) {
+        expect(label, wo).toMatch(/^[A-ZÄÖÜ][^.„\n]{3,70}$/)
+        for (const p of parts) if (typeof p === 'string') expect(p, wo).not.toContain('://')
+        else expect(() => new URL(p.href), `${wo}: ${p.href}`).not.toThrow()
+      }
+      // A label is the paragraph's key on the page.
+      expect(new Set(absaetze.map((a) => a.label)).size, wo).toBe(absaetze.length)
+    }
+  })
+
+  it('can be read and copied at every open box of an opened line, and says once what it is for', () => {
     const detail = read('app/components/vision/VisionListenDetail.vue')
-    expect(detail).toContain(':text="promptFuer(p)"')
-    expect(detail).toContain(':text="promptGemeinsam"')
+    for (const text of ['promptFuer(p)', 'promptGemeinsam']) {
+      expect(detail).toMatch(new RegExp(`<VisionPromptKnoepfe[^>]*:text="${text.replace(/[()]/g, '\\$&')}"`))
+      expect(detail).toContain(`<VisionPromptText :text="${text}" />`)
+    }
+    expect([VISION_LISTE_DE.promptKopieren, VISION_LISTE_DE.promptAnsehen]).toEqual([MELDEN.VISION_ASSISTENT_DE.kopieren, MELDEN.VISION_ASSISTENT_DE.ansehen])
     // What it is for is said once, over both lists: in an opened line it came after the buttons.
     expect(read('app/pages/vision/aenderungen.vue')).toContain('VISION_LISTE_DE.promptLead')
   })

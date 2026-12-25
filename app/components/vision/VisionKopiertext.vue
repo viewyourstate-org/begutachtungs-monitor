@@ -13,6 +13,8 @@
  * line. The toggle keeps the usual gap to its own button and is not aligned
  * with the other text's (maintainer, 24.12.2026).
  */
+import { VISION_KOPIERTEXT_CLASS } from '~/utils/visionMelden'
+
 defineProps<{
   text: string
   /** What is copied, for a screen reader's „… kopiert". */
@@ -27,9 +29,8 @@ defineProps<{
     <CopyButton :text="text" :what="was" class="float-left mr-3">{{ kopieren }}</CopyButton>
     <Disclosure tone="secondary">
       <template #summary><span class="whitespace-nowrap">{{ ansehen }}</span></template>
-      <!-- The rule of a help text (`TermNote`): what opened, set off from the box's own words. -->
       <div class="clear-left pt-3 pb-1">
-        <div class="max-w-3xl space-y-2 border-l-4 border-baseline pl-4 text-sm leading-relaxed text-ink wrap-anywhere">
+        <div :class="VISION_KOPIERTEXT_CLASS">
           <slot />
         </div>
       </div>
