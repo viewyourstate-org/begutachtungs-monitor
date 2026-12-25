@@ -113,12 +113,12 @@ export const VISION_BROCKEN_DE = {
    *
    * ONE EXAMPLE EXPLAINS THE FIGURE, no sentence about figures: „Drei von
    * vier Lücken hängen an sechs Dingen. … Die Zahl sagt, um wie viele Lücken
-   * es geht." was hard to grasp (maintainer, the same day). Its 38 and „die
+   * es geht." was hard to grasp (maintainer, the same day). Its 47 and „die
    * meisten" are held against the count by `tests/vision.test.ts`.
    */
   lead: [
     'Wir haben beim Bund und in allen neun Ländern nachgesehen, was man zu einem Gesetz findet, vom Entwurf bis zum Gesetzblatt. Vieles gibt es schon. Als Lücke zählen wir, was fehlt, was für Programme gesperrt ist und was jede Stelle anders veröffentlicht.',
-    'Die meisten Lücken lassen sich mit sechs Änderungen schließen. Ein Beispiel: Das RIS nimmt von den Ländern erst das Gesetzblatt auf. Nimmt es auch Entwürfe, Vorlagen, Anträge und beschlossene Texte, lassen sich damit 38\u00A0Lücken schließen.',
+    'Die meisten Lücken lassen sich mit sechs Änderungen schließen. Ein Beispiel: Das RIS nimmt von den Ländern erst das Gesetzblatt auf. Nimmt es auch Entwürfe, Vorlagen, Anträge und beschlossene Texte, neue wie ältere, lassen sich damit 47\u00A0Lücken schließen.',
   ],
   /** Under a row's figure. */
   luecken: 'Lücken',

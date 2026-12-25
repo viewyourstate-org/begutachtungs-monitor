@@ -50,7 +50,7 @@ import { LAND_SLUG, sourceSlug } from '#shared/utils/laender'
 import { VISION_CHANGES_PATH, VISION_DOC_PARAM, VISION_SOURCE_PARAM, visionZeileId, type VisionStelle } from '#shared/utils/visionAddress'
 import { VISION_STELLEN } from './visionBestand'
 import { VISION_VORSCHLAG, VISION_VORSCHLAG_DE, type VisionDokumentVorschlag, type VisionFeldVorschlag } from './visionDatenstruktur'
-import { VISION_GEMEINSAM, VISION_LISTE_DE, visionAllein, visionGezaehlt, visionListe, visionSchonBei, visionWartetAuf, type VisionDokument, type VisionListenpunkt, type VisionListenzeile } from './visionHaekchen'
+import { VISION_GEMEINSAM, VISION_LISTE_DE, istAelteres, visionAllein, visionGezaehlt, visionListe, visionSchonBei, visionWartetAuf, type VisionDokument, type VisionListenpunkt, type VisionListenzeile } from './visionHaekchen'
 import { VISION_PROMPT_REGELN, VISION_PROMPT_ZIEL } from './visionMelden'
 
 /** What a box could look like, one for a Land and one for the Bund where they differ. */
@@ -58,6 +58,8 @@ type Muster = string | { land?: string; bund?: string }
 
 const liefern = (dokument: string) => `Das Landesgesetzblatt liefert das Land schon heute im RIS‑Format. Wer das im Land macht, weiß am besten, was bei ${dokument} anders wäre.`
 const EINTRAG = 'Er nennt einen Titel, den Inhalt in einem Satz, die verantwortliche Stelle, die Adresse der Daten und die Lizenz. Zuerst ist zu klären, wer im Haus schon Einträge auf data.gv.at betreut.'
+/** What holds for either file of older documents. */
+const DATEI = 'Die Datei hat eine feste Adresse, und ein Eintrag auf data.gv.at führt zu ihr. Schon damit findet ein Programm alles, ohne jede Seite einzeln zu lesen, und beim Übertragen sieht man, ob etwas fehlt. Zu klären ist, ob die Software, mit der man die Dokumente heute verwaltet, eine solche Tabelle selbst ausgeben kann.'
 const CELEX = 'Aus „Richtlinie (EU) 2023/2413“ wird die Nummer 32023L2413: eine 3, das Jahr, ein L für Richtlinie und die Zahl nach dem Schrägstrich, auf vier Stellen ergänzt.'
 
 const ERGEBNIS = 'Die Erläuterungen haben einen Abschnitt mit der Überschrift „Ergebnis der Begutachtung“. Er sagt, wie viele Stellungnahmen kamen, was sich danach geändert hat und in welchem Paragraphen, und welche größeren Anregungen nicht übernommen wurden und warum. Wenn sich nichts geändert hat, steht auch das dort.'
@@ -107,8 +109,14 @@ export const VISION_MUSTER: Readonly<Record<string, Muster>> = {
   'verfahren.lizenz': '„Die Angaben aus diesem Register dürfen weiterverwendet werden, wenn die Quelle genannt wird (CC BY 4.0).“ Der Satz steht dort, wo ihn alle finden, etwa am Ende jeder Seite des Registers. Zu klären ist, ob einzelne Dokumente davon ausgenommen sind.',
   'beschluss.struktur': 'Der beschlossene Text ist derselbe, der später ins Gesetzblatt kommt. Wer ihn dafür ins RIS‑Format bringt, müsste das schon beim Beschluss tun.',
   'beschluss.text': 'Beim Beschluss steht der ganze Gesetzestext als eigenes Dokument, in Paragraphen gegliedert und mit allen beschlossenen Änderungen. Vorlage und Änderungen nebeneinander genügen nicht, denn dann muss man sich den Text selbst zusammensetzen.',
+  'aeltere-texte.struktur': {
+    land: 'Jedes ältere Dokument steht im RIS so, wie es ist, auch als PDF. Dazu kommen die Angaben, die es schon gibt: Titel, Tag, Nummer und Verweise. Wenn eine Angabe fehlt und sich nicht mehr feststellen lässt, steht dort „nicht bekannt“. Niemand muss alte Texte neu gliedern oder alte Stellungnahmen beantworten. Dass es geht, zeigt das Gesetzblatt: Im RIS stehen auch ältere Landesgesetzblätter, manche aus dem Jahr 1946. Vorbereiten lässt sich schon jetzt eine Liste aller älteren Dokumente. Bis zur Übertragung sollte nichts davon gelöscht werden.',
+    bund: 'Auch die Entwürfe und Vorlagen aus der Zeit vor 2004 stehen im RIS so, wie sie sind, auch als PDF. Dazu kommen die Angaben, die es schon gibt: Titel, Tag, Nummer und Verweise. Wenn eine Angabe fehlt und sich nicht mehr feststellen lässt, steht dort „nicht bekannt“. Niemand muss alte Texte neu gliedern oder alte Stellungnahmen beantworten. Dass es geht, zeigt das Gesetzblatt: Im RIS stehen auch Bundesgesetzblätter aus den Jahren 1945 bis 2003. Zu klären ist, zu welchen Dokumenten es noch einen Text gibt und wer ihn hat, etwa das Parlament oder die Ministerien.',
+  },
+  'aeltere-texte.daten': `Eine Tabelle mit einer Zeile je Dokument: ob es ein Entwurf oder eine Vorlage ist, Titel, Tag, Nummer und die Adresse, unter der es heute steht. Wenn man sie kennt, kommen die Adressen der Stellungnahmen und des Gesetzblatts dazu. ${DATEI}`,
+  'aeltere-verfahren.struktur': 'Die älteren Einträge haben dieselben Felder wie die neuen. Was früher nicht erfasst wurde, muss niemand nachtragen: Dort steht „nicht bekannt“. Ältere Anträge mit einem Gesetzestext und beschlossene Texte kommen so, wie sie sind, ins RIS, auch als PDF.',
+  'aeltere-verfahren.daten': `Eine Tabelle mit einer Zeile je Vorlage oder Antrag: Titel, Nummer, der Tag des Eingangs, das Ergebnis und die Adressen der Dokumente. ${DATEI}`,
   regel: 'Eine kurze Unterlage, höchstens eine A4-Seite, mit vier Abschnitten:\n- Der Nutzen: Wer sieht, was die anderen vorbereiten, kann sich mit ihnen abstimmen, bevor etwas beschlossen ist.\n- Was gleich bleibt: Jede Stelle entscheidet und veröffentlicht weiterhin selbst.\n- Die Kosten: Was es insgesamt kostet, weiß der Begutachtungs-Monitor nicht.\n- Was zu entscheiden ist: Welche Angaben Pflicht sind, wie Adresse und Verfahrensnummer lauten und wer die Regel betreut.',
-  aelteres: 'Eine kurze Unterlage, höchstens eine A4-Seite, mit vier Abschnitten:\n- Der Nutzen: Auch ältere Gesetze findet man dann mit derselben Suche, und kein Programm muss mehr jede alte Website einzeln lesen.\n- Was übernommen wird: Alles, was heute online steht, so wie es ist, auch als PDF. Dazu kommen die Angaben, die es schon gibt.\n- Was niemand nachholen muss: Alte Texte neu gliedern oder alte Stellungnahmen beantworten.\n- Was zu klären ist: Was jede Stelle heute online hat und seit wann, ob ihr Register alle Einträge auf einmal ausgeben kann und wer die Übertragung bezahlt.\nDass es geht, zeigt das Gesetzblatt: Im RIS stehen auch Bundesgesetzblätter aus den Jahren 1945 bis 2003 und ältere Landesgesetzblätter, manche aus dem Jahr 1946.',
   ris: 'Vorbild ist das Landesgesetzblatt: Das Land liefert, das RIS veröffentlicht. Zu klären ist, was sich von der Anwendung für Entwürfe des Bundes für die Länder übernehmen lässt, was es kostet und wer die Kosten trägt.',
   felder: 'Eine Tabelle mit einer Zeile für jedes neue Feld: wie es heißt, was hineingehört, wer es ausfüllt und ob es Pflicht ist. Später bleibt kein Feld leer: Wenn es nichts einzutragen gibt, steht dort „keine“. So ist klar, dass es niemand vergessen hat.',
   adressen: 'Vorbild ist die Adresse, die ein Gesetzblatt heute schon hat. Sie besteht aus dem Kürzel des Landes, dem Jahr und der Nummer. Für einen Entwurf könnte sie so aussehen: eli/entwurf/[Land]/[Jahr]/[Nummer]. Sie bleibt gleich, auch wenn die Website umgebaut wird.',
@@ -149,6 +157,8 @@ const DOKUMENT_DE: Readonly<Record<VisionDokument, { bei: string; zu: string; na
   antrag: { bei: 'beim Antrag von Abgeordneten', zu: 'Zum Antrag', name: 'Der Antrag', er: 'Er' },
   verfahren: { bei: 'bei den Angaben zum Verfahren', zu: 'Zum Verfahren', name: 'Die Angaben zum Verfahren', er: 'Sie', viele: true },
   beschluss: { bei: 'beim beschlossenen Text', zu: 'Zum beschlossenen Text', name: 'Der beschlossene Text', er: 'Er' },
+  'aeltere-texte': { bei: 'bei den älteren Entwürfen und Vorlagen', zu: 'Zu den älteren Entwürfen und Vorlagen', name: 'Die älteren Entwürfe und Vorlagen', er: 'Sie', viele: true },
+  'aeltere-verfahren': { bei: 'bei den älteren Anträgen und Verfahren', zu: 'Zu den älteren Anträgen und Verfahren', name: 'Die älteren Anträge und Verfahren', er: 'Sie', viele: true },
 }
 /** What is missing where the structure is: the box's name alone („RIS‑Format") says too little without the list around it. */
 const STRUKTUR_DE: Readonly<Record<VisionDokument, string>> = {
@@ -159,7 +169,11 @@ const STRUKTUR_DE: Readonly<Record<VisionDokument, string>> = {
   antrag: 'Der Antrag von Abgeordneten steht noch nicht im RIS‑Format.',
   verfahren: 'Die Angaben zum Verfahren gibt es noch nicht im Standard ELI‑DL.',
   beschluss: 'Der beschlossene Text steht noch nicht im RIS‑Format.',
+  'aeltere-texte': 'Die älteren Entwürfe und Vorlagen stehen noch nicht im RIS.',
+  'aeltere-verfahren': 'Auch zu den älteren Anträgen und Verfahren gibt es die Angaben noch nicht im Standard ELI‑DL.',
 }
+/** The Bund's own are there since 2004. */
+const AELTERE_BUND = 'Von den Entwürfen und Vorlagen aus der Zeit vor 2004 stehen erst einzelne im RIS.'
 /** „In Salzburg", „die Liste für Salzburg", but „Im Burgenland" and „für das Burgenland". */
 const ORT_DE: Partial<Record<VisionStelle, { dort: string; fuer: string }>> = {
   bund: { dort: 'Beim Bund', fuer: 'den Bund' },
@@ -185,6 +199,7 @@ const feldWorte = (f: VisionFeldVorschlag): string => [satz(f.punkte ? f.text.re
 const zeilen = (felder: readonly VisionFeldVorschlag[]) => felder.map((f) => `- ${f.name}: ${feldWorte(f)}`).join('\n')
 /** Our proposal, where it is a list: at a structure every entry of the document, at the answers what each has to say. Anywhere else the pattern says it, and a second time in other words only confused. */
 function vorschlagZu(key: VisionDokument, punkt: string): string | undefined {
+  if (istAelteres(key)) return undefined
   const { felder } = dokument(key)
   if (punkt === 'struktur') return `${DOKUMENT_DE[key].zu} sollen diese Angaben gehören:\n${zeilen(felder)}`
   const feld = felder.find((f) => f.punkte && key === 'vorlage' && punkt === 'antwort')
@@ -307,6 +322,8 @@ const punktVon = (stelle: VisionStelle, key: string, punkt: string) => {
  * `tests/vision.test.ts` reads every form this makes.
  */
 function strukturHeute(key: VisionDokument, { struktur, wo }: VisionListenzeile): string {
+  // Its words are sentences already.
+  if (istAelteres(key)) return `In der Liste steht zu „${struktur!.name}“: ${struktur!.worte}`
   const { name, er, viele } = DOKUMENT_DE[key]
   if (struktur!.worte === 'Fehlt.') return `${name} wird nicht als eigenes Dokument veröffentlicht. Erst das Gesetzblatt zeigt ihn.`
   const steht = viele ? 'stehen' : 'steht'
@@ -360,13 +377,15 @@ export function visionKaestchenPrompt(stelle: VisionStelle, zeile: VisionListenz
   const struktur = punkt.key === 'struktur'
   const oeffnet = gesperrt && !gruppe.sperre?.selbst ? STELLE_DE[gruppen.find((g) => g.sperre?.selbst)!.name] : undefined
   const allein = visionAllein(punkt)
+  // Carried over once and done: nothing comes back with every law.
+  const einmal = istAelteres(key)
   const auch = gesperrt ? undefined : AUCH[`${key}.${punkt.key}`]
   const schon = gesperrt ? undefined : visionSchonBei(key, punkt.key, stelle)
   const seiten = seitenZu(stelle, key, gesperrt, gruppe.name === 'Landesregierung')
   const name = `„${punkt.name}“ ${DOKUMENT_DE[key].bei}`
   const worum = gesperrt
     ? `${ort.dort} ist dafür noch etwas zu ändern: Programme dürfen die Seiten nicht lesen, auf denen man den Punkt ${name} nachprüfen könnte. Deshalb gilt er nicht als vorhanden.`
-    : `${ort.dort} fehlt dafür noch ${struktur ? `etwas: ${STRUKTUR_DE[key]}` : `ein Punkt, ganz oder teilweise: ${name}.`}`
+    : `${ort.dort} fehlt dafür noch ${struktur ? `etwas: ${stelle === 'bund' && key === 'aeltere-texte' ? AELTERE_BUND : STRUKTUR_DE[key]}` : `ein Punkt, ganz oder teilweise: ${name}.`}`
   const dort = [oeffnet?.dort, wer.dort].filter(Boolean).join(', ')
   return prompt({
     worum: `${worum} ${oeffnet ? `Für den Punkt selbst ist ${wer.name} zuständig, erlauben kann das Lesen ${oeffnet.name}.` : `Zuständig ist ${wer.name}.`}`,
@@ -388,16 +407,16 @@ export function visionKaestchenPrompt(stelle: VisionStelle, zeile: VisionListenz
       gesperrt
         ? 'Wenn ich die Erlaubnis selbst geben kann, schreib mir einen kurzen Plan: Was ist einmal zu ändern, und worauf ist danach zu achten?'
         : allein
-          ? `Wenn ich es selbst umsetzen kann, schreib mir einen kurzen Plan: Was ist einmal einzurichten, und was ist danach jedes Mal zu tun? Schreib außerdem fertig aus, was unter „${MUSTER}“ beschrieben ist.`
+          ? `Wenn ich es selbst umsetzen kann, schreib mir einen kurzen Plan: ${einmal ? 'Was ist vorher zu klären, und was ist dann zu tun?' : 'Was ist einmal einzurichten, und was ist danach jedes Mal zu tun?'} Schreib außerdem fertig aus, was unter „${MUSTER}“ beschrieben ist.`
           : 'Wenn ich das selbst anstoßen kann, schreib mir einen kurzen Plan: Was lässt sich schon jetzt vorbereiten, und wen muss ich wofür fragen?',
-      andere(gesperrt ? 'was ist dafür zu ändern' : 'was ist dafür einmal zu tun und was jedes Mal'),
+      andere(gesperrt ? 'was ist dafür zu ändern' : einmal ? 'was ist dafür zu tun' : 'was ist dafür einmal zu tun und was jedes Mal'),
       anfrage(gesperrt ? 'die Stelle, die das Lesen erlauben kann' : ZUSTAENDIG),
     ),
     nachlesen: liste(
       `Die Liste für ${ort.fuer}: ${siteUrl}${adresse(key, stelle)}`,
       punkt.wartetAuf && `${allein ? 'Welche Felder im RIS fehlen' : 'Was Bund und Länder dafür gemeinsam tun müssen'}: ${siteUrl}${adresse(punkt.wartetAuf)}`,
       ...VORSCHLAG_UND_EINWAENDE(siteUrl),
-      key === 'verfahren' && struktur && `Wie die Angaben im Standard ELI‑DL heißen: ${VISION_VORSCHLAG_DE.technik.link.href}`,
+      (key === 'verfahren' || key === 'aeltere-verfahren') && struktur && `Wie die Angaben im Standard ELI‑DL heißen: ${VISION_VORSCHLAG_DE.technik.link.href}`,
     ),
     seiten: seiten.length ? liste(...seiten.map(seiteDe)) : undefined,
   }, siteUrl, email)

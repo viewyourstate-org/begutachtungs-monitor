@@ -238,7 +238,7 @@ export const VISION_BESTAND: Readonly<Record<VisionStelle, VisionBestand>> = {
       },
       vorlage: {
         dokumente: ['ja', 'Beim Entwurf, im Register des Landtags.'],
-        auffindbar: ['ja', 'Seit 2020, wie die Entwürfe.'],
+        auffindbar: ['ja', 'Dort nach Angabe des Landtags seit Oktober 1997.'],
         ereignis: ['ja', 'Tag des Einlangens.'],
         text: ['ja', 'Als PDF.'],
         zusammenhang: ['ja', 'Entwurf und Vorlage stehen auf derselben Seite.'],
@@ -246,7 +246,7 @@ export const VISION_BESTAND: Readonly<Record<VisionStelle, VisionBestand>> = {
       },
       parlament: {
         dokumente: ['ja', 'Ausschussbericht und Wortprotokoll.'],
-        auffindbar: ['ja', 'Seit 2020, wie die Entwürfe.'],
+        auffindbar: ['ja', 'Im Register des Landtags, nach dessen Angabe seit Oktober 1997.'],
         ereignis: ['ja', 'Tag und Abstimmung, meist nach Klubs.'],
         text: ['fehlt', 'Der Ausschussbericht enthält den Gesetzestext. Ändert der Landtag ihn danach noch, zeigt erst das Gesetzblatt den beschlossenen Text.'],
         zusammenhang: ['ja', 'Alle Stationen stehen auf einer Seite, auch das Gesetzblatt. Bei einem von zwölf Gesetzen, die wir gelesen haben, fehlt dort der Ausschussbericht.'],

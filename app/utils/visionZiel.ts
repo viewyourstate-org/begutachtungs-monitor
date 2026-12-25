@@ -159,6 +159,7 @@ export const VISION_EINWAENDE_DE = {
       mehr: [
         'Beim Gesetzblatt wurde das schon gemacht. Im RIS stehen auch Bundesgesetzblätter aus den Jahren 1945 bis 2003 und ältere Landesgesetzblätter, manche aus dem Jahr 1946. Auch der Bund hat noch etwas zu übernehmen: Im RIS reichen seine Entwürfe und Vorlagen nur bis 2004 zurück.',
         'Übernommen wird ein Dokument, wie es ist, auch als PDF. Dazu kommen die Angaben, die es schon gibt, etwa Titel, Tag, Nummer und Verweise. Was in einem Register schon geordnet ist, kann ein Programm auf einmal übertragen.',
+        'Jede Stelle überträgt ihre eigenen Dokumente. Alle zehn müssen das nicht zugleich tun. Der Bund kann mit seinen Entwürfen und Vorlagen gleich beginnen, denn im RIS gibt es dafür schon einen Platz. Die Länder brauchen ihn erst, wie für ihre neuen. Bis dahin können sie alles, was online ist, in einer Datei auflisten, die ein Programm auf einmal abrufen kann. Schon das hilft beim Suchen.',
         'Nachholen muss niemand etwas: Alte Texte werden nicht neu gegliedert und alte Stellungnahmen nicht beantwortet. Privatpersonen werden auch dort nur gezählt, außer sie willigen ein.',
         'Am einfachsten ist das, wenn bis dahin alles online bleibt. In der Liste ist das das Kästchen „Bleibt auffindbar“. Was schon vom Netz genommen wurde, kommt dazu, wenn die Stelle es noch hat. Danach leitet jede alte Adresse auf die neue weiter.',
       ],

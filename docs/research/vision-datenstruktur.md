@@ -322,9 +322,20 @@ die gemeinsame Ausgabe ihrer Stelle. Sonst bräuchte ein Programm für alles
 ist, kein Jahr: Wie weit das zurückreicht, ist bei jeder Stelle anders. Ein
 Dokument bleibt, wie es ist, auch als PDF. Niemand gliedert alte Texte neu,
 und niemand beantwortet alte Stellungnahmen. Eine Angabe, die sich nicht mehr
-feststellen lässt, heißt „nicht bekannt“, nicht „keine“. In der Liste ist das
-eine eigene Zeile unter „Einmal für alle zehn“ und kein Kästchen bei jeder
-Stelle: Die zehn Listen sagen, was mit einem neuen Gesetz geschieht.
+feststellen lässt, heißt „nicht bekannt“, nicht „keine“.
+
+**Jede Stelle überträgt ihre eigenen Dokumente** (25.12.2026). Eine
+Vereinbarung braucht es nur über das Ziel, und die ist dieselbe wie für neue
+Gesetze. Darum hat jede der zehn Listen am Ende beider Gruppen eine Zeile für
+ältere Dokumente, mit zwei Kästchen:
+
+- **Im RIS** bei Entwürfen und Vorlagen, **ELI‑DL** bei Anträgen und Verfahren:
+  angehakt, wenn alles dort ist, was online war. Bei den Ländern wartet das
+  erste darauf, dass das RIS ihre Dokumente aufnimmt, beim Bund auf nichts.
+- **Alle auf einmal abrufbar:** angehakt, wenn ein Programm eine Datei oder
+  eine Schnittstelle abrufen kann, die alles auflistet, was online ist, mit
+  Titel, Tag, Nummer und Adresse. Eine Abfrage je Gesetzgebungsperiode genügt,
+  eine Webseite nicht.
 
 „Bleibt auffindbar“ hat ein eigenes Kästchen beim Entwurf. Als „☐ Ende der
 Frist“ las sich dieselbe Lücke, als nenne das Land gar kein Ende.

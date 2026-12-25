@@ -1,6 +1,6 @@
 # Bestandsaufnahme zur Vision: Was Bund und Länder zu einem Gesetz veröffentlichen
 
-**Stand 24.12.2026.** Die Belege zur Vision (`/vision`, `/vision/luecken`,
+**Stand 25.12.2026.** Die Belege zur Vision (`/vision`, `/vision/luecken`,
 `/vision/aenderungen`): zu jeder Antwort der Bestandsaufnahme (in Abschnitt 5
 kurz „Übersicht“ genannt), zu jedem Kästchen der
 Liste, zu den Antworten auf Einwände, zu den Beschlüssen auf der
@@ -231,14 +231,14 @@ nicht, wenn das Land die Website öffnet.
 | Begutachtung | Wie kann ich mitreden? | ja | die Liste des Landes nennt den Link „Stellungnahme abgeben“ am Ende jedes Gesetzesentwurfs (gespeicherte Seite vom 22.10.2026), Stellungnahmen ab der Vorlage bei allen 12 gelesenen Gesetzen |
 | Begutachtung | Darf ich die Daten weiterverwenden? | Lücke belegt | wie beim Entwurf: nicht gesagt, ob die Erlaubnis gilt |
 | Regierungsvorlage | Wo finde ich die Dokumente? | ja | beim Entwurf im System des Landtags, bei allen 12 gelesenen Gesetzen |
-| Regierungsvorlage | Bleibt alles auffindbar? | ja | wie der Entwurf, dieselben 12 Gesetze seit 2020 |
+| Regierungsvorlage | Bleibt alles auffindbar? | ja | dieselben 12 Gesetze seit 2020 gelesen. Das Register selbst nennt die „vollständige Abfrage ab der XXV. Gesetzgebungsperiode (Beilage 1/1997 vom 31. Oktober 1997) möglich“ (`landtagsregister.md`) |
 | Regierungsvorlage | Was ist an der Station passiert? | ja | „Einlangen“ mit Tag bei allen 12 gelesenen Gesetzen |
 | Regierungsvorlage | Was steht im Text? | ja | PDF bei allen 12 gelesenen Gesetzen |
 | Regierungsvorlage | Womit hängt die Station zusammen? | ja | Entwurf und Vorlage auf derselben Seite, 88 der 91 abgeschlossenen sind schon so weit (dieselbe Zählung; `datenlage.ts`) |
 | Regierungsvorlage | Wie kann ich mitreden? | Lücke belegt | 16 von 25 gespeicherten Vorlagen nennen weder Begutachtung noch Stellungnahmen, auch Beilage 1191/2025 nicht, zu deren Entwurf 13 Stellungnahmen veröffentlicht sind (23.12.2026) |
 | Regierungsvorlage | Darf ich die Daten weiterverwenden? | Lücke belegt | wie beim Entwurf: nicht gesagt, ob die Erlaubnis gilt |
 | Parlament | Wo finde ich die Dokumente? | ja | Ausschussbericht und Wortprotokolle bei 11 von 12 gelesenen Gesetzen auf ihrer Seite; beim zwölften (LGBl. Nr. 59/2025) steht der Bericht bei den Beilagen des Landtags (1171/2025) |
-| Parlament | Bleibt alles auffindbar? | ja | wie der Entwurf, dieselben 12 Gesetze seit 2020 |
+| Parlament | Bleibt alles auffindbar? | ja | dieselben 12 Gesetze seit 2020 gelesen. Das Register selbst nennt die „vollständige Abfrage ab der XXV. Gesetzgebungsperiode (Beilage 1/1997 vom 31. Oktober 1997) möglich“ (`landtagsregister.md`) |
 | Parlament | Was ist an der Station passiert? | ja | Abstimmung bei 81 von 81 Beschlüssen, 17 davon nur „mehrstimmig“ (`laender.md`, „Measured figures“) |
 | Parlament | Was steht im Text? | Lücke belegt | der Ausschussbericht trägt den Gesetzestext (`datenlage.ts`). Bei 2 von 12 gelesenen Gesetzen hat der Landtag ihn danach noch geändert (LGBl. Nr. 56/2023 und 79/2024); dort stehen Bericht und Abänderungsantrag, kein beschlossener Text |
 | Parlament | Womit hängt die Station zusammen? | ja, bis auf Einzelfälle | alles auf einer Seite, mit dem Landesgesetzblatt, bei 11 von 12 gelesenen Gesetzen. Bei LGBl. Nr. 59/2025 fehlen Ausschuss und Bericht, den das RIS nennt (Beilage 1171/2025); dessen eigene Seite verweist nicht auf das Gesetz (24.12.2026) |
@@ -584,6 +584,29 @@ Kurzinhalt, Würdigung).
 | Wien | Antrag von Abgeordneten | Als Gesetzesantrag erkennbar | vorhanden | alle 89 „Initiativanträge“ der 21. und 22. Wahlperiode sind Gesetzesanträge |
 | Wien | Antrag von Abgeordneten | Aus welchen Klubs er kommt | vorhanden | bei allen 32 seit Oktober 2024 |
 | Wien | Antrag von Abgeordneten | Was daraus wurde | fehlt ganz oder teils | zu 5 der 66 der 21. Wahlperiode gibt es keinen Gesetzesentwurf; die Einträge von dreien (gelesen am 24.12.2026) enden mit „Zugewiesen zu“ |
+| alle neun Länder | Ältere Entwürfe und Vorlagen | Im RIS | fehlt ganz oder teils | die Anwendungen `Begut` und `RegV` enthalten nur Dokumente des Bundes. Wie weit jede Website und jedes Register zurückreicht, steht in Abschnitt 3 („Bleibt alles auffindbar?“). Steiermark: Die „Plattform Landesrecht“ des Landes nennt ein Archiv der Gesetzesentwürfe von November 2000 bis 16.12.2019 (`datenlage-pruefung.md`), die Schnittstelle des Landtags reicht mindestens bis Juni 2015. Vorarlberg: Im Informationssystem des Landtags stehen „sämtliche Parlamentarischen Materialen seit 1861“ (Eintrag „Vorarlberger Landtag: Homepage“ auf data.gv.at, gelesen am 25.12.2026); nachgesehen ist das nicht |
+| Bund | Ältere Entwürfe und Vorlagen | Im RIS | fehlt ganz oder teils | Abschnitt 6, „seit 2004“. Das Parlament listet 4.204 Ministerialentwürfe zurück bis 05.01.1979 (`docs/api-exploration.md`, Stand August 2026). Ob zu jedem der alten auch der Text online ist, ist nicht gezählt. Dass das RIS sie aufnimmt, schließen wir daraus, dass die Anwendungen da sind und einzelne ältere Einträge haben |
+| alle zehn | Ältere Anträge und Verfahren | ELI‑DL | fehlt ganz oder teils | wie bei den neuen: Kein Register und keine Schnittstelle gibt ELI‑DL aus |
+| Bund | Ältere Entwürfe und Vorlagen | Alle auf einmal abrufbar | vorhanden | die Listen 81 (Ministerialentwürfe, zurück bis 1979) und 101 (Regierungsvorlagen) des Parlaments, als JSON und CSV (`docs/api-exploration.md`). Gemeint ist die Liste, nicht jeder Text |
+| Bund | Ältere Anträge und Verfahren | Alle auf einmal abrufbar | vorhanden | Liste 101, gemessen über neun Gesetzgebungsperioden (`docs/api-exploration.md`) |
+| Burgenland | Ältere Entwürfe und Vorlagen | Alle auf einmal abrufbar | fehlt ganz oder teils | Entwürfe zehn je Seite, je Jahr (`burgenland.ts`), Vorlagen in Ansichten je Periode (`landtagsregister.md`) |
+| Burgenland | Ältere Anträge und Verfahren | Alle auf einmal abrufbar | fehlt ganz oder teils | dieselben Ansichten; kein Eintrag des Landtags auf data.gv.at |
+| Kärnten | Ältere Entwürfe und Vorlagen | Alle auf einmal abrufbar | nicht einsehbar | die Website des Landes schließt Programme aus. Auf data.gv.at stehen nur 38 Gesetze seit 17.09.2025 |
+| Kärnten | Ältere Anträge und Verfahren | Alle auf einmal abrufbar | nicht einsehbar | kein Register des Landtags, PDF je Sitzung auf derselben Website (`landtagsregister.md`) |
+| Niederösterreich | Ältere Entwürfe und Vorlagen | Alle auf einmal abrufbar | fehlt ganz oder teils | das Register des Landtags zeigt 25 Gegenstände je Seite (`landtagsregister.md`); seine Sitemap nennt nur Adressen |
+| Niederösterreich | Ältere Anträge und Verfahren | Alle auf einmal abrufbar | fehlt ganz oder teils | dasselbe Register; kein Eintrag des Landtags auf data.gv.at |
+| Oberösterreich | Ältere Entwürfe und Vorlagen | Alle auf einmal abrufbar | fehlt ganz oder teils | Entwürfe als Liste auf der Website seit 2020, eine Seite je Entwurf (`oberoesterreich.ts`); Vorlagen über das Suchformular des Landtags |
+| Oberösterreich | Ältere Anträge und Verfahren | Alle auf einmal abrufbar | fehlt ganz oder teils | dasselbe Suchformular, 10 bis 50 Zeilen je Seite (`landtagsregister.md`); auf data.gv.at nur Wortprotokolle |
+| Salzburg | Ältere Entwürfe und Vorlagen | Alle auf einmal abrufbar | fehlt ganz oder teils | Entwürfe: eine Tabelle je Art seit Juli 2004, 836 Gesetze am 22.10.2026 (`salzburg.ts`). Das ist eine Webseite und keine Datei, und die Vorlagen fehlen darin |
+| Salzburg | Ältere Anträge und Verfahren | Alle auf einmal abrufbar | fehlt ganz oder teils | Suchformular des Landtags je Periode (`landtagsregister.md`); kein Eintrag des Landtags auf data.gv.at |
+| Steiermark | Ältere Entwürfe und Vorlagen | Alle auf einmal abrufbar | fehlt ganz oder teils | die Schnittstelle des Landtags gibt eine Periode auf einmal aus, gelesen für die XVII. bis XIX. GP (`steiermark.ts`). Das Archiv des Landes ab November 2000 steht auf seiner Website |
+| Steiermark | Ältere Anträge und Verfahren | Alle auf einmal abrufbar | vorhanden | dieselbe Schnittstelle, auf data.gv.at als „Öffentliche Dokumente – Landtag Steiermark“ (JSON, gelesen am 25.12.2026). Ob es im Netz ältere Einträge als aus der XVII. GP gibt, ist nicht geprüft |
+| Tirol | Ältere Entwürfe und Vorlagen | Alle auf einmal abrufbar | nicht einsehbar | Landtagsevidenz; der Eintrag auf data.gv.at führt auf ihre Startseite (HTML, gelesen am 25.12.2026) |
+| Tirol | Ältere Anträge und Verfahren | Alle auf einmal abrufbar | nicht einsehbar | Landtagsevidenz |
+| Vorarlberg | Ältere Entwürfe und Vorlagen | Alle auf einmal abrufbar | fehlt ganz oder teils | der Eintrag „Laufende und kürzlich abgeschlossene Gesetzesvorhaben“ auf data.gv.at führt zu einer Webseite (HTML, gelesen am 25.12.2026) |
+| Vorarlberg | Ältere Anträge und Verfahren | Alle auf einmal abrufbar | fehlt ganz oder teils | der Eintrag des Landtags auf data.gv.at führt zu seiner Website (HTML, gelesen am 25.12.2026); das Informationssystem hat ein Suchformular (`landtagsregister.md`) |
+| Wien | Ältere Entwürfe und Vorlagen | Alle auf einmal abrufbar | fehlt ganz oder teils | Infodat mit Ergebnislisten je Suche (`landtagsregister.md`) |
+| Wien | Ältere Anträge und Verfahren | Alle auf einmal abrufbar | fehlt ganz oder teils | Infodat; kein Eintrag des Landtags auf data.gv.at |
 | Bundeskanzleramt | RIS für weitere Dokumente öffnen | Für Entwürfe der Länder | fehlt ganz oder teils | Anwendung `Begut`: nur der Bund |
 | Bundeskanzleramt | RIS für weitere Dokumente öffnen | Für Vorlagen der Länder | fehlt ganz oder teils | Anwendung `RegV`: nur der Bund |
 | Bundeskanzleramt | RIS für weitere Dokumente öffnen | Für Anträge von Abgeordneten | fehlt ganz oder teils | keine Anwendung dafür |
@@ -600,9 +623,6 @@ Kurzinhalt, Würdigung).
 | Bund und Länder gemeinsam | Eine gemeinsame Regel | Welche Angaben Pflicht sind | fehlt ganz oder teils | keine Festlegung für die Stationen vor dem Gesetzblatt gefunden |
 | Bund und Länder gemeinsam | Eine gemeinsame Regel | Wie Adresse und Verfahrensnummer lauten | fehlt ganz oder teils | ELI gibt es im RIS nur für Gesetzblätter und geltendes Recht |
 | Bund und Länder gemeinsam | Eine gemeinsame Regel | Wer die Regel betreut | fehlt ganz oder teils | für die Stationen vor dem Gesetzblatt in keiner der Quellen gefunden, die für diese Seite gelesen wurden (Abschnitt 2 und `mitreden-formate-europa.md`). Für fertige Gesetze: Das ELI-Register der EU nennt für Österreich das Bundeskanzleramt, laut Suchtreffer vom 24.12.2026. Die Seite selbst ist nicht geöffnet, weil EUR-Lex Programme prüft |
-| Bund und Länder gemeinsam | Ältere Dokumente übernehmen | Entwürfe und Vorlagen der Länder | fehlt ganz oder teils | die Anwendungen `Begut` und `RegV` enthalten nur Dokumente des Bundes; wie weit jede Website und jedes Register zurückreicht, steht in Abschnitt 3 („Bleibt alles auffindbar?“) |
-| Bund und Länder gemeinsam | Ältere Dokumente übernehmen | Entwürfe und Vorlagen des Bundes vor 2004 | fehlt ganz oder teils | Abschnitt 6, „seit 2004“. Das Parlament listet 4.204 Ministerialentwürfe zurück bis 05.01.1979 (`docs/api-exploration.md`, Stand August 2026). Ob zu jedem der alten auch der Text online ist, ist nicht gezählt |
-| Bund und Länder gemeinsam | Ältere Dokumente übernehmen | Anträge, beschlossene Texte, Stellungnahmen und Verfahren | fehlt ganz oder teils | die Zeilen dieser Tabelle zur Datenstruktur: bei keinem dieser Dokumente gibt es sie |
 
 Worauf sich „Es braucht“ und „So sieht es dann aus“ stützen. Gelesen heißt: im
 RIS am 23.12.2026. Es ist unsere Lesart, keine Rechtsauskunft.
@@ -676,7 +696,7 @@ Schweiz stehen seit 24.12.2026 nicht mehr auf der Seite:
 | 264 von 264 Salzburger Regierungsvorlagen mit dem Ergebnis der Begutachtung | `docs/decisions/laender.md`, „Measured figures“; nur Vorlagen, die der Monitor einem Entwurf zuordnen konnte |
 | 4.639 Entwürfe des Bundes im RIS | Anwendung `Begut` des RIS, 23.12.2026, Gesetze und Verordnungen |
 | Entwürfe und Regierungsvorlagen des Bundes im RIS seit 2004 | Anwendungen `Begut` und `RegV` des RIS, 23.12.2026, jeweils die ältesten Einträge gelesen: Die ersten Entwürfe gingen im Dezember 2003 in Begutachtung, der älteste Beschluss einer Vorlage ist vom 11.03.2003, dicht werden beide ab Anfang 2004 |
-| 100 Angaben fehlen, die der Bund oder ein Land selbst ergänzen kann; fast drei von vier Kästchen ohne Häkchen hängen an sechs Dingen | gezählt aus den zehn Listen (`visionHaekchen.ts`, `visionBrocken.ts`), 25.12.2026, von `tests/vision.test.ts` gehalten: 350 Kästchen, 188 ohne Häkchen. 58-mal fehlt die gemeinsame Datenstruktur (RIS 38, Regel 20), 30 Angaben sind für Programme gesperrt, 100 fehlen; fünf davon brauchen ein neues Feld im RIS, beim Bund. Bis zum 24.12.2026 waren es 390 Kästchen und 130 Angaben: Vierzig Kästchen fragten bei Dokumenten nach einer Lizenz, die im RIS einmal für alles gilt, 30 davon waren leer. Die sechs Dinge: RIS 38, Regel 20, gesperrt 30, Verweise 17, Antworten 17, Lizenz 16, zusammen 138 |
+| 114 Angaben fehlen, die der Bund oder ein Land selbst ergänzen kann; rund sieben von zehn Kästchen ohne Häkchen hängen an sechs Dingen | gezählt aus den zehn Listen (`visionHaekchen.ts`, `visionBrocken.ts`), 25.12.2026, von `tests/vision.test.ts` gehalten: 390 Kästchen, 225 ohne Häkchen. 77-mal wartet die gemeinsame Datenstruktur auf eine Lösung für alle zehn (RIS 47, Regel 30), 34 Angaben sind für Programme gesperrt, 114 fehlen; fünf davon brauchen ein neues Feld im RIS, beim Bund. Vor den Zeilen für ältere Dokumente (25.12.2026) waren es 350 Kästchen und 100 Angaben. Bis zum 24.12.2026 waren es 390 Kästchen und 130 Angaben: Vierzig Kästchen fragten bei Dokumenten nach einer Lizenz, die im RIS einmal für alles gilt, 30 davon waren leer. Die sechs Dinge: RIS 47, Regel 30, gesperrt 34, Verweise 17, Antworten 17, Lizenz 16, zusammen 161 |
 | 50 Staaten durchgesehen, feste Stufen in sieben | `mitreden-formate-europa.md`; zwei weitere Staaten kennen sie nur aus zweiter Hand. Die Seite nennt die Zahl nicht, nur „auch nicht anderswo in Europa“. |
 
 ## 7. Was offen ist

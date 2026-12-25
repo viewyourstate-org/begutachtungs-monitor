@@ -28,6 +28,7 @@ import {
   VISION_GEMEINSAM,
   VISION_LISTE_DE,
   VISION_LISTENZEILEN,
+  istAelteres,
   visionGewaehlt,
   visionGezaehlt,
   visionListe,
@@ -152,6 +153,8 @@ describe('the checklist', () => {
   const rows = boxEvidence()
   const listen = VISION_STELLEN.map((s) => ({ ...s, zeilen: visionListe(s.key).flatMap((g) => g.zeilen) }))
   const dokument = (key: string) => VISION_DOKUMENTE.find((d) => d.key === key)!
+  /** The documents of the proposal: what is older has a line of its own and is none of them. */
+  const NEUE = VISION_DOKUMENTE.filter((d) => !istAelteres(d.key))
   /** The row a box rests on: the publisher's own, or one for all of them. */
   const beleg = (stelle: string, dok: string, punkt: string) =>
     rows.get(`${stelle}|${dok}|${punkt}`) ??
@@ -182,10 +185,10 @@ describe('the checklist', () => {
 
   it('has every document once in the proposal, under the structure its line asks for', () => {
     const gruppen = VORSCHLAG.VISION_VORSCHLAG
-    for (const d of VISION_DOKUMENTE) {
+    for (const d of NEUE) {
       expect(gruppen.filter((g) => g.dokumente.some((x) => x.key === d.key)).map((g) => g.name), d.name).toEqual([d.struktur.name])
     }
-    expect(gruppen.flatMap((g) => g.dokumente)).toHaveLength(VISION_DOKUMENTE.length + 1)
+    expect(gruppen.flatMap((g) => g.dokumente)).toHaveLength(NEUE.length + 1)
     // What is in the RIS is in its entry on data.gv.at; the two sources outside it need one each.
     expect(VISION_DOKUMENTE.filter((d) => d.angaben.some((a) => a.key === 'verzeichnis')).map((d) => d.struktur.name)).toEqual(['gemeinsame Felder', 'ELI‑DL'])
     expect(gruppen.at(-1)).toMatchObject({ name: 'DCAT‑AP', wo: 'auf data.gv.at', dokumente: [] })
@@ -209,6 +212,8 @@ describe('the checklist', () => {
     for (const kurz of Object.values(VISION_STANDARD_DE)) expect(VISION_VORSCHLAG.filter((g) => g.text.startsWith(kurz)), kurz).toHaveLength(1)
     for (const { name, zeilen } of listen) {
       for (const z of zeilen) {
+        // Carried over as it is: a place in the RIS and no standard.
+        if (z.key === 'aeltere-texte') continue
         const kurz = Object.values(VISION_STANDARD_DE).find((k) => VISION_VORSCHLAG.find((g) => g.name === z.struktur!.name)!.text.startsWith(k))!
         expect(z.struktur!.was, `${name}: ${z.name}`).toBe(kurz)
       }
@@ -262,14 +267,14 @@ describe('the checklist', () => {
       for (const g of visionListe(key)) expect(VISION_LISTE_DE.werKann(g)?.before ?? '', `${name}, ${g.name}`).not.toMatch(/undefined|\b0\b/)
     }
     expect(visionListe('stmk').map((g) => VISION_LISTE_DE.werKann(g))).toEqual([
-      { before: '4 von 7 leeren Kästchen kann sie allein füllen. Der Rest braucht eine ', link: { label: 'Lösung für alle zehn' }, after: ', die sie anstoßen kann' },
-      { before: '2 von 5 leeren Kästchen kann er allein füllen. Der Rest braucht eine ', link: { label: 'Lösung für alle zehn' }, after: ', die er anstoßen kann' },
+      { before: '5 von 9 leeren Kästchen kann sie allein füllen. Der Rest braucht eine ', link: { label: 'Lösung für alle zehn' }, after: ', die sie anstoßen kann' },
+      { before: '2 von 6 leeren Kästchen kann er allein füllen. Der Rest braucht eine ', link: { label: 'Lösung für alle zehn' }, after: ', die er anstoßen kann' },
     ])
     // The Bund adds the fields its own drafts lack: „one or the other" would be wrong there.
-    expect(VISION_LISTE_DE.werKann(visionListe('bund')[0]!)).toEqual({ before: 'Alle 6 leeren Kästchen kann der Bund selbst füllen, 5 davon mit ', link: { label: 'neuen Feldern im RIS', zeile: 'felder' } })
+    expect(VISION_LISTE_DE.werKann(visionListe('bund')[0]!)).toEqual({ before: 'Alle 7 leeren Kästchen kann der Bund selbst füllen, 5 davon mit ', link: { label: 'neuen Feldern im RIS', zeile: 'felder' } })
     // The sign, the legend and the opened line say it in the same words.
     expect(VISION_LISTE_DE.wartetAuf.toLowerCase()).toBe(`${VISION_LISTE_DE.legende.wartet.toLowerCase()}:`)
-    expect(VISION_LISTE_DE.werKann(visionListe('t')[1]!)).toEqual({ before: 'Die 3 leeren Kästchen brauchen eine ', link: { label: 'Lösung für alle zehn' }, after: ', die er anstoßen kann' })
+    expect(VISION_LISTE_DE.werKann(visionListe('t')[1]!)).toEqual({ before: 'Die 4 leeren Kästchen brauchen eine ', link: { label: 'Lösung für alle zehn' }, after: ', die er anstoßen kann' })
   })
 
   it('has one for every first box, on the structure', () => {
@@ -284,14 +289,37 @@ describe('the checklist', () => {
     }
   })
 
-  it('counts what is online today to the goal, in one line and in no publisher\'s list', () => {
-    // Without the old documents „one search is enough" would hold for new laws alone (maintainer, 25.12.2026).
-    expect(VISION_GEMEINSAM[0]!.zeilen.map((z) => z.key)).toEqual(['regel', 'aelteres'])
-    for (const s of VISION_STELLEN) expect(visionListe(s.key).flatMap((g) => g.zeilen).map((z) => z.key)).not.toContain('aelteres')
+  it('counts what is online today to the goal, in every list at the end of both groups, and asks no agreement for it', () => {
+    // Without the old documents „one search is enough" would hold for new laws alone; each carries over its own (maintainer, 25.12.2026).
+    expect(VISION_GEMEINSAM[0]!.zeilen.map((z) => z.key)).toEqual(['regel'])
+    for (const { key, name } of VISION_STELLEN) {
+      expect(visionListe(key).map((g) => g.zeilen.at(-1)!.key), name).toEqual(['aeltere-texte', 'aeltere-verfahren'])
+      for (const g of visionListe(key)) {
+        expect(g.zeilen.filter((z) => istAelteres(z.key)), name).toHaveLength(1)
+        const { struktur, angaben } = g.zeilen.at(-1)!
+        // Where it goes may wait for all ten. What each can begin with never does.
+        expect(angaben.map((a) => [a.name, a.wartetAuf]), name).toEqual([['Alle auf einmal abrufbar', undefined]])
+        expect(struktur!.wartetAuf, name).toBe(g.zeilen.at(-1)!.key === 'aeltere-verfahren' ? 'regel' : key === 'bund' ? undefined : 'ris')
+      }
+    }
     const frage = ZIEL.VISION_EINWAENDE_DE.liste.find((e) => /ältere/.test(e.frage))!
     expect(frage.kurz).toMatch(/^Ja, alles, was heute online steht\./)
     expect(JSON.stringify(ZIEL)).not.toContain('Stichtag')
     expect(read('app/components/vision/VisionVorschlag.vue')).toContain('{{ DE.aelteres }}')
+  })
+
+  it('says how far the older documents go back as the overview does', () => {
+    const jahre = (text: string) => new Set(text.match(/\b(?:18|19|20)\d\d\b/g) ?? [])
+    for (const { key, name } of VISION_STELLEN) {
+      const { entwurf, vorlage, parlament } = VISION_BESTAND[key].stationen
+      const dort = { 'aeltere-texte': jahre(`${entwurf.auffindbar[1]} ${vorlage.auffindbar[1]}`), 'aeltere-verfahren': jahre(parlament.auffindbar[1]) }
+      for (const zeile of ['aeltere-texte', 'aeltere-verfahren'] as const) {
+        // The Parlament's 1979 and Vorarlberg's 1861 the overview does not give: the memo has them.
+        for (const jahr of jahre(VISION_EIGENES[key].heute[zeile]!)) if (!['1979', '1861'].includes(jahr)) expect(dort[zeile], `${name}, ${zeile}: ${jahr}`).toContain(jahr)
+        // 2025 is the year of an example there.
+        for (const jahr of dort[zeile]) if (jahr !== '2025') expect(VISION_EIGENES[key].heute[zeile], `${name}, ${zeile}`).toContain(jahr)
+      }
+    }
   })
 
   it('leaves no row of the memo without its box', () => {
@@ -368,7 +396,7 @@ describe('the checklist', () => {
   it('asks for the entries of our proposal', () => {
     const namen = (key: string) => VORSCHLAG.VISION_VORSCHLAG.flatMap((g) => g.dokumente).find((d) => d.key === key)!
     const kopf = namen('kopf').felder.map((f) => f.name)
-    for (const d of VISION_DOKUMENTE) {
+    for (const d of NEUE) {
       const felder = [...kopf, ...namen(d.key).felder.map((f) => f.name)]
       for (const name of ['Text', 'Beginn der Frist', 'Ende der Frist', 'Wohin man schreibt', 'EU‑Richtlinie', 'Lizenz', 'Ergebnis der Begutachtung', VISION_ANTWORTEN_NAME, 'Aus welchen Klubs er kommt', 'Was daraus wurde', 'Wer wie gestimmt hat', 'Ausschussbericht und Protokoll', 'Ob man noch mitreden kann']) {
         if (d.angaben.some((a) => a.name === name)) expect(felder, `${d.name}: ${name}`).toContain(name)
@@ -396,7 +424,7 @@ describe('the checklist', () => {
     const mitLizenz = VISION_DOKUMENTE.filter((d) => d.angaben.some((a) => a.key === 'lizenz')).map((d) => d.key)
     // The Gesetzblatt has it for that reason: a ticked box says that the RIS settles it.
     expect(mitLizenz).toEqual(['stellungnahmen', 'gesetzblatt', 'verfahren'])
-    for (const d of VISION_DOKUMENTE) if (d.struktur.name !== 'RIS‑Format') expect(mitLizenz, d.name).toContain(d.key)
+    for (const d of NEUE) if (d.struktur.name !== 'RIS‑Format') expect(mitLizenz, d.name).toContain(d.key)
   })
 
   it('says at an empty box of the Bund that the answer is published, and where', () => {
@@ -411,7 +439,7 @@ describe('the checklist', () => {
   })
 
   it('asks the same of all ten, and prints no sum for one of them', () => {
-    for (const { name, zeilen } of listen) expect(visionGezaehlt(...zeilen).von, name).toBe(35)
+    for (const { name, zeilen } of listen) expect(visionGezaehlt(...zeilen).von, name).toBe(39)
     const liste = read('app/components/vision/VisionListe.vue')
     expect(liste).toContain('<TokenOption v-for="s in VISION_WAHL" :key="s.id" :value="s.id">{{ s.name }}</TokenOption>')
     expect(liste).not.toContain('gezaehlt')
@@ -425,8 +453,8 @@ describe('the checklist', () => {
       }
     }
     expect(visionListe('ktn').map((g) => g.sperre)).toEqual([
-      { worte: '6 gesperrte Kästchen öffnet das Land, sobald es Programmen erlaubt, seine Website zu lesen.', selbst: true },
-      { worte: '7 gesperrte Kästchen öffnet das Land, sobald es Programmen erlaubt, seine Website zu lesen.', selbst: false },
+      { worte: '7 gesperrte Kästchen öffnet das Land, sobald es Programmen erlaubt, seine Website zu lesen.', selbst: true },
+      { worte: '8 gesperrte Kästchen öffnet das Land, sobald es Programmen erlaubt, seine Website zu lesen.', selbst: false },
     ])
     // On blue where the one whose boxes they are opens them itself: in Tirol the Landtag, never the Landesregierung.
     expect(visionListe('t').map((g) => g.sperre!.selbst)).toEqual([false, true])
@@ -931,8 +959,9 @@ describe('what the inventory knows', () => {
   it('says where a document lies today, with the publisher\'s own page', () => {
     for (const { key, name } of VISION_STELLEN) {
       const zeilen = visionListe(key).flatMap((g) => g.zeilen)
-      expect(zeilen.filter((z) => z.wo).map((z) => z.key), name).toEqual(['entwurf', 'vorlage', 'verfahren'])
-      for (const z of zeilen) if (z.wo) expect(z.wo.worte, `${name}, ${z.name}`).toMatch(/^[A-ZÄÖÜ].*\.$/)
+      expect(zeilen.filter((z) => z.wo).map((z) => z.key), name).toEqual(['entwurf', 'vorlage', 'aeltere-texte', 'verfahren', 'aeltere-verfahren'])
+      // An older document's own words say where it lies, so its pages follow them alone.
+      for (const z of zeilen) if (z.wo) expect(z.wo.worte, `${name}, ${z.name}`).toMatch(istAelteres(z.key) ? /^$/ : /^[A-ZÄÖÜ].*\.$/)
       expect(zeilen.find((z) => z.key === 'entwurf')!.wo!.links.length, name).toBeGreaterThan(0)
     }
   })

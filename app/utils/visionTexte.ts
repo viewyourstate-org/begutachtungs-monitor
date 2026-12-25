@@ -51,7 +51,7 @@ export const VISION_DE = {
     'Österreich hat zehn Gesetzgeber, den Bund und die neun Länder. Ihre fertigen Gesetze stehen an einem Ort. Woran sie gerade arbeiten, steht an zehn. Wer mitreden will, muss aber rechtzeitig davon erfahren. Wer mitgeredet hat, will wissen, was daraus wurde. Und wer Gesetze macht, will sehen, was die anderen vorbereiten.',
     'Wer nicht sieht, was die anderen tun, kann für die eigene Entscheidung schwer Verantwortung tragen. Darum sollte man den Weg jedes Gesetzes verfolgen können, vom ersten Entwurf bis zum Gesetzblatt. Bund und Länder entscheiden dabei weiter selbst, nur mit mehr Überblick.',
     // The figure is the checklist's, held by `tests/vision.test.ts`: every entry that is missing, the ones closed to programs aside.
-    'Das ist erreichbar. Gemeinsam braucht es nur zwei Dinge: eine Regel, welche Angaben zu einem Gesetz gehören, und im RIS, dem Rechtsinformationssystem des Bundes, Platz auch für das, was vor dem Gesetzblatt kommt. Am meisten bewegen kann darum das Bundeskanzleramt, denn es betreibt das RIS. Was sonst fehlt, bei allen zehn zusammen 100 Angaben, kann der Bund oder ein Land selbst ergänzen, ohne auf die anderen zu warten.',
+    'Das ist erreichbar. Gemeinsam braucht es nur zwei Dinge: eine Regel, welche Angaben zu einem Gesetz gehören, und im RIS, dem Rechtsinformationssystem des Bundes, Platz auch für das, was vor dem Gesetzblatt kommt. Am meisten bewegen kann darum das Bundeskanzleramt, denn es betreibt das RIS. Was sonst fehlt, bei allen zehn zusammen 114 Angaben, kann der Bund oder ein Land selbst ergänzen, ohne auf die anderen zu warten.',
   ],
 } as const
 

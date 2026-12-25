@@ -37,6 +37,14 @@
  * `docs/research/vision-bestandsaufnahme.md`, section 5; `tests/vision.test.ts`
  * holds both.
  *
+ * OLDER DOCUMENTS HAVE A LINE OF THEIR OWN IN EVERY LIST, one for each who is
+ * responsible (maintainer, 25.12.2026). For some hours they were one line of
+ * „Einmal für alle zehn" that asked for an agreement on what belongs to it.
+ * None is needed: what is online today does, and each carries over its own.
+ * What waits is where it goes, and that is said at the box like anywhere
+ * else. The second box is what everyone can begin with: all of them in one
+ * file, which helps a program before any of it is in the RIS.
+ *
  * NO SUM BEYOND A LINE, NO ORDER (`docs/decisions/vision.md`): one
  * publisher at a time, always in the order of `LAND_CODES`; who wants to
  * compare changes the publisher, and the opened line stays open.
@@ -59,7 +67,10 @@ export type VisionListenzeichen = VisionZeichen | 'anfang'
 /** What a box says, and the words behind it: what is there today. */
 export type VisionKaestchen = readonly [VisionHaken, string]
 
-export type VisionDokument = 'entwurf' | 'stellungnahmen' | 'vorlage' | 'gesetzblatt' | 'antrag' | 'verfahren' | 'beschluss'
+/** What is carried over once, by who is responsible: no document of the proposal, but a line of the list. */
+export type VisionAelteres = 'aeltere-texte' | 'aeltere-verfahren'
+export const istAelteres = (key: string): key is VisionAelteres => key.startsWith('aeltere-')
+export type VisionDokument = 'entwurf' | 'stellungnahmen' | 'vorlage' | 'gesetzblatt' | 'antrag' | 'verfahren' | 'beschluss' | VisionAelteres
 /** Who is responsible: the government, or the parliament. */
 export type VisionZustaendig = 'regierung' | 'parlament'
 
@@ -120,14 +131,15 @@ interface DokumentDef {
   key: VisionDokument
   name: string
   /** What it should be in, by the name the proposal uses; what that name means; and what it takes. */
-  struktur: { name: string; was: string; braucht?: Braucht; wartetAuf?: VisionWartetAuf }
+  struktur: { name: string; was: string; braucht?: Braucht; wartetAuf?: VisionWartetAuf; /** The RIS takes the Bund's already. */ bundAllein?: boolean }
   angaben: readonly AngabeDef[]
-  /** Where it lies today, for the documents the inventory asks that of. `statt`: these words name the register already, so they stand in place of the structure's own („Eigenes Register des Landtags. … Im Register des Landtags"). */
+  /** Where it lies today, for the documents the inventory asks that of; no words where the structure's own say it already (`aeltere-texte`). `statt`: these words name the register already, so they stand in place of the structure's own („Eigenes Register des Landtags. … Im Register des Landtags"). */
   wo?: { worte: (stelle: VisionStelle) => string; links: (stelle: VisionStelle) => readonly SourceAddress[]; statt?: (stelle: VisionStelle) => boolean }
   /** What it looks like once everything is ticked. */
   wie: string
 }
 
+const AUF_EINMAL = 'Alle auf einmal abrufbar'
 const RIS_FELD = 'ein Feld im RIS. Das legt das Bundeskanzleramt an.'
 /** Its documents are in the RIS, so a box without a field there is empty although the answer is published: the closed line says where. */
 const beimBund = (wo: string) => (stelle: VisionStelle) => (stelle === 'bund' ? wo : undefined)
@@ -260,7 +272,7 @@ export const VISION_DOKUMENTE: readonly DokumentDef[] = [
       { key: 'verzeichnis', name: 'Eintrag auf data.gv.at', von: fuerAlle(['fehlt', 'Kein Eintrag des Landtags.']), braucht: VERZEICHNIS },
       { key: 'lizenz', name: 'Lizenz', von: lizenz, braucht: 'einen Satz, dass man die Angaben aus dem Register weiterverwenden darf, am einfachsten mit CC\u00A0BY\u00A04.0. Er kann auch beim Eintrag auf data.gv.at stehen.' },
     ],
-    wo: { worte: wo(['parlament', 'auffindbar'], ['parlament', 'zusammenhang']), links: REGISTER, statt: (stelle) => stelle !== 'bund' && stelle !== 'ooe' },
+    wo: { worte: wo(['parlament', 'auffindbar'], ['parlament', 'zusammenhang']), links: REGISTER, statt: (stelle) => stelle !== 'bund' },
     wie: 'Tag, Ausschuss oder Plenum, Ergebnis und Klubs stehen als eigene Angaben da. Beim Mitreden steht ja oder nein, bis wann und wo.',
   },
   {
@@ -282,6 +294,39 @@ export const VISION_DOKUMENTE: readonly DokumentDef[] = [
     ],
     wie: 'Der ganze Text mit allen Änderungen, die beschlossen wurden, erscheint, bevor er im Gesetzblatt steht.',
   },
+  {
+    key: 'aeltere-texte',
+    name: 'Ältere Entwürfe und Vorlagen',
+    struktur: {
+      name: 'Im RIS',
+      was: 'Dort bleibt jedes Dokument, wie es ist, auch als PDF.',
+      braucht: {
+        land: 'eine Vereinbarung mit dem Bundeskanzleramt, dieselbe wie für neue Entwürfe und Vorlagen. Danach überträgt das Land seine Dokumente einmal, mit allen Angaben, die es dazu schon gibt.',
+        bund: 'die einmalige Übertragung der Entwürfe und Vorlagen aus der Zeit vor 2004, mit allen Angaben, die es dazu schon gibt. Einen Platz dafür hat das RIS schon.',
+      },
+      wartetAuf: 'ris',
+      bundAllein: true,
+    },
+    angaben: [{ key: 'daten', name: AUF_EINMAL, von: jeEigens, braucht: 'eine Datei mit allem, was online ist: Titel, Tag, Nummer, Verweise und die Adresse jedes Dokuments. Eine Tabelle genügt.' }],
+    wo: { worte: () => '', links: (stelle) => [...ENTWUERFE(stelle), ...REGISTER(stelle)] },
+    wie: 'Auch ältere Gesetze findet man mit derselben Suche. Beim Gesetzblatt ist es schon so: Im RIS stehen auch Bundesgesetzblätter aus den Jahren 1945 bis 2003 und ältere Landesgesetzblätter, manche aus dem Jahr 1946. Ältere Stellungnahmen stehen in derselben Datei wie neue, und auch dort werden Privatpersonen nur gezählt, außer sie willigen ein.',
+  },
+  {
+    key: 'aeltere-verfahren',
+    name: 'Ältere Anträge und Verfahren',
+    struktur: {
+      name: 'ELI‑DL',
+      was: VISION_STANDARD_DE.eliDl,
+      braucht: {
+        land: 'eine gemeinsame Regel von Bund und Ländern, welche Angaben dazugehören, dieselbe wie für neue Verfahren. Danach gibt der Landtag auch die älteren Einträge so aus.',
+        bund: 'eine gemeinsame Regel von Bund und Ländern, welche Angaben dazugehören, dieselbe wie für neue Verfahren. Danach gibt das Parlament auch die älteren Einträge so aus.',
+      },
+      wartetAuf: 'regel',
+    },
+    angaben: [{ key: 'daten', name: AUF_EINMAL, von: jeEigens, braucht: 'eine Datei mit allen Einträgen des Registers: Titel, Tag, Nummer, Ergebnis und die Adresse jedes Dokuments. Eine Tabelle genügt.' }],
+    wo: { worte: () => '', links: REGISTER },
+    wie: 'Ältere Verfahren kann man auf dieselbe Weise abrufen wie neue. Ältere Anträge mit einem Gesetzestext und beschlossene Texte stehen im RIS, so wie sie sind, auch als PDF.',
+  },
 ]
 
 /** What each has the documents in today, where it is not the named structure: the opened line's words under „Heute", as printed, without the full stop. */
@@ -291,8 +336,8 @@ interface Eigenes {
   heute: Readonly<Record<VisionDokument, Heute>>
   /** What there is to say where the structure is there: since when, and the slip that takes no tick away. */
   da?: Partial<Record<VisionDokument, string>>
-  /** Boxes the inventory does not decide, by document and entry (`entwurf.an`); two of them each has to say (`jeEigens`). */
-  kaestchen: Readonly<Record<'gesetzblatt.vorlage' | 'gesetzblatt.eu', VisionKaestchen> & Partial<Record<`${VisionDokument}.${string}`, VisionKaestchen>>>
+  /** Boxes the inventory does not decide, by document and entry (`entwurf.an`); four of them each has to say (`jeEigens`). */
+  kaestchen: Readonly<Record<'gesetzblatt.vorlage' | 'gesetzblatt.eu' | `${VisionAelteres}.daten`, VisionKaestchen> & Partial<Record<`${VisionDokument}.${string}`, VisionKaestchen>>>
 }
 
 const NUMMER: VisionKaestchen = ['fehlt', 'Im RIS steht nur die Nummer, ohne Link.']
@@ -309,11 +354,21 @@ const LANDTAG_LIZENZ = {
   'verfahren.lizenz': OFFENE_LIZENZ,
 } as const satisfies Partial<Record<`${VisionDokument}.${string}`, VisionKaestchen>>
 const EVIDENZ_OFFEN: VisionKaestchen = ['gesperrt', EVIDENZ_OB]
+/** „Gefunden", since no register says that it has no export. */
+const NUR_SEITEN: VisionKaestchen = ['fehlt', 'Gefunden haben wir sie nur auf einzelnen Webseiten, nicht in einer Datei.']
+const VBG_SEITEN: VisionKaestchen = ['fehlt', 'Der Eintrag auf data.gv.at führt zu Webseiten, nicht zu einer Datei.']
+const KTN_AELTERE: VisionKaestchen = ['gesperrt', 'Was online ist, steht auf der Website des Landes. Programme dürfen sie nicht lesen.']
+const T_AELTERE: VisionKaestchen = ['gesperrt', 'Ob die Landtagsevidenz sie so ausgibt, dürfen Programme nicht nachsehen.']
+const EVIDENZ_WEIT = 'Wie weit sie zurückreicht, dürfen Programme nicht nachsehen'
 const PARLAMENT_LIZENZ: VisionKaestchen = ['ja', 'Die Listen tragen CC BY 4.0, die Dokumente nennt das Parlament freie Werke.']
 
 export const VISION_EIGENES: Readonly<Record<VisionStelle, Eigenes>> = {
   bund: {
-    heute: { entwurf: null, stellungnahmen: 'Eigene Datenstruktur', vorlage: null, gesetzblatt: null, antrag: 'Eigene Datenstruktur', verfahren: 'Eigene Datenstruktur', beschluss: 'Dokument, nicht bei jedem Gesetz' },
+    heute: {
+      entwurf: null, stellungnahmen: 'Eigene Datenstruktur', vorlage: null, gesetzblatt: null, antrag: 'Eigene Datenstruktur', verfahren: 'Eigene Datenstruktur', beschluss: 'Dokument, nicht bei jedem Gesetz',
+      'aeltere-texte': 'Im RIS stehen Entwürfe und Vorlagen seit 2004, aus der Zeit davor nur einzelne. Das Parlament listet die Entwürfe seit 1979 auf',
+      'aeltere-verfahren': 'Das Parlament führt Anträge und Verfahren nach Gesetzgebungsperioden, in einer eigenen Datenstruktur',
+    },
     da: { entwurf: 'Steht im RIS seit 2004. In der laufenden Gesetzgebungsperiode fehlt dort ein Entwurf (60/ME).', vorlage: 'Steht im RIS seit 2004.' },
     kaestchen: {
       'entwurf.ende': ['ja', 'Im Feld EndeBegutachtungsfrist, auch nach dem Ende.'],
@@ -330,20 +385,32 @@ export const VISION_EIGENES: Readonly<Record<VisionStelle, Eigenes>> = {
       'stellungnahmen.verzeichnis': ['fehlt', 'Dort steht nur eine Statistik, wie viele Stellungnahmen es gab.'],
       'verfahren.verzeichnis': ['ja', 'Das Parlament hat dort Einträge für Vorlagen, Anträge, Ausschussberichte, Beschlüsse und Protokolle.'],
       'verfahren.lizenz': PARLAMENT_LIZENZ,
+      'aeltere-texte.daten': ['ja', 'Das Parlament gibt beide als Listen aus, die Programme abrufen können, Entwürfe zurück bis 1979.'],
+      'aeltere-verfahren.daten': ['ja', 'Das Parlament gibt seine Listen so aus, auch für frühere Gesetzgebungsperioden.'],
     },
   },
   bgld: {
-    heute: { entwurf: 'Website und PDF', stellungnahmen: 'Website', vorlage: 'Register des Landtags und PDF', gesetzblatt: null, antrag: 'Register des Landtags und PDF', verfahren: 'Eigenes Register des Landtags', beschluss: 'PDF, nicht bei jedem Gesetz' },
+    heute: {
+      entwurf: 'Website und PDF', stellungnahmen: 'Website', vorlage: 'Register des Landtags und PDF', gesetzblatt: null, antrag: 'Register des Landtags und PDF', verfahren: 'Eigenes Register des Landtags', beschluss: 'PDF, nicht bei jedem Gesetz',
+      'aeltere-texte': 'Entwürfe stehen seit 2007 auf der Website des Landes, Vorlagen seit 2005 im Register des Landtags',
+      'aeltere-verfahren': 'Das Register des Landtags reicht bis 2005 zurück',
+    },
     kaestchen: {
       'entwurf.ende': ['ja', 'Steht im Archiv des Landes, auch nach dem Ende.'],
       'gesetzblatt.vorlage': NUMMER,
       'gesetzblatt.eu': euJa({ ausser: 'LGBl. Nr. 35/2025' }),
       'stellungnahmen.verzeichnis': ['fehlt', 'Dort stehen nur die Stellungnahmen zu zwei Gesetzesentwürfen.'],
       'antrag.gesetz': ['ja', 'Der Titel sagt es: „betreffend die Erlassung eines Gesetzes“.'],
+      'aeltere-texte.daten': NUR_SEITEN,
+      'aeltere-verfahren.daten': NUR_SEITEN,
     },
   },
   ktn: {
-    heute: { entwurf: 'Website und PDF', stellungnahmen: 'Website', vorlage: 'Website und PDF', gesetzblatt: null, antrag: 'PDF je Sitzung', verfahren: 'Website', beschluss: 'PDF' },
+    heute: {
+      entwurf: 'Website und PDF', stellungnahmen: 'Website', vorlage: 'Website und PDF', gesetzblatt: null, antrag: 'PDF je Sitzung', verfahren: 'Website', beschluss: 'PDF',
+      'aeltere-texte': 'Entwürfe und Vorlagen stehen auf der Website des Landes. Programme dürfen sie nicht lesen',
+      'aeltere-verfahren': 'Der Landtag hat kein eigenes Register. Was online ist, steht auf der Website des Landes',
+    },
     kaestchen: {
       'entwurf.ende': ['gesperrt', 'Steht auf der Website des Landes, solange die Frist läuft. Programme dürfen sie nicht lesen.'],
       'stellungnahmen.verzeichnis': ['ja', 'Seit September 2025 stehen dort 38 Gesetze, die meisten mit den Stellungnahmen.'],
@@ -355,10 +422,16 @@ export const VISION_EIGENES: Readonly<Record<VisionStelle, Eigenes>> = {
       'antrag.klub': ['gesperrt', 'Steht im PDF mit den Titeln, auf Seiten, die Programme nicht lesen dürfen.'],
       'antrag.ergebnis': ['gesperrt', 'Ob es in den Protokollen steht, dürfen Programme nicht nachsehen.'],
       'verfahren.eingang': ['fehlt', 'Da steht der Tag der Regierungssitzung, nicht der des Eingangs im Landtag.'],
+      'aeltere-texte.daten': KTN_AELTERE,
+      'aeltere-verfahren.daten': KTN_AELTERE,
     },
   },
   noe: {
-    heute: { entwurf: 'Website und PDF', stellungnahmen: 'Register des Landtags und PDF', vorlage: 'Register des Landtags und PDF', gesetzblatt: null, antrag: 'Register des Landtags und PDF', verfahren: 'Eigenes Register des Landtags', beschluss: 'PDF' },
+    heute: {
+      entwurf: 'Website und PDF', stellungnahmen: 'Register des Landtags und PDF', vorlage: 'Register des Landtags und PDF', gesetzblatt: null, antrag: 'Register des Landtags und PDF', verfahren: 'Eigenes Register des Landtags', beschluss: 'PDF',
+      'aeltere-texte': 'Vorlagen stehen mindestens seit 1954 im Register des Landtags. Entwürfe gehen mit dem Ende der Frist vom Netz und stehen später oft in einer „Synopse“ bei der Vorlage',
+      'aeltere-verfahren': 'Das Register des Landtags reicht mindestens bis 1954 zurück',
+    },
     kaestchen: {
       'gesetzblatt.vorlage': MATERIALIEN,
       'gesetzblatt.eu': euJa({ seit: 'Seit März 2026' }),
@@ -366,10 +439,16 @@ export const VISION_EIGENES: Readonly<Record<VisionStelle, Eigenes>> = {
       'antrag.gesetz': ['ja', 'Die Liste vermerkt „Gesetzesentwurf“.'],
       'antrag.klub': ['fehlt', 'Da stehen die Abgeordneten, nicht ihr Klub.'],
       'antrag.ergebnis': ['ja', 'Ein Beschluss steht beim Antrag, eine Ablehnung nur im PDF des Ausschusses.'],
+      'aeltere-texte.daten': NUR_SEITEN,
+      'aeltere-verfahren.daten': NUR_SEITEN,
     },
   },
   ooe: {
-    heute: { entwurf: 'Register des Landtags und PDF', stellungnahmen: 'Register des Landtags', vorlage: 'Register des Landtags und PDF', gesetzblatt: null, antrag: 'Register des Landtags und PDF', verfahren: 'Eigenes Register des Landtags', beschluss: 'PDF, nicht bei jedem Gesetz' },
+    heute: {
+      entwurf: 'Register des Landtags und PDF', stellungnahmen: 'Register des Landtags', vorlage: 'Register des Landtags und PDF', gesetzblatt: null, antrag: 'Register des Landtags und PDF', verfahren: 'Eigenes Register des Landtags', beschluss: 'PDF, nicht bei jedem Gesetz',
+      'aeltere-texte': 'Entwürfe listet das Land seit 2020 auf. Vorlagen stehen nach Angabe des Landtags seit Oktober 1997 in seinem Register',
+      'aeltere-verfahren': 'Das Register des Landtags reicht nach dessen Angabe bis Oktober 1997 zurück',
+    },
     kaestchen: {
       'entwurf.ende': ['ja', 'Steht beim Entwurf, auch nach dem Ende.'],
       'gesetzblatt.vorlage': ['fehlt', 'Die Nummer steht nur im Text des Gesetzblatts, das Feld dafür ist leer.'],
@@ -378,10 +457,16 @@ export const VISION_EIGENES: Readonly<Record<VisionStelle, Eigenes>> = {
       'antrag.klub': ['fehlt', 'Im Register stehen höchstens die Abgeordneten, nicht ihr Klub.'],
       'verfahren.abstimmung': ['fehlt', 'Bei 17 von 81 Beschlüssen steht nur „mehrstimmig“, nicht, wer wie gestimmt hat.'],
       'verfahren.verzeichnis': ['fehlt', 'Dort stehen nur ältere Wortprotokolle des Landtags.'],
+      'aeltere-texte.daten': NUR_SEITEN,
+      'aeltere-verfahren.daten': NUR_SEITEN,
     },
   },
   sbg: {
-    heute: { entwurf: 'Website und PDF', stellungnahmen: 'Website', vorlage: 'Register des Landtags und PDF', gesetzblatt: null, antrag: 'Register des Landtags und PDF', verfahren: 'Eigenes Register des Landtags', beschluss: 'Fehlt' },
+    heute: {
+      entwurf: 'Website und PDF', stellungnahmen: 'Website', vorlage: 'Register des Landtags und PDF', gesetzblatt: null, antrag: 'Register des Landtags und PDF', verfahren: 'Eigenes Register des Landtags', beschluss: 'Fehlt',
+      'aeltere-texte': 'Entwürfe stehen seit 2004 auf der Website des Landes, Vorlagen nach Angabe des Landtags seit Mai 1994 in seinem Register',
+      'aeltere-verfahren': 'Das Register des Landtags reicht nach dessen Angabe bis Mai 1994 zurück',
+    },
     kaestchen: {
       // Without the Landesgesetz the other lines name: it leaves out the rights of others, so the Stellungnahmen too (§ 9 DDSG-Gesetz).
       'stellungnahmen.lizenz': ['fehlt', 'Nicht angegeben, auch nicht bei den Einträgen des Landes auf data.gv.at.'],
@@ -390,10 +475,16 @@ export const VISION_EIGENES: Readonly<Record<VisionStelle, Eigenes>> = {
       'gesetzblatt.eu': EU_LEER,
       'antrag.klub': ['fehlt', 'Bringen mehrere Klubs ihn ein, steht dort nur „Mehrere Abgeordnete“.'],
       'antrag.ergebnis': ['ja', 'Im Ausschussbericht, der beim Antrag steht.'],
+      'aeltere-texte.daten': ['fehlt', 'Alle Entwürfe stehen in einer Tabelle auf der Website des Landes. Vorlagen haben wir nur auf einzelnen Webseiten gefunden.'],
+      'aeltere-verfahren.daten': NUR_SEITEN,
     },
   },
   stmk: {
-    heute: { entwurf: 'Register des Landtags und PDF', stellungnahmen: 'Register des Landtags', vorlage: 'Register des Landtags und Word', gesetzblatt: null, antrag: 'Register des Landtags und Word', verfahren: 'Eigenes Register des Landtags', beschluss: 'Word oder PDF' },
+    heute: {
+      entwurf: 'Register des Landtags und PDF', stellungnahmen: 'Register des Landtags', vorlage: 'Register des Landtags und Word', gesetzblatt: null, antrag: 'Register des Landtags und Word', verfahren: 'Eigenes Register des Landtags', beschluss: 'Word oder PDF',
+      'aeltere-texte': 'Entwürfe gibt es nach Angabe des Landes seit November 2000, die älteren auf seiner Website, die neueren im Register des Landtags. Vorlagen stehen dort mindestens seit Juni 2015',
+      'aeltere-verfahren': 'Das Register des Landtags reicht mindestens bis Juni 2015 zurück',
+    },
     kaestchen: {
       'entwurf.ende': ['ja', 'Steht beim Entwurf, auch nach dem Ende.'],
       'gesetzblatt.vorlage': MATERIALIEN,
@@ -404,10 +495,16 @@ export const VISION_EIGENES: Readonly<Record<VisionStelle, Eigenes>> = {
       'antrag.gesetz': ['fehlt', 'Nur im Text des Antrags. Das Feld dafür ist nicht immer ausgefüllt.'],
       'antrag.ergebnis': ['ja', 'Im Beschluss unter derselben Nummer. Beim Antrag selbst steht nur „Abgeschlossen“.'],
       ...LANDTAG_LIZENZ,
+      'aeltere-texte.daten': ['fehlt', 'Eine Schnittstelle des Landtags gibt sie je Gesetzgebungsperiode auf einmal aus. Gelesen haben wir sie zurück bis Juni 2015. Ältere Entwürfe haben wir nur auf der Website des Landes gefunden.'],
+      'aeltere-verfahren.daten': ['ja', 'Eine Schnittstelle des Landtags gibt sie je Gesetzgebungsperiode auf einmal aus. Gelesen haben wir sie zurück bis Juni 2015.'],
     },
   },
   t: {
-    heute: { entwurf: 'Website und Register des Landtags', stellungnahmen: 'Register des Landtags', vorlage: 'Register des Landtags', gesetzblatt: null, antrag: 'Register des Landtags', verfahren: 'Eigenes Register des Landtags', beschluss: 'Register des Landtags' },
+    heute: {
+      entwurf: 'Website und Register des Landtags', stellungnahmen: 'Register des Landtags', vorlage: 'Register des Landtags', gesetzblatt: null, antrag: 'Register des Landtags', verfahren: 'Eigenes Register des Landtags', beschluss: 'Register des Landtags',
+      'aeltere-texte': `Entwürfe und Vorlagen stehen in der Landtagsevidenz, dem Register des Landtags. ${EVIDENZ_WEIT}`,
+      'aeltere-verfahren': `Anträge und Verfahren stehen in der Landtagsevidenz, dem Register des Landtags. ${EVIDENZ_WEIT}`,
+    },
     kaestchen: {
       'entwurf.an': ['ja', 'Die Adresse steht auf der Website des Landes.'],
       'gesetzblatt.vorlage': MATERIALIEN,
@@ -419,10 +516,16 @@ export const VISION_EIGENES: Readonly<Record<VisionStelle, Eigenes>> = {
       'antrag.klub': EVIDENZ_OFFEN,
       'antrag.ergebnis': EVIDENZ_OFFEN,
       ...LANDTAG_LIZENZ,
+      'aeltere-texte.daten': T_AELTERE,
+      'aeltere-verfahren.daten': T_AELTERE,
     },
   },
   vbg: {
-    heute: { entwurf: 'Website und PDF', stellungnahmen: 'Website', vorlage: 'Website und PDF', gesetzblatt: null, antrag: 'Register des Landtags und PDF', verfahren: 'Eigenes Register des Landtags', beschluss: 'PDF' },
+    heute: {
+      entwurf: 'Website und PDF', stellungnahmen: 'Website', vorlage: 'Website und PDF', gesetzblatt: null, antrag: 'Register des Landtags und PDF', verfahren: 'Eigenes Register des Landtags', beschluss: 'PDF',
+      'aeltere-texte': 'Vorlagen stehen im Informationssystem des Landtags, das nach dessen Angabe bis 1861 zurückreicht. Entwürfe zeigt das Land nur, solange das Vorhaben läuft oder erst kürzlich abgeschlossen wurde',
+      'aeltere-verfahren': 'Das Informationssystem des Landtags reicht nach dessen Angabe bis 1861 zurück',
+    },
     kaestchen: {
       'gesetzblatt.vorlage': NUMMER,
       'gesetzblatt.eu': euJa({ ausser: 'LGBl. Nr. 58/2026' }),
@@ -430,10 +533,16 @@ export const VISION_EIGENES: Readonly<Record<VisionStelle, Eigenes>> = {
       'antrag.gesetz': ['ja', 'Der Titel beginnt mit „Gesetz“.'],
       'antrag.klub': ['fehlt', 'Steht nur bei fünf der 13 Gesetzesanträge seit November 2024.'],
       ...LANDTAG_LIZENZ,
+      'aeltere-texte.daten': VBG_SEITEN,
+      'aeltere-verfahren.daten': VBG_SEITEN,
     },
   },
   w: {
-    heute: { entwurf: 'Website und PDF', stellungnahmen: 'Website', vorlage: 'Register des Landtags und PDF', gesetzblatt: null, antrag: 'Register des Landtags und PDF', verfahren: 'Eigenes Register des Landtags', beschluss: 'Fehlt' },
+    heute: {
+      entwurf: 'Website und PDF', stellungnahmen: 'Website', vorlage: 'Register des Landtags und PDF', gesetzblatt: null, antrag: 'Register des Landtags und PDF', verfahren: 'Eigenes Register des Landtags', beschluss: 'Fehlt',
+      'aeltere-texte': 'Vorlagen stehen seit 1973 im Register des Landtags. Entwürfe gehen mit dem Beschluss vom Netz, spätestens nach einem Jahr',
+      'aeltere-verfahren': 'Das Register des Landtags reicht bis 1973 zurück',
+    },
     kaestchen: {
       'entwurf.ende': ['ja', 'Steht beim Entwurf, bis er vom Netz geht.'],
       'gesetzblatt.vorlage': MATERIALIEN,
@@ -441,6 +550,8 @@ export const VISION_EIGENES: Readonly<Record<VisionStelle, Eigenes>> = {
       'vorlage.antwort': ['fehlt', 'Keine der acht Vorlagen, die wir gelesen haben, antwortet auf eine Stellungnahme. Nur bei einer wissen wir, dass es Stellungnahmen gab, denn sie gehen mit dem Entwurf vom Netz.'],
       'antrag.gesetz': ['ja', 'Das Register führt ihn als eigene Art: „Initiativantrag“.'],
       'antrag.ergebnis': ['fehlt', 'Nur, wenn ein Gesetz daraus wurde. Sonst endet der Eintrag beim Ausschuss.'],
+      'aeltere-texte.daten': NUR_SEITEN,
+      'aeltere-verfahren.daten': NUR_SEITEN,
     },
   },
 }
@@ -496,7 +607,7 @@ const zeile = (stelle: VisionStelle, d: DokumentDef): VisionListenzeile => {
   return {
     key: d.key,
     name: d.name,
-    struktur: { name: d.struktur.name, was: d.struktur.was, stand, worte, braucht: brauchtFuer(stelle, stand, d.struktur.braucht), wartetAuf: stand === 'fehlt' ? d.struktur.wartetAuf : undefined },
+    struktur: { name: d.struktur.name, was: d.struktur.was, stand, worte, braucht: brauchtFuer(stelle, stand, d.struktur.braucht), wartetAuf: stand === 'fehlt' && !(stelle === 'bund' && d.struktur.bundAllein) ? d.struktur.wartetAuf : undefined },
     angaben: d.angaben.map((a) => angabe(stelle, d, a)),
     wo: d.wo && { worte: d.wo.worte(stelle), links: d.wo.links(stelle), statt: d.wo.statt?.(stelle) ?? false },
     wie: d.wie,
@@ -506,6 +617,7 @@ const zeile = (stelle: VisionStelle, d: DokumentDef): VisionListenzeile => {
 /** Who answers for a document: the Stellungnahmen are the Land's to publish, at the Bund the parliament's. */
 const ZUSTAENDIG: Readonly<Record<VisionDokument, VisionZustaendig>> = {
   entwurf: 'regierung', stellungnahmen: 'regierung', vorlage: 'regierung', gesetzblatt: 'regierung', antrag: 'parlament', verfahren: 'parlament', beschluss: 'parlament',
+  'aeltere-texte': 'regierung', 'aeltere-verfahren': 'parlament',
 }
 const zustaendig = (stelle: VisionStelle, d: VisionDokument): VisionZustaendig => (stelle === 'bund' && d === 'stellungnahmen' ? 'parlament' : ZUSTAENDIG[d])
 
@@ -594,19 +706,6 @@ export const VISION_GEMEINSAM: readonly VisionListengruppe[] = [
         braucht: 'eine Einigung von Bund und Ländern, ihre Parlamente eingeschlossen. Sie könnten darüber in Runden reden, die es schon gibt: in der Kooperation von Bund, Ländern, Städten und Gemeinden, die Standards für die digitale Verwaltung festlegt (BLSG), und in der Konferenz der Landtagspräsidentinnen und Landtagspräsidenten.',
         wie: 'Für jede Angabe steht fest, wer sie wo einträgt. Eine Grundlage dafür ist unser Vorschlag unten. Die Adressen für Stellungnahmen und Verfahren vergibt danach jede Stelle selbst.',
       },
-      // What is online today belongs to it (maintainer, 25.12.2026). A line of its own and no box in the ten lists: those say what a publisher does with a new law.
-      {
-        key: 'aelteres',
-        name: 'Ältere Dokumente übernehmen',
-        struktur: null,
-        angaben: [
-          fehlt('laender', 'Entwürfe und Vorlagen der Länder', 'Was davon online ist, steht auf den Websites der Länder und in den Registern der Landtage.'),
-          fehlt('bund', 'Entwürfe und Vorlagen des Bundes vor 2004', 'Im RIS stehen beide seit 2004, aus der Zeit davor nur einzelne. Das Parlament listet die Entwürfe seit 1979 auf.'),
-          fehlt('uebrige', 'Anträge, beschlossene Texte, Stellungnahmen und Verfahren', 'Was davon online ist, hat bei jeder Stelle eine andere Form.'),
-        ],
-        braucht: 'eine Vereinbarung von Bund und Ländern, was dazugehört, und bei jeder Stelle eine einmalige Übertragung. Die Dokumente bleiben dabei, wie sie sind, auch als PDF.',
-        wie: 'Auch ältere Gesetze findet man mit derselben Suche. Beim Gesetzblatt ist es schon so: Im RIS stehen auch Bundesgesetzblätter aus den Jahren 1945 bis 2003 und ältere Landesgesetzblätter, manche aus dem Jahr 1946.',
-      },
     ],
   },
   {
@@ -624,7 +723,7 @@ export const VISION_GEMEINSAM: readonly VisionListengruppe[] = [
           fehlt('beschluesse', 'Für beschlossene Texte', 'Im RIS steht erst das Gesetzblatt, auch beim Bund.'),
         ],
         braucht: 'eine Vereinbarung mit jedem Land und mit dem Parlament, auch über die Kosten, und den Umbau des RIS. Das Regierungsprogramm von 2025 sieht schon vor, das RIS auszubauen, „als zentrale Plattform für Veröffentlichungen von Bund, Ländern und Gemeinden“. Entwürfe nennt es dabei nicht.',
-        wie: 'Das Land liefert, das RIS veröffentlicht, wie heute beim Landesgesetzblatt.',
+        wie: 'Das Land liefert, das RIS veröffentlicht, wie heute beim Landesgesetzblatt. Ältere Dokumente nimmt es so, wie sie sind, auch als PDF.',
       },
       {
         key: 'felder',
@@ -781,8 +880,8 @@ export const VISION_LISTE_DE = {
   /** The request at every open box (`visionPrompt.ts`). */
   promptKopieren: 'Prompt kopieren',
   promptAnsehen: 'Prompt ansehen',
-  /** The day the list was read, as the credit line prints it. */
-  asOf: '24.12.2026',
+  /** The last day something in the list was read, as the credit line prints it. */
+  asOf: '25.12.2026',
   /** Beside the choice: the address of the chosen list, for who passes it on. */
   link: { was: 'Link', kopieren: 'Link kopieren' },
   /** In the credit line: the row of the memo behind each box, and the rule by which one is ticked. */

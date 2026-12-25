@@ -338,7 +338,7 @@ table. What an entry holds, and the other areas: `docs/decisions.md`.
   about figures; the example is the RIS, which closes the most gaps
   (25.12.2026; the missing licence until then): „Drei von vier Lücken hängen
   an sechs Dingen … Die Zahl sagt, um wie viele Lücken es geht" was still hard
-  to grasp (maintainer, the same day). Six things carry nearly three of four
+  to grasp (maintainer, the same day). Six things carry about seven of ten
   boxes without a tick, in two groups, since that is what one has to know
   first: two take an agreement, four each can do on its own. Within a group by
   how many boxes a thing would fill, counted over the ten lists and held by
@@ -914,12 +914,12 @@ table. What an entry holds, and the other areas: `docs/decisions.md`.
   Chancellery each ask.
 - **What is online today belongs to it, the old as well as the new**
   (maintainer, 25.12.2026: without a migration it would be half a job;
-  `VISION_GEMEINSAM`, `aelteres`). For some hours our proposal was a day from
-  which the new documents are entered, while the old ones stay where they are,
-  as the Bund does it, whose drafts in the RIS begin in 2004. But then every
-  program needs its ten readers for good, and „one search is enough" and „one
-  reader for all" on the same pages hold for new laws alone. The precedent is
-  the Gesetzblatt: the RIS holds Bundesgesetzblätter from 1945 and
+  `aeltere-texte`, `aeltere-verfahren`). For some hours our proposal was a day
+  from which the new documents are entered, while the old ones stay where they
+  are, as the Bund does it, whose drafts in the RIS begin in 2004. But then
+  every program needs its ten readers for good, and „one search is enough" and
+  „one reader for all" on the same pages hold for new laws alone. The precedent
+  is the Gesetzblatt: the RIS holds Bundesgesetzblätter from 1945 and
   Landesgesetzblätter from 1946, which came in long after they were printed.
   **The line is what is online, no year:** how far back that goes differs from
   body to body, and a year would leave out what one of them has already. A
@@ -928,11 +928,22 @@ table. What an entry holds, and the other areas: `docs/decisions.md`.
   bekannt", which is not „keine". What was taken down comes along where the
   body still has it, said as that and not as an order to the three Länder that
   take drafts down. What it costs we do not know, and the answer on cost says so.
-  **It is one line of „Einmal für alle zehn" and no box in the ten lists.** A
-  box at each document would have been empty seventy times and moved every
-  figure, and the lists say what a publisher does with a new law. So the Bund
-  keeps its tick at the draft, and the line says that its drafts before 2004
-  are missing.
+- **Each carries over its own, so the old documents stand in every list**
+  (maintainer, the same day: why should a migration need an agreement?). For
+  some hours they were one line of „Einmal für alle zehn" that asked Bund and
+  Länder to agree on what belongs to it. We say that ourselves: what is online.
+  What is common is where it goes, and that was a line of its own already, the
+  RIS for the Länder's documents and the rule for the entries. So each group
+  of each list ends in a line for what is older. Its first box is the place,
+  and waits where the new documents wait too; the Bund's drafts and Vorlagen
+  wait for nobody, since the RIS has a place for them. Its second box is what
+  everyone can begin with, all of them in one file a program can fetch at once:
+  it helps to find them before anything has moved, and shows afterwards whether
+  something is missing. A page that lists them all is not enough for the tick
+  (Salzburg's drafts), an interface asked once per Gesetzgebungsperiode is
+  (Steiermark's Landtag). The Bund keeps its tick at the new draft. One line
+  per group and not a box at each document, which would have been empty
+  seventy times.
 - **Data protection and copyright are no worry about a data structure**
   (maintainer, 24.12.2026): who may be named and what may be used again is
   asked of every Stellungnahme that is published, with one structure or ten.
