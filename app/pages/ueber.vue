@@ -9,7 +9,7 @@ import { BUND_DRAFTS_PATH, LEVEL_PAGE_NAME_DE } from '#shared/utils/levelPaths'
 usePageSeo({
   title: PAGE_NAME_DE['/ueber'],
   description:
-    'Worum es beim Begutachtungs-Monitor geht, wie er funktioniert, woher die Daten stammen und wo seine Grenzen liegen.',
+    'Worum es beim Gesetzgebungsmonitor geht, wie er funktioniert, woher die Daten stammen und wo seine Grenzen liegen.',
 })
 
 const { siteFeedback: siteFeedbackSwitch } = useRuntimeConfig().public
@@ -29,7 +29,7 @@ const contact = useContact()
            its making, where one can take part, what became of the input,
            and then the other routes. -->
       <p>
-        Der Begutachtungs-Monitor folgt einem Gesetz durch seine Entstehung
+        Der Gesetzgebungsmonitor folgt einem Gesetz durch seine Entstehung
         und zeigt, wo man sich beteiligen kann. Er beginnt in der
         Begutachtung, in der jede und jeder Stellung nehmen kann: welche
         Entwürfe des Bundes und {{ laenderReadDe('gen') }} gerade offen sind, wann die
@@ -194,10 +194,15 @@ const contact = useContact()
         Ministerialentwürfe in Begutachtung schon vor rund zehn Jahren
         beobachtbar gemacht, inklusive E-Mail-Benachrichtigungen. Es blieb in
         der Beta und ist seit Jahren offline; der Quellcode ist unter der
-        BSD-2-Clause-Lizenz archiviert. Der Begutachtungs-Monitor baut diesen
+        BSD-2-Clause-Lizenz archiviert. Der Gesetzgebungsmonitor baut diesen
         Ausschnitt auf den heutigen offiziellen Schnittstellen neu – und
         ergänzt, was damals nicht versucht wurde: die Nachverfolgung, was aus
         den Entwürfen wurde.
+      </p>
+      <!-- Stays for good, unlike the note in the header (`SITE_NAME_SHOWS_FORMER`):
+           older links and texts carry the former name. -->
+      <p>
+        Bis Dezember 2026 hieß der Monitor Begutachtungs-Monitor.
       </p>
     </ProseSection>
 

@@ -110,7 +110,7 @@ import { VISION_GAPS_PATH, VISION_OVERVIEW_PATH } from '#shared/utils/visionAddr
 usePageSeo({
   title: DATEN_TITLE_DE.quellen,
   description:
-    'Aus welchen amtlichen Quellen der Begutachtungs-Monitor seine Daten bezieht und unter welcher Lizenz jede steht: RIS, Parlament, die Länder, EUR-Lex und die Europäische Kommission.',
+    'Aus welchen amtlichen Quellen der Gesetzgebungsmonitor seine Daten bezieht und unter welcher Lizenz jede steht: RIS, Parlament, die Länder, EUR-Lex und die Europäische Kommission.',
 })
 
 const CC_BY = 'https://creativecommons.org/licenses/by/4.0/deed.de'
@@ -540,7 +540,7 @@ const TIROL_VERORDNUNGEN = LAND_ADDRESSES.t.verordnungen
         Beschreibung der Wege und der Rechtslage zu Begutachtung und
         Volksrechten, die Vision für die österreichische Gesetzgebung – stehen unter
         <ExternalLink :href="CC_BY" class="link-inline">CC BY 4.0</ExternalLink>.
-        Als Quellenangabe genügt „Begutachtungs-Monitor“ mit einem Link auf
+        Als Quellenangabe genügt „Gesetzgebungsmonitor“ mit einem Link auf
         die Seite. Das gilt nicht für das Material der amtlichen Quellen, für
         das die Bedingungen oben gelten, und nicht für den Namen und das
         Zeichen des Monitors.

@@ -46,7 +46,7 @@ import { PUBLISHER, boardLineOf } from '~/utils/publisher'
 usePageSeo({
   title: PAGE_NAME_DE['/impressum'],
   description:
-    'Offenlegung nach § 25 Mediengesetz: Medieninhaber, Unternehmensgegenstand, Beteiligungsverhältnisse und grundlegende Richtung des Begutachtungs-Monitors.',
+    'Offenlegung nach § 25 Mediengesetz: Medieninhaber, Unternehmensgegenstand, Beteiligungsverhältnisse und grundlegende Richtung des Gesetzgebungsmonitors.',
 })
 
 const contact = useContact()
@@ -68,7 +68,7 @@ const boardLine = boardLineOf(PUBLISHER.board)
         Vorstand: {{ boardLine }}.
       </p>
       <p>
-        Der Begutachtungs-Monitor ist ein nichtkommerzielles
+        Der Gesetzgebungsmonitor ist ein nichtkommerzielles
         Civic-Tech-Projekt. Betrieben wird er von einem gemeinnützigen
         Verein. Der Monitor steht in keiner Verbindung zum Parlament, zu
         einem Bundesministerium oder zum Arbeitgeber des Obmanns.
@@ -150,7 +150,7 @@ const boardLine = boardLineOf(PUBLISHER.board)
 
     <ProseSection id="editorial-line" heading="Grundlegende Richtung (Blattlinie)">
       <p>
-        Der Begutachtungs-Monitor macht sichtbar, wie Gesetze in Österreich
+        Der Gesetzgebungsmonitor macht sichtbar, wie Gesetze in Österreich
         entstehen und wo man sich beteiligen kann, und verfolgt nach, was aus
         den eingebrachten Stellungnahmen wird. Übernommene Anregungen werden
         so deutlich gezeigt wie übergangene. Nachverfolgung statt Bewertung.

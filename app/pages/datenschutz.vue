@@ -101,7 +101,7 @@ import { WORKSHOP_PATH } from '#shared/utils/workshop'
 usePageSeo({
   title: PAGE_NAME_DE['/datenschutz'],
   description:
-    'Welche Daten der Begutachtungs-Monitor verarbeitet: kein Tracking, keine Zugriffsprotokolle, Seitenaufrufe nur als Summe je Tag, kein Cookie – und warum Privatpersonen nicht namentlich genannt werden.',
+    'Welche Daten der Gesetzgebungsmonitor verarbeitet: kein Tracking, keine Zugriffsprotokolle, Seitenaufrufe nur als Summe je Tag, kein Cookie – und warum Privatpersonen nicht namentlich genannt werden.',
 })
 
 const contact = useContact()
@@ -262,9 +262,9 @@ const landtageRead = listDe(LAND_CODES
         nach zwei Jahren.
       </p>
       <p>
-        Die Adresse ist eine reine Weiterleitung ohne eigenes Postfach; sie
-        wird von der INWX GmbH &amp; Co. KG (Berlin, Deutschland) betrieben
-        und leitet an ein privates Postfach weiter.
+        Die Nachrichten liegen in einem Postfach bei der INWX GmbH (Berlin,
+        Deutschland). Was an die frühere Adresse des Monitors geht, wird
+        dorthin weitergeleitet.
       </p>
     </ProseSection>
 
@@ -332,8 +332,8 @@ const landtageRead = listDe(LAND_CODES
     <ProseSection id="hosting" heading="Hosting">
       <p>
         Die Website läuft auf einem Server der netcup GmbH (Karlsruhe,
-        Deutschland) im Rechenzentrum Nürnberg. Domain, DNS und
-        E-Mail-Weiterleitung liegen bei der INWX GmbH &amp; Co. KG (Berlin,
+        Deutschland) im Rechenzentrum Nürnberg. Domains, DNS und das
+        E-Mail-Postfach liegen bei der INWX GmbH (Berlin,
         Deutschland). Beide sind Auftragsverarbeiter im Sinn des Art 28
         DSGVO und verarbeiten ausschließlich innerhalb der EU.
       </p>
