@@ -163,6 +163,15 @@ export const HOUSE_RULES: readonly HouseRule[] = [
     why: 'The address comes from runtimeConfig.public.siteUrl; no code writes a host name (CLAUDE.md, „Name").',
   },
   {
+    id: 'page-address',
+    // A former address of a page of one thing, or a present one put together by hand.
+    pattern: /(?<![\w.\]>-])\/(?:(?:entwuerfe|anliegen|bundesrecht)\/|eu-recht\/(?:richtlinie|verordnung|beschluss|rahmenbeschluss|vorschlag|initiative|buergerinitiative|wege|\$\{)|(?:bund|eu)\/[a-z]+\/\$\{)/,
+    files: SOURCE,
+    codeOnly: true,
+    enforced: true,
+    why: 'A page of one draft, law, Anliegen or EU act is linked through its helper (draftPath, itemPath, landDraftPath, anliegenPath, euActPath, …), and only shared/utils/pagePaths.ts knows the address. A former one works from outside, by a 301 of the server; a click on it inside the site is a 404 (docs/decisions/foundations.md, „An address that goes away keeps working, for good").',
+  },
+  {
     id: 'no-third-party-runtime',
     pattern: /fonts\.googleapis|fonts\.gstatic|cdn\.jsdelivr|unpkg\.com|cdnjs|googletagmanager|google-analytics|plausible\.io|matomo/i,
     files: [...SOURCE, 'nuxt.config.ts'],

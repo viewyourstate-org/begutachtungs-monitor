@@ -101,6 +101,7 @@ describe('house rules', () => {
       'link-nav-weight': '<NuxtLink to="/x" class="text-sm font-medium link-quiet">',
       'shared-import-alias': "import { gapDe } from '../../shared/utils/gaps'",
       'no-host-name': "const home = 'https://viewyourstate.org/at'",
+      'page-address': 'const to = `/entwuerfe/${gp}/${inr}`',
       'no-third-party-runtime': '<link href="https://fonts.googleapis.com/css2">',
       'no-email-address': "const contact = 'jemand@example.org'",
       'no-debug-output': 'console.log(draft)',
@@ -133,6 +134,12 @@ describe('house rules', () => {
     expect(breaks('no-email-address', "x = 'vorname.nachname@example.gv.at'", 'server/utils/laender/salzburg.ts')).toBe(true)
     expect(breaks('no-email-address', "export const SALZBURG_FILING_EMAIL = 'post@example.gv.at'", 'server/utils/laender/salzburg.ts')).toBe(false)
     expect(breaks('no-host-name', "const url = 'https://gesetzgebungsmonitor.at/feed'", 'server/utils/feeds.ts')).toBe(true)
+    for (const own of ["href: '/bundesrecht/2025/44'", "to: '/anliegen/XXVIII/petition/21'", "to: '/eu-recht/richtlinie/2024/1499'", '`${siteUrl}/entwuerfe/${id}`', '`/bund/entwuerfe/${gp}/${inr}`', '`/eu/richtlinien/${year}/${number}`']) {
+      expect(breaks('page-address', own), own).toBe(true)
+    }
+    for (const fine of ["to: '/eu-recht'", "'/bund/entwuerfe'", '`/api/anliegen/${gp}/${kind}/${inr}`', '`/api/eu-recht/akte/${celex}`', "from '~/components/anliegen/AnliegenPage.vue'", "template: '/laender/[land]/entwuerfe/[id]'"]) {
+      expect(breaks('page-address', fine), fine).toBe(false)
+    }
     expect(breaks('no-cookie', "setResponseHeader(event, 'Set-Cookie', c)")).toBe(true)
     expect(breaks('no-cookie', "import { AsyncLocalStorage } from 'node:async_hooks'")).toBe(false)
     expect(breaks('nothing-from-private', `join(ROOT, '${'private'}', 'outreach')`)).toBe(true)
