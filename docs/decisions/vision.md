@@ -859,6 +859,9 @@ table. What an entry holds, and the other areas: `docs/decisions.md`.
   Of Anträge and beschlossene Texte it holds none: one sentence says so, in
   place of a column. Over „Immer dabei" a sentence says what a „ja" covers.
   Stellungnahmen and Verfahren are not meant for the RIS and have no column.
+  The other two columns are named too, at every document: „Angabe" and
+  „Erklärung" (maintainer, the same day). Where the rows are stacked, on a
+  phone, no names stand over them.
 - **The place to act is blue** (maintainer, 24.12.2026; `ACT_CARD_CLASS`):
   „Was kann ich tun?" wears the card of a door without a Frist, in its calm
   tone, and the link to it is blue too. As a white sheet it looked like the

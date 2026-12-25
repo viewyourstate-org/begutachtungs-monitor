@@ -40,7 +40,7 @@ auch, **welche Angaben Pflicht sind und in welchem Feld sie stehen**.
 
 ## 2. Der Kopf: sieben Angaben in jedem Dokument
 
-| Angabe | Was drinsteht | Im RIS heute |
+| Angabe | Erklärung | Im RIS heute |
 |---|---|---|
 | **Adresse** | die feste Adresse des Dokuments (ELI) | nur beim Gesetzblatt |
 | **Verfahrensnummer** | dieselbe auf allen Stationen, vergeben von der ersten | nein |
@@ -89,7 +89,7 @@ nachgelesen.
 
 ### Entwurf mit Frist · Landesregierung oder Ministerium · RIS‑Format
 
-| Angabe | Was drinsteht | Im RIS heute, beim Bund |
+| Angabe | Erklärung | Im RIS heute, beim Bund |
 |---|---|---|
 | **Text** | in Paragraphen gegliedert | ja, als XML |
 | **Beginn der Frist** | Tag | `BeginnBegutachtungsfrist` |
@@ -100,7 +100,7 @@ nachgelesen.
 
 ### Stellungnahme · wer sie heute veröffentlicht · Datei mit denselben Feldnamen
 
-| Angabe | Was drinsteht | Vorbild |
+| Angabe | Erklärung | Vorbild |
 |---|---|---|
 | **Von** | Organisation oder Privatperson | Parlament |
 | **Veröffentlichung** | mit Namen, ohne Namen oder nicht öffentlich | deutsches Wirtschaftsministerium |
@@ -117,7 +117,7 @@ nachgelesen.
 
 ### Regierungsvorlage, mit Antworten · Landesregierung oder Ministerium · RIS‑Format
 
-| Angabe | Was drinsteht | Im RIS heute, beim Bund |
+| Angabe | Erklärung | Im RIS heute, beim Bund |
 |---|---|---|
 | **Text** | in Paragraphen gegliedert | ja, als XML |
 | EU‑Richtlinie | nur, wenn es keinen Entwurf gab; sonst steht sie dort | neu |
@@ -148,7 +148,7 @@ kann es selbst beurteilen.
 
 Eine **Antwort** besteht aus fünf Angaben. Gleiche Anregungen stehen zusammen:
 
-| Angabe | Was drinsteht |
+| Angabe | Erklärung |
 |---|---|
 | **Anregung** | der Änderungswunsch in einem Satz |
 | **Stellungnahmen** | die Adressen, aus denen sie kommt; nicht öffentliche werden nur gezählt |
@@ -161,7 +161,7 @@ Eine **Antwort** besteht aus fünf Angaben. Gleiche Anregungen stehen zusammen:
 Nur Anträge mit einem Gesetzestext. Eine Aufforderung an die Regierung ist kein
 Schritt auf dem Weg eines Gesetzes.
 
-| Angabe | Was drinsteht | Heute |
+| Angabe | Erklärung | Heute |
 |---|---|---|
 | **Text** | in Paragraphen gegliedert | überall, wo Programme lesen dürfen, als PDF oder Word-Datei |
 | **Klubs** | aus welchen Klubs die Abgeordneten kommen, die ihn einbringen | beim Bund, in Burgenland, der Steiermark und Wien |
@@ -171,7 +171,7 @@ Schritt auf dem Weg eines Gesetzes.
 
 ### Verfahren im Landtag oder Parlament · Register, ausgegeben in ELI‑DL
 
-| Angabe | Was drinsteht | Heute |
+| Angabe | Erklärung | Heute |
 |---|---|---|
 | **Abstimmungen** | je Abstimmung Tag, wo sie war (Ausschuss, Nationalrat, Bundesrat oder Landtag), Ergebnis, und wie jeder Klub gestimmt hat | meist, aber jedes Register anders |
 | **Mitreden** | ob man sich noch äußern kann, bis wann, wo | nur beim Bund |
@@ -181,13 +181,13 @@ Schritt auf dem Weg eines Gesetzes.
 
 ### Beschlossener Text · Landtag oder Parlament · RIS‑Format
 
-| Angabe | Was drinsteht | Heute |
+| Angabe | Erklärung | Heute |
 |---|---|---|
 | **Text** | in Paragraphen gegliedert, mit allen Änderungen, die beschlossen wurden | in drei Ländern, als Dokument; in Kärnten und Tirol für Programme gesperrt |
 
 ### Gesetzblatt · Kundmachung im RIS · RIS‑Format
 
-| Angabe | Was drinsteht | Im RIS heute |
+| Angabe | Erklärung | Im RIS heute |
 |---|---|---|
 | **Text** | in Paragraphen gegliedert | ja, als XML |
 | **EU‑Richtlinie** | Nummer der Richtlinie, oder „keine“ | `CelexNummer`, freiwillig |

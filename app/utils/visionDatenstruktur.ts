@@ -335,6 +335,8 @@ export const VISION_VORSCHLAG_DE = {
   pflicht: 'Keine Angabe bleibt leer. Gibt es etwas nicht, steht dort „keine“. So ist klar, dass es niemand vergessen hat.',
   /** What is online today belongs to it, as it is (maintainer, 25.12.2026). „Nicht bekannt" is no „keine": nobody has looked, or it was never written down. */
   aelteres: 'Auch was heute schon online steht, gehört dazu, und jede Stelle überträgt ihre eigenen Dokumente. Ein älteres wird übernommen, wie es ist, auch als PDF, mit allen Angaben, die es dazu schon gibt. Fehlt eine und lässt sie sich nicht mehr feststellen, steht dort „nicht bekannt“.',
+  /** The first two columns of an opened document. Not „Was drinsteht", which sounded odd (maintainer, 25.12.2026). */
+  spalten: { angabe: 'Angabe', erklaerung: 'Erklärung' },
   /** The third column of an opened document, and what stands in it. */
   imRis: { spalte: 'Im RIS heute', werte: IM_RIS },
   /** The memo's mapping, for who would build it. */

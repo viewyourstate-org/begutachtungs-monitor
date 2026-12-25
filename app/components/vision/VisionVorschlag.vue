@@ -17,7 +17,8 @@
  * every row. Where there is no room for a third column the value stands
  * under the words and says itself what it is, as it does to a screen reader
  * at every width. A sentence over the rows stands where a value alone would
- * not say enough (`ris`).
+ * not say enough (`ris`). Where the rows have columns, each has its name
+ * (maintainer, the same day): one named column of three looked unfinished.
  */
 import { visionStandardId } from '#shared/utils/visionAddress'
 import { VISION_VORSCHLAG, VISION_VORSCHLAG_DE as DE, type VisionDokumentVorschlag } from '~/utils/visionDatenstruktur'
@@ -27,8 +28,8 @@ const namen = (felder: readonly { name: string }[]) => felder.map((f) => f.name)
 /** Every entry of a document says what the RIS has of it, or none does (`tests/vision.test.ts`). */
 const mitSpalte = (d: VisionDokumentVorschlag) => d.felder.some((f) => f.imRis)
 const SPALTEN = 'gap-x-6 @[44rem]:grid @[44rem]:grid-cols-[14rem_minmax(0,1fr)]'
-/** An opened document's rows: name and words, and from 52rem what the RIS has beside them. */
-const ZEILE = 'grid gap-x-6 @[44rem]:grid-cols-[12.5rem_minmax(0,1fr)]'
+/** An opened document's columns, for its rows and the names over them: name and words, and from 52rem what the RIS has beside them. */
+const ZEILE = 'gap-x-6 @[44rem]:grid-cols-[12.5rem_minmax(0,1fr)]'
 const ZEILE_RIS = '@[52rem]:grid-cols-[12.5rem_minmax(0,1fr)_10.5rem]'
 </script>
 
@@ -55,12 +56,12 @@ const ZEILE_RIS = '@[52rem]:grid-cols-[12.5rem_minmax(0,1fr)_10.5rem]'
               </span>
             </summary>
             <div class="my-1 space-y-3 border-y border-hairline bg-page py-4 pr-5 pl-11 text-sm leading-relaxed text-ink-secondary">
-              <div v-if="d.ris || mitSpalte(d)" class="items-baseline gap-x-6 @[52rem]:grid" :class="mitSpalte(d) && ZEILE_RIS">
-                <p v-if="d.ris" class="col-span-2">{{ d.ris }}</p>
-                <p v-if="mitSpalte(d)" class="col-start-3 hidden text-xs font-semibold @[52rem]:block" aria-hidden="true">{{ DE.imRis.spalte }}</p>
+              <p v-if="d.ris">{{ d.ris }}</p>
+              <div class="hidden text-xs font-semibold @[44rem]:grid" :class="[ZEILE, mitSpalte(d) && ZEILE_RIS]" aria-hidden="true">
+                <span>{{ DE.spalten.angabe }}</span><span>{{ DE.spalten.erklaerung }}</span><span v-if="mitSpalte(d)" class="hidden @[52rem]:block">{{ DE.imRis.spalte }}</span>
               </div>
               <dl class="space-y-2">
-                <div v-for="f in d.felder" :key="f.name" :class="[ZEILE, mitSpalte(d) && ZEILE_RIS]">
+                <div v-for="f in d.felder" :key="f.name" class="grid" :class="[ZEILE, mitSpalte(d) && ZEILE_RIS]">
                   <dt class="font-medium text-ink">{{ f.name }}</dt>
                   <dd>
                     {{ f.text }}
