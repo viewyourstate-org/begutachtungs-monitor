@@ -199,9 +199,9 @@ export const getTextComparison = defineCachedFunction(
         // is read. Until 25.10.2026 it said „ungeprüft zeigen wir sie nicht",
         // which stopped being true when unchecked rows began to be shown under
         // a „nicht geprüft" pill (92/ME XXVIII shows all 31 of its rows so).
-        gapDe('unreadable', 'Die Textgegenüberstellung liegt beim Parlament vor. Diesem Entwurf ließ sich im RIS kein Datensatz eindeutig zuordnen, und ohne ihn liest der Monitor sie nicht aus – darum ist hier das Dokument des Parlaments verlinkt.'),
+        gapDe('unreadable', 'Die Textgegenüberstellung liegt beim Parlament vor. Diesem Entwurf ließ sich im RIS kein Eintrag eindeutig zuordnen, und ohne ihn liest der Monitor sie nicht aus – darum ist hier das Dokument des Parlaments verlinkt.'),
         row?.status === 'ambiguous'
-          ? gapDe('unreadable', 'Mehrere RIS-Datensätze kommen für diesen Entwurf infrage. Die Gegenüberstellung aus dem falschen zu zeigen wäre schlechter als keine.')
+          ? gapDe('unreadable', 'Mehrere Einträge im RIS kommen für diesen Entwurf infrage. Die Gegenüberstellung aus dem falschen zu zeigen wäre schlechter als keine.')
           : gapDe('unreadable', 'Der Entwurf ließ sich keinem Eintrag im RIS zuordnen; nur von dort liest der Monitor die Textgegenüberstellung.'),
       )
     }
@@ -220,14 +220,14 @@ export const getTextComparison = defineCachedFunction(
     // RIS record stays beside it for the reader who wants to judge the join.
     if (row.status !== 'matched') {
       const doubt =
-        'Nicht lesbar: Die Zuordnung dieses Entwurfs zum RIS-Datensatz stützt sich nur auf Fristen und Ministerium, nicht auf den Titel. ' +
+        'Nicht lesbar: Die Zuordnung dieses Entwurfs zum Eintrag im RIS stützt sich nur auf Fristen und Ministerium, nicht auf den Titel. ' +
         'Eine Gegenüberstellung, die zu einem anderen Entwurf gehören kann, wird deshalb nicht angezeigt.'
       const record: TraceLink | null = row.risUrl
-        ? { label: `RIS-Datensatz, der infrage kommt${row.risKurztitel ? `: ${row.risKurztitel}` : ''}`, url: row.risUrl }
+        ? { label: `Eintrag im RIS, der infrage kommt${row.risKurztitel ? `: ${row.risKurztitel}` : ''}`, url: row.risUrl }
         : null
       const parl = await parliamentAnnex(gp, inr)
       if (parl.pdf ?? parl.html) return empty(`${doubt} Beim Parlament liegt sie unter der Nummer dieses Entwurfs.`, record, parl.pdf ?? parl.html)
-      return empty(doubt, record, annex?.pdf ? { label: 'Textgegenüberstellung dieses RIS-Datensatzes (PDF)', url: annex.pdf } : null)
+      return empty(doubt, record, annex?.pdf ? { label: 'Textgegenüberstellung dieses RIS-Eintrags (PDF)', url: annex.pdf } : null)
     }
     const pdf: TraceLink | null = annex?.pdf ? { label: 'Textgegenüberstellung des Ministeriums (PDF)', url: annex.pdf } : null
 

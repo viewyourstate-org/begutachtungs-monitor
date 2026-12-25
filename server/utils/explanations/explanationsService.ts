@@ -210,7 +210,7 @@ const readExplanations = defineCachedFunction(
     if (!row?.risId) {
       return whole(empty(
         row?.status === 'ambiguous'
-          ? gapDe('unreadable', 'Mehrere RIS-Datensätze kommen für diesen Entwurf infrage. Die Erläuterungen aus dem falschen zu zeigen wäre schlechter als keine.')
+          ? gapDe('unreadable', 'Mehrere Einträge im RIS kommen für diesen Entwurf infrage. Die Erläuterungen aus dem falschen zu zeigen wäre schlechter als keine.')
           : gapDe('unreadable', 'Der Entwurf ließ sich keinem Eintrag im RIS zuordnen; nur von dort liest der Monitor die Erläuterungen.'),
       ))
     }

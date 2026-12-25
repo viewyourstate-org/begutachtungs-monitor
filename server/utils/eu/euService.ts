@@ -459,11 +459,11 @@ export const readEuRecht = defineCachedFunction(
     const row = (await getRisMapForGp(gp)).rows.find((r) => r.inr === inr) ?? null
     if (!row?.risId) {
       return { value: empty(row?.status === 'ambiguous'
-        ? 'Mehrere RIS-Datensätze kommen für diesen Entwurf infrage.'
-        : 'Der Entwurf ließ sich keinem RIS-Datensatz zuordnen; nur dort liegt sein Vorblatt.'), complete: true }
+        ? 'Mehrere Einträge im RIS kommen für diesen Entwurf infrage.'
+        : 'Der Entwurf ließ sich keinem Eintrag im RIS zuordnen; nur dort liegt sein Vorblatt.'), complete: true }
     }
     const record = await getRisBegutRecord(row.risId)
-    if (!record) return { value: empty('Der RIS-Datensatz dieses Entwurfs ist nicht mehr verzeichnet.'), complete: true }
+    if (!record) return { value: empty('Der RIS-Eintrag dieses Entwurfs ist nicht mehr verzeichnet.'), complete: true }
     return assemble({
       record,
       blocks: async () => (await getDraftArticles(gp, inr, 'ris-xml')).blocks,
