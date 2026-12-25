@@ -142,7 +142,11 @@ EU map's facts (`eu-recht/<GP>.json`, `server/utils/eu/euMapStore.ts`, since
 04.11.2026: losing it costs the next prewarm a cold read of every draft, about
 three minutes, and until then the lists say the map is not at hand), the
 Bund-zu-Land map's beside them (`bund-land/<GP>.json`,
-`server/utils/bund-land/bundLandStore.ts`, read in the same build) and
+`server/utils/bund-land/bundLandStore.ts`, read in the same build), the
+Landtag Steiermark's periods (`stmk-perioden/`, `stmk-landtag/`,
+`server/utils/laender/stmkPastStore.ts`: losing them costs some 170 requests
+to the Land), the pause after a site's refusal (`pauses/<name>.json`,
+`server/utils/laender/pauseFile.ts`: losing it asks a site too early) and
 the snapshot series above (losing it costs the measurement, and it is not
 republished anywhere — the licence question is open). The Länder archive is
 the one thing there that cannot be recovered at all once a Land has deleted
