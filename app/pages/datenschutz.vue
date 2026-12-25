@@ -270,7 +270,8 @@ const landtageRead = listDe(LAND_CODES
       <p>
         Die Nachrichten liegen in einem Postfach bei der INWX GmbH (Berlin,
         Deutschland); dorthin wird auch weitergeleitet, was an die frühere
-        Adresse des Monitors geht. Eine Kopie geht an ein privates Postfach.
+        Adresse des Monitors geht. Von jeder Nachricht geht eine Kopie an ein
+        privates Postfach.
       </p>
     </ProseSection>
 

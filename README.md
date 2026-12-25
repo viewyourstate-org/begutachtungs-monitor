@@ -4,7 +4,7 @@ An open-source tool that follows a law through its making in Austria and shows w
 
 Before a draft law reaches Parliament, the ministry publishes it for consultation (the *Begutachtung*), and anyone may send a statement (a *Stellungnahme*). Whoever writes one today cannot see whether it changed anything. Ministries often change their drafts after the consultation, but nowhere is that visible. The monitor makes it visible.
 
-**Live since August 2026:** <https://gesetzgebungsmonitor.at> (the site is in German; English follows)
+**Live since August 2026:** <https://gesetzgebungsmonitor.at> (until December 2026 as Begutachtungs-Monitor; the site is in German; English follows)
 
 ## What the monitor does today
 

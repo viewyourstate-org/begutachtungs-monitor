@@ -139,8 +139,8 @@ const boardLine = boardLineOf(PUBLISHER.board)
         Medieninhaber ist ein Verein. An ihm bestehen keine Beteiligungen,
         keine stillen Beteiligungen und keine Treuhandverhältnisse. Das
         Projekt erhält keine Förderungen und keine Werbeeinnahmen und hat
-        keine Auftraggeber. Die Kosten für Server und Domain trägt bisher
-        Manuel Meindl als Privatperson. Der Verein hat noch kein eigenes
+        keine Auftraggeber. Die Kosten für Server, Domains und E-Mail trägt
+        bisher Manuel Meindl als Privatperson. Der Verein hat noch kein eigenes
         Konto: Freiwillige
         <NuxtLink to="/ueber#support" class="link-inline">Spenden</NuxtLink>
         gehen deshalb an ihn persönlich, nicht an den Verein. Ändert sich

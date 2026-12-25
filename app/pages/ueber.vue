@@ -297,8 +297,8 @@ const contact = useContact()
     <ProseSection id="support" heading="Unterstützen">
       <p>
         Der Monitor ist werbefrei und ohne Bezahlschranke. Betrieben wird er
-        vom Verein {{ PUBLISHER.shortName }}; die Kosten für Server und Domain
-        trägt bisher Manuel Meindl als Privatperson, und der Verein hat noch
+        vom Verein {{ PUBLISHER.shortName }}; die Kosten für Server, Domains
+        und E-Mail trägt bisher Manuel Meindl als Privatperson, und der Verein hat noch
         kein eigenes Konto. Wer das Projekt unterstützen möchte, kann das über
         <ExternalLink
           href="https://liberapay.com/manuelmeindl/donate"
@@ -307,8 +307,8 @@ const contact = useContact()
         tun – oder per Überweisung an Manuel Meindl, IBAN
         <span class="select-all font-medium text-ink">AT59 1501 3002 3104 4157</span>.
         Beiträge sind deshalb freiwillige Zuwendungen an ihn persönlich, nicht
-        an den Verein, und ohne Gegenleistung: Sie decken Server und Domain,
-        was darüber hinausgeht, fließt in die Weiterentwicklung. Steuerlich
+        an den Verein, und ohne Gegenleistung: Sie decken Server, Domains und
+        E-Mail, was darüber hinausgeht, fließt in die Weiterentwicklung. Steuerlich
         absetzbar sind sie nicht.
       </p>
     </ProseSection>
