@@ -219,9 +219,9 @@ export const getTextComparison = defineCachedFunction(
     // draft's own number — so where it exists it is the one to link, and the
     // RIS record stays beside it for the reader who wants to judge the join.
     if (row.status !== 'matched') {
-      const doubt =
-        'Nicht lesbar: Die Zuordnung dieses Entwurfs zum Eintrag im RIS stützt sich nur auf Fristen und Ministerium, nicht auf den Titel. ' +
-        'Eine Gegenüberstellung, die zu einem anderen Entwurf gehören kann, wird deshalb nicht angezeigt.'
+      const doubt = gapDe('unreadable',
+        'Die Zuordnung dieses Entwurfs zum Eintrag im RIS stützt sich nur auf Fristen und Ministerium, nicht auf den Titel. ' +
+        'Eine Gegenüberstellung, die zu einem anderen Entwurf gehören kann, wird deshalb nicht angezeigt.')
       const record: TraceLink | null = row.risUrl
         ? { label: `Eintrag im RIS, der infrage kommt${row.risKurztitel ? `: ${row.risKurztitel}` : ''}`, url: row.risUrl }
         : null
