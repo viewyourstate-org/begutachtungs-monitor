@@ -533,13 +533,14 @@ describe('classifySubmitter', () => {
 
     /* 25.12.2026: what the periods XXI–XXV write, read over every row of
      * list 142 since GP XVI. The dash with spaces stands where later periods
-     * write the semicolon. Real shapes, placeholder names. */
+     * write the semicolon. Placeholder names; the shapes are the corpus's,
+     * but for the few marked as precautions, which no row shows. */
     it.each([
       // Behind the organisation, after a dash, a comma or a colon.
       ['Die Grünen Andersrum - Mustermann Maria, Dr. Bundesrätin', 'Die Grünen Andersrum'],
       ['Beispiel Gesellschaft m.b.H. - GF Mag.ª (FH) Maria Mustermann', 'Beispiel Gesellschaft m.b.H.'],
       ['Institut für Umweltrecht, JKU Linz - Univ.-Prof. Dr. Max Mustermann, a. Univ.-Prof. Dr. Maria Muster', 'Institut für Umweltrecht, JKU Linz'],
-      ['Energie-Control GmbH: Mustermann', 'Energie-Control GmbH'],
+      ['Energie-Control GmbH: Mustermann', 'Energie-Control GmbH'], // a precaution
       // „Nachname, Vorname" behind a dash, neither word a name by itself.
       ['Verein Beispiel - Mustermann, Maria', 'Verein Beispiel'],
       // The title or the function gives away the first name alone; the
@@ -568,7 +569,7 @@ describe('classifySubmitter', () => {
       'Maria Mustermann - Kulturverein Beispiel',
       'Max Mustermann - Muster Gastronomie KG',
       'Mustermann, Maria - Tierschutzverein Beispiel',
-      // Cut at the title, only the surname would be left.
+      // Cut at the title, only the surname would be left (a precaution).
       'Mustermann - Mag. Maria, Rechtsanwaltskammer Wien',
       // A function behind the name says that a person stands before it.
       'Max Mustermann von Muster, Vorsitzender des Senats der Universität Wien',
@@ -582,6 +583,85 @@ describe('classifySubmitter', () => {
       'Max Mustermann - Cafe BEISPIEL e.U.',
       'Fa. Max Mustermann - muster jeans',
     ])('%s → person', (raw) => {
+      expect(classifySubmitter(raw, 'I')).toEqual({ kind: 'person', name: null })
+    })
+
+    /* Precautions of the same day: the branch's review made these up, and
+     * no row of list 142 has one of them. Each printed a name until then. */
+    it.each([
+      // Several persons, in capitals, with an initial, behind a short form.
+      ['Verein Beispiel - Maria Mustermann und Paul Muster', 'Verein Beispiel'],
+      ['Verein Beispiel - MAX MUSTERMANN', 'Verein Beispiel'],
+      ['Verein Beispiel - Max MUSTERMANN', 'Verein Beispiel'],
+      ['Verein Beispiel; Vorstand MAX MUSTERMANN', 'Verein Beispiel'],
+      ['Universität Wien, M. Mustermann', 'Universität Wien'],
+      ['Verein Beispiel - J.M. Mustermann', 'Verein Beispiel'],
+      ['Verein Beispiel - GF Max Mustermann', 'Verein Beispiel'],
+      ['Verein Beispiel - Bgm. Max Mustermann', 'Verein Beispiel'],
+      ['Verein Beispiel - Mustermann, Max, Wien', 'Verein Beispiel'],
+      // The title stands behind the name, in a part of its own.
+      ['Beispiel GmbH - Mustermann, Max, DI', 'Beispiel GmbH'],
+      ['Universität Wien, Mustermann - Mag. Max', 'Universität Wien'],
+      ['Universität Wien: Mustermann - Mag. Max', 'Universität Wien'],
+      ['Universität Wien, MUSTERMANN MAX - Dr.', 'Universität Wien'],
+      ['Universität Wien, HR Max Mustermann - MSc', 'Universität Wien'],
+      // Every function, and every form of a name behind it.
+      ['Verein Beispiel Obmann Karl-Heinz Mustermann', 'Verein Beispiel'],
+      ['Verein Beispiel Obmann Max A. Mustermann', 'Verein Beispiel'],
+      ['Verein Beispiel Obmann M. Mustermann', 'Verein Beispiel'],
+      ['Verein Beispiel Obmannstellvertreterin Maria Mustermann', 'Verein Beispiel'],
+      ['Universität Wien Dekan Max Mustermann', 'Universität Wien'],
+      ['Universität Wien, die Rektorin Maria Mustermann', 'Universität Wien'],
+      ['Universität Wien, Obfrau Mustermann', 'Universität Wien'],
+      ['Verein Beispiel - HR Mustermann, Max', 'Verein Beispiel'],
+      // Behind a department, and the function in brackets.
+      ['Verein Beispiel - Rechtsabteilung Mustermann, Max', 'Verein Beispiel'],
+      ['Universität Wien, Mustermann, Max (Vorsitzender)', 'Universität Wien'],
+      // A sole trader behind an organisation.
+      ['Verein Beispiel; Max Mustermann e.U.', 'Verein Beispiel'],
+      ['Verein Beispiel - Tabak Trafik Max Mustermann e.U.', 'Verein Beispiel'],
+      // Typed in lower case, beside words that are not.
+      ['Universität Wien; Rechtsabteilung max mustermann', 'Universität Wien'],
+      ['Universität Wien, max mustermann (Obmann)', 'Universität Wien'],
+      // „Albrecht" is no field of law.
+      ['Verein Beispiel; Albrecht Mustermann', 'Verein Beispiel'],
+      ['Universität Wien, Mustermann Ruprecht', 'Universität Wien'],
+      // In brackets.
+      ['Beispiel AG (Max Mustermann)', 'Beispiel AG'],
+      ['Verein Beispiel (Mag. Max Mustermann)', 'Verein Beispiel'],
+      ['Verein Beispiel (Mustermann, Max)', 'Verein Beispiel'],
+      ['Verein Beispiel (Obmann Max Mustermann)', 'Verein Beispiel'],
+      ['Verein Beispiel (Max Mustermann, Obmann)', 'Verein Beispiel'],
+      ['Verein Beispiel (MAX MUSTERMANN)', 'Verein Beispiel'],
+      ['Universität Graz; Institut für öffentliches Recht (i.A. Max Mustermann)', 'Universität Graz; Institut für öffentliches Recht'],
+    ])('%s → %s (precaution)', (raw, printed) => {
+      expect(classifySubmitter(raw, 'I')).toEqual({ kind: 'organisation', name: printed })
+    })
+
+    it.each([
+      'Max Mustermann und Maria Muster - Verein Beispiel',
+      'Max Mustermann/Maria Muster: Verein Beispiel',
+      'Anna und Max Mustermann, Verein Beispiel',
+      'MAX MUSTERMANN - Verein Beispiel',
+      'MUSTERMANN Max - Verein Beispiel',
+      'M. Mustermann - Verein Beispiel',
+      'Max Mustermann jun. - Verein Beispiel',
+      'HR Max Mustermann - Verein Beispiel',
+      'Mustermann (Universität Wien) - Mag. Max',
+      'Maria Mustermann mit Team, Bürgermeisterin der Stadtgemeinde Beispiel',
+      'Maria Mustermann mit Team, stellvertretende Leiterin der Diözese Linz',
+      'Tabak Trafik Max von Mustermann e.U.',
+      'Tabak Trafik Max A. Mustermann e.U.',
+      'max mustermann (Universität Wien)',
+      'mustermann, max - Verein Beispiel',
+      'Max Mustermann (Wirtschaftskammer Tirol, Abteilung Recht)',
+      'Max Mustermann (Universität Graz; Institut für öffentliches Recht)',
+      'Mustermann, Max, Universität Graz; Institut für öffentliches Recht',
+      'Rechtsabteilung max mustermann, Universität Wien',
+      // Cut before „vertreten durch", only the surname would be left.
+      'Mustermann, vertreten durch Beispiel Rechtsanwälte GmbH',
+      'Mustermann i.A. Verein Beispiel',
+    ])('%s → person (precaution)', (raw) => {
       expect(classifySubmitter(raw, 'I')).toEqual({ kind: 'person', name: null })
     })
 
@@ -599,6 +679,15 @@ describe('classifySubmitter', () => {
         'Johannes Kepler Universität - JKU',
         'Gesunde Gemeinde Weibern, Aistersheim, Rottenbach',
         'Globale Verantwortung - Arbeitsgemeinschaft für Entwicklung und Humanitäre Hilfe',
+        // Capitals, short names in brackets and the plural „Rechtsanwälte" are no person's.
+        'OMAS GEGEN RECHTS - Plattform für zivilgesellschaftlichen Protest',
+        'Studienvertretung Physik (StV Physik)',
+        'Landwirtschaftskammer Österreich; Rechts-, Sozial-, Steuer- und Umweltpolitik',
+        'ARGE der SchuldirektorInnen Tirols, ARGE der PflegedirektorInnen Tirols',
+        'Verbund AG, Leiterin Konzernrecht',
+        'DLA Piper Weiss-Tessbach, Rechtsanwälte GmbH',
+        'V.EFB (Verein zur Verleihung des Zertifikates eines Entsorgungsfachbetriebes)',
+        'Institut für Römisches Recht, Juristische Dogmengeschichte und Allgemeine Privatrechtsdogmatik',
       ]) {
         expect(classifySubmitter(name, 'I'), name).toEqual({ kind: 'organisation', name })
       }

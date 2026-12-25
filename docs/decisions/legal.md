@@ -1,6 +1,7 @@
 ---
 paths:
-  - "server/utils/parliament/{privacy,list142,orgAllowlist,organisations}.ts"
+  - "server/utils/parliament/{privacy,list142,orgAllowlist,organisations,lastgood}.ts"
+  - "server/plugins/lastGoodStatements.ts"
   - "server/utils/zaehlung/**"
   - "scripts/audit/classifier.ts"
   - "server/utils/annex/annexSource.ts"
@@ -115,34 +116,42 @@ an entry holds, and the other areas: `docs/decisions.md`.
   anything reaches the SSR payload. When in doubt a submitter is a person: an
   organisation shown as „Privatperson" is a cosmetic bug, a published name is
   a legal risk.
-- **What is stored is held against today's classifier too.** The last list
-  of Stellungnahmen of each draft stays on the server as a file
-  (`parliament/lastgood.ts`). A name in it is served only where today's
-  classifier prints it (22.10.2026), and at every start the names it
-  withholds are deleted from the files (25.12.2026, maintainer), so a
-  tightening reaches what was stored before it. That day: 106 rows in 57 of
-  4,173 lists.
+- **What is stored is held against today's classifier too:** a record
+  outlives the rules that wrote it. The last list of Stellungnahmen of each
+  draft stays on the server as a file (`parliament/lastgood.ts`). A name in
+  it is served only where today's classifier prints it (22.10.2026), and at
+  every start the names it withholds are deleted from the files (25.12.2026,
+  maintainer), so a tightening reaches what was stored before it.
 - **The naming segment decides.** „Nachname, Vorname; Universität Salzburg"
   is a person with an affiliation. A person attached behind an organisation's
   name is cut off; an e.U. counts as a natural person (§12.14).
 - **A dash with a space on both sides ends a part, as a comma does; so does
   a colon** (25.12.2026, `partsOf`). GP XXI to XXV write „<Vorname
   Nachname> - <Verein …>" and „<Organisation> - <Nachname Vorname>" where
-  later periods write the semicolon, and no rule read the dash. With the
-  shapes no list knew (a function behind the name, „KommR.", „Dkfm.",
-  „von" or an initial inside it, „<Trade> <Vorname Nachname> e.U.") 27
-  rows carried a person's name, 25 of them in XXI to XXV and two in XXVII.
-  Found by reading the printed names of all periods, not a sample. Two or
-  three capitalised words beside a dash are a person until someone has read
-  them: 36 organisations named that way stand in `ORG_ALLOWLIST`, and
-  `SUBJECT_RE` holds the words that make a part a department („Zentrale
-  Dienste - Rechtsangelegenheiten"); it says what is no name, never what
-  may be printed. Where a title gives away the first name alone, the
-  surname before it is cut too (`personPartIndex`), and a head that keeps no
-  word of an organisation after the cut is a person's. Known limit: a surname
-  and a first name as two bare comma parts behind an organisation
-  („<Verein>, <Nachname>, <Vorname>") read like a list of places; no row
-  has that shape.
+  later periods write the semicolon, and no rule read the dash: names of
+  persons were printed. Found by reading the printed names of all periods,
+  not a sample. Two or three capitalised words beside a dash are a person
+  until someone has read them. The organisations named that way stand in
+  `ORG_ALLOWLIST`, and `SUBJECT_RE` holds the words that make a part a
+  department („Zentrale Dienste - Rechtsangelegenheiten"); such a word is
+  never itself a reason to print. What counts as a name (`FULL_NAME`, a name
+  typed in capitals, several persons joined by „und") and as a function
+  (`FUNCTIONS`) is written once and read in every position: before and
+  behind a separator, in brackets, before „e.U.". Where a title stands with
+  the first name alone, or in a part of its own, the surname before it is
+  cut too (`personPartIndex`). A head that keeps no word of an organisation
+  after a cut is a person's, whichever rule cut it.
+- **What no rule recognises** (25.12.2026; made-up shapes, no row of list
+  142 has one): a surname alone before a dash („<Nachname> - <Verein …>") or
+  behind an organisation, since organisations write their short name there
+  („Südwind - …", „Clio - …": a rule for it would hide some 270 of them); a
+  surname alone behind a department („Sektion Bildung <Nachname>"); a
+  surname and a first name as two bare comma parts behind an organisation
+  („<Verein>, <Nachname>, <Vorname>"), which read like a list of places; a
+  name in lower case behind a function. The branch's review found the other
+  gaps by combining made-up names, titles, functions, organisations and
+  separators, old rules against new: beside the corpus comparison that is
+  the check to repeat, for the corpus shows only what has been filed.
 - **An office beside a bare name is a person,** in whatever order the two
   stand: „Landesvolksanwältin <Vorname Nachname>" is withheld, while
   „Landesumweltanwalt Tirol" is the office and is named. Only the word for
@@ -215,8 +224,6 @@ an entry holds, and the other areas: `docs/decisions.md`.
   publishes nothing, and `ORG_ALLOWLIST` outranks the flag: it is a person's
   statement that a name is an organisation whose staff registered privately
   (`classifySubmitter`).
-- **A stored name is held against today's classifier** before it is served:
-  a record outlives the rules that wrote it.
 - **A change to `privacy.ts` is validated by a corpus comparison, not by
   tests:** old against new over every list-142 row, every newly public name
   read by hand. Tests alone have missed real leaks (§12.14). How: classify

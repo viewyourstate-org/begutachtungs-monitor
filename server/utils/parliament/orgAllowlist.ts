@@ -327,4 +327,24 @@ export const ORG_ALLOWLIST = new Map<string, string | null>([
   ['via donau - österreichische wasserstraßen-gesellschaft mbh', null],
   ['vier pfoten - stiftung für tierschutz gemeinnützige privatstiftung', null],
   ['vier pfoten - stiftung für tierschutz, gemeinnützige privatstiftung und vier pfoten international gemeinnützige privatstiftung', null],
+
+  // The same day, when a name typed in capitals began to count as one beside
+  // a dash, a comma or in brackets, and a head had to keep an organisation
+  // word after every cut („Die Grünen <Vorname Nachname> …").
+  ['akv europa - alpenländischer kreditorenverband', null],
+  ['arche noah, gesellschaft für die erhaltung der kulturpflanzenvielfalt und ihre entwicklung', null],
+  ['die grünen', null],
+  ['institut für nachschulung und fahrerrehabilitation (infar kärnten)', null],
+  ['men via - männergesundheitszentrum wien', null],
+  ['pro vita - bewegung für menschenrecht auf leben', null],
+  ['vier pfoten - stiftung für tierschutz', null],
+  ['österreichische lehrerinnen initiative (öli-ug ahs)', null],
+  ['ökobüro, global 2000, greenpeace, wwf, vier pfoten, justice and environment', null],
+
+  // Printed for a longer string than themselves („…; Publikumsrat"), and read
+  // as a person when a stored list is checked again: every start deleted them
+  // from the files the live page had just written (`recheckStoredStatement`).
+  ['österreichischer rundfunk, orf', null],
+  ['rechtswissenschaftliche fakultät, universität wien', null],
+  ['tatzenfreunde, tierschutz initiative innviertel', null],
 ])
