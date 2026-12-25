@@ -70,6 +70,11 @@
  *     practice, held by no code: a recording needs this sentence changed
  *     first;
  *   - processors and locations: deploy/infrastructure.md;
+ *   - the stored lists of Stellungnahmen hold no private person's name
+ *     (25.12.2026, maintainer): server/utils/parliament/lastgood.ts writes
+ *     what the classifier lets through, and server/plugins/
+ *     lastGoodStatements.ts deletes at every start what a newer classifier
+ *     withholds. One file per Ministerialentwurf, none for a Land's draft;
  *   - what the maps keep of a draft as a file (25.12.2026, maintainer): the
  *     fact and its fingerprint, server/utils/cache/factStore.ts. The
  *     entries on the server were searched for a person's name that day:

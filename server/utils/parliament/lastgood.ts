@@ -38,7 +38,8 @@
  * PURE MODULE — only relative imports and node: builtins, so vitest can
  * execute it directly.
  */
-import { mkdir, readdir, readFile, rename, rm, stat, writeFile } from 'node:fs/promises'
+import { renameSync } from 'node:fs'
+import { mkdir, readdir, readFile, rm, stat, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import type { StatementMeta } from '../../../shared/types'
 import { GP_RE } from '../../../shared/utils/gp'
@@ -142,17 +143,29 @@ let tmpSeq = 0
  * Write-then-rename: a crash mid-write must not leave a truncated record
  * where a valid one was. The temp file is a sibling, so the rename stays
  * inside one filesystem and is atomic. Throws, and leaves no temp file.
+ *
+ * `superseded` is asked last, with nothing between the answer and the
+ * rename, which is synchronous for that: where it says yes the record on
+ * disk stays, and the answer is false.
  */
-async function writeRecord(file: string, record: object): Promise<void> {
+async function writeRecord(file: string, record: object, superseded = () => false): Promise<boolean> {
   const tmp = `${file}.${process.pid}-${++tmpSeq}${TMP_SUFFIX}`
   try {
     await writeFile(tmp, JSON.stringify(record), 'utf8')
-    await rename(tmp, file)
+    if (superseded()) {
+      await rm(tmp, { force: true })
+      return false
+    }
+    renameSync(tmp, file)
+    return true
   } catch (err) {
     await rm(tmp, { force: true }).catch(() => {})
     throw err
   }
 }
+
+/** While a sweep runs, the records a live fetch has begun to write; null otherwise. */
+let savedDuringSweep: Set<string> | null = null
 
 /**
  * Writes the record for one ME. Never throws: persistence is a fallback,
@@ -165,6 +178,7 @@ export async function saveLastGoodStatements(
 ): Promise<void> {
   const file = recordPath(gp, inr)
   if (!file) return
+  savedDuringSweep?.add(file)
   try {
     await mkdir(stateDir(), { recursive: true })
     await writeRecord(file, { version: RECORD_VERSION, ...record })
@@ -240,10 +254,20 @@ export interface LastGoodSweep {
  * before and after.
  *
  * One record at a time, so a start does not hold them all in memory. A
- * record a live fetch rewrites meanwhile is left alone: its names were
- * classified a moment ago.
+ * record a live fetch writes meanwhile is left alone, its names were
+ * classified a moment ago; the older list must not take its place.
  */
 export async function sweepLastGoodStatements(now: number = Date.now()): Promise<LastGoodSweep> {
+  // Set before the first await, so that no save slips in unseen.
+  const live = (savedDuringSweep = new Set<string>())
+  try {
+    return await sweepRecords(now, live)
+  } finally {
+    savedDuringSweep = null
+  }
+}
+
+async function sweepRecords(now: number, live: ReadonlySet<string>): Promise<LastGoodSweep> {
   const swept: LastGoodSweep = { records: 0, names: 0, failed: 0 }
   const dir = stateDir()
   let files: string[]
@@ -257,9 +281,8 @@ export async function sweepLastGoodStatements(now: number = Date.now()): Promise
   for (const name of files) {
     const file = join(dir, name)
     try {
-      const { mtimeMs } = await stat(file)
       if (name.endsWith(TMP_SUFFIX)) {
-        if (now - mtimeMs > STRAY_TMP_AGE_MS) await rm(file, { force: true })
+        if (now - (await stat(file)).mtimeMs > STRAY_TMP_AGE_MS) await rm(file, { force: true })
         continue
       }
       if (!name.endsWith('.json')) continue
@@ -267,8 +290,7 @@ export async function sweepLastGoodStatements(now: number = Date.now()): Promise
       if (!Array.isArray(record.items)) continue
       const items = record.items.map(keptStatement)
       const names = items.filter((item, i) => item !== record.items![i]).length
-      if (names === 0 || (await stat(file)).mtimeMs !== mtimeMs) continue
-      await writeRecord(file, { ...record, items })
+      if (names === 0 || !(await writeRecord(file, { ...record, items }, () => live.has(file)))) continue
       swept.records++
       swept.names += names
     } catch {

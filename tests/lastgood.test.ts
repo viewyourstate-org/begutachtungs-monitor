@@ -324,6 +324,23 @@ describe('last-good statements store', () => {
     expect((await readdir(join(dir, 'statements'))).sort()).toEqual(['XXVIII-1.json', 'XXVIII-2.json', 'XXVIII-88.json.1-2.tmp'])
   })
 
+  /* The sweep reads a record, then writes it back without the names. A list
+   * a live fetch saved in between is newer and must stay. */
+  it('leaves a record alone that a live fetch writes while the sweep runs', async () => {
+    await mkdir(join(dir, 'statements'), { recursive: true })
+    const stale = { version: 1, items: [statement({ submitterName: 'Muster, Max; Universität Musterstadt' })], fetchedAt: '2026-09-18T00:00:00.000Z' }
+    const fresh = { items: [statement(), statement({ citation: '2/SN-88/ME' })], unlisted: 0, fetchedAt: '2026-12-25T00:00:00.000Z' }
+    const inrs = Array.from({ length: 20 }, (_, i) => i + 1)
+    await Promise.all(inrs.map((inr) => writeFile(recordFile('XXVIII', inr), JSON.stringify(stale), 'utf8')))
+
+    const sweep = sweepLastGoodStatements()
+    await Promise.all(inrs.map((inr) => saveLastGoodStatements('XXVIII', inr, fresh)))
+
+    expect(await sweep).toEqual({ records: 0, names: 0, failed: 0 })
+    for (const inr of inrs) expect(await loadLastGoodStatements('XXVIII', inr)).toEqual(fresh)
+    expect((await readdir(join(dir, 'statements'))).filter((name) => name.endsWith('.tmp'))).toEqual([])
+  })
+
   it('has nothing to sweep before the first record is stored', async () => {
     expect(await sweepLastGoodStatements()).toEqual({ records: 0, names: 0, failed: 0 })
   })

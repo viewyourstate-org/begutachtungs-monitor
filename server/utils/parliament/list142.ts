@@ -248,11 +248,14 @@ export function servedStatement(stored: StoredStatement): StatementMeta {
  * stopped publishing names it had published before — a person whose name
  * the form rules could not read, in front of an affiliation (23.09.); the
  * person behind an organisation's head, and the „*" separator of GP XXVI
- * (28.09.); the sole trader and the function before a name (30.09.). A
- * record keeps its names until the next successful fetch overwrites it, and
- * that fetch is exactly what does not come while list 142 has dropped a
- * draft — for days, the case the store exists for. So a record from 18.09.
- * went on serving what the 18.09. classifier let through. Measured on the
+ * (28.09.); the sole trader and the function before a name (30.09.). Until
+ * this check a record kept them until the next successful fetch overwrote
+ * it, and that fetch is exactly what does not come while list 142 has
+ * dropped a draft — for days, the case the store exists for. So a record
+ * from 18.09. went on serving what the 18.09. classifier let through. Since
+ * 25.12.2026 every start deletes such names from the files as well
+ * (`sweepLastGoodStatements`); this check stays, for a record is served
+ * while the sweep still runs. Measured on the
  * 596 local records of 22.10.2026: 292 stored organisation names fail
  * today's classifier, 289 of them in the 101 records of 18.09.
  *
