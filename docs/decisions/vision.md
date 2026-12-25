@@ -865,6 +865,11 @@ table. What an entry holds, and the other areas: `docs/decisions.md`.
   day; „Im RIS heute" before). The other two columns are named too, at every
   document: „Angabe" and „Erklärung" (maintainer, the same day). Where the rows are stacked, on a
   phone, no names stand over them.
+- **The „Text" of the beschlossene Text and of the Gesetzblatt say what sets
+  them apart** (maintainer, 25.12.2026, who asked what the difference is): the
+  one is what was voted on and does not apply yet, the other the official
+  version, without which the law cannot come into force. Both said „in
+  Paragraphen gegliedert" and little else.
 - **The place to act is blue** (maintainer, 24.12.2026; `ACT_CARD_CLASS`):
   „Was kann ich tun?" wears the card of a door without a Frist, in its calm
   tone, and the link to it is blue too. As a white sheet it looked like the

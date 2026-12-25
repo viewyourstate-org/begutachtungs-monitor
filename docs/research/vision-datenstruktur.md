@@ -182,13 +182,13 @@ Schritt auf dem Weg eines Gesetzes.
 
 | Angabe | Erklärung | Heute |
 |---|---|---|
-| **Text** | in Paragraphen gegliedert, mit allen Änderungen, die beschlossen wurden | in drei Ländern, als Dokument; in Kärnten und Tirol für Programme gesperrt |
+| **Text** | was der Nationalrat oder der Landtag beschlossen hat, mit allen Änderungen und in Paragraphen gegliedert. Das Gesetz gilt damit noch nicht | in drei Ländern, als Dokument; in Kärnten und Tirol für Programme gesperrt |
 
 ### Gesetzblatt · Kundmachung im RIS · RIS‑Format
 
 | Angabe | Erklärung | Bereits im RIS |
 |---|---|---|
-| **Text** | in Paragraphen gegliedert | ja, als XML |
+| **Text** | die amtliche Fassung, in Paragraphen gegliedert. Erst mit ihr kann das Gesetz in Kraft treten | ja, als XML |
 | **EU‑Richtlinie** | Nummer der Richtlinie, oder „keine“ | `CelexNummer`, freiwillig |
 
 „Station davor“ ist hier die Vorlage oder der Antrag, bei allen im selben Feld.

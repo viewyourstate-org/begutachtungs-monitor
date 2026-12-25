@@ -184,7 +184,7 @@ const DOKUMENTE = [
     felder: [
       { name: 'Tag', text: 'wann das Gesetz beschlossen wurde', imRis: 'nein' },
       { name: 'Station davor', text: 'die Adresse der Vorlage oder des Antrags', imRis: 'nein' },
-      { name: 'Text', text: 'in Paragraphen gegliedert, mit allen Änderungen, die beschlossen wurden', imRis: 'nein' },
+      { name: 'Text', text: 'was der Nationalrat oder der Landtag beschlossen hat, mit allen Änderungen und in Paragraphen gegliedert. Das Gesetz gilt damit noch nicht', imRis: 'nein' },
     ],
   },
   {
@@ -193,7 +193,7 @@ const DOKUMENTE = [
     felder: [
       { name: 'Tag', text: 'wann es kundgemacht wurde', imRis: 'ja' },
       { name: 'Station davor', text: 'die Adresse der Vorlage oder des Antrags, bei allen zehn im selben Feld', imRis: 'teils' },
-      { name: 'Text', text: 'in Paragraphen gegliedert', imRis: 'ja' },
+      { name: 'Text', text: 'die amtliche Fassung, in Paragraphen gegliedert. Erst mit ihr kann das Gesetz in Kraft treten', imRis: 'ja' },
       { name: 'EU‑Richtlinie', text: 'die Nummer der Richtlinie, die das beschlossene Gesetz umsetzt, zum Beispiel 32023L2413', imRis: 'ja' },
     ],
   },
