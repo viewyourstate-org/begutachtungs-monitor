@@ -47,6 +47,10 @@ usePageSeo({
 
 const { data, status, error, refresh } = useFetch<ZugriffePayload>('/api/zugriffe', { lazy: true })
 
+/** The site's address changed while the count ran on: said once, where the days begin. */
+const { siteUrl, siteMove } = useRuntimeConfig().public
+const umzug = siteMove.day && siteMove.from ? { ...siteMove, to: new URL(siteUrl).host } : null
+
 /** Two weeks stand, so this week reads against the one before it; the rest behind `ListMore`. */
 const TAGE_STEP = 14
 const tage = usePagedList(() => data.value?.tage ?? [], TAGE_STEP, [])
@@ -271,6 +275,10 @@ const KLASSE_ENTFALLEN = new Set(['so-funktionierts', 'eu-wege', 'datenlage'])
               Monitors fehlen meist, und nicht jedes Programm gibt sich zu
               erkennen, ein Teil der Seitenaufrufe kann also von Software
               stammen.
+            </p>
+            <p v-if="umzug">
+              Seit {{ formatDateDe(umzug.day) }} läuft der Monitor unter
+              {{ umzug.to }}, davor lief er unter {{ umzug.from }}.
             </p>
             <ZugriffeChart :tage="stats.tage" class="mt-6" />
             <!-- The pager stands at the foot inside the frame. -->

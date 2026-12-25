@@ -240,8 +240,15 @@ describe('herkunftHost', () => {
     expect(herkunftHost('https://www.viewyourstate.org/', siteHosts('https://viewyourstate.org/at'))).toBeNull()
     expect(herkunftHost('https://viewyourstate.org/', siteHosts('https://www.viewyourstate.org'))).toBeNull()
     expect(herkunftHost('https://viewyourstate.org/', siteHosts('https://viewyourstate.org./at'))).toBeNull()
-    // A former address counts as outside, on purpose (see siteHosts).
-    expect(herkunftHost('https://begutachtungs-monitor.at/', siteHosts('https://viewyourstate.org/at'))).toBe('begutachtungs-monitor.at')
+  })
+
+  it('knows the hosts the site had before, which a tab opened before the move still names (25.12.2026)', () => {
+    const moved = siteHosts('https://neu.example', 'alt.example, noch-aelter.example')
+    for (const host of ['neu.example', 'www.neu.example', 'alt.example', 'www.alt.example', 'noch-aelter.example']) {
+      expect(herkunftHost(`https://${host}/`, moved), host).toBeNull()
+    }
+    expect(herkunftHost('https://nicht-alt.example/', moved)).toBe('nicht-alt.example')
+    expect(herkunftHost('https://alt.example/', siteHosts('https://neu.example', ''))).toBe('alt.example')
   })
 
   it('still counts when the configured address is unreadable', () => {

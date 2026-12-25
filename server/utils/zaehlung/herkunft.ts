@@ -7,30 +7,30 @@
  * (`strict-origin-when-cross-origin`); this holds for the ones that send
  * more.
  */
+import { bareHost } from '../http/addresses'
+
 const LOCAL = new Set(['localhost', '127.0.0.1'])
 
 /** Lower case, without the trailing dot of a fully qualified name. */
 const normaliseHost = (host: string) => host.toLowerCase().replace(/\.$/, '')
 
 /**
- * The site's own hosts, from `runtimeConfig.public.siteUrl`: its host and
- * the twin with or without `www.`, so the site keeps knowing itself when it
- * moves. A former address counts as an outside site, on purpose: after a
- * move it only redirects, so a visit that came through it really did
- * (maintainer, 04.12.2026). Worked out once per process. An unreadable
- * address gives none: the count then still runs and only local hosts are
- * left out, rather than the server refusing to start over an optional
- * count.
+ * The site's own hosts, each with its twin with or without `www.`: the one
+ * of `runtimeConfig.public.siteUrl`, so the site keeps knowing itself when
+ * it moves, and the ones it had before (`runtimeConfig.formerHosts`). A tab
+ * opened before a move goes on in the site and sends the former host as its
+ * referrer; counted as an outside site, the monitor itself would stand among
+ * the domains visits come from. A link on somebody else's page is counted by
+ * that page either way: a redirect does not change the referrer. Until
+ * 25.12.2026 a former host counted as outside, on the assumption that the
+ * redirect named it (maintainer, both). Worked out once per process. An
+ * unreadable address gives no host: the count then still runs, rather than
+ * the server refusing to start over an optional count.
  */
-export function siteHosts(siteUrl: string): ReadonlySet<string> {
-  let host: string
-  try {
-    host = new URL(siteUrl).hostname
-  } catch {
-    return new Set()
-  }
-  const bare = normaliseHost(host).replace(/^www\./, '')
-  return bare ? new Set([bare, `www.${bare}`]) : new Set()
+export function siteHosts(siteUrl: string, formerHosts = ''): ReadonlySet<string> {
+  const present = URL.canParse(siteUrl) ? new URL(siteUrl).hostname : ''
+  const own = [present, ...formerHosts.split(',')].map(bareHost).filter(Boolean)
+  return new Set(own.flatMap((bare) => [bare, `www.${bare}`]))
 }
 
 const MAX_HOST_LENGTH = 100

@@ -27,7 +27,8 @@ import { createZaehlung, zaehlVerzeichnis } from '../utils/zaehlung/speicher'
 const DEFAULT_FLUSH_S = 5 * 60
 
 export default defineNitroPlugin((nitroApp) => {
-  const ownHosts = siteHosts(useRuntimeConfig().public.siteUrl)
+  const config = useRuntimeConfig()
+  const ownHosts = siteHosts(config.public.siteUrl, config.formerHosts)
   let warned = false
   const zaehlung = createZaehlung(zaehlVerzeichnis(), {
     // Once per process: a read-only directory must show in the journal, but

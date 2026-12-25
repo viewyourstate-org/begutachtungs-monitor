@@ -28,7 +28,7 @@ export interface SiteAddress {
 }
 
 /** A host to compare by: lower case, without port, trailing dot and `www.`. */
-function bareHost(host: string): string {
+export function bareHost(host: string): string {
   return host.trim().toLowerCase().replace(/:\d+$/, '').replace(/\.$/, '').replace(/^www\./, '')
 }
 

@@ -1,5 +1,8 @@
 import siteFeedbackGroups from './shared/data/site-feedback-groups.json'
 
+/** Where this site was until it moved to `siteUrl`. */
+const FORMER_HOST = 'begutachtungs-monitor.at'
+
 export default defineNuxtConfig({
   compatibilityDate: '2026-08-15',
   modules: ['@nuxt/ui', '@nuxt/eslint'],
@@ -46,6 +49,10 @@ export default defineNuxtConfig({
       // page's own file, not set by anyone: the thanks link there only then,
       // and the form is on every page, where the file itself must not ship.
       siteFeedbackShows: siteFeedbackGroups.rounds.length > 0,
+      // The day the site moved here, and from where: `/zugriffe` says it,
+      // since its count runs on across the move. A copy empties
+      // NUXT_PUBLIC_SITE_MOVE_DAY, and no sentence is shown.
+      siteMove: { day: '2026-12-25', from: FORMER_HOST },
     },
     // The hosts this site had before, comma-separated, without „www." (both
     // forms are meant): a link to one of them answers one 301 to `siteUrl`
@@ -53,7 +60,7 @@ export default defineNuxtConfig({
     // (`server/utils/http/addresses.ts`). The host still has to lead to this
     // server for as long as its links should work. Empty on a copy; override
     // via NUXT_FORMER_HOSTS.
-    formerHosts: 'begutachtungs-monitor.at',
+    formerHosts: FORMER_HOST,
   },
   // Nuxt 4.6.4 resolves an unset devServer.host to `{}` — an empty config
   // too — and `nuxt dev` dies on `options.hostname.toLowerCase` (05.11.2026).
