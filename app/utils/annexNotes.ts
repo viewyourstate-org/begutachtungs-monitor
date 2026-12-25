@@ -205,11 +205,12 @@ export function annexDroppedPagesNote(n: number): string | null {
  * Said only where the columns differ in that text: where they say the same,
  * nothing is lost.
  */
-const frontMatter = (unit: UnitKind): string => `vor dem ersten ${UNIT_WORD_DE[unit].oblique} druckt – etwa Titel oder Promulgationsklausel –, vergleicht der Monitor nicht`
+const frontMatter = (unit: UnitKind, of = ''): string =>
+  gapDe('outOfScope', `der Vergleich des Textes, den die Beilage${of} vor dem ersten ${UNIT_WORD_DE[unit].oblique} druckt, etwa Titel oder Promulgationsklausel. Die beiden Spalten unterscheiden sich in diesem Text.`)
 
 /** …inside the law's own group, where it needs no name (as `annexDoubtfulGroupNote`). `unit`: what that law counts in. */
 export function annexFrontMatterGroupNote(unit: UnitKind = 'paragraph'): string {
-  return gapDe('outOfScope', `Text, den die Beilage zu diesem Gesetz ${frontMatter(unit)}; die beiden Spalten unterscheiden sich darin.`)
+  return frontMatter(unit, ' zu diesem Gesetz')
 }
 
 /**
@@ -220,11 +221,11 @@ export function annexFrontMatterGroupNote(unit: UnitKind = 'paragraph'): string 
  */
 export function annexFrontMatterNotes(laws: readonly (string | null)[], unit: UnitKind = 'paragraph'): string[] {
   const out: string[] = []
-  if (laws.includes(null)) out.push(gapDe('outOfScope', `Text, den die Beilage ${frontMatter(unit)}; die beiden Spalten unterscheiden sich darin.`))
+  if (laws.includes(null)) out.push(frontMatter(unit))
   const named = laws.filter((l): l is string => l !== null)
   const quoted = named.map((l) => `„${l}“`)
   const list = quoted.length > 1 ? `${quoted.slice(0, -1).join(', ')} und ${quoted.at(-1)}` : quoted[0]
-  if (list) out.push(gapDe('outOfScope', `Text, den die Beilage zu einem Gesetz ${frontMatter('paragraph')}; bei ${list} unterscheiden sich die beiden Spalten darin.`))
+  if (list) out.push(frontMatter('paragraph', ` zu ${list}`))
   return out
 }
 

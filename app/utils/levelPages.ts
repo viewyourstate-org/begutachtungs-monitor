@@ -74,7 +74,7 @@ import { EU_MEMBER_STATE_NAME_DE, EU_PAGE_TITLE_DE } from '#shared/utils/eu'
 import { countLabelDe, formatDateDe } from '#shared/utils/format'
 import { type GapKind, gapDe, splitGap } from '#shared/utils/gaps'
 import { gpWindow } from '#shared/utils/gp'
-import { unreadLaenderGaps } from '#shared/utils/draftList/notes'
+import { type UnreadLandState, unreadLaenderGaps } from '#shared/utils/draftList/notes'
 import { LAND_CODES, LAND_NAME, laenderReadDe, landStationsReason, unansweredLandState } from '#shared/utils/laender'
 import { LAND_LIST_GAP_DE } from '#shared/utils/laenderCoverage'
 import { withoutNumberCounts } from '#shared/utils/landWithoutNumber'
@@ -1210,7 +1210,7 @@ export function bgblLawsOf(r: FederalLawsOfPeriod): BgblLaws {
   const notes = [
     ...(!r.available && (r.gap === 'unread' || r.gap === 'pending') ? [gapDe('unavailable', DE.failedSource.laws)] : []),
     ...(!r.available && r.gap === 'unlinked'
-      ? [gapDe('outOfScope', 'die Gesetze dieser Gesetzgebungsperiode ohne Entwurf; für sie ist nicht erfasst, welche Gesetze auf einen Ministerialentwurf zurückgehen.')]
+      ? [gapDe('outOfScope', 'die Gesetze dieser Gesetzgebungsperiode ohne Entwurf. Für diese Gesetzgebungsperiode ist nicht erfasst, welche Gesetze auf einen Ministerialentwurf zurückgehen.')]
       : []),
     ...[lawsReachNoteDe(r)].filter((n): n is string => n !== null),
   ]
@@ -1416,7 +1416,7 @@ export function rankedOutcomesLine(items: readonly Pick<DraftSummary, 'active'>[
 /* ------------------------------------------------------------------ */
 
 /** A Land whose source did not answer, answered and could not be read, or is not read at all. */
-export type UnreadLandSource = LandSourceState & { state: Exclude<LandSourceState['state'], 'ok'> }
+export type UnreadLandSource = LandSourceState & { state: UnreadLandState }
 
 /**
  * The Länder among `lands` that were not read, for the gap sentences

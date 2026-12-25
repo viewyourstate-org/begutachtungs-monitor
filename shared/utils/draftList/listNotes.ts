@@ -49,6 +49,7 @@ import {
   STATION_CONFLICT_PARTS,
   stationsUnavailableParts,
   treatyGapNotes,
+  type UnreadLand,
   unreadLaenderGaps,
   unreadStageDe,
   withoutDraftGapDe,
@@ -65,13 +66,6 @@ import { withoutNumberListParts } from '../landWithoutNumber'
 
 const valueOf = <T>(a: ListAnswer<T>): T | null => (a.state === 'ok' ? a.value : null)
 const retryingOf = (a: ListAnswer<unknown>): boolean => a.state === 'ok' && Boolean(a.retrying)
-
-/** A chosen Land an answer named unreadable or not read, or one a failed answer leaves unknown. */
-export interface UnreadableLand {
-  land: LandCode
-  state: Exclude<LandSourceState['state'], 'ok'>
-  listUrl: string | null
-}
 
 /**
  * The list's sentences and the states beside them, for the rows
@@ -117,17 +111,17 @@ export function listNotesOf(list: ListRows, filters: ListRowsFilters, sources: L
   /* A chosen Land that was not read: a failed answer counts as every
    * chosen Land unreadable, never as none open; a half on its way or not
    * asked names none. */
-  const unreadableLaender: UnreadableLand[] = !landsApply || halfStates.laender === 'loading' || halfStates.laender === 'off'
+  const unreadableLaender: UnreadLand[] = !landsApply || halfStates.laender === 'loading' || halfStates.laender === 'off'
     ? []
     : chosenLaender
-        .map((land): UnreadableLand | LandSourceState => laenderData?.sources.find((s) => s.land === land) ?? { land, state: unansweredLandState(land), listUrl: null })
-        .filter((s): s is UnreadableLand => s.state !== 'ok')
+        .map((land): UnreadLand | LandSourceState => laenderData?.sources.find((s) => s.land === land) ?? { land, state: unansweredLandState(land), listUrl: null })
+        .filter((s): s is UnreadLand => s.state !== 'ok')
   /* The Länder's request failed as a whole (06.12.2026): one sentence, not
    * one per Land — beside the Bund's rows only; without the Bund the list
    * box says it (`nothingReadable`). */
   const laenderFailed = bund && landsApply && halfStates.laender === 'failed'
-  /* A sentence per Land where an answer named the Land unreadable, and for
-   * one that is not read whatever the answer. */
+  /* The Länder the list names: each an answer named unreadable, and one
+   * that is not read whatever the answer. */
   const listedUnreadableLaender = halfStates.laender === 'failed' ? unreadableLaender.filter((s) => s.state === 'outOfScope') : unreadableLaender
   /* Every source the list asked failed (30.11.2026); and none of them is
    * read (24.12.2026, `LAND_DRAFTS_CLOSED`), which is no failure. */
@@ -204,7 +198,7 @@ export function listNotesOf(list: ListRows, filters: ListRowsFilters, sources: L
     : []
   const lawsGaps: ListGap[] = lawsUnreadable ? [listGapOf('lawsUnreadable', 'unavailable', [LAWS_UNREADABLE_DE])] : []
   // Its laws or motions can stand beside it: a bare name would not say what of the Land is missing.
-  const landGaps = unreadLaenderGaps(listedUnreadableLaender, 'die Entwürfe von ')
+  const landGaps = unreadLaenderGaps(listedUnreadableLaender, { one: (land) => laenderFailedTerm([land]), many: 'die Entwürfe der Länder ' })
   const sourceGaps: ListGap[] = [
     ...lawsGaps,
     ...(lawsReachNote ? [listGapOfText('lawsReach', lawsReachNote)] : []),
@@ -350,7 +344,6 @@ export function listNotesOf(list: ListRows, filters: ListRowsFilters, sources: L
     unreadStageCount,
     unreadableLaender,
     laenderFailed,
-    listedUnreadableLaender,
     landWithoutNumberGaps,
     /* What was not read, for `/suche`, which shows of the list's sentences these alone. */
     unreadGaps: mergeListGaps([...lawsGaps, ...landLawsGaps, ...landGaps, ...landWithoutNumberGaps]),
@@ -358,9 +351,7 @@ export function listNotesOf(list: ListRows, filters: ListRowsFilters, sources: L
     nothingRead,
     ohneSilentLaender,
     landLawsBeyondReach,
-    unreadableLandLaws,
     landLawsRead,
-    lawsUnreadable,
     chainUnlinkedPeriod,
     stationsUnavailable,
     stationConflict,

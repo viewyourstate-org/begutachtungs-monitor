@@ -331,7 +331,7 @@ const annexSides = computed(() => {
     .filter(([, refs]) => refs.length)
     .map(([station, refs]) => ({ station, label: LAND_TEXT_LABEL[station], refs }))
 })
-const ANNEX_NOTE_DE = gapDe('outOfScope', 'Anlagen, die als eigene Dokumente neben dem Gesetzestext stehen. Verglichen ist der Gesetzestext ohne sie.')
+const ANNEX_NOTE_DE = gapDe('outOfScope', 'Anlagen, die als eigene Dokumente neben dem Gesetzestext stehen. Verglichen ist der Gesetzestext ohne diese Anlagen.')
 /* The numbers §§ move to, per group (26.10.2026): a § struck or withheld
    under such a number is the one in force there, „§ 33 (alt)" — beside
    „§ 34 → § 33" it read as the same §. Not narrowed by a search. */

@@ -12,6 +12,7 @@ import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { answerOf, LIST_REQUEST_URLS } from './helpers/draftListFixtures'
+import { leadWordsTwice, pointsBack } from './helpers/gapRules'
 import type { FakeEvent } from './helpers/nitroGlobals'
 import type { LaenderResponse, LandCode, LandLaw, LandLawsResponse } from '../shared/types'
 import type * as ClosedSources from '../shared/utils/closedSources'
@@ -104,7 +105,7 @@ describe('the list of sources that are not read', () => {
     for (const s of CLOSED_SOURCES) expect(safeExternalUrl(`https://${s.host}/`), s.host).not.toBeNull()
   })
   it('gives each entry the reason its sentences state: drafts are refused, motions unasked', () => {
-    // `landDraftsClosedDe` and `landRegisterClosedDe` each say one reason. An entry with the other needs a sentence of its own before this changes.
+    // `landDraftsClosedDe`, `landRegisterClosedDe` and `closedReasonDe` each say one reason. An entry with the other needs a sentence of its own before this changes.
     const why = (prefix: string) => [...new Set(CLOSED_SOURCES.filter((s) => s.key.startsWith(prefix)).map((s) => s.why))]
     expect(why('entwuerfe-')).toEqual(['refused'])
     expect(why('antraege-')).toEqual(['unasked'])
@@ -305,6 +306,17 @@ describe('Kärnten, whose drafts are not read', () => {
     expect(listOf(['ktn']).notes).toMatchObject({ nothingRead: true, landLawsRead: true })
   })
 
+  /* The frozen lists (`tests/mergeGaps.test.ts`) know no closed source: here the reasons of today's stand together. */
+  it('stands with the other closed sources under one lead word, each reason naming its own', () => {
+    for (const laender of [...LAND_CODES.map((l) => [l]), [...LAND_CODES]]) {
+      for (const query of [{}, { begutachtung: 'unzugeordnet' }, { begutachtung: 'ohne' }, { station: 'bgbl' }, { eu: 'umsetzung' }] as Record<string, string>[]) {
+        const { gaps } = listOf(laender, query).notes
+        expect(leadWordsTwice(gaps), `${laender.join()} ${JSON.stringify(query)}`).toEqual([])
+        expect(gaps.map((g) => g.text).filter(pointsBack)).toEqual([])
+      }
+    }
+  })
+
   it('is named where the Länder\'s answer failed as a whole, too', () => {
     expect(saysOf(listOf([...LAND_CODES], {}, 'laenderFailed'))).toEqual([expect.objectContaining({ kind: 'outOfScope', text: expect.stringContaining(`${REASON}.`) as string })])
   })
@@ -343,10 +355,10 @@ describe('Kärnten, whose drafts are not read', () => {
 describe('what a reader is told', () => {
   it('names the registers and the reason in one sentence, in the singular for one Land', () => {
     expect(landAntraegeGapNotesDe({ bgld: 'notFollowed', ktn: 'notFollowed', noe: 'notFollowed', ooe: 'notFollowed', sbg: 'notFollowed', stmk: 'ok', t: 'notFollowed', vbg: 'ok', w: 'notFollowed' })).toEqual([
-      'Nicht im Monitor: Initiativanträge in den Landtagen Burgenland, Kärnten, Niederösterreich, Oberösterreich, Salzburg, Tirol und Wien. Die Website des Landes Kärnten ist für Programme gesperrt. Tirols Landtag lässt seine Landtagsevidenz nicht von Programmen lesen. Ob der Monitor die Anträge aus Burgenland, Niederösterreich, Oberösterreich, Salzburg und Wien lesen darf, ist mit diesen Landtagen noch nicht geklärt.',
+      'Nicht im Monitor: Initiativanträge in den Landtagen Burgenland, Kärnten, Niederösterreich, Oberösterreich, Salzburg, Tirol und Wien. Die Website des Landes Kärnten ist für Programme gesperrt. Tirols Landtag lässt seine Landtagsevidenz nicht von Programmen lesen. Ob der Monitor die Initiativanträge der Landtage Burgenland, Niederösterreich, Oberösterreich, Salzburg und Wien lesen darf, ist mit diesen Landtagen noch nicht geklärt.',
     ])
     expect(landAntraegeGapNotesDe({ sbg: 'notFollowed' })).toEqual([
-      'Nicht im Monitor: Initiativanträge im Landtag Salzburg. Ob der Monitor die Anträge aus Salzburg lesen darf, ist mit dem Landtag noch nicht geklärt.',
+      'Nicht im Monitor: Initiativanträge im Landtag Salzburg. Ob der Monitor die Initiativanträge des Landtags Salzburg lesen darf, ist mit diesem Landtag noch nicht geklärt.',
     ])
   })
 

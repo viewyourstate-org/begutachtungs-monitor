@@ -1,8 +1,11 @@
 import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
-import { type ListGap, type ListGapPart, unreadLaenderGaps } from '../shared/utils/draftList/notes'
-import { splitGap } from '../shared/utils/gaps'
+import type { LandCode } from '../shared/types'
+import { euUnavailableParts, laenderFailedTerm, type ListGap, listGapOf, type ListGapPart, unreadLaenderGaps } from '../shared/utils/draftList/notes'
+import { TOPIC_DE } from '../shared/utils/draftList/topics'
+import { LAND_LIST_GAP_DE } from '../shared/utils/laenderCoverage'
 import { type GapInParts, mergeGapNotes, mergeGaps } from '../shared/utils/mergeGaps'
+import { leadWordsTwice, pointsBack } from './helpers/gapRules'
 
 describe('gaps of one place say each lead word once', () => {
   it('joins what is missing by semicolons and says the reasons after it', () => {
@@ -40,9 +43,16 @@ describe('gaps of one place say each lead word once', () => {
 
   it('says a reason two gaps share once', () => {
     expect(mergeGapNotes([
-      'Gerade nicht abrufbar: die Themen der Ministerialentwürfe. Diese Einträge fehlen in den Zahlen.',
-      'Gerade nicht abrufbar: das Thema von 3 Einträgen. Diese Einträge fehlen in den Zahlen.',
-    ])).toEqual(['Gerade nicht abrufbar: die Themen der Ministerialentwürfe; das Thema von 3 Einträgen. Diese Einträge fehlen in den Zahlen.'])
+      'Nicht im Monitor: Entwürfe vor Juni 2015. Der Monitor liest diese Entwürfe noch nicht.',
+      'Nicht im Monitor: Verordnungsentwürfe. Der Monitor liest diese Entwürfe noch nicht.',
+    ])).toEqual(['Nicht im Monitor: Entwürfe vor Juni 2015; Verordnungsentwürfe. Der Monitor liest diese Entwürfe noch nicht.'])
+  })
+
+  it('keeps two reasons in the same words where they lead to different pages', () => {
+    const gap = (what: string, href: string): GapInParts<ListGapPart> => ({ kind: 'outOfScope', parts: [{ text: `${what}. Beide stehen ` }, { text: 'im RIS', link: { href } }, { text: '.' }] })
+    const hrefs = (gaps: GapInParts<ListGapPart>[]) => mergeGaps(gaps, (kind, parts) => ({ kind, parts })).flatMap((g) => g.parts.flatMap((p) => (p.link && 'href' in p.link ? [p.link.href] : [])))
+    expect(hrefs([gap('der Entwurf', '/1'), gap('die Begründung', '/2')])).toEqual(['/1', '/2'])
+    expect(hrefs([gap('der Entwurf', '/1'), gap('die Begründung', '/1')])).toEqual(['/1'])
   })
 
   it('says it once, too, where one of the two carries it on with the way to the Land', () => {
@@ -118,28 +128,33 @@ describe('the Länder that were not read', () => {
     // A Land without an address stands as its name alone.
     expect(both!.parts.flatMap((p) => (p.link ? [p.text] : []))).toEqual(['Steiermark', 'Wien'])
   })
+
+  it('takes what is missing of them in the form their number asks for', () => {
+    const lead = { one: (land: LandCode) => laenderFailedTerm([land]), many: 'die Entwürfe der Länder ' }
+    expect(unreadLaenderGaps([at('stmk')], lead)[0]!.text).toBe('Gerade nicht abrufbar: die Entwürfe des Landes Steiermark – beim Land nachsehen.')
+    expect(unreadLaenderGaps([at('w', null)], lead)[0]!.text).toBe('Gerade nicht abrufbar: die Entwürfe Wiens.')
+    expect(unreadLaenderGaps([at('stmk'), at('t')], lead)[0]!.text).toBe('Gerade nicht abrufbar: die Entwürfe der Länder Steiermark und Tirol.')
+  })
 })
 
 /* The list's sentences over every case the oracle freezes (`tests/draftListOracle.test.ts`). */
 describe('the notes of a list of drafts', () => {
   const cases = JSON.parse(readFileSync(new URL('./fixtures/draftListOracle.json', import.meta.url), 'utf8')) as Record<string, { said: { gaps?: ListGap[] } }>
-  const said = Object.entries(cases).flatMap(([id, c]) => (c.said.gaps ?? []).map((gap) => ({ id, gap })))
+  const said = Object.entries(cases).map(([id, c]) => ({ id, gaps: c.said.gaps ?? [] }))
 
   it('say each lead word once, but for the one with a button of its own', () => {
-    const seen = new Set<string>()
-    const twice: string[] = []
-    for (const { id, gap } of said) {
-      if (!gap.kind || gap.parts.some((p) => p.link && 'action' in p.link)) continue
-      const key = `${id} · ${gap.kind}`
-      if (seen.has(key)) twice.push(key)
-      seen.add(key)
-    }
-    expect(seen.size).toBeGreaterThan(100)
-    expect(twice).toEqual([])
+    expect(said.filter((s) => s.gaps.some((g) => g.kind)).length).toBeGreaterThan(100)
+    expect(said.flatMap((s) => leadWordsTwice(s.gaps).map((kind) => `${s.id} · ${kind}`))).toEqual([])
   })
 
   it('open no reason with a word that points back: other gaps can stand between the two', () => {
-    const pointing = said.flatMap(({ gap }) => (gap.kind ? [splitGap(gap.text)!.rest] : [])).filter((t) => /[.;] (?:Sie|sie|Er|er|Es|es|Ihre|ihre|Seine|seine)\s/.test(t))
-    expect([...new Set(pointing)]).toEqual([])
+    const texts = [
+      ...said.flatMap((s) => s.gaps.map((g) => g.text)),
+      // Said beside other gaps on a Land's list and in its feed, which the frozen answers do not reach.
+      ...Object.values(LAND_LIST_GAP_DE),
+      ...(['alle', 'bund', 'laender'] as const).map((side) => listGapOf('eu', 'unavailable', euUnavailableParts(side)).text),
+      listGapOf('thema', 'unavailable', [TOPIC_DE.unavailable.before, TOPIC_DE.unavailable.strong, TOPIC_DE.unavailable.after]).text,
+    ]
+    expect([...new Set(texts.filter(pointsBack))]).toEqual([])
   })
 })

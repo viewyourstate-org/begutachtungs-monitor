@@ -12523,7 +12523,6 @@
      ]
     }
    ],
-   "lawsUnreadable": true,
    "carriedOverFrom": "XXVII",
    "unreadGaps": [
     {
@@ -12644,7 +12643,6 @@
      ]
     }
    ],
-   "lawsUnreadable": true,
    "carriedOverFrom": "XXVII",
    "unreadGaps": [
     {
@@ -12728,7 +12726,6 @@
      ]
     }
    ],
-   "lawsUnreadable": true,
    "unreadGaps": [
     {
      "id": "lawsUnreadable",
@@ -12896,7 +12893,6 @@
      ]
     }
    ],
-   "lawsUnreadable": true,
    "unreadGaps": [
     {
      "id": "lawsUnreadable",
@@ -14069,7 +14065,6 @@
      ]
     }
    ],
-   "lawsUnreadable": true,
    "carriedOverFrom": "XXVII",
    "unreadGaps": [
     {
@@ -14192,7 +14187,6 @@
      ]
     }
    ],
-   "lawsUnreadable": true,
    "carriedOverFrom": "XXVII",
    "unreadGaps": [
     {
@@ -14287,7 +14281,6 @@
      ]
     }
    ],
-   "lawsUnreadable": true,
    "stationsUnavailable": true,
    "unreadGaps": [
     {
@@ -14466,7 +14459,6 @@
      ]
     }
    ],
-   "lawsUnreadable": true,
    "unreadGaps": [
     {
      "id": "lawsUnreadable",
@@ -15551,10 +15543,10 @@
     {
      "id": "land-sbg+landAntrag-0",
      "kind": "unreadable",
-     "text": "Nicht lesbar: die Entwürfe von Salzburg – beim Land nachsehen; Initiativanträge im Landtag Salzburg.",
+     "text": "Nicht lesbar: die Entwürfe des Landes Salzburg – beim Land nachsehen; Initiativanträge im Landtag Salzburg.",
      "parts": [
       {
-       "text": "die Entwürfe von Salzburg – "
+       "text": "die Entwürfe des Landes Salzburg – "
       },
       {
        "text": "beim Land nachsehen",
@@ -15581,10 +15573,10 @@
     {
      "id": "land-sbg",
      "kind": "unreadable",
-     "text": "Nicht lesbar: die Entwürfe von Salzburg – beim Land nachsehen.",
+     "text": "Nicht lesbar: die Entwürfe des Landes Salzburg – beim Land nachsehen.",
      "parts": [
       {
-       "text": "die Entwürfe von Salzburg – "
+       "text": "die Entwürfe des Landes Salzburg – "
       },
       {
        "text": "beim Land nachsehen",
@@ -15645,10 +15637,10 @@
     {
      "id": "land-sbg+landAntrag-0",
      "kind": "unreadable",
-     "text": "Nicht lesbar: die Entwürfe von Salzburg – beim Land nachsehen; Initiativanträge im Landtag Salzburg.",
+     "text": "Nicht lesbar: die Entwürfe des Landes Salzburg – beim Land nachsehen; Initiativanträge im Landtag Salzburg.",
      "parts": [
       {
-       "text": "die Entwürfe von Salzburg – "
+       "text": "die Entwürfe des Landes Salzburg – "
       },
       {
        "text": "beim Land nachsehen",
@@ -15685,10 +15677,10 @@
     {
      "id": "land-sbg",
      "kind": "unreadable",
-     "text": "Nicht lesbar: die Entwürfe von Salzburg – beim Land nachsehen.",
+     "text": "Nicht lesbar: die Entwürfe des Landes Salzburg – beim Land nachsehen.",
      "parts": [
       {
-       "text": "die Entwürfe von Salzburg – "
+       "text": "die Entwürfe des Landes Salzburg – "
       },
       {
        "text": "beim Land nachsehen",
@@ -15749,10 +15741,10 @@
     {
      "id": "land-sbg+landAntrag-0",
      "kind": "unreadable",
-     "text": "Nicht lesbar: die Entwürfe von Salzburg – beim Land nachsehen; Initiativanträge im Landtag Salzburg.",
+     "text": "Nicht lesbar: die Entwürfe des Landes Salzburg – beim Land nachsehen; Initiativanträge im Landtag Salzburg.",
      "parts": [
       {
-       "text": "die Entwürfe von Salzburg – "
+       "text": "die Entwürfe des Landes Salzburg – "
       },
       {
        "text": "beim Land nachsehen",
@@ -15779,10 +15771,10 @@
     {
      "id": "land-sbg",
      "kind": "unreadable",
-     "text": "Nicht lesbar: die Entwürfe von Salzburg – beim Land nachsehen.",
+     "text": "Nicht lesbar: die Entwürfe des Landes Salzburg – beim Land nachsehen.",
      "parts": [
       {
-       "text": "die Entwürfe von Salzburg – "
+       "text": "die Entwürfe des Landes Salzburg – "
       },
       {
        "text": "beim Land nachsehen",
@@ -15847,10 +15839,10 @@
     {
      "id": "land-sbg",
      "kind": "unreadable",
-     "text": "Nicht lesbar: die Entwürfe von Salzburg – beim Land nachsehen.",
+     "text": "Nicht lesbar: die Entwürfe des Landes Salzburg – beim Land nachsehen.",
      "parts": [
       {
-       "text": "die Entwürfe von Salzburg – "
+       "text": "die Entwürfe des Landes Salzburg – "
       },
       {
        "text": "beim Land nachsehen",
@@ -15877,10 +15869,10 @@
     {
      "id": "land-sbg",
      "kind": "unreadable",
-     "text": "Nicht lesbar: die Entwürfe von Salzburg – beim Land nachsehen.",
+     "text": "Nicht lesbar: die Entwürfe des Landes Salzburg – beim Land nachsehen.",
      "parts": [
       {
-       "text": "die Entwürfe von Salzburg – "
+       "text": "die Entwürfe des Landes Salzburg – "
       },
       {
        "text": "beim Land nachsehen",
@@ -15941,10 +15933,10 @@
     {
      "id": "land-sbg+landAntrag-0",
      "kind": "unreadable",
-     "text": "Nicht lesbar: die Entwürfe von Salzburg – beim Land nachsehen; Initiativanträge im Landtag Salzburg.",
+     "text": "Nicht lesbar: die Entwürfe des Landes Salzburg – beim Land nachsehen; Initiativanträge im Landtag Salzburg.",
      "parts": [
       {
-       "text": "die Entwürfe von Salzburg – "
+       "text": "die Entwürfe des Landes Salzburg – "
       },
       {
        "text": "beim Land nachsehen",
@@ -15971,10 +15963,10 @@
     {
      "id": "land-sbg",
      "kind": "unreadable",
-     "text": "Nicht lesbar: die Entwürfe von Salzburg – beim Land nachsehen.",
+     "text": "Nicht lesbar: die Entwürfe des Landes Salzburg – beim Land nachsehen.",
      "parts": [
       {
-       "text": "die Entwürfe von Salzburg – "
+       "text": "die Entwürfe des Landes Salzburg – "
       },
       {
        "text": "beim Land nachsehen",
@@ -19443,10 +19435,10 @@
     {
      "id": "landLaws+land-w+landAntrag-1",
      "kind": "unavailable",
-     "text": "Gerade nicht abrufbar: die Gesetze des Landes Niederösterreich ohne zugeordneten Entwurf; die Entwürfe von Wien – beim Land nachsehen; Initiativanträge im Landtag Wien.",
+     "text": "Gerade nicht abrufbar: die Gesetze des Landes Niederösterreich ohne zugeordneten Entwurf; die Entwürfe Wiens – beim Land nachsehen; Initiativanträge im Landtag Wien.",
      "parts": [
       {
-       "text": "die Gesetze des Landes Niederösterreich ohne zugeordneten Entwurf; die Entwürfe von Wien – "
+       "text": "die Gesetze des Landes Niederösterreich ohne zugeordneten Entwurf; die Entwürfe Wiens – "
       },
       {
        "text": "beim Land nachsehen",
@@ -19463,10 +19455,10 @@
     {
      "id": "land-sbg+landAntrag-2",
      "kind": "unreadable",
-     "text": "Nicht lesbar: die Entwürfe von Salzburg – beim Land nachsehen; Initiativanträge im Landtag Salzburg.",
+     "text": "Nicht lesbar: die Entwürfe des Landes Salzburg – beim Land nachsehen; Initiativanträge im Landtag Salzburg.",
      "parts": [
       {
-       "text": "die Entwürfe von Salzburg – "
+       "text": "die Entwürfe des Landes Salzburg – "
       },
       {
        "text": "beim Land nachsehen",
@@ -19587,10 +19579,10 @@
     {
      "id": "landLaws+land-w",
      "kind": "unavailable",
-     "text": "Gerade nicht abrufbar: die Gesetze des Landes Niederösterreich ohne zugeordneten Entwurf; die Entwürfe von Wien – beim Land nachsehen.",
+     "text": "Gerade nicht abrufbar: die Gesetze des Landes Niederösterreich ohne zugeordneten Entwurf; die Entwürfe Wiens – beim Land nachsehen.",
      "parts": [
       {
-       "text": "die Gesetze des Landes Niederösterreich ohne zugeordneten Entwurf; die Entwürfe von Wien – "
+       "text": "die Gesetze des Landes Niederösterreich ohne zugeordneten Entwurf; die Entwürfe Wiens – "
       },
       {
        "text": "beim Land nachsehen",
@@ -19607,10 +19599,10 @@
     {
      "id": "land-sbg",
      "kind": "unreadable",
-     "text": "Nicht lesbar: die Entwürfe von Salzburg – beim Land nachsehen.",
+     "text": "Nicht lesbar: die Entwürfe des Landes Salzburg – beim Land nachsehen.",
      "parts": [
       {
-       "text": "die Entwürfe von Salzburg – "
+       "text": "die Entwürfe des Landes Salzburg – "
       },
       {
        "text": "beim Land nachsehen",
@@ -19688,10 +19680,10 @@
     {
      "id": "landLaws+land-w+landAntrag-1",
      "kind": "unavailable",
-     "text": "Gerade nicht abrufbar: die Gesetze des Landes Niederösterreich ohne zugeordneten Entwurf; die Entwürfe von Wien – beim Land nachsehen; Initiativanträge im Landtag Wien.",
+     "text": "Gerade nicht abrufbar: die Gesetze des Landes Niederösterreich ohne zugeordneten Entwurf; die Entwürfe Wiens – beim Land nachsehen; Initiativanträge im Landtag Wien.",
      "parts": [
       {
-       "text": "die Gesetze des Landes Niederösterreich ohne zugeordneten Entwurf; die Entwürfe von Wien – "
+       "text": "die Gesetze des Landes Niederösterreich ohne zugeordneten Entwurf; die Entwürfe Wiens – "
       },
       {
        "text": "beim Land nachsehen",
@@ -19708,10 +19700,10 @@
     {
      "id": "land-sbg+landAntrag-2",
      "kind": "unreadable",
-     "text": "Nicht lesbar: die Entwürfe von Salzburg – beim Land nachsehen; Initiativanträge im Landtag Salzburg.",
+     "text": "Nicht lesbar: die Entwürfe des Landes Salzburg – beim Land nachsehen; Initiativanträge im Landtag Salzburg.",
      "parts": [
       {
-       "text": "die Entwürfe von Salzburg – "
+       "text": "die Entwürfe des Landes Salzburg – "
       },
       {
        "text": "beim Land nachsehen",
@@ -19842,10 +19834,10 @@
     {
      "id": "landLaws+land-w",
      "kind": "unavailable",
-     "text": "Gerade nicht abrufbar: die Gesetze des Landes Niederösterreich ohne zugeordneten Entwurf; die Entwürfe von Wien – beim Land nachsehen.",
+     "text": "Gerade nicht abrufbar: die Gesetze des Landes Niederösterreich ohne zugeordneten Entwurf; die Entwürfe Wiens – beim Land nachsehen.",
      "parts": [
       {
-       "text": "die Gesetze des Landes Niederösterreich ohne zugeordneten Entwurf; die Entwürfe von Wien – "
+       "text": "die Gesetze des Landes Niederösterreich ohne zugeordneten Entwurf; die Entwürfe Wiens – "
       },
       {
        "text": "beim Land nachsehen",
@@ -19862,10 +19854,10 @@
     {
      "id": "land-sbg",
      "kind": "unreadable",
-     "text": "Nicht lesbar: die Entwürfe von Salzburg – beim Land nachsehen.",
+     "text": "Nicht lesbar: die Entwürfe des Landes Salzburg – beim Land nachsehen.",
      "parts": [
       {
-       "text": "die Entwürfe von Salzburg – "
+       "text": "die Entwürfe des Landes Salzburg – "
       },
       {
        "text": "beim Land nachsehen",
@@ -19939,10 +19931,10 @@
     {
      "id": "land-w+landAntrag-1",
      "kind": "unavailable",
-     "text": "Gerade nicht abrufbar: die Entwürfe von Wien – beim Land nachsehen; Initiativanträge im Landtag Wien.",
+     "text": "Gerade nicht abrufbar: die Entwürfe Wiens – beim Land nachsehen; Initiativanträge im Landtag Wien.",
      "parts": [
       {
-       "text": "die Entwürfe von Wien – "
+       "text": "die Entwürfe Wiens – "
       },
       {
        "text": "beim Land nachsehen",
@@ -19959,10 +19951,10 @@
     {
      "id": "land-sbg+landAntrag-2",
      "kind": "unreadable",
-     "text": "Nicht lesbar: die Entwürfe von Salzburg – beim Land nachsehen; Initiativanträge im Landtag Salzburg.",
+     "text": "Nicht lesbar: die Entwürfe des Landes Salzburg – beim Land nachsehen; Initiativanträge im Landtag Salzburg.",
      "parts": [
       {
-       "text": "die Entwürfe von Salzburg – "
+       "text": "die Entwürfe des Landes Salzburg – "
       },
       {
        "text": "beim Land nachsehen",
@@ -20063,10 +20055,10 @@
     {
      "id": "land-w",
      "kind": "unavailable",
-     "text": "Gerade nicht abrufbar: die Entwürfe von Wien – beim Land nachsehen.",
+     "text": "Gerade nicht abrufbar: die Entwürfe Wiens – beim Land nachsehen.",
      "parts": [
       {
-       "text": "die Entwürfe von Wien – "
+       "text": "die Entwürfe Wiens – "
       },
       {
        "text": "beim Land nachsehen",
@@ -20083,10 +20075,10 @@
     {
      "id": "land-sbg",
      "kind": "unreadable",
-     "text": "Nicht lesbar: die Entwürfe von Salzburg – beim Land nachsehen.",
+     "text": "Nicht lesbar: die Entwürfe des Landes Salzburg – beim Land nachsehen.",
      "parts": [
       {
-       "text": "die Entwürfe von Salzburg – "
+       "text": "die Entwürfe des Landes Salzburg – "
       },
       {
        "text": "beim Land nachsehen",
@@ -20161,10 +20153,10 @@
     {
      "id": "land-w",
      "kind": "unavailable",
-     "text": "Gerade nicht abrufbar: die Entwürfe von Wien – beim Land nachsehen.",
+     "text": "Gerade nicht abrufbar: die Entwürfe Wiens – beim Land nachsehen.",
      "parts": [
       {
-       "text": "die Entwürfe von Wien – "
+       "text": "die Entwürfe Wiens – "
       },
       {
        "text": "beim Land nachsehen",
@@ -20181,10 +20173,10 @@
     {
      "id": "land-sbg",
      "kind": "unreadable",
-     "text": "Nicht lesbar: die Entwürfe von Salzburg – beim Land nachsehen.",
+     "text": "Nicht lesbar: die Entwürfe des Landes Salzburg – beim Land nachsehen.",
      "parts": [
       {
-       "text": "die Entwürfe von Salzburg – "
+       "text": "die Entwürfe des Landes Salzburg – "
       },
       {
        "text": "beim Land nachsehen",
@@ -20295,10 +20287,10 @@
     {
      "id": "land-w",
      "kind": "unavailable",
-     "text": "Gerade nicht abrufbar: die Entwürfe von Wien – beim Land nachsehen.",
+     "text": "Gerade nicht abrufbar: die Entwürfe Wiens – beim Land nachsehen.",
      "parts": [
       {
-       "text": "die Entwürfe von Wien – "
+       "text": "die Entwürfe Wiens – "
       },
       {
        "text": "beim Land nachsehen",
@@ -20315,10 +20307,10 @@
     {
      "id": "land-sbg",
      "kind": "unreadable",
-     "text": "Nicht lesbar: die Entwürfe von Salzburg – beim Land nachsehen.",
+     "text": "Nicht lesbar: die Entwürfe des Landes Salzburg – beim Land nachsehen.",
      "parts": [
       {
-       "text": "die Entwürfe von Salzburg – "
+       "text": "die Entwürfe des Landes Salzburg – "
       },
       {
        "text": "beim Land nachsehen",
@@ -20391,10 +20383,10 @@
     {
      "id": "landLaws+land-w+landAntrag-1",
      "kind": "unavailable",
-     "text": "Gerade nicht abrufbar: die Gesetze des Landes Niederösterreich ohne zugeordneten Entwurf; die Entwürfe von Wien – beim Land nachsehen; Initiativanträge im Landtag Wien.",
+     "text": "Gerade nicht abrufbar: die Gesetze des Landes Niederösterreich ohne zugeordneten Entwurf; die Entwürfe Wiens – beim Land nachsehen; Initiativanträge im Landtag Wien.",
      "parts": [
       {
-       "text": "die Gesetze des Landes Niederösterreich ohne zugeordneten Entwurf; die Entwürfe von Wien – "
+       "text": "die Gesetze des Landes Niederösterreich ohne zugeordneten Entwurf; die Entwürfe Wiens – "
       },
       {
        "text": "beim Land nachsehen",
@@ -20411,10 +20403,10 @@
     {
      "id": "land-sbg+landAntrag-2",
      "kind": "unreadable",
-     "text": "Nicht lesbar: die Entwürfe von Salzburg – beim Land nachsehen; Initiativanträge im Landtag Salzburg.",
+     "text": "Nicht lesbar: die Entwürfe des Landes Salzburg – beim Land nachsehen; Initiativanträge im Landtag Salzburg.",
      "parts": [
       {
-       "text": "die Entwürfe von Salzburg – "
+       "text": "die Entwürfe des Landes Salzburg – "
       },
       {
        "text": "beim Land nachsehen",
@@ -20535,10 +20527,10 @@
     {
      "id": "landLaws+land-w",
      "kind": "unavailable",
-     "text": "Gerade nicht abrufbar: die Gesetze des Landes Niederösterreich ohne zugeordneten Entwurf; die Entwürfe von Wien – beim Land nachsehen.",
+     "text": "Gerade nicht abrufbar: die Gesetze des Landes Niederösterreich ohne zugeordneten Entwurf; die Entwürfe Wiens – beim Land nachsehen.",
      "parts": [
       {
-       "text": "die Gesetze des Landes Niederösterreich ohne zugeordneten Entwurf; die Entwürfe von Wien – "
+       "text": "die Gesetze des Landes Niederösterreich ohne zugeordneten Entwurf; die Entwürfe Wiens – "
       },
       {
        "text": "beim Land nachsehen",
@@ -20555,10 +20547,10 @@
     {
      "id": "land-sbg",
      "kind": "unreadable",
-     "text": "Nicht lesbar: die Entwürfe von Salzburg – beim Land nachsehen.",
+     "text": "Nicht lesbar: die Entwürfe des Landes Salzburg – beim Land nachsehen.",
      "parts": [
       {
-       "text": "die Entwürfe von Salzburg – "
+       "text": "die Entwürfe des Landes Salzburg – "
       },
       {
        "text": "beim Land nachsehen",
@@ -28347,10 +28339,10 @@
     {
      "id": "land-w",
      "kind": "unavailable",
-     "text": "Gerade nicht abrufbar: die Entwürfe von Wien – beim Land nachsehen.",
+     "text": "Gerade nicht abrufbar: die Entwürfe Wiens – beim Land nachsehen.",
      "parts": [
       {
-       "text": "die Entwürfe von Wien – "
+       "text": "die Entwürfe Wiens – "
       },
       {
        "text": "beim Land nachsehen",
@@ -28367,10 +28359,10 @@
     {
      "id": "land-sbg",
      "kind": "unreadable",
-     "text": "Nicht lesbar: die Entwürfe von Salzburg – beim Land nachsehen.",
+     "text": "Nicht lesbar: die Entwürfe des Landes Salzburg – beim Land nachsehen.",
      "parts": [
       {
-       "text": "die Entwürfe von Salzburg – "
+       "text": "die Entwürfe des Landes Salzburg – "
       },
       {
        "text": "beim Land nachsehen",
@@ -28451,10 +28443,10 @@
     {
      "id": "land-w",
      "kind": "unavailable",
-     "text": "Gerade nicht abrufbar: die Entwürfe von Wien – beim Land nachsehen.",
+     "text": "Gerade nicht abrufbar: die Entwürfe Wiens – beim Land nachsehen.",
      "parts": [
       {
-       "text": "die Entwürfe von Wien – "
+       "text": "die Entwürfe Wiens – "
       },
       {
        "text": "beim Land nachsehen",
@@ -28471,10 +28463,10 @@
     {
      "id": "land-sbg",
      "kind": "unreadable",
-     "text": "Nicht lesbar: die Entwürfe von Salzburg – beim Land nachsehen.",
+     "text": "Nicht lesbar: die Entwürfe des Landes Salzburg – beim Land nachsehen.",
      "parts": [
       {
-       "text": "die Entwürfe von Salzburg – "
+       "text": "die Entwürfe des Landes Salzburg – "
       },
       {
        "text": "beim Land nachsehen",
@@ -30825,10 +30817,10 @@
     {
      "id": "land-sbg",
      "kind": "unreadable",
-     "text": "Nicht lesbar: die Entwürfe von Salzburg – beim Land nachsehen.",
+     "text": "Nicht lesbar: die Entwürfe des Landes Salzburg – beim Land nachsehen.",
      "parts": [
       {
-       "text": "die Entwürfe von Salzburg – "
+       "text": "die Entwürfe des Landes Salzburg – "
       },
       {
        "text": "beim Land nachsehen",
@@ -30865,10 +30857,10 @@
     {
      "id": "land-sbg",
      "kind": "unreadable",
-     "text": "Nicht lesbar: die Entwürfe von Salzburg – beim Land nachsehen.",
+     "text": "Nicht lesbar: die Entwürfe des Landes Salzburg – beim Land nachsehen.",
      "parts": [
       {
-       "text": "die Entwürfe von Salzburg – "
+       "text": "die Entwürfe des Landes Salzburg – "
       },
       {
        "text": "beim Land nachsehen",
@@ -31937,10 +31929,10 @@
     {
      "id": "land-w",
      "kind": "unavailable",
-     "text": "Gerade nicht abrufbar: die Entwürfe von Wien – beim Land nachsehen.",
+     "text": "Gerade nicht abrufbar: die Entwürfe Wiens – beim Land nachsehen.",
      "parts": [
       {
-       "text": "die Entwürfe von Wien – "
+       "text": "die Entwürfe Wiens – "
       },
       {
        "text": "beim Land nachsehen",
@@ -31957,10 +31949,10 @@
     {
      "id": "land-sbg",
      "kind": "unreadable",
-     "text": "Nicht lesbar: die Entwürfe von Salzburg – beim Land nachsehen.",
+     "text": "Nicht lesbar: die Entwürfe des Landes Salzburg – beim Land nachsehen.",
      "parts": [
       {
-       "text": "die Entwürfe von Salzburg – "
+       "text": "die Entwürfe des Landes Salzburg – "
       },
       {
        "text": "beim Land nachsehen",
@@ -32058,10 +32050,10 @@
     {
      "id": "land-w",
      "kind": "unavailable",
-     "text": "Gerade nicht abrufbar: die Entwürfe von Wien – beim Land nachsehen.",
+     "text": "Gerade nicht abrufbar: die Entwürfe Wiens – beim Land nachsehen.",
      "parts": [
       {
-       "text": "die Entwürfe von Wien – "
+       "text": "die Entwürfe Wiens – "
       },
       {
        "text": "beim Land nachsehen",
@@ -32078,10 +32070,10 @@
     {
      "id": "land-sbg",
      "kind": "unreadable",
-     "text": "Nicht lesbar: die Entwürfe von Salzburg – beim Land nachsehen.",
+     "text": "Nicht lesbar: die Entwürfe des Landes Salzburg – beim Land nachsehen.",
      "parts": [
       {
-       "text": "die Entwürfe von Salzburg – "
+       "text": "die Entwürfe des Landes Salzburg – "
       },
       {
        "text": "beim Land nachsehen",
@@ -32520,10 +32512,10 @@
     {
      "id": "land-w",
      "kind": "unavailable",
-     "text": "Gerade nicht abrufbar: die Entwürfe von Wien – beim Land nachsehen.",
+     "text": "Gerade nicht abrufbar: die Entwürfe Wiens – beim Land nachsehen.",
      "parts": [
       {
-       "text": "die Entwürfe von Wien – "
+       "text": "die Entwürfe Wiens – "
       },
       {
        "text": "beim Land nachsehen",
@@ -32540,10 +32532,10 @@
     {
      "id": "land-sbg",
      "kind": "unreadable",
-     "text": "Nicht lesbar: die Entwürfe von Salzburg – beim Land nachsehen.",
+     "text": "Nicht lesbar: die Entwürfe des Landes Salzburg – beim Land nachsehen.",
      "parts": [
       {
-       "text": "die Entwürfe von Salzburg – "
+       "text": "die Entwürfe des Landes Salzburg – "
       },
       {
        "text": "beim Land nachsehen",
@@ -32634,10 +32626,10 @@
     {
      "id": "land-w",
      "kind": "unavailable",
-     "text": "Gerade nicht abrufbar: die Entwürfe von Wien – beim Land nachsehen.",
+     "text": "Gerade nicht abrufbar: die Entwürfe Wiens – beim Land nachsehen.",
      "parts": [
       {
-       "text": "die Entwürfe von Wien – "
+       "text": "die Entwürfe Wiens – "
       },
       {
        "text": "beim Land nachsehen",
@@ -32654,10 +32646,10 @@
     {
      "id": "land-sbg",
      "kind": "unreadable",
-     "text": "Nicht lesbar: die Entwürfe von Salzburg – beim Land nachsehen.",
+     "text": "Nicht lesbar: die Entwürfe des Landes Salzburg – beim Land nachsehen.",
      "parts": [
       {
-       "text": "die Entwürfe von Salzburg – "
+       "text": "die Entwürfe des Landes Salzburg – "
       },
       {
        "text": "beim Land nachsehen",
@@ -37288,10 +37280,10 @@
     {
      "id": "land-sbg",
      "kind": "unreadable",
-     "text": "Nicht lesbar: die Entwürfe von Salzburg – beim Land nachsehen.",
+     "text": "Nicht lesbar: die Entwürfe des Landes Salzburg – beim Land nachsehen.",
      "parts": [
       {
-       "text": "die Entwürfe von Salzburg – "
+       "text": "die Entwürfe des Landes Salzburg – "
       },
       {
        "text": "beim Land nachsehen",
@@ -37328,10 +37320,10 @@
     {
      "id": "land-sbg",
      "kind": "unreadable",
-     "text": "Nicht lesbar: die Entwürfe von Salzburg – beim Land nachsehen.",
+     "text": "Nicht lesbar: die Entwürfe des Landes Salzburg – beim Land nachsehen.",
      "parts": [
       {
-       "text": "die Entwürfe von Salzburg – "
+       "text": "die Entwürfe des Landes Salzburg – "
       },
       {
        "text": "beim Land nachsehen",
@@ -37906,10 +37898,10 @@
     {
      "id": "land-w",
      "kind": "unavailable",
-     "text": "Gerade nicht abrufbar: die Entwürfe von Wien – beim Land nachsehen.",
+     "text": "Gerade nicht abrufbar: die Entwürfe Wiens – beim Land nachsehen.",
      "parts": [
       {
-       "text": "die Entwürfe von Wien – "
+       "text": "die Entwürfe Wiens – "
       },
       {
        "text": "beim Land nachsehen",
@@ -37926,10 +37918,10 @@
     {
      "id": "land-sbg",
      "kind": "unreadable",
-     "text": "Nicht lesbar: die Entwürfe von Salzburg – beim Land nachsehen.",
+     "text": "Nicht lesbar: die Entwürfe des Landes Salzburg – beim Land nachsehen.",
      "parts": [
       {
-       "text": "die Entwürfe von Salzburg – "
+       "text": "die Entwürfe des Landes Salzburg – "
       },
       {
        "text": "beim Land nachsehen",
@@ -38050,10 +38042,10 @@
     {
      "id": "land-w",
      "kind": "unavailable",
-     "text": "Gerade nicht abrufbar: die Entwürfe von Wien – beim Land nachsehen.",
+     "text": "Gerade nicht abrufbar: die Entwürfe Wiens – beim Land nachsehen.",
      "parts": [
       {
-       "text": "die Entwürfe von Wien – "
+       "text": "die Entwürfe Wiens – "
       },
       {
        "text": "beim Land nachsehen",
@@ -38070,10 +38062,10 @@
     {
      "id": "land-sbg",
      "kind": "unreadable",
-     "text": "Nicht lesbar: die Entwürfe von Salzburg – beim Land nachsehen.",
+     "text": "Nicht lesbar: die Entwürfe des Landes Salzburg – beim Land nachsehen.",
      "parts": [
       {
-       "text": "die Entwürfe von Salzburg – "
+       "text": "die Entwürfe des Landes Salzburg – "
       },
       {
        "text": "beim Land nachsehen",

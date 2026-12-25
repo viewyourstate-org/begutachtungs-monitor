@@ -263,7 +263,7 @@ describe('a Land whose register of motions is not read', () => {
     expect(kinds).not.toContain('landAntrag')
     expect(kinds).toContain('law')
     expect(notes.gaps.map((g) => g.text).filter((t) => t.includes('Initiativanträge'))).toEqual([
-      'Nicht im Monitor: Initiativanträge im Landtag Salzburg. Ob der Monitor die Anträge aus Salzburg lesen darf, ist mit dem Landtag noch nicht geklärt.',
+      'Nicht im Monitor: Initiativanträge im Landtag Salzburg. Ob der Monitor die Initiativanträge des Landtags Salzburg lesen darf, ist mit diesem Landtag noch nicht geklärt.',
     ])
   })
 

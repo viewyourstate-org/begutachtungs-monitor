@@ -442,7 +442,6 @@ export function useDraftList(filters: DraftFilters, sources: {
   const ohneSilentLaender = note('ohneSilentLaender')
   const landLawsBeyondReach = note('landLawsBeyondReach')
   const landLawsRead = note('landLawsRead')
-  const lawsUnreadable = note('lawsUnreadable')
   const chainUnlinkedPeriod = note('chainUnlinkedPeriod')
   const stationsUnavailable = note('stationsUnavailable')
   const stationConflict = note('stationConflict')
@@ -557,7 +556,6 @@ export function useDraftList(filters: DraftFilters, sources: {
     landLawsBeyondReach,
     landsApply,
     latePending,
-    lawsUnreadable,
     listPending,
     ministriesFetched,
     ohneApplied,

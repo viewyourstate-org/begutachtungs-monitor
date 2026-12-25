@@ -38,6 +38,7 @@ import { itemKindOfLawItem, risDraftPath } from '../../shared/utils/procedureRoo
 import { RIS_KIND_LABEL } from '../../shared/utils/risConsultations'
 import { lawMoversDe } from '../../shared/utils/searchHaystack'
 import { RSS_MAX_ITEMS } from '../../shared/utils/feedCap'
+import { mergeGapNotes } from '../../shared/utils/mergeGaps'
 import { draftEntry, FEED_UID_DOMAIN, landEntry, renderRss, rssEntriesKept, type RssEntry, vorlageEntry, vorlageFeedUid } from './feeds'
 
 /** The facts of a row's description, empty ones dropped. */
@@ -219,9 +220,9 @@ export function listRowUid(row: DraftListRow, vorlageUid?: string): string {
 /**
  * The list's feed: its rows newest first, at most `RSS_MAX_ITEMS` and every
  * running Frist; the channel names the list and its filters, and its
- * description says what the cap cut and every gap sentence of the page, in
- * the page's order: the count line's failures, then the gaps under it; last
- * where the sources and their licences stand (`/quellen`). The motions of
+ * description says what the cap cut and every gap sentence of the page, the
+ * count line's failures among them, each lead word once (`mergeGaps.ts`);
+ * last where the sources and their licences stand (`/quellen`). The motions of
  * the Landtage ride along as the page's rows do (maintainer, 22.12.2026).
  */
 export function buildListRssFeed(input: ListFeedInput): string {
@@ -233,7 +234,7 @@ export function buildListRssFeed(input: ListFeedInput): string {
     ? LIST_FEED_DE.cut(Math.min(RSS_MAX_ITEMS, kept.length), Math.max(0, kept.length - RSS_MAX_ITEMS), entries.length, listUrl)
     : null
   // The cut and the credit last: each ends in an address, which no sentence should follow.
-  const description = [LIST_FEED_DE.lead(input.name, input.labels.length > 0), ...input.countFailed, ...input.gaps.map(feedGapText), cut, LIST_FEED_DE.credit(siteUrl)].filter(Boolean).join(' ')
+  const description = [LIST_FEED_DE.lead(input.name, input.labels.length > 0), ...mergeGapNotes([...input.countFailed, ...input.gaps.map(feedGapText)]), cut, LIST_FEED_DE.credit(siteUrl)].filter(Boolean).join(' ')
   return renderRss(siteUrl, {
     title: LIST_FEED_DE.title(input.name, input.labels),
     description,

@@ -1,10 +1,9 @@
 /**
  * Gaps that stand together say each lead word once (maintainer,
- * 25.12.2026: „überall wo wir gaps haben sollen gleiche gaps
- * zusammengeführt werden"). One box on `/laender` opened two of its five
- * lines with „Nicht im Monitor". Now the gaps of one place that share a
- * lead word are one sentence: first what is missing, joined by
- * semicolons, then the reasons —
+ * 25.12.2026). One box on `/laender` opened two of its five lines with
+ * „Nicht im Monitor". Now the gaps of one place that share a lead word are
+ * one sentence: first what is missing, joined by semicolons, then the
+ * reasons —
  *
  *   Nicht im Monitor: Entwürfe aus Kärnten; die Entwürfe von Vorarlberg,
  *   sobald ihre Begutachtung endet. Die Website des Landes Kärnten ist für
@@ -101,13 +100,15 @@ function apart<P extends { text: string }>(parts: readonly P[]): { missing: P[] 
   return WHOLE_SENTENCE_RE.test(text) ? { missing: null, sentences: all } : { missing: trimEnd(all[0] ?? [], true), sentences: all.slice(1) }
 }
 
+/** A piece that is words alone: no link, no weight of its own. */
+const isPlain = (p: object): boolean => Object.keys(p).every((k) => k === 'text')
+
 /** Pieces of plain text side by side as one, so that a sentence without a link stays one piece. */
 function joined<P extends { text: string }>(pieces: readonly (P | { text: string })[]): (P | { text: string })[] {
-  const plain = (p: object) => Object.keys(p).every((k) => k === 'text')
   const out: (P | { text: string })[] = []
   for (const p of pieces) {
     const before = out.at(-1)
-    if (before && plain(before) && plain(p)) out[out.length - 1] = { text: before.text + p.text }
+    if (before && isPlain(before) && isPlain(p)) out[out.length - 1] = { text: before.text + p.text }
     else out.push(p)
   }
   return out
@@ -115,11 +116,18 @@ function joined<P extends { text: string }>(pieces: readonly (P | { text: string
 
 /**
  * Sentences with each said once: of two alike the first stays, and one that
- * another carries on behind a dash („… gesperrt – beim Land nachsehen") goes.
+ * another carries on behind a dash („… gesperrt – beim Land nachsehen")
+ * goes. Alike means the links too: the same words that lead elsewhere are
+ * another sentence, and one with a link of its own never goes.
  */
 function saidOnce<P extends { text: string }>(sentences: readonly P[][]): P[][] {
-  const words = sentences.map((s) => s.map((p) => p.text).join('').replace(/\.$/u, ''))
-  return sentences.filter((s, i) => s.length > 0 && words.indexOf(words[i]!) === i && !words.some((w) => w.startsWith(`${words[i]} – `)))
+  const each = sentences.filter((s) => s.length > 0).map((s) => {
+    const pieces = joined(trimEnd(s, true))
+    return { s, text: pieces.map((p) => p.text).join(''), whole: JSON.stringify(pieces), plain: pieces.every(isPlain) }
+  })
+  return each
+    .filter((a, i) => each.findIndex((b) => b.whole === a.whole) === i && !(a.plain && each.some((b) => b.text.startsWith(`${a.text} – `))))
+    .map((a) => a.s)
 }
 
 /** The words after the lead word for several gaps of one kind; a sentence two of them share is said once. */

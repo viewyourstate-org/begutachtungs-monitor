@@ -138,7 +138,7 @@ describe('the annex notices, by unit', () => {
     expect(annexWithheldBlame('repeated', 'table', 'article')).toBeNull()
     expect(annexWithheldBlame('standing', 'pdf', 'article')).toBe(annexWithheldBlame('standing', 'pdf'))
     expect(annexFrontMatterGroupNote('article')).toBe(
-      'Nicht im Monitor: Text, den die Beilage zu diesem Gesetz vor dem ersten Artikel druckt – etwa Titel oder Promulgationsklausel –, vergleicht der Monitor nicht; die beiden Spalten unterscheiden sich darin.',
+      'Nicht im Monitor: der Vergleich des Textes, den die Beilage zu diesem Gesetz vor dem ersten Artikel druckt, etwa Titel oder Promulgationsklausel. Die beiden Spalten unterscheiden sich in diesem Text.',
     )
     expect(annexFrontMatterNotes([null], 'article')[0]).toContain('vor dem ersten Artikel druckt')
     expect(annexFrontMatterNotes([null])[0]).toContain('vor dem ersten Paragraphen druckt')

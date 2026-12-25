@@ -137,8 +137,8 @@ export const BUND_TOPICS_DE = {
   counts: 'Die Zahlen nennen Ministerialentwürfe, Vorlagen und Initiativanträge, zu denen gerade eine Stellungnahme möglich ist, je Thema, das ihnen das Parlament gegeben hat; ein Eintrag kann mehrere tragen. Verordnungsentwürfe stehen unter keinem Thema.',
 } as const
 
-/** What closes every gap sentence beside the chips on `/bund`: what it lacks is not counted. A sentence of its own, so that it stands once under several (`mergeGaps.ts`). */
-const MISSING_FROM_COUNTS_DE = 'Diese Einträge fehlen in den Zahlen.'
+/** What a gap beside the chips on `/bund` means for the numbers, as a clause at the thing itself (`mergeGaps.ts`): „die Vorlagen, die deshalb in den Zahlen fehlen". */
+const NOT_COUNTED_DE = { one: 'deshalb in den Zahlen fehlt', many: 'deshalb in den Zahlen fehlen' } as const
 
 /** The rows whose topics were not read: they stand under no chip, so the numbers may be too low. Null for none. */
 export function openTopicsUnknownDe(n: number): string | null {
@@ -146,24 +146,24 @@ export function openTopicsUnknownDe(n: number): string | null {
   return gapDe(
     'unavailable',
     n === 1
-      ? `das Thema eines Eintrags. ${MISSING_FROM_COUNTS_DE}`
-      : `das Thema von ${formatNumberDe(n)} Einträgen. ${MISSING_FROM_COUNTS_DE}`,
+      ? `das Thema eines Eintrags, der ${NOT_COUNTED_DE.one}.`
+      : `das Thema von ${formatNumberDe(n)} Einträgen, die ${NOT_COUNTED_DE.many}.`,
   )
 }
 
 /** Sources of the chips that failed, by their names in `TOPIC_PART_DE` (`levelPages`). Null for none. */
 export function openTopicsSourcesMissingDe(parts: readonly string[]): string | null {
-  return parts.length ? gapDe('unavailable', `${listDe(parts)}. ${MISSING_FROM_COUNTS_DE}`) : null
+  return parts.length ? gapDe('unavailable', `${listDe(parts)}, die ${NOT_COUNTED_DE.many}.`) : null
 }
 
 /** The Ministerialentwürfe's topics were not at hand: those rows stand under no chip. */
-export const OPEN_TOPICS_ME_MISSING_DE = gapDe('unavailable', `die Themen der Ministerialentwürfe. ${MISSING_FROM_COUNTS_DE}`)
+export const OPEN_TOPICS_ME_MISSING_DE = gapDe('unavailable', `die Themen der Ministerialentwürfe, die ${NOT_COUNTED_DE.many}.`)
 
 /** Vorlagen whose record could not be read just now (`DashboardSecondRound.unread`): whether they are open is unknown. Null for none. */
 export function openTopicsVorlagenUnreadDe(n: number): string | null {
   if (n < 1) return null
   // The tab preview's words for them (`parlamentTabPreview`), and what that costs the numbers.
-  return gapDe('unavailable', `ob eine Stellungnahme möglich ist, bei ${countLabelDe(n, 'Vorlage', 'Vorlagen')}. ${MISSING_FROM_COUNTS_DE}`)
+  return gapDe('unavailable', `ob eine Stellungnahme möglich ist, bei ${countLabelDe(n, 'Vorlage', 'Vorlagen')}, die ${n === 1 ? NOT_COUNTED_DE.one : NOT_COUNTED_DE.many}.`)
 }
 
 /**

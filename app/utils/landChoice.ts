@@ -36,7 +36,7 @@
  */
 import type { LocationQueryRaw } from 'vue-router'
 import type { LaenderResponse, LandCode, LandSourceState } from '#shared/types'
-import { landLookUpParts, type ListGap, listGapOf, mergeListGaps, unreadLaenderGaps } from '#shared/utils/draftList/notes'
+import { landLookUpParts, type ListGap, listGapOf, mergeListGaps, type UnreadLandState, unreadLaenderGaps } from '#shared/utils/draftList/notes'
 import { countLabelDe } from '#shared/utils/format'
 import { gapLabelDe } from '#shared/utils/gaps'
 import { LAND_CODES, LAND_NAME, unansweredLandState } from '#shared/utils/laender'
@@ -45,9 +45,6 @@ import { LAENDER_DRAFTS_PATH, landListPath } from '#shared/utils/levelPaths'
 import type { ChipLink } from './chipLinks'
 import type { HalfState } from './draftFilters'
 import { blockStateLine } from './lateBlocks'
-
-/** Why a Land's source was not read, by its lead word (`LandSourceState`). */
-type UnreadLandState = Exclude<LandSourceState['state'], 'ok'>
 
 /** What the drafts the numbers count are called, in the gap sentences and the names a screen reader hears. */
 const COUNTED_DE = 'Entwürfe in Begutachtung'
@@ -71,8 +68,11 @@ export const LAND_CHOICE_DE = {
   incompleteLead: 'Nicht vollständig gezählt: ',
   /** What a screen reader hears after a Land's name where its source answered with none. */
   none: 'derzeit kein Entwurf in Begutachtung',
-  /** What of an unread Land is missing, before its name: „die Entwürfe in Begutachtung in Salzburg". */
-  gapLead: `die ${COUNTED_DE} in `,
+  /** What of an unread Land is missing: „die Entwürfe in Begutachtung im Land Salzburg". */
+  gapLead: {
+    one: (land: LandCode) => `die ${COUNTED_DE} im Land ${LAND_NAME[land]}`,
+    many: `die ${COUNTED_DE} in den Ländern `,
+  },
   loading: blockStateLine(`Die ${COUNTED_DE}`, 'plural', 'loading')!,
 } as const
 

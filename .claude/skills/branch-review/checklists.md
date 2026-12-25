@@ -166,8 +166,10 @@ change a reader sees.
   fail to show a step, does the page say so and why, with the right lead
   word for whose gap it is? Is a form the entry allows (a label first, an
   error box's heading, a state of the procedure, a sentence that follows a
-  named gap) mistaken for a break? Is a forbidden wording used? Do two gaps
-  share one sentence?
+  named gap) mistaken for a break? Is a forbidden wording used? Do gaps
+  with one lead word stand unmerged in one place, or does a reason in a
+  merged note not name what it speaks of (ui.md, „Gaps that stand together
+  say each lead word once")?
 - **Absence and comparisons** (framing.md, „„Bisher keine
   Regierungsvorlage" only when proven." and the entries after it): does a
   claim of absence have its proof, and does a comparison show only what is

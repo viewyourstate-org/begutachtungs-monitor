@@ -196,6 +196,16 @@ describe('the cap', () => {
 })
 
 describe('the channel', () => {
+  it('says each lead word once, over the failures of the count line and the gaps under it', () => {
+    const gaps = [
+      listGapOf('themen', 'unavailable', ['welchem Thema das Parlament die Ministerialentwürfe zuordnet. Die Ministerialentwürfe sind deshalb ', { text: 'nicht', strong: true }, ' nach Thema gefiltert.']),
+      listGapOf('laenderFailed', 'unavailable', ['die Entwürfe der Länder – ', { text: 'erneut versuchen', link: { action: 'retryLaender' } }, '.']),
+      listGapOf('antrag-0', 'outOfScope', ['die Zahl der Stellungnahmen.']),
+    ]
+    const body = buildListRssFeed({ siteUrl: SITE, name: 'Entwürfe des Bundes', labels: [], selfPath: '/feed.xml?liste=bund', listPath: '/bund/entwuerfe', gp: GP, station: null, level: 'bund', rows: [], gaps, countFailed: ['Gerade nicht abrufbar: die Initiativanträge.'] })
+    expect(channelOf(body, 'description')).toContain('Gerade nicht abrufbar: die Initiativanträge; welchem Thema das Parlament die Ministerialentwürfe zuordnet; die Entwürfe der Länder. Die Ministerialentwürfe sind deshalb nicht nach Thema gefiltert. Nicht im Monitor: die Zahl der Stellungnahmen.')
+  })
+
   it('names the list and its filters, links the list and itself', async () => {
     const { body } = await feed({ liste: 'bund', status: 'open', norm: 'gesetz', gp: GP, sort: 'stellungnahmen' })
     expect(channelOf(body, 'title')).toBe(`${SITE_NAME_INTRODUCED_DE} – Entwürfe des Bundes – Stellungnahme möglich · Gesetze`)

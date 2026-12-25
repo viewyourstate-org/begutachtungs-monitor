@@ -239,7 +239,7 @@ describe('the chip „Initiativantrag" (the option „Alle Initiativanträge" un
       'Gerade nicht abrufbar: wie viele Stellungnahmen zu den Initiativanträgen eingelangt sind.',
     ])
     expect(antragGapNotes({ bgblUnread: false, statementCounts: 'tooMany', items: [{ state: 'decided', kind: 'initiativantrag' as const }] }, ['initiativantrag'])).toEqual([
-      'Nicht im Monitor: die Zahl der Stellungnahmen je Initiativantrag in dieser Gesetzgebungsperiode. Für eine Abfrage sind es zu viele Anträge; die Seite jedes Antrags nennt die Zahl.',
+      'Nicht im Monitor: die Zahl der Stellungnahmen je Initiativantrag in dieser Gesetzgebungsperiode. Für eine Abfrage sind es zu viele Stellungnahmen; die Seite jedes Antrags nennt die Zahl.',
     ])
   })
   it('says a period before the Bundesgesetzblatt in RIS cannot be checked — never „gerade"', () => {

@@ -389,7 +389,7 @@ describe('sort, filter and the count line', () => {
     expect(bundesratBeforeList(rows, view)).toEqual({
       kind: 'outOfScope',
       parts: [
-        { text: 'eine Petition an den Bundesrat, eingelangt vor dem 15.01.1996, vor der ältesten Periode dieser Liste: ' },
+        { text: 'Eine Petition an den Bundesrat ist vor dem 15.01.1996 eingelangt, vor der ältesten Periode dieser Liste: ' },
         { text: '„Einführung des Mehrheitswahlrechtes“ (14/PET-BR)', link: { href: '/bund/bundesratspetitionen/14', regular: true } },
         { text: '.' },
       ],

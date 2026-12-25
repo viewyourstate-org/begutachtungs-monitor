@@ -13,7 +13,7 @@ import { isClosedSource } from './closedSources'
 import { listDe } from './draftList/listDe'
 import { gapDe } from './gaps'
 import { landPagePath } from './pagePaths'
-import type { DraftStation, LandCode, LandLandtag, LandSourceState, LandTextStation } from '../types'
+import type { DraftStation, LandCode, LandLandtag, LandTextStation } from '../types'
 
 /**
  * How long RIS's consolidation may trail a Landesgesetzblatt's Kundmachung
@@ -68,14 +68,6 @@ export const LAND_DRAFTS_CLOSED: readonly LandCode[] = LAND_CODES.filter((land) 
  */
 export function landDraftsClosedDe(land: LandCode): string {
   return `Entwürfe aus ${LAND_NAME[land]}. Die Website des Landes ${LAND_NAME[land]} ist für Programme gesperrt`
-}
-
-/**
- * What an unread Land's gap sentence is about, after its lead word: the
- * Land's name, or of one whose drafts are not read what is missing and why.
- */
-export function unreadLandObjectDe(land: LandCode, state: LandSourceState['state'], name: string = LAND_NAME[land]): string {
-  return state === 'outOfScope' ? landDraftsClosedDe(land) : name
 }
 
 /** The state of a Land no answer speaks of: not read where its drafts are not, else not to be had just now, never as none open. */

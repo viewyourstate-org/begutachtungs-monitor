@@ -1,8 +1,9 @@
 <script setup lang="ts">
 /**
- * One sentence of a list of drafts about what it cannot show (`ListGap`,
- * `listNotesOf`, 22.12.2026): the words the filtered feed prints, set as
- * the list set them by hand until then. With a lead word through `GapNote`;
+ * One gap sentence in pieces, where a word is stressed or a piece is a
+ * link (`ListGap`): `GapNotes` draws each of a place's gaps through it,
+ * the lists' (`listNotesOf`, the words the filtered feed prints) and the
+ * other pages' alike. With a lead word through `GapNote`;
  * without one a plain line. A word the sentence stresses is medium, in the
  * text's own ink inside a gap sentence (`docs/decisions/ui.md`), in the
  * darker ink in a line without a lead word. A link to the same list under

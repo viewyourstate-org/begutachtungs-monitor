@@ -96,17 +96,17 @@ describe('annexFrontMatter… — text before a law\'s first § that differs bet
   // Our method for every annex, so „Nicht im Monitor", not „Nicht lesbar".
   it('says at the law that the monitor does not compare that text, and that the columns differ in it', () => {
     expect(annexFrontMatterGroupNote()).toBe(
-      'Nicht im Monitor: Text, den die Beilage zu diesem Gesetz vor dem ersten Paragraphen druckt – etwa Titel oder Promulgationsklausel –, vergleicht der Monitor nicht; die beiden Spalten unterscheiden sich darin.',
+      'Nicht im Monitor: der Vergleich des Textes, den die Beilage zu diesem Gesetz vor dem ersten Paragraphen druckt, etwa Titel oder Promulgationsklausel. Die beiden Spalten unterscheiden sich in diesem Text.',
     )
   })
 
   it('says it above for an undivided annex and names the laws no group carries, one sentence each', () => {
     expect(annexFrontMatterNotes([])).toEqual([])
     expect(annexFrontMatterNotes([null])).toEqual([
-      'Nicht im Monitor: Text, den die Beilage vor dem ersten Paragraphen druckt – etwa Titel oder Promulgationsklausel –, vergleicht der Monitor nicht; die beiden Spalten unterscheiden sich darin.',
+      'Nicht im Monitor: der Vergleich des Textes, den die Beilage vor dem ersten Paragraphen druckt, etwa Titel oder Promulgationsklausel. Die beiden Spalten unterscheiden sich in diesem Text.',
     ])
     expect(annexFrontMatterNotes([null, 'Änderung der Kellerbuchverordnung', 'Änderung der Kostverordnung'])[1]).toBe(
-      'Nicht im Monitor: Text, den die Beilage zu einem Gesetz vor dem ersten Paragraphen druckt – etwa Titel oder Promulgationsklausel –, vergleicht der Monitor nicht; bei „Änderung der Kellerbuchverordnung“ und „Änderung der Kostverordnung“ unterscheiden sich die beiden Spalten darin.',
+      'Nicht im Monitor: der Vergleich des Textes, den die Beilage zu „Änderung der Kellerbuchverordnung“ und „Änderung der Kostverordnung“ vor dem ersten Paragraphen druckt, etwa Titel oder Promulgationsklausel. Die beiden Spalten unterscheiden sich in diesem Text.',
     )
   })
 })

@@ -51,8 +51,8 @@ export interface ClosedSource {
    * neither licence nor terms allow it, and its publisher has not been asked.
    * The pages' sentences state the reason of the entries as they stand,
    * drafts refused and motions unasked (`landDraftsClosedDe`,
-   * `landRegisterClosedDe`): an entry with the other reason needs a sentence
-   * of its own first (`tests/closedSources.test.ts`).
+   * `landRegisterClosedDe`, and `closedReasonDe` beside it): an entry with
+   * the other reason needs a sentence of its own first (`tests/closedSources.test.ts`).
    */
   readonly why: 'refused' | 'unasked'
   /** Since when it is not read (ISO). */

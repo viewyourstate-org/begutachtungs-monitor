@@ -120,8 +120,8 @@ describe('landChoiceLinks', () => {
       { land: 'noe', gap: 'unreadable', listUrl: 'https://land.example/noe' },
     ])
     expect(landChoiceNotes(rows, null).map((n) => n.text)).toEqual([
-      'Gerade nicht abrufbar: die Entwürfe in Begutachtung in Kärnten – beim Land nachsehen.',
-      'Nicht lesbar: die Entwürfe in Begutachtung in Niederösterreich – beim Land nachsehen.',
+      'Gerade nicht abrufbar: die Entwürfe in Begutachtung im Land Kärnten – beim Land nachsehen.',
+      'Nicht lesbar: die Entwürfe in Begutachtung im Land Niederösterreich – beim Land nachsehen.',
     ])
   })
 
@@ -171,7 +171,7 @@ describe('landChoiceLinks', () => {
     const a: LandChoiceAnswer = { ...answer({ t: 1 }, { sbg: 'unavailable', stmk: 'unavailable', w: 'unavailable', ktn: 'outOfScope' }), withoutNumber: [{ land: 't', n: 1 }] }
     const notes = landChoiceNotes(landOpenRows('ready', a), a)
     expect(notes.map((n) => n.text)).toEqual([
-      'Gerade nicht abrufbar: die Entwürfe in Begutachtung in Salzburg, Steiermark und Wien.',
+      'Gerade nicht abrufbar: die Entwürfe in Begutachtung in den Ländern Salzburg, Steiermark und Wien.',
       'Nicht im Monitor: Entwürfe aus Kärnten; ein laufender Entwurf in Tirol, für den die Liste des Landes noch keine Geschäftszahl des Landtags nennt – beim Land nachsehen. Die Website des Landes Kärnten ist für Programme gesperrt – beim Land nachsehen.',
     ])
     expect(notes[0]!.parts.flatMap((p) => (p.link ? [p.text] : []))).toEqual(['Salzburg', 'Steiermark', 'Wien'])

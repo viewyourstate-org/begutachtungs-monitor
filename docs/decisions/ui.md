@@ -3,7 +3,7 @@ paths:
   - "app/**/*.vue"
   - "app/assets/**"
   - "app/utils/{terms,spine,railLink,typography,pauseLines,contact,siteFeedback,siteFeedbackPage,levelPages,home,siteNav}.ts"
-  - "shared/utils/gaps.ts"
+  - "shared/utils/{gaps,mergeGaps}.ts"
   - "scripts/feedback/app/ui/**"
 ---
 
@@ -1288,7 +1288,7 @@ the reasoning in full stands in that component's header comment.
 - **A list's count line is its total and its word; the breakdown opens under it** (18.12.2026, maintainer's decision; `countLineSummary` in `app/utils/draftFilters.ts`, `DraftListView`). Two or more terms stand as „463 Einträge" or „400 Entwürfe" in a `Disclosure` that opens to the full line, at every width (on a phone only, past two terms, since 25.11.2026); one term stands as it is. A line that says a part failed, or a pending list, stands in full: a bare total never passes for the whole list. The search field says no number („Einträge durchsuchen …"): the line right below says it and stays while the reader types. `/suche` states the same total and word per group.
 - **A list's notes state, they do not explain** (14.11.2026). Above the
   rows stands only what is true of the list right now and differs from what
-  its controls claim, one sentence each: a source that failed, a filter that
+  its controls claim (each lead word once, next entry): a source that failed, a filter that
   could not apply, a Land the list does not hold in full. What a row's label
   means is explained on that row's page, at the term (`TermNote`); what the
   list leaves out by design goes into one „Methode" at the list's foot
@@ -1311,6 +1311,8 @@ the reasoning in full stands in that component's header comment.
   - A reason names what it speaks of („Die Website des Landes Kärnten …"),
     never „sie", „ihre" or „des Landes": in the merged note other things
     stand between the two (`tests/mergeGaps.test.ts` holds the lists to it).
+    A sentence that carries that reason on stays right behind it, so it may
+    say „er".
   - What follows for the rows is a relative clause at the thing („das Thema
     von 3 Einträgen, die deshalb nicht in der Liste stehen").
   - Several Länder not read are one enumeration, each name the link to its
@@ -1333,7 +1335,7 @@ the reasoning in full stands in that component's header comment.
   under a title in medium and darker ink (a fact's, a row's), and a
   semibold lead word outweighed the title it belongs to. A lead word never
   outweighs what it belongs to, and nothing inside its sentence outweighs
-  the lead word: a word stressed there („nicht", „ungefiltert") is medium
+  the lead word: a word stressed there („nicht") is medium
   in the sentence's own ink, never in the darker ink. Lines that copy the
   style by hand follow it: the previews on `/zahlen`, the feedback reading
   app, and the feedback form's „Nicht gesendet:", which is no gap but is

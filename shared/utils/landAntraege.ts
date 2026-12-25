@@ -233,7 +233,8 @@ export function landRegisterClosedDe(count: number, subject: 'der Monitor' | 'er
 /** The same in a list's gap, beside the reasons of other Länder, so it names whose motions it speaks of. */
 function closedReasonDe(lands: readonly LandCode[]): string {
   const names = listDe(lands.map((l) => LAND_NAME[l]))
-  return `Ob der Monitor die Anträge aus ${names} lesen darf, ist mit ${lands.length === 1 ? 'dem Landtag' : 'diesen Landtagen'} noch nicht geklärt.`
+  const [whose, which] = lands.length === 1 ? ['des Landtags', 'diesem Landtag'] : ['der Landtage', 'diesen Landtagen']
+  return `Ob der Monitor die ${LAND_ANTRAG_DE.many} ${whose} ${names} lesen darf, ist mit ${which} noch nicht geklärt.`
 }
 
 /** The same for `/quellen`: a source's page, no gap in a list. */

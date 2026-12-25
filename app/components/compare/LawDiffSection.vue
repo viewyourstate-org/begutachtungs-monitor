@@ -802,11 +802,9 @@ const objectionNote = computed(() => (props.changedAfterObjection ? OBJECTION_ST
                            it cites (21.10.2026); `-ml-2` aligns the icon with
                            that text rather than the button's padding. -->
                       <!-- An image in either passage: compared are the words beside it, as under the change. -->
-                      <GapNote
-                        v-for="note in layoutNotes([b.reasoning.fromText, b.reasoning.toText, ...(b.reasoning.segments ?? []).map((s) => s.text)])"
-                        :key="note"
+                      <GapNotes
+                        :notes="layoutNotes([b.reasoning.fromText, b.reasoning.toText, ...(b.reasoning.segments ?? []).map((s) => s.text)])"
                         class="pb-2 pl-6 text-xs text-ink-secondary"
-                        :text="note"
                       />
                       <p v-if="reasoningCite(b.reasoning)" class="pb-2 pl-6">
                         <CiteButton class="-ml-2" :text="reasoningCite(b.reasoning)!" subject="Diese Begründung" />

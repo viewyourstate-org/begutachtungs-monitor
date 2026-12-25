@@ -38,6 +38,6 @@ export const LAND_LIST_GAP_DE: Readonly<Partial<Record<LandCode, string>>> = {
   // 14.12.2026: closed Verordnungsentwürfe since September 2017 stand in an archive the
   // monitor does not read (datenlage-pruefung.md, „Nachprüfung 14.12.2026").
   ooe: gapDe('outOfScope', 'abgeschlossene Verordnungsentwürfe aus Oberösterreich. Das Land führt diese Verordnungsentwürfe seit September 2017 in einem Archiv, das der Monitor noch nicht liest.'),
-  t: gapDe('outOfScope', 'ältere Gesetzesentwürfe aus Tirol. Gesetzesentwürfe stehen einige Wochen auf der Website des Landes, danach nur in der Landtagsevidenz; der Tiroler Landtag lässt Programme sie nicht lesen.'),
+  t: gapDe('outOfScope', 'ältere Gesetzesentwürfe aus Tirol. Ein Tiroler Gesetzesentwurf steht einige Wochen auf der Website des Landes Tirol, danach nur in der Landtagsevidenz. Tirols Landtag lässt seine Landtagsevidenz nicht von Programmen lesen.'),
   w: gapDe('notPublished', 'ältere Entwürfe. Wien nimmt einen Entwurf mit dem Beschluss vom Netz, spätestens nach einem Jahr.'),
 }

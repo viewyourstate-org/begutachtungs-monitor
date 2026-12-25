@@ -28,13 +28,13 @@ export const TOPIC_DE = {
   bundOnly: 'Nur für Entwürfe des Bundes',
   /**
    * The map that carries the topics was not at hand: the rows stand
-   * unfiltered — the EU note's grammar, the word that carries the gap set
+   * under every topic — the EU note's grammar, the word that carries the gap set
    * apart as there (`GapNote` with the slot).
    */
   unavailable: {
-    before: 'welchem Thema das Parlament die Ministerialentwürfe zuordnet. Die Ministerialentwürfe stehen ',
-    strong: 'ungefiltert',
-    after: ' in der Liste.',
+    before: 'welchem Thema das Parlament die Ministerialentwürfe zuordnet. Die Ministerialentwürfe sind deshalb ',
+    strong: 'nicht',
+    after: ' nach Thema gefiltert.',
   },
 } as const
 

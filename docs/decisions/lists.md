@@ -1035,8 +1035,8 @@ filters and spans, the homepage and the site search. What an entry holds, and th
     law, read 18.12.2026) and Tirol (its Landtag lets no program read the
     Landtagsevidenz, 15.12.2026), each with its reason; the Länder whose
     register is not read (maintainer, 24.12.2026, `closedSources.ts`): „Ob
-    der Monitor die Anträge aus Burgenland, … und Wien lesen darf, ist mit
-    diesen Landtagen noch nicht geklärt." All of them are one enumeration
+    der Monitor die Initiativanträge der Landtage Burgenland, … und Wien
+    lesen darf, ist mit diesen Landtagen noch nicht geklärt." All of them are one enumeration
     with the reasons after it, each naming its Länder (25.12.2026; two
     sentences until then, so that no reason read as another Land's); a span before the
     first Landtag period a reader follows (its `floor`), and Burgenland's
@@ -1438,7 +1438,8 @@ filters and spans, the homepage and the site search. What an entry holds, and th
   not read as adding up to the block's rows. Nothing while a source is on
   its way; a source that failed, or Ministerialentwürfe without their
   topics, and rows whose topics were not read are named in one „Gerade
-  nicht abrufbar" note („… Diese Einträge fehlen in den Zahlen.").
+  nicht abrufbar" note („das Thema von 3 Einträgen, die deshalb in den
+  Zahlen fehlen").
   Links, not the list's tick boxes: the page filters nothing in place (the
   homepage did until 10.12.2026, which needed the choice in its address
   and a second set of box states), and a topic's list shows more than a

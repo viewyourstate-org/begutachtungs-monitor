@@ -8,10 +8,10 @@
 import type { AntraegeResponse, AntragKind, AntragRow, DraftStation, DraftStatus, FederalLaw, FederalLawsGap, FederalLawsOfPeriod, LandCode, LandLaw, LandSourceState, OpenVorlage, RisConsultationKind, StaatsvertraegeResponse } from '../../types'
 import type { StationLevel } from '../draftStations'
 import { countLabelDe, formatDateDe, formatNumberDe } from '../format'
-import { GAP_LEAD_DE, type GapKind, gapDe, splitGap } from '../gaps'
-import { mergeGaps } from '../mergeGaps'
+import { GAP_LEAD_DE, type GapKind, gapDe } from '../gaps'
+import { gapInPartsOf, mergeGaps } from '../mergeGaps'
 import { periodAgainstSource } from '../gp'
-import { LAND_CODES, LAND_DRAFTS_CLOSED, LAND_NAME, unreadLandObjectDe } from '../laender'
+import { LAND_CODES, LAND_DRAFTS_CLOSED, LAND_NAME, landDraftsClosedDe } from '../laender'
 import { ANTRAG_PATH_GPS } from '../motionPath'
 import { type CustomSpan, type DateWindow, windowDatesDe } from '../periodCalendar'
 import { choiceButtonLabelDe } from './choiceChips'
@@ -314,7 +314,7 @@ function countedOfKind(items: readonly Pick<AntragRow, 'kind'>[], kind: AntragKi
 /** The period's item list unread (22.12.2026): every committee's motion that is no longer open is missing. */
 export const COMMITTEE_MOTIONS_UNREAD = gapDe('unavailable', 'die Ausschussanträge, zu denen keine Stellungnahme mehr möglich ist.')
 const ANTRAG_COUNTS_FAILED = gapDe('unavailable', 'wie viele Stellungnahmen zu den Initiativanträgen eingelangt sind.')
-const ANTRAG_COUNTS_TOO_MANY = gapDe('outOfScope', 'die Zahl der Stellungnahmen je Initiativantrag in dieser Gesetzgebungsperiode. Für eine Abfrage sind es zu viele Anträge; die Seite jedes Antrags nennt die Zahl.')
+const ANTRAG_COUNTS_TOO_MANY = gapDe('outOfScope', 'die Zahl der Stellungnahmen je Initiativantrag in dieser Gesetzgebungsperiode. Für eine Abfrage sind es zu viele Stellungnahmen; die Seite jedes Antrags nennt die Zahl.')
 
 /**
  * The Bund's items without a Ministerialentwurf that are rows only at the
@@ -619,10 +619,10 @@ export function listGapOf(id: string, kind: GapKind | null, pieces: readonly (st
   return { id, kind, text: kind ? gapDe(kind, rest) : rest, parts }
 }
 
-/** A finished sentence, its lead word read off it (`splitGap`); plain where it has none. */
+/** A finished sentence, its lead word read off it; plain where it has none. */
 export function listGapOfText(id: string, text: string): ListGap {
-  const split = splitGap(text)
-  return split ? listGapOf(id, split.kind, [split.rest]) : listGapOf(id, null, [text])
+  const { kind, parts } = gapInPartsOf(text)
+  return listGapOf(id, kind, parts)
 }
 
 /**
@@ -638,7 +638,7 @@ export function mergeListGaps(gaps: readonly ListGap[]): ListGap[] {
   )
 }
 
-/** The Bund's laws asked for and not to be had (`lawsUnreadable`). */
+/** The Bund's laws asked for and not to be had. */
 export const LAWS_UNREADABLE_DE = 'die Gesetze des Bundes ohne Entwurf.'
 
 /** The Länder whose laws could not be read: those without a draft where a Land's drafts came, all of them where its drafts are not read. */
@@ -662,32 +662,40 @@ export function landLookUpParts(text: string, listUrl: string | null | undefined
     : [{ text: `${text}.` }]
 }
 
+/** Why a Land's source was not read, by its lead word (`LandSourceState`). */
+export type UnreadLandState = Exclude<LandSourceState['state'], 'ok'>
+
 /** A Land that was not read, with its source's state and its own list where the answer gives one. */
 export interface UnreadLand {
   land: LandCode
-  state: Exclude<LandSourceState['state'], 'ok'>
+  state: UnreadLandState
   listUrl?: string | null
+}
+
+/** What of the unread Länder is missing, where their names alone would not say it: one with its Land, several before their names. */
+export interface UnreadLead {
+  one: (land: LandCode) => string
+  many: string
 }
 
 /**
  * The Länder that were not read, a sentence per lead word (25.12.2026; one
  * per Land until then). One Land is named with the way to its own list
  * behind it („Steiermark – beim Land nachsehen."); of several the names are
- * the links („Steiermark und Tirol."). `lead` says what of them is missing
- * where the names alone would not. A Land whose drafts are not read brings
- * its own words and its reason (`unreadLandObjectDe`).
+ * the links („Steiermark und Tirol."). A Land whose drafts are not read
+ * brings its own words and its reason (`landDraftsClosedDe`).
  */
-export function unreadLaenderGaps(lands: readonly UnreadLand[], lead = ''): ListGap[] {
+export function unreadLaenderGaps(lands: readonly UnreadLand[], lead: UnreadLead = { one: (land) => LAND_NAME[land], many: '' }): ListGap[] {
   const closed = lands
     .filter((s) => s.state === 'outOfScope')
-    .map((s) => listGapOf(`land-${s.land}`, s.state, landLookUpParts(unreadLandObjectDe(s.land, s.state), s.listUrl)))
+    .map((s) => listGapOf(`land-${s.land}`, s.state, landLookUpParts(landDraftsClosedDe(s.land), s.listUrl)))
   const failed = (['unavailable', 'unreadable'] as const).flatMap((state) => {
     const of = lands.filter((s) => s.state === state)
     if (!of.length) return []
     const [only] = of
-    if (of.length === 1) return [listGapOf(`land-${only!.land}`, state, landLookUpParts(`${lead}${LAND_NAME[only!.land]}`, only!.listUrl))]
+    if (of.length === 1) return [listGapOf(`land-${only!.land}`, state, landLookUpParts(lead.one(only!.land), only!.listUrl))]
     const names = of.flatMap((s, i): ListGapPart[] => [
-      { text: i === 0 ? lead : i === of.length - 1 ? ' und ' : ', ' },
+      { text: i === 0 ? lead.many : i === of.length - 1 ? ' und ' : ', ' },
       { text: LAND_NAME[s.land], ...(s.listUrl ? { link: { href: s.listUrl, external: true } } : {}) },
     ])
     return [listGapOf(of.map((s) => `land-${s.land}`).join('+'), state, [...names.filter((p) => p.text), { text: '.' }])]
@@ -729,14 +737,14 @@ export function stationsUnavailableParts(stationChosen: boolean, closed: boolean
   ]
 }
 
-/** The EU map was not at hand, for the Bund's rows, the Länder's or all: they stand unfiltered. */
+/** The EU map was not at hand, for the Bund's rows, the Länder's or all: those rows are not narrowed by it. */
 export function euUnavailableParts(side: 'alle' | 'bund' | 'laender'): ListGapPart[] {
   const whose = side === 'bund' ? ' des Bundes' : side === 'laender' ? ' der Länder' : ''
   return [
     { text: `welche Entwürfe${whose} EU-Recht umsetzen. ` },
-    ...(side === 'alle'
-      ? [{ text: 'Die Liste ist ' }, { text: 'nicht', strong: true }, { text: ' nach „Setzt EU-Recht um“ gefiltert.' }]
-      : [{ text: `Die Entwürfe${whose} stehen ` }, { text: 'ungefiltert', strong: true }, { text: ' in der Liste.' }]),
+    { text: side === 'alle' ? 'Die Liste ist ' : `Die Entwürfe${whose} sind ` },
+    { text: 'nicht', strong: true },
+    { text: ' nach „Setzt EU-Recht um“ gefiltert.' },
   ]
 }
 

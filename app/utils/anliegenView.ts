@@ -2138,7 +2138,7 @@ export function bundesratBeforeList(
   return {
     kind: 'outOfScope',
     parts: [
-      { text: `${n === 1 ? 'eine Petition' : `${formatNumberDe(n)} Petitionen`} an den Bundesrat, eingelangt vor dem ${formatDateDe(ANLIEGEN_SPAN_MIN_DAY)}, vor der ältesten Periode dieser Liste: ` },
+      { text: `${n === 1 ? 'Eine Petition an den Bundesrat ist' : `${formatNumberDe(n)} Petitionen an den Bundesrat sind`} vor dem ${formatDateDe(ANLIEGEN_SPAN_MIN_DAY)} eingelangt, vor der ältesten Periode dieser Liste: ` },
       ...before.flatMap((v, k) => [
         { text: `„${v.title}“ (${v.citation})`, link: { href: v.to ?? '', regular: true } },
         { text: k === n - 1 ? '.' : ', ' },

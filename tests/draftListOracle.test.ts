@@ -323,7 +323,7 @@ const isEmpty = (v: unknown) => v === null || v === false || v === '' || v === 0
  * notes are read against them. */
 const SAID = [
   'gaps', 'topicsUnavailable',
-  'landLawsBeyondReach', 'ohneSilentLaender', 'lawsUnreadable',
+  'landLawsBeyondReach', 'ohneSilentLaender',
   'euUnavailable', 'stationConflict', 'stationsUnavailable', 'chainUnlinkedPeriod', 'carriedOverFrom', 'unreadStageCount',
   'nothingReadable', 'laenderFailed', 'unreadableLaender', 'unreadGaps',
   'countLabel', 'countPending', 'countSummary', 'visibleKinds', 'latePending', 'listPending', 'gateStatus',

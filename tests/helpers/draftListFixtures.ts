@@ -190,7 +190,7 @@ const LAND_DRAFTS: LandConsultationRow[] = [
 
 /** The Länder whose sources fail in `landUnreadable`: Salzburg (so its own list holds nothing readable) and Wien. */
 const UNREADABLE: Partial<Record<LandCode, 'unavailable' | 'unreadable'>> = { sbg: 'unreadable', w: 'unavailable' }
-/* And Niederösterreich's laws alone, its drafts answering (`unreadableLandLaws`). */
+/* And Niederösterreich's laws alone, its drafts answering. */
 const UNREADABLE_LAWS: Partial<Record<LandCode, 'unavailable' | 'unreadable'>> = { ...UNREADABLE, noe: 'unavailable' }
 
 function laenderAnswer(query: Record<string, unknown>, state: DataState): LaenderResponse {
