@@ -52,7 +52,7 @@ describe('bundTopicLinks', () => {
 describe('openTopicsUnknownDe', () => {
   it('says the unknown ones, and nothing for none', () => {
     expect(openTopicsUnknownDe(0)).toBeNull()
-    expect(openTopicsUnknownDe(2)).toBe('Gerade nicht abrufbar: das Thema von 2 Einträgen; sie fehlen in den Zahlen.')
+    expect(openTopicsUnknownDe(2)).toBe('Gerade nicht abrufbar: das Thema von 2 Einträgen. Diese Einträge fehlen in den Zahlen.')
   })
 })
 
@@ -102,8 +102,8 @@ describe('stellungTopicsOf', () => {
     })
     expect(t.status === 'ready' && t.topics.options).toEqual([{ label: 'Bildung', count: 1 }])
     expect(t.status === 'ready' && t.gaps).toEqual([
-      'Gerade nicht abrufbar: die Ministerialentwürfe im Parlament und die Vorlagen; sie fehlen in den Zahlen.',
-      'Gerade nicht abrufbar: die Themen der Ministerialentwürfe; sie fehlen in den Zahlen.',
+      'Gerade nicht abrufbar: die Ministerialentwürfe im Parlament und die Vorlagen. Diese Einträge fehlen in den Zahlen.',
+      'Gerade nicht abrufbar: die Themen der Ministerialentwürfe. Diese Einträge fehlen in den Zahlen.',
     ])
   })
 
@@ -115,7 +115,7 @@ describe('stellungTopicsOf', () => {
       vorlagen: ready(vorlagen([{ key: 'rv-1 d.B.', topics: ['Bildung'] }], 2)),
       antraege: ready(antraege([])),
     })
-    expect(t.status === 'ready' && t.gaps).toEqual(['Gerade nicht abrufbar: ob eine Stellungnahme möglich ist, bei 2 Vorlagen; sie fehlen in den Zahlen.'])
+    expect(t.status === 'ready' && t.gaps).toEqual(['Gerade nicht abrufbar: ob eine Stellungnahme möglich ist, bei 2 Vorlagen. Diese Einträge fehlen in den Zahlen.'])
   })
 
   it('counts under a topic the Anträge the list shows under it: one a draft of another topic names stays out of both', () => {

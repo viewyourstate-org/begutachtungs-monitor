@@ -129,8 +129,7 @@ const removedBlocks = computed(() => plain(props.fromText))
     <div v-else-if="change === 'removed'" class="space-y-1.5 hyphens-auto rounded bg-status-critical/10 px-2 py-1 text-sm leading-relaxed text-ink">
       <p v-for="(block, i) in removedBlocks" :key="i">{{ block }}</p>
     </div>
-    <GapNote v-if="figure" class="mt-1 text-xs text-ink-secondary" :text="FIGURE_NOT_COMPARED_DE" />
-    <GapNote v-if="table" class="mt-1 text-xs text-ink-secondary" :text="TABLE_AS_TEXT_DE" />
+    <GapNotes :notes="[figure && FIGURE_NOT_COMPARED_DE, table && TABLE_AS_TEXT_DE]" class="mt-1 text-xs text-ink-secondary" />
 
     <slot />
   </div>

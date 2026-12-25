@@ -456,12 +456,11 @@ const hasUnits = computed(() => units.value.length > 0)
            Begutachtung (2023-16039 and 2024-16064, LGBl. Nr. 95/2024). The
            one sentence that stays above, in the Bund's form for a warning
            that what follows may be misread. -->
-      <ComparisonCaveats v-if="data.sharedWith.length || data.sharedUnknown || droppedNote || annexSides.length || renumberNote || reasoningGap" :notes="[data.sharedUnknown, droppedNote, renumberNote, reasoningGap]" class="mb-4">
-        <!-- The Anlagen not compared: the gap, then each text's Anlagen as links. -->
+      <ComparisonCaveats v-if="data.sharedWith.length || data.sharedUnknown || droppedNote || annexSides.length || renumberNote || reasoningGap" :notes="[data.sharedUnknown, droppedNote, renumberNote, annexSides.length ? ANNEX_NOTE_DE : null, reasoningGap]" class="mb-4">
+        <!-- The Anlagen not compared, each text's as links: the gap says it among the notes above. -->
         <div v-if="annexSides.length">
-          <GapNote :text="ANNEX_NOTE_DE" />
           <p v-for="side in annexSides" :key="side.station">
-            {{ side.label }}:
+            Nicht verglichene Anlagen, {{ side.label }}:
             <template v-for="(r, i) in side.refs" :key="r.url"><template v-if="i > 0">, </template><ExternalLink :href="r.url" class="link-inline">{{ r.name }}</ExternalLink></template>
           </p>
         </div>
@@ -531,7 +530,7 @@ const hasUnits = computed(() => units.value.length > 0)
                   <span v-if="u.label" class="font-medium text-ink">&nbsp;{{ u.label }}</span>
                   <span> — {{ u.unit.toText }}</span>
                 </p>
-                <GapNote v-for="note in unitLayoutNotes(b.units.map((u) => u.unit))" :key="note" class="text-xs" :text="note" />
+                <GapNotes :notes="unitLayoutNotes(b.units.map((u) => u.unit))" class="text-xs" />
               </div>
             </details>
             <DiffUnitFold

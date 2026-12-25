@@ -61,6 +61,7 @@ import {
 import { BUND_ANLIEGEN_PATH } from '#shared/utils/levelPaths'
 import { anliegenCitationDe, citeLineDe } from '#shared/utils/citations'
 import { CLUB_NAMES } from '#shared/utils/clubs'
+import type { ListGap } from '#shared/utils/draftList/notes'
 import { gpNameDe, gpOfDay, gpSpanLabelDe, gpWindow, romanToInt } from '#shared/utils/gp'
 import { formatDateDe, formatNumberDe } from '#shared/utils/format'
 import { type CustomSpan, type DateWindow, customSpanOf, inDateWindow, orderedRange, windowDatesDe } from '#shared/utils/periodCalendar'
@@ -1421,8 +1422,8 @@ export function anliegenTopicUnknownDe(n: { unavailable: number; unreadable: num
   const line = (kind: GapKind, count: number) => gapDe(
     kind,
     count === 1
-      ? 'das Thema eines Anliegens; es steht deshalb nicht in der Liste.'
-      : `das Thema von ${formatNumberDe(count)} Anliegen; sie stehen deshalb nicht in der Liste.`,
+      ? 'das Thema eines Anliegens, das deshalb nicht in der Liste steht.'
+      : `das Thema von ${formatNumberDe(count)} Anliegen, die deshalb nicht in der Liste stehen.`,
   )
   return [
     ...(n.unavailable > 0 ? [line('unavailable', n.unavailable)] : []),
@@ -1691,7 +1692,7 @@ export const ANLIEGEN_SORT_DE = {
  * read is a gap. Only while such a row is in view, one sentence per cause.
  */
 export function anliegenSortNotesDe(views: readonly Pick<EntryView, 'secondCount' | 'participation'>[], sort: AnliegenSort): string[] {
-  const unread = (n: number, what: string) => gapDe('unavailable', `${what} bei ${formatNumberDe(n)} Anliegen; ${n === 1 ? 'es steht' : 'sie stehen'} am Ende.`)
+  const unread = (n: number, what: string) => gapDe('unavailable', `${what} bei ${formatNumberDe(n)} Anliegen, ${n === 1 ? 'das deshalb am Ende steht' : 'die deshalb am Ende stehen'}.`)
   // A count not recorded, or not possible, says where its rows stand in the head's sentence that says why
   // (`anliegenCountsUnrecordedDe`, `anliegenStatementsImpossibleDe`): one line, not two about the same rows.
   if (sort === 'unterstuetzungen') {
@@ -1929,7 +1930,7 @@ export function anliegenReachesBeforeVolksbegehren(gp: string, spanFrom: string 
 /** The Volksbegehren the list does not hold, said once („Nicht im Monitor"), in the words of a refused one's page (`notFollowedVolksbegehrenDe`). */
 export const ANLIEGEN_VOLKSBEGEHREN_BEFORE_DE = gapDe(
   'outOfScope',
-  `Volksbegehren vor der ${periodDe(VOLKSBEGEHREN_FIRST_GP)}; die Einträge des Parlaments zu ihnen sind zu lückenhaft für eine eigene Seite.`,
+  `Volksbegehren vor der ${periodDe(VOLKSBEGEHREN_FIRST_GP)}. Die Einträge des Parlaments zu diesen Volksbegehren sind zu lückenhaft für eine eigene Seite.`,
 )
 
 /**
@@ -2125,7 +2126,7 @@ function bundesratPointer(gp: string, facts: BundesratFacts | null): { note: str
 export function bundesratBeforeList(
   rows: readonly AnliegenRow[],
   view: { art: AnliegenArt; gp: string; spanFrom: string | null; onlyOpen: boolean; q: string },
-): { lead: string; items: { key: string; label: string; to: string; after: string }[] } | null {
+): Pick<ListGap, 'kind' | 'parts'> | null {
   if (view.art !== 'alle' && view.art !== 'petition-bundesrat') return null
   const reachesBack = view.spanFrom !== null ? view.spanFrom === ANLIEGEN_SPAN_MIN_DAY : view.gp === ANLIEGEN_FIRST_LIST_GP
   if (!reachesBack) return null
@@ -2135,8 +2136,14 @@ export function bundesratBeforeList(
   if (!before.length) return null
   const n = before.length
   return {
-    lead: `${n === 1 ? 'Eine Petition an den Bundesrat ist' : `${formatNumberDe(n)} Petitionen an den Bundesrat sind`} vor dem ${formatDateDe(ANLIEGEN_SPAN_MIN_DAY)} eingelangt, vor der ältesten Periode dieser Liste:`,
-    items: before.map((v, k) => ({ key: v.key, label: `„${v.title}“ (${v.citation})`, to: v.to ?? '', after: k === n - 1 ? '.' : ',' })),
+    kind: 'outOfScope',
+    parts: [
+      { text: `${n === 1 ? 'eine Petition' : `${formatNumberDe(n)} Petitionen`} an den Bundesrat, eingelangt vor dem ${formatDateDe(ANLIEGEN_SPAN_MIN_DAY)}, vor der ältesten Periode dieser Liste: ` },
+      ...before.flatMap((v, k) => [
+        { text: `„${v.title}“ (${v.citation})`, link: { href: v.to ?? '', regular: true } },
+        { text: k === n - 1 ? '.' : ', ' },
+      ]),
+    ],
   }
 }
 

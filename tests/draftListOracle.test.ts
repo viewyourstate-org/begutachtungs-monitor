@@ -325,7 +325,7 @@ const SAID = [
   'gaps', 'topicsUnavailable',
   'landLawsBeyondReach', 'ohneSilentLaender', 'lawsUnreadable',
   'euUnavailable', 'stationConflict', 'stationsUnavailable', 'chainUnlinkedPeriod', 'carriedOverFrom', 'unreadStageCount',
-  'nothingReadable', 'laenderFailed', 'listedUnreadableLaender', 'unreadableLaender', 'unreadableLandLaws',
+  'nothingReadable', 'laenderFailed', 'unreadableLaender', 'unreadGaps',
   'countLabel', 'countPending', 'countSummary', 'visibleKinds', 'latePending', 'listPending', 'gateStatus',
   'afterMovingAsOf', 'pastSpan', 'bundGpInView', 'selectedGp', 'othersInView',
   'chosenView', 'appliedView', 'appliedMovers', 'appliedAfterMoving', 'standing', 'applyingLaender',

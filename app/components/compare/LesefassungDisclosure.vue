@@ -89,7 +89,7 @@ defineProps<{ paragraph: ConsolidatedParagraph; unit?: UnitKind }>()
         <DiffText :segments="abs" />
       </p>
       <!-- An image in the text: what is marked here are words, as under a change (`DiffBody`). -->
-      <GapNote v-for="note in layoutNotes(paragraph.segments.map((s) => s.text))" :key="note" class="mt-2 text-xs text-ink-secondary" :text="note" />
+      <GapNotes :notes="layoutNotes(paragraph.segments.map((s) => s.text))" class="mt-2 text-xs text-ink-secondary" />
     </div>
   </Disclosure>
 </template>

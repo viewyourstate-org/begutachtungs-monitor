@@ -266,7 +266,7 @@ const [bundItem, eurLexItem] = sourceItemsDe([risSource('Vorblatt'), risSource('
         <template #header>
           <!-- A Land that could not be read or is not, at the head of the
                box — where the list names its unreadable Länder. -->
-          <GapNote v-for="note in incomplete" :key="note" :text="note" class="text-sm text-ink-muted" />
+          <GapNotes :notes="incomplete" class="text-sm text-ink-muted" />
           <!-- The search on a line of its own, the whole width, as on
                the drafts' lists. Its placeholder counts the acts. -->
           <UInput
@@ -377,7 +377,7 @@ const [bundItem, eurLexItem] = sourceItemsDe([risSource('Vorblatt'), risSource('
            one, in its head, as on `/entwuerfe`. -->
       <h2 v-if="!allRows.length" class="section-heading page-section">{{ EU_MAP_HEADING_DE }}</h2>
       <div v-if="incomplete.length && !allRows.length" class="mt-6 text-sm text-ink-muted">
-        <GapNote v-for="note in incomplete" :key="note" :text="note" />
+        <GapNotes :notes="incomplete" />
       </div>
       <EmptyState
         v-if="!allRows.length"

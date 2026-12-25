@@ -32,7 +32,7 @@ import { cutKeeping } from '~/utils/pagedList'
 import { fullTextComplete } from '~/utils/fullTextHits'
 import { MAX_LIST_QUERY_CHARS } from '#shared/utils/queryParams'
 import { gapLabelDe } from '#shared/utils/gaps'
-import type { ListGapPatch } from '#shared/utils/draftList/notes'
+import { listGapOfText, mergeListGaps, type ListGapPatch } from '#shared/utils/draftList/notes'
 import { DRAFT_LIST_DE } from '~/utils/draftListCopy'
 import { type ListFeedOffer, listFeedOfferOf, runningGpOf } from '#shared/utils/draftList/feedOffer'
 import { topicChipsFor } from '~/utils/topics'
@@ -523,13 +523,6 @@ function setSpan(span: { von: string; bis: string }): void {
   von.value = next.von
   bis.value = next.bis
 }
-/* The list's gap sentences by where they stand (`ListGapPlace`): over the
- * controls, under them, above the rows. */
-const gapsAt = computed(() => ({
-  sources: gaps.value.filter((g) => g.place === 'sources'),
-  span: gaps.value.filter((g) => g.place === 'span'),
-  notes: gaps.value.filter((g) => g.place === 'notes'),
-}))
 /* A sentence's button sets the filters it names in place: „alle
  * Stationen" under „Verordnungen" with a station they cannot reach. */
 function applyGapPatch(patch: ListGapPatch): void {
@@ -718,6 +711,15 @@ const {
   /* Under „Eingebracht von" the list holds motions alone, which it does not search. */
   appliedMovers,
 )
+
+/* The Länder's lists have no full text at all (`useFullTextSearch`): said
+ * once a term is long enough for the Bund's to have answered. */
+const titlesOnly = computed(() => (!bund.value && qDebounced.value.length >= FULLTEXT_MIN_LEN
+  ? [listGapOfText('laenderTitlesOnly', DRAFT_LIST_DE.laenderTitlesOnly)]
+  : []))
+/* Every gap sentence of the list, under the count line: one place, so each
+ * lead word stands once (25.12.2026, `docs/decisions/ui.md`). */
+const headGaps = computed(() => mergeListGaps([...gaps.value, ...titlesOnly.value]))
 /** Whether the full text quotes a passage anywhere on the page, its own rows or the list's: then its credit line stands. */
 const fullTextQuotes = computed(() => [...hitByKey.value.values()].some((h) => h.snippet !== null))
 
@@ -823,20 +825,6 @@ const leadColumn = computed(() =>
       <template #header>
         <!-- No source chips since 10.12.2026: the page is the source (the
              Bund's list, the Länder's, one Land's). -->
-        <!-- What a source did not give, the gaps over the controls
-             (`listNotesOf`, `place: 'sources'`): the Bund's laws, their
-             reach, a Land's laws, the Länder's request as a whole, a Land
-             an answer named unreadable. -->
-        <template v-for="g in gapsAt.sources" :key="g.id">
-          <LaenderFailedNote
-            v-if="g.id === 'laenderFailed'"
-            :laender="applyingLaender"
-            :retrying="laenderRetrying"
-            class="text-sm text-ink-muted"
-            @retry="retryLaender()"
-          />
-          <ListGapNote v-else :gap="g" :query-of="urlQueryWith" class="text-sm text-ink-muted" @patch="applyGapPatch" />
-        </template>
         <div class="flex flex-wrap items-center gap-2">
           <!-- The topics (03.12.2026, `TopicChips`): a tick box per topic
                behind one button that says what is chosen, in this row
@@ -1066,11 +1054,6 @@ const leadColumn = computed(() =>
             </div>
           </div>
         </div>
-        <!-- What the span and the station tabs cannot hold (`place: 'span'`):
-             the part of a span of the reader's own before its period
-             (`customSpanOf`), named and one press away; the Länder's drafts
-             whose further way could not be read. -->
-        <ListGapNote v-for="g in gapsAt.span" :key="g.id" :gap="g" :query-of="urlQueryWith" class="text-sm text-ink-muted" @patch="applyGapPatch" />
         <!-- What the closed panel holds, each removable in one press —
              on a phone; from `md` up the selects state it themselves,
              and only the status chip of an old link stands here. -->
@@ -1160,9 +1143,13 @@ const leadColumn = computed(() =>
              Begutachtung" rests on (Bund, Salzburg) went that day: to the
              Vorlage's and the Landesgesetz's pages (`TERMS`), the Budgetgesetze
              to the Methode. -->
-        <!-- The gaps above the rows (`listNotesOf`, `place: 'notes'`), one
-             sentence each and in this order: a value a link asked for that
-             cannot apply here (`appliedViewOf`); rows of the period before;
+        <!-- The gaps (`listNotesOf`), each lead word once and in this
+             order: what a source did not give (the Bund's laws, their
+             reach, a Land's laws, the Länder's request as a whole, a Land
+             an answer named unreadable); the part of a span of the reader's
+             own before its period (`customSpanOf`), one press away; the
+             Länder's drafts whose further way could not be read; a value a
+             link asked for that cannot apply here (`appliedViewOf`); rows of the period before;
              the chosen Länder that cannot answer the question, by name
              (their laws are gone from the rows, and a gap never reads as an
              empty result); the Anträge, the Landtag motions, the treaties
@@ -1177,7 +1164,16 @@ const leadColumn = computed(() =>
              nothing had become of them) or „Verordnungen" with a station
              they cannot reach (the combination itself is empty; the tabs no
              longer offer it, so only an old link lands here). -->
-        <ListGapNote v-for="g in gapsAt.notes" :key="g.id" :gap="g" :query-of="urlQueryWith" class="text-sm text-ink-muted" @patch="applyGapPatch" />
+        <template v-for="g in headGaps" :key="g.id">
+          <LaenderFailedNote
+            v-if="g.id === 'laenderFailed'"
+            :laender="applyingLaender"
+            :retrying="laenderRetrying"
+            class="text-sm text-ink-muted"
+            @retry="retryLaender()"
+          />
+          <ListGapNote v-else :gap="g" :query-of="urlQueryWith" class="text-sm text-ink-muted" @patch="applyGapPatch" />
+        </template>
         <!-- THE SEARCH'S LIMIT, at the place where it affects somebody: under
                these filters ONLY the title was searched, because the full text
                knows only the Bund's documents of one period
@@ -1191,13 +1187,6 @@ const leadColumn = computed(() =>
           in den Dokumenten gesucht, nur in Titel, Zitat, Debattennamen und
           Kürzel des Ministeriums.
         </p>
-        <!-- The Länder's lists have no full text at all (`useFullTextSearch`):
-             said once a term is long enough for the Bund's to have answered. -->
-        <GapNote
-          v-else-if="!bund && qDebounced.length >= FULLTEXT_MIN_LEN"
-          :text="DRAFT_LIST_DE.laenderTitlesOnly"
-          class="text-sm text-ink-muted"
-        />
       </template>
       <!-- Only the rows hit by the full text TOO carry evidence: the gain
            on a row that is there anyway („das Wort steht in § 6") instead of

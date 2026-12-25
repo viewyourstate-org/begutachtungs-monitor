@@ -82,5 +82,5 @@ export function landAntragOhneGapDe(v: ArtView, read: readonly LandCode[]): stri
   if (!read.length || !isLawNorm(v.norm) || (v.begutachtung !== 'ohne' && v.begutachtung !== 'unzugeordnet')) return null
   if (v.weg.length && !v.weg.includes('klubs')) return null
   const value = FACETS_DE.begutachtung.options[v.begutachtung]
-  return gapDe('outOfScope', `ob hinter einem ${LAND_ANTRAG_DE.one} im Landtag ein Entwurf des Landes stand; unter „${value}“ stehen deshalb nur die ${LAND_ANTRAG_DE.many}, die Gesetz wurden.`)
+  return gapDe('outOfScope', `ob hinter einem ${LAND_ANTRAG_DE.one} im Landtag ein Entwurf des Landes stand. Unter „${value}“ stehen deshalb nur die ${LAND_ANTRAG_DE.many}, die Gesetz wurden.`)
 }

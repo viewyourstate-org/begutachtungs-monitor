@@ -9,6 +9,7 @@ import type { AntraegeResponse, AntragKind, AntragRow, DraftStation, DraftStatus
 import type { StationLevel } from '../draftStations'
 import { countLabelDe, formatDateDe, formatNumberDe } from '../format'
 import { GAP_LEAD_DE, type GapKind, gapDe, splitGap } from '../gaps'
+import { mergeGaps } from '../mergeGaps'
 import { periodAgainstSource } from '../gp'
 import { LAND_CODES, LAND_DRAFTS_CLOSED, LAND_NAME, unreadLandObjectDe } from '../laender'
 import { ANTRAG_PATH_GPS } from '../motionPath'
@@ -223,10 +224,10 @@ export function pendingHalvesLine(ris: boolean, laender: readonly LandCode[] | n
  */
 export function antragOhneGapDe(draftsKnown: AntragDraftsKnown, o: { gp: string; draftsFailed: boolean; routesUnfinished: boolean }): string | null {
   if (draftsKnown === 'uncovered') {
-    return gapDe('outOfScope', `ob ein Initiativantrag der ${o.gp}. GP auf einen Entwurf zurückgeht, solange er nicht Gesetz wurde; unter „Ohne Entwurf“ stehen deshalb nur die Initiativanträge, die Gesetz wurden.`)
+    return gapDe('outOfScope', `ob ein Initiativantrag der ${o.gp}. GP auf einen Entwurf zurückgeht, solange er nicht Gesetz wurde. Unter „Ohne Entwurf“ stehen deshalb nur die Initiativanträge, die Gesetz wurden.`)
   }
   if (draftsKnown === 'unknown' && (o.draftsFailed || o.routesUnfinished)) {
-    return gapDe('unavailable', 'welche Initiativanträge auf einen Entwurf zurückgehen; unter „Ohne Entwurf“ stehen deshalb vorerst nur die Initiativanträge, die Gesetz wurden.')
+    return gapDe('unavailable', 'welche Initiativanträge auf einen Entwurf zurückgehen. Unter „Ohne Entwurf“ stehen deshalb vorerst nur die Initiativanträge, die Gesetz wurden.')
   }
   return null
 }
@@ -313,7 +314,7 @@ function countedOfKind(items: readonly Pick<AntragRow, 'kind'>[], kind: AntragKi
 /** The period's item list unread (22.12.2026): every committee's motion that is no longer open is missing. */
 export const COMMITTEE_MOTIONS_UNREAD = gapDe('unavailable', 'die Ausschussanträge, zu denen keine Stellungnahme mehr möglich ist.')
 const ANTRAG_COUNTS_FAILED = gapDe('unavailable', 'wie viele Stellungnahmen zu den Initiativanträgen eingelangt sind.')
-const ANTRAG_COUNTS_TOO_MANY = gapDe('outOfScope', 'die Zahl der Stellungnahmen je Initiativantrag in dieser Gesetzgebungsperiode; es sind zu viele für eine Abfrage. Die Seite jedes Antrags nennt sie.')
+const ANTRAG_COUNTS_TOO_MANY = gapDe('outOfScope', 'die Zahl der Stellungnahmen je Initiativantrag in dieser Gesetzgebungsperiode. Für eine Abfrage sind es zu viele Anträge; die Seite jedes Antrags nennt die Zahl.')
 
 /**
  * The Bund's items without a Ministerialentwurf that are rows only at the
@@ -458,6 +459,9 @@ export function lawsReachNoteDe(laws: Pick<FederalLawsOfPeriod, 'gp' | 'availabl
  * from what its controls claim (docs/decisions.md, „The list's notes").
  * ------------------------------------------------------------------ */
 
+/** What a gap means for the Landesgesetze it counts, as a clause at the number: „3 Landesgesetzen …, die deshalb hier nicht stehen". */
+const leftOutHereDe = (n: number): string => (n === 1 ? 'das deshalb hier nicht steht' : 'die deshalb hier nicht stehen')
+
 /** A Land as the list's sentences name it: Wien in a genitive of its own. */
 function landGenitiveDe(lands: readonly LandCode[]): string {
   if (lands.length === 1) return oneLandGenitiveDe(lands[0]!)
@@ -472,7 +476,7 @@ function landGenitiveDe(lands: readonly LandCode[]): string {
  */
 export function ohneSilentNoteDe(lands: readonly LandCode[]): string | null {
   if (!lands.length) return null
-  return gapDe('notPublished', `ob ein Landesgesetz ohne Entwurf entstand, ${lands.length === 1 ? 'für' : 'für die Länder'} ${listDe(lands.map((land) => LAND_NAME[land]))}. ${lands.length === 1 ? 'Seine' : 'Ihre'} Landesgesetze stehen hier nicht.`)
+  return gapDe('notPublished', `ob ein Landesgesetz ohne Entwurf entstand, ${lands.length === 1 ? 'für' : 'für die Länder'} ${listDe(lands.map((land) => LAND_NAME[land]))}. Die Landesgesetze ${lands.length === 1 ? 'dieses Landes' : 'dieser Länder'} stehen hier nicht.`)
 }
 
 /**
@@ -496,7 +500,7 @@ export function draftsClosedNoteDe(counts: Partial<Record<LandCode, number>>): s
   const lands = LAND_CODES.filter((land) => (counts[land] ?? 0) > 0)
   if (!lands.length) return null
   const n = lands.reduce((sum, land) => sum + counts[land]!, 0)
-  return gapDe('outOfScope', `ob es zu ${countLabelDe(n, 'Landesgesetz', 'Landesgesetzen')} ${landGenitiveDe(lands)} einen Entwurf gab. ${n === 1 ? 'Es steht' : 'Sie stehen'} deshalb hier nicht.`)
+  return gapDe('outOfScope', `ob es einen Entwurf gab, bei ${countLabelDe(n, 'Landesgesetz', 'Landesgesetzen')} ${landGenitiveDe(lands)}, ${leftOutHereDe(n)}.`)
 }
 
 /**
@@ -533,7 +537,7 @@ export function ohneUnreadNoteDe(counts: Partial<Record<LandCode, number>>): str
   const lands = (Object.keys(counts) as LandCode[]).filter((land) => (counts[land] ?? 0) > 0)
   if (!lands.length) return null
   const n = lands.reduce((sum, land) => sum + counts[land]!, 0)
-  return gapDe('unavailable', `ob ${countLabelDe(n, 'Landesgesetz', 'Landesgesetze')} ${landGenitiveDe(lands)} ohne Begutachtung ${n === 1 ? 'entstand' : 'entstanden'}. ${n === 1 ? 'Es steht' : 'Sie stehen'} deshalb hier nicht.`)
+  return gapDe('unavailable', `ob es eine Begutachtung gab, bei ${countLabelDe(n, 'Landesgesetz', 'Landesgesetzen')} ${landGenitiveDe(lands)}, ${leftOutHereDe(n)}.`)
 }
 
 /**
@@ -558,7 +562,7 @@ export function routeUnknownNoteDe(counts: Partial<Record<LandCode, number>>): s
   const lands = LAND_CODES.filter((land) => (counts[land] ?? 0) > 0)
   if (!lands.length) return null
   const n = lands.reduce((sum, land) => sum + counts[land]!, 0)
-  return gapDe('outOfScope', `wer ${countLabelDe(n, 'Landesgesetz', 'Landesgesetze')} ${landGenitiveDe(lands)} in den Landtag einbrachte; das RIS nennt es nicht. ${n === 1 ? 'Es steht' : 'Sie stehen'} deshalb unter keiner Auswahl von „Eingebracht von“.`)
+  return gapDe('outOfScope', `wer ${countLabelDe(n, 'Landesgesetz', 'Landesgesetze')} ${landGenitiveDe(lands)} in den Landtag einbrachte. Das RIS nennt bei ${n === 1 ? 'diesem Landesgesetz nicht, wer es einbrachte; deshalb steht es' : 'diesen Landesgesetzen nicht, wer sie einbrachte; deshalb stehen sie'} unter keiner Auswahl von „Eingebracht von“.`)
 }
 
 /* ------------------------------------------------------------------ *
@@ -594,13 +598,6 @@ export interface ListGapPart {
 }
 
 /**
- * Where on the page a sentence stands: over the controls, what a source
- * did not give (`sources`); under them, what the chosen span cannot hold
- * (`span`); under the count line, the notes above the rows (`notes`).
- */
-export type ListGapPlace = 'sources' | 'span' | 'notes'
-
-/**
  * One sentence of the list about what it cannot show. `kind` is its lead
  * word (`gaps.ts`), or null for a sentence the page sets without one (the
  * reach of a source, a value that could not apply, the periods without
@@ -613,28 +610,46 @@ export interface ListGap {
   kind: GapKind | null
   text: string
   parts: ListGapPart[]
-  place: ListGapPlace
 }
 
 /** A sentence from its pieces after the lead word. */
-export function listGapOf(id: string, place: ListGapPlace, kind: GapKind | null, pieces: readonly (string | ListGapPart)[]): ListGap {
+export function listGapOf(id: string, kind: GapKind | null, pieces: readonly (string | ListGapPart)[]): ListGap {
   const parts = pieces.map((p) => (typeof p === 'string' ? { text: p } : p))
   const rest = parts.map((p) => p.text).join('')
-  return { id, kind, text: kind ? gapDe(kind, rest) : rest, parts, place }
+  return { id, kind, text: kind ? gapDe(kind, rest) : rest, parts }
 }
 
 /** A finished sentence, its lead word read off it (`splitGap`); plain where it has none. */
-export function listGapOfText(id: string, place: ListGapPlace, text: string): ListGap {
+export function listGapOfText(id: string, text: string): ListGap {
   const split = splitGap(text)
-  return split ? listGapOf(id, place, split.kind, [split.rest]) : listGapOf(id, place, null, [text])
+  return split ? listGapOf(id, split.kind, [split.rest]) : listGapOf(id, null, [text])
+}
+
+/**
+ * The sentences of a list's head with each lead word once (`mergeGaps.ts`,
+ * 25.12.2026). The one with a button that asks again keeps its own line,
+ * which changes while the Länder are asked (`LaenderFailedNote`).
+ */
+export function mergeListGaps(gaps: readonly ListGap[]): ListGap[] {
+  return mergeGaps<ListGapPart, ListGap>(
+    gaps,
+    (kind, parts, from) => listGapOf(from.map((g) => g.id).join('+'), kind, parts),
+    (g) => g.parts.some((p) => p.link && 'action' in p.link),
+  )
 }
 
 /** The Bund's laws asked for and not to be had (`lawsUnreadable`). */
 export const LAWS_UNREADABLE_DE = 'die Gesetze des Bundes ohne Entwurf.'
 
-/** A Land whose laws could not be read: those without a draft where its drafts came, all of them where its drafts are not read. */
-export function landLawsUnreadableDe(land: LandCode): string {
-  return `die Gesetze ${oneLandGenitiveDe(land)}${LAND_DRAFTS_CLOSED.includes(land) ? '' : ' ohne zugeordneten Entwurf'}.`
+/** The Länder whose laws could not be read: those without a draft where a Land's drafts came, all of them where its drafts are not read. */
+export function landLawsUnreadableDe(lands: readonly LandCode[]): string {
+  const read = lands.filter((land) => !LAND_DRAFTS_CLOSED.includes(land))
+  const closed = lands.filter((land) => LAND_DRAFTS_CLOSED.includes(land))
+  const what = [
+    ...(read.length ? [`die Gesetze ${landGenitiveDe(read)} ohne zugeordneten Entwurf`] : []),
+    ...(closed.length ? [`die Gesetze ${landGenitiveDe(closed)}`] : []),
+  ]
+  return `${what.join('; ')}.`
 }
 
 /** The way to a Land's own list, after a gap sentence's dash. */
@@ -647,35 +662,56 @@ export function landLookUpParts(text: string, listUrl: string | null | undefined
     : [{ text: `${text}.` }]
 }
 
-/** A chosen Land that was not read (`unreadLandObjectDe`), and the way to its own list where the answer gives one. */
-export function unreadableLandParts(land: LandCode, state: LandSourceState['state'], listUrl: string | null | undefined): ListGapPart[] {
-  return landLookUpParts(unreadLandObjectDe(land, state), listUrl)
+/** A Land that was not read, with its source's state and its own list where the answer gives one. */
+export interface UnreadLand {
+  land: LandCode
+  state: Exclude<LandSourceState['state'], 'ok'>
+  listUrl?: string | null
+}
+
+/**
+ * The Länder that were not read, a sentence per lead word (25.12.2026; one
+ * per Land until then). One Land is named with the way to its own list
+ * behind it („Steiermark – beim Land nachsehen."); of several the names are
+ * the links („Steiermark und Tirol."). `lead` says what of them is missing
+ * where the names alone would not. A Land whose drafts are not read brings
+ * its own words and its reason (`unreadLandObjectDe`).
+ */
+export function unreadLaenderGaps(lands: readonly UnreadLand[], lead = ''): ListGap[] {
+  const closed = lands
+    .filter((s) => s.state === 'outOfScope')
+    .map((s) => listGapOf(`land-${s.land}`, s.state, landLookUpParts(unreadLandObjectDe(s.land, s.state), s.listUrl)))
+  const failed = (['unavailable', 'unreadable'] as const).flatMap((state) => {
+    const of = lands.filter((s) => s.state === state)
+    if (!of.length) return []
+    const [only] = of
+    if (of.length === 1) return [listGapOf(`land-${only!.land}`, state, landLookUpParts(`${lead}${LAND_NAME[only!.land]}`, only!.listUrl))]
+    const names = of.flatMap((s, i): ListGapPart[] => [
+      { text: i === 0 ? lead : i === of.length - 1 ? ' und ' : ', ' },
+      { text: LAND_NAME[s.land], ...(s.listUrl ? { link: { href: s.listUrl, external: true } } : {}) },
+    ])
+    return [listGapOf(of.map((s) => `land-${s.land}`).join('+'), state, [...names.filter((p) => p.text), { text: '.' }])]
+  })
+  return mergeListGaps([...failed, ...closed])
 }
 
 /** The Länder's drafts whose further way could not be read, under a station tab. */
 export function unreadStageDe(n: number): string {
-  return `der weitere Weg bei ${formatNumberDe(n)} Länder-${n === 1 ? 'Entwurf' : 'Entwürfen'}; nach Station sind sie hier nicht eingeordnet.`
+  return `der weitere Weg bei ${formatNumberDe(n)} Länder-${n === 1 ? 'Entwurf' : 'Entwürfen'}, ${n === 1 ? 'der' : 'die'} hier deshalb unter keiner Station ${n === 1 ? 'steht' : 'stehen'}.`
 }
 
 /**
  * A span of the reader's own over a Periodenwechsel (18.11.2026,
  * `customSpanOf`): the part in the later period is shown, the part before
  * named and one press away — never dropped in silence. Shared by every list
- * with a „Zeitraum" (`SpanCutNote`): the words before the link, the link's
- * own words (the part before, `cut`) and the words after it.
+ * with a „Zeitraum" (`SpanSelect`): the part before is a link to `link`.
  */
-export function spanCutWordsDe(span: CustomSpan & { cut: DateWindow }): { before: string; cut: string; after: string } {
-  return {
-    before: `ein Zeitraum über den Beginn einer Gesetzgebungsperiode hinweg. Die Liste zeigt ihn ab ${formatDateDe(span.window.from)}, dem Beginn der ${span.gp}. GP; davor: `,
-    cut: windowDatesDe(span.cut),
-    after: '.',
-  }
-}
-
-/** The same words as a list's gap parts (`listNotesOf`), the part before linked to `link`. */
 export function spanCutParts(span: CustomSpan & { cut: DateWindow }, link: ListGapLink): ListGapPart[] {
-  const words = spanCutWordsDe(span)
-  return [{ text: words.before }, { text: words.cut, link }, { text: words.after }]
+  return [
+    { text: `ein Zeitraum über den Beginn einer Gesetzgebungsperiode hinweg. Die Liste zeigt diesen Zeitraum ab ${formatDateDe(span.window.from)}, dem Beginn der ${span.gp}. GP; davor: ` },
+    { text: windowDatesDe(span.cut), link },
+    { text: '.' },
+  ]
 }
 
 /** Rows of the period before whose Frist still runs (`carriedOverFrom`): no gap, a fact the period select does not say. */
@@ -687,7 +723,7 @@ export function carriedOverDe(gp: string): string {
 export function stationsUnavailableParts(stationChosen: boolean, closed: boolean): ListGapPart[] {
   return [
     ...(stationChosen
-      ? [{ text: 'wo die Entwürfe stehen; die Liste ist ' }, { text: 'nicht', strong: true }, { text: ' nach Station gefiltert.' }]
+      ? [{ text: 'wo die Entwürfe stehen. Die Liste ist ' }, { text: 'nicht', strong: true }, { text: ' nach Station gefiltert.' }]
       : [{ text: 'wo die Entwürfe stehen.' }]),
     ...(closed ? [{ text: ' „Nicht möglich“ heißt hier nur: Frist abgelaufen – zu einzelnen Regierungsvorlagen ist im Nationalrat noch eine Stellungnahme möglich.' }] : []),
   ]
@@ -697,10 +733,10 @@ export function stationsUnavailableParts(stationChosen: boolean, closed: boolean
 export function euUnavailableParts(side: 'alle' | 'bund' | 'laender'): ListGapPart[] {
   const whose = side === 'bund' ? ' des Bundes' : side === 'laender' ? ' der Länder' : ''
   return [
-    { text: `welche Entwürfe${whose} EU-Recht umsetzen; ` },
+    { text: `welche Entwürfe${whose} EU-Recht umsetzen. ` },
     ...(side === 'alle'
-      ? [{ text: 'die Liste ist ' }, { text: 'nicht', strong: true }, { text: ' danach gefiltert.' }]
-      : [{ text: 'sie stehen ' }, { text: 'ungefiltert', strong: true }, { text: ' in der Liste.' }]),
+      ? [{ text: 'Die Liste ist ' }, { text: 'nicht', strong: true }, { text: ' nach „Setzt EU-Recht um“ gefiltert.' }]
+      : [{ text: `Die Entwürfe${whose} stehen ` }, { text: 'ungefiltert', strong: true }, { text: ' in der Liste.' }]),
   ]
 }
 

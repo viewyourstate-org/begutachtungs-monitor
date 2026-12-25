@@ -31,7 +31,7 @@ import { SOURCE_CLOSED_DE, notFollowedOf, sourceClosedOf } from '../app/utils/no
 import { LAENDER_LIST_DE, landListDescriptionDe, landListLedeDe } from '../app/utils/draftListCopy'
 import { homeLaenderStatus } from '../app/utils/home'
 import { landLawBegutachtungFacts } from '../app/utils/landLaw'
-import { laenderOpenCountOf, unreadLandDe, unreadLandSources } from '../app/utils/levelPages'
+import { laenderOpenCountOf, unreadLaenderDe, unreadLandSources } from '../app/utils/levelPages'
 import { WEGE } from '../app/utils/wege'
 
 /** Kärnten's gazette as RIS gives it, with one law: the one read a Land's laws need here. */
@@ -208,7 +208,7 @@ describe('the lock by use', () => {
 /* 24.12.2026: a Land as a whole, its drafts, their documents and what became of them. */
 describe('Kärnten, whose drafts are not read', () => {
   const WINDOW = { from: '2024-10-24', to: null }
-  const SENTENCE = 'Nicht im Monitor: Entwürfe aus Kärnten. Die Website des Landes ist für Programme gesperrt.'
+  const SENTENCE = 'Nicht im Monitor: Entwürfe aus Kärnten. Die Website des Landes Kärnten ist für Programme gesperrt.'
   const LIST = LAND_ADDRESSES.ktn.drafts.href
 
   it('answers a list with a state of its own, no outage, and asks and logs nothing', async () => {
@@ -261,7 +261,7 @@ describe('Kärnten, whose drafts are not read', () => {
 
   it('stands on the homepage and the Länder\'s page by its own sentence', async () => {
     const { sources } = await readLaenderInWindow(WINDOW, 'open', ['ktn'], true)
-    expect(unreadLandSources(['ktn'], sources).map(unreadLandDe)).toEqual([SENTENCE])
+    expect(unreadLaenderDe(unreadLandSources(['ktn'], sources))).toEqual([SENTENCE])
     // Beside the other eight: named, neither counted as none open nor a failure of the tile.
     const others = LAND_CODES.filter((land) => land !== 'ktn').map((land) => ({ land, state: 'ok' as const, listUrl: '' }))
     expect(homeLaenderStatus('ready', laenderOpenCountOf({ items: [], sources: [...sources, ...others] })))
@@ -286,15 +286,19 @@ describe('Kärnten, whose drafts are not read', () => {
     const rows = listRowsOf(filters, sources, answers)
     return { rows, notes: listNotesOf(rows, filters, sources, answers) }
   }
-  const saysOf = (l: ReturnType<typeof listOf>) => l.notes.gaps.map((g) => g.text).filter((t) => t.includes('Kärnten') && !t.includes('Initiativanträge') && !t.includes('Landtag'))
+  /* The gaps that name its drafts: merged with others of their lead word since 25.12.2026 (`mergeGaps.ts`). */
+  const saysOf = (l: ReturnType<typeof listOf>) => l.notes.gaps.filter((g) => g.text.includes('Entwürfe aus Kärnten'))
+  const REASON = 'Die Website des Landes Kärnten ist für Programme gesperrt'
 
   it('is named once in a list, with the reason and the way to the Land\'s own, and never as an outage or as incomplete', () => {
     for (const laender of [['ktn'], [...LAND_CODES]] as LandCode[][]) {
       const list = listOf(laender)
-      expect(saysOf(list)).toEqual([`${SENTENCE.slice(0, -1)} – beim Land nachsehen.`])
-      const gap = list.notes.gaps.find((g) => g.id === 'land-ktn')!
-      expect(gap).toMatchObject({ kind: 'outOfScope', place: 'sources' })
-      expect(gap.parts).toContainEqual({ text: 'beim Land nachsehen', link: { href: LIST, external: true } })
+      const [gap, ...more] = saysOf(list)
+      expect(more).toEqual([])
+      expect(gap!.text).toMatch(/^Nicht im Monitor: Entwürfe aus Kärnten; Initiativanträge (?:im|in den) /)
+      expect(gap!.text.split(REASON), 'its reason once').toHaveLength(2)
+      expect(gap!.text).toContain(`${REASON} – beim Land nachsehen.`)
+      expect(gap!.parts).toContainEqual({ text: 'beim Land nachsehen', link: { href: LIST, external: true } })
       expect(list.rows.rows.filter((r) => r.kind === 'law')).toContainEqual(expect.objectContaining({ law: expect.objectContaining({ land: 'ktn' }) }))
       expect(list.notes.nothingReadable).toBe(false)
     }
@@ -302,13 +306,13 @@ describe('Kärnten, whose drafts are not read', () => {
   })
 
   it('is named where the Länder\'s answer failed as a whole, too', () => {
-    expect(saysOf(listOf([...LAND_CODES], {}, 'laenderFailed'))).toEqual([`${SENTENCE.slice(0, -1)}.`])
+    expect(saysOf(listOf([...LAND_CODES], {}, 'laenderFailed'))).toEqual([expect.objectContaining({ kind: 'outOfScope', text: expect.stringContaining(`${REASON}.`) as string })])
   })
 
   it('takes no law for one without a draft: under „Ohne zugeordneten Entwurf" its laws are named as missing', () => {
     const list = listOf([...LAND_CODES], { begutachtung: 'unzugeordnet' })
     expect(list.rows.rows.some((r) => r.kind === 'law' && 'land' in r.law && r.law.land === 'ktn')).toBe(false)
-    expect(saysOf(list)).toContain('Nicht im Monitor: ob es zu 1 Landesgesetz des Landes Kärnten einen Entwurf gab. Es steht deshalb hier nicht.')
+    expect(list.notes.gaps.map((g) => g.text).join('\n')).toContain('Nicht im Monitor: Entwürfe aus Kärnten; ob es einen Entwurf gab, bei 1 Landesgesetz des Landes Kärnten, das deshalb hier nicht steht;')
   })
 
   it('is left out by name where the pages speak of the Länder together', () => {
@@ -339,11 +343,10 @@ describe('Kärnten, whose drafts are not read', () => {
 describe('what a reader is told', () => {
   it('names the registers and the reason in one sentence, in the singular for one Land', () => {
     expect(landAntraegeGapNotesDe({ bgld: 'notFollowed', ktn: 'notFollowed', noe: 'notFollowed', ooe: 'notFollowed', sbg: 'notFollowed', stmk: 'ok', t: 'notFollowed', vbg: 'ok', w: 'notFollowed' })).toEqual([
-      'Nicht im Monitor: Initiativanträge in den Landtagen Kärnten und Tirol. Die Website des Landes Kärnten ist für Programme gesperrt. Tirols Landtag lässt seine Landtagsevidenz nicht von Programmen lesen.',
-      'Nicht im Monitor: Initiativanträge in den Landtagen Burgenland, Niederösterreich, Oberösterreich, Salzburg und Wien. Ob der Monitor sie lesen darf, ist mit den Landtagen noch nicht geklärt.',
+      'Nicht im Monitor: Initiativanträge in den Landtagen Burgenland, Kärnten, Niederösterreich, Oberösterreich, Salzburg, Tirol und Wien. Die Website des Landes Kärnten ist für Programme gesperrt. Tirols Landtag lässt seine Landtagsevidenz nicht von Programmen lesen. Ob der Monitor die Anträge aus Burgenland, Niederösterreich, Oberösterreich, Salzburg und Wien lesen darf, ist mit diesen Landtagen noch nicht geklärt.',
     ])
     expect(landAntraegeGapNotesDe({ sbg: 'notFollowed' })).toEqual([
-      'Nicht im Monitor: Initiativanträge im Landtag Salzburg. Ob der Monitor sie lesen darf, ist mit dem Landtag noch nicht geklärt.',
+      'Nicht im Monitor: Initiativanträge im Landtag Salzburg. Ob der Monitor die Anträge aus Salzburg lesen darf, ist mit dem Landtag noch nicht geklärt.',
     ])
   })
 

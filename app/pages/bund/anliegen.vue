@@ -45,6 +45,7 @@ import {
   type AnliegenArt,
   type AnliegenSort,
 } from '~/utils/anliegenView'
+import { type ListGap, spanCutParts } from '#shared/utils/draftList/notes'
 import { levelBackDe } from '#shared/utils/levelPaths'
 
 /**
@@ -201,12 +202,13 @@ function setSpan(span: { von: string; bis: string }): void {
   if (next) setQuery({ span: next })
 }
 /* The part of the span before the period it is shown in, named and linked
- * (`SpanCutNote`), on every tab. */
-const spanCut = computed(() => {
+ * in the lists of drafts' words (`spanCutParts`), on every tab. */
+const spanCut = computed((): Pick<ListGap, 'kind' | 'parts'> | null => {
   const c = custom.value?.span
   if (!c?.cut) return null
-  return { span: { ...c, cut: c.cut }, to: { query: queryWith({ span: { von: c.cut.from, bis: c.cut.to ?? '' } }) } }
+  return { kind: 'outOfScope', parts: spanCutParts({ ...c, cut: c.cut }, { query: { von: c.cut.from, bis: c.cut.to ?? '' } }) }
 })
+const spanQuery = (span: { von?: string; bis?: string }) => queryWith({ span: { von: span.von ?? '', bis: span.bis ?? '' } })
 /* A link's span the list moved or could not place is written back, so the
  * address says what the list shows. */
 watch(custom, (c) => {
@@ -281,6 +283,17 @@ const volksbegehrenBefore = computed(() => (empty.value?.title === ANLIEGEN_VOLK
 const countsUnrecorded = computed(() => anliegenCountsUnrecordedDe(matched.value, sortKey.value))
 /* A Volksbegehren on which no Stellungnahme was possible yet: the Vorlage's sentence, once. */
 const statementsImpossible = computed(() => anliegenStatementsImpossibleDe(matched.value, sortKey.value))
+/* All of it in the box's head, what the source never holds after what failed just now. */
+const headNotes = computed(() => [
+  spanCut.value,
+  ...sortNotes.value,
+  ...unreadLines.value,
+  ...topicUnknownLines.value,
+  ...countsUnrecorded.value,
+  ...statementsImpossible.value,
+  volksbegehrenBefore.value,
+  beforeList.value,
+])
 
 useSeoMeta({
   title: ANLIEGEN_LIST_DE.title,
@@ -343,7 +356,6 @@ useSeoMeta({
             @span="setSpan"
           />
         </div>
-        <SpanCutNote v-if="spanCut" :span="spanCut.span" :to="spanCut.to" class="text-sm text-ink-muted" />
         <!-- The search on a line of its own, the whole width, after what
              fixes the set — as on `/entwuerfe`. -->
         <UInput
@@ -370,19 +382,7 @@ useSeoMeta({
         <p v-if="countLine" class="text-sm tabular-nums text-ink-secondary" aria-live="polite">
           {{ countLine }}<template v-if="thema.length"> ·&nbsp;{{ ANLIEGEN_LIST_DE.topicMatches(filtered.length, thema) }}</template><template v-if="searchTerm && filtered.length"> ·&nbsp;{{ ANLIEGEN_LIST_DE.matches(views.length, searchTerm) }}</template>
         </p>
-        <GapNote v-for="line in sortNotes" :key="line" :text="line" class="text-sm text-ink-muted" />
-        <GapNote v-for="line in unreadLines" :key="line" :text="line" class="text-sm text-ink-muted" />
-        <GapNote v-for="line in topicUnknownLines" :key="line" :text="line" class="text-sm text-ink-muted" />
-        <!-- What the source never holds, after what failed just now. -->
-        <GapNote v-for="line in countsUnrecorded" :key="line" :text="line" class="text-sm text-ink-muted" />
-        <GapNote v-for="line in statementsImpossible" :key="line" :text="line" class="text-sm text-ink-muted" />
-        <GapNote v-if="volksbegehrenBefore" :text="volksbegehrenBefore" class="text-sm text-ink-muted" />
-        <GapNote v-if="beforeList" kind="outOfScope" class="text-sm text-ink-muted">
-          {{ beforeList.lead }}
-          <template v-for="item in beforeList.items" :key="item.key">
-            {{ ' ' }}<NuxtLink :to="item.to" class="link-muted">{{ item.label }}</NuxtLink>{{ item.after }}
-          </template>
-        </GapNote>
+        <GapNotes :notes="headNotes" :query-of="spanQuery" class="text-sm text-ink-muted" />
       </template>
 
       <template #empty>

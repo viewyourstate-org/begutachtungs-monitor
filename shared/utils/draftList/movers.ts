@@ -152,5 +152,5 @@ export function antragMoversGapDe(items: readonly (Partial<Pick<AntragRow, 'move
   // committee's motion has no Klubs to read (22.12.2026).
   const n = items.filter((a) => a.kind !== 'ausschussantrag' && (a.moverClubs === null || a.moverClubs?.length === 0)).length
   if (!n) return null
-  return gapDe('unreadable', `bei ${countLabelDe(n, 'Initiativantrag', 'Initiativanträgen')}, welche Klubs ${n === 1 ? 'ihn' : 'sie'} eingebracht haben; ${n === 1 ? 'er steht' : 'sie stehen'} unter „${MOVER_FILTER_DE.none}“.`)
+  return gapDe('unreadable', `bei ${countLabelDe(n, 'Initiativantrag', 'Initiativanträgen')}, welche Klubs ${n === 1 ? 'ihn' : 'sie'} eingebracht haben. ${n === 1 ? 'Dieser Antrag steht' : 'Diese Anträge stehen'} unter „${MOVER_FILTER_DE.none}“.`)
 }

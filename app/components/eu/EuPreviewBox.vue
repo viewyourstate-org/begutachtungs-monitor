@@ -36,7 +36,7 @@ defineEmits<{ retry: [] }>()
 <template>
   <ListBox>
     <template v-if="list.rows.length && notes.length" #header>
-      <GapNote v-for="n in notes" :key="n" :text="n" class="text-sm text-ink-muted" />
+      <GapNotes :notes="notes" class="text-sm text-ink-muted" />
     </template>
     <EuFensterRows v-if="list.kind === 'fenster'" :rows="list.rows" :state="state" @retry="$emit('retry')" />
     <EuUmsetzungRows v-else-if="list.kind === 'umsetzung'" :rows="list.rows" :state="state" @retry="$emit('retry')" />
@@ -47,7 +47,7 @@ defineEmits<{ retry: [] }>()
       <p v-if="empty">
         {{ empty }}
       </p>
-      <GapNote v-for="n in notes" :key="n" :text="n" />
+      <GapNotes :notes="notes" />
     </div>
   </ListBox>
 </template>

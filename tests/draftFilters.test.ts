@@ -1201,8 +1201,8 @@ describe('„Art", „Entwurf" and the route (18.12.2026)', () => {
 describe('the list\'s Land notes (14.11.2026)', () => {
   it('names the Länder that cannot answer „Alle ohne Entwurf"', () => {
     expect(ohneSilentNoteDe([])).toBeNull()
-    expect(ohneSilentNoteDe(['noe'])).toBe('Nicht veröffentlicht: ob ein Landesgesetz ohne Entwurf entstand, für Niederösterreich. Seine Landesgesetze stehen hier nicht.')
-    expect(ohneSilentNoteDe(['noe', 'w'])).toMatch(/für die Länder Niederösterreich und Wien\. Ihre Landesgesetze/)
+    expect(ohneSilentNoteDe(['noe'])).toBe('Nicht veröffentlicht: ob ein Landesgesetz ohne Entwurf entstand, für Niederösterreich. Die Landesgesetze dieses Landes stehen hier nicht.')
+    expect(ohneSilentNoteDe(['noe', 'w'])).toMatch(/für die Länder Niederösterreich und Wien\. Die Landesgesetze dieser Länder/)
   })
   it('counts the laws beyond the register\'s reach', () => {
     expect(registerReachNote({})).toBeNull()
@@ -1226,8 +1226,8 @@ describe('the list\'s Land notes (14.11.2026)', () => {
     // Not where every law is a row, nor under the register's value.
     for (const v of [ALL_ARTS, { ...ALL_ARTS, norm: 'gesetz' as const, begutachtung: 'mit' as const }, UNZUGEORDNET_VIEW]) expect(ohneUnreadCounts(v, laws)).toEqual({})
     expect(ohneUnreadNoteDe({})).toBeNull()
-    expect(ohneUnreadNoteDe({ sbg: 1 })).toBe('Gerade nicht abrufbar: ob 1 Landesgesetz des Landes Salzburg ohne Begutachtung entstand. Es steht deshalb hier nicht.')
-    expect(ohneUnreadNoteDe({ sbg: 3 })).toBe('Gerade nicht abrufbar: ob 3 Landesgesetze des Landes Salzburg ohne Begutachtung entstanden. Sie stehen deshalb hier nicht.')
+    expect(ohneUnreadNoteDe({ sbg: 1 })).toBe('Gerade nicht abrufbar: ob es eine Begutachtung gab, bei 1 Landesgesetz des Landes Salzburg, das deshalb hier nicht steht.')
+    expect(ohneUnreadNoteDe({ sbg: 3 })).toBe('Gerade nicht abrufbar: ob es eine Begutachtung gab, bei 3 Landesgesetzen des Landes Salzburg, die deshalb hier nicht stehen.')
   })
   it('says the incomplete Länder in one line, linked to their own lists — and nothing with only complete ones', () => {
     expect(listCoverageParts(['bgld', 'sbg'])).toBeNull()
@@ -1548,7 +1548,7 @@ describe('the Länder laws whose route RIS does not name (18.12.2026)', () => {
     expect(routeUnknownCounts({ ...ALL_ARTS, weg: ['klubs'] }, laws)).toEqual({ noe: 2, w: 1 })
   })
   it('says it once, as the monitor\'s scope, never as an empty result', () => {
-    expect(routeUnknownNoteDe({ noe: 2, w: 1 })).toBe('Nicht im Monitor: wer 3 Landesgesetze der Länder Niederösterreich und Wien in den Landtag einbrachte; das RIS nennt es nicht. Sie stehen deshalb unter keiner Auswahl von „Eingebracht von“.')
+    expect(routeUnknownNoteDe({ noe: 2, w: 1 })).toBe('Nicht im Monitor: wer 3 Landesgesetze der Länder Niederösterreich und Wien in den Landtag einbrachte. Das RIS nennt bei diesen Landesgesetzen nicht, wer sie einbrachte; deshalb stehen sie unter keiner Auswahl von „Eingebracht von“.')
     expect(routeUnknownNoteDe({})).toBeNull()
   })
 })

@@ -644,7 +644,7 @@ function withheldReason(cause: AnnexWithheldCause | null, unit: UnitKind): strin
                 <template #summary>{{ b.rows.length }} {{ b.rows.length === 1 ? 'Stelle' : 'Stellen' }} unverändert</template>
                 <div class="mt-2 space-y-3 pl-6 text-sm leading-relaxed text-ink-secondary">
                   <p v-for="(r, ri) in b.rows" :key="`${r.gld ?? r.para ?? ''}-${ri}`" class="hyphens-auto">{{ r.current }}</p>
-                  <GapNote v-for="note in layoutNotes(b.rows.map((r) => r.current))" :key="note" class="text-xs" :text="note" />
+                  <GapNotes :notes="layoutNotes(b.rows.map((r) => r.current))" class="text-xs" />
                 </div>
               </Disclosure>
 

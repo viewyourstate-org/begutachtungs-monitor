@@ -8,7 +8,8 @@
  * The sentences stood in the Länder's rows on `/datenlage` until that page
  * went (23.12.2026), and the lists linked there. A gap is said where it is
  * met, so they stand in the list since, each opening with the lead word of
- * whose gap it is (`gaps.ts`).
+ * whose gap it is (`gaps.ts`) and naming in its reason what it speaks of,
+ * since a list merges it with its other gaps (`mergeGaps.ts`).
  *
  * Pure module (auto-imported; vitest imports it relatively).
  */
@@ -31,12 +32,12 @@ export type CoverageRow = (typeof COVERAGE_ROWS)[number]
  */
 export const LAND_LIST_GAP_DE: Readonly<Partial<Record<LandCode, string>>> = {
   noe: gapDe('notPublished', 'abgeschlossene Entwürfe. Niederösterreich zeigt einen Entwurf nur, solange seine Begutachtung läuft.'),
-  stmk: gapDe('outOfScope', 'Gesetzesentwürfe der Steiermark vor Juni 2015 und Verordnungsentwürfe. Der Monitor liest sie noch nicht.'),
+  stmk: gapDe('outOfScope', 'Gesetzesentwürfe der Steiermark vor Juni 2015 und Verordnungsentwürfe. Der Monitor liest diese Entwürfe noch nicht.'),
   vbg: gapDe('outOfScope', 'abgeschlossene Gesetzesentwürfe aus Vorarlberg und Verordnungsentwürfe. Der Monitor liest bisher nur die Seite der laufenden Begutachtungen.'),
   ktn: gapDe('notPublished', 'das Datum der Gesetzesentwürfe, deren Begutachtung in Kärnten seit 2022 zu Ende ging. Ein solcher Entwurf ohne Regierungsvorlage steht in keinem Zeitraum.'),
   // 14.12.2026: closed Verordnungsentwürfe since September 2017 stand in an archive the
   // monitor does not read (datenlage-pruefung.md, „Nachprüfung 14.12.2026").
-  ooe: gapDe('outOfScope', 'abgeschlossene Verordnungsentwürfe aus Oberösterreich. Das Land führt sie seit September 2017 in einem Archiv, das der Monitor noch nicht liest.'),
-  t: gapDe('outOfScope', 'ältere Gesetzesentwürfe aus Tirol. Sie stehen einige Wochen auf der Website des Landes, danach nur in der Landtagsevidenz; der Tiroler Landtag lässt Programme sie nicht lesen.'),
+  ooe: gapDe('outOfScope', 'abgeschlossene Verordnungsentwürfe aus Oberösterreich. Das Land führt diese Verordnungsentwürfe seit September 2017 in einem Archiv, das der Monitor noch nicht liest.'),
+  t: gapDe('outOfScope', 'ältere Gesetzesentwürfe aus Tirol. Gesetzesentwürfe stehen einige Wochen auf der Website des Landes, danach nur in der Landtagsevidenz; der Tiroler Landtag lässt Programme sie nicht lesen.'),
   w: gapDe('notPublished', 'ältere Entwürfe. Wien nimmt einen Entwurf mit dem Beschluss vom Netz, spätestens nach einem Jahr.'),
 }

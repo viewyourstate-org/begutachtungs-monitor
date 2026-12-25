@@ -36,10 +36,10 @@
  */
 import type { LocationQueryRaw } from 'vue-router'
 import type { LaenderResponse, LandCode, LandSourceState } from '#shared/types'
-import { LAND_LOOK_UP_DE } from '#shared/utils/draftList/notes'
+import { landLookUpParts, type ListGap, listGapOf, mergeListGaps, unreadLaenderGaps } from '#shared/utils/draftList/notes'
 import { countLabelDe } from '#shared/utils/format'
-import { type GapKind, gapLabelDe } from '#shared/utils/gaps'
-import { LAND_CODES, LAND_NAME, unansweredLandState, unreadLandObjectDe } from '#shared/utils/laender'
+import { gapLabelDe } from '#shared/utils/gaps'
+import { LAND_CODES, LAND_NAME, unansweredLandState } from '#shared/utils/laender'
 import { withoutNumberChoiceDe, withoutNumberCounts } from '#shared/utils/landWithoutNumber'
 import { LAENDER_DRAFTS_PATH, landListPath } from '#shared/utils/levelPaths'
 import type { ChipLink } from './chipLinks'
@@ -71,9 +71,8 @@ export const LAND_CHOICE_DE = {
   incompleteLead: 'Nicht vollständig gezählt: ',
   /** What a screen reader hears after a Land's name where its source answered with none. */
   none: 'derzeit kein Entwurf in Begutachtung',
-  /** What an unread Land's gap sentence is about, after its lead word: „die Entwürfe in Begutachtung in Kärnten". */
-  gapObject: (land: LandCode, state: UnreadLandState) => unreadLandObjectDe(land, state, `die ${COUNTED_DE} in ${LAND_NAME[land]}`),
-  lookUp: LAND_LOOK_UP_DE,
+  /** What of an unread Land is missing, before its name: „die Entwürfe in Begutachtung in Salzburg". */
+  gapLead: `die ${COUNTED_DE} in `,
   loading: blockStateLine(`Die ${COUNTED_DE}`, 'plural', 'loading')!,
 } as const
 
@@ -200,34 +199,24 @@ export function unreadLaender(rows: readonly LandOpenRow[]): { land: LandCode; g
   return rows.flatMap((r) => (r.status.kind === 'gap' ? [{ land: r.land, gap: r.status.gap, listUrl: r.status.listUrl }] : []))
 }
 
-/** A sentence under the choice: an unread Land's, or a Land's running entries without a number. */
-export interface LandChoiceNote {
-  key: string
-  kind: GapKind
-  text: string
-  listUrl: string | null
-}
-
 /**
- * The sentences under the choice, once its answer is there: each Land
- * that was not read (`unreadLaender`), then each Land whose list names
+ * The sentences under the choice, once its answer is there: the Länder
+ * that were not read (`unreadLaender`), then each Land whose list names
  * running entries without the Landtag's number, which its count leaves
- * out. Each with the way to the Land's own list where the answer gives one.
+ * out. Each with the way to the Land's own list where the answer gives
+ * one, and each lead word once (`mergeListGaps`, 25.12.2026).
  * `listed`: the Länder of the list below the choice. One of them whose
  * drafts are not read is named there for good, in the same words, and not
  * twice on one page (`listNotesOf`).
  */
-export function landChoiceNotes(rows: readonly LandOpenRow[], answer: LandChoiceAnswer | null | undefined, listed: readonly LandCode[] = []): LandChoiceNote[] {
+export function landChoiceNotes(rows: readonly LandOpenRow[], answer: LandChoiceAnswer | null | undefined, listed: readonly LandCode[] = []): ListGap[] {
   const read = new Set(rows.flatMap((r) => (r.status.kind === 'open' || r.status.kind === 'none' ? [r.land] : [])))
-  return [
-    ...unreadLaender(rows)
-      .filter((s) => s.gap !== 'outOfScope' || !listed.includes(s.land))
-      .map((s): LandChoiceNote => ({ key: s.land, kind: s.gap, text: LAND_CHOICE_DE.gapObject(s.land, s.gap), listUrl: s.listUrl })),
-    ...(answer?.withoutNumber ?? []).filter((w) => read.has(w.land)).map((w): LandChoiceNote => ({
-      key: `${w.land}-ohne-nummer`,
-      kind: 'outOfScope',
-      text: withoutNumberChoiceDe(w.land, w.n),
-      listUrl: answer?.sources.find((s) => s.land === w.land)?.listUrl || null,
-    })),
-  ]
+  const unread = unreadLaender(rows)
+    .filter((s) => s.gap !== 'outOfScope' || !listed.includes(s.land))
+    .map((s) => ({ land: s.land, state: s.gap, listUrl: s.listUrl }))
+  return mergeListGaps([
+    ...unreadLaenderGaps(unread, LAND_CHOICE_DE.gapLead),
+    ...(answer?.withoutNumber ?? []).filter((w) => read.has(w.land)).map((w) =>
+      listGapOf(`land-${w.land}-ohne-nummer`, 'outOfScope', landLookUpParts(withoutNumberChoiceDe(w.land, w.n), answer?.sources.find((s) => s.land === w.land)?.listUrl))),
+  ])
 }

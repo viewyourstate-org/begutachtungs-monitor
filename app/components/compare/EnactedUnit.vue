@@ -24,7 +24,7 @@ defineProps<{ unit: EnactedParagraph }>()
     <slot />
     <!-- Above the text: where a table could not be read as one, its values
          read wrongly until one knows the columns are gone. -->
-    <GapNote v-for="note in enactedLayoutNotes(unit.lines)" :key="note" class="mb-2 text-xs text-ink-muted" :text="note" />
+    <GapNotes :notes="enactedLayoutNotes(unit.lines)" class="mb-2 text-xs text-ink-muted" />
     <template v-for="(line, li) in unit.lines" :key="li">
       <EnactedTable v-if="line.grid" :table="line.grid" class="my-3" />
       <p

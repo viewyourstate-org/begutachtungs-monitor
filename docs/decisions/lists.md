@@ -7,7 +7,7 @@ paths:
   - "app/utils/{doors,home,siteNav,draftFilters,draftListCopy,landChoice,fetchKey,siteSearch,listState,entryView,pagedList,topics}.ts"
   - "app/components/{entry,search}/**"
   - "app/components/land/LandChoice.vue"
-  - "app/components/ui/{SpanSelect,SpanCutNote,DateRangeButton}.vue"
+  - "app/components/ui/{SpanSelect,DateRangeButton}.vue"
   - "shared/utils/{searchHaystack,periodCalendar,draftOrder,queryParams,topics,levelPaths}.ts"
   - "shared/utils/draftList/**"
   - "server/utils/parliament/{topics,topicsService}.ts"
@@ -896,7 +896,7 @@ filters and spans, the homepage and the site search. What an entry holds, and th
     `MOVERS_NONE`; maintainer, 19.12.2026), the last option, offered while
     such an Antrag stands in the period (934/A XXVI); one „Nicht lesbar"
     sentence counts them where the Klub select stands, „Klubs" ticked, on
-    the Bund's list only: „… er steht unter „Kein Klub genannt“." Until
+    the Bund's list only: „… Dieser Antrag steht unter „Kein Klub genannt“." Until
     then such an Antrag stood under no set and the sentence said „unter
     keiner Auswahl von „Eingebracht von“", untrue once „Klubs" ticked held
     every Initiativantrag (branch review, 19.12.2026). The select is named
@@ -1033,12 +1033,12 @@ filters and spans, the homepage and the site search. What an entry holds, and th
   - **What is missing is said, each Land once** (`landAntraegeGapNotesDe`):
     Kärnten („Nicht im Monitor", its lists hold no motion with a draft
     law, read 18.12.2026) and Tirol (its Landtag lets no program read the
-    Landtagsevidenz, 15.12.2026), each with its reason, in one sentence
-    (20.12.2026: two sentences of one gap read as clutter under the list);
-    the Länder whose register is not read (maintainer, 24.12.2026,
-    `closedSources.ts`), in a sentence of their own, since Kärnten's and
-    Tirol's reasons are not theirs: „Ob der Monitor diese Register lesen
-    darf, ist mit den Landtagen noch nicht geklärt."; a span before the
+    Landtagsevidenz, 15.12.2026), each with its reason; the Länder whose
+    register is not read (maintainer, 24.12.2026, `closedSources.ts`): „Ob
+    der Monitor die Anträge aus Burgenland, … und Wien lesen darf, ist mit
+    diesen Landtagen noch nicht geklärt." All of them are one enumeration
+    with the reasons after it, each naming its Länder (25.12.2026; two
+    sentences until then, so that no reason read as another Land's); a span before the
     first Landtag period a reader follows (its `floor`), and Burgenland's
     motions before the day its register shows them in the page form the
     reader reads, both „Nicht im Monitor" with the day; a register still
@@ -1282,7 +1282,7 @@ filters and spans, the homepage and the site search. What an entry holds, and th
   span (`orderedRange`). Today itself stays a fixed end, so a shared link
   keeps its days. Every list with a „Zeitraum" offers it and draws it
   through one component (`SpanSelect`, the Periodenwechsel note
-  `SpanCutNote`): the lists of drafts and `/bund/anliegen`. There a row falls in by
+  `spanCutParts`): the lists of drafts and `/bund/anliegen`. There a row falls in by
   the day it arrived (`arrivedAt`) and the count line says „eingelangt";
   the calendar starts with `ANLIEGEN_FIRST_LIST_GP`, and a link's earlier
   start moves there. The tab „Petitionen an den Bundesrat" is clipped like
@@ -1308,8 +1308,8 @@ filters and spans, the homepage and the site search. What an entry holds, and th
 - **Without the map the topic filter is not applied** (`topicsAvailable`,
   the rule of „Setzt EU-Recht um"): the Ministerialentwürfe stand
   unfiltered and one „Gerade nicht abrufbar" sentence says so. With it, a
-  draft whose topics are unknown matches no topic and is counted in a
-  sentence of its own, never dropped in silence.
+  draft whose topics are unknown matches no topic and is counted in the same
+  gap note, never dropped in silence.
 - **A tick box per topic, and several mean OR** (03.12.2026,
   `TopicChips`). On `/bund/entwuerfe` one button „Themen", the first control of
   the row of „Stellungnahme möglich", saying what is chosen („Themen:
@@ -1437,8 +1437,8 @@ filters and spans, the homepage and the site search. What an entry holds, and th
   several topics and that Verordnungsentwürfe carry none, so the chips are
   not read as adding up to the block's rows. Nothing while a source is on
   its way; a source that failed, or Ministerialentwürfe without their
-  topics, are named in one „Gerade nicht abrufbar" sentence („…; sie
-  fehlen in den Zahlen."), and rows whose topics were not read in another.
+  topics, and rows whose topics were not read are named in one „Gerade
+  nicht abrufbar" note („… Diese Einträge fehlen in den Zahlen.").
   Links, not the list's tick boxes: the page filters nothing in place (the
   homepage did until 10.12.2026, which needed the choice in its address
   and a second set of box states), and a topic's list shows more than a

@@ -184,8 +184,8 @@ export function annexElisionLead(unit: UnitKind = 'paragraph'): string {
 export function annexDroppedPagesNote(n: number): string | null {
   if (n === 0) return null
   return gapDe('unreadable', n === 1
-    ? 'Eine Seite des PDF ist anders gesetzt als die übrigen; was auf ihr steht, fehlt hier.'
-    : `${n} Seiten des PDF sind anders gesetzt als die übrigen; was auf ihnen steht, fehlt hier.`)
+    ? 'der Text einer Seite des PDF, die anders gesetzt ist als die übrigen. Diese Seite fehlt hier.'
+    : `der Text von ${n} Seiten des PDF, die anders gesetzt sind als die übrigen. Diese Seiten fehlen hier.`)
 }
 
 /**

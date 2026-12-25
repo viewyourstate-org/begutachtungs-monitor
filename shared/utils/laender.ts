@@ -63,10 +63,11 @@ export const LAND_DRAFTS_CLOSED: readonly LandCode[] = LAND_CODES.filter((land) 
 /**
  * What is missing of a Land whose drafts are not read, and why: the words
  * after „Nicht im Monitor", without the full stop, since the way to the
- * Land's own list may follow (`landLookUpParts`).
+ * Land's own list may follow (`landLookUpParts`). The reason names the Land
+ * again, since other gaps can stand between the two (`mergeGaps.ts`).
  */
 export function landDraftsClosedDe(land: LandCode): string {
-  return `Entwürfe aus ${LAND_NAME[land]}. Die Website des Landes ist für Programme gesperrt`
+  return `Entwürfe aus ${LAND_NAME[land]}. Die Website des Landes ${LAND_NAME[land]} ist für Programme gesperrt`
 }
 
 /**

@@ -28,7 +28,7 @@ const shown = computed(() => props.notes.filter((n): n is string => Boolean(n)))
 
 <template>
   <div v-if="shown.length || slots.default" class="space-y-1.5 text-sm text-ink-secondary">
-    <GapNote v-for="note in shown" :key="note" :text="note" />
+    <GapNotes :notes="shown" />
     <slot />
   </div>
 </template>

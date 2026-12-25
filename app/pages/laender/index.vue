@@ -23,13 +23,12 @@
  * (`laenderOpenCountOf`).
  */
 import type { DashboardEnacted, DashboardLaender, DashboardPayload, LaenderResponse } from '#shared/types'
+import { unreadLaenderGaps } from '#shared/utils/draftList/notes'
 import { compareRowsByFrist, draftRows } from '#shared/utils/draftOrder'
-import { unreadLandObjectDe } from '#shared/utils/laender'
 import { SITE_LEVEL_LABEL_DE } from '#shared/utils/levelPaths'
 import { useLateFetch } from '~/composables/useLateFetch'
 import { halfState } from '~/utils/draftFilters'
 import { viewOfLand, viewOfRow } from '~/utils/entryView'
-import { LAND_CHOICE_DE } from '~/utils/landChoice'
 import {
   LAENDER_BLOCKS_DE,
   LAENDER_NOT_TO_BGBL_DE,
@@ -118,6 +117,12 @@ const retrying = computed(() => status.value === 'pending')
 const recentState = computed(() => halfState(true, recent.data.value, recent.error.value))
 const recentShown = computed(() => (recent.data.value?.rows ?? []).map(viewOfLand))
 const recentUnreadable = computed(() => (recentState.value === 'ready' ? unreadLandSources(LAENDER_TO_BGBL, recent.data.value?.sources) : []))
+/* What the rows do not hold, for the box's head: the Länder not read, then
+ * those not followed that far, each lead word once. */
+const recentGaps = computed(() => [
+  ...unreadLaenderGaps(recentUnreadable.value),
+  ...(LAENDER_TO_BGBL.length ? LAENDER_NOT_TO_BGBL_DE : []),
+])
 const recentRetrying = computed(() => recent.status.value === 'pending')
 const recentBox = computed<ListBoxStatus>(() => {
   if (!LAENDER_TO_BGBL.length) return null
@@ -226,19 +231,13 @@ const recentHref = computed(() => laenderEnactedHref(isFallbackGp(enactedGp.valu
           />
           <!-- A Land that could not be read is named: its rows are missing,
                and the box must not read as if it had promulgated nothing. -->
-          <GapNote v-for="s in recentUnreadable" :key="s.land" :kind="s.state" class="text-sm text-ink-muted">
-            {{ unreadLandObjectDe(s.land, s.state) }}<template v-if="s.listUrl"> –
-              <ExternalLink :href="s.listUrl" class="link-inline font-medium">{{ LAND_CHOICE_DE.lookUp }}</ExternalLink></template>.
-          </GapNote>
-          <template v-if="LAENDER_TO_BGBL.length">
-            <GapNote v-for="text in LAENDER_NOT_TO_BGBL_DE" :key="text" :text="text" class="text-sm text-ink-muted" />
-          </template>
+          <GapNotes :notes="recentGaps" class="text-sm text-ink-muted" />
           <LandCoverageNote :lands="LAENDER_TO_BGBL" where="kundgemacht" />
         </template>
         <template #empty>
           <!-- No Land is followed that far: the reason in the rows' place. -->
           <div v-if="!LAENDER_TO_BGBL.length && LAENDER_NOT_TO_BGBL_DE.length" class="space-y-2 p-4 text-sm text-ink-muted">
-            <GapNote v-for="text in LAENDER_NOT_TO_BGBL_DE" :key="text" :text="text" />
+            <GapNotes :notes="LAENDER_NOT_TO_BGBL_DE" />
           </div>
           <LaenderFailedNote
             v-else-if="recentState === 'failed'"

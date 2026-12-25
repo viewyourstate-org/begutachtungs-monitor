@@ -125,7 +125,7 @@ const citation = computed(() => (view.value ? `${view.value.subject ? `${view.va
           <EntryList v-if="page.entries.length" :entries="page.entries" :class="page.count || page.chart ? 'mt-6' : ''">
             <!-- What could not be read, in the box's head: a gap sentence, its lead word set apart. -->
             <template v-if="page.incomplete.length" #header>
-              <GapNote v-for="note in page.incomplete" :key="note" :text="note" class="text-sm text-ink-muted" />
+              <GapNotes :notes="page.incomplete" class="text-sm text-ink-muted" />
             </template>
             <template #evidence="{ entry }">
               <span v-if="page.partial[entry.key]" class="text-sm text-ink-muted">{{ page.partial[entry.key] }}</span>
@@ -133,7 +133,9 @@ const citation = computed(() => (view.value ? `${view.value.subject ? `${view.va
             </template>
           </EntryList>
           <template v-else>
-            <GapNote v-for="(note, i) in page.incomplete" :key="note" :text="note" class="text-sm text-ink-muted" :class="page.count && !i ? 'mt-4' : ''" />
+            <div v-if="page.incomplete.length" :class="page.count ? 'mt-4' : ''">
+              <GapNotes :notes="page.incomplete" class="text-sm text-ink-muted" />
+            </div>
             <!-- A state, no gap (`docs/decisions/ui.md`): no draft carries
                  it out yet; what could not be read is the gap above. -->
             <p class="text-ink-secondary" :class="page.count || page.incomplete.length ? 'mt-4' : ''">

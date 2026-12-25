@@ -372,14 +372,14 @@ const rankedStands = computed(() => meState.value !== 'ready' || rankedShown.val
                Anträge not read: the list's gap sentences, in the box's head
                while rows stand; without rows they take the rows' place. -->
           <template v-if="t.preview.rows.length && t.preview.notes.length" #header>
-            <GapNote v-for="n in t.preview.notes" :key="n" :text="n" class="text-sm text-ink-muted" />
+            <GapNotes :notes="t.preview.notes" class="text-sm text-ink-muted" />
           </template>
           <template #empty>
             <div class="p-4 text-sm text-ink-muted">
               <p v-if="t.preview.empty">
                 {{ t.preview.empty }}
               </p>
-              <GapNote v-for="n in t.preview.notes" :key="n" :text="n" />
+              <GapNotes :notes="t.preview.notes" />
             </div>
           </template>
         </EntryList>
@@ -403,14 +403,14 @@ const rankedStands = computed(() => meState.value !== 'ready' || rankedShown.val
           @retry="retryMotions()"
         >
           <template v-if="motions.rows.length && motions.notes.length" #header>
-            <GapNote v-for="n in motions.notes" :key="n" :text="n" class="text-sm text-ink-muted" />
+            <GapNotes :notes="motions.notes" class="text-sm text-ink-muted" />
           </template>
           <template #empty>
             <div class="p-4 text-sm text-ink-muted">
               <p v-if="motions.empty">
                 {{ motions.empty }}
               </p>
-              <GapNote v-for="n in motions.notes" :key="n" :text="n" />
+              <GapNotes :notes="motions.notes" />
             </div>
           </template>
         </EntryList>
@@ -443,14 +443,14 @@ const rankedStands = computed(() => meState.value !== 'ready' || rankedShown.val
              not read: the list's own gap sentences, in the box's head
              while rows stand; without rows they take the rows' place. -->
         <template v-if="anliegenShown.length && anliegenAnswer?.notes.length" #header>
-          <GapNote v-for="n in anliegenAnswer?.notes ?? []" :key="n" :text="n" class="text-sm text-ink-muted" />
+          <GapNotes :notes="anliegenAnswer?.notes ?? []" class="text-sm text-ink-muted" />
         </template>
         <template #empty>
           <div v-if="anliegenAnswer" class="p-4 text-sm text-ink-muted">
             <p v-if="anliegenAnswer.empty">
               {{ anliegenAnswer.empty }}
             </p>
-            <GapNote v-for="n in anliegenAnswer.notes" :key="n" :text="n" />
+            <GapNotes :notes="anliegenAnswer.notes" />
           </div>
         </template>
       </EntryList>
@@ -476,7 +476,7 @@ const rankedStands = computed(() => meState.value !== 'ready' || rankedShown.val
              laws are not whole: the list's gap sentences, in the box's head
              while rows stand; without rows they take the rows' place. -->
         <template v-if="enacted.rows.length && enacted.notes.length" #header>
-          <GapNote v-for="n in enacted.notes" :key="n" :text="n" class="text-sm text-ink-muted" />
+          <GapNotes :notes="enacted.notes" class="text-sm text-ink-muted" />
         </template>
         <!-- Nothing promulgated is a fact about the period, said only where
              every source answered whole (`empty`). -->
@@ -485,7 +485,7 @@ const rankedStands = computed(() => meState.value !== 'ready' || rankedShown.val
             <p v-if="enacted.empty">
               {{ bundEnactedEmptyDe(enactedGp) }}
             </p>
-            <GapNote v-for="n in enacted.notes" :key="n" :text="n" />
+            <GapNotes :notes="enacted.notes" />
           </div>
         </template>
       </EntryList>
@@ -504,7 +504,7 @@ const rankedStands = computed(() => meState.value !== 'ready' || rankedShown.val
         <!-- The committee's motions missing where the item list was not read
              (22.12.2026), and why a shown row has no line, in the list's
              words (22.12.2026). -->
-        <GapNote v-for="n in decided.notes" :key="n" :text="n" class="mt-3 text-sm text-ink-muted" />
+        <GapNotes :notes="decided.notes" class="mt-3 text-sm text-ink-muted" />
         <!-- The list by the rows' line (20.12.2026): every Antrag of the
              period, decided or promulgated, with new provisions since it
              was moved; a set wider than the block's, so its own link. -->

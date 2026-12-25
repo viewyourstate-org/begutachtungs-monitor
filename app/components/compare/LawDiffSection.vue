@@ -684,7 +684,7 @@ const objectionNote = computed(() => (props.changedAfterObjection ? OBJECTION_ST
                       <span> — {{ u.unit.toText }}</span>
                     </p>
                     <!-- What „unverändert" cannot claim of an image or a table's layout, as under a change (`DiffBody`). -->
-                    <GapNote v-for="note in unitLayoutNotes(b.units.map((u) => u.unit))" :key="note" class="text-xs" :text="note" />
+                    <GapNotes :notes="unitLayoutNotes(b.units.map((u) => u.unit))" class="text-xs" />
                   </div>
                 </details>
 

@@ -46,7 +46,7 @@ What an entry holds, and the other areas: `docs/decisions.md`.
   `LAND_DRAFTS_CLOSED` names the Land. No request goes out (`readerOf`
   refuses before the reader is asked, the fetch refuses the host), and
   `LandSourceState.state` is `outOfScope`: „Nicht im Monitor: Entwürfe aus
-  Kärnten. Die Website des Landes ist für Programme gesperrt.", with the
+  Kärnten. Die Website des Landes Kärnten ist für Programme gesperrt.", with the
   Land's own list linked where the list's note links it. Every place that
   names an unreadable Land takes the state from there, so none says „Gerade
   nicht abrufbar", offers to try again or counts the Land as none open, and
@@ -117,7 +117,7 @@ What an entry holds, and the other areas: `docs/decisions.md`.
   Verordnungen too. Such an entry, its title and Frist read, has no row
   and no page, since its id and address are the number, but the Land
   reads, and the entry is named wherever the Land's rows or its number
-  stand: over a list's controls and in the list's feed by title and Frist
+  stand: in a list's head and in the list's feed by title and Frist
   („Nicht im Monitor: „…“, Frist bis 25.01.2027. Die Liste des Landes
   Tirol nennt für diesen Entwurf noch keine Geschäftszahl des Landtags,
   und erst mit ihr nimmt ihn der Monitor auf – beim Land nachsehen."),

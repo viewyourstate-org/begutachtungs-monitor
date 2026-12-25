@@ -13,11 +13,13 @@
  * (`actSearch`).
  *
  * A list with hits stands as a box; the lists without a hit share one line;
- * a list whose source could not be read, or that is still loading, says so
- * on a line of its own — a gap is never folded into „nothing found".
+ * the lists whose source could not be read share one gap sentence, and one
+ * still loading says so on a line of its own — a gap is never folded into
+ * „nothing found".
  */
 import type { EuActsResponse, EuBuergerinitiativenResponse, EuFensterResponse, EuUmsetzungResponse } from '#shared/types'
 import { todayIso } from '#shared/utils/format'
+import { gapDe } from '#shared/utils/gaps'
 import { euEciListView } from '~/utils/euEciList'
 import { euFensterView } from '~/utils/euFenster'
 import { euUmsetzungView } from '~/utils/euUmsetzung'
@@ -69,7 +71,7 @@ const none = computed(() => answers.value.filter((a) => a.hits?.length === 0))
     </section>
     <div class="mt-6 flex flex-col gap-2 text-sm text-ink-muted" aria-live="polite">
       <p v-for="{ group } in loading" :key="group.id">{{ group.heading }}: wird geladen …</p>
-      <GapNote v-for="{ group } in unread" :key="group.id" kind="unavailable" :text="`${group.heading}.`" />
+      <GapNotes :notes="unread.map(({ group }) => gapDe('unavailable', `${group.heading}.`))" />
       <p v-if="none.length">{{ SEARCH_DE.eu.noneIn(none.map((a) => a.group.heading)) }}</p>
     </div>
   </div>

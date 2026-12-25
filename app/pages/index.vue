@@ -219,7 +219,7 @@ function submitSearch() {
           </p>
         </div>
         <div v-if="tile.status.kind === 'answered' && tile.status.notes.length" class="text-sm">
-          <GapNote v-for="n in tile.status.notes" :key="n" :text="n" class="mt-1 text-ink-muted" />
+          <GapNotes :notes="tile.status.notes" class="mt-1 text-ink-muted" />
         </div>
       </li>
     </ul>

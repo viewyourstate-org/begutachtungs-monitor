@@ -603,7 +603,7 @@ const shareFigures = (m: (typeof allMinistries)[number]) => [
           :range="{ start: time.shortest, end: time.longest }"
         />
       </ChartFigure>
-      <GapNote v-for="g in timeGaps" :key="g" class="mt-4 text-sm" :text="g" />
+      <GapNotes :notes="timeGaps" class="mt-4 text-sm" />
       <!-- Every law of the chart as the list's row of a law (06.12.2026,
            maintainer; `docs/decisions/ui.md`, „The rows behind a figure are
            the list's rows"), in the chart's order (by its days): the days in

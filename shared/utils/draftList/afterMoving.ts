@@ -105,7 +105,7 @@ export function afterMovingGapNotes(
   const decided = a.items.filter((r) => r.state === 'decided' || r.state === 'promulgated')
   if (!decided.length) return []
   if (!a.afterMovingMeasured) {
-    return [gapDe('outOfScope', `was seit der Einbringung am Gesetzestext der Anträge der ${a.gp}. GP geändert wurde. Gezählt ist das für ${AFTER_MOVING_PERIODS_DE}; die Seite jedes Antrags vergleicht die Texte.`)]
+    return [gapDe('outOfScope', `was seit der Einbringung am Gesetzestext der Anträge der ${a.gp}. GP geändert wurde. Gezählt sind diese Änderungen für ${AFTER_MOVING_PERIODS_DE}; die Seite jedes Antrags vergleicht die Texte.`)]
   }
   const notes: string[] = []
   const pending = decided.filter((r) => r.afterMoving === null).length

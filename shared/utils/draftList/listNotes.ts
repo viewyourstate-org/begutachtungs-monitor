@@ -3,9 +3,9 @@
  * and its answers (22.12.2026; moved out of `useDraftList` and
  * `DraftListView`, step 4b of the filtered feed). One pure function beside
  * `listRowsOf`, so the feed carries the sentences the page shows, each with
- * its lead word: `gaps`, in the page's order, each with the place it stands
- * in. The states the page reads beside them (a failed half, the Länder not
- * read, the EU map missing) ride along.
+ * its lead word: `gaps`, in the page's order. The states the page reads
+ * beside them (a failed half, the Länder not read, the EU map missing) ride
+ * along.
  *
  * Not here: the full text's limits (`useFullTextSearch` decides where it
  * runs) and the wording while a request is asked again („… werden noch
@@ -37,6 +37,7 @@ import {
   type ListGapPart,
   landLawsUnreadableDe,
   laenderFailedTerm,
+  mergeListGaps,
   lawsReachNoteDe,
   ohneSilentNoteDe,
   ohneUnreadCounts,
@@ -48,7 +49,7 @@ import {
   STATION_CONFLICT_PARTS,
   stationsUnavailableParts,
   treatyGapNotes,
-  unreadableLandParts,
+  unreadLaenderGaps,
   unreadStageDe,
   withoutDraftGapDe,
 } from './notes'
@@ -185,7 +186,7 @@ export function listNotesOf(list: ListRows, filters: ListRowsFilters, sources: L
    * The sentences, in the page's order
    * ---------------------------------------------------------------- */
 
-  /* Over the controls: what a source did not give. */
+  /* What a source did not give. */
   const lawsReachNote = (() => {
     if (!list.lawsInView || !lawsData) return null
     if (selectedGp && selectedGp !== lawsData.gp) return null
@@ -195,30 +196,36 @@ export function listNotesOf(list: ListRows, filters: ListRowsFilters, sources: L
   })()
   /* The entries a Land's list names without the Landtag's number, as far as
    * the list's cut leaves them (`landEntriesWithoutNumber`). On their own
-   * too: `/suche` shows them, and of the other sentences only some. */
+   * too: `/suche` words its „no match" by them. */
   const landWithoutNumberGaps: ListGap[] = list.landEntriesWithoutNumber
-    .map((s) => listGapOf(`land-${s.land}-ohne-nummer`, 'sources', 'outOfScope', withoutNumberListParts(s)))
+    .map((s) => listGapOf(`land-${s.land}-ohne-nummer`, 'outOfScope', withoutNumberListParts(s)))
+  const landLawsGaps: ListGap[] = unreadableLandLaws.length
+    ? [listGapOf('landLaws', 'unavailable', [landLawsUnreadableDe(unreadableLandLaws.map((s) => s.land))])]
+    : []
+  const lawsGaps: ListGap[] = lawsUnreadable ? [listGapOf('lawsUnreadable', 'unavailable', [LAWS_UNREADABLE_DE])] : []
+  // Its laws or motions can stand beside it: a bare name would not say what of the Land is missing.
+  const landGaps = unreadLaenderGaps(listedUnreadableLaender, 'die Entwürfe von ')
   const sourceGaps: ListGap[] = [
-    ...(lawsUnreadable ? [listGapOf('lawsUnreadable', 'sources', 'unavailable', [LAWS_UNREADABLE_DE])] : []),
-    ...(lawsReachNote ? [listGapOfText('lawsReach', 'sources', lawsReachNote)] : []),
-    ...unreadableLandLaws.map((s) => listGapOf(`landLaws-${s.land}`, 'sources', 'unavailable', [landLawsUnreadableDe(s.land)])),
+    ...lawsGaps,
+    ...(lawsReachNote ? [listGapOfText('lawsReach', lawsReachNote)] : []),
+    ...landLawsGaps,
     ...(laenderFailed
-      ? [listGapOf('laenderFailed', 'sources', 'unavailable', [`${laenderFailedTerm(applyingLaender)} – `, { text: RETRY_INLINE_DE, link: { action: 'retryLaender' } }, '.'])]
+      ? [listGapOf('laenderFailed', 'unavailable', [`${laenderFailedTerm(applyingLaender)} – `, { text: RETRY_INLINE_DE, link: { action: 'retryLaender' } }, '.'])]
       : []),
-    ...listedUnreadableLaender.map((s) => listGapOf(`land-${s.land}`, 'sources', s.state, unreadableLandParts(s.land, s.state, s.listUrl))),
+    ...landGaps,
     ...landWithoutNumberGaps,
   ]
 
-  /* Under the controls: the span and the station tabs. */
+  /* What the span and the station tabs cannot hold. */
   const cut = list.customSpan?.cut
   const spanGaps: ListGap[] = [
     ...(list.customSpan && cut
-      ? [listGapOf('spanCut', 'span', 'outOfScope', spanCutParts({ ...list.customSpan, cut }, { query: { von: cut.from, bis: cut.to ?? '' } }))]
+      ? [listGapOf('spanCut', 'outOfScope', spanCutParts({ ...list.customSpan, cut }, { query: { von: cut.from, bis: cut.to ?? '' } }))]
       : []),
-    ...(unreadStageCount ? [listGapOf('unreadStage', 'span', 'unavailable', [unreadStageDe(unreadStageCount)])] : []),
+    ...(unreadStageCount ? [listGapOf('unreadStage', 'unavailable', [unreadStageDe(unreadStageCount)])] : []),
   ]
 
-  /* Above the rows. */
+  /* What the rows leave out, and what of the filters could not apply. */
   const ohneUnreadNote = ohneUnreadNoteDe(ohneUnreadCounts(appliedView, list.landLawsOfView.filter((l) => !list.landLawsPending.includes(l.land))))
   const routeUnknownNote = bund ? null : routeUnknownNoteDe(routeUnknownCounts(appliedView, list.landLawsOfView.map((l) => landLawFacetsOf(l, list.antragOfLandLaw(l)))))
 
@@ -274,8 +281,7 @@ export function listNotesOf(list: ListRows, filters: ListRowsFilters, sources: L
     ? null
     : withoutDraftGapDe({ bund, status: statusFilter, stations, view: appliedView, ministry, eu: Boolean(eu) })
 
-  /* What a topic cannot hold (03.12.2026), one sentence per gap: the
-   * untagged rows in view with the way to them (not where „ohne" is
+  /* What a topic cannot hold (03.12.2026): the untagged rows in view with the way to them (not where „ohne" is
    * chosen), the rows whose topics could not be read, the map not at hand,
    * and the kinds that stand under none. */
   const taggedKindsBeforeTopic: { topics?: readonly string[] }[] = [
@@ -301,50 +307,53 @@ export function listNotesOf(list: ListRows, filters: ListRowsFilters, sources: L
   const beyondReachNote = registerReachNote(landLawsBeyondReach)
   const draftsClosedNote = draftsClosedNoteDe(landLawsDraftsClosed)
   const ohneSilentNote = ohneSilentNoteDe(ohneSilentLaender)
-  const texts = (prefix: string, notes: readonly string[]) => notes.map((n, i) => listGapOfText(`${prefix}-${i}`, 'notes', n))
+  const texts = (prefix: string, notes: readonly string[]) => notes.map((n, i) => listGapOfText(`${prefix}-${i}`, n))
   const noteGaps: ListGap[] = [
     /* A value of „Art", „Entwurf" or the route a link asked for that cannot apply here (`appliedViewOf`). */
-    ...list.applied.notes.map((n, i) => listGapOf(`facet-${i}`, 'notes', null, [n])),
-    ...(carriedOverFrom ? [listGapOf('carriedOver', 'notes', null, [carriedOverDe(carriedOverFrom)])] : []),
-    ...(ohneSilentNote ? [listGapOfText('ohneSilent', 'notes', ohneSilentNote)] : []),
-    ...(beyondReachNote ? [listGapOf('beyondReach', 'notes', null, [beyondReachNote])] : []),
-    ...(draftsClosedNote ? [listGapOfText('draftsClosed', 'notes', draftsClosedNote)] : []),
-    ...(ohneUnreadNote ? [listGapOfText('ohneUnread', 'notes', ohneUnreadNote)] : []),
-    ...(routeUnknownNote ? [listGapOfText('routeUnknown', 'notes', routeUnknownNote)] : []),
+    ...list.applied.notes.map((n, i) => listGapOf(`facet-${i}`, null, [n])),
+    ...(carriedOverFrom ? [listGapOf('carriedOver', null, [carriedOverDe(carriedOverFrom)])] : []),
+    ...(ohneSilentNote ? [listGapOfText('ohneSilent', ohneSilentNote)] : []),
+    ...(beyondReachNote ? [listGapOf('beyondReach', null, [beyondReachNote])] : []),
+    ...(draftsClosedNote ? [listGapOfText('draftsClosed', draftsClosedNote)] : []),
+    ...(ohneUnreadNote ? [listGapOfText('ohneUnread', ohneUnreadNote)] : []),
+    ...(routeUnknownNote ? [listGapOfText('routeUnknown', routeUnknownNote)] : []),
     ...texts('antrag', antragNotes),
     ...texts('landAntrag', landAntragNotes),
     ...texts('treaty', treatyNotes),
-    ...(withoutDraftGap ? [listGapOfText('withoutDraft', 'notes', withoutDraftGap)] : []),
+    ...(withoutDraftGap ? [listGapOfText('withoutDraft', withoutDraftGap)] : []),
     /* What the list of one Land lacks; of several, the Länder it does not hold in full, each linked to its own list. */
-    ...(coverageOfOne ? [listGapOfText('coverage', 'notes', coverageOfOne)] : []),
+    ...(coverageOfOne ? [listGapOfText('coverage', coverageOfOne)] : []),
     ...(coverage
-      ? [listGapOf('coverage', 'notes', null, coverage.map((p): ListGapPart => (p.href ? { text: p.text, link: { href: p.href, regular: true } } : { text: p.text })))]
+      ? [listGapOf('coverage', null, coverage.map((p): ListGapPart => (p.href ? { text: p.text, link: { href: p.href, regular: true } } : { text: p.text })))]
       : []),
-    ...(stationsUnavailable ? [listGapOf('stationsUnavailable', 'notes', 'unavailable', stationsUnavailableParts(stations.length > 0, statusFilter === 'closed'))] : []),
-    ...(euUnavailable ? [listGapOf('euUnavailable', 'notes', 'unavailable', euUnavailableParts(euUnavailable))] : []),
-    ...(list.euUnknown ? [listGapOf('euUnknown', 'notes', null, [euUnknownDe(list.euUnknown)])] : []),
+    ...(stationsUnavailable ? [listGapOf('stationsUnavailable', 'unavailable', stationsUnavailableParts(stations.length > 0, statusFilter === 'closed'))] : []),
+    ...(euUnavailable ? [listGapOf('euUnavailable', 'unavailable', euUnavailableParts(euUnavailable))] : []),
+    ...(list.euUnknown ? [listGapOf('euUnknown', null, [euUnknownDe(list.euUnknown)])] : []),
     ...(topicUntagged
-      ? [listGapOf('topicUntagged', 'notes', 'notPublished', [`${topicUntagged} `, { text: TOPIC_DE.untaggedLink, link: { query: { thema: [TOPIC_NONE] } } }])]
+      ? [listGapOf('topicUntagged', 'notPublished', [`${topicUntagged} `, { text: TOPIC_DE.untaggedLink, link: { query: { thema: [TOPIC_NONE] } } }])]
       : []),
-    ...(topicUnknownNote ? [listGapOfText('topicUnknown', 'notes', topicUnknownNote)] : []),
+    ...(topicUnknownNote ? [listGapOfText('topicUnknown', topicUnknownNote)] : []),
     ...(topicsUnavailable
-      ? [listGapOf('topicsUnavailable', 'notes', 'unavailable', [TOPIC_DE.unavailable.before, { text: TOPIC_DE.unavailable.strong, strong: true }, TOPIC_DE.unavailable.after])]
+      ? [listGapOf('topicsUnavailable', 'unavailable', [TOPIC_DE.unavailable.before, { text: TOPIC_DE.unavailable.strong, strong: true }, TOPIC_DE.unavailable.after])]
       : []),
-    ...(topicScopeNote ? [listGapOfText('topicScope', 'notes', topicScopeNote)] : []),
+    ...(topicScopeNote ? [listGapOfText('topicScope', topicScopeNote)] : []),
     /* The two that leave the rows without a word otherwise: one or the other. */
     ...(chainUnlinkedPeriod
-      ? [listGapOf('chainUnlinked', 'notes', null, chainUnlinkedParts(stations.length > 0))]
-      : stationConflict ? [listGapOf('stationConflict', 'notes', null, STATION_CONFLICT_PARTS)] : []),
+      ? [listGapOf('chainUnlinked', null, chainUnlinkedParts(stations.length > 0))]
+      : stationConflict ? [listGapOf('stationConflict', null, STATION_CONFLICT_PARTS)] : []),
   ]
 
   return {
-    gaps: [...sourceGaps, ...spanGaps, ...noteGaps],
+    // One place, the box's head, so each lead word stands once in it (25.12.2026).
+    gaps: mergeListGaps([...sourceGaps, ...spanGaps, ...noteGaps]),
     euUnavailable,
     unreadStageCount,
     unreadableLaender,
     laenderFailed,
     listedUnreadableLaender,
     landWithoutNumberGaps,
+    /* What was not read, for `/suche`, which shows of the list's sentences these alone. */
+    unreadGaps: mergeListGaps([...lawsGaps, ...landLawsGaps, ...landGaps, ...landWithoutNumberGaps]),
     nothingReadable,
     nothingRead,
     ohneSilentLaender,

@@ -78,8 +78,6 @@ withDefaults(defineProps<{
     <p v-if="note" class="mt-1 text-sm text-ink-secondary">
       {{ note }}
     </p>
-    <template v-if="status.kind === 'answered'">
-      <GapNote v-for="n in status.notes" :key="n" :text="n" class="mt-1 text-sm text-ink-muted" />
-    </template>
+    <GapNotes v-if="status.kind === 'answered'" :notes="status.notes" class="mt-1 text-sm text-ink-muted" />
   </li>
 </template>

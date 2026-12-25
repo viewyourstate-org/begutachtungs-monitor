@@ -74,7 +74,8 @@ import { EU_MEMBER_STATE_NAME_DE, EU_PAGE_TITLE_DE } from '#shared/utils/eu'
 import { countLabelDe, formatDateDe } from '#shared/utils/format'
 import { type GapKind, gapDe, splitGap } from '#shared/utils/gaps'
 import { gpWindow } from '#shared/utils/gp'
-import { LAND_CODES, LAND_NAME, laenderReadDe, landStationsReason, unansweredLandState, unreadLandObjectDe } from '#shared/utils/laender'
+import { unreadLaenderGaps } from '#shared/utils/draftList/notes'
+import { LAND_CODES, LAND_NAME, laenderReadDe, landStationsReason, unansweredLandState } from '#shared/utils/laender'
 import { LAND_LIST_GAP_DE } from '#shared/utils/laenderCoverage'
 import { withoutNumberCounts } from '#shared/utils/landWithoutNumber'
 import {
@@ -1473,9 +1474,9 @@ export function laenderOpenTotal(state: HalfState, open: number): number | undef
   return state === 'ready' ? open : undefined
 }
 
-/** A Land that was not read, as a row's note says it: the box's gap sentence, without its link. */
-export function unreadLandDe(s: UnreadLandSource): string {
-  return gapDe(s.state, `${unreadLandObjectDe(s.land, s.state)}.`)
+/** The Länder that were not read, as a tile's note says it: the box's gap sentences, without their links. */
+export function unreadLaenderDe(unread: readonly UnreadLandSource[]): string[] {
+  return unreadLaenderGaps(unread.map(({ land, state }) => ({ land, state }))).map((g) => g.text)
 }
 
 /**

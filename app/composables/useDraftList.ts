@@ -435,13 +435,12 @@ export function useDraftList(filters: DraftFilters, sources: {
    * error until an answer), so `laenderRetrying` tells the two apart: the
    * page's own wording while it asks (`LaenderFailedNote`). */
   const laenderRetrying = computed(() => laenderFailed.value && laenderStatus.value === 'pending')
-  const listedUnreadableLaender = note('listedUnreadableLaender')
+  const unreadGaps = note('unreadGaps')
   const landWithoutNumberGaps = note('landWithoutNumberGaps')
   const nothingReadable = note('nothingReadable')
   const nothingRead = note('nothingRead')
   const ohneSilentLaender = note('ohneSilentLaender')
   const landLawsBeyondReach = note('landLawsBeyondReach')
-  const unreadableLandLaws = note('unreadableLandLaws')
   const landLawsRead = note('landLawsRead')
   const lawsUnreadable = note('lawsUnreadable')
   const chainUnlinkedPeriod = note('chainUnlinkedPeriod')
@@ -581,11 +580,10 @@ export function useDraftList(filters: DraftFilters, sources: {
     nothingRead,
     laenderFailed,
     laenderRetrying,
-    listedUnreadableLaender,
+    unreadGaps,
     landWithoutNumberGaps,
     retryLaender,
     unreadableLaender,
-    unreadableLandLaws,
     landLawsRead,
     visibleKinds,
     visibleTotal,

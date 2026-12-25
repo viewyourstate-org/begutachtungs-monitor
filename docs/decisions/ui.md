@@ -1293,13 +1293,36 @@ the reasoning in full stands in that component's header comment.
   means is explained on that row's page, at the term (`TermNote`); what the
   list leaves out by design goes into one „Methode" at the list's foot
   (`SectionCredits` `#method`, `MethodEntwurfsliste`). No „nicht" is
-  weakened, a claim about absence keeps its proof, and two different gaps are
-  never one sentence. One exception (12.12.2026, maintainer: five lines
-  stood above /bund/anliegen's rows): counts one source did not record
-  before a period are one sentence, the periods named apart — „Nicht
-  veröffentlicht: Unterstützungen und Stellungnahmen; das Parlament
-  verzeichnet Stellungnahmen erst ab der XXII., elektronische
-  Unterstützungen erst ab der XXIV. Gesetzgebungsperiode." (`anliegen.md`).
+  weakened, and a claim about absence keeps its proof.
+- **Gaps that stand together say each lead word once** (maintainer,
+  25.12.2026; `shared/utils/mergeGaps.ts`, `GapNotes`, `mergeListGaps`).
+  Wherever a place can hold several gaps (a box's head, the notes over a
+  comparison, a row's notes, a tile's), those with the same lead word are
+  one note: first what is missing, joined by semicolons, then the reasons
+  as sentences, a reason two of them share said once — „Nicht im Monitor:
+  Entwürfe aus Kärnten; die Entwürfe von Vorarlberg, sobald ihre
+  Begutachtung endet. Die Website des Landes Kärnten ist für Programme
+  gesperrt." Until that day two different gaps were never one sentence, and
+  the box „Zuletzt Gesetz geworden" on `/laender` opened two of its five
+  lines with the same words. What the rule asks of a gap's words, where it
+  can stand beside others:
+  - What is missing is a phrase and ends in a full stop; a reason is a
+    sentence of its own behind it, never behind a semicolon.
+  - A reason names what it speaks of („Die Website des Landes Kärnten …"),
+    never „sie", „ihre" or „des Landes": in the merged note other things
+    stand between the two (`tests/mergeGaps.test.ts` holds the lists to it).
+  - What follows for the rows is a relative clause at the thing („das Thema
+    von 3 Einträgen, die deshalb nicht in der Liste stehen").
+  - Several Länder not read are one enumeration, each name the link to its
+    own list; one alone keeps „– beim Land nachsehen".
+  - The order: „Gerade nicht abrufbar", „Nicht lesbar", „Nicht
+    veröffentlicht", „Nicht im Monitor". A line without a lead word keeps
+    its place, and so does a gap with a control of its own (the Länder
+    asked again, `LaenderFailedNote`).
+  - Not merged: gaps at two places, and a gap that is the value of a row
+    with a title (a detail page's frame): there the title says what is
+    missing. The checks' own leads („Nicht geprüft:", „Nicht gezeigt:")
+    keep their notes.
 - **A gap sentence opens with one of four lead words that say whose gap it
   is** (15.11.2026, `shared/utils/gaps.ts`, `GapNote`): „Nicht
   veröffentlicht" (the source does not publish it), „Gerade nicht abrufbar" (no answer just now, no claim
@@ -1442,8 +1465,10 @@ the reasoning in full stands in that component's header comment.
   above the box while every full list said it in the head, and the Bund's
   open box was drawn empty under its note when no Ministerialentwurf was
   open and the RIS half failed; that case is the box's failed state now
-  (`bundOpenBoxState`). Not done: the full lists' head still orders its
-  notes by hand.
+  (`bundOpenBoxState`). In the head the gaps stand together, under the
+  count line and above the rows, on every list (25.12.2026). The lists of
+  drafts had them at three heights until then (over the controls, under
+  them, under the count line), so one head said „Nicht im Monitor" twice.
 - **A door lands in the form** (15.11.2026). A button that sends the reader
   to file a Stellungnahme leads as close to the form as the source allows,
   never to a page from which the reader must find it. So every Parliament

@@ -1,8 +1,8 @@
 <script setup lang="ts">
 /**
  * What the full text could not search, or found and cannot show
- * (10.12.2026): each a gap sentence of its own, never folded into „kommt
- * nicht vor". One component since 11.12.2026, for the two places that run
+ * (10.12.2026): gap sentences, each lead word once (25.12.2026), never
+ * folded into „kommt nicht vor". One component since 11.12.2026, for the two places that run
  * the full text: the Bund's list (`DraftListView`) and the site search's
  * Bund answer (`SearchDraftsGroup`), so the two say the same.
  *
@@ -11,17 +11,26 @@
  */
 import type { BegutSearchResponse } from '#shared/types'
 import { countLabelDe, formatNumberDe } from '#shared/utils/format'
+import { gapDe } from '#shared/utils/gaps'
 
-defineProps<{
+const props = defineProps<{
   fullText: Pick<BegutSearchResponse, 'vorlagenUnread' | 'vorlagenUnplaced' | 'vorlagenUnjoined' | 'truncated' | 'readLimit'>
 }>()
+
+const vorlagen = (n: number) => countLabelDe(n, 'Regierungsvorlage', 'Regierungsvorlagen')
+const notes = computed(() => {
+  const { vorlagenUnread, vorlagenUnplaced, vorlagenUnjoined, truncated, readLimit } = props.fullText
+  return [
+    vorlagenUnread && gapDe('unavailable', 'der Volltext der Regierungsvorlagen. Gesucht ist nur in den Begutachtungen.'),
+    vorlagenUnplaced > 0 && gapDe('unavailable', `zu welcher Seite ${vorlagen(vorlagenUnplaced)} mit diesem Wort ${vorlagenUnplaced === 1 ? 'gehört' : 'gehören'}.`),
+    vorlagenUnjoined > 0 && gapDe('outOfScope', `${vorlagen(vorlagenUnjoined)} mit diesem Wort, die der Monitor keiner seiner Seiten zuordnen kann.`),
+    // Proven is only that RIS has more hits, not that they belong to the
+    // period: the sentence says the cut, nothing more.
+    truncated && gapDe('outOfScope', `Begutachtungen mit diesem Wort nach den ${formatNumberDe(readLimit)} mit der jüngsten Frist. Mehr Begutachtungen liest eine Suche nicht.`),
+  ]
+})
 </script>
 
 <template>
-  <GapNote v-if="fullText.vorlagenUnread" kind="unavailable" text="der Volltext der Regierungsvorlagen. Gesucht ist nur in den Begutachtungen." class="mt-3 text-sm text-ink-secondary" />
-  <GapNote v-if="fullText.vorlagenUnplaced" kind="unavailable" :text="`zu welcher Seite ${countLabelDe(fullText.vorlagenUnplaced, 'Regierungsvorlage', 'Regierungsvorlagen')} mit diesem Wort ${fullText.vorlagenUnplaced === 1 ? 'gehört' : 'gehören'}.`" class="mt-3 text-sm text-ink-secondary" />
-  <GapNote v-if="fullText.vorlagenUnjoined" kind="outOfScope" :text="`${countLabelDe(fullText.vorlagenUnjoined, 'Regierungsvorlage', 'Regierungsvorlagen')} mit diesem Wort, die der Monitor keiner seiner Seiten zuordnen kann.`" class="mt-3 text-sm text-ink-secondary" />
-  <!-- Proven is only that RIS has more hits, not that they belong to the
-       period: the sentence says the cut, nothing more. -->
-  <GapNote v-if="fullText.truncated" kind="outOfScope" :text="`Begutachtungen mit diesem Wort nach den ${formatNumberDe(fullText.readLimit)} mit der jüngsten Frist. Mehr liest eine Suche nicht.`" class="mt-3 text-sm text-ink-secondary" />
+  <GapNotes :notes="notes" class="mt-3 text-sm text-ink-secondary" />
 </template>

@@ -113,12 +113,12 @@ describe('what the list says under a topic', () => {
 
   it('counts the drafts whose topics could not be read, as a gap of the moment', () => {
     expect(topicUnknownDe(0)).toBeNull()
-    expect(topicUnknownDe(1)).toBe('Gerade nicht abrufbar: das Thema eines Eintrags; er steht deshalb nicht in der Liste.')
-    expect(topicUnknownDe(3)).toBe('Gerade nicht abrufbar: das Thema von 3 Einträgen; sie stehen deshalb nicht in der Liste.')
+    expect(topicUnknownDe(1)).toBe('Gerade nicht abrufbar: das Thema eines Eintrags, der deshalb nicht in der Liste steht.')
+    expect(topicUnknownDe(3)).toBe('Gerade nicht abrufbar: das Thema von 3 Einträgen, die deshalb nicht in der Liste stehen.')
   })
 
   it('says once that the other kinds stand under no topic, and only where the view holds one', () => {
-    expect(TOPIC_SCOPE_DE).toMatch(/^Nicht im Monitor: ein Thema bei Verordnungsentwürfen, .*Der Monitor zeigt es nur bei Ministerialentwürfen, Vorlagen und Initiativanträgen/)
+    expect(TOPIC_SCOPE_DE).toMatch(/^Nicht im Monitor: ein Thema bei Verordnungsentwürfen, .*Der Monitor zeigt ein Thema nur bei Ministerialentwürfen, Vorlagen und Initiativanträgen/)
     const none = { topic: true, ris: false, laender: false, treaties: false, withoutDraft: false }
     expect(topicScopeApplies(none)).toBe(false)
     expect(topicScopeApplies({ ...none, ris: true })).toBe(true)

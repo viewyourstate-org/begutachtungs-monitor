@@ -79,7 +79,7 @@ const parts = computed(() => sectionPartsOf(props.section))
             </template>
             <!-- What qualifies a row, under it (12.12.2026: paragraphs under the frame until then). -->
             <template v-for="f in part.facts.filter((x) => x.notes?.length)" :key="`notes-${f.key}`" #[`after-${f.key}`]>
-              <GapNote v-for="note in f.notes" :key="note" :text="note" class="mt-1 text-ink-secondary" />
+              <GapNotes :notes="f.notes ?? []" class="mt-1 text-ink-secondary" />
             </template>
           </FactList>
           <SectionCredits v-if="part.credits.length" :sources="[]" :marked="false">

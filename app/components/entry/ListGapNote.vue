@@ -19,9 +19,9 @@ import type { ListGap, ListGapPatch } from '#shared/utils/draftList/notes'
 import GapNote from '~/components/ui/GapNote.vue'
 
 const props = defineProps<{
-  gap: ListGap
-  /** The address of the same list with `patch` applied (`urlQueryWith`). */
-  queryOf: (patch: Partial<DraftFilterValues>) => LocationQueryRaw
+  gap: Pick<ListGap, 'kind' | 'parts'>
+  /** The address of the same list with `patch` applied (`urlQueryWith`); only a list's own page has one. */
+  queryOf?: (patch: Partial<DraftFilterValues>) => LocationQueryRaw
 }>()
 const emit = defineEmits<{ patch: [ListGapPatch] }>()
 
@@ -37,7 +37,7 @@ const pieces = computed<Piece[]>(() => props.gap.parts.map((p): Piece => {
   const l = p.link
   if (!l) return p.strong ? { as: 'strong', text: p.text } : { as: 'text', text: p.text }
   if ('href' in l) return l.external ? { as: 'external', text: p.text, href: l.href } : { as: 'page', text: p.text, to: l.href, medium: !l.regular }
-  if ('query' in l) return l.button ? { as: 'button', text: p.text, patch: l.query } : { as: 'page', text: p.text, to: { query: props.queryOf(l.query) }, medium: true }
+  if ('query' in l) return l.button ? { as: 'button', text: p.text, patch: l.query } : { as: 'page', text: p.text, to: { query: props.queryOf?.(l.query) }, medium: true }
   return { as: 'text', text: p.text }
 }))
 const strongClass = computed(() => (props.gap.kind ? 'font-medium' : 'font-medium text-ink'))

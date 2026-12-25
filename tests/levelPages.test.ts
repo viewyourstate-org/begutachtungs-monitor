@@ -94,7 +94,7 @@ import {
   rankedOutcomesLine,
   rankedRowsView,
   umsetzungPreview,
-  unreadLandDe,
+  unreadLaenderDe,
   unreadLandSources,
 } from '../app/utils/levelPages'
 import { draftSummary, risConsultation } from './helpers/builders'
@@ -395,7 +395,7 @@ describe('the numbers the homepage shares', () => {
     expect(laenderOpenTotal('ready', count.open)).toBe(3)
     expect(laenderOpenTotal('loading', 0)).toBeUndefined()
     expect(laenderOpenTotal('failed', 0)).toBeUndefined()
-    expect(unreadLandDe(count.unread[0]!)).toBe(`${GAP_LEAD_DE.unreadable}: Kärnten.`)
+    expect(unreadLaenderDe(count.unread)).toEqual([`${GAP_LEAD_DE.unreadable}: Kärnten.`])
   })
 
   it('keep of the Commission\'s windows the count and its notes, never the rows', () => {

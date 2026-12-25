@@ -52,7 +52,7 @@ import {
   bundOpenTotal,
   laenderOpenEmptyDe,
   laenderOpenTotal,
-  unreadLandDe,
+  unreadLaenderDe,
   type LaenderOpenCount,
   type LevelCount,
 } from './levelPages'
@@ -174,7 +174,7 @@ export function homeBundStatus(ministerial: HalfState, ris: HalfState, ministeri
 /**
  * The Länder's tile: „25 Entwürfe in Begutachtung", the number of „Alle 25
  * offenen Entwürfe" on `/laender` (`laenderOpenCountOf`,
- * `laenderOpenTotal`), each Land that could not be read in the notes, as
+ * `laenderOpenTotal`), the Länder that could not be read in the notes, as
  * the page names it under its choice „Land", and so the running entries a
  * Land's list names without the Landtag's number, which the total leaves
  * out (23.12.2026). No Land read at all and none open: a
@@ -186,7 +186,7 @@ export function homeLaenderStatus(state: HalfState, count: LaenderOpenCount | nu
   if (state === 'failed' || (count && !count.open && count.unread.length >= LAND_CODES.length)) return { kind: 'failed', text: doorFailedDe(DRAFTS) }
   const total = count ? laenderOpenTotal(state, count.open) : undefined
   if (total === undefined || !count) return doorStatus(DRAFTS, 'loading', null)
-  const notes = [...count.unread.map(unreadLandDe), ...count.withoutNumber.map((w) => withoutNumberHomeDe(w.land, w.n))]
+  const notes = [...unreadLaenderDe(count.unread), ...count.withoutNumber.map((w) => withoutNumberHomeDe(w.land, w.n))]
   if (total) return { kind: 'answered', text: openDraftsDe(total), notes, open: true }
   return { kind: 'answered', text: empty, notes, open: false }
 }

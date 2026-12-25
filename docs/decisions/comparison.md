@@ -194,8 +194,8 @@ new law's text on its draft page. What an entry holds, and the other areas:
 - **Both readers name an image „[Abbildung]", and the verdict covers the
   words only** (19.11.2026, `shared/utils/figureMark.ts`): RIS's `<binary>`
   path and Parliament's `<img>` become the same mark, and every change whose
-  text carries it says „Nicht im Monitor: Abbildungen vergleicht der Monitor
-  nicht …". RIS's `<gt/>`/`<lt/>` and `<gs>` are read in `stripMarkup`, the
+  text carries it says „Nicht im Monitor: der Vergleich von Abbildungen.
+  …". RIS's `<gt/>`/`<lt/>` and `<gs>` are read in `stripMarkup`, the
   one function all three RIS readers share, so draft, standing law and
   annex read them alike.
 - **A text that parses into no § is „Nicht lesbar" for that text**

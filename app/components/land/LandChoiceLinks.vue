@@ -71,13 +71,10 @@ const notes = computed(() => landChoiceNotes(rows.value, props.answer, listed.va
           {{ LAND_CHOICE_DE.counts }}
           <LandCoverageNote as="span" :lands="LAND_CODES" where="laufend" :lead="LAND_CHOICE_DE.incompleteLead" />
         </p>
-        <!-- Each Land that could not be read, then each Land's running
+        <!-- The Länder that could not be read, and each Land's running
              entries without the Landtag's number, which its count leaves
              out (23.12.2026). -->
-        <GapNote v-for="note in notes" :key="note.key" :kind="note.kind">
-          {{ note.text }}<template v-if="note.listUrl"> –
-            <ExternalLink :href="note.listUrl" class="link-inline font-medium">{{ LAND_CHOICE_DE.lookUp }}</ExternalLink></template>.
-        </GapNote>
+        <ListGapNote v-for="gap in notes" :key="gap.id" :gap="gap" />
       </template>
     </div>
   </div>

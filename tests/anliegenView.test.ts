@@ -535,8 +535,8 @@ describe('the list’s topics', () => {
     expect(anliegenTopicUnknown([...rows, late], ['Bildung'])).toEqual({ unavailable: 1, unreadable: 1 })
     expect(anliegenTopicUnknown(rows, [])).toEqual({ unavailable: 0, unreadable: 0 })
     expect(anliegenTopicUnknownDe({ unavailable: 1, unreadable: 2 })).toEqual([
-      'Gerade nicht abrufbar: das Thema eines Anliegens; es steht deshalb nicht in der Liste.',
-      'Nicht lesbar: das Thema von 2 Anliegen; sie stehen deshalb nicht in der Liste.',
+      'Gerade nicht abrufbar: das Thema eines Anliegens, das deshalb nicht in der Liste steht.',
+      'Nicht lesbar: das Thema von 2 Anliegen, die deshalb nicht in der Liste stehen.',
     ])
     expect(anliegenTopicUnknownDe({ unavailable: 0, unreadable: 0 })).toEqual([])
   })

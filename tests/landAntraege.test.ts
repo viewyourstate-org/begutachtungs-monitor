@@ -213,8 +213,7 @@ describe('the row and the state', () => {
 describe('what the list says of the motions', () => {
   it('names each Land once, by whose gap it is', () => {
     expect(landAntraegeGapNotesDe({ ktn: 'notFollowed', t: 'notFollowed', bgld: 'notFollowed', w: 'notFollowed', stmk: 'unavailable', vbg: 'unreadable' })).toEqual([
-      'Nicht im Monitor: Initiativanträge in den Landtagen Kärnten und Tirol. Die Website des Landes Kärnten ist für Programme gesperrt. Tirols Landtag lässt seine Landtagsevidenz nicht von Programmen lesen.',
-      'Nicht im Monitor: Initiativanträge in den Landtagen Burgenland und Wien. Ob der Monitor sie lesen darf, ist mit den Landtagen noch nicht geklärt.',
+      'Nicht im Monitor: Initiativanträge in den Landtagen Burgenland, Kärnten, Tirol und Wien. Die Website des Landes Kärnten ist für Programme gesperrt. Tirols Landtag lässt seine Landtagsevidenz nicht von Programmen lesen. Ob der Monitor die Anträge aus Burgenland und Wien lesen darf, ist mit diesen Landtagen noch nicht geklärt.',
       'Gerade nicht abrufbar: Initiativanträge im Landtag Steiermark.',
       'Nicht lesbar: Initiativanträge im Landtag Vorarlberg.',
     ])
@@ -228,7 +227,7 @@ describe('what the list says of the motions', () => {
       'Nicht im Monitor: Initiativanträge im Landtag Steiermark, eingebracht vor dem 17.02.2020, dem Beginn der ersten Landtagsperiode, die der Monitor liest.',
     ])
     expect(landAntraegeGapNotesDe({ bgld: 'ok', vbg: 'ok' }, { bgld: [{ kind: 'olderForm', from: '2022-02-04' }], vbg: [before] })).toEqual([
-      'Nicht im Monitor: Initiativanträge im Landtag Burgenland, eingebracht vor dem 04.02.2022. Das Register zeigt sie nur in einer älteren Seitenform, die der Monitor nicht liest.',
+      'Nicht im Monitor: Initiativanträge im Landtag Burgenland, eingebracht vor dem 04.02.2022. Das Register des Landtags Burgenland zeigt diese Anträge nur in einer älteren Seitenform, die der Monitor nicht liest.',
       'Nicht im Monitor: Initiativanträge im Landtag Vorarlberg, eingebracht vor dem 17.02.2020, dem Beginn der ersten Landtagsperiode, die der Monitor liest.',
     ])
     expect(landAntraegeGapNotesDe({ stmk: 'ok', w: 'ok' }, { stmk: [{ kind: 'joinsUnread' }], w: [{ kind: 'joinsUnread' }] })).toEqual([
@@ -242,7 +241,7 @@ describe('what the list says of the motions', () => {
     ])
   })
   it('says under „Ohne Entwurf" why the motions that are no law are missing, where a Land\'s motions are read', () => {
-    expect(landAntragOhneGapDe({ ...ALL_ARTS, begutachtung: 'ohne' }, ['stmk'])).toMatch(/^Nicht im Monitor: ob hinter einem Initiativantrag im Landtag ein Entwurf des Landes stand; unter „Ohne Entwurf“/)
+    expect(landAntragOhneGapDe({ ...ALL_ARTS, begutachtung: 'ohne' }, ['stmk'])).toMatch(/^Nicht im Monitor: ob hinter einem Initiativantrag im Landtag ein Entwurf des Landes stand\. Unter „Ohne Entwurf“/)
     expect(landAntragOhneGapDe({ ...ALL_ARTS, begutachtung: 'unzugeordnet' }, ['stmk'])).toContain('„Ohne zugeordneten Entwurf“')
     expect(landAntragOhneGapDe({ ...ALL_ARTS, begutachtung: 'ohne' }, [])).toBeNull()
     expect(landAntragOhneGapDe(ALL_ARTS, ['stmk'])).toBeNull()

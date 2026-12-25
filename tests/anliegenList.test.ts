@@ -269,9 +269,9 @@ describe('sort, filter and the count line', () => {
     ].map(anliegenRowView)
     expect(anliegenSortNotesDe(views, 'unterstuetzungen')).toEqual([
       'Volksbegehren nehmen im Nationalrat keine Unterstützungen; es steht am Ende.',
-      'Gerade nicht abrufbar: die Unterstützungen bei 1 Anliegen; es steht am Ende.',
+      'Gerade nicht abrufbar: die Unterstützungen bei 1 Anliegen, das deshalb am Ende steht.',
     ])
-    expect(anliegenSortNotesDe(views, 'stellungnahmen')).toEqual(['Gerade nicht abrufbar: die Stellungnahmen bei 1 Anliegen; es steht am Ende.'])
+    expect(anliegenSortNotesDe(views, 'stellungnahmen')).toEqual(['Gerade nicht abrufbar: die Stellungnahmen bei 1 Anliegen, das deshalb am Ende steht.'])
     expect(anliegenSortNotesDe(views, 'stand')).toEqual([])
     expect(anliegenSortNotesDe([views[2]!], 'unterstuetzungen')).toEqual([])
   })
@@ -387,8 +387,12 @@ describe('sort, filter and the count line', () => {
     const rows = [row('petition-bundesrat', 14, { arrivedAt: '1995-11-30', title: 'Einführung des Mehrheitswahlrechtes', root: { gp: 'BR', kind: 'petition-bundesrat', inr: 14 } }), row('petition-bundesrat', 15, { arrivedAt: '1997-04-10' })]
     const view = { art: 'petition-bundesrat' as const, gp: 'XX', spanFrom: null, onlyOpen: false, q: '' }
     expect(bundesratBeforeList(rows, view)).toEqual({
-      lead: 'Eine Petition an den Bundesrat ist vor dem 15.01.1996 eingelangt, vor der ältesten Periode dieser Liste:',
-      items: [{ key: 'petition-bundesrat-14', label: '„Einführung des Mehrheitswahlrechtes“ (14/PET-BR)', to: '/bund/bundesratspetitionen/14', after: '.' }],
+      kind: 'outOfScope',
+      parts: [
+        { text: 'eine Petition an den Bundesrat, eingelangt vor dem 15.01.1996, vor der ältesten Periode dieser Liste: ' },
+        { text: '„Einführung des Mehrheitswahlrechtes“ (14/PET-BR)', link: { href: '/bund/bundesratspetitionen/14', regular: true } },
+        { text: '.' },
+      ],
     })
     expect(bundesratBeforeList(rows, { ...view, art: 'alle' })).not.toBeNull()
     expect(bundesratBeforeList(rows, { ...view, art: 'petition' })).toBeNull()
@@ -403,7 +407,7 @@ describe('sort, filter and the count line', () => {
   // Since 12.12.2026 the list offers XX and XXI, the Volksbegehren still start at XXII:
   // a view before it says so, and never „kein Volksbegehren".
   it('says the Volksbegehren before XXII are not in the monitor, never that there are none', () => {
-    const gap = 'Nicht im Monitor: Volksbegehren vor der XXII. Gesetzgebungsperiode; die Einträge des Parlaments zu ihnen sind zu lückenhaft für eine eigene Seite.'
+    const gap = 'Nicht im Monitor: Volksbegehren vor der XXII. Gesetzgebungsperiode. Die Einträge des Parlaments zu diesen Volksbegehren sind zu lückenhaft für eine eigene Seite.'
     expect(anliegenVolksbegehrenBeforeDe({ art: 'alle', gp: 'XX', spanFrom: null })).toBe(gap)
     expect(anliegenVolksbegehrenBeforeDe({ art: 'volksbegehren', gp: 'XXI', spanFrom: null })).toBe(gap)
     expect(anliegenVolksbegehrenBeforeDe({ art: 'petition', gp: 'XX', spanFrom: null })).toBeNull()

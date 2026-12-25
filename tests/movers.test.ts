@@ -147,8 +147,8 @@ describe('what a row says', () => {
 
   it('says once how many Anträge name no Klubs, and nothing for an answer from before the field', () => {
     expect(antragMoversGapDe([{ kind: 'initiativantrag' as const, moverClubs: null }, { kind: 'initiativantrag' as const, moverClubs: ['ÖVP'] }]))
-      .toBe('Nicht lesbar: bei 1 Initiativantrag, welche Klubs ihn eingebracht haben; er steht unter „Kein Klub genannt“.')
-    expect(antragMoversGapDe([{ kind: 'initiativantrag' as const, moverClubs: null }, { kind: 'initiativantrag' as const, moverClubs: [] }])).toMatch(/^Nicht lesbar: bei 2 Initiativanträgen, welche Klubs sie eingebracht haben; sie stehen/)
+      .toBe('Nicht lesbar: bei 1 Initiativantrag, welche Klubs ihn eingebracht haben. Dieser Antrag steht unter „Kein Klub genannt“.')
+    expect(antragMoversGapDe([{ kind: 'initiativantrag' as const, moverClubs: null }, { kind: 'initiativantrag' as const, moverClubs: [] }])).toMatch(/^Nicht lesbar: bei 2 Initiativanträgen, welche Klubs sie eingebracht haben\. Diese Anträge stehen/)
     expect(antragMoversGapDe([{ kind: 'initiativantrag' as const }, { kind: 'initiativantrag' as const, moverClubs: ['ÖVP'] }])).toBeNull()
     // Not among the Anträge's general notes, which `/bund`'s previews show
     // too, where no select „Eingebracht von" stands: the Bund's list adds it.

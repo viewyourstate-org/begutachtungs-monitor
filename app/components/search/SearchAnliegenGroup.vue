@@ -35,7 +35,7 @@ const unread = computed(() => (data.value ? anliegenUnreadDe(anliegenUnreadKinds
         <p class="text-sm text-ink-muted" aria-live="polite">
           <template v-if="data">{{ SEARCH_DE.count(rows.length) }} · </template>{{ DE.scope }}
         </p>
-        <GapNote v-for="line in unread" :key="line" :text="line" class="text-sm text-ink-muted" />
+        <GapNotes :notes="unread" class="text-sm text-ink-muted" />
       </template>
       <ListBoxState :state="listState" @retry="refresh()">
         <ListBoxNotice v-if="!hits.length" role="status" :title="SEARCH_DE.noMatch(query)" />

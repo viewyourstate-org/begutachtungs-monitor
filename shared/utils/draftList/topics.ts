@@ -32,7 +32,7 @@ export const TOPIC_DE = {
    * apart as there (`GapNote` with the slot).
    */
   unavailable: {
-    before: 'welchem Thema das Parlament die Ministerialentwürfe zuordnet; sie stehen ',
+    before: 'welchem Thema das Parlament die Ministerialentwürfe zuordnet. Die Ministerialentwürfe stehen ',
     strong: 'ungefiltert',
     after: ' in der Liste.',
   },
@@ -71,7 +71,7 @@ export function topicUntaggedDe(n: number): string | null {
  */
 export const TOPIC_SCOPE_DE = gapDe(
   'outOfScope',
-  'ein Thema bei Verordnungsentwürfen, Entwürfen der Länder, Staatsverträgen und Gesetzen ohne Entwurf, die nicht aus einem Initiativantrag hervorgingen. Der Monitor zeigt es nur bei Ministerialentwürfen, Vorlagen und Initiativanträgen, so wie es das Parlament vergibt.',
+  'ein Thema bei Verordnungsentwürfen, Entwürfen der Länder, Staatsverträgen und Gesetzen ohne Entwurf, die nicht aus einem Initiativantrag hervorgingen. Der Monitor zeigt ein Thema nur bei Ministerialentwürfen, Vorlagen und Initiativanträgen, so wie es das Parlament vergibt.',
 )
 
 /**
@@ -86,8 +86,8 @@ export function topicUnknownDe(n: number): string | null {
   return gapDe(
     'unavailable',
     n === 1
-      ? 'das Thema eines Eintrags; er steht deshalb nicht in der Liste.'
-      : `das Thema von ${formatNumberDe(n)} Einträgen; sie stehen deshalb nicht in der Liste.`,
+      ? 'das Thema eines Eintrags, der deshalb nicht in der Liste steht.'
+      : `das Thema von ${formatNumberDe(n)} Einträgen, die deshalb nicht in der Liste stehen.`,
   )
 }
 

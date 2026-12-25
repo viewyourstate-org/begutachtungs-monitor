@@ -223,7 +223,7 @@ const citation = computed(() => (data.value ? euActCiteDe(data.value.act, data.v
                    overview and `/entwuerfe` say it, above the rows it
                    concerns: a gap sentence, its lead word set apart. -->
               <template v-if="page.incomplete.length" #header>
-                <GapNote v-for="note in page.incomplete" :key="note" :text="note" class="text-sm text-ink-muted" />
+                <GapNotes :notes="page.incomplete" class="text-sm text-ink-muted" />
               </template>
               <!-- The dates the chart draws, said with the row: the lanes are
                    hidden from a screen reader, which hears each draft once. -->
@@ -232,7 +232,7 @@ const citation = computed(() => (data.value ? euActCiteDe(data.value.act, data.v
               </template>
             </EntryList>
             <template v-if="!page.entries.length">
-              <GapNote v-for="note in page.incomplete" :key="note" :text="note" class="text-sm text-ink-muted" />
+              <GapNotes :notes="page.incomplete" class="text-sm text-ink-muted" />
             </template>
             <!-- What the monitor found in its window, a finding and no gap
                  (`docs/decisions/ui.md`, „A gap sentence"): it read the

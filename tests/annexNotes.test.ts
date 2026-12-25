@@ -118,10 +118,10 @@ describe('annexDroppedPagesNote', () => {
 
   it('agrees in number', () => {
     expect(annexDroppedPagesNote(1)).toBe(
-      'Nicht lesbar: Eine Seite des PDF ist anders gesetzt als die übrigen; was auf ihr steht, fehlt hier.',
+      'Nicht lesbar: der Text einer Seite des PDF, die anders gesetzt ist als die übrigen. Diese Seite fehlt hier.',
     )
     expect(annexDroppedPagesNote(3)).toBe(
-      'Nicht lesbar: 3 Seiten des PDF sind anders gesetzt als die übrigen; was auf ihnen steht, fehlt hier.',
+      'Nicht lesbar: der Text von 3 Seiten des PDF, die anders gesetzt sind als die übrigen. Diese Seiten fehlen hier.',
     )
   })
 })

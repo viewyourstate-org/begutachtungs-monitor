@@ -256,7 +256,7 @@ memo `docs/research/wege-ausserhalb-der-stationen.md`.
   Volksbegehren keep their own first period (XXII, `VOLKSBEGEHREN_FIRST_GP`;
   equal to the list's until 12.12.2026). A view of XX or XXI under „Alle" says so in the box's head, and
   the Volksbegehren's tab there says it in place of „kein Volksbegehren"
-  („Nicht im Monitor: Volksbegehren vor der XXII. Gesetzgebungsperiode; …",
+  („Nicht im Monitor: Volksbegehren vor der XXII. Gesetzgebungsperiode. …",
   `anliegenVolksbegehrenBeforeDe`). `/zahlen`'s count of the ways keeps
   XXII as its first period (`WEGE_NUTZUNG_FIRST_GP`, moved with the list
   until then): its record counts XXII on, and XX and XXI wait for a new

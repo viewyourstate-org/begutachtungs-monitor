@@ -35,8 +35,6 @@
 import type { LandCode } from '#shared/types'
 import { ALL_ARTS, type ArtView } from '~/utils/draftFilters'
 import { useFullTextSearch } from '~/composables/useFullTextSearch'
-import { landLawsUnreadableDe } from '#shared/utils/draftList/notes'
-import { unreadLandObjectDe } from '#shared/utils/laender'
 import { gapLabelDe } from '#shared/utils/gaps'
 import { risSource } from '#shared/utils/provenance'
 import { BUND_ADDRESSES } from '#shared/utils/quellenAdressen'
@@ -57,7 +55,7 @@ const laender = ref<LandCode[]>([...props.sources.laender])
 const filters = useDraftFilters({ bund, laender }, { syncUrl: false })
 const list = useDraftList(filters, { bund, laender })
 const { qDebounced } = filters
-const { countLabel, countPending, countSummary, entries, gateData, gateStatus, listPending, lawsUnreadable, listedUnreadableLaender, landWithoutNumberGaps, unreadableLandLaws, nothingReadable, retry } = list
+const { countLabel, countPending, countSummary, entries, gateData, gateStatus, listPending, unreadGaps, landWithoutNumberGaps, nothingReadable, retry } = list
 await list.ready
 
 /* The full text, the Bund's alone (`bund`): the Bund's period the list
@@ -74,6 +72,10 @@ const {
   fullTextCorpus,
   fullTextFilteredOut,
 } = await useFullTextSearch(filters, list.bundGpInView, entries, ref<ArtView>(ALL_ARTS), bund, list.appliedMovers)
+/* The Länder's lists have no full text at all (`useFullTextSearch`): said
+ * once a term is long enough for the Bund's to have answered, in the box's
+ * head as on their list (`DraftListView`), with the count it qualifies. */
+const titlesOnly = computed(() => !props.sources.bund && Boolean(gateData.value) && qDebounced.value.length >= FULLTEXT_MIN_LEN)
 const fullTextHits = computed(() => fullTextExtraEntries.value.map(hitOfEntry))
 /* Into the list at its full-text block, with the term set. */
 const fullTextLink = computed(() => ({ ...searchGroupLink(props.group, props.query), hash: '#volltext' }))
@@ -107,18 +109,8 @@ const listLink = computed(() => searchGroupLink(props.group, props.query))
           </p>
           <p v-if="gateData && countPending" class="sr-only">{{ countPending }}</p>
         </div>
-        <GapNote v-if="lawsUnreadable" kind="unavailable" text="die Gesetze des Bundes ohne Entwurf." class="text-sm text-ink-muted" />
-        <template v-if="sources.laender.length">
-          <GapNote
-            v-for="s in unreadableLandLaws"
-            :key="`gesetze-${s.land}`"
-            kind="unavailable"
-            :text="landLawsUnreadableDe(s.land)"
-            class="text-sm text-ink-muted"
-          />
-          <GapNote v-for="s in listedUnreadableLaender" :key="s.land" :kind="s.state" :text="`${unreadLandObjectDe(s.land, s.state)}.`" class="text-sm text-ink-muted" />
-          <ListGapNote v-for="g in landWithoutNumberGaps" :key="g.id" :gap="g" :query-of="filters.urlQueryWith" class="text-sm text-ink-muted" />
-        </template>
+        <!-- The list's own sentences on what was not read, each lead word once. -->
+        <GapNotes :notes="[...unreadGaps, titlesOnly && DRAFT_LIST_DE.laenderTitlesOnly]" class="text-sm text-ink-muted" />
       </template>
       <ListBoxState :state="listState" :stale="listPending && hits.length > 0" @retry="retry()">
         <ListBoxNotice v-if="!hits.length" role="status" :title="landWithoutNumberGaps.length ? SEARCH_DE.noOtherMatch(query) : SEARCH_DE.noMatch(query)" />
@@ -129,14 +121,6 @@ const listLink = computed(() => searchGroupLink(props.group, props.query))
         </SearchHitList>
       </ListBoxState>
     </ListBox>
-    <!-- The Länder's lists have no full text at all (`useFullTextSearch`):
-         said once a term is long enough for the Bund's to have answered,
-         as on their list (`DraftListView`). -->
-    <GapNote
-      v-if="!sources.bund && sources.laender.length && qDebounced.length >= FULLTEXT_MIN_LEN"
-      :text="DRAFT_LIST_DE.laenderTitlesOnly"
-      class="mt-3 text-sm text-ink-muted"
-    />
     <p class="mt-3 text-sm">
       <NuxtLink :to="listLink" class="inline-flex min-h-target items-center link-nav">{{ SEARCH_DE.allIn(0, group.list) }}<span aria-hidden="true">&nbsp;→</span></NuxtLink>
     </p>

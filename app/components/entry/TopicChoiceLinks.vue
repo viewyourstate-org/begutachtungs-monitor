@@ -66,7 +66,7 @@ const notes = computed(() => [...(ready.value?.gaps ?? []), ...(unknown.value ? 
         <ChipLinks :label="BUND_TOPICS_DE.label" :links="links" />
         <div class="mt-2 space-y-1 text-sm text-ink-muted">
           <p>{{ BUND_TOPICS_DE.counts }}</p>
-          <GapNote v-for="n in notes" :key="n" :text="n" />
+          <GapNotes :notes="notes" />
         </div>
       </template>
     </div>
