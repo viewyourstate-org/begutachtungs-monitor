@@ -20,10 +20,12 @@
  * is „Kopieren" alone, its name says what is copied. Where several stand on
  * one page, `name` says which one it is.
  *
- * A text of several paragraphs is no tooltip: the pointer resting on the
- * button would cover the page with it, and it would stand in the page's code
- * once more.
+ * A text of several lines is no tooltip (`repeatable`): the pointer resting on
+ * the button would cover the page with it, and it would stand in the page's
+ * code once more.
  */
+import { repeatable } from '~/utils/copyText'
+
 const props = defineProps<{
   text: string
   /** What is copied, for the status region: „E-Mail-Adresse". */
@@ -49,7 +51,7 @@ const { copied, announcement, copy } = useClipboardCopy(() => props.text, {
       :icon="copied ? 'i-lucide-check' : 'i-lucide-copy'"
       :class="!quiet && 'min-h-target'"
       :aria-label="name ?? (quiet ? `${what} kopieren` : undefined)"
-      :title="text.includes('\n') ? undefined : text"
+      :title="repeatable(text)"
       @click="copy"
     >
       <!-- Both words in one place, so the button keeps its width and what stands beside it stays put. -->
