@@ -13,8 +13,9 @@
  * does it, and `tests/closedSources.test.ts` holds it to that. Two things
  * it does not do: the cells of `datenlage.ts` say what a source publishes
  * and are read anew by hand, and so is the vision (`visionBestand.ts`,
- * `visionHaekchen.ts`). And `landtagsevidenz-t` is a lock on an address
- * alone: its reader and the sentences on Tirol's Landtag are changed by hand
+ * `visionHaekchen.ts`, `WODURCH` in `visionPrompt.ts`). And
+ * `landtagsevidenz-t` is a lock on an address alone: its reader and the
+ * sentences on Tirol's Landtag are changed by hand
  * (`docs/decisions/laender.md`, Tirol).
  *
  * Two locks read it. By address (`isClosedUrl`): the upstream client

@@ -100,7 +100,7 @@ const DOKUMENTE = [
       { name: 'Verfahrensnummer', text: 'eine Nummer für den ganzen Weg des Gesetzes, dieselbe auf allen Stationen. Vergeben wird sie an der ersten, in Salzburg zum Beispiel entwurf/SA/2025/12. Werden zwei Entwürfe zusammengelegt, stehen beide Nummern da', imRis: 'nein' },
       { name: 'Titel', text: 'der volle Titel', imRis: 'ja' },
       { name: 'Stelle', text: 'wer es veröffentlicht, mit Land oder Bund', imRis: 'ja' },
-      { name: 'Lizenz', text: 'dass man es weiterverwenden darf, am einfachsten mit CC BY 4.0, also frei, wenn man die Quelle nennt. Im RIS gilt das schon, überall sonst genügt ein Satz für alle', imRis: 'ja' },
+      { name: 'Lizenz', text: 'dass man es weiterverwenden darf, am einfachsten mit CC BY 4.0, also frei, wenn man die Quelle nennt. Im RIS gilt das schon, beim Verfahren genügt ein Satz für alle Einträge, und bei Stellungnahmen wird beim Einreichen gefragt', imRis: 'ja' },
     ],
   },
   {
@@ -321,7 +321,7 @@ export const VISION_VORSCHLAG_DE = {
     lead: 'Er ist das Ergebnis unserer Recherche. Nachgesehen haben wir:',
     liste: [
       { wo: 'Beim Bund und in allen neun Ländern', text: 'was sie heute zu einem Gesetz veröffentlichen und in welcher Form.', link: { label: 'Bestandsaufnahme', href: `${MEMOS}vision-bestandsaufnahme.md` } },
-      { wo: 'In der EU und international', text: 'welche Standards es für Gesetze und offene Daten schon gibt und wo darin jede unserer Angaben Platz hat.', link: { label: 'Zuordnung der Felder', href: `${MEMOS}vision-datenstruktur.md` } },
+      { wo: 'In der EU und international', text: 'welche Standards es für Gesetze und offene Daten schon gibt und welche unserer Angaben darin schon Platz haben.', link: { label: 'Zuordnung der Felder', href: `${MEMOS}vision-datenstruktur.md` } },
       { wo: 'In 50 Staaten Europas', text: 'wie man dort bei Gesetzen mitredet und Antwort bekommt. Ein gemeinsames Format dafür haben wir nicht gefunden. In sieben Staaten gibt es aber feste Stufen für die Antwort, und überall sind dieselben drei dabei: gefolgt, teilweise gefolgt, nicht gefolgt. Unser Vorschlag übernimmt diese drei und ergänzt „zur Kenntnis genommen“.', link: { label: 'Vergleich', href: `${MEMOS}mitreden-formate-europa.md` } },
     ],
   },

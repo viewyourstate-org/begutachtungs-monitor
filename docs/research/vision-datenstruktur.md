@@ -80,7 +80,9 @@ noch mitreden kann“. Hier stehen die kurzen Namen, wie sie ein Feld hätte.
 
 Fett ist Pflicht. „Neu“ heißt: Im RIS gibt es dafür heute kein Feld. Die Seite
 sagt es in der Spalte „Bereits im RIS“ bei jeder Angabe, mit „ja“, „nein“,
-„nur beim Bund“ oder „nur beim Gesetzblatt“. Von Entwürfen und Vorlagen hat das
+„nur beim Bund“ oder „nur beim Gesetzblatt“. Zwei Angaben haben eigene Worte:
+die „Station davor“ beim Gesetzblatt („teilweise, in verschiedenen Feldern“) und
+das Ergebnis der Begutachtung („nur beim Bund und dort selten“). Von Entwürfen und Vorlagen hat das
 RIS nur die des Bundes. Anträge und beschlossene Texte hat es noch gar nicht,
 dort steht überall „nein“. Bei Stellungnahme und Verfahren sagt die Seite nichts
 vom RIS, denn dort sollen sie nicht hin. Die Felder sind am 25.12.2026 an je
@@ -124,7 +126,8 @@ zehn Einträgen von `Begut`, `RegV`, `BgblAuth` und `LgblAuth` nachgelesen.
 | **Antworten** | die Liste mit den vier Punkten unten, oder „keine Stellungnahmen“ | neu |
 | Erläuterungen | wie beim Entwurf | ja |
 
-Die Antworten sind eine eigene Datei neben der Vorlage. Das Ergebnis liest, wer
+Die Antworten sind am besten eine eigene Datei neben der Vorlage. Eine Tabelle
+in der Vorlage genügt. Das Ergebnis liest, wer
 einen Überblick will, die Antworten, wer nach seiner Anregung sucht.
 
 **Ob sie vollständig sind, zeigen vier Punkte** (24.12.2026). Gezählt werden
@@ -137,7 +140,8 @@ Urteil, wie viele Stellungnahmen es gab, steht fest.
    bezieht. Nicht öffentliche werden nur gezählt.
 3. **Vollständigkeit:** Jede Stellungnahme kommt mindestens einmal vor, auch
    eine, die nur zustimmt.
-4. **Inhalt:** Jede Antwort hat eine der vier Stufen und einen Grund.
+4. **Inhalt:** Jede Antwort nennt die Anregung in einem Satz, eine der vier
+   Stufen und den Grund.
 
 In einer Datei prüft das ein Programm, in einer Tabelle im PDF ein Mensch.
 Nicht prüfbar ist, ob zehn Wünsche in einer Stellungnahme zehn Antworten
@@ -379,6 +383,8 @@ Salzburg:
 | Antrag von Abgeordneten | ☐ RIS‑Format (heute Register und PDF) | ✓ Text · ☐ als Gesetzesantrag erkennbar · ☐ aus welchen Klubs · ✓ was daraus wurde |
 | Verfahren | ☐ ELI‑DL (heute eigenes Register) | ☐ Eingang · ✓ Abstimmung · ✓ Ausschussbericht · ☐ ob man sich noch äußern kann · ☐ Eintrag auf data.gv.at · ☐ Lizenz |
 | Beschlossener Text | ☐ RIS‑Format (fehlt heute) | ☐ Text |
+
+Dazu kommt am Ende jeder Gruppe die Zeile für ältere Dokumente (oben).
 
 Der Bund, als Gegenprobe:
 

@@ -23,7 +23,7 @@
  * request where it is a list, at a structure and at the answers.
  *
  * IT ASKS BEFORE IT PLANS, as the request at the end of the page does
- * (`visionAssistentAbsaetze`), and for the same reasons: what fits depends on
+ * (`visionAssistentText`), and for the same reasons: what fits depends on
  * where one works, and who does not work there needs a letter and no plan.
  * How a house works inside we do not know, and the request says that a guess
  * has to be called one.
@@ -45,13 +45,15 @@
  * German copy lives here, so a second language can replace it without
  * touching the page. Pure module.
  */
+import { CLOSED_SOURCES, isClosedUrl } from '#shared/utils/closedSources'
 import { BUND_ADDRESSES, LAND_ADDRESSES, type LandAddresses, type SourceAddress } from '#shared/utils/quellenAdressen'
 import { LAND_SLUG, sourceSlug } from '#shared/utils/laender'
 import { VISION_CHANGES_PATH, VISION_DOC_PARAM, VISION_SOURCE_PARAM, visionZeileId, type VisionStelle } from '#shared/utils/visionAddress'
+import { promptListe as liste, promptText } from './promptText'
 import { VISION_STELLEN } from './visionBestand'
 import { VISION_JE_DOKUMENT, VISION_VORSCHLAG, VISION_VORSCHLAG_DE, type VisionDokumentVorschlag, type VisionFeldVorschlag } from './visionDatenstruktur'
-import { VISION_GEMEINSAM, VISION_LISTE_DE, istAelteres, visionAllein, visionGezaehlt, visionListe, visionSchonBei, visionWartetAuf, type VisionDokument, type VisionListenpunkt, type VisionListenzeile } from './visionHaekchen'
-import { VISION_PROMPT_REGELN, VISION_PROMPT_ZIEL } from './visionMelden'
+import { VISION_EIGENES, VISION_LISTE_DE, istAelteres, visionAllein, visionGezaehlt, visionListe, visionSchonBei, visionWartetAuf, type VisionDokument, type VisionForm, type VisionListengruppe, type VisionListenpunkt, type VisionListenzeile, type VisionZustaendig } from './visionHaekchen'
+import { VISION_EINWAENDE_ID, VISION_PROMPT_REGELN, VISION_PROMPT_ZIEL, VISION_VORSCHLAG_ID } from './visionMelden'
 
 /** What a box could look like, one for a Land and one for the Bund where they differ. */
 type Muster = string | { land?: string; bund?: string }
@@ -59,7 +61,7 @@ type Muster = string | { land?: string; bund?: string }
 const liefern = (dokument: string) => `Das Landesgesetzblatt liefert das Land schon heute im RIS‑Format. Wer das im Land macht, weiß am besten, was bei ${dokument} anders wäre.`
 const EINTRAG = 'Er nennt einen Titel, den Inhalt in einem Satz, die verantwortliche Stelle, die Adresse der Daten und die Lizenz. Zuerst ist zu klären, wer im Haus schon Einträge auf data.gv.at betreut.'
 /** What holds for either file of older documents. */
-const DATEI = 'Die Datei hat eine feste Adresse, und ein Eintrag auf data.gv.at führt zu ihr. Schon damit findet ein Programm alles, ohne jede Seite einzeln zu lesen, und beim Übertragen sieht man, ob etwas fehlt. Zu klären ist, ob die Software, mit der man die Dokumente heute verwaltet, eine solche Datei selbst ausgeben kann.'
+const DATEI = 'Die Datei hat eine feste Adresse. Ein Eintrag auf data.gv.at hilft, sie zu finden, ist aber nicht nötig. Schon mit der Datei findet ein Programm alles, ohne jede Seite einzeln zu lesen, und beim Übertragen sieht man, ob etwas fehlt. Zu klären ist, ob die Software, mit der man die Dokumente heute verwaltet, eine solche Datei selbst ausgeben kann.'
 const CELEX = 'Aus „Richtlinie (EU) 2023/2413“ wird die Nummer 32023L2413: eine 3, das Jahr, ein L für Richtlinie und die Zahl nach dem Schrägstrich, auf vier Stellen ergänzt.'
 
 const ERGEBNIS = 'Die Erläuterungen haben einen Abschnitt mit der Überschrift „Ergebnis der Begutachtung“. Er sagt, wie viele Stellungnahmen kamen, was sich danach geändert hat und in welchem Paragraphen, und welche größeren Anregungen nicht übernommen wurden und warum. Wenn sich nichts geändert hat, steht auch das dort.'
@@ -83,7 +85,7 @@ export const VISION_MUSTER: Readonly<Record<string, Muster>> = {
   'stellungnahmen.struktur': 'Die Angaben zu den Stellungnahmen stehen in einer Tabelle oder Datei: eine Zeile je Stellungnahme und für alle dieselben Spalten. Welche dieser Angaben schon heute erfasst werden, etwa beim Eingang, lässt sich sofort nachsehen.',
   'stellungnahmen.beim-entwurf': 'Beim Entwurf steht ein Satz mit Link: „Die Stellungnahmen zu diesem Entwurf stehen hier.“ Wenn sie erst später erscheinen, steht dort, wann und wo.',
   'stellungnahmen.verzeichnis': `Der Eintrag gilt für alle Stellungnahmen zusammen, nicht für jedes Gesetz einzeln. ${EINTRAG}`,
-  'stellungnahmen.lizenz': 'Beim Einreichen stehen zwei getrennte Fragen, denn Veröffentlichen und Weiterverwenden sind nicht dasselbe: „Dürfen wir Ihre Stellungnahme mit Ihrem Namen veröffentlichen?“ und „Darf man sie weiterverwenden, wenn man Sie als Quelle nennt (CC BY 4.0)?“ Wer Nein sagt, kann trotzdem Stellung nehmen.',
+  'stellungnahmen.lizenz': 'Beim Einreichen stehen zwei getrennte Fragen, denn Veröffentlichen und Weiterverwenden sind nicht dasselbe: „Dürfen wir Ihre Stellungnahme mit Ihrem Namen veröffentlichen?“ und „Darf man sie weiterverwenden, wenn man die Quelle nennt (CC BY 4.0)?“ Wer Nein sagt, kann trotzdem Stellung nehmen.',
   'vorlage.struktur': `${liefern('einer Regierungsvorlage')} Vorbereiten lässt sich schon jetzt ein Musterdokument, in dem Gesetzestext, Erläuterungen und der Verweis auf den Entwurf ihren festen Platz haben.`,
   'vorlage.entwurf': {
     land: 'Am Anfang der Erläuterungen steht eine Zeile: „Entwurf zur Begutachtung:“ und dahinter die Adresse des Entwurfs. Wenn die Stellungnahmen woanders stehen, kommt eine zweite Zeile dazu: „Stellungnahmen dazu:“ und ihre Adresse. Wenn mehrere Entwürfe zusammengelegt wurden, stehen alle da. Am wenigsten Arbeit macht es, wenn die Zeile schon in dem Musterdokument steht, aus dem neue Vorlagen entstehen. Zu klären ist, woher man beim Schreiben der Vorlage die Adresse des Entwurfs erfährt und ob sie auf Dauer gleich bleibt.',
@@ -92,21 +94,21 @@ export const VISION_MUSTER: Readonly<Record<string, Muster>> = {
   'vorlage.ergebnis': ERGEBNIS,
   'vorlage.antwort': { land: ANTWORT, bund: `${ANTWORT} Auf das Feld im RIS muss niemand warten: Bis es das gibt, kann die Tabelle in den Erläuterungen stehen.` },
   'gesetzblatt.vorlage': {
-    land: 'Im Eintrag des Gesetzes im RIS steht der Link auf die Seite der Vorlage oder des Antrags im Register des Landtags, nicht nur deren Nummer.',
+    land: 'Im Eintrag des Gesetzes im RIS steht der Link auf die Seite der Vorlage oder des Antrags beim Landtag, nicht nur deren Nummer.',
     bund: 'Neben der Nummer der Regierungsvorlage steht der Link auf ihre Seite. Wenn das Gesetz auf einen Antrag von Abgeordneten zurückgeht, führt der Link zum Antrag.',
   },
   'gesetzblatt.eu': `${CELEX} Wenn ein Gesetz mehrere Richtlinien umsetzt, stehen alle Nummern im Feld. Damit es niemand vergisst, gehört die Frage „Setzt das Gesetz eine EU‑Richtlinie um?“ auf die Prüfliste vor der Kundmachung.`,
-  'antrag.struktur': 'Der Antrag ist im Register als Gesetzesantrag gekennzeichnet, und sein Text ist in Paragraphen gegliedert, so wie später das Gesetzblatt.',
+  'antrag.struktur': 'Der Antrag ist als Gesetzesantrag gekennzeichnet, und sein Text ist in Paragraphen gegliedert, so wie später das Gesetzblatt.',
   'antrag.gesetz': 'Es genügt, wenn das Register Gesetzesanträge als eigene Art von Antrag führt oder mit einem Vermerk kennzeichnet. Wer den Antrag einträgt, weiß, ob ein Gesetzestext dabei ist.',
   'antrag.klub': 'Beim Antrag steht ein Satz wie „Eingebracht von Abgeordneten der Klubs A und B.“',
   'antrag.ergebnis': 'Beim Antrag gibt es ein Feld mit fünf möglichen Einträgen: offen, beschlossen, abgelehnt, zurückgezogen oder mit der Gesetzgebungsperiode verfallen. Daneben steht, seit welchem Tag das gilt.',
-  'verfahren.struktur': 'Das Register bleibt, wie es ist, und gibt seine Angaben zusätzlich im Standard ELI‑DL aus.',
-  'verfahren.eingang': 'Im Register gibt es dafür ein eigenes Feld: „Eingelangt am [Tag]“. Gemeint ist der Tag, an dem die Vorlage im Landtag eingelangt ist, nicht der Tag, an dem die Landesregierung sie beschlossen hat.',
+  'verfahren.struktur': 'Was heute veröffentlicht wird, bleibt, wie es ist. Dieselben Angaben gibt es zusätzlich im Standard ELI‑DL.',
+  'verfahren.eingang': 'Dafür gibt es ein eigenes Feld: „Eingelangt am [Tag]“. Gemeint ist der Tag, an dem die Vorlage im Landtag eingelangt ist, nicht der Tag, an dem die Landesregierung sie beschlossen hat.',
   'verfahren.abstimmung': 'Für jede Abstimmung gibt es eine Zeile: der Tag, ob im Ausschuss oder im Landtag abgestimmt wurde, das Ergebnis und für jeden Klub „dafür“ oder „dagegen“. „Mehrstimmig“ allein sagt nicht, wer wie gestimmt hat.',
   'verfahren.bericht': 'Auf der Seite der Vorlage führt je ein Link zum Ausschussbericht und zum Protokoll der Sitzung. Wenn es keinen Bericht gibt, steht dort „kein Ausschussbericht“.',
-  'verfahren.mitreden': 'Bei der Vorlage steht einer von zwei Sätzen: „Zu dieser Vorlage nimmt der Landtag bis [Tag] Stellungnahmen entgegen“, dazu die Adresse, an die man schreibt, oder „Zu dieser Vorlage nimmt der Landtag keine Stellungnahmen entgegen.“ Wenn für jede Vorlage dasselbe gilt, kann das Register den Satz selbst einsetzen. Zu klären ist, was die Geschäftsordnung des Landtags dazu sagt.',
-  'verfahren.verzeichnis': `Der Eintrag gilt für das ganze Register des Landtags. ${EINTRAG}`,
-  'verfahren.lizenz': '„Die Angaben aus diesem Register dürfen weiterverwendet werden, wenn die Quelle genannt wird (CC BY 4.0).“ Der Satz steht dort, wo ihn alle finden, etwa am Ende jeder Seite des Registers. Zu klären ist, ob einzelne Dokumente davon ausgenommen sind.',
+  'verfahren.mitreden': 'Bei der Vorlage steht einer von zwei Sätzen: „Zu dieser Vorlage nimmt der Landtag bis [Tag] Stellungnahmen entgegen“, dazu die Adresse, an die man schreibt, oder „Zu dieser Vorlage nimmt der Landtag keine Stellungnahmen entgegen.“ Wenn für jede Vorlage dasselbe gilt, lässt sich der Satz automatisch einsetzen. Zu klären ist, was die Geschäftsordnung des Landtags dazu sagt.',
+  'verfahren.verzeichnis': `Der Eintrag gilt für alle Verfahren im Landtag zusammen, nicht für jedes einzeln. ${EINTRAG}`,
+  'verfahren.lizenz': '„Die Angaben zu den Verfahren dürfen weiterverwendet werden, wenn die Quelle genannt wird (CC BY 4.0).“ Der Satz steht dort, wo ihn alle finden, etwa am Ende jeder Seite. Zu klären ist, ob einzelne Dokumente davon ausgenommen sind.',
   'beschluss.struktur': 'Der beschlossene Text ist derselbe, der später ins Gesetzblatt kommt. Wer ihn dafür ins RIS‑Format bringt, müsste das schon beim Beschluss tun.',
   'beschluss.text': 'Beim Beschluss steht der ganze Gesetzestext als eigenes Dokument, in Paragraphen gegliedert und mit allen beschlossenen Änderungen. Vorlage und Änderungen nebeneinander genügen nicht, denn dann muss man sich den Text selbst zusammensetzen.',
   'aeltere-texte.struktur': {
@@ -187,11 +189,19 @@ const ortDe = (stelle: VisionStelle): { dort: string; fuer: string } => {
   return ORT_DE[stelle] ?? { dort: `In ${name}`, fuer: name }
 }
 /** Who answers for a box, and where one works who does. */
-const STELLE_DE: Readonly<Record<string, { name: string; dort: string }>> = {
-  Bundesregierung: { name: 'die Bundesregierung', dort: 'im Bundeskanzleramt, in einem Ministerium' },
-  Parlament: { name: 'das Parlament', dort: 'beim Parlament' },
-  Landesregierung: { name: 'die Landesregierung', dort: 'im Amt der Landesregierung' },
-  Landtag: { name: 'der Landtag', dort: 'beim Landtag' },
+const STELLE_DE: Readonly<Record<'bund' | 'land', Readonly<Record<VisionZustaendig, { name: string; dort: string }>>>> = {
+  bund: {
+    regierung: { name: 'die Bundesregierung', dort: 'im Bundeskanzleramt, in einem Ministerium' },
+    parlament: { name: 'das Parlament', dort: 'beim Parlament' },
+  },
+  land: {
+    regierung: { name: 'die Landesregierung', dort: 'im Amt der Landesregierung' },
+    parlament: { name: 'der Landtag', dort: 'beim Landtag' },
+  },
+}
+const stelleDe = (stelle: VisionStelle, wer: VisionZustaendig): { name: string; dort: string } => {
+  const de = STELLE_DE[stelle === 'bund' ? 'bund' : 'land'][wer]
+  return stelle === 'w' && wer === 'regierung' ? { ...de, dort: 'im Magistrat der Stadt Wien' } : de
 }
 
 const satz = (text: string) => `${text.charAt(0).toUpperCase()}${text.slice(1)}${/[.:“]$/.test(text) ? '' : '.'}`
@@ -199,27 +209,29 @@ const dokumente = VISION_VORSCHLAG.flatMap((s) => s.dokumente)
 const dokument = (key: string): VisionDokumentVorschlag => dokumente.find((d) => d.key === key)!
 const feldWorte = (f: VisionFeldVorschlag): string => [satz(f.punkte ? f.text.replace(/ [^.]*:$/, '') : f.text), ...(f.punkte ?? []).map((p) => p.text)].join(' ')
 const zeilen = (felder: readonly VisionFeldVorschlag[]) => felder.map((f) => `- ${f.name}: ${feldWorte(f)}`).join('\n')
-/** Our proposal, where it is a list: at a structure every entry of the document, at the answers what each has to say. Anywhere else the pattern says it, and a second time in other words only confused. */
+/** Our proposal, where it is a list: at a structure every entry of the document, those every one has first, at the answers what each has to say. Anywhere else the pattern says it, and a second time in other words only confused. */
 function vorschlagZu(key: VisionDokument, punkt: string): string | undefined {
   if (istAelteres(key)) return undefined
   const { felder } = dokument(key)
-  if (punkt === 'struktur') return `${DOKUMENT_DE[key].zu} sollen diese Angaben gehören:\n${zeilen(felder)}`
-  const feld = felder.find((f) => f.punkte && key === 'vorlage' && punkt === 'antwort')
-  return feld && `${satz(feld.text)}\n${zeilen(feld.punkte!)}`
+  if (punkt === 'struktur') return `${DOKUMENT_DE[key].zu} sollen diese Angaben gehören:\n${zeilen([...dokument('kopf').felder.filter((k) => !felder.some((f) => f.name === k.name)), ...felder])}`
+  if (key !== 'vorlage' || punkt !== 'antwort') return undefined
+  const { text, punkte } = felder.find((f) => f.punkte)!
+  return `${satz(text)}\n${zeilen(punkte!)}`
 }
 /** A name inside a sentence: one that is a question („Wohin man schreibt“) starts small, and „Von“ says of whom. */
 const mitten = (name: string): string => name === 'Von' ? 'von wem sie kommt' : name.replace(/^(?:Wohin|Was|Wer|Ob|Aus)\b/, (w) => w.toLowerCase())
+/** The entry „Name" never stands without its limit: who drafts the rule from this text would ask for the names of private persons. */
+const genannt = ({ name, text }: VisionFeldVorschlag): string => (name === 'Name' ? `${name} (${text.split('. ')[0]})` : mitten(name))
 /** At the line about the rule itself: the entries of every document in full, of the others the names of what they add. */
 const JEDES = [...dokument('kopf').felder, ...VISION_JE_DOKUMENT]
-const VORSCHLAG_GANZ = `Diese Angaben sind immer dabei:\n${zeilen(JEDES)}\nDazu kommen noch:\n${dokumente.filter((d) => d.key !== 'kopf').map((d) => `- ${d.name}: ${d.felder.filter((f) => !JEDES.some((j) => j.name === f.name)).map((f) => mitten(f.name)).join(', ')}`).join('\n')}`
+const VORSCHLAG_GANZ = `Diese Angaben sind immer dabei:\n${zeilen(JEDES)}\nDazu kommen noch:\n${dokumente.filter((d) => d.key !== 'kopf').map((d) => `- ${d.name}: ${d.felder.filter((f) => !JEDES.some((j) => j.name === f.name)).map(genannt).join(', ')}`).join('\n')}`
 
 const adresse = (key: string, stelle?: VisionStelle): string => {
   const query = [...(stelle ? [`${VISION_SOURCE_PARAM}=${sourceSlug(stelle)}`] : []), `${VISION_DOC_PARAM}=${key}`].join('&')
   return `${VISION_CHANGES_PATH}?${query}#${visionZeileId(key)}`
 }
-const liste = (...punkte: readonly (string | false | undefined)[]) => punkte.filter(Boolean).map((p) => `\n- ${p}`).join('')
 
-/** A request's paragraphs; its keyword stands before each (`promptParagraphs`). One without words is left out. */
+/** What differs from one request to the next; `prompt` puts it in order. */
 interface Teile {
   /** After the goal (`VISION_PROMPT_ZIEL`): what is missing, and who answers for it. */
   worum: string
@@ -254,7 +266,7 @@ function prompt(t: Teile, siteUrl: string, email: string): string {
   // „Dürfen wir Ihre Stellungnahme …“ is somebody else's „wir".
   const wir = /\b(wir|uns|unser\w*)\b/i.test(inhalt.replace(/„[^“]*“/g, ''))
   const woerter = fachwoerter([t.worum, inhalt, t.gemeinsam, t.hilfe].join('\n'))
-  const absaetze: readonly (readonly [string, string | undefined])[] = [
+  return promptText([
     ['Worum es geht', `${VISION_PROMPT_ZIEL} ${t.worum} ${HILF}`],
     ['Was dabei gilt', liste('Stütz dich auf das, was hier steht, was ich dir sage und was du selbst nachgelesen hast, vor allem, wenn du in meinem Namen schreibst.', ...VISION_PROMPT_REGELN)],
     ['Woher die Angaben stammen', `Vom Begutachtungs-Monitor (${siteUrl}), einer Website zur Gesetzgebung in Österreich. Er ist kein amtliches Angebot, und was er vorschlägt, hat niemand beschlossen. Für den Bund und für jedes Land hält er in einer Liste fest, was zu einem Gesetz veröffentlicht wird und was noch fehlt. Ein Punkt der Liste gilt als vorhanden, wenn er öffentlich zu finden ist und auch Programme ihn lesen dürfen, nicht nur Menschen. Die Liste hat den Stand vom ${VISION_LISTE_DE.asOf}. Wenn du anderswo etwas anderes findest, sag es mir. ${wir ? 'Wo „wir“ oder „unser“ steht, ist er gemeint. ' : ''}Nenn den Begutachtungs-Monitor als Quelle, wenn du seine Angaben in einem Text für andere verwendest.`],
@@ -271,11 +283,10 @@ function prompt(t: Teile, siteUrl: string, email: string): string {
     ['Zum Nachlesen beim Begutachtungs-Monitor', t.nachlesen],
     ['Zum Nachlesen auf den amtlichen Seiten', t.seiten],
     ['Wenn es so weit ist', `Dann kann man die Änderung dem Begutachtungs-Monitor melden, an ${email} und mit der Adresse der Seite, auf der sie zu sehen ist.`],
-  ]
-  return absaetze.filter(([, text]) => text).map(([stichwort, text]) => `${stichwort}:${text!.startsWith('\n') ? '' : ' '}${text}`).join('\n\n')
+  ])
 }
 
-const VORSCHLAG_UND_EINWAENDE = (siteUrl: string) => [`Der ganze Vorschlag: ${siteUrl}${VISION_CHANGES_PATH}#vorschlag`, `Antworten auf Fragen und Einwände: ${siteUrl}${VISION_CHANGES_PATH}#einwaende`] as const
+const VORSCHLAG_UND_EINWAENDE = (siteUrl: string) => [`Der ganze Vorschlag: ${siteUrl}${VISION_CHANGES_PATH}#${VISION_VORSCHLAG_ID}`, `Antworten auf Fragen und Einwände: ${siteUrl}${VISION_CHANGES_PATH}#${VISION_EINWAENDE_ID}`] as const
 const MUSTER = 'So könnte es aussehen'
 const musterFuer = (key: string, stelle?: VisionStelle) => {
   const m = VISION_MUSTER[key]!
@@ -299,14 +310,13 @@ const WODURCH: Partial<Record<VisionStelle, string>> = {
  */
 const sperre = (stelle: VisionStelle, gesperrte: number) => ({
   stichwort: 'Zur Sperre',
-  text: `Gemeint sind Programme, die dieselben öffentlichen Seiten aufrufen wie ein Mensch, zum Beispiel der Begutachtungs-Monitor. ${WODURCH[stelle]!} Zu klären ist, warum das so eingerichtet wurde und wer es ändern darf. Wenn die Sperre vor zu vielen Zugriffen schützen soll, genügt oft eine Obergrenze. Dieselbe Erlaubnis genügt für alle ${gesperrte} gesperrten Punkte in der Liste für ${ortDe(stelle).fuer}. Es gibt auch einen zweiten Weg: Der Punkt gilt als vorhanden, wenn dieselbe Angabe zusätzlich an einem Ort steht, den Programme lesen dürfen, etwa auf data.gv.at. Ein Eintrag dort genügt aber nur, wenn Programme auch die Dateien lesen dürfen, auf die er verweist.`,
+  text: `Gemeint sind Programme, die dieselben öffentlichen Seiten aufrufen wie ein Mensch, zum Beispiel der Begutachtungs-Monitor. ${WODURCH[stelle]!} Zu klären ist, warum das so eingerichtet wurde und wer es ändern darf. Wenn die Sperre vor zu vielen Zugriffen schützen soll, genügt oft eine Obergrenze. Dieselbe Erlaubnis betrifft alle ${gesperrte} gesperrten Punkte in der Liste für ${ortDe(stelle).fuer}. Was davon schon vorhanden ist, sieht man erst danach. Es gibt auch einen zweiten Weg: Der Punkt gilt als vorhanden, wenn dieselbe Angabe zusätzlich an einem Ort steht, den Programme lesen dürfen, etwa auf data.gv.at. Ein Eintrag dort genügt aber nur, wenn Programme auch die Dateien lesen dürfen, auf die er verweist.`,
 })
 /** Where those who would have to agree meet already; whose round is not known to us gets none named. */
-const RUNDE: Readonly<Record<string, string>> = {
-  Landtag: 'wo sich die Landtage ohnehin abstimmen, etwa in der Konferenz der Landtagspräsidentinnen und Landtagspräsidenten',
-  Parlament: 'wo sich Bund und Länder ohnehin abstimmen',
+const rundeDe = (stelle: VisionStelle, wer: VisionZustaendig): string => {
+  if (wer === 'regierung') return 'wo sich Bund und Länder ohnehin abstimmen, etwa in ihrer Kooperation für Standards der digitalen Verwaltung (BLSG)'
+  return stelle === 'bund' ? 'wo sich Bund und Länder ohnehin abstimmen' : 'wo sich die Landtage ohnehin abstimmen, etwa in der Konferenz der Landtagspräsidentinnen und Landtagspräsidenten'
 }
-const RUNDE_REGIERUNG = 'wo sich Bund und Länder ohnehin abstimmen, etwa in ihrer Kooperation für Standards der digitalen Verwaltung (BLSG)'
 
 /** What else of the same publisher's list one has to know at a box: a reference to a draft is worth nothing once that is gone. */
 const AUCH: Readonly<Record<string, { satz: string; zeile: VisionDokument; punkt: string }>> = {
@@ -318,53 +328,71 @@ const punktVon = (stelle: VisionStelle, key: string, punkt: string) => {
   return punkt === 'struktur' ? z.struktur! : z.angaben.find((a) => a.key === punkt)!
 }
 
+/** What a document is in today, read on after „Der Entwurf erscheint". */
+const FORM_DE: Readonly<Record<Exclude<VisionForm, 'Fehlt'>, string>> = {
+  Website: 'auf einer Website',
+  'Website und PDF': 'auf einer Website und als PDF',
+  'Website und Register des Landtags': 'auf einer Website und im Register des Landtags',
+  'Register des Landtags': 'im Register des Landtags',
+  'Register des Landtags und PDF': 'im Register des Landtags und als PDF',
+  'Register des Landtags und Word': 'im Register des Landtags und als Word-Datei',
+  'Eigenes Register des Landtags': 'in einem eigenen Register des Landtags',
+  PDF: 'als PDF',
+  'PDF je Sitzung': 'als PDF je Sitzung',
+  'PDF, nicht bei jedem Gesetz': 'als PDF, nicht bei jedem Gesetz',
+  'Word oder PDF': 'als Word-Datei oder PDF',
+  'Dokument, nicht bei jedem Gesetz': 'als Dokument, nicht bei jedem Gesetz',
+  'Eigene Datenstruktur': 'in einer eigenen Datenstruktur',
+}
 /**
  * What a structure's box says today is a word or two („Website und PDF."),
  * read on after its name on the page: here in a sentence, with where the
- * document lies. Tirol's and Kärnten's words have a verb and no subject.
- * `tests/vision.test.ts` reads every form this makes.
+ * document lies. Tirol's and Kärnten's words on that have a verb and no
+ * subject. `tests/vision.test.ts` reads every form this makes.
  */
-function strukturHeute(key: VisionDokument, { struktur, wo }: VisionListenzeile): string {
+function strukturHeute(stelle: VisionStelle, key: VisionDokument, { struktur, wo }: VisionListenzeile): string {
   // Its words are sentences already.
   if (istAelteres(key)) return `In der Liste steht zu „${struktur!.name}“: ${struktur!.worte}`
   const { name, er, viele } = DOKUMENT_DE[key]
-  if (struktur!.worte === 'Fehlt.') return `${name} wird nicht als eigenes Dokument veröffentlicht. Erst das Gesetzblatt zeigt ihn.`
+  const form = VISION_EIGENES[stelle].heute[key]!
+  if (form === 'Fehlt') return `${name} wird nicht als eigenes Dokument veröffentlicht. Erst das Gesetzblatt zeigt ihn.`
   const steht = viele ? 'stehen' : 'steht'
   const ort = wo?.worte
     .replace(/^Steht /, `${wo.statt ? name : er} ${steht} `)
     .replace(/^Ob es (.+?) steht,/, `Ob ${name.charAt(0).toLowerCase()}${name.slice(1)} $1 ${steht},`)
   const unveraendert = ort === wo?.worte
   if (wo?.statt) return unveraendert ? `${name} ${steht} ${ort!.charAt(0).toLowerCase()}${ort!.slice(1)}` : ort!
-  const form = struktur!.worte
-    .replace(/^Website/, 'auf einer Website').replace(/^Register/, 'im Register').replace(/^Eigene /, 'in einer eigenen ').replace(/^Eigenes /, 'in einem eigenen ')
-    .replace(/(^| und )(?=PDF|Word|Dokument)/, '$1als ').replace(/\bWord\b/, 'Word-Datei')
-  return `${name} ${viele ? 'erscheinen' : 'erscheint'} ${form}${ort ? ` ${unveraendert ? 'Dazu steht in der Liste: ' : ''}${ort}` : ''}`
+  return `${name} ${viele ? 'erscheinen' : 'erscheint'} ${FORM_DE[form]}.${ort ? ` ${unveraendert ? 'Dazu steht in der Liste: ' : ''}${ort}` : ''}`
 }
 
-/** Which line's pages show a document whose own line names none: the Stellungnahmen lie at the draft, what the Landtag decides in its register. */
+/** Which line's pages show a document whose own line names none: the Stellungnahmen lie at the draft, unless they are in the Landtag's register, and what the Landtag decides is there too. */
 const SEITEN_BEI: Partial<Record<VisionDokument, VisionDokument>> = { stellungnahmen: 'entwurf', antrag: 'verfahren', beschluss: 'verfahren' }
 /**
- * The publisher's own pages. A closed register is among them: a person may
- * look there. Where the Landesregierung answers for a box and the
- * document lies in the Landtag's register, the Land's own page is named too,
- * or whoever asks from outside is sent to the Landtag. A Land without a
- * `landtag` of its own keeps its drafts there (Steiermark), so it has none.
+ * The publisher's own pages. A closed one is among them: a person may look
+ * there. Kärnten has no register, so whatever it has is on the Land's closed
+ * website, also where a box is open. Where the Landesregierung answers for a
+ * box and the document lies in the Landtag's register, the Land's own page is
+ * named too, or whoever asks from outside is sent to the Landtag. Steiermark's
+ * one address is the Landtag's list of drafts, so there no other document has
+ * a page.
  */
 function seitenZu(stelle: VisionStelle, key: VisionDokument, gesperrt: boolean, regierung: boolean): readonly SourceAddress[] {
   const von = (k: VisionDokument) => zeileVon(stelle, k).wo?.links ?? []
-  const { drafts, landtag }: Partial<LandAddresses> = stelle === 'bund' || !regierung ? {} : LAND_ADDRESSES[stelle]
-  const land = drafts && landtag ? [{ label: `Seite ${stelle === 'w' ? 'der Stadt' : 'des Landes'} zu den Entwürfen`, href: drafts.href }] : []
-  const alle = [...von(SEITEN_BEI[key] ?? key), ...(gesperrt ? von('verfahren') : []), ...land]
+  const { drafts, landtag }: Partial<LandAddresses> = stelle === 'bund' ? {} : LAND_ADDRESSES[stelle]
+  const imRegister = key === 'stellungnahmen' && landtag && VISION_EIGENES[stelle].heute.stellungnahmen?.startsWith('Register')
+  const verweigert = gesperrt || !landtag ? [drafts, landtag].filter((a) => a && isClosedUrl(a.href, VERWEIGERT)) as SourceAddress[] : []
+  const land = regierung && drafts && landtag ? [{ label: `Seite ${stelle === 'w' ? 'der Stadt' : 'des Landes'} zu den Entwürfen`, href: drafts.href }] : []
+  const alle = [...von(imRegister ? 'verfahren' : SEITEN_BEI[key] ?? key), ...verweigert, ...land]
     // The RIS has the Bund's drafts and none of the Stellungnahmen.
     .filter((s) => key !== 'stellungnahmen' || s.href !== BUND_ADDRESSES.ris.href)
   return alle.filter((s, i) => alle.findIndex((a) => a.href === s.href) === i)
 }
 
-/** The two pages whose `robots.txt` excludes programs, as measured (`WODURCH`). Tirol's list of drafts is not one of them. */
-const SCHLIESST_AUS: readonly string[] = [LAND_ADDRESSES.ktn.drafts.href, LAND_ADDRESSES.t.landtag.href]
+/** The pages whose publisher does not let programs read them. How each does it is measured and written out (`WODURCH`). */
+const VERWEIGERT = CLOSED_SOURCES.filter((s) => s.why === 'refused')
 /** A page by its name and address. A bare host as a name says nothing the address does not. */
 function seiteDe({ label, href }: SourceAddress): string {
-  const zu = SCHLIESST_AUS.includes(href)
+  const zu = isClosedUrl(href, VERWEIGERT)
   const name = /\.at$/.test(label) ? (zu ? 'Website des Landes' : '') : label
   return `${name}${zu ? ' (schließt Programme aus)' : ''}${name && ': '}${href}`
 }
@@ -375,16 +403,16 @@ export function visionKaestchenPrompt(stelle: VisionStelle, zeile: VisionListenz
   const ort = ortDe(stelle)
   const gruppen = visionListe(stelle)
   const gruppe = gruppen.find((g) => g.zeilen.some((z) => z.key === key))!
-  const wer = { ...STELLE_DE[gruppe.name]!, ...(stelle === 'w' && gruppe.name === 'Landesregierung' ? { dort: 'im Magistrat der Stadt Wien' } : {}) }
+  const wer = stelleDe(stelle, gruppe.key)
   const gesperrt = punkt.stand === 'gesperrt'
   const struktur = punkt.key === 'struktur'
-  const oeffnet = gesperrt && !gruppe.sperre?.selbst ? STELLE_DE[gruppen.find((g) => g.sperre?.selbst)!.name] : undefined
+  const oeffnet = gesperrt && !gruppe.sperre?.selbst ? stelleDe(stelle, gruppen.find((g) => g.sperre?.selbst)!.key) : undefined
   const allein = visionAllein(punkt)
   // Carried over once and done: nothing comes back with every law.
   const einmal = istAelteres(key)
   const auch = gesperrt ? undefined : AUCH[`${key}.${punkt.key}`]
   const schon = gesperrt ? undefined : visionSchonBei(key, punkt.key, stelle)
-  const seiten = seitenZu(stelle, key, gesperrt, gruppe.name === 'Landesregierung')
+  const seiten = seitenZu(stelle, key, gesperrt, gruppe.key === 'regierung')
   const name = `„${punkt.name}“ ${DOKUMENT_DE[key].bei}`
   const worum = gesperrt
     ? `${ort.dort} ist dafür noch etwas zu ändern: Programme dürfen die Seiten nicht lesen, auf denen man den Punkt ${name} nachprüfen könnte. Deshalb gilt er nicht als vorhanden.`
@@ -392,14 +420,14 @@ export function visionKaestchenPrompt(stelle: VisionStelle, zeile: VisionListenz
   const dort = [oeffnet?.dort, wer.dort].filter(Boolean).join(', ')
   return prompt({
     worum: `${worum} ${oeffnet ? `Für den Punkt selbst ist ${wer.name} zuständig, erlauben kann das Lesen ${oeffnet.name}.` : `Zuständig ist ${wer.name}.`}`,
-    heute: `${struktur ? strukturHeute(key, zeile) : `In der Liste steht zu „${punkt.name}“: ${punkt.worte}`}${auch ? ` ${auch.satz} ${punktVon(stelle, auch.zeile, auch.punkt).worte}` : ''}`,
+    heute: `${struktur ? strukturHeute(stelle, key, zeile) : `In der Liste steht zu „${punkt.name}“: ${punkt.worte}`}${auch ? ` ${auch.satz} ${punktVon(stelle, auch.zeile, auch.punkt).worte}` : ''}`,
     braucht: punkt.braucht!,
     vorschlag: gesperrt ? undefined : vorschlagZu(key, punkt.key),
     muster: gesperrt ? sperre(stelle, visionGezaehlt(...gruppen.flatMap((g) => g.zeilen)).gesperrt) : musterFuer(`${key}.${punkt.key}`, stelle),
     dafuer: stelle === 'bund' ? DAFUER[`${key}.${punkt.key}`] : undefined,
-    // A structure is there or it is not: only an entry can be solved in more than one way.
-    schon: schon?.length ? `${liste(...schon.map((s) => `${s.name}: ${punktVon(s.key, key, punkt.key).worte}`))}${struktur ? '' : '\nAuch eine andere Lösung als die oben beschriebene genügt.'}` : undefined,
-    gemeinsam: allein ? undefined : `Ganz lösen kann das keine Stelle allein. Vorher muss ein Punkt gelöst sein, der Bund und Länder gemeinsam betrifft: „${visionWartetAuf(punkt.wartetAuf!)}“. Hilf mir deshalb bei dem, was schon jetzt möglich ist: etwas vorbereiten, nachfragen oder das Thema dort einbringen, ${RUNDE[gruppe.name] ?? RUNDE_REGIERUNG}.`,
+    // A structure is there or it is not, and once it is, only the right field counts (`visionHaekchen.ts`): any other entry can be solved in more than one way.
+    schon: schon?.length ? `${liste(...schon.map((s) => `${s.name}: ${punktVon(s.key, key, punkt.key).worte}`))}${struktur || zeile.struktur?.stand === 'ja' ? '' : '\nAuch eine andere Lösung als die oben beschriebene genügt.'}` : undefined,
+    gemeinsam: allein ? undefined : `Ganz lösen kann das keine Stelle allein. Vorher muss ein Punkt gelöst sein, der Bund und Länder gemeinsam betrifft: „${visionWartetAuf(punkt.wartetAuf!)}“. Hilf mir deshalb bei dem, was schon jetzt möglich ist: etwas vorbereiten, nachfragen oder das Thema dort einbringen, ${rundeDe(stelle, gruppe.key)}.`,
     fragen: `${FRAGEN} Frag als Erstes, ob ich ${dort} oder bei einer anderen öffentlichen Stelle arbeite oder ob ich privat oder für eine Organisation frage.${liste(
       gesperrt
         ? 'Wenn ich bei einer öffentlichen Stelle arbeite, frag weiter, warum es die Sperre gibt, wer sie technisch ändern kann, wer das entscheidet und was dagegen spricht.'
@@ -425,13 +453,11 @@ export function visionKaestchenPrompt(stelle: VisionStelle, zeile: VisionListenz
   }, siteUrl, email)
 }
 
-/** Whoever is named for the rule is all ten: no one of them can carry it out alone, so nobody gets a plan for it. */
-const GEMEINSAM = VISION_GEMEINSAM[0]!.name
-/** The request at a line that is done once for all ten, one for the whole line, as what it takes is. */
-export function visionGemeinsamPrompt(gruppe: string, zeile: VisionListenzeile, { siteUrl, email }: { siteUrl: string; email: string }): string {
-  const alle = gruppe === GEMEINSAM
+/** The request at a line that is done once for all ten, one for the whole line, as what it takes is. The rule is all ten's: no one of them can carry it out alone, so nobody gets a plan for it. */
+export function visionGemeinsamPrompt(gruppe: Pick<VisionListengruppe, 'key' | 'name'>, zeile: VisionListenzeile, { siteUrl, email }: { siteUrl: string; email: string }): string {
+  const alle = gruppe.key === 'gemeinsam'
   return prompt({
-    worum: `Manches ist dafür nur einmal zu tun, für Bund und Länder gemeinsam. Hier geht es um einen solchen Punkt: „${zeile.name}“. ${alle ? 'Zuständig sind Bund und Länder gemeinsam, Regierungen und Parlamente.' : `Zuständig ist das ${gruppe}.`}`,
+    worum: `Manches ist dafür nur einmal zu tun, für Bund und Länder gemeinsam. Hier geht es um einen solchen Punkt: „${zeile.name}“. ${alle ? 'Zuständig sind Bund und Länder gemeinsam, Regierungen und Parlamente.' : `Zuständig ist das ${gruppe.name}.`}`,
     heute: liste(...zeile.angaben.filter((a) => a.stand !== 'ja').map((a) => `${a.name}: ${a.worte}`)),
     braucht: zeile.braucht!,
     vorschlag: zeile.key === 'regel' ? VORSCHLAG_GANZ : undefined,
@@ -441,7 +467,7 @@ export function visionGemeinsamPrompt(gruppe: string, zeile: VisionListenzeile, 
       FRAGEN_PRIVAT,
     )}\n${FRAGEN_PASST_NICHT}`,
     hilfe: liste(
-      !alle && `Wenn ich im ${gruppe} arbeite, schreib mir einen kurzen Plan: Was ist einmal einzurichten, was ist danach laufend zu tun, und wer muss zustimmen? Wenn dort jemand anderer entscheidet, schreib zuerst eine kurze Nachricht an diese Person.`,
+      !alle && `Wenn ich im ${gruppe.name} arbeite, schreib mir einen kurzen Plan: Was ist einmal einzurichten, was ist danach laufend zu tun, und wer muss zustimmen? Wenn dort jemand anderer entscheidet, schreib zuerst eine kurze Nachricht an diese Person.`,
       alle
         ? `Wenn ich bei einer dieser Stellen arbeite, schreib die Unterlage, die unter „${MUSTER}“ beschrieben ist, ${UNTERLAGE}`
         : `Wenn ich bei einer anderen dieser Stellen arbeite, schreib eine kurze Unterlage, höchstens eine A4-Seite, ${UNTERLAGE}`,

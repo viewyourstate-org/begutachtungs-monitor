@@ -1,6 +1,7 @@
 /**
  * How the lines of the vision's checklist open (`VisionListenzeilen`): the
  * address that opens or closes one, the one that leads to it from elsewhere,
+ * the one that leads to a section,
  * the columns they share with their head, and the ground of the entries to
  * begin with. Pure module.
  */
@@ -10,6 +11,11 @@ import { VISION_DOC_PARAM, visionZeileId } from '#shared/utils/visionAddress'
 /** A line of either list, opened and in view: unlike the click on a line, a step in the history. */
 export function visionZeileTo(query: LocationQuery, key: string): RouteLocationRaw {
   return { query: { ...query, [VISION_DOC_PARAM]: key }, hash: `#${visionZeileId(key)}` }
+}
+
+/** A section of the page one is on. With the query: a bare hash would drop it, and with it whose list is chosen. */
+export function visionAbschnittTo(query: LocationQuery, id: string): RouteLocationRaw {
+  return { query, hash: `#${id}` }
 }
 
 /** The address that opens a line, or closes it again; what else the address holds stays, and the hash goes, so nothing scrolls. */

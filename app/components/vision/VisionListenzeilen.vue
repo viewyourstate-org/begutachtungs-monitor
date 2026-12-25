@@ -33,7 +33,8 @@
  */
 import { VISION_DOC_PARAM, visionZeileId, type VisionStelle } from '#shared/utils/visionAddress'
 import { VISION_LISTE_DE as DE, VISION_LISTENZEILEN, visionGezaehlt, visionListenzeichen, type VisionListengruppe } from '~/utils/visionHaekchen'
-import { VISION_ANFANG_CLASS, VISION_LISTE_COLUMNS, visionOpenAt, visionToggleTo, visionZeileTo } from '~/utils/visionZeilen'
+import { VISION_FUER_ALLE_ID } from '~/utils/visionMelden'
+import { VISION_ANFANG_CLASS, VISION_LISTE_COLUMNS, visionAbschnittTo, visionOpenAt, visionToggleTo, visionZeileTo } from '~/utils/visionZeilen'
 
 const props = defineProps<{
   /** The columns' names, the structure's aside. */
@@ -64,7 +65,7 @@ const stay = useStayPut(() => offen.value)
     <div class="px-5 pt-4 pb-1">
       <h4 class="card-heading">{{ g.name }}</h4>
       <p v-if="g.dazu" class="text-sm leading-relaxed text-ink-secondary">{{ g.dazu }}</p>
-      <p v-if="g.werKann" class="text-sm leading-relaxed text-ink-secondary">{{ g.werKann.before }}<NuxtLink v-if="g.werKann.link" :to="g.werKann.link.zeile ? visionZeileTo(route.query, g.werKann.link.zeile) : { query: route.query, hash: '#fuer-alle' }" class="link-inline">{{ g.werKann.link.label }}</NuxtLink>{{ g.werKann.after ?? '' }}.</p>
+      <p v-if="g.werKann" class="text-sm leading-relaxed text-ink-secondary">{{ g.werKann.before }}<NuxtLink v-if="g.werKann.link" :to="g.werKann.link.zeile ? visionZeileTo(route.query, g.werKann.link.zeile) : visionAbschnittTo(route.query, VISION_FUER_ALLE_ID)" class="link-inline">{{ g.werKann.link.label }}</NuxtLink>{{ g.werKann.after ?? '' }}.</p>
       <p v-if="g.sperre" class="text-sm leading-relaxed" :class="g.sperre.selbst ? [VISION_ANFANG_CLASS, 'mt-1.5 mb-1 w-fit text-ink'] : 'text-ink-secondary'">{{ g.sperre.worte }}</p>
     </div>
     <ul role="list" class="pb-2">
@@ -95,7 +96,7 @@ const stay = useStayPut(() => offen.value)
           </ul>
         </div>
         <div :id="`${visionZeileId(z.key)}-details`" :hidden="!isOpen(z.key)" class="my-1 border-y border-hairline bg-page px-5 py-4">
-          <VisionListenDetail :zeile="z" :stelle="stelle" :gruppe="g.name" />
+          <VisionListenDetail :zeile="z" :stelle="stelle" :gruppe="g" :offen="isOpen(z.key)" />
         </div>
       </li>
     </ul>

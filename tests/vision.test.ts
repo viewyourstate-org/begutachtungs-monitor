@@ -2,6 +2,7 @@ import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 import { BEDINGUNGEN } from '../shared/utils/bedingungen'
 import { BEDINGUNGEN_GESETZE } from '../shared/utils/bedingungenGesetze'
+import { CLOSED_SOURCES, isClosedUrl } from '../shared/utils/closedSources'
 import { formatDateDe, todayIso } from '../shared/utils/format'
 import { GAP_LEAD_DE } from '../shared/utils/gaps'
 import { LAND_CODES, LAND_DRAFTS_CLOSED, LAND_NAME, LAND_SLUG, sourceSlug } from '../shared/utils/laender'
@@ -555,18 +556,6 @@ describe('the checklist', () => {
     expect(text).not.toContain('ob es mir um den Bund oder um ein Land geht')
     expect(MELDEN.visionAssistentText('https://example.org', 'post@example.org')).toContain('ob es mir um den Bund oder um ein Land geht')
   })
-
-  it('copies the request as it is read: each paragraph after its keyword, each address written out', () => {
-    const absaetze = MELDEN.visionAssistentAbsaetze('post@example.org')
-    const kopiert = MELDEN.visionAssistentText('https://example.org', 'post@example.org').split('\n\n')
-    expect(kopiert).toHaveLength(absaetze.length)
-    for (const [i, { stichwort }] of absaetze.entries()) expect(kopiert[i], stichwort).toMatch(new RegExp(`^${stichwort}:[ \\n]`))
-    expect(new Set(absaetze.map((a) => a.stichwort)).size).toBe(absaetze.length)
-    // Every address of ours is a link on the page, none is left in the words.
-    const teile = absaetze.flatMap((a) => a.teile)
-    expect(teile.filter((t) => typeof t !== 'string')).toEqual([{ pfad: '/vision' }, { pfad: '/vision/aenderungen' }, { pfad: '/vision/aenderungen?quelle=salzburg' }])
-    for (const teil of teile) if (typeof teil === 'string') expect(teil).not.toMatch(/https?:|\/vision/)
-  })
 })
 
 describe('one thing said the same way in two places', () => {
@@ -585,8 +574,8 @@ describe('one thing said the same way in two places', () => {
   })
 
   it('leads to the worries from the call to act on every part', () => {
-    expect(read('app/components/vision/VisionMitmachen.vue')).toContain("aufTeil3('#einwaende')")
-    expect(read('app/pages/vision/aenderungen.vue')).toContain('id="einwaende"')
+    expect(read('app/components/vision/VisionMitmachen.vue')).toContain('aufTeil3(VISION_EINWAENDE_ID)')
+    expect(read('app/pages/vision/aenderungen.vue')).toContain(':id="VISION_EINWAENDE_ID"')
   })
 })
 
@@ -595,7 +584,7 @@ describe('the request at a box', () => {
   const offene = VISION_STELLEN.flatMap(({ key, name }) => visionListe(key).flatMap((g) => g.zeilen.flatMap((z) =>
     [{ key: 'struktur', ...z.struktur! }, ...z.angaben].filter((p) => p.stand !== 'ja').map((p) => ({ key, z, p, wo: `${name}, ${z.name}, ${p.name}`, text: visionKaestchenPrompt(key, z, p, an) })))))
 
-  const gemeinsame = VISION_GEMEINSAM.flatMap((g) => g.zeilen.map((z) => ({ g, z, wo: z.name, text: visionGemeinsamPrompt(g.name, z, an) })))
+  const gemeinsame = VISION_GEMEINSAM.flatMap((g) => g.zeilen.map((z) => ({ g, z, wo: z.name, text: visionGemeinsamPrompt(g, z, an) })))
   /** The keyword over the publisher's own pages. */
   const AMTLICH = 'Zum Nachlesen auf den amtlichen Seiten'
   /** A paragraph of a request by its keyword, without it. */
@@ -638,9 +627,12 @@ describe('the request at a box', () => {
 
   it('says behind its name which page excludes programs, and of no other', () => {
     const zu = new Set<string>()
+    // Of the monitor's own list of what it may not read: the day one of them opens, the note goes by itself.
+    const zuSeiten = Object.values(LAND_ADDRESSES).flatMap((a) => [a.drafts, 'landtag' in a ? a.landtag : undefined]).flatMap((a) => (a && isClosedUrl(a.href, CLOSED_SOURCES.filter((s) => s.why === 'refused')) ? [a.href] : []))
+    expect(zuSeiten).toEqual([LAND_ADDRESSES.ktn.drafts.href, LAND_ADDRESSES.t.landtag.href])
     for (const { key, wo, text } of offene) {
       const seiten = absatz(text, AMTLICH)?.split('\n') ?? []
-      for (const seite of seiten) expect(seite.includes('(schließt Programme aus)'), `${wo}: ${seite}`).toBe(/https:\/\/(www\.ktn\.gv\.at|lte\.tirol\.gv\.at)\//.test(seite))
+      for (const seite of seiten) expect(seite.includes('(schließt Programme aus)'), `${wo}: ${seite}`).toBe(zuSeiten.some((href) => seite.endsWith(href)))
       if (seiten.some((seite) => seite.includes('schließt Programme aus'))) zu.add(key)
     }
     expect(zu).toEqual(new Set(['ktn', 't']))
@@ -658,6 +650,32 @@ describe('the request at a box', () => {
     expect(fuer('noe', 'vorlage', 'antwort')).toContain(`Seite des Landes zu den Entwürfen: ${LAND_ADDRESSES.noe.drafts.href}`)
     expect(fuer('vbg', 'antrag', 'klub')).not.toContain(LAND_ADDRESSES.vbg.drafts.href)
     for (const { key, text } of offene.filter((o) => o.key === 'stmk')) expect(text, key).not.toContain('Seite des Landes zu den Entwürfen')
+    expect(fuer('stmk', 'vorlage', 'struktur')).toBeUndefined()
+    // Stellungnahmen that lie in the Landtag's register are not on the page of the drafts.
+    expect(fuer('noe', 'stellungnahmen', 'struktur')).toContain(LAND_ADDRESSES.noe.landtag.href)
+    expect(fuer('sbg', 'stellungnahmen', 'struktur')).not.toContain(LAND_ADDRESSES.sbg.landtag.href)
+    // Kärnten has one website for everything, the closed one: every request but those on the RIS alone names it.
+    for (const { wo, z, text } of offene.filter((o) => o.key === 'ktn' && o.z.key !== 'gesetzblatt')) expect(absatz(text, AMTLICH), `${wo} ${z.key}`).toContain(LAND_ADDRESSES.ktn.drafts.href)
+  })
+
+  it('asks Kärnten\'s Landtag for nothing in a register, since it has none', () => {
+    for (const { wo, text } of offene.filter((o) => o.key === 'ktn' && o.p.stand === 'fehlt')) {
+      for (const wort of ['Es braucht', 'So könnte es aussehen']) expect(absatz(text, wort), wo).not.toContain('Register')
+    }
+  })
+
+  it('names every entry at a structure, those every document has too', () => {
+    const kopf = VORSCHLAG.VISION_VORSCHLAG.flatMap((s) => s.dokumente).find((d) => d.key === 'kopf')!
+    for (const { z, p, wo, text } of offene.filter((o) => o.p.key === 'struktur' && !o.z.key.startsWith('aeltere-'))) {
+      const zeilen = absatz(text, 'Vorschlag des Begutachtungs-Monitors')!.split('\n').slice(1).map((l) => l.slice(2, l.indexOf(':')))
+      for (const f of kopf.felder) expect(zeilen.filter((n) => n === f.name), `${wo} ${z.key} ${p.key}: ${f.name}`).toHaveLength(1)
+    }
+  })
+
+  it('calls another solution enough only as long as the structure is open: after that the right field counts', () => {
+    for (const { z, p, wo, text } of offene) {
+      if (absatz(text, 'Wo es das schon gibt')) expect(text.includes('Auch eine andere Lösung als die oben beschriebene genügt.'), wo).toBe(p.key !== 'struktur' && z.struktur!.stand !== 'ja')
+    }
   })
 
   it('says how a closed page is closed, as measured, and lets nobody guess', () => {
@@ -716,8 +734,10 @@ describe('the request at a box', () => {
       if (key === 't' && z.key === 'vorlage' && p.stand === 'gesperrt') expect(text, wo).toContain('Für den Punkt selbst ist die Landesregierung zuständig, erlauben kann das Lesen der Landtag.')
       // Nobody could look there, so nothing is said to be missing, and one leave opens them all.
       expect(/fehlt dafür noch (etwas|ein Punkt)/.test(text), wo).toBe(p.stand === 'fehlt')
-      expect(text.includes('Dieselbe Erlaubnis genügt für alle'), wo).toBe(p.stand === 'gesperrt')
+      expect(text.includes('Dieselbe Erlaubnis betrifft alle'), wo).toBe(p.stand === 'gesperrt')
     }
+    // Who drafts the rule from its request reads the entry „Name" with its limit.
+    expect(gemeinsame.find(({ z }) => z.key === 'regel')!.text).toContain('Name (Privatpersonen werden gezählt und nicht genannt, außer sie willigen ein)')
     // The rule is an agreement of all ten: nobody is told to carry it out alone.
     for (const { g, wo, text } of gemeinsame) expect(text.includes('Plan'), wo).toBe(g.name === 'Bundeskanzleramt')
   })
@@ -747,7 +767,6 @@ describe('the request at a box', () => {
       expect(detail).toMatch(new RegExp(`<VisionPromptKnoepfe[^>]*:text="${text.replace(/[()]/g, '\\$&')}"`))
       expect(detail).toContain(`<VisionPromptText :text="${text}" />`)
     }
-    expect([VISION_LISTE_DE.promptKopieren, VISION_LISTE_DE.promptAnsehen]).toEqual([MELDEN.VISION_ASSISTENT_DE.kopieren, MELDEN.VISION_ASSISTENT_DE.ansehen])
     // What it is for is said once, over both lists: in an opened line it came after the buttons.
     expect(read('app/pages/vision/aenderungen.vue')).toContain('VISION_LISTE_DE.promptLead')
   })
@@ -815,7 +834,7 @@ describe('the call to act', () => {
     expect(box.match(/v-if="kontakt"/g)).toHaveLength(2)
     expect(read('app/components/vision/VisionRahmen.vue')).toContain(`:kontakt="teil === 'aendern'"`)
     // The proposal leads there.
-    expect(read('app/pages/vision/aenderungen.vue')).toContain('hash: `#${VISION_GESPRAECH_ID}`')
+    expect(read('app/pages/vision/aenderungen.vue')).toContain('visionAbschnittTo(route.query, VISION_GESPRAECH_ID)')
   })
 
   it('gives a private person sentences to send, with the list they have open', () => {
@@ -1108,7 +1127,7 @@ describe('the three parts', () => {
     expect(at('<slot name="danach"')).toBeGreaterThan(at('<ProseSection :id="VISION_WAS_TUN_ID"'))
     expect(at('<slot name="danach"')).toBeLessThan(at('<VisionNachbarn v-if="!weiter"'))
     const teil3 = read('app/pages/vision/aenderungen.vue')
-    expect(teil3.indexOf('id="einwaende"')).toBeGreaterThan(teil3.indexOf('<template #danach>'))
+    expect(teil3.indexOf(':id="VISION_EINWAENDE_ID"')).toBeGreaterThan(teil3.indexOf('<template #danach>'))
   })
 
   it('each have their sources', () => {

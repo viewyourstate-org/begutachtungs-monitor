@@ -33,13 +33,12 @@
 import { DATEN_BACK_DE, DATEN_TITLE_DE } from '#shared/utils/daten'
 import { VISION_MITMACHEN_DE, VISION_WAS_TUN_ID } from '~/utils/visionMelden'
 import { VISION_QUELLEN, VISION_TEILE, VISION_TEILE_DE as DE, type VisionTeil } from '~/utils/visionTexte'
+import { visionAbschnittTo } from '~/utils/visionZeilen'
 
 const props = defineProps<{ teil: VisionTeil; spruch?: string; lead: readonly string[] }>()
 const at = VISION_TEILE.findIndex((t) => t.key === props.teil)
 const weiter = VISION_TEILE[at + 1]
 const route = useRoute()
-/** With the query: a bare hash would drop it, and with it whose list is chosen. */
-const zumWasTun = computed(() => ({ query: route.query, hash: `#${VISION_WAS_TUN_ID}` }))
 </script>
 
 <template>
@@ -52,7 +51,7 @@ const zumWasTun = computed(() => ({ query: route.query, hash: `#${VISION_WAS_TUN
     <div class="mt-4 space-y-4 leading-relaxed text-ink-secondary">
       <p v-for="(absatz, i) in lead" :key="absatz"><template v-if="i === 1 && spruch"><strong class="font-semibold text-ink">{{ spruch }}</strong>{{ ' ' }}</template>{{ absatz }}</p>
     </div>
-    <UButton :to="zumWasTun" color="primary" variant="outline" trailing-icon="i-lucide-arrow-down" class="mt-6 min-h-target">{{ DE.wasTun }}</UButton>
+    <UButton :to="visionAbschnittTo(route.query, VISION_WAS_TUN_ID)" color="primary" variant="outline" trailing-icon="i-lucide-arrow-down" class="mt-6 min-h-target">{{ DE.wasTun }}</UButton>
     <VisionTeile :teil="teil" class="mt-8" />
 
     <slot />

@@ -357,7 +357,7 @@ const RUNDSCHREIBEN = {
   href: 'https://www.bundeskanzleramt.gv.at/dam/jcr:19904ea2-ee81-44ef-a3dd-1c779bf9cc58/rs_2026-0-118-013_richtlinien-umsetzungsdefizit_nb.pdf',
 }
 /** What the Bund and the Länder publish: the reading all three parts rest on. */
-const QUELLE_BESTAND: VisionLinkText = ['Was Bund und Länder veröffentlichen, hat der Begutachtungs-Monitor am 23. und 24.12.2026 an ihren Seiten und Registern und an früheren Lesungen geprüft.']
+const QUELLE_BESTAND: VisionLinkText = ['Was Bund und Länder veröffentlichen, hat der Begutachtungs-Monitor am 23., 24. und 25.12.2026 an ihren Seiten und Registern und an früheren Lesungen geprüft.']
 
 /** The sources of a part, folded at its end. */
 export const VISION_QUELLEN: Readonly<Record<VisionTeil, readonly VisionLinkText[]>> = {
@@ -406,7 +406,7 @@ export const VISION_QUELLEN: Readonly<Record<VisionTeil, readonly VisionLinkText
       ...QUELLE_BESTAND,
       ' Für die Häkchen beim Gesetzblatt sind alle Gesetze von Bund und Ländern seit 01.10.2024 im RIS gezählt, am 24.12.2026. Die Einträge auf ',
       { label: 'data.gv.at', href: 'https://www.data.gv.at' },
-      ' und die Entwürfe des Bundes im RIS sind abgefragt am 23.12.2026, die Meldungen zur Richtlinie (EU) 2023/2413 am 22.12.2026 bei EUR‑Lex, © Europäische Union. Wie Ministerien und Länder dem Bundeskanzleramt ihre Umsetzung melden (Datenbank EUREP), beschreibt ein ',
+      ' sind abgefragt am 23. und 25.12.2026, die Entwürfe des Bundes im RIS am 23.12.2026, die Felder des RIS und seine älteren Gesetzblätter am 25.12.2026, die Meldungen zur Richtlinie (EU) 2023/2413 am 22.12.2026 bei EUR‑Lex, © Europäische Union. Wie Ministerien und Länder dem Bundeskanzleramt ihre Umsetzung melden (Datenbank EUREP), beschreibt ein ',
       RUNDSCHREIBEN,
       ' vom 20.08.2026. Nach Standards und Vorbildern für das Mitreden haben wir am 23.12.2026 in 50 Staaten Europas gesucht, nicht überall gleich gründlich. Feste Stufen für die Antwort auf eine Anregung fanden wir in Estland, Kosovo, Kroatien, Lettland, Serbien, der Slowakei und Tschechien.',
     ],

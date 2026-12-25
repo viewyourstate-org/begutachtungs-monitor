@@ -591,10 +591,10 @@ table. What an entry holds, and the other areas: `docs/decisions.md`.
 - **Where boxes are closed to programs, the group says who can open them**
   (24.12.2026; `SPERRE`). They need no solution for all ten, only a leave.
   **The sentence stands on the blue ground where the one whose boxes they are
-  can give that leave** (maintainer, the same day): in Tirol seventeen boxes
+  can give that leave** (maintainer, the same day): in Tirol all closed boxes
   hang on one permission, more than on anything else one body can decide. In
   the other group it stays grey, since nobody there can do it. The boxes
-  themselves are never blue: with seventeen more, none would stand out, and
+  themselves are never blue: with so many more, none would stand out, and
   whether one can be ticked is known only once it may be read.
 - **Both lists name their columns, and the names stay in sight** (maintainer,
   24.12.2026): the head is sticky, as in every table on a sheet. The shared
@@ -729,7 +729,7 @@ table. What an entry holds, and the other areas: `docs/decisions.md`.
   nowhere on the page: what the entry could look like, as words to copy
   (`VISION_MUSTER`). A line for all ten has one request for the line, as what
   it takes is said once. The buttons are quiet and stand under „Es braucht": the
-  page's own words come first, and up to twenty blue ones would outshout „Was
+  page's own words come first, and dozens of blue ones would outshout „Was
   kann ich tun?". **„Prompt ansehen" stands beside „Prompt kopieren"**
   (maintainer, the same day; `VisionPromptKnoepfe`), as at the other texts to
   copy: some do not dare to copy what they could not read. For an hour there
@@ -741,7 +741,8 @@ table. What an entry holds, and the other areas: `docs/decisions.md`.
   below. What a prompt is stands once, over both lists. As the last row of
   every opened line it came after the buttons it explained, and thirteen times.
   A box closed to programs has one too, but nothing in it says „fehlt": it asks
-  for the leave, and says for how many boxes that one leave is enough. An
+  for the leave, and says how many boxes that one leave is about, and that only
+  then one sees what is there already. An
   entry on data.gv.at opens none by itself. Kärnten's can be read, but the
   files they name lie on a host whose `robots.txt` gave no answer.
   **Tried in five roles before it was kept, and three of them again after.**
@@ -774,9 +775,13 @@ table. What an entry holds, and the other areas: `docs/decisions.md`.
   whatever is looked up, and to be told where a source says something else. The
   publisher's pages stand beside ours, only where they show the document in
   question, and the two that exclude programs say so behind their name.
+  Kärnten's Landtag has no register, so its list and its requests ask for
+  nothing „im Register", and the page named is the Land's website.
   Where nobody can do it alone, the request promises no plan for doing it, but
-  asks what can be prepared. Our proposal is quoted only where it is a list;
-  elsewhere the pattern says it, and twice in other words confused.
+  asks what can be prepared. Our proposal is quoted only where it is a list,
+  at a structure with the entries of „Immer dabei" too, since the request does
+  not have the page around it; elsewhere the pattern says it, and twice in
+  other words confused.
   **Tried in four roles once more after the rewriting** (25.12.2026). A closed
   box had named three ways a page can be closed and left the person to find out
   which; it now says what was measured, and when (`WODURCH`). Who does not know

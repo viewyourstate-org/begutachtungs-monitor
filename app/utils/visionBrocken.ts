@@ -63,7 +63,7 @@ const GRUPPEN: readonly { name: string; brocken: readonly BrockenDef[] }[] = [
       {
         key: 'programme',
         name: 'Programme lesen lassen',
-        text: 'Was für Programme gesperrt ist, findet nur, wer jede Seite selbst aufruft. Erst wenn sie lesen dürfen, sieht man, was schon da ist.',
+        text: 'Was für Programme gesperrt ist, lässt sich nur von Hand zusammentragen. Erst wenn sie lesen dürfen, sieht man, was schon da ist.',
         wer: 'Landtag in Tirol und Land Kärnten',
         gehoert: (b) => b.stand === 'gesperrt',
       },
@@ -118,7 +118,7 @@ export const VISION_BROCKEN_DE = {
    */
   lead: [
     'Wir haben beim Bund und in allen neun Ländern nachgesehen, was man zu einem Gesetz findet, vom Entwurf bis zum Gesetzblatt. Vieles gibt es schon. Als Lücke zählen wir, was fehlt, was für Programme gesperrt ist und was jede Stelle anders veröffentlicht.',
-    'Die meisten Lücken lassen sich mit sechs Änderungen schließen. Ein Beispiel: Das RIS nimmt von den Ländern erst das Gesetzblatt auf. Nimmt es auch Entwürfe, Vorlagen, Anträge und beschlossene Texte, neue wie ältere, lassen sich damit 47\u00A0Lücken schließen.',
+    'Die meisten Lücken lassen sich mit sechs Änderungen schließen. Ein Beispiel: Das RIS nimmt von den Ländern erst das Gesetzblatt auf. Nimmt es auch Entwürfe, Vorlagen, Anträge und beschlossene Texte auf, neue wie ältere, lassen sich damit 47\u00A0Lücken schließen.',
   ],
   /** Under a row's figure. */
   luecken: 'Lücken',

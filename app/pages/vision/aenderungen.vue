@@ -14,7 +14,7 @@
  * list between that pointed far down to it.
  *
  * THE WORRIES STAND AFTER „WAS KANN ICH TUN?" (maintainer, 25.12.2026): who
- * has none should not have to pass ten of them to learn what one can do, and
+ * has none should not have to pass them all to learn what one can do, and
  * who has some looks for them.
  */
 import { PAGE_NAME_DE } from '#shared/utils/pageNames'
@@ -22,17 +22,15 @@ import { VISION_CHANGES_PATH } from '#shared/utils/visionAddress'
 import { VISION_BROCKEN_DE } from '~/utils/visionBrocken'
 import { VISION_VORSCHLAG_DE } from '~/utils/visionDatenstruktur'
 import { VISION_LISTE_DE } from '~/utils/visionHaekchen'
-import { VISION_GESPRAECH_ID } from '~/utils/visionMelden'
+import { VISION_EINWAENDE_ID, VISION_GESPRAECH_ID, VISION_VORSCHLAG_ID } from '~/utils/visionMelden'
 import { VISION_TEILE_DE } from '~/utils/visionTexte'
+import { visionAbschnittTo } from '~/utils/visionZeilen'
 import { VISION_BEGONNEN_DE, VISION_EINWAENDE_DE } from '~/utils/visionZiel'
 
 const DE = VISION_TEILE_DE.aendern
 const LISTE = VISION_LISTE_DE.lead
 const VORSCHLAG = VISION_VORSCHLAG_DE
 const route = useRoute()
-/** With the query: a bare hash would drop it, and with it whose list is chosen. */
-const zumVorschlag = computed(() => ({ query: route.query, hash: '#vorschlag' }))
-const zumGespraech = computed(() => ({ query: route.query, hash: `#${VISION_GESPRAECH_ID}` }))
 usePageSeo({ title: PAGE_NAME_DE[VISION_CHANGES_PATH], description: DE.description })
 </script>
 
@@ -44,17 +42,17 @@ usePageSeo({ title: PAGE_NAME_DE[VISION_CHANGES_PATH], description: DE.descripti
     </ProseSection>
 
     <ProseSection id="liste" :heading="VISION_LISTE_DE.heading">
-      <p>{{ LISTE.before }}<NuxtLink :to="zumVorschlag" class="link-inline">{{ LISTE.link }}</NuxtLink>{{ LISTE.after }}</p>
+      <p>{{ LISTE.before }}<NuxtLink :to="visionAbschnittTo(route.query, VISION_VORSCHLAG_ID)" class="link-inline">{{ LISTE.link }}</NuxtLink>{{ LISTE.after }}</p>
       <p>{{ VISION_LISTE_DE.promptLead }}</p>
       <VisionListe />
     </ProseSection>
 
-    <ProseSection id="vorschlag" :heading="VORSCHLAG.heading">
+    <ProseSection :id="VISION_VORSCHLAG_ID" :heading="VORSCHLAG.heading">
       <p>{{ VORSCHLAG.recherche.lead }}</p>
       <ul>
         <li v-for="r in VORSCHLAG.recherche.liste" :key="r.wo"><strong class="font-semibold text-ink">{{ r.wo }}:</strong> {{ r.text }} <ExternalLink :href="r.link.href" class="link-inline">{{ r.link.label }}</ExternalLink></li>
       </ul>
-      <p>{{ VORSCHLAG.lead.before }}<NuxtLink :to="zumGespraech" class="link-inline">{{ VORSCHLAG.lead.link }}</NuxtLink>{{ VORSCHLAG.lead.after }}</p>
+      <p>{{ VORSCHLAG.lead.before }}<NuxtLink :to="visionAbschnittTo(route.query, VISION_GESPRAECH_ID)" class="link-inline">{{ VORSCHLAG.lead.link }}</NuxtLink>{{ VORSCHLAG.lead.after }}</p>
       <VisionVorschlag />
     </ProseSection>
 
@@ -64,7 +62,7 @@ usePageSeo({ title: PAGE_NAME_DE[VISION_CHANGES_PATH], description: DE.descripti
     </ProseSection>
 
     <template #danach>
-      <ProseSection id="einwaende" :heading="VISION_EINWAENDE_DE.heading">
+      <ProseSection :id="VISION_EINWAENDE_ID" :heading="VISION_EINWAENDE_DE.heading">
         <p>{{ VISION_EINWAENDE_DE.lead }}</p>
         <VisionEinwaende />
       </ProseSection>

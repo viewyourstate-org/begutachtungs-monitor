@@ -18,7 +18,7 @@
  */
 import { VISION_SOURCE_PARAM } from '#shared/utils/visionAddress'
 import { visionGewaehlt } from '~/utils/visionHaekchen'
-import { VISION_ASSISTENT_DE as DE, visionAssistentText } from '~/utils/visionMelden'
+import { VISION_ASSISTENT_LEAD_DE, VISION_PROMPT_DE as DE, visionAssistentText } from '~/utils/visionMelden'
 
 const { siteUrl } = useRuntimeConfig().public
 const { email } = useContact()
@@ -30,7 +30,7 @@ const text = computed(() => visionAssistentText(siteUrl, email, gewaehlt.value))
 
 <template>
   <div>
-    <p class="text-ink-secondary">{{ DE.lead }}</p>
+    <p class="text-ink-secondary">{{ VISION_ASSISTENT_LEAD_DE }}</p>
     <VisionKopiertext :text="text" :was="DE.was" :kopieren="DE.kopieren" :ansehen="DE.ansehen">
       <VisionPromptText :text="text" />
     </VisionKopiertext>

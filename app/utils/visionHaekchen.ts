@@ -261,7 +261,7 @@ export const VISION_DOKUMENTE: readonly DokumentDef[] = [
       name: 'ELI‑DL',
       was: VISION_STANDARD_DE.eliDl,
       braucht: {
-        land: 'eine gemeinsame Regel von Bund und Ländern, welche Angaben dazugehören, und einen Auftrag des Landtags, dass sein Register sie im Standard ELI‑DL ausgibt.',
+        land: 'eine gemeinsame Regel von Bund und Ländern, welche Angaben dazugehören, und einen Auftrag des Landtags, sie im Standard ELI‑DL auszugeben.',
         bund: 'eine gemeinsame Regel von Bund und Ländern, welche Angaben dazugehören, und danach die Anpassung im Parlament. Die Angaben selbst hat das Parlament schon alle.',
       },
       wartetAuf: 'regel',
@@ -272,7 +272,7 @@ export const VISION_DOKUMENTE: readonly DokumentDef[] = [
       { key: 'bericht', name: 'Ausschussbericht und Protokoll', von: aus('parlament', 'dokumente'), braucht: 'beide Dokumente bei der Vorlage oder beim Antrag, sonst den Vermerk, dass es keinen Bericht gibt.' },
       { key: 'mitreden', name: 'Ob man noch mitreden kann', von: aus('parlament', 'mitreden'), braucht: 'einen Satz bei der Vorlage, ob man sich noch äußern kann. Auch ein Nein genügt.' },
       { key: 'verzeichnis', name: 'Eintrag auf data.gv.at', von: fuerAlle(['fehlt', 'Kein Eintrag des Landtags.']), braucht: VERZEICHNIS },
-      { key: 'lizenz', name: 'Lizenz', von: lizenz, braucht: 'einen Satz, dass man die Angaben aus dem Register weiterverwenden darf, am einfachsten mit CC\u00A0BY\u00A04.0. Er kann auch beim Eintrag auf data.gv.at stehen.' },
+      { key: 'lizenz', name: 'Lizenz', von: lizenz, braucht: 'einen Satz, dass man die Angaben zum Verfahren weiterverwenden darf, am einfachsten mit CC\u00A0BY\u00A04.0. Er kann auch beim Eintrag auf data.gv.at stehen.' },
     ],
     wo: { worte: wo(['parlament', 'auffindbar'], ['parlament', 'zusammenhang']), links: REGISTER, statt: (stelle) => stelle !== 'bund' },
     wie: 'Tag, Ausschuss oder Plenum, Ergebnis und Klubs stehen als eigene Angaben da. Beim Mitreden steht ja oder nein, bis wann und wo.',
@@ -304,7 +304,7 @@ export const VISION_DOKUMENTE: readonly DokumentDef[] = [
       was: 'Dort bleibt jedes Dokument, wie es ist, auch als PDF.',
       braucht: {
         land: 'eine Vereinbarung mit dem Bundeskanzleramt, dieselbe wie für neue Entwürfe und Vorlagen. Danach überträgt das Land seine Dokumente einmal, mit allen Angaben, die es dazu schon gibt.',
-        bund: 'die einmalige Übertragung der Entwürfe und Vorlagen aus der Zeit vor 2004, mit allen Angaben, die es dazu schon gibt. Einen Platz dafür hat das RIS schon.',
+        bund: 'die einmalige Übertragung der Entwürfe und Vorlagen aus der Zeit vor 2004, mit allen Angaben, die es dazu schon gibt. Im RIS gibt es für beides schon eine eigene Anwendung, und einzelne ältere Einträge stehen dort.',
       },
       wartetAuf: 'ris',
       bundAllein: true,
@@ -331,11 +331,15 @@ export const VISION_DOKUMENTE: readonly DokumentDef[] = [
   },
 ]
 
-/** What each has the documents in today, where it is not the named structure: the opened line's words under „Heute", as printed, without the full stop. */
-type Heute = string | null
+/** What a document is in today where it is not in the named structure: the opened line's words under „Heute", as printed, without the full stop. A new one needs its sentence for the prompts too (`visionPrompt.ts`, `FORM_DE`). */
+export type VisionForm =
+  | 'Website' | 'Website und PDF' | 'Website und Register des Landtags'
+  | 'Register des Landtags' | 'Register des Landtags und PDF' | 'Register des Landtags und Word' | 'Eigenes Register des Landtags'
+  | 'PDF' | 'PDF je Sitzung' | 'PDF, nicht bei jedem Gesetz' | 'Word oder PDF' | 'Dokument, nicht bei jedem Gesetz'
+  | 'Eigene Datenstruktur' | 'Fehlt'
 interface Eigenes {
-  /** Per document: null where the structure is there. */
-  heute: Readonly<Record<VisionDokument, Heute>>
+  /** Per document: null where the structure is there. The older ones have sentences, each its own. */
+  heute: Readonly<Record<Exclude<VisionDokument, VisionAelteres>, VisionForm | null> & Record<VisionAelteres, string>>
   /** What there is to say where the structure is there: since when, and the slip that takes no tick away. */
   da?: Partial<Record<VisionDokument, string>>
   /** Boxes the inventory does not decide, by document and entry (`entwurf.an`); four of them each has to say (`jeEigens`). */
@@ -624,6 +628,8 @@ const ZUSTAENDIG: Readonly<Record<VisionDokument, VisionZustaendig>> = {
 const zustaendig = (stelle: VisionStelle, d: VisionDokument): VisionZustaendig => (stelle === 'bund' && d === 'stellungnahmen' ? 'parlament' : ZUSTAENDIG[d])
 
 export interface VisionListengruppe {
+  /** Who answers for its lines; `name` is what the page calls them. */
+  key: VisionZustaendig | 'gemeinsam' | 'bundeskanzleramt'
   name: string
   /** How a sentence goes on speaking of it (`werKann`); none for what is done once for all ten. */
   pronomen?: 'sie' | 'er' | 'es'
@@ -676,12 +682,12 @@ const SPERRE: Partial<Record<VisionStelle, { wer: VisionZustaendig } & Record<Vi
 }
 
 /** One publisher's own lines, by who is responsible. */
-export function visionListe(stelle: VisionStelle): VisionListengruppe[] {
-  const gruppe = (name: string, wer: VisionZustaendig, pronomen: VisionListengruppe['pronomen']): VisionListengruppe => {
+export function visionListe(stelle: VisionStelle): (VisionListengruppe & { key: VisionZustaendig })[] {
+  const gruppe = (name: string, wer: VisionZustaendig, pronomen: VisionListengruppe['pronomen']) => {
     const zeilen = mitAnfang(VISION_DOKUMENTE.filter((d) => zustaendig(stelle, d.key) === wer).map((d) => zeile(stelle, d)))
     const { gesperrt } = visionGezaehlt(...zeilen)
     const sperre = SPERRE[stelle]
-    return { name, pronomen, zeilen, sperre: gesperrt && sperre ? { worte: `${gesperrt} gesperrte Kästchen ${sperre[wer]}`, selbst: sperre.wer === wer } : undefined }
+    return { key: wer, name, pronomen, zeilen, sperre: gesperrt && sperre ? { worte: `${gesperrt} gesperrte Kästchen ${sperre[wer]}`, selbst: sperre.wer === wer } : undefined }
   }
   return [
     gruppe(stelle === 'bund' ? 'Bundesregierung' : 'Landesregierung', 'regierung', 'sie'),
@@ -693,6 +699,7 @@ const fehlt = (key: string, name: string, worte: string): VisionListenpunkt => (
 /** What is done once for all ten: no publisher can tick it alone. A list of its own under the publisher's (`VISION_LISTE_DE.fuerAlle`), the rule first, since the fields and the structure of Stellungnahmen and Verfahren rest on it. */
 export const VISION_GEMEINSAM: readonly VisionListengruppe[] = [
   {
+    key: 'gemeinsam',
     name: 'Bund und Länder gemeinsam',
     dazu: 'Regierungen und Parlamente',
     zeilen: [
@@ -711,6 +718,7 @@ export const VISION_GEMEINSAM: readonly VisionListengruppe[] = [
     ],
   },
   {
+    key: 'bundeskanzleramt',
     name: 'Bundeskanzleramt',
     dazu: 'betreibt das RIS und die Datenbank für Meldungen an die EU',
     zeilen: [
@@ -879,9 +887,6 @@ export const VISION_LISTE_DE = {
   nochNiemandRegel: 'Gefunden haben wir das noch nirgends.',
   braucht: 'Es braucht',
   wie: 'So sieht es dann aus',
-  /** The request at every open box (`visionPrompt.ts`). */
-  promptKopieren: 'Prompt kopieren',
-  promptAnsehen: 'Prompt ansehen',
   /** The last day something in the list was read, as the credit line prints it. */
   asOf: '25.12.2026',
   /** Beside the choice: the address of the chosen list, for who passes it on. */

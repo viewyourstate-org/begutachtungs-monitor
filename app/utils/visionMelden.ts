@@ -14,11 +14,16 @@
 import { listDe } from '#shared/utils/draftList/listDe'
 import { LAND_SLUG, SOURCE_CODES, sourceSlug } from '#shared/utils/laender'
 import { VISION_CHANGES_PATH, VISION_PATH, VISION_SOURCE_PARAM } from '#shared/utils/visionAddress'
+import { promptListe, promptText } from './promptText'
 
 /** The section's anchor, for the link under every part's lead. */
 export const VISION_WAS_TUN_ID = 'was-tun'
 /** The anchor of our offer to talk in it, for the link at the proposal. */
 export const VISION_GESPRAECH_ID = 'gespraech'
+/** The third part's sections other places lead to, the prompts among them: an address somebody has copied. */
+export const VISION_VORSCHLAG_ID = 'vorschlag'
+export const VISION_EINWAENDE_ID = 'einwaende'
+export const VISION_FUER_ALLE_ID = 'fuer-alle'
 
 /** A text to copy, opened: the rule of a help text (`TermNote`) sets it off from the page's own words. */
 export const VISION_KOPIERTEXT_CLASS = 'max-w-3xl space-y-2 border-l-4 border-baseline pl-4 text-sm leading-relaxed text-ink wrap-anywhere'
@@ -84,12 +89,9 @@ export const visionAnfrageText = (href: string): string[] => [
   'Freundliche Grüße',
 ]
 
-export const VISION_ASSISTENT_DE = {
-  lead: 'Kopieren Sie diesen Prompt in einen KI-Assistenten. So finden Sie heraus, was Sie im Beruf oder privat dafür tun können, dass sich der Weg jedes Gesetzes verfolgen lässt. Der Assistent stellt ein paar Fragen, macht höchstens drei Vorschläge und hilft beim Anfangen.',
-  was: 'Prompt',
-  kopieren: 'Prompt kopieren',
-  ansehen: 'Prompt ansehen',
-} as const
+/** The words around every prompt: this one and those at the boxes (`VisionPromptKnoepfe`). */
+export const VISION_PROMPT_DE = { was: 'Prompt', kopieren: 'Prompt kopieren', ansehen: 'Prompt ansehen' } as const
+export const VISION_ASSISTENT_LEAD_DE = 'Kopieren Sie diesen Prompt in einen KI-Assistenten. So finden Sie heraus, was Sie im Beruf oder privat dafür tun können, dass sich der Weg jedes Gesetzes verfolgen lässt. Der Assistent stellt ein paar Fragen, macht höchstens drei Vorschläge und hilft beim Anfangen.'
 
 /** What every request opens with: the goal, and that one wants to help. */
 export const VISION_PROMPT_ZIEL = 'In Österreich soll man den Weg jedes Gesetzes verfolgen können, vom ersten Entwurf bis zum Gesetzblatt. Dazu möchte ich beitragen.'
@@ -107,13 +109,6 @@ export const VISION_PROMPT_REGELN = [
   'Vertrauliches brauchst du nicht. Sag es mir, wenn ich dir trotzdem etwas Vertrauliches schreibe.',
   'Verschick nichts. Das mache ich selbst, nachdem ich den Text geprüft habe.',
 ] as const
-
-/** A piece of the request: words, or a page of ours by its path, which the page links and the copy writes out. */
-export type VisionAssistentTeil = string | { pfad: string }
-export interface VisionAssistentAbsatz {
-  stichwort: string
-  teile: VisionAssistentTeil[]
-}
 
 /**
  * The request in the person's own voice: a guide to what they can do
@@ -137,54 +132,20 @@ export interface VisionAssistentAbsatz {
  * They are whole sentences, since a person checks them before copying
  * (maintainer, 25.12.2026).
  */
-export function visionAssistentAbsaetze(email: string, gewaehlt?: { id: string; name: string } | null): VisionAssistentAbsatz[] {
+export function visionAssistentText(siteUrl: string, email: string, gewaehlt?: { id: string; name: string } | null): string {
   const hier = gewaehlt?.id ?? LAND_SLUG.sbg
   const andere = listDe(SOURCE_CODES.map(sourceSlug).filter((slug) => slug !== hier), 'oder')
-  const liste = { pfad: `${VISION_CHANGES_PATH}?${VISION_SOURCE_PARAM}=${hier}` }
-  return [
-    {
-      stichwort: 'Worum es geht',
-      teile: [`${VISION_PROMPT_ZIEL} Nötig ist dafür, dass Bund und Länder dieselben Angaben in einer gemeinsamen Datenstruktur veröffentlichen. Hilf mir herauszufinden, was ich tun kann, und damit anzufangen.`],
-    },
-    {
-      stichwort: 'Was dabei gilt',
-      teile: [['Stütz dich auf das, was auf den unten genannten Seiten steht, was ich dir sage und was du selbst nachgelesen hast, vor allem, wenn du in meinem Namen schreibst.', ...VISION_PROMPT_REGELN].map((regel) => `\n- ${regel}`).join('')],
-    },
-    {
-      stichwort: 'Zuerst lesen',
-      teile: ['Öffne ', { pfad: VISION_PATH }, ' und ', { pfad: VISION_CHANGES_PATH }, '. Dort steht, worum es geht, was bei Bund und Ländern schon vorhanden ist, was noch fehlt und wie ein Vorschlag für die Datenstruktur aussieht. Beide Seiten gehören zum Begutachtungs-Monitor, einer Website zur Gesetzgebung in Österreich. Er ist kein amtliches Angebot, und seinen Vorschlag hat niemand beschlossen. Wenn du anderswo etwas anderes findest, sag es mir.'],
-    },
-    {
-      stichwort: 'Frag mich danach',
-      teile: [`Stell mir eine Frage nach der anderen, insgesamt höchstens fünf. Frag mich, wo ich arbeite oder ob mich das privat interessiert, ${gewaehlt ? '' : 'ob es mir um den Bund oder um ein Land geht '}und was ich dort selbst entscheiden oder umsetzen kann.`],
-    },
-    {
-      stichwort: 'Die richtige Liste',
-      teile: gewaehlt
-        ? [`Für den Bund und für jedes Land gibt es eine eigene Liste. Ich habe gerade die von „${gewaehlt.name}“ offen: `, liste, `. Öffne sie. Wenn es bei mir um eine andere geht, ersetze am Ende der Adresse „${gewaehlt.id}“ durch ${andere}.`]
-        : ['Für den Bund und für jedes Land gibt es eine eigene Liste. Die von Salzburg steht zum Beispiel hier: ', liste, `. Bei den anderen steht am Ende der Adresse ${andere}. Öffne die Liste, um die es bei mir geht.`],
-    },
-    {
-      stichwort: 'Höchstens drei Vorschläge',
-      teile: ['Schlag mir dann höchstens drei Dinge vor, die ich tun kann. Sag mir zu jedem in einfachen Worten, was es bringt, womit ich anfange und wen ich dafür brauche. Beginne mit dem, was ich allein anstoßen kann. Mindestens ein Vorschlag soll dazu beitragen, dass sich Bund und Länder auf die gemeinsame Datenstruktur einigen. Wenn ich selbst nichts entscheiden kann, hilf mir, die zuständige Stelle zu fragen. Eine Meldung an den Begutachtungs-Monitor zählt nicht als Vorschlag. Sie ist erst sinnvoll, wenn sich etwas geändert hat.'],
-    },
-    {
-      stichwort: 'Hilf mir beim Anfangen',
-      teile: ['Wenn ich mich für einen Vorschlag entschieden habe, schreib mir, was ich als Erstes dafür brauche, zum Beispiel eine Notiz für meine Leitung, Fragen an die Technik oder einen Brief an den Landtag. Fass am Ende kurz zusammen, was ich vorhabe, damit ich später weitermachen kann.'],
-    },
-    {
-      stichwort: 'Fragen an den Begutachtungs-Monitor',
-      teile: [`Wenn ich etwas zu seinen Seiten oder zu seinem Vorschlag wissen will, kann ich ihm schreiben: ${email}.`],
-    },
-  ]
-}
-
-/** The request as it is copied: the same words, each address written out. */
-export function visionAssistentText(siteUrl: string, email: string, gewaehlt?: { id: string; name: string } | null): string {
-  return visionAssistentAbsaetze(email, gewaehlt)
-    .map(({ stichwort, teile }) => {
-      const text = teile.map((teil) => (typeof teil === 'string' ? teil : `${siteUrl}${teil.pfad}`)).join('')
-      return `${stichwort}:${text.startsWith('\n') ? '' : ' '}${text}`
-    })
-    .join('\n\n')
+  const liste = `${siteUrl}${VISION_CHANGES_PATH}?${VISION_SOURCE_PARAM}=${hier}`
+  return promptText([
+    ['Worum es geht', `${VISION_PROMPT_ZIEL} Nötig ist dafür, dass Bund und Länder dieselben Angaben in einer gemeinsamen Datenstruktur veröffentlichen. Hilf mir herauszufinden, was ich tun kann, und damit anzufangen.`],
+    ['Was dabei gilt', promptListe('Stütz dich auf das, was auf den unten genannten Seiten steht, was ich dir sage und was du selbst nachgelesen hast, vor allem, wenn du in meinem Namen schreibst.', ...VISION_PROMPT_REGELN)],
+    ['Zuerst lesen', `Öffne ${siteUrl}${VISION_PATH} und ${siteUrl}${VISION_CHANGES_PATH}. Dort steht, worum es geht, was bei Bund und Ländern schon vorhanden ist, was noch fehlt und wie ein Vorschlag für die Datenstruktur aussieht. Beide Seiten gehören zum Begutachtungs-Monitor, einer Website zur Gesetzgebung in Österreich. Er ist kein amtliches Angebot, und seinen Vorschlag hat niemand beschlossen. Wenn du anderswo etwas anderes findest, sag es mir.`],
+    ['Frag mich danach', `Stell mir eine Frage nach der anderen, insgesamt höchstens fünf. Frag mich, wo ich arbeite oder ob mich das privat interessiert, ${gewaehlt ? '' : 'ob es mir um den Bund oder um ein Land geht '}und was ich dort selbst entscheiden oder umsetzen kann.`],
+    ['Die richtige Liste', gewaehlt
+      ? `Für den Bund und für jedes Land gibt es eine eigene Liste. Ich habe gerade die von „${gewaehlt.name}“ offen: ${liste}. Öffne sie. Wenn es bei mir um eine andere geht, ersetze am Ende der Adresse „${gewaehlt.id}“ durch ${andere}.`
+      : `Für den Bund und für jedes Land gibt es eine eigene Liste. Die von Salzburg steht zum Beispiel hier: ${liste}. Bei den anderen steht am Ende der Adresse ${andere}. Öffne die Liste, um die es bei mir geht.`],
+    ['Höchstens drei Vorschläge', 'Schlag mir dann höchstens drei Dinge vor, die ich tun kann. Sag mir zu jedem in einfachen Worten, was es bringt, womit ich anfange und wen ich dafür brauche. Beginne mit dem, was ich allein anstoßen kann. Mindestens ein Vorschlag soll dazu beitragen, dass sich Bund und Länder auf die gemeinsame Datenstruktur einigen. Wenn ich selbst nichts entscheiden kann, hilf mir, die zuständige Stelle zu fragen. Eine Meldung an den Begutachtungs-Monitor zählt nicht als Vorschlag. Sie ist erst sinnvoll, wenn sich etwas geändert hat.'],
+    ['Hilf mir beim Anfangen', 'Wenn ich mich für einen Vorschlag entschieden habe, schreib mir, was ich als Erstes dafür brauche, zum Beispiel eine Notiz für meine Leitung, Fragen an die Technik oder einen Brief an den Landtag. Fass am Ende kurz zusammen, was ich vorhabe, damit ich später weitermachen kann.'],
+    ['Fragen an den Begutachtungs-Monitor', `Wenn ich etwas zu seinen Seiten oder zu seinem Vorschlag wissen will, kann ich ihm schreiben: ${email}.`],
+  ])
 }

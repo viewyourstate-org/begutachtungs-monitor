@@ -41,7 +41,7 @@ import { VISION_CHANGES_PATH, VISION_SOURCE_PARAM } from '#shared/utils/visionAd
 import { ACT_CARD_CLASS } from '~/utils/deadlines'
 import { VISION_STELLEN } from '~/utils/visionBestand'
 import { visionGewaehlt, visionListHref } from '~/utils/visionHaekchen'
-import { VISION_GESPRAECH_ID, VISION_MITMACHEN_DE as DE, visionAnfrageText } from '~/utils/visionMelden'
+import { VISION_EINWAENDE_ID, VISION_GESPRAECH_ID, VISION_MITMACHEN_DE as DE, VISION_VORSCHLAG_ID, visionAnfrageText } from '~/utils/visionMelden'
 import { VISION_EINWAENDE_DE } from '~/utils/visionZiel'
 
 /** `kontakt`: the two rows that lead to us. */
@@ -50,7 +50,7 @@ const { email, mailto } = useContact()
 const { siteUrl } = useRuntimeConfig().public
 const route = useRoute()
 /** A section of the third part; there with the query, or the chosen list would close. */
-const aufTeil3 = (hash: string) => ({ path: VISION_CHANGES_PATH, query: route.path === VISION_CHANGES_PATH ? route.query : {}, hash })
+const aufTeil3 = (id: string) => ({ path: VISION_CHANGES_PATH, query: route.path === VISION_CHANGES_PATH ? route.query : {}, hash: `#${id}` })
 /** With the list one has open, where there is one. */
 const anfrage = computed(() => {
   const stelle = visionGewaehlt(route.query[VISION_SOURCE_PARAM])
@@ -72,7 +72,7 @@ const ROW = 'grid gap-x-6 gap-y-1 px-5 py-4 leading-relaxed sm:grid-cols-[14rem_
             <li v-for="s in VISION_STELLEN" :key="s.key"><NuxtLink :to="visionListHref(s.key)" class="link-inline inline-flex min-h-target items-center">{{ s.name }}</NuxtLink></li>
           </ul>
           <p class="mt-1 text-ink-secondary">{{ DE.arbeit.einigung }}</p>
-          <p class="mt-1 text-ink-secondary">{{ DE.arbeit.einwaende.before }}<NuxtLink :to="aufTeil3('#einwaende')" class="link-inline">{{ VISION_EINWAENDE_DE.heading }}</NuxtLink>{{ DE.arbeit.einwaende.after }}</p>
+          <p class="mt-1 text-ink-secondary">{{ DE.arbeit.einwaende.before }}<NuxtLink :to="aufTeil3(VISION_EINWAENDE_ID)" class="link-inline">{{ VISION_EINWAENDE_DE.heading }}</NuxtLink>{{ DE.arbeit.einwaende.after }}</p>
         </div>
       </section>
       <section :class="ROW">
@@ -91,7 +91,7 @@ const ROW = 'grid gap-x-6 gap-y-1 px-5 py-4 leading-relaxed sm:grid-cols-[14rem_
       <section v-if="kontakt" :id="VISION_GESPRAECH_ID" :class="ROW" class="scroll-mt-4">
         <h3 class="card-heading">{{ DE.gespraech.label }}</h3>
         <div class="space-y-1 text-ink-secondary">
-          <p>{{ DE.gespraech.text.before }}<NuxtLink :to="aufTeil3('#vorschlag')" class="link-inline">{{ DE.gespraech.text.link }}</NuxtLink>{{ DE.gespraech.text.after }}</p>
+          <p>{{ DE.gespraech.text.before }}<NuxtLink :to="aufTeil3(VISION_VORSCHLAG_ID)" class="link-inline">{{ DE.gespraech.text.link }}</NuxtLink>{{ DE.gespraech.text.after }}</p>
           <p>{{ DE.gespraech.wie.before }}<a :href="mailto" class="link-inline wrap-anywhere">{{ email }}</a>{{ DE.gespraech.wie.after }}</p>
         </div>
       </section>

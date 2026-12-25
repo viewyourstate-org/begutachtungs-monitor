@@ -39,12 +39,14 @@
  * each. Quiet buttons to copy and to read it under what it takes
  * (`VisionPromptKnoepfe`); what a prompt is stands once, over both lists
  * (`VISION_LISTE_DE.promptLead`). It opens across the whole line, since its
- * five hundred words would run far down in one column, and it is in the page's
- * code only once it is opened.
+ * hundreds of words would run far down in one column, and it is in the page's
+ * code only once it is opened. The buttons are there in the opened line alone,
+ * unlike the line's words: without a click they tell nobody anything, and
+ * forty pairs of them were a fifth of the page's code (25.12.2026).
  */
 import { sourceSlug } from '#shared/utils/laender'
 import { VISION_DOC_PARAM, VISION_SOURCE_PARAM, visionZeileId, type VisionStelle } from '#shared/utils/visionAddress'
-import { VISION_LISTE_DE as DE, visionAllein, visionSchonBei, visionListenzeichen, visionWartetAuf, type VisionListenpunkt, type VisionListenzeile } from '~/utils/visionHaekchen'
+import { VISION_LISTE_DE as DE, visionAllein, visionSchonBei, visionListenzeichen, visionWartetAuf, type VisionListengruppe, type VisionListenpunkt, type VisionListenzeile } from '~/utils/visionHaekchen'
 import { VISION_KOPIERTEXT_CLASS } from '~/utils/visionMelden'
 import { visionGemeinsamPrompt, visionKaestchenPrompt } from '~/utils/visionPrompt'
 import { visionZeileTo } from '~/utils/visionZeilen'
@@ -53,8 +55,10 @@ import { visionZeileTo } from '~/utils/visionZeilen'
 const props = defineProps<{
   zeile: VisionListenzeile
   stelle?: VisionStelle
-  /** Who answers for the line, by the group's name. */
-  gruppe: string
+  /** Who answers for the line. */
+  gruppe: VisionListengruppe
+  /** Whether the line is open. */
+  offen: boolean
 }>()
 const route = useRoute()
 const { siteUrl } = useRuntimeConfig().public
@@ -80,11 +84,11 @@ const teile = computed(() => {
   return alle.map((t) => ({ ...t, punkte: t.punkte.map(mitSchon), mitBraucht: t.punkte.some((p) => p.braucht) }))
 })
 
-const offen = computed(() => teile.value.some((t) => t.punkte.some((p) => p.stand !== 'ja')))
 const mitBraucht = computed(() => teile.value.some((t) => t.mitBraucht))
+/** `prompt`: where the one request for a whole shared line stands. */
 const schluss = computed(() => [
-  ...(props.zeile.braucht ? [{ was: DE.braucht, text: props.zeile.braucht }] : []),
-  ...(offen.value ? [{ was: DE.wie, text: props.zeile.wie }] : []),
+  ...(props.zeile.braucht ? [{ was: DE.braucht, text: props.zeile.braucht, prompt: !props.stelle }] : []),
+  ...(teile.value.some((t) => t.punkte.some((p) => p.stand !== 'ja')) ? [{ was: DE.wie, text: props.zeile.wie, prompt: false }] : []),
 ])
 
 const ZWEI = '@[44rem]:grid @[44rem]:grid-cols-[11.75rem_minmax(0,1fr)] @[44rem]:gap-x-6'
@@ -118,7 +122,7 @@ const WORT = 'font-medium text-ink @[44rem]:sr-only'
               {{ DE.schonBei }}<template v-for="(s, i) in p.schon" :key="s.key">{{ i ? ', ' : ' ' }}<NuxtLink :to="{ query: { [VISION_SOURCE_PARAM]: sourceSlug(s.key), [VISION_DOC_PARAM]: zeile.key } }" replace class="link-inline">{{ s.name }}</NuxtLink></template>
             </p>
             <p v-else-if="p.nochNiemand && !p.regel">{{ DE.nochNiemand }}</p>
-            <VisionPromptKnoepfe v-if="stelle" :model-value="Boolean(gelesen[promptId(p.key)])" :text="promptFuer(p)" :fuer="`${p.name} (${zeile.name})`" :controls="promptId(p.key)" @update:model-value="gelesen[promptId(p.key)] = $event" />
+            <VisionPromptKnoepfe v-if="stelle && offen" :model-value="Boolean(gelesen[promptId(p.key)])" :text="promptFuer(p)" :fuer="`${p.name} (${zeile.name})`" :controls="promptId(p.key)" @update:model-value="gelesen[promptId(p.key)] = $event" />
           </dd>
           <dd v-if="gelesen[promptId(p.key)]" :id="promptId(p.key)" class="col-span-full pt-3 pl-6">
             <div :class="VISION_KOPIERTEXT_CLASS"><VisionPromptText :text="promptFuer(p)" /></div>
@@ -131,9 +135,9 @@ const WORT = 'font-medium text-ink @[44rem]:sr-only'
         <dt class="font-medium text-ink">{{ z.was }}</dt>
         <dd>
           <p class="first-letter:uppercase">{{ z.text }}</p>
-          <VisionPromptKnoepfe v-if="!stelle && z.was === DE.braucht" :model-value="Boolean(gelesen[promptId()])" :text="promptGemeinsam" :fuer="zeile.name" :controls="promptId()" class="mt-1" @update:model-value="gelesen[promptId()] = $event" />
+          <VisionPromptKnoepfe v-if="z.prompt && offen" :model-value="Boolean(gelesen[promptId()])" :text="promptGemeinsam" :fuer="zeile.name" :controls="promptId()" class="mt-1" @update:model-value="gelesen[promptId()] = $event" />
         </dd>
-        <dd v-if="!stelle && z.was === DE.braucht && gelesen[promptId()]" :id="promptId()" class="col-span-full pt-3 pb-4 @[44rem]:pl-6">
+        <dd v-if="z.prompt && gelesen[promptId()]" :id="promptId()" class="col-span-full pt-3 pb-4 @[44rem]:pl-6">
           <div :class="VISION_KOPIERTEXT_CLASS"><VisionPromptText :text="promptGemeinsam" /></div>
         </dd>
       </div>

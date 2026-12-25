@@ -272,7 +272,7 @@ export const VISION_BESTAND: Readonly<Record<VisionStelle, VisionBestand>> = {
       },
       vorlage: {
         dokumente: ['ja', 'Im Register des Landtags, mit Text und PDF.'],
-        auffindbar: ['ja', 'Dort stehen sie nach Angabe des Landtags seit Mai 1994.'],
+        auffindbar: ['ja', 'Dort nach Angabe des Landtags seit Mai 1994.'],
         ereignis: ['fehlt', 'Das Register nennt einen Tag, sagt aber nicht, wofür er steht. Bei rund der Hälfte der Vorlagen ist es der Tag des Ausschussberichts.'],
         text: ['ja', 'Voller Text im Register, dazu das PDF.'],
         zusammenhang: ['fehlt', 'Nur einzelne Vorlagen nennen die Adresse der Stellungnahmen zum Entwurf.'],

@@ -46,6 +46,7 @@
  */
 import { VISION_SOURCE_PARAM } from '#shared/utils/visionAddress'
 import { VISION_GEMEINSAM, VISION_LISTE_DE as DE, VISION_WAHL, visionGewaehlt, visionListe, visionListHref, type VisionListenzeichen } from '~/utils/visionHaekchen'
+import { VISION_FUER_ALLE_ID } from '~/utils/visionMelden'
 import { VISION_ANFANG_CLASS } from '~/utils/visionZeilen'
 
 const route = useRoute()
@@ -90,7 +91,7 @@ const LEGENDE = Object.keys(DE.legende) as VisionListenzeichen[]
         </div>
       </TableFrame>
     </PageSubsection>
-    <PageSubsection id="fuer-alle" :heading="DE.fuerAlle" class="mt-10">
+    <PageSubsection :id="VISION_FUER_ALLE_ID" :heading="DE.fuerAlle" class="mt-10">
       <p class="-mt-2 mb-4 leading-relaxed text-ink-secondary">{{ DE.fuerAlleLead }}</p>
       <TableFrame class="@container">
         <VisionListenzeilen :kopf="DE.kopfFuerAlle" :gruppen="VISION_GEMEINSAM" />

@@ -1,9 +1,17 @@
 /**
- * A prompt as it is copied, taken apart for reading (`VisionPromptText`):
- * its paragraphs, each with the keyword it opens with, their lines, and the
- * addresses in them as links. Drawn from the copied text itself and not written a second
- * time, so that what one reads is what one copies (25.12.2026). Pure module.
+ * A prompt as it is copied, and the same taken apart for reading
+ * (`VisionPromptText`): its paragraphs, each with the keyword it opens with,
+ * their lines, and the addresses in them as links. What is read is drawn from
+ * the copied text itself and not written a second time, so that what one
+ * reads is what one copies (25.12.2026). Pure module.
  */
+
+/** The text to copy: each paragraph after its keyword. One without words is left out. */
+export function promptText(absaetze: readonly (readonly [stichwort: string, text: string | undefined])[]): string {
+  return absaetze.filter(([, text]) => text).map(([stichwort, text]) => `${stichwort}:${text!.startsWith('\n') ? '' : ' '}${text}`).join('\n\n')
+}
+/** A list in it, each item on a line of its own; what is not there is left out. */
+export const promptListe = (...punkte: readonly (string | false | undefined)[]): string => punkte.filter(Boolean).map((p) => `\n- ${p}`).join('')
 
 /** Words as they stand, or an address. */
 export type PromptPart = string | { href: string }
