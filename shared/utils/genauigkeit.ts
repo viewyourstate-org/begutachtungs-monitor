@@ -27,7 +27,7 @@ import data from '../data/genauigkeit.json'
 import type { ConsolidatedNotRun, ConsolidatedWithheldCause, GenauigkeitFault, GenauigkeitPaths, GenauigkeitRecord, LandCode, LawDiffSegment } from '../types'
 import { formatDateDe, formatNumberDe } from './format'
 import { gapDe } from './gaps'
-import { LAND_NAME } from './laender'
+import { LAND_DRAFTS_CLOSED, LAND_NAME } from './laender'
 
 export const GENAUIGKEIT: GenauigkeitRecord = data
 
@@ -565,14 +565,41 @@ export function faultNoteDe(fault: FaultBar): string {
 export const LAND_UNCHECKED: LandCode = 'ktn'
 
 /**
+ * The Länder the monitor has learned to read since the record's round, each
+ * with its sentence (maintainer, 25.12.2026): read, and without a figure
+ * until a round has measured them. The record names a Land from then on, and
+ * it leaves this by itself (`landsUnmeasured`); its line goes with the round.
+ */
+const LAND_READ_SINCE_DE: Readonly<Partial<Record<LandCode, string>>> = {
+  stmk: 'Die der Steiermark liest er seit Dezember 2026, gemessen sind sie noch nicht.',
+}
+
+/** The Länder read and not measured yet, in the order the pages name them. */
+export function landsUnmeasured(r: GenauigkeitRecord = GENAUIGKEIT): LandCode[] {
+  return (Object.keys(LAND_READ_SINCE_DE) as LandCode[]).filter((c) => !r.laender.tgu.lands.includes(c))
+}
+
+/**
  * The Länder whose Textgegenüberstellung the monitor does not read at all
  * (24.11.2026): every Land neither in the record's checked ones nor the one
- * read unchecked. From the record and `LAND_NAME`, never typed: a Land the
- * reader learns leaves this list with the next round.
+ * read unchecked, nor learned since the round (`LAND_READ_SINCE_DE`). From
+ * the record and `LAND_NAME`, never typed.
  */
 export function landsNotRead(r: GenauigkeitRecord = GENAUIGKEIT): LandCode[] {
-  return (Object.keys(LAND_NAME) as LandCode[]).filter((c) => !r.laender.tgu.lands.includes(c) && c !== LAND_UNCHECKED)
+  return (Object.keys(LAND_NAME) as LandCode[]).filter((c) => !r.laender.tgu.lands.includes(c) && c !== LAND_UNCHECKED && !LAND_READ_SINCE_DE[c])
 }
+
+/** What the monitor does not read of the Länder's Textgegenüberstellungen, and what it reads and has not measured yet. */
+function landsMissingDe(r: GenauigkeitRecord): string {
+  return [`Die Textgegenüberstellungen von ${landList(landsNotRead(r))} liest der Monitor noch nicht.`, ...landsUnmeasured(r).map((c) => LAND_READ_SINCE_DE[c])].join(' ')
+}
+
+/**
+ * Whether the figures speak of a Land that is no longer read: Kärnten's
+ * drafts are not since 24.12.2026 (`closedSources.ts`), so its sentences
+ * stand in the past while its figures stay those of the round.
+ */
+const KAERNTEN_PAST = LAND_DRAFTS_CLOSED.includes(LAND_UNCHECKED)
 
 /** „Oberösterreich, Salzburg, Tirol und Wien". */
 export function landList(codes: readonly string[]): string {
@@ -684,6 +711,7 @@ export function genauigkeitArten(r: GenauigkeitRecord = GENAUIGKEIT): Genauigkei
   const landMarked = tgu.strict.unchecked + tgu.strict.markedHeld
   const landClean = tgu.shown - landMarked
   const landNames = landList(tgu.lands)
+  const landsRead = (Object.keys(LAND_NAME) as LandCode[]).filter((c) => tgu.lands.includes(c) || landsUnmeasured(r).includes(c))
 
   return [
     {
@@ -772,7 +800,9 @@ export function genauigkeitArten(r: GenauigkeitRecord = GENAUIGKEIT): Genauigkei
       result: [
         `Aus den Textgegenüberstellungen von ${landNames} zeigt der Monitor ${n(tgu.shown)} geänderte oder neue Paragraphen. ${n(tgu.withheldAll)} Paragraphen zeigt er nicht, weil eine Prüfung sie nicht bestätigt oder er sie nicht sicher liest; bei ${n(tgu.strict.differs)} davon weicht der neue Text vom Entwurf ab.`,
         `${n(landClean)} der gezeigten stehen ohne Vermerk: Ihr neuer Text stimmt Wort für Wort mit dem Entwurf überein, und was sie streichen, ordnet der Entwurf an. ${n(landMarked)} tragen den Vermerk „nicht geprüft“, weil sich ihr neuer oder ihr gestrichener Text nicht Wort für Wort bestätigen lässt.`,
-        `In Kärnten gibt es diese Prüfung nicht. Dort tragen alle ${n(tgu.kaernten.shown)} geänderten oder neuen Paragraphen den Vermerk „nicht geprüft“.`,
+        KAERNTEN_PAST
+          ? `In Kärnten gab es diese Prüfung nicht. Dort trugen alle ${n(tgu.kaernten.shown)} geänderten oder neuen Paragraphen den Vermerk „nicht geprüft“. Seit 24.12.2026 liest der Monitor die Entwürfe des Landes nicht mehr.`
+          : `In Kärnten gibt es diese Prüfung nicht. Dort tragen alle ${n(tgu.kaernten.shown)} geänderten oder neuen Paragraphen den Vermerk „nicht geprüft“.`,
       ],
       split: {
         caption: `Von ${n(tgu.shown + tgu.withheldAll)} Paragraphen bei ${landNames}`,
@@ -783,9 +813,11 @@ export function genauigkeitArten(r: GenauigkeitRecord = GENAUIGKEIT): Genauigkei
         ]),
         // Why Kärnten has none (24.11.2026, `landTguKaernten.ts`): its right column prints the Novelle, so the new text is the draft's own
         // words, or since 13.12.2026 the monitor's own composition of them (`landTguKaerntenWording.ts`), with nothing second to hold it against.
-        after: 'In Kärnten gibt es diese Prüfung nicht. Dort steht neben dem alten Text nicht der neue, sondern die Anweisungen des Entwurfs. Der Monitor führt sie am geltenden Text aus und kann das Ergebnis an keinem zweiten Dokument prüfen. Deshalb trägt dort jeder geänderte oder neue Paragraph den Vermerk „nicht geprüft“.',
+        after: KAERNTEN_PAST
+          ? 'In Kärnten gab es diese Prüfung nicht. Dort steht neben dem alten Text nicht der neue, sondern die Anweisungen des Entwurfs. Der Monitor führte sie am geltenden Text aus und konnte das Ergebnis an keinem zweiten Dokument prüfen. Deshalb trug dort jeder geänderte oder neue Paragraph den Vermerk „nicht geprüft“.'
+          : 'In Kärnten gibt es diese Prüfung nicht. Dort steht neben dem alten Text nicht der neue, sondern die Anweisungen des Entwurfs. Der Monitor führt sie am geltenden Text aus und kann das Ergebnis an keinem zweiten Dokument prüfen. Deshalb trägt dort jeder geänderte oder neue Paragraph den Vermerk „nicht geprüft“.',
       },
-      gap: gapDe('outOfScope', `Die Textgegenüberstellungen von ${landList(landsNotRead(r))} liest der Monitor noch nicht.`),
+      gap: gapDe('outOfScope', landsMissingDe(r)),
       faultsHeading: 'Eingebaute Fehler in der Gegenüberstellung eines Landes',
       faults: [
         bar('Ein Satz aus dem Entwurf eines anderen Bundeslandes', [landOther]),
@@ -794,7 +826,7 @@ export function genauigkeitArten(r: GenauigkeitRecord = GENAUIGKEIT): Genauigkei
         bar('Ein Satz, der bleibt, ist als gestrichen gezeigt', [tgu.struckKept]),
         bar('Ein Wort, eine Zahl oder ein Verweis im alten Text falsch', tgu.left, { blind: true, why: 'Solche Paragraphen tragen meist keinen Vermerk. Wer den alten Wortlaut zitiert, sieht im verlinkten Dokument des Landes nach.' }),
       ],
-      rule: `Gelesen wird die Textgegenüberstellung eines Landes, wo der Monitor ihre Form lesen kann: bei ${landList(tgu.lands)}. Der alte Text wird gegen das geltende Recht im RIS gehalten, der neue gegen den Entwurf des Landes: Was die Gegenüberstellung als neu zeigt, muss Wort für Wort und Zahl für Zahl der Wortlaut sein, den der Entwurf für den Paragraphen schreibt. Lässt sich das nicht vergleichen, steht am Paragraphen „nicht geprüft“; zurückgehalten wird er dann nur, wenn er mindestens zehn neue Wörter hat und davon mindestens acht und mehr als ein Zehntel im Entwurf fehlen. Auch was die Gegenüberstellung streicht, hält er gegen den Entwurf: Streicht keine Anweisung diesen Text, oder bringt der Paragraph nichts Neues und der Entwurf nennt das Gestrichene nicht, steht „nicht geprüft“. Kärntens Gegenüberstellungen zeigt er ohne diese Prüfung, mit „nicht geprüft“ an jedem geänderten Paragraphen.`,
+      rule: `Gelesen wird die Textgegenüberstellung eines Landes, wo der Monitor ihre Form lesen kann: bei ${landList(landsRead)}. Der alte Text wird gegen das geltende Recht im RIS gehalten, der neue gegen den Entwurf des Landes: Was die Gegenüberstellung als neu zeigt, muss Wort für Wort und Zahl für Zahl der Wortlaut sein, den der Entwurf für den Paragraphen schreibt. Lässt sich das nicht vergleichen, steht am Paragraphen „nicht geprüft“; zurückgehalten wird er dann nur, wenn er mindestens zehn neue Wörter hat und davon mindestens acht und mehr als ein Zehntel im Entwurf fehlen. Auch was die Gegenüberstellung streicht, hält er gegen den Entwurf: Streicht keine Anweisung diesen Text, oder bringt der Paragraph nichts Neues und der Entwurf nennt das Gestrichene nicht, steht „nicht geprüft“. Kärntens Gegenüberstellungen ${KAERNTEN_PAST ? 'zeigte' : 'zeigt'} er ohne diese Prüfung, mit „nicht geprüft“ an jedem geänderten Paragraphen.`,
       measured: [
         `In ${n(tgu.documents)} Gegenüberstellungen: ${n(landClean)} Paragraphen ohne Vermerk, ${n(landMarked)} mit „nicht geprüft“ (bei ${n(tgu.strict.unchecked)} der neue Text, bei ${n(tgu.strict.markedHeld)} das Gestrichene), ${n(tgu.withheldAll)} nicht gezeigt.`,
         ...(r.laender.listFetchedAt ? [`Die Liste der Landesentwürfe hat den Stand vom ${formatDateDe(r.laender.listFetchedAt.slice(0, 10))}.`] : []),
@@ -930,7 +962,7 @@ export function genauigkeitKurz(r: GenauigkeitRecord = GENAUIGKEIT): { kacheln: 
       { lead: '„nicht bestätigt“:', text: 'Eine der Prüfungen ging nicht auf. Den Wortlaut im verlinkten Entwurf nachsehen.' },
       { lead: '„nicht geprüft“:', text: 'Es gab nichts, woran der Monitor den Text prüfen konnte. Den Wortlaut im verlinkten Entwurf nachsehen.' },
       { lead: 'Kein Vermerk:', text: 'Die Prüfungen haben nichts gefunden. Das heißt nicht, dass der Text sicher stimmt.' },
-      { lead: 'Bundesländer:', text: `Bei ${landList(tgu.lands)} sind ${partDe(landHeld, tgu.shown)}\u00a0% der gezeigten Paragraphen Wort für Wort am Entwurf geprüft, der alte Text nur teilweise. In Kärnten gibt es diese Prüfung nicht, und die Textgegenüberstellungen von ${landList(landsNotRead(r))} liest der Monitor noch nicht. Wer den alten Wortlaut zitiert, sieht im verlinkten Dokument des Landes nach.` },
+      { lead: 'Bundesländer:', text: `Bei ${landList(tgu.lands)} sind ${partDe(landHeld, tgu.shown)}\u00a0% der gezeigten Paragraphen Wort für Wort am Entwurf geprüft, der alte Text nur teilweise. ${KAERNTEN_PAST ? '' : 'In Kärnten gibt es diese Prüfung nicht. '}${landsMissingDe(r)}${KAERNTEN_PAST ? ' Die Entwürfe aus Kärnten liest er nicht mehr.' : ''} Wer den alten Wortlaut zitiert, sieht im verlinkten Dokument des Landes nach.` },
     ],
   }
 }

@@ -273,6 +273,11 @@ skill. What an entry holds, and the other areas: `docs/decisions.md`.
   `shared/utils/genauigkeit.ts` puts it into words. Not in CI: the
   accounting asks a running server and a round takes minutes. A figure
   typed into copy is wrong by the evening.
+- **What is read changes between two rounds, and the sentences follow at
+  once** (maintainer, 25.12.2026). A Land learned since the round is named as
+  read and not measured yet (`LAND_READ_SINCE_DE`, gone by itself once a
+  record holds the Land); a Land no longer read keeps the round's figures and
+  its sentences stand in the past (`KAERNTEN_PAST`). No figure moves.
 - **A round reaches `/genauigkeit` only where it passed its own gates**
   (20.11.2026, `scripts/lib/genauigkeitRound.ts`). Every harness record
   names its commit (`+dirty` over an uncommitted tree), its time and how

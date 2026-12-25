@@ -30,6 +30,7 @@ import {
   FAST_IMMER,
   fewTriesDe,
   landsNotRead,
+  landsUnmeasured,
   faultFiguresDe,
   faultHeadsDe,
   WEG_BEISPIEL,
@@ -513,7 +514,7 @@ describe('at a glance', () => {
     const r: GenauigkeitRecord = structuredClone(GENAUIGKEIT)
     r.laender.tgu = { ...r.laender.tgu, shown: 20, strict: { held: 17, differs: 2, unchecked: 3, onlyStruck: 1, noWordCompared: 2, markedHeld: 2 } }
     // Held with no new word is nothing held word for word (23.11.2026).
-    expect(genauigkeitKurz(r).check[4]!.text).toContain('sind 75,0\u00a0% der gezeigten Paragraphen Wort für Wort am Entwurf geprüft, der alte Text nur teilweise. In Kärnten gibt es diese Prüfung nicht, und die Textgegenüberstellungen von Burgenland, Niederösterreich und Steiermark liest der Monitor noch nicht.')
+    expect(genauigkeitKurz(r).check[4]!.text).toContain('sind 75,0\u00a0% der gezeigten Paragraphen Wort für Wort am Entwurf geprüft, der alte Text nur teilweise. Die Textgegenüberstellungen von Burgenland und Niederösterreich liest der Monitor noch nicht. Die der Steiermark liest er seit Dezember 2026, gemessen sind sie noch nicht. Die Entwürfe aus Kärnten liest er nicht mehr.')
   })
 
   it('opens with the instruction, then gives each mark its own line and what to do (24.11.2026)', () => {
@@ -583,12 +584,20 @@ describe('the injected faults, as a reader sees them (24.11.2026)', () => {
 describe('the Länder and the rules, named (24.11.2026)', () => {
   it('names the Länder whose annex the monitor does not read, from the record, never typed', () => {
     // Vorarlberg's reader joined the record with the round of 13.12.2026.
-    expect(landsNotRead()).toEqual(['bgld', 'noe', 'stmk'])
+    expect(landsNotRead()).toEqual(['bgld', 'noe'])
     const r: GenauigkeitRecord = structuredClone(GENAUIGKEIT)
     r.laender.tgu.lands = [...r.laender.tgu.lands, 'bgld']
-    expect(landsNotRead(r)).toEqual(['noe', 'stmk'])
+    expect(landsNotRead(r)).toEqual(['noe'])
     const land = genauigkeitArten().find((a) => a.id === 'land-gegenueberstellung')!
-    expect(land.gap).toBe('Nicht im Monitor: Die Textgegenüberstellungen von Burgenland, Niederösterreich und Steiermark liest der Monitor noch nicht.')
+    expect(land.gap).toBe('Nicht im Monitor: Die Textgegenüberstellungen von Burgenland und Niederösterreich liest der Monitor noch nicht. Die der Steiermark liest er seit Dezember 2026, gemessen sind sie noch nicht.')
+    // Read since the round and without a figure: named so until a round has measured it, then it leaves by itself.
+    expect(landsUnmeasured()).toEqual(['stmk'])
+    expect(land.rule).toContain('Salzburg, Steiermark, Tirol')
+    r.laender.tgu.lands = [...r.laender.tgu.lands, 'stmk']
+    expect(landsUnmeasured(r)).toEqual([])
+    expect(genauigkeitArten(r).find((a) => a.id === 'land-gegenueberstellung')!.gap).toBe('Nicht im Monitor: Die Textgegenüberstellungen von Niederösterreich liest der Monitor noch nicht.')
+    // Kärnten's figures are the round's, and its drafts are read no more (24.12.2026).
+    expect(land.result.join(' ')).toContain('Seit 24.12.2026 liest der Monitor die Entwürfe des Landes nicht mehr.')
     // Kärnten: why it has no check, where the bar is.
     expect(land.split!.after).toContain('nicht der neue, sondern die Anweisungen des Entwurfs')
   })
