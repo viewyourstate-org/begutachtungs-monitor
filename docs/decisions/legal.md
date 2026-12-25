@@ -118,6 +118,24 @@ an entry holds, and the other areas: `docs/decisions.md`.
 - **The naming segment decides.** „Nachname, Vorname; Universität Salzburg"
   is a person with an affiliation. A person attached behind an organisation's
   name is cut off; an e.U. counts as a natural person (§12.14).
+- **A dash with a space on both sides ends a part, as a comma does; so does
+  a colon** (25.12.2026, `partsOf`). GP XXI to XXV write „<Vorname
+  Nachname> - <Verein …>" and „<Organisation> - <Nachname Vorname>" where
+  later periods write the semicolon, and no rule read the dash. With the
+  shapes no list knew (a function behind the name, „KommR.", „Dkfm.",
+  „von" or an initial inside it, „<Trade> <Vorname Nachname> e.U.") 27
+  rows carried a person's name, 25 of them in XXI to XXV and two in XXVII.
+  Found by reading the printed names of all periods, not a sample. Two or
+  three capitalised words beside a dash are a person until someone has read
+  them: 36 organisations named that way stand in `ORG_ALLOWLIST`, and
+  `SUBJECT_RE` holds the words that make a part a department („Zentrale
+  Dienste - Rechtsangelegenheiten"); it says what is no name, never what
+  may be printed. Where a title gives away the first name alone, the
+  surname before it is cut too (`personPartIndex`), and a head that keeps no
+  word of an organisation after the cut is a person's. Known limit: a surname
+  and a first name as two bare comma parts behind an organisation
+  („<Verein>, <Nachname>, <Vorname>") read like a list of places; no row
+  has that shape.
 - **An office beside a bare name is a person,** in whatever order the two
   stand: „Landesvolksanwältin <Vorname Nachname>" is withheld, while
   „Landesumweltanwalt Tirol" is the office and is named. Only the word for
@@ -196,11 +214,13 @@ an entry holds, and the other areas: `docs/decisions.md`.
   tests:** old against new over every list-142 row, every newly public name
   read by hand. Tests alone have missed real leaks (§12.14). How: classify
   the rows with HEAD's `privacy.ts` (a copy in the scratchpad) and with the
-  changed one, for the current and the previous period, over
-  `{BEZUG_GP_CODE, BEZUG_ITYP, TYP: ["I"]}`. That filter keeps a period
-  under the 100,000-row cap (GP XXVII/ME: 8,611 rows instead of the first
-  100,000 of 235,864) and still holds every row a rule can publish, since
-  the `P` veto hides the rest. Print every newly public string unmasked
+  changed one, for every period whose pages the site serves, over
+  `{BEZUG_GP_CODE, BEZUG_ITYP, TYP: ["I"]}` (until 25.12.2026 for the
+  current and the previous one, which is how the shapes of XXI to XXV went
+  unread; all periods and kinds together are 93,995 rows). That filter
+  keeps a period under the 100,000-row cap (GP XXVII/ME: 8,611 rows instead
+  of the first 100,000 of 235,864) and still holds every row a rule can
+  publish, since the `P` veto hides the rest. Print every newly public string unmasked
   (each must be an organisation) and every newly hidden one with its naming
   segment masked (each should be a person), and repeat until both lists are
   clean. A count of „person-shaped" strings is a floor: short organisation

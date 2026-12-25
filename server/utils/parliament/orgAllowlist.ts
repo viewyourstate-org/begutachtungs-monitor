@@ -285,4 +285,46 @@ export const ORG_ALLOWLIST = new Map<string, string | null>([
   // Read as „<Vorname Nachname> Institut" by the head rule of `classifyByName`.
   ['wolfgang pauli institut', null],
   ['medizinisches institut kreispunkt physiotherapie', null],
+
+  /* Read 25.12.2026 (list 142, GP XVI–XXVIII, flag I), when a dash with a
+   * space on both sides began to end a part as a comma does (`privacy.ts`):
+   * two or three capitalised words beside a dash read as a person, and
+   * these are the organisations named that way. Each one identified as an
+   * organisation, the whole string without a living person's name. */
+  ['argument utopie – verein zur förderung demokratischer bildung und kultur', null],
+  ['austrian airlines - betriebsrat bord', null],
+  ['austrian experts - das netzwerk für steuerberater:innen und wirtschaftsprüfer:innen', null],
+  ['ay - active youth, verein aktiver jugend für soziales miteinander', null],
+  ['chill out - verein zur förderung des dowas', null],
+  ['cool future - verein für klimaschutz', null],
+  ['cyber perikarp - verein zur förderung der netzkultur', null],
+  ['die grünen andersrum', null],
+  ['elektronische gesundheitsakte - elga gmbh', null],
+  ['freiwilliges soziales jahr - verein zur förderung freiwilliger sozialer dienste', null],
+  ['gesellschaft für psychische gesundheit - psychohygiene tirol', null],
+  ['globale verantwortung - arbeitsgemeinschaft für entwicklung und humanitäre hilfe', null],
+  ['jane goodall institut - austria', null],
+  ['jugend eine welt - don bosco aktion austria', null],
+  ['kirchliche pädagogische hochschule – edith stein', null],
+  ['kulturhauptstadt bad ischl – salzkammergut 2024 gmbh', null],
+  ['kunst uni graz - universität für musik und darstellende kunst graz, rektorat', null],
+  ['lebenswelt heim - bundesverband', null],
+  ['marie jahoda - otto bauer institut', null],
+  ['mfg österreich - menschen freiheit grundrechte', null],
+  ['national coalition - netzwerk kinderrechte', null],
+  ['netzwerk kinderrechte österreich - national coalition', null],
+  ['pro mente: kinder-jugend-familie gmbh', null],
+  ['second circuit - verein für digitale gedankenfreiheit', null],
+  ['sicher unterwegs - verkehrspsychologische nachschulungen gmbh', null],
+  ['sicher unterwegs - verkehrspsychologische untersuchungen gmbh', null],
+  ['unabhängigen tutoriumprojekts - zentralausschuss der öh', null],
+  ['universität innsbruck fsp kulturelle begegnungen – kulturelle konflikte', null],
+  ['unlimited democracy - verein zur förderung der demokratisierung', null],
+  ['verbund - austrian thermal power', null],
+  ["verein 'gemeinsam leben - gemeinsam lernen - integration wien'", null],
+  ['verein wet – wildwasser erhalten tirol', null],
+  ['verein zur wahrung der integrität im sport - play fair code', null],
+  ['via donau - österreichische wasserstraßen-gesellschaft mbh', null],
+  ['vier pfoten - stiftung für tierschutz gemeinnützige privatstiftung', null],
+  ['vier pfoten - stiftung für tierschutz, gemeinnützige privatstiftung und vier pfoten international gemeinnützige privatstiftung', null],
 ])

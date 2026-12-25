@@ -490,7 +490,6 @@ describe('classifySubmitter', () => {
       'Max Mustermann, Institut für Strafrecht und Kriminologie, Universität Wien',
       'Generalanwalt Max Mustermann*Justizanstalt Krems - Stein',
       'LandesrätInnen Max Mustermann (Oberösterreich), Maria Muster (Tirol)',
-      'Knauf Gesellschaft m.b.H. - GF Mag.ª (FH) Maria Mustermann',
     ])('%s → person', (raw) => {
       expect(classifySubmitter(raw, 'I')).toEqual({ kind: 'person', name: null })
     })
@@ -530,6 +529,86 @@ describe('classifySubmitter', () => {
       expect(classifySubmitter('Tischlerei Huber e.U.', 'I')).toEqual({ kind: 'person', name: null })
       const brand = 'Beispiel - information security consulting e.U.'
       expect(classifySubmitter(brand, 'I')).toEqual({ kind: 'organisation', name: brand })
+    })
+
+    /* 25.12.2026: what the periods XXI–XXV write, read over every row of
+     * list 142 since GP XVI. The dash with spaces stands where later periods
+     * write the semicolon. Real shapes, placeholder names. */
+    it.each([
+      // Behind the organisation, after a dash, a comma or a colon.
+      ['Die Grünen Andersrum - Mustermann Maria, Dr. Bundesrätin', 'Die Grünen Andersrum'],
+      ['Beispiel Gesellschaft m.b.H. - GF Mag.ª (FH) Maria Mustermann', 'Beispiel Gesellschaft m.b.H.'],
+      ['Institut für Umweltrecht, JKU Linz - Univ.-Prof. Dr. Max Mustermann, a. Univ.-Prof. Dr. Maria Muster', 'Institut für Umweltrecht, JKU Linz'],
+      ['Energie-Control GmbH: Mustermann', 'Energie-Control GmbH'],
+      // „Nachname, Vorname" behind a dash, neither word a name by itself.
+      ['Verein Beispiel - Mustermann, Maria', 'Verein Beispiel'],
+      // The title or the function gives away the first name alone; the
+      // surname before it goes too.
+      ['Energie-Control GmbH: Mustermann, Max DI', 'Energie-Control GmbH'],
+      ['Verein Beispiel, Mustermann, Dr. Max', 'Verein Beispiel'],
+      ['Wien Energie GmbH - Mustermann, Maria, Leiterin', 'Wien Energie GmbH'],
+      // The titles, the initial and „von" the lists did not know.
+      ['Foto Beispiel GmbH, KommR. Max Mustermann', 'Foto Beispiel GmbH'],
+      ['Beispiel Consulting Austria, Dkfm. Max Mustermann', 'Beispiel Consulting Austria'],
+      ['Universität Salzburg, ADir. Max Mustermann', 'Universität Salzburg'],
+      ['agentur beispiel services, Max Ch. Mustermann', 'agentur beispiel services'],
+      ['Tierschutz-Union Deutschlands, Kooperationsleiter Max von Mustermann', 'Tierschutz-Union Deutschlands'],
+      // A function before the name.
+      ['Diözese Innsbruck: Bischof Max Mustermann', 'Diözese Innsbruck'],
+      ['Research Institute Austria, geschäftsführender Vorstand Max Mustermann', 'Research Institute Austria'],
+      ['Obmann der ÖVP-Bundesratsfraktion BR Max Mustermann; ÖVP Parlamentsklub', 'Obmann der ÖVP-Bundesratsfraktion'],
+      // A later segment that opens with the person and goes on to an organisation.
+      ['Studienvertretung Wirtschaftspädagogik; Max Mustermann, ÖH-WiPäd-Vorsitzender, Studienvertretung ÖH-Linz', 'Studienvertretung Wirtschaftspädagogik'],
+    ])('%s → %s', (raw, printed) => {
+      expect(classifySubmitter(raw, 'I')).toEqual({ kind: 'organisation', name: printed })
+    })
+
+    it.each([
+      // The person first, the organisation behind the dash.
+      'Maria Mustermann - Kulturverein Beispiel',
+      'Max Mustermann - Muster Gastronomie KG',
+      'Mustermann, Maria - Tierschutzverein Beispiel',
+      // Cut at the title, only the surname would be left.
+      'Mustermann - Mag. Maria, Rechtsanwaltskammer Wien',
+      // A function behind the name says that a person stands before it.
+      'Max Mustermann von Muster, Vorsitzender des Senats der Universität Wien',
+      'Dkfm. Max Mustermann, Mitglied des Kollegiums des Landesschulrates für Niederösterreich',
+      'Tabak Trafik Max Mustermann, Ausschussmitglied des Landesgremiums der WKO-Steiermark',
+      'Maria Mustermann mit Team, Leitung Kindergarten der Diözese Linz',
+      // A title written without a space after the one before it.
+      'Bürgerinitiative Beispiel & Stellungnahme von Univ.Doz.Dr. Max Mustermann',
+      // A sole trader whose trade comes before the name, or without „e.U.".
+      'Tabak Trafik Max Mustermann e.U.',
+      'Max Mustermann - Cafe BEISPIEL e.U.',
+      'Fa. Max Mustermann - muster jeans',
+    ])('%s → person', (raw) => {
+      expect(classifySubmitter(raw, 'I')).toEqual({ kind: 'person', name: null })
+    })
+
+    it('keeps the departments, places and own names of organisations beside a dash', () => {
+      for (const name of [
+        'Statistik Austria; Zentrale Dienste - Rechtsangelegenheiten',
+        'Amt der Kärntner Landesregierung; Abteilung 4 - Soziale Sicherheit',
+        'Bundeskanzleramt - Sektion Zentrale Personalverwaltung',
+        'BMSG, Sektion III - Konsumentenschutz',
+        'Österreichische Tierärztekammer, Landesstelle Wien - Delegierte der Hauptversammlung',
+        'Universität Graz; Institut für öffentliches Recht, Politikwissenschaft und Verwaltungslehre',
+        'Universität Graz, stellv. Vorsitzender der Wahlkommission',
+        'Österreichische Finanzmarktaufsicht FMA; Bereich: Integrierte Aufsicht',
+        'Absolventenverband des Bundesseminars für das landwirtschaftliche Bildungswesen, Ober St. Veit',
+        'Johannes Kepler Universität - JKU',
+        'Gesunde Gemeinde Weibern, Aistersheim, Rottenbach',
+        'Globale Verantwortung - Arbeitsgemeinschaft für Entwicklung und Humanitäre Hilfe',
+      ]) {
+        expect(classifySubmitter(name, 'I'), name).toEqual({ kind: 'organisation', name })
+      }
+    })
+
+    it('an allowlisted name with a dash prints without the person behind it', () => {
+      expect(classifySubmitter('Lebenswelt Heim - Bundesverband; Mag. Max Mustermann', 'I')).toEqual({
+        kind: 'organisation',
+        name: 'Lebenswelt Heim - Bundesverband',
+      })
     })
 
     it('keeps the gender star, and a star with no word after it', () => {

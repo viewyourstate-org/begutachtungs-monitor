@@ -287,14 +287,19 @@ const ORG_PATTERNS: RegExp[] = [
  * protected the name.
  */
 const TITLE_RE =
-  /(?:^|[\s,])(?:(?:o\.|ao\.|em\.)\s?)?(?:Univ\.-?\s?Prof\.|Priv\.-?\s?Doz\.|Dipl\.-?\s?Ing\.|Dipl\.-?\s?Kfm\.|Dipl\.-?\s?Päd\.|MMag\.a?|Mag\.a?|DDr\.|Dr\.in|Dr\.|Ing\.|Prof\.|DI(?=[\s,]|$)|LL\.\s?M\.|LL\.\s?B\.|MSc\.?|BSc\.?|MBA\.?|MPA\.?|MAS\.?|MEd\.?|BEd\.?|MA\.?(?=[\s,]|$)|BA\.?(?=[\s,]|$)|PhD\.?|Bakk\.|iur\.|jur\.|phil\.|rer\.\s?nat\.|rer\.\s?soc\.\s?oec\.|med\.|techn\.|h\.c\.)/g
+  /(?:^|[\s,]|(?<=\b(?:Doz|Prof|Ing|Mag|Dr)\.))(?:(?:o\.|ao\.|em\.)\s?)?(?:Univ\.-?\s?Prof\.|(?:Univ|Priv)\.-?\s?Doz\.|Doz\.|ADir\.|KommR\.|Dkfm\.|Dipl\.-?\s?Ing\.|Dipl\.-?\s?Kfm\.|Dipl\.-?\s?Päd\.|MMag\.a?|Mag\.a?|DDr\.|Dr\.in|Dr\.|Ing\.|Prof\.|DI(?=[\s,]|$)|LL\.\s?M\.|LL\.\s?B\.|MSc\.?|BSc\.?|MBA\.?|MPA\.?|MAS\.?|MEd\.?|BEd\.?|MA\.?(?=[\s,]|$)|BA\.?(?=[\s,]|$)|PhD\.?|Bakk\.|iur\.|jur\.|phil\.|rer\.\s?nat\.|rer\.\s?soc\.\s?oec\.|med\.|techn\.|h\.c\.)/g
 
 /** "Lastname, Firstname [middle name]" — nobility particles on the left allowed. */
 const PERSON_COMMA_FORM_RE =
   /^\p{Lu}[\p{L}'’.-]*(?:\s+(?:\p{Lu}[\p{L}'’.-]*|van|von|der|de|den|zu|ter|le|la))?\s*,\s*\p{Lu}[\p{L}'’.-]*(?:[\s-]\p{Lu}[\p{L}'’.-]*){0,2}$/u
 
+/** One word of a name, and what may stand before the next one: an initial
+ *  (never „St.", which opens a place), „von", „van der". */
+const NAME_WORD = "\\p{Lu}[\\p{L}'’-]+"
+const NEXT_NAME_WORD = `\\s+(?:(?!St\\.)\\p{Lu}\\p{Ll}?\\.\\s+)?(?:(?:von|van|de|di|du|zu)\\s+(?:(?:der|den|dem)\\s+)?)?${NAME_WORD}`
+
 /** 1–3 capitalized name tokens (only relevant when a title was present). */
-const SIMPLE_NAME_RE = /^\p{Lu}[\p{L}'’-]+(?:\s+\p{Lu}[\p{L}'’-]+){0,2}$/u
+const SIMPLE_NAME_RE = new RegExp(`^${NAME_WORD}(?:${NEXT_NAME_WORD}){0,2}$`, 'u')
 
 function matchesAny(patterns: RegExp[], s: string): boolean {
   return patterns.some((re) => re.test(s))
@@ -316,7 +321,7 @@ function carriesOrgSignal(s: string): boolean {
 }
 
 /** Two or three capitalized tokens — a bare "Firstname Lastname". */
-const BARE_NAME_RE = /^\p{Lu}[\p{L}'’-]+(?:\s+\p{Lu}[\p{L}'’-]+){1,2}$/u
+const BARE_NAME_RE = new RegExp(`^${NAME_WORD}(?:${NEXT_NAME_WORD}){1,2}$`, 'u')
 /** An acronym ("WU Wien", "ÖH BOKU"), a split compound ("Mieter-, Siedler …")
  *  or an article ("Die Österreichischen Rechtsanwälte") — none of which
  *  opens a personal name. */
@@ -425,16 +430,23 @@ function leadsWithUnsignedSegment(s: string): boolean {
  * „Die Tagespresse Medien FlexCo; FlexCo"); a function does not
  * („Demokratische Alternative; Vorsitzender") — it names no organisation,
  * and it is the segment a name follows.
+ *
+ * Null where a cut inside the head leaves no organisation: in „<Nachname> -
+ * Mag. <Vorname>, <…kammer>" the title gives away the first name, and what
+ * is left is the surname (25.12.2026).
  */
-function printedName(full: string): string {
+function printedName(full: string): string | null {
   const marker = personMarkerAt(full)
-  const s = marker > 0 ? full.slice(0, marker).replace(/[\s,;]+$/, '') : full
+  const s = marker > 0 ? full.slice(0, marker).replace(/[\s,;:–—-]+$/, '') : full
   const segments = s.split(';').map((t) => t.trim())
   const kept = [withoutPersonPart(segments[0]!)]
-  if (kept[0] === segments[0]) {
+  if (kept[0] !== segments[0]) {
+    if (!carriesOrgSignal(kept[0]!) && allowlistedName(kept[0]!) === null) return null
+  } else {
     for (const segment of segments.slice(1)) {
       if (!(carriesOrgSignal(segment) || DEPARTMENT_RE.test(segment)) || namesPerson(segment)) break
       const part = withoutPersonPart(segment)
+      if (!part) break
       kept.push(part)
       if (part !== segment) break
     }
@@ -452,6 +464,18 @@ const DEPARTMENT_RE =
   /abteilung|rektorat|dekanat|fakultät|institut|hauptstelle|arbeit\b|dienst\b|geschäftsf(?:ü|ue)hrung|geschäftsfeld|geschäftsstelle|sekretariat|vorstand\b|präsidi|referat\b|bereich\b|sektion\b|direktion\b|leitung\b|legistik|recht\b|politik\b|angelegenheiten|affairs\b|strategie\b|stellungnahme\b|bibliothek\b|department\b/i
 
 /**
+ * What a department is about, beside the words above: „Zentrale Dienste -
+ * Rechtsangelegenheiten", „Abteilung 4 - Soziale Sicherheit" are two
+ * capitalised words, as a name is, and since a dash ends a part (25.12.2026)
+ * they stand alone. Only ever says that a word is no name, never that a
+ * segment may be printed: that is `DEPARTMENT_RE`. Words measured in list
+ * 142, not endings like „-ung" or „-ischer": Jung, Hartung and Fischer are
+ * surnames.
+ */
+const SUBJECT_RE =
+  /dienste$|verwaltung$|koordination$|sicherheit$|(?:umwelt|natur)schutz$|landesstelle$|bildung$|chemie$|theologie$|patriarchat$|austausch$|^studentische$/i
+
+/**
  * A title anywhere, or what is left once the department words are gone
  * reads as a person: „Abteilung Sozialpolitik" and „Public Affairs" are two
  * capitalised words and no name, „Rechtsabteilung Anna Huber" is a name.
@@ -464,8 +488,11 @@ function namesPerson(segment: string): boolean {
   const rest = segment
     .replace(/\s*\([^)]*\)/g, '')
     .split(/\s+/)
-    .filter((token) => !DEPARTMENT_RE.test(token))
+    .filter((token) => !DEPARTMENT_RE.test(token) && !SUBJECT_RE.test(token))
     .join(' ')
+  // „Institut für öffentliches Recht" leaves „für öffentliches", which
+  // `isPersonShaped` would read as a name typed without the shift key.
+  if (/\p{Lu}/u.test(segment) && !/\p{Lu}/u.test(rest)) return false
   return isPersonShaped(rest, true) || namesOfficeHolder(rest)
 }
 
@@ -522,7 +549,7 @@ const ON_BEHALF_RE = /(?:^|[\s,;])(?:vertreten\s+durch|im\s+Auftrag|i\.\s?A\.|z\
  * Konzernrecht und …" is a function, not a name.
  */
 const FUNCTION_BEFORE_NAME_RE =
-  /(?:^|[\s,;])\S*?(?:[Ll]andesr[aä]t|[Ss]tadtr[aä]t|[Bb]undesr[aä]t|[Nn]ationalr[aä]t|[Gg]emeinder[aä]t|[Aa]bgeordnete|[Mm]inister|[Ss]taatssekretär|[Bb]ürgermeister|[Oo]bmann|[Oo]bfrau|[Vv]orsitzende|[Ss]precher|[Ll]eiter|[Pp]räsident|[Gg]eschäftsführer|[Dd]irektor|[Rr]ektor)(?:in|innen|Innen|en|e|s|r|n)?\s+(\p{Lu}\p{Ll}+\s+\p{Lu}\p{Ll}+)/gu
+  /(?:^|[\s,;])(?:geschäftsführende[rn]?\s+)?(?:\S*?(?:[Ll]andesr[aä]t|[Ss]tadtr[aä]t|[Bb]undesr[aä]t|[Nn]ationalr[aä]t|[Gg]emeinder[aä]t|[Aa]bgeordnete|[Mm]inister|[Ss]taatssekretär|[Bb]ürgermeister|[Oo]bmann|[Oo]bfrau|[Vv]orsitzende|[Ss]precher|[Ll]eiter|[Pp]räsident|[Gg]eschäftsführer|[Dd]irektor|[Rr]ektor|[Vv]orstand|[Bb]ischof)(?:in|innen|Innen|en|e|s|r|n)?|BR)\s+(\p{Lu}[\p{Ll}-]+\s+(?:(?:von|van)\s+(?:de[rnm]\s+)?)?\p{Lu}\p{Ll}+)/gu
 
 /**
  * A person named NEXT TO an organisation in its own head, joined by „und"
@@ -561,20 +588,98 @@ function personMarkerAt(s: string): number {
 }
 
 /**
- * „Verein Erneuerbare Energie Bregenzerwald, Max Mustermann": a comma inside
- * a segment is how organisations name themselves („Universität Wien,
+ * What separates the parts of a segment: a comma, a colon, or a dash with a
+ * space on both sides. Periods before XXVI write the dash where later ones
+ * write the semicolon: „<Vorname Nachname> - <Verein …>", „<Partei …> -
+ * <Nachname Vorname>" were published whole until 25.12.2026, because no rule
+ * read a dash as the end of a part.
+ */
+const PART_SEPARATOR_RE = /,|:(?=\s)|\s[-–—](?=\s)/g
+
+interface Part {
+  text: string
+  /** Where the part before it ends: the string cut there no longer holds this one. */
+  before: number
+  separator: string
+}
+
+function partsOf(segment: string): Part[] {
+  const parts: Part[] = []
+  let start = 0
+  let before = 0
+  let separator = ''
+  for (const m of segment.matchAll(PART_SEPARATOR_RE)) {
+    parts.push({ text: segment.slice(start, m.index).trim(), before, separator })
+    before = m.index
+    separator = m[0].trim()
+    start = m.index + m[0].length
+  }
+  parts.push({ text: segment.slice(start).trim(), before, separator })
+  return parts
+}
+
+/**
+ * A part that opens with the function one person holds: „Vorsitzender des
+ * Senats …", „Ausschussmitglied des …", „ÖH-Vorsitzender". What stands before
+ * it is that person, whether or not it reads like a name, unless it is the
+ * organisation whose function it is („Universität Graz, stellv. Vorsitzender
+ * der Wahlkommission").
+ */
+const FUNCTION_PART_RE =
+  /^(?:(?:der|die|stv\.|stellv\.)\s+)?(?:leitung|\S*(?:mitglied|vorsitzende[rn]?|obmann|obfrau|sprecher(?:in)?|leiter(?:in)?|präsident(?:in)?|geschäftsführer(?:in)?|direktor(?:in)?|rektor(?:in)?|dekan(?:in)?|richter(?:in)?|rechtsanw[aä]lt(?:in)?))(?=\s|$)/i
+
+/** One capitalised word that nothing here knows: a surname, or a place. */
+function isLoneWord(text: string): boolean {
+  return /^\p{Lu}[\p{L}'’-]+$/u.test(text) && !carriesOrgSignal(text) && !DEPARTMENT_RE.test(text) && !OFFICE_PLACE_RE.test(text)
+}
+
+/** Whether part `i` names a person: by itself, by the function that follows it, or alone behind a colon („<Firma>: <Nachname>"). */
+function partNamesPerson(parts: Part[], i: number): boolean {
+  const { text, separator } = parts[i]!
+  if (namesPerson(text)) return true
+  const next = parts[i + 1]?.text
+  if (next === undefined) return separator === ':' && isLoneWord(text)
+  return FUNCTION_PART_RE.test(next) && !carriesOrgSignal(text) && !DEPARTMENT_RE.test(text)
+}
+
+/**
+ * „<Nachname>, <Vorname>" as two parts of its own, neither of which reads as
+ * a name: „<Nachname>, <Vorname> - <Verein …>", „<Verein …> - <Nachname>,
+ * <Vorname>". Only where the segment's start or a dash opens the pair and a
+ * dash or the segment's end closes it: „Gemeinde A, B, C" lists places.
+ */
+function isCommaFormPair(parts: Part[], i: number): boolean {
+  const [part, next, after] = [parts[i]!, parts[i + 1], parts[i + 2]]
+  return (
+    next?.separator === ',' && part.separator !== ',' && after?.separator !== ',' &&
+    isLoneWord(part.text) && !DEPARTMENT_RE.test(next.text) && namesPerson(`${part.text}, ${next.text}`)
+  )
+}
+
+/**
+ * The first part that names a person, -1 where none does. Where a title or a
+ * function gave away the first name alone, the surname is the part before
+ * it: „<Firma>: <Nachname>, <Vorname> DI" was cut at the first name and
+ * printed the surname (25.12.2026).
+ */
+function personPartIndex(parts: Part[]): number {
+  const at = parts.findIndex((_, i) => partNamesPerson(parts, i) || isCommaFormPair(parts, i))
+  const firstNameAlone = at > 0 && parts[at]!.separator === ',' && isLoneWord(stripTitles(parts[at]!.text).core)
+  return firstNameAlone && isLoneWord(parts[at - 1]!.text) ? at - 1 : at
+}
+
+/**
+ * „Verein Erneuerbare Energie Bregenzerwald, Max Mustermann": a separator
+ * inside a segment is how organisations name themselves („Universität Wien,
  * Institut für …") and how a person is appended. So the cut there is at the
- * first comma part that carries a title or reads as a person, not at the
- * first without an organisation word.
+ * first part that carries a title or reads as a person, not at the first
+ * without an organisation word. Empty where the segment opens with the
+ * person („<Studienvertretung …>; <Vorname Nachname>, ÖH-Vorsitzender, …").
  */
 function withoutPersonPart(segment: string): string {
-  const [first, ...parts] = segment.split(',')
-  const kept = [first!]
-  for (const part of parts) {
-    if (namesPerson(part.trim())) break
-    kept.push(part)
-  }
-  return kept.join(',').trim()
+  const parts = partsOf(segment)
+  const at = personPartIndex(parts)
+  return at < 0 ? segment : segment.slice(0, parts[at]!.before).trim()
 }
 
 /**
@@ -583,13 +688,23 @@ function withoutPersonPart(segment: string): string {
  * often the owner's own. The legal form beats every person pattern
  * elsewhere, because no person is called „GmbH" — but this one names the
  * person it belongs to, so what stands before it decides (measured
- * 30.09.2026, one string in GP XXVII).
+ * 30.09.2026, one string in GP XXVII): the whole of it, or its last two
+ * words, where the trade comes first („Tabak Trafik <Vorname Nachname>
+ * e.U.", 25.12.2026). „Fa. <Vorname Nachname>" is the same trader without
+ * the legal form.
  */
 const SOLE_TRADER_RE = /\s*\be\.\s?U\.?(?=\s|$)/
 
 function isSoleTraderName(s: string): boolean {
   const head = s.split(';')[0]!.split(',')[0]!
-  return SOLE_TRADER_RE.test(head) && isPersonShaped(head.replace(SOLE_TRADER_RE, ' ').trim(), true)
+  const firm = head.match(SOLE_TRADER_RE)
+  if (firm) {
+    const lastTwo = head.slice(0, firm.index).trim().split(/\s+/).slice(-2).join(' ')
+    // Written in lower case the last words are the trade („information
+    // security consulting"), and `isPersonShaped` would capitalise them.
+    return isPersonShaped(head.replace(SOLE_TRADER_RE, ' ').trim(), true) || (/^\p{Lu}/u.test(lastTwo) && isPersonShaped(lastTwo, true))
+  }
+  return /^Fa\.\s/.test(head) && isPersonShaped(partsOf(head.replace(/^Fa\.\s+/, ''))[0]!.text, true)
 }
 
 /**
@@ -606,6 +721,10 @@ type UpstreamSubmitterFlag = 'I' | 'P' | null
 /** Anything but the two documented values is "no answer", never a guess. */
 export function readUpstreamFlag(value: unknown): UpstreamSubmitterFlag {
   return value === 'I' || value === 'P' ? value : null
+}
+
+function organisationOrPerson(name: string | null): SubmitterClassification {
+  return name === null ? PERSON : { kind: 'organisation', name }
 }
 
 /**
@@ -641,13 +760,14 @@ function classifyByName(s: string): SubmitterClassification {
   // comma form above reads the first TWO parts together, and the second
   // carries the organisation word that clears them (measured 2026-09-28,
   // three strings in GP XXVI/XXVII published that way).
-  if (namesPerson(withoutPlz.split(';')[0]!.split(',')[0]!.trim())) return PERSON
+  // With a dash the same: „<Vorname Nachname> - <Verein …>" (25.12.2026).
+  if (personPartIndex(partsOf(withoutPlz.split(';')[0]!)) === 0) return PERSON
   if (personMarkerAt(withoutPlz) === 0) return PERSON
   if (isSoleTraderName(withoutPlz)) return PERSON
 
   // Legal forms are unambiguous — no person is called "GmbH".
   if (matchesAny(LEGAL_FORM_PATTERNS, withoutPlz)) {
-    return { kind: 'organisation', name: printedName(withoutPlz) }
+    return organisationOrPerson(printedName(withoutPlz))
   }
 
   const { core, hadTitle } = stripTitles(withoutPlz)
@@ -659,7 +779,7 @@ function classifyByName(s: string): SubmitterClassification {
   }
 
   if (matchesAny(ORG_PATTERNS, withoutPlz)) {
-    return { kind: 'organisation', name: printedName(withoutPlz) }
+    return organisationOrPerson(printedName(withoutPlz))
   }
 
   // Safe default: when in doubt, private person with the name suppressed.
