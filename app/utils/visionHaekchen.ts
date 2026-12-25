@@ -140,6 +140,8 @@ interface DokumentDef {
 }
 
 const AUF_EINMAL = 'Alle auf einmal abrufbar'
+/** Never „eine Tabelle genügt": a web page holds a table too, and that is what does not count (maintainer, 25.12.2026). */
+const DATEI_REICHT = 'Ein einfaches Format wie CSV reicht, eine Schnittstelle braucht es dafür nicht.'
 const RIS_FELD = 'ein Feld im RIS. Das legt das Bundeskanzleramt an.'
 /** Its documents are in the RIS, so a box without a field there is empty although the answer is published: the closed line says where. */
 const beimBund = (wo: string) => (stelle: VisionStelle) => (stelle === 'bund' ? wo : undefined)
@@ -307,7 +309,7 @@ export const VISION_DOKUMENTE: readonly DokumentDef[] = [
       wartetAuf: 'ris',
       bundAllein: true,
     },
-    angaben: [{ key: 'daten', name: AUF_EINMAL, von: jeEigens, braucht: 'eine Datei mit allem, was online ist: Titel, Tag, Nummer, Verweise und die Adresse jedes Dokuments. Eine Tabelle genügt.' }],
+    angaben: [{ key: 'daten', name: AUF_EINMAL, von: jeEigens, braucht: `eine Datei zum Herunterladen mit einer Zeile je Dokument: Titel, Tag, Nummer, Verweise und Adresse. ${DATEI_REICHT}` }],
     wo: { worte: () => '', links: (stelle) => [...ENTWUERFE(stelle), ...REGISTER(stelle)] },
     wie: 'Auch ältere Gesetze findet man mit derselben Suche. Beim Gesetzblatt ist es schon so: Im RIS stehen auch Bundesgesetzblätter aus den Jahren 1945 bis 2003 und ältere Landesgesetzblätter, manche aus dem Jahr 1946. Ältere Stellungnahmen stehen in derselben Datei wie neue, und auch dort werden Privatpersonen nur gezählt, außer sie willigen ein.',
   },
@@ -323,7 +325,7 @@ export const VISION_DOKUMENTE: readonly DokumentDef[] = [
       },
       wartetAuf: 'regel',
     },
-    angaben: [{ key: 'daten', name: AUF_EINMAL, von: jeEigens, braucht: 'eine Datei mit allen Einträgen des Registers: Titel, Tag, Nummer, Ergebnis und die Adresse jedes Dokuments. Eine Tabelle genügt.' }],
+    angaben: [{ key: 'daten', name: AUF_EINMAL, von: jeEigens, braucht: `eine Datei zum Herunterladen mit einer Zeile je Eintrag im Register: Titel, Tag, Nummer, Ergebnis und die Adressen der Dokumente. ${DATEI_REICHT}` }],
     wo: { worte: () => '', links: REGISTER },
     wie: 'Ältere Verfahren kann man auf dieselbe Weise abrufen wie neue. Ältere Anträge mit einem Gesetzestext und beschlossene Texte stehen im RIS, so wie sie sind, auch als PDF.',
   },
@@ -475,7 +477,7 @@ export const VISION_EIGENES: Readonly<Record<VisionStelle, Eigenes>> = {
       'gesetzblatt.eu': EU_LEER,
       'antrag.klub': ['fehlt', 'Bringen mehrere Klubs ihn ein, steht dort nur „Mehrere Abgeordnete“.'],
       'antrag.ergebnis': ['ja', 'Im Ausschussbericht, der beim Antrag steht.'],
-      'aeltere-texte.daten': ['fehlt', 'Alle Entwürfe stehen in einer Tabelle auf der Website des Landes. Vorlagen haben wir nur auf einzelnen Webseiten gefunden.'],
+      'aeltere-texte.daten': ['fehlt', 'Die Entwürfe stehen alle auf einer Webseite des Landes, aber nicht in einer Datei zum Herunterladen. Vorlagen haben wir nur auf einzelnen Webseiten gefunden.'],
       'aeltere-verfahren.daten': NUR_SEITEN,
     },
   },

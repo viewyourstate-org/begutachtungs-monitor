@@ -297,6 +297,8 @@ describe('the checklist', () => {
       for (const g of visionListe(key)) {
         expect(g.zeilen.filter((z) => istAelteres(z.key)), name).toHaveLength(1)
         const { struktur, angaben } = g.zeilen.at(-1)!
+        // A web page holds a table too, and that is what does not count.
+        for (const a of angaben) expect(`${a.worte} ${a.braucht}`, name).not.toContain('Tabelle')
         // Where it goes may wait for all ten. What each can begin with never does.
         expect(angaben.map((a) => [a.name, a.wartetAuf]), name).toEqual([['Alle auf einmal abrufbar', undefined]])
         expect(struktur!.wartetAuf, name).toBe(g.zeilen.at(-1)!.key === 'aeltere-verfahren' ? 'regel' : key === 'bund' ? undefined : 'ris')
@@ -653,7 +655,7 @@ describe('the request at a box', () => {
   it('can be read by who never saw the page', () => {
     const erklaert: [RegExp, string][] = [
       [/\bRIS\b/, 'RIS'], [/RIS‑Format/, 'RIS‑Format'], [/ELI‑DL/, 'ELI‑DL'], [/Akoma Ntoso/, 'Akoma Ntoso'], [/EUREP/, 'EUREP'], [/DCAT‑AP/, 'DCAT‑AP'],
-      [/data\.gv\.at/, 'data.gv.at'], [/CC.BY.4\.0/, 'CC BY 4.0'], [/„Synopse“/, '„Synopse“'], [/Begutachtung(?!s-Monitor)|Stellungnahme/, 'Begutachtung'], [/Erläuterungen/, 'Erläuterungen'], [/Vorblatt/, 'Vorblatt'], [/\bKlub/, 'Klub'], [/Landtagsevidenz/, 'Landtagsevidenz'], [/Regierungsvorlage|\bVorlage/, 'Regierungsvorlage, kurz Vorlage'],
+      [/data\.gv\.at/, 'data.gv.at'], [/\bCSV\b/, 'CSV'], [/\bSchnittstelle\b/, 'Schnittstelle'], [/CC.BY.4\.0/, 'CC BY 4.0'], [/„Synopse“/, '„Synopse“'], [/Begutachtung(?!s-Monitor)|Stellungnahme/, 'Begutachtung'], [/Erläuterungen/, 'Erläuterungen'], [/Vorblatt/, 'Vorblatt'], [/\bKlub/, 'Klub'], [/Landtagsevidenz/, 'Landtagsevidenz'], [/Regierungsvorlage|\bVorlage/, 'Regierungsvorlage, kurz Vorlage'],
     ]
     for (const { wo, text } of [...offene, ...gemeinsame]) {
       const woerter = absatz(text, 'Fachwörter in diesem Text') ?? ''

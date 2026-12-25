@@ -335,7 +335,8 @@ Gesetze. Darum hat jede der zehn Listen am Ende beider Gruppen eine Zeile für
 - **Alle auf einmal abrufbar:** angehakt, wenn ein Programm eine Datei oder
   eine Schnittstelle abrufen kann, die alles auflistet, was online ist, mit
   Titel, Tag, Nummer und Adresse. Eine Abfrage je Gesetzgebungsperiode genügt,
-  eine Webseite nicht.
+  ein einfaches Format wie CSV auch. Eine Webseite genügt nicht, auch wenn sie
+  alles in einer Tabelle zeigt.
 
 „Bleibt auffindbar“ hat ein eigenes Kästchen beim Entwurf. Als „☐ Ende der
 Frist“ las sich dieselbe Lücke, als nenne das Land gar kein Ende.
