@@ -827,15 +827,25 @@ table. What an entry holds, and the other areas: `docs/decisions.md`.
 - **An opened document of the proposal is rows and no closing sentence**
   (maintainer, 24.12.2026; `hier`, `grenze`). „„Tag“ ist hier der Eingang,
   „Station davor“ die Vorlage oder der Antrag" stood under the entries of
-  Verfahren and spoke of two entries that stand in „Jedes Dokument", another
+  Verfahren and spoke of two entries that stand in „Immer dabei", another
   closed row far above. Six of the seven documents ended in such a sentence,
   and most held entries of their own. Each is a row now: „Ausschussbericht und
   Protokoll", „Name", „Erläuterungen", and the directive with „nur, wenn es
-  keinen Entwurf gab". „Jedes Dokument" holds the five entries that mean the
+  keinen Entwurf gab". „Immer dabei" holds the five entries that mean the
   same everywhere. „Tag" and „Station davor" mean something else at each
   document and open its own entries (maintainer, 25.12.2026). For a day they
   stood in both places, the second time under „Angaben jedes Dokuments, hier
   genauer", and nobody could tell what that was who had not opened the first.
+- **„Dokument" is what one opens** (maintainer, 25.12.2026: „Wann ist etwas
+  ein Dokument?"): a PDF, or a text in the RIS. The rest of the site uses the
+  word that way, after Parliament („Dokumente (4)" at a draft). The proposal
+  used it for the thing with all its entries too, so that a Stellungnahme, the
+  Verfahren and the PDF beside a draft were all one. No new word took its
+  place. What all have is „Immer dabei", a point on the way is a „Station",
+  and everything else is called by its name. Rejected: „Eintrag", which on
+  this page is the one on data.gv.at; „Datei" for the text, which the site
+  keeps for data a program reads; „Jede Station", since a Stellungnahme is
+  none.
 - **What the RIS has today is a column, filled in every row** (maintainer,
   25.12.2026; `imRis`): „ja", „nein", „nur beim Gesetzblatt". Before, only a
   missing field had a note under its name, „im RIS neu", and a row without one

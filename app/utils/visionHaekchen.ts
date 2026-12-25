@@ -739,7 +739,7 @@ export const VISION_GEMEINSAM: readonly VisionListengruppe[] = [
           fehlt('antworten', VISION_ANTWORTEN_NAME, 'Bei der Vorlage gibt es kein Feld dafür.'),
         ],
         braucht: 'eine Entscheidung im Bundeskanzleramt und den Umbau des RIS. Die Felder füllt danach jede Stelle selbst aus, beim Bund die Ministerien.',
-        wie: 'Wer ein Dokument einträgt, findet für jede Angabe aus unserem Vorschlag ein Feld.',
+        wie: 'Wer etwas ins RIS einträgt, findet für jede Angabe aus unserem Vorschlag ein Feld.',
       },
       {
         key: 'adressen',
@@ -848,8 +848,8 @@ export const VISION_LISTE_DE = {
   /** „teils" because an empty box is no claim that there is nothing: a field left blank three times empties it too. Never „offen", which reads as accessible beside „gesperrt". */
   legende: { ja: 'vorhanden', fehlt: 'fehlt ganz oder teils', anfang: 'fehlt, am einfachsten umzusetzen', wartet: 'wartet auf eine Lösung für alle zehn', gesperrt: 'für Programme gesperrt' } satisfies Record<VisionListenzeichen, string>,
   struktur: 'Gemeinsame Datenstruktur',
-  /** The columns' names: over the first list, and over the second, whose lines are no documents and have no structure. */
-  kopf: { zeile: 'Dokument', angaben: 'Angaben' },
+  /** The columns' names: over the first list, and over the second, whose lines have no structure. „Was" at both: a Stellungnahme's or the Verfahren's line is no document (25.12.2026). */
+  kopf: { zeile: 'Was', angaben: 'Angaben' },
   kopfFuerAlle: { zeile: 'Was', angaben: 'Im Einzelnen' },
   /** Over the first of an opened line's two columns: what is there; over the second stands what it takes (`braucht`). */
   heute: 'Heute',

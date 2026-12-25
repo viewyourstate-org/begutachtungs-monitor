@@ -211,7 +211,7 @@ function vorschlagZu(key: VisionDokument, punkt: string): string | undefined {
 const mitten = (name: string): string => name === 'Von' ? 'von wem sie kommt' : name.replace(/^(?:Wohin|Was|Wer|Ob|Aus)\b/, (w) => w.toLowerCase())
 /** At the line about the rule itself: the entries of every document in full, of the others the names of what they add. */
 const JEDES = [...dokument('kopf').felder, ...VISION_JE_DOKUMENT]
-const VORSCHLAG_GANZ = `Jedes Dokument hat diese Angaben:\n${zeilen(JEDES)}\nJe nach Dokument kommen dazu:\n${dokumente.filter((d) => d.key !== 'kopf').map((d) => `- ${d.name}: ${d.felder.filter((f) => !JEDES.some((j) => j.name === f.name)).map((f) => mitten(f.name)).join(', ')}`).join('\n')}`
+const VORSCHLAG_GANZ = `Diese Angaben sind immer dabei:\n${zeilen(JEDES)}\nDazu kommen noch:\n${dokumente.filter((d) => d.key !== 'kopf').map((d) => `- ${d.name}: ${d.felder.filter((f) => !JEDES.some((j) => j.name === f.name)).map((f) => mitten(f.name)).join(', ')}`).join('\n')}`
 
 const adresse = (key: string, stelle?: VisionStelle): string => {
   const query = [...(stelle ? [`${VISION_SOURCE_PARAM}=${sourceSlug(stelle)}`] : []), `${VISION_DOC_PARAM}=${key}`].join('&')

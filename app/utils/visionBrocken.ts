@@ -84,7 +84,7 @@ const GRUPPEN: readonly { name: string; brocken: readonly BrockenDef[] }[] = [
       {
         key: 'lizenz',
         name: 'Eine Lizenz angeben',
-        text: 'Beim Register des Landtags genügt ein Satz. Bei Stellungnahmen fragt man beim Einreichen danach. Alles andere braucht keine eigene: Im RIS gilt sie für jedes Dokument.',
+        text: 'Beim Register des Landtags genügt ein Satz. Bei Stellungnahmen fragt man beim Einreichen danach. Alles andere braucht keine eigene: Im RIS gibt es sie schon.',
         wer: 'Landtage, und wer Stellungnahmen veröffentlicht',
         gehoert: (b) => b.stand === 'fehlt' && b.key === 'lizenz',
       },

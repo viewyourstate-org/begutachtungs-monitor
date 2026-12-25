@@ -19,10 +19,17 @@
  *
  * NO SENTENCE AFTER THE ENTRIES (maintainer, 24.12.2026). Six of seven
  * ended in one, and „„Tag“ ist hier der Eingang" spoke of an entry that
- * stands in „Jedes Dokument", another closed row further up. What a sentence
+ * stands in „Immer dabei", another closed row further up. What a sentence
  * said stands at its entry now.
  *
- * „JEDES DOKUMENT" HOLDS WHAT MEANS THE SAME EVERYWHERE (maintainer,
+ * „DOKUMENT" IS WHAT ONE OPENS, a PDF or a text in the RIS, as on the rest
+ * of the site and at Parliament (maintainer, 25.12.2026). For the thing with
+ * all its entries, a Stellungnahme or the Verfahren as much as a draft, it
+ * named two things at once. No other word took its place: the entries all have
+ * are „Immer dabei", a point on the way is a „Station", the rest is called by
+ * its name.
+ *
+ * „IMMER DABEI" HOLDS WHAT MEANS THE SAME EVERYWHERE (maintainer,
  * 25.12.2026). „Tag" and „Station davor" mean something else at each, so they
  * open each document's own entries. For a day they stood in both places, the
  * second time under „Angaben jedes Dokuments, hier genauer", which nobody
@@ -79,19 +86,19 @@ export interface VisionDokumentVorschlag {
  */
 export const VISION_JE_DOKUMENT: readonly VisionFeldVorschlag[] = [
   { name: 'Tag', text: 'der Tag, an dem die Station beginnt: Versand, Regierungsbeschluss, Eingang, Gesetzesbeschluss oder Kundmachung' },
-  { name: 'Station davor', text: 'die Adresse des Dokuments, das davor kam, bei der Vorlage also die des Entwurfs. Es können mehrere sein' },
+  { name: 'Station davor', text: 'die Adresse der vorigen Station, bei der Vorlage also die des Entwurfs. Es können mehrere sein' },
 ]
 
 const DOKUMENTE = [
   {
     key: 'kopf',
-    name: 'Jedes Dokument',
+    name: 'Immer dabei',
     felder: [
       { name: 'Adresse', text: 'die feste Adresse (ELI). Sie gilt auch in zehn Jahren noch', imRis: 'gesetzblatt' },
       { name: 'Verfahrensnummer', text: 'eine Nummer für den ganzen Weg des Gesetzes, dieselbe auf allen Stationen. Vergeben wird sie an der ersten, in Salzburg zum Beispiel entwurf/SA/2025/12. Werden zwei Entwürfe zusammengelegt, stehen beide Nummern da', imRis: 'nein' },
       { name: 'Titel', text: 'der volle Titel', imRis: 'ja' },
       { name: 'Stelle', text: 'wer es veröffentlicht, mit Land oder Bund', imRis: 'ja' },
-      { name: 'Lizenz', text: 'dass man es weiterverwenden darf, am einfachsten mit CC BY 4.0, also frei, wenn man die Quelle nennt. Im RIS gilt das schon für jedes Dokument, überall sonst genügt ein Satz für alle', imRis: 'ja' },
+      { name: 'Lizenz', text: 'dass man es weiterverwenden darf, am einfachsten mit CC BY 4.0, also frei, wenn man die Quelle nennt. Im RIS gilt das schon, überall sonst genügt ein Satz für alle', imRis: 'ja' },
     ],
   },
   {
@@ -321,7 +328,7 @@ export const VISION_VORSCHLAG_DE = {
     ],
   },
   /** `link` leads to our offer to talk (`VISION_MITMACHEN_DE.gespraech`). */
-  lead: { before: 'Für fast alles gibt es schon einen Standard. Nur für die Stellungnahmen gibt es keinen fertigen, dort schlagen wir gemeinsame Felder vor. Beschlossen hat unseren Vorschlag niemand, er ist ein Ausgangspunkt für ein ', link: 'Gespräch', after: '. Ein Klick auf ein Dokument zeigt, was in jeder Angabe steht und ob es sie im RIS heute schon gibt.' },
+  lead: { before: 'Für fast alles gibt es schon einen Standard. Nur für die Stellungnahmen gibt es keinen fertigen, dort schlagen wir gemeinsame Felder vor. Beschlossen hat unseren Vorschlag niemand, er ist ein Ausgangspunkt für ein ', link: 'Gespräch', after: '. Ein Klick auf eine Zeile zeigt, was in jeder Angabe steht und ob es sie im RIS heute schon gibt.' },
   pflicht: 'Keine Angabe bleibt leer. Gibt es etwas nicht, steht dort „keine“. So ist klar, dass es niemand vergessen hat.',
   /** What is online today belongs to it, as it is (maintainer, 25.12.2026). „Nicht bekannt" is no „keine": nobody has looked, or it was never written down. */
   aelteres: 'Auch was heute schon online steht, gehört dazu, und jede Stelle überträgt ihre eigenen Dokumente. Ein älteres wird übernommen, wie es ist, auch als PDF, mit allen Angaben, die es dazu schon gibt. Fehlt eine und lässt sie sich nicht mehr feststellen, steht dort „nicht bekannt“.',

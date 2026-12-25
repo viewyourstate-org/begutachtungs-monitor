@@ -12,6 +12,9 @@ ihm entstehen die Kästchen der Liste („Der Stand bei Bund und Ländern“, `a
   ELI‑DL, den europäischen Standards. Nur vier haben keine (Abschnitt 5).
 - **Sieben Dokumente, ein gemeinsamer Kopf.** Jedes Dokument beginnt mit
   denselben sieben Angaben. Dazu kommen je Dokument höchstens sechs eigene.
+  „Dokument“ meint in diesem Memo die ganze Sache mit ihren Angaben, auch eine
+  Stellungnahme oder das Verfahren. Auf der Seite heißt so nur der Text, den
+  man öffnet (25.12.2026).
 - **Pflicht heißt: Die Angabe steht immer da.** Gibt es etwas nicht, steht
   „keine“. Ein leeres Feld sagt nicht, ob es nichts gibt oder ob es jemand
   vergessen hat.
@@ -55,7 +58,7 @@ Adresse des Gesetzblatts (`eli/lgbl/SA/2025/53`). Werden zwei Entwürfe
 zusammengelegt, nennt die Vorlage beide Nummern.
 
 **Was „Tag“ und „Station davor“ je Dokument sind** (24.12.2026). Auf der Seite
-beginnt jedes Dokument mit diesen beiden Zeilen. Unter „Jedes Dokument“ stehen
+beginnt jedes Dokument mit diesen beiden Zeilen. Unter „Immer dabei“ stehen
 dort nur die fünf Angaben, die überall dasselbe bedeuten (25.12.2026):
 
 | Dokument | Tag | Station davor |
