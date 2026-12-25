@@ -48,14 +48,14 @@ describe('the table', () => {
     expect(antragPathFor('XXVII', 69)?.motion.citation).toBe('1065/A')
     expect(antragPathFor('XXVIII', 69)).toBeNull()
     expect(antragPathFor('XVI', 1)).toBeNull()
-    expect(motionPagePath('XXVII', antragPathFor('XXVII', 69)!)).toBe('/entwuerfe/XXVII/antrag/1065')
+    expect(motionPagePath('XXVII', antragPathFor('XXVII', 69)!)).toBe('/bund/antraege/XXVII/1065')
   })
 
   /* A committee's motion has its page under its Ausschussbericht, as
    * Parliament files it. */
   it('links a committee\'s motion to its own page', () => {
     const committee: MotionPath = { ...antragPathFor('XXVII', 69)!, route: 'ausschussantrag', motion: { ...antragPathFor('XXVII', 69)!.motion, citation: '684 d.B.', inr: 684 } }
-    expect(motionPagePath('XXVIII', committee)).toBe('/entwuerfe/XXVIII/ausschussantrag/684')
+    expect(motionPagePath('XXVIII', committee)).toBe('/bund/ausschussantraege/XXVIII/684')
   })
 
   /* XXVIII/6/ME: the Antrag's 570 words sit in the draft, but they are 3 %
@@ -273,8 +273,8 @@ describe('soleCarriedDraft — the Anträge whose page leads to their draft\'s',
     expect(draftRedirectOf('live')).toEqual({ code: 302, cacheControl: null })
   })
   it('links a motion found some other way to the page it lives on', () => {
-    expect(motionItemPagePath('XXVII', 4095)).toBe('/entwuerfe/XXVII/343')
-    expect(motionItemPagePath('XXVI', 970)).toBe('/entwuerfe/XXVI/antrag/970')
-    expect(motionItemPagePath('XXVIII', 372)).toBe('/entwuerfe/XXVIII/antrag/372')
+    expect(motionItemPagePath('XXVII', 4095)).toBe('/bund/entwuerfe/XXVII/343')
+    expect(motionItemPagePath('XXVI', 970)).toBe('/bund/antraege/XXVI/970')
+    expect(motionItemPagePath('XXVIII', 372)).toBe('/bund/antraege/XXVIII/372')
   })
 })

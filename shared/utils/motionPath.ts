@@ -38,7 +38,7 @@ import type { MotionPath, DraftChain, MotionRoute } from '../types'
 import { ANTRAG_PATHS, ANTRAG_PATHS_MEASURED } from './antragPathTable'
 import { committeeMovedByDe, moversNoteDe } from './clubs'
 import { gapDe } from './gaps'
-import { itemPath } from './procedureRoot'
+import { draftPath, itemPath } from './procedureRoot'
 
 /** From this share of the draft's own Gesetzestext on, the draft took the Antrag route. */
 export const CARRIES_DRAFT_SHARE = 0.5
@@ -296,12 +296,12 @@ export function draftRedirectOf(match: 'measured' | 'live' | null | undefined): 
  */
 export function motionItemPagePath(gp: string, inr: number): string {
   const draft = soleCarriedDraft(ANTRAG_PATHS[gp] ?? {}, gp, 'initiativantrag', inr)
-  return draft ? `/entwuerfe/${draft.gp}/${draft.inr}` : itemPath(gp, 'initiativantrag', inr)
+  return draft ? draftPath(draft.gp, draft.inr) : itemPath(gp, 'initiativantrag', inr)
 }
 
 /**
- * The motion's page in the monitor (`/entwuerfe/<GP>/antrag/<nr>`, a
- * committee's under `/ausschussantrag/<nr>` by its Ausschussbericht), which
+ * The motion's page in the monitor (`/bund/antraege/<GP>/<nr>`, a
+ * committee's under `/bund/ausschussantraege/<GP>/<nr>` by its Ausschussbericht), which
  * the draft's page links instead of Parliament's (22.12.2026): it follows
  * the motion through the Nationalrat and carries Parliament's link itself.
  * Same period as the draft.

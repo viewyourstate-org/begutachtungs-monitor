@@ -15,7 +15,7 @@ import { risSource } from '#shared/utils/provenance'
 
 /**
  * A Landtag's Initiativantrag that carries a draft law (19.12.2026), behind
- * `/entwuerfe/<land>/antrag/<id>`: the smallest page in the skeleton of
+ * `/laender/<land>/antraege/<id>`: the smallest page in the skeleton of
  * every detail page (`DetailPage`, skill `detail-pages`; `docs/decisions/ui.md`,
  * „A Landtag motion's page"). Every motion in a list has a page, as every law
  * has (`docs/decisions/lists.md`, „Every law gets a page; no row links out").

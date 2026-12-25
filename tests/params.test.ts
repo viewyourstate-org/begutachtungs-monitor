@@ -53,7 +53,7 @@ describe('validateGpInrParams', () => {
   })
 
   /* Not a 400: the route params are uppercased BEFORE the pattern is applied,
-   * so `/entwuerfe/xxviii/88` is the same page as `/entwuerfe/XXVIII/88`.
+   * so `/bund/entwuerfe/xxviii/88` is the same page as `/bund/entwuerfe/XXVIII/88`.
    * Links travel in mails and chats, where a client lowercases a URL without
    * asking, and a Roman numeral has no lower case to mean anything else. */
   it('accepts a lowercase period and normalises it', () => {

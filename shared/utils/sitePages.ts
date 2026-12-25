@@ -17,9 +17,10 @@
  * runs on a laptop and asks no source. What is asked is that no part of the
  * path can carry words. Two consequences, both on the safe side:
  *
- * - A Land draft of Niederösterreich is never a page here. The Land names
- *   its pages in words („NOe_KJHG_Aenderung1", „VO_NatSchG_Aenderung"),
- *   which cannot be told from a sentence somebody made up. Whoever reads
+ * - A Land draft of Niederösterreich is never a page here
+ *   (`LAND_NAMED_IN_WORDS`). The Land names its pages in words
+ *   („NOe_KJHG_Aenderung1", „VO_NatSchG_Aenderung"), which cannot be told
+ *   from a sentence somebody made up. Whoever reads
  *   such an entry sees its address, and names the draft in the rewrite if
  *   the concern needs it.
  * - A RIS record's page counts only with an id in one of the two formats
@@ -28,42 +29,32 @@
  *
  * The page a reader met a 404 on is not one either, by definition.
  *
- * A MOVED PAGE STAYS ONE (10.12.2026). An entry written on a list before
- * it moved carries the old address (`/entwuerfe`); `MOVED_PAGES` keeps
- * it a page of the site. The record is separate from the list of
- * templates, which holds only the files under `app/pages`.
+ * A MOVED PAGE STAYS ONE (10.12.2026). An entry written before a page moved
+ * carries its old address (`/entwuerfe`, `/entwuerfe/XXVIII/88`); it is a
+ * page where its present one is (`successorPath`), by the same shapes.
  *
  * HOW IT STAYS IN STEP WITH `app/pages`. `tests/sitePages.test.ts` holds
  * `SITE_PAGE_TEMPLATES` against the files there, so a new page fails the
- * test until it is listed here, and it finds each regex a page's
- * `validate` writes out in this file, so a Land's changed number format
- * fails it too. Where a page validates by a shared function, this file
- * calls the same one; only a proposal's and a citizens' initiative's year
+ * test until it is listed here. Where a page validates by a shared
+ * function (`pageNumbers.ts`, `anliegenRootOf`, …), this file calls the
+ * same one, so a Land's changed number format holds for both; only a
+ * proposal's and a citizens' initiative's year
  * is not held against today, as their pages do: four digits carry no words
  * either way.
  *
  * Pure module: the reading app imports it as it is.
  */
 import type { LandCode } from '../types'
-import { anliegenRootOf } from './anliegen'
 import { euActCelex, euInitiativeId } from './eu'
+import { successorPath } from './formerPaths'
 import { GP_RE, parseInr } from './gp'
-import { LAND_SLUG } from './laender'
-import { LAND_ANTRAEGE_FOLLOWED } from './landAntraege'
-import { WEGE_PATH } from './levelPaths'
-import { movedPageSuccessor } from './movedPages'
-import { itypOfKind } from './procedureRoot'
+import { WEGE_PATH, landOfListSlug } from './levelPaths'
+import { isGazetteNumber, isLandAntragId, isLandDraftNumber } from './pageNumbers'
+import { euActPageKindOf, itemPageKindOf } from './pagePaths'
 
 type Check = (segment: string) => boolean
 
 const matches = (re: RegExp): Check => (segment) => re.test(segment)
-
-/** A year and a number of a Gesetzblatt, as the pages of a law validate them. */
-const isGazetteYear = matches(/^(?:19|20)\d{2}$/)
-const isGazetteNumber = matches(/^[1-9]\d{0,3}$/)
-
-/** A Landtag motion's id (`antragIdOf`), as its page validates it: lower case, digits and single hyphens, 80 at most. */
-const isLandAntragId: Check = (segment) => segment.length <= 80 && /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(segment)
 
 const isGp: Check = (segment) => GP_RE.test(segment.toUpperCase())
 const isInr: Check = (segment) => parseInr(segment) !== null
@@ -75,37 +66,18 @@ const isInr: Check = (segment) => parseInr(segment) !== null
  */
 export const RIS_ISSUED_ID_RE = /^BEGUT_(?:COO_\d{4}_\d{1,4}_\d{1,3}_\d{1,9}|[0-9A-F]{8}_[0-9A-F]{4}_[0-9A-F]{4}_[0-9A-F]{4}_[0-9A-F]{12})$/
 
-/**
- * A Land draft's number, as its page validates it. Null for
- * Niederösterreich: its numbers are page names in words (header).
- */
-const LAND_DRAFT_NUMBER: Record<LandCode, RegExp | null> = {
-  bgld: /^[0-9a-f]{32}$/,
-  ktn: /^(?:\d{1,7}-(?:20\d{2}-)?\d{1,4}|v\d{1,6}|lt\d{1,3}-\d{1,3}-\d{1,4})$/,
-  noe: null,
-  ooe: /^(?:20\d{2}-\d{1,6}|v\d{1,9})$/,
-  sbg: /^\d{1,9}$/,
-  stmk: /^(?:1[78]-)?[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/,
-  t: /^(?:20\d{2}-\d{1,5}|v[0-9a-f]{32})$/,
-  vbg: /^\d{4,10}$/,
-  w: /^20\d{2}\d{3}$/,
-}
+/** The Länder that name their drafts' pages in words (header): no address of such a draft is taken. */
+const LAND_NAMED_IN_WORDS: readonly LandCode[] = ['noe']
 
 interface PageShape {
-  /** The route as its file under `app/pages` writes it: `/entwuerfe/[gp]/[inr]`. */
+  /** The route as its file under `app/pages` writes it: `/bund/entwuerfe/[gp]/[inr]`. */
   template: string
-  /**
-   * Whether the changing parts, in the template's order, name a page. Absent
-   * for a page without any; `null` for a route no address of which is taken
-   * (Niederösterreich's drafts).
-   */
-  params?: ((values: string[]) => boolean) | null
+  /** Whether the changing parts, in the template's order, name a page. Absent for a page without any. */
+  params?: (values: string[]) => boolean
 }
 
 /** One check per changing part, in order. */
 const each = (...checks: Check[]) => (values: string[]) => values.every((value, i) => checks[i]!(value))
-
-const LANDS = Object.keys(LAND_SLUG) as LandCode[]
 
 const SHAPES: PageShape[] = [
   ...[
@@ -114,28 +86,39 @@ const SHAPES: PageShape[] = [
     '/vision', '/vision/aenderungen', '/vision/luecken', WEGE_PATH, '/workshop', '/zahlen', '/zugriffe',
   ].map((template) => ({ template })),
   /* A Land's list (10.12.2026): its slug, one of nine words of the site's own. */
-  { template: '/laender/[land]', params: each((slug) => LANDS.some((land) => LAND_SLUG[land] === slug)) },
+  { template: '/laender/[land]', params: each((slug) => landOfListSlug(slug) !== null) },
   {
-    template: '/anliegen/[gp]/[kind]/[nr]',
-    params: ([gp, kind, nr]) => anliegenRootOf(gp!.toUpperCase(), kind!.toLowerCase(), nr!) !== null,
+    template: '/laender/[land]/entwuerfe/[id]',
+    params: ([slug, id]) => {
+      const land = landOfListSlug(slug!)
+      return land !== null && !LAND_NAMED_IN_WORDS.includes(land) && isLandDraftNumber(land, id!)
+    },
   },
-  { template: '/bundesrecht/[year]/[number]', params: each(isGazetteYear, isGazetteNumber) },
-  { template: '/entwuerfe/[id]', params: each(matches(RIS_ISSUED_ID_RE)) },
-  { template: '/entwuerfe/[gp]/[inr]', params: each(isGp, isInr) },
-  { template: '/entwuerfe/[gp]/[kind]/[inr]', params: each(isGp, (kind) => itypOfKind(kind.toLowerCase()) !== null, isInr) },
-  ...LANDS.flatMap((land): PageShape[] => {
-    const number = LAND_DRAFT_NUMBER[land]
-    return [
-      { template: `/entwuerfe/${LAND_SLUG[land]}/[id]`, params: number ? each(matches(number)) : null },
-      { template: `/entwuerfe/${LAND_SLUG[land]}/lgbl/[year]/[nr]`, params: each(isGazetteYear, isGazetteNumber) },
-      // A Landtag motion's page (19.12.2026), for the Länder whose motions are followed.
-      ...(LAND_ANTRAEGE_FOLLOWED.includes(land) ? [{ template: `/entwuerfe/${LAND_SLUG[land]}/antrag/[id]`, params: each(isLandAntragId) }] : []),
-    ]
-  }),
-  { template: '/eu-recht/[kind]/[year]/[number]', params: ([kind, year, number]) => euActCelex(kind!, year!, number!) !== null },
-  { template: '/eu-recht/buergerinitiative/[year]/[number]', params: each(matches(/^\d{4}$/), matches(/^[1-9]\d{0,5}$/)) },
-  { template: '/eu-recht/initiative/[id]', params: each((id) => euInitiativeId(id) !== null) },
-  { template: '/eu-recht/vorschlag/[year]/[number]', params: each(matches(/^\d{4}$/), matches(/^[1-9]\d{0,3}$/)) },
+  // A Landtag motion's page (19.12.2026), for the Länder whose motions are followed.
+  {
+    template: '/laender/[land]/antraege/[id]',
+    params: ([slug, id]) => {
+      const land = landOfListSlug(slug!)
+      return land !== null && isLandAntragId(land, id!)
+    },
+  },
+  { template: '/laender/[land]/gesetze/[year]/[nr]', params: ([slug, year, nr]) => landOfListSlug(slug!) !== null && isGazetteNumber(year!, nr!) },
+  { template: '/bund/entwuerfe/[id]', params: each(matches(RIS_ISSUED_ID_RE)) },
+  { template: '/bund/entwuerfe/[gp]/[inr]', params: each(isGp, isInr) },
+  { template: '/bund/[kind]/[gp]/[inr]', params: each((word) => itemPageKindOf(word.toLowerCase()) !== null, isGp, isInr) },
+  { template: '/bund/gesetze/[year]/[number]', params: ([year, number]) => isGazetteNumber(year!, number!) },
+  ...['/bund/petitionen', '/bund/buergerinitiativen', '/bund/volksbegehren'].map((list) => ({ template: `${list}/[gp]/[nr]`, params: each(isGp, isInr) })),
+  { template: '/bund/bundesratspetitionen/[nr]', params: each(isInr) },
+  {
+    template: '/eu/[kind]/[year]/[number]',
+    params: ([word, year, number]) => {
+      const kind = euActPageKindOf(word!)
+      return kind !== null && euActCelex(kind, year!, number!) !== null
+    },
+  },
+  { template: '/eu/buergerinitiativen/[year]/[number]', params: each(matches(/^\d{4}$/), matches(/^[1-9]\d{0,5}$/)) },
+  { template: '/eu/initiativen/[id]', params: each((id) => euInitiativeId(id) !== null) },
+  { template: '/eu/vorschlaege/[year]/[number]', params: each(matches(/^\d{4}$/), matches(/^[1-9]\d{0,3}$/)) },
 ]
 
 /** Every route of the site, as its file under `app/pages` writes it; `tests/sitePages.test.ts` holds it against the files. */
@@ -166,11 +149,11 @@ function valuesUnder(template: string, parts: string[]): string[] | null {
  */
 export function isSitePage(path: string): boolean {
   if (!path.startsWith('/')) return false
-  if (movedPageSuccessor(path) !== null) return true
-  const parts = partsOf(path)
+  // The successor's own query (`successorPath`) is no part of the page it names.
+  const present = successorPath(path)?.split('?')[0] ?? path
+  const parts = partsOf(present)
   return SHAPES.some((shape) => {
     const values = valuesUnder(shape.template, parts)
-    if (values === null) return false
-    return shape.params === undefined ? true : shape.params !== null && shape.params(values)
+    return values !== null && (shape.params?.(values) ?? true)
   })
 }

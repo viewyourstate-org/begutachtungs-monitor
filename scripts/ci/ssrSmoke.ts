@@ -81,6 +81,7 @@ import { DATEN_TITLE_DE } from '../../shared/utils/daten'
 import { HOME_DE } from '../../app/utils/home'
 import { LEVEL_PAGES_DE } from '../../app/utils/levelPages'
 import { PAGE_NAME_DE, PAGE_SEARCH_TITLE_DE } from '../../shared/utils/pageNames'
+import { draftPath, risDraftPath } from '../../shared/utils/procedureRoot'
 import { WEGE_PAGE } from '../../app/utils/wege'
 
 const port = Number(argAssigned('port') ?? 3100)
@@ -166,7 +167,7 @@ const ROUTES: Route[] = [
   { path: '/sitemap.xml', marker: '<urlset' },
   // Eine Nummer, die es nicht gibt, ist ein 404 und kein 500 — die
   // Unterscheidung, die `http/params.ts` für Seitenrouten trifft.
-  { path: '/entwuerfe/XXVIII/999999', status: 404 },
+  { path: '/bund/entwuerfe/XXVIII/999999', status: 404 },
 ]
 
 /**
@@ -191,7 +192,7 @@ async function detailRoutes(): Promise<Route[]> {
   }
   const first = drafts.items?.[0]
   if (first) {
-    out.push({ path: `/entwuerfe/${first.gp}/${first.inr}`, marker: '<title>' })
+    out.push({ path: draftPath(first.gp, first.inr), marker: '<title>' })
     for (const part of ['gegenueberstellung', 'konsolidiert', 'diff', 'begruendung']) {
       out.push({ path: `/api/drafts/${first.gp}/${first.inr}/${part}`, json: true })
     }
@@ -201,7 +202,7 @@ async function detailRoutes(): Promise<Route[]> {
   }
   const firstRis = ris.items?.[0]
   if (firstRis) {
-    out.push({ path: `/entwuerfe/${firstRis.id}`, marker: '<title>' })
+    out.push({ path: risDraftPath(firstRis.id), marker: '<title>' })
     for (const part of ['gegenueberstellung', 'konsolidiert']) {
       out.push({ path: `/api/ris-drafts/${firstRis.id}/${part}`, json: true })
     }

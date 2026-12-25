@@ -4,7 +4,6 @@
  * term set — never into one of the list addresses the levels replaced.
  */
 import { describe, expect, it } from 'vitest'
-import { ANLIEGEN_PATH } from '../shared/utils/anliegen'
 import { LAND_CODES } from '../shared/utils/laender'
 import { BUND_ANLIEGEN_PATH, BUND_DRAFTS_PATH, EU_ANLIEGEN_PATH, EU_COUNTRY_PATH, EU_VORHABEN_PATH, LAENDER_DRAFTS_PATH, SITE_LEVELS, SITE_LEVEL_LABEL_DE } from '../shared/utils/levelPaths'
 import { EU_ECI_LIST_DE } from '../app/utils/euEciList'
@@ -43,7 +42,7 @@ describe('the site search groups', () => {
 
   it('never link to a list address the levels replaced', () => {
     // `/eu-recht` is a page again (10.12.2026), „EU-Recht in Österreich".
-    const old = ['/entwuerfe', ANLIEGEN_PATH]
+    const old = ['/entwuerfe', '/anliegen']
     for (const g of SEARCH_GROUPS) {
       const { path } = searchGroupLink(g, 'x')
       for (const o of old) expect(path === o || path.startsWith(`${o}/`), `${g.id} → ${path}`).toBe(false)

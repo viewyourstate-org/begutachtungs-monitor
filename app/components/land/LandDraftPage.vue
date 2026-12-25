@@ -22,7 +22,7 @@ import { landSummaryBlocks } from '~/utils/landSummary'
 import { leadLinkNameDe, summaryLead } from '~/utils/summaryLead'
 
 /**
- * A Land's draft (22.10.2026), behind `/entwuerfe/<land>/<number>`.
+ * A Land's draft (22.10.2026), behind `/laender/<land>/entwuerfe/<number>`.
  *
  * The RIS page's anatomy where the facts are the same kind — header,
  * procedure card, door card while the Frist runs, „Der Entwurf", „Die

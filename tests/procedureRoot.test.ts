@@ -13,7 +13,7 @@ import { statementRowMatchesParent } from '../server/utils/parliament/list142'
 import { refineByCommittee } from '../server/utils/ris/skippedLaws'
 import { DRAFT_LAW_STATIONS, LAW_STATION_LABEL, itemLawScope, lawDiffScopeOf, lawDiffSteps } from '../shared/utils/lawStations'
 import { parliamentDocumentSource } from '../shared/utils/provenance'
-import { itemKindOfLawItem, itemKindOfSegment, itemPath, itypOfKind, lawItemKindOf, meRoot, rootCitation, rootKey, segmentOfItemKind, vorlagePath } from '../shared/utils/procedureRoot'
+import { itemKindOfLawItem, itemKindOfSegment, itemPath, itypOfKind, lawItemKindOf, meRoot, rootCitation, rootKey, vorlagePath } from '../shared/utils/procedureRoot'
 import { beilageCitationDe, buaCitationDe } from '../shared/utils/citations'
 
 /* Live detail JSON of six laws of GP XXVIII without a Begutachtung, cut to
@@ -39,22 +39,21 @@ describe('identity', () => {
     expect(rootCitation({ gp: 'XXVIII', ityp: 'A', inr: 1007 })).toBe('1007/A')
     expect(rootCitation(meRoot('XXVIII', 133))).toBe('133/ME')
   })
-  it('maps the path segment to the item type and back', () => {
+  it('maps the API\'s path segment to the item type', () => {
     expect(itypOfKind('vorlage')).toBe('I')
     expect(itypOfKind('antrag')).toBe('A')
     expect(itypOfKind('me')).toBeNull()
-    expect(vorlagePath('XXVIII', 'A', 372)).toBe('/entwuerfe/XXVIII/antrag/372')
+    expect(vorlagePath('XXVIII', 'A', 372)).toBe('/bund/antraege/XXVIII/372')
   })
-  it('names the kind in the address (14.11.2026)', () => {
+  it('names the kind in the API\'s address in the singular (14.11.2026), in the page\'s in the plural (25.12.2026)', () => {
     expect(itypOfKind('ausschussantrag')).toBe('I')
     expect(itemKindOfSegment('ausschussantrag')).toBe('ausschussantrag')
     expect(itemKindOfSegment('vorlage')).toBe('regierungsvorlage')
     expect(itemKindOfSegment('antrag')).toBe('initiativantrag')
     expect(itemKindOfSegment('regierungsvorlage')).toBeNull()
-    expect(segmentOfItemKind('initiativantrag')).toBe('antrag')
-    expect(itemPath('XXVIII', 'ausschussantrag', 14)).toBe('/entwuerfe/XXVIII/ausschussantrag/14')
+    expect(itemPath('XXVIII', 'ausschussantrag', 14)).toBe('/bund/ausschussantraege/XXVIII/14')
     expect(itypOfKind('bundesratsantrag')).toBe('I')
-    expect(itemPath('XXVII', 'bundesratsantrag', 21)).toBe('/entwuerfe/XXVII/bundesratsantrag/21')
+    expect(itemPath('XXVII', 'bundesratsantrag', 21)).toBe('/bund/bundesratsantraege/XXVII/21')
   })
   it('maps a law row’s kind to the page’s and back, the Bundesrat’s motion included', () => {
     for (const k of ['rv', 'antrag', 'ausschussantrag', 'bundesratsantrag'] as const) expect(lawItemKindOf(itemKindOfLawItem(k))).toBe(k)

@@ -27,7 +27,7 @@ describe('euActPageView', () => {
   const draft = (over: Partial<EuActDraft>): EuActDraft => ({
     key: 'me:XXVIII-147',
     publisher: 'bund',
-    path: '/entwuerfe/XXVIII/147',
+    path: '/bund/entwuerfe/XXVIII/147',
     title: 'Plattformarbeitsgesetz',
     citation: '147/ME',
     kind: 'gesetz',
@@ -49,7 +49,7 @@ describe('euActPageView', () => {
       kind: 'richtlinie',
       label: 'Richtlinie (EU) 2024/1069',
       eurLexUrl: 'https://eur-lex.europa.eu/eli/dir/2024/1069/oj/deu',
-      path: '/eu-recht/richtlinie/2024/1069',
+      path: '/eu/richtlinien/2024/1069',
       adopted: '2024-04-11',
       title: null,
       transposition: { deadline: '2026-05-07', otherDates: [] },
@@ -128,14 +128,14 @@ describe('euActPageView', () => {
       ['Gesetz, mit dem das Salzburger Raumordnungsgesetz 2009 geändert wird', 'Gesetzesentwurf', null, 'Salzburg', { kind: 'unpublished' }],
     ])
     expect(v.entries[1]!.state).toMatchObject({ label: 'Landesgesetzblatt', detail: 'LGBl. Nr. 12/2026', day: '18.02.2026' })
-    expect(v.entries.map((e) => e.to)).toEqual(['/entwuerfe/XXVIII/147', '/entwuerfe/salzburg/35442'])
+    expect(v.entries.map((e) => e.to)).toEqual(['/bund/entwuerfe/XXVIII/147', '/laender/salzburg/entwuerfe/35442'])
   })
 
   it('draws every drawable draft as a lane on one track from the earliest drawn date to the latest, the deadline a tick on each', () => {
     const v = euActPageView(response({
       implementing: [
         draft({}),
-        draft({ key: 'land:ooe-1', publisher: 'ooe', path: '/entwuerfe/oberoesterreich/ooe-1', citation: null, title: 'Landesgesetz über die Grundversorgung (Oö. Grundversorgungsgesetz 2026)', begutachtung: { start: '2026-09-01', end: null }, stand: { date: '2026-10-15', label: 'Beschluss' } }),
+        draft({ key: 'land:ooe-1', publisher: 'ooe', path: '/laender/oberoesterreich/entwuerfe/ooe-1', citation: null, title: 'Landesgesetz über die Grundversorgung (Oö. Grundversorgungsgesetz 2026)', begutachtung: { start: '2026-09-01', end: null }, stand: { date: '2026-10-15', label: 'Beschluss' } }),
       ],
     }))
     const span = day('2026-11-04') - day('2026-05-07')
@@ -234,7 +234,7 @@ describe('euActPageView', () => {
   })
 
   it('lists restating drafts apart and says only what could not be read', () => {
-    const restating = draft({ key: 'r', publisher: 'sbg', title: 'Sbg. Gesetz', path: '/entwuerfe/salzburg/sbg-1', isNew: false })
+    const restating = draft({ key: 'r', publisher: 'sbg', title: 'Sbg. Gesetz', path: '/laender/salzburg/entwuerfe/sbg-1', isNew: false })
     const v = euActPageView(response({
       restating: [restating],
       landsWithout: ['ktn', 't', 'vbg'],
@@ -285,13 +285,13 @@ describe('euActsRows', () => {
       incomplete: [],
       restatingOnly: [],
       acts: [
-        { celex: '32024L1069', kind: 'richtlinie', label: 'Richtlinie (EU) 2024/1069', eurLexUrl: 'x', path: '/eu-recht/richtlinie/2024/1069', adopted: null, title: 'Richtlinie (EU) 2024/1069 des Europäischen Parlaments und des Rates vom 11.\u00a0April 2024 über den Schutz von Personen, die sich öffentlich beteiligen (Text von Bedeutung für den EWR)', transposition: { deadline: '2026-05-07', otherDates: [] }, counts: { bund: 1, laender: 3 }, lands: ['ooe', 'sbg', 'w'] },
-        { celex: '32023R1114', kind: 'verordnung', label: 'Verordnung (EU) 2023/1114', eurLexUrl: 'y', path: '/eu-recht/verordnung/2023/1114', adopted: null, title: null, transposition: null, counts: { bund: 2, laender: 0 }, lands: [] },
+        { celex: '32024L1069', kind: 'richtlinie', label: 'Richtlinie (EU) 2024/1069', eurLexUrl: 'x', path: '/eu/richtlinien/2024/1069', adopted: null, title: 'Richtlinie (EU) 2024/1069 des Europäischen Parlaments und des Rates vom 11.\u00a0April 2024 über den Schutz von Personen, die sich öffentlich beteiligen (Text von Bedeutung für den EWR)', transposition: { deadline: '2026-05-07', otherDates: [] }, counts: { bund: 1, laender: 3 }, lands: ['ooe', 'sbg', 'w'] },
+        { celex: '32023R1114', kind: 'verordnung', label: 'Verordnung (EU) 2023/1114', eurLexUrl: 'y', path: '/eu/verordnungen/2023/1114', adopted: null, title: null, transposition: null, counts: { bund: 2, laender: 0 }, lands: [] },
       ],
     }
     expect(euActsRows(r)).toEqual([
-      { key: '32024L1069', label: 'Richtlinie (EU) 2024/1069', path: '/eu-recht/richtlinie/2024/1069', subject: 'über den Schutz von Personen, die sich öffentlich beteiligen', state: { label: 'Umsetzungsfrist', detail: 'bis 07.05.2026', tone: 'inactive', actionable: false }, counts: '1 Entwurf des Bundes · 3 Entwürfe der Länder', lands: ['Oberösterreich', 'Salzburg', 'Wien'], drafts: { value: '4', counted: true, detail: 'Bund 1 · Länder 3', said: '1 Entwurf des Bundes · 3 Entwürfe der Länder (Oberösterreich, Salzburg, Wien)' }, landsLine: 'Länder: Oberösterreich, Salzburg, Wien' },
-      { key: '32023R1114', label: 'Verordnung (EU) 2023/1114', path: '/eu-recht/verordnung/2023/1114', subject: null, state: { label: 'Gilt unmittelbar', detail: 'keine Umsetzungsfrist', tone: 'inactive', actionable: false }, counts: '2 Entwürfe des Bundes', lands: [], drafts: { value: '2', counted: true, detail: 'Bund', said: '2 Entwürfe des Bundes' }, landsLine: null },
+      { key: '32024L1069', label: 'Richtlinie (EU) 2024/1069', path: '/eu/richtlinien/2024/1069', subject: 'über den Schutz von Personen, die sich öffentlich beteiligen', state: { label: 'Umsetzungsfrist', detail: 'bis 07.05.2026', tone: 'inactive', actionable: false }, counts: '1 Entwurf des Bundes · 3 Entwürfe der Länder', lands: ['Oberösterreich', 'Salzburg', 'Wien'], drafts: { value: '4', counted: true, detail: 'Bund 1 · Länder 3', said: '1 Entwurf des Bundes · 3 Entwürfe der Länder (Oberösterreich, Salzburg, Wien)' }, landsLine: 'Länder: Oberösterreich, Salzburg, Wien' },
+      { key: '32023R1114', label: 'Verordnung (EU) 2023/1114', path: '/eu/verordnungen/2023/1114', subject: null, state: { label: 'Gilt unmittelbar', detail: 'keine Umsetzungsfrist', tone: 'inactive', actionable: false }, counts: '2 Entwürfe des Bundes', lands: [], drafts: { value: '2', counted: true, detail: 'Bund', said: '2 Entwürfe des Bundes' }, landsLine: null },
     ])
   })
 })
@@ -353,9 +353,9 @@ describe('the overview\'s tabs and orders', () => {
 
 describe('the fold of acts drafts only restate', () => {
   const restating = [
-    { celex: '32009L0043', kind: 'richtlinie', label: 'Richtlinie 2009/43/EG', eurLexUrl: 'x', path: '/eu-recht/richtlinie/2009/43', adopted: null, title: null, transposition: { deadline: '2011-06-30', otherDates: [] }, counts: { bund: 3, laender: 1 }, lands: ['sbg'] },
-    { celex: '32016R0679', kind: 'verordnung', label: 'Verordnung (EU) 2016/679', eurLexUrl: 'y', path: '/eu-recht/verordnung/2016/679', adopted: null, title: null, transposition: null, counts: { bund: 1, laender: 0 }, lands: [] },
-    { celex: '32014L0024', kind: 'richtlinie', label: 'Richtlinie 2014/24/EU', eurLexUrl: 'z', path: '/eu-recht/richtlinie/2014/24', adopted: null, title: null, transposition: null, counts: { bund: 0, laender: 2 }, lands: ['bgld', 'ktn'] },
+    { celex: '32009L0043', kind: 'richtlinie', label: 'Richtlinie 2009/43/EG', eurLexUrl: 'x', path: '/eu/richtlinien/2009/43', adopted: null, title: null, transposition: { deadline: '2011-06-30', otherDates: [] }, counts: { bund: 3, laender: 1 }, lands: ['sbg'] },
+    { celex: '32016R0679', kind: 'verordnung', label: 'Verordnung (EU) 2016/679', eurLexUrl: 'y', path: '/eu/verordnungen/2016/679', adopted: null, title: null, transposition: null, counts: { bund: 1, laender: 0 }, lands: [] },
+    { celex: '32014L0024', kind: 'richtlinie', label: 'Richtlinie 2014/24/EU', eurLexUrl: 'z', path: '/eu/richtlinien/2014/24', adopted: null, title: null, transposition: null, counts: { bund: 0, laender: 2 }, lands: ['bgld', 'ktn'] },
   ] satisfies EuActsResponse['restatingOnly']
 
   it('counts restating drafts, never Länder, in the dative after „wiederholt in"', () => {
@@ -366,9 +366,9 @@ describe('the fold of acts drafts only restate', () => {
 
   it('gives the rows the overview\'s anatomy and order; a directive without a date says „keine bekannt"', () => {
     expect(euRestatingRows({ restatingOnly: restating }, '2026-11-16')).toEqual([
-      { key: '32009L0043', label: 'Richtlinie 2009/43/EG', path: '/eu-recht/richtlinie/2009/43', subject: null, state: { label: 'Umsetzungsfrist', detail: 'bis 30.06.2011', tone: 'inactive', actionable: false }, counts: 'wiederholt in 3 Entwürfen des Bundes und 1 Entwurf der Länder', lands: ['Salzburg'], drafts: { value: '4', counted: true, detail: 'Bund 3 · Länder 1', said: 'wiederholt in 3 Entwürfen des Bundes und 1 Entwurf der Länder (Salzburg)' }, landsLine: 'Länder: Salzburg' },
-      { key: '32014L0024', label: 'Richtlinie 2014/24/EU', path: '/eu-recht/richtlinie/2014/24', subject: null, state: { label: 'Umsetzungsfrist', detail: 'keine bekannt', tone: 'inactive', actionable: false }, counts: 'wiederholt in 2 Entwürfen der Länder', lands: ['Burgenland', 'Kärnten'], drafts: { value: '2', counted: true, detail: 'Länder', said: 'wiederholt in 2 Entwürfen der Länder (Burgenland, Kärnten)' }, landsLine: 'Länder: Burgenland, Kärnten' },
-      { key: '32016R0679', label: 'Verordnung (EU) 2016/679', path: '/eu-recht/verordnung/2016/679', subject: null, state: { label: 'Gilt unmittelbar', detail: 'keine Umsetzungsfrist', tone: 'inactive', actionable: false }, counts: 'wiederholt in 1 Entwurf des Bundes', lands: [], drafts: { value: '1', counted: true, detail: 'Bund', said: 'wiederholt in 1 Entwurf des Bundes' }, landsLine: null },
+      { key: '32009L0043', label: 'Richtlinie 2009/43/EG', path: '/eu/richtlinien/2009/43', subject: null, state: { label: 'Umsetzungsfrist', detail: 'bis 30.06.2011', tone: 'inactive', actionable: false }, counts: 'wiederholt in 3 Entwürfen des Bundes und 1 Entwurf der Länder', lands: ['Salzburg'], drafts: { value: '4', counted: true, detail: 'Bund 3 · Länder 1', said: 'wiederholt in 3 Entwürfen des Bundes und 1 Entwurf der Länder (Salzburg)' }, landsLine: 'Länder: Salzburg' },
+      { key: '32014L0024', label: 'Richtlinie 2014/24/EU', path: '/eu/richtlinien/2014/24', subject: null, state: { label: 'Umsetzungsfrist', detail: 'keine bekannt', tone: 'inactive', actionable: false }, counts: 'wiederholt in 2 Entwürfen der Länder', lands: ['Burgenland', 'Kärnten'], drafts: { value: '2', counted: true, detail: 'Länder', said: 'wiederholt in 2 Entwürfen der Länder (Burgenland, Kärnten)' }, landsLine: 'Länder: Burgenland, Kärnten' },
+      { key: '32016R0679', label: 'Verordnung (EU) 2016/679', path: '/eu/verordnungen/2016/679', subject: null, state: { label: 'Gilt unmittelbar', detail: 'keine Umsetzungsfrist', tone: 'inactive', actionable: false }, counts: 'wiederholt in 1 Entwurf des Bundes', lands: [], drafts: { value: '1', counted: true, detail: 'Bund', said: 'wiederholt in 1 Entwurf des Bundes' }, landsLine: null },
     ])
   })
 

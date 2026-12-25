@@ -11,6 +11,7 @@ import {
   relatedGpSuffixDe,
 } from '~/utils/outcomes'
 import { CHECK_DE, checkLinkDe } from '#shared/utils/bedingungen'
+import { draftPath } from '#shared/utils/procedureRoot'
 import { parliamentDocumentSource } from '#shared/utils/provenance'
 import { PARLIAMENT_HISTORY_SOURCES } from '~/utils/spine'
 import { TERMS } from '~/utils/terms'
@@ -234,7 +235,7 @@ const sources = computed(() =>
           <template v-if="view.named.linkedDrafts.length">
             <p v-for="l in view.named.linkedDrafts" :key="`${l.gp}-${l.inr}`">
               <NuxtLink
-                :to="`/entwuerfe/${l.gp}/${l.inr}`"
+                :to="draftPath(l.gp, l.inr)"
                 class="link-inline"
               >{{ l.citation }}</NuxtLink>{{ relatedGpSuffixDe(l.gp, draft.gp) }}, {{ l.title }}
             </p>
@@ -247,7 +248,7 @@ const sources = computed(() =>
         <template v-if="draft.successor" #value-nachfolger>
           <p>
             <NuxtLink
-              :to="`/entwuerfe/${draft.successor.gp}/${draft.successor.inr}`"
+              :to="draftPath(draft.successor.gp, draft.successor.inr)"
               class="link-inline"
             >{{ draft.successor.citation }}</NuxtLink>{{ relatedGpSuffixDe(draft.successor.gp, draft.gp) }}, eingelangt am
             {{ formatDateDe(draft.successor.arrivedAt) }}

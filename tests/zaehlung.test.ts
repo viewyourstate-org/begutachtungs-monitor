@@ -46,8 +46,8 @@ describe('klassifiziere', () => {
     expect(k('/laender/alle')).toEqual({ klasse: 'entwuerfe-laender' })
     expect(k('/laender/salzburg')).toEqual({ klasse: 'entwuerfe-laender' })
     expect(k('/laender/Wien/?art=gesetz')).toEqual({ klasse: 'entwuerfe-laender' })
-    expect(k('/entwuerfe/XXVIII/88')).toEqual({ klasse: 'entwurf-bund' })
-    expect(k('/entwuerfe/BEGUT_COO_2026_100_2_1234567')).toEqual({ klasse: 'entwurf-bund' })
+    expect(k('/bund/entwuerfe/XXVIII/88')).toEqual({ klasse: 'entwurf-bund' })
+    expect(k('/bund/entwuerfe/BEGUT_COO_2026_100_2_1234567')).toEqual({ klasse: 'entwurf-bund' })
     expect(k('/wege')).toEqual({ klasse: 'wege' })
     // The EU's ways, a page of their own from 16.11.2026 to 10.12.2026; now a 301, never counted, and no longer its class.
     expect(k('/eu-recht/wege')?.klasse).not.toBe('eu-wege')
@@ -73,16 +73,16 @@ describe('klassifiziere', () => {
     // page; the Commission's windows on `/eu/vorhaben` are a page of their own (10.12.2026).
     expect(k('/eu-recht')).toEqual({ klasse: 'eu-recht' })
     expect(k('/eu/vorhaben')).toEqual({ klasse: 'eu-vorhaben' })
-    expect(k('/eu-recht/richtlinie/2024/1069')).toEqual({ klasse: 'eu-recht' })
+    expect(k('/eu/richtlinien/2024/1069')).toEqual({ klasse: 'eu-recht' })
     expect(k('/eu/anliegen')).toEqual({ klasse: 'eu-anliegen' })
-    expect(k('/eu-recht/initiative/18953')).toEqual({ klasse: 'eu-initiative' })
-    expect(k('/eu-recht/vorschlag/2026/780')).toEqual({ klasse: 'eu-vorschlag' })
-    expect(k('/eu-recht/buergerinitiative/2022/2')).toEqual({ klasse: 'eu-buergerinitiative' })
+    expect(k('/eu/initiativen/18953')).toEqual({ klasse: 'eu-initiative' })
+    expect(k('/eu/vorschlaege/2026/780')).toEqual({ klasse: 'eu-vorschlag' })
+    expect(k('/eu/buergerinitiativen/2022/2')).toEqual({ klasse: 'eu-buergerinitiative' })
     expect(k('/feed.xml', 'application/rss+xml')).toEqual({ klasse: 'feed' })
     expect(k('/kalender.ics', 'text/calendar')).toEqual({ klasse: 'kalender' })
-    expect(k('/entwuerfe/XXVIII/88/frist.ics', 'text/calendar')).toEqual({ klasse: 'frist-kalender' })
-    expect(k('/entwuerfe/salzburg/2026001/frist.ics', 'text/calendar')).toEqual({ klasse: 'frist-kalender' })
-    expect(k('/entwuerfe/BEGUT_X/frist.ics', 'text/calendar')).toEqual({ klasse: 'frist-kalender' })
+    expect(k('/bund/entwuerfe/XXVIII/88/frist.ics', 'text/calendar')).toEqual({ klasse: 'frist-kalender' })
+    expect(k('/laender/salzburg/entwuerfe/2026001/frist.ics', 'text/calendar')).toEqual({ klasse: 'frist-kalender' })
+    expect(k('/bund/entwuerfe/BEGUT_X/frist.ics', 'text/calendar')).toEqual({ klasse: 'frist-kalender' })
   })
 
   it('names no page class for the old list addresses, which answer a 301 that is never counted (10.12.2026)', () => {
@@ -93,51 +93,64 @@ describe('klassifiziere', () => {
     }
   })
 
-  it('counts every item page /entwuerfe/<gp>/<kind>/<nr> as vorlage-bund, whatever the kind', () => {
-    expect(k('/entwuerfe/XXVIII/vorlage/589')).toEqual({ klasse: 'vorlage-bund' })
-    expect(k('/entwuerfe/XXVIII/antrag/372')).toEqual({ klasse: 'vorlage-bund' })
-    expect(k('/entwuerfe/XXVIII/ausschussantrag/14')).toEqual({ klasse: 'vorlage-bund' })
-    expect(k('/entwuerfe/XXVIII/staatsvertrag/119')).toEqual({ klasse: 'vorlage-bund' })
-    expect(k('/entwuerfe/XXVIII/Vorlage/589/')).toEqual({ klasse: 'vorlage-bund' })
-    // Three segments the router does not know stay where they were.
-    expect(k('/entwuerfe/XXVIII/me/88')).toEqual({ klasse: 'sonstige' })
-    expect(k('/entwuerfe/XXVIII/88/frist.ics', 'text/calendar')).toEqual({ klasse: 'frist-kalender' })
+  it('names no page class for a former address of one page, which answers a 301 too (25.12.2026)', () => {
+    for (const path of ['/entwuerfe/XXVIII/88', '/entwuerfe/XXVIII/vorlage/589', '/entwuerfe/wien/2026012', '/entwuerfe/tirol/lgbl/2024/3', '/bundesrecht/2026/5', '/anliegen/XXVIII/petition/21', '/eu-recht/richtlinie/2024/1069', '/eu-recht/initiative/18953']) {
+      expect(k(path, null), path).toBeNull()
+      expect(k(path), path).toEqual({ klasse: 'sonstige' })
+    }
+  })
+
+  it('counts every item page /bund/<kind>/<gp>/<nr> as vorlage-bund, whatever the kind', () => {
+    expect(k('/bund/vorlagen/XXVIII/589')).toEqual({ klasse: 'vorlage-bund' })
+    expect(k('/bund/antraege/XXVIII/372')).toEqual({ klasse: 'vorlage-bund' })
+    expect(k('/bund/ausschussantraege/XXVIII/14')).toEqual({ klasse: 'vorlage-bund' })
+    expect(k('/bund/staatsvertraege/XXVIII/119')).toEqual({ klasse: 'vorlage-bund' })
+    expect(k('/bund/bundesratsantraege/XXVIII/3')).toEqual({ klasse: 'vorlage-bund' })
+    expect(k('/bund/Vorlagen/XXVIII/589/')).toEqual({ klasse: 'vorlage-bund' })
+    // A Landtag motion counts here since 19.12.2026, when its address too read „…/antrag/<nr>“.
+    expect(k('/laender/steiermark/antraege/xix-1784-1')).toEqual({ klasse: 'vorlage-bund' })
+    // A word or a depth the router does not know is no page of a class.
+    expect(k('/bund/vorlage/XXVIII/589')).toEqual({ klasse: 'sonstige' })
+    expect(k('/bund/entwuerfe/XXVIII/me/88')).toEqual({ klasse: 'sonstige' })
+    expect(k('/bund/vorlagen/XXVIII')).toEqual({ klasse: 'sonstige' })
+    expect(k('/bund/entwuerfe/XXVIII/88/frist.ics', 'text/calendar')).toEqual({ klasse: 'frist-kalender' })
   })
 
   it('counts a Grundsatzgesetz\'s page and a Landesgesetz\'s page each under a class of its own (11.12.2026)', () => {
-    expect(k('/bundesrecht/2026/5')).toEqual({ klasse: 'grundsatzgesetz' })
-    expect(k('/bundesrecht/2026/5/')).toEqual({ klasse: 'grundsatzgesetz' })
-    expect(k('/entwuerfe/salzburg/lgbl/2026/57')).toEqual({ klasse: 'landesgesetz' })
-    expect(k('/entwuerfe/Tirol/LGBl/2024/3')).toEqual({ klasse: 'landesgesetz' })
+    expect(k('/bund/gesetze/2026/5')).toEqual({ klasse: 'grundsatzgesetz' })
+    expect(k('/bund/gesetze/2026/5/')).toEqual({ klasse: 'grundsatzgesetz' })
+    expect(k('/laender/salzburg/gesetze/2026/57')).toEqual({ klasse: 'landesgesetz' })
+    expect(k('/laender/Tirol/Gesetze/2024/3')).toEqual({ klasse: 'landesgesetz' })
     // Another depth, or a slug that names no Land, stays where it was.
-    expect(k('/bundesrecht/2026')).toEqual({ klasse: 'sonstige' })
-    expect(k('/entwuerfe/nirgendwo/lgbl/2026/57')).toEqual({ klasse: 'sonstige' })
+    expect(k('/bund/gesetze/2026')).toEqual({ klasse: 'sonstige' })
+    expect(k('/laender/nirgendwo/gesetze/2026/57')).toEqual({ klasse: 'sonstige' })
   })
 
   it('counts the list of Anliegen as anliegen, and every item page as anliegen-gegenstand, whatever the kind', () => {
     expect(k('/bund/anliegen')).toEqual({ klasse: 'anliegen' })
     expect(k('/bund/anliegen/?art=petition')).toEqual({ klasse: 'anliegen' })
-    expect(k('/anliegen/XXVIII/petition/21')).toEqual({ klasse: 'anliegen-gegenstand' })
-    expect(k('/anliegen/XXVIII/buergerinitiative/5')).toEqual({ klasse: 'anliegen-gegenstand' })
-    expect(k('/anliegen/XXVIII/volksbegehren/98')).toEqual({ klasse: 'anliegen-gegenstand' })
-    expect(k('/anliegen/BR/petition-bundesrat/56')).toEqual({ klasse: 'anliegen-gegenstand' })
-    expect(k('/anliegen/XXVIII/Petition/21/')).toEqual({ klasse: 'anliegen-gegenstand' })
+    expect(k('/bund/petitionen/XXVIII/21')).toEqual({ klasse: 'anliegen-gegenstand' })
+    expect(k('/bund/buergerinitiativen/XXVIII/5')).toEqual({ klasse: 'anliegen-gegenstand' })
+    expect(k('/bund/volksbegehren/XXVIII/98')).toEqual({ klasse: 'anliegen-gegenstand' })
+    expect(k('/bund/bundesratspetitionen/56')).toEqual({ klasse: 'anliegen-gegenstand' })
+    expect(k('/bund/Petitionen/XXVIII/21/')).toEqual({ klasse: 'anliegen-gegenstand' })
     // A kind the router does not know, or a path of another depth, stays where it was.
-    expect(k('/anliegen/XXVIII/vorlage/98')).toEqual({ klasse: 'sonstige' })
-    expect(k('/anliegen/XXVIII/petition')).toEqual({ klasse: 'sonstige' })
+    expect(k('/bund/anliegen/XXVIII/98')).toEqual({ klasse: 'sonstige' })
+    expect(k('/bund/petitionen/XXVIII')).toEqual({ klasse: 'sonstige' })
+    expect(k('/bund/bundesratspetitionen/BR/56')).toEqual({ klasse: 'sonstige' })
     expect(k('/api/anliegen?gp=XXVIII')).toBeNull()
   })
 
   it('gives each of the nine Länder its code', () => {
-    expect(k('/entwuerfe/burgenland/12')).toEqual({ klasse: 'entwurf-land', land: 'bgld' })
-    expect(k('/entwuerfe/kaernten/12')).toEqual({ klasse: 'entwurf-land', land: 'ktn' })
-    expect(k('/entwuerfe/niederoesterreich/12')).toEqual({ klasse: 'entwurf-land', land: 'noe' })
-    expect(k('/entwuerfe/oberoesterreich/12')).toEqual({ klasse: 'entwurf-land', land: 'ooe' })
-    expect(k('/entwuerfe/salzburg/12')).toEqual({ klasse: 'entwurf-land', land: 'sbg' })
-    expect(k('/entwuerfe/steiermark/12')).toEqual({ klasse: 'entwurf-land', land: 'stmk' })
-    expect(k('/entwuerfe/tirol/12')).toEqual({ klasse: 'entwurf-land', land: 't' })
-    expect(k('/entwuerfe/vorarlberg/12')).toEqual({ klasse: 'entwurf-land', land: 'vbg' })
-    expect(k('/entwuerfe/Wien/12/')).toEqual({ klasse: 'entwurf-land', land: 'w' })
+    expect(k('/laender/burgenland/entwuerfe/12')).toEqual({ klasse: 'entwurf-land', land: 'bgld' })
+    expect(k('/laender/kaernten/entwuerfe/12')).toEqual({ klasse: 'entwurf-land', land: 'ktn' })
+    expect(k('/laender/niederoesterreich/entwuerfe/12')).toEqual({ klasse: 'entwurf-land', land: 'noe' })
+    expect(k('/laender/oberoesterreich/entwuerfe/12')).toEqual({ klasse: 'entwurf-land', land: 'ooe' })
+    expect(k('/laender/salzburg/entwuerfe/12')).toEqual({ klasse: 'entwurf-land', land: 'sbg' })
+    expect(k('/laender/steiermark/entwuerfe/12')).toEqual({ klasse: 'entwurf-land', land: 'stmk' })
+    expect(k('/laender/tirol/entwuerfe/12')).toEqual({ klasse: 'entwurf-land', land: 't' })
+    expect(k('/laender/vorarlberg/entwuerfe/12')).toEqual({ klasse: 'entwurf-land', land: 'vbg' })
+    expect(k('/laender/Wien/entwuerfe/12/')).toEqual({ klasse: 'entwurf-land', land: 'w' })
   })
 
   it('counts nothing that is not a page', () => {

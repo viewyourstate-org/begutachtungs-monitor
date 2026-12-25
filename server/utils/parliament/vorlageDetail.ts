@@ -10,7 +10,7 @@ import type { MotionRoute, NotFollowedData, ProcedureItemKind, ProcedureRoot, Vo
 import { draftCarriedBy, draftsCarriedBy, motionItemPagePath, soleCarriedDraft } from '#shared/utils/motionPath'
 import { ANTRAG_PATHS } from '#shared/utils/antragPathTable'
 import { budgetExemptReason } from '#shared/utils/budgetExempt'
-import { itemPath, lawItemKindOf, parliamentItemUrl, rootCitation, vorlagePath } from '#shared/utils/procedureRoot'
+import { draftPath, itemPath, lawItemKindOf, parliamentItemUrl, rootCitation, vorlagePath } from '#shared/utils/procedureRoot'
 import { withinBudget } from '../http/budget'
 import { getFederalLaws } from '../ris/skippedLawsService'
 import { enactmentOfItem } from './draftDetail'
@@ -97,7 +97,7 @@ async function lawPathOfEbr(root: VorlageRoot, content: EbrContent): Promise<str
   const back = findBundesratObjection(lawContent?.phase)?.ebr
   if (back && (back.gp !== root.gp || back.inr !== root.inr)) return null
   const draft = lawKind === 'regierungsvorlage' ? draftOfPreconst(lawContent?.preconst) : null
-  if (draft) return `/entwuerfe/${draft.gp}/${draft.inr}`
+  if (draft) return draftPath(draft.gp, draft.inr)
   return lawKind === 'initiativantrag' ? motionItemPagePath(law.gp, law.inr) : itemPath(law.gp, lawKind, law.inr)
 }
 

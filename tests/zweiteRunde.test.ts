@@ -62,7 +62,7 @@ describe('the rows', () => {
     expect(answer.items.map((i) => [i.kind, i.variant, i.consultation])).toEqual([['bundesratsantrag', 'bundesrat', { kind: 'unknown' }]])
     const view = viewOfVorlage(answer.items[0]!)
     expect(view.kindLabel).toBe('Gesetzesantrag des Bundesrates')
-    expect(view.to).toBe('/entwuerfe/XXVIII/bundesratsantrag/21')
+    expect(view.to).toBe('/bund/bundesratsantraege/XXVIII/21')
     expect(viewOfVorlage({ ...answer.items[0]!, variant: 'drittel' }).kindLabel).toBe('Gesetzesantrag von Mitgliedern des Bundesrates')
   })
 

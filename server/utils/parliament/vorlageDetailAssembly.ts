@@ -8,7 +8,7 @@
  */
 import type { BundesratMotionVariant, DraftDocument, EnactmentInfo, ProcedureItemKind, ProcedureRoot, RelatedItem, TreatyKind, VorlageDetail } from '../../../shared/types'
 import { gpHasEnded } from '../../../shared/utils/gp'
-import { itemPath, parliamentItemUrl, rootCitation } from '../../../shared/utils/procedureRoot'
+import { draftPath, itemPath, parliamentItemUrl, rootCitation } from '../../../shared/utils/procedureRoot'
 import { CLUB_NAMES } from '../../../shared/utils/clubs'
 import { motionItemPagePath } from '../../../shared/utils/motionPath'
 import { mapDocuments, readCommitteeConsultation, type RawDocumentGroup, type RawPhase } from './detailJson'
@@ -192,9 +192,9 @@ export async function relatedWithPages(
         kind,
         // An Antrag that is one draft lives on the draft's page (`motionItemPagePath`).
         path: draft
-          ? `/entwuerfe/${draft.gp}/${draft.inr}`
+          ? draftPath(draft.gp, draft.inr)
           : kind === 'initiativantrag' ? motionItemPagePath(item.gp, item.inr) : kind ? itemPath(item.gp, kind, item.inr) : null,
-        consultedDraft: consulted ? { gp: consulted.gp, inr: consulted.inr, path: `/entwuerfe/${consulted.gp}/${consulted.inr}` } : null,
+        consultedDraft: consulted ? { gp: consulted.gp, inr: consulted.inr, path: draftPath(consulted.gp, consulted.inr) } : null,
       })
     } catch {
       resolved.push(item)
@@ -397,8 +397,8 @@ export function assembleVorlageDetail(input: VorlageDetailInputs): VorlageDetail
     committeeConsultation,
     gpEnded: gpHasEnded(root.gp, currentGp),
     draftPath: draft
-      ? `/entwuerfe/${draft.gp}/${draft.inr}`
-      : input.soleDraft ? `/entwuerfe/${input.soleDraft.gp}/${input.soleDraft.inr}` : null,
+      ? draftPath(draft.gp, draft.inr)
+      : input.soleDraft ? draftPath(input.soleDraft.gp, input.soleDraft.inr) : null,
     draftPathMatch: !draft && input.soleDraft ? input.soleDraft.match : null,
   }
 }

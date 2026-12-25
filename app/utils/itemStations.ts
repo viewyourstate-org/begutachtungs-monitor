@@ -4,7 +4,7 @@
  * draft, a motion, a treaty — named once (22.12.2026).
  *
  * Two pages draw these sections for such an item: its own page
- * (`/entwuerfe/<GP>/<kind>/<nr>`) and, since 22.12.2026, the page of a
+ * (`/bund/<kind>/<GP>/<nr>`) and, since 22.12.2026, the page of a
  * Ministerialentwurf whose text a motion carried whole (`MotionRecord`).
  * Both must say the same about the same motion: whose text Parliament had,
  * where every comparison starts and what it calls that text, which versions

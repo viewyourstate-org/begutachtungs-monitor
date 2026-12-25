@@ -46,7 +46,7 @@ describe('buildRssFeed', () => {
     expect(xml).toContain('<?xml version="1.0" encoding="UTF-8"?>')
     expect(xml).toContain(`<atom:link href="${SITE}/feed.xml" rel="self"`)
     expect(xml).toContain('<title>88/ME: Bäckerei &amp; Konditorei – Frist 08.04.</title>')
-    expect(xml).toContain(`<link>${SITE}/entwuerfe/XXVIII/88</link>`)
+    expect(xml).toContain(`<link>${SITE}/bund/entwuerfe/XXVIII/88</link>`)
     // Identity, not address: the same string the ICS feed uses as UID, so a
     // route rename never costs subscribers their read-state again.
     expect(xml).toContain('<guid isPermaLink="false">me-XXVIII-88@begutachtungs-monitor.at</guid>')
@@ -133,16 +133,16 @@ describe('buildRssFeed', () => {
 
 describe('buildSitemap', () => {
   it('adds the pages of the laws without a draft after the drafts', () => {
-    const xml = buildSitemap(SITE, [draft()], [], [], [], ['/entwuerfe/XXVIII/antrag/408', '/entwuerfe/wien/lgbl/2026/44'])
-    expect(xml).toContain(`<loc>${SITE}/entwuerfe/XXVIII/antrag/408</loc>`)
-    expect(xml).toContain(`<loc>${SITE}/entwuerfe/wien/lgbl/2026/44</loc>`)
+    const xml = buildSitemap(SITE, [draft()], [], [], [], ['/bund/antraege/XXVIII/408', '/laender/wien/gesetze/2026/44'])
+    expect(xml).toContain(`<loc>${SITE}/bund/antraege/XXVIII/408</loc>`)
+    expect(xml).toContain(`<loc>${SITE}/laender/wien/gesetze/2026/44</loc>`)
   })
 
   it('lists the Bund\'s Anliegen always, and the Anliegen pages it is given after everything else', () => {
     expect(buildSitemap(SITE, [])).toContain(`<loc>${SITE}${BUND_ANLIEGEN_PATH}</loc>`)
-    const xml = buildSitemap(SITE, [], [], [], [], [], ['/anliegen/XXVIII/petition/21', '/anliegen/XXVIII/volksbegehren/98'])
-    expect(xml).toContain(`<loc>${SITE}/anliegen/XXVIII/petition/21</loc>`)
-    expect(xml).toContain(`<loc>${SITE}/anliegen/XXVIII/volksbegehren/98</loc>`)
+    const xml = buildSitemap(SITE, [], [], [], [], [], ['/bund/petitionen/XXVIII/21', '/bund/volksbegehren/XXVIII/98'])
+    expect(xml).toContain(`<loc>${SITE}/bund/petitionen/XXVIII/21</loc>`)
+    expect(xml).toContain(`<loc>${SITE}/bund/volksbegehren/XXVIII/98</loc>`)
     expect(xml.match(/<loc>/g)).toHaveLength(35)
   })
 
@@ -161,7 +161,7 @@ describe('buildSitemap', () => {
     expect(xml).toContain(`<loc>${SITE}/impressum</loc>`)
     expect(xml).toContain(`<loc>${SITE}/zugriffe</loc>`)
     expect(xml).toContain(`<loc>${SITE}/datenschutz</loc>`)
-    expect(xml).toContain(`<loc>${SITE}/entwuerfe/XXVIII/88</loc>`)
+    expect(xml).toContain(`<loc>${SITE}/bund/entwuerfe/XXVIII/88</loc>`)
   })
 
   it('lists the levels\' pages and their lists, and none of their old addresses, which redirect (10.12.2026)', () => {
@@ -186,26 +186,26 @@ describe('buildSitemap', () => {
     expect(buildSitemap(SITE, [])).toContain(`<loc>${SITE}${EU_COUNTRY_PATH}</loc>`)
     // The EU's „Wege der Gesetzgebung“ stood beside the country's from 16.11.2026; on /wege since 10.12.2026, the old address a 301.
     expect(buildSitemap(SITE, [])).not.toContain(`<loc>${SITE}/eu-recht/wege</loc>`)
-    const xml = buildSitemap(SITE, [], [], ['/eu-recht/richtlinie/2024/1069', '/eu-recht/verordnung/2022/2554'])
-    expect(xml).toContain(`<loc>${SITE}/eu-recht/richtlinie/2024/1069</loc>`)
-    expect(xml).toContain(`<loc>${SITE}/eu-recht/verordnung/2022/2554</loc>`)
+    const xml = buildSitemap(SITE, [], [], ['/eu/richtlinien/2024/1069', '/eu/verordnungen/2022/2554'])
+    expect(xml).toContain(`<loc>${SITE}/eu/richtlinien/2024/1069</loc>`)
+    expect(xml).toContain(`<loc>${SITE}/eu/verordnungen/2022/2554</loc>`)
     expect(xml.match(/<loc>/g)).toHaveLength(35)
   })
 
   it('lists the pages of the Länder\'s drafts it is given, after the Bund\'s drafts (08.12.2026)', () => {
-    expect(buildSitemap(SITE, [draft()])).not.toContain('/entwuerfe/salzburg/')
-    const xml = buildSitemap(SITE, [draft()], [], [], [], [], [], [], [], [], ['/entwuerfe/salzburg/35442', '/entwuerfe/wien/2026014'])
-    expect(xml).toContain(`<loc>${SITE}/entwuerfe/salzburg/35442</loc>`)
-    expect(xml).toContain(`<loc>${SITE}/entwuerfe/wien/2026014</loc>`)
-    expect(xml.indexOf('/entwuerfe/salzburg/35442')).toBeGreaterThan(xml.indexOf('/entwuerfe/XXVIII/88'))
+    expect(buildSitemap(SITE, [draft()])).not.toContain('/laender/salzburg/entwuerfe/')
+    const xml = buildSitemap(SITE, [draft()], [], [], [], [], [], [], [], [], ['/laender/salzburg/entwuerfe/35442', '/laender/wien/entwuerfe/2026014'])
+    expect(xml).toContain(`<loc>${SITE}/laender/salzburg/entwuerfe/35442</loc>`)
+    expect(xml).toContain(`<loc>${SITE}/laender/wien/entwuerfe/2026014</loc>`)
+    expect(xml.indexOf('/laender/salzburg/entwuerfe/35442')).toBeGreaterThan(xml.indexOf('/bund/entwuerfe/XXVIII/88'))
     expect(xml.match(/<loc>/g)).toHaveLength(36)
   })
 
   it('lists each Grundsatzgesetz page the Bund-zu-Land map knows, and no overview', () => {
     expect(buildSitemap(SITE, [])).not.toContain('/bundesrecht')
-    const xml = buildSitemap(SITE, [], [], [], ['/bundesrecht/2025/44', '/bundesrecht/2026/2'])
-    expect(xml).toContain(`<loc>${SITE}/bundesrecht/2025/44</loc>`)
-    expect(xml).toContain(`<loc>${SITE}/bundesrecht/2026/2</loc>`)
+    const xml = buildSitemap(SITE, [], [], [], ['/bund/gesetze/2025/44', '/bund/gesetze/2026/2'])
+    expect(xml).toContain(`<loc>${SITE}/bund/gesetze/2025/44</loc>`)
+    expect(xml).toContain(`<loc>${SITE}/bund/gesetze/2026/2</loc>`)
     expect(xml.match(/<loc>/g)).toHaveLength(35)
   })
 
@@ -228,9 +228,9 @@ describe('buildSitemap', () => {
   it('lists a RIS-only consultation in the same /entwuerfe namespace as a draft', () => {
     const xml = buildSitemap(SITE, [draft()], [risConsultation()])
     expect(xml).toContain(
-      `<loc>${SITE}/entwuerfe/BEGUT_C769778C_3342_41D1_A1DF_931D7F4BBF1B</loc>`,
+      `<loc>${SITE}/bund/entwuerfe/BEGUT_C769778C_3342_41D1_A1DF_931D7F4BBF1B</loc>`,
     )
-    expect(xml).toContain(`<loc>${SITE}/entwuerfe/XXVIII/88</loc>`)
+    expect(xml).toContain(`<loc>${SITE}/bund/entwuerfe/XXVIII/88</loc>`)
     // One prefix for both kinds — a crawler (and a reader guessing a URL)
     // never has to know which half of the corpus a draft is in.
     expect(xml).not.toContain(`${SITE}/weitere-entwuerfe`)
@@ -252,7 +252,7 @@ describe('feeds carry the Begutachtungen without a parliamentary Gegenstand', ()
       '<title>Verordnungsentwurf: Änderung der Druckgeräteaufstellungsverordnung – DGAV – Frist 19.10.</title>',
     )
     expect(xml).toContain('Stellungnahme direkt ans Ministerium')
-    expect(xml).toContain(`<link>${SITE}/entwuerfe/BEGUT_C769778C_3342_41D1_A1DF_931D7F4BBF1B</link>`)
+    expect(xml).toContain(`<link>${SITE}/bund/entwuerfe/BEGUT_C769778C_3342_41D1_A1DF_931D7F4BBF1B</link>`)
   })
 
   it('keeps the two UID namespaces apart so read-state cannot collide', () => {
@@ -286,7 +286,7 @@ describe('feeds carry the Begutachtungen without a parliamentary Gegenstand', ()
     expect(ics).toContain('UID:ris-BEGUT_C769778C_3342_41D1_A1DF_931D7F4BBF1B@begutachtungs-monitor.at')
     expect(ics).toContain('DTSTART;VALUE=DATE:20261019')
     expect(ics).toContain('Stellungnahme direkt ans Ministerium')
-    expect(ics).toContain(`URL:${SITE}/entwuerfe/BEGUT_C769778C_3342_41D1_A1DF_931D7F4BBF1B`)
+    expect(ics).toContain(`URL:${SITE}/bund/entwuerfe/BEGUT_C769778C_3342_41D1_A1DF_931D7F4BBF1B`)
   })
 
   it('skips a RIS record without a deadline, like a draft without one', () => {
@@ -297,7 +297,7 @@ describe('feeds carry the Begutachtungen without a parliamentary Gegenstand', ()
   it('leaves the draft calendar description unchanged (subscribers keep theirs)', () => {
     const ics = unfoldIcs(buildIcsCalendar(SITE, [draft()]))
     expect(ics).toContain(
-      `DESCRIPTION:Bundesministerium für Finanzen – ${SITE}/entwuerfe/XXVIII/88`,
+      `DESCRIPTION:Bundesministerium für Finanzen – ${SITE}/bund/entwuerfe/XXVIII/88`,
     )
     // The Frist belongs in the RSS description, not here: inside a calendar
     // entry ON that date it would only repeat what the event already is.
@@ -321,7 +321,7 @@ describe('ICS injection', () => {
   it('a CR/LF in a RIS id cannot open a property of its own', () => {
     const ics = buildIcsCalendar(SITE, [], [risConsultation({ id: 'BEGUT_X\r\nATTACH:http://evil.example/' })])
     expect(ics.split('\r\n').some((line) => line.startsWith('ATTACH'))).toBe(false)
-    expect(unfoldIcs(ics)).toContain(`URL:${SITE}/entwuerfe/BEGUT_X%0D%0AATTACH%3Ahttp%3A%2F%2Fevil.example%2F`)
+    expect(unfoldIcs(ics)).toContain(`URL:${SITE}/bund/entwuerfe/BEGUT_X%0D%0AATTACH%3Ahttp%3A%2F%2Fevil.example%2F`)
   })
 })
 
@@ -390,7 +390,7 @@ describe('buildIcsCalendar', () => {
 
   it('emits the URL property raw (URI value, no TEXT escaping)', () => {
     const ics = buildIcsCalendar(SITE, [draft()])
-    expect(ics).toContain(`URL:${SITE}/entwuerfe/XXVIII/88`)
+    expect(ics).toContain(`URL:${SITE}/bund/entwuerfe/XXVIII/88`)
   })
 
   it('skips consultations without a deadline', () => {
@@ -473,7 +473,8 @@ describe('buildIcsCalendar — a Land’s draft (22.10.2026)', () => {
   it('carries its own UID namespace and links the monitor’s page of it', () => {
     const ics = buildIcsCalendar('https://begutachtungs-monitor.at', [], [], [land])
     expect(ics).toContain('UID:land-ooe-2026-16124@begutachtungs-monitor.at')
-    expect(ics).toContain('URL:https://begutachtungs-monitor.at/entwuerfe/oberoesterreich/2026-16124')
+    // RFC 5545 folds a long line; the address is one again without the folds.
+    expect(ics.replace(/\r\n /g, '')).toContain('URL:https://begutachtungs-monitor.at/laender/oberoesterreich/entwuerfe/2026-16124\r\n')
     expect(ics).toContain('DTSTART;VALUE=DATE:20261109')
   })
 })
@@ -489,7 +490,7 @@ describe('a Land\'s own feed and calendar (25.10.2026)', () => {
     expect(xml).toContain(`<title>${SITE_NAME_INTRODUCED_DE} – Begutachtungen des Landes Tirol</title>`)
     expect(xml).toContain(`href="${SITE}/feed.xml?quelle=t"`)
     expect(xml.match(/<item>/g)).toHaveLength(1)
-    expect(xml).toContain('/entwuerfe/tirol/2026-722')
+    expect(xml).toContain('/laender/tirol/entwuerfe/2026-722')
   })
 
   it('says „Frist unbekannt" where the Land publishes none', () => {
@@ -537,7 +538,7 @@ describe('the feed of what takes Stellungnahmen in Parliament (23.11.2026)', () 
   it('links the draft, keeps its own identity and says there is no Frist', () => {
     const xml = buildVorlagenRssFeed(SITE, 'XXVIII', [open()])
     expect(xml).toContain('<guid isPermaLink="false">vorlage-XXVIII-740@begutachtungs-monitor.at</guid>')
-    expect(xml).toContain(`<link>${SITE}/entwuerfe/XXVIII/141</link>`)
+    expect(xml).toContain(`<link>${SITE}/bund/entwuerfe/XXVIII/141</link>`)
     expect(xml).toContain('Regierungsvorlage 740 d.B.: Wehr-')
     expect(xml).toContain('Stellungnahme möglich bis zum Beschluss im Bundesrat · keine veröffentlichte Frist')
     expect(xml).toContain(`href="${SITE}/feed.xml?quelle=parlament"`)
@@ -565,7 +566,7 @@ describe('the feed of what takes Stellungnahmen in Parliament (23.11.2026)', () 
 
   it('links an item without a draft to its own page and names an Ausschussbegutachtung', () => {
     const xml = buildVorlagenRssFeed(SITE, 'XXVIII', [open({ kind: 'ausschussantrag', citation: '365 d.B.', parliamentUrl: 'https://www.parlament.gv.at/gegenstand/XXVIII/I/365', consultation: { kind: 'committee' } })])
-    expect(xml).toContain(`<link>${SITE}/entwuerfe/XXVIII/ausschussantrag/365</link>`)
+    expect(xml).toContain(`<link>${SITE}/bund/ausschussantraege/XXVIII/365</link>`)
     expect(xml).toContain('Ausschussbegutachtung · Stellungnahme möglich')
   })
 

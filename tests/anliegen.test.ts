@@ -42,8 +42,8 @@ describe('an Anliegen’s addresses', () => {
   const vb = { gp: 'XXVIII', kind: 'volksbegehren', inr: 98 } as const
 
   it('names the kind in the path', () => {
-    expect(anliegenPath(bi)).toBe('/anliegen/XXVIII/buergerinitiative/5')
-    expect(anliegenPath(vb)).toBe('/anliegen/XXVIII/volksbegehren/98')
+    expect(anliegenPath(bi)).toBe('/bund/buergerinitiativen/XXVIII/5')
+    expect(anliegenPath(vb)).toBe('/bund/volksbegehren/XXVIII/98')
     expect(anliegenApiBase(pet)).toBe('/api/anliegen/XXVIII/petition/21')
   })
 

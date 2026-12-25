@@ -474,7 +474,7 @@ describe('bedingungen page sentences', () => {
   it('says where the Frist starts, linking the drafts RIS lacks, and drops that sentence when it has all', () => {
     expect(fristStartDe()).toEqual({
       ris: 'Für 164 der 165 Entwürfe gibt es diesen Eintrag.',
-      parliament: { drafts: [{ citation: '60/ME', path: '/entwuerfe/XXVIII/60' }], rest: 'steht nicht im RIS; dort zählt der Tag, an dem der Entwurf im Parlament eingelangt ist.' },
+      parliament: { drafts: [{ citation: '60/ME', path: '/bund/entwuerfe/XXVIII/60' }], rest: 'steht nicht im RIS; dort zählt der Tag, an dem der Entwurf im Parlament eingelangt ist.' },
     })
     const all = clone()
     all.frist.startFromParliament = []
@@ -526,7 +526,7 @@ describe('bedingungen page sentences', () => {
       key: 33,
       citation: '33/ME',
       title: 'Allgemeines bürgerliches Gesetzbuch, Arbeitsvertragsrechts-Anpassungsgesetz u.a., Änderung',
-      path: '/entwuerfe/XXVIII/33',
+      path: '/bund/entwuerfe/XXVIII/33',
       ministry: 'Arbeit, Soziales, Gesundheit, Pflege und Konsumentenschutz',
       ministryName: 'Bundesministerium für Arbeit, Soziales, Gesundheit, Pflege und Konsumentenschutz',
       ministryCode: 'BMASGPK',
@@ -584,13 +584,13 @@ describe('bedingungen page sentences', () => {
 
   it('links each passage to the page of its first draft and its Erläuterungen', () => {
     const v = accountExampleView(r.accounts.examples[0]!)
-    expect(v).toMatchObject({ citation: '80 d.B.', path: '/entwuerfe/XXVIII/2', ministries: [{ code: 'BMJ', name: 'Bundesministerium für Justiz' }], note: 'sagt es bei einzelnen Bestimmungen', sourceLabel: 'Erläuterungen zu 80 d.B.' })
+    expect(v).toMatchObject({ citation: '80 d.B.', path: '/bund/entwuerfe/XXVIII/2', ministries: [{ code: 'BMJ', name: 'Bundesministerium für Justiz' }], note: 'sagt es bei einzelnen Bestimmungen', sourceLabel: 'Erläuterungen zu 80 d.B.' })
     const notes = Object.fromEntries(r.accounts.examples.map((e) => [e.citation, accountExampleView(e).note]))
     expect(notes['129 d.B.']).toBe('zu 12 Entwürfen ·\u00a0sagt es bei einzelnen Bestimmungen')
     expect(notes['294 d.B.']).toBe('sagt es bei einzelnen Bestimmungen ·\u00a0nennt die Begutachtung nicht')
     expect(r.accounts.examples.map((e) => accountExampleView(e).path).every(Boolean)).toBe(true)
     expect(r.accounts.examples.filter((e) => !e.begutachtungNamed).map((e) => e.citation)).toEqual(['294 d.B.', '621 d.B.'])
-    expect(draftRefOf('209/ME XXVII')).toEqual({ citation: '209/ME XXVII', gp: 'XXVII', inr: 209, path: '/entwuerfe/XXVII/209' })
+    expect(draftRefOf('209/ME XXVII')).toEqual({ citation: '209/ME XXVII', gp: 'XXVII', inr: 209, path: '/bund/entwuerfe/XXVII/209' })
     expect(draftRefOf('69 d.B.')).toBeNull()
   })
 
@@ -708,7 +708,7 @@ describe('bedingungen page sentences', () => {
     expect(sharedHeadDe()).toBe('Von mehreren Ministerien: 4')
     // The citation leads where it leads among the passages, to the first linked draft; the ministries by their displayed name, each with the code the drafts list writes (06.12.2026).
     expect(sharedItemView(r.ministries.shared[0]!)).toMatchObject({
-      path: '/entwuerfe/XXVIII/15',
+      path: '/bund/entwuerfe/XXVIII/15',
       classLabel: 'sagt dazu nichts',
       ministries: [
         { code: 'BMASGPK', name: 'Bundesministerium für Arbeit, Soziales, Gesundheit, Pflege und Konsumentenschutz' },
@@ -716,7 +716,7 @@ describe('bedingungen page sentences', () => {
       ],
     })
     expect(sharedViews().find((v) => v.citation === '129 d.B.')!.ministries.map((m) => m.code)).toEqual(['BMASGPK', 'BMB', 'BKA', 'BMEIF', 'BMF', 'BMI', 'BMIMI', 'BMJ', 'BMLV', 'BMWET', 'BMWKMS'])
-    expect(sharedItemView({ ...r.ministries.shared[0]!, drafts: [] }).path).toBe('/entwuerfe/XXVIII/vorlage/69')
+    expect(sharedItemView({ ...r.ministries.shared[0]!, drafts: [] }).path).toBe('/bund/vorlagen/XXVIII/69')
     // 129 d.B. stands among the passages too: one citation, one address.
     const passage = r.accounts.examples.map((e) => accountExampleView(e)).find((e) => e.citation === '129 d.B.')!
     expect(sharedViews().find((v) => v.citation === '129 d.B.')!.path).toBe(passage.path)
@@ -724,7 +724,7 @@ describe('bedingungen page sentences', () => {
     // By number, whatever order the record holds them in.
     expect(leftOutViews().map((v) => v.citation)).toEqual(['80 d.B.', '89 d.B.', '90 d.B.', '127 d.B.', '186 d.B.', '255 d.B.', '300 d.B.', '308 d.B.', '367 d.B.'])
     expect(leftOutHeadDe()).toBe('Mit einem Entwurf vor dem 03.03.2025 oder aus einer früheren Periode: 9')
-    expect(leftOutItemView(r.ministries.leftOut[0]!)).toEqual({ citation: '255 d.B.', reason: 'Entwurf aus einer früheren Gesetzgebungsperiode', drafts: [{ citation: '209/ME XXVII', path: '/entwuerfe/XXVII/209' }] })
+    expect(leftOutItemView(r.ministries.leftOut[0]!)).toEqual({ citation: '255 d.B.', reason: 'Entwurf aus einer früheren Gesetzgebungsperiode', drafts: [{ citation: '209/ME XXVII', path: '/bund/entwuerfe/XXVII/209' }] })
     expect(leftOutItemView(r.ministries.leftOut[2]!).reason).toBe('Entwurf vor dem 03.03.2025')
   })
 

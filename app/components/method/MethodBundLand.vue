@@ -3,7 +3,7 @@
   Art.-15a agreement, and what it does not show — the „Methode" under „Führt
   aus" / „Setzt um" of a Land's draft (`EntwurfFrame`), the Bund-zu-Land line
   of a Ministerialentwurf, „Ausführung durch die Länder" and a law's page
-  /bundesrecht/… (14.11.2026; until then /so-funktionierts#bund-land).
+  /bund/gesetze/… (14.11.2026; until then /so-funktionierts#bund-land).
 
   A `<dl>` in the caller's `prose-flow`, each term the answer itself
   (docs/decisions.md, „A method text is the credit line in full sentences").

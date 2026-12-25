@@ -395,8 +395,8 @@ describe('notFollowedOf — the refusal of an item the monitor does not follow',
   it('reads the API body inside a fetch error, and a page error’s own data', () => {
     const api = { statusCode: 404, data: { statusCode: 404, data: { parliamentUrl: 'https://www.parlament.gv.at/gegenstand/XXVII/I/1800', followedAt: null } } }
     expect(notFollowedOf(api)).toEqual({ parliamentUrl: 'https://www.parlament.gv.at/gegenstand/XXVII/I/1800', followedAt: null })
-    const page = { statusCode: 404, data: { parliamentUrl: 'https://www.parlament.gv.at/gegenstand/XXVII/I/616', followedAt: '/entwuerfe/XXVII/antrag/1105' } }
-    expect(notFollowedOf(page)?.followedAt).toBe('/entwuerfe/XXVII/antrag/1105')
+    const page = { statusCode: 404, data: { parliamentUrl: 'https://www.parlament.gv.at/gegenstand/XXVII/I/616', followedAt: '/bund/antraege/XXVII/1105' } }
+    expect(notFollowedOf(page)?.followedAt).toBe('/bund/antraege/XXVII/1105')
   })
   it('is no refusal without its data, and follows no link off the site', () => {
     expect(notFollowedOf({ statusCode: 404 })).toBeNull()

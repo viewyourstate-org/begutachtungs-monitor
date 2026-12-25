@@ -38,7 +38,7 @@ const onToggle = (event: Event) => emit('toggle', (event.target as HTMLDetailsEl
 withDefaults(
   defineProps<{
     heading: string
-    /** For an anchor that points at the heading (`/entwuerfe/[id]#dokumente`). */
+    /** For an anchor that points at the heading (`/bund/entwuerfe/[id]#dokumente`). */
     headingId?: string
     size?: 'lg' | 'base' | 'sm'
     /** The heading level: 3 for a station's sub-section, 4 under an h3 sub-section. */

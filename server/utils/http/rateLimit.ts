@@ -29,6 +29,7 @@
  * a per-address limit there is a limit nobody has to respect.
  */
 import { LAND_SLUG } from '#shared/utils/laender'
+import { LAENDER_PATH } from '#shared/utils/levelPaths'
 import { SITE_FEEDBACK_API } from '#shared/utils/siteFeedback'
 
 /**
@@ -150,8 +151,8 @@ export const RATE_RULES = {
 
 export type RateClass = keyof typeof RATE_RULES
 
-/** `/api/laender/<land>/<number>…` and `/entwuerfe/<land>/<number>…` — not the Land lists, which are cached whole. */
-const LAND_DRAFT_RE = new RegExp(`^(?:/api/laender/[a-z]+|/entwuerfe/(?:${Object.values(LAND_SLUG).join('|')}))/[^/]+`)
+/** `/api/laender/<land>/<number>…` and a Land's pages of one draft, motion or law (`landPagePath`) — not the Land lists, which are cached whole. */
+const LAND_DRAFT_RE = new RegExp(`^(?:/api/laender/[a-z]+|${LAENDER_PATH}/(?:${Object.values(LAND_SLUG).join('|')})/[a-z]+)/[^/]+`)
 
 /** The strict bucket a path draws from in ADDITION to `global`, if any. */
 export function strictClassFor(path: string): RateClass | null {

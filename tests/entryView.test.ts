@@ -442,14 +442,14 @@ describe('Zone 2 — Kennung', () => {
    * Vorlage has a page of its own. */
   it('sends a Vorlage without a Begutachtung to its own page, and says so', () => {
     const v = viewOfVorlage(vorlage())
-    expect(v.to).toBe('/entwuerfe/XXVIII/vorlage/594')
+    expect(v.to).toBe('/bund/vorlagen/XXVIII/594')
     expect(v.href).toBeNull()
     expect(v.note).toBe('ohne Begutachtung')
 
     const withDraft = viewOfVorlage(
       vorlage({ consultation: { kind: 'draft', gp: 'XXVIII', inr: 125 } }),
     )
-    expect(withDraft.to).toBe('/entwuerfe/XXVIII/125')
+    expect(withDraft.to).toBe('/bund/entwuerfe/XXVIII/125')
     expect(withDraft.note).toBeNull()
   })
 
@@ -458,7 +458,7 @@ describe('Zone 2 — Kennung', () => {
    * same page — but claims nothing. */
   it('withholds the claim where the Vorgeschichte is only unverified', () => {
     const v = viewOfVorlage(vorlage({ consultation: { kind: 'unknown' } }))
-    expect(v.to).toBe('/entwuerfe/XXVIII/vorlage/594')
+    expect(v.to).toBe('/bund/vorlagen/XXVIII/594')
     expect(v.href).toBeNull()
     expect(v.note).toBeNull()
     // An address that names no Vorlage keeps the outside link.
@@ -719,12 +719,12 @@ describe('splitByListed', () => {
   })
 
   it('counts a hit as listed where a row leads to the same page, and names that row (10.12.2026)', () => {
-    const vorlageHit = { view: { key: 'rv-405 d.B.', to: '/entwuerfe/XXVIII/vorlage/405' } }
-    const { extra, inList, listedKeyOf } = splitByListed([vorlageHit], [{ key: 'law-BGBl. I Nr. 22/2026', to: '/entwuerfe/XXVIII/vorlage/405' }])
+    const vorlageHit = { view: { key: 'rv-405 d.B.', to: '/bund/vorlagen/XXVIII/405' } }
+    const { extra, inList, listedKeyOf } = splitByListed([vorlageHit], [{ key: 'law-BGBl. I Nr. 22/2026', to: '/bund/vorlagen/XXVIII/405' }])
     expect(extra).toEqual([])
     expect(inList).toBe(1)
     expect(listedKeyOf.get(vorlageHit)).toBe('law-BGBl. I Nr. 22/2026')
-    expect(splitByListed([vorlageHit], [{ key: 'x', to: '/entwuerfe/XXVIII/vorlage/406' }]).extra).toEqual([vorlageHit])
+    expect(splitByListed([vorlageHit], [{ key: 'x', to: '/bund/vorlagen/XXVIII/406' }]).extra).toEqual([vorlageHit])
   })
 
   it('keeps a hit no row carries as a row of its own', () => {
@@ -769,36 +769,36 @@ describe('viewOfLaw — a law without a Begutachtung', () => {
   it('says „Ausschussbegutachtung" where the committee consulted, never „ohne Begutachtung" (10.11.2026)', () => {
     const v = viewOfLaw(law({ consultation: 'committee', committee: { committee: 'Ausschuss für innere Angelegenheiten', date: '2025-09-04', invited: 58 } }))
     expect(v.note).toBe('Ausschussbegutachtung')
-    expect(v.to).toBe('/entwuerfe/XXVIII/antrag/667')
+    expect(v.to).toBe('/bund/antraege/XXVIII/667')
     expect(viewOfLaw(law()).note).toBe('ohne Begutachtung')
     const open = viewOfVorlage(vorlage({ consultation: { kind: 'committee' } }))
     expect(open.note).toBe('Ausschussbegutachtung')
-    expect(open.to).toBe('/entwuerfe/XXVIII/vorlage/594')
+    expect(open.to).toBe('/bund/vorlagen/XXVIII/594')
   })
 
   it('states the class of a law no draft row holds, in /zahlen\'s words, and links its item (10.12.2026)', () => {
     const { consultation: _c, committee: _m, ...rest } = law({ item: { kind: 'rv', gp: 'XXVIII', inr: 405, citation: '405 d.B.', parliamentUrl: '' } })
     const unknown = viewOfLaw({ ...rest, consultation: 'unknown', committee: null })
     expect(unknown.note).toBe('Begutachtung nicht feststellbar')
-    expect(unknown.to).toBe('/entwuerfe/XXVIII/vorlage/405')
+    expect(unknown.to).toBe('/bund/vorlagen/XXVIII/405')
     expect(viewOfLaw({ ...rest, consultation: 'exempt', committee: null }).note).toBe('Budgetverfahren')
   })
 
   it('links to the item’s own page (10.11.2026)', () => {
     const v = viewOfLaw(law())
-    expect(v.to).toBe('/entwuerfe/XXVIII/antrag/667')
+    expect(v.to).toBe('/bund/antraege/XXVIII/667')
     expect(v.href).toBeNull()
-    expect(viewOfLaw(law({ item: { kind: 'rv', gp: 'XXVIII', inr: 253, citation: '253 d.B.', parliamentUrl: '' } })).to).toBe('/entwuerfe/XXVIII/vorlage/253')
+    expect(viewOfLaw(law({ item: { kind: 'rv', gp: 'XXVIII', inr: 253, citation: '253 d.B.', parliamentUrl: '' } })).to).toBe('/bund/vorlagen/XXVIII/253')
   })
 
   it('names and links a law from a committee\'s motion as an Ausschussantrag (14.11.2026)', () => {
     const v = viewOfLaw(law({ item: { kind: 'ausschussantrag', gp: 'XXVIII', inr: 14, citation: '14 d.B.', parliamentUrl: 'https://www.parlament.gv.at/gegenstand/XXVIII/I/14' } }))
-    expect(v).toMatchObject({ to: '/entwuerfe/XXVIII/ausschussantrag/14', href: null, kindLabel: 'Ausschussantrag', citation: '14 d.B.', note: 'ohne Begutachtung', ministry: null })
+    expect(v).toMatchObject({ to: '/bund/ausschussantraege/XXVIII/14', href: null, kindLabel: 'Ausschussantrag', citation: '14 d.B.', note: 'ohne Begutachtung', ministry: null })
   })
 
   it('names and links an open committee\'s motion as what it is', () => {
     const v = viewOfVorlage(vorlage({ kind: 'ausschussantrag', citation: '365 d.B.', parliamentUrl: 'https://www.parlament.gv.at/gegenstand/XXVIII/I/365', consultation: { kind: 'unknown' }, date: '2025-12-09' }))
-    expect(v).toMatchObject({ to: '/entwuerfe/XXVIII/ausschussantrag/365', kindLabel: 'Ausschussantrag', note: null, newLabel: null })
+    expect(v).toMatchObject({ to: '/bund/ausschussantraege/XXVIII/365', kindLabel: 'Ausschussantrag', note: null, newLabel: null })
     expect(viewOfVorlage(vorlage({ kind: 'ausschussantrag', date: daysAgo(0) })).newLabel).toBe('Neu: Ausschussantrag')
   })
 

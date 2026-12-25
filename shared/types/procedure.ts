@@ -31,7 +31,7 @@ export interface ProcedureRoot {
  */
 export type ProcedureItemKind = 'regierungsvorlage' | 'initiativantrag' | 'ausschussantrag' | 'bundesratsantrag' | 'staatsvertrag'
 
-/** The page's path segment per item kind (`/entwuerfe/<gp>/<segment>/<nr>`,
+/** The API's path segment per item kind (`/api/verfahren/<gp>/<segment>/<nr>`,
  *  `shared/utils/procedureRoot.ts`). */
 export type VorlageKind = 'vorlage' | 'antrag' | 'ausschussantrag' | 'bundesratsantrag' | 'staatsvertrag'
 
@@ -84,7 +84,7 @@ export interface RelatedItem {
 
 /**
  * The page of a Regierungsvorlage or selbständiger Antrag that came to the
- * Nationalrat without a Begutachtung (`/entwuerfe/<GP>/vorlage|antrag/<nr>`). Everything here is read from the item's own
+ * Nationalrat without a Begutachtung (`/bund/vorlagen|antraege/<GP>/<nr>`). Everything here is read from the item's own
  * detail JSON — there is no list-81 row, no Frist, no draft documents.
  */
 export interface VorlageDetail {

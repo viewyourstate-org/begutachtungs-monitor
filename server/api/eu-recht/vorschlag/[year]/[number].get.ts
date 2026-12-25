@@ -21,7 +21,8 @@
  * hand costs a non-directive its link to the monitor, never the page.
  */
 import type { EuProposalAct, EuVorschlagResponse } from '#shared/types'
-import { euActPath, euProposalAddress, type EU_ACT_PATH_WORD } from '#shared/utils/eu'
+import { euActPath, euProposalAddress } from '#shared/utils/eu'
+import type { EuActPageKind } from '#shared/utils/pagePaths'
 import { euProposalActs, euProposalRedirect } from '#shared/utils/euVorschlag'
 import { todayIso } from '#shared/utils/format'
 import { eurLexCelexUrl } from '../../../../utils/eu/cellarDossier'
@@ -33,8 +34,8 @@ import { withinBudget } from '../../../../utils/http/budget'
 /** As on an act's page (`PORTAL_BUDGET_MS` in `akte/[celex].get.ts`): past it the page says the consultation could not be read, and the reading goes on into the cache. */
 const PORTAL_BUDGET_MS = 9_000
 
-const ACT_KIND: Record<string, keyof typeof EU_ACT_PATH_WORD> = { L: 'richtlinie', R: 'verordnung', D: 'beschluss', F: 'rahmenbeschluss' }
-const KIND_LABEL: Record<keyof typeof EU_ACT_PATH_WORD, string> = { richtlinie: 'Richtlinie', verordnung: 'Verordnung', beschluss: 'Beschluss', rahmenbeschluss: 'Rahmenbeschluss' }
+const ACT_KIND: Record<string, EuActPageKind> = { L: 'richtlinie', R: 'verordnung', D: 'beschluss', F: 'rahmenbeschluss' }
+const KIND_LABEL: Record<EuActPageKind, string> = { richtlinie: 'Richtlinie', verordnung: 'Verordnung', beschluss: 'Beschluss', rahmenbeschluss: 'Rahmenbeschluss' }
 
 /**
  * An act's label without its title: the form since 2015 („Verordnung (EU)

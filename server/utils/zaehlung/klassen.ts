@@ -6,14 +6,17 @@
  * are read, never which draft someone opened. A Land's draft pages add the
  * Land code, nothing more.
  *
- * Classification is structural, not a second router: `/entwuerfe/foo/bar`
+ * Classification is structural, not a second router: `/bund/entwuerfe/foo/bar`
  * classifies as a Bund draft and is kept out of the count by its 404, since
  * only 2xx and 304 responses count (`server/plugins/zaehlung.ts`).
+ *
+ * THE KEYS OUTLIVE THE ADDRESSES. The pages of one thing moved below their
+ * levels on 25.12.2026 (`pagePaths.ts`); each kept its class, so every
+ * series runs on, and a former address answers 301, which never counts.
  */
 import type { LandCode } from '#shared/types'
 import { LAND_CODES, LAND_SLUG } from '#shared/utils/laender'
-import { anliegenKindOfSegment } from '#shared/utils/anliegen'
-import { itemKindOfSegment } from '#shared/utils/procedureRoot'
+import { bundPageKindOf, euPageKindOf, landPageKindOf } from '#shared/utils/pagePaths'
 import { VISION_GAPS_PATH, VISION_PATH, VISION_CHANGES_PATH } from '#shared/utils/visionAddress'
 import {
   BUND_ANLIEGEN_PATH,
@@ -48,28 +51,29 @@ export const KLASSEN = [
   'entwurf-bund',
   'entwurf-land',
   // The page of an item without a Ministerialentwurf,
-  // `/entwuerfe/<gp>/<kind>/<nr>`, whatever the kind (vorlage, antrag,
-  // ausschussantrag, …; decision 10 of 14.11.2026). The days before
+  // `/bund/<kind>/<gp>/<nr>`, whatever the kind (vorlagen, antraege,
+  // ausschussantraege, …; decision 10 of 14.11.2026), and a Landtag
+  // motion's (`landTreffer`). The days before
   // 14.11.2026 counted these pages as `sonstige` and stay so.
   'vorlage-bund',
-  // The page of a Grundsatzgesetz, `/bundesrecht/<year>/<nr>`: which Länder
+  // The page of a Grundsatzgesetz, `/bund/gesetze/<year>/<nr>`: which Länder
   // drafts carry it out. The days before 11.12.2026 counted it as
   // `sonstige` and stay so.
   'grundsatzgesetz',
   // The page of a Landesgesetz without a draft in the register,
-  // `/entwuerfe/<land>/lgbl/<year>/<nr>`, with no Land code, as the Länder's
+  // `/laender/<land>/gesetze/<year>/<nr>`, with no Land code, as the Länder's
   // lists. The days before 11.12.2026 counted it as `sonstige` and stay so.
   'landesgesetz',
   // The list of Anliegen an den Bund, `/anliegen` until 10.12.2026 and
   // `/bund/anliegen` since, under the same key; and the page of one,
-  // `/anliegen/<gp>/<kind>/<nr>`, whatever the kind (Petition,
-  // Bürgerinitiative, Volksbegehren). The days before 15.11.2026 counted
+  // `/bund/<kind>/<gp>/<nr>`, whatever the kind (petitionen,
+  // buergerinitiativen, volksbegehren, bundesratspetitionen). The days before 15.11.2026 counted
   // these pages as `sonstige` and stay so.
   'anliegen',
   'anliegen-gegenstand',
   'frist-kalender',
   // „EU-Recht in Österreich", `/eu-recht` (`EU_COUNTRY_PATH`), and every
-  // act's page below it. Until 10.12.2026 the page also held the
+  // act's page, `/eu/<kind>/<year>/<nr>`. Until 10.12.2026 the page also held the
   // Commission's open windows and the European Citizens' Initiatives,
   // counted here; since, they are pages of their own, `eu-vorhaben` and
   // `eu-anliegen`. The page kept its name and address, so its key.
@@ -81,16 +85,13 @@ export const KLASSEN = [
   // (10.12.2026); before, a section of the EU's page, counted there.
   'eu-anliegen',
   // The page of an initiative of the Commission's portal,
-  // `/eu-recht/initiative/<nr>` (step 3 of the EU cycle, 15.11.2026).
+  // `/eu/initiativen/<nr>` (step 3 of the EU cycle, 15.11.2026).
   'eu-initiative',
-  // The page of a proposal of the Commission, `/eu-recht/vorschlag/<year>/<nr>`
-  // (step 3 of the EU cycle, 15.11.2026). Four segments like an act's page,
-  // so it is told apart by its path word before the act rule below.
+  // The page of a proposal of the Commission, `/eu/vorschlaege/<year>/<nr>`
+  // (step 3 of the EU cycle, 15.11.2026).
   'eu-vorschlag',
   // The page of a European Citizens' Initiative,
-  // `/eu-recht/buergerinitiative/<year>/<nr>` (step 5 of the EU cycle,
-  // 15.11.2026). Four segments like an act's page, told apart by its path
-  // word before the act rule below.
+  // `/eu/buergerinitiativen/<year>/<nr>` (step 5 of the EU cycle, 15.11.2026).
   'eu-buergerinitiative',
   'wege',
   // The EU's „Wege der Gesetzgebung“, `/eu-recht/wege` (16.11.2026): a page
@@ -162,8 +163,8 @@ export interface Treffer {
 
 const FIXED: Record<string, Klasse> = {
   '/': 'start',
-  // `/entwuerfe` and `/anliegen` are 301s since 10.12.2026, never counted;
-  // their pages are counted at their new addresses.
+  // An address that has gone away answers 301 (`successorPath`) and is never
+  // counted; its page is, at its present address and under the same key.
   [EU_PATH]: 'ebene-eu',
   [BUND_PATH]: 'ebene-bund',
   [LAENDER_PATH]: 'ebene-laender',
@@ -218,6 +219,56 @@ function isExcluded(path: string): boolean {
   )
 }
 
+/** `/bund/<word>/…`: `rest` is what stands behind the word. */
+function bundTreffer(word: string, rest: readonly string[]): Treffer | null {
+  const kind = bundPageKindOf(word)
+  switch (kind) {
+    case null:
+      return null
+    case 'entwurf':
+      // `<gp>/<nr>`, or the RIS id alone for a draft without a Gegenstand at Parliament; the calendar file below either.
+      if (rest.at(-1) === 'frist.ics') return rest.length === 2 || rest.length === 3 ? { klasse: 'frist-kalender' } : null
+      return rest.length === 1 || rest.length === 2 ? { klasse: 'entwurf-bund' } : null
+    case 'gesetz':
+      return rest.length === 2 ? { klasse: 'grundsatzgesetz' } : null
+    // The Bundesrat has no period, so its petitions' number stands alone.
+    case 'petition-bundesrat':
+      return rest.length === 1 ? { klasse: 'anliegen-gegenstand' } : null
+    case 'petition':
+    case 'buergerinitiative':
+    case 'volksbegehren':
+      return rest.length === 2 ? { klasse: 'anliegen-gegenstand' } : null
+    // An item's own page, whatever its kind.
+    default:
+      return rest.length === 2 ? { klasse: 'vorlage-bund' } : null
+  }
+}
+
+/** `/laender/<slug>/…`: the Land's list, or a page below it. `/laender/alle` is fixed. */
+function landTreffer(slug: string, rest: readonly string[]): Treffer | null {
+  // A slug the router does not know is a 404 and never counted.
+  if (!rest.length) return { klasse: 'entwuerfe-laender' }
+  const land = LAND_BY_SLUG.get(slug)
+  const kind = landPageKindOf(rest[0]!)
+  if (!land || !kind) return null
+  if (kind === 'entwurf' && rest.length === 2) return { klasse: 'entwurf-land', land }
+  if (kind === 'entwurf' && rest.length === 3 && rest[2] === 'frist.ics') return { klasse: 'frist-kalender' }
+  if (kind === 'gesetz' && rest.length === 3) return { klasse: 'landesgesetz' }
+  // A Landtag motion's page has no class of its own: it has counted with the Bund's Vorlagen and motions since
+  // it was made (19.12.2026), when both addresses read `…/antrag/<nr>`, and goes on doing so.
+  if (kind === 'antrag' && rest.length === 2) return { klasse: 'vorlage-bund' }
+  return null
+}
+
+/** `/eu/<word>/…`: one act's page counts with „EU-Recht in Österreich", as it did below that address. */
+function euTreffer(word: string, rest: readonly string[]): Treffer | null {
+  const kind = euPageKindOf(word)
+  if (!kind) return null
+  if (kind === 'initiative') return rest.length === 1 ? { klasse: 'eu-initiative' } : null
+  if (rest.length !== 2) return null
+  return { klasse: kind === 'vorschlag' ? 'eu-vorschlag' : kind === 'buergerinitiative' ? 'eu-buergerinitiative' : 'eu-recht' }
+}
+
 /**
  * The class of a request path, or null when it is not counted at all.
  *
@@ -232,46 +283,13 @@ export function klassifiziere(path: string, contentType?: string | null): Treffe
   const fixed = FIXED[p]
   if (fixed) return { klasse: fixed }
 
-  const parts = p.split('/').slice(1)
-  if (parts[0] === 'entwuerfe') {
-    const rest = parts.slice(1)
-    if (rest.at(-1) === 'frist.ics' && (rest.length === 2 || rest.length === 3)) return { klasse: 'frist-kalender' }
-    // `/entwuerfe/<land>/lgbl/<year>/<nr>`: a Landesgesetz's own page.
-    if (rest.length === 4 && rest[1] === 'lgbl' && LAND_BY_SLUG.has(rest[0]!)) return { klasse: 'landesgesetz' }
-    // A Land's static directory wins over `[gp]/[inr]`, as in the router.
-    if (rest.length === 2) {
-      const land = LAND_BY_SLUG.get(rest[0]!)
-      return land ? { klasse: 'entwurf-land', land } : { klasse: 'entwurf-bund' }
-    }
-    // `/entwuerfe/<id>`: a Bund draft without a Gegenstand at Parliament.
-    if (rest.length === 1) return { klasse: 'entwurf-bund' }
-    // `/entwuerfe/<gp>/<kind>/<nr>`: an item's own page, by the segments
-    // the router knows (`itemKindOfSegment`) — the path is lowercased here.
-    if (rest.length === 3 && itemKindOfSegment(rest[1]!) !== null) return { klasse: 'vorlage-bund' }
-  }
-
-  // A Grundsatzgesetz's page, `/bundesrecht/<year>/<nr>`.
-  if (parts[0] === 'bundesrecht' && parts.length === 3) return { klasse: 'grundsatzgesetz' }
-
-  // A Land's list, `/laender/<slug>`: a slug the router does not know is a
-  // 404 and never counted. `/laender/alle` is fixed above.
-  if (parts[0] === LAENDER_PATH.slice(1) && parts.length === 2) return { klasse: 'entwuerfe-laender' }
-
-  // `/anliegen/<gp>/<kind>/<nr>`: an Anliegen's page, by the kind segments
-  // the router knows (`anliegenKindOfSegment`), as for `vorlage-bund` — a
-  // Petition an den Bundesrat's too, `/anliegen/BR/petition-bundesrat/<nr>`.
-  if (parts[0] === 'anliegen' && parts.length === 4 && anliegenKindOfSegment(parts[2]!) !== null) {
-    return { klasse: 'anliegen-gegenstand' }
-  }
-
-  // A proposal of the Commission: `/eu-recht/vorschlag/<year>/<nr>`.
-  if (parts[0] === 'eu-recht' && parts.length === 4 && parts[1] === 'vorschlag') return { klasse: 'eu-vorschlag' }
-  // A European Citizens' Initiative: `/eu-recht/buergerinitiative/<year>/<nr>`.
-  if (parts[0] === 'eu-recht' && parts.length === 4 && parts[1] === 'buergerinitiative') return { klasse: 'eu-buergerinitiative' }
-  // The EU map: „EU-Recht in Österreich“ above, one act's page `/eu-recht/<kind>/<year>/<number>` here.
-  if (parts[0] === 'eu-recht' && parts.length === 4) return { klasse: 'eu-recht' }
-  // An initiative of the Commission's portal: `/eu-recht/initiative/<nr>`.
-  if (parts[0] === 'eu-recht' && parts.length === 3 && parts[1] === 'initiative') return { klasse: 'eu-initiative' }
+  // The pages of one thing, by level and path word (`pagePaths.ts`). A word
+  // the router does not know, or another depth, is left to `sonstige`.
+  const [level, second, ...rest] = p.split('/').slice(1)
+  const treffer = second === undefined
+    ? null
+    : level === BUND_PATH.slice(1) ? bundTreffer(second, rest) : level === LAENDER_PATH.slice(1) ? landTreffer(second, rest) : level === EU_PATH.slice(1) ? euTreffer(second, rest) : null
+  if (treffer) return treffer
 
   // Anything else with a file extension is a file, not a page.
   if (/\.[a-z0-9]{1,8}$/.test(p)) return null

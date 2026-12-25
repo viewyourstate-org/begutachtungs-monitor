@@ -86,11 +86,11 @@ describe('decisions', () => {
   })
 
   it('judges the page and the claim each on its own', () => {
-    expect(publishedParts({ page: '/entwuerfe/XXVIII/12', claim: 'Bitte anrufen: 0000 0000000' })).toEqual({ page: '/entwuerfe/XXVIII/12' })
+    expect(publishedParts({ page: '/bund/entwuerfe/XXVIII/12', claim: 'Bitte anrufen: 0000 0000000' })).toEqual({ page: '/bund/entwuerfe/XXVIII/12' })
     expect(publishedParts({ page: '/nicht/vorhanden', claim: 'Zählung, Markierung' })).toEqual({ claim: 'Zählung, Markierung' })
     expect(publishedParts({ page: '/zahlen' })).toEqual({ page: '/zahlen' })
     // A draft of Niederösterreich is a page, but its number is words: not published.
-    expect(publishedParts({ page: '/entwuerfe/niederoesterreich/VO_NatSchG_Aenderung', claim: 'Markierung' })).toEqual({ claim: 'Markierung' })
+    expect(publishedParts({ page: '/laender/niederoesterreich/entwuerfe/VO_NatSchG_Aenderung', claim: 'Markierung' })).toEqual({ claim: 'Markierung' })
   })
 
   it('drop counts and publishes nothing; skip changes nothing and leaves the entry', () => {
@@ -493,16 +493,16 @@ describe('a reading', () => {
     const dataPath = join(d, 'entries.json')
     writeFileSync(dataPath, formatEntriesFile(EMPTY))
     const inbox = memoryInbox(new Map([
-      [A, entry('2026-12-01T08:15Z', 'Die Markierung in § 3 stimmt nicht.', { page: '/entwuerfe/XXVIII/12', claim: 'Zeilenzuordnung und Markierung' })],
+      [A, entry('2026-12-01T08:15Z', 'Die Markierung in § 3 stimmt nicht.', { page: '/bund/entwuerfe/XXVIII/12', claim: 'Zeilenzuordnung und Markierung' })],
     ]), 0)
     const reading = await openReading(deps({ inbox, dataPath }))
     const shown = reading.snapshot().entries[0]!
-    expect(shown).toMatchObject({ page: '/entwuerfe/XXVIII/12', claim: 'Zeilenzuordnung und Markierung' })
+    expect(shown).toMatchObject({ page: '/bund/entwuerfe/XXVIII/12', claim: 'Zeilenzuordnung und Markierung' })
     expect(shown.senderPage).toBeUndefined()
     expect(shown.senderClaim).toBeUndefined()
     reading.stage(A, { kind: 'keep', text: 'In § 3 ist die Markierung falsch.' })
     await reading.apply()
-    expect(file(dataPath).entries).toEqual([{ id: 'f-2026-12-001', month: '2026-12', page: '/entwuerfe/XXVIII/12', claim: 'Zeilenzuordnung und Markierung', text: 'In § 3 ist die Markierung falsch.' }])
+    expect(file(dataPath).entries).toEqual([{ id: 'f-2026-12-001', month: '2026-12', page: '/bund/entwuerfe/XXVIII/12', claim: 'Zeilenzuordnung und Markierung', text: 'In § 3 ist die Markierung falsch.' }])
   })
 
   it('will not keep „KEIN ANLIEGEN" or an empty text, leaves undecided entries on the server, and still moves the expired count', async () => {

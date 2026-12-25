@@ -14,7 +14,7 @@
 import type { AntragKind, AntragRow, DraftChain, DraftStation, DraftSummary, FederalLaw, LandAntrag, LandAntragJoin, LandConsultation, LandLaw, OpenVorlage, RisConsultation, TreatyRow } from '../types'
 import { landAntragPath, landAntragRowKey, landLawRowKey } from './landAntraege'
 import { landDraftPath, landLawPath } from './laender'
-import { itemKindOfLawItem, itemPath } from './procedureRoot'
+import { draftPath, itemKindOfLawItem, itemPath, risDraftPath } from './procedureRoot'
 import { vorlageOfParliamentUrl } from './secondRound'
 
 /**
@@ -333,7 +333,7 @@ export function federalLawPath(item: Pick<FederalLaw['item'], 'kind' | 'gp' | 'i
  */
 export function openVorlagePath(v: Pick<OpenVorlage, 'consultation' | 'parliamentUrl' | 'kind'>): string | null {
   const c = v.consultation
-  if (c.kind === 'draft') return `/entwuerfe/${c.gp}/${c.inr}`
+  if (c.kind === 'draft') return draftPath(c.gp, c.inr)
   const own = vorlageOfParliamentUrl(v.parliamentUrl)
   return own ? itemPath(own.gp, v.kind, own.inr) : null
 }
@@ -347,9 +347,9 @@ export function openVorlagePath(v: Pick<OpenVorlage, 'consultation' | 'parliamen
 export function rowPathOf(row: DraftListRow): string | null {
   switch (row.kind) {
     case 'me':
-      return `/entwuerfe/${row.draft.gp}/${row.draft.inr}`
+      return draftPath(row.draft.gp, row.draft.inr)
     case 'ris':
-      return `/entwuerfe/${row.item.id}`
+      return risDraftPath(row.item.id)
     case 'land':
       return landDraftPath(row.item.land, row.item.id)
     case 'vorlage':

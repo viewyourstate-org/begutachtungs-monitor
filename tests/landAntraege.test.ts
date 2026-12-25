@@ -263,8 +263,8 @@ describe('the endpoint and the page', () => {
   })
   it('moves a motion that became a law to its law\'s page, or its draft\'s, with a 301', () => {
     expect(landAntragMovedTo('stmk', null)).toBeNull()
-    expect(landAntragMovedTo('stmk', { law: { year: 2026, number: 57 }, draftId: null, by: 'route' })).toBe('/entwuerfe/steiermark/lgbl/2026/57')
-    expect(landAntragMovedTo('stmk', { law: { year: 2026, number: 57 }, draftId: 'stmk-0815', by: 'route' })).toBe('/entwuerfe/steiermark/0815')
+    expect(landAntragMovedTo('stmk', { law: { year: 2026, number: 57 }, draftId: null, by: 'route' })).toBe('/laender/steiermark/gesetze/2026/57')
+    expect(landAntragMovedTo('stmk', { law: { year: 2026, number: 57 }, draftId: 'stmk-0815', by: 'route' })).toBe('/laender/steiermark/entwuerfe/0815')
     const page = readFileSync(new URL('../app/components/land/LandAntragPage.vue', import.meta.url), 'utf8')
     expect(page).toMatch(/navigateTo\(data\.value\.movedTo, \{ redirectCode: 301/)
     expect(page).toContain('statusCode: 404')

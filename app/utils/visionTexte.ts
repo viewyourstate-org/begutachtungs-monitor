@@ -29,6 +29,7 @@ import { BEDINGUNGEN } from '#shared/utils/bedingungen'
 import { VISION_PART_NAME_DE } from '#shared/utils/daten'
 import { formatDateDe } from '#shared/utils/format'
 import { LAND_DRAFTS_CLOSED } from '#shared/utils/laender'
+import { euPagePath } from '#shared/utils/pagePaths'
 import { PAGE_NAME_DE } from '#shared/utils/pageNames'
 import { VISION_GAPS_PATH, VISION_PATH, VISION_CHANGES_PATH, visionStandardHref } from '#shared/utils/visionAddress'
 import { VISION_STELLEN, visionLuecken, type VisionFrage } from './visionBestand'
@@ -252,7 +253,7 @@ const VISION_FUNDE: readonly { heading: string; funde: readonly VisionFund[] }[]
         text: 'Länder schrieben zu einer EU‑Richtlinie über Gleichbehandlungsstellen eigene Gesetzesentwürfe.',
         mehr: [
           'Wer nicht ohnehin mit den anderen im Austausch steht, sucht auf jeder Website einzeln. Es können auch mehr als fünf sein, denn manche Länder nehmen Entwürfe später vom Netz. Gefunden haben wir sie ',
-          { label: 'mit dem Monitor', href: '/eu-recht/richtlinie/2024/1499' },
+          { label: 'mit dem Monitor', href: euPagePath('richtlinie', 2024, 1499) },
           // One of the five is Kärnten's; the page linked to misses it while the Land's website is not read. No Land is named here.
           LAND_DRAFTS_CLOSED.includes('ktn') ? ', als er noch alle neun Länder las.' : '.',
         ],
@@ -374,7 +375,7 @@ export const VISION_QUELLEN: Readonly<Record<VisionTeil, readonly VisionLinkText
       ' des Bundeskanzlers vom 16.09.2026. Wie Ministerien und Länder dem Bundeskanzleramt ihre Umsetzung melden (Datenbank EUREP), beschreibt ein ',
       RUNDSCHREIBEN,
       ' vom 20.08.2026. Die Entwürfe der Länder zur ',
-      { label: 'Richtlinie (EU) 2024/1499', href: '/eu-recht/richtlinie/2024/1499' },
+      { label: 'Richtlinie (EU) 2024/1499', href: euPagePath('richtlinie', 2024, 1499) },
       ' sind gezählt am 23.12.2026.',
     ],
     ['Dass die Länder ihr Gesetzblatt im RIS veröffentlichen, stellt ihnen die Verfassung frei: Art. 15 Abs. 7 B‑VG, bis 31.01.2019 Art. 101a. Beschlossen hat es jedes Land im Gesetz über sein Landesgesetzblatt.'],

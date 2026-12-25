@@ -92,7 +92,7 @@ const filterOptions = computed(() =>
 const filter = ref<StatementFilter>(filterOptions.value[0]?.value ?? 'organisations')
 
 /* One component serves every draft and the router reuses it from one
- * /entwuerfe/… to the next, so the segment carried over can be one this draft
+ * /bund/entwuerfe/… to the next, so the segment carried over can be one this draft
  * does not have — then it lands in its own first one, as on a fresh page. */
 watch(filterOptions, (options) => {
   if (!options.some((o) => o.value === filter.value)) {

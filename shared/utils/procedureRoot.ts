@@ -1,10 +1,12 @@
 /**
- * Identity of a procedure root (`ProcedureRoot`) — the cache key, the path
- * segment and the Parliament address, in one place.
+ * Identity of a procedure root (`ProcedureRoot`) — the cache key, the API's
+ * path segment, our page's address and Parliament's, in one place. The
+ * words in our pages' addresses are `pagePaths.ts`'s.
  *
  * Pure module: no Nuxt auto-imports, so both runtimes and vitest read it.
  */
 import type { ProcedureItemKind, ProcedureRoot, VorlageKind } from '../types'
+import { bundPagePath } from './pagePaths'
 
 /**
  * The cache key of a root. A Ministerialentwurf keeps the key every derived
@@ -24,9 +26,10 @@ export function meRoot(gp: string, inr: number): ProcedureRoot {
 }
 
 /**
- * The path segment of each item kind (decision 4 of 14.11.2026): the address
- * names what the item is. „vorlage" and „antrag" keep the segments in
- * circulation since 10.11.2026.
+ * The API's path segment of each item kind (decision 4 of 14.11.2026): the
+ * address names what the item is. The pages carried the same words until
+ * 25.12.2026; theirs are plurals since (`BUND_SEGMENT`, `pagePaths.ts`),
+ * and an old page address is read by these (`successorPath`).
  */
 const KIND_SEGMENT: Readonly<Record<ProcedureItemKind, VorlageKind>> = {
   regierungsvorlage: 'vorlage',
@@ -50,10 +53,6 @@ export function itemKindOfSegment(segment: string): ProcedureItemKind | null {
   return SEGMENT_KIND.get(segment) ?? null
 }
 
-export function segmentOfItemKind(kind: ProcedureItemKind): VorlageKind {
-  return KIND_SEGMENT[kind]
-}
-
 /** A segment's item type — `vorlage`, `ausschussantrag`, … → `I`, `antrag` → `A`; null for anything else. */
 export function itypOfKind(segment: string): 'I' | 'A' | null {
   const kind = itemKindOfSegment(segment)
@@ -65,14 +64,29 @@ export function kindOfItyp(ityp: 'I' | 'A'): VorlageKind {
   return ityp === 'I' ? 'vorlage' : 'antrag'
 }
 
-/** Our page of a Vorlage or Antrag without a Begutachtung. */
-export function vorlagePath(gp: string, ityp: 'I' | 'A', inr: number): string {
-  return `/entwuerfe/${gp}/${kindOfItyp(ityp)}/${inr}`
+/** Our page of a Ministerialentwurf — `/bund/entwuerfe/XXVIII/33`, the list rows' address. */
+export function draftPath(gp: string, inr: number): string {
+  return bundPagePath('entwurf', gp, inr)
 }
 
-/** Our page of an item of a known kind — `/entwuerfe/XXVIII/ausschussantrag/14`. */
+/**
+ * Our page of a draft without a Gegenstand in Parliament, by its RIS id, in
+ * the drafts' own namespace. Encoded although a valid id (`RIS_ID_RE`)
+ * needs none: the id is RIS's string, and the address lands in an ICS line
+ * and an RSS `<link>` too.
+ */
+export function risDraftPath(id: string): string {
+  return bundPagePath('entwurf', encodeURIComponent(id))
+}
+
+/** Our page of a Vorlage or Antrag without a Begutachtung. */
+export function vorlagePath(gp: string, ityp: 'I' | 'A', inr: number): string {
+  return itemPath(gp, ityp === 'I' ? 'regierungsvorlage' : 'initiativantrag', inr)
+}
+
+/** Our page of an item of a known kind — `/bund/ausschussantraege/XXVIII/14`. */
 export function itemPath(gp: string, kind: ProcedureItemKind, inr: number): string {
-  return `/entwuerfe/${gp}/${segmentOfItemKind(kind)}/${inr}`
+  return bundPagePath(kind, gp, inr)
 }
 
 /**

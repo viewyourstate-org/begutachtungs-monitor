@@ -26,7 +26,7 @@ describe('PAGE_NAME_DE', () => {
   it('is the H1 of the pages whose name is written in the list', () => {
     // The key as the page writes it: a path, or the path's constant.
     const pages = {
-      'pages/bund/entwuerfe.vue': 'BUND_DRAFTS_PATH',
+      'pages/bund/entwuerfe/index.vue': 'BUND_DRAFTS_PATH',
       'pages/ueber.vue': "'/ueber'",
       'pages/impressum.vue': "'/impressum'",
       'pages/datenschutz.vue': "'/datenschutz'",

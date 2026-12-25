@@ -295,7 +295,7 @@ describe('stations — what parliament did with the Vorlage', () => {
   })
 
   /* No text list anywhere (14.11.2026): 306 records of GP XXVII carry none.
-     770 d.B. (/entwuerfe/XXVII/77) read „Text unverändert beschlossen" while
+     770 d.B. (/bund/entwuerfe/XXVII/77) read „Text unverändert beschlossen" while
      its committee report 786 d.B. adopted the text with an
      Abänderungsantrag. Unknown is „beschlossen", never „unverändert". */
   describe('where no text list answers', () => {

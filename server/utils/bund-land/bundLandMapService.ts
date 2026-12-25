@@ -21,6 +21,8 @@ import type { BundLandActHead, LandCode, LandConsultation, MeBundesrechtLine } f
 import { bgblLong, todayIso } from '#shared/utils/format'
 import { gpWindow } from '#shared/utils/gp'
 import { LAND_CODES } from '#shared/utils/laender'
+import { bundPagePath } from '#shared/utils/pagePaths'
+import { draftPath } from '#shared/utils/procedureRoot'
 import { DERIVED_CACHE } from '../cache/base'
 import { fingerprintOf } from '../cache/factStore'
 import { onlyComplete, type Gathered } from '../cache/gathered'
@@ -235,7 +237,7 @@ async function assembleActHead(year: number, number: number, names: readonly str
         return null
       })
       if (text && meCarriesGrundsatz(text, names)) {
-        me = { gp: act.gp, inr, citation: `${inr}/ME`, path: `/entwuerfe/${act.gp}/${inr}` }
+        me = { gp: act.gp, inr, citation: `${inr}/ME`, path: draftPath(act.gp, inr) }
         break
       }
     }
@@ -244,7 +246,7 @@ async function assembleActHead(year: number, number: number, names: readonly str
     value: {
       bgbl,
       citation: bgblCitationDe(bgbl),
-      path: `/bundesrecht/${year}/${number}`,
+      path: bundPagePath('gesetz', year, number),
       title: act.titel,
       shortName: names[0] ?? null,
       kundmachung: act.datum,

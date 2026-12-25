@@ -342,8 +342,15 @@ describe('listFeedQuery', () => {
 describe('the source feeds', () => {
   it('stay byte for byte what they were before the list feed (hashes of 22.12.2026)', async () => {
     const { createHash } = await import('node:crypto')
-    // The hashes are of the feeds under the former name: the title is all the move changed.
-    const hash = (s: string) => createHash('sha256').update(s.replace(`<title>${SITE_NAME_INTRODUCED_DE} – `, `<title>${SITE_NAME_FORMER} – `)).digest('hex').slice(0, 16)
+    // The hashes are of the feeds under the former name and with the pages' former addresses: the title
+    // and the links are all the moves changed, never an entry's identity.
+    const former = (s: string) => s
+      .replace(`<title>${SITE_NAME_INTRODUCED_DE} – `, `<title>${SITE_NAME_FORMER} – `)
+      .replace(/\/bund\/(vorlage)n\/([IVXLC]+)\//g, '/entwuerfe/$2/$1/')
+      .replace(/\/bund\/((?:ausschuss|bundesrats)?antr)aege\/([IVXLC]+)\//g, '/entwuerfe/$2/$1ag/')
+      .replace(/\/bund\/entwuerfe\//g, '/entwuerfe/')
+      .replace(/\/laender\/([a-z]+)\/entwuerfe\//g, '/entwuerfe/$1/')
+    const hash = (s: string) => createHash('sha256').update(former(s)).digest('hex').slice(0, 16)
     const ok = oracleAnswers('ok')
     const drafts = (await ok.drafts({})).items
     const ris = (await ok.ris({})).items

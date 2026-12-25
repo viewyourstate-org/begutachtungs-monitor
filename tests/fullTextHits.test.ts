@@ -22,8 +22,8 @@ const none = { status: 'all', stations: [], ministry: '' } as const
 describe('the full text\'s hits', () => {
   it('lands a law on its law row and a Vorlage on an open Vorlage\'s key', () => {
     const lawView = viewOfHit({ kind: 'law', law: law('unknown') })
-    expect(lawView).toMatchObject({ key: 'law-BGBl. I Nr. 22/2026', to: '/entwuerfe/XXVIII/vorlage/405', note: 'Begutachtung nicht feststellbar' })
-    expect(viewOfHit(vorlageWith(false))).toMatchObject({ key: 'rv-700 d.B.', to: '/entwuerfe/XXVIII/vorlage/700', kindLabel: 'Regierungsvorlage', state: { label: 'Im Nationalrat eingelangt', detail: '20.11.2026' } })
+    expect(lawView).toMatchObject({ key: 'law-BGBl. I Nr. 22/2026', to: '/bund/vorlagen/XXVIII/405', note: 'Begutachtung nicht feststellbar' })
+    expect(viewOfHit(vorlageWith(false))).toMatchObject({ key: 'rv-700 d.B.', to: '/bund/vorlagen/XXVIII/700', kindLabel: 'Regierungsvorlage', state: { label: 'Im Nationalrat eingelangt', detail: '20.11.2026' } })
     // Open by its own record: the state the open Vorlage's row says.
     expect(viewOfHit(vorlage).state).toMatchObject({ label: 'Stellungnahme möglich', detail: 'zur Vorlage seit 20.11.2026' })
   })

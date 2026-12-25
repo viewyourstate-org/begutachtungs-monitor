@@ -4,6 +4,7 @@ import { BEDINGUNGEN } from '../shared/utils/bedingungen'
 import { BEDINGUNGEN_GESETZE } from '../shared/utils/bedingungenGesetze'
 import { CLOSED_SOURCES, isClosedUrl } from '../shared/utils/closedSources'
 import { formatDateDe, todayIso } from '../shared/utils/format'
+import { successorPath } from '../shared/utils/formerPaths'
 import { GAP_LEAD_DE } from '../shared/utils/gaps'
 import { LAND_CODES, LAND_DRAFTS_CLOSED, LAND_NAME, LAND_SLUG, sourceSlug } from '../shared/utils/laender'
 import { PAGE_NAME_DE } from '../shared/utils/pageNames'
@@ -1151,7 +1152,7 @@ describe('the address', () => {
   })
 
   it('takes over the old one for good', () => {
-    expect(read('nuxt.config.ts')).toContain(`'/datenlage': { redirect: { to: '${VISION_CHANGES_PATH}', statusCode: 301 } }`)
+    expect(successorPath('/datenlage')).toBe(VISION_CHANGES_PATH)
     // `/datenlage?quelle=tirol#tirol`: the chosen checklist has the publisher's anchor.
     expect(read('app/components/vision/VisionListe.vue')).toContain('<TableFrame :id="stelle?.id"')
   })

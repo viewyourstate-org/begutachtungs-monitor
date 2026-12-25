@@ -300,7 +300,7 @@ export const dayOf = (iso: string) => Date.parse(`${iso}T00:00:00Z`) / 86_400_00
  * label although the marks stood 14 % apart. 1.1 until 05.12.2026, for the
  * act page's track of 586 px in a `max-w-4xl` page; every detail page is
  * `max-w-3xl` since (`DetailPage`), the track 464 px beside the names'
- * column, and on /bundesrecht/2025/44 Burgenland's „Begutachtung bis
+ * column, and on /bund/gesetze/2025/44 Burgenland's „Begutachtung bis
  * 16.04.2026" ran into „Landesgesetzblatt" at 1.1. A draft page's one lane
  * has the whole column and tiers a little earlier than it must.
  */

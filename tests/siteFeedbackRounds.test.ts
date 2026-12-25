@@ -146,7 +146,9 @@ describe('pageNameDe', () => {
     expect(pageNameDe('/zahlen/')).toBe('„Begutachtung im Bund in Zahlen“')
     expect(pageNameDe('/zahlen#frist')).toBe('„Begutachtung im Bund in Zahlen“')
     expect(pageNameDe('/')).toBe('„Startseite“')
-    expect(pageNameDe('/entwuerfe/XXVIII/166')).toBe('/entwuerfe/XXVIII/166')
+    expect(pageNameDe('/bund/entwuerfe/XXVIII/166')).toBe('/bund/entwuerfe/XXVIII/166')
+    // One written before the pages moved below their levels (25.12.2026) names the address of today.
+    expect(pageNameDe('/entwuerfe/XXVIII/166')).toBe('/bund/entwuerfe/XXVIII/166')
     expect(pageNameDe('/constructor')).toBe('/constructor')
   })
 
@@ -382,7 +384,7 @@ describe('siteFeedbackProblems', () => {
       finds((_, __, c) => { c.changes[0]!.where = where }, /change abkuerzung-me-erklaert: where is not a plain path/)
     }
     finds((e) => { e.entries[0]!.page = '/\\evil.example' }, /is not a plain path on this site/)
-    expect(problemsAfter((_, __, c) => { c.changes[0]!.where = '/entwuerfe/XXVIII/88' })).toEqual([])
+    expect(problemsAfter((_, __, c) => { c.changes[0]!.where = '/bund/entwuerfe/XXVIII/88' })).toEqual([])
   })
 
   it('does not count an owed round as a fault of the files', () => {

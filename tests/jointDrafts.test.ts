@@ -143,14 +143,14 @@ describe('a jointly issued draft', () => {
 
   it('is one sitemap URL', async () => {
     const xml = (await (await handlerOf('routes', 'sitemap.xml.get.ts'))(event())) as string
-    expect(count(xml, `<loc>${SITE}/entwuerfe/XXVIII/302</loc>`)).toBe(1)
+    expect(count(xml, `<loc>${SITE}/bund/entwuerfe/XXVIII/302</loc>`)).toBe(1)
     // A directive of the list has its page in the sitemap, also where no draft names it.
-    expect(count(xml, `<loc>${SITE}/eu-recht/richtlinie/2024/1069</loc>`)).toBe(1)
+    expect(count(xml, `<loc>${SITE}/eu/richtlinien/2024/1069</loc>`)).toBe(1)
     // An initiative with an open window has its page; one whose window has closed is not listed.
-    expect(count(xml, `<loc>${SITE}/eu-recht/initiative/18953</loc>`)).toBe(1)
-    expect(xml).not.toContain('/eu-recht/initiative/17000')
+    expect(count(xml, `<loc>${SITE}/eu/initiativen/18953</loc>`)).toBe(1)
+    expect(xml).not.toContain('/eu/initiativen/17000')
     // A Citizens' Initiative in collection has its page.
-    expect(count(xml, `<loc>${SITE}/eu-recht/buergerinitiative/2026/9</loc>`)).toBe(1)
+    expect(count(xml, `<loc>${SITE}/eu/buergerinitiativen/2026/9</loc>`)).toBe(1)
   })
 
   it('lists the Länder\'s drafts the list holds for the period, sorted and once each (08.12.2026)', async () => {
@@ -168,11 +168,11 @@ describe('a jointly issued draft', () => {
     const xml = (await (await handlerOf('routes', 'sitemap.xml.get.ts'))(event())) as string
     // The list's own read: the period's window, every status.
     expect(readLaenderInWindow).toHaveBeenCalledWith(gpWindow('XXVIII'), 'all')
-    expect(count(xml, `<loc>${SITE}/entwuerfe/salzburg/35442</loc>`)).toBe(1)
-    expect(count(xml, `<loc>${SITE}/entwuerfe/wien/2026014</loc>`)).toBe(1)
-    expect(xml.indexOf('/entwuerfe/salzburg/35442')).toBeLessThan(xml.indexOf('/entwuerfe/wien/2026014'))
+    expect(count(xml, `<loc>${SITE}/laender/salzburg/entwuerfe/35442</loc>`)).toBe(1)
+    expect(count(xml, `<loc>${SITE}/laender/wien/entwuerfe/2026014</loc>`)).toBe(1)
+    expect(xml.indexOf('/laender/salzburg/entwuerfe/35442')).toBeLessThan(xml.indexOf('/laender/wien/entwuerfe/2026014'))
     // Steiermark's site is read at a pace: a crawler is not sent to its pages (`LAENDER_NOT_NAMED`).
-    expect(xml).not.toContain('/entwuerfe/steiermark/')
+    expect(xml).not.toContain('/laender/steiermark/entwuerfe/')
   })
 
   it('leaves the Länder\'s drafts out when they are not read in time, and the rest stands', async () => {
@@ -181,9 +181,9 @@ describe('a jointly issued draft', () => {
     vi.stubGlobal('withinBudget', <T>(p: Promise<T>) =>
       p.then((v) => (v && typeof v === 'object' && 'undated' in v ? null : v)))
     const xml = (await (await handlerOf('routes', 'sitemap.xml.get.ts'))(event())) as string
-    expect(xml).not.toContain('/entwuerfe/salzburg/')
-    expect(count(xml, `<loc>${SITE}/entwuerfe/XXVIII/302</loc>`)).toBe(1)
-    expect(count(xml, `<loc>${SITE}/eu-recht/richtlinie/2024/1069</loc>`)).toBe(1)
+    expect(xml).not.toContain('/laender/salzburg/entwuerfe/')
+    expect(count(xml, `<loc>${SITE}/bund/entwuerfe/XXVIII/302</loc>`)).toBe(1)
+    expect(count(xml, `<loc>${SITE}/eu/richtlinien/2024/1069</loc>`)).toBe(1)
     expect(count(xml, `<loc>${SITE}${BUND_PATH}</loc>`)).toBe(1)
     expect(count(xml, `<loc>${SITE}${LAENDER_PATH}</loc>`)).toBe(1)
     expect(count(xml, `<loc>${SITE}${BUND_DRAFTS_PATH}</loc>`)).toBe(1)
@@ -193,7 +193,7 @@ describe('a jointly issued draft', () => {
   it('has its calendar file built from the folded row, naming both Ressorts', async () => {
     const requireDraft = vi.fn(async () => foldJointDraft(joint))
     vi.stubGlobal('requireDraft', requireDraft)
-    const ics = (await (await handlerOf('routes', 'entwuerfe', '[gp]', '[inr]', 'frist.ics.get.ts'))(
+    const ics = (await (await handlerOf('routes', 'bund', 'entwuerfe', '[gp]', '[inr]', 'frist.ics.get.ts'))(
       event({ __params: { gp: 'xxviii', inr: '302' } }),
     )) as string
     expect(requireDraft).toHaveBeenCalledWith('XXVIII', 302)

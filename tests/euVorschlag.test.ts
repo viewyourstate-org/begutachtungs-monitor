@@ -40,8 +40,8 @@ describe('the address of a proposal', () => {
   })
 
   it('builds the page\'s address without padding and validates the path\'s segments', () => {
-    expect(euProposalPath(2026, 780)).toBe('/eu-recht/vorschlag/2026/780')
-    expect(euProposalPath(2022, 177)).toBe('/eu-recht/vorschlag/2022/177')
+    expect(euProposalPath(2026, 780)).toBe('/eu/vorschlaege/2026/780')
+    expect(euProposalPath(2022, 177)).toBe('/eu/vorschlaege/2022/177')
     for (const [y, n] of [[1989, 1], [2026, 0], [2026, 10000], [2026, 1.5], [10000, 1]] as const) expect(euProposalPath(y, n), `${y}/${n}`).toBeNull()
     expect(euProposalAddress('2026', '780', TODAY)).toEqual({ year: 2026, number: 780 })
     expect(euProposalAddress('2027', '1', TODAY)).toEqual({ year: 2027, number: 1 })
@@ -53,9 +53,9 @@ describe('the address of a proposal', () => {
   })
 
   it('reads a COM number as the portal or the Cellar writes it', () => {
-    expect(euProposalPathOfReference('COM(2026)780')).toBe('/eu-recht/vorschlag/2026/780')
-    expect(euProposalPathOfReference('COM(2022) 177')).toBe('/eu-recht/vorschlag/2022/177')
-    expect(euProposalPathOfReference(' COM (2022) 0177 ')).toBe('/eu-recht/vorschlag/2022/177')
+    expect(euProposalPathOfReference('COM(2026)780')).toBe('/eu/vorschlaege/2026/780')
+    expect(euProposalPathOfReference('COM(2022) 177')).toBe('/eu/vorschlaege/2022/177')
+    expect(euProposalPathOfReference(' COM (2022) 0177 ')).toBe('/eu/vorschlaege/2022/177')
     for (const bad of ['Ares(2021)6011536', 'COM(1995) 722 - 3', 'SWD(2022)117', 'COM(2022)', null]) expect(euProposalPathOfReference(bad), String(bad)).toBeNull()
   })
 })
@@ -194,9 +194,9 @@ describe('euProposalStandOf — the rules, in their order', () => {
 
 describe('euProposalRedirect — the stronger address', () => {
   it('answers 301 to the act only for exactly one act with a page', () => {
-    expect(euProposalRedirect([{ celex: '32024L1069', path: '/eu-recht/richtlinie/2024/1069' }])).toBe('/eu-recht/richtlinie/2024/1069')
+    expect(euProposalRedirect([{ celex: '32024L1069', path: '/eu/richtlinien/2024/1069' }])).toBe('/eu/richtlinien/2024/1069')
     expect(euProposalRedirect([{ celex: '32024R0001', path: null }])).toBeNull()
-    expect(euProposalRedirect([{ celex: '32024L1711', path: '/eu-recht/richtlinie/2024/1711' }, { celex: '32024R1747', path: '/eu-recht/verordnung/2024/1747' }])).toBeNull()
+    expect(euProposalRedirect([{ celex: '32024L1711', path: '/eu/richtlinien/2024/1711' }, { celex: '32024R1747', path: '/eu/verordnungen/2024/1747' }])).toBeNull()
     expect(euProposalRedirect([])).toBeNull()
   })
 })
@@ -376,7 +376,7 @@ describe('the page of a proposal', () => {
   })
 
   it('two acts: the page stays and links both', () => {
-    const acts = [act('32024L1711', 'Richtlinie (EU) 2024/1711', '/eu-recht/richtlinie/2024/1711'), act('32024R1747', 'Verordnung (EU) 2024/1747', null)]
+    const acts = [act('32024L1711', 'Richtlinie (EU) 2024/1711', '/eu/richtlinien/2024/1711'), act('32024R1747', 'Verordnung (EU) 2024/1747', null)]
     const v = euVorschlagView(response('52023PC0148', { acts }), TODAY)
     expect(v.status).toBe('2 Rechtsakte geworden')
     expect(v.stations.at(-1)!.facts).toEqual(['steht bei den Rechtsakten'])
@@ -391,7 +391,7 @@ describe('the page of a proposal', () => {
     const links = v.sections[3]!.facts[0]!
     expect(links).toMatchObject({ title: 'Rechtsakte' })
     expect(links.parts).toEqual([
-      { href: '/eu-recht/richtlinie/2024/1711', label: 'Richtlinie (EU) 2024/1711', internal: true },
+      { href: '/eu/richtlinien/2024/1711', label: 'Richtlinie (EU) 2024/1711', internal: true },
       { href: 'https://eur-lex.europa.eu/legal-content/DE/TXT/?uri=CELEX:32024R1747', label: 'Verordnung (EU) 2024/1747' },
     ])
     // The split procedure: no Observatory link under the plain number.

@@ -168,10 +168,10 @@ export function anliegenIsFollowed(root: AnliegenRoot): boolean {
 }
 
 /**
- * Where the old address of a Volksbegehren leads — `/entwuerfe/<gp>/vorlage/<nr>`,
+ * Where a Volksbegehren's address as a Vorlage leads — `/bund/vorlagen/<gp>/<nr>`,
  * which reads it as a Beilage of type `I` — and whether it leads anywhere.
  *
- *  - `followed`: its page `/anliegen/<gp>/volksbegehren/<nr>`; the address
+ *  - `followed`: its page `/bund/volksbegehren/<gp>/<nr>`; the address
  *    301s there, as an Einspruch's leads to its law (`requireVorlageItem`).
  *  - `before-first-gp`: a Volksbegehren before `VOLKSBEGEHREN_FIRST_GP`;
  *    the refusal with Parliament's address stays, and says from which

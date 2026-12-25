@@ -18,7 +18,7 @@ const SNIPPET_CHARS = 160
  * keeps a snippet for weeks, and a count in it goes stale; the Ministerium's
  * name, up to 80 characters, would take the room the Kurzinformation needs.
  * The RIS record's page has no Kurzinformation and names the Ministerium in
- * that place (`app/pages/entwuerfe/[id].vue`). Both stand in the link
+ * that place (`app/pages/bund/entwuerfe/[id].vue`). Both stand in the link
  * preview (`useDraftSeo`), which is read when the link is shared.
  *
  * Headings of the Kurzinformation are structure, not content: a snippet

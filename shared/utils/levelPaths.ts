@@ -3,8 +3,9 @@
  * addresses of their pages (10.12.2026). The header said what a page
  * lists („Entwürfe", „Anliegen", „EU-Recht"); it now says whose lawmaking
  * it is, top down, the way a law travels from the EU draft to the Länder.
- * The pages of one draft, law or Anliegen keep their addresses, so
- * `levelOfPath` maps them to the level whose label is current there.
+ * The pages of one draft, law or Anliegen stand below their level too since
+ * 25.12.2026 (`pagePaths.ts`), so the first part of an address names the
+ * label that is current on it (`levelOfPath`).
  *
  * A LEVEL'S ADDRESS IS ITS OWN PAGE, the lists one step below (10.12.2026,
  * the same day): `/bund`, `/eu` and `/laender` name each of the level's
@@ -22,10 +23,10 @@
  * Pure module (auto-imported; vitest imports it relatively).
  */
 import type { LandCode } from '../types'
-import { ANLIEGEN_PATH, ANLIEGEN_SECTION_DE } from './anliegen'
-import { EU_BASE_PATH } from './eu'
+import { ANLIEGEN_SECTION_DE } from './anliegen'
 import { LAND_CODES, LAND_DRAFTS_CLOSED, LAND_NAME, LAND_SLUG, parseSourceList } from './laender'
 import { EU_BAR_LABEL_DE, LEVEL_LABEL_DE } from './levels'
+import { LEVEL_BASE } from './pagePaths'
 
 export type SiteLevel = 'eu' | 'bund' | 'laender'
 
@@ -40,16 +41,16 @@ export const SITE_LEVEL_LABEL_DE: Record<SiteLevel, string> = {
 }
 
 /** The levels' own pages: what each holds, with the rows that end next. */
-export const BUND_PATH = '/bund'
-export const LAENDER_PATH = '/laender'
-export const EU_PATH = '/eu'
+export const BUND_PATH = LEVEL_BASE.bund
+export const LAENDER_PATH = LEVEL_BASE.laender
+export const EU_PATH = LEVEL_BASE.eu
 
 /**
  * The page of ways, „Wege der Gesetzgebung": the EU's, the Bund's and the
  * Länder's (10.12.2026; the EU's stood at `/eu-recht/wege` from
  * 16.11.2026, now a 301 here). Beside the levels' pages: the header links
  * it after them, and shared code names it too (`levelOfPath`,
- * `MOVED_PAGES`, `PAGE_NAME_DE`).
+ * `successorPath`, `PAGE_NAME_DE`).
  */
 export const WEGE_PATH = '/wege'
 
@@ -72,11 +73,12 @@ export const EU_ANLIEGEN_PATH = '/eu/anliegen'
  * „EU-Recht in Österreich" (10.12.2026): the page of the lists of the EU's
  * law in this country, the directives to transpose, the acts drafts carry
  * out and the acts drafts only restate. They count drafts of the Bund and
- * of the Länder, so they belong to no one level; a link to one of them is
- * built from this address, never from `EU_PATH`. The EU's base, where the
- * page stood under the same name before the header was by level.
+ * of the Länder, so the page keeps an address of its own, where it stood
+ * before the header was by level; a link to one of the lists is built from
+ * it, never from `EU_PATH`. An act's own page stands below `/eu`
+ * (`euActPath`).
  */
-export const EU_COUNTRY_PATH = EU_BASE_PATH
+export const EU_COUNTRY_PATH = '/eu-recht'
 
 /** A Land's list page: `/laender/salzburg`. */
 export function landListPath(land: LandCode): string {
@@ -167,42 +169,25 @@ export function listPathOfSources(value: string | null | undefined): string {
   return lands.length === 1 ? landListPath(lands[0]!) : LAENDER_DRAFTS_PATH
 }
 
-/** The old list of drafts; its pages of one draft or law keep their addresses below it. */
-const DRAFTS_PATH = '/entwuerfe'
-/** The Bund's consolidated laws (`/bundesrecht/2026/5`). */
-const BUNDESRECHT_PATH = '/bundesrecht'
-
 /** `path` is `base` or an address below it: where a header label is current (`levelOfPath`, `AppHeader`). */
 export function isAtOrBelow(path: string, base: string): boolean {
   return path === base || path.startsWith(`${base}/`)
 }
 
-/** `path` lies strictly below `base`: at least one further segment. */
-function isBelow(path: string, base: string): boolean {
-  return path.startsWith(`${base}/`) && path.length > base.length + 1
-}
+/** The label each first part of an address belongs to; „EU-Recht in Österreich" is the EU's. */
+const LABEL_BASES: readonly (readonly [string, SiteLevel | 'wege'])[] = [
+  ...SITE_LEVELS.map((level) => [SITE_LEVEL_PATH[level], level] as const),
+  [EU_COUNTRY_PATH, 'eu'],
+  [WEGE_PATH, 'wege'],
+]
 
 /**
  * Which header label is current on a path: a level, „Wege", or none (the
- * homepage, `/daten` and its pages, the search, the legal pages, and the
- * bare old list addresses, which redirect). Query, hash and trailing
- * slashes are ignored.
+ * homepage, `/daten` and its pages, the search, the legal pages). Since
+ * 25.12.2026 the address's first part alone says it. Query, hash and
+ * trailing slashes are ignored.
  */
 export function levelOfPath(path: string): SiteLevel | 'wege' | null {
   const p = path.replace(/[?#].*$/, '').replace(/\/+$/, '') || '/'
-
-  // One page of ways since 10.12.2026; the EU's, `/eu-recht/wege`, redirects there.
-  if (isAtOrBelow(p, WEGE_PATH)) return 'wege'
-  if (isAtOrBelow(p, EU_PATH) || isAtOrBelow(p, EU_BASE_PATH)) return 'eu'
-  if (isAtOrBelow(p, LAENDER_PATH)) return 'laender'
-  if (LAND_CODES.some((land) => isAtOrBelow(p, `${DRAFTS_PATH}/${LAND_SLUG[land]}`))) return 'laender'
-  if (
-    isAtOrBelow(p, BUND_PATH) ||
-    isBelow(p, DRAFTS_PATH) ||
-    isBelow(p, ANLIEGEN_PATH) ||
-    isBelow(p, BUNDESRECHT_PATH)
-  ) {
-    return 'bund'
-  }
-  return null
+  return LABEL_BASES.find(([base]) => isAtOrBelow(p, base))?.[1] ?? null
 }

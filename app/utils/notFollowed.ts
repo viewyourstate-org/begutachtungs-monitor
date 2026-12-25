@@ -4,7 +4,7 @@
  * whose law is not known, a Volksbegehren before GP XXII — on the page of a
  * Vorlage or Antrag, on the page of an Anliegen and on the error page.
  * Treaties have a page since the same day (step 5); Petitionen,
- * Bürgerinitiativen and Volksbegehren since 15.11.2026, under `/anliegen/…`,
+ * Bürgerinitiativen and Volksbegehren since 15.11.2026 (`anliegenPath`),
  * so the text names them among what is followed.
  *
  * The item exists at Parliament; the monitor has no page for it. Until this
@@ -20,9 +20,9 @@
  * Pure module: no Nuxt auto-imports.
  */
 import type { LandCode, SourceClosedData } from '#shared/types'
-import { ANLIEGEN_PATH, ANLIEGEN_SECTION_DE } from '#shared/utils/anliegen'
+import { ANLIEGEN_SECTION_DE } from '#shared/utils/anliegen'
 import { gapDe } from '#shared/utils/gaps'
-import { BUND_ANLIEGEN_PATH } from '#shared/utils/levelPaths'
+import { BUND_ANLIEGEN_PATH, BUND_PATH } from '#shared/utils/levelPaths'
 import { GP_RE } from '#shared/utils/gp'
 import { LAND_CODES, LAND_NAME, landDraftsClosedDe } from '#shared/utils/laender'
 import { LAND_ANTRAG_DE, landRegisterClosedDe, landtageDe } from '#shared/utils/landAntraege'
@@ -52,8 +52,8 @@ export interface NotFollowed {
   anliegenFrom?: string
 }
 
-/* The page a refusal may lead to: a page of the monitor that follows the item. */
-const FOLLOWED_PREFIXES = ['/entwuerfe/', `${ANLIEGEN_PATH}/`]
+/* The page a refusal may lead to: a page of the monitor that follows the item, and every item of Parliament's is the Bund's. */
+const FOLLOWED_PREFIX = `${BUND_PATH}/`
 
 /* A refusal's data out of an error: the API's body (`{ data: … }` inside a fetch error's `data`) or a page error's own `data`. */
 function refusalDataOf(err: unknown): Record<string, unknown> | null {
@@ -71,7 +71,7 @@ export function notFollowedOf(err: unknown): NotFollowed | null {
   if (!d) return null
   const parliamentUrl = typeof d.parliamentUrl === 'string' && isSafeLinkHref(d.parliamentUrl) ? d.parliamentUrl : null
   const target = typeof d.followedAt === 'string' ? d.followedAt : null
-  const followedAt = target && FOLLOWED_PREFIXES.some((prefix) => target.startsWith(prefix)) && isSafeLinkHref(target)
+  const followedAt = target && target.startsWith(FOLLOWED_PREFIX) && isSafeLinkHref(target)
     ? target
     : null
   if (!parliamentUrl && !followedAt) return null

@@ -12,6 +12,7 @@
 import { isClosedSource } from './closedSources'
 import { listDe } from './draftList/listDe'
 import { gapDe } from './gaps'
+import { landPagePath } from './pagePaths'
 import type { DraftStation, LandCode, LandLandtag, LandSourceState, LandTextStation } from '../types'
 
 /**
@@ -104,7 +105,7 @@ export const LAND_HOST: Record<LandCode, string> = {
   w: 'wien.gv.at',
 }
 
-/** The Land's path segment under `/entwuerfe/` — its name, as a reader types it. */
+/** The Land's path segment under `/laender/` — its name, as a reader types it. */
 export const LAND_SLUG: Record<LandCode, string> = {
   bgld: 'burgenland',
   ktn: 'kaernten',
@@ -117,14 +118,14 @@ export const LAND_SLUG: Record<LandCode, string> = {
   w: 'wien',
 }
 
-/** The monitor's page of a Land's draft, from its id (`sbg-35442`). */
+/** The monitor's page of a Land's draft, from its id (`sbg-35442`): `/laender/salzburg/entwuerfe/35442`. */
 export function landDraftPath(land: LandCode, id: string): string {
-  return `/entwuerfe/${LAND_SLUG[land]}/${id.slice(id.indexOf('-') + 1)}`
+  return landPagePath(LAND_SLUG[land], 'entwurf', id.slice(id.indexOf('-') + 1))
 }
 
-/** A Landesgesetz's own page: `/entwuerfe/salzburg/lgbl/2026/57`. */
+/** A Landesgesetz's own page: `/laender/salzburg/gesetze/2026/57`. */
 export function landLawPath(land: LandCode, law: { year: number; number: number }): string {
-  return `/entwuerfe/${LAND_SLUG[land]}/lgbl/${law.year}/${law.number}`
+  return landPagePath(LAND_SLUG[land], 'gesetz', law.year, law.number)
 }
 
 /** A law's name for a row or a heading: RIS's Kurztitel without the separators it leaves at the end („…; Erlassung; "), else the title. */

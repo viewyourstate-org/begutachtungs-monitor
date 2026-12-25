@@ -27,7 +27,7 @@ export interface BundesrechtFinding {
   bgbl: BgblICitation | null
   /** The draft says „teilweise". */
   partial: boolean
-  /** The act's page (`/bundesrecht/2025/44`) — Grundsatzgesetze with a citation only; agreements get none in v1. */
+  /** The act's page (`/bund/gesetze/2025/44`) — Grundsatzgesetze with a citation only; agreements get none in v1. */
   path: string | null
   /** The Kundmachung's day, from its RIS record; null where RIS did not answer or no citation was read. */
   kundmachung: string | null
@@ -48,7 +48,7 @@ export interface BundLandActHead {
   bgbl: BgblICitation
   /** „BGBl. I Nr. 44/2025" */
   citation: string
-  /** `/bundesrecht/2025/44` */
+  /** `/bund/gesetze/2025/44` */
   path: string
   /** RIS's Titel: „Bundesgesetz, mit dem das Schulunterrichtsgesetz, … geändert werden". */
   title: string | null

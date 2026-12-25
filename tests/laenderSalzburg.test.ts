@@ -276,7 +276,7 @@ describe('a Land draft’s short name and page', () => {
   })
 
   it('addresses the page by the Land’s name and number', () => {
-    expect(landDraftPath('sbg', 'sbg-35442')).toBe('/entwuerfe/salzburg/35442')
+    expect(landDraftPath('sbg', 'sbg-35442')).toBe('/laender/salzburg/entwuerfe/35442')
   })
 
   it('names a comparison’s group by the title without date, blanks and running number', () => {

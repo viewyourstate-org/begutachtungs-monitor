@@ -101,7 +101,7 @@ describe('anliegenRail — recorded items', () => {
     ])
     // The note on what the plenary votes on stands under „Beschluss"; the committee's section has none.
     expect(sections.map((s) => s.noteAfter)).toEqual([null, null, 'beschluss'])
-    expect(sections[0]!.rows[0]!.facts[0]!.link).toEqual({ href: '/anliegen/XXVII/buergerinitiative/53', label: '53/BI', external: false })
+    expect(sections[0]!.rows[0]!.facts[0]!.link).toEqual({ href: '/bund/buergerinitiativen/XXVII/53', label: '53/BI', external: false })
     expect(sections[2]!.rows[0]!.facts[0]!.link).toEqual({ href: 'https://www.parlament.gv.at/gegenstand/XXVIII/I/159', label: '159 d.B.', external: true })
     expect(anliegenHeadline(d).text).toBe('Im Ausschuss zur Kenntnis genommen')
   })
@@ -217,7 +217,7 @@ describe('anliegenRail — recorded items', () => {
     ])
     const sections = anliegenSections(d)
     expect(section(sections[1]!)).toEqual(['## Eingelangt', 'Übernommen: aus der XXVII. Gesetzgebungsperiode (2547 d.B.) · in der XXVIII. Gesetzgebungsperiode seit 24.10.2024'])
-    expect(sections[1]!.rows[0]!.facts[0]!.link?.href).toBe('/anliegen/XXVII/volksbegehren/2547')
+    expect(sections[1]!.rows[0]!.facts[0]!.link?.href).toBe('/bund/volksbegehren/XXVII/2547')
     expect(section(sections[3]!)).toEqual(['## Nationalrat', 'Beschluss: Zur Kenntnis genommen am 10.07.2025 · alle Klubs dafür', 'Entschließung: angenommen (6/AEA)'])
   })
 
@@ -268,7 +268,7 @@ describe('anliegenHeadline — each branch', () => {
     const d = detail('XXVIII-BI-5')
     const h = anliegenHeadline({ ...d, course: { ...d.course, carriedTo: { gp: 'XXIX', inr: 7 }, end: 'uebernommen' } })
     expect(h.text).toBe('In die XXIX. Gesetzgebungsperiode übernommen')
-    expect(h.link).toEqual({ href: '/anliegen/XXIX/buergerinitiative/7', label: '7/BI', external: false })
+    expect(h.link).toEqual({ href: '/bund/buergerinitiativen/XXIX/7', label: '7/BI', external: false })
   })
 
   // A subject committee that reported: both facts, nothing about the plenary.

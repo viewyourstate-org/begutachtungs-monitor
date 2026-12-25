@@ -30,26 +30,23 @@ import {
 import { landDraftDate } from '../../shared/utils/draftOrder'
 import { withoutNumberCalendarDe } from '../../shared/utils/landWithoutNumber'
 import { VISION_GAPS_PATH, VISION_PATH, VISION_CHANGES_PATH } from '../../shared/utils/visionAddress'
-import { itemPath } from '../../shared/utils/procedureRoot'
+import { draftPath, itemPath, risDraftPath } from '../../shared/utils/procedureRoot'
 import { SITE_NAME_INTRODUCED_DE } from '../../shared/utils/siteName'
 import { SECOND_ROUND_CLAUSE, openVorlageWordDe, vorlageOfParliamentUrl } from '../../shared/utils/secondRound'
 
 /** Draft page URL inside the monitor. */
 function pageUrl(siteUrl: string, item: DraftSummary): string {
-  return `${siteUrl}/entwuerfe/${item.gp}/${item.inr}`
+  return `${siteUrl}${draftPath(item.gp, item.inr)}`
 }
 
 /**
  * Page URL of a Begutachtung without a parliamentary Gegenstand — the same
- * `/entwuerfe/` namespace as a draft's since 18.09.2026, told apart by the
- * RIS id instead of by a second path. The
- * feed UIDs below deliberately do not derive from this, so the move costs
- * subscribers nothing.
+ * namespace as a draft's since 18.09.2026, told apart by the RIS id instead
+ * of by a second path. The feed UIDs below deliberately derive from neither
+ * page's address, so a move (25.12.2026 the last) costs subscribers nothing.
  */
 function risPageUrl(siteUrl: string, item: RisConsultation): string {
-  // Encoded although a valid id (`RIS_ID_RE`) needs none: the id is RIS's
-  // string, and this URL lands in an ICS content line and an RSS <link>.
-  return `${siteUrl}/entwuerfe/${encodeURIComponent(item.id)}`
+  return `${siteUrl}${risDraftPath(item.id)}`
 }
 
 /**
@@ -252,7 +249,7 @@ export function vorlageEntry(siteUrl: string, gp: string, v: OpenVorlage): RssEn
   const own = vorlageOfParliamentUrl(v.parliamentUrl)
   const c = v.consultation
   // The page the start page's row links (`viewOfVorlage`).
-  const path = c.kind === 'draft' ? `/entwuerfe/${c.gp}/${c.inr}` : own ? itemPath(own.gp, v.kind, own.inr) : null
+  const path = c.kind === 'draft' ? draftPath(c.gp, c.inr) : own ? itemPath(own.gp, v.kind, own.inr) : null
   return {
     uid: vorlageFeedUid(own?.gp ?? gp, own?.inr ?? encodeURIComponent(v.citation)),
     url: path ? `${siteUrl}${path}` : v.parliamentUrl,
@@ -522,34 +519,34 @@ export function buildSitemap(
    */
   euActPaths: string[] = [],
   /**
-   * The Grundsatzgesetze' pages (`/bundesrecht/2025/44`) from the period's
+   * The Grundsatzgesetze' pages (`/bund/gesetze/2025/44`) from the period's
    * Bund-zu-Land map — empty where none is built; there is no overview to
    * stand either way.
    */
   bundesrechtPaths: string[] = [],
   /**
    * The pages of the period's laws without a draft: the Bund's laws without
-   * a Ministerialentwurf (`/entwuerfe/XXVIII/antrag/408`) and the Länder's
-   * laws without a draft in their register (`/entwuerfe/wien/lgbl/2026/44`)
+   * a Ministerialentwurf (`/bund/antraege/XXVIII/408`) and the Länder's
+   * laws without a draft in their register (`/laender/wien/gesetze/2026/44`)
    * — each the only page the monitor has for that law. Empty where their
    * lists are not built in time; never a precondition.
    */
   lawPaths: string[] = [],
   /**
    * The pages of the period's Anliegen an den Bund
-   * (`/anliegen/XXVIII/petition/21`) from the rows of list 101 — empty where
+   * (`/bund/petitionen/XXVIII/21`) from the rows of list 101 — empty where
    * the read failed or came late; the list `/bund/anliegen` stands either way.
    */
   anliegenPaths: string[] = [],
   /**
    * The pages of the initiatives with a window open on the Commission's
-   * portal (`/eu-recht/initiative/18953`, 15.11.2026); empty where the
+   * portal (`/eu/initiativen/18953`, 15.11.2026); empty where the
    * portal was not read in time.
    */
   euInitiativePaths: string[] = [],
   /**
    * The pages of the European Citizens' Initiatives in collection
-   * (`/eu-recht/buergerinitiative/2026/9`, 15.11.2026); empty where the
+   * (`/eu/buergerinitiativen/2026/9`, 15.11.2026); empty where the
    * register was not read in time.
    */
   eciPaths: string[] = [],
@@ -561,7 +558,7 @@ export function buildSitemap(
   optionalPaths: string[] = [],
   /**
    * The pages of the Länder's drafts of the period
-   * (`/entwuerfe/salzburg/35442`, `landDraftPath`, 08.12.2026): those the
+   * (`/laender/salzburg/entwuerfe/35442`, `landDraftPath`, 08.12.2026): those the
    * Länder's list holds for the period's window, without the Länder the
    * route leaves out (`LAENDER_NOT_NAMED` in `sitemap.xml.get.ts`). Empty
    * where the Länder were not read in time; a Land whose list could not be

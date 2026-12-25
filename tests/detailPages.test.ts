@@ -11,8 +11,9 @@ import { compactHeadingOf, doorActionsIn, doorGroupActions, doorSections, doorSt
  * A source scan in the shape of `templateImports.test.ts`: a page with a
  * dynamic segment in its route is the page of one thing (a draft, a law, a
  * Vorlage, an Anliegen, an EU act), and it renders `DetailPage` itself or
- * through a component that does (the nine Länder's pages through
- * `LandDraftPage` and `LandLawPage`). A new country's or a new kind's page
+ * through a component that does (the Länder's pages through
+ * `LandDraftPage`, `LandLawPage` and `LandAntragPage`, the Anliegen's
+ * through `AnliegenPage`). A new country's or a new kind's page
  * fails here until it does, and with it the door at the end of its section
  * follows from its data. What the pages may not draw themselves (a section's
  * shell, a door card, a width) is held by `scripts/rules/houseRules.ts`
@@ -23,7 +24,7 @@ const ROOT = join(import.meta.dirname, '..')
 const PAGES = join(ROOT, 'app/pages')
 
 /** Routes with a dynamic segment that are a list, not the page of one thing: a Land's list of drafts (`/laender/salzburg`, 10.12.2026). */
-const LIST_ROUTES = ['laender/[land].vue']
+const LIST_ROUTES = ['laender/[land]/index.vue']
 
 const detailRoutes = (): string[] =>
   readdirSync(PAGES, { encoding: 'utf8', recursive: true })
@@ -33,7 +34,7 @@ const detailRoutes = (): string[] =>
     .sort()
 
 /** Components a thin route renders that stand on the skeleton themselves. */
-const SKELETON_COMPONENTS = ['LandDraftPage', 'LandLawPage', 'LandAntragPage'] as const
+const SKELETON_COMPONENTS = ['land/LandDraftPage', 'land/LandLawPage', 'land/LandAntragPage', 'anliegen/AnliegenPage'] as const
 
 const read = (path: string) => readFileSync(path, 'utf8')
 
@@ -41,23 +42,23 @@ describe('the detail pages', () => {
   it('are found', () => {
     // Guard against an empty walk: the four families are there.
     const routes = detailRoutes()
-    expect(routes).toContain('entwuerfe/[gp]/[inr].vue')
-    expect(routes).toContain('anliegen/[gp]/[kind]/[nr].vue')
-    expect(routes).toContain('eu-recht/initiative/[id].vue')
-    expect(routes.filter((r) => /^entwuerfe\/[a-z]+\/\[id\]\.vue$/.test(r)).length).toBe(9)
+    expect(routes).toContain('bund/entwuerfe/[gp]/[inr].vue')
+    expect(routes).toContain('bund/petitionen/[gp]/[nr].vue')
+    expect(routes).toContain('eu/initiativen/[id].vue')
+    expect(routes.filter((r) => r.startsWith('laender/[land]/')).length).toBe(3)
   })
 
   it('each render DetailPage, directly or through a skeleton component', () => {
     const missing = detailRoutes().filter((route) => {
       const text = read(join(PAGES, route))
-      return !text.includes('<DetailPage') && !SKELETON_COMPONENTS.some((c) => text.includes(`<${c}`))
+      return !text.includes('<DetailPage') && !SKELETON_COMPONENTS.some((c) => text.includes(`<${c.split('/')[1]}`))
     })
     expect(missing).toEqual([])
   })
 
   it('the skeleton components render DetailPage themselves', () => {
     for (const c of SKELETON_COMPONENTS) {
-      expect(read(join(ROOT, 'app/components/land', `${c}.vue`)), c).toContain('<DetailPage')
+      expect(read(join(ROOT, 'app/components', `${c}.vue`)), c).toContain('<DetailPage')
     }
   })
 

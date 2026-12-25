@@ -7,7 +7,8 @@
 import { describe, expect, it } from 'vitest'
 import type { LawWithoutBegutachtung } from '../shared/types'
 import { BEDINGUNGEN_GESETZE, MOVERS_DE, moverRows, parliamentTimeRowViews, type BedingungenGesetzeRecord } from '../shared/utils/bedingungenGesetze'
-import { itypOfKind } from '../shared/utils/procedureRoot'
+import { itemPageKindOf } from '../shared/utils/pagePaths'
+import { itypOfItemKind } from '../shared/utils/procedureRoot'
 import { viewOfLaw, type EntryView } from '../app/utils/entryView'
 import { noRvReasonDe } from '../app/utils/itemKind'
 import { viewOfMoverLaw, viewOfTimeLaw } from '../app/utils/lawRowView'
@@ -28,7 +29,7 @@ describe('the laws of „Wie viel Zeit blieb im Parlament?" as rows of the list'
   it('names and links the law as the list\'s row of a law without a Begutachtung does', () => {
     const list = listRow(t.nummer, t.title, { ...t.item, parliamentUrl: 'https://www.parlament.gv.at/gegenstand/XXVIII/A/3' })
     expect(identity(row)).toEqual(identity(list))
-    expect([row.kindLabel, row.citation, row.to]).toEqual(['Initiativantrag', '3/A', '/entwuerfe/XXVIII/antrag/3'])
+    expect([row.kindLabel, row.citation, row.to]).toEqual(['Initiativantrag', '3/A', '/bund/antraege/XXVIII/3'])
   })
 
   it('carries the days in the count and the two days as the Stand, the Fundstelle beside the item', () => {
@@ -54,7 +55,7 @@ describe('the laws of „Anträge im Nationalrat, nach Klubs" as rows of the lis
   it('names and links the law as the list does, its class as the Stand with the Fundstelle under it, no count', () => {
     const list = listRow(law.nummer, law.title, { ...law.item, parliamentUrl: 'https://www.parlament.gv.at/gegenstand/XXVIII/I/14' })
     expect(identity(row)).toEqual(identity(list))
-    expect([row.kindLabel, row.citation, row.to]).toEqual(['Ausschussantrag', '14 d.B.', '/entwuerfe/XXVIII/ausschussantrag/14'])
+    expect([row.kindLabel, row.citation, row.to]).toEqual(['Ausschussantrag', '14 d.B.', '/bund/ausschussantraege/XXVIII/14'])
     // A committee's motion names no Klubs: its kind word says who moved it.
     expect(row.note).toBeNull()
     expect(row.participation).toEqual({ kind: 'unasked' })
@@ -106,7 +107,7 @@ describe('a law from a motion of the Bundesrat', () => {
 
   it('names the law by who moved it in its row of the fold, with no Klubs', () => {
     const third = viewOfMoverLaw(rows[1]!.items[0]!, rows[1]!.klubs)
-    expect([third.kindLabel, third.note, third.to]).toEqual(['Gesetzesantrag von Mitgliedern des Bundesrates', null, '/entwuerfe/XXVIII/bundesratsantrag/901'])
+    expect([third.kindLabel, third.note, third.to]).toEqual(['Gesetzesantrag von Mitgliedern des Bundesrates', null, '/bund/bundesratsantraege/XXVIII/901'])
     expect(viewOfMoverLaw(rows[0]!.items[0]!, rows[0]!.klubs).kindLabel).toBe('Gesetzesantrag des Bundesrates')
   })
 
@@ -122,10 +123,11 @@ describe('the rows of both folds', () => {
     const rows = [...parliamentTimeRowViews().map(viewOfTimeLaw), ...moverRows().flatMap((m) => m.items.map((l) => viewOfMoverLaw(l, m.klubs)))]
     expect(rows).toHaveLength(62 + 67 + 15)
     for (const r of rows) {
-      const [, , gp, segment, inr] = r.to!.split('/')
+      const [, level, word, gp, inr] = r.to!.split('/')
+      expect(level).toBe('bund')
       expect([gp, inr]).toEqual([BEDINGUNGEN_GESETZE.gp, String(Number.parseInt(r.citation!, 10))])
-      // The segments `app/pages/entwuerfe/[gp]/[kind]/[inr].vue` validates (`itypOfKind`).
-      expect(itypOfKind(segment!)).toBe(r.citation!.endsWith('/A') ? 'A' : 'I')
+      // The words `app/pages/bund/[kind]/[gp]/[inr].vue` validates (`itemPageKindOf`).
+      expect(itypOfItemKind(itemPageKindOf(word!)!)).toBe(r.citation!.endsWith('/A') ? 'A' : 'I')
     }
   })
 })

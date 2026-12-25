@@ -91,7 +91,7 @@ defineProps<{
    * Where this draft's Frist is counted from: RIS's start (`fristStart`
    * present) or Einlangen, with Parliament's end; or a RIS record without a
    * Gegenstand at Parliament, whose start and end are both the record's
-   * (`/entwuerfe/:id`, 05.12.2026).
+   * (`/bund/entwuerfe/:id`, 05.12.2026).
    */
   startSource: 'ris' | 'parlament' | 'ris-record'
   /**

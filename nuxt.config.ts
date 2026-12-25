@@ -47,6 +47,13 @@ export default defineNuxtConfig({
       // and the form is on every page, where the file itself must not ship.
       siteFeedbackShows: siteFeedbackGroups.rounds.length > 0,
     },
+    // The hosts this site had before, comma-separated, without „www." (both
+    // forms are meant): a link to one of them answers one 301 to `siteUrl`
+    // with its path, turned into the present one where that changed too
+    // (`server/utils/http/addresses.ts`). The host still has to lead to this
+    // server for as long as its links should work. Empty on a copy; override
+    // via NUXT_FORMER_HOSTS.
+    formerHosts: 'begutachtungs-monitor.at',
   },
   // Nuxt 4.6.4 resolves an unset devServer.host to `{}` — an empty config
   // too — and `nuxt dev` dies on `options.hostname.toLowerCase` (05.11.2026).
@@ -161,69 +168,19 @@ export default defineNuxtConfig({
         'content-security-policy': 'frame-ancestors \'none\'',
       },
     },
-    // „So funktioniert's" was dissolved on 14.11.2026: its method notes open
-    // under the sections they describe, its definitions at the tags, and
-    // what was left of it is the overview of the paths. The address stood in
-    // the header, the sitemap and the README, so it lands there. The old
-    // anchors (#vergleich, #lesefassung …) have no target any more.
-    '/so-funktionierts': { redirect: { to: '/wege', statusCode: 301 } },
+    // The pages' former addresses are no rules here since 25.12.2026: a rule
+    // swaps a prefix and no more, and each later move made the older rules
+    // lead to an address that leads on. `successorPath`
+    // (`shared/utils/formerPaths.ts`) knows them all, each with its date and
+    // reason, and `server/middleware/addresses.ts` answers the 301.
+    //
     // The answer of the Bund's laws without a draft row was renamed on
     // 10.12.2026, when it came to carry the budget procedure and „nicht
     // feststellbar" too (`FederalLawsOfPeriod`); its query (`?gp=`) goes along.
     '/api/ohne-begutachtung': { redirect: { to: '/api/bundesgesetze', statusCode: 301 } },
-    // The drafts' list was /entwuerfe until 10.12.2026; this rule led there
-    // until then and now leads to its successor, the Bund's list, so no
-    // redirect leads to a redirect.
-    '/begutachtungen': { redirect: { to: '/bund/entwuerfe', statusCode: 301 } },
-    '/begutachtungen/**': { redirect: { to: '/entwuerfe/**', statusCode: 301 } },
-    // The Begutachtungen without a Gegenstand had their own list for a few
-    // hours on 17.09.2026 and their own detail path until 18.09.2026; the
-    // list is a filter on /entwuerfe and the pages are `/entwuerfe/:id`.
-    // They are still their own kind of
-    // object with their own page anatomy — that difference belongs
-    // in the page, not in a second URL prefix that calls two thirds of the
-    // corpus „weitere". Both rules: the bare path lands on the filter, and
-    // everything beneath it — detail pages and their `.ics` — keeps its
-    // suffix. The bare path led to /entwuerfe?art=verordnung until
-    // 10.12.2026; the filter now lives on the Bund's list.
-    '/weitere-entwuerfe': { redirect: { to: '/bund/entwuerfe?norm=verordnung', statusCode: 301 } },
-    '/weitere-entwuerfe/**': { redirect: { to: '/entwuerfe/**', statusCode: 301 } },
-    // The header turned from kinds to levels on 10.12.2026 (EU · Bund ·
-    // Länder), and two lists it named moved with it. /entwuerfe held
-    // the Bund's and the Länder's drafts behind source chips; its successor
-    // is the Bund's list, which sends an old link that still carries
-    // ?quellen= on to the level it names (Nitro carries the query over).
-    // /anliegen held the Anliegen an das Parlament, now on /bund/anliegen.
-    // Exact paths only: the pages of one draft or Anliegen below them keep
-    // their addresses. /eu-recht stays a page, „EU-Recht in Österreich";
-    // the Commission's windows and the Citizens' Initiatives it held moved
-    // to /eu/vorhaben and /eu/anliegen, and the page sends an old link with
-    // one of their fragments on (a fragment never reaches the server).
-    // /bund, /eu and /laender are the levels' own pages; as lists they
-    // were never live, so nothing redirects from them.
-    '/entwuerfe': { redirect: { to: '/bund/entwuerfe', statusCode: 301 } },
-    '/anliegen': { redirect: { to: '/bund/anliegen', statusCode: 301 } },
-    // The EU's „Wege der Gesetzgebung" stood here from 16.11.2026; since
-    // 10.12.2026 one page holds the EU's, the Bund's and the Länder's ways
-    // in the header's order. `?weg=` comes along (Nitro carries the query
-    // over), and every row is on that page.
-    '/eu-recht/wege': { redirect: { to: '/wege', statusCode: 301 } },
-    // „Datenlage der Quellen" said per source what it publishes and what
-    // the monitor reads of it. Since 23.12.2026 the vision holds the first
-    // half, for the Bund and the nine Länder (its third part), and the
-    // second is no page.
-    // `?quelle=tirol` comes along (Nitro carries the query over) and chooses
-    // the same Land's checklist there (`VISION_SOURCE_PARAM`); `#tirol` is
-    // its anchor.
-    '/datenlage': { redirect: { to: '/vision/aenderungen', statusCode: 301 } },
     // `/suche` redirected onto `/entwuerfe` from 22.09. to 17.11.2026 and
     // is the site search again since (`app/pages/suche.vue`): an old
     // `/suche?q=` link now lands on every list's answer.
-    // `/live` was the address behind one Demokratiewoche event (21.10.2026)
-    // and redirected into its video room. The event is over; the listing
-    // that links it is not ours to change. It led to the start page until
-    // 23.12.2026, when its successor came: the page of the next workshop.
-    '/live': { redirect: { to: '/workshop', statusCode: 301 } },
     // The font carries no hash in its name, so Nitro sends it without a
     // Cache-Control and browsers guess a lifetime from Last-Modified — which
     // every deploy resets, so returning readers revalidated it over and over.

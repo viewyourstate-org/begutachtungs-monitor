@@ -1,7 +1,7 @@
 /**
  * The page of one proposal of the Commission that left the Commission
- * (step 3 of the EU cycle, 15.11.2026), as words: `/eu-recht/vorschlag/
- * 2026/780`, by its COM number, with the procedure as far as the Cellar
+ * (step 3 of the EU cycle, 15.11.2026), as words:
+ * `/eu/vorschlaege/2026/780`, by its COM number, with the procedure as far as the Cellar
  * records it and the consultation behind it from the Commission's portal.
  *
  * THE INITIATIVE PAGE'S GRAMMAR. The state card (`ProcedureCard`), its heading the

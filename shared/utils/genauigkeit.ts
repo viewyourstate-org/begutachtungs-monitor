@@ -28,6 +28,7 @@ import type { ConsolidatedNotRun, ConsolidatedWithheldCause, GenauigkeitFault, G
 import { formatDateDe, formatNumberDe } from './format'
 import { gapDe } from './gaps'
 import { LAND_DRAFTS_CLOSED, LAND_NAME } from './laender'
+import { draftPath } from './procedureRoot'
 
 export const GENAUIGKEIT: GenauigkeitRecord = data
 
@@ -98,7 +99,7 @@ export const GENAUIGKEIT_WEG: readonly WegSchritt[] = [
  * RIS text (the draft's record BEGUT_04AE704E…), credited under the steps.
  */
 export const WEG_BEISPIEL = {
-  draft: { citation: '116/ME', title: 'Budgetbegleitgesetz 2027-2028', href: '/entwuerfe/XXVIII/116' },
+  draft: { citation: '116/ME', title: 'Budgetbegleitgesetz 2027-2028', href: draftPath('XXVIII', 116) },
   law: 'Arbeitsmarktpolitik-Finanzierungsgesetz',
   para: '§ 6a',
   heading: 'Überweisungsbetrag an den Sozial- und Weiterbildungsfonds',

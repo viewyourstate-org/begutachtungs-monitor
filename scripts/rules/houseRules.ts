@@ -64,17 +64,17 @@ const filingAddress = (path: string): RuleException => ({
  * (`docs/decisions/ui.md`, „The detail pages"). Their frame, chapters and
  * doors come from the skeleton in `app/components/detail/` (05.12.2026), so
  * these files draw none of it themselves. The list pages under the same
- * folders (`entwuerfe/index.vue`, the EU lists) keep their own.
+ * folders (`bund/entwuerfe/index.vue`, the EU lists) keep their own.
  */
 const DETAIL_FILES = [
-  'app/pages/entwuerfe/[gp]/',
-  'app/pages/entwuerfe/[id].vue',
-  'app/pages/anliegen/[gp]/',
-  'app/pages/eu-recht/[kind]/',
-  'app/pages/eu-recht/vorschlag/',
-  'app/pages/eu-recht/buergerinitiative/',
-  'app/pages/eu-recht/initiative/',
-  'app/pages/bundesrecht/',
+  'app/pages/bund/entwuerfe/[gp]/',
+  'app/pages/bund/entwuerfe/[id].vue',
+  'app/pages/bund/[kind]/',
+  'app/pages/bund/gesetze/',
+  'app/pages/eu/[kind]/',
+  'app/pages/eu/vorschlaege/',
+  'app/pages/eu/buergerinitiativen/',
+  'app/pages/eu/initiativen/',
   'app/components/draft/',
   'app/components/land/',
   'app/components/anliegen/',

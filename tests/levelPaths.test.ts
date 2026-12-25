@@ -1,6 +1,5 @@
 import { describe, expect, it } from 'vitest'
 import { ANLIEGEN_SECTION_DE } from '../shared/utils/anliegen'
-import { euPath } from '../shared/utils/eu'
 import { LAND_CODES, LAND_SLUG } from '../shared/utils/laender'
 import {
   BUND_ANLIEGEN_PATH,
@@ -39,7 +38,7 @@ describe('the addresses', () => {
     expect(SITE_LEVELS.map((l) => SITE_LEVEL_PATH[l])).toEqual(['/eu', '/bund', '/laender'])
   })
 
-  it('of the lists, one step below their level, and of „EU-Recht in Österreich“ at the EU\'s base (10.12.2026)', () => {
+  it('of the lists, one step below their level, and of „EU-Recht in Österreich“ at its own (10.12.2026)', () => {
     expect([BUND_DRAFTS_PATH, BUND_ANLIEGEN_PATH, LAENDER_DRAFTS_PATH, EU_VORHABEN_PATH, EU_ANLIEGEN_PATH, EU_COUNTRY_PATH]).toEqual([
       '/bund/entwuerfe',
       '/bund/anliegen',
@@ -48,7 +47,6 @@ describe('the addresses', () => {
       '/eu/anliegen',
       '/eu-recht',
     ])
-    expect(EU_COUNTRY_PATH).toBe(euPath())
   })
 
   it('of all Länder\'s list never meets a Land\'s: no slug is `alle`', () => {
@@ -107,13 +105,13 @@ describe('the page names', () => {
 })
 
 describe('levelOfPath', () => {
-  it('EU: the new pages and every page under the EU base but its routes', () => {
+  it('EU: the level\'s pages, one act and „EU-Recht in Österreich“', () => {
     expect(levelOfPath('/eu')).toBe('eu')
     expect(levelOfPath('/eu/anliegen')).toBe('eu')
     expect(levelOfPath('/eu/vorhaben')).toBe('eu')
-    expect(levelOfPath(euPath())).toBe('eu')
-    expect(levelOfPath('/eu-recht/richtlinie/2024/1760')).toBe('eu')
-    expect(levelOfPath(euPath('initiative', 13192))).toBe('eu')
+    expect(levelOfPath('/eu-recht')).toBe('eu')
+    expect(levelOfPath('/eu/richtlinien/2024/1760')).toBe('eu')
+    expect(levelOfPath('/eu/initiativen/13192')).toBe('eu')
   })
 
   it('Wege: /wege with its groups and rows, the one page of ways since 10.12.2026', () => {
@@ -123,27 +121,27 @@ describe('levelOfPath', () => {
     expect(levelOfPath('/wege?weg=eu-richtlinie')).toBe('wege')
   })
 
-  it('Länder: the new pages and a Land draft or law', () => {
+  it('Länder: the lists and a Land draft or law', () => {
     expect(levelOfPath('/laender')).toBe('laender')
     expect(levelOfPath('/laender/salzburg')).toBe('laender')
     expect(levelOfPath('/laender/alle')).toBe('laender')
-    expect(levelOfPath('/entwuerfe/salzburg/35442')).toBe('laender')
-    expect(levelOfPath('/entwuerfe/wien/lgbl/2026/5')).toBe('laender')
+    expect(levelOfPath('/laender/salzburg/entwuerfe/35442')).toBe('laender')
+    expect(levelOfPath('/laender/wien/gesetze/2026/5')).toBe('laender')
   })
 
-  it('Bund: the new pages, a Bund draft, a RIS record, an item, an Anliegen, a law', () => {
+  it('Bund: the lists, a Bund draft, a RIS record, an item, an Anliegen, a law', () => {
     expect(levelOfPath('/bund')).toBe('bund')
     expect(levelOfPath('/bund/anliegen')).toBe('bund')
     expect(levelOfPath('/bund/entwuerfe')).toBe('bund')
-    expect(levelOfPath('/entwuerfe/XXVIII/165')).toBe('bund')
-    expect(levelOfPath('/entwuerfe/BEGUT_123')).toBe('bund')
-    expect(levelOfPath('/entwuerfe/XXVIII/RV/123')).toBe('bund')
-    expect(levelOfPath('/anliegen/XXVIII/PET/18')).toBe('bund')
-    expect(levelOfPath('/bundesrecht/2026/5')).toBe('bund')
+    expect(levelOfPath('/bund/entwuerfe/XXVIII/165')).toBe('bund')
+    expect(levelOfPath('/bund/entwuerfe/BEGUT_123')).toBe('bund')
+    expect(levelOfPath('/bund/vorlagen/XXVIII/123')).toBe('bund')
+    expect(levelOfPath('/bund/petitionen/XXVIII/18')).toBe('bund')
+    expect(levelOfPath('/bund/gesetze/2026/5')).toBe('bund')
   })
 
-  it('none: the homepage, the data pages, the search, the legal pages and the old lists', () => {
-    for (const path of ['/', '/daten', '/zahlen', '/suche', '/impressum', '/datenschutz', '/quellen', '/ueber', '/entwuerfe', '/anliegen', '/entwuerfe/', '/anliegen/']) {
+  it('none: the homepage, the data pages, the search, the legal pages and the former addresses', () => {
+    for (const path of ['/', '/daten', '/zahlen', '/suche', '/impressum', '/datenschutz', '/quellen', '/ueber', '/entwuerfe', '/anliegen/', '/entwuerfe/XXVIII/165']) {
       expect(levelOfPath(path), path).toBeNull()
     }
   })
@@ -151,7 +149,7 @@ describe('levelOfPath', () => {
   it('ignores trailing slashes, query and hash, and never matches a prefix of a word', () => {
     expect(levelOfPath('/bund/')).toBe('bund')
     expect(levelOfPath('/laender/salzburg/')).toBe('laender')
-    expect(levelOfPath('/entwuerfe/XXVIII/165/')).toBe('bund')
+    expect(levelOfPath('/bund/entwuerfe/XXVIII/165/')).toBe('bund')
     expect(levelOfPath('/eu/?x=1')).toBe('eu')
     expect(levelOfPath('/bund?quellen=bund#liste')).toBe('bund')
     expect(levelOfPath('/bundesrecht')).toBeNull()

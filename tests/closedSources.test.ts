@@ -56,7 +56,7 @@ const { landFeedItems, landRssItems } = await import('../server/utils/laender/fe
 const { buildIcsCalendar, buildRssFeed } = await import('../server/utils/feeds')
 const ROUTE = join(import.meta.dirname, '..', 'server', 'api', 'laender', '[land]', 'antrag', '[id].get.ts')
 const antragRoute = ((await import(/* @vite-ignore */ ROUTE)) as { default: (event: FakeEvent) => Promise<unknown> }).default
-const FRIST_ROUTE = join(import.meta.dirname, '..', 'server', 'routes', 'entwuerfe', 'kaernten', '[id]', 'frist.ics.get.ts')
+const FRIST_ROUTE = join(import.meta.dirname, '..', 'server', 'routes', 'laender', '[land]', 'entwuerfe', '[id]', 'frist.ics.get.ts')
 const fristRoute = ((await import(/* @vite-ignore */ FRIST_ROUTE)) as { default: (event: FakeEvent) => Promise<unknown> }).default
 
 /** One address of each source closed by address, as its reader asks for it, a document included. */
@@ -225,7 +225,7 @@ describe('Kärnten, whose drafts are not read', () => {
 
   it('answers a draft\'s page, its sections and its calendar 404 with the reason and the Land\'s list, without a request', async () => {
     const run = vi.fn()
-    for (const ask of [() => withLandDraft('ktn', '113253-2025-38', '', run), () => withLandDraft('ktn', 'v1309', 'Vergleich', run), () => fristRoute({ __params: { id: '113253-2025-38' } })]) {
+    for (const ask of [() => withLandDraft('ktn', '113253-2025-38', '', run), () => withLandDraft('ktn', 'v1309', 'Vergleich', run), () => fristRoute({ __params: { land: 'kaernten', id: '113253-2025-38' } })]) {
       const refusal = await ask().catch((e: unknown) => e)
       expect(refusal).toMatchObject({ statusCode: 404 })
       expect(sourceClosedOf(refusal)).toEqual({ closed: 'entwuerfe', land: 'ktn', sourceUrl: LIST })

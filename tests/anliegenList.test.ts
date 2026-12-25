@@ -152,7 +152,7 @@ describe('the row’s words', () => {
   it('words an open Petition’s row (XXVIII/PET/13)', () => {
     expect(anliegenRowView(rowOf('XXVIII-PET-13'))).toEqual({
       key: 'petition-13',
-      to: '/anliegen/XXVIII/petition/13',
+      to: '/bund/petitionen/XXVIII/13',
       href: null,
       title: 'Koralmbahn-Ticket (Klimaticket Süd)',
       titleFull: null,
@@ -388,7 +388,7 @@ describe('sort, filter and the count line', () => {
     const view = { art: 'petition-bundesrat' as const, gp: 'XX', spanFrom: null, onlyOpen: false, q: '' }
     expect(bundesratBeforeList(rows, view)).toEqual({
       lead: 'Eine Petition an den Bundesrat ist vor dem 15.01.1996 eingelangt, vor der ältesten Periode dieser Liste:',
-      items: [{ key: 'petition-bundesrat-14', label: '„Einführung des Mehrheitswahlrechtes“ (14/PET-BR)', to: '/anliegen/BR/petition-bundesrat/14', after: '.' }],
+      items: [{ key: 'petition-bundesrat-14', label: '„Einführung des Mehrheitswahlrechtes“ (14/PET-BR)', to: '/bund/bundesratspetitionen/14', after: '.' }],
     })
     expect(bundesratBeforeList(rows, { ...view, art: 'alle' })).not.toBeNull()
     expect(bundesratBeforeList(rows, { ...view, art: 'petition' })).toBeNull()

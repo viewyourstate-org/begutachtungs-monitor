@@ -14,6 +14,7 @@ import { gapDe } from '#shared/utils/gaps'
 import type { BundesratMotionVariant, FilingClosedReason, ProcedureItemKind, RelatedItem, TreatyKind, VorlageDetail } from '#shared/types'
 import { beilageCitationDe, buaCitationDe, rvCitationDe } from '#shared/utils/citations'
 import { carriesDraft, sharePercentDe } from '#shared/utils/motionPath'
+import { draftPath } from '#shared/utils/procedureRoot'
 import { committeeMovedByDe, deputiesBylineDe } from '#shared/utils/clubs'
 import { listDe } from './geltendeFassung'
 import type { CarriedDraftsView, LinkedSentence } from './entwurfFrame'
@@ -208,9 +209,8 @@ export function carriedDraftsDe(d: Pick<VorlageDetail, 'itemKind' | 'carriedDraf
   const drafts = d.carriedDrafts ?? []
   if (!drafts.length) return null
   const cite = (draft: { inr: number }) => `${draft.inr}/ME`
-  const pathOf = (draft: { gp: string; inr: number }) => `/entwuerfe/${draft.gp}/${draft.inr}`
   const linksOf = (group: typeof drafts, label: (citation: string) => string) =>
-    group.map((draft) => ({ href: pathOf(draft), label: label(cite(draft)) }))
+    group.map((draft) => ({ href: draftPath(draft.gp, draft.inr), label: label(cite(draft)) }))
   const whole = drafts.filter((draft) => carriesDraft(draft.path))
   const part = drafts.filter((draft) => !carriesDraft(draft.path))
   const sentences: LinkedSentence[] = []
@@ -228,7 +228,7 @@ export function carriedDraftsDe(d: Pick<VorlageDetail, 'itemKind' | 'carriedDraf
   }
   return {
     whole: whole.map(cite),
-    wholeDrafts: whole.map((draft) => ({ citation: cite(draft), path: pathOf(draft) })),
+    wholeDrafts: whole.map((draft) => ({ citation: cite(draft), path: draftPath(draft.gp, draft.inr) })),
     view: {
       noun: draftNounDe(drafts.length),
       sentences,
@@ -282,7 +282,7 @@ export function carriedSharesDe(shares: CarriedDraftsView['shares']): string {
  */
 export function alsoCarriedDe(motionTitle: string, others: readonly { gp: string; inr: number }[]): LinkedSentence | null {
   if (!others.length) return null
-  const links = others.map((d) => ({ href: `/entwuerfe/${d.gp}/${d.inr}`, label: `${d.inr}/ME` }))
+  const links = others.map((d) => ({ href: draftPath(d.gp, d.inr), label: `${d.inr}/ME` }))
   return others.length === 1
     ? { before: `Der Antrag („${motionTitle}“) enthält auch den Ministerialentwurf `, links, after: ', der ebenfalls begutachtet wurde.' }
     : { before: `Der Antrag („${motionTitle}“) enthält auch die Ministerialentwürfe `, links, after: ', die ebenfalls begutachtet wurden.' }

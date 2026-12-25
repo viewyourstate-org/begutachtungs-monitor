@@ -3,8 +3,9 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import type { BgblOutcome, DraftChain, DraftSummary, EuActView, EuMarker, EuRechtResponse, LandConsultation } from '../shared/types'
-import { EU_BASE_PATH, euActCelex, euActPath, euPath } from '../shared/utils/eu'
+import { euActCelex, euActPath } from '../shared/utils/eu'
 import { gpOfDay } from '../shared/utils/gp'
+import { euActPageKindOf } from '../shared/utils/pagePaths'
 import { OPEN_DRAFT_MAX_AGE_MS, fingerprintOf, isFresh } from '../server/utils/cache/factStore'
 import {
   STORE_VERSION,
@@ -138,26 +139,17 @@ function inputs(over: Partial<EuMapInputs> = {}): EuMapInputs {
   }
 }
 
-describe('euPath — the one place the EU base is written', () => {
-  it('joins below the base, numbers as written, empty segments dropped', () => {
-    expect(EU_BASE_PATH).toBe('/eu-recht')
-    expect(euPath()).toBe('/eu-recht')
-    expect(euPath('richtlinie', 2024, 1069)).toBe('/eu-recht/richtlinie/2024/1069')
-    expect(euPath('', 'karte')).toBe('/eu-recht/karte')
-  })
-})
-
 describe('euActPath and euActCelex', () => {
   it('builds the act page from a CELEX and reads it back', () => {
-    expect(euActPath('32024L1069')).toBe('/eu-recht/richtlinie/2024/1069')
-    expect(euActPath('32022R2554')).toBe('/eu-recht/verordnung/2022/2554')
-    expect(euActPath('32009L0043')).toBe('/eu-recht/richtlinie/2009/43')
-    expect(euActPath('32008F0913')).toBe('/eu-recht/rahmenbeschluss/2008/913')
+    expect(euActPath('32024L1069')).toBe('/eu/richtlinien/2024/1069')
+    expect(euActPath('32022R2554')).toBe('/eu/verordnungen/2022/2554')
+    expect(euActPath('32009L0043')).toBe('/eu/richtlinien/2009/43')
+    expect(euActPath('32008F0913')).toBe('/eu/rahmenbeschluesse/2008/913')
     expect(euActCelex('richtlinie', '2009', '43')).toBe('32009L0043')
     expect(euActCelex('beschluss', '2023', '2749')).toBe('32023D2749')
     for (const celex of ['32024L1069', '32022R2554', '32009L0043', '32008F0913', '32023D2749']) {
-      const [, , kind, year, number] = euActPath(celex)!.split('/')
-      expect(euActCelex(kind!, year!, number!), celex).toBe(celex)
+      const [, , word, year, number] = euActPath(celex)!.split('/')
+      expect(euActCelex(euActPageKindOf(word!)!, year!, number!), celex).toBe(celex)
     }
   })
 
@@ -316,12 +308,12 @@ describe('assembling the map', () => {
   it('joins the lists for path, citation, kind, dates and stand', () => {
     const byKey = new Map(map.drafts.map((d) => [d.key, d]))
     expect(byKey.get('me:XXVIII-147')).toMatchObject({
-      publisher: 'bund', path: '/entwuerfe/XXVIII/147', citation: '147/ME', kind: 'gesetz',
+      publisher: 'bund', path: '/bund/entwuerfe/XXVIII/147', citation: '147/ME', kind: 'gesetz',
       begutachtung: { start: '2026-04-01', end: '2026-10-01' }, stand: { date: TODAY, label: 'Heute' }, marker: 'umsetzung',
     })
     expect(byKey.get('me:XXVIII-81')?.stand).toEqual({ date: '2026-01-10', label: 'Bundesgesetzblatt' })
-    expect(byKey.get('ris:BEGUT_R1')).toMatchObject({ path: '/entwuerfe/BEGUT_R1', citation: null, kind: 'verordnung', stand: { date: TODAY, label: 'Heute' } })
-    expect(byKey.get('land:ooe-2026-16120')).toMatchObject({ publisher: 'ooe', path: '/entwuerfe/oberoesterreich/2026-16120', stand: { date: '2026-07-01', label: 'Landesgesetzblatt' } })
+    expect(byKey.get('ris:BEGUT_R1')).toMatchObject({ path: '/bund/entwuerfe/BEGUT_R1', citation: null, kind: 'verordnung', stand: { date: TODAY, label: 'Heute' } })
+    expect(byKey.get('land:ooe-2026-16120')).toMatchObject({ publisher: 'ooe', path: '/laender/oberoesterreich/entwuerfe/2026-16120', stand: { date: '2026-07-01', label: 'Landesgesetzblatt' } })
     expect(byKey.get('land:ktn-1-2026-1')?.stand).toBeNull()
   })
 
@@ -358,7 +350,7 @@ describe('assembling the map', () => {
 
   it('collects each act once, keeping a date a later reading knows', () => {
     expect(Object.keys(map.acts).sort()).toEqual(['32018L2001', '32022R2554', '32024L1069'])
-    expect(map.acts['32024L1069']).toMatchObject({ path: '/eu-recht/richtlinie/2024/1069', adopted: '2024-04-11', transposition: { deadline: '2026-05-07' } })
+    expect(map.acts['32024L1069']).toMatchObject({ path: '/eu/richtlinien/2024/1069', adopted: '2024-04-11', transposition: { deadline: '2026-05-07' } })
   })
 
   it('takes the act\'s title as it takes its dates: the first reading, or a later one where the first had none', () => {
@@ -433,15 +425,15 @@ describe('assembling the map', () => {
 
   it('counts the OTHER implementing drafts of each act for a draft\'s own fact', () => {
     expect(relatedActsOf(map, 'me:XXVIII-147', ['32024L1069', '32018L2001'])).toEqual([
-      { celex: '32024L1069', path: '/eu-recht/richtlinie/2024/1069', others: { bund: 0, laender: 2 } },
-      { celex: '32018L2001', path: '/eu-recht/richtlinie/2018/2001', others: { bund: 0, laender: 0 } },
+      { celex: '32024L1069', path: '/eu/richtlinien/2024/1069', others: { bund: 0, laender: 2 } },
+      { celex: '32018L2001', path: '/eu/richtlinien/2018/2001', others: { bund: 0, laender: 0 } },
     ])
     expect(relatedActsOf(map, 'land:ktn-1-2026-1', ['32024L1069'])).toEqual([
-      { celex: '32024L1069', path: '/eu-recht/richtlinie/2024/1069', others: { bund: 1, laender: 2 } },
+      { celex: '32024L1069', path: '/eu/richtlinien/2024/1069', others: { bund: 1, laender: 2 } },
     ])
     // The only draft of its act still gets the entry: it tells the fact the act's page exists.
     expect(relatedActsOf(map, 'ris:BEGUT_R1', ['32022R2554'])).toEqual([
-      { celex: '32022R2554', path: '/eu-recht/verordnung/2022/2554', others: { bund: 0, laender: 0 } },
+      { celex: '32022R2554', path: '/eu/verordnungen/2022/2554', others: { bund: 0, laender: 0 } },
     ])
   })
 })

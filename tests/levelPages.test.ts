@@ -136,7 +136,7 @@ const directive = (celex: string, deadline: string, form: EuUmsetzungRow['form']
   deadline,
   otherDates: [],
   label: `Richtlinie ${celex}`,
-  path: `/eu-recht/richtlinie/2024/${celex}`,
+  path: `/eu/richtlinien/2024/${celex}`,
   drafts: { bund: 0, laender: 0 },
   measures: 0,
 })
@@ -241,7 +241,7 @@ describe('a preview', () => {
     expect(p.rows.map((h) => h.title)).toEqual(['Vorhaben 2', 'Vorhaben 4', 'Vorhaben 3'])
     expect(p.total).toBe(euFensterView(r).counts.alle)
     expect(p.total).toBe(4)
-    expect(p.rows.every((h) => h.path.startsWith('/eu-recht/initiative/'))).toBe(true)
+    expect(p.rows.every((h) => h.path.startsWith('/eu/initiativen/'))).toBe(true)
   })
 
   it('of the windows: the page cap said, none in words, a portal not read a failure', () => {
@@ -840,7 +840,7 @@ describe('what a page keeps of a list: the rows it shows, unchanged (11.12.2026)
 
   it('shows the Länder\'s box, its number and the choice\'s numbers as of the whole answer', () => {
     const land = (id: string, code: LandCode, deadline: string | null, startedAt = '2026-12-01') =>
-      ({ id, land: code, kind: 'gesetz', title: id, startedAt, deadline, active: true, path: `/entwuerfe/x/${id}` }) as unknown as LaenderResponse['items'][number]
+      ({ id, land: code, kind: 'gesetz', title: id, startedAt, deadline, active: true, path: `/laender/x/entwuerfe/${id}` }) as unknown as LaenderResponse['items'][number]
     const items = [land('a', 'sbg', '2026-12-20'), land('b', 'w', '2026-12-12'), land('c', 'w', null), land('d', 't', '2026-12-12'), land('e', 'sbg', null, '2026-12-03')]
     const answer = { items, sources: laender({}, { ktn: 'unreadable' }).sources }
     const kept = laenderPagePreviewOf(answer)

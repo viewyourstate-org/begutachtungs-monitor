@@ -34,7 +34,7 @@ import { bgblShort, formatDateDe } from '../../shared/utils/format'
 import { itemCopyDe } from '../../shared/utils/itemKindCopy'
 import { LAND_NAME, landLawName } from '../../shared/utils/laender'
 import { LAND_ANTRAG_DE } from '../../shared/utils/landAntraege'
-import { itemKindOfLawItem } from '../../shared/utils/procedureRoot'
+import { itemKindOfLawItem, risDraftPath } from '../../shared/utils/procedureRoot'
 import { RIS_KIND_LABEL } from '../../shared/utils/risConsultations'
 import { lawMoversDe } from '../../shared/utils/searchHaystack'
 import { RSS_MAX_ITEMS } from '../../shared/utils/feedCap'
@@ -66,7 +66,7 @@ export function rowFeedDay(row: DraftListRow, station: DraftStation | null): str
 /** A RIS record without the filing note, which changes once its Frist ends. */
 function risItem(siteUrl: string, item: RisConsultation): Pick<RssEntry, 'url' | 'title' | 'meta' | 'deadline'> {
   return {
-    url: `${siteUrl}/entwuerfe/${encodeURIComponent(item.id)}`,
+    url: `${siteUrl}${risDraftPath(item.id)}`,
     title: `${RIS_KIND_LABEL[item.kind]}: ${item.title}`,
     meta: metaOf(item.ministryName, item.deadline ? `Frist bis ${formatDateDe(item.deadline)}` : 'Ohne Frist'),
     deadline: item.deadline,

@@ -99,7 +99,7 @@ describe('checkSiteFeedback', () => {
 describe('the page', () => {
   it('is cut at the first ? or #, so a search term is never kept', () => {
     expect(siteFeedbackPage('/suche?q=mein+Suchwort')).toBe('/suche')
-    expect(siteFeedbackPage('/entwuerfe/XXVIII/88#paragraph-3')).toBe('/entwuerfe/XXVIII/88')
+    expect(siteFeedbackPage('/bund/entwuerfe/XXVIII/88#paragraph-3')).toBe('/bund/entwuerfe/XXVIII/88')
     expect(siteFeedbackPage('/a#b?c')).toBe('/a')
     expect(siteFeedbackPage('/')).toBe('/')
     const r = checkSiteFeedback(body({ page: '/suche?q=Mietrecht&gp=XXVIII' }), NOW)

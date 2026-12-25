@@ -7,7 +7,7 @@
  * `server/utils/laender/oberoesterreich.ts`) returns the Kurzinformation as
  * its list items, or, where the Land wrote one paragraph and no list, that
  * paragraph as the single entry. Drawn as list items, a paragraph showed as
- * one bullet (`/entwuerfe/oberoesterreich/2026-16126`). So one entry is a
+ * one bullet (`/laender/oberoesterreich/entwuerfe/2026-16126`). So one entry is a
  * paragraph, two or more are a list, none is nothing.
  *
  * Pure: no Vue, no Nuxt.

@@ -94,7 +94,7 @@ describe('the item kind and the treaty kind', () => {
 
   it('redirects to the draft a treaty names, as a Regierungsvorlage does (331 d.B. XXVI → 79/ME)', () => {
     const d = treatyDetail(enactment(), { ...content388, preconst: [{ ityp: 'ME', gp_code: 'XXVI', inr: 79 }] })
-    expect(d.draftPath).toBe('/entwuerfe/XXVI/79')
+    expect(d.draftPath).toBe('/bund/entwuerfe/XXVI/79')
   })
 })
 
@@ -233,7 +233,7 @@ describe('the treaties in the list (decision 3 of 14.11.2026; in the default lis
     const t = treatyRowOf(row, [rec({ id: 'BGBLA_2026_I_16', teil: 'Teil1', nummer: 'BGBl. I Nr. 16/2026', datum: '2026-04-23', regierungsvorlagen: [388] })], true)
     expect(t).toMatchObject({ treatyKind: 'vereinbarung-15a', state: 'promulgated', bgbl: { number: 'BGBl. I Nr. 16/2026', date: '2026-04-23' } })
     const view = viewOfTreaty(t)
-    expect(view.to).toBe('/entwuerfe/XXVIII/staatsvertrag/388')
+    expect(view.to).toBe('/bund/staatsvertraege/XXVIII/388')
     expect(view.kindLabel).toBe('Vereinbarung nach Art. 15a B-VG')
     expect(view.state.label).toBe('Kundgemacht')
     expect(view.state.actionable).toBe(false)

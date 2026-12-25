@@ -182,7 +182,7 @@ export interface EuActHead {
   /** „Richtlinie (EU) 2024/1069" — the citation form the drafts use. */
   label: string
   eurLexUrl: string
-  /** The monitor's page of the act, `/eu-recht/richtlinie/2024/1069` (`euActPath`). */
+  /** The monitor's page of the act, `/eu/richtlinien/2024/1069` (`euActPath`). */
   path: string
   adopted: string | null
   /** The act's official German title as EUR-Lex gives it; null where the Cellar did not answer or has none (`EuActView.title`). */

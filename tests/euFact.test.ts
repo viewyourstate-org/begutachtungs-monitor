@@ -230,11 +230,11 @@ describe('euFactView — two dates, no verdict', () => {
    * stands at the act, each side only where it has any. */
   it('counts the other drafts per act, the noun agreeing with the first count, and leaves zero counts out', () => {
     const counts = euOtherDrafts([
-      { celex: '32024L1069', path: '/eu-recht/richtlinie/2024/1069', others: { bund: 1, laender: 3 } },
-      { celex: '32023R1114', path: '/eu-recht/verordnung/2023/1114', others: { bund: 0, laender: 2 } },
-      { celex: '32022D2481', path: '/eu-recht/beschluss/2022/2481', others: { bund: 2, laender: 1 } },
-      { celex: '32019R0980', path: '/eu-recht/verordnung/2019/980', others: { bund: 0, laender: 1 } },
-      { celex: '32009L0043', path: '/eu-recht/richtlinie/2009/43', others: { bund: 0, laender: 0 } },
+      { celex: '32024L1069', path: '/eu/richtlinien/2024/1069', others: { bund: 1, laender: 3 } },
+      { celex: '32023R1114', path: '/eu/verordnungen/2023/1114', others: { bund: 0, laender: 2 } },
+      { celex: '32022D2481', path: '/eu/beschluesse/2022/2481', others: { bund: 2, laender: 1 } },
+      { celex: '32019R0980', path: '/eu/verordnungen/2019/980', others: { bund: 0, laender: 1 } },
+      { celex: '32009L0043', path: '/eu/richtlinien/2009/43', others: { bund: 0, laender: 0 } },
     ])
     expect([...counts]).toEqual([
       ['32024L1069', '1 weiterer Entwurf des Bundes und 3 der Länder'],

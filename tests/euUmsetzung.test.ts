@@ -106,7 +106,7 @@ describe('the list', () => {
     const rows = umsetzungRows(directives(), parseMeasureCounts(fixture('anzahl-AUT')), [summary('32024L1069', 1, 0)])
     expect(rows.map((r) => r.celex)).toEqual(directives().map((d) => d.celex))
     const slapp = rows.find((r) => r.celex === '32024L1069')!
-    expect(slapp).toMatchObject({ label: 'Richtlinie (EU) 2024/1069', path: '/eu-recht/richtlinie/2024/1069', drafts: { bund: 1, laender: 0 }, measures: 0 })
+    expect(slapp).toMatchObject({ label: 'Richtlinie (EU) 2024/1069', path: '/eu/richtlinien/2024/1069', drafts: { bund: 1, laender: 0 }, measures: 0 })
     expect(rows.find((r) => r.celex === '32024L1346')).toMatchObject({ drafts: { bund: 0, laender: 0 }, measures: 118 })
   })
 
@@ -126,7 +126,7 @@ describe('the list', () => {
     expect(head).toMatchObject({
       kind: 'richtlinie',
       label: 'Richtlinie (EU) 2024/1069',
-      path: '/eu-recht/richtlinie/2024/1069',
+      path: '/eu/richtlinien/2024/1069',
       eurLexUrl: 'https://eur-lex.europa.eu/eli/dir/2024/1069/oj/deu',
       adopted: '2024-04-11',
       transposition: { deadline: '2026-05-07', otherDates: [] },

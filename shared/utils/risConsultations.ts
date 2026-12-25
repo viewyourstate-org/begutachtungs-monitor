@@ -112,8 +112,8 @@ export function sortConsultations(a: RisConsultation, b: RisConsultation): numbe
  * GUID form `BEGUT_C769778C_3342_41D1_A1DF_931D7F4BBF1B`.
  *
  * It lives here, next to the vocabulary, because since 18.09.2026 it is
- * what TELLS THE TWO KINDS OF PAGE APART: `/entwuerfe/:id` and
- * `/entwuerfe/:gp/:inr` share one namespace, so the `BEGUT_` prefix decides
+ * what TELLS THE TWO KINDS OF PAGE APART: `/bund/entwuerfe/:id` and
+ * `/bund/entwuerfe/:gp/:inr` share one namespace, so the `BEGUT_` prefix decides
  * which page a URL is — in the route's `validate`, in the `.ics` route and
  * in the API handler. Three copies of that rule would be three chances for
  * a valid link to 404.

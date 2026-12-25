@@ -174,7 +174,7 @@ describe('the list on /eu-recht', () => {
       '19498|OPC_LAUNCHED', '17873|OPC_LAUNCHED', '17873|PLANNING_WORKFLOW',
     ])
     expect(v.tabs!.alle[0]).toMatchObject({
-      path: '/eu-recht/initiative/19295',
+      path: '/eu/initiativen/19295',
       stage: 'Entwurf eines Rechtsakts',
       act: 'Durchführungsverordnung',
       // The draft list's box: the days left, the day with its weekday, the tone of the Frist (the clock is set to TODAY).
@@ -232,7 +232,7 @@ describe('the list on /eu-recht', () => {
 
 describe('the initiative\'s address', () => {
   it('is built from the portal\'s number and from nothing else', () => {
-    expect(euInitiativePath(13192)).toBe('/eu-recht/initiative/13192')
+    expect(euInitiativePath(13192)).toBe('/eu/initiativen/13192')
     expect(euInitiativePath(0)).toBeNull()
     expect(euInitiativePath(1.5)).toBeNull()
     expect(euInitiativePath(1_000_000_000)).toBeNull()
@@ -272,7 +272,7 @@ describe('the initiative\'s page', () => {
       ['Annahme durch die Kommission', ['veröffentlicht am 29.04.2022']],
       ['Nummer', ['COM(2022)177']],
       ['Rückmeldungen zum Vorschlag', ['29.04.2022 – 29.06.2022', '22 Rückmeldungen']],
-      ['Verfahren', [{ href: '/eu-recht/vorschlag/2022/177', label: 'Verfahren zu COM(2022)177 im Monitor', internal: true }]],
+      ['Verfahren', [{ href: '/eu/vorschlaege/2022/177', label: 'Verfahren zu COM(2022)177 im Monitor', internal: true }]],
     ])
     // The adoption is a day, the feedback on it a period: the rail names the period as what it is.
     expect(v.stations[1]!.facts).toEqual(['Rückmeldungen zum Vorschlag bis 29.06.2022'])
@@ -315,12 +315,12 @@ describe('the initiative\'s page', () => {
     // No section for a station not reached; in the rail only the first one says it.
     expect(v.sections.map((s) => s.id)).toEqual(['konsultation', 'vorschlag'])
     expect(v.stations.filter((s) => s.gap?.startsWith('Nicht im Monitor')).map((s) => s.id)).toEqual(['beschluss'])
-    expect(JSON.stringify(v)).not.toContain('/eu-recht/vorschlag/')
+    expect(JSON.stringify(v)).not.toContain('/eu/vorschlaege/')
   })
 
   it('points past the Commission to the proposal\'s page where a publication carries the COM number (13192 → COM(2022)177)', () => {
     const v = euInitiativeView(closed, TODAY)
-    const pointer = { href: '/eu-recht/vorschlag/2022/177', label: 'Verfahren zu COM(2022)177 im Monitor', internal: true }
+    const pointer = { href: '/eu/vorschlaege/2022/177', label: 'Verfahren zu COM(2022)177 im Monitor', internal: true }
     // The Commission's station links it ...
     expect(v.sections[1]!.facts.find((f) => f.key === 'verfahren-0')).toMatchObject({ title: 'Verfahren', parts: [pointer] })
     // ... and the first later station says so in the rail, instead of „Nicht im Monitor". None of them has a section.
@@ -467,7 +467,7 @@ describe('the initiative\'s page', () => {
           ['COM(2026)1100', ['Annahme durch die Kommission', 'Rückmeldungen zum Vorschlag', 'Verfahren'], ['fenster-2027-01-15']],
           ['COM(2026)1110', ['Annahme durch die Kommission', 'Rückmeldungen zum Vorschlag', 'Verfahren'], ['fenster-2027-01-18']],
         ])
-        expect(s.groups![1]!.facts.at(-1)!.parts).toEqual([{ href: '/eu-recht/vorschlag/2026/1110', label: 'Verfahren zu COM(2026)1110 im Monitor', internal: true }])
+        expect(s.groups![1]!.facts.at(-1)!.parts).toEqual([{ href: '/eu/vorschlaege/2026/1110', label: 'Verfahren zu COM(2026)1110 im Monitor', internal: true }])
         // Each block its one list, under the plain heading: the sub-section names the proposal.
         expect(s.groups!.map((g) => feedbackBlocksOf(g.facts))).toEqual([
           [{ key: 'rueckmeldungen-20000-26727', heading: 'Wer Rückmeldung gegeben hat', initiative: 20000, publication: 26727 }],
@@ -572,7 +572,7 @@ describe('no feed and no calendar of the open windows (16.11.2026)', () => {
   })
 
   it('lists the open initiatives\' pages in the sitemap', () => {
-    const xml = buildSitemap(SITE, [], [], [], [], [], ['/eu-recht/initiative/18953'])
-    expect(xml).toContain(`<loc>${SITE}/eu-recht/initiative/18953</loc>`)
+    const xml = buildSitemap(SITE, [], [], [], [], [], ['/eu/initiativen/18953'])
+    expect(xml).toContain(`<loc>${SITE}/eu/initiativen/18953</loc>`)
   })
 })

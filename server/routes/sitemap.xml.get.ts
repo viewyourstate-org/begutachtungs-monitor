@@ -4,7 +4,7 @@
  * records that have no Gegenstand at Parliament — and, since 15.11.2026, the
  * pages of the period's Anliegen an den Bund, and the pages of every
  * Petition an den Bundesrat (42; they carry no period and do not change).
- * Since 08.12.2026 also the Länder's draft pages (`/entwuerfe/salzburg/…`),
+ * Since 08.12.2026 also the Länder's draft pages (`/laender/salzburg/entwuerfe/…`),
  * Steiermark's excepted (`LAENDER_NOT_NAMED`): someone affected by a Land's
  * draft searches for it by its title, and its page was the one kind of
  * draft page the sitemap did not name.
@@ -20,6 +20,7 @@ import { todayIso } from '#shared/utils/format'
 import { isSiteFeedbackOn } from '#shared/utils/siteFeedback'
 import { gpWindow } from '#shared/utils/gp'
 import { landDraftPath, landLawPath } from '#shared/utils/laender'
+import { bundPagePath } from '#shared/utils/pagePaths'
 import { itemKindOfLawItem, itemPath } from '#shared/utils/procedureRoot'
 import { dedupeDraftList } from '../utils/parliament/draftList'
 
@@ -104,7 +105,7 @@ export default defineEventHandler(async (event) => {
   const eciPaths = eci
     ? [...new Set(eci.entries.flatMap((e) => euCitizensInitiativePath(e.year, e.number) ?? []))].sort()
     : []
-  const bundesrechtPaths = bundLandMap ? Object.values(bundLandMap.acts).map((a) => `/bundesrecht/${a.bgbl.year}/${a.bgbl.number}`).sort() : []
+  const bundesrechtPaths = bundLandMap ? Object.values(bundLandMap.acts).map((a) => bundPagePath('gesetz', a.bgbl.year, a.bgbl.number)).sort() : []
   // `active` per request, like everywhere (`risRecord.withRisActiveOn`) —
   // the sitemap does not print it, but no caller may inherit the day the
   // cache was filled on. Folded, so a draft two Ressorts sent is one URL.

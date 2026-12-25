@@ -42,7 +42,7 @@ import { largestRemainder } from './genauigkeit'
 import { LAW_ROUTE_DE, type LawRoute } from './lawRoutes'
 import { BEDINGUNGEN_MASSSTAB } from './massstab'
 import { RECHTSLAGE_ANCHOR, RECHTSLAGE_PATH, VORLAGE_RULES_DE } from './rechtslage'
-import { vorlagePath } from './procedureRoot'
+import { draftPath, vorlagePath } from './procedureRoot'
 import type { OwnClaim } from './sectionClaims'
 import { takenUpWordsDe } from './takenUpSearch'
 
@@ -436,11 +436,6 @@ const GOVERNMENT_CUT_CLAUSE_DE = 'dem Tag, an dem die Bundesregierung ihr Amt an
 /* ------------------------------------------------------------------ */
 /* Addresses                                                           */
 /* ------------------------------------------------------------------ */
-
-/** A Bund draft's page on the site: `/entwuerfe/XXVIII/33`, the list rows' address. */
-export function draftPath(gp: string, inr: number): string {
-  return `/entwuerfe/${gp}/${inr}`
-}
 
 /** „2/ME XXVIII" → the draft and its page; null for a citation of another shape. */
 export function draftRefOf(citation: string): { citation: string; gp: string; inr: number; path: string } | null {

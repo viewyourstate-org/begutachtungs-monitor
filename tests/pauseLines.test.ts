@@ -9,7 +9,7 @@ import { PAUSE_LINES_404_DE, pauseLineFor } from '../app/utils/pauseLines'
  */
 describe('the line a path gets', () => {
   it('is the same on every call, so server and browser agree', () => {
-    const path = '/entwuerfe/XXVIII/gibt-es-nicht'
+    const path = '/bund/entwuerfe/XXVIII/gibt-es-nicht'
     expect(pauseLineFor(PAUSE_LINES_404_DE, path)).toBe(pauseLineFor(PAUSE_LINES_404_DE, path))
     expect(PAUSE_LINES_404_DE).toContain(pauseLineFor(PAUSE_LINES_404_DE, path))
   })

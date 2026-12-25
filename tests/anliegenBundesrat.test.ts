@@ -86,7 +86,7 @@ describe('the address of a Petition an den Bundesrat', () => {
     expect(anliegenRootOf('BR', 'petition-bundesrat', '56')).toEqual(root)
     expect(anliegenRootOf('XXVII', 'petition-bundesrat', '56')).toBeNull()
     expect(anliegenRootOf('BR', 'petition', '56')).toBeNull()
-    expect(anliegenPath(root)).toBe('/anliegen/BR/petition-bundesrat/56')
+    expect(anliegenPath(root)).toBe('/bund/bundesratspetitionen/56')
     expect(anliegenParliamentUrl(root)).toBe('https://www.parlament.gv.at/gegenstand/BR/PET-BR/56')
     expect(anliegenKey(root)).toBe('BR-PET-BR-56')
     expect(anliegenRootOfHref('/gegenstand/BR/PET-BR/56')).toEqual(root)

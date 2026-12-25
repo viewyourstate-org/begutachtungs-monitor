@@ -99,12 +99,12 @@ describe('siteFeedbackWaitMs', () => {
 })
 
 describe('siteFeedbackRequestOf', () => {
-  const base = { text: 'Der Paragraph ist falsch zugeordnet.', path: '/entwuerfe/XXVIII/168', elapsedMs: 12345.6 }
+  const base = { text: 'Der Paragraph ist falsch zugeordnet.', path: '/bund/entwuerfe/XXVIII/168', elapsedMs: 12345.6 }
 
   it('sends the text, the path and the whole milliseconds, nothing else', () => {
     expect(siteFeedbackRequestOf(base)).toEqual({
       text: base.text,
-      page: '/entwuerfe/XXVIII/168',
+      page: '/bund/entwuerfe/XXVIII/168',
       elapsedMs: 12346,
     })
   })

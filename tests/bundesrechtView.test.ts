@@ -9,9 +9,9 @@ const text = (r: ReturnType<typeof bundesrechtRows>[number]) => `${r.label}${r.c
 
 describe('the Land block „Bundesrecht:"', () => {
   it('names the act with its citation, linked to the act page', () => {
-    const [r] = bundesrechtRows({ findings: [finding({ name: 'Anstellungserfordernisse-Grundsatzgesetz', bgbl: { number: 44, year: 2025 }, path: '/bundesrecht/2025/44' })], sources: [] })
+    const [r] = bundesrechtRows({ findings: [finding({ name: 'Anstellungserfordernisse-Grundsatzgesetz', bgbl: { number: 44, year: 2025 }, path: '/bund/gesetze/2025/44' })], sources: [] })
     expect(text(r!)).toBe('Anstellungserfordernisse-Grundsatzgesetz, BGBl. I Nr. 44/2025')
-    expect(r!.path).toBe('/bundesrecht/2025/44')
+    expect(r!.path).toBe('/bund/gesetze/2025/44')
   })
 
   it('keeps „teilweise", names an agreement without a link, and never „umgesetzt" for a Grundsatzgesetz', () => {
@@ -34,7 +34,7 @@ describe('the Land block „Bundesrecht:"', () => {
 describe('the origin at the Entwurf station', () => {
   const eu = (marker: EuRechtResponse['marker']): EuRechtResponse => ({ available: true, unavailableReason: null, marker, markerSource: 'vorblatt', vorblattSentence: null, acts: [], actsSource: null, begutachtungStart: null, sources: [] })
   it('names EU law, a Grundsatzgesetz and an agreement as short lower-case facts, never links', () => {
-    const tokens = originTokens(eu('umsetzung'), { findings: [finding({ name: 'Anstellungserfordernisse-Grundsatzgesetz', path: '/bundesrecht/2025/44' }), finding({ kind: 'vereinbarung' })], sources: [] })
+    const tokens = originTokens(eu('umsetzung'), { findings: [finding({ name: 'Anstellungserfordernisse-Grundsatzgesetz', path: '/bund/gesetze/2025/44' }), finding({ kind: 'vereinbarung' })], sources: [] })
     expect(tokens).toEqual(['setzt EU-Recht um', 'führt das Anstellungserfordernisse-Grundsatzgesetz aus', 'setzt eine Art.-15a-Vereinbarung um'])
     expect(originTokens(eu('flankierend-vo'))).toEqual(['begleitet EU-Verordnungen'])
     expect(originTokens(null, { findings: [finding({})], sources: [] })).toEqual(['führt ein Grundsatzgesetz aus'])
@@ -52,7 +52,7 @@ describe('the origin at the Entwurf station', () => {
 describe('the Bundesgesetzblatt station\'s line on a Ministerialentwurf', () => {
   const station = (id: Station['id']): Station => ({ id, name: id, state: 'done', facts: [], comparison: null })
   it('counts drafts, never Länder, as a link at the station', () => {
-    expect(bundesrechtFollowUp({ path: '/bundesrecht/2025/44', drafts: 3, lands: ['ktn', 'ooe', 'stmk'], fristClause: null, citation: 'BGBl. I Nr. 44/2025', rows: [] })).toEqual({ before: '', links: [{ href: LAENDER_BLOCK_ANCHOR, label: 'In 3 Entwürfen der Länder ausgeführt →' }], after: '' })
+    expect(bundesrechtFollowUp({ path: '/bund/gesetze/2025/44', drafts: 3, lands: ['ktn', 'ooe', 'stmk'], fristClause: null, citation: 'BGBl. I Nr. 44/2025', rows: [] })).toEqual({ before: '', links: [{ href: LAENDER_BLOCK_ANCHOR, label: 'In 3 Entwürfen der Länder ausgeführt →' }], after: '' })
     expect(bundesrechtFollowUp({ path: '/p', drafts: 1, lands: ['w'], fristClause: null, citation: 'c', rows: [] })?.links[0]?.label).toBe('In einem Entwurf der Länder ausgeführt →')
   })
 
@@ -95,12 +95,12 @@ describe('the act page', () => {
     gp: 'XXVIII',
     window: { from: '2024-10-24', to: null },
     builtAt: '2026-11-06T00:00:00Z',
-    act: { bgbl: { number: 44, year: 2025 }, citation: 'BGBl. I Nr. 44/2025', path: '/bundesrecht/2025/44', title: 'Bundesgesetz, mit dem …', shortName: 'Anstellungserfordernisse-Grundsatzgesetz', kundmachung: '2025-07-24', risUrl: 'https://ris', vorlage: '128 d.B. (XXVIII. GP)', me: { gp: 'XXVIII', inr: 13, citation: '13/ME', path: '/entwuerfe/XXVIII/13' }, fristClause: 'Die Ausführungsgesetze der Länder sind binnen eines Jahres zu erlassen.' },
+    act: { bgbl: { number: 44, year: 2025 }, citation: 'BGBl. I Nr. 44/2025', path: '/bund/gesetze/2025/44', title: 'Bundesgesetz, mit dem …', shortName: 'Anstellungserfordernisse-Grundsatzgesetz', kundmachung: '2025-07-24', risUrl: 'https://ris', vorlage: '128 d.B. (XXVIII. GP)', me: { gp: 'XXVIII', inr: 13, citation: '13/ME', path: '/bund/entwuerfe/XXVIII/13' }, fristClause: 'Die Ausführungsgesetze der Länder sind binnen eines Jahres zu erlassen.' },
     drafts,
     incomplete: [],
   })
   const draft = (id: string, land: LandConsultation['land'], partial = false): BundLandActResponse['drafts'][number] => ({
-    key: `land:${id}`, publisher: land, path: `/entwuerfe/x/${id}`, title: item(id, land).title, begutachtung: { start: '2025-10-01', end: '2025-11-01' }, stand: { date: '2026-11-06', label: 'Heute' }, partial, row: { kind: 'land', key: `land:${id}`, item: item(id, land) },
+    key: `land:${id}`, publisher: land, path: `/laender/x/entwuerfe/${id}`, title: item(id, land).title, begutachtung: { start: '2025-10-01', end: '2025-11-01' }, stand: { date: '2026-11-06', label: 'Heute' }, partial, row: { kind: 'land', key: `land:${id}`, item: item(id, land) },
   })
 
   it('counts drafts with their Länder, draws the Kundmachung over the lanes, marks the partial row', () => {

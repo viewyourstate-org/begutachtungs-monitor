@@ -28,13 +28,13 @@ describe('mailtoOf', () => {
 })
 
 describe('reportMailtoOf', () => {
-  const page = { url: 'https://example.org/entwuerfe/XXVIII/44?von=rv', path: '/entwuerfe/XXVIII/44?von=rv' }
+  const page = { url: 'https://example.org/bund/entwuerfe/XXVIII/44?von=rv', path: '/bund/entwuerfe/XXVIII/44?von=rv' }
 
   it('names the page in the subject and its full address in the body', () => {
     const mail = read(reportMailtoOf(ADDRESS, page))
     expect(mail.target).toBe(`mailto:${ADDRESS}`)
-    expect(mail.subject).toBe('Fehlerhinweis: /entwuerfe/XXVIII/44?von=rv')
-    expect(mail.body).toBe('Seite: https://example.org/entwuerfe/XXVIII/44?von=rv\r\n\r\nWas stimmt nicht?\r\n')
+    expect(mail.subject).toBe('Fehlerhinweis: /bund/entwuerfe/XXVIII/44?von=rv')
+    expect(mail.body).toBe('Seite: https://example.org/bund/entwuerfe/XXVIII/44?von=rv\r\n\r\nWas stimmt nicht?\r\n')
   })
 
   it('names the claim the section calls ours', () => {

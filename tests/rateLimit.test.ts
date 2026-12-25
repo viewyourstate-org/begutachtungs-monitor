@@ -57,7 +57,7 @@ describe('which routes', () => {
     for (const p of ['/api/stations/aktuell', '/api/stations/XXVII', '/api/ris-map/aktuell', '/api/bgbl/teil2', '/api/stations', '/api/eu-recht/karte', '/api/eu-recht/karte/', '/api/genannt/aktuell', '/api/genannt/XXVII']) {
       expect(isPrewarmOnlyPath(p), p).toBe(true)
     }
-    for (const p of ['/api/drafts', '/api/ris-drafts', '/entwuerfe/XXVIII/8', '/api/stationsx', '/api/bgbl/teil2x', '/api/eu-recht', '/api/eu-recht/akte/32024L1069', '/api/eu-recht/kartex', '/api/genanntx']) {
+    for (const p of ['/api/drafts', '/api/ris-drafts', '/bund/entwuerfe/XXVIII/8', '/api/stationsx', '/api/bgbl/teil2x', '/api/eu-recht', '/api/eu-recht/akte/32024L1069', '/api/eu-recht/kartex', '/api/genanntx']) {
       expect(isPrewarmOnlyPath(p), p).toBe(false)
     }
   })
@@ -68,12 +68,15 @@ describe('which routes', () => {
     expect(strictClassFor('/api/drafts')).toBeNull()
     expect(strictClassFor('/api/laender/ooe/2026-16124')).toBe('landDraft')
     expect(strictClassFor('/api/laender/t/2026-135/vergleich')).toBe('landDraft')
-    expect(strictClassFor('/entwuerfe/steiermark/0a1b2c3d-0000-0000-0000-000000000000')).toBe('landDraft')
-    expect(strictClassFor('/entwuerfe/wien/123/frist.ics')).toBe('landDraft')
+    expect(strictClassFor('/laender/steiermark/entwuerfe/0a1b2c3d-0000-0000-0000-000000000000')).toBe('landDraft')
+    expect(strictClassFor('/laender/wien/entwuerfe/123/frist.ics')).toBe('landDraft')
+    expect(strictClassFor('/laender/steiermark/antraege/xix-1784-1')).toBe('landDraft')
+    expect(strictClassFor('/laender/salzburg/gesetze/2026/57')).toBe('landDraft')
     // The lists are cached whole, and the Bund's drafts are not a Land's.
     expect(strictClassFor('/api/laender')).toBeNull()
-    expect(strictClassFor('/entwuerfe/salzburg')).toBeNull()
-    expect(strictClassFor('/entwuerfe/XXVIII/123'.toLowerCase())).toBeNull()
+    expect(strictClassFor('/laender/salzburg')).toBeNull()
+    expect(strictClassFor('/laender/salzburg/')).toBeNull()
+    expect(strictClassFor('/bund/entwuerfe/XXVIII/123'.toLowerCase())).toBeNull()
   })
 
   it('puts „Feedback zum Monitor" into its own bucket', () => {

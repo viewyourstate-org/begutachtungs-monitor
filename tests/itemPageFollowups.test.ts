@@ -51,13 +51,13 @@ describe('the item a Miterledigung joined', () => {
       'XXVI-I-565': REPORT_565,
       'XXVI-I-557': { content: { doktyp: 'RV' } },
     }))
-    expect(plain).toEqual({ report: '565 d.B.', citation: '557 d.B.', kind: 'regierungsvorlage', path: '/entwuerfe/XXVI/vorlage/557' })
+    expect(plain).toEqual({ report: '565 d.B.', citation: '557 d.B.', kind: 'regierungsvorlage', path: '/bund/vorlagen/XXVI/557' })
     // A Vorlage that names its draft lives on the draft's page.
     const withDraft = await resolveMergedInto({ gp: 'XXVI', ityp: 'I', inr: 565, citation: '565 d.B.' }, reader({
       'XXVI-I-565': REPORT_565,
       'XXVI-I-557': { content: { doktyp: 'RV', preconst: [{ ityp: 'ME', gp_code: 'XXVI', inr: 120 }] } },
     }))
-    expect(withDraft?.path).toBe('/entwuerfe/XXVI/120')
+    expect(withDraft?.path).toBe('/bund/entwuerfe/XXVI/120')
   })
 
   it('stays unlinked where a record cannot be read or the item is not followed', async () => {
@@ -71,12 +71,12 @@ describe('the item a Miterledigung joined', () => {
 
   it('words the „Stand" row with the item linked, or the citation alone', () => {
     const e = { mergedWith: '565 d.B.', houseStatusText: PLENARY_STATUS } as EnactmentInfo
-    const linked = mergedStandDe({ ...e, mergedInto: { report: '565 d.B.', citation: '557 d.B.', kind: 'regierungsvorlage', path: '/entwuerfe/XXVI/vorlage/557' } }, 'bundesratsantrag')
+    const linked = mergedStandDe({ ...e, mergedInto: { report: '565 d.B.', citation: '557 d.B.', kind: 'regierungsvorlage', path: '/bund/vorlagen/XXVI/557' } }, 'bundesratsantrag')
     expect(linked.text).toBe('Der Antrag wurde mit dem Ausschussbericht 565 d.B. zur Regierungsvorlage 557 d.B. miterledigt, ohne eigenen Beschluss.')
-    expect(linked.link).toEqual({ href: '/entwuerfe/XXVI/vorlage/557', label: 'Regierungsvorlage 557 d.B.' })
+    expect(linked.link).toEqual({ href: '/bund/vorlagen/XXVI/557', label: 'Regierungsvorlage 557 d.B.' })
     const unresolved = mergedStandDe(e, 'antrag')
     expect(unresolved).toMatchObject({ link: null, text: 'Der Antrag wurde mit 565 d.B. miterledigt, ohne eigenen Beschluss.' })
-    const direct = mergedStandDe({ ...e, mergedInto: { report: null, citation: '123/A', kind: 'initiativantrag', path: '/entwuerfe/XXVI/antrag/123' } }, 'antrag')
+    const direct = mergedStandDe({ ...e, mergedInto: { report: null, citation: '123/A', kind: 'initiativantrag', path: '/bund/antraege/XXVI/123' } }, 'antrag')
     expect(direct.text).toBe('Der Antrag wurde mit dem Initiativantrag 123/A miterledigt, ohne eigenen Beschluss.')
   })
 })
@@ -135,7 +135,7 @@ describe('the one Antrag→draft lookup (task 7)', () => {
       }
     }
     const related = await relatedWithPages({ reference: [{ text: 'Bezug zu', zitation: '72/A', url: '/gegenstand/XXVIII/A/72' }] }, async () => ({ content: { doktyp: 'A' } }), (gp, inr) => draftCarriedBy(ANTRAG_PATHS[gp] ?? {}, gp, 'initiativantrag', inr))
-    expect(related[0]).toMatchObject({ kind: 'initiativantrag', path: '/entwuerfe/XXVIII/antrag/72', consultedDraft: { gp: 'XXVIII', inr: 6, path: '/entwuerfe/XXVIII/6' } })
+    expect(related[0]).toMatchObject({ kind: 'initiativantrag', path: '/bund/antraege/XXVIII/72', consultedDraft: { gp: 'XXVIII', inr: 6, path: '/bund/entwuerfe/XXVIII/6' } })
     expect(Object.keys(related[0]!.consultedDraft!)).toEqual(['gp', 'inr', 'path'])
   })
 })

@@ -36,6 +36,7 @@ import { gpOfDay } from '../../../shared/utils/gp'
 import { draftFristStart } from '../../../shared/utils/fristStart'
 import { withinBudget } from '../http/budget'
 import { LAND_CODES, landDraftPath } from '../../../shared/utils/laender'
+import { draftPath, risDraftPath } from '../../../shared/utils/procedureRoot'
 import { landKey, meKey, risKey, type EuStoreFile } from './euMapStore'
 
 /** One act as one draft names it — the D4 verdict and the base flag are the draft's own. */
@@ -179,7 +180,7 @@ export function assembleEuMap(inputs: EuMapInputs): EuMap {
     const chain = inputs.chains?.[d.inr]
     add(meKey(d.gp, d.inr), {
       publisher: 'bund',
-      path: `/entwuerfe/${d.gp}/${d.inr}`,
+      path: draftPath(d.gp, d.inr),
       title: d.title,
       citation: d.citation,
       kind: 'gesetz',
@@ -193,7 +194,7 @@ export function assembleEuMap(inputs: EuMapInputs): EuMap {
   for (const r of inputs.ris) {
     add(risKey(r.id), {
       publisher: 'bund',
-      path: `/entwuerfe/${r.id}`,
+      path: risDraftPath(r.id),
       title: r.title,
       citation: null,
       kind: r.kind,

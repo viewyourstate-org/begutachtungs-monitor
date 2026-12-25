@@ -10,10 +10,8 @@
  */
 import type { AnliegenCourse, AnliegenItemType, AnliegenKind, AnliegenRoot, AnliegenState } from '../types'
 import { GP_RE, gpOfDay, gpWindow, intToRoman, parseInr, romanToInt } from './gp'
+import { bundPagePath } from './pagePaths'
 import { statementFormUrl, type StatementFormKind } from './statementForm'
-
-/** The section's address; every path of the object starts here. */
-export const ANLIEGEN_PATH = '/anliegen'
 
 /**
  * The section's name, wherever a page names the SECTION (list heading,
@@ -34,9 +32,10 @@ export const ANLIEGEN_KINDS: readonly AnliegenKind[] = ['petition', 'buergerinit
 export const ANLIEGEN_NR_KINDS: readonly AnliegenKind[] = ['petition', 'buergerinitiative', 'volksbegehren']
 
 /**
- * The path segment that stands for a period where an item has none: the
+ * The segment that stands for a period where an item has none: the
  * Bundesrat has no Gesetzgebungsperioden, and Parliament files a Petition an
- * den Bundesrat under „BR" (`/gegenstand/BR/PET-BR/56`).
+ * den Bundesrat under „BR" (`/gegenstand/BR/PET-BR/56`). Our API keeps it
+ * (`anliegenApiBase`); our page's address does without (`anliegenPath`).
  */
 export const BUNDESRAT_SEGMENT = 'BR'
 
@@ -185,7 +184,7 @@ export function anliegenItemType(kind: AnliegenKind): AnliegenItemType {
   return ITEM_TYPE[kind]
 }
 
-/** A path segment's kind — the segment is the kind's own name; null for anything else. */
+/** An API path segment's kind — the segment is the kind's own name; null for anything else. */
 export function anliegenKindOfSegment(segment: string): AnliegenKind | null {
   return (ANLIEGEN_KINDS as readonly string[]).includes(segment) ? (segment as AnliegenKind) : null
 }
@@ -204,7 +203,7 @@ export function anliegenKindOf(ityp: string | null | undefined, doktyp: string |
 }
 
 /**
- * The root a path's three segments name, or null where one of them is none.
+ * The root an API path's three segments name, or null where one of them is none.
  * A Petition an den Bundesrat stands under „BR" and nothing else; every
  * other kind under a period.
  */
@@ -216,14 +215,18 @@ export function anliegenRootOf(gp: string, segment: string, nr: string): Anliege
   return { gp, kind, inr }
 }
 
-/** Our page of an Anliegen — `/anliegen/XXVIII/buergerinitiative/5`. */
+/**
+ * Our page of an Anliegen — `/bund/buergerinitiativen/XXVIII/5`, and
+ * `/bund/bundesratspetitionen/56` without a period: the kind names the
+ * Bundesrat already, and „BR" is the only value the segment could take.
+ */
 export function anliegenPath(root: AnliegenRoot): string {
-  return `${ANLIEGEN_PATH}/${root.gp}/${root.kind}/${root.inr}`
+  return anliegenIsBundesrat(root.kind) ? bundPagePath(root.kind, root.inr) : bundPagePath(root.kind, root.gp, root.inr)
 }
 
-/** Its API base. */
+/** Its API base: `/api/anliegen/XXVIII/buergerinitiative/5`, the kind in the singular. */
 export function anliegenApiBase(root: AnliegenRoot): string {
-  return `/api${anliegenPath(root)}`
+  return `/api/anliegen/${root.gp}/${root.kind}/${root.inr}`
 }
 
 /** The item's own page at Parliament. */

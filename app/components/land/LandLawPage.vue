@@ -14,7 +14,7 @@ import { landFassungFacts, landLawTerm } from '~/utils/landLaw'
 import { landStationAnchors, landStationView } from '~/utils/landStationView'
 
 /**
- * A Landesgesetz without a draft in the Land's register (10.11.2026), behind `/entwuerfe/<land>/lgbl/<year>/<nr>`
+ * A Landesgesetz without a draft in the Land's register (10.11.2026), behind `/laender/<land>/gesetze/<year>/<nr>`
  * — from RIS alone, for every Land.
  *
  * The Land draft page's frame and the Bund's page of a law without a

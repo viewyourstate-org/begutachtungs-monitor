@@ -1,7 +1,7 @@
 /**
  * The EU map's pages as words and positions: the overview of every act a draft of the window implements
  * (`/eu-recht`) and one act with its drafts, Bund and Länder
- * (`/eu-recht/richtlinie/2024/1069`).
+ * (`/eu/richtlinien/2024/1069`).
  *
  * TWO DATES AND A STAND PER DRAFT, NO VERDICT (rule D6), as on the draft's
  * own fact: the act's deadline, each draft's Begutachtung, and where its
@@ -397,7 +397,7 @@ function barred(d: EuActDraft): d is EuActDraft & { stand: EuStand } {
 }
 
 /**
- * The act page (`/eu-recht/<kind>/<year>/<number>`).
+ * The act page (`/eu/<kind>/<year>/<number>`).
  *
  * THE ROWS ARE THE LISTS' ROWS (05.11.2026). Each implementing draft
  * renders as on `/entwuerfe` — its Ressort or Land in the Kennung, its

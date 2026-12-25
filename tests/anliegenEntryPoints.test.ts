@@ -11,7 +11,7 @@ import { NOT_FOLLOWED_DE, notFollowedOf, notFollowedVolksbegehrenDe } from '../a
  * the old address of a Volksbegehren, and the refusal text that named what
  * the monitor follows.
  */
-describe('the old address of a Volksbegehren, /entwuerfe/<gp>/vorlage/<nr>', () => {
+describe('the old address of a Volksbegehren, /bund/vorlagen/<gp>/<nr>', () => {
   it('stays without a Vorlage page of its own (`pageKindOf`)', () => {
     expect(pageKindOf('I', 'VOLKBG')).toBeNull()
   })
@@ -19,7 +19,7 @@ describe('the old address of a Volksbegehren, /entwuerfe/<gp>/vorlage/<nr>', () 
   it('leads to its Anliegen page from GP XXII on', () => {
     const vb = volksbegehrenOfVorlage('XXVIII', 'I', 98, 'VOLKBG')
     expect(vb).toEqual({ root: { gp: 'XXVIII', kind: 'volksbegehren', inr: 98 }, followed: true })
-    expect(anliegenPath(vb!.root)).toBe('/anliegen/XXVIII/volksbegehren/98')
+    expect(anliegenPath(vb!.root)).toBe('/bund/volksbegehren/XXVIII/98')
     expect(volksbegehrenOfVorlage(VOLKSBEGEHREN_FIRST_GP, 'I', 1, ' VOLKBG ')?.followed).toBe(true)
   })
 
@@ -38,8 +38,8 @@ describe('the old address of a Volksbegehren, /entwuerfe/<gp>/vorlage/<nr>', () 
 
 describe('the refusal of an item the monitor does not follow', () => {
   it('leads to an Anliegen page as it leads to a draft’s, and nowhere else', () => {
-    const page = { statusCode: 404, data: { parliamentUrl: 'https://www.parlament.gv.at/gegenstand/XXVIII/I/98', followedAt: '/anliegen/XXVIII/volksbegehren/98' } }
-    expect(notFollowedOf(page)?.followedAt).toBe('/anliegen/XXVIII/volksbegehren/98')
+    const page = { statusCode: 404, data: { parliamentUrl: 'https://www.parlament.gv.at/gegenstand/XXVIII/I/98', followedAt: '/bund/volksbegehren/XXVIII/98' } }
+    expect(notFollowedOf(page)?.followedAt).toBe('/bund/volksbegehren/XXVIII/98')
     expect(notFollowedOf({ data: { followedAt: '/anliegenx/XXVIII/volksbegehren/98' } })).toBeNull()
     expect(notFollowedOf({ data: { followedAt: '//evil.example/anliegen/XXVIII/volksbegehren/98' } })).toBeNull()
   })

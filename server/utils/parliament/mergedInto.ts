@@ -16,7 +16,7 @@
 import type { MergedInto } from '../../../shared/types'
 import type { MergedRef } from '../../../shared/utils/miterledigung'
 import { motionItemPagePath } from '../../../shared/utils/motionPath'
-import { itemPath } from '../../../shared/utils/procedureRoot'
+import { draftPath, itemPath } from '../../../shared/utils/procedureRoot'
 import { parliamentPathname } from '../../../shared/utils/safeExternalUrl'
 import { absolutizeUrl, stripHtmlToText } from './htmlText'
 import { draftOfPreconst, pageKindOf, type VorlageContent } from './vorlageDetailAssembly'
@@ -51,7 +51,7 @@ function pageOf(gp: string, ityp: string, inr: number, content: MergedContent): 
   const kind = ityp === 'I' || ityp === 'A' ? pageKindOf(ityp, content.doktyp) : null
   if (!kind) return { kind: null, path: null }
   const draft = kind === 'regierungsvorlage' ? draftOfPreconst(content.preconst) : null
-  if (draft) return { kind, path: `/entwuerfe/${draft.gp}/${draft.inr}` }
+  if (draft) return { kind, path: draftPath(draft.gp, draft.inr) }
   return { kind, path: kind === 'initiativantrag' ? motionItemPagePath(gp, inr) : itemPath(gp, kind, inr) }
 }
 

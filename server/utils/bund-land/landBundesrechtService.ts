@@ -18,6 +18,7 @@
  * leaves the finding incomplete, served and not stored.
  */
 import type { BgblICitation, BundesrechtFinding, LandBundesrechtResponse, LandCode, TraceLink } from '#shared/types'
+import { bundPagePath } from '#shared/utils/pagePaths'
 import { DERIVED_CACHE } from '../cache/base'
 import { onlyComplete, type Gathered } from '../cache/gathered'
 import { DERIVED_ANALYSIS_TTL_S } from '../cache/ttl'
@@ -77,7 +78,7 @@ export async function viewOfFact(fact: LandAusfuehrungFact, hasPage: (key: strin
       name: f.act.name,
       bgbl,
       partial: f.act.partial,
-      path: f.kind === 'grundsatzgesetz' && bgbl && key && hasPage(key) ? `/bundesrecht/${bgbl.year}/${bgbl.number}` : null,
+      path: f.kind === 'grundsatzgesetz' && bgbl && key && hasPage(key) ? bundPagePath('gesetz', bgbl.year, bgbl.number) : null,
       kundmachung: act?.datum ?? null,
       risUrl: act?.page ?? null,
     }

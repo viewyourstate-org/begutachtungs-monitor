@@ -97,7 +97,7 @@ describe('a committee\'s motion\'s row in the list', () => {
     const v = viewOfAntrag(motion(745))
     expect(v.kindLabel).toBe('Ausschussantrag')
     expect(v.citation).toBe('745 d.B.')
-    expect(v.to).toBe('/entwuerfe/XXVIII/ausschussantrag/745')
+    expect(v.to).toBe('/bund/ausschussantraege/XXVIII/745')
     expect(v.key).toBe('ausschussantrag-XXVIII-745')
     expect(v.movers).toBe('eingebracht vom Sozialausschuss')
     expect(v.participation).toEqual({ kind: 'unasked' })

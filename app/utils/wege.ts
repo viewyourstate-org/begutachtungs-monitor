@@ -423,7 +423,7 @@ export const WEGE: readonly Weg[] = [
    *    Ministerialentwurf exists.
    *  - Kundgemacht: Art. 49 B-VG.
    * Followed since 14.11.2026: each BUA item has its own page
-   * (`/entwuerfe/<gp>/ausschussantrag/<nr>`), and the list's view „Ohne
+   * (`/bund/ausschussantraege/<gp>/<nr>`), and the list's view „Ohne
    * Entwurf" with the chip „Ausschussantrag": the law's RIS
    * record names the motion as its Ausschussbericht, and the list classes it
    * like an Antrag (`skippedLaws.ts`, decision 2). One term,
@@ -453,7 +453,7 @@ export const WEGE: readonly Weg[] = [
    * (one became BGBl. I Nr. 44/2015). Counts (list 101, 14.11.2026): GABR
    * 3 · 2 · 0 · 2 · 0 and GABR13 0 · 0 · 2 · 4 · 0 in GP XXIV–XXVIII.
    * Followed since 14.11.2026: each has its own page
-   * (`/entwuerfe/<gp>/bundesratsantrag/<nr>`), and a law from one is
+   * (`/bund/bundesratsantraege/<gp>/<nr>`), and a law from one is
    * classed like an Antrag (`skippedLaws.ts`). No link (decision 3 of
    * 14.11.2026): no chip of its own — its rows stand under „Ohne Entwurf"
    * with no route ticked, too few for a chip. Not a link to that list either
@@ -601,7 +601,7 @@ export const WEGE: readonly Weg[] = [
    *    a Vereinbarung in BGBl. I with the Nationalrat's approval (§ 3 Z 6),
    *    else BGBl. II (§ 4 Abs. 1 Z 7).
    * Followed since 14.11.2026 (step 5) from the Vorlage on: each treaty's
-   * Vorlage (`RVS`) has its own page (`/entwuerfe/<gp>/staatsvertrag/<nr>`)
+   * Vorlage (`RVS`) has its own page (`/bund/staatsvertraege/<gp>/<nr>`)
    * with its Kundmachung in BGBl. III or I, read by the exact key of period
    * and Vorlage (`findBgblForTreaty`), and the list's „Art" „Staatsverträge"
    * (`norm=staatsvertrag`, decision 3). A treaty the

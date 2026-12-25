@@ -6,7 +6,7 @@ import { filingClosedDe, filingClosedSourceDe } from '~/utils/itemKind'
 
 /**
  * What a Vorlage, an Antrag or a motion brings itself, on its own page
- * (`/entwuerfe/<GP>/<kind>/<nr>`): the law in force it would change, its
+ * (`/bund/<kind>/<GP>/<nr>`): the law in force it would change, its
  * comparison, the Ressort's reasoning, its documents and the Stellungnahmen
  * filed on it. The door to file one is the page's (`PageDoor`): its short
  * card stands at the end of the section these blocks stand in, drawn by

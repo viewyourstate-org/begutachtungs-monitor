@@ -14,6 +14,7 @@ import { listDe } from './draftList/listDe'
 import { formatDateDe } from './format'
 import { gapDe, type GapKind } from './gaps'
 import { LAND_CODES, LAND_DRAFTS_CLOSED, LAND_NAME, LAND_SLUG, landDraftPath, landLawPath } from './laender'
+import { landPagePath } from './pagePaths'
 import { inDateWindow, type DateWindow } from './periodCalendar'
 
 /**
@@ -60,9 +61,9 @@ export const LAND_ANTRAG_DE = {
   source: 'Im Landtag ansehen',
 } as const
 
-/** A motion's page: `/entwuerfe/steiermark/antrag/xix-1784-1`, under the Land's other pages. */
+/** A motion's page: `/laender/steiermark/antraege/xix-1784-1`, beside the Land's drafts and laws. */
 export function landAntragPath(land: LandCode, id: string): string {
-  return `/entwuerfe/${LAND_SLUG[land]}/antrag/${id}`
+  return landPagePath(LAND_SLUG[land], 'antrag', id)
 }
 
 /**

@@ -37,8 +37,8 @@ describe('the register\'s addresses', () => {
 
 describe('the monitor\'s address of an initiative', () => {
   it('carries year and number without padding', () => {
-    expect(euCitizensInitiativePath(2022, 2)).toBe('/eu-recht/buergerinitiative/2022/2')
-    expect(euCitizensInitiativePath(2026, 999_999)).toBe('/eu-recht/buergerinitiative/2026/999999')
+    expect(euCitizensInitiativePath(2022, 2)).toBe('/eu/buergerinitiativen/2022/2')
+    expect(euCitizensInitiativePath(2026, 999_999)).toBe('/eu/buergerinitiativen/2026/999999')
     expect(euCitizensInitiativePath(2011, 2)).toBeNull()
     expect(euCitizensInitiativePath(2022, 0)).toBeNull()
     expect(euCitizensInitiativePath(2022, 1_000_000)).toBeNull()
@@ -417,7 +417,7 @@ describe('the list of initiatives in collection', () => {
       row({ year: 2025, number: 4, deadline: null, details: 'ungelesen' }),
     ]))
     expect(v.rows!.map((r) => r.key)).toEqual(['2026/1', '2026/2', '2026/3', '2025/4', '2026/10'])
-    expect(v.rows![0]).toMatchObject({ path: '/eu-recht/buergerinitiative/2026/1', gap: null })
+    expect(v.rows![0]).toMatchObject({ path: '/eu/buergerinitiativen/2026/1', gap: null })
   })
 
   it('lets the reader order by last day, title or supporters, each reversible; a missing day or count last both ways', () => {
