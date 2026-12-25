@@ -18,9 +18,9 @@ BASE="${BASE:-http://127.0.0.1:3000}"
 
 paths() {
   curl -fsS --max-time 120 "$BASE/api/drafts?status=open" \
-    | node -e 'let s="";process.stdin.on("data",(d)=>{s+=d}).on("end",()=>{for(const d of JSON.parse(s).items)console.log(`/entwuerfe/${d.gp}/${d.inr}`)})'
+    | node -e 'let s="";process.stdin.on("data",(d)=>{s+=d}).on("end",()=>{for(const d of JSON.parse(s).items)console.log(`/bund/entwuerfe/${d.gp}/${d.inr}`)})'
   curl -fsS --max-time 120 "$BASE/api/ris-drafts?status=open" \
-    | node -e 'let s="";process.stdin.on("data",(d)=>{s+=d}).on("end",()=>{for(const c of JSON.parse(s).items)console.log(`/entwuerfe/${c.id}`)})'
+    | node -e 'let s="";process.stdin.on("data",(d)=>{s+=d}).on("end",()=>{for(const c of JSON.parse(s).items)console.log(`/bund/entwuerfe/${c.id}`)})'
   # The Länder's running drafts (22.10.2026). Rendering one also warms the
   # Land's register, which takes Salzburg 13 s to send. The API names each
   # row's page: until 13.11.2026 this script kept its own copy of the slug

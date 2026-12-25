@@ -101,7 +101,7 @@ concurrency:
 env:
   SITE: https://gesetzgebungsmonitor.at/
   KEYWORD: Begutachtung
-  CANARY_SITE: https://gesetzgebungsmonitor.at/entwuerfe/XXVIII/8
+  CANARY_SITE: https://gesetzgebungsmonitor.at/bund/entwuerfe/XXVIII/8
   CANARY_KEYWORD: Rechtsanwaltskammertag
   LABEL: downtime
   LAENDER_API: https://gesetzgebungsmonitor.at/api/laender
