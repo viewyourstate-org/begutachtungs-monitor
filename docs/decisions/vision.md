@@ -25,8 +25,8 @@ table. What an entry holds, and the other areas: `docs/decisions.md`.
   which stations are in one data structure already, the seven questions,
   which answers are missing; below, „The second part"), „Wer was ändern
   kann" (`/vision/aenderungen`: what brings the most, the checklist, our
-  proposal with its standards, what has been decided, worries). Each ends with
-  „Was kann ich tun?" (below). On one page it was 17,800 px at a desktop and 29,800 on a phone, for
+  proposal with its standards, what has been decided). Each ends with
+  „Was kann ich tun?" (below), the third with the worries behind it. On one page it was 17,800 px at a desktop and 29,800 on a phone, for
   three readers who each need a part: a
   layperson the first, a Land the second, whoever is to do something the
   third. The third is the link one sends to a ministry, so it stands on its
@@ -70,10 +70,7 @@ table. What an entry holds, and the other areas: `docs/decisions.md`.
   before they knew why it should matter to them. Now it opens with one task
   all ten share (`VISION_BEISPIEL_DE`: a directive, and what one finds when
   one asks who has carried it out), then why the way is hard to follow, whom
-  it helps if that gets easier, and only then the ten and the two ways. On the
-  third part the proposal moved behind the worries: it is for who builds it,
-  and stood between the list and the answers to what the list makes one worry
-  about.
+  it helps if that gets easier, and only then the ten and the two ways.
 - **„Handlungsfähig bleibt, wer sich koordinieren kann." is in bold at the
   head of the lead's second paragraph, and the text after it gives the
   reason** (maintainer, 24.12.2026; the place since the reading above). It is
@@ -427,8 +424,8 @@ table. What an entry holds, and the other areas: `docs/decisions.md`.
   and the reference to the draft (what a Landtag enters stays in its register
   and goes to the RIS from there), and „Muss ein Land warten, bis alle
   mitmachen?" says so: new documents are entered in the RIS then instead of on
-  the website. Whether old ones follow nobody has decided, so the page
-  promises nothing. Rejected: the box dashed, as one that waits for the RIS.
+  the website. Old ones need not follow (below, „What is old stays where it
+  is"). Rejected: the box dashed, as one that waits for the RIS.
   Anybody can write that sentence today, so it would be untrue.
 - **What came of the Begutachtung is two boxes** (maintainer, 24.12.2026):
   „Ergebnis der Begutachtung", a section that sums up what changed, and
@@ -688,7 +685,7 @@ table. What an entry holds, and the other areas: `docs/decisions.md`.
   moves, everyone else gets sentences to send, and an AI assistant can help
   all of them. **Each leads to the common structure too, not only to a better
   list of one's own** (25.12.2026): bring it up where one's house meets the
-  others or say that one would join a talk, ask the government whether it will
+  others, ask the government whether it will
   deliver to the RIS, two questions in the mail, one of three things from the
   assistant. Until then all four asked for missing entries alone, and ten
   complete lists are still ten. Before, a private person got the text for an
@@ -711,7 +708,9 @@ table. What an entry holds, and the other areas: `docs/decisions.md`.
   had chosen. Who decides nothing is helped to ask the body in charge: a
   private person was first told to write to us, which moves nothing. It asks
   for no mail to us: what it sets going takes months. The address is in it
-  for questions.
+  for questions. With a list chosen it names that one, and says that one's own
+  may be another (maintainer, 25.12.2026); without one Salzburg stays the
+  example of an address, as in the mail.
   Each paragraph opens with a keyword in bold („Zuerst lesen", „Dann mich
   fragen"), copied along: seven alike were slow to take in. The addresses
   in it are links, in a new window: who checks where the text leads is
@@ -723,9 +722,8 @@ table. What an entry holds, and the other areas: `docs/decisions.md`.
 - **Our proposal for the structure stands right below the list**
   (`visionDatenstruktur.ts`, `VisionVorschlag`; reasons and the mapping to
   ELI and ELI‑DL: `docs/research/vision-datenstruktur.md`): it is the list's
-  yardstick. Then what has been decided already, and „Fragen und Einwände"
-  closes the page, since answers read as an end (maintainer, 24.12.2026).
-  For a day the proposal came last, as the part for who builds it. A list that asks
+  yardstick. Then what has been decided already. For a day the proposal came
+  last, as the part for who builds it. A list that asks
   for a common structure nobody has written down asks for nothing one could
   do. It takes the RIS's fields, says at an entry when the RIS has it for no
   document or for the Gesetzblatt alone, and says that nobody decided it. An
@@ -735,11 +733,22 @@ table. What an entry holds, and the other areas: `docs/decisions.md`.
   Gesetz"). The text may change in between, and a law that began with an
   Antrag often has no draft. At the Vorlage it stands only when there was no
   draft.
-- **Under the proposal stands an offer to talk about it** (maintainer,
-  24.12.2026; `gespraech`): the structure takes an agreement of ten, and a
-  page alone brings nobody together. It names no date and no series: a date
-  is worth proposing once several bodies have written. Our proposal is called a
-  starting point there: a talk about a finished paper would not be one.
+- **The proposal opens with what it rests on** (maintainer, 25.12.2026;
+  `recherche`): the Bund and the nine Länder, the EU's standards, the states of
+  Europe, each with the memo as its source. Without it the proposal read as one
+  opinion among many. It says what was looked at and what came of it, nothing
+  of how much work it was, and never „Stand der Technik": for taking part we
+  found no common format to follow, and the page says that too. Seven states,
+  not nine: the memo knows two of them from second hand, and the sources on the
+  same page name seven.
+- **„Gemeinsam über die Datenstruktur reden" is a row of „Was kann ich tun?"
+  on every part**
+  (maintainer, 24.12.2026; the place 25.12.2026; `gespraech`): the structure
+  takes an agreement of ten, and a page alone brings nobody together. For a day
+  it stood under the proposal, where it was lost, and „Was kann ich tun?" led
+  back up to it. The proposal links to it now. It names no date and no series:
+  a date is worth proposing once several bodies have written. Our proposal is
+  called a starting point there: a talk about a finished paper would not be one.
 - **Parliament's data are described by what a reader can do with them**
   (maintainer, 24.12.2026). „Das Parlament hat eine Datenstruktur, aber eine
   eigene" told nobody what follows from it. The page now says that programs
@@ -802,7 +811,14 @@ table. What an entry holds, and the other areas: `docs/decisions.md`.
   Commission. The page had read as if nobody knew who still has to act; who
   works there would have put it away at that sentence. What is missing is
   the public side, and the page says that much and no more.
-- **Ten worries, one line each** (`VISION_EINWAENDE_DE`): the answer is
+- **The worries stand behind „Was kann ich tun?"** (25.12.2026; the
+  maintainer asked whether the page needs them at all). They stay because the
+  third part is the link one sends to a ministry, and who works there asks just
+  these before doing anything. They made the way to the blue box longer for
+  everyone who has none. Closed, each is one line with its answer. The row for
+  who works there leads to them from every part, and a sentence over them says
+  what „dafür" is, since the proposal no longer stands right above.
+- **Eleven worries, one line each** (`VISION_EINWAENDE_DE`): the answer is
   readable closed, and what it rests on opens. The first is why what
   is published is not enough (24.12.2026): the third part is the link one
   sends, and who starts there asks that before anything else. Then what a
@@ -827,6 +843,17 @@ table. What an entry holds, and the other areas: `docs/decisions.md`.
   für das Mitreden überhaupt einen Standard?"** (24.12.2026): the second is
   said at the seventh question, the first is what a Land, a Landtag and the
   Chancellery each ask.
+- **What is old stays where it is** (25.12.2026, the maintainer's question;
+  the answer is our proposal, his verdict is open, and the page says that it is
+  one). „Müssen alte Entwürfe und Vorlagen übertragen werden?" No: from a day on
+  the new ones are entered. At the Bund it is so too, whose drafts in the RIS
+  begin at the turn of 2003 to 2004; whether anybody decided that we do not know.
+  A law under way that day stays followable, because a station names the one
+  before it and that address may lead to the old website. That works as long as
+  the old one stays online, a box of the list already; „müssen" and „darf nicht"
+  read as an order to the three Länder that take drafts down. Rejected: asking for the
+  archives too. It would be the largest piece of work on the page, for laws
+  nobody can take part in any more.
 - **Data protection and copyright are no worry about a data structure**
   (maintainer, 24.12.2026): who may be named and what may be used again is
   asked of every Stellungnahme that is published, with one structure or ten.

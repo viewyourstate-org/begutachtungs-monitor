@@ -20,6 +20,9 @@
  * under the blue box the door was easily missed. After the third part what one
  * can do is what comes next, so there it stands before the way back.
  *
+ * `danach` is for what only some want to read after that: the third part's
+ * „Fragen und Einwände" (maintainer, 25.12.2026).
+ *
  * One h1: the name stays in it, because the doors and the window's title
  * call the page by it, and the part's name alone does not say that this is
  * about laws (maintainer, 23.12.2026). Title and lead are set as on every
@@ -59,6 +62,8 @@ const zumWasTun = computed(() => ({ query: route.query, hash: `#${VISION_WAS_TUN
     <ProseSection :id="VISION_WAS_TUN_ID" :heading="VISION_MITMACHEN_DE.heading">
       <VisionMitmachen :schreiben="teil === 'aendern'" />
     </ProseSection>
+
+    <slot name="danach" />
 
     <VisionNachbarn v-if="!weiter" :teil="teil" />
 

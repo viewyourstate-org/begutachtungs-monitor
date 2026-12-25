@@ -283,24 +283,32 @@ const BEISPIEL = [
   },
 ] as const
 
+/** Our research memos, in the public repository. */
+const MEMOS = 'https://github.com/viewyourstate-org/begutachtungs-monitor/blob/main/docs/research/'
+
 export const VISION_VORSCHLAG_DE = {
   heading: 'Unser Vorschlag für die gemeinsame Datenstruktur',
-  lead: 'Er nimmt die Standards und Felder, die es schon gibt, und ergänzt, was fehlt. Beschlossen hat ihn niemand. Ein Klick auf ein Dokument zeigt, was in jeder Angabe steht.',
+  /** What it rests on, before what it is (maintainer, 25.12.2026): without it a proposal of ours read like an idea and not like what we found. */
+  recherche: {
+    lead: 'Er ist das Ergebnis unserer Recherche. Nachgesehen haben wir:',
+    liste: [
+      { wo: 'Beim Bund und in allen neun Ländern', text: 'was sie heute zu einem Gesetz veröffentlichen und in welcher Form.', link: { label: 'Bestandsaufnahme', href: `${MEMOS}vision-bestandsaufnahme.md` } },
+      { wo: 'In der EU und international', text: 'welche Standards es für Gesetze und offene Daten schon gibt und wo darin jede unserer Angaben Platz hat.', link: { label: 'Zuordnung der Felder', href: `${MEMOS}vision-datenstruktur.md` } },
+      { wo: 'In 50 Staaten Europas', text: 'wie man dort bei Gesetzen mitredet und Antwort bekommt. Ein gemeinsames Format dafür haben wir nicht gefunden. In sieben Staaten gibt es aber feste Stufen für die Antwort, und überall sind dieselben drei dabei: gefolgt, teilweise gefolgt, nicht gefolgt. Unser Vorschlag nimmt sie und ergänzt „zur Kenntnis genommen“.', link: { label: 'Vergleich', href: `${MEMOS}mitreden-formate-europa.md` } },
+    ],
+  },
+  /** `link` leads to our offer to talk (`VISION_MITMACHEN_DE.gespraech`). */
+  lead: { before: 'Für fast alles gibt es schon einen Standard, und der Vorschlag nimmt ihn. Nur für die Stellungnahmen gibt es keinen fertigen, dort schlägt er gemeinsame Felder vor. Beschlossen hat ihn niemand, er ist ein Ausgangspunkt für ein ', link: 'Gespräch', after: '. Ein Klick auf ein Dokument zeigt, was in jeder Angabe steht.' },
   pflicht: 'Keine Angabe bleibt leer. Gibt es etwas nicht, steht dort „keine“. So ist klar, dass es niemand vergessen hat.',
   /** Under an entry's name, where the RIS lacks the field. */
   imRis: { neu: 'im RIS neu', gesetzblatt: 'im RIS nur beim Gesetzblatt' } satisfies Record<NonNullable<VisionFeldVorschlag['imRis']>, string>,
   /** Over a document's rows for `hier`, so that one sees where „Tag" and „Station davor" come from. */
   hier: 'Angaben jedes Dokuments, hier genauer',
   /** The memo's mapping, for who would build it. */
-  technik: { before: 'Für die Technik: ', link: { label: 'welches Feld es im RIS, in ELI und ELI‑DL dafür gibt', href: 'https://github.com/viewyourstate-org/begutachtungs-monitor/blob/main/docs/research/vision-datenstruktur.md' }, after: '.' },
+  technik: { before: 'Für die Technik: ', link: { label: 'welches Feld es im RIS, in ELI und ELI‑DL dafür gibt', href: `${MEMOS}vision-datenstruktur.md` }, after: '.' },
   beispiel: {
     summary: 'So sähe das als Datei aus',
     text: 'Alles darin ist erfunden.',
     dateien: BEISPIEL.map((b) => ({ name: b.name, text: JSON.stringify(b.datei, null, 2) })),
-  },
-  /** Who would have to agree on it can do so with us; `link` leads to the section that shows our address. */
-  gespraech: {
-    heading: 'Gemeinsam darüber reden',
-    text: { before: 'Wir laden Bund, Länder und ihre Parlamente gern zu einem Gespräch darüber ein, online oder vor Ort, und moderieren es. Unser Vorschlag ist dabei nur ein Ausgangspunkt. Wer Interesse hat, ', link: 'schreibt uns', after: '. Sobald sich mehrere Stellen gemeldet haben, schlagen wir einen Termin vor.' },
   },
 } as const

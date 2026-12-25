@@ -51,7 +51,7 @@ export const VISION_DE = {
     'Österreich hat zehn Gesetzgeber, den Bund und die neun Länder. Ihre fertigen Gesetze stehen an einem Ort. Woran sie gerade arbeiten, steht an zehn. Wer mitreden will, muss aber rechtzeitig davon erfahren. Wer mitgeredet hat, will wissen, was daraus wurde. Und wer Gesetze macht, will sehen, was die anderen vorbereiten.',
     'Wer nicht sieht, was die anderen tun, kann für die eigene Entscheidung schwer Verantwortung tragen. Darum sollte man den Weg jedes Gesetzes verfolgen können, vom ersten Entwurf bis zum Gesetzblatt. Bund und Länder entscheiden dabei weiter selbst, nur mit mehr Überblick.',
     // The figure is the checklist's, held by `tests/vision.test.ts`: every entry that is missing, the ones closed to programs aside.
-    'Das ist erreichbar. Gemeinsam braucht es nur zwei Dinge: eine Regel, welche Angaben zu einem Gesetz gehören, und Platz für die Entwürfe der Länder im RIS, dem Rechtsinformationssystem des Bundes. Am meisten bewegen kann darum das Bundeskanzleramt, denn es betreibt das RIS. Was sonst fehlt, bei allen zehn zusammen 100 Angaben, kann der Bund oder ein Land selbst ergänzen, ohne auf die anderen zu warten.',
+    'Das ist erreichbar. Gemeinsam braucht es nur zwei Dinge: eine Regel, welche Angaben zu einem Gesetz gehören, und im RIS, dem Rechtsinformationssystem des Bundes, Platz auch für das, was vor dem Gesetzblatt kommt. Am meisten bewegen kann darum das Bundeskanzleramt, denn es betreibt das RIS. Was sonst fehlt, bei allen zehn zusammen 100 Angaben, kann der Bund oder ein Land selbst ergänzen, ohne auf die anderen zu warten.',
   ],
 } as const
 
@@ -196,7 +196,7 @@ export const VISION_BEISPIEL_DE = {
       { label: 'zu den überfälligen', href: 'https://www.parlament.gv.at/gegenstand/XXVIII/AB/6045' },
       '. Welche Entwürfe gerade entstehen, steht an zehn verschiedenen Orten.',
     ],
-    ziel: 'Jeder Entwurf und jedes Gesetz nennt die Richtlinie an derselben Stelle. Dann zeigt eine Suche, wer fertig ist, wer daran arbeitet und wo noch etwas fehlt.',
+    ziel: 'Jeder Entwurf und jedes Gesetz nennt die Richtlinie am selben Platz. Dann zeigt eine Suche, wer fertig ist, wer daran arbeitet und wo noch etwas fehlt.',
   } satisfies VisionFund,
 } as const
 
@@ -288,7 +288,7 @@ export const VISION_WARUM_DE = {
 
 export const VISION_FRAGEN_DE = {
   heading: 'Sieben Fragen pro Station',
-  lead: 'An jeder Station sollte man Antworten auf dieselben sieben Fragen finden, beim Bund und in jedem Land. Stehen sie in einer gemeinsamen Datenstruktur, kann ein Programm sie überall auf dieselbe Weise abrufen. Gibt es etwas nicht, etwa keine Stellungnahmen, steht auch das dort.',
+  lead: 'An jeder Station sollte man Antworten auf dieselben sieben Fragen finden, beim Bund und in jedem Land. Stehen sie in einer gemeinsamen Datenstruktur, kann ein Programm sie überall auf dieselbe Weise abrufen. Gibt es etwas nicht, wird auch das angegeben.',
   frage: 'Was die Station sagt',
   beispiel: 'Beispiel',
   fuss: 'Die Beispiele gehören zu einem Salzburger Gesetz von 2025. Der Paragraph ist erfunden. Den Verweis auf den Entwurf und die vier Stufen der Antwort gibt es dort noch nicht.',

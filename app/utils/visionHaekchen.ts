@@ -122,8 +122,8 @@ interface DokumentDef {
   /** What it should be in, by the name the proposal uses; what that name means; and what it takes. */
   struktur: { name: string; was: string; braucht?: Braucht; wartetAuf?: VisionWartetAuf }
   angaben: readonly AngabeDef[]
-  /** Where it lies today, for the documents the inventory asks that of. */
-  wo?: { worte: (stelle: VisionStelle) => string; links: (stelle: VisionStelle) => readonly SourceAddress[] }
+  /** Where it lies today, for the documents the inventory asks that of. `statt`: these words name the register already, so they stand in place of the structure's own („Eigenes Register des Landtags. … Im Register des Landtags"). */
+  wo?: { worte: (stelle: VisionStelle) => string; links: (stelle: VisionStelle) => readonly SourceAddress[]; statt?: (stelle: VisionStelle) => boolean }
   /** What it looks like once everything is ticked. */
   wie: string
 }
@@ -163,7 +163,7 @@ export const VISION_DOKUMENTE: readonly DokumentDef[] = [
       { key: 'eu', name: 'EU‑Richtlinie', von: aus('entwurf', 'zusammenhang'), zahl: beimBund('steht nur im Text'), braucht: { bund: RIS_FELD }, bundWartetAuf: 'felder' },
       { key: 'bleibt', name: 'Bleibt auffindbar', von: bleibt, braucht: 'eine Zusage, dass Entwurf, Fristende und Stellungnahmen auf Dauer online bleiben. Was gelöscht ist, kommt auch mit dem RIS nicht zurück.' },
     ],
-    wo: { worte: wo(['entwurf', 'dokumente']), links: ENTWUERFE },
+    wo: { worte: wo(['entwurf', 'dokumente']), links: ENTWUERFE, statt: (stelle) => stelle === 't' },
     wie: 'Entwurf und Frist stehen im RIS wie heute das Gesetzblatt, die Frist in den Feldern BeginnBegutachtungsfrist und EndeBegutachtungsfrist. Damit gilt auch die Lizenz des RIS, CC\u00A0BY\u00A04.0.',
   },
   {
@@ -203,10 +203,10 @@ export const VISION_DOKUMENTE: readonly DokumentDef[] = [
         bundWartetAuf: 'felder',
         // It comes with every Vorlage, while most boxes are set up once: so a rule of its own (maintainer, 24.12.2026).
         // When the tick is lost again stands in the memo alone (`vision-datenstruktur.md`, section 6), as long as nobody has one.
-        regel: 'Das Häkchen gibt es, wenn fünf Vorlagen in Folge so eine Liste haben.',
+        regel: 'Das Häkchen gibt es, wenn fünf Vorlagen in Folge eine Liste mit allen Antworten haben.',
       },
     ],
-    wo: { worte: (stelle) => wo(['vorlage', aus('vorlage', 'auffindbar')(stelle)[0] === 'ja' ? 'auffindbar' : 'dokumente'])(stelle), links: REGISTER },
+    wo: { worte: (stelle) => wo(['vorlage', aus('vorlage', 'auffindbar')(stelle)[0] === 'ja' ? 'auffindbar' : 'dokumente'])(stelle), links: REGISTER, statt: (stelle) => stelle === 't' },
     wie: `Ein paar Sätze sagen, was die Begutachtung geändert hat. Eine Liste sagt zu jeder Stellungnahme, was daraus wurde (${VISION_ANTWORT_STUFEN.join(', ')}) und warum. Gleiche Anregungen bekommen eine gemeinsame Antwort.`,
   },
   {
@@ -260,7 +260,7 @@ export const VISION_DOKUMENTE: readonly DokumentDef[] = [
       { key: 'verzeichnis', name: 'Eintrag auf data.gv.at', von: fuerAlle(['fehlt', 'Kein Eintrag des Landtags.']), braucht: VERZEICHNIS },
       { key: 'lizenz', name: 'Lizenz', von: lizenz, braucht: 'einen Satz, dass man die Angaben aus dem Register weiterverwenden darf, am einfachsten mit CC\u00A0BY\u00A04.0. Er kann auch beim Eintrag auf data.gv.at stehen.' },
     ],
-    wo: { worte: wo(['parlament', 'zusammenhang'], ['parlament', 'auffindbar']), links: REGISTER },
+    wo: { worte: wo(['parlament', 'auffindbar'], ['parlament', 'zusammenhang']), links: REGISTER, statt: (stelle) => stelle !== 'bund' && stelle !== 'ooe' },
     wie: 'Tag, Ausschuss oder Plenum, Ergebnis und Klubs stehen als eigene Angaben da. Beim Mitreden steht ja oder nein, bis wann und wo.',
   },
   {
@@ -471,8 +471,8 @@ export interface VisionListenzeile {
   /** Null for a line that is about no document (what holds for all ten). `was`: what its name means. */
   struktur: { name: string; was: string; stand: VisionHaken; worte: string; braucht?: string; wartetAuf?: VisionWartetAuf } | null
   angaben: readonly VisionListenpunkt[]
-  /** Where it lies today, and the publisher's own pages; said under „Heute" at the structure. */
-  wo?: { worte: string; links: readonly SourceAddress[] }
+  /** Where it lies today, and the publisher's own pages; said under „Heute" at the structure, `statt` in place of its words. */
+  wo?: { worte: string; links: readonly SourceAddress[]; statt: boolean }
   /** What the whole line takes, where that is not said per box. */
   braucht?: string
   wie: string
@@ -498,7 +498,7 @@ const zeile = (stelle: VisionStelle, d: DokumentDef): VisionListenzeile => {
     name: d.name,
     struktur: { name: d.struktur.name, was: d.struktur.was, stand, worte, braucht: brauchtFuer(stelle, stand, d.struktur.braucht), wartetAuf: stand === 'fehlt' ? d.struktur.wartetAuf : undefined },
     angaben: d.angaben.map((a) => angabe(stelle, d, a)),
-    wo: d.wo && { worte: d.wo.worte(stelle), links: d.wo.links(stelle) },
+    wo: d.wo && { worte: d.wo.worte(stelle), links: d.wo.links(stelle), statt: d.wo.statt?.(stelle) ?? false },
     wie: d.wie,
   }
 }

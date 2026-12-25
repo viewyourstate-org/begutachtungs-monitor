@@ -85,6 +85,8 @@ export interface VisionEinwand { frage: string; kurz: string; mehr: readonly str
  */
 export const VISION_EINWAENDE_DE = {
   heading: 'Fragen und Einwände',
+  /** What „dafür" and „das" in the questions are about: the section stands behind „Was kann ich tun?". */
+  lead: 'Hier geht es um die gemeinsame Datenstruktur und unseren Vorschlag dafür. Ein Klick zeigt, worauf eine Antwort beruht.',
   liste: [
     {
       frage: 'Es ist doch schon alles veröffentlicht. Warum reicht das nicht?',
@@ -97,7 +99,7 @@ export const VISION_EINWAENDE_DE = {
     },
     {
       frage: 'Geben Länder und Landtage damit Kontrolle ab?',
-      kurz: 'Nein. Jede Institution entscheidet weiter selbst, was sie beschließt und ob sie mitmacht. Geteilt werden nur die Datenstruktur und der Ort für die Texte, das RIS.',
+      kurz: 'Nein. Jede Stelle entscheidet weiter selbst, was sie beschließt und ob sie mitmacht. Geteilt werden nur die Datenstruktur und der Ort für die Texte, das RIS.',
       mehr: [
         // Coordination takes nobody's responsibility, it is what keeps it.
         'Mehr Überblick stärkt die eigene Entscheidung. Heute findet man erst im Gesetzblatt an einem gemeinsamen Ort, was ein anderes Land beschlossen hat. Für eine Absprache ist es dann zu spät.',
@@ -148,6 +150,15 @@ export const VISION_EINWAENDE_DE = {
         'Was im Register des Landtags oder beim Gesetzblatt im RIS eingetragen wird, steht schon am endgültigen Ort, etwa ob man noch mitreden kann oder welche EU‑Richtlinie ein Gesetz umsetzt. Auch die Antworten auf die Stellungnahmen gehören weiter zur Vorlage.',
         'Nur bei Entwurf und Vorlage wechselt der Ort. Neue trägt man dann mit Frist und Verweisen im RIS ein statt auf der Website, nicht zusätzlich. Eine eigene Lizenz brauchen sie dort nicht: Im RIS gilt für alles CC\u00A0BY\u00A04.0.',
         'Jeder Entwurf, der im RIS steht, ist einer weniger, den man übersehen kann. Verlässlich wird die Suche aber erst, wenn alle zehn jeden Entwurf liefern.',
+      ],
+    },
+    {
+      frage: 'Müssen alte Entwürfe und Vorlagen übertragen werden?',
+      kurz: 'Nach unserem Vorschlag nicht: Ab einem Stichtag kommen die neuen ins RIS. Die alten bleiben auf der Website, auf der sie heute stehen.',
+      mehr: [
+        'Beim Bund ist es auch so: Seine Entwürfe stehen seit 2004 im RIS, die älteren nicht.',
+        'Ein Gesetz, das am Stichtag schon unterwegs ist, lässt sich trotzdem verfolgen: Seine Vorlage verweist dann auf die Website, auf der der Entwurf steht. Das geht, solange er dort online bleibt. In der Liste ist das das Kästchen „Bleibt auffindbar“.',
+        'Wer möchte, kann Älteres später ergänzen, etwa Titel, Tag und Nummer aus dem eigenen Register. Antworten auf alte Stellungnahmen verlangt unser Vorschlag nicht.',
       ],
     },
     {

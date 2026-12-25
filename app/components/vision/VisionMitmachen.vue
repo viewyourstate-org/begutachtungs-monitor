@@ -26,6 +26,12 @@
  * without a mail program such a click does nothing and says nothing. Whom to send them to is not said: the addresses of the
  * nineteen bodies are not checked.
  *
+ * OUR OFFER TO TALK IS A ROW OF ITS OWN, on every part (maintainer,
+ * 25.12.2026), after the rows that say who one is and first among the ways to
+ * go on: the structure takes an agreement of ten, and that is where one
+ * begins. It names our address itself, since only the third part has „Uns
+ * schreiben".
+ *
  * Our own address stands written out, and a button copies it. A mail is a
  * hint and no proof: a box changes when we have seen it at a public address
  * ourselves.
@@ -35,14 +41,15 @@ import { VISION_CHANGES_PATH, VISION_SOURCE_PARAM } from '#shared/utils/visionAd
 import { ACT_CARD_CLASS } from '~/utils/deadlines'
 import { VISION_STELLEN } from '~/utils/visionBestand'
 import { visionGewaehlt, visionListHref } from '~/utils/visionHaekchen'
-import { VISION_MITMACHEN_DE as DE, visionAnfrageText } from '~/utils/visionMelden'
+import { VISION_GESPRAECH_ID, VISION_MITMACHEN_DE as DE, visionAnfrageText } from '~/utils/visionMelden'
+import { VISION_EINWAENDE_DE } from '~/utils/visionZiel'
 
 defineProps<{ schreiben?: boolean }>()
 const { email, mailto } = useContact()
 const { siteUrl } = useRuntimeConfig().public
 const route = useRoute()
-/** Our offer to talk, on the third part; there with the query, or the chosen list would close. */
-const zumGespraech = computed(() => ({ path: VISION_CHANGES_PATH, query: route.path === VISION_CHANGES_PATH ? route.query : {}, hash: '#gespraech' }))
+/** A section of the third part; there with the query, or the chosen list would close. */
+const aufTeil3 = (hash: string) => ({ path: VISION_CHANGES_PATH, query: route.path === VISION_CHANGES_PATH ? route.query : {}, hash })
 /** With the list one has open, where there is one. */
 const anfrage = computed(() => {
   const stelle = visionGewaehlt(route.query[VISION_SOURCE_PARAM])
@@ -63,7 +70,8 @@ const ROW = 'grid gap-x-6 gap-y-1 px-5 py-4 leading-relaxed sm:grid-cols-[14rem_
           <ul role="list" class="mt-1 flex flex-wrap gap-x-5">
             <li v-for="s in VISION_STELLEN" :key="s.key"><NuxtLink :to="visionListHref(s.key)" class="link-inline inline-flex min-h-target items-center">{{ s.name }}</NuxtLink></li>
           </ul>
-          <p class="mt-1 text-ink-secondary">{{ DE.arbeit.gespraech.before }}<NuxtLink :to="zumGespraech" class="link-inline">{{ DE.arbeit.gespraech.link }}</NuxtLink>{{ DE.arbeit.gespraech.after }}</p>
+          <p class="mt-1 text-ink-secondary">{{ DE.arbeit.einigung }}</p>
+          <p class="mt-1 text-ink-secondary">{{ DE.arbeit.einwaende.before }}<NuxtLink :to="aufTeil3('#einwaende')" class="link-inline">{{ VISION_EINWAENDE_DE.heading }}</NuxtLink>{{ DE.arbeit.einwaende.after }}</p>
         </div>
       </section>
       <section :class="ROW">
@@ -77,6 +85,13 @@ const ROW = 'grid gap-x-6 gap-y-1 px-5 py-4 leading-relaxed sm:grid-cols-[14rem_
           <VisionKopiertext :text="anfrage.join('\n\n')" :was="DE.privat.was" :kopieren="DE.privat.kopieren" :ansehen="DE.privat.ansehen">
             <p v-for="satz in anfrage" :key="satz">{{ satz }}</p>
           </VisionKopiertext>
+        </div>
+      </section>
+      <section :id="VISION_GESPRAECH_ID" :class="ROW" class="scroll-mt-4">
+        <h3 class="card-heading">{{ DE.gespraech.label }}</h3>
+        <div class="space-y-1 text-ink-secondary">
+          <p>{{ DE.gespraech.text.before }}<NuxtLink :to="aufTeil3('#vorschlag')" class="link-inline">{{ DE.gespraech.text.link }}</NuxtLink>{{ DE.gespraech.text.after }}</p>
+          <p>{{ DE.gespraech.wie.before }}<a :href="mailto" class="link-inline wrap-anywhere">{{ email }}</a>{{ DE.gespraech.wie.after }}</p>
         </div>
       </section>
       <section :class="ROW">

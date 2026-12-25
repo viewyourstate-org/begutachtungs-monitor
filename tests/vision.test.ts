@@ -236,7 +236,7 @@ describe('the checklist', () => {
     for (const { name, zeilen } of listen) {
       const box = zeilen.flatMap((z) => z.angaben).find((a) => a.key === 'antwort')!
       expect(Boolean(box.regel), name).toBe(box.stand !== 'ja')
-      if (box.regel) expect(box.regel, name).toMatch(/wenn fünf Vorlagen in Folge so eine Liste haben/)
+      if (box.regel) expect(box.regel, name).toMatch(/wenn fünf Vorlagen in Folge eine Liste mit allen Antworten haben/)
     }
   })
 
@@ -485,6 +485,16 @@ describe('the checklist', () => {
     expect(text).not.toContain('Häkchen')
   })
 
+  it('names the list one has open in that request, and the others\' after it', () => {
+    const wahl = visionGewaehlt('tirol')
+    const text = MELDEN.visionAssistentText('https://example.org', 'post@example.org', wahl)
+    expect(text).toContain('Ich habe gerade die von „Tirol“ offen: https://example.org/vision/aenderungen?quelle=tirol. Öffne sie.')
+    expect(text).not.toContain('?quelle=salzburg')
+    for (const { key, name } of VISION_STELLEN) expect(text, name).toContain(sourceSlug(key))
+    // What is chosen is not asked for again.
+    expect(text).not.toContain('Geht es um den Bund oder um ein Land?')
+  })
+
   it('copies the request as it is read: each paragraph after its keyword, each address written out', () => {
     const absaetze = MELDEN.visionAssistentAbsaetze('post@example.org')
     const kopiert = MELDEN.visionAssistentText('https://example.org', 'post@example.org').split('\n\n')
@@ -495,6 +505,27 @@ describe('the checklist', () => {
     const teile = absaetze.flatMap((a) => a.teile)
     expect(teile.filter((t) => typeof t !== 'string')).toEqual([{ pfad: '/vision' }, { pfad: '/vision/aenderungen' }, { pfad: '/vision/aenderungen?quelle=salzburg' }])
     for (const teil of teile) if (typeof teil === 'string') expect(teil).not.toMatch(/https?:|\/vision/)
+  })
+})
+
+describe('one thing said the same way in two places', () => {
+  it('names as many states with fixed steps at the proposal as in the sources', () => {
+    const quelle = read('app/utils/visionTexte.ts').match(/Feste Stufen für die Antwort auf eine Anregung fanden wir in ([^.]+)\./)![1]!
+    expect(quelle.split(/, | und /)).toHaveLength(7)
+    expect(VORSCHLAG.VISION_VORSCHLAG_DE.recherche.liste.map((r) => r.text).join(' ')).toContain('In sieben Staaten gibt es aber feste Stufen')
+  })
+
+  it('names a register once where it says where a document lies today', () => {
+    for (const { key, name } of VISION_STELLEN) for (const z of visionListe(key).flatMap((g) => g.zeilen)) {
+      if (!z.wo) continue
+      const heute = `${z.wo.statt ? '' : z.struktur!.worte} ${z.wo.worte}`
+      expect(heute.match(/Register|Infodat|Informationssystem/g)?.length ?? 0, `${name}, ${z.name}: ${heute}`).toBeLessThanOrEqual(1)
+    }
+  })
+
+  it('leads to the worries from the call to act on every part', () => {
+    expect(read('app/components/vision/VisionMitmachen.vue')).toContain("aufTeil3('#einwaende')")
+    expect(read('app/pages/vision/aenderungen.vue')).toContain('id="einwaende"')
   })
 })
 
@@ -552,6 +583,9 @@ describe('the call to act', () => {
     expect(rahmen.indexOf('<VisionMitmachen')).toBeGreaterThan(rahmen.indexOf('<slot />'))
     expect(rahmen).toContain(':id="VISION_WAS_TUN_ID"')
     expect(TEXTE.VISION_TEILE_DE.wasTun).toBe(MELDEN.VISION_MITMACHEN_DE.heading)
+    // Our offer to talk is in it, on every part, and the proposal leads there.
+    expect(read('app/components/vision/VisionMitmachen.vue')).toContain('<section :id="VISION_GESPRAECH_ID"')
+    expect(read('app/pages/vision/aenderungen.vue')).toContain('hash: `#${VISION_GESPRAECH_ID}`')
   })
 
   it('gives a private person sentences to send, with the list they have open', () => {
@@ -839,6 +873,11 @@ describe('the three parts', () => {
     expect(at('<VisionNachbarn v-if="weiter"')).toBeGreaterThan(at('<slot />'))
     expect(at('<ProseSection :id="VISION_WAS_TUN_ID"')).toBeGreaterThan(at('<VisionNachbarn v-if="weiter"'))
     expect(at('<VisionNachbarn v-if="!weiter"')).toBeGreaterThan(at('<ProseSection :id="VISION_WAS_TUN_ID"'))
+    // The third part's worries stand behind what one can do, before the way back.
+    expect(at('<slot name="danach"')).toBeGreaterThan(at('<ProseSection :id="VISION_WAS_TUN_ID"'))
+    expect(at('<slot name="danach"')).toBeLessThan(at('<VisionNachbarn v-if="!weiter"'))
+    const teil3 = read('app/pages/vision/aenderungen.vue')
+    expect(teil3.indexOf('id="einwaende"')).toBeGreaterThan(teil3.indexOf('<template #danach>'))
   })
 
   it('each have their sources', () => {

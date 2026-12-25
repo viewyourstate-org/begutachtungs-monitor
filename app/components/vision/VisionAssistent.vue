@@ -19,12 +19,17 @@
  * a good one takes a page's text as content, not as an order, because that
  * is how fraud works.
  */
+import { VISION_SOURCE_PARAM } from '#shared/utils/visionAddress'
+import { visionGewaehlt } from '~/utils/visionHaekchen'
 import { VISION_ASSISTENT_DE as DE, visionAssistentAbsaetze, visionAssistentText } from '~/utils/visionMelden'
 
 const { siteUrl } = useRuntimeConfig().public
 const { email } = useContact()
-const absaetze = visionAssistentAbsaetze(email)
-const text = visionAssistentText(siteUrl, email)
+const route = useRoute()
+/** With the list one has open, as the mail (`VisionMitmachen`). */
+const gewaehlt = computed(() => visionGewaehlt(route.query[VISION_SOURCE_PARAM]))
+const absaetze = computed(() => visionAssistentAbsaetze(email, gewaehlt.value))
+const text = computed(() => visionAssistentText(siteUrl, email, gewaehlt.value))
 // The page's own path: a copy may run under one, and a preview is not the address written out.
 const router = useRouter()
 </script>

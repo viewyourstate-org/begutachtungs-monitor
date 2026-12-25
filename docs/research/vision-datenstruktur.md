@@ -308,8 +308,11 @@ dass das RIS die Frage schon löst.
 
 **Was von den übrigen Angaben später den Ort wechselt:** nur der Beginn der
 Frist und der Verweis auf den Entwurf. Neue Entwürfe und Vorlagen bekommen
-beides dann im RIS statt auf der Website, nicht zusätzlich. Ob ältere
-nachgetragen werden, hat niemand entschieden. Was ein Landtag einträgt, bleibt
+beides dann im RIS statt auf der Website, nicht zusätzlich. Ältere müssen nicht
+nachgetragen werden: Unser Vorschlag ist ein Stichtag. Beim Bund ist es auch
+so, seine Entwürfe stehen erst ab Anfang 2004 dicht im RIS. „Station davor“
+darf darum auf eine Adresse außerhalb des RIS zeigen, und die alten Dokumente
+müssen online bleiben. Entschieden hat das niemand. Was ein Landtag einträgt, bleibt
 in seinem Register und geht von dort mit dem Text ans RIS, auch Klubs und Stand
 eines Antrags. Alles andere steht schon am endgültigen Ort (Gesetzblatt,
 data.gv.at) oder hängt an keinem: die Antworten auf die Stellungnahmen und dass

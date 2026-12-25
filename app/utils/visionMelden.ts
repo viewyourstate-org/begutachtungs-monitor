@@ -17,18 +17,22 @@ import { VISION_CHANGES_PATH, VISION_PATH, VISION_SOURCE_PARAM } from '#shared/u
 
 /** The section's anchor, for the link under every part's lead. */
 export const VISION_WAS_TUN_ID = 'was-tun'
+/** The anchor of our offer to talk in it, for the link at the proposal. */
+export const VISION_GESPRAECH_ID = 'gespraech'
 
 export const VISION_MITMACHEN_DE = {
   heading: 'Was kann ich tun?',
   arbeit: {
     label: 'In einer Regierung, einem Landtag oder im Parlament',
     text: 'Öffnen Sie die Liste Ihres Landes oder des Bundes. Blau hinterlegt ist, was sich am einfachsten ergänzen lässt.',
-    /** What leads to the common structure, and not only to a better list of one's own; the link leads to our offer to talk. */
-    gespraech: { before: 'Die gemeinsame Datenstruktur braucht eine Einigung. Bringen Sie das Thema dort ein, wo sich Ihr Haus ohnehin mit Bund und Ländern abstimmt, oder nehmen Sie an einem ', link: 'Gespräch darüber', after: ' teil.' },
+    /** What leads to the common structure, and not only to a better list of one's own. */
+    einigung: 'Die gemeinsame Datenstruktur braucht eine Einigung. Bringen Sie das Thema dort ein, wo sich Ihr Haus ohnehin mit Bund und Ländern abstimmt.',
+    /** To the worries, which stand on the third part alone: who works there asks for the cost first. */
+    einwaende: { before: 'Was es kostet und ob es neue Gesetze braucht, steht unter ', after: '.' },
   },
   politik: {
     label: 'Als Abgeordnete oder Abgeordneter',
-    text: 'Fragen Sie Ihre Regierung, welche fehlenden Angaben sie ergänzt und ob sie ihre Entwürfe ins RIS stellt, sobald es dafür offen ist. Im Nationalrat können Sie den Bundeskanzler fragen, ob und wann es für die Länder geöffnet wird. Oder bringen Sie dazu einen Antrag ein.',
+    text: 'Fragen Sie Ihre Regierung, welche fehlenden Angaben sie ergänzt und ob sie ihre Entwürfe ins RIS stellt, sobald es dafür offen ist. Im Nationalrat können Sie den Bundeskanzler fragen, ob und wann es auch die Entwürfe, Vorlagen und beschlossenen Texte der Länder aufnimmt. Oder bringen Sie dazu einen Antrag ein.',
   },
   privat: {
     label: 'Privat oder in einem Verein',
@@ -38,16 +42,26 @@ export const VISION_MITMACHEN_DE = {
     kopieren: 'Mail kopieren',
     ansehen: 'Mail ansehen',
   },
+  /**
+   * Our offer to talk, on every part and with a row of its own (maintainer,
+   * 25.12.2026). It stood under the proposal, where it was easily missed, and
+   * the call to act led up there. `link` leads to the proposal.
+   */
+  gespraech: {
+    label: 'Gemeinsam über die Datenstruktur reden',
+    text: { before: 'Wir laden Bund, Länder und ihre Parlamente zu einem Gespräch über die gemeinsame Datenstruktur ein, online oder vor Ort, und moderieren es. ', link: 'Unser Vorschlag', after: ' ist dabei nur ein Ausgangspunkt.' },
+    /** Before and after our address, written out. */
+    wie: { before: 'Schreiben Sie uns, für welche Stelle Sie teilnehmen möchten oder in welcher Runde von Bund und Ländern das Thema Platz hätte: ', after: '. Sobald sich mehrere Stellen gemeldet haben, schlagen wir einen Termin vor.' },
+  },
   assistent: { label: 'Mit einem KI-Assistenten' },
   schreiben: {
     label: 'Uns schreiben',
-    text: 'Eine E-Mail reicht, schreiben können alle. Wir veröffentlichen nicht, wer uns geschrieben hat.',
+    text: 'Eine E-Mail reicht. Wir veröffentlichen nicht, wer uns geschrieben hat.',
     was: 'E-Mail-Adresse',
     kopieren: 'Kopieren',
     anlaesse: [
       { label: 'Zu einem Kästchen', text: 'was neu ist oder nicht stimmt, und die öffentliche Adresse, unter der man es sieht. Sobald wir das geprüft haben, ändert sich das Häkchen.' },
       { label: 'Zu unserem Vorschlag für die Datenstruktur', text: 'welche Angaben eine Stelle heute schon liefern kann, welche nicht und warum, oder was wir am Vorschlag ändern sollten.' },
-      { label: 'Zu einem Gespräch darüber', text: 'für welche Stelle Sie teilnehmen möchten, oder in welcher Runde von Bund und Ländern das Thema Platz hätte.' },
     ],
     /** Who asks, for the office that got the link: the facts stand on that page alone. */
     wer: { before: 'Wer den Monitor betreibt und wer ihn bezahlt, steht unter ', after: '.' },
@@ -65,7 +79,7 @@ export const visionAnfrageText = (href: string): string[] => [
   'ich möchte verfolgen können, wie ein Gesetz entsteht, vom ersten Entwurf bis zum Gesetzblatt. Die fertigen Gesetze von Bund und Ländern stehen gemeinsam im RIS. Was davor geschieht, steht an zehn Orten, und jeder ist anders aufgebaut.',
   `Was es beim Bund und in jedem Land schon gibt und was noch fehlt, steht hier: ${href}`,
   'Dazu habe ich zwei Fragen:',
-  '1. Setzen Sie sich dafür ein, dass auch Entwürfe, Regierungsvorlagen und beschlossene Texte aller zehn im RIS stehen?',
+  '1. Setzen Sie sich dafür ein, dass auch Entwürfe, Regierungsvorlagen, Gesetzesanträge und beschlossene Texte aller zehn im RIS stehen?',
   '2. Welche der fehlenden Angaben ergänzen Sie schon vorher, und bis wann?',
   'Freundliche Grüße',
 ]
@@ -96,12 +110,18 @@ export interface VisionAssistentAbsatz {
  * never saw Salzburg's boxes. And who decides nothing is to ask
  * the body in charge: for a private person it had put a mail to us first.
  *
+ * WHO HAS A LIST OPEN GETS THAT ONE (maintainer, 25.12.2026; `gewaehlt`), as
+ * in the mail: with Tirol chosen over the list, a request that named
+ * Salzburg's address was about another Land. The others' stay in it, for who
+ * only had a look at that list.
+ *
  * Each paragraph opens with what it is for, so a person sees at a glance
  * what the assistant will do. The words are copied along, not only shown.
  */
-export function visionAssistentAbsaetze(email: string): VisionAssistentAbsatz[] {
-  const beispiel = LAND_SLUG.sbg
-  const andere = SOURCE_CODES.map(sourceSlug).filter((slug) => slug !== beispiel)
+export function visionAssistentAbsaetze(email: string, gewaehlt?: { id: string; name: string } | null): VisionAssistentAbsatz[] {
+  const hier = gewaehlt?.id ?? LAND_SLUG.sbg
+  const andere = listDe(SOURCE_CODES.map(sourceSlug).filter((slug) => slug !== hier), 'oder')
+  const liste = { pfad: `${VISION_CHANGES_PATH}?${VISION_SOURCE_PARAM}=${hier}` }
   return [
     {
       stichwort: 'Worum es geht',
@@ -113,11 +133,13 @@ export function visionAssistentAbsaetze(email: string): VisionAssistentAbsatz[] 
     },
     {
       stichwort: 'Dann mich fragen',
-      teile: ['Finde heraus, was ich beitragen kann. Frag mich dafür, immer nur eine Frage auf einmal: Wo arbeite ich, oder interessiert mich das privat? Geht es um den Bund oder um ein Land? Was kann ich dort selbst entscheiden oder umsetzen? Vertrauliches brauchst du dafür nicht.'],
+      teile: [`Finde heraus, was ich beitragen kann. Frag mich dafür, immer nur eine Frage auf einmal: Wo arbeite ich, oder interessiert mich das privat? ${gewaehlt ? '' : 'Geht es um den Bund oder um ein Land? '}Was kann ich dort selbst entscheiden oder umsetzen? Vertrauliches brauchst du dafür nicht.`],
     },
     {
       stichwort: 'Die richtige Liste',
-      teile: ['Der Bund und jedes Land haben eine eigene Liste, Salzburg zum Beispiel unter ', { pfad: `${VISION_CHANGES_PATH}?${VISION_SOURCE_PARAM}=${beispiel}` }, `. Für die anderen steht am Ende ${listDe(andere, 'oder')}. Öffne die Liste, um die es bei mir geht.`],
+      teile: gewaehlt
+        ? [`Der Bund und jedes Land haben eine eigene Liste. Ich habe gerade die von „${gewaehlt.name}“ offen: `, liste, `. Öffne sie. Geht es bei mir um eine andere Stelle, ersetze am Ende der Adresse „${gewaehlt.id}“ durch ${andere}.`]
+        : ['Der Bund und jedes Land haben eine eigene Liste, Salzburg zum Beispiel unter ', liste, `. Für die anderen steht am Ende ${andere}. Öffne die Liste, um die es bei mir geht.`],
     },
     {
       stichwort: 'Höchstens drei Vorschläge',
@@ -135,8 +157,8 @@ export function visionAssistentAbsaetze(email: string): VisionAssistentAbsatz[] 
 }
 
 /** The request as it is copied: the same words, each address written out. */
-export function visionAssistentText(siteUrl: string, email: string): string {
-  return visionAssistentAbsaetze(email)
+export function visionAssistentText(siteUrl: string, email: string, gewaehlt?: { id: string; name: string } | null): string {
+  return visionAssistentAbsaetze(email, gewaehlt)
     .map(({ stichwort, teile }) => `${stichwort}: ${teile.map((teil) => (typeof teil === 'string' ? teil : `${siteUrl}${teil.pfad}`)).join('')}`)
     .join('\n\n')
 }
