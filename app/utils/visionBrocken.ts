@@ -42,7 +42,7 @@ const GRUPPEN: readonly { name: string; brocken: readonly BrockenDef[] }[] = [
       {
         key: 'ris',
         name: 'RIS für weitere Dokumente öffnen',
-        text: 'Dann stehen die Texte aller zehn vom Entwurf bis zum Gesetzblatt an einem Ort, im selben Format, und man darf sie weiterverwenden.',
+        text: 'Dann stehen die Texte aller zehn vom Entwurf bis zum Gesetzblatt an einem Ort, im selben Format. Hält die Vereinbarung auch die Lizenz fest, darf man sie weiterverwenden.',
         wer: 'Bundeskanzleramt, mit einer Vereinbarung je Land und mit dem Parlament',
         zeile: 'ris',
         gehoert: (b) => b.wartetAuf === 'ris',
@@ -84,7 +84,7 @@ const GRUPPEN: readonly { name: string; brocken: readonly BrockenDef[] }[] = [
       {
         key: 'lizenz',
         name: 'Eine Lizenz angeben',
-        text: 'Beim Register des Landtags genügt ein Satz. Bei Stellungnahmen fragt man beim Einreichen danach. Alles andere braucht keine eigene: Im RIS gibt es sie schon.',
+        text: 'Beim Register des Landtags genügt ein Satz. Bei Stellungnahmen fragt man beim Einreichen danach. Alles andere braucht keine eigene, sobald dafür die Lizenz des RIS gilt.',
         wer: 'Landtage, und wer Stellungnahmen veröffentlicht',
         gehoert: (b) => b.stand === 'fehlt' && b.key === 'lizenz',
       },

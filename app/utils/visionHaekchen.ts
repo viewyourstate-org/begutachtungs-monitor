@@ -17,10 +17,12 @@
  * after it are all in order: Niederösterreich fills in the EU's directive
  * since March 2026, and has nothing left to change.
  *
- * NO LICENCE IS ASKED FOR WHERE THE RIS BRINGS ONE (25.12.2026): CC BY 4.0
- * holds for whatever is in it, so a sentence at a draft on a Land's website
- * would be work nobody needs later. The same holds for the entry on
- * data.gv.at. The Gesetzblatt has the box because it shows that.
+ * NO LICENCE IS ASKED FOR WHERE THE RIS CAN BRING ONE (25.12.2026): CC BY 4.0
+ * holds for the data in it today, so a sentence at a draft on a Land's website
+ * would be work nobody needs later. That it will hold for the Länder's
+ * documents too nobody has promised: the agreement has to say so, and the
+ * texts say that. The same holds for the entry on data.gv.at. The Gesetzblatt
+ * has the box because it shows that.
  *
  * THE ANSWERS TO THE STELLUNGNAHMEN ARE NO FORMAT but come with every Vorlage
  * anew, so their box is ticked by the last five Vorlagen, held against four
@@ -178,7 +180,7 @@ export const VISION_DOKUMENTE: readonly DokumentDef[] = [
       { key: 'bleibt', name: 'Bleibt auffindbar', von: bleibt, braucht: 'eine Zusage, dass Entwurf, Fristende und Stellungnahmen auf Dauer online bleiben. Was gelöscht ist, kommt auch dann nicht zurück, wenn Entwürfe später im RIS stehen.' },
     ],
     wo: { worte: wo(['entwurf', 'dokumente']), links: ENTWUERFE, statt: (stelle) => stelle === 't' },
-    wie: 'Entwurf und Frist stehen im RIS wie heute das Gesetzblatt, die Frist in den Feldern BeginnBegutachtungsfrist und EndeBegutachtungsfrist. Damit gilt auch die Lizenz des RIS, CC\u00A0BY\u00A04.0.',
+    wie: 'Entwurf und Frist stehen im RIS wie heute das Gesetzblatt, die Frist in den Feldern BeginnBegutachtungsfrist und EndeBegutachtungsfrist. Für die Daten des RIS gilt CC\u00A0BY\u00A04.0. Dass das auch für die Entwürfe der Länder gilt, hält die Vereinbarung mit ihnen fest.',
   },
   {
     key: 'stellungnahmen',
@@ -732,7 +734,7 @@ export const VISION_GEMEINSAM: readonly VisionListengruppe[] = [
           fehlt('antraege', 'Für Anträge von Abgeordneten', 'Die gibt es dort nicht, auch nicht vom Bund.'),
           fehlt('beschluesse', 'Für beschlossene Texte', 'Im RIS steht erst das Gesetzblatt, auch beim Bund.'),
         ],
-        braucht: 'eine Vereinbarung mit jedem Land und mit dem Parlament, auch über die Kosten, und den Umbau des RIS. Das Regierungsprogramm von 2025 sieht schon vor, das RIS auszubauen, „als zentrale Plattform für Veröffentlichungen von Bund, Ländern und Gemeinden“. Entwürfe nennt es dabei nicht.',
+        braucht: 'eine Vereinbarung mit jedem Land und mit dem Parlament, auch über die Kosten und die Lizenz, und den Umbau des RIS. Das Regierungsprogramm von 2025 sieht schon vor, das RIS auszubauen, „als zentrale Plattform für Veröffentlichungen von Bund, Ländern und Gemeinden“. Entwürfe nennt es dabei nicht.',
         wie: 'Das Land liefert, das RIS veröffentlicht, wie heute beim Landesgesetzblatt. Ältere Dokumente nimmt es so, wie sie sind, auch als PDF.',
       },
       {

@@ -300,7 +300,7 @@ const musterFuer = (key: string, stelle?: VisionStelle) => {
  */
 const WODURCH: Partial<Record<VisionStelle, string>> = {
   ktn: 'Die Website des Landes schließt sie aus, und zwar in der Datei robots.txt, in der steht, was Programme dürfen (gelesen am 4.12.2026). Zugelassen sind nur Suchmaschinen und die Vorschauen sozialer Netzwerke. Außerdem verlangt das Impressum des Landes für jede Nutzung der Inhalte außerhalb der eigenen Website eine schriftliche Genehmigung.',
-  t: 'Die Landtagsevidenz schließt sie alle aus, und zwar in der Datei robots.txt, in der steht, was Programme dürfen (gelesen im November 2026).',
+  t: 'Die Landtagsevidenz schließt sie alle aus, und zwar in der Datei robots.txt, in der steht, was Programme dürfen (gelesen im November 2026). Auf Anfrage des Begutachtungs-Monitors hat der Landtag im Dezember 2026 geantwortet, dass er Programmen den Zugriff nicht erlaubt.',
 }
 /**
  * Where programs are turned away it takes a leave, or the same text at a

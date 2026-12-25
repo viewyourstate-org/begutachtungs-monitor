@@ -149,7 +149,7 @@ export const VISION_EINWAENDE_DE = {
       kurz: 'Nein. Beim Gesetzblatt begannen 2014 vier Länder, die anderen fünf folgten 2015. Und vieles lässt sich schon heute ergänzen, ohne dass es später noch einmal gemacht werden muss.',
       mehr: [
         'Was im Register des Landtags oder beim Gesetzblatt im RIS eingetragen wird, steht schon am endgültigen Ort, etwa ob man noch mitreden kann oder welche EU‑Richtlinie ein Gesetz umsetzt. Auch die Antworten auf die Stellungnahmen gehören weiter zur Vorlage.',
-        'Nur bei Entwurf und Vorlage wechselt der Ort. Neue trägt man dann mit Frist und Verweisen im RIS ein statt auf der Website, nicht zusätzlich. Ältere werden dorthin übernommen, mit allem, was schon dabeisteht. Eine eigene Lizenz brauchen sie dort nicht: Im RIS gilt für alles CC\u00A0BY\u00A04.0.',
+        'Nur bei Entwurf und Vorlage wechselt der Ort. Neue trägt man dann mit Frist und Verweisen im RIS ein statt auf der Website, nicht zusätzlich. Ältere werden dorthin übernommen, mit allem, was schon dabeisteht. Für die Daten des RIS gilt CC\u00A0BY\u00A04.0. Hält die Vereinbarung das auch für die Dokumente der Länder fest, brauchen sie dort keine eigene Lizenz.',
         'Jeder Entwurf, der im RIS steht, ist einer weniger, den man übersehen kann. Verlässlich wird die Suche aber erst, wenn alle zehn jeden Entwurf liefern.',
       ],
     },

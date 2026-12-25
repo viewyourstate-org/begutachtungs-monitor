@@ -152,6 +152,7 @@ const DOKUMENTE = [
         grenze: 'Ob auf jeden einzelnen Wunsch eine Antwort kam und ob der Grund überzeugt, lässt sich so nicht prüfen. Das beurteilt, wer die Stellungnahme geschrieben hat: Die Antwort verweist auf sie.',
       },
       { name: 'EU‑Richtlinie', text: 'nur, wenn es keinen Entwurf gab. Sonst steht sie dort', imRis: 'gesetzblatt' },
+      { name: 'Erläuterungen', text: 'ein eigenes Dokument daneben, wie beim Entwurf', imRis: 'bund' },
     ],
   },
   {

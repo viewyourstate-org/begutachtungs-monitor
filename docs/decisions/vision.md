@@ -412,21 +412,26 @@ table. What an entry holds, and the other areas: `docs/decisions.md`.
   which covers whatever is in it, and has a ticked box to say so. Rejected:
   a line of its own under every Landesregierung and Landtag, which would
   have asked for entries nobody needs once the RIS is open.
-- **Nor does the list ask for a licence where the RIS brings one**
-  (25.12.2026; the maintainer asked whether what the list asks for has to be
-  done again once there is a common structure; the change is ours, his verdict
-  is open). It is asked for at the Stellungnahmen and the Verfahren alone. At
-  the draft, the Vorlage, the Antrag and the enacted text a Land would have
-  written a sentence nobody needs once they stand in the RIS, where CC BY 4.0
-  holds for whatever is in it. Forty boxes went, 30 of them empty. That these
-  documents carry none today the second part still says, once for all ten. Of
-  what is left, two entries change their place later, the start of the Frist
-  and the reference to the draft (what a Landtag enters stays in its register
-  and goes to the RIS from there), and „Muss ein Land warten, bis alle
-  mitmachen?" says so: new documents are entered in the RIS then instead of on
-  the website. Old ones are carried over (below, „What is online today
-  belongs to it"). Rejected: the box dashed, as one that waits for the RIS.
-  Anybody can write that sentence today, so it would be untrue.
+- **Nor does the list ask for a licence where the RIS can bring one**
+  (maintainer, 25.12.2026; he had asked whether what the list asks for has
+  to be done again once there is a common structure). It is asked for at the
+  Stellungnahmen and the Verfahren alone. At the draft, the Vorlage, the
+  Antrag and the enacted text a Land would have written a sentence nobody
+  needs once they stand in the RIS and its licence holds for them. **That it
+  will is a condition, not a fact:** CC BY 4.0 holds for the data in the RIS
+  today, and nobody has promised it for documents the Länder and the
+  Parliament would only then deliver. So the agreement that opens the RIS
+  has to say it, and the page says that wherever it speaks of this licence
+  (maintainer, 25.12.2026; until then it stood there as a fact). Forty boxes
+  went, 30 of them empty. That these documents carry none today the second
+  part still says, once for all ten. Of what is left, two entries change
+  their place later, the start of the Frist and the reference to the draft
+  (what a Landtag enters stays in its register and goes to the RIS from
+  there), and „Muss ein Land warten, bis alle mitmachen?" says so: new
+  documents are entered in the RIS then instead of on the website. Old ones
+  are carried over (below, „What is online today belongs to it"). Rejected:
+  the box dashed, as one that waits for the RIS. Anybody can write that
+  sentence today, so it would be untrue.
 - **What came of the Begutachtung is two boxes** (maintainer, 24.12.2026):
   „Ergebnis der Begutachtung", a section that sums up what changed, and
   „Antworten auf die Stellungnahmen", what became of each and why. One box ticked
@@ -784,7 +789,8 @@ table. What an entry holds, and the other areas: `docs/decisions.md`.
   other words confused.
   **Tried in four roles once more after the rewriting** (25.12.2026). A closed
   box had named three ways a page can be closed and left the person to find out
-  which; it now says what was measured, and when (`WODURCH`). Who does not know
+  which; it now says what was measured, and when (`WODURCH`), and in Tirol that
+  the Landtag was asked and said no. Who does not know
   who decides writes to their own superior. A paper for a round of Bund and
   Länder comes with a note to whoever can bring it in there, since hardly a
   reader sits in one. Where the Landesregierung answers for a document that

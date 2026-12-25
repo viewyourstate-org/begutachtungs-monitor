@@ -310,11 +310,13 @@ wie die anderen.
 Ohne den ersten Fall in Punkt 2 sähen alle neun Länder gleich aus. Eine Folge:
 Wechselt ein Land ins RIS und lässt Felder leer, verliert es dort Haken.
 
-**Nach der Lizenz fragt die Liste nur, wo sie das RIS nicht mitbringt**
+**Nach der Lizenz fragt die Liste nur, wo sie das RIS nicht mitbringen kann**
 (25.12.2026): bei den Stellungnahmen und beim Verfahren. Alles andere steht am
-Ende im RIS, und dort gilt CC BY 4.0 für jedes Dokument. Ein eigener Satz am
-Entwurf auf der Website eines Landes wäre also Arbeit, die niemand mehr
-braucht, sobald der Entwurf im RIS steht. Dieselbe Regel gilt für den Eintrag
+Ende im RIS, und für dessen Daten gilt heute CC BY 4.0. Ob das auch für
+Dokumente gilt, die Länder und Parlament erst liefern würden, hat niemand
+zugesagt. Das muss die Vereinbarung festhalten, und die Texte der Seite sagen
+es als Bedingung. Dann wäre ein eigener Satz am Entwurf auf der Website eines
+Landes Arbeit, die niemand mehr braucht. Dieselbe Regel gilt für den Eintrag
 auf data.gv.at. Beim Gesetzblatt steht das Kästchen mit Häkchen, weil es zeigt,
 dass das RIS die Frage schon löst.
 
