@@ -202,7 +202,7 @@ useSeoMeta({
               <h4 v-if="g.article" class="font-semibold text-ink">{{ g.article }}</h4>
               <!-- Its name a heading, not a list's term: an Artikel's plain text has none. -->
               <div v-for="(u, j) in g.units" :key="j" :class="j ? 'mt-3' : 'mt-2'">
-                <component :is="g.article ? 'h5' : 'h4'" v-if="landLawUnitName(u)" class="font-medium text-ink">{{ landLawUnitName(u) }}</component>
+                <component :is="g.article ? 'h5' : 'h4'" v-if="landLawUnitName(u)" class="font-medium text-pretty text-ink">{{ landLawUnitName(u) }}</component>
                 <p class="mt-0.5 whitespace-pre-line text-ink-secondary">{{ u.text }}</p>
               </div>
             </div>
