@@ -51,9 +51,9 @@ the others are the sweep's reading, each with the place to confirm it.
   - *Uptime* (`.github/workflows/uptime.yml`): the start page; the
     Stellungnahmen canary (`/bund/entwuerfe/XXVIII/8` names the
     Rechtsanwaltskammertag); each Land's `state` in `/api/laender`, which
-    is `ok` whenever its `current()` read did not throw ✓, and in
-    `/api/laender?status=all`, the same for `all()`: its closed drafts,
-    named „<land>-archiv" where only that fails (26.12.2026); the EU lists,
+    is `ok` whenever its `current()` read did not throw ✓, and once a day
+    in `/api/laender?status=all`, the same for `all()`: its closed drafts,
+    named „<land>-archiv" where only that fails (26.12.2026; below); the EU lists,
     on `initiatives: null` only ✓; the Wortlaut of every Volksbegehren of
     the running period.
   - *Drift* (`annex-drift.yml`, weekly): the Bund's annexes against a
@@ -65,6 +65,17 @@ the others are the sweep's reading, each with the place to confirm it.
   - *Nothing*: tests on recorded fixtures (`ci.yml`) and the nightly
     render on a cassette (`ssr-smoke.yml`) cannot see an upstream change,
     so they count as nothing here.
+- **The closed drafts are asked once a day, not on every run**
+  (26.12.2026, `uptime.yml`, `ASK_WHOLE`; `scripts/ci/landAlarm.ts`), after
+  the nightly prewarm and on a run by hand. The answer reads about 95
+  Landtag pages of Oberösterreich, which are held for two hours; asked on
+  every run, each would fetch them again. Once a day costs that at most
+  once, behind an answer from the cache. The price is the delay: a break
+  shows once the last good pages have run out, after up to a day, and up to
+  a day later for the next question; one on a settled year's or period's
+  page alone after up to 14 days (`SETTLED_STALE_S`). A Land whose first
+  read since a restart is under way (`reading`) is passed over, a blocked
+  one is not.
 - A server-side throw that answers 502 is loud on the page but tells
   nobody, unless an Uptime probe asks that page: the canary page serves
   its last good answer when the list fails.
@@ -177,8 +188,8 @@ or a sentence in its area file saying why none.
 5. **Parts the Länder probe never reads:** a Land's own draft page
    (Oberösterreich's Landtag page, Steiermark's chain), whose refusal
    reaches the journal at best; Salzburg's register, Tirol's Verordnungen
-   and the archives of Burgenland and Oberösterreich are asked since
-   26.12.2026. The probe
+   and the archives of Burgenland and Oberösterreich are asked once a day
+   since 26.12.2026. The probe
    passes over a Land whose drafts are not read (Kärnten since 24.12.2026,
    Tirol's Gesetzesentwürfe since 26.12.2026): its reader is held against
    the Land's pages before it is switched on again.

@@ -116,7 +116,8 @@ import {
   type StmkLandtagReads,
 } from './stmkLandtag'
 import { VBG_FORM, VBG_LIST, VBG_NUMBER_RE, VBG_RETENTION, VBG_STATEMENTS_GAP, parseVbgFormUrl, parseVbgList } from './vorarlberg'
-import { LandNotReadError, LandSourceError, landSourceStateOf } from './gate'
+import { LandNotReadError, LandReadingError, LandSourceError, landSourceStateOf } from './gate'
+import { coldReads } from './coldReads'
 import { draftKindOfTitle } from './draftKind'
 import { LandSession } from './session'
 import { pdfPages } from './texts/read'
@@ -1330,6 +1331,9 @@ async function stmkChain(period: StmkPeriod, ref: string): Promise<StmkChain> {
   return stmkChainOf(find, landtag?.rows, landtag?.beschluss, landtag?.lgbl ?? null, STMK_PERIODS, lawDecidedAt)
 }
 
+/** The reads of `all`: the running list's and each closed period's. */
+const stmkColdReads = coldReads('stmk', STMK_COLD_BUDGET_MS)
+
 /** How long a list waits for the chain's index: only a warm one is used, a cold one goes on behind the list (`stmkLandtagIndex`). */
 const STMK_LIST_INDEX_BUDGET_MS = 200
 
@@ -1354,14 +1358,15 @@ const steiermark: LandReader = {
      * ones' 170 — and a draft's page
      * waits for this list (its Kundmachung search). No request waits for it:
      * it goes on in the background, and until it is in, Steiermark is „nicht
-     * abrufbar" rather than a list that leaves drafts out without a word. */
+     * abrufbar" rather than a list that leaves drafts out without a word.
+     * Whether it is still coming or has failed is told apart (`coldReads`). */
     const read = await Promise.all([
-      withinBudget(fetchStmkSearch().then((search) => stmkDrafts(stmkRowsOf(search).map((r) => r.ref))).then((ds) => ds.map((d) => d.draft)), STMK_COLD_BUDGET_MS),
-      ...STMK_PERIODS.filter((p) => p.key).map((p) => withinBudget(stmkPastPeriod(p.key), STMK_COLD_BUDGET_MS)),
+      stmkColdReads.within('laufende Periode', fetchStmkSearch().then((search) => stmkDrafts(stmkRowsOf(search).map((r) => r.ref))).then((ds) => ds.map((d) => d.draft))),
+      ...STMK_PERIODS.filter((p) => p.key).map((p) => stmkColdReads.within(p.gp, stmkPastPeriod(p.key))),
     ])
     // The chain's index, filled behind every read of the lists, never waited for (`stmkLandtagIndex`).
     void withinBudget(stmkLandtagIndex(), 0)
-    if (read.some((r) => r === null)) throw new LandSourceError('stmk', 'Perioden werden gerade gelesen oder sind gesperrt')
+    if (read.some((r) => r === null)) throw stmkColdReads.notIn()
     return read.flatMap((r) => r ?? [])
   },
   detail: async (number) => {
@@ -1564,7 +1569,8 @@ function landSourceOf(land: LandCode, result: PromiseSettledResult<LandRowsRead>
   const state = landSourceStateOf(result)
   if (result.status === 'rejected' && state !== 'outOfScope') console.warn(`[laender] ${land} nicht abrufbar:`, result.reason instanceof Error ? result.reason.message : result.reason)
   const withoutNumber = result.status === 'fulfilled' ? result.value.withoutNumber.filter(keep) : []
-  return { land, state, listUrl: READERS[land].listUrl, ...(withoutNumber.length ? { withoutNumber } : {}) }
+  const reading = result.status === 'rejected' && result.reason instanceof LandReadingError
+  return { land, state, listUrl: READERS[land].listUrl, ...(reading ? { reading: true as const } : {}), ...(withoutNumber.length ? { withoutNumber } : {}) }
 }
 
 /**

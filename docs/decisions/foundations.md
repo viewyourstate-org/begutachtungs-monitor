@@ -639,11 +639,15 @@ holds, and the other areas: `docs/decisions.md`.
   10.12.2026 while the site was up. A description stays within 100
   characters, held by the house rule `label-description-length`.
 - **An alarm's decision is code with tests, the workflow only calls `gh`**
-  (10.12.2026, `scripts/ci/vbAlarm.ts`). The Volksbegehren alarm's issue
+  (10.12.2026, `scripts/ci/vbAlarm.ts`; the Länder's since 26.12.2026,
+  `scripts/ci/landAlarm.ts`). The Volksbegehren alarm's issue
   logic was shell in YAML, and three of its faults in two days were found
   only in production. Its open issue's title is its whole memory, so the
   next title is computed from the old one and the run: one not answered
-  this time stays named with its old reason, one read leaves.
+  this time stays named with its old reason, one read leaves. The Länder's
+  alarm keeps the same rule with an issue per source: what a run did not
+  ask, got no answer to or found still being read opens nothing and closes
+  nothing.
 - **Every workflow's run scripts parse as bash** (11.12.2026,
   `tests/workflowShell.test.ts`). Bash reads a step's whole script before
   its first command, so a syntax error anywhere makes the step do nothing,

@@ -39,11 +39,29 @@
 # (18.–23.11. and from 26.11.2026), without an alarm. The
 # Land is the last word of the title, so the title is never edited by hand.
 # A Land whose drafts are not read (`outOfScope`, shared/utils/closedSources.ts,
-# 24.12.2026) is no failure and opens none.
-# Asked twice since 26.12.2026: the running lists, and `?status=all`, which
-# reads each Land's closed drafts too (an archive, a register). Where only
-# the second fails, the issue names „<land>-archiv". Any Land is covered as
-# soon as its reader's `all()` reads such a source; nothing is listed here.
+# 24.12.2026) is no failure and opens none. The decision is
+# scripts/ci/landAlarm.ts (tests/landAlarm.test.ts).
+# Its second question, once a day (26.12.2026): `?status=all` reads each
+# Land's closed drafts too (an archive, a register). Where only that fails,
+# the issue names „<land>-archiv", and „api-archiv" where the endpoint gave
+# no answer to it. Any Land is covered as soon as its reader's `all()` reads
+# such a source; nothing is listed here. A run that did not ask neither
+# opens nor closes such an issue, and a Land whose first read since a
+# restart is still under way (`reading`; Steiermark's takes minutes) is
+# passed over.
+#   When: by a schedule entry of its own, 06:52 UTC, and on a run by hand.
+#   The nightly prewarm asks the same question. It starts at 04:30 server
+#   time, up to 20 minutes late by its random delay, and ends after 114
+#   minutes at the most (`TimeoutStartSec`), so the caches are filled.
+#   GitHub starts a daily entry late (`ssr-smoke.yml`: 6 hours after its
+#   time on most days, up to 19), and then the pages are past their two
+#   hours: the answer still comes from the cache, and Oberösterreich re-reads
+#   its about 95 Landtag pages and the newest pages of its archive behind
+#   it, once a day. Asked on every run, it would do so each time.
+#   How late a break shows: the last good pages answer for up to a day after
+#   they were read, so an archive's break shows on the second day at the
+#   latest, plus GitHub's delay. A settled year or period is held for up to
+#   14 days (`SETTLED_STALE_S`), and so is a break on its page alone.
 #
 # Fourth probe, the EU canary (23.11.2026): /api/eu-recht/fenster and
 # /api/eu-recht/buergerinitiativen answer `initiatives: null` where the
@@ -58,8 +76,7 @@
 # portal, two for the register (`DERIVED_ANALYSIS_TTL_S`,
 # `ECI_REGISTER_STALE_S`). The two lists stand for their sources; a change
 # that breaks only one initiative's record or the list of contributions is
-# not caught here. The job's time limit is 8 minutes since then: the Länder
-# and the EU probe can each wait 90 s in the same run.
+# not caught here.
 #
 # Fifth probe, a Volksbegehren's Wortlaut (08.12.2026): a new Volksbegehren's
 # demand goes onto its page unread, behind guards that refuse a Beilage
@@ -86,6 +103,8 @@ on:
   schedule:
     # Off the full and half hour: GitHub's cron is congested there.
     - cron: '7,37 * * * *'
+    # The daily run that asks for the closed drafts too (`ASK_WHOLE`): the same text there.
+    - cron: '52 6 * * *'
   workflow_dispatch:
     inputs:
       simulate:
@@ -110,15 +129,21 @@ env:
   LABEL: downtime
   LAENDER_API: https://gesetzgebungsmonitor.at/api/laender
   LAND_LABEL: land-quelle
+  ASK_WHOLE: ${{ github.event_name == 'workflow_dispatch' || github.event.schedule == '52 6 * * *' }}
   EU_LABEL: eu-quelle
   VB_LABEL: volksbegehren-wortlaut
 
 jobs:
   probe:
     runs-on: ubuntu-latest
-    # 10 since 08.12.2026: the Volksbegehren probe asks one detail per item
-    # of the running period (five on that day), each within 60 s.
-    timeout-minutes: 10
+    # 20 since 26.12.2026. A run where all reads takes a minute or two; the
+    # limit is for one where something hangs. The Länder step alone then takes
+    # up to 10.5 minutes: twice 210 s for the running lists (three tries of
+    # 60 s, 15 s apart) and 60 s for the closed drafts, 90 s between. With
+    # the start page's 4 that is 14.5. 10 before (08.12.2026), when the
+    # Volksbegehren probe came: one detail per item of the running period
+    # (five on that day), each within 60 s.
+    timeout-minutes: 20
     steps:
       - name: Probe the start page
         id: probe
@@ -200,83 +225,88 @@ jobs:
           # pipefail: without it a curl that got no answer ends in jq's exit 0,
           # and no answer read as „every Land reads" (29.11.2026).
           set +e -o pipefail
+          # The Länder that did not read, "api" where the endpoint gave no answer
+          # (scripts/ci/landAlarm.ts). A Land that is not read at all ("outOfScope")
+          # is no failure. $2: how often curl tries again by itself.
           # --fail: only the answer of the last try reaches jq. Without it curl
           # writes a failed try's error page before the retry's answer, and jq
           # reads two documents; on 22.12.2026 „api" and „read" in one value
           # broke the Volksbegehren step's output file.
           states() {
-            curl --fail -sS -L --max-time 60 --retry 2 --retry-delay 15 --retry-all-errors "$1" \
-              | jq -r '[.sources[] | select(.state != "ok" and .state != "outOfScope") | .land] | join(",")' 2>/dev/null
+            local list
+            if list=$(curl --fail -sS -L --max-time 60 --retry "$2" --retry-delay 15 --retry-all-errors "$1" \
+                | jq -er '[.sources[] | select(.state != "ok" and .state != "outOfScope") | .land + (if .reading then "=reading" else "" end)] | join(",")' 2>/dev/null); then
+              echo "$list"
+            else
+              echo api
+            fi
           }
-          # The running lists, and the lists with their closed drafts: a Land
-          # that fails only there is named "<land>-archiv".
-          unreadable() {
-            local running whole land
-            running=$(states "$LAENDER_API") || return 1
-            whole=$(states "$LAENDER_API?status=all") || return 1
-            for land in ${whole//,/ }; do
-              case ",$running," in *",$land,"*) ;; *) running="${running:+$running,}$land-archiv" ;; esac
-            done
-            echo "$running"
+          ask() {
+            running=$(states "$LAENDER_API" 2)
+            whole=""
+            # An endpoint that is down is asked once. The closed drafts get one try each time: the second look is 90 s away.
+            if [ "$ASK_WHOLE" = "true" ]; then
+              if [ "$running" = "api" ]; then whole=api; else whole=$(states "$LAENDER_API?status=all" 0); fi
+            fi
           }
-          first=$(unreadable); rc=$?
-          if [ "$rc" -ne 0 ]; then first="api"; fi
-          if [ -n "$first" ]; then
-            sleep 90
-            second=$(unreadable); rc=$?
-            if [ "$rc" -ne 0 ]; then second="api"; fi
-          else
-            second=""
-          fi
-          # Unreadable both times: opens an issue. Unreadable the second time,
-          # whatever the first said: keeps an open one open.
-          both=""
-          for land in ${second//,/ }; do
-            case ",$first," in *",$land,"*) both="${both:+$both,}$land" ;; esac
-          done
-          echo "both=$both" >> "$GITHUB_OUTPUT"
-          echo "second=$second" >> "$GITHUB_OUTPUT"
-          if [ -n "$second" ]; then echo "::warning::Länder nicht lesbar: $second"; else echo "alle Länder lesbar"; fi
+          ask; running1=$running; whole1=$whole
+          if [ -n "$running$whole" ]; then sleep 90; ask; fi
+          { echo "running1=$running1"; echo "whole1=$whole1"; echo "running2=$running"; echo "whole2=$whole"; } >> "$GITHUB_OUTPUT"
+          echo "running lists, not read: ${running:-none}"
+          if [ "$ASK_WHOLE" = "true" ]; then echo "with their closed drafts, not read: ${whole:-none}"; fi
+
+      # The decisions on the Länder and the Volksbegehren issues are scripts with tests;
+      # the steps below only read the issues and call `gh` with what they say.
+      - name: Check out the alarms' decisions
+        if: steps.probe.outputs.reason == ''
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          sparse-checkout: |
+            scripts/ci/landAlarm.ts
+            scripts/ci/vbAlarm.ts
+          sparse-checkout-cone-mode: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        if: steps.probe.outputs.reason == ''
+        with:
+          node-version: 22
 
       - name: Open or close the Länder issues
         if: steps.probe.outputs.reason == ''
         env:
           GH_TOKEN: ${{ github.token }}
-          BOTH: ${{ steps.laender.outputs.both }}
-          SECOND: ${{ steps.laender.outputs.second }}
+          RUNNING_1: ${{ steps.laender.outputs.running1 }}
+          RUNNING_2: ${{ steps.laender.outputs.running2 }}
+          ASKED_WHOLE: ${{ env.ASK_WHOLE }}
+          WHOLE_1: ${{ steps.laender.outputs.whole1 }}
+          WHOLE_2: ${{ steps.laender.outputs.whole2 }}
           MENTION: ${{ vars.ALERT_MENTION || github.repository_owner }}
           RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
         run: |
           set -euo pipefail
           now=$(date -u '+%Y-%m-%d %H:%M UTC')
-          prefix='Land-Quelle nicht lesbar: '
           gh label create "$LAND_LABEL" --repo "$GITHUB_REPOSITORY" --force \
             --color D93F0B --description "A Land's source cannot be read; opened and closed by the Uptime workflow" >/dev/null
-          # "number land" per open issue; the Land is what the title says after the prefix.
-          open=$(gh issue list --repo "$GITHUB_REPOSITORY" --label "$LAND_LABEL" --state open --limit 50 \
-                   --json number,title --jq ".[] | \"\(.number) \(.title | ltrimstr(\"$prefix\"))\"")
-          for land in ${BOTH//,/ }; do
-            if grep -q " $land\$" <<< "$open"; then
-              echo "$land still unreadable, its issue is open"
-              continue
-            fi
+          OPEN=$(gh issue list --repo "$GITHUB_REPOSITORY" --label "$LAND_LABEL" --state open --limit 50 \
+                   --json number,title --jq '.[] | "\(.number) \(.title)"')
+          d=$(OPEN="$OPEN" node scripts/ci/landAlarm.ts)
+          while IFS= read -r name; do
+            if [ -z "$name" ]; then continue; fi
+            echo "::warning::nicht lesbar: $name"
             body=$(printf '%s\n\n%s\n%s\n\n%s' \
               "@$MENTION — a Land's list could not be read at $now (twice, 90 s apart)." \
-              "**Land:** $land (\`api\` = /api/laender itself did not answer; \`-archiv\` = the running list reads, the closed drafts do not: \`all()\` in \`sources.ts\`)" \
+              "**Land:** $name (\`-archiv\` = the running list reads, the closed drafts do not: \`all()\` in \`sources.ts\`; \`api\`, \`api-archiv\` = our own /api/laender, without or with \`?status=all\`, did not answer)" \
               "**Probe:** $RUN_URL" \
-              "The site shows the Land as „gerade nicht abrufbar“ meanwhile. Check the Land's page against its parser and gate in \`server/utils/laender/\` (a relaunch, or a maintenance page). Closes itself when the Land reads again.")
+              "The site shows the Land as „gerade nicht abrufbar“ meanwhile. Check the Land's page against its parser and gate in \`server/utils/laender/\` (a relaunch, or a maintenance page). Closes itself when the Land reads again; an \`-archiv\` issue once a day at most, or after a run by hand (Actions tab, Run workflow).")
             gh issue create --repo "$GITHUB_REPOSITORY" --label "$LAND_LABEL" \
-              --title "$prefix$land" --body "$body"
-          done
-          # No answer from /api/laender says nothing about any Land: nothing is closed on it.
-          if [ "$SECOND" = "api" ]; then exit 0; fi
-          while read -r number land; do
+              --title "Land-Quelle nicht lesbar: $name" --body "$body"
+          done < <(jq -r '.open[]' <<< "$d")
+          while IFS= read -r number; do
             if [ -z "$number" ]; then continue; fi
-            # While a Land's running list fails, nothing is known of its closed drafts.
-            case ",$SECOND," in *",$land,"*|*",${land%-archiv},"*) continue ;; esac
             gh issue close "$number" --repo "$GITHUB_REPOSITORY" \
               --comment "Reads again at $now, or is no longer read (shared/utils/closedSources.ts). Probe: $RUN_URL"
-          done <<< "$open"
+          done < <(jq -r '.close[].number' <<< "$d")
+          kept=$(jq -r '.kept | join(", ")' <<< "$d")
+          if [ -n "$kept" ]; then echo "issues that stay open: $kept"; fi
 
       - name: Probe the EU sources
         id: eu
@@ -388,19 +418,6 @@ jobs:
           if [ -n "$refused" ]; then echo "::warning::Wortlaut refused: $refused"; fi
           if [ -n "$unknown" ]; then echo "not known this time: $unknown"; fi
           if [ -z "$refused$unknown" ]; then echo "every Wortlaut read"; fi
-
-      # The decision is `scripts/ci/vbAlarm.ts`, tested in `tests/vbAlarm.test.ts`;
-      # this step only reads the issue and calls `gh` with what it says.
-      - name: Check out the alarm's decision
-        if: steps.probe.outputs.reason == '' && steps.vb.outputs.answered == 'yes'
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          sparse-checkout: scripts/ci/vbAlarm.ts
-          sparse-checkout-cone-mode: false
-      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
-        if: steps.probe.outputs.reason == '' && steps.vb.outputs.answered == 'yes'
-        with:
-          node-version: 22
 
       - name: Open, update or close the Volksbegehren issue
         if: steps.probe.outputs.reason == '' && steps.vb.outputs.answered == 'yes'

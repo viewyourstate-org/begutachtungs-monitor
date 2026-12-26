@@ -62,7 +62,7 @@ What each watches: `docs/decisions/watch.md`, `deploy/infrastructure.md`.
 
 | Job | Schedule |
 |---|---|
-| `uptime.yml` | every 30 minutes |
+| `uptime.yml` | every 30 minutes; the Länder's closed drafts daily 06:52 UTC |
 | `ssr-smoke.yml` | daily 02:41 UTC |
 | `annex-drift.yml`, `route-calibration.yml` | Mondays 05:23 and 05:47 UTC |
 | `ci.yml` | on push and pull request |

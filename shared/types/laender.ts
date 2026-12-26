@@ -204,6 +204,13 @@ export interface LandSourceState {
   /** The Land's own list, for „dort nachsehen". */
   listUrl: string
   /**
+   * Beside `unavailable`: the first read since a restart is under way and has
+   * not failed (`LandReadingError`; Steiermark's takes minutes). For the
+   * uptime probe, which raises no alarm on it; a page says the same as for
+   * any source it could not read.
+   */
+  reading?: true
+  /**
    * The entries the Land's list names without the number the monitor
    * carries a draft under, among what was asked (23.12.2026): on the
    * running list those still running, on a period's list those of its
