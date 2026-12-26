@@ -20,6 +20,7 @@
  */
 import { parseLawUnitsFromRis, type LawUnit } from '../lawtext/lawUnits'
 import { SUB_INSTRUCTION } from './draftPdfLaw'
+import { withoutSignature } from './lgblSignature'
 
 /**
  * A NEW law sets „§ 1" inside its § heading („§ 1<br />Ziel und
@@ -29,8 +30,6 @@ import { SUB_INSTRUCTION } from './draftPdfLaw'
  * quoted payload, and the PDF side keeps „§ 5 Schlichtungsverfahren" as text.
  */
 const PARA_HEAD_RE = /<ueberschrift typ="para"([^>]*)>\s*(§\s*\d+[a-z]*\.?)\s*(?:<br\s*\/>\s*([\s\S]*?))?<\/ueberschrift>(\s*)<absatz typ="(abs|satz)"([^>]*)>/g
-
-const SIGNATURE_TABLE_RE = /<table\b(?:(?!<\/table>)[\s\S])*?(?:Präsident|Landeshauptmann|Landeshauptfrau)(?:(?!<\/table>)[\s\S])*<\/table>/g
 
 const DIVISION_HEAD_RE = /<ueberschrift typ="(?:g1|g1min|g2|art)"[^>]*>(?!\s*(?:<[^>]+>\s*)*Artikel\b)(?:(?!<\/ueberschrift>)[\s\S])*?\b(?:Abschnitt|Unterabschnitt|Teil|Hauptstück|ABSCHNITT|TEIL|HAUPTSTÜCK)\b(?:(?!<\/ueberschrift>)[\s\S])*<\/ueberschrift>/g
 
@@ -57,6 +56,9 @@ function restoreLostSigns(xml: string): string {
   })
 }
 
+/** Without the running head and foot RIS prints on every page: they stand between the law and its Anlagen. The parser drops them as well. */
+const withoutPageFrame = (xml: string): string => xml.replace(/<(kzinhalt|fzinhalt)\b[^>]*>[\s\S]*?<\/\1>/g, '')
+
 /** The Kundmachung's units, from the Landesgesetzblatt's RIS XML. */
 export function lgblUnits(xml: string): LawUnit[] {
   // Per Artikel, not per document: a package can enact a law in Artikel I
@@ -73,7 +75,7 @@ export function lgblUnits(xml: string): LawUnit[] {
   // Tirol sets a §'s number and its title as two headings („§ 1" |
   // „Geltungsbereich", LGBl. Nr. 39/2026, 23.10.2026) and every § read as
   // nothing; joined, they are the „§ 1<br />Geltungsbereich" the other Länder write.
-  const parts = restoreLostSigns(xml)
+  const parts = restoreLostSigns(withoutSignature(withoutPageFrame(xml)))
     .replace(/<ueberschrift typ="para"[^>]*>\s*\((?:Verfassungsbestimmung|Grundsatzbestimmung)\)\s*<\/ueberschrift>/g, '')
     .replace(/<ueberschrift typ="para"([^>]*)>\s*(§\s*\d+[a-z]*)\.?\s*<\/ueberschrift>\s*<ueberschrift typ="para"[^>]*>(?!\s*§)((?:(?!<\/ueberschrift>)[\s\S])*?)<\/ueberschrift>/g, '<ueberschrift typ="para"$1>$2<br />$3</ueberschrift>')
     .split(/(?=<ueberschrift typ="(?:art|g1)"[^>]*>\s*(?:<[^>]+>\s*)*Artikel\b)/)
@@ -89,10 +91,6 @@ export function lgblUnits(xml: string): LawUnit[] {
     .join('')
   return parseLawUnitsFromRis(doc
     .replace(/<ueberschrift typ="art"/g, '<ueberschrift typ="g1"')
-    // The signatures under the law („Der Erste Präsident des Oö. Landtags: /
-    // Der Landeshauptmann:"), a table the parser would append to the last
-    // unit.
-    .replace(SIGNATURE_TABLE_RE, '')
     // A sub-instruction („2.2. Im Abs 2 lautet …", Salzburg) is part of its
     // instruction: as plain text it joins it, as the PDF side reads it.
     // Of any depth and form (19.11.2026, `SUB_INSTRUCTION`): „15.1.1.",

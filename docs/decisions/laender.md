@@ -963,6 +963,20 @@ What an entry holds, and the other areas: `docs/decisions.md`.
   §§ such a sub-instruction names before its quoted wording are instructed
   (`subInstructionHeads`). An ordinal division after the number is an
   address, not a sub-instruction: „2. 3.Teil Z 16 lautet:" is instruction 2.
+- **The signature that closes a Landesgesetzblatt is taken out by one rule,
+  anchored to the end** (26.12.2026, `lgblSignature.ts`). RIS has an element
+  for it that the parser does not read; Burgenland, Vorarlberg,
+  Oberösterreich, Wien and sometimes Salzburg set it as paragraphs, a list's
+  end, a table or headings, and the law's last § ended in it. Only the last
+  run of lines counts, at the end of the document or right before its
+  Anlagen, and a line only by its whole text: an office that signs with its
+  colon, or names, no more of them than offices. Any other word, a digit or
+  a quotation mark stops it, so a short provision, an Anlage's heading and a
+  signature a Novelle quotes stay. Read over the 775 cached
+  Landesgesetzblätter: 32 distinct texts go, each one a signature. The two
+  rules before it knew a form each, and the one for tables took any table
+  naming a Präsident: eleven with the pay of the Landtag's presidents were
+  missing from their §§ (Salzburg LGBl. Nr. 41/2026 § 5).
 - **An instruction whose announced text a reader did not find in its place
   is not compared as if it had none** (19.11.2026, `announcedText.ts`,
   `settleAnnounced` in `landLawDiffService.ts`). A Land's PDF sets a
@@ -1085,10 +1099,7 @@ What an entry holds, and the other areas: `docs/decisions.md`.
   (Wien goes on behind it: „der bisherige § 143 erhält die Absatzbezeichnung
   „(1)"; diesem wird … angefügt"). One direction only: RIS's number, heading
   or division lines, which the Landesgesetzblatt prints outside the §, stay
-  a count. The two signatures that close a Landesgesetzblatt are not its
-  wording, where they stand as plain paragraphs behind its last
-  instruction (23.11.2026, `SIGNATURE_BLOCK_RE`: both offices in order, then
-  only the names).
+  a count.
 - **A § a Landesgesetzblatt renumbers is withheld** (22.11.2026,
   `lgblRenumberedParagraphs`, reason `renumbered`). RIS files a § under its
   number, and after „Die bisherigen §§ 2a, 3 und 4 werden als §§ 3, 4 und 5
