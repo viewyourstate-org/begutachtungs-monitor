@@ -1,6 +1,12 @@
 {
   "changes": [
     {
+      "id": "abstimmung-im-ausschuss",
+      "day": "2026-12-26",
+      "text": "Bei Regierungsvorlagen, Staatsverträgen und Initiativanträgen kam dazu, wie die Klubs im Ausschuss des Nationalrates abgestimmt haben. Das steht unter „Im Ausschuss“, getrennt von der dritten Lesung im Nationalrat. Nennt der Bericht des Ausschusses zwei verschiedene Ergebnisse, sagt die Seite das.",
+      "where": "/bund/entwuerfe"
+    },
+    {
       "id": "burgenland-beschluss-und-landesgesetzblatt",
       "day": "2026-12-26",
       "text": "Bei abgeschlossenen Entwürfen aus dem Burgenland kam dazu, wer sie wann beschlossen hat und welches Landesgesetzblatt daraus wurde, bis ins Jahr 2007 zurück. Welches Landesgesetzblatt zu einem Entwurf gehört, nennt meist das Land selbst; sonst sucht es der Monitor im RIS.",
