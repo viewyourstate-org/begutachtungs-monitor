@@ -166,9 +166,10 @@ export interface LandLawOfDraft {
  * (Vorarlberg's page per Gesetzesvorhaben, 26.12.2026): the Land calls it
  * closed and names no Landesgesetzblatt (`noLaw`); it has no page for it yet
  * (`noPage`); the page contradicts itself or holds a document the reader
- * does not know (`unreadable`). The words: `LAND_STAGE_GAP_DE`.
+ * does not know (`unreadable`); a page did not read, and it could be the
+ * draft's (`pageUnread`). The words: `LAND_STAGE_GAP_DE`.
  */
-export type LandStageGap = 'noLaw' | 'noPage' | 'unreadable'
+export type LandStageGap = 'noLaw' | 'noPage' | 'unreadable' | 'pageUnread'
 
 /** A station a Land's draft reached, in the Bund's station vocabulary. */
 export interface LandStage {

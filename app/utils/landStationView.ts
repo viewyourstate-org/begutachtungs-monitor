@@ -1,4 +1,5 @@
 import type { LandEnacted, LandProcedureStep, LandStage, LandStageGap } from '#shared/types'
+import { LAND_STAGE_GAP_DE } from '#shared/utils/laender'
 import type { StationId } from './spine'
 import { SECTION_ID } from './detailPage'
 
@@ -26,7 +27,7 @@ export interface LandStationInput {
   procedure: readonly LandProcedureStep[] | null
   /** The furthest station reached (`LandConsultation.stage`); a law's page passes its Kundmachung. */
   stage: LandStage | 'unknown' | null | undefined
-  /** Why the stage is unknown although the Land answered (`LandConsultation.stageGap`): said under „Im Landesgesetzblatt", which the rail's row then links. */
+  /** Why the stage is unknown although the Land answered (`LandConsultation.stageGap`): said under „Im Landesgesetzblatt", which the rail's row then links; one without a `why` is said by the rail alone. */
   stageGap?: LandStageGap
   /**
    * `law`: the page of a law. The Landtag passed it, so „Im Landtag" stands
@@ -115,7 +116,7 @@ export function landStationView(input: LandStationInput): LandStationView {
       ? s.detail
         ? { kundmachung: { ...s, detail: s.detail }, date: s.date }
         : railShowsStations ? { kundmachung: null, date: s.date } : null
-      : input.stageGap ? { kundmachung: null, date: null, gap: input.stageGap } : null,
+      : input.stageGap && LAND_STAGE_GAP_DE[input.stageGap].why ? { kundmachung: null, date: null, gap: input.stageGap } : null,
     page,
     recordFrom,
   }

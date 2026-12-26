@@ -102,7 +102,7 @@ export const LAND_GAP_ROWS_DE = {
   documentsUnreadAfter: (n: number) => `. Der Monitor kennt ${n === 1 ? 'seine Bezeichnung' : 'ihre Bezeichnungen'} nicht.`,
   /** The Frist stood on the page of the draft's first law, which the Land took off its list (Vorarlberg, `fristGap: 'firstLaw'`). */
   fristOnFirstLaw: (placed: boolean) => `sie stand auf der Seite des ersten Gesetzes aus diesem Entwurf, die das Land nicht mehr führt.${placed ? ' In der Liste steht der Entwurf beim Tag seiner Kundmachung.' : ''}`,
-  stageUnknown: (why: string) => `was aus dem Entwurf wurde. ${why}`,
+  stageUnknown: 'was aus dem Entwurf wurde.',
   furtherLaw: 'Weiteres Gesetz aus diesem Entwurf',
   furtherLawNotCompared: 'der Vergleich mit diesem Gesetz. Der Monitor vergleicht den Entwurf nur mit dem ersten.',
   furtherLawStageUnknown: 'wie weit dieses Gesetz ist.',
@@ -247,7 +247,7 @@ export function landTguDocument(documents: readonly LandDocument[]): LandDocumen
 /** What became of a draft where nobody can say, as the row under „Im Landesgesetzblatt" (`LandConsultation.stageGap`). */
 export function landStageGapOf(gap: NonNullable<LandConsultation['stageGap']>): LandGap {
   const { kind, why } = LAND_STAGE_GAP_DE[gap]
-  return { kind, text: DE.stageUnknown(why) }
+  return { kind, text: [DE.stageUnknown, why].filter(Boolean).join(' ') }
 }
 
 /** A further law of the draft (`LandConsultation.furtherLaws`) as its section shows it. */

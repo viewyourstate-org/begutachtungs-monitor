@@ -30,6 +30,7 @@
  * Begutachtung: it is read and brings no row.
  */
 import type { LandConsultation, LandDocument, LandLandtag, LandLawOfDraft, LandProcedureStep, LandStatement } from '#shared/types'
+import { todayIso } from '#shared/utils/format'
 import { safeExternalUrl } from '#shared/utils/safeExternalUrl'
 import { decodeEntities } from '../parliament/htmlText'
 import { landDate } from './draftKind'
@@ -83,7 +84,11 @@ export interface VbgProject {
   antrag: string | null
   beschluss: { nr: string; url: string } | null
   lgbl: { nr: string; date: string; url: string } | null
-  /** Documents the reader cannot place: under a label it does not know, without one, on another host, or a second of a kind the page has once. */
+  /** „siehe auch": the page of the draft's first law, which has the draft and its Frist; null on that page itself. */
+  pointsTo: string | null
+  /** The page contradicts itself: a Vorlage, a Beschluss or a Landesgesetzblatt under two numbers, or a Bericht without its Vorlage. */
+  contradicts: boolean
+  /** Documents the reader cannot place: under a label it does not know, without one, or on another host. */
   unknownDocuments: number
 }
 
@@ -139,7 +144,7 @@ function statementsOf(links: readonly { url: string; label: string }[], pageUrl:
  * null where it is not the Land's own (another host, a form of address the
  * reader does not know). Null for any other link of the article.
  */
-function documentLink(href: string): { url: string; folder: string } | { url: null; folder: null } | null {
+function vbgDocument(href: string): { url: string; folder: string } | { url: null; folder: null } | null {
   let link: URL
   try {
     link = new URL(href, VBG_ORIGIN)
@@ -150,6 +155,20 @@ function documentLink(href: string): { url: string; folder: string } | { url: nu
   const folder = link.host === new URL(VBG_ORIGIN).host ? VBG_DOCUMENT_RE.exec(link.pathname)?.[1] : undefined
   const url = folder ? safeExternalUrl(`${VBG_ORIGIN}${link.pathname}${link.search}`) : null
   return folder && url ? { url, folder } : { url: null, folder: null }
+}
+
+const LINK = String.raw`<a\s[^>]*href="([^"]+)"[^>]*>([\s\S]*?)</a>`
+const HEADING_OR_LINK_RE = new RegExp(String.raw`<h([1-6])[^>]*>([\s\S]*?)</h\1>|${LINK}`, 'g')
+const LINK_RE = new RegExp(LINK, 'g')
+
+/** The article's links in their order, and whether each stands under the heading of the Stellungnahmen. One set inside a heading is a link like any other. */
+function linksOf(body: string): { href: string; inner: string; inStatements: boolean }[] {
+  let inStatements = false
+  return [...body.matchAll(HEADING_OR_LINK_RE)].flatMap(([, , heading, href, inner]) => {
+    if (heading === undefined) return [{ href: href!, inner: inner!, inStatements }]
+    inStatements = /Stellungnahme/i.test(vbgText(heading))
+    return [...heading.matchAll(LINK_RE)].map((l) => ({ href: l[1]!, inner: l[2]!, inStatements }))
+  })
 }
 
 /**
@@ -178,17 +197,13 @@ export function parseVbgProject(html: string, { title, url: pageUrl }: Pick<VbgL
   let antrag: string | null = null
   let beschluss: VbgProject['beschluss'] = null
   let lgbl: VbgProject['lgbl'] = null
+  let contradicts = false
   let unknownDocuments = 0
-  let inStatements = false
 
-  for (const [, , heading, href, inner] of body.matchAll(/<h([1-6])[^>]*>([\s\S]*?)<\/h\1>|<a\s[^>]*href="([^"]+)"[^>]*>([\s\S]*?)<\/a>/g)) {
-    if (heading !== undefined) {
-      inStatements = /Stellungnahme/i.test(vbgText(heading))
-      continue
-    }
-    const link = documentLink(decodeEntities(href!))
+  for (const { href, inner, inStatements } of linksOf(body)) {
+    const link = vbgDocument(decodeEntities(href))
     if (!link) continue
-    const label = vbgText(inner!).replace(/\.pdf$/i, '')
+    const label = vbgText(inner).replace(/\.pdf$/i, '')
     const { url, folder } = link
     if (!label || !url) {
       unknownDocuments++
@@ -204,22 +219,23 @@ export function parseVbgProject(html: string, { title, url: pageUrl }: Pick<VbgL
       documents.push({ title: DRAFT_LABELS.get(label)!, url })
     } else if (rv) {
       const part = rv[2] as 'A' | 'B'
-      if ((vorlage[part] ??= { nr: rv[1]!, url }).nr !== rv[1]) unknownDocuments++
+      if ((vorlage[part] ??= { nr: rv[1]!, url }).nr !== rv[1]) contradicts = true
     } else if (gb) {
-      if ((beschluss ??= { nr: gb[1]!, url }).nr !== gb[1]) unknownDocuments++
+      if ((beschluss ??= { nr: gb[1]!, url }).nr !== gb[1]) contradicts = true
     } else if (sa) antrag ??= sa[1]!
     else if (lg && day) {
-      if ((lgbl ??= { nr: `LGBl. Nr. ${lg[1]}`, date: day, url }).nr !== `LGBl. Nr. ${lg[1]}`) unknownDocuments++
+      if ((lgbl ??= { nr: `LGBl. Nr. ${lg[1]}`, date: day, url }).nr !== `LGBl. Nr. ${lg[1]}`) contradicts = true
     } else if (inStatements) statements.push({ url, label })
     else if (!BEILAGE_RE.test(label)) unknownDocuments++
   }
-  // Teil B is the Bericht; without its Teil A the Vorlage itself is not read.
-  if (vorlage.B && vorlage.B.nr !== vorlage.A?.nr) unknownDocuments++
+  // Teil B is the Bericht of the Vorlage in Teil A.
+  if (vorlage.B && vorlage.B.nr !== vorlage.A?.nr) contradicts = true
 
   // „siehe auch Gesetz über …": the draft and its Frist stand on that law's page.
-  const pointsOn = /siehe auch(?:\s|&nbsp;|<(?!a\s)[^>]+>)*<a\s[^>]*href="https:\/\/vorarlberg\.at\/-\//.test(body)
+  const also = /siehe auch(?:\s|&nbsp;|<(?!a\s)[^>]+>)*<a\s[^>]*href="(https:\/\/vorarlberg\.at\/-\/[^"]+)"/.exec(body)?.[1]
+  const pointsTo = also ? new URL(decodeEntities(also)).href : null
   const deadline = vbgDeadline(body)
-  if (number ? !deadline && !pointsOn : !antrag) throw new LandEntryError('vbg', 'Seite eines Gesetzesvorhabens ohne lesbare Begutachtung')
+  if (number ? !deadline && !pointsTo : !antrag) throw new LandEntryError('vbg', 'Seite eines Gesetzesvorhabens ohne lesbare Begutachtung')
   return {
     number,
     deadline,
@@ -229,6 +245,8 @@ export function parseVbgProject(html: string, { title, url: pageUrl }: Pick<VbgL
     antrag,
     beschluss,
     lgbl,
+    pointsTo,
+    contradicts,
     unknownDocuments,
   }
 }
@@ -247,20 +265,23 @@ export interface VbgBegutachtung {
  * The projects grouped by their draft, in the list's order; the one that
  * carries the Frist leads. A project from a Selbstständiger Antrag brings
  * none. A second law's page points to the first's for the Frist: with that
- * one unread (`whole` false) the draft is left out, whose own page the
- * unread entries name, rather than shown as the second law's alone.
+ * one among the unread ones the draft is left out, whose own page the unread
+ * entries name, rather than shown as the second law's alone.
  */
-export function vbgBegutachtungen(read: readonly VbgRead[], whole: boolean): VbgBegutachtung[] {
+export function vbgBegutachtungen(read: readonly VbgRead[], unread: readonly Pick<VbgListed, 'url'>[]): VbgBegutachtung[] {
+  const isUnread = (url: string | null) => unread.some((e) => e.url === url)
   const groups = new Map<string, VbgRead[]>()
   for (const r of read) if (r.project.number) groups.set(r.project.number, [...(groups.get(r.project.number) ?? []), r])
   return [...groups].flatMap(([number, group]) => {
-    const main = group.find((r) => r.project.deadline) ?? (whole ? group[0]! : null)
+    const main = group.find((r) => r.project.deadline) ?? (group.some((r) => isUnread(r.project.pointsTo)) ? null : group[0]!)
     return main ? [{ number, main, further: group.filter((r) => r !== main) }] : []
   })
 }
 
 /** How far a project came, and why nobody can say where it is `'unknown'` (`LandConsultation.stageGap`). */
 type Stand = Pick<LandLawOfDraft, 'stage' | 'stageGap' | 'lgblSearch'>
+
+const fristRuns = (p: VbgProject, today: string) => p.deadline !== null && p.deadline >= today
 
 const UNREADABLE: Stand = { stage: 'unknown', stageGap: 'unreadable' }
 
@@ -269,23 +290,29 @@ const UNREADABLE: Stand = { stage: 'unknown', stageGap: 'unreadable' }
  *
  * The page's Landesgesetzblatt is held against RIS where RIS has it: the law
  * must name the same Vorlage, or be about the same matter; one that is
- * neither is a slip of the page. RIS not read, or not holding the number
- * yet, leaves the Land's line as it stands, and says so (`from`). So is a
- * Beschluss under another number than its Vorlage's: the two share one in
- * the Landtag (29 of 29).
+ * neither, or a Verordnung, is a slip of the page. RIS not read, or not
+ * holding the number yet, leaves the Land's line as it stands, and says so
+ * (`from`). A page contradicts itself with one document under two numbers,
+ * a Bericht without its Vorlage, or a Beschluss under another number than
+ * the Vorlage's: the two share one in the Landtag (29 of 29).
  *
  * A page without a Landesgesetzblatt proves none: it is kept by hand and can
  * be weeks behind. The law that names the project's Vorlage or Antrag in RIS
  * is its Landesgesetzblatt.
+ *
+ * While the Frist runs, a page without any of them has nothing to tell yet,
+ * whatever unknown document stands on it.
  */
-export function vbgStage({ title, closed, project: p }: VbgRead, index: readonly LgblEntry[] | null): Stand {
+export function vbgStage({ title, closed, project: p }: VbgRead, index: readonly LgblEntry[] | null, today: string = todayIso()): Stand {
   const item = p.vorlage?.nr ?? p.antrag
-  if (item && p.beschluss && p.beschluss.nr !== item) return UNREADABLE
+  if (p.contradicts || (item && p.beschluss && p.beschluss.nr !== item)) return UNREADABLE
+  if (fristRuns(p, today) && !closed && !item && !p.beschluss && !p.lgbl) return { stage: null }
   const laws = (index ?? []).filter(isLawEntry)
   const ofItem = item ? laws.filter((e) => e.meta.vorlage === item || e.meta.antrag === item) : []
   if (p.lgbl) {
-    const ris = laws.find((e) => e.nr === p.lgbl!.nr)
-    if (ris && !ofItem.includes(ris) && !sameMatter(title, ris.titel)) return UNREADABLE
+    // Among all of RIS's entries: a number it holds as a Verordnung is no law of this project.
+    const ris = index?.find((e) => e.nr === p.lgbl!.nr)
+    if (ris && (!isLawEntry(ris) || (!ofItem.includes(ris) && !sameMatter(title, ris.titel)))) return UNREADABLE
     return { stage: { station: 'bgbl', label: 'Kundgemacht', detail: p.lgbl.nr, date: ris?.datum ?? p.lgbl.date, url: ris?.url ?? p.lgbl.url, from: ris ? 'ris' : 'land' } }
   }
   const found = ofItem.find((e) => sameMatter(title, e.titel)) ?? ofItem[0]
@@ -299,12 +326,22 @@ export function vbgStage({ title, closed, project: p }: VbgRead, index: readonly
   return { stage: null }
 }
 
-/** `vbgStage`, and what RIS alone could say of it (the Kundmachung, its text, the day of the Beschluss) as open while it does not answer. */
+/** `vbgStage`, and what RIS alone could say of it (the Kundmachung, its text, the day of the Beschluss) as open while it does not answer: from the Vorlage on, by whose number RIS knows the law. */
 function standOf(r: VbgRead, index: readonly LgblEntry[] | null): Stand {
   const stand = vbgStage(r, index)
-  const { stage } = stand
-  const passed = stage === 'unknown' || stage?.station === 'parlament' || stage?.station === 'bgbl'
-  return !index && passed ? { ...stand, lgblSearch: 'nicht-abrufbar' } : stand
+  return !index && stand.stage ? { ...stand, lgblSearch: 'nicht-abrufbar' } : stand
+}
+
+/**
+ * Whether a law may have come of the project that nobody can name: its page
+ * contradicts itself, or holds an unknown document and no Landesgesetzblatt.
+ * A law without a draft could then be this one's. No unknown document of a
+ * draft whose Frist runs is a law, and a project the Land closed without one
+ * (`noLaw`) hides none: that page was read, and names none.
+ */
+export function vbgLawUntold(r: VbgRead, index: readonly LgblEntry[] | null, today: string = todayIso()): boolean {
+  const { project: p } = r
+  return vbgStage(r, index, today).stageGap === 'unreadable' || (p.unknownDocuments > 0 && !p.lgbl && !fristRuns(p, today))
 }
 
 /** A Begutachtung as a draft of the lists. `placedAt` where the Land's page gives no Frist any more: only the second law's page is left. */
@@ -312,7 +349,8 @@ export function vbgDraftOf(b: VbgBegutachtung, index: readonly LgblEntry[] | nul
   const { title, url, project: p } = b.main
   const stand = standOf(b.main, index)
   const { stage } = stand
-  const further = b.further.map((r): LandLawOfDraft => ({ title: r.title, url: r.url, vorlage: r.project.vorlage?.nr ?? null, ...standOf(r, index) }))
+  // The Frist stands on the first law's page alone, and is the second's as well.
+  const further = b.further.map((r): LandLawOfDraft => ({ title: r.title, url: r.url, vorlage: r.project.vorlage?.nr ?? null, ...standOf({ ...r, project: { ...r.project, deadline: p.deadline } }, index) }))
   return {
     id: `vbg-${b.number}`,
     land: 'vbg',

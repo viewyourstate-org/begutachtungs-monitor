@@ -12,8 +12,12 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import type { LgblLawMeta } from '../server/utils/laender/landLaws'
 import type { LgblEntry } from '../server/utils/laender/lgblSearch'
 import { LandEntryError, LandSourceError } from '../server/utils/laender/gate'
-import { VBG_PROJECTS, parseVbgProject, parseVbgProjects, vbgBegutachtungen, vbgCoversFrom, vbgDraftOf, vbgProcedure, vbgStage, type VbgListed, type VbgProject, type VbgRead } from '../server/utils/laender/vbgVorhaben'
+import { VBG_PROJECTS, parseVbgProject, parseVbgProjects, vbgBegutachtungen, vbgCoversFrom, vbgDraftOf, vbgLawUntold, vbgProcedure, vbgStage, type VbgListed, type VbgProject, type VbgRead } from '../server/utils/laender/vbgVorhaben'
+import { landFurtherLaws } from '../app/utils/landDraftFacts'
+import { landStationView } from '../app/utils/landStationView'
+import { landStations } from '../app/utils/spine'
 import { splitGap } from '../shared/utils/gaps'
+import { furtherLawsDe } from '../shared/utils/laender'
 
 const fixture = (name: string) => readFileSync(new URL(`./fixtures/laender/${name}`, import.meta.url), 'utf8')
 const LIST = fixture('vorarlberg-gesetzesvorhaben-2026-12-26.html')
@@ -130,7 +134,18 @@ describe('a page of a Gesetzesvorhaben', () => {
     expect(JSON.stringify(p)).not.toMatch(NAME_RE)
   })
 
-  it('counts what it cannot place: another host, no label, a Bericht without its Vorlage', () => {
+  /* The recorded pages set their documents under the headings; one of them could stand in one. */
+  it('reads a document linked inside a heading as any other, and counts one it does not know', () => {
+    const link = (label: string) => `<h3><a href="/documents/302033/1/a.pdf/00000000-0000-0000-0000-000000000009?t=0">${label}</a></h3>`
+    const page = (html: string) => read('34986492', PAGE['34986492'].replace('<div class="clearfix">', `${html}<div class="clearfix">`)).project
+    const known = read('34986492').project
+    expect(page(link('Regierungsvorlage 9/2026 Teil A'))).toMatchObject({ vorlage: { nr: '9/2026' }, unknownDocuments: 0 })
+    expect(page(link('Ada Muster'))).toEqual({ ...known, unknownDocuments: 1 })
+    // The heading itself opens the section its link stands in.
+    expect(page(link('Externe Stellungnahme: Ada Muster'))).toMatchObject({ statements: [{ name: null, onPage: true }], unknownDocuments: 0 })
+  })
+
+  it('counts what it cannot place: another host, no label', () => {
     const link = (href: string, label: string) => PAGE['34986492'].replace('<div class="clearfix">', `<p><a href="${href}">${label}</a></p><div class="clearfix">`)
     const FILE = '/documents/302033/1/a.pdf/00000000-0000-0000-0000-000000000009?t=0'
     const known = read('34986492').project
@@ -141,8 +156,28 @@ describe('a page of a Gesetzesvorhaben', () => {
     for (const html of [
       link(`https://vorarlberg.example${FILE}`, 'Regierungsvorlage 9/2026 Teil A'),
       link(FILE, '&nbsp;'),
-      link(FILE, 'Regierungsvorlage 9/2026 Teil B'),
     ]) expect(read('34986492', html).project).toEqual({ ...known, unknownDocuments: 1 })
+  })
+
+  it.each([
+    ['a second Vorlage', 'Regierungsvorlage 52/2026 Teil A'],
+    ['the Bericht of another Vorlage', 'Regierungsvorlage 52/2026 Teil B'],
+    ['a second Beschluss', 'Gesetzesbeschluss 52/2026'],
+    ['a second Landesgesetzblatt', 'Landesgesetzblatt Nr. 35/2026 vom 10. Juli 2026'],
+  ])('contradicts itself with %s under another number: no document we do not know, and no stage', (_, label) => {
+    const beside = (html: string) => html.replace('<h3>Regierungsvorlage</h3>', `<h3>Regierungsvorlage</h3><p><a href="/documents/302033/1/a.pdf/00000000-0000-0000-0000-000000000009?t=0">${label}</a></p>`)
+    // The Bericht the page has is taken off, or the other one would only be the second.
+    const html = label.endsWith('Teil B') ? PAGE['33080071'].replace(/<a [^>]*>(?:(?!<\/a>)[\s\S])*Teil B(?:(?!<\/a>)[\s\S])*<\/a>/, '') : PAGE['33080071']
+    const contradicting = read('33080071', beside(html))
+    expect(contradicting.project).toMatchObject({ contradicts: true, unknownDocuments: 0 })
+    expect(vbgStage(contradicting, INDEX)).toEqual({ stage: 'unknown', stageGap: 'unreadable' })
+  })
+
+  it('contradicts itself with a Bericht whose Vorlage it does not have, while the Frist runs as well', () => {
+    const html = PAGE['34986492'].replace('<div class="clearfix">', '<p><a href="/documents/302033/1/a.pdf/00000000-0000-0000-0000-000000000009?t=0">Regierungsvorlage 9/2026 Teil B</a></p><div class="clearfix">')
+    const r = read('34986492', html)
+    expect(r.project).toMatchObject({ vorlage: null, contradicts: true, unknownDocuments: 0 })
+    expect(vbgStage(r, INDEX, r.project.deadline!)).toEqual({ stage: 'unknown', stageGap: 'unreadable' })
   })
 
   it('is refused without its Begutachtung, in words that quote nothing of the page', () => {
@@ -161,7 +196,7 @@ describe('a page of a Gesetzesvorhaben', () => {
 describe('one Begutachtung with two laws', () => {
   it('is one draft that carries both, whichever page the list names first', () => {
     for (const order of [['30112569', '30112569-zweites-gesetz'], ['30112569-zweites-gesetz', '30112569']] as const) {
-      const groups = vbgBegutachtungen(order.map((name) => read(name)), true)
+      const groups = vbgBegutachtungen(order.map((name) => read(name)), [])
       expect(groups).toHaveLength(1)
       expect(vbgDraftOf(groups[0]!, INDEX)).toMatchObject({
         id: 'vbg-30112569',
@@ -173,19 +208,43 @@ describe('one Begutachtung with two laws', () => {
     }
   })
 
-  it('stands at the law\'s day where only the second law\'s page is left, and is left out while the first could be unread', () => {
+  it('stands at the law\'s day where only the second law\'s page is left, and is left out while the first\'s is unread, no other page', () => {
     const second = [read('30112569-zweites-gesetz')]
-    expect(vbgDraftOf(vbgBegutachtungen(second, true)[0]!, INDEX)).toMatchObject({ deadline: null, placedAt: '2025-12-04' })
-    expect(vbgBegutachtungen(second, false)).toEqual([])
+    expect(second[0]!.project.pointsTo).toBe(urlOf('30112569'))
+    expect(vbgDraftOf(vbgBegutachtungen(second, [])[0]!, INDEX)).toMatchObject({ deadline: null, placedAt: '2025-12-04' })
+    expect(vbgBegutachtungen(second, [entryOf('34986492')])).toHaveLength(1)
+    expect(vbgBegutachtungen(second, [entryOf('34986492'), entryOf('30112569')])).toEqual([])
+  })
+
+  it('has nothing to tell of the second law while the Frist on the first one\'s page runs', () => {
+    const bare = (name: File, deadline: string | null): VbgRead => ({ ...read(name), closed: false, project: { ...read(name).project, deadline, vorlage: null, beschluss: null, lgbl: null, unknownDocuments: 1 } })
+    const draft = (deadline: string) => vbgDraftOf(vbgBegutachtungen([bare('30112569', deadline), bare('30112569-zweites-gesetz', null)], [])[0]!, INDEX)
+    expect(draft('2999-12-31')).toMatchObject({ stage: null, furtherLaws: [{ stage: null }] })
+    expect(draft('2025-04-10')).toMatchObject({ stage: 'unknown', furtherLaws: [{ stage: 'unknown', stageGap: 'unreadable' }] })
+  })
+
+  it('claims nothing of the second law, nor of the first, that RIS alone could say', () => {
+    const [first, second] = [read('30112569'), read('30112569-zweites-gesetz')]
+    const atVorlage = (r: VbgRead): VbgRead => ({ ...r, closed: false, project: { ...r.project, beschluss: null, lgbl: null } })
+    const draft = vbgDraftOf(vbgBegutachtungen([first, atVorlage(second)], [])[0]!, null)
+    expect(draft.furtherLaws).toMatchObject([{ stage: { station: 'rv' }, lgblSearch: 'nicht-abrufbar' }])
+    expect(furtherLawsDe(draft)).toBe('ein weiteres Gesetz aus dem Entwurf')
+    expect(landFurtherLaws('vbg', draft.furtherLaws)[0]).toMatchObject({ stand: 'Im Landtag', gap: { kind: 'unavailable' } })
+    // With RIS read, the claim has its proof.
+    expect(furtherLawsDe(vbgDraftOf(vbgBegutachtungen([first, atVorlage(second)], [])[0]!, [FIRST]))).toBe('ein weiteres Gesetz aus dem Entwurf ist noch nicht kundgemacht')
+    // The first law's own row says where it stands, RIS or not.
+    const alone = vbgDraftOf(vbgBegutachtungen([atVorlage(first)], [])[0]!, null)
+    expect(alone).toMatchObject({ stage: { station: 'rv' }, lgblSearch: 'nicht-abrufbar' })
+    expect(landStations(alone).map((s) => [s.id, s.state, s.facts])).toEqual(landStations({ ...alone, lgblSearch: undefined }).map((s) => [s.id, s.state, s.facts]))
   })
 
   it('leaves a project without a draft out', () => {
-    expect(vbgBegutachtungen(FILES.map((name) => read(name)), true).map((b) => b.number)).toEqual(['34986492', '34682067', '33080071', '30112569'])
+    expect(vbgBegutachtungen(FILES.map((name) => read(name)), []).map((b) => b.number)).toEqual(['34986492', '34682067', '33080071', '30112569'])
   })
 })
 
 describe('how far a project came', () => {
-  const project = (over: Partial<VbgProject>): VbgProject => ({ number: '1', deadline: '2026-01-31', documents: [], statements: [], vorlage: null, antrag: null, beschluss: null, lgbl: null, unknownDocuments: 0, ...over })
+  const project = (over: Partial<VbgProject>): VbgProject => ({ number: '1', deadline: '2026-01-31', documents: [], statements: [], vorlage: null, antrag: null, beschluss: null, lgbl: null, pointsTo: null, contradicts: false, unknownDocuments: 0, ...over })
   const running = (over: Partial<VbgProject>): VbgRead => ({ title: 'Gesetz über eine Änderung des Baugesetzes', url: 'https://vorarlberg.at/-/x', closed: false, project: project(over) })
   const vorlage = { nr: '7/2026', text: 'https://vorarlberg.at/documents/1/1/a.pdf', bericht: null }
   const beschluss = { nr: '7/2026', url: 'https://vorarlberg.at/documents/1/1/b.pdf' }
@@ -199,7 +258,10 @@ describe('how far a project came', () => {
   it('says why it knows nothing: a page that contradicts itself or is not read in full, a closed one without a law', () => {
     const unreadable = { stage: 'unknown', stageGap: 'unreadable' }
     expect(vbgStage(running({ vorlage, beschluss: { ...beschluss, nr: '8/2026' } }), INDEX)).toEqual(unreadable)
-    expect(vbgStage(running({ unknownDocuments: 1 }), INDEX)).toEqual(unreadable)
+    expect(vbgStage(running({ unknownDocuments: 1 }), INDEX, '2026-02-01')).toEqual(unreadable)
+    // Nothing came of a draft whose Frist runs, whatever that document is; of one that shows more, the page says it.
+    expect(vbgStage(running({ unknownDocuments: 1 }), INDEX, '2026-01-31')).toEqual({ stage: null })
+    expect(vbgStage(running({ unknownDocuments: 1, vorlage }), INDEX, '2026-01-31')).toMatchObject({ stage: { station: 'rv' } })
     const closed = { ...running({ vorlage, beschluss }), closed: true }
     expect(vbgStage(closed, INDEX)).toEqual({ stage: 'unknown', stageGap: 'noLaw' })
     // Without RIS nobody can say that no law came of it: a source that failed, not a gap of the Land's.
@@ -219,6 +281,8 @@ describe('how far a project came', () => {
     expect(vbgStage(camping, INDEX)).toEqual({ stage: { station: 'bgbl', label: 'Kundgemacht', detail: 'LGBl. Nr. 34/2026', date: '2026-07-10', url: CAMPING.url, from: 'ris' } })
     // The number belongs to a law of another matter and another Vorlage.
     expect(vbgStage(camping, [{ ...FIRST, nr: CAMPING.nr }])).toEqual({ stage: 'unknown', stageGap: 'unreadable' })
+    // Or to a Verordnung, even one of the same matter: no „RIS does not have it".
+    expect(vbgStage(camping, [{ ...CAMPING, typ: 'Verordnung' }])).toEqual({ stage: 'unknown', stageGap: 'unreadable' })
     for (const index of [null, []]) expect(vbgStage(camping, index)).toMatchObject({ stage: { detail: 'LGBl. Nr. 34/2026', date: '2026-07-10', url: camping.project.lgbl!.url, from: 'land' } })
   })
 
@@ -233,6 +297,18 @@ describe('how far a project came', () => {
     ])
     expect(steps(INDEX).landtag?.decision).toEqual({ date: '2026-05-13', vote: null })
     expect(steps(INDEX, 'unknown').procedure?.map((s) => [s.station, s.date])).toEqual([['rv', null], ['parlament', null]])
+  })
+
+  it('leaves a law untold on a page that contradicts itself or holds an unknown document, not while the Frist runs, nor where the Land closed it without one', () => {
+    const untold = (r: VbgRead, today = '2026-02-01') => vbgLawUntold(r, INDEX, today)
+    expect(untold(running({}))).toBe(false)
+    expect(untold(running({ vorlage, beschluss: { ...beschluss, nr: '8/2026' } }))).toBe(true)
+    expect(untold(running({ unknownDocuments: 1, vorlage }))).toBe(true)
+    expect(untold(running({ unknownDocuments: 1 }))).toBe(true)
+    expect(untold(running({ unknownDocuments: 1 }), '2026-01-31')).toBe(false)
+    expect(untold({ ...running({ vorlage, beschluss }), closed: true })).toBe(false)
+    const camping = read('33080071')
+    expect(untold({ ...camping, project: { ...camping.project, unknownDocuments: 1 } })).toBe(false)
   })
 
   it('covers the laws from the oldest Landesgesetzblatt of the closed projects on', () => {
@@ -346,6 +422,17 @@ describe('Vorarlberg\'s drafts', () => {
     served.set(VBG_PROJECTS, '<html></html>')
     expect(await readAll()).toMatchObject({ items: [], sources: [{ land: 'vbg', state: 'unavailable' }] })
     expect((await sources.readLaender()).items.some((d) => d.land === 'vbg')).toBe(true)
+    // One of its entries in a form the reader does not know is no outage.
+    served.set(VBG_PROJECTS, LIST.replace('href="https://vorarlberg.at/-/', 'href="https://vorarlberg.example/-/'))
+    expect((await readAll()).sources[0]!.state).toBe('unreadable')
+  })
+
+  it('are not „being read" where the list was refused, nor while it is asked again', async () => {
+    served.delete(VBG_PROJECTS)
+    for (const _ of [1, 2]) expect((await readAll()).sources[0]).toEqual({ land: 'vbg', state: 'unavailable', listUrl: VBG_PROJECTS })
+    vi.useRealTimers()
+    vi.stubGlobal('fetch', vi.fn(() => new Promise(() => {})))
+    expect((await readAll()).sources[0]).toEqual({ land: 'vbg', state: 'unavailable', listUrl: VBG_PROJECTS })
   })
 
   it('wait two seconds for the pages after a start, no longer', async () => {
@@ -387,14 +474,22 @@ describe('a draft of Vorarlberg on its page', () => {
     expect((await sources.readLandDraft('vbg', '34773103'))!.statementsGap).toBe(VBG_STATEMENTS_UNREAD)
   })
 
-  it('says that the Land has no project page yet once the Frist is over, and nothing of the kind while a page is unread', async () => {
+  it('says that the Land has no project page yet once the Frist is over; while a page is unread, whose gap that is', async () => {
     vi.setSystemTime(new Date('2027-03-01T10:00:00+01:00'))
     expect((await sources.readLandDraft('vbg', '34773103'))!.draft).toMatchObject({ active: false, stage: 'unknown', stageGap: 'noPage' })
+    // A page we could not read: the rail, the list and the Stellungnahmen name one gap, and the chapter has no sentence of its own.
+    served.set(urlOf('34986492'), PAGE['34986492'].replace('Ende der Begutachtungsfrist', 'Frist'))
+    const unread = (await sources.readLandDraft('vbg', '34773103'))!
+    expect(unread).toMatchObject({ draft: { stage: 'unknown', stageGap: 'pageUnread' }, statementsGap: VBG_STATEMENTS_UNREADABLE })
+    expect(landStations(unread.draft).at(-1)!.facts).toEqual(['Stand: nicht lesbar'])
+    expect(landStationView({ procedure: null, stage: unread.draft.stage, stageGap: unread.draft.stageGap }).lgbl).toBeNull()
+    expect((await readAll()).items.find((d) => d.id === 'vbg-34773103')).toMatchObject({ stageGap: 'pageUnread' })
     served.delete(urlOf('34986492'))
     twoDaysOn()
     const { draft } = (await sources.readLandDraft('vbg', '34773103'))!
     expect(draft.stage).toBe('unknown')
     expect(draft).not.toHaveProperty('stageGap')
+    expect(landStations(draft).at(-1)!.facts).toEqual(['Stand: gerade nicht abrufbar'])
   })
 
   it('stands without the running list where its project has it, and without the projects while it runs', async () => {
@@ -416,30 +511,27 @@ describe('a draft of Vorarlberg on its page', () => {
   })
 
   it('leaves the second law\'s page to say what it can once the first\'s is off the list, and nothing while that one is unread', async () => {
-    // One of its entries in a form the reader does not know is no outage.
-    served.set(VBG_PROJECTS, LIST.replace('href="https://vorarlberg.at/-/', 'href="https://vorarlberg.example/-/'))
-    expect((await readAll()).sources[0]!.state).toBe('unreadable')
-  })
-
-  it('are not „being read" where the list was refused, nor while it is asked again', async () => {
-    served.delete(VBG_PROJECTS)
-    for (const _ of [1, 2]) expect((await readAll()).sources[0]).toEqual({ land: 'vbg', state: 'unavailable', listUrl: VBG_PROJECTS })
-    vi.useRealTimers()
-    vi.stubGlobal('fetch', vi.fn(() => new Promise(() => {})))
-    expect((await readAll()).sources[0]).toEqual({ land: 'vbg', state: 'unavailable', listUrl: VBG_PROJECTS })
     served.delete(urlOf('30112569'))
     await expect(sources.readLandDraft('vbg', '30112569')).rejects.toMatchObject({ statusCode: 503 })
     served.set(VBG_PROJECTS, LIST.replace(new RegExp(`<div class="avlr-standard-ap-mit-bild">(?:(?!<div class="avlr)[\\s\\S])*?href="${urlOf('30112569')}"(?:(?!<div class="avlr)[\\s\\S])*`), ''))
     expect(await sources.readLandDraft('vbg', '30112569')).toMatchObject({ draft: { title: SECOND.titel, deadline: null, placedAt: '2025-12-04' }, statements: null, statementsGap: VBG_STATEMENTS_GONE })
+    // Another draft's page unread changes nothing of it, in the list neither.
+    served.set(urlOf('34986492'), PAGE['34986492'].replace('Ende der Begutachtungsfrist', 'Frist'))
+    expect((await sources.readLandDraft('vbg', '30112569'))!.statementsGap).toBe(VBG_STATEMENTS_GONE)
+    expect((await readAll()).items.map((d) => d.id)).toContain('vbg-30112569')
     expect(VBG_STATEMENTS_GONE).toBe('Nicht veröffentlicht: Stellungnahmen zu diesem Entwurf. Das Land veröffentlicht sie auf der Seite des ersten Gesetzes aus diesem Entwurf, und die führt es nicht mehr.')
   })
 
   it('counts a document it does not know, and claims no Stellungnahmen where that could be one', async () => {
     served.set(urlOf('34986492'), PAGE['34986492'].replace('<div class="clearfix">', '<p><a href="/documents/302033/1/Ada+Muster.pdf/00000000-0000-0000-0000-000000000009?t=0">Ada Muster</a></p><div class="clearfix">'))
     const d = (await sources.readLandDraft('vbg', '34986492'))!
-    expect(d).toMatchObject({ documentsUnread: 1, statements: null, draft: { stage: 'unknown' } })
+    // Its Frist runs: nothing came of it yet, whatever that document is.
+    expect(d).toMatchObject({ documentsUnread: 1, statements: null, draft: { active: true, stage: null } })
+    expect(d.draft).not.toHaveProperty('stageGap')
     expect(splitGap(d.statementsGap)?.kind).toBe('unreadable')
     expect(JSON.stringify(d)).not.toMatch(NAME_RE)
+    vi.setSystemTime(new Date('2026-12-23T10:00:00+01:00'))
+    expect((await sources.readLandDraft('vbg', '34986492'))!).toMatchObject({ documentsUnread: 1, draft: { active: false, stage: 'unknown', stageGap: 'unreadable' } })
   })
 
   it('is gone only where every page was read', async () => {
@@ -455,8 +547,14 @@ describe('Vorarlberg\'s laws', () => {
     const joined = (await sources.landJoins('vbg'))!
     expect([...joined.joins]).toEqual(expect.arrayContaining([['34/2026', 'vbg-33080071'], ['44/2025', 'vbg-30112569'], ['73/2025', 'vbg-30112569']]))
     expect(joined.coversFrom).toBe('2025-09-04')
-    // A page unread, or a document on one: a law without a draft could be the one whose draft is there.
+    // A page unread, one that contradicts itself, or an unknown document on one: a law without a draft could be the one whose draft is there.
+    served.set(urlOf('33080071'), PAGE['33080071'].replace('Gesetzesbeschluss 51/2026', 'Gesetzesbeschluss 52/2026'))
+    expect(await sources.landJoins('vbg')).toMatchObject({ coversFrom: null, coversUnread: 'unreadable' })
+    served.set(urlOf('33080071'), PAGE['33080071'])
     served.set(urlOf('34986492'), PAGE['34986492'].replace('<div class="clearfix">', '<p><a href="/documents/302033/1/a.pdf/00000000-0000-0000-0000-000000000009?t=0">Entwurf</a></p><div class="clearfix">'))
+    // Not while its Frist runs: no law came of it.
+    expect(await sources.landJoins('vbg')).toMatchObject({ coversFrom: '2025-09-04' })
+    vi.setSystemTime(new Date('2026-12-23T10:00:00+01:00'))
     expect(await sources.landJoins('vbg')).toMatchObject({ coversFrom: null, coversUnread: 'unreadable' })
     served.delete(urlOf('33080071'))
     twoDaysOn()

@@ -126,7 +126,9 @@ What an entry holds, and the other areas: `docs/decisions.md`.
     a document only under one of the Land's own labels. Any other is
     counted (`documentsUnread`), and neither its label nor its address
     goes anywhere, for it could be a person's; the page says that there is
-    one, and „no Stellungnahmen" or „nothing yet" is not claimed beside it.
+    one, and claims no „no Stellungnahmen" beside it, nor „nothing yet" once
+    the Frist is over. While it runs, nothing came of the draft, whatever the
+    document is, and the draft stands in „Begutachtung" like any other.
     A named organisation links its file only where the file's name says no
     more than the row (`legal.md`, „The file's address"): 151 of 163.
   - **A page that does not read is that entry's gap alone**
@@ -139,14 +141,19 @@ What an entry holds, and the other areas: `docs/decisions.md`.
     request for six hours, and 36 rows became eleven.
   - **How far a draft came** is the Land's own line. Its Landesgesetzblatt
     is held against RIS where RIS has the number (the same Vorlage, or the
-    same matter); one that is neither says nothing. A Vorlage whose page
-    names no Landesgesetzblatt yet is looked up in RIS by its number.
+    same matter); one that is neither, or that RIS holds as a Verordnung,
+    says nothing. A Vorlage whose page names no Landesgesetzblatt yet is
+    looked up in RIS by its number.
   - **Where nobody can say how far a draft came, the page says why**
     (`stageGap`, `LAND_STAGE_GAP_DE`): the Land closes the project and names
     no Landesgesetzblatt, or has no page for it yet („Nicht
-    veröffentlicht"), or its page contradicts itself („Nicht lesbar"). A
-    Beschluss while RIS is silent is „beschlossen", never „noch nicht
-    kundgemacht".
+    veröffentlicht"), or its page contradicts itself („Nicht lesbar"): one
+    document under two numbers, a Bericht without its Vorlage, a Beschluss
+    or a Landesgesetzblatt of another law. Where another page did not read
+    that could be the draft's, the rail, the list and the Stellungnahmen say
+    by the same lead word whether it answered (`pageUnread`). A Beschluss
+    while RIS is silent is „beschlossen", never „noch nicht kundgemacht",
+    and nor is a second law, whatever station it reached.
   - **A day the Land's page does not show is a link, not a gap.** When the
     Vorlage arrived, and the day of a Beschluss that RIS does not hold yet,
     stand in the Landtagsinformationssystem, one click away: the row keeps
@@ -162,7 +169,9 @@ What an entry holds, and the other areas: `docs/decisions.md`.
     stands that another law came of the draft, since what they show as
     removed can stand there: seven provisions of the draft's Artikel VI. A
     second law whose first has left the list keeps its draft, without the
-    Frist and the Stellungnahmen, which stood on the first one's page.
+    Frist and the Stellungnahmen, which stood on the first one's page. Only
+    while that page is listed and did not read is the draft left out, and
+    the list names the page.
   - **A project from a Selbstständiger Antrag** (5 of 35) had no
     Begutachtung and brings no row.
   - **Which laws the list covers**: from the oldest Landesgesetzblatt among
@@ -170,7 +179,8 @@ What an entry holds, and the other areas: `docs/decisions.md`.
     of 10.06.2025; all 23 laws since stood in it, each under the number and
     day RIS has. The Land does not say how long it keeps a closed project,
     so older drafts are „Nicht veröffentlicht". With a page unread the list
-    covers nothing.
+    covers nothing, nor with one that does not say what became of its draft
+    (`vbgLawUntold`): a law without a draft could be that one's.
   - **The pace**: one request at a time, 1.5 s apart (`robots.txt` asks for
     one second), six hours of silence after a 403. 36 requests for the list
     and its pages, each page held six hours, the list half an hour and

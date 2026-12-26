@@ -118,7 +118,7 @@ import {
   type StmkLandtagReads,
 } from './stmkLandtag'
 import { VBG_FORM, VBG_LIST, VBG_NUMBER_RE, VBG_RETENTION, VBG_STATEMENTS_GAP, VBG_STATEMENTS_GONE, VBG_STATEMENTS_UNCLEAR, VBG_STATEMENTS_UNREAD, VBG_STATEMENTS_UNREADABLE, isVbgUrl, parseVbgFormUrl, parseVbgList, readVbg } from './vorarlberg'
-import { VBG_PROJECTS, parseVbgProject, parseVbgProjects, vbgBegutachtungen, vbgCoversFrom, vbgDraftOf, vbgProcedure, type VbgListed, type VbgProject, type VbgRead } from './vbgVorhaben'
+import { VBG_PROJECTS, parseVbgProject, parseVbgProjects, vbgBegutachtungen, vbgCoversFrom, vbgDraftOf, vbgLawUntold, vbgProcedure, type VbgListed, type VbgProject, type VbgRead } from './vbgVorhaben'
 import { LandEntryError, LandNotReadError, LandReadingError, LandSourceError, landSourceStateOf } from './gate'
 import { coldReads } from './coldReads'
 import { draftKindOfTitle } from './draftKind'
@@ -1565,17 +1565,17 @@ const vbgOr = <T>(what: string, read: Promise<T>): Promise<T | null> => read.cat
   return null
 })
 const vbgLgblIndex = () => vbgOr('Landesgesetzblatt im RIS nicht gelesen', fetchLgblIndex('vbg'))
-const vbgProjects = ({ read, unread }: VbgArchive) => vbgBegutachtungen(read, !unread.length)
+const vbgProjects = ({ read, unread }: VbgArchive) => vbgBegutachtungen(read, unread)
 
 /**
- * The drafts of the page of the running Begutachtungen, by the state of the
- * projects' list. Nothing came of a draft whose Frist runs. One the page
- * still shows after its Frist, and no project has: the Land opened none yet,
- * which only a list read in full can say.
+ * The drafts of the page of the running Begutachtungen, by what is unread of
+ * the projects (`vbgUnreadKind`). Nothing came of a draft whose Frist runs.
+ * One the page still shows after its Frist, and no project has: the Land
+ * opened none yet, which only a list read in full can say.
  */
-const vbgRunning = async (archive: VbgArchive | null = null) => {
-  const stageGap = archive && vbgUnreadKind(archive) === null ? { stageGap: 'noPage' as const } : {}
-  return withLandActiveOn(await vbgList()).map((d): LandConsultation => ({ ...d, ...(d.active ? { stage: null } : { stage: 'unknown', ...stageGap }) }))
+const vbgRunning = async (unread: LandUnreadEntry['state'] | null) => {
+  const why: Pick<LandConsultation, 'stageGap'> = unread === null ? { stageGap: 'noPage' } : unread === 'unreadable' ? { stageGap: 'pageUnread' } : {}
+  return withLandActiveOn(await vbgList()).map((d): LandConsultation => ({ ...d, ...(d.active ? { stage: null } : { stage: 'unknown', ...why }) }))
 }
 
 /** Why the projects' list is not whole: a page without an answer before one in a form the reader does not know; null where every page was read. */
@@ -1588,22 +1588,23 @@ const vorarlberg: LandReader = {
   listUrl: VBG_LIST,
   wholeUrl: VBG_PROJECTS,
   stagesKnown: true,
-  current: () => vbgRunning(),
-  open: () => vbgRunning(),
+  // Only the drafts whose Frist runs are kept of these, and nothing came of them: no project is read for it.
+  current: () => vbgRunning('unavailable'),
+  open: () => vbgRunning('unavailable'),
   /* The Land opens a draft's project page some time after its Begutachtung
    * began: two of two running drafts had none on 26.12.2026. */
   all: async () => {
     const [archive, index] = await Promise.all([vbgArchive(), vbgLgblIndex()])
-    const running = await vbgRunning(archive)
+    const running = await vbgRunning(vbgUnreadKind(archive))
     const projects = vbgProjects(archive).map((b) => vbgDraftOf(b, index))
     const known = new Set(projects.map((d) => d.id))
     return [...running.filter((d) => !known.has(d.id)), ...projects]
   },
   unreadEntries: async () => (await vbgArchive()).unread,
-  // With a page unread, or a document on one, a law could be called without a draft whose draft is there.
+  // With a page unread, or one that does not say what became of its draft, a law could be called without a draft whose draft is there.
   reach: async () => {
-    const archive = await vbgArchive()
-    const unread = vbgUnreadKind(archive) ?? (archive.read.some(({ project }) => project.unknownDocuments && !project.lgbl) ? 'unreadable' as const : null)
+    const [archive, index] = await Promise.all([vbgArchive(), vbgLgblIndex()])
+    const unread = vbgUnreadKind(archive) ?? (archive.read.some((r) => vbgLawUntold(r, index)) ? 'unreadable' as const : null)
     return unread ? { coversFrom: null, coversUnread: unread } : { coversFrom: vbgCoversFrom(archive.read) }
   },
   /* The projects first: the running list is asked only for a draft they do
@@ -1642,7 +1643,7 @@ const vorarlberg: LandReader = {
       }
       unread = project
     }
-    const draft = (await vbgRunning(found ? null : archive)).find((d) => d.id === `vbg-${number}`)
+    const draft = (await vbgRunning(unread)).find((d) => d.id === `vbg-${number}`)
     if (!draft) {
       if (unread) throw unavailable('Vorarlberg')
       throw gone(`${VBG_RETENTION} Unter dieser Nummer führt es keinen Entwurf (mehr).`)

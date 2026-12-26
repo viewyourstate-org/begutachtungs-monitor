@@ -591,13 +591,15 @@ export function landStationsReason(land: LandCode, stations: readonly DraftStati
 
 /**
  * Whose gap it is that nobody can say how far a draft came although its Land
- * answered (`LandConsultation.stageGap`), and why. Without a `stageGap` a
- * source failed: „Gerade nicht abrufbar" (`landStageGapKind`).
+ * answered (`LandConsultation.stageGap`), and why; without a `why` the rail
+ * and the list say it alone. Without a `stageGap` a source failed: „Gerade
+ * nicht abrufbar" (`landStageGapKind`).
  */
-export const LAND_STAGE_GAP_DE: Readonly<Record<LandStageGap, { kind: GapKind; why: string }>> = {
+export const LAND_STAGE_GAP_DE: Readonly<Record<LandStageGap, { kind: GapKind; why: string | null }>> = {
   noLaw: { kind: 'notPublished', why: 'Das Land führt das Vorhaben als abgeschlossen und nennt kein Landesgesetzblatt.' },
   noPage: { kind: 'notPublished', why: 'Das Land zeigt den weiteren Weg auf der Seite des Gesetzesvorhabens, und auf der Liste dieser Seiten steht der Entwurf noch nicht.' },
   unreadable: { kind: 'unreadable', why: 'Die Seite des Gesetzesvorhabens widerspricht sich oder führt ein Dokument, dessen Bezeichnung der Monitor nicht kennt.' },
+  pageUnread: { kind: 'unreadable', why: null },
 }
 export const landStageGapKind = (gap: LandStageGap | undefined): GapKind => (gap ? LAND_STAGE_GAP_DE[gap].kind : 'unavailable')
 
