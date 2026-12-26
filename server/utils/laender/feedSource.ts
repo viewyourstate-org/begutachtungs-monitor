@@ -38,7 +38,9 @@ export function feedSourceOf(event: H3Event): FeedSource {
  * are not read has no event, and the calendar says why (`notReadGap`);
  * one whose Gesetzesentwürfe alone are not (Tirol) says that beside its
  * Verordnungen (`lawDraftsGap`). A draft whose own page did not read, or
- * whose archive did not, has no event either, and the gap names it.
+ * whose archive did not, has no event either, and the gap names it: its
+ * Frist is over, and it returns with the next read. An error instead would
+ * hold back the running ones for it.
  */
 export async function landFeedItems(land: LandCode, gp: string): Promise<{ items: LandConsultation[]; withoutNumber: FeedEntry[]; gap: string | null }> {
   const window = gpWindow(gp)

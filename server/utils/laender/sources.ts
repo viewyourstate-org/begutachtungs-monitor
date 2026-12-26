@@ -26,6 +26,7 @@ import type {
 import { LAND_CODES, LAND_DRAFTS_CLOSED, LAND_DRAFTS_MISSING, LAND_LAW_DRAFTS_CLOSED, stageLgbl } from '#shared/utils/laender'
 import { landDraftDate, landDraftInWindow } from '#shared/utils/draftOrder'
 import { todayIso } from '#shared/utils/format'
+import { landsNotWhole } from '#shared/utils/landUnreadEntries'
 import { isLandDraftClosed, TIROL_VO_NUMBER_RE } from '#shared/utils/pageNumbers'
 import { readDeadlineOf, type UpstreamPolicy, UpstreamHttpError, upstreamText } from '../upstream/fetch'
 import { mapWithConcurrency } from '../pool'
@@ -1899,6 +1900,7 @@ export async function readLaenderInWindow(
   const inWindow = await withListVerdicts(
     withLandActiveOn(items).filter((d) => landDraftInWindow(d, window, keepRunning)),
     `${window.from}_${window.to ?? 'laufend'}${keepRunning ? '_mit-offenen' : ''}`,
+    landsNotWhole(sources),
   )
   const undated: Partial<Record<LandCode, number>> = {}
   for (const d of items) if (landDraftDate(d) === null) undated[d.land] = (undated[d.land] ?? 0) + 1

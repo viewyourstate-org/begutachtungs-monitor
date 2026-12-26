@@ -257,6 +257,8 @@ describe('listNotesOf — the feed\'s path says the page\'s gap sentences', () =
     expect(ids({ q: 'Naturschutz' })).toEqual(['land-ooe-unavailable-archive-verordnung'])
     expect(ids({ norm: 'gesetz' })).toEqual([])
     expect(ids({ norm: 'verordnung' })).toHaveLength(1)
+    // A Verordnung passes no Landtag: none of the archive's can stand there.
+    expect(['begutachtung', 'rv', 'parlament', 'bgbl'].filter((station) => ids({ station }).length)).toEqual(['begutachtung', 'bgbl'])
   })
 
   it('opens every sentence the page sets with a lead word with that word', () => {

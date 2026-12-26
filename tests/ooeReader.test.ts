@@ -17,7 +17,7 @@ vi.mock('../server/utils/laender/lgblIndex', () => ({
   lgblXmlUrl: vi.fn(),
 }))
 vi.mock('../server/utils/laender/texts/kundmachung', () => ({
-  RESOLVED: {},
+  RESOLVED: { ooe: ['verordnung'] },
   resolveKundmachung: vi.fn(async () => ({ value: null, complete: true })),
 }))
 /** What was asked of the cache of settled pages, by key. */
@@ -46,6 +46,7 @@ vi.stubGlobal('createError', (o: { statusCode: number; statusMessage: string; da
 
 const { landJoins, readLaenderInWindow, readLandDraft } = await import('../server/utils/laender/sources')
 const { storageKeyOf } = await import('../server/utils/cache/key')
+const { fetchLgblIndex } = await import('../server/utils/laender/lgblIndex')
 
 const fixture = (name: string, day = '2026-10-22') => readFileSync(new URL(`./fixtures/laender/${name}-${day}.html`, import.meta.url), 'utf8')
 const VERORDNUNGEN_ARCHIV = fixture('ooe-verordnungen-archiv', '2026-12-26')
@@ -199,6 +200,20 @@ describe('Oberösterreich\'s list and the Landtag\'s pages behind it', () => {
     search.standing = false
     expect(said(await readList())).toEqual(new Set(['nicht-gefunden']))
   })
+})
+
+/* The search still stands when the archive drops out of the list (the prewarm reads the list anew, not the search). */
+it('keeps the page\'s decisions about the finds for minutes where the archive was missing from the list', async () => {
+  const { verordnungen } = await readList()
+  const closed = verordnungen.find((d) => !d.active && !d.fromArchive)!
+  vi.mocked(fetchLgblIndex).mockResolvedValueOnce([{ nr: 'LGBl. Nr. 91/2026', typ: 'Verordnung', titel: closed.title, datum: '2026-10-15', url: null }] as never)
+  const decided = () => kept.get('land-verdicts')!
+  expect((await readList()).verordnungen.find((d) => d.id === closed.id)?.stage).toMatchObject({ detail: 'LGBl. Nr. 91/2026' })
+  expect(decided().holds(60 * 60_000)).toBe(true)
+  kept.get('land-lgbl-assignment-2')!.standing = true
+  broken.set(OOE_VERORDNUNGEN_ARCHIV, maintenance)
+  expect((await readList()).unread).toEqual(archiveUnread('unavailable'))
+  expect([decided().holds(4 * 60_000), decided().holds(11 * 60_000)]).toEqual([true, false])
 })
 
 describe('the archive of its Verordnungsentwürfe', () => {

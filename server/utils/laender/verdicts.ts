@@ -100,10 +100,12 @@ const VERDICT_BUDGET_MS = 2_000
 /**
  * The decisions for one Land's drafts in one window. Keyed by Land and
  * window, not by the drafts handed in: a draft new since the build waits
- * for the next one (six hours) and shows the title search meanwhile.
+ * for the next one (six hours) and shows the title search meanwhile. So a
+ * map built while drafts of the Land were missing (`whole` false) counts as
+ * incomplete: they would wait as long.
  */
 const landVerdictMap = defineCachedFunction(
-  async (land: LandCode, windowKey: string, drafts: readonly LandConsultation[]): Promise<Gathered<Record<string, ListVerdict>>> => {
+  async (land: LandCode, windowKey: string, drafts: readonly LandConsultation[], whole: boolean): Promise<Gathered<Record<string, ListVerdict>>> => {
     const reads = await mapWithConcurrency(drafts, CONCURRENCY, async (d) => {
       const stage = d.stage as LandStage
       const release = await DECIDING.acquire()
@@ -115,7 +117,7 @@ const landVerdictMap = defineCachedFunction(
     })
     const value: Record<string, ListVerdict> = {}
     for (const r of reads) if (r.verdict) value[r.id] = r.verdict
-    return { value, complete: reads.every((r) => r.complete) }
+    return { value, complete: whole && reads.every((r) => r.complete) }
   },
   {
     name: 'land-verdicts',
@@ -130,8 +132,10 @@ const landVerdictMap = defineCachedFunction(
 /**
  * The lists' drafts with the page's decisions laid on, where the map is
  * there in time. Never waits longer than the budget, never fails the list.
+ * `notWhole` are the Länder whose drafts are not all in `items`
+ * (`landsNotWhole`).
  */
-export async function withListVerdicts(items: readonly LandConsultation[], windowKey: string): Promise<LandConsultation[]> {
+export async function withListVerdicts(items: readonly LandConsultation[], windowKey: string, notWhole: readonly LandCode[]): Promise<LandConsultation[]> {
   const byLand = new Map<LandCode, LandConsultation[]>()
   for (const d of items) {
     if (!decidedByText(d.land, d)) continue
@@ -139,6 +143,6 @@ export async function withListVerdicts(items: readonly LandConsultation[], windo
   }
   if (!byLand.size) return [...items]
   const maps = new Map(await Promise.all([...byLand].map(async ([land, drafts]) =>
-    [land, await withinBudget(landVerdictMap(land, windowKey, drafts), VERDICT_BUDGET_MS)] as const)))
+    [land, await withinBudget(landVerdictMap(land, windowKey, drafts, !notWhole.includes(land)), VERDICT_BUDGET_MS)] as const)))
   return items.map((d) => withVerdict(d, maps.get(d.land)?.value[d.id]))
 }

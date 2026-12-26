@@ -696,7 +696,10 @@ What an entry holds, and the other areas: `docs/decisions.md`.
     No Verordnungsentwurf is searched for in the Landesgesetzblatt
     meanwhile, for the missing draft can be the one it belongs to; each says
     „Gerade nicht abrufbar", and that answer is kept five minutes, not a
-    day. „Zuletzt Gesetz geworden" names no such archive: it holds no law.
+    day. The lists' own map of what the draft pages decided
+    (`landVerdictMap`) counts as incomplete meanwhile, too: kept six hours,
+    it would have shown a refuted find after the archive was back. „Zuletzt
+    Gesetz geworden" names no such archive: it holds no law.
   - Our own copy of the Länder's documents leaves the archive's out
     (`fromArchive`, `deploy/bin/laender-archive.mjs`): the Land keeps them.
 - **Steiermark is read through PALLAST's REST interface, with its Frist
