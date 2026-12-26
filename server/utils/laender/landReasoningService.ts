@@ -224,11 +224,12 @@ export async function compareLandReasoning(
  * own designation, 21.11.2026; 3: a document's bare „Zu Z" read as its §'s
  * Ziffern, a grouped instruction joined at its head's §, 22.11.2026), so an
  * answer cached before is not served for a day after a deploy; 4: keyed by
- * the documents too, 11.12.2026 (`landDraftCacheKey`); 5: below.
+ * the documents too, 11.12.2026 (`landDraftCacheKey`); 5: below; 6: the
+ * Landesgesetzblatt read whole, 26.12.2026 (`lgblUnits.ts`).
  */
 export const cachedLandReasoning = defineCachedFunction(
   (land: LandCode, number: string, detail: LandDraftDetail): Promise<LandReasoningResponse> => compareLandReasoning(land, number, detail),
-  { name: 'land-reasoning-5', base: DERIVED_CACHE, getKey: reasoningKey, maxAge: DERIVED_ANALYSIS_TTL_S, swr: false },
+  { name: 'land-reasoning-6', base: DERIVED_CACHE, getKey: reasoningKey, maxAge: DERIVED_ANALYSIS_TTL_S, swr: false },
 )
 
 /**

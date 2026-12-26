@@ -45,7 +45,7 @@ describe('cachedLandComparison', () => {
 
     compareTgu.mockResolvedValueOnce({ value: answer([]), complete: true })
     expect((await cachedLandComparison('ktn', '1-2025-1', 'geltend', 'entwurf', detail)).withheld).toEqual([])
-    expect(nitroCacheKeys()).toEqual(['land-law-diff:ktn-1-2025-1-geltend-entwurf%7C%7C%7C'])
+    expect(nitroCacheKeys()).toEqual(['land-law-diff-2:ktn-1-2025-1-geltend-entwurf%7C%7C%7C'])
     // Kept: the next request does not compare again.
     expect((await cachedLandComparison('ktn', '1-2025-1', 'geltend', 'entwurf', detail)).withheld).toEqual([])
     expect(compareTgu).toHaveBeenCalledTimes(2)

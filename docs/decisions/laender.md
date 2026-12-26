@@ -675,7 +675,7 @@ What an entry holds, and the other areas: `docs/decisions.md`.
   Land publishes draft and Vorlage on its own pages, here the Landtag
   publishes the Vorlage, and the draft's list carries the Land's credit.
   The Begründungsvergleich's answer is keyed by the Vorlage's text and
-  Erläuterungen too (`land-reasoning-5`), or one cached before the chain
+  Erläuterungen too (`land-reasoning-6`), or one cached before the chain
   was in stood for a day. The
   Landesgesetzblatt is the one law RIS dates to the Beschluss's day whose
   title holds 80 % of the Vorlage's words (`lgblOfBeschluss`, Kärnten's
@@ -992,11 +992,11 @@ What an entry holds, and the other areas: `docs/decisions.md`.
   headings name are read off RIS's XML apart from the reader's rules and held
   against what was read; missing ones stand first in the fold („Nicht lesbar:
   Artikel I § 28. …") and over every comparison with the Landesgesetzblatt,
-  which would show them as removed or as a change of the § before. A law none of whose text was found says
-  so in the fold's place; until then the page showed nothing there. A heading
-  with nothing under it („§ 12 entfällt") is not named. Not built: a witness
-  by the instructions' numbers, since the Länder themselves leave some out
-  (Salzburg LGBl. Nr. 61/2024, Z 38 to 40).
+  which would show them as removed or as a change of the § before. A law none
+  of whose text was found says so in the fold's place; until then the page
+  showed nothing there. A heading with nothing under it („§ 12 entfällt") is
+  not named. Not built: a witness by the instructions' numbers, since the
+  Länder themselves leave some out (Salzburg LGBl. Nr. 61/2024, Z 38 to 40).
 - **„m²" is one sign, on the page and in a comparison** (26.12.2026,
   `raisedPowers.ts`). RIS raises the 2 in an element of its own, which read
   as „30 m 2"; a Land's PDF prints „30 m2". Only right behind a metre, and in

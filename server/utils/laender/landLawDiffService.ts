@@ -227,7 +227,8 @@ const readLandComparison = defineCachedFunction(
   (land: LandCode, number: string, from: LandTextStation, to: LandTextStation, detail: LandDraftDetail): Promise<Gathered<LandLawDiffResponse>> =>
     compareLandTexts(land, detail, from, to),
   {
-    name: 'land-law-diff',
+    // -2 since 26.12.2026: the Landesgesetzblatt read whole (`lgblUnits.ts`).
+    name: 'land-law-diff-2',
     base: DERIVED_CACHE,
     getKey: landComparisonKey,
     // An answer with a § unchecked for want of RIS, or without the drafts
