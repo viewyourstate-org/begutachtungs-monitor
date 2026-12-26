@@ -259,7 +259,7 @@ describe('euRailView', () => {
         expect(frame(v, 'konsultation')).toEqual([`Vorhaben der Kommission: ${station(v, 'konsultation')!.gap}`])
         return station(v, 'konsultation')!.gap
       }
-      expect(gap({ state: 'nicht-gefunden', reference: 'COM(2022)177', exhaustive: true })).toBe('Nicht veröffentlicht: ein Vorhaben zu COM(2022)177 im Portal „Ihre Meinung zählt“ der Kommission; die Suche dort fand keines.')
+      expect(gap({ state: 'nicht-gefunden', reference: 'COM(2022)177', exhaustive: true })).toBe('Nicht im Monitor: ein Vorhaben zu COM(2022)177; die Suche im Portal „Ihre Meinung zählt“ der Kommission fand keines unter dieser Nummer.')
       // More hits than the monitor opens: nothing is claimed about the rest.
       expect(gap({ state: 'nicht-gefunden', reference: 'COM(2025)106', exhaustive: false })).toBe('Nicht im Monitor: ein Vorhaben zu COM(2025)106; die Suche im Portal „Ihre Meinung zählt“ der Kommission ergab mehr Treffer, als der Monitor öffnet, und unter den ersten trägt keines diese Nummer.')
       expect(gap({ state: 'vor-portal', reference: 'COM(2016)593' })).toBe('Nicht veröffentlicht: ein Vorhaben im Portal „Ihre Meinung zählt“ der Kommission; es führt Vorschläge erst ab 2017, COM(2016)593 ist älter.')

@@ -301,7 +301,8 @@ const DE = {
     proposalFeedbackOn: (reference: string) => `Rückmeldungen zu ${reference}`,
     noPeriod: 'Das Portal verzeichnet zu diesem Vorhaben vor dem Vorschlag keine Frist für Rückmeldungen.',
     // One sentence per case, each with its lead word (13.12.2026), and none says „keine Konsultation".
-    notFound: (ref: string) => gapDe('notPublished', `ein Vorhaben zu ${ref} im Portal „Ihre Meinung zählt“ der Kommission; die Suche dort fand keines.`),
+    // A search without a hit proves no absence, so it is never „Nicht veröffentlicht" (maintainer).
+    notFound: (ref: string) => gapDe('outOfScope', `ein Vorhaben zu ${ref}; die Suche im Portal „Ihre Meinung zählt“ der Kommission fand keines unter dieser Nummer.`),
     notFoundAmongFirst: (ref: string) => gapDe('outOfScope', `ein Vorhaben zu ${ref}; die Suche im Portal „Ihre Meinung zählt“ der Kommission ergab mehr Treffer, als der Monitor öffnet, und unter den ersten trägt keines diese Nummer.`),
     beforePortal: (ref: string) => gapDe('notPublished', `ein Vorhaben im Portal „Ihre Meinung zählt“ der Kommission; es führt Vorschläge erst ab 2017, ${ref} ist älter.`),
     noProposal: gapDe('notPublished', 'die Nummer des Vorschlags, nach der im Portal der Kommission gesucht werden könnte; der Cellar nennt keine.'),
