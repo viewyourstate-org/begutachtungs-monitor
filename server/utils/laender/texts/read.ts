@@ -437,9 +437,9 @@ const CERTIFICATION_RE = /(?<=^|\n)[ \t]*Das\s+verfassungsmäßige\s+Zustandekom
  * extern" in the Informationsregister, which `tirolVoOf` keeps among the
  * documents (05.12.2026). The page still links a letter; it is only never
  * opened to find the draft (`docs/decisions/legal.md`, „A file a Land lists
- * without saying what it is…"). The archive withholds the same words
- * (`LETTER_WORD_RE` in deploy/bin/laender-archive.mjs; tests/laenderTitleRules.test.ts
- * holds the two in step).
+ * without saying what it is…"). The archive withholds the words in
+ * „-schreiben" too (`LETTER_WORD_RE` in deploy/bin/laender-archive.mjs;
+ * tests/laenderTitleRules.test.ts holds the two in step).
  */
 const COMPANION_RE = /gegenüberstellung|\btgü(?!\p{L})|erläuter|vorblatt|anlage|beilage|anhang|stellungnahme|folgenabschätzung|\bplan|lageplan|pläne|karte|planungsgebiet|anschreiben|begleitschreiben|versendeschreiben|begutachtungsschreiben|(?<!\p{L})akt(?!\p{L})/iu
 

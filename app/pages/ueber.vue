@@ -66,7 +66,7 @@ const contact = useContact()
          publishes on /vision. This section names them and links; it
          repeats none of them. 05.12.2026: „hält sie kurz im
          Zwischenspeicher" read as all the server holds, while it also keeps
-         files (the counts, Steiermark's closed periods, two daily copies);
+         files (the counts, Steiermark's closed periods, a daily copy);
          the sentence after it points to where those stand,
          /datenschutz#hosting. -->
     <ProseSection id="how" heading="Wie es funktioniert">

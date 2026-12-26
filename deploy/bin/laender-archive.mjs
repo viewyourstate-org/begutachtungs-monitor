@@ -83,9 +83,9 @@
 // Land lists without saying what it is…"); the archive does not take it.
 // `withheldReason` names each case; such a document is skipped before
 // anything else is decided, whatever the index says, and counted in the
-// summary line as not fetched — with how many of them the store still holds
-// from before the rule, until the prune has run. A URL several drafts list
-// is judged over all its listings (`selectWanted`). What it cannot see: a
+// summary line as not fetched; what the store still holds from before a rule
+// is counted at that line's end until the prune has run. A URL several drafts
+// list is judged over all its listings (`selectWanted`). What it cannot see: a
 // letter or Stellungnahme a Land files under a title no rule names, as the
 // draft or an annex. Those are stored until a rule names them.
 //
@@ -116,25 +116,25 @@
 // nothing else. It asks no host and judges no robots.txt again: the plan is
 // the list the maintainer read, and a second reading of a host's file can
 // differ from the first, and then documents go that nobody saw listed
-// (docs/decisions/foundations.md, „The archive job obeys `robots.txt`").
-// It refuses, and changes nothing, without an id, without a plan, for a plan
-// of another id, for one without an id or whose entries no longer give it
-// (edited or damaged), for one older than `PLAN_MAX_AGE_HOURS`, and while
-// a daily run is at work (below). It holds
-// each entry against the index as it is then (the daily run may have
-// appended since): it skips, and names, a URL whose last line no longer
-// holds the planned content and one our own rules no longer withhold. Per
-// URL it removes, it first appends a `removed` line with what the index
-// says of the URL at that moment (Land, draft, title), after making sure the
-// index ends with a newline, and then deletes the stored file, only where no
-// URL that stays maps to the same content; a run killed in between leaves an
-// orphan file, never a stored URL without its file, and the same plan
-// applied again finishes it: an entry the index already calls removed with
-// the plan's reason, whose content no stored URL holds and whose file is
-// still there, loses the file and is logged as finished. A URL removed for
-// robots.txt is new to the daily run again, which leaves it alone until the
-// Land lifts the rule. Then it removes the plan, so the same plan cannot be
-// applied twice. Neither command fetches a document or touches lists/.
+// (docs/decisions/foundations.md, „The archive job obeys `robots.txt`"). It
+// refuses, and changes nothing, without an id, without a plan, for a plan of
+// another id, for one without an id or whose entries no longer give it
+// (edited or damaged), for one older than `PLAN_MAX_AGE_HOURS`, and while a
+// daily run is at work (below). It holds each entry against the index as it
+// is then (the daily run may have appended since): it skips, and names, a URL
+// whose last line no longer holds the planned content and one our own rules
+// no longer withhold. Per URL it removes, it first appends a `removed` line
+// with what the index says of the URL at that moment (Land, draft, title),
+// after making sure the index ends with a newline, and then deletes the
+// stored file, only where no URL that stays maps to the same content; a run
+// killed in between leaves an orphan file, never a stored URL without its
+// file, and the same plan applied again finishes it: an entry the index
+// already calls removed with the plan's reason, whose content no stored URL
+// holds and whose file is still there, loses the file and is logged as
+// finished. A URL removed for robots.txt is new to the daily run again, which
+// leaves it alone until the Land lifts the rule. Then it removes the plan, so
+// the same plan cannot be applied twice. Neither command fetches a document
+// or touches lists/.
 //
 // The rows of a Land that is no longer kept leave the stored lists by a pair
 // of their own, since a list is a file to rewrite and not one to delete:
@@ -149,39 +149,41 @@
 // (`keptAnswer`).
 //
 // NEVER AUTOMATIC: no removal is part of the daily run or of a deploy, and
-// nothing is removed that the maintainer has not read in a dry run. Among
-// the unnamed files are drafts a Land has since taken offline, and a rule
-// widened by mistake would delete what cannot be fetched again. Run it again,
-// by hand, after a rule here is widened or a Land leaves `KEPT_LAENDER`. Nor
-// does `--prune`, with or without `--apply`, run beside the daily run (since 05.12.2026 the script holds to that itself): the removal
-// and the daily run read and append to the same index, and a removal that
-// started on an older reading could delete a file that a URL the daily run
-// has just stored, with the same content, still points to — the index would
-// call that URL stored, and the daily run would never fetch it again; the
-// dry run would pace a host's requests beside the daily run's. So each daily
-// run writes a marker of its own, `daily-run.<pid>.json` beside the plan,
-// before it does anything else, and removes it when it returns or throws;
-// it never waits or refuses because of a clean-up, and a marker it cannot
-// write costs one log line, not the run. The pid in the name decides; the
-// start inside is for the messages only. A marker is live while a process
-// of that pid exists, whatever its age. A run that is killed (SIGTERM from
-// `systemctl stop` or the unit's timeout, SIGKILL, the memory limit) leaves
-// its marker, which is stale as soon as its process is gone: the next daily
-// run removes it at its start, and the prune names it and goes past it. A
-// killed run's pid taken by another process makes a refusal that is wrong
-// and harmless; the refusal says to remove the marker by hand. The dry run
-// refuses while any marker is live; the removal refuses, changing nothing,
-// and then looks again before each entry and between an entry's `removed`
-// line and its delete: a run found there stops it, with what was done
-// logged and the plan kept, so the same id finishes the rest once the run
-// is over — within the plan's 24 hours. These are checks, not a lock: they
-// rest on the removal not being held for seconds between a look and its
-// next step, against the daily run's second at least from its marker to its
-// first document. `--prune-lists` needs none of this: the daily run writes
-// the list of its own day and reads no other.
+// nothing is removed that the maintainer has not read in a dry run. Among the
+// unnamed files are drafts a Land has since taken offline, and a rule widened
+// by mistake would delete what cannot be fetched again. Run it again, by
+// hand, after a rule here is widened or a Land leaves `KEPT_LAENDER`. Nor
+// does `--prune`, with or without `--apply`, run beside the daily run (since
+// 05.12.2026 the script holds to that itself): the removal and the daily run
+// read and append to the same index, and a removal that started on an older
+// reading could delete a file that a URL the daily run has just stored, with
+// the same content, still points to — the index would call that URL stored,
+// and the daily run would never fetch it again; the dry run would pace a
+// host's requests beside the daily run's. So each daily run writes a marker
+// of its own, `daily-run.<pid>.json` beside the plan, before it does anything
+// else, and removes it when it returns or throws; it never waits or refuses
+// because of a clean-up, and a marker it cannot write costs one log line, not
+// the run. The pid in the name decides; the start inside is for the messages
+// only. A marker is live while a process of that pid exists, whatever its
+// age. A run that is killed (SIGTERM from `systemctl stop` or the unit's
+// timeout, SIGKILL, the memory limit) leaves its marker, which is stale as
+// soon as its process is gone: the next daily run removes it at its start,
+// and the prune names it and goes past it. A killed run's pid taken by
+// another process makes a refusal that is wrong and harmless; the refusal
+// says to remove the marker by hand. The dry run refuses while any marker is
+// live; the removal refuses, changing nothing, and then looks again before
+// each entry and between an entry's `removed` line and its delete: a run
+// found there stops it, with what was done logged and the plan kept, so the
+// same id finishes the rest once the run is over — within the plan's 24
+// hours. These are checks, not a lock: they rest on the removal not being
+// held for seconds between a look and its next step, against the daily run's
+// second at least from its marker to its first document. `--prune-lists`
+// needs none of this: the daily run writes the list of its own day and reads
+// no other.
 //
 // IT STAYS ON THE SERVER: these are copies of the Länder's publications, kept
-// as evidence; serving them again is a separate decision (licence). Pull it to look at it:
+// as evidence; serving them again is a separate decision (licence). Pull it
+// to look at it:
 //
 //   rsync -az root@<SERVER_IP>:/var/lib/begutachtungs-monitor/laender/ .cache/laender/
 //
@@ -212,13 +214,13 @@ const PAUSE_MS = 1000
 // RFC 9309 § 2.5 has a crawler parse at least 500 KiB of it.
 const ROBOTS_TIMEOUT_MS = 30_000
 const ROBOTS_MAX_BYTES = 512 * 1024
-// A reader that suddenly yields new URLs for everything (a session token in a
-// link, a relaunch) would otherwise download the whole period every day.
-// Above this many, the run stops and says so.
-const MAX_FETCHES = 1000
+// Bounds a run whatever a reader yields: a fresh box's first one takes about
+// a hundred (the whole store was 109 documents on 26.12.2026). Above this
+// many, the run stops and says so.
+const MAX_FETCHES = 300
 // Streamed, so not a memory bound but a sanity one: the largest drafts any
-// Land lists are 64 and 78 MB (Salzburg, measured 02.11.2026); three times
-// that is not a document.
+// Land lists are 64 and 78 MB (Salzburg, measured 02.11.2026); far more
+// than that is not a document.
 const MAX_BYTES = 200 * 1024 * 1024
 // The disk is the app's and the journal's too. A run stores at most this
 // much, and none starts a fetch with less than MIN_FREE_BYTES left on it.
@@ -258,6 +260,7 @@ export const KEPT_LAENDER = {
   // 7 of 22 Verordnungsentwürfe gone from its register on data.gv.at and not
   // back, six of them some four weeks after they entered it; the others stay,
   // one since October 2025. Of 13 Gesetzesentwürfe on the Land's list 10 went.
+  // The register states CC BY 4.0 (`/quellen`).
   t: { documents: true },
   // 4 of 6 gone from the page of running Begutachtungen within two weeks of
   // the Frist. The Land keeps a page per Gesetzesvorhaben for the recently
@@ -266,7 +269,8 @@ export const KEPT_LAENDER = {
   // replaces a version (docs/decisions/foundations.md, „Vorarlberg's documents…").
   vbg: { documents: false },
   // 2 of 8 gone. Wien says so itself: online „bis zum Beschluss des Landtages
-  // bzw. maximal 1 Jahr".
+  // bzw. maximal 1 Jahr". Its pages state CC BY 4.0 and do not say whether that
+  // covers the files they link (`/quellen`).
   w: { documents: true },
 }
 /** @param {string} land */
@@ -314,9 +318,8 @@ const MAIL_MARK_RE = /^(?:AW|WG|RE|FW|Fwd|Antwort)\s?:/i
 
 /*
  * A file without a name: no title, or the placeholder the readers write
- * where the Land gives none (`title || 'Dokument'` in tirol.ts,
- * `label || 'Dokument'` in kaernten.ts and oberoesterreich.ts). Exactly that
- * word: „Dokument 3" and „Dokumentation …" are names.
+ * where the Land gives none (`title || 'Dokument'` in tirol.ts). Exactly
+ * that word: „Dokument 3" and „Dokumentation …" are names.
  */
 const UNNAMED_RE = /^(?:Dokument)?$/i
 
@@ -324,9 +327,8 @@ const UNNAMED_RE = /^(?:Dokument)?$/i
  * A Stellungnahme among the documents. The readers keep them apart by
  * position or by a title that opens with the word (`tirolVoOf` until
  * 05.12.2026: `^Stellungnahme\b`, which a title „Stellungnahmen …" or „AK
- * Tirol – Stellungnahme" passes; Steiermark's and Burgenland's labels); this
- * catches the word anywhere, as a word of its own — „Stellungnahmefrist" is
- * none — and as the Länder mistype it („Stellungahme", „Stellungname",
+ * Tirol – Stellungnahme" passes); this catches the word anywhere, as a word
+ * of its own — „Stellungnahmefrist" is none — and as the Länder mistype it („Stellungahme", „Stellungname",
  * „Stellungnahme_…"; the server's rule, `laender/statements.ts`).
  */
 const STATEMENT_WORD_RE = /(?<!\p{L})(?:Stel+\p{L}*(?:nahm|ahm|nam)\p{L}{0,3}|St\p{L}?el+ung\p{L}{2,6})(?!\p{L})/iu
@@ -413,9 +415,7 @@ export async function readIndex(path) {
  * A URL two drafts list is judged over all its listings, not by the first:
  * one listing that calls it a letter or a Stellungnahme withholds it, and it
  * is unnamed only if no listing names it. A wanted one is recorded under its
- * first listing with a name. `withheld` counts URLs, as `seen` does;
- * `withheldStored` counts those of them the index still holds with a
- * `sha256` — stored before the rule and not yet pruned.
+ * first listing with a name. `withheld` counts URLs, as `seen` does.
  * @param {readonly any[]} items
  * @param {Map<string, any>} known
  */
@@ -433,13 +433,12 @@ export function selectWanted(items, known) {
   const wanted = []
   const seen = new Set(listings.keys())
   const hosts = new Set()
-  let malformed = 0, withheld = 0, withheldStored = 0
+  let malformed = 0, withheld = 0
   for (const [url, of] of listings) {
     const entry = known.get(url)
     const named = of.find((l) => l.reason === null)
     if (!named || of.some((l) => l.reason === 'letter' || l.reason === 'stellungnahme')) {
       withheld++
-      if (entry?.sha256) withheldStored++
       continue
     }
     if (entry && (entry.sha256 || GONE.has(entry.status))) continue
@@ -454,7 +453,7 @@ export function selectWanted(items, known) {
     hosts.add(at.host)
     wanted.push({ url, host: at.host, land: named.item.land, draft: named.item.id, title: named.doc.title })
   }
-  return { wanted, seen, hosts, malformed, withheld, withheldStored }
+  return { wanted, seen, hosts, malformed, withheld }
 }
 
 /*
@@ -1390,8 +1389,9 @@ async function dailyRun({ dir, app = APP, fetchImpl = fetch, pauseMs = PAUSE_MS,
 
   const indexPath = join(docsDir, 'index.jsonl')
   const known = await readIndex(indexPath)
-  const { wanted, seen, hosts, malformed, withheld, withheldStored } = selectWanted(body.items, known)
-  const notKeptStored = [...known.values()].filter((entry) => entry.sha256 && !keepsDocuments(entry.land)).length
+  const { wanted, seen, hosts, malformed, withheld } = selectWanted(body.items, known)
+  // Over the whole index, not today's list: what a Land has taken offline is no longer on it.
+  const toPrune = [...known.values()].filter((entry) => entry.sha256 && ruleReasonOf(entry)).length
 
   // One pause between any two requests to the Länder, robots.txt and documents alike.
   let requests = 0
@@ -1451,13 +1451,12 @@ async function dailyRun({ dir, app = APP, fetchImpl = fetch, pauseMs = PAUSE_MS,
       if (result.status === 403 || result.status === 429) blockedHosts.add(result.host ?? host)
     }
   }
-  log(`documents: ${seen.size} named, ${wanted.length} new, ${malformed} not an https URL, ${withheld} letters, Stellungnahmen or unnamed files ` +
-    // Not fetched is not gone: until the prune has run, what was taken before the rule is still in the store.
-    `(not fetched${withheldStored ? `; ${withheldStored} of them still in the store from before the rule, which the prune removes: --prune, then --prune --apply <id> with the id it names` : ''}), ` +
+  log(`documents: ${seen.size} named, ${wanted.length} new, ${malformed} not an https URL, ${withheld} letters, Stellungnahmen or unnamed files (not fetched), ` +
     `${excludedCount} excluded by robots.txt` +
     (excludedCount ? ` (${[...excluded].map(([h, n]) => `${h} ${n}`).join(', ')})` : '') +
     `; stored ${stored}, gone ${gone}, failed ${failed}, left for tomorrow ${skipped}` + (blockedHosts.size ? ` (blocked: ${[...blockedHosts].join(', ')})` : '') +
-    (notKeptStored ? `; ${notKeptStored} documents of Länder whose documents are not kept still in the store: --prune` : ''))
+    // Not fetched is not gone: what was taken before a rule is in the store until the prune has run.
+    (toPrune ? `; ${toPrune} stored documents our own rules no longer keep: --prune, then --prune --apply <id> with the id it names` : ''))
 }
 
 /**
@@ -1470,7 +1469,7 @@ async function dailyRun({ dir, app = APP, fetchImpl = fetch, pauseMs = PAUSE_MS,
  * @returns {{ job: 'daily' } | { job: 'prune' | 'prune-lists', apply: string | null } | { job: 'usage', message: string }}
  */
 export function parseArgs(args) {
-  const usage = /** @type {const} */ ({ job: 'usage', message: `usage: laender-archive.mjs [--prune | --prune-lists [--apply <id>]]; not understood: ${args.join(' ')}` })
+  const usage = /** @type {const} */ ({ job: 'usage', message: `usage: laender-archive.mjs [(--prune | --prune-lists) [--apply <id>]]; not understood: ${args.join(' ')}` })
   /** @type {'prune' | 'prune-lists' | null} */
   let job = null
   /** @type {string | null} */

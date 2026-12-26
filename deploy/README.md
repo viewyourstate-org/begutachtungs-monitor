@@ -176,7 +176,8 @@ ssh $S 'diff /root/Caddyfile.bak /etc/caddy/Caddyfile
 
   After a deploy that takes a Land out of `KEPT_LAENDER`, its rows leave the
   daily lists stored so far in the same two steps, by commands of their own.
-  Neither asks a host, and the daily job need not be waited for:
+  Neither asks a host, and the daily job need not be waited for. Until the
+  second has run, the sentence on `/datenschutz` is not true of the lists:
 
   ```sh
   ssh root@<SERVER_IP> 'runuser -u app -- node /usr/local/lib/begutachtungs-monitor/laender-archive.mjs --prune-lists'

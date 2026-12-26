@@ -213,7 +213,7 @@ describe('the Länder the archive keeps (maintainer, 26.12.2026)', () => {
     ]
     for (const e of stored) await writeFile(join(dir, 'docs', `${e.sha256}.pdf`), 'x')
     await writeFile(join(dir, 'docs', 'index.jsonl'), stored.map((e) => JSON.stringify(e) + '\n').join(''), { flag: 'a' })
-    expect((await run(ANSWER)).lines.at(-1)).toMatch(/left for tomorrow 0; 3 documents of Länder whose documents are not kept still in the store: --prune$/)
+    expect((await run(ANSWER)).lines.at(-1)).toMatch(/left for tomorrow 0; 3 stored documents our own rules no longer keep: --prune, then --prune --apply <id> with the id it names$/)
 
     const asked: string[] = []
     const fetchImpl = (async (input: string | URL | Request) => {
@@ -342,16 +342,6 @@ describe('the daily run skips them before the index is asked', () => {
       expect(r.wanted.map((w) => [w.url, w.draft])).toEqual([[url, 't-v0']])
       expect([r.seen.size, r.withheld]).toEqual([1, 0])
     })
-  })
-
-  it('counts the withheld URLs the index still holds with a sha256: stored before the rule, not yet pruned', () => {
-    const known = new Map<string, object>([
-      ['https://dokumente.tirol.gv.at/get/brief', { url: 'https://dokumente.tirol.gv.at/get/brief', sha256: 'a'.repeat(64) }],
-      ['https://www.wien.gv.at/ak.pdf', { url: 'https://www.wien.gv.at/ak.pdf', removed: 'stellungnahme' }],
-    ])
-    const r = selectWanted(items, known)
-    expect([r.withheld, r.withheldStored]).toEqual([2, 1])
-    expect(selectWanted(items, new Map()).withheldStored).toBe(0)
   })
 })
 
@@ -1065,7 +1055,7 @@ describe('the command line (`parseArgs`)', () => {
   it('takes everything else as a usage error', () => {
     for (const args of [['--apply', 'x'], ['--prune', '--apply'], ['--prune', '--apply='], ['--prune', '--apply', '--prune'], ['--prune-letters'], ['--prune', '--force'], ['--prune', '--prune'], ['--prune', '--prune-lists'], ['--prune-lists', '--apply'], ['--apply', 'x', '--apply', 'y'], ['x']]) {
       const r = parseArgs(args)
-      expect(r, args.join(' ')).toEqual({ job: 'usage', message: `usage: laender-archive.mjs [--prune | --prune-lists [--apply <id>]]; not understood: ${args.join(' ')}` })
+      expect(r, args.join(' ')).toEqual({ job: 'usage', message: `usage: laender-archive.mjs [(--prune | --prune-lists) [--apply <id>]]; not understood: ${args.join(' ')}` })
     }
   })
 })
@@ -1109,13 +1099,13 @@ describe('withheldReason — mails and files without a name (05.12.2026)', () =>
       expect(lines.at(-1)).toBe('documents: 3 named, 1 new, 0 not an https URL, 2 letters, Stellungnahmen or unnamed files (not fetched), ' +
         '0 excluded by robots.txt; stored 1, gone 0, failed 0, left for tomorrow 0')
 
-      // Stored before the rule and not yet pruned: the line says the store still holds it.
-      await writeFile(join(dir, 'docs', 'index.jsonl'), JSON.stringify({ url: 'https://dokumente.tirol.gv.at/get/1', land: 't', draft: t.id, title: 'Dokument', sha256: 'e'.repeat(64) }) + '\n', { flag: 'a' })
+      // Stored before the rule and not yet pruned: the line says the store still holds them, the letter of a draft the Land has taken offline too.
+      const before = [{ url: 'https://dokumente.tirol.gv.at/get/1', title: 'Dokument' }, { url: 'https://dokumente.tirol.gv.at/get/weg', title: 'Begutachtungsschreiben extern' }]
+      await writeFile(join(dir, 'docs', 'index.jsonl'), before.map((e) => JSON.stringify({ ...e, land: 't', draft: t.id, sha256: 'e'.repeat(64) }) + '\n').join(''), { flag: 'a' })
       lines.length = 0
       await main({ dir, app: 'http://app.test', fetchImpl, pauseMs: 0, log: (l) => lines.push(l) })
-      expect(lines.at(-1)).toBe('documents: 3 named, 0 new, 0 not an https URL, 2 letters, Stellungnahmen or unnamed files ' +
-        '(not fetched; 1 of them still in the store from before the rule, which the prune removes: --prune, then --prune --apply <id> with the id it names), ' +
-        '0 excluded by robots.txt; stored 0, gone 0, failed 0, left for tomorrow 0')
+      expect(lines.at(-1)).toBe('documents: 3 named, 0 new, 0 not an https URL, 2 letters, Stellungnahmen or unnamed files (not fetched), ' +
+        '0 excluded by robots.txt; stored 0, gone 0, failed 0, left for tomorrow 0; 2 stored documents our own rules no longer keep: --prune, then --prune --apply <id> with the id it names')
     } finally {
       await rm(dir, { recursive: true, force: true })
     }
