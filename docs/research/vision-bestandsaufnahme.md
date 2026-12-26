@@ -37,20 +37,16 @@ Fünf Ergebnisse je Prüfung:
   davor gelesen; dann steht es im Beleg.
 
 Auf der Seite steht jede Antwort für sich, im zweiten Teil je Frage und im
-dritten je Stelle. Einen Zustand für eine ganze Station gibt es seit dem
-24.12.2026 nicht mehr: Er fasste vier bis sechs Antworten zu „teilweise“
-zusammen und sagte damit wenig. Die Lizenz ist im zweiten Teil eine einzige
-Frage für alles vor dem Gesetzblatt. `tests/vision.test.ts` vergleicht jede
-Zeile unten mit den Worten in `app/utils/visionBestand.ts` und prüft, dass
-jede Antwort auf der Seite steht.
+dritten je Stelle. Die Lizenz ist im zweiten Teil eine einzige Frage für alles
+vor dem Gesetzblatt. `tests/vision.test.ts` vergleicht jede Zeile unten mit den
+Worten in `app/utils/visionBestand.ts` und prüft, dass jede Antwort auf der
+Seite steht.
 
 250 Prüfungen, keine offen: 126 ja, 3 ja bis auf Einzelfälle, 2 ja an ein bis zwei Fällen, 85 Lücken, 34 gesperrt.
 
 ## 2. Wo gesucht wurde
 
-Eine frühere Fassung ging von den Quellen aus, die der Monitor liest, und
-übersah dabei data.gv.at. Darum steht hier zuerst, an welchen Orten eine
-Stelle etwas über ein Gesetz veröffentlichen kann:
+An diesen Orten kann eine Stelle etwas über ein Gesetz veröffentlichen:
 
 - **Website des Landes oder des Parlaments** und **Register des Landtags:**
   aus `datenlage-pruefung.md`, `landtagsregister.md`, `laender-luecken.md`
@@ -83,9 +79,9 @@ Monitors.
 Kürzel unten: `datenlage.ts` ist die interne Übersicht des Monitors über
 seine Quellen (`shared/utils/datenlage.ts`), `burgenland.ts`, `kaernten.ts`
 und `stmkLandtag.ts` sind Leseprogramme unter `server/utils/laender`,
-`laender.md` und `framing.md` stehen in `docs/decisions/`, die übrigen
-`.md` in diesem Ordner. „Gespeichert“ heißt: an der Kopie gelesen, die der
-Monitor beim Abruf anlegt.
+`laender.md` steht in `docs/decisions/`, `bedingungen.json` in
+`shared/data`, die übrigen `.md` in diesem Ordner. „Gespeichert“ heißt: an
+der Kopie gelesen, die der Monitor beim Abruf anlegt.
 
 ## 3. Die zehn Stellen
 
@@ -95,12 +91,12 @@ Monitor beim Abruf anlegt.
 |---|---|---|---|
 | Entwurf | Wo finde ich die Dokumente? | ja | Gesetzestext beim Parlament bei allen 488 gezählten Entwürfen der XXVII. und XXVIII. GP, 473 davon auch im RIS (eigener Speicher, 24.12.2026) |
 | Entwurf | Bleibt alles auffindbar? | ja | im RIS seit etwa 2004 (Abschnitt 6); beim Parlament alle 488 gezählten Entwürfe der XXVII. und XXVIII. GP |
-| Entwurf | Was ist an der Station passiert? | ja | Beginn bei allen 165 Entwürfen der XXVIII. GP (`framing.md`, „Measured figures“), dazu Ministerium und Titel |
+| Entwurf | Was ist an der Station passiert? | ja | Beginn bei allen 165 Entwürfen der XXVIII. GP (`bedingungen.json`), dazu Ministerium und Titel |
 | Entwurf | Was steht im Text? | ja | Gesetzestext bei allen 488 gezählten Entwürfen, Erläuterungen bei 483; ohne ein Dokument dieses Namens sind 14/ME, 55/ME, 85/ME und 88/ME (XXVII. GP) und 28/ME (XXVIII. GP) |
 | Entwurf | Womit hängt die Station zusammen? | ja, bis auf Einzelfälle | 147 von 155 Entwürfen der XXVIII. GP haben im Vorblatt einen Abschnitt zum EU-Recht (`pnpm corpus:eu`, 24.12.2026); den Rechtsakt nennt meist erst der Gesetzestext. Zwei nennen ihn nirgends: 33/ME (2025) sagt „Das Vorhaben dient der Umsetzung einer EU-Richtlinie“, 136/ME (2026) „flankierende Regelungen zu einer Richtlinie“; welche, steht weder im Vorblatt noch im Gesetzestext, in den Erläuterungen oder im Begleitschreiben |
 | Entwurf | Darf ich die Daten weiterverwenden? | Lücke belegt | im RIS CC BY 4.0; ein Entwurf der laufenden Periode (60/ME) steht nicht im RIS, in der XXVII. GP waren es 12 von 350, und für die Begutachtungsdaten des Parlaments gibt es keine Lizenz (`/quellen`) |
-| Begutachtung | Bleibt alles auffindbar? | ja | Beginn und Ende bei allen 165 Entwürfen der XXVIII. GP, auch bei den abgeschlossenen (`framing.md`); die Stellungnahmen bleiben beim Entwurf |
-| Begutachtung | Was ist an der Station passiert? | ja | Beginn und Ende bei allen 165 Entwürfen der XXVIII. GP (`framing.md`, „Measured figures“) |
+| Begutachtung | Bleibt alles auffindbar? | ja | Beginn und Ende bei allen 165 Entwürfen der XXVIII. GP, auch bei den abgeschlossenen (`bedingungen.json`); die Stellungnahmen bleiben beim Entwurf |
+| Begutachtung | Was ist an der Station passiert? | ja | Beginn und Ende bei allen 165 Entwürfen der XXVIII. GP (`bedingungen.json`) |
 | Begutachtung | Womit hängt die Station zusammen? | ja | Frist und Stellungnahmen stehen auf der Seite des Entwurfs, bei allen 482 gespeicherten Seiten der XXVII. und XXVIII. GP |
 | Begutachtung | Wie kann ich mitreden? | ja | Formular, Frist und Stellungnahmen auf der Seite des Entwurfs, dieselben 482 Seiten (`datenlage.ts`) |
 | Begutachtung | Darf ich die Daten weiterverwenden? | Lücke belegt | das Parlament nimmt alles zu Stellungnahmen von der freien Nutzung aus (`/quellen`) |
@@ -109,12 +105,12 @@ Monitor beim Abruf anlegt.
 | Regierungsvorlage | Was ist an der Station passiert? | ja | Tag des Einlangens bei allen 585 Vorlagen |
 | Regierungsvorlage | Was steht im Text? | ja | Gesetzestext und Erläuterungen bei allen 582 Vorlagen zu Gesetzen; die übrigen drei sind Staatsverträge |
 | Regierungsvorlage | Womit hängt die Station zusammen? | Lücke belegt | ein Entwurf, der als Antrag weitergeht, trägt keinen Verweis; bei zusammengeführten Entwürfen fehlt er manchmal (`datenlage.ts`) |
-| Regierungsvorlage | Wie kann ich mitreden? | Lücke belegt | 107 von 119 Vorlagen der XXVIII. GP sagen nicht, was sie aus der Begutachtung übernommen haben: 105 erwähnen sie gar nicht, 2 nur dem Namen nach (`framing.md`, Bedingung 1) |
+| Regierungsvorlage | Wie kann ich mitreden? | Lücke belegt | 107 von 119 Vorlagen der XXVIII. GP sagen nicht, was sie aus der Begutachtung übernommen haben: 105 erwähnen sie gar nicht, 2 nur dem Namen nach (`bedingungen.json`) |
 | Regierungsvorlage | Darf ich die Daten weiterverwenden? | ja | Listen CC BY 4.0, Dokumente freie Werke; Stellungnahmen ausgenommen (`/quellen`) |
 | Parlament | Wo finde ich die Dokumente? | ja | Ausschussbericht und Stenographisches Protokoll bei allen 546 Vorlagen der XXVI. bis XXVIII. GP, über die in dritter Lesung abgestimmt wurde |
 | Parlament | Bleibt alles auffindbar? | ja | beim Parlament je Gesetzgebungsperiode, dieselben 546 Vorlagen |
 | Parlament | Was ist an der Station passiert? | ja | Tag und Abstimmung in dritter Lesung bei allen 546 Vorlagen; die Abstimmung im Ausschuss steht im Ausschussbericht (474 von 474 gespeicherten Berichten zu einer Vorlage, 22.12.2026) |
-| Parlament | Was steht im Text? | Lücke belegt | bei 67 Entwürfen der XXVI. und XXVII. GP führt das Parlament die Fassungen nach Ausschuss und Nationalrat nicht (`framing.md`, „Text unverändert beschlossen“) |
+| Parlament | Was steht im Text? | Lücke belegt | bei 67 Entwürfen der XXVI. und XXVII. GP führt das Parlament die Fassungen nach Ausschuss und Nationalrat nicht (gezählt am 20.12.2026, `draftVersionsUnlisted` in `shared/utils/lawStations.ts`) |
 | Parlament | Womit hängt die Station zusammen? | ja | die Geschichtsseite der Vorlage trägt alle Schritte, dieselben 546 Vorlagen |
 | Parlament | Wie kann ich mitreden? | ja | Stellungnahme bis zum Ende des parlamentarischen Verfahrens, § 23b GOG-NR, eigenes Formular |
 | Parlament | Darf ich die Daten weiterverwenden? | ja | Listen CC BY 4.0, Dokumente freie Werke; Stellungnahmen ausgenommen (`/quellen`) |
@@ -468,7 +464,7 @@ Kurzinhalt, Würdigung).
 | alle neun Länder | Entwurf mit Frist | RIS‑Format | fehlt ganz oder teils | die Anwendung `Begut` des RIS enthält nur Entwürfe des Bundes (`docs/api-exploration.md`) |
 | alle neun Länder | Regierungsvorlage | RIS‑Format | fehlt ganz oder teils | die Anwendung `RegV` enthält nur Vorlagen des Bundes |
 | alle neun Länder | Beschlossener Text | RIS‑Format | fehlt ganz oder teils | im RIS steht erst das Gesetzblatt; in welcher Form der Text vorher steht, sagt Abschnitt 3 („Was steht im Text?“) |
-| alle neun Länder | Stellungnahmen und Verfahren | Lizenz | fehlt ganz oder teils | Abschnitt 3, letzte Frage jeder Station. Beim Verfahren ausgenommen sind die Landtage Oberösterreichs, der Steiermark, Tirols und Vorarlbergs, siehe unten. Auch bei Entwurf, Vorlage, Antrag und beschlossenem Text steht fast nirgends eine; danach fragt die Liste seit 25.12.2026 nicht mehr, weil im RIS für alles CC BY 4.0 gilt (`vision-datenstruktur.md`, Abschnitt 6) |
+| alle neun Länder | Stellungnahmen und Verfahren | Lizenz | fehlt ganz oder teils | Abschnitt 3, letzte Frage jeder Station. Beim Verfahren ausgenommen sind die Landtage Oberösterreichs, der Steiermark, Tirols und Vorarlbergs, siehe unten. Auch bei Entwurf, Vorlage, Antrag und beschlossenem Text steht fast nirgends eine; danach fragt die Liste nicht (`vision-datenstruktur.md`, Abschnitt 6) |
 | alle zehn | Stellungnahmen | gemeinsame Felder | fehlt ganz oder teils | es gibt keine gemeinsame Festlegung (`mitreden-formate-europa.md`) |
 | alle zehn | Verfahren | ELI‑DL | fehlt ganz oder teils | kein Register eines Landtags und keine Schnittstelle des Parlaments gibt ELI‑DL aus (`landtagsregister.md`, `docs/api-exploration.md`) |
 | Bund | Entwurf mit Frist | RIS‑Format | vorhanden | von den 165 Entwürfen der XXVIII. GP fehlt im RIS einer (60/ME); in der XXVII. GP waren es 12 von 350 |
@@ -543,7 +539,7 @@ Kurzinhalt, Würdigung).
 | Tirol | Verfahren | Eintrag auf data.gv.at | vorhanden | „Parlamentarische Materialien des Tiroler Landtags“; gelesen am 23.12.2026 |
 | Vorarlberg | Verfahren | Eintrag auf data.gv.at | vorhanden | „Homepage – Öffentliche Informationen und Dokumente“ des Landtags samt Landtagsinformationssystem; gelesen am 23.12.2026 |
 | Wien | Verfahren | Eintrag auf data.gv.at | fehlt ganz oder teils | kein Eintrag des Landtags; gelesen am 23.12.2026 |
-| alle zehn | Antrag von Abgeordneten | RIS‑Format | fehlt ganz oder teils | das RIS hat keine Anwendung für Anträge; Regierungsvorlagen des Bundes stehen in `RegV` (`docs/api-exploration.md`, Abschnitt 2a) |
+| alle zehn | Antrag von Abgeordneten | RIS‑Format | fehlt ganz oder teils | das RIS hat keine Anwendung für Anträge; Regierungsvorlagen des Bundes stehen in `RegV` (`docs/api-exploration.md`, „RegV“) |
 | Bund | Antrag von Abgeordneten | Text | vorhanden | auf der Seite jedes Gegenstands beim Parlament (`antraegeService.ts`) |
 | Bund | Antrag von Abgeordneten | Als Gesetzesantrag erkennbar | vorhanden | das Parlament unterscheidet `A` und `A(E)` (`docs/api-exploration.md`) |
 | Bund | Antrag von Abgeordneten | Aus welchen Klubs er kommt | vorhanden | bei allen 195 der XXVIII. GP |
@@ -611,7 +607,7 @@ Kurzinhalt, Würdigung).
 | Bundeskanzleramt | RIS für weitere Dokumente öffnen | Für Vorlagen der Länder | fehlt ganz oder teils | Anwendung `RegV`: nur der Bund |
 | Bundeskanzleramt | RIS für weitere Dokumente öffnen | Für Anträge von Abgeordneten | fehlt ganz oder teils | keine Anwendung dafür |
 | Bundeskanzleramt | RIS für weitere Dokumente öffnen | Für beschlossene Texte | fehlt ganz oder teils | keine Anwendung dafür; im RIS steht erst das Gesetzblatt |
-| Bundeskanzleramt | Felder im RIS anlegen | Wohin man schreibt | fehlt ganz oder teils | Felder der Anwendung `Begut`, gelesen am 24.12.2026 an zehn Einträgen (`docs/api-exploration.md`, Abschnitt 2) |
+| Bundeskanzleramt | Felder im RIS anlegen | Wohin man schreibt | fehlt ganz oder teils | Felder der Anwendung `Begut`, gelesen am 24.12.2026 an zehn Einträgen (`docs/api-exploration.md`, „Begut“) |
 | Bundeskanzleramt | Felder im RIS anlegen | EU‑Richtlinie beim Entwurf | fehlt ganz oder teils | dieselben zehn Einträge und zehn Vorlagen: kein `CelexNummer`; bei `LgblAuth` und `BgblAuth` gibt es das Feld |
 | Bundeskanzleramt | Felder im RIS anlegen | Station davor | fehlt ganz oder teils | die Zählung oben: drei Arten, auf die Vorlage zu verweisen, und beim Bund nur die Nummer (`vision-datenstruktur.md`, Abschnitt 1); für den Entwurf kein Feld in `RegV` |
 | Bundeskanzleramt | Felder im RIS anlegen | Verfahrensnummer | fehlt ganz oder teils | kein Feld; der Monitor ordnet über Titel, Ministerium und Datum zu (`server/utils/ris/risJoin.ts`) |
@@ -642,7 +638,7 @@ RIS am 23.12.2026. Es ist unsere Lesart, keine Rechtsauskunft.
 | Bund und Länder schicken einander ihre Entwürfe seit 1999 | Vereinbarung über einen Konsultationsmechanismus, BGBl. I Nr. 35/1999, Art. 1, gelesen. Dass ein Land seine Entwürfe auch den anderen acht schickt, steht dort nicht. |
 | Auf data.gv.at ist die Lizenz Pflichtangabe | § 5 Informationsfreiheitsgesetz und DCAT-AP AT 2.1, gelesen |
 | ELI-DL überlässt den Staaten die Arten von Fristen und Stellungnahmen | Vokabular ELI-DL, Version 3, gelesen: keine eigene Klasse für eine Begutachtung |
-| Verantwortlich für ELI-DL ist die ELI Task Force; ob eine weitere Fassung kommt, ist offen | Seite der Lösung auf Interoperable Europe, gelesen am 24.12.2026: „Owner: ELI Taskforce“, Kontakt das Amt für Veröffentlichungen der EU, „Under development“, zuletzt geändert am 17.09.2024, als archiviert gekennzeichnet. Fassung 3 ist vom 10.11.2023. Bis zum 24.12.2026 stand hier, die Betreuung sei offen: Gelesen war nur die Unterseite der Fassung, die niemanden nennt |
+| Verantwortlich für ELI-DL ist die ELI Task Force; ob eine weitere Fassung kommt, ist offen | Seite der Lösung auf Interoperable Europe, gelesen am 24.12.2026: „Owner: ELI Taskforce“, Kontakt das Amt für Veröffentlichungen der EU, „Under development“, zuletzt geändert am 17.09.2024, als archiviert gekennzeichnet. Fassung 3 ist vom 10.11.2023 |
 | Entwürfe des Bundes stehen im RIS ohne feste Adresse und ohne gemeinsame Nummer mit dem Parlament | Einträge der Anwendungen `Begut` und `RegV` des RIS (`docs/api-exploration.md`); der Monitor ordnet beide über Titel, Ministerium und Datum zu (`server/utils/ris/risJoin.ts`) |
 | Stufen der Antwort, Nummer des Verfahrens, kein gemeinsames Format | `mitreden-formate-europa.md`, Abschnitte 5.1, 5.4 und 2 |
 
@@ -655,7 +651,7 @@ Tabelle oben stützen, geprüft am 24.12.2026:
 | Das RIS wurde schon einmal für die Länder erweitert, 2014 für ihre Gesetzblätter | Handbuch der Anwendung `LgblAuth`, April 2024: Kärnten, Steiermark, Tirol und Wien seit 01.01.2014, die übrigen fünf seit 01.01.2015 |
 | Ausbau von data.gv.at für die Informationsfreiheit: geschätzt 800.000 Euro einmalig, 500.000 Euro im Jahr | Vorblatt und wirkungsorientierte Folgenabschätzung zu 2238 d.B. XXVII. GP, 2023. Das Register trägt der Bund, das Einspeisen jede Stelle selbst |
 | Erwartet wurde 2025 weit weniger | Anfragebeantwortung 1841/AB XXVIII. GP des Bundeskanzlers, 08.07.2025: beides „weit unter den in der WFA vorgesehenen Mitteln“; endgültige Kosten gab es noch keine |
-| Programmieren geht mit KI schneller | METR, 24.02.2026: 57 Entwickler, über 800 Aufgaben, 18 und 4 Prozent schneller, beides mit großer Unsicherheit; britische Regierung, 12.09.2025: 56 Minuten am Tag, selbst geschätzt. Dass ein ganzes Vorhaben dadurch im selben Maß billiger wird, zeigt keine Studie, die wir gefunden haben: Ein Teil der Zeit geht in die Prüfung. Die Seite sagt es darum nur vom Programmieren |
+| Programmieren geht mit KI schneller | METR, 24.02.2026: 57 Entwickler, über 800 Aufgaben, 18 und 4 Prozent schneller, beides mit großer Unsicherheit; britische Regierung, 12.09.2025: 56 Minuten am Tag, selbst geschätzt. Dass ein ganzes Vorhaben dadurch im selben Maß billiger wird, zeigt keine Studie, die wir gefunden haben: Ein Teil der Zeit geht in die Prüfung. Darum steht es nicht auf der Seite |
 | Ältere Entwürfe des Bundes stehen nicht im RIS | Abschnitt 6: Die ältesten Einträge gingen im Dezember 2003 in Begutachtung, dicht werden sie ab Anfang 2004. Ein einzelner nennt als Ende der Frist den 20.09.2002 (`docs/api-exploration.md`). Ob das einmal so beschlossen wurde, wissen wir nicht. Dass sie übernommen werden sollen, ist unser Vorschlag |
 | Beim Gesetzblatt wurden ältere Bestände schon ins RIS übernommen | die Schnittstelle des RIS, gelesen am 25.12.2026: Anwendung `BgblPdf` mit 32.910 Einträgen, der älteste das StGBl. Nr. 1/1945, die jüngsten von 2003; dazu `BgblAlt` mit 28.547 Einträgen bis 1940. Bei den Ländern `Lgbl` mit 21.416 Einträgen, der älteste das LGBl. Nr. 1/1946 aus Vorarlberg, und `LgblNO` mit 1.939 aus Niederösterreich. Das RIS gab es damals noch nicht, also kamen sie nachträglich hinein. Ob alle Länder dabei sind und wie es gemacht wurde, ist nicht gelesen |
 | Die Website des Parlaments zeigt dieselben Angaben, die Programme abrufen können | `/gegenstand/XXVIII/ME/81` am 24.12.2026 als Seite und mit `?json=True`: dieselben Felder, die Seite trägt sie im Quelltext |
@@ -664,14 +660,14 @@ Tabelle oben stützen, geprüft am 24.12.2026:
 | Welchen Anregungen gefolgt wurde, soll die Regierungsvorlage kurz begründen | Entschließung 200/E, Punkt 2e, gelesen; an „die Mitglieder der Bundesregierung“ gerichtet, von nicht übernommenen Anregungen sagt sie nichts |
 
 Die Beschlüsse unter „Der Weg dorthin hat schon begonnen“. Die zwei Zeilen zur
-Schweiz stehen seit 24.12.2026 nicht mehr auf der Seite:
+Schweiz stehen nicht auf der Seite:
 
 | Aussage | Beleg |
 |---|---|
 | Konsultationsmechanismus, 1999: für die Antwort sind mindestens vier Wochen vorgesehen, auch für Gemeindebund und Städtebund | BGBl. I Nr. 35/1999, Art. 1, am 24.12.2026 noch einmal gelesen: „Diese Frist darf, gerechnet ab Zustellung, nicht unterschreiten“: vier Wochen bei Gesetzesentwürfen, eine Woche bei Gesetzesvorschlägen der Bundesregierung oder einer Landesregierung (Abs. 4). Wie oft kürzer gefragt wird, ist nicht gezählt, darum „vorgesehen“ |
 | E-Recht, 2001: durchgehend elektronischer Weg vom Entwurf bis zur Kundmachung | Seite des Bundeskanzleramts zum Projekt, gelesen am 24.12.2026: Beschluss der Bundesregierung vom 06.06.2001 |
 | ELI, 2012: der Rat der EU regt feste Adressen an | Schlussfolgerungen des Rates, ABl. C 325 vom 26.10.2012; die Adressen im RIS gelten nur für kundgemachtes Recht, nicht für Entwürfe |
-| Entschließung 200/E, 2017: alle Klubs dafür | `docs/decisions/framing.md`, Tabelle der Maßstäbe; verlangt ist eine kurze Begründung, welchen Anregungen die Vorlage folgt |
+| Entschließung 200/E, 2017: alle Klubs dafür | `begutachtung-reformvorschlaege.md`; verlangt ist eine kurze Begründung, welchen Anregungen die Vorlage folgt |
 | Landesgesetzblätter im RIS, 2014: vier Länder ab 2014, fünf ab 2015 | Handbuch der Anwendung `LgblAuth`, April 2024, wie oben: Kärnten, Steiermark, Tirol und Wien seit 01.01.2014, die übrigen fünf seit 01.01.2015 |
 | Offene Daten im Parlament, 2021: Ziel und fehlende gemeinsame Nummer | Parlamentsdirektion, „Offenes Parlament – Offene Daten“, 31.05.2021, gelesen am 24.12.2026: S. 15 das Ziel im Wortlaut, S. 9 „Derzeit gibt es keinen gemeinsamen Identifikator“ mit dem RIS, S. 10 „Bessere Kompatibilität mit RIS“ unter „Umsetzbar und geplant“ |
 | Gemeinsame Angaben für data.gv.at, 2024 | DCAT-AP AT 2.1 vom 19.06.2024, gelesen am 24.12.2026: verbindlich für Einträge auf data.gv.at, erarbeitet von Arbeitsgruppen von Bund, Ländern, Städten und Gemeinden und der Cooperation OGD Österreich |
@@ -696,8 +692,8 @@ Schweiz stehen seit 24.12.2026 nicht mehr auf der Seite:
 | 264 von 264 Salzburger Regierungsvorlagen mit dem Ergebnis der Begutachtung | `docs/decisions/laender.md`, „Measured figures“; nur Vorlagen, die der Monitor einem Entwurf zuordnen konnte |
 | 4.639 Entwürfe des Bundes im RIS | Anwendung `Begut` des RIS, 23.12.2026, Gesetze und Verordnungen |
 | Entwürfe und Regierungsvorlagen des Bundes im RIS seit 2004 | Anwendungen `Begut` und `RegV` des RIS, 23.12.2026, jeweils die ältesten Einträge gelesen: Die ersten Entwürfe gingen im Dezember 2003 in Begutachtung, der älteste Beschluss einer Vorlage ist vom 11.03.2003, dicht werden beide ab Anfang 2004 |
-| Die meisten Lücken hängen an sechs Dingen, rund sieben von zehn Kästchen ohne Häkchen | gezählt aus den zehn Listen (`visionHaekchen.ts`, `visionBrocken.ts`), 25.12.2026, von `tests/vision.test.ts` gehalten: 390 Kästchen, 224 ohne Häkchen. 77-mal wartet die gemeinsame Datenstruktur auf eine Lösung für alle zehn (RIS 47, Regel 30), 34 Angaben sind für Programme gesperrt, 113 fehlen und lassen sich vom Bund oder einem Land selbst ergänzen; fünf davon brauchen ein neues Feld im RIS, beim Bund. Seit dem 26.12.2026 hat Oberösterreichs Lizenz beim Verfahren ihr Häkchen; davor waren es 225 ohne. Vor den Zeilen für ältere Dokumente (25.12.2026) waren es 350 Kästchen und 100 Angaben. Bis zum 24.12.2026 waren es 390 Kästchen und 130 Angaben: Vierzig Kästchen fragten bei Dokumenten nach einer Lizenz, die im RIS einmal für alles gilt, 30 davon waren leer. Die sechs Dinge: RIS 47, Regel 30, gesperrt 34, Verweise 17, Antworten 17, Lizenz 15, zusammen 160 |
-| 50 Staaten durchgesehen, feste Stufen in sieben | `mitreden-formate-europa.md`; zwei weitere Staaten kennen sie nur aus zweiter Hand. Die Seite nennt die Zahl nicht, nur „auch nicht anderswo in Europa“. |
+| Die meisten Lücken hängen an sechs Dingen, rund sieben von zehn Kästchen ohne Häkchen | gezählt aus den zehn Listen (`visionHaekchen.ts`, `visionBrocken.ts`), 26.12.2026, von `tests/vision.test.ts` gehalten: 390 Kästchen, 224 ohne Häkchen. 77-mal wartet die gemeinsame Datenstruktur auf eine Lösung für alle zehn (RIS 47, Regel 30), 34 Angaben sind für Programme gesperrt, 113 fehlen und lassen sich vom Bund oder einem Land selbst ergänzen; fünf davon brauchen ein neues Feld im RIS, beim Bund. Die sechs Dinge: RIS 47, Regel 30, gesperrt 34, Verweise 17, Antworten 17, Lizenz 15, zusammen 160 |
+| 50 Staaten durchgesehen, feste Stufen in sieben | `mitreden-formate-europa.md`; zwei weitere Staaten kennen sie nur aus zweiter Hand |
 
 ## 7. Was offen ist
 

@@ -1,31 +1,28 @@
 # Landtage: Gesetzgebungsperioden der neun Länder seit 2004
 
-**Stand 14.11.2026.** Forschungsnotiz zu einer Frage: Wann begann jede
-Gesetzgebungsperiode der neun Landtage, von der am 01.01.2004 laufenden bis
-zur heutigen, und wie schreibt das Land selbst ihren Namen? Die Liste filtert
-beim Bund nach den Perioden des Nationalrats (`GP_STARTS` in
-`shared/utils/gp.ts`: Beginn am Tag der konstituierenden Sitzung, Ende am Tag
-vor der nächsten); dieselbe Rechnung braucht sie je Land.
+**Stand 14.11.2026: gebaut.** Die Perioden stehen im Kalender der Listen
+(`shared/utils/periodCalendar.ts`), die des Bundes in `shared/utils/gp.ts`;
+diese Notiz ist der Beleg für jeden Beginn, und nur was hier zwei Quellen hat,
+darf dort eingetragen werden.
 
-**Methode.** Je Periode das Datum der konstituierenden Sitzung (nicht den
-Wahltag) aus der Sitzungsliste oder dem Protokoll des Landtags gelesen, dazu
-die Wikipedia-Liste der Abgeordneten dieser Periode. Wo das Land die alte
+Wann begann jede Gesetzgebungsperiode der neun Landtage, von der am
+01.01.2004 laufenden bis zur heutigen, und wie schreibt das Land selbst ihren
+Namen? Der Beginn ist wie beim Bund der Tag der konstituierenden Sitzung, das
+Ende der Tag vor der nächsten.
+
+**Woher die Daten kommen.** Je Periode das Datum der konstituierenden Sitzung
+(nicht der Wahltag) aus der Sitzungsliste oder dem Protokoll des Landtags,
+dazu die Wikipedia-Liste der Abgeordneten dieser Periode. Wo das Land die alte
 Sitzung nicht mehr online hat, ist die zweite amtliche Quelle das
 Stenographische Protokoll des **Bundesrates**: Jeder neue Landtag wählt in
 seiner ersten Sitzung die Bundesräte des Landes (Art. 35 B-VG), und der
 Landtagspräsident teilt das dem Bundesrat schriftlich mit, mit dem Tag der
 Sitzung. Diese Schreiben stehen wörtlich im Protokoll der folgenden
-Bundesratssitzung (Abschnitt „Einlauf“). Die Seiten der Länder wurden einzeln
-und langsam abgerufen; PDFs mit `pdftotext` gelesen, nicht über eine
-Zusammenfassung.
+Bundesratssitzung (Abschnitt „Einlauf“).
 
 **Beweismaß.** Ein Datum gilt als belegt, wenn zwei unabhängige Quellen
 übereinstimmen und mindestens eine amtlich ist (Landtag oder Land, Protokoll,
 Landesgesetzblatt, RIS, Parlament). Wikipedia ist nie die einzige Quelle.
-„Indirekt“ heißt: Die amtliche Quelle nennt den Tag, aber nicht ausdrücklich
-als konstituierende Sitzung (etwa der Amtsantritt der Landesregierung, die
-der neue Landtag in derselben Sitzung wählt). Solche Zeilen stehen im
-Abschnitt „Offen“, auch wenn sie in den Datenblock aufgenommen sind.
 
 **Wahltag** ist nur Gegenprobe. Wo hinter dem Wahltag „(ungeprüft)“ steht,
 wurde er für diese Notiz nicht abgerufen; er ist dann kein Beleg für
@@ -38,17 +35,19 @@ Protokoll der nnn. Sitzung des Bundesrates.
 
 ## Auf einen Blick
 
-| Land | Bezeichnung des Landes | Perioden | belegt | offen |
-|---|---|---|---|---|
-| Burgenland | „XXIII. Gesetzgebungsperiode“ | 6 (XVIII–XXIII) | 6 | – |
-| Kärnten | „33. Gesetzgebungsperiode“ | 6 (28.–33.) | 6 | – |
-| Niederösterreich | „XX. Gesetzgebungsperiode“ | 5 (XVI–XX) | 5 | – |
-| Oberösterreich | „XXIX. Gesetzgebungsperiode“, auf den Protokollseiten auch „29.“ | 4 (XXVI–XXIX) | 4 | – |
-| Salzburg | „17. Gesetzgebungsperiode“ | 6 (12.–17.) | 6 | – |
-| Steiermark | „XIX. Gesetzgebungsperiode“ | 6 (XIV–XIX) | 6 | – |
-| Tirol | „XVIII. Gesetzgebungsperiode“ | 5 (XIV–XVIII) | 5 | – |
-| Vorarlberg | „XXXII. Vorarlberger Landtag“ | 6 (XXVII–XXXII) | 6 | – |
-| Wien | „22. Wahlperiode“ | 6 (17.–22.) | 6 | – |
+Jeder Beginn ist nach diesem Maß belegt.
+
+| Land | Bezeichnung des Landes | Perioden |
+|---|---|---|
+| Burgenland | „XXIII. Gesetzgebungsperiode“ | 6 (XVIII–XXIII) |
+| Kärnten | „33. Gesetzgebungsperiode“ | 6 (28.–33.) |
+| Niederösterreich | „XX. Gesetzgebungsperiode“ | 5 (XVI–XX) |
+| Oberösterreich | „XXIX. Gesetzgebungsperiode“, auf den Protokollseiten auch „29.“ | 4 (XXVI–XXIX) |
+| Salzburg | „17. Gesetzgebungsperiode“ | 6 (12.–17.) |
+| Steiermark | „XIX. Gesetzgebungsperiode“ | 6 (XIV–XIX) |
+| Tirol | „XVIII. Gesetzgebungsperiode“ | 5 (XIV–XVIII) |
+| Vorarlberg | „XXXII. Vorarlberger Landtag“ | 6 (XXVII–XXXII) |
+| Wien | „22. Wahlperiode“ | 6 (17.–22.) |
 
 Die am 01.01.2004 laufende Periode ist je Land die erste Zeile. In
 Niederösterreich (XVI ab 24.04.2003), Oberösterreich (XXVI ab 23.10.2003) und
@@ -212,7 +211,7 @@ selbst abrufbar und wurde gelesen.
 |---|---|---|---|---|---|---|
 | XIV | XIV. Gesetzgebungsperiode | 21.10.2003 | 28.09.2003 (ungeprüft) | BR 702 (06.11.2003): „Betreff: Konstituierende Sitzung des Tiroler Landtages am 21. Oktober 2003“ | WP | Vorzeitig beendet: Auflösungsbeschluss 20.03.2008 (Tätigkeitsbericht 2008 des Landesrechnungshofs, Suchauszug). Die WP-Liste zu XIII nennt als Ende „Angelobung des Landtags der XV. Gesetzgebungsperiode am 21. Oktober 2003“, gemeint ist XIV. |
 | XV | XV. Gesetzgebungsperiode | 01.07.2008 | 08.06.2008 (Wikipedia-Spiegel) | BR 758 (22.07.2008): „Konstituierende Sitzung des Tiroler Landtages am 1. Juli 2008“ | WP | – |
-| XVI | XVI. Gesetzgebungsperiode | 24.05.2013 | 28.04.2013 (Wikipedia, Suchauszug) | BR 821 (06.06.2013), Schreiben des Landtagspräsidenten vom 24.05.2013 (im Protokoll als Bild beigelegt, das Bild gelesen): „Der Tiroler Landtag hat in seiner 1. (Konstituierenden) Sitzung am 24. Mai 2013 mit sofortiger Wirksamkeit nachstehende Mitglieder sowie Ersatzmitglieder des Bundesrates gewählt“ | WP: „Die erste Sitzung des Tiroler Landtags in dieser Periode fand am 24. Mai 2013 statt.“ | Nachrecherche 14.11.2026, vorher nur indirekt belegt. Eingangsstempel der Parlamentsdirektion ebenfalls 24.05.2013. Das Videoarchiv („24.05.2013 – Vormittag“) passt dazu. |
+| XVI | XVI. Gesetzgebungsperiode | 24.05.2013 | 28.04.2013 (Wikipedia, Suchauszug) | BR 821 (06.06.2013), Schreiben des Landtagspräsidenten vom 24.05.2013 (im Protokoll als Bild beigelegt, das Bild gelesen): „Der Tiroler Landtag hat in seiner 1. (Konstituierenden) Sitzung am 24. Mai 2013 mit sofortiger Wirksamkeit nachstehende Mitglieder sowie Ersatzmitglieder des Bundesrates gewählt“ | WP: „Die erste Sitzung des Tiroler Landtags in dieser Periode fand am 24. Mai 2013 statt.“ | Eingangsstempel der Parlamentsdirektion ebenfalls 24.05.2013. Das Videoarchiv („24.05.2013 – Vormittag“) passt dazu. |
 | XVII | XVII. Gesetzgebungsperiode | 28.03.2018 | 25.02.2018 (ungeprüft) | Landtag, „Überblick Landtagssitzungen“: erste Sitzung 28. März 2018; Ankündigung „Konstituierende Sitzung der XVII. Gesetzgebungsperiode“, „Mittwoch, 28.03.2018, 10:30 Uhr“ | WP | Vorzeitig beendet: Selbstauflösung 24.06.2022 (WP). |
 | XVIII | XVIII. Gesetzgebungsperiode | 25.10.2022 | 25.09.2022 (WP) | Landtag, „Überblick Landtagssitzungen“: „1. (Konstituierende) Sitzung“ 25. Oktober 2022 | WP | – |
 
@@ -244,19 +243,18 @@ Landtags, `suche.vorarlberg.at/VLR/vlr_gov.nsf`; die Startadresse leitet auf
 (`…/vlr_gov.nsf/alldocs?SearchView&Query=…`) und die Dokumente
 (`…/vlr_gov.nsf/0/<ID>?OpenDocument`, PDF unter `…/0/<ID>/$FILE/…`)
 antworten aber direkt. Jede konstituierende Sitzung ab 1999 ist dort mit
-Protokoll verzeichnet (Nachrecherche 14.11.2026); das Protokoll ist die
-amtliche Quelle 1. Die Übersicht „Vorarlberger Landesregierungen seit 1945“
-des Vorarlberger Landesarchivs (Verba volant Nr. 99, Stand 06.11.2024) war
-vorher der einzige amtliche, aber nur **indirekte** Beleg; für 2004 nennt
-sie einen falschen Tag (siehe XXVIII) und ist für diese Notiz kein Beleg mehr.
+Protokoll verzeichnet; das Protokoll ist die amtliche Quelle 1. Die Übersicht
+„Vorarlberger Landesregierungen seit 1945“ des Vorarlberger Landesarchivs
+(Verba volant Nr. 99, Stand 06.11.2024) ist kein Beleg: Für 2004 nennt sie
+einen falschen Tag (siehe XXVIII).
 
 | Periode | Bezeichnung des Landes | konstituierende Sitzung | Wahltag | Quelle 1 | Quelle 2 | Anmerkung |
 |---|---|---|---|---|---|---|
 | XXVII | XXVII. Vorarlberger Landtag | 05.10.1999 | **widersprüchlich:** 19.09.1999 (Landtagsprotokoll: „Das Vorarlberger Volk hat am 19. September 1999 die Damen und Herren Abgeordneten … gewählt“), 13.09.1999 (Landesarchiv), 15.09.1999 (WP) | Landtag, LIS: „Niederschrift der 1. (Konstituierenden) Sitzung des XXVII. Vorarlberger Landtages am 05.10.1999“; Protokoll: „Konstituierende Sitzung vom 5.10.1999 … Die erste Sitzung des XXVII. Vorarlberger Landtages ist eröffnet.“ | WP: „Die Abgeordneten des 27. Vorarlberger Landtags wurden in der konstituierenden Sitzung am 5. Oktober 1999 angelobt“ | Das LIS führt die Niederschrift in Teilen; gelesen wurde „Teil 2“, der mit der Eröffnung beginnt. Landesarchiv („Sausgruber 2“ ab 5. Oktober 1999) stimmt überein. |
-| XXVIII | XXVIII. Vorarlberger Landtag | 05.10.2004 | 19.09.2004 (Landtagsprotokoll: „am 19. September … gewählt“; Landesarchiv; WP) | Landtag, LIS, Protokoll: „1. (Konstituierende) Sitzung des XXVIII. Vorarlberger Landtages im Jahr 2004 am Dienstag, 05.10.2004, 10.00 Uhr“; Tagesordnung u. a. „3. Wahl der Landesregierung“ | BR 713 (07.10.2004), Schreiben des Landtagspräsidenten vom 05.10.2004: „der XXVIII. Vorarlberger Landtag in seiner 1. Sitzung in diesem Jahr am 05.10.2004“ | **Vorher strittig, jetzt belegt** durch zwei amtliche Quellen. Falsch sind: WP („in der konstituierenden Sitzung am 20. September 2004 angelobt“, ein Tag nach der Wahl) und Landesarchiv („Sausgruber 3“ ab 1. Oktober 2004); die Regierung wurde laut Protokoll erst in der Sitzung vom 05.10. gewählt. Das Protokoll nennt die Frist: Art. 17 der Landesverfassung, „spätestens am dritten Dienstag nach dem Wahltag“. |
-| XXIX | XXIX. Vorarlberger Landtag | 14.10.2009 | 20.09.2009 (Landesarchiv, WP) | Landtag, LIS: „1. (Konstituierende) Sitzung des XXIX. Vorarlberger Landtages im Jahre 2009 am 14.10.2009“; Protokoll: „1. (Konstituierende) LT-Sitzung vom 14.10.2009“ | WP: „in der konstituierenden Sitzung am 14. Oktober 2009 angelobt“ | Vorher nur indirekt belegt. Landesarchiv („Sausgruber 4 / Wallner 1“ ab 14. Oktober 2009) stimmt überein. |
-| XXX | XXX. Vorarlberger Landtag | 15.10.2014 | 21.09.2014 (Landesarchiv, WP) | Landtag, LIS, Protokoll: „1. Sitzung des XXX. Vorarlberger Landtags (Konstituierende Sitzung) Mittwoch, 15. Oktober 2014, 10.00 Uhr“ | WP: „Der XXX. Vorarlberger Landtag wurde in der konstituierenden Sitzung am 15. Oktober 2014 angelobt.“ | Vorher nur indirekt belegt. Landesarchiv („Wallner 2“) stimmt überein. |
-| XXXI | XXXI. Vorarlberger Landtag | 06.11.2019 | 13.10.2019 (Landesarchiv, WP) | Landtag, LIS: „1. (Konstituierende) Sitzung des XXXI. Vorarlberger Landtags am 6. November 2019“; Protokoll: „1. (Konstituierende) Sitzung des XXXI. Vorarlberger Landtags im Jahr 2019 Mittwoch, 6. November, 10.00 Uhr“ | WP: „Die konstituierende Sitzung des Landtags mit der Wahl und Angelobung der Landesregierung Wallner III fand am 6. November 2019 statt.“ | Vorher nur indirekt belegt. Landesarchiv („Wallner 3“) stimmt überein. |
+| XXVIII | XXVIII. Vorarlberger Landtag | 05.10.2004 | 19.09.2004 (Landtagsprotokoll: „am 19. September … gewählt“; Landesarchiv; WP) | Landtag, LIS, Protokoll: „1. (Konstituierende) Sitzung des XXVIII. Vorarlberger Landtages im Jahr 2004 am Dienstag, 05.10.2004, 10.00 Uhr“; Tagesordnung u. a. „3. Wahl der Landesregierung“ | BR 713 (07.10.2004), Schreiben des Landtagspräsidenten vom 05.10.2004: „der XXVIII. Vorarlberger Landtag in seiner 1. Sitzung in diesem Jahr am 05.10.2004“ | Zwei amtliche Quellen. Falsch sind: WP („in der konstituierenden Sitzung am 20. September 2004 angelobt“, ein Tag nach der Wahl) und Landesarchiv („Sausgruber 3“ ab 1. Oktober 2004); die Regierung wurde laut Protokoll erst in der Sitzung vom 05.10. gewählt. Das Protokoll nennt die Frist: Art. 17 der Landesverfassung, „spätestens am dritten Dienstag nach dem Wahltag“. |
+| XXIX | XXIX. Vorarlberger Landtag | 14.10.2009 | 20.09.2009 (Landesarchiv, WP) | Landtag, LIS: „1. (Konstituierende) Sitzung des XXIX. Vorarlberger Landtages im Jahre 2009 am 14.10.2009“; Protokoll: „1. (Konstituierende) LT-Sitzung vom 14.10.2009“ | WP: „in der konstituierenden Sitzung am 14. Oktober 2009 angelobt“ | Landesarchiv („Sausgruber 4 / Wallner 1“ ab 14. Oktober 2009) stimmt überein. |
+| XXX | XXX. Vorarlberger Landtag | 15.10.2014 | 21.09.2014 (Landesarchiv, WP) | Landtag, LIS, Protokoll: „1. Sitzung des XXX. Vorarlberger Landtags (Konstituierende Sitzung) Mittwoch, 15. Oktober 2014, 10.00 Uhr“ | WP: „Der XXX. Vorarlberger Landtag wurde in der konstituierenden Sitzung am 15. Oktober 2014 angelobt.“ | Landesarchiv („Wallner 2“) stimmt überein. |
+| XXXI | XXXI. Vorarlberger Landtag | 06.11.2019 | 13.10.2019 (Landesarchiv, WP) | Landtag, LIS: „1. (Konstituierende) Sitzung des XXXI. Vorarlberger Landtags am 6. November 2019“; Protokoll: „1. (Konstituierende) Sitzung des XXXI. Vorarlberger Landtags im Jahr 2019 Mittwoch, 6. November, 10.00 Uhr“ | WP: „Die konstituierende Sitzung des Landtags mit der Wahl und Angelobung der Landesregierung Wallner III fand am 6. November 2019 statt.“ | Landesarchiv („Wallner 3“) stimmt überein. |
 | XXXII | XXXII. Vorarlberger Landtag | 06.11.2024 | 13.10.2024 (Landesarchiv, WP) | Schreiben der Landtagsdirektion an den Bundesrat, 06.11.2024 (2305/GO-BR/2024): „der XXXII. Vorarlberger Landtag in seiner 1. Sitzung in diesem Jahr am 6. November 2024“; Landesarchiv „Wallner 4“ seit 6. November 2024 | WP | – |
 
 Quellen:
@@ -297,11 +295,9 @@ Quellen:
 
 ## Bund: Gesetzgebungsperioden XIV bis XIX
 
-**Stand 14.11.2026.** `GP_STARTS` in `shared/utils/gp.ts` beginnt bei XX
-(15.01.1996). Je Periode die Seite der 1. Sitzung des Nationalrats auf
+Je Periode die Seite der 1. Sitzung des Nationalrats auf
 `parlament.gv.at` (`/gegenstand/<GP>/NRSITZ/1`, Titel „1. Sitzung des
-Nationalrats vom …“) und das gescannte Stenographische Protokoll mit
-`pdftotext` gelesen; jedes nennt im Kopf die Periode, den Tag und als
+Nationalrats vom …“) und das gescannte Stenographische Protokoll; jedes nennt im Kopf die Periode, den Tag und als
 Tagesordnung „1. Angelobung der Abgeordneten“ und „2. Wahl des Präsidenten“.
 Die 1. Sitzung einer Periode ist damit ausdrücklich die konstituierende.
 Quelle 2 ist die Tabelle der Gesetzgebungsperioden im WP-Artikel
@@ -346,128 +342,10 @@ Quellen:
 
 ## Offen
 
-| Land | Periode | Problem | was es schließen würde |
-|---|---|---|---|
-| Vorarlberg | XXVII | Wahltag widersprüchlich: 19.09.1999 (Protokoll der konstituierenden Sitzung), 13.09. (Landesarchiv), 15.09. (WP). Der Beginn der Periode ist davon nicht berührt. | nur Gegenprobe; Wahlergebnis des Landes 1999 |
-| alle | Wahltage mit „(ungeprüft)“ | nicht abgerufen; nur Gegenprobe | – |
-
-Am 14.11.2026 aus „Offen“ entfernt, weil jetzt direkt amtlich belegt:
-Tirol XVI (Schreiben des Landtagspräsidenten in BR 821, als Bild gelesen),
-Vorarlberg XXVIII (Protokoll des Landtags und BR 713, beide 05.10.2004)
-und Vorarlberg XXVII, XXIX, XXX, XXXI (Protokolle des Landtags im LIS).
-
-## Vorschlag für die Datenform
-
-Nur Zeilen, deren Beginn zwei übereinstimmende Quellen haben, eine davon
-amtlich. Seit 14.11.2026 gilt das für jede Zeile des Blocks: Vorarlberg
-XXVIII (Beginn 05.10.2004), Tirol XVI und Vorarlberg XXVII, XXIX bis XXXI
-sind direkt amtlich belegt und stehen im Kalender
-(`shared/utils/periodCalendar.ts`). `land` wie `LAND_CODES` in `shared/utils/laender.ts`; `period`
-ist die Ziffer, wie das Land sie schreibt, `noun` und `style` je Land, damit
-die Anzeige („XXIII. Gesetzgebungsperiode“, „22. Wahlperiode“, „XXXII.
-Vorarlberger Landtag“) aus den Daten kommt und nicht aus einer Bedingung im
-Code. Das Ende einer Periode ist wie beim Bund der Vortag des nächsten Beginns
-und wird nicht gespeichert.
-
-```ts
-const LAND_PERIOD_NAMING = {
-  bgld: { style: 'roman', noun: 'Gesetzgebungsperiode' },
-  ktn: { style: 'arabic', noun: 'Gesetzgebungsperiode' },
-  noe: { style: 'roman', noun: 'Gesetzgebungsperiode' },
-  ooe: { style: 'roman', noun: 'Gesetzgebungsperiode' },
-  sbg: { style: 'arabic', noun: 'Gesetzgebungsperiode' },
-  stmk: { style: 'roman', noun: 'Gesetzgebungsperiode' },
-  t: { style: 'roman', noun: 'Gesetzgebungsperiode' },
-  vbg: { style: 'roman', noun: 'Vorarlberger Landtag' },
-  w: { style: 'arabic', noun: 'Wahlperiode' },
-} as const
-
-const LAND_PERIOD_STARTS = [
-  { land: 'bgld', period: 'XVIII', start: '2000-12-28' },
-  { land: 'bgld', period: 'XIX', start: '2005-10-25' },
-  { land: 'bgld', period: 'XX', start: '2010-06-24' },
-  { land: 'bgld', period: 'XXI', start: '2015-07-09' },
-  { land: 'bgld', period: 'XXII', start: '2020-02-17' },
-  { land: 'bgld', period: 'XXIII', start: '2025-02-06' },
-
-  { land: 'ktn', period: '28', start: '1999-04-08' },
-  { land: 'ktn', period: '29', start: '2004-03-31' },
-  { land: 'ktn', period: '30', start: '2009-03-31' },
-  { land: 'ktn', period: '31', start: '2013-03-28' },
-  { land: 'ktn', period: '32', start: '2018-04-12' },
-  { land: 'ktn', period: '33', start: '2023-04-13' },
-
-  { land: 'noe', period: 'XVI', start: '2003-04-24' },
-  { land: 'noe', period: 'XVII', start: '2008-04-10' },
-  { land: 'noe', period: 'XVIII', start: '2013-04-24' },
-  { land: 'noe', period: 'XIX', start: '2018-03-22' },
-  { land: 'noe', period: 'XX', start: '2023-03-23' },
-
-  { land: 'ooe', period: 'XXVI', start: '2003-10-23' },
-  { land: 'ooe', period: 'XXVII', start: '2009-10-23' },
-  { land: 'ooe', period: 'XXVIII', start: '2015-10-23' },
-  { land: 'ooe', period: 'XXIX', start: '2021-10-23' },
-
-  { land: 'sbg', period: '12', start: '1999-04-27' },
-  { land: 'sbg', period: '13', start: '2004-04-28' },
-  { land: 'sbg', period: '14', start: '2009-04-22' },
-  { land: 'sbg', period: '15', start: '2013-06-19' },
-  { land: 'sbg', period: '16', start: '2018-06-13' },
-  { land: 'sbg', period: '17', start: '2023-06-14' },
-
-  { land: 'stmk', period: 'XIV', start: '2000-11-07' },
-  { land: 'stmk', period: 'XV', start: '2005-10-25' },
-  { land: 'stmk', period: 'XVI', start: '2010-10-21' },
-  { land: 'stmk', period: 'XVII', start: '2015-06-16' },
-  { land: 'stmk', period: 'XVIII', start: '2019-12-17' },
-  { land: 'stmk', period: 'XIX', start: '2024-12-18' },
-
-  { land: 't', period: 'XIV', start: '2003-10-21' },
-  { land: 't', period: 'XV', start: '2008-07-01' },
-  { land: 't', period: 'XVI', start: '2013-05-24' },
-  { land: 't', period: 'XVII', start: '2018-03-28' },
-  { land: 't', period: 'XVIII', start: '2022-10-25' },
-
-  { land: 'vbg', period: 'XXVII', start: '1999-10-05' },
-  { land: 'vbg', period: 'XXVIII', start: '2004-10-05' },
-  { land: 'vbg', period: 'XXIX', start: '2009-10-14' },
-  { land: 'vbg', period: 'XXX', start: '2014-10-15' },
-  { land: 'vbg', period: 'XXXI', start: '2019-11-06' },
-  { land: 'vbg', period: 'XXXII', start: '2024-11-06' },
-
-  { land: 'w', period: '17', start: '2001-04-27' },
-  { land: 'w', period: '18', start: '2005-11-18' },
-  { land: 'w', period: '19', start: '2010-11-25' },
-  { land: 'w', period: '20', start: '2015-11-24' },
-  { land: 'w', period: '21', start: '2020-11-24' },
-  { land: 'w', period: '22', start: '2025-06-10' },
-] as const
-```
-
-Die Reihen für Tirol (ab XIV, 21.10.2003) und Vorarlberg (ab XXVII,
-05.10.1999) sind lückenlos. Die Regel bleibt: Fehlt eine Periode, führt und
-benennt der Code sie als Lücke und verlängert nicht die vorige; ein Entwurf
-aus dieser Zeit fiele sonst still in die falsche Periode. Eine Periode vor
-einer Lücke wird deshalb nicht eingetragen.
-
-## Was nicht erreichbar war
-
-- `landtag.ktn.gv.at` gibt es nicht (DNS); der Kärntner Landtag liegt unter
-  `ktn.gv.at/Politik/Landtag`.
-- `bgld-landtag.at` hat kein Archiv der XVIII. Periode (404 unter dem Muster
-  der anderen).
-- Salzburg: Protokoll der 1. Sitzung der 13. Periode unter keinem erprobten
-  Dateinamen; das Verzeichnis antwortet 403.
-- Tirol: die Broschüre des Landtags und das LGBl-PDF 25/2013 kamen leer bzw.
-  als HTML zurück; Sitzungen vor 2018 führt der Landtag nicht.
-- Vorarlberg: `vorarlberg.at/-/landtag` gibt 404. Die Sitzungsprotokolle
-  liegen im LIS (`suche.vorarlberg.at/VLR/vlr_gov.nsf`, Suchansicht und
-  Dokumente direkt abrufbar, siehe Vorarlberg); bei der ersten Recherche
-  nicht gefunden.
-- Tirol: das Schreiben in BR 821 ist kein Text, aber als Bilddatei abrufbar
-  (`…/BRSITZ00821__326333_image003.jpg`).
-- Oberösterreich: die Protokoll-PDFs der 1. Sitzung von XXVIII und XXIX sind
-  nur über Sitzungs-URLs mit Session-ID verlinkt; gelesen wurde die
-  Listenseite, nicht das PDF.
-- Keines der Länder hat mit 403 gesperrt; die PALLAST-Seiten der Steiermark
-  wurden nicht gebraucht.
+- **Wahltage** mit „(ungeprüft)“ sind nicht abgerufen; sie sind nur
+  Gegenprobe. Für Vorarlberg XXVII widersprechen sich die Quellen (19.09.1999
+  im Protokoll der konstituierenden Sitzung, 13.09. im Landesarchiv, 15.09.
+  bei Wikipedia); der Beginn der Periode ist davon nicht berührt.
+- **Eine ältere Periode, die dazukommt,** braucht dasselbe Maß. Fehlt eine
+  dazwischen, wird auch keine davor eingetragen: Ein Entwurf aus dieser Zeit
+  fiele sonst still in die falsche Periode.

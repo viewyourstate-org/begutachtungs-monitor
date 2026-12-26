@@ -1,8 +1,12 @@
 # Mitreden als Daten: Gibt es dafür in Europa ein Format?
 
-**Stand 23.12.2026.** Durchgesehen: 50 Staaten, die Regierung überall, das
-Parlament, soweit es zugänglich war (Abschnitt 8), dazu die Standards und
-Programme, die über eine einzelne Stelle hinausreichen.
+**Stand 23.12.2026.** Die Empfehlung steht seit 25.12.2026 ausgearbeitet in
+`vision-datenstruktur.md` und auf `/vision`; hier stehen die Belege, welcher
+Staat was als Daten herausgibt.
+
+Durchgesehen: 50 Staaten, die Regierung überall, das Parlament, soweit es
+zugänglich war (Abschnitt 8), dazu die Standards und Programme, die über eine
+einzelne Stelle hinausreichen.
 
 Wie sicher eine Angabe ist, steht dabei. **Gemessen:** Antwort selbst geholt
 und angesehen. **Gelesen:** Beschreibung, Rechtstext oder Programmcode selbst
@@ -43,8 +47,7 @@ Dinge helfen trotzdem weiter:
    Ministerium und stehen dort nicht.
 
 **Empfehlung:** kein eigener Standard, sondern eine österreichische
-Festlegung auf der Grundlage von ELI-DL: welche Angaben Pflicht sind und vier
-kurze Wertelisten (Abschnitt 6).
+Festlegung auf der Grundlage von ELI-DL (Abschnitt 6).
 
 ## 3. Lizenz
 
@@ -52,7 +55,7 @@ kurze Wertelisten (Abschnitt 6).
 
 | Quelle | Lizenz |
 |---|---|
-| ELI-DL | in der Datei selbst steht keine; laut Suchergebnis steht Fassung 3 unter der EUPL 1.2, der offenen Lizenz der EU (zweite Hand). Vor einer Übernahme nachlesen |
+| ELI-DL | EUPL 1.2, die offene Lizenz der EU, laut Seite der Fassung 3; in der Datei selbst steht keine. Was noch zu prüfen ist: `vision-datenstruktur.md`, Abschnitt 5 |
 | JOLux, XBeteiligung, Citizen Space | nicht gefunden |
 | GOV.UK | Inhalte: Open Government Licence v3.0. Für das Schema nicht geprüft |
 | Norwegen (Regierung, Storting) | NLOD, die norwegische Lizenz für offene Daten |
@@ -201,60 +204,36 @@ warum es endete, ist nicht belegt. Unser Schluss: Ein Format braucht eine
 Stelle, die bleibt. Und Luxemburg zeigt, dass ein Feld nichts hilft, solange
 es niemand ausfüllen muss.
 
-## 6. Optionen
+## 6. Empfehlung, und was dagegen sprach
 
-### 6.1 Worauf aufbauen?
-
-| | Weg | Aufwand | Urteil |
-|---|---|---|---|
-| **A** | **Österreichische Festlegung auf der Grundlage von ELI-DL**: Pflichtangaben und vier Wertelisten | eine Einigung von Bund und Ländern und einige Seiten Beschreibung (Schätzung). Dazu der Umbau bei jeder Stelle, die veröffentlicht; nicht erhoben | **empfohlen.** Das RIS verwendet ELI schon für geltendes Recht und Gesetzblätter, für Entwürfe noch nicht. Alle drei Teile haben ihren Platz, die Wertelisten sind ausdrücklich Sache der Staaten. Was fehlt (wohin man schreibt, Einverständnis), ergänzt die Festlegung |
-| B | JOLux übernehmen wie die Schweiz | Umbau auf ein Modell mit über 1.100 Begriffen, Lizenz ungeklärt | nein. Für die Antwort je Stellungnahme hat es keinen Platz, für Paragraph und Art des Absenders auch nicht |
-| C | auf einen europäischen Standard warten | keiner | nein. Es wurde niemand gefunden, der an einem arbeitet |
-
-**Risiko bei A:** Die letzte Fassung von ELI-DL ist vom 10.11.2023, und ihre
-Projektseite trägt laut Suchergebnis den Vermerk „Archived" (zweite Hand). Das
-Amt für Veröffentlichungen der EU führt ELI-DL am 23.12.2026 weiter in seiner
-Liste (gemessen). Wer es heute pflegt, ist vor einer Festlegung zu klären.
-
-Die Pflichtangaben bei A:
-
-| Teil | Angaben | Vorbild |
-|---|---|---|
-| **Fenster** | Art, Entwurf, Stelle, Beginn, Ende (oder „bis das Verfahren endet"), wohin man schreibt | RIS, Parlament; für die Adresse GOV.UK |
-| **Stellungnahme** | eigene Adresse, Tag, Organisation oder Privatperson, Entwurf, wenn genannt der Paragraph, öffentlich oder nicht, Weiterverwendung erlaubt oder nicht | Parlament; für den Paragraphen und das Einverständnis das deutsche Wirtschaftsministerium |
-| **Antwort** | Anregung, aus welchen Stellungnahmen, Ergebnis, Begründung | Kroatien, Slowakei, Lettland |
-
-Die vier Wertelisten:
-
-- **Art des Fensters:** Vorbegutachtung (die Runde vor der eigentlichen
-  Begutachtung) · Begutachtung · Stellungnahme zur Vorlage · Stellungnahme zum
-  Antrag;
-- **Stand:** geplant · läuft · beendet, Ergebnis offen · Ergebnis liegt vor ·
-  zurückgezogen;
-- **Ergebnis:** gefolgt · teilweise gefolgt · nicht gefolgt · zur Kenntnis
-  genommen;
-- **Veröffentlichung:** mit Namen · ohne Namen · nicht öffentlich.
-
-### 6.2 Wie antworten?
-
-| | Weg | Aufwand | Urteil |
-|---|---|---|---|
-| **A** | **je Anregung, gleichlautende zusammen**, mit vier Werten und Begründung | Arbeit beim Schreiben der Vorlage. Der Nationalrat hat schon 2017 darum ersucht (Entschließung 200/E, Punkt 2e). Von 119 Vorlagen der laufenden Periode, die einen Entwurf hatten, sagen es 12, und nur bei einzelnen Bestimmungen (`docs/decisions/framing.md`) | **empfohlen** |
-| B | je Stellungnahme, wie in Kroatien | bei Tausenden gleichen Einsendungen nicht leistbar | nur für Organisationen denkbar |
-| C | ein Bericht über alle, wie in der Schweiz | am geringsten | zu wenig: Was aus der einzelnen Anregung wurde, bleibt Text |
-
-### 6.3 Wie hängen die Stationen zusammen?
-
-| | Weg | Aufwand | Urteil |
-|---|---|---|---|
-| **A** | **Verweis zurück und eine gemeinsame Nummer**, die die erste Station vergibt | eine Angabe mehr je Station | **empfohlen.** ELI-DL hat dafür den Eintrag für das Verfahren |
-| B | nur der Verweis zurück | keiner | geht, reißt aber ab, wenn eine Station ihn vergisst |
-| C | Verweise nach vorne nachtragen | jede Stelle muss Altes ändern | nein |
+1. **Eine österreichische Festlegung auf der Grundlage von ELI-DL.** Das RIS
+   verwendet ELI schon für geltendes Recht und Gesetzblätter, für Entwürfe
+   noch nicht. Alle drei Teile haben in ELI-DL ihren Platz, die Wertelisten
+   sind ausdrücklich Sache der Staaten. Was fehlt (wohin man schreibt, das
+   Einverständnis), ergänzt die Festlegung.
+   - Nicht JOLux wie die Schweiz: ein Modell mit über 1.100 Begriffen, ohne
+     Platz für die Antwort je Stellungnahme, für den Paragraphen und für die
+     Art des Absenders, Lizenz ungeklärt.
+   - Nicht warten: Es wurde niemand gefunden, der an einem europäischen
+     Standard dafür arbeitet.
+   - Das Risiko: Die letzte Fassung von ELI-DL ist vom 10.11.2023, ihre
+     Projektseite ist als archiviert gekennzeichnet. Verantwortlich ist die
+     ELI Task Force, und das Amt für Veröffentlichungen der EU führt ELI-DL
+     weiter in seiner Liste (gelesen am 23. und 24.12.2026).
+2. **Eine Antwort je Anregung, gleichlautende zusammen,** mit vier Stufen und
+   Begründung. Der Nationalrat hat schon 2017 darum ersucht (Entschließung
+   200/E, Punkt 2e).
+   - Nicht je Stellungnahme wie in Kroatien: bei Tausenden gleichen
+     Einsendungen nicht leistbar.
+   - Nicht ein Bericht über alle wie in der Schweiz: Was aus der einzelnen
+     Anregung wurde, bliebe Text.
+3. **Ein Verweis zurück und eine gemeinsame Nummer,** die die erste Station
+   vergibt. Der Verweis allein reißt ab, wenn eine Station ihn vergisst;
+   Verweise nach vorne müsste jede Stelle nachtragen.
 
 ## 7. Offene Fragen
 
-- Lizenz von JOLux und XBeteiligung; die von ELI-DL an der Quelle nachlesen.
-- Wer ELI-DL heute pflegt und ob eine neue Fassung kommt.
+- Ob eine weitere Fassung von ELI-DL kommt.
 - Ob Estlands neues System die Stellungnahmen so herausgibt, wie sein Code es
   vorsieht. Das zeigt die erste Runde. Dasselbe ist in Serbien und in der
   Slowakei offen.

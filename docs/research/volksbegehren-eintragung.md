@@ -1,140 +1,150 @@
-# Volksbegehren: Was die Station „Eintragung" zeigen kann
+# Volksbegehren: Eintragung, und was das Innenministerium veröffentlicht
 
-**Stand: 08.12.2026.** Ergänzt `volksbegehren.md` (§ 5.5, § 5.6, gemessen
-am 05./06.09.2026) um eine einzelne Frage. Gemessen an den Beilagen aller
-Volksbegehren der Gesetzgebungsperioden XXII bis XXVIII, die der Monitor
-verfolgt, einmal abgerufen am 08.12.2026 über `scripts/lib/http.ts`.
+**Status:** Gemessen am 08.12. und 13.12.2026. Gebaut ist seit 08.12.2026 die
+Station „Eintragung" mit der Zahl der gültigen Eintragungen aus der Beilage
+des Nationalrats (`volksbegehrenResult`, `registrationStep`). Den
+Eintragungszeitraum verlinkt der Monitor nur; ihn zu zeigen ist empfohlen und
+nicht entschieden („Nicht gebaut", unten).
 
-## 1. Frage
+**Frage:** Wann wurde für ein Volksbegehren eingetragen, wie viele Menschen
+haben es unterschrieben, wo steht das amtlich, und darf der Monitor es
+übernehmen? Der Weg danach, im Nationalrat: `volksbegehren.md`.
 
-Seit 08.12.2026 beginnt der Weg eines Volksbegehrens auf seiner Seite mit
-der Station „Eintragung" (`registrationStep` in
-`app/utils/anliegenView.ts`). Sie sagt nur, dass Unterstützung und
-Eintragung beim Bundesministerium für Inneres liegen, und verlinkt dessen
-Tabelle „Alle Volksbegehren der zweiten Republik". Kann der Monitor dort
-selbst zeigen, wann eingetragen wurde und wie viele Menschen ein
-Volksbegehren unterschrieben haben?
+## Lizenz
 
-## 2. Kurze Antwort
-
-Ja, die Zahl ohne neue Quelle: Die Beilage des Nationalrats, aus der der
-Monitor schon den Wortlaut liest, druckt das Ergebnis der
-Bundeswahlbehörde ab, mit der Summe für ganz Österreich. Sie steht in allen
-53 Beilagen, die als HTML vorliegen. Den Eintragungszeitraum nennt die
-Beilage nicht; ihn führt nur die Tabelle des Innenministeriums, die keine
-Lizenz nennt, keine Kennung trägt und nur über den Titel zuzuordnen wäre.
-Empfehlung: die Zahl aus der Beilage zeigen, den Zeitraum weiter
-verlinken.
-
-## 3. Lizenz
-
-| Quelle | Was sie trägt | Lizenz |
+| Quelle | Was sie trägt | Bedingung, wörtlich, mit Ort |
 |---|---|---|
-| Beilage des Nationalrats zum Volksbegehren (`/dokument/<GP>/I/<nr>/fnameorig_….html`) | Abschnitt 3: die Feststellung der Bundeswahlbehörde mit dem „Ergebnis der Eintragungen" je Land und für Österreich; seit 2018 Abschnitt 4 mit Unterstützungserklärungen und Eintragungen getrennt | Eine Druckschrift des Nationalrats. Das Ergebnis ist eine amtliche Verlautbarung der Bundeswahlbehörde („kundgemachte Ermittlung und Feststellung", § 14 und § 16 VoBeG 2018) und damit nach unserer Lesart ein freies Werk (§ 7 Abs. 1 UrhG, „Bekanntmachungen"). Eine Zahl ist außerdem eine Tatsache. Das Parlament nennt für Volksbegehren keinen eigenen Datensatz und keine Lizenz (`/quellen`, Eintrag „Parlamentsdirektion: Petitionen und Bürgerinitiativen"). |
-| Bundesministerium für Inneres, „Alle Volksbegehren der zweiten Republik" (`https://www.bmi.gv.at/411/alle_volksbegehren_der_zweiten_republik.html`) | Jahr, Betreff, Eintragungszeitraum, gültige Eintragungen, Stimmbeteiligung, Rang, Unterstützungserklärungen | Keine offene Lizenz auf einer Seite des Ministeriums (`volksbegehren.md` § 5.5, 06.09.2026; am 08.12.2026 nicht erneut gesucht). data.gv.at führt keinen Datensatz dazu (ebenda). |
+| Beilage des Nationalrats zum Volksbegehren (`/dokument/<GP>/I/<nr>/fnameorig_….html`) | Abschnitt 3: die Feststellung der Bundeswahlbehörde mit dem „Ergebnis der Eintragungen" je Land und für Österreich; seit 2018 Abschnitt 4 mit Unterstützungserklärungen und Eintragungen getrennt | Eine Druckschrift des Nationalrats. Das Ergebnis ist eine amtliche Verlautbarung der Bundeswahlbehörde (§ 14, § 16 VoBeG 2018) und damit nach unserer Lesart ein freies Werk (§ 7 Abs. 1 UrhG, „Bekanntmachungen"). Eine Zahl ist außerdem eine Tatsache. Das Parlament nennt für Volksbegehren keinen eigenen Datensatz und keine Lizenz. |
+| Alle Seiten unter `www.bmi.gv.at` | Tabelle aller Volksbegehren, Seite je Volksbegehren, Übersicht der laufenden | Impressum (`https://www.bmi.gv.at/impressum/start.html`, Stand der Seite 09.09.2026): „Die Übernahme von Beiträgen ist – unter Quellenangabe – gestattet (außer für kommerzielle Zwecke)." In der Fassung „Leichter Lesen" derselben Seite: „Sie dürfen Beiträge übernehmen. Sie dürfen keinen Handel mit den Beiträgen betreiben. … Wenn Sie die Beiträge verwenden, müssen Sie angeben, wo Sie die Beiträge gefunden haben." |
+| Entscheidung des Bundesministers über den Einleitungsantrag (Seite je Volksbegehren, dazu ein PDF) | Tag der Entscheidung, Eintragungszeitraum, Stichtag, Wortlaut, Bevollmächtigte | § 6 Abs. 4 VoBeG 2018: „Die Entscheidung gemäß Abs. 2 ist auf der Amtstafel des Bundesministeriums für Inneres sowie im Internet zu verlautbaren." Eine Verlautbarung, die das Gesetz anordnet, ist nach unserer Lesart eine Bekanntmachung im Sinn des § 7 Abs. 1 UrhG und damit ein freies Werk. |
+| Verlautbarung der Bundeswahlbehörde über das endgültige Ergebnis (PDF) | Stimmberechtigte, Eintragungen, Unterstützungserklärungen je Land | § 14 Abs. 3 VoBeG 2018: „Die Bundeswahlbehörde hat das Ergebnis ihrer Ermittlung und Feststellung auf der Amtstafel des Bundesministeriums für Inneres sowie im Internet unverzüglich zu verlautbaren." Dieselbe Lesart. |
+| data.gv.at | – | Kein Datensatz des Ministeriums zu Volksbegehren (06.09. und 13.12.2026). |
+| `robots.txt` (`https://www.bmi.gv.at/robots.txt`) | – | Für alle Programme gesperrt sind nur `/search?`, `?downloads=`, `?print=` und `/temp/`; ein eigener Abschnitt sperrt die Site für 15 genannte Crawler zum Training von Sprachmodellen. |
 
-Die Lesart zu § 7 UrhG ist unsere eigene, nicht die eines Juristen.
+Was daraus folgt, nach unserer Lesart, nicht der eines Juristen:
 
-## 4. Quellen
+- **Die Tage und Zahlen sind Tatsachen** und als solche nicht geschützt; die
+  Verlautbarung ist amtlich. Die Erlaubnis im Impressum deckt den Rest (die
+  Tabelle als Zusammenstellung) unter zwei Bedingungen: Quellenangabe und
+  nicht kommerziell. Eine Kopie des Monitors, die jemand kommerziell
+  betreibt, wäre an die zweite gebunden; `/quellen` müsste sie nennen.
+- **Schutzrecht des Datenbankherstellers** (§§ 76c ff. UrhG): Für 54 von 114
+  Zeilen je ein Datum ist nach unserer Lesart kein „wesentlicher Teil".
+- **Personen.** Die Seite des Ministeriums und Abschnitt 2 der Beilage nennen
+  die Bevollmächtigten und ihre Stellvertreter, Privatpersonen; Abschnitt 3
+  endet mit dem Namen des Stellvertreters des Bundeswahlleiters. Ein Leser
+  behält nichts davon.
 
-| Was | Wo | Abgerufen |
-|---|---|---|
-| 53 Beilagen, GP XXII–XXVIII | Parlament, Dokumentlink aus dem Datensatz des Gegenstands | 08.12.2026, je einmal |
-| Tabelle aller Volksbegehren | bmi.gv.at, Seite oben | 08.12.2026, einmal |
-| Übersicht der laufenden Volksbegehren | `https://www.bmi.gv.at/411/start.html` | 08.12.2026, einmal |
-| Frühere Messung zur Tabelle und zur Lizenz | `docs/research/volksbegehren.md` § 5.5, § 5.6 | 05./06.09.2026 |
+## Was die Beilage trägt
 
-## 5. Befunde
+- **Die Summe steht in jeder Beilage.** Alle 53 Beilagen mit HTML-Fassung (GP
+  XXII bis XXVIII; die 54., 206 d.B. XXII, liegt nur als PDF vor) tragen die
+  Zeile „Österreich" mit Stimmberechtigten, gültigen Eintragungen (inklusive
+  Unterstützungserklärungen) und Beteiligung. Beispiel: 2 d.B. XXVIII, „Essen
+  nicht wegwerfen!", 6.334.187 Stimmberechtigte, 126.767 gültige
+  Eintragungen, 2,00 %. In allen 53 gleich der Tabelle des Ministeriums.
+- **Die Zahlen sind uneinheitlich gesetzt:** Tausender mit Punkt („126.767"),
+  mit Leerzeichen („627 559", 550 d.B. XXII) und einmal mit einem Tippfehler
+  („6,335.137", 781 d.B. XXV). Ein Leser erkennt die Spalten an ihrer
+  Stellung, nicht an einem Trennzeichen.
+- **Den Eintragungszeitraum nennt die Beilage nicht,** in keinem der 53
+  Abschnitte 3.
+- **Unterstützungserklärungen und Eintragungen getrennt** führt sie erst seit
+  dem Volksbegehrengesetz 2018. Gezeigt wird deshalb nur die Summe, gleich für
+  alle Perioden.
 
-- **Die Summe steht in jeder Beilage.** Alle 53 Beilagen mit HTML-Fassung
-  (GP XXII–XXVIII; die 54., 206 d.B. XXII, liegt nur als PDF vor) tragen
-  die Zeile „Österreich" mit Stimmberechtigten, gültigen Eintragungen
-  (inklusive Unterstützungserklärungen) und Beteiligung, danach den Satz
-  „Da somit mehr als 100 000 gültige Eintragungen … ermittelt worden sind,
-  hat die Bundeswahlbehörde festgestellt, dass ein Volksbegehren im Sinne
-  des Art. 41 Abs. 2 B-VG vorliegt." Beispiel: 2 d.B. XXVIII, „Essen nicht
-  wegwerfen!", Österreich 6.334.187 Stimmberechtigte, 126.767 gültige
-  Eintragungen, 2,00 %. Die Tabelle des Ministeriums nennt dieselbe Zahl.
-- **Die Zahlen sind uneinheitlich gesetzt.** Tausender mit Punkt
-  („126.767"), mit Leerzeichen („627 559", 550 d.B. XXII) und einmal mit
-  einem Tippfehler („6,335.137", 781 d.B. XXV). Ein Leser muss das tragen
-  und die Spalten an ihrer Stellung erkennen, nicht an einem Trennzeichen.
-- **Die Feststellung ist datiert.** „in ihrer Sitzung vom 8. April 2024",
-  in den Beilagen seit 2015; der einfache Suchausdruck fand das Datum nur
-  in 6 der 53, weil Leerzeichen und Monatsnamen variieren. Nicht
-  ausgezählt.
-- **Den Eintragungszeitraum nennt die Beilage nicht.** In keinem der 53
-  Abschnitte 3 steht er; das einzige Vorkommen des Worts steht in einer
-  Begründung (2408 d.B. XXVII). Er steht nur in der Tabelle des
-  Ministeriums („11.3.- 18.3.2024").
-- **Unterstützungserklärungen und Eintragungen getrennt** führt die
-  Beilage seit dem Volksbegehrengesetz 2018 in einem Abschnitt 4; davor
-  nur die Summe.
-- **Personen.** Abschnitt 2 nennt die Bevollmächtigten (Privatpersonen),
-  Abschnitt 3 endet mit dem Namen des Stellvertreters des
-  Bundeswahlleiters (ein Amtsträger in seiner Funktion). Ein Leser der
-  Summe muss beide Abschnitte überspringen und behält nichts davon; der
-  Wortlaut-Leser hält es schon so (`volksbegehrenWortlaut.ts`).
-- **Zuordnung.** Die Beilage gehört zum Gegenstand, den der Monitor schon
-  liest: keine Zuordnung nötig. Die Tabelle des Ministeriums trägt keine
-  Kennung und keinen Link zum Parlament; zuzuordnen wäre sie nur über den
-  Titel (`volksbegehren.md` § 5.5), und Titel wiederholen sich bei
-  übernommenen Volksbegehren in der nächsten Periode.
-- **Kosten.** Keine Anfrage mehr: Die Beilage wird für den Wortlaut schon
-  gelesen und ihr Ergebnis gecacht (`volksbegehren-beilage-v3`). Die
-  Tabelle wäre eine Anfrage je Seitenaufruf ohne Cache, eine Seite für
-  alle Volksbegehren, am Server zu cachen.
+## Was das Innenministerium trägt
 
-## 6. Optionen
+**Die Tabelle** „Alle Volksbegehren der zweiten Republik"
+(`https://www.bmi.gv.at/411/alle_volksbegehren_der_zweiten_republik.html`):
 
-**Offener Punkt 1: die Zahl der Eintragungen auf der Station.**
+- 114 Zeilen, 1964 bis Juni 2026: Jahr, Betreff, Eintragungszeitraum, gültige
+  Eintragungen, Stimmbeteiligung, Rang, „Unterstützt durch". Keine Kennung,
+  kein Link zum Parlament. Die Angabe „Letzte Aktualisierung" ist
+  unzuverlässig (Juli 2025 über Einträgen vom Juni 2026).
+- Der Zeitraum steht ohne Jahr am Beginn und in 16 Schreibweisen („11.3.-
+  18.3.2024", „29.11- 6.12.2000", geschützte Leerzeichen seit 2018).
+- 96 Zeilen verlinken eine Seite des Volksbegehrens (1996 bis 2026):
+  `/411/volksbegehren_der_xx_gesetzgebungsperiode/<slug>/start.html`, die von
+  2026 unter `start-2.html`. Der Slug ist nicht vorhersagbar.
+- Der Rang ordnet nach Beteiligung; der Monitor zeigt ihn nie
+  (`docs/decisions/framing.md`).
 
-| | Was | Kosten | |
-|---|---|---|---|
-| A | Aus der Beilage lesen, im selben Durchgang wie den Wortlaut: „126.767 gültige Eintragungen (2,00 % der Stimmberechtigten)", Quelle „Bundeswahlbehörde, in der Beilage" | Ein Leser für die Zeile „Österreich", Fixtures, Tests; ein Satz auf `/quellen` | **Empfohlen.** Keine neue Quelle, amtlich, in allen 53 vorhanden |
-| B | Aus der Tabelle des Ministeriums | Neue Quelle ohne Lizenzangabe, Zuordnung über den Titel, Eintrag auf `/quellen` | Nur, wenn auch der Zeitraum gewollt ist (Punkt 2) |
-| C | Nichts lesen, nur verlinken (heute) | keine | Die Station bliebe ohne eigene Tatsache |
+**Die Seite eines Volksbegehrens** (vier gelesen: 2004, 2020, 2024, 2026):
 
-**Offener Punkt 2: der Eintragungszeitraum.**
+- „Entscheidung des Bundesministers für Inneres vom 9. Jänner 2024
+  (Verlautbarung gemäß § 6 Abs. 4 des Volksbegehrengesetzes 2018)" und „Beginn
+  des Eintragungszeitraumes: 11. März 2024 · Ende des Eintragungszeitraumes:
+  18. März 2024 · Stichtag: 5. Februar 2024": vollständige Daten in einer
+  festen Form.
+- **Die Überschrift taugt nicht als Quelle:** Beim Pensions-Volksbegehren
+  nennt sie „(6. bis 13. März 2006)", die Entscheidung darunter und die
+  Tabelle 22. bis 29. März 2004.
+- Dazu Text und Begründung, Bevollmächtigte, das Ergebnis als PDF und je
+  Gemeinde als CSV (seit 2022).
 
-| | Was | Kosten | |
-|---|---|---|---|
-| A | Weiter verlinken, nicht zeigen | keine | **Empfohlen**, solange die Tabelle keine Lizenz nennt |
-| B | Aus der Tabelle des Ministeriums lesen | wie 1B, dazu ein Leser für zwei Datumsformen | Erst nach einer Anfrage beim Ministerium zur Weiterverwendung |
-| C | Aus der Seite des einzelnen Volksbegehrens beim Ministerium | je Volksbegehren eine Seite, Pfade je Periode verschieden (`volksbegehren.md` § 5.5) | Nicht empfohlen: mehr Anfragen, mehr Formen |
+**Was nicht veröffentlicht wird:** die Zahl der Unterstützungserklärungen,
+solange ein Volksbegehren sie sammelt. Sie geht nur an den Bevollmächtigten (§
+4 Abs. 2 VoBeG 2018). Die Übersicht (`https://www.bmi.gv.at/411/start.html`)
+führte am 13.12.2026 45 registrierte Volksbegehren mit Titel und Tag der
+Registrierung, ohne Zahl; der Monitor verlinkt sie bei den Volksbegehren
+(`VB_COLLECTING`).
 
-**Offener Punkt 3: Unterstützungserklärungen getrennt.**
+## Zuordnung zum Parlament
 
-| | Was | Kosten | |
-|---|---|---|---|
-| A | Nur die Summe, wie sie die Feststellung nennt | im Leser von 1A enthalten | **Empfohlen**: gleich für alle Perioden |
-| B | Summe, dazu die Teilung aus Abschnitt 4, wo vorhanden | ein zweiter Leser, Perioden unterschiedlich | Später, wenn danach gefragt wird |
-| C | Die Länder-Tabelle | groß, wenig Nutzen auf der Station | Nicht empfohlen |
+Keine der beiden Quellen nennt die andere. Der Monitor liest für GP XXII bis
+XXVIII 58 Zeilen, davon 4 übernommene: 54 verschiedene Volksbegehren.
 
-## Entscheidung und Stand des Baus
+- Titel gegen Betreff (klein, ohne das Wort „Volksbegehren", ohne Satzzeichen
+  und ohne den Zusatz zu § 21 Abs. 1a GOG): 56 der 58 Zeilen eindeutig, zwei
+  doppelt („Frauenvolksbegehren" 1997 und 2018, „Tierschutzvolksbegehren" 1996
+  und 2021).
+- Mit der Regel „das letzte Volksbegehren dieses Titels, dessen
+  Eintragungszeitraum vor dem Einlangen im Nationalrat endete" sind **alle 54
+  eindeutig**. Vom Ende des Zeitraums bis zum Einlangen vergingen 50 bis 80
+  Tage, im Median 56; das passt zum Gesetz (Feststellung, vier Wochen
+  Anfechtungsfrist, § 16 Abs. 1, dann Vorlage).
+- Es bleibt eine **erschlossene Zuordnung**: einmal von Hand bestätigt trägt
+  sie, als Titelvergleich zur Laufzeit wäre sie eine Vermutung.
 
-Entschieden am 08.12.2026: 1A, 2A, 3A. Gebaut am selben Tag
-(`volksbegehrenResult`, `registrationStep`): Die Station „Eintragung"
-zeigt „Gültige Eintragungen: 126.767 inklusive Unterstützungserklärungen ·
-2,00 % der Stimmberechtigten", die Schiene die Zahl, eine Zeile verlinkt
-das Innenministerium für den Eintragungszeitraum. Gelesen in allen 53
-Beilagen; jede Zahl gleich der Tabelle des Ministeriums. Wo der Leser
-nichts findet, sagt die Station nur, wo eingetragen wurde.
+## Nicht gebaut: der Eintragungszeitraum
 
-## 7. Offene Fragen
+Empfohlen am 13.12.2026, vom Maintainer nicht entschieden: eine Datei im
+Repository (`shared/data/`) mit einer Zeile je Volksbegehren, Beginn und Ende
+des Zeitraums, Tag der Entscheidung („Eingeleitet am 9. Jänner 2024") und
+Adresse der Seite. Ein Skript liest sie einmal aus den 54 Seiten (die Zeilen
+„Beginn/Ende des Eintragungszeitraumes", nicht die Überschrift) und vergleicht
+sie mit der Tabelle; ein Mensch bestätigt sie. Zur Laufzeit kein Abruf beim
+Ministerium. Neue Volksbegehren im Nationalrat: 1 im Jahr 2025, 0 bis
+September 2026. Ein Test meldet eines ohne Zeile, und die Seite sagt dann
+„Nicht im Monitor" mit dem Link.
 
-- Ob das Innenministerium die Tabelle zur Weiterverwendung freigibt. Eine
-  Anfrage wäre nötig, wenn der Zeitraum gezeigt werden soll. Beantwortet
-  am 13.12.2026 in `volksbegehren-innenministerium.md`: Das Impressum
-  erlaubt die Übernahme unter Quellenangabe, außer für kommerzielle
-  Zwecke, und der Zeitraum ist eine amtliche Verlautbarung (§ 6 Abs. 4
-  VoBeG 2018).
-- Ob die Beilage der 54. (206 d.B. XXII, nur PDF) die Summe in lesbarem
-  Text trägt.
+Dazu ein neuer Eintrag auf `/quellen`, den der Maintainer entscheidet
+(CLAUDE.md, „Legal"): keine offene Lizenz, was übernommen wird, dass es eine
+amtliche Verlautbarung nach § 6 Abs. 4 VoBeG 2018 ist, die Erlaubnis des
+Impressums mit ihrer Grenze, und dass die Zuordnung zum Parlament der Monitor
+selbst hergestellt hat.
 
-## 8. Nicht geprüft
+Verworfen: die Tabelle zur Laufzeit lesen (jede Änderung der Seite bricht den
+Leser, und die Zuordnung würde nie bestätigt); Stichtag und Ergebnis je
+Gemeinde (ohne Nutzen auf der Station).
 
-- Die Lizenzlage der Seiten des Ministeriums am 08.12.2026 (übernommen aus
-  der Messung vom 06.09.2026).
-- Das Datum der Feststellung in allen 53 Beilagen (siehe Befunde).
-- Volksbegehren vor GP XXII, die der Monitor nicht verfolgt.
+## Offen
+
+- Ob die Lesart zu § 7 UrhG für die Verlautbarung nach § 6 Abs. 4 VoBeG hält,
+  und ob die nicht-kommerzielle Bedingung des Impressums für eine Kopie des
+  Monitors zählt.
+- Ob die Seite oder das PDF der Entscheidung eine Kennung trägt, die auch die
+  Beilage nennt (Zahl der Bundeswahlbehörde, Registrierungsnummer). Dann wäre
+  die Zuordnung belegt statt erschlossen.
+- Ob die Beilage 206 d.B. XXII (nur PDF) die Summe in lesbarem Text trägt.
+- Nicht gelesen: 50 der 54 Seiten, die PDFs und die CSV-Dateien.
+
+## Quellen
+
+53 Beilagen des Nationalrats, je einmal abgerufen am 08.12.2026; die Seiten
+des Ministeriums (Tabelle, Übersicht, vier Seiten einzelner Volksbegehren,
+Impressum, `robots.txt`), je einmal am 13.12.2026; Volksbegehrengesetz 2018 im
+RIS
+(`https://www.ris.bka.gv.at/GeltendeFassung.wxe?Abfrage=Bundesnormen&Gesetzesnummer=20009719`),
+13.12.2026.

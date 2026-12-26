@@ -48,8 +48,7 @@ can stop everything else. Never assume CC BY.
   that fetches through `scripts/lib/http.ts` at one request per second per
   host and prints the first address before the rest go. Never pass the
   list through a shell variable: zsh does not split it into words, so the
-  whole list goes out as one address. On 04.12.2026 that happened three
-  times, and once it tripped RIS's firewall. A batch reads a Land's or the
+  whole list goes out as one address and can trip a firewall. A batch reads a Land's or the
   EU's site only where CLAUDE.md allows it, and a subagent's brief says
   all of this.
 - Send no personal data in requests.
@@ -80,7 +79,8 @@ The memo is German, in `docs/research/<topic>.md`, with this structure:
 7. Offene Fragen
 8. Nicht geprüft
 
-The memo is public. No names from private correspondence go in it. A source
+The memo gets its row in `docs/research/README.md`: the question and where it
+stands. It is public. No names from private correspondence go in it. A source
 told us something "auf Anfrage, <Datum>", without naming who.
 
 ## 6. Stop and report
@@ -91,19 +91,14 @@ so the maintainer can answer "1. A 2. B". Do not build.
 ## 7. After the decisions
 
 - Write `docs/research/umsetzungsplan-<topic>.md` with a „Stand des Baus"
-  section that the build keeps current.
+  section that the build keeps current. Once everything is built, delete the
+  plan: its rules stand in `docs/decisions/`, the rest is in git.
 - Build only after approval. Implementation goes to Opus agents. The lead
   reviews and re-measures.
 - Rules that outlive the plan go into their area file in `docs/decisions/`.
 
 ## Provisional: refine on first use
 
-This skill was written from six sessions (EU cycle, Länder and EP petitions,
-Volksbegehren, routes outside the stations). The first time you use it:
-
-- follow it as written;
-- note where reality differed: a missing step, a wrong order, a structure
-  that did not fit the source;
-- at the end of the session, propose concrete edits to this file to the
-  maintainer;
-- once a run has confirmed it, remove this section.
+Put together from six research sessions and not run from this text yet.
+Follow it as written, note where reality differed, propose the edits to the
+maintainer at the end, and remove this section once a run has confirmed it.

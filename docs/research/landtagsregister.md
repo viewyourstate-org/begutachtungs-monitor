@@ -1,21 +1,21 @@
 # Landtagsregister: was sie außer Begutachtungsentwürfen führen
 
-**Stand 14.11.2026** (gelesen am 14. und 15.11.2026). Eine Frage: Führen die
-Register der Landtage, aus denen der Monitor Begutachtungsentwürfe liest
-(Oberösterreich, Tirol, Steiermark, Kärnten), auch (a) Anträge von
-Abgeordneten, (b) Anträge oder Berichte von Ausschüssen, (c) Petitionen und
-(d) Volksbegehren, Bürgerinitiativen, Volksbefragungen? Und: Hat jeder der
-anderen fünf Landtage überhaupt ein lesbares Register?
+**Stand 15.11.2026, berichtigt bis 26.12.2026.** Beleg dafür, was die
+Landtage veröffentlichen und unter welchen Bedingungen; auf ihm stehen
+`/quellen`, die Bestandsaufnahme der Vision und die Leser der
+Initiativanträge. Welche Register der Monitor liest:
+`landtag-initiativantraege.md`, Abschnitt 4.
 
-Gelesen heißt: die Such- und Listenseite des Registers abgerufen, je Typ
-höchstens eine Liste und ein Beispiel, eine Anfrage nach der anderen, mit
-mindestens drei Sekunden Abstand (PALLAST fünf). Gezählt heißt: die Zahl, die
-das Register selbst über seiner Trefferliste nennt. Wo ein Typ zwar in der
-Auswahl steht, aber nicht abgefragt wurde, steht das dabei. Die
-Unterscheidung, um die es geht: „das Register führt es nicht" ist ein Befund,
-„nicht geprüft" oder „heute nicht lesbar" ist keiner.
+Führen die Register der Landtage auch (a) Anträge von Abgeordneten, (b)
+Anträge oder Berichte von Ausschüssen, (c) Petitionen und (d) Volksbegehren,
+Bürgerinitiativen, Volksbefragungen? Und hat jeder Landtag überhaupt ein
+lesbares Register?
 
-Die Nutzungsbedingungen sind wörtlich zitiert, mit Adresse. Eine rechtliche
+Gelesen wurden am 14. und 15.11.2026 die Such- und Listenseite je Register
+und je Typ höchstens eine Liste und ein Beispiel. Die Zahlen sind die, die das
+Register über seiner Trefferliste nennt. „Das Register führt es nicht" ist ein
+Befund, „nicht geprüft" oder „nicht lesbar" ist keiner. Die
+Nutzungsbedingungen sind wörtlich zitiert, mit Adresse; eine rechtliche
 Bewertung steht hier nicht.
 
 ## Die Antwort
@@ -25,8 +25,8 @@ Steiermarks PALLAST sind keine Begutachtungsregister, sondern die
 Gesamtregister ihrer Landtage: Sie führen Anträge von Abgeordneten mit
 eigenem Typ und eigener Nummer, dazu Ausschussberichte und (Oberösterreich)
 Petitionen. Tirols Landtagsevidenz ist nach dem Wortlaut des Landtags
-dasselbe, wurde aber nicht gelesen: Ihre `robots.txt` sperrt den ganzen
-Host. Kärnten hat kein Register des Landtags; der Landtag veröffentlicht je
+dasselbe, wurde aber nicht gelesen: Der Landtag erlaubt Programmen den Zugriff
+nicht. Kärnten hat kein Register des Landtags; der Landtag veröffentlicht je
 Sitzung ein PDF der eingelangten Gegenstände, und darin stehen Anträge und
 Petitionen.
 
@@ -45,7 +45,7 @@ ist nicht geprüft.
 | Land | Register | Anträge von Abgeordneten | Ausschüsse | Petitionen | Volksbegehren u. ä. |
 |---|---|---|---|---|---|
 | Oberösterreich | `www2.land-oberoesterreich.gv.at/internetltgbeilagen/` | ja: „Initiativantrag (IA)", 635 in der XXIX. GP | Typ angeboten: „Ausschussbericht (AB)", „Ausschuss (AS)" | ja: „Petitionen (PET)", 666 über alle Perioden | kein Typ |
-| Tirol | `lte.tirol.gv.at/public/` | nicht gelesen (robots.txt) | nicht gelesen | nicht gelesen; der Landtag verlinkt eine „Petitionsübersicht" dort | nicht gelesen |
+| Tirol | `lte.tirol.gv.at/public/` | nicht gelesen: kein automatisierter Zugriff | nicht gelesen | nicht gelesen; der Landtag verlinkt eine „Petitionsübersicht" dort | nicht gelesen |
 | Steiermark | `pallast2.stmk.gv.at/pallast-p/pub/documents` | ja: „Selbstständiger Antrag von Abgeordneten (§ 21 GeoLT)", 480 in der XIX. GP | Typ angeboten: „Bericht (§ 36 GeoLT)" | kein Typ „Petition"; Typ angeboten: „Bericht des Petitionsausschusses (§ 32 Abs. 4 GeoLT)" | kein Typ; ein Filter „Volksrechtegesetz" (nicht benutzt) |
 | Kärnten | kein Register; PDF je Sitzung auf `ktn.gv.at/Politik/Landtag/Sitzungen` | ja, im PDF: „Anträge" (9 in der 40. Sitzung) | nur die „Zuweisung" je Antrag | ja, im PDF: „Petition" (1 in der 40. Sitzung) | nicht geprüft |
 | Burgenland | `ltmobil.bgld-landtag.at/vorlagen.nsf/` | ja: „Klubvorlagen" (Initiativantrag, Selbständiger Antrag) | Ausschussbericht als Schritt im Gegenstand | ja: Ansicht „Petitionen", 52 in der XXII. GP | nicht geprüft |
@@ -61,8 +61,7 @@ ist nicht geprüft.
 `https://www2.land-oberoesterreich.gv.at/internetltgbeilagen/Start.jsp`. Ein
 Suchformular mit GET-Parametern (`InternetLtgBeilagenSuche.jsp?…&beilageTyp=IA`);
 es braucht eine Sitzung (Cookie `JSESSIONID…`), ohne sie antwortet es mit
-`SessionLost.jsp`. Die Sitzung war nach einer Pause von einigen Stunden
-verfallen.
+`SessionLost.jsp`.
 
 **Typen:** Die Auswahl „Art" nennt 41 Typen, darunter „Initiativantrag (IA)",
 „Antrag (A)", „Abänderungsantrag (ABA)", „Zusatzantrag (ZA)",
@@ -72,23 +71,19 @@ verfallen.
 (BBG)", „Regierungsvorlage (RV)", „Kundmachung im LGBl (KULGBL)". Ein Typ für
 Volksbegehren, Bürgerinitiative oder Volksbefragung steht nicht darin. Dazu
 Filter nach Partei, Abgeordneten, Regierungsmitglied, Ausschuss, Art des
-Beschlusses („angenommen", „abgelehnt", „eingebracht") und Eingangsdatum.
+Beschlusses, Dringlichkeit („angenommen", „abgelehnt", „eingebracht") und
+Eingangsdatum.
 „Die vollständige Abfrage ist ab der XXV. Gesetzgebungsperiode (Beilage
 1/1997 vom 31. Oktober 1997) möglich."
 
 **Anträge von Abgeordneten:** Typ IA, XXIX. GP: „Zeilen 1 bis 10 von 635".
 Je Zeile Nummer/Jahr (`985/2024`), Typ und Gegenstand, z. B. „Initiativantrag
 betreffend gesetzliche Verankerung des Heizkostenzuschusses". Die Seite des
-einzelnen Antrags wurde nicht erreicht: Die Adresse, die der Monitor für
-Begutachtungsentwürfe nutzt (`InternetLtgBeilagenAnzeige2020.jsp?jahr=…&nummer=…`),
-antwortet für `jahr=2024&nummer=985` mit „FEHLER: Informationen zur
-Landtagsbeilage konnten nicht geladen werden"; Entwürfe tragen dort eine
-Dokumentnummer (16000er), Anträge eine Beilagennummer. Der Klick auf eine
-Trefferzeile (dasselbe Formular mit `nummer`/`jahr`) brachte das Suchformular
-zurück. Was ein Antrag trägt, ist damit nicht gelesen.
+einzelnen Antrags, `InternetLtgBeilagenAnzeige.jsp?jahr=…&nummer=…&gp=…`
+(gelesen 19.12.2026), nennt Periode, Eingang, PDF und, sobald es ihn gibt, den Ausgang im Ausschuss
+oder den Eintrag des Gesetzes; einen Klub nennt sie nicht.
 
-**Ausschüsse:** Typen AB und AS angeboten; nicht abgefragt (die Abfrage fiel
-in die verfallene Sitzung).
+**Ausschüsse:** Typen AB und AS angeboten; nicht abgefragt.
 
 **Petitionen:** Typ PET, alle Perioden: „Zeilen 1 bis 50 von 666". Die
 Petitionen tragen Dokumentnummern (`21390/2021`); die höchste Nummer der
@@ -115,7 +110,7 @@ rechtmäßig erfolgt. […] Bei der Weiterverwendung sind die Nutzungsrechte des
 Landes Oberösterreich sowie etwaiger Dritter zu wahren und entsprechende
 Quellennachweise (z.B. „Quelle: Land Oberösterreich") anzuführen." Ob das
 Landtagsinformationssystem als „Internetseite des Landes" gilt, sagt die
-Seite nicht; das Register selbst nennt keine eigenen Bedingungen.
+Seite nicht.
 
 Nachtrag 26.12.2026: Das Register verlinkt diese Nutzungsbedingungen
 selbst, unter „Nutzungsbedingungen" auf jeder der 24 gespeicherten Seiten
@@ -129,20 +124,17 @@ selbst, unter „Nutzungsbedingungen" auf jeder der 24 gespeicherten Seiten
 Tagesordnungen zu den Sitzungen sowie die behandelten
 Verhandlungsgegenstände").
 
-**Nicht gelesen.** `https://lte.tirol.gv.at/robots.txt` lautet:
+**Nicht gelesen.** Der Landtag erlaubt keinen automatisierten Zugriff auf die
+Landtagsevidenz, auch nicht auf die Petitionsübersicht (Antwort vom
+15.12.2026); der Monitor stellt keine Anfrage an diesen Host und verlinkt ihn
+nur (`docs/decisions/foundations.md`). `https://lte.tirol.gv.at/robots.txt`
+lautet:
 
 ```
 # hier gibt es nichts zu sehen
 User-agent: *
 Disallow: /
 ```
-
-Danach wurde an diesen Host keine Anfrage mehr gestellt. (Die Wurzel des
-Hosts leitet auf die Anmeldung des Landes um, `login.tirol.gv.at`, SAML; der
-öffentliche Teil liegt unter `/public/`.) Der Monitor liest
-Begutachtungsentwürfe von diesem Host (`server/utils/laender/tirol.ts`).
-
-**Nachtrag 15.12.2026.** Der Landtag hat am 15.12.2026 geantwortet: Er erlaubt keinen automatisierten Zugriff auf die Landtagsevidenz, auch nicht auf die Petitionsübersicht. Seither stellt der Monitor keine Anfrage mehr an diesen Host; er verlinkt ihn nur (`docs/decisions/foundations.md`).
 
 **Was der Landtag über das Register sagt** (`www.tirol.gv.at`, gelesen):
 
@@ -180,11 +172,11 @@ sagt das Impressum nicht (es nennt `www.tirol.gv.at`, die App,
 ## Steiermark
 
 **Register:** PALLAST, XIX. GP,
-`https://pallast2.stmk.gv.at/pallast-p/pub/documents`. Vier Anfragen,
-fünf bis sechs Sekunden Abstand, keine 403. Die Liste lässt sich über den
-URL-Parameter `type=` filtern (wie der Monitor es für
-`BEGUTACHTUNGSVERFAHREN` tut); weitere Filter sind Postbacks. Ohne Filter:
-„3212 Treffer".
+`https://pallast2.stmk.gv.at/pallast-p/pub/documents`. Die Liste lässt sich
+über den URL-Parameter `type=` filtern; weitere Filter sind Postbacks. Ohne
+Filter: „3212 Treffer". Diese Seiten antworten Programmen inzwischen mit 403;
+der Monitor liest dasselbe Register über die REST-Schnittstelle
+(`docs/decisions/laender.md`, „Steiermark").
 
 **Typen:** Die Auswahl „Typ wählen" nennt 40 Typen, darunter
 „Selbstständiger Antrag von Abgeordneten (§ 21 GeoLT)", „Antrag allg.
@@ -203,8 +195,10 @@ vom […], mit dem das Steiermärkische Kultur- und Sportförderungsabgabegesetz
 geändert wird" (`document?ref=ca589780-…`): Periode, EZ/OZ, Typ, „eingebracht
 am 04.11.2026, 19:19:36", Antragsteller, Fraktionen, zuständiger Ausschuss,
 Regierungsmitglied, Beilage (`.docx`), Begründung und Antragstext, PDF. Ein
-Weg nach der Einbringung stand auf dieser Seite nicht (der Antrag war elf
-Tage alt); ob spätere Schritte dort erscheinen, ist nicht geprüft.
+Weg nach der Einbringung steht auf dieser Seite nicht: Bericht und Beschluss
+sind eigene Einträge unter derselben EZ, und die Trefferzeile trägt einen
+Status („Sitzung zugeordnet", „Abgeschlossen", „Zurückgezogen"; gelesen
+19.12.2026).
 
 **Ausschüsse:** Typ „Bericht (§ 36 GeoLT)" angeboten, nicht abgerufen.
 
@@ -231,8 +225,9 @@ anderer Schutzgesetze. Jede Nutzung, insbesondere die Speicherung in
 Datenbanken, Vervielfältigung, Verbreitung, Bearbeitung und jede Form von
 gewerblicher Nutzung sowie die Weitergabe an Dritte - auch in Teilen oder in
 überarbeiteter Form - ohne Zustimmung des oder der Betreiber*in bzw.
-Urheber*in ist untersagt." PALLASTs `robots.txt`: nicht abgerufen (Budget
-von vier Anfragen).
+Urheber*in ist untersagt." Der Eintrag des Landtags auf data.gv.at gibt die
+Schnittstelle von PALLAST unter CC BY 4.0 frei (gelesen 24. bis 26.12.2026).
+PALLASTs `robots.txt`: nicht abgerufen.
 
 ## Kärnten
 
@@ -258,19 +253,20 @@ Das PDF der 40. Sitzung vom 22. Oktober 2026 (zwei Seiten) führt unter
 22.10.2026 betreffend aktive Erinnerungskultur und entschlossenes Handeln
 gegen Rechtsextremismus", zugewiesen dem „Ausschuss für Recht, Verfassung,
 Immunität, Volksgruppen, Europa und Petitionen". Keine Nummer je Gegenstand,
-kein Dokument je Antrag, kein Weg danach. Ob ältere Sitzungen solche PDFs
-behalten und seit wann, ist nicht geprüft; die Sitzungsseite verlinkt nur das
-aktuelle.
+kein Dokument je Antrag, kein Weg danach. Die Sitzungsseite verlinkt nur das
+aktuelle PDF.
 
-Der Monitor liest Kärntens Entwürfe von den Seiten des Verfassungsdienstes
-(`server/utils/laender/kaernten.ts`), nicht vom Landtag.
+Seit 24.12.2026 stellt der Monitor an `www.ktn.gv.at` keine Anfrage mehr
+(`docs/decisions/foundations.md`).
 
 **Weiterverwendung:** Impressum des Landes
 (`https://www.ktn.gv.at/Diverses/Impressum`): „Jede Nutzung bzw.
 Weiterverwendung von Inhalten (dies gilt insbesondere für Texte, Bilder,
 Grafiken und Programmcode) außerhalb der Internetseiten des Landes Kärnten
 und die Portierung auf andere Medien bedarf ausnahmslos der schriftlichen
-Genehmigung des Medieninhabers." `robots.txt`: nicht abgerufen.
+Genehmigung des Medieninhabers." `https://www.ktn.gv.at/robots.txt`
+(05.12.2026) schließt Programme aus: `User-agent: *` / `Disallow: /`,
+ausgenommen Googlebot, Bingbot und Vorschauen sozialer Netze.
 
 ## Burgenland
 
@@ -279,11 +275,8 @@ Genehmigung des Medieninhabers." `robots.txt`: nicht abgerufen.
 GP XIX) betten Ansichten einer Domino-Anwendung ein,
 `https://ltmobil.bgld-landtag.at/vorlagen.nsf/…`: „aktuelle Stunde",
 „schriftliche Anfragen", „dringliche Anfragen", „Petitionen", „Vorlagen",
-je als eigene Seite mit Blätterleiste. Die Seite der GP XXIII bettet vier
-Ansichten mit dem Namen `…_GPXXII.xsp` ein (`AnfrZahl_GPXXII`,
-`D_AnfrZahl_GPXXII`, `PetZahl_GPXXII`, `VorlZahl_GPXXII`) und eine mit
-`…_GPXXIII.xsp`. Ob es Ansichten der GP XXIII für Vorlagen und Petitionen
-gibt, ist nicht geprüft.
+je als eigene Seite mit Blätterleiste. Der Name der Ansicht wechselt mit der
+Periode (`VorlZahl_GPXXII.xsp`, `VorlZahl_GPXXIII.xsp`, ebenso `PetZahl_…`).
 
 **Anträge von Abgeordneten:** Ansicht „Vorlagen — nach Zahl", Spalten Zahl,
 Vorlagenart, Betreff. Vorlagenarten auf der ersten Seite:
@@ -325,11 +318,11 @@ Register des Landtags sagt die Antwort nichts.
 ## Niederösterreich
 
 **Register:** ja, „Verhandlungsgegenstände",
-`https://noe-landtag.gv.at/gegenstaende`, seit der I. GP (1921) nach der
-Auswahl der Seite (Nachtrag 24.12.2026: Zur I. bis III. GP findet die Suche
-nichts, zur IV. GP, 1945 bis 1949, 41 Einträge). Zwei Wege:
-das Formular (ein POST mit Feldern `tx_parliament_businesscases[…]`) und die
-Suchzeile mit Operatoren als GET, `?q=typ%3AIA` — die Hilfe der erweiterten
+`https://noe-landtag.gv.at/gegenstaende`. Die Auswahl der Seite beginnt mit
+der I. GP (1921); zur I. bis III. GP findet die Suche nichts, zur IV. GP
+(1945 bis 1949) 41 Einträge (24.12.2026). Zwei Wege: das Formular (ein POST
+mit Feldern `tx_parliament_businesscases[…]`) und die Suchzeile mit
+Operatoren als GET, `?q=typ%3AIA` — die Hilfe der erweiterten
 Suche (`/gegenstaende/erweiterte-suche`) verlinkt selbst solche Adressen.
 Jeder Gegenstand hat eine Seite `/gegenstaende/<GP>/<GP>-<Zahl>` und eine
 PURL `/gegenstaende/uuid/<uuid>`; die Sitemap (`/sitemap.xml`) führt sie,
@@ -397,9 +390,10 @@ Anschauen" (`viewExtern?id=<n>`), PDF (`www.salzburg.gv.at/00201lpi/…`),
 teils Video. Ein Gegenstand (`viewExtern?id=41783`, Nr. 120 der Beilagen, 5.
 Session der 17. GP, betreffend verbindliche Zweckbindung der
 Wohnbauförderungsmittel): Beilagennummer, Session, Antragsteller und der
-volle Text. Einen Weg (Zuweisung, Erledigung) zeigte die Seite nicht; die
-Verbindung läuft über den Ausschussbericht, der die Beilagennummer des
-Antrags nennt.
+volle Text. Einen Weg (Zuweisung, Erledigung) zeigt die Seite nicht; den
+Ausschussbericht nennt die Trefferliste unter dem Antrag als „Referenz
+Meldung". Der Titel nennt die Abgeordneten, den Klub liefert nur der Filter
+nach Fraktion (gelesen 19.12.2026).
 
 **Weiterverwendung:** „Rechtliche Hinweise" des Landes
 (`https://www.salzburg.gv.at/dienststellen/kontakt/rechtliche-hinweise`,
@@ -408,7 +402,8 @@ Haftungsausschlusserklärung": „Die auf der Website des Landes Salzburg
 veröffentlichten Beiträge sind urheberrechtlich geschützt. Jede
 unberechtigte Vervielfältigung und/oder Verbreitung dieser Seiten stellt eine
 Verletzung des österreichischen Urheberrechtsgesetzes dar." Das LPI selbst
-nennt keine Bedingungen. `robots.txt`: nicht abgerufen.
+nennt keine Bedingungen. `https://service.salzburg.gv.at/robots.txt`
+antwortete mit 503, zuletzt am 19.12.2026.
 
 ## Vorarlberg
 
@@ -447,7 +442,9 @@ Bildmaterial („Das gesamte im Webauftritt des Landes Vorarlberg enthaltene
 Bildmaterial ist nach dem Urheberrechtsgesetz geschützt."); einen Satz zu
 Texten fand die Suche im Abschnitt nicht. „Die Nutzung der Webseiten des
 Landes Vorarlberg unterliegt österreichischem Recht." Das LIS nennt keine
-eigenen Bedingungen. `suche.vorarlberg.at/robots.txt` leitet auf dieselbe
+eigenen Bedingungen; der Eintrag „Homepage des Vorarlberger Landtags" mit dem
+LIS auf data.gv.at steht unter CC BY 4.0 (gelesen 24. bis 26.12.2026).
+`suche.vorarlberg.at/robots.txt` leitet auf dieselbe
 Seite des Landtags um; eine `robots.txt` gibt es dort nicht.
 
 ## Wien
@@ -477,7 +474,12 @@ Beschlussanträge. Ein Beschlussantrag (`ergdt?detvid=202247`, „Schaffung
 eines Berufsgesetzes für Soziale Arbeit"): Sitzung mit Video, Aktenzahl
 (`PGL-1455971-2026-KGR/LAT`) mit PDF, Betreff, Beteiligte mit Rolle,
 „Erledigung: abgelehnt", Kommentar mit dem Stimmverhalten der Fraktionen,
-Sitzungsprotokoll. Typ „Initiativantrag": nicht eigens abgefragt.
+Sitzungsprotokoll.
+
+**Initiativanträge** (gelesen 19.12.2026): Alle 89 der Perioden 21 und 22
+tragen einen Gesetzesentwurf (Aktenzahl der Gruppe „LG"). Was daraus wurde,
+steht auf einem zweiten Vorgang unter derselben Aktenzahl, „Gesetzesentwurf
+(Erläuterungen und LGBl)".
 
 **Petitionen:** Dieselbe Sitzung führt einen „Bericht über die im ersten
 Halbjahr des Jahres 2026 abschließend behandelten Petitionen (Postnummer
@@ -504,31 +506,27 @@ nicht. `https://www.wien.gv.at/robots.txt` sperrt `/infodat/ergli` und
 ## Abstimmungen
 
 **Stand 05.12.2026.** Ob ein Landtag veröffentlicht, wie er über ein Gesetz
-abgestimmt hat, nach Klubs, für vier Länder nachgesehen, für die der Monitor
-dazu nichts las. Jede Anfrage einmal über `scripts/lib/http.ts`, nacheinander,
-mindestens fünf Sekunden Abstand je Host; keine 403. Die übrigen fünf Länder:
-`docs/decisions/laender.md`, „A Landtag's vote".
+abgestimmt hat, nach Klubs, für vier Länder. Die übrigen fünf und der heutige
+Stand je Land: `docs/decisions/laender.md`, „A Landtag's vote", und
+`LAND_VOTE` in `shared/utils/datenlage.ts`.
 
-- **Kärnten:** `https://www.ktn.gv.at/robots.txt` lautet `User-agent: *` /
-  `Disallow: /` (nur Googlebot, Bingbot und Vorschauen sozialer Netze
-  erlaubt). Dort stehen die Protokolle des Landtags; gelesen wurde nach
-  dieser Antwort nichts. Ob sie die Abstimmung nennen, ist offen. 1 Anfrage.
+- **Kärnten:** Die Protokolle des Landtags stehen auf `www.ktn.gv.at`, dessen
+  `robots.txt` Programme ausschließt; gelesen wurde dort nichts. Ob sie die
+  Abstimmung nennen, ist offen.
 - **Niederösterreich:** Die Seite einer Regierungsvorlage nennt keine
   Abstimmung; ihr letzter Schritt „Behandlung und Beschluss – n.
   Landtagssitzung" verweist auf die Seite der Sitzung, und die nennt bei
   jedem Punkt eine „Abstimmung": „Antrag einstimmig angenommen"
   (Ltg.-1056/XX-2026, Sitzung vom 24.09.2026; Ltg.-992/XX-2026, 18.06.2026),
   „Antrag angenommen : Zustimmung ÖVP, FPÖ, SPÖ, NEOS, Ablehnung GRÜNE".
-  Anträge in derselben Zeile nennen den Abgeordneten, der sie stellt. 5
-  Anfragen.
+  Anträge in derselben Zeile nennen den Abgeordneten, der sie stellt.
 - **Steiermark:** Das stenographische Protokoll auf
   `www.landtag.steiermark.at` (deren `robots.txt` `/cms/dokumente/` erlaubt)
   nennt die Abstimmung über den Antrag des Ausschusses: „mit den Stimmen der
   FPÖ, ÖVP, SPÖ und NEOS", „Ich sehe die einstimmige Annahme" (Sitzung vom
   19.05.2026, zwei Regierungsvorlagen); einmal nur „mit den Stimmen der
-  beiden Regierungsparteien". Tagesordnung und Ergebnisse verweisen in
-  PALLAST, der seit 25.11.2026 nicht antwortet; PALLAST wurde nicht gefragt.
-  4 Anfragen.
+  beiden Regierungsparteien". Auch der Beschluss des Landtags in PALLAST
+  nennt sie; dort liest sie der Monitor seit 17.12.2026.
 - **Vorarlberg:** Die Einträge des LIS nennen „Status: Angenommen", keine
   Abstimmung (130/2026). Das Protokoll der Sitzung vom 7. Juni 2023, das
   neueste im Verzeichnis, nennt sie: „Das sind sämtliche Abgeordneten, mit
@@ -537,36 +535,27 @@ mindestens fünf Sekunden Abstand je Host; keine 403. Die übrigen fünf Länder
   „einstimmig angenommen" bei anderen Beilagen. Das PDF liegt bei
   `agi-imc.de` (der Host antwortet auf `robots.txt` mit 404), eingebettet in
   den Eintrag des LIS. Neuere Protokolle führt das Verzeichnis nicht; im
-  selben Verzeichnis stehen Protokolle der Landesversammlung von 1919, es
-  wird offenbar nachgetragen. Die Aussendungen des Landtagspräsidenten
-  kündigen eine Sitzung an, ohne ihre Abstimmungen. 10 Anfragen.
+  selben Verzeichnis stehen Protokolle der Landesversammlung von 1919. Die
+  Aussendungen des Landtagspräsidenten kündigen eine Sitzung an, ohne ihre
+  Abstimmungen.
 
 ## Nicht geprüft
 
-- **Tirol, alles:** Die Landtagsevidenz wurde wegen ihrer `robots.txt`
-  (`Disallow: /`) nicht gelesen; auch die verlinkte Petitionsübersicht nicht.
-- **Oberösterreich:** die Seite eines einzelnen Antrags (die bekannte
-  Adresse liefert für Beilagennummern einen Fehler, der Klick in der Liste
-  das Formular); die Typen AB und AS; ob PET Petitionen nach 2022 führt.
+- **Oberösterreich:** die Typen AB und AS; ob PET Petitionen nach 2022 führt.
 - **Steiermark:** die Typen „Bericht (§ 36 GeoLT)" und „Bericht des
-  Petitionsausschusses"; der Filter „Volksrechtegesetz"; die Perioden vor der
-  XIX.; ob ein Antrag später seinen Weg zeigt; PALLASTs `robots.txt`; die
-  Petitionsplattform (JavaScript-Abfrage).
-- **Kärnten:** ob die Sitzungs-PDFs älterer Sitzungen erreichbar bleiben;
-  Volksbegehren; `robots.txt`.
+  Petitionsausschusses" als Liste; der Filter „Volksrechtegesetz"; PALLASTs
+  `robots.txt`; die Petitionsplattform (JavaScript-Abfrage).
 - **Ausschussanträge** in allen Ländern: nur die Typen der Auswahl, keine
   Liste geöffnet; ob „Ausschussbericht", „Bericht (§ 36 GeoLT)",
   „Ausschussvorlage" und „AUA" dasselbe meinen, ist nicht geprüft.
 - **Volksbegehren, Bürgerinitiativen, Volksbefragungen:** nirgends im
   Volltext gesucht; in Burgenland und Kärnten gar nicht.
-- **Burgenland:** Ansichten der GP XXIII für Vorlagen und Petitionen; eine
-  Petition einzeln.
-- **Wien:** der Typ „Initiativantrag" als eigene Liste; ob Petitionen als
-  Vorgang stehen.
-- **Salzburg, Kärnten, Steiermark (Landtagsseite):** `robots.txt`.
-- **Abstimmungen, Kärnten:** ob die Protokolle des Landtags die Abstimmung
-  nennen; ihr Host schließt Programme aus („Abstimmungen" oben).
+- **Wien:** ob Petitionen als Vorgang stehen.
+- **Abstimmungen, Kärnten:** ob die Protokolle des Landtags sie nennen.
 - **Abstimmungen, Vorarlberg:** wo der Landtag seine Protokolle seit Ende
   2023 veröffentlicht; das LIS führt sie bis Juni 2023.
 - **Zahlen:** Sie sind die Zahlen, die das Register über seiner Liste nennt,
   an dem Tag; nachgezählt wurde keine.
+
+Petitionen je Land, später und genauer gelesen:
+`docs/research/petitionen-laender-und-eu.md`.

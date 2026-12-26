@@ -1,58 +1,53 @@
 # Has anyone tried to reform the Begutachtungsverfahren?
 
-**As of 2026-09-16.** Research memo answering one question behind mechanism 2
-of the theory of change: the monitor collects base rates to counter "the
-system works fine" — but who is the counterargument for? Is there a serious
-Austrian reform proposal for the pre-parliamentary Begutachtung (a binding
-minimum period with a consequence, a duty to respond to Stellungnahmen,
-Begutachtung for government-backed Initiativanträge, an extension of the
-Konsultationsmechanismus beyond Bund/Länder/Gemeinden) — and what became of
-it?
+**As of 16.09.2026.** Evidence for the yardsticks on `/zahlen`
+(`docs/decisions/framing.md`, „The conditions for taking part"). Whether a
+proposal has moved since then was not checked; §10 lists what was never
+verified.
 
-Every source below was fetched on 2026-09-16. Quotes are verbatim in the
-original language. Each item carries a verification mark:
+Is there a serious Austrian proposal to reform the pre-parliamentary
+Begutachtung (a binding minimum period with a consequence, a duty to respond to
+Stellungnahmen, a Begutachtung for government-backed Initiativanträge, an
+extension of the Konsultationsmechanismus beyond Bund, Länder and Gemeinden),
+and what became of it?
 
-- **[read]** — primary source read in full or in the quoted passage by the
-  author of this memo.
-- **[agent]** — fetched and quoted by a research agent in the same session,
-  page URL recorded, quote not re-read by the author. Re-check before citing
-  in correspondence.
-- **[lead]** — mentioned in a source, not fetched.
+Quotes are verbatim, fetched on 16.09.2026. Each item carries a mark:
+
+- **[read]**: the primary source was read in full or in the quoted passage.
+- **[agent]**: fetched and quoted by a research agent, the address recorded,
+  the quote not re-read. Check it before citing it to anybody.
+- **[lead]**: mentioned in a source, not fetched.
 
 ## 0. Findings in five sentences
 
-1. **Yes — every variant except the Konsultationsmechanismus extension has
-   been proposed, and the strongest ones were even adopted, in unenforceable
-   form.** None failed on the argument that the system works. The earliest
-   serious attempt, the Österreich-Konvent's 2005 consensus text for a new
-   Art 41 Abs 2 B-VG, wrote the absence of a consequence into the proposal
-   itself — and was never enacted.
-2. **The duty to respond exists on paper since 2017.** A unanimous Nationalrat
-   resolution (200/E, 16.05.2017) asked ministries to state in each
-   Regierungsvorlage which Begutachtung input they followed; a BKA circular of
-   06.11.2017 turned that into an "Ersuchen". A pilot of 17 GP XXVIII bills
-   found zero such statements (08.09.2026). The full count of 28.11.2026
-   corrects it: of 119 Regierungsvorlagen with a Ministerialentwurf none
-   gives the account as a whole, 12 say at single provisions which
-   suggestion they followed, 2 mention the Begutachtung and 105 say nothing
-   (`docs/decisions/framing.md`, „The conditions for taking part").
+1. **Every variant except the extension of the Konsultationsmechanismus has
+   been proposed, and the strongest were even adopted, in unenforceable form.**
+   None failed on the argument that the system works. The earliest serious
+   attempt, the Österreich-Konvent's consensus text of 2005 for a new Art 41
+   Abs 2 B-VG, wrote the absence of a consequence into the proposal itself and
+   was never enacted.
+2. **The duty to respond exists on paper since 2017.** A unanimous resolution of
+   the Nationalrat (200/E, 16.05.2017) asked ministries to state in each
+   Regierungsvorlage which input from the Begutachtung they followed; a circular
+   of the BKA of 06.11.2017 turned that into an „Ersuchen". Counted on
+   28.11.2026 for GP XXVIII: of 119 Regierungsvorlagen with a Ministerialentwurf
+   none gives the account as a whole, 12 say at single provisions which
+   suggestion they followed, 2 mention the Begutachtung and 105 say nothing.
 3. **The six-week period is Verordnungsrecht since 2013, as a Soll-Vorschrift
-   without consequence** (§ 9 Abs 3 WFA-Grundsatz-Verordnung). The one
-   proposal with a sanction (NEOS 64/A, 2019) was never deliberated.
-4. **GRECO (Council of Europe) has demanded binding rules since 2016** and
-   rated Austria "erst teilweise umgesetzt" (2020) and, for the executive,
-   "nicht umgesetzt" (adopted 22.11.2024).
-5. **Addressees therefore exist:** the GRECO compliance process, the
-   Verfassungsausschuss (owner of 200/E), the 2025 coalition programme's own
-   commitment („Verpflichtung zur ausreichenden Begutachtung von
-   Ministerialentwürfen", p. 135), the Rechtsanwaltskammertag's standing
-   demand, and the parties on record in 2020.
+   without consequence** (§ 9 Abs 3 WFA-Grundsatz-Verordnung). The one proposal
+   with a sanction (NEOS 64/A, 2019) was never deliberated.
+4. **GRECO (Council of Europe) has demanded binding rules since 2016** and rated
+   Austria „erst teilweise umgesetzt" (2020) and, for the executive, „nicht
+   umgesetzt" (adopted 22.11.2024).
+5. **The coalition programme of 2025 commits to it** („Verpflichtung zur
+   ausreichenden Begutachtung von Ministerialentwürfen", p. 135), and the
+   Rechtsanwaltskammertag demands it standing.
 
 ## 1. The law as it stands — what a proposal would have to change
 
 | Rule | Content | Consequence of breach | Mark |
 |---|---|---|---|
-| None in B-VG/statute | RLW: „Obwohl Begutachtungsverfahren in Österreich seit den 1920er-Jahren in Gebrauch sind, gibt es nur sehr wenige rechtliche Regelungen dafür." | — | [read] |
+| No general duty in B-VG or statute (single laws ask for one, among them § 7 Verhältnismäßigkeitsprüfungs-Gesetz; `/rechtslage`) | RLW: „Obwohl Begutachtungsverfahren in Österreich seit den 1920er-Jahren in Gebrauch sind, gibt es nur sehr wenige rechtliche Regelungen dafür." | — | [read] |
 | BKA-VD Rundschreiben 19.07.1971, GZ 53.567-2a/71 | „den zur Begutachtung eingeladenen Stellen eine Frist von wenigstens sechs Wochen zur Verfügung steht" | none | [agent] |
 | BKA-VD Rundschreiben 02.06.2008, BKA-600.614/0002-V/2/2008 | renews the „grundsätzlich sechswöchigen Begutachtungsfrist" after „wiederholt sehr knapp bemessene Begutachtungsfristen" | none | [agent] |
 | § 9 Abs 3 WFA-Grundsatz-Verordnung, BGBl II 489/2012, in force 01.01.2013, re-enacted unchanged 05.03.2026 | „Die Organe des Bundes haben in Hinblick auf den Inhalt, den Umfang und die Dringlichkeit des Regelungsvorhabens eine angemessene Begutachtungsfrist festzusetzen. Im Regelfall soll den zur Begutachtung eingeladenen Stellen eine Begutachtungsfrist von mindestens sechs Wochen zur Verfügung stehen." | none — the government to GRECO, 2024: „Wird die Pflicht zur Gewährung einer angemessenen Begutachtungsfrist jedoch nicht eingehalten, hat dies keine Auswirkungen auf nachfolgende Gesetzgebungsverfahren oder die Gültigkeit des erlassenen Gesetzes." | [read] |
@@ -61,11 +56,11 @@ original language. Each item carries a verification mark:
 | BKA-VD Rundschreiben 16.07.2021, GZ 2021-0.498.932 | transmission technicalities for the parliamentary Begutachtung; declares point 2 of the 2017 circular still applicable | none | [read] |
 | § 23b GOG-NR, BGBl I 63/2021, in force 01.08.2021 | all bills published, Stellungnahmen possible during the whole procedure. RLW: „Weitere Regelungen (z. B. Fristen, Behandlung der Eingaben) sind nicht vorgesehen." | none | [read] |
 
-So: a period exists, twice (circular and Verordnung); a duty to respond
-exists (resolution and circular); a public window for Initiativanträge exists
-(§ 23b). What does not exist anywhere is a consequence, and nobody measures
-compliance except Parliament's own count of periods (14 % of drafts over six
-weeks in GP XXVI, 9 % in GP XXVII — RLW Fachinfo, [read]).
+So a period exists, twice (circular and Verordnung), a request to respond exists
+(resolution and circular), and a public window for Initiativanträge exists
+(§ 23b). What does not exist anywhere is a consequence. Parliament itself counts
+the periods: 14 % of drafts over six weeks in GP XXVI, 9 % in GP XXVII (RLW
+Fachinfo, [read]).
 
 ## 2. Strand A — the duty to respond: adopted unanimously, then forgotten
 
@@ -78,16 +73,11 @@ weeks in GP XXVI, 9 % in GP XXVII — RLW Fachinfo, [read]).
 | 06.11.2017 | BKA-VD Rundschreiben, Pkt 3 | „Sinnvollerweise wird diese Darstellung auf Anregungen inhaltlicher Natur zu beschränken sein. Überdies ist ein Eingehen auch auf nicht berücksichtigte Anregungen keineswegs ausgeschlossen." — recommended place: Allgemeiner Teil der Erläuterungen. | [read] |
 | Dec 2018 | Austria's report to GRECO (GrecoRC4(2018)15, § 8 lit c) | „in den Erläuterungen zu einer Regierungsvorlage sind die im Zuge des Begutachtungsverfahrens eingegangenen und berücksichtigten Vorschläge darzustellen. Dies dient der erhöhten Transparenz [...] und erleichtert es den Bürgerinnen und Bürgern, die Wirkung ihrer Stellungnahmen nachzuvollziehen." | [agent] |
 | 22.01.2020 | Eva Blimlinger (Grüne), first reading of 64/A, 10. Sitzung XXVII. GP | Stellungnahmen „in den meisten Fällen ignoriert worden sind, und zwar ganz unabhängig davon, welche Regierung im Amt war" — „aus meiner Sicht geht es schon auch darum, zu fragen, wie man mit diesen Stellungnahmen umgeht" — how much of the Begutachtung flowed into the law „wäre auch eine Vorstudie wert" | [agent] |
-| 2026-09-08 | This project, `docs/decisions.md` (measured figures) | 18 GP XXVIII Regierungsvorlagen sampled, 17 with HTML Erläuterungen, zero account for the Begutachtungsverfahren | [read] |
 
-Assessment. Point 2e is the respond-half of a respond-or-explain rule, and it
-was never measured by anyone. GRECO's 2016 report had already noted the gap
-(§ 16: „further proceedings (including information on how the consultation
-procedure impacted on the bill) are usually not published" [read]). The
-monitor's diff layer produces exactly the artefact 2e asked for, for every
-bill, from the outside. That is the sharpest possible framing for mechanism 2:
-not "there should be a rule" but "your own unanimous resolution has a
-compliance rate, and here it is".
+Point 2e is the respond half of a respond-or-explain rule. GRECO's report of 2016
+had already noted the gap (§ 16: „further proceedings (including information on
+how the consultation procedure impacted on the bill) are usually not published"
+[read]). The first count of how far it is followed is the one in §0.
 
 ## 3. Strand B — a binding minimum period: proposed at least five times, never voted on
 
@@ -191,20 +181,10 @@ tabled as an Antrag: not checked.
 | ÖVP–Grüne 2020 (open3.at text, PDF not obtainable) | only: „Prüfung einer Fristfestlegung bei Neuwahlbeschluss durch den Nationalrat. In der Vergangenheit wurden gerade in der Zeit vor Wahlen Beschlüsse gefasst [...], ohne dass diese Beschlüsse den regulären Prozess einer Begutachtung durchlaufen sind." | § 23b GOG-NR 2021 came from Parliament, not from the programme |
 | ÖVP–SPÖ–NEOS 2025, p. 135 | „• Verpflichtung zur ausreichenden Begutachtung von Ministerialentwürfen" (no period, no sanction, no response duty); p. 134: a Verfassungskonvent is planned; p. 14: the Koordinationsausschuss „stimmt [...] Begutachtungsverfahren ab", its deliberations „vertraulich" | no bill found by 16.09.2026; RH (09.05.2025) held the programme against a six-working-day period of the BMF |
 
-**Länder [agent, RIS Landesrecht].** Six of nine Landesverfassungen contain a
-Begutachtungspflicht, three with a minimum period, all with an explicit clause
-that omission has no effect on validity:
-
-| Land | Norm | Period | Clause |
-|---|---|---|---|
-| Kärnten | Art 33 K-LVG | „mindestens vierwöchigen Begutachtungsfrist"; Initiativanträge on committee decision | „auf die Rechtmäßigkeit des Gesetzes keinen Einfluss" |
-| Steiermark | Art 68 L-VG 2010 | „soll nicht kürzer als vier Wochen sein"; Stellungnahmen „sind zu veröffentlichen"; Initiativen on committee decision | „keinen Einfluss auf die Rechtmäßigkeit" |
-| Oberösterreich | Art 58 Oö. L-VG | six weeks, but only „wenn die Landesregierung dies beschließt" | „keinen Einfluss" |
-| Vorarlberg | Art 34 L.V. | none | „ohne Einfluss auf die Verfassungsmäßigkeit" |
-| Tirol | Art 36 TLO | none; exception „besondere Dringlichkeit" | „hindert das verfassungsmäßige Zustandekommen [...] nicht" |
-| Niederösterreich | Art 25 LV 1979 | none | „keinen Einfluß" |
-| Salzburg | § 55 Abs 7 LT-GOG only | information duty towards Landtag parties | — |
-| Burgenland, Wien | nothing found | — | — |
+**Länder.** Seven of nine regulate the Begutachtung in their constitution, and
+where the constitution says what an omission means, the law stays valid. Read
+provision by provision in the RIS on 29.11.2026: `/rechtslage`
+(`shared/utils/rechtslage.ts`).
 
 **Konsultationsmechanismus, the one rule with teeth [agent].** Art 1 Abs 4 of
 the Vereinbarung: four weeks for drafts, one week for Regierungsvorlagen.
@@ -274,29 +254,21 @@ rule whose breach could be tested.
    postponed by the same two; NEOS' 2019 bill was left without deliberation
    under ÖVP–Grüne. Consensus existed only for soft law („das kleinste
    Gemeinsame").
-3. **Nobody measures.** Parliament counts periods (9 % in GP XXVII). Nobody
-   counts compliance with 200/E point 2e, and GRECO reports „keine neuen
-   Entwicklungen" because none are reported to it. This is the gap the
-   monitor fills.
+3. **Nobody measured.** Parliament counts periods; nobody counted how far 200/E
+   point 2e is followed, and GRECO reports „keine neuen Entwicklungen".
 
 ## 7. Who the numbers are for
 
-- **GRECO's compliance process, 5th round, recommendation v.** Austria owes
-  further reports; the BMJ coordinates. Base rates on Begutachtung periods,
-  drafts that never saw Begutachtung, and the share of Regierungsvorlagen
-  that account for the input are precisely the evidence the reports lack.
-- **The Verfassungsausschuss.** Point 2e of 200/E is its own unanimous
-  resolution. The ask is concrete: turn 2e from Ersuchen into a rule (GOG-NR,
-  WFA-GV or Legistische Richtlinien) and measure it.
-- **The 2025 coalition.** Page 135 of its programme: „Verpflichtung zur
-  ausreichenden Begutachtung von Ministerialentwürfen" [agent]. Eighteen
-  months in, no bill; the RH already cited the line against a six-working-day
-  period in May 2025.
-- **Parties on record in 2020:** NEOS as author of 64/A, SPÖ as supporter of
-  an obligatory six weeks, the Grünen through Blimlinger's demand for the
-  respond-half.
-- **Rechtsanwaltskammertag and Rechnungshof** as institutions that already
-  publish compliance counts and would use a systematic one.
+- **GRECO's compliance process, 5th round, recommendation v:** Austria owes
+  further reports, the BMJ coordinates them.
+- **The Verfassungsausschuss,** whose own unanimous resolution point 2e is.
+- **The coalition of 2025,** by page 135 of its programme [agent]. The
+  Rechnungshof cited the line against a six-working-day period in May 2025.
+- **Parties on record in 2020:** NEOS as author of 64/A, SPÖ as supporter of an
+  obligatory six weeks, the Grünen through Blimlinger's demand for the respond
+  half.
+- **Rechtsanwaltskammertag and Rechnungshof,** which already publish counts of
+  their own.
 
 ## 8. Reference models
 
@@ -314,59 +286,19 @@ rule whose breach could be tested.
   federführenden Bundesministeriums überlassen." No minimum period, no report
   duty.
 
-## 9. What this changes for the product
+## 10. Not verified, not covered
 
-- The wording rule stands: *ohne Begutachtung*, never *umgangen* — there is
-  no binding rule to circumvent, and the government says so itself.
-- The diff layer ME → RV is the artefact 200/E point 2e asked for. Copy on
-  the consultation page may say so, without naming a party: „Der Nationalrat
-  hat 2017 einstimmig darum gebeten, dass die Regierungsvorlage darstellt,
-  welchen Anregungen gefolgt wurde. Diese Seite zeigt es." Framing stays
-  Nachverfolgung, both ways — the Volksanwaltschaft's own example of a win is
-  the COVID-19-MG Novelle BGBl I 104/2020 after „über 16.400 Stellungnahmen
-  und einem Expertenhearing", „eine die Bedenken der VA in weiten Teilen
-  berücksichtigende Novelle" [agent].
-- A future statistic worth its own script: share of Regierungsvorlagen whose
-  Erläuterungen account for the Begutachtung (the 200/E-2e compliance rate),
-  per GP and per ministry. The §6c sample of 18 is a pilot, not a number.
-  **Stand 28.11.2026:** counted for GP XXVIII (`pnpm corpus:bedingungen`,
-  `docs/decisions/framing.md`, „The conditions for taking part"). By
-  ministry it is a count „n von N" in a table ordered by name, never a rate
-  that orders ministries (`docs/decisions/framing.md`, the rule on
-  yardsticks of 27.11.2026).
-
-## 10. Verification status and open leads
-
-Read by the author (primary source, quoted passage): RLW Fachinfo
-(03.02.2026), PK1033, PK0512, 200/E, 2042/A(E), 791 d.B., 877 d.B., 1334/A(E)
-Verlauf, BKA circulars 2017 and 2021, § 9 WFA-GV (RIS, both versions), GRECO
-4th round evaluation report (BMJ mirror), GRECO interim compliance report
-2020, GRECO 5th round compliance report 2024, BMJ GRECO overview page,
-`docs/decisions.md` (measured figures).
-
-Agent-verified only (URLs recorded, quotes not re-read): NEOS 1252/A and 64/A
-with the 22.01.2020 debate, 1178/A and § 23b history, Antikorruptions-
-volksbegehren text, RH Positionen 2016, RH Tätigkeitsbericht 2015, RH
-Stellungnahme 09.05.2025, ÖRAK documents, OECD 2020 and 2025, Volksanwaltschaft
-reports 2018 and 2020, Rundschreiben 1970/1971/1999/2008, GRECO compliance
-report 2018, VlG and GGO texts, GP XXVIII Waffengesetz example (PK0752),
-Regierungsprogramme 2008/2013/2017/2025 (PDFs) and 2020 (open3.at text only),
-Österreich-Konvent documents (Ausschuss 3 report, plenary 05.03.2004,
-Endbericht Teil 3 and 4A), Länder constitutions via RIS, Konsultations-
-mechanismus text and VfSlg 19.868/2014, Föderalismusbericht 2008.
-
-Not verified / not covered:
-
-- Regierungsprogramm 2020 as PDF (page numbers); implementation of the 2017
-  programme's Volksbegehren points.
-- Antrag 306/A XXVI. GP (Art 41a B-VG): text and outcome; whether the Konvent
-  Präsidium text was ever tabled.
-- GRECO 5th round evaluation report itself; 4th round compliance report 2018
-  only via agent.
-- Rundschreiben 13.11.1970 (GZ 44.863-2a/70), the actual origin of the six
-  weeks per the 1971 circular: text not read.
+- Everything marked [agent] or [lead] above.
+- Regierungsprogramm 2020 as PDF (page numbers); whether the 2017 programme's
+  points on Volksbegehren were carried out.
+- Antrag 306/A XXVI. GP (Art 41a B-VG): text and outcome. Whether the Konvent
+  Präsidium's text was ever tabled.
+- GRECO's 5th round evaluation report itself; the 4th round compliance report of
+  2018 only [agent].
+- The circular of 13.11.1970 (GZ 44.863-2a/70), the actual origin of the six
+  weeks according to the circular of 1971.
 - OECD iREG numeric scores for Austria (only charts found).
-- Literature: Konrath, Bußjäger (titles only), Öhlinger — no reform proposal
+- Literature: Konrath, Bußjäger (titles only), Öhlinger; no reform proposal
   read.
 - Whether the Legistische Richtlinien were amended after 200/E point 2f.
 
@@ -416,7 +348,6 @@ Konvent, coalition programmes, Länder
 - Regierungsprogramm 2025–2029 — https://www.bundeskanzleramt.gv.at/dam/jcr:8d78b028-70ba-4f60-a96e-2fca7324fd03/Regierungsprogramm_2025-2029.pdf ; 2017–2022 (copy) — https://www.oeh.ac.at/sites/default/files/files/pages/regierungsprogramm_2017-2022.pdf ; 2013–2018 (copy) — https://images.derstandard.at/2013/12/12/regierungsprogramm%202013%20-%202018.pdf ; 2020–2024 (text) — https://www.open3.at/regierungsprogramm/01-01-Verfassung-Verwaltung-Transparenz.html
 - Konsultationsmechanismus BGBl I 35/1999, Art 1 — https://ogd.ris.bka.gv.at/Dokumente/Bundesnormen/NOR12017174/NOR12017174.html ; Art 4 — https://ogd.ris.bka.gv.at/Dokumente/Bundesnormen/NOR12017177/NOR12017177.html ; Durchführungsrundschreiben 1999 — https://www.bundeskanzleramt.gv.at/dam/jcr:4df864d7-29ec-4656-89e5-3110cfb9a0e7/rs_1999.pdf ; VfSlg 19.868/2014 — https://ogd.ris.bka.gv.at/Dokumente/Vfgh/JFT_20140312_13F00001_00/JFT_20140312_13F00001_00.html
 - Föderalismusbericht 2008 (Kurzfassung) — https://foederalismus.at/uploads/33.%20FB%202008%20Kurzf.pdf
-- Länder: Kärnten Art 33 K-LVG — https://ogd.ris.bka.gv.at/Dokumente/Landesnormen/LKT40011476/LKT40011476.html ; Steiermark Art 68 L-VG — https://ogd.ris.bka.gv.at/Dokumente/Landesnormen/LST40003820/LST40003820.html ; OÖ Art 58 — https://ogd.ris.bka.gv.at/Dokumente/Landesnormen/LOO40002413/LOO40002413.html ; Vorarlberg Art 34 — https://ogd.ris.bka.gv.at/Dokumente/Landesnormen/LVB40042049/LVB40042049.html ; Tirol Art 36 — https://ogd.ris.bka.gv.at/Dokumente/Landesnormen/LTI40025295/LTI40025295.html ; NÖ Art 25 — https://ogd.ris.bka.gv.at/Dokumente/Landesnormen/LNO40000254/LNO40000254.html
 
 Comparative
 - Schweiz, Vernehmlassungsgesetz SR 172.061 — https://fedlex.data.admin.ch/filestore/fedlex.data.admin.ch/eli/cc/2005/542/20231204/de/pdf-a/fedlex-data-admin-ch-eli-cc-2005-542-20231204-de-pdf-a.pdf

@@ -1,12 +1,16 @@
 # Dürfen wir die Dokumente der Länder lesen und daraus zeigen?
 
-**Stand 15.11.2026.** Forschungsnotiz zu einer Frage: Der Monitor liest für
-seine Vergleiche die Entwürfe, Erläuterungen, Textgegenüberstellungen und
-Vorlagen der Länder und Landtage und zeigt daraus die verglichenen Stellen.
-Acht von neun Ländern weisen für diese Dokumente keine Lizenz aus. Auf
-welcher Grundlage geht das? Die Notiz ist eine Recherche aus frei
-zugänglichen Quellen, keine Rechtsberatung; was daran nur Schluss ist und
-nicht Fundstelle, steht unter „Was nicht belegt ist".
+**Stand 15.11.2026, ergänzt am 26.12.2026.** Die Rechtsgrundlage, auf der
+die Vergleiche der Länder stehen (`docs/decisions/legal.md`). Was unter „Was
+nicht belegt ist" steht, ist offen und wartet auf eine Juristin oder einen
+Juristen.
+
+Der Monitor liest für seine Vergleiche die Entwürfe, Erläuterungen,
+Textgegenüberstellungen und Vorlagen der Länder und Landtage und zeigt daraus
+die verglichenen Stellen. Acht von neun Ländern weisen für diese Dokumente
+keine Lizenz aus. Auf welcher Grundlage geht das? Die Notiz ist eine
+Recherche aus frei zugänglichen Quellen, keine Rechtsberatung; was daran nur
+Schluss ist und nicht Fundstelle, steht unter „Was nicht belegt ist".
 
 ## Ergebnis
 

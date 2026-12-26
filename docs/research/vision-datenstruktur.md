@@ -14,7 +14,7 @@ ihm entstehen die Kästchen der Liste („Der Stand bei Bund und Ländern“, `a
   denselben sieben Angaben. Dazu kommen je Dokument höchstens sechs eigene.
   „Dokument“ meint in diesem Memo die ganze Sache mit ihren Angaben, auch eine
   Stellungnahme oder das Verfahren. Auf der Seite heißt so nur der Text, den
-  man öffnet (25.12.2026).
+  man öffnet.
 - **Pflicht heißt: Die Angabe steht immer da.** Gibt es etwas nicht, steht
   „keine“. Ein leeres Feld sagt nicht, ob es nichts gibt oder ob es jemand
   vergessen hat.
@@ -57,9 +57,9 @@ Antrag, `antrag/SA/2025/7`. Kürzel und Jahr stehen heute schon so in der
 Adresse des Gesetzblatts (`eli/lgbl/SA/2025/53`). Werden zwei Entwürfe
 zusammengelegt, nennt die Vorlage beide Nummern.
 
-**Was „Tag“ und „Station davor“ je Dokument sind** (24.12.2026). Auf der Seite
+**Was „Tag“ und „Station davor“ je Dokument sind.** Auf der Seite
 beginnt jedes Dokument mit diesen beiden Zeilen. Unter „Immer dabei“ stehen
-dort nur die fünf Angaben, die überall dasselbe bedeuten (25.12.2026):
+dort nur die fünf Angaben, die überall dasselbe bedeuten:
 
 | Dokument | Tag | Station davor |
 |---|---|---|
@@ -130,7 +130,7 @@ Die Antworten sind am besten eine eigene Datei neben der Vorlage. Eine Tabelle
 in der Vorlage genügt. Das Ergebnis liest, wer
 einen Überblick will, die Antworten, wer nach seiner Anregung sucht.
 
-**Ob sie vollständig sind, zeigen vier Punkte** (24.12.2026). Gezählt werden
+**Ob sie vollständig sind, zeigen vier Punkte.** Gezählt werden
 Stellungnahmen, nicht Anregungen: Was eine einzelne Anregung ist, wäre schon ein
 Urteil, wie viele Stellungnahmen es gab, steht fest.
 
@@ -310,8 +310,8 @@ wie die anderen.
 Ohne den ersten Fall in Punkt 2 sähen alle neun Länder gleich aus. Eine Folge:
 Wechselt ein Land ins RIS und lässt Felder leer, verliert es dort Haken.
 
-**Nach der Lizenz fragt die Liste nur, wo sie das RIS nicht mitbringen kann**
-(25.12.2026): bei den Stellungnahmen und beim Verfahren. Alles andere steht am
+**Nach der Lizenz fragt die Liste nur, wo sie das RIS nicht mitbringen kann:**
+bei den Stellungnahmen und beim Verfahren. Alles andere steht am
 Ende im RIS, und für dessen Daten gilt heute CC BY 4.0. Ob das auch für
 Dokumente gilt, die Länder und Parlament erst liefern würden, hat niemand
 zugesagt. Das muss die Vereinbarung festhalten, und die Texte der Seite sagen
@@ -329,7 +329,7 @@ eines Antrags. Alles andere steht schon am endgültigen Ort (Gesetzblatt,
 data.gv.at) oder hängt an keinem: die Antworten auf die Stellungnahmen und dass
 Dokumente online bleiben.
 
-**Was heute online steht, gehört dazu** (25.12.2026): Entwürfe, Vorlagen,
+**Was heute online steht, gehört dazu:** Entwürfe, Vorlagen,
 Anträge und beschlossene Texte kommen ins RIS, Stellungnahmen und Verfahren in
 die gemeinsame Ausgabe ihrer Stelle. Sonst bräuchte ein Programm für alles
 Ältere weiter für jede Website einen eigenen Teil. Die Grenze ist, was online
@@ -338,7 +338,7 @@ Dokument bleibt, wie es ist, auch als PDF. Niemand gliedert alte Texte neu,
 und niemand beantwortet alte Stellungnahmen. Eine Angabe, die sich nicht mehr
 feststellen lässt, heißt „nicht bekannt“, nicht „keine“.
 
-**Jede Stelle überträgt ihre eigenen Dokumente** (25.12.2026). Eine
+**Jede Stelle überträgt ihre eigenen Dokumente.** Eine
 Vereinbarung braucht es nur über das Ziel, und die ist dieselbe wie für neue
 Gesetze. Darum hat jede der zehn Listen am Ende beider Gruppen eine Zeile für
 ältere Dokumente, mit zwei Kästchen:

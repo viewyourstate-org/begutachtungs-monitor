@@ -1,11 +1,12 @@
 # Germany: where the drafts are published
 
-**As of 2026-11-03.** Research memo answering one question: where would a
-monitor for Germany read Referentenentwürfe and the statements on them, and
-how hard is each source? Germany was considered as a next country when this
-was written; on 2026-12-09 the maintainer set a second country aside. This is
-a first pass, not a survey: eleven of sixteen federal ministries were read,
-each from page 1 of its list and one example. Nothing here is built.
+**As of 2026-11-03. Nothing here is built:** on 2026-12-09 the maintainer set
+a second country aside. The memo is where to start if one is taken up again.
+
+The question: where would a monitor for Germany read Referentenentwürfe and
+the statements on them, and how hard is each source? This is a first pass,
+not a survey: eleven of sixteen federal ministries were read, each from page 1
+of its list and one example.
 
 ## Findings in four sentences
 
@@ -81,6 +82,5 @@ readers: every list has its own structure.
 
 The cheapest entry is an overview of drafts and deadlines from the four easy
 ministries plus the DIP chain behind them, stated as partial coverage with
-the table of gaps public — the same rule as for the Länder
-(`docs/research/laender-luecken.md`). Open before any of it: the five gaps
-above, the DIP API, the feeds and the licences.
+the table of gaps public, as with the Länder. Open before any of it: the five
+ministries not read, the DIP API, the feeds and the licences.

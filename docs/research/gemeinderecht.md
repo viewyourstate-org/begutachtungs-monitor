@@ -1,10 +1,12 @@
 # Gemeinderecht: Wo man mitreden kann, und was sich davon verfolgen ließe
 
-**Stand 22.11.2026.** Forschungsnotiz zu einer Frage: Gehört das Recht der
-Gemeinden in den Monitor, und lässt sich der Moment zeigen, in dem man noch
-mitreden kann? Untersucht ist der Fall, der die meisten Menschen unmittelbar
-trifft und für den es in allen neun Ländern ein geregeltes Verfahren gibt: die
-Änderung des Flächenwidmungsplans. Die Gesetze sind in der am Stichtag
+**Stand 22.11.2026. Nichts davon ist gebaut, und entschieden ist es nicht;**
+auch `/wege` nennt die Gemeinde noch nicht.
+
+Die Frage: Gehört das Recht der Gemeinden in den Monitor, und lässt sich der
+Moment zeigen, in dem man noch mitreden kann? Untersucht ist der Fall, der die
+meisten Menschen unmittelbar trifft und für den es in allen neun Ländern ein
+geregeltes Verfahren gibt: die Änderung des Flächenwidmungsplans. Die Gesetze sind in der am Stichtag
 geltenden Fassung aus dem RIS gelesen, die Mengen über die ganze Sammlung
 gezählt. Was nur eine Stichprobe trägt, steht dabei.
 
@@ -178,8 +180,9 @@ geprüfter Lizenz dorthin.
 
 ## Einschätzung: was davon in den Monitor gehört
 
-Gemessen am Maßstab aus `wege-zu-einer-rechtsnorm.md` (amtliche, maschinenlesbare
-Quelle mit geklärter Weiterverwendung, genug Fälle, kein wachsender Betrieb):
+Gemessen an den drei Bedingungen aus `docs/decisions/routes.md` (amtliche,
+maschinenlesbare Quelle mit geklärter Weiterverwendung, genug Fälle, keine
+Pflege von Hand):
 
 | Vorhaben | Quelle | Fälle | Betrieb | Urteil |
 |---|---|---|---|---|
@@ -204,7 +207,7 @@ Kundmachung. Die Reihenfolge:
 
 Der größte Hebel liegt außerhalb des Codes: Würden die Länder Auflagen so zentral
 und offen führen wie das RIS die Verordnungen, wäre der Moment des Mitredens für
-alle sichtbar. Das ist eine konkrete Forderung, die sich aus dieser Notiz ergibt.
+alle sichtbar.
 
 ## Quellen
 

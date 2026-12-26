@@ -1,24 +1,19 @@
 # Was das Parlament einer begutachteten Regierungsvorlage hinzufügt
 
-**Stand 06.12.2026. Status: Forschung, nichts gebaut.** Gemessen an der
-GP XXVIII mit den Lesern der Seite; die Skripte der Messung liegen nicht im
-Repository (siehe „Nachvollziehen" am Ende).
+**Stand 06.12.2026: nicht gebaut, offen.** Gemessen an der GP XXVIII und von
+Hand gelesen; was zu bauen wäre, steht in Abschnitt 6. Gebaut ist seither nur
+das Gegenstück für Anträge („Gesetzestext seit der Einbringung",
+`docs/decisions/lists.md`).
 
 ## 1. Frage
 
 Ein Gesetz kann als Ministerialentwurf durch die Begutachtung gehen und im
 Parlament durch einen Abänderungsantrag ergänzt werden, im Ausschuss (der
 Text des Ausschussberichts) oder im Plenum („Abänderungsantrag …
-angenommen"). Was so hinzukommt, hat niemand begutachtet. Gefragt war für
-die GP XXVIII:
-
-1. Wie oft hat das Parlament bei Gesetzen aus einer begutachteten
-   Regierungsvorlage Bestimmungen hinzugefügt, und wie viele?
-2. Wer hat sie eingebracht, Ausschuss oder Plenum, und welche Klubs, soweit
-   die Quelle sie nennt?
-3. Kann der Monitor „fügt ein neues Gesetz oder neue Bestimmungen hinzu"
-   von „berichtigt oder formuliert den begutachteten Text um" so sicher
-   trennen, dass eine öffentliche Zahl hält?
+angenommen"). Was so hinzukommt, hat niemand begutachtet. Wie oft kommt das
+vor, wer bringt es ein, und lässt sich „fügt neue Bestimmungen hinzu" von
+„berichtigt den begutachteten Text" so sicher trennen, dass eine öffentliche
+Zahl hält?
 
 ## 2. Kurze Antwort
 
@@ -30,7 +25,7 @@ die GP XXVIII:
   als **eigener Antrag des Ausschusses nach § 27 GOG-NR**, der die Vorlage
   unter „Bezug zu" nennt: neun Gesetze der Periode, aus den Beratungen über
   acht begutachtete Vorlagen. Acht davon tragen keinen Satz aus dem Text der
-  Vorlage. Die Seite führt diese Gesetze heute als „nicht feststellbar".
+  Vorlage. Die Seite führt diese Gesetze als „nicht feststellbar".
 - **Innerhalb der Gesetze der Vorlage ist das Hinzufügen häufig.** Bei 33 der
   90 Vorlagen änderte der Ausschuss den Text, bei 26 das Plenum. Bei **22
   der 90** fügte das Parlament Anweisungen zu Paragraphen ein, die die
@@ -52,38 +47,23 @@ die GP XXVIII:
   Lesen, und von Hand. Und neue Inhalte innerhalb schon begutachteter
   Paragraphen sieht die Zählung gar nicht: 11 der 28 gelesenen
   Gegenproben tragen solche.
-- **Empfehlung:** zuerst die Ausschussanträge nach § 27 an der Vorlage
-  zeigen und auf der Liste „ohne Begutachtung" einordnen (Option C1), dann
-  an der Station die eingefügten Anweisungen als Tatsache je Gesetz (A1).
-  Eine Zahl je Periode erst, wenn die Trennung Regel/Technik gelesen ist,
-  und ohne Maßstab nur als Tatsache, nie je Klub (B3).
 
 ## 3. Lizenz
 
-- **Parlament (Ergebnislisten, Geschichtsseiten, Datensätze der Gegenstände):**
-  CC BY 4.0; die Dokumente selbst (Regierungsvorlagen, Ausschussberichte,
-  Abänderungsanträge, Beschlüsse) bezeichnet das Parlament als freie Werke,
-  „ohne Lizenzierung frei nutzbar", wie `/quellen` sagt (Abschnitt
-  „Parlamentsdirektion: Stationen nach der Begutachtung"). Heute nicht neu
-  gelesen. Stellungnahmen kommen in dieser Messung nicht vor.
-- **RIS (Bundesgesetzblatt, Bundesrecht konsolidiert):** CC BY 4.0, wie
-  `/quellen` sagt; heute nicht neu gelesen.
-- Nichts davon wäre eine neue Quelle: Alle Dokumente liest die Seite schon
-  (Stationen des Vergleichs, Verlauf, Datensatz des Abänderungsantrags).
+Keine neue Quelle: Alle Dokumente liest die Seite schon (Stationen des
+Vergleichs, Verlauf, Datensatz des Abänderungsantrags). Datensätze des
+Parlaments und RIS stehen unter CC BY 4.0, die Dokumente des Parlaments sind
+freie Werke (`/quellen`). Stellungnahmen kommen in dieser Messung nicht vor.
 
 ## 4. Quellen
 
-| Quelle | Was gelesen | Wie | Stand |
-|---|---|---|---|
-| RIS `BgblAuth` | 205 Bundesgesetze der GP XXVIII, Datensatz und XML-Text | Cache von `corpus:ohne-begutachtung` (nur gelesen), XML je Gesetz neu | 28.11. / 05.12.2026 |
-| Parlament, Listen 81 und 101 | Entwürfe, Vorlagen, Anträge, Ausschussanträge | Cache von `corpus:ohne-begutachtung` (nur gelesen) | 28.11.2026 |
-| Parlament, Datensatz je Vorlage (`/gegenstand/XXVIII/I/<nr>?json=True`) | Verlauf, Textliste („Geändert im Ausschuss/Plenum"), „Bezug zu" | gelesen, 1 Anfrage/s | 05.12.2026 |
-| Parlament, Gesetzestext der Vorlage, Ausschussfassung, Plenarfassung (HTML) | Text je Station | `findLawStations`, `parseLawUnits` | 05.12.2026 |
-| Parlament, Ausschussberichte (HTML) | Begründung des Abänderungsantrags, Abstimmung | 90 Berichte | 06.12.2026 |
-| Parlament, Datensatz des Abänderungsantrags (`/gegenstand/XXVIII/AA/<nr>`) | Einbringer mit `frak_code` | 26 Anträge, `amendmentMoverClubsOf` | 05.12.2026 |
-| Parlament, Ministerialentwurf (HTML) | ob eine eingefügte Anweisung schon im Entwurf stand | 21 Entwürfe | 06.12.2026 |
-| RIS, § 27 und § 53 GOG-NR (NOR40115890, NOR12015925) | Wortlaut | RIS-API | 06.12.2026 |
-| GRECO, Evaluierungsbericht 4. Runde (2016), Abs. 19 | Wortlaut | Kopie des BMJ (Link in `begutachtung-reformvorschlaege.md`) | gelesen 06.12.2026 |
+Gelesen am 28.11., 05. und 06.12.2026: 205 Bundesgesetze der GP XXVIII
+(RIS, Datensatz und Text), je Vorlage der Datensatz des Parlaments mit Verlauf
+und Textliste, der Text jeder Station als HTML, 90 Ausschussberichte, 26
+Abänderungsanträge (Einbringer mit `frak_code`), 21 Ministerialentwürfe,
+§ 27 und § 53 GOG-NR im RIS (NOR40115890, NOR12015925) und GRECOs
+Evaluierungsbericht der 4. Runde (Link in
+`begutachtung-reformvorschlaege.md`).
 
 Nicht gelesen: Seiten, die Privatpersonen nennen. Die Ausschussberichte
 nennen Abgeordnete beim Namen; dieses Memo nennt keine.
@@ -153,7 +133,7 @@ Bundesgesetzblatt zählt der Vergleich 111 eingefügte Einheiten in 28
 Gesetzen, also die Summe der Stationen: Zwischen Plenum und Kundmachung kommt
 nichts hinzu.
 
-Gegen den Ministerialentwurf geprüft (Skript `mecheck.ts`): 66 der 68 Anweisungen
+Gegen den Ministerialentwurf geprüft: 66 der 68 Anweisungen
 stehen auch dort nicht. Die zwei Ausnahmen: § 283 UGB (BGBl. I Nr.
 6/2026) und § 28 BMSVG (BGBl. I Nr. 88/2026) berührte schon der Entwurf.
 Ein Entwurf war nur als PDF da (35/ME, BGBl. I Nr. 82/2025): dort ungeprüft.
@@ -194,9 +174,8 @@ Vorlage oder einen Antrag mit Ausschussbegutachtung (334 d.B. zu 310 d.B.;
 205 d.B. zu 372/A) und sind hier nicht mitgezählt.
 
 Die Klassifikation der Seite führt alle elf als `unknown/related-consulted`
-(„nicht feststellbar", `skippedLaws.ts`, Entscheidung vom 14.11.2026): „The
-committee's text may be that text, changed or not; nobody here can tell".
-Die Satzzählung kann es für diese neun sagen.
+(„nicht feststellbar", `skippedLaws.ts`), weil der Text des Ausschusses der
+begutachtete sein kann. Die Satzzählung kann es für diese neun sagen.
 
 ### 5.6 Wer: Ausschuss, Plenum, Klubs
 
@@ -224,7 +203,7 @@ Die Satzzählung kann es für diese neun sagen.
 Paragraphen.** Gelesen: die Begründung im Ausschussbericht, beim Plenum der
 eingefügte Text selbst (die Anträge sind Scans). „Messung" fragt: Ist das
 wirklich eine neue Anweisung zu einem Paragraphen, den die Vorlage nicht
-berührt? „Art" ist mein Urteil: **R** = neue inhaltliche Regel, **T** = nur
+berührt? „Art" ist ein Urteil: **R** = neue inhaltliche Regel, **T** = nur
 Technik (Zitat, Verweis, Übergang, Inkrafttreten, Redaktion). „Thema" sagt,
 ob die Kurzinformation des Parlaments zur Vorlage das Thema nennt; auch das
 ist ein Urteil.
@@ -354,97 +333,53 @@ ein offizielles Gremium gesetzt hat. Eine Zahl wäre eine Tatsache des
 Verfahrens (`framing.md`, „The conditions for taking part"), keine
 Abweichung von einem Soll, und je Klub gar nicht zu zeigen.
 
-## 6. Optionen
+## 6. Was zu bauen wäre
 
-### Offener Punkt A: an der einzelnen Vorlage
+Empfohlen, nicht entschieden:
 
-- **A1, eingefügte Anweisungen als Tatsache an der Station.** Wo der
-  Vergleich eine Einheit „neu" zeigt und weder Vorlage noch Entwurf den
-  Paragraphen berühren: „Im Ausschuss eingefügt; stand nicht im Entwurf der
-  Begutachtung". Kosten: klein, der Vergleich hat die Einheit schon; neu
-  ist der Abgleich mit dem Entwurf (Paarung und Adresse sind da), ein Test,
-  ein Lauf über die Periode. Lücke sagen, wo der Entwurf nur PDF ist.
-- **A2, dazu die Begründung.** Den Satz der Begründung des Ausschusses an
-  die eingefügte Einheit hängen („Zu Z 3 (§ 7 Abs. 8): …"). Kosten:
-  mittel, ein neuer Leser für die Berichte; im Plenum nicht möglich (Scan).
-- **A3, nichts zeigen.** Der Vergleich zeigt „neu" schon heute; ohne den
-  Zusatz weiß niemand, dass das die Begutachtung nie sah.
+- **C1, die eigenen Anträge der Ausschüsse,** zuerst. An der begutachteten
+  Vorlage: „Aus der Beratung im Ausschuss entstand ein eigener Gesetzesantrag
+  (562 d.B.), ohne Begutachtung." Und auf der Liste diese Gesetze aus „nicht
+  feststellbar" holen, wo die Satzzählung keinen Satz aus der Vorlage findet.
+  „Bezug zu" liest die Seite schon; die Satzzählung ist neu und braucht eine
+  Schwelle und eine Eichung (hier: null oder fast alles, nichts dazwischen).
+  Damit ändert sich eine Regel in `docs/decisions/parliament.md`; das
+  entscheidet der Maintainer.
+- **A1, eingefügte Anweisungen als Tatsache an der Station:** „Im Ausschuss
+  eingefügt; stand nicht im Entwurf der Begutachtung", wo weder Vorlage noch
+  Entwurf den Paragraphen berühren. Neu ist nur der Abgleich mit dem Entwurf.
+  Wo der Entwurf nur als PDF vorliegt, steht eine Lücke. Offen: ob A1 auch
+  zählt, was schon die Vorlage gegenüber dem Entwurf hinzufügt.
+- **Keine Zahl je Periode,** solange niemand Regel und Technik von Hand
+  trennt: 6 der 22 sind nur Technik, und neue Inhalte in schon berührten
+  Paragraphen sieht die Zählung nicht. Gelesen wäre es eine Zahl, die hält
+  (16 von 90), für etwa 20 Vorlagen im Jahr zu je 15 bis 30 Minuten.
+- **Nie eine Zahl je Klub:** Für das Einbringen gibt es keinen Maßstab, und
+  angenommen wird erwartbar, was die Mehrheit einbringt.
 
-Empfehlung **A1**: kleine Kosten, eine Tatsache, an der Stelle, an der
-sie jemand braucht.
+## 7. Offen und nicht geprüft
 
-### Offener Punkt B: eine Zahl je Periode
-
-- **B1, maschinell:** „Bei 22 von 90 Gesetzen aus einer begutachteten
-  Vorlage fügte das Parlament Anweisungen zu nicht begutachteten
-  Paragraphen ein." Kosten: gering. Hält nicht: 6 der 22 sind Technik, und
-  die Zahl verschweigt neue Inhalte in schon berührten Paragraphen.
-- **B2, gelesen:** dieselbe Zahl, jede Vorlage von Hand nach R/T eingeteilt
-  (16 von 90), mit der Liste. Kosten: etwa 20 Vorlagen im Jahr, je
-  15–30 Minuten Lesen, wie die Klassen der „Taken-up"-Lesung
-  (`taken-up-reading`). Hält, solange die Einteilung offen liegt.
-- **B3, keine Zahl, nur Tatsachen je Gesetz** (A1 und C1), bis ein
-  Maßstab da ist oder die Lesung von B2 eine Periode lang gelaufen ist.
-
-Empfehlung **B3** jetzt, **B2** als nächster Schritt, wenn die
-Einteilung über eine Periode stabil bleibt. Keine Zahl je Klub: Für das
-Einbringen gibt es keinen Maßstab, und die angenommenen Anträge bringt
-erwartbar die Mehrheit ein.
-
-### Offener Punkt C: die eigenen Anträge der Ausschüsse
-
-- **C1, an der Vorlage und auf der Liste.** An der begutachteten Vorlage:
-  „Aus der Beratung im Ausschuss entstand ein eigener Gesetzesantrag (562
-  d.B.), ohne Begutachtung." Auf der Liste „ohne Begutachtung" diese Gesetze
-  aus „nicht feststellbar" holen, wo die Satzzählung null Sätze aus der
-  Vorlage findet; 522 d.B. (24 von 28 Sätzen) bliebe, was er ist. Kosten:
-  klein bis mittel; „Bezug zu" liest die Seite schon, die Satzzählung ist
-  neu und braucht eine Schwelle und eine Eichung (hier: 0 oder fast alles,
-  nichts dazwischen). Die Entscheidung vom 14.11.2026 („related-consulted")
-  ändert sich damit; das entscheidet der Maintainer.
-- **C2, nur an der Vorlage zeigen**, die Liste lassen. Kosten: klein.
-- **C3, nichts.**
-
-Empfehlung **C1**: Das ist der Weg, auf dem in dieser Periode ganze
-Gesetze neben einer begutachteten Vorlage entstehen, und die Seite sagt
-heute darüber „nicht feststellbar", obwohl die Quelle es zeigt.
-
-## 7. Offene Fragen
-
-1. Gilt § 23b GOG-NR (Stellungnahmen zu Gesetzesvorschlägen) für einen
-   Ausschussbericht und den Antrag eines Ausschusses, und wie lange wäre das
-   Fenster? Median zwischen Bericht und Beschluss: 8 Tage bei geänderten
-   Vorlagen, 1 Tag bei drei der 17 mit eingefügten Paragraphen; zweimal
-   verzichtete das Haus auf die 24-stündige Auflage. Nicht geprüft.
-2. Was sagte die Präsidentin des Nationalrates 2021 zum inhaltlichen
-   Zusammenhang eines Abänderungsantrags (421/GO, 422/GO XXVII. GP)? Nicht
-   gelesen; die Praxis des Hauses kann die Lage in 5.9 ändern.
-3. Soll A1 auch zählen, was die Vorlage gegenüber dem Entwurf hinzufügt
-   (Strafvollzugsgesetz in BGBl. I Nr. 43/2026)? Dieselbe Lücke, eine Station
-   früher.
-4. Die GP XXVII: Ohne Textliste bei 306 Datensätzen ginge es nur über den
-   Beschluss des Nationalrates (BNR) oder das Bundesgesetzblatt.
-
-## 8. Nicht geprüft
-
-- § 55 GOG-NR und § 43 Abs. 3 GO-BR im Wortlaut (nur die Wiedergabe auf der
-  Seite des Parlaments).
+- Ob § 23b GOG-NR auch für einen Ausschussbericht gilt und wie lange das
+  Fenster wäre: Zwischen Bericht und Beschluss lagen im Median 8 Tage bei
+  geänderten Vorlagen; zweimal verzichtete das Haus auf die 24-stündige
+  Auflage.
+- Was die Präsidentin des Nationalrates 2021 zum inhaltlichen Zusammenhang
+  eines Abänderungsantrags sagte (421/GO, 422/GO XXVII. GP); es kann 5.9
+  ändern.
+- § 55 GOG-NR und § 43 Abs. 3 GO-BR im Wortlaut.
 - Ob die acht neuen § 27-Anträge in einem anderen Ministerialentwurf als dem
   der Vorlage standen.
 - Die Plenarbegründungen (Scans) und die Stenographischen Protokolle, in
   denen der Wortlaut abgedruckt ist (§ 53 Abs. 4 GOG-NR).
-- Die Rate, mit der der Leser zwei Anweisungen in eine Einheit zieht.
-- Die sechs Gesetze aus einem Antrag mit begutachtetem Text (Antragsweg).
-- Andere Perioden.
+- Andere Perioden. In der GP XXVII fehlt die Textliste bei 306 Datensätzen;
+  dort ginge es nur über den Beschluss des Nationalrates (BNR) oder das
+  Bundesgesetzblatt.
 
 ## Nachvollziehen
 
-Die Messung lief am 05. und 06.12.2026 mit den Modulen der Seite
-(`classifySkippedLaws`, `findLawStations`, `parseLawUnits`,
-`parseLawUnitsFromRis`, `diffLawPackage`, `addressOf`,
-`findPlenaryAmendments`, `amendmentMoverClubsOf`, `relatedItemsOf`), aus
-Skripten außerhalb des Repositorys. Wird A1 oder C1 gebaut, gehört die
-Messung als `scripts/corpus/`-Skript ins Repository, damit sie wiederholbar
-ist. Alle Anfragen gingen über `scripts/lib/http.ts`, eine je Sekunde; eine
-Seite des Parlaments zu § 53 GOG-NR wurde einmal über ein Werkzeug außerhalb
-dieses Wegs gelesen.
+Die Messung lief mit den Modulen der Seite (`classifySkippedLaws`,
+`findLawStations`, `parseLawUnits`, `diffLawPackage`, `addressOf`,
+`findPlenaryAmendments`, `amendmentMoverClubsOf`, `relatedItemsOf`) aus
+Skripten außerhalb des Repositorys. Für Anträge ist sie als
+`pnpm corpus:antrag-fuellung` wiederholbar; für Vorlagen gehört sie als
+Skript ins Repository, wenn A1 oder C1 gebaut wird.
