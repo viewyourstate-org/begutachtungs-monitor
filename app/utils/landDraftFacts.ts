@@ -78,7 +78,7 @@ export const LAND_GAP_ROWS_DE = {
   },
   /** A Landesgesetzblatt the Land names and RIS does not hold (Burgenland's before 2015): what the page then lacks, each in its place. */
   routeNotInRis: 'ob das Gesetz als Regierungsvorlage oder als Initiativantrag in den Landtag kam. Der Monitor liest es im Rechtsinformationssystem, und dort steht dieses Landesgesetzblatt nicht.',
-  lgblNotCompared: (landName: string) => `der Vergleich mit dem Entwurf. Den Aufbau der Landesgesetzblätter aus dem Land ${landName} liest der Monitor noch nicht verlässlich genug.`,
+  lgblNotCompared: 'der Vergleich mit dem Entwurf. Bei einem Teil der Entwürfe zeigt er noch Unterschiede, die es nicht gibt.',
   lgblDayNotInRis: 'der Tag der Kundmachung. Der Monitor liest ihn im Rechtsinformationssystem, und dort steht dieses Landesgesetzblatt nicht.',
   lgblTextNotInRis: 'der Vergleich mit dem Entwurf. Den Text eines Landesgesetzblatts liest der Monitor im Rechtsinformationssystem, und dort steht dieses nicht.',
   documentReplaced: DOCUMENT_REPLACED_DE,

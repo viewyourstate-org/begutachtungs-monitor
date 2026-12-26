@@ -149,7 +149,7 @@ const lgblLandCreditDe = computed(() => {
 /* Why nothing on a draft's page is held against its Kundmachung, where that is not a matter of how certain it is. */
 const lgblNotCompared = computed(() => {
   if (lgblNotInRis.value) return LAND_GAP_ROWS_DE.lgblTextNotInRis
-  return !isLaw.value && LAND_LGBL_NOT_COMPARED.includes(props.land) ? LAND_GAP_ROWS_DE.lgblNotCompared(props.landName) : null
+  return !isLaw.value && LAND_LGBL_NOT_COMPARED.includes(props.land) ? LAND_GAP_ROWS_DE.lgblNotCompared : null
 })
 const UNNAMED_LGBL_ROW: Fact[] = [{ key: 'kundgemacht', title: 'Kundgemacht' }]
 
