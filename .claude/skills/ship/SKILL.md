@@ -118,10 +118,12 @@ it; do not fix it.
   change makes untrue. Fix it in the same commit, after naming the old and
   new wording to the maintainer.
 
-Did the change set a rule that outlives it? `docs/decisions.md` says what
-earns an entry and how it reads; most changes earn none. If it does, the
-entry goes into its area file in the same commit, and the entry it replaces
-goes out.
+Does the change need an entry in `docs/decisions/`? Only where all three
+points of `docs/decisions.md`, „What earns an entry", hold; in doubt it does
+not, and most changes do not. A rule about one file goes into that file's
+comment, a measured figure to the home that file names. An entry goes into its
+area file in the same commit, the one it replaces goes out, and your closing
+message names it to the maintainer with the mistake it prevents.
 
 ## 4. Commit
 

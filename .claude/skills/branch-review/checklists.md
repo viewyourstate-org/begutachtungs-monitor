@@ -123,7 +123,7 @@ in front of official APIs (CLAUDE.md, „Boring, low-ops tech";
 
 Sources: CLAUDE.md, „Private information is never committed" and „Legal:
 licences and data protection"; `docs/decisions/legal.md` whole, except its
-measured figures and rejected alternatives. Read the bullets of CLAUDE.md in
+rejected alternatives. Read the bullets of CLAUDE.md in
 full: each carries its condition.
 
 - **Legal pages:** could the change make a sentence on `/impressum`,
@@ -159,8 +159,8 @@ full: each carries its condition.
 Sources: CLAUDE.md, „Say what cannot be shown, and why", „Framing", „Words"
 and „Accessibility and design"; `docs/decisions/ui.md` and
 `docs/decisions/framing.md`. The frame binds every UI and copy change, not
-only figures: read the framing.md entries above „Measured figures" for any
-change a reader sees.
+only figures: read the framing.md entries above „The conditions for taking
+part" for any change a reader sees.
 
 - **Gaps** (ui.md, „A gap sentence opens with one of four lead words …" and
   „A list's notes state, they do not explain"): wherever the change can
@@ -199,9 +199,12 @@ change a reader sees.
   the code. A date the change writes into docs, a decision entry or a
   comment comes from `date` and lies no later than today (CLAUDE.md,
   „Dates come from `date`").
-- **Decisions:** does the change set a rule that outlives it? Then it
-  belongs in its area file in `docs/decisions/` in the same change. Does it
-  contradict an entry there? Then one of the two is wrong.
+- **Decisions:** hold every entry the branch adds to `docs/decisions/`
+  against the three points of `docs/decisions.md`, „What earns an entry". One
+  that fails a point is a finding: the rule moves to the code's comment, a
+  measured figure to its home. Does the branch set a rule that passes all
+  three and stands nowhere? Does it contradict an entry? Then one of the two
+  is wrong.
 
 ## The finding format
 

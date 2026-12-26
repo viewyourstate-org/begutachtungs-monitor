@@ -127,7 +127,8 @@ maintainer reading the page.
 - quality: naming, duplication, dead code, types, structure, comments,
   tests, within the code the branch touched;
 - performance that leaves the output as it was;
-- a rule the change set that belongs in its `docs/decisions/` area file.
+- a rule the change set that belongs in its `docs/decisions/` area file, and
+  an entry there that `docs/decisions.md` would not let in.
 
 **Ask at the end, and do not apply before the answer:**
 
@@ -181,11 +182,13 @@ In this order, in plain words:
 4. **Texts to read:** every new or changed text a reader sees, with its
    wording and place (`docs/decisions/legal.md`, „A person reads every
    text"). Say so when there is none.
-5. **Dismissed findings:** one line each with the reason, so the maintainer
+5. **New entries in `docs/decisions/`:** each with the mistake it prevents, in
+   one sentence. Say so when there is none.
+6. **Dismissed findings:** one line each with the reason, so the maintainer
    sees what was considered.
-6. **Checks:** what ran and its result; what was not checked (a real phone,
+7. **Checks:** what ran and its result; what was not checked (a real phone,
    a screen reader, a live upstream source, the corpus comparison).
-7. **State:** what you committed (the fixes, once no decision is open),
+8. **State:** what you committed (the fixes, once no decision is open),
    other people's files left alone, worktrees or servers still running. Close with one question
    a single „yes" answers, usually „Should I merge it into `main`?".
 

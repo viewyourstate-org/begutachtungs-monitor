@@ -1,7 +1,7 @@
 # CLAUDE.md
 
-Rules, measurements and rejected alternatives: one file per area in
-`docs/decisions/` (index `docs/decisions.md`); `.claude/rules/` loads an
+Rules and rejected alternatives: one file per area in `docs/decisions/`
+(index `docs/decisions.md`); `.claude/rules/` loads an
 area's file when its code is read. Research memos: `docs/research/`
 (index: its `README.md`). Procedures: skills in `.claude/skills/`. What has
 to be run again from time to time, and when: `docs/routines.md`.
@@ -153,10 +153,14 @@ Rules in full: `docs/decisions/framing.md`.
 - **Commit messages are English** and tell the story of the change. German
   terms of the subject stay German (Regierungsvorlage,
   Textgegenüberstellung).
-- **Write few decisions down.** An entry in `docs/decisions/` is the rule, one
-  reason and a pointer, and only where a future session without it would do
-  something wrong (`docs/decisions.md`). It replaces the entry it overrules.
-  The history of a change belongs in its commit message.
+- **Write few decisions down; in doubt, none.** An entry in
+  `docs/decisions/` needs all three: it binds (the maintainer decided it; a
+  rule of law, licence, privacy, framing or accessibility; a way that failed;
+  a trap in someone else's system that several places have to know), one
+  file's comment and tests cannot carry it, and the mistake it prevents can be
+  named in a sentence. It gives the yardstick, never a measured result, and
+  replaces the entry it overrules. Name each new one to the maintainer
+  (`docs/decisions.md`).
 - **Boring, low-ops tech.** No database, no accounts, no state layer. The
   predecessor project died in operation, not in construction. Anyone must be
   able to run a copy for under €100 a year.
