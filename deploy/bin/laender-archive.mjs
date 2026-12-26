@@ -238,14 +238,12 @@ const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms))
 
 /**
  * The Länder this job keeps, and no other (maintainer, 26.12.2026): those
- * whose drafts leave the list the monitor reads. Seen in the daily lists of
- * 02.11. to 26.12.2026, on the days each Land could be read. In the same
- * lists no draft of Burgenland, Oberösterreich, Salzburg or Steiermark was
- * taken off by its Land (Kärnten's are not read): they keep closed drafts
- * online for years, and a second copy is a second thing to maintain and to
- * answer for, in data protection and in licences. One fact does go: Salzburg
- * shows a draft's Frist only while it runs, and the row loses it the day
- * after (22 of 22 that ended in that time).
+ * whose drafts leave the list the monitor reads, and Salzburg, whose Fristen
+ * do. Seen in the daily lists of 02.11. to 26.12.2026, on the days each Land
+ * could be read. In the same lists Burgenland, Oberösterreich and Steiermark
+ * took off no draft and no date (Kärnten's are not read): they keep closed
+ * drafts online for years, and a second copy is a second thing to maintain
+ * and to answer for, in data protection and in licences.
  *
  * `documents: false` keeps a Land's rows alone, whatever its list names. A
  * Land is added, or its documents are, only when it drops them and nothing
@@ -257,6 +255,10 @@ export const KEPT_LAENDER = {
   // 13 of 19 drafts gone, 12 of them the day after the Frist. Rows alone: the
   // Land demands a written permission, was asked for it, and has not answered.
   noe: { documents: false },
+  // No draft gone, but the Frist: the Land shows it only while it runs, and
+  // all 22 that ended were gone the day after. Rows alone: the documents stay
+  // online.
+  sbg: { documents: false },
   // 7 of 22 Verordnungsentwürfe gone from its register on data.gv.at and not
   // back, six of them some four weeks after they entered it; the others stay,
   // one since October 2025. Of 13 Gesetzesentwürfe on the Land's list 10 went.

@@ -107,8 +107,9 @@ Land is read from: the head of its file in `server/utils/laender/`.
   (maintainer; `KEPT_LAENDER` in `deploy/bin/laender-archive.mjs`). A copy of
   what stays online is a second thing to maintain and to answer for, in data
   protection and in licences. So the archive job keeps the Länder whose drafts
-  leave their lists, with documents only where nothing the Land states stands
-  against it, and no other list is copied by the day, not even to measure it.
+  or Fristen leave their lists, with documents only where those go too and
+  nothing the Land states stands against it, and no other list is copied by
+  the day, not even to measure it.
   What the app holds to spare a source requests, or to answer while a source
   fails, is a cache, not such a copy.
 - **The archive job obeys `robots.txt`, whatever a reader may do**

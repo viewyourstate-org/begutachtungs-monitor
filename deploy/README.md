@@ -141,9 +141,9 @@ ssh $S 'diff /root/Caddyfile.bak /etc/caddy/Caddyfile
   re-enable `uptime.yml` in the Actions tab ([infrastructure.md](infrastructure.md),
   "Uptime: current state").
 - **The Länder archive is cleaned by hand, after a look.** The daily job
-  (`deploy/bin/laender-archive.mjs`) keeps only the Länder that take their
-  drafts offline, and which of them with documents (`KEPT_LAENDER`); of
-  those it stores no covering letter, no Stellungnahme, no file a Land gives
+  (`deploy/bin/laender-archive.mjs`) keeps only what a Land takes offline
+  again (`KEPT_LAENDER` says which Länder, and which with documents); of the
+  documents it stores no covering letter, no Stellungnahme, no file a Land gives
   no name and nothing a host's `robots.txt` excludes. `/datenschutz`
   („Hosting") says so. What the store already holds against one of these
   rules (taken before the rule existed, or before it was widened) the daily

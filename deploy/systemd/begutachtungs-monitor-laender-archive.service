@@ -1,8 +1,8 @@
 # Installed by deploy/deploy.sh on every deploy (install + daemon-reload).
 # The Länder archive: a copy a day of what /api/laender reads from the Länder
-# that take their drafts offline, plus those drafts' documents, fetched once
-# (deploy/bin/laender-archive.mjs says which, why and how). Started
-# 02.11.2026, no planned end.
+# that take some of it offline again, plus the documents of two of them,
+# fetched once (deploy/bin/laender-archive.mjs says which, why and how).
+# Started 02.11.2026, no planned end.
 #
 # Reads the app's warm answer, so it needs the app; `Wants=` and not
 # `Requires=`, because a restart of the app must not stop a half-done run of

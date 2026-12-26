@@ -116,10 +116,10 @@ bootstrap.sh, because their unit files live in git
   after three restarts in 24 hours — then its unit fails.
   `deploy/bin/watchdog.sh` has the reasoning.
 - **`begutachtungs-monitor-laender-archive.timer`** — daily 05:40 UTC, keeps
-  the copy that outlives the drafts some Länder take offline after the Frist
-  or the Beschluss: their rows of the app's `/api/laender?status=all` as one
-  gzipped file a day, and where nothing stands against it the drafts'
-  documents, fetched once and stored by hash, in
+  the copy that outlives what some Länder take offline after the Frist or the
+  Beschluss, the drafts or the Frist itself: their rows of the app's
+  `/api/laender?status=all` as one gzipped file a day, and for two of them the
+  drafts' documents, fetched once and stored by hash, in
   `/var/lib/begutachtungs-monitor/laender/`. Which Länder: `KEPT_LAENDER` in
   `deploy/bin/laender-archive.mjs`, which has the layout and the reasoning.
   Started 02.11.2026, no planned end.

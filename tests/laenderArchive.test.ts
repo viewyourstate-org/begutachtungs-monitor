@@ -151,7 +151,7 @@ describe('the Länder the archive keeps (maintainer, 26.12.2026)', () => {
     undated: { ooe: 6, t: 1 },
     gp: 'XXVIII',
   }
-  const KEPT = ['noe', 't', 'vbg', 'w']
+  const KEPT = ['noe', 'sbg', 't', 'vbg', 'w']
   let dir = ''
   beforeEach(async () => {
     dir = await mkdtemp(join(tmpdir(), 'bm-laender-kept-'))
@@ -161,7 +161,7 @@ describe('the Länder the archive keeps (maintainer, 26.12.2026)', () => {
   })
   const listOf = async (name: string) => JSON.parse(gunzipSync(await readFile(join(dir, 'lists', name))).toString('utf8'))
 
-  it('are the four that take drafts offline, and only Tirol and Wien with their documents', () => {
+  it('are the four that take drafts offline and Salzburg, which takes the Frist, and only Tirol and Wien with their documents', () => {
     expect(Object.keys(KEPT_LAENDER).sort()).toEqual(KEPT)
     expect(Object.entries(KEPT_LAENDER).filter(([, kept]) => kept.documents).map(([land]) => land)).toEqual(['t', 'w'])
   })
@@ -169,7 +169,7 @@ describe('the Länder the archive keeps (maintainer, 26.12.2026)', () => {
   it('cuts the app\'s answer to them, everywhere it names a Land, and leaves the rest', () => {
     const kept = keptAnswer(ANSWER)
     expect(kept.items.map((i: { land: string }) => i.land)).toEqual(KEPT)
-    expect(kept.sources.map((s: { land: string }) => s.land)).toEqual(KEPT)
+    expect(kept.sources.map((s: { land: string }) => s.land).sort()).toEqual(KEPT)
     expect([kept.undated, kept.day, kept.gp]).toEqual([{ t: 1 }, '2026-12-26', 'XXVIII'])
     // Cut once, it stays as it is: a list of today is not touched by the clean-up.
     expect(JSON.stringify(keptAnswer(kept))).toBe(JSON.stringify(kept))
@@ -192,7 +192,7 @@ describe('the Länder the archive keeps (maintainer, 26.12.2026)', () => {
     const { asked, lines } = await run(ANSWER)
     const [name] = await readdir(join(dir, 'lists'))
     expect(await listOf(name!)).toEqual(keptAnswer(ANSWER))
-    expect(lines[0]).toMatch(/^list: 4 drafts → .*; not readable today: vbg$/)
+    expect(lines[0]).toMatch(/^list: 5 drafts → .*; not readable today: vbg$/)
     expect(asked).toEqual(['https://dokumente.tirol.gv.at/robots.txt', 'https://www.wien.gv.at/robots.txt', 'https://dokumente.tirol.gv.at/entwurf.pdf', 'https://www.wien.gv.at/entwurf.pdf'])
     expect(lines.at(-1)).toMatch(/^documents: 2 named, 2 new, .*; stored 2, gone 0, failed 0, left for tomorrow 0$/)
   })
@@ -208,7 +208,7 @@ describe('the Länder the archive keeps (maintainer, 26.12.2026)', () => {
     const stored = [
       { url: 'https://service.salzburg.gv.at/pub/get/1', land: 'sbg', draft: 'sbg-1', title: 'Entwurf', sha256: sha('a'), bytes: 10 },
       { url: 'https://vorarlberg.at/documents/1.pdf', land: 'vbg', draft: 'vbg-1', title: 'Begutachtungsentwurf', sha256: sha('b'), bytes: 20 },
-      // A letter of a Land that is not kept goes for the Land, not for its title.
+      // A letter of a Land whose documents are not kept goes for the Land, not for its title.
       { url: 'https://www.landtag.steiermark.at/v.pdf', land: 'stmk', draft: 'stmk-1', title: 'Versendeschreiben', sha256: sha('c'), bytes: 30 },
     ]
     for (const e of stored) await writeFile(join(dir, 'docs', `${e.sha256}.pdf`), 'x')
@@ -238,7 +238,7 @@ describe('the Länder the archive keeps (maintainer, 26.12.2026)', () => {
 
   describe('`--prune-lists`: the rows of the others leave the stored lists', () => {
     const write = async (name: string, body: object) => writeFile(join(dir, 'lists', name), gzipSync(JSON.stringify(body)))
-    const older = { ...ANSWER, day: '2026-11-02', items: [...ANSWER.items, { ...ANSWER.items[3]!, id: 'sbg-2' }] }
+    const older = { ...ANSWER, day: '2026-11-02', items: [...ANSWER.items, { ...ANSWER.items[2]!, id: 'ooe-2' }] }
     beforeEach(async () => {
       await mkdir(join(dir, 'lists'))
       await write('2026-11-02.json.gz', older)
@@ -252,13 +252,12 @@ describe('the Länder the archive keeps (maintainer, 26.12.2026)', () => {
       const before = await bytes()
       const lines: string[] = []
       const { id, ...counts } = await pruneLists(dir, null, { log: (l) => lines.push(l) })
-      expect(counts).toEqual({ lists: 2, rows: 9 })
+      expect(counts).toEqual({ lists: 2, rows: 7 })
       expect(lines).toEqual([
         'prune-lists: bgld 2 rows in 2 lists',
-        'prune-lists: ooe 2 rows in 2 lists',
-        'prune-lists: sbg 3 rows in 2 lists',
+        'prune-lists: ooe 3 rows in 2 lists',
         'prune-lists: stmk 2 rows in 2 lists',
-        `prune-lists: would remove 9 rows from 2 of 3 lists; 8 rows of kept Länder stay in them; dry run, no list changed. Remove exactly this with --prune-lists --apply ${id}`,
+        `prune-lists: would remove 7 rows from 2 of 3 lists; 10 rows of kept Länder stay in them; dry run, no list changed. Remove exactly this with --prune-lists --apply ${id}`,
       ])
       expect(await bytes()).toEqual(before)
     })
@@ -268,7 +267,7 @@ describe('the Länder the archive keeps (maintainer, 26.12.2026)', () => {
       const { id } = await pruneLists(dir, null, { log: () => {} })
       const lines: string[] = []
       await pruneLists(dir, id, { log: (l) => lines.push(l) })
-      expect(lines.at(-1)).toBe('prune-lists: removed 9 rows from 2 of 3 lists; 8 rows of kept Länder stay in them')
+      expect(lines.at(-1)).toBe('prune-lists: removed 7 rows from 2 of 3 lists; 10 rows of kept Länder stay in them')
       expect(await listOf('2026-11-02.json.gz')).toEqual(keptAnswer(older))
       expect(await listOf('2026-12-26.json.gz')).toEqual(keptAnswer(ANSWER))
       expect((await bytes())['2026-12-27.json.gz']).toBe(before['2026-12-27.json.gz'])
