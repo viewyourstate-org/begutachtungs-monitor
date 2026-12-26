@@ -5,7 +5,8 @@
 //   HARNESS_CACHE=<dir> PORT=3111 node --max-old-space-size=384 --trace-gc <this file>
 // VISITORS=1 (visitors.sh, 26.12.2026) adds what readers at expired caches need: a clock that can be set forward,
 // an upstream as slow as the real one, both set over port + 1000 (/?age=<hours>&lag=<ms>), and no request to a host
-// other than Parliament's and RIS's — a Land is never asked for a measurement, what the cache lacks of it fails.
+// other than Parliament's and RIS's — a Land is never asked for a measurement, what the cache lacks of it fails and is
+// logged („NOT IN THE CACHE <host>"). The port answers how many requests to a source are open.
 import { existsSync } from 'node:fs'
 import { pathToFileURL } from 'node:url'
 import v8 from 'node:v8'
@@ -30,7 +31,9 @@ const urlOf = (input) => String(typeof input === 'string' || input instanceof UR
 if (VISITORS) {
   const net = globalThis.fetch
   globalThis.fetch = async (input, init) => {
-    if (/(?:^|\.)(?:parlament|bka)\.gv\.at$/.test(new URL(urlOf(input)).hostname)) return net(input, init)
+    const { hostname } = new URL(urlOf(input))
+    if (/(?:^|\.)(?:parlament|bka)\.gv\.at$/.test(hostname)) return net(input, init)
+    console.log(`NOT IN THE CACHE ${hostname}`)
     await later(1000)
     throw new TypeError('fetch failed')
   }
@@ -39,7 +42,7 @@ installFetchCache(process.env.HARNESS_CACHE)
 if (VISITORS) {
   let aheadMs = 0
   let lagMs = 0
-  let answered = 0
+  let open = 0
   const RealDate = Date
   globalThis.Date = class extends RealDate {
     constructor(...args) {
@@ -53,14 +56,19 @@ if (VISITORS) {
   }
   const cached = globalThis.fetch
   globalThis.fetch = async (input, init) => {
-    await later(lagMs)
-    return cached(input, init).finally(() => { answered++ })
+    open++
+    try {
+      await later(lagMs)
+      return await cached(input, init)
+    } finally {
+      open--
+    }
   }
   createServer((req, res) => {
     const set = new URL(req.url, 'http://localhost').searchParams
     if (set.has('age')) aheadMs += Number(set.get('age')) * 3_600_000
     if (set.has('lag')) lagMs = Number(set.get('lag'))
-    res.end(String(answered))
+    res.end(String(open))
   }).listen(port + 1000, '127.0.0.1')
 }
 process.env.NITRO_PORT = String(port)

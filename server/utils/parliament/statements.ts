@@ -412,7 +412,8 @@ export const getStatementsForItem = defineCachedFunction(
  * ONE record, on disk (`lastgood.ts`). Until 26.12.2026 this file kept every
  * record in memory as well, for the process's lifetime: a crawler that opens
  * all 4,170 drafts left 33 MB on a heap of 384, for a file read that happens
- * only when list 142 has just failed.
+ * only when list 142 has just failed. Given up with it: the fallback while the
+ * state directory cannot be written, which the journal says (`lastgood.ts`).
  *
  * Written on the success path, called from inside the leaf cache — i.e. once
  * per real upstream fetch, not once per request, which also makes `fetchedAt`

@@ -155,9 +155,6 @@ afterEach(() => {
   vi.unstubAllGlobals()
 })
 
-// Each test its own INR: the module keeps an in-memory last-good map for the
-// life of the process, which here is the file.
-
 describe('the draft\'s list below the cap', () => {
   it('costs one request where the first page holds it all', async () => {
     parent('XXVIII', 'ME', 101, 3, 4)

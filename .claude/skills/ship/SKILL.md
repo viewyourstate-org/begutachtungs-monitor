@@ -305,8 +305,9 @@ Before you start:
   rollback has a target. `deploy/live.sh` holds the read-only checks of the
   server as fixed commands (`-h` lists them); use it for every check below
   that it covers, instead of an ssh line typed by hand.
-- **A change to how documents are read** needs the heap of the new revision
-  compared with the live one first: `deploy/README.md`, "Every later deploy".
+- **A change to how documents are read, to a cache or to how a list is
+  read** needs its heap measured first: `deploy/README.md`, "Every later
+  deploy".
 
 Run `SERVER=root@<hostname> ./deploy/deploy.sh`, with the hostname and not an
 IP.

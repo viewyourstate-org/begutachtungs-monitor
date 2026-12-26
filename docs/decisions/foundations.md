@@ -579,15 +579,20 @@ holds, and the other areas: `docs/decisions.md`.
   Twenty readers at the Länder's expired lists held 76 copies of Salzburg's
   register (1.5 MB each) and 855 Landtag pages: 106 to 506 MB of live heap in
   seconds. `staleWithin` now takes the value out of Nitro's entry as it hands
-  it over. Measured with `pnpm harness:memory:visitors`, Node 22.24.0: the
+  it over, and empties an entry it refuses, too old or incomplete. Measured with `pnpm harness:memory:visitors`, Node 22.24.0: the
   live revision died at the expiry after 2.5 hours, 43 of 48 pages
   unanswered; with the change every page answered after 2.5 and 7 hours, live
-  heap at most 265 MB. The same build with this one change taken out died as
+  heap at most 275 MB. The same build with this one change taken out died as
   well. In a mixed run with 30 readers the live heap peaked at 319 MB: work
-  under way, no copies.
+  under way, no copies. What is left is a burst: readers who ask in the same
+  moment each unpack the entry for themselves. With every cache past its day
+  limit at once (25 hours without a reader) that is 369 MB for half a second,
+  Salzburg's register 74 times; `main` died there, the change lived. Right
+  after a start, twenty readers at empty caches: 273 MB.
 - **Two smaller holders went with it** (26.12.2026). Oberösterreich's list
   takes its 91 Landtag pages 24 at a time, not all at once (89 MB of HTML from
-  eight readers in one snapshot). The last good Stellungnahmen lie on disk
+  eight readers in one snapshot), under one deadline for all of them
+  (`tests/ooeReader.test.ts`). The last good Stellungnahmen lie on disk
   alone: a second copy in memory grew by one record per draft opened, 33 MB
   once a crawler had opened all 4,170.
 - **A memory measurement sends visitors at expired caches**

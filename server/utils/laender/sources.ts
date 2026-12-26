@@ -25,7 +25,7 @@ import type {
 import { LAND_CODES, LAND_DRAFTS_CLOSED } from '#shared/utils/laender'
 import { landDraftDate, landDraftInWindow } from '#shared/utils/draftOrder'
 import { todayIso } from '#shared/utils/format'
-import { type UpstreamPolicy, UpstreamHttpError, upstreamText } from '../upstream/fetch'
+import { readDeadlineOf, type UpstreamPolicy, UpstreamHttpError, upstreamText } from '../upstream/fetch'
 import { mapWithConcurrency } from '../pool'
 import { DERIVED_CACHE } from '../cache/base'
 import { DAY_SCALE_TTL_S, DAY_STALE_S, DERIVED_ANALYSIS_TTL_S, LIST_STALE_S, SETTLED_STALE_S, SETTLED_TTL_S, UPSTREAM_LIST_TTL_S } from '../cache/ttl'
@@ -182,7 +182,7 @@ export const fetchLandRegister = defineCachedFunction(
  * One draft's Landtag page, for the LIST only (Oberösterreich, 22.10.2026):
  * what station each of the Land's 91 drafts reached. Held like the register
  * — two hours, then served stale up to a day while it refreshes — because
- * the list reads all of them at once, and with the page cache's 30 minutes
+ * the list reads every one of them, and with the page cache's 30 minutes
  * and no SWR every period list after half an hour waited five seconds for 91
  * pages again. The draft's own page reads the same document fresh
  * (`fetchLandStatementsPage`), so the list can trail the page by up to that
@@ -415,9 +415,12 @@ const OOE_ARCHIV_HEADING = /Archiv der Begutachtungsentw/
 /**
  * How many Landtag pages one reader of the whole list takes from the cache at
  * once — as many as the host's slots let through (`DEFAULT_HOST_CONCURRENCY`),
- * so a cold list is no slower. All 91 at once, eight readers decoding them
- * together put 89 MB of HTML on the heap in one breath (26.12.2026, 721 pages
- * of 120 KB in the snapshot); live heap at that moment 272 MB, now 199.
+ * so a cold list is no slower. One deadline holds for all of them, as when
+ * they all began together: with one for each portion, a Landtag that does not
+ * answer held the list for 128 seconds instead of 33. All 91 at once, eight
+ * readers decoding them together put 89 MB of HTML on the heap in one breath
+ * (26.12.2026, 721 pages of 120 KB in the snapshot); live heap at that moment
+ * 272 MB, now 199.
  */
 const OOE_RECORDS_AT_ONCE = 24
 
@@ -459,15 +462,13 @@ const oberoesterreich: LandReader = {
      * running Gesetz had it, under the garnish budget, and the EU map drew
      * every Upper Austrian lane from its end alone — six of six, while
      * each draft's own page named both days. */
+    const until = Date.now() + readDeadlineOf(LAND_POLICY)
     return mapWithConcurrency(all, OOE_RECORDS_AT_ONCE, async (d) => {
       if (d.kind !== 'gesetz') return d
-      const read = await fetchLandRecord(d.url)
-        .then((html) => {
-          const detail = parseOoeDetail(html)
-          return detail ? { stage: ooeStageOf(detail.procedure), startedAt: detail.startedAt } : null
-        })
-        .catch(() => null)
-      return { ...d, stage: read ? read.stage : ('unknown' as const), startedAt: read?.startedAt ?? d.startedAt }
+      const left = until - Date.now()
+      if (left <= 0) return { ...d, stage: 'unknown' as const }
+      const read = await withinBudget(fetchLandRecord(d.url).then(parseOoeDetail), left)
+      return { ...d, stage: read ? ooeStageOf(read.procedure) : ('unknown' as const), startedAt: read?.startedAt ?? d.startedAt }
     })
   },
   detail: async (number) => {

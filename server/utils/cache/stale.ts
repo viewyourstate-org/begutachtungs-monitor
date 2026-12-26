@@ -78,8 +78,9 @@
  * live heap rose from 106 to 506 MB in seconds, and the process died at its
  * limit of 384 (eight times from 20. to 26.12.2026). So the value leaves the
  * entry with its caller: `transform`, which Nitro asks last on every call,
- * takes it out, and where the limit refuses the entry, `validate` empties it
- * as Nitro empties one under `swr: false`.
+ * takes it out, and where the entry is refused, for its age or by the
+ * function's own `validate`, it is emptied there, as Nitro empties one under
+ * `swr: false`.
  *
  * Pure module, no Nitro globals (`node:async_hooks` is Node's own): the
  * cached functions spread its result into their options, and vitest runs it
@@ -116,6 +117,8 @@ export interface StaleEntry {
   value?: unknown
   /** When the value was computed, ms — Nitro sets it before it asks `validate`. */
   mtime?: number
+  /** When the running call began, plus `maxAge`, ms — Nitro sets it on every call, on the caller's own entry. */
+  expires?: number
 }
 
 /** The cache options `staleWithin` sets: spread them into `defineCachedFunction`'s. */
@@ -139,6 +142,15 @@ function takeValue<E extends StaleEntry>(entry: E): E['value'] {
 }
 
 /**
+ * Whether the value was there before the running call began. One the call
+ * itself computed must reach its caller even where it is refused and not
+ * kept (`cache/gathered.ts`).
+ */
+function isFromStore({ mtime, expires }: StaleEntry, maxAgeS: number): boolean {
+  return mtime !== undefined && expires !== undefined && mtime < expires - maxAgeS * 1000
+}
+
+/**
  * Fresh for `maxAgeS`, served stale while it refreshes until `limitS` — the
  * oldest an entry may be when a reader gets it. `inner` is the function's own
  * `validate` (`onlyComplete`, `keepIncompleteFor`, a rebuild mark): what it
@@ -152,23 +164,34 @@ export function staleWithin<E extends StaleEntry = StaleEntry>(
 ): StaleOptions<E> {
   // A limit at or below the TTL would be `swr: false` under another name.
   if (!(limitS > maxAgeS)) throw new Error(`staleWithin: the limit (${limitS} s) must exceed maxAge (${maxAgeS} s)`)
+  /**
+   * Nitro asks twice in one call and starts a refresh by the first answer
+   * alone. Where the clock runs out between the two, the caller still gets
+   * the value it was granted: no refresh runs that would bring another.
+   */
+  const granted = new WeakSet<E>()
+  const isGood = (entry: E): boolean => {
+    if (inner && inner(entry) === false) return false
+    // A direct request takes nothing past `maxAgeS`: refused, Nitro makes
+    // it await the refresh. Nitro asks `validate` in the caller's own
+    // async context — before the resolve and again on the write, where
+    // `mtime` is now and the fresh value passes either bound.
+    return Date.now() - (entry.mtime ?? 0) <= (isWaitingForFresh() ? maxAgeS : limitS) * 1000
+  }
   return {
     maxAge: maxAgeS,
     swr: true,
     validate: (entry) => {
       // Nitro's default `validate` refuses `undefined`; replacing it must not lose that.
       if (entry.value === undefined) return false
-      if (inner && inner(entry) === false) return false
-      // A direct request takes nothing past `maxAgeS`: refused, Nitro makes
-      // it await the refresh. Nitro asks `validate` in the caller's own
-      // async context — before the resolve and again on the write, where
-      // `mtime` is now and the fresh value passes either bound.
-      if (Date.now() - (entry.mtime ?? 0) <= (isWaitingForFresh() ? maxAgeS : limitS) * 1000) return true
-      // Refused for its age, the old value is served to nobody, and this
-      // caller now waits for the fresh one. Its time goes with it: Nitro lays
-      // the fresh value into this same entry, and an entry without a time is
-      // never emptied.
-      if (entry.mtime !== undefined) {
+      if (isGood(entry)) {
+        granted.add(entry)
+        return true
+      }
+      // Refused, the old value is served to nobody, and this caller now waits
+      // for the fresh one. Its time goes with it: Nitro lays the fresh value
+      // into this same entry, and an entry without a time is never emptied.
+      if (isFromStore(entry, maxAgeS) && !granted.has(entry)) {
         entry.value = undefined
         entry.mtime = undefined
       }

@@ -75,7 +75,34 @@ export async function nitroRequestModules(): Promise<{
  * Executed, not matched as text: what it does to a key is the subject.
  */
 export async function unstorageNormalizeKey(): Promise<(key: string) => string> {
+  return (await installedUnstorage()).normalizeKey
+}
+
+/**
+ * The installed unstorage over a driver that hands each written string to
+ * `write` — for when it serialises a value it is given, which
+ * `cache/stale.ts` rests on (`staleRelease.test.ts`).
+ */
+export async function unstorageOver(write: (value: string) => Promise<void>): Promise<CacheStorage> {
+  const { createStorage } = await installedUnstorage()
+  return createStorage({
+    driver: { hasItem: () => false, getItem: () => null, getKeys: () => [], setItem: (_key, value) => write(value) },
+  })
+}
+
+interface Unstorage {
+  normalizeKey: (key: string) => string
+  createStorage: (opts: {
+    driver: {
+      hasItem: (key: string) => boolean
+      getItem: (key: string) => null
+      getKeys: () => string[]
+      setItem: (key: string, value: string) => Promise<void>
+    }
+  }) => CacheStorage
+}
+
+async function installedUnstorage(): Promise<Unstorage> {
   const fromNitro = createRequire(realpathSync(nitropackPackageJson()))
-  const mod = (await import(pathToFileURL(fromNitro.resolve('unstorage')).href)) as { normalizeKey: (key: string) => string }
-  return mod.normalizeKey
+  return (await import(pathToFileURL(fromNitro.resolve('unstorage')).href)) as Unstorage
 }
