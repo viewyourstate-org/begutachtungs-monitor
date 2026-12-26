@@ -94,7 +94,8 @@ a patch beside the code it changes. Long-term over quick.
 
 The site runs on one small server for under €100 a year, as a caching proxy
 in front of official APIs (CLAUDE.md, „Boring, low-ops tech";
-`docs/decisions/foundations.md`, „Operations").
+`docs/decisions/foundations.md`, „What it runs on", „How a source is asked",
+„Caches and memory" and „Operations").
 
 - **SSR payload:** does a page ship only what it renders? Upstream data is
   reduced on the server; a whole upstream record in the payload is a
@@ -121,9 +122,9 @@ in front of official APIs (CLAUDE.md, „Boring, low-ops tech";
 ## C. Legal, sources and privacy
 
 Sources: CLAUDE.md, „Private information is never committed" and „Legal:
-licences and data protection"; `docs/decisions/legal.md`, „The prose pages
-and the monitor's own texts", „Privacy" and „Open questions". Read the
-bullets of CLAUDE.md in full: each carries its condition.
+licences and data protection"; `docs/decisions/legal.md` whole, except its
+measured figures and rejected alternatives. Read the bullets of CLAUDE.md in
+full: each carries its condition.
 
 - **Legal pages:** could the change make a sentence on `/impressum`,
   `/datenschutz`, `/quellen` or `/ueber` untrue, or leave something unsaid?
@@ -180,10 +181,10 @@ change a reader sees.
   Is a yardstick one an official body set, both sides counted, the fact in
   the yardstick's words? Does a list sort by outcome, a ranking order
   actors, a word judge, a colour alarm, or a figure read as an effect?
-- **Words** (CLAUDE.md, „Words"; ui.md, „The page says „Ministerium" …",
-  „The page says „Anweisung" …" and „It is called „Feedback zum Monitor"
-  …"): our own German text uses the house words; quoted sources, their
-  regexes, API parameters and English comments keep theirs.
+- **Words** (CLAUDE.md, „Words"; ui.md, „The page says „Ministerium",
+  never „Ressort", …" and „It is called „Feedback zum Monitor" …"): our own
+  German text uses the house words; quoted sources, their regexes, API
+  parameters and English comments keep theirs.
 - **Accessibility** (ui.md, „Design and accessibility"; WCAG 2.2 AA):
   semantics, keyboard and visible focus, labels, heading order, text
   alternatives, the decided target size, nothing by colour alone. Contrast

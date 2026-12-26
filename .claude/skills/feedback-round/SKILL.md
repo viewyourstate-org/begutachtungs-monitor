@@ -11,16 +11,14 @@ writer (`shared/utils/siteFeedbackData.ts` has the shapes and the reasons):
 
 - `shared/data/site-feedback-entries.json`: the rewrites. Written only by
   the reading app, a Chrome window of its own that someone from the Verein
-  starts by opening `scripts/feedback/Feedback lesen.command` (a
-  double-click in Finder, or one click once it sits in the Dock), or from a
-  plain terminal (`pnpm feedback:month`).
+  starts by opening `scripts/feedback/Feedback lesen.command` (Finder or
+  Dock), or from a plain terminal (`pnpm feedback:month`).
 - `shared/data/site-feedback-groups.json`: the concerns, what became of
   them, and the rounds. Written in this round.
 
 A third file stands on the same page: `shared/data/site-changes.json`,
-what changed on the monitor, written when a branch ships (skill `ship`,
-step 4a). The round writes no change; it only adds a concern to the
-change that answered it (section 3).
+written when a branch ships (skill `ship`, step 4a). The round writes no
+change; it only adds a concern to the change that answered it (section 3).
 
 The rules behind it: `docs/decisions/legal.md`, „Feedback to the monitor is
 read once and published only as a rewrite" and the entry after it.
@@ -30,32 +28,20 @@ read once and published only as a rewrite" and the entry after it.
 - **Never read the inbox.** No `pnpm feedback:month` against the server,
   no `ssh` or `rsync` into `site-feedback/`, no request to paste an entry,
   and no look at the reading app's window: no browser tool, no screenshot,
-  no request to its address on 127.0.0.1. The
-  originals would go to the AI provider and into this session's transcript,
-  and `/datenschutz` says they are stored nowhere but the server. The
-  command refuses under `CLAUDECODE` for the same reason; do not work
-  around it. Opening `scripts/feedback/Feedback lesen.command` (with
-  `open` or otherwise) is such a way around:
-  it starts the command in Terminal, where that variable is not set.
-  `.claude/hooks/no-feedback-launcher.sh` blocks the usual ways of doing it.
+  no request to its address on 127.0.0.1. The originals would go to the AI
+  provider and into this session's transcript, and `/datenschutz` says they
+  are stored nowhere but the server. The command refuses under `CLAUDECODE`
+  for that reason; opening `scripts/feedback/Feedback lesen.command` would
+  get around it, and `.claude/hooks/no-feedback-launcher.sh` blocks the
+  usual ways of doing it. Do not work around either.
 - If the maintainer pastes an original anyway, do not use it. Say that it
   should not be here and go on with the rewrites.
-- If entries are still waiting on the server
-  (`deploy/infrastructure.md` has the command that counts them), the
-  maintainer reads them first: by opening
-  `scripts/feedback/Feedback lesen.command` (kept in the Dock; it takes
-  the server from `BM_FEEDBACK_HOST`), or in a plain terminal with
-
-  ```sh
-  pnpm feedback:month -- --host <ssh target>
-  ```
-
-  Either way the command opens the round's branch
-  (`feedback-<month>`) and the reading app, a Chrome window of its own in
-  which the entries are read and the entries file is committed there,
-  without pushing it: the round reads
-  the new rewrites before they are published (section 1). The round
-  starts after that.
+- If entries are still waiting on the server (`deploy/infrastructure.md` has
+  the command that counts them), the maintainer reads them first, by opening
+  `scripts/feedback/Feedback lesen.command` or, in a plain terminal, with
+  `pnpm feedback:month -- --host <ssh target>`. Either opens the round's
+  branch (`feedback-<month>`) and commits the entries file there without
+  pushing it. The round starts after that.
 
 ## 1. Before
 
@@ -71,33 +57,29 @@ read once and published only as a rewrite" and the entry after it.
   answered.
 - **Read every new rewrite once for what still points to a person,**
   before ordering anything: a name, a contact, an office or employer, a
-  place that says who wrote. The push is the one step that cannot be
-  undone, and this is the last reading before it
-  (`docs/decisions/legal.md`, „The originals never reach a hosted AI
-  service …"). It is a second reading and no gate: a session does not see
-  the original, so it cannot tell a writer's own municipality from the
-  Land a concern is about. If a rewrite does point to a person, stop and
-  name the entry by its id. The maintainer then changes its `text` by
-  hand, or takes the entry out and moves it from `kept` to `dropped` in
-  its month, and redoes the commit that held it: a correcting commit on
-  top would publish the old wording in the history. This is the one case
-  in which the entries file is changed by hand. Go on after that.
+  place that says who wrote. This is the last reading before the push, the
+  one step that cannot be undone (`docs/decisions/legal.md`, „The originals
+  never reach a hosted AI service …"). A session does not see the original,
+  so it cannot tell a writer's own municipality from the Land a concern is
+  about: if a rewrite does point to a person, stop and name the entry by its
+  id. The maintainer then changes its `text` by hand, or takes the entry out
+  and moves it from `kept` to `dropped` in its month, and redoes the commit
+  that held it; a correcting commit on top would publish the old wording in
+  the history. This is the one case in which the entries file is changed by
+  hand.
 - **Ask the maintainer one question about the month's reading:** was a
   Stellungnahme on a draft among the entries, filed in the form by mistake?
-  A session cannot see that, because such an entry is not taken over. The
-  form carried a hint against it until 01.12.2026 („Was Sie hier schreiben,
-  erreicht nur den Monitor. Eine Stellungnahme zu einem Entwurf ist es
-  nicht."), and it was taken out on the condition that it returns the first
-  time this happens. If the answer is yes, say so in the handover and
-  propose the change (`app/utils/siteFeedback.ts`, at `hint`, has the
-  wording and the reason).
+  Such an entry is not taken over, so a session cannot see it. The form once
+  carried a hint against it, which returns the first time this happens: say
+  so in the handover and propose the change (`app/utils/siteFeedback.ts`, at
+  `hint`, has the wording).
 
 ## 2. Order the entries into concerns
 
 - Each entry without a concern joins an existing one if it asks for the
   same thing, and otherwise opens a new one. An entry stands in exactly one
-  concern. A single entry may be a concern of its own; do not merge two
-  that need different answers to make a group look bigger.
+  concern. Do not merge two that need different answers to make a group look
+  bigger.
 - `title` and `summary` are the monitor's words: no quote, no name, nothing
   that points to a person or a small organisation. A criticised word or
   label is named, because for „could be named better" the word is the
@@ -107,81 +89,54 @@ read once and published only as a rewrite" and the entry after it.
 
 ## 3. What became of it
 
-Three answers, no fourth (01.12.2026). `geplant` is gone: it was the only
-status that is a promise and the only one without proof. Each answer is a
-fact, and a fact needs proof. Without proof, the weaker answer.
+Three answers, no fourth, and none that is a promise. Each is a fact, and a
+fact needs proof. Without proof, the weaker answer.
 
-- **`umgesetzt`** (shown as „Umgesetzt") is never written on a concern
-  (22.12.2026). A concern is `umgesetzt` exactly when a change in
-  `shared/data/site-changes.json` names it in `concerns`; the card shows
-  that change's sentence, page and month. The change is written when its
-  branch ships (skill `ship`, step 4a). „Should be fixed by now" is
-  `offen`. It is a record: not edited afterwards, and the round never
-  checks an `umgesetzt` concern again.
-- **`offen`** (shown as „Vorgemerkt"): read and on the list, nothing
-  decided. The honest default. It carries no `reason`; the card is head,
-  description and fold. One exception: where the site already offers
-  something that serves the need (the feed for someone who asks how to be
-  notified), one sentence says what exists, shown without a headline.
-  Never an open question, never a promise. The duty to write „Offen ist,
-  ob …" went on 02.12.2026: it made the round invent open questions
-  nobody had decided, and put them on a public list.
-- **`nicht-geplant`** (shown as „Derzeit nicht geplant", its sentence
-  under the headline „Warum nicht"): the reason in one or two sentences,
-  from the public rules (`CLAUDE.md`, „Deferred on purpose";
-  `docs/decisions/`). Where something else serves the need, name it: no
-  e-mail alerts, but the feed and the calendar.
-- `offen` and `nicht-geplant` are the living part of the page. **Go
-  through every `offen` concern**: has it been done since the last round?
-  `git log --since=<last round>`, the changes in `site-changes.json` and
-  the page itself answer that. If a change already shipped did what the
-  concern asked, add the concern's id to that change's `concerns` and
-  take `status`, `reason` and `since` out of the concern. A change that
-  shipped before the concern's first entry came in did not come from it:
-  the concern stays `offen`, with one sentence on what the site offers
-  (the check refuses the link). If what did it
-  has no change (a fix that shipped without one), the concern stays
-  `offen` and the handover names it: the maintainer decides whether it
-  gets an entry. The round writes no change of its own. A
-  `nicht-geplant` one changes only on the maintainer's word in this
+- **`umgesetzt`** („Umgesetzt") is never written on a concern. A concern is
+  `umgesetzt` exactly when a change in `shared/data/site-changes.json` names
+  it in `concerns`; the card shows that change's sentence, page and month.
+  „Should be fixed by now" is `offen`. An `umgesetzt` concern is a record:
+  not edited and not checked again.
+- **`offen`** („Vorgemerkt"): read and on the list, nothing decided. The
+  honest default, without a `reason`. One exception: where the site already
+  offers something that serves the need, one sentence says what exists.
+  Never an open question, never a promise.
+- **`nicht-geplant`** („Derzeit nicht geplant", its sentence under „Warum
+  nicht"): the reason in one or two sentences, from the public rules
+  (`CLAUDE.md`, „Deferred on purpose"; `docs/decisions/`). Where something
+  else serves the need, name it: no e-mail alerts, but the feed and the
+  calendar.
+- **Go through every `offen` concern**: has it been done since the last
+  round? `git log --since=<last round>`, `site-changes.json` and the page
+  itself answer that. If a shipped change did what the concern asked, add
+  the concern's id to that change's `concerns` and take `status`, `reason`
+  and `since` out of the concern. A change that shipped before the concern's
+  first entry came in did not come from it: the concern stays `offen`, with
+  one sentence on what the site offers (the check refuses the link). If what
+  did it has no change, the concern stays `offen` and the handover names it:
+  the maintainer decides whether it gets an entry.
+- A `nicht-geplant` concern changes only on the maintainer's word in this
   session, never taken from `private/`.
-- **When an answer changes**, the new answer replaces the old one in
-  place, and `since` becomes the day it was set. Nothing in the file keeps
-  the old one; git does.
-- **An answer may travel with the fix.** The branch that does what a
-  concern asked names it in its change when it ships, on any day of the
-  month (skill `ship`, step 4a). `offen` and `nicht-geplant` are set in a
-  round. The round catches what was missed.
-- `reason`, where a concern carries one, states what was done, what was
-  decided or what already exists. No thanks, no praise, no blame, and no
-  promise.
+- **When an answer changes**, the new one replaces the old one in place, and
+  `since` becomes the day it was set.
+- `reason` states what was done, decided or already exists. No thanks, no
+  praise, no blame, no promise.
 
 ## 4. Write the file
 
 - **First show the maintainer the round as a proposal, and write nothing
-  before the maintainer has agreed** (02.12.2026). Three things are the
-  maintainer's to decide, and each is shown in chat: how the entries are
-  grouped (each concern with the ids it would gather), which of the three
-  answers each concern gets, and the wording of `title`, `summary` and,
-  where the concern carries one, `reason`. Name every choice that could go
-  the other way: one concern or two, „Vorgemerkt" or „Derzeit nicht
-  geplant". The trial round wrote the file and handed it over finished; a
-  round is easier to correct before it is a file and a page.
+  before the maintainer has agreed.** Shown in chat: how the entries are
+  grouped (each concern with its ids), which answer each concern gets, and
+  the wording of `title`, `summary` and `reason`. Name every choice that
+  could go the other way.
 - Add or change `groups`. `since` is the day the answer was set, from
-  `date +%F`, never from a date already in a file. A changed answer
-  replaces the old one in place (section 3).
-- Add `{ "month": "<YYYY-MM>", "published": "<today>" }` to `rounds`. The
-  month is the one the round closes. **A month without a single entry gets
-  its round too**; otherwise „Letzte Auswertung" on the page falls behind.
-- `collectingSince` is set once, on the day the form goes live. It is not
-  touched afterwards.
-- `pnpm vitest run tests/siteFeedbackRounds.test.ts`: it holds the real
-  files against the rules (every entry in at most one concern, every
-  concern in at most one change, a concern a change answers with no
-  answer of its own, every `nicht-geplant` answer with its reason, an
-  `offen` one's sentence not empty where it has one, an `offen` or
-  `nicht-geplant` answer not after the last round, a change on any day up
-  to today, no date after today).
+  `date +%F`, never from a date already in a file.
+- Add `{ "month": "<YYYY-MM>", "published": "<today>" }` to `rounds`, for the
+  month the round closes. **A month without a single entry gets its round
+  too**; otherwise „Letzte Auswertung" on the page falls behind.
+- `collectingSince` is never touched.
+- `pnpm vitest run tests/siteFeedbackRounds.test.ts` holds the real files
+  against these rules.
 - Look at `/feedback` on a preview server (skill `ui-handoff`).
 
 ## 5. Hand over, then ship

@@ -5,7 +5,7 @@ description: Change, add or align a detail page of the Gesetzgebungsmonitor — 
 
 # Detail pages
 
-Every detail page stands on one skeleton (05.12.2026). The maintainer's
+Every detail page stands on one skeleton. The maintainer's
 standing wish: all draft pages, across their categories, are treated the
 same, so a reader meets one page and not ten. The skeleton makes the shared
 parts impossible to forget; what stays the page's own (its facts, its

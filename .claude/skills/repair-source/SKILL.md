@@ -13,8 +13,7 @@ open is the reason. This skill leads from the open issue to one of four ends:
 nothing to do, a block to report, a decision for the maintainer, or a branch
 with a fix he can review.
 
-**Status: provisional.** Written on 27.11.2026 from the code and the rules,
-before a real alarm was repaired with it. See the last section.
+**Status: provisional.** See the last section.
 
 ## 0. Which alarm
 
@@ -108,9 +107,7 @@ Read the area file first: `docs/decisions/laender.md` or `eu.md`, and in
    in that folder, or copy the folder into the scratchpad with `rsync` and
    read it there. They say whether an entry that now breaks the reader was
    read before, since when a field is missing, and whether the Land has
-   published entries like it before (Tirol, 23.12.2026: every earlier
-   entry had its number at the first morning read). Cheaper than the
-   page, so before it.
+   published entries like it before. Cheaper than the page, so before it.
 5. **The page, once.** Write a scratch script in the scratchpad and run it
    from the repository root:
 
@@ -230,17 +227,8 @@ After the deploy, check that the issue did close, and read the journal for
 
 ## Provisional: refine on first use
 
-Tried so far: the probe of step 5 against Wien's list, and the offline parse
-of the fresh page, a maintenance page and the fixture (27.11.2026); one
-whole repair, Tirol's list with an entry short of its number (23.12.2026),
-which added step 2.4, the cause table's row for one entry and the note on
-the journal's window. Not tried: a session Land, an EU source, a block. The
-next time you use this skill:
-
-- follow it as written;
-- note where reality differed: evidence that was missing, a cause the table
-  does not hold, a step in the wrong place;
-- at the end of the session, propose concrete edits to this file to the
-  maintainer;
-- once a session Land and an EU source have confirmed it, remove this
-  section.
+Tried so far: the probe of step 5, and one whole repair of a changed page.
+Not tried: a session Land, an EU source, a block. Follow the skill as
+written, note where reality differed, propose the edits to the maintainer at
+the end, and remove this section once a session Land and an EU source have
+confirmed it.
