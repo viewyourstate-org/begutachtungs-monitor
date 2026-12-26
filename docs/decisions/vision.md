@@ -84,17 +84,20 @@ table. What an entry holds, and the other areas: `docs/decisions.md`.
   sentence, a large first paragraph and a normal second one made five kinds
   of type before the first section. The sentence stands out by weight and
   ink alone.
-- **The opening is the trouble, the reason, and that it can be done**
-  (maintainer, 24.12.2026). The reason is his: who cannot see what the others
+- **The opening is the trouble and the reason, and no more** (maintainer,
+  24. and 26.12.2026). The reason is his: who cannot see what the others
   do can hardly answer for a decision of their own, so more to see takes
   nobody's power away, it is what lets each keep it. It stands in the first
   part's lead, in the third's, and first in the answer to „Geben Länder und
-  Landtage damit Kontrolle ab?". That it can be done is a count: how many
-  entries are missing that the Bund or a Land can add without waiting for
-  anyone, held by the test, and who can move the most. Since 25.12.2026 the two
-  things that take an agreement, the rule and the RIS, come before the count:
-  with the count first the lead read as if ten lists worked off one by one
-  would make one structure.
+  Landtage damit Kontrolle ab?". For two days a third paragraph said that it
+  can be done: the rule and the RIS as the two things that take an agreement,
+  the Bundeskanzleramt as the one who can move the most, and 114 entries the
+  Bund or a Land can add alone. It was hard to read, and it answered who has
+  to do what, the third part's question, before the page had explained an
+  entry or the RIS. All of it stands on the third part; that it can be done
+  is said where the proof is, under the two pictures of the data structure
+  („Bei den fertigen Gesetzen ist es schon so"). The third part's lead keeps
+  the two things, in plain words, because it is sent on its own.
 - **A mark means one thing on all three parts** (24.12.2026; `VisionMark`):
   ink is there, an empty frame is missing in whole or in part, a dashed one
   waits for a solution for all ten, struck through is closed to programs. The
@@ -346,9 +349,9 @@ table. What an entry holds, and the other areas: `docs/decisions.md`.
   that turn programs away are named as the ones who can change that. How much
   work a thing is stands in its words alone, because nobody has measured it.
   Rejected: the total beside it („211 Kästchen"), which read as a second
-  figure against the missing entries of the first part; a bar per row, which
-  would have made sentences on a licence look like more work than opening the
-  RIS.
+  figure against the missing entries the first part counted then; a bar per
+  row, which would have made sentences on a licence look like more work than
+  opening the RIS.
 - **The structure first, then what stands in it** (maintainer, 24.12.2026).
   A line is a document, and its first box asks whether the document is in
   the common data structure. It says what should be („RIS‑Format"), and

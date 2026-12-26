@@ -51,8 +51,6 @@ export const VISION_DE = {
   lead: [
     'Österreich hat zehn Gesetzgeber, den Bund und die neun Länder. Ihre fertigen Gesetze stehen an einem Ort. Woran sie gerade arbeiten, steht an zehn. Wer mitreden will, muss aber rechtzeitig davon erfahren. Wer mitgeredet hat, will wissen, was daraus wurde. Und wer Gesetze macht, will sehen, was die anderen vorbereiten.',
     'Wer nicht sieht, was die anderen tun, kann für die eigene Entscheidung schwer Verantwortung tragen. Darum sollte man den Weg jedes Gesetzes verfolgen können, vom ersten Entwurf bis zum Gesetzblatt. Bund und Länder entscheiden dabei weiter selbst, nur mit mehr Überblick.',
-    // The figure is the checklist's, held by `tests/vision.test.ts`: every entry that is missing, the ones closed to programs aside.
-    'Das ist erreichbar. Gemeinsam braucht es nur zwei Dinge: eine Regel, welche Angaben zu einem Gesetz gehören, und im RIS, dem Rechtsinformationssystem des Bundes, Platz auch für das, was vor dem Gesetzblatt kommt. Am meisten bewegen kann darum das Bundeskanzleramt, denn es betreibt das RIS. Was sonst fehlt, bei allen zehn zusammen 114 Angaben, kann der Bund oder ein Land selbst ergänzen, ohne auf die anderen zu warten.',
   ],
 } as const
 
@@ -94,7 +92,7 @@ export const VISION_TEILE_DE = {
     // For who comes here first, by a link sent to a ministry or a Landtag: the aim, who can do what, and that nobody gives anything up.
     lead: [
       'Vom Entwurf bis zum Gesetzblatt sollte man den Weg jedes Gesetzes verfolgen können. Wer sieht, was die anderen vorbereiten, kann sich mit ihnen abstimmen, bevor etwas beschlossen ist. Dafür müssten Bund und Länder dieselben Angaben in derselben Ordnung veröffentlichen, in einer gemeinsamen Datenstruktur.',
-      'Gemeinsam braucht es eine Regel, welche Angaben dazugehören, und im RIS, dem Rechtsinformationssystem des Bundes, Platz auch für das, was vor dem Gesetzblatt kommt. Anstoßen kann das jede Stelle, und vieles andere kann sie sofort bei sich ergänzen. Verantwortung gibt dabei niemand ab: Jede entscheidet und veröffentlicht weiter selbst.',
+      'Bund und Länder müssten gemeinsam festlegen, welche Angaben dazugehören. Und jedes Gesetz sollte schon als Entwurf im RIS stehen, dem Rechtsinformationssystem des Bundes. Von den Ländern steht dort heute erst das fertige Gesetz. Anstoßen kann das jede Stelle, und vieles andere kann sie sofort bei sich ergänzen. Verantwortung gibt dabei niemand ab: Jede entscheidet und veröffentlicht weiter selbst.',
     ],
   },
 } as const

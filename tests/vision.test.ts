@@ -504,11 +504,6 @@ describe('the checklist', () => {
     expect(visionZeichen(visionListe('sbg')[0]!.zeilen.flatMap((z) => z.angaben).find((a) => a.anfang)!)).toBe('fehlt')
   })
 
-  it('says in the opening how many entries are missing that nobody has to wait for', () => {
-    const allein = VISION_STELLEN.flatMap((s) => visionListe(s.key)).map((g) => visionWerKann(g).allein).reduce((n, x) => n + x, 0)
-    expect(TEXTE.VISION_DE.lead[2]).toContain(`Was sonst fehlt, bei allen zehn zusammen ${allein} Angaben, kann der Bund oder ein Land selbst ergänzen`)
-  })
-
   it('compares an entry of a document in the structure only with others that are in it too', () => {
     // The nine name the address on their websites; the RIS field the Bund lacks nobody has.
     expect(visionSchonBei('entwurf', 'an', 'bund')).toBeNull()
@@ -782,7 +777,7 @@ describe('what brings the most', () => {
     expect(leer).toBe(alle.reduce((n, z) => n + z.von - z.da, 0))
     expect(zeilen.reduce((n, b) => n + b.zahl, 0)).toBe(davon)
     // The memo's row on these figures, which the list's credit line leads to: it stood seven boxes behind the page (25.12.2026).
-    const row = read('docs/research/vision-bestandsaufnahme.md').split('\n').find((l) => / Angaben fehlen, die der Bund/.test(l))!
+    const row = read('docs/research/vision-bestandsaufnahme.md').split('\n').find((l) => /^\| Die meisten Lücken hängen an sechs Dingen/.test(l))!
     expect(row).toContain(`: ${alle.reduce((n, z) => n + z.von, 0)} Kästchen, ${leer} ohne Häkchen.`)
     expect(row).toContain(`${alle.reduce((n, z) => n + z.gesperrt, 0)} Angaben sind für Programme gesperrt`)
     for (const n of zeilen.map((b) => b.zahl)) expect(row.slice(row.indexOf('Die sechs Dinge:'))).toContain(` ${n}`)
@@ -795,7 +790,7 @@ describe('what brings the most', () => {
     // The example is the one thing that closes the most.
     expect(lead).toContain(`lassen sich damit ${zahl('ris')}\u00A0Lücken schließen`)
     expect(Math.max(...zeilen.map((b) => b.zahl))).toBe(zahl('ris'))
-    expect(row.startsWith(`| ${VISION_STELLEN.flatMap((s) => visionListe(s.key)).reduce((n, g) => n + visionWerKann(g).allein, 0)} Angaben fehlen`)).toBe(true)
+    expect(row).toContain(` ${VISION_STELLEN.flatMap((s) => visionListe(s.key)).reduce((n, g) => n + visionWerKann(g).allein, 0)} fehlen und lassen sich vom Bund oder einem Land selbst ergänzen`)
     // It opens the page: no word of the list, which explains its boxes only below.
     expect(lead).not.toMatch(/Kästchen|Häkchen/)
     expect(gruppen.map((g) => g.brocken.length)).toEqual([2, 4])
