@@ -104,6 +104,7 @@ by** is what would tell us in production:
 | `wien.ts` | Files no longer named `<number>s<n>.pdf`: zero Stellungnahmen | – |
 | `draftKind.ts` | A title whose first law word is not its kind: the wrong reader and the wrong type of LGBl | – |
 | `landTguService.ts`, `texts/read.ts` | A wrong document that looks like a draft is read as one | – |
+| `draftPdfLaw.ts`, `announcedText.ts`, `landExplanations.ts` | Page furniture, an instruction or a „Zu Z n" heading in a new form: text is missed or given to the wrong § | By hand: harness rounds |
 | The `landTgu*` readers, `landKons.ts` | A misread word that both columns share | By hand: harness rounds |
 | `antraege/` `burgenland.ts`, `oberoesterreich.ts`, `steiermark.ts`, `vorarlberg.ts` | A changed law mark drops motions; a period not yet in `LAND_PERIODS` is not read; a Klub's spelling not in `KLUB_SPELLINGS` stands as a second Klub | – |
 

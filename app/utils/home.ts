@@ -84,7 +84,7 @@ export const HOME_DE = {
   lede: 'Eine Stellungnahme abgeben kann jede und jeder, ohne Organisation, juristische Ausbildung oder bestimmte Form.',
   /**
    * Under each level's name, what is behind it. Bund and Länder open
-   * with whom their laws bind (15.12.2026): „Bund" alone tells a reader
+   * with whom their laws bind (maintainer, 15.12.2026): „Bund" alone tells a reader
    * new to it nothing, and the country is named where a reader chooses.
    */
   tiles: {

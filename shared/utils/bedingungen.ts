@@ -842,7 +842,8 @@ export function accountsWholeDe(r: BedingungenRecord = BEDINGUNGEN): string {
  * The Vorlagen by what their Erläuterungen say, each as a percentage of the
  * 119 with its count before it. Under the row „sagt dazu nichts", the ones
  * tabled before Parliament listed a Stellungnahme: a fact of dates, the
- * class stays (`docs/decisions/framing.md`). Under the
+ * class stays (`docs/decisions/framing.md`). Their number only (maintainer):
+ * a line naming their drafts was louder than the note it explained. Under the
  * row „bei einzelnen Bestimmungen", the ones that name a suggestion and who
  * made it without naming the Begutachtung (no note at 0).
  *

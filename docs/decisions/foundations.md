@@ -170,6 +170,9 @@ Land is read from: the head of its file in `server/utils/laender/`.
   `shared/utils/siteName.ts`), since 25.12.2026. The former name,
   Begutachtungs-Monitor, was that of one stage, while the site follows a law
   from the EU draft to the Gesetzblatt.
+  - The address stays with the name: the move to `viewyourstate.org/at` does
+    not take place (maintainer). It was meant for one application serving
+    several countries, and no second one is planned.
   - Header, homepage title and feed titles say „vormals …" beside it until
     the end of March 2027 (`SITE_NAME_SHOWS_FORMER`).
   - For good: the line on `/ueber` and the homepage's `alternateName`.

@@ -1,6 +1,6 @@
 /**
  * Does a Land's draft implement EU law, which act, and by when was it due?
- * — the measurement before step 2 of the EU feature (the Länder) is built
+ * — the measurement taken before the EU feature covered the Länder
  * (04.11.2026). The Bund's measurement is `scripts/corpus/eu.ts`; this is
  * the same question over every
  * Landesgesetz- and Verordnungsentwurf whose Begutachtung the monitor places

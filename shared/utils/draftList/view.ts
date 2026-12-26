@@ -177,7 +177,7 @@ const LAW_ITEM_ROUTE: Record<LawWithoutBegutachtung['item']['kind'], RouteFilter
  * holds everything it can hold, and every control only narrows): a law
  * norm, „Entwurf" all, and no route ticked or „Initiativantrag" among them.
  * In every state; the status filter narrows them as every row. This
- * reverses decision of 14.11.2026 (the Anträge only under their own
+ * reverses the decision of 14.11.2026 (the Anträge only under their own
  * option) and the rule of 16.11.2026 (in the default list only under
  * „Stellungnahme möglich"). Under „Ohne Entwurf" every Antrag no draft's
  * row names, in every state (`antragStandsIn`); under „Mit Entwurf" none

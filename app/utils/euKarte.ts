@@ -479,8 +479,7 @@ export function euActPageView(r: EuActResponse): EuActPageView {
     title: act.label,
     subject: euActSubject(act.title),
     implementingHeading: `Entwürfe, die ${act.kind === 'beschluss' || act.kind === 'rahmenbeschluss' ? 'ihn' : 'sie'} ${transposed ? 'umsetzen' : 'durchführen'}`,
-    // A directive no draft names at all (its page exists since step 7 of the
-    // EU cycle): the monitor found none — a sentence about its own reading.
+    // A directive no draft names at all (it has a page all the same): the monitor found none — a sentence about its own reading.
     noneImplementing: !r.restating.length
       ? 'Der Monitor hat im Fenster dieser Gesetzgebungsperiode keinen Entwurf gefunden, der den Rechtsakt nennt.'
       : transposed

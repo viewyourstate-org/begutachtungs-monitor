@@ -1,6 +1,6 @@
 #!/usr/bin/env vite-node
 /**
- * „Trägerraketen" in den Ländern (decision 4A, 19.12.2026): how much text a
+ * „Trägerraketen" in den Ländern (19.12.2026): how much text a
  * Landtag motion that carries a draft law gains between the text as filed
  * and the law as promulgated — the Länder's counterpart of
  * `antragFuellung.ts`, per Land whose register of motions is read

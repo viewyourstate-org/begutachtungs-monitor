@@ -846,7 +846,7 @@ function decidedStandDe(e: EnactmentInfo, today: string): string {
 }
 
 /* ------------------------------------------------------------------ *
- * Treaties (step 5 of 14.11.2026)
+ * Treaties (14.11.2026)
  *
  * The Nationalrat approves a Staatsvertrag or an Art.-15a-Vereinbarung
  * (Art. 50 B-VG; the Verlauf's stage reads „Genehmigung"); its Kundmachung
@@ -1650,7 +1650,7 @@ function vorlageBegutachtung(d: VorlageDetail): Station {
   if (consulted) return { ...begutachtungStation([...RELATED_CONSULTED_FACTS_DE], 'unknown'), followUp: consulted }
   const related = d.itemKind === 'ausschussantrag' ? relatedFollowUpDe(d.relatedItems) : null
   // Only where the list classed the law `none` (`skippedLaws`; for a
-  // committee's motion decision of 14.11.2026) — else „nicht feststellbar".
+  // committee's motion the decision of 14.11.2026) — else „nicht feststellbar".
   // The budget procedure (10.12.2026): the class the list's row and
   // `/zahlen` name, pale as a station without a Begutachtung; what it means
   // opens under the rail (`bedingungen-budgetverfahren`).

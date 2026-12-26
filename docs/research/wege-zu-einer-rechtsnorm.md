@@ -24,9 +24,10 @@ nicht gelesen oder nicht gefunden. „Nicht geprüft" heißt: nicht nachgesehen.
    Bundesregierung, Antrag von fünf Abgeordneten, Antrag des Bundesrates,
    Antrag eines Drittels seiner Mitglieder, Volksbegehren. Dazu kommt der
    Antrag eines Ausschusses (§ 27 GOG-NR), den die Verfassung nicht nennt.
-2. **§ 23b GOG-NR öffnet die Stellungnahme im Parlament** für alle diese
-   Wege, für Petitionen und Bürgerinitiativen, nicht aber für
-   Staatsverträge.
+2. **§ 23b GOG-NR öffnet die Stellungnahme im Parlament** für diese Wege
+   (beim Antrag eines Drittels des Bundesrates nicht belegt, „Offen") und für
+   Petitionen und Bürgerinitiativen. Bei Staatsverträgen lässt das Parlament
+   sie nicht zu.
 3. **Verordnungen müssen nicht in Begutachtung.** Die
    WFA-Grundsatz-Verordnung rechnet mit solchen, bei denen „ein
    Begutachtungsverfahren … nicht vorgesehen ist" (§ 9 Abs. 4). Das RIS führt
@@ -367,7 +368,7 @@ den Landtagen. Offen ist dies, und jedes davon entscheidet der Maintainer:
 
 | Weg | Woran es hängt | Womit man anfinge |
 |---|---|---|
-| Petitionen an die Landtage | an der Entscheidung: in vier Ländern lesbar | Oberösterreich zuerst; der Leser und die offenen Punkte stehen in `petitionen-laender-und-eu.md`, „Nicht gebaut" |
+| Petitionen an die Landtage | an der Entscheidung: in drei Ländern lesbar, in Niederösterreich erst mit schriftlicher Genehmigung des Landtags | Oberösterreich zuerst; der Leser und die offenen Punkte stehen in `petitionen-laender-und-eu.md`, „Nicht gebaut" |
 | Verordnungen der Regulierungsbehörden (rund 30 im Jahr) | an der Quelle: Webseiten ohne Schnittstelle; RTR verlangt eine schriftliche Genehmigung, die FMA lässt Programme nicht ein, E-Control sagt nichts zur Weiterverwendung | mit einer Anfrage an die Behörden, nicht mit Code; bis dahin wären Links zu E-Control und RTR möglich (`wege-ausserhalb-der-stationen.md` 3) |
 | Die Zeit eines Volksbegehrens vor dem Nationalrat (Unterstützung, Eintragung) | an der Pflege: Das Innenministerium hat keine Schnittstelle | eine Tabelle, die von Hand geprüft wird; empfohlen, nicht entschieden (`volksbegehren-eintragung.md`, „Nicht gebaut") |
 | Verordnungen der Gemeinden, Flächenwidmung | an Lizenz und Datenschutz der Quellen | in drei Schritten, der erste nur erklärend (`gemeinderecht.md`) |

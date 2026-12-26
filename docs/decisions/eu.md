@@ -96,9 +96,10 @@ Its stand, which no flag of the Cellar gives alone: `euProposalStandOf`.
 
 - **What is open at the Commission and at the register opens by its last day,
   soonest first, never by a count:** beside something still open, a count
-  ranks where it is worth writing or signing. The Commission's windows show no
-  count of contributions at all. The supporters of an initiative are shown,
-  and a reader may choose their order.
+  ranks where it is worth writing or signing. The list of the Commission's
+  windows shows no count of contributions; the count stands on an
+  initiative's own page, per window. The supporters of an initiative are
+  shown, and a reader may choose their order.
 
 ## Federal law the Länder carry out
 

@@ -111,9 +111,8 @@ holds, and the other areas: `docs/decisions.md`.
   invites „the worst", and a conclusion the data does not carry. A table of
   counts by the body responsible is ordered by name and is no ranking. Across
   periods the list of most Stellungnahmen is a COVID monument that never
-  changes: the first five of GP XXVII hold 14,334 to 106,184. Visits to the
-  monitor are no conduct of a body, so `/zugriffe` may list the Länder by
-  views, most first (maintainer).
+  changes (`rankedPeriod.ts`). Visits to the monitor are no conduct of a body,
+  so `/zugriffe` may list the Länder by views, most first (maintainer).
 - **At a period change a ranking falls back to the previous period as a whole
   and names it; open Fristen of the previous period are always carried over**
   (`getRankedPeriod`, `getCarryOverDrafts`). No threshold on the new period's
@@ -249,14 +248,14 @@ holds, and the other areas: `docs/decisions.md`.
 
 ## `/zahlen`
 
-- **The page `/zahlen` shows one count of one day, not live figures**
-  (maintainer). The ministries are sent their figures, so the page must show
-  the figures they were sent, and one condition is read by hand and dated
-  anyway. The records are written by scripts, never typed: `pnpm
-  corpus:bedingungen-record` writes `shared/data/bedingungen.json` and
-  `bedingungen-gesetze.json`, and `tests/bedingungen.test.ts` fails when a new
-  run moves a number. The page is named for what it holds; „Bedingungen"
-  alone reads as terms and conditions and stays in running text.
+- **The page `/zahlen` shows one count of one day, not live figures.** The
+  ministries are sent their figures, so the page must show the figures they
+  were sent, and one condition is read by hand and dated anyway. The records
+  are written by scripts, never typed: `pnpm corpus:bedingungen-record` writes
+  `shared/data/bedingungen.json` and `bedingungen-gesetze.json`, and
+  `tests/bedingungen.test.ts` fails when a new run moves a number. The page is
+  named for what it holds; „Bedingungen" alone reads as terms and conditions
+  and stays in running text.
 - **A share always has its count in sight** (maintainer), because alone it
   hides how few drafts a row may hold. Classes run in the order of the
   procedure or of what a Vorlage says, never by size and never by actor.
@@ -287,14 +286,14 @@ holds, and the other areas: `docs/decisions.md`.
   - A sum of points was rejected: the thresholds and weights would be ours,
     and the sum is a ranking in all but its order. Hiding ministries with few
     drafts needs a threshold of ours too.
-- **A Vorlage whose drafts come from several ministries counts to none**
-  (maintainer). It stands in the list „Von mehreren Ministerien" with the
-  reason. Parliament's record names one member of the government for every
-  Vorlage, but that is who submitted it, not who wrote its Erläuterungen: for
-  69 and 129 d.B. XXVIII it names the Bundeskanzleramt, where the WFA lists
-  nine and eleven ministries. Booking the Vorlage to that member would hold
-  one ministry responsible for text several wrote. Nor does the named member
-  replace the drafts' ministry elsewhere.
+- **A Vorlage whose drafts come from several ministries counts to none.** It
+  stands in the list „Von mehreren Ministerien" with the reason. Parliament's
+  record names one member of the government for every Vorlage, but that is who
+  submitted it, not who wrote its Erläuterungen: for 69 and 129 d.B. XXVIII it
+  names the Bundeskanzleramt, where the WFA lists nine and eleven ministries.
+  Booking the Vorlage to that member would hold one ministry responsible for
+  text several wrote. Nor does the named member replace the drafts' ministry
+  elsewhere.
 - **A section of `/zahlen` that names bodies goes live only after each body
   has had its own row to check** (maintainer;
   `shared/utils/bedingungenSections.ts`). „Nach Ministerium" is live; the

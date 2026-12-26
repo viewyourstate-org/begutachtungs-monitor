@@ -65,6 +65,13 @@ How a reader works: its header in `server/utils/laender/`. All areas:
 - **A text is compared with a Landesgesetzblatt only where that one is
   certain** (`LandStage.certainBy`; the ways: `LandKundmachungCertainty`).
   Held against the wrong law, a comparison reports a whole draft rewritten.
+- **Whatever keeps the Länder's drafts for hours drops them once their
+  Kundmachungen are decided otherwise** (`onCurrentVerdicts` in
+  `laender/verdicts.ts`). A list built before the decisions by text are in
+  says what the bare title search found, and a map that kept it would call a
+  draft „Kundgemacht" by another draft's Landesgesetzblatt. Rejected: keeping
+  an undecided answer a minute, since the decisions take several after a
+  restart.
 - **A scanned text is „Nicht lesbar", and nothing takes its place**
   (maintainer; `isOcrPage`). A scanner's invisible text recognition showed 21
   of 30 units changed for misread letters. The gap names the scan; falling

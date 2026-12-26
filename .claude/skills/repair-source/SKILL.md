@@ -47,9 +47,9 @@ These decide most cases:
   states less than the old one, that is a decision for the maintainer.
 - **A block ends the work.** HTTP 403, a bot check, a captcha or a login
   means: stop asking. The User-Agent is never changed, and no browser
-  automation or other route goes around it. Steiermark's firewall allows one
-  request a second and answers a burst with a block; after a 403 nothing is
-  asked for two hours (`SitePacer`), and a request into a block prolongs it.
+  automation or other route goes around it. Steiermark is asked once every
+  ten seconds; its firewall answers a burst with a block. After a 403 nothing
+  is asked for two hours (`SitePacer`), and a request into a block prolongs it.
 - **Few requests, through the project's client.** Fetch each page once, save
   it, and work on the saved copy. Never `curl` with its default identity, and
   never a loop over drafts.

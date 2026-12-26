@@ -37,8 +37,9 @@
  * `app/utils/publisher.ts`; the purpose stands in `#purpose` in the
  * statutes' own words. The maintainer pays the running costs privately
  * for now, and while the Verein has no bank account donations go to him
- * personally: `#shares` says both, in the same words as `/ueber#support`
- * and `/datenschutz#donations`. Change the three together.
+ * personally: `#shares` and `/ueber#support` say both,
+ * `/datenschutz#donations` says to whom a donation goes. Change the three
+ * together.
  */
 import { PAGE_NAME_DE } from '#shared/utils/pageNames'
 import { PUBLISHER, boardLineOf } from '~/utils/publisher'

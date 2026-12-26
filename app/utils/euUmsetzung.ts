@@ -1,6 +1,6 @@
 /**
- * The list „Richtlinien, die Österreich umzusetzen hat" (step 7 of the EU
- * cycle), as words: every directive with a transposition date within two
+ * The list „Richtlinien, die Österreich umzusetzen hat", as
+ * words: every directive with a transposition date within two
  * years of today, whether or not anybody works on it, by deadline.
  *
  * TWO OBSERVATIONS, NEVER A VERDICT (rule D6). A row says what the monitor

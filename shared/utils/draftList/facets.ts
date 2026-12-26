@@ -237,7 +237,7 @@ export function federalLawsOf(laws: Pick<FederalLawsOfPeriod, 'withoutDraft' | '
 
 /**
  * Whether a view shows the treaties of `/api/staatsvertraege` (18.12.2026,
- * maintainer's decision; only under „Staatsverträge" from decision of
+ * maintainer's decision; only under „Staatsverträge" by the decision of
  * 14.11.2026): with nothing chosen and under „Staatsverträge". Not under
  * „Mit Entwurf" or „Ohne Entwurf", since a treaty claims nothing about a
  * Begutachtung, nor under a route, which is the laws'.

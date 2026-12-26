@@ -654,7 +654,7 @@ export const WEGE: readonly Weg[] = [
    * whether it came as a Regierungsvorlage or as a motion in the Landtag
    * (`routeOf`, as RIS states it; Salzburg and Oberösterreich compare the
    * Antrag with the Kundmachung, `antrag>lgbl`). The Begutachtung is known
-   * only in Salzburg (decisions.md, „Ohne Begutachtung"). `teils`, the
+   * only in Salzburg (`STATEMENT_LANDS`). `teils`, the
    * grey dot, not the outlined blue (07.12.2026, review): whether there was
    * a Begutachtung is open for this row, and Salzburg, the one Land
    * where it can be seen, does not regulate who may comment
@@ -1300,7 +1300,7 @@ export const ECI_MATRIX: WegMatrix = {
      *  - Prüfung, Einreichung, Antwort der Kommission: `teils` — only an
      *    initiative with a million signatures from a quarter of the Member
      *    States goes on (Art. 3); measured VERIFICATION 7, SUBMITTED 5,
-     *    ANSWERED 4 of 28 (decisions.md). After a submission the answer is
+     *    ANSWERED 4 of 28 (`euBuergerinitiative.ts`). After a submission the answer is
      *    owed within six months (Art. 15 Abs. 2): the row's note. */
     {
       id: 'eu-buergerinitiative',
@@ -1328,7 +1328,7 @@ export const ECI_MATRIX: WegMatrix = {
  * column order fits both. It is a fact of the Anliegen that was forwarded
  * and stands on that Anliegen's page; the graphic does not name it.
  *
- * Where to take part (decisions.md, „Anliegen an den Nationalrat"): the
+ * Where to take part (docs/decisions/anliegen.md): the
  * item's own flags open the door, with no Frist; the window closes when the
  * treatment in the Nationalrat ends. No source ties the window to one
  * station, so the blue mark stands at „Ausschuss", where every item is
@@ -1370,7 +1370,7 @@ export const ANLIEGEN_MATRIX: WegMatrix = {
      *    Its Erledigung, a report with one of three motions (§ 100c
      *    Abs. 3), stands in this row of the rail.
      *  - Nationalrat: passed — it takes note of the committee's
-     *    Sammelbericht (decisions.md, „Framing"). */
+     *    Sammelbericht (docs/decisions/anliegen.md). */
     {
       id: 'anliegen-petition',
       label: 'Petition',
@@ -1510,8 +1510,9 @@ export const LAENDER_ANLIEGEN_MATRIX: WegMatrix = {
      *    § 24 Abs. 5 Z 3 applies the duty to move only „sinngemäß", and § 59
      *    lets the committee end a petition with a letter on its own
      *    resolution (petitionen-laender-und-eu.md, § 5).
-     * Not followed: readable in Oberösterreich, Vorarlberg, Burgenland and
-     * Niederösterreich, none built (petitionen-laender-und-eu.md, „Nicht gebaut"). */
+     * Not followed: readable in Oberösterreich, Vorarlberg and Burgenland, in
+     * Niederösterreich only with the Landtag's written permission; none built
+     * (petitionen-laender-und-eu.md, „Nicht gebaut"). */
     {
       id: 'laender-anliegen-petition',
       label: 'Petition an den Landtag',

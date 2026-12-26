@@ -100,9 +100,10 @@ Petitionen an den Bundesrat. What an entry holds, and the other areas:
   part of its way lies there, and Parliament's record leaves it out. The
   count is the Bundeswahlbehörde's total of gültige Eintragungen, read from
   the Beilage and credited to it (`volksbegehrenResult`). The ministry's own
-  table is linked, never read: its Impressum allows reuse only with the
-  source named and not commercially, which would bind every copy of the
-  monitor (`docs/research/volksbegehren-eintragung.md`).
+  table, which alone has the Eintragungszeitraum, is linked and not read:
+  taking the period over once, by a script, is recommended and not decided,
+  and its Impressum allows reuse only with the source named and not
+  commercially (`docs/research/volksbegehren-eintragung.md`, „Nicht gebaut").
 - **A new Volksbegehren's demand goes onto its page unread, behind guards**
   (maintainer; `volksbegehrenWortlaut.ts`). No rule tells a name from a noun
   in German, so the reader refuses a demand whose shape says the cut went

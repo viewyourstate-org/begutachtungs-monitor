@@ -1,8 +1,8 @@
 <script setup lang="ts">
 /**
  * One initiative of the Commission's portal „Ihre Meinung zählt" —
- * `/eu/initiativen/13192`, by the portal's own number (step 3 of the
- * EU cycle, 15.11.2026). An open window of the list on `/eu/vorhaben`, or one
+ * `/eu/initiativen/13192`, by the portal's own number
+ * (15.11.2026). An open window of the list on `/eu/vorhaben`, or one
  * that closed: a closed window stays a page, with what was open, until
  * when, and how many contributions the portal counts.
  *

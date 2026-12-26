@@ -40,10 +40,15 @@ decided it; a session does not move a line of it without asking.
 
 - **A § stands without a mark only where its new text is confirmed word for
   word** (maintainer): by this check, or by the Lesefassung where this check
-  could not run. The table never withholds: it adds marks to what the gate lets
-  through, and a § the gate marks keeps that mark even where the Lesefassung
-  confirms it.
+  could not run. A § that only strikes stands without one where the draft
+  names what it strikes, or the Lesefassung confirms it. The table never
+  withholds: it adds marks to what the gate lets through, and a § the gate
+  marks keeps that mark even where the Lesefassung confirms it.
 - **A § the check objects to is shown all the same, with „nicht bestätigt"**
   (maintainer). The page never says whose error it is: two documents may
   differ, or our check may be wrong. That is the Bund's annex alone: a Land's §
   the check objects to is withheld (`laender/landTguGuard.ts`).
+  - One exception (maintainer; `overrules`): the Lesefassung confirms the §,
+    and the objection names new words and no wording the column lacks. The
+    Lesefassung vouches for the words it sees and is blind to missing ones.
+  - An objection about struck text alone always stands.

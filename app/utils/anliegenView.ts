@@ -309,7 +309,7 @@ export interface AnliegenView {
 // Fixed copy
 // ---------------------------------------------------------------------------
 
-/** Where an item page's back link leads: the list of Anliegen (step 3 of the plan). */
+/** Where an item page's back link leads: the list of Anliegen. */
 export const ANLIEGEN_BACK_DE = { to: BUND_ANLIEGEN_PATH, label: 'Alle Anliegen' } as const
 
 export const ANLIEGEN_PAGE_DE = {
@@ -1482,7 +1482,7 @@ export function anliegenView(d: AnliegenDetail): AnliegenView {
 }
 
 // ---------------------------------------------------------------------------
-// The list (step 3 of the plan)
+// The list
 // ---------------------------------------------------------------------------
 
 export const ANLIEGEN_LIST_DE = {

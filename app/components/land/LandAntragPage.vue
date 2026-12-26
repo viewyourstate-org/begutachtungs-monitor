@@ -30,8 +30,9 @@ import { risSource } from '#shared/utils/provenance'
  * whole path, as on the Bund's motion: Begutachtung and Regierungsvorlage
  * pale, the Landtag, the Landesgesetzblatt. One chapter, „Im Landtag": the
  * facts frame in the order of a Land draft's „Im Landtag" and the
- * register's own page. No text of the motion: decision 3A shows title,
- * number, dates, state and Klubs, and reads the text only to measure it.
+ * register's own page. No text of the motion: the monitor shows title,
+ * number, dates, state and Klubs, and reads the text only to measure it
+ * (maintainer; `docs/decisions/legal.md`).
  *
  * A motion that became a law has its story on the law's page, or on its
  * draft's: the page moves there (301), as a Land's law with a draft does.

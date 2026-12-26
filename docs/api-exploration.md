@@ -84,8 +84,9 @@ throttling; a 502 occurs now and then.
 
 ### List 81
 
-The Ministerialentwürfe, that is, the federal Begutachtungen. Filter keys in
-use: `GP_CODE`, `AKTIV` (`J`/`N`), `MIN` (`["BMJ"]`).
+The Ministerialentwürfe, that is, the federal Begutachtungen. One appears only
+once its Begutachtung has started; no source for upcoming ones is known. Filter
+keys in use: `GP_CODE`, `AKTIV` (`J`/`N`), `MIN` (`["BMJ"]`).
 
 ```bash
 # every open Begutachtung

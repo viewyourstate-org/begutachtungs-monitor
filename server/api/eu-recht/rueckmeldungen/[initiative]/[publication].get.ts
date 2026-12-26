@@ -1,8 +1,7 @@
 /**
  * GET /api/eu-recht/rueckmeldungen/:initiative/:publication →
  * EuRueckmeldungenResponse: who gave feedback in one window of an
- * initiative on the Commission's portal „Ihre Meinung zählt" (step 4 of the
- * EU cycle) — each contribution of an organisation the naming rule allows
+ * initiative on the Commission's portal „Ihre Meinung zählt" — each contribution of an organisation the naming rule allows
  * (`namedOrganisationOf`) with its day, kind, country and link on the
  * portal, and counts for the rest; never a person's name, never a
  * contribution's text, and for a counted row no day, number or link. No

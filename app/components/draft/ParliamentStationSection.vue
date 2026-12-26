@@ -212,8 +212,8 @@ const documents = computed(() =>
     <!-- Each step that happened and has something to say (08.12.2026,
          `parliamentParts`), in one order: its facts, its debates, the
          comparison of the text it changed, its articles. An id each, so a
-         step can be linked; no `#` link at an h3 (ui.md: the chapter
-         heads'). -->
+         step can be linked; no `#` link at a sub-section's h3
+         (`SectionHeading`). -->
     <PageSubsection v-for="part in view.parts" :id="part.id" :key="part.key" :heading="part.heading">
       <div class="space-y-5">
         <!-- The step's facts. The plenary's vote names the reading: one vote

@@ -25,7 +25,7 @@ It does not judge drafts, recommend positions or rank ministries. It shows what 
 ## Documentation
 
 - [Why this tool?](docs/why-this-tool.md): what the monitor adds over the official sites, why it should work, what it does not do
-- [Decisions](docs/decisions.md): standing rules, the measurements behind the product's claims, rejected alternatives
+- [Decisions](docs/decisions.md): the standing rules with their reasons, and rejected alternatives
 - [Upstream APIs](docs/api-exploration.md): how the interfaces of Parliament, RIS and the EU's Cellar behave, with endpoints, field maps and the traps that return a wrong answer without an error
 
 ## Development

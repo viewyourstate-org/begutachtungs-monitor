@@ -30,8 +30,9 @@ section („Einschätzung") says what is left and what each waits for.
     `docs/research/volksrechte-laender.md`). No Landtag register read lists
     them as a kind of their own, and most Länder announce them in an Amtsblatt
     or on an Amtstafel. What their law provides stands on `/rechtslage`.
-  - Petitions to the Landtage: readable in four Länder, not built
-    (`docs/research/petitionen-laender-und-eu.md`, „Nicht gebaut").
+  - Petitions to the Landtage: readable in Oberösterreich, Burgenland and
+    Vorarlberg, not built; in Niederösterreich only with the Landtag's written
+    permission (`docs/research/petitionen-laender-und-eu.md`, „Nicht gebaut").
   - The petition to the European Parliament: no interface, and the portal
     turns programs away.
   - Nationwide votes: a reader for so rare an event breaks before the next

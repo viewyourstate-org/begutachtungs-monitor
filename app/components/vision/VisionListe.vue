@@ -10,7 +10,7 @@
  * end of every publisher's list, under a band that had to say it is the
  * same in each. Now the choice moves only what it chooses.
  *
- * THE LEGEND HEADS THE SHEET, over the choice, as on the second part and
+ * THE LEGEND HEADS THE SHEET (maintainer), over the choice, as on the second part and
  * `/wege`: all five boxes for whichever list, so choosing moves nothing.
  * It holds for the second list too, which stands right under it.
  *

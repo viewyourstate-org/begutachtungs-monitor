@@ -1019,7 +1019,7 @@ export interface LandLawUnread {
  * A member's motion in a Landtag that carries a draft law (19.12.2026,
  * `docs/research/landtag-initiativantraege.md`): what a
  * Land's register says of it, never a deputy's name (`docs/decisions/legal.md`).
- * Decision 3A: shown are title, number, dates, state and Klubs; the
+ * Shown (maintainer) are title, number, dates, state and Klubs; the
  * motion's text is read only to measure it.
  */
 export type LandAntragState =

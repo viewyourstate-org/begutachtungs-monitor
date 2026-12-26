@@ -344,7 +344,7 @@ export const HOUSE_RULES: readonly HouseRule[] = [
     pattern: /(--description|\s-d)[ =]("[^"]{101,}"|'[^']{101,}')/,
     files: ['.github/workflows/'],
     enforced: true,
-    why: 'GitHub refuses a label description over 100 characters, and the step that creates the label fails the run (docs/decisions/foundations.md, „A workflow\'s labels fit GitHub\'s limits").',
+    why: 'GitHub refuses a label description over 100 characters, and the step that creates the label fails the run (docs/decisions/foundations.md, „An alarm\'s decision is code with tests; the workflow only calls `gh`").',
   },
 ]
 

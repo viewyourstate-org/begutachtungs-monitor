@@ -144,8 +144,8 @@ What an entry holds, and the other areas: `docs/decisions.md`.
   persons and law firms under a lawyer's name. `P` hides a name, `I` alone
   publishes nothing, and `ORG_ALLOWLIST` outranks the flag: it is a person's
   statement that a name is an organisation whose staff registered privately.
-- **What no rule recognises** (26.12.2026; made-up shapes, no row of list 142
-  has one):
+- **What no rule recognises** (made-up shapes). No row of list 142 had one of
+  the first four on 25.12.2026; the last three were never counted there:
   - a surname alone before a dash („<Nachname> - <Verein …>") or behind an
     organisation, since organisations write their short name there
     („Südwind - …"): a rule for it would hide some 270 of them;

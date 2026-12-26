@@ -18,13 +18,13 @@ import { landPagePath } from './pagePaths'
 import { inDateWindow, type DateWindow } from './periodCalendar'
 
 /**
- * The Länder whose Landtag's motions have a reader and a page, by decision
- * 2A of 18.12.2026 (all readable registers). Which
- * of them are read now is `LAND_ANTRAEGE_READ`; the page of one that is not
- * says so (`/api/laender/:land/antrag/:id`). A Land here without a reader in
+ * The Länder whose Landtag's motions have a reader and a page: all whose
+ * register can be read (maintainer, 18.12.2026). Which of them are read now
+ * is `LAND_ANTRAEGE_READ`; the page of one that is not says so
+ * (`/api/laender/:land/antrag/:id`). A Land here without a reader in
  * `LAND_ANTRAG_READERS` answers `notFollowed`, with its gap sentence
- * (`landAntraegeGapNotesDe`); `tests/landAntraege.test.ts` holds every
- * reader to this list.
+ * (`landAntraegeGapNotesDe`); `tests/landAntraege.test.ts` holds every reader
+ * to this list.
  */
 export const LAND_ANTRAEGE_FOLLOWED: readonly LandCode[] = ['bgld', 'noe', 'ooe', 'sbg', 'stmk', 'vbg', 'w']
 

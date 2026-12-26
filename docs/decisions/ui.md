@@ -247,8 +247,7 @@ act. How to change one: skill `detail-pages`.
   text is read. A sheet holds rows or one object with a job of its own,
   never prose. A chart stands on the page in no box: it is read. Provenance
   stands under a box, never in it.
-- **What a control changes sits at it or below it, never above**
-  (maintainer).
+- **What a control changes sits at it or below it, never above.**
 - **Text runs the full width of its column** (maintainer). The page's root
   sets the only measure; no paragraph, note, gap sentence or list inside it
   gets a `max-w-*` of its own, because a narrower text leaves a ragged band
@@ -288,8 +287,9 @@ act. How to change one: skill `detail-pages`.
   in an `EntryList`). Wherever a page lists the drafts, Vorlagen or laws a
   figure counts, each looks as it does in the list. A `dl` is for facts
   about one object, never for a list of objects. One exemption, on
-  `/zahlen`: the Vorlagen left out of „Nach Ministerium", where what stands
-  of each is the reason, not the Vorlage.
+  `/zahlen`: the Vorlagen left out of „Nach Ministerium" for a draft before
+  the cut or of an earlier period, where what stands of each is the reason,
+  not the Vorlage. Those of several ministries are rows.
 - **Figures are drawn only with the chart components, and a page passes
   data, never a class** (maintainer; `app/components/chart/`,
   `app/utils/chart.ts`, `DataSection` for the order of a chapter). A new

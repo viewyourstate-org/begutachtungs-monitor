@@ -63,7 +63,7 @@ export const PARLIAMENT_PARTS_DE = {
   bundesratDecision: 'Beschluss',
 } as const
 
-/** Each sub-section's id, so a step can be linked: `#parlament-ausschuss`. No `#` link at the h3 — that rule is the chapter heads' (ui.md). */
+/** Each sub-section's id, so a step can be linked: `#parlament-ausschuss`. No `#` link at the h3 (`SectionHeading`). */
 export const PARLIAMENT_PART_ID: Record<ParliamentStepKey, string> = {
   'erste-lesung': 'parlament-erste-lesung',
   ausschuss: 'parlament-ausschuss',

@@ -50,6 +50,12 @@ export const VISION_DE = {
   /** The sentence to remember, bold at the head of the lead's second paragraph: the first says what the trouble is, and the words after it why no one gives anything up. */
   spruch: 'Handlungsfähig bleibt, wer sich koordinieren kann.',
   description: 'Wie ein Gesetz in Österreich entsteht, warum man seinen Weg so schwer verfolgen kann und was Bund und Länder dafür veröffentlichen müssten: die Vision des Gesetzgebungsmonitors.',
+  /**
+   * The trouble and the reason, and no more (maintainer). A third paragraph,
+   * on who has to do what and what the Bund or a Land can add alone, stood
+   * here for two days: it answered the third part's question before the page
+   * had explained an entry or the RIS.
+   */
   lead: [
     'Österreich hat zehn Gesetzgeber, den Bund und die neun Länder. Ihre fertigen Gesetze stehen an einem Ort. Woran sie gerade arbeiten, steht an zehn. Wer mitreden will, muss aber rechtzeitig davon erfahren. Wer mitgeredet hat, will wissen, was daraus wurde. Und wer Gesetze macht, will sehen, was die anderen vorbereiten.',
     'Wer nicht sieht, was die anderen tun, kann für die eigene Entscheidung schwer Verantwortung tragen. Darum sollte man den Weg jedes Gesetzes verfolgen können, vom ersten Entwurf bis zum Gesetzblatt. Bund und Länder entscheiden dabei weiter selbst, nur mit mehr Überblick.',

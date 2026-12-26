@@ -51,7 +51,8 @@ back then.
 ## How an entry reads
 
 - The rule as one bold sentence, one reason in a sentence or two, a pointer to
-  the code or the measurement. 25 to 70 words, 110 at most.
+  the code or the measurement. 25 to 70 words, rarely over 110; a table and the
+  points under an entry are not counted.
 - Today's state in the present tense: no „until then", no „first built as". A
   date only where the fact ages (a source's state, a legal reading, a failed
   trial). „(maintainer)" marks a decision nobody changes without asking.
@@ -94,7 +95,7 @@ On 26.12.2026 the area files were cut to what passes the test above. The long
 versions, with the history and the figures of each change, are in git:
 
 ```sh
-git show 585a4a8c:docs/decisions/ui.md
+git show fbcd02c0:docs/decisions/ui.md
 git show architecture-archive-2026-11:docs/architecture.md   # the change log before that
 git show ris-join-archive-2026-11:docs/ris-join.md
 git show api-exploration-archive-2026-11:docs/api-exploration.md

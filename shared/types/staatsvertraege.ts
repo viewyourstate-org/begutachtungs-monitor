@@ -2,7 +2,7 @@
  * Every treaty's Vorlage of one period (list 101, `ITYP I`, `DOKTYP RVS`) —
  * rows of the Bund's list by default and under „Staatsverträge"
  * (`/api/staatsvertraege`; since 18.12.2026, outside the default list under
- * decision of 14.11.2026 until then).
+ * the decision of 14.11.2026 until then).
  *
  * No row ever says „Stellungnahme möglich": Parliament takes none on a
  * treaty's Vorlage (`ItemFiling`). How each state is decided:

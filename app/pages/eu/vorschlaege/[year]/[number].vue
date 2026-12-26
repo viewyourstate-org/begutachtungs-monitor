@@ -1,8 +1,8 @@
 <script setup lang="ts">
 /**
  * One proposal of the Commission that left the Commission —
- * `/eu/vorschlaege/2026/780`, by its COM number (step 3 of the EU
- * cycle, 15.11.2026): its procedure as far as the Cellar records it, and
+ * `/eu/vorschlaege/2026/780`, by its COM number
+ * (15.11.2026): its procedure as far as the Cellar records it, and
  * the consultation behind it from the Commission's portal.
  *
  * THE DETAIL PAGES' GRAMMAR (`docs/decisions/ui.md`, „The detail pages"),

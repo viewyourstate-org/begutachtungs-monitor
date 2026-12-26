@@ -61,9 +61,8 @@ const navItems: readonly NavItem[] = SITE_NAV.map((item) => ({ label: item.label
 const SEARCH = { label: 'Suche', to: '/suche' } as const
 
 /* The project's motto, the same in every language of the site. Two halves,
-   because the first is highlighted: it is the name a move of the site would
-   give it (set aside on 09.12.2026, `docs/decisions/foundations.md`). Shown
-   once the former name is gone from the header (template below). */
+   because the first is highlighted: it is the name of the Verein that runs
+   the site. Shown once the former name is gone from the header (template below). */
 const MOTTO_NAME = 'view your state'
 const MOTTO_REST = ' – state your view'
 

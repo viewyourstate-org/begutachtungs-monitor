@@ -3,8 +3,8 @@
  * `/feedback#aenderungen`, „Was sich geändert hat" (22.12.2026, the
  * maintainer): what changed on the monitor that a reader would notice,
  * newest first; the page says in a sentence when there is none. The data
- * is `shared/data/site-changes.json`, written when a branch ships (skill
- * `ship`); the rule for what earns a row is in `docs/decisions/ui.md`.
+ * is `shared/data/site-changes.json`, written when a branch ships; what earns
+ * a row: skill `ship`, „4a. The change entry".
  *
  * ONE LIST, THE SITE'S GRAMMAR, as the concerns below: tabs, `ListMore`
  * by ten, the tab in the address (`?aenderungen=feedback`). Two tabs,
