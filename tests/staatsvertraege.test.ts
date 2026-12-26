@@ -1,5 +1,5 @@
 /**
- * Treaties to BGBl. III (`docs/decisions/routes.md`):
+ * Treaties to BGBl. III (`docs/decisions/parliament.md`):
  * the item kind and the treaty's kind, the exact Teil-III key, no 120-day
  * rule, the page's words and the list's option.
  *

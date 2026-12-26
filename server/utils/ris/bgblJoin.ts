@@ -280,6 +280,11 @@ export const BGBL_WINDOW_DAYS: readonly [number, number] = [-30, 540]
 /**
  * The title similarity at which a match counts, and how far ahead of the
  * second it has to lie. Both values are measured, not set.
+ *
+ * Rejected on the measurement: a lower threshold (the band from 0,45 to 0,72
+ * is almost entirely non-pairs); one Kundmachung per draft and period (it
+ * removes 8 wrong matches and hides 20 defensible ones); an identical title
+ * as a witness (descriptive titles recur with other content).
  */
 export const BGBL_ACCEPT = 0.72
 export const BGBL_MARGIN = 0.08

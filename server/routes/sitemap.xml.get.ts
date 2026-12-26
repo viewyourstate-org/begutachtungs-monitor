@@ -34,8 +34,10 @@ const EU_MAP_BUDGET_MS = 2_500
  * at one request every ten seconds and falls silent for two hours after a
  * 403 (`docs/decisions/foundations.md`, „Upstream blocks are respected"):
  * there a crawler's page views would stand in the queue before a reader's.
- * The measurement behind the other eight is in the same file, „The sitemap
- * names a Land's draft pages only where a crawler's page views do no harm".
+ * The other eight bore it: in the 14 days before 08.12.2026, with programs
+ * already at their draft pages, only Steiermark answered a list read with a
+ * 403. Decided anew when Steiermark is read without a pace, or when another
+ * Land starts to refuse.
  */
 const LAENDER_NOT_NAMED: ReadonlySet<LandCode> = new Set<LandCode>(['stmk'])
 

@@ -1826,6 +1826,10 @@ const PLACE_WINDOW = 4
  * A change the annex leaves out (TDBG § 40b: „1. bis 6. …" where the draft
  * changes Z 6) costs a correct confirmation, on purpose: the oracle does not
  * vouch for what the ministry does not print.
+ *
+ * Chosen over a balance of word counts, which caught the same faults and
+ * withdrew about 44 sound confirmations (`scripts/harness/faultInjection.ts`,
+ * „What check 3 in place was chosen over").
  */
 function unplacedChange(segments: readonly { type: string; text: string }[], rows: readonly ComparisonRow[]): string | null {
   const pairs = rows.filter((r) => r.kind === 'pair' && !r.elided)

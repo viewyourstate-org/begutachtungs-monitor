@@ -39,8 +39,7 @@ import { compactHeadingOf, doorGroupActions } from '~/utils/pageDoors'
  * Windows that close on the same day share a card, as they share a
  * countdown. Several actions in one window are one card, grouped by action
  * (`door.groups`: an Anliegen's Unterstützen and Stellungnahme, each under
- * its own quote, 15.11.2026). `docs/decisions/ui.md`, „One door card per
- * open window".
+ * its own quote, 15.11.2026).
  *
  * `compact`: the door once more, at the end of the section where the
  * decision to file is made (04.12.2026, maintainer; for every door since

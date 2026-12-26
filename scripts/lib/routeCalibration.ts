@@ -52,7 +52,10 @@ export function calibrationFindings(r: Pick<MeAntragReport, 'gp' | 'method' | 'c
       })
     }
   }
-  /* The server judges with fixed rules: from FLOOR_SHARE a motion carries a
+  /* Every foreign pair is judged, not a sample of shifted pairs: a threshold
+   * set from such a sample moved with the list's order.
+   *
+   * The server judges with fixed rules: from FLOOR_SHARE a motion carries a
    * part of a consulted text, a doubt that costs a law its row; from
    * STRONG_SHARE with a shared passage it is a draft's route, a claim. Only
    * the claim can be false in a way a reader sees, so the alarm names every

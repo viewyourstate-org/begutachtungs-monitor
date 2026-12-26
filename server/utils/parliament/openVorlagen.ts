@@ -31,6 +31,8 @@
  * so there is no date a calendar entry could hang on. In a feed of its own
  * since 23.11.2026, dated by Einlangen: a feed needs no Frist, and in
  * `/feed.xml` these rows would reach every subscriber of the drafts unasked.
+ * Never in that feed: a Vorlage on a Staatsvertrag, which takes no
+ * Stellungnahme, and a law without a draft, which offers nothing to act on.
  */
 import type { DashboardSecondRound, OpenVorlage } from '#shared/types'
 import { budgetExemptReason } from '#shared/utils/budgetExempt'

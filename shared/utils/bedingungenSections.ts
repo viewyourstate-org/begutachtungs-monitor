@@ -9,7 +9,8 @@
  * does not learn of its figures from the page, and an error is corrected
  * before readers meet it. The mail names the day the section appears; it
  * appears that day whatever is answered, so the notice is no request for a
- * sign-off (`docs/decisions/framing.md`, „The page `/zahlen`").
+ * sign-off (`docs/decisions/framing.md`, „A section of `/zahlen` that names
+ * bodies").
  * Set on 16.12.2026, the day the mails of 30.11.2026 named, after every
  * reported error had been checked at the document.
  *

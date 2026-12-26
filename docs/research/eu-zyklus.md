@@ -273,7 +273,7 @@ falsche Datum gemessen am 15.11.2026 über 235 Rechtsakte):
   2016. Das Feld „file-status" sagt PENDING bei 22 der 52 zurückgezogenen
   Dossiers von 2019 bis 2024. 50 dieser 52 tragen einen datierten Schritt
   `WDW_byCOM`. Daraus folgt die Regel über den Stand eines Vorschlags in
-  `docs/decisions/eu.md`.
+  `shared/utils/euVorschlag.ts`.
 - **Frische Vorschläge haben manchmal noch keinen deutschen Titel**
   (COM(2026) 780: nur englisch); die Seite zeigt den englischen und sagt es.
 

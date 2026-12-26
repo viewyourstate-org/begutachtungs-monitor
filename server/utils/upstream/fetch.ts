@@ -103,6 +103,10 @@ export const DEFAULT_HOST_CONCURRENCY = 24
  *   page and `/api/drafts` waits on — queued behind 150 of them. Twelve is
  *   the station map's own width, so its cold build is not slowed; four
  *   slots stay for the lists (81, 101, 142, 143).
+ *
+ * Rejected: a queue with a priority each caller names. The cap does the job
+ * without a flag at every call; reopen if the lists ever queue behind each
+ * other.
  */
 export const LANE_CONCURRENCY = { 'parlament-gegenstand': 12 } as const satisfies Record<string, number>
 export type UpstreamLane = keyof typeof LANE_CONCURRENCY

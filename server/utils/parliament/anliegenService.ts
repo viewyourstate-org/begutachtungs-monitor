@@ -95,7 +95,9 @@ const READ_CONCURRENCY = 4
  * block's 30-s browser budget, and with Parliament fast (0.2–0.8 s a call)
  * a cold running period answers whole in about 5 s. What is not in by then
  * runs on into its cache (`withinBudget`): a kind's list is named in
- * `unread.kinds`, a record's row keeps `state: null`.
+ * `unread.kinds`, a record's row keeps `state: null`. Not built: rows first
+ * and states after, because the list is ordered by the last step and would
+ * reorder while loading.
  */
 const LIST_BUDGET_MS = 20_000
 

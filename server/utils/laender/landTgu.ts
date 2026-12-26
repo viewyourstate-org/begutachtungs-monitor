@@ -900,7 +900,9 @@ export function coverOfRis(text: string, risText: string): number | null {
  * Abs. 2 and 3) and Oberösterreich 2025-16103's § 25 (118 of 462; the draft
  * changes five of its Absätze). A § shown as changed is not asked: a
  * Textgegenüberstellung may print only the Absatz it changes, and the
- * change it shows is true.
+ * change it shows is true. Asking it was measured twice, and refuses sound
+ * §§ over RIS's notes, tables and spacing (what passes unasked: the head of
+ * `scripts/harness/landGuard.ts`).
  *
  * **Every word, not most of them.** The first floor, 0.9 of RIS's words,
  * saw only cuts near a §'s middle: of §§ cut at their end in both columns

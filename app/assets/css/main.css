@@ -742,7 +742,8 @@ body {
 }
 
 /* Page and section headings carry the serif; h3 and below stay in the UI
- * face — small headings read better in the sans.
+ * face — small headings read better in the sans. So the serif names the
+ * page's structure and the sans its apparatus (`PageSubsection`).
  *
  * In @layer base since 02.10.2026, so a utility can still say otherwise: a
  * box title is an h2 in the outline but wears the sub-heading's sans

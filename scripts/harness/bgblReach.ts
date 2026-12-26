@@ -10,6 +10,9 @@
  *   pnpm harness:bgbl-reach -- --vergleich before.json  # what moved since
  *   pnpm harness:bgbl-reach -- --nur-cache           # nothing is asked
  *
+ * `station.ts` and the bench start from drafts and cannot see a motion that
+ * carries none; this holds those too.
+ *
  * THE POPULATION is RIS's, not Parliament's: every item a Teil-I record of
  * the period names, by the keys the product reads — a Vorlage
  * (`Regierungsvorlage`), an Antrag (`Initiativantrag`), a committee's own

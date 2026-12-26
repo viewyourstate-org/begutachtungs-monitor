@@ -42,6 +42,8 @@ else
 fi
 
 pnpm install --frozen-lockfile
+# To compare bundle sizes, delete node_modules first: it keeps orphaned
+# packages and Nitro's trace picks them up (13.8 MB against 5.26 for one commit).
 pnpm build
 # The box records what runs: /srv/begutachtungs-monitor/REVISION. Not
 # public — Nitro serves .output/public/ only.

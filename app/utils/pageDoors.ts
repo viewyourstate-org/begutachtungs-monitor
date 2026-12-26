@@ -105,7 +105,7 @@ export function doorSections(doors: readonly PageDoor[]): string[] {
   return [...new Set(doors.flatMap((d) => d.actions.filter((a) => a.repeat !== false).flatMap((a) => a.section ?? d.section ?? [])))]
 }
 
-/** Whether the cards name their window: only where a second card stands beside one („One door card per open window"). */
+/** Whether the cards name their window: only where a second card stands beside one (`DoorCard`, „ONE CARD PER WINDOW"). */
 export function doorStationsShown(doors: readonly PageDoor[]): boolean {
   return doors.length > 1
 }

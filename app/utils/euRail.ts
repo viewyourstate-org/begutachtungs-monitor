@@ -3,7 +3,7 @@
  * Cellar records them — the Commission's proposal, who decided, the Official
  * Journal, and what the act does after it (transposed by the Member States,
  * or in force and applying). A rail of its own on the act's page, not a
- * sixth station of the national one (docs/decisions/eu.md).
+ * sixth station of the national one (docs/decisions/routes.md).
  *
  * DATES ONLY, NO VERDICT (rule D6): no duration between two steps, no „it
  * took", no word on whether a deadline has passed. A station that cannot be
@@ -200,8 +200,8 @@ export interface EuRailView {
   /**
    * The card's heading: where the act stands, as the draft's card says
    * „Gesetz geworden" (`ProcedureCard`) — „Umsetzungsfrist läuft", „Gilt".
-   * A state in a few words and no date since 16.11.2026 (`docs/decisions/ui.md`,
-   * „The state card names the state"): the day stands at the rail's last station. Never a
+   * A state in a few words and no date since 16.11.2026 (`ProcedureCard`,
+   * its anatomy): the day stands at the rail's last station. Never a
    * verdict (rule D6): a passed deadline is „Umsetzungsfrist beendet", not
    * „abgelaufen" and not „nicht umgesetzt" — whether the Member State
    * transposed in time is nothing the monitor can see. Null where no date
@@ -300,7 +300,7 @@ const DE = {
     /** A door's name where two stand and a proposal names its COM number (maintainer, 06.12.2026): „Rückmeldungen zu COM(2026)1100". */
     proposalFeedbackOn: (reference: string) => `Rückmeldungen zu ${reference}`,
     noPeriod: 'Das Portal verzeichnet zu diesem Vorhaben vor dem Vorschlag keine Frist für Rückmeldungen.',
-    // The four sentences of `eu.md` („not found", „older than the portal", „no number", „not read"), each with its lead word (13.12.2026).
+    // One sentence per case, each with its lead word (13.12.2026), and none says „keine Konsultation".
     notFound: (ref: string) => gapDe('notPublished', `ein Vorhaben zu ${ref} im Portal „Ihre Meinung zählt“ der Kommission; die Suche dort fand keines.`),
     notFoundAmongFirst: (ref: string) => gapDe('outOfScope', `ein Vorhaben zu ${ref}; die Suche im Portal „Ihre Meinung zählt“ der Kommission ergab mehr Treffer, als der Monitor öffnet, und unter den ersten trägt keines diese Nummer.`),
     beforePortal: (ref: string) => gapDe('notPublished', `ein Vorhaben im Portal „Ihre Meinung zählt“ der Kommission; es führt Vorschläge erst ab 2017, ${ref} ist älter.`),

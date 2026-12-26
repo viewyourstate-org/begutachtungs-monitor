@@ -12,10 +12,16 @@
  *  1. the structure, when the document can be fetched in the named format;
  *  2. an entry, while the structure is open, when it is published at all;
  *     once the structure is there, only the right field counts.
- * So a Land that moves to the RIS and leaves a field empty loses a tick.
+ * So a Land that moves to the RIS and leaves a field empty loses a tick;
+ * without the first half of 2 all nine Länder would look alike.
  * A gap that came back several times counts as closed once the five cases
  * after it are all in order: Niederösterreich fills in the EU's directive
- * since March 2026, and has nothing left to change.
+ * since March 2026, and has nothing left to change. Rejected: twelve months
+ * without a gap, by which a Land that changed its practice in spring would
+ * read as if it had not.
+ *
+ * NO LEGAL BASIS STANDS AT A LINE: the laws have been read for Salzburg
+ * alone.
  *
  * NO LICENCE IS ASKED FOR WHERE THE RIS CAN BRING ONE (25.12.2026): CC BY 4.0
  * holds for the data in it today, so a sentence at a draft on a Land's website
@@ -259,6 +265,8 @@ export const VISION_DOKUMENTE: readonly DokumentDef[] = [
   {
     key: 'verfahren',
     name: 'Verfahren',
+    // ELI‑DL leaves to each state which kinds of event and document there are: without the
+    // common rule ten registers would make ten dialects, so no Landtag's own decision is enough.
     struktur: {
       name: 'ELI‑DL',
       was: VISION_STANDARD_DE.eliDl,
@@ -849,7 +857,7 @@ export interface VisionWerKannSatz { before: string; link?: { label: string; zei
 export const VISION_LISTE_DE = {
   /** The words the row of parts uses for it; „Was noch fehlt" is the second part's name. */
   heading: 'Der Stand bei Bund und Ländern',
-  /** What it shows, the word of the section before in the list's own signs, then the yardstick, linked: it is ours, and nobody is bound by it. */
+  /** What it shows, the word of the section before in the list's own signs, then the yardstick, linked: it is ours, and nobody is bound by it. It is named before the first box, or an empty one reads like a duty somebody neglected. */
   lead: { before: 'Die Liste zeigt, was beim Bund und in jedem Land schon vorhanden ist und was noch fehlt. Der Maßstab ist ', link: 'unser Vorschlag', after: ' weiter unten, keine Vorschrift. Was man heute ergänzt, ist keine doppelte Arbeit: Jede Angabe gehört auch in die gemeinsame Datenstruktur.' },
   /** Once over both lists and not in every opened line, where it came after the buttons it explains (25.12.2026). */
   promptLead: 'Zu allem, was fehlt oder gesperrt ist, gibt es in der aufgeklappten Zeile einen Prompt zum Ansehen und Kopieren. Das ist ein fertiger Auftrag an einen KI-Assistenten, der dann beim Umsetzen hilft.',
@@ -894,6 +902,6 @@ export const VISION_LISTE_DE = {
   asOf: '26.12.2026',
   /** Beside the choice: the address of the chosen list, for who passes it on. */
   link: { was: 'Link', kopieren: 'Link kopieren' },
-  /** In the credit line: the row of the memo behind each box, and the rule by which one is ticked. */
+  /** In the credit line: the row of the memo behind each box, and the rule by which one is ticked. A journalist will not take a tick, or its absence, on our word. */
   belege: { label: 'Belege zu jedem Kästchen', href: 'https://github.com/viewyourstate-org/begutachtungs-monitor/blob/main/docs/research/vision-bestandsaufnahme.md' },
 } as const

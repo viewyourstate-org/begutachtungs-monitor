@@ -24,6 +24,10 @@
  * None of these is verification. They are the cheap half; the independent
  * check is the ressort's own Textgegenüberstellung (`kons/tguOracle.ts`), where a
  * draft carries one. Together they decide what a gate may show as text.
+ *
+ * No signal: a gap in the Ziffern and Literae of a §. Of 612 shown §§ it would
+ * have withdrawn 3 (by order) or 38 (by gap), all of them correct, and caught
+ * nothing (21.11.2026).
  */
 import { diffTokens } from '../diff/wordDiff'
 import { lawTextNodes, plainText, type LawNode } from '../lawtext/konsTree'

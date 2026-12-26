@@ -47,8 +47,9 @@
  * „aufgegangen"/„zusammengeführt" as a state. The page quotes the sentence
  * and shows no § comparison — the Vorlage holds another draft's text too.
  * For the same reason the draft reaches no later station, and the base rates
- * (`RV_BASE_RATES`) count Parliament's links only. The words that were
- * rejected: `docs/decisions/parliament.md`, „Rejected alternatives".
+ * (`RV_BASE_RATES`) count Parliament's links only. Nor is „liegt keine
+ * Regierungsvorlage vor" weakened on every draft because of these few: for
+ * the others it is true of Parliament's record.
  *
  * Measured with `pnpm corpus:rv-genannt` through this module.
  *

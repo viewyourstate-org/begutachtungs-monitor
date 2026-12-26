@@ -8,7 +8,8 @@
  * read against the answers and written here, never bent to pass. A rule of
  * the last block that fails on a new record says a state kept by hand no
  * longer holds: the state is checked against the source, and changed or
- * kept with a reason, not the rule.
+ * kept with a reason, not the rule. A missing station proves no gap: a draft
+ * may not have gone on.
  */
 import { describe, expect, it } from 'vitest'
 import type { DatenlageLandCount, DatenlageRecord, LandCode, LandStage } from '../shared/types'

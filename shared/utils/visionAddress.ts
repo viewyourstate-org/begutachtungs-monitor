@@ -19,8 +19,9 @@ export const VISION_CHANGES_PATH = '/vision/aenderungen'
  * On the third part, `?quelle=tirol` chooses whose checklist stands there. It
  * is `/datenlage`'s own parameter, with the same values and the same anchor,
  * so an old link that opened a Land there (`/datenlage?quelle=tirol#tirol`)
- * opens its checklist. An unknown value is the Bund's. Not `?quellen=`, the
- * lists' choice of sources (`SOURCE_PARAM`).
+ * opens its checklist. With an unknown value the page asks whose list
+ * (`visionGewaehlt`). Not `?quellen=`, the lists' choice of sources
+ * (`SOURCE_PARAM`).
  */
 export const VISION_SOURCE_PARAM = 'quelle'
 /** On the third part, `?dokument=vorlage` opens a line of the checklist. */

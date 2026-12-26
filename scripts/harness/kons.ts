@@ -626,6 +626,7 @@ const gateTally = new Map<string, number>()
  * contradicts that the instructions' own PDF settles, with what RIS says of
  * it. Here the instructions are the Bundesgesetzblatt's and the PDF is its
  * authentic print, so a release that is not the law is the witness's error.
+ * No evidence for drafts: here it reads a Bundesgesetzblatt against itself.
  */
 const witnessTally = new Map<string, number>()
 const witnessLines: string[] = []

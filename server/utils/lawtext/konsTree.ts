@@ -9,6 +9,9 @@
  * addresses: § → Absatz → Ziffer/Litera, plus the Schlussteil that trails a
  * list. `kons/lawApply.ts` operates on that tree; nothing here changes
  * anything.
+ *
+ * A word census of RIS's XML against this tree is no invariant: it flags 2,991
+ * of 4,000 documents (21.11.2026).
  */
 import { normalizeText, stripMarkup } from './normalize'
 import { decodeEntities } from '../parliament/htmlText'

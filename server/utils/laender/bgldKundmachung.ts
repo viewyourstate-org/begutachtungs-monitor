@@ -135,7 +135,8 @@ const NOT_READ: BgldStand = { stage: 'unknown', procedure: null, landtag: null }
 /**
  * Per closed draft that carries the line, its stand; each draft on its own,
  * so one draft's stand is the same alone and among all. A draft without the
- * line is absent: the title search has it.
+ * line is absent: the title search has it, since the Land adds the line
+ * months after the Kundmachung, and its absence proves none.
  */
 export function bgldStands(entries: readonly BgldEntry[], index: readonly LgblEntry[], today: string): Record<string, BgldStand> {
   const byNr = new Map(index.map((e) => [e.nr, e]))

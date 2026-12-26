@@ -42,9 +42,9 @@ export function reasoningGapNote(gap: ReasoningGap | null | undefined): string |
  * The sentence above the comparison when a side's Erläuterungen could not
  * be read (14.11.2026; a row of the Vorlage's frame until 17.11.2026) —
  * before it, silence read like a comparison that had nothing to say. Parliament's record proves only
- * what it lists, never that nothing was published, so the sentence says
- * „nicht gelesen" and names what the record shows: an Erläuterungen document
- * only as PDF, or none listed under that title.
+ * what it lists, never that nothing was published, so the sentence names
+ * what the record shows: an Erläuterungen document only as PDF, or none
+ * listed under that title.
  */
 const EXPLANATIONS_OF_DE = { me: 'des Entwurfs', rv: 'der Regierungsvorlage' } as const
 
@@ -52,8 +52,8 @@ export function explanationsMissingNote(missing: readonly ExplanationsMissing[] 
   if (!missing?.length) return null
   // Never „Nicht veröffentlicht": the record does not prove that nothing
   // was published (`shared/utils/gaps.ts`). Erläuterungen held as a PDF only
-  // are the monitor's scope, „Nicht im Monitor" (22.11.2026: it reads none
-  // of Parliament's PDFs, and no reading failed); Erläuterungen the record
+  // are the monitor's scope, „Nicht im Monitor" (22.11.2026: this comparison
+  // reads the HTML alone, and no reading failed); Erläuterungen the record
   // does not list are „Nicht lesbar", and that word leads where the two
   // sides differ.
   const sentence = ({ side, kind }: ExplanationsMissing) =>

@@ -69,12 +69,12 @@ GP = Gesetzgebungsperiode, ME = Ministerialentwurf, RV = Regierungsvorlage.
 | `docs/decisions/legal.md` | Who is named, what is read and what is only linked, licences and open licence questions, the prose pages' jobs, what is stored and counted, feedback to the monitor |
 | `docs/decisions/framing.md` | Framing and what the page may claim; what each of the procedure's figures counts |
 | `docs/decisions/ui.md` | The detail pages, design and accessibility, the gap lead words |
-| `docs/decisions/lists.md` | The lists and the homepage: what a row is, what filters and counts mean, topics, the span select, search |
+| `docs/decisions/lists.md` | The lists and the homepage: what a row is, what filters and counts mean, topics, search |
 | `docs/decisions/parliament.md` | „Ohne Begutachtung" in the Bund, the joins, Parliament's items and how they are read |
-| `docs/decisions/comparison.md` | The § comparison, the Begründungen, Erläuterungen read from a PDF, a new law's text |
+| `docs/decisions/comparison.md` | The § comparison and the Begründungen |
 | `docs/decisions/lesefassung.md` | The consolidated reading: engine and oracle |
-| `docs/decisions/annex.md` | The ministry's Textgegenüberstellung: principles, readers, gate |
-| `docs/decisions/draft-check.md` | The annex held word for word against the draft, the Vermerk, the check's known limits |
+| `docs/decisions/annex.md` | The ministry's Textgegenüberstellung: what it may be used for, what its check does not see |
+| `docs/decisions/draft-check.md` | The annex held word for word against the draft, and the Vermerk |
 | `docs/decisions/vision.md` | `/vision` with its three parts; what the monitor reads of each source, kept internal |
 | `docs/decisions/measuring.md` | The harnesses and the bench, what a round must pass, `/genauigkeit` |
 | `docs/decisions/laender.md` | The Länder |
@@ -82,7 +82,7 @@ GP = Gesetzgebungsperiode, ME = Ministerialentwurf, RV = Regierungsvorlage.
 | `docs/decisions/eu-feedback.md` | Who gave feedback on the Commission's portal |
 | `docs/decisions/routes.md` | Routes to a norm, and what the monitor follows |
 | `docs/decisions/anliegen.md` | Anliegen an den Bund |
-| `docs/decisions/watch.md` | What each reader assumes about someone else's format, how it breaks, and what tells us |
+| `docs/decisions/watch.md` | Where a reader can break in silence, and what would tell us |
 
 Procedures (committing, a measuring round, handing over a UI change,
 researching a source) are skills in `.claude/skills/`, not entries here.

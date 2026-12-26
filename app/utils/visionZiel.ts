@@ -82,6 +82,11 @@ export interface VisionEinwand { frage: string; kurz: string; mehr: readonly str
  * First why at all, then in the order of what a reader stands to lose, to
  * pay and to do; the Bund's own question comes after. No answer counts the
  * boxes of the list: it holds whatever is ticked.
+ *
+ * They stand on the page because who gets the link at a ministry asks just
+ * these first. A closed line settles its worry and raises no other:
+ * „Dieselben Angaben auch in der gemeinsamen Datenstruktur" was heard as
+ * entering everything twice, while each entry is made once.
  */
 export const VISION_EINWAENDE_DE = {
   heading: 'Fragen und Einwände',
@@ -196,7 +201,7 @@ export const VISION_EINWAENDE_DE = {
 /* Der Weg dorthin                                                     */
 /* ------------------------------------------------------------------ */
 
-/** Decisions that lead the same way, oldest first, as stations on a line; the last stretch is open. */
+/** Decisions that lead the same way, oldest first, as stations on a line; the last stretch is open. Each says whom it binds and, where that is so, that it does not mention drafts. */
 export const VISION_BEGONNEN_DE = {
   heading: 'Der Weg dorthin hat schon begonnen',
   lead: 'Eine Zusage für eine gemeinsame Datenstruktur auf dem ganzen Weg eines Gesetzes haben wir nicht gefunden. Aber diese Beschlüsse gehen in dieselbe Richtung:',

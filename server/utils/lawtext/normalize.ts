@@ -23,6 +23,8 @@ import { FIGURE_MARK, withoutFigures } from '../../../shared/utils/figureMark'
  * Parliament documents the class holds U+202C (26 times), U+200E (6) and
  * U+200C (2), each inside or beside a word, none of them a word boundary. The
  * zero-width space is the one that is a boundary, so it becomes a space.
+ *
+ * An en dash becomes a hyphen, and the page shows it as one, on every path.
  */
 export function normalizeText(t: string, printedQuotes = false): string {
   return t

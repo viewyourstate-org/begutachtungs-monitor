@@ -1,7 +1,9 @@
 /**
  * The coherence rule of the harness cache: a law's two RIS answers come from
- * one state of RIS (`docs/decisions/measuring.md`). A harness that wants it
- * passes `searchContradictedByHistory` as `fresh` to `installFetchCache`.
+ * one state of RIS. The §§ in force on a day and the law's history are
+ * separate requests; combined across a correction in RIS, a sound draft
+ * measured 0 of 32 §§ checked. A harness that wants the rule passes
+ * `searchContradictedByHistory` as `fresh` to `installFetchCache`.
  *
  * A module of its own because it reads RIS answers as the production reader
  * does (`ris/konsLaw.ts`), and `harnessCache.ts` must import node built-ins

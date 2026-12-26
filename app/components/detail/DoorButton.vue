@@ -16,7 +16,7 @@
  * Solid, always (03.10.2026; outline for its first hours, and a second
  * window's buttons as outlines in the first window's row until 20.11.2026):
  * weight is judged per screen, not per page, and each open window has its
- * own card (`DoorCard`, „One door card per open window").
+ * own card (`DoorCard`, „ONE CARD PER WINDOW").
  *
  * An `href` that `isSafeLinkHref` refuses renders no button at all — the
  * same as a missing one, which every caller already hides behind a `v-if`.

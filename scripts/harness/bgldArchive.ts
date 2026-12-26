@@ -41,7 +41,7 @@
  * `landStations.ts` reads with `--server <dir> --land bgld`: Entwurf →
  * Landesgesetzblatt, under its invariants. The page does not offer this
  * comparison yet (`LAND_LGBL_NOT_COMPARED`); this measures what it lacks.
- * From when it does: `docs/decisions/laender.md`, „Burgenland".
+ * From when it does: the comment there.
  *
  * MEASURED 26.12.2026, the archive of 2007–2026:
  *  - the line stands under 1,099 of 1,166 closed drafts, none in a form not

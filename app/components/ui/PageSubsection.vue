@@ -24,9 +24,9 @@ withDefaults(defineProps<{
   heading: string
   /**
    * 4 inside another sub-section: the heading is a label, an h4 in
-   * `text-sm font-semibold` with 12 px to what stands under it
-   * (`docs/decisions/ui.md`, „Below a sub-section's h3 a heading is a
-   * label"; first: an EU proposal's feedback list in its block, 06.12.2026).
+   * `text-sm font-semibold` with 12 px to what stands under it (first: an
+   * EU proposal's feedback list in its block, 06.12.2026). Every heading
+   * below an h3 is one: the element follows the outline, the face this rule.
    */
   level?: 3 | 4
 }>(), { level: 3 })

@@ -33,9 +33,10 @@ daily run, or after a run of the workflow by hand.
 
 ## 1. What holds through the whole repair
 
-Read the area file first: `docs/decisions/laender.md` or `eu.md`, and in
-`foundations.md` the entries "Upstream blocks are respected" and the one on
-`robots.txt`. These decide most cases:
+Read the head of the reader first, where most rules of a Land stand, and the
+area file, `docs/decisions/laender.md` or `eu.md`; and in `foundations.md`
+the entries "Upstream blocks are respected" and the one on `robots.txt`.
+These decide most cases:
 
 - **The gate is never loosened to let a page through.** Every Land reader
   holds its parse to what the page says of itself: a stated count, a table

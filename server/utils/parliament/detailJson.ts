@@ -729,7 +729,8 @@ export function findLastRvLink(trace: TraceStep[]): RvLink | null {
  * Kundmachung compared beside it have to come from the same Vorlage — by
  * stage order alone, 26/ME compared the Bildungsdirektionen-Einrichtungsgesetz
  * against the Erläuterungen and the Bundesgesetzblatt of the
- * Informationsfreiheits-Anpassungsgesetz.
+ * Informationsfreiheits-Anpassungsgesetz. Whether the page should show every
+ * strand is open.
  */
 export function findComparisonRvLink(trace: TraceStep[], rvTextUrl: string | null | undefined): RvLink | null {
   const links = findRvLinks(trace)

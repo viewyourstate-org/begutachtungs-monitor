@@ -27,14 +27,10 @@ act. How to change one: skill `detail-pages`.
 - **One order, top to bottom:** header, state card, door cards, then one
   section per station in the stations' order. Every section opens with its
   facts in a frame; the source's summary of a draft comes right after that
-  frame, never before it. The door card is the one deliberate break with the
-  stations' order: the page's action must not sink below a long comparison.
-  Blocks without a station of their own (a motion's text, its
+  frame, never before it (maintainer). The door card is the one deliberate
+  break with the stations' order: the page's action must not sink below a long
+  comparison. Blocks without a station of their own (a motion's text, its
   Stellungnahmen) stand inside their station's section (`ItemOwnBlocks`).
-- **The state card names the state, and nothing stands under its heading**
-  (`ProcedureCard`): no sentence, no date, no count, no countdown. Whatever
-  stood there delayed the answer and repeated the rail. Nothing but the
-  header stands above the card.
 - **What a draft is about is told in the source's words, never in ours**
   (maintainer; `SummaryLead`, `summaryLead`). The lead under the title is
   the opening of the source's own summary, its heading the label; no
@@ -46,23 +42,18 @@ act. How to change one: skill `detail-pages`.
   a short name of our own** (maintainer; `DraftHeader`). A fold hides
   information, and the source gives no such name.
 - **Five stations, a vertical list at every width** (`SpineRail`): side by
-  side, the German station names break in mid-word. The yellow dot and wash
-  mark the station the text is on; nothing else on the rail is yellow. A new
-  fact extends a row's fact line and adds no row („The five stations stay
-  five", `docs/decisions/routes.md`); the law in force is a fact of the
-  Entwurf, no station. A fact never links. A row links into its own
-  station's section; the only links off the page name what is not on it, the
-  Begutachtung a motion had on another page (`Station.followUp`) and a
-  Kundmachung whose record stands only in RIS, a Verordnung's or the one
-  searched for a Land's draft (`Station.source`).
+  side, the German station names break in mid-word. A new fact extends a row's
+  fact line and adds no row („The five stations stay five",
+  `docs/decisions/routes.md`); the law in force is a fact of the Entwurf, no
+  station. A fact never links. A row links into its own station's section, and
+  a link off the page only names what is not on it (maintainer): a motion's
+  Begutachtung on another page, a Kundmachung whose record stands only in RIS.
 - **A step not reached gets no section,** no empty one and no „ausstehend"
   one. A section renders exactly when its station has happened and has
-  something to say, and the rail links exactly into the sections that
-  render, never into another station's. On a Land's page every station the
-  rail marks reached has its section; where the record gives nothing for it,
-  the section holds the gap (`landStationView`). An Initiativantrag has no
-  section of its own there: it is a row of „Im Landtag", and its rail row is
-  plain text.
+  something to say, and the rail links exactly into the sections that render,
+  never into another station's. On a Land's page every station the rail marks
+  reached has its section; where the record gives nothing for it, the section
+  holds the gap (`landStationView`).
 - **The Parlament row lists the steps** (maintainer; `parliamentStepsDe`,
   `parliamentLinesDe`), a line each with its day. Ausschuss, Nationalrat and
   Bundesrat are no stations of their own: the Bundesrat has no say on the
@@ -105,36 +96,25 @@ act. How to change one: skill `detail-pages`.
 - **The door stands twice** (maintainer): as the full card under the state
   card, and as the short card, with the same tone and heading, at the end of
   the section where the decision to take part is made. A page passes its open
-  windows as data (`PageDoor`, `app/utils/pageDoors.ts`) and the skeleton draws
-  both, so neither can be forgotten. Bare buttons at the section's end were
-  tried: a reader could not tell which window they open. Where a chapter goes
-  on after its list, the short card stands under the list (`doorsInline`). An
-  action that would be none at the section's end stays at the top (`repeat:
-  false`, with its reason).
-- **One door card per open window** (`DoorCard`). Two windows open at once
-  are two stacked cards, each with its own heading, tone and solid buttons,
-  never the second one's buttons as outlines in the first card.
+  windows as data (`PageDoor`, `app/utils/pageDoors.ts`) and the skeleton
+  draws both, so neither can be forgotten. Bare buttons at the section's end
+  were tried: a reader could not tell which window they open. Where a chapter
+  goes on after its list, the short card stands under the list
+  (`doorsInline`).
 - **A door lands in the form** (`statementFormUrl`), as close to it as the
-  source allows, never on a page from which the reader must find it. A
-  Parliament door is therefore two buttons, one per form; a sentence that
-  says where to press on Parliament's page is no substitute. An address that
+  source allows, never on a page from which the reader must find it; a
+  sentence that says where to press there is no substitute. An address that
   rests on an unofficial parameter must fail into a longer way, never into a
   dead link, and one that carries a source's internal ids is read from the
   source (`parseVbgFormUrl`), never written into code. Checked in a browser,
   never in CI.
-- **A door quotes the receiving institution only where its sentence was
-  read** (`statementQuote.ts`, `euFeedbackQuote.ts`). No quote stands on a
-  Verordnung's or a Land's draft (no form), nor on a Gesetzesantrag des
-  Bundesrates and a Petition an den Bundesrat (none was open to read). Their
-  wording is not inferred from the other forms.
+- **A door quotes the receiving institution only where its sentence was read**
+  (`statementQuote.ts`, `euFeedbackQuote.ts`). Where there is no form, or none
+  was open to read, no quote stands, and the wording is not inferred from the
+  other forms.
 
 ### Comparisons and checks
 
-- **A comparison opens with its list.** Above it stands no sentence that
-  repeats what the legend and the group pills count, only a rare warning
-  that the list may be misread (`ComparisonCaveats`). The legend hides types
-  of change; a filter that isolates one was rejected, because readers want
-  to suppress types.
 - **Every § of a comparison folds, can be marked „Gelesen" and has its own
   address** (maintainer; `DiffUnitFold`, `app/utils/readMarks.ts`,
   `app/utils/unitAnchors.ts`). Two controls for two questions: the header
@@ -188,14 +168,13 @@ act. How to change one: skill `detail-pages`.
   …", and under „Setzt EU-Recht um" „Nicht in der Liste: …", maintainer).
 - **Gaps that stand together say each lead word once** (maintainer;
   `shared/utils/mergeGaps.ts`, `GapNotes`): what is missing, joined by
-  semicolons, then the reasons. So what is missing is a phrase that ends in
-  a full stop, and a reason is a sentence of its own that names what it
-  speaks of („Die Website des Landes Kärnten …"), never „sie", „ihre" or
-  „des Landes": other gaps come to stand between the two
-  (`tests/mergeGaps.test.ts`). What follows for the rows is a relative
-  clause at the thing. What failed just now comes before what is never
-  there. Gaps at two places are not merged, nor is a gap that is the value
-  of a titled row.
+  semicolons, then the reasons. So what is missing is a phrase that ends in a
+  full stop, and a reason is a sentence of its own that names what it speaks
+  of („Die Website des Landes Kärnten …"), never „sie", „ihre" or „des
+  Landes": other gaps come to stand between the two
+  (`tests/mergeGaps.test.ts`). What follows for the rows is a relative clause
+  at the thing. Gaps at two places are not merged, nor is a gap that is the
+  value of a titled row.
 
 ### Where a gap or a note stands
 
@@ -219,9 +198,6 @@ act. How to change one: skill `detail-pages`.
   what that entry lacks. Nothing stands between a block's sentence and its
   box, and nothing under the box. What the page does not have at all belongs
   to no box and closes the page.
-- **A request that failed as a whole is one gap sentence** with a way to ask
-  again (`LaenderFailedNote`), never one per Land: without an answer no
-  Land's own state is known.
 - **A list shows its frame while loading** (maintainer; `ListBoxState`,
   `listBoxStatusOf`). Heading, box, column header and every control whose
   content is known without the data stand at once; the loading line or the
@@ -255,11 +231,6 @@ act. How to change one: skill `detail-pages`.
   law and exceptions inside a check stay out. Where a section stands on
   several kinds of page, the text varies with the document: a sentence true
   on one page and false on another is the fault to avoid.
-- **The monitor asks for a correction where it makes a claim of its own**
-  (`SectionCredits`). „Fehler melden" ends a credit line exactly when the
-  line names something as the monitor's; a line that only credits publishers
-  gets none. It is a muted item, never a blue button: those are the doors
-  into lawmaking.
 
 ## Design and accessibility
 
@@ -293,16 +264,12 @@ act. How to change one: skill `detail-pages`.
   text is read. A sheet holds rows or one object with a job of its own,
   never prose. A chart stands on the page in no box: it is read. Provenance
   stands under a box, never in it.
-- **What a control changes sits at it or below it, never above.**
+- **What a control changes sits at it or below it, never above**
+  (maintainer).
 - **Text runs the full width of its column** (maintainer). The page's root
   sets the only measure; no paragraph, note, gap sentence or list inside it
   gets a `max-w-*` of its own, because a narrower text leaves a ragged band
   and reads as a layout fault. Boxes that are not text may be capped.
-- **The serif names the page's structure, the sans its apparatus:** h1 and
-  h2 are serif, an h3 is sans and one step larger than a box's name
-  (`PageSubsection`). **Below a sub-section's h3 a heading is a label,**
-  small and semibold; the element follows the outline, the face this rule. A
-  heading over a single list that is already named is decoration.
 - **A chapter head and each § of a comparison carry a `#` link to
   themselves** (maintainer; `AnchorLink`, `SectionHeading`), beside the
   heading and not in it, so the section's name stays clean. It shows on
@@ -311,19 +278,18 @@ act. How to change one: skill `detail-pages`.
 
 ### Links and dots
 
-- **One hover state for every link: a 2 px underline.** Hover never removes
-  an underline. What has an edge (a row, a chip, a control) answers with the
-  hover ground instead. Every link that leaves the site opens a new window
-  and says so (`ExternalLink`).
+- **Every link that leaves the site opens a new window and says so**
+  (`ExternalLink`, WCAG 3.2.5). `/ueber#a11y` promises it, so a bare `<a>` to
+  another site breaks a promise.
 - **A link that takes the reader somewhere is medium weight; a link that is
-  the content keeps its surroundings' weight.** `link-nav` for a way on at
-  the page's level („← Bund", „Alle … →", a document opened from a row's own
-  column), `link-quiet` for a name in a table, a title in a list, a link in
-  a heading, the document under a gap note, `link-inline` (underlined at
-  rest, WCAG 1.4.1) inside a sentence, `link-muted` in the ink of a credit
-  line or the footer. **The weight is for the page's level, not for a box of
-  apparatus** (maintainer): in the „Maßstab" fold and in an opened row a
-  link stays regular, so the box's own content leads.
+  the content keeps its surroundings' weight.** `link-nav` for a way on at the
+  page's level („← Bund", „Alle … →"), `link-quiet` for a name in a table, a
+  title in a list, a link in a heading, the document under a gap note,
+  `link-inline` (underlined at rest, WCAG 1.4.1) inside a sentence,
+  `link-muted` in the ink of a credit line or the footer. **The weight is for
+  the page's level, not for a box of apparatus** (maintainer): in the
+  „Maßstab" fold and in an opened row a link stays regular, so the box's own
+  content leads.
 - **A middle dot separates plain facts, and nothing else** (maintainer).
   **Never between links:** the underline marks where a link ends, so a row
   of links takes a gap and links in a sentence take commas. Never in place
@@ -379,10 +345,11 @@ act. How to change one: skill `detail-pages`.
 ### Names and words
 
 - **The page says „Ministerium", never „Ressort", and „Anweisung", never
-  „Anordnung"** (CLAUDE.md, „Words"). One thing, one word: two words make a
-  reader ask whether they differ. The compound is „Änderungsanweisung"; the
-  legal term „Novellierungsanordnung" stays out of reader copy. The
-  harness's reason strings keep their words, because no page prints them.
+  „Anordnung"** (maintainer; CLAUDE.md, „Words"). One thing, one word: two
+  words make a reader ask whether they differ. The compound is
+  „Änderungsanweisung"; the legal term „Novellierungsanordnung" stays out of
+  reader copy. The harness's reason strings keep their words, because no page
+  prints them.
 - **A page's search title may differ from its name**
   (`PAGE_SEARCH_TITLE_DE`, `WEGE_PAGE.searchTitle`). The `<title>` and the
   link preview say in a reader's words what the page answers, with the
@@ -399,15 +366,14 @@ act. How to change one: skill `detail-pages`.
 
 ## Around the pages
 
-- **The header is by level, top down: „EU · Bund · Länder · Wege · Daten",
-  and „Suche"** (maintainer; `AppHeader`, `SITE_LEVELS`). Readers know the
-  three levels, a lay reader needed three attempts to tell „Entwurf" from
+- **The header is by level, top down: „EU · Bund · Länder · Wege · Daten", and
+  „Suche"** (maintainer; `AppHeader`, `SITE_LEVELS`). Readers know the three
+  levels, a lay reader needed three attempts to tell „Entwurf" from
   „Anliegen", and Anliegen exist at every level. The order is the way a law
   travels, the same everywhere; the Bund first by use and the nearest first
   were rejected. A sixth label fits no phone, so a new one replaces one. No
-  label opens a menu: it would be a button among links, hidden on a phone,
-  without room to say what a page is. That is why „Daten" is a page that
-  lists its pages.
+  label opens a menu: it would be a button among links, hidden on a phone.
+  That is why „Daten" is a page that lists its pages.
 - **Each level has a page of its own, and its lists stand one step below
   it** (maintainer; `app/utils/levelPages.ts`; the rest in
   `docs/decisions/lists.md`). It says what each list is and previews that
@@ -445,9 +411,6 @@ act. How to change one: skill `detail-pages`.
 What is stored, read and published: `docs/decisions/legal.md`. How a round
 runs: skill `feedback-round`.
 
-- **It is called „Feedback zum Monitor", never „Rückmeldung":** on the EU
-  pages „Rückmeldung" is what a reader gives the Commission, and beside that
-  list the button would read as a door into lawmaking.
 - **A reader can write to the monitor from every page, and nobody answers
   directly** (maintainer; `app/components/feedback/`). One text field, no
   name and no reply address: what a form adds over a mail is a note without
@@ -467,13 +430,12 @@ runs: skill `feedback-round`.
 - **What became of a concern is one of three answers, and a changed answer
   replaces the old one** (maintainer; `shared/utils/siteFeedbackData.ts`).
   „Umgesetzt" is never written on a concern: it follows from a change in
-  `site-changes.json` that names it, and is a record nobody re-checks.
-  „Vorgemerkt" carries no sentence, except one that says what the site
-  already offers, never an open question or a promise: a required sentence
-  made the round invent open questions nobody had decided. „Derzeit nicht
-  geplant" always has its reason, because the page promises „was nicht, und
-  warum". The three are tabs in words, without colour, all in view on a
-  phone too, so standstill is as visible as change.
+  `site-changes.json` that names it. „Vorgemerkt" carries no sentence, except
+  one that says what the site already offers, never an open question or a
+  promise: a required sentence made the round invent open questions nobody had
+  decided. „Derzeit nicht geplant" always has its reason, because the page
+  promises „was nicht, und warum". The three are tabs in words, without
+  colour, all in view on a phone too, so standstill is as visible as change.
 - **„Was sich geändert hat": what a reader would notice, one entry per
   shipped branch at most** (maintainer; `shared/data/site-changes.json`;
   what earns an entry and how it is written: skill `ship`). A branch that
@@ -486,13 +448,9 @@ runs: skill `feedback-round`.
 
 Of `/feedback` and its form; the others stand at their rules above.
 
-- **„Geplant" as a fourth answer.** The only status that is a promise, and
-  the only one without proof.
-- **„Fließt in die Weiterentwicklung ein" for the open state.** The standard
-  non-answer of an office to a Stellungnahme; nobody can check it.
-- **„3 Mal eingebracht" on the fold.** „Eingebracht" is the formal step in
-  Parliament and makes the form look like a way to file something with the
-  state. The word is „eingegangen".
-- **Days, earlier answers or an owed round on the page.** The rounds are
-  monthly, git keeps the old answers, and the month of the last round shows
-  how current the list is without a promise.
+- **„3 Mal eingebracht" on the fold** (maintainer). „Eingebracht" is the
+  formal step in Parliament and makes the form look like a way to file
+  something with the state. The word is „eingegangen".
+- **Days, earlier answers or an owed round on the page** (maintainer). The
+  rounds are monthly, git keeps the old answers, and the month of the last
+  round shows how current the list is without a promise.

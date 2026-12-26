@@ -279,7 +279,7 @@ stehen kann. Geöffnet wurde einer der 12, die Novelle des Hundeabgabegesetzes
 ## Erhebung 16.12.2026: Steiermarks Weg durch den Landtag
 
 Gelesen über PALLASTs Schnittstelle. Was der Monitor daraus macht, und wie oft
-es trägt: `docs/decisions/laender.md`, „Steiermark", und der Kopf von
+es trägt: der Kopf von `server/utils/laender/stmkLandtag.ts` und der von
 `scripts/harness/stmkChain.ts`.
 
 **Weg: die Geschäftszahl, mit einer späteren Nummer.** Die Vorlage nennt die

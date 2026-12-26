@@ -60,7 +60,8 @@
  * number, still fails, as a new markup, not a late number. Also where it is
  * the list's only entry, as one was on 17 of 23 days in December 2026: a
  * rule that failed a list with no numbered entry would take Tirol offline
- * whenever its one new entry comes late (maintainer, 23.12.2026).
+ * whenever its one new entry comes late (maintainer, 23.12.2026). The price:
+ * if the Land dropped every link at once, no alarm would fire.
  *
  * NOTHING READS THE LANDTAG'S PAGES SINCE 15.12.2026. The Tiroler Landtag
  * does not allow programs to read its Landtagsevidenz

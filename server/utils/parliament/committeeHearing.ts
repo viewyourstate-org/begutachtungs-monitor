@@ -223,7 +223,9 @@ function namedItems(text: string): Set<string> {
  * (65 d.B. XXVIII), or a guest list by agenda item, „TOP 2: 3/BI" (274 d.B.
  * XXVIII). An item counts as heard only where a hearing paragraph, before
  * the guest list, or a „TOP" line of the list names it; a hearing on the
- * report's other items says nothing about it. Read once per report, so
+ * report's other items says nothing about it. Later Sammelberichte repeat a
+ * hearing, once with another number, so a page follows the item's own
+ * report. Read once per report, so
  * each of its items is answered from the same reading
  * (`committeeReportService.ts`).
  */

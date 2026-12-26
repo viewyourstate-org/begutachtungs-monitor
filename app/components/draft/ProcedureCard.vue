@@ -30,7 +30,7 @@ import { allRoutesLink, type ComparisonId, type Station, type StationId } from '
  *    station. Only ever under a rail: on a page without one it would stand
  *    under the heading, which (1) rules out.
  *
- * The rule's entry: `docs/decisions/ui.md`, „The detail pages".
+ * Nothing but the page's header stands above the card.
  *
  * The heading was the label „Der Text im Verfahren" until 16.09.2026, which
  * named the card and answered nothing; a <p> until 18.09.2026, so heading

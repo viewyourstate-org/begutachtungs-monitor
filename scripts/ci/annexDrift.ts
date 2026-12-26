@@ -52,7 +52,8 @@ const reports = paths.map((p) => read<AnnexReport>(p))
 // Drawing the baseline anew is an act of its own and not an alarm: it writes
 // and does not judge. It belongs in the same commit as the change that makes
 // it necessary — otherwise the next run is a finding about an improvement,
-// and after the third time nobody reads it any more.
+// and after the third time nobody reads it any more. Never in CI: a baseline
+// that updates itself absorbs the drift it exists to catch.
 if (writePath) {
   const baseline = toBaseline(reports)
   writeFileSync(writePath, `${JSON.stringify(baseline, null, 2)}\n`)

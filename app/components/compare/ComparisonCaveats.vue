@@ -10,6 +10,9 @@
  * be wrong belongs before it (TextComparisonSection, 30.09.2026). Readable
  * size: a reader who needs them must not have to squint.
  *
+ * THE ONLY SENTENCES ABOVE A COMPARISON'S LIST. A comparison opens with its
+ * list: nothing above it repeats what the legend and the group pills count.
+ *
  * No rule on the left since 15.11.2026. It marked them as qualifications of
  * the result, a job the gap lead word does now („Nicht lesbar: …",
  * `GapNote`), and the left rule belongs to help that opens in place

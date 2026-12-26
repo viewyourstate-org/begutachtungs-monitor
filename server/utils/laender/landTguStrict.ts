@@ -102,6 +102,35 @@
  * new title, and instructions the draft numbers twice, not at all, or out of
  * sequence. The floor over the §§ it holds is unchanged: every changed
  * number and swapped word, 329 of 336 dropped sentences (the same seven).
+ *
+ * KNOWN LIMITS, MEASURED AND LEFT (23.11.2026): either no real case exists, or
+ * a rule would mark sound §§ or risk clearing a wrong one. No rule is written
+ * for a single §.
+ *  - The largest hole: a payload whose address is not read, or whose unit the
+ *    column prints elsewhere, accounts between its own words wherever they
+ *    align (MVW § 4).
+ *  - Not checked: an old wording the draft replaces that still stands in the
+ *    right column (StVG § 182). A rule would mark well over ten sound §§.
+ *  - Passes wrongly: an added „nicht" where a payload leaves one free (59 of
+ *    1,755 on the PDF path, 28 of 968 on the table path); „1-5" for „15"; an
+ *    invented group number at the foot of a § (41.7 % PDF, 9.6 % table) and
+ *    the first words of the next § there (3.8 % and 7.8 %). `/genauigkeit`
+ *    says the last two in words, since no round records them.
+ *  - Passes, with no real case found: a sentence that ends on an article and a
+ *    figure („… beginnt im 3.") and runs on; two units of one number below an
+ *    unknown part (GebG § 14); a kept word that joins two struck stretches;
+ *    „(entfällt)" over an elided row.
+ *  - Marked although the annex is sound: sentences moved to another § (GrEStG
+ *    § 4), parts struck without a quotation („entfällt der Schlussteil"), rows
+ *    the layout splits or joins.
+ *  - A renumbering in a phrasing the check does not read is compared by number.
+ *  - An elision inside a joined PDF row hides the payload it stands for (97
+ *    d.B. XXVIII § 45): the table path marks the §, the PDF path holds it.
+ *
+ * TRIED AND REJECTED: counting a lifted § heading as shown (it cleared
+ * KommAustria-G § 2 wrongly); reading the words ahead of the § designation as
+ * struck text (it would mark sound §§); a net on text likeness for
+ * renumberings (it would cost two sound §§).
  */
 import type { LawDiffSegment, LawDiffUnit } from '../../../shared/types'
 import { segmentUnits, type LawUnit, type TextBlock } from '../lawtext/lawUnits'

@@ -493,7 +493,7 @@ export const BUND_BLOCKS_DE = {
    * „Was aus den Entwürfen wurde" (11.12. to 19.12.2026) is gone: it held
    * „Wo am meisten mitgeredet wurde" and „Zuletzt Gesetz geworden", and once
    * the second holds laws without a draft too and stands on its own, a
-   * heading over the one list left was decoration (`docs/decisions/ui.md`).
+   * heading over the one list left was decoration.
    */
   /**
    * „Zuletzt Gesetz geworden" (19.12.2026, maintainer's decision): every

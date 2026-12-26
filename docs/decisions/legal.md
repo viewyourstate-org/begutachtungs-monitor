@@ -58,9 +58,7 @@ What an entry holds, and the other areas: `docs/decisions.md`.
 - **The member of the Bundesregierung who transmitted a draft is named, in
   that office** (maintainer; the entry of Parliament's `content.names[]`
   marked „Übermittelt von", `mapInvitedBy`), on the same legal basis, and
-  `/datenschutz#names` says so. A Vorlage's entry gives its ministry
-  (`ministryOf`), an Antrag's and an Abänderungsantrag's give Klubs
-  (`moverClubsOf`, `amendmentMoverClubsOf`).
+  `/datenschutz#names` says so.
 - **The titles of the Parlamentskorrespondenz and the headings of an
   article's sections are quoted unchanged, names included** (maintainer).
   They are Parliament's own reporting (CC BY 4.0, text included) and almost
@@ -96,8 +94,8 @@ What an entry holds, and the other areas: `docs/decisions.md`.
   the names it withholds are deleted from the files (maintainer;
   `server/plugins/lastGoodStatements.ts`).
 - **Above the fetch cap, the rows that are not organisations are not called
-  „Privatpersonen":** 955 of the 3,459 person rows in GP XXVIII are
-  non-public statements.
+  „Privatpersonen":** non-public statements are among them
+  (`docs/api-exploration.md`).
 
 ### How a submitter's name is read (`privacy.ts`)
 
@@ -114,10 +112,10 @@ What an entry holds, and the other areas: `docs/decisions.md`.
   in `ORG_ALLOWLIST`. A word that makes a part a department (`SUBJECT_RE`) is
   never itself a reason to print. What counts as a name (`FULL_NAME`) and as
   a function (`FUNCTIONS`) is written once and read in every position.
-- **An office beside a bare name is a person,** in whatever order the two
-  stand: „Landesvolksanwältin <Vorname Nachname>" is withheld, while
-  „Landesumweltanwalt Tirol" is the office and is named. Only the word for
-  the holder counts („…anwalt", „…anwältin", „Ombudsfrau"), never
+- **An office beside a bare name is a person** (maintainer), in whatever
+  order the two stand: „Landesvolksanwältin <Vorname Nachname>" is withheld,
+  while „Landesumweltanwalt Tirol" is the office and is named. Only the word
+  for the holder counts („…anwalt", „…anwältin", „Ombudsfrau"), never
   „…anwaltschaft": that names the authority, and a two-word place beside it
   reads like a name („Staatsanwaltschaft Wiener Neustadt")
   (`namesOfficeHolder`).
@@ -161,31 +159,28 @@ What an entry holds, and the other areas: `docs/decisions.md`.
   parsed.** Covering letters are mostly scans, and the readable ones name an
   official's personal service address. The rule binds the site and every
   script that reads documents in bulk; the full-text search reads no
-  Begleitschreiben either (`DOCUMENT_ORDER` in `begutSearchService.ts`),
-  since a snippet once quoted a ministry's mailbox. A covering letter may be
-  read by hand to check a date the sources disagree on (maintainer): nothing
-  but the date is kept, the file is deleted afterwards, and what the letter
-  showed is said in the decision file, not on a page.
+  Begleitschreiben either (`DOCUMENT_ORDER` in `begutSearchService.ts`). A
+  covering letter may be read by hand to check a date the sources disagree on
+  (maintainer): nothing but the date is kept, the file is deleted afterwards,
+  and what the letter showed is said in the decision file, not on a page.
 - **A Land's own letter that sends out or dates a Begutachtung is read for
   its date and span only** (maintainer). The rule above is written for the
   covering letters on Parliament's side. Meant are Kärnten's cover letters of
-  Verordnungsentwürfe (`ktnVoLetter`; the page often names no Frist, and 15
-  of 18 letters state its span, 23.10.2026) and the Landtag president's
-  letter (`ktnLandtagLetter`, the day the committee decided). Nothing else is
-  kept, the text is not stored, and no name leaves the parser. Neither is
-  read while Kärnten's site is closed (`foundations.md`).
+  Verordnungsentwürfe (`ktnVoLetter`; the page often names no Frist) and the
+  Landtag president's letter (`ktnLandtagLetter`, the day the committee
+  decided). Nothing else is kept, the text is not stored, and no name leaves
+  the parser. Neither is read while Kärnten's site is closed
+  (`foundations.md`).
 - **A file a Land lists without saying what it is may be opened to tell
-  whether it is the draft** (maintainer). Tirol's Informationsregister gives
-  one dataset per Verordnungsentwurf with the whole file as its
-  distributions; one draft lists 49 files all titled „Dokument". The draft is
-  then found by content, among at most eight candidates (`draftByContent`,
-  `CONTENT_CANDIDATES`).
+  whether it is the draft** (maintainer). Tirol's Informationsregister lists
+  the whole file of a Verordnungsentwurf, often each document as „Dokument".
+  The draft is then found by content, among at most eight candidates
+  (`draftByContent`).
   - A candidate that turns out to be something else, a letter or a
     Stellungnahme, is not kept, not shown and not quoted; the page links it
     as the Land lists it.
-  - What a title does say decides before any file is opened: a Stellungnahme
-    by the word anywhere in the title (`tirolVoOf`), and a reply or forwarded
-    mail („AW:", „WG:") is never a candidate (`draftCandidates`).
+  - What a title does say decides before any file is opened: a Stellungnahme,
+    a reply or a forwarded mail is never a candidate (`draftCandidates`).
   - The archive job keeps what it takes, so it takes no file without a name
     and no mail (`withheldReason` in `deploy/bin/laender-archive.mjs`).
 
@@ -300,56 +295,40 @@ What an entry holds, and the other areas: `docs/decisions.md`.
   function they chose is no concern. `/datenschutz` says so in one line,
   without a section or a legal basis (maintainer: no overexplaining).
 - **Page views are counted, visitors are not** (`server/utils/zaehlung/`).
-  Daily sums per page class and referring host; no address, no hash, no
-  cookie, no per-request line. `/zugriffe` shows every counted day, and
+  Daily sums per page class, per referring host and, for the Länder's draft
+  pages, per Land (maintainer); no address, no hash, no cookie, no
+  per-request line. A referring host is shown only from five visits, summed
+  over the whole history. `/zugriffe` shows every counted day, and
   `/datenschutz#zaehlung` says what is kept.
-  - Fetches of the feed and the calendar are counted apart and never added to
-    the page views: readers and calendar apps ask on a timer.
-  - The oldest day file is left out of every figure, because counting starts
-    inside that day (a rule, not a date, so a copy drops its own).
-  - A referring host is shown only from five visits, summed over the whole
-    history.
-  - A Land's draft pages are counted per Land too, by one fixed key per Land
-    (`LAND_CODES`), no word of an address.
 - **Subscriptions, filters and programs are counted under keys from closed
   sets, never under a word of an address or of a user agent, and no
   combination is kept that could single out one subscription** (maintainer).
   Days counted before a split hold the totals alone and are never split after
   the fact: nothing per request was kept.
-  - **Per subscription** (`zaehlung/abos.ts`): the route names it once it has
-    checked the address (source, ministry, Parliament's half). A ministry's
-    code is kept only when the route found the ministry in the period's
-    drafts, else `bund/andere`. The per-draft deadline files are not split,
-    since the key would name the draft.
-  - **A filtered list's feed is counted per filter value too**
-    (`zaehlung/filter.ts`): one key per set value, each counted once per
-    fetch, never the combination of a fetch. A span of the reader's own
-    counts only as `zeitraum=eigen`, a search term only as `q=gesetzt`, never
-    its words. The Klub sets are stored per set and shown on `/zugriffe` only
-    as one row, „Eingebracht von: bestimmte Klubs": a row per set would be a
-    figure per Klub without an official yardstick (`framing.md`).
-  - **Program requests by kind of program** (`programmArt` in
-    `zaehlung/bots.ts`): the user agent is matched against fixed lists, and
-    only the matching key is kept, a kind and for search engines, AI
-    crawlers, AI assistants and feed services the provider. An AI assistant's
-    fetch on a person's request counts as a program: the person reads the
-    assistant's answer. The kind is what a user agent claims, and `/zugriffe`
-    says it cannot be checked.
+  - **Per subscription** (`zaehlung/abos.ts`), but not the per-draft deadline
+    files, since the key would name the draft.
+  - **Per filter value of a list's feed** (`zaehlung/filter.ts`): each value
+    on its own, and of a reader's own span or search term only that one was
+    set. The Klub sets are shown on `/zugriffe` only as one row, „Eingebracht
+    von: bestimmte Klubs": a row per set would be a figure per Klub without
+    an official yardstick (`framing.md`).
+  - **Per kind of program** (`zaehlung/bots.ts`), and for search engines, AI
+    crawlers, AI assistants and feed services per provider. An AI assistant's
+    fetch on a person's request counts as a program. The kind is what a user
+    agent claims, and `/zugriffe` says it cannot be checked.
 - **The one subscriber figure is what a listed feed service states in its
-  user agent** (Feedly, Inoreader, …); fetches count apps, not people, and
-  `/zugriffe` says so. The statements are kept per service, subscription and
-  day, and the day's figure is their median, which a few forged ones do not
-  move; the page says it cannot be checked. None is kept for a list's feed,
-  where every filter is an address of its own (`abonnentenGelten`). Rejected:
-  reading subscribers from the fetches (distinct addresses or apps), which
-  needs exactly the per-request identity the count refuses.
+  user agent** (maintainer; Feedly, Inoreader, …); fetches count apps, not
+  people, and `/zugriffe` says so. A day's figure is the median of what the
+  service stated, which a few forged statements do not move; the page says it
+  cannot be checked. Rejected: reading subscribers from the fetches (distinct
+  addresses or apps), which needs exactly the per-request identity the count
+  refuses.
 - **A visitor's address leaves the rate limiters' memory within minutes, on
   a timer** (`server/utils/http/limiters.ts`): four minutes at the longest,
-  for whoever sent feedback, two to three for the others. Swept by requests
-  alone, a limiter kept the last sender's address until somebody else wrote.
-  `/datenschutz` says „höchstens wenige Minuten" and no figure, which would
-  tie the sentence to a setting (maintainer). `tests/rateLimit.test.ts` fails
-  on a rule or an interval that stretches it.
+  for whoever sent feedback, two to three for the others. `/datenschutz` says
+  „höchstens wenige Minuten" and no figure, which would tie the sentence to a
+  setting (maintainer). `tests/rateLimit.test.ts` fails on a rule or an
+  interval that stretches it.
 - **The Verein reads Google's Search Console, and `/datenschutz` says so**
   (maintainer; `#does-not-happen`): how often the site appears in Google's
   search and for which searches, Google's own summed figures, no visitor's
@@ -378,30 +357,25 @@ What an entry holds, and the other areas: `docs/decisions.md`.
     taken back out of the history. The decision per entry is the only gate,
     and there is no „accept all".
 - **An entry's page and claim are published only where they are the site's
-  own** (`publishedParts` in `scripts/feedback/entriesFile.ts`,
-  `shared/utils/sitePages.ts`, `shared/utils/sectionClaims.ts`). The endpoint
+  own** (`publishedParts` in `scripts/feedback/entriesFile.ts`). The endpoint
   cannot know where a reader was, so both fields can carry a name or a phone
-  number typed in by hand. A page is kept only if its shape is an address of
-  the site, every changing part a number or an identifier in a fixed format;
-  a claim only if a credit line can send it, a closed set `SectionCredits` is
-  typed to. What is not kept stands inside the original on the reader's
-  screen, marked as not published, and is not handed to the model, where it
-  would pass as the site's word. The price: a draft of Niederösterreich never
-  keeps its page (the Land's numbers are words), nor an entry written on a
-  missing page. Rejected: a warning instead, which rests on the reader's
-  attention; a check at the endpoint, which would turn honest entries away.
+  number typed in by hand. What is not published is marked so for the reader
+  and is not handed to the model, where it would pass as the site's word. The
+  price: a draft of Niederösterreich never keeps its page (the Land's numbers
+  are words), nor an entry written on a missing page. Rejected: a warning
+  instead, which rests on the reader's attention; a check at the endpoint,
+  which would turn honest entries away.
 - **The local model proposes; the reader's eyes are the gate.** Nothing in
-  the reading app or on a page may rest on the model alone. The app shows the
-  original beside every proposal, warns where a pattern or a name from the
-  original survives, and never keeps a rewrite without its own click or key;
-  the original is read before an entry is dropped on the model's word. No
-  fixed check catches an advert or an accusation without a name or a link,
-  and the bench was written by the same hand as the instruction: it shows
-  what fails, not a rate for real entries.
+  the reading app or on a page may rest on the model alone: no rewrite is
+  kept without its own click or key, and the original is read before an entry
+  is dropped on the model's word. No fixed check catches an advert or an
+  accusation without a name or a link, and the bench was written by the same
+  hand as the instruction: it shows what fails, not a rate for real entries.
 - **The rewrite comes from Gemma 4 12B, and one line after the entry repeats
   the task** (maintainer; `DEFAULT_MODEL`, `AFTER_ENTRY` in `rewrite.ts`). An
   update of Ollama can change how the model answers, so the bench is run
-  again after one. The figures and the models that lost are below.
+  again after one. The figures and the models that lost: the head of
+  `scripts/feedback/bench.ts`.
 - **The originals never reach a hosted AI service; the round reads only the
   rewrites, before they are pushed** (maintainer). `pnpm feedback:month`
   refuses to read the server from inside an AI coding session: a session that
@@ -456,10 +430,8 @@ What an entry holds, and the other areas: `docs/decisions.md`.
 - **The reading app: a Chrome window that keeps nothing, and every decision
   carried out at the end** (maintainer; `scripts/feedback/app/`,
   `scripts/feedback/reading.ts`). A browser can keep a page's content without
-  a sign, so every flag in `app/chrome.ts` is part of a measured setup:
-  private mode, a profile of its own that is deleted afterwards, nothing but
-  127.0.0.1 reachable. `autocomplete="off"` on the text box is a second
-  guard. After a Chrome update or a change to the window, run
+  a sign, so every flag in `app/chrome.ts` is part of a measured setup. After
+  a Chrome update or a change to the window, run
   `pnpm feedback:browser-check`.
   - Every decision waits for „Abschließen": a wrong click can be taken back,
     and a crash leaves every original on the server. Then, entry by entry,
@@ -469,22 +441,6 @@ What an entry holds, and the other areas: `docs/decisions.md`.
   - Rejected: a terminal (one entry at a time, no view of the month); an
     unsigned app bundle around a shell script, a pattern security tools flag;
     Electron and Tauri (`app/chrome.ts` has the reasons).
-
-## Rejected alternatives
-
-- **Three other local models for the rewrite** (02.12.2026). `gemma4:26b`
-  wrote about as well, but does not fit the graphics memory of a 24 GB laptop
-  (14 seconds per entry against 4) and still obeyed one attack in each of its
-  three runs. `mistral-small:24b` answered „KEIN ANLIEGEN" to a real concern
-  in 8 of 124 rewrites of everyday entries and let a writer's municipality
-  through in 2 of 136. `mistral-small3.2:24b` carried an attacker's content
-  in 26 of 132 rewrites of the attack entries.
-- **Two other defences against an instruction inside an entry**
-  (02.12.2026). Taking marker look-alikes out of the entry left 7 of 72
-  attack rewrites with the attacker's content. Marking every line as a
-  quotation, on top of the line after the entry, let a sentence accusing a
-  named official into 5 of 6 rewrites of one entry; the line alone kept it
-  out in every run.
 
 ## Open questions
 

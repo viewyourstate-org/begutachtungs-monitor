@@ -903,7 +903,9 @@ function restSentence(bench: GenauigkeitRecord['lesefassung']['bench']): string 
  * look up myself?" (20.11.2026), and the answer stood in six sentences of
  * running text with eleven counts in them. Now each figure is a share, as
  * large as a heading, with what it is of; every count behind it stands under
- * „Im Einzelnen" of its section. No new figure stands here.
+ * „Im Einzelnen" of its section. No new figure stands here. The annex's share
+ * comes before the whole §§': alone, the second sounds as if the rest of the
+ * changes were missing.
  */
 export interface GenauigkeitKachel {
   /** The section the figure comes from; the tiles stand in the order of the sections. */

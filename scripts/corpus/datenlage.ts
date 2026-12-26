@@ -25,7 +25,9 @@
  * before it is committed, and the test says which state a new count
  * contradicts. The record names the day of the answers and no commit: what
  * it counts is the live site's lists on that day, not this checkout, and a
- * record committed with its script could only name the parent commit.
+ * record committed with its script could only name the parent commit. No page
+ * shows the counts. If one does again, it is `/genauigkeit`: they measure the
+ * monitor.
  *
  * THE DEFINITIONS ARE THE SHIPPED ONES (`scripts/lib/datenlageCount.ts`):
  *  - a row is one draft, de-duplicated by Land and id; of two copies the

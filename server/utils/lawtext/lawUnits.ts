@@ -307,6 +307,11 @@ function quoteShift(text: string): { flips: number; depth: number } {
  * Every instruction line lands in exactly one unit (`pnpm harness:units`): a
  * line in none is on no side of a comparison and in no list of the engine,
  * and can make a kept line look removed.
+ *
+ * The headings of the law's structure are dropped and a schedule is read as
+ * text of the last §, on purpose: every comparison is keyed on that. A new
+ * law's print is a layer over this parse (`enactedText.ts`), and the parse
+ * does not move for it.
  */
 export function segmentUnits(blocks: readonly TextBlock[]): LawUnit[] {
   const units: LawUnit[] = []

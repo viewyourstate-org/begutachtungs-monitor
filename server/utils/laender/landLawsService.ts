@@ -307,7 +307,8 @@ export async function readLandLawPage(land: LandCode, year: number, number: numb
  * Oberösterreich links the Beilage's page (until 2023), whose PDF is read
  * off it (`ooeBeilagePdf`, the page cached like every Land page). Nothing
  * for the other Länder: their links lead to the Landtag's item, not to a
- * text (measured).
+ * text (read as law text, 3 of 10 in Wien and 0 of 10 in Niederösterreich,
+ * 10.11.2026).
  */
 async function firstTextOf(land: LandCode, law: LandLaw, periode: string | null): Promise<LandLawDetail['firstText']> {
   const r = law.route

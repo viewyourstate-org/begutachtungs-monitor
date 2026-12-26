@@ -38,7 +38,8 @@
  *      least; else — struck by a position the draft only counts, or nothing
  *      the check could read — clean where the oracle confirms, „nicht
  *      geprüft" (`MARK_DELETIONS`) where not;
- *    - the draft check holds: clean;
+ *    - the draft check holds: clean, also where the oracle contradicts (its
+ *      check 2): of 60 such §§ read, most were limits of our engine or oracle;
  *    - it objects: „nicht bestätigt". Where the oracle confirms, the § is
  *      clean only where the objection names new words and no wording of
  *      the draft the column lacks (`StrictCheck.notShown` empty). The
@@ -114,6 +115,10 @@ export const MARK_DRAFT_UNREAD = DRAFT_CHECK_REASON_DE.draftUnread
  * Satz entfällt"), or the check read nothing of it. True of a § that only
  * strikes, and of one whose new tokens are notation alone. Not of a § the
  * check objects to: that one is „nicht bestätigt" (`markOf`).
+ *
+ * Rejected: marking every § whose deletions the oracle does not confirm. Up
+ * to 907 §§ more would have carried a mark, 39 % of the shown ones instead of
+ * 23 %; reading the struck text replaced it.
  */
 export const MARK_DELETIONS = 'die Gegenüberstellung zeigt hier keinen neuen Wortlaut, und was sie streicht, nennt der Gesetzestext des Entwurfs nicht so, dass es sich Wort für Wort bestätigen lässt'
 

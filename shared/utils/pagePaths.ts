@@ -22,6 +22,10 @@
  * the API's addresses (`/api/verfahren/<gp>/vorlage/<nr>`); the maps here
  * give a page its plural.
  *
+ * REJECTED: `/verfahren` for every page, since a petition and an EU act are
+ * procedures too and the word would tell nothing apart; `/gesetze` for the
+ * drafts, since most never become one and the word names the laws' pages.
+ *
  * Pure module without an import that runs: every path helper reads it, so
  * it can read none of them.
  */

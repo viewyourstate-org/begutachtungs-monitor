@@ -39,13 +39,16 @@
  *    counted.
  *
  * WHAT THE LABEL CAN CLAIM: that no Ministerialentwurf we can find preceded
- * the law — a procedural fact, never a reproach. There is no legal duty to
- * hold a Begutachtung, and Stellungnahmen to the Nationalrat stay possible
- * on every Vorlage and Antrag (§ 23b GOG-NR). WHAT IT CANNOT: a draft whose
- * title changed beyond the threshold and whose text took a route the stage
- * records do not link (roughly one in ten such histories, the calibration in
- * `precedingDraft.ts`), or a draft of the period before that the title check
- * does not see.
+ * the law — a procedural fact, never a reproach. There is no general legal
+ * duty to hold a Begutachtung (`BUND_DUTY_DE`), and Stellungnahmen to the
+ * Nationalrat stay possible on every Vorlage and Antrag (§ 23b GOG-NR).
+ * WHAT IT CANNOT: a draft whose title changed beyond the threshold and whose
+ * text took a route the stage records do not link (roughly one in ten such
+ * histories, the calibration in `precedingDraft.ts`), or a draft of the
+ * period before that the title check does not see. Neither the title nor the
+ * wording gives a safe join for a draft rewritten before its Vorlage: of the
+ * 64 laws through an unlinked Vorlage in GP XXVII and XXVIII none carries a
+ * draft and three hold a part of one (04.12.2026).
  */
 import type { MotionPath, CommitteeConsultation, DraftSummary, LawWithoutBegutachtung, MotionRoute, OtherFederalLaw } from '../../../shared/types'
 import type { AntragWording } from '../../../shared/utils/antragWording'
@@ -250,9 +253,8 @@ export type DraftChainLinks = { rvLinks?: readonly { gp: string; inr: number }[]
  * the title is the only evidence there is. So does one whose Vorlage did not
  * become law: an Antrag may then carry its text (171/ME → 1435 d.B., then
  * 2962/A with the same title as BGBl. I Nr. 18/2023). One draft with two
- * Vorlagen (an open question in `docs/decisions/parliament.md`) is covered
- * where Parliament's stage record links both; one that links only the other
- * is the remainder this cannot see.
+ * Vorlagen is covered where Parliament's stage record links both; one that
+ * links only the other is the remainder this cannot see.
  */
 export function wentElsewhere(chain: DraftChainLinks | undefined, gp: string, vorlagen: readonly number[], lawNumber: string): boolean {
   const links = chain?.rvLinks ?? []
@@ -283,7 +285,7 @@ export function wordingClears(wording: AntragWording | undefined, antrag: number
  * provision of in it (`wordingClears`): the title then adds no evidence. A
  * Regierungsvorlage and a committee's motion have no such check in a closed
  * period, and the title is their only one: 939 d.B. XXVII, matched by title,
- * holds 30 % of a draft's text (`docs/decisions/parliament.md`).
+ * holds 30 % of a draft's text, and this rule would clear it.
  */
 function precedingDraftOf(item: { title: string; date: string | null }, input: SkippedLawsInput, antrag: number | null, vorlagen: readonly number[], lawNumber: string): DraftSummary | null {
   const chains = input.draftChains
@@ -586,7 +588,9 @@ export interface RouteReach {
  * and with an Ausschussbegutachtung, the rows under „Ohne Entwurf".
  * `others`: the budget procedure and „nicht feststellbar", rows under
  * „Alle Arten" only, each with its item — a law without one has no page to
- * link and is no row.
+ * link and is no row. The class stands even where the law's page shows an
+ * Ausschussbegutachtung: that word as a class counts only laws with no draft
+ * behind them, and the list's count line agrees with `/zahlen`.
  *
  * ONLY A DOUBT THAT HOLDS IS A ROW. A check that did not run — a read that
  * failed, a list that did not answer (`unchecked`), a route not matched yet

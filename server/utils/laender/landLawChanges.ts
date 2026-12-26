@@ -297,6 +297,9 @@ const clauseBefore = (text: string, at: number) => text.slice(0, at).split(/[:;\
  * told by „Paragraphenbezeichnung" or a § inside the quotes), a citation
  * replaced („wird die Paragraphenbezeichnung „§ 4“ durch … ersetzt"), §§
  * inserted „als §§ 27a bis 27f".
+ *
+ * Such a § is withheld. Rejected: following it through its old number's
+ * history, a second history read for a handful of laws.
  */
 export function lgblRenumberedParagraphs(instruction: string): string[] {
   const text = renumberingText(instruction)

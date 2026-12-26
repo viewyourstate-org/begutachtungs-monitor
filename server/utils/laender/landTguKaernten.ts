@@ -51,6 +51,10 @@
  * withheld there; the new text has no such check. Where the document prints
  * it, it is the document's own words; below a whole Absatz it is the
  * engine's, held against RIS's later versions once (see the module).
+ *
+ * WHOLE §§ AND ABSÄTZE ARE READ BY THE HEADS HERE, not by the Bund's grammar
+ * (`kons/novao.ts`): measured on 12.11.2026, it would show one § wrong and
+ * withhold two right ones.
  */
 import type { AnnexItem, AnnexPage } from '../annex/annexPdf'
 import { SESSION_STAMP_RE } from './draftPdfLaw'

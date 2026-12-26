@@ -606,8 +606,7 @@ export interface FacetsStanding {
 
 /**
  * `eu`: „Setzt EU-Recht um" is pressed. An Antrag's row carries no EU fact
- * and steps back under it (`docs/decisions/lists.md`), so „Text nach der
- * Einbringung" could only empty the list there and is not drawn.
+ * and steps back under it, so „Text nach der Einbringung" could only empty the list there and is not drawn.
  */
 export function facetsStanding(o: { bund: boolean; chosen: ArtView; eu?: boolean }): FacetsStanding {
   const law = isLawNorm(o.chosen.norm)

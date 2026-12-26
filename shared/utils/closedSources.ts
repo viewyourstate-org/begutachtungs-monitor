@@ -19,7 +19,7 @@
  * `visionHaekchen.ts`, `WODURCH` in `visionPrompt.ts`). And
  * `landtagsevidenz-t` is a lock on an address alone: its reader and the
  * sentences on Tirol's Landtag are changed by hand
- * (`docs/decisions/laender.md`, Tirol). Before an entry goes, its reader is
+ * (`server/utils/laender/tirol.ts`). Before an entry goes, its reader is
  * held against the source's pages as they are then, and gets its row back in
  * `docs/decisions/watch.md`.
  *

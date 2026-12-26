@@ -62,7 +62,9 @@
  * (`isLawVorlageRow`) — the rule needs every Begutachtung of an Akt, and
  * the rows carry no Geschäftszahl. Once: about 500 requests at PALLAST's
  * pace, kept on disk (`stmkPastStore.ts`), read in the background
- * (`sources.ts`), never inside a page's request. Every draft's find is
+ * (`sources.ts`), never inside a page's request. The title tells a law, not
+ * PALLAST's search flag `indOnlyLaws`: it drops real law Vorlagen, three in
+ * the XVII. period (17.12.2026). Every draft's find is
  * worked out once per index (`stmkVorlageFinds`), and the lists and the
  * pages look it up. The Beschluss is read when a draft's page asks for it.
  *

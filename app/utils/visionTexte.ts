@@ -9,8 +9,10 @@
  *
  * A GOAL IN THE MONITOR'S OWN VOICE, here and nowhere else
  * (`docs/decisions/framing.md`, „One place states a goal"): a vision by its
- * name, and „Der Weg dorthin hat schon begonnen" says that nobody has
- * agreed to it. No date, no steps, no Land named as the bad example.
+ * name, never „Fahrplan" or „Zielbild", and „Der Weg dorthin hat schon
+ * begonnen" says that nobody has agreed to it. No date, no steps, no Land
+ * named as the bad example, and nothing a Land's own Landtag writes about
+ * being late: a quote against them wins nobody over.
  *
  * WORDS: a point on a law's way is a „Station", never a „Schritt", which
  * would read as a plan's step; „gemeinsame Datenstruktur" on
@@ -258,6 +260,9 @@ const VISION_FUNDE: readonly { heading: string; funde: readonly VisionFund[] }[]
         ziel: 'Jeder Entwurf nennt die Richtlinie, die er umsetzt. Dann sehen alle zehn, was die anderen dazu vorbereiten.',
       },
       {
+        // What the institutions already do among themselves is said: they enter what they transpose, planned
+        // measures too, in EUREP, a database of the Bundeskanzleramt. Missing is the public side, and the page
+        // claims no more. Who works there would put away a page that writes as if nobody knew.
         heading: 'Überfällig, aber wo?',
         zahl: '10',
         von: 'von 24',

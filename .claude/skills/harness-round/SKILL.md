@@ -132,8 +132,9 @@ from there, so the script stays the single source.
   read every item that moves.** Zeros measured on tuning data are in-sample.
 - **A fix of the struck-text rule is attacked by a reader before it ships.**
   Four fixes in a row accounted for more than the draft strikes, and two of
-  the holes had cleared a real § (`docs/decisions/draft-check.md`, „Each
-  instruction accounts only where and for what it strikes"). So a change that
+  the holes had cleared a real § (each instruction accounts only where and
+  for what it strikes: `struckAccount` in
+  `server/utils/laender/landTguStrict.ts`). So a change that
   lets the check account for **more** goes to an independent reader with the
   instruction to break it, and every finding to a second reader who tries to
   refute it. A change that makes it account for **less** needs the corpus

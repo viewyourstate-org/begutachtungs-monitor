@@ -62,6 +62,10 @@ interface MeStatements {
  * that classified them — a change to `classifySubmitter` shows on the next
  * request instead of in half an hour.
  *
+ * HALF AN HOUR NEAR A FRIST TOO. The Frist is a date no cache can age, and a
+ * shorter lifetime would buy only a count that is a few minutes younger;
+ * Parliament's rate limits are undocumented.
+ *
  * SIZED BEFORE IT IS READ, since 22.10.2026, the way the Vorlage's list
  * below always was: the first call omits `showAll` and gets one page plus
  * upstream's `count`. Up to `STATEMENTS_CAP` the whole list follows, and it

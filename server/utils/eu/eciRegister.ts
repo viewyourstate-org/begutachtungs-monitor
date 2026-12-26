@@ -64,7 +64,9 @@ export const ECI_READER_VERSION = 2
  * instance of its own: another host than the portal's); this is the single
  * request. No retry, as for the portal. The timeout dates from the list of
  * every initiative, which took 7 s on 15.11.2026; both answers asked for now
- * took 0.2 s on 25.12.2026, so it leaves room for a slow day. A ceiling sized
+ * took 0.2 s on 25.12.2026, so it leaves room for a slow day. A longer one,
+ * to go on asking for every initiative, was rejected: it would wait for rows
+ * no page shows. A ceiling sized
  * for the largest details answer measured (230 kB) with room.
  */
 export const ECI_POLICY: UpstreamPolicy = {

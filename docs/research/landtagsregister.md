@@ -176,7 +176,7 @@ sagt das Impressum nicht (es nennt `www.tirol.gv.at`, die App,
 über den URL-Parameter `type=` filtern; weitere Filter sind Postbacks. Ohne
 Filter: „3212 Treffer". Diese Seiten antworten Programmen inzwischen mit 403;
 der Monitor liest dasselbe Register über die REST-Schnittstelle
-(`docs/decisions/laender.md`, „Steiermark").
+(`server/utils/laender/steiermark.ts`).
 
 **Typen:** Die Auswahl „Typ wählen" nennt 40 Typen, darunter
 „Selbstständiger Antrag von Abgeordneten (§ 21 GeoLT)", „Antrag allg.

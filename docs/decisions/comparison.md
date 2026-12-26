@@ -17,8 +17,9 @@ paths:
 # The § comparison and the Begründungen
 
 The comparison of a law's text between two stations, the comparison of the
-Begründungen, what the Erläuterungen say about the Begutachtung, and a new
-law's text on its draft page.
+Begründungen, and what the Erläuterungen say about the Begutachtung. How units
+are paired and when a change is editorial stands at the functions of
+`server/utils/diff/`.
 
 ## Stations and pairs
 
@@ -36,9 +37,6 @@ law's text on its draft page.
   only as Parliament's HTML; XML against HTML shows differences the format
   made. The Textgegenüberstellung reads RIS first, for the licence. Neither
   order moves while the licence question is open.
-- **One function decides which texts are compared and when a pair is
-  refused,** for the page and for the harness (`compareStationPair`). The
-  harness counts a refused pair instead of skipping it.
 - **The station „Bundesgesetzblatt" falls back to RIS's key where Parliament
   links no law** (maintainer; `kundmachungOfItem`). The order: Parliament's
   link, the law after the Bundesrat's Einspruch, then RIS by the item's exact
@@ -51,32 +49,11 @@ law's text on its draft page.
   Every place that names the law follows this, and where a link is set aside
   the page names both. The lists' station map still reads Parliament's link;
   no list row differs.
-- **A first text that is no Regierungsvorlage is named by its kind** wherever
-  a comparison names it: „Ausschussantrag", „Gesetzesantrag des Bundesrates"
-  (`firstTextNameOf`).
-- **What is not compared, and the page says so:** a motion filed only as
-  „Gesetzesantrag" or „Antrag", since that document can hold the Begründung
-  and no measured rule cuts it off (`MOTION_TEXT_TITLES`); the text of a
-  treaty or an Art.-15a-Vereinbarung (`treatyComparisonGapDe`); a committee's
-  own motion against a draft. These gaps are the monitor's, never „nicht
-  veröffentlicht".
-- **A draft an Initiativantrag carries whole is compared on its own path**
-  (Entwurf → Antragsfassung → Ausschuss → Plenum → Bundesgesetzblatt). That
-  an Antrag bundles several drafts is read off the wording
-  (`bundledByWording`); the page never says that Parliament links them.
-- **After an Einspruch of the Bundesrat, the comparison of Parliament's last
-  step says that it ends at the first Beschluss** (`OBJECTION_STEPS_NOTE_DE`).
-  The comparison over the whole way reads the promulgated text.
-- **A later station is cut to the draft's own laws only where Parliament's
-  `preconst` says the Vorlage bundles other drafts.** Judged by the size of
-  the package it was wrong in 90 of 126 cases (GP XXVI–XXVIII). An Artikel
-  „Inkrafttreten" that only one side carries is shown as inserted or removed
-  unless the page says that only the common laws are compared
-  (`mergedLawsNote`); otherwise the gap would be silent.
 - **An inferred station shows how it was inferred.** That a draft became law
   as an Initiativantrag is our conclusion from the overlap of the texts, so
-  the Antrag and the share stand beside it. The claim is about time, never
-  about cause.
+  the Antrag and the share stand beside it. That an Antrag bundles several
+  drafts is read off the wording (`bundledByWording`); the page never says
+  that Parliament links them. The claim is about time, never about cause.
 - **A draft whose period ended without a Vorlage is never called lost** („nicht
   mehr möglich"): it can still get one in the next period, and the page gives
   the figure for how often that happened (`gpEndedBodyDe`).
@@ -86,33 +63,10 @@ law's text on its draft page.
 
 ## Units
 
-- **Units are aligned by Artikel and heading, never by § number alone.** One
-  inserted § shifts all numbers behind it. The number stays out of the
-  compared text, so a renumbered § counts as unchanged. Nor are Artikel paired
-  by the Stammnorm's BGBl number alone: one BGBl often creates several laws,
-  and the cited numbers contain typos.
 - **Both readers (Parliament's HTML, RIS's XML) make the same units of the
   same text:** Artikel line and name as two blocks, a schedule's designation
   as text, images as „[Abbildung]", signs read in `stripMarkup`. What only one
   of them drops shows as a change nobody made. A new form goes into both.
-- **A unit carries the later text's own heading, or none** (`toUnit`). The
-  earlier heading is never lent to it: the comparison shows only what the
-  text it shows says.
-- **A removed and an inserted Anweisung become one „geändert" only with two
-  witnesses, never by the address alone** (`pairSameInstruction`): alike
-  wording (0.8 or more), the same §§ edited, one Artikel and one candidate
-  each. Crossing is checked among the new pairs only.
-
-## The verdict
-
-- **A changed reference is editorial only where this comparison itself paired
-  the old and the new number.** Taking every changed number beside „§" or
-  „Abs." for a renumbering hid changes of the norm, such as § 48 → § 48a BAO.
-- **A changed sign is a changed word** (`WORD_SIGN_RE`): „5 %" → „5 ‰" and
-  „> 50 mg" → „< 50 mg" are no editorial changes.
-- **A blank filled with its number is editorial** („LGBl. Nr. […]",
-  „xxx/2025"; `isPlaceholder`), **a blank filled with a written-out date is
-  not:** in 53/ME § 6 the committee chose the day of entry into force there.
 
 ## The Begründungen
 
@@ -121,13 +75,6 @@ law's text on its draft page.
   A heading over several laws counts for each of them where the Begründungen
   are compared (`ofLaw`), and is left out beside the Textgegenüberstellung of
   a package, where a passage stands at one law's § (`namesSeveralArticles`).
-  The forms of heading that
-  mislead („Zu den Art. 16 bis 26", a bare „Zu Z 5:" under a §, „§§" lists)
-  are documented at their functions in `reasoningDiff.ts`,
-  `explanationsHtml.ts` and `risExplanations.ts`.
-- **A Begründung printed under the neighbouring Ziffer is attached only with
-  witnesses beyond the number** (`offsetPassage`): the §§ it names are the
-  ones this change amends and no other, and the other document agrees.
 - **A change whose Begründung could not be attached says so, at the change,
   and names whose gap it is** (maintainer; `provesAbsence`). Where our join
   failed it is „Nicht lesbar", ours, with a reason only where one is proven.
@@ -135,10 +82,6 @@ law's text on its draft page.
   document, without a lead word and never „Nicht veröffentlicht": prose
   elsewhere may still touch the change. An inserted or removed change gets the
   line only on such proof.
-- **Missing Erläuterungen are said above the comparison, as „nicht gelesen",
-  never „nicht veröffentlicht"** (`explanationsMissingNote`). Parliament's
-  record proves only what it lists; a Vorlage may carry them inside its one
-  document.
 
 ### What the Erläuterungen say about the Begutachtung
 
@@ -155,8 +98,8 @@ law's text on its draft page.
   never „sagen nicht". *Not searchable*: a gap sentence, never „nothing
   found".
 - **A passage nobody read that names, or might name, a natural person is not
-  quoted** (`takenUpGuard.ts`; it uses the submitter classifier of
-  `privacy.ts`). In doubt it is withheld; it still counts, and the fold says
+  quoted** (maintainer; `takenUpGuard.ts`, which uses the submitter classifier
+  of `privacy.ts`). In doubt it is withheld; it still counts, and the fold says
   how many were left out and why.
 - **The page says who read it: „Gelesen hat ein KI-Assistent."** That a person
   checked the class is said only where it rests on a passage; the Vorlagen
@@ -164,12 +107,3 @@ law's text on its draft page.
   product itself calls no model.
 - **No word on what a Stellungnahme achieved,** no link from a passage to a
   single Stellungnahme, no colour or symbol.
-
-## A new law's text
-
-- **A new law's print is a layer over the parse, and the parse does not move
-  for it.** `segmentUnits` drops the structure's headings and reads a schedule
-  as text of the last § on purpose: every comparison is keyed on that.
-- **A table prints as a table only where each block of the parse is one of its
-  cells** (`risTables`); otherwise the cells run on under „Nicht lesbar". An
-  empty cell carries meaning: it says which column a value stands in.

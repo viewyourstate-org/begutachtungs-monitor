@@ -11,13 +11,18 @@
  * same annex is Word output with a full text layer: across all 44 rasterised
  * GP-XXVIII annexes there is not one image XObject and there are 955 font
  * references (measured 2026-09-09). The text was never lost — the project was
- * reading the one format that had thrown it away.
+ * reading the one format that had thrown it away. So there is no OCR here:
+ * every one of the 527 annexes RIS holds as images has such a PDF (28.09.2026).
  *
  * The annex is a two-column table regulated by the BKA-Rundschreiben of
  * 27.03.2002: "Geltende Fassung" left, "Vorgeschlagene Fassung" right, aligned
  * so that corresponding provisions sit at the same height. A PDF has no row
  * elements, so a row has to be inferred — and the paragraph marker is the only
  * boundary the layout guarantees.
+ *
+ * A Vorlage whose annex Parliament publishes as HTML and as PDF is a control
+ * of both readers. Of the 517 §§ compared so, this one files three
+ * differently: 625 d.B. XXVIII §§ 90b and 96a, 1493 d.B. XXVII § 27.
  */
 import { candidateOf, headingOf, resolveBoundaries, type BoundaryCandidate } from './annexBoundaries'
 import { diffTokens, isEditorialChange } from '../diff/wordDiff'
@@ -406,6 +411,10 @@ const PAGE_FRAME_SHIFT = 30
  * edge of that strip with the other column's run at the other. A heading
  * across both columns has nothing beside it, and a page with nothing crossing
  * keeps the document's cut.
+ *
+ * Tried and dropped: one cut in front of the leftmost column, which cut words
+ * off the pages set further right; and moving a page into the document's
+ * frame, whose margins then decided what counts as a heading elsewhere.
  */
 function pageCut(page: AnnexPage, cut: number): number {
   const crossing = page.items.filter((item) => item.text.trim() && item.x < cut && item.x + item.width > cut + GUTTER_TOLERANCE)
@@ -1146,6 +1155,10 @@ const SENTENCE_MARK = /[.;:!?…]/
  * stood at the end of § 19g, as text the draft adds to it (21.11.2026). Only
  * after the numeral-first form: „Teil 2: Schläuche, …" is the part of an EN
  * standard a table of norms lists (RIS A9CF1633).
+ *
+ * A Roman numeral alone opens no division: read as one, the Bankwesengesetz's
+ * „XIII. …" moved from § 64 to § 69, also wrong, and six other §§ took a
+ * wrong heading.
  */
 const DIVISION_LINE_RE = /^(?:(?:\d+[a-z]?|[IVXL]+)\.\s*(?:Teil|Abschnitt|Hauptstück|Unterabschnitt):?|(?:Teil|Abschnitt|Hauptstück|Unterabschnitt)\s+(?:\d+[a-z]?|[IVXL]+))(?:\s+\p{Lu}\p{Ll}[^.;:!?]*)?$/u
 
@@ -1436,6 +1449,8 @@ const QUOTED_OPENER_RE = new RegExp(String.raw`^[„"»]\s*(§\s*(${PARAGRAPH_NU
  * mark `markerOf` does not read the designation, so §§ 2 and 4 ran into the §
  * above them and each lost its right half. The designation counts only under
  * an instruction naming the same §: a quoted „§ 4." anywhere else is a citation.
+ * Opening a § at any quoted designation was tried: where the annex prints
+ * instructions, the next one was glued into the § as new text, and confirmed.
  */
 function restatedParagraph(line: ColumnLine, parts: readonly ColumnLine[]): RegExpExecArray | null {
   const quoted = QUOTED_OPENER_RE.exec(line.text.trim())
@@ -1770,6 +1785,11 @@ function moveSharedHeadings<T extends ColumnLine>(left: T[], right: T[], content
  * (`isCentred`). The edge test itself stays: dropping it was measured and
  * carried wrapped body text into the next § wherever a sentence lacked its
  * full stop or a citation began a line (41/ME § 49, 96/ME „§ 105.").
+ *
+ * **Known limit:** a heading between two §§ can still be read at the foot of
+ * the § above it (116/ME XXVIII, EO § 74a; 4/ME, UGB § 271c). Where the draft
+ * inserts a § there, the § above shows a change no Anweisung makes, and the
+ * page says „nicht gefunden".
  */
 function unitsOfColumn(lines: readonly ColumnLine[], contents: ContentsLines, layout: AnnexLayout = {}, options: { join: boolean } = { join: true }): { units: ColumnUnit[]; contents: number } {
   type Unit = { gld: string | null; context: string | null; parts: ColumnLine[]; opener: ColumnLine | null; cut?: true; repealed?: true }
@@ -2365,7 +2385,8 @@ export interface AnnexParse {
    * and so do a Langtitel the draft rewrites and a Verordnung's
    * Promulgationsklausel, the only change some drafts make (19.11.2026,
    * audit A3). The page says, at the law, that it does not compare that text
-   * and that the columns differ in it.
+   * and that the columns differ in it. It is no row: an annex that prints
+   * instructions in its right column would set an old § against one of them.
    */
   frontMatterDiffers?: (string | null)[]
   /**
@@ -2385,7 +2406,10 @@ export interface AnnexParse {
  * Rows are cut at the paragraph designation: a PDF carries no row elements,
  * and the provision is the only boundary the two columns are guaranteed to
  * share. That is coarser than the XML path's cell pairs, and aligned on
- * something the layout actually promises.
+ * something the layout actually promises. Open: cutting them at the number of
+ * a Novellierungsanordnung too would mend the annexes that print instructions
+ * in the right column (1 of 114 in GP XXVIII). It touches every annex, so it
+ * waits for a measurement over the corpus.
  *
  * `articles` is the draft's own Artikel list (`draftArticles`). It is not
  * optional in substance: without it every heading that *looks* like a law

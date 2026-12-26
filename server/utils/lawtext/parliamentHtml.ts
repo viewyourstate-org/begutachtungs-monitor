@@ -12,6 +12,12 @@ import { ARTICLE_LINE_RE, ARTICLE_RE, refineArticleHeadings } from './articleHea
 // Parsing
 // ---------------------------------------------------------------------------
 
+/**
+ * A line in a division's class above a § stays a division, also where it reads
+ * as the §'s heading. A rule for it was tried and dropped: it mended the
+ * Vorlage's side and moved the breach to the Kundmachung, whose RIS XML files
+ * the same heading as a division's (141/ME XXVII).
+ */
 const KIND_BY_CLASS: Record<string, BlockKind> = {
   '45UeberschrPara': 'para_head',
   '51Abs': 'abs',

@@ -210,7 +210,11 @@ export interface Weg {
   noteLink: { label: string; href: string } | null
   /** The official page behind what the row says, as its source: only an address that was read, never guessed. */
   source?: SourceAddress
-  /** Why the monitor does not follow this path; null where it does. */
+  /**
+   * Why the monitor does not follow this path; null where it does. The
+   * reason says what was found; „Quellen nicht geprüft" stands only where
+   * nobody has read them.
+   */
   notFollowed: string | null
   /**
    * What of a followed path the monitor does not show, one sentence — the
@@ -904,7 +908,8 @@ export interface WegMatrixRow {
    * The note itself as a link, where its words name what another level
    * shows — the seam between two jurisdictions, at the row where a law
    * crosses („Umsetzung durch Bund oder Land" → the Bund's section).
-   * Absent where the note is plain text.
+   * Never a generic „siehe auch"; „Geltung" carries none, since a regulation
+   * does not cross. Absent where the note is plain text.
    */
   noteHref?: string
   noteLink: { label: string; href: string } | null
@@ -1291,11 +1296,9 @@ export const ECI_MATRIX: WegMatrix = {
     /* Art. 11 Abs. 4 EUV; VO (EU) 2019/788 Art. 3 (memo, „Wo man sich
      * äußern kann", EU).
      *  - Registrierung: passed — every initiative in the register is
-     *    registered (REGISTERED on 28 of 28, docs/decisions/eu.md, „The rail
-     *    comes from the register's progress").
+     *    registered (REGISTERED on 28 of 28, `euBuergerinitiative.ts`).
      *  - Sammlung: blue — Unionsbürger support it (memo, same row); the door
-     *    stands while the collection runs (decisions.md, „The door stands
-     *    only while the collection runs").
+     *    stands while the collection runs (`euBuergerinitiative.ts`).
      *  - Prüfung, Einreichung, Antwort der Kommission: `teils` — only an
      *    initiative with a million signatures from a quarter of the Member
      *    States goes on (Art. 3); measured VERIFICATION 7, SUBMITTED 5,

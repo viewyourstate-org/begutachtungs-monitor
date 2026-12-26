@@ -340,8 +340,8 @@ export function risDocumentUrl(id: string): string {
  * Collects the corpus page by page and notices what paging lost (18.11.2026).
  *
  * The Begut list can be sorted by one column only, and the read sorts by
- * `EndeBegutachtungsfrist`. Records that share a day stand in no fixed order
- * between two page requests, so where such a day straddles a page boundary a
+ * `EndeBegutachtungsfrist` (the other columns tie far more). Records that
+ * share a day stand in no fixed order between two page requests, so where such a day straddles a page boundary a
  * record can come on both pages and another on neither. Measured in one pass:
  * 4.621 documents, 4.602 records, 19 sent twice, each beside a record that
  * was skipped. Deduping hid the repeat, nothing showed the loss, and every

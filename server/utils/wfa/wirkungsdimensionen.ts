@@ -3,8 +3,7 @@
  * ministry expects significant effects, in the WFA tool's own words.
  *
  * PURE MODULE — lines of text in, a reading out; no Nitro globals, relative
- * imports only, as the EU readers beside it (`docs/decisions/eu.md`, „The EU
- * readers are pure modules"). The service reads the PDF through the EU
+ * imports only, as the EU readers beside it. The service reads the PDF through the EU
  * fact's cached text (`vorblattService.ts`), the corpus script reads the
  * same PDFs from its disk cache (`scripts/corpus/wirkungsdimensionen.ts`),
  * and both hand the lines here.

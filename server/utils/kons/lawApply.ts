@@ -415,7 +415,10 @@ export interface RefusedInstruction {
   created: string[]
 }
 
-/** Why new text with an Artikel as a unit of its own is refused (`instructionsFromUnits`). */
+/**
+ * Why new text with an Artikel as a unit of its own is refused (`instructionsFromUnits`).
+ * A payload reader for Artikel is not built: two drafts of the corpus amend an Artikel law.
+ */
 export const ARTICLE_IN_PAYLOAD = 'Artikel als Einheit im neuen Text — nur Paragraphen lesbar'
 
 /** The §§ a payload spells out with their own designation, as the draft writes them. */

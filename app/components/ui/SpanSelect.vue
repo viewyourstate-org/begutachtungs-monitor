@@ -11,9 +11,9 @@
  * only the span button comes and goes before the select, so the select stays
  * the same element and keeps focus when „Eigener Zeitraum" is picked. The
  * span, its icon and the chevron fit the 254 px a 320 px phone leaves the
- * box. Why the span is a value of the select and not date fields beside it:
- * docs/decisions/lists.md, „A span of the reader's own is one more value of the
- * same select".
+ * box. The span is a value of the select and not date fields beside it: two
+ * controls on one axis would intersect into an empty list that reads as a
+ * finding.
  */
 defineProps<{
   id: string

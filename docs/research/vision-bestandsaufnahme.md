@@ -289,7 +289,7 @@ nicht, wenn das Land die Website öffnet.
 | Regierungsvorlage | Bleibt alles auffindbar? | ja | im System des Landtags alle 271 Gesetzesvorlagen seit Juni 2015 |
 | Regierungsvorlage | Was ist an der Station passiert? | ja | Tag der Einbringung bei allen 271 Gesetzesvorlagen |
 | Regierungsvorlage | Was steht im Text? | ja | Gesetzestext bei allen 271 Gesetzesvorlagen, Erläuterungen bei 269 |
-| Regierungsvorlage | Womit hängt die Station zusammen? | Lücke belegt | Begutachtung und Vorlage nennen einander nicht (`laender.md`, „Steiermark is followed …“) |
+| Regierungsvorlage | Womit hängt die Station zusammen? | Lücke belegt | Begutachtung und Vorlage nennen einander nicht (`server/utils/laender/stmkLandtag.ts`) |
 | Regierungsvorlage | Wie kann ich mitreden? | Lücke belegt | keine der letzten zehn Vorlagen mit Stellungnahmen erwähnt die Begutachtung, die davor (EZ 1036/1) gibt Einwände der Landwirtschaftskammer wieder und geht darauf ein (Abschnitt 5, 24.12.2026). Davor gelesen, 10 Vorlagen mit Stellungnahmen (23.12.2026): EZ 3285/1 der XVIII. GP gibt einen Einwand der Stadt Graz aus der Begutachtung wieder und geht darauf ein; 9 erwähnen die Begutachtung nicht (EZ 1474, 2515, 2822 und 4178 der XVIII., 521, 808, 939, 1406 und 1409 der XIX. GP) |
 | Regierungsvorlage | Darf ich die Daten weiterverwenden? | Lücke belegt | jede Nutzung ohne Zustimmung untersagt; auf data.gv.at trägt die Schnittstelle des Landtags CC BY 4.0 (gelesen 23.12.2026) |
 | Parlament | Wo finde ich die Dokumente? | ja | Ausschussbericht bei allen 260 beschlossenen Gesetzesvorlagen seit Juni 2015, Beschluss im System des Landtags, Stenographisches Protokoll auf seiner Website (`landtagsregister.md`) |
@@ -563,7 +563,7 @@ Kurzinhalt, Würdigung).
 | Salzburg | Antrag von Abgeordneten | Text | vorhanden | PDF bei allen 42 Gesetzesanträgen der 17. GP |
 | Salzburg | Antrag von Abgeordneten | Als Gesetzesantrag erkennbar | fehlt ganz oder teils | 41 der 42 sagen es im Titel, „eine Änderung des Raumordnungsgesetzes 2009“ (Nr. 109, LGBl. Nr. 105/2025) nicht; in der 16. GP fehlte es bei 10 von 55 |
 | Salzburg | Antrag von Abgeordneten | Aus welchen Klubs er kommt | fehlt ganz oder teils | 23 der 42 stehen unter „Mehrere Abgeordnete“, ohne Klub |
-| Salzburg | Antrag von Abgeordneten | Was daraus wurde | vorhanden | der Ausschussbericht steht beim Antrag, bei 41 von 42, der übrige ist offen; er nennt auch die Abstimmung im Landtag (`laender.md`) |
+| Salzburg | Antrag von Abgeordneten | Was daraus wurde | vorhanden | der Ausschussbericht steht beim Antrag, bei 41 von 42, der übrige ist offen; er nennt auch die Abstimmung im Landtag (`server/utils/laender/texts/salzburgLandtag.ts`) |
 | Steiermark | Antrag von Abgeordneten | Text | vorhanden | Word-Datei oder im Antrag selbst, bei allen 5 gespeicherten Gesetzesanträgen |
 | Steiermark | Antrag von Abgeordneten | Als Gesetzesantrag erkennbar | fehlt ganz oder teils | das Feld `indLaw` steht bei zwei der fünf auf Nein (EZ 303/1 und 1784/1 der XIX. GP) |
 | Steiermark | Antrag von Abgeordneten | Aus welchen Klubs er kommt | vorhanden | bei allen 492 Anträgen der XIX. GP der erste Klub, die übrigen in Klammer nach den Namen |

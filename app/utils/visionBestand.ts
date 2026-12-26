@@ -1,10 +1,10 @@
 /**
  * The inventory behind the vision: what the Bund and the nine Länder publish
  * about a draft of a law, station by station, held against the page's seven
- * questions (24.12.2026). Laws only, no Verordnungen; the question is
- * whether the answer is published at all, as data, as a document or on a
- * page. Whether the monitor reads it is not asked here
- * (`docs/decisions/vision.md`).
+ * questions (24.12.2026). Laws only: the Verordnungen, the EU's lawmaking and
+ * the Anliegen have no such inventory. The question is whether the answer is
+ * published at all, as data, as a document or on a page. Whether the monitor
+ * reads it is not asked here (`docs/decisions/vision.md`).
  *
  * IT IS SHOWN IN TWO PLACES, both through the checklist (`visionHaekchen.ts`):
  * most answers are its boxes, and `visionStationen.ts` counts those boxes
@@ -28,6 +28,10 @@
  * its words name the case. Every answer's evidence names how many cases it
  * rests on: all of them where the monitor holds the whole set, else about ten
  * of different years. Where only one or two could be read, the words say so.
+ * No gap either: „not found" alone, a page that answers with an error, or a
+ * missing annex, since the text itself answers the question. A year a
+ * register claims to begin with is opened or put down as its claim. What was
+ * not checked is not on the page, so nothing there says „nicht geprüft".
  *
  * NO RANKING. The rows stand in the order of `LAND_CODES`, no row is
  * summed, and no Land is named as the bad example (`docs/decisions/framing.md`).

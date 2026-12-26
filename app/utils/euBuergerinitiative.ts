@@ -397,7 +397,7 @@ export function euBuergerinitiativeView(i: EciInitiative, today: string, memberS
   const unknown = i.progress.filter((p) => !ECI_KNOWN_STEPS.has(p.name)).map((p) => (p.date ? `„${p.name}“ (${formatDateDe(p.date)})` : `„${p.name}“`))
 
   const end = running ? i.deadline : null
-  // The door again at the end of „Sammlung", where one decides to sign.
+  // The door again at the end of „Sammlung", where one decides to sign. The page does not say who may: that is not verified.
   const sammlung = sections.find((sec) => sec.id === 'sammlung')
   const doors: PageDoor[] = running
     ? [euDoor({

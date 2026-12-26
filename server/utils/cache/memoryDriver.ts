@@ -30,6 +30,10 @@
  *    served, only computed again. An `swr` entry carries no `ttl` and stays
  *    until the budget needs its room, as before.
  *
+ * Rejected (29.11.2026): the values as Buffers beside the heap. The heap at
+ * rest fell by half, but the crash stayed, and the process grew past its
+ * ceiling on the measuring Mac. Only again with a measurement on Linux.
+ *
  * Pure module, no Nitro globals — vitest runs it as it is. Nitro imports the
  * default export by path and calls it with the mount's options, which pass
  * through JSON: numbers only.

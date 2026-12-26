@@ -17,9 +17,9 @@
  * Kommission" for a delegated or implementing act, „Annahme durch die
  * Kommission" for anything else. After the Commission the monitor does
  * not follow an initiative yet: the stations a legal act would still pass
- * stand in the rail, not reached, and each section says so in a gap
- * sentence („Nicht im Monitor") — unless a publication of the initiative
- * carries a COM number: then the monitor follows the proposal on a page of
+ * stand in the rail, not reached, each with one line that says so
+ * („Nicht im Monitor") and without a section — unless a publication of the
+ * initiative carries a COM number: then the monitor follows the proposal on a page of
  * its own (`euProposalPath`), the Commission's station links it, and the
  * later stations point there instead of saying „Nicht im Monitor". No
  * redirect from the initiative to the proposal: an initiative can hold
@@ -484,7 +484,7 @@ export function euInitiativeView(i: EuInitiative, today: string): EuInitiativeVi
   current.current = true
 
   const open = i.publications.filter((p) => isOpen(p, today))
-  // One door per closing day (`DoorCard`, „One door card per open window", 20.11.2026): windows that close on the
+  // One door per closing day (`DoorCard`, „ONE CARD PER WINDOW", 20.11.2026): windows that close on the
   // same day share a door, as they share a countdown; a window that closes later gets its own card, not the soonest
   // one's countdown. Two windows open at once closed on the same day in every case of 15.11.2026, so one door is the
   // rule. Soonest first; a window without a day last.

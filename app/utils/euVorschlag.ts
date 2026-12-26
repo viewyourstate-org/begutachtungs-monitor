@@ -20,7 +20,7 @@
  * THE THIRD STATION'S NAME COMES FROM THE PROCEDURE TYPE. An act's page
  * names it from the act's authors; a pending proposal has none yet. The
  * types map onto the act page's names as the 27 acts of the Council alone
- * did (docs/decisions/eu.md): the ordinary procedure (OLP, COD) → „Parlament
+ * did: the ordinary procedure (OLP, COD) → „Parlament
  * und Rat"; consultation, consent and non-legislative procedures (CNS, APP,
  * NLE) → „Rat"; any other → „Verfahren", naming the type.
  *

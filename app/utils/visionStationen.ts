@@ -15,6 +15,11 @@
  * ten publish stands under its station in a sentence (`ueberall`), held
  * against the inventory by `tests/vision.test.ts`.
  *
+ * A QUESTION ASKS WHETHER THE ANSWER IS GIVEN where the thing itself could
+ * be meant: „Kann man noch mitreden? 1 von 10" was read as nine that shut
+ * people out. „Gesperrt" was taken for secrecy, so the lead says that people
+ * can read those pages and programs cannot.
+ *
  * NO RANKING. The ten stand in the page's order, the questions in the order
  * of a law's way, and none by how many answer it.
  *

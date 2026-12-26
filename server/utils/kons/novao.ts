@@ -18,6 +18,8 @@
  * guesses.** A wrongly applied instruction publishes a law text that does
  * not exist — worse than showing the instruction. Everything not understood
  * comes back as `null` with a reason, and stays an instruction on screen.
+ * So the grammar grows only from lines measured in the corpus
+ * (`pnpm corpus:novao-forms`), never on suspicion.
  */
 import { normalizeText, stripQuotes } from '../lawtext/normalize'
 import { articleNumberKey, bareParaId, romanOf } from '../text/designation'
@@ -2611,10 +2613,8 @@ function partStruck(head: string, target: NovaoAddress): string | null {
  * designation, „in der Fassung … BGBl. I Nr. …", a title in brackets that
  * names no number („Anlage D/M (Lehrplan des …)"), the sentence or heading
  * word the address read, and a division's words only where a division is
- * the target. Any other capitalised word is a part. The rule:
- * docs/decisions/lesefassung.md, „A unit
- * deletion is carried out only where every noun its verb governs belongs to
- * the address".
+ * the target. Any other capitalised word is a part, an unknown one too:
+ * carried out, the deletion would report the whole unit as repealed.
  */
 const PRE_VERB_OPENER_RE = /^(?:In|Im|Die|Der|Das|Den|Dem|Des|Es|Bei|Zu|Zum|Nach|Vor|Am)$/
 const DIVISION_WITH_CONTENT_RE = /^\s*(?:Der|Die|Das)\s+(.*?)\s*(?:\((?=\s*§§)|\b(?:mit|inklusive|samt|einschließlich)\s+(?:den\s+|der\s+)?(?=§§))/
@@ -3729,6 +3729,9 @@ const OPERAND_RE = /\uE000|(?<![\p{L}])(?:Punkt|Strichpunkt|Beistrich|Doppelpunk
  * wird in Z 1 das Wort A durch B und das Wort C durch D ersetzt" names one
  * place, and whether it holds for both is not in the words — that line stays
  * whole, as it was.
+ *
+ * A place with a § of its own is `splitParagraphClauses`'s: two functions on
+ * purpose, because they cut at different places.
  */
 export function splitPlaces(line: string): string[] {
   const masked = line.replace(/"[^"]*"/g, (m) => '\uE000'.repeat(m.length))

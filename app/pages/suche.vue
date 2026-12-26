@@ -35,7 +35,13 @@
  * under the same headings, and in it the lists the answers come from, each
  * a door to its list as on the level pages (`DoorRow`). The empty page was the homepage's field
  * without its tiles; now it shows where the answers will come from. Links
- * only, no counts: nothing to load, so nothing that can fail.
+ * only, no counts: nothing to load, so nothing that can fail. No example
+ * terms: choosing them is an editorial act, and a term that stops matching
+ * leads to an empty answer.
+ *
+ * REJECTED: a choice of scope beside the field, which asks for the site's
+ * object types before the reader knows them; and results in a dropdown,
+ * which have no address, no room for gaps and nothing without JavaScript.
  */
 import type { DoorStatus } from '~/utils/doors'
 import { MAX_LIST_QUERY_CHARS, firstQueryValue } from '#shared/utils/queryParams'

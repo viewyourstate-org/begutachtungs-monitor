@@ -210,9 +210,9 @@ export interface AnliegenStationSection {
   record: RowRecord
   /**
    * What found no step of the item, on the course's last section only and
-   * null elsewhere or where nothing is left over: under „Weitere Meldungen"
-   * at its end (docs/decisions/anliegen.md), never dropped and never read
-   * as the last step's.
+   * null elsewhere or where nothing is left over: at its end, never dropped,
+   * and under „Weitere Meldungen", because a plain „Debatte" there read as
+   * the last step's.
    */
   unplaced: RowRecord | null
   /**
@@ -1066,8 +1066,8 @@ export function anliegenStatementsAt(sections: readonly AnliegenStationSection[]
  * (`registrationStep`).
  *
  * The door is the detail pages' shared card (`PageDoor`, 05.12.2026; until
- * then a component of its own, `AnliegenDoor`): no Frist and no countdown,
- * because the window has none and closes, unannounced, when the item's
+ * then a component of its own, `AnliegenDoor`): no Frist, no calendar and no
+ * countdown, because the window has none and closes, unannounced, when the item's
  * treatment ends — the note says exactly that, for both actions. One
  * group per action (15.11.2026): what an action brings, in Parliament's
  * words, directly above that action's buttons. Each action repeats as the
@@ -1652,7 +1652,7 @@ export function anliegenUnreadKinds(data: Pick<AnliegenListResponse, 'unread' | 
  * The orders of the list (07.12.2026, `?sort=`, `?reverse=1` as on
  * /entwuerfe): by the last step, the list's own and the default, or by one of
  * the two participation counts. Never by state or outcome
- * (docs/decisions/framing.md), and no A–Z (docs/decisions/lists.md).
+ * (docs/decisions/framing.md), and no A–Z: the search finds a title faster.
  */
 export const ANLIEGEN_SORTS = ['stand', 'unterstuetzungen', 'stellungnahmen'] as const
 export type AnliegenSort = typeof ANLIEGEN_SORTS[number]

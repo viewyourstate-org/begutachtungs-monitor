@@ -5,7 +5,7 @@
  * the list it changes. The Länder's drafts are one list, and the Land is a
  * choice at its head, as „Ministerium" is on the Bund's; the table of the
  * nine Länder that stood here showed them twice on one page and read as
- * nine separate lists (`docs/decisions/lists.md`). How it is drawn:
+ * nine separate lists. How it is drawn:
  * `LandChoiceLinks`, which the Länder's own page uses with its own request.
  *
  * What each Land has in Begutachtung now: one request for all nine

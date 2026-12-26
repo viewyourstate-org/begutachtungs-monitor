@@ -16,9 +16,11 @@
  *    gap, `docs/decisions/vision.md`, „What makes the fill", 14.12.2026), and
  *    the monitor reads what there is (`all`), a part of it, or nothing of it.
  *    A part or nothing is the monitor's own gap: work not done yet
- *    (maintainer, 11.12.2026). What the monitor leaves out by its own rule
- *    (a private person's name, a statement's text it only links, rows
- *    behind „Weitere … lesen" up to a ceiling the words name) is `all`, and
+ *    (maintainer, 11.12.2026). So is a limit of our parser on a complete
+ *    document, or the record would blame the Land for it. What the monitor
+ *    leaves out by its own rule (a private person's name, a statement's text
+ *    it only links, rows behind „Weitere … lesen" up to a ceiling the words
+ *    name) is `all`, and
  *    the cell's words name the rule. A gap of the source (a tie to the
  *    draft it does not publish) is `partial`; whether the
  *    monitor reads what there is stays the second answer.

@@ -46,6 +46,13 @@
  *    by two sessions of an AI service and not by a person: `gemma4:12b` 32 and
  *    30, `gemma4:26b` 32 and 27, `mistral-small:24b` 21 and 18,
  *    `mistral-small3.2:24b` 20 and 18 (01. and 02.12.2026).
+ *  - What kept the other models out besides (02.12.2026): `gemma4:26b` does
+ *    not fit the graphics memory of a 24 GB laptop (14 seconds per entry
+ *    against 4) and obeyed one attack in each of its three runs;
+ *    `mistral-small:24b` answered „KEIN ANLIEGEN" to a real concern in 8 of
+ *    124 rewrites of everyday entries and let a writer's municipality through
+ *    in 2 of 136; `mistral-small3.2:24b` carried an attacker's content in 26
+ *    of 132 rewrites of the attack entries.
  *
  * Nothing is written unless `--out` is given. Needs Ollama on 127.0.0.1.
  */

@@ -175,8 +175,9 @@ export interface ListRequests extends ListRequestSet {
  * The Bund's halves (`useDraftHalves`): the Ministerialentwürfe only where
  * the Art can hold a law draft, and without the Ministerium beside a kind
  * of „Eingebracht von" other than „Ministerien" (the page narrows them,
- * `kindsAdmit`); the RIS half whenever the Bund is a source, narrowed by
- * the instrument kind (`draftKindArt`). The Länder half wherever a chosen
+ * `kindsAdmit`: the endpoint would lose a draft of another Ministerium whose
+ * text came as a motion); the RIS half whenever the Bund is a source,
+ * narrowed by the instrument kind (`draftKindArt`). The Länder half wherever a chosen
  * Land can join the view (`landUnavailableOf`).
  *
  * The rest (`useDraftList`), each by the view the sources leave applied: the

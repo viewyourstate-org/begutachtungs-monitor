@@ -8,7 +8,7 @@ or script; this file only says what recurs, how often and how to tell it is
 due.
 
 **A new committed data file, or a script that writes one, adds its row here
-in the same change** (as a new reader adds its row to
+in the same change** (as a reader that can break in silence adds its row to
 `docs/decisions/watch.md`).
 
 When each file last changed, from git rather than a date kept by hand:
@@ -35,7 +35,7 @@ did not count, so a late round is visible, never false.
 | Routine | How | Writes | How staleness shows |
 |---|---|---|---|
 | Antrag text since it was moved | `pnpm corpus:antrag-fuellung -- --gp <GP> --write` | `shared/data/antrag-nach-einbringung.json` | Anträge decided after the file's day are counted live by the server (`lists.md`); the run keeps that share small. A new period needs a run before its rows have a line |
-| Antrag wording check | `pnpm corpus:antrag-wording` | `shared/data/antrag-wording.json` | An Antrag newer than the run keeps its title-only doubt (`parliament.md`); silent otherwise |
+| Antrag wording check | `pnpm corpus:antrag-wording` | `shared/data/antrag-wording.json` | An Antrag newer than the run keeps its title-only doubt (`wordingClears` in `skippedLaws.ts`); silent otherwise |
 | Law-text formulae | `pnpm corpus:me-antrag-table` | `shared/data/law-text-formulae.json` | Silent |
 | Taken-up reading | `pnpm corpus:taken-up-unread`, then skill `taken-up-reading` for what it lists | `data/bedingungen-gp<n>-klassen.json` | Unread Vorlagen say „found by search" only; run before the record below |
 | Figures on `/zahlen` | `pnpm corpus:bedingungen-record` (its inputs: `corpus:bedingungen`, `corpus:ohne-begutachtung`, `corpus:bedingungen-statements`, `corpus:bedingungen-ministerium`), `pnpm corpus:bedingungen-stationen`, `pnpm corpus:wege-nutzung` | `shared/data/bedingungen.json`, `bedingungen-gesetze.json`, `bedingungen-stationen.json`, `wege-nutzung.json` | „Stand" under each section of `/zahlen` |

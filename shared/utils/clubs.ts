@@ -93,8 +93,7 @@ export const WITHOUT_KLUB_LETTER = 'A'
  * the name the site gives it (`CLUB_NAMES`), so that one Klub is never two.
  * Only spellings read in a register: Vorarlberg's „VP" (beside „ÖVP" in the
  * same line, „VP; FPÖ; ÖVP"), „Die Grünen" (Vorarlberg, Salzburg) and
- * „Grüne" (Steiermark). A vote's words stay the record's own
- * (`docs/decisions/laender.md`).
+ * „Grüne" (Steiermark). A vote's words stay the record's own.
  */
 const KLUB_SPELLINGS: ReadonlyMap<string, string> = new Map([
   ['VP', 'ÖVP'],

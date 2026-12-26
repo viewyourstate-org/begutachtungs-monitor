@@ -122,9 +122,8 @@ in front of official APIs (CLAUDE.md, „Boring, low-ops tech";
 ## C. Legal, sources and privacy
 
 Sources: CLAUDE.md, „Private information is never committed" and „Legal:
-licences and data protection"; `docs/decisions/legal.md` whole, except its
-rejected alternatives. Read the bullets of CLAUDE.md in
-full: each carries its condition.
+licences and data protection"; `docs/decisions/legal.md` whole. Read the
+bullets of CLAUDE.md in full: each carries its condition.
 
 - **Legal pages:** could the change make a sentence on `/impressum`,
   `/datenschutz`, `/quellen` or `/ueber` untrue, or leave something unsaid?
@@ -182,7 +181,7 @@ part" for any change a reader sees.
   the yardstick's words? Does a list sort by outcome, a ranking order
   actors, a word judge, a colour alarm, or a figure read as an effect?
 - **Words** (CLAUDE.md, „Words"; ui.md, „The page says „Ministerium",
-  never „Ressort", …" and „It is called „Feedback zum Monitor" …"): our own
+  never „Ressort", …"; `shared/utils/siteFeedback.ts`, „WHY THE WORD"): our own
   German text uses the house words; quoted sources, their regexes, API
   parameters and English comments keep theirs.
 - **Accessibility** (ui.md, „Design and accessibility"; WCAG 2.2 AA):

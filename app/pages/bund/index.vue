@@ -535,7 +535,7 @@ const rankedStands = computed(() => meState.value !== 'ready' || rankedShown.val
          outcome; the outcome beside the count on every closed row is what
          keeps it from being a leaderboard. A section of its own since
          19.12.2026: „Zuletzt Gesetz geworden" left „Was aus den Entwürfen
-         wurde", and a heading over one list is decoration (`ui.md`). -->
+         wurde", and a heading over one list is decoration. -->
     <section v-if="rankedStands" :aria-labelledby="RANKED.id" class="mt-12">
       <ListHeader
         :id="RANKED.id"

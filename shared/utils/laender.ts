@@ -574,10 +574,11 @@ export const LAND_NAMES_LGBL: readonly LandCode[] = ['bgld', 'ooe']
  * The Länder whose Landesgesetzblatt is known for a draft and not held
  * against it yet: the reader does not know the form RIS files its text in
  * well enough. Burgenland's reads without a § in many Landesgesetzblätter, and
- * the signature of the draft shows as struck law. From when a Land leaves
- * this list: `docs/decisions/laender.md`, „Burgenland". The page says that
- * nothing is compared; the harness still compares them and holds the last
- * figures (`scripts/harness/bgldArchive.ts --details`).
+ * the signature of the draft shows as struck law. A Land leaves this list
+ * once at most one pair in 20, read by eye against both documents, shows a
+ * false mark. The page says that nothing is compared; the harness still
+ * compares them and holds the last figures (`scripts/harness/bgldArchive.ts
+ * --details`).
  */
 export const LAND_LGBL_NOT_COMPARED: readonly LandCode[] = ['bgld']
 

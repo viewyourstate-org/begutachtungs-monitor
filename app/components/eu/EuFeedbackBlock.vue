@@ -64,8 +64,8 @@ const props = withDefaults(defineProps<{
   country?: EuFeedbackCountry | null
   /**
    * Inside a sub-section (a proposal's block under its h3, `EuStationSection`):
-   * the heading is a label, an h4 (`docs/decisions/ui.md`, „Below a
-   * sub-section's h3 a heading is a label"), not a second h3.
+   * the heading is a label, an h4 (`PageSubsection`, level 4), not a
+   * second h3.
    */
   nested?: boolean
 }>(), { country: () => EU_FEEDBACK_COUNTRY })

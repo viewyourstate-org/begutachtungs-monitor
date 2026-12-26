@@ -65,7 +65,9 @@ export interface DraftListFilter {
  *    Ressort on the card a function of the order Parliament happened to
  *    return — and the detail page picked its own first row, so list and page
  *    could name different ministries for the same draft. Sorted by code, the
- *    same Ressort leads everywhere, today and after the next relaunch.
+ *    same Ressort leads everywhere, today and after the next relaunch. The
+ *    transmitting Ministerium does not lead; that changes only where a page
+ *    visibly names the wrong one.
  *  - **The other ressorts are not dropped.** They stand in `coMinistries`,
  *    because „BMJ" alone on a draft the BMJ and the BMFFIM sent together is
  *    an incomplete answer to „von wem", not a shorter one.

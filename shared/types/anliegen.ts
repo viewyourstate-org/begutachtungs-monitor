@@ -402,7 +402,7 @@ export interface AnliegenRow {
   lastStepAt: string | null
   /** Where it stands, from the same record read; null where the record did not arrive within the budget — never a guess. */
   state: AnliegenState | null
-  /** List 143's `AKTIV`; null where that list did not answer. */
+  /** List 143's `AKTIV`; null where that list did not answer. It may narrow a list and never opens a door: only the item's own flags do (`AnliegenParticipation`). */
   open: boolean | null
   counts: AnliegenCounts
   /**
