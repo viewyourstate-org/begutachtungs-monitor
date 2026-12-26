@@ -9,6 +9,7 @@
  * as prominent as the rest — a Vorlage that reports its Begutachtung is an
  * ordinary, ink station.
  */
+import { listDe } from '#shared/utils/draftList/listDe'
 import { gapDe, gapLabelDe } from '#shared/utils/gaps'
 import { LAND_CONSOLIDATION_DAYS, LAND_DRAFTS_MISSING, LAND_LAW_DRAFTS_CLOSED } from '#shared/utils/laender'
 import { displayId } from '#shared/utils/unitName'
@@ -115,8 +116,7 @@ export function landLawUnitName({ id, heading }: NonNullable<LandLawDetail['text
 function unreadParts(unread: readonly LandLawUnread[]): string {
   const byArticle = new Map<string | null, string[]>()
   for (const { article, id } of unread) byArticle.set(article, [...(byArticle.get(article) ?? []), ...(id ? [id.replace(/^§/, '')] : [])])
-  const parts = [...byArticle].map(([article, ids]) => [article, unitList(ids)].filter(Boolean).join(' '))
-  return parts.length < 2 ? parts.join('') : `${parts.slice(0, -1).join(', ')} sowie ${parts.at(-1)}`
+  return listDe([...byArticle].map(([article, ids]) => [article, unitList(ids)].filter(Boolean).join(' ')), 'sowie')
 }
 
 /**
