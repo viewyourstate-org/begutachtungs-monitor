@@ -150,8 +150,9 @@ export const SITE_CHANGE_TITLE_MAX = 60
  * without one, and the concern stays where it is. A change made before
  * any of the concern's entries came in did not come from it, and names
  * it not. The page calls it a change („Änderung"), never an improvement:
- * a removal or a source that went away is a change too, and
- * „improvement" would be the monitor's verdict on its own work.
+ * something removed is a change too, and „improvement" would be the
+ * monitor's verdict on its own work. A source not read for the time being
+ * is none (26.12.2026): the lists and `/quellen` say so at the gap.
  */
 export interface SiteChange {
   /** A short slug, stable once published. */

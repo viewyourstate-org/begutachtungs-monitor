@@ -179,8 +179,10 @@ after it.
   Does it make following a law easier? Yes: better text comparisons,
   better data and so a fuller account of a law, a new list, filter or
   page, a reworked view. No: a bug fix, a refactor under the surface,
-  tooling, tests, docs, skills, a wording nobody would miss, and the list
-  of changes itself (22.12.2026, maintainer). In doubt, no entry.
+  tooling, tests, docs, skills, a wording nobody would miss, the list
+  of changes itself (22.12.2026, maintainer), and a source that is not
+  read for the time being or is read again: the lists and `/quellen` say
+  so at the gap (26.12.2026, maintainer). In doubt, no entry.
 - **One exception:** a branch that does what a concern on `/feedback`
   asked gets an entry even when it is a fix, and names the concern in
   `concerns`. Look through the concerns under „Vorgemerkt"
@@ -191,9 +193,10 @@ after it.
 - **At most one entry per branch.** `id` a short slug, `day` from
   `date +%F` on the day of the merge, `where` the page a reader sees it
   on (a path, checked by `tests/siteFeedbackRounds.test.ts`), `title` a
-  few words that name the change (a noun phrase without a full stop, 60
-  characters at most; a Land's change opens with the Land: „Steiermark:
-  Vergleich mit dem geltenden Recht"), `text` one
+  noun phrase that names the thing, without a full stop, 60 characters at
+  most (where the change is no arrival, the noun says so: „Umbenennung
+  in …"; a Land's change opens with the Land: „Steiermark: Vergleich mit
+  dem geltenden Recht"), `text` one
   or two plain German sentences in the past tense, from a reader's side:
   what they can do or see now, not what the code does. No „jetzt",
   „neu" or „besser", no praise, no promise, no internal name; the same holds
@@ -288,8 +291,8 @@ Before you start:
 
 - **Show the change entries that go live.** `git diff
   <live revision>..main -- shared/data/site-changes.json` (the live
-  revision from `deploy/live.sh revision`): name every added or changed
-  entry with its wording, page and concerns. They were written by a
+  revision from `deploy/live.sh revision`): name every added, changed
+  or removed entry with its wording, page and concerns. They were written by a
   session, and `/ueber` says a person read every text, so each one has
   been read by the maintainer before the deploy. If he has not seen one,
   stop and show it (`docs/decisions/legal.md`, „A person reads every

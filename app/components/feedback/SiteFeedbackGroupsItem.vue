@@ -39,9 +39,9 @@
  *
  * An `umgesetzt` answer is a record written once, so it says in the past
  * where it was done, on a line of its own under its sentence as a change
- * does (26.12.2026, the maintainer): „Umgesetzt auf der Seite „Entwürfe“".
- * Until 01.12.2026 a present-tense „Zu sehen auf …" stood there, which
- * nothing re-checks.
+ * does (26.12.2026, the maintainer): „Umgesetzt auf der Seite „Entwürfe des
+ * Bundes“". Until 01.12.2026 a present-tense „Zu sehen auf …" stood there,
+ * which nothing re-checks.
  */
 import type { SiteFeedbackGroupView } from '#shared/utils/siteFeedbackRounds'
 import { dayMonthLabelDe, receivedTimesDe, pageNameDe, SITE_FEEDBACK_ANSWER_HEADING_DE, SITE_FEEDBACK_DONE_ON_DE } from '~/utils/siteFeedbackPage'
